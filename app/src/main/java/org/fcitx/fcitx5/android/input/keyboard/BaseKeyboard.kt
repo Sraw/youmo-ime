@@ -13,6 +13,7 @@ import androidx.annotation.Keep
 import androidx.annotation.VisibleForTesting
 import androidx.constraintlayout.widget.ConstraintLayout
 import kotlin.math.absoluteValue
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.InputMethodNames
@@ -32,6 +33,7 @@ import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
 import org.fcitx.fcitx5.android.engine.rs.RustBoardTouch
 import org.fcitx.fcitx5.android.engine.rs.RustKeyResolver
+import org.fcitx.fcitx5.android.engine.rs.RustTypingClock
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture.GestureType
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
@@ -85,6 +87,9 @@ abstract class BaseKeyboard(
 
     /** The notice above the keys: the service's, set as the keyboard is shown. */
     var say: (String, UndoChip.Undo) -> Unit = { _, _ -> }
+
+    /** The same notice with nothing to take back. */
+    var tell: (String) -> Unit = {}
 
     internal val columns = ScrollColumns(this, theme, { canvas }, { keysPunctuation }, { onAction(it) }, { m, u -> say(m, u) })
 
@@ -168,6 +173,12 @@ abstract class BaseKeyboard(
     /** A temporary mode's typing (快速输入) does not count. A stroke drawn then filters candidates (笔画筛选). */
     var imTyping = false
 
+    /** The keyboard window's, one for every keyboard: whether typing goes on as the touches need it. */
+    var typingClock: RustTypingClock? = null
+
+    // (the swipes that edit do nothing, a stroke may be drawn); without a clock (tests of a lone keyboard) as typed
+    private fun typingNow(): Pair<Boolean, Boolean> = typingClock?.read(SystemClock.uptimeMillis()) ?: (imTyping to imTyping)
+
     var inMultiLineField = false
     private val longPressDelay by prefs.keyboard.longPressDelay
 
@@ -194,7 +205,29 @@ abstract class BaseKeyboard(
 
     val backspaceOnTop: Boolean get() = canvas?.shownScene?.backspaceOnTop == true
 
-    fun drawsStrokes() = StrokeDraws.keys(keyDrawing.getValue() == KeyDrawing.StrokeFilter, inPasswordField, address != AddressKeys.NONE, imTyping, tempMode, keysIm, strokesDrawn)
+    fun drawsStrokes() = StrokeDraws.keys(
+        keyDrawing.getValue() == KeyDrawing.StrokeFilter, inPasswordField, address != AddressKeys.NONE, true, tempMode, keysIm, strokesDrawn,
+    ) && typingNow().second
+
+    /** A key a stroke starts on: a letter, 九键's digits and 1, 14/18 键's letters; never space, ⌫, a mark. */
+    private var startsStroke: (KeyNode) -> Boolean = { false }
+
+    /** [def]'s key is one a stroke starts on and typing goes on: its swipes that edit do nothing (打字时不触发编辑类滑动). */
+    private fun swipeGuarded(def: SwipeKey): Boolean =
+        prefs.keyboard.swipeGuardTyping.getValue() && typingNow().first &&
+            canvas?.shownKeys.orEmpty().any { startsStroke(it) && sceneKeys.of(it)?.def?.swipeKey === def }
+
+    // said the first few times only: after that it is known
+    private fun swipeSwallowed() {
+        val shown = prefs.internal.swipeGuardHintShown
+        if (shown.getValue() >= SWIPE_GUARD_HINT_TIMES) return
+        shown.setValue(shown.getValue() + 1)
+        tell(context.getString(R.string.swipe_guard_hint))
+    }
+
+    /** 只从没有下滑命令的键起笔: the key at a down has a swipe down of a command or text. */
+    private fun keyOnly(x: Float, y: Float): Boolean =
+        prefs.keyboard.strokePlainKeys.getValue() && swipes.hasDownCommand(sceneKeys.touch?.find(x, y)?.key?.def)
 
     internal val keyInkForTest: KeyInk? get() = keyInk
 
@@ -223,6 +256,7 @@ abstract class BaseKeyboard(
             deliver = { reading, piece -> inkSink?.invoke(reading, piece) },
         ).also { keyInk = it }
         val area = LetterArea(letters, writesAlso).also { letterArea = it }
+        startsStroke = { node -> (node.role != SHIFT_ROLE && writesAlso(node)) || letters().any { it.second.ref.id == node.id } }
         keyWriting = KeyWriting(this, ink, area, prefs.internal.handwritingOpen, { canvas }, { keysIm }, { inPasswordField }, { tempMode }) {
             onWritesChanged()
             writesChanged?.invoke()
@@ -235,7 +269,8 @@ abstract class BaseKeyboard(
             down = down,
             strokes = ::drawsStrokes,
             stroked = { path -> RustBoardTouch.strokeOf(path)?.let { onAction(KeyAction.SymAction.stroke(it)) } },
-            strokeLift = { prefs.keyboard.strokeLift.getValue().dp },
+            strokeLift = { prefs.keyboard.strokeLift.getValue() },
+            keyOnly = ::keyOnly,
             tapKey = { x, y -> sceneKeys.touch?.find(x, y)?.takeIf { it.enabled }?.let { it.key.tap(it.cell, x, y) } },
             // the keys drawn: not a scene remade for a change not drawn yet
             strokeKeys = { canvas?.shownKeys.orEmpty().filter { it.role != SHIFT_ROLE && writesAlso(it) }.map { scenePlace(it.id, it.copy == 1) } },
@@ -293,6 +328,8 @@ abstract class BaseKeyboard(
         override fun onPopupTrigger(key: KeyRef, cancelled: Boolean) = this@BaseKeyboard.onPopupTrigger(key, cancelled)
         override fun lines(steps: Int) = this@BaseKeyboard.lines(steps)
         override fun marksChanged() = canvas?.invalidateScene() ?: Unit
+        override fun swipeGuarded(def: SwipeKey) = this@BaseKeyboard.swipeGuarded(def)
+        override fun swipeSwallowed() = this@BaseKeyboard.swipeSwallowed()
     })
 
     protected val showLangSwitchKey = prefs.keyboard.showLangSwitchKey
@@ -737,7 +774,14 @@ abstract class BaseKeyboard(
     }
 
     @CallSuper
-    protected open fun onAction(action: KeyAction, source: KeyActionListener.Source = KeyActionListener.Source.Keyboard) = listened(action, source)
+    protected open fun onAction(action: KeyAction, source: KeyActionListener.Source = KeyActionListener.Source.Keyboard) {
+        if (typesLetter(action)) typingClock?.letter()
+        listened(action, source)
+    }
+
+    // a typing key's tap carries its place; 九键's digits none
+    private fun typesLetter(action: KeyAction) = T9Keyboard.startsLetter(action) ||
+        (action as? KeyAction.HostKeyAction)?.touch != null || (action as? KeyAction.SymAction)?.touch != null
 
     private fun listened(action: KeyAction, source: KeyActionListener.Source = KeyActionListener.Source.Keyboard) {
         val ink = keyInk
@@ -935,3 +979,5 @@ private fun SceneLayout.keyIds(): List<String> =
         }
     }
         .filterIsInstance<Key>().map { it.id }
+
+private const val SWIPE_GUARD_HINT_TIMES = 3

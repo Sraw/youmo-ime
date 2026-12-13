@@ -61,6 +61,8 @@ class RustBoardTouchTest {
         override val loadable = true
         override val longPressMillis = 300L
         override val strokeLift = 60f
+        // the crate's medium, a key's height (175) held to 64dp: the oracle's 60 px
+        override val density = 60f / 64f
         private val ways = KeySwipe.Ways(random.nextBoolean(), random.nextBoolean())
         override val keyHolds = random.nextInt(4) == 0
         override fun letters() = List(20) { 'a' + it to it }

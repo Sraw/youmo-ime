@@ -200,7 +200,8 @@ class RustBoardTouch<P>(
         }
         ASK_LONG_PRESS_MS -> port.longPressMillis.toDouble()
         ASK_KEY_HOLDS -> port.keyHolds.number()
-        else -> port.strokeLift.toDouble()
+        ASK_DENSITY -> port.density.toDouble()
+        else -> port.strokeLiftLevel.toDouble()
     }
 
     private fun Boolean.number() = if (this) 1.0 else 0.0
@@ -223,12 +224,11 @@ class RustBoardTouch<P>(
         return out
     }
 
-    private fun at(what: Int, x: Float, y: Float): Int =
-        if (what == AT_OWN_WAYS) {
-            port.ownWays(x, y).let { (if (it.up) 1 else 0) or (if (it.down) 2 else 0) }
-        } else {
-            if (port.writingArea(x, y)) 1 else 0
-        }
+    private fun at(what: Int, x: Float, y: Float): Int = when (what) {
+        AT_OWN_WAYS -> port.ownWays(x, y).let { (if (it.up) 1 else 0) or (if (it.down) 2 else 0) }
+        AT_KEY_ONLY -> if (port.keyOnly(x, y)) 1 else 0
+        else -> if (port.writingArea(x, y)) 1 else 0
+    }
 
     // on the object, which each keeps reachable while it runs
     @Suppress("LongParameterList")
@@ -257,7 +257,9 @@ class RustBoardTouch<P>(
         private const val ASK_INK_LOADABLE = 3
         private const val ASK_LONG_PRESS_MS = 4
         private const val ASK_KEY_HOLDS = 6
+        private const val ASK_DENSITY = 7
         private const val AT_OWN_WAYS = 0
+        private const val AT_KEY_ONLY = 2
         private const val TAP_KEY = 0
         private const val STROKED = 1
         private const val GLIDED = 2

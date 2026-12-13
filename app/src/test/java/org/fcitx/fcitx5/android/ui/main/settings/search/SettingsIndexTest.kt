@@ -339,7 +339,7 @@ class SettingsIndexTest {
         assertEquals(split, all.single { it.id == "value:keyboard_style_portrait_list=1" }.title)
         assertEquals(split, all.single { it.id == "value:keyboard_style_landscape_list=1" }.title)
         // no choice worth a result
-        assertTrue(all.none { it.kind == Kind.VALUE && it.target.key in setOf(AppPrefs.STROKE_LIFT, EngineSettings.STROKE_SINGLES, EngineSettings.PAGE_SIZE) })
+        assertTrue(all.none { it.kind == Kind.VALUE && it.target.key in setOf(EngineSettings.STROKE_SINGLES, EngineSettings.PAGE_SIZE) })
     }
 
     // 未添加 only once fcitx has said which input methods are added
@@ -430,11 +430,11 @@ class SettingsIndexTest {
             found.map { it.entry.id }.toString(),
             listOf(
                 "value:${AppPrefs.KEY_DRAWING}=StrokeFilter", "pref:${EngineSettings.STROKE_MODE}", "pref:${AppPrefs.STROKE_LIFT}",
-                "pref:${EngineSettings.STROKE_SINGLES}", SettingsIndex.STROKES,
+                "pref:${EngineSettings.STROKE_SINGLES}", SettingsIndex.STROKES, "pref:${AppPrefs.SWIPE_GUARD_TYPING}",
             ),
             found.map { it.entry.id },
         )
-        assertEquals(listOf(null, null, null, query, query), found.map { it.alias?.lowercase() })
+        assertEquals(listOf(null, null, null, query, query, null), found.map { it.alias?.lowercase() })
     }
 
     @Test

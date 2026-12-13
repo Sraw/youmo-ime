@@ -170,6 +170,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** 展开候选's bar: tones ([FILTER_TONE]) or strokes ([FILTER_STROKE]) beside its 调/笔 key, as last chosen. */
         val expandedFilterKind = string("expanded_filter_kind", FILTER_TONE)
 
+        /** How often a swipe the typing guard took said why (打字时不触发编辑类滑动). */
+        val swipeGuardHintShown = int("swipe_guard_hint_shown", 0)
+
         /** Whether 0.6.0's 键盘手写 (在键上划, now 关) is still to be told it is the toolbar's 手写 ([migrateKeyHandwriting]). */
         val keyHandwritingUnseen = bool("key_handwriting_unseen", false)
 
@@ -330,6 +333,11 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                 note = R.string.mark_at_taken_by_up,
             )
         )
+        /**
+         * While something is typed, or just was (TypingClock), the swipes that edit on the keys a stroke starts on do
+         * nothing; 笔画筛选 on, the stroke is drawn instead (key_swipe::guard).
+         */
+        val swipeGuardTyping = switch(R.string.swipe_guard_typing, SWIPE_GUARD_TYPING, true, R.string.swipe_guard_typing_summary)
 
         init {
             section(R.string.section_space)
@@ -512,6 +520,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         /** Shown under it while 笔画筛选 is chosen: how far a stroke drawn goes before it is no tap ([StrokeLift]). */
         val strokeLift = stringLike(STROKE_LIFT, ManagedPreference.enumCodec<StrokeLift>(), StrokeLift.Medium)
+
+        /** Shown under it while 笔画筛选 is chosen: a key with a swipe down of a command or text never starts a stroke. */
+        val strokePlainKeys = bool(STROKE_PLAIN_KEYS, false)
 
         /** Shown on the shared page too: every input method types a bracket or a quote. */
         val autoPairs = bool(AUTO_PAIRS, true)
@@ -1152,6 +1163,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         const val KEY_SWIPES = "key_swipes"
         const val SWIPE_UP = "swipe_up"
         const val SWIPE_DOWN = "swipe_down"
+        const val SWIPE_GUARD_TYPING = "swipe_guard_typing"
         const val SWIPE_UP_POSITION = "swipe_up_position"
         const val SWIPE_DOWN_POSITION = "swipe_down_position"
         private const val KEY_SHORTCUTS = "key_shortcuts"
@@ -1178,6 +1190,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         private const val STROKE_FILTER = "stroke_filter"
         const val KEY_DRAWING = "key_drawing"
         const val STROKE_LIFT = "stroke_lift"
+        const val STROKE_PLAIN_KEYS = "stroke_plain_keys"
 
         // 0.6.0's 在键上划 = 键盘手写, now the toolbar's 手写 (migrateKeyHandwriting)
         private const val OLD_KEY_HANDWRITING = "Handwriting"

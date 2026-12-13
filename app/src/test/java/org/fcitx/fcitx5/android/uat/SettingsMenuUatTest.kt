@@ -273,9 +273,10 @@ class SettingsMenuUatTest {
         val found = results(query)
         assertEquals(
             found.toString(),
+            // the guard's summary says what a stroke does there
             listOf(
                 st.s(R.string.stroke_filter), st.s(R.string.stroke_mode), st.s(R.string.stroke_lift), st.s(R.string.stroke_singles),
-                st.s(R.string.search_stroke_commands),
+                st.s(R.string.search_stroke_commands), st.s(R.string.swipe_guard_typing),
             ),
             found.map { it.first },
         )

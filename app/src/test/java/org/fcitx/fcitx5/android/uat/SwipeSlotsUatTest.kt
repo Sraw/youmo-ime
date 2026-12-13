@@ -146,6 +146,78 @@ class SwipeSlotsUatTest {
         assertEquals("", h.field.text.toString())
     }
 
+    private fun KeyboardHarness.typed(pinyin: String) {
+        api.inputPanelCached = HostEvent.InputPanel(
+            if (pinyin.isEmpty()) FormattedText.Empty else FormattedText(arrayOf(pinyin), intArrayOf(0), pinyin.length),
+            FormattedText.Empty, FormattedText.Empty,
+        )
+        emit(api.inputPanelCached)
+    }
+
+    private fun KeyboardHarness.selection() = field.selectionStart to field.selectionEnd
+
+    private fun KeyboardHarness.swipeDown(label: String) {
+        val k = key(label)
+        swipe(k, 0f, k.height * 1.3f)
+        idle()
+    }
+
+    @Test
+    @Uat("KB-350")
+    fun aSwipeThatEditsJustAfterAPickDoesNothingAMomentLaterItRuns() {
+        val h = harness()
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        h.idle()
+        repeat(4) { i ->
+            h.typed("hao")
+            h.typed("")
+            h.advance(300)
+            h.swipeDown("a")
+            assertEquals("$i: 全选 not run 300 ms after a pick", 5 to 5, h.selection())
+        }
+        assertEquals("said the first 3 times", 3, internal.swipeGuardHintShown.getValue())
+        h.advance(900)
+        h.swipeDown("a")
+        assertEquals("全选 a moment later", 0 to 5, h.selection())
+    }
+
+    @Test
+    @Uat("KB-351")
+    fun withoutTheStrokeFilterAnEditingSwipeWhileTypingDoesNothingTheSwitchOffRunsIt() {
+        val h = harness()
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        h.idle()
+        h.typed("hao")
+        h.swipeDown("a")
+        assertEquals(5 to 5, h.selection())
+        assertTrue(h.sent().toString(), h.sent().none { "key=a," in it })
+        prefs.set(AppPrefs.getInstance().keyboard.swipeGuardTyping, false)
+        h.typed("hao")
+        h.swipeDown("a")
+        assertEquals("the switch off: 全选 as in 0.7.2", 0, h.selection().first)
+    }
+
+    @Test
+    @Uat("KB-352")
+    fun whileTypingTheFirstsSwitchesAndTheSpacesSwipesStillRun() {
+        prefs.set(internal.keySwipes, SwipeSlots.Default.with("full/w", up = false, SwipeSlot.Command(KeyCommand.FieldStart)).serialize())
+        val h = harness()
+        h.typed("hao")
+        val q = h.key("q")
+        val before = h.sent().size
+        h.swipe(q, 0f, -q.height * 1.3f)
+        h.idle()
+        assertEquals("q's swipe up, its long press's first, typed", before + 1, h.sent().size)
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        h.idle()
+        h.typed("hao")
+        h.swipeDown("w")
+        assertEquals("光标到开头 on a letter key while typing: nothing", 5 to 5, h.selection())
+    }
+
     @Test
     @Uat("ST-98")
     fun flippedTheSwipesSwapAndTheMarksStay() {

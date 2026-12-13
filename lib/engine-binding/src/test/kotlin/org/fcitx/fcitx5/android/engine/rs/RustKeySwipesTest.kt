@@ -210,6 +210,22 @@ class RustKeySwipesTest {
         assertTrue(told.any { it.startsWith("preview") && "2026" in it })
     }
 
+    @Test
+    fun `a guarded key gives its editing ways to a stroke, and a swipe down of a command is told`() {
+        val board = Board(Random(1))
+        board.slotsText = "@1\tfirst-up\nfull/a.up\tchoose_input_method\nfull/a.down\tcopy\nfn/space.down\ttext:hi"
+        var guarded = false
+        val swipes = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board, guarded = { guarded })
+        val a = DEFS[0]
+        assertEquals(KeySwipe.Ways(up = true, down = true), swipes.ownWays(a))
+        guarded = true
+        assertEquals(KeySwipe.Ways(up = true, down = false), swipes.ownWays(a))
+        assertTrue(swipes.hasDownCommand(a))
+        assertTrue(swipes.hasDownCommand(SwipeKey("space", ownSwipe = false, bothWays = true)))
+        board.ways = KeySwipe.Ways(up = true, down = false)
+        assertEquals(false, swipes.hasDownCommand(a))
+    }
+
     private companion object {
         const val SEEDS = 1500
         const val KEYS = 8

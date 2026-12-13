@@ -1023,10 +1023,13 @@
     <string name="glide_typing">Glide typing</string>
     <string name="stroke_filter">Stroke filter</string>
     <string name="stroke_lift">Stroke filter sensitivity</string>
-    <string name="stroke_lift_summary">How far a finger goes before it is a stroke, not a tap of the key. High: short strokes are read; low: a tap that slides is still a tap. Glide typing does not use it</string>
-    <string name="stroke_lift_high">High</string>
-    <string name="stroke_lift_medium">Medium</string>
-    <string name="stroke_lift_low">Low</string>
+    <string name="stroke_lift_summary">How far a finger goes before it is a stroke, not a tap of the key, in heights of the key pressed. High: short strokes are read; low: a tap that slides is still a tap. Glide typing does not use it</string>
+    <string name="stroke_lift_high">High (0.75 key height)</string>
+    <string name="stroke_lift_medium">Medium (1 key height)</string>
+    <string name="stroke_lift_low">Low (1.5 key heights)</string>
+    <string name="stroke_plain_keys">Strokes only from keys without a swipe-down command</string>
+    <string name="stroke_plain_keys_summary">On: keys with a swipe-down command (a, c, x, v, z, y and the like) draw no strokes and keep their command; strokes start on the other keys</string>
+    <string name="stroke_plain_keys_note">This key can no longer start a stroke</string>
     <string name="stroke_singles">Single characters on the first page</string>
     <string name="stroke_singles_summary">After a stroke, this many single characters come right after the first candidate</string>
     <string name="stroke_mode">Stroke filter mode</string>
@@ -1480,6 +1483,9 @@
     <string name="mark_at_taken">%1$s (%2$s)</string>
     <string name="swipe_up">Swipe up</string>
     <string name="swipe_down">Swipe down</string>
+    <string name="swipe_guard_typing">No editing swipes while typing</string>
+    <string name="swipe_guard_typing_summary">While pinyin is typed, and for under a second after a pick or after deleting it all, the letter keys\' and the nine keys\' digits\' swipes that select all, copy, cut, paste, undo, redo, delete, move the cursor, open the edit menu, or type text or a phrase do nothing; with the stroke filter on, that swipe draws a stroke. Switching input methods, hiding the keyboard, opening panels and the long press\'s first work as before</string>
+    <string name="swipe_guard_hint">A swipe while typing does not run; pick first or pause before swiping (Keys → Swipes can turn this off)</string>
     <string name="swipe_up_position">Swipe up mark position</string>
     <string name="swipe_down_position">Swipe down mark position</string>
     <string name="mark_at_taken_by_up">swipe up marks are here</string>

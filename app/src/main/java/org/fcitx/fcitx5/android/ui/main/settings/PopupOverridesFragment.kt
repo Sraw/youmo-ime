@@ -62,6 +62,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
+import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
@@ -712,6 +713,13 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         super.onDestroy()
     }
 
+    // 只从没有下滑命令的键起笔: a swipe down of a command or text keeps strokes off the key
+    private fun startsNoStroke(down: SwipeSlot): Boolean {
+        val keyboard = AppPrefs.getInstance().keyboard
+        return keyboard.strokePlainKeys.getValue() && keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&
+            keyboard.swipeDown.getValue() && (down is SwipeSlot.Command || down is SwipeSlot.Text)
+    }
+
     // none once [open] says the dialog is gone
     private fun notes(slotKey: String, sections: List<SwipeSlotSection>, open: () -> Boolean): Runnable {
         var asked = 0
@@ -722,7 +730,11 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             fates.request(ASK_EDITOR, s, { open() && n == asked }) { seen ->
                 val ctx = context ?: return@request
                 // the engine gives a fate to set ways only
-                sections.forEachIndexed { i, section -> section.note(SwipeFates.note(ctx, seen, slotKey, i == 0).takeIf { s.isSet(slotKey, i == 0) }) }
+                sections.forEachIndexed { i, section ->
+                    val fate = SwipeFates.note(ctx, seen, slotKey, i == 0).takeIf { s.isSet(slotKey, i == 0) }
+                    val plain = ctx.getString(R.string.stroke_plain_keys_note).takeIf { i == 1 && startsNoStroke(s.resolve(slotKey, false)) }
+                    section.note(listOfNotNull(fate, plain).joinToString("\n").ifEmpty { null })
+                }
             }
         }
         sections.forEach { section ->
