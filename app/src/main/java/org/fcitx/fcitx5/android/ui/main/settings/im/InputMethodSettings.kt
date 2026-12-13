@@ -259,8 +259,6 @@ object InputMethodSettings {
                     EngineSettings.STROKE_MODE, R.string.stroke_mode, STROKE_MODES.keys.toList(), R.string.stroke_mode_summary,
                     label = { ctx, v -> ctx.getString(STROKE_MODES[v] ?: R.string.stroke_mode_head) },
                     nearest = { v -> if (v in STROKE_MODES) v else EngineSettings.STROKE_HEAD },
-                    shown = SettingConditions.shown(EngineSettings.STROKE_MODE),
-                    via = AppPrefs.KEY_DRAWING,
                 ),
                 AppToggle(AppPrefs.AUTO_PAIRS, R.string.auto_pairs, 0) { AppPrefs.getInstance().keyboard.autoPairs },
                 AppToggle(AppPrefs.CALCULATION_REPLACES_SUM, R.string.calculation_replaces_sum, 0) {

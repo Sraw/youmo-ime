@@ -205,17 +205,14 @@ fn conditioned() -> Vec<SettingDef> {
             Cond::Any(vec![strokes(), Cond::Fact("swipe_strokes")]),
             "key_drawing",
         ),
-        shown(
-            def(
-                "StrokeMode",
-                Store::Engine,
-                Kind::Choice(vec!["Head", "PerChar"]),
-                text("Head"),
-                SHARED,
-                "shared_section_all",
-            ),
-            Cond::Any(vec![strokes(), Cond::Fact("swipe_strokes")]),
-            "key_drawing",
+        // always shown: 展开候选's bar filters by strokes with no 笔画筛选 chosen
+        def(
+            "StrokeMode",
+            Store::Engine,
+            Kind::Choice(vec!["Head", "PerChar"]),
+            text("Head"),
+            SHARED,
+            "shared_section_all",
         ),
         def("Abbreviations", Store::Engine, Kind::Bool, Value::Bool(true), SHARED, "shared_section_pinyin"),
         unpaired,

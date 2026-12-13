@@ -250,7 +250,8 @@ class InputMethodSettingsScreenTest {
         }
     }
 
-    // 笔画筛选灵敏度 shows while 笔画筛选 is chosen, 首页单字 then or while a swipe is a stroke, toggled as 在键上划 changes
+    // 笔画筛选灵敏度 shows while 笔画筛选 is chosen, 首页单字 then or while a swipe is a stroke, toggled as 在键上划 changes;
+    // 笔画筛选方式 always, for 展开候选's bar
     @Test
     @Uat("ST-135", "ST-352")
     fun theStrokeRowsAreThereWhileStrokesAreDrawn() {
@@ -264,7 +265,8 @@ class InputMethodSettingsScreenTest {
             val singles = page.findPreference<ListPreference>(EngineSettings.STROKE_SINGLES)!!
             val mode = page.findPreference<ListPreference>(EngineSettings.STROKE_MODE)!!
             assertFalse(lift.isVisible)
-            assertFalse(singles.isVisible || mode.isVisible)
+            assertFalse(singles.isVisible)
+            assertTrue(mode.isVisible)
             assertTrue(drawing.callChangeListener(KeyDrawing.StrokeFilter.name))
             assertTrue(lift.isVisible)
             assertTrue(singles.isVisible && mode.isVisible)
@@ -275,7 +277,8 @@ class InputMethodSettingsScreenTest {
             assertEquals("2", singles.value)
             assertTrue(drawing.callChangeListener(KeyDrawing.Off.name))
             assertFalse(lift.isVisible)
-            assertFalse(singles.isVisible || mode.isVisible)
+            assertFalse(singles.isVisible)
+            assertTrue(mode.isVisible)
             // a key's swipe set to a stroke: 首页单字 reorders what it filters too
             swipes.setValue(SwipeSlots.Default.with("full/a", up = false, SwipeSlot.Command(KeyCommand.StrokeShu)).serialize())
             val again = create(InputMethodSettings.SHARED, mutableMapOf(EngineSettings.STROKE_SINGLES to "2"))
