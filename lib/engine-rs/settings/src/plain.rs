@@ -222,6 +222,13 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("auto_pairs", Store::App, Kind::Bool, Value::Bool(true), EVERY),
         plain("calculation_replaces_sum", Store::App, Kind::Bool, Value::Bool(false), EVERY),
         plain(
+            "double_space",
+            Store::App,
+            Kind::Choice(vec!["Off", "FullStop", "Comma", "Pause", "Exclamation", "Question"]),
+            text("Off"),
+            EVERY,
+        ),
+        plain(
             "address_email_suffixes",
             Store::App,
             Kind::Text(TextRule::Free),

@@ -92,6 +92,10 @@ enum SettingTexts {
             SettingItem(id: "Prediction", title: "联想下一个词", summary: "打完一个词，接着给出可能要打的下一个词"),
             SettingItem(id: "SpacePicksPrediction", title: "空格上屏联想词",
                         summary: "联想词显示时，按空格上屏第一个联想词。刚上屏后马上按的空格，仍是空格"),
+            SettingItem(id: "double_space", title: "连按两下空格打出",
+                        summary: "很快地连按两下空格，打出选的标点；第一下打出的空格换成它。英文一直是句号",
+                        look: .plain(names: [("Off", "关"), ("FullStop", "。"), ("Comma", "，"), ("Pause", "、"),
+                                             ("Exclamation", "！"), ("Question", "？")])),
             SettingItem(id: "BuiltInPhrases", title: "自带的日期时间",
                         summary: "日期、时间、星期这几个词后面给出今天的日期、现在的时间、星期几；全拼里打 rq、sj、xq 也行"),
             SettingItem(id: Shared.modelLevelKey, title: "性能档位", summary: "档位越高越准，也越费电", look: .plain(names: [

@@ -10,11 +10,14 @@ import android.view.inputmethod.EditorInfo
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.daemon.launchOnReady
@@ -23,17 +26,20 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceSwipe
+import org.fcitx.fcitx5.android.engine.rs.RustDoubleSpace
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.RustSwipeSelection
 import org.fcitx.fcitx5.android.input.BoardLog
 import org.fcitx.fcitx5.android.input.MainWake
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
+import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.broadcast.PreeditEmptyStateComponent
 import org.fcitx.fcitx5.android.input.dependency.TypedComponent
 import org.fcitx.fcitx5.android.input.dependency.context
 import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.inputView
+import org.fcitx.fcitx5.android.input.editing.toEditorTraits
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
 import org.fcitx.fcitx5.android.input.dialog.AddMoreInputMethodsPrompt
 import org.fcitx.fcitx5.android.input.dialog.InputMethodPickerDialog
@@ -69,7 +75,7 @@ import org.mechdancer.dependency.manager.managedHandler
 import org.mechdancer.dependency.manager.must
 
 class CommonKeyActionListener :
-    TypedComponent<CommonKeyActionListener>(), Dependent, ManagedHandler by managedHandler() {
+    TypedComponent<CommonKeyActionListener>(), Dependent, ManagedHandler by managedHandler(), InputBroadcastReceiver {
 
     private val context by manager.context()
     private val fcitx by manager.fcitx()
@@ -207,6 +213,55 @@ class CommonKeyActionListener :
         }
     }
 
+    private fun sym(action: SymAction) {
+        val address = service.inAddressField
+        val hold = action.hold
+        typeOrSend(symAsIs(action.sym.sym, address, EngineState::shuangpinScheme)) {
+            // not sent once what was typed as the hold began is gone (BackspaceHold)
+            if (hold == null || hold.repeat(composingCached)) {
+                sendKey(action.sym, action.states, touch = action.touch)
+            }
+        }
+    }
+
+    private var imName = ""
+
+    override fun onImeUpdate(ime: InputMethodEntry) {
+        imName = ime.uniqueName
+    }
+
+    // the last on-screen space's uptime; -1 once another key came after it
+    private var lastSpace = -1L
+
+    /**
+     * 连按两下空格打出: a pair's second space types the chosen text, the first's space taken back where it typed one.
+     * What the first did is read after it, in fcitx's queue: on the main thread at the tap it may not have landed.
+     */
+    private fun secondSpace(action: KeyAction): Boolean {
+        val space = action is SymAction && action.sym.sym == FcitxKeyMapping.FcitxKey_space && action.hold == null
+        val first = lastSpace
+        lastSpace = if (space) SystemClock.uptimeMillis() else -1L
+        val text = (if (space) RustDoubleSpace.text(kbdPrefs.doubleSpace.getValue().name) else null) ?: return false
+        val since = if (first < 0) -1L else lastSpace - first
+        if (!RustDoubleSpace.twice(since, on = true, english = imName == InputMethodCatalog.ENGLISH, rawKeys = rawKeys())) return false
+        lastSpace = -1L
+        service.postFcitxJob {
+            val composing = composingCached
+            withContext(Dispatchers.Main) {
+                val before = service.currentInputConnection?.getTextBeforeCursor(1, 0)?.lastOrNull()
+                when (RustDoubleSpace.second(composing, before)) {
+                    RustDoubleSpace.Second.Space -> sym(action as SymAction)
+                    RustDoubleSpace.Second.Replace -> service.commitOverEngine(text, " ", typed = true)
+                    RustDoubleSpace.Second.Type -> service.commitOverEngine(text, typed = true)
+                }
+            }
+        }
+        return true
+    }
+
+    // a terminal's space is its key, taken as it is
+    private fun rawKeys() = service.currentInputEditorInfo?.toEditorTraits()?.isRawKeyInput == true
+
     var pet: ((KeyAction) -> Unit)? = null
     val listener: KeyActionListener by lazy {
         KeyActionListener { action, source ->
@@ -214,6 +269,7 @@ class CommonKeyActionListener :
             pet?.invoke(action)
             // another key acting (a second finger) ends a 滑选 under way
             if (action !is BeginSwipeSelectAction && action !is SwipeSelectAction) endSwipeSelect(lifted = action is EndSwipeSelectAction)
+            if (secondSpace(action)) return@KeyActionListener
             when (action) {
                 // through the engine a digit would pick a candidate, _ be ——
                 is HostKeyAction -> {
@@ -223,16 +279,7 @@ class CommonKeyActionListener :
                     }
                 }
                 // a keypad's too: through the engine KP_1 is 1, which picks a candidate
-                is SymAction -> {
-                    val address = service.inAddressField
-                    val hold = action.hold
-                    typeOrSend(symAsIs(action.sym.sym, address, EngineState::shuangpinScheme)) {
-                        // not sent once what was typed as the hold began is gone (BackspaceHold)
-                        if (hold == null || hold.repeat(composingCached)) {
-                            sendKey(action.sym, action.states, touch = action.touch)
-                        }
-                    }
-                }
+                is SymAction -> sym(action)
                 // a hold stops once what is typed now is deleted (BackspaceHold)
                 is BackspaceDownAction -> service.postFcitxJob { action.hold.press(composingCached) }
                 is CommitAction -> service.commitOverEngine(action.text, action.replacing, voice = action.voice, typed = true)

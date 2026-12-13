@@ -594,7 +594,11 @@ final class KeyboardViewController: UIInputViewController {
     private static let stroke = "action:stroke-"
 
     func keyTapped(_ name: String, _ touch: KeyTouch?) {
+        // any other key between two spaces makes them no pair
+        let spaceBefore = lastSpace
+        lastSpace = nil
         switch name {
+        case "space" where secondSpace(spaceBefore): return
         case "lang": if !switchMethod(goesOn: true, Typing.shared.nextMethod) { showPicker() }
         // a held ⌫'s repeat for pinyin all deleted while it waited: none into the field's text
         case "backspace-bar": if keys.composing { keyTapped("backspace", touch) }
@@ -609,6 +613,24 @@ final class KeyboardViewController: UIInputViewController {
         case _ where name.count > 1 && name.contains(":"): NSLog("youmo scene: the key %@ does nothing yet", name)
         default: press(KeyPress(name: name, plain: name), touch)
         }
+        if name == "space" { lastSpace = ProcessInfo.processInfo.systemUptime }
+    }
+
+    private var lastSpace: TimeInterval?
+
+    /// 连按两下空格打出: a pair's second space types the chosen text, the first's space taken back where it typed one.
+    private func secondSpace(_ first: TimeInterval?) -> Bool {
+        guard let text = doubleSpaceText(choice: keys.touches.settings.doubleSpace) else { return false }
+        let since = first.map { Int64((ProcessInfo.processInfo.systemUptime - $0) * 1000) } ?? -1
+        guard doubleSpaceTwice(sinceLastMs: since, english: Typing.shared.english) else { return false }
+        let before = textDocumentProxy.documentContextBeforeInput?.utf16.last.map(Int32.init) ?? -1
+        switch doubleSpaceSecond(composing: keys.composing, before: before) {
+        case .space: return false
+        case .replace: textDocumentProxy.deleteBackward()
+        case .type: break
+        }
+        typeText(text)
+        return true
     }
 
     func press(_ key: KeyPress, _ touch: KeyTouch? = nil) {

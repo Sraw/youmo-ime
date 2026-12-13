@@ -633,5 +633,8 @@ final class FieldGesturesTests: XCTestCase {
         XCTAssertEqual(s.haptic, .enabled)
         store.set(5, forKey: "keyboard_long_press_delay")
         XCTAssertEqual(KeySettings(store).longPressMs, 300)
+        XCTAssertEqual(s.doubleSpace, "Off")
+        store.set("Comma", forKey: "double_space")
+        XCTAssertEqual(KeySettings(store).doubleSpace, "Comma")
     }
 }

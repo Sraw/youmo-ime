@@ -1085,3 +1085,9 @@
 - **操作**：打几个字，长按回车键，看弹出的格子，不挪手指松开；再长按回车，滑到左边一格松开；回到 B0 点「搜索」框，长按回车不挪松开。
 - **预期**：弹出两格，换行（回车箭头）在手指上面，表情在它左边；第一次松开框里多一个换行，没有发送；第二次打开表情面板；「搜索」框（只能写一行）里长按松开和点回车一样，执行了搜索。鸿蒙版、iPhone 版弹出「换行」「表情」两格文字，松开换行（iPhone 上回车会发送的框里也会发送）。
 - **JVM**：`KeyboardUatTest.holdingReturnBreaksTheLineWithoutSending`、`KeyboardUatTest.holdingReturnInAFieldOfOneLineIsReturn`；设备上看一遍弹窗（冒烟）。
+
+### KB-371 [P1] 连按两下空格打出标点
+- **前提**：B0，拼音；设置 → 通用输入 → 中文输入法 → **连按两下空格打出** 选「。」。
+- **操作**：在空框里打 nihao，按空格上屏「你好」，马上再按一下空格；再快速连按两下空格；再按一下空格、停一秒再按一下；把设置改回「关」，快速连按两下空格；切到英文，快速连按两下空格。
+- **预期**：第一次框里是「你好。」（接在候选后面）；连按两下是「。」（第一下的空格换成句号）；中间停了一秒的是两个空格；设置关时是两个空格；英文是英文自己的连按两下打出句号（「. 」），不管这一项。鸿蒙版、iPhone 版一样（设置在各自的通用输入里）。
+- **JVM**：`DoubleSpaceUatTest.aQuickSecondSpaceTypesTheChosenMarkInPlaceOfTheFirst`、`DoubleSpaceUatTest.offOrSlowTwoSpacesStayTwoSpaces`；设备上冒烟一遍。

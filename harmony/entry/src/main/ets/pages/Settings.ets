@@ -23,7 +23,8 @@ import {
   clearAsk, clearMessage, clearNotes, clearStatus, DRAWS_STROKES, EMOJI_TONE, EMOJI_TONES, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY,
   FUZZY_PAIRS, fuzzyToggled, HANDWRITING_PAUSE, HAPTIC, KEY_DRAWING, KEY_DRAWINGS, LONG_PRESS_DELAY, LONG_PRESS_LEVELS, PAUSES,
   Settings, SettingsStore, ThemeChoice, SOUND, SPACE_MOVES, STROKE_LIFT, STROKE_LIFTS, SWIPE_DOWN, SWIPE_UP, USE_HABITS,
-  MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS, LETTER_CASE, LETTER_CASES, POPUP_ON_KEY_PRESS,
+  MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS, DOUBLE_SPACE, DOUBLE_SPACES,
+  LETTER_CASE, LETTER_CASES, POPUP_ON_KEY_PRESS,
   Writer, DISABLED
 } from '../common/Settings';
 import { BUZZ_KEYS, BUZZ_LEVELS, BUZZ_NAMES, FOLLOW_THEME, KEY_SOUND_SOURCE, SOUND_VOLUME } from '../common/FxSettings';
@@ -761,6 +762,16 @@ struct SettingsPage {
         this.optionSwitch('联想下一个词', '打完一个词，接着给出可能要打的下一个词', PREDICTION, optionIn(this.s.options, PREDICTION))
         this.optionSwitch('空格上屏联想词', '联想词显示时，按空格上屏第一个联想词。码表自动上屏后紧接的空格、刚上屏后马上按的空格，仍是空格',
           SPACE_PICKS_PREDICTION, optionIn(this.s.options, SPACE_PICKS_PREDICTION))
+        Row() {
+          this.row({ title: '连按两下空格打出', summary: '很快地连按两下空格，打出选的标点；第一下打出的空格换成它。英文一直是句号' })
+          Select(DOUBLE_SPACES.map((d: [string, string]) => { const o: SelectOption = { value: d[1] }; return o; }))
+            .selected(Math.max(0, DOUBLE_SPACES.findIndex((d: [string, string]) => d[0] === this.s.doubleSpace)))
+            .value(DOUBLE_SPACES.find((d: [string, string]) => d[0] === this.s.doubleSpace)?.[1] ?? '关')
+            .onSelect((i: number) => this.put(DOUBLE_SPACE, DOUBLE_SPACES[i][0]))
+            .id('settings-double-space')
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
         this.optionSwitch('表情候选', '打的词有对应的表情时，一并给出：哈哈 😄、点赞 👍；手写写的字没有', EMOJI, optionIn(this.s.options, EMOJI))
         this.optionSwitch('自带的日期时间', '日期、时间、星期这几个词后面给出今天的日期、现在的时间、星期几；全拼里打 rq、sj、xq 也行；手写写的字没有',
           BUILT_IN_PHRASES, optionIn(this.s.options, BUILT_IN_PHRASES))
