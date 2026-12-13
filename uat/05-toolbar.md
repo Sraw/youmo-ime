@@ -497,6 +497,15 @@
 - **预期**：栏最右边是开着的锁，锁上后图标变成锁上的；锁着时点两条都粘贴（框里「散步公园」），面板一直开着；解锁后点「公园」粘贴（框里「散步公园公园」）并回到键盘。锁和栏上别的按钮一样随主题（主题换了 `lock`、`lock-open` 时画主题的图）；锁着时切词的 上屏 输入后留在切词面板（所选清空；切词这一步只在 JVM 上断言，设备冒烟只跑到解锁后粘贴）。
 - **JVM**：`ClipboardSearchUatTest.lockedSeveralPasteInARowUnlockedATapGoesBack`（图 `unlocked`、`locked`）、`ClipboardPagesTest.aLockedPanelStaysAfterAPasteUnlockedTheSettingSays`（ime-core）、`BarIconsThemeTest.theClipboardBarsLockAndMagnifierAreTheThemes`（主题写了 `lock` 就画主题的锁）、`ClipboardSplitUatTest.lockedTheSplitsCommitStaysOnItsPieces`；设备上冒烟。
 
+### TB-352 [P1] 剪贴板锁着时有 ⏎：连着贴的几条各占一行，不照框的回车
+<!-- dev/design/073-pending-decisions.md CB1 -->
+- **前提**：B0，从「长文本」框复制「公园」，再复制「散步」。
+- **操作**：在「聊天」框（回车是发送）打开剪贴板面板，看栏（截图）；点锁，看栏（截图）；点「散步」，点栏上的 ⏎，点「公园」；点锁解开，看栏。再到「普通文本」框打开面板点锁，看栏。
+- **预期**：没锁时栏上没有 ⏎；锁上后放大镜左边出现 ⏎（读「换行」），放大镜、垃圾桶、锁和两个标签都不挪位置；框里是「散步」换行「公园」两行，没有发出去（聊天记录里没有）；解锁后 ⏎ 不见。「普通文本」框只有一行，锁着也没有 ⏎。"粘贴后回到键盘"关掉时（没有锁，贴完本来就留着）能写几行的框里也有 ⏎。
+- **JVM**：`ClipboardSearchUatTest.lockedTheEnterKeyPutsPastesOnLinesOfTheirOwn`（图 `enter`；框的回车是发送，⏎ 照样换行）、`ClipboardSearchUatTest.aFieldOfOneLineHasNoEnterKey`、`ClipboardUiTest.theEnterKeyMovesNoOtherButton`（出现时别的按钮不挪）、`RustPanelsTest.theEnterKeyAndTheQuickListAreRusts` 和 `clipboard_pages` 的 `the_enter_key_shows_while_a_paste_stays_in_a_field_of_lines`（Rust）；设备上冒烟。
+- **iOS**：`PanelsUITests.testClipboard` 末尾（锁上后有「换行」`clip-enter`，点了换行；解锁后没有）。iOS 看不出框能不能写几行，锁着时总有。
+- **鸿蒙**：手工照做（`clip-enter` 在剪贴板面板自己那一排「收藏」和「搜索」之间，写着「换行」）：在能写几行的框里打开面板，没有「换行」；点「停留」后出现，点了换行；再点「停留」后不见。
+
 ### TB-78 [P1] 锁到收起键盘为止
 - **前提**：B0，从「长文本」框复制「公园」。
 - **操作**：在「普通文本」框打开剪贴板面板点锁，点 **←** 回到键盘，再打开面板；转到横屏，打开面板（转屏时面板关掉、回到键盘），再转回竖屏；按 ⌄ 收起键盘，点同一个输入框让键盘弹出（不重新打开页面），打开面板；再锁上，回到键盘，点测试页的另一个输入框，打开面板。

@@ -2054,6 +2054,7 @@ export function plainClipSearch(): ClipSearch;
 export function clipActions(favorites: boolean, first: boolean): string[];
 /** 'List', 'Empty' or 'EnableListening'. */
 export function clipPageShows(favorites: boolean, listening: boolean, empty: boolean): string;
+export function clipShowsEnter(locked: boolean, returns: boolean, takesLines: boolean): boolean;
 /** 'LongPressARecent', 'TurnOnHistory' or 'LimitIsZero'. */
 export function clipFavoritesEmpty(listening: boolean, limit: number): string;
 

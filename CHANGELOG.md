@@ -20,6 +20,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 自己的布局也能从注音全键盘、注音九键改了：网页布局编辑器多了这两块底稿，导入后在 外观 → 布局 的字母键盘段里，**用在…** 拼音，拼音的 **键盘** 选它时按注音打；布局页也列出 App 自带的这两块。注音九键的分组不能改，只能挪位置、改大小、加别的键。
 - 主题：同一块 26 键能按输入法分开设，比如只给拼音的切换键换一张图，英文的不变。网页主题制作页的 **按键**、**字和图标** 多了一项 **输入法**（写成 `@im=pinyin qwerty/lang`），**画的图标** 旁的 **选一张图…** 给一个键单独换图；**环境** 的输入法多了五笔拼音、自然码、二笔、笔画。鸿蒙版、iPhone 版的键盘和安卓一样按码表名（`@im=wubi`）和各双拼方案（`@im=shuangpin`）选中主题样式。旧主题不用改（[主题格式 · 选择器](docs/theme-format.md#选择器)）。
 
+- 剪贴板面板锁着（贴完不收起）时，栏上多一个 ⏎：点一下换一行，连着贴的几条就各占一行。它总是换行，聊天框里也不会把贴的发出去；只有一行的输入框里没有它，解锁后也没有。三个平台都有（iOS 上写着「换行」，只有一行的框里也有）。
+
 ### 修复
 
 - 上滑、下滑设成的一对符号（比如 `“”`、`（）`），长按列表里正好是一对的项，上屏后光标停在两个中间，和符号面板里点的一样：接着打右边的会跨过，紧接着退格一起删；上滑、下滑设成的单个左括号也会补上右边的。安卓上正好是一对的候选、自定义短语、快速输入的项上屏也一样。
@@ -38,6 +40,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - The **输入法** page: adding an input method shows a line under each saying what it is, and the page says its order is 🌐's.
 - Your own layouts can start from the zhuyin keyboards too: the web layout maker has the full zhuyin and the zhuyin nine keys as bases; once imported they are listed under the letter keyboards in Appearance → Layouts, and **Use for…** pinyin types zhuyin on them. The Layouts page lists the app's two as well. The zhuyin nine keys' groups stay as they are: keys can move, resize and be added.
 - Themes: the same 26 keys can look different per input method, say a picture on pinyin's switch key and English's as it was. The web theme maker's **按键** and **字和图标** have an **输入法** choice (written `@im=pinyin qwerty/lang`), and **选一张图…** beside **画的图标** gives one key a picture of its own; **环境** offers 五笔拼音, 自然码, 二笔 and 笔画 too. The HarmonyOS and iPhone keyboards pick theme styles by a table's name (`@im=wubi`) and by every 双拼 scheme (`@im=shuangpin`), as Android does. Old themes need no change ([主题格式 · 选择器](docs/theme-format.md#选择器)).
+
+- The clipboard panel, locked (staying open after a paste), has a ⏎ in its bar: a tap starts a new line, so pastes in a row go on lines of their own. It always types a new line, never sending in a chat; a one-line field has none, nor an unlocked panel. On all three platforms (on iOS it reads 换行 and shows in one-line fields too).
 
 ### Fixes
 

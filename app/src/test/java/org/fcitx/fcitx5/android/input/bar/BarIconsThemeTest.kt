@@ -168,9 +168,9 @@ class BarIconsThemeTest {
     @Uat("TB-77")
     fun theClipboardBarsLockAndMagnifierAreTheThemes() {
         val ui = ClipboardUi(ctx, pack("lock", "clipboard-search"))
-        ui.showLock(shown = true, locked = false)
+        ui.showLock(shown = true, locked = false, enter = false)
         assertFalse("lock-open not written: the app's", ui.lockButton.iconDrawable.themed)
-        ui.showLock(shown = true, locked = true)
+        ui.showLock(shown = true, locked = true, enter = false)
         assertTrue("lock written: the theme's", ui.lockButton.iconDrawable.themed)
         assertTrue(ui.searchButton.iconDrawable.themed)
     }

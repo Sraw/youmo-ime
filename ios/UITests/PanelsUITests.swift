@@ -105,6 +105,19 @@ extension TypingUITests {
         app.buttons["clip-paste"].tap()
         allowPaste()
         wait(first + "我在北京 hello我在北京再来")
+
+        // 锁: the pastes stay, a ⏎ between them that is a new line; none unlocked
+        panel("clipboard")
+        XCTAssertFalse(app.buttons["clip-enter"].exists, "no ⏎ while a paste goes back")
+        app.buttons["clip-lock"].tap()
+        XCTAssertTrue(app.buttons["clip-enter"].waitForExistence(timeout: 3))
+        step("68-clip-enter")
+        app.buttons["clip-enter"].tap()
+        app.buttons["clip-favorites"].tap()
+        cell("clip-0").tap()
+        wait(first + "我在北京 hello我在北京再来\n我在北京 hello")
+        app.buttons["clip-lock"].tap()
+        XCTAssertFalse(app.buttons["clip-enter"].waitForExistence(timeout: 1), "gone once unlocked")
     }
 
     /// Nothing read or kept of a copy marked secret, or of a file's; a password's field, also one shown as typed, is the
@@ -223,6 +236,7 @@ extension TypingUITests {
         XCTAssertTrue(candidate("home").waitForExistence(timeout: 5))
         candidate("home").tap()
         wait("homehome")
+
     }
 
     /// The app's clipboard page: a clip added, saved as a quick phrase; the limit; all cleared, the favourites too.

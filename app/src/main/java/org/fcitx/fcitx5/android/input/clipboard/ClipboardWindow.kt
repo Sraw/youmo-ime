@@ -42,6 +42,7 @@ import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.imeScope
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.theme
+import org.fcitx.fcitx5.android.input.editing.toEditorTraits
 import org.fcitx.fcitx5.android.input.keyboard.CommonKeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
@@ -193,7 +194,8 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     }
 
     private fun showLock() {
-        ui.showLock(clipboardReturnAfterPaste, locked)
+        val lines = service.currentInputEditorInfo?.toEditorTraits()?.showsLines == true
+        ui.showLock(clipboardReturnAfterPaste, locked, RustClipboardPages.showsEnter(locked, clipboardReturnAfterPaste, lines))
     }
 
     private val query = RustSearchQuery()
@@ -344,6 +346,8 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
                 locked = !locked
                 showLock()
             }
+            // a new line, not the field's action: in a chat that would send each paste alone
+            enterButton.setOnClickListener { service.typeNewLine() }
         }
     }
 

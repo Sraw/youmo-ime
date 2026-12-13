@@ -289,6 +289,12 @@ pub fn clip_page_shows(favorites: bool, listening: bool, empty: bool) -> String 
     format!("{:?}", pages::shows(page(favorites), listening, empty))
 }
 
+/// Whether the panel's ⏎ shows: a paste stays (`locked`, or `returns` off) in a field that takes lines.
+#[uniffi::export]
+pub fn clip_shows_enter(locked: bool, returns: bool, takes_lines: bool) -> bool {
+    pages::shows_enter(locked, returns, takes_lines)
+}
+
 /// Why there are no favourites: `LongPressARecent`, `TurnOnHistory` or `LimitIsZero`.
 #[uniffi::export]
 pub fn clip_favorites_empty(listening: bool, limit: i32) -> String {

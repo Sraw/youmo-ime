@@ -881,6 +881,13 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         return true
     }
 
+    /** A new line, never the field's action: Shift+Enter, which an editor's action and a web chat's send both leave alone. */
+    fun typeNewLine() {
+        val ic = currentInputConnection ?: return
+        clearedText.edited()
+        sendShifted(ic, KeyEvent.KEYCODE_ENTER)
+    }
+
     private fun sendShifted(ic: InputConnection, code: Int) {
         editingSession.commits.moved()
         val t = SystemClock.uptimeMillis()

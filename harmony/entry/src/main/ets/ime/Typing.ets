@@ -1719,6 +1719,11 @@ export class Typing {
     Typing.useMethod();
   }
 
+  /** The clipboard's ⏎: a field that takes lines, also a chat's whose Return sends. */
+  static takesLines(): boolean {
+    return Typing.multiLine() || Typing.attribute?.inputPattern === inputMethod.TextInputType.MULTILINE;
+  }
+
   /** SpaceCursor's field: one whose Return is a new line. */
   static multiLine(): boolean {
     return Typing.enterKeyType === inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED ||

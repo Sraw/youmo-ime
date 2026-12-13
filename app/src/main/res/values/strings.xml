@@ -1401,6 +1401,7 @@
     <string name="clipboard_search_none">Nothing found</string>
     <string name="clipboard_search_favorite">%s, favorite</string>
     <string name="clipboard_lock">Stay after pasting</string>
+    <string name="clipboard_new_line">New line</string>
     <string name="clipboard_unlock">Back to the keyboard after pasting</string>
     <string name="clipboard_favorite">Favorite</string>
     <string name="clipboard_unfavorite">Remove from favorites</string>
