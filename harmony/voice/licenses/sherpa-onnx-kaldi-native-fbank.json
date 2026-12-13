@@ -1,0 +1,11 @@
+{
+    "uniqueId": "csukuangfj/kaldi-native-fbank",
+    "artifactVersion": "1.22.3",
+    "description": "sherpa-onnx's audio features, in libyoumo_voice.so, voice input's library",
+    "name": "csukuangfj/kaldi-native-fbank",
+    "website": "https://github.com/csukuangfj/kaldi-native-fbank/blob/v1.22.3/LICENSE",
+    "tag": "native",
+    "licenses": [
+        "Apache-2.0"
+    ]
+}

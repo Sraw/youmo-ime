@@ -15,6 +15,7 @@
 #include "rawfile/raw_file_manager.h"
 #endif
 
+#include "sherpa-onnx/csrc/file-utils.h"  // youmo: ModelBytes
 #include "sherpa-onnx/csrc/macros.h"
 #include "sherpa-onnx/csrc/silero-vad-model.h"
 
@@ -52,6 +53,9 @@ std::unique_ptr<VadModel> VadModel::Create(Manager *mgr,
   SHERPA_ONNX_LOGE("Please provide a vad model");
   return nullptr;
 }
+
+template std::unique_ptr<VadModel> VadModel::Create(  // youmo
+    ModelBytes *mgr, const VadModelConfig &config);
 
 #if __ANDROID_API__ >= 9
 template std::unique_ptr<VadModel> VadModel::Create(

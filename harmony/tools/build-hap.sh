@@ -7,7 +7,7 @@
 # PASTEBOARD=1: a debug HAP declaring READ_PASTEBOARD, for one signed with a profile that allows it (an AGC debug profile
 # with its ACL); a release always declares it. Without it the keyboard reads the pasteboard at the paste button alone.
 # YOUMO_OHOS_FEATURES as for build-so.sh: a test build's, never a release's.
-# Needs handwriting's onnxruntime, built once by build-ort.sh (YOUMO_ORT_DIR as there).
+# Needs the onnxruntime of handwriting and voice, built once by build-ort.sh (YOUMO_ORT_DIR as there).
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${YOUMO_OHOS_FEATURES:-}" ]; then
@@ -29,6 +29,7 @@ export DEVECO_SDK_HOME="$deveco/sdk"
 export PATH="$deveco/tools/node/bin:$deveco/tools/ohpm/bin:$PATH"
 # first, as it is quick and says so when there is no onnxruntime
 "$here/build-ink.sh"
+"$here/build-voice.sh"
 "$here/build-so.sh"
 cd "$here/.."
 rm -f entry/src/main/resources/rawfile/text.youmopack
@@ -38,6 +39,10 @@ if [ -n "${TEXT_PACK:-}" ]; then
   cp -c "$TEXT_PACK" entry/src/main/resources/rawfile/text.youmopack 2>/dev/null ||
     cp "$TEXT_PACK" entry/src/main/resources/rawfile/text.youmopack
 fi
+# silero, which either voice pack's engine reads (the voice packs' own is an older one), as Android's APK carries it
+rm -rf entry/src/main/resources/rawfile/voice
+mkdir -p entry/src/main/resources/rawfile/voice
+cp .voice/silero_vad.ort entry/src/main/resources/rawfile/voice/
 # what Android's APK holds rather than the text pack (the emoji, 拆字, character data, OpenCC), from the app's build
 rm -rf entry/src/main/resources/rawfile/engine
 mkdir -p entry/src/main/resources/rawfile/engine

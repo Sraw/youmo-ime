@@ -1,0 +1,6 @@
+{
+  "name": "libyoumo_voice.so",
+  "types": "./index.d.ts",
+  "version": "0.0.1",
+  "description": "Voice input's N-API surface (lib/engine-rs/voice-ohos)"
+}

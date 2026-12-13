@@ -162,7 +162,6 @@ sherpa-onnx/csrc/slice-test.cc
 sherpa-onnx/csrc/speaker-embedding-manager-test.cc
 sherpa-onnx/csrc/stack-test.cc
 sherpa-onnx/csrc/tee-stream.h
-sherpa-onnx/csrc/text-utils-test.cc
 sherpa-onnx/csrc/text2token-test.cc
 sherpa-onnx/csrc/transpose-test.cc
 sherpa-onnx/csrc/unbind-test.cc
@@ -531,3 +530,15 @@ cmake/portaudio.cmake
 cmake/pybind11.cmake
 cmake/sherpa-onnx-static.pc.in
 cmake/websocketpp.cmake
+
+# 0.7.3: of c-api/, taken back for HarmonyOS's voice, what it does not use (c-api.cc and c-api.h are trimmed in place to
+# the streaming recognizer and the VAD):
+sherpa-onnx/c-api/Doxyfile
+sherpa-onnx/c-api/README.md
+sherpa-onnx/c-api/cxx-api.cc
+sherpa-onnx/c-api/cxx-api.h
+sherpa-onnx/c-api/docs/
+sherpa-onnx/c-api/generate.sh
+sherpa-onnx/c-api/mainpage.md
+sherpa-onnx/c-api/sherpa-onnx-symbols-c.exp
+sherpa-onnx/c-api/sherpa-onnx-symbols-c.lds

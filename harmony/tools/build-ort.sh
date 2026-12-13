@@ -1,10 +1,10 @@
 #!/bin/sh
-# onnxruntime for the handwriting models on HarmonyOS arm64: a static library with only their operators
-# (ink/ort/operators.config), which build-ink.sh links into libyoumo_ink.so. The version Android runs, so both read ink
-# the same. From a clean machine: DevEco Studio (its clang, cmake, ninja and Python) and the network; some 10 minutes.
-# DEVECO as for build-hap.sh. YOUMO_ORT_DIR: where the result goes (default harmony/.ort, git-ignored), worth pointing
-# at one directory from several worktrees. JOBS: compiles at once (default 6). YOUMO_ORT_KEEP=1 leaves the work
-# directory (2 GB) when it is done.
+# onnxruntime for the handwriting and voice models on HarmonyOS arm64: a static library with only their operators
+# (ort/operators.config), which build-ink.sh links into libyoumo_ink.so and build-voice.sh into libyoumo_voice.so. The
+# version Android runs, so both read ink and speech the same. From a clean machine: DevEco Studio (its clang, cmake,
+# ninja and Python) and the network; some 10 minutes. DEVECO as for build-hap.sh. YOUMO_ORT_DIR: where the result goes
+# (default harmony/.ort, git-ignored), worth pointing at one directory from several worktrees. JOBS: compiles at once
+# (default 6). YOUMO_ORT_KEEP=1 leaves the work directory (2 GB) when it is done.
 set -e
 version=1.30.0
 sha256=f6681ecbddf53898adf0cc9e8e9e84657485b84d2eca3c8aa353de6d7dd417ef
@@ -13,7 +13,7 @@ flatbuffers=https://files.pythonhosted.org/packages/py2.py3/f/flatbuffers/flatbu
 flatbuffers_sha256=255538574d6cb6d0a79a17ec8bc0d30985913b87513a01cce8bcdb6b4c44d0e2
 
 here="$(cd "$(dirname "$0")" && pwd)"
-ort="$here/../ink/ort"
+ort="$here/../ort"
 out="${YOUMO_ORT_DIR:-$here/../.ort}"
 # what the result is made from: build-ink.sh refuses a library of another
 key="$(cat "$here/build-ort.sh" "$ort/ohos.patch" "$ort/operators.config" | shasum -a 256 | cut -d' ' -f1)"

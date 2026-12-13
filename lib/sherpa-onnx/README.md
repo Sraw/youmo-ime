@@ -6,11 +6,14 @@ upstream's AAR, so that it is ours to change.
 
 - **Upstream:** v1.13.8 (11afbd0). Of it, `src/main/cpp` holds the top `CMakeLists.txt`,
   `cmake/`, `LICENSE`, and of `sherpa-onnx/` the `CMakeLists.txt`, `csrc/`, `jni/` and
-  `kotlin-api/`, as they were: the commit "Vendor sherpa-onnx v1.13.8, unmodified".
+  `kotlin-api/`, as they were: the commit "Vendor sherpa-onnx v1.13.8, unmodified". `c-api/`'s `c-api.h`, `c-api.cc`
+  and `CMakeLists.txt` came later from the same tag, for HarmonyOS (0.7.3, "its C API restored from v1.13.8,
+  unmodified").
 - **Ours:** every later commit touching `src/main/cpp`. `git log -p -- lib/sherpa-onnx/src/main/cpp`
   after that commit is the whole difference from upstream.
 - **Built:** by the module's CMake build (`build.gradle.kts`), recognizer, VAD and JNI only, no
-  speech synthesis. CMake downloads onnxruntime's Android libraries and the small dependencies
+  speech synthesis; for HarmonyOS by `harmony/tools/build-voice.sh`, recognizer, VAD and the C door below, statically
+  into `libyoumo_voice.so`. CMake downloads onnxruntime's Android libraries and the small dependencies
   (kaldi-native-fbank, kaldi-decoder, simple-sentencepiece, eigen, json), each SHA-256 checked by
   its `cmake/*.cmake`. kaldi-decoder brings kaldifst and openfst with it, kaldi-native-fbank kissfft.
   Each of them is credited on the app's licences page (`VoiceFeature.credits`, app `input/voice/`):
@@ -78,6 +81,19 @@ need only be made to the streaming recognizer; the changes below that predate 0.
   `SafeJNI`. A host tool's `main` ends on it uncaught, as it ended before. In a `noexcept` function
   it would still end the process (`std::terminate`), as `_Exit` did.
 
+- **The C door:** HarmonyOS's voice reaches the recognizer and the VAD through C (`SHERPA_ONNX_ENABLE_C_API`).
+  `c-api/c-api.{h,cc}` are upstream's trimmed to the streaming recognizer and the VAD; `c-api/youmo-c-api.{h,cc}` is
+  ours over them and the handles they make (`c-api-objects.h`): every call catches what C++ throws and returns NULL
+  or a negative number, the message in `YoumoSherpaLastError` (as upstream's #4044 later did for its own entry
+  points); a stream takes hotwords and blocked phrases as the JNI's `createStream`/`createStreamWithBlocked` do
+  (so the graph cache above holds); a result carries the n-best and its scores as the JNI's does; the VAD loads from
+  bytes (`YoumoSherpaCreateVadFromBytes`: HarmonyOS reads silero from the HAP's rawfile) through the same template
+  constructors the Android asset manager's path takes (`ModelBytes`, `csrc/file-utils.h`). `host-check.sh` holds the
+  door to the JNI on recorded speech.
+- **JSON quoting (upstream's #4017, after v1.13.8):** `AsJsonString` quotes text, tokens and the n-best with
+  `QuoteJsonString` (`csrc/text-utils.h`), not `std::quoted`, whose output is not JSON for a control character; its
+  test file `text-utils-test.cc` is back, in `host-test.sh`. Not marked `youmo`: upstream's own, gone at the next update.
+
 Each change is marked `youmo` in the source, except the deletions under "What we removed". Their C++ unit tests run on this machine with
 `lib/sherpa-onnx/host-test.sh`; the app's `VoiceEngineTest` covers them through the JNI.
 `lib/sherpa-onnx/host-eval.sh` builds `sherpa-onnx-offline` and `sherpa-onnx` (streaming, with
@@ -107,7 +123,7 @@ The VAD's `newFromAsset` keeps upstream's Kotlin (`Vad(assetManager, config)`): 
 encoder's metadata, as upstream did to choose among families: a non-transducer model with no
 `model_type` fails late rather than at `Create`.
 Layer C is the build options that would now configure a broken build: speech synthesis, speaker
-diarization, the NPUs, WASM, Python, the C API, websocket, PortAudio, ALSA and the tests are gone
+diarization, the NPUs, WASM, Python, upstream's C API (ours above is back), websocket, PortAudio, ALSA and the tests are gone
 from the `CMakeLists.txt` files, with the leftover NPU headers and the `cmake/` files that fetched
 their dependencies. What stays: `BINARY` (for `sherpa-onnx-offline` and `sherpa-onnx`), `JNI`, `CHECK`, the
 onnxruntime choices (`GPU`, `DIRECTML`, `SPACEMIT`, static or shared) and the sanitizer. Branches on the
