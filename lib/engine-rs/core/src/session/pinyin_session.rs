@@ -130,6 +130,13 @@ impl<'d> Keys<'d> {
     }
 
     /// `initialsAlone`: 简拼 on.
+    pub(super) fn phrase_ways(&self, c: u16) -> Option<Vec<String>> {
+        match self {
+            Keys::Plain(s) => s.phrase_ways(c),
+            Keys::Keyed(k) => k.phrase_ways(c),
+        }
+    }
+
     pub(super) fn initials_alone(&self) -> bool {
         match self {
             Keys::Plain(s) => s.initials_alone(),

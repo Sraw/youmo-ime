@@ -312,7 +312,7 @@ impl<'d> PinyinSession<'d> {
         let graph = decoded.graph.clone();
         let keyed = self.p.segmenter.keyed();
         let letters = keyed.map(|k| k.letters());
-        let ways = |c: u16| keyed.and_then(|k| k.phrase_ways(c));
+        let ways = |c: u16| self.p.segmenter.phrase_ways(c);
         let taken = |s: &str| keyed.map(|k| k.taken_as(s)).unwrap_or_default();
         // built-ins under their keys only on full pinyin: 双拼's sj, xq spell syllables
         let built_ins = self.p.segmenter.spells_full_pinyin() && self.p.built_in_phrases;

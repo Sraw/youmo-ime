@@ -545,6 +545,23 @@ impl Segmenter for ShuangpinSegmenter<'_> {
     fn typed_as(&self, syllable: i32) -> Option<String> {
         self.scheme.encode(syllable)
     }
+
+    // 乱序17's 17 keys are labelled by the initials each types (NR: n and r), so a phrase key is typed by those
+    fn phrase_ways(&self, c: u16) -> Option<Vec<String>> {
+        let luan17 = ShuangpinScheme::named("LUAN17").is_some_and(|l| std::ptr::eq(l, self.scheme));
+        let key = char::from_u32(c as u32).filter(char::is_ascii_lowercase)?;
+        if !luan17 {
+            return None;
+        }
+        let mut ways = vec![key.to_string()];
+        for i in self.scheme.initials_on(key) {
+            let first = i[..1].to_string();
+            if !ways.contains(&first) {
+                ways.push(first);
+            }
+        }
+        Some(ways)
+    }
 }
 
 #[cfg(test)]
@@ -573,6 +590,20 @@ pub(crate) mod tests {
         assert_eq!(luan.initial_keys("c"), "f");
         assert_eq!(luan.initials_on('c'), vec!["ch"]);
         assert!(ShuangpinScheme::named("NONE").is_none());
+    }
+
+    #[test]
+    fn luan17_keys_type_a_phrase_key_by_the_initials_on_them() {
+        let ways = |name: &str, c: char| {
+            let s = ShuangpinSegmenter::new(ShuangpinScheme::named(name).unwrap(), &[], true, true);
+            s.phrase_ways(c as u16)
+        };
+        assert_eq!(ways("LUAN17", 'n'), Some(vec!["n".to_string(), "r".to_string()]));
+        assert!(ways("LUAN17", 'w').unwrap().contains(&"z".to_string()));
+        assert!(ways("LUAN17", 'f').unwrap().contains(&"c".to_string()));
+        assert_eq!(ways("LUAN17", ';'), None);
+        // other schemes: a key is the letter typed
+        assert_eq!(ways("ZIRANMA", 'v'), None);
     }
 
     #[test]

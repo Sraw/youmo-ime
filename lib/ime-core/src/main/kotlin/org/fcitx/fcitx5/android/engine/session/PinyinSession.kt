@@ -729,7 +729,7 @@ class PinyinSession(
         val rest = input.length - readFrom()
         val key = input.substring(readFrom())
         // built-ins under their keys only on full pinyin: 双拼's sj, xq spell syllables
-        val (phrases, keys) = phraseBook.typed(key, builtIns = segmenter.spellsFullPinyin && builtInPhrases, keyed?.letters, { keyed?.phraseWays(it) }) { keyed?.takenAs(it).orEmpty() }
+        val (phrases, keys) = phraseBook.typed(key, builtIns = segmenter.spellsFullPinyin && builtInPhrases, keyed?.letters, segmenter::phraseWays) { keyed?.takenAs(it).orEmpty() }
         // asked once, so what is shown and what is kept agree
         val time = time ?: if (keys.isNotEmpty()) now() else null
         val placed: Map<String, Phrase> = if (time == null) emptyMap() else phrases.offered(keys, time).associate { it.text to it.phrase }

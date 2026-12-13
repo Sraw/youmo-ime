@@ -61,7 +61,7 @@ impl PhraseKeys {
 
     /// `of`: [typed] on keys of [letters] as a phrase key may be; None if it can be none. [taken] spells a bar
     /// syllable each way; [ways] overrides a character's letters (zhuyin in pinyin; empty skips a tone).
-    pub fn of(typed: &[u16], letters: &NineKeyLetters, ways: Ways, taken: Taken) -> Option<PhraseKeys> {
+    pub fn of(typed: &[u16], letters: Option<&NineKeyLetters>, ways: Ways, taken: Taken) -> Option<PhraseKeys> {
         let mut slots: Vec<Vec<String>> = Vec::with_capacity(typed.len());
         let mut i = 0;
         while i < typed.len() {
@@ -73,7 +73,7 @@ impl PhraseKeys {
                 i += 1;
             } else if c == SEPARATOR {
                 i += 1;
-            } else if letters.is_code(c) {
+            } else if let Some(letters) = letters.filter(|l| l.is_code(c)) {
                 let on = letters.letters(c);
                 if on.is_empty() {
                     return None;
@@ -110,6 +110,6 @@ impl PhraseKeys {
 
     /// `of` with no ways of its own, a bar syllable spelt as itself.
     pub fn of_letters(typed: &[u16], letters: &NineKeyLetters) -> Option<PhraseKeys> {
-        Self::of(typed, letters, &|_| None, &|s| vec![s.to_string()])
+        Self::of(typed, Some(letters), &|_| None, &|s| vec![s.to_string()])
     }
 }

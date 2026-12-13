@@ -82,7 +82,7 @@ impl CommonWordBook {
         }
         let index = self.index_for(spelling, spell, letters.is_some());
         let Some(letters) = letters else { return index.found_typed(&String::from_utf16_lossy(typed), initials) };
-        let keys = PhraseKeys::of(typed, letters, ways, taken).map(|k| index.keys_read(&k)).unwrap_or_default();
+        let keys = PhraseKeys::of(typed, Some(letters), ways, taken).map(|k| index.keys_read(&k)).unwrap_or_default();
         if keys.is_empty() { Vec::new() } else { index.found(&keys, initials) }
     }
 
