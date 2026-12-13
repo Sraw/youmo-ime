@@ -43,7 +43,7 @@ class KeysSettingsGroupsTest {
         R.string.long_press_characters, R.string.toolbar_buttons,
         R.string.section_key_face, R.string.popup_on_key_press, R.string.letter_case,
         R.string.section_long_press_swipe, R.string.keyboard_long_press_delay,
-        R.string.swipe_up, R.string.swipe_up_position, R.string.swipe_down, R.string.swipe_down_position,
+        R.string.swipe_up, R.string.swipe_up_position, R.string.swipe_down, R.string.swipe_down_position, R.string.swipe_guard_typing,
         R.string.section_space, R.string.space_long_press_behavior, R.string.space_swipe_move_cursor, R.string.show_lang_switch_key,
     )
 

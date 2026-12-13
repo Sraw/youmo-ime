@@ -40,8 +40,17 @@ class GlideInputTouch<P>(
         val strokes: Boolean
         fun stroked(path: FloatArray)
 
-        /** In pixels (笔画筛选灵敏度). */
+        /** In pixels (笔画筛选灵敏度); this oracle's alone, the board crate goes by [strokeLiftLevel]. */
         val strokeLift: Float
+
+        /** 笔画筛选灵敏度 as stored, by `StrokeLift`'s order: the board crate makes it pixels of the pressed key's height. */
+        val strokeLiftLevel: Int get() = 1
+
+        /** Pixels per dp, for the board crate's bounds on [strokeLiftLevel]. */
+        val density: Float get() = 1f
+
+        /** The key at a down never starts a stroke (只从没有下滑命令的键起笔); the board crate's alone. */
+        fun keyOnly(x: Float, y: Float): Boolean = false
 
         /** A stroke lifted short of [strokeLift]. */
         fun tapKey(x: Float, y: Float)

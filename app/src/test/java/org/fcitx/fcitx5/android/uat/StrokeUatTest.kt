@@ -94,6 +94,9 @@ class StrokeUatTest {
         h.touch(k, *path.toTypedArray())
     }
 
+    // the key's height in dp: 笔画筛选灵敏度 goes by it
+    private fun high(k: ShownKey) = h.box(k).height() / h.service.resources.displayMetrics.density
+
     private fun tapped(k: () -> ShownKey): List<String> {
         typed("hao")
         h.api.calls.clear()
@@ -107,16 +110,17 @@ class StrokeUatTest {
     fun aFingerThatSlidesShortOfTheLiftDistanceIsTheKeysTap() {
         harness(KeyboardHarness.PINYIN)
         val q = tapped { h.key("q") }
-        for ((dx, dy) in listOf(15f to 0f, 0f to 15f, -11f to 11f, 0f to -23.5f, 23.5f to 0f)) {
+        val kh = high(h.key("q"))
+        for ((dx, dy) in listOf(0.3f to 0f, 0f to 0.3f, -0.22f to 0.22f, 0f to -0.95f, 0.95f to 0f)) {
             typed("hao")
             h.api.calls.clear()
-            drawDp(h.key("q"), dx, dy)
+            drawDp(h.key("q"), dx * kh, dy * kh)
             assertEquals("$dx,$dy", q, downs())
         }
         typed("hao")
         h.api.calls.clear()
         val k = h.key("q")
-        h.touch(k, h.at(k), h.at(k, 15f, 0f, 16), h.at(k, 30f, 0f, 16), h.at(k, 5f, 0f, 16))
+        h.touch(k, h.at(k), h.at(k, 0.3f * kh, 0f, 16), h.at(k, 1.2f * kh, 0f, 16), h.at(k, 0.1f * kh, 0f, 16))
         // quick and short: read once no letter came down after it
         h.advance(200)
         assertEquals(downs().toString(), 1, strokesSent().size)
@@ -124,12 +128,12 @@ class StrokeUatTest {
         typed("hao")
         val f = h.finger(k, h.at(k))
         h.after(16)
-        f.move(h.at(k, 15f, 0f))
+        f.move(h.at(k, 0.6f * kh, 0f))
         assertFalse(board().glideForTest!!.trailShown)
         h.after(16)
-        f.move(h.at(k, 25f, 0f))
+        f.move(h.at(k, 1.1f * kh, 0f))
         assertTrue(board().glideForTest!!.trailShown)
-        f.up(h.at(k, 25f, 0f))
+        f.up(h.at(k, 1.1f * kh, 0f))
         close()
         harness(KeyboardHarness.PINYIN, keyboards = KeyboardHarness.NINE_KEYS)
         val two = tapped { h.nineKey("2") }
@@ -226,24 +230,26 @@ class StrokeUatTest {
     }
 
     @Test
-    @Uat("ST-134")
+    @Uat("ST-134", "PY-303")
     fun theSensitivityIsReadAtEachTouch() {
         val lift = AppPrefs.getInstance().keyboard.strokeLift
         for (nine in listOf(false, true)) {
             harness(KeyboardHarness.PINYIN, keyboards = if (nine) KeyboardHarness.NINE_KEYS else null)
             val key = { if (nine) h.nineKey("5") else h.key("g") }
             val tap = tapped(key)
+            // past 高's 0.75 of the key's height, short of 低's 1.5 (held to 64dp)
+            val across = 0.9f * high(key())
             prefs.set(lift, StrokeLift.High)
             typed("hao")
             h.api.calls.clear()
-            drawDp(key(), 22f, 0f)
+            drawDp(key(), across, 0f)
             // quick and short: read once no letter came down after it
             h.advance(200)
             assertEquals("$nine ${downs()}", listOf(true), downs().map { stroke('h') in it })
             prefs.set(lift, StrokeLift.Low)
             typed("hao")
             h.api.calls.clear()
-            drawDp(key(), 22f, 0f)
+            drawDp(key(), across, 0f)
             assertEquals("$nine", tap, downs())
             prefs.set(lift, StrokeLift.Medium)
             close()
@@ -254,14 +260,12 @@ class StrokeUatTest {
     @Test
     @Uat("T9-101")
     fun aFastTapOnTheNineKeysDriftingTowardTheNextKeyIsStillATap() {
-        prefs.set(AppPrefs.getInstance().keyboard.strokeLift, StrokeLift.Low)
+        tallKeys()
         harness(KeyboardHarness.PINYIN, keyboards = KeyboardHarness.NINE_KEYS)
         val two = tapped { h.nineKey("2") }
         val eight = tapped { h.nineKey("8") }
-        val dp = h.service.resources.displayMetrics.density
-        // past 低's 28dp and 0.45 of the key's height, short of 0.75 of it
-        val drift = 0.6f * h.box(h.nineKey("2")).height() / dp
-        assertTrue("$drift", drift > 28f)
+        val drift = 0.68f * high(h.nineKey("2"))
+        assertTrue("$drift", drift > 64f)
         for (gap in listOf(10L, 40L, 120L)) {
             typed("hao")
             h.api.calls.clear()
@@ -308,14 +312,21 @@ class StrokeUatTest {
         assertEquals(two + eight + two + eight, downs())
     }
 
+    // quick and short is under 0.75 of a key's height, which a stroke passes at any sensitivity but where it is held to
+    // 64dp: keys taller than 85dp at 高
+    private fun tallKeys() {
+        prefs.set(AppPrefs.getInstance().keyboard.strokeLift, StrokeLift.High)
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercent, 60)
+    }
+
     // GlideInput's own timer, a main-thread Handler: the held stroke goes at the end of its wait, not before; the keys
     // put away or another field started drop it with its timer
     @Test
     @Uat("T9-101")
     fun aHeldStrokeIsSentByItsTimerAndDroppedWhenTheFieldEnds() {
-        prefs.set(AppPrefs.getInstance().keyboard.strokeLift, StrokeLift.Low)
+        tallKeys()
         harness(KeyboardHarness.PINYIN, keyboards = KeyboardHarness.NINE_KEYS)
-        val drift = 0.6f * h.box(h.nineKey("2")).height() / h.service.resources.displayMetrics.density
+        val drift = 0.68f * high(h.nineKey("2"))
         typed("hao")
         h.api.calls.clear()
         drawDp(h.nineKey("2"), 0f, drift, steps = 6, ms = 16)
@@ -341,10 +352,50 @@ class StrokeUatTest {
             harness(KeyboardHarness.PINYIN)
             typed("hao")
             h.api.calls.clear()
-            drawDp(h.key("e"), 0f, 40f, steps = 12, ms = 40)
+            drawDp(h.key("e"), 0f, 1.3f * high(h.key("e")), steps = 12, ms = 40)
             assertEquals("$delay ${downs()}", listOf(true), downs().map { stroke('s') in it })
             close()
         }
+    }
+
+    // left as it is (D13): a finger held still past the long press, then drawn, is the long press's
+    @Test
+    @Uat("PY-302")
+    fun aSlowStartWhileTypingIsTheLongPressNotAStroke() {
+        harness(KeyboardHarness.PINYIN)
+        typed("hao")
+        h.api.calls.clear()
+        val e = h.key("e")
+        val kh = high(e)
+        val f = h.finger(e, h.at(e))
+        h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
+        f.move(h.at(e, 0f, 0.6f * kh))
+        h.after(16)
+        f.move(h.at(e, 0f, 1.3f * kh))
+        f.up(h.at(e, 0f, 1.3f * kh))
+        h.idle()
+        assertTrue(downs().toString(), strokesSent().isEmpty())
+    }
+
+    @Test
+    @Uat("KB-353")
+    fun withPlainKeysAKeyWithASwipeDownCommandStartsNoStroke() {
+        prefs.set(AppPrefs.getInstance().keyboard.strokePlainKeys, true)
+        harness(KeyboardHarness.PINYIN)
+        val down = 1.3f * high(h.key("a"))
+        typed("hao")
+        h.api.calls.clear()
+        drawDp(h.key("a"), 0f, down)
+        assertEquals("a's 全选, typing: neither a stroke nor a key", emptyList<String>(), downs())
+        typed("hao")
+        h.api.calls.clear()
+        drawDp(h.key("s"), 0f, down)
+        assertEquals(downs().toString(), listOf(true), downs().map { stroke('s') in it })
+        prefs.set(AppPrefs.getInstance().keyboard.swipeDown, false)
+        typed("hao")
+        h.api.calls.clear()
+        drawDp(h.key("a"), 0f, down)
+        assertEquals("下滑 off: no key has a command down", listOf(true), downs().map { stroke('s') in it })
     }
 
     @Test
@@ -356,12 +407,13 @@ class StrokeUatTest {
             listOf(
                 // each quick and short, the next down 120ms after the last lift: a stroke too, so each is; the last read
                 // after its wait
-                Row("short, from any row: 竖 from the bottom row 26dp down, a short 点, a 横 26dp across", "snh") {
-                    drawDp(h.key("x"), 0f, 26f)
+                Row("short, from any row: 竖 from the bottom row a key's height down, a short 点, a 横 as far across", "snh") {
+                    val kh = 1.15f * high(h.key("x"))
+                    drawDp(h.key("x"), 0f, kh)
                     h.advance(120)
-                    drawDp(h.key("e"), 19f, 19f)
+                    drawDp(h.key("e"), 0.75f * kh, 0.75f * kh)
                     h.advance(120)
-                    drawDp(h.key("a"), 26f, 0f)
+                    drawDp(h.key("a"), kh, 0f)
                     h.advance(200)
                 },
                 Row("long: 横 across the top row, 竖 down two rows, 撇 down to the left, 点 down to the right, 折 right then down", "hspnz") {

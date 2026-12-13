@@ -995,10 +995,13 @@
     <string name="glide_typing">滑行輸入</string>
     <string name="stroke_filter">筆畫篩選</string>
     <string name="stroke_lift">筆畫篩選靈敏度</string>
-    <string name="stroke_lift_summary">手指劃多遠才算筆畫、不算點按這個鍵。高：短筆畫也能認出；低：點按時手指滑一點也還是點按。滑行輸入不用這一項</string>
-    <string name="stroke_lift_high">高</string>
-    <string name="stroke_lift_medium">中</string>
-    <string name="stroke_lift_low">低</string>
+    <string name="stroke_lift_summary">手指劃多遠才算筆畫、不算點按這個鍵，按按下的那個鍵的高度算。高：短筆畫也能認出；低：點按時手指滑一點也還是點按。滑行輸入不用這一項</string>
+    <string name="stroke_lift_high">高（0.75 個鍵高）</string>
+    <string name="stroke_lift_medium">中（1 個鍵高）</string>
+    <string name="stroke_lift_low">低（1.5 個鍵高）</string>
+    <string name="stroke_plain_keys">只從沒有下滑命令的鍵起筆</string>
+    <string name="stroke_plain_keys_summary">開了以後，a、c、x、v、z、y 這類設了下滑命令的鍵上不畫筆畫，只用它的命令；從其他鍵起筆</string>
+    <string name="stroke_plain_keys_note">這個鍵以後不能起筆畫</string>
     <string name="stroke_singles">首頁至少幾個單字</string>
     <string name="stroke_singles_summary">畫筆畫後，緊跟在第一個候選後面放幾個單字</string>
     <string name="stroke_mode">筆畫篩選方式</string>
@@ -1445,6 +1448,9 @@
     <string name="mark_at_taken">%1$s（%2$s）</string>
     <string name="swipe_up">上滑</string>
     <string name="swipe_down">下滑</string>
+    <string name="swipe_guard_typing">打字時不觸發編輯類滑動</string>
+    <string name="swipe_guard_typing_summary">有拼音時，以及剛上屏、剛刪空後不到一秒，字母鍵和九鍵數字鍵上的全選、複製、剪下、貼上、復原、重做、刪除、移游標、編輯選單和打字、短語這類滑動不觸發；開了筆畫篩選時這一劃當筆畫。切換輸入法、收鍵盤、打開面板、長按首選照常</string>
+    <string name="swipe_guard_hint">打字時這個滑動不觸發；先上屏或停一下再劃（可在 按鍵 → 滑動 裡關掉）</string>
     <string name="swipe_up_position">上滑圖示位置</string>
     <string name="swipe_down_position">下滑圖示位置</string>
     <string name="mark_at_taken_by_up">上滑圖示在這裡</string>

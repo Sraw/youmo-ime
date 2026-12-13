@@ -35,6 +35,10 @@ class RustKeySwipes<F : SwipeFirst>(
     private val calendar: () -> Calendar,
     private val slotsText: () -> String,
     private val port: KeySwipeTouch.Port,
+    // the key is one a stroke starts on and typing goes on, the guard on: its swipes that edit do nothing
+    private val guarded: (SwipeKey) -> Boolean = { false },
+    // a swipe the guard took
+    private val swallowed: () -> Unit = {},
 ) {
     /** A key by its number, and what its touch's swipe was worked out from. */
     private class Key<F>(val number: Int) {
@@ -92,6 +96,7 @@ class RustKeySwipes<F : SwipeFirst>(
         val key = keyOf(target.ref)
         var flags = flagsOf(key, target.key, event, longPopup) or (bits(port.ways) shl WAYS_SHIFT)
         if (port.inPasswordField) flags = flags or PASSWORD
+        if (guarded(target.key)) flags = flags or GUARDED
         val answer = calls.entered { bubble(handle, target, key.number, flags, event.totalY) }
         if (answer == REFUSED) return calls.later { bubble(target, event, alternative, content, longPopup) }
         if (answer and SHOWN_AGAIN != 0) target.showBubble(content)
@@ -130,8 +135,15 @@ class RustKeySwipes<F : SwipeFirst>(
     fun ownWays(def: SwipeKey?): KeySwipe.Ways {
         val name = def?.shortcut
         if (name == null || !ready()) return KeySwipe.Ways.None
-        val own = ownWays(handle, name, bits(port.ways))
+        val own = ownWays(handle, name, bits(port.ways) or (if (guarded(def)) WAYS_GUARDED else 0))
         return KeySwipe.Ways(own and 1 != 0, own and 2 != 0)
+    }
+
+    /** [def]'s key's swipe down is a command or text, 下滑 on (只从没有下滑命令的键起笔). */
+    fun hasDownCommand(def: SwipeKey?): Boolean {
+        val name = def?.shortcut
+        if (name == null || !ready()) return false
+        return ownWays(handle, name, bits(port.ways) or WAYS_DOWN_COMMAND) != 0
     }
 
     /** [KeySwipeTouch.attach]. */
@@ -176,6 +188,7 @@ class RustKeySwipes<F : SwipeFirst>(
         ASK_WAYS -> bits(port.ways)
         ASK_PASSWORD -> if (port.inPasswordField) 1 else 0
         ASK_PLACED -> if (own(of).placed) 1 else 0
+        ASK_GUARDED -> if (guarded(own(of).key)) 1 else 0
         else -> {
             val target = own(of)
             val key = keyOf(target.ref)
@@ -212,6 +225,7 @@ class RustKeySwipes<F : SwipeFirst>(
             ACT_BEGIN_SELECT -> port.beginSwipeSelect()
             ACT_END_SELECT -> port.endSwipeSelect()
             ACT_RUN -> port.runShortcut(shortcut(keyOf(target.ref), up = on))
+            ACT_SWALLOWED -> swallowed()
             else -> return port.popupTrigger(target.ref, cancelled = on)
         }
         return true
@@ -251,9 +265,13 @@ class RustKeySwipes<F : SwipeFirst>(
         const val TAP_GONE = 1 shl 8
         const val WAYS_SHIFT = 9
         const val PASSWORD = 1 shl 11
+        const val GUARDED = 1 shl 12
+        const val WAYS_GUARDED = 4
+        const val WAYS_DOWN_COMMAND = 8
         const val ASK_WAYS = 0
         const val ASK_PASSWORD = 1
         const val ASK_PLACED = 2
+        const val ASK_GUARDED = 4
         const val ACT_CLICK = 0
         const val ACT_TYPE_FIRST = 1
         const val ACT_EDIT_MENU = 2
@@ -261,6 +279,7 @@ class RustKeySwipes<F : SwipeFirst>(
         const val ACT_BEGIN_SELECT = 4
         const val ACT_END_SELECT = 5
         const val ACT_RUN = 6
+        const val ACT_SWALLOWED = 8
         const val FEEL_BUZZ = 0
         const val FEEL_DISMISS = 1
         const val SHOWS = 7

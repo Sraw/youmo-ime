@@ -151,6 +151,8 @@ object InputMethodSettings {
         @StringRes override val title: Int,
         @StringRes override val summary: Int,
         override val notFor: List<String> = emptyList(),
+        val shown: (Map<String, String>) -> Boolean = { true },
+        override val via: String? = null,
         val pref: () -> ManagedPreference<Boolean>,
     ) : Titled
 
@@ -241,6 +243,10 @@ object InputMethodSettings {
                 AppChoice(AppPrefs.STROKE_LIFT, R.string.stroke_lift, R.string.stroke_lift_summary, StrokeLift.entries, shown = SettingConditions.shown(AppPrefs.STROKE_LIFT),
                     via = AppPrefs.KEY_DRAWING) {
                     AppPrefs.getInstance().keyboard.strokeLift
+                },
+                AppToggle(AppPrefs.STROKE_PLAIN_KEYS, R.string.stroke_plain_keys, R.string.stroke_plain_keys_summary,
+                    shown = SettingConditions.shown(AppPrefs.STROKE_PLAIN_KEYS), via = AppPrefs.KEY_DRAWING) {
+                    AppPrefs.getInstance().keyboard.strokePlainKeys
                 },
                 Choice(
                     EngineSettings.STROKE_SINGLES, R.string.stroke_singles, STROKE_SINGLES, R.string.stroke_singles_summary,
@@ -676,7 +682,11 @@ object InputMethodSettings {
                     refreshers += refresh
                 })
                 is Action -> into(action(context, item, act, confirm))
-                is AppToggle -> into(appToggle(context, item))
+                is AppToggle -> into(appToggle(context, item).also { p ->
+                    val refresh = { p.isVisible = item.shown(options) }
+                    refresh()
+                    refreshers += refresh
+                })
             }
         }
         items.forEach { add(it, group::addPreference) }

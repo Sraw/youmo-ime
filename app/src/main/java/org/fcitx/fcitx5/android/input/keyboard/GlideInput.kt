@@ -40,8 +40,10 @@ class GlideInput(
     down: Float = GlideGesture.DOWN,
     private val strokes: () -> Boolean = { false },
     private val stroked: (path: FloatArray) -> Unit = {},
-    // in dp (笔画筛选灵敏度)
-    private val strokeLift: () -> Float = { 0f },
+    // 笔画筛选灵敏度
+    private val strokeLift: () -> StrokeLift = { StrokeLift.Medium },
+    // the key at a down never starts a stroke (只从没有下滑命令的键起笔)
+    private val keyOnly: (x: Float, y: Float) -> Boolean = { _, _ -> false },
     // in the keyboard's pixels: a stroke lifted short of [strokeLift]
     private val tapKey: (x: Float, y: Float) -> Unit = { _, _ -> },
     // besides the letters (九键's 1), by their cells: the gap between one and a letter goes as between two letters
@@ -79,7 +81,11 @@ class GlideInput(
             override val longPressMillis get() = this@GlideInput.longPressMillis()
             override val strokes get() = this@GlideInput.strokes()
             override fun stroked(path: FloatArray) = this@GlideInput.stroked(path)
-            override val strokeLift get() = keyboard.dp(this@GlideInput.strokeLift())
+            // the Kotlin oracle's alone
+            override val strokeLift get() = 0f
+            override val strokeLiftLevel get() = this@GlideInput.strokeLift().ordinal
+            override val density get() = keyboard.resources.displayMetrics.density
+            override fun keyOnly(x: Float, y: Float) = this@GlideInput.keyOnly(x, y)
             override fun tapKey(x: Float, y: Float) = this@GlideInput.tapKey(x, y)
             override fun strokeKeys() = this@GlideInput.strokeKeys()
             override fun ownWays(x: Float, y: Float) = this@GlideInput.ownWays(x, y)

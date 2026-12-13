@@ -38,6 +38,12 @@ internal class KeySwipes(
 
         fun lines(steps: Int): List<SpaceCursor.Line>
 
+        /** [def]'s key's swipes that edit do nothing now (打字时不触发编辑类滑动). */
+        fun swipeGuarded(def: SwipeKey): Boolean = false
+
+        /** A swipe the guard took. */
+        fun swipeSwallowed() {}
+
         fun marksChanged()
     }
 
@@ -58,7 +64,7 @@ internal class KeySwipes(
         override fun dismiss(key: KeyRef) = keyboard.onPopupAction(PopupAction.DismissAction(key))
         override fun popupChangeFocus(key: KeyRef, x: Float, y: Float) = keyboard.onPopupChangeFocus(key, x, y)
         override fun popupTrigger(key: KeyRef, cancelled: Boolean) = keyboard.onPopupTrigger(key, cancelled)
-    })
+    }, keyboard::swipeGuarded, keyboard::swipeSwallowed)
 
     @Keep
     private val slotsListener = ManagedPreference.OnChangeListener<String> { _, _ -> showMarks() }
@@ -123,6 +129,9 @@ internal class KeySwipes(
 
     /** [KeySwipe.ownWays] of [def]'s key: the ways a stroke drawn on it gives way to. */
     fun ownWays(def: KeyDef?): KeySwipe.Ways = touch.ownWays(def?.swipeKey)
+
+    /** [def]'s key's swipe down is a command or text (只从没有下滑命令的键起笔). */
+    fun hasDownCommand(def: KeyDef?): Boolean = touch.hasDownCommand(def?.swipeKey)
 
     /** None after its long press showed a popup ([longPopup]). */
     fun attach(key: KeyHandle, def: KeyDef, longPopup: LongPopup) {

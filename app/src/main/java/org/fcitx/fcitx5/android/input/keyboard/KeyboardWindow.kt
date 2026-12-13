@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import android.content.Context
 import android.text.InputType
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -33,6 +34,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.RustLettersLayout
 import org.fcitx.fcitx5.android.engine.rs.RustQuickList
 import org.fcitx.fcitx5.android.engine.rs.RustSceneTyping
+import org.fcitx.fcitx5.android.engine.rs.RustTypingClock
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
@@ -158,9 +160,13 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     // not the input method's
     private var tempMode = false
 
+    // one for every keyboard: a switch of keyboards keeps what is typed
+    private val typingClock = RustTypingClock()
+
     override fun onPreeditEmptyStateUpdate(empty: Boolean) {
         composing = !empty
         keyboards[currentKeyboardName]?.imTyping = composing && !tempMode
+        typingClock.typed(composing && !tempMode, SystemClock.uptimeMillis())
     }
 
     private var standingInFor: String? = null
@@ -177,6 +183,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         }
         tempMode = data.auxUp.isNotEmpty()
         keyboards[currentKeyboardName]?.imTyping = composing && !tempMode
+        typingClock.typed(composing && !tempMode, SystemClock.uptimeMillis())
         keyboards[currentKeyboardName]?.tempMode = tempMode
         val standIn = quickInputStandIn(currentKeyboardName)
         if (data.quickPhrase && standIn != null) {
@@ -281,6 +288,8 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.keyActionListener = keyActionListener
             it.popupActionListener = popupActionListener
             it.say = { message, undo -> service.say(message, undo) }
+            it.tell = { message -> service.say(message) }
+            it.typingClock = typingClock
             it.inPasswordField = service.inPasswordField
             it.address = address
             (it as? NumberKeyboard)?.locked = sticky.locked
@@ -374,6 +383,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     /** The keys put away, for now or for another field: a scroll column's menu with them, a held stroke. True where a menu was up. */
     fun inputFinished(): Boolean {
         keyboards.values.forEach { it.forgetStroke() }
+        typingClock.reset()
         return keyboards[currentKeyboardName]?.columns?.dismissMenu() == true
     }
 
@@ -414,6 +424,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.restartInk()
             it.forgetStroke()
         }
+        typingClock.reset()
         fieldCapabilities = capFlags.toLong()
         currentKeyboard?.inPasswordField = service.inPasswordField
         currentKeyboard?.catchUpMinute()
