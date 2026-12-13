@@ -562,9 +562,22 @@ fn stretches_posted_as_the_eval_does() {
     });
 }
 
+/// Held to the second column, not the first: a token after the word-start mark ▁ is the same character and held back
+/// too, where the app's Kotlin (the first) lets it through.
 #[test]
 fn the_characters_the_streaming_voice_writes() {
-    same("chars", |f| vec![post::recognizer_chars(false, &t(f[0])).iter().map(|c| s(c)).collect::<Vec<_>>().join("/")]);
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/voice");
+    let input = std::fs::read_to_string(format!("{dir}/chars-in.txt")).unwrap();
+    let expected = std::fs::read_to_string(format!("{dir}/chars.tsv")).unwrap();
+    assert_eq!(input.lines().count(), expected.lines().count());
+    let mut apart = 0;
+    for (i, (l, e)) in input.lines().zip(expected.lines()).enumerate() {
+        let (kotlin, meant) = e.split_once('\t').unwrap();
+        let rust = post::recognizer_chars(false, &t(&unescape(l))).iter().map(|c| s(c)).collect::<Vec<_>>().join("/");
+        assert_eq!(rust, unescape(meant), "chars.tsv line {}: {l}", i + 1);
+        apart += usize::from(kotlin != meant);
+    }
+    assert!(apart > 0, "no line where the mark makes a difference");
 }
 
 const PROMPT_CHARS: [(char, &[(&str, i32)]); 17] = [

@@ -22,20 +22,27 @@ pub fn han_chars() -> Vec<Text> {
     (0x3400u16..=0x4DBF).chain(0x4E00..=0x9FFF).map(|c| vec![c]).collect()
 }
 
-/// The streaming voice's: each line of its tokens.txt a token and its id; those one Chinese character long.
+/// The streaming voice's: each line of its tokens.txt a token and its id; those one Chinese character long, after the
+/// word-start mark ▁ too, as it writes the same character.
 pub fn recognizer_chars(fun: bool, tokens: &[u16]) -> Vec<Text> {
     if fun {
         return han_chars();
     }
+    let mut seen = std::collections::HashSet::new();
     lines(tokens)
         .into_iter()
         .map(|l| match l.iter().position(|&c| c == 0x20) {
             Some(i) => &l[..i],
             None => l,
         })
+        .map(|t| t.strip_prefix(&[WORD_START][..]).unwrap_or(t))
         .filter(|t| {
             !t.is_empty() && code_point_at(t, 0).1 == t.len() && crate::jtext::is_han_script(code_point_at(t, 0).0)
         })
+        .filter(|t| seen.insert(t.to_vec()))
         .map(<[u16]>::to_vec)
         .collect()
 }
+
+/// SentencePiece's ▁, before a token that starts a word.
+const WORD_START: u16 = 0x2581;

@@ -316,14 +316,18 @@ class VoiceParityTest : KeyParity(73, "voice") {
         listOf(VoicePost.text(stretches, if (f[1].toBoolean()) VoicePolishStream(tags, ::fake) else null))
     }, cases = 400)
 
-    // VoiceEngine.recognizerChars is the app's and private: its filter copied here, line for line
+    /**
+     * VoiceEngine.recognizerChars is the app's and private: its filter copied here, line for line. The second column is
+     * youmo-voice's on purpose: a token after the word-start mark ▁ is the same character, so it is held back too.
+     */
     @Test
     fun theCharactersTheStreamingVoiceWrites() = check("chars", {
         listOf((0 until random.nextInt(12)).joinToString("") { "${pick(TOKENS)} $it${pick(listOf("\n", "\n", "\r\n", "\r"))}" })
     }, { f ->
-        listOf(f[0].reader().readLines().map { it.substringBefore(' ') }
+        fun chars(tokens: List<String>) = tokens
             .filter { it.codePointCount(0, it.length) == 1 && Character.UnicodeScript.of(it.codePointAt(0)) == Character.UnicodeScript.HAN }
-            .joinToString("/"))
+        val tokens = f[0].reader().readLines().map { it.substringBefore(' ') }
+        listOf(chars(tokens).joinToString("/"), chars(tokens.map { it.removePrefix("▁") }).distinct().joinToString("/"))
     }, cases = 300)
 
     @Test
