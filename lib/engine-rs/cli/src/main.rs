@@ -40,6 +40,7 @@
 //!   under an InkOver, in the formats of ime-eval's commands of those names.
 
 mod rerank_dump;
+mod voice_post;
 
 use std::io::{BufWriter, Write};
 use std::process::ExitCode;
@@ -59,7 +60,7 @@ use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine english-session-dump <english.data> <script>\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>...\n       youmo-engine phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]\n       youmo-engine reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]\n       youmo-engine session-dump <pinyin.data> <script>\n       youmo-engine engine-dump <pinyin.data> <script|dir> [<dir>[:<dir>...]]\n       youmo-engine stroke-session-dump <pinyin.data> <stroke.data> <script> [--charinfo <charinfo.data>]\n       youmo-engine table-session-dump <table.data> <pinyin.data> <script>\n       youmo-engine glide-session-dump <pinyin.data> <script> [--table <table.data> --name <kind>]\n       youmo-engine handwriting-session-dump <pinyin.data> <script>"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine english-session-dump <english.data> <script>\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>...\n       youmo-engine phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]\n       youmo-engine reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]\n       youmo-engine session-dump <pinyin.data> <script>\n       youmo-engine engine-dump <pinyin.data> <script|dir> [<dir>[:<dir>...]]\n       youmo-engine stroke-session-dump <pinyin.data> <stroke.data> <script> [--charinfo <charinfo.data>]\n       youmo-engine table-session-dump <table.data> <pinyin.data> <script>\n       youmo-engine glide-session-dump <pinyin.data> <script> [--table <table.data> --name <kind>]\n       youmo-engine handwriting-session-dump <pinyin.data> <script>\n       youmo-engine voice-post <clips.tsv>"
     );
     ExitCode::from(2)
 }
@@ -500,6 +501,15 @@ fn english(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
+    if args.len() == 3 && args[1] == "voice-post" {
+        return match voice_post::run(&args[2], &mut BufWriter::new(std::io::stdout().lock())) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("youmo-engine: {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     if args.len() < 4 {
         return usage();
     }

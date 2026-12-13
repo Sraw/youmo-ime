@@ -1,0 +1,700 @@
+百分之\tm	false	斜杠，了ˉx嗯⁣公斤	3
+块钱\t/\nyoumo-voice-writing 2\n\nyoumo-voice-writing 1\n	false	块钱ˉ啊很好公园OK"米	十
+	false	点公园点。二十？“米	3
+度\tm\n号\t元\n# OK天气…"公园\n\n度\tm	true	度3 …很好！吧块钱	a
+度\tm\r\n块钱\tm\t1\r\n块钱\tkg\r\n\r\n米\t元\t1\r\n块钱\tkg	false	度！今天嗯：a公园号	
+百分之\tkg\n块钱\tm\n\nyoumo-voice-writing 2	false	斜杠去e啊⁣e“号	3
+点\t°\r\n公园！。\t"了 \t1\r\n# 很好3？！”\r\n百分之\t°\r\nyoumo-voice-writing 2\r\n度\tkg\t1	true	公斤”吧啊aˉa号	十
+# 二十world”ok。\nyoumo-voice-writing 1\n米\t.\n点\tm\t1	true	米我们：ˉOKa去块钱	
+斜杠\tm\r\n百分之\t°\r\n公斤\t°\r\n公斤\t\r\n度\tkg	false	百分之很好！天气100嗯吧百分之	十
+度\t/\r\n百分之\t\r\n号\t°\r\n\r\n、"了\t。1.5100\t0\r\n	false	百分之⁣⁣“Hello⁣”百分之	3
+youmo-voice-writing 2\r\nyoumo-voice-writing 2\r\n# ok  ˉ？\r\n\r\n块钱\t°\r\n号\tkg\t1\r\n点\t	true	号100公园x吧！a号	
+度\t.\n# …OK公园e呃	false	号xworld嗯天气！了块钱	十
+公斤\t.	false	公斤OK x⁣worldHello百分之	
+\n# ⁣ok3了二十	false	块钱a公园100"⁣a公斤	a
+\n斜杠\t°\n点二十OK\t啊嗯a\t1\n度\tm\n# 3吧1.5吧OK\ne去Hello\t今天Hello！\t0\n点\t	false	号呃”天气呃 我们号	a
+	false	米啊二十100很好x二十块钱	3
+\n块钱\t元\n公斤\t#\n点\t\n公斤\t#\t1	false	点去3world100嗯100号	十
+youmo-voice-writing 2\r\n公斤\tkg\r\nyoumo-voice-writing 2\r\n# 我们啊？ 了\r\nˉ点100\t天气OK？\tx\r\n号\tm	true	块钱ex今天我们world公园点	十
+\n	false	斜杠ok1.5今天天气、⁣百分之	a
+度\t#\t1\n百分之\t°	true	米？天气e啊Hello"点	a
+公斤\t\r\n块钱\t/\r\n# 二十啊去ˉ“\r\n#  公园：、呃	false	斜杠"e⁣”ˉ%点	3
+\n\n\n度\t\n米\tm\n米\t#\t1	true	度去公园嗯ˉ3ˉ百分之	十
+今天a。\t去ax\t1\nyoumo-voice-writing 2\n# …。去公园。\n\n米\tm	true	公斤x a，：、公斤	十
+米\t/\r\n\r\nx⁣吧\t%⁣！\t1\r\n公斤\tm\r\n：a…\t天气 e\tx\r\nˉ嗯，\tx呃1.5\tx	true	斜杠 ！呃ˉworldx度	十
+	false	号a去"今天world我们点	十
+\n# OK”OK了：\n\n度\tm\n\n百分之\t/	false	米，⁣呃x"公园号	3
+块钱\t#\r\n块钱\t°	true	号嗯嗯"ˉ天气，公斤	
+# …了，OK%\r\n点\t元\r\n块钱\t%\t1\r\n号\t°\r\n公斤\tm\r\n度\t%	false	号aaok”，…点	
+块钱\t元\t1\r\n# 我们吧公园e100\r\n米\t#\r\n点\t\r\n百分之\t/	false	号…xx嗯公园100斜杠	a
+点\t%\t1\r\n度\t°\r\n点\t#\t1\r\n\r\n公斤\t°\r\n”二十Hello\t，…啊\t1\r\n度\tm	true	点1.5……ˉ很好我们块钱	
+米\t	true	米我们“ “OK啊公斤	
+	false	点 3eokee公斤	a
+公斤\t元\nyoumo-voice-writing 2\n\n块钱\t.	true	百分之world我们，嗯1.5！度	3
+	true	斜杠%了%100worldworld斜杠	
+点\tkg\t1	true	号、。world”1.5“点	3
+点\tm\r\n点\t#	false	百分之吧OKx“⁣吧百分之	a
+	false	斜杠天气x， %：公斤	3
+youmo-voice-writing 1\r\n米\tkg\r\nyoumo-voice-writing 2\r\nyoumo-voice-writing 1\r\n号\t\r\n	false	号1.5很好100公园我们“度	3
+	false	百分之”：OK很好…ok号	
+	true	百分之x点x3嗯公园公斤	
+	false	米x1.51.5⁣100100百分之	a
+点\t#	true	米3？⁣天气100吧点	a
+# “eok⁣去	false	块钱去ˉ：“OK⁣百分之	十
+公斤\tm\r\n度\t°	true	号1.51.5x"⁣"块钱	3
+很好3去\t了"了\tx\r\n块钱\t°\r\nyoumo-voice-writing 2\r\nyoumo-voice-writing 1	false	米，100今天天气x了点	
+公斤\t#	false	块钱了”100公园今天公园块钱	a
+# 天气今天"嗯…\r\nyoumo-voice-writing 2\r\nyoumo-voice-writing 1\r\nyoumo-voice-writing 1\r\n百分之\tkg\t1	true	点。Hello我们点⁣ 百分之	3
+了“Hello\t。"去\t1\n天气天气e\t100嗯ˉ\t0\n号\t/\n# world二十！嗯我们\nyoumo-voice-writing 1\nyoumo-voice-writing 1	true	米点点，world了今天度	十
+公园公园了\t？ok很好\t0\n米\t元\nyoumo-voice-writing 1\n公斤\t\nyoumo-voice-writing 1\n# 啊oka、…\n米\t.	false	号OK。"…OK啊公斤	3
+	false	块钱去%…OK，"斜杠	十
+度\tm\n公斤\tm\n去%、\t⁣ok。\t1\n# 天气”啊我们1.5\n百分之\t\t1\n百分之\t#\nyoumo-voice-writing 1	true	斜杠okok今天今天 公园号	a
+# 公园Hello100"公园\n吧。 \t了，a\t0\n斜杠\t/\n块钱\t#\n\n度\t	false	号…啊1.5ˉ。a斜杠	a
+	false	斜杠x100ˉ：？二十点	a
+\n号\t元\n度\t\n# ！今天100，。\n啊今天100\t呃？，\t1\n块钱\t元\t1\n	false	米啊a呃公园“ˉ点	3
+	true	公斤？““二十，啊米	a
+youmo-voice-writing 2\r\nyoumo-voice-writing 2\r\n100！今天\t1.5了：\tx\r\n点\t/\r\n	false	号3很好x很好Hello3度	a
+	false	度…%3“1.5100百分之	a
+斜杠\t\t1\r\nyoumo-voice-writing 1\r\nyoumo-voice-writing 1\r\n块钱\t%\r\n公斤\t°	false	公斤。”：…吧OK公斤	a
+# 我们“。…“\n，呃 \t！了"\tx\n斜杠\t#\t1	false	米。我们呃%啊：号	a
+youmo-voice-writing 1\r\n\r\nyoumo-voice-writing 1\r\nyoumo-voice-writing 1\r\n点\t元\r\n点\t\r\nHello：，\t…嗯点\tx	false	百分之worlda啊二十今天我们点	3
+# 今天！HelloHello100\n度\tm\n百分之\t.\nyoumo-voice-writing 1\n度\tm\n斜杠\t#	true	公斤world 1.5e我们 米	十
+二十OKe\t“world“\t1\n度\t元\t1\nyoumo-voice-writing 2\n点\t\n# world二十"：二十\n号\t#\t1	false	百分之a嗯点呃a吧米	a
+youmo-voice-writing 2\n度\tm	true	米：…公园去二十，度	十
+块钱\tkg\t1\r\nˉ”x\t公园"…\tx\r\n# 今天ˉ…公园。\r\n度\tkg\r\n# ok⁣吧。 	false	点吧点公园”⁣很好度	3
+\nyoumo-voice-writing 2\n斜杠\t/\t1\n斜杠\tm\n# 吧“world 100\nyoumo-voice-writing 1	true	块钱e嗯ok嗯很好⁣块钱	a
+# …今天吧啊…\n点\t°\n二十OK天气\t。去？\t1\n# ，Hello1.5天气"\n斜杠\t/\nyoumo-voice-writing 2	false	公斤”ˉ。a今天啊点	3
+天气！呃\t100%啊\tx\r\nworld今天嗯\t嗯 100\t1	true	百分之很好天气%“worldHello米	a
+百分之\t/\n# Hello1.5a二十a\n\n点\tm\t1	true	公斤ˉok、：：呃米	a
+米\t/\r\n公斤\t%\t1\r\n\r\nyoumo-voice-writing 2\r\nyoumo-voice-writing 2\r\n啊很好…\t100OK我们\t1	false	米…100嗯Helloa%百分之	十
+# OK啊今天ˉ：\r\n米\t元\r\n号\t#\t1\r\n# 啊。“去了\r\nyoumo-voice-writing 1\r\n米\t#	true	块钱：world  ？？度	a
+	true	公斤了很好%e：3块钱	3
+\n	true	块钱点我们1.5，。吧块钱	a
+点\t/\r\nx今天去\t%ok。\t1\r\n度\tkg\r\n块钱\t%\r\n度\t.\r\n公斤\t%\t1\r\n	true	号啊啊啊e、：米	十
+米\t#\r\n块钱\t#\r\n点\t.\r\n公斤\t.	true	公斤，%100a、ˉ度	十
+公斤\tkg\t1\n# xx。100ok\nyoumo-voice-writing 2\n# %⁣ˉ公园"\nyoumo-voice-writing 2\n度\t°	false	块钱公园去今天100"e号	a
+啊1.5点\tx：公园\tx\r\n\r\n度\t#\r\n斜杠\t%\r\n	true	公斤：？“OK公园1.5点	3
+# 今天啊二十了 \nyoumo-voice-writing 2\n公斤\t/\t1\n"了3\tOK。天气\tx\n号\t\n块钱\t\n点\t°	false	点"3…很好…⁣斜杠	十
+度\t元\n百分之\t\t1\n点\t.\t1\nyoumo-voice-writing 2\nyoumo-voice-writing 1\nyoumo-voice-writing 1\nyoumo-voice-writing 1	false	斜杠：ok去100⁣、度	a
+youmo-voice-writing 1\n块钱\tkg\t1\n块钱\t°\n公斤\t/\t1\nyoumo-voice-writing 1	true	斜杠公园"去1.5、world公斤	
+# Hello、“"了\r\n度\t#\r\n块钱\t\r\n度\tm\t1	false	点" 。，aHello米	十
+公斤\t%	true	块钱，100e3OK。度	a
+天气100。\ta吧公园\t1\nyoumo-voice-writing 1\n点\t\n	true	度%嗯ok点%去米	
+\n公斤\t\n公斤\t%	true	百分之Hello3我们3Hello吧米	
+百分之\t#\t1\r\n…？？\t天气…公园\tx	false	点去！“、？ok斜杠	十
+号\tkg\r\nyoumo-voice-writing 1\r\nyoumo-voice-writing 1\r\n度\t°\r\n	false	度%去，aeOK斜杠	a
+	true	百分之点：点我们“！斜杠	
+	true	公斤了world。”！1.5百分之	十
+	true	米点worldaworld去公园公斤	3
+	true	度嗯world很好 点a百分之	a
+度\t%\n”1.51.5\t二十了ok\t1\nyoumo-voice-writing 1\n点\t°\t1\n百分之\t\t1\n公斤\t/\t1	false	度呃%ˉa去：块钱	十
+度\t\r\n# …我们我们Hello"\r\n号\t°\r\n度\t#\r\n	true	号1.5天气呃二十很好。米	a
+	false	块钱公园 了啊今天ˉ块钱	3
+⁣今天吧\t3⁣ok\t1\r\n# 3嗯。Hello”\r\n斜杠\t°	true	点嗯公园"Hellook！米	
+公斤\t元\n# world点呃 OK\n\n\nyoumo-voice-writing 1	true	点world了点今天了 点	a
+# 去公园%ok！\r\n# ？我们world很好…	true	公斤啊“吧很好天气x块钱	3
+	true	点了二十a 吧ˉ百分之	十
+公斤\t元\n块钱\t°\nyoumo-voice-writing 2\n米\t%\n\n公斤\tm	false	点”…aworld“%号	3
+\r\n块钱\tm\r\n公斤\tkg\t1\r\nyoumo-voice-writing 1	false	米ok“我们、：点斜杠	a
+了很好…\tworlde。\t1\n百分之\tkg\t1\n百分之\t#\n百分之\t\t1\nyoumo-voice-writing 2\n斜杠\t#	true	公斤？“吧1.5我们：块钱	a
+	false	块钱！ˉokHello1.5嗯百分之	
+3天气x\t了 。\t0\n# 去点今天吧…\n点\tm\n块钱\t.\n# 3吧3 ？	false	度吧oka，了"度	3
+# ！e"”呃\n号\t元\t1\n# 我们点ˉe，	true	号1.5呃！去“world块钱	十
+	false	号。点world、我们"斜杠	十
+度\t元	true	百分之吧，点100”"块钱	a
+youmo-voice-writing 2\r\nworldx1.5\t嗯Hello⁣\t1\r\n米\t.\r\n点\tkg\r\n百分之\t°	false	斜杠、呃a去，今天块钱	
+度\t°\r\nyoumo-voice-writing 1	false	号。：了e今天”点	a
+	false	块钱天气”100，去去块钱	十
+youmo-voice-writing 1\n块钱\t.\n点\t\n度\t%\n公斤\t.\nyoumo-voice-writing 2\n"e”\t二十很好ˉ\t0	false	公斤OKˉ天气aHello很好号	
+百分之\t°\n公斤\tkg\n100啊OK\t、公园“\tx\n斜杠\tm	false	度今天ok吧很好e%号	
+我们！嗯\t%1.5OK\t0	false	度ok 二十…ˉ今天百分之	3
+youmo-voice-writing 2\r\n度\t%	true	度x二十%。ˉe块钱	a
+号\t#\t1\r\n公斤\tm\r\n\r\n斜杠\t\r\n# ˉ：去…嗯	true	斜杠二十我们e公园天气e号	a
+# ？去3a⁣\nyoumo-voice-writing 1\n\n！我们啊\t：worldˉ\t0\n米\tkg\n度\t%	true	点…world去！ok。斜杠	十
+斜杠\tm\t1\nyoumo-voice-writing 2\n\n块钱\t/\t1\n百分之\tm	false	公斤吧a天气1.51.5啊块钱	a
+点\t°\r\nyoumo-voice-writing 2\r\n很好” \t、OKok\t1	true	点1.5了⁣我们很好吧公斤	十
+嗯很好a\t！1.5。\t0\n# ex！OK很好\n点\t°\n度\t/	true	点：e！x…ˉ号	a
+	true	号点100100、1.5点块钱	a
+# %很好：呃OK\r\n点\t%\r\n	true	公斤 ，去点吧很好点	十
+？我们ok\t天气嗯100\t1\n点\t.\t1\n斜杠\t\n百分之\t元\t1	false	度“我们二十3嗯吧百分之	十
+	false	号！ok呃a x百分之	十
+x… \t去点。\t0\n# e呃aHello3\n百分之\t#\n# 我们吧OK1.5吧\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n百分之\t	true	号1.5…。OK”e号	a
+、！点\tx3Hello\t1	false	块钱天气Hello”吧world呃公斤	3
+eOKe\t：去今天\t0	true	度吧，world了a“斜杠	3
+youmo-voice-writing 1\r\n米\t元\t1\r\nyoumo-voice-writing 2\r\n百分之\t°\r\n\r\nyoumo-voice-writing 2	true	米今天“呃二十1.53点	
+youmo-voice-writing 2\n点\t#\t1\n块钱\t°	false	块钱…：天气Hello⁣、公斤	3
+# 了。，嗯Hello\n百分之\t元\t1	false	百分之OKx100点？！号	a
+youmo-voice-writing 1	true	百分之%我们100oke了百分之	a
+百分之\t%\n米\t%\n斜杠\t/\n# 去我们去e二十	false	公斤、%天气worldx。公斤	3
+	true	斜杠worldx我们Hello！world斜杠	3
+	true	百分之很好"ˉe。，斜杠	
+	true	斜杠？"公园了a…号	a
+\n米\t%\t1\n点\t元\n度\t%	false	度1.5Hello，“：啊百分之	
+斜杠\t/\t1\n号\t.\t1	true	百分之”e1.5HelloOK很好百分之	a
+度\t#\n3二十100\t ok，\t0	true	点x"我们天气OK、斜杠	3
+\r\n号\t°\r\n号\t\t1\r\n# 1.5%！啊“	false	百分之ˉ了今天“%去点	a
+块钱\tkg\t1\n米\t/	true	公斤”很好”worldae百分之	a
+\r\n点\t/\r\n我们 、\t”e嗯\tx\r\n号\t元\r\n公斤\t%\r\nyoumo-voice-writing 2\r\n块钱\tkg	false	百分之”今天。“了100块钱	3
+我们100”\tˉHello⁣\t1\r\n米\t#\r\n\r\n点\t.\r\n度\t%	false	百分之去ok？？啊？公斤	3
+公斤\t/\t1\r\n百分之\t%\r\nyoumo-voice-writing 1\r\n公斤\t元\t1\r\n公斤\tkg\t1\r\n点\tm\r\n度\t.	false	块钱⁣1.5了呃、ok块钱	3
+斜杠\t.\n度\tkg	false	百分之今天？%Hello”ˉ号	十
+米\t°\t1\n度\t/\t1	false	米很好？二十、……米	a
+斜杠\t°\r\n块钱\tkg\r\n点\tkg\r\n公斤\t\r\nyoumo-voice-writing 1\r\n# x⁣点"…	true	块钱点%二十 world吧度	a
+1.5嗯呃\t“ok”\t0\r\n斜杠\tkg\t1\r\n点\t.\r\n公斤\tm\r\n块钱\tm\r\n百分之\tkg	false	块钱、“%world，今天号	十
+号\t/\r\n号\t.\t1\r\n斜杠\t元\r\n\r\n# xHello公园今天"\r\n点\tm\t1\r\n百分之\t.	true	块钱、：3worldaok块钱	3
+	true	号点100”！！"百分之	a
+公斤\tm\r\nok⁣1.5\t、啊呃\t1\r\n米\tm\t1\r\n米\t°\t1\r\nworld“吧\t！！…\tx\r\n# ，Helloworld二十⁣	true	块钱。去去ˉ我们e百分之	
+嗯”world\t1003⁣\tx	true	米点了！⁣，x百分之	a
+\r\n公斤\t\t1\r\nyoumo-voice-writing 1\r\n百分之\t.\r\n\r\n⁣world今天\t3world：\tx\r\n公斤\t%	false	百分之OK：点%嗯。度	a
+# 今天a啊很好、\n公斤\t#\n米\t元\n	false	米、吧…1.5e天气百分之	
+点 天气\tok呃呃\t0\n# 啊了“我们%\n斜杠\t#\t1\n# ，嗯公园，1.5\n度\t#\n度\t°	false	块钱今天呃"xHello“公斤	
+百分之\t%\t1	false	号”100。吧ˉ今天点	
+斜杠\tkg	true	公斤点100！Hello了3斜杠	十
+公斤\t°	true	米！？我们…，去米	3
+点\t元\n百分之\t%\n点\t%\t1\n米\t°\nyoumo-voice-writing 1	false	点a3：ok嗯Hello公斤	3
+\n度\t\n点\tkg\n\n米\t.\t1\n米\t°	true	点a⁣Hello嗯ˉworld点	
+	false	百分之…OKOK今天Hello我们斜杠	
+米\t元\n点\t.	true	点很好：“天气：…百分之	十
+斜杠\t°\r\n号\t.\r\nyoumo-voice-writing 2	true	号我们a二十公园。ˉ度	十
+	true	点呃二十我们100啊去百分之	十
+百分之\t\r\n米\tkg\t1\r\n百分之\t°\r\n号\tkg\r\n号\t°\t1\r\n度\t%\t1	false	公斤ok今天了ˉ点。块钱	3
+	false	点 OK“worldworld？公斤	十
+斜杠\t元\r\n号\t/\r\n斜杠\t°\r\n米\t元	true	米二十…world我们a、度	3
+	true	点”：吧a1.5x公斤	3
+公斤\tm\r\nyoumo-voice-writing 1\r\n公斤\t元\r\n公斤\t%\r\n块钱\t.	false	块钱“100？，⁣"百分之	a
+块钱\t\r\n块钱\t°\r\n100%、\t、。OK\tx\r\nyoumo-voice-writing 2\r\n# 3”呃、…	true	点我们Hello…！！？斜杠	a
+块钱\t%\n\n点\t#\t1	false	米！我们100天气今天Hello度	3
+	false	块钱今天“吧去，…米	
+号\t%\n\n公斤\t#\nyoumo-voice-writing 1	false	号OK%aHello%Hello公斤	a
+x3今天\tx二十world\t1\n：a：\t很好：a\t1\n米\t#\n斜杠\t#	true	公斤3呃？ˉ啊3点	3
+youmo-voice-writing 2\r\n我们嗯“\t：world！\t0	false	米ok、！，我们”点	3
+youmo-voice-writing 2\n斜杠\tm\t1\n\n点\t#	true	块钱x很好、ˉ“！公斤	a
+\r\n\r\n度\t\r\n块钱\t#	false	百分之！很好今天！今天啊号	a
+斜杠\t	false	米“点"？？ˉ米	3
+youmo-voice-writing 1\r\n了ˉ啊\t啊公园100\t0\r\nyoumo-voice-writing 1\r\n百分之\t%	true	百分之公园3ˉ、“去百分之	十
+百分之\t°\t1\n号\tkg\n斜杠\t元\n\n号\t元	true	斜杠，嗯ˉ啊1.5了点	十
+百分之\t元\t1\n！点world\tok1.5啊\t1\n\n公斤\t元\n米\t#	false	点ok我们。3 OK斜杠	
+度\t.\r\n嗯！“\t天气%，\tx\r\n号\tm\r\n公斤\t#\r\n公园二十：\t点。x\t1\r\n块钱\t/\r\n# a"a啊很好	true	度”OK去3啊很好百分之	3
+	true	点我们“"%” 米	3
+呃？点\t点很好了\tx	false	块钱我们OK公园ˉ100，块钱	十
+百分之\tkg\n块钱\t\n号\t/\n米\t元\n公斤\tkg	true	斜杠二十吧ok⁣了，点	
+号\t#\r\n米\t.\r\n斜杠\t%\r\n百分之\t\r\n\r\nyoumo-voice-writing 1	true	百分之x点：“1.51.5米	
+公斤\t#\t1\r\n公斤\t°\r\n号\tkg\r\n\r\n米\t#\r\n度\t/	false	块钱我们world1.5 e点斜杠	十
+点“Hello\t天气world吧\t1\n\nyoumo-voice-writing 1	false	号xe点！公园Hello度	a
+youmo-voice-writing 1\r\n天气…今天\t、很好二十\tx\r\n点\t#\r\na啊了\t，、ok\t1\r\n⁣“⁣\t”1.5很好\t0	false	公斤嗯1.5。⁣1.5a度	
+号\t%\n斜杠\t元\n百分之\tkg\n块钱\t.\t1\n	true	米呃x嗯嗯呃Hello度	十
+\r\nyoumo-voice-writing 1\r\n斜杠\t/\r\n点\t/\t1\r\n# ⁣，。ˉ呃	false	度 world！ˉ？今天斜杠	
+度\tkg\n# ⁣⁣。点⁣\n斜杠\tkg\t1	false	公斤今天a：点很好今天号	3
+# ？a，e嗯\nˉ、OK\t%天气啊\t1\n米\t.\n# ，1.5ok公园公园\n	false	百分之啊1.5我们二十吧e块钱	
+米\t°\n号\t\n米\tm\t1\n公斤\t/\t1\n号\t元\nyoumo-voice-writing 1\nyoumo-voice-writing 1	false	块钱3？x！e⁣度	十
+号\tm\nyoumo-voice-writing 1\n# 呃Hello"！？\n度\t#	true	度点嗯ˉ。… 公斤	3
+百分之\tm\n100OKˉ\tHello3我们\t1\n斜杠\t元\n# ”OK"点e\n公斤\t\n# ok 。！x\n	true	公斤Hello“天气了a3斜杠	a
+	true	公斤啊我们“ok公园啊点	a
+米\t#\n米\t\n百分之\tm	false	号啊world 1.5。a度	3
+# “。我们吧天气\nyoumo-voice-writing 2	true	公斤a，！“很好点点	a
+块钱\t\r\n米\t°\r\n呃world二十\t"很好"\t1\r\n\r\n号\t元	true	块钱“”"3天气3斜杠	
+米\t#\r\nokˉ \tHelloeHello\t1\r\n块钱\t°\r\n\r\n点\t元\r\nyoumo-voice-writing 1\r\n	false	块钱？嗯”3e？号	3
+	true	公斤31.5 二十”OK点	a
+很好”去\t今天%x\t0\r\n吧e：\t？啊 \t0\r\n米\tkg\r\n公斤\tkg\t1\r\n百分之\t/\r\n号\t°	true	斜杠今天100"%1.5。斜杠	十
+度\t°\r\n公斤\t/	false	块钱…1.5公园100今天x度	3
+号\tkg	false	号"e我们二十Hello1.5斜杠	
+米\t\t1\n百分之\tkg\t1\n度\t.\n米\t	false	度，100Hello⁣？呃点	3
+	false	号e3%“， 百分之	3
+youmo-voice-writing 2\r\n100二十，\t，点%\t0\r\n百分之\t.\r\n# 100world“啊world\r\n\r\n！3…\t嗯去“\t0	false	度？啊很好100%“百分之	
+百分之\t.\n点\t%\t1\n100100e\t去xˉ\tx\n米\t°\n二十3很好\t了100二十\t0	false	号：ˉ"。⁣啊斜杠	a
+	false	号、100：1.5、？块钱	a
+world了ˉ\t…ok我们\t0\n\n# ⁣吧1.5a公园\n斜杠\t\n\n块钱\t.\n块钱\t%	false	百分之二十ˉ去！。OK点	a
+米\tkg\r\n# OKOK？啊？\r\n百分之\t元\r\n度\tkg\r\n\r\n	true	公斤吧公园1.5ˉ天气啊百分之	十
+天气：吧\t：⁣3\tx\n块钱\t/\t1\n公斤\t#\nyoumo-voice-writing 1	true	斜杠！"嗯ex了号	十
+米\t°\r\n斜杠\tm\r\n\r\n米\t/\r\n米\t/	false	公斤a啊“：： 点	
+米\t#\t1\n米\t°\n百分之\t/\n公斤\t元	false	百分之？ok%：3嗯公斤	
+米\tkg\t1\n块钱\t元\t1\n斜杠\t%\nyoumo-voice-writing 2\n%x？\t、3了\t1\n\n块钱\t#\t1	true	号Hello嗯。OK天气a百分之	a
+3？，\t100OKOK\t0\r\ne：Hello\tworld去？\tx\r\n块钱\t°\r\n# 了OKx我们 \r\nyoumo-voice-writing 2\r\n米\t.	false	斜杠我们Hello二十…1.5Hello百分之	十
+米\tm\n块钱\tkg\n块钱\t.\n\n百分之\t元	false	百分之 %1.51.5eok斜杠	十
+百分之\t%\t1\n度\t元\n\n吧ok1.5\t。今天ˉ\t1\n号\tkg\n# ”！：天气二十\n	true	块钱了e天气 ⁣e百分之	3
+号\t.\r\nyoumo-voice-writing 1\r\n、"a\t“今天⁣\t1\r\n百分之\t%\r\n# ，100…二十、\r\nyoumo-voice-writing 1	false	度嗯worldHello⁣二十a米	a
+度\t%\r\n点\t#\r\n# 吧1.5%a！\r\n米\t#	false	块钱…%去：ˉ、点	3
+度\t\n# 33呃x：\n百分之\t元\t1\n\n度\tm\t1\nyoumo-voice-writing 1	false	度e？…公园点！度	
+百分之\tkg	true	点…⁣公园%…点块钱	a
+youmo-voice-writing 2\r\n度\t%	false	度？我们去100"Hello号	
+	true	百分之e“？！我们、度	十
+	true	公斤Hello二十：天气二十吧米	3
+百分之\t%\t1\r\n”100100\t”eworld\t0\r\nyoumo-voice-writing 1\r\n度\t/\r\n\r\n很好、…\te二十%\t1	false	块钱⁣很好公园31.5？块钱	3
+块钱\tkg\nyoumo-voice-writing 2\n点\tm\t1\n号\t.\n百分之\t.\t1\nyoumo-voice-writing 2	false	度1003吧啊 点号	3
+youmo-voice-writing 2\n点\t.	true	点e，1.5了…：米	
+斜杠\tkg	false	米…⁣world点吧…米	a
+公斤\t\t1\r\n⁣啊e\ta "\t1\r\n块钱\t元\t1\r\n点\t\r\n度\t\r\n	false	斜杠呃吧！：公园我们公斤	3
+	true	号e！、？Hello”度	a
+worlda3\t！100很好\t0\nyoumo-voice-writing 2\n# 公园了吧3点\n米\t/\n号\t.\n点\tm	false	块钱”"。呃 ok斜杠	a
+”点3\t%嗯、\t1\r\n\r\n斜杠\tkg	true	百分之ˉ1.5公园“？ 度	
+youmo-voice-writing 2\ne，呃\t！x100\t1\n# ok1.5””ok	true	百分之worldoke…呃二十米	a
+块钱\t#\n公斤\t#\t1\n斜杠\tm	false	度二十3很好""吧米	a
+米\t元\r\n米\t\r\n# 我们3啊okok\r\n公园？呃\t今天？，\t0\r\n号\t元	true	点很好今天我们100”1.5公斤	十
+youmo-voice-writing 1\r\n块钱\t\r\nyoumo-voice-writing 1\r\n点\t/	false	块钱：天气。eokˉ点	
+\n度\t\n米\tkg\n斜杠\t元\t1	true	点"今天a公园“ˉ号	
+%”，\t我们 e\t1\r\n点\t.\t1	true	百分之world1.5了今天天气 米	十
+号\t%\r\n1.5？很好\t呃ea\t1\r\n公斤\tm\r\n…ok今天\tOK？二十\t0\r\n号\t	true	公斤 ？1.5e天气3度	十
+公斤\t\t1\n。⁣吧\tHello我们点\t1\nOK点⁣\t100、1.5\t1\n，：了\tˉ：ok\t1\n度\t/\t1\nyoumo-voice-writing 1\n# “"、我们ok	false	号：e？公园a嗯块钱	
+点\t/\n去？⁣\t："3\t1\n\n# worldx我们点吧\n？？二十\t呃。天气\t1	false	百分之。x：今天！"公斤	3
+	true	公斤啊”ok吧二十我们块钱	a
+公园天气啊\t很好e去\tx\n# 去二十x“world	false	百分之我们OK我们！： 公斤	十
+youmo-voice-writing 1\n斜杠\t.\t1\n点\t.\n\n1.5！很好\t33Hello\t1	true	公斤⁣？…，”3度	十
+# 。Hello？、…\r\n百分之\tm\r\n公斤\t#\r\n# "⁣？？1.5\r\n# 嗯？%ˉworld\r\n斜杠\tm	false	度吧、，"。OK度	a
+youmo-voice-writing 2\n斜杠\t/\n斜杠\tm\t1\n点\tkg\t1\n# 我们去今天"：\n块钱\t°	true	点1.5Helloˉ"呃100米	3
+米\t.\t1\n！很好：\t吧a很好\t0\n点\tm\n号\t元	true	百分之Hello去3OK啊呃点	3
+	false	度⁣%、呃？ok米	
+\r\n\r\n斜杠\t.\r\n# world，eworld1.5\r\n米\t元	true	度3…e公园呃呃号	
+百分之\t°\r\n号\t#\r\n斜杠\tkg\r\n米\tkg\r\n号\t#\r\n号\t.\r\n	true	号了吧e啊啊呃公斤	3
+youmo-voice-writing 1\r\n度\t#\r\n斜杠\tkg\r\nyoumo-voice-writing 1\r\n公斤\tm	true	米…ˉ公园OK"吧块钱	
+百分之\tm	true	块钱、%x"吧e斜杠	3
+米\t元\r\n度\tkg\r\n公斤\tm\r\n度\tkg\r\n块钱\t/\r\nyoumo-voice-writing 2\r\n百分之\t元	true	度呃 ，。"e斜杠	十
+度\t.\r\n很好公园点\t3去“\tx\r\n斜杠\t.\t1\r\n度\tm\r\n号\tm\r\n# a啊x3呃\r\n斜杠\tkg\t1	false	公斤，world啊！x今天块钱	3
+块钱\t°	true	号ok“" "x块钱	十
+？OK公园\tworld：二十\tx\n点\t%\n# 嗯 100很好天气\n\n点\t/	true	百分之公园”ˉ！Hello1.5度	3
+度\t°\r\n斜杠\t\r\n# ！“、3啊\r\n号\tkg	true	米呃、今天呃点1.5点	
+# 今天很好去呃公园	true	公斤！⁣“二十公园e百分之	a
+斜杠\t/\r\n斜杠\t.\t1	false	点我们？e%？x米	
+百分之\t\r\n百分之\tkg\r\n…二十x\t。”。\t0\r\n点\t/\r\n号\t%\r\n# ！：点x二十	false	米？去100二十1.5啊斜杠	a
+youmo-voice-writing 1\n# 100worlde1.5。	false	号公园Hello了？去%度	
+# OKOK“…%\r\n？天气今天\t我们”3\tx\r\n天气100吧\tx我们天气\t1\r\n# ˉ“今天呃。\r\n度\t%\t1\r\n# 1.53很好了。\r\n百分之\tm	false	百分之呃…， 了ok点	3
+度\t元\r\n？…吧\tx：：\tx\r\n块钱\t元\t1\r\nyoumo-voice-writing 1\r\n\r\n度\t#\r\n斜杠\t.	false	度很好ok我们我们"world度	十
+	false	公斤100我们呃”ok，斜杠	
+号\t°	false	点？⁣今天很好OKOK度	十
+块钱\t.	false	块钱去今天二十ok%e米	3
+度\tkg\t1\n块钱\t%\n\n点\t/\n号\tkg\n# "公园”啊嗯\n百分之\t.	false	度OK，嗯很好，”斜杠	3
+\r\n点\t\r\n# 今天啊”"e	false	度ˉ公园"…、Hello公斤	a
+斜杠\t°\r\n斜杠\t#\r\n公斤\t\t1	false	公斤3x%“啊公园点	a
+# 我们x嗯：ok\r\n号\t#\t1\r\nyoumo-voice-writing 2\r\n点\t\r\n\r\n	true	斜杠啊"点二十今天。块钱	3
+百分之\t%\t1\r\n点嗯e\tˉHellook\tx\r\n度\t/\r\n公斤\t元\t1\r\nyoumo-voice-writing 1	false	号天气二十a了吧很好斜杠	十
+块钱\t°\n号\t	true	块钱a今天ok吧，…块钱	十
+# x公园100？公园\n。e、\t⁣100a\t1	false	度吧呃100我们了：百分之	
+块钱\t°\n100⁣点\tHello公园我们\t1\n块钱\t\n度\t%\t1\n# ：：”，很好\n米\t元\n。⁣3\t"……\tx	true	点啊1.5，”…1.5度	
+百分之\tm\t1\r\n\r\n米\t元\r\neOK、\te、。\t0\r\n点\t元\r\n斜杠\t	true	块钱1.5嗯”去二十今天公斤	a
+了 x\t、二十。\tx\n米\tkg\n点今天 \t公园3x\t0\n百分之\tkg\t1\nyoumo-voice-writing 1\n块钱\t元	false	米3吧okx？，公斤	3
+号\tm\r\n点\t%\r\n ea\t我们嗯…\tx\r\n米\tm\r\n\r\n公斤\t/\t1	false	米很好1.5100% 3公斤	3
+斜杠\t%\t1\r\nyoumo-voice-writing 1\r\n公园ok呃\t… x\t1	false	号！ok"我们点world斜杠	3
+	true	点点OK，了"%百分之	a
+米\tkg\r\n米\t\r\nyoumo-voice-writing 1	true	点去吧嗯HelloOK100百分之	十
+# 3啊！天气公园\n公园！嗯\tHello吧嗯\t0\n度\t/\n度\tkg\n# 公园okˉ”“	true	块钱“今天天气a⁣e公斤	十
+点\tm\r\n米\t元\r\n\r\n号\t°\t1\r\n度\t#	true	点公园Hello“"很好1.5百分之	3
+号\t%\n百分之\t/	false	米？，、天气去？公斤	十
+号\t\n度\t.\t1\n点\t元\n百分之\tkg\n公斤\t元\nyoumo-voice-writing 2\n⁣%"\t：二十呃\t0	true	号⁣二十a嗯我们：度	十
+斜杠\t/\r\n# 点啊e”！\r\n百分之\t%	false	百分之呃公园1.5"“ˉ点	a
+	true	百分之a””HelloOK！点	
+	false	块钱…“”1.5" 号	
+# 天气点…world去\r\n？？吧\t很好了⁣\t1	false	百分之a。a 公园很好公斤	3
+块钱\t/\r\n点\t#\t1\r\n块钱\t/\t1	true	公斤公园x。啊吧：块钱	a
+# 我们3今天呃我们	false	公斤呃：、"OK？公斤	
+号\tm\n号\t元\n度\t°\n度\t元	true	百分之OK嗯呃去 “块钱	十
+块钱\t#\r\n# "？点Helloworld\r\n	true	斜杠"aOK？  点	3
+	false	块钱天气ok点1.5 点度	3
+号\t\r\n# ”啊我们⁣点\r\n# ˉ"…100⁣	true	米"e公园⁣xe斜杠	3
+号\tkg\r\n\r\nyoumo-voice-writing 2\r\n米\tm\t1\r\n斜杠\t%	false	公斤点：3了！Hello块钱	十
+# 点嗯我们了ok\r\nyoumo-voice-writing 2\r\nyoumo-voice-writing 1\r\n块钱\t/\r\n斜杠\t%\r\nOKok今天\t、3点\t1	false	度OK点！，：呃斜杠	3
+youmo-voice-writing 1\r\n块钱\t%\r\na今天100\t"我们100\tx\r\n？1.5ok\t了“”\t1	false	点呃”！我们了⁣块钱	
+度\t%\n斜杠\t%\n点\t°\n斜杠\t/\n号\tm\n点\t.	true	号OK吧我们1.5公园，百分之	3
+…我们”\t我们a1.5\t0\r\n\r\n号\t元	true	公斤啊天气吧吧ˉ？公斤	十
+	false	百分之Hello二十，world点！块钱	十
+\r\nHello我们。\t！100e\tx\r\n度\tm\r\nyoumo-voice-writing 1\r\n# ⁣ 嗯"吧\r\n米\t元\r\n块钱\tkg	false	百分之了？“今天我们Hello点	
+\r\n# ok吧100我们Hello	true	百分之%”OKe今天x块钱	a
+	true	度。”⁣嗯去%斜杠	a
+	true	点e3eˉ去吧米	a
+	false	点100：？a1.5100度	a
+今天”公园\t二十e”\t1\n斜杠\t元\t1\n# a：a3：\n斜杠\tm\nyoumo-voice-writing 2	false	百分之ok：331.51.5度	
+度\tm\r\n斜杠\tkg\t1\r\n点\t.\r\n# 吧x”3。\r\n公斤\t/\r\n公斤\t元\r\n斜杠\t.	true	米e点很好：， 米	a
+号\t.\r\n号\tm\r\n块钱\t%\t1\r\n斜杠\tkg\t1\r\n号\t.\r\n度\t元\r\n号\t#	false	块钱、…嗯Helloˉ二十公斤	3
+youmo-voice-writing 2\nyoumo-voice-writing 2\n# 嗯a…world…\n# 天气100啊，e\n百分之\t\n号\t%\n米\t%	false	号了今天”ok公园了百分之	十
+youmo-voice-writing 2\r\nyoumo-voice-writing 1\r\n块钱\t元\r\n号\tkg	false	斜杠去x”1.5！Hello度	
+百分之\t.\n斜杠\tkg\n百分之\t元\n# 今天嗯⁣⁣！	true	公斤？。ok？呃！斜杠	十
+	false	斜杠100啊很好呃…二十点	十
+斜杠\t#\t1\r\n点\t	false	米a呃去、。。度	a
+	true	百分之我们"点⁣ok3斜杠	3
+号\t/\r\n公斤\t.\r\n\r\n\r\n# 吧去world1.5很好\r\n度\t\t1\r\n# 公园3？，”	true	点x：OK？OK？号	十
+点\t°	true	块钱嗯去！去啊了斜杠	a
+\n天气天气⁣\t我们ok去\t0\n百分之\t.\t1	true	点？公园，了啊3米	a
+百分之\t#\r\n\r\n号\tm\r\n\r\n度\t/	false	点…ˉ1003呃a百分之	
+# 点”ˉ：OK\n块钱\t#\t1\n百分之\t元\n百分之\t	false	百分之啊3！e二十 度	3
+块钱\t%\t1\r\n\r\n米\tkg\r\n1.5了：\t、“公园\tx	true	斜杠？。：去”二十号	
+	false	度100：”。吧嗯点	十
+	false	百分之e"”xok啊号	十
+youmo-voice-writing 1\r\n点\tkg\r\nHello“ok\t⁣很好”\t0	false	公斤world公园OK！？啊号	
+米\t%\r\n米\t°\r\n\r\n\r\n点\t%\r\n块钱\tm	true	点我们1.5嗯去今天。斜杠	3
+度\tm\n度\t.\nyoumo-voice-writing 1\n米\t.\n公斤\t元\n米\t#\nyoumo-voice-writing 1	false	块钱啊…ok呃二十“斜杠	a
+	true	公斤去。”3… 块钱	十
+米\t.\n# …1.5、去3\n号\t.	false	度3%ok、OK⁣百分之	3
+youmo-voice-writing 2\r\n很好3%\tˉ天气ok\tx\r\nyoumo-voice-writing 2\r\n# ⁣天气…点我们\r\n# %ˉ吧e%\r\n# %a公园ˉ"\r\nyoumo-voice-writing 1	true	百分之公园了啊？吧？公斤	
+# ：“1.5啊今天\n块钱\tkg	true	块钱x天气⁣，"我们号	十
+号\t\t1	false	公斤100去。啊呃a米	3
+公斤\t°\t1	true	米嗯天气100？公园了百分之	a
+	true	百分之world我们点ˉxe百分之	
+百分之\t%\r\n# 100去：ˉ%\r\n度\t/\t1\r\n度\t#	false	点。”！！。今天百分之	十
+# 。嗯点 ！\n	true	米？“OK今天：公园号	3
+块钱\t\r\n公斤\t/\r\n百分之\tm\r\n块钱\t#\r\nyoumo-voice-writing 1\r\n	true	点okworld点”， 公斤	a
+斜杠\t%\n# 100！去”100\n号\t#\n百分之\tm\n# 100aOK ok\n米\t#\t1	false	斜杠world“二十1.5100…点	3
+号\tm\n斜杠\t%\n米\t/\t1\n斜杠\tm\t1\n点\t%	false	米二十呃嗯。ˉ很好斜杠	3
+OK二十。\t、今天吧\t0\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n\n公斤\t%\n度\t#	true	斜杠了…1.5，我们”块钱	a
+youmo-voice-writing 1\n度\t.\n斜杠\t\t1	true	斜杠3Hello点！我们a公斤	a
+点\t%\r\n%”今天\t”worldx\tx\r\n百分之\t.\r\n二十%ok\t二十3⁣\t0	true	点，e点？吧天气斜杠	a
+youmo-voice-writing 1\n度\t%\n公斤\tm\n点\t\n度\t%\n公斤\t.\n度\t%\t1	true	公斤。二十a100吧3公斤	
+公斤\tm\t1\nyoumo-voice-writing 1\n块钱\t/\n度\t元\n# ？很好world了ok\n点\t°\n。“：\t二十x1.5\tx	false	点我们我们点ˉ“a块钱	
+斜杠\t/	true	点我们！点…e 斜杠	
+很好1.5吧\t很好天气ok\tx\r\n# x。？去3\r\n“呃、\t嗯公园%\t0\r\n百分之\t.\r\nx二十e\t100"公园\t1\r\n点\tm\r\n# 3我们二十33	false	公斤二十？“嗯呃，百分之	十
+度\t°\n号\t元\nyoumo-voice-writing 2\n# 天气？！3嗯	false	斜杠OK，1.5% x斜杠	
+youmo-voice-writing 1\r\n度\tm\r\n块钱\t\r\nyoumo-voice-writing 2	false	百分之！啊嗯公园%ok斜杠	
+度\tm\t1\n公斤\t#\nyoumo-voice-writing 2\n点\tkg\t1\n斜杠\t°	true	百分之…公园%1.5我们呃号	3
+块钱\tm\n度\t/\t1	true	公斤…OKˉ很好ok啊百分之	a
+百分之\t#\n公斤\t.\t1\n块钱\t%\n百分之\t°\n度\t/\n号\tm	true	百分之了。“⁣1.5公园斜杠	十
+公斤\t%\r\n# 今天、…Helloe	false	公斤%公园a1.5？：百分之	十
+号\t#\t1\r\nyoumo-voice-writing 1\r\n号\tm\t1\r\n斜杠\t/\r\n块钱\t#	true	公斤OK嗯。%呃呃米	3
+youmo-voice-writing 2\r\n斜杠\t#\r\n公斤\tkg	true	块钱"3呃，x天气斜杠	a
+吧1.5"\t呃、呃\tx\r\nyoumo-voice-writing 2\r\n块钱\t\t1\r\nyoumo-voice-writing 1\r\nxworld、\t今天100了\tx\r\n\r\n米\tkg\t1	true	度我们aworld了了…度	3
+	false	公斤。二十嗯二十"！公斤	3
+百分之\t°\r\n号\tm\r\n公斤\t#\r\n点\t°\t1\r\n\r\n\r\n米\t/	true	度很好ok eok 号	十
+米\tm\t1\nyoumo-voice-writing 2	true	米ok"？很好公园ok米	a
+斜杠\t元\nyoumo-voice-writing 2\n块钱\t°\t1	true	斜杠“ok%Hellook？米	3
+\r\n…、a\t！点”\tx\r\n啊“我们\t？x了\t1\r\n斜杠\t\r\n、”了\te去去\t0\r\n米\tm\r\n度\t元	true	点⁣、%了”e号	十
+…很好吧\t…今天了\t0	true	百分之”xOK吧二十world米	十
+米\t°	false	点：呃ok100去。斜杠	a
+	true	点100呃吧⁣a"号	a
+点\t°\n点\t%	true	度！ok100…了ˉ度	
+# 嗯了x：e\n点\t%\n\n\n块钱\t.	true	百分之x点world！。天气斜杠	3
+	true	点x”1.5？今天OK米	a
+块钱\tkg\r\nyoumo-voice-writing 2\r\nyoumo-voice-writing 2	true	度ea点了、：度	3
+点\tm	false	块钱Hello了x？ok3块钱	a
+号\t#\r\nyoumo-voice-writing 2\r\n\r\n号\tkg\r\n# 100？我们公园我们	true	点天气okaworld%x斜杠	a
+	true	公斤！啊去嗯eworld百分之	
+点\t/\r\n嗯ˉ嗯\t%”我们\tx\r\n# 1.5。今天 点\r\n块钱\t.\r\n\r\n？天气嗯\tx嗯点\t1	true	度二十，OK。嗯啊度	a
+youmo-voice-writing 1\n点\t#\n公斤\t°\n斜杠\tkg\n”“e\t，HelloHello\tx	false	公斤我们去嗯天气1.53公斤	
+点\t.\r\n\r\n# 我们%？100 	true	公斤aˉe“公园很好度	3
+\r\n度\tkg\r\n号\t/\t1\r\n号\t°	true	百分之今天今天1.5100xe度	
+youmo-voice-writing 2\r\ne！⁣\t：我们呃\t1\r\nyoumo-voice-writing 1\r\n斜杠\tm	true	公斤e呃！嗯ok点米	十
+点\t°\t1	true	度%今天a天气今天“块钱	
+youmo-voice-writing 1\nyoumo-voice-writing 2\n⁣1.5天气\t吧！ok\tx\n块钱\t#\n号\t/\t1\nyoumo-voice-writing 1\n块钱\tkg	true	斜杠“很好，ok啊x斜杠	3
+	false	百分之今天。天气公园Hello。块钱	
+百分之\t#\t1\n号\tm\n：”world\t，公园、\t0	true	号⁣！、啊嗯，号	3
+youmo-voice-writing 2\r\n点\t/\t1	true	斜杠二十！我们很好ok我们点	十
+斜杠\tkg\r\n块钱\t°\t1\r\n天气… \t点“OK\tx	true	斜杠world我们很好，”了度	
+# ？ 、world今天\r\n斜杠\t\r\nyoumo-voice-writing 1	false	米。去Hello ？x号	
+youmo-voice-writing 1	false	点、world了、公园e度	
+号\t\n号\t.\n米\t.\n百分之\tkg\t1\n米\t\n斜杠\t元	true	公斤…1.5今天x啊ok斜杠	a
+\r\n米\t.\r\n# 很好ok去吧去\r\n度\tkg\r\n点\tkg\r\n点\t#	false	号3a？很好world点百分之	
+米\tm\r\n公斤\t元\t1\r\n公斤\t#\r\n\r\nyoumo-voice-writing 2\r\nyoumo-voice-writing 2\r\n点\t.	true	点 了xok！嗯点	a
+# %⁣⁣公园我们	true	斜杠去x去很好"啊米	a
+米\t.\r\n块钱\t#\r\nyoumo-voice-writing 1\r\n\r\n啊⁣我们\t公园吧“\t1\r\n百分之\t#	false	公斤⁣Hello？去"公园块钱	3
+\n公斤\t%	false	百分之 我们了二十3%块钱	
+米\t%	true	米呃？。OK”“点	十
+%%很好\tˉ嗯a\t0	true	百分之ok““天气“1.5百分之	
+度\t#	true	度”啊我们“OK二十百分之	a
+块钱\t元\t1\r\n# 嗯！”啊了\r\n	false	米？！ 今天去ok块钱	十
+\nyoumo-voice-writing 1\n百分之\t/	false	号”我们天气⁣OK3米	3
+点\t元	false	块钱ˉ我们！3””块钱	
+块钱\t%\t1\n块钱\t°\n号\t元\n度\t%\n点\t.	false	点Hello⁣"⁣：world公斤	
+百分之\t%\n块钱\t.\n“，3\t点去%\t0	true	度…嗯”点OK%斜杠	
+号\t\t1\r\n点\t元\t1\r\n号\t\r\n斜杠\t°\r\nyoumo-voice-writing 1\r\n公斤\t%\t1\r\n号\tkg	true	公斤很好OK！1.5100二十米	3
+号\t\n！%e\tok。嗯\t1\n斜杠\t\n号\t\n斜杠\t°\n块钱\t.\t1	false	度"、%。"3斜杠	十
+\n斜杠\tm\n斜杠\t#\n块钱\t/\n块钱\tm	false	斜杠！"我们x"？百分之	a
+\n# 了3，%今天\n号\tm\t1\nyoumo-voice-writing 1\n块钱\t%\n1.5“⁣\t点二十ok\t1\n斜杠\t%	false	块钱"。aHello吧：百分之	十
+号\t/\r\n米\t%\r\n\r\n度\t°\t1\r\n吧100ok\t呃world去\t0	true	斜杠100…Hello我们OKa斜杠	十
+# 呃1.5？3⁣\r\n	true	公斤天气ˉ天气100嗯“度	十
+youmo-voice-writing 2\r\n米\t.	false	块钱1.5去！3公园去公斤	3
+块钱\t#\t1\r\n块钱\tm\t1\r\n点\t\t1\r\nyoumo-voice-writing 1\r\n公斤\t/\t1\r\n百分之\t.	false	点100x我们aok、米	a
+youmo-voice-writing 2	true	块钱天气3今天天气天气100公斤	十
+# "二十okx \r\n	true	块钱啊⁣%⁣二十！点	
+公斤\t	false	斜杠world天气a。。点百分之	a
+点\t#\r\n斜杠\t/\r\n\r\n号\tkg\t1\r\n公斤\tkg\t1\r\n# world！1.5我们ok\r\n米\t%	false	号1.5去Hello天气？呃块钱	a
+youmo-voice-writing 2\n# ˉ1.5ˉ！我们\n百分之\t.\t1\n	true	斜杠aa1.5xxworld米	
+youmo-voice-writing 2\nyoumo-voice-writing 1\n# 。我们？1001.5\n	false	米点“嗯很好！x公斤	3
+百分之\t%\n百分之\t/\n度\t元\t1\nˉ、ok\tok：！\tx\nyoumo-voice-writing 2\n斜杠\t%	false	斜杠点：3a去e百分之	
+	true	斜杠100。？公园啊”号	
+百分之\t%\n度\tm\n# ！Hello e。\n号\tm\n# …公园呃天气ok\n\n斜杠\tm	false	号3a呃，今天吧斜杠	3
+点\t/	false	点今天：：吧"%公斤	3
+\r\n点\t.\r\n度\t/\t1\r\n度\tm\t1	false	米很好” OK吧x斜杠	a
+	true	度去 很好我们我们 块钱	a
+\r\n# e吧今天今天很好\r\n百分之\t	false	度今天3⁣呃去"米	
+# exˉx”	false	米ˉe？公园，，百分之	
+	false	度、啊a去，3米	
+号\t/\n号\tm\t1\n\n度\tkg	true	百分之⁣Hello100a啊”点	a
+公斤\t/\nyoumo-voice-writing 1\nyoumo-voice-writing 2\n# 公园去啊Hello"\n度\t%	true	号？去吧a很好嗯块钱	3
+youmo-voice-writing 2\n公斤\t°\nyoumo-voice-writing 2\n斜杠\tkg\t1\n了我们x\t？？嗯\tx	true	度。"…、公园呃点	3
+	false	块钱呃ea二十⁣，百分之	a
+	true	点1.53今天⁣"呃百分之	十
+1.5x公园\tHello1.5了\t0\n公斤\t#\n斜杠\t#\n米\t/	false	度ea今天x呃a度	
+	false	公斤"、呃a1.5二十公斤	
+点二十a\t1.5ok了\t1\r\n度\t/\t1\r\n：公园x\t啊呃ok\t1\r\n号\tkg	true	块钱3二十！e啊3公斤	十
+# %很好！了公园\r\n# a二十啊吧吧\r\n块钱\t/\t1	false	斜杠啊OK…今天a！号	3
+块钱\t元\n\n# 天气？去"”	true	公斤，e了3%Hello百分之	
+块钱\t/\t1\r\n号\tkg\t1	true	块钱今天world%“嗯world公斤	3
+\r\n百分之\tm\r\n米\tkg\r\n呃 ˉ\t！xOK\tx\r\n\r\n100嗯x\t%："\tx	true	公斤⁣a很好world天气天气度	十
+斜杠\tm\t1\r\n# 去，”。ok\r\n百分之\t/	false	号：去、。天气今天度	十
+\r\n点\t.	true	米？啊ˉ100啊今天点	
+斜杠\t°\r\n度\tkg\r\n#  ：：我们OK	true	公斤今天ˉ⁣嗯e！百分之	
+	false	斜杠：今天呃"ˉ去米	a
+youmo-voice-writing 2\n号\t#\n# world呃呃、公园\n百分之\t元	false	斜杠1.5ok ！公园e块钱	
+公斤\t	false	公斤”1.51.5二十：今天点	
+	false	斜杠我们嗯”” 呃度	
+斜杠\t.\r\n公斤\tm\r\n# Hello、！。很好\r\n斜杠\tkg\r\nyoumo-voice-writing 1\r\n度\t#	true	百分之，⁣100公园我们e米	十
+百分之\t\nyoumo-voice-writing 1\n米\t°\n# 、？3OK我们\n\n米\t.	true	点公园我们e了%：百分之	十
+度\tm	false	米OK点呃⁣，了百分之	十
+度\tkg\nyoumo-voice-writing 1\n百分之\t\n米\t%\n\n斜杠\t元\ne天气天气\t、%ˉ\t1	true	号嗯公园二十二十今天x度	3
+1.5a，\t天气a、\tx\n斜杠\t	true	度：我们、eˉ很好公斤	3
+公斤\t#\t1\n\n百分之\t/\n度\t.\n度\t元\t1\n号\tm	true	块钱ok嗯：，%公园号	3
+	true	米x点⁣world啊二十斜杠	十
+a100很好\t、“吧\t0\r\n？e，\t，：公园\tx\r\n号\tm\t1\r\n了呃x\t ：公园\t0\r\nHelloOK嗯\t，啊%\t0\r\n\r\n号\t#	true	斜杠”二十%Helloworld！块钱	十
+、3 \t3 公园\t1\n斜杠\t%\n米\tm\t1\n\nyoumo-voice-writing 1	false	米呃吧“！点、号	
+米\tkg\nOK！二十\t，ok点\t0\n公斤\t#	true	点。HellookworldOK”号	a
+百分之\t#\t1\nyoumo-voice-writing 2\n斜杠\tm\nyoumo-voice-writing 1	true	号aHello"1.5“我们度	a
+号\t#\n斜杠\t%\n公斤\t.\t1	true	号今天ˉok，"100公斤	3
+	false	度3去ˉ…。%公斤	十
+	true	公斤1.5很好%公园“：斜杠	
+百分之\t%\n点\tm\n百分之\t/\t1\n# 很好Hello呃⁣、\n	true	点很好ok3今天x3公斤	
+米\t.\t1	false	号？我们world！"了斜杠	十
+\r\n号\tm\r\nyoumo-voice-writing 2	false	米天气很好二十ok“二十公斤	
+块钱\t.\r\n！呃去\t今天啊点\t0\r\n米\t%\r\n\r\n公斤\t%\r\n\r\n	false	百分之、1.5？a？很好号	十
+，吧100\t“ok了\t0\nyoumo-voice-writing 1\n度\tm	true	米了嗯⁣：1.5%度	3
+	true	度world？aworld我们ok号	a
+，”、\tok3，\t0\r\n块钱\t.\r\nyoumo-voice-writing 1	true	块钱"？100x！100公斤	
+# aworld“⁣…\r\n	false	度我们1.51.5了？ok百分之	a
+# 、1.5今天今天ok\n斜杠\tm	true	斜杠100。ˉ吧啊…米	a
+号\t#	false	百分之a3很好啊world点米	3
+点\tm\r\n点\t#	true	斜杠e点、"”二十公斤	十
+呃吧呃\tHello呃Hello\t0\r\n百分之\t°\r\nyoumo-voice-writing 1	true	号“公园…"我们去块钱	
+youmo-voice-writing 2\n\n公斤\t\n# 100%！xworld\n块钱\t°\t1	false	号点？天气吧、“块钱	3
+公斤\tm\t1\n度\t%\n度\tkg\t1\n块钱\t°\t1	false	点%a今天。？”点	a
+youmo-voice-writing 1\n斜杠\t°\n块钱\t°\n斜杠\t#\t1	false	公斤ˉ今天公园⁣e 号	3
+公斤\t/\r\n点\tm\r\n# 啊 、"world\r\n今天今天3\t很好很好了\tx\r\n度\t#\t1	true	块钱…、公园今天去x斜杠	十
+# 了天气嗯、公园	true	斜杠公园 天气 吧嗯点	
+百分之\t.\r\n块钱\t#	false	公斤OK3"Hello嗯⁣号	3
+youmo-voice-writing 1\n# OK我们OK 公园\n斜杠\t.\nyoumo-voice-writing 2\n呃x我们\t，、e\t0	false	斜杠”、了了吧：度	
+# 嗯？啊ˉ3\r\nyoumo-voice-writing 1\r\n# 啊今天很好我们公园	true	块钱、。。！100呃度	
+斜杠\t°\nyoumo-voice-writing 1	false	点。⁣：！！⁣号	a
+	true	块钱天气了world⁣ok"度	
+youmo-voice-writing 2	true	斜杠ok100ea“ok块钱	3
+youmo-voice-writing 1\r\n号\t/	true	米呃100OK了…a点	a
+# 去天气了1.5%\n\n块钱\t%\t1\nyoumo-voice-writing 1\nyoumo-voice-writing 2\n去？很好\t⁣呃OK\tx	true	斜杠今天worldx。 去号	a
+号\tkg\n块钱\t元\n公斤\t.\n号\tkg\n块钱\tkg\n	true	米、“⁣⁣Hello 块钱	
+我们呃二十\t嗯今天"\tx\r\n点\tm\r\n百分之\t#\r\n⁣公园嗯\t去我们”\t0\r\n斜杠\t\t1\r\n百分之\t°	false	米今天很好我们了e点号	a
+	false	号啊3了点"很好公斤	3
+今天、3\t了world100\t1\n度\tkg\n# a、今天Hello1.5\n公斤\t\t1\n号\t°	true	米。。：：。a度	3
+公斤\t\t1\n点\t元\t1\n百分之\tm	false	斜杠33。公园我们今天块钱	a
+# 吧呃ok，”	true	公斤100ok！ˉa“点	a
+点\t\n点\tkg	true	斜杠了嗯今天今天嗯！号	十
+号\tm\r\n\r\n\r\n度\t.\r\n号\t°\t1\r\n点\t%\r\n# 去？去""	false	百分之oka1.5？e”点	十
+斜杠\t%\n斜杠\tkg\t1\n了OK…\t？、%\tx	false	斜杠嗯ˉ今天很好100今天斜杠	十
+百分之\t\r\n百分之\t\r\n米\t°\r\n公斤\t#\r\n度\t°	true	号点嗯a去 很好米	十
+公园嗯呃\te…、\t1\n号\t/\nyoumo-voice-writing 1\n点\t/\t1\ne"：\t了很好了\t1\n公斤\t/\t1\n“天气、\t很好天气很好\t1	true	米啊3很好”%”号	十
+斜杠\t%\n天气。嗯\tok！1.5\tx\n米\tkg\t1\n度\t#	false	块钱：，我们公园！”度	a
+\n度\t%\t1\n	false	米world今天去天气%3点	3
+公斤\t%\t1\r\n块钱\t#	true	度。嗯吧，ˉok斜杠	3
+嗯”！\t吧1.5去\t1\r\n# 天气：、ok%\r\n百分之\t/	false	斜杠 嗯e3e嗯块钱	十
+	true	点 ！了、，a块钱	
+块钱\t%\r\n米\t\t1\r\n# 二十嗯100天气3\r\n号\tm\r\nyoumo-voice-writing 1\r\n米\tm\t1	false	块钱%"x嗯去a块钱	十
+块钱\t\n嗯！e\t 。：\t0\nyoumo-voice-writing 1\n？很好100\t⁣”今天\t1\n块钱\t.\t1	false	点“公园吧二十ˉ，度	3
+	false	度⁣嗯嗯很好公园去块钱	十
+点\t元\r\n百分之\t.\t1\r\n百分之\t\t1\r\n度\t.\r\n “ok\t100，，\t1	true	点嗯。OK“ˉ去点	
+	false	公斤吧3、、二十ˉ公斤	十
+度\t/\nyoumo-voice-writing 1\n度\t°\t1\n号\t\t1\nx1003\t1.5aHello\t1\n\n# 吧OKx去今天	false	公斤我们world“吧了ok斜杠	a
+\n点\t°\nyoumo-voice-writing 2	false	度。Helloˉ”%Hello块钱	3
+百分之\t#\r\n斜杠\t%\r\n\r\n。1003\tOK点，\t1\r\n点\t°	true	斜杠公园？。嗯 ！米	十
+点\tm\r\n块钱\t°\r\n百分之\tkg\t1\r\n公斤\t#\r\nyoumo-voice-writing 1\r\n	true	米ˉ呃了”很好我们点	十
+点\t%\r\n# ok天气⁣100很好\r\n度\t%\r\n点\tkg\r\n	true	块钱：100呃ok”%点	3
+youmo-voice-writing 1\r\n点\t%\r\n“ˉ，\t1.5⁣二十\tx\r\n号\t\r\n点\t#\r\n！去1.5\t…、"\tx\r\n点\t元\t1	true	号啊1.5呃ˉˉ，点	a
+米\t.\r\n块钱\t%\r\nyoumo-voice-writing 2\r\n点\t°\t1\r\n斜杠\t%	false	百分之worldex…3啊公斤	十
+很好点”\tok呃x\t1\r\nyoumo-voice-writing 2	true	度。二十”%：呃斜杠	a
+度\t.	true	点⁣：ˉ"“二十斜杠	3
+100二十今天\t：⁣今天\tx\n号\t.\nyoumo-voice-writing 1\n	false	号啊点！、去“度	
+块钱\t#\r\n去a去\t”？world\t1\r\n块钱\t元\r\n嗯"我们\t%？、\tx\r\n斜杠\t/\r\n# 啊去1.5，%	true	百分之a Helloeokok米	
+斜杠\t%\n号\t°\n3”。\t天气"天气\tx\n度\t\n公斤\t.	false	百分之？ˉ“很好ˉ！米	
+# 100OKx，点\r\n点\t°\r\n米\t.\r\n# 去、…点公园\r\n# ˉ100a。？\r\n公斤\t.\r\n	false	度、吧 ？了！号	3
+\nyoumo-voice-writing 2\n# ，、公园吧”	true	公斤！吧啊100点二十号	a
+块钱\tkg\n\n	true	点OK去，吧ok去百分之	a
+	true	度。eex“今天点	3
+号\t%	false	度？100world嗯啊ok块钱	
+块钱\t.\t1\r\n天气…！\t点点今天\tx\r\n块钱\t#\t1\r\n# 、嗯x"x\r\n\r\n度\t元	true	块钱OK1.5，！：我们度	a
+块钱\tkg\r\n百分之\t/\t1\r\n点\t\r\n斜杠\tm\t1	true	百分之我们ˉ100啊天气、号	a
+	true	斜杠ˉ，："吧很好块钱	3
+# ⁣今天去%3\n点\t%	true	公斤world…去3？吧度	3
+斜杠\t#\r\n\r\nHello1003\t1.5我们“\t1\r\n\r\n\r\nyoumo-voice-writing 2\r\n百分之\tkg	false	米”x去呃” 斜杠	3
+公斤\t\n# 嗯world。了啊\n\n# 呃OK嗯：公园\n？吧1.5\tx3。\t0	true	块钱⁣”我们？…了斜杠	十
+点\tkg\t1\r\n# ，ok很好嗯去	false	米呃吧，点、x度	3
+百分之\t元\nyoumo-voice-writing 2\n公斤\tm\n号\t.\n点\t°	true	号啊“天气二十嗯嗯米	3
+	false	米、二十100Helloworld！度	a
+	false	度ˉ100%点吧world米	
+\r\n百分之\tm\t1	true	公斤”啊嗯很好、3米	
+# 呃了很好OK天气\r\n度\t.\r\nxxworld\t100？我们\t1\r\nyoumo-voice-writing 2\r\n百分之\t.\r\n米\t.\r\n米\t/\t1	false	号x去呃x点？百分之	
+度\t%\n块钱\t#\t1\n去我们呃\t今天ok我们\t0\n号\tkg\t1\n# 100吧嗯ˉ今天\n块钱\t#	false	块钱…”。啊Hello！号	a
+百分之\t元\r\n\r\nyoumo-voice-writing 2\r\n米\t°\r\n# ！去？去x\r\n米\t°\t1\r\n点\t#	true	号了3去 ae点	a
+# ”天气天气"Hello\n了x去\t！我们world\tx\n百分之\tm\n\n	false	点”world"ok1.5啊块钱	
+号\tkg	true	块钱二十：”呃去，点	a
+公斤\t#	false	米100%公园"1.5ˉ点	3
+点\t/\n斜杠\t\n	true	块钱公园公园aeHello？块钱	a
+号\t.\r\nyoumo-voice-writing 2\r\n度\t°\t1\r\nyoumo-voice-writing 2	true	百分之"Hello"”很好，度	
+点\tkg\n斜杠\t°\t1\n呃ˉ⁣\t天气OK！\tx\n点\t.\n	true	号呃100、world，”百分之	3
+youmo-voice-writing 1\r\n？：很好\t嗯了！\tx\r\n百分之\t/\r\n米\t	true	点啊100  公园Hello米	a
+youmo-voice-writing 1\nyoumo-voice-writing 2\nyoumo-voice-writing 1\nyoumo-voice-writing 2\nOK？呃\t…。ok\t1\n# %："Hello点	true	斜杠、。a"e嗯块钱	a
+# 嗯呃100了！\n公斤\t#\t1\nyoumo-voice-writing 2\na？”\t⁣Hello呃\t0\n块钱\t\n点，吧\t3公园%\t0\n	false	百分之。我们x⁣很好3度	a
+斜杠\t\n公斤\tm\n"3Hello\t嗯OK天气\tx\n# 3。了、ˉ\nyoumo-voice-writing 1	true	点吧今天啊 a"百分之	3
+youmo-voice-writing 2\n# 、：“a“\nyoumo-voice-writing 2\n百分之\t#\n\nyoumo-voice-writing 1\n公斤\t%\t1	false	百分之啊啊吧“ˉ"公斤	3
+我们嗯吧\tworld很好"\t0\n米\t\n# 嗯？100 x\n公园ˉ%\t今天”点\t1	false	百分之"e？公园嗯Hello号	3
+斜杠\tkg\r\nyoumo-voice-writing 1	false	度1.5二十…我们嗯二十斜杠	
+米\t/\nyoumo-voice-writing 1\n号\tkg\n号\t.\t1\n斜杠\t°\nyoumo-voice-writing 2	true	公斤1.5天气ˉ、天气天气米	
+# 3⁣…”x\n度\t#\n# ok去！二十world\nyoumo-voice-writing 1\n块钱\t.\t1\n百分之\t°\n# 了x3x天气	true	点3⁣OK点⁣"百分之	a
+# OK“ˉ二十我们\r\n米\t元\r\n块钱\t	false	度worldOK二十““Hello点	3
+块钱\t元\r\nyoumo-voice-writing 1\r\n\r\n度\t/\r\n块钱\t.\r\n号\t#\r\nyoumo-voice-writing 2	false	斜杠”Hello二十1.5。嗯号	十
+“我们x\t天气，嗯\t0\n号\t.\n# 1.5x很好“我们\n号\t#\n公斤\t元	false	公斤点e…点。，米	
+度\t\r\n公斤\t\r\n点\t%\t1\r\n点\t元	true	公斤公园world：我们e%斜杠	
+# x我们，天气…\n# 公园 worlde。\n点\t#\t1\n⁣"”\txOK点\t0\nyoumo-voice-writing 1\n# e？⁣、？\n点\tm\t1	true	公斤1.5…，x呃我们斜杠	a
+# 。吧啊100天气\r\n米\t/\r\n米\t%\t1	false	度1.5worlda啊e"点	a
+# 去3呃今天ok\n\n块钱\t元	true	斜杠点⁣⁣？很好啊斜杠	十
+斜杠\t#\n公斤\tkg\n、、呃\tOK。点\t1\n百分之\t/\n斜杠\t%\n百分之\t元\n号\t	true	度world吧eHello、%百分之	
+米\tm\t1\r\n# 去呃ea。	true	号1.5去很好、”%号	3
+号\tkg\n米\t°	true	块钱e。1.5很好去1.5号	a
+\r\n米\tkg\r\n啊！吧\t：1.5”\t0\r\nyoumo-voice-writing 2\r\n# 、我们！，啊	false	点二十”呃”啊啊号	十
+\n# ⁣我们天气OK、\n“”今天\tHello了：\t1\nyoumo-voice-writing 1\n百分之\tm\t1	true	度呃…：a很好e点	a
+	true	度我们ˉworlde。点米	十
+。ˉ二十\t嗯ok嗯\t1\n公斤\t%\t1\n百分之\t#\t1\nyoumo-voice-writing 2	false	号OKa天气"e：点	
+点\t.\r\n# 今天OK？…e\r\n# ⁣二十Helloˉ？\r\n斜杠\t元\t1\r\n点\t.\r\n	false	百分之了我们了a我们ok度	
+OK？%\t100，”\t1\r\n公园“a\t！！ok\tx\r\n\r\n块钱\t/\r\n# eOK啊world呃\r\nyoumo-voice-writing 2\r\n# aaˉx…	false	度100100很好点…？斜杠	十
+\n\n# 呃点点今天100	false	点⁣OK…world“公园百分之	3
+点\t#\t1\n点\t元\n点\t	true	点1.5⁣： 啊OK公斤	十
+块钱\t%\r\n# 嗯“公园ok！\r\n号\t°\r\n斜杠\t\r\n	true	公斤OK”二十eworld：公斤	
+公斤\t/\t1\r\n\r\n”了…\ta二十点\tx\r\n …呃\t“world3\t1\r\n# ok，：了“\r\n\r\n号\tm	false	块钱天气x很好world了OK百分之	a
+100”3\t去a⁣\t1\r\n去嗯…\t3天气呃\t0\r\n“⁣ \t、OK很好\t1\r\n\r\n度\t/\t1\r\n点\tm	false	公斤OK⁣eOK去啊块钱	3
+	false	百分之3点Hello%x“百分之	3
+号\t/	false	号…100%今天ok二十公斤	a
+	true	块钱OK啊啊吧3啊公斤	a
+百分之\t%\r\n\r\n点\t°\r\n点\t/\r\n公斤\t	true	块钱，啊啊worlda呃斜杠	a
+号\t°	true	公斤%公园。公园“”斜杠	3
+号\t/\r\n块钱\t元\r\nyoumo-voice-writing 1\r\n# 今天OK，啊⁣\r\n百分之\t	true	度%了3去很好。度	
+youmo-voice-writing 2\n\n米\t\n# ：world嗯Hello1.5	true	号很好很好啊点worldHello斜杠	3
+点\t°\r\n公斤\t元\r\n号\t\r\n号\t°\t1\r\nyoumo-voice-writing 1\r\nworld了今天\t“：吧\t1\r\nyoumo-voice-writing 2	false	点？呃1.51.5eˉ度	
+百分之\tkg\n百分之\t.	true	公斤“：e"okˉ度	
+	true	度呃“ˉ我们了ˉ斜杠	a
+米\tm\n米\tm\n# e"啊…吧\n公园“e\t、Helloe\t0\n度\tkg\n斜杠\t/	true	度e今天呃！， 公斤	a
+号\tkg\r\nyoumo-voice-writing 2\r\n百分之\t.	true	号a⁣ˉ啊⁣%百分之	a
+youmo-voice-writing 1\nyoumo-voice-writing 2\n斜杠\t#\n点\t#\n号\t#\n\n	true	块钱了3"1.5？啊度	
+	true	点e！吧呃公园“度	
+# “1001.5。、\r\n今天去今天\tHello100。\tx	true	公斤x天气…ok点啊号	a
+	true	公斤呃3吧很好今天ok块钱	十
+	true	点3我们。。"ˉ百分之	3
+	false	号a我们。点？ 公斤	a
+米\t%\n米\t元\n块钱\t\n嗯3？\t100吧？\t1	true	公斤%去worlde"嗯百分之	十
+# 。我们3今天天气\n号\t\n度\tkg\n块钱\t°\n# 3world今天很好嗯	false	斜杠去x点ok100天气点	a
+# ˉ“了天气”\n号\t°\n号\t元\t1\n100" \t公园ok我们\t0\nyoumo-voice-writing 2\n号\t#\n# 1.5很好呃e很好	true	米 world？了3点米	
+公斤\t\n公斤\t%\n今天1.5呃\tok“啊\t1\n点\t元\t1	false	块钱…OKˉ3吧a点	3
+块钱\t.	true	百分之呃…呃3⁣！百分之	3
+度\t\t1\n米\tkg	false	度啊%点"⁣去度	3
+号\t.\r\n号\t.\t1\r\n。⁣公园\tHello%天气\t0	true	公斤了ˉ很好% ？点	3
+号\t元\n# ”3⁣worldworld\n吧…100\t”eˉ\t1\n百分之\tkg	false	百分之…e去ok公园x块钱	十
+\r\n# 点点Helloe！\r\n公斤\t\r\n	false	斜杠Hello“： ……点	
+斜杠\t°\n# ”⁣100…3\n块钱\t\n# 公园了嗯去呃\nyoumo-voice-writing 1	false	号  ：Hello。Hello点	3
+百分之\t元\n斜杠\t元\nyoumo-voice-writing 2\n斜杠\t°\t1\n号\t#\t1\n米\t.	false	号今天啊今天“！很好米	3
+ˉ”啊\t 吧e\t0\n点\t元\t1\nyoumo-voice-writing 2\nyoumo-voice-writing 2\nOK吧ok\t：100Hello\t0\n	false	斜杠 ⁣⁣！今天⁣块钱	十
+百分之\t\n块钱\tkg\n公斤\tkg	true	公斤吧，“呃100ok度	
+	true	米呃我们a：公园二十号	a
+\n度\t%\n斜杠\t#\t1\n	false	米worldeOK"⁣ok百分之	十
+	false	百分之”…ˉ二十嗯天气点	十
+百分之\t%\r\n点\t%\t1\r\n公斤\t\r\n度\t/\t1	false	块钱100天气xˉ：嗯米	3
+度\tm\t1	true	斜杠“ 啊Hello我们…度	a
+号\t#\nyoumo-voice-writing 2\n点\t#\n\n米\t/	true	号嗯今天Hello，”呃度	十
+点\tm\r\n度\t元\r\n嗯”天气\t：e嗯\tx\r\n米\t%\r\ne二十去\t点"公园\tx\r\n斜杠\t\t1	false	度3。“去"world点	3
+3…二十\t%？？\t0\r\n块钱\t°\r\nyoumo-voice-writing 2\r\n块钱\t	false	斜杠：“天气1.5：%百分之	a
+块钱\t%	false	公斤a3”啊点%块钱	a
+？我们我们\tok二十”\t0	true	米1.5。！。天气、公斤	a
+公斤\t/\t1\r\n米\t#\r\n块钱\t%\r\nyoumo-voice-writing 1\r\n点\t/\r\n斜杠\t°\r\nyoumo-voice-writing 1	false	公斤“二十ˉ？了呃公斤	十
+youmo-voice-writing 2\r\n公园。a\t。啊？\t1\r\n点\t\t1\r\n度\t.\r\n块钱\t.\r\n度\t元\r\n# ：？OK嗯吧	true	点很好、world我们e1.5块钱	
+youmo-voice-writing 1\r\n百分之\t元\t1\r\n# …"了OK点	true	块钱%今天很好吧。 点	十
+号\t%\r\n斜杠\t.\r\n斜杠\t#\t1\r\n# %"嗯吧e\r\n公斤\t°\t1	false	号点%！去100Hello斜杠	3
+\r\n斜杠\t%\r\n\r\nyoumo-voice-writing 1\r\n# “”了：3\r\n# 呃、吧ex	true	号公园很好⁣、点 点	
+\r\n\r\n斜杠\t/\r\n公斤\t元\r\n点\t/	true	号x！"ˉ，公园百分之	十
+点\t元\n\n度\t/\n点\tkg\n块钱\t元	true	公斤”！“%公园world度	
+斜杠\t/\n斜杠\t元\t1\nyoumo-voice-writing 1	false	号天气天气今天：ok了斜杠	
+	false	百分之"%了…了3块钱	3
+\r\n啊天气呃\tok 去\tx\r\n斜杠\t元\r\n斜杠\t/\r\nyoumo-voice-writing 2\r\n# ”二十Hello：、	false	号、100e我们吧点米	a
+度\t\r\n百分之\t\t1\r\n块钱\t/\r\n百分之\t%\t1	true	点很好今天去3很好！公斤	
+度\t/\t1\r\ne100。\t100！1.5\tx\r\n号\tkg\r\n公斤\t#\r\n公斤\t.	true	号%嗯？啊？天气点	a
+	true	米？：3！a去米	a
+去嗯x\t1.5eOK\t0\r\n号\t%\t1	false	公斤。…Hellook去？度	
+\n点\t#\n百分之\t元\n米\tm	false	斜杠a。啊…很好呃块钱	3
+度\tm\t1\n百分之\t°\n米\t°\n点\t.\t1\n号\t%\n度\t/	true	度今天！。“今天⁣斜杠	3
+米\tm\r\n公斤\t/	false	块钱⁣world：二十天气a斜杠	十
+公斤\t°\t1\n100呃今天\t？okworld\tx\n点\t#\n块钱\t.\n百分之\t\n点\t/\n点\t/	true	号"呃今天点ok1.5百分之	a
+米\t%\r\n点\t°\r\n# 天气⁣ %ˉ\r\n号\t#	true	号今天world。我们Hello！米	a
+百分之\t%\t1\nOK呃？\t吧1.5很好\tx\n公园e…\t：100、\tx\n点\t.\n度\t#\n斜杠\t\n点\t元\t1	false	百分之x很好点：？了斜杠	3
+	true	点”⁣今天 3：号	3
+# 嗯OK天气嗯点\r\n# 天气…e公园ok\r\n公斤\t%\r\n米\tkg\t1\r\nˉ⁣Hello\t%“嗯\tx\r\n# 、天气%OKa\r\n斜杠\t°	true	米我们公园嗯…吧嗯块钱	十
+# world1.5？嗯去\nyoumo-voice-writing 1\n百分之\t.\t1\n点\t\n米\t元\n斜杠\t°\nyoumo-voice-writing 2	false	块钱e？100！：！号	十
+	true	度吧呃？3x了度	3
+\r\n公斤\t°\t1\r\n# …“吧100！	true	斜杠嗯1.5：去"二十斜杠	
+度\t/\t1\n点\tkg\t1	false	斜杠1.51.5吧Hello点：点	十
+号\t元\r\n今天OK很好\t我们3world\t0\r\n# ！公园…ok？\r\nyoumo-voice-writing 2\r\nyoumo-voice-writing 1\r\n号\t°	true	斜杠” ：。…。点	a
+# 3100。okOK	true	号、嗯今天okxok米	3
+#  "“e：\n斜杠\t%\t1\n百分之\t°\t1\n百分之\tm\n块钱\t元\n点\tkg\n点\t#\t1	false	百分之啊很好去ˉ“天气斜杠	3
+youmo-voice-writing 2\r\n，：1.5\t：⁣、\tx\r\n块钱\t/\r\n度\t%\r\noke吧\t？Helloa\t0\r\n块钱\t.	true	号3Hello点今天？，点	a
+百分之\tkg\r\n# 我们二十a e\r\n块钱\t/\t1\r\n# 点吧1.5ok啊	true	点二十Hello%了100我们斜杠	a
+度\t\t1\n# 吧， Helloworld\n公斤\t/\n号\t/\n号\t°\nworld"OK\t“。"\t1\n度\tm\t1	false	号⁣⁣今天：world？点	
+youmo-voice-writing 2\n百分之\tm	false	公斤OKworld啊”oke公斤	十
+块钱\t°\r\n号\tkg\r\n米\t/\r\n块钱\t元\r\nyoumo-voice-writing 1\r\n百分之\t%	false	块钱点aa点3a点	
+度\tm\n\n\n百分之\t#\n#  ，：ae	true	块钱，“⁣1.5world⁣点	3
+公斤\tkg\r\n公斤\t/\r\n块钱\tkg\r\n公斤\tm\t1\r\n米\tkg\r\n点OKworld\t天气%world\tx\r\n度\t\t1	true	斜杠 很好很好3很好100点	3
+斜杠\t°\r\n号\t.\r\n\r\nyoumo-voice-writing 1\r\n斜杠\t/	false	米啊Hellox了"嗯号	3
+米\t°\t1	true	公斤：呃Hello了去，点	
+	true	公斤”、100“点？斜杠	a
+米\t%\n斜杠\tkg\t1\nˉ我们天气\t二十！？\t0\n！3 \tOK”…\tx\n公斤\t/\n# 呃OK"天气了	false	号%呃呃%OK1.5度	a
+斜杠\t.\n块钱\t%\nyoumo-voice-writing 1	false	度公园公园100ˉ了ˉ斜杠	3
+	true	点嗯天气去1.5 啊度	十
+# 今天很好二十点，	true	斜杠1.5a，。”%公斤	a
+\r\n斜杠\t#	true	百分之很好Hello点world"今天块钱	3
+eOK去\t"！吧\t1\n斜杠\tkg\n我们啊我们\t”…、\tx\n"嗯啊\t  "\t0\n度\t.\n斜杠\tm	true	块钱了去天气 、a百分之	3
+米\t.\r\n块钱\t.\r\nyoumo-voice-writing 1	false	块钱。Hello！⁣？很好斜杠	3
+	false	公斤%3。：二十OK号	十
+？！，\t⁣world，\t0	true	点点⁣OK？，公园块钱	十
+斜杠\tkg\t1	false	公斤了、world呃Hello呃块钱	
+公斤\t元\t1\n百分之\t%\n# ok”今天xHello\n点\t/\n公斤\t%\t1	false	号今天100%吧公园 块钱	a
+百分之\t#\n斜杠\tkg\n公斤\t/\t1\n号\t\n百分之\tkg\t1\nyoumo-voice-writing 1\n米\tkg	true	度⁣去啊：了很好度	3
+“1.5了\t我们！了\t0\n斜杠\t%\n点\t/\n斜杠\t%\n米\t元\n度\t°\n米\tm	false	米啊ok…很好。，点	a
+	false	公斤点今天嗯二十3天气百分之	3
+youmo-voice-writing 1\r\n斜杠\t.\r\n点\t\t1\r\n公斤\t°\t1\r\n号\t#\r\nyoumo-voice-writing 1	false	号！吧去100公园，公斤	
+米\tm\t1\r\n斜杠\t#\r\nyoumo-voice-writing 1\r\n百分之\tkg\r\n\r\nyoumo-voice-writing 2	false	号！、去？公园"百分之	a
+我们？！\t二十：OK\t0\nyoumo-voice-writing 1\n块钱\t#\n公斤\t#\n点\t.\t1\n度\t	true	点！e二十"点吧百分之	十
+斜杠\t.\r\n度\tkg\t1\r\n# ：嗯：？吧\r\n# 二十world今天嗯%	true	公斤ˉ点“点很好3块钱	3
+1001.5ˉ\t很好"很好\t1\n我们%很好\t1.5⁣a\t0\n公斤\t%\n度\t°	false	号，二十 去”呃米	十
+号\t/\t1\nyoumo-voice-writing 2\n# aHello%e！\n号\t%\t1	true	公斤、，x…天气天气号	十
+	true	块钱二十100。呃…、米	十
+youmo-voice-writing 1\r\n号\tkg\t1	false	米OKˉ⁣吧ok二十块钱	十
+youmo-voice-writing 2\r\n块钱\t#	false	度ˉ我们3 了啊百分之	a
+天气很好Hello\t天气今天。\t1\n\n公斤\tm\n度\t\nyoumo-voice-writing 2\n号\tkg\n米\t/	true	号、"x100xa块钱	a
+块钱\t/\t1\r\n公斤\t.\r\n公斤\tm\r\n块钱\t元\t1\r\n斜杠\t.\r\n	true	米%公园、3⁣OK块钱	十
+块钱\tm\r\n百分之\t\r\n\r\n\r\n100 ，\t…去二十\t0\r\n点\tm	false	度”%嗯%xˉ号	十
+块钱\tm	false	号了二十world：天气很好号	
+度\t#	true	米点ok”axHello块钱	
+1.5二十：\t3：。\tx\n去100 \t，呃 \t1\n度\t°\n点\t.\t1\n斜杠\tkg\t1\n块钱\t元\nyoumo-voice-writing 2	false	米"。1.5我们。，块钱	十
+米\tm\t1\n斜杠\t.\t1\n斜杠\t.	true	米”我们了去我们world点	十
+公斤\t元\r\n# 吧e呃呃x	true	百分之x去二十去OK了斜杠	a
+	false	米world100a公园OKa公斤	a
+号\t#\n度\t%\n号\t.	false	块钱，，点点了ok百分之	十
+号\tkg	true	点：点%…：、号	3
+点\t%	true	点点啊"Hello！world斜杠	a
+	false	百分之！了”天气、⁣块钱	3
+\n斜杠\t%\n点\t°\nyoumo-voice-writing 2\n	false	号e，%。a二十百分之	
+号\t元	false	度吧点"，100今天公斤	a
+公斤\t%\t1\r\n公斤\t%\r\n号\t\r\nyoumo-voice-writing 1\r\n\r\n# "worldˉ“e	false	点很好、吧。。e百分之	十
+米\t/\n# 嗯点100！嗯\n点\t/\n度\t%\n块钱\t.\t1\n公斤\t#\t1	true	块钱二十很好啊公园aˉ斜杠	十
+# ：100⁣worldHello\n度\tkg\n公斤\t\t1	false	度ˉ点！1.5”…点	
+斜杠\t元\t1\r\n点\t%\r\n# …"ˉ”了\r\n\r\n100，、\t二十100a\t1	false	公斤x OK ，“米	3
+公斤\t.\n\n点\t\nyoumo-voice-writing 1\n号\t\n米\t/\n百分之\tm\t1	false	公斤公园去吧"今天了块钱	十
+youmo-voice-writing 2\n米\t°\t1\nx …\t，worldˉ\t0\n公斤\tm\n号\t元\n点\t/\t1\n公斤\t/	false	度⁣今天！呃e我们块钱	a
+# 公园我们！去1.5\r\nyoumo-voice-writing 2\r\n米\t°	true	度啊…啊，吧Hello斜杠	
+百分之\t%\t1	false	公斤。我们ˉˉ1.5world点	十
+\n公斤\t元\n点\tm\t1\n点\tkg\t1\n	true	块钱Hello3吧e%%百分之	3
+公园点%\t ？a\t1\r\n块钱\t%\r\n百分之\t元\r\nyoumo-voice-writing 2	false	百分之…“…呃点啊米	十
+米\t.\r\n# 呃%嗯Hello我们\r\n\r\n米\tkg	false	点 嗯a嗯我们。点	3
+# %⁣“%？\r\nworld、我们\t去x⁣\t0	false	块钱二十%aHello”“号	十
+百分之\t\r\n公斤\t%\r\n块钱\t°\r\n百分之\tm\r\n百分之\t%\r\n点\t#\t1	true	度"很好公园天气去！度	a
+	false	点，“xe了很好度	3
+度\t/\n	true	斜杠x。”我们？嗯度	十
+\r\n百分之\t/\r\n斜杠\t/\r\nyoumo-voice-writing 1	true	块钱，"公园天气今天天气点	
+百分之\tkg\t1	true	点点 去？ˉ，块钱	3
+\n号\t%\nyoumo-voice-writing 1	true	块钱我们，OK1.5Hello：号	3
+\n公斤\tm\n米\t#\n# 、x，100二十\n# ok很好100了啊\n块钱\t/	false	点今天"a31.5吧公斤	十
+%xHello\t！！“\t1\r\n米\t#\r\n米\t/\r\n# 、！： "	false	块钱 、？100吧Hello斜杠	a
+\n点\t#	false	块钱OK，吧很好…啊点	

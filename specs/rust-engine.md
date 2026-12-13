@@ -74,7 +74,11 @@ What stays on each platform:
   listener's decisions, the tagger's answers asked of the platform and the step replayed). Floats are as the
   JVM's: `fdlibm` ports what `StrictMath` gives (`log10`, `pow`, `tan`), `jmath` Java's `max`/`min`/`round`, NaN
   canonical; `chars` (Java 21's Latin script and simple case maps, `tools/VoiceRunChars.java`). Held to Kotlin by
-  ime-core's measured fixtures and its ported tests.
+  ime-core's measured fixtures and its ported tests, and by the golden files in `parity/voice/`: ime-eval's
+  `VoiceParityTest` (each block on made-up sound, texts and talks) and ime-core's `FunTalkParityTest` (talks
+  through `FunSim`'s fake clock), read by `voice/tests/parity.rs` and `funtalk.rs`. `ime-eval voice-post
+  --engine rust` types the recorded clips through the command line's `voice-post`, the rows held to Kotlin's
+  (`VoicePostRunTest`).
 - `core` (`youmo-engine`): no dependencies. `data` (the container, bit-packed and Elias-Fano arrays,
   `PinyinData` with its `WordLayers` and `ToneTable`, `NgramModel`, `CodeTable`, `WordIndex`, `CharInfo`, `CharLevels`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
@@ -323,5 +327,6 @@ What stays on each platform:
   `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump`,
   `table-session-dump`, `glide-session-dump`, `handwriting-session-dump` and `engine-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
   sentence model; `user-dump` (a log and a
-  script, in UserParityTest's lines) and `dict-compile` (libime sources into a `.ymd`).
+  script, in UserParityTest's lines), `dict-compile` (libime sources into a `.ymd`) and `voice-post` (recorded
+  clips typed through `youmo-voice`, for `ime-eval voice-post --engine rust`).
 - `parity`: the golden files.

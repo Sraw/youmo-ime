@@ -195,7 +195,7 @@ class VoicePostRunTest {
         val rules = tmp.newFile("rules.txt").apply { writeText("# youmo-voice-writing 1\n微信\tWeChat\n") }
         val texts = tmp.newFile("texts.tsv")
         val out = StringBuilder()
-        VoicePostRun.run(listOf(file.path), "app", null, out, texts = texts.path, writing = VoicePostRun.writing("units,${rules.path}"))
+        VoicePostRun.run(listOf(file.path), "app", null, out, texts = texts.path, writing = VoicePostRun.written("units,${rules.path}"))
         assertEquals("u\t1.wav\t跑了10公里\t跑了10km，发WeChat", texts.readLines()[1])
         assertEquals("writing: rewrites=2 clips=1", out.lines().last { it.isNotEmpty() })
         assertEquals("跑了10km", VoicePostRun.writing("units").write("跑了10公里"))
@@ -357,4 +357,65 @@ class VoicePostRunTest {
             assertTrue(e.message!!, e.message!!.startsWith("gone-tagger.json: "))
         },
     )
+
+    // --engine rust: the same clips typed by youmo-voice through the Rust command line, every row and text the same
+    @Test
+    fun theRustEngineTypesEveryClipAsKotlinDoes() {
+        val rust = File(checkNotNull(System.getProperty("youmo.engine.cli")) { "youmo.engine.cli: ime-eval's test task sets it" })
+        val tagger = tmp.newFile("polish-tagger.json")
+        tagger.writeText("""{"ops": ["keep", "del"], "after": ["", "，", "。", "？"], "num": ["none"]}""")
+        val han = (0 until 80).map { Char(0x5000 + it) }.joinToString("")
+        fun labels(n: Int, f: (Int) -> Int) = (0 until n).joinToString(", ", "[", "]") { "${f(it)}" }
+        val file = tmp.newFile("seg-r.jsonl")
+        file.writeText(
+            """{"wav": "1.wav", "ref": "今天三个人很好。", "stretches": [{"nbest": ["嗯今天三个人很好"], "app": "嗯今天三个人很好"}], """ +
+                """"tagged": {"text": "嗯今天三个人很好", "op": [1, 0, 0, 1, 0, 0, 0, 0], "after": [0, 0, 0, 0, 0, 0, 0, 2], "num": [0, 0, 0, 0, 0, 0, 0, 0]}}""" + "\n" +
+                """{"wav": "2.wav", "ref": "今天很好，我们走了？", "stretches": [{"nbest": ["嗯今天很好"], "app": "嗯，今天很好，"}, {"nbest": ["我们走了"], "app": "我们走了。"}], """ +
+                """"tagged": {"text": "嗯今天很好我们走了", "op": [1, 0, 0, 0, 0, 0, 0, 0, 0], "after": [0, 0, 0, 0, 1, 0, 0, 0, 3], "num": [0, 0, 0, 0, 0, 0, 0, 0, 0]}}""" + "\n" +
+                """{"wav": "3.wav", "ref": "x", "stretches": [{"nbest": ["$han"], "app": "${han.take(40)}"}, {"nbest": [], "app": "${han.drop(40)}"}], """ +
+                """"tagged": {"text": "$han", "op": ${labels(80) { if (it == 75) 1 else 0 }}, "after": ${labels(80) { if (it % 13 == 12) 1 else 0 }}, "num": ${labels(80) { 0 }}}}""" + "\n" +
+                """{"wav": "4.wav", "ref": "x", "stretches": [{"nbest": ["我去了"], "app": "我去了"}], "tagged": {"text": "我来了", "op": [1, 0, 0], "after": [0, 0, 2], "num": [0, 0, 0]}}""" + "\n" +
+                """{"wav": "5.wav", "ref": "跑了10公里，发微信", "stretches": [{"nbest": ["嗯跑了10公里"], "app": "嗯跑了10公里\t，"}, {"nbest": ["发微信"], "app": "发微信"}]}""" + "\n" +
+                """{"wav": "6.wav", "ref": "推导这个攻势。", "stretches": [{"nbest": ["推导这个"], "app": "推导这个"}, {"nbest": ["公式"], "app": "公式"}], """ +
+                """"tagged": {"text": "推导这个公式", "op": [0, 0, 0, 0, 0, 0], "after": [0, 0, 0, 1, 0, 2], "num": [0, 0, 0, 0, 0, 0]}}""" + "\n",
+        )
+        val rules = tmp.newFile("rules-r.txt").apply { writeText("# youmo-voice-writing 1\n微信\tWeChat\n公里\t千米\n") }
+        val data = PinyinDataBuilder()
+            .unigram("<unk>", -7f, 0f)
+            .unigram("推导", -5f, 0f).entry("推导", syl("tui", "dao"))
+            .unigram("这个", -3f, 0f).entry("这个", syl("zhe", "ge"))
+            .unigram("公式", -4.7f, 0f).entry("公式", syl("gong", "shi"))
+            .unigram("攻势", -9f, 0f).entry("攻势", syl("gong", "shi"))
+            .bigram("这个", "攻势", -0.5f, 0f)
+            .apply {
+                for ((c, syllable, tone) in listOf(Triple('公', "gong", 1), Triple('攻', "gong", 1), Triple('式', "shi", 4), Triple('势', "shi", 4))) {
+                    charTone(c.code, Syllables.id(syllable), tone)
+                    charReading(ReadingSource.MANDARIN, c.code, Syllables.id(syllable), tone)
+                }
+            }
+            .build()
+            .toByteArray()
+        val blobs = Blobs { path -> if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(data) else throw FileNotFoundException(path) }
+        Engines(blobs, null, warmUps = Executor { it.run() }).use { engines ->
+            val gongshi = engines.voiceHomophones(listOf(UserWord("攻势", "gong shi", UserWord.Kind.ADDED)))
+            val tags = VoicePostRun.tags(tagger)
+            val writings = listOf(null, "units", "units,${rules.path}")
+            val runs = listOf("app", "top", "tagged").flatMap { source ->
+                listOf(true, false).filter { source == "tagged" || it }.flatMap { guard -> listOf(null, FunMarks.STRIP, FunMarks.KEEP).map { source to guard to it } }
+            }.flatMap { (sg, marks) -> writings.flatMap { w -> listOf(false, true).map { Triple(sg, marks, w to it) } } }.map { (sg, marks, ww) ->
+                val (source, guard) = sg
+                val (writing, withWords) = ww
+                "$source guard=$guard marks=$marks writing=$writing words=$withWords" to { engine: File? ->
+                    val out = StringBuilder()
+                    val texts = tmp.newFile()
+                    val polish = if (source == "tagged") VoicePostRun.Polish(tags, guard, addMarks = marks != FunMarks.KEEP) else null
+                    val words = if (withWords) VoicePostRun.Words(engines, gongshi) else null
+                    VoicePostRun.run(listOf(file.path), source, null, out, texts.path, polish, words, marks, writing?.let(VoicePostRun::written), engine)
+                    // the words' line times the picks
+                    out.lines().filterNot { it.startsWith("words:") }.joinToString("\n") to texts.readLines()
+                }
+            }
+            assertRows(*runs.map { (name, run) -> name to { assertEquals(run(null), run(rust)) } }.toTypedArray())
+        }
+    }
 }

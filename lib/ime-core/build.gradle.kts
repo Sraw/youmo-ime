@@ -103,6 +103,11 @@ kover {
 // A merged dictionary must compile and open in a small heap (DictionaryFileBoundedHeapTest): alone in a 48 MB JVM
 tasks.named<Test>("test") {
     exclude("**/*BoundedHeapTest*")
+    // youmo-voice's FunTalk golden files (FunTalkParityTest): `-Pparity.record=true` writes them anew
+    val parity = rootProject.file("lib/engine-rs/parity/voice")
+    systemProperty("parity.dir", parity.absolutePath)
+    systemProperty("parity.record", providers.gradleProperty("parity.record").getOrElse("false"))
+    inputs.dir(parity).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("parity")
 }
 val boundedHeapTest = tasks.register<Test>("boundedHeapTest") {
     description = "Compiles, opens and codes for a table a large dictionary in a 48 MB heap."

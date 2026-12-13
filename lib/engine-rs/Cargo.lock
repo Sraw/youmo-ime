@@ -1305,6 +1305,7 @@ version = "0.1.0"
 dependencies = [
  "memmap2",
  "youmo-engine",
+ "youmo-voice",
 ]
 
 [[package]]

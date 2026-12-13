@@ -1,0 +1,400 @@
+false	false	false	S	f	C。	hˉx嗯	hˉx嗯二十今天了去	N	S
+false	true	true	h”我们天气ˉ啊很好公园	h”我们天气ˉ啊很好公园…	h”我们天气ˉ啊很好公园…	R	r2	S	c”我们天气ˉ啊很好公园…	f	r1	x	f	C吧。	h呃： 	h呃： 天气…"公园3…：
+false	false	false	N	r0	S	h吧…world？
+false	false	true	h…ˉ1.5	h…ˉ1.5、…今天、。	k	C…ˉ1.5、…今天、。，	h公园今天！今天
+false	false	true	h	h。了点ok天气点	k	h。了点ok天气点ˉOK”去e啊	C。了点ok天气点ˉOK”去e啊。	R我们去公园	N
+true	true	true	C吧。	h。"了	c。"了	h3？！	r1	k	h3？！	N	S	c3？！！	C，
+true	false	true	c	c二十！	x	hok。ok啊 1.5	S	hok。ok啊 1.5：嗯 我们嗯	N	f
+false	false	true	S	k	r1	h、”点e	h、”点e呃天气	f	h、”点e呃天气eHello今天呃	h、”点e呃天气eHello今天呃e嗯	h、”点e呃天气eHello今天呃e嗯	c、”点e呃天气eHello今天呃e嗯100嗯吧今天%	R我们去公园	c 我们呃天气！	x	c、，、"
+false	true	true	C，
+true	false	false	hHello	r0	S	N	S	f	hHellox今天ok  	cHellox今天ok  。吧	h	h啊！	h啊！啊ˉ呃	f
+true	true	true	R	h3100%天气很好	N	k	k	c3100%天气很好呃	h点x	h点x	h点x了world、x	r2	C点x了world、x，
+false	false	true	r0	cHello天气	c点。⁣ok3	c公园？e	C。	k	r0	f	h吧！Hello”了我们点
+true	true	false	h	h呃	h呃3吧1.5	S	h呃3吧1.5e去Hello今天Hello！啊	h呃3吧1.5e去Hello今天Hello！啊x嗯a100“呃	h呃3吧1.5e去Hello今天Hello！啊x嗯a100“呃呃 我们…啊	h呃3吧1.5e去Hello今天Hello！啊x嗯a100“呃呃 我们…啊
+false	false	true	hx二十去	R今天，天气很好。	f	hx二十去ˉ 100	S	cx二十去ˉ 100Hello	R今天天气	c公园今天天气呃	f	h3world
+false	false	false	r3	f	C。	h天气OK3100	S	h天气OK3100 了呃ˉ点	h天气OK3100 了呃ˉ点OK？”	C天气OK3100 了呃ˉ点OK？”。	C，	h！ex今天我们	S
+false	true	true	h	C，
+true	true	true	S	c	ha、1.5。”…⁣	k	ca、1.5。”…⁣“？天气e啊	h点、……？“！	c点、……？“！：⁣了二十	hˉ“	cˉ“公园：、呃…	h"e⁣”ˉ	c"e⁣”ˉ吧	h。%去aworlde	h。%去aworlde，ok
+true	false	false	hworld去公园嗯ˉ3	cworld去公园嗯ˉ3⁣…啊今天	h	S
+true	true	true	h…。去公园。“x	h…。去公园。“xOK去	h…。去公园。“xOK去x a，	k	h…。去公园。“xOK去x a，： ，100天气	h…。去公园。“xOK去x a，： ，100天气x⁣吧%⁣	N	r0	x
+true	false	false	r0	h⁣点
+true	false	false	R我们去公园	R我们去公园	f	h！呃ˉworldx公园	N	f	h！呃ˉworldx公园	h！呃ˉworldx公园	S
+false	true	false	f	C吧。	f	N	r3	h：今天。1.5吧	r2	h：今天。1.5吧	N	c：今天。1.5吧100100，⁣呃	c公园！我们1.5
+false	false	false	S	N	N	hOK吧嗯嗯	x	cOK吧嗯嗯。	h：…了，OK%	f	S
+false	true	true	h了	k	x	h了Helloworld	h了Helloworld、e	h了Helloworld、eaaok”，…%	c了Helloworld、eaaok”，…%
+true	false	true	h吧公园	h吧公园 …world公园	c吧公园 …world公园吧100	R	r3	hˉ…x
+true	false	false	h…xOK1.5Hello！呃	h…xOK1.5Hello！呃“Hello去：	S	r2	h…xOK1.5Hello！呃“Hello去：ok”	x	x	S	h…xOK1.5Hello！呃“Hello去：ok”xa。 啊31.5	f	c…xOK1.5Hello！呃“Hello去：ok”xa。 啊31.5很好我们x	C，	r1
+true	true	true	C吧。	r1	N	r3	h	he	Ce。	N	r2	r3	r3	c	S
+false	true	false	h天气…：去嗯：world	C天气…：去嗯：world吧。	c！1.5okx1.5	c%了%	r0	c	C吧。	ha二十…ea、
+true	false	true	h100ok。okHello二十	r3	h100ok。okHello二十吧、	k	k	N	N
+false	false	true	c二十天气x	S	x	h ok很好1.5	h ok很好1.5，公园	c ok很好1.5，公园100公园x去二十	c呃呃ˉ1.5
+true	false	false	c	N	N	c吧”：	h	h啊二十100很好…%	h啊二十100很好…%x3嗯公园ok了	h啊二十100很好…%x3嗯公园ok了%嗯x1.51.5⁣	S	r0	h啊二十100很好…%x3嗯公园ok了%嗯x1.51.5⁣今天	h啊二十100很好…%x3嗯公园ok了%嗯x1.51.5⁣今天3很好”、	C啊二十100很好…%x3嗯公园ok了%嗯x1.51.5⁣今天3很好”、吧。
+true	false	false	h嗯ok“eok⁣
+false	true	false	h：“OK	h：“OK	S	h：“OK天气"x去公园嗯	c：“OK天气"x去公园嗯	h1.51.5x"⁣"world	c1.51.5x"⁣"world“很好3去了
+true	false	true	N	h嗯吧100e100 啊	c嗯吧100e100 啊	hx了：3今天、x	hx了：3今天、x，呃天气了”100公园	hx了：3今天、x，呃天气了”100公园	hx了：3今天、x，呃天气了”100公园1.5我们天气今天"嗯
+false	false	true	ha%今天很好：	S	R我们去公园	N	f
+true	false	true	f	S	h了“Hello。"	S	h了“Hello。"天气天气e100嗯ˉ	h了“Hello。"天气天气e100嗯ˉ了呃	h了“Hello。"天气天气e100嗯ˉ了呃world二十	R我们去公园	c了“Hello。"天气天气e100嗯ˉ了呃world二十%。嗯	R今天，天气很好。	h	r3	k	k
+true	true	false	C，	C吧。	r3	R今天天气	h很好“ae””	R	c很好“ae””oka、…	cHello！	r1	f	S	c
+true	true	false	h	h	x	hOK，"二十	x	cOK，"二十公园呃… %
+true	true	false	hok。" 天气	k	hok。" 天气Hello嗯很好：	k	r3	cok。" 天气Hello嗯很好：。	c	R今天，天气很好。	c 公园	N	x	C吧。
+true	true	true	C吧。	h了，a%今天了	f	C了，a%今天了，	hok？了	cok？了，3天气今天…	S	h。a呃很好！点点
+true	false	true	h二十：去100a 	f	x	h二十：去100a 了	h二十：去100a 了！今天100，。a	h二十：去100a 了！今天100，。a	C二十：去100a 了！今天100，。a，	h！天气3去%	h！天气3去%点world啊	x	h！天气3去%点world啊	h！天气3去%点world啊3Hello嗯⁣…？
+true	true	false	h！呃	r2	N	N
+false	true	false	c：，ok	c3world	S	r3	f	h很好Hello3公园100今天	h很好Hello3公园100今天x…	C很好Hello3公园100今天x…。	h100嗯%点了"“	h100嗯%点了"“天气点OK！：、：	N	R我们去公园	h100嗯%点了"“天气点OK！：、：ˉˉ。”：	N
+false	true	true	f	h	c…“	c呃	r2	r0	k	R今天，天气很好。	h？，	S
+true	false	true	S	h吧嗯"Hello很好⁣点	h吧嗯"Hello很好⁣点OK100。3a“world
+false	false	true	r3	h”天气公园world	r0	f	h”天气公园world天气world吧e今天！	h”天气公园world天气world吧e今天！100嗯呃：%Hello	c”天气公园world天气world吧e今天！100嗯呃：%Hello	r2	cOKx	k	h呃x	c呃xworld 1.5e	N	h吧ok
+false	true	true	f	c去：去	h	h公园333e	r3	h公园333e二十1.5	c公园333e二十1.5”	h嗯a	h嗯a	c嗯a吧！OK	c%”OK	C，	h100：…公园	N
+true	true	false	h“ok嗯嗯ˉ	R今天天气	c“ok嗯嗯ˉ…天气e	C吧。	h。	k	r2	S	h。吧。 "今天world	S	h。吧。 "今天world”⁣很好。	C。吧。 "今天world”⁣很好。，
+false	false	true	R今天，天气很好。
+false	false	true	x	hworld 100	S	R今天天气	S	R今天天气	hworld 100嗯很好	k	N
+true	false	true	R我们去公园	r0	h今天3二十OK天气。	f	h今天3二十OK天气。嗯，	S	f	r3	r2	N	R今天，天气很好。	k	h今天3二十OK天气。嗯，”ˉ。a	R我们去公园
+true	false	false	S	C，	x	R今天天气	N	S	r2	N
+false	true	true	N	N	r0	cworldHello嗯我们
+true	true	false	R我们去公园	ha二十a
+false	true	true	hworldHello	k	CworldHello，	N	R今天天气	h点吧…，”100	h点吧…，”100e	R今天，天气很好。	c点吧…，”100e3啊很好	R	R今天，天气很好。	f	f	h…100
+true	false	true	R今天，天气很好。	f	h啊今天ˉ：今天，	R我们去公园	c啊今天ˉ：今天，去今天⁣啊	S	S	C。
+false	false	false	x	r3	cworld
+true	true	false	h ˉOK1.5了很好	h ˉOK1.5了很好	N	R今天天气	h ˉOK1.5了很好吧x	N	N	f	N
+false	true	false	R今天天气	r3	h去嗯很好x今天去	N	x
+true	true	false	hˉ	hˉˉ…公园“	N	cˉˉ…公园“	R今天天气	c？啊	N	c、："公园%	C。	c？我们	f	S
+true	true	false	f	r0	r3	h，%100a	S	r0	h，%100a！！公园，…x	S	f	h，%100a！！公园，…x100点100
+false	true	false	f	h去…a公园、x“	c去…a公园、x“今天100"e	hworld！啊1.5点x：	cworld！啊1.5点x：。ok aa	S	h嗯world呃。去	f	R今天天气	S
+false	true	true	h今天	r2	h今天去今天”去了	h今天去今天”去了"了3OK。天气	h今天去今天”去了"了3OK。天气OK”去	h今天去今天”去了"了3OK。天气OK”去今天okHello	S	c今天去今天”去了"了3OK。天气OK”去今天okHello	h天气	h天气…很好…⁣“今天
+true	false	false	hOK吧OKxworld	R	N	k	hOK吧OKxworld	cOK吧OKxworld	h	c：	k	S	ce3	h公园！
+false	true	false	c”	c公园100！e1.5	f	h"去1.5、world”⁣	h"去1.5、world”⁣Hello、“
+true	false	true	f	r1
+false	true	true	f	N	x	c" 。	f	C吧。	x	C，	f	h⁣：3，100e3
+false	true	false	h天气100。	S	h天气100。：今天ok啊OK天气⁣	h天气100。：今天ok啊OK天气⁣！	r3	R	h天气100。：今天ok啊OK天气⁣！去 	S
+false	true	true	C。	c，：	cxHello3	hHello	S	R	CHello。	h嗯	f	S	C嗯吧。	S
+true	false	false	x	R	f	h	S	c、我们去了	k	r3	h
+false	false	false	h天气%	h天气%a	f	N	h天气%a1003呃“点：点
+true	true	true	N	C，	R今天，天气很好。	R今天天气	r3	h	r0	f	h天气点点worldaworld去	h天气点点worldaworld去吧aˉ嗯	x	h天气点点worldaworld去吧aˉ嗯 点a了	c天气点点worldaworld去吧aˉ嗯 点a了天气
+false	true	true	h1.5二十了ok
+true	false	false	R我们去公园
+false	true	false	f	x	h，	r0	c，ˉa去	k	c：a100了。	C吧。	c	h公园了，	r0
+false	true	false	h1.5天气呃二十很好。a	h1.5天气呃二十很好。ae	c1.5天气呃二十很好。ae二十公园 	N	C吧。	N	r1	h⁣今天吧3⁣ok1.5	c⁣今天吧3⁣ok1.5嗯。Hello”	hworld了了点啊	R	R
+false	true	false	f	x	S	r1	h呃 OKok	h呃 OKok	c呃 OKok	R我们去公园	R	C吧。	r3	f
+true	false	false	C。	S	S	f	R今天天气	x	he”啊“吧	ce”啊“吧x	h"OK，	h"OK，二十a 吧ˉ天气
+true	true	true	hworld"100x3a很好	f	Cworld"100x3a很好，	S	hx3，了
+true	true	false	h%⁣e二十了"二十	c%⁣e二十了"二十OK““公园	hx	N	hx“我们	hx“我们点！吧	hx“我们点！吧
+true	false	true	h点“	C点“，	c很好a	R我们去公园
+false	true	false	h	N	h⁣、？？	h⁣、？？1.5我们：	S	h⁣、？？1.5我们：	h⁣、？？1.5我们：x！ˉ	S	h⁣、？？1.5我们：x！ˉ嗯x“我们
+true	true	false	N
+true	false	true	c今天吧…：1.5	R今天天气	S	f	R今天，天气很好。	h吧	S	N	h吧%	h吧%oka	h吧%oka"，x	h吧%oka"，x！e"	h吧%oka"，x！e"100OK1.5啊嗯
+true	true	true	ca	f	R	f	r0	c100”！a100	x	N	f	cˉ今天去很好
+false	false	false	h	N	h100”"去去嗯	h100”"去去嗯了worldx1.5
+true	false	true	h 啊	h 啊%“Helloa3”	f	r2	h 啊%“Helloa3”a去，今天a“	h 啊%“Helloa3”a去，今天a“二十、⁣100！⁣：	h 啊%“Helloa3”a去，今天a“二十、⁣100！⁣：：了	S
+true	true	true	k	h天气”100	R今天，天气很好。	h天气”1003ˉ？	c天气”1003ˉ？天气	c我们天气	h100ˉ	S	r2	h100ˉ	C100ˉ。	r1
+true	false	false	x	h吧去OK	h吧去OK	h吧去OK很好今天了	x	N	h吧去OK很好今天了：天气ok。	h吧去OK很好今天了：天气ok。啊OK、公园“world	h吧去OK很好今天了：天气ok。啊OK、公园“world今天！？”x	c吧去OK很好今天了：天气ok。啊OK、公园“world今天！？”x
+false	false	false	C。	C吧。	S	h%1.5OK100world点吧	h%1.5OK100world点吧二十…ˉ今天今天	r1	h%1.5OK100world点吧二十…ˉ今天今天x1.5ˉ。我们今天
+false	true	true	C。
+false	false	true	c了xOK	N	h⁣%二十OK、？	N	h⁣%二十OK、？…嗯%"	h⁣%二十OK、？…嗯%"我们e公园天气e1.5	h⁣%二十OK、？…嗯%"我们e公园天气e1.5%？去3a⁣
+true	false	true	c啊：	h3去1.5 “3。	h3去1.5 “3。a。	h3去1.5 “3。a。world	r2	h3去1.5 “3。a。world	h3去1.5 “3。a。world…天气 %	S	R我们去公园
+true	false	false	c吧天气  	S
+true	true	true	R	c“啊去e啊	S	h很好很好” 、OK	h很好很好” 、OK点吧了1.5了
+true	true	false	N	h我们嗯很好a	c我们嗯很好a。e：e	hOK很好100	S	r3	S	hOK很好100！、”。：e
+false	true	true	C吧。	c嗯吧点	h、1.5点e我们呃去	f	R	c、1.5点e我们呃去	R我们去公园	r2
+false	true	true	k	c
+true	false	true	f	h我们ok
+true	true	false	r3	k	N	S	c”ˉHelloˉ
+false	false	false	R	h吧100、	N	S	h吧100、Hello	R我们去公园	k	h吧100、Hello1.5今天	h吧100、Hello1.5今天x… 去点。	h吧100、Hello1.5今天x… 去点。e呃a
+false	false	false	r3	r1	S	C，	c	h。…天气e	r1	S	c。…天气e…。OK”e	C。	N	h！点x3Hello
+true	true	false	h”吧world呃⁣	k	f	R我们去公园	h”吧world呃⁣去今天%	N	c”吧world呃⁣去今天%吧，world了	c	N	c” 公园啊	N
+false	false	true	c二十…、"	h吧今天“呃二十1.5	c吧今天“呃二十1.5呃今天了天气，	N	h公园	h公园很好3”x…：天气
+true	false	true	S	h了。，
+false	true	false	f	h，⁣OK	h，⁣OK点？！1.5	c，⁣OK点？！1.5公园%
+false	true	false	coke了world我们	cok呃，很好	hworld啊了去点	hworld啊了去点	hworld啊了去点e二十	f	hworld啊了去点e二十、%天气world	f
+true	true	false	h今天worldx我们	r1	N	h今天worldx我们，%	r0	h今天worldx我们，%ˉe。，。“	f	h今天worldx我们，%ˉe。，。“天气？"公园了a	r3	r2	S	c今天worldx我们，%ˉe。，。“天气？"公园了aOK点嗯天气	R今天，天气很好。	C。
+false	false	false	x	h“：啊Helloworld天气公园	h“：啊Helloworld天气公园。a今天？点”	c“：啊Helloworld天气公园。a今天？点””e	f	C。
+true	false	true	r0	x	R我们去公园	C吧。	h，…点
+true	true	false	hOK、%	f	R我们去公园	S	hOK、%	hOK、%	hOK、%Hello我们1.5	N
+false	false	false	h	f
+false	false	true	c
+true	false	false	c二十去1.5⁣	hˉ”很好”worldae	hˉ”很好”worldae！a！了x"：
+true	true	true	f	S	r3	c呃OK3	C。	C。	R今天天气	h天气100公园”	h天气100公园”“了100 a吧
+true	true	false	f	h、3%a	h、3%aOK去很好ˉ了	r2	R我们去公园
+false	false	true	N	C吧。	x	N	c去worldok“Hello	f	c了啊天气
+true	false	false	R	cok”。
+false	false	true	c	h了呃、ok、	h了呃、ok、eok	h了呃、ok、eokHello3。吧。100	x	c了呃、ok、eokHello3。吧。100Hello”ˉOK1.5	hHello	hHello	cHello我们	c⁣3很好？二十	R	R今天天气	R我们去公园	R今天，天气很好。
+false	true	false	h很好1.5	f	h很好1.5world二十去呃"”x	c很好1.5world二十去呃"”x"…	h100点%二十 world吧	h100点%二十 world吧⁣…1.5嗯呃“ok	x	f
+true	true	false	f	r2	N	C吧。	c公园公园"1.5	S	f	c点…、“	c，	S	hworld今天…：	cworld今天…：
+true	false	false	ca了ok	r0	h"我们今天	S	h"我们今天公园很好…3，e	c"我们今天公园很好…3，e	N	R我们去公园	k	c我们	h点100”！！"Hello
+true	true	true	c点	C吧。	R	C吧。	h	R
+false	false	false	hworld	N	hworld！…worldok，Helloworld	cworld！…worldok，HelloworldHello吧很好。	R今天，天气很好。	k	C吧。	C吧。	N	hworld	r1	cworld吧！”点了	f	S
+false	true	false	h“	h“了呃OK	h“了呃OK	f	N	c“了呃OK⁣world今天3world	cworld”二十”e	r0	S	C吧。	c。	c100Hello今天	x
+false	false	false	N	r2	C。
+true	false	false	h吧…1.5	f	h吧…1.5	h吧…1.5二十点 天气ok呃	R今天天气	h吧…1.5二十点 天气ok呃	N	h吧…1.5二十点 天气ok呃%啊
+true	true	false	c公园，
+false	false	false	S	ha	ha	r1	x	N	ha“e
+false	false	true	S
+false	true	false	c。吧	h啊OK”	C啊OK”吧。	h？："点100！Hello	r3	c？："点100！Hello	x	f
+true	true	false	k	c…	c：	x	he3⁣二十天气"	he3⁣二十天气"了嗯⁣天气”？	S	he3⁣二十天气"了嗯⁣天气”？⁣	he3⁣二十天气"了嗯⁣天气”？⁣3：ok嗯HelloOK我们	f	he3⁣二十天气"了嗯⁣天气”？⁣3：ok嗯HelloOK我们ˉHellox3	he3⁣二十天气"了嗯⁣天气”？⁣3：ok嗯HelloOK我们ˉHellox3我们OK	N
+false	true	false	h我们 点aa⁣
+true	true	false	h3	R	f	h3	h3Hello我们 	f	h3Hello我们 公园ok天气 嗯	c3Hello我们 公园ok天气 嗯天气 点很好：	c	hˉ、1.5e，world	f	hˉ、1.5e，world我们公园公园“，ok了	N	cˉ、1.5e，world我们公园公园“，ok了公园。ˉHello了
+false	false	true	h我们100啊去！	c我们100啊去！去	h"ok吧1.5公园点	C"ok吧1.5公园点，	S	h%公园点点"x了	c%公园点点"x了
+false	true	false	c了ˉ点。	cOK%我们3	f	c	h	h去啊？很好	f	h去啊？很好很好二十1.5呃嗯	R今天，天气很好。	h去啊？很好很好二十1.5呃嗯："	S
+true	false	true	x	r2	ha很好	x	Ca很好，	c	h
+true	false	true	R	c二十很好x	R今天，天气很好。	c！OK	c	h。吧3“100	N	h。吧3“100"world	h。吧3“100"worldok啊公园 点	h。吧3“100"worldok啊公园 点公园e100%	h。吧3“100"worldok啊公园 点公园e100%。OK	f	R今天，天气很好。
+true	false	true	h公园天气ok我们	h公园天气ok我们！	C公园天气ok我们！，	x
+false	true	false	C，	S	N	h 	k	f	h 天气今天Hello二十%了…	N	S	c 天气今天Hello二十%了…吧去，	h%？
+true	true	true	f	x	N	h二十、	h二十、OK%aHello%Hello：
+true	true	true	hx二十world呃world	k	R	cx二十world呃world…去	h公园公园	k	k	x	c公园公园？	C，
+true	true	false	h3我们嗯“：world！	C3我们嗯“：world！，	S	h、！，我们”100	x	h、！，我们”100aa了a
+false	false	true	k	f	c很好、ˉ	h	c我们	h二十了天气今天	c二十了天气今天吧啊3嗯、	C。	k	h天气点	c天气点”%x。
+false	false	true	x	hHello点”a天气二十了	R我们去公园	R今天天气	hHello点”a天气二十了？…"	CHello点”a天气二十了？…"。	C吧。	h	S	c	h去Hello我们：	C去Hello我们：。	R
+true	true	true	x	r2	k	N
+true	true	false	k	k	h了”ok	c了”ok100“ 100！	cok1.5啊："	ha了了呃	R我们去公园	N	x	ha了了呃。3 OK去worldOK	Ca了了呃。3 OK去worldOK吧。	hHello嗯！“天气%，	N	r3
+false	false	true	c3	h：点。x吧	C：点。x吧，	h我们a"a啊很好3	h我们a"a啊很好3”	S
+true	false	false	h：ˉOK
+true	false	true	f	C。
+false	false	false	k	h很好了ok 吧我们我们	h很好了ok 吧我们我们ˉ100，天气	S	S	N	h很好了ok 吧我们我们ˉ100，天气⁣ 吧啊⁣很好嗯	R今天，天气很好。
+false	false	false	hok了很好100	Cok了很好100，	f	R我们去公园	R我们去公园	R	h“去Hello二十ˉ	C“去Hello二十ˉ。	S	h，很好二十%我们了 	f	c，很好二十%我们了 天气x点
+false	false	true	h⁣	h⁣ 1.5点"	c⁣ 1.5点"了%	R我们去公园	c	hx：	hx：很好	cx：很好 我们world1.5 	f	h了…，点“	h了…，点“world吧⁣，嗯呃3	h了…，点“world吧⁣，嗯呃3xe点！公园Hello…	c了…，点“world吧⁣，嗯呃3xe点！公园Hello…点OKHello天气	r2
+false	false	true	c了，ˉ	f	h	hok吧二十	Cok吧二十吧。	S	C吧。	C，	S	f	N	c。⁣1.5
+true	false	false	c嗯	hOK很好100	hOK很好100	hOK很好100去我们	N	hOK很好100去我们%	cOK很好100去我们%呃x	h呃Helloa去公园
+false	false	false	h点””	C点””吧。	h	f	h	c 	hworld！ˉ？今天二十x	S	f	hworld！ˉ？今天二十x呃我们⁣⁣。点⁣
+false	true	true	R今天天气	ha：点	r1	f	Ca：点。	r1	c	R我们去公园	C。	S
+false	false	false	R	N	h我们，
+true	true	false	h公园	h公园1.5我们二十吧e，！	h公园1.5我们二十吧e，！嗯	C公园1.5我们二十吧e，！嗯吧。	h天气%eworld呃点”	S	h天气%eworld呃点”	R我们去公园	r2
+true	false	true	C吧。	R我们去公园	N	he⁣点	x	he⁣点”很好天气啊很好呃Hello	S	f	he⁣点”很好天气啊很好呃Hello啊	ce⁣点”很好天气啊很好呃Hello啊点：OK	R我们去公园
+false	false	false	C。	hx二十天气world100OK	S	S	hx二十天气world100OK吧“100
+false	true	false	r3	h	f	h二十	N	h二十。！x	h二十。！x	N	c二十。！x“天气了a3	h1.5我们  啊我们“	h1.5我们  啊我们“啊100ˉ100⁣	k	h1.5我们  啊我们“啊100ˉ100⁣二十：！⁣！
+true	true	false	cworld 1.5。a	hˉ天气	N	hˉ天气吧天气啊1.5”	cˉ天气吧天气啊1.5”a，！	S
+false	true	true	S	h…xok	c…xok%呃呃world	S	h"ok？啊x点公园	N	r1	S	S	S	h"ok？啊x点公园3100world点	h"ok？啊x点公园3100world点 。	f
+true	true	true	C吧。	hworldˉ…  ！	r3	Cworldˉ…  ！，	S	c，？嗯	h	h“ˉworld、嗯？	N	h“ˉworld、嗯？二十”OK点：	c“ˉworld、嗯？二十”OK点：很好”去今天%	r2
+true	true	true	c 呃"	k	f	c公园OK…啊1.5	x	h1.5天气点今天今天100"	c1.5天气点今天今天100"。！公园了	N	R我们去公园	c…、1.5	ca…	h100今天x天气"嗯	h100今天x天气"嗯。%a3ˉ"e
+true	false	false	C。	h	R今天，天气很好。	h二十	h二十	c二十1.5。OK1.5world	h”了，	C”了，吧。	h呃100吧1.5去今天	R今天天气	N	h呃100吧1.5去今天， %。⁣"嗯
+false	true	false	h%很好ˉ我们world很好我们	c%很好ˉ我们world很好我们“啊	r2	N	h…嗯去	h…嗯去e今天100？啊	k
+false	true	false	N	h	hOK点啊OK…100100	f	hOK点啊OK…100100ˉ”	cOK点啊OK…100100ˉ”	cworld	f	c	h二十Hello公园我们a：ˉ
+true	true	true	h今天很好我们ea、100	h今天很好我们ea、100、？e二十	r2	h今天很好我们ea、100、？e二十ˉ…ok
+true	true	true	S	f	C。	cHello我们%100啊	c	C，	h！"去	h！"去ˉ去！	h！"去ˉ去！我们、	f	h！"去ˉ去！我们、ˉ去	S	R	h！"去ˉ去！我们、ˉ去
+true	false	false	c啊ok
+true	true	true	h吧公园1.5ˉ	h吧公园1.5ˉ %。呃天气：	h吧公园1.5ˉ %。呃天气：⁣3	N	h吧公园1.5ˉ %。呃天气：⁣3公园。x
+true	true	false	h	h！"嗯ex	S	f	c！"嗯ex	hworld1.5	Cworld1.5。
+true	false	true	h！。3	h！。3x%	h！。3x%啊“：： 。？
+true	false	false	C吧。	hworld二十	hworld二十呃eworld	f	hworld二十呃eworldˉHello？	f	hworld二十呃eworldˉHello？3嗯a	hworld二十呃eworldˉHello？3嗯a、e啊%"aok
+false	false	true	h"
+false	false	false	h了"”
+true	false	true	h1.5Hello嗯。OK天气a	N	R我们去公园	k
+true	false	true	h	f	hHello	S	hHelloe"x"	CHelloe"x"。	hx我们 ：吧	hx我们 ：吧”？
+true	false	true	c…1.5	k	R今天，天气很好。	N	N	r3	h二十嗯很好	h二十嗯很好我们。去去？ˉ！	h二十嗯很好我们。去去？ˉ！	x	h二十嗯很好我们。去去？ˉ！eok吧今天
+true	true	false	R今天天气	c啊ˉe	h1.5。今天ˉ很好	R我们去公园	C1.5。今天ˉ很好，	c！：	x	c⁣	he天气 ⁣	ce天气 ⁣1.5xworld	C。	h“	N	f
+false	false	false	k	h	h，，	h，，二十、100我们1.5
+false	false	false	h	h	S	r2	r0	c“公园、%、	h
+true	false	true	h二十	r1	C二十。
+false	true	false	c、二十100e呃	c	h呃x：a呃	r0	c呃x：a呃啊了“天气	r0	c	S	N	R我们去公园	x	S
+false	false	true	h我们点嗯…⁣公园	S
+true	true	false	r0	x	x	hok：？我们去100"	S	hok：？我们去100"。
+false	true	false	h！我们、	c！我们、天气！今天	N	c：	h吧e？”	S	r2	h吧e？””100	h吧e？””100eworld很好！我们e	r0
+false	true	false	he二十	x	k	Ce二十吧。	r0	h？二十	c？二十，Hello 100	r3	h吧！x！okHello
+false	false	false	hHello公园⁣1003	hHello公园⁣1003 点OK吧aOK呃	hHello公园⁣1003 点OK吧aOK呃嗯、Hello？100e	hHello公园⁣1003 点OK吧aOK呃嗯、Hello？100e了	S	CHello公园⁣1003 点OK吧aOK呃嗯、Hello？100e了。	k	S	c天气OK？很好	R我们去公园
+true	true	false	S	f	N	x	h	h啊ea 	h啊ea 今天了Hello去	N	h啊ea 今天了Hello去	R我们去公园
+false	true	true	c吧呃吧	h公园我们"天气	r2	c公园我们"天气e！、？Hello	c	hxworlda3！100	Cxworlda3！100，	h我们公园了吧3点	h我们公园了吧3点a天气
+true	true	true	h呃world%了了”
+true	true	true	h了很好：”点	r1
+true	true	true	h今天吧：，今天	c今天吧：，今天公园“？ a	R今天天气	h嗯e，呃	N	c嗯e，呃Hello	r3	S	hok	hok我们worldoke…
+true	false	false	h 嗯公园…a	h 嗯公园…a100	h 嗯公园…a100…去"x二十	R今天天气	C 嗯公园…a100…去"x二十，	h我们"
+true	false	false	R今天天气	r2	h3啊ok	f	c3啊ok？	c？，公园	x	cworld…OK	C，	h”1.5100	R今天，天气很好。	c”1.5100a天气⁣
+true	true	false	N	h今天吧啊：天气。
+true	false	true	S	S	he天气点今天呃啊	f	r2	he天气点今天呃啊	ce天气点今天呃啊 "今天a公园	h了
+false	false	true	r2	C。	C。	S	f
+false	false	true	c1.5	c天气 1.5	C，	h、”今天1.5？很好呃	r0	f	r2	f	r3
+true	false	false	h"1.5天气	h"1.5天气…"了	C"1.5天气…"了。	N	h3吧呃”今天	C3吧呃”今天吧。	x	h吧Hello我们点我们。OK	f	h吧Hello我们点我们。OK	R今天，天气很好。	h吧Hello我们点我们。OK，：	N	C吧Hello我们点我们。OK，：，
+true	true	false	N	hx	f	N	k	hx！ex：e？	cx！ex：e？嗯⁣吧	C。	c：，	R	f
+false	false	false	hworldx我们点吧了	k	N
+true	false	true	c	r0	h今天！"	r1	h今天！"：ˉ	N
+false	false	true	R今天天气
+true	false	true	c很好e去	N	c二十x“world很好	C，	k	R我们去公园	h点
+true	true	true	h…我们公园e…	h…我们公园e…	h…我们公园e…！很好	S	h…我们公园e…！很好，
+false	true	true	h，	h，呃	h，呃3。Hello？、…	f	R今天天气	f	r2	r2	h，呃3。Hello？、…⁣？？	C，呃3。Hello？、…⁣？？。	C吧。	C。	R我们去公园
+true	true	true	h吧	R我们去公园	R我们去公园	h吧1.5	f	h吧1.5%x……”x	N	r2	N	c吧1.5%x……”xx我们去	S	C。	S
+false	true	true	C，	hˉ"呃100world	cˉ"呃100world！world	c吧！很好：	h很好ok	h很好ok呃100去吧二十3	f
+true	false	true	h啊呃吧
+false	false	true	h%	C%。	h。OK，%ok"	h。OK，%ok"、okworld	C。OK，%ok"、okworld，	hx嗯啊	hx嗯啊⁣：3…	hx嗯啊⁣：3…呃呃：今天：%：	hx嗯啊⁣：3…呃呃：今天：%：…吧OK	N	cx嗯啊⁣：3…呃呃：今天：%：…吧OK
+true	true	false	C，	N	S	S	r2	N	N	c"	h了吧e啊啊呃ˉ	x	f	R	R
+false	false	true	R今天，天气很好。	h很好很好天气	c很好很好天气？…ˉ	N	N	h"…ok%了今天	h"…ok%了今天？呃、%x	h"…ok%了今天？呃、%xe。	h"…ok%了今天？呃、%xe。！吧33eok"	f	h"…ok%了今天？呃、%xe。！吧33eok"“eHello"	c"…ok%了今天？呃、%xe。！吧33eok"“eHello"e x
+true	true	true	R	R我们去公园
+true	false	true	r1	N	r2	C吧。
+false	false	false	R今天，天气很好。	S	h去“了、	k	h去“了、ok去	N	h去“了、ok去！“很好a啊x3	c去“了、ok去！“很好a啊x3！e	f	h，	R	R我们去公园	c，啊吧
+false	false	false	hx！ok“	hx！ok“"x1.5今天
+true	false	false	N	h	N	h
+true	true	true	r1	f	f	cx	h。Hello…很好公园”ˉ	c。Hello…很好公园”ˉ	C。	r2	R	h3%点天气今天！	C3%点天气今天！。	he%很好x…我们
+false	true	true	h1.5嗯啊！？今天	x	h1.5嗯啊！？今天？了？！	h1.5嗯啊！？今天？了？！二十公园e二十很好点	h1.5嗯啊！？今天？了？！二十公园e二十很好点很好ea，了	N
+true	false	true	C吧。	k	h…"	h…"	h…"ok⁣，！"…
+false	true	true	c100呃天气天气	f	cworld我们！	r0	k
+true	false	false	C，	h啊e	k	C啊e。	hworlde1.5	k	hworlde1.5公园Hello了？去%二十	hworlde1.5公园Hello了？去%二十公园OKOK“…%，	hworlde1.5公园Hello了？去%二十公园OKOK“…%，今天我们”3，
+false	true	false	c天气OK ˉ“	h。公园ˉ啊二十world	h。公园ˉ啊二十world很好了。3“%e
+true	false	false	f
+true	false	false	S	C，	ha	Ca吧。
+true	true	true	R今天天气	x	C。	h二十。 二十	N	f	h二十。 二十”了“、：	x
+false	true	false	c…很好	h100我们呃”	R今天天气
+true	false	false	h…world	c…world？⁣
+true	false	false	r2	cxa	c点：去今天	h%e	h%e，去	h%e，去去ok	N	h%e，去去ok”OK”aOK"OK	h%e，去去ok”OK”aOK"OK二十"公园”	h%e，去去ok”OK”aOK"OK二十"公园”	r0	c%e，去去ok”OK”aOK"OK二十"公园”公园%很好OK	h很好	C很好。
+true	false	false	h嗯很好天气今天啊”	S
+false	true	false	k	R今天，天气很好。	r3	c二十”OK 	h二十ˉaa	h二十ˉaa"	R	h二十ˉaa"x%“	f	h二十ˉaa"x%“公园x公园我们x嗯	r3	f	h二十ˉaa"x%“公园x公园我们x嗯了“
+true	false	true	x	f	h100啊"点二十今天。	h100啊"点二十今天。ex。
+false	false	true	f
+false	true	true	h今天？3…a吧、	C今天？3…a吧、，	f	x
+true	true	false	h…	S	N	h…？？、	S	h…？？、嗯吧啊a今天ok吧	f	S	h…？？、嗯吧啊a今天ok吧吧今天x公园	N	R今天天气	h…？？、嗯吧啊a今天ok吧吧今天x公园e、⁣100ax
+false	false	false	C。	S	h很好天气OK吧⁣	c很好天气OK吧⁣	h⁣点Hello公园我们	R我们去公园	C⁣点Hello公园我们吧。	x	N	R
+false	false	false	S	S	r1	ce。⁣3	c	R	N	f	h1.5，”…	S	c1.5，”…100world二十
+false	false	true	f	r1	hOK、e、。	r1	COK、e、。。	x	c了“嗯e1.5	f	r2	h公园？	x	S	C公园？，
+false	false	false	R今天天气	h嗯点今天 公园3x	c嗯点今天 公园3x“：	f	h天气3a	h天气3a我们	x	r3	N	h天气3a我们a100了x天气"
+true	true	true	h ea我们嗯…	R我们去公园
+false	false	true	h点100ˉworld	c点100ˉworld1.5100%	f	S	N	k	f	c！OK点	hok呃… xx	cok呃… xx我们！ok"我们	hoka点“	hoka点“点OK，了"%	hoka点“点OK，了"%：okworld：？””
+false	true	true	hok去吧嗯	hok去吧嗯100嗯	f	S	r2	hok去吧嗯100嗯天气公园呃公园
+true	false	false	k	f	f	h、天气ˉ了。	R	c、天气ˉ了。“	c，“今天天气	C。	cx：…	c了吧	x	h	x
+true	false	false	k	c…公园	h"很好1.5	c"很好1.5呃嗯	h，今天”呃	S	r0	c，今天”呃，、天气去？
+true	true	true	c1.5world公园a%
+true	true	true	R	c今天⁣二十。“	h⁣%"：二十呃今天	N
+true	true	true	c我们：1.5	r1	h%去a点啊	f	c%去a点啊啊ok呃	N	h100呃公园	c100呃公园	h
+true	true	false	R	h”HelloOK！	r0	h”HelloOK！	N	N	h”HelloOK！	h”HelloOK！" 二十	C”HelloOK！" 二十吧。	h点…	h点…公园？？吧很好	f
+false	true	true	h。a 公园很好今天	h。a 公园很好今天%1.5a	C。a 公园很好今天%1.5a，
+true	true	false	x	R今天，天气很好。	r2	f	h啊吧：嗯Hello嗯	S	h啊吧：嗯Hello嗯今天呃我们
+false	false	true	r1
+false	false	true	h …很好天气	h …很好天气：…啊1.5%"Hello	c …很好天气：…啊1.5%"Hello“"⁣	S	x	N
+false	true	true	h很好、a	h很好、a"？点Hello	S	c很好、a"？点Hellook呃	cOK？ 	r3
+false	false	true	N	hok点1.5 点点	S	cok点1.5 点点	h很好。”啊我们	R今天天气
+false	false	true	S	h”100"e公园⁣x	r2	S	h”100"e公园⁣x	r3	h”100"e公园⁣x我们Hello吧。	C”100"e公园⁣x我们Hello吧。，
+true	true	false	k	h：3了！Hello1.5	h：3了！Hello1.5Hello点嗯我们了ok	h：3了！Hello1.5Hello点嗯我们了ok“啊1.5OK	h：3了！Hello1.5Hello点嗯我们了ok“啊1.5OK"吧，a	r2	N	S	h：3了！Hello1.5Hello点嗯我们了ok“啊1.5OK"吧，a点ok，点啊OK点	x
+false	true	true	C。
+false	false	false	f
+true	true	true	N	k	h？1.5ok了“	c？1.5ok了“	h点呃	h点呃	C点呃，	r1	R我们去公园	R
+true	true	false	h？“a：	R今天，天气很好。	h？“a：“了100world了OK了	R	c？“a：“了100world了OK了	k	c公园，
+false	false	false	c”	R今天，天气很好。	c”	h⁣啊1.5%%啊天气	h⁣啊1.5%%啊天气ˉ	h⁣啊1.5%%啊天气ˉ二十xe⁣	h⁣啊1.5%%啊天气ˉ二十xe⁣	R我们去公园	R我们去公园
+false	false	false	c，Hello我们。	c	S	hxHelloHelloa“Hello	cxHelloHelloa“Hello嗯"吧天气	h%	h%我们OKe	f	C%我们OKe。	h今天我们
+false	true	false	hok吧100我们Hello 	cok吧100我们Hello %”OK	r1	c！！
+true	true	false	r2	h%啊ok	h%啊ok	h%啊oke3eˉ去吧	h%啊oke3eˉ去吧OK，吧嗯100：？	r0	C%啊oke3eˉ去吧OK，吧嗯100：？吧。	h1.5今天”公园二十	N
+false	false	false	N	h	ha3：Hello我们OK。	r3	ha3：Hello我们OK。啊	N	ca3：Hello我们OK。啊31.51.5！a	h100：、
+true	true	true	h啊了"吧x”	r2
+true	true	true	c公园吧。HelloOK	C。	r1	C。	f
+false	false	true	h，⁣oka、a我们	c，⁣oka、a我们e x%	h	hˉ天气 公园world	hˉ天气 公园world"OK去	hˉ天气 公园world"OK去⁣：、…嗯	R今天天气	r2	r3	cˉ天气 公园world"OK去⁣：、…嗯，100很好	R我们去公园	c…	h100	x
+false	true	false	C吧。	f
+false	false	true	N	c公园去了今天”	R今天天气	S	c今天ˉ了很好	C吧。	C。	h去x	h去x、Hello去x	c去x、Hello去x！Hello	h呃	k	f	h呃e去OK今天。。、
+false	true	true	S	C吧。	S	h。ok？呃！。Hello	h。ok？呃！。Hello嗯ok100啊	x	N	R我们去公园	R今天天气	R今天，天气很好。	h。ok？呃！。Hello嗯ok100啊a	c。ok？呃！。Hello嗯ok100啊a去二十ˉˉa	R我们去公园	c。、？
+false	true	true	C。	C。	h很好嗯呃我们OK100	h很好嗯呃我们OK100a	h很好嗯呃我们OK100a呃a“吧	R今天，天气很好。	C很好嗯呃我们OK100a呃a“吧，	h嗯
+false	true	true	h”	h”很好x：OK？OK
+false	true	true	R我们去公园	ha二十	ha二十去！去啊	x	S	k	Ca二十去！去啊，	h我们ok去啊100呃a	c我们ok去啊100呃a吧ˉ？	S
+true	false	false	f	hokx很好”二十	Cokx很好”二十，	h⁣公园	h⁣公园去ˉ"……	h⁣公园去ˉ"……3呃aˉ” 
+false	true	false	N	f	N	N	h…	h…OKxe天气1.5	h…OKxe天气1.5嗯啊3	S	c…OKxe天气1.5嗯啊3 ？我们OK了	S	c了OKworld？e
+true	true	true	R今天天气	c二十%	h。：去”
+false	true	false	r0	C，	R今天天气	N	x
+true	true	false	c	h”xok啊点	r1	h”xok啊点很好我们	S	f	C”xok啊点很好我们，	h⁣很好”xaOK	k	h⁣很好”xaOK！？	h⁣很好”xaOK！？⁣嗯%Hello，xworld	k	R今天，天气很好。
+true	false	true	h二十：点e	r3	c二十：点e嗯去今天。world	h吧！天气，我们ok吧	h吧！天气，我们ok吧“a很好 今天x	h吧！天气，我们ok吧“a很好 今天x很好1.5ˉ公园	c吧！天气，我们ok吧“a很好 今天x很好1.5ˉ公园	h？1.5
+false	false	true	h很好Hello：a	x	h很好Hello：a”3… OK3	h很好Hello：a”3… OK3worldx1.5	N	h很好Hello：a”3… OK3worldx1.5、去3”3”二十	h很好Hello：a”3… OK3worldx1.5、去3”3”二十%3	h很好Hello：a”3… OK3worldx1.5、去3”3”二十%3、OK⁣"	R我们去公园
+true	true	true	C。
+true	false	true	ha⁣天气…点我们1.5	ha⁣天气…点我们1.5吧e%	Ca⁣天气…点我们1.5吧e%，	hˉ"e，，x	r3
+true	true	false	x
+false	false	false	N	h今天公园	C今天公园，	c嗯	c天气⁣，"
+true	true	true	r3	h啊	r2	f	N	x	h啊OKHelloworld吧去…今天	R我们去公园
+false	true	true	c了3ˉ我们	S	h	f	N	h	C，	R	r1
+false	false	true	S	C。	h：OK今天e	c：OK今天e啊  去	h”！	c”！今天，去ˉ	h嗯点	h嗯点	N	x	h嗯点“OK今天：公园点
+false	true	true	r2	C。	r1
+false	false	false	r1	h今天啊	c今天啊很好二十	h点”， 	c点”， 二十3OK点天气
+false	true	false	r0	h…。吧⁣了吧OK	R今天，天气很好。	x
+true	true	false	h3今天world	x	h3今天world…%？x"	f	h3今天world…%？x"吧…	S	c3今天world…%？x"吧…，ˉ，，	h3、很好ˉ	h3、很好ˉok。	f	f	h3、很好ˉok。ˉ	S	c3、很好ˉok。ˉa”OK
+false	true	true	h去1.5？	R今天，天气很好。	S	c去1.5？	h1.5a很好	S	h1.5a很好了…1.5，我们	h1.5a很好了…1.5，我们！啊：	h1.5a很好了…1.5，我们！啊：x”嗯%	h1.5a很好了…1.5，我们！啊：x”嗯%！ x嗯3	h1.5a很好了…1.5，我们！啊：x”嗯%！ x嗯3！我们a！了	S	h1.5a很好了…1.5，我们！啊：x”嗯%！ x嗯3！我们a！了Hellook呃%”今天
+true	true	false	C。	f	c二十%	h3⁣“！？	c3⁣“！？e点？吧天气	f	S	r1	c”公园ok了	h ？”点⁣很好	c ？”点⁣很好
+true	false	true	h 去	h 去	h 去。二十a100	h 去。二十a100吧	C 去。二十a100吧吧。	h呃吧world了	C呃吧world了吧。	c	k	cworld？
+false	false	false	S	h”点。“：	C”点。“：，	R我们去公园	R今天天气	k	hˉ“aa	r0	hˉ“aaworld点。去⁣	hˉ“aaworld点。去⁣点…	f
+true	true	false	x	c	c	N
+true	true	true	h3去“呃	h3去“呃公园	c3去“呃公园Hello	C。	R今天，天气很好。	C。	h	N	r2	r3	h33我们二十3	S	h33我们二十3x二十	h33我们二十3x二十嗯
+true	false	false	k	h二十	c二十。	h	c	N	r1	h…"	h…"，1.5% xa天气	c…"，1.5% xa天气	h，天气。今天！1.5	x	R今天，天气很好。	N
+false	true	true	C。
+true	true	false	h。
+false	true	true	f	S	h、%：今天“	h、%：今天“天气很好ok…	C、%：今天“天气很好ok…吧。	h呃"了我们	h呃"了我们点Hello今天	C呃"了我们点Hello今天吧。	R	h…OKˉ很好	R今天，天气很好。	S	r3	k
+true	true	false	k	k	S	h！	c！100公园x%	S	c%1.5	c了。“⁣1.5	c我们很好今天100	C吧。	h、…Helloe	h、…Helloe	h、…Helloe公园a1.5？：。二十	f
+false	true	true	k	h…oke 啊我们3
+false	true	false	hOK嗯。%	cOK嗯。%⁣…天气我们⁣	c	r2	N	f	C。	h⁣"3呃，	N	c⁣"3呃，了
+true	false	true	C。	c	C。	C，	r0	hOKHelloxworld	hOKHelloxworld100了1.5嗯了我们e	cOKHelloxworld100了1.5嗯了我们e？	S	hworld了了…！点、	cworld了了…！点、吧。	R今天天气	N	N
+false	true	false	h	C。	R我们去公园	S	S	h 点！ok	f	S	h 点！ok我们！	S	h 点！ok我们！world吧很好ok eok
+false	true	true	hxok	hxok、去我们ok"？很好	N	cxok、去我们ok"？很好了3
+true	true	false	N	c 	h	h今天“ok%Hellook？	c今天“ok%Hellook？。点	S	ha！	ca！	k	C，	c	r3	N
+true	true	true	h”了	c”了去公园很好	h"%。我们	h"%。我们啊world⁣、%了	N	c"%。我们啊world⁣、%了1.5，？	N	c…	N	h呃”了”x	f	h呃”了”xworld	x	h呃”了”xworld、了我们
+false	false	true	C，	f	c很好？”	hworld100呃吧⁣a	hworld100呃吧⁣a点1.5吧 二十1.5二十	x	S	R我们去公园	hworld100呃吧⁣a点1.5吧 二十1.5二十ok100…了	hworld100呃吧⁣a点1.5吧 二十1.5二十ok100…了、	cworld100呃吧⁣a点1.5吧 二十1.5二十ok100…了、嗯了x
+false	true	false	k	h天气1.5我们了	c天气1.5我们了	h点world！	N	r2	k
+true	true	true	c？今天OK	h去1.5今天world"！、	f	c去1.5今天world"！、"oke	c了、	c”	k	h公园吧3呃Hello了x	f	f	h公园吧3呃Hello了xworld“e	N	h公园吧3呃Hello了xworld“eworld天气OK今天二十xOK	c公园吧3呃Hello了xworld“eworld天气OK今天二十xOK？我们公园
+false	true	true	R今天天气	N
+false	true	true	h
+false	true	true	h嗯eworld	h嗯eworld二十	h嗯eworld二十e公园”嗯ˉ嗯	R今天天气	h嗯eworld二十e公园”嗯ˉ嗯	S	h嗯eworld二十e公园”嗯ˉ嗯今天 点worldok	k	h嗯eworld二十e公园”嗯ˉ嗯今天 点worldok？	h嗯eworld二十e公园”嗯ˉ嗯今天 点worldok？x嗯点。	C嗯eworld二十e公园”嗯ˉ嗯今天 点worldok？x嗯点。。	h，OK。	h，OK。“world了ok今天
+true	true	false	cˉ	h。很好3Hello”	r0	r1
+true	true	false	k	c天气1.53	c3？“a	h
+true	true	true	h100！okaˉe	c100！okaˉe很好、点	c吧	h”吧今天天气很好
+true	true	false	S	c今天今天1.5100x	c今天呃%	ce！
+true	true	true	C。	N	S	N	h3今天公园e呃！嗯	k	f	N	h3今天公园e呃！嗯？“ ok
+true	false	true	k
+true	true	false	x
+false	true	true	c天气吧	h吧e了	h吧e了”二十公园”e！呃	h吧e了”二十公园”e！呃嗯我们	h吧e了”二十公园”e！呃嗯我们“很好，ok啊	c吧e了”二十公园”e！呃嗯我们“很好，ok啊今天e很好了OK	h。天气	k	k	h。天气ˉ：嗯
+false	false	true	c：”world，公园	f	h	x	x	k	f	N	c吧…	c	h去e天气了二十
+false	false	true	h100点 天气吧world	h100点 天气吧world了今天a	h100点 天气吧world了今天a 点“	C100点 天气吧world了今天a 点“吧。	N	cworld我们很好	h
+false	false	false	r1	hworld	f	R今天，天气很好。	Cworld。	r0	h！。	k	c！。	h”。world“OK很好100	k	S	N	c”。world“OK很好100我们
+false	true	true	r1	h、 。公园啊“去	c、 。公园啊“去 今天⁣“
+true	true	true	R	N	f	r0	N
+false	false	false	h公园xok3了⁣	c公园xok3了⁣去吧去啊3	h去"今天我们？
+true	false	false	f	S
+false	false	true	c“OK、%	h很好？点啊⁣x	h很好？点啊⁣x
+true	false	false	h？啊100%%xe	h？啊100%%xe	c？啊100%%xe！嗯	hok天气%⁣⁣公园我们	hok天气%⁣⁣公园我们，去x去很好	f
+true	false	true	f	S	x	h⁣3，
+false	false	true	h公园吧“⁣	h公园吧“⁣
+false	false	true	S	h	h"公园worldokˉ100e	h"公园worldokˉ100e%	h"公园worldokˉ100e%	h"公园worldokˉ100e%	h"公园worldokˉ100e%二十3%%了"	N	c"公园worldokˉ100e%二十3%%了"
+true	false	true	R今天天气	R今天，天气很好。	h今天呃world
+true	true	true	C，	h了了了
+true	false	true	h？很好ok"	x	h？很好ok"今天e”	R	h？很好ok"今天e”二十吧…吧”	h？很好ok"今天e”二十吧…吧”	x	h？很好ok"今天e”二十吧…吧””啊了啊公园。我们	h？很好ok"今天e”二十吧…吧””啊了啊公园。我们 今天
+false	false	false	R	c	S	R今天天气	h： ”	N	c： ”OK3嗯	N	C吧。	hxx“aˉ	r3
+false	true	true	h？Hello我们3公园	h？Hello我们3公园x了吧
+false	false	false	ce，Hello1.5…	hHello⁣"⁣：world	cHello⁣"⁣：world。e了嗯我们	N	h点%“，3点去	c点%“，3点去啊
+true	false	false	r1	f	S	h%
+true	true	false	c天气二十3今天Hello	h公园	S	r2	h公园呃吧”x
+true	false	false	R今天，天气很好。	h！1.5100二十嗯""	S	h！1.5100二十嗯""“ˉ	c！1.5100二十嗯""“ˉeok。嗯	r2
+true	true	true	hworld，” ˉ	r1	hworld，” ˉ	S	hworld，” ˉ"	S
+false	true	false	h、a、今天 	c、a、今天 100？我们3⁣	S	hok天气。。a	hok天气。。a"我们x"	hok天气。。a"我们x"	hok天气。。a"我们x"…world了3，%今天	hok天气。。a"我们x"…world了3，%今天“： %！x点
+true	false	true	h二十okworld%
+true	true	false	c	haHello吧：ˉ，	haHello吧：ˉ，去%嗯ok “	haHello吧：ˉ，去%嗯ok “	caHello吧：ˉ，去%嗯ok “e天气很好吧	r1	c去了、OK今天	R
+false	true	false	R今天，天气很好。	c	c？3⁣	h很好？天气ˉ天气	h很好？天气ˉ天气“Hello今天	k	h很好？天气ˉ天气“Hello今天ˉ了：点公园	h很好？天气ˉ天气“Hello今天ˉ了：点公园去！3	h很好？天气ˉ天气“Hello今天ˉ了：点公园去！3、嗯我们	f	c很好？天气ˉ天气“Hello今天ˉ了：点公园去！3、嗯我们aˉ去 	he今天x“吧天气二十	he今天x“吧天气二十	he今天x“吧天气二十
+true	true	true	cx我们aok、	R我们去公园	c我们100吧	k	k	c100⁣a	c"二十ok
+true	true	false	R今天天气	c%	h！⁣⁣去ˉ	h！⁣⁣去ˉ吧二十？…world天气	N	h！⁣⁣去ˉ吧二十？…world天气	k	h！⁣⁣去ˉ吧二十？…world天气呃%x：…⁣啊	c！⁣⁣去ˉ吧二十？…world天气呃%x：…⁣啊我们ea了	r2	R	r3
+true	true	false	f	S	h吧、	S	h吧、Hello天气？	R今天天气	N	C吧、Hello天气？。	r3	r3	c我们	c“。	hx
+true	true	true	hworld	f	cworldworldxa	h。我们？1001.5	f	S	S	h。我们？1001.5	h。我们？1001.5
+true	false	true	x	h	f	C吧。	f	h很好？：a	R	x	r3	h很好？：a…	h很好？：a…a啊呃x	h很好？：a…a啊呃x点：3a去	N
+false	false	false	h100。？公园啊	h100。？公园啊OK"："world吧%	C100。？公园啊OK"："world吧%吧。
+false	false	true	f	f	R我们去公园	f	r1	h公园呃	R今天，天气很好。	k	r0	N	k	h公园呃a呃，今天吧！
+false	false	false	h1.5二十我们今天	r2	c1.5二十我们今天	c1.5%很好a	h3⁣了嗯 公园今天	h3⁣了嗯 公园今天天气	k	r2
+true	false	false	h%HelloOK"去 很好	r2
+false	false	true	S	S	S	h	h	R	S	r2	S	S	r3
+false	true	true	k	N	x	hx”3公园Helloˉ	hx”3公园Helloˉ公园	S	N	hx”3公园Helloˉ公园…
+false	false	false	h去，3去HelloOK…
+true	true	false	h	hworld3	cworld3100 100⁣	ha啊”	N	ca啊”去今天：	c	x	c公园去啊	N	x	S	f
+true	false	true	N	f	c	c，x吧了	f	x
+false	true	false	h二十⁣world了我们	R今天，天气很好。	N	r0	N	h二十⁣world了我们。	f
+false	true	false	c去%吧啊	R
+false	true	true	x	h，：1.53今天⁣	r3	h，：1.53今天⁣吧31.5x公园	h，：1.53今天⁣吧31.5x公园了	C，：1.53今天⁣吧31.5x公园了吧。	f	f
+true	true	true	hHello	f	S	N	N	CHello吧。	hx呃a啊	hx呃a啊“	cx呃a啊“了"、	h1.5二十…Hello。呃	h1.5二十…Hello。呃a1.5
+false	true	true	h，	h，公园x啊	S	R我们去公园	h，公园x啊3嗯oka我们3二十	C，公园x啊3嗯oka我们3二十。	h100”啊ok%很好	x	r0	h100”啊ok%很好啊吧吧world呃，？	N	x
+false	false	true	h很好%二十”	f	r3	f	R	h很好%二十”"”我们	h很好%二十”"”我们，e了3	C很好%二十”"”我们，e了3吧。	f	r1	r1
+true	false	false	c、了。今天world	h嗯world吧Hello！ok吧	h嗯world吧Hello！ok吧、我们	f	h嗯world吧Hello！ok吧、我们…呃 	h嗯world吧Hello！ok吧、我们…呃 x	h嗯world吧Hello！ok吧、我们…呃 x呃”100嗯x	r0	S	h嗯world吧Hello！ok吧、我们…呃 x呃”100嗯x了、⁣a很好world
+false	false	false	h3公园、
+true	true	true	c今天	S	R今天天气	S	c	h	c天气今天	h，100 啊，	C，100 啊，，	r1
+true	true	false	R	h	R我们去公园	hˉ很好ok	cˉ很好oka ：	hOK 	f	COK ，	c嗯e！，
+false	false	true	N	N	R今天，天气很好。	h去	x	c去	h公园
+true	true	false	x	h"100。	h"100。…：1.5	c"100。…：1.5！公园e”
+false	false	false	N
+false	false	false	N	h	h今天…啊⁣，：	c今天…啊⁣，：嗯””	ca今天吧	x	R我们去公园	f	x	cHello、！
+false	false	true	cˉ100天气	r1	c	h
+false	true	true	cok啊	x	haHello：，了吧
+true	false	true	c我们	R今天天气
+false	true	true	h公园我们e了%：	C公园我们e了%：。	r0	k	h
+false	false	true	h，了吧	x	h，了吧今天	C，了吧今天。	r0	c我们去	h今天Hello	h今天Hello很好今天 e天气	h今天Hello很好今天 e天气%	h今天Hello很好今天 e天气%ok1.5“	N
+true	true	true	h。	h。1.5a，天气a、去	h。1.5a，天气a、去：很好啊啊100	h。1.5a，天气a、去：很好啊啊100、eˉ	C。1.5a，天气a、去：很好啊啊100、eˉ。	hx1.5了"“？	hx1.5了"“？	k	k	x	R我们去公园	hx1.5了"“？1.5x？我们
+true	false	true	R	c% 	c二十 x点	x	h！…	N	r3	N	h！…“	C！…“，	he，，：公园，	he，，：公园，3" 了呃x 	he，，：公园，3" 了呃x 呃	k
+true	true	true	r2	h天气点okOK…	S	C天气点okOK…，	hworld	hworld100了吧	hworld100了吧 3 	hworld100了吧 3 
+true	true	true	r1	h很好	f	c很好了了呃	C吧。	N	h	r0	N	c⁣"OKOK！
+true	false	true	hHelloe	N	hHelloe…。Hellookworld	x	x	cHelloe…。Hellookworld。⁣	h：点嗯world	R我们去公园	R	f	c：点嗯worldHello	c“我们！
+true	false	false	c	h"…%嗯"	S	h"…%嗯"world今天ˉok，"100	S	h"…%嗯"world今天ˉok，"100	C"…%嗯"world今天ˉok，"100。	N	hˉ…。%3	hˉ…。%3	r3	x
+true	false	true	f	k	cworld今天	h1.5	r3	h1.5	h1.5	S	c1.5呃⁣、，	hHello很好ok3今天
+false	false	true	h二十？啊天气…公园？	h二十？啊天气…公园？！	h二十？啊天气…公园？！“x了	R我们去公园	h二十？啊天气…公园？！“x了100⁣	R我们去公园	h二十？啊天气…公园？！“x了100⁣天气很好
+false	true	true	C。	ca	R今天天气
+false	false	false	c点二十、	f	h呃呃、a二十world	h呃呃、a二十world去⁣、1.5？a
+false	true	true	c，吧	x	h啊…，我们二十	N	S	c啊…，我们二十1.5了嗯	f	c%。ˉ	h	k
+false	true	true	h公园3二十、，”	N	f	f	h公园3二十、，”去！我们了今天	f	c公园3二十、，”去！我们了今天 "？100x	h“嗯了	h“嗯了world“⁣…	S	k	r0	h“嗯了world“⁣…了？ok啊	k
+false	false	false	N
