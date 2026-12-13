@@ -43,7 +43,7 @@ const BACKUP_TEMPS: string[] = [BACKUP_OUT, `${BACKUP_OUT}.part`, `${BACKUP_OUT}
 export const MAX_FILE = 2 * 1024 * 1024 * 1024;
 const RESTORES: BackupKind[] = [BackupKind.Settings, BackupKind.InputMethods, BackupKind.Learning, BackupKind.EnglishBlocked, BackupKind.CustomPhrase,
   BackupKind.CommonWords, BackupKind.RareChars, BackupKind.QuickPhrase, BackupKind.Dictionary, BackupKind.FcitxConfig, BackupKind.Theme, BackupKind.Layout,
-  BackupKind.Favorites];
+  BackupKind.Favorites, BackupKind.VoiceWriting];
 
 // a backup read, to be confirmed
 export interface ReadBackup {
@@ -122,7 +122,7 @@ export class Restores {
   private async settled(): Promise<void> {
     await this.store.migrate();
     const s = this.store.read();
-    if (!s.appOk || !s.imeOk || !s.phrasesOk || !s.commonWordsOk || !s.rareCharsOk) {
+    if (!s.appOk || !s.imeOk || !s.phrasesOk || !s.commonWordsOk || !s.rareCharsOk || !s.voiceWritingOk) {
       throw new Error(SETTINGS_UNREAD);
     }
     if (clearToDo(s).length > 0 || importToDo(s) !== undefined || opsToDo(opsOf(s.wordOps), s.wordsDone).length > 0) {

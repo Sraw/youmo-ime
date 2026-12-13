@@ -50,7 +50,6 @@ fn caps(platform: BackupPlatform, phone: &Path) -> BackupCaps {
     if android {
         restores.extend([Favorites, Android]);
     }
-    restores.retain(|k| *k != VoiceWriting || platform != BackupPlatform::Ohos);
     let built_in = |id: &str, light| BackupBuiltIn { id: id.into(), here: id.into(), light, dark: true };
     let mut themes = vec![built_in("pixel", true), built_in("material", true), built_in("amoled-black", false)];
     if android {
@@ -352,4 +351,28 @@ fn each_platforms_own_backup_restores_on_every_platform() {
             assert!(fs::metadata(&learning).unwrap().len() > 0, "{from} on {platform:?}");
         }
     }
+}
+
+#[test]
+fn the_voice_writing_goes_into_a_harmony_backup_and_comes_back() {
+    let dir = tempfile::TempDir::new().unwrap();
+    let [phone, other, out] = ["phone", "other", "out.zip"].map(|n| dir.path().join(n));
+    let door = Door::new(roots(&phone), Some("launch".into())).unwrap();
+    let writing = "# youmo-voice-writing 1\n微信\tWeChat\n";
+    fs::create_dir_all(phone.join("host-data/voice")).unwrap();
+    fs::write(phone.join("host-data/voice/writing.txt"), writing).unwrap();
+    let own = BackupOwn {
+        build: 1,
+        package: None,
+        created: 7,
+        settings_json: EMPTY.into(),
+        input_methods_json: IMS.into(),
+        favorites: vec![],
+        custom_themes: vec![],
+        android: vec![],
+    };
+    let summary = door.export(caps(BackupPlatform::Ohos, &phone), own, None, &text(&out)).unwrap();
+    assert!(summary.lacks.is_empty(), "{summary:?}");
+    restore(&out, BackupPlatform::Ohos, &other, "owner");
+    assert_eq!(writing, fs::read_to_string(other.join("host-data/voice/writing.txt")).unwrap());
 }
