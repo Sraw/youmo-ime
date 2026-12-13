@@ -237,7 +237,7 @@ class StrokeUatTest {
             harness(KeyboardHarness.PINYIN, keyboards = if (nine) KeyboardHarness.NINE_KEYS else null)
             val key = { if (nine) h.nineKey("5") else h.key("g") }
             val tap = tapped(key)
-            // past 高's 0.4 of the key's height, short of 低's 0.56
+            // past 高's 0.32 of the key's height, short of 低's 0.8
             val across = 0.48f * high(key())
             prefs.set(lift, StrokeLift.High)
             typed("hao")
@@ -260,11 +260,10 @@ class StrokeUatTest {
     @Test
     @Uat("T9-101")
     fun aFastTapOnTheNineKeysDriftingTowardTheNextKeyIsStillATap() {
-        prefs.set(AppPrefs.getInstance().keyboard.strokeLift, StrokeLift.Low)
         harness(KeyboardHarness.PINYIN, keyboards = KeyboardHarness.NINE_KEYS)
         val two = tapped { h.nineKey("2") }
         val eight = tapped { h.nineKey("8") }
-        // past 低's 0.56 of the key's height, short of a quick stroke's 0.75
+        // past 中's 0.48 of the key's height, short of a quick stroke's 0.75
         val drift = 0.6f * high(h.nineKey("2"))
         for (gap in listOf(10L, 40L, 120L)) {
             typed("hao")
@@ -312,12 +311,25 @@ class StrokeUatTest {
         assertEquals(two + eight + two + eight, downs())
     }
 
+    // 低's lift is past a quick stroke's 0.75 of the key: a drift that short is a tap already, so nothing waits
+    @Test
+    @Uat("T9-101")
+    fun onLowAQuickStrokePastItsLiftIsReadAtOnce() {
+        prefs.set(AppPrefs.getInstance().keyboard.strokeLift, StrokeLift.Low)
+        harness(KeyboardHarness.PINYIN, keyboards = KeyboardHarness.NINE_KEYS)
+        val kh = high(h.nineKey("2"))
+        assertTrue("$kh dp: 低 not held to 64dp here", 0.8f * kh < 64f)
+        typed("hao")
+        h.api.calls.clear()
+        drawDp(h.nineKey("2"), 0f, 0.9f * kh, steps = 6, ms = 16)
+        assertEquals(downs().toString(), listOf(true), downs().map { stroke('s') in it })
+    }
+
     // GlideInput's own timer, a main-thread Handler: the held stroke goes at the end of its wait, not before; the keys
     // put away or another field started drop it with its timer
     @Test
     @Uat("T9-101")
     fun aHeldStrokeIsSentByItsTimerAndDroppedWhenTheFieldEnds() {
-        prefs.set(AppPrefs.getInstance().keyboard.strokeLift, StrokeLift.Low)
         harness(KeyboardHarness.PINYIN, keyboards = KeyboardHarness.NINE_KEYS)
         val drift = 0.6f * high(h.nineKey("2"))
         typed("hao")
