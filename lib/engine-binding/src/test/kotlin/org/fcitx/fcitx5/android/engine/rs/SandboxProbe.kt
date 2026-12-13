@@ -24,7 +24,7 @@ class SandboxProbe {
             halfWidthAfterLatinOrNumber = false, typePairedTogether = false, chttransEnabled = listOf("engine-pinyin"),
             quickPhraseDirs = emptyList(), mine = emptyList(), used = emptyList(),
         )
-        val modules = RsModuleInputs(read, data = HostData.data(HostData.converter(File(repo)), null), clipboard = "", background = false)
+        val modules = RsModuleInputs(read, data = HostData.data(HostData.converter(File(repo)), null), background = false)
         host = openHost(engines.rust as RustEngine, t(), RsHostSetup(null, true, false, "HIGH", null), modules).host
         host.activate(t(), 1)
         host.setCapabilities(t(), CAPS)

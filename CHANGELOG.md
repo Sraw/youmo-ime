@@ -44,6 +44,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 从别的输入法切回来（或输入法的进程被系统结束后），键盘一出来就是原来的样子（比如乱序17、九键、五笔），不再先闪一下 26 键、空格上写「（不可用）」。
 - 九键左边一列、数字键盘的左列滑到一半停下时，自己对齐到整项，上下两头不再露半个；安卓上键盘高度变了也还从同一项开始。
 - 乱序17 上打不出输入码里有 p、r、k（以及 WZ、CF、MS 键上的 z、c、s）的自定义短语：现在按键上写的声母打，`rq` 是 NR Q，`zd` 是 WZ D。
+- 长按 **123** 进 Unicode 输入时，候选区是空的，打字才列出找到的字符；不再一打开就把剪贴板里最近复制的字逐个列出来（安卓上密码框、无痕框里也会列）。
+- 九键框里什么都没有时点 **重输**，不再往框里打进一个看不见的字符（U+001B，有的手机上显示成方块）。实体键盘的 Esc 照旧交给应用。
+- Unicode 输入里汉字的名字写对了：「中日韩统一表意文字-4F60」，不再是「中日韩统一表意文字-%X」（谚文、西夏文的名字也一样）。三个平台都改了。
 
 ### Main changes
 
@@ -78,6 +81,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - On a phone with a notch or a hole in the screen turned sideways, the keyboard reaches the screen's edge on the notch's side instead of leaving a strip of the app showing there.
 - Coming back from another keyboard (or after the system ended the app's process), the keyboard shows its own layout (乱序17, the nine keys, 五笔) from the first frame, not 26 keys with 「（不可用）」 on the space bar for a moment.
 - The nine keys' left column and the number pad's come to rest on a whole item after a scroll, no half item at either end; on Android a new keyboard height keeps the same item at the top.
+- A long press on **123** opens Unicode input with nothing listed, characters found as you type; it no longer lists the characters last copied to the clipboard (on Android, in password and incognito fields too).
+- 重输 on the nine keys with an empty field no longer types an invisible character (U+001B, a box on some phones). A hardware Esc still goes to the app.
+- Unicode input names a Han character as 「中日韩统一表意文字-4F60」, not 「中日韩统一表意文字-%X」 (Hangul and Tangut names likewise). On all three platforms.
 
 ---
 - 乱序17 could not type a custom phrase whose key has p, r or k (or z, c, s on WZ, CF, MS): a key now types the initials written on it, `rq` is NR Q, `zd` is WZ D.

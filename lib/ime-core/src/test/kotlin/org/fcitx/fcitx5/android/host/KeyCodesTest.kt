@@ -35,4 +35,11 @@ class KeyCodesTest {
         assertFalse(KeyCodes.isInternal(0x24B6))
         assertFalse(KeyCodes.isInternal("😀".codePointAt(0)))
     }
+
+    @Test
+    fun controlsButTabAndNewlineAreNeverTyped() {
+        for (c in listOf(0x00, 0x08, 0x0D, 0x1B, 0x1F, 0x7F)) assertTrue("U+%X".format(c), KeyCodes.isControl(c))
+        for (c in "\t\n a好~".codePoints().toArray()) assertFalse("U+%X".format(c), KeyCodes.isControl(c))
+        assertFalse(KeyCodes.isControl(0x80))
+    }
 }

@@ -37,12 +37,7 @@ fn given(dir: &std::path::Path) -> HashMap<String, Vec<u8>> {
 }
 
 fn modules(background: bool) -> RsModuleInputs {
-    RsModuleInputs {
-        files: module_files(Vec::new()),
-        data: Some(Arc::new(Asked::new(None))),
-        clipboard: Utf16(Vec::new()),
-        background,
-    }
+    RsModuleInputs { files: module_files(Vec::new()), data: Some(Arc::new(Asked::new(None))), background }
 }
 
 // the app's module data, counting what the host asked of it
@@ -175,18 +170,62 @@ fn shown(host: &RustHost, at: i64) -> Vec<String> {
 }
 
 #[test]
-fn unicode_input_lists_the_clipboard_given_at_the_making_then_the_one_told_last_from_any_thread() {
+fn unicode_input_opens_with_nothing_listed_then_finds_what_is_typed() {
     let engine = RustEngine::open(Arc::new(Files::default()), start(None));
-    let mut m = modules(false);
-    m.clipboard = Utf16("亚".encode_utf16().collect());
-    let host = open_with(&engine, m);
+    let host = open(&engine, false);
     host.trigger_unicode(time(2)).unwrap();
-    assert_eq!(vec!["亚"], shown(&host, 2));
-    host.reset(time(3), false).unwrap();
-    let other = host.clone();
-    std::thread::spawn(move || other.set_clipboard(Utf16("亚产".encode_utf16().collect()))).join().unwrap();
-    host.trigger_unicode(time(4)).unwrap();
-    assert_eq!(vec!["亚", "产"], shown(&host, 4));
+    assert!(shown(&host, 2).is_empty(), "{:?}", shown(&host, 2));
+    typed(&host, 3, "4e9a");
+    assert_eq!(Some("亚"), shown(&host, 3).first().map(String::as_str));
+    host.close_host().unwrap();
+}
+
+#[test]
+fn the_apps_character_names_with_printfs_marks_name_a_character_by_its_code() {
+    let xml = std::fs::read_to_string(repo().join("app/src/main/res/values-zh-rCN/strings.xml")).unwrap();
+    let app = |name: &str| {
+        let at = xml.find(&format!("name=\"host_{name}\"")).unwrap_or_else(|| panic!("{name}"));
+        let text = &xml[at + xml[at..].find('>').unwrap() + 1..];
+        text[..text.find("</string>").unwrap()].replace("&lt;", "<").replace("&gt;", ">")
+    };
+    let names = [
+        "cjk_ideograph",
+        "hangul_syllable",
+        "non_private_high_surrogate",
+        "private_high_surrogate",
+        "low_surrogate",
+        "private_use",
+        "tangut_ideograph",
+        "plane15_private_use",
+        "plane16_private_use",
+        "not_assigned",
+    ];
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let mut s = setup();
+    s.strings = Some(RsHostStrings {
+        default_group: "默认".into(),
+        half: String::new(),
+        offers: Vec::new(),
+        tips: Vec::new(),
+        quick_phrase_aux: String::new(),
+        quick_phrase_add: String::new(),
+        quick_phrase_hint: String::new(),
+        unicode_aux: String::new(),
+        unicode_hint: String::new(),
+        char_names: names.iter().map(|n| app(n)).collect(),
+    });
+    let host = open_host(engine.clone(), time(0), s, Some(modules(false))).unwrap().host;
+    host.activate(time(1), 1).unwrap();
+    host.focus(time(1), true).unwrap();
+    let named = |at: i64, code: &str| {
+        host.reset(time(at), false).unwrap();
+        host.trigger_unicode(time(at)).unwrap();
+        typed(&host, at, code);
+        String::from_utf16_lossy(&host.candidates(time(at), 0, 1).unwrap()[0].comment.0)
+    };
+    assert_eq!("中日韩统一表意文字-4F60", named(2, "4f60"));
+    assert_eq!("西夏文表意文字-17000", named(3, "17000"));
+    assert_eq!("韩文音节 GA", named(4, "ac00"));
     host.close_host().unwrap();
 }
 
@@ -456,14 +495,12 @@ fn data_that_fails_to_read_leaves_unicode_off_and_text_simplified_and_the_host_a
     for panics in [false, true] {
         let engine = RustEngine::open(Arc::new(Files::default()), start(None));
         let asked = Arc::new(Asked { char_select: None, panics, ..Asked::new(None) });
-        let mut m = traditional(&asked, false);
-        m.clipboard = Utf16("亚".encode_utf16().collect());
-        let host = open_with(&engine, m);
+        let host = open_with(&engine, traditional(&asked, false));
         typed(&host, 2, "ni");
         assert!(shown(&host, 2).iter().any(|c| c.contains('买')), "panics {panics}: {:?}", shown(&host, 2));
         host.reset(time(3), false).unwrap();
         host.trigger_unicode(time(4)).unwrap();
-        assert!(shown(&host, 4).is_empty(), "panics {panics}: Unicode stays off, not listing the clipboard");
+        assert!(shown(&host, 4).is_empty(), "panics {panics}: Unicode stays off");
         host.reset(time(4), false).unwrap();
         typed(&host, 5, "ni");
         assert_eq!((1, 1), asked.counts(), "panics {panics}: asked once, not again at each use");
@@ -492,7 +529,7 @@ fn uniffis_cloned_handle_for_a_host_is_the_arcs_pointer_with_a_count_of_its_own(
 fn forms_the_engine_cannot_be_asked_about_are_withheld() {
     let engine = RustEngine::open(Arc::new(Files::default()), start(None));
     engine.close_engine().unwrap();
-    let mut i = inputs(modules(false), &engine, &Arc::new(AtomicI64::new(0)), &Arc::new(Mutex::new(Text::new())));
+    let mut i = inputs(modules(false), &engine, &Arc::new(AtomicI64::new(0)));
     let form: Text = "買".encode_utf16().collect();
     assert!((i.withheld)(&form));
     assert_eq!(vec![true, true], (i.withheld_of.as_mut().expect("asked at once"))(&[form.clone(), form]));

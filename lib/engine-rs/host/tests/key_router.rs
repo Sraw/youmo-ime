@@ -260,3 +260,25 @@ fn no_mark_or_a_bad_one_leaves_it_whole() {
     // past the end, or before one already taken: dropped
     assert_eq!(shown("xie xie", &[(4, 6), (2, 3), (6, 9)]), (vec!["xie ".into(), "xie".into()], vec![0, C]));
 }
+
+fn escape(r: &mut KeyRouter, ic: &mut InputContext, h: &mut Host, im_name: &str, is_virtual: bool) -> bool {
+    let mut e = KeyEvent::new(Key::new(KeySyms::ESCAPE, 0), false, is_virtual, -1, None);
+    r.key_event(ic, im_name, &mut e, h);
+    e.accepted()
+}
+
+#[test]
+fn the_screens_escape_goes_to_the_engine_and_never_to_the_app_a_hardware_one_does() {
+    // 九键's 重输 with nothing typed: the engine leaves it, and the app would type U+001B
+    let as_is = Capability::NO_WORD_HINTS;
+    for (im_name, caps) in [(im::PINYIN, 0), (im::SHUANGPIN, 0), (im::ENGLISH, 0), (im::ENGLISH, as_is)] {
+        let (mut r, mut ic, mut h) = (KeyRouter::default(), context(PREEDIT_COMMIT | caps), Host::default());
+        assert!(escape(&mut r, &mut ic, &mut h, im_name, true), "{im_name} {caps}");
+        assert!(h.commits.is_empty(), "{im_name} {caps}");
+        if caps == 0 {
+            assert_eq!(h.engine.kinds, [event::ESCAPE], "{im_name}: the engine clears what is typed");
+        }
+        // a hardware Esc with nothing typed is the app's (a dialog to close)
+        assert!(!escape(&mut r, &mut ic, &mut h, im_name, false), "{im_name} {caps}");
+    }
+}

@@ -49,7 +49,6 @@ class RustHostDump(private val parity: File, private val repo: File) {
             files = files(halfWidth, chttrans, mine = true),
             background = false,
             data = HostData.data(HostData.converter(repo), File(pkg, "unicode/charselectdata").readBytes()),
-            clipboard = "",
         )
         // the Kotlin core's making is told to no one
         val (door, _) = RustHostDoor.open(engines, RsHostSetup(null, firstRun, info, "HIGH", null), modules)

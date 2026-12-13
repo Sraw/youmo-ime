@@ -203,14 +203,16 @@ class RustHostDoorTest {
             val engines = RustEngines(RustEngines.Parts(open = files::open, clock = clock, background = false))
             val data = Data(pkg, fails)
             val read = RsModuleFiles(File(pkg, "punctuation/punc.mb.zh_CN").readText(), true, false, false, emptyList(), emptyList(), emptyList(), emptyList())
-            val (door, _) = RustHostDoor.open(engines, RsHostSetup(null, true, false, "HIGH", null), RsModuleInputs(read, data, "亚", background = false))
+            val (door, _) = RustHostDoor.open(engines, RsHostSetup(null, true, false, "HIGH", null), RsModuleInputs(read, data, background = false))
             door.enter { activate(it, 1) }
             door.enter { setCapabilities(it, 34) }
             door.enter { focus(it, true) }
             assertEquals("fails $fails: not read at the opening", 0, data.reads.get())
             repeat(2) {
                 door.enter { triggerUnicode(it) }
-                assertEquals("fails $fails", if (fails) emptyList() else listOf("亚"), door.candidates(0, 4).map { c -> c.text })
+                // off, the keys would go to pinyin
+                if (!fails) "4e9a".forEach { c -> door.sendKey(c.code, 0, up = false, virtual = false, timestamp = -1) }
+                assertEquals("fails $fails", if (fails) emptyList() else listOf("亚"), door.candidates(0, 1).map { c -> c.text })
                 door.enter { reset(it, false) }
             }
             assertEquals("fails $fails: read once", 1, data.reads.get())

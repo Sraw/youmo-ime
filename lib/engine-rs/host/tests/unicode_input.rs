@@ -14,19 +14,14 @@ use youmo_host::charselect::{CharNames, CharSelectData};
 use youmo_host::formatted_text::TextFormatFlag;
 use youmo_host::input_context::Capability;
 use youmo_host::key::{InvokeAction, KeyEvent, KeyStates, KeySyms};
-use youmo_host::panel::LayoutHint;
 use youmo_host::quickphrase::QuickPhraseHooks;
 use youmo_host::temp_mode::{TempMode, temp_keys};
 use youmo_host::unicode_input::{bare_code_of, code_of, is_valid};
 
 const CTRL_SHIFT: i32 = KeyStates::CTRL | KeyStates::SHIFT;
 
-fn rig_with(clipboard: &str) -> Rig {
-    Rig::new(rig::no_book(), Some(rig::unicode_data()), clipboard, QuickPhraseHooks::default())
-}
-
 fn rig() -> Rig {
-    rig_with("a中a😀")
+    Rig::new(rig::no_book(), Some(rig::unicode_data()), QuickPhraseHooks::default())
 }
 
 fn search(r: &mut Rig) -> KeyEvent {
@@ -56,7 +51,6 @@ fn the_data_is_read_at_the_first_trigger_only_and_once() {
             counted.fetch_add(1, Ordering::SeqCst);
             Some(bytes.clone())
         }),
-        "",
         QuickPhraseHooks::default(),
     );
     // nothing held until Unicode is used, as fcitx's CharSelectData::load
@@ -81,19 +75,13 @@ fn a_search_alongside_the_index_built_elsewhere_finds_the_same() {
 }
 
 #[test]
-fn search_opens_on_the_clipboards_characters() {
+fn search_opens_with_nothing_listed() {
     let mut r = rig();
     assert!(search(&mut r).accepted());
     assert!(r.unicode.is_active(&r.ic));
     assert_eq!("Unicode: (Type to search unicode by code or description)", r.aux());
-    assert_eq!(v(&["a", "中", "😀"]), r.page());
-    let c = r.comments();
-    assert_eq!("U+0061 LATIN SMALL LETTER A", c[0]);
-    assert_eq!("U+4E2D CJK UNIFIED IDEOGRAPH-4E2D", c[1]);
-    let list = r.list().unwrap();
-    assert_eq!(LayoutHint::Vertical, list.layout_hint);
-    assert!(list.label(0).is_empty());
-    // display only: Return and Alt+1 do nothing (DisplayOnlyCandidateWord)
+    assert!(r.page().is_empty(), "{:?}", r.page());
+    // nothing to pick: Return and Alt+1 do nothing
     r.press(KeySyms::RETURN);
     r.press_with('1' as i32, KeyStates::ALT);
     assert!(r.unicode.is_active(&r.ic));
@@ -101,19 +89,12 @@ fn search_opens_on_the_clipboards_characters() {
 }
 
 #[test]
-fn a_lone_surrogate_in_the_clipboard_is_not_listed() {
-    // fcitx skips text that is not valid UTF-8; an unassigned one is listed by the data's name for it
-    let mut odd = Rig::new(rig::no_book(), Some(rig::unicode_data()), "", QuickPhraseHooks::default());
-    let clip = vec![0xD800u16, b'x' as u16, 0x0378];
-    odd.unicode = youmo_host::unicode_input::UnicodeInput::new(
-        Box::new(|| Some(rig::unicode_data())),
-        Box::new(move || clip.clone()),
-        Default::default(),
-        Box::new(|job| job()),
-    );
-    assert!(odd.press_with('u' as i32, KeyStates::CTRL_ALT_SHIFT).accepted());
-    assert_eq!(vec!["x".to_string(), "\u{0378}".to_string()], odd.page());
-    assert_eq!("U+0378 <not assigned>", odd.comments()[1]);
+fn a_name_found_is_the_datas_name_by_code() {
+    let mut r = rig();
+    search(&mut r);
+    r.type_text("4e2d");
+    assert_eq!("中", r.page()[0]);
+    assert_eq!("CJK UNIFIED IDEOGRAPH-4E2D", r.comments()[0]);
 }
 
 #[test]
@@ -284,7 +265,7 @@ fn direct_with_client_preedit() {
 
 #[test]
 fn no_data_no_mode() {
-    let mut none = Rig::new(rig::no_book(), None, "", QuickPhraseHooks::default());
+    let mut none = Rig::new(rig::no_book(), None, QuickPhraseHooks::default());
     let e = none.press_with('u' as i32, KeyStates::CTRL_ALT_SHIFT);
     assert!(!e.filtered());
     let mut out = Vec::new();

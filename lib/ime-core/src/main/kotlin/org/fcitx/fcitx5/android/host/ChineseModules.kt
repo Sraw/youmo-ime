@@ -21,8 +21,6 @@ class ModuleInputs(
     val quickPhrases: () -> QuickPhraseBook = QuickPhraseBook(quickPhraseTable).let { book -> { book } },
     val quickPhraseHooks: QuickPhraseHooks = QuickPhraseHooks.NONE,
     val charSelectData: () -> ByteArray? = { null },
-    /** Unicode lists its characters when opened. */
-    val clipboard: () -> String = { "" },
 )
 
 /**
@@ -74,7 +72,7 @@ class ChineseModules(private val inputs: ModuleInputs, private val strings: Host
             override fun showPanel(ic: InputContext, panel: TempPanel) = services.showPanel(ic, panel)
         }
         quickPhrase = QuickPhrase(temp, inputs.quickPhrases, strings.quickPhrase, inputs.quickPhraseHooks, strings.quickPhraseAdd, strings.quickPhraseHint)
-        unicode = UnicodeInput(temp, inputs.charSelectData, inputs.clipboard, strings.unicode)
+        unicode = UnicodeInput(temp, inputs.charSelectData, strings.unicode)
         return HostModules(
             tempModes = listOf(quickPhrase, unicode),
             postHooks = listOf(fullWidth.keyHook, punctuation.hotkey, chttrans.hotkey),

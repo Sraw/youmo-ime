@@ -40,8 +40,6 @@ pub struct ModuleInputs {
     pub quick_phrases: BookSource,
     pub quick_phrase_hooks: QuickPhraseHooks,
     pub char_select_data: Box<dyn Fn() -> Option<Vec<u8>> + Send>,
-    /// Unicode lists its characters when opened.
-    pub clipboard: Box<dyn Fn() -> Text + Send>,
     pub background: Background,
 }
 
@@ -59,7 +57,6 @@ impl ModuleInputs {
             quick_phrases: Box::new(move || book.clone()),
             quick_phrase_hooks: QuickPhraseHooks::default(),
             char_select_data: Box::new(|| None),
-            clipboard: Box::new(Text::new),
             background: own_thread(),
         }
     }
@@ -99,8 +96,7 @@ impl ChineseModules {
         let chttrans = Chttrans::new(inputs.chttrans_enabled, &mut status_area);
         let quick_phrase =
             QuickPhrase::new(inputs.quick_phrases, strings.quick_phrase.clone(), inputs.quick_phrase_hooks);
-        let unicode =
-            UnicodeInput::new(inputs.char_select_data, inputs.clipboard, strings.unicode.clone(), inputs.background);
+        let unicode = UnicodeInput::new(inputs.char_select_data, strings.unicode.clone(), inputs.background);
         Self {
             status_area,
             punctuation,

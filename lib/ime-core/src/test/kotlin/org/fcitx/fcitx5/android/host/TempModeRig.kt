@@ -8,7 +8,6 @@ package org.fcitx.fcitx5.android.host
 internal class TempModeRig(
     table: QuickPhraseTable,
     data: () -> ByteArray?,
-    clipboard: String = "",
     tableSource: () -> QuickPhraseTable = { table },
     hooks: QuickPhraseHooks = QuickPhraseHooks.NONE,
     book: (() -> QuickPhraseBook)? = null,
@@ -34,7 +33,7 @@ internal class TempModeRig(
     }
 
     val quickPhrase = QuickPhrase(host, book ?: { QuickPhraseBook(tableSource()) }, hooks = hooks)
-    val unicode = UnicodeInput(host, data, { clipboard })
+    val unicode = UnicodeInput(host, data)
 
     private val output = object : HostOutput {
         override fun commit(ic: InputContext, text: String, cursor: Int) {

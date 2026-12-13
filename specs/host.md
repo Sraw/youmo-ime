@@ -247,7 +247,8 @@ goes through the host's panel list (`HostCore`'s `TempModeCandidates`), which ru
   `QuickPhraseBook.load` passes only the user directory's `.disable` files, then the built-in one;
   `reload` swaps the book.
 - `UnicodeInput` (`modules/unicode/unicodetempmode.cpp`): Ctrl+Alt+Shift+U or `trigger(ic)` searches
-  (opening on the clipboard's latest text's characters), Ctrl+Shift+U types hex. `CharSelectData`
+  (opening with nothing listed: fcitx lists the editor selection's characters, which here would be the clipboard
+  shown unasked, password fields included), Ctrl+Shift+U types hex. `CharSelectData`
   (`charselectdata.cpp`) reads the same `charselectdata` file, at the first trigger as fcitx does
   (nothing held before: warming it at start cost 9.5 MB of Java heap and, on the host thread, seconds of
   cold start). The trigger's panel needs only names, read from the bytes; the search's index is built

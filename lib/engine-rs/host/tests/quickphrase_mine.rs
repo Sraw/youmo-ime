@@ -50,7 +50,7 @@ fn book_of(mine: Vec<E>) -> Arc<QuickPhraseBook> {
 }
 
 fn rig_of(book: &Arc<QuickPhraseBook>) -> Rig {
-    Rig::new(book.clone(), None, "", hooks())
+    Rig::new(book.clone(), None, hooks())
 }
 
 fn open(r: &mut Rig) {

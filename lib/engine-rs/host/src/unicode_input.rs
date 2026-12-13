@@ -5,7 +5,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use youmo_engine::text::{Text, code_points, u16s};
+use youmo_engine::text::{Text, u16s};
 
 use crate::FormattedText;
 use crate::charselect::{CharNames, CharSelectData};
@@ -73,7 +73,6 @@ fn state(ic: &mut InputContext) -> &mut State {
 }
 
 const MAX_SIZE: usize = 30;
-const CLIPBOARD_LIMIT: usize = 20;
 const COMMIT_KEYS: [i32; 4] = [KeySyms::SPACE, KeySyms::KP_SPACE, KeySyms::RETURN, KeySyms::KP_ENTER];
 /// `TriggerKey` and `DirectUnicodeMode` defaults.
 pub const SEARCH_KEY: Key = Key::new('U' as i32, KeyStates::CTRL_ALT_SHIFT);
@@ -129,11 +128,10 @@ fn chars(c: u32) -> Text {
 }
 
 /// fcitx's unicode temp mode: Ctrl+Alt+Shift+U searches characters by name, alias or code; Ctrl+Shift+U types a
-/// hex code. Opened with nothing typed, the search lists the latest clipboard text's characters (fcitx's editor
-/// selection and X primary selection have no source here). When `load_data` gives None the mode never starts.
+/// hex code. Opened with nothing typed, the search lists nothing: fcitx lists the selection's characters, which here
+/// would be the clipboard shown unasked, in password fields too. When `load_data` gives None the mode never starts.
 pub struct UnicodeInput {
     load_data: Box<dyn Fn() -> Option<Vec<u8>> + Send>,
-    clipboard: Box<dyn Fn() -> Text + Send>,
     strings: UnicodeStrings,
     background: Background,
     // read at the first trigger, as fcitx does: nothing held till Unicode is used
@@ -143,11 +141,10 @@ pub struct UnicodeInput {
 impl UnicodeInput {
     pub fn new(
         load_data: Box<dyn Fn() -> Option<Vec<u8>> + Send>,
-        clipboard: Box<dyn Fn() -> Text + Send>,
         strings: UnicodeStrings,
         background: Background,
     ) -> Self {
-        Self { load_data, clipboard, strings, background, data: OnceLock::new() }
+        Self { load_data, strings, background, data: OnceLock::new() }
     }
 
     // data that does not read leaves the mode off, where Kotlin's constructor throws
@@ -293,7 +290,6 @@ impl UnicodeInput {
     /// `updateUI`: rebuilds the list.
     fn update_ui(&mut self, ic: &mut InputContext, trigger: bool, out: &mut Vec<TempEvent>) {
         let data = self.data().cloned();
-        let clipboard = &self.clipboard;
         let s = state(ic);
         let input = s.buffer().user_input();
         s.list = if s.mode != Mode::Search {
@@ -311,7 +307,8 @@ impl UnicodeInput {
                 .collect();
             Some(list(words, search_labels()))
         } else if trigger {
-            Some(list(clipboard_chars(&clipboard(), &data.expect("data read at the trigger")), Vec::new()))
+            // an empty list, not none: it keeps Return and the list's keys from being typed into the search
+            Some(list(Vec::new(), Vec::new()))
         } else {
             None
         };
@@ -360,22 +357,6 @@ fn list(words: Vec<TempCandidate>, labels: Vec<Text>) -> TempCandidateList {
         l.set_global_cursor_index(0);
     }
     l
-}
-
-/// Up to 21 distinct characters, each with its code and name.
-fn clipboard_chars(text: &[u16], d: &CharSelectData) -> Vec<TempCandidate> {
-    let mut out = Vec::new();
-    let mut seen = std::collections::HashSet::new();
-    // a lone surrogate is no character (fcitx skips invalid UTF-8); a nameless one shows its code alone
-    for c in code_points(text).filter(|&c| seen.insert(c) && !(0xD800..=0xDFFF).contains(&c)) {
-        let name = d.name(c);
-        let comment = if name.is_empty() { format!("U+{c:04X}") } else { format!("U+{c:04X} {name}") };
-        out.push(TempCandidate::new(chars(c), TempComment::Text(u16s(&comment)), false, false));
-        if out.len() > CLIPBOARD_LIMIT {
-            break;
-        }
-    }
-    out
 }
 
 impl TempMode for UnicodeInput {

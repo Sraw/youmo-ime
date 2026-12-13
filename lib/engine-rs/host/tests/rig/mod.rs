@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use youmo_engine::text::{lossy, u16s};
+use youmo_engine::text::lossy;
 use youmo_host::input_context::{InputContext, InputState};
 use youmo_host::key::{InvokeAction, InvokeActionEvent, Key, KeyEvent};
 use youmo_host::quickphrase::{QuickPhrase, QuickPhraseHooks, QuickPhraseStrings};
@@ -29,17 +29,15 @@ pub struct Rig {
 }
 
 impl Rig {
-    pub fn new(book: Arc<QuickPhraseBook>, data: Option<Vec<u8>>, clipboard: &str, hooks: QuickPhraseHooks) -> Self {
-        Self::with_data(book, Box::new(move || data.clone()), clipboard, hooks)
+    pub fn new(book: Arc<QuickPhraseBook>, data: Option<Vec<u8>>, hooks: QuickPhraseHooks) -> Self {
+        Self::with_data(book, Box::new(move || data.clone()), hooks)
     }
 
     pub fn with_data(
         book: Arc<QuickPhraseBook>,
         data: Box<dyn Fn() -> Option<Vec<u8>> + Send>,
-        clipboard: &str,
         hooks: QuickPhraseHooks,
     ) -> Self {
-        let clip = u16s(clipboard);
         let mut ic = InputContext::new(1, InputState::default());
         ic.has_focus = true;
         Self {
@@ -50,12 +48,7 @@ impl Rig {
             used: Vec::new(),
             added: 0,
             quick_phrase: QuickPhrase::new(Box::new(move || book.clone()), QuickPhraseStrings::default(), hooks),
-            unicode: UnicodeInput::new(
-                data,
-                Box::new(move || clip.clone()),
-                UnicodeStrings::default(),
-                Box::new(|job| job()),
-            ),
+            unicode: UnicodeInput::new(data, UnicodeStrings::default(), Box::new(|job| job())),
             ic,
         }
     }

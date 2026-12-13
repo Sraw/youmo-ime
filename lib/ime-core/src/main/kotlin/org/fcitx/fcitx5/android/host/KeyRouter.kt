@@ -116,8 +116,12 @@ class KeyRouter(
             return
         }
         val chinese = InputMethodCatalog.listed(im)?.chinese == true
+        // the screen's Escape (九键's 重输) clears what is typed and is never the app's: let through, the app would
+        // type U+001B; a hardware Esc still reaches the app with nothing typed
+        val screenEscape = e.virtual && key.sym == KeySyms.ESCAPE
         if (!chinese && !suggestsEnglish(ic, e.virtual)) {
             asIs(ic, im, e)
+            if (screenEscape) e.filterAndAccept()
             return
         }
         // a hardware - and = turn pages while typing; otherwise they are marks
@@ -137,7 +141,7 @@ class KeyRouter(
         val capitalU = what == EngineEvent.CHAR && arg == ShuangpinSegmenter.CAPITAL_U.code
         val locked = capitalU && im == InputMethodCatalog.SHUANGPIN && e.origKey.states and KeyStates.CAPS_LOCK != 0
         val payload = if (locked) (e.payload as? Action.Key ?: Action.Key(arg.toChar())).copy(capsLock = true) else e.payload
-        if (send(ic, im, sent, arg, payload) || code || (what == EngineEvent.CHAR && chinese && pushPunctuation(ic, key))) {
+        if (send(ic, im, sent, arg, payload) || code || screenEscape || (what == EngineEvent.CHAR && chinese && pushPunctuation(ic, key))) {
             e.filterAndAccept()
         }
     }

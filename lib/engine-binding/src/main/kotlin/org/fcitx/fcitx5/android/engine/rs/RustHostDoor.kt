@@ -120,8 +120,6 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
     /** Quick input's settings, read by its keys: the nine keys' letters (2's first), the own groups in use, the user's own listed. */
     fun setQuickPhraseHooks(nineKeys: List<String>, ownKeys: List<String>?, withMine: Boolean) = host.setQuickPhraseHooks(nineKeys, ownKeys, withMine)
 
-    fun setClipboard(text: String) = host.setClipboard(text)
-
     fun isEmpty(): Boolean = host.isEmpty()
 
     fun candidates(offset: Int, limit: Int): List<CandidateEntry> = ask { candidates(it, offset, limit) }.map(::candidateOf)

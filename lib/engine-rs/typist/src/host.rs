@@ -182,7 +182,6 @@ pub(crate) fn open(
     let modules = RsModuleInputs {
         files: UserFiles::default().read(),
         data: Some(Arc::new(ModuleData(listener.clone()))),
-        clipboard: Utf16::from(""),
         // made where first needed, not at every open: an iOS keyboard that never opens quick input keeps the memory
         background: false,
     };
