@@ -36,6 +36,16 @@ impl Watch {
         self.cancelled.store(true, Ordering::Relaxed);
     }
 
+    pub fn cancelled(&self) -> bool {
+        self.cancelled.load(Ordering::Relaxed)
+    }
+
+    /// [copied] of [total] bytes so far.
+    pub fn told(&self, copied: u64, total: u64) {
+        self.total.store(total, Ordering::Relaxed);
+        self.copied.store(copied, Ordering::Relaxed);
+    }
+
     fn check(&self) -> Result<(), Stopped> {
         if self.cancelled.load(Ordering::Relaxed) { Err(Stopped::Cancelled) } else { Ok(()) }
     }

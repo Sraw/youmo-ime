@@ -4,6 +4,7 @@
 //! out to the keyboard's thread, which also answers the language's questions, the engine being there.
 
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -20,6 +21,7 @@ use youmo_voice::run::{
     Engine, Failure, Hint, Loaded, Message, PolishFailure, RunConfig, Taken, VadAnswer, VadAsk, VoiceEvent, VoiceOp,
     VoiceRun,
 };
+use youmo_voice::session::{VoiceHold, Zone};
 
 pub const SAMPLE_RATE: usize = 16_000;
 /// The microphone's samples go on to the talk a tenth of a second at a time.
@@ -56,6 +58,10 @@ pub enum Press {
     InputEnded,
     /// Another app took the sound (a call ringing, an alarm): what comes next is not speech.
     Interrupted,
+    /// The held space let go in the talk's zone: the tail is heard out.
+    Lift,
+    /// A press after the lift: the tail ends now, what was said still typed.
+    Again,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -65,15 +71,17 @@ pub enum TapState {
     Over,
 }
 
-/// `VoiceTap`: tap to talk, as the presses end it. What each act is to the talk is [VoiceTap::event]'s.
+/// `VoiceTap`: tap to talk, as the presses end it; [hold]: the space held instead (`VoiceHoldSession`), which the
+/// finger alone ends. What each act is to the talk is [VoiceTap::event]'s.
 #[derive(Debug)]
 pub struct VoiceTap {
     pub state: TapState,
+    pub hold: bool,
 }
 
 impl Default for VoiceTap {
     fn default() -> Self {
-        VoiceTap { state: TapState::Listening }
+        VoiceTap { state: TapState::Listening, hold: false }
     }
 }
 
@@ -83,6 +91,9 @@ impl VoiceTap {
         use Press::*;
         match (self.state, press) {
             (TapState::Over, _) | (TapState::Stopping, Quiet) => None,
+            // the finger holds the talk: no quiet ends it, and the keys under the card are not pressed
+            (_, Mic | Mask | Outside | Quiet) if self.hold => None,
+            (TapState::Listening, Again) => None,
             // the field's connection about to go: what shows typed now (no direct typing here, as Android's hidden)
             (_, InputEnded) => {
                 self.state = TapState::Over;
@@ -96,7 +107,7 @@ impl VoiceTap {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::Interrupted { now })
             }
-            (TapState::Listening, Quiet) => {
+            (TapState::Listening, Quiet | Lift) => {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserStop { now })
             }
@@ -106,6 +117,112 @@ impl VoiceTap {
             }
             // stopping already: the tail ends now, what was said still typed
             (TapState::Stopping, _) => Some(VoiceEvent::Interrupted { now }),
+        }
+    }
+}
+
+/// What the held finger's act is to the talk.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HoldSaid {
+    Press(Press),
+    /// Dropped: nothing typed.
+    Cancel,
+    Nothing,
+}
+
+/// `VoiceHoldSession`: the space held to talk, on the keyboard's thread: sliding up [VoiceHold]'s cancel distance and
+/// lifting there drops what was said.
+#[derive(Debug)]
+pub struct Holding {
+    hold: VoiceHold,
+}
+
+impl Holding {
+    pub fn new(cancel_distance: f32) -> Self {
+        Holding { hold: VoiceHold::new(cancel_distance) }
+    }
+
+    /// [dy] from where the finger went down, up negative: whether it is now in the cancel zone, none if unchanged.
+    pub fn moved(&mut self, dy: f32) -> Option<bool> {
+        self.hold.moved(dy).then_some(self.hold.zone == Zone::Cancel)
+    }
+
+    pub fn lift(&mut self) -> HoldSaid {
+        if self.hold.released {
+            HoldSaid::Nothing
+        } else if self.hold.release() {
+            HoldSaid::Press(Press::Lift)
+        } else {
+            HoldSaid::Cancel
+        }
+    }
+
+    /// Another press: once lifted it cuts the tail short, before that the finger on the space holds the talk.
+    pub fn again(&self) -> HoldSaid {
+        if self.hold.released { HoldSaid::Press(Press::Again) } else { HoldSaid::Nothing }
+    }
+
+    /// As a lift, with no tail.
+    pub fn interrupted(&mut self) -> HoldSaid {
+        if self.hold.release() { HoldSaid::Press(Press::Interrupted) } else { HoldSaid::Cancel }
+    }
+
+    /// The keyboard hidden, the field kept: once lifted the tail goes straight in, before that as the field left.
+    pub fn hidden(&mut self) -> HoldSaid {
+        if self.hold.released { HoldSaid::Press(Press::Hidden) } else { self.field_left() }
+    }
+
+    /// What was heard typed now, as a tap's talk does; in the cancel zone, dropped.
+    pub fn field_left(&mut self) -> HoldSaid {
+        if !self.hold.released && self.hold.zone == Zone::Cancel {
+            HoldSaid::Cancel
+        } else {
+            HoldSaid::Press(Press::InputEnded)
+        }
+    }
+}
+
+/// `VoiceFunCalibration`: how fast Fun-ASR runs here as the talks taught it, kept in [path] for one device and pack
+/// version; another phone's (a restored backup) or another pack's starts again from nothing.
+pub struct Calibrations {
+    pub path: PathBuf,
+    pub device: String,
+}
+
+impl Calibrations {
+    fn key(&self, version: i32) -> String {
+        format!("{}|v{version}", self.device.replace(['\t', '\n'], " "))
+    }
+
+    pub fn load(&self, version: i32) -> Option<CalibrationState> {
+        let text = std::fs::read_to_string(&self.path).ok()?;
+        let mut f = text.trim_end_matches('\n').split('\t');
+        if f.next()? != self.key(version) {
+            return None;
+        }
+        let mut bits = || f.next().and_then(|b| u64::from_str_radix(b, 16).ok()).map(f64::from_bits);
+        let (tick_ms0, tick_ms_per_s, whole_ms_per_s) = (bits()?, bits()?, bits()?);
+        let samples = f.next()?.parse().ok()?;
+        Some(CalibrationState { tick_ms0, tick_ms_per_s, whole_ms_per_s, samples })
+    }
+
+    /// Nothing learnt: what was known stays. Written whole or not at all.
+    pub fn save(&self, version: i32, s: &CalibrationState) {
+        if s.samples <= 0 {
+            return;
+        }
+        let line = format!(
+            "{}\t{:x}\t{:x}\t{:x}\t{}\n",
+            self.key(version),
+            s.tick_ms0.to_bits(),
+            s.tick_ms_per_s.to_bits(),
+            s.whole_ms_per_s.to_bits(),
+            s.samples
+        );
+        let new = self.path.with_extension("new");
+        let written = std::fs::write(&new, line).and_then(|()| std::fs::rename(&new, &self.path));
+        if let Err(e) = written {
+            crate::voice_log(&format!("calibration not kept: {e}"));
         }
     }
 }
@@ -352,6 +469,7 @@ struct Kept {
     ended: u64,
     calibration: HashMap<i32, CalibrationState>,
     polish_hinted: Vec<PolishFailure>,
+    calibrations: Option<Arc<Calibrations>>,
 }
 
 /// What a talk starts with besides the pack: the field's and the settings' (`VoiceSession`'s), the user's words.
@@ -360,6 +478,8 @@ pub struct Start {
     pub config: RunConfig,
     pub words: VoiceWords,
     pub writing: youmo_voice::writing::VoiceWriting,
+    /// The space held, its cancel distance; none: tapped.
+    pub hold: Option<f32>,
 }
 
 /// The language over the keyboard's thread: each question waits for its answer, or none past [LANGUAGE_MS].
@@ -715,8 +835,11 @@ impl Talk {
     fn shelve(mut self) {
         let calibration = self.run.calibration_after();
         let mut shelf = self.kept.lock().unwrap_or_else(|p| p.into_inner());
-        if let (Some(c), Some(h)) = (calibration, self.held.as_ref()) {
-            shelf.kept.calibration.insert(h.pack.version, c);
+        if let (Some(c), Some(h)) = (calibration, self.held.as_ref())
+            && shelf.kept.calibration.insert(h.pack.version, c) != Some(c)
+            && let Some(file) = &shelf.kept.calibrations
+        {
+            file.save(h.pack.version, &c);
         }
         if let Some(mut v) = self.vad.take() {
             v.reset();
@@ -753,6 +876,7 @@ pub struct Voice {
     notify: Notify,
     shelf: Arc<Mutex<Shelf>>,
     talk: Option<TalkDoor>,
+    holding: Option<Holding>,
 }
 
 impl Drop for Voice {
@@ -773,7 +897,40 @@ struct TalkDoor {
 impl Voice {
     /// [notify]: [Voice::turn] may have something; called from the talk's thread.
     pub fn new(loader: Arc<dyn Loader>, notify: Notify) -> Self {
-        Voice { loader, notify, shelf: Arc::default(), talk: None }
+        Voice { loader, notify, shelf: Arc::default(), talk: None, holding: None }
+    }
+
+    /// Fun-ASR's calibration kept across processes in [file].
+    pub fn with_calibrations(self, file: Calibrations) -> Self {
+        self.shelf.lock().unwrap_or_else(|p| p.into_inner()).kept.calibrations = Some(Arc::new(file));
+        self
+    }
+
+    /// The pack replaced or gone: the models kept for it let go now, not at the next talk.
+    pub fn let_go(&self) {
+        let gone = self.shelf.lock().unwrap_or_else(|p| p.into_inner()).shelved.take();
+        drop(gone);
+    }
+
+    /// The space is held for the talk on.
+    pub fn holding(&self) -> bool {
+        self.talking() && self.holding.is_some()
+    }
+
+    /// The held finger moved [dy] from where it went down: whether it is now in the cancel zone, none if unchanged.
+    pub fn hold_moved(&mut self, dy: f32) -> Option<bool> {
+        if !self.talking() {
+            return None;
+        }
+        self.holding.as_mut()?.moved(dy)
+    }
+
+    fn held_said(&mut self, said: HoldSaid) {
+        match said {
+            HoldSaid::Press(p) => self.send(In::Press(p, now_ms())),
+            HoldSaid::Cancel => self.cancel(),
+            HoldSaid::Nothing => {}
+        }
     }
 
     /// A talk is on.
@@ -802,10 +959,17 @@ impl Voice {
             // taken: a let-go under way leaves them alone
             shelf.kept.ended += 1;
             let first = shelf.shelved.take().ok_or_else(|| start.pack.clone());
-            let c = shelf.kept.calibration.get(&start.pack.version).copied().unwrap_or(CalibrationState::GUESS);
+            let version = start.pack.version;
+            if !shelf.kept.calibration.contains_key(&version)
+                && let Some(c) = shelf.kept.calibrations.as_ref().and_then(|f| f.load(version))
+            {
+                shelf.kept.calibration.insert(version, c);
+            }
+            let c = shelf.kept.calibration.get(&version).copied().unwrap_or(CalibrationState::GUESS);
             (vad, first, c)
         };
         start.config.polish_hinted = self.polish_hinted();
+        let hold = start.hold;
         let language = Asking {
             out: out.clone(),
             notify: self.notify.clone(),
@@ -824,7 +988,7 @@ impl Voice {
                 notify,
                 loader,
                 kept,
-                tap: VoiceTap::default(),
+                tap: VoiceTap { state: TapState::Listening, hold: hold.is_some() },
                 status: CardStatus::default(),
                 vad,
                 held: None,
@@ -839,6 +1003,7 @@ impl Voice {
             talk.run(first);
         })?;
         self.talk = Some(TalkDoor { to, from, answers, pcm: Vec::new(), over: false });
+        self.holding = hold.map(Holding::new);
         Ok(())
     }
 
@@ -888,8 +1053,20 @@ impl Voice {
         Ok(())
     }
 
-    pub fn press(&self, press: Press) {
-        self.send(In::Press(press, now_ms()));
+    /// While the space is held the finger's own acts ([Holding]) decide what the system's are.
+    pub fn press(&mut self, press: Press) {
+        let Some(h) = self.holding.as_mut().filter(|_| self.talk.as_ref().is_some_and(|t| !t.over)) else {
+            return self.send(In::Press(press, now_ms()));
+        };
+        let said = match press {
+            Press::Lift => h.lift(),
+            Press::Again => h.again(),
+            Press::Interrupted => h.interrupted(),
+            Press::Hidden => h.hidden(),
+            Press::InputEnded => h.field_left(),
+            Press::Mic | Press::Mask | Press::Outside | Press::Quiet => HoldSaid::Nothing,
+        };
+        self.held_said(said);
     }
 
     /// The microphone could not be opened or read.
@@ -907,6 +1084,7 @@ impl Voice {
 
     /// Slid away, the keyboard gone: nothing typed.
     pub fn cancel(&mut self) {
+        self.holding = None;
         if let Some(t) = self.talk.take() {
             let _ = t.to.send(In::Event(VoiceEvent::UserCancel));
         }
@@ -936,6 +1114,7 @@ impl Voice {
         }
         if t.over {
             self.talk = None;
+            self.holding = None;
         }
         turns
     }
@@ -944,11 +1123,12 @@ impl Voice {
 /// A voice pack in the data group: youmo-pack's shelf, under [root], its files unpacked for the models to read.
 pub mod pack {
     use super::PackAt;
+    use crate::packs::{Stopped, Watch};
     use std::fs::File;
     use std::io::{Read, Seek, SeekFrom};
     use std::path::{Path, PathBuf};
-    use youmo_pack::manifest::PackKind;
-    use youmo_pack::shelf::{Checker, ImportResult, Ports, Reason, Shelf};
+    use youmo_pack::manifest::{Manifest, PackKind};
+    use youmo_pack::shelf::{CURRENT, Checker, ImportResult, Ports, Reason, Refusal, Shelf, Status};
     use youmo_voice::run::Engine;
 
     // room past the files for the file system
@@ -976,40 +1156,421 @@ pub mod pack {
         s
     }
 
+    fn engine_of(m: &Manifest) -> Engine {
+        if m.engine == youmo_pack::built::FUN { Engine::Fun } else { Engine::Base }
+    }
+
+    /// `PackImports.name`: what the user calls it.
+    pub fn name(engine: Engine) -> &'static str {
+        match engine {
+            Engine::Fun => "增强语音包",
+            Engine::Base => "基础语音包",
+        }
+    }
+
+    /// Bytes as the user reads them: GB past one, else MB.
+    pub fn shown_size(bytes: u64) -> String {
+        if bytes >= 1_000_000_000 {
+            format!("{:.1} GB", bytes as f64 / 1e9)
+        } else {
+            format!("{} MB", bytes.div_ceil(1_000_000))
+        }
+    }
+
     /// The installed voice pack; none without one this build takes.
     pub fn installed(checker: Checker, root: &Path) -> Option<PackAt> {
         let s = shelf(checker, root, 0);
-        let m = s
-            .installed(PackKind::Voice)
-            .filter(|_| matches!(s.status(PackKind::Voice), youmo_pack::shelf::Status::Ready(_)))?;
+        let m = s.installed(PackKind::Voice).filter(|_| matches!(s.status(PackKind::Voice), Status::Ready(_)))?;
         let dir: PathBuf = s.dir(PackKind::Voice)?.join("voice");
-        let engine = if m.engine == youmo_pack::built::FUN { Engine::Fun } else { Engine::Base };
-        Some(PackAt { dir: dir.to_string_lossy().into_owned(), engine, version: m.version })
+        Some(PackAt { dir: dir.to_string_lossy().into_owned(), engine: engine_of(&m), version: m.version })
+    }
+
+    /// What there is under [root], as Android's `PackStatus`.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub enum State {
+        Missing,
+        Ready {
+            engine: Engine,
+            version: i32,
+            size: u64,
+        },
+        /// [needed]: the oldest version this build takes.
+        NeedsUpdate {
+            engine: Engine,
+            version: i32,
+            needed: i32,
+        },
+        NeedsNewerApp {
+            engine: Engine,
+            version: i32,
+        },
+        Damaged {
+            engine: Engine,
+            version: i32,
+        },
+    }
+
+    pub fn state(checker: Checker, root: &Path) -> State {
+        let s = shelf(checker, root, 0);
+        match s.status(PackKind::Voice) {
+            Status::Missing => State::Missing,
+            Status::Ready(m) => State::Ready { engine: engine_of(&m), version: m.version, size: m.size() },
+            Status::NeedsUpdate(m) => {
+                State::NeedsUpdate { engine: engine_of(&m), version: m.version, needed: needed(&m) }
+            }
+            Status::NeedsNewerApp(m) => State::NeedsNewerApp { engine: engine_of(&m), version: m.version },
+            Status::Damaged(m) => State::Damaged { engine: engine_of(&m), version: m.version },
+        }
+    }
+
+    fn needed(m: &Manifest) -> i32 {
+        youmo_pack::built::requirements()
+            .get(&PackKind::Voice)
+            .and_then(|r| r.min_version.get(&m.engine).copied())
+            .unwrap_or(m.version)
+    }
+
+    /// The microphone's tip for a pack it cannot use (`VoiceFeature.packReady`); none for a ready one.
+    pub fn tip(state: &State) -> Option<String> {
+        Some(match state {
+            State::Ready { .. } => return None,
+            State::Missing => "语音输入需要导入语音包：在幽默输入法 App 的首页导入".into(),
+            State::NeedsUpdate { needed, .. } => {
+                format!("语音输入需要把语音包更新到 v{needed}：在幽默输入法 App 的首页导入")
+            }
+            State::NeedsNewerApp { version, .. } => format!("语音包 v{version} 是给更新版应用的：请更新幽默输入法"),
+            State::Damaged { .. } => "语音包已损坏，请在幽默输入法 App 的首页重新导入".into(),
+        })
+    }
+
+    /// The App's row (`pack_status_*`): which pack and in what state.
+    pub fn line(state: &State) -> String {
+        match state {
+            State::Missing => "还没有语音包：语音输入要用它，可以不导入".into(),
+            State::Ready { engine, version, size } => format!("{} v{version}（{}）", name(*engine), shown_size(*size)),
+            State::NeedsUpdate { engine, version, needed } => {
+                format!("{}需要更新到 v{needed}（现在是 v{version}）", name(*engine))
+            }
+            State::NeedsNewerApp { engine, version } => {
+                format!("{} v{version} 是给更新版应用的：请更新幽默输入法", name(*engine))
+            }
+            State::Damaged { engine, version } => format!("{} v{version} 已损坏，请重新导入", name(*engine)),
+        }
+    }
+
+    /// The pointer to the generation in use: another import, or none, reads otherwise. Cheap: one small file.
+    pub fn stamp(root: &Path) -> String {
+        std::fs::read_to_string(root.join(PackKind::Voice.id()).join(CURRENT)).unwrap_or_default()
+    }
+
+    /// What importing the pack in [file] from [offset] would replace, as the question asked first (Android's
+    /// `pack_replace_engine`, `pack_replace_newer`); none: nothing to ask.
+    pub fn replacing(checker: Checker, mut file: File, offset: u64, root: &Path) -> Option<String> {
+        file.seek(SeekFrom::Start(offset)).ok()?;
+        let s = shelf(checker, root, 0);
+        let m = s.manifest_of(file)?;
+        let r = s.replacing(&m)?;
+        let (old, new) = (&r.installed, &m);
+        if r.cross_engine {
+            Some(format!(
+                "导入{}（v{}，{}）会替换现在的{}（v{}，{}），要替换吗？",
+                name(engine_of(new)),
+                new.version,
+                shown_size(new.size()),
+                name(engine_of(old)),
+                old.version,
+                shown_size(old.size())
+            ))
+        } else if r.older {
+            Some(format!("手机上是更新的 v{}，要换成 v{} 吗？", old.version, new.version))
+        } else {
+            None
+        }
+    }
+
+    /// A voice pack put on the shelf: what it is, and what it replaced.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct Imported {
+        pub engine: Engine,
+        pub version: i32,
+        pub replaced: Option<(Engine, i32)>,
+        /// The same pack was there, its files intact: nothing copied.
+        pub already: bool,
+    }
+
+    // the import's reads fail once it is cancelled: the shelf then drops what it staged
+    struct Watched<'a, R> {
+        inner: R,
+        watch: &'a Watch,
+    }
+
+    impl<R: Read> Read for Watched<'_, R> {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.watch.cancelled() {
+                return Err(std::io::Error::other("cancelled"));
+            }
+            self.inner.read(buf)
+        }
     }
 
     /// The pack in [file] from [offset] for [length] bytes (a HAP's rawfile lies inside the HAP) put on the shelf at
-    /// [root], [free] bytes free there: its version, or what is told why not.
-    pub fn import(
+    /// [root], [free] bytes free there, [watch] told how far it is and asked whether to stop. The pack in use is as
+    /// it was unless all of the new one checks; the one it replaces is kept till [sweep].
+    pub fn import_watched(
         checker: fn() -> Checker,
         mut file: File,
         offset: u64,
         length: u64,
         root: &Path,
         free: u64,
-    ) -> Result<i32, String> {
+        watch: &Watch,
+    ) -> Result<Imported, Stopped> {
         let told = checker();
-        file.seek(SeekFrom::Start(offset)).map_err(|e| e.to_string())?;
-        let kind = told.begin_file(file.try_clone().map_err(|e| e.to_string())?).map(|c| c.manifest().kind);
+        let refused = |r: Refusal| Stopped::Refused(crate::packs::refused(&told, r));
+        let io = |e: std::io::Error| Stopped::Refused(e.to_string());
+        file.seek(SeekFrom::Start(offset)).map_err(io)?;
+        let kind = told.begin_file(file.try_clone().map_err(io)?).map(|c| c.manifest().kind);
         match kind {
             Ok(PackKind::Voice) => {}
-            Ok(PackKind::Text) => return Err("这是文字包，不是语音包".into()),
-            Err(r) => return Err(crate::packs::refused(&told, r)),
+            Ok(PackKind::Text) => return Err(Stopped::Refused("这是文字包，不是语音包：请点「导入文字包」".into())),
+            Err(r) => return Err(refused(r)),
         }
-        file.seek(SeekFrom::Start(offset)).map_err(|e| e.to_string())?;
-        match shelf(checker(), root, free).import(file.take(length), &mut |_, _| {}) {
-            ImportResult::Imported { manifest, .. } | ImportResult::AlreadyThere(manifest) => Ok(manifest.version),
-            ImportResult::Refused(r) => Err(crate::packs::refused(&told, r)),
+        file.seek(SeekFrom::Start(offset)).map_err(io)?;
+        let s = shelf(checker(), root, free);
+        let before = s.installed(PackKind::Voice);
+        let input = Watched { inner: file.take(length), watch };
+        let made = s.import(input, &mut |copied, total| watch.told(copied, total));
+        if watch.cancelled() {
+            return Err(Stopped::Cancelled);
         }
+        match made {
+            ImportResult::Imported { manifest, replaced } => Ok(Imported {
+                engine: engine_of(&manifest),
+                version: manifest.version,
+                replaced: replaced.map(|r| (engine_of(&r), r.version)),
+                already: false,
+            }),
+            ImportResult::AlreadyThere(m) => {
+                Ok(Imported { engine: engine_of(&m), version: m.version, replaced: None, already: true })
+            }
+            // the old one stays till the new one is in: room for both
+            ImportResult::Refused(Refusal::NoSpace { need, free }) => Err(Stopped::Refused(match before {
+                Some(_) => format!(
+                    "空间不够：替换需要约 {} 空闲空间（旧包在新包装好后才删），现在只有 {}",
+                    shown_size(need),
+                    shown_size(free)
+                ),
+                None => format!("空间不够：导入需要约 {} 空闲空间，现在只有 {}", shown_size(need), shown_size(free)),
+            })),
+            ImportResult::Refused(r) => Err(refused(r)),
+        }
+    }
+
+    /// [import_watched] with no one watching: its version, or what is told why not.
+    pub fn import(
+        checker: fn() -> Checker,
+        file: File,
+        offset: u64,
+        length: u64,
+        root: &Path,
+        free: u64,
+    ) -> Result<i32, String> {
+        match import_watched(checker, file, offset, length, root, free, &Watch::default()) {
+            Ok(i) => Ok(i.version),
+            Err(Stopped::Refused(said)) => Err(said),
+            Err(Stopped::Cancelled) => Err("cancelled".into()),
+        }
+    }
+
+    /// The generations an import replaced, the one in use kept. A keyboard still reading an old one keeps its open
+    /// files and maps.
+    pub fn sweep(checker: Checker, root: &Path) {
+        shelf(checker, root, 0).sweep();
+    }
+
+    /// The voice pack gone: nothing names a generation in use, so all of them go.
+    pub fn delete(checker: Checker, root: &Path) -> std::io::Result<()> {
+        let dir = root.join(PackKind::Voice.id());
+        match std::fs::remove_file(dir.join(CURRENT)) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+            _ => {}
+        }
+        shelf(checker, root, 0).tidy();
+        Ok(())
+    }
+}
+
+/// `VoiceWritingManager.writing`: a talk's writing, [units] (单位写成符号) and the rules in [text] (语音写法's file),
+/// with what is told once of a file this build reads only in part, or not at all (the rest still goes).
+pub fn writing_of(units: bool, text: &str) -> (youmo_voice::writing::VoiceWriting, Option<String>) {
+    use youmo_voice::writing::{VoiceWriting, parse};
+    let read = parse(&text.encode_utf16().collect::<Vec<u16>>());
+    let note = if read.newer {
+        Some("语音写法是新版本的输入法存的，这个版本读不了，也不会改动它".to_string())
+    } else if !read.skipped.is_empty() {
+        Some(format!(
+            "语音写法里有 {} 行读不懂，没有用上，其余照常：到 设置 → 语音输入 → 语音写法 看看",
+            read.skipped.len()
+        ))
+    } else {
+        None
+    };
+    let writing =
+        if !units && read.rules.is_empty() { VoiceWriting::none() } else { VoiceWriting::new(units, &read.rules) };
+    (writing, note)
+}
+
+/// `VoiceEndMark` by its name as stored; Auto for any other.
+pub fn end_mark(name: &str) -> youmo_voice::end::Mode {
+    match name {
+        "Keep" => youmo_voice::end::Mode::Keep,
+        "Drop" => youmo_voice::end::Mode::Drop,
+        _ => youmo_voice::end::Mode::Auto,
+    }
+}
+
+/// 怎么开始说话's line (`VoiceSettingsFragment.startLine`): [hold_talks] the space's long press set to talk, [toolbar]
+/// the toolbar's setting as stored.
+pub fn start_line(hold_talks: bool, toolbar: &str) -> &'static str {
+    use youmo_board::toolbar::{Button, ToolbarConfig};
+    use youmo_voice::session::VoiceStart;
+    let bar = ToolbarConfig::parse(toolbar);
+    let mic = bar.toolbar.iter().chain(&bar.pinned).any(|i| i.button == Button::Voice && i.shown);
+    match VoiceStart::of(hold_talks, mic) {
+        VoiceStart::HoldOrMic => "按住空格说话，或点工具栏的麦克风",
+        VoiceStart::Hold => "按住空格说话",
+        VoiceStart::Mic => "点工具栏的麦克风说话；长按空格没设成说话",
+        VoiceStart::Neither => "长按空格没设成说话，工具栏上也没有麦克风",
+    }
+}
+
+/// 语音写法's page (`VoiceWritingFragment`): the rules as a list, what the user is told of them.
+pub mod writing_page {
+    use youmo_voice::writing::{self, Problem, Rule};
+
+    const REASONS_SHOWN: usize = 8;
+    const LINE_SHOWN: usize = 24;
+
+    fn u16s(s: &str) -> Vec<u16> {
+        s.encode_utf16().collect()
+    }
+
+    fn text(t: &[u16]) -> String {
+        String::from_utf16_lossy(t)
+    }
+
+    /// One row as plain strings.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct Row {
+        pub said: String,
+        pub written: String,
+        pub after_number: bool,
+    }
+
+    impl From<&Rule> for Row {
+        fn from(r: &Rule) -> Self {
+            Row { said: text(&r.said), written: text(&r.written), after_number: r.after_number }
+        }
+    }
+
+    fn rules(rows: &[Row]) -> Vec<Rule> {
+        rows.iter().map(|r| Rule::new(&r.said, &r.written, r.after_number)).collect()
+    }
+
+    pub fn said(problem: Problem) -> &'static str {
+        match problem {
+            Problem::NoSaid => "填上说法",
+            Problem::SaidTooLong => "说法最多 16 个字",
+            Problem::MarkInSaid => "说法里不能有空格和标点",
+            Problem::NoWritten => "填上写法",
+            Problem::WrittenTooLong => "写法最多 32 个字",
+            Problem::TabInWritten => "写法里不能有 Tab 或换行",
+            Problem::BadFlag => "第三格只能是「数字后」",
+            Problem::TooMany => "语音写法最多 500 条",
+            Problem::Newer => "是新版本的输入法写的，这个版本读不了",
+        }
+    }
+
+    /// The file read: its rules, the lines kept as they are (written back after the rules), how many of those did not
+    /// read, and whether a later version wrote it (then neither shown nor saved over).
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct Page {
+        pub rows: Vec<Row>,
+        pub unread: Vec<String>,
+        pub skipped: usize,
+        pub newer: bool,
+    }
+
+    pub fn read(file: &str) -> Page {
+        let r = writing::parse(&u16s(file));
+        Page {
+            rows: r.rules.iter().map(Row::from).collect(),
+            unread: r.unread.iter().map(|l| text(l)).collect(),
+            skipped: r.skipped.len(),
+            newer: r.newer,
+        }
+    }
+
+    pub fn format(rows: &[Row], unread: &[String]) -> String {
+        let unread: Vec<Vec<u16>> = unread.iter().map(|l| u16s(l)).collect();
+        text(&writing::format(&rules(rows), &unread))
+    }
+
+    /// The dialog's fields, trimmed, as a row in place of the one [was] names (none: a new one): the list as it then is,
+    /// or what is wrong and under which field (`said` or `written`).
+    pub fn edited(
+        rows: &[Row],
+        was: Option<&str>,
+        said: &str,
+        written: &str,
+        after_number: bool,
+    ) -> Result<Vec<Row>, (&'static str, &'static str)> {
+        let (said, written) = (said.trim(), written.trim());
+        if let Some(p) = writing::problem(&u16s(said), &u16s(written)) {
+            let field = if matches!(p, Problem::NoSaid | Problem::SaidTooLong | Problem::MarkInSaid) {
+                "said"
+            } else {
+                "written"
+            };
+            return Err((field, self::said(p)));
+        }
+        if rows.iter().any(|r| r.said == said && Some(r.said.as_str()) != was) {
+            return Err(("said", "这个说法已经在列表里，点它编辑"));
+        }
+        let row = Row { said: said.into(), written: written.into(), after_number };
+        let mut out = rows.to_vec();
+        match was.and_then(|w| out.iter().position(|r| r.said == w)) {
+            Some(i) => out[i] = row,
+            None if out.len() >= writing::MAX_RULES => return Err(("said", "语音写法最多 500 条")),
+            None => out.push(row),
+        }
+        Ok(out)
+    }
+
+    /// A file laid over [rows]: the list as it would be, and what the dialog says before anything changes; `changed`
+    /// false when nothing would.
+    pub fn imported(rows: &[Row], file: &str) -> (Vec<Row>, String, bool) {
+        let read = writing::parse(&u16s(file));
+        let made = writing::importing(&rules(rows), &read.rules);
+        let skipped = read.skipped.len() + made.full.len();
+        let mut said = format!("新增 {} 条，更新 {} 条，跳过 {} 行", made.added, made.updated, skipped);
+        let reasons: Vec<String> = read
+            .skipped
+            .iter()
+            .map(|s| {
+                let line: String = text(&s.text).chars().take(LINE_SHOWN).collect();
+                format!("第 {} 行「{line}」：{}", s.line, self::said(s.problem))
+            })
+            .chain(made.full.iter().map(|r| format!("「{}」：语音写法已满 500 条", text(&r.said))))
+            .collect();
+        for r in reasons.iter().take(REASONS_SHOWN) {
+            said.push('\n');
+            said.push_str(r);
+        }
+        if reasons.len() > REASONS_SHOWN {
+            said.push_str("\n…");
+        }
+        (made.rules.iter().map(Row::from).collect(), said, made.added + made.updated > 0)
     }
 }
 
@@ -1176,6 +1737,7 @@ mod tests {
             config,
             words: VoiceWords::none(),
             writing: youmo_voice::writing::VoiceWriting::none(),
+            hold: None,
         }
     }
 
@@ -1193,6 +1755,21 @@ mod tests {
         let until = Instant::now() + Duration::from_secs(10);
         while Instant::now() < until {
             all.extend(v.turn(answer));
+            if all.iter().any(|t| matches!(t, Turn::End(_))) {
+                return all;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        panic!("never ended: {all:?}");
+    }
+
+    // the microphone read on till it closes, as after a lift: the tail heard out
+    fn till_end_listening(v: &mut Voice) -> Vec<Turn> {
+        let mut all = Vec::new();
+        let until = Instant::now() + Duration::from_secs(10);
+        while Instant::now() < until {
+            v.pcm(&tone(false));
+            all.extend(v.turn(&mut none));
             if all.iter().any(|t| matches!(t, Turn::End(_))) {
                 return all;
             }
@@ -1243,6 +1820,8 @@ mod tests {
         for _ in 0..2 {
             v.begin(start(Engine::Base)).unwrap();
             talk(&mut v, 10, true);
+            // a tap types what shows: shown first
+            std::thread::sleep(Duration::from_millis(200));
             v.press(Press::Mic);
             assert_eq!(1, committed(&till_end(&mut v, &mut none)).len());
             // the talk's thread shelves them as it ends
@@ -1501,13 +2080,266 @@ mod tests {
         assert_eq!(Engine::Fun, pack::installed(test_checker(), &root).unwrap().engine);
         std::fs::write(&at, signed("text", "text", TEXT_MIN_VERSION, TEXT_FORMAT)).unwrap();
         assert_eq!(
-            Err("这是文字包，不是语音包".into()),
+            Err("这是文字包，不是语音包：请点「导入文字包」".into()),
             pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30)
         );
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
+        let said = pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10).unwrap_err();
+        // the enhanced one stays till the new one is in
+        assert!(said.starts_with("空间不够：替换需要约 17 MB 空闲空间（旧包在新包装好后才删）"), "{said}");
+    }
+
+    #[test]
+    fn the_pack_row_and_the_microphone_say_what_there_is() {
+        use youmo_pack::built::*;
+        let root = youmo_pack::testing::scratch("ohos-voice-state");
+        let missing = pack::state(test_checker(), &root);
+        assert_eq!(pack::State::Missing, missing);
+        assert_eq!(Some("语音输入需要导入语音包：在幽默输入法 App 的首页导入".to_string()), pack::tip(&missing));
+        let at = root.join("picked");
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
+        let said = pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10);
+        assert!(said.unwrap_err().starts_with("空间不够：导入需要约 17 MB 空闲空间，现在只有 1 MB"));
+        pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        let ready = pack::state(test_checker(), &root);
+        assert_eq!(pack::State::Ready { engine: Engine::Base, version: VOICE_MIN_VERSION, size: 8 }, ready);
+        assert_eq!(None, pack::tip(&ready));
+        assert_eq!(format!("基础语音包 v{VOICE_MIN_VERSION}（1 MB）"), pack::line(&ready));
+        let first = pack::stamp(&root);
+        assert!(!first.is_empty());
+        // the enhanced one in its place is asked about first, and is another generation
+        std::fs::write(&at, signed("voice", FUN, VOICE_FUN_MIN_VERSION, VOICE_FUN_FORMAT)).unwrap();
+        let asked = pack::replacing(test_checker(), std::fs::File::open(&at).unwrap(), 0, &root).unwrap();
         assert_eq!(
-            Err("空间不够".into()),
-            pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10)
+            format!(
+                "导入增强语音包（v{VOICE_FUN_MIN_VERSION}，1 MB）会替换现在的基础语音包（v{VOICE_MIN_VERSION}，1 MB），要替换吗？"
+            ),
+            asked
         );
+        let watch = crate::packs::Watch::default();
+        let made =
+            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &watch);
+        assert_eq!(
+            Ok(pack::Imported {
+                engine: Engine::Fun,
+                version: VOICE_FUN_MIN_VERSION,
+                replaced: Some((Engine::Base, VOICE_MIN_VERSION)),
+                already: false
+            }),
+            made
+        );
+        assert_eq!(1.0, watch.progress());
+        assert_ne!(first, pack::stamp(&root));
+        // the old generation stays till swept
+        let generations = || std::fs::read_dir(root.join("voice")).unwrap().count();
+        assert_eq!(3, generations());
+        pack::sweep(test_checker(), &root);
+        assert_eq!(2, generations());
+        // the same again: nothing copied, nothing asked
+        assert_eq!(None, pack::replacing(test_checker(), std::fs::File::open(&at).unwrap(), 0, &root));
+        let again =
+            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &watch);
+        assert!(again.unwrap().already);
+        // an older one of the same engine is asked about
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION + 1, VOICE_FORMAT)).unwrap();
+        pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
+        assert_eq!(
+            Some(format!("手机上是更新的 v{}，要换成 v{VOICE_MIN_VERSION} 吗？", VOICE_MIN_VERSION + 1)),
+            pack::replacing(test_checker(), std::fs::File::open(&at).unwrap(), 0, &root)
+        );
+        pack::delete(test_checker(), &root).unwrap();
+        assert_eq!(pack::State::Missing, pack::state(test_checker(), &root));
+        assert_eq!(0, generations());
+        assert_eq!("", pack::stamp(&root));
+    }
+
+    #[test]
+    fn a_cancelled_import_leaves_the_pack_as_it_was() {
+        use youmo_pack::built::*;
+        let root = youmo_pack::testing::scratch("ohos-voice-cancel");
+        let at = root.join("picked");
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
+        let watch = crate::packs::Watch::default();
+        watch.cancel();
+        let made =
+            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &watch);
+        assert_eq!(Err(crate::packs::Stopped::Cancelled), made);
+        assert_eq!(pack::State::Missing, pack::state(test_checker(), &root));
+        assert!(
+            std::fs::read_dir(root.join("voice")).is_ok_and(|mut d| d.next().is_none()) || !root.join("voice").exists()
+        );
+        std::fs::write(&at, signed("text", "text", TEXT_MIN_VERSION, TEXT_FORMAT)).unwrap();
+        let text = pack::import_watched(
+            test_checker,
+            std::fs::File::open(&at).unwrap(),
+            0,
+            u64::MAX,
+            &root,
+            1 << 30,
+            &Watch::default(),
+        );
+        assert_eq!(Err(crate::packs::Stopped::Refused("这是文字包，不是语音包：请点「导入文字包」".into())), text);
+    }
+
+    use crate::packs::Watch;
+
+    #[test]
+    fn a_held_space_types_on_the_lift_and_drops_it_slid_up() {
+        let loader = Arc::new(FakeLoader::default());
+        let mut v = voice(loader.clone());
+        let mut s = start(Engine::Base);
+        s.hold = Some(100.0);
+        v.begin(s).unwrap();
+        assert!(v.holding());
+        talk(&mut v, 10, true);
+        // the keys under the card, the bar's microphone: the finger holds it
+        v.press(Press::Mic);
+        v.press(Press::Mask);
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(committed(&v.turn(&mut none)).is_empty());
+        assert_eq!(None, v.hold_moved(-50.0));
+        assert_eq!(Some(true), v.hold_moved(-120.0));
+        assert_eq!(Some(false), v.hold_moved(-80.0));
+        v.press(Press::Lift);
+        let turns = till_end_listening(&mut v);
+        assert_eq!(vec!["你好世界".to_string()], committed(&turns));
+        assert!(!v.holding());
+        // slid up and let go there: nothing, and no talk left
+        let mut s = start(Engine::Base);
+        s.hold = Some(100.0);
+        v.begin(s).unwrap();
+        talk(&mut v, 10, true);
+        assert_eq!(Some(true), v.hold_moved(-150.0));
+        v.press(Press::Lift);
+        assert!(!v.talking());
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(v.turn(&mut none).is_empty());
+    }
+
+    #[test]
+    fn a_press_after_the_lift_cuts_the_tail_and_the_field_left_types_what_shows() {
+        let loader = Arc::new(FakeLoader::default());
+        let mut v = voice(loader.clone());
+        let mut s = start(Engine::Base);
+        s.hold = Some(100.0);
+        v.begin(s).unwrap();
+        // before the lift another press is nothing
+        v.press(Press::Again);
+        talk(&mut v, 10, true);
+        v.press(Press::Lift);
+        v.press(Press::Again);
+        assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)));
+        // the field gone with the finger still down: what shows is typed
+        let mut s = start(Engine::Base);
+        s.hold = Some(100.0);
+        v.begin(s).unwrap();
+        talk(&mut v, 20, true);
+        std::thread::sleep(Duration::from_millis(200));
+        v.press(Press::InputEnded);
+        assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)));
+        // in the cancel zone it goes with the field
+        let mut s = start(Engine::Base);
+        s.hold = Some(100.0);
+        v.begin(s).unwrap();
+        talk(&mut v, 20, true);
+        v.hold_moved(-150.0);
+        v.press(Press::InputEnded);
+        assert!(!v.talking());
+    }
+
+    #[test]
+    fn the_held_finger_decides_as_android_hold_session() {
+        let mut h = Holding::new(100.0);
+        assert_eq!(HoldSaid::Nothing, h.again());
+        assert_eq!(HoldSaid::Press(Press::InputEnded), h.hidden());
+        assert_eq!(Some(true), h.moved(-100.0));
+        assert_eq!(HoldSaid::Cancel, h.field_left());
+        assert_eq!(HoldSaid::Cancel, h.interrupted());
+        let mut h = Holding::new(100.0);
+        assert_eq!(HoldSaid::Press(Press::Interrupted), h.interrupted());
+        assert_eq!(HoldSaid::Nothing, h.lift());
+        assert_eq!(HoldSaid::Press(Press::Again), h.again());
+        assert_eq!(HoldSaid::Press(Press::Hidden), h.hidden());
+        assert_eq!(None, h.moved(-200.0));
+        let mut tap = VoiceTap { state: TapState::Listening, hold: true };
+        assert!(tap.event(Press::Quiet, 1).is_none());
+        assert!(tap.event(Press::Again, 1).is_none());
+        assert!(matches!(tap.event(Press::Lift, 2), Some(VoiceEvent::UserStop { now: 2 })));
+        assert!(matches!(tap.event(Press::Again, 3), Some(VoiceEvent::Interrupted { now: 3 })));
+    }
+
+    #[test]
+    fn the_writing_reads_its_file_and_says_once_what_it_could_not() {
+        let (w, note) = writing_of(false, "");
+        assert!(w.is_empty() && note.is_none());
+        let (w, note) = writing_of(true, "");
+        assert!(!w.is_empty() && note.is_none());
+        assert_eq!(t("50mg"), w.write(&t("50毫克"), &[]));
+        let (w, note) = writing_of(false, "# youmo-voice-writing 1\n微信\tWeChat\n坏行\t\n");
+        assert_eq!(t("发WeChat"), w.write(&t("发微信"), &[]));
+        assert_eq!(
+            Some("语音写法里有 1 行读不懂，没有用上，其余照常：到 设置 → 语音输入 → 语音写法 看看".into()),
+            note
+        );
+        let (w, note) = writing_of(true, "# youmo-voice-writing 9\n微信\tWeChat\n");
+        assert_eq!(t("发微信"), w.write(&t("发微信"), &[]));
+        assert!(note.unwrap().starts_with("语音写法是新版本"));
+        assert_eq!(Mode::Keep, end_mark("Keep"));
+        assert_eq!(Mode::Drop, end_mark("Drop"));
+        assert_eq!(Mode::Auto, end_mark("whatever"));
+    }
+
+    #[test]
+    fn how_to_start_follows_the_long_press_and_the_bar() {
+        // the default bar pins the microphone
+        assert_eq!("按住空格说话，或点工具栏的麦克风", start_line(true, ""));
+        assert_eq!("点工具栏的麦克风说话；长按空格没设成说话", start_line(false, ""));
+        assert_eq!("按住空格说话", start_line(true, "undo,|,emoji,!voice,hide"));
+        assert_eq!("长按空格没设成说话，工具栏上也没有麦克风", start_line(false, "undo,|,emoji,!voice,hide"));
+    }
+
+    #[test]
+    fn the_writing_page_edits_imports_and_writes_back_what_it_did_not_read() {
+        use writing_page::*;
+        let page = read("# youmo-voice-writing 1\n# mine\n微信\tWeChat\n公里\tkm\t数字后\n坏 行\tx\n");
+        assert_eq!(
+            vec![
+                Row { said: "微信".into(), written: "WeChat".into(), after_number: false },
+                Row { said: "公里".into(), written: "km".into(), after_number: true }
+            ],
+            page.rows
+        );
+        assert_eq!((1, false), (page.skipped, page.newer));
+        let back = format(&page.rows, &page.unread);
+        assert!(back.contains("坏 行\tx") && back.contains("# mine") && back.contains("公里\tkm\t"), "{back}");
+        assert_eq!(page.rows, read(&back).rows);
+        assert_eq!(Err(("said", "这个说法已经在列表里，点它编辑")), edited(&page.rows, None, " 微信 ", "WX", false));
+        assert_eq!(Err(("said", "说法里不能有空格和标点")), edited(&page.rows, None, "a b", "x", false));
+        assert_eq!(Err(("written", "填上写法")), edited(&page.rows, None, "支付宝", " ", false));
+        let renamed = edited(&page.rows, Some("微信"), "微信", "WX", false).unwrap();
+        assert_eq!(("WX", 2), (renamed[0].written.as_str(), renamed.len()));
+        assert_eq!(3, edited(&page.rows, None, "支付宝", "Alipay", false).unwrap().len());
+        let (rows, said, changed) = imported(&page.rows, "微信\tWX\n淘宝\tTaobao\n坏 行\tz\n");
+        assert!(changed);
+        assert_eq!(3, rows.len());
+        assert_eq!("新增 1 条，更新 1 条，跳过 1 行\n第 3 行「坏 行\tz」：说法里不能有空格和标点", said);
+        assert!(!imported(&rows, "微信\tWX\n").2);
+        assert!(read("# youmo-voice-writing 99\n").newer);
+    }
+
+    #[test]
+    fn the_calibration_is_kept_for_one_device_and_pack_version() {
+        let dir = youmo_pack::testing::scratch("ohos-voice-calibration");
+        let file = Calibrations { path: dir.join("calibration"), device: "phone\tA".into() };
+        let taught = CalibrationState { tick_ms0: 40.5, tick_ms_per_s: 61.25, whole_ms_per_s: 0.1 + 0.2, samples: 3 };
+        assert_eq!(None, file.load(2));
+        file.save(2, &CalibrationState::NONE);
+        assert_eq!(None, file.load(2));
+        file.save(2, &taught);
+        assert_eq!(Some(taught), file.load(2));
+        assert_eq!(None, file.load(3));
+        let other = Calibrations { path: dir.join("calibration"), device: "phone B".into() };
+        assert_eq!(None, other.load(2));
     }
 }
