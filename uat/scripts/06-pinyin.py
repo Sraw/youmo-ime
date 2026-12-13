@@ -900,19 +900,101 @@ case("PY-183", needs="manual:编码行上纠过的音节淡一些，要人眼看
 case("PY-200", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testCandidateMenu、testMenuGoes、testExpanded、testExpandedBlocked、testExpandedPredicting；长按 ⌄ 手工看")(lambda d: None)
 
 
-@case("PY-301", mutates="learn", platforms="harmony", needs="harmony:展开候选画笔画")
+@case("PY-145", mutates="learn")
+def py145(d):
+    """the expanded page's bar: ˋ keeps shì's (是, not 十), 单 lists lone characters, × takes the tone back"""
+    d.type("shi")
+    was = d.cands()
+    d.tap(d.screen().find(desc="展开候选词列表", where="ime").c)
+    time.sleep(0.8)
+
+    def key(desc):
+        n = d.screen().find(desc=desc, where="ime")
+        if n is None:
+            raise Blocked(f"展开候选底栏上没有「{desc}」")
+        d.tap(n.c)
+        time.sleep(0.8)
+
+    key("四声")
+    c, p = d.cands(), d.preedit()
+    check("十" in was and "十" not in c and "是" in c, f"点四声前 {was[:6]}，后 {c[:6]}")
+    check(p.endswith("ˋ") and d.field_text() == "", f"拼音行「{p}」，框里「{d.field_text()}」")
+    key("只列单字：关")
+    check(d.screen().find(desc="只列单字：开", where="ime") is not None, "点「全」后没变成「单」")
+    key("清空声调和笔画")
+    back = d.cands()
+    check("十" in back and not d.preedit().endswith("ˋ"), f"点 × 后 {back[:6]}，拼音行「{d.preedit()}」")
+    return f"{was[:3]} → 四声 {c[:3]} → × {back[:3]}"
+
+
+def bar_key(d, desc):
+    n = d.screen().find(desc=desc, where="ime")
+    if n is None:
+        raise Blocked(f"展开候选底栏上没有「{desc}」")
+    d.tap(n.c)
+    time.sleep(0.8)
+
+
+def nothing_left(d):
+    return d.screen().find(text="没有符合的候选", where="ime") is not None
+
+
+@case("PY-149", mutates="learn")
+def py149(d):
+    """filtered all away the page says so and stays; × takes the filter back"""
+    d.type("nve")
+    d.tap(d.screen().find(desc="展开候选词列表", where="ime").c)
+    time.sleep(0.8)
+    if d.screen().find(desc="按笔画筛选，点按改按声调", where="ime") is not None:
+        bar_key(d, "按笔画筛选，点按改按声调")
+    bar_key(d, "二声")
+    bar_key(d, "二声")
+    bar_key(d, "按声调筛选，点按改按笔画")
+    bar_key(d, "点")
+    left = d.cands()
+    check(not left and nothing_left(d), f"筛空后候选 {left[:4]}，写着「没有符合的候选」{nothing_left(d)}")
+    check(d.screen().find(desc="清空声调和笔画", where="ime") is not None, "筛空后页收起了")
+    bar_key(d, "清空声调和笔画")
+    back = d.cands()
+    check(back and not nothing_left(d), f"点 × 后候选 {back[:4]}，那句话还在 {nothing_left(d)}")
+    bar_key(d, "按笔画筛选，点按改按声调")
+    return f"nve ˊˊ丶 筛空 → × {back[:3]}"
+
+
+@case("PY-186", mutates="learn")
+def py186(d):
+    """offering what comes next, the expanded page's bar has no key; typing again, it has them"""
+    d.type("ni")
+    d.space()
+    d.cands()
+    d.tap(d.screen().find(desc="展开候选词列表", where="ime").c)
+    time.sleep(0.8)
+    predicting = d.screen().find(desc="只列单字：关", where="ime")
+    check(predicting is None, "联想的展开页底栏上有「全」")
+    d.tap(d.screen().find(desc="隐藏候选词列表", where="ime").c)
+    time.sleep(0.6)
+    d.type("hao")
+    d.tap(d.screen().find(desc="展开候选词列表", where="ime").c)
+    time.sleep(0.8)
+    check(d.screen().find(desc="只列单字：关", where="ime") is not None, "打 hao 展开后底栏上没有「全」")
+    return "联想时底栏空，打字时有键"
+
+
+case("PY-187", needs="manual:键上划的笔画和底栏点的叠在一起、逐字打 zhongguoren 丨丨丿：键上划笔画要人手画")(lambda d: None)
+
+
+@case("PY-301", mutates="learn", platforms="harmony", needs="harmony:展开候选底栏")
 def py301(d):
-    d.settings(key_drawing="StrokeFilter")
     d.type("shi")
     was, left = d.cands(), d.preedit()
     d._tap_node("expand")
     time.sleep(0.8)
-    x1, y1, x2, y2 = map(int, re.findall(r"\d+", d._node("page-grid")["bounds"]))
-    x, y = (x1 + x2) // 2, (y1 + y2) // 2
-    d.hdc.sh(f"uitest uiInput swipe {x} {y - (y2 - y1) // 4} {x} {y + (y2 - y1) // 4} 800")
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", d._node("filter-bar")["bounds"]))
+    # ˋ: 全 调 ˉ ˊ ˇ ˋ ×, eight columns, the tones 1.25 wide each
+    d._click(int(x1 + (x2 - x1) * 6.375 / 8), (y1 + y2) // 2)
     time.sleep(0.8)
     c, p, page = d.cands(), d.preedit(), d._node("page-grid")
-    check("十" in was and "十" not in c and "是" in c, f"划竖前 {was[:6]}，后 {c[:6]}")
+    check("十" in was and "十" not in c and "是" in c, f"点四声前 {was[:6]}，后 {c[:6]}")
     check(p != left and page is not None and d.field_text() == "", f"拼音行「{left}」→「{p}」，页还开着 {page is not None}，框里「{d.field_text()}」")
     d.pick("是")
     check(d.field_text() == "是", f"点「是」后框里「{d.field_text()}」")

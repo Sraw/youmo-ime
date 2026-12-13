@@ -19,6 +19,7 @@ use youmo_engine::runtime::table_doors::TableKeyboard;
 use youmo_engine::runtime::word_import::{ImportBatch, ImportWord, Imported};
 use youmo_engine::runtime::{UserWord, UserWordKind};
 use youmo_engine::session::{Action, Choice, Context, GlidePath, GlideReading, OfferedWord, Snapshot, WordOffer};
+use youmo_engine::stroke::StrokeMode;
 use youmo_engine::table::KeyLabels;
 use youmo_engine::user::RareGrid;
 use youmo_engine::voice::edits::{Ask, Reply};
@@ -466,6 +467,8 @@ pub struct RsSettings {
     pub english_suggest: bool,
     pub candidate_reading: String,
     pub stroke_singles: i32,
+    /// `Head` or `PerChar`.
+    pub stroke_mode: String,
     pub wubi98: bool,
 }
 
@@ -511,6 +514,7 @@ impl From<&RsSettings> for EngineSettings {
                 _ => ReadingStyle::Off,
             },
             stroke_singles: s.stroke_singles,
+            stroke_mode: StrokeMode::of(&s.stroke_mode),
             wubi98: s.wubi98,
         }
     }
@@ -557,6 +561,7 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
         }
         .into(),
         stroke_singles: s.stroke_singles,
+        stroke_mode: s.stroke_mode.key().into(),
         wubi98: s.wubi98,
     }
 }

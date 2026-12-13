@@ -192,6 +192,11 @@ object InputMethodSettings {
 
     private val STROKE_SINGLES = StrokeFilter.SINGLES_RANGE.map { it.toString() }
 
+    private val STROKE_MODES = mapOf(
+        EngineSettings.STROKE_HEAD to R.string.stroke_mode_head,
+        EngineSettings.STROKE_PER_CHAR to R.string.stroke_mode_per_char,
+    )
+
     private val READING_STYLES = mapOf(
         ReadingStyle.OFF to R.string.im_candidate_reading_off,
         ReadingStyle.PINYIN to R.string.im_candidate_reading_pinyin,
@@ -241,6 +246,13 @@ object InputMethodSettings {
                     label = { ctx, v -> if (v == "0") ctx.getString(R.string.swipe_off) else v },
                     nearest = numbers(StrokeFilter.SINGLES_RANGE),
                     shown = SettingConditions.shown(EngineSettings.STROKE_SINGLES),
+                    via = AppPrefs.KEY_DRAWING,
+                ),
+                Choice(
+                    EngineSettings.STROKE_MODE, R.string.stroke_mode, STROKE_MODES.keys.toList(), R.string.stroke_mode_summary,
+                    label = { ctx, v -> ctx.getString(STROKE_MODES[v] ?: R.string.stroke_mode_head) },
+                    nearest = { v -> if (v in STROKE_MODES) v else EngineSettings.STROKE_HEAD },
+                    shown = SettingConditions.shown(EngineSettings.STROKE_MODE),
                     via = AppPrefs.KEY_DRAWING,
                 ),
                 AppToggle(AppPrefs.AUTO_PAIRS, R.string.auto_pairs, 0) { AppPrefs.getInstance().keyboard.autoPairs },

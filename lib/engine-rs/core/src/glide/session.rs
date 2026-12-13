@@ -356,6 +356,10 @@ impl<S: Session> Session for GlideSession<'_, S> {
         self.session.ends_input(c)
     }
 
+    fn tops(&self, c: u16) -> bool {
+        self.session.tops(c)
+    }
+
     fn takes_every_character(&self) -> bool {
         self.session.takes_every_character()
     }

@@ -26,7 +26,7 @@
   const BOARD_LABEL = { Number: '数字键盘', Symbol: '符号面板' };
   const APP_BOARD_LABEL = {
     qwerty: '全键盘', k14: '14 键', k18: '18 键', luan17: '乱序17', nine: '九键', zhuyin: '注音全键盘', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字键盘', symbols: '符号面板',
-    emoji: '表情', emoticon: '颜文字', 'emoji-search': '表情搜索', 'expanded-side': '展开候选', 'number-row': '数字行',
+    emoji: '表情', emoticon: '颜文字', 'emoji-search': '表情搜索', 'expanded-side': '展开候选', 'number-row': '数字行', 'expanded-bottom': '展开候选底栏',
   };
 
   // LayoutCheck.KEYS in words: the test holds the table to the engine's list
@@ -94,6 +94,7 @@
     'held-popups': ([board]) => '这里写的 popups= 不起作用，跟' + boardName(board) + '一样',
     'gap-look': () => '空位（gap）的 look=、class= 不起作用',
     'backspace-top': () => 'backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立',
+    'expanded-bottom': () => 'filter-… 开关和 action:filter-… 只在展开候选底栏起作用，这块键盘上没用',
     // the one pad, every number field's
     'pad-lacks': ([, keys]) => '数字键盘缺 ' + keys + '：数字框里打不出来（比如金额的负号、小数点）',
     'pad-letters': ([key]) => '键' + q(key) + '打出的是字母：数字输入框多半不收字母',

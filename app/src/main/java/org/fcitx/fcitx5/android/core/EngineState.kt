@@ -34,6 +34,12 @@ object EngineState {
     internal val syllablesState = MutableStateFlow(SyllableState())
     val syllables: StateFlow<SyllableState> = syllablesState
 
+    /** 展开候选's bar as the engine has it: something [typing] to filter (not 联想), [singles] lone characters only listed. */
+    data class FilterState(val typing: Boolean = false, val singles: Boolean = false)
+
+    internal val filterState = MutableStateFlow(FilterState())
+    val filter: StateFlow<FilterState> = filterState
+
     internal val englishTypingState = MutableStateFlow(false)
 
     /** A word typed, not a prediction: on the nine keys 1 is then an apostrophe. */
@@ -81,6 +87,7 @@ object EngineState {
     // the config's (the scheme, suggesting) stays, read again at the next start
     internal fun reset() {
         syllablesState.value = SyllableState()
+        filterState.value = FilterState()
         englishTypingState.value = false
         inkEnded.value = HandwritingSession.NO_PIECE
         tableKeyboardState.value = null

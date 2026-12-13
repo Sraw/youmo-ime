@@ -404,7 +404,6 @@
     <string name="redo">重做</string>
     <string name="status_area">状态区域</string>
     <string name="expand_candidates_list">展开候选词列表</string>
-    <string name="stroke_page_hint">这里划笔画，翻页用右边 ↑↓</string>
     <string name="hide_candidates_list">隐藏候选词列表</string>
     <string name="drop_predictions">收起联想</string>
     <string name="hide_keyboard">隐藏键盘</string>
@@ -469,6 +468,16 @@
     <string name="voice_input">语音输入</string>
     <string name="a11y_candidates_prev_page">上一页候选词</string>
     <string name="a11y_candidates_next_page">更多候选词</string>
+    <string name="a11y_filter_singles_off">只列单字：关</string>
+    <string name="a11y_filter_singles_on">只列单字：开</string>
+    <string name="a11y_filter_tones">按声调筛选，点按改按笔画</string>
+    <string name="a11y_filter_strokes">按笔画筛选，点按改按声调</string>
+    <string name="a11y_filter_tone_1">一声</string>
+    <string name="a11y_filter_tone_2">二声</string>
+    <string name="a11y_filter_tone_3">三声</string>
+    <string name="a11y_filter_tone_4">四声</string>
+    <string name="a11y_filter_clear">清空声调和笔画</string>
+    <string name="expanded_nothing_left">没有符合的候选</string>
     <string name="a11y_add_item">添加</string>
     <string name="a11y_copy">复制</string>
     <string name="long_press_characters">按键字符和快捷键</string>
@@ -974,6 +983,10 @@
     <string name="stroke_lift_low">低</string>
     <string name="stroke_singles">首页至少几个单字</string>
     <string name="stroke_singles_summary">画笔画后，紧跟在第一个候选后面放几个单字</string>
+    <string name="stroke_mode">笔画筛选方式</string>
+    <string name="stroke_mode_summary">画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔</string>
+    <string name="stroke_mode_head">首字笔顺</string>
+    <string name="stroke_mode_per_char">逐字（每字一笔）</string>
     <string name="status_punctuation_chinese">中文标点</string>
     <string name="status_punctuation_english">英文标点</string>
     <string name="status_full_width">全角</string>
@@ -1889,9 +1902,11 @@
     <string name="layout_board_emoticon">颜文字</string>
     <string name="layout_board_emoji_search">表情搜索</string>
     <string name="layout_board_expanded_side">展开候选</string>
+    <string name="layout_board_expanded_bottom">展开候选底栏</string>
     <string name="layout_board_number_row">数字行</string>
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
     <string name="layout_finding_backspace_top">backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立</string>
+    <string name="layout_finding_expanded_bottom">filter-… 开关和 action:filter-… 只在展开候选底栏起作用，这块键盘上没用</string>
     <string name="layout_finding_full_lacks">数字键盘缺 %1$s：数字框里打不出来（比如金额的负号、小数点）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 自带的一样）</string>
     <string name="layout_finding_split_scaled">分体时这一行在「%2$s」有 %1$s 个键，不是 9 或 10 个，分不成左右两半，只能整行缩小</string>

@@ -108,6 +108,13 @@ pub trait Session {
         !self.reads(c)
     }
 
+    /// Whether [c] commits the first shown and then starts the next input with itself (a table's 顶字).
+    /// 笔画筛选 takes such a commit as the input's end (单 goes): a session committing part of an input mid-way would
+    /// end 单 early.
+    fn tops(&self, _c: u16) -> bool {
+        false
+    }
+
     fn takes_every_character(&self) -> bool {
         false
     }
@@ -426,6 +433,8 @@ pub struct Snapshot {
     /// Places of [preedit] read other than as typed (a key read as the one beside it, a misspelling), each
     /// `(first, last)`, drawn dimmer.
     pub preedit_marks: Vec<(i32, i32)>,
+    /// 展开候选's bar: lone characters only listed now, for the platforms to draw the bar as the engine has it.
+    pub singles_only: bool,
 }
 
 impl Snapshot {
@@ -468,6 +477,7 @@ impl Snapshot {
             space_marks: false,
             space_picks_in: 0,
             remembered: None,
+            singles_only: false,
             preedit_marks: Vec::new(),
         }
     }

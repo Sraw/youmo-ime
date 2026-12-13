@@ -1347,6 +1347,16 @@ impl Session for TableSession<'_> {
         }
     }
 
+    // as [type_key] goes: a selection key picks first, then a key the code cannot take commits the first shown
+    fn tops(&self, c: u16) -> bool {
+        !self.looking_up()
+            && !(self.has_entry() && self.options.selection_keys.contains(&c))
+            && self.is_code(c)
+            && self.options.auto_select
+            && self.typing_at_end()
+            && self.ends_code(c)
+    }
+
     fn learning(&self) -> bool {
         self.learning
     }

@@ -409,8 +409,8 @@
 ### ST-156 [P0] 搜选项名：搜「笔画筛选」第一条就是在键上划的那个选项
 - **前提**：B0-设置。
 - **操作**：点 🔍，输入「笔画筛选」，看结果，点第一条。
-- **预期**：结果依次是「笔画筛选」（下面写「通用输入 › 所有输入法 › 在键上划 · 选项」）、「笔画筛选灵敏度」、「首页至少几个单字」（写「也叫 笔画筛选」）、「笔画：横、竖、撇、点、折」（写「上滑或下滑的命令 · 也叫 笔画筛选」），共四条。点第一条打开通用输入，「在键上划」那一行闪一下；没有自动弹出选择框。
-- **JVM**：`SettingsMenuUatTest.searchingAChoiceOpensItsSetting`（四条的标题、顺序和第二行；点第一条打开通用输入、指着在键上划、没有对话框）、`SettingsIndexTest.strokeFilterFindsFourInEachLanguage`（简、繁、英三种语言下四条的 id 和别名）、`SettingsMenuUatTest.theLanguageRowGoesBackToTheHomePage`（搜「界面语言」点了回到已有的首页，不多一层）；设备上不单跑：闪由 `SearchHighlightTest` 管，搜索二期合入后的设备轮次里顺带看一次。
+- **预期**：结果依次是「笔画筛选」（下面写「通用输入 › 所有输入法 › 在键上划 · 选项」）、「笔画筛选方式」、「笔画筛选灵敏度」、「首页至少几个单字」（写「也叫 笔画筛选」）、「笔画：横、竖、撇、点、折」（写「上滑或下滑的命令 · 也叫 笔画筛选」），共五条（0.7.3 起多了笔画筛选方式）。点第一条打开通用输入，「在键上划」那一行闪一下；没有自动弹出选择框。
+- **JVM**：`SettingsMenuUatTest.searchingAChoiceOpensItsSetting`（五条的标题、顺序和第二行；点第一条打开通用输入、指着在键上划、没有对话框）、`SettingsIndexTest.strokeFilterFindsFiveInEachLanguage`（简、繁、英三种语言下五条的 id 和别名）、`SettingsMenuUatTest.theLanguageRowGoesBackToTheHomePage`（搜「界面语言」点了回到已有的首页，不多一层）；设备上不单跑：闪由 `SearchHighlightTest` 管，搜索二期合入后的设备轮次里顺带看一次。
 
 ### ST-157 [P1] 搜按键命令：打开按键字符和快捷键，提示怎么选
 - **前提**：B0-设置。
@@ -427,8 +427,8 @@
 ### ST-159 [P2] 繁体、英文界面也搜得到选项
 - **前提**：B0-设置，界面语言先后改成繁体中文、English。
 - **操作**：繁体下搜「筆畫篩選」，英文下搜「stroke filter」。
-- **预期**：两种语言都是四条，顺序同 ST-156：繁体第一条「筆畫篩選」（在鍵上劃的選項）；英文第一条「Stroke filter」（Drawing on keys 的选项），第二条「Stroke filter sensitivity」。
-- **JVM**：`SettingsMenuUatTest.strokeFilterFindsTheSameFourInTraditionalChinese`、`strokeFilterFindsTheSameFourInEnglish`，`SettingsIndexTest.strokeFilterFindsFourInEachLanguage`；设备上不跑。
+- **预期**：两种语言都是五条，顺序同 ST-156：繁体第一条「筆畫篩選」（在鍵上劃的選項）；英文第一条「Stroke filter」（Drawing on keys 的选项），第二条「Stroke filter sensitivity」。
+- **JVM**：`SettingsMenuUatTest.strokeFilterFindsTheSameFiveInTraditionalChinese`、`strokeFilterFindsTheSameFiveInEnglish`，`SettingsIndexTest.strokeFilterFindsFiveInEachLanguage`；设备上不跑。
 
 ### ST-165 [P1] 搜一块键盘、一个按钮：打开按键字符和快捷键，换到那块键盘，闪一下
 - **前提**：B0-设置。
@@ -1826,6 +1826,13 @@
 - **操作**：设置 → **外观** → **大小与样式**；键盘高度选 **很高**，两侧边距选 **窄**，底部边距选 **多**，按键圆角选 **大圆角**；编码行选 **输入框里（实验性）**，在问的框里点 **取消**；退出再进来；都改回 **跟随主题**。
 - **预期**：三个大小默认是 **跟随主题**，底部边距没有「贴底」；选输入框里先弹出说明，取消后仍是 **浮在键盘上方**；退出再进来还是选的档位。
 - **iOS**：`ios/tools/sim-test.sh` 的 testLookPage。
+
+### ST-352 [P1] 笔画筛选方式什么时候出现；备份恢复带着它
+- **前提**：B0-设置。
+- **操作**：打开 **通用输入**，**在键上划** 是「关」时看；改成 **笔画筛选** 再看，把 **笔画筛选方式** 选「逐字（每字一笔）」；改回「关」；照 ST-120 把九键 3 的上滑设成「笔画：撇」再看。然后 **备份全部**，把 **笔画筛选方式** 改回「首字笔顺」，从刚才的备份恢复。
+- **预期**：「关」时没有 **笔画筛选方式**；选了笔画筛选、或有键的滑动设成了笔画时，它和 **首页至少几个单字** 一起出现。恢复后 **笔画筛选方式** 又是「逐字」。
+- **JVM**：`InputMethodSettingsScreenTest.theStrokeRowsAreThereWhileStrokesAreDrawn`（显示条件）；它存在引擎的设置文件里（`EngineOptionsTest` 的 ini），备份恢复同 PR-10。
+- **设备**：手工。
 
 ### ST-340 [P1] iOS：按键音音色和音量，键盘动效、禁用动画、宠物可以站到键盘上面
 - **前提**：B0，iOS；选用测试主题 `fx-corner`（带按键音、宠物和按键动效，见 MN-62）。

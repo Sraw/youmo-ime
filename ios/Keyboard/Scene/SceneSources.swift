@@ -30,12 +30,16 @@ final class SceneSources {
             if read[file] == nil { read[file] = text(file) }
             layouts[board] = read[file].map { SceneLayout(layout: $0, fragments: fragments) }
         }
-        for (board, file) in [("Emoji", "emoji"), ("Emoticon", "emoticon"), ("EmojiSearch", "emoji-search"), ("Expanded", "expanded-side")] {
+        for (board, file) in [("Emoji", "emoji"), ("Emoticon", "emoticon"), ("EmojiSearch", "emoji-search")] {
             guard let t = text(file) else { continue }
-            layouts[board] = SceneLayout(layout: panelLayout(board: board, text: t, backspaceTop: false), fragments: [:])
+            layouts[board] = SceneLayout(layout: panelLayout(board: board, text: t, backspaceTop: false, bar: ""), fragments: [:])
         }
-        layouts["ExpandedTop"] = text("expanded-side").map {
-            SceneLayout(layout: panelLayout(board: "Expanded", text: $0, backspaceTop: true), fragments: [:])
+        // the expanded page with its bar of filters under it, and without where the input method has none (English)
+        let bar = text("expanded-bottom") ?? ""
+        for (name, top) in [("Expanded", false), ("ExpandedTop", true)] {
+            guard let t = text("expanded-side") else { continue }
+            layouts[name] = SceneLayout(layout: panelLayout(board: "Expanded", text: t, backspaceTop: top, bar: bar), fragments: [:])
+            layouts[name + "Plain"] = SceneLayout(layout: panelLayout(board: "Expanded", text: t, backspaceTop: top, bar: ""), fragments: [:])
         }
         self.layouts = layouts
         icons = bundle.url(forResource: "youmo-engine-icons", withExtension: "json")

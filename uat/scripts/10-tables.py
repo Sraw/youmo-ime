@@ -32,6 +32,51 @@ def tbl01(d):
     return f"「{t}」"
 
 
+def bar_key(d, desc):
+    n = d.screen().find(desc=desc, where="ime")
+    if n is None:
+        raise Blocked(f"展开候选底栏上没有「{desc}」")
+    d.tap(n.c)
+    time.sleep(0.8)
+
+
+def expand(d):
+    d.tap(d.screen().find(desc="展开候选词列表", where="ime").c)
+    time.sleep(0.8)
+
+
+@case("TBL-93", base="B0-五笔", mutates="learn")
+def tbl93(d):
+    """单 on, the code full: the next key commits 单's first and the next code lists all"""
+    d.type("wqv")
+    typed = words(d.cands())
+    expand(d)
+    bar_key(d, "只列单字：关")
+    lone = words(d.cands())
+    check(lone and len(lone[0]) == 1 and lone[0] != typed[0], f"全 {typed[:4]}，单 {lone[:4]}")
+    d.tap(d.screen().find(desc="隐藏候选词列表", where="ime").c)
+    time.sleep(0.6)
+    d.type("a")
+    t, p = d.field_text(), d.preedit()
+    check(t == lone[0] and p == "a", f"点 a 后框里「{t}」（单的第一个「{lone[0]}」），编码行「{p}」")
+    expand(d)
+    check(d.screen().find(desc="只列单字：关", where="ime") is not None, "下一码底栏不是「全」")
+    return f"全 {typed[0]}，单 {lone[0]} → a 上屏「{t}」"
+
+
+@case("TBL-94", base="B0-五笔", mutates="learn")
+def tbl94(d):
+    """a table's bar: 全, the five strokes, ×; no 调/笔"""
+    d.type("wqv")
+    d.cands()
+    expand(d)
+    s = d.screen()
+    has = [desc for desc in ("只列单字：关", "横", "折", "清空声调和笔画") if s.find(desc=desc, where="ime")]
+    tones = [desc for desc in ("按声调筛选，点按改按笔画", "按笔画筛选，点按改按声调", "一声") if s.find(desc=desc, where="ime")]
+    check(len(has) == 4 and not tones, f"底栏有 {has}，调/声调 {tones}")
+    return f"底栏 {has}"
+
+
 def offer(d, want, note):
     """the notice strip's offer after the pause: its words, shot"""
     s = d.wait(lambda x: x if x.find(text="记住：", where="all") else None, timeout=5, step=0.2,

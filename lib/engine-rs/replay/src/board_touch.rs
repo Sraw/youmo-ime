@@ -5,7 +5,7 @@
 use youmo_board::board_touch::{Action, BoardTouch, Cell, Event, Ink, Out, Pointer, Port, Trace};
 use youmo_board::glide::Ways;
 use youmo_board::handwriting::{InkPad, Read, Stroke, Writes, offered};
-use youmo_board::page_stroke::{Draws, hint_shows};
+use youmo_board::page_stroke::Draws;
 
 use crate::golden::words;
 
@@ -350,8 +350,7 @@ pub(crate) fn draws(lines: &[&str]) -> Vec<String> {
             touch_exploring: on(9),
         };
         let writing = writes.on();
-        let draws = Draws { chosen: on(0), address: on(2), composing: on(3), filters: on(5), text_pack: on(6), writes };
-        let hint = hint_shows(draws.on(), f[10].parse().unwrap());
-        format!("{} {} {} {writing} {hint}", draws.keys(), draws.on(), offered(f[11], on(1)))
+        let draws = Draws { chosen: on(0), address: on(2), composing: on(3), filters: on(5), writes };
+        format!("{} {} {writing}", draws.keys(), offered(f[11], on(1)))
     })
 }

@@ -91,6 +91,10 @@ internal object SceneEnvJson {
         bool("tableLookUp", i.tableLookUp)
         opt("pad", i.pad)
         bool("underBackspaceOnTop", i.underBackspaceOnTop)
+        bool("filterTones", i.filterTones)
+        bool("filterKinds", i.filterKinds)
+        bool("filterSingles", i.filterSingles)
+        bool("filterStrokes", i.filterStrokes)
     }
 
     private fun StringBuilder.texts(env: Env) = obj {

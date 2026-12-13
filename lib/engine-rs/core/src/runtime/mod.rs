@@ -109,6 +109,12 @@ pub mod im {
         name == PINYIN || name == SHUANGPIN || keyed(name)
     }
 
+    /// Whether 展开候选's bar filters [name]'s candidates: every Chinese one, its tones only where
+    /// [filters_by_strokes] (it reads the pinyin typed).
+    pub fn filters_candidates(name: &str) -> bool {
+        writes_on_keys(name)
+    }
+
     /// `writesOnKeys`: every Chinese one.
     pub fn writes_on_keys(name: &str) -> bool {
         !name.is_empty() && name != ENGLISH
@@ -149,6 +155,11 @@ pub trait EngineSession: Session {
 
     /// The made handwriting's `ended` and `latestPiece`, None where none is made.
     fn pieces(&self) -> Option<(i32, i32)> {
+        None
+    }
+
+    /// 展开候选's bar: [act] done by the filter round the session; None where none filters (English).
+    fn filter(&mut self, _act: crate::stroke::FilterAct) -> Option<Snapshot> {
         None
     }
 }

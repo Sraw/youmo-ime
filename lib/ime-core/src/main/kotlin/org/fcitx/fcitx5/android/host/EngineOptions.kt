@@ -67,6 +67,7 @@ class EngineOptions {
     private val englishSuggest = Option(EngineSettings.ENGLISH_SUGGEST, Flag, TRUE)
     private val candidateReading = Option(EngineSettings.CANDIDATE_READING, Names(ReadingStyle.entries.map { it.key }), ReadingStyle.OFF.key)
     private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(StrokeFilter.SINGLES_RANGE), StrokeFilter.SINGLES.toString())
+    private val strokeMode = Option(EngineSettings.STROKE_MODE, Names(listOf(EngineSettings.STROKE_HEAD, EngineSettings.STROKE_PER_CHAR)), EngineSettings.STROKE_HEAD)
     private val shuangpinKeysShown = Option(EngineSettings.SHUANGPIN_KEYS_SHOWN, Flag, FALSE)
     private val unpairedSlips = Option(EngineSettings.SHUANGPIN_UNPAIRED_SLIPS, Flag, FALSE)
     private val wubiVersion = Option(EngineSettings.WUBI_VERSION, Names(listOf(EngineSettings.WUBI_86, EngineSettings.WUBI_98)), EngineSettings.WUBI_86)
@@ -94,7 +95,7 @@ class EngineOptions {
     /** In order; the two `ExternalOption`s are never saved. Internal: the schema's test reads what is declared. */
     internal val entries: List<Any> = listOf(
         shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, candidateReading,
-        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips,
+        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode,
     ) + tables.values
 
     private val values = HashMap<String, String>()
@@ -215,6 +216,7 @@ class EngineOptions {
             englishSuggest = suggestsEnglish,
             candidateReading = ReadingStyle.of(values.getValue(candidateReading.key)),
             strokeSingles = values.getValue(strokeSingles.key).toInt(),
+            strokeMode = values.getValue(strokeMode.key),
             wubi98 = values.getValue(wubiVersion.key) == EngineSettings.WUBI_98,
         )
     }
@@ -274,7 +276,7 @@ class EngineOptions {
 
     // EnginePinyinPage and the others
     private fun pageOf(im: String): List<Any>? = when (im) {
-        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, fuzzy)
+        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, fuzzy)
         // 简拼 read, not shown: it greys out unpaired slips
         InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, modelLevel, shuangpinKeysShown, abbreviations, unpairedSlips, fuzzy)
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest)

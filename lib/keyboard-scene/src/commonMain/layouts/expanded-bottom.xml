@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  展开候选底下的一栏（板 expanded-bottom）：从左到右 [全/单]、[调/笔]、四个声调或五个笔画、×。
+  全/单（action:filter-singles）：只列单字或全部，filter-singles 成立时是「单」，按回车键的样子画（高亮）。
+  调/笔（action:filter-kind）：filter-kinds 成立时才有（拼音类输入法）；filter-tones 成立时右边是声调。
+  filter-strokes 成立时有笔画（拼音类、码表；笔画输入法打的就是笔画，只有全/单和 ×）。码表、笔画输入法用空位把 × 顶到最右，全/单和 × 的位置和拼音一样。
+  声调（action:tone-1…4，没有轻声）、笔画（action:stroke-h…z）点一下筛一次，同键盘上画的笔画；×（action:filter-clear）清空声调和笔画。
+  没在打字（联想）时没有可筛的：只有一个空位，一个键也不画。
+  板底不画：栏下面是展开候选的面板色（App 自己画）。
+-->
+<keyboard xmlns="https://youmo-ime/layout/1" id="expanded-bottom" name="展开候选底栏" family="expanded-bottom" columns="8" preview="off" popups="off">
+  <defaults kind="function" width="1"/>
+  <row>
+    <gap width="8" when="!composing"/>
+    <key id="singles" label="全" a11y="a11y_filter_singles_off" send="action:filter-singles" when="composing">
+      <variant when="filter-singles" label="单" kind="enter" a11y="a11y_filter_singles_on"/>
+    </key>
+    <key id="kind" label="笔" a11y="a11y_filter_strokes" send="action:filter-kind" when="composing filter-kinds">
+      <variant when="filter-tones" label="调" a11y="a11y_filter_tones"/>
+    </key>
+    <gap width="1" when="composing filter-strokes !filter-kinds"/>
+    <gap width="6" when="composing !filter-strokes"/>
+    <key id="tone-1" label="ˉ" a11y="a11y_filter_tone_1" send="action:tone-1" width="1.25" when="composing filter-tones"/>
+    <key id="tone-2" label="ˊ" a11y="a11y_filter_tone_2" send="action:tone-2" width="1.25" when="composing filter-tones"/>
+    <key id="tone-3" label="ˇ" a11y="a11y_filter_tone_3" send="action:tone-3" width="1.25" when="composing filter-tones"/>
+    <key id="tone-4" label="ˋ" a11y="a11y_filter_tone_4" send="action:tone-4" width="1.25" when="composing filter-tones"/>
+    <key id="stroke-h" label="一" a11y="a11y_key_stroke_h" send="action:stroke-h" when="composing filter-strokes !filter-tones"/>
+    <key id="stroke-s" label="丨" a11y="a11y_key_stroke_s" send="action:stroke-s" when="composing filter-strokes !filter-tones"/>
+    <key id="stroke-p" label="丿" a11y="a11y_key_stroke_p" send="action:stroke-p" when="composing filter-strokes !filter-tones"/>
+    <key id="stroke-n" label="丶" a11y="a11y_key_stroke_n" send="action:stroke-n" when="composing filter-strokes !filter-tones"/>
+    <key id="stroke-z" label="乛" a11y="a11y_key_stroke_z" send="action:stroke-z" when="composing filter-strokes !filter-tones"/>
+    <key id="clear" label="×" a11y="a11y_filter_clear" send="action:filter-clear" when="composing"/>
+  </row>
+</keyboard>

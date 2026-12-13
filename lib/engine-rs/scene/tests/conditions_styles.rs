@@ -95,6 +95,10 @@ fn flags() {
             i.looking_up = true;
             i.table_look_up = true;
             i.under_backspace_on_top = true;
+            i.filter_tones = true;
+            i.filter_kinds = true;
+            i.filter_singles = true;
+            i.filter_strokes = true;
         }),
         ..env.clone()
     };

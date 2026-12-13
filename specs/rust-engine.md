@@ -89,7 +89,9 @@ What stays on each platform:
   words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`; `TableSession` with its pinyin
   lookup `PinyinLookUp`, remembered words `SavedPhrases` and the offers to remember them `TableWordOffers`), `stroke` (`Strokes`, `StrokeIndex`,
   `StrokeWords`, `StrokeFinder`, `StrokeFilter`; the sessions `StrokeSession`, `StrokeLookup` over another
-  session and `StrokeFilterSession`, the Kotlin `StrokeFilter` as a session; `session_dump`), `phrase` (`Chaizi`, `ShuangpinParts`, `KeyedParts`,
+  session and `StrokeFilterSession`, the Kotlin `StrokeFilter` as a session, past it the 展开候选 bar's filters, Rust's
+  alone and so outside parity: tones, lone characters of the first syllable, 逐字 strokes (`StrokeMode`), and a table's
+  and 笔画's candidates wrapped in it with no stroke keys of their own (`FilterAct`, typist's `filter:` keys); `session_dump`), `phrase` (`Chaizi`, `ShuangpinParts`, `KeyedParts`,
   `CustomPhrases`, `PhraseBook`, `TextVariables` with the clock passed in, `CommonWords`, `CommonWordBook`,
   `EmojiData`, `EmojiCandidates`, `AsideCandidates`), `reading` (`ReadingTable`, `ToneMark` with the few
   compositions pinyin needs in place of Java's `Normalizer`, `Zhuyin`, `CharReadings`, `CandidateReadings`,

@@ -148,7 +148,7 @@ pub const LAYOUT_TARGETS: [&str; 3] = ["Text", "Number", "Symbol"];
 pub const BASE_VERSION: &str = "0.6.0";
 
 /// Features newer than [BASE_VERSION] and the first app reading each: the maker writes the newest used as `min-app`.
-pub const FEATURES: [(&str, &str); 12] = [
+pub const FEATURES: [(&str, &str); 13] = [
     ("meta", "0.6.1"),
     ("based-on", "0.6.1"),
     ("pads", "0.6.1"),
@@ -164,10 +164,12 @@ pub const FEATURES: [(&str, &str); 12] = [
     ("backspace-top", "0.7.0"),
     // an older app refuses the family
     ("zhuyin", "0.7.3"),
+    // the bar's flags and actions: an older app reads neither the board nor them
+    ("expanded-bottom", "0.7.3"),
 ];
 
 /// Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it).
-pub const KEYS: [&str; 39] = [
+pub const KEYS: [&str; 40] = [
     // errors
     "read",
     "newer",
@@ -209,6 +211,7 @@ pub const KEYS: [&str; 39] = [
     "split-scaled",
     "scroll-tight",
     "backspace-top",
+    "expanded-bottom",
 ];
 
 pub const MAX_ID: usize = 32;
@@ -309,6 +312,9 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
     warnings.extend(scaled_rows::find(layout, &fragments, &all));
     if layout.family != EXPANDED_SIDE && uses_flag(layout, BACKSPACE_TOP) {
         warnings.push(found(0, "backspace-top", &[]));
+    }
+    if layout.family != EXPANDED_BOTTOM && uses_bar(layout) {
+        warnings.push(found(0, "expanded-bottom", &[]));
     }
     if strict {
         warnings.extend(gap_looks(source));
@@ -520,7 +526,19 @@ pub fn features(layout: &Layout) -> Vec<&'static str> {
     if ZHUYIN_FAMILIES.contains(&layout.family.as_str()) && layout.based_on.is_some() {
         out.push("zhuyin");
     }
+    if layout.family == EXPANDED_BOTTOM || uses_bar(layout) {
+        out.push(EXPANDED_BOTTOM);
+    }
     out
+}
+
+/// The bar's flags and actions, which do nothing on another board.
+pub const BAR_FLAGS: [&str; 4] = ["filter-tones", "filter-kinds", "filter-singles", "filter-strokes"];
+pub const BAR_ACTIONS: [&str; 3] = ["action:filter-singles", "action:filter-kind", "action:filter-clear"];
+
+fn uses_bar(layout: &Layout) -> bool {
+    BAR_FLAGS.iter().any(|f| uses_flag(layout, f))
+        || actions(layout).iter().any(|(_, a)| BAR_ACTIONS.contains(&a.as_str()))
 }
 
 const COMMANDS_063: [&str; 4] = [
@@ -535,6 +553,7 @@ fn uses_flag(layout: &Layout, flag: &str) -> bool {
 }
 
 const EXPANDED_SIDE: &str = "expanded-side";
+const EXPANDED_BOTTOM: &str = "expanded-bottom";
 const BACKSPACE_TOP: &str = "backspace-top";
 
 fn conditions(layout: &Layout) -> Vec<&Condition> {
@@ -1227,6 +1246,9 @@ pub fn scenes(layout: &Layout, ims: &[String], pads: &[String]) -> Vec<Scene> {
     let first = pad_inputs.first().map(|(_, i)| i.clone()).unwrap_or_default();
     // only the side column is ever drawn with it on, and in every form the app draws the column in
     let backspace_top = layout.family == EXPANDED_SIDE && features(layout).contains(&BACKSPACE_TOP);
+    // the bar while typing as the app draws it for each kind of input method: pinyin's tones or strokes with the key
+    // between, either list; a table's strokes; 笔画's none
+    let bar = layout.family == EXPANDED_BOTTOM;
     let mut form = |name: String, at: &dyn Fn(Input) -> Env| {
         out.push(Scene { name: name.clone(), env: at(first.clone()) });
         if backspace_top {
@@ -1234,6 +1256,27 @@ pub fn scenes(layout: &Layout, ims: &[String], pads: &[String]) -> Vec<Scene> {
                 name: format!("{name} backspace-top"),
                 env: at(Input { under_backspace_on_top: true, ..first.clone() }),
             });
+        }
+        if bar {
+            let forms = [
+                ("tones", true, true, true, false),
+                ("strokes", true, true, false, true),
+                ("table", false, true, false, false),
+                ("stroke", false, false, false, true),
+            ];
+            for (n, kinds, strokes, tones, singles) in forms {
+                out.push(Scene {
+                    name: format!("{name} {n}"),
+                    env: at(Input {
+                        composing: true,
+                        filter_kinds: kinds,
+                        filter_strokes: strokes,
+                        filter_tones: tones,
+                        filter_singles: singles,
+                        ..first.clone()
+                    }),
+                });
+            }
         }
     };
     for s in &SCREENS {

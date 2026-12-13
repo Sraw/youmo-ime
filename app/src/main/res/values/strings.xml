@@ -411,7 +411,6 @@
     <string name="redo">Redo</string>
     <string name="status_area">Status area</string>
     <string name="expand_candidates_list">Expand candidates list</string>
-    <string name="stroke_page_hint">Draw strokes here; ↑↓ on the right turn pages</string>
     <string name="hide_candidates_list">Hide candidates list</string>
     <string name="drop_predictions">Close predictions</string>
     <string name="hide_keyboard">Hide keyboard</string>
@@ -480,6 +479,16 @@
     <string name="voice_input">Voice input</string>
     <string name="a11y_candidates_prev_page">Previous candidates</string>
     <string name="a11y_candidates_next_page">More candidates</string>
+    <string name="a11y_filter_singles_off">Single characters only: off</string>
+    <string name="a11y_filter_singles_on">Single characters only: on</string>
+    <string name="a11y_filter_tones">Filter by tone: tap for strokes</string>
+    <string name="a11y_filter_strokes">Filter by stroke: tap for tones</string>
+    <string name="a11y_filter_tone_1">First tone</string>
+    <string name="a11y_filter_tone_2">Second tone</string>
+    <string name="a11y_filter_tone_3">Third tone</string>
+    <string name="a11y_filter_tone_4">Fourth tone</string>
+    <string name="a11y_filter_clear">Clear tones and strokes</string>
+    <string name="expanded_nothing_left">No candidate fits</string>
     <string name="a11y_add_item">Add</string>
     <string name="a11y_copy">Copy</string>
     <string name="long_press_characters">Key characters and shortcuts</string>
@@ -1002,6 +1011,10 @@
     <string name="stroke_lift_low">Low</string>
     <string name="stroke_singles">Single characters on the first page</string>
     <string name="stroke_singles_summary">After a stroke, this many single characters come right after the first candidate</string>
+    <string name="stroke_mode">Stroke filter mode</string>
+    <string name="stroke_mode_summary">Strokes against the first character, or one stroke per character</string>
+    <string name="stroke_mode_head">First character\'s order</string>
+    <string name="stroke_mode_per_char">One per character</string>
     <string name="status_punctuation_chinese">Chinese punctuation</string>
     <string name="status_punctuation_english">English punctuation</string>
     <string name="status_full_width">Full-width</string>
@@ -1925,9 +1938,11 @@
     <string name="layout_board_emoticon">Emoticons</string>
     <string name="layout_board_emoji_search">Emoji search</string>
     <string name="layout_board_expanded_side">Expanded candidates</string>
+    <string name="layout_board_expanded_bottom">Expanded candidates\' bar</string>
     <string name="layout_board_number_row">Number row</string>
     <string name="layout_finding_gap_look">look= and class= of a gap do nothing</string>
     <string name="layout_finding_backspace_top">backspace-top holds only in the expanded candidates\' side column: on this board it is always off</string>
+    <string name="layout_finding_expanded_bottom">filter-… flags and action:filter-… work only on the expanded candidates\' bar: on this board they do nothing</string>
     <string name="layout_finding_full_lacks">The number keyboard lacks %1$s: number fields cannot take it (an amount\'s minus, a decimal point)</string>
     <string name="layout_finding_bottom_left">The bottom left is usually %1$s (as in the app’s)</string>
     <string name="layout_finding_split_scaled">Split, this row has %1$s keys in %2$s, not 9 or 10: it cannot be halved and is scaled instead</string>

@@ -1,10 +1,11 @@
 //! The built-in layouts and themes, the files themselves (as the app's and the page's are).
 
 /// By file name without `.xml`.
-pub const LAYOUTS: [(&str, &str); 16] = [
+pub const LAYOUTS: [(&str, &str); 17] = [
     ("emoji-search", include_str!("../../../keyboard-scene/src/commonMain/layouts/emoji-search.xml")),
     ("emoji", include_str!("../../../keyboard-scene/src/commonMain/layouts/emoji.xml")),
     ("emoticon", include_str!("../../../keyboard-scene/src/commonMain/layouts/emoticon.xml")),
+    ("expanded-bottom", include_str!("../../../keyboard-scene/src/commonMain/layouts/expanded-bottom.xml")),
     ("expanded-side", include_str!("../../../keyboard-scene/src/commonMain/layouts/expanded-side.xml")),
     ("grouped-bottom", include_str!("../../../keyboard-scene/src/commonMain/layouts/grouped-bottom.xml")),
     ("k14", include_str!("../../../keyboard-scene/src/commonMain/layouts/k14.xml")),

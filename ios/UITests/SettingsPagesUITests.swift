@@ -90,6 +90,7 @@ extension TypingUITests {
         choose("key_drawing", "笔画筛选")
         XCTAssertTrue(row("stroke_lift").waitForExistence(timeout: 5))
         XCTAssertTrue(row("StrokeSingles").exists)
+        XCTAssertTrue(row("StrokeMode").exists)
         step("95-key-drawing")
         choose("key_drawing", "关")
         XCTAssertFalse(row("stroke_lift").waitForExistence(timeout: 2))

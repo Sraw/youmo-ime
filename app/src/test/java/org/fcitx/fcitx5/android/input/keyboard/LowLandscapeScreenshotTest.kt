@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -51,6 +52,7 @@ class LowLandscapeScreenshotTest {
     fun close() {
         FakeRecognizer.uninstall()
         VoiceStyle.haptics = haptics
+        EngineState.reset()
     }
 
     private fun dp(v: Int) = (v * RuntimeEnvironment.getApplication().resources.displayMetrics.density).roundToInt()
@@ -64,6 +66,8 @@ class LowLandscapeScreenshotTest {
             advance(100)
         },
         "expanded" to {
+            // typing, as the engine would say: the bar's keys drawn
+            EngineState.filterState.value = EngineState.FilterState(typing = true)
             api.candidates = Array(60) { CandidateWord("", "字$it", "") }
             emit(HostEvent.Candidates(60, api.candidates.toList()))
             tap(described(service.getString(R.string.expand_candidates_list)))

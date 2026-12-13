@@ -4,7 +4,7 @@
 //! The Chinese words of the drawn keys for a platform without Android's resources: what [crate::a11y_tree]'s `string` answers.
 
 /// By the name a layout gives (`a11y_…`), with the app's string of the same words (values-zh-rCN).
-const WORDS: [(&str, &str, &str); 24] = [
+const WORDS: [(&str, &str, &str); 33] = [
     ("a11y_key_shift", "a11y_key_shift", "大小写"),
     ("a11y_key_backspace", "a11y_key_backspace", "退格"),
     ("a11y_candidates_prev_page", "a11y_candidates_prev_page", "上一页候选词"),
@@ -29,6 +29,15 @@ const WORDS: [(&str, &str, &str); 24] = [
     ("a11y_key_stroke_comma", "a11y_key_stroke_comma", "顿号"),
     ("a11y_key_stroke_clear", "a11y_key_stroke_clear", "重输"),
     ("a11y_key_enter", "a11y_key_enter", "回车"),
+    ("a11y_filter_singles_off", "a11y_filter_singles_off", "只列单字：关"),
+    ("a11y_filter_singles_on", "a11y_filter_singles_on", "只列单字：开"),
+    ("a11y_filter_tones", "a11y_filter_tones", "按声调筛选，点按改按笔画"),
+    ("a11y_filter_strokes", "a11y_filter_strokes", "按笔画筛选，点按改按声调"),
+    ("a11y_filter_tone_1", "a11y_filter_tone_1", "一声"),
+    ("a11y_filter_tone_2", "a11y_filter_tone_2", "二声"),
+    ("a11y_filter_tone_3", "a11y_filter_tone_3", "三声"),
+    ("a11y_filter_tone_4", "a11y_filter_tone_4", "四声"),
+    ("a11y_filter_clear", "a11y_filter_clear", "清空声调和笔画"),
 ];
 
 /// A lock key's are its board's: the number pad's (NumberKeyboard) and the panels' (PickerLayout).

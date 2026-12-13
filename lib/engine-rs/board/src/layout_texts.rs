@@ -48,12 +48,13 @@ const FINDINGS: [(&str, &str, &str); 34] = [
     ("bottom-left", "", "左下角通常是 %1（和 App 自带的一样）"),
 ];
 
-const MORE_FINDINGS: [(&str, &str, &str); 5] = [
+const MORE_FINDINGS: [(&str, &str, &str); 6] = [
     ("gap-look", "", "空位（gap）的 look=、class= 不起作用"),
     ("backspace-top", "", "backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立"),
     ("pad-letters", "", "键「%1」打出的是字母：数字输入框多半不收字母"),
     ("split-scaled", "", "分体时这一行在「%2」有 %1 个键，不是 9 或 10 个，分不成左右两半，只能整行缩小"),
     ("scroll-tight", "", "滑动列太挤：一项不到 20 dp，减少 show= 或加宽"),
+    ("expanded-bottom", "", "filter-… 开关和 action:filter-… 只在展开候选底栏起作用，这块键盘上没用"),
 ];
 
 const NO_BASE: &str = "缺 based-on：从哪块内置键盘改来";
@@ -76,7 +77,7 @@ const LACKS: [(&str, &str); 15] = [
     ("symbol-grid", "没有符号格子的位置：没有符号可选"),
 ];
 
-const BOARDS: [(&str, &str); 15] = [
+const BOARDS: [(&str, &str); 16] = [
     ("qwerty", "全键盘"),
     ("k14", "14 键"),
     ("k18", "18 键"),
@@ -92,6 +93,7 @@ const BOARDS: [(&str, &str); 15] = [
     ("emoji-search", "表情搜索"),
     ("expanded-side", "展开候选"),
     ("number-row", "数字行"),
+    ("expanded-bottom", "展开候选底栏"),
 ];
 
 /// What a keyboard that has not all of Android's lacks: [LACKS]' other words for it.

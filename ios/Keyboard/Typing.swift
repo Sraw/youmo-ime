@@ -43,6 +43,8 @@ final class Typing {
         var quick = false
         /// Its ＋添加 was picked.
         var addPhrase = false
+        /// 展开候选's bar: lone characters only listed, as the engine has it.
+        var singlesOnly = false
 
         static let empty = Shown()
 
@@ -75,6 +77,7 @@ final class Typing {
             aux = r.aux
             quick = r.quickPhrase
             addPhrase = r.addPhrase
+            singlesOnly = r.singlesOnly
         }
     }
 

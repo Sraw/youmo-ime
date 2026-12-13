@@ -9,11 +9,11 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     var moved: () -> Void = {}
     var fetch: (_ from: Int, _ count: Int) -> [String] = { _, _ in [] }
     private(set) var open = false
-    /// 笔画筛选's strokes drawn on the list.
-    let strokes = StrokePage()
 
     private let layout = SpanLayout()
     private let list: UICollectionView
+    // filtered all away, the page stays for the bar or ⌫ to take the filter back: said so, not a blank page
+    private let nothing = UILabel()
     private var items: [String] = []
     // each item's width, measured once: a batch more measures its own alone
     private var ems: [Float] = []
@@ -36,12 +36,14 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         list.dataSource = self
         list.delegate = self
         list.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(press(_:))))
-        list.addGestureRecognizer(strokes)
-        strokes.pressed = { [weak self] _ in self?.downGeneration = self?.generation ?? 0 }
-        strokes.tapped = { [weak self] at in
-            guard let self, self.generation == self.downGeneration, let i = self.list.indexPathForItem(at: at) else { return }
-            self.picked(self.from + i.item, self.items[i.item])
-        }
+        nothing.text = "没有符合的候选"
+        nothing.textAlignment = .center
+        nothing.isHidden = true
+        list.backgroundView = nothing
+    }
+
+    func nothingLeft(_ shown: Bool) {
+        nothing.isHidden = !shown
     }
 
     var states: [String: [String]] {
@@ -75,8 +77,8 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         let columns = Int(expandedColumns(landscape: landscape))
         guard list.frame != frame || self.look != look || columns != layout.columns else { return list }
         self.look = look
-        strokes.trailColor = look.color("accentKey", .tintColor)
         list.backgroundColor = look.color("bar", .secondarySystemBackground)
+        nothing.textColor = look.color("text", .secondaryLabel)
         list.frame = frame
         layout.columns = columns
         span()
@@ -138,8 +140,15 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         return c
     }
 
+    // asked as the finger comes down
+    func collectionView(_ v: UICollectionView, shouldHighlightItemAt at: IndexPath) -> Bool {
+        downGeneration = generation
+        return true
+    }
+
     func collectionView(_ v: UICollectionView, didSelectItemAt at: IndexPath) {
         v.deselectItem(at: at, animated: false)
+        guard generation == downGeneration else { return }
         picked(from + at.item, items[at.item])
     }
 

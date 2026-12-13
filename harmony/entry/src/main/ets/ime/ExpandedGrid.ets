@@ -5,7 +5,6 @@ import { piecesWidth, ReadPiece } from './Readings';
 import { CANDIDATES, CandidateCell, CandidateState, DIVIDER_INSET, Measure, ShownWord } from './CandidateBar';
 import { PANEL_ROOM } from './PanelRoom';
 import { css } from './scene/ScenePainter';
-import { STROKE_PAGE, StrokePageState, TRAIL_ALPHA, TRAIL_WIDTH } from './StrokePage';
 import { Typing } from './Typing';
 
 const BATCH = 60;
@@ -115,13 +114,12 @@ export struct ExpandedGrid {
   @Param moved: () => void = () => {};
   @Local s: CandidateState = CANDIDATES;
   @Local g: GridState = GRID;
-  @Local sp: StrokePageState = STROKE_PAGE;
 
   @Builder
   cell(p: Place) {
     CandidateCell({
       word: p.word, look: this.s.look!.plain, high: this.s.row?.height ?? 0, family: this.family(this.s.look!.plain.font),
-      held: this.held, picks: () => !this.sp.stroked
+      held: this.held
     })
     if (p.divided && this.s.look?.divider !== undefined) {
       Column()
@@ -135,31 +133,9 @@ export struct ExpandedGrid {
   build() {
     Stack() {
       this.list()
-      if (this.sp.trail.length >= 4 && this.s.look !== undefined) {
-        Polyline()
-          .points(this.trailPoints())
-          .width('100%')
-          .height('100%')
-          .fillOpacity(0)
-          .stroke(css(this.s.look.plain.color))
-          .strokeOpacity(TRAIL_ALPHA / 0xFF)
-          .strokeWidth(TRAIL_WIDTH)
-          .strokeLineCap(LineCapStyle.Round)
-          .strokeLineJoin(LineJoinStyle.Round)
-          .hitTestBehavior(HitTestMode.None)
-      }
     }
     .width('100%')
     .height('100%')
-  }
-
-  private trailPoints(): [number, number][] {
-    const t = this.sp.trail;
-    const points: [number, number][] = [];
-    for (let i = 0; i + 1 < t.length; i += 2) {
-      points.push([t[i], t[i + 1]]);
-    }
-    return points;
   }
 
   @Builder
@@ -193,8 +169,5 @@ export struct ExpandedGrid {
       this.moved();
     })
     .onDidScroll(() => this.moved())
-    // the side's ↑↓ page it then
-    .enableScrollInteraction(!this.sp.draws)
-    .onTouch((e: TouchEvent) => this.sp.touch(e))
   }
 }

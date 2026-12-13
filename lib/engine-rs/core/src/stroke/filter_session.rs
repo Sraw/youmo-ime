@@ -4,7 +4,7 @@
 //! `StrokeFilter` as a session: 笔画筛选 over another input method's session.
 
 use super::Strokes;
-use super::filter::{CandidateSource, StrokeFilter};
+use super::filter::{CandidateSource, StrokeFilter, TONES};
 use crate::learn::Commit;
 use crate::reading::WordReading;
 use crate::session::{Action, BlockScope, Choice, HandedBack, Offers, Pager, Session, Snapshot, Why};
@@ -13,6 +13,16 @@ use crate::text::{Text, u16s};
 /// `StrokeFilter.SEPARATOR`: between the session's preedit and the strokes drawn.
 pub const SEPARATOR: u16 = b' ' as u16;
 
+/// What 展开候选's bar asks of the filter: a stroke (`h s p n z`) or tone (1–4) to filter by too, lone characters
+/// only or not, or every stroke and tone dropped.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FilterAct {
+    Stroke(u16),
+    Tone(i32),
+    Singles(bool),
+    Clear,
+}
+
 /// `StrokeFilter`, the session: while [session] shows something typed, each stroke drawn ([Action::Stroke]) keeps
 /// its candidates as [StrokeFilter] lists them. Backspace takes the last stroke back; a pick, or a key ending the
 /// input, goes to [session] with the strokes' first candidate; any other action drops the strokes and is
@@ -20,6 +30,8 @@ pub const SEPARATOR: u16 = b' ' as u16;
 pub struct StrokeFilterSession<'s, 'a, S: Session> {
     pub session: S,
     filter: Option<StrokeFilter<'s, 'a>>,
+    // [Action::Stroke] is the filter's; else the session's own (笔画 types by it), and only the bar's filter
+    key_strokes: bool,
     // the source's candidates as asked, by their place: the kept ones' hints
     choices: Vec<Choice>,
     // what [session] showed last: what is filtered, and shown again as the last stroke goes
@@ -41,6 +53,10 @@ impl<S: Session> CandidateSource for Source<'_, S> {
         self.choices.extend(got);
         texts
     }
+
+    fn reading_of(&mut self, index: usize) -> Option<Vec<WordReading>> {
+        self.session.reading_of(index as i32)
+    }
 }
 
 // one kept: its place in [session]'s list, and the choice it was
@@ -59,7 +75,48 @@ fn typing(s: &Snapshot) -> bool {
 
 impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
     pub fn new(session: S, filter: Option<StrokeFilter<'s, 'a>>, page_size: usize) -> Self {
-        StrokeFilterSession { session, filter, choices: Vec::new(), under: None, pager: Pager::new(page_size as i32) }
+        StrokeFilterSession {
+            session,
+            filter,
+            key_strokes: true,
+            choices: Vec::new(),
+            under: None,
+            pager: Pager::new(page_size as i32),
+        }
+    }
+
+    /// [Action::Stroke] left to the session: only [FilterAct::Stroke] filters by strokes.
+    pub fn without_key_strokes(mut self) -> Self {
+        self.key_strokes = false;
+        self
+    }
+
+    /// 展开候选's bar: nothing while nothing is typed, nor without a filter (no strokes' data).
+    pub fn filter_act(&mut self, act: FilterAct) -> Snapshot {
+        let s = self.filtered_by(act);
+        self.told(s)
+    }
+
+    fn filtered_by(&mut self, act: FilterAct) -> Snapshot {
+        let typed = self.under.as_ref().is_some_and(typing);
+        let Some(f) = self.filter.as_mut().filter(|_| typed) else { return self.unchanged() };
+        match act {
+            FilterAct::Stroke(c) if Strokes::KEYS.contains(&c) => f.stroke(c),
+            FilterAct::Tone(t) if TONES.contains(&t) => f.tone(t),
+            FilterAct::Singles(on) => f.set_singles_only(on),
+            FilterAct::Clear => f.end(),
+            _ => return self.unchanged(),
+        }
+        if self.filtering() {
+            return self.refilter(false);
+        }
+        self.end();
+        self.unchanged()
+    }
+
+    /// Whether only lone characters are listed now.
+    pub fn singles_only(&self) -> bool {
+        self.filter.as_ref().is_some_and(|f| f.singles_only())
     }
 
     /// `filtering`: strokes are drawn.
@@ -80,14 +137,30 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
     }
 
     fn shown(&mut self, s: Snapshot) -> Snapshot {
+        // lone characters only lasts as long as the input: what is typed next starts with every candidate, after a
+        // commit too (a table's 顶字 commits and types on in one snapshot)
+        if (!typing(&s) || !s.commit.is_empty())
+            && let Some(f) = self.filter.as_mut()
+        {
+            f.set_singles_only(false);
+        }
         self.under = Some(s.clone());
         s
+    }
+
+    // [s] as the filter lists it while lone characters only stays on, what [s] wrote kept
+    fn listed(&mut self, s: Snapshot) -> Snapshot {
+        let s = self.shown(s);
+        if !self.filtering() {
+            return s;
+        }
+        Snapshot { commit: s.commit, delete_before: s.delete_before, ..self.refilter(false) }
     }
 
     fn stroke(&mut self, c: u16) -> Snapshot {
         // nothing typed: no stroke to filter by, as the keyboard draws none then
         let typed = self.under.as_ref().is_some_and(typing);
-        if !typed || !Strokes::KEYS.contains(&c) || self.filter.is_none() {
+        if !typed || !Strokes::KEYS.contains(&c) || !self.filter.as_ref().is_some_and(StrokeFilter::has_strokes) {
             return self.unchanged();
         }
         self.filter.as_mut().expect("a filter").stroke(c);
@@ -95,6 +168,10 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
     }
 
     fn erase(&mut self) -> Snapshot {
+        // only lone characters on: backspace is the session's, as with nothing chosen
+        if !self.filter.as_ref().is_some_and(|f| f.chose()) {
+            return self.passed(&Action::Backspace);
+        }
         if let Some(f) = self.filter.as_mut() {
             f.erase();
         }
@@ -108,7 +185,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
     fn passed(&mut self, action: &Action) -> Snapshot {
         self.end();
         let s = self.session.apply(action);
-        self.shown(s)
+        self.listed(s)
     }
 
     // a key ending [session]'s input commits the strokes' first candidate, then goes on; one reading only the start
@@ -134,7 +211,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         };
         self.end();
         let s = self.session.apply(&Action::Pick(k));
-        self.shown(s)
+        self.listed(s)
     }
 
     fn pressed(&mut self, index: i32, action: impl FnOnce(i32) -> Action) -> Snapshot {
@@ -190,6 +267,43 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         self.snapshot()
     }
 
+    fn applied(&mut self, action: &Action) -> Snapshot {
+        if let Action::Stroke(c) = action
+            && self.key_strokes
+        {
+            return self.stroke(*c);
+        }
+        if !self.filtering() {
+            let s = self.session.apply(action);
+            return self.shown(s);
+        }
+        match action {
+            Action::Backspace => self.erase(),
+            Action::Select(i) => {
+                let at = self.pager.at(*i);
+                if at >= 0 { self.pick(at) } else { self.snapshot() }
+            }
+            Action::Pick(i) => self.pick(*i),
+            Action::Forget(i) => self.pressed(*i, Action::Forget),
+            Action::Pin(i) => self.pressed(*i, Action::Pin),
+            Action::Unpin(i) => self.pressed(*i, Action::Unpin),
+            Action::Demote { index, on } => {
+                let on = *on;
+                self.pressed(*index, |index| Action::Demote { index, on })
+            }
+            Action::Block(i) => self.pressed(*i, Action::Block),
+            Action::NextPage => self.turn(self.pager.page() + 1),
+            Action::PreviousPage => self.turn(self.pager.page() - 1),
+            // the filtered list's first, not the one [session] would take from its own list
+            Action::Key { char, .. } if self.session.ends_input(*char) || self.session.tops(*char) => self.left(action),
+            _ => self.passed(action),
+        }
+    }
+
+    fn told(&self, s: Snapshot) -> Snapshot {
+        Snapshot { singles_only: self.singles_only(), ..s }
+    }
+
     fn end(&mut self) {
         if let Some(f) = self.filter.as_mut() {
             f.end();
@@ -210,8 +324,11 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         let shown: Vec<Kept> = (from..from + size).filter_map(|i| self.kept_at(i)).collect();
         let hints: Vec<Text> = shown.iter().map(|k| k.choice.hint.clone()).collect();
         let mut preedit = s.preedit.clone();
-        preedit.push(SEPARATOR);
-        preedit.extend(u16s(&Strokes::shown(self.filter.as_ref().map_or(&[][..], |f| f.drawn()))));
+        let chosen = self.filter.as_ref().map(|f| f.shown()).unwrap_or_default();
+        if !chosen.is_empty() {
+            preedit.push(SEPARATOR);
+            preedit.extend(u16s(&chosen));
+        }
         let has_next = self.has(from + size);
         let mut out = Snapshot::new(
             Text::new(),
@@ -238,33 +355,8 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
 
 impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
     fn apply(&mut self, action: &Action) -> Snapshot {
-        if let Action::Stroke(c) = action {
-            return self.stroke(*c);
-        }
-        if !self.filtering() {
-            let s = self.session.apply(action);
-            return self.shown(s);
-        }
-        match action {
-            Action::Backspace => self.erase(),
-            Action::Select(i) => {
-                let at = self.pager.at(*i);
-                if at >= 0 { self.pick(at) } else { self.snapshot() }
-            }
-            Action::Pick(i) => self.pick(*i),
-            Action::Forget(i) => self.pressed(*i, Action::Forget),
-            Action::Pin(i) => self.pressed(*i, Action::Pin),
-            Action::Unpin(i) => self.pressed(*i, Action::Unpin),
-            Action::Demote { index, on } => {
-                let on = *on;
-                self.pressed(*index, |index| Action::Demote { index, on })
-            }
-            Action::Block(i) => self.pressed(*i, Action::Block),
-            Action::NextPage => self.turn(self.pager.page() + 1),
-            Action::PreviousPage => self.turn(self.pager.page() - 1),
-            Action::Key { char, .. } if self.session.ends_input(*char) => self.left(action),
-            _ => self.passed(action),
-        }
+        let s = self.applied(action);
+        self.told(s)
     }
 
     fn reads(&self, c: u16) -> bool {
@@ -336,7 +428,8 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
 
     fn reread(&mut self) -> Option<Snapshot> {
         let s = self.session.reread()?;
-        Some(if self.filtering() { self.after(s) } else { self.shown(s) })
+        let s = if self.filtering() { self.after(s) } else { self.shown(s) };
+        Some(self.told(s))
     }
 
     fn rereads(&self) -> bool {
@@ -345,6 +438,9 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
 
     fn passed_on(&mut self) {
         self.end();
+        if let Some(f) = self.filter.as_mut() {
+            f.set_singles_only(false);
+        }
         self.session.passed_on();
     }
 

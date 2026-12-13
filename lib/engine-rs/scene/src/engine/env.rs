@@ -145,6 +145,10 @@ impl Env {
             "shifted" => self.shift != Shift::None,
             "caps-lock" => self.shift == Shift::Lock,
             "backspace-top" => i.under_backspace_on_top,
+            "filter-tones" => i.filter_tones,
+            "filter-kinds" => i.filter_kinds,
+            "filter-singles" => i.filter_singles,
+            "filter-strokes" => i.filter_strokes,
             _ => false,
         }
     }
@@ -200,6 +204,14 @@ pub struct Input {
     pub looking_up: bool,
     pub pad: Option<String>,
     pub under_backspace_on_top: bool,
+    /// 展开候选's bar: its tones shown, not its strokes.
+    pub filter_tones: bool,
+    /// 展开候选's bar: tones and strokes both, so the key between them.
+    pub filter_kinds: bool,
+    /// 展开候选's bar: lone characters only.
+    pub filter_singles: bool,
+    /// 展开候选's bar has strokes: not 笔画's, whose strokes are what is typed.
+    pub filter_strokes: bool,
 }
 
 impl Default for Input {
@@ -221,6 +233,10 @@ impl Default for Input {
             looking_up: false,
             pad: None,
             under_backspace_on_top: false,
+            filter_tones: false,
+            filter_kinds: false,
+            filter_singles: false,
+            filter_strokes: false,
         }
     }
 }

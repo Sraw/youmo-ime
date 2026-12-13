@@ -12,7 +12,6 @@ import android.graphics.drawable.shapes.RectShape
 import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.View
-import android.view.accessibility.AccessibilityManager
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.recyclerview.widget.GridLayoutManager
@@ -23,10 +22,15 @@ import androidx.transition.Transition
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.KeySym
+import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.daemon.launchOnReady
-import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
@@ -46,18 +50,14 @@ import org.fcitx.fcitx5.android.input.dependency.imeScope
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.inputView
 import org.fcitx.fcitx5.android.input.dependency.theme
-import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
 import org.fcitx.fcitx5.android.input.keyboard.CommonKeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
-import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
-import org.fcitx.fcitx5.android.input.keyboard.PageStrokeTouch
 import org.fcitx.fcitx5.android.input.motion.Motion
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
-import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.utils.interpolator
 import org.fcitx.fcitx5.android.utils.motionSettings
 import org.mechdancer.dependency.manager.must
@@ -69,6 +69,9 @@ class GridExpandedCandidateWindow :
     InputWindow.SimpleInputWindow<GridExpandedCandidateWindow>(), InputBroadcastReceiver {
 
     companion object {
+        private const val TONE = "tone-"
+        private const val STROKE = "stroke-"
+
         /** More where the window is 横屏, a wide one upright too. */
         fun spanCount(context: Context): Int = RustBar.columns(KeyboardArea.landscape(context))
     }
@@ -121,7 +124,10 @@ class GridExpandedCandidateWindow :
 
     override fun onCreateView(): View {
         adapter.bar = barLook
-        candidateLayout = ExpandedCandidateLayout(context, theme, barLook).apply {
+        val filters = RustBar.filterBar(fcitx.runImmediately { inputMethodEntryCached }.uniqueName)
+        val textSp = ThemeManager.prefs.candidateTextSize.getValue()
+        val row = context.dp(RustBar.heightDp(textSp, ReadingStyle.OFF, barLook.heightPercent))
+        candidateLayout = ExpandedCandidateLayout(context, theme, barLook, filters, RustBar.filterBarHeight(row)).apply {
             recyclerView.apply {
                 adapter = this@GridExpandedCandidateWindow.adapter
                 layoutManager = this@GridExpandedCandidateWindow.layoutManager
@@ -132,38 +138,40 @@ class GridExpandedCandidateWindow :
                         embeddedKeyboard.showPages(up = firstFullyVisible() > 0, down = lastFullyVisible() < count - 1)
                     }
                 })
-                draws = ::drawsStrokes
-                lift = { context.dp(prefs.keyboard.strokeLift.getValue().dp) }
-                longPressMillis = { prefs.keyboard.longPressDelay.getValue().toLong() }
-                stroked = { commonKeyActionListener.listener.onKeyAction(KeyAction.SymAction.stroke(it), KeyActionListener.Source.Keyboard) }
             }
+            filterBar?.tapped = ::filterTapped
             // ⌫ where the keyboard it opens over has it: on top for 九键
             embeddedKeyboard.underBackspaceOnTop = (windowManager.getEssentialWindow(KeyboardWindow) as KeyboardWindow).backspaceOnTop()
         }
+        showFilters()
         return candidateLayout
     }
 
-    // read as a finger comes down: the setting first, so a page of one who never chose it reads nothing more
-    private fun drawsStrokes(): Boolean {
-        if (prefs.keyboard.keyDrawing.getValue() != KeyDrawing.StrokeFilter) return false
-        val (entry, panel) = fcitx.runImmediately { inputMethodEntryCached to inputPanelCached }
-        val im = entry.uniqueName
-        val handwriting = prefs.internal.handwritingOpen.getValue()
-        return PageStrokeTouch.Draws().apply {
-            chosen = true
-            password = service.inPasswordField
-            address = service.inAddressField
-            composing = !preeditEmptyState.isEmpty
-            tempMode = panel.auxUp.isNotEmpty()
-            this.im = im
-            // the keyboard under the page draws none (注音's): the page none either
-            filters = (windowManager.getEssentialWindow(KeyboardWindow) as KeyboardWindow).filtersStrokes()
-            handwritingOpen = handwriting
-            textPack = PackStore.ready(PackKind.TEXT)
-            // asked only if it writes: a keyboard of one who never writes makes no recognizer
-            recognizerLoadable = handwriting && HandwritingRecognition.shared.loadable
-            exploring = context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
-        }.on
+    private val tonesShown: Boolean get() = prefs.internal.expandedFilterKind.getValue() != AppPrefs.FILTER_STROKE
+
+    private fun showFilters() {
+        val f = EngineState.filter.value
+        candidateLayout.filterBar?.show(f.typing, f.singles, tonesShown)
+    }
+
+    // each to the engine as a key of the host's own: the filter is the session's
+    private fun filterTapped(id: String) {
+        val code = when {
+            // drawn as the engine answers: a tap it does not take changes nothing
+            id == "singles" -> if (EngineState.filter.value.singles) Keyboard.FILTER_SINGLES_OFF else Keyboard.FILTER_SINGLES_ON
+            id == "kind" -> {
+                prefs.internal.expandedFilterKind.setValue(if (tonesShown) AppPrefs.FILTER_STROKE else AppPrefs.FILTER_TONE)
+                null
+            }
+            id == "clear" -> Keyboard.FILTER_CLEAR
+            id.startsWith(TONE) -> id.removePrefix(TONE).toIntOrNull()?.let { Keyboard.FILTER_TONES.elementAtOrNull(it - 1) }
+            id.startsWith(STROKE) -> Strokes.KEYS.indexOf(id.removePrefix(STROKE).singleOrNull() ?: ' ').takeIf { it >= 0 }
+                ?.let { Keyboard.FILTER_STROKES.first + it }
+            else -> null
+        }
+        showFilters()
+        code ?: return
+        commonKeyActionListener.listener.onKeyAction(KeyAction.SymAction(KeySym(UNICODE + code)), KeyActionListener.Source.Keyboard)
     }
 
     private val keyActionListener = KeyActionListener { it, source ->
@@ -198,6 +206,7 @@ class GridExpandedCandidateWindow :
     }
 
     private var offsetJob: Job? = null
+    private var filterJob: Job? = null
 
     private val candidatesPager by lazy {
         Pager(
@@ -235,24 +244,17 @@ class GridExpandedCandidateWindow :
 
     override fun onAttached() {
         bar.expandButton.attached()
-        // above the keyboard for the hint's own 2 s; counted only once said. Not over a notice with 撤销, which it
-        // would lapse, the act then standing untaken: said at a later opening instead
-        val shown = prefs.internal.strokePageHintShown
-        if (PageStrokeTouch.Hint.shows(drawsStrokes(), shown.getValue()) && !inputView.holdsUndo &&
-            inputView.say(context.getString(R.string.stroke_page_hint), ms = PageStrokeTouch.Hint.MILLIS)
-        ) {
-            shown.setValue(shown.getValue() + 1)
-        }
         candidateLayout.embeddedKeyboard.also {
             it.onReturnDrawableUpdate(returnKeyDrawable.appearance)
             it.keyActionListener = keyActionListener
         }
         offsetJob = imeScope.launch {
             horizontalCandidate.expandedCandidateOffset.collect {
-                // strokes drawn here, pinyin typed still (filtered all away): the page stays, its ⌫ takes the stroke back
-                if (it <= 0 && (preeditEmptyState.isEmpty || !drawsStrokes())) {
+                // filtered all away, pinyin typed still: the page stays, its bar or ⌫ takes the filter back
+                if (it <= 0 && (preeditEmptyState.isEmpty || candidateLayout.filterBar == null)) {
                     windowManager.attachWindow(KeyboardWindow)
                 } else {
+                    candidateLayout.showNothingLeft(it <= 0)
                     candidateLayout.resetPosition()
                     adapter.lead = horizontalCandidate.adapter.lead
                     adapter.refreshWithOffset(max(it, 0))
@@ -264,6 +266,7 @@ class GridExpandedCandidateWindow :
                 adapter.submitData(it)
             }
         }
+        filterJob = imeScope.launch { EngineState.filter.collect { showFilters() } }
     }
 
     fun bindCandidateUiViewHolder(holder: CandidateViewHolder) {
@@ -285,6 +288,7 @@ class GridExpandedCandidateWindow :
         bar.expandButton.detached(empty = horizontalCandidate.adapter.total == adapter.offset)
         candidatesSubmitJob?.cancel()
         offsetJob?.cancel()
+        filterJob?.cancel()
         candidateLayout.embeddedKeyboard.keyActionListener = null
     }
 

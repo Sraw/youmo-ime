@@ -7,7 +7,7 @@
 use super::{EngineSession, im};
 use crate::pinyin::{CHAIZI, NineKeyLetters, ZhuyinKeys};
 use crate::session::{Action, Context, Snapshot};
-use crate::stroke::{StrokeKeys, Strokes};
+use crate::stroke::{FilterAct, StrokeKeys, Strokes};
 use crate::text::Text;
 
 /// `EngineEvent`: the androidengine addon's events, numbered as androidengine_public.h.
@@ -90,6 +90,16 @@ pub const LOOKUP: i32 = 0xF0104;
 pub const REMEMBER: i32 = 0xF0105;
 /// `STROKES`: a stroke drawn while composing (笔画筛选).
 pub const STROKES: Codes = Codes(0xF0110, 0xF0110 + Strokes::KEYS.len() as i32);
+/// 展开候选's bar: a stroke to filter by (笔画 too, where [STROKES] are typed), in [`Strokes::KEYS`]' order.
+pub const FILTER_STROKES: Codes = Codes(0xF0120, 0xF0120 + Strokes::KEYS.len() as i32);
+/// 展开候选's bar: a tone to filter by, 1–4.
+pub const FILTER_TONES: Codes = Codes(0xF0128, 0xF012C);
+/// 展开候选's bar: lone characters only.
+pub const FILTER_SINGLES_ON: i32 = 0xF012C;
+/// 展开候选's bar: every candidate again.
+pub const FILTER_SINGLES_OFF: i32 = 0xF012D;
+/// 展开候选's bar's ×: the strokes and tones dropped.
+pub const FILTER_CLEAR: i32 = 0xF012E;
 /// `NINE_DIGITS`: English's nine keys.
 pub const NINE_DIGITS: Codes = Codes(0xF0040, 0xF0040 + 2 * DIGITS);
 /// `NINE_LETTERS`: a letter a nine key's long press pins into English's word.
@@ -164,6 +174,29 @@ pub fn pinyin_nine_key(digit: u16) -> i32 {
 /// `strokeKey`.
 pub fn stroke_key(stroke: u16) -> i32 {
     STROKES.0 + Strokes::KEYS.iter().position(|&k| k == stroke).expect("a stroke") as i32
+}
+
+/// The bar's [act] as a key.
+pub fn filter_key(act: FilterAct) -> i32 {
+    match act {
+        FilterAct::Stroke(c) => FILTER_STROKES.0 + Strokes::KEYS.iter().position(|&k| k == c).expect("a stroke") as i32,
+        FilterAct::Tone(t) => FILTER_TONES.0 + t - 1,
+        FilterAct::Singles(true) => FILTER_SINGLES_ON,
+        FilterAct::Singles(false) => FILTER_SINGLES_OFF,
+        FilterAct::Clear => FILTER_CLEAR,
+    }
+}
+
+/// The bar's act [c] is, None for another key.
+pub fn filter_act(c: i32) -> Option<FilterAct> {
+    Some(match c {
+        _ if FILTER_STROKES.has(c) => FilterAct::Stroke(Strokes::KEYS[(c - FILTER_STROKES.0) as usize]),
+        _ if FILTER_TONES.has(c) => FilterAct::Tone(c - FILTER_TONES.0 + 1),
+        FILTER_SINGLES_ON => FilterAct::Singles(true),
+        FILTER_SINGLES_OFF => FilterAct::Singles(false),
+        FILTER_CLEAR => FilterAct::Clear,
+        _ => return None,
+    })
 }
 
 /// `chaiziSession`: the session [code_point] of [CHAIZI_U] is for.
@@ -388,6 +421,11 @@ impl Keyboard {
             AGAIN => s.reread().unwrap_or_else(|| self.again(true)),
             _ if STROKES.has(c) => {
                 Snapshot { handled: true, ..s.apply(&Action::Stroke(Strokes::KEYS[(c - STROKES.0) as usize])) }
+            }
+            _ if let Some(act) = filter_act(c) => {
+                // none filters here (English): what was shown stays
+                let shown = s.filter(act).unwrap_or_else(|| self.shown.clone());
+                Snapshot { handled: true, commit: Text::new(), delete_before: 0, ..shown }
             }
             LOOKUP => s.apply(&Action::LookUp),
             REMEMBER => match payload {

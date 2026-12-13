@@ -71,6 +71,7 @@ class BuiltInLayouts(private val context: Context) : LayoutSource {
             "emoticon" to R.raw.scene_layout_emoticon,
             "emoji-search" to R.raw.scene_layout_emoji_search,
             "expanded-side" to R.raw.scene_layout_expanded_side,
+            "expanded-bottom" to R.raw.scene_layout_expanded_bottom,
             "number-row" to R.raw.scene_layout_number_row,
         )
     }

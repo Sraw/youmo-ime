@@ -85,6 +85,10 @@ fn input(i: &Input, d: &Input) -> String {
         ("tableLookUp", bool(i.table_look_up, d.table_look_up)),
         ("pad", s(&i.pad, &d.pad)),
         ("underBackspaceOnTop", bool(i.under_backspace_on_top, d.under_backspace_on_top)),
+        ("filterTones", bool(i.filter_tones, d.filter_tones)),
+        ("filterKinds", bool(i.filter_kinds, d.filter_kinds)),
+        ("filterSingles", bool(i.filter_singles, d.filter_singles)),
+        ("filterStrokes", bool(i.filter_strokes, d.filter_strokes)),
     ])
 }
 
@@ -282,7 +286,7 @@ fn the_shots_are_written_for_the_library() {
     assert_eq!(["]", "}"], lines[lines.len() - 2..]);
     let drawn = shots::drawn();
     let shot_lines = &lines[2..split - 1];
-    assert_eq!(79, shot_lines.len());
+    assert_eq!(84, shot_lines.len());
     // Shots.all is the forms' few and every states', looks' and shapes' shot, in Shots.drawn's order
     let mut at = 0;
     for (i, line) in shot_lines.iter().enumerate() {
@@ -363,6 +367,10 @@ fn an_environment_with_every_member_reads_back_as_itself() {
         table_look_up: true,
         pad: Some("full".into()),
         under_backspace_on_top: true,
+        filter_tones: true,
+        filter_kinds: true,
+        filter_singles: true,
+        filter_strokes: true,
     };
     e.shift = Shift::Lock;
     e.texts = Texts {

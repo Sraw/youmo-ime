@@ -154,7 +154,7 @@ class RustEngineConversionsTest {
         val s = EngineSettings(
             shuangpin = EngineSettings.XIAOHE, fuzzy = setOf(Fuzzy.Z_ZH), modelLevel = ModelLevel.MEDIUM, pageSize = 5,
             tables = mapOf("wubi" to TableSettings(autoSelect = true, keyLabels = KeyLabels.ROOTS)), ownKeys = listOf("ab"),
-            candidateReading = ReadingStyle.ZHUYIN, strokeSingles = 3, wubi98 = true,
+            candidateReading = ReadingStyle.ZHUYIN, strokeSingles = 3, strokeMode = EngineSettings.STROKE_PER_CHAR, wubi98 = true,
         )
         val rs = rsSettings(s)
         assertEquals(listOf("Z_ZH"), rs.fuzzy)
@@ -162,6 +162,7 @@ class RustEngineConversionsTest {
         assertEquals("ZHUYIN", rs.candidateReading)
         assertEquals(RsTableSettings(true, null, null, "Roots", null), rs.tables["wubi"])
         assertEquals(listOf(EngineSettings.XIAOHE, 5, 3, true, listOf("ab")), listOf(rs.shuangpin, rs.pageSize, rs.strokeSingles, rs.wubi98, rs.ownKeys))
+        assertEquals(EngineSettings.STROKE_PER_CHAR, rs.strokeMode)
     }
 
     @Test
@@ -169,7 +170,7 @@ class RustEngineConversionsTest {
         val base = EngineSettings(
             shuangpin = EngineSettings.XIAOHE, fuzzy = setOf(Fuzzy.Z_ZH, Fuzzy.IN_ING), modelLevel = ModelLevel.LOW, pageSize = 7,
             tables = mapOf("wubi" to TableSettings(autoSelect = true, keyLabels = KeyLabels.ROOTS), "zhengma" to TableSettings(hint = false)),
-            ownKeys = listOf("qw", "er"), candidateReading = ReadingStyle.PINYIN, strokeSingles = 2, wubi98 = true, typos = false,
+            ownKeys = listOf("qw", "er"), candidateReading = ReadingStyle.PINYIN, strokeSingles = 2, strokeMode = EngineSettings.STROKE_PER_CHAR, wubi98 = true, typos = false,
         )
         val nines = listOf(
             NineKeyLetters.STANDARD, NineKeyLetters.G14, NineKeyLetters.G18, NineKeyLetters.NINE_SP, ZhuyinKeys.NINE, ZhuyinKeys.DACHEN,

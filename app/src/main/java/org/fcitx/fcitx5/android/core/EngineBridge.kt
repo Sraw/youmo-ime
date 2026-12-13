@@ -484,6 +484,7 @@ class EngineBridge {
     internal fun answer(im: String, call: () -> Snapshot): Snapshot? {
         if (im in unloadable) {
             EngineState.syllablesState.value = EngineState.SyllableState(im)
+            EngineState.filterState.value = EngineState.FilterState()
             return null
         }
         return try {
@@ -502,6 +503,8 @@ class EngineBridge {
     private fun follow(im: String, s: Snapshot) {
         // every answer, not only while typing: the 14 keys handing back to 全拼 answer with none, which clears what they offered
         EngineState.syllablesState.value = EngineState.SyllableState(im, s.preedit.isNotEmpty(), s.syllables, s.syllablesId, s.syllablesSaid)
+        // Kotlin's engine, the tests' oracle, has no bar to filter by
+        EngineState.filterState.value = EngineState.FilterState(s.preedit.isNotEmpty() && !s.predicting)
         if (im == InputMethodCatalog.ENGLISH) EngineState.englishTypingState.value = s.preedit.isNotEmpty() && !s.predicting
         // an answer not theirs is no reason to make them
         made?.let { e -> followed(im) { e } }
@@ -512,6 +515,7 @@ class EngineBridge {
         unloadable.told(a.im, a.failure)
         if (a.failed) return failedEvent(a.im)
         EngineState.syllablesState.value = EngineState.SyllableState(a.im, a.typing, a.syllables, a.syllablesId, a.syllablesSaid)
+        EngineState.filterState.value = EngineState.FilterState(a.typing && !a.predicting, a.singlesOnly)
         if (a.im == InputMethodCatalog.ENGLISH) EngineState.englishTypingState.value = a.typing && !a.predicting
         made?.let { e -> followed(a.im) { e } }
     }
@@ -521,6 +525,7 @@ class EngineBridge {
         if (im == InputMethodCatalog.ENGLISH) EngineState.englishTypingState.value = false
         // a tap would send an id the engine drops
         EngineState.syllablesState.value = EngineState.SyllableState(im)
+        EngineState.filterState.value = EngineState.FilterState()
     }
 
     /**

@@ -157,7 +157,7 @@ internal fun rsSettings(s: EngineSettings) = RsSettings(
     latinWords = s.latinWords, abbreviations = s.abbreviations,
     tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.offerWords) },
     nineKeys = rsNineKeys(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest,
-    candidateReading = s.candidateReading.name, strokeSingles = s.strokeSingles, wubi98 = s.wubi98,
+    candidateReading = s.candidateReading.name, strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, wubi98 = s.wubi98,
 )
 
 internal fun nineKeysOf(k: RsNineKeys): NineKeyLetters = when (k) {
@@ -183,7 +183,8 @@ internal fun settingsOf(s: RsSettings) = EngineSettings(
         TableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.let { k -> KeyLabels.entries.first { it.key == k } }, t.offerWords)
     },
     nineKeys = nineKeysOf(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest,
-    candidateReading = ReadingStyle.valueOf(s.candidateReading), strokeSingles = s.strokeSingles, wubi98 = s.wubi98,
+    candidateReading = ReadingStyle.valueOf(s.candidateReading), strokeSingles = s.strokeSingles, strokeMode = s.strokeMode,
+    wubi98 = s.wubi98,
 )
 
 // ---- learning

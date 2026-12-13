@@ -400,7 +400,7 @@ pub trait Facts {
 impl Condition {
     pub const VALUED: [&'static str; 9] =
         ["ime", "scheme", "scheme-types", "table", "table-extra", "field", "action", "split-side", "pad"];
-    pub const FLAGS: [&'static str; 15] = [
+    pub const FLAGS: [&'static str; 19] = [
         "roots",
         "compact",
         "landscape",
@@ -416,6 +416,10 @@ impl Condition {
         "shifted",
         "caps-lock",
         "backspace-top",
+        "filter-tones",
+        "filter-kinds",
+        "filter-singles",
+        "filter-strokes",
     ];
 
     pub fn holds(&self, facts: &dyn Facts) -> bool {

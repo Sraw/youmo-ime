@@ -348,6 +348,7 @@ final class SceneView: UIView {
             let firsts = "abcdefghijklmnopqrstuvwxyz".compactMap { lists["full/\($0)"].flatMap(Self.first) }
             input["tableExtra"] = tableExtra(keys: table?.keys ?? "", corners: firsts, labelled: labelled)
         }
+        input.merge(panels?.input ?? [:]) { _, panel in panel }
         let roots = Dictionary(uniqueKeysWithValues: (table?.labels ?? [:]).map { ("root:\($0.key)", $0.value) })
         var env: [String: Any] = [
             "width": Double(bounds.width * s), "height": Double(bounds.height * s), "density": Double(s), "dark": source.dark,

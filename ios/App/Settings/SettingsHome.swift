@@ -81,6 +81,8 @@ enum SettingTexts {
                         look: .plain(names: [("High", "高"), ("Medium", "中"), ("Low", "低")])),
             SettingItem(id: "StrokeSingles", title: "首页至少几个单字", summary: "画笔画后，紧跟在第一个候选后面放几个单字",
                         look: .levels([(0, "关")] + (1...5).map { (Int64($0), "\($0)") })),
+            SettingItem(id: "StrokeMode", title: "笔画筛选方式", summary: "画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔",
+                        look: .plain(names: [("Head", "首字笔顺"), ("PerChar", "逐字（每字一笔）")])),
             SettingItem(id: "auto_pairs", title: "括号和引号成对输入，光标停在中间"),
             SettingItem(id: "calculation_replaces_sum", title: "点算式结果时替换整个算式"),
             SettingItem(id: "addresses", title: "网址和邮箱", summary: "网址框、邮箱框里候选栏给的建议",

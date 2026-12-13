@@ -121,6 +121,10 @@ fn input(mut m: Members) -> R<Input> {
         table_look_up: m.bool("tableLookUp", d.table_look_up)?,
         pad: m.nullable_string("pad", d.pad.clone())?,
         under_backspace_on_top: m.bool("underBackspaceOnTop", d.under_backspace_on_top)?,
+        filter_tones: m.bool("filterTones", d.filter_tones)?,
+        filter_kinds: m.bool("filterKinds", d.filter_kinds)?,
+        filter_singles: m.bool("filterSingles", d.filter_singles)?,
+        filter_strokes: m.bool("filterStrokes", d.filter_strokes)?,
     };
     m.done()?;
     Ok(i)

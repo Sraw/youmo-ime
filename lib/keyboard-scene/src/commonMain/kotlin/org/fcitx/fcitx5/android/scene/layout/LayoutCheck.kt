@@ -103,6 +103,8 @@ object LayoutCheck {
         "backspace-top" to "0.7.0",
         // an older app refuses the family
         "zhuyin" to "0.7.3",
+        // the bar's flags and actions: an older app reads neither the board nor them
+        "expanded-bottom" to "0.7.3",
     )
 
     /** Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it). */
@@ -113,7 +115,7 @@ object LayoutCheck {
         "name-no-slash", "name-prefix", "groups", "hidden-chars", "command",
         // warnings
         "lacks", "blank", "pad-letters", "no-way", "narrow", "commits", "theme-blank", "unnamed", "held", "held-letters", "held-popups", "gap-look", "pad-lacks", "bottom-left",
-        "split-scaled", "scroll-tight", "backspace-top",
+        "split-scaled", "scroll-tight", "backspace-top", "expanded-bottom",
     )
 
     const val MAX_ID = 32
@@ -158,7 +160,7 @@ object LayoutCheck {
         shown.padLacks.forEach { warnings += it }
         warnings += shown.tight
         warnings += ScaledRows.find(layout, fragments, scenes(layout, ims, pads))
-        if (layout.family != EXPANDED_SIDE && usesFlag(layout, BACKSPACE_TOP)) warnings += Finding(0, "backspace-top")
+        warnings += BoardOnly.findings(layout, ::usesFlag, actions(layout).map { it.second })
         if (strict) {
             gapLooks(source).forEach { warnings += it }
             shown.bottomLeft?.let { warnings += it }
@@ -237,13 +239,14 @@ object LayoutCheck {
         val ids = layout.parts.filterIsInstance<Row>().flatMap { r -> r.cells.filter { c -> c.id != null } }.groupBy { it.id }
         if (ids.values.any { cells -> cells.size > 1 && cells.any { it.condition == null } }) add("row-when")
         // an older app fails the whole board on a flag it does not know, whichever board it is
-        for (flag in listOf("table-lookup", BACKSPACE_TOP)) if (usesFlag(layout, flag)) add(flag)
+        for (flag in listOf("table-lookup", BoardOnly.BACKSPACE_TOP)) if (usesFlag(layout, flag)) add(flag)
         // an older app reads the name as nothing: a dead key, no refusal
         if (actions(layout).any { it.second in COMMANDS_063 }) add("commands-063")
         if (ownCells(layout).any { it is Slot && it.kind == LayoutReader.SCROLL }) add("scroll")
         if (layout.family == "number" && actions(layout).any { it.second == "panel-lock" }) add("number-lock")
         // a user's (a .theme's own stand in for the app's, which any app reads)
         if (layout.family in ZHUYIN_FAMILIES && layout.basedOn != null) add("zhuyin")
+        if (layout.family == BoardOnly.EXPANDED_BOTTOM || BoardOnly.usesBar(layout, ::usesFlag, actions(layout).map { it.second })) add(BoardOnly.EXPANDED_BOTTOM)
     }
 
     private val COMMANDS_063 = setOf(
@@ -252,8 +255,6 @@ object LayoutCheck {
 
     private fun usesFlag(layout: Layout, flag: String): Boolean = conditions(layout).any { c -> c.anyOf.any { g -> g.any { it.name == flag } } }
 
-    private const val EXPANDED_SIDE = "expanded-side"
-    private const val BACKSPACE_TOP = "backspace-top"
 
     private fun conditions(layout: Layout): List<Condition> = layout.parts.flatMap { p ->
         when (p) {
@@ -618,11 +619,10 @@ object LayoutCheck {
         val splits = if (layout.onSplit == OnSplit.Split) listOf(false, true) else listOf(false)
         val padInputs = pads.map { it to Input(pad = it) }
         val first = padInputs.firstOrNull()?.second ?: Input()
-        // only the side column is ever drawn with it on, and in every form the app draws the column in
-        val backspaceTop = layout.family == EXPANDED_SIDE && BACKSPACE_TOP in features(layout)
+        val forms = BoardOnly.forms(layout.family, BoardOnly.BACKSPACE_TOP in features(layout), first)
         fun form(name: String, at: (Input) -> Env) {
             out += Scene(name, at(first))
-            if (backspaceTop) out += Scene("$name backspace-top", at(first.copy(underBackspaceOnTop = true)))
+            for ((suffix, input) in forms) out += Scene("$name $suffix", at(input))
         }
         for (s in SCREENS) for (compact in listOf(false, true)) for (split in splits) {
             val name = "${s.widthDp}dp" + (if (s.turned) " turned" else "") + (if (compact) " compact" else "") + (if (split) " split" else "")

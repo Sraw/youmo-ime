@@ -33,7 +33,6 @@ mod menu_door;
 mod methods_door;
 mod nine_letters_door;
 mod offers_door;
-mod page_stroke_door;
 mod pages_door;
 mod panels_door;
 mod pet_door;
@@ -85,6 +84,8 @@ pub struct KeyReply {
     pub quick_phrase: bool,
     /// Its ＋添加 was picked.
     pub add_phrase: bool,
+    /// 展开候选's bar: lone characters only, as the engine lists them.
+    pub singles_only: bool,
 }
 
 impl From<Reply> for KeyReply {
@@ -109,6 +110,7 @@ impl From<Reply> for KeyReply {
             aux: r.aux,
             quick_phrase: r.quick_phrase,
             add_phrase: r.add_phrase,
+            singles_only: r.singles_only,
         }
     }
 }

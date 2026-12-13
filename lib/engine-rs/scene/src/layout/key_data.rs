@@ -12,7 +12,7 @@ use std::sync::OnceLock;
 pub const HELD: [&str; 4] = ["long-press", "swipe-up", "swipe-down", "double-tap"];
 /// Where one is still read as a pack's board (the web page), it is read as a user's layout is.
 pub const LISTED: [&str; 6] = ["qwerty", "k14", "k18", "nine", "number", "symbols"];
-pub const ORDER: [&str; 14] = [
+pub const ORDER: [&str; 15] = [
     "qwerty",
     "k18",
     "k14",
@@ -27,6 +27,7 @@ pub const ORDER: [&str; 14] = [
     "emoji-search",
     "expanded-side",
     "number-row",
+    "expanded-bottom",
 ];
 const NUMBER: &str = "number";
 const LOOK_UP: &str = "code:U+F0104";

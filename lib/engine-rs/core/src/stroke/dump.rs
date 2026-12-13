@@ -164,7 +164,7 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
     fn filter(&self, line: &str, out: &mut String) -> Result<(), String> {
         let (drawn, list) = line.split_once('\t').ok_or_else(|| format!("no candidates: {line}"))?;
         let mut source = Listed(list.split(' ').filter(|t| !t.is_empty()).map(utf16).collect());
-        let mut filter = StrokeFilter::new(self.parts.strokes, self.orders(), self.look_ahead, self.singles);
+        let mut filter = StrokeFilter::new(Some(self.parts.strokes), self.orders(), self.look_ahead, self.singles);
         utf16(drawn).into_iter().for_each(|c| filter.stroke(c));
         let mut shown = Vec::new();
         while let Some((_, text)) = filter.kept_at(&mut source, shown.len()) {

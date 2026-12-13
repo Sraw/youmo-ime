@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 // one check for the app's import and the layout maker's page, run alike on the JVM and JS (the reports' snapshot below)
 class LayoutCheckTest {
     private val boards = listOf(
-        "emoji-search", "emoji", "emoticon", "expanded-side", "k14", "k18", "nine", "number-row", "number",
+        "emoji-search", "emoji", "emoticon", "expanded-bottom", "expanded-side", "k14", "k18", "nine", "number-row", "number",
         "qwerty", "symbols", "zhuyin-nine", "zhuyin",
     )
     private val sources = LayoutCheck.Sources(boards.associateWith { testData("$it.xml") }, mapOf("grouped-bottom" to testData("grouped-bottom.xml")))
@@ -312,6 +312,8 @@ class LayoutCheckTest {
             // a user's 注音 board; a .theme's own (no based-on) any app reads
             "zhuyin" to own("zhuyin"),
             "zhuyin nine" to own("zhuyin-nine"),
+            "expanded-bottom" to testData("expanded-bottom.xml"),
+            "expanded-bottom action" to withRow("<key id=\"fc\" kind=\"function\" label=\"×\" send=\"action:filter-clear\"/>"),
         )
         // lacks is the check's (whatABoardLacksIsToldOnceAndTaken), not the reader's
         assertEquals(LayoutCheck.FEATURES.keys - "lacks", samples.keys.map { it.substringBefore(' ') }.toSet())
@@ -321,7 +323,7 @@ class LayoutCheckTest {
             assertTrue(feature in LayoutCheck.features(layout), feature)
             assertEquals(LayoutCheck.FEATURES.getValue(feature), LayoutCheck.minApp(layout), feature)
         }
-        for (id in boards - "qwerty" - "number" - "expanded-side") assertEquals(LayoutCheck.BASE_VERSION, LayoutCheck.minApp(LayoutReader.layout(testData("$id.xml")).ok()), id)
+        for (id in boards - "qwerty" - "number" - "expanded-side" - "expanded-bottom") assertEquals(LayoutCheck.BASE_VERSION, LayoutCheck.minApp(LayoutReader.layout(testData("$id.xml")).ok()), id)
         val nine = LayoutReader.layout(testData("nine.xml")).ok()
         assertTrue("rows-middle" !in LayoutCheck.features(nine))
     }

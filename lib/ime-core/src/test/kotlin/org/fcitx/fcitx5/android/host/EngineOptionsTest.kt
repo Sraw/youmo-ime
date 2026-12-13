@@ -182,6 +182,14 @@ class EngineOptionsTest {
         assertEquals("Off", EngineOptions().apply { load("CandidateReading=Ruby\n") }["CandidateReading"])
     }
 
+    // 笔画筛选方式: 首字 till set, an unknown value 首字
+    @Test
+    fun strokeModeIsHeadTillSetAndAnUnknownValueIsHead() {
+        assertEquals(EngineSettings.STROKE_HEAD, EngineOptions().toSettings(ModelLevel.HIGH).strokeMode)
+        assertEquals(EngineSettings.STROKE_PER_CHAR, EngineOptions().apply { load("StrokeMode=PerChar\n") }.toSettings(ModelLevel.HIGH).strokeMode)
+        assertEquals(EngineSettings.STROKE_HEAD, EngineOptions().apply { load("StrokeMode=Tail\n") }.toSettings(ModelLevel.HIGH).strokeMode)
+    }
+
     // 首页至少几个单字: 2 till set (a 0.6.0 file has no line), 0 to 5 as stored, anything else 2
     @Test
     fun strokeSinglesAreTwoTillSetAndAValueOutOfRangeIsTwo() {

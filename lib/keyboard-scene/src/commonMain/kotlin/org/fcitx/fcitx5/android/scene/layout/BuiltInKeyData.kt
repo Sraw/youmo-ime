@@ -21,6 +21,7 @@ internal object BuiltInKeyData {
             "emoji" to emoji(),
             "emoji-search" to emojiSearch(),
             "emoticon" to emoticon(),
+            "expanded-bottom" to expandedBottom(),
             "expanded-side" to expandedSide(),
             "k14" to k14(),
             "k18" to k18(),
@@ -99,6 +100,25 @@ internal object BuiltInKeyData {
         unnamed = mapOf(
             "back" to NONE,
             "emoji" to NONE,
+        ),
+    )
+
+    private fun expandedBottom() = Board(
+        popups = false,
+        named = emptyMap(),
+        unnamed = mapOf(
+            "clear" to NONE,
+            "kind" to NONE,
+            "singles" to NONE,
+            "stroke-h" to NONE,
+            "stroke-n" to NONE,
+            "stroke-p" to NONE,
+            "stroke-s" to NONE,
+            "stroke-z" to NONE,
+            "tone-1" to NONE,
+            "tone-2" to NONE,
+            "tone-3" to NONE,
+            "tone-4" to NONE,
         ),
     )
 
