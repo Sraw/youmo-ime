@@ -87,6 +87,8 @@ pub struct EngineSettings {
     /// A layout's own letter groups replacing the 14/18 keys, typed by `PINYIN_KEYS_OWN`.
     pub own_keys: Option<Vec<String>>,
     pub english_suggest: bool,
+    /// 自动加空格: a word picked from the bar, or a corrected one before punctuation, takes a space after it.
+    pub english_auto_space: bool,
     /// 候选词注音.
     pub candidate_reading: ReadingStyle,
     /// 首页单字.
@@ -118,6 +120,7 @@ impl Default for EngineSettings {
             nine_keys: NineKeyLetters::standard().clone(),
             own_keys: None,
             english_suggest: true,
+            english_auto_space: true,
             candidate_reading: ReadingStyle::Off,
             stroke_singles: STROKE_SINGLES,
             stroke_mode: StrokeMode::Head,
@@ -153,6 +156,7 @@ impl PartialEq for EngineSettings {
             && self.nine_keys == o.nine_keys
             && self.own_keys == o.own_keys
             && self.english_suggest == o.english_suggest
+            && self.english_auto_space == o.english_auto_space
             && self.candidate_reading == o.candidate_reading
             && self.stroke_singles == o.stroke_singles
             && self.stroke_mode == o.stroke_mode

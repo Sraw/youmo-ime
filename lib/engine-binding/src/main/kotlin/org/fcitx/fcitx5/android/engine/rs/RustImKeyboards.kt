@@ -120,8 +120,8 @@ object RustImKeyboards {
     fun layoutOf(im: String, chosen: Chosen, scheme: ShuangpinScheme, password: Boolean = false): Layout = shown(im, chosen, scheme, password).layout
 
     /** [ImKeyboards.spellsWords]. */
-    fun spellsWords(predictive: Boolean, suggests: Boolean, password: Boolean, address: Boolean, noSuggestions: Boolean): Boolean =
-        KeyPolicyDoor.ask(SPELLS_WORDS) { flag(predictive).flag(suggests).flag(password).flag(address).flag(noSuggestions) }?.flag() == true
+    fun spellsWords(predictive: Boolean, suggests: Boolean, password: Boolean, address: Boolean): Boolean =
+        KeyPolicyDoor.ask(SPELLS_WORDS) { flag(predictive).flag(suggests).flag(password).flag(address) }?.flag() == true
 
     // policy_door.rs's
     private const val CHOICES = 0
@@ -167,6 +167,13 @@ object RustKeyRules {
     /** [AutoPairs.isPair]. */
     fun isPair(text: String): Boolean = KeyPolicyDoor.ask(PAIRING) { text(text) }?.let { it.flag(); it.flag() } == true
 
+    /**
+     * The TextUtils CAP_MODE_ bits a sentence start is read with under 句首自动大写, the board's `english_field`: none in
+     * a code field (password, URL, email), else [asked] (the text field's CAP flags), sentences where it asks none.
+     */
+    fun capsModes(capabilities: Long, asked: Int): Int = KeyPolicyDoor.ask(CAPS_MODES) { number(capabilities).number(asked) }?.number() ?: 0
+
+    private const val CAPS_MODES = 29
     private const val RESOLVE = 14
     private const val TYPES_AS_IS = 15
     private const val SHIFT_SEPARATES = 16

@@ -270,9 +270,9 @@ object ImKeyboards {
         }
     }
 
-    /** Only where English suggests at all (setting on, not a password, an address or no-suggestions field). */
-    fun spellsWords(predictive: Boolean, suggests: Boolean, password: Boolean, address: Boolean, noSuggestions: Boolean): Boolean =
-        predictive && suggests && !password && !address && !noSuggestions
+    /** Only where English suggests at all (setting on, not a password nor an address field). */
+    fun spellsWords(predictive: Boolean, suggests: Boolean, password: Boolean, address: Boolean): Boolean =
+        predictive && suggests && !password && !address
 
     private const val LETTERS = "letters"
     private const val NINE = "nine"

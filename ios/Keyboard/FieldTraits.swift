@@ -7,7 +7,6 @@ struct FieldTraits: Equatable {
     var keyboard = UIKeyboardType.default
     var returnKey = UIReturnKeyType.default
     var capitals = UITextAutocapitalizationType.none
-    var corrects = true
     var secret: Bool?
 
     init(_ t: UITextInputTraits) {
@@ -15,7 +14,6 @@ struct FieldTraits: Equatable {
         keyboard = t.keyboardType ?? .default
         returnKey = t.returnKeyType ?? .default
         capitals = t.autocapitalizationType ?? .none
-        corrects = t.autocorrectionType != .no && t.spellCheckingType != .no
         secret = t.isSecureTextEntry
     }
 
@@ -27,11 +25,9 @@ struct FieldTraits: Equatable {
         secret == false && !password && ![.username, .oneTimeCode, .creditCardNumber].contains(content)
     }
 
-    /// The capitals a sentence's start wants. Not said is `.sentences` too, which in these fields no one meant.
-    var starts: UITextAutocapitalizationType {
-        let code = password || [.username, .oneTimeCode].contains(content) || kind != "text"
-        return code && capitals == .sentences ? .none : capitals
-    }
+    /// A password, a URL or an email: English suggests, corrects and capitalises nothing there (the board's
+    /// `english_field`); every other field goes by the user's settings.
+    var code: Bool { password || kind != "text" }
 
     /// The scene's and the engine's name for it.
     var kind: String {

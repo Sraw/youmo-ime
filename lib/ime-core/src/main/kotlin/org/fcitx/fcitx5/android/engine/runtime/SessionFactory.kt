@@ -188,6 +188,7 @@ internal class SessionFactory(
                 EnglishSession(
                     data, pageSize = s.pageSize, user = if (learner.useHabits) english.user() else EnglishUser.OFF, nineKeys = s.nineKeys,
                     phrases = EnglishPhrases(phraseBook(), learnClock::calendar), blocks = lexicon.englishBlocks,
+                    autoSpace = s.englishAutoSpace,
                 )
             }
             // 简拼 only where the digits read nothing else: as accurate and faster; glided as full pinyin over the digits'

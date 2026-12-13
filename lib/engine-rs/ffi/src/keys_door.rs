@@ -1,11 +1,13 @@
 //! What a key's long press and swipes type and show, the users' settings of them moved from older versions, a scroll
-//! column's menu, the lines a slide sends and a quick second space (the board crate's `key_resolver`, `key_lists_migration`,
-//! `renamed_keys`, `swipe_slots`, `scroll_list_menu`, `space_cursor`, `double_space`) for Android, over [crate::policy_door].
+//! column's menu, the lines a slide sends, a quick second space and a field's capitals (the board crate's `key_resolver`,
+//! `key_lists_migration`, `renamed_keys`, `swipe_slots`, `scroll_list_menu`, `space_cursor`, `double_space`,
+//! `english_field`) for Android, over [crate::policy_door].
 
 use jni_sys::jint;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 use youmo_board::double_space;
+use youmo_board::auto_caps::CapsMode;
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
 use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
@@ -15,7 +17,7 @@ use youmo_board::scroll_list_store::ScrollListStore;
 use youmo_board::shortcut::{KeyCommand, KeyShortcuts};
 use youmo_board::space_cursor::{self, Line, LineRush};
 use youmo_board::swipe_slots::{Layer, Migrated, SwipeLayers, SwipeSlots};
-use youmo_board::{key_lists_migration, renamed_keys};
+use youmo_board::{english_field, key_lists_migration, renamed_keys};
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::keys::key_defaults::NodeFacts;
 use youmo_scene::keys::scroll_defaults::ScrollItem;
@@ -192,6 +194,10 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             }
             _ => o.maybe(double_space::text_of(&i.text(), i.flag())),
         },
+        31 => {
+            let (code, asked) = (english_field::is_code(i.number()), i.number() as i32);
+            o.number(caps_bits(english_field::caps_mode(code, caps_of(asked))))
+        }
         _ => unreachable!("KeyPolicyDoor's op {op}"),
     }
 }
@@ -295,9 +301,40 @@ pub(crate) fn rushed(rush: &mut LineRush, op: jint, i: &mut In) -> Out {
     }
 }
 
+// TextUtils' CAP_MODE_CHARACTERS, _WORDS, _SENTENCES, the same bits as InputType's CAP flags
+const CAPS: [(i32, CapsMode); 3] =
+    [(0x1000, CapsMode::Characters), (0x2000, CapsMode::Words), (0x4000, CapsMode::Sentences)];
+
+fn caps_of(bits: i32) -> Option<CapsMode> {
+    CAPS.iter().find(|(b, _)| bits & b != 0).map(|&(_, m)| m)
+}
+
+fn caps_bits(mode: Option<CapsMode>) -> i32 {
+    CAPS.iter().find(|(_, m)| Some(*m) == mode).map_or(0, |&(b, _)| b)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_fields_capitals_go_by_the_board_whatever_capitals_it_asks() {
+        assert_eq!(youmo_host::input_context::Capability::NO_WORD_HINTS, english_field::CODE_FIELD);
+        let caps = |capabilities: i64, asked: i32| {
+            caps_bits(english_field::caps_mode(english_field::is_code(capabilities), caps_of(asked)))
+        };
+        assert_eq!(0x4000, caps(0, 0), "a field asking none starts sentences");
+        assert_eq!(0x2000, caps(0, 0x2000));
+        assert_eq!(0x1000, caps(0, 0x1000 | 0x4000));
+        for code in [
+            youmo_host::input_context::Capability::PASSWORD,
+            youmo_host::input_context::Capability::URL,
+            youmo_host::input_context::Capability::EMAIL,
+            1 << 17,
+        ] {
+            assert_eq!(0, caps(code, 0x4000), "{code:#x}");
+        }
+    }
 
     fn packed(values: &[&str]) -> Vec<u16> {
         values

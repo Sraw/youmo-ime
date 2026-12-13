@@ -1268,8 +1268,8 @@ an arrow nothing before the cursor is known, and a glide gets no space before it
 F2074 limit). A glided word always takes its in-sentence form (`inSentence`): the data's
 sentence-start "Hello" is "hello" anywhere, a word the data or the user has only capitalised (London,
 iPhone) keeps it; a capital comes only from Shift, as for a word tapped (`AutoCaps` turns Shift on
-where the field asks for sentence capitals), Caps Lock all capitals. Where English suggests nothing (`KeyRouter`'s
-`suggestsEnglish`: NoSpellCheck, an address, a password, suggestions off) the keys type themselves.
+under 句首自动大写 in every field but a code one, the board's `english_field`: sentences where the field asks no capitals), Caps Lock all capitals. Where English suggests nothing (`KeyRouter`'s
+`suggestsEnglish`: a code field, a password, URL or email, or suggestions off) the keys type themselves.
 
 On the nine keys English takes `Action.NineKey(digit, upper)` (the host `Keyboard`'s
 `NINE_DIGITS`, 0xF0040 up, past `LETTERS`, clear of INK and GLIDE). The input is then digits

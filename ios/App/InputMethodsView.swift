@@ -105,7 +105,9 @@ private struct InputMethodSettings: View {
             case InputMethod.english:
                 Switch(title: "单词提示", note: "显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏",
                        key: "EnglishSuggest", fallback: true)
-                Switch(title: "句首自动大写", note: "在句子开头自动打开 Shift（应用的输入框要求时）",
+                Switch(title: "自动加空格", note: "从候选栏选词、打完词接标点时，自动在后面加一个空格；关掉后不加，空格自己按",
+                       key: "EnglishAutoSpace", fallback: true)
+                Switch(title: "句首自动大写", note: "在句子开头自动打开 Shift（密码、网址、邮箱框除外）",
                        key: Shared.englishAutoCapsKey, fallback: true)
             default:
                 if let t = Self.tables[im] { table(t) }
@@ -121,7 +123,7 @@ private struct InputMethodSettings: View {
     private var nineKeys: some View {
         if im == InputMethod.english {
             Choice(title: "九键英文打法",
-                   note: "预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱和不要联想的输入框总是连按",
+                   note: "预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按",
                    key: "t9_english_typing", values: [("Predictive", "预测"), ("MultiTap", "连按")], fallback: "Predictive")
         }
         Choice(title: "连按选字母",

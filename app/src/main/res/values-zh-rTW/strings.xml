@@ -855,7 +855,7 @@
     <string name="im_shuangpin_nine">雙拼 · 九鍵</string>
     <string name="popup_overrides_code_rejected">%1$s 是鍵盤內部用的按鍵碼，不能設成按鍵字元。</string>
     <string name="t9_english_typing">九鍵英文打法</string>
-    <string name="t9_english_typing_summary">預測：每個鍵可以是它的任一個字母，由輸入法猜出整個詞（4663 是 good、home、gone）；連按：快速再按同一個鍵是它的下一個字母。網址、郵箱和不要聯想的輸入框總是連按</string>
+    <string name="t9_english_typing_summary">預測：每個鍵可以是它的任一個字母，由輸入法猜出整個詞（4663 是 good、home、gone）；連按：快速再按同一個鍵是它的下一個字母。網址、郵箱框裡總是連按</string>
     <string name="t9_english_predictive">預測</string>
     <string name="t9_english_multi_tap">連按</string>
     <string name="handwriting_pause">停筆多久算寫完一個字</string>
@@ -987,8 +987,10 @@
     <string name="im_reset_table_order_done">已恢復碼表順序</string>
     <string name="im_word_hint">單詞提示</string>
     <string name="im_word_hint_summary">顯示以已打字母開頭的單詞，以及拼錯時的改正；關閉後按鍵直接上屏</string>
+    <string name="im_auto_space">自動加空格</string>
+    <string name="im_auto_space_summary">從候選欄選詞、打完詞接標點時，自動在後面加一個空格；關掉後不加，空格自己按</string>
     <string name="im_auto_caps">句首自動大寫</string>
-    <string name="im_auto_caps_summary">在句子開頭自動開啟 Shift（應用的輸入框要求時）</string>
+    <string name="im_auto_caps_summary">在句子開頭自動開啟 Shift（密碼、網址、電子郵件框除外）</string>
     <string name="key_drawing">在鍵上劃</string>
     <string name="glide_typing">滑行輸入</string>
     <string name="stroke_filter">筆畫篩選</string>
@@ -1212,6 +1214,8 @@
     <string name="learning_not_saving">學到的詞現在沒在儲存：只記在記憶體裡，輸入法被系統停止或手機重新啟動後就會遺失。清出一些儲存空間後會照常儲存；還不行就重新啟動手機。</string>
     <string name="user_lists_unkept">自訂短語或常用詞的改動沒能儲存：只記在記憶體裡，輸入法被系統停止或手機重新啟動後就會遺失（以前存下的不受影響）。清出一些儲存空間後，下次在鍵盤上再改同一樣（短語或常用詞）時會連這次的一起儲存；還不行就重新啟動手機，重新啟動後仍然出現，請附上 開發人員 → 即時紀錄檔 匯出的紀錄檔回報問題。</string>
     <string name="keyboard_style_portrait">直向鍵盤樣式</string>
+    <string name="landscape_under_cutout">橫屏時鋪到瀏海下面</string>
+    <string name="landscape_under_cutout_summary">帶瀏海或挖孔的手機橫過來時，按鍵鋪到瀏海那一邊的螢幕邊上；關著時按鍵讓開瀏海，那一條用鍵盤背景填上</string>
     <string name="keyboard_style_landscape">橫向鍵盤樣式</string>
     <string name="keyboard_style_normal">普通</string>
     <string name="keyboard_style_split">分體</string>

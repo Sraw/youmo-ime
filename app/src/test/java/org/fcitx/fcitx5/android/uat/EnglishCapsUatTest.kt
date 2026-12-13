@@ -36,7 +36,8 @@ class EnglishCapsUatTest {
         open?.close()
     }
 
-    private fun english(inputType: Int) = KeyboardHarness(im = KeyboardHarness.ENGLISH).also { open = it }.start(inputType).also {
+    private fun english(inputType: Int, autoCaps: Boolean = true) =
+        KeyboardHarness(im = KeyboardHarness.ENGLISH, autoCaps = autoCaps).also { open = it }.start(inputType).also {
         it.emit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH))
     }
 
@@ -89,7 +90,7 @@ class EnglishCapsUatTest {
     fun aGlideTakesShiftWhereTheFieldAsksACapitalOrItIsPressed() {
         AppPrefs.getInstance().keyboard.keyDrawing.setValue(KeyDrawing.Glide)
         try {
-            val h = KeyboardHarness(im = KeyboardHarness.ENGLISH, host = keepingGlides).also { open = it }
+            val h = KeyboardHarness(im = KeyboardHarness.ENGLISH, host = keepingGlides, autoCaps = true).also { open = it }
                 .start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
             check(fake.events.tryEmit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH)))
             h.idle()
@@ -103,6 +104,7 @@ class EnglishCapsUatTest {
             assertEquals(listOf(true, false, true, false), glides.map { it.shift })
             h.close()
             glides.clear()
+            // 句首自动大写 off: Shift is the user's alone
             val q = KeyboardHarness(im = KeyboardHarness.ENGLISH, host = keepingGlides).also { open = it }
                 .start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
             check(fake.events.tryEmit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH)))
@@ -124,5 +126,30 @@ class EnglishCapsUatTest {
         val h = english(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         "abc".forEach { h.tap(h.letter(it)) }
         assertEquals("abc", h.typed())
+    }
+
+    @Test
+    @Uat("EN-42")
+    fun everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks() {
+        val text = InputType.TYPE_CLASS_TEXT
+        val rows = listOf(
+            "a text field asking no capitals" to (text to "Ab"),
+            "a chat box asking no suggestions nor capitals" to ((text or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) to "Ab"),
+            "one asking words" to ((text or InputType.TYPE_TEXT_FLAG_CAP_WORDS) to "Ab"),
+            "an email" to ((text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS) to "ab"),
+            "a URL" to ((text or InputType.TYPE_TEXT_VARIATION_URI) to "ab"),
+            "a shown password" to ((text or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) to "ab"),
+        )
+        for ((why, row) in rows) {
+            open?.close()
+            val h = english(row.first)
+            h.tap(h.letter('a'))
+            h.tap(h.letter('b'))
+            assertEquals(why, row.second, h.typed())
+        }
+        open?.close()
+        val h = english(text or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, autoCaps = false)
+        h.tap(h.letter('a'))
+        assertEquals("句首自动大写 off", "a", h.typed())
     }
 }

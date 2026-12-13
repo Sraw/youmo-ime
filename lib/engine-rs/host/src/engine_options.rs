@@ -45,6 +45,7 @@ pub const WUBI_VERSION: &str = "WubiVersion";
 pub const WUBI_86: &str = "86";
 pub const WUBI_98: &str = "98";
 pub const ENGLISH_SUGGEST: &str = "EnglishSuggest";
+pub const ENGLISH_AUTO_SPACE: &str = "EnglishAutoSpace";
 /// `EngineSettings.TYPOS`: libime's `NG_GN` fuzzy key, read as typos on.
 pub const TYPOS: &str = "NG_GN";
 pub const AUTO_SELECT: &str = "AutoSelect";
@@ -236,6 +237,7 @@ impl EngineOptions {
             Entry::Opt(opt(LATIN_WORDS, Kind::Flag, TRUE)),
             Entry::Group(Group { key: FUZZY, options: fuzzy, defaults: Vec::new() }),
             Entry::Opt(opt(ENGLISH_SUGGEST, Kind::Flag, TRUE)),
+            Entry::Opt(opt(ENGLISH_AUTO_SPACE, Kind::Flag, TRUE)),
             Entry::Opt(opt(
                 CANDIDATE_READING,
                 names(&[ReadingStyle::Off, ReadingStyle::Pinyin, ReadingStyle::Zhuyin].map(ReadingStyle::key)),
@@ -459,6 +461,7 @@ impl EngineOptions {
             abbreviations: on(ABBREVIATIONS),
             tables,
             english_suggest: self.suggests_english(),
+            english_auto_space: on(ENGLISH_AUTO_SPACE),
             candidate_reading: ReadingStyle::of(Some(self.value(CANDIDATE_READING))),
             stroke_singles: self.value(STROKE_SINGLES).parse().expect("a number read"),
             stroke_mode: StrokeMode::of(self.value(STROKE_MODE)),
@@ -547,7 +550,7 @@ impl EngineOptions {
                 SHUANGPIN_UNPAIRED_SLIPS,
                 FUZZY,
             ],
-            im::ENGLISH => vec![ENGLISH_SUGGEST],
+            im::ENGLISH => vec![ENGLISH_SUGGEST, ENGLISH_AUTO_SPACE],
             // one version for both: 五笔拼音 98 is 五笔 98's table with pinyin
             im::WUBI | im::WUBI_PINYIN => {
                 vec![PAGE_SIZE, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, MODEL_LEVEL, WUBI_VERSION]

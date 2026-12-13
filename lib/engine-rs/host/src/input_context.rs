@@ -19,12 +19,13 @@ impl Capability {
     pub const PASSWORD: i64 = 1 << 3;
     pub const EMAIL: i64 = 1 << 7;
     pub const URL: i64 = 1 << 12;
+    /// Android's shown password (Password would turn the input method off), the typist's code field.
     pub const NO_SPELL_CHECK: i64 = 1 << 17;
     pub const SENSITIVE: i64 = 1 << 36;
     pub const DISABLE: i64 = 1 << 40;
     pub const COMMIT_STRING_WITH_CURSOR: i64 = 1 << 41;
     pub const PASSWORD_OR_SENSITIVE: i64 = Self::PASSWORD | Self::SENSITIVE;
-    /// Where English never suggests words, its 单词提示 on or off.
+    /// Where English never suggests words, its 单词提示 on or off: a code field (the board's `english_field`).
     pub const NO_WORD_HINTS: i64 = Self::PASSWORD | Self::NO_SPELL_CHECK | Self::URL | Self::EMAIL;
 }
 

@@ -623,6 +623,7 @@ fn set_setting(s: &mut EngineSettings, name: &str, arg: &str) {
         }
         "own" => s.own_keys = (arg != "-").then(|| list().iter().map(|g| g.replace('_', " ")).collect()),
         "englishsuggest" => s.english_suggest = on(arg),
+        "autospace" => s.english_auto_space = on(arg),
         "singles" => s.stroke_singles = arg.parse().expect("a count"),
         "abbrev" => s.abbreviations = on(arg),
         "unpairedslips" => s.shuangpin_unpaired_slips = on(arg),

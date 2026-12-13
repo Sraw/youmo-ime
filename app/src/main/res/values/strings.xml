@@ -881,7 +881,7 @@
     <string name="im_shuangpin_nine">Shuangpin (9 keys)</string>
     <string name="popup_overrides_code_rejected">%1$s is a key code of a keyboard and cannot be a key\'s character.</string>
     <string name="t9_english_typing">9-key English typing</string>
-    <string name="t9_english_typing_summary">Predictive: each key is any of its letters and the word is guessed (4663 for good, home, gone); multi-tap: a key pressed again quickly is its next letter. Address fields and fields that ask for no suggestions are always multi-tap</string>
+    <string name="t9_english_typing_summary">Predictive: each key is any of its letters and the word is guessed (4663 for good, home, gone); multi-tap: a key pressed again quickly is its next letter. URL and email fields are always multi-tap</string>
     <string name="t9_english_predictive">Predictive</string>
     <string name="t9_english_multi_tap">Multi-tap</string>
     <string name="handwriting_pause">Pause that ends a character</string>
@@ -1015,8 +1015,10 @@
     <string name="im_reset_table_order_done">The table\'s order is back</string>
     <string name="im_word_hint">Word suggestions</string>
     <string name="im_word_hint_summary">Words that start with what is typed, and fixes of a misspelling. Off, the keys type themselves</string>
+    <string name="im_auto_space">Auto-space</string>
+    <string name="im_auto_space_summary">A space after a word picked from the bar, or after the mark typed right after a word; off, type spaces yourself</string>
     <string name="im_auto_caps">Capitalize sentences</string>
-    <string name="im_auto_caps_summary">Shift at the start of a sentence, where the app asks for it</string>
+    <string name="im_auto_caps_summary">Shift at the start of a sentence, except in password, URL and email fields</string>
     <string name="key_drawing">Drawing on keys</string>
     <string name="glide_typing">Glide typing</string>
     <string name="stroke_filter">Stroke filter</string>
@@ -1244,6 +1246,8 @@
     <string name="learning_not_saving">Words learned are not being saved now: they are kept in memory only and are lost once the system stops the keyboard or the phone restarts. Free some storage on the phone and they are saved as usual again; if they still are not, restart the phone.</string>
     <string name="user_lists_unkept">A change to your custom phrases or common words could not be saved: it is kept in memory only and is lost once the system stops the keyboard or the phone restarts (what was saved before is not affected). Free some storage on the phone and it is saved with your next change of the same kind (a phrase or a common word) on the keyboard; if it still is not, restart the phone, and if this shows again after that, report it with the log from Developer → Real-time logs.</string>
     <string name="keyboard_style_portrait">Portrait keyboard style</string>
+    <string name="landscape_under_cutout">Keys under the cutout in landscape</string>
+    <string name="landscape_under_cutout_summary">Turned sideways on a phone with a notch or a camera hole, the keys reach the screen\'s edge on that side; off, they keep clear of it and the keyboard\'s background fills the strip</string>
     <string name="keyboard_style_landscape">Landscape keyboard style</string>
     <string name="keyboard_style_normal">Normal</string>
     <string name="keyboard_style_split">Split</string>

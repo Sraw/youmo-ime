@@ -352,6 +352,8 @@ pub struct EnglishParts<'d> {
     pub nine_keys: NineKeyLetters,
     pub phrases: EnglishPhrases,
     pub blocks: Option<Rc<RefCell<EnglishBlocks>>>,
+    /// A word picked, or typed before punctuation, takes a space after it.
+    pub auto_space: bool,
 }
 
 impl<'d> EnglishParts<'d> {
@@ -367,6 +369,7 @@ impl<'d> EnglishParts<'d> {
             nine_keys: NineKeyLetters::standard().clone(),
             phrases: EnglishPhrases::none(),
             blocks: None,
+            auto_space: true,
         }
     }
 }
@@ -420,6 +423,8 @@ pub struct EnglishSession<'d> {
     edge: Text,
     learning: bool,
     glided: Option<Glided>,
+    // off: a pick or a word before punctuation goes in bare; the space key, a double space and a glide as ever
+    auto_space: bool,
 }
 
 impl<'d> EnglishSession<'d> {
@@ -478,6 +483,7 @@ impl<'d> EnglishSession<'d> {
             edge: Text::new(),
             learning: true,
             glided: None,
+            auto_space: parts.auto_space,
         }
     }
 
@@ -877,6 +883,12 @@ impl<'d> EnglishSession<'d> {
                 let seqs = self.learn_typed(&word, &typed);
                 self.corrections.made(&typed, &word, lead, seqs, self.learning);
                 self.clear();
+                if !self.auto_space {
+                    // the mark the app's, as after a word not corrected
+                    self.last = Text::new();
+                    self.wrote(&cat(&word, &[c]));
+                    return self.snapshot(word, false, 0);
+                }
                 return self.spaced(cat(&word, &[c, SPACE]), 0);
             }
             self.clear();
@@ -1005,7 +1017,7 @@ impl<'d> EnglishSession<'d> {
             self.commit(&text, false, &typed, None, false)
         } else {
             let how = if kept { EnCommit::REVERTED } else { EnCommit::PICKED };
-            self.commit(&text, true, &typed, Some(how), true)
+            self.commit(&text, self.auto_space, &typed, Some(how), true)
         }
     }
 

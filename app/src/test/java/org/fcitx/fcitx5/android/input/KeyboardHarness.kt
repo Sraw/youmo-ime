@@ -88,6 +88,11 @@ class KeyboardHarness(
     keyboards: ImKeyboards.Chosen? = null,
     /** Tests default to embedded; set before the keyboard is made, restored at [close]; set only if it differs, since a change rebuilds every input view. */
     codeRow: CodeRowStyle = CodeRowStyle.Embedded,
+    /**
+     * 句首自动大写, off by default as in the UAT baseline: it capitalises every field's start but a code field's, which
+     * the tests' English is not written for. Set before the keyboard is made, put back at [close].
+     */
+    autoCaps: Boolean = false,
 ) : AutoCloseable {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -101,11 +106,14 @@ class KeyboardHarness(
 
     private val codeRowWas = ThemeManager.prefs.codeRow.getValue().takeIf { it != codeRow }
 
+    private val autoCapsWas = AppPrefs.getInstance().keyboard.englishAutoCaps.getValue().takeIf { it != autoCaps }
+
     init {
         // both packs installed, else the keyboard is PackGateView's import prompt; a test of that puts its own
         TestShelves.use()
         keyboards?.let(::setKeyboards)
         codeRowWas?.let { ThemeManager.prefs.codeRow.setValue(codeRow) }
+        autoCapsWas?.let { AppPrefs.getInstance().keyboard.englishAutoCaps.setValue(autoCaps) }
         val connection = host?.let { HarnessConnection(scope, it, ready) } ?: FakeHostConnection(scope, api)
         HostDaemon.testConnection = { connection }
         // the seam is global: a harness that fails to build must not leave it set
@@ -126,6 +134,7 @@ class KeyboardHarness(
         } catch (e: Throwable) {
             keyboardsWere?.let(::setKeyboards)
             codeRowWas?.let(ThemeManager.prefs.codeRow::setValue)
+            autoCapsWas?.let(AppPrefs.getInstance().keyboard.englishAutoCaps::setValue)
             HostDaemon.testConnection = null
             scope.cancel()
             throw e
@@ -865,6 +874,7 @@ class KeyboardHarness(
         activities.clear()
         keyboardsWere?.let(::setKeyboards)
         codeRowWas?.let(ThemeManager.prefs.codeRow::setValue)
+            autoCapsWas?.let(AppPrefs.getInstance().keyboard.englishAutoCaps::setValue)
         HostDaemon.testConnection = null
         scope.cancel()
         // both kept: the destroy's failure not lost behind the idle's

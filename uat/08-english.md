@@ -45,8 +45,8 @@
 - **预期**：栏上给出下一个词的联想（例如「you」）。
 - **JVM**：`EnglishUatTest.theNextWordPredicted`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### EN-09 [P0] 句首自动大写（输入框要求时）
-- **前提**：B0-英文，点「句子」框。
+### EN-09 [P0] 句首自动大写
+- **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着），点「句子」框。
 - **操作**：点 h i，点空格，点 **.**，再点 o k。
 - **预期**：开头的 h 自动大写成「Hi」；句号之后的 o 也自动大写：框里是「Hi. Ok」（或候选最左是 Ok）。
 - **JVM**：`EnglishCapsUatTest.aSentencesFirstLetterIsACapital`（Robolectric，KeyboardHarness）；设备上不跑。
@@ -76,11 +76,11 @@
 - **预期**：t、e、h 直接上屏，候选栏没有提示。
 - **JVM**：`EnglishUatTest.anEmailFieldNeitherSuggestsNorCorrects`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### EN-14 [P1] 不要提示的输入框里不提示
+### EN-14 [P1] 应用说了不要提示的输入框里照常提示和改正
 - **前提**：B0-英文，点「不要提示」框。
 - **操作**：点 t e h，点空格。
-- **预期**：框里是「teh 」，没有提示和改正。
-- **JVM**：`EnglishUatTest.aFieldAskingNoSuggestionsGetsNone`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **预期**：候选栏有「the」，框里是「the 」：和普通输入框一样提示和改正（只有网址、邮箱、密码框不提示，EN-13、EN-41）。
+- **JVM**：`EnglishUatTest.aFieldAskingNoSuggestionsGetsWordsAsAnyOther`（:lib:ime-eval:uatTest，真数据）；设备上见 EN-41。
 
 ### EN-15 [P1] 关掉单词提示
 - **前提**：B0-设置，英文设置里关掉 **单词提示**。
@@ -88,16 +88,16 @@
 - **预期**：字母直接上屏，没有候选；框里是「teh 」。
 - **JVM**：`EnglishUatTest.suggestionsTurnedOff`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### EN-19 [P1] 不要提示的输入框、关掉单词提示时也能划词
+### EN-19 [P1] 不要提示的输入框里、关掉单词提示时也能划词
 - **前提**：B0-英文，在 **在键上划** 里选 **滑行输入**，点「不要提示」框。
 - **操作**：划 h-e-l-l-o。再到英文设置里关掉 **单词提示**，回测试页在普通框里划 h-e-l-l-o。然后在这个框里清空，打 abc，再划 h-e-l-l-o，接着按一下退格；再划 h-e-l-l-o，接着打 `,`。
-- **预期**：前两次框里都是「hello 」，没有方块、问号之类的怪字符，也不会什么都没打上。打 abc 后划出的是「abc hello 」（有空格，不粘连）；按退格后整个「 hello 」删掉，剩「abc」；再划后打逗号，是「abc hello, 」（空格移到逗号后面），候选栏不出联想词。
+- **预期**：前两次框里都是「hello 」（基线关着句首自动大写），没有方块、问号之类的怪字符，也不会什么都没打上。打 abc 后划出的是「abc hello 」（有空格，不粘连）；按退格后整个「 hello 」删掉，剩「abc」；再划后打逗号，是「abc hello, 」（空格移到逗号后面），候选栏不出联想词。
 - **JVM**：`KeyboardFieldsUatTest.aNoSuggestionsFieldAndSuggestionsOffStillGlide`（两种情况都交出一次划词）、`EnglishUatTest.aGlideInANoSuggestionsFieldAndWithSuggestionsOffTypesTheWord`（:lib:ime-eval:uatTest，两次都是「hello 」；关掉单词提示后打 abc 再划是「abc hello 」，退格剩「abc」，再划打逗号是「abc hello, 」）；设备上照跑（候选栏不出联想词只在设备上看）。
 
 ### EN-21 [P1] 要求大写的框里划词：句首大写，专名和 I 保持大写；手动 ⇧ 也大写
-- **前提**：B0-英文，在 **在键上划** 里选 **滑行输入**，点「句子」框（这个框要求句首大写），Shift 关着。
-- **操作**：清空，划 h-e-l-l-o，再划 l-o-n-d-o-n；打 `.` 和空格，划 i-m（i'm）。清空，打 `so ` 再划 i-m；到「不要提示」框（不自动大写）打 `ok ` 再划 i-m。在「不要提示」框清空，点一下 ⇧，划 h-e-l-l-o。
-- **预期**：框里是「Hello London. I'm 」：句首键盘自动打开 Shift，划出的第一个词大写；London 是词本身带的大写，句中照样保留；i'm 划出来是「I'm」，和点出来的一样。句中 Shift 关着时也一样：「So I'm 」（句首的 s 照常自动大写，I'm 在句中也大写）；不自动大写的框里是「ok I'm 」，不是「i'm」。点 ⇧ 后划的是「Hello 」（Shift 开着时首字母大写）。
+- **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着），在 **在键上划** 里选 **滑行输入**，点「句子」框（这个框要求句首大写），Shift 关着。
+- **操作**：清空，划 h-e-l-l-o，再划 l-o-n-d-o-n；打 `.` 和空格，划 i-m（i'm）。清空，打 `so ` 再划 i-m；到英文设置里关掉 **句首自动大写**，回来在「不要提示」框打 `ok ` 再划 i-m；在这个框清空，点一下 ⇧，划 h-e-l-l-o。
+- **预期**：框里是「Hello London. I'm 」：句首键盘自动打开 Shift，划出的第一个词大写；London 是词本身带的大写，句中照样保留；i'm 划出来是「I'm」，和点出来的一样。句中 Shift 关着时也一样：「So I'm 」（句首的 s 照常自动大写，I'm 在句中也大写）；关掉句首自动大写后是「ok I'm 」，不是「i'm」。点 ⇧ 后划的是「Hello 」（Shift 开着时首字母大写）。
 - **JVM**：`EnglishCapsUatTest.aGlideTakesShiftWhereTheFieldAsksACapitalOrItIsPressed`（键盘何时带 Shift）+ `EnglishUatTest.aGlideTakesShiftAWordsOwnCapitalAndI`（引擎的大写）；设备上不跑。
 
 ### EN-26 [P1] 在候选里点原样的词，算改回过一次
@@ -167,8 +167,26 @@
 ### EN-36 [P1] 搜索框、带下拉补全的框里照常提示和改正
 - **前提**：B0-英文。
 - **操作**：打开输入测试台的「搜索框和自动补全」页（`search`，见 TESTBED.md），依次在「自动补全框」（AutoCompleteTextView）、「系统搜索框」（SearchView）、「appcompat 搜索框的写法」（和 appcompat SearchView 一样的 inputType）里点 t e h，看候选栏，点空格。
-- **预期**：三个框里候选栏都有「the」，空格后框里是「the 」（和普通输入框一样改正，不是「teh 」）。只有应用要求不提示的框（EN-14）不提示。
-- **JVM**：`CapabilityFlagsTest.aSearchOrCompletingFieldSuggestsOnlyAFieldAskingNoneAloneDoesNot`（`0x30001`、`0x90001` 不算不要提示，单词提示按钮照常出现；只有 NO_SUGGESTIONS 的照旧）+ `CapabilityFlagsWidgetsTest.completingAndSearchWidgetsAreOrdinaryFields`（四种控件实际给的 inputType）+ `NineKeysTapUatTest.aFieldsFlagsDecideMultiTapOrSpelling`（九键英文照常预测，不连按）；改正本身同 EN-02；设备上照跑（真控件、真引擎）。
+- **预期**：三个框里候选栏都有「the」，空格后框里是「the 」（和普通输入框一样改正，不是「teh 」）。应用说了不要提示的框（EN-14、EN-41）也一样。
+- **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlOrAnEmailKeepsWordHintsOut`（`0x30001`、`0x90001`、NO_SUGGESTIONS 都是普通框，单词提示按钮照常出现）+ `CapabilityFlagsWidgetsTest.completingAndSearchWidgetsAreOrdinaryFields`（四种控件实际给的 inputType）+ `NineKeysTapUatTest.aFieldsFlagsDecideMultiTapOrSpelling`（九键英文照常预测，不连按）；改正本身同 EN-02；设备上照跑（真控件、真引擎）。
+
+### EN-41 [P1] 只有网址、邮箱、密码框不提示不大写；不要提示的框、终端框照设置提示和句首大写
+- **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着），**单词提示** 开着。
+- **操作**：测试台 `types` 页点「不要提示」框（`no_suggestions`），切到英文，点 t e h，看候选栏，点空格；`behavior` 页的终端框（`terminal`，TYPE_NULL）同样做；再到 `types` 页的「显示明文的密码」（`pw_visible`）、「网址」（`uri`）、「邮箱」（`email`）框各点 t e h，看候选栏。
+- **预期**：不要提示的框：开头 t 自动大写，候选栏有「The」，空格后框里是「The 」。终端框：候选栏有「the」，空格后收到「the 」（终端读不到光标前的字，不知道是不是句首，所以不大写）。明文密码、网址、邮箱框：t e h 直接上屏，小写，没有候选。
+- **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlOrAnEmailKeepsWordHintsOut`（哪些框不出单词提示）+ `EnglishCapsUatTest.everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks`（EN-42）+ `EnglishUatTest.aFieldAskingNoSuggestionsGetsWordsAsAnyOther`（EN-14）；设备上照跑。
+
+### EN-42 [P1] 句首自动大写不看应用要不要：除网址、邮箱、密码框外都大写
+- **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着）。
+- **操作**：在测试台的「普通文本」框（没要求大写）、「不要提示」框、「单词首字母」框各点 a b；在「网址」「邮箱」「显示明文的密码」框各点 a b。到英文设置关掉 **句首自动大写**，在「句首」框点 a，再打开。
+- **预期**：前三个框是「Ab」（开头自动大写，应用没要求也一样）；网址、邮箱、明文密码框是「ab」；关掉后「句首」框是小写「a」。
+- **JVM**：`EnglishCapsUatTest.everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks`（Robolectric，KeyboardHarness；规则在 Rust 的 `english_field`）；设备上 EN-41 看不要提示的框。
+
+### EN-43 [P1] 关掉「自动加空格」：点候选、打完词接标点都不加空格
+- **前提**：B0-英文，到英文设置里关掉 **自动加空格**（默认开）。
+- **操作**：回测试页「普通文本」框，点 t e h，在候选栏点「the」；按空格；再点 t e h，点 `,`。
+- **预期**：点候选后框里是「the」（后面没有空格，也不出联想词）；按空格后「the 」；打逗号后是「the the,」（改正照常，逗号后面不加空格）。打开 **自动加空格** 后和以前一样：点候选是「the 」，接逗号是「the, 」。
+- **JVM**：`EnglishUatTest.autoSpaceOffLeavesThePickAndTheMarkBare`（:lib:ime-eval:uatTest，真数据）+ Rust `english_auto_space.rs`（打开、关掉各一遍；空格键两种都打空格）；设备上照跑。
 
 ### EN-37 [P0] 鸿蒙：正在打的英文词 App 也拿得到
 - **前提**：B0-英文，鸿蒙。

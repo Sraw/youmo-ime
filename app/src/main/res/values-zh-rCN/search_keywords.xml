@@ -131,6 +131,10 @@
     <string-array name="kw_auto_caps">
         <item>首字母大写</item>
     </string-array>
+    <string-array name="kw_auto_space">
+        <item>空格</item>
+        <item>自动空格</item>
+    </string-array>
     <string-array name="kw_app_language">
         <item>语言</item>
         <item>English</item>

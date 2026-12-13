@@ -261,14 +261,10 @@ class NineKeysUatTest {
 
     // typed a letter at a time, each letter is the keyboard's own commit: the engine only told of the field's text
     @Test
-    @Uat("T9-33", "T9-44")
+    @Uat("T9-33")
     fun lettersTypedAtATimeLeaveEnglishNothingToOffer() {
         with(EngineReplay(im = InputMethodCatalog.ENGLISH)) {
             paste("hello")
-            assertTrue("offered $page", page.isEmpty())
-        }
-        with(EngineReplay(im = InputMethodCatalog.ENGLISH, field = EngineReplay.Field.NO_SUGGESTIONS)) {
-            paste("h")
             assertTrue("offered $page", page.isEmpty())
         }
     }

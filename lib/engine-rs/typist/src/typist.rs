@@ -857,8 +857,8 @@ impl Typist {
         Ok(())
     }
 
-    /// Whether the field takes English suggestions: not a password, an address, an email or one asking for no
-    /// spell check (Android's NO_WORD_HINTS). Without them English's keys type themselves.
+    /// Whether the field takes English suggestions: not a code field, a password, a URL or an email (the board's
+    /// `english_field`). Without them English's keys type themselves.
     pub fn set_word_hints(&mut self, on: bool) {
         self.word_hints = on;
     }

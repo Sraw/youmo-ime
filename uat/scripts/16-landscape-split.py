@@ -74,8 +74,17 @@ case("LS-56", platforms="harmony", needs="manual:鸿蒙折叠屏；外屏、展�
 case("LS-57", platforms="harmony", needs="manual:鸿蒙折叠屏；符号面板外屏、展开、折回、再展开各看一次格子底色")(lambda d: None)
 
 
-@case("LS-58", base="B0", mutates=True, visual=True)
-def ls58(d):
+def under_cutout(d, on):
+    """外观 → 大小与样式 → 横屏时铺到刘海下面 set [on]"""
+    from uat import script
+    script("14-settings").appearance_tab(d, "大小与样式")
+    d.switch("横屏时铺到刘海下面", on)
+
+
+def turned_with_a_hole(d, note):
+    """the emulator's hole cutout, the screen truly turned 90° then 270° with the keyboard up in 普通文本: for each,
+    (rotation, the keyboard's bounds, the keys' left and right edge, the screen's width, the screenshot, the keyboard
+    window's left, right and top edge)"""
     import time
     hole = "com.android.internal.display.cutout.emulation.hole"
     auto = d.sh("settings get system accelerometer_rotation").strip()
@@ -91,13 +100,47 @@ def ls58(d):
             kb = s.find(rid="keyboard_view", where="ime")
             if not kb:
                 raise Blocked(f"转 {r * 90}° 后没有键盘")
+            keys = [b for _, b in kb_keys(d, s)]
             w = max(n.b[2] for n in s.nodes)
-            d.shot("kb", f"挖孔屏转 {r * 90}°：键盘铺到挖孔那一边的屏幕边上，没有露出一条应用")
-            seen.append(f"{r * 90}° {kb.b[0]}–{kb.b[2]}/{w}")
-            # the hole is on the left turned 90°, on the right turned 270°
-            check(kb.b[0] <= 0 if r == 1 else kb.b[2] >= w, f"转 {r * 90}° 键盘在 {kb.b[0]}–{kb.b[2]}，屏宽 {w}：挖孔那一边让出了一条")
+            d.shot("kb", f"挖孔屏转 {r * 90}°：{note}")
+            ime = s.ime()
+            seen.append((r, kb.b, min(b[0] for b in keys), max(b[2] for b in keys), w, d.png(),
+                         (min(n.b[0] for n in ime), max(n.b[2] for n in ime), min(n.b[1] for n in ime))))
     finally:
         d.sh(f"settings put system user_rotation 0; settings put system accelerometer_rotation {auto or 0}; cmd overlay disable {hole}")
         time.sleep(2)
         d._keys = d._kb_at = None
+    return seen
+
+
+@case("LS-58", base="B0", mutates=True, visual=True)
+def ls58(d):
+    under_cutout(d, True)
+    seen = []
+    for r, kb, _, _, w, _, _ in turned_with_a_hole(d, "键盘铺到挖孔那一边的屏幕边上，没有露出一条应用"):
+        seen.append(f"{r * 90}° {kb[0]}–{kb[2]}/{w}")
+        # the hole is on the left turned 90°, on the right turned 270°
+        check(kb[0] <= 0 if r == 1 else kb[2] >= w, f"转 {r * 90}° 键盘在 {kb[0]}–{kb[2]}，屏宽 {w}：挖孔那一边让出了一条")
+    under_cutout(d, False)
     return "，".join(seen)
+
+
+@case("LS-59", base="B0", mutates=True, visual=True)
+def ls59(d):
+    off = turned_with_a_hole(d, "开关关着：按键让开挖孔，那一条是键盘背景")
+    under_cutout(d, True)
+    on = turned_with_a_hole(d, "开关打开：按键铺到挖孔下面")
+    under_cutout(d, False)
+    seen = []
+    for (r, kb, left, right, w, im, win), (_, _, left_on, right_on, _, _, _) in zip(off, on):
+        # the strip on the hole's side: off, the keys start that much further in
+        gap = left - left_on if r == 1 else right_on - right
+        x = 20 if r == 1 else w - 20
+        y = (kb[1] + kb[3]) // 2
+        strip, app = im.getpixel((x, y)), im.getpixel((x, max(win[2] - 60, 0)))
+        seen.append(f"{r * 90}° 按键 {left}–{right}（打开时 {left_on}–{right_on}），那一条 {strip}，上面的应用 {app}")
+        check(gap >= 60, f"转 {r * 90}° 关着时按键只让开 {gap} px")
+        # the window, not keyboard_view: off, the view itself starts past the strip
+        check(win[0] <= 0 if r == 1 else win[1] >= w, f"转 {r * 90}° 键盘窗口在 {win[0]}–{win[1]}：挖孔那一边露出了应用")
+        check(sum(abs(a - b) for a, b in zip(strip, app)) > 8, f"转 {r * 90}° 挖孔那一条 {strip} 和上面的应用 {app} 一个颜色")
+    return "；".join(seen)

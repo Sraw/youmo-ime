@@ -118,8 +118,8 @@ pub fn board_fallback(chosen: String, scheme: String) -> Option<String> {
     boards::fallback(&chosen, &scheme)
 }
 
-/// Whether English's nine keys guess the word. HarmonyOS's fields have no mark for "no suggestions".
+/// Whether English's nine keys guess the word.
 #[napi(catch_unwind)]
 pub fn nine_spells(predictive: bool, suggests: bool, password: bool, address: bool) -> bool {
-    spells_words(predictive, suggests, password, address, false)
+    spells_words(predictive, suggests, password, address)
 }

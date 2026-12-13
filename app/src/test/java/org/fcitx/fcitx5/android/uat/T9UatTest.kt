@@ -50,8 +50,9 @@ class T9UatTest {
     private fun harness(
         im: InputMethodEntry = KeyboardHarness.PINYIN,
         keyboards: ImKeyboards.Chosen = ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS, english = ImKeyboard.NINE_KEYS),
+        autoCaps: Boolean = false,
     ) =
-        KeyboardHarness(im = im, keyboards = keyboards).also {
+        KeyboardHarness(im = im, keyboards = keyboards, autoCaps = autoCaps).also {
             h = it
             it.api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH)
             it.api.enabledIme = it.api.availableIme
@@ -340,7 +341,7 @@ class T9UatTest {
     @Test
     @Uat("T9-31")
     fun nineKeysEnglishShiftAtASentencesStartOnceAndLocked() {
-        val h = harness(KeyboardHarness.ENGLISH).start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        val h = harness(KeyboardHarness.ENGLISH, autoCaps = true).start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         val shift = h.describedKey("Shift")
         fun state() = shift.state
         val once = h.service.getString(R.string.a11y_state_shift_once)

@@ -368,7 +368,7 @@ fn built_in(im: &str, keyboard: ImKeyboard, password: bool) -> Layout {
     }
 }
 
-/// Only where English suggests at all (setting on, not a password, an address or no-suggestions field).
-pub fn spells_words(predictive: bool, suggests: bool, password: bool, address: bool, no_suggestions: bool) -> bool {
-    predictive && suggests && !password && !address && !no_suggestions
+/// Only where English suggests at all (setting on, not a password nor an address field).
+pub fn spells_words(predictive: bool, suggests: bool, password: bool, address: bool) -> bool {
+    predictive && suggests && !password && !address
 }

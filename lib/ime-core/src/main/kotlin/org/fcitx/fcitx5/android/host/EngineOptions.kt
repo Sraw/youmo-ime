@@ -65,6 +65,7 @@ class EngineOptions {
     private val latinWords = Option(EngineSettings.LATIN_WORDS, Flag, TRUE)
     private val abbreviations = Option(EngineSettings.ABBREVIATIONS, Flag, TRUE)
     private val englishSuggest = Option(EngineSettings.ENGLISH_SUGGEST, Flag, TRUE)
+    private val englishAutoSpace = Option(EngineSettings.ENGLISH_AUTO_SPACE, Flag, TRUE)
     private val candidateReading = Option(EngineSettings.CANDIDATE_READING, Names(ReadingStyle.entries.map { it.key }), ReadingStyle.OFF.key)
     private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(StrokeFilter.SINGLES_RANGE), StrokeFilter.SINGLES.toString())
     private val strokeMode = Option(EngineSettings.STROKE_MODE, Names(listOf(EngineSettings.STROKE_HEAD, EngineSettings.STROKE_PER_CHAR)), EngineSettings.STROKE_HEAD)
@@ -95,7 +96,8 @@ class EngineOptions {
 
     /** In order; the two `ExternalOption`s are never saved. Internal: the schema's test reads what is declared. */
     internal val entries: List<Any> = listOf(
-        shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, candidateReading,
+        shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, englishAutoSpace,
+        candidateReading,
         strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode,
     ) + tables.values
 
@@ -226,6 +228,7 @@ class EngineOptions {
                 )
             },
             englishSuggest = suggestsEnglish,
+            englishAutoSpace = values.getValue(englishAutoSpace.key) == TRUE,
             candidateReading = ReadingStyle.of(values.getValue(candidateReading.key)),
             strokeSingles = values.getValue(strokeSingles.key).toInt(),
             strokeMode = values.getValue(strokeMode.key),
@@ -291,7 +294,7 @@ class EngineOptions {
         InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, fuzzy)
         // 简拼 read, not shown: it greys out unpaired slips
         InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, modelLevel, shuangpinKeysShown, abbreviations, unpairedSlips, fuzzy)
-        InputMethodCatalog.ENGLISH -> listOf(englishSuggest)
+        InputMethodCatalog.ENGLISH -> listOf(englishSuggest, englishAutoSpace)
         // one version for both: 五笔拼音 98 is 五笔 98's table with pinyin
         InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, modelLevel, wubiVersion)
         in tables -> listOf(pageSize, prediction, spacePicks, emoji, modelLevel)

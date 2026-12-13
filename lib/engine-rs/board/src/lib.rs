@@ -36,6 +36,7 @@ pub mod double_space;
 pub mod edit_plan;
 pub mod editor;
 pub mod emoji_tones;
+pub mod english_field;
 pub mod expanded_layout;
 pub mod fake;
 pub mod field;

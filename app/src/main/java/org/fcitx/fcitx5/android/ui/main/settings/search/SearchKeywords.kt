@@ -40,6 +40,7 @@ object SearchKeywords {
         listOf("view:keys/board/scroll") to R.array.kw_scroll_lists,
         listOf("pref:space_swipe_move_cursor") to R.array.kw_space_cursor,
         listOf("pref:english_auto_caps") to R.array.kw_auto_caps,
+        listOf("pref:EnglishAutoSpace") to R.array.kw_auto_space,
         listOf("pref:app_language") to R.array.kw_app_language,
         listOf("page:ToolbarButtons") to R.array.kw_toolbar,
         listOf("pref:candidate_text_size") to R.array.kw_candidate_size,

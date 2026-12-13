@@ -115,6 +115,10 @@
         <item>capitalize</item>
         <item>capitals</item>
     </string-array>
+    <string-array name="kw_auto_space">
+        <item>space after words</item>
+        <item>spacing</item>
+    </string-array>
     <string-array name="kw_app_language">
         <item>language</item>
         <item>Chinese</item>

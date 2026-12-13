@@ -335,13 +335,14 @@ final class KeyboardViewController: UIInputViewController {
         var wants = false
         // a field that shows no text may be at a sentence's start or not
         if !keys.composing, !bar.shown.quick, Shared.englishAutoCaps, !fieldBlind() {
-            let mode: Capitals
-            switch traits.starts {
-            case .none: mode = .never
-            case .words: mode = .words
-            case .allCharacters: mode = .all
-            default: mode = .sentences
+            let asked: Capitals
+            switch traits.capitals {
+            case .none: asked = .never
+            case .words: asked = .words
+            case .allCharacters: asked = .all
+            default: asked = .sentences
             }
+            let mode = fieldCapitals(code: traits.code, asked: asked)
             wants = capsWanted(mode: mode, before: textDocumentProxy.documentContextBeforeInput ?? "")
         }
         keys.startSentence(wants)
@@ -362,7 +363,7 @@ final class KeyboardViewController: UIInputViewController {
         let options = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)
         keys.spells = nineSpells(englishTyping: Shared.settings?.string(forKey: "t9_english_typing") ?? "",
                                  suggests: options["EnglishSuggest"] != "False", password: t.password,
-                                 address: t.kind != "text", noSuggestions: !t.corrects)
+                                 address: t.kind != "text")
         keys.method = SceneView.Method(im: typing.im, scheme: typing.scheme,
                                        letters: UserLayouts.shared.letters(im: typing.im, password: t.password),
                                        field: t.kind, table: typing.table())
@@ -546,7 +547,7 @@ final class KeyboardViewController: UIInputViewController {
         sizing?.read()
         keys.hands.show()
         // a password shown as it is typed is seldom Chinese, and never a word to correct
-        Typing.shared.startField(password: t.password, wordHints: !t.password && t.corrects && t.kind == "text")
+        Typing.shared.startField(password: t.password, wordHints: !t.password && t.kind == "text")
         Typing.shared.reopened = { [weak self] in self?.tell(started: false) }
         Typing.shared.dropped = { [weak self] in
             self?.bar.show(Typing.Shown.empty)

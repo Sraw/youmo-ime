@@ -51,6 +51,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         option("Fuzzy/S_SH", Kind::Bool, Value::Bool(false)),
         option("Fuzzy/Z_ZH", Kind::Bool, Value::Bool(false)),
         option("EnglishSuggest", Kind::Bool, Value::Bool(true)),
+        option("EnglishAutoSpace", Kind::Bool, Value::Bool(true)),
         option("CandidateReading", Kind::Choice(vec!["Off", "Pinyin", "Zhuyin"]), text("Off")),
         option("ShuangpinKeysShown", Kind::Bool, Value::Bool(false)),
         option("WubiVersion", Kind::Choice(vec!["86", "98"]), text("86")),

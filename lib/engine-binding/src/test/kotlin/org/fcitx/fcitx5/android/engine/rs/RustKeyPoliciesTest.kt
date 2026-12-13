@@ -74,7 +74,7 @@ class RustKeyPoliciesTest {
     fun whatAFieldMakesOfItsKeysIsKotlins() {
         for (n in 0 until 32) {
             fun on(i: Int) = n shr i and 1 == 1
-            assertEquals(ImKeyboards.spellsWords(on(0), on(1), on(2), on(3), on(4)), RustImKeyboards.spellsWords(on(0), on(1), on(2), on(3), on(4)))
+            assertEquals(ImKeyboards.spellsWords(on(0), on(1), on(2), on(3)), RustImKeyboards.spellsWords(on(0), on(1), on(2), on(3)))
             val traits = EditorTraits(isUri = on(0), isEmail = on(1))
             assertEquals(AddressKeys.of(traits), RustKeyRules.addressKeys(traits))
             for (language in listOf("zh_CN", "zh", "en", "")) assertEquals(PendingInputPolicy.resolve(language, on(0), on(1)), RustKeyRules.resolve(language, on(0), on(1)))
