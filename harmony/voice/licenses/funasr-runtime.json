@@ -1,0 +1,11 @@
+{
+    "uniqueId": "QwenAudio/Fun-ASR",
+    "artifactVersion": "5df2b86",
+    "description": "runs the enhanced voice pack: its runtime/llama.cpp with this project's changes (lib/funasr), in libyoumo_voice.so, voice input's library",
+    "name": "QwenAudio/Fun-ASR",
+    "website": "https://github.com/QwenAudio/Fun-ASR/tree/5df2b86/runtime/llama.cpp",
+    "tag": "native",
+    "licenses": [
+        "Apache-2.0"
+    ]
+}

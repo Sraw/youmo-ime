@@ -1,0 +1,11 @@
+{
+    "uniqueId": "mborgerding/kissfft",
+    "artifactVersion": "febd4cae",
+    "description": "part of sherpa-onnx's audio features, in libyoumo_voice.so, voice input's library",
+    "name": "mborgerding/kissfft",
+    "website": "https://github.com/mborgerding/kissfft/tree/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec",
+    "tag": "native",
+    "licenses": [
+        "BSD-3-Clause"
+    ]
+}

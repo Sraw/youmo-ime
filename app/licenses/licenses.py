@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The licences page of the iOS and HarmonyOS apps, with each licence's text: licenses.py <ios|ohos> <out.json>, a list
 of {title, credits: [{name, licence, url, text}]}. The data's rows are credits.json's, LicensesFragment.kt's engineData
-in Chinese; the libraries' are libraries/ and, on HarmonyOS, harmony/ink/licenses; the crates' are cargo's (CARGO: which).
+in Chinese; the libraries' are libraries/ and, on HarmonyOS, harmony/ink/licenses and harmony/voice/licenses; the crates' are cargo's (CARGO: which).
 
 A licence's text: the .txt beside a library's .json, the crate's own files, else texts/."""
 import json
@@ -14,7 +14,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 APPS = {
     "ios": ("youmo-engine-ios", "aarch64-apple-ios", []),
-    "ohos": ("youmo-engine-ohos", "aarch64-unknown-linux-ohos", [REPO / "harmony/ink/licenses"]),
+    "ohos": ("youmo-engine-ohos", "aarch64-unknown-linux-ohos", [REPO / "harmony/ink/licenses", REPO / "harmony/voice/licenses"]),
 }
 # the rules only Android's clipboard has
 ANDROID_ONLY = {"ClearURLs-Rules"}

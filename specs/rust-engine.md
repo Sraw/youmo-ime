@@ -283,6 +283,9 @@ What stays on each platform:
   group and tells the keyboard whether the one there works (`packState`).
   `harmony/tools/build-so.sh` builds it into
   the ArkTS project `harmony/` (its README).
+- `voice-ohos` (`youmo-voice-ohos`, `libyoumo_voice.so`): voice input's library for HarmonyOS, apart so that a keyboard
+  without voice never loads it; sherpa-onnx's C door, Fun-ASR's runtime and onnxruntime linked in, none of their symbols
+  exported (`harmony/tools/build-voice.sh`). Empty on the host.
 - `kept` (`youmo-kept`): the quick phrases (`phrases`, Android's files) and the clipboard's items (`clips`) where the app
   and the keyboard are two processes, for `ffi-ios` and `ffi-ohos` (their `kept_door`s): one lock file a directory, held
   for a change alone on iOS, nothing written over what did not read. A restore leaves a backup's favourites beside the

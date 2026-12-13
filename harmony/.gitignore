@@ -16,3 +16,5 @@
 /entry/src/main/resources/rawfile/licenses.json
 /entry/.test/
 /.ort/
+/.voice/
+/entry/src/main/resources/rawfile/voice/

@@ -1,5 +1,6 @@
 # Fun-ASR-Nano's runtime on llama.cpp/ggml: on Android the JNI library and the CPU backend variants the module's
-# Gradle build names; on a host the runtime alone, for fa-replay and the golden comparison (host-golden.sh).
+# Gradle build names; on HarmonyOS static libraries for libyoumo_voice.so (harmony/tools/build-voice.sh); on a host
+# the runtime alone, for fa-replay and the golden comparison (host-golden.sh).
 cmake_minimum_required(VERSION 3.22)
 project(funasr C CXX)
 
@@ -13,6 +14,16 @@ if(ANDROID)
   set(GGML_BACKEND_DL ON CACHE BOOL "" FORCE)
   set(GGML_CPU_ALL_VARIANTS ON CACHE BOOL "" FORCE)
   set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+elseif(OHOS)
+  # one CPU backend linked in: ggml's variants are for Linux and Android alone (any other ARM system is a fatal
+  # error), and a backend loaded at run time needs shared libraries. FA_OHOS_ARCH: what it is compiled for, Android's
+  # lower variant until a phone shows i8mm is there to count on
+  set(FA_OHOS_ARCH "armv8.2-a+dotprod+fp16" CACHE STRING "-march of HarmonyOS's CPU backend")
+  set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+  set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
+  set(GGML_CPU_ALL_VARIANTS OFF CACHE BOOL "" FORCE)
+  set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+  set(GGML_CPU_ARM_ARCH ${FA_OHOS_ARCH} CACHE STRING "" FORCE)
 else()
   set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 endif()
@@ -63,7 +74,7 @@ if(ANDROID)
   endforeach()
   add_custom_target(fa-no-sve DEPENDS ${stamps})
   add_dependencies(funasr-jni fa-no-sve)
-else()
+elseif(NOT OHOS)
   find_package(Threads REQUIRED)
   add_executable(fa-replay tools/fa-replay.cpp)
   target_link_libraries(fa-replay PRIVATE funasr-core Threads::Threads)
