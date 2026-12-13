@@ -266,8 +266,12 @@ export interface TouchLive {
   down: boolean;
   spaceMoves: boolean;
   glide: boolean;
-  /** 笔画筛选灵敏度 in dp, where strokes are drawn now. */
-  strokeLift?: number;
+  /** 笔画筛选灵敏度 as stored (High, Medium, Low) where strokes may be drawn in this field and input method; typed() tells when. */
+  strokeLift?: string;
+  /** 只从没有下滑命令的键起笔. */
+  plainKeys?: boolean;
+  /** 打字时不触发编辑类滑动; none: on. */
+  guard?: boolean;
   /** The nine keys are shown. */
   nine: boolean;
   /** 手写 is on, and what is written would be read. */
@@ -334,6 +338,8 @@ export class KeyTouches implements TouchRules {
   up(id: number, x: number, y: number, time: number, live: TouchLive): TouchActs;
   cancel(live: TouchLive): TouchActs;
   wake(live: TouchLive): TouchActs;
+  /** The engine's report: something in the code area or not, at [at] in TouchLive.now's clock. */
+  typed(composing: boolean, at: number): void;
 }
 
 /** A key or the page, in px. */

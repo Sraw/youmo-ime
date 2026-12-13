@@ -22,7 +22,7 @@ import { Restores } from '../common/Restores';
 import {
   clearAsk, clearMessage, clearNotes, clearStatus, DRAWS_STROKES, EMOJI_TONE, EMOJI_TONES, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY,
   FUZZY_PAIRS, fuzzyToggled, HANDWRITING_PAUSE, HAPTIC, KEY_DRAWING, KEY_DRAWINGS, LONG_PRESS_DELAY, LONG_PRESS_LEVELS, PAUSES,
-  Settings, SettingsStore, ThemeChoice, SOUND, SPACE_MOVES, STROKE_LIFT, STROKE_LIFTS, SWIPE_DOWN, SWIPE_UP, USE_HABITS,
+  Settings, SettingsStore, ThemeChoice, SOUND, SPACE_MOVES, STROKE_LIFT, STROKE_LIFTS, STROKE_PLAIN_KEYS, SWIPE_DOWN, SWIPE_GUARD_TYPING, SWIPE_UP, USE_HABITS,
   MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS, DOUBLE_SPACE, DOUBLE_SPACES,
   LETTER_CASE, LETTER_CASES, POPUP_ON_KEY_PRESS,
   Writer, DISABLED
@@ -722,15 +722,17 @@ struct SettingsPage {
         .padding({ top: 8, bottom: 8 })
         if (this.s.drawing === DRAWS_STROKES) {
           Row() {
-            this.row({ title: '笔画筛选灵敏度', summary: '手指划多远才算笔画、不算点按这个键。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项' })
-            Select(STROKE_LIFTS.map((l: [string, string, number]) => { const o: SelectOption = { value: l[1] }; return o; }))
-              .selected(STROKE_LIFTS.findIndex((l: [string, string, number]) => l[0] === this.s.strokeLift))
-              .value(STROKE_LIFTS.find((l: [string, string, number]) => l[0] === this.s.strokeLift)?.[1] ?? '')
+            this.row({ title: '笔画筛选灵敏度', summary: '手指划多远才算笔画、不算点按这个键，按按下的那个键的高度算。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项' })
+            Select(STROKE_LIFTS.map((l: [string, string]) => { const o: SelectOption = { value: l[1] }; return o; }))
+              .selected(STROKE_LIFTS.findIndex((l: [string, string]) => l[0] === this.s.strokeLift))
+              .value(STROKE_LIFTS.find((l: [string, string]) => l[0] === this.s.strokeLift)?.[1] ?? '')
               .onSelect((i: number) => this.put(STROKE_LIFT, STROKE_LIFTS[i][0]))
               .id('settings-stroke-lift')
           }
           .width('100%')
           .padding({ top: 8, bottom: 8 })
+          this.switchRow('只从没有下滑命令的键起笔', '开了以后，a、c、x、v、z、y 这类设了下滑命令的键上不画笔画，只用它的命令；从其他键起笔',
+            STROKE_PLAIN_KEYS, this.s.strokePlainKeys, true, false)
         }
 
         if (this.s.drawing === DRAWS_STROKES) {
@@ -871,6 +873,9 @@ struct SettingsPage {
         .padding({ top: 8, bottom: 8 })
         this.switchRow('上滑', '', SWIPE_UP, this.s.swipeUp, true, false)
         this.switchRow('下滑', '', SWIPE_DOWN, this.s.swipeDown, true, false)
+        this.switchRow('打字时不触发编辑类滑动',
+          '有拼音时，以及刚上屏、刚删空后不到一秒，字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常',
+          SWIPE_GUARD_TYPING, this.s.swipeGuardTyping, true, false)
         this.switchRow('滑动空格移动光标', '', SPACE_MOVES, this.s.spaceMoves, true, false)
         Row() {
           this.row({ title: '按键字符和快捷键', summary: '长按弹出的字符，上滑和下滑做什么：长按首选、快捷键（全选、复制、粘贴）、一段文字' })

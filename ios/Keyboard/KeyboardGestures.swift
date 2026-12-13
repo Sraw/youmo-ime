@@ -11,6 +11,7 @@ extension KeyboardViewController: GestureField {
         case let .deleteMove(steps): gestures.deleteMove(steps)
         case .deleteEnd: gestures.deleteEnd()
         case .reset: reset()
+        case .swallowed: swallowedSaid()
         case .command("switch_input_method"): keyTapped("lang", nil)
         case .command("choose_input_method"): showPicker()
         case let .command(name) where ["clipboard", "quick_input", "emoji"].contains(name): panels.act(name)
@@ -172,6 +173,14 @@ extension KeyboardViewController: GestureField {
         deleting = true
         typeText(text, paste: true)
         deleting = false
+    }
+
+    /// The first few times only: after that it is known. Kept in the extension's own defaults, not backed up.
+    private func swallowedSaid() {
+        let key = "swipe_guard_hint_shown", shown = UserDefaults.standard.integer(forKey: key)
+        guard shown < 3 else { return }
+        UserDefaults.standard.set(shown + 1, forKey: key)
+        notices.say("打字时这个滑动不触发；先上屏或停一下再划（可在 按键 → 滑动 里关掉）")
     }
 
     func say(_ text: String?, restore: Bool) {

@@ -399,6 +399,11 @@ private struct KeyDialog: View {
     @State private var version = 0
     @Environment(\.dismiss) private var dismiss
 
+    private static func plainKeys() -> Bool {
+        let s = Shared.settings
+        return s?.string(forKey: "key_drawing") == "StrokeFilter" && s?.object(forKey: "stroke_plain_keys") as? Bool == true
+    }
+
     init(editor: SwipeEditor, cap: SwipeCap, ways: (up: Bool, down: Bool), done: @escaping (Bool) -> Void) {
         (self.editor, self.cap, self.ways, self.done) = (editor, cap, ways, done)
         _up = State(initialValue: cap.up)
@@ -476,6 +481,10 @@ private struct KeyDialog: View {
             Text(on ? name : "\(name)（已关闭）")
         } footer: {
             if !on { Text("这个方向现在关着，在键盘设置里打开。") }
+            // 只从没有下滑命令的键起笔
+            else if id == "down", ["text", "command"].contains(w.wrappedValue.kind), Self.plainKeys() {
+                Text("这个键以后不能起笔画")
+            }
         }
         .changed(w.wrappedValue.kind) { kind in
             if kind == "command", w.wrappedValue.command.isEmpty { w.wrappedValue.command = swipeCommands().first ?? "" }
