@@ -10,10 +10,8 @@ import android.view.inputmethod.EditorInfo
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.HostApi
@@ -34,6 +32,7 @@ import org.fcitx.fcitx5.android.input.MainWake
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.broadcast.PreeditEmptyStateComponent
+import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
 import org.fcitx.fcitx5.android.input.dependency.TypedComponent
 import org.fcitx.fcitx5.android.input.dependency.context
 import org.fcitx.fcitx5.android.input.dependency.fcitx
@@ -81,6 +80,7 @@ class CommonKeyActionListener :
     private val fcitx by manager.fcitx()
     private val service by manager.inputMethodService()
     private val preeditState: PreeditEmptyStateComponent by manager.must()
+    private val punctuation: PunctuationComponent by manager.must()
     private val windowManager: InputWindowManager by manager.must()
     private val inputView by manager.inputView()
     private val popup: PopupComponent by manager.must()
@@ -235,25 +235,27 @@ class CommonKeyActionListener :
 
     /**
      * 连按两下空格打出: a pair's second space types the chosen text, the first's space taken back where it typed one.
-     * What the first did is read after it, in fcitx's queue: on the main thread at the tap it may not have landed.
+     * Decided and done in one fcitx job, after the first's: a key tapped straight after queues behind it, never between.
      */
     private fun secondSpace(action: KeyAction): Boolean {
         val space = action is SymAction && action.sym.sym == FcitxKeyMapping.FcitxKey_space && action.hold == null
         val first = lastSpace
         lastSpace = if (space) SystemClock.uptimeMillis() else -1L
-        val text = (if (space) RustDoubleSpace.text(kbdPrefs.doubleSpace.getValue().name) else null) ?: return false
+        val text = (if (space) RustDoubleSpace.text(kbdPrefs.doubleSpace.getValue().name, chineseMarks = punctuation.enabled || !punctuation.known) else null) ?: return false
         val since = if (first < 0) -1L else lastSpace - first
-        if (!RustDoubleSpace.twice(since, on = true, english = imName == InputMethodCatalog.ENGLISH, rawKeys = rawKeys())) return false
+        val english = imName == InputMethodCatalog.ENGLISH
+        if (!RustDoubleSpace.twice(since, on = true, english = english, rawKeys = rawKeys(), address = service.inAddressField)) return false
         lastSpace = -1L
+        val sym = action as SymAction
+        val commit = service.overEngine(text, typed = true)
         service.postFcitxJob {
-            val composing = composingCached
-            withContext(Dispatchers.Main) {
+            if (RustDoubleSpace.second(composingCached, null) == RustDoubleSpace.Second.Space) {
+                return@postFcitxJob sendKey(sym.sym, sym.states, touch = sym.touch)
+            }
+            // read once the first's commit is in the field, which the engine's commit event put there
+            commit {
                 val before = service.currentInputConnection?.getTextBeforeCursor(1, 0)?.lastOrNull()
-                when (RustDoubleSpace.second(composing, before)) {
-                    RustDoubleSpace.Second.Space -> sym(action as SymAction)
-                    RustDoubleSpace.Second.Replace -> service.commitOverEngine(text, " ", typed = true)
-                    RustDoubleSpace.Second.Type -> service.commitOverEngine(text, typed = true)
-                }
+                if (RustDoubleSpace.second(false, before) == RustDoubleSpace.Second.Replace) " " else ""
             }
         }
         return true
@@ -283,9 +285,9 @@ class CommonKeyActionListener :
                 // a hold stops once what is typed now is deleted (BackspaceHold)
                 is BackspaceDownAction -> service.postFcitxJob { action.hold.press(composingCached) }
                 is CommitAction -> service.commitOverEngine(action.text, action.replacing, voice = action.voice, typed = true)
-                // a line break as text runs no chat's Send; a field of one line gets Return's own
+                // Chrome takes a committed "\n" for Return, which sends a web chat; a field of one line gets Return's own
                 is NewlineAction -> if (service.newlineCommits()) {
-                    service.commitOverEngine("\n", typed = true)
+                    service.newLineOverEngine()
                 } else {
                     listener.onKeyAction(SymAction(KeySym(FcitxKeyMapping.FcitxKey_Return), KeyStates.Virtual), source)
                 }

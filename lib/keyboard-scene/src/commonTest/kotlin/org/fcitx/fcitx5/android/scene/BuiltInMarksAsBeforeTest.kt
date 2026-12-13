@@ -31,7 +31,7 @@ class BuiltInMarksAsBeforeTest {
     @Test
     fun builtInMarksAreDrawnAsBefore() {
         val path = "$TEST_DATA/built-in-marks.txt"
-        val header = "# recorded at 3121803df; record anew only for a reviewed change, its reason in the commit. " +
+        val header = "# recorded at aa83aa7c1 (Return's 换行 menu item); record anew only for a reviewed change, its reason in the commit. " +
             "board form, then a hash of the scene for each up/down place: " + places.joinToString(" ") { (u, d) -> "${u.name}/${d.name}" }
         val lines = listOf(header) + boards.flatMap { b -> Forms.all.keys.map { f -> line(b, f) } }
         if (recording()) return writeText(path, lines.joinToString("\n", postfix = "\n"))

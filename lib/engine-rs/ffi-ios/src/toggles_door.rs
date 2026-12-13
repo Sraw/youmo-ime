@@ -59,8 +59,15 @@ pub fn bar_icon(key: String, on: bool) -> String {
     button.map_or(String::new(), |b| bar_icons::toggled(b, on).name.into())
 }
 
-/// 按键音's or 振动's stored mode a bar tap sets (`toolbar::feedback_flipped`).
+/// 按键音's or 振动's stored mode a bar tap sets (`toolbar::feedback_flipped`); [system] the system's switch, none where
+/// it cannot be read.
 #[uniffi::export]
-pub fn feedback_flipped(mode: String) -> String {
-    youmo_board::toolbar::feedback_flipped(&mode).into()
+pub fn feedback_flipped(mode: String, system: Option<bool>) -> String {
+    youmo_board::toolbar::feedback_flipped(&mode, system).into()
+}
+
+/// 按键音 or 振动 as the keys have it now, lit on the bar (`toolbar::feedback_on`).
+#[uniffi::export]
+pub fn feedback_on(mode: String, system: Option<bool>) -> bool {
+    youmo_board::toolbar::feedback_on(&mode, system)
 }

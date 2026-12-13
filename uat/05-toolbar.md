@@ -504,7 +504,7 @@
 - **预期**：没锁时栏上没有 ⏎；锁上后放大镜左边出现 ⏎（读「换行」），放大镜、垃圾桶、锁和两个标签都不挪位置；框里是「散步」换行「公园」两行，没有发出去（聊天记录里没有）；解锁后 ⏎ 不见。「普通文本」框只有一行，锁着也没有 ⏎。"粘贴后回到键盘"关掉时（没有锁，贴完本来就留着）能写几行的框里也有 ⏎。
 - **JVM**：`ClipboardSearchUatTest.lockedTheEnterKeyPutsPastesOnLinesOfTheirOwn`（图 `enter`；框的回车是发送，⏎ 照样换行）、`ClipboardSearchUatTest.aFieldOfOneLineHasNoEnterKey`、`ClipboardUiTest.theEnterKeyMovesNoOtherButton`（出现时别的按钮不挪）、`RustPanelsTest.theEnterKeyAndTheQuickListAreRusts` 和 `clipboard_pages` 的 `the_enter_key_shows_while_a_paste_stays_in_a_field_of_lines`（Rust）；设备上冒烟。
 - **iOS**：`PanelsUITests.testClipboard` 末尾（锁上后有「换行」`clip-enter`，点了换行；解锁后没有；回车是「搜索」的框里锁着也没有）。iOS 只在回车是换行（`returnKeyType` 为 default）的框里放：聊天框的回车是发送，键盘送的换行符会被当成回车发出去。
-- **鸿蒙**：手工照做（`clip-enter` 在剪贴板面板自己那一排「收藏」和「搜索」之间，写着「换行」）：在能写几行的框里打开面板，没有「换行」；点「停留」后出现，点了换行；再点「停留」后不见。回车是换行的框里它发回车键（ArkWeb 会丢掉插入的换行符），浏览器里的网页 textarea 也要试一次。
+- **鸿蒙**：手工照做（`clip-enter` 在剪贴板面板自己那一排「收藏」和「搜索」之间，写着「换行」）：在回车是换行的框里打开面板，没有「换行」；点「停留」后出现，点了换行（和长按回车的「换行」一样发回车键：ArkWeb 会丢掉插入的换行符）；再点「停留」后不见。回车是发送的聊天框、只有一行的框里锁着也没有。浏览器里的网页 textarea 和网页聊天框（`enterkeyhint=send`）也要各试一次。
 - **真机（手工，和 KB-370 一起跑）**：安卓发的是 Shift+回车。在微信、QQ、Telegram 的聊天框，以及 Chrome 里的 Colab（Shift+回车是「运行这一格」）锁上剪贴板，贴一条、点 ⏎、再贴一条：预期两条各占一行、没有发出去或运行。哪个 App 把 Shift+回车当发送或别的动作，记下来，和 KB-370（E1 长按回车换行）一起决定怎么退回。iOS 在微信、QQ 聊天框里锁上剪贴板：没有「换行」。
 
 ### TB-355 [P1] 工具栏的 ← →：点一下光标移一个字，按住一直移，默认不在栏上
@@ -829,7 +829,7 @@
 - **预期**：ArkWeb 把 `type=email` 报成邮箱框、`type=url` 报成网址框（同安卓 WebView）：邮箱框的键盘有 @ 和后缀键，网址框有 / 和后缀键；普通网页框两样都没有。
 
 ### TB-370 [P1] 工具栏的按键音、振动开关
-- **前提**：B0；**设置 → 按键 → 工具栏按钮** 里勾上 **按键音**、**振动**；**按键音**、**按键时振动** 都是「跟随系统」。
-- **操作**：展开工具栏，点 **按键音**；打几个字；再点一下；点 **振动**；回设置页看这两项。
-- **预期**：第一次点后提示「按键音：关」，图标变成打叉的喇叭，打字没声音；再点提示「按键音：开」，图标变回喇叭，设置页是「启用」；点振动提示「振动：关」，图标是打斜线的手机，设置页「按键时振动」是「禁用」。⋯ 面板里放不下的这两个按钮同样亮/不亮。鸿蒙版、iPhone 版一样。
-- **JVM**：`FeedbackButtonsUatTest.theBarsSoundAndVibrationFlipTheSettingsAndSaySo`；设备上冒烟一遍。
+- **前提**：B0；**设置 → 按键 → 工具栏按钮** 里勾上 **按键音**、**振动**；**按键音**、**按键时振动** 都是「跟随系统」；系统设置里触摸提示音、触摸振动开着。
+- **操作**：展开工具栏，看两个图标，点 **按键音**；打几个字；再点一下；点 **振动**；回设置页看这两项。把两项改回「跟随系统」，系统里关掉触摸提示音，回到键盘看 **按键音** 的图标，点一下。
+- **预期**：图标先是开着的；第一次点后提示「按键音：关」，图标变成打叉的喇叭，打字没声音；再点提示「按键音：开」，图标变回喇叭，设置页是「启用」；点振动提示「振动：关」，图标是打斜线的手机，设置页「按键时振动」是「禁用」。系统触摸提示音关着时图标是打叉的喇叭（键本来就不响），点一下提示「按键音：开」、设置页是「启用」，打字有声音。⋯ 面板里放不下的这两个按钮同样亮/不亮。鸿蒙版一样（看系统的按键音、触感反馈开关）；iPhone 读不到系统的开关：「跟随系统」的振动图标是关着的，点一下是「振动：开」；按键音图标是开着的，点一下是「按键音：关」。
+- **JVM**：`FeedbackButtonsUatTest.theBarsSoundAndVibrationFlipTheSettingsAndSaySo`、`FeedbackButtonsUatTest.withTheSystemsOffFollowingItIsDrawnOffAndTheFirstTapTurnsItOn`；设备上冒烟一遍。

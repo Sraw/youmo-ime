@@ -56,6 +56,7 @@ object DefaultMarks {
             is MarkContent.Symbol -> "{\"symbol\": ${quote(mark.text)}}"
             is MarkContent.Text -> "{\"text\": ${quote(mark.text)}" +
                 (mark.shorter?.let { ", \"shorter\": ${quote(it)}" } ?: "") +
+                (mark.shortest?.let { ", \"shortest\": ${quote(it)}" } ?: "") +
                 (if (mark.sign == MarkContent.Text.SIGN) "" else ", \"sign\": ${quote(mark.sign.name)}") +
                 (if (mark.named == (mark.sign != MarkContent.Text.SIGN)) "" else ", \"named\": ${mark.named}") + "}"
             MarkContent.Empty -> "{}"

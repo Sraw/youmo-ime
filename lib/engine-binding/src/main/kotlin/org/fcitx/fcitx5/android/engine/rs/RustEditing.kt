@@ -758,7 +758,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
             return if (action == Long.MIN_VALUE) EditorKeyPolicy.ReturnAction.SendEnter else EditorKeyPolicy.ReturnAction.PerformEditorAction(action.toInt())
         }
 
-        /** Whether long-press Return's 换行 commits a line break in a field of [traits], else taps Return; Return where the library did not load. */
+        /** Whether long-press Return's 换行 breaks the line itself in a field of [traits], else taps Return; Return where the library did not load. */
         fun newlineCommits(traits: EditorTraits): Boolean = try {
             JniDoor.load()
             newlineCommits(traitsOf(traits))

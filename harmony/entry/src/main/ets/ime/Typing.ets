@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, feedbackFlipped } from 'libyoumo_ohos.so';
+  doubleSpaceText, feedbackFlipped, feedbackOn, newlineCommits } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -1324,9 +1324,11 @@ export class Typing {
 
   // 连按两下空格打出: a pair's second space types the chosen text, the first's space taken back where it typed one
   private static secondSpace(first: number): boolean {
-    const text = doubleSpaceText(Typing.settings.doubleSpace);
+    const text = doubleSpaceText(Typing.settings.doubleSpace, Object.keys(Typing.punctuation()).length > 0);
     const client = Typing.client;
-    if (text === '' || client === undefined || !doubleSpaceTwice(first < 0 ? -1 : Date.now() - first, Typing.english())) {
+    const address = Typing.shown.field !== 'text';
+    if (text === '' || client === undefined ||
+      !doubleSpaceTwice(first < 0 ? -1 : Date.now() - first, Typing.english(), address)) {
       return false;
     }
     const before = Typing.before(client, 1);
@@ -1922,9 +1924,23 @@ export class Typing {
     Typing.useMethod();
   }
 
-  /** The clipboard's ⏎: a field that takes lines, also a chat's whose Return sends. */
-  static takesLines(): boolean {
-    return Typing.multiLine() || Typing.attribute?.inputPattern === inputMethod.TextInputType.MULTILINE;
+  /**
+   * Long-press Return's 换行: as Rust's newlineCommits, Return's own in a field of one line. A field whose Return is a
+   * new line gets Return's too, as ArkWeb drops an inserted '\n' and takes the key; only a field of lines whose Return
+   * acts (a chat's 发送) gets '\n' as text, which ArkWeb still drops.
+   */
+  static newline(): void {
+    const lines = Typing.attribute?.inputPattern === inputMethod.TextInputType.MULTILINE || Typing.multiLine();
+    if (newlineCommits(lines) && !Typing.multiLine()) {
+      Typing.text('\n');
+    } else {
+      // a line broken, not Return tapped: the engine's Return would put the letters in as typed, so the first candidate
+      // goes in first, as Typing.text's
+      if (Typing.multiLine() && Typing.composing()) {
+        Typing.commitFirst();
+      }
+      Typing.key('enter');
+    }
   }
 
   /** SpaceCursor's field: one whose Return is a new line. */
@@ -2443,14 +2459,14 @@ export class Typing {
     Typing.flip(storedAs(ENGLISH_SUGGEST), on ? 'True' : 'False', on ? '单词提示：开' : '单词提示：关（逐个字母上屏）', done);
   }
 
-  /** 按键音 (sound) or 振动 lit on the bar: on unless 禁用, 跟随系统 too. */
+  /** 按键音 (sound) or 振动 lit on the bar as the keys have it: 跟随系统 by the system's switch. */
   static feedbackOn(sound: boolean): boolean {
-    return (sound ? Typing.settings.sound : Typing.settings.haptic) !== 'Disabled';
+    return feedbackOn(sound ? Typing.settings.sound : Typing.settings.haptic, KeyFeedback.systemOn(sound));
   }
 
-  /** The bar's 按键音 or 振动: the settings page's own, flipped, and said. */
+  /** The bar's 按键音 or 振动: the settings page's own, flipped from what the keys do now, and said. */
   static flipFeedback(sound: boolean, done: () => void): void {
-    const next = feedbackFlipped(sound ? Typing.settings.sound : Typing.settings.haptic);
+    const next = feedbackFlipped(sound ? Typing.settings.sound : Typing.settings.haptic, KeyFeedback.systemOn(sound));
     const said = `${sound ? '按键音' : '振动'}：${next === 'Disabled' ? '关' : '开'}`;
     Typing.flip(sound ? SOUND : HAPTIC, next, said, done);
   }

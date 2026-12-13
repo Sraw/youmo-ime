@@ -9,16 +9,16 @@ object RustDoubleSpace {
     /** What a pair's second space does, `double_space::DoubleSpace`'s order. */
     enum class Second { Space, Replace, Type }
 
-    /** Whether a space tapped [sinceLastMs] after the last one (negative: none, or another key between) is a pair's second. */
-    fun twice(sinceLastMs: Long, on: Boolean, english: Boolean, rawKeys: Boolean): Boolean =
-        KeyPolicyDoor.ask(OP) { number(0).number(sinceLastMs).flag(on).flag(english).flag(rawKeys) }?.flag() == true
+    /** Whether a space tapped [sinceLastMs] after the last one (negative: none, or another key between) is a pair's second; [address] a URL's or a mail's field. */
+    fun twice(sinceLastMs: Long, on: Boolean, english: Boolean, rawKeys: Boolean, address: Boolean): Boolean =
+        KeyPolicyDoor.ask(OP) { number(0).number(sinceLastMs).flag(on).flag(english).flag(rawKeys).flag(address) }?.flag() == true
 
     /** Once the first space's commit landed: [before] the unit before the cursor, null for none. */
     fun second(composing: Boolean, before: Char?): Second =
         KeyPolicyDoor.ask(OP) { number(1).flag(composing).number(before?.code ?: -1) }?.let { Second.entries[it.number()] } ?: Second.Space
 
-    /** The text of the setting's [choice] (`double_space`); null for off. */
-    fun text(choice: String): String? = KeyPolicyDoor.ask(OP) { number(2).text(choice) }?.text()
+    /** The text of the setting's [choice] (`double_space`), half-width without [chineseMarks] (英文标点); null for off. */
+    fun text(choice: String, chineseMarks: Boolean): String? = KeyPolicyDoor.ask(OP) { number(2).text(choice).flag(chineseMarks) }?.text()
 
     private const val OP = 30
 }

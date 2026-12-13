@@ -1082,18 +1082,20 @@
 
 ### KB-370 [P1] 长按回车换行，不发送
 - **前提**：B0；用调试包的测试宿主 `TypingHostActivity` 的多行「聊天」框（回车是「发送」），或测试页的「聊天」框。
-- **操作**：打几个字，长按回车键，看弹出的格子，不挪手指松开；再长按回车，滑到左边一格松开；回到 B0 点「搜索」框，长按回车不挪松开。
-- **预期**：弹出两格，换行（回车箭头）在手指上面，表情在它左边；第一次松开框里多一个换行，没有发送；第二次打开表情面板；「搜索」框（只能写一行）里长按松开和点回车一样，执行了搜索。鸿蒙版、iPhone 版弹出「换行」「表情」两格文字，松开换行（iPhone 上回车会发送的框里也会发送）。
+- **操作**：打几个字，长按回车键，看弹出的格子，不挪手指松开；再长按回车，滑到左边一格松开；回到 B0 点「搜索」框，长按回车不挪松开；打 ni 不上屏，长按回车不挪松开。浏览器（Chrome）打开一个有多行文本框（textarea）的网页和一个回车发送、Shift+回车换行的网页聊天框，各打一个字后长按回车不挪松开，再打 ni 不上屏长按回车不挪松开。
+- **预期**：弹出两格，换行（回车箭头）在手指上面，表情在它左边；第一次松开框里多一个换行，没有发送；第二次打开表情面板；「搜索」框（只能写一行）里长按松开和点回车一样，执行了搜索；打着 ni 时在多行框里先上屏「你」再换行，在「搜索」框里和点回车一样把 ni 原样上屏。网页的多行框里多一个换行；网页聊天框里也只换行、不发送（安卓发的是 Shift+回车；打着 ni 时先上屏「你」再换行）。鸿蒙版、iPhone 版弹出「换行」「表情」两格文字，松开换行（iPhone 上回车会发送的框里也会发送；鸿蒙上「搜索」框里和点回车一样，回车本来就换行的框照回车换行，网页里回车是「发送」的多行框收不到插入的换行）。
+- **真机才能测**：微信、QQ、Telegram 的聊天框（模拟器上没装，也装不上它们的账号）：长按回车松开只换行、不发送。2026-12-13 在模拟器（Android 16）上测过：Chrome 的 textarea、contenteditable、回车发送的网页聊天框，Google 信息的输入框，原生多行框，都只换行；这三个应用还没测。
+  - 2026-12-13 6T（19d7c71fa 调试包，覆盖装在 0.6.3 时期的数据上）：微信、QQ 都已退出登录（要用户重新登录），Telegram 没装，三个都没测成。Chrome 网页聊天框（textarea，inputType 0x2c0a1 多行）里长按回车只有表情一格、**没有「换行」**，松手打开表情面板（模拟器上全新数据有两格）；上滑、下滑也不是默认的（下滑 a、c 打出的是字），像是旧数据里存着自己改过的键设置。是否是升级后旧设置盖掉「换行」要查。
 - **JVM**：`KeyboardUatTest.holdingReturnBreaksTheLineWithoutSending`、`KeyboardUatTest.holdingReturnInAFieldOfOneLineIsReturn`；设备上看一遍弹窗（冒烟）。
 
 ### KB-371 [P1] 连按两下空格打出标点
 - **前提**：B0，拼音；设置 → 通用输入 → 中文输入法 → **连按两下空格打出** 选「。」。
-- **操作**：在空框里打 nihao，按空格上屏「你好」，马上再按一下空格；再快速连按两下空格；再按一下空格、停一秒再按一下；把设置改回「关」，快速连按两下空格；切到英文，快速连按两下空格。
-- **预期**：第一次框里是「你好。」（接在候选后面）；连按两下是「。」（第一下的空格换成句号）；中间停了一秒的是两个空格；设置关时是两个空格；英文是英文自己的连按两下打出句号（「. 」），不管这一项。鸿蒙版、iPhone 版一样（设置在各自的通用输入里）。
-- **JVM**：`DoubleSpaceUatTest.aQuickSecondSpaceTypesTheChosenMarkInPlaceOfTheFirst`、`DoubleSpaceUatTest.offOrSlowTwoSpacesStayTwoSpaces`；设备上冒烟一遍。
+- **操作**：在空框里打 nihao，按空格上屏「你好」，马上再按一下空格；再快速连按两下空格；再按一下空格、停一秒再按一下；⋯ 里切到英文标点，快速连按两下空格，再切回中文标点；在「网址」框里快速连按两下空格；把设置改回「关」，快速连按两下空格；切到英文，快速连按两下空格。
+- **预期**：第一次框里是「你好。」（接在候选后面）；连按两下是「。」（第一下的空格换成句号）；中间停了一秒的是两个空格；英文标点时打出半角的「.」；网址框里是两个空格；设置关时是两个空格；英文是英文自己的连按两下打出句号（「. 」），不管这一项。鸿蒙版、iPhone 版一样（设置在各自的通用输入里）。
+- **JVM**：`DoubleSpaceUatTest.aQuickSecondSpaceTypesTheChosenMarkInPlaceOfTheFirst`、`DoubleSpaceUatTest.offOrSlowTwoSpacesStayTwoSpaces`、`DoubleSpacePinyinUatTest.afterACandidateTheMarkFollowsIt`、`DoubleSpaceUatTest.stillTypingAfterTheFirstTheSecondIsASpace`、`DoubleSpacePinyinUatTest.aKeyStraightAfterTheSecondComesAfterTheMark`、`DoubleSpacePinyinUatTest.underEnglishPunctuationTheMarkIsHalfWidth`；设备上冒烟一遍。
 
 ### KB-372 [P1] 键上滑的文字整段画出，「显示为」也换变量
 - **前提**：B0，全键盘；**按键 → 按键字符和快捷键** 里把 q 的下滑设成文字「你好」，j 的下滑设成文字「现在怎么样了」，k 的下滑设成文字「早上好」、勾 **使用变量**、**显示为** 写 `${fullhour}:${minute}`。
 - **操作**：回到键盘看 q、j、k 的键角；在 k 上下滑；把键盘高度改成紧凑再看 j。
-- **预期**：q 上画「你好」整个两个字（以前也是两个字）；j 上整段画出「现在怎么样了」，放不下时先压窄，压到不到 65% 才画「现在…」（窄屏、紧凑时）；k 上画现在的时间（如「09:05」），过一分钟跟着变，滑出打出「早上好」；按键字符和快捷键页 k 的卡片收起时写「文字：早上好（显示为「${fullhour}:${minute}」）」。鸿蒙版、iPhone 版的键角一样（同一套画法）。
-- **JVM**：`SwipeSlotVariablesTest.aLabelOfVariablesIsDrawnFilledIn`、`SwipeSlotVariablesTest.typedAndDrawnFilledIn`；Rust `slot_marks::tests`；设备上截图看一遍。
+- **预期**：q 上画「你好」整个两个字（以前也是两个字）；j 上整段画出「现在怎么样了」，放不下时先压窄，压到不到 65% 才画「现在…」，再放不下画「现…」（和 0.7.2 一样），最后才画图标（窄屏、紧凑、横屏时）；k 上画现在的时间（如「09:05」），过一分钟跟着变，滑出打出「早上好」；按键字符和快捷键页 k 的卡片收起时写「文字：早上好（显示为「${fullhour}:${minute}」）」。鸿蒙版、iPhone 版的键角一样（同一套画法）。
+- **JVM**：`SwipeSlotVariablesTest.aLabelOfVariablesIsDrawnFilledIn`、`SwipeSlotVariablesTest.typedAndDrawnFilledIn`、`PopupOverridesFragmentTest$Dialog.eachWaysNoteIsWhatTheKeyboardMakesOfIt`；Rust `slot_marks::tests`；设备上截图看一遍。

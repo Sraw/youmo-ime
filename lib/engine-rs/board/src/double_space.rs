@@ -19,9 +19,10 @@ pub enum DoubleSpace {
 }
 
 /// Whether a space tapped `since_last_ms` after the last one (negative: none, or another key between) is the second of a
-/// pair; never in English, a terminal's raw keys, or with the setting off.
-pub fn twice(since_last_ms: i64, on: bool, english: bool, raw_keys: bool) -> bool {
-    on && !english && !raw_keys && (0..WINDOW_MS).contains(&since_last_ms)
+/// pair; never in English, a terminal's raw keys, an address's field (a URL's or a mail's, where Chinese stays on), or
+/// with the setting off.
+pub fn twice(since_last_ms: i64, on: bool, english: bool, raw_keys: bool, address: bool) -> bool {
+    on && !english && !raw_keys && !address && (0..WINDOW_MS).contains(&since_last_ms)
 }
 
 /// The second space of a pair, once the first's commit has landed: `composing` still (the first committed nothing) is a
@@ -36,16 +37,18 @@ pub fn second(composing: bool, before: Option<u16>) -> DoubleSpace {
     }
 }
 
-/// The settings' choices (`double_space`), stored by name; an unknown one is off.
-pub fn text_of(choice: &str) -> Option<&'static str> {
-    match choice {
-        "FullStop" => Some("。"),
-        "Comma" => Some("，"),
-        "Pause" => Some("、"),
-        "Exclamation" => Some("！"),
-        "Question" => Some("？"),
-        _ => None,
-    }
+/// The settings' choices (`double_space`), stored by name; an unknown one is off. With 英文标点 (`chinese_marks` false)
+/// the half-width mark the punctuation keys type then, 、 a comma as on the nine keys' 1.
+pub fn text_of(choice: &str, chinese_marks: bool) -> Option<&'static str> {
+    let (chinese, english) = match choice {
+        "FullStop" => ("。", "."),
+        "Comma" => ("，", ","),
+        "Pause" => ("、", ","),
+        "Exclamation" => ("！", "!"),
+        "Question" => ("？", "?"),
+        _ => return None,
+    };
+    Some(if chinese_marks { chinese } else { english })
 }
 
 #[cfg(test)]
@@ -54,12 +57,13 @@ mod tests {
 
     #[test]
     fn a_pair_is_two_taps_close_together_outside_english() {
-        assert!(twice(120, true, false, false));
-        assert!(!twice(WINDOW_MS, true, false, false), "too slow");
-        assert!(!twice(-1, true, false, false), "no first, or a key between");
-        assert!(!twice(120, false, false, false));
-        assert!(!twice(120, true, true, false), "English's own full stop");
-        assert!(!twice(120, true, false, true));
+        assert!(twice(120, true, false, false, false));
+        assert!(!twice(WINDOW_MS, true, false, false, false), "too slow");
+        assert!(!twice(-1, true, false, false, false), "no first, or a key between");
+        assert!(!twice(120, false, false, false, false));
+        assert!(!twice(120, true, true, false, false), "English's own full stop");
+        assert!(!twice(120, true, false, true, false));
+        assert!(!twice(120, true, false, false, true), "a URL's or a mail's field");
     }
 
     #[test]
@@ -71,9 +75,13 @@ mod tests {
     }
 
     #[test]
-    fn choices_are_chinese_marks_and_off() {
-        assert_eq!(text_of("FullStop"), Some("。"));
-        assert_eq!(text_of("Off"), None);
-        assert_eq!(text_of("whatever"), None);
+    fn choices_follow_the_punctuation_mode() {
+        assert_eq!(text_of("FullStop", true), Some("。"));
+        assert_eq!(text_of("Pause", true), Some("、"));
+        assert_eq!(text_of("FullStop", false), Some("."));
+        assert_eq!(text_of("Pause", false), Some(","));
+        assert_eq!(text_of("Question", false), Some("?"));
+        assert_eq!(text_of("Off", true), None);
+        assert_eq!(text_of("whatever", false), None);
     }
 }

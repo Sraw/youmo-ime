@@ -178,12 +178,7 @@ class ClipboardState {
   }
 
   newLine(): void {
-    // a field whose Return is a new line gets Return's own: ArkWeb drops an inserted '\n' (as feat/073-keys found)
-    if (Typing.multiLine()) {
-      Typing.key('enter');
-    } else {
-      this.put('\n');
-    }
+    Typing.newline();
   }
 
   private done(): void {
@@ -465,7 +460,7 @@ export struct ClipboardBar {
           this.button('收藏', 'clip-favorites', () => this.s.favorites, () => this.s.show(true))
           Blank()
           // in the room Blank leaves, the buttons after it kept
-          if (clipShowsEnter(this.s.locked, Typing.settingsNow().clipboardReturn, Typing.takesLines())) {
+          if (clipShowsEnter(this.s.locked, Typing.settingsNow().clipboardReturn, Typing.multiLine())) {
             // a new line, not the field's action: in a chat that would send each paste alone
             this.button('换行', 'clip-enter', () => false, () => this.s.newLine())
           }

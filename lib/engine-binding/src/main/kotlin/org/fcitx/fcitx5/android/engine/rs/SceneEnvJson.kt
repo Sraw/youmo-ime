@@ -136,6 +136,7 @@ internal object SceneEnvJson {
                                 is MarkContent.Text -> {
                                     str("text", c.text)
                                     c.shorter?.let { str("shorter", it) }
+                                    c.shortest?.let { str("shortest", it) }
                                     if (c.sign != MarkContent.Text.SIGN) str("sign", c.sign.name)
                                     bool("named", c.named)
                                 }

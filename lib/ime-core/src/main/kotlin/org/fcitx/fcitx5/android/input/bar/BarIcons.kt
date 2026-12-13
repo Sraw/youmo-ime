@@ -18,9 +18,8 @@ object BarIcons {
         ChttransTrad, ChttransSimp, OpenWith, PanTool, ViewPrivate, DeleteSweep, Palette, Language, Dialpad,
         Keyboard, QuickPhrase, Handwriting, Close, OpenInFull, PuncActive, PuncInactive, FullwidthActive,
         FullwidthInactive, PredictionActive, PredictionInactive, Settings, Backspace, ArrowPrev, ArrowNext, VerticalAlignBottom,
-        Search, Lock, LockOpen, WordHint, WordHintOff, NumberPad,
-        CursorLeft, CursorRight,
-        Search, Lock, LockOpen, WordHint, WordHintOff, NumberPad, VolumeUp, VolumeOff, Vibration, VibrationOff,
+        Search, Lock, LockOpen, WordHint, WordHintOff, NumberPad, CursorLeft, CursorRight, VolumeUp, VolumeOff,
+        Vibration, VibrationOff,
     }
 
     data class Icon(val name: String, val fallback: Fallback)

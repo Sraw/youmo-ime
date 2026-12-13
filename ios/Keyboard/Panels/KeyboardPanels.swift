@@ -365,19 +365,24 @@ final class KeyboardPanels {
         flipped(on ? "单词提示：开" : "单词提示：关（逐个字母上屏）")
     }
 
-    /// 按键音 or 振动 as the settings page's switch sets it (Android's names), lit unless 禁用.
-    static func feedbackOn(_ key: String) -> Bool {
-        Shared.settings?.string(forKey: feedbackKey(key)) != "Disabled"
+    /// 按键音 or 振动 as the keys have it (the settings page's switch, Android's names), lit on the bar.
+    static func feedbackLit(_ key: String) -> Bool {
+        feedbackOn(mode: feedbackMode(key), system: system(key))
     }
 
     private static func feedbackKey(_ key: String) -> String { key == "key_sound" ? "sound_on_keypress" : "haptic_on_keypress" }
 
+    private static func feedbackMode(_ key: String) -> String { Shared.settings?.string(forKey: feedbackKey(key)) ?? "FollowingSystem" }
+
+    // KeyFeedback's 跟随系统: the click by the system's own switch, which cannot be read; no buzz at all
+    private static func system(_ key: String) -> Bool? { key == "key_sound" ? nil : false }
+
     private func flipFeedback(_ key: String) {
-        let stored = Shared.settings?.string(forKey: Self.feedbackKey(key)) ?? "FollowingSystem"
-        Shared.settings?.set(feedbackFlipped(mode: stored), forKey: Self.feedbackKey(key))
+        let stored = Self.feedbackMode(key)
+        Shared.settings?.set(feedbackFlipped(mode: stored, system: Self.system(key)), forKey: Self.feedbackKey(key))
         // the keys read their feedback as a field starts
         keys.touches.settings = KeySettings(Shared.settings)
-        let on = Self.feedbackOn(key)
+        let on = Self.feedbackLit(key)
         host.say(Toolbar.feedbackSaid(key, on: on), nil)
         toolbar.setNeedsLayout()
         if more != nil { showMore() }

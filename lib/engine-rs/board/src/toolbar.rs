@@ -229,21 +229,26 @@ impl ToolbarConfig {
     }
 }
 
-/// Whether a user-arranged `raw` predates 手写 on the list: 0.6.0's (none in it), or with `first_look` the first test
-/// build's (unticked before the divider). One the user moved or unticked since stays so.
-/// 按键音 and 振动 (`sound_on_keypress`, `haptic_on_keypress`, InputFeedbackMode's names): lit unless Disabled, 跟随系统
-/// too, though a system with its own off plays nothing then.
-pub fn feedback_on(mode: &str) -> bool {
-    mode != FEEDBACK_OFF
+/// 按键音 and 振动 (`sound_on_keypress`, `haptic_on_keypress`, InputFeedbackMode's names) as the keys have them now:
+/// 跟随系统 is the system's switch, `system`; None where the platform cannot read it and plays by it, taken as on.
+pub fn feedback_on(mode: &str, system: Option<bool>) -> bool {
+    match mode {
+        FEEDBACK_OFF => false,
+        "FollowingSystem" => system.unwrap_or(true),
+        _ => true,
+    }
 }
 
-/// A tap's: off from on, whatever brought it on; on again is Enabled, so it sounds whatever the system's says.
-pub fn feedback_flipped(mode: &str) -> &'static str {
-    if feedback_on(mode) { FEEDBACK_OFF } else { "Enabled" }
+/// A tap's: the keys' state now flipped, so the first tap always changes what they do; on again is Enabled, never
+/// back to 跟随系统.
+pub fn feedback_flipped(mode: &str, system: Option<bool>) -> &'static str {
+    if feedback_on(mode, system) { FEEDBACK_OFF } else { "Enabled" }
 }
 
 const FEEDBACK_OFF: &str = "Disabled";
 
+/// Whether a user-arranged `raw` predates 手写 on the list: 0.6.0's (none in it), or with `first_look` the first test
+/// build's (unticked before the divider). One the user moved or unticked since stays so.
 pub fn handwriting_never_offered(raw: &str, first_look: bool) -> bool {
     if raw.is_empty() {
         return false;
@@ -366,11 +371,15 @@ mod tests {
     }
 
     #[test]
-    fn sound_and_vibration_go_off_from_any_on_and_back_on_as_enabled() {
-        assert!(feedback_on("FollowingSystem") && feedback_on("Enabled") && !feedback_on("Disabled"));
-        assert_eq!(feedback_flipped("FollowingSystem"), "Disabled");
-        assert_eq!(feedback_flipped("Enabled"), "Disabled");
-        assert_eq!(feedback_flipped("Disabled"), "Enabled");
+    fn sound_and_vibration_flip_what_the_keys_do_now() {
+        assert!(feedback_on("Enabled", Some(false)) && !feedback_on("Disabled", Some(true)));
+        assert!(feedback_on("FollowingSystem", Some(true)) && !feedback_on("FollowingSystem", Some(false)));
+        assert!(feedback_on("FollowingSystem", None), "unread, played by the system's own switch");
+        assert_eq!(feedback_flipped("FollowingSystem", Some(true)), "Disabled");
+        // the system's off: the first tap turns it on rather than writing an off that changes nothing
+        assert_eq!(feedback_flipped("FollowingSystem", Some(false)), "Enabled");
+        assert_eq!(feedback_flipped("Enabled", Some(false)), "Disabled");
+        assert_eq!(feedback_flipped("Disabled", None), "Enabled");
     }
 
     #[test]

@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.shortcut
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
 import org.fcitx.fcitx5.android.input.scene.SceneMarks
 import org.fcitx.fcitx5.android.scene.engine.MarkContent
@@ -68,13 +69,14 @@ class SwipeSlotVariablesTest {
     }
 
     @Test
+    @Uat("KB-372")
     fun typedAndDrawnFilledIn() {
         val s = vars.shortcut as KeyShortcut.Text
         assertEquals("09:05", s.typed(now))
         assertEquals("\$minute", KeyShortcut.Text("\$minute").typed(now))
         // run twice, each at its own time
         assertEquals("09:06", s.typed(GregorianCalendar(2026, Calendar.NOVEMBER, 14, 9, 6)))
-        assertEquals(MarkContent.Text("09:05", "09…", MarkContent.Text.SIGN, named = true), SceneMarks.content(s) { now })
+        assertEquals(MarkContent.Text("09:05", "09…", MarkContent.Text.SIGN, named = true, shortest = "0…"), SceneMarks.content(s) { now })
         assertNull(SceneMarks.content(KeyShortcut.Text("\$yaer", variables = true)) { now })
         // the clock asked of a text of variables alone, not of every mark made
         var asked = 0
@@ -87,7 +89,7 @@ class SwipeSlotVariablesTest {
             SwipeSlots.Default.with("full/q", false, vars), KeySwipe.Ways.Both, KeyMarks.At.SymbolDefault, KeyMarks.At.ShortcutDefault,
             charShortcuts = true, names = listOf("full/q"), now = { now },
         )
-        assertEquals(MarkContent.Text("09:05", "09…", MarkContent.Text.SIGN, named = true), marks.shortcuts["full/q:down"])
+        assertEquals(MarkContent.Text("09:05", "09…", MarkContent.Text.SIGN, named = true, shortest = "0…"), marks.shortcuts["full/q:down"])
     }
 
     // a board's marks made across a minute's turn show one time, the clock read once, none where no mark has variables
@@ -121,11 +123,15 @@ class SwipeSlotVariablesTest {
 
     // 显示为 fills in as the text does: ticked for a label of variables alone, the key drawing the minute now
     @Test
+    @Uat("KB-372")
     fun aLabelOfVariablesIsDrawnFilledIn() {
         val slot = SwipeSlot.Text.of("早上好", ticked = true, label = "\${fullhour}:\$minute")
         assertTrue(slot.variables)
         assertFalse(SwipeSlot.Text.of("早上好", ticked = true, label = "早").variables)
-        assertEquals(MarkContent.Text("09:05", "09…", MarkContent.Text.SIGN, named = true), SceneMarks.of(slot, emptyMap()) { now })
+        assertEquals(MarkContent.Text("09:05", "09…", MarkContent.Text.SIGN, named = true, shortest = "0…"), SceneMarks.of(slot, emptyMap()) { now })
+        // a text of variables with a label of none: the clock is not read for the label
+        val plainLabel = SwipeSlot.Text.of("\$minute", ticked = true, label = "分钟")
+        assertEquals("分钟", (SceneMarks.of(plainLabel, emptyMap()) { error("the clock asked") } as MarkContent.Text).text)
         val untickedLabel = SwipeSlot.Text.of("早上好", ticked = false, label = "\$minute")
         assertEquals("\$minute", (SceneMarks.of(untickedLabel, emptyMap()) { now } as MarkContent.Text).text)
     }

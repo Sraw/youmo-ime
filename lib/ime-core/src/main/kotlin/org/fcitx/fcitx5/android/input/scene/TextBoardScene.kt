@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.scene
 
+import org.fcitx.fcitx5.android.engine.phrase.TextVariables
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.AddressKeys
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
@@ -138,7 +139,8 @@ object SceneMarks {
     /** [now] asked of a text of variables alone: marks are made at each state, some 30-70 slots. */
     fun content(s: KeyShortcut, now: () -> Calendar): MarkContent? = when (s) {
         is KeyShortcut.Command -> MarkContent.Icon(icon(s.command))
-        // whole, as a name is: squeezed, then two characters and 「…」 where the key has no room; whitespace alone its signs
+        // whole, as a name is: squeezed, then two characters and 「…」, then one, where the key has no room; whitespace alone
+        // its signs
         is KeyShortcut.Text -> (if (s.variables) s.typed(now()) else s.text).takeIf { it.isNotEmpty() }?.let {
             if (KeyMarkText.line(it).isEmpty()) MarkContent.Text(KeyMarkText.of(it), KeyMarkText.shorter(it)) else named(it, MarkContent.Text.SIGN)
         }
@@ -152,7 +154,10 @@ object SceneMarks {
      */
     fun of(slot: SwipeSlot, commandTexts: Map<KeyCommand, String>, now: () -> Calendar): MarkContent? {
         if (slot is SwipeSlot.Text) {
-            slot.label?.let { return named(if (slot.variables) KeyShortcut.Text(it, true).typed(now()) else it, MarkContent.Text.SIGN) }
+            slot.label?.let {
+                val fillsIn = slot.variables && TextVariables.fillsIn(it)
+                return named(if (fillsIn) KeyShortcut.Text(it, true).typed(now()) else it, MarkContent.Text.SIGN)
+            }
         }
         if (slot !is SwipeSlot.Command || !slot.asText) return content(slot.shortcut, now)
         val icon = MarkContent.Icon(icon(slot.command))
@@ -161,9 +166,14 @@ object SceneMarks {
         return slot.label?.let { named(it, icon) } ?: MarkContent.Text(name, sign = icon)
     }
 
+    // a text's own (its sign the text's) steps down to one character and 「…」 before the sign, as 0.7.2's cut text did; a
+    // command's name goes to its icon after two
     private fun named(label: String, sign: MarkContent.Icon): MarkContent.Text {
         val line = KeyMarkText.line(label)
-        return MarkContent.Text(line, KeyMarkText.of(line).takeIf { it != line } ?: KeyMarkText.shorter(line), sign, named = true)
+        val two = KeyMarkText.of(line).takeIf { it != line }
+        val one = KeyMarkText.shorter(line)
+        val shortest = if (two != null && sign == MarkContent.Text.SIGN) one else null
+        return MarkContent.Text(line, two ?: one, sign, named = true, shortest = shortest)
     }
 
     /** SlotDefaults.icon's names; the app draws each name's drawable. */

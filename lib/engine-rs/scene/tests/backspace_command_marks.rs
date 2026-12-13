@@ -294,6 +294,7 @@ fn a_users_alias_is_drawn_as_a_name_then_cut_then_its_sign() {
         let text = |t: &str, s: &str| MarkContent::Text {
             text: t.into(),
             shorter: Some(s.into()),
+            shortest: None,
             sign: sign.into(),
             named: true,
         };

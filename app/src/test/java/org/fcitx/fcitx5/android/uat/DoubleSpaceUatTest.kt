@@ -54,9 +54,11 @@ class DoubleSpaceUatTest {
         h.idle()
     }
 
-    private fun started(choice: DoubleSpaceText): KeyboardHarness {
+    private fun started(choice: DoubleSpaceText, spacePicksPart: Boolean = false): KeyboardHarness {
         AppPrefs.getInstance().keyboard.doubleSpace.setValue(choice)
-        fcitx = startedHost(ScriptedEngine(home))
+        // unit tests have no assets: Chinese punctuation's marks as the user's table
+        File(home, "data/punctuation/punc.mb.zh_CN").apply { parentFile!!.mkdirs() }.writeText(". 。\n, ，\n")
+        fcitx = startedHost(ScriptedEngine(home, spacePicksPart))
         h = KeyboardHarness(host = fcitx)
         h.service.postFcitxJob { activate(1, "org.example.app") }
         return h.start(prefill = { it.setText("你好"); it.setSelection(2) })
@@ -80,6 +82,21 @@ class DoubleSpaceUatTest {
         // a third straight after is a space again: the pair is done
         space(0)
         until("a space after it") { h.field.text.toString() == "你好。 " }
+    }
+
+    @Test
+    @Uat("KB-371")
+    fun stillTypingAfterTheFirstTheSecondIsASpace() {
+        started(DoubleSpaceText.FullStop, spacePicksPart = true)
+        for (c in "nihao") h.tap(h.keys().first { it.label.equals(c.toString(), ignoreCase = true) })
+        until("nihao typed") { fcitx.inputPanelCached.preedit.toString() == "nihao" }
+        space(100)
+        until("你 picked, hao still typed") { h.field.text.toString().startsWith("你好你") && fcitx.inputPanelCached.preedit.toString() == "hao" }
+        space(0)
+        synced()
+        // the engine's, not a mark: still typing, so the second space goes to it
+        assertEquals(false, h.field.text.contains('。'))
+        assertEquals("hao", fcitx.inputPanelCached.preedit.toString())
     }
 
     @Test

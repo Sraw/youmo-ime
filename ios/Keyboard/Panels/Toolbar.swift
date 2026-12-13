@@ -74,7 +74,7 @@ final class Toolbar: UIView {
         let works = Self.names.keys.filter { offered($0, toggles) }.sorted()
         let wordHint = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)["EnglishSuggest"] != "False"
         let habits = Shared.useHabits
-        let feedback = ["key_sound", "vibration"].map { ($0, KeyboardPanels.feedbackOn($0)) }
+        let feedback = ["key_sound", "vibration"].map { ($0, KeyboardPanels.feedbackLit($0)) }
         let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits)" +
             feedback.map { ",\($0.0)=\($0.1)" }.joined()
         let s = barSlots(stored: stored, works: works, row: Int32(bounds.width), preferred: Int32(Self.button))

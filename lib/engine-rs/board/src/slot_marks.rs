@@ -3,7 +3,7 @@
 
 //! What a key's swipe slots draw on it (ime-core's `SceneMarks`).
 
-use youmo_engine::phrase::Now;
+use youmo_engine::phrase::{Now, TextVariables};
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::icons::SHORT_TEXT;
 use youmo_scene::keys::slot_defaults::icon;
@@ -33,7 +33,7 @@ pub fn content(shortcut: &KeyShortcut, now: &dyn Fn() -> Now) -> MarkContent {
     if mark_text::line(text).is_empty() {
         return MarkContent::text(mark_text::of(text), mark_text::shorter(text), None);
     }
-    // whole, as a name is: squeezed, then two characters and 「…」 where the key has no room
+    // whole, as a name is: squeezed, then two characters and 「…」, then one, where the key has no room
     named(text, SHORT_TEXT.into())
 }
 
@@ -44,7 +44,8 @@ pub fn content(shortcut: &KeyShortcut, now: &dyn Fn() -> Now) -> MarkContent {
 pub fn of(slot: &SwipeSlot, command_texts: &OMap<KeyCommand, String>, now: &dyn Fn() -> Now) -> MarkContent {
     match slot {
         SwipeSlot::Text { label: Some(label), variables, .. } => {
-            named(&if *variables { typed(label, true, &now()) } else { label.clone() }, SHORT_TEXT.into())
+            let fills_in = *variables && TextVariables::fills_in(label);
+            named(&if fills_in { typed(label, true, &now()) } else { label.clone() }, SHORT_TEXT.into())
         }
         SwipeSlot::Command { command, as_text: true, label } => {
             let icon = icon(command.key());
@@ -60,10 +61,16 @@ pub fn of(slot: &SwipeSlot, command_texts: &OMap<KeyCommand, String>, now: &dyn 
     }
 }
 
+// a text's own (its sign the text's) steps down to one character and 「…」 before the sign, as 0.7.2's cut text did; a
+// command's name goes to its icon after two
 fn named(label: &str, sign: String) -> MarkContent {
     let text = mark_text::line(label);
-    let shorter = Some(mark_text::of(&text)).filter(|s| *s != text).or_else(|| mark_text::shorter(&text));
-    MarkContent::Text { text, shorter, sign, named: true }
+    let (two, one) = (Some(mark_text::of(&text)).filter(|s| *s != text), mark_text::shorter(&text));
+    let (shorter, shortest) = match two {
+        Some(two) => (Some(two), one.filter(|_| sign == SHORT_TEXT)),
+        None => (one, None),
+    };
+    MarkContent::Text { text, shorter, shortest, sign, named: true }
 }
 
 #[cfg(test)]
@@ -73,15 +80,22 @@ mod tests {
 
     const NOW: i64 = 20261114090500;
 
-    fn named_text(text: &str, shorter: &str) -> MarkContent {
-        MarkContent::Text { text: text.into(), shorter: Some(shorter.into()), sign: SHORT_TEXT.into(), named: true }
+    fn named_text(text: &str, shorter: &str, shortest: Option<&str>) -> MarkContent {
+        let shortest = shortest.map(String::from);
+        MarkContent::Text {
+            text: text.into(),
+            shorter: Some(shorter.into()),
+            shortest,
+            sign: SHORT_TEXT.into(),
+            named: true,
+        }
     }
 
     #[test]
-    fn a_text_is_drawn_whole_then_two_characters_where_it_has_no_room() {
+    fn a_text_is_drawn_whole_then_two_characters_then_one_where_it_has_no_room() {
         let text = |t: &str| content(&KeyShortcut::Text { text: t.into(), variables: false }, &|| now_of(NOW));
-        assert_eq!(text("我的邮箱是"), named_text("我的邮箱是", "我的…"));
-        assert_eq!(text("你好"), named_text("你好", "你…"));
+        assert_eq!(text("我的邮箱是"), named_text("我的邮箱是", "我的…", Some("我…")));
+        assert_eq!(text("你好"), named_text("你好", "你…", None));
         // whitespace alone stays its signs
         assert_eq!(text("\n"), MarkContent::text("↵", None, None));
     }
@@ -94,7 +108,7 @@ mod tests {
             SwipeSlot::text("早上好".into(), true, Some("早".into())),
             SwipeSlot::Text { variables: false, .. }
         ));
-        assert_eq!(of(&slot, &OMap::new(), &|| now_of(NOW)), named_text("09:05", "09…"));
+        assert_eq!(of(&slot, &OMap::new(), &|| now_of(NOW)), named_text("09:05", "09…", Some("0…")));
         let unticked = SwipeSlot::text("早上好".into(), false, Some("$minute".into()));
         let MarkContent::Text { text, .. } = of(&unticked, &OMap::new(), &|| now_of(NOW)) else { panic!() };
         assert_eq!(text, "$minute");

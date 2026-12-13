@@ -268,8 +268,11 @@ fn a_boards_marks_are_the_users_lists_and_swipes_as_the_scene_reads_them() {
     let year = SwipeSlotData { variables: true, ..text("$year") };
     assert!(door.save_key(&q.slot_key, &year, &kind("first")));
     let marks = door.marks("qwerty", 20261209103000).unwrap();
-    for drawn in [r#""full/q:down": {"symbol": "★"}"#, r#""full/q:up": {"text": "20…""#, r#""user": ["full/q:up""#]
-    {
+    for drawn in [
+        r#""full/q:down": {"symbol": "★"}"#,
+        r#""full/q:up": {"text": "2026", "shorter": "20…", "shortest": "2…""#,
+        r#""user": ["full/q:up""#,
+    ] {
         assert!(marks.contains(drawn), "{drawn} in {marks}");
     }
     let env = format!("{{\"width\": 100, \"height\": 100, \"density\": 1, \"marks\": {marks}}}");
@@ -283,7 +286,10 @@ fn the_marks_tried_are_the_dialogs_ways_before_they_are_saved() {
     // PopupOverridesFragment.notes: the dialog's text drawn as typed, the stored slots left as they were
     let door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
     let tried = door.marks_trying("qwerty", 0, "full/j", &kind("first"), &text("现在怎么样了")).unwrap();
-    for drawn in [r#""full/j:down": {"text": "现在…""#, r#""user": ["full/j:down"]"#] {
+    for drawn in [
+        r#""full/j:down": {"text": "现在怎么样了", "shorter": "现在…", "shortest": "现…""#,
+        r#""user": ["full/j:down"]"#,
+    ] {
         assert!(tried.contains(drawn), "{drawn} in {tried}");
     }
     assert!(!door.marks("qwerty", 0).unwrap().contains("现在"));

@@ -39,6 +39,9 @@ object InputFeedbacks {
         systemHapticFeedback = getSystemSettings<Int>(Settings.System.HAPTIC_FEEDBACK_ENABLED) == 1
     }
 
+    /** The system's own touch sounds or touch vibration switch, as read at [syncSystemPrefs]: 跟随系统 plays by it. */
+    fun systemOn(sound: Boolean): Boolean = if (sound) systemSoundEffects else systemHapticFeedback
+
     private val keyboardPrefs = AppPrefs.getInstance().keyboard
 
     private val soundOnKeyPress by keyboardPrefs.soundOnKeyPress

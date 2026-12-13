@@ -136,8 +136,8 @@ class KeyResolverMarksTest {
             .with("full/w", false, SwipeSlot.Text("\$minute", variables = false))
             .with("full/e", false, SwipeSlot.Text("\$yaer", variables = true))
         val r = resolver(emptyMap(), clock, slots)
-        assertEquals(MarkContent.Text("09:05", "09…", MarkContent.Text.SIGN, named = true), r.resolve(q, KeyState()).downMark)
-        assertEquals(MarkContent.Text("\$minute", "\$m…", MarkContent.Text.SIGN, named = true), r.resolve(KeyId("full/w"), KeyState()).downMark)
+        assertEquals(MarkContent.Text("09:05", "09…", MarkContent.Text.SIGN, named = true, shortest = "0…"), r.resolve(q, KeyState()).downMark)
+        assertEquals(MarkContent.Text("\$minute", "\$m…", MarkContent.Text.SIGN, named = true, shortest = "\$…"), r.resolve(KeyId("full/w"), KeyState()).downMark)
         assertEquals(MarkContent.Empty, r.resolve(KeyId("full/e"), KeyState()).downMark)
     }
 
