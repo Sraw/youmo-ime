@@ -547,7 +547,7 @@ final class KeyboardViewController: UIInputViewController {
         sizing?.read()
         keys.hands.show()
         // a password shown as it is typed is seldom Chinese, and never a word to correct
-        Typing.shared.startField(password: t.password, wordHints: !t.password && t.kind == "text")
+        Typing.shared.startField(password: t.password, wordHints: !t.code)
         Typing.shared.reopened = { [weak self] in self?.tell(started: false) }
         Typing.shared.dropped = { [weak self] in
             self?.bar.show(Typing.Shown.empty)
@@ -605,7 +605,7 @@ final class KeyboardViewController: UIInputViewController {
         // a held ⌫'s repeat for pinyin all deleted while it waited: none into the field's text
         case "backspace-bar": if keys.composing { keyTapped("backspace", touch) }
         // 重输: what is typed dropped
-        case "retype", "sym:Escape": apply(Typing.shared.reset(), key: nil)
+        case "retype", "sym:Clear", "sym:Escape": apply(Typing.shared.reset(), key: nil)
         case "code:U+F0104":
             press(KeyPress(name: Self.lookUp, plain: ""))
             showMethod()

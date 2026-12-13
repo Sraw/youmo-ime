@@ -167,7 +167,7 @@ export function keypadBy(action: string): string | undefined {
   return /^\d$/.test(name) ? name : KEYPAD.get(name);
 }
 
-const COMMANDS: string[] = ['caps', 'caps:lock', 'panel-lock', 'panel-back', 'lang', 'sym:Escape', 'layout:Text', 'layout:Number',
+const COMMANDS: string[] = ['caps', 'caps:lock', 'panel-lock', 'panel-back', 'lang', 'sym:Clear', 'sym:Escape', 'layout:Text', 'layout:Number',
   'layout:Symbol'];
 
 /** Whether this keyboard does [action] on [gesture] (LayoutAction's), as KeyboardPage.act and firstOf do. The 布局 page

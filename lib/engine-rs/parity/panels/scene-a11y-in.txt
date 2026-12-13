@@ -92,7 +92,7 @@ n	∅	letter	n	n	1	Locked	send=n	standard	fn/none	∅	∅		702.0¦360.0¦810.0¦
 n	∅	letter	n		∅	Disabled¦Selected	send=n	standard	fn/space	∅	∅		702.0¦360.0¦810.0¦540.0	∅	0
 t	∅	letter	ㄔ	ㄔ	∅		send=action:zhuyin	standard	zyfull/t	pq rs	∅		432.0¦144.0¦540.0¦288.0	symbols	2
 3	∅	letter	3	3	∅	Selected	send=sym:3	standard	∅	∅	∅		216.0¦0.0¦324.0¦720.0	symbols	0
-reset	reset	function	重输	重输	∅	Locked¦Disabled	send=sym:Escape	return	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	2
+reset	reset	function	重输	重输	∅	Locked¦Disabled	send=sym:Clear	return	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	2
 r4c3	∅	letter	ㄖㄥㄩ	ㄖㄥㄩ	∅	Shifted¦On	send=action:zhuyin	standard	zy9/11	∅	group¦∅¦¦		410.0¦432.0¦670.0¦576.0	symbols	1
 s	∅	letter	s	s	∅	Pressed¦Selected	send=s	standard	full/s	∅	∅		162.0¦180.0¦270.0¦360.0	number	1
 period	period	function	.	.	∅		send=.	standard	fn/period	∅	list¦∅¦a§你好¦as-is=true		702.0¦540.0¦810.0¦720.0	k14	0
@@ -111,7 +111,7 @@ backspace	backspace	function	∅	a11y_key_backspace	∅		send=sym:BackSpace¦swi
 1	∅	letter	ㄅ	ㄅ	∅	Shifted	send=action:zhuyin	standard	zyfull/1	∅	∅		-7.673861546209083E-14¦0.0¦98.0¦144.0	k14	2
 r2c4	shift	letter	ㄔㄘㄣㄧ	ㄔㄘㄣㄧ	∅	Locked	send=action:zhuyin	standard	zy9/6	∅	group¦∅¦¦		670.0¦144.0¦929.0¦288.0	∅	3
 5	comma	letter	5		∅	Shifted	send=sym:KP_5	standard	num/5	∅	∅		410.0¦180.0¦648.0¦360.0	symbols	1
-reset	lock	function	重输	重输	∅	Disabled	send=sym:Escape	space	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	number	0
+reset	lock	function	重输	重输	∅	Disabled	send=sym:Clear	space	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	number	0
 a	∅	letter	a	a	∅		send=launch:x	standard	∅	∅	none¦∅¦¦		54.0¦240.0¦162.0¦480.0	number	0
 .	∅	letter	ㄡ	a11y_key_lock	∅		send=action:zhuyin	return	zyfull/.	∅	∅		734.0¦432.0¦826.0¦576.0	k14	0
 comma	comma	function	,	,	∅		send=,	standard	stroke/8	∅	nine¦∅¦¦		410.0¦360.0¦648.0¦540.0	number	2
@@ -300,7 +300,7 @@ symbols	symbols	function	符	符	∅	Shifted¦Disabled	send=layout:Symbol	standa
 y	∅	letter	ㄗ	ㄗ	∅	Locked	send=action:zhuyin	standard	zyfull/y	∅	∅		540.0¦144.0¦648.0¦288.0	symbols	2
 backspace	backspace	function	∅	a11y_key_lock	∅	Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦360.0¦1080.0¦540.0	∅	1
 k	∅	letter	k	k	1		send=k	return	full/k	∅	list¦∅¦a¦		810.0¦180.0¦918.0¦360.0	∅	2
-reset	reset	function	重输	重输	∅	Locked	send=sym:Escape	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	symbols	1
+reset	reset	function	重输	重输	∅	Locked	send=sym:Clear	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	symbols	1
 r2c2	∅	letter	SD	S D	∅			standard	g18/sd	sd	∅		180.0¦180.0¦360.0¦360.0	number	0
 e	∅	letter	∅	e	∅		send=e	standard	∅	∅	none¦∅¦¦		216.0¦0.0¦324.0¦240.0	symbols	1
 p	∅	letter	丿	a11y_key_stroke_p	∅	Locked	send=action:stroke-p	standard	stroke/3	∅	nine¦∅¦¦		648.0¦0.0¦886.0¦180.0	k14	3
@@ -475,7 +475,7 @@ r1c5	∅	function	x	O P	∅	Locked		standard	g14/op	op	∅		864.0¦0.0¦1080.0¦
 r1c1	∅	letter	e	Q W	∅	Pressed		delete	g14/qw	pq rs	∅		0.0¦0.0¦216.0¦180.0	k14	0
 x	∅	letter	ㄌ	ㄌ	∅		send=action:zhuyin	standard	zyfull/x	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	92.0¦432.0¦184.0¦576.0	symbols	2
 /	∅	letter	ㄥ	ㄥ	∅	Disabled	send=action:zhuyin	standard	zyfull//	∅	∅		826.0¦432.0¦918.0¦576.0	∅	2
-reset	reset	function	重输	重输	∅	Pressed¦Selected	send=sym:Escape	standard	shift	∅	∅		886.0¦180.0¦1080.0¦360.0	number	0
+reset	reset	function	重输	重输	∅	Pressed¦Selected	send=sym:Clear	standard	shift	∅	∅		886.0¦180.0¦1080.0¦360.0	number	0
 g	∅	letter	ㄆㄊㄛ	g	∅	Pressed¦Disabled	send=g	standard	∅	∅	none¦∅¦¦	符号§∅§picker:Symbol¦x§icon§launch:x	486.0¦240.0¦594.0¦480.0	symbols	2
 r4c4	comma	letter	,	,	∅		send=action:zhuyin-slot¦preview=off	standard	fn/comma	∅	∅		670.0¦432.0¦929.0¦576.0	k14	3
 enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	2
@@ -1097,7 +1097,7 @@ numbers	shift	function	123	123	∅	On¦Disabled	send=layout:Number	standard	fn/n
 x	∅	letter	x	x	∅	Pressed¦Selected	send=x	standard	∅	∅	none¦∅¦¦		270.0¦480.0¦378.0¦720.0	symbols	3
 y	∅	letter	ㄗ	ㄗ	∅	Pressed¦Selected	send=action:zhuyin	standard	zyfull/y	∅	group¦∅¦¦		540.0¦144.0¦648.0¦288.0	number	2
 g	∅	letter	g	g	∅	Pressed¦Selected	send=g	standard	∅	∅	none¦∅¦¦		486.0¦240.0¦594.0¦480.0	number	3
-reset	reset	function	重输	重输	∅	Disabled	send=sym:Escape	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	symbols	3
+reset	reset	function	重输	重输	∅	Disabled	send=sym:Clear	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	symbols	3
 backspace	∅	function	∅	a11y_key_backspace	∅	Pressed¦On¦Selected	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		886.0¦0.0¦1080.0¦180.0	∅	2
 backspace	backspace	function	∅	a11y_key_backspace	∅		send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	∅	∅	∅		918.0¦360.0¦1080.0¦540.0	symbols	1
 d	∅	letter	d	d	∅	On	send=d	standard	full/d	pq rs	preset¦.¦¦transform-punctuation=false		270.0¦180.0¦378.0¦360.0	∅	3
@@ -1147,7 +1147,7 @@ any	∅	letter	*	a11y_key_stroke_star	∅	Locked¦Disabled	send=action:stroke-an
 6	∅	letter	6	6	∅	Disabled	send=sym:KP_6	return	∅	∅	∅		648.0¦180.0¦886.0¦360.0	k14	2
 h	∅	letter	HP	h	∅	Selected	send=h	standard	luan17/h	∅	∅		0.0¦0.0¦180.0¦180.0	number	0
 u	∅	letter	∅	u	∅		send=u	standard	full/u	∅	∅		648.0¦0.0¦756.0¦180.0	k14	3
-reset	reset	letter	重输	重输		Pressed¦Locked¦On¦Disabled¦Selected	send=sym:Escape	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	3
+reset	reset	letter	重输	重输		Pressed¦Locked¦On¦Disabled¦Selected	send=sym:Clear	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	3
 comma	comma	function	,	,	∅	Selected	send=,	standard	fn/comma	∅	∅		259.0¦540.0¦367.0¦720.0	number	2
 r3c3	lock	letter	BN	B N	∅			standard	g14/bn	bn	list¦∅¦a¦		540.0¦360.0¦729.0¦540.0	∅	2
 k	∅	letter	k	k		Locked¦Disabled	send=launch:x	standard	∅	∅	none¦∅¦¦		810.0¦240.0¦918.0¦480.0	∅	1
@@ -1812,7 +1812,7 @@ period	period	function	.	.	∅	Pressed	send=.	standard	stroke/9	∅	nine¦∅¦�
 r2c5	∅	function	?	?	∅	Shifted¦On	send=?¦preview=on	standard	zy9/question	∅	∅		929.0¦144.0¦1080.0000000000002¦288.0	∅	2
 y	∅	letter	y	y	∅	On	send=y	standard	∅	∅	∅		540.0¦0.0¦648.0¦240.0	symbols	0
 backspace	shift	function		a11y_key_backspace	∅	Disabled	send=sym:BackSpace¦repeat=true	delete	fn/backspace	∅	∅		918.0¦480.0¦1080.0¦720.0	k14	2
-reset	reset	function	重输	重输	∅	Shifted¦Disabled	send=sym:Escape	standard	fn/retype	∅	list¦∅¦a§你好¦as-is=true		886.0¦180.0¦1080.0¦360.0	∅	3
+reset	reset	function	重输	重输	∅	Shifted¦Disabled	send=sym:Clear	standard	fn/retype	∅	list¦∅¦a§你好¦as-is=true		886.0¦180.0¦1080.0¦360.0	∅	3
 space	space	space		a11y_key_space	∅	Pressed¦Locked¦On¦Selected	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		324.0¦540.0¦778.0¦720.0	k14	2
 r4c2	∅	letter	ㄈㄌㄝ	ㄈㄌㄝ	∅		send=action:zhuyin	standard	zy9/10	∅	group¦∅¦¦		151.0¦432.0¦410.0¦576.0	number	1
 numbers	numbers	function	123	123		Disabled	send=layout:Number	standard	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	∅	3
@@ -1866,7 +1866,7 @@ lang	lang	letter	∅	a11y_Key	∅	Locked¦Selected	send=sym:Tab¦double-tap=caps
 comma	comma	function	,	,	∅	Pressed¦Shifted	send=,	standard	fn/comma	∅	∅		259.0¦576.0¦367.0¦720.0	number	3
 p	∅	letter	x	p	1	On	send=p	standard	full/p	∅	∅		972.0¦0.0¦1080.0¦180.0	symbols	0
 m	∅	letter	ㄩ	ㄩ	∅	On	send=action:zhuyin	standard	zyfull/m	∅	preset¦.¦¦transform-punctuation=false		551.0¦432.0¦643.0¦576.0	∅	0
-reset	reset	function	重输	a11y_	∅	Pressed	send=sym:Escape	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	k14	1
+reset	reset	function	重输	a11y_	∅	Pressed	send=sym:Clear	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	k14	1
 r1c6	∅	letter	IO	I O	∅	Locked¦On¦Disabled		return	g18/io	pq rs	∅		771.0¦0.0¦926.0¦180.0	k14	1
 r3c3	∅	letter	ㄏㄒㄠㄡ	ㄏㄒㄠㄡ	∅	Pressed¦Shifted	send=action:zhuyin	standard	zy9/8	∅	group¦∅¦¦	符号§∅§picker:Symbol¦x§icon§launch:x	410.0¦288.0¦670.0¦432.0	number	3
 9	∅	letter	WXYZ	a11y_	∅	Pressed¦On	send=9	standard	t9/9	∅	nine¦∅¦¦		648.0¦360.0¦886.0¦540.0	symbols	2
@@ -3240,7 +3240,7 @@ r1c7	∅	letter	P	P	∅			standard	g18/p	p	∅		926.0¦0.0¦1080.0000000000002¦
 page-down	∅	function	∅	a11y_candidates_next_page	∅	Selected	send=action:page-down	delete	∅	pq rs	∅		0.0¦180.0¦1080.0¦360.0	symbols	1
 q	∅	letter	q	q	∅	Pressed	send=q	standard	∅	∅	none¦∅¦¦		0.0¦0.0¦108.0¦240.0	k14	1
 i	∅	letter	ㄛ	ㄛ	∅	Shifted	send=action:zhuyin	standard	zyfull/i	∅	∅		756.0¦144.0¦864.0¦288.0	k14	0
-reset	lock	function	返回	重输	∅	Shifted¦Selected	send=sym:Escape	space	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	0
+reset	lock	function	返回	重输	∅	Shifted¦Selected	send=sym:Clear	space	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	0
 any	∅	letter	*	a11y_key_stroke_star	∅		send=action:stroke-any	standard	stroke/6	∅	nine¦∅¦¦		648.0¦180.0¦886.0¦360.0	∅	0
 b	∅	enter	b	b	∅	Disabled	send=b	standard	full/b	∅	roots¦∅¦¦		594.0¦360.0¦702.0¦540.0	∅	2
 g	∅	letter	g	g	∅		send=g	standard	full/g	∅	∅		486.0¦180.0¦594.0¦360.0	symbols	0
@@ -3301,7 +3301,7 @@ p	∅	letter	p	p	∅	Pressed	send=p	standard	full/p	∅	∅		972.0¦0.0¦1080.0�
 b	∅	letter	ㄖ	ㄖ	∅	Pressed¦On	send=action:zhuyin	standard	zyfull/b	∅	∅		367.0¦432.0¦459.0¦576.0	∅	1
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed¦Selected	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		0.0¦360.0¦1080.0¦540.0	number	3
 r3c1	∅	letter	ˇ	ˇ	∅	Shifted¦On¦Disabled¦Selected	send=action:tone-3¦preview=on	standard	zy9/tone-3	∅	∅		0.0¦288.0¦151.0¦432.0	∅	2
-reset	reset	function	重输	重输	∅	Disabled	send=sym:Escape	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	0
+reset	reset	function	重输	重输	∅	Disabled	send=sym:Clear	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	0
 o	∅	letter	o	o	∅	Disabled	send=o	standard	∅	∅	none¦∅¦¦		864.0¦0.0¦972.0¦240.0	k14	0
 shift	shift	function	∅	字		Locked	send=caps¦double-tap=caps:lock	standard	fn/shift	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	0.0¦360.0¦162.0¦540.0	symbols	3
 r	∅	letter	ㄐ	ㄐ	∅		send=action:zhuyin	standard	zyfull/r	∅	∅		324.0¦144.0¦432.0¦288.0	number	2
@@ -3762,7 +3762,7 @@ t	comma	letter	t	t	1		send=t	standard	full/t	∅	∅		432.0¦0.0¦540.0¦180.0	n
 /	∅	letter	ㄥ	字	∅		send=action:zhuyin	standard	zyfull//	∅	∅		826.0¦432.0¦918.0¦576.0	k14	2
 w	∅	letter	ㄊ	ㄊ	∅		send=action:zhuyin	standard	zyfull/w	∅	∅		108.0¦144.0¦216.0¦288.0	k14	1
 r1c1	∅	function	ˉ	ˉ	∅	Shifted¦Selected	send=action:tone-1¦preview=on	standard	zy9/tone-1	∅	list¦∅¦˙¦		0.0¦0.0¦151.0¦144.0	symbols	2
-reset	reset	function	重输	重输	∅	On	send=sym:Escape	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	1
+reset	reset	function	重输	重输	∅	On	send=sym:Clear	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	1
 0	∅	letter	0	0	∅	Locked	send=0	standard	fn/zero	∅	∅		886.0¦360.0¦1080.0¦540.0	∅	0
 h	comma	letter	HP	h	∅		send=h	standard	fn/none	∅	∅		0.0¦0.0¦180.0¦180.0	number	3
 r1c1	∅	letter	Q	Q	∅	Locked		standard	g18/q	q	∅		0.0¦0.0¦154.0¦180.0	∅	0

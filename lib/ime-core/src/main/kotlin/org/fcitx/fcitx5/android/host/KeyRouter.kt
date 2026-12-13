@@ -116,12 +116,11 @@ class KeyRouter(
             return
         }
         val chinese = InputMethodCatalog.listed(im)?.chinese == true
-        // the screen's Escape (九键's 重输) clears what is typed and is never the app's: let through, the app would
-        // type U+001B; a hardware Esc still reaches the app with nothing typed
-        val screenEscape = e.virtual && key.sym == KeySyms.ESCAPE
+        // 九键's 重输, the screen's Clear: the input method's Escape, never the app's; an Escape key (a layout's, a
+        // hardware one) the input method leaves is the app's
+        val retype = e.virtual && key.sym == KeySyms.CLEAR
         if (!chinese && !suggestsEnglish(ic, e.virtual)) {
-            asIs(ic, im, e)
-            if (screenEscape) e.filterAndAccept()
+            if (retype) e.filterAndAccept() else asIs(ic, im, e)
             return
         }
         // a hardware - and = turn pages while typing; otherwise they are marks
@@ -133,7 +132,7 @@ class KeyRouter(
             e.filterAndAccept()
             return
         }
-        val (what, arg) = eventOf(key)
+        val (what, arg) = if (retype) EngineEvent.ESCAPE to 0 else eventOf(key)
         // 双拼's pair tells a hardware ; (微软's ing) from the screen's mark: KeyboardPair
         val sent = if (what == EngineEvent.CHAR && !e.virtual && im == InputMethodCatalog.SHUANGPIN && !KeyboardPair.isLetter(arg)) EngineEvent.HARD_CHAR else what
         // pinyin failing to take a code (its session not made) still swallows it
@@ -141,7 +140,7 @@ class KeyRouter(
         val capitalU = what == EngineEvent.CHAR && arg == ShuangpinSegmenter.CAPITAL_U.code
         val locked = capitalU && im == InputMethodCatalog.SHUANGPIN && e.origKey.states and KeyStates.CAPS_LOCK != 0
         val payload = if (locked) (e.payload as? Action.Key ?: Action.Key(arg.toChar())).copy(capsLock = true) else e.payload
-        if (send(ic, im, sent, arg, payload) || code || screenEscape || (what == EngineEvent.CHAR && chinese && pushPunctuation(ic, key))) {
+        if (send(ic, im, sent, arg, payload) || code || retype || (what == EngineEvent.CHAR && chinese && pushPunctuation(ic, key))) {
             e.filterAndAccept()
         }
     }

@@ -29,6 +29,8 @@ import java.util.BitSet
  * Keys it does not [read][reads] are the app's. The text before the cursor is kept only while [learning]. On the
  * nine keys each key is any of its letters, exact length first, as old T9, with no slip correction or editing.
  */
+// the parity oracle of session.rs, function for function: split, the two no longer read side by side
+@Suppress("LargeClass")
 class EnglishSession(
     private val data: EnglishData?,
     pageSize: Int = DEFAULT_PAGE_SIZE,
@@ -101,6 +103,9 @@ class EnglishSession(
 
     // what this session committed last while the cursor stayed after it: a trailing space is its own to take back
     private var last = ""
+
+    // autoSpace off, a word just picked: the space the user types after it is taken as the session's own
+    private var pickedBare = false
 
     // the end of the text before the cursor: from the app's Action.Context if [known], else only what was committed
     private var recent = ""
@@ -422,6 +427,14 @@ class EnglishSession(
     private fun joins(c: Char): Boolean = c == '/' && last.endsWith(": ")
 
     private fun afterOwnSpace(c: Char): Snapshot {
+        val bare = pickedBare.also { pickedBare = false }
+        if (c == ' ' && bare && last.lastOrNull()?.let { it != ' ' } == true) {
+            // as the space a pick would have put: the next word offered, and a second space a full stop
+            last += " "
+            wrote(" ")
+            candidates = predictions()
+            return snapshot(commit = " ")
+        }
         val before = if (last.length >= 2 && last.last() == ' ') last[last.length - 2] else null
         val word = before != null && endsWord(before)
         val mark = before != null && before in MARKS && !word
@@ -492,10 +505,23 @@ class EnglishSession(
         val text = candidates.getOrNull(index) ?: return snapshot(handled = candidates.isNotEmpty())
         corrected = null
         val kept = correction != null && text == typed()
-        return if (phrases.at(candidates, index) != null) commit(text, space = false, typed = typed(), learned = false) else commit(text, space = autoSpace, typed = typed(), how = if (kept) EnCommit.REVERTED else EnCommit.PICKED)
+        return if (phrases.at(candidates, index) != null) commit(text, space = false, typed = typed(), learned = false) else pickWord(text, typed(), if (kept) EnCommit.REVERTED else EnCommit.PICKED)
+    }
+
+    private fun pickWord(text: String, typed: String, how: Int): Snapshot {
+        // a word offered after a bare pick goes in after a space, as it would after the space the pick leaves out
+        val spaced = input.isEmpty() && pickedBare && last.lastOrNull()?.let { it != ' ' } == true
+        if (spaced) wrote(" ")
+        val s = commit(text, space = autoSpace, typed = typed, how = how).let { if (spaced) it.copy(commit = " " + it.commit) else it }
+        if (autoSpace) return s
+        // the next word offered all the same, read as after its space: the panel stays, so the user's space reaches the session
+        pickedBare = true
+        candidates = predictions("$recent ")
+        return snapshot(commit = s.commit)
     }
 
     private fun commit(text: String, space: Boolean, typed: String = text, how: Int = howOf(text, typed, keepTyped), learned: Boolean = true): Snapshot {
+        pickedBare = false
         val committed = if (space) "$text " else text
         val lead = Corrections.lead(recent, clearedAt, known && !cut)
         val seqs = if (!learned || text == reverted) emptyList() else learn(text, typed, how)
@@ -691,10 +717,10 @@ class EnglishSession(
         }
     }
 
-    private fun predictions(): List<String> {
+    private fun predictions(recent: String = this.recent): List<String> {
         val decoder = decoder ?: return emptyList()
         val data = checkNotNull(data)
-        val before = before()
+        val before = EnglishText.context(recent, start = known && !cut)
         if (before.isEmpty()) return emptyList()
         val start = before.lastOrNull() == EnglishText.START
         val context = decoder.context(before)

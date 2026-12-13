@@ -425,6 +425,8 @@ pub struct EnglishSession<'d> {
     glided: Option<Glided>,
     // off: a pick or a word before punctuation goes in bare; the space key, a double space and a glide as ever
     auto_space: bool,
+    // [auto_space] off, a word just picked: the space the user types after it is taken as the session's own
+    picked_bare: bool,
 }
 
 impl<'d> EnglishSession<'d> {
@@ -484,6 +486,7 @@ impl<'d> EnglishSession<'d> {
             learning: true,
             glided: None,
             auto_space: parts.auto_space,
+            picked_bare: false,
         }
     }
 
@@ -909,6 +912,14 @@ impl<'d> EnglishSession<'d> {
     }
 
     fn after_own_space(&mut self, c: u16) -> Snapshot {
+        if c == SPACE && std::mem::take(&mut self.picked_bare) && self.last.last().is_some_and(|&b| b != SPACE) {
+            // as the space a pick would have put: the next word offered, and a second space a full stop
+            self.last.push(SPACE);
+            self.wrote(&[SPACE]);
+            let p = self.predictions();
+            self.set(p);
+            return self.snapshot(vec![SPACE], true, 0);
+        }
         let n = self.last.len();
         let before = (n >= 2 && self.last[n - 1] == SPACE).then(|| self.last[n - 2]);
         let word = before.is_some_and(|b| self.ends_word(b));
@@ -1017,11 +1028,29 @@ impl<'d> EnglishSession<'d> {
             self.commit(&text, false, &typed, None, false)
         } else {
             let how = if kept { EnCommit::REVERTED } else { EnCommit::PICKED };
-            self.commit(&text, self.auto_space, &typed, Some(how), true)
+            // a word offered after a bare pick goes in after a space, as it would after the space the pick leaves out
+            let spaced = self.input.is_empty() && self.picked_bare && self.last.last().is_some_and(|&b| b != SPACE);
+            if spaced {
+                self.wrote(&[SPACE]);
+            }
+            let mut s = self.commit(&text, self.auto_space, &typed, Some(how), true);
+            if spaced {
+                s.commit = cat(&[SPACE], &s.commit);
+            }
+            if self.auto_space {
+                return s;
+            }
+            // the next word offered all the same: the panel stays, so the user's space reaches the session
+            self.picked_bare = true;
+            // read as after its space: a word just ended, not one still being typed
+            let p = self.predictions_after(&cat(&self.recent, &[SPACE]));
+            self.set(p);
+            self.snapshot(s.commit, true, 0)
         }
     }
 
     fn commit(&mut self, text: &[u16], space: bool, typed: &[u16], how: Option<i32>, learned: bool) -> Snapshot {
+        self.picked_bare = false;
         let how = how.unwrap_or_else(|| how_of(text, typed, self.keep_typed));
         let committed = if space { cat(text, &[SPACE]) } else { text.to_vec() };
         let lead = Corrections::lead(&self.recent, self.cleared_at, self.known && !self.cut);
@@ -1275,9 +1304,13 @@ impl<'d> EnglishSession<'d> {
     }
 
     fn predictions(&self) -> Vec<Text> {
+        self.predictions_after(&self.recent)
+    }
+
+    fn predictions_after(&self, recent: &[u16]) -> Vec<Text> {
         let Some(decoder) = &self.decoder else { return Vec::new() };
         let data = self.data.expect("data");
-        let before = self.before();
+        let before = english_text::context(recent, self.known && !self.cut);
         if before.is_empty() {
             return Vec::new();
         }

@@ -680,6 +680,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                         FcitxKeyMapping.FcitxKey_Right -> handleArrowKey(EditorKeyPolicy.Direction.Right)
                         FcitxKeyMapping.FcitxKey_Up -> sendLine(SpaceCursor.Line.Up, null)
                         FcitxKeyMapping.FcitxKey_Down -> sendLine(SpaceCursor.Line.Down, null)
+                        // a layout's Esc the input method left: the app's key (Termux, vim), not U+001B typed
+                        FcitxKeyMapping.FcitxKey_Escape -> sendDownUpKeyEvents(KeyEvent.KEYCODE_ESCAPE)
                         // a keyboard's own code handed back unhandled (no focused context): never text
                         else -> if (it.unicode > 0 && !KeyCodes.isInternal(it.unicode) && !KeyCodes.isControl(it.unicode)) {
                             commitTyped(Character.toString(it.unicode))

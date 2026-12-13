@@ -599,13 +599,14 @@ impl KeyRouter {
             return;
         }
         let chinese = is_chinese(im_name);
-        // the screen's Escape (九键's 重输) clears what is typed and is never the app's: let through, the app would
-        // type U+001B; a hardware Esc still reaches the app with nothing typed
-        let screen_escape = e.is_virtual && key.sym == KeySyms::ESCAPE;
+        // 九键's 重输, the screen's Clear: the input method's Escape, never the app's; an Escape key (a layout's, a
+        // hardware one) the input method leaves is the app's
+        let retype = e.is_virtual && key.sym == KeySyms::CLEAR;
         if !chinese && !self.suggests_english(ic, e.is_virtual) {
-            self.as_is(ic, im_name, e, sv);
-            if screen_escape {
+            if retype {
                 e.filter_and_accept();
+            } else {
+                self.as_is(ic, im_name, e, sv);
             }
             return;
         }
@@ -619,7 +620,7 @@ impl KeyRouter {
                 return;
             }
         }
-        let (what, arg) = event_of(key);
+        let (what, arg) = if retype { (event::ESCAPE, 0) } else { event_of(key) };
         // 双拼's pair tells a hardware ; (微软's ing) from the screen's mark: KeyboardPair
         let sent = if what == event::CHAR && !e.is_virtual && im_name == im::SHUANGPIN && !keyboard_pair::is_letter(arg)
         {
@@ -645,7 +646,7 @@ impl KeyRouter {
         // pinyin failing to take a code (its session not made) still swallows it
         if self.send(ic, im_name, sent, arg, payload, sv)
             || code
-            || screen_escape
+            || retype
             || (what == event::CHAR && chinese && self.push_punctuation(ic, key, sv))
         {
             e.filter_and_accept();

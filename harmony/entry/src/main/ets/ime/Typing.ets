@@ -198,12 +198,12 @@ const NUMBER_PATTERNS: number[] = [
   inputMethodEngine.PATTERN_NUMBER, inputMethodEngine.PATTERN_NUMBER_DECIMAL, inputMethodEngine.PATTERN_PASSWORD_NUMBER,
   inputMethodEngine.PATTERN_PHONE, inputMethodEngine.PATTERN_DATETIME
 ];
-// the board's english_field: only a password, an email or a URL is code; a number's, a phone's, a date's field goes by
-// the settings, as on Android
 const PLAIN_PATTERNS: number[] = [
   inputMethodEngine.PATTERN_PASSWORD, inputMethodEngine.PATTERN_PASSWORD_NUMBER,
   inputMethodEngine.PATTERN_PASSWORD_SCREEN_LOCK, inputMethodEngine.PATTERN_NEW_PASSWORD,
-  inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI
+  inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI, inputMethodEngine.PATTERN_NUMBER,
+  inputMethodEngine.PATTERN_NUMBER_DECIMAL, inputMethodEngine.PATTERN_PHONE, inputMethodEngine.PATTERN_DATETIME,
+  inputMethodEngine.PATTERN_ONE_TIME_CODE
 ];
 
 // in what the keyboard reads of them

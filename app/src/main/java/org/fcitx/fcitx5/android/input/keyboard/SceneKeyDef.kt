@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.core.ScancodeMapping
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.engine.rs.RustSceneBehavior
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneIcons
 import org.fcitx.fcitx5.android.input.keys.KeyOutput
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
@@ -168,6 +169,8 @@ class SceneKeyDef(
             "space" to FcitxKeyMapping.FcitxKey_space,
             "Return" to FcitxKeyMapping.FcitxKey_Return,
             "Escape" to FcitxKeyMapping.FcitxKey_Escape,
+            // 九键's 重输: the input method's Escape, which the host never hands the app
+            "Clear" to KeySyms.CLEAR,
         ) + KEYPAD + DIGITS
 
         // layout-1's bare actions

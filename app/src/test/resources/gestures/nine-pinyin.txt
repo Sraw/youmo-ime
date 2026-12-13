@@ -54,5 +54,5 @@ faces: [1=,.?!/1, 2=ABC/2, 3=DEF/3, backspace=/null, 4=GHI/4, 5=JKL/5, 6=MNO/6, 
 9 long press: [:, ', z, y, x, w, Z, X, 9, W, Y]
 9 long press: [sendKey(sym=65465, states=536870912, code=0, up=false)] field 
 0 tap: [sendKey(sym=17761280, states=536870912, code=0, up=false)] field 
-reset tap: [sendKey(sym=65307, states=536870912, code=0, up=false)] field 
+reset tap: [sendKey(sym=65291, states=536870912, code=0, up=false)] field 
 backspace tap: [sendKey(sym=65288, states=536870912, code=0, up=false)] field 

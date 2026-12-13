@@ -319,9 +319,14 @@ def en43(d):
     d.pick("the")
     t1 = d.field_text()
     d.space()
+    offered = d.cands()
+    d.space()
+    t2 = d.field_text()
     d.type("teh")
     sym_comma(d)
-    t2 = d.field_text()
+    t3 = d.field_text()
     check(t1 == "the", f"点候选后框里「{t1}」")
-    check(t2 == "the the,", f"接逗号后框里「{t2}」")
-    return f"「{t1}」「{t2}」"
+    check(offered, "点候选后按空格没出联想")
+    check(t2 == "the. ", f"再按空格后框里「{t2}」")
+    check(t3 == "the. the,", f"接逗号后框里「{t3}」")
+    return f"「{t1}」联想 {offered[:3]}「{t2}」「{t3}」"

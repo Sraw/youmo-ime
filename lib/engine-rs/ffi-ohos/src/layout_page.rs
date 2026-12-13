@@ -30,12 +30,13 @@ const HERE: Here = Here {
 // KeyRules.ets's `typedBy`'s sym: keys, and its keypad's names
 const SYMS: [&str; 3] = ["sym:BackSpace", "sym:space", "sym:Return"];
 const KEYPAD: [&str; 7] = ["Decimal", "Equal", "Add", "Subtract", "Multiply", "Divide", "Separator"];
-const COMMANDS: [&str; 9] = [
+const COMMANDS: [&str; 10] = [
     "caps",
     "caps:lock",
     "panel-lock",
     "panel-back",
     "lang",
+    "sym:Clear",
     "sym:Escape",
     "layout:Text",
     "layout:Number",

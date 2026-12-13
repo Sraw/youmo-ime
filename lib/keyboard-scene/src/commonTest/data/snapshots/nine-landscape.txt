@@ -121,7 +121,7 @@ key reset kind=function role=reset a11y="重输"
   shape rect(1926.88,136.5,2332.13,241.5 r=10.5,10.5,10.5,10.5)
   hit rect(1919,126,2340,252)
   anchor 2129.5,189 up 0,-1
-  actions send="sym:Escape"
+  actions send="sym:Clear"
   text label="重输"
   shortcut="fn/retype"
   normal

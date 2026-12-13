@@ -2332,7 +2332,8 @@ class HarmonyDriver(Driver):
         self._import_pack()
         added = HARMONY_BASES[base][0]
         self._set_methods(["engine-pinyin", "keyboard-us"] + ([added] if added else []))
-        self._come_up()
+        # as Android's and iOS's baselines: a case that wants 句首自动大写 opens it, the others type lowercase as they did
+        self.settings(english_auto_caps=False)
         self.press("lang", HARMONY_BASES[base][1], after=0.5)
         if base in HARMONY_PINYIN_KEYBOARDS:
             self.choose_keyboard("pinyin", HARMONY_PINYIN_KEYBOARDS[base])

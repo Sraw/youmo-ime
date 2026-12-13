@@ -162,6 +162,14 @@ class RustKeyPoliciesTest {
         }
     }
 
+    @Test
+    fun aFieldsCapitalsComeThroughTheirOwnOp() {
+        // an op number shared with another rule reaches it with these two numbers and answers nonsense
+        assertEquals(0x4000, RustKeyRules.capsModes(0, 0))
+        assertEquals(0x2000, RustKeyRules.capsModes(0, 0x2000))
+        assertEquals(0, RustKeyRules.capsModes(1L shl 12, 0x4000))
+    }
+
     private companion object {
         const val RUNS = 4000
         val SCHEMES = listOf(ShuangpinScheme.ZIRANMA, ShuangpinScheme.MICROSOFT, ShuangpinScheme.XIAOHE, ShuangpinScheme.SHOUDAO, ShuangpinScheme.LUAN17)
