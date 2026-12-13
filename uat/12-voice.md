@@ -512,6 +512,18 @@
 - **JVM**：ime-core `VoiceHighPassTest`（和离线评测用的 scipy 2 阶 Butterworth 150 Hz 系数一致；150 Hz −3 dB、40 Hz 低于 −20 dB、300 Hz 以上几乎不变；分块读和整段滤出来一样）、`VoiceQuietTest.goldenCases`（`car-speech`：一句话叠 DEMAND 的车内噪声 TCAR、噪声比人声高 25 dB，打字；`car-only`：只有车内噪声，识别成的「I'm sorry.」不打）、`FunCutterTest`（同一段的 silero v6.3 概率：不滤一块不切；滤后切出块，除了开头「党和人民」那 3 窗外盖住所有 0.5 以上的窗；只有车内噪声不切）、ime-core `VoiceReadTest`（识别用的那份只做增益不滤；两个 silero 拿到同一份滤过的、跨短读连续）。
 - **模拟器**：播 `zouba-car`（`zouba` 叠 TCAR、噪声比整段（含前后补的静音）高 25 dB，只比说话那段约高 22 dB；离线算 silero v6.3 概率，不滤最高 0.61、没有人声标记，滤后 1.00），3 次都要是「我们走吧」，增强语音包上 `voice talk:` 一行的 `blocks` 至少 1；再按住 6 s 播 `car-only`（同一段车内噪声 8 s），框里不多字。每次 `voice capture:` 的 `vadWindows` 都要大于 0。
 
+### VO-85 [P1] 灵敏度：三档，试一试灵敏度
+- **前提**：B0-语音（两种语音包都一样）。
+- **操作**：打开 **设置 → 语音输入**，看 **灵敏度** 和 **试一试灵敏度**；点 **试一试灵敏度**，对着手机正常说「你好」，再很小声地说「我们走吧」，看框里三档；点「很高」，关掉框；回到「普通文本」框很小声地按住空格说「我们走吧」。最后把 **灵敏度** 改回「标准」。
+- **预期**：**灵敏度** 默认「标准」，三档是「标准」「高：小声说话也能听到」「很高：很小声时用，适合安静的地方」；**试一试灵敏度** 在 **说话** 一组、灵敏度下面。框里一条音量跟着声音动，正常说话后三档都写「听到了」；小声说话时，标准档听到的，高和很高也一定听到（灵敏度越高听到的越多）。点「很高」后关掉框，**灵敏度** 一行写「很高…」，说话时按很高的门槛判断。语音包用不了时这两行和别的行一起灰掉。真机上：轻声说话在标准档常没反应的人，调到高或很高后能打出字；吵的地方很高档可能把杂音当成说话。
+- **JVM**：youmo-voice `quiet::Sensitivity`（`tests/run.rs` `the_sensitivity_sets_the_enhanced_voices_cut`：概率 0.2 时只有很高档切段打字）、`probe::tests`（每档连续 0.16 s 过门槛才算听到）、ffi `voice_door::tests::the_settings_reach_the_run_and_the_platforms_detector`/`the_probe_hears_at_each_sensitivity`、ffi-ohos `silero_is_kept_for_the_next_talk_at_the_same_sensitivity_only`；app `VoiceSettingsFragmentTest.theSensitivityIsStandardAtFirstAndEachLevelSaysWhenItHeard`、`.inChineseTheRowsAndGroupsInOrder`。模拟器上片段麦克风放 `nihao`、`zouba-q44` 给试一试框。
+
+### VO-86 [P1] 标点换成空格
+- **前提**：B0-语音（两种语音包都一样）。
+- **操作**：**设置 → 语音输入** 打开 **标点换成空格**，看 **句末句号** 一行；在「普通文本」框按住空格说「今天天气很好」；删光，点工具栏的麦克风连着说「你好」「我们走吧」「现在是十点十分」「今天天气很好」，每句中间停一下，说完点盖层。最后关掉开关。
+- **预期**：开关默认关；打开后 **句末句号** 灰掉，写「开着「标点换成空格」时句末什么都不加」，关掉后恢复。按住说的是「今天天气很好」（没有句号）；点麦克风说的句子之间（整理模型加了标点的地方）是一个空格、没有逗号句号，末尾没有空格也没有标点。
+- **JVM**：youmo-voice `spaces::tests`（哪些换、连着的合成一个、引号括号、3.5/10:30/1,000/网址不动、标点挨着右引号直接去掉）、`tests/spaces.rs`（边说边上屏的一段把空格留给下一段、卡片和点一下结束不补「。」、语音写法写进去的标点不动）、`tests/run.rs` `marks_as_spaces_types_spaces_and_no_end_mark_whatever_the_end_setting`；app `VoiceSettingsFragmentTest.punctuationAsSpacesGreysTheEndMarkAndSaysWhy`。模拟器上跑。
+
 ## 鸿蒙
 
 鸿蒙版的语音（0.7.3 起）。没有自动跑的驱动（`HarmonyDriver` 不会 `say`），在模拟器上手工照做：`UAT=1 VOICE_PACK=<语音包> VOICE_CLIP=<16 kHz 单声道 WAV> harmony/tools/build-hap.sh` 打的调试 HAP，录音代替麦克风；模拟器的安装没有数据组时，首页导入会被拒（「没有共用的数据目录」一类的话），那几条在真机上跑。用到的规则另有 youmo-engine-ohos 的 `voice` 测试和 hypium `Voice.test.ets`（`harmony/tools/replay.sh`）。
@@ -551,3 +563,9 @@
 - **操作**：**备份全部**；删掉这条写法；**从备份恢复** 选刚才的文件；再在安卓上恢复同一个文件。
 - **预期**：确认框里列着「语音写法」；恢复后那条回来；安卓上恢复后安卓的语音写法里也有这条。
 - **自动**：youmo-engine-ohos `tests/backup.rs` 的 `the_voice_writing_goes_into_a_harmony_backup_and_comes_back`；youmo-backup 的平台表（鸿蒙不再跳过语音写法）。
+
+### VO-88 [P1] 鸿蒙：灵敏度、试一试、标点换成空格
+- **前提**：鸿蒙，有语音包、允许了麦克风。
+- **操作**：**设置 → 语音输入** 看 **灵敏度**、**试一试灵敏度**、**标点换成空格**；点试一试的 **开始**，正常说一句、再很小声说一句，点「很高」，点 **停止**；打开 **标点换成空格**；点 🎤 说「我在用微信，走了3公里。」
+- **预期**：灵敏度默认「标准」；开始后这一行下面一条音量、三档各一行，说话后听到的档写「听到了」，点一档就选它（加粗），停止或离开这一页就不听了；没允许麦克风时提示先允许。打开标点换成空格后 **句末句号** 灰掉、写「开着「标点换成空格」时句末什么都不加」；说出来是「我在用微信 走了3公里」。
+- **自动**：youmo-engine-ohos `voice::tests::silero_is_kept_for_the_next_talk_at_the_same_sensitivity_only`；`entry/src/test/Settings.test.ets` 的 `voice_settings_read_as_androids_and_the_writing_has_a_file_of_its_own`（两个键的默认值和读写）；规则同 VO-85、VO-86 的 youmo-voice 测试。

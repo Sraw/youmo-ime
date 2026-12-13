@@ -3080,6 +3080,10 @@ export function voiceWritingImported(rules: VoiceRule[], file: string): VoiceWri
  *  cancel distance in px for a held talk, 0 for a tapped one. */
 export interface VoiceTalk {
   endMark: string;
+  /** 灵敏度: Normal, High or Higher. */
+  sensitivity: string;
+  /** 标点换成空格. */
+  marksAsSpaces: boolean;
   unitSymbols: boolean;
   writing: string;
   habits: boolean;
@@ -3117,6 +3121,21 @@ export interface VoiceTurn {
 }
 
 /** One keyboard's voice input, every call on the engine's thread. */
+/** 灵敏度's 试一试: per sensitivity (Normal, High, Higher) whether it hears speech now, and whether it did since
+ *  the probe opened; level the talk's meter's, 0 to 1. */
+export interface VoiceProbeState {
+  level: number;
+  speaking: boolean[];
+  heard: boolean[];
+}
+
+/** The microphone as a talk reads it, silero (the HAP's) scoring each window. */
+export class VoiceProbe {
+  constructor(silero: ArrayBuffer);
+  /** 16-bit little-endian mono at 16 kHz, as read. */
+  pcm(samples: ArrayBuffer): VoiceProbeState;
+}
+
 export class Voice {
   /** silero: the HAP's VAD model; notice: turn may have something, on this thread; Fun-ASR's calibration kept at the
    *  path calibration for device. */

@@ -142,6 +142,11 @@ export const VOICE_END_MARK = 'voice_end_mark';
 export const VOICE_END_MARKS: string[][] = [['Auto', '按输入框', '按输入框：聊天、搜索框和单行输入框里不加'],
   ['Keep', '保留', '照说的保留（单行框仍不加）'], ['Drop', '不加', '都不加']];
 export const VOICE_UNIT_SYMBOLS = 'voice_unit_symbols';
+export const VOICE_SENSITIVITY = 'voice_sensitivity';
+// in the order youmo-voice's probe answers them
+export const VOICE_SENSITIVITIES: string[][] = [['Normal', '标准', '标准'], ['High', '高', '高：小声说话也能听到'],
+  ['Higher', '很高', '很高：很小声时用，适合安静的地方']];
+export const VOICE_MARKS_AS_SPACES = 'voice_marks_as_spaces';
 // 语音写法's file (VoiceWritingManager's voice/writing.txt under the host's data): never a preferences key
 export const VOICE_WRITING = 'voice_writing';
 // 清空学到的, asked by the app and done by the keyboard (which holds the learning): each request an id of its own,
@@ -384,6 +389,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   voicePause: boolean = true;
   voiceEndMark: string = 'Auto';
   voiceUnitSymbols: boolean = false;
+  voiceSensitivity: string = 'Normal';
+  voiceMarksAsSpaces: boolean = false;
   voiceWriting: string = '';
   voiceWritingGen: number = 0;
   // the word library's mailbox (Words.ets), each as its JSON or id
@@ -548,6 +555,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.voicePause = app(VOICE_PAUSE, true) !== false;
     s.voiceEndMark = VOICE_END_MARKS.find((m: string[]) => m[0] === text(app, VOICE_END_MARK))?.[0] ?? 'Auto';
     s.voiceUnitSymbols = app(VOICE_UNIT_SYMBOLS, false) === true;
+    s.voiceSensitivity = VOICE_SENSITIVITIES.find((m: string[]) => m[0] === text(app, VOICE_SENSITIVITY))?.[0] ?? 'Normal';
+    s.voiceMarksAsSpaces = app(VOICE_MARKS_AS_SPACES, false) === true;
     s.voiceWritingGen = time(app, VOICE_WRITING_GEN);
     s.wordOps = text(app, WORD_OPS);
     s.wordsAsked = text(app, WORDS_ASKED);

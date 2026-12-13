@@ -14,12 +14,13 @@ use youmo_engine_ffi::RsVoiceSet;
 use youmo_typist::typist::{Level, Typist};
 use youmo_voice::end::{self, FieldTraits};
 use youmo_voice::jtext::Text;
+use youmo_voice::quiet::Sensitivity;
 use youmo_voice::run::{Engine as VoiceEngine, Failure, RunConfig, Taken};
 
 use crate::ohos::{Engine, borrowed, failed, hilog};
 use crate::packs::{Stopped, Watch};
 use crate::voice::{self, Answer, Ask, Calibrations, Press, Start, Turn, pack, writing_page};
-use crate::voice_models::PackLoader;
+use crate::voice_models::{PackLoader, Silero};
 
 /// The voice pack installed under the data group's [root]: `engine` base or fun, its version, the models' directory.
 #[napi(object)]
@@ -293,11 +294,14 @@ pub fn voice_writing_imported(rules: Vec<VoiceRule>, file: String) -> VoiceWriti
     VoiceWritingImport { rules: r.into_iter().map(Into::into).collect(), said, changed }
 }
 
-/// A talk's settings, as the keyboard read them: `endMark` Auto, Keep or Drop; [writing] 语音写法's file, [habits]
-/// 用我的输入习惯; [hold] the space's cancel distance in px for a held talk, 0 for a tapped one.
+/// A talk's settings, as the keyboard read them: `endMark` Auto, Keep or Drop; [sensitivity] 灵敏度 Normal, High or
+/// Higher; [writing] 语音写法's file, [habits] 用我的输入习惯; [hold] the space's cancel distance in px for a held talk, 0
+/// for a tapped one.
 #[napi(object)]
 pub struct VoiceTalk {
     pub end_mark: String,
+    pub sensitivity: String,
+    pub marks_as_spaces: bool,
     pub unit_symbols: bool,
     pub writing: String,
     pub habits: bool,
@@ -437,6 +441,45 @@ impl VoicePreviewWatch {
     }
 }
 
+/// 灵敏度's 试一试 on the settings page: per sensitivity (Normal, High, Higher) whether it hears speech now and whether
+/// it did since the probe opened; [level] the talk's meter's, 0 to 1.
+#[napi(object)]
+pub struct VoiceProbeState {
+    pub level: f64,
+    pub speaking: Vec<bool>,
+    pub heard: Vec<bool>,
+}
+
+/// The microphone as a talk reads it, silero from [silero] (the HAP's) scoring each window (`youmo_voice::probe`).
+#[napi]
+pub struct VoiceProbe {
+    probe: youmo_voice::probe::VoiceProbe,
+    silero: Silero,
+}
+
+#[napi]
+impl VoiceProbe {
+    #[napi(constructor, catch_unwind)]
+    pub fn new(silero: ArrayBuffer) -> Result<Self> {
+        let silero = Silero::new(&silero, Sensitivity::Normal.threshold()).map_err(failed)?;
+        Ok(VoiceProbe { probe: youmo_voice::probe::VoiceProbe::new(), silero })
+    }
+
+    /// The microphone's samples as read: 16-bit little-endian mono at 16 kHz.
+    #[napi(catch_unwind)]
+    pub fn pcm(&mut self, samples: ArrayBuffer) -> VoiceProbeState {
+        let s: Vec<f32> =
+            samples.as_chunks::<2>().0.iter().map(|b| f32::from(i16::from_le_bytes(*b)) / 32768.0).collect();
+        let odds: Vec<f32> = self.probe.pcm(&s).iter().map(|w| self.silero.odds(w)).collect();
+        let state = self.probe.scored(&odds);
+        VoiceProbeState {
+            level: f64::from(state.level),
+            speaking: state.speaking.to_vec(),
+            heard: state.heard.to_vec(),
+        }
+    }
+}
+
 /// One keyboard's voice input.
 #[napi]
 pub struct Voice {
@@ -514,6 +557,8 @@ impl Voice {
             field: end::field(&traits, package),
             polish_hinted: Vec::new(),
             enhanced: matches!(pack.engine, VoiceEngine::Fun),
+            sensitivity: Sensitivity::by_name(&talk.sensitivity),
+            marks_as_spaces: talk.marks_as_spaces,
         };
         let (writing, note) = voice::writing_of(talk.unit_symbols, &talk.writing);
         self.note = match note {

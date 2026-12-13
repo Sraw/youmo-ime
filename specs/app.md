@@ -2494,6 +2494,19 @@ resets it and ends the engine's window.
 - The end mark: `VoiceEnd` (ime-core) by the field (`EditorTraits.sends`, `isMultiLine`, `isShortMessage`, a chat
   app's multi-line field) and 句末句号 (`keyboard.voiceEndMark`, 语音输入): a one-line field takes no end mark, a chat no
   「。」, anything else as said. Applied at the commit only; the composing text shows it as said.
+- 标点换成空格 (`keyboard.voiceMarksAsSpaces`, off; `RunConfig.marks_as_spaces`): youmo-voice's `spaces` over all
+  `VoiceTalk` gives out, before the writing (so 语音写法's own marks stay): each run of separators and spaces one space,
+  ASCII `. , :` between letters or digits and `://` kept, quotes and brackets kept, a mark before a closing one dropped.
+  A part typed as it goes holds its last space back for the next (`spaced`'s `before`), so a cancel leaves none; on, the
+  run trims the end instead of `end::apply` and a tapped end adds no 「。」. The page greys 句末句号 while it is on.
+- 灵敏度 (`keyboard.voiceSensitivity`, Normal; `RunConfig.sensitivity`, youmo-voice's `quiet::Sensitivity`): silero's
+  threshold 0.35/0.25/0.15, the enhanced voice's hold 0.2/0.1/0.05; nothing else (minimum speech, the endpoints) moves.
+  The base detector is sherpa's `Vad`, its threshold fixed when made: `VoiceEngine` keeps the spare with its threshold
+  (`FlagVad`) and makes another at another one, `prepareVad` too; HarmonyOS's `Kept.vad` the same. 试一试 (`VoiceProbeMic`,
+  a dialog of the page) reads the microphone (the clip microphone in debug) through `RsVoiceProbe` (`VoiceRead`, then
+  `VoiceOddsInput`), silero's `compute` scoring each window; a sensitivity hears speech at its threshold for 0.16 s.
+  It shows silero alone: the base voice still types soft text the detector missed under −50 dB (`VoiceQuiet`'s SOFT),
+  the enhanced one's cut needs 0.25 s.
 - 语音写法 (`VoiceWriting`, ime-core; `dev/design/070-doubao-voice/voice-custom-writing.md`): after `VoiceText.clean`, before
   the end mark, over all `VoiceTalk` gives out (each part typed, the composing tail, `rest`, the card's `shown`), never
   over the heard text it keeps, which the raw text is matched against when the polish fails. 单位写成符号
@@ -2538,7 +2551,7 @@ samples before it, zeros before the first, `VoiceOddsInput`, as silero's own wra
 measured the thresholds with; `Vad.compute` passes the model only what it is given (sherpa's detector, the base voice's, scores
 its own contiguous 576 samples, the 64 extra after the window); given the window alone, v5's odds on speech fell from 0.98
 to 0.86 clean and from 0.92 to 0.41 at −40 dB, and 9 of 30 soft talks opened no block; without an instance, or once it
-fails, all is speech; `FunCutter` cuts at `FunConfig.threshold` 0.35 (`VoiceQuiet.THRESHOLD`), the base VAD's threshold too, and once a window
+fails, all is speech; `FunCutter` cuts at `FunConfig.threshold` 0.35 (`VoiceQuiet.THRESHOLD`; 灵敏度 lowers both, below), the base VAD's threshold too, and once a window
 reached it down to `holdThreshold` 0.2 (0.15 under it), both while a segment waits for its 0.25 s and while it is open (sherpa's
 detector holds only an open one and starts its wait over under the threshold): on v5 at 0.3, soft speech in a room wavered under 0.3 and opened
 no segment (one clip at one window phase: seven windows at 0.37, the eighth 0.29); noise held in the band after speech

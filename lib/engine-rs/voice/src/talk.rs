@@ -10,6 +10,7 @@ use crate::jtext::{
     trim_end, trim_end_by, u16s,
 };
 use crate::live::Heard;
+use crate::spaces;
 use crate::text;
 use crate::writing::VoiceWriting;
 
@@ -41,6 +42,8 @@ pub struct VoiceTalk {
     halted: bool,
     // where each kept left the field's text, mid-word maybe: no said is matched across one
     kept_at: Vec<usize>,
+    // 标点换成空格
+    spaces: bool,
     /// The talk is not "nothing heard", whatever comes after.
     pub typed_any: bool,
 }
@@ -55,8 +58,23 @@ impl VoiceTalk {
             last_raw: false,
             halted: false,
             kept_at: Vec::new(),
+            spaces: false,
             typed_any: false,
         }
+    }
+
+    /// 标点换成空格: what it gives out has a space for each run of marks, none at its end.
+    pub fn spaced(mut self, on: bool) -> Self {
+        self.spaces = on;
+        self
+    }
+
+    // the marks spaced before the writing: what the user's writing puts in (an address's dots) stays
+    fn out(&self, text: &[u16], before: &[u16]) -> Text {
+        if !self.spaces {
+            return self.writing.write(text, before);
+        }
+        self.writing.write(&spaces::spaced(text, before), before)
     }
 
     /// [typing] false: nothing typed now (the field composes the engine's text), what settled is typed later.
@@ -78,7 +96,7 @@ impl VoiceTalk {
         let part = heard.whole[self.typed.len()..heard.settled].to_vec();
         let before = std::mem::replace(&mut self.typed, heard.whole[..heard.settled].to_vec());
         // a sound alone between two marks (「嗯，」) types nothing, as it would alone
-        let typed = text::clean(&part).map(|t| self.writing.write(&t, &before)).unwrap_or_default();
+        let typed = text::clean(&part).map(|t| self.out(&t, &before)).unwrap_or_default();
         if !typed.is_empty() {
             self.typed_any = true;
         }
@@ -90,14 +108,14 @@ impl VoiceTalk {
         let whole = &heard.whole;
         let fits = self.kept_at.last().is_some_and(|&l| l <= whole.len() && starts_with(whole, take(&self.typed, l)));
         if !fits {
-            return self.writing.write(&heard.text, &[]);
+            return self.out(&heard.text, &[]);
         }
         let mut out = Text::new();
         let mut before = Text::new();
         let mut from = 0;
         for cut in self.kept_at.iter().copied().chain(std::iter::once(whole.len())) {
             let piece = text::clean(&whole[from..cut]).unwrap_or_default();
-            out.extend(self.writing.write(&piece, &before));
+            out.extend(self.out(&piece, &before));
             before.extend_from_slice(&piece);
             from = cut;
         }
@@ -138,7 +156,7 @@ impl VoiceTalk {
         let from = found.unwrap_or_else(|| self.same_prefix(whole));
         // what is in the field before it: a number there counts for 「数字后」, a said is not matched across it
         let before = if found.is_some() { &self.typed[..] } else { take(&self.typed, from) };
-        text::clean(&whole[from..]).map(|t| self.writing.write(&t, before))
+        text::clean(&whole[from..]).map(|t| self.out(&t, before))
     }
 
     // the settled part changed after all (it should not): what differs is typed, not dropped
@@ -192,6 +210,9 @@ impl VoiceTalk {
     /// Tapped to end: what shows, the recognizer not waited for, ended with a stop where it has none.
     pub fn rest_shown(&self) -> Option<Text> {
         let rest = self.rest_now()?;
+        if self.spaces {
+            return Some(rest);
+        }
         let end = trim_end_by(trim_end(&rest), |c| among(c, PAUSE_ENDS));
         let &tail = end.last()?;
         if among(tail, ENDED) {

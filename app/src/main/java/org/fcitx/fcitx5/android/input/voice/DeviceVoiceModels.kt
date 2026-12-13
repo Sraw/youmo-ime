@@ -106,6 +106,8 @@ internal class DeviceVoiceModels(
     private val units: Boolean,
     // null: other apps' playback goes on (说话时暂停播放 off)
     audio: AudioManager?,
+    // 灵敏度's, for the base detector
+    private val threshold: Float,
 ) : VoiceModels {
 
     // an Error too is caught where it matters: on this scope it would end the process
@@ -129,7 +131,7 @@ internal class DeviceVoiceModels(
     private val slow = if (BuildConfig.DEBUG) VoiceDebug.slow else 1.0
 
     // the talk's thread's: silero for the speech the base recognizer is fed, another for the enhanced voice's cuts
-    private var detector: Vad? = null
+    private var detector: VoiceEngine.FlagVad? = null
     private var detectorTaken = false
     private var odds: Vad? = null
     private var oddsTaken = false
@@ -153,7 +155,7 @@ internal class DeviceVoiceModels(
 
     override fun load(sink: VoiceSink) {
         this.sink = sink
-        scope.launch { VoiceEngine.prepareVad(odds = enhanced) { Timber.w(it, "voice vad") } }
+        scope.launch { VoiceEngine.prepareVad(odds = enhanced, threshold = threshold) { Timber.w(it, "voice vad") } }
         scope.launch {
             var toldLoading = false
             val tellLoading = {
@@ -344,13 +346,13 @@ internal class DeviceVoiceModels(
         if (!detectorTaken) {
             detectorTaken = true
             detector = try {
-                VoiceEngine.takeVad()
+                VoiceEngine.takeVad(threshold)
             } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
                 Timber.w(e, "voice vad")
                 null
             }
         }
-        val vad = detector ?: return null
+        val vad = detector?.vad ?: return null
         val at = System.nanoTime()
         return try {
             vad.acceptWaveform(window)

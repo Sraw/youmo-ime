@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.rs.RsLabels
 import org.fcitx.fcitx5.android.engine.rs.RsLoaded
 import org.fcitx.fcitx5.android.engine.rs.RsMessage
 import org.fcitx.fcitx5.android.engine.rs.RsRunConfig
+import org.fcitx.fcitx5.android.engine.rs.RsSensitivity
 import org.fcitx.fcitx5.android.engine.rs.RsSegment
 import org.fcitx.fcitx5.android.engine.rs.RsTaken
 import org.fcitx.fcitx5.android.engine.rs.RsVadAnswer
@@ -76,7 +77,7 @@ class VoiceListenerTest {
         }
     }
 
-    private val config = RsRunConfig(asItGoes = false, composes = true, endMark = RsEndMark.AUTO, field = null, polishHinted = emptyList(), enhanced = false)
+    private val config = RsRunConfig(asItGoes = false, composes = true, endMark = RsEndMark.AUTO, field = null, polishHinted = emptyList(), enhanced = false, sensitivity = RsSensitivity.NORMAL, marksAsSpaces = false)
     private val run = RustVoiceRun(config, Language, jni = false)
     private val shown = mutableListOf<RsVoiceOp>()
     private val out = object : VoiceListener.Out {

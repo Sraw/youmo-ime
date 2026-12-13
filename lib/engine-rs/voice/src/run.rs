@@ -12,10 +12,10 @@ use crate::fun::blocking::FunBlocking;
 use crate::fun::config::FunConfig;
 use crate::fun::talk::{FunCall, FunCtx, FunNotice, FunOut, FunResult, FunStep, FunTalk, FunWords};
 use crate::fun::timing::{CalibrationState, Tier};
-use crate::jtext::Text;
+use crate::jtext::{Text, trim_end};
 use crate::live::{Heard, Mark, VoiceLive};
 use crate::polish::{Labels, Tagger, VoicePolishStream, VoicePolishTags, unmarked};
-use crate::quiet::VoiceQuiet;
+use crate::quiet::{Sensitivity, VoiceQuiet};
 use crate::segments::{SegmentResult, VoiceSegments};
 use crate::session;
 use crate::sound::{Stamp, VoiceCaptureEnd, VoiceOdds, VoiceOnset, VoiceRead};
@@ -59,6 +59,10 @@ pub struct RunConfig {
     pub polish_hinted: Vec<PolishFailure>,
     /// The voice pack is the enhanced one, known before its models are in: the sound from the press scored for its cuts.
     pub enhanced: bool,
+    /// 灵敏度: silero's threshold for both voices.
+    pub sensitivity: Sensitivity,
+    /// 标点换成空格: no end mark either.
+    pub marks_as_spaces: bool,
 }
 
 /// The models read in, and what the talk is written with.
@@ -374,7 +378,7 @@ impl VoiceRun {
             now: 0,
             read: VoiceRead::new(SAMPLE_RATE),
             onset: VoiceOnset::new(SAMPLE_RATE),
-            odds: VoiceOdds::new(WINDOW, SAMPLE_RATE, config.enhanced),
+            odds: VoiceOdds::new(WINDOW, SAMPLE_RATE, config.enhanced).at(config.sensitivity.threshold()),
             capture_end: VoiceCaptureEnd::new(SAMPLE_RATE, BUFFER_FRAMES),
             quiet: VoiceQuiet::new(),
             carry: Vec::new(),
@@ -398,7 +402,7 @@ impl VoiceRun {
             polish_failure: None,
             said: None,
             listener_utterance: 0,
-            talk: VoiceTalk::new(as_it_goes, VoiceWriting::none()),
+            talk: VoiceTalk::new(as_it_goes, VoiceWriting::none()).spaced(config.marks_as_spaces),
             heard_any: false,
             utterance: 0,
             shown_up_to: None,
@@ -533,16 +537,20 @@ impl VoiceRun {
             held: l.held,
             live: VoiceLive::new(polish),
             segments: VoiceSegments::new(SAMPLE_RATE),
-            fun: fun.then(|| FunTalk::new(l.fun, l.calibration)),
+            fun: fun.then(|| {
+                let s = self.config.sensitivity;
+                FunTalk::new(FunConfig { threshold: s.threshold(), hold_threshold: s.hold(), ..l.fun }, l.calibration)
+            }),
         };
         self.models = Some(models);
         // the cut odds are scored for the enhanced voice only; from here if the pack was not known for it
         if fun && !self.config.enhanced {
-            self.odds = VoiceOdds::new(WINDOW, SAMPLE_RATE, true);
+            self.odds = VoiceOdds::new(WINDOW, SAMPLE_RATE, true).at(self.config.sensitivity.threshold());
         }
         // lifted already: what is heard is still written so
         if !self.heard_any {
-            self.talk = VoiceTalk::new(self.config.as_it_goes && self.config.composes, l.writing);
+            self.talk = VoiceTalk::new(self.config.as_it_goes && self.config.composes, l.writing)
+                .spaced(self.config.marks_as_spaces);
         }
         if !self.stopped {
             self.op(VoiceOp::Hint(Hint::Loaded));
@@ -627,7 +635,7 @@ impl VoiceRun {
             };
             self.windows += 1;
             if self.windows % LEVEL_EVERY == 0 {
-                let level = rms(&samples);
+                let level = level(&samples);
                 self.op(VoiceOp::Level(level));
             }
             self.fed.push_back(Fed::Window(samples, odds, self.now));
@@ -1069,7 +1077,13 @@ impl VoiceRun {
     }
 
     fn typed(&self, said: Option<Text>) -> Option<Text> {
-        let text = said.map(|s| end::apply(&s, self.config.field, self.config.end_mark, !self.talk.typed_any));
+        let text = said.map(|s| {
+            if self.config.marks_as_spaces {
+                trim_end(&s).to_vec()
+            } else {
+                end::apply(&s, self.config.field, self.config.end_mark, !self.talk.typed_any)
+            }
+        });
         session::typed(&text.unwrap_or_default(), self.same_field, self.password)
     }
 
@@ -1113,7 +1127,8 @@ impl VoiceRun {
     }
 }
 
-fn rms(samples: &[f32]) -> f32 {
+/// The meter's level of a window, 0 to 1.
+pub(crate) fn level(samples: &[f32]) -> f32 {
     let mut sum = 0f32;
     for s in samples {
         sum += s * s;

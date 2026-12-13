@@ -17,6 +17,7 @@ use youmo_voice::fun::timing::CalibrationState;
 use youmo_voice::jtext::Text;
 use youmo_voice::live::VoiceLive;
 use youmo_voice::polish::{Tagger, VoicePolishStream};
+use youmo_voice::quiet::Sensitivity;
 use youmo_voice::run::*;
 use youmo_voice::segments::SegmentResult;
 use youmo_voice::writing::VoiceWriting;
@@ -46,7 +47,27 @@ fn run_for(field: Field, enhanced: bool) -> VoiceRun {
 }
 
 fn run_as(field: Field, enhanced: bool, composes: bool, as_it_goes: bool) -> VoiceRun {
-    let config = RunConfig { as_it_goes, composes, end_mark: Mode::Auto, field, polish_hinted: Vec::new(), enhanced };
+    run_with(field, enhanced, composes, as_it_goes, Sensitivity::Normal, false)
+}
+
+fn run_with(
+    field: Field,
+    enhanced: bool,
+    composes: bool,
+    as_it_goes: bool,
+    sensitivity: Sensitivity,
+    marks_as_spaces: bool,
+) -> VoiceRun {
+    let config = RunConfig {
+        as_it_goes,
+        composes,
+        end_mark: Mode::Auto,
+        field,
+        polish_hinted: Vec::new(),
+        enhanced,
+        sensitivity,
+        marks_as_spaces,
+    };
     VoiceRun::new(config, Box::new(NoLanguage))
 }
 
@@ -92,6 +113,8 @@ struct Executor {
     // the platform's call under way never coming back
     fun_silent: bool,
     tagger_silent: bool,
+    // silero's odds while speaking
+    odds: f32,
 }
 
 impl Executor {
@@ -106,7 +129,7 @@ impl Executor {
                             asks.iter()
                                 .map(|a| VadAnswer {
                                     speech: Some(self.speaking),
-                                    odds: a.odds.as_ref().map(|_| if self.speaking { 0.9 } else { 0.05 }),
+                                    odds: a.odds.as_ref().map(|_| if self.speaking { self.odds } else { 0.05 }),
                                 })
                                 .collect(),
                         ),
@@ -207,6 +230,7 @@ fn executor(field: Field) -> Executor {
         at: None,
         fun_silent: false,
         tagger_silent: false,
+        odds: 0.9,
     }
 }
 
@@ -617,5 +641,40 @@ fn the_talk_line_of_a_talk_cut_short_says_whether_it_typed() {
         x.push(event);
         let line = x.talk_line();
         assert!(line.contains(end) && line.ends_with(&format!("typed={typed}")), "{line}");
+    }
+}
+
+#[test]
+fn marks_as_spaces_types_spaces_and_no_end_mark_whatever_the_end_setting() {
+    for field in [Field::Other, Field::Chat, Field::Line] {
+        let mut x = executor(field);
+        x.run = run_with(field, false, true, false, Sensitivity::Normal, true);
+        x.push(loaded(Engine::Base));
+        x.talk(20);
+        x.speaking = false;
+        x.finish_with = t("你好，世界。今天3.5度？");
+        let now = x.now;
+        x.push(VoiceEvent::UserStop { now });
+        x.till_over();
+        assert_eq!(vec![t("你好 世界 今天3.5度")], x.committed(), "{field:?}");
+    }
+}
+
+// odds of 0.2 while speaking: under 标准's 0.35, over 很高's 0.15
+#[test]
+fn the_sensitivity_sets_the_enhanced_voices_cut() {
+    for (sensitivity, typed) in [(Sensitivity::Normal, false), (Sensitivity::High, false), (Sensitivity::Higher, true)]
+    {
+        let mut x = executor(Field::Other);
+        x.odds = 0.2;
+        x.run = run_with(Field::Other, true, true, false, sensitivity, false);
+        x.push(loaded(Engine::Fun));
+        x.talk(40);
+        x.speaking = false;
+        x.talk(10);
+        let now = x.now;
+        x.push(VoiceEvent::UserStop { now });
+        x.till_over();
+        assert_eq!(typed, !x.committed().is_empty(), "{sensitivity:?}: {:?}", x.fun_calls);
     }
 }

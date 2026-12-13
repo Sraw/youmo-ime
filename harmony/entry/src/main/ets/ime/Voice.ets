@@ -251,6 +251,8 @@ class VoiceInput {
     const settings = Typing.voiceSettings();
     const talk: VoiceTalk = {
       endMark: settings.voiceEndMark,
+      sensitivity: settings.voiceSensitivity,
+      marksAsSpaces: settings.voiceMarksAsSpaces,
       unitSymbols: settings.voiceUnitSymbols,
       writing: settings.voiceWritingOk ? settings.voiceWriting : '',
       habits: settings.useHabits,

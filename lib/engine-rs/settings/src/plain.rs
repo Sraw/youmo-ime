@@ -205,6 +205,8 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("voice_pause_playback", Store::App, Kind::Bool, Value::Bool(true), NOT_IOS),
         plain("voice_end_mark", Store::App, Kind::Choice(vec!["Auto", "Keep", "Drop"]), text("Auto"), NOT_IOS),
         plain("voice_unit_symbols", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
+        plain("voice_sensitivity", Store::App, Kind::Choice(vec!["Normal", "High", "Higher"]), text("Normal"), NOT_IOS),
+        plain("voice_marks_as_spaces", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
         plain("t9_english_typing", Store::App, Kind::Choice(vec!["Predictive", "MultiTap"]), text("Predictive"), EVERY),
         plain("t9_letters", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
         plain(

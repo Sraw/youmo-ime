@@ -79,7 +79,7 @@ class DeviceVoiceModelsMicrophoneTest {
 
     private val audio = RuntimeEnvironment.getApplication().getSystemService(AudioManager::class.java)
 
-    private fun models(audio: AudioManager? = null) = DeviceVoiceModels(fcitx, language, habits = true, units = false, audio = audio)
+    private fun models(audio: AudioManager? = null) = DeviceVoiceModels(fcitx, language, habits = true, units = false, audio = audio, threshold = 0.35f)
 
     /** [read] gets the size asked for. */
     private class Microphone(private val read: (Int) -> Int) : ShadowAudioRecord.AudioRecordSourceProvider {

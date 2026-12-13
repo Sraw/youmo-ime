@@ -12,7 +12,7 @@ const FIELD: VoiceField = {
   search: false, uri: false, email: false, sends: false, shortMessage: false, multiLine: true, package: ''
 };
 
-const TALK: VoiceTalk = { endMark: 'Auto', unitSymbols: false, writing: '', habits: true, hold: 0 };
+const TALK: VoiceTalk = { endMark: 'Auto', sensitivity: 'Normal', marksAsSpaces: false, unitSymbols: false, writing: '', habits: true, hold: 0 };
 
 function context() {
   return abilityDelegatorRegistry.getAbilityDelegator().getAppContext();

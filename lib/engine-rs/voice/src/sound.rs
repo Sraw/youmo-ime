@@ -390,6 +390,7 @@ pub struct VoiceOdds {
     input: VoiceOddsInput,
     scoring: bool,
     last: f32,
+    threshold: f32,
     /// Windows scored at the threshold or more.
     pub speech: i32,
 }
@@ -400,8 +401,15 @@ impl VoiceOdds {
             input: VoiceOddsInput::new(window, VoiceOddsInput::context_for(sample_rate)),
             scoring,
             last: 1.0,
+            threshold: crate::quiet::THRESHOLD,
             speech: 0,
         }
+    }
+
+    /// Counted as speech from [threshold] (灵敏度).
+    pub fn at(mut self, threshold: f32) -> Self {
+        self.threshold = threshold;
+        self
     }
 
     /// What to score for [samples], none if nothing is (no detector, a short read): then [VoiceOdds::unscored].
@@ -421,7 +429,7 @@ impl VoiceOdds {
             return self.last;
         }
         self.last = odds;
-        if odds >= crate::quiet::THRESHOLD {
+        if odds >= self.threshold {
             self.speech += 1;
         }
         odds

@@ -77,6 +77,7 @@ object DeviceInfo {
     private fun voiceSettings(): String {
         val keyboard = AppPrefs.getInstance().keyboard
         return "endMark=${keyboard.voiceEndMark.getValue()} pausePlayback=${keyboard.voicePausePlayback.getValue()} " +
+            "sensitivity=${keyboard.voiceSensitivity.getValue()} marksAsSpaces=${keyboard.voiceMarksAsSpaces.getValue()} " +
             "unitSymbols=${keyboard.voiceUnitSymbols.getValue()} spaceLongPress=${keyboard.spaceKeyLongPressBehavior.getValue()} " +
             "askRemember=${AppPrefs.getInstance().internal.voiceAskRemember.getValue()} verboseLog=${CoreLog.verbose}"
     }

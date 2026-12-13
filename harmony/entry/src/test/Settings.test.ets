@@ -13,7 +13,7 @@ import {
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME,
   NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_UP, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
   USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
-  VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN
+  VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
 import { PHRASES } from '../main/ets/common/Phrases';
@@ -996,6 +996,12 @@ export default function settingsTest() {
       expect(set.voiceEndMark).assertEqual('Drop');
       expect(set.voiceUnitSymbols).assertTrue();
       expect(settingsOf(new Map<string, preferences.ValueType>([[VOICE_END_MARK, 'Later']])).voiceEndMark).assertEqual('Auto');
+      expect(s.voiceSensitivity).assertEqual('Normal');
+      expect(s.voiceMarksAsSpaces).assertFalse();
+      const sensitive = settingsOf(new Map<string, preferences.ValueType>([[VOICE_SENSITIVITY, 'Higher'], [VOICE_MARKS_AS_SPACES, true]]));
+      expect(sensitive.voiceSensitivity).assertEqual('Higher');
+      expect(sensitive.voiceMarksAsSpaces).assertTrue();
+      expect(settingsOf(new Map<string, preferences.ValueType>([[VOICE_SENSITIVITY, 'Loudest']])).voiceSensitivity).assertEqual('Normal');
       const disk = new Disk();
       const appSide = new Process(disk);
       const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
