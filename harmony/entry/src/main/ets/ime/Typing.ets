@@ -1537,14 +1537,19 @@ export class Typing {
 
   /** 🌐: the next input method; false with no other. */
   static nextMethod(): boolean {
-    const next = Typing.methods.switchQuick(Date.now(), Typing.settings.quickSwitch);
+    const next = Typing.methods.switchQuick(Typing.nowMs(), Typing.settings.quickSwitch);
     Typing.switchMethod();
     return next;
   }
 
   /** Where 🌐 would go now: 选输入法 puts the finger there. */
   static quickTarget(): string | null {
-    return Typing.methods.quickTarget(Date.now(), Typing.settings.quickSwitch);
+    return Typing.methods.quickTarget(Typing.nowMs(), Typing.settings.quickSwitch);
+  }
+
+  // the time since boot: the wall clock set by the network between two presses would end their run
+  private static nowMs(): number {
+    return systemDateTime.getUptime(systemDateTime.TimeType.STARTUP);
   }
 
   /** Those the picker offers, the enabled ones by Android's names. */

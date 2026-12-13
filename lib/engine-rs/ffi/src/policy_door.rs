@@ -15,7 +15,6 @@ use youmo_board::letter_keys::{AddressKeys, semicolon_key, shift_separates};
 use youmo_board::multi_tap::MultiTap;
 use youmo_board::number_pad::{FieldPad, NumberPad};
 use youmo_board::pending_input::{self, Resolution};
-use youmo_board::quick_switch::{Burst, QuickSwitch};
 use youmo_board::space_cursor::LineRush;
 use youmo_board::sticky_numbers::StickyNumbers;
 
@@ -234,8 +233,6 @@ fn answer(op: jint, i: &mut In) -> Out {
             let text = i.text().encode_utf16().collect::<Vec<_>>();
             o.flag(auto_pairs::types_as_key(&text)).flag(auto_pairs::is_pair(&text))
         }
-        // keys_door has 20 to 28
-        29 => quick_switch(i),
         20..40 => keys_door::answer(op, i),
         40..60 => bar_door::answer(op, i),
         60..80 => notice_door::answer(op, i),
@@ -456,27 +453,4 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         bind(env, c"org/fcitx/fcitx5/android/engine/rs/KeyPolicyDoor", &door).is_some()
             && bind(env, c"org/fcitx/fcitx5/android/engine/rs/KeyPolicyDoor$Kept", &kept).is_some()
     }
-}
-
-// RustQuickSwitch's: the state crosses each way, the platform keeps it
-fn quick_switch(i: &mut In) -> Out {
-    let kind = i.number();
-    let (previous, current, at) = (i.maybe(), i.maybe(), i.maybe());
-    let (origin, before) = (i.maybe(), i.maybe());
-    let burst = at.zip(origin).map(|(at, origin)| Burst { at_ms: at.parse().expect("a time"), origin, before });
-    let mut q = QuickSwitch { previous, current, burst };
-    let (im, now, quick) = (i.text(), i.text().parse::<i64>().expect("a time"), i.flag());
-    let enabled = i.texts();
-    let to = match kind {
-        0 => {
-            q.changed(&im);
-            None
-        }
-        1 => q.press(&im, &enabled, now, quick).map(str::to_owned),
-        _ => q.target(&im, &enabled, now, quick).map(str::to_owned),
-    };
-    let b = q.burst.as_ref();
-    let o = Out::default().maybe(to.as_deref()).maybe(q.previous.as_deref()).maybe(q.current.as_deref());
-    let o = o.maybe(b.map(|b| b.at_ms.to_string()).as_deref()).maybe(b.map(|b| b.origin.as_str()));
-    o.maybe(b.and_then(|b| b.before.as_deref()))
 }

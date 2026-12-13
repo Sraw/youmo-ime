@@ -146,14 +146,15 @@ mod tests {
         assert!(m.switch_quick(0, true));
         assert_eq!(m.current(), im::WUBI);
         assert!(m.switch_quick(500, true));
-        assert_eq!(m.current(), im::PINYIN, "pressed again soon: on down the list");
-        assert!(m.switch_quick(900, true));
-        assert_eq!(m.current(), im::ENGLISH);
+        assert_eq!(m.current(), im::ENGLISH, "pressed again soon: on down the list from pinyin, past 五笔");
         assert_eq!(m.previous().as_deref(), Some(im::PINYIN), "where the burst began");
+        assert!(m.switch_quick(900, true));
+        assert_eq!(m.current(), im::PINYIN, "round at the start");
+        assert_eq!(m.previous().as_deref(), Some(im::WUBI), "round where it began: the previous of before");
         assert!(m.switch_quick(9_000, true));
-        assert_eq!(m.current(), im::PINYIN);
+        assert_eq!(m.current(), im::WUBI);
         assert!(m.switch_quick(20_000, false));
-        assert_eq!(m.current(), im::ENGLISH, "off: the list's next");
+        assert_eq!(m.current(), im::PINYIN, "off: the list's next");
     }
 
     #[test]

@@ -306,6 +306,9 @@ test('字和图标: one key\'s own picture kept to an input method, a fresh name
   assert.ok(pinyin && english && pinyin !== english, pinyin + ' ' + english);
   assert.equal(wubi, undefined);
   assert.equal(t.keyIcon(one, L, app, sel, 'key-\\,', png(8, 8)).name, 'key');
+  const digit = t.keyIcon({ xml: nord, files: {}, layouts: {} }, L, app, 'number/1 icon', 'key-1', png(8, 8));
+  assert.equal(digit.name, 'key-1-icon');
+  assert.equal(t.keyIcon(digit, L, app, 'number/1 icon', 'key-1', png(8, 8)).name, 'key-1-icon-2', 'not key-2, key 2\'s look');
 });
 
 test('字和图标: a raster icon its file\'s type, tint= on and off, a name of the theme\'s own drawn by content= on a key\'s state', () => {

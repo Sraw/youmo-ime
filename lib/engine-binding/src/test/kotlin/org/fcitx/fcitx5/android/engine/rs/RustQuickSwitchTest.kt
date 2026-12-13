@@ -14,16 +14,36 @@ class RustQuickSwitchTest {
     private val all = listOf("pinyin", "keyboard-us", "wubi")
 
     @Test
-    fun aPauseGoesBackAndPressesCloseTogetherGoOn() {
+    fun aPauseGoesBackAndPressesCloseTogetherGoOnPastIt() {
         assertTrue(TouchLibrary.loaded)
         val q = RustQuickSwitch("wubi")
         q.changed("pinyin")
         assertEquals("wubi", q.target("pinyin", all, 0, quick = true))
+        assertEquals("a target keeps nothing", "wubi", q.target("pinyin", all, 0, quick = true))
         assertEquals("wubi", q.press("pinyin", all, 0, quick = true))
-        assertEquals("pinyin", q.press("wubi", all, 400, quick = true))
-        assertEquals("keyboard-us", q.press("pinyin", all, 800, quick = true))
+        assertEquals("keyboard-us", q.press("wubi", all, 400, quick = true))
         assertEquals("pinyin", q.previous)
-        assertEquals("pinyin", q.press("keyboard-us", all, 60_000, quick = true))
+        assertEquals("pinyin", q.press("keyboard-us", all, 800, quick = true))
+        assertEquals("wubi", q.previous)
+        assertEquals("wubi", q.press("pinyin", all, 60_000, quick = true))
+    }
+
+    @Test
+    fun aBurstsOwnChangesToldLateLeaveItGoingOn() {
+        val q = RustQuickSwitch(null)
+        q.changed("pinyin")
+        assertEquals("keyboard-us", q.press("pinyin", all, 0, quick = true))
+        assertEquals("wubi", q.press("keyboard-us", all, 300, quick = true))
+        q.changed("keyboard-us")
+        q.changed("wubi")
+        assertEquals("pinyin", q.press("wubi", all, 600, quick = true))
+    }
+
+    @Test
+    fun aPreviousNoLongerEnabledIsTheListsNext() {
+        val q = RustQuickSwitch("stroke")
+        q.changed("pinyin")
+        assertEquals("keyboard-us", q.press("pinyin", all, 0, quick = true))
     }
 
     @Test

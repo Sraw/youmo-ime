@@ -12,7 +12,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 主要变化
 
-- **在常用的两个输入法之间切换**：隔一会儿（1.5 秒以上）再按地球键，回到上一个用的输入法，像电脑的 Alt+Tab；连着按照旧按列表顺序往下换，每个输入法都按得到。学五笔、双拼时和拼音来回切不用再绕过英文。滑动的 **切输入法**、长按空格轮换、实体键盘的 Ctrl+Shift 也一样，**选输入法** 滑出来时手指先对着它会换到的那个。在 **输入法** 页最上面的 **在常用的两个之间切换** 关掉就和以前一样。安卓、鸿蒙、iPhone 都有（[设置 · 输入法](docs/settings.md#输入法)）。
+- **在常用的两个输入法之间切换**：隔一会儿（1.5 秒以上）再按地球键，回到上一个用的输入法，像电脑的 Alt+Tab；紧接着再按，从开始的那个起按列表顺序往下换、跳过刚回到的那个，每个输入法都按得到。学五笔、双拼时和拼音来回切不用再绕过英文。滑动的 **切输入法**、长按空格轮换、实体键盘的 Ctrl+Shift 也一样，**选输入法** 滑出来时手指先对着它会换到的那个。在 **输入法** 页最上面的 **在常用的两个之间切换** 关掉就和以前一样。安卓、鸿蒙、iPhone 都有（[设置 · 输入法](docs/settings.md#输入法)）。
 
 ### 小改动
 
@@ -31,7 +31,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Main changes
 
-- **Switching between the two input methods in use**: 🌐 pressed after a pause (1.5 s or more) goes back to the input method used before, as Alt+Tab does; pressed again soon it goes on down the list, so every one is still reached. Learning Wubi or 双拼 beside pinyin no longer means going round English. A swipe's 切输入法, the space's long press set to go round, and a hardware keyboard's Ctrl+Shift do the same, and 选输入法 opens with the finger on where it would go. **在常用的两个之间切换** at the top of the **输入法** page turns it off. On Android, HarmonyOS and the iPhone ([设置 · 输入法](docs/settings.md#输入法)).
+- **Switching between the two input methods in use**: 🌐 pressed after a pause (1.5 s or more) goes back to the input method used before, as Alt+Tab does; pressed again soon it goes on down the list from where it began, past the one it went back to, so every one is still reached. Learning Wubi or 双拼 beside pinyin no longer means going round English. A swipe's 切输入法, the space's long press set to go round, and a hardware keyboard's Ctrl+Shift do the same, and 选输入法 opens with the finger on where it would go. **在常用的两个之间切换** at the top of the **输入法** page turns it off. On Android, HarmonyOS and the iPhone ([设置 · 输入法](docs/settings.md#输入法)).
 
 ### Smaller changes
 
