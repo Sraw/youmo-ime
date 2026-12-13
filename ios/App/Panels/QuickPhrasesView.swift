@@ -86,6 +86,7 @@ struct QuickPhrasesView: View {
     /// Not read, so neither shown nor saved over.
     @State private var unread = false
     @State private var shelf = PhraseShelf.all
+    @State private var listShown = Shared.settings?.bool(forKey: "quick_phrase_list") == true
     @State private var query = ""
     @State private var editing: Editing?
     /// A folder's name being typed: its old one, empty for a new folder.
@@ -128,6 +129,13 @@ struct QuickPhrasesView: View {
                         }))
                         .accessibilityIdentifier("quickTable-\(t.0)")
                     }
+                }
+                Section("显示") {
+                    Toggle("列表：在键盘的位置一条条列出", isOn: Binding(get: { listShown }, set: { on in
+                        listShown = on
+                        Shared.settings?.set(on, forKey: "quick_phrase_list")
+                    }))
+                    .accessibilityIdentifier("quickList")
                 }
             }
         }

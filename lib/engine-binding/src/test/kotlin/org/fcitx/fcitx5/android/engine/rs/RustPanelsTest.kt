@@ -57,10 +57,16 @@ class RustPanelsTest {
     }
 
     @Test
-    fun theEnterKeyIsRusts() {
+    fun theEnterKeyAndTheQuickListAreRusts() {
         for (locked in listOf(false, true)) for (returns in listOf(false, true)) for (lines in listOf(false, true)) {
             assertEquals(lines && !(returns && !locked), RustClipboardPages.showsEnter(locked, returns, lines))
         }
+        assertEquals(true, RustQuickList.opens(list = true, entered = true, typedEmpty = true))
+        assertEquals(false, RustQuickList.opens(list = false, entered = true, typedEmpty = true))
+        assertEquals(false, RustQuickList.opens(list = true, entered = true, typedEmpty = false))
+        assertEquals(false, RustQuickList.closes(quick = true, typedEmpty = true))
+        assertEquals(true, RustQuickList.closes(quick = false, typedEmpty = true))
+        assertEquals(true, RustQuickList.closes(quick = true, typedEmpty = false))
     }
 
     @Test

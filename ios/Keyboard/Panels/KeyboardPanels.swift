@@ -40,6 +40,7 @@ final class KeyboardPanels {
     private var editing: TextEditPanel?
     private var clearing: ClearRecentPanel?
     private var clipboard: ClipboardPanel?
+    private var quickList: QuickListPanel?
     // the board ⌄ was tapped on
     private var under = "Text"
     private var look: PanelLook { PanelLook(colors: keys.colors) }
@@ -109,6 +110,38 @@ final class KeyboardPanels {
         p.superview?.layoutIfNeeded()
         Shared.log.notice("clipboard opened in \(Int(Date().timeIntervalSince(t0) * 1000)) ms, \(Typing.shared.footprintLine(), privacy: .public)")
         #endif
+    }
+
+    /// 快速输入's list, by what the engine replied: opened as it is entered with nothing typed, the list chosen; gone as
+    /// it ends or letters come.
+    func quickReplied(_ r: Typing.Shown, wasQuick: Bool) {
+        let typedEmpty = r.preedit.isEmpty
+        if let p = quickList {
+            if quickListCloses(quick: r.quick, typedEmpty: typedEmpty) { closeQuickList() } else {
+                p.show(expanded.fetch, hints: r.hints)
+            }
+        } else if clipboard == nil,
+                  quickListOpens(list: Shared.settings?.bool(forKey: Self.quickListKey) == true, entered: r.quick && !wasQuick, typedEmpty: typedEmpty) {
+            let p = QuickListPanel(colors: keys.colors)
+            p.picked = expanded.picked
+            p.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
+            p.back = { [weak self] in self?.closeQuickList() }
+            quickList = p
+            lay(p)
+            bar.header = p.header
+            p.show(expanded.fetch, hints: r.hints)
+            update()
+        }
+    }
+
+    static let quickListKey = "quick_phrase_list"
+
+    private func closeQuickList() {
+        guard let p = quickList else { return }
+        quickList = nil
+        bar.header = nil
+        p.removeFromSuperview()
+        update()
     }
 
     /// The clips changed under an open panel.
@@ -226,7 +259,7 @@ final class KeyboardPanels {
         toolbar.look = look
         offers.look = look
         listTold()
-        if clipboard != nil || editing != nil {
+        if clipboard != nil || editing != nil || quickList != nil {
             bar.cover(nil)
         } else if emoji.board != nil {
             bar.cover(emoji.tabs, alone: true)

@@ -321,6 +321,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("candidates_window_font_size", Store::App, Kind::Int { min: 4, max: 64, step: 1 }, Value::Int(20), EVERY),
         plain("clipboard_return_after_paste", Store::App, Kind::Bool, Value::Bool(true), EVERY),
         plain("clipboard_mask_sensitive", Store::App, Kind::Bool, Value::Bool(true), NOT_IOS),
+        plain("quick_phrase_list", Store::App, Kind::Bool, Value::Bool(false), EVERY),
         plain(
             "default_emoji_skin_tone",
             Store::App,

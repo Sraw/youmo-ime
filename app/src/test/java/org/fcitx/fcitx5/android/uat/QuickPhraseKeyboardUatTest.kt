@@ -171,6 +171,46 @@ class QuickPhraseKeyboardUatTest {
         h.waitFor("back") { QuickPhraseManager.load() == listOf(addr) && "reloadConfig()" in h.api.calls }
     }
 
+    private fun shownText(starts: String) =
+        KeyboardHarness.all(h.inputView).filterIsInstance<TextView>().firstOrNull { h.shown(it) && it.text.toString().startsWith(starts) }
+
+    @Test
+    @Uat("QU-31")
+    fun shownAsAListThePhrasesAreRowsInPlaceOfTheKeysATapCommits() {
+        val list = AppPrefs.getInstance().internal.quickPhraseList
+        list.setValue(true)
+        try {
+            h.start()
+            h.api.candidates = arrayOf(CandidateWord("", "北京市海淀区\n3 号楼", "家"), CandidateWord("", "👻", "ghost"))
+            quickInput(true)
+            h.emit(HostEvent.Candidates(2, h.api.candidates.toList()))
+            h.waitFor("the list") { shownText("家") != null }
+            assertFalse("the keys gave way", lettersShown())
+            // the note a line above the phrase, the whole of a phrase of two lines
+            assertEquals("家\n北京市海淀区\n3 号楼", shownText("家")!!.text.toString())
+            h.after(500)
+            h.capture("QuickPhraseKeyboardUatTest/list")
+            h.api.calls.clear()
+            h.tap(generateSequence(shownText("ghost") as View) { it.parent as? View }.first { it.isClickable })
+            h.waitFor("selected") { "select(1, 👻)" in h.api.calls }
+            quickInput(false)
+            h.waitFor("the keys back") { lettersShown() }
+            // back to the keys for a keyword: the list stays away till 快速输入 is entered again
+            quickInput(true)
+            h.waitFor("the list again") { shownText("家") != null }
+            h.tap(h.described(s(R.string.back_to_keyboard)))
+            h.waitFor("the keys") { lettersShown() }
+            quickInput(true)
+            assertTrue("not opened again in the same 快速输入", lettersShown())
+            quickInput(false)
+            list.setValue(false)
+            quickInput(true)
+            assertTrue("as the bar shows it: the keys stay", lettersShown())
+        } finally {
+            list.setValue(false)
+        }
+    }
+
     private fun held(text: String) {
         val v = KeyboardHarness.all(h.inputView).first { h.shown(it) && it is TextView && it.text.toString().startsWith(text) }
         generateSequence(v) { it.parent as? View }.first { it.isLongClickable }.performLongClick()

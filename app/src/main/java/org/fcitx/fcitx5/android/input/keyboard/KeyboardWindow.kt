@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.Theme
@@ -25,20 +26,21 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.rs.RustSceneTyping
-import org.fcitx.fcitx5.android.engine.runtime.Keyboard
-import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.engine.rs.RustFieldPad
 import org.fcitx.fcitx5.android.engine.rs.RustFieldTrack
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.RustLettersLayout
+import org.fcitx.fcitx5.android.engine.rs.RustQuickList
+import org.fcitx.fcitx5.android.engine.rs.RustSceneTyping
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyDrawableComponent
+import org.fcitx.fcitx5.android.input.candidates.QuickPhraseListWindow
 import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.theme
@@ -161,7 +163,14 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     private var standingInFor: String? = null
     private var lettersWhenStoodIn = ""
 
+    private var quickPhrase = false
+
     override fun onInputPanelUpdate(data: HostEvent.InputPanel) {
+        val entered = data.quickPhrase && !quickPhrase
+        quickPhrase = data.quickPhrase
+        if (windowManager.isAttached(this) && RustQuickList.opens(AppPrefs.getInstance().internal.quickPhraseList.getValue(), entered, !composing)) {
+            windowManager.attachWindow(QuickPhraseListWindow())
+        }
         tempMode = data.auxUp.isNotEmpty()
         keyboards[currentKeyboardName]?.imTyping = composing && !tempMode
         keyboards[currentKeyboardName]?.tempMode = tempMode

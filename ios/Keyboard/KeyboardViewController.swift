@@ -734,6 +734,7 @@ final class KeyboardViewController: UIInputViewController {
             if key == "enter" { write(fieldEnter(text: "\n", seen: around)) }
         }
         bar.show(r)
+        panels.quickReplied(r, wasQuick: wasQuick)
         bar.status = Typing.shared.problem
         keys.composing = !r.preedit.isEmpty
         keys.syllables = (r.syllables, r.syllablesId)

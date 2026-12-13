@@ -101,6 +101,7 @@ pub mod popup_layout;
 pub mod popup_open;
 pub mod posted;
 pub mod preview_label;
+pub mod quick_list;
 pub mod quick_switch;
 pub mod recognizer;
 pub mod renamed_keys;

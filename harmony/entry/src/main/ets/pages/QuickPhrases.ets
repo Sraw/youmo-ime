@@ -9,7 +9,7 @@ import {
   ALL, FOLDER, KEYLESS, MAX_FOLDER, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, shelfOf, TABLES, TopPage, UNFILED
 } from '../common/QuickPhrases';
 import { readWhole } from '../common/Files';
-import { SettingsStore, Writer } from '../common/Settings';
+import { QUICK_PHRASE_LIST, SettingsStore, Writer } from '../common/Settings';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -41,6 +41,7 @@ struct QuickPhrasesPage {
   // a folder's name being typed: its old name, '' for a new folder
   @Local naming: string | undefined = undefined;
   @Local name: string = '';
+  @Local listShown: boolean = false;
 
   aboutToAppear(): void {
     const store = SettingsStore.of(this.context(), Writer.APP);
@@ -48,6 +49,7 @@ struct QuickPhrasesPage {
     // the data directory is found by then
     store.migrate().then(() => {
       this.files = new QuickPhrases(store.dataFiles.path('host'));
+      this.listShown = store.read().quickPhraseList;
       this.load();
       this.asked(store);
     }).catch((e: Error) => this.failed(e));
@@ -513,6 +515,22 @@ struct QuickPhrasesPage {
               .padding({ top: 8, bottom: 8 })
             }
           }, (t: string[]) => `${t[0]}:${this.list.off.includes(t[0])}`)
+          ListItem() {
+            Text('显示').fontSize(14).fontColor(BLUE).padding({ top: 16, bottom: 4 })
+          }
+          ListItem() {
+            Row() {
+              Text('列表：在键盘的位置一条条列出').fontSize(16).layoutWeight(1)
+              Toggle({ type: ToggleType.Switch, isOn: this.listShown })
+                .onChange((on: boolean) => {
+                  this.listShown = on;
+                  this.store?.put(QUICK_PHRASE_LIST, on).catch((e: Error) => this.failed(e));
+                })
+                .id('quick-list-shown')
+            }
+            .width('100%')
+            .padding({ top: 8, bottom: 8 })
+          }
         }
         .divider({ strokeWidth: 0.5, color: '#D0D7DE' })
         .contentEndOffset(88)

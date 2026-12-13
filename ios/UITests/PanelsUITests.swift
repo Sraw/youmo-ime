@@ -237,6 +237,23 @@ extension TypingUITests {
         candidate("home").tap()
         wait("homehome")
 
+        // 列表: the phrases in place of the keys, a tap commits one
+        open("settings-words")
+        open("quickPhrases")
+        let list = app.switches["quickList"]
+        for _ in 0..<4 where !list.isHittable { app.swipeUp() }
+        list.switches.firstMatch.tap()
+        XCTAssertEqual(list.value as? String, "1", "the list is on")
+        for _ in 0..<2 { app.navigationBars.buttons.firstMatch.tap() }
+        for _ in 0..<4 where !(field.exists && field.isHittable) { app.swipeDown() }
+        show(app.buttons["key-n"])
+        panel("quick_input")
+        XCTAssertTrue(cell("quick-list-0").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["key-n"].isHittable, "the keys gave way")
+        step("69-quick-list")
+        cell("quick-list-0").tap()
+        wait("homehomehome")
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 3), "back at the keys")
     }
 
     /// The app's clipboard page: a clip added, saved as a quick phrase; the limit; all cleared, the favourites too.

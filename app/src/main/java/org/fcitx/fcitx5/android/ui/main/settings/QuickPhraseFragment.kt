@@ -50,6 +50,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.quickphrase.QuickPhraseManager
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
@@ -639,12 +640,17 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
 
         fun tableAt(name: String) = tables.indexOfFirst { it.first == name }.let { if (it < 0) -1 else HEAD + shown.size + 1 + it }
 
-        override fun getItemCount() = HEAD + shown.size + 1 + tables.size
+        // the way 快速输入 shows, last: after the tables' switches
+        fun listAt() = HEAD + shown.size + 1 + tables.size + 1
+
+        override fun getItemCount() = listAt() + 1
 
         override fun getItemViewType(position: Int) = when {
             position < HEAD -> HEADER
             position < HEAD + shown.size -> ENTRY
             position == HEAD + shown.size -> SECTION
+            position == listAt() - 1 -> SHOWN_SECTION
+            position == listAt() -> LIST
             else -> SWITCH
         }
 
@@ -653,8 +659,8 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
             return when (viewType) {
                 HEADER -> header(ctx)
                 ENTRY -> entry(ctx)
-                SECTION -> object : RecyclerView.ViewHolder(text(ctx, 14f, android.R.attr.colorPrimary).apply {
-                    setText(R.string.quick_phrase_built_in)
+                SECTION, SHOWN_SECTION -> object : RecyclerView.ViewHolder(text(ctx, 14f, android.R.attr.colorPrimary).apply {
+                    setText(if (viewType == SECTION) R.string.quick_phrase_built_in else R.string.quick_phrase_shown)
                     setPadding(dp(16), dp(20), dp(16), dp(8))
                 }) {}
                 else -> object : RecyclerView.ViewHolder(MaterialSwitch(ctx).apply {
@@ -675,7 +681,14 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
                     holder.folder.isVisible = shelf == Shelf.All && e.folder.isNotEmpty()
                     holder.itemView.setOnClickListener { edit(e) }
                 }
-                else -> (holder.itemView as? MaterialSwitch)?.let { s ->
+                else -> (holder.itemView as? MaterialSwitch)?.takeIf { position == listAt() }?.let { s ->
+                    val pref = AppPrefs.getInstance().internal.quickPhraseList
+                    s.setOnCheckedChangeListener(null)
+                    s.setText(R.string.quick_phrase_list)
+                    s.tag = LIST_VIEW
+                    s.isChecked = pref.getValue()
+                    s.setOnCheckedChangeListener { _, checked -> pref.setValue(checked) }
+                } ?: (holder.itemView as? MaterialSwitch)?.let { s ->
                     val (name, label) = tables[position - HEAD - shown.size - 1]
                     s.setOnCheckedChangeListener(null)
                     s.setText(label)
@@ -814,7 +827,11 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
 
     // scrolled to first: a table switch at the list's end, ＋目录 at its top
     override fun reveal(id: String, found: (View) -> Unit) {
-        val at = if (id == NEW_FOLDER) 0 else adapter.tableAt(id.removePrefix(TABLE)).takeIf { it >= 0 } ?: return
+        val at = when (id) {
+            NEW_FOLDER -> 0
+            LIST_VIEW -> adapter.listAt()
+            else -> adapter.tableAt(id.removePrefix(TABLE)).takeIf { it >= 0 } ?: return
+        }
         list.scrollToPosition(at)
         list.post { list.findViewHolderForAdapterPosition(at)?.itemView?.findViewWithTag<View>(id)?.let(found) }
     }
@@ -823,6 +840,7 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
         private val TABLES = listOf(R.string.quick_phrase_built_in_emoji, R.string.quick_phrase_built_in_emoji_eac, R.string.quick_phrase_built_in_latex)
         private const val TABLE = "view:quick/table/"
         private const val NEW_FOLDER = "view:quick/new_folder"
+        private const val LIST_VIEW = "view:quick/list"
 
         // 全部 and 未分类 filter the list; they are not settings
         override val notSearched = setOf(R.string.quick_phrase_all, R.string.quick_phrase_unfiled)
@@ -831,6 +849,7 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
         override fun searchEntries(context: Context) =
             QuickPhraseManager.BUILT_IN.zip(TABLES) { name, label -> PageEntry(context.getString(label), TABLE + name) } + listOf(
                 PageEntry(context.getString(R.string.quick_phrase_folder_new), NEW_FOLDER),
+                PageEntry(context.getString(R.string.quick_phrase_list), LIST_VIEW),
                 PageEntry(context.getString(R.string.import_file), "view:quick/import", where = R.string.search_where_menu),
                 PageEntry(context.getString(R.string.export_file), "view:quick/export", where = R.string.search_where_menu),
             )
@@ -868,6 +887,8 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
         private const val ENTRY = 1
         private const val SECTION = 2
         private const val SWITCH = 3
+        private const val SHOWN_SECTION = 4
+        private const val LIST = 5
         private const val HEAD = 1
     }
 }

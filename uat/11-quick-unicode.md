@@ -184,3 +184,12 @@
 - **前提**：B0，鸿蒙；快速输入里有 `dz`（内容 `addr-1`）。
 - **操作**：在「多行」框长按 **123**，打 degree，点「°」；长按 **符**，打 d z，点 `addr-1`。
 - **预期**：长按 123 不打开数字键盘，进了 Unicode 输入，打 degree 后候选里有「°」，点了上屏；长按「符」进快速输入，候选里有 `addr-1`，点了上屏，框里是「°addr-1」。
+
+### QU-31 [P1] 快速输入显示成列表：键盘的位置一条条列出，点一条上屏，← 回到键盘打关键词
+<!-- dev/design/073-pending-decisions.md Q2 -->
+- **前提**：B0；快速输入里有 `#wz`（注释「百度」，内容 `www.baidu.com`）和 `#wz`（注释「新浪」，内容 `www.sina.com.cn`）；**设置 → 词库与短语 → 快速输入** 最下面「显示」里打开「列表」。
+- **操作**：在「普通文本」框长按「符」，看键盘（截图）；点「新浪」那一行。再长按「符」，点栏左边的 **←**，打 # w z，看栏；点 `www.baidu.com`。到设置里关掉「列表」，再长按「符」。
+- **预期**：打开列表后进快速输入，键盘的位置是一条条的列表（像剪贴板面板），栏上写「快速输入」；每行上面一行小字是注释（百度、新浪），下面是内容；最后一行是「＋添加」。点「新浪」那行上屏 `www.sina.com.cn`，回到键盘。点 ← 后回到键盘，列表不再弹出，打 #wz 候选照常在栏上，点了上屏。关掉后长按「符」照旧是候选栏，键盘还在。设置跟着备份走（备份恢复后还是打开的）。
+- **JVM**：`QuickPhraseKeyboardUatTest.shownAsAListThePhrasesAreRowsInPlaceOfTheKeysATapCommits`（图 `list`）、`RustPanelsTest.theEnterKeyAndTheQuickListAreRusts` 和 `quick_list` 的测试（Rust）；设备上冒烟。
+- **iOS**：`PanelsUITests.testQuickInput` 末尾（App 的快速输入页打开「列表」`quickList`，进快速输入后有 `quick-list-0`，点了上屏）。
+- **鸿蒙**：手工照做（设置 → 快速输入 最下面「列表」；面板里每行 id `quick-list-<序号>`，栏上「返回」`quick-list-back`）。

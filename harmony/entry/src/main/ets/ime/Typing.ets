@@ -8,7 +8,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
-  UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead } from 'libyoumo_ohos.so';
+  UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
+  quickListCloses, quickListOpens } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -103,6 +104,8 @@ export class Shown {
   // before it on the code row; quick: 快速输入 is open, the candidates its phrases
   @Trace aux: string = '';
   @Trace quick: boolean = false;
+  // 快速输入's phrases one to a row in place of the keys
+  @Trace quickList: boolean = false;
   // the clipboard is over the keys
   @Trace clipboard: boolean = false;
   @Trace candidates: string[] = [];
@@ -1472,6 +1475,12 @@ export class Typing {
     }
     Typing.ink?.followed();
     const quick = reply !== undefined && reply.quickPhrase;
+    const typedEmpty = (reply?.preedit ?? '') === '';
+    if (Typing.shown.quickList) {
+      Typing.shown.quickList = !quickListCloses(quick, typedEmpty);
+    } else if (!Typing.shown.clipboard && quickListOpens(Typing.settings.quickPhraseList, quick && !Typing.shown.quick, typedEmpty)) {
+      Typing.shown.quickList = true;
+    }
     if (quick !== Typing.shown.quick) {
       Typing.shown.quick = quick;
       Typing.tellWriting();
