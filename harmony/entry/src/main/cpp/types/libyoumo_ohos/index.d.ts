@@ -2970,6 +2970,100 @@ export interface VoicePack {
 /** The voice pack installed under root, null without one this build takes. */
 export function voicePack(root: string): VoicePack | null;
 
+/** What the App's row and the microphone say of the voice pack: state missing, ready, needsUpdate, needsNewerApp or
+ *  damaged; line the row's, tip the microphone's (empty: ready). */
+export interface VoicePackState {
+  state: string;
+  engine: string;
+  version: number;
+  line: string;
+  tip: string;
+}
+
+export function voicePackState(root: string): VoicePackState;
+
+/** Changes whenever another voice pack, or none, is put in place. */
+export function voiceStamp(root: string): string;
+
+/** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
+export function voiceReplacing(fd: number, offset: number, root: string): string;
+
+/** The generations an import replaced, once no keyboard is to open them again. */
+export function voiceSweep(root: string): void;
+
+export function voiceDelete(root: string): void;
+
+/** outcome imported, already (the same pack was there), cancelled or refused (said: why); replaced `<engine> <version>`
+ *  or empty. */
+export interface VoiceImportDone {
+  outcome: string;
+  engine: string;
+  version: number;
+  replaced: string;
+  said: string;
+}
+
+/** One voice pack import, watched from the App's page while it runs. */
+export class VoiceImport {
+  constructor();
+  /** The pack in fd (the caller's to close once this returns) from offset for length bytes (-1: to its end) onto the
+   *  shelf under root, free bytes free there, off this thread. */
+  run(fd: number, offset: number, length: number, root: string, free: number): Promise<VoiceImportDone>;
+  /** From 0 to 1. */
+  progress(): number;
+  cancel(): void;
+}
+
+/** 怎么开始说话's line. */
+export function voiceStartLine(holdTalks: boolean, toolbar: string): string;
+
+export interface VoiceRule {
+  said: string;
+  written: string;
+  afterNumber: boolean;
+}
+
+/** 语音写法's file read: unread the lines kept as they are, skipped how many did not read, newer a later version's. */
+export interface VoiceWritingPage {
+  rules: VoiceRule[];
+  unread: string[];
+  skipped: number;
+  newer: boolean;
+}
+
+export function voiceWritingRead(text: string): VoiceWritingPage;
+
+export function voiceWritingFormat(rules: VoiceRule[], unread: string[]): string;
+
+/** rules as they then are, or problem and the field (said, written) it is under. */
+export interface VoiceWritingEdit {
+  rules?: VoiceRule[] | null;
+  field: string;
+  problem: string;
+}
+
+/** said → written in place of the rule was names (null: a new one). */
+export function voiceWritingEdited(rules: VoiceRule[], was: string | null, said: string, written: string,
+  afterNumber: boolean): VoiceWritingEdit;
+
+export interface VoiceWritingImport {
+  rules: VoiceRule[];
+  said: string;
+  changed: boolean;
+}
+
+export function voiceWritingImported(rules: VoiceRule[], file: string): VoiceWritingImport;
+
+/** A talk's settings: endMark Auto, Keep or Drop; writing 语音写法's file; habits 用我的输入习惯; hold the space's
+ *  cancel distance in px for a held talk, 0 for a tapped one. */
+export interface VoiceTalk {
+  endMark: string;
+  unitSymbols: boolean;
+  writing: string;
+  habits: boolean;
+  hold: number;
+}
+
 /** A voice pack imported: its version, or 0 and said why not. */
 export interface VoiceImported {
   version: number;
@@ -3002,15 +3096,24 @@ export interface VoiceTurn {
 
 /** One keyboard's voice input, every call on the engine's thread. */
 export class Voice {
-  /** silero: the HAP's VAD model; notice: turn may have something, on this thread. */
-  constructor(silero: ArrayBuffer, notice: () => void);
+  /** silero: the HAP's VAD model; notice: turn may have something, on this thread; Fun-ASR's calibration kept at the
+   *  path calibration for device. */
+  constructor(silero: ArrayBuffer, notice: () => void, calibration?: string, device?: string);
   /** A talk with the pack under root, the microphone the caller's to open; false: no voice pack. composes: the field
    *  takes a preview. */
-  begin(engine: Engine | null, root: string, field: VoiceField, composes: boolean): boolean;
+  begin(engine: Engine | null, root: string, field: VoiceField, composes: boolean, talk: VoiceTalk): boolean;
+  /** What begin has to tell of 语音写法's file, once for each file; empty for nothing. */
+  note(): string;
   /** The microphone's samples: 16-bit little-endian mono at 16 kHz. */
   pcm(samples: ArrayBuffer): void;
-  /** mic, mask, outside, hidden, inputEnded or interrupted. */
+  /** mic, mask, outside, hidden, inputEnded, interrupted; held: lift or again. */
   press(press: string): void;
+  /** The space is held for the talk on. */
+  holding(): boolean;
+  /** The held finger dy px from where it went down: 1 now in the cancel zone, 0 back in the talk's, -1 unchanged. */
+  holdMoved(dy: number): number;
+  /** Another pack, or none, in place: the models kept let go now. */
+  letGo(): void;
   noMicrophone(): void;
   /** away, left or gone. */
   taken(how: string): void;

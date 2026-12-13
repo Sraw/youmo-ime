@@ -972,3 +972,18 @@ fn a_key_whose_first_changes_gets_a_new_slot_and_swipe() {
     assert!(swipes(&t, 3));
     assert_eq!(t.keys(vec![own(true), key("shift", 1)]), [3, 2], "the same again: kept");
 }
+
+#[test]
+fn a_space_held_long_follows_the_finger_till_it_is_let_go() {
+    let mut b = Board::new(&["a", "space"]);
+    b.touches.keys(vec![key("a", 0), KeySpec { long: true, ..key("space", 1) }]);
+    b.down(0, 1.5, &[0]);
+    b.pass(300);
+    b.moved(0, 1.5, 40.0);
+    b.moved(0, 1.5, -200.0);
+    b.up(0, 1.5, -200.0);
+    assert_eq!(
+        b.took(),
+        "space Long; space PopupMove(150.0, 40.0); space PopupMove(150.0, -200.0); space PopupUp { cancelled: false }"
+    );
+}

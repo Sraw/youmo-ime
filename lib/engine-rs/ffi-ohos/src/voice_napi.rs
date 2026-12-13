@@ -12,12 +12,13 @@ use napi_ohos::threadsafe_function::{ThreadsafeFunctionCallMode, UnknownReturnVa
 use napi_ohos::{Env, Result, Task};
 use youmo_engine_ffi::RsVoiceSet;
 use youmo_typist::typist::{Level, Typist};
-use youmo_voice::end::{self, FieldTraits, Mode};
+use youmo_voice::end::{self, FieldTraits};
 use youmo_voice::jtext::Text;
 use youmo_voice::run::{Engine as VoiceEngine, Failure, RunConfig, Taken};
 
 use crate::ohos::{Engine, borrowed, failed, hilog};
-use crate::voice::{self, Answer, Ask, Press, Start, Turn, pack};
+use crate::packs::{Stopped, Watch};
+use crate::voice::{self, Answer, Ask, Calibrations, Press, Start, Turn, pack, writing_page};
 use crate::voice_models::PackLoader;
 
 /// The voice pack installed under the data group's [root]: `engine` base or fun, its version, the models' directory.
@@ -35,6 +36,272 @@ pub fn voice_pack(root: String) -> Option<VoicePack> {
         version: p.version,
         dir: p.dir,
     })
+}
+
+fn engine_name(e: VoiceEngine) -> String {
+    if e == VoiceEngine::Fun { "fun" } else { "base" }.into()
+}
+
+/// What the App's row and the microphone say of the pack: `state` missing, ready, needsUpdate, needsNewerApp or
+/// damaged; [line] the row's, [tip] the microphone's (empty: ready).
+#[napi(object)]
+pub struct VoicePackState {
+    pub state: String,
+    pub engine: String,
+    pub version: i32,
+    pub line: String,
+    pub tip: String,
+}
+
+#[napi(catch_unwind)]
+pub fn voice_pack_state(root: String) -> VoicePackState {
+    use pack::State::*;
+    let st = pack::state(youmo_pack::built::checker(), Path::new(&root));
+    let (state, engine, version) = match &st {
+        Missing => ("missing", None, 0),
+        Ready { engine, version, .. } => ("ready", Some(*engine), *version),
+        NeedsUpdate { engine, version, .. } => ("needsUpdate", Some(*engine), *version),
+        NeedsNewerApp { engine, version } => ("needsNewerApp", Some(*engine), *version),
+        Damaged { engine, version } => ("damaged", Some(*engine), *version),
+    };
+    VoicePackState {
+        state: state.into(),
+        engine: engine.map(engine_name).unwrap_or_default(),
+        version,
+        line: pack::line(&st),
+        tip: pack::tip(&st).unwrap_or_default(),
+    }
+}
+
+/// Changes whenever another pack, or none, is put in place: a keyboard holding models compares it at each field.
+#[napi(catch_unwind)]
+pub fn voice_stamp(root: String) -> String {
+    pack::stamp(Path::new(&root))
+}
+
+/// What to ask before the pack in [fd] from [offset] replaces the one there; empty: nothing.
+#[napi(catch_unwind)]
+pub fn voice_replacing(fd: i32, offset: i64, root: String) -> Result<String> {
+    let file = borrowed(fd)?;
+    Ok(pack::replacing(youmo_pack::built::checker(), file, offset.max(0) as u64, Path::new(&root)).unwrap_or_default())
+}
+
+/// The generations an import replaced, once no keyboard is to open them again.
+#[napi(catch_unwind)]
+pub fn voice_sweep(root: String) {
+    pack::sweep(youmo_pack::built::checker(), Path::new(&root));
+}
+
+#[napi(catch_unwind)]
+pub fn voice_delete(root: String) -> Result<()> {
+    pack::delete(youmo_pack::built::checker(), Path::new(&root)).map_err(|e| failed(e.to_string()))
+}
+
+/// [VoiceImport::run]'s answer: `outcome` imported, already (the same pack was there), cancelled or refused ([said]:
+/// why); [replaced] what went, as `<engine> <version>`, empty for nothing.
+#[napi(object)]
+pub struct VoiceImportDone {
+    pub outcome: String,
+    pub engine: String,
+    pub version: i32,
+    pub replaced: String,
+    pub said: String,
+}
+
+/// One voice pack import, watched from the App's page while it runs.
+#[napi]
+pub struct VoiceImport {
+    watch: Arc<Watch>,
+}
+
+pub struct VoiceImportRun {
+    file: Option<File>,
+    offset: u64,
+    length: u64,
+    root: String,
+    free: u64,
+    watch: Arc<Watch>,
+}
+
+impl Task for VoiceImportRun {
+    type Output = VoiceImportDone;
+    type JsValue = VoiceImportDone;
+
+    fn compute(&mut self) -> Result<VoiceImportDone> {
+        let Some(file) = self.file.take() else { return Err(failed("imported already".into())) };
+        let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let root = Path::new(&self.root);
+            pack::import_watched(
+                youmo_pack::built::checker,
+                file,
+                self.offset,
+                self.length,
+                root,
+                self.free,
+                &self.watch,
+            )
+        }))
+        .map_err(|_| failed("the import panicked".into()))?;
+        let none = String::new;
+        Ok(match made {
+            Ok(i) => VoiceImportDone {
+                outcome: if i.already { "already" } else { "imported" }.into(),
+                engine: engine_name(i.engine),
+                version: i.version,
+                replaced: i.replaced.map(|(e, v)| format!("{} {v}", engine_name(e))).unwrap_or_default(),
+                said: none(),
+            },
+            Err(Stopped::Cancelled) => VoiceImportDone {
+                outcome: "cancelled".into(),
+                engine: none(),
+                version: 0,
+                replaced: none(),
+                said: none(),
+            },
+            Err(Stopped::Refused(said)) => {
+                VoiceImportDone { outcome: "refused".into(), engine: none(), version: 0, replaced: none(), said }
+            }
+        })
+    }
+
+    fn resolve(&mut self, _env: Env, made: VoiceImportDone) -> Result<VoiceImportDone> {
+        Ok(made)
+    }
+}
+
+#[napi]
+impl VoiceImport {
+    #[napi(constructor, catch_unwind)]
+    pub fn new() -> Self {
+        VoiceImport { watch: Arc::default() }
+    }
+
+    /// The pack in [fd] (the caller's to close once this returns) from [offset] for [length] bytes (-1: to its end) put
+    /// on the shelf under the data group's [root], [free] bytes free there, off the calling thread. The pack in use is
+    /// as it was unless all of the new one checks.
+    #[napi(catch_unwind)]
+    pub fn run(&self, fd: i32, offset: i64, length: i64, root: String, free: i64) -> Result<AsyncTask<VoiceImportRun>> {
+        let file = Some(borrowed(fd)?);
+        let (offset, length) = (offset.max(0) as u64, if length < 0 { u64::MAX } else { length as u64 });
+        let free = free.max(0) as u64;
+        Ok(AsyncTask::new(VoiceImportRun { file, offset, length, root, free, watch: self.watch.clone() }))
+    }
+
+    /// From 0 to 1.
+    #[napi(catch_unwind)]
+    pub fn progress(&self) -> f64 {
+        self.watch.progress()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn cancel(&self) {
+        self.watch.cancel();
+    }
+}
+
+/// 怎么开始说话's line: [hold_talks] the space's long press set to talk, [toolbar] the toolbar's setting as stored.
+#[napi(catch_unwind)]
+pub fn voice_start_line(hold_talks: bool, toolbar: String) -> String {
+    voice::start_line(hold_talks, &toolbar).into()
+}
+
+/// One of 语音写法's rules.
+#[napi(object)]
+pub struct VoiceRule {
+    pub said: String,
+    pub written: String,
+    pub after_number: bool,
+}
+
+impl From<writing_page::Row> for VoiceRule {
+    fn from(r: writing_page::Row) -> Self {
+        VoiceRule { said: r.said, written: r.written, after_number: r.after_number }
+    }
+}
+
+fn rows(rules: Vec<VoiceRule>) -> Vec<writing_page::Row> {
+    rules
+        .into_iter()
+        .map(|r| writing_page::Row { said: r.said, written: r.written, after_number: r.after_number })
+        .collect()
+}
+
+/// 语音写法's file read: [unread] the lines kept as they are, [skipped] how many did not read, [newer] a later
+/// version's file, neither to be shown nor saved over.
+#[napi(object)]
+pub struct VoiceWritingPage {
+    pub rules: Vec<VoiceRule>,
+    pub unread: Vec<String>,
+    pub skipped: u32,
+    pub newer: bool,
+}
+
+#[napi(catch_unwind)]
+pub fn voice_writing_read(text: String) -> VoiceWritingPage {
+    let p = writing_page::read(&text);
+    VoiceWritingPage {
+        rules: p.rows.into_iter().map(Into::into).collect(),
+        unread: p.unread,
+        skipped: p.skipped as u32,
+        newer: p.newer,
+    }
+}
+
+#[napi(catch_unwind)]
+pub fn voice_writing_format(rules: Vec<VoiceRule>, unread: Vec<String>) -> String {
+    writing_page::format(&rows(rules), &unread)
+}
+
+/// The dialog's fields as a rule: the list as it then is, or [problem] and the [field] (said, written) it is under.
+#[napi(object)]
+pub struct VoiceWritingEdit {
+    pub rules: Option<Vec<VoiceRule>>,
+    pub field: String,
+    pub problem: String,
+}
+
+/// [said] → [written] in place of the rule [was] names (null: a new one).
+#[napi(catch_unwind)]
+pub fn voice_writing_edited(
+    rules: Vec<VoiceRule>,
+    was: Option<String>,
+    said: String,
+    written: String,
+    after_number: bool,
+) -> VoiceWritingEdit {
+    match writing_page::edited(&rows(rules), was.as_deref(), &said, &written, after_number) {
+        Ok(r) => VoiceWritingEdit {
+            rules: Some(r.into_iter().map(Into::into).collect()),
+            field: String::new(),
+            problem: String::new(),
+        },
+        Err((field, problem)) => VoiceWritingEdit { rules: None, field: field.into(), problem: problem.into() },
+    }
+}
+
+/// A file laid over the list: [rules] as it would be, what the dialog says first, whether anything [changed].
+#[napi(object)]
+pub struct VoiceWritingImport {
+    pub rules: Vec<VoiceRule>,
+    pub said: String,
+    pub changed: bool,
+}
+
+#[napi(catch_unwind)]
+pub fn voice_writing_imported(rules: Vec<VoiceRule>, file: String) -> VoiceWritingImport {
+    let (r, said, changed) = writing_page::imported(&rows(rules), &file);
+    VoiceWritingImport { rules: r.into_iter().map(Into::into).collect(), said, changed }
+}
+
+/// A talk's settings, as the keyboard read them: `endMark` Auto, Keep or Drop; [writing] 语音写法's file, [habits]
+/// 用我的输入习惯; [hold] the space's cancel distance in px for a held talk, 0 for a tapped one.
+#[napi(object)]
+pub struct VoiceTalk {
+    pub end_mark: String,
+    pub unit_symbols: bool,
+    pub writing: String,
+    pub habits: bool,
+    pub hold: f64,
 }
 
 /// A voice pack imported: its version, or 0 and [said] why not.
@@ -128,13 +395,22 @@ pub struct Voice {
     set: Option<(usize, Arc<RsVoiceSet>)>,
     // the recognizer's characters by the models' directory: 27 thousand lines read once
     chars: HashMap<String, Arc<Vec<Text>>>,
+    // 语音写法's file whose note was told: once for each file
+    noted: Option<String>,
+    note: String,
 }
 
 #[napi]
 impl Voice {
-    /// [silero]: the HAP's VAD model; [notice] is called, on this thread, when [turn] may have something.
+    /// [silero]: the HAP's VAD model; [notice] is called, on this thread, when [turn] may have something; Fun-ASR's
+    /// calibration kept in the file at [calibration] for [device].
     #[napi(constructor, catch_unwind)]
-    pub fn new(silero: ArrayBuffer, notice: Function<'_, (), UnknownReturnValue>) -> Result<Self> {
+    pub fn new(
+        silero: ArrayBuffer,
+        notice: Function<'_, (), UnknownReturnValue>,
+        calibration: Option<String>,
+        device: Option<String>,
+    ) -> Result<Self> {
         let notice = notice.build_threadsafe_function::<()>().weak::<true>().build()?;
         let notify = Arc::new(move || {
             notice.call_with_return_value((), ThreadsafeFunctionCallMode::NonBlocking, |done, _| {
@@ -143,18 +419,29 @@ impl Voice {
             });
         });
         let loader = Arc::new(PackLoader { silero: silero.to_vec() });
-        Ok(Voice { inner: voice::Voice::new(loader, notify), set: None, chars: HashMap::new() })
+        let mut inner = voice::Voice::new(loader, notify);
+        if let Some(path) = calibration {
+            inner = inner.with_calibrations(Calibrations { path: path.into(), device: device.unwrap_or_default() });
+        }
+        Ok(Voice { inner, set: None, chars: HashMap::new(), noted: None, note: String::new() })
     }
 
     /// A talk begins with the pack under [root], the microphone ArkTS's to open; false: no voice pack this build takes.
-    /// [composes]: the field takes a preview, so what is said settles into it as it goes.
+    /// [composes]: the field takes a preview, so what is said settles into it as it goes (a held talk's, only at the lift).
     #[napi(catch_unwind)]
-    pub fn begin(&mut self, engine: Option<&Engine>, root: String, field: VoiceField, composes: bool) -> Result<bool> {
+    pub fn begin(
+        &mut self,
+        engine: Option<&Engine>,
+        root: String,
+        field: VoiceField,
+        composes: bool,
+        talk: VoiceTalk,
+    ) -> Result<bool> {
         let Some(pack) = pack::installed(youmo_pack::built::checker(), Path::new(&root)) else { return Ok(false) };
         let at = std::time::Instant::now();
         let chars = self.chars(&pack);
         let words = match engine {
-            Some(e) => e.typist.voice_words(&chars, true),
+            Some(e) => e.typist.voice_words(&chars, talk.habits),
             None => youmo_typist::voice::VoiceWords::none(),
         };
         // on the keyboard's thread, before the microphone opens: watched for how long it holds both up
@@ -168,14 +455,24 @@ impl Voice {
             is_multi_line: field.multi_line,
         };
         let package = (!field.package.is_empty()).then_some(field.package.as_str());
+        let hold = (talk.hold > 0.0).then_some(talk.hold as f32);
         let config = RunConfig {
-            as_it_goes: composes,
+            // `VoiceHoldSession`: what is held is typed at the lift
+            as_it_goes: composes && hold.is_none(),
             composes,
-            end_mark: Mode::Auto,
+            end_mark: voice::end_mark(&talk.end_mark),
             field: end::field(&traits, package),
             polish_hinted: Vec::new(),
         };
-        let start = Start { pack, config, words, writing: youmo_voice::writing::VoiceWriting::none() };
+        let (writing, note) = voice::writing_of(talk.unit_symbols, &talk.writing);
+        self.note = match note {
+            Some(n) if self.noted.as_deref() != Some(&talk.writing) => {
+                self.noted = Some(talk.writing);
+                n
+            }
+            _ => String::new(),
+        };
+        let start = Start { pack, config, words, writing, hold };
         self.set = None;
         self.inner.begin(start).map_err(|e| failed(e.to_string()))?;
         Ok(true)
@@ -204,9 +501,16 @@ impl Voice {
         self.inner.pcm(&s);
     }
 
-    /// What ended or stopped the talk: mic, mask, outside, hidden, inputEnded or interrupted.
+    /// What [begin] has to tell of 语音写法's file, once for each file; empty for nothing.
     #[napi(catch_unwind)]
-    pub fn press(&self, press: String) {
+    pub fn note(&self) -> String {
+        self.note.clone()
+    }
+
+    /// What ended or stopped the talk: mic, mask, outside, hidden, inputEnded, interrupted; for a held one lift (the
+    /// finger up) or again (a press after it).
+    #[napi(catch_unwind)]
+    pub fn press(&mut self, press: String) {
         let p = match press.as_str() {
             "mic" => Press::Mic,
             "mask" => Press::Mask,
@@ -214,6 +518,8 @@ impl Voice {
             "hidden" => Press::Hidden,
             "inputEnded" => Press::InputEnded,
             "interrupted" => Press::Interrupted,
+            "lift" => Press::Lift,
+            "again" => Press::Again,
             _ => return hilog(Level::Warn, "voice", &format!("no such press: {press}")),
         };
         self.inner.press(p);
@@ -251,6 +557,28 @@ impl Voice {
     #[napi(catch_unwind)]
     pub fn talking(&self) -> bool {
         self.inner.talking()
+    }
+
+    /// The space is held for the talk on.
+    #[napi(catch_unwind)]
+    pub fn holding(&self) -> bool {
+        self.inner.holding()
+    }
+
+    /// The held finger [dy] px from where it went down, up negative: 1 now in the cancel zone, 0 back in the talk's,
+    /// -1 unchanged.
+    #[napi(catch_unwind)]
+    pub fn hold_moved(&mut self, dy: f64) -> i32 {
+        match self.inner.hold_moved(dy as f32) {
+            Some(cancel) => i32::from(cancel),
+            None => -1,
+        }
+    }
+
+    /// Another pack, or none, in place: the models kept let go now.
+    #[napi(catch_unwind)]
+    pub fn let_go(&self) {
+        self.inner.let_go();
     }
 
     /// The tests' recording at [path] (16 kHz mono WAV) in place of the microphone, then the talk stopped as the
