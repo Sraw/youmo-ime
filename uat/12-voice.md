@@ -524,6 +524,12 @@
 - **预期**：开关默认关；打开后 **句末句号** 灰掉，写「开着「标点换成空格」时句末什么都不加」，关掉后恢复。按住说的是「今天天气很好」（没有句号）；点麦克风说的句子之间（整理模型加了标点的地方）是一个空格、没有逗号句号，末尾没有空格也没有标点。
 - **JVM**：youmo-voice `spaces::tests`（哪些换、连着的合成一个、引号括号、3.5/10:30/1,000/网址不动、标点挨着右引号直接去掉）、`tests/spaces.rs`（边说边上屏的一段把空格留给下一段、卡片和点一下结束不补「。」、语音写法写进去的标点不动）、`tests/run.rs` `marks_as_spaces_types_spaces_and_no_end_mark_whatever_the_end_setting`；app `VoiceSettingsFragmentTest.punctuationAsSpacesGreysTheEndMarkAndSaysWhy`。模拟器上跑。
 
+### VO-87 [P1] 基础语音包：生僻字屏蔽读到识别器的字
+- **前提**：B0-语音，基础语音包（v4 的 `tokens.txt` 里汉字都带 ▁）。
+- **操作**：按住空格说「你好」，看 logcat 的 `voice hotwords read:` 一行；打开 **生僻字屏蔽** 再说一次。
+- **预期**：`voice hotwords read: N characters` 的 N 是几千（0.7.1、0.7.2 是 0：生僻字屏蔽对基础语音不起作用）；打开生僻字屏蔽后 `M held` 的 M 大于 0。
+- **JVM**：youmo-voice `post::recognizer_chars`（`tests/parity.rs` `the_characters_the_streaming_voice_writes`）、engine-binding `RustVoiceRunTest.theRecognizersCharactersTakeTheWordStartMarksToo`。模拟器上跑第一步。
+
 ## 鸿蒙
 
 鸿蒙版的语音（0.7.3 起）。没有自动跑的驱动（`HarmonyDriver` 不会 `say`），在模拟器上手工照做：`UAT=1 VOICE_PACK=<语音包> VOICE_CLIP=<16 kHz 单声道 WAV> harmony/tools/build-hap.sh` 打的调试 HAP，录音代替麦克风；模拟器的安装没有数据组时，首页导入会被拒（「没有共用的数据目录」一类的话），那几条在真机上跑。用到的规则另有 youmo-engine-ohos 的 `voice` 测试和 hypium `Voice.test.ets`（`harmony/tools/replay.sh`）。

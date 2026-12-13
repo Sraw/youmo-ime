@@ -1303,6 +1303,16 @@ def vo86(d):
     return f"按住「{held}」，点麦克风「{tap}」"
 
 
+@case("VO-87", base="B0-语音", mutates="learn", needs=EV)
+def vo87(d):
+    d.sh("logcat -c")
+    said(d, "nihao")
+    line = d.wait(lambda s: d.sh("logcat -d | grep 'voice hotwords read:' | tail -1").strip() or None, timeout=10, step=0.5,
+                  what="voice hotwords read: 一行")
+    m = re.search(r"read: (\d+) characters, (\d+) held", line)
+    check(m and int(m.group(1)) > 1000, f"基础语音包读到的识别器字数要几千（0.7.2 是 0）：{line}")
+    return f"识别器的字 {m.group(1)} 个，屏蔽 {m.group(2)} 个"
+
 # HarmonyOS's voice: no driver says a clip there, and the app's import and settings need the data group a phone has
 HARMONY_VOICE = "manual:鸿蒙的语音手工照做（模拟器的安装没有数据组：导入、设置、写法、备份在真机上）"
 for _id in ("VO-79", "VO-80", "VO-81", "VO-82", "VO-83", "VO-84", "VO-88"):
