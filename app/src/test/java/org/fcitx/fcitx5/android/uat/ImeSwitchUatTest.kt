@@ -197,6 +197,8 @@ class ImeSwitchUatTest {
         assertEquals(listOf(english, five), listOf(globe(100), globe(300)))
         // a pause: back to where the run began, English passed through not counted
         assertEquals(listOf(pinyin, five, pinyin), listOf(globe(2000), globe(2000), globe(2000)))
+        // back, then on at once: down the list from where it began past the one gone back to, a new one each press
+        assertEquals(listOf(five, english, pinyin), listOf(globe(2000), globe(300), globe(300)))
         assertEquals(five, AppPrefs.getInstance().internal.lastOtherInputMethod.getValue())
         // off: the list's order every time
         prefs.set(AppPrefs.getInstance().internal.quickSwitchInputMethods, false)

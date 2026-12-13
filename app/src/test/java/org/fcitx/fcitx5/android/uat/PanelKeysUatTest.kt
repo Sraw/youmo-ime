@@ -234,6 +234,8 @@ class PanelKeysUatTest {
             // with one, the prompt to add more (SpaceLongPressNextImTest)
             h.api.enabledIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH)
             h.api.calls.clear()
+            // a press of its own, not on in the last one's run (InputMethodQuickSwitch)
+            h.after(2000)
             h.longPress(h.named("fn/space"))
             h.idle()
             return h.api.calls.toList()

@@ -357,7 +357,8 @@ picked by how far the finger moves (`PopupFocus`), a notice shown put away or, a
 the globe would go under the finger (`InputMethodMenu.toward`). Where the globe goes (🌐, a swipe's 切输入法, 长按空格
 轮换, Ctrl+Shift) is `InputMethodQuickSwitch`'s, one per process (`shared`), over the board crate's `quick_switch`
 (`RustQuickSwitch`, KeyPolicyDoor op 29): pressed after 1.5 s it goes back to the one used before (Alt+Tab), within
-it down the list; told every change by `HostEvent.InputMethodChanged`, the one before kept in
+it on down the list from where it began, past the one gone back to till round at the start, the changes the
+presses made told late not taken for other switches (`Burst.pending`); told every change by `HostEvent.InputMethodChanged`, the one before kept in
 `last_other_input_method` (local, not backed up). iOS and HarmonyOS reach the same through typist's
 `InputMethods::switch_quick`. 滑选 (`KeyCommand.SwipeSelect`) reached there takes the touch
 instead: its sideways steps (`SwipeSteps`, the same counting and the same 10 dp threshold the

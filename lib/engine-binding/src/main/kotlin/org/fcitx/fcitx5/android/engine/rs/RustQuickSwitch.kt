@@ -10,18 +10,13 @@ package org.fcitx.fcitx5.android.engine.rs
  * call at a time. Where the library did not load, the list's next as ever.
  */
 class RustQuickSwitch(previous: String?) {
-    private var state = State(previous = previous?.takeIf { it.isNotEmpty() })
-
-    private data class State(
-        val previous: String? = null,
-        val current: String? = null,
-        val burstAt: String? = null,
-        val origin: String? = null,
-        val before: String? = null,
-    )
+    // the crate's own text of it (QuickSwitch::encode), whose first field alone is a state of only the previous
+    private var state = previous.orEmpty()
 
     /** In use before the current one: what the platform keeps across restarts. */
-    val previous: String? @Synchronized get() = state.previous
+    @Volatile
+    var previous: String? = previous?.takeIf { it.isNotEmpty() }
+        private set
 
     /** The input method changed, by whatever. */
     @Synchronized
@@ -40,13 +35,14 @@ class RustQuickSwitch(previous: String?) {
         if (TouchLibrary.loaded) ask(TARGET, current, nowMs, quick, enabled) else next(current, enabled)
 
     private fun ask(kind: Int, im: String, nowMs: Long, quick: Boolean, enabled: List<String>): String? {
-        val s = state
         val read = KeyPolicyDoor.ask(29) {
-            number(kind).text(s.previous).text(s.current).text(s.burstAt).text(s.origin).text(s.before)
-            text(im).text(nowMs.toString()).flag(quick).texts(enabled)
+            number(kind).text(state).text(im).text(nowMs.toString()).flag(quick).texts(enabled)
         } ?: return null
         val to = read.text()
-        state = State(read.text(), read.text(), read.text(), read.text(), read.text())
+        val previous = read.text()
+        val state = read.text()!!
+        // a target is a look ahead: nothing kept
+        if (kind != TARGET) this.previous = previous.also { this.state = state }
         return to
     }
 

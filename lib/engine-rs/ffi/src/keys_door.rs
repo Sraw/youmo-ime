@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicI64, Ordering};
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
 use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
+use youmo_board::quick_switch::QuickSwitch;
 use youmo_board::scroll_list_menu::{Op, ScrollListMenu, Undo};
 use youmo_board::scroll_list_store::ScrollListStore;
 use youmo_board::shortcut::{KeyCommand, KeyShortcuts};
@@ -178,8 +179,26 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let (line, before, after) = (i.line(), i.units(), i.units());
             o.flag(space_cursor::to_edge(line, before.as_deref(), after.as_deref(), i.number() as i32, i.flag()))
         }
+        29 => quick_switch(i),
         _ => unreachable!("KeyPolicyDoor's op {op}"),
     }
+}
+
+// RustQuickSwitch's: the state crosses each way, the platform keeps it
+fn quick_switch(i: &mut In) -> Out {
+    let kind = i.number();
+    let mut q = QuickSwitch::decode(&i.text());
+    let (im, now, quick) = (i.text(), i.text().parse::<i64>().expect("a time"), i.flag());
+    let enabled = i.texts();
+    let to = match kind {
+        0 => {
+            q.changed(&im);
+            None
+        }
+        1 => q.press(&im, &enabled, now, quick).map(str::to_owned),
+        _ => q.target(&im, &enabled, now, quick).map(str::to_owned),
+    };
+    Out::default().maybe(to.as_deref()).maybe(q.previous.as_deref()).text(&q.encode())
 }
 
 /// A [KeyResolver], the state its keys were last asked for and the time of the call, which its clock tells.

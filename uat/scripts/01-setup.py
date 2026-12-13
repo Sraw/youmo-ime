@@ -140,7 +140,13 @@ def set26(d):
         said.append(d.im_label())
     want = ["拼音", "五笔", "拼音"]
     check(all(w in x for w, x in zip(want, said)), f"隔 2 秒的三下：{said}（应是 {want}）")
-    return f"连点两下到「{run}」，隔一会儿的三下 {said}"
+    # back to 五笔, then at once on from 拼音 past it: 英文, not 拼音 again
+    time.sleep(2.0)
+    d.tap(g, 0.3)
+    d.tap(g, 1.0)
+    on = d.im_label()
+    check("英文" in on, f"隔一会儿再连点两下后空格键上是「{on}」（应是英文：五笔之后接着从拼音往下数）")
+    return f"连点两下到「{run}」，隔一会儿的三下 {said}，再连点两下到「{on}」"
 
 
 case("SET-11", needs="manual:要上游 Fcitx5 for Android 导出的备份")(lambda d: None)

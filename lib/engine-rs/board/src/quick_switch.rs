@@ -2,8 +2,9 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! 🌐 and the other ways to the next input method (a swipe's 切输入法, 长按空格 轮换, Ctrl+Shift): pressed after a pause it
-//! goes back to the one used before, as Alt-Tab does; pressed again soon, on down the list as ever, so every one is still
-//! reached. The platform keeps the state, `previous` across restarts.
+//! goes back to the one used before, as Alt-Tab does; pressed again soon, on down the list from where it began, the
+//! one gone back to skipped till the list comes round, so every one is still reached. The platform keeps the state,
+//! `previous` across restarts.
 
 use crate::hardware_keys::next;
 
@@ -25,7 +26,15 @@ pub struct Burst {
     pub at_ms: i64,
     pub origin: String,
     pub before: Option<String>,
+    /// Where the walk down the list has got: the origin while the first press went back.
+    pub walked: String,
+    /// Gone back to by the first press: not walked to again till the walk is round at the origin.
+    pub skip: Option<String>,
+    /// Gone to by the burst, its change not told yet: told late, it is the burst's own, not a switch of another kind.
+    pub pending: Vec<String>,
 }
+
+const SEP: char = '\u{1f}';
 
 impl QuickSwitch {
     /// Kept from the last run: only the previous one, the rest starts anew.
@@ -34,8 +43,14 @@ impl QuickSwitch {
     }
 
     /// The input method changed, by whatever (the picker, the settings, Shift to English, a press): the one left becomes
-    /// the previous. A press already counted its own.
+    /// the previous. A press already counted its own, its change told late too.
     pub fn changed(&mut self, im: &str) {
+        if let Some(b) = self.burst.as_mut() {
+            if let Some(at) = b.pending.iter().position(|p| p == im) {
+                b.pending.drain(..=at);
+                return;
+            }
+        }
         if self.current.as_deref() == Some(im) {
             return;
         }
@@ -55,23 +70,75 @@ impl QuickSwitch {
     /// Where a press at `now_ms` goes, `quick` the setting; None: nowhere (one input method). The ones a burst passes
     /// through are not counted as used: after it, the previous is where it began.
     pub fn press<'a>(&mut self, current: &str, enabled: &'a [String], now_ms: i64, quick: bool) -> Option<&'a str> {
-        self.changed(current);
         let going_on = self.burst.as_ref().filter(|b| (0..BURST_MS).contains(&(now_ms - b.at_ms))).cloned();
-        let back = if quick && going_on.is_none() {
-            self.previous.as_deref().filter(|p| *p != current).and_then(|p| enabled.iter().find(|e| *e == p))
-        } else {
-            None
+        // within a burst the platform's current may still be one the burst left, its change not through yet
+        if going_on.is_none() {
+            self.changed(current);
+        }
+        let here = self.current.clone().unwrap_or_else(|| current.into());
+        let (to, burst) = match going_on {
+            None => {
+                let back = if quick {
+                    self.previous.as_deref().filter(|p| *p != here).and_then(|p| enabled.iter().find(|e| *e == p))
+                } else {
+                    None
+                };
+                let to = back.map(String::as_str).or_else(|| next(&here, enabled))?;
+                let walked = if back.is_some() { here.clone() } else { to.into() };
+                let burst = Burst {
+                    at_ms: now_ms,
+                    origin: here.clone(),
+                    before: self.previous.clone(),
+                    walked,
+                    skip: back.cloned(),
+                    pending: Vec::new(),
+                };
+                (to, burst)
+            }
+            Some(b) => {
+                let after = enabled.iter().position(|e| *e == b.walked).map_or(0, |at| at + 1);
+                let walk = enabled[after..].iter().chain(&enabled[..after]).map(String::as_str);
+                let to = walk
+                    .filter(|e| *e != b.walked && Some(*e) != b.skip.as_deref())
+                    .find(|e| *e != here)
+                    .or_else(|| next(&here, enabled))?;
+                let skip = if to == b.origin { None } else { b.skip.clone() };
+                (to, Burst { at_ms: now_ms, walked: to.into(), skip, ..b })
+            }
         };
-        let to = back.map(String::as_str).or_else(|| next(current, enabled))?;
-        let burst = match going_on {
-            Some(b) => Burst { at_ms: now_ms, ..b },
-            None => Burst { at_ms: now_ms, origin: current.into(), before: self.previous.clone() },
-        };
+        let mut burst = burst;
+        burst.pending.push(to.into());
         // all the way round to where it began: as before it
         self.previous = if to == burst.origin { burst.before.clone() } else { Some(burst.origin.clone()) };
         self.current = Some(to.into());
         self.burst = Some(burst);
         Some(to)
+    }
+
+    /// The whole state as one text, for a platform that keeps it between calls ([QuickSwitch::decode]).
+    pub fn encode(&self) -> String {
+        let o = |v: &Option<String>| v.clone().unwrap_or_default();
+        let mut f = vec![o(&self.previous), o(&self.current)];
+        if let Some(b) = &self.burst {
+            f.extend([b.at_ms.to_string(), b.origin.clone(), o(&b.before), b.walked.clone(), o(&b.skip)]);
+            f.extend(b.pending.iter().cloned());
+        }
+        f.join(&SEP.to_string())
+    }
+
+    /// [QuickSwitch::encode]'s text back; anything else a state with nothing known.
+    pub fn decode(text: &str) -> Self {
+        let f: Vec<&str> = text.split(SEP).collect();
+        let o = |i: usize| f.get(i).filter(|v| !v.is_empty()).map(|v| v.to_string());
+        let burst = f.get(2).and_then(|at| at.parse().ok()).filter(|_| f.len() >= 7).map(|at_ms| Burst {
+            at_ms,
+            origin: f[3].into(),
+            before: o(4),
+            walked: f[5].into(),
+            skip: o(6),
+            pending: f[7..].iter().map(|p| p.to_string()).collect(),
+        });
+        Self { previous: o(0), current: o(1), burst }
     }
 }
 
@@ -99,17 +166,64 @@ mod tests {
     }
 
     #[test]
-    fn presses_close_together_go_on_down_the_list_from_where_they_got() {
+    fn presses_close_together_go_on_down_the_list_from_where_they_began_past_the_one_gone_back_to() {
         let all = list(&["pinyin", "english", "wubi", "stroke"]);
         let mut q = seen("pinyin", Some("wubi"));
         assert_eq!(q.press("pinyin", &all, 0, true), Some("wubi"));
-        assert_eq!(q.press("wubi", &all, 600, true), Some("stroke"));
-        assert_eq!(q.press("stroke", &all, 1_200, true), Some("pinyin"));
+        assert_eq!(q.press("wubi", &all, 600, true), Some("english"), "each press a new one: not back to pinyin");
+        assert_eq!(q.press("english", &all, 1_200, true), Some("stroke"));
         assert_eq!(
-            q.press("pinyin", &all, 2_600, true),
-            Some("english"),
+            q.press("stroke", &all, 2_600, true),
+            Some("pinyin"),
             "1.4 s after the last press is still the burst"
         );
+        assert_eq!(q.press("pinyin", &all, 3_000, true), Some("english"), "round at the start: none skipped now");
+        assert_eq!(q.press("english", &all, 3_400, true), Some("wubi"));
+    }
+
+    #[test]
+    fn two_input_methods_go_to_and_fro() {
+        let all = list(&["pinyin", "wubi"]);
+        let mut q = seen("pinyin", Some("wubi"));
+        assert_eq!(q.press("pinyin", &all, 0, true), Some("wubi"));
+        assert_eq!(q.press("wubi", &all, 300, true), Some("pinyin"));
+        assert_eq!(q.press("pinyin", &all, 600, true), Some("wubi"));
+    }
+
+    #[test]
+    fn a_burst_told_its_own_changes_late_goes_on() {
+        let all = list(&["pinyin", "english", "wubi"]);
+        let mut q = seen("pinyin", None);
+        assert_eq!(q.press("pinyin", &all, 0, true), Some("english"));
+        assert_eq!(q.press("english", &all, 300, true), Some("wubi"));
+        q.changed("english");
+        q.changed("wubi");
+        assert_eq!(q.press("english", &all, 600, true), Some("pinyin"), "on, the platform's stale current aside");
+        assert_eq!(q.previous, None, "round where it began: the previous of before");
+        q.changed("pinyin");
+        // told in time, as iOS and HarmonyOS tell it, alike
+        let mut t = seen("pinyin", None);
+        t.press("pinyin", &all, 0, true);
+        t.changed("english");
+        assert_eq!(t.press("english", &all, 300, true), Some("wubi"));
+        t.changed("wubi");
+        assert_eq!(t.previous.as_deref(), Some("pinyin"));
+        // a switch of another kind is still one
+        t.changed("english");
+        assert_eq!(t.previous.as_deref(), Some("wubi"));
+        assert_eq!(t.burst, None);
+    }
+
+    #[test]
+    fn the_state_as_text_comes_back_whole() {
+        let all = list(&["pinyin", "english", "wubi"]);
+        let mut q = seen("pinyin", Some("wubi"));
+        assert_eq!(QuickSwitch::decode(&q.encode()), q);
+        q.press("pinyin", &all, 7, true);
+        q.press("wubi", &all, 300, true);
+        assert_eq!(QuickSwitch::decode(&q.encode()), q);
+        assert_eq!(QuickSwitch::decode(""), QuickSwitch::default());
+        assert_eq!(QuickSwitch::decode("x\u{1f}y\u{1f}nope"), seen("y", Some("x")));
     }
 
     #[test]

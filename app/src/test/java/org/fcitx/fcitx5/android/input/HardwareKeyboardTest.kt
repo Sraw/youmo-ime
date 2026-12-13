@@ -172,7 +172,7 @@ class HardwareKeyboardTest {
         now = 500
         ctrlShift(500)
         runPosted()
-        assertEquals("pressed again soon: on down the list", InputMethodCatalog.PINYIN, current)
+        assertEquals("pressed again soon: on down the list from pinyin, past English", InputMethodCatalog.WUBI, current)
     }
 
     private companion object {

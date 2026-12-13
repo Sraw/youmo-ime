@@ -242,7 +242,9 @@ final class Typing {
 
     /// Where 🌐 would go now: 选输入法 puts the finger there.
     func quickTarget() -> String? {
-        methods.quickTarget(nowMs: Self.nowMs, quick: quickOn)
+        // in a password field the first 🌐 only leaves English, as nextMethod does
+        if password && !english { return methods.current() }
+        return methods.quickTarget(nowMs: Self.nowMs, quick: quickOn)
     }
 
     func choose(_ im: String) {

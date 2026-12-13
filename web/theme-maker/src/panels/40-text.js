@@ -129,7 +129,9 @@
      * scenes. `{xml, files, layouts, name}`.
      */
     keyIcon(d, L, appNames, select, base, bytes) {
-      let name = base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, ICON_NAME_LENGTH - 4).replace(/-+$/, '') || 'key';
+      let name = base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, ICON_NAME_LENGTH - 9).replace(/-+$/, '') || 'key';
+      // a key named by a digit (key-1) is not taken for the -2 of another
+      if (/-\d+$/.test(name)) name += '-icon';
       for (let i = 2; !ops.newIconName(d.xml, appNames, name); i++) name = name.replace(/-\d+$/, '') + '-' + i;
       const r = ops.setIcon(d, L, name, bytes);
       return Object.assign(ops.set(r, select, 'content', 'icon(' + name + ')'), { name });
@@ -190,8 +192,10 @@
       const content = val('content');
       const choices = [['', '不设（App 本来画的）']].concat(names.map((n) => ['icon(' + n + ')', n + (own[n] ? '（主题的）' : '')]));
       if (content && !choices.some(([v]) => v === content)) choices.push([content, content]);
+      // one key's own picture: on a whole range it would be every key's face
+      const one = api.picked() && sel.split(', ').every((x) => x.includes(api.picked().board + '/'));
       el.append(row('画的图标', select(choices, content || '', (v) => set('content')(v || null)),
-        h('button', { type: 'button', textContent: '选一张图…', on: { click: async () => {
+        ...(one ? [h('button', { type: 'button', textContent: '选一张图…', on: { click: async () => {
           const f = await api.pickFile('image/svg+xml,.svg,image/png,.png,image/webp,.webp');
           if (!f) return;
           const bytes = new Uint8Array(f.bytes);
@@ -199,8 +203,8 @@
           if (wrong.length) { api.toast(f.name + ' 用不了：' + wrong[0]); return; }
           const picked = api.picked();
           api.apply((x) => ops.keyIcon(x, api.lib, appNames, sel, 'key-' + (picked ? picked.key : 'icon'), bytes));
-        } } })));
-      el.append(h('p', { className: 'muted', textContent: '「选一张图…」给这条样式选中的键（比如只在拼音下的切换键）单独换一张图，存成主题自己的图标，不换别处同名的图标。' }));
+        } } })] : [])));
+      if (one) el.append(h('p', { className: 'muted', textContent: '「选一张图…」给这条样式选中的键（比如只在拼音下的切换键）单独换一张图，存成主题自己的图标，不换别处同名的图标。' }));
       el.append(h('p', { className: 'muted', textContent: '这个键在选的状态下画哪个图标（比如按下时换一张）；只对画图标的键有效，字母键没有图标。回车键先看 return-icon-…，没写才用这里的。要 0.6.3 以上的输入法。' }));
     }
     keys.sourcesTable(el, api, chosen.part);
