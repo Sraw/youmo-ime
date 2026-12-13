@@ -333,6 +333,10 @@ test('the environment is the engine\'s: every board and form builds, its size th
   }
   assert.deepEqual(M.envJson(E, M.ENV), { width: 1080, height: Math.round(267 * 2.625), density: 2.625, texts: { punctuation: M.ZH_PUNCTUATION } });
   assert.equal(M.envJson(E, Object.assign({}, M.ENV, { ime: 'english' })).texts, undefined, 'English: punctuation as written');
+  assert.equal(M.envJson(E, Object.assign({}, M.ENV, { ime: 'english' })).typed, undefined, 'a kind its own scene');
+  // a table as the app's keyboard has it: the kind and the name
+  assert.deepEqual(M.envJson(E, Object.assign({}, M.ENV, { ime: 'wubi' })).typed, ['im=table', 'im=wubi']);
+  assert.deepEqual(M.envJson(E, Object.assign({}, M.ENV, { ime: 'erbi', field: 'password' })).typed, ['im=table', 'im=erbi', 'field=password']);
   assert.equal(M.envJson(E, Object.assign({}, M.ENV, { landscape: true })).width, 2340);
   // turned, 标准's four rows: 48 dp on a phone, 56 dp where the short side is 600 dp or more (061-landscape-height)
   assert.equal(M.envJson(E, Object.assign({}, M.ENV, { landscape: true })).height, Math.round(192 * 2.625));

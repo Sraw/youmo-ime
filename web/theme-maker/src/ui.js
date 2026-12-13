@@ -917,6 +917,13 @@
     doc: () => history.current,
     env: () => env,
     envJson: (e = env) => M.envJson(E, e),
+    /** The preview on input method [ime] (one the 环境 form offers), as a style kept to it is chosen. */
+    setEnvIme: (ime) => {
+      if (env.ime === ime || !M.IMES.includes(ime)) return;
+      env.ime = ime;
+      fillEnvForm();
+      keep();
+    },
     theme: () => theme,
     picked: () => picked,
     board: () => boardName(),

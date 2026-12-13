@@ -353,6 +353,8 @@ final class SceneView: UIView {
             "width": Double(bounds.width * s), "height": Double(bounds.height * s), "density": Double(s), "dark": source.dark,
             "landscape": landscape, "compact": compact, "oneHanded": oneHanded,
             "shift": shift, "input": input,
+            // the theme's @im= by the input method itself, as on Android: a table's name, every 双拼 scheme
+            "typed": sceneTyped(uniqueName: method.im, field: method.field),
             "states": (panels?.states ?? [:]).merging(locked ? ["lock": ["locked"]] : [:]) { a, _ in a },
             // TextKeyboard's comma and period, KeyState's punctuation
             "texts": ["imeName": InputMethod.name(method.im), "back": "返回", "confirm": "确定", "other": roots,

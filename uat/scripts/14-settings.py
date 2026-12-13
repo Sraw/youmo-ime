@@ -946,6 +946,41 @@ case("ST-262", needs="manual:主题制作网页；预览上方的键盘一排在
 case("ST-263", needs="manual:主题制作网页；多选和一组键的写法由 node --test 和 panels-smoke 查，导入 App 后的颜色在设备上看")(lambda d: None)
 case("ST-264", needs="release:要 0.7.0 的正式包改滑动列、备份再覆盖安装；发版时手动跑")(lambda d: None)
 case("ST-261", needs="manual:要上浅下深的背景图做两个主题，三键导航的模拟器和 One UI 7、ColorOS/OxygenOS 真机上截图量导航栏和两侧边距的颜色、切导航方式看重新上色；规则由 NavbarTintTest、WindowThemeTest 查")(lambda d: None)
+@case("ST-350", base="B0-设置", mutates=True, visual=True)
+def st350(d):
+    fixture = os.path.join(os.path.dirname(__file__), "..", "fixtures", "theme-im-key", "theme.xml")
+    with tempfile.TemporaryDirectory() as tmp:
+        p = os.path.join(tmp, "uat-im-key.theme")
+        with zipfile.ZipFile(p, "w") as z:
+            z.write(fixture, "theme.xml")
+        push_download(d, p, "uat-im-key")
+    import_theme(d, "uat-im-key")
+    appearance_tab(d, "主题")
+    item = custom_item(d)
+    check(item, "导入后主题列表里没有它")
+    d.tap(item.c, 1.5)
+    d.open_page("text")
+
+    def faces():
+        # a corner of the face, off the letter in its middle
+        k = d.keys(refresh=True)
+        im = d.png().convert("RGB")
+        pitch = abs(k["h"][0] - k["g"][0])
+        return {n: im.getpixel((int(k[n][0] - pitch * 0.3), int(k[n][1] + pitch * 0.25))) for n in ("f", "g", "h")}
+
+    def red(p):
+        return p[0] > 200 and p[1] < 60 and p[2] < 60
+
+    pinyin = faces()
+    check(not red(pinyin["g"]) and pinyin["g"] == pinyin["f"], f"拼音下 g {pinyin['g']}、f {pinyin['f']}")
+    d.press("globe", after=1.0)
+    check("英文" in d.im_label() or "English" in d.im_label(), f"点地球键后空格键上是「{d.im_label()}」")
+    english = faces()
+    check(red(english["g"]) and not red(english["f"]) and not red(english["h"]), f"英文下 g {english['g']}、f {english['f']}、h {english['h']}")
+    d.shot("kb", "英文：只有 g 是红的")
+    return f"拼音 g {pinyin['g']}，英文 g {english['g']}、f {english['f']}"
+
+
 case("ST-265", needs="manual:uat/fixtures/theme-state-after 打包导入看确认框里的 min-app 提醒和符号面板的颜色，再在主题制作网页存一次；规则由 ThemeMinAppTest 和 node --test 查")(lambda d: None)
 case("ST-266", needs="manual:uat/fixtures/theme-three-stops 打包导入，截图看渐变的三个色标和导航栏颜色，和制作页预览比；画法由 WindowThemeTest、GeometryGuardsTest 查")(lambda d: None)
 case("ST-57", needs="manual:分屏下主题页预览和键盘同时要毛玻璃图")(lambda d: None)
@@ -2767,8 +2802,8 @@ def st161(d):
     return "导入时勾拼音：卡片写用在：拼音，拼音的 a 打出哈哈，拼音的键盘写 UAT 26 键（自定义）；英文不受影响"
 
 
-@case("ST-350", base="B0-设置", mutates=True, visual=True)
-def st350(d):
+@case("ST-351", base="B0-设置", mutates=True, visual=True)
+def st351(d):
     d.step("导入注音布局，用在拼音上")
     push_layout(d, "uat-zhuyin-1.0")
     import_layout(d, "uat-zhuyin-1.0")

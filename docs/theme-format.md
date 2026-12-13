@@ -267,6 +267,8 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 `@im=<输入方式>`（`pinyin`、`shuangpin`、`english`、`stroke`（笔画）、`table`，或码表名 `wubi`、`cangjie`、`ziranma`、`erbi`、`wubipinyin`）；
 `@field=password|url|number|email`；`@keyboard=<布局 id>`（如 `@keyboard=nine`）。
 
+拼音、双拼、英文用的 26 键是同一块布局 `qwerty`，`qwerty/lang` 这样的单键样式不加 `@im=` 就是所有输入法的这个键都一样；只给某个输入法改就加上它：`@im=pinyin qwerty/lang icon` 写 `content="icon(我的切换图)"`，英文的 26 键照旧画自带的（或另写一条 `@im=english qwerty/lang icon`）。按名字替换的图标（`<icon name="language">`）是处处都换的，按输入法分开要用 `content` 指向主题自己起名的图标。`@im=` 跟着正在用的输入法，不管画的是哪块键盘（九键英文是 `english`，选了 18 键的拼音是 `pinyin`）；码表同时是 `table` 和它的名字（五笔是 `@im=table` 也是 `@im=wubi`），各双拼方案（含乱序17）都是 `shuangpin`。0.6.0 起就有这种写法，不用写新的 `min-app`；鸿蒙版、iPhone 版 0.7.3 起和安卓一样认码表名和各双拼方案（0.7.2 时那里码表只认 `table`、双拼只有微软认 `shuangpin`）。主题只管样子：`@im=` 只能改外观，长按、角标、滑动跟着键的名字，在 App 里设。
+
 0.6.1 起手写不是输入法、也没有书写板了，是写在字母键上的（工具栏的手写开关）。0.6.0 的主题照样能导入：`@im=handwriting`、`[board=handwriting]` 的规则和 `layouts/handwriting.xml` 不起作用，导入时提醒；书写板 `handwriting/pad` 上的 `ink-color`、`ink-width` 照旧读，是写在字母上的笔迹。
 
 **优先级**：键名像 CSS 的 id；类、角色、状态、场景、`qwerty/*` 各算一个 class；`*/角色` 算两个（比 `.enter` 这种种类高）；部件和部位算 element。一样高时后写的赢。

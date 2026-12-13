@@ -18,6 +18,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **输入法** 页：添加输入法时每个下面一行写着它是什么（「字形码，86 版或 98 版」这样），页面上写明列表顺序就是地球键的顺序。
 - 自己的布局也能从注音全键盘、注音九键改了：网页布局编辑器多了这两块底稿，导入后在 外观 → 布局 的字母键盘段里，**用在…** 拼音，拼音的 **键盘** 选它时按注音打；布局页也列出 App 自带的这两块。注音九键的分组不能改，只能挪位置、改大小、加别的键。
+- 主题：同一块 26 键能按输入法分开设，比如只给拼音的切换键换一张图，英文的不变。网页主题制作页的 **按键**、**字和图标** 多了一项 **输入法**（写成 `@im=pinyin qwerty/lang`），**画的图标** 旁的 **选一张图…** 给一个键单独换图；**环境** 的输入法多了五笔拼音、自然码、二笔、笔画。鸿蒙版、iPhone 版的键盘和安卓一样按码表名（`@im=wubi`）和各双拼方案（`@im=shuangpin`）选中主题样式。旧主题不用改（[主题格式 · 选择器](docs/theme-format.md#选择器)）。
 
 ### 修复
 
@@ -36,6 +37,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - The **输入法** page: adding an input method shows a line under each saying what it is, and the page says its order is 🌐's.
 - Your own layouts can start from the zhuyin keyboards too: the web layout maker has the full zhuyin and the zhuyin nine keys as bases; once imported they are listed under the letter keyboards in Appearance → Layouts, and **Use for…** pinyin types zhuyin on them. The Layouts page lists the app's two as well. The zhuyin nine keys' groups stay as they are: keys can move, resize and be added.
+- Themes: the same 26 keys can look different per input method, say a picture on pinyin's switch key and English's as it was. The web theme maker's **按键** and **字和图标** have an **输入法** choice (written `@im=pinyin qwerty/lang`), and **选一张图…** beside **画的图标** gives one key a picture of its own; **环境** offers 五笔拼音, 自然码, 二笔 and 笔画 too. The HarmonyOS and iPhone keyboards pick theme styles by a table's name (`@im=wubi`) and by every 双拼 scheme (`@im=shuangpin`), as Android does. Old themes need no change ([主题格式 · 选择器](docs/theme-format.md#选择器)).
 
 ### Fixes
 

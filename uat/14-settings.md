@@ -1856,3 +1856,9 @@
 - **操作**：设置 → **通用输入**；看「所有输入法」一节；点 **网址和邮箱**；点 zhang@qq.com → **删除**；关掉再打开 **记住打过的邮箱地址**；点 **邮箱后缀**，点 ＋ 填「@Company.com」→ **确定**；把 @qq.com 向左滑动删掉，点底下的 **撤销**，再删一次；返回；再进 **邮箱后缀**，右上 ⋯ → **重置** → **确定**。
 - **预期**：「所有输入法」里有「括号和引号成对输入，光标停在中间」「点算式结果时替换整个算式」两个开关和 **网址和邮箱**（说明「网址框、邮箱框里候选栏给的建议」）；页面顶上是排序说明，邮箱后缀一行列出 @qq.com @163.com …，网址后缀一行列出 .com .cn …；删掉后「记住的邮箱地址」下写「还没有」，有地址时末尾是 **全部清空**（问「删掉记住的全部 N 个地址？」）；开关离开再回来仍是关的；填的后缀变成 company.com 排在最后，已有的或不是域名的「确定」点不了；删掉后底下出「已移除 @qq.com」和 **撤销**，撤销后 @qq.com 回到原来的第一位、条消失（同安卓的提示条）；返回后邮箱后缀一行没有 @qq.com、有 @company.com；重置后回到默认 7 个。设置写在 address_email_suffixes（一行一个）、address_remember，记住的地址在 App Group 的 `addresses` 里，键盘下一个邮箱框就按新列表给。
 - **iOS**：`ios/tools/sim-test.sh` 的 testAddressPage。
+
+### ST-351 [P1] 主题按输入法分开设：同一块 26 键，英文的 g 红、拼音的照旧
+- **前提**：B0-设置；`uat/fixtures/theme-im-key/theme.xml`（内置 Nord 改名 `uat-im-key`，多一行 `<style select="@im=english qwerty/g" fill="#ff0000"/>`）打成包放进「下载」：`cd uat/fixtures/theme-im-key && zip -X /tmp/uat-im-key.theme theme.xml && adb push /tmp/uat-im-key.theme /sdcard/Download/`。
+- **操作**：**外观 → 主题 → 新增主题 → 导入主题文件** 选 `uat-im-key.theme`，点它用上；回测试页点「普通文本」框，看 g 键；点地球键换到英文，再看 g 键。
+- **预期**：拼音下 g 键和旁边的 f、h 一个颜色（Nord 的键色）；换到英文后同一块 26 键上只有 g 是红的。主题只改了样子，g 的长按、角标两边一样。鸿蒙、iOS 上码表名（`@im=wubi`）和各双拼方案（`@im=shuangpin`）也这样选中（Rust `scene_typed`，cargo test）。
+

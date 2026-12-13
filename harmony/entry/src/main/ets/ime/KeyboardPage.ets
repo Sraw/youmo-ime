@@ -7,7 +7,7 @@ import { fileIo } from '@kit.CoreFileKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
-import { CardHead, Engine, gridWidth, KeyList, KeyTap, KeyTouches, MenuLine, methodMenu, PopupFrame, PopupKeys, PopupOpen, SceneBarBase, SceneLayout, ScrollCell,
+import { CardHead, Engine, gridWidth, KeyList, KeyTap, KeyTouches, MenuLine, methodMenu, sceneTyped, PopupFrame, PopupKeys, PopupOpen, SceneBarBase, SceneLayout, ScrollCell,
   SceneMeasurer, ScenePickerLook, SceneSize, SceneTheme, SceneWritten, ShiftRules, TouchAct, TouchKey, TouchLive, TouchPoint, scenePopup,
   scenePopupKeys, symbolPopup, scenePreview, strokeKey, syllableKey, BoardSent, functionLongPress, keyStyle,
   scrollRestItem } from 'libyoumo_ohos.so';
@@ -765,6 +765,8 @@ struct KeyboardPage {
       envOf.input.composing = typing;
     }
     envOf.input.field = this.shown.field;
+    // the theme's @im= by the input method itself, as on Android: a table's name, every 双拼 scheme
+    envOf.typed = sceneTyped(this.shown.im, this.shown.field);
     envOf.input.pad = this.shownBoard() === 'Number' ? 'full' : undefined;
     const face = returnFace(this.shown.action, typing);
     envOf.compact = this.room.compact;
@@ -2556,6 +2558,8 @@ class Env {
   keyStyle: Object | undefined = undefined;
   // KeyboardStyle's: floating at a text scale
   floating: number | undefined = undefined;
+  // the theme's @im= and @field= scenes, in place of input's
+  typed: string[] | undefined = undefined;
 
   constructor(width: number, height: number, density: number, dark: boolean, shift: string, imeName: string,
     locked: boolean, marks: Object | undefined) {

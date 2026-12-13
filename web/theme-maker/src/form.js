@@ -494,9 +494,13 @@
   ];
   const SCENES = [['', '任何时候'], ['compact', '紧凑时'], ['landscape', '横屏时'], ['flat', '平铺时'], ['floating', '悬浮时'], ['split', '分体时'], ['one-handed', '单手时'], ['dark', '深色时'], ['field=password', '密码框里']];
   const STATES = [['', '普通'], ['pressed', '按下'], ['locked', '锁定'], ['shifted', 'Shift']];
+  // the input methods a style can be kept to (`@im=`, Selector.IMS): a kind, or one table by name; the same 26 keys are
+  // pinyin's and English's
+  const IMS = [['', '任何输入法'], ['pinyin', '拼音'], ['shuangpin', '双拼'], ['english', '英文'], ['stroke', '笔画'], ['table', '码表（全部）'],
+    ['wubi', '五笔'], ['wubipinyin', '五笔拼音'], ['cangjie', '仓颉'], ['ziranma', '自然码'], ['erbi', '二笔']];
 
   /** [keys]: several picked keys, one selector each in a list; [group]: a class of [board]'s keys (range 'class'). */
-  function selector({ range, board, key, keys, group, scene = '', state = '', part = '' }) {
+  function selector({ range, board, key, keys, group, scene = '', state = '', part = '', im = '' }) {
     let ws;
     if (range === 'all') ws = ['key'];
     else if (range === 'picked') {
@@ -506,7 +510,8 @@
     } else if (range === 'class') { if (!board || !group) return null; ws = [board + '/*.' + group]; }
     else if (range === 'board') { if (!board) return null; ws = [board + '/*']; }
     else ws = ['key.' + range];
-    return ws.map((w) => (scene ? '@' + scene + ' ' : '') + w + (state ? ':' + state : '') + (part ? ' ' + part : '')).join(', ');
+    const scenes = (im ? '@im=' + im + ' ' : '') + (scene ? '@' + scene + ' ' : '');
+    return ws.map((w) => scenes + w + (state ? ':' + state : '') + (part ? ' ' + part : '')).join(', ');
   }
 
   root.YoumoForm = {
@@ -515,6 +520,6 @@
     picture, setPicture, cropRect, isNamed, sounds, setSound, removeSound,
     fillText, parseFill, shadowText, parseShadow, borderText, parseBorder, parseInset, insetText, parseRadius, radiusText,
     meta, setMeta,
-    keyName, RANGES, SCENES, STATES, selector,
+    keyName, RANGES, SCENES, STATES, IMS, selector,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
