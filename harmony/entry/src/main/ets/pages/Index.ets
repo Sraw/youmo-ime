@@ -156,9 +156,16 @@ struct Index {
         return;
       }
       const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
-      const asked = voiceReplacing(file.fd, 0, root);
-      if (asked.length > 0 && !await this.confirmed(asked)) {
-        fileIo.closeSync(file);
+      let go = false;
+      try {
+        const asked = voiceReplacing(file.fd, 0, root);
+        go = asked.length === 0 || await this.confirmed(asked);
+      } finally {
+        if (!go) {
+          fileIo.closeSync(file);
+        }
+      }
+      if (!go) {
         return;
       }
       await this.voices.start(new VoiceLibraryRun(), file.fd, () => fileIo.closeSync(file), root, statfs.getFreeSizeSync(root));

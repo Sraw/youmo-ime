@@ -23,6 +23,9 @@ pub struct Watch {
     copied: AtomicU64,
     total: AtomicU64,
     cancelled: AtomicBool,
+    /// The user's cancel coming once all was read.
+    #[cfg(test)]
+    pub cancel_when_read: bool,
 }
 
 impl Watch {
@@ -44,6 +47,10 @@ impl Watch {
     pub fn told(&self, copied: u64, total: u64) {
         self.total.store(total, Ordering::Relaxed);
         self.copied.store(copied, Ordering::Relaxed);
+        #[cfg(test)]
+        if self.cancel_when_read && total > 0 && copied >= total {
+            self.cancel();
+        }
     }
 
     fn check(&self) -> Result<(), Stopped> {

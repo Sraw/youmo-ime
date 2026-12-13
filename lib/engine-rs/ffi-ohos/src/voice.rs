@@ -60,6 +60,8 @@ pub enum Press {
     Interrupted,
     /// The held space let go in the talk's zone: the tail is heard out.
     Lift,
+    /// The held touch taken by the system (a pulled-down shade): nothing typed.
+    Dropped,
     /// A press after the lift: the tail ends now, what was said still typed.
     Again,
 }
@@ -93,6 +95,7 @@ impl VoiceTap {
             (TapState::Over, _) | (TapState::Stopping, Quiet) => None,
             // the finger holds the talk: no quiet ends it, and the keys under the card are not pressed
             (_, Mic | Mask | Outside | Quiet) if self.hold => None,
+            (_, Dropped) => None,
             (TapState::Listening, Again) => None,
             // the field's connection about to go: what shows typed now (no direct typing here, as Android's hidden)
             (_, InputEnded) => {
@@ -167,9 +170,15 @@ impl Holding {
         if self.hold.release() { HoldSaid::Press(Press::Interrupted) } else { HoldSaid::Cancel }
     }
 
-    /// The keyboard hidden, the field kept: once lifted the tail goes straight in, before that as the field left.
+    /// The keyboard hidden, the field kept: the tail heard out and typed, in the cancel zone too, as Android's.
     pub fn hidden(&mut self) -> HoldSaid {
-        if self.hold.released { HoldSaid::Press(Press::Hidden) } else { self.field_left() }
+        self.hold.release();
+        HoldSaid::Press(Press::Hidden)
+    }
+
+    /// The touch taken away: `VoiceSession.drop`.
+    pub fn dropped(&mut self) -> HoldSaid {
+        if self.hold.released { HoldSaid::Nothing } else { HoldSaid::Cancel }
     }
 
     /// What was heard typed now, as a tap's talk does; in the cancel zone, dropped.
@@ -182,6 +191,70 @@ impl Holding {
     }
 }
 
+/// Models dropped off the keyboard's thread: onnxruntime's and Fun-ASR's teardown takes a while.
+fn let_go_apart<T: Send + 'static>(gone: Option<T>) {
+    if let Some(g) = gone {
+        let _ = std::thread::Builder::new().name("voice-let-go".into()).spawn(move || drop(g));
+    }
+}
+
+/// The field a talk began in and its preview as the selection reports them. The keyboard's own writes come back as
+/// selection changes later, any number of them late; each write's cursor is expected, and an echo of one is no news.
+#[derive(Default)]
+pub struct PreviewWatch {
+    field: String,
+    at: Option<i32>,
+    len: i32,
+    expected: std::collections::VecDeque<(i32, i32)>,
+}
+
+impl PreviewWatch {
+    const EXPECTED: usize = 16;
+
+    pub fn begin(&mut self, field: &str) {
+        *self = PreviewWatch { field: field.into(), ..PreviewWatch::default() };
+    }
+
+    /// The keyboard wrote: its preview [len] long from [at] (0: none shown now), the cursor then at [cursor].
+    pub fn wrote(&mut self, at: i32, len: i32, cursor: i32) {
+        self.at = (len > 0).then_some(at);
+        self.len = len;
+        if self.expected.len() == Self::EXPECTED {
+            self.expected.pop_front();
+        }
+        self.expected.push_back((cursor, cursor));
+    }
+
+    /// The selection now [begin]..[end], the field [empty] around it: what that did to the preview.
+    pub fn moved(&mut self, begin: i32, end: i32, empty: bool) -> Option<Taken> {
+        if let Some(i) = self.expected.iter().position(|&e| e == (begin, end)) {
+            self.expected.drain(..=i);
+            return None;
+        }
+        let at = self.at?;
+        let taken = if empty {
+            Taken::Gone
+        } else if begin == end && begin == at + self.len || begin != end && begin >= at && end <= at + self.len {
+            // the preview's own cursor, or the editor showing the preview as a selection over it
+            return None;
+        } else {
+            Taken::Away
+        };
+        self.at = None;
+        Some(taken)
+    }
+
+    /// The field started again or its attributes changed: whether it is the talk's field, and the preview still in it.
+    pub fn restarted(&self, field: &str) -> (bool, bool) {
+        (self.field == field, self.at.is_some())
+    }
+
+    /// Whether what the talk writes may go into [field]: never into another field or app.
+    pub fn owns(&self, field: &str) -> bool {
+        self.field == field
+    }
+}
+
 /// `VoiceFunCalibration`: how fast Fun-ASR runs here as the talks taught it, kept in [path] for one device and pack
 /// version; another phone's (a restored backup) or another pack's starts again from nothing.
 pub struct Calibrations {
@@ -190,14 +263,14 @@ pub struct Calibrations {
 }
 
 impl Calibrations {
-    fn key(&self, version: i32) -> String {
-        format!("{}|v{version}", self.device.replace(['\t', '\n'], " "))
+    fn key(&self, engine: Engine, version: i32) -> String {
+        format!("{}|{}|v{version}", self.device.replace(['\t', '\n'], " "), pack::name(engine))
     }
 
-    pub fn load(&self, version: i32) -> Option<CalibrationState> {
+    pub fn load(&self, engine: Engine, version: i32) -> Option<CalibrationState> {
         let text = std::fs::read_to_string(&self.path).ok()?;
         let mut f = text.trim_end_matches('\n').split('\t');
-        if f.next()? != self.key(version) {
+        if f.next()? != self.key(engine, version) {
             return None;
         }
         let mut bits = || f.next().and_then(|b| u64::from_str_radix(b, 16).ok()).map(f64::from_bits);
@@ -207,13 +280,13 @@ impl Calibrations {
     }
 
     /// Nothing learnt: what was known stays. Written whole or not at all.
-    pub fn save(&self, version: i32, s: &CalibrationState) {
+    pub fn save(&self, engine: Engine, version: i32, s: &CalibrationState) {
         if s.samples <= 0 {
             return;
         }
         let line = format!(
             "{}\t{:x}\t{:x}\t{:x}\t{}\n",
-            self.key(version),
+            self.key(engine, version),
             s.tick_ms0.to_bits(),
             s.tick_ms_per_s.to_bits(),
             s.whole_ms_per_s.to_bits(),
@@ -467,7 +540,7 @@ struct Kept {
     vad: Option<Box<dyn Vad>>,
     // each talk's end: a let-go meant for an earlier one keeps its hands off
     ended: u64,
-    calibration: HashMap<i32, CalibrationState>,
+    calibration: HashMap<(&'static str, i32), CalibrationState>,
     polish_hinted: Vec<PolishFailure>,
     calibrations: Option<Arc<Calibrations>>,
 }
@@ -836,10 +909,10 @@ impl Talk {
         let calibration = self.run.calibration_after();
         let mut shelf = self.kept.lock().unwrap_or_else(|p| p.into_inner());
         if let (Some(c), Some(h)) = (calibration, self.held.as_ref())
-            && shelf.kept.calibration.insert(h.pack.version, c) != Some(c)
+            && shelf.kept.calibration.insert((pack::name(h.pack.engine), h.pack.version), c) != Some(c)
             && let Some(file) = &shelf.kept.calibrations
         {
-            file.save(h.pack.version, &c);
+            file.save(h.pack.engine, h.pack.version, &c);
         }
         if let Some(mut v) = self.vad.take() {
             v.reset();
@@ -909,7 +982,7 @@ impl Voice {
     /// The pack replaced or gone: the models kept for it let go now, not at the next talk.
     pub fn let_go(&self) {
         let gone = self.shelf.lock().unwrap_or_else(|p| p.into_inner()).shelved.take();
-        drop(gone);
+        let_go_apart(gone);
     }
 
     /// The space is held for the talk on.
@@ -954,18 +1027,18 @@ impl Voice {
             let vad = shelf.kept.vad.take();
             // a pack imported since: its own models, the old ones let go
             if shelf.shelved.as_ref().is_some_and(|h| h.pack != start.pack) {
-                shelf.shelved = None;
+                let_go_apart(shelf.shelved.take());
             }
             // taken: a let-go under way leaves them alone
             shelf.kept.ended += 1;
             let first = shelf.shelved.take().ok_or_else(|| start.pack.clone());
-            let version = start.pack.version;
-            if !shelf.kept.calibration.contains_key(&version)
-                && let Some(c) = shelf.kept.calibrations.as_ref().and_then(|f| f.load(version))
+            let key = (pack::name(start.pack.engine), start.pack.version);
+            if !shelf.kept.calibration.contains_key(&key)
+                && let Some(c) = shelf.kept.calibrations.as_ref().and_then(|f| f.load(start.pack.engine, key.1))
             {
-                shelf.kept.calibration.insert(version, c);
+                shelf.kept.calibration.insert(key, c);
             }
-            let c = shelf.kept.calibration.get(&version).copied().unwrap_or(CalibrationState::GUESS);
+            let c = shelf.kept.calibration.get(&key).copied().unwrap_or(CalibrationState::GUESS);
             (vad, first, c)
         };
         start.config.polish_hinted = self.polish_hinted();
@@ -1064,6 +1137,7 @@ impl Voice {
             Press::Interrupted => h.interrupted(),
             Press::Hidden => h.hidden(),
             Press::InputEnded => h.field_left(),
+            Press::Dropped => h.dropped(),
             Press::Mic | Press::Mask | Press::Outside | Press::Quiet => HoldSaid::Nothing,
         };
         self.held_said(said);
@@ -1149,6 +1223,9 @@ pub mod pack {
             None
         }
     }
+
+    /// How long a staging directory may be an import under way in another process.
+    const STAGING_FRESH: std::time::Duration = std::time::Duration::from_secs(30 * 60);
 
     fn shelf(checker: Checker, root: &Path, free: u64) -> Shelf {
         let s = Shelf::new(root.to_path_buf(), checker, MARGIN, Box::new(Given(free)));
@@ -1340,7 +1417,8 @@ pub mod pack {
         let before = s.installed(PackKind::Voice);
         let input = Watched { inner: file.take(length), watch };
         let made = s.import(input, &mut |copied, total| watch.told(copied, total));
-        if watch.cancelled() {
+        // a cancel that came once all was read is too late: the pack is in place, and said so
+        if watch.cancelled() && matches!(made, ImportResult::Refused(_)) {
             return Err(Stopped::Cancelled);
         }
         match made {
@@ -1384,7 +1462,21 @@ pub mod pack {
 
     /// The generations an import replaced, the one in use kept. A keyboard still reading an old one keeps its open
     /// files and maps.
+    /// The keyboard's process sees nothing of an import the app's runs: while one may be under way (a staging
+    /// directory younger than [STAGING_FRESH]) nothing is swept, the app's next start does it.
     pub fn sweep(checker: Checker, root: &Path) {
+        let fresh = |e: &std::fs::DirEntry| {
+            e.file_name().to_string_lossy().starts_with(".staging-")
+                && e.metadata()
+                    .and_then(|m| m.modified())
+                    .is_ok_and(|t| t.elapsed().map_or(true, |a| a < STAGING_FRESH))
+        };
+        let importing = |kind: PackKind| {
+            std::fs::read_dir(root.join(kind.id())).is_ok_and(|mut d| d.any(|e| e.as_ref().is_ok_and(fresh)))
+        };
+        if PackKind::ALL.into_iter().any(importing) {
+            return;
+        }
         shelf(checker, root, 0).sweep();
     }
 
@@ -2180,6 +2272,15 @@ mod tests {
             &Watch::default(),
         );
         assert_eq!(Err(crate::packs::Stopped::Refused("这是文字包，不是语音包：请点「导入文字包」".into())), text);
+        // cancelled once all was read: the pack is in, and the outcome says so
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
+        let mut late = Watch::default();
+        late.cancel_when_read = true;
+        let made =
+            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &late);
+        assert!(late.cancelled());
+        assert!(matches!(made, Ok(pack::Imported { already: false, .. })), "{made:?}");
+        assert!(matches!(pack::state(test_checker(), &root), pack::State::Ready { .. }));
     }
 
     use crate::packs::Watch;
@@ -2252,7 +2353,6 @@ mod tests {
     fn the_held_finger_decides_as_android_hold_session() {
         let mut h = Holding::new(100.0);
         assert_eq!(HoldSaid::Nothing, h.again());
-        assert_eq!(HoldSaid::Press(Press::InputEnded), h.hidden());
         assert_eq!(Some(true), h.moved(-100.0));
         assert_eq!(HoldSaid::Cancel, h.field_left());
         assert_eq!(HoldSaid::Cancel, h.interrupted());
@@ -2262,6 +2362,13 @@ mod tests {
         assert_eq!(HoldSaid::Press(Press::Again), h.again());
         assert_eq!(HoldSaid::Press(Press::Hidden), h.hidden());
         assert_eq!(None, h.moved(-200.0));
+        // hidden before the lift, in the cancel zone too: heard out and typed; the touch taken: nothing
+        let mut h = Holding::new(100.0);
+        assert_eq!(Some(true), h.moved(-150.0));
+        assert_eq!(HoldSaid::Press(Press::Hidden), h.hidden());
+        assert_eq!(HoldSaid::Nothing, h.lift());
+        let mut h = Holding::new(100.0);
+        assert_eq!(HoldSaid::Cancel, h.dropped());
         let mut tap = VoiceTap { state: TapState::Listening, hold: true };
         assert!(tap.event(Press::Quiet, 1).is_none());
         assert!(tap.event(Press::Again, 1).is_none());
@@ -2329,17 +2436,49 @@ mod tests {
     }
 
     #[test]
+    fn the_field_takes_the_preview_by_the_cursor_and_its_own_writes_come_back_as_no_news() {
+        // a chat's empty field: the preview from 0, sent with the field emptied
+        let mut w = PreviewWatch::default();
+        w.begin("chat|1|0|5|说点什么");
+        w.wrote(0, 4, 4);
+        assert_eq!(None, w.moved(4, 4, false));
+        assert_eq!(Some(Taken::Gone), w.moved(0, 0, true));
+        assert_eq!(None, w.moved(0, 0, true));
+        // what was typed and the preview after it, their echoes late and after the new preview is up
+        w.wrote(0, 0, 0);
+        w.wrote(0, 0, 3);
+        w.wrote(3, 2, 5);
+        assert_eq!(None, w.moved(0, 0, false));
+        assert_eq!(None, w.moved(3, 3, false));
+        assert_eq!(None, w.moved(5, 5, false));
+        // the preview shown as a selection over it, and its own cursor: no news
+        assert_eq!(None, w.moved(3, 5, false));
+        assert_eq!(None, w.moved(5, 5, false));
+        // the cursor put at the preview's start, or elsewhere: taken away, once
+        assert_eq!(Some(Taken::Away), w.moved(3, 3, false));
+        assert_eq!(None, w.moved(1, 1, false));
+        w.wrote(1, 2, 3);
+        assert_eq!(Some(Taken::Away), w.moved(9, 9, false));
+        // a field started again: the talk's own or another
+        assert_eq!((true, false), w.restarted("chat|1|0|5|说点什么"));
+        w.wrote(1, 2, 3);
+        assert_eq!((false, true), w.restarted("chat|1|0|5|地址"));
+        assert!(w.owns("chat|1|0|5|说点什么") && !w.owns("other|2|0|5|"));
+    }
+
+    #[test]
     fn the_calibration_is_kept_for_one_device_and_pack_version() {
         let dir = youmo_pack::testing::scratch("ohos-voice-calibration");
         let file = Calibrations { path: dir.join("calibration"), device: "phone\tA".into() };
         let taught = CalibrationState { tick_ms0: 40.5, tick_ms_per_s: 61.25, whole_ms_per_s: 0.1 + 0.2, samples: 3 };
-        assert_eq!(None, file.load(2));
-        file.save(2, &CalibrationState::NONE);
-        assert_eq!(None, file.load(2));
-        file.save(2, &taught);
-        assert_eq!(Some(taught), file.load(2));
-        assert_eq!(None, file.load(3));
+        assert_eq!(None, file.load(Engine::Fun, 2));
+        file.save(Engine::Fun, 2, &CalibrationState::NONE);
+        assert_eq!(None, file.load(Engine::Fun, 2));
+        file.save(Engine::Fun, 2, &taught);
+        assert_eq!(Some(taught), file.load(Engine::Fun, 2));
+        assert_eq!(None, file.load(Engine::Fun, 3));
+        assert_eq!(None, file.load(Engine::Base, 2));
         let other = Calibrations { path: dir.join("calibration"), device: "phone B".into() };
-        assert_eq!(None, other.load(2));
+        assert_eq!(None, other.load(Engine::Fun, 2));
     }
 }

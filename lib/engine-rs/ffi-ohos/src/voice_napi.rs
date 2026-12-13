@@ -388,6 +388,55 @@ impl From<Turn> for VoiceTurn {
 }
 
 /// One keyboard's voice input.
+const LEAVE_WAIT: std::time::Duration = std::time::Duration::from_millis(200);
+
+/// [voice::PreviewWatch] for the keyboard's field.
+#[napi]
+pub struct VoicePreviewWatch {
+    inner: voice::PreviewWatch,
+}
+
+#[napi]
+impl VoicePreviewWatch {
+    #[napi(constructor, catch_unwind)]
+    pub fn new() -> Self {
+        VoicePreviewWatch { inner: voice::PreviewWatch::default() }
+    }
+
+    #[napi(catch_unwind)]
+    pub fn begin(&mut self, field: String) {
+        self.inner.begin(&field);
+    }
+
+    #[napi(catch_unwind)]
+    pub fn wrote(&mut self, at: i32, len: i32, cursor: i32) {
+        self.inner.wrote(at, len, cursor);
+    }
+
+    /// away, gone, or empty for nothing.
+    #[napi(catch_unwind)]
+    pub fn moved(&mut self, begin: i32, end: i32, empty: bool) -> String {
+        match self.inner.moved(begin, end, empty) {
+            Some(Taken::Away) => "away".into(),
+            Some(Taken::Left) => "left".into(),
+            Some(Taken::Gone) => "gone".into(),
+            None => String::new(),
+        }
+    }
+
+    /// [same field, the preview still in it].
+    #[napi(catch_unwind)]
+    pub fn restarted(&self, field: String) -> Vec<bool> {
+        let (same, owns) = self.inner.restarted(&field);
+        vec![same, owns]
+    }
+
+    #[napi(catch_unwind)]
+    pub fn owns(&self, field: String) -> bool {
+        self.inner.owns(&field)
+    }
+}
+
 #[napi]
 pub struct Voice {
     inner: voice::Voice,
@@ -519,6 +568,7 @@ impl Voice {
             "inputEnded" => Press::InputEnded,
             "interrupted" => Press::Interrupted,
             "lift" => Press::Lift,
+            "dropped" => Press::Dropped,
             "again" => Press::Again,
             _ => return hilog(Level::Warn, "voice", &format!("no such press: {press}")),
         };
@@ -557,6 +607,24 @@ impl Voice {
     #[napi(catch_unwind)]
     pub fn talking(&self) -> bool {
         self.inner.talking()
+    }
+
+    /// The field about to be let go (inputStop): the talk told to type what shows, and its turns up to that commit
+    /// waited for here, a while at most, so they are written before the field goes (`VoiceSession.typeNow`).
+    #[napi(catch_unwind)]
+    pub fn leave(&mut self, engine: Option<&Engine>) -> Vec<VoiceTurn> {
+        self.inner.press(Press::InputEnded);
+        let end = std::time::Instant::now() + LEAVE_WAIT;
+        let mut out = Vec::new();
+        loop {
+            let turns = self.turn(engine);
+            let done = turns.iter().any(|t| t.kind == "commit" || t.kind == "end");
+            out.extend(turns);
+            if done || !self.inner.talking() || std::time::Instant::now() >= end {
+                return out;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
     }
 
     /// The space is held for the talk on.

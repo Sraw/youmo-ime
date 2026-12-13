@@ -3014,6 +3014,20 @@ export class VoiceImport {
   cancel(): void;
 }
 
+/** What the field's selection says of a talk's preview: the keyboard's own writes expected back, any other cursor
+ *  taking the preview away, an emptied field taking it gone. */
+export class VoicePreviewWatch {
+  constructor();
+  begin(field: string): void;
+  /** The keyboard wrote: its preview len long from at (0: none), the cursor then at cursor. */
+  wrote(at: number, len: number, cursor: number): void;
+  /** away, gone, or empty for nothing. */
+  moved(begin: number, end: number, empty: boolean): string;
+  /** [the talk's field, its preview still in it]. */
+  restarted(field: string): boolean[];
+  owns(field: string): boolean;
+}
+
 /** 怎么开始说话's line. */
 export function voiceStartLine(holdTalks: boolean, toolbar: string): string;
 
@@ -3106,7 +3120,10 @@ export class Voice {
   note(): string;
   /** The microphone's samples: 16-bit little-endian mono at 16 kHz. */
   pcm(samples: ArrayBuffer): void;
-  /** mic, mask, outside, hidden, inputEnded, interrupted; held: lift or again. */
+  /** The field about to be let go: the talk told to type what shows, its turns up to that commit waited for here a
+   *  while at most, to be applied before the field goes. */
+  leave(engine: Engine | null): VoiceTurn[];
+  /** mic, mask, outside, hidden, inputEnded, interrupted; held: lift, again, or dropped (the touch taken away). */
   press(press: string): void;
   /** The space is held for the talk on. */
   holding(): boolean;
