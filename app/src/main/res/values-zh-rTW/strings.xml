@@ -325,6 +325,7 @@
     <string name="backup_item_common_words">常用詞</string>
     <string name="backup_item_rare_chars">生僻字屏蔽</string>
     <string name="backup_item_voice_writing">語音寫法</string>
+    <string name="backup_item_aux_code">輔助碼碼表</string>
     <string name="backup_item_quick_phrase">快速輸入</string>
     <string name="backup_item_dictionary">詞庫</string>
     <string name="backup_item_fcitx_config">標點等配置</string>
@@ -974,6 +975,7 @@
     <string name="engine_data_pinyin_data">Unihan 讀音的整理：mozillazg/pinyin-data</string>
     <string name="engine_data_phrase_pinyin">詞的聲調：mozillazg/phrase-pinyin-data，本專案校訂</string>
     <string name="engine_data_chaizi">拆字資料：開放詞典 kfcd/chaizi，部件讀音由本專案標注</string>
+    <string name="engine_data_aux_code">自然碼輔助碼表：萬象拼音 amzxyz/rime_wanxiang 的 ZRM-wanxiang.txt，經 HowcanoeWang/rime-lua-aux-code（MIT）轉存，未改動</string>
     <string name="engine_data_stroke_order">字卡的筆順（大陸規範筆順）：最初取自 cnchar（theajack/cnchar），之後由本專案維護校正</string>
     <string name="im_auto_select">打滿碼只有一個字時直接上屏</string>
     <string name="im_auto_select_summary">關掉後不自動上屏，等打下一碼時再上屏</string>
@@ -1019,9 +1021,23 @@
     <string name="stroke_plain_keys_summary">開了以後，a、c、x、v、z、y 這類設了下滑命令的鍵上不畫筆畫，只用它的命令；從其他鍵起筆</string>
     <string name="stroke_plain_keys_note">這個鍵以後不能起筆畫</string>
     <string name="stroke_singles">首頁至少幾個單字</string>
-    <string name="stroke_singles_summary">畫筆畫後，緊跟在第一個候選後面放幾個單字</string>
+    <string name="stroke_singles_summary">畫筆畫或打輔助碼後，緊跟在第一個候選後面放幾個單字</string>
     <string name="stroke_mode">筆畫篩選方式</string>
     <string name="stroke_mode_summary">畫的筆畫對第一個字的筆順，還是每一筆對一個字的第一筆</string>
+    <string name="aux_code">輔助碼</string>
+    <string name="aux_code_summary">打完拼音點候選欄的「形」（實體鍵盤按 `）再打一兩個字母，只留第一個字的輔助碼對得上的候選。全拼、雙拼的 26 鍵、14 鍵、18 鍵</string>
+    <string name="aux_code_off">關</string>
+    <string name="aux_code_ziranma">自然碼</string>
+    <string name="aux_code_imported">匯入的碼表</string>
+    <string name="aux_code_import">匯入輔助碼碼表</string>
+    <string name="aux_code_import_none">還沒有匯入：選一個每行一個「字=碼」的文字檔，取代上次匯入的</string>
+    <string name="aux_code_import_count">已匯入 %1$d 個字；再匯入一個檔案就取代</string>
+    <string name="aux_code_import_done">匯入了 %1$d 個字（%2$d 個碼），%3$d 行讀不懂跳過了</string>
+    <string name="aux_code_import_too_large">沒有匯入：檔案太大</string>
+    <string name="aux_code_import_empty">沒有匯入：沒有一行是「字=碼」</string>
+    <string name="aux_code_import_not_text">沒有匯入：不是 UTF-8 文字檔</string>
+    <string name="aux_code_import_failed">沒有匯入：存不下</string>
+    <string name="aux_code_button">輔助碼</string>
     <string name="stroke_mode_head">首字筆順</string>
     <string name="stroke_mode_per_char">逐字（每字一筆）</string>
     <string name="status_punctuation_chinese">中文標點</string>

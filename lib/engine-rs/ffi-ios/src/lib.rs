@@ -14,6 +14,7 @@ use youmo_typist::typist::{Key, LearnedWord, OpenError, Reply, StoreLock, Typist
 
 mod address_lists_door;
 mod addresses_door;
+mod aux_code_door;
 #[path = "../../backup/door/uniffi.rs"]
 mod backup;
 mod backups_door;
@@ -88,6 +89,9 @@ pub struct KeyReply {
     pub add_phrase: bool,
     /// 展开候选's bar: lone characters only, as the engine lists them.
     pub singles_only: bool,
+    /// The candidate bar's 形: shown, and lit.
+    pub aux_code_offered: bool,
+    pub aux_code_on: bool,
 }
 
 impl From<Reply> for KeyReply {
@@ -113,6 +117,8 @@ impl From<Reply> for KeyReply {
             quick_phrase: r.quick_phrase,
             add_phrase: r.add_phrase,
             singles_only: r.singles_only,
+            aux_code_offered: r.aux_code_offered,
+            aux_code_on: r.aux_code_on,
         }
     }
 }

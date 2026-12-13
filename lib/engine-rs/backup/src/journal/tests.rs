@@ -241,6 +241,65 @@ fn a_restore_and_its_undo() {
     });
 }
 
+/// Another platform's backup with the imported 辅助码 table or without, its writer owning every kind it may.
+fn aux_backup(table: Option<&[u8]>) -> Vec<u8> {
+    let set = settings("a");
+    let mut items = vec![it("settings", "settings.json"), it("input-methods", "input-methods.json")];
+    let mut entries: Vec<(&str, &[u8])> =
+        vec![("settings.json", set.as_bytes()), ("input-methods.json", IMS.as_bytes())];
+    if let Some(t) = table {
+        items.push(it("auxcode", AUX_CODE));
+        entries.push((AUX_CODE, t));
+    }
+    let owns = ["customphrase", "commonwords", "rarechars", "voice-writing", "quickphrase", "fcitx-config", "auxcode"];
+    written("ios", &owns, items, &entries)
+}
+
+fn restore_aux(ph: &Phone, table: Option<&[u8]>) {
+    let t = tok("aux");
+    inspect(saved(&aux_backup(table)).path(), &ph.caps, &ph.roots, &t, &launch()).unwrap();
+    prepare(&ph.roots, &t, &local("before"), vec![]).unwrap();
+    assert!(!platform(&ph.roots, commit(&ph.roots, &t).unwrap()).0.still_pending);
+}
+
+fn undo_aux(ph: &Phone) {
+    assert!(!platform(&ph.roots, undo(&ph.roots, &tok("u"), &launch(), &local("now")).unwrap()).0.still_pending);
+}
+
+fn aux_table(ph: &Phone) -> Option<String> {
+    fs::read_to_string(ph.dir.path().join("files/engine/auxcode.txt")).ok()
+}
+
+#[test]
+fn the_aux_code_table_replaces_the_phones_and_the_undo_brings_it_back() {
+    let ph = start();
+    fs::write(ph.dir.path().join("files/engine/auxcode.txt"), "啊=aa\n").unwrap();
+    let before = tree(ph.dir.path());
+    restore_aux(&ph, Some("啊=kk\n".as_bytes()));
+    assert_eq!(aux_table(&ph).as_deref(), Some("啊=kk\n"));
+    undo_aux(&ph);
+    assert_eq!(tree(ph.dir.path()), before);
+}
+
+#[test]
+fn a_backup_without_the_aux_code_table_leaves_the_phones() {
+    let ph = start();
+    fs::write(ph.dir.path().join("files/engine/auxcode.txt"), "啊=aa\n").unwrap();
+    restore_aux(&ph, None);
+    assert_eq!(aux_table(&ph).as_deref(), Some("啊=aa\n"), "even from a writer owning it");
+}
+
+#[test]
+fn an_aux_code_table_put_on_a_phone_without_one_goes_with_the_undo() {
+    let ph = start();
+    let before = tree(ph.dir.path());
+    restore_aux(&ph, Some("啊=kk\n".as_bytes()));
+    assert_eq!(aux_table(&ph).as_deref(), Some("啊=kk\n"));
+    undo_aux(&ph);
+    assert_eq!(aux_table(&ph), None);
+    assert_eq!(tree(ph.dir.path()), before);
+}
+
 // after a kill at any change, the next start leaves the phone all old with the last undo, or all new with its own
 #[test]
 fn a_restore_killed_anywhere() {

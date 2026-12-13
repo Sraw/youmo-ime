@@ -81,7 +81,7 @@ enum SettingTexts {
                         look: .plain(names: [("High", "高（0.32 个键高）"), ("Medium", "中（0.48 个键高）"), ("Low", "低（0.8 个键高）")])),
             SettingItem(id: "stroke_plain_keys", title: "只从没有下滑命令的键起笔",
                         summary: "开了以后，a、c、x、v、z、y 这类设了下滑命令的键上不画笔画，只用它的命令；从其他键起笔"),
-            SettingItem(id: "StrokeSingles", title: "首页至少几个单字", summary: "画笔画后，紧跟在第一个候选后面放几个单字",
+            SettingItem(id: "StrokeSingles", title: "首页至少几个单字", summary: "画笔画或打辅助码后，紧跟在第一个候选后面放几个单字",
                         look: .levels([(0, "关")] + (1...5).map { (Int64($0), "\($0)") })),
             SettingItem(id: "StrokeMode", title: "笔画筛选方式", summary: "画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔",
                         look: .plain(names: [("Head", "首字笔顺"), ("PerChar", "逐字（每字一笔）")])),
@@ -118,6 +118,11 @@ enum SettingTexts {
             SettingItem(id: "LatinWords", title: "中英混输", summary: "全拼里直接打英文单词，比如 iphone 出 iPhone；九键上也能打"),
             SettingItem(id: "Abbreviations", title: "简拼",
                         summary: "只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，九键也一样"),
+            SettingItem(id: "AuxCode", title: "辅助码",
+                        summary: "打完拼音点候选栏的「形」再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键",
+                        look: .plain(names: [("Off", "关"), ("Ziranma", "自然码"), ("Imported", "导入的码表")])),
+            SettingItem(id: "aux_code_import", title: "导入辅助码码表", summary: "每行一个「字=码」的文本文件",
+                        look: .link { AnyView(AuxCodeView()) }),
             SettingItem(id: "Fuzzy", title: "模糊音", look: .flags(none: "未开启", [
                 ("Fuzzy/V_U", "u ↔ v"), ("Fuzzy/AN_ANG", "an ↔ ang"), ("Fuzzy/EN_ENG", "en ↔ eng"),
                 ("Fuzzy/IAN_IANG", "ian ↔ iang"), ("Fuzzy/IN_ING", "in ↔ ing"), ("Fuzzy/U_OU", "u ↔ ou"),
@@ -161,7 +166,7 @@ struct SettingsPage: View {
             ForEach(sections) { s in
                 Section {
                     ForEach(s.items) { item in
-                        if rows[item.id]?.shown ?? true { row(item).disabled(rows[item.id]?.enabled == false) }
+                        if (rows[item.id]?.shown ?? true) && imports(item) { row(item).disabled(rows[item.id]?.enabled == false) }
                     }
                 } header: {
                     if !s.title.isEmpty { Text(s.title) }
@@ -179,6 +184,11 @@ struct SettingsPage: View {
         } message: {
             Text(asking?.text ?? "")
         }
+    }
+
+    // the import row is the app's, not the schema's: shown while the imported table is the one used, as on Android
+    private func imports(_ item: SettingItem) -> Bool {
+        item.id != "aux_code_import" || rows["AuxCode"]?.value == .text(text: "Imported")
     }
 
     private func pick(_ row: String, _ index: Int) {

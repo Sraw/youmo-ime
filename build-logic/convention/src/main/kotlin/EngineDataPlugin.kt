@@ -165,6 +165,15 @@ class EngineDataPlugin : Plugin<Project> {
             "engine-data/chaizi-${CHAIZI_COMMIT.take(8)}-jt.txt",
         )
 
+        const val AUX_CODE_TASK = "compileAuxCode"
+        // 自然码辅助码: 万象拼音's ZRM-wanxiang.txt (amzxyz/rime_wanxiang, CC BY 4.0) as rime-lua-aux-code (MIT) keeps it
+        private const val AUX_CODE_COMMIT = "f9780033396f8998697c2a004d40bd543c46308b"
+        private val AUX_CODE = Download(
+            "https://raw.githubusercontent.com/HowcanoeWang/rime-lua-aux-code/$AUX_CODE_COMMIT/aux_code/ZRM-wanxiang.txt",
+            "fafc0706d37626f2882bc9eabc1c95d2ca45572f834995ae7c5001a9206dc1eb",
+            "engine-data/rime-lua-aux-code-${AUX_CODE_COMMIT.take(8)}-ZRM-wanxiang.txt",
+        )
+
         const val CHAR_INFO_TASK = "compileCharInfo"
         // each character's radical and strokes for its card: Unihan's kRSUnicode and kTotalStrokes
         private val UNIHAN_ZIP = Download(
@@ -225,6 +234,7 @@ class EngineDataPlugin : Plugin<Project> {
         val emojiTest = registerDownload(target, "downloadEmojiTest", EMOJI_TEST, downloadsDir)
         val emojiWords = registerDownload(target, "downloadEmojiWords", EMOJI_WORDS, downloadsDir)
         val chaiziDownload = registerDownload(target, "downloadChaizi", CHAIZI, downloadsDir)
+        val auxCodeDownload = registerDownload(target, "downloadAuxCode", AUX_CODE, downloadsDir)
         val unihanZip = registerDownload(target, "downloadUnihanZip", UNIHAN_ZIP, downloadsDir)
         val radicals = registerDownload(target, "downloadCjkRadicals", RADICALS, downloadsDir)
 
@@ -281,6 +291,11 @@ class EngineDataPlugin : Plugin<Project> {
             source.set(chaiziDownload.flatMap { it.outputFile })
             pinyin.set(compile.flatMap { it.outputDir.file("engine/pinyin.data") })
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-chaizi"))
+        }
+        // the engine reads the table as it is: the same format as one the user imports
+        val auxCode = target.tasks.register<CopyAuxCode>(AUX_CODE_TASK) {
+            source.set(auxCodeDownload.flatMap { it.outputFile })
+            outputDir.set(target.layout.buildDirectory.dir("generated/engine-auxcode"))
         }
         val charInfo = target.tasks.register<CompileCharInfo>(CHAR_INFO_TASK) {
             classpath.from(tool)
@@ -355,6 +370,7 @@ class EngineDataPlugin : Plugin<Project> {
         components.onVariants { variant ->
             variant.sources.assets?.addGeneratedSourceDirectory(emoji, CompileEmojiData::outputDir)
             variant.sources.assets?.addGeneratedSourceDirectory(chaizi, CompileChaiziData::outputDir)
+            variant.sources.assets?.addGeneratedSourceDirectory(auxCode, CopyAuxCode::outputDir)
             variant.sources.assets?.addGeneratedSourceDirectory(charInfo, CompileCharInfo::outputDir)
             variant.sources.assets?.addGeneratedSourceDirectory(charLevels, CompileCharLevels::outputDir)
             variant.sources.assets?.addGeneratedSourceDirectory(opencc, CompileOpenccData::outputDir)
@@ -365,6 +381,7 @@ class EngineDataPlugin : Plugin<Project> {
             compile.flatMap { it.outputDir }, english.flatMap { it.outputDir }, emoji.flatMap { it.outputDir },
             chaizi.flatMap { it.outputDir }, charInfo.flatMap { it.outputDir }, compileTables.flatMap { it.outputDir },
             copyModels.flatMap { it.outputDir }, opencc.flatMap { it.outputDir }, charLevels.flatMap { it.outputDir },
+            auxCode.flatMap { it.outputDir },
         ).forEach { target.artifacts.add(DATA_CONFIGURATION, it) }
     }
 
@@ -668,6 +685,25 @@ class EngineDataPlugin : Plugin<Project> {
         @TaskAction
         fun compile() {
             runTool("opencc-s2tw.data", "256m") { listOf("opencc", "-o", it) + dictionaries.files.map { f -> f.path } }
+        }
+    }
+
+    /** 自然码辅助码's table into `engine/auxcode.data`, as downloaded. */
+    @DisableCachingByDefault(because = "copying is quicker than the cache would be")
+    abstract class CopyAuxCode : DefaultTask() {
+        @get:InputFile
+        @get:PathSensitive(PathSensitivity.NONE)
+        abstract val source: RegularFileProperty
+
+        @get:OutputDirectory
+        abstract val outputDir: DirectoryProperty
+
+        @TaskAction
+        fun copy() {
+            val out = outputDir.get().asFile.resolve("engine")
+            out.deleteRecursively()
+            out.mkdirs()
+            source.get().asFile.copyTo(out.resolve("auxcode.data"), overwrite = true)
         }
     }
 

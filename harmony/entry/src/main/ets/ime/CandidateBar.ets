@@ -130,7 +130,9 @@ export class CandidateState {
         pieces[i].length > 0 ? piecesWidth(pieces[i], end) : width(i, words[i].substring(0, end));
       const hint = (i: number): string => shown.hints[i] ?? '';
       const aside = (i: number): number => width(i, look.labels[i]) + (hint(i).length === 0 ? 0 : width(i, ` ${hint(i)}`));
-      const row = layout.row(wide, PANEL_ROOM.density, shown.predicting && words.length > 0, writes(shown), shown.lead, english, words,
+      // 形 stands where × does: 联想 has nothing typed to give a code to
+      const row = layout.row(wide, PANEL_ROOM.density, shown.predicting && words.length > 0 || shown.auxCodeOffered, writes(shown),
+        shown.lead, english, words,
         shown.total, (i: number, end: number, line: boolean) => {
           if (end < 0) {
             return line ? aside(i) : width(i, '…');
@@ -329,6 +331,20 @@ export struct CandidateBar {
           .accessibilityText('清除联想')
           .onClick(() => Typing.dropPredictions())
           .id('drop-predictions')
+        }
+        if (this.shown.auxCodeOffered) {
+          Stack() {
+            Text('形')
+              .fontSize(ICON)
+              .fontColor(this.shown.auxCodeOn ? this.accent : css(this.s.look?.icon ?? 0))
+          }
+          .width(`${this.s.row.button}px`)
+          .height('100%')
+          .position({ x: `${this.s.row.words}px`, y: 0 })
+          .accessibilityGroup(true)
+          .accessibilityText(this.shown.auxCodeOn ? '辅助码，已开' : '辅助码')
+          .onClick(() => Typing.key('filter:aux', ''))
+          .id('aux-code')
         }
         if (writes(this.shown)) {
           Stack() {

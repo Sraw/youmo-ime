@@ -48,6 +48,9 @@ data class HostAnswered(
     val syllablesSaid: List<String>,
     /** 展开候选's bar: lone characters only listed. */
     val singlesOnly: Boolean = false,
+    /** The candidate bar's 形: shown, and lit (an aux code being typed). */
+    val auxCodeOffered: Boolean = false,
+    val auxCodeOn: Boolean = false,
     /** Why it [failed], as the engine's door throws it: a pack missing or damaged is told as such. */
     val failure: Exception? = null,
 )
@@ -189,7 +192,7 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
 }
 
 internal fun answeredOf(a: RsAnswered, thrown: (EngineException) -> Exception) =
-    HostAnswered(a.im, a.failure != null, a.typing, a.predicting, a.syllables, a.syllablesId, a.syllablesSaid, a.singlesOnly, a.failure?.let(thrown))
+    HostAnswered(a.im, a.failure != null, a.typing, a.predicting, a.syllables, a.syllablesId, a.syllablesSaid, a.singlesOnly, a.auxCodeOffered, a.auxCodeOn, a.failure?.let(thrown))
 
 internal fun toldOf(e: RsHostEvent): HostTold = when (e) {
     is RsHostEvent.QuickPhraseUsed -> e.entry.let { HostTold.QuickPhraseUsed(QuickPhraseEntry(it.key, it.content, it.note, it.folder), e.at) }

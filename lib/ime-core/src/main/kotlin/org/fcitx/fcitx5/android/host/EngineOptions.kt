@@ -70,6 +70,7 @@ class EngineOptions {
     private val candidateReading = Option(EngineSettings.CANDIDATE_READING, Names(ReadingStyle.entries.map { it.key }), ReadingStyle.OFF.key)
     private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(StrokeFilter.SINGLES_RANGE), StrokeFilter.SINGLES.toString())
     private val strokeMode = Option(EngineSettings.STROKE_MODE, Names(listOf(EngineSettings.STROKE_HEAD, EngineSettings.STROKE_PER_CHAR)), EngineSettings.STROKE_HEAD)
+    private val auxCode = Option(EngineSettings.AUX_CODE, Names(listOf(EngineSettings.AUX_OFF, EngineSettings.AUX_ZIRANMA, EngineSettings.AUX_IMPORTED)), EngineSettings.AUX_OFF)
     private val shuangpinKeysShown = Option(EngineSettings.SHUANGPIN_KEYS_SHOWN, Flag, FALSE)
     private val unpairedSlips = Option(EngineSettings.SHUANGPIN_UNPAIRED_SLIPS, Flag, FALSE)
     private val wubiVersion = Option(EngineSettings.WUBI_VERSION, Names(listOf(EngineSettings.WUBI_86, EngineSettings.WUBI_98)), EngineSettings.WUBI_86)
@@ -99,7 +100,7 @@ class EngineOptions {
     internal val entries: List<Any> = listOf(
         shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, englishAutoSpace,
         candidateReading,
-        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode, symbols,
+        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode, symbols, auxCode,
     ) + tables.values
 
     private val values = HashMap<String, String>()
@@ -234,6 +235,7 @@ class EngineOptions {
             candidateReading = ReadingStyle.of(values.getValue(candidateReading.key)),
             strokeSingles = values.getValue(strokeSingles.key).toInt(),
             strokeMode = values.getValue(strokeMode.key),
+            auxCode = values.getValue(auxCode.key),
             wubi98 = values.getValue(wubiVersion.key) == EngineSettings.WUBI_98,
         )
     }
@@ -293,7 +295,7 @@ class EngineOptions {
 
     // EnginePinyinPage and the others
     private fun pageOf(im: String): List<Any>? = when (im) {
-        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, fuzzy)
+        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, auxCode, fuzzy)
         // 简拼 read, not shown: it greys out unpaired slips
         InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, symbols, modelLevel, shuangpinKeysShown, abbreviations, unpairedSlips, fuzzy)
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest, englishAutoSpace)

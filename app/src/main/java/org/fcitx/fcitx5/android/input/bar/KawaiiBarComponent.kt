@@ -34,6 +34,9 @@ import org.fcitx.fcitx5.android.core.CapabilityFlag
 import org.fcitx.fcitx5.android.core.CapabilityFlags
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.KeySym
+import org.fcitx.fcitx5.android.core.UNICODE
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
@@ -323,6 +326,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 }
             }
             dropPredictionsButton.setOnClickListener { service.dropPredictions() }
+            // to the engine as the host's own key: the code is its session's
+            auxCodeButton.setOnClickListener {
+                commonKeyActionListener.listener.onKeyAction(KeyAction.SymAction(KeySym(UNICODE + Keyboard.FILTER_AUX)), KeyActionListener.Source.Keyboard)
+            }
             // there only while handwriting is on: a tap turns it off
             handwritingButton.setOnClickListener { flipHandwriting() }
             handwritingButton.setOn(true)
@@ -437,6 +444,12 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         showDictionaryUpgrade(idleUi)
         // 单词提示 is set from the settings page too, with the keyboard up
         imeScope.launch { EngineState.englishSuggests.drop(1).collect { showToggles() } }
+        imeScope.launch {
+            EngineState.filter.collect {
+                candidateUi.auxCodeButton.visibility = if (it.auxOffered) View.VISIBLE else View.GONE
+                candidateUi.auxCodeButton.setOn(it.auxOn)
+            }
+        }
         ClipboardManager.lastEntry?.let {
             val now = System.currentTimeMillis()
             if (RustBarRules.clipRecent(it.timestamp, now)) {

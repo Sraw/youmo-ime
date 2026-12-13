@@ -105,7 +105,7 @@ internal object PortableBackup {
             val oldLogsRead = File(dirs.engine, Engines.TABLE_LOGS_READ).exists()
             tree(dirs.engine, RestorePlan.ENGINE) { f ->
                 val path = f.relativeTo(dirs.engine).path
-                f.name.endsWith(".compacting") || path.substringBefore(File.separatorChar) in RestorePlan.OWN_DIRS ||
+                f.name.endsWith(".compacting") || path.substringBefore(File.separatorChar) in RestorePlan.OWN_DIRS || isAuxCode(path) ||
                     (copied && (path in LEARNED_FROM || RestorePlan.isKeptAside(path))) || ((copied || oldLogsRead) && RestorePlan.isOldLog(path))
             }
         }
@@ -123,6 +123,12 @@ internal object PortableBackup {
                 if (f.isDirectory) add("$path/" to f) else if (f.isFile && !skip(f)) add(path to f)
             }
     }
+
+    // an item of its own every platform restores; a part is an import half-written
+    private fun isAuxCode(path: String) = path == AUX_CODE || (path.startsWith("$AUX_CODE.") && path.endsWith(".part"))
+
+    // the engine's aux_code::IMPORTED
+    private const val AUX_CODE = "auxcode.txt"
 
     private val LEARNED_FROM = setOf(LearnLog.FILE, RestorePlan.OLD_MARKER, RestorePlan.OLD_PINS_MOVED, Engines.TABLE_LOGS_READ)
 }

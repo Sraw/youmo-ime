@@ -121,6 +121,9 @@ export class Shown {
   @Trace vertical: boolean = false;
   // 展开候选's bar: lone characters only, as the engine lists them
   @Trace singlesOnly: boolean = false;
+  // the candidate bar's 形: shown, and lit while an aux code is typed
+  @Trace auxCodeOffered: boolean = false;
+  @Trace auxCodeOn: boolean = false;
   // how many there are, those in candidates the first (-1: more, not counted)
   total: number = 0;
   // the one space takes, drawn as the first; -1 for none
@@ -1502,6 +1505,8 @@ export class Typing {
     Typing.shown.pageCursor = reply?.pageCursor ?? -1;
     Typing.shown.vertical = reply !== undefined && reply.vertical;
     Typing.shown.singlesOnly = reply !== undefined && reply.singlesOnly;
+    Typing.shown.auxCodeOffered = reply !== undefined && reply.auxCodeOffered;
+    Typing.shown.auxCodeOn = reply !== undefined && reply.auxCodeOn;
     const lead = reply?.lead ?? -1;
     const leadIn = reply?.leadIn ?? 0;
     Clock.stop(Typing.leading);

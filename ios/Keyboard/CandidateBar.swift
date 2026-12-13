@@ -12,6 +12,9 @@ final class CandidateBar: UIView {
     /// 联想's × .
     var dropPredictions: (() -> Void)?
     private let dropKey = UIButton(type: .system)
+    /// 形: an aux code after the pinyin, or none again.
+    var auxCode: (() -> Void)?
+    private let auxKey = UIButton(type: .system)
     /// ⌄ held: the keyboard hidden.
     var expandHeld: (() -> Void)?
     var expanded = false {
@@ -183,6 +186,11 @@ final class CandidateBar: UIView {
         dropKey.setImage(PanelIcon.named("predictions-close"), for: .normal)
         dropKey.widthAnchor.constraint(equalToConstant: 36).isActive = true
         dropKey.addAction(UIAction { [weak self] _ in self?.dropPredictions?() }, for: .touchUpInside)
+        auxKey.accessibilityIdentifier = "aux-code"
+        auxKey.setTitle("形", for: .normal)
+        auxKey.titleLabel?.font = .systemFont(ofSize: 18)
+        auxKey.widthAnchor.constraint(equalToConstant: 36).isActive = true
+        auxKey.addAction(UIAction { [weak self] _ in self?.auxCode?() }, for: .touchUpInside)
         expandKey.accessibilityIdentifier = "expand"
         // the idle bar's 隐藏键盘, in the same place
         expandKey.widthAnchor.constraint(equalToConstant: endSlot).isActive = true
@@ -205,7 +213,8 @@ final class CandidateBar: UIView {
             width.isActive = true
             v.isHidden = true
         }
-        [petLead, previousPage, scroll, nextPage, dropKey, petTrail].forEach(line.addArrangedSubview)
+        // 形 where × stands: 联想 has nothing typed to give a code to
+        [petLead, previousPage, scroll, nextPage, dropKey, auxKey, petTrail].forEach(line.addArrangedSubview)
         line.spacing = 4
         let rows = UIStackView(arrangedSubviews: [preedit, line])
         rows.axis = .vertical
@@ -329,6 +338,9 @@ final class CandidateBar: UIView {
         previousPage.isHidden = !shown.hasPreviousPage || expanded
         nextPage.isHidden = !shown.hasNextPage || expanded
         dropKey.isHidden = !shown.predicting || shown.candidates.isEmpty || expanded
+        auxKey.isHidden = !shown.auxCodeOffered || expanded
+        auxKey.setTitleColor((shown.auxCodeOn ? color("accentKey") ?? .systemBlue : color("candidateText")) ?? tintColor, for: .normal)
+        auxKey.accessibilityLabel = shown.auxCodeOn ? "辅助码，已开" : "辅助码"
         expandKey.isHidden = shown.candidates.isEmpty
         // its place kept with one page, so × and it do not move
         expandKey.alpha = shown.hasPreviousPage || shown.hasNextPage || expanded ? 1 : 0

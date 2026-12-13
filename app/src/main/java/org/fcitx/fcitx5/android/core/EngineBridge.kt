@@ -515,7 +515,7 @@ class EngineBridge {
         unloadable.told(a.im, a.failure)
         if (a.failed) return failedEvent(a.im)
         EngineState.syllablesState.value = EngineState.SyllableState(a.im, a.typing, a.syllables, a.syllablesId, a.syllablesSaid)
-        EngineState.filterState.value = EngineState.FilterState(a.typing && !a.predicting, a.singlesOnly)
+        EngineState.filterState.value = EngineState.FilterState(a.typing && !a.predicting, a.singlesOnly, a.auxCodeOffered, a.auxCodeOn)
         if (a.im == InputMethodCatalog.ENGLISH) EngineState.englishTypingState.value = a.typing && !a.predicting
         made?.let { e -> followed(a.im) { e } }
     }

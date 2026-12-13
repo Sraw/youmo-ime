@@ -101,6 +101,9 @@ pub struct KeyReply {
     pub vertical: bool,
     /// 展开候选's bar: lone characters only, as the engine lists them.
     pub singles_only: bool,
+    /// The candidate bar's 形: shown, and lit.
+    pub aux_code_offered: bool,
+    pub aux_code_on: bool,
 }
 
 /// Where a finger pressed a typing key, in vp: [chars] what each of those keys types, [boxes] four numbers apiece
@@ -212,6 +215,8 @@ impl From<Reply> for KeyReply {
             page_cursor: r.page_cursor,
             vertical: r.vertical,
             singles_only: r.singles_only,
+            aux_code_offered: r.aux_code_offered,
+            aux_code_on: r.aux_code_on,
         }
     }
 }

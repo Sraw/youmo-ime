@@ -43,9 +43,11 @@ use crate::session::{
     Action, BlockScope, Choice, Clock, GlidePath, GlideReading, HandedBack, Keys, NoParts, Offers, PinyinParts,
     PinyinSession, Session, Snapshot, UserSide, Why,
 };
+use crate::stroke::aux_code::AuxScheme;
 use crate::stroke::lookup::{self, StrokeLookup};
 use crate::stroke::{
-    FILTER_LOOK_AHEAD, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts, StrokeSession, StrokeStarts,
+    AuxSource, FILTER_LOOK_AHEAD, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts, StrokeSession,
+    StrokeStarts,
 };
 use crate::table::{
     KeyLabels, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions, TableParts,
@@ -225,7 +227,11 @@ fn made<'d>(
     };
     let made = made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }));
     let made: Box<dyn EngineSession + 'd> = if im::filters_by_strokes(im) {
-        Box::new(stroke_filter(made, s, parts, true))
+        let filter = stroke_filter(made, s, parts, true);
+        Box::new(match aux_source(im, s, parts) {
+            Some(source) => filter.with_aux(source),
+            None => filter,
+        })
     } else if im::filters_candidates(im) {
         // the bar's filter alone: their keys draw no strokes, and 笔画's strokes are what it types
         Box::new(stroke_filter(made, s, parts, false).without_key_strokes())
@@ -634,6 +640,22 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
 // `assets.pinyinOf(text)`
 pub(super) fn pinyin_of(assets: &EngineAssets<'_>, text: &[u16]) -> Option<Text> {
     super::queries::pinyins_of(assets, &[text.to_vec()], false).remove(text).flatten()
+}
+
+// 辅助码's table as each input starts, where [im]'s keys type it and a scheme is chosen
+fn aux_source<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<AuxSource<'d>> {
+    if !im::takes_aux_code(im, &s.shuangpin) {
+        return None;
+    }
+    let assets = parts.assets.clone();
+    match s.aux_code {
+        AuxScheme::Off => None,
+        AuxScheme::Ziranma => Some(Box::new(move || assets.aux_code())),
+        AuxScheme::Imported => {
+            let files = parts.learner.borrow().files().cloned()?;
+            Some(Box::new(move || assets.imported_aux_code(&*files)))
+        }
+    }
 }
 
 // `StrokeFilter(it, assets::strokes, pageSize, singles) { charInfo.orderStartsWith }`; tones by the pinyin typed

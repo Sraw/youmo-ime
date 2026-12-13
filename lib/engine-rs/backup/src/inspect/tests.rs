@@ -1176,3 +1176,15 @@ fn what_is_tossed_beside_itself_never_takes_a_name_swept_before() {
     }
     assert_ne!(first, second);
 }
+
+#[test]
+fn the_aux_code_table_is_replaced_where_the_backup_has_one_and_never_cleared() {
+    let ph = phone();
+    let owns = ["auxcode"];
+    let with = written("ios", &owns, vec![it("auxcode", AUX_CODE)], &[(AUX_CODE, "啊=kk\n".as_bytes())]);
+    let p = previewed(&with, &ph);
+    assert_eq!(p.restore, [Restore { kind: ItemKind::AuxCode, count: 1, how: How::Replace }]);
+    let without = written("ios", &owns, vec![it("settings", "settings.json")], &[("settings.json", SETTINGS_JSON)]);
+    let p = previewed(&without, &ph);
+    assert!(p.restore.iter().all(|r| r.kind != ItemKind::AuxCode), "{:?}", p.restore);
+}

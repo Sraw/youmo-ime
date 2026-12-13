@@ -8,6 +8,7 @@ final class LicensesTests: XCTestCase {
         XCTAssertEqual(sections.map(\.title), ["", "数据、模型和图标", "第三方代码和数据", "Rust 库"])
         XCTAssertTrue(sections.first?.credits.first?.text.contains("GNU LESSER GENERAL PUBLIC LICENSE") == true)
         XCTAssertTrue(sections.contains { $0.credits.contains { $0.name.contains("kfcd/chaizi") && $0.licence == "CC-BY-3.0" } })
+        XCTAssertTrue(sections.contains { $0.credits.contains { $0.name.contains("amzxyz/rime_wanxiang") && $0.licence == "CC-BY-4.0" } })
         for c in sections.flatMap(\.credits) {
             XCTAssertFalse(c.text.isEmpty, c.name)
             XCTAssertNotNil(URL(string: c.url)?.scheme, c.name)

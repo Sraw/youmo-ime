@@ -4684,3 +4684,60 @@ case("ST-346", platforms="ios", needs="manual:iOS 15 模拟器上的三处输入
 case("ST-347", platforms="ios", needs="manual:iOS 导出名字带「/」的主题，文件名 a_b.theme")(lambda d: None)
 case("ST-348", platforms="harmony", needs="manual:鸿蒙邮箱后缀拖动排序后左滑删除；id addresses-item-<i>、addresses-delete-<i>")(lambda d: None)
 case("ST-349", platforms="harmony", needs="manual:鸿蒙按键滑动选撤销、重做、语音输入时的说明，滑了当点按")(lambda d: None)
+
+
+def aux_import(d, name):
+    """通用输入's 导入辅助码码表 → [name] in 下载 (its toast is not read: the row's summary says what is there)"""
+    d.tap_text("导入辅助码码表", after=1.0)
+    in_picker(d, timeout=15)
+    if "documentsui" not in d.top_activity():
+        raise Blocked(f"没出文件选择：{d.top_activity()}")
+    s = d.screen()
+    n = s.find(text=name)
+    if not n:
+        to_downloads(d, s)
+        n = d.screen().find(text=name)
+    if not n:
+        raise Blocked(f"下载里没有 {name}")
+    d.tap(n.c, 1.5)
+
+
+def aux_row(d, contains):
+    """the import row's summary holding [contains], scrolled to from the page's top (None where the row is not there)"""
+    d.scroll_top()
+    row, s = d._scan_down("导入辅助码码表", "app", False)
+    return row and d.visible(contains, s, "app", True)
+
+
+@case("ST-370", base="B0-设置", mutates=True)
+def st370(d):
+    """辅助码's choices; 导入的码表 shows the import row, a small table filters by it, a bad file leaves it"""
+    fixture = os.path.join(os.path.dirname(__file__), "..", "fixtures", "aux-sample.txt")
+    d.adb("push", fixture, "/sdcard/Download/aux-sample.txt")
+    d.sh("printf '\\377\\376\\000' > /sdcard/Download/aux-bad.txt")
+    for f in ("aux-sample.txt", "aux-bad.txt"):
+        d.sh(f"touch /sdcard/Download/{f}; am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/{f}")
+    home(d, "通用输入")
+    d.scroll_top()
+    off, _ = d._scan_down("导入辅助码码表", "app", False)
+    choose(d, "辅助码", "导入的码表")
+    none = aux_row(d, "还没有导入")
+    row = none or aux_row(d, "")
+    aux_import(d, "aux-sample.txt")
+    time.sleep(1.0)
+    count = aux_row(d, "已导入 3 个字")
+    aux_import(d, "aux-bad.txt")
+    time.sleep(1.0)
+    kept = aux_row(d, "已导入 3 个字")
+    d.open_page("text")
+    d.type("zhen")
+    n = d.screen().find(desc="辅助码", where="ime")
+    if n is None:
+        raise Blocked("导入后打 zhen 候选栏没有「形」")
+    d.tap(n.c, 0.8)
+    d.type("q")
+    c = d.cands()
+    check(off is None and row is not None and none is not None, f"选之前有导入行：{off is not None}，之后 {row is not None}，说明 {none is not None}")
+    check(count is not None and kept is not None, f"导入后说明「{count.text if count else None}」，坏文件后「{kept.text if kept else None}」")
+    check("镇" in c[:2] and "真" in c[:2] and "针" not in c, f"打 q 后 {c[:5]}")
+    return f"导入 3 个字，坏文件后还是；q {c[:3]}"

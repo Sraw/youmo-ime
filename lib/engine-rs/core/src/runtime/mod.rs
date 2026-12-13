@@ -109,6 +109,13 @@ pub mod im {
         name == PINYIN || name == SHUANGPIN || keyed(name)
     }
 
+    /// Whether [name]'s keys type 辅助码: pinyin's and 双拼's 26 keys, 14 and 18 keys, a key's letters each; not
+    /// 乱序17 ([scheme], 双拼's), whose keys show finals rather than the letters codes are made of.
+    pub fn takes_aux_code(name: &str, scheme: &str) -> bool {
+        let shuangpin = [SHUANGPIN, SHUANGPIN_KEYS18, SHUANGPIN_KEYS14].contains(&name);
+        (shuangpin && scheme != super::settings::LUAN17) || [PINYIN, PINYIN_KEYS, PINYIN_KEYS18].contains(&name)
+    }
+
     /// Whether 展开候选's bar filters [name]'s candidates: every Chinese one, its tones only where
     /// [filters_by_strokes] (it reads the pinyin typed).
     pub fn filters_candidates(name: &str) -> bool {

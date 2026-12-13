@@ -1878,3 +1878,16 @@
 - **操作**：**外观 → 主题 → 新增主题 → 导入主题文件** 选 `uat-im-key.theme`，点它用上；回测试页点「普通文本」框，看 g 键；点地球键换到英文，再看 g 键。
 - **预期**：拼音下 g 键和旁边的 f、h 一个颜色（Nord 的键色）；换到英文后同一块 26 键上只有 g 是红的。主题只改了样子，g 的长按、角标两边一样。鸿蒙、iOS 上码表名（`@im=wubi`）和各双拼方案（`@im=shuangpin`）也这样选中（Rust `scene_typed`，cargo test）。
 
+
+### ST-370 [P1] 辅助码的三个选项；导入码表后 形 按它筛，坏文件不动原来的
+- **前提**：B0-设置；`uat/fixtures/aux-sample.txt`（三行：`镇=qq`、`真=qw`、`针=zz`）和一个不是文本的文件推到「下载」。
+- **操作**：**通用输入**，看 **拼音** 一段的 **辅助码**；选「导入的码表」，看下面多出的一行；点 **导入辅助码码表** 选 `aux-sample.txt`；回测试页打 zhen 点 **形** 打 q；再回设置导入那个不是文本的文件。
+- **预期**：**辅助码** 默认「关」，选项是 关 / 自然码 / 导入的码表；选「导入的码表」后下面出 **导入辅助码码表**，说明「还没有导入…」。导入后提示「导入了 3 个字（3 个码），0 行读不懂跳过了」，说明变成「已导入 3 个字…」。打 zhen 点 形 打 q 只留「镇」「真」，「针」没了。导入坏文件提示「没有导入：…」，说明还是「已导入 3 个字」。选「关」后候选栏没有 **形**，**首页至少几个单字** 跟着辅助码（开着时显示，在键上划关着、辅助码也关时不显示）。
+- **JVM**：`RustAuxCodeTest`（导入、计数、坏文件留着原来的）；Rust `aux_code` 的 `an_import_into_a_directory_replaces_the_last_and_a_failed_one_leaves_it`、`an_imported_table_is_read_from_the_user_directory_as_an_input_starts`。
+- **设备**：脚本。
+
+### ST-371 [P2] 导入的辅助码码表跟着「备份全部」走：有就换掉手机上的，没有就不动，撤销换回来
+- **前提**：B0-设置。
+- **操作**：导入一个辅助码码表后 **备份全部**；手机上再导入另一个，从刚才的备份恢复，再 **撤销上次恢复**；换一个没导入过码表的手机做的备份恢复。
+- **预期**：恢复的确认框里有「辅助码码表」一行；恢复后用的是备份里的码表，撤销后回到恢复前手机上的；备份里没有码表（0.7.3 以前的，或做备份的手机没导入过）时手机上的码表不动；恢复前手机上没有码表的，撤销后码表也没了。安卓自己的备份里码表只带一份。
+- **JVM**：`PortableRestoreTest.theAuxCodeTableGoesOnceAsItsOwnItemAndABackupWithoutOneLeavesThePhones`（安卓的备份里只带一份、恢复换上、撤销换回、没有码表的备份不动手机上的）；Rust `backup` 的 `the_aux_code_table_replaces_the_phones_and_the_undo_brings_it_back`、`a_backup_without_the_aux_code_table_leaves_the_phones`、`an_aux_code_table_put_on_a_phone_without_one_goes_with_the_undo`、`a_file_is_in_the_backup_once`；设备上不跑。

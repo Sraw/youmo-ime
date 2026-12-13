@@ -305,3 +305,92 @@ fn a_mode_reads_back_its_key() {
     }
     assert_eq!(StrokeMode::of("x"), StrokeMode::Head);
 }
+
+fn aux_table(text: &str) -> Option<Rc<AuxTable>> {
+    Some(Rc::new(AuxTable::parse(text.as_bytes()).unwrap().table))
+}
+
+fn aux_letters(f: &mut StrokeFilter, typed: &str) {
+    typed.split(',').for_each(|k| assert!(f.aux_letter(k.encode_utf16().collect())));
+}
+
+const ZHEN: &str = "镇=jv\n针=jq\n真=hl\n震=yc\n侦=rz\n珍=wr\n";
+
+fn zhen() -> List {
+    List(["真", "真的", "镇", "震", "针", "镇定", "😊", "侦", "珍", "zhen"].iter().map(|&t| (t, None)).collect())
+}
+
+#[test]
+fn an_aux_code_keeps_the_first_characters_whose_code_starts_so_lone_characters_after_the_first() {
+    let (o, n) = (orders(), NoStrokes);
+    let mut f = StrokeFilter::new(Some(&n), &o, LOOK_AHEAD, 2);
+    f.set_aux_table(aux_table(ZHEN));
+    let mut l = zhen();
+    assert!(!f.aux_letter(vec![b'j' as u16]), "no letter before 形");
+    f.toggle_aux();
+    assert!(f.aux_on() && !f.filtering() && f.chose());
+    assert_eq!(f.shown(), "·");
+    aux_letters(&mut f, "j");
+    assert!(f.filtering());
+    assert_eq!(shown(&mut f, &mut l), ["镇", "针", "镇定", "😊"]);
+    assert_eq!(f.shown(), "·j");
+    aux_letters(&mut f, "v");
+    assert_eq!(shown(&mut f, &mut l), ["镇", "镇定", "😊"]);
+    assert!(!f.aux_letter(vec![b'a' as u16]), "past the longest code");
+    assert_eq!(f.aux_hint(&strokes("镇定")), "jv");
+    assert_eq!(f.aux_hint(&strokes("zhen")), "");
+}
+
+#[test]
+fn a_grouped_keys_place_is_any_of_its_letters_and_backspace_takes_a_letter_then_the_code() {
+    let (o, n) = (orders(), NoStrokes);
+    let mut f = StrokeFilter::new(Some(&n), &o, LOOK_AHEAD, 0);
+    f.set_aux_table(aux_table(ZHEN));
+    let mut l = zhen();
+    f.toggle_aux();
+    aux_letters(&mut f, "jk,qw");
+    assert_eq!(shown(&mut f, &mut l), ["针"]);
+    assert_eq!(f.shown(), "·jq");
+    f.erase();
+    assert_eq!(shown(&mut f, &mut l), ["镇", "针", "镇定", "😊"]);
+    f.erase();
+    assert!(f.aux_on() && !f.filtering());
+    f.erase();
+    assert!(!f.aux_on() && !f.chose());
+}
+
+#[test]
+fn an_aux_code_goes_with_strokes_and_the_bars_clear_keeps_it() {
+    let (o, n) = (Orders(HashMap::from([('镇', "pzhhs"), ('针', "phhhs"), ('真', "hszhh")])), NoStrokes);
+    let mut f = StrokeFilter::new(Some(&n), &o, LOOK_AHEAD, 0);
+    f.set_aux_table(aux_table(ZHEN));
+    let mut l = List(vec![("真", None), ("镇", None), ("针", None)]);
+    f.stroke(b'p' as u16);
+    f.toggle_aux();
+    aux_letters(&mut f, "j");
+    assert_eq!(shown(&mut f, &mut l), ["镇", "针"]);
+    assert_eq!(f.shown(), "丿 ·j");
+    f.stroke(b'z' as u16);
+    assert_eq!(shown(&mut f, &mut l), ["镇"]);
+    f.clear_chosen();
+    assert_eq!(shown(&mut f, &mut l), ["镇", "针"]);
+    assert_eq!(f.shown(), "·j");
+    f.toggle_aux();
+    assert!(!f.aux_on() && !f.filtering());
+    f.toggle_aux();
+    f.end();
+    assert!(!f.aux_on());
+}
+
+#[test]
+fn without_a_table_there_is_no_aux_code_and_a_table_gone_ends_it() {
+    let (o, n) = (orders(), NoStrokes);
+    let mut f = StrokeFilter::new(Some(&n), &o, LOOK_AHEAD, 0);
+    f.toggle_aux();
+    assert!(!f.aux_on());
+    f.set_aux_table(aux_table(ZHEN));
+    f.toggle_aux();
+    aux_letters(&mut f, "j");
+    f.set_aux_table(None);
+    assert!(!f.aux_on() && !f.filtering());
+}

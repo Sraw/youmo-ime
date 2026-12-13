@@ -59,6 +59,8 @@ data class EngineSettings(
     val wubi98: Boolean = false,
     /** 符号候选: carried for the Rust engine, which alone lists them. */
     val symbols: Boolean = false,
+    /** 辅助码's table, [AUX_OFF], [AUX_ZIRANMA] or [AUX_IMPORTED]: the Rust engine's to read; this one has no aux codes. */
+    val auxCode: String = AUX_OFF,
 ) {
     /** The table [im] types with now ([InputMethodCatalog.tableOf]): what it learns is filed under this. */
     fun tableOf(im: String): String = InputMethodCatalog.tableOf(im, wubi98)
@@ -95,6 +97,10 @@ data class EngineSettings(
         const val STROKE_MODE = "StrokeMode"
         const val STROKE_HEAD = "Head"
         const val STROKE_PER_CHAR = "PerChar"
+        const val AUX_CODE = "AuxCode"
+        const val AUX_OFF = "Off"
+        const val AUX_ZIRANMA = "Ziranma"
+        const val AUX_IMPORTED = "Imported"
 
         /** 五笔's version, `86` or `98`, one for 五笔 and 五笔拼音. */
         const val WUBI_VERSION = "WubiVersion"

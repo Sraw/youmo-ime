@@ -6,6 +6,7 @@
   { "name": "五笔 98 码表：98wubi-tables", "licence": "Unlicense", "url": "https://github.com/yanhuacuo/98wubi-tables" },
   { "name": "表情列表和关键词：Unicode 的 emoji-test.txt 和 CLDR", "licence": "Unicode-3.0", "url": "https://www.unicode.org/license.txt" },
   { "name": "拆字数据：开放词典《汉语拆字字典》kfcd/chaizi，本项目给部件注音", "licence": "CC-BY-3.0", "url": "https://github.com/kfcd/chaizi" },
+  { "name": "自然码辅助码表：万象拼音 amzxyz/rime_wanxiang 的 ZRM-wanxiang.txt，经 HowcanoeWang/rime-lua-aux-code（MIT）转存，未改动", "licence": "CC-BY-4.0", "url": "https://github.com/amzxyz/rime_wanxiang" },
   { "name": "字卡的笔顺（大陆规范笔顺）：最初取自 cnchar（theajack/cnchar），之后由本项目维护校正", "licence": "MIT, Copyright (c) 2017 - present theajack", "url": "https://github.com/theajack/cnchar/blob/b8397db3e08e88ebbf8acf92b5cbab1a7e4c1550/LICENSE", "text": "cnchar", "only": "ohos" },
   { "name": "字的读音和声调：Unicode 的 Unihan 字库（kMandarin、kHanyuPinlu、kXHC1983、kTGHZ2013、kHanyuPinyin）", "licence": "Unicode-3.0", "url": "https://www.unicode.org/license.txt", "only": "ios" },
   { "name": "字的读音和声调、部首、笔画：Unicode 的 Unihan 字库（kMandarin、kHanyuPinlu、kXHC1983、kTGHZ2013、kHanyuPinyin、kRSUnicode、kTotalStrokes）和部首表 CJKRadicals", "licence": "Unicode-3.0", "url": "https://www.unicode.org/license.txt", "only": "ohos" },

@@ -5,6 +5,7 @@
 #[cfg(panic = "abort")]
 compile_error!("the doors catch panics with catch_unwind: build with panic = \"unwind\"");
 
+mod aux_code_door;
 mod background;
 #[path = "../../backup/door/uniffi.rs"]
 mod backup;
@@ -386,7 +387,7 @@ impl RustEngine {
             return;
         }
         let Some(Unbuilt { mut files, pinyin, made, time, held }) = inner.unbuilt.borrow_mut().take() else { return };
-        let last_settings = held.iter().rev().find_map(|h| if let Held::Settings(s) = h { Some(s) } else { None });
+        let last_settings = held.iter().rev().find_map(|h| if let Held::Settings(s) = h { Some(&**s) } else { None });
         if last_settings.is_some_and(|s| !reads_models(s)) {
             files.unread_small();
         }

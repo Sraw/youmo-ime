@@ -95,6 +95,7 @@ internal object RestoreTexts {
         BackupKind.COMMON_WORDS -> R.string.backup_item_common_words
         BackupKind.RARE_CHARS -> R.string.backup_item_rare_chars
         BackupKind.VOICE_WRITING -> R.string.backup_item_voice_writing
+        BackupKind.AUX_CODE -> R.string.backup_item_aux_code
         BackupKind.QUICK_PHRASE -> R.string.backup_item_quick_phrase
         BackupKind.DICTIONARY -> R.string.backup_item_dictionary
         BackupKind.FCITX_CONFIG -> R.string.backup_item_fcitx_config

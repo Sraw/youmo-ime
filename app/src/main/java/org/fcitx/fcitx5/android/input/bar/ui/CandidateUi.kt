@@ -39,6 +39,16 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
         fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
     }
 
+    // while pinyin is typed on a keyboard with aux codes; lit while one is typed
+    val auxCodeButton = ToolButton(ctx, BarIcons.PREDICTIONS_CLOSE, theme).apply {
+        id = R.id.aux_code_btn
+        visibility = View.GONE
+        contentDescription = ctx.getString(R.string.aux_code_button)
+        setGlyph(ctx.getString(R.string.aux_code_glyph))
+        setOn(false)
+        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+    }
+
     // turned off from here as a character is written
     val handwritingButton = ToolButton(ctx, BarIcons.HANDWRITING, theme).apply {
         id = R.id.candidate_handwriting_btn
@@ -66,9 +76,14 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
             centerVertically()
             before(petRoom)
         })
-        add(dropPredictionsButton, lParams(dp(KawaiiBarComponent.buttonWidthDp(ctx)), dp(KawaiiBarComponent.heightDp(ctx))) {
+        // never shown with ×: 联想 has nothing typed
+        add(auxCodeButton, lParams(dp(KawaiiBarComponent.buttonWidthDp(ctx)), dp(KawaiiBarComponent.heightDp(ctx))) {
             centerVertically()
             before(handwritingButton)
+        })
+        add(dropPredictionsButton, lParams(dp(KawaiiBarComponent.buttonWidthDp(ctx)), dp(KawaiiBarComponent.heightDp(ctx))) {
+            centerVertically()
+            before(auxCodeButton)
         })
         add(horizontalView, lParams {
             centerVertically()

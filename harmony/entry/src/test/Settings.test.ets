@@ -1,5 +1,5 @@
 import {
-  ABBREVIATIONS, addable, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
+  ABBREVIATIONS, addable, AUX_CODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
   PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLES, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, rememberedText, removed, storedAs, STROKE_OFFERS, STROKE_ORDER,
   autoSelectPuts, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
@@ -283,13 +283,14 @@ export default function settingsTest() {
 
     it('通用输入 goes to the engine by the schema\'s keys, each default as docs/settings.md says', 0, () => {
       const defaults = [PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
-        CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS].map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' ');
+        CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, AUX_CODE].map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' ');
       expect(defaults).assertEqual('Prediction=True SpacePicksPrediction=False Emoji=True Symbols=False BuiltInPhrases=True ModelLevel=Auto ' +
-        'CandidateReading=Off Fuzzy/NG_GN=True LatinWords=True Chaizi=True Abbreviations=True StrokeSingles=2 ShuangpinUnpairedSlips=False');
+        'CandidateReading=Off Fuzzy/NG_GN=True LatinWords=True Chaizi=True Abbreviations=True StrokeSingles=2 ShuangpinUnpairedSlips=False ' +
+        'AuxCode=Off');
       const set: Map<string, preferences.ValueType> = new Map([[storedAs(TYPOS), 'False'], [storedAs(MODEL_LEVEL), 'Low'],
-        [storedAs(STROKE_SINGLES), '0'], [storedAs(PREDICTION), 'True'], [FUZZY, '["L_N"]']]);
+        [storedAs(STROKE_SINGLES), '0'], [storedAs(PREDICTION), 'True'], [FUZZY, '["L_N"]'], [storedAs(AUX_CODE), 'Ziranma']]);
       expect(JSON.stringify(settingsOf(set).engineOptions()))
-        .assertEqual('[["Fuzzy/L_N","True"],["ModelLevel","Low"],["Fuzzy/NG_GN","False"],["StrokeSingles","0"]]');
+        .assertEqual('[["Fuzzy/L_N","True"],["ModelLevel","Low"],["Fuzzy/NG_GN","False"],["StrokeSingles","0"],["AuxCode","Ziranma"]]');
     });
 
     it('the_theme_follows_the_system_or_is_the_one_chosen', 0, () => {

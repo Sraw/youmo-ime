@@ -2298,6 +2298,10 @@ The users' text files in `UserDataManager.FOLLOWED` (custom phrases, `commonword
 phone, so a backup from before 0.6.1 (or made before 生僻字屏蔽 was ever turned on) leaves it off. A punctuation
 table is still backed up but none is restored: after the copy `PunctuationMaps.dropEdited` deletes it (this app's
 backups and upstream's alike), since 0.6.1 has no page to edit it and uses the built-in table.
+The imported 辅助码 table (`files/engine/auxcode.txt`) is a `.youmobackup` item of its own on every platform (`auxcode`,
+`engine/auxcode.txt`), so `picked` leaves it (and an import's `.part`) out of `android/engine/`, and Android's own restore takes it by the old rules as an engine file (`oldPath`): a backup with it replaces
+the phone's, one without it leaves the phone's (unlike the files above, no writer's `owns` clears it), and the undo puts back
+what was there or takes the restored one away.
 
 ## Permissions and privacy
 

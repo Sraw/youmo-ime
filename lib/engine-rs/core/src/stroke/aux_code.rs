@@ -1,0 +1,416 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! 辅助码: each character's shape codes, a letter or a few, which 笔画筛选's filter keeps the first character by
+//! once the user has asked for them (形, or `` ` ``). One text format for the table the app carries (自然码, 万象's
+//! `ZRM-wanxiang.txt`) and one the user imports: UTF-8, a line `字=码` each, a character with several codes on as many
+//! lines.
+
+use std::rc::Rc;
+
+/// Which table the codes are read from: the setting `AuxCode`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum AuxScheme {
+    #[default]
+    Off,
+    /// 自然码辅助码, the app's own table.
+    Ziranma,
+    /// The user's, imported into the user directory.
+    Imported,
+}
+
+impl AuxScheme {
+    pub const ALL: [AuxScheme; 3] = [AuxScheme::Off, AuxScheme::Ziranma, AuxScheme::Imported];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            AuxScheme::Off => "Off",
+            AuxScheme::Ziranma => "Ziranma",
+            AuxScheme::Imported => "Imported",
+        }
+    }
+
+    /// Anything unknown is [Off](Self::Off).
+    pub fn of(key: &str) -> Self {
+        Self::ALL.into_iter().find(|s| s.key() == key).unwrap_or_default()
+    }
+}
+
+/// The app's table among the engine's files.
+pub const BUILT_IN: &str = "engine/auxcode.data";
+/// The imported table in the user directory.
+pub const IMPORTED: &str = "auxcode.txt";
+/// The longest code a line may have.
+pub const MOST_LETTERS: usize = 4;
+/// A code's letters kept, 自然码's two: a longer code is its first two, so a third letter typed filters nothing away.
+pub const KEPT_LETTERS: usize = 2;
+/// What an import reads at most: a table of every character in Unicode is under both.
+pub const MOST_BYTES: usize = 8 << 20;
+pub const MOST_LINES: usize = 200_000;
+
+/// Why a table did not read.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AuxError {
+    TooLarge,
+    NotText,
+    /// Not one line of `字=码`.
+    Empty,
+}
+
+/// A table read: how many lines were not `字=码` and were left out.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AuxRead {
+    pub table: AuxTable,
+    pub skipped: usize,
+}
+
+/// Codes by character, sorted, a code its first [KEPT_LETTERS] letters (a–z) in a fixed slot.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AuxTable {
+    entries: Vec<(u32, [u8; KEPT_LETTERS])>,
+    longest: usize,
+}
+
+impl AuxTable {
+    /// [bytes] read as the format says; a BOM, `\r`, blank lines and `#` lines are no lines.
+    pub fn parse(bytes: &[u8]) -> Result<AuxRead, AuxError> {
+        if bytes.len() > MOST_BYTES {
+            return Err(AuxError::TooLarge);
+        }
+        let text = std::str::from_utf8(bytes).map_err(|_| AuxError::NotText)?;
+        let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
+        let (mut entries, mut skipped, mut lines) = (Vec::new(), 0, 0);
+        for line in text.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            lines += 1;
+            if lines > MOST_LINES {
+                return Err(AuxError::TooLarge);
+            }
+            match entry(line) {
+                Some(e) => entries.push(e),
+                None => skipped += 1,
+            }
+        }
+        if entries.is_empty() {
+            return Err(AuxError::Empty);
+        }
+        entries.sort_unstable();
+        entries.dedup();
+        let longest = entries.iter().map(|(_, code)| letters(code).len()).max().unwrap_or(0);
+        Ok(AuxRead { table: AuxTable { entries, longest }, skipped })
+    }
+
+    /// How many characters have codes.
+    pub fn chars(&self) -> usize {
+        let mut n = 0;
+        let mut last = None;
+        for &(c, _) in &self.entries {
+            if last != Some(c) {
+                n += 1;
+                last = Some(c);
+            }
+        }
+        n
+    }
+
+    /// How many codes, all characters'.
+    pub fn codes_count(&self) -> usize {
+        self.entries.len()
+    }
+
+    /// The longest code's letters: how many an aux code typed takes.
+    pub fn longest(&self) -> usize {
+        self.longest
+    }
+
+    /// [c]'s codes, in letter order.
+    pub fn codes(&self, c: u32) -> impl Iterator<Item = &[u8]> {
+        let from = self.entries.partition_point(|&(k, _)| k < c);
+        self.entries[from..].iter().take_while(move |&&(k, _)| k == c).map(|(_, code)| letters(code))
+    }
+
+    /// Whether one of [c]'s codes starts with what was typed, each place any of its letters (a grouped key's).
+    pub fn fits(&self, c: u32, typed: &[Vec<u16>]) -> bool {
+        self.codes(c).any(|code| {
+            code.len() >= typed.len() && code.iter().zip(typed).all(|(&l, keys)| keys.contains(&u16::from(l)))
+        })
+    }
+
+    /// The table as the format writes it: a line each, by character.
+    pub fn normalized(&self) -> String {
+        let mut out = String::with_capacity(self.entries.len() * 8);
+        for &(c, ref code) in &self.entries {
+            let Some(ch) = char::from_u32(c) else { continue };
+            out.push(ch);
+            out.push('=');
+            out.extend(letters(code).iter().map(|&b| b as char));
+            out.push('\n');
+        }
+        out
+    }
+
+    /// [c]'s codes as a candidate's hint shows them, spaces between; empty for none.
+    pub fn hint(&self, c: u32) -> String {
+        let codes: Vec<String> = self.codes(c).map(|code| code.iter().map(|&b| b as char).collect()).collect();
+        codes.join(" ")
+    }
+}
+
+fn letters(code: &[u8; KEPT_LETTERS]) -> &[u8] {
+    let n = code.iter().position(|&b| b == 0).unwrap_or(KEPT_LETTERS);
+    &code[..n]
+}
+
+// `字=码`: one character, 1 to 4 letters
+fn entry(line: &str) -> Option<(u32, [u8; KEPT_LETTERS])> {
+    let (left, right) = line.split_once('=')?;
+    let mut chars = left.trim().chars();
+    let c = chars.next()?;
+    if chars.next().is_some() {
+        return None;
+    }
+    let right = right.trim();
+    if right.is_empty() || right.len() > MOST_LETTERS || !right.bytes().all(|b| b.is_ascii_alphabetic()) {
+        return None;
+    }
+    let mut code = [0u8; KEPT_LETTERS];
+    for (slot, b) in code.iter_mut().zip(right.bytes()) {
+        *slot = b.to_ascii_lowercase();
+    }
+    Some((c as u32, code))
+}
+
+/// What an import did, for its notice: characters and codes kept, lines left out.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AuxImported {
+    pub chars: usize,
+    pub codes: usize,
+    pub skipped: usize,
+}
+
+/// An import's work, the user directory's side left to [write]: the table read, and its text as written.
+pub fn import(bytes: &[u8], write: impl FnOnce(&str) -> std::io::Result<()>) -> Result<AuxImported, ImportError> {
+    let read = AuxTable::parse(bytes).map_err(ImportError::Table)?;
+    write(&read.table.normalized()).map_err(|e| ImportError::Write(e.to_string()))?;
+    Ok(AuxImported { chars: read.table.chars(), codes: read.table.codes_count(), skipped: read.skipped })
+}
+
+/// Why an import failed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ImportError {
+    Table(AuxError),
+    Write(String),
+}
+
+impl ImportError {
+    /// The platforms' word for it: `too_large`, `not_text`, `empty` or `write`.
+    pub fn key(&self) -> &'static str {
+        match self {
+            ImportError::Table(AuxError::TooLarge) => "too_large",
+            ImportError::Table(AuxError::NotText) => "not_text",
+            ImportError::Table(AuxError::Empty) => "empty",
+            ImportError::Write(_) => "write",
+        }
+    }
+}
+
+/// [import] into the user directory [dir]: the table written beside its place and moved over the last one, so a
+/// keyboard reading it meanwhile reads the old or the new whole.
+pub fn import_into(dir: &std::path::Path, bytes: &[u8]) -> Result<AuxImported, ImportError> {
+    use std::io::Write;
+    use std::sync::atomic::{AtomicU32, Ordering};
+    // two imports at once (a double tap) each write their own part
+    static PARTS: AtomicU32 = AtomicU32::new(0);
+    import(bytes, |text| {
+        std::fs::create_dir_all(dir)?;
+        let pid = std::process::id();
+        // a process killed between writing and moving leaves its part; this process's own may be a double tap's
+        let theirs = |name: &str| {
+            name.strip_prefix(IMPORTED)
+                .and_then(|n| n.strip_prefix('.'))
+                .and_then(|n| n.strip_suffix(".part"))
+                .is_some_and(|n| n.split('.').next() != Some(pid.to_string().as_str()))
+        };
+        for e in std::fs::read_dir(dir)?.flatten() {
+            if e.file_name().to_str().is_some_and(theirs) {
+                let _ = std::fs::remove_file(e.path());
+            }
+        }
+        let part = dir.join(format!("{IMPORTED}.{pid}.{}.part", PARTS.fetch_add(1, Ordering::Relaxed)));
+        let written = std::fs::File::create(&part).and_then(|mut f| {
+            f.write_all(text.as_bytes())?;
+            // synced before the rename, else a power cut can leave the new name on an empty file
+            f.sync_all()
+        });
+        let moved = written.and_then(|()| std::fs::rename(&part, dir.join(IMPORTED)));
+        if moved.is_err() {
+            let _ = std::fs::remove_file(&part);
+        } else if let Ok(d) = std::fs::File::open(dir) {
+            // the rename itself kept through a power cut; a platform that cannot open a directory goes without
+            let _ = d.sync_all();
+        }
+        moved
+    })
+}
+
+/// How many characters the table imported into [dir] has, 0 for none (or one that does not read).
+pub fn imported_chars(dir: &std::path::Path) -> usize {
+    std::fs::read(dir.join(IMPORTED)).ok().and_then(|b| AuxTable::parse(&b).ok()).map_or(0, |r| r.table.chars())
+}
+
+/// The imported table, read again where it changed (its length and time): None where there is none or it does not
+/// read.
+#[derive(Default)]
+pub struct AuxFile {
+    seen: Option<(u64, i64)>,
+    table: Option<Rc<AuxTable>>,
+}
+
+impl AuxFile {
+    /// The table as the file is now: [stat] its length and time (None: none there), [read] its bytes.
+    pub fn now(
+        &mut self,
+        stat: impl FnOnce() -> Option<(u64, i64)>,
+        read: impl FnOnce() -> Option<Vec<u8>>,
+    ) -> Option<Rc<AuxTable>> {
+        let now = stat();
+        if now != self.seen {
+            self.seen = now;
+            self.table = now.and_then(|_| read()).and_then(|b| AuxTable::parse(&b).ok()).map(|r| Rc::new(r.table));
+        }
+        self.table.clone()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn table(text: &str) -> AuxRead {
+        AuxTable::parse(text.as_bytes()).unwrap()
+    }
+
+    fn keys(s: &str) -> Vec<Vec<u16>> {
+        s.split(',').map(|k| k.encode_utf16().collect()).collect()
+    }
+
+    #[test]
+    fn lines_read_with_a_bom_returns_comments_and_several_codes_a_character() {
+        let r = table("\u{FEFF}镇=jv\r\n# 注释\n\n行=xd\n行=XI\n行=xd\n𠼞=hy\n");
+        assert_eq!((r.table.chars(), r.table.codes_count(), r.skipped), (3, 4, 0));
+        assert_eq!(r.table.codes('行' as u32).collect::<Vec<_>>(), vec![b"xd".as_slice(), b"xi".as_slice()]);
+        assert_eq!(r.table.hint('行' as u32), "xd xi");
+        assert_eq!(r.table.hint('𠼞' as u32), "hy");
+        assert_eq!(r.table.hint('无' as u32), "");
+        assert_eq!(r.table.longest(), 2);
+    }
+
+    #[test]
+    fn a_line_not_one_character_and_one_to_four_letters_is_left_out_and_counted() {
+        let r = table("镇=jv\n镇镇=jv\n=jv\n镇=\n镇=j1\n镇=abcde\n镇 jv\n 啊 = ka \n");
+        assert_eq!((r.table.chars(), r.skipped), (2, 6));
+        assert!(r.table.fits('啊' as u32, &keys("k,a")));
+    }
+
+    #[test]
+    fn a_code_past_two_letters_is_its_first_two_so_a_third_letter_filters_nothing_away() {
+        let r = table("圕=ugr\n圕=ug\n镇=jvab\n");
+        assert_eq!((r.table.chars(), r.table.codes_count(), r.skipped), (2, 2, 0));
+        assert_eq!(r.table.longest(), 2);
+        assert_eq!(r.table.hint('圕' as u32), "ug");
+        assert!(r.table.fits('镇' as u32, &keys("j,v")));
+        assert_eq!(r.table.normalized(), "圕=ug\n镇=jv\n");
+    }
+
+    #[test]
+    fn nothing_readable_too_large_or_not_text_fails() {
+        assert_eq!(AuxTable::parse(b"# only\nno line\n"), Err(AuxError::Empty));
+        assert_eq!(AuxTable::parse(&[0xFF, 0xFE, 0x00]), Err(AuxError::NotText));
+        assert_eq!(AuxTable::parse(&vec![b'a'; MOST_BYTES + 1]), Err(AuxError::TooLarge));
+        let many = "a=b\n".repeat(MOST_LINES + 1);
+        assert_eq!(AuxTable::parse(many.as_bytes()), Err(AuxError::TooLarge));
+    }
+
+    #[test]
+    fn a_code_fits_by_its_start_each_place_any_letter_of_a_key() {
+        let t = table("镇=jv\n针=jq\n真=hl\n").table;
+        assert!(t.fits('镇' as u32, &[]));
+        assert!(t.fits('镇' as u32, &keys("j")));
+        assert!(t.fits('镇' as u32, &keys("j,v")));
+        assert!(!t.fits('针' as u32, &keys("j,v")));
+        assert!(!t.fits('镇' as u32, &keys("j,v,a")));
+        assert!(t.fits('真' as u32, &keys("gh,kl")));
+        assert!(!t.fits('无' as u32, &keys("j")));
+    }
+
+    #[test]
+    fn written_out_sorted_and_read_back_the_same() {
+        let r = table("行=xi\n镇=jv\n行=xd\n");
+        let text = r.table.normalized();
+        assert_eq!(text, "行=xd\n行=xi\n镇=jv\n");
+        assert_eq!(table(&text).table, r.table);
+    }
+
+    #[test]
+    fn an_import_writes_the_table_as_read_and_tells_what_it_kept() {
+        let mut written = String::new();
+        let done = import("镇=jv\nbad\n行=xd\n行=xi\n".as_bytes(), |t| {
+            written = t.to_string();
+            Ok(())
+        });
+        assert_eq!(done, Ok(AuxImported { chars: 2, codes: 3, skipped: 1 }));
+        assert_eq!(written, "行=xd\n行=xi\n镇=jv\n");
+        let failed = import(b"bad\n", |_| panic!("nothing to write"));
+        assert_eq!(failed, Err(ImportError::Table(AuxError::Empty)));
+    }
+
+    #[test]
+    fn an_import_into_a_directory_replaces_the_last_and_a_failed_one_leaves_it() {
+        let dir = std::env::temp_dir().join(format!("youmo-aux-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(imported_chars(&dir), 0);
+        assert_eq!(import_into(&dir, "镇=jv\n".as_bytes()).map(|i| i.chars), Ok(1));
+        assert_eq!(import_into(&dir, "镇=jv\n行=xd\n".as_bytes()).map(|i| i.chars), Ok(2));
+        let failed = import_into(&dir, b"\xFF");
+        assert_eq!(failed.map_err(|e| e.key()), Err("not_text"));
+        assert_eq!(imported_chars(&dir), 2);
+        let parts = |dir: &std::path::Path| {
+            std::fs::read_dir(dir)
+                .unwrap()
+                .filter(|e| e.as_ref().unwrap().path().to_string_lossy().ends_with(".part"))
+                .count()
+        };
+        assert_eq!(parts(&dir), 0);
+        // a killed process's part goes at the next import
+        std::fs::write(dir.join(format!("{IMPORTED}.1.0.part")), "half").unwrap();
+        assert_eq!(import_into(&dir, "镇=jv\n".as_bytes()).map(|i| i.chars), Ok(1));
+        assert_eq!(parts(&dir), 0);
+        std::fs::remove_dir_all(&dir).unwrap();
+        // the move fails onto a directory in the table's place: the write fails and leaves no part
+        std::fs::create_dir_all(dir.join(IMPORTED).join("x")).unwrap();
+        assert_eq!(import_into(&dir, "镇=jv\n".as_bytes()).map_err(|e| e.key()), Err("write"));
+        assert_eq!(parts(&dir), 0, "a failed import leaves no part behind");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_file_is_read_again_only_when_it_changed() {
+        let mut f = AuxFile::default();
+        let reads = std::cell::Cell::new(0);
+        let read = |text: &'static str| {
+            reads.set(reads.get() + 1);
+            Some(text.as_bytes().to_vec())
+        };
+        let first = f.now(|| Some((6, 1)), || read("镇=jv\n")).unwrap();
+        let again = f.now(|| Some((6, 1)), || read("x")).unwrap();
+        assert!(Rc::ptr_eq(&first, &again) && reads.get() == 1);
+        let changed = f.now(|| Some((6, 2)), || read("针=jq\n")).unwrap();
+        assert!(changed.fits('针' as u32, &keys("j")) && reads.get() == 2);
+        assert!(f.now(|| None, || read("x")).is_none());
+        assert_eq!(AuxScheme::of("Ziranma"), AuxScheme::Ziranma);
+        assert_eq!(AuxScheme::of("nope"), AuxScheme::Off);
+    }
+}

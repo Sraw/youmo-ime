@@ -43,7 +43,7 @@ const BACKUP_TEMPS: string[] = [BACKUP_OUT, `${BACKUP_OUT}.part`, `${BACKUP_OUT}
 export const MAX_FILE = 2 * 1024 * 1024 * 1024;
 const RESTORES: BackupKind[] = [BackupKind.Settings, BackupKind.InputMethods, BackupKind.Learning, BackupKind.EnglishBlocked, BackupKind.CustomPhrase,
   BackupKind.CommonWords, BackupKind.RareChars, BackupKind.QuickPhrase, BackupKind.Dictionary, BackupKind.FcitxConfig, BackupKind.Theme, BackupKind.Layout,
-  BackupKind.Favorites, BackupKind.VoiceWriting];
+  BackupKind.Favorites, BackupKind.VoiceWriting, BackupKind.AuxCode];
 
 // a backup read, to be confirmed
 export interface ReadBackup {

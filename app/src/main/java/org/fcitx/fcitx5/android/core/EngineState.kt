@@ -34,8 +34,11 @@ object EngineState {
     internal val syllablesState = MutableStateFlow(SyllableState())
     val syllables: StateFlow<SyllableState> = syllablesState
 
-    /** 展开候选's bar as the engine has it: something [typing] to filter (not 联想), [singles] lone characters only listed. */
-    data class FilterState(val typing: Boolean = false, val singles: Boolean = false)
+    /**
+     * 展开候选's bar as the engine has it: something [typing] to filter (not 联想), [singles] lone characters only listed;
+     * the candidate bar's 形 shown ([auxOffered]) and lit ([auxOn]).
+     */
+    data class FilterState(val typing: Boolean = false, val singles: Boolean = false, val auxOffered: Boolean = false, val auxOn: Boolean = false)
 
     internal val filterState = MutableStateFlow(FilterState())
     val filter: StateFlow<FilterState> = filterState

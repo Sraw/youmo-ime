@@ -7,7 +7,11 @@ package org.fcitx.fcitx5.android.input.bar.ui
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -206,6 +210,42 @@ class ToolButton(context: Context) : CustomGestureView(context) {
         iconRes = icon
     }
 
+    /** A character for a button no icon pack has a picture of, tinted as the icons are. */
+    fun setGlyph(text: String) {
+        shown = null
+        drawn = null
+        iconRes = 0
+        image.setImageDrawable(Glyph(text))
+    }
+
+    @VisibleForTesting
+    internal class Glyph(val text: String) : Drawable() {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+
+        override fun draw(canvas: Canvas) {
+            val b = bounds
+            paint.textSize = b.height() * GLYPH_SCALE
+            canvas.drawText(text, b.exactCenterX(), b.exactCenterY() - (paint.descent() + paint.ascent()) / 2, paint)
+        }
+
+        // ImageView's tint reaches a drawable only through this
+        override fun setTintList(tint: ColorStateList?) {
+            paint.color = tint?.getColorForState(state, tint.defaultColor) ?: Color.BLACK
+            invalidateSelf()
+        }
+
+        override fun setAlpha(alpha: Int) {
+            paint.alpha = alpha
+        }
+
+        override fun setColorFilter(colorFilter: ColorFilter?) {
+            paint.colorFilter = colorFilter
+        }
+
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity() = PixelFormat.TRANSLUCENT
+    }
+
     /** 0 for a theme's. The ImageView, given the drawable, has none. */
     @get:VisibleForTesting
     @DrawableRes
@@ -253,6 +293,9 @@ class ToolButton(context: Context) : CustomGestureView(context) {
 
     companion object {
         private const val DEFAULT_ICON_DP = 24
+
+        // a CJK character's ink fills about this much of its em, as an icon fills its box
+        private const val GLYPH_SCALE = 0.85f
 
         /** Material's disabled content */
         const val UNAVAILABLE_ALPHA = 0.38f

@@ -4,7 +4,7 @@ use crate::checks::{PACK_LAYOUTS, THEME_FILES, THEME_XML, theme_of};
 use crate::data::{self, Favorite, InputMethods};
 use crate::disk;
 use crate::inspect::{Caps, Platform, Roots, SkipReason};
-use crate::items::{Dst, How, ItemKind, RootId, classify, entry_fits, never_restored, replaced};
+use crate::items::{AUX_CODE, Dst, How, ItemKind, RootId, classify, entry_fits, never_restored, replaced};
 use crate::limits::{LEARNING, item_cap};
 use crate::manifest::{AppInfo, FORMAT, Item, Manifest, sha256};
 use crate::paths::{ID_BYTES, Names, to_id, to_nfc, valid_id};
@@ -309,6 +309,9 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
             // none is no item, not an empty directory: whether that empties the next phone's is for `owns` to say
             w.add(kind, Item { path, ..Item::default() }, files)?;
         }
+    }
+    if let Some(at) = kept_at(roots, ItemKind::AuxCode, AUX_CODE) {
+        w.file(ItemKind::AuxCode, AUX_CODE, at)?;
     }
     let dictionaries = "data/pinyin/dictionaries/";
     let dir = roots.root(RootId::HostData).path.join(&dictionaries["data/".len()..]);

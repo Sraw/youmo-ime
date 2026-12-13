@@ -25,9 +25,11 @@ import org.fcitx.fcitx5.android.engine.learn.control.WordKind
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.candidates.expanded.ExpandedCandidateLayout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -269,6 +271,32 @@ class FilterBarUatTest {
         val text = KeyboardHarness.all(rv).filterIsInstance<TextView>().first { h.shown(it) && it.text.toString() == word }
         return generateSequence(text as View) { it.parent as? View }.first { it.hasOnClickListeners() }
     }
+
+    // 形 on the candidate bar: shown and lit as the engine answers, a tap the host's own key
+    @Test
+    @Uat("PY-340")
+    fun theAuxCodeButtonIsShownAndLitAsTheEngineSaysAndATapIsTheHostsKey() {
+        start()
+        typed("zhen")
+        candidates("真", "镇", "针")
+        val button = { h.inputView.findViewById<ToolButton>(R.id.aux_code_btn) }
+        answered()
+        assertFalse(h.shown(button()))
+        EngineState.filterState.value = EngineState.FilterState(typing = true, auxOffered = true)
+        h.idle()
+        assertTrue(h.shown(button()))
+        assertFalse(button().checked())
+        assertEquals(h.service.getString(R.string.aux_code_button), button().contentDescription)
+        h.api.calls.clear()
+        button().performClick()
+        h.idle()
+        assertTrue(h.api.calls.any { "up=false" in it && "sym=${UNICODE + Keyboard.FILTER_AUX}," in it })
+        EngineState.filterState.value = EngineState.FilterState(typing = true, auxOffered = true, auxOn = true)
+        h.idle()
+        assertTrue(button().checked())
+    }
+
+    private fun ToolButton.checked() = createAccessibilityNodeInfo().isChecked
 
     private companion object {
         val FILTER_KEYS = listOf(R.string.a11y_filter_singles_off, R.string.a11y_filter_singles_on, R.string.a11y_filter_tones, R.string.a11y_filter_strokes, R.string.a11y_filter_clear)

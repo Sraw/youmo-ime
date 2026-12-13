@@ -56,6 +56,9 @@ final class Typing {
         var addPhrase = false
         /// 展开候选's bar: lone characters only listed, as the engine has it.
         var singlesOnly = false
+        /// The bar's 形: shown, and lit while an aux code is typed.
+        var auxCodeOffered = false
+        var auxCodeOn = false
 
         static let empty = Shown()
 
@@ -89,6 +92,8 @@ final class Typing {
             quick = r.quickPhrase
             addPhrase = r.addPhrase
             singlesOnly = r.singlesOnly
+            auxCodeOffered = r.auxCodeOffered
+            auxCodeOn = r.auxCodeOn
         }
     }
 
