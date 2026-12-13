@@ -62,7 +62,8 @@ class WordHintTest {
     @Uat("TB-87")
     fun itComesInHiddenBeforeTheDividerOnABarArrangedBefore() {
         val old = ToolbarConfig.parse("undo,|,hide")
-        assertEquals(Item.Button(WordHintButton, false), old.items[old.items.indexOf(Item.Divider) - 1])
+        // the cursor arrows came after it
+        assertEquals(Item.Button(WordHintButton, false), old.items[old.items.indexOf(Item.Divider) - 3])
         assertTrue(Item.Button(WordHintButton, false) in ToolbarConfig.DEFAULT.items)
     }
 

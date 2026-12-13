@@ -20,6 +20,8 @@ quick_input
 handwriting
 word_hint
 number_row
+cursor_left
+cursor_right
 fcitx-chttrans-active
 fcitx-chttrans-inactive
 fcitx-punc-active

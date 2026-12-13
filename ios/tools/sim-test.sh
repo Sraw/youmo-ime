@@ -19,7 +19,7 @@
 #                                                    testSpaceSlides, testBackspaceSwipes, testEditMenu, testKeySwipes, testStrokeFilter, testOverlappingTaps, testGlide, testEdgeKeysAnswerAtOnce,
 #                                                    testEnglishWebSent, testFieldNews, testClipboard, testClipboardPrivate, testClipboardFull, testClipboardRoom, testClipboardHuge, testQuickInput,
 #                                                    testPanelPages, testWordCard, testStrokePage, testCalculation, testUnicode, testUserKeyLists, testPairs, testAddresses, testNineLetters,
-#                                                    testTextEditing, testHabitsButtons, testFirstShowLoop, testPickerLoop, units (the unit tests)
+#                                                    testTextEditing, testCursorArrows, testHabitsButtons, testFirstShowLoop, testPickerLoop, units (the unit tests)
 # SIM_NAME: the simulator, made if missing (default youmo-ios-test); another name for a run beside another worktree's.
 # UNIT=1: the unit tests too, in the same boot (always with all).
 # CONFIGURATION: the build tested, as given to build.sh (default Debug; Release for memory to compare).

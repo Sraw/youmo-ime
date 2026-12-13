@@ -57,7 +57,8 @@ class ToolbarConfigTest {
         // a bar the user set before 0.6.1: it comes in hidden, before the divider
         val old = ToolbarConfig.parse("undo,|,emoji,voice,hide")
         val divider = old.items.indexOf(Item.Divider)
-        assertEquals(listOf(Item.Button(Handwriting, false), Item.Button(ToolbarButton.WordHint, false)), old.items.subList(divider - 2, divider))
+        val later = listOf(Handwriting, ToolbarButton.WordHint, ToolbarButton.CursorLeft, ToolbarButton.CursorRight)
+        assertEquals(later.map { Item.Button(it, false) }, old.items.subList(divider - later.size, divider))
     }
 
     // the toolbar with nothing to show here: the menu key is ⋯ itself
@@ -221,6 +222,20 @@ class ToolbarConfigTest {
         val ticked = ToolbarConfig.parse("undo,redo,cursor_move,clipboard,quick_input,|,emoji,voice,hide")
         assertEquals(listOf(Undo, Redo, CursorMove, Clipboard, ToolbarButton.QuickPhrase, More), ticked.layout(everything).toolbar)
         assertEquals(ToolbarButton.QuickPhrase, ToolbarButton.ofKey("quick_input"))
+    }
+
+    @Test
+    fun theCursorArrowsAreNotOnTheBarTillTicked() {
+        val arrows = listOf(ToolbarButton.CursorLeft, ToolbarButton.CursorRight)
+        for (raw in listOf("", "undo,redo,cursor_move,clipboard,quick_input,|,emoji,handwriting,voice,hide")) {
+            val config = ToolbarConfig.parse(raw)
+            assertEquals(raw, arrows.map { Item.Button(it, false) }, config.items.filter { it is Item.Button && it.button in arrows })
+            assertTrue(raw, config.layout(everything).toolbar.none { it in arrows })
+        }
+        val ticked = ToolbarConfig.parse("cursor_left,cursor_right,undo,|,hide")
+        assertEquals(listOf(ToolbarButton.CursorLeft, ToolbarButton.CursorRight, Undo, More), ticked.layout(everything).toolbar)
+        assertEquals("cursor_left,cursor_right", arrows.joinToString(",") { it.key })
+        assertEquals(listOf("cursor-left", "cursor-right"), arrows.map { BarIcons.of(it).name })
     }
 
     @Test

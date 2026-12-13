@@ -37,7 +37,7 @@ object Icons {
         "toolbar-expand", "toolbar-collapse", "trad-simp-off", "more", "floating", "one-handed", "habits-off", "clear-recent",
         "theme", "input-method-settings", "handwriting", "candidates-expand", "candidates-collapse", "predictions-close",
         "floating-dock", "floating-resize", "one-handed-exit", "touch-keyboard", "candidates-prev", "candidates-next",
-        "clipboard-search", "word-hint", "word-hint-off", "number-row",
+        "clipboard-search", "word-hint", "word-hint-off", "number-row", "cursor-left", "cursor-right",
     )
 
     /** The status panel's own (§2.8): its cells the bar has no button of, the engine's toggles on and off, its gear. */
@@ -70,7 +70,9 @@ object Icons {
         "content-copy" to Ink(2.0, 1.0, 21.0, 23.0),
         "content-cut" to Ink(2.0, 2.0, 22.0, 22.0),
         "content-paste" to Ink(3.0, 0.0, 21.0, 22.0),
+        "cursor-left" to Ink(3.0, 5.0, 19.0, 19.0),
         "cursor-move" to Ink(3.0, 3.0, 21.0, 21.0),
+        "cursor-right" to Ink(5.0, 5.0, 21.0, 19.0),
         "delete-sweep" to Ink(2.0, 4.0, 22.0, 20.0),
         "done" to Ink(3.4, 5.6, 21.0, 19.0),
         "emoji" to Ink(2.0, 2.0, 22.0, 22.0),
