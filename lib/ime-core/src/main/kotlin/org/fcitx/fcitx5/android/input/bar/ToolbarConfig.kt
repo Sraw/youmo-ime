@@ -48,7 +48,10 @@ enum class ToolbarButton(val key: String) {
 
     /** One character, held to repeat, as the editing panel's arrows. */
     CursorLeft("cursor_left"),
-    CursorRight("cursor_right");
+    CursorRight("cursor_right"),
+    /** 按键音 and 振动: the settings page's switches (sound_on_keypress, haptic_on_keypress), lit unless 禁用. */
+    KeySound("key_sound"),
+    Vibration("vibration");
 
     companion object {
         fun ofKey(key: String) = entries.firstOrNull { it.key == key }
@@ -176,6 +179,7 @@ data class ToolbarConfig(val items: List<Item>) {
                     ToolbarButton.QuickPhrase, ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits,
                     ToolbarButton.ClearRecent, ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.Keyboard, ToolbarButton.WordHint,
                     ToolbarButton.CursorLeft, ToolbarButton.CursorRight,
+                    ToolbarButton.KeySound, ToolbarButton.Vibration,
                 ).map { Item.Button(it, false) } +
                 Item.Divider +
                 listOf(ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Voice, ToolbarButton.Hide).map { Item.Button(it, true) }

@@ -19,6 +19,8 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             ToolbarButton.FullWidth -> if (on) R.string.status_full_width else R.string.status_half_width
             ToolbarButton.Punctuation -> if (on) R.string.status_punctuation_chinese else R.string.status_punctuation_english
             ToolbarButton.WordHint -> if (on) R.string.word_hint_on else R.string.word_hint_off
+            ToolbarButton.KeySound -> if (on) R.string.key_sound_on else R.string.key_sound_off
+            ToolbarButton.Vibration -> if (on) R.string.vibration_on else R.string.vibration_off
             else -> label(button)
         }
 
@@ -48,6 +50,8 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             ToolbarButton.NumberRow -> R.string.toolbar_number_row
             ToolbarButton.CursorLeft -> R.string.move_cursor_left
             ToolbarButton.CursorRight -> R.string.move_cursor_right
+            ToolbarButton.KeySound -> R.string.toolbar_key_sound
+            ToolbarButton.Vibration -> R.string.toolbar_vibration
         }
 
         @Suppress("CyclomaticComplexMethod")
@@ -96,6 +100,10 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             BarIcons.Fallback.NumberPad -> R.drawable.ic_number_pad
             BarIcons.Fallback.CursorLeft -> R.drawable.ic_cursor_left
             BarIcons.Fallback.CursorRight -> R.drawable.ic_cursor_right
+            BarIcons.Fallback.VolumeUp -> R.drawable.ic_baseline_volume_up_24
+            BarIcons.Fallback.VolumeOff -> R.drawable.ic_baseline_volume_off_24
+            BarIcons.Fallback.Vibration -> R.drawable.ic_baseline_vibration_24
+            BarIcons.Fallback.VibrationOff -> R.drawable.ic_vibration_off
         }
     }
 }

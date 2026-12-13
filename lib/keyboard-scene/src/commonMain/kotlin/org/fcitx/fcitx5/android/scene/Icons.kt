@@ -37,7 +37,8 @@ object Icons {
         "toolbar-expand", "toolbar-collapse", "trad-simp-off", "more", "floating", "one-handed", "habits-off", "clear-recent",
         "theme", "input-method-settings", "handwriting", "candidates-expand", "candidates-collapse", "predictions-close",
         "floating-dock", "floating-resize", "one-handed-exit", "touch-keyboard", "candidates-prev", "candidates-next",
-        "clipboard-search", "word-hint", "word-hint-off", "number-row", "cursor-left", "cursor-right",
+        "clipboard-search", "word-hint", "word-hint-off", "number-row", "cursor-left", "cursor-right", "key-sound", "key-sound-off", "vibration",
+        "vibration-off",
     )
 
     /** The status panel's own (§2.8): its cells the bar has no button of, the engine's toggles on and off, its gear. */
@@ -97,6 +98,10 @@ object Icons {
         "next" to Ink(1.0, 6.0, 22.0, 18.0),
         "number-pad" to Ink(6.1, 3.0, 17.9, 21.0),
         "number-row" to Ink(6.1, 3.0, 17.9, 21.0),
+        "key-sound" to Ink(3.0, 3.23, 21.0, 20.77),
+        "key-sound-off" to Ink(3.0, 3.0, 21.0, 21.0),
+        "vibration" to Ink(0.0, 3.0, 24.0, 21.0),
+        "vibration-off" to Ink(2.0, 2.0, 22.0, 22.5),
         "one-handed" to Ink(1.0, 0.0, 23.0, 24.0),
         "one-handed-exit" to Ink(3.0, 3.0, 21.0, 21.0),
         "prediction" to Ink(4.5, 2.0, 19.5, 22.0),

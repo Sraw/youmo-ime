@@ -15,6 +15,9 @@ final class Toolbar: UIView {
         }
     }
     static let more = "more", menu = "menu"
+    static func feedbackSaid(_ key: String, on: Bool) -> String {
+        (key == "key_sound" ? "按键音" : "振动") + (on ? "：开" : "：关")
+    }
     // KawaiiBarComponent.MIN_TOUCH_DP
     private static let button: CGFloat = 44
 
@@ -71,7 +74,9 @@ final class Toolbar: UIView {
         let works = Self.names.keys.filter { offered($0, toggles) }.sorted()
         let wordHint = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)["EnglishSuggest"] != "False"
         let habits = Shared.useHabits
-        let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits)"
+        let feedback = ["key_sound", "vibration"].map { ($0, KeyboardPanels.feedbackOn($0)) }
+        let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits)" +
+            feedback.map { ",\($0.0)=\($0.1)" }.joined()
         let s = barSlots(stored: stored, works: works, row: Int32(bounds.width), preferred: Int32(Self.button))
         let open = fold.open(moreOnly: s.moreOnly)
         let cell = CGFloat(s.cell)
@@ -90,10 +95,12 @@ final class Toolbar: UIView {
         for (b, x) in placed {
             let v = gone.removeValue(forKey: b.key) ?? made(b.key)
             let toggle = toggles.first { $0.key == b.key }
-            let icon = b.key == "word_hint" ? barIcon(key: b.key, on: wordHint) : toggle?.icon ?? b.icon
+            let on = b.key == "word_hint" ? wordHint : feedback.first { $0.0 == b.key }?.1
+            let icon = on.map { barIcon(key: b.key, on: $0) } ?? toggle?.icon ?? b.icon
             v.setImage(PanelIcon.named(icon), for: .normal)
             if let toggle { v.accessibilityLabel = Self.said(toggle) }
             if b.key == "word_hint" { v.accessibilityLabel = wordHint ? "单词提示：开" : "单词提示：关" }
+            if let on, b.key != "word_hint" { v.accessibilityLabel = Self.feedbackSaid(b.key, on: on) }
             // habits off is lit, as Android's: the keyboard is not as the user left it
             if b.key == "habits" { v.accessibilityLabel = habits ? "不用我的输入习惯" : "恢复我的输入习惯" }
             v.tintColor = b.key == "habits" && !habits ? look.accent : look.quiet

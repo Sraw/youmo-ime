@@ -57,7 +57,7 @@ class ToolbarConfigTest {
         // a bar the user set before 0.6.1: it comes in hidden, before the divider
         val old = ToolbarConfig.parse("undo,|,emoji,voice,hide")
         val divider = old.items.indexOf(Item.Divider)
-        val later = listOf(Handwriting, ToolbarButton.WordHint, ToolbarButton.CursorLeft, ToolbarButton.CursorRight)
+        val later = listOf(Handwriting, ToolbarButton.WordHint, ToolbarButton.CursorLeft, ToolbarButton.CursorRight, ToolbarButton.KeySound, ToolbarButton.Vibration)
         assertEquals(later.map { Item.Button(it, false) }, old.items.subList(divider - later.size, divider))
     }
 

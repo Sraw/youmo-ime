@@ -192,6 +192,9 @@ object RustBarRules {
     /** [WordHint.offered]. */
     fun wordHintOffered(im: String, capabilities: Long): Boolean = KeyPolicyDoor.ask(46) { text(im).number(capabilities) }?.flag() == true
 
+    /** 按键音's or 振动's mode (InputFeedbackMode's name) a toolbar tap sets; [mode] kept where the library did not load. */
+    fun feedbackFlipped(mode: String): String = KeyPolicyDoor.ask(48) { text(mode) }?.text() ?: mode
+
     /** [ToolbarConfig.Layout.slots]; the buttons squeezed side by side where the library did not load. */
     fun slots(layout: ToolbarConfig.Layout, rowPx: Int, preferredPx: Int, reserved: Int = 0): ToolbarConfig.Slots = KeyPolicyDoor.ask(47) {
         buttons(layout.toolbar).buttons(layout.pinned).number(rowPx).number(preferredPx).number(reserved)

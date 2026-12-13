@@ -293,6 +293,13 @@ class RustBarTest {
         assertEquals("$im $capabilities", WordHint.offered(im, capabilities), RustBarRules.wordHintOffered(im, capabilities))
     }
 
+    @Test
+    fun soundAndVibrationGoOffFromAnyOnAndBackOnAsEnabled() {
+        assertEquals("Disabled", RustBarRules.feedbackFlipped("FollowingSystem"))
+        assertEquals("Disabled", RustBarRules.feedbackFlipped("Enabled"))
+        assertEquals("Enabled", RustBarRules.feedbackFlipped("Disabled"))
+    }
+
     private companion object {
         const val RUNS = 4000
         val LETTERS = listOf("你", "好", "a", "W", "😀", "é", "，")

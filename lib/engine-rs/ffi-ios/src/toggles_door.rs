@@ -58,3 +58,9 @@ pub fn bar_icon(key: String, on: bool) -> String {
     let button = Button::ALL.into_iter().find(|b| b.key() == key);
     button.map_or(String::new(), |b| bar_icons::toggled(b, on).name.into())
 }
+
+/// 按键音's or 振动's stored mode a bar tap sets (`toolbar::feedback_flipped`).
+#[uniffi::export]
+pub fn feedback_flipped(mode: String) -> String {
+    youmo_board::toolbar::feedback_flipped(&mode).into()
+}

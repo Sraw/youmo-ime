@@ -41,10 +41,13 @@ pub enum Button {
     /// One character, held to repeat, as the editing panel's arrows.
     CursorLeft,
     CursorRight,
+    /// 按键音 and 振动: the settings page's switches (`sound_on_keypress`, `haptic_on_keypress`), lit unless 禁用.
+    KeySound,
+    Vibration,
 }
 
 impl Button {
-    pub const ALL: [Self; 24] = [
+    pub const ALL: [Self; 26] = [
         Self::Undo,
         Self::Redo,
         Self::CursorMove,
@@ -69,6 +72,8 @@ impl Button {
         Self::NumberRow,
         Self::CursorLeft,
         Self::CursorRight,
+        Self::KeySound,
+        Self::Vibration,
     ];
 
     /// Stored: never rename one.
@@ -98,6 +103,8 @@ impl Button {
             Self::NumberRow => "number_row",
             Self::CursorLeft => "cursor_left",
             Self::CursorRight => "cursor_right",
+            Self::KeySound => "key_sound",
+            Self::Vibration => "vibration",
         }
     }
 
@@ -147,6 +154,8 @@ impl Default for ToolbarConfig {
             WordHint,
             CursorLeft,
             CursorRight,
+            KeySound,
+            Vibration,
         ];
         Self {
             toolbar: [items(true, &[Undo, Redo, CursorMove, Clipboard]), items(false, &hidden)].concat(),
@@ -222,6 +231,19 @@ impl ToolbarConfig {
 
 /// Whether a user-arranged `raw` predates 手写 on the list: 0.6.0's (none in it), or with `first_look` the first test
 /// build's (unticked before the divider). One the user moved or unticked since stays so.
+/// 按键音 and 振动 (`sound_on_keypress`, `haptic_on_keypress`, InputFeedbackMode's names): lit unless Disabled, 跟随系统
+/// too, though a system with its own off plays nothing then.
+pub fn feedback_on(mode: &str) -> bool {
+    mode != FEEDBACK_OFF
+}
+
+/// A tap's: off from on, whatever brought it on; on again is Enabled, so it sounds whatever the system's says.
+pub fn feedback_flipped(mode: &str) -> &'static str {
+    if feedback_on(mode) { FEEDBACK_OFF } else { "Enabled" }
+}
+
+const FEEDBACK_OFF: &str = "Disabled";
+
 pub fn handwriting_never_offered(raw: &str, first_look: bool) -> bool {
     if raw.is_empty() {
         return false;
@@ -341,5 +363,23 @@ mod tests {
         assert_eq!(ticked.toolbar, [Button::CursorLeft, Button::CursorRight, Button::Undo, Button::More]);
         let stored = ToolbarConfig::parse("cursor_left,-cursor_right,|,hide").serialize();
         assert!(stored.starts_with("cursor_left,-cursor_right,"), "{stored}");
+    }
+
+    #[test]
+    fn sound_and_vibration_go_off_from_any_on_and_back_on_as_enabled() {
+        assert!(feedback_on("FollowingSystem") && feedback_on("Enabled") && !feedback_on("Disabled"));
+        assert_eq!(feedback_flipped("FollowingSystem"), "Disabled");
+        assert_eq!(feedback_flipped("Enabled"), "Disabled");
+        assert_eq!(feedback_flipped("Disabled"), "Enabled");
+    }
+
+    #[test]
+    fn sound_and_vibration_come_hidden_on_the_toolbar_also_to_a_stored_list_without_them() {
+        let hidden = |c: &ToolbarConfig, b: Button| c.toolbar.contains(&Item { button: b, shown: false });
+        for config in [ToolbarConfig::default(), ToolbarConfig::parse("undo,redo,|,emoji,hide")] {
+            assert!(hidden(&config, Button::KeySound) && hidden(&config, Button::Vibration));
+        }
+        assert_eq!(Button::KeySound.key(), "key_sound");
+        assert_eq!(Button::Vibration.key(), "vibration");
     }
 }

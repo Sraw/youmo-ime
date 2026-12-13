@@ -63,6 +63,7 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             o.buttons(&layout.toolbar).buttons(&layout.pinned).buttons(&layout.unavailable)
         }
         46 => o.flag(toolbar::word_hint_offered(&i.text(), i.number())),
+        48 => o.text(toolbar::feedback_flipped(&i.text())),
         _ => {
             let layout = toolbar::Layout { toolbar: i.buttons(), pinned: i.buttons(), unavailable: vec![] };
             let slots = layout.slots(i.number() as i32, i.number() as i32, i.number() as i32);
