@@ -6,9 +6,15 @@ import UIKit
 /// forgets out of.
 final class KeyboardAddresses {
     // one for the process, as the learning of the field left goes on into the next
-    private static let strip = Shared.container.map {
-        AddressStrip(dir: $0.appendingPathComponent("addresses", isDirectory: true).path)
+    private(set) static var strip = made()
+
+    private static func made() -> AddressStrip? {
+        Shared.container.map { AddressStrip(dir: $0.appendingPathComponent("addresses", isDirectory: true).path) }
     }
+
+    #if DEBUG
+    static func resetForTests() { strip = made() }
+    #endif
 
     weak var row: AddressRow?
     private var remembers: Bool { Shared.settings?.object(forKey: "address_remember") as? Bool ?? true }
@@ -51,7 +57,7 @@ extension KeyboardViewController {
     func takeAddress(_ o: AddressOffer) {
         // as Android's putAround: a tap queued behind a key would replace text a word being typed counts on
         guard !keys.composing else { return }
-        let proxy = textDocumentProxy
+        let proxy = self.proxy
         writing = true
         if o.deleteAfter > 0 { proxy.adjustTextPosition(byCharacterOffset: Int(o.deleteAfter)) }
         // what is replaced is an address's, one unit to a character

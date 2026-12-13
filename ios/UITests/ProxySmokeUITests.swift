@@ -1,0 +1,298 @@
+import XCTest
+
+/// What the harness fakes, held to the real thing: the fields' news and reach (FieldNewsTable), the controllers' calls
+/// (LifecycleTable) and the document proxy's own edits (ProxyCases), through the Debug keyboard's channel to its
+/// proxy (DebugProxy); and each gesture the harness feeds as values, once by a real finger.
+extension TypingUITests {
+    private static var proxyCalls = 0
+
+    private var proxyDir: URL? {
+        let group = ProcessInfo.processInfo.environment["YOUMO_GROUP"] ?? ""
+        return group.isEmpty ? nil : URL(fileURLWithPath: group).appendingPathComponent("debug-proxy", isDirectory: true)
+    }
+
+    /// The channel open for keyboards shown from now on, shut as the test ends.
+    private func proxyOn() throws {
+        let dir = try XCTUnwrap(proxyDir, "no YOUMO_GROUP: sim-test.sh gives the App Group's directory")
+        try? FileManager.default.removeItem(at: dir)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: dir.appendingPathComponent("on").path, contents: nil)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+    }
+
+    /// [op] run by the keyboard shown on its real proxy; its answer.
+    @discardableResult
+    private func proxy(_ op: [String: Any], timeout: TimeInterval = 10) -> [String: Any] {
+        guard let dir = proxyDir else { return ["error": "no channel"] }
+        let n = Self.proxyCalls
+        Self.proxyCalls += 1
+        let tmp = dir.appendingPathComponent("\(n).cmd.tmp"), out = dir.appendingPathComponent("\(n).out")
+        try? JSONSerialization.data(withJSONObject: op).write(to: tmp)
+        try? FileManager.default.moveItem(at: tmp, to: dir.appendingPathComponent("\(n).cmd"))
+        let until = Date().addingTimeInterval(timeout)
+        while Date() < until {
+            if let data = try? Data(contentsOf: out), let a = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                try? FileManager.default.removeItem(at: out)
+                return a
+            }
+            Thread.sleep(forTimeInterval: 0.05)
+        }
+        XCTFail("no answer to \(op)")
+        return [:]
+    }
+
+    private func proxyNews() -> [Int] { proxy(["op": "news"])["news"] as? [Int] ?? [] }
+
+    // the calls kept, and how many were ever made
+    private func proxyLife() -> (calls: [String], total: Int) {
+        let a = proxy(["op": "life"])
+        return (a["life"] as? [String] ?? [], a["total"] as? Int ?? 0)
+    }
+
+    // a move past either end is not made at all and moves count UTF-16 units, so to the end by exactly what follows;
+    // a long text shows only its reach at a time, so again until nothing is left
+    private func proxyClear() {
+        for _ in 0..<40 {
+            let after = (proxy(["op": "read"])["after"] as? String ?? "").utf16.count
+            if after > 0 { proxy(["op": "move", "by": after]) }
+            let left = (proxy(["op": "read"])["before"] as? String ?? "").count
+            if after == 0 && left == 0 { break }
+            if left > 0 { proxy(["op": "delete", "times": left]) }
+        }
+        Thread.sleep(forTimeInterval: 0.5)
+    }
+
+    /// What UIKit tells the keyboard (textWillChange, textDidChange, selectionDidChange, counted by the keyboard's
+    /// probe) after its own letters and after the app's own change, in each kind of field: a field that tells of
+    /// neither leaves English unable to see a chat's send. Then each cell of FieldNewsTable, how much of a long text each
+    /// kind shows, what each says of itself, and the controllers' calls of LifecycleTable.
+    func testFieldNews() throws {
+        try proxyOn()
+        launch(methods: "keyboard-us,engine-pinyin")
+        // the page's extra fields push the pack's status off the screen, where launch would look for it: imported above
+        start(["-focusField", "-nativeFields", "YES", "-webField", "page <input id=w size=8>", "-fieldTests", "YES",
+               "-letGoMs", "300", "-sameKind", "YES", "-fieldProbe", "YES", "-pinyinKeyboard", "Full",
+               "-inputMethods", "keyboard-us,engine-pinyin", "-engineOptions", ""])
+        show(app.buttons["key-lang"])
+        for _ in 0..<9 where method != "英文" { app.buttons["key-lang"].tap() }
+        let probe = app.staticTexts["fieldNews"]
+        XCTAssertTrue(probe.waitForExistence(timeout: 5), app.debugDescription)
+        let news = { probe.label.split(separator: " ").compactMap { Int($0) } }
+        let fields = [("swiftui", field), ("uitextfield", app.textFields["nativeField"]),
+                      ("uitextview", app.textViews["nativeView"]), ("web", app.webViews.textFields.firstMatch)]
+        var seen: [String: [[Int]]] = [:]
+        for (name, f) in fields {
+            XCTAssertTrue(f.waitForExistence(timeout: 5), name)
+            f.tap()
+            sleep(1)
+            let start = news()
+            type("ok")
+            usleep(500_000)
+            let typed = news()
+            // the native fields clear themselves a second after `ok`
+            sleep(2)
+            let after = news()
+            let delta = { (a: [Int]) in zip(a, start).map { $0 - $1 } }
+            seen[name] = [delta(typed), delta(after)]
+            print("field news \(name): after two letters \(delta(typed)), after the app's change \(delta(after)) (will, did, " +
+                  "selection); field now [\(f.value ?? "")]")
+        }
+        // as xplat.md §8 has it: no field tells of the keyboard's own letters, a UIKit field tells of its app's change
+        for (name, news) in seen { XCTAssertEqual(news[0], [0, 0, 0], name) }
+        for name in ["uitextfield", "uitextview"] { XCTAssertGreaterThan(seen[name]?[1][1] ?? 0, 0, name) }
+
+        let kinds: [(FieldNewsTable.Kind, XCUIElement, XCUIElement)] = [
+            (.swiftui, field, app.textFields["field2"]),
+            (.uitextfield, app.textFields["nativeField"], app.textFields["nativeField2"]),
+            (.uitextview, app.textViews["nativeView"], app.textViews["nativeView2"]),
+        ]
+        var table: [String: [String: [Int]]] = [:], reach: [String: [Int]] = [:], traits: [String: [String: Any]] = [:]
+        let long = String(repeating: "一二三四五六七八九十", count: 1200)
+        for (kind, f, _) in kinds {
+            // the long text before scrolled the page down, past the fields above
+            for _ in 0..<4 where !f.waitForExistence(timeout: 1) { app.swipeDown() }
+            XCTAssertTrue(f.waitForExistence(timeout: 5), "\(kind.rawValue)\n\(app.debugDescription)")
+            f.tap()
+            sleep(1)
+            proxyClear()
+            var cells: [String: [Int]] = [:]
+            func delta(_ act: FieldNewsTable.Act, wait: TimeInterval = 1, _ f: () -> Void) {
+                let a = proxyNews()
+                f()
+                Thread.sleep(forTimeInterval: wait)
+                cells[act.rawValue] = zip(proxyNews(), a).map { $0 - $1 }
+            }
+            delta(.keyboardInsert) { proxy(["op": "insert", "text": "abc def"]) }
+            delta(.keyboardDelete) { proxy(["op": "delete", "times": 1]) }
+            delta(.keyboardMove) { proxy(["op": "move", "by": -1]) }
+            delta(.tapCursor) { f.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap() }
+            delta(.appSelection) {
+                f.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 14, dy: 0)).doubleTap()
+            }
+            proxyClear()
+            if kind == .swiftui {
+                proxy(["op": "insert", "text": "x"])
+                delta(.appText) { app.buttons["clearField"].tap() }
+            } else {
+                // the native fields clear themselves a second after `ok`: the insert's own news apart
+                proxy(["op": "insert", "text": "ok"])
+                Thread.sleep(forTimeInterval: 0.3)
+                delta(.appText, wait: 1.7) {}
+            }
+            table[kind.rawValue] = cells
+            proxyClear()
+            proxy(["op": "insert", "text": long])
+            Thread.sleep(forTimeInterval: 1)
+            let end = proxy(["op": "read"])
+            proxy(["op": "move", "by": -long.count])
+            Thread.sleep(forTimeInterval: 1)
+            let start = proxy(["op": "read"])
+            reach[kind.rawValue] = [(end["before"] as? String ?? "").utf16.count, (start["after"] as? String ?? "").utf16.count]
+            traits[kind.rawValue] = end["traits"] as? [String: Any] ?? [:]
+            // the SwiftUI field grows with it, pushing the next fields off the screen, and shows the keyboard only its reach
+            if kind == .swiftui { app.buttons["clearField"].tap() } else { proxyClear() }
+        }
+
+        // the controllers' calls, by their numbers from the one up before each
+        func since(_ mark: Int) -> [String] {
+            let (all, total) = proxyLife()
+            // a total below the mark: another keyboard process, all of its calls new
+            let new = Array(all.suffix(total >= mark ? total - mark : total))
+            let base = Int(all.dropLast(new.count).last?.split(separator: " ").first ?? "") ?? 0
+            return new.map { e in
+                let parts = e.split(separator: " ", maxSplits: 1)
+                return "\((Int(parts[0]) ?? 0) - base) \(parts.count > 1 ? parts[1] : "")"
+            }
+        }
+        // reach() scrolls one way only; after a long run of tests the list was once left past field2
+        func toField2() {
+            let f2 = app.textFields["field2"]
+            self.reach(f2)
+            for _ in 0..<4 where !(f2.exists && f2.isHittable) { app.swipeDown() }
+            f2.tap()
+        }
+        for _ in 0..<4 where !(field.exists && field.isHittable) { app.swipeDown() }
+        field.tap()
+        sleep(1)
+        var mark = proxyLife().total
+        toField2()
+        sleep(2)
+        let otherField = since(mark)
+        mark = proxyLife().total
+        // the button clears the page's focus states; once it left the keyboard up (only the text's news measured), so
+        // again from the first field, measured from there
+        let gone = NSPredicate(format: "exists == false")
+        for again in 0..<2 {
+            if again > 0 {
+                for _ in 0..<4 where !(field.exists && field.isHittable) { app.swipeDown() }
+                field.tap()
+                sleep(2)
+                mark = proxyLife().total
+            }
+            self.reach(app.buttons["hideKeyboard"])
+            app.buttons["hideKeyboard"].tap()
+            let down = XCTNSPredicateExpectation(predicate: gone, object: app.buttons["key-lang"])
+            if XCTWaiter.wait(for: [down], timeout: 5) == .completed { break }
+        }
+        XCTAssertFalse(app.buttons["key-lang"].exists, "the keyboard not hidden: hideAndShow measures nothing")
+        sleep(1)
+        toField2()
+        // under four simulators' load the keyboard once took longer than the channel's 10 s to come back
+        if !app.buttons["key-lang"].waitForExistence(timeout: 15) { toField2() }
+        XCTAssertTrue(app.buttons["key-lang"].waitForExistence(timeout: 15), "the keyboard not shown again")
+        sleep(2)
+        let hideAndShow = since(mark)
+        mark = proxyLife().total
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        sleep(3)
+        let homeAndBack = since(mark)
+
+        let found: [String: Any] = ["news": table, "reach": reach, "traits": traits,
+                                    "life": ["otherField": otherField, "hideAndShow": hideAndShow, "homeAndBack": homeAndBack]]
+        if let data = try? JSONSerialization.data(withJSONObject: found, options: [.sortedKeys]) {
+            print("FIELDNEWS \(String(decoding: data, as: UTF8.self))")
+        }
+        for kind in FieldNewsTable.Kind.allCases {
+            for act in FieldNewsTable.Act.allCases {
+                let seen = table[kind.rawValue]?[act.rawValue] ?? [], want = FieldNewsTable.news[kind]?[act] ?? []
+                XCTAssertTrue(seen.count == want.count && zip(want, seen).allSatisfy { $0.contains($1) }, "\(kind) \(act): \(seen)")
+            }
+            let r = FieldNewsTable.reach[kind]
+            XCTAssertEqual(reach[kind.rawValue], [r?.before ?? long.utf16.count, r?.after ?? long.utf16.count], "\(kind) reach")
+            let t = traits[kind.rawValue] ?? [:], want = FieldNewsTable.traits[kind] ?? .init()
+            let got = FieldNewsTable.Traits(content: t["content"] as? String, keyboard: t["keyboard"] as? Int ?? -1,
+                                            returnKey: t["returnKey"] as? Int ?? -1, capitals: t["capitals"] as? Int ?? -1,
+                                            corrects: t["corrects"] as? Bool ?? false, secret: t["secret"] as? Bool)
+            XCTAssertEqual(got, want, "\(kind) traits")
+        }
+        XCTAssertEqual(LifecycleTable.shape(otherField), LifecycleTable.otherField)
+        XCTAssertEqual(LifecycleTable.shape(hideAndShow), LifecycleTable.hideAndShow)
+        XCTAssertEqual(LifecycleTable.shape(homeAndBack), LifecycleTable.homeAndBack)
+    }
+
+    /// The real proxy does each of ProxyCases as FakeProxy does; then each gesture the harness gives as values, once
+    /// by a real finger and a real timer: the space slid, ⌫ held on pinyin, two thumbs at once, a glide, a candidate held.
+    func testProxySmoke() throws {
+        try proxyOn()
+        launch()
+        Thread.sleep(forTimeInterval: 1)
+        // every case's answer printed and held, a wrong one not hiding the rest
+        continueAfterFailure = true
+        for c in ProxyCases.all {
+            proxyClear()
+            for op in c.ops { proxy(op.json) }
+            Thread.sleep(forTimeInterval: 0.3)
+            let a = proxy(["op": "read"])
+            let line = ["name": c.name, "before": a["before"] ?? NSNull(), "after": a["after"] ?? NSNull()]
+            print("PROXYCASE " + String(decoding: try JSONSerialization.data(withJSONObject: line), as: UTF8.self))
+            XCTAssertEqual(a["before"] as? String, c.before, c.name)
+            XCTAssertEqual(a["after"] as? String, c.after, c.name)
+        }
+        continueAfterFailure = false
+        proxyClear()
+        proxy(["op": "insert", "text": "好👨‍👩‍👧👍a"])
+        // the space slid two characters back
+        let space = app.buttons["key-space"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        space.press(forDuration: 0.05, thenDragTo: space.withOffset(CGVector(dx: -35, dy: 0)), withVelocity: .default,
+                    thenHoldForDuration: 0.1)
+        app.buttons["key-q"].press(forDuration: 0.8)
+        let slid = fieldText()
+        XCTAssertTrue(["好👨‍👩‍👧1👍a", "好1👨‍👩‍👧👍a"].contains(slid), slid)
+        // ⌫ held on pinyin by the real timer: the pinyin gone, the field's text not
+        type("ni")
+        app.buttons["key-backspace"].press(forDuration: 1.5)
+        XCTAssertEqual(preedit, "")
+        XCTAssertEqual(fieldText(), slid)
+        // two thumbs down at once
+        let n = app.buttons["key-n"].frame, i = app.buttons["key-i"].frame
+        try TimedTouches.send([[(i.midX, i.midY, 0), (i.midX, i.midY, 0.2)], [(n.midX, n.midY, 0), (n.midX, n.midY, 0.1)]])
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        XCTAssertEqual(preedit.filter(\.isLetter), "ni")
+        app.buttons["key-space"].tap()
+        // a glide over nihao
+        app.terminate()
+        launch(options: "key_drawing=Glide")
+        var line: TimedTouches.Finger = []
+        let keys = "nihao".map { k -> CGPoint in
+            let f = app.buttons["key-\(k)"].frame
+            return CGPoint(x: f.midX, y: f.midY)
+        }
+        for (p, q) in zip(keys, keys.dropFirst()) {
+            for s in 0..<12 {
+                let k = CGFloat(s) / 12
+                line.append((p.x + (q.x - p.x) * k, p.y + (q.y - p.y) * k, Double(line.count) * 0.016))
+            }
+        }
+        line.append((keys[keys.count - 1].x, keys[keys.count - 1].y, Double(line.count) * 0.016))
+        try TimedTouches.send([line])
+        let first = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == '你好'"), object: app.buttons["cand-0"])
+        XCTAssertEqual(XCTWaiter.wait(for: [first], timeout: 5), .completed, app.buttons["cand-0"].label)
+        // a candidate held: its menu
+        app.buttons["cand-0"].press(forDuration: 0.8)
+        let menu = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'menu-固定'")).firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["menu-outside"].tap()
+    }
+}

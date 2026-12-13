@@ -18,7 +18,7 @@ final class TextEditPanel: UIView {
     private static let said: [String: String] = [
         "left": "向左移动光标", "right": "向右移动光标", "home": "把光标移动到开头", "end": "把光标移动到结尾", "backspace": "删除",
     ]
-    private var timer: Timer?
+    private var timer: KeyTimer?
     private var arrowHeld = false
 
     init(look: PanelLook, closed: @escaping () -> Void) {
@@ -110,8 +110,8 @@ final class TextEditPanel: UIView {
             gesture(.held(true))
         }
         act(key)
-        timer = Timer.scheduledTimer(withTimeInterval: Self.repeatAfter, repeats: false) { [weak self] _ in
-            self?.timer = Timer.scheduledTimer(withTimeInterval: Self.repeatEvery, repeats: true) { _ in self?.act(key) }
+        timer = KeyClock.after(Self.repeatAfter) { [weak self] in
+            self?.timer = KeyClock.after(Self.repeatEvery, repeats: true) { self?.act(key) }
         }
     }
 

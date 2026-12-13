@@ -1,0 +1,539 @@
+import XCTest
+
+/// TypingUITests' tests of the keyboard alone, in the harness: each still asserts what it did there.
+final class TypingHarnessTests: HarnessCase {
+    func wait(_ text: String, _ note: String = "") {
+        let there = Expect(predicate: NSPredicate(format: "value == %@", text), object: field)
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(note): \(fieldText()), not \(text)")
+    }
+
+    private func waitFirst(_ text: String) {
+        let there = Expect(predicate: NSPredicate(format: "label == %@", text), object: app.buttons["cand-0"])
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "first: \(app.buttons["cand-0"].label), not \(text)")
+    }
+
+    private func waitFor(_ e: HElement, _ format: String, _ note: String = "") {
+        let there = Expect(predicate: NSPredicate(format: format), object: e)
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(note) \(format): \(e.exists ? e.label : "not there")")
+    }
+
+    private func openToolbar() {
+        if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
+    }
+
+    /// The engine's file [name] in the keyboard's bundle (build.sh's ENGINE_FILES).
+    private func has(_ name: String) -> Bool {
+        Bundle(for: KeyboardHarness.self).path(forResource: "engine/\(name)", ofType: "data") != nil
+    }
+
+    private func centre(_ key: String) -> HCoordinate {
+        app.buttons["key-" + key].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    }
+
+    private func drag(_ key: String, _ dx: CGFloat, _ dy: CGFloat, hold: TimeInterval = 0.1) {
+        let c = centre(key)
+        c.press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: dx, dy: dy)), withVelocity: .default,
+                thenHoldForDuration: hold)
+    }
+
+    private func at(_ key: String) -> CGPoint {
+        let f = app.buttons["key-" + key].frame
+        return CGPoint(x: f.midX, y: f.midY)
+    }
+
+    private func glideLine(_ word: String) -> KeyboardHarness.TimedFinger {
+        var line: KeyboardHarness.TimedFinger = []
+        let keys = word.map { at(String($0)) }
+        for (p, q) in zip(keys, keys.dropFirst()) {
+            for i in 0..<12 {
+                let s = CGFloat(i) / 12
+                line.append((p.x + (q.x - p.x) * s, p.y + (q.y - p.y) * s, Double(line.count) * 0.016))
+            }
+        }
+        line.append((keys[keys.count - 1].x, keys[keys.count - 1].y, Double(line.count) * 0.016))
+        return line
+    }
+
+    // @From("test2Nihao")
+    // @Uat("SET-25")
+    func test2Nihao() throws {
+        try launch()
+        XCTAssertEqual(preedit, "", "with 完全访问 no notice")
+        step("01-keyboard")
+        type("nihao")
+        let first = app.buttons["cand-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertEqual(first.label, "你好")
+        XCTAssertEqual(preedit, "ni hao")
+        step("02-nihao")
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(fieldText(), "你好")
+        app.buttons["key-period"].tap()
+        XCTAssertEqual(fieldText(), "你好。")
+        step("03-committed")
+        // a sentence: the models at work, the first candidate tapped
+        type("woxiangchifan")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        step("04-sentence")
+        app.buttons["cand-0"].tap()
+        XCTAssertTrue(fieldText().hasPrefix("你好。"))
+        XCTAssertGreaterThan(fieldText().count, 3)
+        step("05-picked")
+    }
+
+    /// Backspace takes an emoji whole, and one of a run of the same.
+    // @From("testEditEmoji")
+    func testEditEmoji() throws {
+        try launch(["-text", "哈哈👨‍👩‍👧👍🏽🇨🇳😀"])
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        for left in ["哈哈👨‍👩‍👧👍🏽🇨🇳", "哈哈👨‍👩‍👧👍🏽", "哈哈👨‍👩‍👧", "哈哈", "哈"] {
+            app.buttons["key-backspace"].tap()
+            wait(left)
+        }
+        type("nihao")
+        app.buttons["key-space"].tap()
+        wait("哈你好")
+    }
+
+    /// The engine's data from the keyboard's bundle: emoji among the candidates, a character by its parts (拆字).
+    // @From("testEngineData")
+    func testEngineData() throws {
+        try XCTSkipUnless(has("emoji") && has("chaizi"), "built without them (build.sh's ENGINE_FILES)")
+        try launch()
+        type("kaixin")
+        XCTAssertTrue(candidate("😄").waitForExistence(timeout: 5))
+        step("21-emoji")
+        candidate("😄").tap()
+        wait("😄")
+        type("uniuniuniu")
+        XCTAssertTrue(candidate("犇").waitForExistence(timeout: 5))
+        step("22-chaizi")
+        candidate("犇").tap()
+        wait("😄犇")
+    }
+
+    /// The last of the pinyin picked in the whole list brings the keys back, though 联想 follows.
+    // @From("testExpandedPredicting")
+    // @Uat("PY-200")
+    func testExpandedPredicting() throws {
+        try launch()
+        type("shi")
+        XCTAssertTrue(app.buttons["expand"].waitForExistence(timeout: 5))
+        app.buttons["expand"].tap()
+        XCTAssertTrue(app.cells["expanded-0"].waitForExistence(timeout: 5), app.debugDescription)
+        let common = NSPredicate(format: "label IN {'事', '市', '使', '师', '世', '式', '实', '十', '始', '室'}")
+        let cell = app.collectionViews["expanded"].cells.matching(common).firstMatch
+        XCTAssertTrue(cell.exists, app.debugDescription)
+        let word = cell.label
+        cell.tap()
+        wait(word)
+        XCTAssertTrue(app.buttons["drop-predictions"].waitForExistence(timeout: 5), "联想 after it, the list no longer open")
+        XCTAssertTrue(app.buttons["key-n"].exists, "the keys back")
+    }
+
+    /// An emoji used in a field nothing of which is kept is not among the recently used.
+    // @From("testEmojiNotKept")
+    // @Uat("PAN-60")
+    func testEmojiNotKept() throws {
+        try XCTSkipUnless(has("emoji"), "built without it (build.sh's ENGINE_FILES)")
+        try launch(["-codeField", "YES"])
+        // the app's code field tapped: another field, nothing of which is kept
+        let code = field
+        XCTAssertTrue(code.waitForExistence(timeout: 5))
+        h.otherField { $0.textContentType = .oneTimeCode }
+        openToolbar()
+        XCTAssertTrue(app.buttons["bar-emoji"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["bar-emoji"].tap()
+        let cell = app.cells["emoji-1-6"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 5), app.debugDescription)
+        let used = cell.label
+        cell.tap()
+        waitFor(code, "value == '\(used)'")
+        app.buttons["emoji-tab-recent"].tap()
+        let kept = app.cells.matching(NSPredicate(format: "identifier BEGINSWITH 'emoji-0-' AND label == %@", used)).firstMatch
+        XCTAssertFalse(kept.waitForExistence(timeout: 2))
+    }
+
+    /// The bar's buttons where they were after typing, in VoiceOver's words; ⋯'s panel changes the keyboard; 联想's ×
+    /// brings them back.
+    // @From("testToolbar")
+    // @Uat("TB-110")
+    func testToolbar() throws {
+        try launch()
+        openToolbar()
+        let emoji = app.buttons["bar-emoji"], hide = app.buttons["bar-hide"], more = app.buttons["bar-more"]
+        XCTAssertTrue(emoji.exists, app.debugDescription)
+        let at = [emoji.frame, hide.frame]
+        XCTAssertEqual([emoji.label, hide.label], ["表情", "隐藏键盘"])
+        XCTAssertEqual(app.buttons["bar-clipboard"].label, "剪贴板", "the toolbar opened by ›")
+        XCTAssertEqual(app.buttons["key-shift"].label, "大小写")
+        XCTAssertEqual(app.buttons["key-backspace"].label, "退格")
+        type("nihao")
+        waitFor(emoji, "exists == false", "typing")
+        XCTAssertEqual(app.buttons["expand"].frame, at[1], "⌄ in the hide key's place")
+        app.buttons["key-space"].tap()
+        waitFor(app.buttons["drop-predictions"], "exists == true")
+        step("44-predictions")
+        app.buttons["drop-predictions"].tap()
+        waitFor(emoji, "exists == true", "idle again")
+        XCTAssertEqual([emoji.frame, hide.frame], at)
+        XCTAssertEqual(fieldText(), "你好")
+        openToolbar()
+        more.tap()
+        XCTAssertTrue(app.buttons["more-keyboard"].waitForExistence(timeout: 5))
+        step("44-more")
+        app.buttons["more-close"].tap()
+        waitFor(app.buttons["more-keyboard"], "exists == false", "closed")
+        openToolbar()
+        more.tap()
+        app.buttons["more-keyboard"].tap()
+        app.buttons["keyboard-NineKeys"].tap()
+        XCTAssertTrue(app.buttons["key-6"].waitForExistence(timeout: 5))
+        openToolbar()
+        more.tap()
+        app.buttons["more-keyboard"].tap()
+        app.buttons["keyboard-Full"].tap()
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
+        hide.tap()
+        waitFor(app.buttons["key-n"], "exists == false", "hidden")
+    }
+
+    /// 符 opens the symbol panel: a category's symbols, one typed goes back to the letters and is among the recently
+    /// used; 123 the number board, its keypad and side column typed as they are.
+    // @From("test9Panels")
+    func test9Panels() throws {
+        try launch()
+        app.buttons["key-symbols"].tap()
+        XCTAssertTrue(app.buttons["category-ascii"].waitForExistence(timeout: 5))
+        app.buttons["category-ascii"].tap()
+        step("18-symbols")
+        app.buttons["symbol-@"].tap()
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
+        app.buttons["key-symbols"].tap()
+        XCTAssertTrue(app.buttons["category-recent"].waitForExistence(timeout: 5))
+        app.buttons["category-recent"].tap()
+        app.buttons["symbol-@"].tap()
+        app.buttons["key-numbers"].tap()
+        XCTAssertTrue(app.buttons["key-1"].waitForExistence(timeout: 5))
+        for k in ["key-1", "key-2", "scroll-+", "key-3", "key-."] { app.buttons[k].tap() }
+        step("19-numbers")
+        XCTAssertEqual(field.value as? String, "@@12+3.")
+        app.buttons["key-back"].tap()
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
+    }
+
+    /// The symbol panel locked: a symbol of the recently used tapped twice is typed twice, though the first tap makes
+    /// it the most recent; 图形 scrolled down stays there as the lock is tapped.
+    // @From("testPanelLocked")
+    func testPanelLocked() throws {
+        try launch()
+        app.buttons["key-symbols"].tap()
+        XCTAssertTrue(app.buttons["category-ascii"].waitForExistence(timeout: 5))
+        app.buttons["key-lock"].tap()
+        app.buttons["category-ascii"].tap()
+        for s in ["@", "#", "$"] { app.buttons["symbol-\(s)"].tap() }
+        app.buttons["category-recent"].tap()
+        for _ in 0..<2 { app.buttons["symbol-@"].tap() }
+        XCTAssertEqual(fieldText(), "@#$@@")
+        app.buttons["category-shapes"].tap()
+        for _ in 0..<4 { app.scrollViews["symbols"].swipeUp(velocity: .fast) }
+        XCTAssertTrue(app.buttons["symbol-❧"].isHittable)
+        app.buttons["key-lock"].tap()
+        XCTAssertTrue(app.buttons["symbol-❧"].exists && app.buttons["symbol-❧"].isHittable, "the lock scrolled the grid")
+        app.buttons["symbol-❧"].tap()
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5), "unlocked, a pick goes back")
+        XCTAssertEqual(fieldText(), "@#$@@❧")
+    }
+
+    /// q held: its list (1 Q) over it, 1 under the finger typed on lifting; held and slid a key right, Q; slid down
+    /// off it, nothing; swiped up, its first (1). The comma's list in the engine's marks.
+    // @From("testPopups")
+    func testPopups() throws {
+        try launch()
+        let q = app.buttons["key-q"]
+        // the screenshot taken while the finger is still down
+        stepWhile("20-popup") { q.press(forDuration: 2.5) }
+        XCTAssertEqual(fieldText(), "1")
+        let centre = q.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        centre.press(forDuration: 0.8, thenDragTo: centre.withOffset(CGVector(dx: 30, dy: 0)))
+        XCTAssertEqual(fieldText(), "1Q")
+        centre.press(forDuration: 0.8, thenDragTo: centre.withOffset(CGVector(dx: 0, dy: 60)))
+        XCTAssertEqual(fieldText(), "1Q")
+        // the comma's list in the engine's marks, its first (.) typed through the engine
+        stepWhile("21-popup-marks") { app.buttons["key-comma"].press(forDuration: 2.5) }
+        XCTAssertEqual(fieldText(), "1Q。")
+        // swiped up off q at once: its first (1), its bubble shown over the bar while held
+        stepWhile("21b-swipe-up") {
+            centre.press(forDuration: 0.05, thenDragTo: centre.withOffset(CGVector(dx: 0, dy: -50)), withVelocity: .fast,
+                         thenHoldForDuration: 2.5)
+        }
+        XCTAssertEqual(fieldText(), "1Q。1")
+        // the comma's " (a row over its 。) twice: the host's punctuation pairs them
+        let comma = app.buttons["key-comma"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        for _ in 0..<2 { comma.press(forDuration: 0.8, thenDragTo: comma.withOffset(CGVector(dx: 0, dy: -40))) }
+        XCTAssertEqual(fieldText(), "1Q。1“”")
+    }
+
+    /// The system's dark and back while typing (sim-test.sh switches it at the steps): the keys drawn anew, what is
+    /// typed and its candidates kept. (The footprint of a switch: test5LevelsHeavy.)
+    // @From("testAppearance")
+    func testAppearance() throws {
+        try launch(["-testTheme", "picture"])
+        type("nihao")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let typed = preedit
+        for to in ["24-appearance-dark", "25-appearance-light"] {
+            step(to)
+            XCTAssertEqual(preedit, typed, to)
+            XCTAssertTrue(app.buttons["cand-0"].exists, to)
+        }
+    }
+
+    /// The nine keys: 64 offers ni among the side's syllables, 64426 你好 first, Space commits it; idle, 1 types its
+    /// first mark; 重输 drops what is typed.
+    // @From("testNine")
+    func testNine() throws {
+        try launch(nine: true)
+        XCTAssertEqual(app.buttons["nine-side-0"].label, "，", "the side column's marks as typed")
+        step("22-nine")
+        type("64")
+        let ni = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'nine-side-' AND label == 'ni'")).firstMatch
+        XCTAssertTrue(ni.waitForExistence(timeout: 5), app.debugDescription)
+        ni.tap()
+        XCTAssertTrue(preedit.hasPrefix("ni"), preedit)
+        type("426")
+        let first = app.buttons["cand-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertEqual(first.label, "你好")
+        step("23-nine-nihao")
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(fieldText(), "你好")
+        app.buttons["key-1"].tap()
+        XCTAssertEqual(fieldText(), "你好，")
+        app.buttons["nine-side-0"].tap()
+        XCTAssertEqual(fieldText(), "你好，，")
+        type("64")
+        app.buttons["key-reset"].tap()
+        XCTAssertEqual(preedit, "")
+        XCTAssertEqual(fieldText(), "你好，，")
+        // while typing 1 parts syllables, and 0 commits the first before itself
+        let xian = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'nine-side-' AND label == 'xian'")).firstMatch
+        type("9426")
+        XCTAssertTrue(xian.waitForExistence(timeout: 5))
+        app.buttons["key-reset"].tap()
+        type("94126")
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertFalse(xian.exists, "1 did not part 94 from 26")
+        XCTAssertEqual(fieldText(), "你好，，")
+        app.buttons["key-reset"].tap()
+        type("64426")
+        XCTAssertEqual(first.label, "你好")
+        app.buttons["key-0"].tap()
+        XCTAssertEqual(fieldText(), "你好，，你好0")
+    }
+
+    /// A nine key's digit, swiped to or under the finger when held, is the digit: idle typed, while typing the candidate
+    /// of that number. A letter held for commits the list's first whatever page is shown, the rest dropped.
+    // @From("testNineHeld")
+    func testNineHeld() throws {
+        try launch(nine: true)
+        func swipeUp(_ key: String) {
+            let c = app.buttons[key].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            c.press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 0, dy: -50)), withVelocity: .fast,
+                    thenHoldForDuration: 0.1)
+        }
+        swipeUp("key-8")
+        XCTAssertEqual(fieldText(), "8")
+        app.buttons["key-8"].press(forDuration: 1)
+        XCTAssertEqual(fieldText(), "88")
+        XCTAssertEqual(preedit, "")
+        type("64426")
+        XCTAssertTrue(app.buttons["cand-1"].waitForExistence(timeout: 5))
+        let second = app.buttons["cand-1"].label
+        swipeUp("key-2")
+        XCTAssertTrue(fieldText().hasPrefix("88" + second), fieldText())
+        app.buttons["key-reset"].tap()
+        let before = fieldText()
+        type("64426")
+        XCTAssertEqual(app.buttons["cand-0"].label, "你好")
+        app.buttons["page-down"].tap()
+        XCTAssertNotEqual(app.buttons["cand-0"].label, "你好")
+        // 5 held opens on 5, its first letter a key right
+        let five = app.buttons["key-5"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        stepWhile("27-nine-held") {
+            five.press(forDuration: 0.8, thenDragTo: five.withOffset(CGVector(dx: 36, dy: 0)), withVelocity: .default,
+                       thenHoldForDuration: 1.5)
+        }
+        XCTAssertEqual(preedit, "")
+        let typed = String(fieldText().dropFirst(before.count))
+        XCTAssertTrue(typed.hasPrefix("你好") && typed.count == 3 && "jklJKL".contains(typed.last!), typed)
+    }
+
+    /// Backspace held over something typed stops once that is deleted: the field's text stays.
+    // @From("testBackspaceHeld")
+    func testBackspaceHeld() throws {
+        try launch(["-text", "xxxxxxxx"])
+        type("ni")
+        app.buttons["key-backspace"].press(forDuration: 2)
+        XCTAssertEqual(preedit, "")
+        XCTAssertEqual(fieldText(), "xxxxxxxx")
+        app.buttons["key-backspace"].press(forDuration: 2)
+        XCTAssertNotEqual(fieldText(), "xxxxxxxx")
+    }
+
+
+    // @From("testShuangpin")
+    func testShuangpin() throws {
+        let schemes = [("Xiaohe", "nihc"), ("Ziranma", "nihk"), ("MS", "nihk")]
+        for (scheme, keys) in schemes {
+            try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=\(scheme)")
+            XCTAssertEqual(app.buttons["key-;"].exists, scheme == "MS", scheme)
+            type(keys)
+            waitFirst("你好")
+            if scheme == "MS" { step("35-shuangpin-ms") }
+            app.buttons["key-space"].tap()
+            wait("你好", scheme)
+        }
+        try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Luan17", key: "key-lang")
+        step("36-luan17")
+        app.buttons["key-n"].tap()
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), "typed on 乱序17's keys")
+    }
+
+    /// 五笔 with its roots on the keys, its words remembered from the bar; 拼 looks a character up; 仓颉.
+    // @From("testTables")
+    func testTables() throws {
+        try launch(methods: "engine-wubi", options: "Wubi/KeyLabels=Roots")
+        step("37-wubi-roots")
+        stepWhile("38-wubi-roots-held") { app.buttons["key-q"].press(forDuration: 2) }
+        wait("在这里打字", "a key held for its roots types nothing")
+        for (code, text) in [("ig", "汪"), ("ih", "汪小"), ("je", "汪小明")] {
+            type(code)
+            app.buttons["key-space"].tap()
+            wait(text)
+        }
+        let offer = app.buttons["offer-0"]
+        XCTAssertTrue(offer.waitForExistence(timeout: 10), "no word to remember:\n\(app.debugDescription)")
+        XCTAssertEqual(offer.label, "汪小明 iije")
+        offer.tap()
+        XCTAssertTrue(app.buttons["unremember"].waitForExistence(timeout: 3), "no 撤销:\n\(app.debugDescription)")
+        wait("汪小明", "the text as it was")
+        type("iije")
+        XCTAssertTrue(candidate("汪小明").waitForExistence(timeout: 5) || fieldText() == "汪小明汪小明", "not remembered: \(fieldText())")
+        try launch(methods: "engine-cangjie")
+        type("a")
+        waitFirst("日")
+    }
+
+    // @From("testStroke")
+    func testStroke() throws {
+        try launch(methods: "engine-stroke", key: "key-reset")
+        step("39-stroke")
+        for k in ["h", "s", "p", "n", "z"] { app.buttons["key-\(k)"].tap() }
+        XCTAssertTrue(candidate("李").waitForExistence(timeout: 5), app.debugDescription)
+        step("40-stroke-typed")
+        candidate("李").tap()
+        wait("李")
+    }
+
+    /// The space slid left moves the cursor by whole characters, then in the pinyin.
+    // @From("testSpaceSlides")
+    func testSpaceSlides() throws {
+        try launch(["-text", "好👨‍👩‍👧👍a"])
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        drag("space", -35, 0)
+        app.buttons["key-q"].press(forDuration: 0.8)
+        let text = fieldText()
+        XCTAssertTrue(["好👨‍👩‍👧1👍a", "好1👨‍👩‍👧👍a"].contains(text), text)
+        type("nihao")
+        drag("space", -15, 0)
+        XCTAssertTrue(preedit.contains("|") && !preedit.hasSuffix("|"), preedit)
+        XCTAssertEqual(fieldText(), text)
+        app.buttons["key-space"].tap()
+        // a part picked leads what is left of the pinyin: picked too
+        if !preedit.isEmpty { app.buttons["key-space"].tap() }
+        XCTAssertEqual(fieldText(), text.replacingOccurrences(of: "1", with: "1你好"), "nothing lost of what was typed")
+    }
+
+    /// ⌫ swiped left deletes at the lift what the strip says, also held past the strip's 3 s, back again nothing; up
+    /// clears, down puts back, also all the field had and pinyin typed.
+    // @From("testBackspaceSwipes")
+    func testBackspaceSwipes() throws {
+        try launch(["-text", "今天天气很好"])
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        stepWhile("30-backspace-swipe") { drag("backspace", -25, 0, hold: 4) }
+        XCTAssertEqual(fieldText(), "今天天气")
+        drag("backspace", 0, -60)
+        XCTAssertNotEqual(fieldText(), "今天天气")
+        drag("backspace", 0, 60)
+        XCTAssertEqual(fieldText(), "今天天气")
+        drag("backspace", -250, 0)
+        // empty, the placeholder shows
+        XCTAssertEqual(fieldText(), "在这里打字")
+        drag("backspace", 0, 60)
+        XCTAssertEqual(fieldText(), "今天天气", "all a swipe took")
+        type("nihao")
+        drag("backspace", 0, -60)
+        // the notice takes the bar's place
+        XCTAssertFalse(app.staticTexts["preedit"].exists && preedit != "")
+        drag("backspace", 0, 60)
+        XCTAssertEqual(preedit.filter(\.isLetter), "nihao", "typed again")
+        XCTAssertEqual(fieldText(), "今天天气")
+        drag("backspace", -60, 0)
+        XCTAssertEqual(preedit, "")
+        XCTAssertEqual(fieldText(), "今天天气")
+    }
+
+    /// The user's swipes: a's up is 选输入法, the next one under the finger; s's is 切输入法. With 笔画筛选 a line drawn
+    /// across the letters while typing is a stroke, not a letter.
+    // @From("testKeySwipes")
+    func testKeySwipes() throws {
+        try launch(options: "key_swipes=full/a.up\tchoose_input_method\\nfull/s.up\tswitch_input_method")
+        stepWhile("32-method-menu") { drag("a", 0, -50, hold: 2.5) }
+        // a sentence's start
+        type("hello")
+        wait("Hello")
+        drag("s", 0, -50)
+        type("ni")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        wait("Hello")
+    }
+
+    // @From("testStrokeFilter")
+    func testStrokeFilter() throws {
+        try launch(options: "key_drawing=StrokeFilter")
+        type("shi")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let first = app.buttons["cand-0"].label, typed = preedit
+        // 丿 first
+        drag("t", -60, 70)
+        let others = Expect(predicate: NSPredicate { _, _ in self.app.buttons["cand-0"].label != first }, object: nil)
+        XCTAssertEqual(waiter([others], timeout: 5), .completed)
+        XCTAssertTrue(preedit.hasPrefix(typed), preedit)
+    }
+
+    /// Two thumbs down at once: both keys typed, in the order they lift. Down one after the other is for youmo-board's
+    /// tests: XCTest takes one finger for the other there.
+    // @From("testOverlappingTaps")
+    func testOverlappingTaps() throws {
+        try launch()
+        for word in ["ni", "in"] {
+            let first = at(String(word.prefix(1))), last = at(String(word.suffix(1)))
+            // the one that stays goes first, or it is taken for the one that lifted
+            h.touches([[(last.x, last.y, 0), (last.x, last.y, 0.2)], [(first.x, first.y, 0), (first.x, first.y, 0.1)]])
+            XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), word)
+            XCTAssertEqual(preedit.filter(\.isLetter), word)
+            app.buttons["key-space"].tap()
+        }
+    }
+
+    /// 滑行输入: a line over the letters of nihao is read as it.
+    // @From("testGlide")
+    func testGlide() throws {
+        try launch(options: "key_drawing=Glide")
+        h.touches([glideLine("nihao")])
+        waitFirst("你好")
+        app.buttons["key-space"].tap()
+        wait("你好")
+    }
+}

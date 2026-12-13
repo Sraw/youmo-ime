@@ -42,7 +42,7 @@ final class KeyFingers<Rules: TouchRules> {
 
     init(_ rules: Rules, live: @escaping () -> Rules.Live, act: @escaping (Rules.Act) -> Void,
          touching: @escaping (Bool) -> Void, later: @escaping (Int64, @escaping () -> Void) -> () -> Void = KeyFingers.timer,
-         now: @escaping () -> Int64 = { Int64(ProcessInfo.processInfo.systemUptime * 1000) }) {
+         now: @escaping () -> Int64 = KeyClock.now) {
         self.rules = rules
         self.live = live
         self.act = act
@@ -52,8 +52,7 @@ final class KeyFingers<Rules: TouchRules> {
     }
 
     static func timer(_ ms: Int64, _ f: @escaping () -> Void) -> () -> Void {
-        let t = Timer(timeInterval: Double(ms) / 1000, repeats: false) { _ in f() }
-        RunLoop.main.add(t, forMode: .common)
+        let t = KeyClock.after(Double(ms) / 1000, common: true, f)
         return { t.invalidate() }
     }
 

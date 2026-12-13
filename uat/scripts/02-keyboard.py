@@ -2008,11 +2008,11 @@ def kb315(d):
     return f"移到最前 {moved[:3]}、删除 {removed[:3]}，撤销都回到 {back[:3]}；编辑这一列打开滑动列编辑页"
 
 
-case("KB-176", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testGrouped14、testZhuyin、testEnglishNine")(lambda d: None)
-case("KB-177", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testSwipeCommands")(lambda d: None)
-case("KB-340", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testSizes")(lambda d: None)
-case("KB-341", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testCandidateLooks")(lambda d: None)
-case("KB-342", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testOneHanded")(lambda d: None)
+case("KB-176", platforms="ios", needs="iosunit:BoardsHarnessTests 的 testGrouped14、testZhuyin、testEnglishNine")(lambda d: None)
+case("KB-177", platforms="ios", needs="iosunit:BoardsHarnessTests 的 testSwipeCommands")(lambda d: None)
+case("KB-340", platforms="ios", needs="iosunit:SizeStyleHarnessTests 的 testSizes")(lambda d: None)
+case("KB-341", platforms="ios", needs="iosunit:SizeStyleHarnessTests 的 testCandidateLooks")(lambda d: None)
+case("KB-342", platforms="ios", needs="iosunit:SizeStyleHarnessTests 的 testOneHanded")(lambda d: None)
 case("KB-343", platforms="ios", needs="manual:iOS 真机看振动长短；读设置见 ios/UnitTests/BuzzLengthTests")(lambda d: None)
 case("KB-345", platforms="ios", needs="manual:iOS 的 18 键、双拼九键还没有 XCUITest")(lambda d: None)
 

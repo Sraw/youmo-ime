@@ -7,19 +7,11 @@
 # process, `*-open-pack` opens the pack in Files with the app (as 用其他应用打开 does: the system's copy in the app's
 # Documents/Inbox, which the run fails on if it is left); `*-dark`, `*-light` first switch the system's appearance (it
 # starts light). Shuts the simulator down at the end.
-#   ios/tools/sim-test.sh <text.youmopack> [test]   test: of TypingUITests', several by commas (test1Import, test2Nihao, test3Cursor,
-#                                                    test4Learning, test5Levels, test5LevelsHeavy, test5LevelsPicture, test5LevelsEmoji, test6HostEnded, test7StoreWanted, test8ReturnKey, test9Panels,
-#                                                    testDelete, testRelaunch, testShowings, testShowingsHeavy, testMemoryShort, testPanelLocked, testPopups, testEmojiPanel, testCandidateMenu,
-#                                                    testExpanded, testExpandedBlocked, testExpandedPredicting, testMenuGoes, testEmojiHeld, testEmojiNotKept, testToolbar, testNine, testNineHeld,
-#                                                    testEnglish, testEnglishLeft, testEnglishSent, testEnglishFullWebField, testMethodsPage, testShuangpin, testTables, testStroke, testSwitchKey,
-#                                                    testMethodLevels, testMethodLevelsTogether, testBackspaceHeld, testAppearance, testLandscape, testThemes, testTwoThemes, testThemeThatCrashed,
-#                                                    testLayouts, testLayoutThatCrashed, testLetGo, testLetGoSameKind, testEditMidWord, testEditSelection, testEditEmoji, testEditCleared,
-#                                                    testEditSecure, testEngineData, testSettings, testWords, testRareChars, testWordFiles, testWordFilesFull, testRareKept, testStoreShut, testHabits,
-#                                                    testBackup, testLearningBackups, testRevertAtOpenHeavy, testNoFullAccess), unit (the unit tests; in a list, with the others in one boot), or all (default),
-#                                                    testSpaceSlides, testBackspaceSwipes, testEditMenu, testKeySwipes, testStrokeFilter, testOverlappingTaps, testGlide, testEdgeKeysAnswerAtOnce,
-#                                                    testEnglishWebSent, testFieldNews, testClipboard, testClipboardPrivate, testClipboardFull, testClipboardRoom, testClipboardHuge, testQuickInput,
-#                                                    testPanelPages, testWordCard, testFilterBar, testCalculation, testUnicode, testUserKeyLists, testPairs, testAddresses, testNineLetters,
-#                                                    testTextEditing, testCursorArrows, testHabitsButtons, testFirstShowLoop, testPickerLoop, units (the unit tests)
+#   ios/tools/sim-test.sh <text.youmopack> [unit|smoke|full|test,…]
+#     unit: YoumoTests, YoumoKeyboardTests and YoumoHarnessTests (the keyboard in the test's own process, minutes);
+#     smoke: SMOKE's UI tests, the harness's fakes held to the real proxy and what only a real host shows; full (all, the
+#     default): every test; both on several simulators by sim-test-par.sh (SERIAL=1: on this one); test,…: TypingUITests' (its extensions' too) by
+#     name, the harness's as a class or Class/testName (harness: all of them), units for the unit tests in the same boot.
 # SIM_NAME: the simulator, made if missing (default youmo-ios-test); another name for a run beside another worktree's.
 # UNIT=1: the unit tests too, in the same boot (always with all).
 # CONFIGURATION: the build tested, as given to build.sh (default Debug; Release for memory to compare).
@@ -38,8 +30,16 @@
 # keyboard-log.txt go (default ios/build).
 set -euo pipefail
 IOS=$(cd "$(dirname "$0")/.." && pwd)
-PACK=${1:?usage: sim-test.sh <text.youmopack> [test|all]}
+PACK=${1:?usage: sim-test.sh <text.youmopack> [unit|smoke|full|test,…]}
+# absolute: the harness's tests read it from the simulator
+PACK=$(cd "$(dirname "$PACK")" && pwd)/$(basename "$PACK")
 TEST=${2:-all}
+# the smoke tier: what the harness fakes held to the real thing, and the edges it does not reach
+SMOKE=testProxySmoke,test1Import,testFieldNews,testSettings,test4Learning,testDelete,testEditSecure,testSwitchKey,testEnglishFullWebField,testNoFullAccess,testCandidateMenu
+case $TEST in
+  smoke) [ -n "${SERIAL:-}" ] || ONLY=$SMOKE exec "$IOS/tools/sim-test-par.sh" "$PACK"; TEST=$SMOKE ;;
+  full) TEST=all ;;
+esac
 if [ "$TEST" = all ] && [ -z "${SERIAL:-}" ]; then exec "$IOS/tools/sim-test-par.sh" "$PACK"; fi
 IMPORT=${IMPORT:-picker}
 SHOTS=${SHOTS:-$IOS/../dev/design/port-ios-shots}
@@ -163,6 +163,7 @@ run_tests() {
   RUNS=$((RUNS + 1))
   rm -rf "$OUT_DIR/tests-$RUNS.xcresult"
   TEST_RUNNER_SHOTS_DIR="$STEPS" TEST_RUNNER_THEMES_DIR="$GROUP/test-themes" TEST_RUNNER_PACK_PATH="$pack_path" \
+    TEST_RUNNER_YOUMO_GROUP="$GROUP" TEST_RUNNER_YOUMO_TEST_PACK="$PACK" TEST_RUNNER_YOUMO_THEMES="$GROUP/test-themes" \
     TEST_RUNNER_ENGINE_FILES="$(ls "$APP/PlugIns/YoumoKeyboard.appex/engine" | tr '\n' ' ')" xcodebuild test-without-building \
     -project "$IOS/Youmo.xcodeproj" -scheme Youmo -configuration "$CONFIGURATION" -derivedDataPath "$IOS/build/dd" -destination "id=$UDID" \
     -test-timeouts-enabled YES -default-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" \
@@ -211,12 +212,17 @@ touch "$STEPS/start"
 T=YoumoUITests/TypingUITests
 if [ "$TEST" != testNoFullAccess ]; then
   reboot_with on
-  if [[ "$TEST" = all || ",$TEST," = *,unit,* || -n "${UNIT:-}" ]]; then run_tests -only-testing:YoumoTests -only-testing:YoumoKeyboardTests || status=$?; fi
+  if [[ "$TEST" = all || ",$TEST," = *,unit,* || -n "${UNIT:-}" ]]; then
+    run_tests -only-testing:YoumoTests -only-testing:YoumoKeyboardTests -only-testing:YoumoHarnessTests || status=$?
+  fi
   only=()
   for t in ${TEST//,/ }; do
     case $t in
       unit|testNoFullAccess) ;;
-      units) only+=(-only-testing:YoumoTests -only-testing:YoumoKeyboardTests) ;;
+      units) only+=(-only-testing:YoumoTests -only-testing:YoumoKeyboardTests -only-testing:YoumoHarnessTests) ;;
+      harness) only+=(-only-testing:YoumoHarnessTests) ;;
+      # the harness's by class, or one by Class/testName
+      *HarnessTests|*HarnessTests/*) only+=("-only-testing:YoumoHarnessTests/$t") ;;
       *) only+=("-only-testing:$T/$t") ;;
     esac
   done

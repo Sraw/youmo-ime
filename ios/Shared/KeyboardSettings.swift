@@ -119,6 +119,14 @@ struct KeyboardSettings: Equatable {
     // the compiled file is read whole for its header: again only when the directory or the pack is another
     private static var lastMerged: (key: String, seen: MergedSeen)?
 
+    #if DEBUG
+    static func resetForTests() {
+        lastTexts = [:]
+        lastStamps = [:]
+        lastMerged = nil
+    }
+    #endif
+
     private static func readMerged() -> MergedSeen {
         guard let dir = Shared.dictionariesDir, let pack = Shared.pack else { return noneMerged }
         let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]

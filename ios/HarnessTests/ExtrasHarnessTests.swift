@@ -1,0 +1,130 @@
+import XCTest
+
+/// The other UI test files' tests of the keyboard alone, in the harness.
+final class ExtrasHarnessTests: HarnessCase {
+    private func any(_ id: String) -> HElement { app.descendants(matching: 0).matching(identifier: id).firstMatch }
+
+    private func holds(_ e: HElement, _ format: String, _ note: String = "") {
+        let there = Expect(predicate: NSPredicate(format: format), object: e)
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(note) \(format): \(e.exists ? "\(e.value ?? "")" : "not there")")
+    }
+
+    private func seen(_ id: String, _ note: String = "") {
+        XCTAssertTrue(any(id).waitForExistence(timeout: 5), "\(id) \(note)\n\(app.debugDescription)")
+    }
+
+    private func pairsHold(_ value: String, _ note: String) {
+        let there = Expect(predicate: NSPredicate(format: "value == %@", value), object: field)
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(note): \(fieldText())")
+    }
+
+    // the panel closes after a pick
+    private func pairsSymbol(_ s: String) {
+        app.buttons["key-symbols"].tap()
+        XCTAssertTrue(app.buttons["category-ascii"].waitForExistence(timeout: 5))
+        app.buttons["category-ascii"].tap()
+        app.buttons["symbol-\(s)"].tap()
+    }
+
+    /// An empty email field offers the suffixes, @gmail.com tapped goes in with the cursor before its @, a name typed
+    /// there comes before it (KB-44, KB-45); and a glide there types no word, as Android's (I22).
+    // @From("testAddresses")
+    func testAddresses() throws {
+        try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", options: "key_drawing=Glide", key: "key-y")
+        let menu = app.buttons["bar-menu"]
+        if menu.waitForExistence(timeout: 5), menu.label == "隐藏工具栏" { menu.tap() }
+        let first = app.buttons["address-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5), app.debugDescription)
+        // the defaults' order; an earlier run on this simulator counted @gmail.com, which then comes first
+        XCTAssertTrue(["@qq.com", "@gmail.com"].contains(first.label), first.label)
+        step("addresses")
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'address-' AND label == '@gmail.com'")).firstMatch.tap()
+        let typed = { self.fieldText() }
+        let gmail = Expect(predicate: NSPredicate { _, _ in typed() == "@gmail.com" }, object: nil)
+        XCTAssertEqual(waiter([gmail], timeout: 5), .completed, typed())
+        type("zhang")
+        let name = Expect(predicate: NSPredicate { _, _ in typed() == "zhang@gmail.com" }, object: nil)
+        XCTAssertEqual(waiter([name], timeout: 5), .completed, typed())
+        // h-e-l-l-o drawn over the keys
+        let keys = "hello".map { app.buttons["key-\($0)"].frame }
+        var line: KeyboardHarness.TimedFinger = []
+        for (p, q) in zip(keys, keys.dropFirst()) {
+            for i in 0..<12 {
+                let s = CGFloat(i) / 12
+                line.append((p.midX + (q.midX - p.midX) * s, p.midY + (q.midY - p.midY) * s, Double(line.count) * 0.016))
+            }
+        }
+        line.append((keys[4].midX, keys[4].midY, Double(line.count) * 0.016))
+        h.touches([line])
+        sleep(1)
+        // no glide in an email field: the line is h's swipe up, its first (/), at the cursor, as on Android; the address
+        // learned as the field is left is the field's, so the book has zhang/@gmail.com after this test
+        XCTAssertEqual(typed(), "zhang/@gmail.com", "no glide in an email field")
+    }
+
+    /// `12*3` and `=` from the symbols: `= 36` on the idle bar, its tap typing the result after the `=`.
+    // @From("testCalculation")
+    func testCalculation() throws {
+        try launch(["-text", "12*3"])
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        app.buttons["key-symbols"].tap()
+        XCTAssertTrue(app.buttons["category-ascii"].waitForExistence(timeout: 5))
+        app.buttons["category-ascii"].tap()
+        app.buttons["symbol-="].tap()
+        step("calculation-typed")
+        seen("calculation", "the sum worked out: \(fieldText())")
+        XCTAssertEqual(any("calculation").label, "等于 36")
+        step("calculation")
+        any("calculation").tap()
+        holds(field, "value == '12*3=36'", "the result after the =")
+        XCTAssertFalse(any("calculation").exists, "gone once typed")
+    }
+
+    /// 123 held opens Unicode input: a name typed lists its characters, one picked goes in.
+    // @From("testUnicode")
+    func testUnicode() throws {
+        try launch()
+        app.buttons["key-numbers"].press(forDuration: 0.8)
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5), "back on the letters")
+        type("smile")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), app.debugDescription)
+        step("unicode")
+        let pick = app.buttons["cand-0"].label
+        app.buttons["cand-0"].tap()
+        let typed = Expect(predicate: NSPredicate { _, _ in
+            let text = self.fieldText()
+            return text != "在这里打字" && !text.isEmpty && pick.contains(text.unicodeScalars.first.map { String($0) } ?? "?")
+        }, object: nil)
+        XCTAssertEqual(waiter([typed], timeout: 5), .completed, "\(pick) → \(fieldText())")
+    }
+
+    // @From("testNineLetters")
+    func testNineLetters() throws {
+        // n on 2 and i on 3: 2 3 spells ni
+        try launch(["-nineLetters", "abcn,defi,gh,jkl,mo,pqrs,tuv,wxyz"], nine: true, key: "key-2")
+        step("nine-letters")
+        XCTAssertTrue(app.buttons["key-2"].label.lowercased().contains("abcn"), app.buttons["key-2"].label)
+        app.buttons["key-2"].tap()
+        app.buttons["key-3"].tap()
+        XCTAssertTrue(candidate("你").waitForExistence(timeout: 5), app.debugDescription)
+        candidate("你").tap()
+        let typed = Expect(predicate: NSPredicate { _, _ in self.fieldText() == "你" }, object: nil)
+        XCTAssertEqual(waiter([typed], timeout: 5), .completed, fieldText())
+    }
+
+    /// ( goes in with its ) and the cursor between them, a ) typed there steps over the one there, ⌫ in an empty pair
+    /// takes both (KB-26–28).
+    // @From("testPairs")
+    func testPairs() throws {
+        try launch()
+        pairsSymbol("(")
+        pairsHold("()", "the pair")
+        step("pairs-open")
+        pairsSymbol(")")
+        pairsHold("()", "the closer stepped over")
+        pairsSymbol("(")
+        pairsHold("()()", "a pair after it: the cursor was past the first")
+        app.buttons["key-backspace"].tap()
+        pairsHold("()", "the empty pair taken whole")
+    }
+}

@@ -3,7 +3,11 @@ import Foundation
 /// The user's layouts as the settings choose them, one reading for the process: the engine keeps the last readings of
 /// each layout object it is given. No file is read while none is chosen.
 final class UserLayouts {
-    static let shared = UserLayouts()
+    private(set) static var shared = UserLayouts()
+
+    #if DEBUG
+    static func resetForTests() { shared = UserLayouts() }
+    #endif
 
     // made as the process starts: a layout that ended the last ones is not drawn again
     private let chosen = Shared.container.map { ChosenLayouts(home: $0.path) }

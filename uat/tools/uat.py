@@ -270,7 +270,7 @@ class Elsewhere(Exception):
 # kinds that name where a case runs instead, in place()'s order; unmet, tally and counts_line read it
 ELSEWHERE = {"jvm": "JVM", "release": "发版时", "manual": "真机或手工", "voice": "语音", "voicefun": "增强语音",
              "novoice": "没有语音包", "harmony": "鸿蒙",
-             "ios": "iOS 的 XCUITest"}
+             "ios": "iOS 的 XCUITest", "iosunit": "iOS 的 harness"}
 # an ELSEWHERE kind that runs on this device after all; release,scripted only when UAT_BUILD=release
 # voice,either: the enhanced pack's run (--voice-fun) runs it too
 RUNS_HERE = {"harmony": lambda d, kinds: getattr(d, "platform", "android") == "harmony",
@@ -285,6 +285,8 @@ RUNS_HERE = {"harmony": lambda d, kinds: getattr(d, "platform", "android") == "h
 NO_SCRIPT = "block:没有脚本"
 # what a case with a **JVM** line and no script is registered as when no test carries its @Uat: tally reports each
 NO_UAT_TEST = "jvm:没有 @Uat 测试"
+# what tally reports a case with iosunit among its kinds as when no Swift test carries its // @Uat
+NO_IOS_TEST = "iosunit:没有 @Uat 测试"
 # a **JVM** line saying there is no JVM test: 「暂无」「没有」「无」 as a word of its own (「无障碍…」 names tests)
 NO_JVM = re.compile(r"(暂无|没有|无)([（(。；;，,：:\s]|$)")
 
@@ -4928,6 +4930,67 @@ def uat_tests(roots):
     return found
 
 
+# the Swift test sources `uat.py ios-unit` and counts read // @Uat from
+IOS_UAT_ROOTS = [os.path.join(REPO, "ios", p) for p in ("HarnessTests", "UITests", "UnitTests", "Tests")]
+# among the comment lines right above a test's func: one with code between belongs to no test
+IOS_UAT_RE = re.compile(r'^[ \t]*// @Uat\(([^)]*)\)[ \t]*\n(?:[ \t]*//[^\n]*\n)*[ \t]*func[ \t]+(test\w+)[ \t]*\(', re.M)
+SWIFT_CLASS_RE = re.compile(r"^(?:final\s+)?class\s+(\w+)|^extension\s+(\w+)", re.M)
+
+
+def ios_uat_tests(roots):
+    """{case id: [(test class, method)]} from // @Uat("…") above Swift test methods under [roots]; the class is the
+    top-level class or extension the method is in, as xcresult names it"""
+    found = {}
+    for root in roots:
+        for dirpath, _, files in os.walk(root):
+            for name in sorted(files):
+                if not name.endswith(".swift"):
+                    continue
+                text = open(os.path.join(dirpath, name), encoding="utf-8").read()
+                classes = [(m.start(), m.group(1) or m.group(2)) for m in SWIFT_CLASS_RE.finditer(text)]
+                matched = len(IOS_UAT_RE.findall(text))
+                if matched != text.count("// @Uat("):
+                    print(f"warning: {name}: {text.count('// @Uat(')} @Uat, {matched} read", file=sys.stderr)
+                for m in IOS_UAT_RE.finditer(text):
+                    cls = next((n for at, n in reversed(classes) if at < m.start()), None)
+                    if not cls:
+                        continue
+                    for cid in re.findall(r'"([^"]+)"', m.group(1)):
+                        found.setdefault(cid, []).append((cls, m.group(2)))
+    return found
+
+
+def xcresult_results(path):
+    """{(class, method): (state, seconds, message)} of each test in the xcresult at [path] (xcresulttool's test-results)"""
+    out = subprocess.run(["xcrun", "xcresulttool", "get", "test-results", "tests", "--path", path],
+                         capture_output=True, text=True, check=True).stdout
+    return xcresult_tests(json.loads(out))
+
+
+def xcresult_tests(doc):
+    """xcresult_results' reading of xcresulttool's JSON [doc]: a Test Case under its Test Suite"""
+    states = {"Passed": "通过", "Failed": "失败", "Skipped": "跳过", "Expected Failure": "通过"}
+    out = {}
+
+    def walk(node, suite):
+        kind = node.get("nodeType")
+        if kind == "Test Case":
+            method = re.sub(r"\(\)$", "", node.get("name", ""))
+            dur = re.match(r"([\d.]+)", str(node.get("duration", "0"))) or None
+            failures = [c.get("name", "") for c in node.get("children", []) if c.get("nodeType") == "Failure Message"]
+            state = states.get(node.get("result"), "阻塞")
+            key = (suite, method)
+            if key not in out or WORSE.index(state) < WORSE.index(out[key][0]):
+                out[key] = (state, float(dur.group(1)) if dur else 0.0, (failures or [""])[0][:200])
+            return
+        for c in node.get("children", []):
+            walk(c, node.get("name") if kind == "Test Suite" else suite)
+
+    for n in doc.get("testNodes", []):
+        walk(n, None)
+    return out
+
+
 def named_tests(needs):
     """the "Class.method" names a needs=jvm text lists ("Class" alone names no method), separated by 、"""
     return [n.strip() for n in needs.split(":", 1)[1].split("、") if "." in n]
@@ -5025,6 +5088,39 @@ def cmd_jvm(a):
     return 0 if all(st == "通过" for st, _ in rec.values()) and not problems else 1
 
 
+def cmd_ios_unit(a):
+    """the cases the harness and other iOS tests assert by // @Uat, from an xcresult, recorded as a run of their own;
+    not part of matrix(), which reads the platforms' device runs"""
+    load_scripts()
+    expected = [c.id for c in CASES.values() if "iosunit" in kinds_of(c.needs)]
+    found = ios_uat_tests(IOS_UAT_ROOTS)
+    results = {}
+    for path in a.xcresult:
+        for k, v in xcresult_results(path).items():
+            if k not in results or WORSE.index(v[0]) < WORSE.index(results[k][0]):
+                results[k] = v
+    # each case whose needs= says iosunit, and only those: an XCUITest's @Uat alone is not this run's
+    rec = jvm_record({c: found[c] for c in expected if c in found}, results, expected)
+    ver = subprocess.run(["git", "-C", REPO, "describe", "--tags"], capture_output=True, text=True).stdout.strip() or "unknown"
+    name = f"{datetime.date.today().isoformat()}-iosunit-{ver}"
+    counts = {}
+    for st, _ in rec.values():
+        counts[st] = counts.get(st, 0) + 1
+    lines = [f"# {name}", "", f"- 跑法：`uat/tools/uat.py ios-unit`（{', '.join(a.xcresult)}）；"
+             f"共 {len(rec)} 条：" + "，".join(f"{k} {v}" for k, v in counts.items()), "",
+             "| 编号 | 结果 | 测试 |", "|---|---|---|"]
+    lines += [f"| {cid} | {st} | {seen.replace('|', '/').replace(chr(10), ' ')} |" for cid, (st, seen) in rec.items()]
+    path = os.path.join(REPO, "uat", "runs", name + ".md")
+    write_atomic(path, "\n".join(lines) + "\n")
+    print(f"{len(rec)} cases: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f"; {os.path.relpath(path, REPO)}")
+    return 0 if all(st == "通过" for st, _ in rec.values()) else 1
+
+
+def kinds_of(needs):
+    """the kinds of a needs=, before its first colon"""
+    return needs.split(":", 1)[0].split(",") if needs else []
+
+
 def place(needs):
     """where a case runs, from its needs=: device (the emulator runs), or one of ELSEWHERE's keys"""
     if not needs:
@@ -5095,11 +5191,12 @@ def neutral_candidates(cases, priority):
     return sorted((priority.get(c.id, "P?"), c.id) for c in cases if c.platforms == ("android",) and not not_neutral(c))
 
 
-def tally(cases, priority, jvm_line, everywhere=()):
+def tally(cases, priority, jvm_line, everywhere=(), ios_found=None):
     """(counts, problems) for the README: cases {id: needs}, priority {id: "P0"…}, jvm_line {ids with a
     **JVM** line in their .md}. smoke = still on the device but asserted on the JVM too. A needs=jvm case
     without the .md line, a case missing from the .md, one in the .md with no script (NO_SCRIPT) or one
-    whose **JVM** line no @Uat test backs (NO_UAT_TEST) is a problem: the two would tell different stories"""
+    whose **JVM** line no @Uat test backs (NO_UAT_TEST) is a problem: the two would tell different stories. So is one
+    with iosunit among its kinds that no Swift test's // @Uat in [ios_found] backs (NO_IOS_TEST), wherever it is placed"""
     n = {k: 0 for k in ("device", *ELSEWHERE, "smoke", "everywhere")}
     prios, problems = {}, []
     for cid, needs in sorted(cases.items()):
@@ -5115,6 +5212,8 @@ def tally(cases, priority, jvm_line, everywhere=()):
             problems.append(f"{cid}: in the .md but no script (register it, needs= where it runs)")
         if needs == NO_UAT_TEST:
             problems.append(f"{cid}: a **JVM** line but no test carries its @Uat (tag one, or a script)")
+        if ios_found is not None and "iosunit" in kinds_of(needs) and cid not in ios_found:
+            problems.append(f"{cid}: {NO_IOS_TEST} (tag one with // @Uat(\"{cid}\"))")
         if cid not in priority:
             problems.append(f"{cid}: has a script but no case in the .md")
         else:
@@ -5188,7 +5287,8 @@ def cmd_counts(a):
     load_scripts()
     priority, lines = md_index()
     everywhere = {c.id for c in CASES.values() if set(c.platforms) == set(PLATFORMS)}
-    n, problems = tally({c.id: c.needs for c in CASES.values()}, priority, set(lines), everywhere)
+    n, problems = tally({c.id: c.needs for c in CASES.values()}, priority, set(lines), everywhere,
+                        ios_uat_tests(IOS_UAT_ROOTS))
     problems += jvm_name_problems(lines, test_functions(REPO))
     problems += platform_problems(CASES.values())
     line = counts_line(n)
@@ -5256,6 +5356,8 @@ def main():
     j.add_argument("--results", default="app/build/test-results/testDebugUnitTest,app/build/test-results/testDebugUnitTestAt29,"
                                          "lib/ime-core/build/test-results/test,"
                                          "lib/ime-eval/build/test-results/uatTest,lib/keyboard-scene/build/test-results/jvmTest")
+    iu = sub.add_parser("ios-unit", help="the cases iOS's tests assert by // @Uat, from sim-test.sh's xcresult")
+    iu.add_argument("xcresult", nargs="+")
     sub.add_parser("counts")
     sub.add_parser("platforms")
     mx = sub.add_parser("matrix", help="case × platform from each platform's run (uat/runs/<name>.md)")
@@ -5289,6 +5391,8 @@ def main():
         flakes(a.runs)
     elif a.cmd == "jvm":
         sys.exit(cmd_jvm(a))
+    elif a.cmd == "ios-unit":
+        sys.exit(cmd_ios_unit(a))
     elif a.cmd == "counts":
         sys.exit(cmd_counts(a))
     elif a.cmd == "platforms":

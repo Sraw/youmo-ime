@@ -141,4 +141,4 @@
 - **前提**：B0，iOS，**允许完全访问** 开着；App 首页点 **删除文字包 → 删除**，首页写「还没有文字包」。
 - **操作**：点首页的输入框，看键盘；点 **导入文字包**，在「文件」里选文字包，等首页变了；再点输入框，打 n i h a o，按空格。
 - **预期**：导入前键盘写「需要导入文字包才能打字」，没有键；导入后首页写「已导入 v…（… MB）」，弹着的键盘不再是提示、换成键；第 1 个候选是「你好」，空格后框里是「你好」。
-- **iOS**：`ios/tools/sim-test.sh` 的 test1Import、test2Nihao。
+- **iOS**：`ios/tools/sim-test.sh` 的 test1Import（XCUITest），test2Nihao（`sim-test.sh unit` 的 harness 测试）。

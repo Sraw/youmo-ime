@@ -19,7 +19,7 @@ extension KeyboardViewController: GestureField {
         case .command("newline"): newline()
         case .command("choose_keyboard"): panels.chooseKeyboard()
         case .command("trad_simp"): panels.act("trad_simp")
-        case .command("hide_keyboard"): dismissKeyboard()
+        case .command("hide_keyboard"): hideKeyboard()
         case .command("field_start"): fieldEdge(start: true)
         case .command("field_end"): fieldEdge(start: false)
         case let .command(name) where name.hasPrefix("stroke_"): stroke(String(name.dropFirst("stroke_".count)))
@@ -81,9 +81,9 @@ extension KeyboardViewController: GestureField {
         keys.touches.password = t.password
     }
 
-    var before: String? { textDocumentProxy.documentContextBeforeInput }
-    var selected: String? { textDocumentProxy.selectedText }
-    var after: String? { textDocumentProxy.documentContextAfterInput }
+    var before: String? { proxy.documentContextBeforeInput }
+    var selected: String? { proxy.selectedText }
+    var after: String? { proxy.documentContextAfterInput }
     var typing: Bool { keys.composing }
     var english: Bool { Typing.shared.english }
 
@@ -96,7 +96,7 @@ extension KeyboardViewController: GestureField {
 
     func move(by units: Int) {
         writing = true
-        textDocumentProxy.adjustTextPosition(byCharacterOffset: units)
+        proxy.adjustTextPosition(byCharacterOffset: units)
         writing = false
         clearsMoved()
         // whatever the app tells of it, also late, is no move of the user's
@@ -144,7 +144,7 @@ extension KeyboardViewController: GestureField {
     // how long a Backspace of a few waits for the app's answer
     private static let answer: TimeInterval = 0.06
 
-    var numbers: Bool { FieldTraits(textDocumentProxy).number }
+    var numbers: Bool { FieldTraits(proxy).number }
 
     /// The user's Backspace in the field, not one of the engine's; [kept]: for 恢复, but never a password's or a private
     /// field's.

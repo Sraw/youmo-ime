@@ -15,18 +15,4 @@ extension TypingUITests {
         app.buttons["symbol-\(s)"].tap()
     }
 
-    /// ( goes in with its ) and the cursor between them, a ) typed there steps over the one there, ⌫ in an empty pair
-    /// takes both (KB-26–28).
-    func testPairs() {
-        launch()
-        pairsSymbol("(")
-        pairsHold("()", "the pair")
-        step("pairs-open")
-        pairsSymbol(")")
-        pairsHold("()", "the closer stepped over")
-        pairsSymbol("(")
-        pairsHold("()()", "a pair after it: the cursor was past the first")
-        app.buttons["key-backspace"].tap()
-        pairsHold("()", "the empty pair taken whole")
-    }
 }

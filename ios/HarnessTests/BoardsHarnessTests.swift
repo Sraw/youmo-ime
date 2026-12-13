@@ -1,0 +1,167 @@
+import XCTest
+
+/// BoardsUITests' in the harness: the letter keyboards past the full one, 选键盘, the engine's toggles on ⋯, and the
+/// swipes that open panels or move to the field's edges.
+final class BoardsHarnessTests: HarnessCase {
+    private func until(_ e: HElement, _ format: String, _ note: String = "") {
+        let there = Expect(predicate: NSPredicate(format: format), object: e)
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(note) \(format): \(e.exists ? e.label : "not there")")
+    }
+
+    private func taps(_ keys: [String]) {
+        for k in keys { app.buttons["key-\(k)"].tap() }
+    }
+
+    /// ⋯ open, from the idle bar.
+    private func more() {
+        if app.buttons["drop-predictions"].exists { app.buttons["drop-predictions"].tap() }
+        if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
+        app.buttons["bar-more"].tap()
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    private func swipe(_ key: String, up: Bool = true) {
+        let f = app.buttons["key-\(key)"].frame
+        let c = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))
+        c.press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 0, dy: up ? -50 : 50)), withVelocity: .default,
+                thenHoldForDuration: 0.1)
+    }
+
+    /// 14 keys: one tap a group, 你好 among what they spell; Space takes the first.
+    // @From("testGrouped14")
+    // @Uat("KB-176")
+    func testGrouped14() throws {
+        try launch(options: "pinyin_keyboard=Keys14", key: "key-r1c1")
+        step("b1-14-keys")
+        // n i h a o
+        taps(["r3c3", "r1c4", "r2c3", "r2c1", "r1c5"])
+        XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
+        candidate("你好").tap()
+        until(field, "value == '你好'")
+    }
+
+    /// 注音: ㄋㄧˇ offers 你.
+    // @From("testZhuyin")
+    // @Uat("KB-176")
+    func testZhuyin() throws {
+        try launch(options: "pinyin_keyboard=ZhuyinFull", key: "key-u")
+        XCTAssertEqual(app.buttons["key-s"].label, "ㄋ")
+        step("b2-zhuyin")
+        taps(["s", "u", "3"])
+        XCTAssertTrue(candidate("你").waitForExistence(timeout: 5), app.debugDescription)
+        candidate("你").tap()
+        until(field, "value == '你'")
+    }
+
+    /// English's nine keys: 连按 a key cycles its letters in place; guessing, the digits go to the engine.
+    // @From("testEnglishNine")
+    // @Uat("KB-176")
+    func testEnglishNine() throws {
+        try launch(methods: "keyboard-us,engine-pinyin", options: "english_keyboard=NineKeys,t9_english_typing=MultiTap,t9_multi_tap=Slow",
+               key: "key-4")
+        step("b3-english-nine")
+        let f = app.buttons["key-4"].frame
+        // twice within the 0.9 s: h, not gh
+        // in one send: XCTest's own pause between two sends outlasts the 0.9 s
+        h.touches([[(f.midX, f.midY, 0), (f.midX, f.midY, 0.05)], [(f.midX, f.midY, 0.3), (f.midX, f.midY, 0.35)]])
+        let one = Expect(predicate: NSPredicate { _, _ in self.fieldText().lowercased() == "h" }, object: nil)
+        XCTAssertEqual(waiter([one], timeout: 5), .completed, fieldText())
+        // a while later the key starts a letter of its own
+        sleep(1.2)
+        app.buttons["key-4"].tap()
+        let two = Expect(predicate: NSPredicate { _, _ in self.fieldText().lowercased() == "hg" }, object: nil)
+        XCTAssertEqual(waiter([two], timeout: 5), .completed, fieldText())
+    }
+
+    /// 选键盘 from ⋯: the input method's keyboards, a pick drawn at once; back to the full one.
+    // @From("testChooseKeyboard")
+    // @Uat("TB-128")
+    func testChooseKeyboard() throws {
+        try launch()
+        more()
+        app.buttons["more-keyboard"].tap()
+        XCTAssertTrue(app.buttons["keyboard-cancel"].waitForExistence(timeout: 5), app.debugDescription)
+        step("b4-keyboard-picker")
+        XCTAssertTrue(app.buttons["keyboard-Full"].isSelected)
+        app.buttons["keyboard-Keys18"].tap()
+        XCTAssertTrue(app.buttons["key-r1c1"].waitForExistence(timeout: 5), app.debugDescription)
+        more()
+        app.buttons["more-keyboard"].tap()
+        app.buttons["keyboard-Full"].tap()
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
+    }
+
+    /// 简繁, 全角 and 中英文标点 on ⋯, each named as it is; 繁体 types 中國, and is kept off again.
+    // @From("testToggles")
+    // @Uat("TB-129")
+    func testToggles() throws {
+        try launch()
+        more()
+        // a run before that failed may have left it on
+        if app.buttons["more-trad_simp"].label == "繁体" {
+            app.buttons["more-trad_simp"].tap()
+            until(app.buttons["more-trad_simp"], "label == '简体'")
+        }
+        XCTAssertEqual(app.buttons["more-full_width"].label, "半角")
+        XCTAssertEqual(app.buttons["more-punctuation"].label, "中文标点")
+        step("b5-toggles")
+        app.buttons["more-trad_simp"].tap()
+        until(app.buttons["more-trad_simp"], "label == '繁体'")
+        app.buttons["more-close"].tap()
+        type("zhongguo")
+        XCTAssertTrue(candidate("中國").waitForExistence(timeout: 5), app.debugDescription)
+        candidate("中國").tap()
+        until(field, "value == '中國'")
+        more()
+        app.buttons["more-trad_simp"].tap()
+        until(app.buttons["more-trad_simp"], "label == '简体'")
+        // the comma key's face follows the toggle, each way, and types what it shows
+        app.buttons["more-punctuation"].tap()
+        until(app.buttons["more-punctuation"], "label == '英文标点'")
+        app.buttons["more-close"].tap()
+        until(app.buttons["key-comma"], "label == ','")
+        app.buttons["key-comma"].tap()
+        until(field, "value ENDSWITH ','")
+        more()
+        app.buttons["more-punctuation"].tap()
+        until(app.buttons["more-punctuation"], "label == '中文标点'")
+        app.buttons["more-close"].tap()
+        until(app.buttons["key-comma"], "label == '，'")
+        app.buttons["key-comma"].tap()
+        until(field, "value ENDSWITH '，'")
+    }
+
+    /// A key's swipes set to 光标到开头, 光标到结尾, 切键盘 and 表情.
+    // @From("testSwipeCommands")
+    // @Uat("KB-177")
+    func testSwipeCommands() throws {
+        try launch(methods: "keyboard-us,engine-pinyin",
+               options: "key_swipes=full/a.up\tfield_start\\nfull/s.up\tfield_end\\nfull/d.up\tchoose_keyboard\\nfull/f.up\temoji")
+        type("ok")
+        app.buttons["key-space"].tap()
+        swipe("a")
+        type("x")
+        let start = Expect(predicate: NSPredicate { _, _ in self.fieldText().lowercased().hasPrefix("xok") }, object: nil)
+        XCTAssertEqual(waiter([start], timeout: 5), .completed, fieldText())
+        swipe("s")
+        type("y")
+        let end = Expect(predicate: NSPredicate { _, _ in self.fieldText().lowercased().hasSuffix("y") }, object: nil)
+        XCTAssertEqual(waiter([end], timeout: 5), .completed, fieldText())
+        swipe("d")
+        XCTAssertTrue(app.buttons["keyboard-cancel"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["keyboard-cancel"].tap()
+        until(app.buttons["keyboard-cancel"], "exists == false")
+        swipe("f")
+        XCTAssertTrue(app.cells["emoji-1-0"].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// 按键字符和快捷键's lists: Q's swipe types its first, ★; W's switched off has no first, its swipe a tap.
+    // @From("testUserKeyLists")
+    func testUserKeyLists() throws {
+        try launch(methods: "keyboard-us", options: "key_lists=@2\\nfull/q\tset\t:★\tq\t★\\nfull/w\toff")
+        swipe("q")
+        until(field, "value == '★'")
+        swipe("w")
+        until(field, "value == '★w'")
+    }
+}

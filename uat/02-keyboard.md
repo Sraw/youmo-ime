@@ -163,7 +163,7 @@
 - **操作**：长按 k 键选 `(`（打中文时是「（」）。
 - **预期**：框里是「（）」，光标在两个括号中间。
 - **JVM**：`PairsUatTest.aBracketComesInPairsTheCursorBetween`（「（|）」（长按弹出的选择是 KeyboardUatTest KB-05 的））；设备上不跑。
-- **iOS**：`ios/tools/sim-test.sh` 的 testPairs（符号面板的 `(`、`)`、`(`、⌫：`()`、`()`、`()()`、`()`，KB-26–28 一起）；`ffi-ios` 的 `editing::pairs` 单测和 replay 的 pairs 门。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPairs（符号面板的 `(`、`)`、`(`、⌫：`()`、`()`、`()()`、`()`，KB-26–28 一起）；`ffi-ios` 的 `editing::pairs` 单测和 replay 的 pairs 门。
 
 ### KB-27 [P1] 打右括号跳过已有的那个
 - **前提**：B0，按 KB-26 打出「（）」，光标在中间，再打 n i 空格出「你」。
@@ -337,7 +337,7 @@
 - **操作**：点「邮箱」框，看候选栏；点「@gmail.com」。
 - **预期**：候选栏依次是 @qq.com、@163.com、@gmail.com、@outlook.com、@126.com、@foxmail.com、@icloud.com；点后框里是 `@gmail.com`，光标在 @ 前面，接着打的名字在它前面。「普通文本」框里不出现这些。
 - **JVM**：`AddressUatTest.anEmptyEmailFieldOffersTheSuffixesTheCursorStaysBeforeTheAt`（空邮箱框七个后缀依次排好，点后光标在 @ 前，普通框没有）；设备上不跑。
-- **iOS**：`ios/tools/sim-test.sh` 的 testAddresses（App 自己的邮箱框，`-fieldKeyboard email`；网页里的邮箱框报普通文字框，不出后缀，见 docs/platforms.md；工具栏收起时空框给 @qq.com 起头的后缀，点 @gmail.com 后打 zhang 成 zhang@gmail.com，KB-44、KB-45 一起；同一框里滑行不出词：那一笔是 h 的上滑，打出它的首选 /，同安卓）；`ffi-ios` 的 `addresses_door`、kept 的 `addresses` 单测。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testAddresses（App 自己的邮箱框，`-fieldKeyboard email`；网页里的邮箱框报普通文字框，不出后缀，见 docs/platforms.md；工具栏收起时空框给 @qq.com 起头的后缀，点 @gmail.com 后打 zhang 成 zhang@gmail.com，KB-44、KB-45 一起；同一框里滑行不出词：那一笔是 h 的上滑，打出它的首选 /，同安卓）；`ffi-ios` 的 `addresses_door`、kept 的 `addresses` 单测。
 
 ### KB-45 [P0] 邮箱框打了名字，点后缀补在后面，光标到末尾
 - **前提**：B0，点「邮箱」框。
@@ -1067,13 +1067,13 @@
 - **前提**：B0，iOS。
 - **操作**：**拼音键盘** 选 14 键，按 BN、UI、GH、AS、OP，点「你好」；再选注音全键盘，打 ㄋㄧˇ，点「你」；**英文键盘** 选九键、打字方式选连按、**连按选字母** 选慢，在英文里快按两下 4，停一会儿再按一下 4。
 - **预期**：键盘换成选的那种；14 键的候选里有「你好」、注音的有「你」，点了上屏；英文九键快按两下框里只有 h（句首大写也算），停过之后再按是新的 g。
-- **iOS**：`ios/tools/sim-test.sh` 的 testGrouped14、testZhuyin、testEnglishNine。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testGrouped14、testZhuyin、testEnglishNine。
 
 ### KB-177 [P1] iOS：按键滑动设成光标到开头、到结尾、切键盘、表情
 - **前提**：B0-英文，iOS；按键滑动里 a 上滑 **光标到开头**、s 上滑 **光标到结尾**、d 上滑 **切键盘**、f 上滑 **表情**。
 - **操作**：打 ok 空格；a 上滑，打 x；s 上滑，打 y；d 上滑，点 **取消**；f 上滑。
 - **预期**：x 打在最前面，y 打在最后；d 上滑出「键盘」选择，取消后回到键盘；f 上滑打开表情面板。键上画着这些滑动的字（开头、结尾、键盘、表情）。
-- **iOS**：`ios/tools/sim-test.sh` 的 testSwipeCommands。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testSwipeCommands。
 
 ### KB-345 [P1] iOS：拼音 18 键、双拼九键
 - **前提**：B0，iOS；**输入法** 里加上双拼，方案小鹤。
@@ -1085,19 +1085,19 @@
 - **前提**：B0，iOS；外观 → 大小与样式。
 - **操作**：键盘高度选 **很高**（不跟随主题）；再选 **紧凑**；再把两侧边距设 24、底部边距设 20（都不跟随主题）。每次回到输入框看键盘。
 - **预期**：很高时键比 **标准** 高，紧凑时矮、键上不画角标；有边距时键离屏幕左右各 24 pt、离底部 20 pt，边距里是键盘的底色。横屏用 `_landscape` 那一组（横屏按行高，不按屏高的百分比）。跟随主题时用主题给的，主题没给用设置里的数。
-- **iOS**：`ios/tools/sim-test.sh` 的 testSizes。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testSizes。
 
 ### KB-341 [P1] iOS：候选字号、候选词注音、首选加底色、编码行嵌入、按键样式
 - **前提**：B0，iOS。
 - **操作**：候选字号设 28、候选词注音选 **拼音**，打 nihao；再改成候选词注音 **注音**、打开 **首选加底色**、编码行选 **嵌在键盘里**、按键边框 **无边框**、横向间距 **宽松**、圆角 **大圆角**，打 nihao，选「你好」。
 - **预期**：拼音时候选栏变高，每个字上面一行小字拼音（nǐ hǎo）；注音时注音竖排在每个字右边，栏不变高；首选「你好」下面一块底色；编码行单独一行在候选上面（选 **浮在键盘上方** 时 iOS 没法画到 App 上，编码在候选栏上沿那一小行）；键没有边框、键之间更宽、圆角更大。「你好」上屏。
-- **iOS**：`ios/tools/sim-test.sh` 的 testCandidateLooks。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testCandidateLooks。
 
 ### KB-342 [P1] iOS：单手模式
 - **前提**：B0，iOS。
 - **操作**：⋯ → **单手模式**；点键旁边的 ←；打 nihao 选「你好」；点 ⤢。
 - **预期**：打开后键缩到右边（宽约八成，最宽 420 pt），左边空出的地方有 ← 和 ⤢ 两个按钮；点 ← 键移到左边，按钮到右边；单手时照常打字；点 ⤢ 回到整个宽度、按钮消失。竖屏横屏各记各的（`keyboard_style_portrait`/`_landscape`），换边记在 `one_handed_side`，和安卓同名。工具栏加了「单手模式」按钮时点它也一样。表情、剪贴板等面板仍是整个宽度。
-- **iOS**：`ios/tools/sim-test.sh` 的 testOneHanded。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testOneHanded。
 
 ### KB-343 [P2] iOS：按键振动时长
 - **前提**：iOS 真机，按键时振动 **启用**，振动时长（按下）设 60 ms。

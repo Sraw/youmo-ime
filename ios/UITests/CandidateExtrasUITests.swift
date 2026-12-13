@@ -63,37 +63,4 @@ extension TypingUITests {
         holds(field, "value == '\(pick)'", "a tap still picks")
     }
 
-    /// `12*3` and `=` from the symbols: `= 36` on the idle bar, its tap typing the result after the `=`.
-    func testCalculation() {
-        launch(["-text", "12*3"])
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-        app.buttons["key-symbols"].tap()
-        XCTAssertTrue(app.buttons["category-ascii"].waitForExistence(timeout: 5))
-        app.buttons["category-ascii"].tap()
-        app.buttons["symbol-="].tap()
-        step("calculation-typed")
-        seen("calculation", "the sum worked out: \(fieldText())")
-        XCTAssertEqual(any("calculation").label, "等于 36")
-        step("calculation")
-        any("calculation").tap()
-        holds(field, "value == '12*3=36'", "the result after the =")
-        XCTAssertFalse(any("calculation").exists, "gone once typed")
-    }
-
-    /// 123 held opens Unicode input: a name typed lists its characters, one picked goes in.
-    func testUnicode() {
-        launch()
-        app.buttons["key-numbers"].press(forDuration: 0.8)
-        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5), "back on the letters")
-        type("smile")
-        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), app.debugDescription)
-        step("unicode")
-        let pick = app.buttons["cand-0"].label
-        app.buttons["cand-0"].tap()
-        let typed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            let text = self.fieldText()
-            return text != "在这里打字" && !text.isEmpty && pick.contains(text.unicodeScalars.first.map { String($0) } ?? "?")
-        }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [typed], timeout: 5), .completed, "\(pick) → \(fieldText())")
-    }
 }

@@ -1,0 +1,119 @@
+import XCTest
+
+/// The toolbar's 文本编辑, 不用我的输入习惯, 清掉最近 and 单词提示 (ToolbarExtrasUITests'), in the harness.
+final class ToolbarExtrasHarnessTests: HarnessCase {
+    private var said: String { app.staticTexts["notice"].waitForExistence(timeout: 5) ? app.staticTexts["notice"].label : "" }
+
+    private func idleBar() {
+        if app.buttons["drop-predictions"].waitForExistence(timeout: 3) { app.buttons["drop-predictions"].tap() }
+        if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
+    }
+
+    private func until(_ e: HElement, label: String) {
+        let there = Expect(predicate: NSPredicate(format: "label == %@", label), object: e)
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(e.exists ? e.label : "not there"), not \(label)")
+    }
+
+    func wait(_ text: String, _ note: String = "") {
+        let there = Expect(predicate: NSPredicate(format: "value == %@", text), object: field)
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(note): \(fieldText()), not \(text)")
+    }
+
+    /// 文本编辑 from the toolbar, on by default: ← and ⌫ at the cursor, ⇥ to the end; no ↑ ↓ 选择 全选 (a keyboard here
+    /// cannot select); 返回 to the keys.
+    // @From("testTextEditing")
+    // @Uat("TB-130")
+    func testTextEditing() throws {
+        try launch()
+        type("nihao")
+        app.buttons["key-space"].tap()
+        wait("你好")
+        idleBar()
+        XCTAssertEqual(app.buttons["bar-cursor_move"].label, "文本编辑", app.debugDescription)
+        app.buttons["bar-cursor_move"].tap()
+        XCTAssertTrue(app.buttons["edit-left"].waitForExistence(timeout: 5), app.debugDescription)
+        step("45-text-editing")
+        for gone in ["edit-up", "edit-down", "edit-select", "edit-select_all"] { XCTAssertFalse(app.buttons[gone].exists, gone) }
+        XCTAssertFalse(app.buttons["key-n"].isHittable, "the panel over the keys")
+        app.buttons["edit-left"].tap()
+        app.buttons["edit-backspace"].tap()
+        wait("好", "← then ⌫ deletes 你")
+        app.buttons["edit-end"].tap()
+        app.buttons["edit-backspace"].tap()
+        // an empty field's value is its placeholder
+        wait(field.placeholderValue ?? "", "⇥ then ⌫ deletes 好")
+        app.buttons["edit-copy"].tap()
+        XCTAssertEqual(said, "先选中文字")
+        app.buttons["edit-back"].tap()
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["edit-left"].exists)
+    }
+
+    /// ⋯'s 不用我的输入习惯 and back, said; 清掉最近 asked by span and once more; 单词提示 on the bar where English
+    /// suggests, put there on 工具栏按钮, with the others.
+    // @From("testHabitsButtons")
+    // @Uat("TB-131", "TB-132")
+    func testHabitsButtons() throws {
+        try launch()
+        idleBar()
+        app.buttons["bar-more"].tap()
+        XCTAssertEqual(app.buttons["more-habits"].label, "不用我的输入习惯", app.debugDescription)
+        XCTAssertTrue(app.buttons["more-clear_recent"].exists)
+        XCTAssertFalse(app.buttons["more-word-hint"].exists, "English's alone")
+        app.buttons["more-habits"].tap()
+        XCTAssertEqual(said, "已不用我的输入习惯，在 ⋯ 里恢复")
+        until(app.buttons["more-habits"], label: "恢复我的输入习惯")
+        step("46-habits-off")
+        app.buttons["more-habits"].tap()
+        XCTAssertEqual(said, "已恢复用我的输入习惯")
+        until(app.buttons["more-habits"], label: "不用我的输入习惯")
+
+        app.buttons["more-clear_recent"].tap()
+        XCTAssertTrue(app.buttons["clear-Hour"].waitForExistence(timeout: 5), app.debugDescription)
+        for span in ["clear-TenMinutes", "clear-Today", "clear-cancel"] { XCTAssertTrue(app.buttons[span].exists, span) }
+        app.buttons["clear-Hour"].tap()
+        XCTAssertTrue(app.staticTexts["清掉最近 1 小时学到的？"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["clear-message"].label.hasSuffix("清掉以后不能再「退回恢复前」。"))
+        step("47-clear-recent")
+        app.buttons["clear-confirm"].tap()
+        XCTAssertEqual(said, "已清掉")
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
+
+        // what 工具栏按钮's page writes for these turned on (the page itself: testToolbarPage), the keyboard shown again
+        h.hide()
+        let works = ToolbarWorks.names.map(\.key)
+        for key in ["habits", "clear_recent", "word_hint"] {
+            let stored = h.settings.string(forKey: ToolbarWorks.key) ?? ""
+            let rows = toolbarRows(stored: stored, works: works).map { $0.key == key ? ToolbarRow(key: key, shown: true) : $0 }
+            h.settings.set(toolbarArranged(stored: stored, works: works, rows: rows), forKey: ToolbarWorks.key)
+            let now = toolbarRows(stored: h.settings.string(forKey: ToolbarWorks.key) ?? "", works: works)
+            XCTAssertEqual(now.first { $0.key == key }?.shown, true, key)
+        }
+        h.show()
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
+        idleBar()
+        XCTAssertEqual(app.buttons["bar-habits"].label, "不用我的输入习惯", app.debugDescription)
+        XCTAssertEqual(app.buttons["bar-clear_recent"].label, "清掉最近")
+        XCTAssertFalse(app.buttons["bar-word_hint"].exists, "not in pinyin")
+        app.buttons["bar-habits"].tap()
+        XCTAssertEqual(said, "已不用我的输入习惯，在 ⋯ 里恢复")
+        until(app.buttons["bar-habits"], label: "恢复我的输入习惯")
+        app.buttons["bar-habits"].tap()
+        until(app.buttons["bar-habits"], label: "不用我的输入习惯")
+        for _ in 0..<9 where app.buttons["key-space"].label.hasSuffix("英文") == false { app.buttons["key-lang"].tap() }
+        idleBar()
+        XCTAssertEqual(app.buttons["bar-word_hint"].label, "单词提示：开", app.debugDescription)
+        app.buttons["bar-word_hint"].tap()
+        XCTAssertEqual(said, "单词提示：关（逐个字母上屏）")
+        until(app.buttons["bar-word_hint"], label: "单词提示：关")
+        step("48-word-hint-off")
+        type("teh")
+        XCTAssertFalse(app.buttons["cand-0"].waitForExistence(timeout: 2), "no suggestions while off")
+        for _ in 0..<3 { app.buttons["key-backspace"].tap() }
+        idleBar()
+        app.buttons["bar-word_hint"].tap()
+        XCTAssertEqual(said, "单词提示：开")
+        until(app.buttons["bar-word_hint"], label: "单词提示：开")
+        for _ in 0..<9 where app.buttons["key-space"].label.hasSuffix("拼音") == false { app.buttons["key-lang"].tap() }
+    }
+}

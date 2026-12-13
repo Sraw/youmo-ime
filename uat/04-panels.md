@@ -306,4 +306,4 @@
 - **前提**：B0，iOS。
 - **操作**：工具栏点 **表情**，点一个；按住一个笑脸半秒再松手；点「最近使用」；到「人物」，按住第一个手势，滑到一个肤色松手；点搜索键，打 kaixin，点找到的第一个；⌫ 点一下，再按住；点上面的「笑脸」；点 `:-)`，点一个颜文字；点 **返回**。
 - **预期**：点的都上屏，「最近使用」里有刚点的；没有别的肤色的，按久了松手照样上屏；肤色条在表情上面，松手的那个上屏；情侣、亲吻的表情都在；按住 ⌫ 只清掉搜索的字母，不删框里的字；**返回** 回到字母键盘。关掉「用我的输入习惯」后「最近使用」不显示也不再记，密码框里用的也不记。
-- **iOS**：`ios/tools/sim-test.sh` 的 testEmojiPanel、testEmojiHeld、testEmojiNotKept、test5LevelsEmoji（高档，开面板前、滚过一遍、关掉后的内存，上限 60 MB）、`RecentStoreTests`、`EmojiInkTests`。
+- **iOS**：`ios/tools/sim-test.sh` 的 testEmojiPanel、testEmojiHeld、testEmojiNotKept（`unit` 的 harness 测试）、test5LevelsEmoji（高档，开面板前、滚过一遍、关掉后的内存，上限 60 MB）、`RecentStoreTests`、`EmojiInkTests`。

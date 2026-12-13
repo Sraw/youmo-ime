@@ -13,7 +13,7 @@ final class ProxyTurn {
     /// [changing] is [next]'s wait for the app, not UIKit between textWillChange and textDidChange.
     private var ownWait = false
     private var waiting: [(kind: Kind, act: () -> Void)] = []
-    private var late: Timer?
+    private var late: KeyTimer?
     private let patience: TimeInterval
     /// Run where the change never ended, before what waited: textDidChange, which would have checked for another field, did
     /// not come.
@@ -31,14 +31,12 @@ final class ProxyTurn {
         changing = true
         ownWait = false
         late?.invalidate()
-        let timer = Timer(timeInterval: patience, repeats: false) { [weak self] _ in
+        // also while the candidates are scrolled
+        late = KeyClock.after(patience, common: true) { [weak self] in
             self?.didChange()
             self?.lateChange?()
             self?.goOn()
         }
-        // also while the candidates are scrolled
-        RunLoop.main.add(timer, forMode: .common)
-        late = timer
     }
 
     func didChange() {
@@ -61,12 +59,10 @@ final class ProxyTurn {
         changing = true
         ownWait = true
         late?.invalidate()
-        let timer = Timer(timeInterval: patience, repeats: false) { [weak self] _ in
+        late = KeyClock.after(patience, common: true) { [weak self] in
             self?.didChange()
             self?.goOn()
         }
-        RunLoop.main.add(timer, forMode: .common)
-        late = timer
     }
 
     /// [f] as [run], unless the field, [now] by then, is no longer [field]: a whole text is not for the next one.

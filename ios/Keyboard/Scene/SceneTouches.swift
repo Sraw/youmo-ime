@@ -28,6 +28,17 @@ enum KeyGesture {
     case glide(path: [Float], centres: [GlideKey], shift: Bool, capsLock: Bool)
 }
 
+/// A finger as the scene reads it: UIKit's touch, or the harness's.
+struct SceneFinger {
+    let id: ObjectIdentifier
+    /// In the scene's view.
+    let at: CGPoint
+    /// Uptime in s, as a touch's timestamp.
+    let time: TimeInterval
+    /// Where it was since the last event, the older first (UIKit's coalesced touches, the touch itself not among them).
+    var past: () -> [CGPoint] = { [] }
+}
+
 /// The scene's keys under the fingers, by youmo-board's rules: what each touch shows (the pressed keys, their bubbles, the
 /// long press's keys, a glide's line) and does.
 final class SceneTouches {
@@ -121,52 +132,50 @@ final class SceneTouches {
 
     private func px(_ p: CGPoint) -> (x: Float, y: Float) { (Float(p.x * density), Float(p.y * density)) }
 
-    func began(_ touches: Set<UITouch>, _ event: UIEvent?) {
+    /// [down]: every finger on the view now, these among them.
+    func began(_ touches: [SceneFinger], down ids: Set<ObjectIdentifier>) {
         #if DEBUG
-        for t in touches { latest = max(latest, Int((ProcessInfo.processInfo.systemUptime - t.timestamp) * 1000)) }
+        for t in touches { latest = max(latest, Int((ProcessInfo.processInfo.systemUptime - t.time) * 1000)) }
         #endif
         if !settings.keySwipes.isEmpty { clock = clockNow() }
         // whether something is typed is the touches' TypingClock's, told by [typed]
         let drawn = filters && !password && ["Text", "Nine", "Luan17"].contains(view.shownBoard)
         strokeLift = drawn ? settings.strokeLift : nil
-        // one not among these lifted unseen
-        let down = (event?.touches(for: view) ?? touches).filter { $0.phase != .ended && $0.phase != .cancelled }
-        let ids = Set(down.map { ObjectIdentifier($0) })
         // two in one event: by time, then from the left, not the set's order
-        for t in touches.sorted(by: { ($0.timestamp, $0.location(in: view).x) < ($1.timestamp, $1.location(in: view).x) }) {
-            view.effects.touchedAt = t.location(in: view)
-            let at = px(t.location(in: view))
-            fingers?.down(ObjectIdentifier(t), x: at.x, y: at.y, time: ms(t.timestamp), down: ids)
+        for t in touches.sorted(by: { ($0.time, $0.at.x) < ($1.time, $1.at.x) }) {
+            view.effects.touchedAt = t.at
+            let at = px(t.at)
+            fingers?.down(t.id, x: at.x, y: at.y, time: ms(t.time), down: ids)
         }
     }
 
-    func moved(_ touches: Set<UITouch>, _ event: UIEvent?) {
+    /// [time]: the event's, which may be later than each finger's.
+    func moved(_ touches: [SceneFinger], time event: TimeInterval) {
         guard let fingers, let first = touches.first else { return }
-        let time = ms(event?.timestamp ?? first.timestamp)
+        let time = ms(event)
         let gliding = live.glide || strokeLift != nil
         if touches.count == 1, !gliding {
-            let at = px(first.location(in: view))
-            fingers.moved(ObjectIdentifier(first), x: at.x, y: at.y, time: time)
+            let at = px(first.at)
+            fingers.moved(first.id, x: at.x, y: at.y, time: time)
             return
         }
         fingers.moved(touches.map { t in
-            let at = px(t.location(in: view))
-            // the last of them is the touch itself
-            let past = gliding ? (event?.coalescedTouches(for: t) ?? []).dropLast().map { px($0.location(in: view)) } : []
-            return .init(touch: ObjectIdentifier(t), x: at.x, y: at.y, past: past)
+            let at = px(t.at)
+            let past = gliding ? t.past().map(px) : []
+            return .init(touch: t.id, x: at.x, y: at.y, past: past)
         }, time: time)
     }
 
-    func ended(_ touches: Set<UITouch>) {
+    func ended(_ touches: [SceneFinger]) {
         guard let fingers else { return }
-        for t in touches.sorted(by: { fingers.order(ObjectIdentifier($0)) < fingers.order(ObjectIdentifier($1)) }) {
-            let at = px(t.location(in: view))
-            fingers.up(ObjectIdentifier(t), x: at.x, y: at.y, time: ms(t.timestamp))
+        for t in touches.sorted(by: { fingers.order($0.id) < fingers.order($1.id) }) {
+            let at = px(t.at)
+            fingers.up(t.id, x: at.x, y: at.y, time: ms(t.time))
         }
     }
 
-    func cancelled(_ touches: Set<UITouch>) {
-        for t in touches { fingers?.lost(ObjectIdentifier(t)) }
+    func cancelled(_ touches: [SceneFinger]) {
+        for t in touches { fingers?.lost(t.id) }
     }
 
     /// Every finger let go of, unacted.
@@ -239,7 +248,7 @@ final class SceneTouches {
         case .bubble:
             // 连按's letter the nine key types now
             let run = view.board == "Text" ? view.letterKeys?.peek(send: k.actions["send"] ?? "",
-                                                                   time: Int64(ProcessInfo.processInfo.systemUptime * 1000)) : nil
+                                                                   time: KeyClock.now()) : nil
             bubble(t.key, k, run ?? bubbleText(k))
         case .bubbleFirst: bubble(t.key, k, first(of: k).map { previewOf(k, $0.text) })
         case let .bubbleCommand(command): bubble(t.key, k, CommandNames.all[command])

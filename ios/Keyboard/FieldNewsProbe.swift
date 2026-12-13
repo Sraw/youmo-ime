@@ -8,7 +8,9 @@ final class FieldNewsProbe {
     }
 
     #if DEBUG
-    private var counts: [News: Int] = [:]
+    private var told: [News: Int] = [:]
+    /// will, did, selection.
+    var counts: [Int] { [told[.will, default: 0], told[.did, default: 0], told[.selection, default: 0]] }
     private let label = UILabel()
     #endif
 
@@ -26,14 +28,14 @@ final class FieldNewsProbe {
 
     func count(_ news: News) {
         #if DEBUG
-        counts[news, default: 0] += 1
+        told[news, default: 0] += 1
         show()
         #endif
     }
 
     #if DEBUG
     private func show() {
-        label.text = "will \(counts[.will, default: 0]) did \(counts[.did, default: 0]) selection \(counts[.selection, default: 0])"
+        label.text = "will \(counts[0]) did \(counts[1]) selection \(counts[2])"
         label.accessibilityLabel = label.text
     }
     #endif

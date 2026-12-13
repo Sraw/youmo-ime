@@ -8,11 +8,22 @@ import os
 /// it is also closed when the app asks for the store and before a suspension ([Held]). A pack that failed is not
 /// retried until it changes.
 final class Typing {
-    static let shared = Typing()
+    private(set) static var shared = Typing()
+
+    // once a process: the observer asks whichever is shared then
+    private static let listening: Void = Shared.onStoreWanted { Typing.shared.storeWanted() }
 
     private init() {
-        Shared.onStoreWanted { Typing.shared.storeWanted() }
+        _ = Self.listening
     }
+
+    #if DEBUG
+    /// A new process's, for the harness: this one's engine closed first, its store let go.
+    static func resetForTests() {
+        shared.close()
+        shared = Typing()
+    }
+    #endif
 
     struct Shown {
         var commit = ""
@@ -135,13 +146,13 @@ final class Typing {
     /// had again at a key with nothing on the bar, or at a reset (the main thread is not held up while the app
     /// lists or deletes). Not tried in the first second after the app asked: the app is to have it first.
     private var retryStore = false
-    private var wantedAt = Date.distantPast
+    private var wantedAt = Int64.min / 2
     /// Something on the bar (pinyin, candidates or predictions): a reopen would lose it, and the tap meant for it.
     private var composing = false
     /// Pinyin on the bar.
     private var typing = false
 
-    private var storeCooling: Bool { retryStore && Date().timeIntervalSince(wantedAt) < 1 }
+    private var storeCooling: Bool { retryStore && KeyClock.now() - wantedAt < 1000 }
     /// Told when the engine was closed under the keyboard: what the bar shows is of it no more.
     var dropped: (() -> Void)?
     /// Told when it was opened again under the keyboard: it knows nothing of the field.
@@ -317,7 +328,7 @@ final class Typing {
         do {
             // the wait is for the app: writes of ours that outlasted the close's 2 s would outlast it too
             let wait = lingering == nil && !retryStore ? Shared.keyboardLockWaitMs : 0
-            let assets = Bundle.main.path(forResource: "engine", ofType: nil)
+            let assets = Shared.resources.path(forResource: "engine", ofType: nil)
             AddressBackups.register(learning: cooling ? nil : Shared.learningDir())
             guard let opened = try opener.open(data: pack.path, assets: assets,
                                                userDir: cooling ? nil : Shared.learningDir()?.path,
@@ -405,7 +416,7 @@ final class Typing {
         guard held != nil else { return }
         close()
         retryStore = true
-        wantedAt = Date()
+        wantedAt = KeyClock.now()
         composing = false
         dropped?()
     }

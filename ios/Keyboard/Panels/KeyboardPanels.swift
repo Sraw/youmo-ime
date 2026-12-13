@@ -30,7 +30,11 @@ final class KeyboardPanels {
     private let emoji = EmojiPanel()
     private let expanded = ExpandedCandidates()
     // open or shut as the user left it, past this showing
-    private static let fold = BarFold()
+    private static var fold = BarFold()
+
+    #if DEBUG
+    static func resetForTests() { fold = BarFold() }
+    #endif
     private let toolbar = Toolbar(fold: KeyboardPanels.fold)
     private let offers = BarOffers()
     private var menu: CandidateMenu?

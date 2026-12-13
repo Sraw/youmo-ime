@@ -37,7 +37,7 @@
 - **操作**：长按 **123**；点 d e g r e e。
 - **预期**：栏上显示"Unicode："，打字前候选区是空的；打完候选里有「°」。点它，框里是「°」。
 - **JVM**：`HostCasesUatTest.unicodeByName`（栏上「Unicode」，degree 候选有「°」，点它上屏）；设备上不跑。
-- **iOS**：`ios/tools/sim-test.sh` 的 testUnicode（长按 123，打 smile，点第一个候选上屏）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testUnicode（长按 123，打 smile，点第一个候选上屏）。
 
 ### QU-07 [P1] 十六进制编码
 - **前提**：B0，长按 **123** 进入 Unicode 输入。
