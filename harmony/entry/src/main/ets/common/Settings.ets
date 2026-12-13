@@ -89,7 +89,10 @@ export const DRAWS_NOTHING = 'Off';
 export const KEY_DRAWINGS: [string, string][] = [[DRAWS_GLIDE, '滑行输入'], [DRAWS_STROKES, '笔画筛选'], [DRAWS_NOTHING, '关']];
 export const STROKE_LIFT = 'stroke_lift';
 // StrokeLift: how far in dp a stroke goes before it is no tap
-export const STROKE_LIFTS: [string, string, number][] = [['High', '高', 20], ['Medium', '中', 24], ['Low', '低', 28]];
+// youmo-board's StrokeLift has the numbers, in the pressed key's heights
+export const STROKE_LIFTS: [string, string][] = [['High', '高（0.75 个键高）'], ['Medium', '中（1 个键高）'], ['Low', '低（1.5 个键高）']];
+export const STROKE_PLAIN_KEYS = 'stroke_plain_keys';
+export const SWIPE_GUARD_TYPING = 'swipe_guard_typing';
 // the toolbar's 手写: the keyboard's, as `<HANDWRITING_RESTORED then>:<on>`, and what a restore brought in the app's file,
 // which holds till it is turned again
 export const HANDWRITING_OPEN = 'handwriting_open';
@@ -292,6 +295,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   style: StyleSettings = new StyleSettings();
   drawing: string = DRAWS_NOTHING;
   strokeLift: string = 'Medium';
+  strokePlainKeys: boolean = false;
+  swipeGuardTyping: boolean = true;
   longPressMs: number = 300;
   swipeUp: boolean = true;
   swipeDown: boolean = true;
@@ -459,7 +464,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.sound = mode(SOUND);
     s.drawing = KEY_DRAWINGS.find((d: [string, string]) => d[0] === text(app, KEY_DRAWING))?.[0] ?? DRAWS_NOTHING;
     s.glide = s.drawing === DRAWS_GLIDE;
-    s.strokeLift = STROKE_LIFTS.find((l: [string, string, number]) => l[0] === text(app, STROKE_LIFT))?.[0] ?? 'Medium';
+    s.strokeLift = STROKE_LIFTS.find((l: [string, string]) => l[0] === text(app, STROKE_LIFT))?.[0] ?? 'Medium';
+    s.strokePlainKeys = app(STROKE_PLAIN_KEYS, false) === true;
+    s.swipeGuardTyping = app(SWIPE_GUARD_TYPING, true) !== false;
     const delay = app(LONG_PRESS_DELAY, 300);
     s.longPressMs = typeof delay === 'number' && delay >= 100 && delay <= 700 ? delay : 300;
     s.swipeUp = app(SWIPE_UP, true) !== false;

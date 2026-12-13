@@ -2030,6 +2030,17 @@ export class Typing {
       { before: Typing.sides(client, units, 1).before, cursor: Typing.cursor(client) };
   }
 
+  /** A swipe the typing guard took: said the first few times only, after that it is known. */
+  static swipeGuarded(): void {
+    if (Typing.swipeGuardSaid >= 3) {
+      return;
+    }
+    Typing.swipeGuardSaid++;
+    Typing.say('打字时这个滑动不触发；先上屏或停一下再划（可在 按键 → 滑动 里关掉）', 0);
+  }
+
+  private static swipeGuardSaid: number = 0;
+
   private static sayRefused(): void {
     if (Typing.editing.refused()) {
       Typing.say('这个页面不能滑动选字', 0);
@@ -2133,12 +2144,15 @@ export class Typing {
     return Typing.composing() && (Typing.engine?.filtersByStrokes() ?? false);
   }
 
-  /** How far a stroke goes before it is no tap, in dp; undefined where none is drawn now (StrokeDraws.keys). */
-  static strokeLift(): number | undefined {
+  /**
+   * 笔画筛选灵敏度 as stored where strokes may be drawn in this field and input method (StrokeDraws.keys);
+   * whether something is typed is the touches' TypingClock's. Undefined where none is drawn.
+   */
+  static strokeLift(): string | undefined {
     const s = Typing.settings;
-    const on = s.drawing === DRAWS_STROKES && !Typing.plainField && !Typing.passwordField && Typing.composing() &&
+    const on = s.drawing === DRAWS_STROKES && !Typing.plainField && !Typing.passwordField &&
       (Typing.engine?.filtersByStrokes() ?? false);
-    return on ? STROKE_LIFTS.find((l: [string, string, number]) => l[0] === s.strokeLift)?.[2] : undefined;
+    return on ? s.strokeLift : undefined;
   }
 
   static glide(path: number[], centres: number[], shift: string): void {

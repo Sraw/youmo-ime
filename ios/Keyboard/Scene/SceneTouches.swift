@@ -18,6 +18,8 @@ enum KeyGesture {
     case deleteBegin, deleteMove(Int), deleteEnd
     /// What is typed dropped.
     case reset
+    /// A swipe the typing guard took (打字时不触发编辑类滑动).
+    case swallowed
     case command(String)
     /// 笔画筛选's, one of `hspnz`.
     case stroke(String)
@@ -44,7 +46,7 @@ final class SceneTouches {
     // by the key whose finger opened it
     private var popups: [UInt32: OpenPopup] = [:]
     // as the last finger came down
-    private var strokeLift: Float?
+    private var strokeLift: String?
     private var clock: Int64 = 0
     private let trail = CAShapeLayer()
     private var line = CGMutablePath()
@@ -87,6 +89,11 @@ final class SceneTouches {
         trail.opacity = Self.trailAlpha
     }
 
+    /// The engine's report, now: something in the code area or not.
+    func typed(_ composing: Bool) {
+        fingers?.rules.typed(composing: composing, at: ms(ProcessInfo.processInfo.systemUptime))
+    }
+
     // MARK: UIKit's touches
 
     private func made() -> KeyFingers<KeyTouches> {
@@ -102,7 +109,7 @@ final class SceneTouches {
     private var live: TouchLive {
         TouchLive(clock: clock, longPressMs: settings.longPressMs, up: settings.up, down: settings.down, spaceMoves: settings.spaceMoves,
                   glide: glides && settings.glide && ["Text", "Nine"].contains(view.shownBoard),
-                  strokeLift: strokeLift, nine: view.shownBoard == "Nine",
+                  strokeLift: strokeLift, plainKeys: settings.plainKeys, guard: settings.guardTyping, nine: view.shownBoard == "Nine",
                   composing: view.composing, password: password)
     }
 
@@ -115,7 +122,8 @@ final class SceneTouches {
         for t in touches { latest = max(latest, Int((ProcessInfo.processInfo.systemUptime - t.timestamp) * 1000)) }
         #endif
         if !settings.keySwipes.isEmpty { clock = clockNow() }
-        let drawn = filters && !password && view.composing && ["Text", "Nine", "Luan17"].contains(view.shownBoard)
+        // whether something is typed is the touches' TypingClock's, told by [typed]
+        let drawn = filters && !password && ["Text", "Nine", "Luan17"].contains(view.shownBoard)
         strokeLift = drawn ? settings.strokeLift : nil
         // one not among these lifted unseen
         let down = (event?.touches(for: view) ?? touches).filter { $0.phase != .ended && $0.phase != .cancelled }
@@ -251,6 +259,7 @@ final class SceneTouches {
         case let .deleteMove(steps): view.gesture(.deleteMove(Int(steps)))
         case .deleteEnd: view.gesture(.deleteEnd)
         case .reset: view.gesture(.reset)
+        case .swallowed: view.gesture(.swallowed)
         case .stroke, .trail, .trailGone, .glided: break
         }
     }

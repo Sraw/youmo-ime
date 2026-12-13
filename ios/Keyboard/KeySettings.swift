@@ -11,8 +11,12 @@ struct KeySettings: Equatable {
     var down = true
     var spaceMoves = true
     var glide = false
-    /// 笔画筛选 and how far (pt) a stroke goes before it is no tap; nil: not on.
-    var strokeLift: Float?
+    /// 笔画筛选灵敏度 as stored (High, Medium, Low) while 笔画筛选 is chosen; nil: not on.
+    var strokeLift: String?
+    /// 只从没有下滑命令的键起笔.
+    var plainKeys = false
+    /// 打字时不触发编辑类滑动.
+    var guardTyping = true
     /// The user's swipes as Android keeps them (a restored backup's).
     var keySwipes = ""
     /// The user's long-press lists and scroll columns' (按键字符和快捷键), as Android keeps them.
@@ -44,8 +48,10 @@ struct KeySettings: Equatable {
         spaceMoves = on("space_swipe_move_cursor")
         let drawing = store?.string(forKey: "key_drawing")
         glide = drawing == "Glide"
-        // StrokeLift
-        if drawing == "StrokeFilter" { strokeLift = ["High": 20, "Low": 28][store?.string(forKey: "stroke_lift") ?? ""] ?? 24 }
+        // youmo-board's StrokeLift makes it pixels of the pressed key's height
+        if drawing == "StrokeFilter" { strokeLift = store?.string(forKey: "stroke_lift") ?? "Medium" }
+        plainKeys = store?.object(forKey: "stroke_plain_keys") as? Bool ?? false
+        guardTyping = on("swipe_guard_typing")
         keySwipes = store?.string(forKey: "key_swipes") ?? ""
         keyLists = store?.string(forKey: "key_lists") ?? ""
         scrollLists = store?.string(forKey: "scroll_lists") ?? ""

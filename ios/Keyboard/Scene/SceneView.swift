@@ -58,6 +58,8 @@ final class SceneView: UIView {
     /// Something typed: 分词 in Shift's place or on the nine keys' 1, a table's 确定, Return's own face.
     var composing = false {
         didSet {
+            // each report, the same or not: a letter tapped counts as typing till its report comes
+            touches.typed(composing)
             guard composing != oldValue else { return }
             looked = nil
             rebuild()

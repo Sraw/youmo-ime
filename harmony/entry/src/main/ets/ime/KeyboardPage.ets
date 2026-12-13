@@ -529,7 +529,7 @@ struct KeyboardPage {
   // the board and width written on
   private inkOn: string = '';
   // Typing.strokeLift as it came down
-  private strokeLift: number | undefined = undefined;
+  private strokeLift: string | undefined = undefined;
   // by TouchAct.key, as popups
   private readonly bubbles: Map<number, DrawnPop> = new Map();
   // over the bar and the keys: the pressed key's bubble or its long press's keys, drawn by their own painter
@@ -1129,7 +1129,8 @@ struct KeyboardPage {
     const keys = Typing.keySettings();
     return {
       now: nowMs(), clock: clockOf(new Date()), longPressMs: keys.longPressMs, up: keys.swipeUp, down: keys.swipeDown, spaceMoves: keys.spaceMoves,
-      glide: this.glides, strokeLift: this.strokeLift, nine: NINES.includes(this.shownBoard()),
+      glide: this.glides, strokeLift: this.strokeLift, plainKeys: keys.strokePlainKeys, guard: keys.swipeGuardTyping,
+      nine: NINES.includes(this.shownBoard()),
       writes: this.shown.writing, written: Typing.ink?.written() ?? false,
       composing: Typing.composing(), inField: Typing.wordInField(),
       multiLine: Typing.multiLine(), password: Typing.inPassword()
@@ -1435,6 +1436,9 @@ struct KeyboardPage {
       case 'command':
         this.inTurn('other', () => this.command(act.text));
         break;
+      case 'swallowed':
+        Typing.swipeGuarded();
+        break;
       case 'text':
         this.itemInTurn(act.text, 'as-is');
         break;
@@ -1528,6 +1532,8 @@ struct KeyboardPage {
   }
 
   private acted(): void {
+    // the engine answers in turn: what a touch typed is reported before the next touch
+    this.touches?.typed(Typing.composing(), nowMs());
     if (this.stale) {
       this.draw();
     }
@@ -2065,6 +2071,7 @@ struct KeyboardPage {
   // what the scene drew is as typing was then: 分词 in Shift's place (the nine keys' 1) and Return's face follow it
   @Monitor('shown.preedit')
   preeditChanged(): void {
+    this.touches?.typed(this.shown.preedit.length > 0, nowMs());
     if ((this.shown.preedit.length > 0) !== this.builtComposing) {
       if (this.builtComposing) {
         this.letterKeys.ended();

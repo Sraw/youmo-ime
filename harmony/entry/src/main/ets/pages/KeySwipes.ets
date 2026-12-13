@@ -17,7 +17,7 @@ import { CapBoard, capBoard, KeyCap } from './SwipeCaps';
 import { ChosenLayouts } from '../common/Layouts';
 import { CANDIDATE_READING, ENGLISH, nameOf, optionIn, PINYIN, SHUANGPIN, TABLE_SETTINGS, TableSettings } from '../common/InputMethods';
 import { shownBoard } from '../ime/KeyRules';
-import { Settings, SettingsStore, Writer } from '../common/Settings';
+import { DRAWS_STROKES, Settings, SettingsStore, Writer } from '../common/Settings';
 import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
 import {
@@ -712,6 +712,11 @@ struct KeySwipesPage {
     const name = this.shortcutOf(t, k);
     this.upNote = this.wayShown(true) ? fateNote(seen, name, true) ?? '' : '';
     this.downNote = this.wayShown(false) ? fateNote(seen, name, false) ?? '' : '';
+    // 只从没有下滑命令的键起笔
+    if (this.s.drawing === DRAWS_STROKES && this.s.strokePlainKeys && this.s.swipeDown &&
+      (down.kind === 'text' || down.kind === 'command')) {
+      this.downNote = this.downNote.length > 0 ? `${this.downNote}\n这个键以后不能起笔画` : '这个键以后不能起笔画';
+    }
   }
 
   private saveKey(): void {
