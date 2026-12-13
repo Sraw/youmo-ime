@@ -207,6 +207,52 @@ export default function touchesTest() {
       expect(h.timers.f === undefined).assertTrue();
     });
 
+    // a quick short stroke held after the last lift: the timer runs with no finger down and wakes the rules, which send it
+    it('wakesForAStrokeHeldAfterTheLift', 0, () => {
+      const h = new Hand();
+      h.drawn(['2'], [1]);
+      h.fingers.down(h.at(0), 0, [0]);
+      h.now = 1100;
+      h.rules.wakeAt = 1250;
+      h.fingers.up(h.at(0), 100);
+      expect(h.timers.set.join()).assertEqual('150');
+      h.rules.took();
+      h.now = 1250;
+      h.rules.wakeAt = -1;
+      h.rules.acts = [act(0, 'stroke')];
+      h.timers.fire();
+      expect(h.rules.took()).assertEqual('wake');
+      expect(h.took()).assertEqual('stroke; drawn');
+      expect(h.timers.f === undefined).assertTrue();
+    });
+
+    // the field changed before its wait was over: one cancel, which drops it, and no timer set again
+    it('dropsAStrokeHeldIntoAnotherField', 0, () => {
+      const h = new Hand();
+      h.drawn(['2'], [1]);
+      h.fingers.down(h.at(0), 0, [0]);
+      h.now = 1100;
+      h.rules.wakeAt = 1250;
+      h.fingers.up(h.at(0), 100);
+      h.rules.took();
+      h.field = 'b';
+      h.now = 1250;
+      h.timers.fire();
+      expect(h.rules.took()).assertEqual('cancel');
+      expect(h.timers.set.join()).assertEqual('150');
+      expect(h.timers.f === undefined).assertTrue();
+      // a down in yet another field before the wait was over: cancelled first, nothing of the last field sent
+      h.rules.wakeAt = 1300;
+      h.fingers.up(h.at(0), 250);
+      h.rules.took();
+      h.field = 'c';
+      h.now = 1260;
+      h.rules.wakeAt = -1;
+      h.fingers.down(h.at(0), 260, [0]);
+      expect(h.rules.took()).assertEqual('cancel; down 0 of 0');
+      expect(h.timers.f === undefined).assertTrue();
+    });
+
     it('anActMayLetEveryFingerGo', 0, () => {
       const h = new Hand();
       h.drawn(['a'], [1]);

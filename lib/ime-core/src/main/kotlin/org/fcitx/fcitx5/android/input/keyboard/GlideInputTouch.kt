@@ -9,8 +9,8 @@ import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 /**
  * Glide typing on a keyboard's letters ([GlideGesture]): while it glides the keys have none of the touch,
  * cancelled as it starts. Where [Port.strokes] says so the touch is a stroke (笔画筛选) instead, started far
- * sooner; lifted short of [Port.strokeLift] it was a tap ([Port.tapKey]); lifted quick and short it waits a moment, a tap
- * if a letter goes down meanwhile ([wakeAt]). Where [Port.writes] says so, a touch down in the letter area
+ * sooner; lifted short of [Port.strokeLift] it was a tap ([Port.tapKey]); lifted quick and short it waits a moment ([wakeAt]):
+ * a letter down meanwhile tells, by what its own touch turns out to be, a tap or another stroke. Where [Port.writes] says so, a touch down in the letter area
  * ([Port.writingArea]) is ink written there, before any glide or stroke filter.
  *
  * With a [trace] each touch down on a letter is logged ([Port.log]) for the stroke threshold. Its keys are
@@ -139,26 +139,35 @@ class GlideInputTouch<P>(
     // the lift being dispatched is a quick short stroke's
     private var quick = false
 
-    // a quick short stroke waiting: sent unless a letter goes down before [wakeAt], which makes it the tap at its down
+    // a quick short stroke waiting: sent unless a letter goes down before [heldUntil]; that touch ([heldNext]) tells at
+    // its end: a stroke too sends it, a tap makes it the tap at its down
     private var held: FloatArray? = null
     private var heldX = 0f
     private var heldY = 0f
+    private var heldUntil = KeyHoldClock.NEVER
+    private var heldNext = false
 
-    /** Uptime ms to call [wake] at; [KeyHoldClock.NEVER] for none. */
-    var wakeAt = KeyHoldClock.NEVER
-        private set
+    /** Uptime ms to call [wake] at; [KeyHoldClock.NEVER] for none, or while the touch after a held stroke is down. */
+    val wakeAt: Long get() = if (held == null || heldNext) KeyHoldClock.NEVER else heldUntil
 
-    /** A stroke held past its wait is sent. */
+    /**
+     * A stroke held past its wait is sent. Its time is the timer's: a letter whose down came in time but reached here only
+     * after a stalled main thread ran the timer finds the stroke sent (rare at 150 ms, not made up for).
+     */
     fun wake(now: Long) {
         val drawn = held ?: return
-        if (now < wakeAt) return
+        if (heldNext || now < heldUntil) return
         unhold()
         port.stroked(drawn)
     }
 
+    /** A held stroke dropped, nothing typed: the system's cancel, its field ended. */
+    fun forget() = unhold()
+
     private fun unhold() {
         held = null
-        wakeAt = KeyHoldClock.NEVER
+        heldNext = false
+        heldUntil = KeyHoldClock.NEVER
     }
 
     /** The trail's places, [count] of them. */
@@ -185,6 +194,7 @@ class GlideInputTouch<P>(
             Action.UP, Action.CANCEL -> up(event, i, cancelled = action == Action.CANCEL)
             Action.OTHER -> GlideTouch.Route.KEYS
         }
+        told(action, route, last)
         routed(route, event.time)
         // a stroke written is the pad's, not a path read
         touch.takeGlided()?.let { if (inking == null) send(it, event.time) }
@@ -197,13 +207,33 @@ class GlideInputTouch<P>(
         return if (route == GlideTouch.Route.CANCEL_KEYS) Out.CANCEL_KEYS else Out.REDRAW
     }
 
-    // what comes after a held stroke: a letter down in time makes it its key's tap, anything else sends it
+    // what comes after a held stroke: a letter down in time is the touch that tells ([told]), anything else sends it; a
+    // cancel drops it
     private fun settle(event: Event) {
         val drawn = held ?: return
-        val soon = event.time < wakeAt
-        if (soon && event.action == Action.OTHER) return
+        val soon = event.time < heldUntil
+        when {
+            event.action == Action.CANCEL -> unhold()
+            heldNext -> Unit
+            soon && event.action == Action.OTHER -> Unit
+            soon && event.action == Action.DOWN && onKey(event.x(0), event.y(0)) -> heldNext = true
+            else -> {
+                unhold()
+                port.stroked(drawn)
+            }
+        }
+    }
+
+    // the touch after a held stroke shown for what it is, before its own tap or stroke: a stroke (its path out now) sends
+    // the held one first; a tap (lifted, or made one by another finger) makes it its key's tap first; still drawn, it waits
+    private fun told(action: Action, route: GlideTouch.Route, last: Boolean) {
+        val drawn = held?.takeIf { heldNext } ?: return
+        val stroke = stroking && touch.hasGlided
+        val pointer = action == Action.POINTER_DOWN || action == Action.POINTER_UP
+        val tap = !stroke && (last || pointer && route != GlideTouch.Route.GLIDE)
+        if (!stroke && !tap) return
         unhold()
-        if (soon && event.action == Action.DOWN && onKey(event.x(0), event.y(0))) port.tapKey(heldX, heldY) else port.stroked(drawn)
+        if (stroke) port.stroked(drawn) else port.tapKey(heldX, heldY)
     }
 
     // a letter, or a key a stroke starts on (九键's 1)
@@ -294,10 +324,10 @@ class GlideInputTouch<P>(
     // same, the held key let go of
     private fun pointerDown(event: Event): GlideTouch.Route {
         if (touch.gliding || inking == null || !port.writes) {
-            // two thumbs typing fast: the first finger's drift no stroke
+            // two thumbs typing fast: the first finger's drift no stroke, where the other comes down on a letter as after a lift
             val first = event.indexOf(touch.pointer)
-            if (stroking && first >= 0 && touch.quick(event.x(first), event.y(first), event.time)) return touch.tapped()
-            return touch.otherDown()
+            val quick = stroking && first >= 0 && touch.quick(event.x(first), event.y(first), event.time)
+            return if (quick && onKey(event.x(event.index), event.y(event.index))) touch.tapped() else touch.otherDown()
         }
         val i = event.index
         val x = event.x(i)
@@ -407,7 +437,8 @@ class GlideInputTouch<P>(
                 held = drawn
                 heldX = downX
                 heldY = downY
-                wakeAt = time + HOLD_MS
+                heldUntil = time + HOLD_MS
+                heldNext = false
                 return
             }
             return port.stroked(drawn)

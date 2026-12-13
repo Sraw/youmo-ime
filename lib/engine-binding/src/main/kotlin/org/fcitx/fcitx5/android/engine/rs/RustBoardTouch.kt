@@ -166,6 +166,12 @@ class RustBoardTouch<P>(
         if (n > 0) act(n, now)
     }
 
+    /** A held stroke dropped: its field ended. */
+    fun forget() {
+        if (handle == 0L || !ready()) return
+        forget(handle)
+    }
+
     /** Logged after the touches traced: a stroke taken back is a misread. */
     fun backspaced(time: Long) {
         trace?.let { port.log(it.backspace(time)) }
@@ -230,6 +236,7 @@ class RustBoardTouch<P>(
     private external fun acts(handle: Long, into: FloatArray): Int
     private external fun wakeAt(handle: Long): Long
     private external fun wake(handle: Long, now: Long): Int
+    private external fun forget(handle: Long)
     private external fun points(handle: Long, into: FloatArray): Int
     private external fun inGap(handle: Long, x: Float, y: Float): Boolean
 

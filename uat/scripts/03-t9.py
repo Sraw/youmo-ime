@@ -303,9 +303,10 @@ def t9101(d):
     t9(d, "426")
     k = d.keys(refresh=True)
     two, five, eight = k["abc"], k["jkl"], k["tuv"]
-    # 0.6 of a row down toward 8, past 中's 24dp, short of 0.75 of a key's height: ~140 ms of frames
+    # 0.6 of a row down toward 8, past 中's 24dp, short of 0.75 of a key's height; four moves (~120 ms on an idle emulator,
+    # six came to 195 ms, past 0.2 s under load)
     drift = int(0.6 * (five[1] - two[1]))
-    slide = [("d", *two)] + [("m", two[0], two[1] + drift * i // 6) for i in range(1, 7)] + [("u", two[0], two[1] + drift)]
+    slide = [("d", *two)] + [("m", two[0], two[1] + drift * i // 4) for i in range(1, 5)] + [("u", two[0], two[1] + drift)]
     # 8 down one frame (~20 ms) after the lift
     fast_touch(d, slide + [("d", *eight), ("m", *eight), ("m", *eight), ("u", *eight)])
     time.sleep(0.8)

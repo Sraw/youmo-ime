@@ -109,6 +109,31 @@ final class KeyFingersTests: XCTestCase {
         XCTAssertNil(timer)
     }
 
+    /// A quick short stroke held after the last lift (youmo-board's BoardTouch): its timer runs with no finger down and
+    /// wakes the rules, which send it; a field's end (letGo's cancel) asks them to drop it and stops the timer.
+    func testAHeldStrokesTimerOutlivesTheLiftAndALetGoDropsIt() {
+        down(a)
+        rules.wakeAt = 1150
+        up(a)
+        XCTAssertEqual(timer?.ms, 150)
+        XCTAssertEqual(touching, [true, false])
+        _ = rules.took()
+        rules.acts = ["stroke"]
+        rules.wakeAt = -1
+        timer?.f()
+        XCTAssertEqual(rules.took(), "wake")
+        XCTAssertEqual(done, ["stroke"])
+        down(a)
+        rules.wakeAt = 1150
+        up(a)
+        _ = rules.took()
+        rules.wakeAt = -1
+        fingers.cancel()
+        XCTAssertEqual(rules.took(), "cancel")
+        XCTAssertNil(timer)
+        XCTAssertEqual(done, ["stroke"])
+    }
+
     /// A key that changes the board lets every finger go in the middle of the acts: no timer of before is left.
     func testLetGoInAnAct() {
         rules.acts = ["board", "after"]

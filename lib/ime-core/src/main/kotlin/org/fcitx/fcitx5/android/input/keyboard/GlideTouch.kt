@@ -129,9 +129,12 @@ class GlideTouch(private val downKeys: Float = GlideGesture.DOWN) {
         return if (tapped) Route.TAP_KEY else Route.KEYS
     }
 
-    /** A drawn stroke quick and short enough, were it to end at [x], [y] now, to be a tap that drifted: what comes next tells. */
+    /**
+     * A drawn stroke quick and short enough, were it to end at [x], [y] now, to be a tap that drifted: what comes next tells.
+     * None from the split gap, which has no key to tap.
+     */
     fun quick(x: Float, y: Float, time: Long): Boolean =
-        lift > 0f && gesture?.gliding == true && time - t0 < QUICK_MS && maxOf(far, hypot(x - x0, y - y0)) < QUICK_KEYS * keyHeight
+        lift > 0f && onLetterDown && gesture?.gliding == true && time - t0 < QUICK_MS && maxOf(far, hypot(x - x0, y - y0)) < QUICK_KEYS * keyHeight
 
     /** A move's history, kept while a glide may come. */
     fun add(x: Float, y: Float) {
@@ -206,6 +209,8 @@ class GlideTouch(private val downKeys: Float = GlideGesture.DOWN) {
     }
 
     /** Once: across in key widths, down in [GlideLayout.ROW_HEIGHT]s. */
+    val hasGlided: Boolean get() = glided != null
+
     fun takeGlided(): FloatArray? = glided.also { glided = null }
 
     private fun finish(x: Float, y: Float) {

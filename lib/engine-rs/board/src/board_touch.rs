@@ -3,8 +3,9 @@
 
 //! Glide typing on a keyboard's letters (ime-core's `GlideInputTouch`): while it glides the keys have none of the touch,
 //! cancelled as it starts. Where [Port::strokes] says so the touch is a stroke (笔画筛选) instead, started far sooner;
-//! lifted short of [Port::stroke_lift] it was a tap ([Port::tap_key]); lifted quick and short it waits a moment, a tap if
-//! a letter goes down meanwhile ([BoardTouch::wake_at]). Where [Port::writes] says so, a touch down in the letter area
+//! lifted short of [Port::stroke_lift] it was a tap ([Port::tap_key]); lifted quick and short it waits a moment
+//! ([BoardTouch::wake_at]): a letter down meanwhile tells, by what its own touch turns out to be, a tap or another stroke.
+//! Where [Port::writes] says so, a touch down in the letter area
 //! ([Port::writing_area]) is ink written there, before any glide or stroke filter.
 
 use crate::glide::{GlideDown, GlideKeys, GlideTouch, NO_POINTER, Route, Ways, in_split_gap, unit_y};
@@ -200,13 +201,15 @@ pub struct BoardTouch {
     held: Option<Held>,
 }
 
-/// A quick short stroke waiting: sent unless a letter goes down before `until`, which makes it the tap at `x`, `y`.
+/// A quick short stroke waiting: sent unless a letter goes down before `until`; that touch, `next`, tells at its end: a
+/// stroke too sends it, a tap makes it the tap at `x`, `y`.
 #[derive(Clone, Debug)]
 struct Held {
     drawn: Vec<f32>,
     until: i64,
     x: f32,
     y: f32,
+    next: bool,
 }
 
 impl BoardTouch {
@@ -227,16 +230,22 @@ impl BoardTouch {
         }
     }
 
-    /// Uptime ms to call [BoardTouch::wake] at; [NEVER] for none.
+    /// Uptime ms to call [BoardTouch::wake] at; [NEVER] for none, or while the touch after a held stroke is down.
     pub fn wake_at(&self) -> i64 {
-        self.held.as_ref().map_or(NEVER, |h| h.until)
+        self.held.as_ref().filter(|h| !h.next).map_or(NEVER, |h| h.until)
     }
 
-    /// A stroke held past its wait is sent.
+    /// A stroke held past its wait is sent. Its time is the timer's: a letter whose down came in time but reached here
+    /// only after a stalled main thread ran the timer finds the stroke sent (rare at 150 ms, not made up for).
     pub fn wake(&mut self, now: i64, port: &mut impl Port) {
-        if let Some(held) = self.held.take_if(|h| now >= h.until) {
+        if let Some(held) = self.held.take_if(|h| !h.next && now >= h.until) {
             port.stroked(&held.drawn);
         }
+    }
+
+    /// A held stroke dropped, nothing typed: the system's cancel, its field ended.
+    pub fn forget(&mut self) {
+        self.held = None;
     }
 
     /// The trail's places, x and y in turn.
@@ -286,14 +295,13 @@ impl BoardTouch {
         if route == Route::CancelKeys {
             self.trace(port, Trace::Started(event.time));
         }
+        self.told(action, route, last, port);
         if route == Route::TapKey {
             self.trace(port, Trace::Tapped);
             port.tap_key(self.down_x, self.down_y);
         }
         // a stroke written is the pad's, not a path read
-        if let Some(path) = self.touch.take_glided()
-            && !self.inking
-        {
+        if let Some(path) = self.touch.take_glided().filter(|_| !self.inking) {
             self.send(&path, event.time, port);
         }
         if last {
@@ -311,16 +319,38 @@ impl BoardTouch {
         }
     }
 
-    // what comes after a held stroke: a letter down in time makes it its key's tap, anything else sends it
+    // what comes after a held stroke: a letter down in time is the touch that tells ([BoardTouch::told]), anything else
+    // sends it; a cancel drops it
     fn settle(&mut self, event: &Event, port: &mut impl Port) {
         let Some(held) = self.held.take() else { return };
         let soon = event.time < held.until;
-        if soon && event.action == Action::Other {
-            self.held = Some(held);
-        } else if soon && event.action == Action::Down && on_key(port, event.pointers[0]) {
-            port.tap_key(held.x, held.y);
-        } else {
+        match event.action {
+            Action::Cancel => {}
+            _ if held.next => self.held = Some(held),
+            Action::Other if soon => self.held = Some(held),
+            Action::Down if soon && on_key(port, event.pointers[0]) => self.held = Some(Held { next: true, ..held }),
+            _ => port.stroked(&held.drawn),
+        }
+    }
+
+    // the touch after a held stroke shown for what it is, before its own tap or stroke: a stroke (its path out now) sends
+    // the held one first; a tap (lifted, or made one by another finger) makes it its key's tap first; still drawn, it
+    // waits
+    fn told(&mut self, action: Action, route: Route, last: bool, port: &mut impl Port) {
+        if !self.held.as_ref().is_some_and(|h| h.next) {
+            return;
+        }
+        let stroke = self.stroking && self.touch.has_glided();
+        let tap =
+            !stroke && (last || matches!(action, Action::PointerDown | Action::PointerUp) && route != Route::Glide);
+        if !stroke && !tap {
+            return;
+        }
+        let Some(held) = self.held.take() else { return };
+        if stroke {
             port.stroked(&held.drawn);
+        } else {
+            port.tap_key(held.x, held.y);
         }
     }
 
@@ -394,9 +424,13 @@ impl BoardTouch {
     // key let go of
     fn pointer_down(&mut self, event: &Event, port: &mut impl Port) -> Route {
         if self.touch.gliding() || !self.inking || !port.writes() {
-            // two thumbs typing fast: the first finger's drift no stroke
+            // two thumbs typing fast: the first finger's drift no stroke, where the other comes down on a letter as
+            // after a lift
             let first = event.index_of(self.touch.pointer()).map(|i| event.pointers[i]);
-            if self.stroking && first.is_some_and(|p| self.touch.quick(p.x, p.y, event.time)) {
+            if self.stroking
+                && on_key(port, event.at())
+                && first.is_some_and(|p| self.touch.quick(p.x, p.y, event.time))
+            {
                 return self.touch.tapped();
             }
             return self.touch.other_down();
@@ -520,7 +554,7 @@ impl BoardTouch {
                 port.trace(Trace::Read(classify(&drawn)));
             }
             if self.quick {
-                self.held = Some(Held { drawn, until: time + HOLD_MS, x: self.down_x, y: self.down_y });
+                self.held = Some(Held { drawn, until: time + HOLD_MS, x: self.down_x, y: self.down_y, next: false });
                 return;
             }
             return port.stroked(&drawn);

@@ -2290,9 +2290,11 @@ export class Typing {
     }
   }
 
-  private static typeText(client: inputMethodEngine.InputClient, text: string): Wrote {
-    const field = Typing.asked(client, Typing.editing.answerAsks(text, 0, '', '', Typing.pairing()));
-    return Typing.write(client, () => Typing.editing.answer(text, 0, '', '', text, Typing.pairing(), field.before, field.cursor, field.after));
+  // [paired]: false for a paste, which goes in as it is
+  private static typeText(client: inputMethodEngine.InputClient, text: string, paired: boolean = true): Wrote {
+    const pairs = paired && Typing.pairing();
+    const field = Typing.asked(client, Typing.editing.answerAsks(text, 0, '', '', pairs));
+    return Typing.write(client, () => Typing.editing.answer(text, 0, '', '', text, pairs, field.before, field.cursor, field.after));
   }
 
   // FieldPolicy.pairs
@@ -2340,8 +2342,9 @@ export class Typing {
   }
 
   // typed as it is: a symbol picked on the panel, a clip, the number board's keys (a digit would pick a candidate);
-  // [replacing]: the last press's of a run on one nine key, taken back
-  static text(text: string, replacing: string = ''): Wrote {
+  // [replacing]: the last press's of a run on one nine key, taken back; [paired] false for a paste, no bracket closed
+  // nor stepped over (照原样上屏)
+  static text(text: string, replacing: string = '', paired: boolean = true): Wrote {
     const client = Typing.client;
     if (client === undefined) {
       return 'none';
@@ -2357,7 +2360,7 @@ export class Typing {
       const read = Typing.read(client);
       written = Typing.write(client, () => Typing.editing.replace(text, replacing, read.before, read.cursor));
     } else {
-      written = Typing.typeText(client, text);
+      written = Typing.typeText(client, text, paired);
     }
     // what the engine last put in is no longer before the cursor: English's next mark would take this for its space
     if (engine !== undefined) {

@@ -540,6 +540,29 @@ def tb54(d):
     return f"候选栏 {got[0]} 字、面板 {got[1]} 字，都整段"
 
 
+@case("TB-351", mutates=True)
+def tb351(d):
+    got = []
+    for clip, way in (("（）", "剪贴板面板"), ("（", "候选栏的提示")):
+        d.step(f"{way}贴「{clip}」")
+        open_host(d, clip=clip)
+        testbed_multiline(d)
+        if way == "剪贴板面板":
+            clip_panel(d)
+            item = next((n for n in clip_items(d) if n.text == clip), None)
+            if not item:
+                raise Blocked(f"剪贴板面板里没有「{clip}」：{[n.text[:10] for n in clip_items(d)][:4]}")
+            d.tap(item.c, 1.0)
+        else:
+            ime(d, text=clip, after=1.0)
+        st = d.testbed_state()["multiline"]
+        check(st["text"] == clip and st["selStart"] == len(clip),
+              f"{way}贴「{clip}」后框里「{st['text']}」，光标在 {st['selStart']}")
+        got.append(f"{way}「{st['text']}」光标 {st['selStart']}")
+        d.shot("kb", f"{way}粘贴后")
+    return "；".join(got) + "，都照原样"
+
+
 def resizer(d, s=None):
     s = s or d.screen()
     r = s.find(desc="调整悬浮键盘大小", where="ime")

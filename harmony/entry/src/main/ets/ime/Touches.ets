@@ -57,11 +57,16 @@ export class KeyFingers<K> {
 
   /** all: every finger down. */
   down(f: TouchPoint, time: number, all: number[]): void {
+    const field = this.doors.field();
+    // what the last field's touch still held (a key, a stroke after its lift) is acted on in none
+    if (field !== this.field && this.wakes >= 0) {
+      this.cancel();
+    }
     // one not among them lifted unseen
     this.held.clear();
     all.forEach((id: number) => this.held.add(id));
     this.held.add(f.id);
-    this.field = this.doors.field();
+    this.field = field;
     this.told((live: TouchLive) => this.touches.down(f.id, f.x, f.y, time, all.includes(f.id) ? all : all.concat([f.id]), live));
   }
 

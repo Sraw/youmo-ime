@@ -763,8 +763,10 @@ design 061-swipe-eval) it is `Route.TAP_KEY` and `GlideInput.tapKey` taps the ke
 (the `tapKey` lambda `BaseKeyboard` hands `GlideInput`: `SceneTouch.find`, then `SceneKey.tap`), off its edge or not; the trail is drawn only past it (`GlideTouch.shown`).
 A stroke past it but quick and short (`GlideTouch.quick`: under 200ms from its
 down and 0.75 of a key's height) is held 150ms after its lift (`BoardTouch::wake_at`/`wake`, `GlideInput` posts the wake): a letter
-(or 九键's 1) down meanwhile makes it the key's tap, anything else sends it first; another finger down while it is still drawn
-makes it a tap at once. A fast typist's finger slides toward the next key before it lifts (25–30dp on a nine-key row),
+(or 九键's 1) down meanwhile is the touch that tells (`BoardTouch::told`): lifted as a tap, or made one by another finger, it
+makes the held one its key's tap first; a stroke too sends the held one first; anything else down sends it first, a cancel
+or the field's end (`BoardTouch::forget`, from `Touches::cancel` and `GlideInput.forget`) drops it. Another finger down on a
+letter while it is still drawn makes it a tap at once. None is held from the split gap (no key to tap). A fast typist's finger slides toward the next key before it lifts (25–30dp on a nine-key row),
 the next key down within ~40ms; iOS and HarmonyOS get the same through `Touches::wake_at`.
 Past it, on the lift the path, in key widths both ways, is read by `StrokeShape` (ime-core) and
 sent as the engine's stroke key, `KeyAction.SymAction.stroke` (`Keyboard.strokeKey`); a shape it reads

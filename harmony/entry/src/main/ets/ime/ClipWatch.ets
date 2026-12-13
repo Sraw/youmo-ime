@@ -180,7 +180,7 @@ export function clipWatchHidden(): void {
 export function takeClipHint(): void {
   const hint: ClipHint = { text: CLIP_HINT.text, id: CLIP_HINT.id, masked: CLIP_HINT.masked };
   dropClipHint();
-  const wrote = Typing.text(hint.text);
+  const wrote = Typing.text(hint.text, '', false);
   if (wrote !== 'all') {
     Typing.tell(notWhole(wrote));
   }

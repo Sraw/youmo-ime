@@ -103,7 +103,7 @@ pub(super) fn edited(script: &str) -> String {
             "reply" => {
                 let (back, text) = rest.split_once(' ').unwrap_or((rest, ""));
                 let back = back.parse().expect("how much goes back");
-                match editing.reply_to(text, "", back, &[], &field.seen(), None) {
+                match editing.reply_to(text, "", back, &[], &field.seen(), None, 0) {
                     Some(writes) => _ = field.make(writes),
                     // the engine is reset, nothing written
                     None => told = "refused ".into(),

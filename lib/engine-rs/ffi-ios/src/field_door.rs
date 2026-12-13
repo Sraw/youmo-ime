@@ -147,7 +147,8 @@ pub fn field_told(seen: Around, news: FieldNews) -> FieldTold {
 
 /// The engine's reply to [key] (nil: a pick or none): [delete] code points go, then [commit] goes in, its mark paired,
 /// and after it [typed], the word English is typing into the field (else empty), in place of the one there; [offered]:
-/// the bar's candidates. Nil, and nothing to do, where that may not be deleted: the engine is to be reset.
+/// the bar's candidates. Nil, and nothing to do, where that may not be deleted: the engine is to be reset. [cursor_back]:
+/// the reply's, above 0 where the engine paired its commit itself (none paired again).
 #[uniffi::export]
 pub fn field_write(
     commit: String,
@@ -156,10 +157,15 @@ pub fn field_write(
     offered: Vec<String>,
     seen: Around,
     key: Option<String>,
+    cursor_back: i32,
 ) -> Option<Vec<FieldEdit>> {
     // the engine never deletes a negative count: one would wrap where it is read as a length
     let delete = delete.max(0);
-    FIELD.with_borrow_mut(|f| f.reply_to(&commit, &typed, delete, &offered, &seen.context(), key.as_deref())).map(edits)
+    FIELD
+        .with_borrow_mut(|f| {
+            f.reply_to(&commit, &typed, delete, &offered, &seen.context(), key.as_deref(), cursor_back)
+        })
+        .map(edits)
 }
 
 /// After the edits of a [field_write], the reply's `cursor_back`: how far back to move the cursor.
@@ -172,6 +178,12 @@ pub fn field_back(count: i32) -> i32 {
 #[uniffi::export]
 pub fn field_type(text: String, seen: Around) -> Vec<FieldEdit> {
     edits(FIELD.with_borrow_mut(|f| f.type_text(&text, &seen.context())))
+}
+
+/// A paste past the engine: [field_type] with no bracket paired.
+#[uniffi::export]
+pub fn field_paste(text: String, seen: Around) -> Vec<FieldEdit> {
+    edits(FIELD.with_borrow_mut(|f| f.paste(&text, &seen.context())))
 }
 
 /// [text] past the engine in place of [replacing] before the cursor (a letter keyboard's run on one key).

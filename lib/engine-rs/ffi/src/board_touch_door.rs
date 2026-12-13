@@ -358,6 +358,15 @@ unsafe extern "system" fn wake(env: *mut JNIEnv, this: jobject, handle: jlong, n
     unsafe { board(env, handle, REFUSED, woken) }
 }
 
+/// A held stroke dropped: its field ended.
+///
+/// # Safety
+/// As [board].
+unsafe extern "system" fn forget(env: *mut JNIEnv, _: jobject, handle: jlong) {
+    // SAFETY: as above
+    unsafe { board(env, handle, (), |b| b.touch.forget()) }
+}
+
 /// What the last dispatch has to do.
 ///
 /// # Safety
@@ -681,6 +690,7 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         method(b"acts\0", b"(J[F)I\0", acts as *mut c_void),
         method(b"wakeAt\0", b"(J)J\0", wake_at as *mut c_void),
         method(b"wake\0", b"(JJ)I\0", wake as *mut c_void),
+        method(b"forget\0", b"(J)V\0", forget as *mut c_void),
         method(b"points\0", b"(J[F)I\0", points as *mut c_void),
         method(b"inGap\0", b"(JFF)Z\0", in_gap as *mut c_void),
         method(b"shape\0", b"([F)I\0", shape as *mut c_void),

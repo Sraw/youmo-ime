@@ -490,6 +490,8 @@ impl Touches {
             self.keys_take(board_touch::Action::Cancel, self.pointers[0].id, live.now, &[], live);
             self.pointers.clear();
         }
+        // a stroke held after its lift too: typed into no field
+        self.board.forget();
         self.release_all(live);
         std::mem::take(&mut self.acts)
     }

@@ -27,6 +27,18 @@ fn a_pair_goes_in_round_the_cursor_and_its_closer_steps_over() {
 }
 
 #[test]
+fn a_paste_goes_in_as_it_is() {
+    // a whole pair, an opener alone, a closer before its own: none paired, the cursor after
+    let (mut e, t) = paired("a", "");
+    assert_eq!(said(e.paste("（）", &at("a", "", ""))), "+（）");
+    t.set(1100);
+    e.told(&at("a（）", "", ""), News::Text);
+    assert_eq!(said(e.paste("（", &at("a（）", "", ""))), "+（");
+    let (mut e, _) = paired("(", ")");
+    assert_eq!(said(e.paste(")", &at("(", "", ")"))), "+)");
+}
+
+#[test]
 fn backspace_in_an_empty_pair_takes_its_closer_too() {
     let (mut e, t) = paired("", "");
     assert_eq!(said(e.type_text("（", &at("", "", ""))), "+（） @-1");
@@ -60,18 +72,18 @@ fn no_pair_before_a_letter_nor_where_it_is_off() {
 fn the_mark_a_key_types_after_a_candidate_is_paired() {
     let (mut e, t) = paired("", "");
     let none = at("", "", "");
-    assert_eq!(said(e.reply_to("你好（", "", 0, &[], &none, Some("("))), "+你好 +（） @-1");
+    assert_eq!(said(e.reply_to("你好（", "", 0, &[], &none, Some("("), 0)), "+你好 +（） @-1");
     t.set(1100);
     assert_eq!(e.told(&at("你好（", "", "）"), News::Text), Told::Own);
     // a pick of the closer steps over it
     let seen = at("你好（", "", "）");
-    assert_eq!(said(e.reply_to("）", "", 0, &[], &seen, None)), "@1");
+    assert_eq!(said(e.reply_to("）", "", 0, &[], &seen, None, 0)), "@1");
     // a candidate's own mark is not
     let (mut e, _) = paired("", "");
-    assert_eq!(said(e.reply_to("你好（", "", 0, &[], &none, None)), "+你好（");
+    assert_eq!(said(e.reply_to("你好（", "", 0, &[], &none, None, 0)), "+你好（");
     // nor while English's word is typed
     let (mut e, _) = paired("", "");
-    assert_eq!(said(e.reply_to("(", "a", 0, &[], &none, Some("a"))), "+(a");
+    assert_eq!(said(e.reply_to("(", "a", 0, &[], &none, Some("a"), 0)), "+(a");
 }
 
 #[test]
@@ -101,13 +113,16 @@ fn a_move_forgets_the_pairs() {
 fn the_engines_own_pair_is_stepped_over_too() {
     let (mut e, t) = paired("", "");
     let none = at("", "", "");
-    assert_eq!(said(e.reply_to("“”", "", 0, &[], &none, Some("\""))), "+“”");
+    assert_eq!(said(e.reply_to("“”", "", 0, &[], &none, Some("\""), 1)), "+“”");
     assert_eq!(e.back(1), 1);
     t.set(1100);
     assert_eq!(e.told(&at("“", "", "”"), News::Text), Told::Own);
     assert!(e.quote_open());
     assert_eq!(said(e.backspace(&at("“", "", "”"))), "@1 < <");
     assert!(!e.quote_open());
+    // a pick of the engine's own pair, its cursor moved back by the engine: not paired again
+    let (mut e, _) = paired("", "");
+    assert_eq!(said(e.reply_to("“”", "", 0, &[], &none, None, 1)), "+“”");
 }
 
 #[test]

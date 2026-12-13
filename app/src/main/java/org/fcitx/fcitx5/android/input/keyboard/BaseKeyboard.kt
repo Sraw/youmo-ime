@@ -255,6 +255,9 @@ abstract class BaseKeyboard(
 
     fun inputMethodShown() = keyWriting?.update()
 
+    /** A stroke held after its lift goes into no field: the keys put away or another field started. */
+    fun forgetStroke() = glide?.forget()
+
     // a stroke never starts in a scroll column: that touch is the column's
     private var downInColumn = false
 

@@ -717,7 +717,9 @@ impl Editing {
 
     /// The engine's reply to [key] (None: a pick or no key) as [Editing::write] makes it, then [typed], English's word as
     /// it now is, in place of the word the field has; [offered]: the first candidates for it. None: the engine is to be
-    /// reset.
+    /// reset. [cursor_back] above 0: the engine paired [commit] itself and moves the cursor back after ([Editing::back]),
+    /// so it is not paired again here.
+    #[allow(clippy::too_many_arguments)]
     pub fn reply_to(
         &mut self,
         commit: &str,
@@ -726,8 +728,9 @@ impl Editing {
         offered: &[String],
         seen: &Context,
         key: Option<&str>,
+        cursor_back: i32,
     ) -> Option<Vec<Write>> {
-        let paired = self.pairing && typed.is_empty();
+        let paired = self.pairing && typed.is_empty() && cursor_back <= 0;
         self.pair_tail = if paired { mark_of(commit, key.unwrap_or(""), self.session.pairs.top()).len() } else { 0 };
         let writes = self.reply(commit, typed, delete, offered, seen);
         self.pair_tail = 0;
@@ -822,9 +825,18 @@ impl Editing {
 
     /// [text] past the engine (a symbol, a digit): not its to delete.
     pub fn type_text(&mut self, text: &str, seen: &Context) -> Vec<Write> {
+        self.typed(text, true, seen)
+    }
+
+    /// A paste: [Editing::type_text] as it is, no bracket closed nor stepped over (照原样上屏).
+    pub fn paste(&mut self, text: &str, seen: &Context) -> Vec<Write> {
+        self.typed(text, false, seen)
+    }
+
+    fn typed(&mut self, text: &str, paired: bool, seen: &Context) -> Vec<Write> {
         self.begin(seen);
         self.word.clear();
-        if self.blind() || !self.pair(text) {
+        if !paired || self.blind() || !self.pair(text) {
             self.insert(text, Last::Text);
         }
         self.disown();
