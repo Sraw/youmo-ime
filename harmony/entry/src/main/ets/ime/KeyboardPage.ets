@@ -423,7 +423,8 @@ struct KeyboardPage {
   private downX: number = 0;
   private downY: number = 0;
   // where the last finger went down, and the key whose long press holds a talk (-1: none)
-  private fingerDownY: number = 0;
+  // where the held space's own finger was when its first move came: another finger's down is not its
+  private holdY: number | undefined = undefined;
   private holdAt: number = -1;
   private readonly popups: Map<number, OpenPopup> = new Map();
   // the symbol panel's two slots in vp, where the scene left them empty to be drawn here; undefined on another board
@@ -1015,7 +1016,6 @@ struct KeyboardPage {
         VOICE.pressedAgain();
       }
       each(changed, (id, x, y) => {
-        this.fingerDownY = y;
         if (fingers === this.fingers) {
           KEY_EFFECTS.touchedAt(x, y);
         }
@@ -1419,6 +1419,7 @@ struct KeyboardPage {
     if (key.actions.get('send') === 'sym:space') {
       if (VOICE.spaceTalks() && VOICE.hold(this.pxHeight * CANCEL_SHARE)) {
         this.holdAt = at;
+        this.holdY = undefined;
         KeyFeedback.buzz(true);
       }
       return;
@@ -1451,7 +1452,8 @@ struct KeyboardPage {
 
   private popupMoved(at: number, x: number, y: number): void {
     if (at === this.holdAt) {
-      VOICE.holdMoved(y - this.fingerDownY);
+      this.holdY = this.holdY ?? y;
+      VOICE.holdMoved(y - this.holdY);
       return;
     }
     const popup = this.popups.get(at);

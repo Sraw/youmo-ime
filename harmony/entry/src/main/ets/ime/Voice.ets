@@ -82,13 +82,14 @@ class VoiceInput {
     }
     try {
       const stamp = voiceStamp(root);
-      if (stamp === this.stamp) {
+      // during a talk the models are in use: the change is taken up at the next field after it
+      if (stamp === this.stamp || this.voice?.talking()) {
         return;
       }
       const before = this.stamp;
       this.stamp = stamp;
       this.ready = voicePackState(root).state === 'ready';
-      if (before !== undefined && this.voice !== undefined && !this.voice.talking()) {
+      if (before !== undefined && this.voice !== undefined) {
         this.voice.letGo();
         // the generation it read is no one's now
         voiceSweep(root);
@@ -125,9 +126,9 @@ class VoiceInput {
     }
   }
 
-  /** The held space let go; [cancelled]: the system took the touch, as the field going. */
+  /** The held space let go; [cancelled]: the system took the touch, and nothing is typed. */
   lift(cancelled: boolean): void {
-    this.voice?.press(cancelled ? 'inputEnded' : 'lift');
+    this.voice?.press(cancelled ? 'dropped' : 'lift');
     if (!(this.voice?.talking() ?? false)) {
       this.ended('');
     }
@@ -170,13 +171,19 @@ class VoiceInput {
     }
   }
 
-  /** The field gone: what shows is typed while it still can be. */
+  /** The field about to go: what shows typed into it before it is let go, as Android's `leave()`; the run's commit
+   *  waited for a while, else the preview as it stands. */
   inputEnded(): void {
-    if (this.voice?.talking()) {
-      this.voice.press('inputEnded');
-      if (!this.voice.talking()) {
-        this.ended('');
-      }
+    const voice = this.voice;
+    if (voice === undefined || !voice.talking()) {
+      return;
+    }
+    for (const t of voice.leave(Typing.voiceEngine())) {
+      this.apply(t);
+    }
+    Typing.voiceLeave();
+    if (!voice.talking()) {
+      this.ended('');
     }
   }
 
@@ -351,6 +358,9 @@ class VoiceInput {
       const opened = Date.now();
       let first = true;
       capturer.on('readData', (buffer: ArrayBuffer) => {
+        if (opening !== this.opening) {
+          return;
+        }
         if (first) {
           // how long the microphone takes to hear, on a phone
           first = false;
@@ -360,7 +370,8 @@ class VoiceInput {
       });
       // a call, an alarm: what comes next is not speech
       capturer.on('audioInterrupt', (e: audio.InterruptEvent) => {
-        if (e.hintType === audio.InterruptHint.INTERRUPT_HINT_PAUSE || e.hintType === audio.InterruptHint.INTERRUPT_HINT_STOP) {
+        if (opening === this.opening &&
+          (e.hintType === audio.InterruptHint.INTERRUPT_HINT_PAUSE || e.hintType === audio.InterruptHint.INTERRUPT_HINT_STOP)) {
           voice.press('interrupted');
         }
       });
@@ -370,6 +381,10 @@ class VoiceInput {
       await capturer.start();
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'voice microphone: %{public}s', JSON.stringify(e));
+      // a microphone given up already (the talk ended, another one opening): not this talk's to close
+      if (opening !== this.opening) {
+        return;
+      }
       this.closeMicrophone();
       voice.noMicrophone();
     }

@@ -9,7 +9,7 @@ import { common } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
-  quickListCloses, quickListOpens, VoiceField } from 'libyoumo_ohos.so';
+  quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -889,7 +889,7 @@ export class Typing {
       Typing.sumWanted = false;
       Typing.offerSum(Typing.client, newBegin);
     }
-    if (Typing.voiceTalk !== undefined && Typing.voicePreviewed && Typing.client !== undefined) {
+    if (Typing.voiceTalk !== undefined && Typing.client !== undefined) {
       Typing.voiceMoved(Typing.client, newBegin, newEnd, Typing.voiceTalk);
     }
     let moved = true;
@@ -1692,10 +1692,11 @@ export class Typing {
   }
 
   private static voicePreviewed: boolean = false;
-  // where the preview began and how long it is: the cursor within it is the preview's own doing
   private static voicePreviewAt: number = -1;
-  private static voicePreviewLength: number = 0;
+  private static voicePreviewText: string = '';
   private static voiceTalk: VoiceHooks | undefined = undefined;
+  // what the selection says of the preview, decided in Rust; made at the first talk
+  private static voiceWatch: VoicePreviewWatch | undefined = undefined;
 
   /** 语音输入's settings, as last read at a field's start. */
   static voiceSettings(): Settings {
@@ -1704,13 +1705,31 @@ export class Typing {
 
   private static fieldIdentity(): string {
     const a = Typing.attribute;
-    return a === undefined ? '' : `${a.bundleName}|${a.windowId}|${a.inputPattern}|${a.enterKeyType}`;
+    return a === undefined ? '' : `${a.bundleName}|${a.windowId}|${a.inputPattern}|${a.enterKeyType}|${a.placeholder ?? ''}`;
   }
 
   /** A talk began in this field: told, while it is on, of the field starting again and of its preview taken. */
   static voiceBegan(hooks: VoiceHooks): void {
     hooks.field = Typing.fieldIdentity();
     Typing.voiceTalk = hooks;
+    Typing.voiceWatch = Typing.voiceWatch ?? new VoicePreviewWatch();
+    Typing.voiceWatch.begin(hooks.field);
+  }
+
+  /** The field about to be let go: what still shows goes into it as text now, and nothing of the talk after. */
+  static voiceLeave(): void {
+    const client = Typing.client;
+    if (client !== undefined && Typing.voicePreviewed && Typing.voiceOwns()) {
+      const text = Typing.voicePreviewText;
+      Typing.voicePreview(client, '');
+      Typing.text(text);
+    }
+    Typing.voiceTalk = undefined;
+  }
+
+  // a talk's text goes into the field it began in alone: a late turn never reaches the next field or app
+  private static voiceOwns(): boolean {
+    return Typing.voiceTalk !== undefined && (Typing.voiceWatch?.owns(Typing.fieldIdentity()) ?? false);
   }
 
   static voiceEnded(): void {
@@ -1724,55 +1743,68 @@ export class Typing {
       Typing.voicePreviewed = false;
       Typing.voicePreviewAt = -1;
     }
-    talk?.restarted(talk.field === Typing.fieldIdentity(), Typing.voicePreviewed);
+    if (talk !== undefined) {
+      const said = Typing.voiceWatch?.restarted(Typing.fieldIdentity()) ?? [false, false];
+      talk.restarted(said[0], said[1] && Typing.voicePreviewed);
+    }
   }
 
-  // `EditingSession.reconcile` of a provisional composition: the cursor out of the preview takes it away, or the field
-  // emptied (sent, cleared) took it with it
+  // the selection's news of the preview, decided by Rust's PreviewWatch: the field read for whether it is empty
   private static voiceMoved(client: inputMethodEngine.InputClient, begin: number, end: number, talk: VoiceHooks): void {
-    const at = Typing.voicePreviewAt;
-    if (at < 0 || begin === end && begin >= at && begin <= at + Typing.voicePreviewLength) {
-      return;
-    }
-    let gone = false;
+    let empty = false;
     Typing.edit(() => {
-      gone = client.getForwardSync(1).length === 0 && client.getBackwardSync(1).length === 0;
+      empty = client.getForwardSync(1).length === 0 && client.getBackwardSync(1).length === 0;
     });
-    Typing.voicePreview(client, '');
-    talk.taken(gone);
+    const taken = Typing.voiceWatch?.moved(begin, end, empty) ?? '';
+    if (taken.length > 0) {
+      Typing.voicePreview(client, '');
+      talk.taken(taken === 'gone');
+    }
   }
 
   /** A talk's text: [typed] goes in as typed, then [composing] shows in the field's preview after it. */
   static voiceCompose(typed: string, composing: string): void {
     const client = Typing.client;
-    if (client === undefined) {
+    if (client === undefined || !Typing.voiceOwns()) {
       return;
     }
     if (typed.length > 0) {
       // the preview's text would otherwise stay in the field beside what is typed in its place
       Typing.voicePreview(client, '');
       Typing.text(typed);
+      Typing.voiceWrote(client);
     }
     Typing.voicePreview(client, composing);
   }
 
   static voiceCommit(text: string): void {
     const client = Typing.client;
-    if (client === undefined) {
+    if (client === undefined || !Typing.voiceOwns()) {
       return;
     }
     Typing.voicePreview(client, '');
     if (text.length > 0) {
       Typing.text(text);
+      Typing.voiceWrote(client);
     }
+  }
+
+  // the cursor the keyboard's own write left, whose selection change comes back later
+  private static voiceWrote(client: inputMethodEngine.InputClient): void {
+    Typing.edit(() => {
+      const cursor = client.getTextIndexAtCursorSync();
+      Typing.voiceWatch?.wrote(Typing.voicePreviewAt, Typing.voicePreviewed ? Typing.voicePreviewText.length : 0, cursor);
+    });
   }
 
   private static voicePreview(client: inputMethodEngine.InputClient, text: string): void {
     if (text.length === 0) {
       if (Typing.voicePreviewed) {
         Typing.voicePreviewed = false;
-        Typing.voicePreviewAt = -1;
         Typing.endPreview(client);
+        Typing.voiceWrote(client);
+        Typing.voicePreviewAt = -1;
+        Typing.voicePreviewText = '';
       }
       return;
     }
@@ -1781,9 +1813,10 @@ export class Typing {
         Typing.voicePreviewAt = client.getTextIndexAtCursorSync();
       }
       client.setPreviewTextSync(text, { start: -1, end: -1 });
-      Typing.voicePreviewLength = text.length;
+      Typing.voicePreviewText = text;
       Typing.voicePreviewed = true;
     });
+    Typing.voiceWrote(client);
   }
 
   // the engine and the keyboard on the input method chosen; what was typed goes in as Return commits it
