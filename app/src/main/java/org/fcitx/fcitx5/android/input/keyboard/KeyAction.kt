@@ -55,6 +55,9 @@ sealed class KeyAction {
 
     data class CapsAction(val lock: Boolean) : KeyAction()
 
+    /** Long-press Return's 换行 (`newline`). */
+    data object NewlineAction : KeyAction()
+
     data object QuickPhraseAction : KeyAction()
 
     data object UnicodeAction : KeyAction()

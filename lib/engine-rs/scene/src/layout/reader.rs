@@ -47,7 +47,7 @@ pub const MAX_SHOW: i32 = 8;
 pub const SCROLL_LOOK: &str = "function";
 pub const SCROLL_FACE: Face = Face::Keep;
 const ACTIONS: [&str; 5] = ["send", "long-press", "swipe-up", "swipe-down", "double-tap"];
-pub const WORDS: [&str; 11] = [
+pub const WORDS: [&str; 12] = [
     "lang",
     "ime-picker",
     "quickphrase",
@@ -59,6 +59,7 @@ pub const WORDS: [&str; 11] = [
     "delete-selection",
     "move-selection",
     "lookup",
+    "newline",
 ];
 
 fn ident(s: &str) -> bool {

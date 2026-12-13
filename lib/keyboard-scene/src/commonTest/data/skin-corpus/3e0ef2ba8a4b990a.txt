@@ -38,7 +38,7 @@ image	d-key-n.png	150	168	2097152	false	8307e7fad7136f25
 image	d-key-p.png	150	168	2097152	false	1c6c533928b013e5
 image	d-key-function-n.png	150	168	2097152	false	c8c92126c9089da5
 image	board-dark.png	1080	726	16777216	true	8e67492e33932ce5
-layout	qwerty	6691
+layout	qwerty	6807
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
   <meta min-app="0.6.3"/>
@@ -151,11 +151,13 @@ layout	qwerty	6691
     <key id="lang" when="lang-key" icon="language" kind="letter" role="lang" class="alt-text" a11y="a11y_key_switch_language" send="lang" shortcut="lang" width="1"/>
     <key id="enter" when="!composing, !table" icon="{return-icon}" kind="enter" role="enter" face="special" a11y="{return}" sound="return" send="sym:Return" shortcut="return" width="1.48">
       <menu>
+        <item label="Newline" icon="enter" do="newline"/>
         <item label="Emoji" icon="emoji" do="picker:"/>
       </menu>
     </key>
     <key id="confirm" when="composing table" label="{confirm}" kind="enter" role="confirm" text-size="16" text-style="bold" face="keep" sound="return" send="sym:Return" shortcut="return" width="1.48">
       <menu>
+        <item label="Newline" icon="enter" do="newline"/>
         <item label="Emoji" icon="emoji" do="picker:"/>
       </menu>
     </key>

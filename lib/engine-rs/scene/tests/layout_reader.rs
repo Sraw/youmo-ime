@@ -338,7 +338,7 @@ fn the_qwerty_example_reads() {
     assert_eq!(Some(true), semicolon.attrs.split_after);
     assert_eq!(Some(false), semicolon.attrs.mark);
     let enter = key(rows[3], "enter");
-    assert_eq!(vec!["picker:"], enter.menu.iter().map(|m| m.action.as_str()).collect::<Vec<_>>());
+    assert_eq!(vec!["newline", "picker:"], enter.menu.iter().map(|m| m.action.as_str()).collect::<Vec<_>>());
     let domain = key(rows[3], "domain");
     assert_eq!(
         Some(vec![".com", ".cn", ".net", ".org"]),

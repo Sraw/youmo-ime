@@ -183,6 +183,7 @@ class SceneKeyDef(
             "delete-selection" to KeyAction.DeleteSelectionAction(),
             "move-selection" to KeyAction.MoveSelectionAction(),
             "lookup" to KeyAction.SymAction(KeySym(UNICODE + Keyboard.LOOKUP), KeyStates.Virtual),
+            "newline" to KeyAction.NewlineAction,
         )
 
         // ScancodeMapping knows capitals alone: the keyboard sends it in Shift's case

@@ -584,6 +584,7 @@ key enter kind=enter role=enter a11y="换行"
   anchor 999,614.5 up 0,-1
   actions send="sym:Return"
   sound=return shortcut="fn/return"
+  menu "Newline" icon=enter do="newline"
   menu "Emoji" icon=emoji do="picker:"
   normal
     shadow path(M925.88,573.2 L927.25,564.47 L931.36,558.24 L938.21,554.5 L947.81,553.25 L974.09,556.99 L999,558.24 L1023.91,556.99 L1050.19,553.25 L1059.79,554.5 L1066.64,558.24 L1070.75,564.47 L1072.13,573.2 L1072.13,666.3 L1070.75,675.03 L1066.64,681.26 L1059.79,685 L1050.19,686.25 L947.81,686.25 L938.21,685 L931.36,681.26 L927.25,675.03 L925.88,666.3 Z) blur=0 #ffc0c3c4

@@ -261,5 +261,5 @@ enter left: [] field |0,0
 enter right: [] field |0,0
 enter nudged: [sendKey(sym=65293, states=536870912, code=0, up=false)] field |0,0
 enter long press: []
-enter long press: [] field |0,0
+enter long press: [sendKey(sym=65293, states=536870912, code=0, up=false)] field |0,0
 backspace held: [sendKey(sym=65288, states=536870912, code=0, up=false)]

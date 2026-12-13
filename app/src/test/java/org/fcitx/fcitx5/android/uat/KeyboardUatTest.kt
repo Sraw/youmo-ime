@@ -481,6 +481,36 @@ class KeyboardUatTest {
     }
 
     @Test
+    @Uat("KB-370")
+    fun holdingReturnBreaksTheLineWithoutSending() {
+        val chat = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        val h = harness().start(chat, EditorInfo.IME_ACTION_SEND, sends = true)
+        val done = actions(h)
+        h.press(h.describedKey(s(R.string.a11y_key_action_send)))
+        h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
+        val cells = h.shownIcons().filter { it.text == "Newline" || it.text == "Emoji" }.sortedBy { it.box.left }
+        // Return is at the right edge: the menu's first, 换行, is the one under the finger, 表情 to its left
+        assertEquals(listOf("Emoji", "Newline"), cells.map { it.text })
+        h.release()
+        h.after(100)
+        assertEquals("\n", h.field.text.toString())
+        assertEquals(emptyList<Int>(), done)
+    }
+
+    @Test
+    @Uat("KB-370")
+    fun holdingReturnInAFieldOfOneLineIsReturn() {
+        val one = harness().start(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_SEARCH)
+        val searched = actions(one)
+        one.press(one.describedKey(s(R.string.a11y_key_action_search)))
+        one.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
+        one.release()
+        returnLetThrough(one)
+        assertEquals("a field of one line: Return's own", listOf(EditorInfo.IME_ACTION_SEARCH), searched)
+        assertFalse(one.field.text.contains("\n"))
+    }
+
+    @Test
     @Uat("KB-23")
     fun holdingDotComOffersMore() {
         val h = harness().start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)

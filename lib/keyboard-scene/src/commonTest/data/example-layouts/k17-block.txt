@@ -365,6 +365,7 @@ key enter kind=enter role=enter a11y="换行"
   anchor 999,614.5 up 0,-1
   actions send="sym:Return"
   sound=return shortcut="fn/return"
+  menu "Newline" icon=enter do="newline"
   menu "Emoji" icon=emoji do="picker:"
   normal
     shadow rect(925.88,545.38,1072.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4

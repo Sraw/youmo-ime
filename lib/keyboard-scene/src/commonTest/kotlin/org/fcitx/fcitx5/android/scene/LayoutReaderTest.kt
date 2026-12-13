@@ -62,7 +62,7 @@ class LayoutReaderTest {
         assertEquals(true, semicolon.attrs.splitAfter)
         assertEquals(false, semicolon.attrs.mark)
         val enter = rows[3].cells.first { it.id == "enter" } as Key
-        assertEquals("picker:", enter.menu.single().action)
+        assertEquals(listOf("newline", "picker:"), enter.menu.map { it.action })
         val domain = rows[3].cells.first { it.id == "domain" } as Key
         assertEquals(listOf(".com", ".cn", ".net", ".org"), domain.popup?.items?.map { it.first })
         assertEquals(true, (rows[2].cells.first { it.id == "backspace" } as Key).attrs.actions["repeat"]?.toBoolean())

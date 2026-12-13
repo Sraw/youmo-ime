@@ -152,13 +152,18 @@ class KeyboardHarness(
 
     private lateinit var connection: InputConnection
 
-    /** [fieldId] tells fields apart as ContextMemory.field does; [terminal]: TYPE_NULL yet taking text, as Termux's view. */
+    /**
+     * [fieldId] tells fields apart as ContextMemory.field does; [terminal]: TYPE_NULL yet taking text, as Termux's view;
+     * [sends]: a chat's lines with Return its action, as WeChat's view clears the IME_FLAG_NO_ENTER_ACTION a multi-line
+     * TextView sets.
+     */
     fun start(
         inputType: Int = InputType.TYPE_CLASS_TEXT,
         imeOptions: Int = 0,
         packageName: String = "org.example.app",
         fieldId: Int = 0,
         terminal: Boolean = false,
+        sends: Boolean = false,
         prefill: (EditText) -> Unit = {},
     ): KeyboardHarness {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().also { activities += it }.get()
@@ -225,6 +230,7 @@ class KeyboardHarness(
             override fun performEditorAction(editorAction: Int) = open && super.performEditorAction(editorAction)
         }
         if (terminal) info.inputType = InputType.TYPE_NULL
+        if (sends) info.imeOptions = info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION.inv()
         this.info = info
         connection = ic
         doStartInput(ic, info, restarting = false)

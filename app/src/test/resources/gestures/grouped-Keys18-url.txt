@@ -124,5 +124,5 @@ enter tap: [sendKey(sym=65293, states=536870912, code=0, up=false)] field 89900(
 enter up: [] field 89900(())~!!@89900//89900(())~!...com.com|41,41
 enter down: [] field 89900(())~!!@89900//89900(())~!...com.com|41,41
 enter long press: []
-enter long press: [] field 89900(())~!!@89900//89900(())~!...com.com|41,41
+enter long press: [sendKey(sym=65293, states=536870912, code=0, up=false)] field 89900(())~!!@89900//89900(())~!...com.com|41,41
 backspace held: [sendKey(sym=65288, states=536870912, code=0, up=false)]

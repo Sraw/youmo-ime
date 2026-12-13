@@ -108,6 +108,7 @@
 | `keypad:N` | 小键盘的数字 N：没在打字时打出 N，正在打字时选第 N 个候选 |
 | `caps`、`caps:lock` | Shift、锁定大写 |
 | `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup`…… | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字 |
+| `newline` | 换行：能写多行的框里打一个换行，聊天框里回车是「发送」时也不发送；只能写一行的框里和回车一样（App 的回车长按菜单第一格；0.7.3 起认，以前的 App 不显示这一格） |
 
 ### 按键名
 

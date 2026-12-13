@@ -11,6 +11,12 @@ final class KeyPopupsTests: XCTestCase {
         XCTAssertEqual(KeyPopups.typed("剪贴板", commit: "action:clipboard"), .nothing)
     }
 
+    func testReturnsMenu() {
+        let menu = KeyPopups.menu(["newline", "picker:", "lookup"])
+        XCTAssertEqual(menu.items, ["换行", "表情"])
+        XCTAssertEqual(menu.commits, ["command:newline", "command:emoji"], "换行 first, under the finger")
+    }
+
     private func key(kind: String, role: String? = nil, label: String?, preview: String? = nil) -> KeyNode {
         let box = Box(left: 0, top: 0, right: 10, bottom: 10)
         return KeyNode(id: "k", kind: kind, role: role, shape: .rect(box, []), bounds: box, hit: .rect(box, []), states: [],

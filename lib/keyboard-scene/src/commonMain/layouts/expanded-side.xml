@@ -23,6 +23,7 @@
   <row>
     <key id="enter" role="enter" kind="enter" face="special" icon="{return-icon}" a11y="{return}" sound="return" send="sym:Return" shortcut="return">
       <menu>
+        <item label="Newline" icon="enter" do="newline"/>
         <item label="Emoji" icon="emoji" do="picker:"/>
       </menu>
     </key>

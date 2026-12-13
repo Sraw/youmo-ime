@@ -449,6 +449,7 @@ key enter kind=enter role=enter a11y="换行"
   anchor 999,614.5 up 0,-1
   actions send="sym:Return"
   sound=return shortcut="fn/return"
+  menu "Newline" icon=enter do="newline"
   menu "Emoji" icon=emoji do="picker:"
   normal
     fill rect(953.06,568.56,1044.94,660.44 r=45.94,45.94,45.94,45.94) #ff5cb5ab

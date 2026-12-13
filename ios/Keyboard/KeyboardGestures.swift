@@ -15,6 +15,7 @@ extension KeyboardViewController: GestureField {
         case .command("choose_input_method"): showPicker()
         case let .command(name) where ["clipboard", "quick_input", "emoji"].contains(name): panels.act(name)
         case .command("unicode"): unicodeInput()
+        case .command("newline"): newline()
         case .command("choose_keyboard"): panels.chooseKeyboard()
         case .command("trad_simp"): panels.act("trad_simp")
         case .command("hide_keyboard"): dismissKeyboard()

@@ -19,7 +19,7 @@ r2c2	∅	letter	ㄆㄊㄛ	ㄆㄊㄛ	∅	Disabled	send=action:zhuyin	standard	zy9
 r1c2	∅	letter	U	E R	∅	Pressed¦Locked¦On		standard	g14/er	er	∅	符号§∅§picker:Symbol¦x§icon§launch:x	216.0¦0.0¦432.0¦180.0	number	1
 numbers	numbers	function	123	123	∅	Locked	send=layout:Number	space	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	∅	3
 u	∅	letter	ㄧ	ㄧ	1	Shifted¦On	send=action:zhuyin	standard	lang	∅	∅		648.0¦144.0¦756.0¦288.0	number	0
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	3
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	3
 6	∅	letter	MNO	MNO	∅		send=6	delete	t9/6	∅	nine¦∅¦¦		648.0¦180.0¦886.0¦360.0	k14	3
 .	∅	letter	.	.	∅		send=sym:KP_Decimal	standard	∅	∅	∅		648.0¦540.0¦886.0¦720.0	number	2
 space	space	space		a11y_key_space		On	send=sym:space¦swipe-axis=both	standard	fn/space	pq rs	∅		367.0¦540.0¦702.0¦720.0	number	1
@@ -29,7 +29,7 @@ r1c1	∅	function	ˉ	ˉ	∅	Selected	send=action:tone-1¦preview=on	standard	zy9
 comma	comma	function	,	z	∅	Locked¦Disabled	send=,	standard	fn/comma	∅	preset¦∅¦¦		259.0¦540.0¦367.0¦720.0	k14	2
 o	∅	letter	ㄟ	ㄟ	1	On¦Selected	send=action:zhuyin	standard	zyfull/o	∅	∅		864.0¦144.0¦972.0¦288.0	number	0
 o	∅	letter	o	o	∅		send=a¦long-press=panel-lock	standard	full/o	∅	list¦∅¦a§你好¦as-is=true		864.0¦0.0¦972.0¦180.0	number	2
-enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	3
+enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	3
 space	space	space		a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/space	pq rs	∅		367.0¦540.0¦702.0¦720.0	symbols	3
 4	∅	letter	ˋ	ˋ	∅		send=action:tone-4	standard	zyfull/4	∅	∅		295.0¦0.0¦393.0¦144.0	number	0
 period	period	function	.	.	∅		send=sym:Tab¦double-tap=caps:lock¦preview=on¦swipe-up=lang	standard	fn/period	∅	∅		702.0¦576.0¦810.0¦720.0	symbols	0
@@ -40,7 +40,7 @@ o	∅	letter	ㄟ	ㄟ	∅	Pressed¦Selected	send=action:zhuyin	standard	zyfull/o	
 x	∅	letter	∅	x	∅	Pressed¦Selected	send=x	standard	∅	∅	none¦∅¦¦		270.0¦480.0¦378.0¦720.0	number	2
 .	∅	letter	ㄡ	ㄡ	∅	Shifted¦On¦Selected	send=action:zhuyin	standard	zyfull/.	∅	∅		734.0¦432.0¦826.0¦576.0	k14	1
 backspace	backspace	function	∅	a11y_key_backspace	∅	Shifted	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		900.0¦360.0¦1080.0000000000002¦540.0	symbols	3
-enter	enter	enter	∅		∅	Pressed¦Disabled	send=a¦long-press=panel-lock	return	fn/return	∅	∅	Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	symbols	0
+enter	enter	enter	∅		∅	Pressed¦Disabled	send=a¦long-press=panel-lock	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	symbols	0
 5	∅	letter	ㄓ	ㄓ	∅	Locked	send=action:zhuyin	standard	zyfull/5	∅	∅		393.0¦0.0¦491.0¦144.0	∅	3
 k	∅	letter	k	k	∅		send=k	standard	∅	∅	none¦∅¦¦		810.0¦240.0¦918.0¦480.0	∅	2
 backspace	∅	function	∅	a11y_key_backspace	∅		send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		756.0¦540.0¦918.0¦720.0	number	2
@@ -98,7 +98,7 @@ s	∅	letter	s	s	∅	Pressed¦Selected	send=s	standard	full/s	∅	∅		162.0¦18
 period	period	function	.	.	∅		send=.	standard	fn/period	∅	list¦∅¦a§你好¦as-is=true		702.0¦540.0¦810.0¦720.0	k14	0
 m	∅	letter	ㄩ	ㄩ	∅		send=action:zhuyin	delete	zyfull/m	∅	∅		551.0¦432.0¦643.0¦576.0	k14	1
 enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	886.0¦540.0¦1080.0¦720.0	symbols	1
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	2
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	2
 c	∅	letter		c	∅		send=commit:.com¦preview=on¦swipe-up=keypad:7	standard	∅	∅	none¦∅¦¦		378.0¦480.0¦486.0¦720.0	symbols	2
 comma	∅	function	∅	,	∅	Shifted¦Selected	send=,	standard	fn/comma	∅	∅		162.0¦0.0¦270.0¦720.0	k14	3
 r1c1	∅	function	ˉ	ˉ	∅	Shifted¦On	send=action:tone-1¦preview=on	standard	zy9/tone-1	∅	list¦∅¦˙¦		0.0¦0.0¦151.0¦144.0	∅	0
@@ -126,7 +126,7 @@ period	∅	function	.	.	∅	Pressed¦Shifted	send=.	standard	fn/period	∅	∅		
 r2c1	shift	letter	ˊ	ˊ	∅		send=action:tone-2¦preview=on	standard	zy9/tone-2	∅	∅		0.0¦144.0¦151.0¦288.0	∅	2
 9	∅	letter	WXYZ	WXYZ	∅	Selected	send=9	delete	t9/9	∅	nine¦∅¦¦		648.0¦360.0¦886.0¦540.0	∅	1
 h	∅	letter	ㄘ	ㄘ	∅		send=action:zhuyin	standard	zyfull/h	∅	∅		540.0¦288.0¦648.0¦432.0	symbols	1
-j	∅	letter	ㄨ	ㄨ	∅	Pressed¦On¦Selected	send=action:zhuyin	standard	zyfull/j	∅	none¦∅¦¦	Emoji§emoji§picker:	648.0¦288.0¦756.0¦432.0	k14	3
+j	∅	letter	ㄨ	ㄨ	∅	Pressed¦On¦Selected	send=action:zhuyin	standard	zyfull/j	∅	none¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	648.0¦288.0¦756.0¦432.0	k14	3
 space	space	space		a11y_key_space		Locked¦On¦Selected	send=keypad:5¦preview=on¦swipe-up=code:U+FF0C¦swipe-axis=both	space	fn/space	∅	∅		367.0¦540.0¦702.0¦720.0	symbols	2
 numbers	numbers	function	123	a11y_key_lock	∅	Locked¦Disabled	send=layout:Number	standard	fn/numbers	∅	∅		130.0¦576.0¦259.0¦720.0	symbols	3
 1	∅	letter	1	1	∅	Pressed	send=sym:KP_1	standard	num/1	∅	∅		173.0¦0.0¦410.0¦180.0	∅	0
@@ -138,8 +138,8 @@ q	∅	letter	ㄆ	ㄆ	∅	Selected	send=action:zhuyin	standard	zyfull/q	∅	∅		
 numbers	numbers	function	123	123	∅	Pressed¦Shifted¦Disabled¦Selected	send=layout:Number	return	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	∅	1
 2	∅	letter	ㄉ	ㄉ	∅	Shifted¦Selected	send=launch:x	standard	zyfull/2	∅	∅		98.0¦0.0¦196.0¦144.0	number	3
 f	∅	letter	ㄑ	ㄑ	∅		send=action:zhuyin	standard	zyfull/f	∅	∅		324.0¦288.0¦432.0¦432.0	number	2
-enter	enter	enter	∅		∅	Selected	send=sym:Return	space	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	2
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	2
+enter	enter	enter	∅		∅	Selected	send=sym:Return	space	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	2
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	2
 1	∅	letter	,.?!	,.?!	∅		send=1¦preview=off	standard	t9/1	∅	nine¦∅¦¦		173.0¦0.0¦410.0¦180.0	k14	2
 f	∅	letter	CF	f	∅	Pressed¦Shifted¦Disabled	send=f	standard	luan17/f	∅	∅		540.0¦360.0¦720.0¦540.0	k14	1
 reset	reset	function	重输	a11y_key_stroke_clear	∅	Locked	send=action:stroke-clear	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	2
@@ -151,7 +151,7 @@ period	period	function	.	.	∅	On	send=.	standard	stroke/9	pq rs	nine¦∅¦¦	�
 s	∅	letter		s	∅	Selected	preview=off	standard	full/s	∅	∅		162.0¦180.0¦270.0¦360.0	symbols	2
 b	comma	letter	b	b	∅	Shifted¦Locked	send=b	standard	full/b	∅	∅		594.0¦360.0¦702.0¦540.0	∅	2
 backspace	backspace	function	∅	a11y_Key	∅	Pressed	send=sym:BackSpace¦swipe-axis=both¦repeat=true	standard	fn/backspace	∅	∅		756.0¦0.0¦918.0¦720.0	k14	0
-enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	∅	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	0
+enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	∅	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	0
 p	lock	letter	p	p	∅	Pressed¦On	send=sym:Tab¦double-tap=caps:lock¦preview=on¦swipe-up=lang	standard	∅	∅	group¦∅¦¦		972.0¦0.0¦1080.0¦240.0	k14	0
 symbols	symbols	function		符	1	Pressed¦Locked	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦173.0¦720.0	number	1
 q	∅	letter		q	∅	Pressed	send=q	standard	luan17/q	∅	∅		180.0¦360.0¦360.0¦540.0	k14	2
@@ -210,7 +210,7 @@ t	∅	letter	t	t	∅		send=t	standard	full/t	∅	∅		432.0¦0.0¦540.0¦180.0	n
 r1c3	∅	letter	ㄍㄐㄞ	ㄍㄐㄞ	∅	Disabled	send=action:zhuyin	standard	zy9/2	∅	group¦∅¦¦		410.0¦0.0¦670.0¦144.0	k14	1
 r2c4	∅	letter	ㄔㄘㄣㄧ	ㄔㄘㄣㄧ	∅	Pressed¦Disabled	send=action:zhuyin	standard	zy9/6	∅	group¦∅¦¦		670.0¦144.0¦929.0¦288.0	number	2
 i	∅	letter	i	i	∅		send=i	standard	∅	∅	none¦∅¦¦	符号§∅§picker:Symbol¦x§icon§launch:x	756.0¦0.0¦864.0¦240.0	number	1
-r3c4	∅	letter	ㄕㄙㄤㄨ	ㄕㄙㄤㄨ	∅		send=action:zhuyin	standard	zy9/9	∅	group¦∅¦¦	Emoji§emoji§picker:	670.0¦288.0¦929.0¦432.0	number	3
+r3c4	∅	letter	ㄕㄙㄤㄨ	ㄕㄙㄤㄨ	∅		send=action:zhuyin	standard	zy9/9	∅	group¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	670.0¦288.0¦929.0¦432.0	number	3
 f	∅	letter	ㄑ	a11y_key_shift	∅		send=action:zhuyin	standard	zyfull/f	∅	∅		324.0¦288.0¦432.0¦432.0	∅	2
 j	∅	letter	j	j	∅	Pressed	send=j	standard	∅	∅	none¦∅¦¦		702.0¦240.0¦810.0¦480.0	symbols	3
 m	∅	letter	m	m	∅	Pressed¦Disabled	send=m	standard	∅	∅	none¦∅¦¦		810.0¦480.0¦918.0¦720.0	∅	1
@@ -218,7 +218,7 @@ r3c2	∅	letter	XC	X C	∅			standard	g18/xc	xc	∅		313.0¦360.0¦464.0¦540.0	
 9	∅	letter	ㄞ	ㄞ	∅	Disabled	send=action:zhuyin	standard	zyfull/9	∅	∅		785.0¦0.0¦884.0¦144.0	number	3
 h	∅	letter	HP	h	∅	Locked	send=h	standard	luan17/h	∅	∅		0.0¦0.0¦180.0¦180.0	k14	2
 t	∅	letter	t	t	∅	On	send=t	standard	∅	∅	none¦∅¦¦		432.0¦0.0¦540.0¦240.0	k14	3
-enter	enter	enter	∅		∅	Locked¦Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	3
+enter	enter	enter	∅		∅	Locked¦Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	3
 d	∅	letter	D	d	∅	Locked	send=d	standard	luan17/d	∅	list¦∅¦+§D§ð§U¦		180.0¦180.0¦360.0¦360.0	symbols	1
 y	∅	letter	y	y	∅	Locked¦On	send=y	standard	full/y	∅	∅		540.0¦0.0¦648.0¦180.0	symbols	0
 space	space	space		a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦540.0¦702.0¦720.0	number	1
@@ -231,7 +231,7 @@ x	∅	letter	∅	字	∅		send=x	standard	full/x	∅	∅		270.0¦360.0¦378.0¦5
 emoji	∅	letter	∅	a11y_Key	∅	Shifted¦Locked¦Disabled	send=picker:Emoji	standard	∅	∅	∅		270.0¦0.0¦378.0¦720.0	∅	3
 page-down	∅	function	∅	a11y_candidates_next_page	∅	Pressed	send=commit:.com¦preview=on¦swipe-up=keypad:7	space	∅	∅	∅		0.0¦180.0¦1080.0¦360.0	symbols	2
 q	∅	letter	q	q	∅		send=q	standard	full/q	∅	∅		0.0¦0.0¦108.0¦180.0	number	1
-enter	enter	enter	∅		∅		send=sym:Return	return	∅	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	number	2
+enter	enter	enter	∅		∅		send=sym:Return	return	∅	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	number	2
 r3c3	∅	letter	BN	B N	∅	Locked		standard	g14/bn	bn	list¦∅¦a§你好¦as-is=true		540.0¦360.0¦729.0¦540.0	k14	2
 r3c1	∅	letter	ZX	Z X	∅	Pressed		standard	g14/zx	zx	∅		162.0¦360.0¦351.0¦540.0	number	1
 comma	comma	function		,	∅	Pressed¦Selected	send=,	standard	fn/comma	∅	∅		259.0¦540.0¦367.0¦720.0	∅	0
@@ -266,7 +266,7 @@ back	back	function	返回	返回	∅	Selected	send=layout:Text	standard	∅	∅	
 comma	comma	function	,	a11y_Key	∅	Selected	send=,	standard	fn/comma	pq rs	∅		259.0¦576.0¦367.0¦720.0	∅	2
 r2c3	∅	letter	GH	G H	∅	Selected		standard	g14/gh	gh	∅		432.0¦180.0¦648.0¦360.0	symbols	0
 apostrophe	apostrophe	letter	分词	a11y_key_separator	∅		send='	delete	fn/separator	∅	∅		0.0¦360.0¦162.0¦540.0	k14	3
-enter	enter	enter	∅	a11y_key_shift		Shifted¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	2
+enter	enter	enter	∅	a11y_key_shift		Shifted¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	2
 space	space	space		a11y_key_space	∅	On¦Disabled	send=sym:space¦swipe-axis=both	delete	fn/space	∅	∅		367.0¦540.0¦702.0¦720.0	∅	3
 g	∅	letter	ㄕ	ㄕ	∅		send=action:zhuyin	standard	zyfull/g	∅	list¦∅¦a§你好¦as-is=true		432.0¦288.0¦540.0¦432.0	symbols	0
 split	∅	letter	、	a11y_key_stroke_comma	∅	Locked¦Disabled¦Selected	send=action:stroke-split	standard	stroke/7	pq rs	nine¦∅¦¦		173.0¦360.0¦410.0¦540.0	∅	0
@@ -285,7 +285,7 @@ s	∅	letter	s	s	∅	Locked	send=s	standard	full/h	∅	none¦∅¦¦		162.0¦240
 numbers	numbers	function	123	123	∅	Shifted¦Selected	send=layout:Number	standard	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	symbols	2
 v	∅	letter	ㄒ	ㄒ	∅	On	send=action:zhuyin	standard	zyfull/v	∅	∅		275.0¦432.0¦367.0¦576.0	symbols	3
 space	space	space		a11y_key_space	∅	Selected	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦540.0¦702.0¦720.0	symbols	2
-enter	enter	enter	∅		∅	Shifted¦Locked	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	1
+enter	enter	enter	∅		∅	Shifted¦Locked	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	1
 space	space	space		a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦576.0¦702.0¦720.0	number	0
 1	∅	letter	∅	ㄅ	∅		send=action:zhuyin	return	zyfull/1	∅	preset¦.¦¦transform-punctuation=false		-7.673861546209083E-14¦0.0¦98.0¦144.0	symbols	0
 h	∅	letter	h	h	∅	On¦Disabled¦Selected	send=h	delete	full/h	∅	group¦∅¦¦		594.0¦180.0¦702.0¦360.0	k14	0
@@ -318,7 +318,7 @@ r1c3	∅	letter	ㄍㄐㄞ	ㄍㄐㄞ	∅	Pressed	send=action:zhuyin	standard	shif
 h	∅	letter	h	h	∅	Shifted¦Selected	send=h	standard	full/h	∅	∅		594.0¦180.0¦702.0¦360.0	∅	2
 r1c7	∅	letter	P	P	∅			standard	g18/p	p	∅		926.0¦0.0¦1080.0000000000002¦180.0	k14	0
 reset	reset	function	重输	a11y_key_stroke_clear	∅		send=action:stroke-clear	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	2
-0	∅	function	0	0	∅	Pressed¦Locked	send=0	standard	fn/zero	∅	∅	Emoji§emoji§picker:	886.0¦360.0¦1080.0¦540.0	∅	1
+0	∅	function	0	0	∅	Pressed¦Locked	send=0	standard	fn/zero	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦360.0¦1080.0¦540.0	∅	1
 r2c2	∅	letter	ㄆㄊㄛ	ㄆㄊㄛ	∅	Pressed	send=action:zhuyin	standard	zy9/4	∅	group¦∅¦¦		151.0¦144.0¦410.0¦288.0	∅	0
 q	∅	letter	Q	q	∅	Selected	send=q	standard	luan17/q	∅	∅		180.0¦360.0¦360.0¦540.0	k14	0
 p	∅	letter	p	p	∅	Shifted	send=p	delete	full/p	∅	preset¦∅¦¦		972.0¦0.0¦1080.0¦180.0	number	3
@@ -332,7 +332,7 @@ r1c6	∅	letter	IO	I O	∅	On		standard	g18/io	io	∅		771.0¦0.0¦926.0¦180.0	
 9	∅	letter	9	9	∅	Pressed¦Disabled	send=commit:.com¦preview=on¦swipe-up=keypad:7	standard	∅	u	∅		864.0¦0.0¦972.0¦720.0	∅	3
 w	∅	letter	4	w	∅	Locked	send=w	standard	∅	∅	none¦∅¦¦		108.0¦0.0¦216.0¦240.0	k14	2
 .	∅	function	.	.	∅	Locked	send=sym:KP_Decimal	standard	∅	∅	∅		648.0¦540.0¦886.0¦720.0	symbols	2
-enter	enter	enter	∅		∅	On¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	1
+enter	enter	enter	∅		∅	On¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	1
 j	∅	letter	ㄨ	ㄨ	∅	Pressed	send=action:zhuyin	standard	zyfull/j	∅	∅		648.0¦288.0¦756.0¦432.0	∅	3
 backspace	∅	function	∅	a11y_key_backspace	∅	Pressed	send=sym:BackSpace¦repeat=true	delete	fn/backspace	∅	∅		918.0¦480.0¦1080.0¦720.0	∅	0
 comma	comma	function	,	,	∅		send=,	standard	fn/comma	pq rs	∅		259.0¦540.0¦367.0¦720.0	symbols	3
@@ -355,11 +355,11 @@ backspace	∅	letter	∅	a11y_key_backspace	∅	Disabled¦Selected	send=sym:Back
 f	∅	letter	f	f	∅	Shifted	send=f	standard	full/f	∅	list¦∅¦a§你好¦as-is=true		378.0¦180.0¦486.0¦360.0	symbols	0
 lang	lang	letter	∅	a11y_key_switch_language	∅	On	send=lang	standard	fn/lang	∅	preset¦.¦¦transform-punctuation=false		778.0¦540.0¦886.0¦720.0	∅	2
 /	∅	letter	ㄥ	a11y_Key	∅		send=action:zhuyin	standard	zyfull//	∅	∅		826.0¦432.0¦918.0¦576.0	symbols	0
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	2
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	2
 2	∅	letter	ABC	ABC	∅	Selected	send=2	standard	t9/2	∅	nine¦∅¦¦		410.0¦0.0¦648.0¦180.0	∅	0
 back	back	letter	返回	返回	∅	Locked	send=layout:Text	standard	∅	∅	list¦∅¦a§你好¦as-is=true		0.0¦0.0¦162.0¦720.0	number	1
 2	∅	letter		ㄉ	∅	Pressed	send=layout:Symbol	standard	zyfull/2	∅	∅		98.0¦0.0¦196.0¦144.0	number	3
-enter	enter	enter	∅		∅	Pressed¦Disabled¦Selected	send=sym:Return	return	fn/return	pq rs	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	∅	2
+enter	enter	enter	∅		∅	Pressed¦Disabled¦Selected	send=sym:Return	return	fn/return	pq rs	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	∅	2
 symbols	symbols	function	符	符	∅	Locked	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦130.0¦720.0	k14	2
 comma	comma	function	,	,	∅	Shifted	send=,	standard	fn/comma	∅	preset¦∅¦¦		259.0¦540.0¦367.0¦720.0	number	3
 3	∅	letter	DEF	DEF	∅	Locked	send=3	standard	t9/3	∅	nine¦∅¦¦		648.0¦0.0¦886.0¦180.0	∅	3
@@ -377,7 +377,7 @@ period	period	function	,	a11y_key_shift	1	Locked	send=.	standard	stroke/9	∅	ni
 space	space	space		a11y_key_space	∅	Pressed	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦540.0¦702.0¦720.0	k14	3
 g	∅	letter	g	g	∅	Locked	send=g	standard	full/g	∅	∅		486.0¦180.0¦594.0¦360.0	symbols	0
 r2c3	∅	letter	GH	G H	∅	Locked		standard	g14/gh	gh	∅		432.0¦180.0¦648.0¦360.0	∅	1
-enter	enter	enter	∅		∅	Pressed	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	3
+enter	enter	enter	∅		∅	Pressed	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	3
 j	∅	enter	JK	j	∅	Shifted¦On	send=commit:.com¦preview=on¦swipe-up=keypad:7	standard	luan17/j	∅	∅		720.0¦180.0¦900.0¦360.0	number	3
 y	∅	letter	Y	y	∅		send=y	standard	luan17/y	∅	∅		360.0¦180.0¦540.0¦360.0	number	3
 h	∅	letter	h	h	∅		send=h	standard	∅	∅	none¦∅¦¦		594.0¦240.0¦702.0¦480.0	number	3
@@ -388,14 +388,14 @@ x	∅	letter	x	x	∅	On	send=x	standard	∅	∅	none¦∅¦¦		270.0¦480.0¦378
 u	∅	letter	u	u	∅		send=u	standard	luan17/x	∅	∅		648.0¦0.0¦756.0¦180.0	number	3
 j	∅	letter	j	j	∅	Pressed	send=j	standard	full/j	∅	∅		702.0¦180.0¦810.0¦360.0	symbols	3
 lang	lang	letter	∅	a11y_key_switch_language	∅	Shifted¦On	send=lang	standard	∅	∅	∅		810.0¦540.0¦918.0¦720.0	number	1
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	number	3
-enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	1
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	number	3
+enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	1
 k	∅	letter	ㄜ	ㄜ	∅		send=action:zhuyin	space	∅	∅	∅		756.0¦288.0¦864.0¦432.0	k14	1
 v	∅	letter	v	v	∅	Locked¦Selected	send=v	standard	full/v	∅	group¦∅¦¦		486.0¦360.0¦594.0¦540.0	k14	3
 r1c2	∅	letter	WE	W E	∅			standard	g18/we	we	∅		154.0¦0.0¦309.0¦180.0	symbols	2
 1	∅	letter	ㄅ	ㄅ	∅	Locked	send=action:zhuyin	return	lang	pq rs	∅		-7.673861546209083E-14¦0.0¦98.0¦144.0	symbols	3
 ;	∅	letter	ㄤ	ㄤ	∅	Disabled	send=action:zhuyin	standard	zyfull/;	∅	∅		972.0¦288.0¦1080.0¦432.0	k14	3
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	∅	1
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	∅	1
 r1c1	∅	function	ˉ	ˉ	∅	Disabled	send=action:tone-1¦preview=on	standard	zy9/tone-1	∅	list¦∅¦˙¦		0.0¦0.0¦151.0¦144.0	number	2
 g	∅	letter	g	g	∅	Locked¦Selected	send=g	standard	full/g	pq rs	∅		486.0¦180.0¦594.0¦360.0	symbols	0
 b	∅	letter	b	b	∅	Pressed¦Locked¦Disabled	send=b	standard	full/b	∅	∅		594.0¦360.0¦702.0¦540.0	symbols	1
@@ -424,17 +424,17 @@ l	∅	letter	L	l	∅		send=l	standard	luan17/l	∅	∅		0.0¦180.0¦180.0¦360.0
 backspace	∅	function	∅	a11y_key_backspace	∅	Disabled	send=sym:BackSpace¦repeat=true	delete	fn/backspace	∅	∅		918.0¦480.0¦1080.0¦720.0	∅	3
 numbers	numbers	function	123	123	∅	Disabled	send=layout:Number	standard	fn/numbers	∅	∅		130.0¦576.0¦259.0¦720.0	number	2
 r2c2	∅	letter	SD	S D	∅	Shifted		standard	g18/sd	sd	∅		180.0¦180.0¦360.0¦360.0	k14	3
-enter	enter	enter	∅		∅	Shifted¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	3
+enter	enter	enter	∅		∅	Shifted¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	3
 i	∅	letter	i	i	∅	Disabled	send=i	standard	∅	∅	none¦∅¦¦		756.0¦0.0¦864.0¦240.0	symbols	3
 r4c1	∅	function	ˋ	ˋ	∅		send=action:tone-4¦preview=on	standard	zy9/tone-4	∅	preset¦∅¦¦	符号§∅§picker:Symbol¦x§icon§launch:x	0.0¦432.0¦151.0¦576.0	number	3
-enter	enter	enter	∅		∅	Pressed¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	2
+enter	enter	enter	∅		∅	Pressed¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	2
 -	∅	letter	ㄦ	ㄦ	∅	On	send=action:zhuyin	standard	zyfull/-	∅	∅		982.0¦0.0¦1080.0000000000002¦144.0	symbols	0
 r3c4	∅	letter	ㄕㄙㄤㄨ	字	∅	Shifted¦On	send=action:zhuyin	standard	zy9/9	∅	group¦∅¦¦		670.0¦288.0¦929.0¦432.0	symbols	1
 v	∅	letter	v	v	1		send=v	standard	∅	∅	none¦∅¦¦		486.0¦480.0¦594.0¦720.0	number	1
 j	∅	letter	j	a11y_key_lock	∅		send=j	return	∅	∅	none¦∅¦¦		702.0¦240.0¦810.0¦480.0	number	0
 lang	lang	letter	∅	a11y_key_switch_language	∅		send=lang	standard	fn/lang	∅	∅		778.0¦540.0¦886.0¦720.0	∅	2
 g	∅	letter		g	∅	Pressed	send=g	standard	∅	∅	group¦∅¦¦		486.0¦240.0¦594.0¦480.0	∅	1
-enter	lock	enter	∅	a11y_	∅	Pressed¦Shifted	send=sym:Return	return	fn/return	∅	list¦∅¦a¦	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	1
+enter	lock	enter	∅	a11y_	∅	Pressed¦Shifted	send=sym:Return	return	fn/return	∅	list¦∅¦a¦	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	1
 2	∅	letter	2	2	∅		send=s	standard	∅	∅	preset¦∅¦¦		108.0¦0.0¦216.0¦720.0	number	1
 backspace	backspace	function	∅	a11y_key_shift	∅	Pressed¦Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		900.0¦360.0¦1080.0000000000002¦540.0	k14	0
 lang	lang	letter	∅	a11y_key_switch_language	∅	Pressed¦On	send=lang	standard	fn/lang	∅	∅		810.0¦540.0¦918.0¦720.0	number	1
@@ -444,7 +444,7 @@ h	∅	letter	一	a11y_key_stroke_h	∅	Disabled	send=action:stroke-h	standard	st
 r2c3	∅	letter		G H	∅	Pressed¦On	send=keypad:5¦preview=on¦swipe-up=code:U+FF0C¦swipe-axis=both	standard	g14/gh	gh	∅		432.0¦180.0¦648.0¦360.0	∅	0
 r4c1	∅	function	ˋ	ˋ	∅	Pressed	send=action:tone-4¦preview=on	standard	zy9/tone-4	∅	∅		0.0¦432.0¦151.0¦576.0	k14	3
 0	∅	function	0	a11y_key_shift	∅	Locked	send=0	space	fn/zero	∅	none¦∅¦¦		886.0¦360.0¦1080.0¦540.0	number	1
-enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	preset¦.¦¦transform-punctuation=false	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	2
+enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	preset¦.¦¦transform-punctuation=false	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	2
 p	symbols	letter	p	p	∅		send=sym:Tab¦double-tap=caps:lock¦preview=on¦swipe-up=lang	standard	∅	∅	none¦∅¦¦		972.0¦0.0¦1080.0¦240.0	k14	1
 r3c4	∅	letter	ㄕㄙㄤㄨ	ㄕㄙㄤㄨ	∅	Shifted	send=action:zhuyin	standard	zy9/9	∅	group¦∅¦¦		670.0¦288.0¦929.0¦432.0	number	3
 r3c3	∅	letter	BN	B N	∅	On¦Disabled		space	g14/bn	bn	∅	符号§∅§picker:Symbol¦x§icon§launch:x	540.0¦360.0¦729.0¦540.0	number	1
@@ -478,7 +478,7 @@ x	∅	letter	ㄌ	ㄌ	∅		send=action:zhuyin	standard	zyfull/x	∅	∅	符号§�
 reset	reset	function	重输	重输	∅	Pressed¦Selected	send=sym:Escape	standard	shift	∅	∅		886.0¦180.0¦1080.0¦360.0	number	0
 g	∅	letter	ㄆㄊㄛ	g	∅	Pressed¦Disabled	send=g	standard	∅	∅	none¦∅¦¦	符号§∅§picker:Symbol¦x§icon§launch:x	486.0¦240.0¦594.0¦480.0	symbols	2
 r4c4	comma	letter	,	,	∅		send=action:zhuyin-slot¦preview=off	standard	fn/comma	∅	∅		670.0¦432.0¦929.0¦576.0	k14	3
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	2
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	2
 comma	∅	function	,	,	∅	Shifted	send=,	standard	fn/comma	∅	∅		162.0¦0.0¦270.0¦720.0	symbols	1
 9	∅	letter	∅	WXYZ	∅		send=9	return	t9/9	∅	nine¦∅¦¦	符号§∅§picker:Symbol¦x§icon§launch:x	648.0¦360.0¦886.0¦540.0	k14	1
 comma	comma	function	,	,	∅		send=action:tone-2¦preview=on	standard	stroke/8	∅	nine¦∅¦¦		410.0¦360.0¦648.0¦540.0	number	0
@@ -490,10 +490,10 @@ period	period	function	.		∅		send=.	standard	stroke/9	∅	nine¦∅¦¦		648.0
 space	space	space	∅	a11y_key_space	∅	Pressed¦Locked	send=sym:space¦swipe-axis=both	space	∅	∅	∅		378.0¦0.0¦648.0¦720.0	number	3
 y	∅	letter	ㄗ	ㄗ	∅	Pressed	send=action:zhuyin	standard	zyfull/y	∅	∅		540.0¦144.0¦648.0¦288.0	number	0
 period	period	function	.	.	∅	Pressed¦Disabled	send=.	standard	fn/period	∅	∅		702.0¦576.0¦810.0¦720.0	symbols	1
-enter	enter	enter	∅		∅	Pressed¦Shifted¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	1
+enter	enter	enter	∅		∅	Pressed¦Shifted¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	1
 g	∅	letter	g	g	∅	Selected	send=g	standard	full/g	∅	∅		486.0¦180.0¦594.0¦360.0	∅	2
 r3c5	∅	function	!	a11y_key_shift	∅	Selected	send=!¦preview=on	standard	∅	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	929.0¦288.0¦1080.0000000000002¦432.0	k14	2
-enter	enter	function	∅		∅	On	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	1
+enter	enter	function	∅		∅	On	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	1
 u	∅	letter		u	∅		long-press=picker:¦swipe-up=layout:Symbol	standard	∅	∅	none¦∅¦¦		648.0¦0.0¦756.0¦240.0	k14	0
 q	∅	letter	q	q	∅	Disabled	send=q	standard	∅	∅	none¦∅¦¦		0.0¦0.0¦108.0¦240.0	k14	2
 backspace	shift	function	∅	a11y_key_backspace	1	Locked	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		0.0¦360.0¦1080.0¦540.0	symbols	3
@@ -509,11 +509,11 @@ numbers	numbers	function	o	123	1		send=layout:Number	standard	fn/numbers	∅	∅
 r3c1	∅	letter	Z	a11y_Key	∅	Disabled		standard	g18/z	z	∅		162.0¦360.0¦313.0¦540.0	k14	2
 comma	comma	function	,	,	∅		send=,	standard	fn/comma	∅	∅		259.0¦540.0¦367.0¦720.0	k14	1
 lang	lang	letter	∅	a11y_Key	∅		send=lang	standard	fn/lang	∅	∅		778.0¦540.0¦886.0¦720.0	symbols	0
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	2
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	2
 symbols	symbols	function	符	符	∅	Shifted¦On¦Disabled	send=layout:Symbol	return	fn/symbols	∅	∅		0.0¦540.0¦173.0¦720.0	∅	1
 =	∅	letter	=	=	∅	Pressed	send=sym:KP_Equal	standard	∅	∅	∅		886.0¦360.0¦1080.0¦540.0	symbols	1
 a	∅	letter	a	a	∅	Shifted¦Disabled	send=a	standard	∅	∅	none¦∅¦¦		54.0¦240.0¦162.0¦480.0	∅	0
-symbols	symbols	function	符	符	∅	Pressed¦Selected	send=layout:Symbol	standard	fn/symbols	∅	∅	Emoji§emoji§picker:	0.0¦540.0¦130.0¦720.0	∅	0
+symbols	symbols	function	符	符	∅	Pressed¦Selected	send=layout:Symbol	standard	fn/symbols	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	0.0¦540.0¦130.0¦720.0	∅	0
 r2c2	shift	letter	∅	S D	∅			standard	g18/sd	sd	∅		180.0¦180.0¦360.0¦360.0	symbols	1
 back	back	function	x	返回	∅		send=layout:Text	standard	∅	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	0.0¦0.0¦162.0¦720.0	∅	1
 g	∅	letter	g	a11y_key_lock	∅	Locked	send=g	standard	full/g	∅	∅		486.0¦180.0¦594.0¦360.0	∅	2
@@ -533,8 +533,8 @@ r1c4	lock	letter	UI	U I	∅	Shifted¦Disabled		standard	g14/ui	∅	∅		648.0¦0
 symbols	symbols	function	符	符	∅	Pressed¦On¦Selected	send=layout:Symbol	standard	fn/symbols	∅	list¦∅¦a¦		0.0¦540.0¦173.0¦720.0	number	0
 m	∅	letter	m	m	∅	Selected	send=m	standard	full/m	∅	∅		810.0¦360.0¦918.0¦540.0	∅	0
 z	∅	letter	Zh	z	∅	Locked	send=z	standard	luan17/z	∅	∅		360.0¦0.0¦540.0¦180.0	number	1
-enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	0
-enter	enter	enter	∅		∅	Pressed	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	3
+enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	0
+enter	enter	enter	∅		∅	Pressed	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	3
 backspace	backspace	function	∅	a11y_key_backspace	∅	Locked¦Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		756.0¦0.0¦918.0¦720.0	symbols	2
 space	space	space		a11y_key_space	∅	Selected	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦540.0¦702.0¦720.0	k14	2
 t	∅	letter	t	t	∅	Locked¦Disabled	send=t	standard	∅	∅	none¦∅¦¦		432.0¦0.0¦540.0¦240.0	∅	0
@@ -591,8 +591,8 @@ f	∅	letter	f	f	∅	Locked¦Selected	send=f	standard	∅	∅	none¦∅¦¦		378
 back	back	function	ㄑ	返回	∅	Selected	send=emoji-search:off	standard	∅	∅	∅		0.0¦480.0¦162.0¦720.0	number	2
 -	∅	letter	ㄦ	ㄦ	∅	Pressed¦Shifted¦On¦Disabled¦Selected	send=action:zhuyin	standard	zyfull/-	∅	∅		982.0¦0.0¦1080.0000000000002¦144.0	symbols	1
 z	∅	letter	z	z	∅		send=z	standard	full/z	∅	∅		162.0¦360.0¦270.0¦540.0	number	1
-enter	enter	function	∅		∅		send=sym:Return	space	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	0
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	2
+enter	enter	function	∅		∅		send=sym:Return	space	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	0
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	2
 w	∅	letter	ㄊ	ㄊ	∅	Shifted¦Disabled	send=action:zhuyin	standard	zyfull/w	∅	∅		108.0¦144.0¦216.0¦288.0	k14	1
 j	∅	letter	ㄨ	ㄨ	∅	Shifted¦Locked¦On	send=action:zhuyin	standard	zyfull/j	∅	∅		648.0¦288.0¦756.0¦432.0	∅	3
 r3c2	∅	letter	XC	X C	∅	Pressed¦On		standard	g18/xc	∅	∅		313.0¦360.0¦464.0¦540.0	∅	3
@@ -601,7 +601,7 @@ q	∅	letter	ㄆ	ㄆ	∅	Pressed¦Selected	send=action:zhuyin	standard	zyfull/q	
 u	∅	function	u	u	∅	Locked¦On¦Disabled¦Selected	send=u	standard	full/u	∅	∅		648.0¦0.0¦756.0¦180.0	∅	2
 0	∅	letter	ㄢ	ㄢ	∅	Locked	send=action:zhuyin	standard	zyfull/0	∅	∅		884.0¦0.0¦982.0¦144.0	k14	0
 a	∅	letter	a	字	1	Pressed¦On	send=a	standard	full/a	∅	∅		54.0¦180.0¦162.0¦360.0	∅	3
-enter	enter	letter	∅	符		On	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	symbols	0
+enter	enter	letter	∅	符		On	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	symbols	0
 lang	lang	letter	∅	a11y_key_switch_language	∅		send=lang	standard	fn/lang	∅	∅		810.0¦576.0¦918.0¦720.0	symbols	3
 r1c2	∅	letter	ㄅㄉㄚ	a11y_key_lock	∅		send=action:zhuyin	standard	zy9/1	∅	group¦∅¦¦		151.0¦0.0¦410.0¦144.0	symbols	2
 5	∅	letter	x	5	∅	Shifted	send=sym:KP_5	standard	num/5	∅	list¦∅¦a¦		410.0¦180.0¦648.0¦360.0	number	1
@@ -645,16 +645,16 @@ w	∅	letter	w	w	∅	Locked	send=w	delete	∅	∅	none¦∅¦¦		108.0¦0.0¦216
 symbols	symbols	function	符	符	∅	Pressed¦Shifted	send=layout:Symbol	standard	fn/symbols	pq rs	∅		0.0¦540.0¦130.0¦720.0	k14	2
 t	∅	letter	t	t	∅		send=t	standard	full/t	∅	∅		432.0¦0.0¦540.0¦180.0	k14	0
 w	∅	letter	w	w	∅		send=w	standard	full/w	pq rs	∅		108.0¦0.0¦216.0¦180.0	number	1
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	k14	2
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	k14	2
 numbers	numbers	function	123	123	∅	On	send=layout:Number	standard	shift	∅	∅		130.0¦540.0¦259.0¦720.0	k14	2
 space	space	space	∅	a11y_key_space	∅	Pressed¦On	send=a¦long-press=panel-lock	space	fn/space	∅	∅		378.0¦0.0¦648.0¦720.0	k14	3
 r	∅	letter		ㄐ	∅		send=action:zhuyin	standard	zyfull/r	∅	∅		324.0¦144.0¦432.0¦288.0	∅	2
-enter	enter	enter	∅			Shifted	send=sym:Return	return	fn/return	∅	list¦∅¦a¦	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	2
+enter	enter	enter	∅			Shifted	send=sym:Return	return	fn/return	∅	list¦∅¦a¦	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	2
 g	∅	letter	ㄕ	ㄕ	∅	Selected	send=action:zhuyin	standard	zyfull/g	∅	∅		432.0¦288.0¦540.0¦432.0	number	0
-enter	shift	enter	∅		∅	Shifted¦Disabled	send=sym:Return	return	shift	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	2
+enter	shift	enter	∅		∅	Shifted¦Disabled	send=sym:Return	return	shift	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	2
 shift	shift	function	∅	a11y_key_shift	∅	Disabled	send=caps¦double-tap=caps:lock	standard	fn/shift	∅	∅		0.0¦360.0¦162.0¦540.0	symbols	3
 r3c4	∅	letter	M	M	∅	Locked¦On¦Disabled¦Selected		return	g14/m	m	∅		729.0¦360.0¦918.0¦540.0	number	2
-enter	enter	enter	∅		∅		send=sym:Return	return	shift	∅	list¦∅¦a§你好¦as-is=true	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	3
+enter	enter	enter	∅		∅		send=sym:Return	return	shift	∅	list¦∅¦a§你好¦as-is=true	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	3
 4	∅	letter	ˋ	ˋ	1	On	send=action:tone-4	standard	zyfull/4	∅	∅		295.0¦0.0¦393.0¦144.0	symbols	0
 backspace	backspace	function	∅	a11y_key_backspace	∅	Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		0.0¦360.0¦1080.0¦540.0	symbols	3
 space	space	space	∅	a11y_key_space	1	Selected	send=sym:space¦swipe-axis=both	space	zyfull/3	∅	∅		378.0¦0.0¦648.0¦720.0	number	1
@@ -687,12 +687,12 @@ space	space	space		a11y_key_space	∅	Selected	send=sym:space¦swipe-axis=both	s
 r4c3	∅	letter	ㄖㄥㄩ	ㄖㄥㄩ	∅		send=action:zhuyin	standard	zy9/11	∅	list¦∅¦a¦		410.0¦432.0¦670.0¦576.0	k14	2
 r3c2	∅	letter	XC	X C	∅			standard	g18/xc	xc	∅		313.0¦360.0¦464.0¦540.0	∅	0
 q	∅	letter	q	q	∅		send=q	standard	g14/qw	∅	∅		0.0¦0.0¦108.0¦180.0	∅	1
-enter	lock	letter	∅		∅	On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	1
+enter	lock	letter	∅		∅	On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	1
 v	∅	letter	∅	ㄒ	∅	Pressed	send=action:zhuyin	standard	zyfull/v	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	275.0¦432.0¦367.0¦576.0	number	3
 r2c4	∅	letter	H	H	∅			standard	g18/h	h	∅		540.0¦180.0¦720.0¦360.0	k14	1
 d	∅	letter	d	d	∅	Shifted	send=d	standard	∅	∅	none¦∅¦¦		270.0¦240.0¦378.0¦480.0	number	3
 r3c3	∅	letter	BN	B N	∅	Selected		standard	g14/bn	pq rs	∅		540.0¦360.0¦729.0¦540.0	number	3
-enter	enter	enter	∅	字	1	Locked	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	0
+enter	enter	enter	∅	字	1	Locked	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	0
 r1c1	∅	function	ˉ	ˉ	∅	Shifted¦On¦Selected	send=action:tone-1¦preview=on	standard	zy9/tone-1	∅	list¦∅¦˙¦		0.0¦0.0¦151.0¦144.0	number	2
 r3c4	∅	letter	BN	B N	∅	Locked		standard	g18/bn	bn	∅		616.0¦360.0¦767.0¦540.0	k14	0
 space	space	letter	∅	a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		421.0¦540.0¦756.0¦720.0	k14	2
@@ -733,7 +733,7 @@ r1c5	∅	letter	U	U	∅	Shifted¦Disabled		standard	g18/u	u	∅		617.0¦0.0¦771
 3	∅	letter	DEF	DEF	∅		send=3	standard	t9/3	∅	nine¦∅¦¦		648.0¦0.0¦886.0¦180.0	∅	2
 numbers	numbers	function	x	a11y_key_lock	∅		send=layout:Number	standard	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	k14	1
 s	∅	letter	Sh	s	∅	Selected	send=s	standard	luan17/s	∅	∅		180.0¦0.0¦360.0¦180.0	∅	2
-enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	0
+enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	0
 lang	lang	letter	∅	a11y_key_switch_language	∅	Selected	send=lang	standard	fn/lang	∅	∅		778.0¦540.0¦886.0¦720.0	symbols	2
 period	period	function	.	.	∅		send=.	return	fn/period	∅	∅		702.0¦540.0¦810.0¦720.0	symbols	2
 s	∅	letter	s	s	∅	Shifted	send=s	standard	∅	∅	none¦∅¦¦		162.0¦240.0¦270.0¦480.0	k14	0
@@ -759,7 +759,7 @@ v	∅	letter	v	v	∅		send=v	standard	full/v	∅	∅		486.0¦360.0¦594.0¦540.0
 s	∅	letter	ㄋ	ㄋ			send=action:zhuyin	standard	zyfull/s	∅	∅		108.0¦288.0¦216.0¦432.0	∅	3
 d	∅	letter	d	d	∅	Locked¦On	send=d	standard	full/d	∅	∅		270.0¦180.0¦378.0¦360.0	∅	2
 space	space	space		a11y_key_space	∅	Locked¦On	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦576.0¦702.0¦720.0	number	2
-enter	enter	enter	∅		∅	Pressed¦Shifted¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
+enter	enter	enter	∅		∅	Pressed¦Shifted¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
 3	lock	letter	DEF	DEF	∅	Disabled	send=3	standard	t9/3	∅	group¦∅¦¦		648.0¦0.0¦886.0¦180.0	number	0
 g	∅	letter	g	g			send=g	standard	full/g	∅	∅		486.0¦180.0¦594.0¦360.0	number	3
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	shift	∅	∅		929.0¦0.0¦1080.0000000000002¦144.0	k14	3
@@ -785,7 +785,7 @@ back	back	function	返回	返回	∅	On	send=layout:Text	standard	∅	∅	∅		0
 r2c1	lock	function	ˊ	,	∅		send=action:tone-2¦preview=on	standard	zy9/tone-2	∅	∅		0.0¦144.0¦151.0¦288.0	∅	2
 8	∅	letter	8	8	∅	Selected	send=sym:KP_8	standard	num/8	∅	∅		410.0¦360.0¦648.0¦540.0	number	3
 0	shift	letter	0	0	∅		send=sym:KP_0	standard	num/0	∅	∅		410.0¦540.0¦648.0¦720.0	∅	2
-enter	lock	enter	∅		∅		send=keypad:5¦preview=on¦swipe-up=code:U+FF0C¦swipe-axis=both	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	3
+enter	lock	enter	∅		∅		send=keypad:5¦preview=on¦swipe-up=code:U+FF0C¦swipe-axis=both	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	3
 r3c2	∅	function	ㄇㄋㄜ	ㄇㄋㄜ	∅	Shifted	send=action:zhuyin	standard	zy9/7	∅	group¦∅¦¦		151.0¦288.0¦410.0¦432.0	symbols	1
 2	lock	letter	2	2		Selected	send=sym:2	standard	∅	∅	∅		108.0¦0.0¦216.0¦720.0	∅	1
 backspace	backspace	function	∅	a11y_key_backspace	∅		send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		756.0¦540.0¦918.0¦720.0	number	3
@@ -824,7 +824,7 @@ space	space	space		a11y_key_space	∅	Selected	send=sym:space¦swipe-axis=both	s
 5	∅	letter	5	5	∅	Pressed	send=sym:KP_5	standard	num/5	∅	∅		410.0¦180.0¦648.0¦360.0	∅	1
 r2c2	∅	letter	DF	D F	∅	On		standard	g14/df	df	∅		216.0¦180.0¦432.0¦360.0	k14	1
 emoticon	∅	letter	x	:-)	∅	Disabled	send=picker:Emoticon	standard	∅	∅	∅		270.0¦0.0¦378.0¦720.0	k14	1
-g	∅	letter	G	g	∅	On¦Disabled	send=g	standard	g14/qw	∅	∅	Emoji§emoji§picker:	360.0¦360.0¦540.0¦540.0	k14	3
+g	∅	letter	G	g	∅	On¦Disabled	send=g	standard	g14/qw	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	360.0¦360.0¦540.0¦540.0	k14	3
 g	∅	letter	g	g	∅	Pressed	send=g	standard	full/g	∅	∅		486.0¦180.0¦594.0¦360.0	k14	2
 8	∅	letter	8	8	∅	Selected	send=sym:KP_8	delete	num/8	∅	∅		410.0¦360.0¦648.0¦540.0	number	0
 b	∅	letter	b	a11y_key_lock	∅	On¦Disabled	send=b	space	∅	∅	none¦∅¦¦		594.0¦480.0¦702.0¦720.0	symbols	0
@@ -847,7 +847,7 @@ z	∅	letter	Zh	a11y_key_lock	∅	Locked¦Selected	send=z	standard	luan17/z	∅	
 z	∅	letter	x	ㄈ	∅	Locked¦On¦Selected	send=action:zhuyin	standard	zyfull/z	∅	list¦∅¦a¦		0.0¦432.0¦92.0¦576.0	number	0
 n	∅	letter	ㄙ	ㄙ	∅		send=action:zhuyin	standard	shift	∅	∅		459.0¦432.0¦551.0¦576.0	number	2
 b	∅	letter	ㄖ	ㄖ	∅	Pressed¦Shifted¦Disabled	send=action:zhuyin	standard	zyfull/b	∅	∅		367.0¦432.0¦459.0¦576.0	k14	0
-enter	enter	enter	∅	a11y_	∅	Pressed¦Shifted¦Locked	send=sym:Return	return	fn/return	∅	roots¦∅¦¦	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	number	1
+enter	enter	enter	∅	a11y_	∅	Pressed¦Shifted¦Locked	send=sym:Return	return	fn/return	∅	roots¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	number	1
 space	space	space		a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦540.0¦702.0¦720.0	symbols	0
 e	∅	letter	ㄍ	ㄍ	∅		send=action:zhuyin	standard	zyfull/e	∅	∅		216.0¦144.0¦324.0¦288.0	number	1
 v	∅	letter	v	v	∅		send=v	return	∅	∅	none¦∅¦¦		486.0¦480.0¦594.0¦720.0	∅	2
@@ -858,11 +858,11 @@ r2c2	∅	letter	SD	S D	∅	Disabled		standard	g18/sd	sd	preset¦∅¦¦		180.0¦
 e	∅	letter	e	e	∅		send=e	standard	∅	∅	none¦∅¦¦		216.0¦0.0¦324.0¦240.0	∅	2
 c	∅	letter	ㄏ	ㄏ	∅		long-press=picker:¦swipe-up=layout:Symbol	standard	zyfull/c	∅	∅		184.0¦432.0¦275.0¦576.0	number	3
 f	∅	letter	f	f	∅		send=f	standard	full/f	∅	∅		378.0¦180.0¦486.0¦360.0	k14	1
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	k14	0
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	k14	0
 b	∅	letter	ㄖ	ㄖ	∅	Locked	send=action:zhuyin	standard	zyfull/b	∅	∅		367.0¦432.0¦459.0¦576.0	symbols	3
 .	∅	letter	ㄡ	ㄡ	∅	Selected	send=action:zhuyin	standard	zyfull/.	∅	∅		734.0¦432.0¦826.0¦576.0	∅	2
 4	∅	letter	4	4	∅	Disabled	send=sym:KP_4	standard	num/4	∅	∅		173.0¦180.0¦410.0¦360.0	∅	3
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	3
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	3
 7	∅	letter	7	7	∅		send=sym:7	standard	∅	∅	∅		648.0¦0.0¦756.0¦720.0	symbols	0
 backspace	backspace	function	∅	a11y_key_backspace	∅	On	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦360.0¦1080.0¦540.0	symbols	2
 period	period	function	.	.	∅	Locked¦On	send=.	standard	fn/period	∅	∅		702.0¦540.0¦810.0¦720.0	symbols	3
@@ -923,7 +923,7 @@ backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed¦On¦Selected	se
 s	∅	letter	s	s	∅	Pressed¦Selected	send=s	standard	∅	∅	none¦∅¦¦		162.0¦240.0¦270.0¦480.0	∅	2
 period	period	function	.	.	∅	Locked¦On	send=.	standard	fn/period	∅	∅		702.0¦540.0¦810.0¦720.0	∅	1
 2	∅	letter	ABC	ABC	∅	Selected	long-press=picker:¦swipe-up=layout:Symbol	standard	t9/2	∅	nine¦∅¦¦	符号§∅§picker:Symbol¦x§icon§launch:x	410.0¦0.0¦648.0¦180.0	number	3
-enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	2
+enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	2
 comma	comma	function	,	字	∅		send=,	standard	fn/comma	∅	group¦∅¦¦		259.0¦540.0¦367.0¦720.0	number	3
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed¦Selected	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		929.0¦0.0¦1080.0000000000002¦144.0	number	0
 r2c4	∅	letter	H	H	∅			standard	g18/h	h	∅		540.0¦180.0¦720.0¦360.0	symbols	2
@@ -956,7 +956,7 @@ r1c6	∅	letter	IO	I O		Locked		space	g18/io	io	∅		771.0¦0.0¦926.0¦180.0	nu
 backspace	backspace	function	∅	a11y_key_backspace	∅	On¦Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		929.0¦0.0¦1080.0000000000002¦144.0	number	1
 space	space	space	∅	a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		378.0¦0.0¦648.0¦720.0	k14	0
 backspace	∅	function	∅	a11y_key_backspace	∅		send=sym:BackSpace¦repeat=true	delete	fn/backspace	∅	∅		918.0¦480.0¦1080.0¦720.0	∅	1
-enter	enter	enter	∅		∅	Pressed¦Locked	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	2
+enter	enter	enter	∅		∅	Pressed¦Locked	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	2
 lock	lock	function	∅	a11y_key_lock	∅		send=panel-lock	standard	∅	∅	∅		292.0¦540.0¦421.0¦720.0	∅	3
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed	send=sym:BackSpace¦swipe-axis=both¦repeat=true	return	fn/backspace	∅	∅		756.0¦540.0¦918.0¦720.0	number	1
 s	∅	letter	s	s	∅	On¦Selected	send=s	standard	∅	∅	none¦∅¦¦		162.0¦240.0¦270.0¦480.0	symbols	3
@@ -981,7 +981,7 @@ z	∅	letter	z	z	∅		send=z	standard	∅	∅	none¦∅¦¦		162.0¦480.0¦270.0
 d	∅	letter	D	a11y_key_shift	∅	Disabled	send=d	standard	luan17/d	∅	list¦∅¦+§D§ð§U¦		180.0¦180.0¦360.0¦360.0	k14	0
 symbols	symbols	function	∅	符	∅		send=layout:Symbol	standard	∅	∅	group¦∅¦¦		0.0¦540.0¦130.0¦720.0	symbols	1
 o	∅	letter	o	o	∅	Selected	long-press=picker:¦swipe-up=layout:Symbol	standard	∅	∅	none¦∅¦¦		864.0¦0.0¦972.0¦240.0	number	3
-enter	enter	enter	∅		∅	Locked¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
+enter	enter	enter	∅		∅	Locked¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
 r1c5	∅	space	U	U	∅			space	g18/u	u	∅		617.0¦0.0¦771.0¦180.0	∅	1
 space	space	space		a11y_key_space	∅	Locked¦Disabled	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦576.0¦702.0¦720.0	symbols	0
 l	∅	letter	ZX	字	∅	On	send=l	standard	luan17/l	∅	∅		0.0¦180.0¦180.0¦360.0	symbols	2
@@ -994,7 +994,7 @@ lang	lang	letter	∅	a11y_key_switch_language	∅	Disabled	send=lang	standard	fn
 symbols	symbols	letter	PQRS	符	∅	Locked¦Selected	send=launch:x	standard	fn/symbols	∅	∅		0.0¦576.0¦130.0¦720.0	number	0
 6	∅	letter		6		Pressed	send=sym:6	space	∅	∅	∅		540.0¦0.0¦648.0¦720.0	k14	0
 =	∅	letter	=	=	∅	Pressed¦Shifted	send=sym:KP_Equal	standard	∅	∅	∅		886.0¦360.0¦1080.0¦540.0	k14	3
-enter	enter	enter	,		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	2
+enter	enter	enter	,		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	2
 o	comma	letter	ㄟ	ㄟ	∅		send=action:zhuyin	standard	zyfull/o	∅	∅		864.0¦144.0¦972.0¦288.0	symbols	1
 comma	comma	function	,	,		On	send=,	standard	stroke/8	∅	nine¦∅¦¦		410.0¦360.0¦648.0¦540.0	∅	2
 z	lock	letter	z	z	∅	Locked¦On¦Selected	send=commit:.com¦preview=on¦swipe-up=keypad:7	standard	full/z	∅	∅		162.0¦360.0¦270.0¦540.0	number	1
@@ -1047,7 +1047,7 @@ j	∅	letter	j	j	∅	Locked¦On	send=a¦long-press=panel-lock	standard	full/j	�
 o	∅	letter	o	o	∅	Locked¦On	send=o	standard	∅	pq rs	none¦∅¦¦		864.0¦0.0¦972.0¦240.0	k14	0
 symbols	symbols	function	符	符	∅	Pressed	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦173.0¦720.0	symbols	0
 0	∅	letter	0	0	∅		send=sym:0	standard	∅	∅	∅		972.0¦0.0¦1080.0¦720.0	number	1
-enter	enter	enter	∅		∅	Pressed¦Shifted	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	1
+enter	enter	enter	∅		∅	Pressed¦Shifted	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	1
 1	∅	letter	1	1	∅	Locked¦Disabled	send=sym:KP_1	standard	num/1	∅	∅		173.0¦0.0¦410.0¦180.0	k14	3
 r4c4	lock	letter	,	,	1	Pressed	long-press=picker:¦swipe-up=layout:Symbol	standard	fn/comma	∅	∅		670.0¦432.0¦929.0¦576.0	number	3
 symbols	∅	function	符	符	∅	Pressed¦On	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦173.0¦720.0	symbols	3
@@ -1114,7 +1114,7 @@ space	space	space		a11y_key_space	∅	Shifted¦Disabled¦Selected	send=sym:space
 5	∅	letter	5	5	∅	Shifted¦Selected	send=sym:KP_5	standard	num/5	∅	∅		410.0¦180.0¦648.0¦360.0	symbols	3
 f	∅	letter	CF	f	∅	Pressed¦Shifted¦Disabled	send=f	standard	luan17/f	∅	∅		540.0¦360.0¦720.0¦540.0	symbols	0
 r1c4	shift	letter	Y	Y	∅	Shifted¦On		standard	g18/y	y	∅		463.0¦0.0¦617.0¦180.0	symbols	2
-enter	enter	enter	∅		∅	Pressed¦Locked¦On	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	2
+enter	enter	enter	∅		∅	Pressed¦Locked¦On	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	2
 0	∅	letter	ㄢ	ㄢ	∅	Shifted	send=action:zhuyin	standard	zyfull/0	∅	∅		884.0¦0.0¦982.0¦144.0	symbols	0
 lock	lock	function	∅	a11y_key_panel_lock	∅	On	preview=off	standard	∅	∅	∅		292.0¦540.0¦421.0¦720.0	symbols	1
 shift	∅	function	∅	a11y_key_shift	∅	Shifted	send=caps¦double-tap=caps:lock	standard	g18/we	pq rs	∅		0.0¦360.0¦162.0¦540.0	∅	1
@@ -1124,7 +1124,7 @@ backspace	backspace	function	∅	a11y_key_backspace	∅		send=sym:space¦swipe-a
 r2c3	∅	letter	∅	ㄎㄑㄟ	∅		send=a¦long-press=panel-lock	standard	zy9/5	∅	preset¦.¦¦transform-punctuation=false		410.0¦144.0¦670.0¦288.0	k14	0
 =	∅	letter	=	=	∅	Shifted¦On	send=sym:KP_Equal	standard	∅	∅	∅		886.0¦360.0¦1080.0¦540.0	number	0
 4	∅	letter	x	ˋ	∅	Shifted	send=a¦long-press=panel-lock	standard	zyfull/4	∅	∅		295.0¦0.0¦393.0¦144.0	symbols	0
-emoji	∅	letter	∅	a11y_key_emoji	∅	Locked	send=a¦long-press=panel-lock	standard	∅	∅	∅	Emoji§emoji§picker:	270.0¦0.0¦378.0¦720.0	symbols	3
+emoji	∅	letter	∅	a11y_key_emoji	∅	Locked	send=a¦long-press=panel-lock	standard	∅	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	270.0¦0.0¦378.0¦720.0	symbols	3
 x	∅	letter	x	x	∅	Disabled	send=x	standard	∅	∅	preset¦.¦¦transform-punctuation=false		270.0¦480.0¦378.0¦720.0	symbols	0
 m	∅	letter	ㄩ	ㄩ	∅	On¦Selected	send=action:zhuyin	standard	zyfull/m	∅	∅		551.0¦432.0¦643.0¦576.0	number	3
 m	∅	letter	m		∅	Locked	send=m	standard	full/m	pq rs	∅		810.0¦360.0¦918.0¦540.0	k14	3
@@ -1137,7 +1137,7 @@ g	∅	space		a11y_key_space	∅	Selected	send=action:zhuyin	standard	zyfull/g	�
 period	period	function	.	.	∅	Disabled	send=.	standard	fn/period	∅	∅		702.0¦540.0¦810.0¦720.0	symbols	0
 3	∅	letter	ˇ	ˇ	∅	Locked	send=action:tone-3	standard	zyfull/3	∅	∅		196.0¦0.0¦295.0¦144.0	∅	3
 7	∅	letter	7	7	∅		send=sym:KP_7	standard	num/7	∅	∅		173.0¦360.0¦410.0¦540.0	symbols	0
-enter	enter	letter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	preset¦∅¦¦	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	2
+enter	enter	letter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	preset¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	2
 space	space	space		a11y_key_space	∅	Shifted¦Selected	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		378.0¦0.0¦648.0¦720.0	k14	2
 space	space	function	∅	a11y_Key	∅	Locked	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	886.0¦180.0¦1080.0¦360.0	number	2
 5	∅	letter	5	5	∅	Shifted¦On	send=sym:5	standard	∅	∅	∅		432.0¦0.0¦540.0¦720.0	symbols	0
@@ -1162,7 +1162,7 @@ space	space	letter		a11y_key_space	∅	On	send=sym:space¦swipe-axis=both	space	
 comma	∅	function	,	,	∅		send=,	standard	fn/comma	∅	∅		162.0¦0.0¦270.0¦720.0	symbols	1
 6	∅	letter	ˊ	ˊ	∅	Shifted	send=action:tone-2	standard	zyfull/6	∅	∅		491.0¦0.0¦589.0¦144.0	symbols	2
 r2c4	∅	letter	x	J K	∅	Shifted	send=launch:x	standard	g14/jk	jk	group¦∅¦¦		648.0¦180.0¦864.0¦360.0	∅	3
-enter	enter	enter	∅		∅	Shifted¦Selected	long-press=picker:¦swipe-up=layout:Symbol	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	3
+enter	enter	enter	∅		∅	Shifted¦Selected	long-press=picker:¦swipe-up=layout:Symbol	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	3
 s	∅	letter	BN	s	∅	Selected	send=s	standard	∅	∅	none¦∅¦¦		162.0¦240.0¦270.0¦480.0	number	2
 e	∅	letter	e	e	∅	Selected	send=e	standard	∅	∅	none¦∅¦¦		216.0¦0.0¦324.0¦240.0	number	1
 r4c1	∅	function	ˋ	ˋ			send=action:tone-4¦preview=on	standard	lang	∅	∅		0.0¦432.0¦151.0¦576.0	symbols	2
@@ -1171,7 +1171,7 @@ r3c3	∅	letter	ㄏㄒㄠㄡ	ㄏㄒㄠㄡ	∅	Locked	send=action:zhuyin	standard
 s	∅	letter	丨	a11y_key_stroke_s	∅	Disabled	send=action:stroke-s	standard	stroke/2	∅	nine¦∅¦¦		410.0¦0.0¦648.0¦180.0	number	1
 t	∅	letter	t	t	∅	Shifted¦Locked	send=t	standard	∅	∅	none¦∅¦¦		432.0¦0.0¦540.0¦240.0	symbols	0
 lang	lang	letter	∅	a11y_key_lock	∅	On	send=lang	delete	fn/lang	∅	∅		810.0¦576.0¦918.0¦720.0	∅	2
-i	∅	letter	ㄛ	ㄛ	∅		send=action:zhuyin	standard	zyfull/i	∅	∅	Emoji§emoji§picker:	756.0¦144.0¦864.0¦288.0	symbols	3
+i	∅	letter	ㄛ	ㄛ	∅		send=action:zhuyin	standard	zyfull/i	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	756.0¦144.0¦864.0¦288.0	symbols	3
 k	∅	letter	k	a11y_key_lock		Pressed	send=k	standard	∅	∅	none¦∅¦¦		810.0¦240.0¦918.0¦480.0	∅	0
 9	∅	letter	∅	a11y_key_shift	∅	On¦Disabled	send=action:zhuyin	standard	zyfull/9	∅	∅		785.0¦0.0¦884.0¦144.0	symbols	0
 j	∅	letter	j	j	∅		send=j	standard	full/j	∅	∅		702.0¦180.0¦810.0¦360.0	number	1
@@ -1186,7 +1186,7 @@ i	∅	letter	ㄛ	ㄛ	∅	Selected	send=action:zhuyin	standard	zyfull/i	∅	∅		
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed¦Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		756.0¦0.0¦918.0¦720.0	∅	0
 5	∅	letter	ㄓ	ㄓ	∅	Shifted¦Disabled¦Selected	send=action:zhuyin	standard	zyfull/5	∅	∅		393.0¦0.0¦491.0¦144.0	k14	2
 q	∅	letter	Q	a11y_	∅	Shifted	send=q	standard	luan17/q	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	180.0¦360.0¦360.0¦540.0	∅	1
-enter	∅	space	∅		∅		send=sym:Return	return	shift	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	symbols	3
+enter	∅	space	∅		∅		send=sym:Return	return	shift	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	symbols	3
 n	∅	letter	NR	n	∅		send=n	delete	luan17/n	∅	∅		900.0¦180.0¦1080.0000000000002¦360.0	symbols	2
 3	∅	letter	DEF	a11y_key_shift	1	Locked	send=3	standard	t9/3	∅	preset¦.¦¦transform-punctuation=false		648.0¦0.0¦886.0¦180.0	number	3
 s	comma	letter	丨	a11y_key_stroke_s	∅	Selected	send=action:stroke-s	standard	stroke/2	∅	nine¦∅¦¦		410.0¦0.0¦648.0¦180.0	k14	2
@@ -1218,7 +1218,7 @@ space	space	space		a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/
 numbers	numbers	function	123	123	∅	Shifted	send=layout:Number	standard	fn/numbers	∅	∅		173.0¦540.0¦324.0¦720.0	number	1
 symbols	symbols	function	符	符	∅	Locked	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦173.0¦720.0	k14	0
 back	back	function	返回	返回	∅	Selected	send=layout:Text	standard	∅	∅	∅		0.0¦0.0¦162.0¦720.0	k14	3
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	1
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	1
 apostrophe	apostrophe	function	分词	a11y_key_separator	∅	On¦Selected	send='	standard	fn/separator	∅	∅		0.0¦360.0¦162.0¦540.0	number	1
 7	∅	function	7	7	∅	Shifted	send=sym:KP_7	space	num/7	∅	∅		173.0¦360.0¦410.0¦540.0	number	1
 r3c2	∅	letter	XC	X C	∅	Pressed¦Shifted¦Selected		standard	g18/xc	xc	∅		313.0¦360.0¦464.0¦540.0	k14	2
@@ -1272,7 +1272,7 @@ back	back	function	返回	返回	∅		send=layout:Text	standard	∅	∅	∅		0.0
 y	∅	letter	Y	y	∅	Locked	send=y	standard	luan17/y	∅	∅		360.0¦180.0¦540.0¦360.0	number	1
 numbers	numbers	function	123	123	∅		send=layout:Number	standard	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	symbols	3
 r2c2	∅	letter	DF	D F	∅	Shifted¦On		standard	g14/df	df	∅	符号§∅§picker:Symbol¦x§icon§launch:x	216.0¦180.0¦432.0¦360.0	∅	0
-enter	enter	letter	∅		∅	Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	1
+enter	enter	letter	∅		∅	Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	1
 q	∅	letter	q	q	∅	Pressed	send=q	space	∅	∅	none¦∅¦¦		0.0¦0.0¦108.0¦240.0	k14	3
 s	∅	letter	丨	a11y_key_stroke_s	∅		send=action:stroke-s	standard	stroke/2	∅	nine¦∅¦¦		410.0¦0.0¦648.0¦180.0	number	3
 1	∅	letter	ㄅ	ㄅ	∅	Pressed¦Disabled	send=action:zhuyin	standard	zyfull/1	∅	∅		-7.673861546209083E-14¦0.0¦98.0¦144.0	symbols	3
@@ -1283,8 +1283,8 @@ numbers	numbers	letter	123	123	∅		send=a¦long-press=panel-lock	standard	fn/nu
 space	space	function	x	a11y_key_space		Pressed	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		886.0¦180.0¦1080.0¦360.0	number	3
 0	∅	letter	0	0	∅	On	send=sym:0	standard	∅	∅	∅		972.0¦0.0¦1080.0¦720.0	k14	2
 r2c4	∅	letter	H	H	∅	Pressed¦Disabled		standard	g18/h	h	∅		540.0¦180.0¦720.0¦360.0	symbols	2
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	3
-enter	enter	space	∅		∅	Pressed¦Shifted¦On	send=sym:space¦swipe-axis=both	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	1
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	3
+enter	enter	space	∅		∅	Pressed¦Shifted¦On	send=sym:space¦swipe-axis=both	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	1
 h	∅	letter	h	h	∅		send=h	standard	full/h	∅	∅		594.0¦180.0¦702.0¦360.0	∅	0
 0	∅	letter	ㄢ	ㄢ	∅		send=action:zhuyin	standard	zyfull/0	∅	∅		884.0¦0.0¦982.0¦144.0	number	3
 u	∅	letter	u	u	∅		send=u	standard	∅	∅	none¦∅¦¦		648.0¦0.0¦756.0¦240.0	∅	2
@@ -1304,7 +1304,7 @@ shift	shift	function	∅	a11y_key_shift	∅	Selected	send=caps¦double-tap=caps:
 m	∅	letter	MS	m	∅	On	send=m	standard	luan17/m	∅	∅		900.0¦0.0¦1080.0000000000002¦180.0	number	2
 r1c4	∅	letter	UI	U I	∅	Locked		standard	g14/ui	ui	∅		648.0¦0.0¦864.0¦180.0	number	3
 1	∅	letter	1	1	∅	On	send=sym:1	standard	∅	∅	∅		0.0¦0.0¦108.0¦720.0	∅	3
-enter	enter	enter	∅		∅	Shifted¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	3
+enter	enter	enter	∅		∅	Shifted¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	3
 r1c3	∅	letter	RT	R T	∅			standard	g18/rt	rt	∅		309.0¦0.0¦463.0¦180.0	k14	1
 e	∅	letter	e	e	∅	Pressed¦Locked	send=e	standard	full/e	∅	∅		216.0¦0.0¦324.0¦180.0	k14	2
 .	∅	letter	ㄡ	ㄡ	∅	Shifted	send=action:zhuyin	standard	zyfull/.	∅	∅		734.0¦432.0¦826.0¦576.0	k14	2
@@ -1316,11 +1316,11 @@ comma	∅	function	,	,	∅	Shifted	send=,	standard	fn/comma	∅	∅		162.0¦0.0�
 t	∅	letter	t	t	∅	On	send=t	standard	full/t	∅	∅		432.0¦0.0¦540.0¦180.0	k14	2
 7	∅	letter	PQRS	PQRS	∅		send=7	standard	∅	∅	nine¦∅¦¦		173.0¦360.0¦410.0¦540.0	symbols	0
 q	∅	letter	q	q	∅	Pressed	send=q	standard	full/q	∅	∅		0.0¦0.0¦108.0¦180.0	k14	3
-enter	enter	enter	∅		∅	Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	2
+enter	enter	enter	∅		∅	Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	2
 r2c1	∅	function	ˊ	ˊ	∅	Pressed¦Shifted	send=action:tone-2¦preview=on	standard	zy9/tone-2	∅	∅		0.0¦144.0¦151.0¦288.0	number	3
 s	∅	letter	Sh	a11y_key_lock	∅	Disabled	send=s	standard	luan17/s	∅	none¦∅¦¦		180.0¦0.0¦360.0¦180.0	k14	1
 t	∅	letter	t	t	∅		send=t	standard	∅	∅	none¦∅¦¦		432.0¦0.0¦540.0¦240.0	k14	0
-enter	enter	enter	∅		∅	Locked¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	symbols	1
+enter	enter	enter	∅		∅	Locked¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	symbols	1
 i	∅	letter	i	i	∅	Pressed¦Locked¦Disabled	send=i	standard	∅	∅	none¦∅¦¦		756.0¦0.0¦864.0¦240.0	∅	1
 r3c2	∅	letter	XC	字	∅	On¦Selected		delete	g18/xc	xc	roots¦∅¦¦		313.0¦360.0¦464.0¦540.0	symbols	2
 lang	lang	letter			∅	Selected	send=lang	standard	fn/lang	∅	∅		778.0¦540.0¦886.0¦720.0	symbols	2
@@ -1407,7 +1407,7 @@ comma	comma	function	,		∅		send=,	standard	fn/comma	∅	∅		259.0¦576.0¦367
 r3c3	∅	letter	ㄏㄒㄠㄡ	ㄏㄒㄠㄡ	∅		send=action:zhuyin	standard	zy9/8	∅	group¦∅¦¦		410.0¦288.0¦670.0¦432.0	symbols	3
 7	lock	letter		˙	∅	On	send=action:tone-5	standard	zyfull/7	∅	∅		589.0¦0.0¦687.0¦144.0	∅	0
 z	∅	letter	ㄈ	ㄈ	∅	Pressed¦Locked	send=action:zhuyin	standard	zyfull/z	∅	∅		0.0¦432.0¦92.0¦576.0	∅	0
-enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	1
+enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	1
 z	∅	letter	z	z	∅	Pressed¦Disabled	send=z	space	full/z	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	162.0¦360.0¦270.0¦540.0	symbols	2
 0	∅	letter	0	0	∅	Locked¦Disabled	send=sym:0	standard	∅	∅	∅		972.0¦0.0¦1080.0¦720.0	number	2
 r2c4	∅	letter	H	H	∅	Shifted¦Locked		delete	g18/h	h	∅		540.0¦180.0¦720.0¦360.0	k14	1
@@ -1433,7 +1433,7 @@ space	space	space	∅	a11y_key_space	∅	Pressed¦Shifted	send=sym:space¦swipe-
 g	∅	letter	ㄕ	ㄕ	∅	Locked¦On	send=action:zhuyin	standard	∅	∅	∅		432.0¦288.0¦540.0¦432.0	number	1
 backspace	backspace	function	∅	a11y_key_backspace	∅		send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦432.0¦1080.0¦576.0	symbols	1
 4	∅	function	4	4	∅	Shifted¦Locked	send=sym:4	space	∅	∅	list¦∅¦a¦		324.0¦0.0¦432.0¦720.0	symbols	3
-enter	enter	enter	∅		∅		send=sym:Return	standard	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	symbols	2
+enter	enter	enter	∅		∅		send=sym:Return	standard	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	symbols	2
 period	∅	function	.	.	∅	On	send=.	standard	fn/period	∅	∅		648.0¦0.0¦756.0¦720.0	∅	3
 backspace	backspace	function	∅	a11y_key_backspace	∅	Disabled¦Selected	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦432.0¦1080.0¦576.0	∅	0
 0	∅	letter	0	0	∅	Locked	send=sym:0	standard	∅	∅	∅		972.0¦0.0¦1080.0¦720.0	symbols	2
@@ -1450,7 +1450,7 @@ z	∅	letter	ㄈ	ㄈ	∅		send=action:zhuyin	standard	zyfull/z	∅	∅		0.0¦432
 lang	lang	letter	∅	a11y_key_switch_language	∅	Disabled	send=lang	standard	fn/lang	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	810.0¦540.0¦918.0¦720.0	k14	1
 r3c3	∅	letter	ㄏㄒㄠㄡ	ㄏㄒㄠㄡ	∅	Pressed¦Locked¦On¦Disabled¦Selected	send=action:zhuyin	standard	zy9/8	∅	group¦∅¦¦		410.0¦288.0¦670.0¦432.0	number	2
 r2c1	∅	function	ˊ	ˊ	∅		send=action:tone-2¦preview=on	standard	zy9/tone-2	∅	∅		0.0¦144.0¦151.0¦288.0	k14	0
-enter	enter	enter	x		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	3
+enter	enter	enter	x		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	3
 r4c5	∅	function	~	~	1	Disabled¦Selected	send=~¦preview=on	standard	zy9/tilde	∅	∅		929.0¦432.0¦1080.0000000000002¦576.0	number	3
 backspace	backspace	function	∅	a11y_Key		Shifted¦On	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦432.0¦1080.0¦576.0	symbols	3
 h	∅	letter	h	h		Shifted	send=h	standard	∅	∅	none¦∅¦¦		594.0¦240.0¦702.0¦480.0	number	1
@@ -1472,7 +1472,7 @@ period	∅	function	.	.	1		send=.	standard	fn/period	∅	∅		648.0¦0.0¦756.0�
 4	∅	letter	GHI	GHI	∅		send=4	standard	t9/4	∅	nine¦∅¦¦		173.0¦180.0¦410.0¦360.0	∅	0
 f	∅	letter	f	f	∅		send=f	standard	∅	∅	none¦∅¦¦		378.0¦240.0¦486.0¦480.0	∅	3
 t	∅	letter	t	t	∅	Pressed¦Locked	preview=off	standard	full/t	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	432.0¦0.0¦540.0¦180.0	∅	2
-enter	enter	enter			∅	Pressed¦Shifted¦Locked	send=sym:Return	space	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	1
+enter	enter	enter			∅	Pressed¦Shifted¦Locked	send=sym:Return	space	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	1
 6	period	letter	MNO	MNO	∅		send=6	standard	t9/6	∅	nine¦∅¦¦		648.0¦180.0¦886.0¦360.0	symbols	0
 8	lock	letter	8	8	∅		send=sym:8	standard	∅	∅	∅		756.0¦0.0¦864.0¦720.0	number	3
 r2c1	shift	function	ˊ	ˊ	∅		send=a¦long-press=panel-lock	standard	zy9/tone-2	∅	∅		0.0¦144.0¦151.0¦288.0	∅	1
@@ -1486,10 +1486,10 @@ n	∅	letter	丶	a11y_key_stroke_n	∅	On	send=action:stroke-n	standard	fn/none	
 4	comma	letter	4	4	∅	Locked¦On	send=sym:KP_4	standard	num/4	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	173.0¦180.0¦410.0¦360.0	k14	3
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed¦Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		886.0¦0.0¦1080.0¦180.0	∅	2
 apostrophe	apostrophe	function	分词	a11y_key_separator	∅	Locked	send='	standard	fn/separator	∅	∅		0.0¦360.0¦162.0¦540.0	k14	0
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	none¦∅¦¦	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	2
-enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	3
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	none¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	2
+enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	3
 r1c4	∅	letter	ㄓㄗㄢㄦ	ㄓㄗㄢㄦ	∅	Pressed	send=action:zhuyin	standard	zy9/3	∅	group¦∅¦¦		670.0¦0.0¦929.0¦144.0	number	2
-enter	shift	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	3
+enter	shift	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	3
 space	space	space		a11y_key_space	∅	Pressed¦Disabled	send=commit:.com¦preview=on¦swipe-up=keypad:7	space	fn/space	∅	∅		367.0¦576.0¦702.0¦720.0	k14	2
 r3c5	∅	function	!	!	∅	Shifted	send=!¦preview=on	standard	zy9/exclam	∅	∅		929.0¦288.0¦1080.0000000000002¦432.0	∅	3
 t	∅	letter	T	t	∅	Selected	send=t	standard	luan17/t	∅	∅		720.0¦360.0¦900.0¦540.0	number	0
@@ -1501,11 +1501,11 @@ r2c1	∅	letter	AS	A S	∅	Pressed¦Shifted¦Disabled		standard	g14/as	pq rs	∅
 apostrophe	apostrophe	function	分词	a11y_key_separator	∅		send='	standard	fn/separator	∅	∅		0.0¦360.0¦162.0¦540.0	k14	0
 n	∅	letter	∅	n	∅	Disabled	send=n	standard	full/n	∅	∅		702.0¦360.0¦810.0¦540.0	number	2
 numbers	numbers	function	123	123	∅		send=layout:Number	standard	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	k14	0
-enter	enter	enter	∅		∅	Pressed	preview=off	delete	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	1
+enter	enter	enter	∅		∅	Pressed	preview=off	delete	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	1
 r4c5	∅	function	~	~	∅	Shifted	send=~¦preview=on	standard	zy9/tilde	∅	∅		929.0¦432.0¦1080.0000000000002¦576.0	k14	2
 r4c3	∅	letter	∅	ㄖㄥㄩ		Locked¦On¦Disabled	send=action:zhuyin	standard	zy9/11	∅	group¦∅¦¦		410.0¦432.0¦670.0¦576.0	∅	0
 f	∅	letter	f	f	∅	Locked	send=f	delete	∅	∅	none¦∅¦¦		378.0¦240.0¦486.0¦480.0	∅	1
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	0
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	0
 g	∅	letter	g	g	∅		send=g	standard	full/g	∅	∅		486.0¦180.0¦594.0¦360.0	∅	2
 3	∅	letter	ˇ	ˇ	∅	Disabled	send=action:tone-3	standard	zyfull/3	∅	∅		196.0¦0.0¦295.0¦144.0	number	1
 backspace	backspace	function		a11y_key_backspace	∅	Shifted	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		886.0¦0.0¦1080.0¦180.0	symbols	0
@@ -1530,7 +1530,7 @@ space	space	space	∅	a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	
 9	lock	letter	x	ㄞ	∅	Selected	send=action:zhuyin	standard	zyfull/9	∅	∅		785.0¦0.0¦884.0¦144.0	k14	2
 back	back	function	返回	返回		Pressed¦Locked	send=code:U+1F600¦preview=on¦repeat=true	standard	∅	∅	∅		173.0¦540.0¦410.0¦720.0	∅	3
 space	space	space	∅	a11y_key_space	∅	Pressed¦Disabled	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		421.0¦540.0¦756.0¦720.0	number	1
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	2
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	2
 comma	comma	function	,	字	∅	Pressed¦Disabled	send=,	standard	fn/comma	∅	∅		259.0¦540.0¦367.0¦720.0	∅	0
 r1c7	∅	letter	P	P	∅			standard	g18/p	p	∅		926.0¦0.0¦1080.0000000000002¦180.0	number	2
 backspace	backspace	function	∅	a11y_key_backspace	∅	On¦Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		886.0¦0.0¦1080.0¦180.0	k14	3
@@ -1539,7 +1539,7 @@ numbers	numbers	function	x	123	∅	Pressed	send=layout:Number	standard	fn/number
 9	∅	letter	9	9	∅	Pressed¦Locked¦On	send=sym:KP_9	standard	num/9	∅	∅		648.0¦360.0¦886.0¦540.0	number	1
 b	∅	letter	b	b	∅	On¦Selected	send=b	delete	∅	∅	none¦∅¦¦		594.0¦480.0¦702.0¦720.0	∅	3
 x	∅	letter	X	x	∅	Pressed¦Shifted¦Selected	send=x	standard	luan17/x	∅	∅		720.0¦0.0¦900.0¦180.0	∅	0
-enter	enter	letter	∅		∅	Pressed¦On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	2
+enter	enter	letter	∅		∅	Pressed¦On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	2
 r4c2	∅	letter	ㄈㄌㄝ	ㄈㄌㄝ	∅		send=action:zhuyin	standard	zy9/10	∅	group¦∅¦¦		151.0¦432.0¦410.0¦576.0	∅	1
 w	∅	letter	w	w	∅	Pressed	send=w	standard	∅	∅	none¦∅¦¦		108.0¦0.0¦216.0¦240.0	k14	0
 space	space	space	∅	a11y_key_space		Shifted	send=launch:x	space	fn/space	∅	∅		421.0¦540.0¦756.0¦720.0	k14	3
@@ -1608,14 +1608,14 @@ symbols	symbols	function	∅	符	1	Shifted¦Locked¦On¦Selected	send=layout:Sym
 5	∅	letter	JKL	JKL	∅	Shifted	send=5	standard	t9/5	∅	nine¦∅¦¦		410.0¦180.0¦648.0¦360.0	symbols	1
 apostrophe	apostrophe	function	分词	a11y_key_separator	∅	Shifted	send='	standard	fn/separator	∅	∅		0.0¦360.0¦162.0¦540.0	symbols	1
 symbols	symbols	function	符	a11y_key_lock	∅		send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦173.0¦720.0	∅	0
-enter	enter	enter	∅		∅	Pressed¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	2
+enter	enter	enter	∅		∅	Pressed¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	2
 symbols	symbols	function	符	ㄎ	1		send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦130.0¦720.0	symbols	2
 d	∅	letter	ㄎ	ㄎ	∅	Locked	send=action:zhuyin	standard	zyfull/d	∅	∅		216.0¦288.0¦324.0¦432.0	k14	2
 enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅		918.0¦0.0¦1080.0¦720.0	number	0
 symbols	symbols	function	符	符	∅		send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦130.0¦720.0	∅	1
 2	∅	letter	ABC	ABC	∅		send=2	standard	t9/2	∅	nine¦∅¦¦		410.0¦0.0¦648.0¦180.0	symbols	3
 h	∅	letter	h	h	∅	Pressed¦Shifted	send=h	standard	full/h	∅	∅		594.0¦180.0¦702.0¦360.0	∅	3
-enter	enter	enter	∅	a11y_key_lock	∅	Locked¦Disabled	send=sym:Return	delete	zyfull/8	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	1
+enter	enter	enter	∅	a11y_key_lock	∅	Locked¦Disabled	send=sym:Return	delete	zyfull/8	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	1
 back	back	function	返回	返回	∅		send=layout:Text	standard	∅	∅	∅		0.0¦0.0¦162.0¦720.0	symbols	1
 backspace	backspace	function	x	a11y_key_backspace	∅	Shifted¦Locked	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		756.0¦0.0¦918.0¦720.0	k14	2
 h	∅	letter	HP	h	∅	Selected	send=h	standard	luan17/h	∅	∅		0.0¦0.0¦180.0¦180.0	∅	2
@@ -1632,7 +1632,7 @@ w	∅	letter	ㄊ	ㄊ	∅	Pressed	send=action:zhuyin	return	zyfull/w	∅	∅		108
 9	∅	letter	9	9	∅		send=sym:KP_9	standard	num/9	∅	∅		648.0¦360.0¦886.0¦540.0	∅	1
 r2c5	∅	function	?	?	∅		send=?¦preview=on	standard	zy9/question	∅	∅		929.0¦144.0¦1080.0000000000002¦288.0	number	2
 c	∅	letter	ㄏ	ㄏ	∅	Locked¦Disabled¦Selected	send=action:zhuyin	standard	zyfull/c	∅	∅		184.0¦432.0¦275.0¦576.0	k14	1
-numbers	numbers	function	123	123	∅		send=layout:Number	standard	g14/qw	∅	∅	Emoji§emoji§picker:	130.0¦540.0¦259.0¦720.0	k14	3
+numbers	numbers	function	123	123	∅		send=layout:Number	standard	g14/qw	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	130.0¦540.0¦259.0¦720.0	k14	3
 r3c5	∅	function	!	!	∅	Disabled	send=!¦preview=on	standard	zy9/exclam	∅	∅		929.0¦288.0¦1080.0000000000002¦432.0	∅	0
 symbols	symbols	function	符	符	∅	Locked¦Disabled	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦130.0¦720.0	symbols	1
 r1c1	∅	letter	QW	a11y_	∅	Shifted		standard	fn/none	qw	∅		0.0¦0.0¦216.0¦180.0	number	2
@@ -1640,7 +1640,7 @@ r2c3	∅	letter	y	a11y_key_lock	∅	Locked¦On	send=action:zhuyin	standard	zy9/5
 shift	shift	function	∅	a11y_key_shift	∅	Shifted	send=caps¦double-tap=caps:lock	standard	fn/shift	∅	∅		0.0¦360.0¦162.0¦540.0	∅	1
 r4c1	∅	function	ˋ	ˋ	∅	Pressed¦Shifted¦Locked¦Selected	send=action:tone-4¦preview=on	standard	zy9/tone-4	∅	∅		0.0¦432.0¦151.0¦576.0	∅	0
 r3c3	∅	letter	ㄏㄒㄠㄡ	ㄏㄒㄠㄡ	∅		send=action:zhuyin	standard	zy9/8	∅	group¦∅¦¦		410.0¦288.0¦670.0¦432.0	symbols	2
-enter	enter	enter	∅		∅	Pressed¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
+enter	enter	enter	∅		∅	Pressed¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed¦Locked	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦360.0¦1080.0¦540.0	k14	0
 r1c6	∅	letter	IO	I O	∅			standard	g18/io	io	∅		771.0¦0.0¦926.0¦180.0	number	3
 q	∅	letter	q	q	∅	Shifted	send=q	standard	∅	∅	none¦∅¦¦		0.0¦0.0¦108.0¦240.0	∅	2
@@ -1652,10 +1652,10 @@ i	∅	letter	ㄛ	ㄛ	∅	Pressed¦Disabled	send=action:zhuyin	standard	zyfull/i	
 1	∅	letter	1	1	∅	Locked¦Disabled	send=sym:1	standard	∅	∅	∅		0.0¦0.0¦108.0¦720.0	k14	2
 q	backspace	letter	q	q	∅	Disabled¦Selected	long-press=picker:¦swipe-up=layout:Symbol	standard	full/q	∅	∅		0.0¦0.0¦108.0¦180.0	k14	2
 backspace	backspace	function	∅	a11y_key_backspace	∅	Shifted¦Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦360.0¦1080.0000000000002¦540.0	∅	3
-enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	0
+enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	symbols	0
 lang	lang	letter	∅	a11y_key_switch_language	∅	Locked	send=lang	standard	fn/lang	∅	∅		810.0¦540.0¦918.0¦720.0	∅	0
 search	∅	function	∅	a11y_key_emoji_search	∅		send=emoji-search:on	standard	∅	∅	∅		162.0¦0.0¦270.0¦720.0	∅	3
-e	∅	letter	e	e	∅		send=commit:.com¦preview=on¦swipe-up=keypad:7	standard	full/e	∅	∅	Emoji§emoji§picker:	216.0¦0.0¦324.0¦180.0	k14	1
+e	∅	letter	e	e	∅		send=commit:.com¦preview=on¦swipe-up=keypad:7	standard	full/e	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	216.0¦0.0¦324.0¦180.0	k14	1
 r2c1	∅	letter	A	A	∅	Pressed¦Disabled	send=launch:x	standard	g18/a	a	∅		0.0¦180.0¦180.0¦360.0	k14	1
 emoticon	∅	letter	:-)	:-)	∅	Shifted	send=picker:Emoticon	standard	∅	∅	∅		270.0¦0.0¦378.0¦720.0	symbols	3
 reset	reset	function	重输	a11y_key_stroke_clear	∅	Locked	send=action:stroke-clear	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	symbols	0
@@ -1740,7 +1740,7 @@ f	comma	letter	f	f	∅	Locked	send=f	standard	∅	∅	list¦∅¦a§你好¦as-i
 space	space	space		a11y_key_space	∅	Pressed¦Locked	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦540.0¦702.0¦720.0	number	2
 r2c1	∅	letter	A	A	∅	Shifted¦Selected		standard	g18/a	a	∅		0.0¦180.0¦180.0¦360.0	k14	2
 r2c1	∅	function	ˊ	ˊ		Shifted	send=action:tone-2¦preview=on	standard	zy9/tone-2	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	0.0¦144.0¦151.0¦288.0	number	1
-enter	enter	letter	∅		∅		send=sym:Return	return	fn/space	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	1
+enter	enter	letter	∅		∅		send=sym:Return	return	fn/space	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	1
 9	∅	letter	ㄞ	a11y_	∅	Disabled	send=launch:x	standard	zyfull/9	∅	∅		785.0¦0.0¦884.0¦144.0	symbols	3
 symbols	symbols	function	符	符	∅		send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦130.0¦720.0	number	3
 symbols	symbols	function	符	符	∅	Pressed	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦130.0¦720.0	k14	2
@@ -1783,7 +1783,7 @@ y	∅	letter	y	y	∅		send=a¦long-press=panel-lock	standard	∅	∅	none¦∅¦
 q	∅	function	ㄆ	ㄆ	∅	Disabled	send=action:zhuyin	standard	zyfull/q	∅	∅		0.0¦144.0¦108.0¦288.0	number	2
 r3c4	∅	letter	ㄕㄙㄤㄨ	ㄕㄙㄤㄨ	∅	Selected	send=action:zhuyin	standard	zy9/9	∅	group¦∅¦¦		670.0¦288.0¦929.0¦432.0	k14	2
 r2c5	∅	letter	L	字	∅	Disabled		standard	g14/l	∅	∅		864.0¦180.0¦1080.0¦360.0	k14	0
-enter	enter	enter	123		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	∅	0
+enter	enter	enter	123		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	∅	0
 f	∅	letter	f	f	∅	On	send=f	standard	full/f	∅	∅		378.0¦180.0¦486.0¦360.0	number	2
 f	∅	letter	f	f	∅		send=f	standard	∅	∅	none¦∅¦¦		378.0¦240.0¦486.0¦480.0	symbols	2
 z	comma	letter	Zh	z	∅	Shifted¦Locked¦On	send=z	space	luan17/z	∅	list¦∅¦a¦		360.0¦0.0¦540.0¦180.0	symbols	2
@@ -1973,7 +1973,7 @@ symbols	symbols	function	符	符	∅	Shifted¦Locked¦On	send=keypad:5¦preview=
 r1c3	∅	letter	RT		∅	Locked		standard	g18/rt	rt	∅		309.0¦0.0¦463.0¦180.0	k14	2
 r1c5	∅	letter	JK	O P	∅	Shifted		standard	g14/op	op	∅		864.0¦0.0¦1080.0¦180.0	∅	1
 back	back	function	返回	返回	∅		send=panel-back	standard	∅	pq rs	∅		0.0¦540.0¦162.0¦720.0	k14	1
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	∅	3
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	∅	3
 2	∅	letter	ㄉ	ㄉ	∅	Selected	send=action:zhuyin	standard	zyfull/2	∅	∅		98.0¦0.0¦196.0¦144.0	symbols	3
 6	∅	letter	6	6			send=sym:KP_6	standard	g14/qw	∅	roots¦∅¦¦		648.0¦180.0¦886.0¦360.0	number	1
 r1c7	∅	letter	P	P	∅			space	g18/p	∅	group¦∅¦¦		926.0¦0.0¦1080.0000000000002¦180.0	∅	0
@@ -1986,7 +1986,7 @@ period	period	function	.	.	∅	Locked¦Selected	send=.	delete	fn/none	∅	∅		7
 r3c1	∅	letter	Z	Z	∅	Pressed		standard	g18/z	pq rs	∅		162.0¦360.0¦313.0¦540.0	number	1
 8	∅	letter	TUV	TUV	1	Shifted¦Locked¦Disabled	send=8	standard	t9/8	∅	nine¦∅¦¦		410.0¦360.0¦648.0¦540.0	number	3
 9	∅	letter	WXYZ	WXYZ	∅	On	send=9	standard	t9/9	∅	nine¦∅¦¦		648.0¦360.0¦886.0¦540.0	number	3
-enter	enter	letter	∅		∅	Shifted	send=sym:Return	delete	fn/return	pq rs	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	3
+enter	enter	letter	∅		∅	Shifted	send=sym:Return	delete	fn/return	pq rs	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	3
 8	∅	letter	8	8	∅		send=sym:8	standard	∅	∅	∅		756.0¦0.0¦864.0¦720.0	∅	2
 8	∅	letter	x	8	∅	Disabled	send=sym:8	standard	∅	∅	∅		756.0¦0.0¦864.0¦720.0	symbols	2
 o	∅	letter	ㄟ	ㄟ	∅	Pressed	send=action:zhuyin	standard	zyfull/o	∅	∅		864.0¦144.0¦972.0¦288.0	number	0
@@ -1994,7 +1994,7 @@ emoticon	symbols	letter	∅	:-)	∅	Shifted¦Locked¦On	send=picker:Emoticon	sta
 backspace	∅	function	∅	a11y_key_backspace	∅	Shifted	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		886.0¦0.0¦1080.0¦180.0	∅	0
 n	∅	letter	ㄙ	ㄙ	∅	Pressed¦On	send=action:zhuyin	standard	zyfull/n	∅	∅		459.0¦432.0¦551.0¦576.0	symbols	1
 e	∅	letter	e	e	∅	Shifted¦Disabled	send=e	standard	full/e	∅	∅		216.0¦0.0¦324.0¦180.0	∅	0
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	0
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	0
 space	space	space		a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦576.0¦702.0¦720.0	symbols	2
 r2c4	∅	letter	H	H	∅			standard	g18/h	h	∅		540.0¦180.0¦720.0¦360.0	symbols	1
 space	space	function	∅	a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	2
@@ -2003,7 +2003,7 @@ s	∅	letter	Sh	s			send=s	delete	luan17/s	∅	roots¦∅¦¦		180.0¦0.0¦360.0
 n	∅	letter	n	n	∅	Shifted¦Locked¦Disabled¦Selected	send=n	standard	full/n	∅	∅		702.0¦360.0¦810.0¦540.0	number	2
 period	period	function	.	.	1		send=.	standard	∅	∅	∅		702.0¦540.0¦810.0¦720.0	symbols	2
 z	∅	letter		a11y_	∅	On	send=action:stroke-z	return	stroke/5	∅	nine¦∅¦¦		410.0¦180.0¦648.0¦360.0	number	0
-enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	0
+enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	0
 w	∅	letter	∅	w	∅		send=w	standard	full/w	∅	∅		108.0¦0.0¦216.0¦180.0	k14	0
 v	∅	letter	ㄒ	ㄒ	∅		send=action:zhuyin	standard	zyfull/v	∅	∅		275.0¦432.0¦367.0¦576.0	∅	0
 b	∅	letter	B	b	∅		send=b	standard	luan17/b	∅	∅		540.0¦0.0¦720.0¦180.0	number	1
@@ -2013,22 +2013,22 @@ r2c2	∅	letter	SD	S D	∅	Pressed		delete	g18/sd	sd	∅		180.0¦180.0¦360.0¦3
 5	∅	letter	ㄓ	ㄓ	∅	On	send=action:zhuyin	standard	zyfull/5	∅	∅		393.0¦0.0¦491.0¦144.0	k14	2
 symbols	symbols	function	符	a11y_key_lock	∅	On	preview=off	standard	fn/symbols	∅	list¦∅¦a§你好¦as-is=true		0.0¦540.0¦130.0¦720.0	number	0
 f	∅	letter	ㄑ	ㄑ	∅	Selected	send=action:zhuyin	standard	zyfull/f	∅	∅		324.0¦288.0¦432.0¦432.0	number	1
-enter	enter	enter	∅		∅	Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	3
+enter	enter	enter	∅		∅	Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	3
 z	∅	letter	z	z	∅	Selected	send=z	standard	full/z	∅	∅		162.0¦360.0¦270.0¦540.0	k14	2
 period	period	function	.	.	∅	On	send=.	standard	fn/period	∅	∅		702.0¦540.0¦810.0¦720.0	∅	1
 i	∅	letter	i	i	∅		send=i	standard	full/i	∅	∅		756.0¦0.0¦864.0¦180.0	k14	2
-enter	enter	enter	返回	a11y_key_shift	∅	On	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	0
+enter	enter	enter	返回	a11y_key_shift	∅	On	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	0
 1	∅	letter	1	1	∅	Pressed¦Shifted¦Locked¦On	send=sym:KP_1	standard	num/1	∅	∅		173.0¦0.0¦410.0¦180.0	k14	1
 backspace	∅	letter	∅	a11y_key_backspace	∅	Pressed	send=sym:BackSpace¦repeat=true	delete	fn/backspace	∅	∅		918.0¦480.0¦1080.0¦720.0	∅	2
 backspace	backspace	function	∅	a11y_key_backspace	∅		send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		886.0¦0.0¦1080.0¦180.0	∅	2
 w	∅	letter	ㄊ	ㄊ	∅	Shifted¦On	send=action:zhuyin	standard	zyfull/w	∅	∅		108.0¦144.0¦216.0¦288.0	k14	3
-enter	enter	enter	∅	a11y_Key	∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
+enter	enter	enter	∅	a11y_Key	∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
 numbers	numbers	function	123	123	∅	Shifted¦Locked¦On¦Disabled¦Selected	send=layout:Number	standard	fn/numbers	∅	∅		162.0¦540.0¦292.0¦720.0	symbols	1
 7	∅	letter	7	7	∅	Disabled	send=sym:7	standard	lang	∅	∅		648.0¦0.0¦756.0¦720.0	symbols	1
 s	∅	letter	s	s	∅	Shifted	send=s	standard	full/s	∅	none¦∅¦¦		162.0¦180.0¦270.0¦360.0	symbols	2
 d	comma	letter	d	d	∅	Pressed¦Shifted	send=d	standard	full/d	∅	∅		270.0¦180.0¦378.0¦360.0	symbols	3
-enter	enter	letter	∅		∅		send=sym:Return	return	fn/return	∅	preset¦∅¦¦	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	0
-enter	enter	letter	∅		∅		send=launch:x	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	2
+enter	enter	letter	∅		∅		send=sym:Return	return	fn/return	∅	preset¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	0
+enter	enter	letter	∅		∅		send=launch:x	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	2
 r1c5	∅	letter	OP	O P	∅	Locked		standard	g14/op	op	∅		864.0¦0.0¦1080.0¦180.0	k14	3
 z	∅	letter	乛	a11y_key_stroke_z	∅	Locked¦Disabled	send=action:stroke-z	standard	stroke/5	∅	nine¦∅¦¦		410.0¦180.0¦648.0¦360.0	∅	1
 symbols	symbols	function	符	符	∅		send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦576.0¦130.0¦720.0	number	1
@@ -2050,7 +2050,7 @@ period	period	letter		.	∅	Pressed	send=.	standard	fn/period	∅	∅		702.0¦57
 l	∅	letter	ㄠ	ㄠ	∅		send=action:zhuyin	standard	zyfull/l	∅	∅		864.0¦288.0¦972.0¦432.0	symbols	1
 space	space	space	∅	a11y_key_space	∅		send=sym:space¦swipe-axis=both	delete	fn/space	∅	∅		421.0¦540.0¦756.0¦720.0	∅	3
 h	∅	letter	ㄘ	ㄘ	∅		send=action:zhuyin	standard	zyfull/h	∅	∅		540.0¦288.0¦648.0¦432.0	symbols	2
-enter	enter	enter	∅		∅	On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	0
+enter	enter	enter	∅		∅	On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	0
 6	∅	letter	6	6	∅	Selected	send=sym:KP_6	standard	num/6	∅	none¦∅¦¦		648.0¦180.0¦886.0¦360.0	∅	2
 0	∅	letter	ㄢ	a11y_key_shift	∅	Pressed¦Shifted	send=action:zhuyin	standard	zyfull/0	∅	preset¦.¦¦transform-punctuation=false		884.0¦0.0¦982.0¦144.0	symbols	1
 0	∅	letter	0	0	∅	Locked	send=sym:KP_0	standard	num/0	∅	∅		410.0¦540.0¦648.0¦720.0	symbols	2
@@ -2101,7 +2101,7 @@ g	∅	letter	g	g	∅	On	send=g	standard	∅	∅	none¦∅¦¦		486.0¦240.0¦594
 symbols	symbols	function	符	符	∅	Locked¦Disabled¦Selected	send=layout:Symbol	standard	fn/symbols	∅	preset¦∅¦¦		0.0¦540.0¦130.0¦720.0	number	3
 -	∅	letter	ㄦ	ㄦ	∅		send=action:zhuyin	standard	zyfull/-	∅	∅		982.0¦0.0¦1080.0000000000002¦144.0	symbols	0
 backspace	∅	function	∅	a11y_key_backspace	∅		send=sym:BackSpace¦repeat=true	delete	fn/backspace	∅	∅		918.0¦480.0¦1080.0¦720.0	symbols	1
-enter	enter	enter	x		∅	Shifted	send=commit:.com¦preview=on¦swipe-up=keypad:7	return	lang	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	2
+enter	enter	enter	x		∅	Shifted	send=commit:.com¦preview=on¦swipe-up=keypad:7	return	lang	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	2
 r3c3	∅	letter	BN	B N	∅	Disabled		standard	g14/bn	bn	∅		540.0¦360.0¦729.0¦540.0	number	1
 v	∅	letter	v	v	∅	Pressed¦Disabled	send=v	standard	∅	∅	none¦∅¦¦		486.0¦480.0¦594.0¦720.0	symbols	0
 v	∅	letter	v	v	∅	Shifted	send=v	standard	full/v	∅	∅		486.0¦360.0¦594.0¦540.0	k14	0
@@ -2147,7 +2147,7 @@ period	period	function	.	.	∅		send=.	standard	fn/period	∅	∅		702.0¦576.0�
 y	∅	letter	Y	y	∅		send=y	standard	luan17/y	∅	∅		360.0¦180.0¦540.0¦360.0	k14	2
 m	∅	letter	m	m	∅	Shifted¦On¦Disabled	send=m	standard	full/m	∅	roots¦∅¦¦		810.0¦360.0¦918.0¦540.0	number	3
 shift	shift	function	∅	a11y_key_shift	∅	Selected	send=caps¦double-tap=caps:lock	standard	fn/shift	∅	∅		0.0¦360.0¦162.0¦540.0	number	1
-enter	enter	enter	∅		∅		send=sym:Return	return	g14/qw	∅	none¦∅¦¦	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	3
+enter	enter	enter	∅		∅		send=sym:Return	return	g14/qw	∅	none¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	3
 q	∅	letter	q	q	∅		send=q	standard	∅	∅	none¦∅¦¦		0.0¦0.0¦108.0¦240.0	symbols	2
 period	period	function	.	a11y_Key	1		send=.	standard	fn/period	∅	∅		702.0¦540.0¦810.0¦720.0	symbols	2
 6	∅	letter	MNO	MNO	∅	Pressed¦Shifted	send=6	standard	t9/6	∅	nine¦∅¦¦		648.0¦180.0¦886.0¦360.0	∅	2
@@ -2166,18 +2166,18 @@ g	∅	letter	G	g	∅		send=g	standard	luan17/g	∅	∅		360.0¦360.0¦540.0¦540
 l	∅	letter	x	l	∅	Shifted¦Disabled	send=l	standard	∅	∅	none¦∅¦¦		918.0¦240.0¦1026.0¦480.0	k14	2
 back	back	function	返回	a11y_Key		On	send=panel-back	standard	∅	∅	∅		0.0¦540.0¦162.0¦720.0	number	3
 1	∅	letter		1	∅	Locked	send=sym:1	standard	∅	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	0.0¦0.0¦108.0¦720.0	symbols	0
-enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	3
+enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	3
 lang	lang	letter	∅	B N	∅		send=lang	standard	fn/lang	∅	∅		810.0¦576.0¦918.0¦720.0	∅	0
 h	∅	letter	一	a11y_key_stroke_h	∅	Pressed¦Locked¦Selected	send=action:stroke-h	standard	stroke/1	∅	nine¦∅¦¦		173.0¦0.0¦410.0¦180.0	symbols	2
 4	∅	letter	4	4	∅		send=sym:KP_4	standard	num/4	∅	∅		173.0¦180.0¦410.0¦360.0	symbols	2
 r2c5	∅	letter	JK	J K	∅	Shifted¦Disabled¦Selected		standard	g18/jk	jk	∅		720.0¦180.0¦900.0¦360.0	k14	1
 backspace	backspace	function	∅	a11y_key_backspace	1	On¦Selected	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		900.0¦360.0¦1080.0000000000002¦540.0	k14	3
-enter	enter	enter	∅		∅	Pressed	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	0
+enter	enter	enter	∅		∅	Pressed	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	0
 numbers	numbers	function	123	123	∅	Shifted¦Selected	send=layout:Number	standard	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	∅	2
 r1c7	∅	letter	P	a11y_	∅			standard	fn/none	p	∅		926.0¦0.0¦1080.0000000000002¦180.0	number	1
 9	∅	letter	9	9	∅	Selected	send=sym:KP_9	standard	num/9	∅	∅		648.0¦360.0¦886.0¦540.0	symbols	3
 r3c3	∅	letter	ㄏㄒㄠㄡ		1	Locked	send=action:zhuyin	standard	zy9/8	∅	group¦∅¦¦		410.0¦288.0¦670.0¦432.0	k14	0
-enter	enter	enter	∅		∅	Pressed	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	2
+enter	enter	enter	∅		∅	Pressed	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	2
 lang	lang	letter	∅	a11y_key_switch_language	∅	On	send=sym:Return	return	fn/lang	∅	∅		810.0¦540.0¦918.0¦720.0	k14	0
 comma	comma	function	,	,	∅	Locked	send=,	standard	fn/comma	∅	∅		259.0¦576.0¦367.0¦720.0	number	1
 j	∅	letter	ㄨ	ㄨ	∅	Selected	send=action:zhuyin	standard	zyfull/j	∅	∅		648.0¦288.0¦756.0¦432.0	number	3
@@ -2194,7 +2194,7 @@ w	∅	letter	w	w	∅	Disabled	send=w	standard	full/w	∅	∅		108.0¦0.0¦216.0�
 r3c4	∅	letter	x	B N	1	Locked		standard	g18/bn	bn	list¦∅¦a§你好¦as-is=true		616.0¦360.0¦767.0¦540.0	number	1
 period	period	function	.	.	∅	Pressed	send=.	standard	fn/period	∅	∅		702.0¦576.0¦810.0¦720.0	∅	0
 r	∅	letter	r	r	∅	On	send=r	standard	full/r	∅	group¦∅¦¦		324.0¦0.0¦432.0¦180.0	symbols	2
-enter	enter	enter	∅		∅	Pressed¦Locked	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	number	1
+enter	enter	enter	∅		∅	Pressed¦Locked	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	number	1
 .	∅	function	.	.	∅		send=sym:KP_Decimal	standard	∅	∅	∅		648.0¦540.0¦886.0¦720.0	∅	1
 p	∅	letter	p	p	∅	Shifted¦On¦Selected	send=p	standard	∅	∅	none¦∅¦¦		972.0¦0.0¦1080.0¦240.0	symbols	0
 4	∅	letter	GHI	GHI	∅		send=4	standard	t9/4	∅	nine¦∅¦¦		173.0¦180.0¦410.0¦360.0	symbols	2
@@ -2205,7 +2205,7 @@ y	∅	letter	ㄗ	ㄗ	∅	On	send=action:zhuyin	standard	zyfull/y	∅	∅		540.0�
 l	∅	letter	l	l	∅	Selected	send=l	standard	full/l	∅	∅		918.0¦180.0¦1026.0¦360.0	k14	3
 reset	reset	function	重输	a11y_key_stroke_clear	∅	Locked¦Disabled¦Selected	send=action:stroke-clear	standard	∅	∅	∅		886.0¦180.0¦1080.0¦360.0	k14	3
 r3c2	∅	enter	XC	X C	∅	Shifted¦On		standard	g18/xc	xc	∅		313.0¦360.0¦464.0¦540.0	∅	0
-enter	enter	enter	∅		∅	Shifted¦Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	2
+enter	enter	enter	∅		∅	Shifted¦Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	2
 numbers	numbers	function	123	123	∅	Disabled	send=layout:Number	standard	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	k14	1
 period	period	function	.	.	∅	Selected	send=.	standard	fn/period	∅	∅		702.0¦540.0¦810.0¦720.0	∅	3
 6	∅	letter	ˊ	ˊ	∅	Shifted¦Disabled	send=action:tone-2	standard	zyfull/6	∅	∅		491.0¦0.0¦589.0¦144.0	k14	2
@@ -2213,7 +2213,7 @@ period	period	function	.	.	∅	Selected	send=.	standard	fn/period	zx	∅		702.0�
 w	∅	letter	∅	w	∅		send=w	standard	∅	∅	none¦∅¦¦		108.0¦0.0¦216.0¦240.0	number	3
 lang	lang	letter	∅	a11y_key_switch_language	∅	Shifted¦Locked¦Disabled	send=lang	return	fn/lang	∅	∅		810.0¦540.0¦918.0¦720.0	symbols	0
 d	∅	letter	ㄎ	ㄎ	∅		send=action:zhuyin	standard	zyfull/d	∅	∅		216.0¦288.0¦324.0¦432.0	symbols	3
-enter	enter	enter	∅		∅	Pressed	send=sym:Tab¦double-tap=caps:lock¦preview=on¦swipe-up=lang	return	fn/return	∅	group¦∅¦¦	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	symbols	2
+enter	enter	enter	∅		∅	Pressed	send=sym:Tab¦double-tap=caps:lock¦preview=on¦swipe-up=lang	return	fn/return	∅	group¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	symbols	2
 -	∅	letter	ㄦ	ㄦ	∅	Disabled	send=code:U+1F600¦preview=on¦repeat=true	standard	zyfull/-	∅	none¦∅¦¦		982.0¦0.0¦1080.0000000000002¦144.0	k14	0
 r4c3	∅	letter	ㄖㄥㄩ	ㄖㄥㄩ	∅	Pressed¦Locked	send=action:zhuyin	standard	zy9/11	∅	group¦∅¦¦		410.0¦432.0¦670.0¦576.0	k14	1
 r2c5	∅	letter	JK	J K	∅	Disabled¦Selected		standard	∅	jk	∅		720.0¦180.0¦900.0¦360.0	∅	0
@@ -2265,23 +2265,23 @@ space	shift	space	∅	a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	
 1	∅	letter	,.?!	,.?!	∅		send=1¦preview=off	standard	t9/1	∅	nine¦∅¦¦		173.0¦0.0¦410.0¦180.0	∅	1
 j	∅	letter	ㄨ	ㄨ	∅	Pressed¦On		standard	zyfull/j	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	648.0¦288.0¦756.0¦432.0	number	3
 numbers	numbers	function	123	123	∅		send=layout:Number	standard	fn/numbers	∅	∅		173.0¦540.0¦324.0¦720.0	k14	2
-enter	enter	enter	∅		∅	Locked¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	3
+enter	enter	enter	∅		∅	Locked¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	3
 r1c3	∅	letter	ㄍㄐㄞ	ㄍㄐㄞ	∅	Pressed	send=action:zhuyin	standard	zy9/2	∅	group¦∅¦¦		410.0¦0.0¦670.0¦144.0	symbols	3
 lock	lock	letter		a11y_key_panel_lock	∅	Selected	send=panel-lock	standard	∅	∅	∅		292.0¦540.0¦421.0¦720.0	k14	0
 back	back	function	∅	返回	∅	On	send=layout:Text	standard	shift	∅	∅		0.0¦0.0¦162.0¦720.0	symbols	2
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	2
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	2
 r2c3	∅	letter		F G	∅	Locked¦Disabled		standard	g18/fg	fg	∅		360.0¦180.0¦540.0¦360.0	symbols	2
 ,	∅	letter	ㄝ	a11y_key_shift	∅	Shifted¦Disabled	send=action:zhuyin	standard	zyfull/,	pq rs	∅		643.0¦432.0¦734.0¦576.0	number	1
 r3c1	∅	function	ˇ	ˇ	∅	Disabled	send=action:tone-3¦preview=on	standard	zy9/tone-3	∅	∅		0.0¦288.0¦151.0¦432.0	∅	1
 g	∅	letter	G	g	∅		send=g	standard	luan17/g	∅	∅		360.0¦360.0¦540.0¦540.0	k14	2
 r1c1	∅	function	ˉ	ˉ	∅	Disabled	send=action:tone-1¦preview=on	standard	zy9/tone-1	∅	list¦∅¦˙¦		0.0¦0.0¦151.0¦144.0	∅	0
-enter	enter	enter	∅	a11y_	1		send=a¦long-press=panel-lock	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	1
+enter	enter	enter	∅	a11y_	1		send=a¦long-press=panel-lock	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	1
 5	∅	letter	JKL	JKL	∅	Shifted	send=5	standard	t9/5	∅	nine¦∅¦¦		410.0¦180.0¦648.0¦360.0	k14	1
 =	∅	letter	=	=	∅		send=sym:KP_Equal	space	∅	∅	∅		886.0¦360.0¦1080.0¦540.0	∅	1
 r1c2	∅	letter	ㄅㄉㄚ	ㄅㄉㄚ	∅	Pressed¦Shifted	send=action:zhuyin	standard	zy9/1	∅	group¦∅¦¦		151.0¦0.0¦410.0¦144.0	k14	1
 q	∅	letter	Q	q	∅	On¦Disabled	send=q	standard	luan17/q	∅	∅		180.0¦360.0¦360.0¦540.0	∅	1
 r1c3	∅	function	ㄍㄐㄞ	ㄍㄐㄞ	∅	On	send=action:zhuyin	standard	zy9/2	∅	group¦∅¦¦	符号§∅§picker:Symbol¦x§icon§launch:x	410.0¦0.0¦670.0¦144.0	k14	0
-enter	enter	enter	∅		∅	Pressed¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	k14	2
+enter	enter	enter	∅		∅	Pressed¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	k14	2
 r3c3	∅	letter	BN	B N	∅	Pressed¦Shifted¦Disabled		standard	g14/bn	bn	∅		540.0¦360.0¦729.0¦540.0	k14	3
 8	∅	letter	ㄚ	ㄚ	∅		send=action:zhuyin	standard	zyfull/8	∅	∅		687.0¦0.0¦785.0¦144.0	∅	1
 c	∅	letter	Ch	c	∅	Locked	send=c	standard	luan17/c	∅	∅		0.0¦360.0¦180.0¦540.0	k14	3
@@ -2300,12 +2300,12 @@ r1c1	∅	function	Q	Q	∅	Selected	long-press=picker:¦swipe-up=layout:Symbol	st
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		756.0¦540.0¦918.0¦720.0	symbols	1
 j	∅	letter	j	j	∅		send=j	standard	lang	∅	∅		702.0¦180.0¦810.0¦360.0	number	0
 i	∅	space	i	i	∅	Selected	send=i	standard	∅	pq rs	none¦∅¦¦		756.0¦0.0¦864.0¦240.0	symbols	2
-enter	enter	enter	∅		∅	Locked¦On	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	3
+enter	enter	enter	∅		∅	Locked¦On	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	3
 space	space	space		a11y_key_space	∅	Disabled	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦576.0¦702.0¦720.0	k14	1
 numbers	numbers	function	123	123	1		send=layout:Number	standard	fn/numbers	pq rs	∅		130.0¦540.0¦259.0¦720.0	∅	3
 b	shift	letter	b	b	∅	On	send=b	return	∅	∅	none¦∅¦¦		594.0¦480.0¦702.0¦720.0	∅	1
 d	∅	letter	d	d	∅	Locked¦Disabled	send=d	standard	∅	∅	none¦∅¦¦		270.0¦240.0¦378.0¦480.0	number	2
-enter	enter	enter	∅		∅	Pressed¦Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	1
+enter	enter	enter	∅		∅	Pressed¦Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	1
 backspace	backspace	function	∅	a11y_key_backspace	∅		long-press=picker:¦swipe-up=layout:Symbol	delete	fn/backspace	∅	∅		756.0¦0.0¦918.0¦720.0	∅	1
 r2c5	∅	function	?	?	∅	Pressed¦On¦Selected	preview=off	standard	zy9/question	∅	∅		929.0¦144.0¦1080.0000000000002¦288.0	∅	2
 n	∅	letter	ㄙ	ㄙ	∅	Pressed¦Shifted¦On	send=action:zhuyin	standard	zyfull/n	∅	∅		459.0¦432.0¦551.0¦576.0	number	3
@@ -2321,7 +2321,7 @@ page-down	∅	function	∅	a11y_candidates_next_page	∅		send=code:U+1F600¦pre
 space	space	space		a11y_key_space	∅	Shifted¦Selected	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦576.0¦702.0¦720.0	symbols	3
 backspace	backspace	function	∅	a11y_key_backspace	∅		send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦360.0¦1080.0¦540.0	k14	0
 numbers	lock	function	123	123	∅	Shifted	send=code:U+1F600¦preview=on¦repeat=true	standard	fn/numbers	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	173.0¦540.0¦324.0¦720.0	number	3
-enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	1
+enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	1
 h	∅	letter	ㄘ	ㄘ	∅	Pressed	send=action:zhuyin	standard	zyfull/h	∅	∅		540.0¦288.0¦648.0¦432.0	∅	0
 r	∅	function	∅	r	∅	Locked	send=r	standard	full/r	∅	∅		324.0¦0.0¦432.0¦180.0	symbols	2
 lang	lang	letter	∅	a11y_key_switch_language	∅		send=lang	standard	fn/lang	∅	∅		778.0¦540.0¦886.0¦720.0	∅	1
@@ -2361,7 +2361,7 @@ r3c4	∅	letter	BN	B N	1	Pressed¦Disabled		standard	g18/bn	∅	∅		616.0¦360.
 2	∅	letter	2	2	∅	Locked¦Disabled	send=sym:2	standard	∅	∅	∅		108.0¦0.0¦216.0¦720.0	k14	3
 back	back	function	返回	返回	∅	Disabled	send=panel-back	standard	∅	pq rs	∅	符号§∅§picker:Symbol¦x§icon§launch:x	0.0¦540.0¦162.0¦720.0	∅	2
 page-down	∅	function	∅	a11y_candidates_next_page	∅		send=action:page-down	standard	∅	∅	none¦∅¦¦		0.0¦180.0¦1080.0¦360.0	symbols	1
-enter	lock	enter	∅		∅		send=sym:Return	return	∅	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	1
+enter	lock	enter	∅		∅		send=sym:Return	return	∅	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	1
 backspace	backspace	function	∅	a11y_key_backspace	∅		send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		0.0¦360.0¦1080.0¦540.0	number	1
 5	∅	letter	5	5	∅	Shifted¦Locked	send=sym:5	standard	∅	∅	∅		432.0¦0.0¦540.0¦720.0	k14	0
 5	∅	letter	5	5	∅	Pressed	send=sym:KP_5	standard	num/5	∅	∅		410.0¦180.0¦648.0¦360.0	number	1
@@ -2373,7 +2373,7 @@ r3c5	∅	function	!	!	∅	Disabled	send=!¦preview=on	standard	zy9/exclam	∅	�
 r2c3	∅	letter	GH	G H	∅	Selected		space	g14/gh	gh	∅		432.0¦180.0¦648.0¦360.0	∅	1
 r3c3	∅	letter	BN	B N	∅			standard	g14/bn	bn	∅		540.0¦360.0¦729.0¦540.0	symbols	1
 symbols	symbols	function	符	a11y_	∅	Selected	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦130.0¦720.0	∅	0
-enter	enter	enter	∅		∅		send=sym:Return	delete	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	3
+enter	enter	enter	∅		∅		send=sym:Return	delete	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	3
 /	∅	letter	ㄥ	ㄥ	∅	Shifted¦Disabled	send=action:zhuyin	standard	zyfull//	∅	∅		826.0¦432.0¦918.0¦576.0	number	3
 numbers	lock	function	123	q	∅	Shifted¦Locked	send=layout:Number	standard	fn/numbers	∅	∅		130.0¦576.0¦259.0¦720.0	∅	2
 r	∅	letter	r	r	∅	Shifted	send=r	standard	∅	∅	none¦∅¦¦		324.0¦0.0¦432.0¦240.0	k14	0
@@ -2398,7 +2398,7 @@ emoji	∅	letter	∅	a11y_key_emoji	∅	Pressed	send=picker:Emoji	standard	∅	�
 z	∅	letter	ㄈ	z	∅		send=z	standard	full/z	pq rs	∅		162.0¦360.0¦270.0¦540.0	symbols	1
 back	back	function	返回	返回	∅	Locked	send=emoji-search:off	standard	∅	∅	∅		0.0¦480.0¦162.0¦720.0	∅	2
 comma	comma	function	,	,	∅		send=,	standard	fn/comma	∅	∅		259.0¦540.0¦367.0¦720.0	k14	3
-enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	2
+enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	2
 4	∅	letter	4	4	∅	Pressed¦On	send=sym:KP_4	standard	num/4	∅	∅		173.0¦180.0¦410.0¦360.0	∅	3
 r2c3	∅	letter	ㄎㄑㄟ	ㄎㄑㄟ	∅	Disabled	send=action:zhuyin	standard	zy9/5	∅	group¦∅¦¦		410.0¦144.0¦670.0¦288.0	k14	0
 c	∅	letter	ㄅ	ㄏ	1	Disabled	send=action:zhuyin	standard	zyfull/c	∅	∅		184.0¦432.0¦275.0¦576.0	∅	1
@@ -2420,7 +2420,7 @@ symbols	symbols	function	符		∅	Selected	send=layout:Symbol	standard	fn/symbol
 p	∅	letter	丿	a11y_key_stroke_p	∅	Pressed¦Selected	send=action:stroke-p	standard	stroke/3	∅	nine¦∅¦¦		648.0¦0.0¦886.0¦180.0	number	2
 1	∅	letter	1	1	∅	On	send=sym:1	standard	∅	∅	∅		0.0¦0.0¦108.0¦720.0	number	1
 numbers	numbers	function	123	123	∅	Selected	send=layout:Number	standard	fn/numbers	∅	∅		173.0¦540.0¦324.0¦720.0	symbols	0
-enter	enter	enter	∅		∅	Pressed¦On	send=sym:KP_Equal	return	∅	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	1
+enter	enter	enter	∅		∅	Pressed¦On	send=sym:KP_Equal	return	∅	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	1
 lang	lang	letter	∅	a11y_key_switch_language	∅	Pressed¦Locked	send=lang	standard	fn/lang	∅	roots¦∅¦¦		810.0¦540.0¦918.0¦720.0	symbols	3
 q	∅	letter	Q	q	∅		send=q	standard	luan17/q	∅	∅		180.0¦360.0¦360.0¦540.0	∅	0
 w	∅	letter	ㄊ	ㄊ	∅	Pressed¦Shifted¦Locked¦Disabled¦Selected	send=action:zhuyin	standard	zyfull/w	∅	∅		108.0¦144.0¦216.0¦288.0	number	2
@@ -2448,7 +2448,7 @@ v	∅	letter	ㄒ	ㄒ	∅		send=action:zhuyin	standard	zyfull/v	∅	∅		275.0¦4
 6	∅	function	6	6	∅	On	send=sym:KP_6	standard	shift	∅	∅		648.0¦180.0¦886.0¦360.0	∅	0
 9	∅	letter	WXYZ	WXYZ	∅	On	send=9	standard	t9/9	∅	nine¦∅¦¦		648.0¦360.0¦886.0¦540.0	∅	0
 7	∅	letter	PQRS	PQRS	∅	Shifted	send=7	standard	t9/7	∅	nine¦∅¦¦		173.0¦360.0¦410.0¦540.0	∅	0
-enter	enter	enter	∅		∅	Shifted¦On	send=sym:Return	return	fn/return	∅	none¦∅¦¦	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	2
+enter	enter	enter	∅		∅	Shifted¦On	send=sym:Return	return	fn/return	∅	none¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	2
 space	space	space		a11y_key_space	∅	On¦Disabled	send=sym:space¦swipe-axis=both	space	fn/space	∅	preset¦.¦¦transform-punctuation=false		367.0¦576.0¦702.0¦720.0	number	3
 r1c2	∅	letter	WE	W E	∅	Pressed		standard	g18/we	we	∅		154.0¦0.0¦309.0¦180.0	∅	1
 period	period	function	.	.	∅	Shifted¦Locked¦Selected	send=.	standard	stroke/9	∅	nine¦∅¦¦		648.0¦360.0¦886.0¦540.0	k14	0
@@ -2470,7 +2470,7 @@ h	∅	letter	ㄘ	ㄘ	∅	Locked	send=action:zhuyin	standard	zyfull/h	∅	∅		54
 r3c4	∅	letter	BN	B N	∅	Pressed¦Shifted¦Disabled		standard	g18/bn	bn	∅		616.0¦360.0¦767.0¦540.0	k14	3
 r1c6	∅	letter	IO	I O	∅	Pressed¦Disabled		delete	g18/io	io	∅		771.0¦0.0¦926.0¦180.0	k14	2
 r3c4	lock	letter	M	M	∅	On¦Selected		delete	g14/m	m	preset¦.¦¦transform-punctuation=false		729.0¦360.0¦918.0¦540.0	k14	2
-enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	0
+enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	0
 lang	lang	letter	∅	a11y_key_switch_language	∅	Pressed	send=lang	standard	fn/lang	∅	∅		810.0¦540.0¦918.0¦720.0	symbols	1
 k	∅	letter	k	k	∅	Pressed	send=k	standard	full/k	∅	∅		810.0¦180.0¦918.0¦360.0	number	2
 j	∅	letter	j	j	∅	Shifted	send=j	standard	full/j	∅	∅		702.0¦180.0¦810.0¦360.0	number	3
@@ -2500,7 +2500,7 @@ j	∅	letter	j	j	∅	Locked	send=j	standard	∅	pq rs	none¦∅¦¦		702.0¦240.
 p	∅	letter	p	p	∅	Shifted	send=p	standard	∅	∅	none¦∅¦¦		972.0¦0.0¦1080.0¦240.0	symbols	0
 r2c3	∅	letter	GH	G H	∅			standard	g14/gh	gh	∅		432.0¦180.0¦648.0¦360.0	symbols	0
 comma	comma	function	,	,	∅	Selected	send=,	standard	fn/comma	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	259.0¦540.0¦367.0¦720.0	k14	1
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	2
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	2
 l	∅	letter	ㄠ	ㄠ	∅	Pressed¦On	send=action:zhuyin	standard	zyfull/l	∅	∅		864.0¦288.0¦972.0¦432.0	number	2
 backspace	backspace	function	∅	a11y_key_backspace	∅	Locked	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦360.0¦1080.0¦540.0	symbols	2
 backspace	backspace	function	∅	字	∅	Pressed¦Shifted	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦360.0¦1080.0000000000002¦540.0	∅	2
@@ -2517,8 +2517,8 @@ comma	comma	function	,	,	∅	Selected	send=,	standard	fn/comma	∅	∅		259.0¦5
 r2c2	∅	letter	DF	D F	∅	Locked		standard	g14/df	df	∅		216.0¦180.0¦432.0¦360.0	symbols	0
 k	∅	letter	ㄜ	ㄜ	∅	On¦Selected	send=action:zhuyin	standard	zyfull/k	∅	∅		756.0¦288.0¦864.0¦432.0	k14	3
 r1c1	∅	letter	QW	Q W	∅	Disabled		standard	g14/qw	qw	∅		0.0¦0.0¦216.0¦180.0	symbols	2
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	1
-enter	enter	enter	∅		∅	On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	number	1
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	1
+enter	enter	enter	∅		∅	On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	number	1
 r4c3	∅	letter	ㄖㄥㄩ		∅	Shifted¦Locked¦Disabled	send=action:zhuyin	standard	zy9/11	∅	group¦∅¦¦		410.0¦432.0¦670.0¦576.0	symbols	1
 space	space	space		a11y_key_space	∅	Pressed¦Shifted	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦576.0¦702.0¦720.0	symbols	3
 backspace	∅	function	∅		∅	Disabled¦Selected	send=sym:BackSpace¦repeat=true	delete	fn/backspace	∅	∅		918.0¦480.0¦1080.0¦720.0	∅	3
@@ -2571,7 +2571,7 @@ l	∅	letter		l			send=l	standard	∅	∅	none¦∅¦¦		918.0¦240.0¦1026.0¦4
 0	∅	function	0	0	∅	Disabled	send=0	standard	fn/zero	∅	∅		886.0¦360.0¦1080.0¦540.0	symbols	1
 k	∅	letter	x	ㄜ	∅	Shifted	send=action:zhuyin	standard	zyfull/k	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	756.0¦288.0¦864.0¦432.0	k14	2
 k	enter	letter	k	k	∅	Pressed	send=k	standard	full/k	∅	group¦∅¦¦		810.0¦180.0¦918.0¦360.0	symbols	2
-enter	enter	enter	∅		∅	Disabled	send=sym:Return	return	fn/none	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	0
+enter	enter	enter	∅		∅	Disabled	send=sym:Return	return	fn/none	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	0
 0	∅	function	0	0	∅		send=action:stroke-zero	standard	stroke/0	∅	∅		886.0¦360.0¦1080.0¦540.0	symbols	3
 r3c2	∅	letter	ㄇㄋㄜ	ㄇㄋㄜ	∅	Shifted¦Locked¦On¦Disabled	send=action:zhuyin	standard	zy9/7	∅	group¦∅¦¦		151.0¦288.0¦410.0¦432.0	number	1
 8	∅	letter	TUV	TUV	∅	Shifted¦On¦Disabled	send=8	standard	t9/8	pq rs	nine¦∅¦¦		410.0¦360.0¦648.0¦540.0	symbols	2
@@ -2638,7 +2638,7 @@ backspace	backspace	function	∅	a11y_key_backspace	∅	Locked¦On¦Disabled	sen
 5	∅	function	ㄓ	ㄓ	∅		send=action:zhuyin	standard	zyfull/5	∅	∅		393.0¦0.0¦491.0¦144.0	number	2
 split	∅	letter	、	a11y_key_stroke_comma	∅		send=action:stroke-split	standard	stroke/7	∅	nine¦∅¦¦		173.0¦360.0¦410.0¦540.0	k14	3
 b	∅	letter	ㄖ	ㄖ	∅	Shifted¦Locked	send=action:zhuyin	standard	zyfull/b	∅	∅		367.0¦432.0¦459.0¦576.0	k14	3
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	∅	1
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	∅	1
 r1c4	∅	letter	ㄓㄗㄢㄦ	ㄓㄗㄢㄦ	∅	Shifted¦On¦Disabled	send=action:zhuyin	standard	zy9/3	∅	group¦∅¦¦		670.0¦0.0¦929.0¦144.0	k14	2
 7	∅	letter	7	7	∅		send=sym:7	standard	∅	∅	∅		648.0¦0.0¦756.0¦720.0	number	2
 9	∅	letter	9	9	∅	Locked	send=sym:KP_9	standard	num/9	∅	∅		648.0¦360.0¦886.0¦540.0	∅	3
@@ -2701,7 +2701,7 @@ u	∅	letter	∅	u	∅		send=u	delete	full/u	∅	∅		648.0¦0.0¦756.0¦180.0	s
 p	∅	letter	p	p	∅	Locked	send=p	standard	full/p	∅	∅		972.0¦0.0¦1080.0¦180.0	symbols	1
 symbols	symbols	function	符	符	∅	Selected	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦576.0¦130.0¦720.0	symbols	0
 w	∅	letter	WZ	w	∅	Disabled	send=w	standard	luan17/w	pq rs	∅	符号§∅§picker:Symbol¦x§icon§launch:x	540.0¦180.0¦720.0¦360.0	symbols	3
-enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	1
+enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	1
 l	∅	letter	l	l	∅		send=l	standard	fn/space	∅	∅		918.0¦180.0¦1026.0¦360.0	k14	2
 comma	comma	letter	,	,	1	Shifted¦Locked	send=,	standard	fn/comma	∅	∅		259.0¦540.0¦367.0¦720.0	symbols	0
 space	space	function	∅	a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		886.0¦180.0¦1080.0¦360.0	k14	3
@@ -2711,7 +2711,7 @@ y	∅	letter	x	y	∅		send=y	standard	full/y	∅	∅		540.0¦0.0¦648.0¦180.0	�
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed¦Locked	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦360.0¦1080.0¦540.0	symbols	1
 r2c6	∅	letter	L	L	∅	Pressed¦Selected		standard	g18/l	l;	∅		900.0¦180.0¦1080.0000000000002¦360.0	k14	2
 f	∅	letter	CF	f	∅		send=f	standard	luan17/f	∅	∅		540.0¦360.0¦720.0¦540.0	k14	3
-enter	enter	enter	∅		∅	Pressed¦On	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	2
+enter	enter	enter	∅		∅	Pressed¦On	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	2
 b	∅	letter	b	b	∅	Disabled	send=b	standard	full/b	∅	∅		594.0¦360.0¦702.0¦540.0	k14	0
 1	∅	letter	1	1	∅	Pressed¦Shifted¦Selected	send=sym:KP_1	standard	num/1	∅	∅		173.0¦0.0¦410.0¦180.0	number	3
 backspace	backspace	function	∅	a11y_key_backspace	∅	Locked	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦360.0¦1080.0¦540.0	symbols	1
@@ -2746,7 +2746,7 @@ y	∅	letter	Y	y	∅	Pressed¦Shifted¦Locked	send=y	delete	luan17/y	∅	∅		36
 6	∅	letter	MNO	MNO	∅		send=6	standard	t9/6	∅	nine¦∅¦¦		648.0¦180.0¦886.0¦360.0	symbols	3
 r4c3	∅	letter	ㄖㄥㄩ	a11y_Key	∅		send=action:zhuyin	standard	zy9/11	∅	group¦∅¦¦		410.0¦432.0¦670.0¦576.0	symbols	0
 r2c4	shift	letter	JK	J K	∅	On		standard	g14/jk	jk	∅		648.0¦180.0¦864.0¦360.0	∅	2
-enter	enter	enter	∅		∅	On	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	3
+enter	enter	enter	∅		∅	On	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	3
 r2c5	∅	letter	L	L	∅	Locked		standard	g14/l	l	list¦∅¦a§你好¦as-is=true		864.0¦180.0¦1080.0¦360.0	k14	0
 f	∅	letter	CF	f	∅		send=f	standard	luan17/f	∅	∅		540.0¦360.0¦720.0¦540.0	symbols	2
 comma	∅	function	,	,	∅	Shifted¦Locked¦On¦Disabled¦Selected	send=,	standard	fn/comma	∅	∅		162.0¦0.0¦270.0¦720.0	∅	1
@@ -2789,18 +2789,18 @@ r2c3	∅	letter	GH	G H	∅	Pressed	preview=off	standard	g14/gh	gh	∅		432.0¦18
 comma	comma	function		,	∅		send=,	standard	fn/comma	∅	∅		259.0¦576.0¦367.0¦720.0	∅	1
 z	∅	letter	∅	ㄈ	∅	Selected	send=action:zhuyin	delete	zyfull/z	∅	∅		0.0¦432.0¦92.0¦576.0	symbols	1
 6	∅	letter	MNO	MNO	∅	Pressed¦Shifted	send=6	space	t9/6	∅	nine¦∅¦¦		648.0¦180.0¦886.0¦360.0	symbols	1
-enter	enter	enter	∅		∅	Pressed	preview=off	return	fn/none	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	0
+enter	enter	enter	∅		∅	Pressed	preview=off	return	fn/none	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	0
 symbols	symbols	function	符	符	∅	Locked¦Disabled	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦173.0¦720.0	symbols	3
 d	∅	letter	d	d	∅	Shifted	send=d	standard	∅	∅	none¦∅¦¦		270.0¦240.0¦378.0¦480.0	symbols	1
 u	∅	letter	ㄧ	ㄧ	∅	Locked	send=action:zhuyin	standard	zyfull/u	∅	∅		648.0¦144.0¦756.0¦288.0	symbols	3
 lang	lang	letter	∅	a11y_key_switch_language	∅	Pressed	send=lang	standard	fn/lang	∅	∅		810.0¦540.0¦918.0¦720.0	symbols	0
-enter	enter	enter	∅		∅	On¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	0
+enter	enter	enter	∅		∅	On¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	0
 9	∅	letter	9	9	∅	Pressed	send=sym:KP_9	standard	fn/none	∅	∅		648.0¦360.0¦886.0¦540.0	∅	3
 a	∅	letter	a	a	∅	Shifted¦On¦Disabled	send=a	standard	full/a	∅	∅		54.0¦180.0¦162.0¦360.0	number	2
 4	∅	letter	GHI	GHI	∅		send=4	standard	t9/4	∅	nine¦∅¦¦		173.0¦180.0¦410.0¦360.0	∅	2
 5	∅	letter	ㄓ	ㄓ	∅	On¦Selected	send=action:zhuyin	standard	zyfull/5	∅	∅		393.0¦0.0¦491.0¦144.0	number	2
 symbols	symbols	function		符	∅		send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦576.0¦130.0¦720.0	number	2
-enter	enter	enter	∅		∅	Pressed	long-press=picker:¦swipe-up=layout:Symbol	return	fn/return	∅	∅	Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	k14	2
+enter	enter	enter	∅		∅	Pressed	long-press=picker:¦swipe-up=layout:Symbol	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	k14	2
 0	∅	letter	ㄢ	ㄢ	∅	Locked¦On	send=action:zhuyin	standard	zyfull/0	∅	∅		884.0¦0.0¦982.0¦144.0	k14	2
 space	space	space		a11y_key_space	∅	Disabled	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	324.0¦540.0¦778.0¦720.0	∅	3
 numbers	numbers	function	123	123	∅	Selected	send=layout:Number	standard	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	symbols	3
@@ -2817,8 +2817,8 @@ r1c3	∅	letter	RT	R T	∅	Pressed		standard	g18/rt	rt	∅		309.0¦0.0¦463.0¦1
 r2c1	∅	letter	AS	a11y_key_shift	1			standard	g14/as	as	∅		0.0¦180.0¦216.0¦360.0	k14	0
 c	∅	letter	c	c	∅	Shifted	send=c	standard	full/c	∅	∅		378.0¦360.0¦486.0¦540.0	symbols	3
 back	back	function	返回	返回	∅	On	send=launch:x	standard	∅	∅	preset¦∅¦¦		173.0¦540.0¦410.0¦720.0	symbols	2
-enter	enter	enter	∅		∅	Locked¦On	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	0
-enter	shift	enter	∅		∅		send=sym:Return	return	fn/return	∅	roots¦∅¦¦	Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	∅	3
+enter	enter	enter	∅		∅	Locked¦On	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	0
+enter	shift	enter	∅		∅		send=sym:Return	return	fn/return	∅	roots¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	∅	3
 o	∅	letter	o	o	∅		send=o	standard	∅	∅	none¦∅¦¦		864.0¦0.0¦972.0¦240.0	number	3
 x	∅	letter	x	x	∅		send=x	standard	full/x	∅	∅		270.0¦360.0¦378.0¦540.0	number	2
 s	∅	letter		ㄋ	∅	On¦Disabled	send=action:zhuyin	standard	zyfull/s	∅	list¦∅¦a¦		108.0¦288.0¦216.0¦432.0	∅	0
@@ -2880,7 +2880,7 @@ d	∅	letter	ㄎ	ㄎ	1	Shifted	send=action:zhuyin	standard	zyfull/d	∅	∅		216
 n	∅	letter	丶	a11y_key_stroke_n	∅	Locked	send=action:stroke-n	standard	stroke/4	∅	nine¦∅¦¦		173.0¦180.0¦410.0¦360.0	number	1
 h	∅	letter	HP	h	∅		send=h	standard	luan17/h	pq rs	∅		0.0¦0.0¦180.0¦180.0	symbols	3
 z	∅	letter	z	z	∅	Pressed	send=z	standard	∅	∅	none¦∅¦¦		162.0¦480.0¦270.0¦720.0	number	2
-enter	shift	enter	∅		∅	Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	1
+enter	shift	enter	∅		∅	Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	1
 d	∅	letter	D	d	∅	Locked¦Selected	send=d	standard	luan17/d	∅	none¦∅¦¦		180.0¦180.0¦360.0¦360.0	k14	0
 r1c4	∅	letter	ㄓㄗㄢㄦ	ㄓㄗㄢㄦ			send=action:zhuyin	standard	zy9/3	∅	group¦∅¦¦		670.0¦0.0¦929.0¦144.0	∅	2
 r1c4	∅	letter	Y	Y	∅	Locked		standard	g18/y	y	∅	符号§∅§picker:Symbol¦x§icon§launch:x	463.0¦0.0¦617.0¦180.0	∅	2
@@ -2954,7 +2954,7 @@ symbols	symbols	function	符	符	∅		send=layout:Symbol	standard	fn/symbols	∅
 v	∅	letter	v	v	∅	Pressed¦Shifted¦Disabled	send=v	standard	∅	pq rs	none¦∅¦¦		486.0¦480.0¦594.0¦720.0	symbols	3
 c	∅	letter	c	c	∅	Disabled¦Selected	send=c	standard	full/c	∅	∅		378.0¦360.0¦486.0¦540.0	number	2
 r2c5	∅	letter	L	L	∅	Pressed¦Shifted		standard	g14/l	l	∅		864.0¦180.0¦1080.0¦360.0	symbols	3
-enter	enter	enter	∅		∅	Pressed¦On	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	k14	1
+enter	enter	enter	∅		∅	Pressed¦On	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	k14	1
 r3c4	∅	letter	ㄕㄙㄤㄨ	ㄕㄙㄤㄨ	∅	Selected	send=action:zhuyin	standard	zy9/9	∅	group¦∅¦¦		670.0¦288.0¦929.0¦432.0	number	1
 r2c5	lock	letter		L	∅			standard	g14/l	l	∅		864.0¦180.0¦1080.0¦360.0	k14	3
 3	∅	letter	3	3	∅		send=sym:3	standard	fn/space	∅	∅		216.0¦0.0¦324.0¦720.0	k14	1
@@ -2985,7 +2985,7 @@ b	∅	letter	ㄖ	ㄖ	∅		send=action:zhuyin	standard	zyfull/b	∅	∅		367.0¦4
 m	∅	letter	m	m	∅		send=m	standard	full/m	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	810.0¦360.0¦918.0¦540.0	number	2
 emoji	∅	letter	∅	a11y_key_emoji	∅	Locked	send=picker:Emoji	standard	∅	∅	∅		270.0¦0.0¦378.0¦720.0	k14	1
 5	∅	letter	ㄓ	ㄓ	∅	Pressed¦Shifted¦Disabled	send=action:zhuyin	standard	zyfull/5	∅	∅		393.0¦0.0¦491.0¦144.0	k14	2
-enter	enter	enter	∅	字	∅	Disabled	send=sym:Return	return	fn/space	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
+enter	enter	enter	∅	字	∅	Disabled	send=sym:Return	return	fn/space	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
 w	∅	letter	ㄊ	a11y_Key	∅	On	send=action:zhuyin	standard	zyfull/w	∅	∅		108.0¦144.0¦216.0¦288.0	symbols	0
 a	∅	letter	a	a	∅	Pressed¦On¦Disabled	send=a	standard	full/a	∅	∅		54.0¦180.0¦162.0¦360.0	symbols	1
 r2c2	∅	letter	ㄆㄊㄛ	ㄆㄊㄛ	∅	Disabled	send=action:zhuyin	standard	zy9/4	∅	preset¦.¦¦transform-punctuation=false		151.0¦144.0¦410.0¦288.0	symbols	1
@@ -3016,7 +3016,7 @@ apostrophe	apostrophe	function	分词	a11y_key_separator	∅	On	send='	delete	fn
 k	∅	letter	k	k	∅	Selected	send=k	standard	∅	∅	none¦∅¦¦		810.0¦240.0¦918.0¦480.0	k14	0
 period	period	function	ㄒ	a11y_key_shift	∅	Selected	send=.	standard	∅	∅	∅		702.0¦540.0¦810.0¦720.0	number	2
 space	space	space		a11y_key_space	∅	Selected	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦540.0¦702.0¦720.0	∅	0
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	3
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	3
 backspace	lock	letter	∅	a11y_key_backspace	∅	Locked¦Selected	send=sym:BackSpace¦repeat=true	delete	fn/backspace	∅	∅		918.0¦480.0¦1080.0¦720.0	number	1
 r2c1	∅	letter	A	A	∅	Disabled		standard	g18/a	a	∅		0.0¦180.0¦180.0¦360.0	∅	2
 m	∅	letter	ㄩ	ㄩ	∅	Locked¦On	send=action:zhuyin	standard	zyfull/m	∅	∅		551.0¦432.0¦643.0¦576.0	symbols	1
@@ -3052,7 +3052,7 @@ r3c5	∅	function	!	!	∅		send=!¦preview=on	standard	zy9/exclam	∅	∅		929.0
 lang	lang	letter	∅	a11y_key_switch_language	∅	Pressed¦Locked	send=lang	standard	fn/lang	∅	∅		778.0¦540.0¦886.0¦720.0	∅	1
 lang	lang	letter	∅	a11y_key_switch_language	∅	Locked¦Disabled¦Selected	send=lang	standard	fn/lang	∅	∅		778.0¦540.0¦886.0¦720.0	symbols	1
 period	period	function	.	.	∅	On	send=a¦long-press=panel-lock	standard	stroke/9	∅	nine¦∅¦¦		648.0¦360.0¦886.0¦540.0	symbols	0
-enter	enter	enter	∅	字	∅		send=sym:Return	return	fn/return	pq rs	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	0
+enter	enter	enter	∅	字	∅		send=sym:Return	return	fn/return	pq rs	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	0
 n	∅	letter	ㄙ	ㄙ	∅	Locked	send=action:zhuyin	standard	zyfull/n	∅	∅		459.0¦432.0¦551.0¦576.0	k14	1
 shift	shift	function	∅	a11y_key_shift	∅	Locked	send=caps¦double-tap=caps:lock	standard	fn/shift	∅	∅		0.0¦360.0¦162.0¦540.0	k14	0
 5	∅	letter	ㄓ	ㄓ		On	send=action:zhuyin	standard	zyfull/5	∅	∅		393.0¦0.0¦491.0¦144.0	number	1
@@ -3098,7 +3098,7 @@ search	∅	function	∅	a11y_key_emoji_search	∅	Locked¦Selected	send=emoji-se
 z	∅	letter	z	z	∅	Pressed¦Shifted¦Selected	send=z	standard	full/z	∅	∅		162.0¦360.0¦270.0¦540.0	∅	1
 back	lock	function	返回	a11y_key_lock	∅	Pressed	send=layout:Text¦long-press=panel-lock	standard	∅	∅	∅		173.0¦540.0¦410.0¦720.0	symbols	3
 i	∅	letter	∅	ㄛ	∅	On	send=keypad:5¦preview=on¦swipe-up=code:U+FF0C¦swipe-axis=both	standard	zyfull/i	∅	∅		756.0¦144.0¦864.0¦288.0	∅	1
-enter	enter	enter	∅		∅	On	send=sym:Return	return	fn/return	∅	group¦∅¦¦	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	0
+enter	enter	enter	∅		∅	On	send=sym:Return	return	fn/return	∅	group¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	number	0
 j	∅	letter	j	j			send=j	standard	∅	∅	∅		702.0¦240.0¦810.0¦480.0	∅	3
 j	∅	letter	j	j	∅		send=j	standard	full/j	∅	∅		702.0¦180.0¦810.0¦360.0	number	1
 period	period	function	.	.	∅	Locked	send=keypad:5¦preview=on¦swipe-up=code:U+FF0C¦swipe-axis=both	standard	fn/period	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	702.0¦576.0¦810.0¦720.0	∅	3
@@ -3116,7 +3116,7 @@ lang	lang	letter	∅	a11y_key_switch_language	∅	On	send=lang	standard	fn/lang	
 space	space	function	∅	字	∅	On	send=sym:space¦swipe-axis=both	space	fn/space	∅	preset¦∅¦¦		886.0¦180.0¦1080.0¦360.0	symbols	1
 v	∅	letter	v	v	∅	Pressed¦Shifted¦Locked	send=v	standard	∅	∅	none¦∅¦¦		486.0¦480.0¦594.0¦720.0	number	2
 z	∅	letter	ㄈ	ㄈ	∅	On	send=action:zhuyin	standard	zyfull/z	∅	∅		0.0¦432.0¦92.0¦576.0	k14	2
-numbers	numbers	function	123	123	∅		send=layout:Number	delete	fn/numbers	∅	∅	Emoji§emoji§picker:	130.0¦576.0¦259.0¦720.0	number	0
+numbers	numbers	function	123	123	∅		send=layout:Number	delete	fn/numbers	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	130.0¦576.0¦259.0¦720.0	number	0
 r3c3	∅	letter	ㄏㄒㄠㄡ	ㄏㄒㄠㄡ	∅	Shifted	send=action:zhuyin	standard	zy9/8	∅	group¦∅¦¦		410.0¦288.0¦670.0¦432.0	∅	2
 8	∅	letter	8	8	∅	Locked¦On	send=sym:8	standard	∅	∅	∅		756.0¦0.0¦864.0¦720.0	k14	2
 5	∅	letter	JKL	JKL	∅	Locked¦On¦Disabled	send=5	standard	t9/5	∅	nine¦∅¦¦		410.0¦180.0¦648.0¦360.0	number	2
@@ -3126,7 +3126,7 @@ space	space	space		a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/
 d	∅	letter	d	d	∅	On	send=d	standard	full/d	∅	∅		270.0¦180.0¦378.0¦360.0	symbols	0
 0	∅	function	0	0	∅	Pressed¦Selected	send=0	standard	fn/zero	∅	∅		886.0¦360.0¦1080.0¦540.0	number	2
 o	∅	letter			∅	Locked¦On¦Selected	send=o	standard	∅	∅	none¦∅¦¦		864.0¦0.0¦972.0¦240.0	number	0
-enter	enter	letter	∅		∅		send=sym:Return	return	shift	∅	∅	Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	∅	1
+enter	enter	letter	∅		∅		send=sym:Return	return	shift	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	∅	1
 r3c4	∅	letter	M	M	∅			standard	g14/m	m	∅		729.0¦360.0¦918.0¦540.0	number	3
 r1c2	∅	letter	WE	W E	∅			standard	g18/we	we	∅		154.0¦0.0¦309.0¦180.0	∅	3
 l	∅	letter	l	l	∅	Locked	send=l	standard	∅	∅	none¦∅¦¦		918.0¦240.0¦1026.0¦480.0	k14	0
@@ -3143,7 +3143,7 @@ emoji	∅	letter	∅	a11y_key_emoji	∅	Pressed¦Shifted¦Disabled	send=picker:E
 q	∅	letter	ㄆ	ㄆ	∅		send=action:zhuyin	standard	zyfull/q	∅	∅		0.0¦144.0¦108.0¦288.0	symbols	2
 comma	comma	function	,	,	∅		send=,	standard	fn/comma	∅	∅		259.0¦540.0¦367.0¦720.0	symbols	1
 space	space	space		a11y_key_space	∅	Shifted	send=sym:space¦swipe-axis=both	return	fn/space	∅	roots¦∅¦¦		324.0¦540.0¦778.0¦720.0	∅	3
-enter	enter	enter	∅		∅	Locked¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	0
+enter	enter	enter	∅		∅	Locked¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	0
 space	space	function	∅	a11y_key_space	∅	Locked	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		886.0¦180.0¦1080.0¦360.0	number	1
 o	∅	letter	o	o	∅	Selected	send=o	standard	∅	∅	none¦∅¦¦		864.0¦0.0¦972.0¦240.0	symbols	2
 r4c1	∅	function	ˋ	a11y_key_lock	∅	Disabled¦Selected	send=action:tone-4¦preview=on	standard	zy9/tone-4	∅	∅		0.0¦432.0¦151.0¦576.0	symbols	0
@@ -3161,7 +3161,7 @@ o	∅	letter	o	o	∅	Shifted	send=o	standard	∅	∅	none¦∅¦¦		864.0¦0.0¦
 i	∅	letter	ㄛ	ㄛ	∅	Disabled	send=action:zhuyin	standard	zyfull/i	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	756.0¦144.0¦864.0¦288.0	∅	0
 u	∅	letter	u	u	∅	Selected	send=u	standard	∅	∅	none¦∅¦¦		648.0¦0.0¦756.0¦240.0	∅	1
 x	∅	letter	x	x	∅	Pressed	send=x	standard	∅	∅	none¦∅¦¦		270.0¦480.0¦378.0¦720.0	number	1
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	k14	3
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	k14	3
 r2c3	∅	letter	ㄎㄑㄟ	a11y_Key	∅	Shifted¦Locked¦On	send=code:U+1F600¦preview=on¦repeat=true	standard	zy9/5	∅	group¦∅¦¦		410.0¦144.0¦670.0¦288.0	k14	1
 1	∅	letter	1	1	∅	Shifted¦On	send=sym:KP_1	standard	num/1	∅	∅		173.0¦0.0¦410.0¦180.0	symbols	2
 d	∅	letter	d	d	∅	Selected	send=d	standard	∅	∅	none¦∅¦¦		270.0¦240.0¦378.0¦480.0	k14	1
@@ -3230,7 +3230,7 @@ l	∅	letter	L	l	∅	Locked	send=l	standard	luan17/l	pq rs	∅		0.0¦180.0¦180.
 e	∅	letter	e	e	∅		send=e	standard	∅	∅	none¦∅¦¦		216.0¦0.0¦324.0¦240.0	k14	1
 e	∅	letter	ㄍ	ㄍ	∅	Shifted¦Disabled¦Selected	send=action:zhuyin	standard	∅	pq rs	∅		216.0¦144.0¦324.0¦288.0	number	2
 j	comma	letter	j	j	1	Locked	send=j	standard	∅	∅	none¦∅¦¦		702.0¦240.0¦810.0¦480.0	∅	3
-enter	enter	enter	∅		1	Pressed¦On¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	3
+enter	enter	enter	∅		1	Pressed¦On¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	3
 l	∅	letter	l	l	∅	Pressed¦Disabled	send=l	standard	full/l	∅	∅		918.0¦180.0¦1026.0¦360.0	symbols	0
 w	∅	letter	w	w	∅		send=w	standard	∅	∅	none¦∅¦¦		108.0¦0.0¦216.0¦240.0	symbols	3
 a	∅	letter	a	a	∅	Pressed¦On	send=a	delete	fn/space	∅	none¦∅¦¦		54.0¦240.0¦162.0¦480.0	k14	2
@@ -3249,7 +3249,7 @@ r2c5	∅	letter	L	L	∅	On		standard	g14/l	l	∅		864.0¦180.0¦1080.0¦360.0	k1
 r2c5	∅	letter	L	L	∅	Shifted¦Locked		standard	g14/l	l	∅		864.0¦180.0¦1080.0¦360.0	number	0
 lock	lock	function	∅	a11y_key_panel_lock	∅	Shifted¦On¦Disabled	send=panel-lock	standard	∅	∅	∅		292.0¦540.0¦421.0¦720.0	∅	2
 lang	lang	letter	∅	a11y_key_switch_language	∅	Locked¦Selected	send=lang	standard	fn/lang	∅	none¦∅¦¦		810.0¦576.0¦918.0¦720.0	k14	3
-enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	1
+enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	1
 e	∅	letter	ㄍ	ㄍ	∅	Selected	send=action:zhuyin	standard	zyfull/e	∅	∅		216.0¦144.0¦324.0¦288.0	k14	0
 r	∅	letter	ㄐ	ˇ	∅	Shifted¦On¦Selected	send=keypad:5¦preview=on¦swipe-up=code:U+FF0C¦swipe-axis=both	standard	zyfull/r	∅	∅		324.0¦144.0¦432.0¦288.0	number	2
 numbers	numbers	function	123	123	∅		send=layout:Number	standard	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	∅	2
@@ -3273,7 +3273,7 @@ r2c4	∅	letter	JK	J K	∅	Pressed		standard	g14/jk	jk	∅		648.0¦180.0¦864.0�
 1	∅	letter	1	1	∅			standard	∅	∅	∅		0.0¦0.0¦108.0¦720.0	number	0
 period	period	function	.	.			send=.	standard	fn/period	∅	list¦∅¦a¦		702.0¦576.0¦810.0¦720.0	symbols	3
 backspace	backspace	function	∅	a11y_key_backspace	∅	Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		886.0¦0.0¦1080.0¦180.0	number	0
-enter	enter	enter	∅		∅	On	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	1
+enter	enter	enter	∅		∅	On	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	1
 any	∅	letter	*	a11y_key_stroke_star	∅	Shifted	send=action:stroke-any	standard	shift	∅	nine¦∅¦¦		648.0¦180.0¦886.0¦360.0	k14	3
 emoji	∅	letter	∅	a11y_key_emoji	∅		send=picker:Emoji	standard	∅	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	270.0¦0.0¦378.0¦720.0	k14	3
 back	back	function	返回	返回	∅	On	send=layout:Text	standard	∅	∅	∅		0.0¦0.0¦162.0¦720.0	symbols	3
@@ -3296,7 +3296,7 @@ split	∅	letter	、	a11y_key_stroke_comma	∅		send=action:stroke-split	space	s
 0	∅	letter	0	0	∅	On	send=sym:0	standard	∅	∅	∅		972.0¦0.0¦1080.0¦720.0	number	3
 r1c2	∅	letter	Y	E R	∅	Pressed¦On	send=launch:x	standard	g14/er	er	∅		216.0¦0.0¦432.0¦180.0	∅	1
 r2c2	∅	letter	ㄆㄊㄛ	a11y_key_shift	∅	Disabled	send=a¦long-press=panel-lock	space	zy9/4	∅	group¦∅¦¦		151.0¦144.0¦410.0¦288.0	∅	2
-enter	enter	enter	∅		∅	On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	k14	1
+enter	enter	enter	∅		∅	On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	k14	1
 p	∅	letter	p	p	∅	Pressed	send=p	standard	full/p	∅	∅		972.0¦0.0¦1080.0¦180.0	symbols	0
 b	∅	letter	ㄖ	ㄖ	∅	Pressed¦On	send=action:zhuyin	standard	zyfull/b	∅	∅		367.0¦432.0¦459.0¦576.0	∅	1
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed¦Selected	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		0.0¦360.0¦1080.0¦540.0	number	3
@@ -3319,7 +3319,7 @@ space	space	space		a11y_key_space	∅	Locked¦Selected	send=sym:space¦swipe-axi
 e	∅	letter	ㄍ	ㄍ	∅	Pressed¦Shifted¦Locked	send=action:zhuyin	standard	zyfull/e	∅	∅		216.0¦144.0¦324.0¦288.0	k14	3
 space	space	space		a11y_key_space	∅	Selected	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦576.0¦702.0¦720.0	symbols	1
 e	∅	letter	e	e	∅	Pressed	send=e	standard	full/e	∅	∅		216.0¦0.0¦324.0¦180.0	k14	2
-enter	enter	enter	∅				send=sym:Return	return	lang	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	3
+enter	enter	enter	∅				send=sym:Return	return	lang	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	3
 lang	lang	letter	∅	a11y_key_switch_language	∅	Shifted	send=lang	standard	fn/lang	∅	∅		810.0¦576.0¦918.0¦720.0	symbols	0
 8	∅	letter	TUV	TUV	∅	Selected	send=8	standard	t9/8	∅	nine¦∅¦¦		410.0¦360.0¦648.0¦540.0	∅	1
 backspace	backspace	function	0	a11y_key_backspace	∅	Shifted¦On¦Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		900.0¦360.0¦1080.0000000000002¦540.0	∅	1
@@ -3355,13 +3355,13 @@ r4c2	∅	letter	ㄈㄌㄝ	ㄈㄌㄝ	∅	Shifted	send=action:page-up	standard	zy9
 symbols	symbols	function	符	符	∅	Shifted¦Selected	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦130.0¦720.0	number	1
 n	∅	letter	ㄙ	ㄙ	∅	On¦Selected	send=action:zhuyin	standard	zyfull/n	∅	∅		459.0¦432.0¦551.0¦576.0	symbols	2
 8	∅	letter	8	8	∅	Pressed¦Shifted	send=sym:KP_8	standard	num/8	∅	∅		410.0¦360.0¦648.0¦540.0	∅	0
-enter	enter	enter	ㄩ	a11y_key_shift	∅	Pressed	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	3
+enter	enter	enter	ㄩ	a11y_key_shift	∅	Pressed	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	3
 back	shift	function	x	返回	∅	Pressed¦On	send=panel-back	return	∅	∅	∅		0.0¦540.0¦162.0¦720.0	k14	2
 -	∅	letter	ㄦ	ㄦ	∅	Locked	send=action:zhuyin	standard	zyfull/-	∅	∅		982.0¦0.0¦1080.0000000000002¦144.0	number	3
 4	∅	letter	4	字	∅	Disabled¦Selected	send=launch:x	standard	∅	∅	∅		324.0¦0.0¦432.0¦720.0	k14	3
 shift	shift	function	∅	a11y_key_shift	∅	Pressed¦Shifted¦Selected	send=caps¦double-tap=caps:lock	standard	fn/shift	∅	∅		0.0¦360.0¦162.0¦540.0	symbols	0
 page-down	∅	function	∅		∅	Selected	send=action:page-down	standard	∅	∅	∅		0.0¦180.0¦1080.0¦360.0	symbols	0
-enter	enter	enter	∅		∅		send=sym:Tab¦double-tap=caps:lock¦preview=on¦swipe-up=lang	return	fn/return	∅	preset¦∅¦¦	Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	k14	0
+enter	enter	enter	∅		∅		send=sym:Tab¦double-tap=caps:lock¦preview=on¦swipe-up=lang	return	fn/return	∅	preset¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	0.0¦540.0¦1080.0¦720.0	k14	0
 m	∅	letter	m	m	∅	Shifted	send=m	standard	∅	∅	none¦∅¦¦		810.0¦480.0¦918.0¦720.0	number	0
 numbers	numbers	function	123	123	∅	Selected	send=layout:Number	standard	fn/numbers	∅	∅		173.0¦540.0¦324.0¦720.0	number	1
 comma	comma	function	,	,	∅		send=,	standard	fn/comma	∅	∅		259.0¦540.0¦367.0¦720.0	k14	1
@@ -3444,7 +3444,7 @@ backspace	backspace	function	∅	a11y_key_backspace	∅	Shifted¦Locked¦On	send
 m	∅	letter	m	m	∅	Pressed	send=m	standard	shift	∅	∅		810.0¦360.0¦918.0¦540.0	∅	3
 r	∅	letter	ㄐ	ㄐ	∅	Disabled	send=action:zhuyin	standard	zyfull/r	∅	∅		324.0¦144.0¦432.0¦288.0	symbols	1
 numbers	numbers	function	123	123	∅		send=layout:Number	standard	fn/numbers	∅	∅		130.0¦540.0¦259.0¦720.0	k14	3
-enter	enter	enter	∅		∅	Pressed¦On¦Disabled	send=sym:Return	return	fn/return	∅	none¦∅¦¦	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	0
+enter	enter	enter	∅		∅	Pressed¦On¦Disabled	send=sym:Return	return	fn/return	∅	none¦∅¦¦	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	symbols	0
 d	∅	letter	ㄎ	ㄎ	∅	Pressed¦Shifted	send=action:zhuyin	standard	zyfull/d	∅	group¦∅¦¦		216.0¦288.0¦324.0¦432.0	∅	1
 5	∅	letter	5	5	∅	On	send=sym:KP_5	standard	num/5	∅	∅		410.0¦180.0¦648.0¦360.0	k14	3
 space	space	space	∅	a11y_key_space	∅	Selected	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		421.0¦540.0¦756.0¦720.0	∅	2
@@ -3493,7 +3493,7 @@ lang	lang	letter	∅	a11y_key_switch_language	∅	Locked	send=lang	standard	fn/l
 3	∅	letter	DEF	DEF	∅	Shifted¦On	send=3	standard	t9/3	∅	nine¦∅¦¦		648.0¦0.0¦886.0¦180.0	∅	3
 r3c5	∅	function	!	!	∅	Locked¦On¦Disabled	send=!¦preview=on	standard	zy9/exclam	∅	∅		929.0¦288.0¦1080.0000000000002¦432.0	number	3
 space	space	function	∅	a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		886.0¦180.0¦1080.0¦360.0	∅	2
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	2
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	number	2
 1	∅	letter	1	1	∅	Pressed	send=sym:KP_1	standard	num/1	∅	∅		173.0¦0.0¦410.0¦180.0	number	0
 t	∅	letter	ㄔ	ㄔ	∅	Locked	send=action:zhuyin	standard	zyfull/t	∅	∅		432.0¦144.0¦540.0¦288.0	k14	0
 m	∅	letter	MS	m	∅	On	send=m	space	luan17/m	∅	∅		900.0¦0.0¦1080.0000000000002¦180.0	number	3
@@ -3522,9 +3522,9 @@ t	∅	letter	t	t	∅	Locked	send=t	standard	full/t	∅	∅	符号§∅§picker:S
 r2c1	∅	letter	AS	a11y_key_lock		Shifted¦On		standard	shift	as	∅		0.0¦180.0¦216.0¦360.0	k14	2
 z	∅	letter	Zh	z	∅	Selected	send=z	standard	luan17/z	∅	∅		360.0¦0.0¦540.0¦180.0	k14	3
 space	space	space		a11y_key_space	∅	Shifted¦On	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦540.0¦702.0¦720.0	∅	0
-enter	enter	enter	∅		∅	Locked¦Disabled	send=keypad:5¦preview=on¦swipe-up=code:U+FF0C¦swipe-axis=both	return	∅	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	1
+enter	enter	enter	∅		∅	Locked¦Disabled	send=keypad:5¦preview=on¦swipe-up=code:U+FF0C¦swipe-axis=both	return	∅	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	k14	1
 space	space	space		a11y_key_space	∅	Locked	send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦576.0¦702.0¦720.0	symbols	2
-enter	∅	enter			∅	Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	1
+enter	∅	enter			∅	Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	1
 r1c3	∅	letter		ㄍㄐㄞ	∅	Selected	send=action:zhuyin	standard	zy9/2	∅	list¦∅¦a§你好¦as-is=true		410.0¦0.0¦670.0¦144.0	∅	1
 r1c2	∅	letter	WE	W E	∅	Disabled		standard	g18/we	we	∅		154.0¦0.0¦309.0¦180.0	symbols	2
 period	∅	function	.		∅	Pressed	send=.	standard	fn/period	∅	∅		648.0¦0.0¦756.0¦720.0	symbols	2
@@ -3556,7 +3556,7 @@ lang	lang	letter	∅	a11y_key_shift	∅		send=lang	standard	fn/lang	pq rs	∅		8
 r2c2	∅	letter	DF	D F	∅			standard	g14/df	df	∅		216.0¦180.0¦432.0¦360.0	number	3
 symbols	symbols	function	符	符	∅	Pressed¦On	send=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦130.0¦720.0	symbols	3
 r4c5	∅	function	~	~	∅	Locked¦Selected	send=~¦preview=on	standard	zy9/tilde	∅	∅		929.0¦432.0¦1080.0000000000002¦576.0	symbols	2
-0	∅	letter	0		∅	Disabled	send=sym:0	standard	∅	∅	∅	Emoji§emoji§picker:	972.0¦0.0¦1080.0¦720.0	k14	0
+0	∅	letter	0		∅	Disabled	send=sym:0	standard	∅	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	972.0¦0.0¦1080.0¦720.0	k14	0
 w	∅	letter	w	w	∅	Selected	send=w	standard	full/w	∅	∅		108.0¦0.0¦216.0¦180.0	∅	1
 h	∅	letter	h	h	∅		send=h	standard	∅	∅	none¦∅¦¦		594.0¦240.0¦702.0¦480.0	number	0
 numbers	numbers	function	123	123	∅	On	send=layout:Number	standard	fn/numbers	∅	∅		130.0¦576.0¦259.0¦720.0	k14	0
@@ -3567,7 +3567,7 @@ r3c1	∅	letter	ZX	Z X	∅	On		standard	g14/zx	zx	list¦∅¦a¦		162.0¦360.0¦
 comma	comma	function	,	,	∅	Pressed¦Selected	send=,	standard	fn/comma	∅	∅		259.0¦540.0¦367.0¦720.0	k14	2
 c	∅	letter	Ch	c	1	On¦Disabled¦Selected	send=c	standard	luan17/c	∅	∅		0.0¦360.0¦180.0¦540.0	k14	1
 lang	lang	letter	∅	a11y_key_switch_language	∅	Pressed¦Shifted¦Locked	send=lang	standard	fn/lang	∅	∅		810.0¦540.0¦918.0¦720.0	k14	2
-enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	1
+enter	enter	enter	∅		∅	Locked	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	1
 z	∅	letter	z	z	∅	Shifted	send=a¦long-press=panel-lock	standard	full/z	∅	∅		162.0¦360.0¦270.0¦540.0	number	3
 p	∅	letter	p	p	∅	Pressed¦Shifted¦Locked¦Selected	send=p	standard	full/p	∅	∅		972.0¦0.0¦1080.0¦180.0	∅	2
 p	∅	letter	p	p	∅		send=p	standard	full/p	∅	∅		972.0¦0.0¦1080.0¦180.0	number	3
@@ -3594,14 +3594,14 @@ r2c5	comma	letter	JK	J K	∅	On		standard	lang	jk	∅		720.0¦180.0¦900.0¦360.
 6	∅	letter	ˊ	ˊ	∅	Locked¦On	send=action:tone-2	standard	zyfull/6	∅	∅		491.0¦0.0¦589.0¦144.0	symbols	0
 period	∅	function	ㄇㄋㄜ	.	∅	Shifted¦Selected	send=.	standard	shift	∅	∅		648.0¦0.0¦756.0¦720.0	∅	1
 8	∅	letter	8	8	∅		send=sym:8	standard	∅	∅	∅		756.0¦0.0¦864.0¦720.0	symbols	0
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	3
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	3
 r3c2	∅	letter	XC	X C	∅			standard	g18/xc	xc	∅		313.0¦360.0¦464.0¦540.0	symbols	0
-enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
+enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	symbols	0
 x	∅	letter	x	x	∅		send=x	standard	full/x	∅	∅		270.0¦360.0¦378.0¦540.0	k14	2
 r1c3	∅	letter	ㄍㄐㄞ	ㄍㄐㄞ	∅		send=action:zhuyin	standard	zy9/2	pq rs	group¦∅¦¦		410.0¦0.0¦670.0¦144.0	k14	3
 backspace	backspace	function	∅	a11y_key_backspace	∅	On¦Selected	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		756.0¦540.0¦918.0¦720.0	number	3
 comma	comma	function	,	,	∅		send=,	standard	∅	∅	list¦∅¦a¦		259.0¦576.0¦367.0¦720.0	k14	3
-enter	enter	enter	∅		∅	On¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	∅	3
+enter	enter	enter	∅		∅	On¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	∅	3
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed¦Locked	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		886.0¦0.0¦1080.0¦180.0	k14	3
 o	∅	letter	o	o	∅	Shifted	send=o	standard	fn/space	∅	∅		864.0¦0.0¦972.0¦180.0	∅	1
 period	period	function	.		∅	Pressed¦Shifted¦Locked	send=sym:Tab¦double-tap=caps:lock¦preview=on¦swipe-up=lang	standard	fn/period	∅	∅		702.0¦540.0¦810.0¦720.0	k14	0
@@ -3613,11 +3613,11 @@ lock	lock	function	∅	a11y_key_panel_lock	∅	On¦Disabled¦Selected	send=panel
 a	∅	letter	a	a	∅	On	send=a	standard	full/a	∅	∅		54.0¦180.0¦162.0¦360.0	∅	3
 emoticon	∅	letter	:-)	:-)	∅		send=picker:Emoticon	standard	∅	∅	∅		270.0¦0.0¦378.0¦720.0	k14	0
 z	∅	letter	乛	a11y_key_stroke_z	∅	Locked¦On¦Disabled	send=action:stroke-z	standard	stroke/5	∅	nine¦∅¦¦		410.0¦180.0¦648.0¦360.0	∅	2
-enter	enter	enter	∅		∅	Shifted¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	0
+enter	enter	enter	∅		∅	Shifted¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	k14	0
 m	∅	letter	∅	m	∅	Disabled¦Selected	send=m	standard	∅	∅	none¦∅¦¦		810.0¦480.0¦918.0¦720.0	number	0
 b	∅	letter	ㄖ	ㄖ	∅	On	send=action:zhuyin	standard	zyfull/b	∅	∅		367.0¦432.0¦459.0¦576.0	∅	2
 back	back	function	返回	返回	∅		send=emoji-search:off	standard	∅	∅	∅		0.0¦480.0¦162.0¦720.0	∅	2
-enter	enter	enter	∅		∅	Shifted¦On	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	1
+enter	enter	enter	∅		∅	Shifted¦On	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	1
 r4c1	∅	function	ˋ	ˋ	∅	Pressed¦Locked¦On¦Selected	preview=off	standard	zy9/tone-4	∅	∅		0.0¦432.0¦151.0¦576.0	number	0
 emoticon	∅	letter	:-)	:-)	∅	Pressed¦Locked¦Selected	send=picker:Emoticon	standard	∅	∅	∅		270.0¦0.0¦378.0¦720.0	k14	0
 z	∅	letter	z	z	∅	Shifted¦Locked¦On¦Disabled	send=z	standard	full/z	∅	∅		162.0¦360.0¦270.0¦540.0	∅	3
@@ -3646,7 +3646,7 @@ q	∅	letter	Q	q	1	On	send=q	standard	luan17/q	∅	∅		180.0¦360.0¦360.0¦540
 enter	enter	enter	∅		∅	Pressed	send=sym:Tab¦double-tap=caps:lock¦preview=on¦swipe-up=lang	return	fn/return	∅	∅		918.0¦0.0¦1080.0¦720.0	∅	0
 backspace	∅	function	∅	a11y_key_backspace	∅		send=sym:BackSpace¦repeat=true	delete	fn/backspace	∅	∅		918.0¦480.0¦1080.0¦720.0	symbols	1
 search	∅	function	AS	a11y_key_emoji_search	∅	Locked	send=sym:Tab¦double-tap=caps:lock¦preview=on¦swipe-up=lang	standard	∅	∅	∅		162.0¦0.0¦270.0¦720.0	symbols	2
-enter	enter	function	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	2
+enter	enter	function	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	∅	2
 comma	comma	function	,	,	∅	Disabled	send=,	standard	fn/comma	∅	∅		259.0¦540.0¦367.0¦720.0	symbols	2
 lang	lang	letter	∅	a11y_key_switch_language	∅	Locked¦Disabled	send=lang	standard	fn/lang	∅	∅		810.0¦540.0¦918.0¦720.0	symbols	3
 0	∅	letter	0	0	∅	Pressed¦Shifted¦Disabled	send=keypad:5¦preview=on¦swipe-up=code:U+FF0C¦swipe-axis=both	standard	num/0	∅	∅		410.0¦540.0¦648.0¦720.0	number	0
@@ -3705,7 +3705,7 @@ z	∅	letter	z	z	∅	Pressed¦Shifted¦Disabled	send=z	standard	stroke/1	∅	non
 5	∅	function	JKL	JKL	∅	Disabled	send=5	standard	lang	∅	nine¦∅¦¦		410.0¦180.0¦648.0¦360.0	∅	2
 n	∅	letter	n	n	∅	On	send=n	standard	full/n	∅	list¦∅¦a¦		702.0¦360.0¦810.0¦540.0	symbols	3
 q	∅	letter	ㄆ	ㄆ	∅	Shifted¦Disabled	send=action:zhuyin	standard	zyfull/q	∅	∅		0.0¦144.0¦108.0¦288.0	k14	0
-enter	enter	enter	∅		∅		send=sym:Return	delete	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	0
+enter	enter	enter	∅		∅		send=sym:Return	delete	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	0
 period	period	function	.	.	∅		send=.	standard	fn/period	∅	∅		702.0¦540.0¦810.0¦720.0	number	1
 emoji	∅	letter	∅	a11y_key_emoji	∅		send=picker:Emoji	standard	∅	∅	∅		270.0¦0.0¦378.0¦720.0	∅	1
 n	∅	letter	n	n	∅	Disabled	send=n	standard	∅	∅	none¦∅¦¦		702.0¦480.0¦810.0¦720.0	symbols	3
@@ -3724,7 +3724,7 @@ b	∅	letter	b	b	∅	Pressed	send=b	standard	shift	∅	none¦∅¦¦		594.0¦480
 q	∅	letter	Q	q	∅	Disabled¦Selected	send=q	standard	luan17/q	∅	∅		180.0¦360.0¦360.0¦540.0	number	1
 r3c3	∅	letter	BN	B N	∅			standard	g14/bn	bn	∅		540.0¦360.0¦729.0¦540.0	k14	3
 r3c2	comma	letter	XC	X C	∅			return	g18/xc	xc	∅		313.0¦360.0¦464.0¦540.0	k14	3
-enter	enter	enter	∅		∅	Pressed¦On¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	3
+enter	enter	enter	∅		∅	Pressed¦On¦Disabled¦Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	number	3
 l	∅	letter	L	l	∅	Locked¦Disabled	send=l	standard	luan17/l	∅	∅		0.0¦180.0¦180.0¦360.0	∅	3
 symbols	symbols	function	符	符	1	On	long-press=picker:¦swipe-up=layout:Symbol	standard	fn/symbols	∅	∅		0.0¦540.0¦130.0¦720.0	number	3
 q	∅	function	q	a11y_Key	∅		send=q	standard	full/q	∅	∅		0.0¦0.0¦108.0¦180.0	∅	2
@@ -3747,7 +3747,7 @@ h	∅	letter	一	a11y_key_stroke_h	∅	Disabled¦Selected	send=action:stroke-h	d
 f	∅	letter	ㄑ	ㄑ	∅	Shifted¦On¦Disabled	send=action:zhuyin	standard	fn/none	∅	∅		324.0¦288.0¦432.0¦432.0	number	0
 backspace	backspace	function	∅	a11y_key_backspace	∅	Disabled	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		900.0¦360.0¦1080.0000000000002¦540.0	number	3
 l	∅	letter	ㄠ	ㄠ	∅		send=action:zhuyin	standard	zyfull/l	∅	∅		864.0¦288.0¦972.0¦432.0	∅	3
-enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	1
+enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	886.0¦540.0¦1080.0¦720.0	k14	1
 search	∅	function	∅	a11y_key_emoji_search	∅	Pressed¦On	send=emoji-search:on	standard	∅	∅	∅		162.0¦0.0¦270.0¦720.0	∅	3
 8	∅	letter	ㄚ	ㄚ	∅	Selected	send=action:zhuyin	standard	zyfull/8	∅	∅		687.0¦0.0¦785.0¦144.0	k14	1
 reset	reset	function	重输	a11y_key_stroke_clear	∅	Pressed¦Selected	send=action:stroke-clear	standard	fn/retype	∅	∅		886.0¦180.0¦1080.0¦360.0	symbols	2
@@ -3865,7 +3865,7 @@ space	space	space		a11y_key_space	∅	Pressed¦Locked	send=sym:space¦swipe-axis
 i	∅	letter	f	i	1		send=i	standard	∅	∅	none¦∅¦¦		756.0¦0.0¦864.0¦240.0	number	3
 numbers	numbers	function	123	123	∅		send=layout:Number	standard	fn/numbers	∅	∅	符号§∅§picker:Symbol¦x§icon§launch:x	130.0¦576.0¦259.0¦720.0	k14	0
 ,	∅	letter	∅	ㄝ	∅		send=action:zhuyin	standard	∅	∅	none¦∅¦¦		643.0¦432.0¦734.0¦576.0	∅	1
-enter	∅	letter			∅	On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	symbols	0
+enter	∅	letter			∅	On¦Disabled	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	symbols	0
 r2c3	∅	letter	∅	G H	∅	Locked¦Selected		standard	g14/gh	gh	∅		432.0¦180.0¦648.0¦360.0	symbols	1
 space	space	space		a11y_key_space	∅		send=sym:space¦swipe-axis=both	space	fn/space	∅	∅		367.0¦576.0¦702.0¦720.0	symbols	0
 backspace	backspace	function	∅	a11y_key_backspace	∅	Locked	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		756.0¦0.0¦918.0¦720.0	symbols	0
@@ -3881,9 +3881,9 @@ z	∅	letter	z	z	∅	Selected	send=z	standard	∅	∅	none¦∅¦¦		162.0¦480.
 backspace	backspace	function	∅	a11y_key_backspace	∅	Pressed	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		886.0¦0.0¦1080.0¦180.0	∅	1
 i	∅	letter	i	i	∅	On¦Disabled	send=i	standard	shift	∅	∅		756.0¦0.0¦864.0¦180.0	k14	0
 backspace	backspace	function	∅	a11y_key_backspace	∅	Shifted	send=sym:BackSpace¦swipe-axis=both¦repeat=true	delete	fn/backspace	∅	∅		918.0¦360.0¦1080.0¦540.0	∅	3
-enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	0
+enter	enter	enter	∅		∅	Shifted	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦540.0¦1080.0¦720.0	∅	0
 u	∅	letter	ㄧ	ㄧ	∅	Disabled	send=action:zhuyin	standard	zyfull/u	∅	∅		648.0¦144.0¦756.0¦288.0	∅	0
-enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	3
+enter	enter	enter	∅		∅	Selected	send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦576.0¦1080.0¦720.0	∅	3
 n	∅	letter	n	n	∅		send=n	standard	full/n	∅	∅		702.0¦360.0¦810.0¦540.0	∅	3
 b	∅	letter	ㄖ	ㄖ	∅	Pressed	send=action:zhuyin	standard	zyfull/b	∅	∅		367.0¦432.0¦459.0¦576.0	k14	1
 b	∅	letter	b	b	∅	Selected	send=b	standard	∅	∅	none¦∅¦¦		594.0¦480.0¦702.0¦720.0	number	0
@@ -3924,7 +3924,7 @@ r2c3	∅	letter	GH	G H	∅			standard	g14/gh	∅	∅		432.0¦180.0¦648.0¦360.0
 lang	lang	letter	∅	a11y_key_switch_language	∅	Disabled	send=lang	standard	fn/lang	∅	∅		810.0¦540.0¦918.0¦720.0	number	0
 comma	comma	function	,	,	∅		send=,	standard	fn/comma	∅	∅		259.0¦576.0¦367.0¦720.0	symbols	2
 c	∅	letter	6	ㄏ	∅		send=action:zhuyin	standard	zyfull/c	∅	group¦∅¦¦		184.0¦432.0¦275.0¦576.0	symbols	0
-enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	number	3
+enter	enter	enter	∅		∅		send=sym:Return	return	fn/return	∅	∅	Newline§enter§newline¦Emoji§emoji§picker:	918.0¦0.0¦1080.0¦720.0	number	3
 0	∅	letter	0	0	∅	Shifted	send=0	standard	fn/zero	∅	∅		886.0¦360.0¦1080.0¦540.0	number	2
 back	back	function	返回	返回	∅	Shifted¦Locked¦Disabled	send=layout:Text¦long-press=panel-lock	standard	∅	∅	∅		173.0¦540.0¦410.0¦720.0	k14	0
 space	lock	space		a11y_key_space	∅	Pressed¦Disabled	send=sym:space¦swipe-axis=both	space	fn/space	∅	group¦∅¦¦		324.0¦540.0¦778.0¦720.0	∅	0

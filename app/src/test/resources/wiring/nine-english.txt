@@ -9,7 +9,7 @@
 8: shortcut=t9/8 bothWays=false actions=[press HostKeyAction(act=8, code=9, states=KeyStates(states=536870912))] popups=[bubble tuv] sound=Standard space=false backspace=false enabled=true
 9: shortcut=t9/9 bothWays=false actions=[press HostKeyAction(act=9, code=10, states=KeyStates(states=536870912))] popups=[bubble wxyz] sound=Standard space=false backspace=false enabled=true
 backspace: shortcut=backspace bothWays=true actions=[press SymAction(sym=0xff08, states=KeyStates(states=536870912)), repeat SymAction(sym=0xff08, states=KeyStates(states=536870912))] popups=[] sound=Delete space=false backspace=true enabled=true
-enter: shortcut=return bothWays=false actions=[press SymAction(sym=0xff0d, states=KeyStates(states=536870912))] popups=[menu [Emoji ic_baseline_tag_faces_24 PickerSwitchAction(key=null)]] sound=Return space=false backspace=false enabled=true
+enter: shortcut=return bothWays=false actions=[press SymAction(sym=0xff0d, states=KeyStates(states=536870912))] popups=[menu [Newline ic_baseline_keyboard_return_24 NewlineAction, Emoji ic_baseline_tag_faces_24 PickerSwitchAction(key=null)]] sound=Return space=false backspace=false enabled=true
 lang: shortcut=lang bothWays=false actions=[long ShowInputMethodPickerAction, press LangSwitchAction] popups=[] sound=Standard space=false backspace=false enabled=true
 numbers: shortcut=numbers bothWays=false actions=[long UnicodeAction, press LayoutSwitchAction(act=Number)] popups=[] sound=Standard space=false backspace=false enabled=true
 shift: shortcut=shift bothWays=false actions=[double CapsAction(lock=true), long CapsAction(lock=true), press CapsAction(lock=false)] popups=[] sound=Standard space=false backspace=false enabled=true

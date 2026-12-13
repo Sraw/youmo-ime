@@ -261,5 +261,5 @@ enter left: [] field hello wo|8,8
 enter right: [] field hello wo|8,8
 enter nudged: [sendKey(sym=65293, states=536870912, code=0, up=false)] field hello wo|8,8
 enter long press: []
-enter long press: [] field hello wo|8,8
+enter long press: [sendKey(sym=65293, states=536870912, code=0, up=false)] field hello wo|8,8
 backspace held: [sendKey(sym=65288, states=536870912, code=0, up=false)]

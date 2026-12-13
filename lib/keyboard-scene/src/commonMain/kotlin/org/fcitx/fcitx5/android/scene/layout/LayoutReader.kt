@@ -425,7 +425,7 @@ object LayoutReader {
 
     val WORDS = listOf(
         "lang", "ime-picker", "quickphrase", "unicode", "panel-back", "panel-lock", "space-long-press", "begin-selection-swipe",
-        "delete-selection", "move-selection", "lookup",
+        "delete-selection", "move-selection", "lookup", "newline",
     )
 
     /** A half of a surrogate pair is no character to send. */

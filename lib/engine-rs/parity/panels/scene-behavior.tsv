@@ -1,6 +1,6 @@
 r2c1	null	Keypad 5	null	false	Code 65292	null	5¦	null		FUNCTION	LETTER	true	zy9/tone-2	true
 e	null	Placeholder zhuyin	null	false	null	null	ㄍ¦	null		LETTER	LETTER	false	zyfull/e	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r4c1	null	Placeholder tone-4	null	false	null	null	ˋ¦	null		FUNCTION	LETTER	false	zy9/tone-4	true
 f	null	Code 128512	null	true	null	null	ㄑ¦	null		LETTER	LETTER	false	zyfull/f	true
 r3c3	null	Group bn	null	false	null	null	BN¦	Letters bn		LETTER	LETTER	false	g14/bn	true
@@ -68,7 +68,7 @@ r4c3	null	Placeholder zhuyin	null	false	null	null	ㄖㄥㄩ¦	Composed group		BA
 y	null	Placeholder zhuyin	null	false	null	null	ㄗ¦	null		LETTER	LETTER	false	zyfull/y	true
 7	null	Code 128512	null	true	null	null	7¦	null		BACKSPACE	BACKSPACE	false	num/7	true
 r3c1	null	Group z	null	false	null	null	Z¦	Letters z		LETTER	LETTER	false	g18/z	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 backspace	comma	Key a	null	false	null	null	a¦	Preset a true		BACKSPACE	BACKSPACE	false	fn/backspace	true
 enter	enter	Sym Return	null	false	null	null	null	null		ENTER	ENTER	false	fn/return	false
@@ -77,9 +77,9 @@ b	null	Key b	null	false	null	null	b¦null	null		LETTER	LETTER	false	null	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null	符号 null Picker Symbol¦x icon null	BACKSPACE	BACKSPACE	true	fn/backspace	false
 m	null	Key m	null	false	null	null	m¦null	null		LETTER	LETTER	false	null	true
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	LETTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	LETTER	false	fn/return	false
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/numbers	false
-enter	lock	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	lock	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 p	null	Placeholder zhuyin	null	false	null	null	ㄣ¦	null		LETTER	LETTER	false	zyfull/p	true
 emoticon	null	Picker Emoticon	null	false	null	null	null	null		LETTER	LETTER	false	null	false
 j	null	Key j	null	false	null	null	null	null		ENTER	LETTER	false	luan17/j	false
@@ -124,7 +124,7 @@ v	null	Key v	null	false	null	null	v¦	Preset v true		LETTER	LETTER	false	full/v	
 c	null	null	null	false	null	null	c¦null	null		LETTER	LETTER	false	null	true
 d	null	Placeholder zhuyin	null	false	null	null	ㄎ¦	null		LETTER	LETTER	false	zyfull/d	true
 lang	lang	Key a	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
-enter	enter	Sym Return	null	false	null	null	null	Preset . false	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	Preset . false	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 s	null	Key s	null	false	null	null	s¦null	null		LETTER	LETTER	false	null	true
 r1c2	null	Group er	null	false	null	null	ER¦	Letters er	符号 null Picker Symbol¦x icon null	ENTER	ENTER	false	g14/er	true
 r2c6	null	Group l;	null	false	null	null	null	Letters l;		LETTER	LETTER	false	g18/l	false
@@ -229,7 +229,7 @@ r2c5	lang	Group pqrs	null	false	null	null	L¦	Letters pqrs		LETTER	LETTER	false	
 g	null	Key g	null	false	null	null	g¦	Preset g true		LETTER	LETTER	false	full/g	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null	符号 null Picker Symbol¦x icon null	SPACE	SPACE	true	fn/space	false
 1	null	Sym 1	null	false	null	null	1¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 k	comma	Key k	null	false	null	null	k¦	Preset k true		LETTER	LETTER	false	full/k	true
 m	null	Placeholder zhuyin	null	false	null	null	ㄩ¦	null		LETTER	LETTER	false	zyfull/m	true
 3	null	Sym 3	null	false	null	null	3¦null	null		LETTER	LETTER	false	null	true
@@ -242,9 +242,9 @@ r	null	Placeholder zhuyin	null	false	null	null	ㄐ¦	null		LETTER	LETTER	false	z
 r3c3	null	Placeholder zhuyin	null	false	null	null	ㄏㄒㄠㄡ¦	Composed group		LETTER	LETTER	false	zy9/8	true
 e	null	Placeholder zhuyin	null	false	null	null	ㄍ¦	Composed roots		LETTER	LETTER	false	zyfull/e	true
 y	null	Placeholder zhuyin	null	false	null	null	ㄗ¦	null		LETTER	LETTER	false	zyfull/y	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
-enter	enter	Sym Return	null	false	null	null	null	Letters pqrs	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	Letters pqrs	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 3	null	Sym KP_3	null	false	null	null	3¦	null		LETTER	LETTER	false	num/3	true
 q	null	Key q	null	false	null	null	q¦	Preset q true		LETTER	LETTER	false	full/q	true
 5	null	Key 5	null	false	null	null	JKL¦	Composed nine		BACKSPACE	BACKSPACE	false	t9/5	true
@@ -256,7 +256,7 @@ e	null	Key e	null	false	null	null	e¦null	null		LETTER	LETTER	false	null	true
 i	null	Key i	null	false	null	null	i¦null	null		LETTER	LETTER	false	null	true
 r2c3	period	Group gh	null	false	null	null	GH¦	Letters gh		LETTER	LETTER	false	g14/gh	true
 4	null	Key 4	null	false	null	null	GHI¦	Composed nine		LETTER	LETTER	false	t9/4	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	SPACE	SPACE	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	SPACE	SPACE	false	fn/return	false
 7	null	Sym KP_7	null	false	null	null	7¦	null		LETTER	LETTER	false	num/7	true
 s	null	Key s	null	false	null	null	Sh¦	Preset s true		LETTER	LETTER	false	luan17/s	true
 y	null	Placeholder zhuyin	null	false	null	null	ㄗ¦	null		LETTER	LETTER	false	zyfull/y	true
@@ -305,12 +305,12 @@ r2c5	null	Group l	null	false	null	null	L¦	Letters l		LETTER	LETTER	false	g14/l	
 r1c1	null	Group qw	null	false	null	null	QW¦	Letters qw		LETTER	LETTER	false	g14/qw	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 r1c1	null	Group q	null	false	null	null	Q¦	Letters q		LETTER	LETTER	false	g18/q	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 e	null	Key e	null	false	null	null	e¦null	null		LETTER	LETTER	false	null	true
 r	null	Key r	null	false	null	null	r¦	Preset r true	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	full/r	true
 8	null	Placeholder zhuyin	null	false	null	null	null	null		FUNCTION	LETTER	false	zyfull/8	false
 c	null	Key c	null	false	null	null	c¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r1c2	null	Group we	null	false	null	null	WE¦	Letters we		LETTER	LETTER	false	g18/we	true
 c	null	Key c	null	false	null	null	Ch¦	Composed group		LETTER	LETTER	false	luan17/c	true
 back	back	Layout Text	Command space-long-press	false	null	null	null	null		FUNCTION	LETTER	false	fn/space	false
@@ -322,7 +322,7 @@ backspace	backspace	Sym BackSpace	Command ime-picker	true	null	null	null	null		B
 g	null	Key g	null	false	null	null	g¦null	Preset g true		LETTER	LETTER	false	null	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		ENTER	ENTER	true	fn/backspace	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 q	null	Key q	null	false	null	null	q¦null	Preset . false		LETTER	LETTER	false	null	true
 r3c2	null	Group cv	null	false	null	null	CV¦	Letters cv		LETTER	LETTER	false	g14/cv	true
@@ -345,11 +345,11 @@ w	null	Key w	null	false	null	null	WZ¦	Preset w true		LETTER	LETTER	false	luan17
 r4c5	shift	Key ~	null	false	null	null	~¦	Preset ~ true		FUNCTION	LETTER	false	zy9/tilde	true
 9	null	Placeholder zhuyin	null	false	null	null	ㄞ¦	null		LETTER	LETTER	false	zyfull/9	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 5	null	Sym 5	null	false	null	null	5¦null	null		LETTER	LETTER	false	null	true
 =	null	Sym KP_Equal	null	false	null	null	=¦null	null		LETTER	LETTER	false	null	true
 i	null	Key i	null	false	null	null	i¦	Preset i true		LETTER	LETTER	false	full/i	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 f	null	Key f	null	false	null	null	f¦null	null		LETTER	LETTER	false	null	true
 c	null	Key c	null	false	null	null	Ch¦	Preset c true		LETTER	LETTER	false	luan17/c	true
@@ -363,7 +363,7 @@ r2c4	null	Group h	Picker null	false	Layout Symbol	null	H¦	Letters h		LETTER	LET
 r1c1	null	Group q	null	false	null	null	Q¦	Letters q		LETTER	LETTER	false	g18/q	true
 comma	comma	Key ,	null	false	null	null	,¦	Composed nine		FUNCTION	LETTER	false	stroke/8	true
 4	null	Key 4	null	false	null	null	GHI¦	Composed nine		LETTER	LETTER	false	t9/4	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 r3c4	null	Group bn	null	false	null	null	BN¦	Letters bn		ENTER	ENTER	false	stroke/8	true
 c	null	Key c	null	false	null	null	c¦	Preset c true		LETTER	LETTER	false	full/c	true
@@ -418,7 +418,7 @@ comma	null	Key ,	null	false	null	null	,¦	Preset , true		LETTER	LETTER	false	fn/
 e	null	Key e	null	false	null	null	e¦null	null		LETTER	LETTER	false	null	true
 f	null	Placeholder zhuyin	null	false	null	null	ㄑ¦	null		LETTER	LETTER	false	zyfull/f	true
 r3c4	null	Group bn	null	false	null	null	BN¦	Letters bn		LETTER	LETTER	false	g18/bn	true
-enter	enter	Sym Return	null	false	null	null	null	Listed a false	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	Listed a false	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 .	null	Placeholder zhuyin	null	false	null	null	ㄡ¦	null		LETTER	LETTER	false	zyfull/.	true
 x	null	Key x	null	false	null	null	x¦	Preset x true		LETTER	LETTER	false	full/x	true
 r1c5	null	Group u	null	false	null	null	U¦	Letters u		LETTER	LETTER	false	g18/u	true
@@ -454,13 +454,13 @@ r1c3	null	Placeholder zhuyin	null	false	null	null	ㄍㄐㄞ¦null	Composed group
 space	lock	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 v	null	Key v	null	false	null	null	null	null		LETTER	LETTER	false	full/v	false
 l	null	Key l	null	false	null	null	l¦	null		LETTER	LETTER	false	fn/none	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 w	null	null	null	false	null	null	w¦	null		LETTER	LETTER	false	full/w	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 x	null	Key x	null	false	null	null	x¦	Letters pqrs		LETTER	LETTER	false	full/x	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 lang	lang	Sym BackSpace	Command ime-picker	true	null	null	null	null		LETTER	LETTER	true	fn/lang	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 0	null	Key 0	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/zero	false
 r2c2	null	Group sd	null	false	null	null	SD¦	Letters sd		LETTER	LETTER	false	g18/sd	true
 lang	comma	Command lang	Command ime-picker	false	null	null	x¦	null		LETTER	LETTER	false	fn/lang	true
@@ -478,7 +478,7 @@ shift	shift	Caps false	Caps true	false	null	Caps true	null	null		FUNCTION	LETTER
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 n	null	Key n	null	false	null	null	n¦	Preset n true		LETTER	LETTER	false	full/n	true
-enter	comma	Sym Return	null	false	null	null	¦	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/none	true
+enter	comma	Sym Return	null	false	null	null	¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/none	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
 r1c4	null	Group pqrs	null	false	null	null	UI¦	Letters pqrs		LETTER	LETTER	false	g14/ui	true
 z	null	Key z	null	false	null	null	Zh¦	Preset z true		LETTER	LETTER	false	luan17/z	true
@@ -493,7 +493,7 @@ symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUN
 7	null	Sym KP_7	null	false	null	null	7¦	null		LETTER	LETTER	false	num/7	true
 9	null	Keypad 5	null	false	Code 65292	null	9¦，	null		LETTER	LETTER	true	null	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 q	null	Key q	null	false	null	null	q¦null	null		LETTER	LETTER	false	null	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 4	null	Sym 4	null	false	null	null	4¦null	null		LETTER	LETTER	false	null	true
@@ -507,7 +507,7 @@ space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		SPACE	SPACE	false	fn/symbols	false
 1	null	Placeholder zhuyin	Caps true	false	null	null	ㄅ¦	null		LETTER	LETTER	false	shift	true
 u	null	Key u	null	false	null	null	u¦null	null	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
 r2c4	null	Placeholder zhuyin	null	false	null	null	ㄔㄘㄣㄧ¦	Composed group		LETTER	LETTER	false	zy9/6	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
@@ -538,13 +538,13 @@ i	null	Key i	null	false	null	null	i¦null	null		SPACE	SPACE	false	null	true
 u	null	Key u	Command space-long-press	false	null	null	u¦	null		LETTER	LETTER	false	fn/space	true
 t	null	Placeholder zhuyin	null	false	null	null	ㄔ¦	null		LETTER	LETTER	false	zyfull/t	true
 0	null	Placeholder stroke-zero	null	false	null	null	null	null		FUNCTION	LETTER	false	stroke/0	false
-enter	null	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	null	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r3c5	null	Key !	null	false	null	null	!¦	Preset ! true		FUNCTION	LETTER	false	zy9/exclam	true
 l	null	Code 128512	null	true	null	null	L¦	null		LETTER	LETTER	false	num/0	true
 o	null	Key o	null	false	null	null	o¦	Preset o true		LETTER	LETTER	false	full/o	true
 space	comma	Sym space	Command space-long-press	false	null	null	¦	null		SPACE	SPACE	true	fn/space	true
 r	null	Placeholder zhuyin	null	false	null	null	null	null		LETTER	LETTER	false	zyfull/r	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 emoticon	null	Picker Emoticon	null	false	null	null	:-)¦null	null		LETTER	LETTER	false	null	true
 z	null	Key z	null	false	null	null	Zh¦	Preset z true		SPACE	SPACE	false	luan17/z	true
 n	null	Placeholder zhuyin	null	false	null	null	ㄙ¦	null		LETTER	LETTER	false	zyfull/n	true
@@ -568,7 +568,7 @@ numbers	numbers	null	Command unicode	false	null	null	null	null		FUNCTION	LETTER	
 p	null	Key p	null	false	null	null	p¦null	null		LETTER	LETTER	false	null	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 x	null	Key x	null	false	null	null	X¦	Preset x true		LETTER	LETTER	false	luan17/x	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 9	null	Key 9	null	false	null	null	WXYZ¦	Preset . false		LETTER	LETTER	false	t9/9	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 w	null	Key a	Command panel-lock	false	null	null	w¦null	null		LETTER	LETTER	false	null	true
@@ -579,7 +579,7 @@ s	comma	Placeholder zhuyin	null	false	null	null	¦	null		LETTER	LETTER	false	zyf
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 comma	comma	Key ,	null	false	null	null	,¦	Composed nine		FUNCTION	LETTER	false	stroke/8	true
 c	null	Key c	null	false	null	null	c¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r3c1	null	Placeholder tone-3	null	false	null	null	ˇ¦	null		FUNCTION	LETTER	false	zy9/tone-3	true
 6	null	Sym 6	null	false	null	null	6¦null	null		LETTER	LETTER	false	null	true
 0	null	Key 0	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/zero	false
@@ -595,7 +595,7 @@ o	null	Placeholder zhuyin	null	false	null	null	ㄟ¦	null		LETTER	LETTER	false	z
 w	null	Placeholder zhuyin	null	false	null	null	ㄊ¦	null		LETTER	LETTER	false	zyfull/w	true
 j	null	Key j	null	false	null	null	JK¦	Preset j true		LETTER	LETTER	false	luan17/j	true
 w	null	Key w	null	false	null	null	w¦	Preset w true		LETTER	LETTER	false	full/w	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 d	null	Key d	null	false	null	null	d¦	Preset d true		LETTER	LETTER	false	full/d	true
 k	null	Code 128512	null	true	null	null	k¦	null		LETTER	LETTER	false	full/k	true
 w	null	Key w	null	false	null	null	w¦	Preset w true		LETTER	LETTER	false	full/w	true
@@ -616,7 +616,7 @@ h	null	Key h	null	false	null	null	HP¦	Preset h true		LETTER	LETTER	false	luan17
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 7	null	Key 7	null	false	null	null	PQRS¦	Composed nine		LETTER	LETTER	false	t9/7	true
 lang	lang	Code 128512	Command ime-picker	true	null	null	¦	null		LETTER	LETTER	false	lang	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 period	period	Key .	null	false	null	null	.¦	Composed nine		FUNCTION	LETTER	false	stroke/9	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 u	comma	Key u	null	false	null	null	¦	Preset u true		LETTER	LETTER	false	full/u	true
@@ -635,7 +635,7 @@ r1c2	null	Placeholder zhuyin	null	false	null	null	ㄅㄉㄚ¦	Composed group		LE
 r2c3	null	Group fg	null	false	null	null	FG¦	Letters fg		LETTER	LETTER	false	g18/fg	true
 symbols	symbols	Layout Symbol	Caps true	false	null	null	null	null		FUNCTION	LETTER	false	shift	false
 r2c3	null	Group gh	null	false	null	null	null	Letters gh		LETTER	LETTER	false	g14/gh	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r2c4	comma	Placeholder zhuyin	null	false	null	null	ㄔㄘㄣㄧ¦	Composed group		LETTER	LETTER	false	zy9/6	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		SPACE	SPACE	true	fn/backspace	false
 2	null	Sym 2	null	false	null	null	2¦null	null		LETTER	LETTER	false	null	true
@@ -653,10 +653,10 @@ space	space	Sym Tab	Command space-long-press	false	null	Caps true	¦	null		ENTER
 ,	null	Placeholder zhuyin	null	false	null	null	ㄝ¦	null		LETTER	LETTER	false	zyfull/,	true
 2	null	Sym KP_2	null	false	null	null	2¦	null		LETTER	LETTER	false	num/2	true
 w	null	Placeholder zhuyin	null	false	null	null	null	null		LETTER	LETTER	false	zyfull/w	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 w	null	Key w	null	false	null	null	w¦	Preset w true		LETTER	LETTER	false	full/w	true
 u	null	Key u	null	false	null	null	u¦	Preset u true		LETTER	LETTER	false	full/u	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 p	lock	Key p	null	false	null	null	x¦	Preset p true		LETTER	LETTER	false	full/p	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
@@ -675,10 +675,10 @@ comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	
 shift	shift	Caps false	Caps true	false	null	Caps true	null	null		FUNCTION	LETTER	false	fn/shift	false
 6	null	Placeholder tone-2	Command ime-picker	false	null	null	ˊ¦	null		ENTER	ENTER	false	lang	true
 f	null	Key f	null	false	null	null	f¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 q	null	Key q	null	false	null	null	q¦	Preset q true		LETTER	LETTER	false	full/q	true
 y	null	Key y	null	false	null	null	Y¦	Composed roots		LETTER	LETTER	false	luan17/y	true
-enter	enter	Sym Return	Command ime-picker	false	null	null	null	Preset . false	Emoji emoji Picker null	ENTER	ENTER	false	lang	false
+enter	enter	Sym Return	Command ime-picker	false	null	null	null	Preset . false	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	lang	false
 0	null	Key 0	null	false	null	null	0¦	Composed group		LETTER	LETTER	false	fn/zero	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 e	null	Key e	null	false	null	null	e¦null	Listed a 你好 true		LETTER	LETTER	false	null	true
@@ -695,7 +695,7 @@ k	null	Placeholder zhuyin	Caps true	false	null	null	ㄜ¦	null		LETTER	LETTER	fa
 r4c4	null	Placeholder zhuyin-slot	null	false	null	null	null	null		LETTER	LETTER	false	fn/comma	false
 r2c1	null	Placeholder tone-2	null	false	null	null	ˊ¦	null		FUNCTION	LETTER	false	zy9/tone-2	true
 y	null	Key y	null	false	null	null	y¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 3	null	Sym KP_3	null	false	null	null	null	null		FUNCTION	LETTER	false	num/3	false
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/numbers	false
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
@@ -734,7 +734,7 @@ r3c4	null	Group bn	null	false	null	null	BN¦	Letters bn		LETTER	LETTER	false	g18
 0	null	Placeholder stroke-zero	null	false	null	null	null	Letters y		FUNCTION	LETTER	false	stroke/0	false
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 r1c3	null	Placeholder zhuyin	null	false	null	null	ㄍㄐㄞ¦	Letters pqrs		LETTER	LETTER	false	zy9/2	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	SPACE	SPACE	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	SPACE	SPACE	false	fn/return	false
 q	null	Placeholder zhuyin	null	false	null	null	ㄆ¦	null		LETTER	LETTER	false	zyfull/q	true
 w	null	Key w	null	false	null	null	w¦	Preset w true		LETTER	LETTER	false	full/w	true
 r3c2	null	Group xc	null	false	null	null	XC¦	Letters xc		LETTER	LETTER	false	g18/xc	true
@@ -745,7 +745,7 @@ g	null	Placeholder zhuyin	null	false	null	null	ㄕ¦	null		LETTER	LETTER	false	z
 9	null	Placeholder zhuyin	null	false	null	null	ㄞ¦	null		LETTER	LETTER	false	zyfull/9	true
 symbols	symbols	Layout Symbol	Caps true	false	null	null	null	null		FUNCTION	LETTER	false	shift	false
 v	null	Key v	null	false	null	null	v¦	Preset v true		LETTER	LETTER	false	full/v	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 numbers	numbers	Layout Number	Command ime-picker	false	null	null	null	null		BACKSPACE	BACKSPACE	false	lang	false
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
 r3c1	comma	Group pqrs	null	false	null	null	Z¦	Letters pqrs		LETTER	LETTER	false	g18/z	true
@@ -765,7 +765,7 @@ r1c3	null	Group ty	null	false	null	null	TY¦	Letters ty		LETTER	LETTER	false	g14
 e	null	Placeholder zhuyin	null	false	null	null	ㄍ¦	null		LETTER	LETTER	false	zyfull/e	true
 6	null	Sym 6	null	false	null	null	6¦null	Letters pqrs	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	null	true
 7	null	Sym 7	null	false	null	null	7¦null	null		LETTER	LETTER	false	null	true
-lang	lang	null	Command ime-picker	false	null	null	null	null	Emoji emoji Picker null	FUNCTION	LETTER	false	fn/lang	false
+lang	lang	null	Command ime-picker	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	FUNCTION	LETTER	false	fn/lang	false
 h	null	Placeholder stroke-h	null	false	null	null	一¦	Composed nine		ENTER	ENTER	false	stroke/1	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 z	null	Key z	null	false	null	null	Zh¦	Preset z true		LETTER	LETTER	false	luan17/z	true
@@ -832,7 +832,7 @@ g	null	Key g	null	false	null	null	G¦	Preset g true		LETTER	LETTER	false	luan17/
 back	back	Command panel-back	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 1	null	Sym KP_1	null	false	null	null	null	null		LETTER	LETTER	false	num/1	false
-enter	enter	Sym Return	null	false	null	null	null	Listed a false	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	Listed a false	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 z	null	Placeholder zhuyin	null	false	null	null	ㄈ¦	null		LETTER	LETTER	false	zyfull/z	true
 r1c4	null	Placeholder zhuyin	null	false	null	null	ㄓㄗㄢㄦ¦null	Composed group		LETTER	LETTER	false	null	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
@@ -848,23 +848,23 @@ comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	
 q	null	Key q	null	false	null	null	q¦	Preset q true		LETTER	LETTER	false	full/q	true
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 q	shift	Key q	null	false	null	null	q¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 j	null	Key a	Command panel-lock	false	null	null	j¦	Composed roots		LETTER	LETTER	false	full/j	true
 -	null	Placeholder zhuyin	null	false	null	null	GH¦	Composed roots		LETTER	LETTER	false	zyfull/-	true
 3	null	Key 3	null	false	null	null	DEF¦	Composed nine		LETTER	LETTER	false	t9/3	true
 lang	lang	Command lang	null	false	null	null	null	null		LETTER	LETTER	false	null	false
 r3c1	null	Placeholder tone-3	null	false	null	null	ˇ¦	null		BACKSPACE	BACKSPACE	false	zy9/tone-3	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 space	space	Sym space	null	false	null	null	null	Listed a false		SPACE	SPACE	true	null	false
 r3c3	null	Placeholder zhuyin	null	false	null	null	ㄏㄒㄠㄡ¦	Composed group		LETTER	LETTER	false	zy9/8	true
-enter	enter	Commit .com	null	false	Keypad 7	null	.com¦7	null	Emoji emoji Picker null	ENTER	LETTER	false	null	true
+enter	enter	Commit .com	null	false	Keypad 7	null	.com¦7	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	LETTER	false	null	true
 g	null	Key g	null	false	null	null	g¦	Preset g true		LETTER	LETTER	false	full/g	true
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 r	null	Key r	null	false	null	null	r¦null	null		LETTER	LETTER	false	null	true
 9	null	Sym 9	Caps true	false	null	null	9¦	null		LETTER	LETTER	false	shift	true
 space	null	Sym space	Command space-long-press	false	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/space	false
 symbols	symbols	null	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/none	false
-enter	enter	Keypad 5	null	false	null	null	5¦	null	Emoji emoji Picker null	ENTER	ENTER	true	fn/return	true
+enter	enter	Keypad 5	null	false	null	null	5¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	true	fn/return	true
 emoji	null	Picker Emoji	null	false	null	null	null	null		LETTER	LETTER	false	null	false
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 r1c3	null	null	Picker null	false	Layout Symbol	null	ㄍㄐㄞ¦	Composed roots		LETTER	LETTER	false	zy9/2	true
@@ -877,7 +877,7 @@ w	null	Key w	null	false	null	null	WZ¦	Preset w true		LETTER	LETTER	false	luan17
 r3c3	null	Placeholder zhuyin	null	false	null	null	ㄏㄒㄠㄡ¦	Composed group		LETTER	LETTER	false	zy9/8	true
 9	shift	Placeholder zhuyin	null	false	null	null	ㄞ¦null	Letters pqrs		LETTER	LETTER	false	null	true
 d	null	Placeholder zhuyin	null	false	null	null	ㄎ¦	null		SPACE	SPACE	false	zyfull/d	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 8	null	Key 8	null	false	null	null	TUV¦	Composed nine		LETTER	LETTER	false	t9/8	true
 search	lock	EmojiSearch true	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 lang	lang	null	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
@@ -906,7 +906,7 @@ r2c5	null	Key ?	null	false	null	null	?¦null	Preset ? true		SPACE	SPACE	false	nu
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 shift	shift	Caps false	Caps true	false	null	Caps true	null	null	符号 null Picker Symbol¦x icon null	FUNCTION	LETTER	false	fn/shift	false
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 n	null	Placeholder stroke-n	null	false	null	null	丶¦	Composed nine		LETTER	LETTER	false	stroke/4	true
 l	null	Key l	null	false	null	null	l¦	Preset l true		LETTER	LETTER	false	full/l	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
@@ -989,11 +989,11 @@ numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTIO
 r1c6	null	Group io	null	false	null	null	IO¦	Letters io		LETTER	LETTER	false	g18/io	true
 k	null	Placeholder zhuyin	null	false	null	null	ㄜ¦	null		LETTER	LETTER	false	zyfull/k	true
 enter	enter	Sym Return	null	false	null	null	null	null		ENTER	ENTER	false	fn/return	false
-enter	enter	Key a	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Key a	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r4c2	null	Placeholder zhuyin	null	false	null	null	ㄈㄌㄝ¦	Composed group		LETTER	LETTER	false	zy9/10	true
 period	null	Key .	null	false	null	null	null	null	符号 null Picker Symbol¦x icon null	FUNCTION	LETTER	false	fn/period	false
 0	null	Key 0	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/zero	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 y	null	Code 128512	null	true	null	null	y¦null	null		ENTER	ENTER	false	null	true
 i	null	Key i	null	false	null	null	i¦null	null		LETTER	LETTER	false	null	true
 any	null	Placeholder stroke-any	null	false	null	null	*¦	Composed nine		LETTER	LETTER	false	stroke/6	true
@@ -1032,7 +1032,7 @@ n	null	null	Picker null	false	Layout Symbol	null	n¦null	null		LETTER	LETTER	fal
 p	null	Key p	null	false	null	null	p¦	Preset p true		LETTER	LETTER	false	full/p	true
 q	lock	Key q	null	false	null	null	Q¦	Preset q true		LETTER	LETTER	false	luan17/q	true
 reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	num/5	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r1c7	null	Group p	null	false	null	null	P¦	Letters p		LETTER	LETTER	false	g18/p	true
 r2c2	null	Sym KP_1	null	false	null	null	DF¦	Letters df		LETTER	LETTER	false	g14/qw	true
 4	null	Placeholder tone-4	null	false	null	null	ˋ¦	null		LETTER	LETTER	false	zyfull/4	true
@@ -1044,7 +1044,7 @@ j	null	Key j	null	false	null	null	j¦	Preset j true		LETTER	LETTER	false	full/j	
 s	null	Placeholder stroke-s	null	false	null	null	丨¦	Composed nine		LETTER	LETTER	false	stroke/2	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 9	null	Sym 9	null	false	null	null	9¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 n	null	Key n	null	false	null	null	n¦	Preset n true		LETTER	LETTER	false	full/n	true
 7	null	Sym 7	null	false	null	null	7¦null	null		ENTER	ENTER	false	null	true
 r	null	Key r	null	false	null	null	r¦null	null		LETTER	LETTER	false	null	true
@@ -1052,7 +1052,7 @@ j	null	Key j	null	false	null	null	j¦	Preset j true		LETTER	LETTER	false	full/j	
 9	null	Sym 9	null	false	null	null	9¦null	null		LETTER	LETTER	false	null	true
 j	null	Key j	null	false	null	null	JK¦	Preset j true		LETTER	LETTER	false	luan17/j	true
 q	null	Code 128512	null	true	null	null	ㄆ¦	null		LETTER	LETTER	false	zyfull/q	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 y	null	Key y	null	false	null	null	Y¦	Preset y true		LETTER	LETTER	false	luan17/y	true
 b	null	Key b	null	false	null	null	B¦	Preset b true		LETTER	LETTER	false	luan17/b	true
 d	null	Placeholder zhuyin	Command space-long-press	false	null	null	ㄎ¦	null		LETTER	LETTER	false	fn/space	true
@@ -1066,7 +1066,7 @@ f	null	Placeholder zhuyin	null	false	null	null	ㄑ¦	null		LETTER	LETTER	false	z
 n	null	Key n	null	false	null	null	NR¦	Preset n true		LETTER	LETTER	false	luan17/n	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 d	null	Key d	null	false	null	null	d¦null	Composed roots		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	Command ime-picker	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	lang	false
+enter	enter	Sym Return	Command ime-picker	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	lang	false
 r3c3	null	Group v	null	false	null	null	V¦	Letters v		LETTER	LETTER	false	g18/v	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 v	null	Key v	null	false	null	null	null	null		LETTER	LETTER	false	null	false
@@ -1076,7 +1076,7 @@ r3c1	null	Placeholder tone-3	null	false	null	null	ˇ¦	null		FUNCTION	LETTER	fal
 r2c5	null	Group l	Command ime-picker	false	null	null	L¦	Letters l		LETTER	LETTER	false	lang	true
 u	null	Key u	null	false	null	null	u¦	Preset u true		BACKSPACE	BACKSPACE	false	full/u	true
 r3c3	null	Placeholder zhuyin	null	false	null	null	ㄏㄒㄠㄡ¦	Composed group		LETTER	LETTER	false	zy9/8	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 5	null	Sym 5	null	false	null	null	5¦null	null		LETTER	LETTER	false	null	true
 lang	lang	Commit .com	Command ime-picker	false	null	null	¦	Letters pqrs		BACKSPACE	BACKSPACE	false	fn/lang	true
 search	null	EmojiSearch true	null	false	null	null	null	Listed a false		FUNCTION	LETTER	false	null	false
@@ -1085,7 +1085,7 @@ r3c4	null	Group bn	null	false	null	null	BN¦	Letters bn		LETTER	LETTER	false	g18
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 i	null	Key i	null	false	null	null	i¦null	null		LETTER	LETTER	false	null	true
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r3c4	null	Group bn	null	false	null	null	BN¦	Letters bn		LETTER	LETTER	false	g18/bn	true
 x	null	Key x	null	false	null	null	x¦null	null		LETTER	LETTER	false	null	true
 e	null	Key e	null	false	null	null	e¦null	null		LETTER	LETTER	false	null	true
@@ -1102,14 +1102,14 @@ x	null	Placeholder zhuyin	null	false	null	null	ㄌ¦	null		LETTER	LETTER	false	z
 j	null	Placeholder zhuyin	null	false	null	null	ㄨ¦	null		LETTER	LETTER	false	zyfull/j	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 period	period	Sym Tab	null	false	null	Caps true	x¦	null		FUNCTION	LETTER	false	fn/period	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 h	null	Keypad 5	null	false	Code 65292	null	h¦，	null		LETTER	LETTER	true	null	true
 numbers	backspace	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 o	null	Key o	null	false	null	null	o¦null	null		LETTER	LETTER	false	null	true
 d	null	Key d	null	false	null	null	d¦null	null		LETTER	LETTER	false	null	true
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 6	null	Sym 6	null	false	null	null	6¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	SPACE	SPACE	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	SPACE	SPACE	false	fn/return	false
 comma	comma	Key ,	null	false	null	null	,¦	Composed nine		FUNCTION	LETTER	false	stroke/8	true
 enter	enter	Sym Return	null	false	null	null	null	null		ENTER	ENTER	false	fn/return	false
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
@@ -1133,10 +1133,10 @@ space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	
 0	null	Key 0	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/zero	false
 z	null	Placeholder stroke-z	null	false	null	null	乛¦	Composed nine	符号 null Picker Symbol¦x icon null	ENTER	ENTER	false	stroke/5	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
 2	null	Sym KP_2	null	false	null	null	2¦	null		LETTER	LETTER	false	num/2	true
 l	null	Key l	null	false	null	null	l¦	Preset l true		LETTER	LETTER	false	full/l	true
@@ -1178,7 +1178,7 @@ lang	lang	Keypad 5	Command ime-picker	false	null	null	¦	null		LETTER	LETTER	tru
 r1c6	null	Group pqrs	null	false	null	null	IO¦	Letters pqrs		LETTER	LETTER	false	g18/io	true
 backspace	shift	Sym BackSpace	null	true	null	null	null	Letters pqrs		BACKSPACE	BACKSPACE	true	fn/backspace	false
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	null	false
-enter	enter	Sym BackSpace	null	true	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	true	fn/return	false
+enter	enter	Sym BackSpace	null	true	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	true	fn/return	false
 r2c5	null	Group l	null	false	null	null	L¦	Letters l		LETTER	LETTER	false	g14/l	true
 page-up	null	Placeholder page-up	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 z	null	Key z	null	false	null	null	x¦	Preset z true		LETTER	LETTER	false	full/z	true
@@ -1224,7 +1224,7 @@ h	null	Placeholder zhuyin	null	false	null	null	ㄘ¦	null		LETTER	LETTER	false	z
 space	space	null	Command space-long-press	false	null	null	null	null		SPACE	SPACE	false	fn/space	false
 h	null	Placeholder stroke-h	null	false	null	null	一¦	Composed nine		LETTER	LETTER	false	stroke/1	true
 p	null	null	Picker null	false	Layout Symbol	null	p¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 3	null	Key a	Command panel-lock	false	null	null	x¦	Preset a true		SPACE	SPACE	false	zyfull/3	true
 shift	shift	Caps false	Caps true	false	null	Caps true	null	null		FUNCTION	LETTER	false	fn/shift	false
@@ -1232,7 +1232,7 @@ j	null	Placeholder zhuyin	null	false	null	null	ㄨ¦	Letters pqrs		LETTER	LETTER
 back	back	Layout Text	null	false	null	null	null	null		ENTER	ENTER	false	null	false
 7	null	Placeholder tone-5	null	false	null	null	˙¦	null		LETTER	LETTER	false	zyfull/7	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
-enter	enter	Sym Tab	null	false	null	Caps true	¦	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
+enter	enter	Sym Tab	null	false	null	Caps true	¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
 r3c3	null	Group v	null	false	null	null	V¦	Letters v		LETTER	LETTER	false	g18/v	true
 period	shift	Key .	null	false	null	null	null	Letters pqrs		FUNCTION	LETTER	false	fn/period	false
 r2c3	null	Group gh	null	false	null	null	GH¦	Letters gh		LETTER	LETTER	false	g14/gh	true
@@ -1298,18 +1298,18 @@ r1c6	null	Group io	null	false	null	null	IO¦	Letters io		LETTER	LETTER	false	g18
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 v	null	Group pqrs	null	false	null	null	null	Letters pqrs		LETTER	LETTER	false	zyfull/v	false
 e	null	Key e	null	false	null	null	e¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 0	null	Keypad 5	null	false	Code 65292	null	0¦，	null		LETTER	LETTER	true	null	true
 0	null	Sym KP_0	null	false	null	null	0¦	null		LETTER	LETTER	false	num/0	true
 r2c1	null	Group a	null	false	null	null	A¦	Letters a		LETTER	LETTER	false	g18/a	true
 n	null	Key a	Command panel-lock	false	null	null	NR¦	Preset a true		SPACE	SPACE	false	luan17/n	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r1c2	null	Group we	null	false	null	null	WE¦	Letters we		LETTER	LETTER	false	g18/we	true
 j	null	Keypad 5	null	false	Code 65292	null	j¦	null		LETTER	LETTER	true	full/j	true
 y	null	Key y	null	false	null	null	null	null		LETTER	LETTER	false	full/y	false
 3	null	Sym 3	null	false	null	null	3¦null	null		LETTER	LETTER	false	null	true
 l	null	Placeholder zhuyin	null	false	null	null	ㄠ¦	null		LETTER	LETTER	false	zyfull/l	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 shift	shift	Caps false	Caps true	false	null	Caps true	null	null		FUNCTION	LETTER	false	fn/shift	false
 6	null	Key 6	null	false	null	null	MNO¦	Composed nine		LETTER	LETTER	false	t9/6	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
@@ -1353,7 +1353,7 @@ j	null	Key j	null	false	null	null	j¦	Preset j true		LETTER	LETTER	false	full/j	
 v	null	Key v	null	false	null	null	v¦	Preset v true		LETTER	LETTER	false	full/v	true
 v	null	Key v	null	false	null	null	v¦null	null		LETTER	LETTER	false	null	true
 v	null	Placeholder zhuyin	null	false	null	null	ㄒ¦	null		LETTER	LETTER	false	zyfull/v	true
-enter	null	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/none	false
+enter	null	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/none	false
 y	null	Key y	null	false	null	null	Y¦	Preset y true		LETTER	LETTER	false	luan17/y	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 n	null	Key n	null	false	null	null	n¦	Preset n true		LETTER	LETTER	false	full/n	true
@@ -1410,7 +1410,7 @@ space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 l	null	Key l	null	false	null	null	l¦	Preset l true		LETTER	LETTER	false	full/l	true
 r2c3	null	Placeholder zhuyin	null	false	null	null	ㄎㄑㄟ¦	Composed group		LETTER	LETTER	false	zy9/5	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 j	null	Sym Tab	null	false	Command lang	Caps true	ㄨ¦	null		SPACE	SPACE	false	zyfull/j	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 comma	comma	Key ,	null	false	null	null	,¦	Composed nine		FUNCTION	LETTER	false	stroke/8	true
@@ -1426,7 +1426,7 @@ n	lock	Placeholder stroke-n	null	false	null	null	丶¦	Composed nine		LETTER	LET
 o	null	Placeholder zhuyin	null	false	null	null	ㄟ¦	null		LETTER	LETTER	false	zyfull/o	true
 c	null	Key c	null	false	null	null	Ch¦	Preset c true		LETTER	LETTER	false	luan17/c	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 z	null	Key z	null	false	null	null	Zh¦	Preset z true		LETTER	LETTER	false	luan17/z	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 reset	reset	Placeholder stroke-clear	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
@@ -1445,9 +1445,9 @@ period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	fals
 period	null	Key .	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/period	false
 j	null	Key j	null	false	null	null	j¦	Preset j true		LETTER	LETTER	false	full/j	true
 r3c5	null	Group m	null	false	null	null	M¦	Letters m		LETTER	LETTER	false	g18/m	true
-enter	enter	Sym Tab	null	false	null	Caps true	¦	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
+enter	enter	Sym Tab	null	false	null	Caps true	¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
 numbers	lock	Layout Number	Command unicode	false	null	null	null	Listed a 你好 true		FUNCTION	LETTER	false	fn/numbers	false
-enter	enter	Commit .com	null	false	null	null	¦	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
+enter	enter	Commit .com	null	false	null	null	¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
 lang	lang	Command lang	null	false	null	null	null	null		LETTER	LETTER	false	null	false
 h	null	Key h	null	false	null	null	HP¦	Preset h true		LETTER	LETTER	false	luan17/h	true
 q	null	Key q	null	false	null	null	Q¦	Preset q true		LETTER	LETTER	false	luan17/q	true
@@ -1456,7 +1456,7 @@ r2c4	null	Group h	null	false	null	null	H¦	Letters h		ENTER	ENTER	false	g18/h	tr
 r1c4	null	Group y	null	false	null	null	Y¦	Letters y		LETTER	LETTER	false	g18/y	true
 b	null	Key b	null	false	null	null	b¦null	null		LETTER	LETTER	false	null	true
 6	null	Placeholder tone-2	null	false	null	null	ˊ¦	null		LETTER	LETTER	false	zyfull/6	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 l	null	Code 128512	null	true	null	null	L¦	null		LETTER	LETTER	false	luan17/l	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 6	shift	Sym 6	null	false	null	null	null	null		ENTER	LETTER	false	null	false
@@ -1494,12 +1494,12 @@ l	null	Key l	null	false	null	null	ㄨ¦	Preset l true		LETTER	LETTER	false	full/
 e	null	Placeholder zhuyin	null	false	null	null	null	Composed roots		LETTER	LETTER	false	zyfull/e	false
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 any	null	Placeholder stroke-any	null	false	null	null	*¦	Composed nine		LETTER	LETTER	false	stroke/6	true
-i	null	null	null	false	null	null	null	null	Emoji emoji Picker null	LETTER	LETTER	false	zyfull/i	false
+i	null	null	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	LETTER	LETTER	false	zyfull/i	false
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 i	null	Placeholder zhuyin	null	false	null	null	ㄛ¦	null		LETTER	LETTER	false	zyfull/i	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
 o	null	Key o	null	false	null	null	o¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 4	null	Placeholder tone-4	null	false	null	null	ˋ¦	null		LETTER	LETTER	false	zyfull/4	true
 0	null	Key 0	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/zero	false
 v	null	Key v	null	false	null	null	v¦null	null		LETTER	LETTER	false	null	true
@@ -1532,7 +1532,7 @@ u	null	Code 128512	null	true	null	null	x¦	null		LETTER	LETTER	false	zyfull/u	tr
 x	null	Key x	null	false	null	null	x¦null	null		LETTER	LETTER	false	null	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		ENTER	LETTER	false	fn/comma	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 4	null	Sym KP_4	null	false	null	null	4¦	null		LETTER	LETTER	false	num/4	true
 any	null	Placeholder stroke-any	null	false	null	null	*¦	Composed nine		LETTER	LETTER	false	stroke/6	true
 6	null	Sym KP_6	null	false	null	null	6¦	null		LETTER	LETTER	false	num/6	true
@@ -1548,7 +1548,7 @@ period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	fals
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 r2c5	null	Key ?	null	false	null	null	?¦	Preset . false		FUNCTION	LETTER	false	zy9/question	true
 y	null	null	null	false	null	null	ㄗ¦	null		LETTER	LETTER	false	g14/qw	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 x	null	Key x	null	false	null	null	x¦null	null		LETTER	LETTER	false	null	true
 space	space	Sym space	Command ime-picker	false	null	null	null	null		SPACE	SPACE	true	lang	false
 r2c4	null	Group jk	Command ime-picker	false	null	null	x¦	Letters jk		LETTER	LETTER	false	lang	true
@@ -1563,7 +1563,7 @@ r2c3	null	Group fg	null	false	null	null	FG¦	Letters fg		LETTER	LETTER	false	g18
 -	null	Placeholder zhuyin	null	false	null	null	ㄦ¦	null		LETTER	LETTER	false	zyfull/-	true
 r2c2	null	Placeholder zhuyin	null	false	null	null	null	Composed group	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	zy9/4	false
 4	null	Placeholder tone-4	null	false	null	null	ˋ¦	Letters pqrs		LETTER	LETTER	false	zyfull/4	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r	null	Key r	null	false	null	null	r¦	Preset r true		LETTER	LETTER	false	full/r	true
 a	null	Key a	null	false	null	null	a¦	Preset a true		LETTER	LETTER	false	full/a	true
 m	null	Placeholder zhuyin	null	false	null	null	ㄩ¦null	Preset . false		LETTER	LETTER	false	null	true
@@ -1596,7 +1596,7 @@ m	null	Key m	null	false	null	null	m¦	Preset m true		LETTER	LETTER	false	full/m	
 2	null	Placeholder zhuyin	null	false	null	null	ㄉ¦	null	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	zyfull/2	true
 k	null	Key k	null	false	null	null	k¦null	null		LETTER	LETTER	false	null	true
 s	null	Key s	null	false	null	null	s¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 back	back	Layout Text	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 g	null	Key g	null	false	null	null	g¦	Preset g true		LETTER	LETTER	false	full/g	true
 r3c5	null	Group m	null	false	null	null	M¦	Letters m		LETTER	LETTER	false	g18/m	true
@@ -1653,7 +1653,7 @@ u	null	Key u	null	false	null	null	u¦null	null		LETTER	LETTER	false	null	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
 period	null	Key .	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/period	false
 r2c1	null	Group a	null	false	null	null	null	Letters a	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	g18/a	false
-r3c1	lock	Group zx	null	false	null	null	ZX¦	Letters zx	Emoji emoji Picker null	LETTER	LETTER	false	g14/zx	true
+r3c1	lock	Group zx	null	false	null	null	ZX¦	Letters zx	Newline enter Command newline¦Emoji emoji Picker null	LETTER	LETTER	false	g14/zx	true
 c	null	Keypad 5	null	false	Code 65292	null	ㄏ¦	null		LETTER	LETTER	true	zyfull/c	true
 r4c2	null	Placeholder zhuyin	null	false	null	null	ㄈㄌㄝ¦	Composed group		LETTER	LETTER	false	zy9/10	true
 apostrophe	apostrophe	Key '	null	false	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/separator	false
@@ -1677,7 +1677,7 @@ r1c4	null	Placeholder zhuyin	null	false	null	null	ㄓㄗㄢㄦ¦	Composed group	
 r1c6	null	Group io	null	false	null	null	IO¦	Letters io		LETTER	LETTER	false	g18/io	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 j	null	Key j	null	false	null	null	j¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 u	null	Key u	null	false	null	null	u¦null	null		LETTER	LETTER	false	null	true
 n	null	Key n	null	false	null	null	NR¦	Preset n true		LETTER	LETTER	false	luan17/n	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
@@ -1687,7 +1687,7 @@ comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	
 m	null	Keypad 5	null	false	Code 65292	null	m¦	null		LETTER	LETTER	true	full/m	true
 r1c6	null	Group io	null	false	null	null	IO¦	Letters io		LETTER	LETTER	false	g18/io	true
 j	null	Key j	null	false	null	null	j¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 any	null	Placeholder stroke-any	null	false	null	null	*¦	Composed nine		LETTER	LETTER	false	stroke/6	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 .	null	Placeholder zhuyin	null	false	null	null	ㄡ¦	null		LETTER	LETTER	false	zyfull/.	true
@@ -1733,7 +1733,7 @@ comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	
 d	null	Key d	null	false	null	null	D¦	Listed + D ð U false		LETTER	LETTER	false	luan17/d	true
 1	comma	Placeholder zhuyin	null	false	null	null	ㄅ¦	null		LETTER	LETTER	false	fn/backspace	true
 r3c4	null	Placeholder zhuyin	null	false	null	null	ㄕㄙㄤㄨ¦	Composed group		LETTER	LETTER	false	zy9/9	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r1c2	null	Placeholder zhuyin	null	false	null	null	ㄅㄉㄚ¦	Composed group		LETTER	LETTER	false	zy9/1	true
 r1c6	null	Group io	null	false	null	null	IO¦	Letters io		LETTER	LETTER	false	g18/io	true
 page-up	null	Placeholder page-up	null	false	null	null	null	null		BACKSPACE	BACKSPACE	false	null	false
@@ -1768,10 +1768,10 @@ o	null	Placeholder zhuyin	null	false	null	null	ㄟ¦	null		LETTER	LETTER	false	z
 b	null	Placeholder zhuyin	null	false	null	null	ㄖ¦	null		LETTER	LETTER	false	zyfull/b	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 j	null	Key j	null	false	null	null	j¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 q	null	Placeholder zhuyin	null	false	null	null	ㄆ¦	null		LETTER	LETTER	false	zyfull/q	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 r3c2	null	Group xc	null	false	null	null	XC¦	Letters xc		LETTER	LETTER	false	g18/xc	true
 a	reset	Placeholder zhuyin	null	false	null	null	ㄇ¦	null		LETTER	LETTER	false	zyfull/a	true
@@ -1823,7 +1823,7 @@ h	null	Placeholder zhuyin	null	false	null	null	ㄘ¦	null		LETTER	LETTER	false	z
 period	shift	Key .	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/period	false
 period	null	Key .	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/period	false
 r	null	Key r	null	false	null	null	r¦	Preset r true		LETTER	LETTER	false	fn/none	true
-enter	enter	Commit .com	null	false	null	null	.com¦	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/period	true
+enter	enter	Commit .com	null	false	null	null	.com¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/period	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
 back	back	Layout Text	Command panel-lock	false	null	null	null	null		FUNCTION	LETTER	false	null	false
@@ -1856,7 +1856,7 @@ numbers	numbers	Layout Number	Command unicode	false	null	null	null	Composed grou
 r1c4	null	Group ui	null	false	null	null	x¦	Letters ui		LETTER	LETTER	false	g14/ui	true
 r2c6	null	Group l;	null	false	null	null	L¦	Letters l;		LETTER	LETTER	false	g18/l	true
 0	null	Placeholder zhuyin	null	false	null	null	ㄢ¦	null		LETTER	LETTER	false	zyfull/0	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r1c3	null	Group ty	null	false	null	null	TY¦	Letters ty		LETTER	LETTER	false	g14/ty	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 5	null	Placeholder zhuyin	null	false	null	null	ㄓ¦	null		LETTER	LETTER	false	zyfull/5	true
@@ -1867,7 +1867,7 @@ backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKS
 2	null	Key 2	null	false	null	null	ABC¦	Composed nine		LETTER	LETTER	false	t9/2	true
 b	null	Placeholder zhuyin	null	false	null	null	ㄖ¦	null		LETTER	LETTER	false	zyfull/b	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
-enter	null	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	null	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 emoticon	null	Picker Emoticon	null	false	null	null	:-)¦null	Listed a 你好 true		LETTER	LETTER	false	null	true
 c	null	null	null	false	null	null	c¦null	null		LETTER	LETTER	false	null	true
 e	null	Key e	null	false	null	null	e¦	Letters pqrs		LETTER	LETTER	false	full/e	true
@@ -1912,7 +1912,7 @@ symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUN
 r1c7	null	Group p	null	false	null	null	P¦	Letters p		LETTER	LETTER	false	g18/p	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 g	null	Key g	null	false	null	null	G¦	Preset g true		LETTER	LETTER	false	luan17/g	true
-=	null	Sym KP_Equal	null	false	null	null	=¦null	null	Emoji emoji Picker null	LETTER	LETTER	false	null	true
+=	null	Sym KP_Equal	null	false	null	null	=¦null	null	Newline enter Command newline¦Emoji emoji Picker null	LETTER	LETTER	false	null	true
 p	null	Key p	null	false	null	null	p¦null	null		LETTER	LETTER	false	null	true
 r3c3	null	Group v	null	false	null	null	V¦	Letters v		LETTER	LETTER	false	g18/v	true
 r1c4	null	Placeholder zhuyin	null	false	null	null	ㄓㄗㄢㄦ¦	Letters m		LETTER	LETTER	false	zy9/3	true
@@ -1931,7 +1931,7 @@ i	null	Key i	null	false	null	null	i¦null	null		LETTER	LETTER	false	null	true
 6	null	Key 6	null	false	null	null	MNO¦	Composed nine		LETTER	LETTER	false	t9/6	true
 r2c3	null	Group gh	null	false	null	null	GH¦	Listed a 你好 true		LETTER	LETTER	false	g14/gh	true
 r1c2	null	Placeholder zhuyin	null	false	null	null	ㄅㄉㄚ¦	Composed group		LETTER	LETTER	false	zy9/1	true
-space	comma	Sym space	Command space-long-press	false	null	null	¦	null	Emoji emoji Picker null	SPACE	SPACE	true	fn/space	true
+space	comma	Sym space	Command space-long-press	false	null	null	¦	null	Newline enter Command newline¦Emoji emoji Picker null	SPACE	SPACE	true	fn/space	true
 r4c2	null	Placeholder zhuyin	null	false	null	null	ㄈㄌㄝ¦	Composed group		LETTER	LETTER	false	zy9/10	true
 ,	null	Placeholder zhuyin	null	false	null	null	ㄝ¦	Letters pqrs		LETTER	LETTER	false	zyfull/,	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
@@ -1945,7 +1945,7 @@ backspace	backspace	Sym BackSpace	null	true	null	null	null	Listed a false		BACKS
 emoticon	null	Picker Emoticon	null	false	null	null	:-)¦null	null		LETTER	LETTER	false	null	true
 r1c3	shift	Group rt	null	false	null	null	RT¦	Letters rt		LETTER	LETTER	false	g18/rt	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	Letters pqrs		FUNCTION	LETTER	false	fn/symbols	false
-enter	shift	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	BACKSPACE	BACKSPACE	false	fn/return	false
+enter	shift	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	BACKSPACE	BACKSPACE	false	fn/return	false
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 2	null	Key 2	null	false	null	null	null	Composed nine		FUNCTION	LETTER	false	t9/2	false
 apostrophe	apostrophe	null	null	false	null	null	null	null		ENTER	ENTER	false	fn/separator	false
@@ -1959,7 +1959,7 @@ period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	fals
 8	null	Key 8	null	false	null	null	TUV¦	Composed nine		LETTER	LETTER	false	t9/8	true
 9	null	Key 9	null	false	null	null	WXYZ¦	Listed a false		LETTER	LETTER	false	t9/9	true
 1	null	Sym 1	null	false	null	null	1¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Code 128512	null	true	null	null	😀¦	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
+enter	enter	Code 128512	null	true	null	null	😀¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
 p	null	Key p	null	false	null	null	p¦	Preset p true		LETTER	LETTER	false	full/p	true
 5	null	Sym 5	null	false	null	null	5¦null	null		LETTER	LETTER	false	null	true
 back	back	EmojiSearch false	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
@@ -1989,9 +1989,9 @@ h	null	Placeholder stroke-h	null	false	null	null	一¦	Composed nine		LETTER	LET
 1	null	Key 1	null	false	null	null	null	Composed nine		LETTER	LETTER	false	t9/1	false
 z	null	Key z	null	false	null	null	z¦	Preset z true		LETTER	LETTER	false	full/z	true
 -	null	Placeholder zhuyin	null	false	null	null	ㄦ¦	null		LETTER	LETTER	false	zyfull/-	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 backspace	null	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/backspace	false
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 y	null	Key y	null	false	null	null	y¦null	null		LETTER	LETTER	false	null	true
@@ -2004,7 +2004,7 @@ apostrophe	apostrophe	Key '	null	false	null	null	null	null		FUNCTION	LETTER	fals
 r3c4	null	Group m	null	false	null	null	M¦	Letters m		LETTER	LETTER	false	g14/m	true
 d	null	Placeholder zhuyin	null	false	null	null	ㄎ¦	null		LETTER	LETTER	false	zyfull/d	true
 2	null	Key 2	Caps true	false	null	null	ABC¦	Composed nine		LETTER	LETTER	false	shift	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 9	null	Sym KP_9	null	false	null	null	9¦	null		LETTER	LETTER	false	num/9	true
 8	null	Sym 8	Command ime-picker	false	null	null	8¦	null		LETTER	LETTER	false	lang	true
 0	lock	Key 0	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/zero	false
@@ -2069,7 +2069,7 @@ b	null	Key b	null	false	null	null	b¦null	null		LETTER	LETTER	false	null	true
 comma	null	Key ,	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/comma	false
 2	null	Key 2	null	false	null	null	ABC¦	Composed nine		LETTER	LETTER	false	t9/2	true
 r3c5	null	null	null	false	null	null	null	null		FUNCTION	LETTER	false	zy9/exclam	false
-backspace	backspace	Sym BackSpace	null	true	null	null	null	null	Emoji emoji Picker null	BACKSPACE	BACKSPACE	true	fn/backspace	false
+backspace	backspace	Sym BackSpace	null	true	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	BACKSPACE	BACKSPACE	true	fn/backspace	false
 r3c3	null	Group pqrs	null	false	null	null	BN¦	Letters pqrs		LETTER	LETTER	false	g14/bn	true
 r1c5	null	Group op	null	false	null	null	OP¦	Letters op		LETTER	LETTER	false	g14/op	true
 s	null	Key s	null	false	null	null	s¦	Preset s true		LETTER	LETTER	false	full/s	true
@@ -2097,7 +2097,7 @@ s	null	Key s	null	false	null	null	s¦	null		LETTER	LETTER	false	g14/qw	true
 7	null	Sym KP_7	Caps true	false	null	null	7¦	null		BACKSPACE	BACKSPACE	false	shift	true
 r1c3	null	null	null	false	null	null	ㄅㄉㄚ¦	null		LETTER	LETTER	false	g18/rt	true
 space	space	null	Command space-long-press	false	null	null	null	null		SPACE	SPACE	false	fn/space	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 m	null	Key m	null	false	null	null	MS¦	Preset m true		LETTER	LETTER	false	luan17/m	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		SPACE	LETTER	false	fn/comma	true
 space	comma	Sym space	Command space-long-press	false	null	null	¦	null		SPACE	SPACE	true	fn/space	true
@@ -2130,7 +2130,7 @@ period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	fals
 t	null	Placeholder zhuyin	null	false	null	null	ㄔ¦	null		LETTER	LETTER	false	zyfull/t	true
 m	null	Key m	null	false	null	null	m¦null	null		LETTER	LETTER	false	null	true
 any	null	Placeholder stroke-any	null	false	null	null	*¦	Composed nine		LETTER	LETTER	false	stroke/6	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 b	null	Key b	null	false	null	null	b¦null	null		LETTER	LETTER	false	null	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 lang	lang	Key a	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
@@ -2146,7 +2146,7 @@ r1c2	null	Group we	null	false	null	null	WE¦	Letters we		LETTER	LETTER	false	g18
 comma	comma	Key ,	null	false	null	null	,¦	Composed nine		FUNCTION	LETTER	false	stroke/8	true
 i	null	Placeholder zhuyin	Caps true	false	null	null	ㄛ¦	null		LETTER	LETTER	false	shift	true
 r2c3	null	Group gh	null	false	null	null	GH¦	Letters gh		LETTER	LETTER	false	g14/gh	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 g	null	Placeholder zhuyin	null	false	null	null	ㄕ¦	null		LETTER	LETTER	false	fn/period	true
 apostrophe	apostrophe	Key '	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/separator	false
 n	null	Key n	null	false	null	null	n¦	Preset n true		LETTER	LETTER	false	full/n	true
@@ -2178,7 +2178,7 @@ h	null	Key h	null	false	null	null	HP¦	Preset h true		LETTER	LETTER	false	luan17
 o	null	Key o	null	false	null	null	WZ¦null	null		LETTER	LETTER	false	null	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
-r3c1	null	Key a	Command panel-lock	false	null	null	null	null	Emoji emoji Picker null	FUNCTION	LETTER	false	zy9/tone-3	false
+r3c1	null	Key a	Command panel-lock	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	FUNCTION	LETTER	false	zy9/tone-3	false
 7	null	Placeholder tone-5	null	false	null	null	˙¦	null		LETTER	LETTER	false	zyfull/7	true
 r3c3	null	Group bn	null	false	null	null	BN¦	Letters bn		LETTER	LETTER	false	g14/bn	true
 o	null	Placeholder zhuyin	null	false	null	null	ㄟ¦	null		LETTER	LETTER	false	zyfull/o	true
@@ -2300,7 +2300,7 @@ period	null	Key .	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/perio
 t	null	Placeholder zhuyin	null	false	null	null	ㄔ¦	null		LETTER	LETTER	false	zyfull/t	true
 s	null	Placeholder zhuyin	null	false	null	null	ㄋ¦	null		LETTER	LETTER	false	zyfull/s	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r2c1	null	Keypad 5	null	false	Code 65292	null	A¦	Letters a		LETTER	LETTER	true	g18/a	true
 r1c4	null	Placeholder zhuyin	null	false	null	null	ㄓㄗㄢㄦ¦	Composed group		LETTER	LETTER	false	zy9/3	true
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
@@ -2338,11 +2338,11 @@ r1c4	null	Placeholder zhuyin	null	false	null	null	ㄓㄗㄢㄦ¦	Composed group	
 h	null	Placeholder zhuyin	Caps true	false	null	null	ㄘ¦	null		LETTER	LETTER	false	shift	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 e	null	Key e	null	false	null	null	e¦null	null		LETTER	LETTER	false	null	true
-w	null	Key w	null	false	null	null	WZ¦	Letters pqrs	Emoji emoji Picker null	LETTER	LETTER	false	luan17/w	true
+w	null	Key w	null	false	null	null	WZ¦	Letters pqrs	Newline enter Command newline¦Emoji emoji Picker null	LETTER	LETTER	false	luan17/w	true
 r2c5	null	Group jk	null	false	null	null	null	Letters jk		LETTER	LETTER	false	g18/jk	false
 g	null	Key g	null	false	null	null	g¦null	null		LETTER	LETTER	false	null	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	Letters pqrs		FUNCTION	LETTER	false	fn/symbols	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	LETTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	LETTER	false	fn/return	false
 backspace	backspace	Sym BackSpace	Command ime-picker	true	null	null	null	Preset . false		BACKSPACE	BACKSPACE	true	lang	false
 x	null	Group pqrs	Picker null	false	Layout Symbol	null	ㄌ¦	Letters pqrs		LETTER	LETTER	false	zyfull/x	true
 shift	shift	null	Caps true	false	null	null	null	null	符号 null Picker Symbol¦x icon null	FUNCTION	LETTER	false	fn/shift	false
@@ -2363,7 +2363,7 @@ r2c5	null	Group jk	null	false	null	null	JK¦	Letters jk		LETTER	LETTER	false	g18
 a	null	Placeholder zhuyin	null	false	null	null	ㄇ¦	null		SPACE	SPACE	false	zyfull/a	true
 back	back	Layout Text	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 y	null	Key y	null	false	null	null	null	null		LETTER	LETTER	false	luan17/y	false
-enter	enter	Sym Return	null	false	null	null	null	Letters pqrs	Emoji emoji Picker null	ENTER	ENTER	false	null	false
+enter	enter	Sym Return	null	false	null	null	null	Letters pqrs	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	null	false
 w	null	Key w	null	false	null	null	w¦	Preset w true		LETTER	LETTER	false	full/w	true
 r1c3	null	Placeholder zhuyin	Command ime-picker	false	null	null	ㄍㄐㄞ¦	null		LETTER	LETTER	false	lang	true
 0	null	Placeholder zhuyin	null	false	null	null	ㄢ¦	Composed group		LETTER	LETTER	false	zyfull/0	true
@@ -2411,18 +2411,18 @@ period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	fals
 a	null	Sym Tab	null	false	Command lang	Caps true	ㄇ¦	Letters pqrs		LETTER	LETTER	false	zyfull/a	true
 t	null	Placeholder zhuyin	null	false	null	null	ㄔ¦	Letters pqrs		LETTER	LETTER	false	zyfull/t	true
 p	null	Key p	null	false	null	null	p¦	Preset p true		LETTER	LETTER	false	full/p	true
-enter	comma	Sym Return	null	false	null	null	¦	null	Emoji emoji Picker null	SPACE	SPACE	false	fn/return	true
+enter	comma	Sym Return	null	false	null	null	¦	null	Newline enter Command newline¦Emoji emoji Picker null	SPACE	SPACE	false	fn/return	true
 r2c4	null	Placeholder zhuyin	null	false	null	null	ㄔㄘㄣㄧ¦	Composed group		LETTER	LETTER	false	zy9/6	true
-enter	lock	Sym Return	Command ime-picker	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	lang	false
+enter	lock	Sym Return	Command ime-picker	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	lang	false
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 lang	lang	Command lang	null	false	null	null	null	null		LETTER	LETTER	false	t9/3	false
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 t	null	Key t	null	false	null	null	t¦	Preset t true		LETTER	LETTER	false	full/t	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r1c4	null	null	null	false	null	null	UI¦	null		LETTER	LETTER	false	g14/ui	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
-enter	enter	null	Picker null	false	Layout Symbol	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	null	false
+enter	enter	null	Picker null	false	Layout Symbol	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	null	false
 r3c5	null	Group m	null	false	null	null	M¦	Letters m		LETTER	LETTER	false	g18/m	true
 3	null	Sym KP_3	null	false	null	null	3¦	Composed roots		LETTER	LETTER	false	num/3	true
 f	null	Key f	null	false	null	null	CF¦	Preset f true		LETTER	LETTER	false	luan17/f	true
@@ -2430,7 +2430,7 @@ r2c3	lock	Group fg	null	false	null	null	FG¦	Preset . false		LETTER	LETTER	false
 r4c4	null	Placeholder zhuyin-slot	null	false	null	null	null	null		LETTER	LETTER	false	fn/comma	false
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 backspace	backspace	Sym Tab	null	false	null	Caps true	¦	null		BACKSPACE	BACKSPACE	false	fn/backspace	true
-enter	enter	Sym Return	null	false	null	null	null	Letters y	Emoji emoji Picker null	BACKSPACE	BACKSPACE	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	Letters y	Newline enter Command newline¦Emoji emoji Picker null	BACKSPACE	BACKSPACE	false	fn/return	false
 enter	enter	Sym Return	Command space-long-press	false	null	null	null	null		ENTER	ENTER	false	fn/space	false
 f	null	Key f	null	false	null	null	f¦null	null		LETTER	LETTER	false	null	true
 p	null	Key p	null	false	null	null	null	Listed a false		FUNCTION	LETTER	false	null	false
@@ -2440,7 +2440,7 @@ lang	lang	Command lang	Command ime-picker	false	null	null	ABC¦	null		LETTER	LET
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 0	null	Sym KP_0	null	false	null	null	0¦	null		LETTER	LETTER	false	num/0	true
 r3c5	null	Key !	null	false	null	null	!¦	Preset ! true		FUNCTION	LETTER	false	zy9/exclam	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r4c4	null	Placeholder zhuyin-slot	null	false	null	null	null	null		LETTER	LETTER	false	fn/comma	false
 h	null	Key h	null	false	null	null	h¦	Preset h true		LETTER	LETTER	false	full/h	true
 5	null	Sym KP_5	null	false	null	null	5¦	Listed a false		LETTER	LETTER	false	num/5	true
@@ -2462,7 +2462,7 @@ q	null	Key q	null	false	null	null	Q¦	Preset q true		LETTER	LETTER	false	fn/none
 b	null	Code 128512	null	true	null	null	b¦	null		LETTER	LETTER	false	full/b	true
 back	back	Layout Text	null	false	null	null	null	null	符号 null Picker Symbol¦x icon null	FUNCTION	LETTER	false	null	false
 f	null	Key f	null	false	null	null	CF¦	Preset f true		LETTER	LETTER	false	luan17/f	true
-enter	enter	Sym Return	Caps true	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	shift	false
+enter	enter	Sym Return	Caps true	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	shift	false
 k	null	Key k	null	false	null	null	k¦	Preset k true		LETTER	LETTER	false	full/k	true
 8	comma	Sym KP_8	null	false	null	null	8¦	null		FUNCTION	LETTER	false	num/8	true
 d	null	Key d	null	false	null	null	d¦	Preset d true	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	full/d	true
@@ -2500,7 +2500,7 @@ l	null	Placeholder zhuyin	null	false	null	null	ㄠ¦	null		LETTER	LETTER	false	z
 apostrophe	apostrophe	Key '	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/separator	false
 enter	enter	Sym Return	null	false	null	null	null	null		ENTER	ENTER	false	fn/return	false
 r2c5	null	Key ?	null	false	null	null	?¦	Preset ? true		FUNCTION	LETTER	false	zy9/question	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 y	null	Key y	null	false	null	null	y¦	Preset y true		LETTER	LETTER	false	full/y	true
 backspace	comma	Sym BackSpace	null	true	null	null	¦	null		BACKSPACE	BACKSPACE	true	fn/backspace	true
 q	null	Key q	null	false	null	null	Q¦	Preset q true		LETTER	LETTER	false	luan17/q	true
@@ -2539,7 +2539,7 @@ symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUN
 space	space	Key a	Command space-long-press	false	null	null	null	null		ENTER	ENTER	false	fn/space	false
 r3c3	null	Group v	null	false	null	null	V¦	Letters v		LETTER	LETTER	false	g18/v	true
 9	null	Sym 9	null	false	null	null	9¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r1c2	null	Group er	null	false	null	null	ER¦	Letters er		LETTER	LETTER	false	g14/er	true
 u	null	Key u	null	false	null	null	u¦null	null		LETTER	LETTER	false	null	true
 symbols	symbols	null	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/none	false
@@ -2579,7 +2579,7 @@ n	null	Placeholder stroke-n	null	false	null	null	丶¦	Composed nine		LETTER	LET
 x	null	null	null	false	null	null	null	Composed group		LETTER	LETTER	false	full/x	false
 r2c2	null	Group df	null	false	null	null	DF¦	Letters df		LETTER	LETTER	false	g14/df	true
 space	space	Sym space	Command space-long-press	false	null	null	null	Letters pqrs		SPACE	SPACE	true	fn/space	false
-enter	enter	Sym Return	null	false	null	null	null	Listed a 你好 true	Emoji emoji Picker null	ENTER	ENTER	false	null	false
+enter	enter	Sym Return	null	false	null	null	null	Listed a 你好 true	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	null	false
 h	null	Key h	null	false	null	null	h¦null	Listed a 你好 true		LETTER	LETTER	false	null	true
 r2c6	null	Group l;	null	false	null	null	L¦	Letters l;	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	g18/l	true
 s	null	Key s	null	false	null	null	s¦null	null		LETTER	LETTER	false	null	true
@@ -2593,7 +2593,7 @@ comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	
 lang	lang	Command lang	Command ime-picker	false	null	null	null	Letters pqrs		SPACE	SPACE	false	fn/lang	false
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 r3c4	null	Group bn	null	false	null	null	BN¦	Letters bn		LETTER	LETTER	false	g18/bn	true
-enter	enter	Sym Return	null	false	null	null	null	Letters pqrs	Emoji emoji Picker null	ENTER	ENTER	false	fn/none	false
+enter	enter	Sym Return	null	false	null	null	null	Letters pqrs	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/none	false
 2	null	Placeholder zhuyin	null	false	null	null	null	null		SPACE	SPACE	false	zyfull/2	false
 r1c2	null	Sym Tab	null	false	null	Caps true	ㄅㄉㄚ¦	Composed group		LETTER	LETTER	false	fn/none	true
 period	null	Key .	null	false	null	null	null	null		SPACE	SPACE	false	fn/period	false
@@ -2622,11 +2622,11 @@ space	space	Sym space	Command space-long-press	false	null	null	x¦	null		SPACE	S
 i	shift	Key i	null	false	null	null	i¦	Listed a 你好 true		LETTER	LETTER	false	full/i	true
 o	null	Key o	null	false	null	null	null	null		LETTER	LETTER	false	null	false
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
-enter	enter	null	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/none	false
+enter	enter	null	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/none	false
 t	null	Key t	null	false	null	null	T¦	Preset t true		LETTER	LETTER	false	luan17/t	true
 back	back	Layout Text	null	false	null	null	null	Listed a false		FUNCTION	LETTER	false	null	false
 enter	enter	Commit .com	null	false	null	null	.com¦	null	符号 null Picker Symbol¦x icon null	ENTER	ENTER	false	fn/return	true
-enter	enter	Sym Return	null	false	null	null	null	Listed a false	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	Listed a false	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 n	null	Key n	null	false	null	null	null	null		SPACE	SPACE	false	full/n	false
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 l	null	Key l	null	false	null	null	l¦	Preset l true		LETTER	LETTER	false	full/l	true
@@ -2636,7 +2636,7 @@ lang	lang	Command lang	Command ime-picker	false	null	null	x¦	Listed a 你好 tr
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 reset	reset	Sym Escape	null	false	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/retype	false
 0	null	null	null	false	null	null	null	null		FUNCTION	LETTER	false	stroke/0	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	Letters pqrs		FUNCTION	LETTER	false	fn/symbols	false
 j	null	Key j	null	false	null	null	null	null		LETTER	LETTER	false	luan17/j	false
 r4c2	null	Placeholder zhuyin	null	false	null	null	ㄈㄌㄝ¦	Composed group		LETTER	LETTER	false	zy9/10	true
@@ -2685,11 +2685,11 @@ e	null	Key e	null	false	null	null	e¦	Preset e true		LETTER	LETTER	false	full/e	
 r1c4	null	Group y	null	false	null	null	Y¦	Letters y		LETTER	LETTER	false	g18/y	true
 r2c1	null	Group a	null	false	null	null	x¦	Letters a		LETTER	LETTER	false	g18/a	true
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 l	null	Placeholder zhuyin	null	false	null	null	ㄠ¦	null		LETTER	LETTER	false	zyfull/l	true
 any	null	Placeholder stroke-any	null	false	null	null	*¦	Composed nine		LETTER	LETTER	false	stroke/6	true
 search	null	null	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 1	null	Placeholder zhuyin	null	false	null	null	ㄅ¦	null		LETTER	LETTER	false	zyfull/1	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
 p	null	Placeholder stroke-p	null	false	null	null	丿¦	Composed nine		LETTER	LETTER	false	stroke/3	true
@@ -2742,7 +2742,7 @@ search	null	EmojiSearch true	null	false	null	null	null	null		FUNCTION	LETTER	fal
 u	null	Key u	null	false	null	null	u¦	Preset u true		LETTER	LETTER	false	full/u	true
 numbers	numbers	null	Command unicode	false	null	null	null	Listed a false		FUNCTION	LETTER	false	fn/numbers	false
 4	null	Placeholder tone-4	null	false	null	null	x¦	null		LETTER	LETTER	false	zyfull/4	true
-enter	comma	Sym Return	Caps true	false	null	null	¦	null	Emoji emoji Picker null	ENTER	ENTER	false	shift	true
+enter	comma	Sym Return	Caps true	false	null	null	¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	shift	true
 n	null	Key n	null	false	null	null	null	null		ENTER	LETTER	false	luan17/n	false
 3	null	Sym 3	null	false	null	null	null	null	符号 null Picker Symbol¦x icon null	ENTER	LETTER	false	g14/qw	false
 period	period	Key .	null	false	null	null	.¦	Composed nine		FUNCTION	LETTER	false	stroke/9	true
@@ -2818,7 +2818,7 @@ r2c4	null	Group jk	null	false	null	null	JK¦	Letters jk		LETTER	LETTER	false	g14
 r1c2	null	Placeholder zhuyin	null	false	null	null	ㄅㄉㄚ¦	Composed group		LETTER	LETTER	false	zy9/1	true
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 s	null	Placeholder zhuyin	null	false	null	null	ㄋ¦	null		LETTER	LETTER	false	zyfull/s	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 period	null	Key .	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/period	false
 h	null	Key h	null	false	null	null	HP¦	Preset h true		LETTER	LETTER	false	luan17/h	true
 s	null	Key s	null	false	null	null	s¦	Preset s true		LETTER	LETTER	false	full/s	true
@@ -2833,7 +2833,7 @@ r1c2	null	Group we	null	false	null	null	null	Letters we		FUNCTION	LETTER	false	n
 b	null	Key b	null	false	null	null	b¦null	null		LETTER	LETTER	false	null	true
 back	back	EmojiSearch false	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 r1c5	null	Group pqrs	null	false	null	null	null	Letters pqrs		LETTER	LETTER	false	g14/op	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r4c2	null	Placeholder zhuyin	null	false	null	null	ㄈㄌㄝ¦	Composed group		LETTER	LETTER	false	zy9/10	true
 page-down	null	Placeholder page-down	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 9	null	Sym KP_9	null	false	null	null	null	null		LETTER	LETTER	false	num/9	false
@@ -2848,7 +2848,7 @@ b	null	Key b	null	false	null	null	b¦null	null		LETTER	LETTER	false	null	true
 emoticon	null	Picker Emoticon	null	false	null	null	:-)¦null	null		LETTER	LETTER	false	null	true
 r4c5	null	Key ~	null	false	null	null	~¦	Preset ~ true		FUNCTION	LETTER	false	zy9/tilde	true
 r1c4	null	Placeholder zhuyin	null	false	null	null	ㄓㄗㄢㄦ¦	Listed a 你好 true		LETTER	LETTER	false	zy9/3	true
-enter	enter	Sym Return	null	false	null	null	x¦	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
+enter	enter	Sym Return	null	false	null	null	x¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
 r3c4	null	Group bn	null	false	null	null	BN¦	Letters bn		LETTER	LETTER	false	g18/bn	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
 l	null	Key l	null	false	null	null	l¦	Preset l true		LETTER	LETTER	false	full/l	true
@@ -2870,7 +2870,7 @@ y	null	Key y	null	false	null	null	Y¦	Preset y true		LETTER	LETTER	false	luan17/
 2	null	null	null	false	null	null	ABC¦	Composed nine		LETTER	LETTER	false	t9/2	true
 n	null	Key a	Command panel-lock	false	null	null	NR¦	Preset a true		LETTER	LETTER	false	luan17/n	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	null	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	null	false
 e	null	Commit .com	null	false	Keypad 7	null	ㄍ¦	null		LETTER	LETTER	false	zyfull/e	true
 0	null	null	null	false	null	null	null	null		FUNCTION	LETTER	false	zyfull/0	false
 lock	lock	Command panel-lock	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
@@ -2940,7 +2940,7 @@ f	null	Placeholder zhuyin	null	false	null	null	CF¦	null		LETTER	LETTER	false	lu
 j	null	Key j	null	false	null	null	j¦null	null		LETTER	LETTER	false	null	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 n	null	Key n	null	false	null	null	NR¦	Preset n true		LETTER	LETTER	false	luan17/n	true
-enter	enter	Sym Return	null	false	null	null	ㄢ¦	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
+enter	enter	Sym Return	null	false	null	null	ㄢ¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
 r1c4	null	Group ui	null	false	null	null	UI¦	Letters ui		LETTER	LETTER	false	g14/ui	true
 r3c3	null	Group bn	null	false	null	null	BN¦	Letters bn		SPACE	SPACE	false	g14/bn	true
 l	null	Placeholder zhuyin	null	false	null	null	x¦	null		LETTER	LETTER	false	zyfull/l	true
@@ -2957,10 +2957,10 @@ l	null	Key l	null	false	null	null	L¦	Preset l true		LETTER	LETTER	false	luan17/
 comma	comma	Key ,	null	false	null	null	,¦	Composed nine		FUNCTION	LETTER	false	stroke/8	true
 z	null	Placeholder stroke-z	null	false	null	null	乛¦	Composed nine		LETTER	LETTER	false	stroke/5	true
 9	null	Sym KP_9	null	false	null	null	9¦	Composed roots		LETTER	LETTER	false	num/9	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 t	null	Key t	null	false	null	null	T¦	Preset t true		LETTER	LETTER	false	luan17/t	true
 h	null	Placeholder stroke-h	null	false	null	null	null	Composed nine		LETTER	LETTER	false	stroke/1	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r3c2	null	Placeholder zhuyin	null	false	null	null	ㄇㄋㄜ¦	Composed group		LETTER	LETTER	false	zy9/7	true
 p	null	Placeholder stroke-p	null	false	null	null	丿¦	Composed nine		LETTER	LETTER	false	stroke/3	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
@@ -2984,7 +2984,7 @@ backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKS
 l	null	Key l	null	false	null	null	l¦null	null		LETTER	LETTER	false	null	true
 ;	null	Placeholder zhuyin	null	false	null	null	ㄤ¦	null		LETTER	LETTER	false	zyfull/;	true
 g	null	Key g	null	false	null	null	G¦	Preset g true		LETTER	LETTER	false	luan17/g	true
-enter	shift	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	shift	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 4	null	Placeholder tone-4	null	false	null	null	null	null		FUNCTION	LETTER	false	zyfull/4	false
 8	null	Sym KP_8	null	false	null	null	8¦	null		LETTER	LETTER	false	num/8	true
 .	null	Placeholder zhuyin	null	false	null	null	ㄡ¦	null		LETTER	LETTER	false	zyfull/.	true
@@ -3010,7 +3010,7 @@ lock	lock	Command panel-lock	null	false	null	null	null	null		FUNCTION	LETTER	fal
 r1c5	lock	null	null	false	null	null	OP¦	null		LETTER	LETTER	false	g14/op	true
 numbers	numbers	Layout Number	Command ime-picker	false	null	null	null	Composed roots		FUNCTION	LETTER	false	lang	false
 comma	null	Key ,	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/comma	false
-enter	lock	Sym Return	Command ime-picker	false	null	null	null	null	Emoji emoji Picker null	SPACE	SPACE	false	lang	false
+enter	lock	Sym Return	Command ime-picker	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	SPACE	SPACE	false	lang	false
 h	null	Placeholder zhuyin	null	false	null	null	ㄘ¦	null		LETTER	LETTER	false	zyfull/h	true
 l	null	Key l	null	false	null	null	l¦null	null		LETTER	LETTER	false	null	true
 b	null	Placeholder zhuyin	null	false	null	null	null	null		LETTER	LETTER	false	zyfull/b	false
@@ -3086,16 +3086,16 @@ p	null	Placeholder zhuyin	null	false	null	null	ㄣ¦	null		LETTER	LETTER	false	z
 comma	comma	Key ,	null	false	null	null	,¦	Composed nine		FUNCTION	LETTER	false	stroke/8	true
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	lang	false
 emoji	null	Picker Emoji	null	false	null	null	null	null		LETTER	LETTER	false	null	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 j	null	Key j	null	false	null	null	j¦	Preset j true		LETTER	LETTER	false	full/j	true
 2	null	Sym KP_2	null	false	null	null	2¦	Preset . false		LETTER	LETTER	false	num/2	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 6	null	Placeholder tone-2	null	false	null	null	null	null		FUNCTION	LETTER	false	zyfull/6	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 page-up	null	Placeholder page-up	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 q	null	Key q	null	false	null	null	q¦	Preset q true	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	full/q	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 3	null	Sym KP_3	null	false	null	null	3¦	Letters pqrs		LETTER	LETTER	false	num/3	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 s	null	Placeholder stroke-s	null	false	null	null	丨¦	Composed nine		BACKSPACE	BACKSPACE	false	fn/none	true
@@ -3122,7 +3122,7 @@ period	null	Key .	null	false	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/p
 .	null	Placeholder zhuyin	null	false	null	null	ㄡ¦	null		LETTER	LETTER	false	zyfull/.	true
 r	null	Placeholder zhuyin	null	false	null	null	ㄐ¦	null		LETTER	LETTER	false	zyfull/r	true
 6	null	Sym 6	null	false	null	null	6¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 6	null	Key 6	null	false	null	null	MNO¦	Composed nine		LETTER	LETTER	false	t9/6	true
 r1c1	null	Placeholder tone-1	null	false	null	null	ˉ¦	Listed ˙ false		FUNCTION	LETTER	false	zy9/tone-1	true
 backspace	null	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/backspace	false
@@ -3138,15 +3138,15 @@ d	null	Key d	null	false	null	null	null	Listed a 你好 true		LETTER	LETTER	false
 n	null	Placeholder stroke-n	null	false	null	null	丶¦	Composed nine		LETTER	LETTER	false	stroke/4	true
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 c	null	Key c	null	false	null	null	null	null		LETTER	LETTER	false	full/c	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 numbers	lock	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 shift	shift	Sym Tab	Caps true	false	null	Caps true	¦	null		FUNCTION	LETTER	false	fn/shift	true
 r3c4	null	Group m	null	false	null	null	M¦	Letters m		LETTER	LETTER	false	g14/m	true
 r4c3	null	Placeholder zhuyin	null	false	null	null	ㄖㄥㄩ¦	Composed group		LETTER	LETTER	false	zy9/11	true
 r1c2	null	Placeholder zhuyin	null	false	null	null	ㄅㄉㄚ¦	Composed roots		LETTER	LETTER	false	zy9/1	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r4c4	null	Placeholder zhuyin-slot	null	false	null	null	null	null		LETTER	LETTER	false	fn/comma	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 1	null	Key 1	null	false	null	null	null	Composed nine		LETTER	LETTER	false	t9/1	false
 space	space	Sym space	null	false	null	null	null	null		SPACE	SPACE	true	null	false
 q	null	Key q	null	false	null	null	q¦null	null		LETTER	LETTER	false	null	true
@@ -3161,7 +3161,7 @@ q	null	Key q	null	false	null	null	q¦	Preset q true		LETTER	LETTER	false	full/q	
 1	null	Sym 1	null	false	null	null	1¦null	null		LETTER	LETTER	false	null	true
 z	null	Key z	null	false	null	null	Zh¦	Preset z true		LETTER	LETTER	false	luan17/z	true
 r1c6	null	Group io	null	false	null	null	IO¦	Letters io		LETTER	LETTER	false	g18/io	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 back	back	EmojiSearch false	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
@@ -3220,12 +3220,12 @@ lock	lock	Command panel-lock	null	false	null	null	null	null		FUNCTION	LETTER	fal
 r4c4	null	Placeholder zhuyin-slot	null	false	null	null	null	null		LETTER	LETTER	false	fn/comma	false
 period	shift	Key .	null	false	null	null	null	Preset . true		FUNCTION	LETTER	false	fn/period	false
 2	null	Sym KP_2	null	false	null	null	2¦	null		LETTER	LETTER	false	num/2	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 2	lock	Key 2	null	false	null	null	ABC¦	Composed nine		BACKSPACE	BACKSPACE	false	t9/2	true
 space	space	Sym Return	Command ime-picker	false	null	null	null	null		SPACE	SPACE	false	lang	false
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	SPACE	SPACE	false	fn/return	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	SPACE	SPACE	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 d	null	Key d	null	false	null	null	d¦	Preset d true		LETTER	LETTER	false	full/d	true
 0	null	Placeholder zhuyin	null	false	null	null	ㄢ¦	null		LETTER	LETTER	false	zyfull/0	true
 0	null	Sym 0	null	false	null	null	0¦null	null		LETTER	LETTER	false	null	true
@@ -3252,10 +3252,10 @@ lang	lang	Commit .com	Command ime-picker	false	null	null	¦	null		LETTER	LETTER	
 3	null	Sym 3	null	false	null	null	3¦null	null		LETTER	LETTER	false	null	true
 0	null	Sym KP_0	null	false	null	null	0¦	null		LETTER	LETTER	false	num/0	true
 period	null	Key .	null	false	null	null	null	Listed a false		FUNCTION	LETTER	false	fn/period	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 k	null	Placeholder zhuyin	null	false	null	null	ㄜ¦	null		BACKSPACE	BACKSPACE	false	zyfull/k	true
 z	null	Placeholder stroke-z	null	false	null	null	null	Composed nine		FUNCTION	LETTER	false	stroke/5	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 any	null	Placeholder stroke-any	null	false	null	null	*¦	Composed nine		LETTER	LETTER	false	stroke/6	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
 i	null	Key i	null	false	null	null	i¦	Preset i true		LETTER	LETTER	false	full/i	true
@@ -3327,7 +3327,7 @@ v	null	Placeholder zhuyin	Command ime-picker	false	null	null	x¦	null		LETTER	LE
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 x	null	Placeholder zhuyin	null	false	null	null	ㄌ¦	null		LETTER	LETTER	false	zyfull/x	true
 reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 l	null	Key l	null	false	null	null	l¦null	null		LETTER	LETTER	false	null	true
 r2c5	null	Group jk	null	false	null	null	JK¦	Letters jk		LETTER	LETTER	false	g18/jk	true
 9	null	Placeholder zhuyin	null	false	null	null	ㄞ¦	null		LETTER	LETTER	false	zyfull/9	true
@@ -3336,7 +3336,7 @@ space	space	Sym space	Command space-long-press	false	null	null	null	Composed roo
 a	null	Commit .com	null	false	Keypad 7	null	ㄇ¦	null		BACKSPACE	BACKSPACE	false	zyfull/a	true
 d	null	Key d	null	false	null	null	d¦	Preset d true		LETTER	LETTER	false	full/d	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 r3c2	null	Placeholder zhuyin	null	false	null	null	ㄇㄋㄜ¦	Composed group		LETTER	LETTER	false	zy9/7	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
@@ -3357,7 +3357,7 @@ t	null	Commit .com	null	false	Keypad 7	null	T¦	null		LETTER	LETTER	false	luan17
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 r1c2	null	Placeholder zhuyin	null	false	null	null	ㄅㄉㄚ¦	Composed group		LETTER	LETTER	false	zy9/1	true
 3	null	Placeholder tone-3	null	false	null	null	ˇ¦	null		LETTER	LETTER	false	zyfull/3	true
-enter	enter	Sym Return	null	false	null	null	null	Letters pqrs	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	Letters pqrs	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 f	null	Key f	null	false	null	null	f¦	Letters pqrs		LETTER	LETTER	false	full/f	true
 reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 q	null	Placeholder zhuyin	null	false	null	null	ㄆ¦	null		LETTER	LETTER	false	zyfull/q	true
@@ -3384,8 +3384,8 @@ e	null	Key a	Command panel-lock	false	null	null	ㄍ¦	Preset a true	符号 null 
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		BACKSPACE	BACKSPACE	false	fn/comma	true
 9	null	Commit .com	null	false	Keypad 7	null	WXYZ¦	Composed group		LETTER	LETTER	false	t9/9	true
 t	null	Placeholder zhuyin	null	false	null	null	ㄔ¦	null		LETTER	LETTER	false	zyfull/t	true
-enter	enter	Key .	Command space-long-press	false	null	null	null	Listed a false	Emoji emoji Picker null	ENTER	ENTER	false	fn/space	false
-enter	comma	Sym Return	null	false	null	null	¦	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
+enter	enter	Key .	Command space-long-press	false	null	null	null	Listed a false	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/space	false
+enter	comma	Sym Return	null	false	null	null	¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
 m	null	Placeholder zhuyin	null	false	null	null	ㄩ¦	null		LETTER	LETTER	false	zyfull/m	true
 e	null	Key e	null	false	null	null	e¦	Preset e true		LETTER	LETTER	false	full/e	true
 r3c1	null	Group zx	null	false	null	null	ZX¦	Letters zx		LETTER	LETTER	false	g14/zx	true
@@ -3441,7 +3441,7 @@ x	null	Key x	null	false	null	null	x¦	Preset x true		LETTER	LETTER	false	full/x	
 s	null	Placeholder zhuyin	null	false	null	null	ㄋ¦	null		ENTER	ENTER	false	fn/none	true
 r1c2	null	Group er	null	false	null	null	ER¦	Letters er		LETTER	LETTER	false	g14/er	true
 enter	shift	Sym Return	null	false	null	null	null	null	符号 null Picker Symbol¦x icon null	ENTER	ENTER	false	fn/return	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 period	period	Key .	null	false	null	null	.¦	Preset . true		FUNCTION	LETTER	false	fn/period	true
 q	null	Key q	null	false	null	null	q¦null	null		LETTER	LETTER	false	null	true
 9	null	Key 9	null	false	null	null	WXYZ¦	Composed nine		LETTER	LETTER	false	t9/9	true
@@ -3480,7 +3480,7 @@ g	null	Key g	null	false	null	null	G¦	Preset g true		LETTER	LETTER	false	luan17/
 r2c1	null	Placeholder tone-2	null	false	null	null	ˊ¦	null		FUNCTION	LETTER	false	zy9/tone-2	true
 p	null	Placeholder stroke-p	null	false	null	null	丿¦	Composed nine		LETTER	LETTER	false	stroke/3	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
-enter	enter	Sym Return	null	false	null	null	null	Listed a false	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	Listed a false	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 x	null	Commit .com	null	false	Keypad 7	null	x¦	null		LETTER	LETTER	false	full/x	true
 back	back	EmojiSearch false	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 m	null	Key m	null	false	null	null	m¦	Preset m true		LETTER	LETTER	false	full/m	true
@@ -3491,7 +3491,7 @@ x	null	Key x	null	false	null	null	X¦	Preset x true		LETTER	LETTER	false	luan17/
 split	null	Placeholder stroke-split	null	false	null	null	、¦	Composed nine		LETTER	LETTER	false	stroke/7	true
 w	lock	Key w	null	false	null	null	null	null		LETTER	LETTER	false	luan17/w	false
 r2c4	null	Group jk	null	false	null	null	JK¦	Letters jk		LETTER	LETTER	false	g14/jk	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 w	shift	Key w	null	false	null	null	w¦null	null		LETTER	LETTER	false	null	true
 .	null	Placeholder zhuyin	null	false	null	null	ㄡ¦	null		LETTER	LETTER	false	zyfull/.	true
 l	null	Placeholder zhuyin	null	false	null	null	ㄠ¦	null		LETTER	LETTER	false	zyfull/l	true
@@ -3518,7 +3518,7 @@ backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKS
 8	null	Placeholder zhuyin	null	false	null	null	ㄚ¦	null		LETTER	LETTER	false	zyfull/8	true
 7	comma	Sym 7	null	false	null	null	7¦null	null		LETTER	LETTER	false	null	true
 l	null	Placeholder zhuyin	null	false	null	null	ㄠ¦	null		LETTER	LETTER	false	zyfull/l	true
-enter	enter	Code 128512	null	true	null	null	😀¦	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
+enter	enter	Code 128512	null	true	null	null	😀¦	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	true
 v	null	Placeholder zhuyin	Caps true	false	null	null	ㄒ¦	null		LETTER	LETTER	false	shift	true
 back	back	EmojiSearch false	null	false	null	null	null	Composed group		FUNCTION	LETTER	false	null	false
 lang	lang	null	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
@@ -3548,9 +3548,9 @@ comma	null	Key ,	null	false	null	null	,¦	Preset , true		LETTER	LETTER	false	fn/
 back	back	EmojiSearch false	null	false	null	null	null	Preset . false		FUNCTION	LETTER	false	null	false
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 4	null	null	null	false	null	null	null	null		LETTER	LETTER	false	num/4	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r3c3	null	Group v	null	false	null	null	V¦	Letters v		LETTER	LETTER	false	g18/v	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 f	null	Key f	null	false	null	null	f¦	Preset f true		LETTER	LETTER	false	full/f	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 space	space	Sym space	Command space-long-press	false	null	null	null	Listed a false		SPACE	SPACE	true	fn/space	false
@@ -3558,15 +3558,15 @@ r2c5	null	Group jk	null	false	null	null	JK¦	Letters jk	符号 null Picker Symbo
 back	back	Command panel-back	null	false	null	null	null	null		LETTER	LETTER	false	null	false
 r2c1	null	Group as	null	false	null	null	AS¦	Letters as		LETTER	LETTER	false	g14/as	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 2	null	Sym 2	null	false	null	null	2¦null	null		LETTER	LETTER	false	null	true
 h	null	Placeholder stroke-h	null	false	null	null	一¦	Composed nine		LETTER	LETTER	false	stroke/1	true
 8	null	Key 8	null	false	null	null	TUV¦	Composed nine		LETTER	LETTER	false	t9/8	true
 y	null	Key y	null	false	null	null	y¦	Preset y true		LETTER	LETTER	false	full/y	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 s	comma	Key c	null	false	null	null	Sh¦	Preset c true		LETTER	LETTER	false	luan17/s	true
 r1c3	null	Group ty	null	false	null	null	TY¦	Letters ty		LETTER	LETTER	false	g14/ty	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 n	null	Key n	null	false	null	null	NR¦	Preset n true	符号 null Picker Symbol¦x icon null	BACKSPACE	BACKSPACE	false	luan17/n	true
 split	null	Placeholder stroke-split	null	false	null	null	、¦	Composed nine		ENTER	ENTER	false	stroke/7	true
 e	lock	Placeholder zhuyin	null	false	null	null	ㄍ¦	null	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	zyfull/e	true
@@ -3575,7 +3575,7 @@ a	null	Placeholder zhuyin	null	false	null	null	ㄇ¦	null		LETTER	LETTER	false	z
 m	null	Placeholder zhuyin	null	false	null	null	ㄩ¦	null		LETTER	LETTER	false	zyfull/m	true
 r3c5	null	Key !	null	false	null	null	!¦	Preset ! true		FUNCTION	LETTER	false	zy9/exclam	true
 enter	comma	Sym Return	null	false	null	null	¦	Letters pqrs		ENTER	ENTER	false	fn/return	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 z	null	Placeholder zhuyin	null	false	null	null	ㄈ¦	null		LETTER	LETTER	false	zyfull/z	true
 apostrophe	apostrophe	Key '	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/separator	false
@@ -3594,9 +3594,9 @@ v	null	Placeholder zhuyin	null	false	null	null	ㄒ¦	null		LETTER	LETTER	false	z
 5	null	Placeholder zhuyin	Command space-long-press	false	null	null	null	null		FUNCTION	LETTER	false	fn/space	false
 r4c5	null	Key ~	null	false	null	null	~¦	Preset ~ true		FUNCTION	LETTER	false	zy9/tilde	true
 r2c1	null	Group as	null	false	null	null	AS¦	Letters as		LETTER	LETTER	false	g14/as	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 g	null	Key g	null	false	null	null	g¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 9	null	Sym 9	null	false	null	null	9¦null	null		LETTER	LETTER	false	null	true
 z	null	Key z	null	false	null	null	z¦null	null		LETTER	LETTER	false	null	true
 e	null	Key e	null	false	null	null	e¦	Preset e true		LETTER	LETTER	false	full/e	true
@@ -3624,7 +3624,7 @@ r3c4	null	Sym Tab	null	false	Command lang	Caps true	BN¦	Letters bn		LETTER	LETT
 r1c7	null	Group p	null	false	null	null	P¦	Letters p		SPACE	SPACE	false	g18/p	true
 l	null	Key l	null	false	null	null	x¦	Preset l true		LETTER	LETTER	false	luan17/l	true
 r2c3	null	Group gh	null	false	null	null	GH¦	Letters gh		LETTER	LETTER	false	g14/gh	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 backspace	comma	Sym BackSpace	null	true	null	null	¦	Letters pqrs		BACKSPACE	BACKSPACE	true	fn/backspace	true
 /	null	Placeholder zhuyin	Command ime-picker	false	null	null	ㄥ¦	null		LETTER	LETTER	false	lang	true
 1	null	Placeholder zhuyin	null	false	null	null	null	null		LETTER	LETTER	false	zyfull/1	false
@@ -3678,7 +3678,7 @@ r1c1	null	Placeholder tone-1	null	false	null	null	ˉ¦	Listed ˙ false		FUNCTION
 v	null	Placeholder zhuyin	Caps true	false	null	null	ㄒ¦	null		LETTER	LETTER	false	shift	true
 1	shift	Key 1	null	false	null	null	null	Composed nine		LETTER	LETTER	false	t9/1	false
 6	null	Placeholder tone-2	null	false	null	null	ˊ¦	Preset . false		LETTER	LETTER	false	zyfull/6	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 ;	null	Placeholder zhuyin	null	false	null	null	ㄤ¦	null		LETTER	LETTER	false	zyfull/;	true
 w	null	null	null	false	null	null	null	null		LETTER	LETTER	false	null	false
 x	null	Key x	null	false	null	null	X¦	Letters pqrs		LETTER	LETTER	false	luan17/x	true
@@ -3690,14 +3690,14 @@ x	null	Key x	null	false	null	null	x¦	Preset x true		LETTER	LETTER	false	full/x	
 s	null	Placeholder stroke-s	null	false	null	null	丨¦	Composed nine		LETTER	LETTER	false	stroke/2	true
 back	back	Layout Text	Command panel-lock	false	null	null	null	null		ENTER	ENTER	false	null	false
 page-up	null	Placeholder page-up	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 d	null	Key d	null	false	null	null	d¦	Preset d true		LETTER	LETTER	false	full/d	true
 r1c1	null	Placeholder tone-1	null	false	null	null	ˉ¦	Listed ˙ false		FUNCTION	LETTER	false	zy9/tone-1	true
 numbers	null	Key k	Command unicode	false	null	null	null	null		FUNCTION	LETTER	false	fn/numbers	false
 a	null	Key a	null	false	null	null	a¦null	null		LETTER	LETTER	false	null	true
 w	null	Key w	null	false	null	null	w¦	null		BACKSPACE	BACKSPACE	false	fn/none	true
 lang	lang	null	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 j	null	Key j	null	false	null	null	j¦null	null		LETTER	LETTER	false	null	true
 r2c3	null	Group fg	null	false	null	null	FG¦	Letters fg		LETTER	LETTER	false	g18/fg	true
 e	null	Key e	null	false	null	null	e¦	Preset e true		LETTER	LETTER	false	full/e	true
@@ -3711,7 +3711,7 @@ n	null	Key n	null	false	null	null	n¦	Preset n true		LETTER	LETTER	false	full/n	
 r2c6	lock	Group l;	null	false	null	null	L¦	Letters l;		LETTER	LETTER	false	g18/l	true
 x	null	Key x	null	false	null	null	x¦	Preset x true		LETTER	LETTER	false	full/x	true
 7	null	Sym KP_7	null	false	null	null	7¦	null		LETTER	LETTER	false	num/7	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r2c3	null	Placeholder zhuyin	null	false	null	null	ㄎㄑㄟ¦	Composed group		LETTER	LETTER	false	zy9/5	true
 r1c2	comma	Group er	Command ime-picker	false	null	null	ER¦	Letters er		LETTER	LETTER	false	lang	true
 g	null	Key g	null	false	null	null	G¦	Preset g true		LETTER	LETTER	false	luan17/g	true
@@ -3742,7 +3742,7 @@ p	null	Key p	null	false	null	null	p¦null	null		LETTER	LETTER	false	null	true
 u	null	Key u	null	false	null	null	u¦null	null		LETTER	LETTER	false	null	true
 r3c5	lock	Group m	Picker null	false	Layout Symbol	null	M¦	Letters m		LETTER	LETTER	false	g18/m	true
 emoticon	null	Picker Emoticon	null	false	null	null	:-)¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 j	null	Key j	null	false	null	null	JK¦	Preset j true		LETTER	LETTER	false	luan17/j	true
 r2c5	null	Group jk	null	false	null	null	JK¦	Letters jk		LETTER	LETTER	false	g18/jk	true
 5	shift	Sym 5	null	false	null	null	5¦null	null		LETTER	LETTER	false	null	true
@@ -3794,7 +3794,7 @@ comma	comma	Key ,	null	false	null	null	,¦	Preset , true		SPACE	SPACE	false	fn/c
 w	null	Key w	null	false	null	null	WZ¦	Preset w true		LETTER	LETTER	false	luan17/w	true
 1	null	Placeholder zhuyin	null	false	null	null	ㄅ¦	null	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	g14/qw	true
 shift	shift	Caps false	Caps true	false	null	Caps true	null	null		FUNCTION	LETTER	false	fn/shift	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 back	back	Layout Text	null	false	null	null	null	Letters pqrs		FUNCTION	LETTER	false	null	false
@@ -3816,7 +3816,7 @@ comma	comma	null	null	false	null	null	,¦	Composed nine		FUNCTION	LETTER	false	s
 r1c5	null	Group u	null	false	null	null	U¦	Letters u		LETTER	LETTER	false	g18/u	true
 z	null	Key z	null	false	null	null	z¦null	null		LETTER	LETTER	false	null	true
 g	lock	Placeholder zhuyin	null	false	null	null	ㄕ¦	null		LETTER	LETTER	false	zyfull/g	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 s	null	Placeholder zhuyin	null	false	null	null	ㄋ¦	null		LETTER	LETTER	false	zyfull/s	true
 r3c1	null	Commit .com	null	false	Keypad 7	null	ZX¦	Letters zx		LETTER	LETTER	false	g14/zx	true
 a	null	Placeholder zhuyin	null	false	null	null	ㄇ¦	null		LETTER	LETTER	false	zyfull/a	true
@@ -3825,7 +3825,7 @@ r1c7	null	Group p	null	false	null	null	P¦	Letters p		LETTER	LETTER	false	g18/p	
 c	null	Key c	null	false	null	null	c¦	Preset c true		LETTER	LETTER	false	full/c	true
 j	null	Placeholder zhuyin	null	false	null	null	ㄨ¦	null		LETTER	LETTER	false	zyfull/j	true
 q	null	Key q	null	false	null	null	q¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 back	back	Command panel-back	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 c	null	Key c	null	false	null	null	c¦	Preset c true		LETTER	LETTER	false	full/c	true
 r1c7	null	Group pqrs	null	false	null	null	P¦	Letters pqrs		LETTER	LETTER	false	g18/p	true
@@ -3851,13 +3851,13 @@ r3c1	null	Placeholder tone-3	null	false	null	null	ˇ¦	null		FUNCTION	LETTER	fal
 3	null	Sym KP_3	null	false	null	null	3¦	null		LETTER	LETTER	false	num/3	true
 9	null	Sym KP_9	Caps true	false	null	null	9¦	null		LETTER	LETTER	false	shift	true
 r1c4	null	Group y	null	false	null	null	Y¦	Letters y		LETTER	LETTER	false	g18/y	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 r2c2	null	Group sd	null	false	null	null	SD¦	Letters sd		LETTER	LETTER	false	g18/sd	true
 v	null	Key v	null	false	null	null	v¦	Preset v true		LETTER	LETTER	false	full/v	true
 v	null	Key v	null	false	null	null	v¦null	null	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 period	period	Key .	null	false	null	null	.¦	Letters pqrs		BACKSPACE	BACKSPACE	false	fn/period	true
 y	null	Key y	null	false	null	null	y¦	Preset y true		LETTER	LETTER	false	full/y	true
 u	null	Key u	null	false	null	null	u¦null	null		LETTER	LETTER	false	null	true
@@ -3873,7 +3873,7 @@ r1c4	null	Group y	null	false	null	null	Y¦	Letters y		LETTER	LETTER	false	g18/y	
 m	null	Placeholder zhuyin	null	false	null	null	ㄩ¦	null		LETTER	LETTER	false	g14/qw	true
 z	null	Key z	null	false	null	null	z¦null	null		LETTER	LETTER	false	null	true
 r	lock	Key r	null	false	null	null	null	null		LETTER	LETTER	false	null	false
-space	space	null	Command space-long-press	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/space	false
+space	space	null	Command space-long-press	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/space	false
 t	null	Key t	null	false	null	null	t¦	Preset t true		LETTER	LETTER	false	full/t	true
 emoticon	null	Picker Emoticon	null	false	null	null	:-)¦null	Letters pqrs		ENTER	ENTER	false	null	true
 3	null	Sym KP_3	null	false	null	null	3¦	null	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	num/3	true
@@ -3884,7 +3884,7 @@ w	null	Placeholder zhuyin	Caps true	false	null	null	ㄊ¦	null		LETTER	LETTER	fa
 g	null	Key g	null	false	null	null	g¦	Preset g true		LETTER	LETTER	false	full/g	true
 v	null	Placeholder zhuyin	null	false	null	null	ㄒ¦	null		LETTER	LETTER	false	zyfull/v	true
 3	null	Sym 3	null	false	null	null	3¦null	null		LETTER	LETTER	false	null	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 6	null	Sym 6	null	false	null	null	6¦null	null		LETTER	LETTER	false	null	true
 reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 z	null	Placeholder stroke-z	null	false	null	null	乛¦	Composed nine		LETTER	LETTER	false	stroke/5	true
@@ -3907,11 +3907,11 @@ page-down	null	Placeholder page-down	null	false	null	null	null	null		FUNCTION	LE
 r2c1	null	Group as	null	false	null	null	AS¦	Letters as		LETTER	LETTER	false	g14/as	true
 back	back	Layout Text	null	false	null	null	null	null		FUNCTION	LETTER	false	null	false
 n	null	Key n	null	false	null	null	n¦	Preset n true		LETTER	LETTER	false	full/n	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r2c4	null	Group jk	null	false	null	null	JK¦	Letters jk		LETTER	LETTER	false	g14/jk	true
 c	comma	Sym Tab	null	false	Command lang	Caps true	Ch¦	null		LETTER	LETTER	false	luan17/c	true
 9	null	Placeholder zhuyin	null	false	null	null	x¦	null		LETTER	LETTER	false	zyfull/9	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 n	null	Key n	null	false	null	null	NR¦	Preset n true		LETTER	LETTER	false	luan17/n	true
 h	null	Placeholder stroke-h	null	false	null	null	一¦	Listed a 你好 true		LETTER	LETTER	false	stroke/1	true
 y	null	Key y	null	false	null	null	y¦	Preset y true		LETTER	LETTER	false	full/y	true
@@ -3921,7 +3921,7 @@ o	null	Key o	null	false	null	null	FG¦null	null		LETTER	LETTER	false	null	true
 r3c4	null	Group m	null	false	null	null	null	Letters m		FUNCTION	LETTER	false	g14/m	false
 o	null	Placeholder zhuyin	null	false	null	null	null	null		LETTER	LETTER	false	zyfull/o	false
 h	null	Placeholder zhuyin	null	false	null	null	null	Composed group		ENTER	LETTER	false	zyfull/h	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 h	shift	Placeholder stroke-h	null	false	null	null	一¦	Composed nine		LETTER	LETTER	false	stroke/1	true
 b	null	Key b	null	false	null	null	b¦null	null		LETTER	LETTER	false	null	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/symbols	false
@@ -3937,7 +3937,7 @@ symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUN
 u	null	Key u	null	false	null	null	u¦	Preset u true		LETTER	LETTER	false	full/u	true
 d	null	Placeholder zhuyin	null	false	null	null	ㄎ¦	null		LETTER	LETTER	false	zyfull/d	true
 lang	lang	Command lang	null	false	null	null	null	Letters pqrs		LETTER	LETTER	false	fn/none	false
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 b	null	Placeholder zhuyin	null	false	null	null	ㄖ¦	null		LETTER	LETTER	false	zyfull/b	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	null	Letters pqrs		FUNCTION	LETTER	false	fn/numbers	false
 r2c2	null	Placeholder zhuyin	null	false	null	null	ㄆㄊㄛ¦	Composed group		LETTER	LETTER	false	zy9/4	true
@@ -3958,14 +3958,14 @@ r1c3	null	Placeholder zhuyin	null	false	null	null	ㄍㄐㄞ¦	Composed group		LE
 period	null	Key .	null	false	null	null	null	Preset . true		FUNCTION	LETTER	false	fn/period	false
 r2c4	null	Placeholder zhuyin	null	false	null	null	ㄔㄘㄣㄧ¦	Composed group		LETTER	LETTER	false	zy9/6	true
 1	null	Sym KP_1	null	false	null	null	1¦	null		LETTER	LETTER	false	num/1	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 0	null	Key 0	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/zero	false
 w	null	Key w	null	false	null	null	w¦	Preset w true		LETTER	LETTER	false	full/w	true
 g	lock	Key g	null	false	null	null	G¦	Preset g true		LETTER	LETTER	false	luan17/g	true
 comma	comma	Key ,	null	false	null	null	,¦	Preset , true		FUNCTION	LETTER	false	fn/comma	true
 9	null	Placeholder zhuyin	null	false	null	null	ㄇㄋㄜ¦	null		BACKSPACE	BACKSPACE	false	zyfull/9	true
 r2c1	null	Placeholder tone-2	null	false	null	null	r¦	null		FUNCTION	LETTER	false	zy9/tone-2	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r2c1	lock	Commit .com	null	false	Keypad 7	null	.com¦	Letters pqrs		FUNCTION	LETTER	false	zy9/tone-2	true
 g	null	Key g	null	false	null	null	G¦	Preset g true		LETTER	LETTER	false	luan17/g	true
 5	shift	Placeholder zhuyin	null	false	null	null	ㄓ¦	null		LETTER	LETTER	false	zyfull/5	true
@@ -3979,7 +3979,7 @@ r1c4	null	Placeholder zhuyin	null	false	null	null	x¦	Composed group		LETTER	LET
 x	shift	Key x	null	false	null	null	x¦	Preset x true		LETTER	LETTER	false	full/x	true
 r4c2	null	Placeholder zhuyin	Command ime-picker	false	null	null	ㄈㄌㄝ¦	Composed group		LETTER	LETTER	false	lang	true
 e	null	Key e	null	false	null	null	e¦	Preset e true		LETTER	LETTER	false	full/e	true
-enter	enter	Sym Return	null	false	null	null	null	null	Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
+enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r1c4	null	Placeholder zhuyin	null	false	null	null	ㄓㄗㄢㄦ¦	Composed group		LETTER	LETTER	false	zy9/3	true
 y	null	Key y	null	false	null	null	Y¦	Preset y true		LETTER	LETTER	false	luan17/y	true
 numbers	numbers	Layout Number	Command unicode	false	null	null	123¦	null		BACKSPACE	BACKSPACE	false	fn/numbers	true
