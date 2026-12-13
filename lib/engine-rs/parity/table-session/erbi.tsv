@@ -1082,7 +1082,7 @@ h	zeuq	.pcs	x.hn	nvun	xqui
 c	义	乇	与	么	乊
 h	zeuq	.pcs	x.hn	nvun	xqui
 >key	'
-=		hao	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
+=		hao'	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	义	乇	与	么	乊
 h	zeuq	.pcs	x.hn	nvun	xqui
 >key	z
@@ -2324,13 +2324,13 @@ h	xyzz	xyzn	xyzz	hyzz	xyzn
 pm	6-7
 @uptime	470560
 >key	'
-=		x a q ag	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
+=		x a q ag'	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
 c	亸丅乼丑	亸丅乼丏	亶丅乼丑	亹丅乼丑	亶丅乼丏
 h	xyzz	xyzn	xyzz	hyzz	xyzn
 pm	6-7
 @uptime	471760
 >pin	3
-=		x a q ag	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
+=		x a q ag'	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
 c	亸丅乼丑	亸丅乼丏	亶丅乼丑	亹丅乼丑	亶丅乼丏
 h	xyzz	xyzn	xyzz	hyzz	xyzn
 pm	6-7
@@ -2939,7 +2939,7 @@ h	hpjv	xvxu	h.mi	nqwo	yhwf
 c	乿	业	三	亁	亀
 h	hpjv	xvxu	h.mi	nqwo	yhwf
 >key	'
-=		ren	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
+=		ren'	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
 c	乿	业	三	亁	亀
 h	hpjv	xvxu	h.mi	nqwo	yhwf
 >key	x
@@ -4284,7 +4284,7 @@ Q	亽亀举:361:you ren ge
 Q	DICTIONARY	0	qp	yrg		0	0
 @uptime	816080
 >key	'
-=		y r g	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
+=		y r g'	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
 c	亽亀举	丑乿乂	亽乿乂	丑乿丿	丑乿乀
 h	xyyp	zyh.	xyh.	zyyz	zyno
 @uptime	816430
@@ -4834,7 +4834,7 @@ h	hpjv	xvxu	h.mi	nqwo	yhwf
 c	乿	业	三	亁	亀
 h	hpjv	xvxu	h.mi	nqwo	yhwf
 >key	'
-=		ren	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
+=		ren'	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
 c	乿	业	三	亁	亀
 h	hpjv	xvxu	h.mi	nqwo	yhwf
 >key	j
@@ -5910,7 +5910,7 @@ c	亭乨丑	亭乨一	亭乨丅	亭乨下	亭乨丏
 h	hnze	hnxy	hnyg	hnxt	hnnv
 @uptime	1139680
 >key	'
-=		wo men a	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
+=		wo men a'	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
 c	亭乨丑	亭乨一	亭乨丅	亭乨下	亭乨丏
 h	hnze	hnxy	hnyg	hnxt	hnnv
 @uptime	1140580
@@ -6404,7 +6404,7 @@ c	仇p	仈p	仆p	𠜎p	丐p
 h					
 @uptime	1241160
 >key	'
-=		z p	0	0	1	1	0	24	0	1		0	0	-1	1	0	-1	0	0
+=		z p'	0	0	1	1	0	24	0	1		0	0	-1	1	0	-1	0	0
 c	仇p	仈p	仆p	𠜎p	丐p
 h					
 @uptime	1241510
@@ -7420,7 +7420,7 @@ c	xv
 h	
 @uptime	1416520
 >key	'
-=		xv	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
+=		xv'	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
 c	xv
 h	
 @uptime	1416770
@@ -7451,7 +7451,7 @@ h
 @uptime	1421280
 @at	1769555169970
 >key	'
-=		ki	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
+=		ki'	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
 c	ki
 h	
 @uptime	1422180
@@ -10746,7 +10746,7 @@ h	.qn.	xwrm	hurc	zzvl	yu;c
 c	于	二	些	一	亚
 h	xwrm	hurc	x.tj	x.xv	negt
 >key	'
-=		shi	0	0	1	1	0	26	0	1		0	0	-1	1	0	-1	0	0
+=		shi'	0	0	1	1	0	26	0	1		0	0	-1	1	0	-1	0	0
 c	于	二	些	一	亚
 h	xwrm	hurc	x.tj	x.xv	negt
 >key	z

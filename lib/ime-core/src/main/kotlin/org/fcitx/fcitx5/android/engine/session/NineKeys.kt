@@ -33,7 +33,7 @@ internal class NineKeys(
 ) {
 
     /** A syllable taken at [at] for keys [was], [put] in their place (its [spelling], or the key of an initial), a separator [added] after; [then] the input after; [runs] what [pressed] had. */
-    private class Taken(val at: Int, val was: String, val spelling: String, val put: String, val added: Boolean, val then: String, val runs: List<PressedKeys.Run>) {
+    private class Taken(val at: Int, val was: String, val spelling: String, val put: String, var added: Boolean, val then: String, val runs: List<PressedKeys.Run>) {
         val length get() = put.length
     }
 
@@ -208,6 +208,16 @@ internal class NineKeys(
 
     /** The syllables taken and kept, for their digits, under [layout]. */
     fun takes(layout: String): List<Take> = taken.map { Take(layout, it.runs.joinToString("") { r -> r.keys }, it.spelling) }
+
+    /** Whether the separator at [at] is one a syllable taken put after itself, not one typed. */
+    fun addedAt(at: Int) = taken.any { it.added && it.at + it.put.length == at }
+
+    /** The separator at [at] a syllable taken put after itself, kept as though typed (shown, and left when the syllable is given back); whether there was one. */
+    fun keepAdded(at: Int): Boolean {
+        val t = taken.firstOrNull { it.added && it.at + it.put.length == at } ?: return false
+        t.added = false
+        return true
+    }
 
     /** Whether a syllable is taken: a pick then is 'H', weighed against the first shown before it was. */
     val anyTaken get() = taken.isNotEmpty()

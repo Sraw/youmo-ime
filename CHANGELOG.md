@@ -52,6 +52,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 九键框里什么都没有时点 **重输**，不再往框里打进一个看不见的字符（U+001B，有的手机上显示成方块）。实体键盘的 Esc 照旧交给应用；自定义布局里放的 Esc 键（`sym:Escape`）没在打字时也作为 Esc 键交给应用（Termux、vim 用得上），不再打出那个字符。
 - Unicode 输入里汉字的名字写对了：「中日韩统一表意文字-4F60」，不再是「中日韩统一表意文字-%X」（谚文、西夏文的名字也一样）。三个平台都改了。
 - 英文只把网址、邮箱、密码框（包括显示明文的密码框）当特殊的框：那里不提示单词、不改正、不自动大写。其他框一律照设置来：Chrome 的多行框、聊天软件里说了「不要提示」的框、终端、数字类的框里切到英文，以前直接上屏、不出单词提示，现在和普通框一样提示和改正；九键英文在这些框里也照常预测，不再总是连按。**句首自动大写** 也不再只在应用要求时才开：除了网址、邮箱、密码框，句子开头都大写。三个平台都改了。
+- 拼音按分词（全键盘打字时 ⇧ 位置上的「分词」、14/18 键的分词键、九键的 1）后，编码行马上显示 `'`（以前要等后面打了字才出来，按下和退格删它时都看不出）；紧挨着再按一次分词、或前面没有拼音时按分词，什么都不做，不再多出一个看不见、要多退一次格的分词。
 
 ### Main changes
 
@@ -96,6 +97,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 重输 on the nine keys with an empty field no longer types an invisible character (U+001B, a box on some phones). A hardware Esc still goes to the app, and so does an Esc key (`sym:Escape`) in a layout of your own when nothing is typed (for Termux or vim), as the key rather than the character.
 - Unicode input names a Han character as 「中日韩统一表意文字-4F60」, not 「中日韩统一表意文字-%X」 (Hangul and Tangut names likewise). On all three platforms.
 - English treats only URL, email and password fields (shown passwords included) as special: no word hints, no correction, no capitals there. Every other field goes by your settings: Chrome's multi-line boxes, chat boxes that ask for no suggestions, terminals and number fields switched to English used to type letters as they are, with no hints, and now suggest and correct like any field; the nine keys' English predicts there too instead of always multi-tapping. **Capitalize sentences** no longer waits for the app to ask: every sentence start gets a capital except in URL, email and password fields. On all three platforms.
+- In pinyin a syllable separator (the 分词 in ⇧'s place while typing, the 14- and 18-key separator, the nine keys' 1) shows as `'` at once (before, only once more was typed: neither the press nor the backspace deleting it showed); another one right beside it, or one with no pinyin before it, does nothing, no longer an unseen separator costing one more backspace.
 
 ---
 - 乱序17 could not type a custom phrase whose key has p, r or k (or z, c, s on WZ, CF, MS): a key now types the initials written on it, `rq` is NR Q, `zd` is WZ D.

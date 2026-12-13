@@ -2062,7 +2062,7 @@ e	engine-ziranma	0	113	1
 c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
 h					
 e	engine-ziranma	0	39	1
-=		d pppp r q	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
+=		d pppp r q'	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
 c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
 h					
 e	engine-ziranma	6	0	1
@@ -2446,7 +2446,7 @@ e	engine-ziranma	0	113	1
 c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
 h					
 e	engine-ziranma	0	39	1
-=		d pppp r q	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
+=		d pppp r q'	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
 c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
 h					
 @uptime	138514
@@ -2455,7 +2455,7 @@ e	engine-ziranma	1	0	1
 c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
 h					
 e	engine-ziranma	0	39	1
-=		d pppp r q	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
+=		d pppp r q'	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
 c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
 h					
 @uptime	138997
@@ -2503,7 +2503,7 @@ e	engine-ziranma	0	112	1
 c	p乼p	p乻p
 h		
 e	engine-ziranma	0	39	1
-=		p q p	0	0	0	1	0	2	0	1		0	0	-1	1	0	-1	0	0
+=		p q p'	0	0	0	1	0	2	0	1		0	0	-1	1	0	-1	0	0
 c	p乼p	p乻p
 h		
 @uptime	142151
@@ -2586,7 +2586,7 @@ c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
 h					
 @uptime	148766
 e	engine-ziranma	0	39	1
-=		d pppp r q	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
+=		d pppp r q'	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
 c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
 h					
 e	engine-ziranma	6	0	1

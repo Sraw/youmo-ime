@@ -369,11 +369,33 @@ class PinyinSessionT9Test {
         session.apply(Action.Syllable(0))
         session.type("426")
         repeat(2) { session.apply(Backspace) }
-        assertEquals("ni", session.apply(Backspace).preedit)
+        assertEquals("ni'", session.apply(Backspace).preedit)
         // all typed after it gone: backspace gives the syllable back, the separator typed stays
         val back = session.apply(Backspace)
         assertEquals(listOf("ni", "mi", "o", "m", "n"), back.syllables)
-        assertEquals("ni", back.preedit)
+        assertEquals("ni'", back.preedit)
+    }
+
+    @Test
+    fun oneTypedLastShowsItsSeparatorAtOnceAndOnlyOnce() {
+        val session = session()
+        val read = session.type("64").preedit
+        assertEquals("$read'", session.type("1").preedit)
+        assertEquals("$read'", session.type("1").preedit)
+        assertEquals(read, session.apply(Backspace).preedit)
+    }
+
+    @Test
+    fun oneAfterASyllableTakenShowsTheSeparatorThatWasUnseenAndKeepsIt() {
+        val session = session()
+        session.type("64")
+        assertEquals("ni", session.apply(Action.Syllable(0)).preedit)
+        assertEquals("ni'", session.type("1").preedit)
+        assertEquals("ni'", session.type("1").preedit)
+        // the syllable given back, the separator pressed for stays as a typed one does
+        val back = session.apply(Backspace)
+        assertEquals(listOf("ni", "mi", "o", "m", "n"), back.syllables)
+        assertEquals("ni'", back.preedit)
     }
 
     @Test

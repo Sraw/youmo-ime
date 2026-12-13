@@ -51,6 +51,8 @@ import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.fcitx.fcitx5.android.engine.user.UserModel.Entry
 import java.util.Calendar
 
+// Rust's pinyin_session.rs is the engine and this its oracle, kept in step with it part for part: split, the two would no
+// longer read side by side
 /**
  * Pinyin typed and picked piece by piece. The candidates are the readings of all the input left, then the words
  * it may start with; picking one that reads only the start keeps it and reads the rest after it, until all is
@@ -67,6 +69,8 @@ import java.util.Calendar
  * On the nine keys the input is digits, shown as the best reading's pinyin; a syllable taken ([Action.Syllable])
  * goes in as its letters and a separator, and Backspace right after gives its digits back, as 搜狗 does.
  */
+// the Rust session's oracle, held to it part by part: not split, and deleted with the Kotlin engine
+@Suppress("LargeClass")
 class PinyinSession(
     private val data: PinyinData,
     private val segmenter: Segmenter,
@@ -277,7 +281,15 @@ class PinyinSession(
         if (endsInput(typed)) return leave()
         val c = semicolonRead(typed, keyed, input, readFrom(), cursor) ?: return snapshot()
         // on the nine keys 1 is 分词; on 大千 a space after a syllable with no tone is its first tone
-        insert((if (c == NINE_KEYS_SEPARATOR && nineKeys?.oneSeparates == true) SyllableGraph.SEPARATOR else if (c == ' ') keyed?.spaceTone ?: c else c).toString(), glided, at, touch)
+        val key = if (c == NINE_KEYS_SEPARATOR && nineKeys?.oneSeparates == true) SyllableGraph.SEPARATOR else if (c == ' ') keyed?.spaceTone ?: c else c
+        // the unseen separator after a syllable taken, pressed for: the user's from now on, so it shows
+        if (key == SyllableGraph.SEPARATOR && cursor > readFrom() && nineKeys?.keepAdded(cursor - 1) == true) {
+            read()
+            return snapshot()
+        }
+        // with nothing before it, or beside another, a 分词 separates nothing: unseen, it would cost a backspace
+        if (key == SyllableGraph.SEPARATOR && (cursor == readFrom() || input.besideSeparator(cursor))) return snapshot()
+        insert(key.toString(), glided, at, touch)
         read()
         return snapshot()
     }
@@ -315,6 +327,11 @@ class PinyinSession(
             if (cursor == 0) return snapshot()
             recorder.pressed.delete(cursor - 1, input, keyed?.letters)
             input.deleteCharAt(--cursor)
+            // two 分词 left side by side show as one: the one unseen goes too
+            if (input.separatorAt(cursor - 1) && input.separatorAt(cursor)) {
+                recorder.pressed.delete(cursor - 1, input, keyed?.letters)
+                input.deleteCharAt(--cursor)
+            }
             while (pieces.isNotEmpty() && (pieces.last().end > cursor || pieces.last().end >= input.length)) pieces.removeAt(pieces.size - 1)
         }
         read()
@@ -930,7 +947,7 @@ class PinyinSession(
             // a taken syllable or initial (its letters in the input) shown as its keys is fewer letters than it has: one piece,
             // unless an edit left the cursor inside it, which must show where it is
             val at = cursor - readFrom()
-            return joined(graph, parts, ends, readFrom(), marked) { start, end, shown ->
+            return joined(graph, parts, ends, readFrom(), marked, { nineKeys?.addedAt(it) == true }) { start, end, shown ->
                 keysShown && keyed != null && graph.input[start] in 'a'..'z' && shown.length < end - start && at !in start + 1 until end
             }
         }
@@ -1131,6 +1148,10 @@ private fun partsSpelt(chaizi: PartsLookup, key: String, first: String?, from: I
     return shown
 }
 
+private fun CharSequence.separatorAt(at: Int) = getOrNull(at) == SyllableGraph.SEPARATOR
+
+private fun CharSequence.besideSeparator(at: Int) = separatorAt(at - 1) || separatorAt(at)
+
 private fun throughEnd(c: Candidate, end: Int) = if (c.end >= end) c else Candidate(c.text, end, c.score, c.words + NO_WORD, c.ends + end)
 
 private fun first(sentences: List<Candidate>, picked: Int) =
@@ -1138,7 +1159,7 @@ private fun first(sentences: List<Candidate>, picked: Int) =
 
 /** [parts] of [graph]'s input joined for the preedit; [base] where the graph's input starts in the session's. */
 private fun joined(
-    graph: SyllableGraph, parts: List<String>, ends: List<Int>, base: Int, marked: List<Boolean>,
+    graph: SyllableGraph, parts: List<String>, ends: List<Int>, base: Int, marked: List<Boolean>, added: (Int) -> Boolean,
     whole: (start: Int, end: Int, shown: String) -> Boolean = { _, _, _ -> false },
 ): PreeditPlaces.Builder {
     val out = PreeditPlaces.Builder().add(graph.input.substring(0, graph.start), base, base + graph.start)
@@ -1149,11 +1170,13 @@ private fun joined(
         } else if (k > 0) {
             out.add(" ", base + start, base + start)
         }
-        // a separator ending the part shows as the next joiner, or, last, not at all; a zhuyin tone as its mark
+        // a separator ending the part shows as the next joiner, or, last, after it; a zhuyin tone as its mark
         val last = graph.input[ends[k] - 1]
         val end = if (last == SyllableGraph.SEPARATOR) ends[k] - 1 else ends[k]
         val tone = ZhuyinKeys.toneOf(last)
         out.add(if (tone > 0) parts[k] + ZhuyinKeys.MARKS[tone - 1] else parts[k], base + start, base + end, whole(start, end, parts[k]), marked[k])
+        // the 分词 just pressed shows at once, so the user sees it typed and then deleted; a taken syllable's own does not
+        if (k == parts.lastIndex && end < ends[k] && !added(base + end)) out.add(SyllableGraph.SEPARATOR.toString(), base + end, base + ends[k])
     }
     return out
 }

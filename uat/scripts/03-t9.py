@@ -611,3 +611,43 @@ case("T9-97", platforms="ios", needs="manual:iOS 按键字母填大写和重复�
 case("T9-98", platforms="harmony", needs="manual:鸿蒙按键字母填大写和重复后九键打字；归一由 typist 的 the_nine_keys_spell_by_the_users_letters 断言")(lambda d: None)
 case("T9-99", platforms="ios", needs="manual:iOS 英文九键在没有引擎时用自定义布局的 letters 打字；由 youmo-engine-ios 的 english_nine_keys_cycle_their_letters_where_they_do_not_guess 断言")(lambda d: None)
 case("T9-100", platforms="harmony", needs="manual:鸿蒙英文九键在没有引擎时用自定义布局的 letters 打字；由 youmo-engine-ohos 的 boards 测试 a_key_with_no_engine_is_lost_only_where_it_spells_nothing 断言")(lambda d: None)
+
+
+@case("T9-110", base="B0-九键")
+def t9_110(d):
+    t9(d, "74")
+    shown = d.preedit()
+    t9(d, "1")
+    once = d.preedit()
+    t9(d, "1")
+    twice = d.preedit()
+    d.press("bksp", after=0.6)
+    back = d.preedit()
+    check(once == f"{shown}'" and twice == once, f"74 是「{shown}」，点 1 后「{once}」，再点 1「{twice}」")
+    check(back == shown, f"⌫ 后「{back}」，不是「{shown}」")
+    d.press("bksp", 2, after=0.6)
+    t9(d, "64")
+    ni = next((n for t, n in script("04-panels").column(d) if t == "ni"), None)
+    if ni is None:
+        raise Blocked(f"左列没有 ni：{script('04-panels').column_texts(d)}")
+    d.tap(ni.c, 0.6)
+    taken = d.preedit()
+    check("'" not in taken, f"点音节栏的 ni 后「{taken}」多出了分词")
+    t9(d, "1")
+    then = d.preedit()
+    check(then == f"{taken}'", f"定下 ni「{taken}」后点 1 是「{then}」，不是「{taken}'」")
+    return f"「{shown}」→ 1「{once}」→ 1「{twice}」→ ⌫「{back}」；定下 ni「{taken}」→ 1「{then}」"
+
+
+@case("T9-111", base="B0-九键", platforms="harmony")
+def t9_111(d):
+    t9(d, "74")
+    shown = d.preedit()
+    t9(d, "1")
+    once = d.preedit()
+    t9(d, "1")
+    twice = d.preedit()
+    d.press("bksp", after=0.6)
+    back = d.preedit()
+    check(once == f"{shown}'" and twice == once and back == shown, f"「{shown}」→ 1「{once}」→ 1「{twice}」→ ⌫「{back}」")
+    return f"「{shown}」→ 1「{once}」→ 1「{twice}」→ ⌫「{back}」"
