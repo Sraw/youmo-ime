@@ -1325,6 +1325,7 @@ dependencies = [
  "youmo-replay",
  "youmo-scene",
  "youmo-settings",
+ "youmo-voice",
 ]
 
 [[package]]

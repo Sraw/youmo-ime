@@ -18,7 +18,7 @@ use crate::polish::{Labels, Tagger, VoicePolishStream, VoicePolishTags, unmarked
 use crate::quiet::VoiceQuiet;
 use crate::segments::{SegmentResult, VoiceSegments};
 use crate::session;
-use crate::sound::{VoiceCaptureEnd, VoiceOdds, VoiceOnset, VoiceRead};
+use crate::sound::{Stamp, VoiceCaptureEnd, VoiceOdds, VoiceOnset, VoiceRead};
 use crate::talk::VoiceTalk;
 use crate::writing::VoiceWriting;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -98,19 +98,31 @@ pub enum Taken {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Failure {
     NoModel,
+    /// The microphone did not open.
     NoMicrophone,
+    /// A read failed while recording: once stopped, the tail ends there and what was said is still typed.
+    MicrophoneLost,
     Recognition,
     FunUnavailable,
+}
+
+/// The record's position on the monotonic clock as the platform last read it, so the tail counts from the finger
+/// and not from the capture path's latency.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RecordTime {
+    pub frame_position: i64,
+    pub nano_time: i64,
 }
 
 pub enum VoiceEvent {
     /// The models have to be read in first.
     Loading,
     Loaded(Box<Loaded>),
-    /// The microphone's samples, as read; [now] the platform's monotonic ms.
+    /// The microphone's samples, as read; [now] the platform's monotonic ms; [at] none where the record has no time.
     Pcm {
         samples: Vec<f32>,
         now: i64,
+        at: Option<RecordTime>,
     },
     Vad(Vec<VadAnswer>),
     /// The base stream decoded, no endpoint.
@@ -150,6 +162,8 @@ pub enum VoiceEvent {
     Interrupted {
         now: i64,
     },
+    /// The field is being left, its connection about to go: what was heard is typed now.
+    Leaving,
     FieldInfo {
         same_field: bool,
         password: bool,
@@ -299,7 +313,7 @@ struct Models {
 
 pub struct VoiceRun {
     config: RunConfig,
-    language: Box<dyn Language>,
+    language: Box<dyn Language + Send>,
     ops: Vec<VoiceOp>,
     now: i64,
     // capture
@@ -347,7 +361,7 @@ pub struct VoiceRun {
 
 impl VoiceRun {
     /// [language]: the engine's, asked of the user's words and the blocked phrases.
-    pub fn new(config: RunConfig, language: Box<dyn Language>) -> Self {
+    pub fn new(config: RunConfig, language: Box<dyn Language + Send>) -> Self {
         let as_it_goes = config.as_it_goes && config.composes;
         VoiceRun {
             language,
@@ -425,9 +439,9 @@ impl VoiceRun {
                 }
             }
             VoiceEvent::Loaded(l) => self.loaded(*l),
-            VoiceEvent::Pcm { samples, now } => {
+            VoiceEvent::Pcm { samples, now, at } => {
                 self.now = now;
-                self.pcm(&samples, now);
+                self.pcm(&samples, now, at);
             }
             VoiceEvent::Vad(answers) => self.vad(&answers),
             VoiceEvent::Partial(text) => self.partial(&text),
@@ -459,15 +473,23 @@ impl VoiceRun {
             VoiceEvent::UserTypeShown { now } => self.type_shown(now),
             VoiceEvent::UserCancel => self.end(None),
             VoiceEvent::Interrupted { now } => self.stop_now(now),
+            VoiceEvent::Leaving => self.type_now(),
             VoiceEvent::FieldInfo { same_field, password, owns_composing } => {
                 self.same_field = same_field;
                 self.password = password;
                 self.owns_composing = owns_composing;
             }
             VoiceEvent::Taken(how) => self.taken(how),
+            // lifted already, in the tail: what was said is typed
+            VoiceEvent::Failed(Failure::MicrophoneLost) if self.stopped => {
+                if !self.over && self.capturing {
+                    self.capture_over();
+                    self.drain_if_heard();
+                }
+            }
             VoiceEvent::Failed(why) => self.end_typing_what_was_heard(match why {
                 Failure::NoModel => Message::NoModel,
-                Failure::NoMicrophone => Message::NoMicrophone,
+                Failure::NoMicrophone | Failure::MicrophoneLost => Message::NoMicrophone,
                 Failure::Recognition => Message::RecognitionFailed,
                 Failure::FunUnavailable => Message::FunUnavailable,
             }),
@@ -511,7 +533,7 @@ impl VoiceRun {
         }
     }
 
-    fn pcm(&mut self, samples: &[f32], now: i64) {
+    fn pcm(&mut self, samples: &[f32], now: i64, record: Option<RecordTime>) {
         if !self.capturing {
             return;
         }
@@ -521,7 +543,11 @@ impl VoiceRun {
         while self.carry.len() - at >= WINDOW && self.capturing {
             let mut raw = self.carry[at..at + WINDOW].to_vec();
             at += WINDOW;
-            let over = self.capture_end.window(WINDOW as i32, now, self.lift, |_| None);
+            let over = self.capture_end.window(WINDOW as i32, now, self.lift, |lift| {
+                let r = record?;
+                VoiceCaptureEnd::frame_at(r.frame_position, r.nano_time, lift.wrapping_mul(1_000_000), SAMPLE_RATE)
+                    .map(|frame| Stamp { lift_frame: frame, captured: r.frame_position })
+            });
             if self.onset.window(&raw) && !self.over && !self.stopped {
                 self.op(VoiceOp::Hint(Hint::Ready));
             }
@@ -550,6 +576,19 @@ impl VoiceRun {
     fn capture_over(&mut self) {
         self.capturing = false;
         self.close_mic();
+        // uat/scripts/12-voice.py parses it; the executor adds the VAD's time
+        let (end, gain) = (&self.capture_end, &self.read.gain);
+        let opt = |v: Option<i64>| v.map_or("null".to_string(), |v| v.to_string());
+        let line = format!(
+            "voice capture: liftFrame={} stopAt={} read={} envPeak={} peakGainDb={:.1} vadWindows={}",
+            opt(end.lift_frame),
+            opt(end.stop_at),
+            end.read,
+            gain.env_peak.map_or("null".to_string(), |p| format!("{p:.1}")),
+            20.0 * crate::fdlibm::log10(gain.peak_gain),
+            self.vad_windows,
+        );
+        self.op(VoiceOp::Log(line));
     }
 
     fn close_mic(&mut self) {
@@ -641,9 +680,20 @@ impl VoiceRun {
         } else {
             m.segments.endpoint(result, choose, &mut self.quiet)
         };
+        let segments_line = last.then(|| {
+            format!(
+                "voice segments: speechStart={} segments={} dropped={}",
+                m.segments.speech_start.map_or("null".to_string(), |v| v.to_string()),
+                m.segments.kept,
+                m.segments.dropped,
+            )
+        });
         if let Some(text) = closed {
             m.talk.kept(&text);
             self.polish(|put_in| Step::Closed(text, false, put_in));
+        }
+        if let Some(line) = segments_line {
+            self.op(VoiceOp::Log(line));
         }
         if last && !self.finish_queued {
             self.finish_queued = true;
@@ -741,13 +791,13 @@ impl VoiceRun {
                 if self.over || self.stopped {
                     return;
                 }
-                // as another app taking the sound: the microphone stops, what was said is still recognized and typed
-                let stop = n == FunNotice::Stopped;
-                self.op(VoiceOp::Hint(Hint::Notice(n)));
-                if stop {
+                // as another app taking the sound: the microphone stops, what was said is still recognized and typed;
+                // its words after 识别中…, which they replace
+                if n == FunNotice::Stopped {
                     let now = self.now;
                     self.stop_now(now);
                 }
+                self.op(VoiceOp::Hint(Hint::Notice(n)));
             }
             FunOut::Timing(t) => {
                 let line = t.line();
@@ -973,6 +1023,13 @@ impl VoiceRun {
             }
             Some(false) => self.give_up_at = Some(now + OVERDUE_ASK_MS),
         }
+    }
+
+    fn type_now(&mut self) {
+        if let Some(t) = self.typed(self.talk.rest_now()) {
+            self.put(t);
+        }
+        self.end(None);
     }
 
     // given up or failed: what was heard is typed; "nothing heard" only if nothing went in

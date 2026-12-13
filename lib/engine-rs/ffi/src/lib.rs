@@ -37,6 +37,7 @@ mod settings_door;
 mod swipe_door;
 mod text;
 mod touch_door;
+mod voice_door;
 
 #[cfg(test)]
 mod tests;
@@ -48,6 +49,7 @@ pub use host::*;
 pub use listener::{AddressData, EngineListener, ErrorKind, Opened};
 pub use owner::{large_models, map_region};
 pub use text::Utf16;
+pub use voice_door::Samples;
 
 use background::Background;
 use error::{caught, hook_panics};

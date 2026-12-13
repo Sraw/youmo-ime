@@ -77,6 +77,7 @@ struct Executor {
     fun_calls: Vec<FunCallKind>,
     tagger: Option<Fake>,
     tagged: usize,
+    at: Option<RecordTime>,
 }
 
 impl Executor {
@@ -128,7 +129,7 @@ impl Executor {
         for _ in 0..blocks {
             self.now += 100;
             let samples = block(self.speaking);
-            self.push(VoiceEvent::Pcm { samples, now: self.now });
+            self.push(VoiceEvent::Pcm { samples, now: self.now, at: self.at });
         }
     }
 
@@ -163,6 +164,7 @@ fn executor(field: Field) -> Executor {
         fun_calls: Vec::new(),
         tagger: None,
         tagged: 0,
+        at: None,
     }
 }
 
@@ -308,4 +310,69 @@ fn the_polish_failing_shows_and_types_the_raw_text_and_says_so_once() {
     x.till_over();
     assert_eq!(vec![t("你好世界")], x.committed());
     assert_eq!(Some(&VoiceOp::Stop(Some(Message::PolishFailed(PolishFailure::Run)))), x.log.last());
+}
+
+#[test]
+fn leaving_the_field_types_what_was_heard_at_once_and_ends_saying_nothing() {
+    let mut x = executor(Field::Other);
+    x.push(loaded(Engine::Base));
+    x.talk(20);
+    x.push(VoiceEvent::Partial(t("你好")));
+    x.push(VoiceEvent::Leaving);
+    assert!(x.run.over());
+    assert_eq!(vec![t("你好")], x.committed());
+    assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last());
+}
+
+#[test]
+fn the_microphone_lost_in_the_tail_ends_the_capture_and_still_types() {
+    let mut x = executor(Field::Other);
+    x.push(loaded(Engine::Base));
+    x.talk(20);
+    x.finish_with = t("你好");
+    let now = x.now;
+    x.push(VoiceEvent::UserStop { now });
+    x.push(VoiceEvent::Failed(Failure::MicrophoneLost));
+    assert!(x.run.over());
+    assert_eq!(vec![t("你好")], x.committed());
+    assert_eq!(Some(&VoiceOp::Stop(Some(Message::PolishFailed(PolishFailure::Load)))), x.log.last());
+}
+
+#[test]
+fn the_microphone_lost_while_spoken_into_ends_the_talk_saying_so() {
+    let mut x = executor(Field::Other);
+    x.push(loaded(Engine::Base));
+    x.talk(5);
+    x.push(VoiceEvent::Failed(Failure::MicrophoneLost));
+    assert_eq!(Some(&VoiceOp::Stop(Some(Message::NoMicrophone))), x.log.last());
+}
+
+// the blocks read after the lift till the microphone closes
+fn blocks_after_lift(at: impl Fn(i64, i64) -> Option<RecordTime>) -> usize {
+    let mut x = executor(Field::Other);
+    x.push(loaded(Engine::Base));
+    x.talk(20);
+    let now = x.now;
+    x.push(VoiceEvent::UserStop { now: now - 200 });
+    let mut n = 0;
+    while !x.log.contains(&VoiceOp::StopMic) {
+        n += 1;
+        x.now += 100;
+        let read = 1600 * (20 + n as i64 - 1);
+        x.at = at(read, x.now);
+        x.talk(0);
+        let (samples, now) = (block(true), x.now);
+        x.push(VoiceEvent::Pcm { samples, now, at: x.at });
+        assert!(n < 50);
+    }
+    n
+}
+
+#[test]
+fn the_record_time_counts_the_tail_from_the_finger_not_from_what_was_read() {
+    let read_only = blocks_after_lift(|_, _| None);
+    assert_eq!(4, read_only);
+    // the record says its frame now: the lift fell 200 ms (3,200 frames) back
+    let stamped = blocks_after_lift(|read, now| Some(RecordTime { frame_position: read, nano_time: now * 1_000_000 }));
+    assert_eq!(1, stamped);
 }

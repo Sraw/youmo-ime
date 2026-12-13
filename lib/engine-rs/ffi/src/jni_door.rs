@@ -43,7 +43,7 @@ fn answer<T: Lower<UniFfiTag>>(r: Result<T, EngineError>) -> Vec<u8> {
 
 /// # Safety
 /// [env] is the calling thread's.
-unsafe fn bytes_out(env: *mut JNIEnv, bytes: &[u8]) -> jbyteArray {
+pub(crate) unsafe fn bytes_out(env: *mut JNIEnv, bytes: &[u8]) -> jbyteArray {
     // SAFETY: the env's table is the JVM's, valid on this thread
     unsafe {
         let f = &**env;
@@ -73,7 +73,7 @@ unsafe fn units(env: *mut JNIEnv, s: jstring) -> Vec<u16> {
 
 /// # Safety
 /// [env] is the calling thread's, [a] a live byte[] or null.
-unsafe fn bytes_in(env: *mut JNIEnv, a: jbyteArray) -> Option<Vec<u8>> {
+pub(crate) unsafe fn bytes_in(env: *mut JNIEnv, a: jbyteArray) -> Option<Vec<u8>> {
     if a.is_null() {
         return None;
     }
@@ -441,6 +441,7 @@ pub unsafe extern "system" fn JNI_OnLoad(vm: *mut JavaVM, _: *mut c_void) -> jin
             || !crate::popup_door::register(env)
             || !crate::floating_door::register(env)
             || !crate::panel_door::register(env)
+            || !crate::voice_door::register(env)
         {
             return JNI_ERR;
         }
