@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.launchOnReady
+import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.InputFeedbacks.InputFeedbackMode
 import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -121,13 +122,15 @@ class PanelActions(
 
     private fun feedback(sound: Boolean) = with(AppPrefs.getInstance().keyboard) { if (sound) soundOnKeyPress else hapticOnKeyPress }
 
-    /** 按键音 or 振动 lit on the bar: on unless 禁用, 跟随系统 too. */
-    fun feedbackOn(sound: Boolean) = feedback(sound).getValue() != InputFeedbackMode.Disabled
+    /** 按键音 or 振动 lit on the bar as the keys have it: 跟随系统 by the system's switch. */
+    fun feedbackOn(sound: Boolean) = RustBarRules.feedbackOn(feedback(sound).getValue().name, InputFeedbacks.systemOn(sound))
 
-    /** The settings page's own 按键音 or 振动 switch, flipped; the notice bar says which. */
+    /** The settings page's own 按键音 or 振动 switch, flipped from what the keys do now; the notice bar says which. */
     fun toggleFeedback(sound: Boolean) {
         val pref = feedback(sound)
-        pref.setValue(InputFeedbackMode.valueOf(RustBarRules.feedbackFlipped(pref.getValue().name)))
+        pref.setValue(InputFeedbackMode.valueOf(RustBarRules.feedbackFlipped(pref.getValue().name, InputFeedbacks.systemOn(sound))))
+        // the theme's sounds loaded ahead of the next press, as a window's showing loads them
+        if (sound) InputFeedbacks.syncSounds()
         val on = feedbackOn(sound)
         service.say(
             when {

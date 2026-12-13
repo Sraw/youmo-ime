@@ -96,13 +96,20 @@ fn the_json_is_what_env_json_reads() {
             MarkContent::Text {
                 text: "我的邮箱".into(),
                 shorter: Some("邮箱".into()),
+                shortest: None,
                 sign: SHORT_TEXT.into(),
                 named: true,
             },
         ),
         (
             "full/e:up".into(),
-            MarkContent::Text { text: "回复".into(), shorter: None, sign: "reply".into(), named: false },
+            MarkContent::Text {
+                text: "回复".into(),
+                shorter: None,
+                shortest: None,
+                sign: "reply".into(),
+                named: false,
+            },
         ),
     ];
     assert_eq!(

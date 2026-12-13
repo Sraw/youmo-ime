@@ -884,10 +884,22 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     /** A new line, never the field's action: Shift+Enter, which an editor's action and a web chat's send both leave alone. */
-    fun typeNewLine() {
+    private fun typeNewLine() {
         val ic = currentInputConnection ?: return
         clearedText.edited()
         sendShifted(ic, KeyEvent.KEYCODE_ENTER)
+    }
+
+    /** [typeNewLine] after what is typed is committed, the field read now as [overEngine] reads it. */
+    fun newLineOverEngine() {
+        val address = inAddressField
+        val asked = startedWith
+        postFcitxJob {
+            if (!stillIn(asked, "\n")) return@postFcitxJob
+            commitAndReset(address)
+            // Main, never in place: after the engine's own commit event
+            lifecycleScope.launch(Dispatchers.Main) { if (stillIn(asked, "\n")) typeNewLine() }
+        }
     }
 
     private fun sendShifted(ic: InputConnection, code: Int) {
@@ -960,13 +972,23 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
      * again before the first report both stay. Posted behind fcitx: by then another field may have the focus.
      */
     fun commitOverEngine(text: String, replacing: String = "", voice: Boolean = false, typed: Boolean = false): Job {
+        val commit = overEngine(text, voice, typed)
+        return postFcitxJob { commit { replacing } }
+    }
+
+    /**
+     * [commitOverEngine] for a job of its caller's on fcitx's thread, so no later key's job comes between; the field and
+     * the address read now, on the main thread. [replacing] is asked on the main thread once what the engine committed
+     * before it has landed in the field.
+     */
+    fun overEngine(text: String, voice: Boolean = false, typed: Boolean = false): suspend HostApi.(replacing: () -> String) -> Unit {
         val address = inAddressField
         val asked = startedWith
         val talk = if (voice) voiceAsk.posting() else 0
-        return postFcitxJob {
+        return commit@{ replacing ->
             if (!stillIn(asked, text)) {
                 if (voice) lifecycleScope.launch(Dispatchers.Main) { voiceAsk.landed(talk, inField = false) }
-                return@postFcitxJob
+                return@commit
             }
             commitAndReset(address)
             // Main, never in place: must land after the engine's own commit event (in place it typed `.你` for 你)
@@ -975,11 +997,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                     if (voice) voiceAsk.landed(talk, inField = false)
                     return@launch
                 }
+                val replaced = replacing()
                 if (!voice) {
-                    val field = if (typed && replacing.isEmpty() && RustKeyRules.typesAsKey(text)) typedField else postedField
-                    return@launch editingSession.putIn(replacing, text, field)
+                    val field = if (typed && replaced.isEmpty() && RustKeyRules.typesAsKey(text)) typedField else postedField
+                    return@launch editingSession.putIn(replaced, text, field)
                 }
-                voiceAsk.voice(talk) { editingSession.putIn(replacing, text, postedField) }
+                voiceAsk.voice(talk) { editingSession.putIn(replaced, text, postedField) }
                 voiceAsk.landed(talk, inField = true)?.let(voiceAsking::tell)
             }
         }

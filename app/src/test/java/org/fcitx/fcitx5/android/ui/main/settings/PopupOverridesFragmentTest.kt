@@ -189,8 +189,7 @@ class PopupOverridesFragmentTest {
             org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard.measurerFor = { org.fcitx.fcitx5.android.scene.engine.FixedMeasurer }
             try {
                 open()
-                // drawn whole as a label is, two characters and an ellipsis fit neither way here
-                val note = st.s(R.string.swipe_fate_sign)
+                val note = st.s(R.string.swipe_fate_both, st.s(R.string.swipe_fate_part_sign), st.s(R.string.swipe_fate_part_shortened, "现…"))
                 val line = st.s(R.string.swipe_fate_key, "j", st.s(R.string.swipe_down), note)
                 awaitNotes { line in st.texts() }
                 assertTrue(st.texts().toString(), line in st.texts())

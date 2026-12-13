@@ -58,7 +58,10 @@ private fun Packed.Reader.mark(): MarkContent = when (number()) {
     0 -> MarkContent.Empty
     1 -> MarkContent.Symbol(text()!!)
     2 -> MarkContent.Icon(text()!!)
-    else -> MarkContent.Text(text()!!, text(), MarkContent.Icon(text()!!), flag())
+    else -> {
+        val (text, shorter, shortest) = Triple(text()!!, text(), text())
+        MarkContent.Text(text, shorter, MarkContent.Icon(text()!!), flag(), shortest)
+    }
 }
 
 /**

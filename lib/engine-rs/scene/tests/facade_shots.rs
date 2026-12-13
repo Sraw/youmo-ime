@@ -119,9 +119,10 @@ fn marks(m: &MarkSettings, d: &MarkSettings) -> String {
     let shortcuts = m.shortcuts.iter().map(|(k, v)| {
         let o = match v {
             MarkContent::Icon(n) => obj(vec![("icon", Some(str(n)))]),
-            MarkContent::Text { text, shorter, sign, named } => obj(vec![
+            MarkContent::Text { text, shorter, shortest, sign, named } => obj(vec![
                 ("text", Some(str(text))),
                 ("shorter", shorter.as_deref().map(str)),
+                ("shortest", shortest.as_deref().map(str)),
                 ("sign", (sign != SHORT_TEXT).then(|| str(sign))),
                 ("named", bool(*named, sign != SHORT_TEXT)),
             ]),
@@ -409,6 +410,7 @@ fn an_environment_with_every_member_reads_back_as_itself() {
                 MarkContent::Text {
                     text: "我的邮箱".into(),
                     shorter: Some("邮箱".into()),
+                    shortest: None,
                     sign: SHORT_TEXT.into(),
                     named: true,
                 },

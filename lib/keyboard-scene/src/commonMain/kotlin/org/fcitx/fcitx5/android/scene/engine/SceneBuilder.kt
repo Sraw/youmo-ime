@@ -590,8 +590,8 @@ class SceneBuilder(
         const val SCROLL_TEXT_DP = 16.0
         private val SCROLL_CLASSES = setOf("letter", "alt-text")
 
-        // its first character and 「…」, then the short-text icon (MarkContent.Text.ladder)
-        const val LADDER_STEPS = 2
+        // the longest MarkContent.Text.ladder: a text's two characters and 「…」, one and 「…」, then its icon
+        const val LADDER_STEPS = 3
 
         const val SIDE_BUTTONS = "side-buttons"
         private const val FULL_PAD = "full"

@@ -36,6 +36,8 @@ import org.fcitx.fcitx5.android.input.bar.WordHint
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -294,10 +296,15 @@ class RustBarTest {
     }
 
     @Test
-    fun soundAndVibrationGoOffFromAnyOnAndBackOnAsEnabled() {
-        assertEquals("Disabled", RustBarRules.feedbackFlipped("FollowingSystem"))
-        assertEquals("Disabled", RustBarRules.feedbackFlipped("Enabled"))
-        assertEquals("Enabled", RustBarRules.feedbackFlipped("Disabled"))
+    fun soundAndVibrationFlipWhatTheKeysDoNow() {
+        assertEquals("Disabled", RustBarRules.feedbackFlipped("FollowingSystem", systemOn = true))
+        assertEquals("Enabled", RustBarRules.feedbackFlipped("FollowingSystem", systemOn = false))
+        assertEquals("Disabled", RustBarRules.feedbackFlipped("Enabled", systemOn = false))
+        assertEquals("Enabled", RustBarRules.feedbackFlipped("Disabled", systemOn = true))
+        assertTrue(RustBarRules.feedbackOn("FollowingSystem", systemOn = true))
+        assertFalse(RustBarRules.feedbackOn("FollowingSystem", systemOn = false))
+        assertTrue(RustBarRules.feedbackOn("Enabled", systemOn = false))
+        assertFalse(RustBarRules.feedbackOn("Disabled", systemOn = true))
     }
 
     private companion object {

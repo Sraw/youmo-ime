@@ -15,7 +15,11 @@ import java.io.File
 import java.util.Collections
 
 /** Pinyin as far as a case needs: letters are the preedit, Backspace takes one off, two candidates, a pick commits one. */
-class ScriptedEngine(private val home: File) : KotlinHost.EngineSide, EngineHost {
+class ScriptedEngine(
+    private val home: File,
+    // a space picks 你 of more than three letters typed and leaves the rest, as pinyin does when its first candidate is a word of them
+    private val spacePicksPart: Boolean = false,
+) : KotlinHost.EngineSide, EngineHost {
     val events: MutableList<Int> = Collections.synchronizedList(ArrayList())
 
     /** The input method of each of [events]. */
@@ -46,7 +50,10 @@ class ScriptedEngine(private val home: File) : KotlinHost.EngineSide, EngineHost
         if (event == EngineEvent.CHAR) payloads += payload
         var commit = ""
         when (event) {
-            EngineEvent.CHAR -> if (arg !in 'a'.code..'z'.code) {
+            EngineEvent.CHAR -> if (spacePicksPart && arg == ' '.code && typed.length > 3) {
+                commit = WORDS[1]
+                typed = typed.drop(2)
+            } else if (arg !in 'a'.code..'z'.code) {
                 return idle()
             } else {
                 typed += arg.toChar()

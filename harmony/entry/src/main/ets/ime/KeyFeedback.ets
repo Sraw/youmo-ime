@@ -123,6 +123,11 @@ export class KeyFeedback {
   private static readonly clicks: Map<string, Promise<Loaded<media.SoundPool> | undefined>> = new Map();
   private static readonly clicksFailed: Map<string, number> = new Map();
 
+  /** The system's touch sounds (sound) or touch vibration switch, as read with the settings: 跟随系统 plays by it. */
+  static systemOn(sound: boolean): boolean {
+    return sound ? KeyFeedback.systemSound : KeyFeedback.systemHaptic;
+  }
+
   static setContext(context: common.Context): void {
     KeyFeedback.context = context;
   }

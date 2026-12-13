@@ -2302,8 +2302,10 @@ export const toolbarSlots: (stored: string, works: string[], row: number, prefer
 /** The bar's button of [key] drawn [on] (简繁, …); the others as they are. */
 export const barIcon: (key: string, on: boolean) => string;
 export const menuIcon: (open: boolean) => string;
-/** 按键音's or 振动's stored mode (FollowingSystem, Enabled, Disabled) a bar tap sets. */
-export const feedbackFlipped: (mode: string) => string;
+/** 按键音's or 振动's stored mode (FollowingSystem, Enabled, Disabled) a bar tap sets; systemOn the system's switch. */
+export const feedbackFlipped: (mode: string, systemOn: boolean) => string;
+/** 按键音 or 振动 as the keys have it now (跟随系统 the system's switch, systemOn), lit on the bar. */
+export const feedbackOn: (mode: string, systemOn: boolean) => boolean;
 
 /** The locks held of what a restore's files take the place of: the learning's, so that no engine is on it, 快速输入's and
  *  the clipboard's. dir: the learning's, in the data group. */
@@ -2326,14 +2328,17 @@ export function carriedSettings(): CarriedSetting[];
 
 /** 连按两下空格: whether a space tapped sinceLastMs after the last one (negative: none, or another key between) is a
  *  pair's second. */
-export function doubleSpaceTwice(sinceLastMs: number, english: boolean): boolean;
+export function doubleSpaceTwice(sinceLastMs: number, english: boolean, address: boolean): boolean;
 
 /** Once the first space's commit landed (before: the UTF-16 unit before the cursor, negative for none): 'space',
  *  'replace' (the first's space taken back, the text in its place) or 'type' (the text instead of a space). */
 export function doubleSpaceSecond(composing: boolean, before: number): string;
 
-/** The text of the setting double_space's choice; '' for off. */
-export function doubleSpaceText(choice: string): string;
+/** The text of the setting double_space's choice, half-width without chineseMarks (英文标点); '' for off. */
+export function doubleSpaceText(choice: string, chineseMarks: boolean): string;
+
+/** Long-press Return's 换行: whether a line break goes in as text, in a field that takes lines; else Return's own. */
+export function newlineCommits(multiLine: boolean): boolean;
 
 /** The action a function key's long press runs (unicode, quickphrase, ime-picker…), as every keyboard's on Android;
  *  '' for a key of none. */

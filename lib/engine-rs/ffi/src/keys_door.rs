@@ -114,8 +114,9 @@ impl Out {
             MarkContent::Empty => self.number(0),
             MarkContent::Symbol(text) => self.number(1).text(text),
             MarkContent::Icon(name) => self.number(2).text(name),
-            MarkContent::Text { text, shorter, sign, named } => {
-                self.number(3).text(text).maybe(shorter.as_deref()).text(sign).flag(*named)
+            MarkContent::Text { text, shorter, shortest, sign, named } => {
+                let o = self.number(3).text(text).maybe(shorter.as_deref()).maybe(shortest.as_deref());
+                o.text(sign).flag(*named)
             }
         }
     }
@@ -183,13 +184,13 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         29 => quick_switch(i),
         // 连按两下空格: 0 whether a space is a pair's second, 1 what that second does, 2 a choice's text
         30 => match i.number() {
-            0 => o.flag(double_space::twice(i.number(), i.flag(), i.flag(), i.flag())),
+            0 => o.flag(double_space::twice(i.number(), i.flag(), i.flag(), i.flag(), i.flag())),
             1 => {
                 let composing = i.flag();
                 let before = u16::try_from(i.number()).ok();
                 o.number(double_space::second(composing, before) as i32)
             }
-            _ => o.maybe(double_space::text_of(&i.text())),
+            _ => o.maybe(double_space::text_of(&i.text(), i.flag())),
         },
         _ => unreachable!("KeyPolicyDoor's op {op}"),
     }

@@ -1208,7 +1208,7 @@ struct KeyboardPage {
     k.first = this.firstOf(key) !== undefined;
     k.picks = this.listOf(key) !== undefined;
     k.long = send === 'lang' || HELD_RUNS.includes(functionLongPress(key.id)) || this.rootsOf(key) !== undefined ||
-      k.picks || send === 'sym:space' && VOICE.spaceTalks() || key.menu.length > 0;
+      k.picks || send === 'sym:space' && VOICE.spaceTalks() || keyMenu(key.menu).items.length > 0;
     k.bubble = this.bubbleText(key) !== undefined;
     k.letters = this.lettersOf(key);
     k.writes = this.writesOn(key);
@@ -1480,8 +1480,7 @@ struct KeyboardPage {
     } else if (name === 'emoji') {
       this.openPanel('Emoji');
     } else if (name === 'newline') {
-      // what is typed goes in first; a field of one line takes no line break
-      Typing.text('\n');
+      Typing.newline();
     } else if (name === 'hide_keyboard') {
       Typing.hideKeyboard();
     } else if (name === 'voice') {

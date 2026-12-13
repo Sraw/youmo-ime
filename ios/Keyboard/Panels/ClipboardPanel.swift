@@ -17,6 +17,8 @@ final class ClipboardPanel: UIView {
         var learned: () -> Bool
         /// A "\n" is a new line here: Return says so; a chat's 发送 or a search's 搜索 takes it as the key.
         var lines: () -> Bool
+        /// Long-press Return's 换行, the keyboard's one way to break a line.
+        var newline: () -> Void
         /// For the search's readings and 切词's words; nil without a pack.
         var engine: () -> Keyboard?
     }
@@ -258,7 +260,7 @@ final class ClipboardPanel: UIView {
             // in the room's place, the buttons after it kept
             if clipShowsEnter(locked: Self.locked, returns: settings.returns, takesLines: host.lines()) {
                 // a new line, not the field's action: in a chat that would send each paste alone
-                all.append(button("换行", "clip-enter") { [weak self] in self?.host.type("\n") })
+                all.append(button("换行", "clip-enter") { [weak self] in self?.host.newline() })
             }
             all.append(button("搜索", "clip-search", on: search != nil) { [weak self] in self?.toggleSearch() })
             if !settings.favorites, !cards.isEmpty, search == nil {

@@ -96,12 +96,13 @@ pub fn json(shortcuts: &OMap<String, MarkContent>) -> String {
             let value = match mark {
                 MarkContent::Icon(n) => format!("{{\"icon\": {}}}", quote(n)),
                 MarkContent::Symbol(t) => format!("{{\"symbol\": {}}}", quote(t)),
-                MarkContent::Text { text, shorter, sign, named } => {
+                MarkContent::Text { text, shorter, shortest, sign, named } => {
                     let default_sign = sign == crate::icons::SHORT_TEXT;
                     format!(
-                        "{{\"text\": {}{}{}{}}}",
+                        "{{\"text\": {}{}{}{}{}}}",
                         quote(text),
                         shorter.as_ref().map(|s| format!(", \"shorter\": {}", quote(s))).unwrap_or_default(),
+                        shortest.as_ref().map(|s| format!(", \"shortest\": {}", quote(s))).unwrap_or_default(),
                         if default_sign { String::new() } else { format!(", \"sign\": {}", quote(sign)) },
                         if *named == !default_sign { String::new() } else { format!(", \"named\": {named}") }
                     )

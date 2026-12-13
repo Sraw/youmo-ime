@@ -27,7 +27,9 @@ use std::rc::Rc;
 
 pub const GAP_DP: f64 = 1.0;
 pub const SCROLL_TEXT_DP: f64 = 16.0;
-pub const LADDER_STEPS: i32 = 2;
+/// The longest [MarkContent::ladder](crate::engine::mark_content::MarkContent::ladder): a text's two characters and
+/// 「…」, one and 「…」, then its icon.
+pub const LADDER_STEPS: i32 = 3;
 pub const SIDE_BUTTONS: &str = "side-buttons";
 const FIT_LEAST: f64 = 0.5;
 const ROUNDING: f64 = 1e-6;

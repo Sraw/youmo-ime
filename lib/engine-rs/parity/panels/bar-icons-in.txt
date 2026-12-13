@@ -22,6 +22,8 @@ word_hint
 number_row
 cursor_left
 cursor_right
+key_sound
+vibration
 fcitx-chttrans-active
 fcitx-chttrans-inactive
 fcitx-punc-active

@@ -192,8 +192,11 @@ object RustBarRules {
     /** [WordHint.offered]. */
     fun wordHintOffered(im: String, capabilities: Long): Boolean = KeyPolicyDoor.ask(46) { text(im).number(capabilities) }?.flag() == true
 
-    /** 按键音's or 振动's mode (InputFeedbackMode's name) a toolbar tap sets; [mode] kept where the library did not load. */
-    fun feedbackFlipped(mode: String): String = KeyPolicyDoor.ask(48) { text(mode) }?.text() ?: mode
+    /** 按键音's or 振动's mode (InputFeedbackMode's name) a toolbar tap sets, [systemOn] the system's switch; [mode] kept where the library did not load. */
+    fun feedbackFlipped(mode: String, systemOn: Boolean): String = KeyPolicyDoor.ask(48) { text(mode).flag(systemOn) }?.text() ?: mode
+
+    /** 按键音 or 振动 as the keys have it now (跟随系统 [systemOn]), lit on the bar; on unless Disabled where the library did not load. */
+    fun feedbackOn(mode: String, systemOn: Boolean): Boolean = KeyPolicyDoor.ask(49) { text(mode).flag(systemOn) }?.flag() ?: (mode != "Disabled")
 
     /** [ToolbarConfig.Layout.slots]; the buttons squeezed side by side where the library did not load. */
     fun slots(layout: ToolbarConfig.Layout, rowPx: Int, preferredPx: Int, reserved: Int = 0): ToolbarConfig.Slots = KeyPolicyDoor.ask(47) {

@@ -211,22 +211,23 @@ fn mark(mut m: Members) -> R<MarkContent> {
     let symbol = m.nullable_string("symbol", None)?;
     let sign = m.nullable_string("sign", None)?;
     let shorter = m.nullable_string("shorter", None)?;
+    let shortest = m.nullable_string("shortest", None)?;
     let sign_icon = sign.clone().unwrap_or_else(|| SHORT_TEXT.to_string());
     let named_given = m.has("named");
     let named = m.bool("named", sign_icon != SHORT_TEXT)?;
     m.done()?;
     let given = [&icon, &text, &symbol].iter().filter(|x| x.is_some()).count();
-    let of_text = sign.is_some() || shorter.is_some() || named_given;
+    let of_text = sign.is_some() || shorter.is_some() || shortest.is_some() || named_given;
     if given > 1 || (of_text && text.is_none()) {
         return fail(
             m.line,
-            "a mark is {\"icon\": name}, {\"text\": text, \"shorter\": text, \"sign\": icon name, \"named\": true}, {\"symbol\": text} or {}",
+            "a mark is {\"icon\": name}, {\"text\": text, \"shorter\": text, \"shortest\": text, \"sign\": icon name, \"named\": true}, {\"symbol\": text} or {}",
         );
     }
     Ok(if let Some(i) = icon {
         MarkContent::Icon(i)
     } else if let Some(t) = text {
-        MarkContent::Text { text: t, shorter, sign: sign_icon, named }
+        MarkContent::Text { text: t, shorter, shortest, sign: sign_icon, named }
     } else if let Some(s) = symbol {
         MarkContent::Symbol(s)
     } else {

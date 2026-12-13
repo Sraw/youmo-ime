@@ -14,12 +14,13 @@ import org.junit.Test
 class RustDoubleSpaceTest {
     @Test
     fun aQuickPairInChineseIsOneAndTheRestAreNot() {
-        assertTrue(RustDoubleSpace.twice(120, on = true, english = false, rawKeys = false))
-        assertFalse(RustDoubleSpace.twice(-1, on = true, english = false, rawKeys = false))
-        assertFalse(RustDoubleSpace.twice(5_000, on = true, english = false, rawKeys = false))
-        assertFalse(RustDoubleSpace.twice(120, on = true, english = true, rawKeys = false))
-        assertFalse(RustDoubleSpace.twice(120, on = true, english = false, rawKeys = true))
-        assertFalse(RustDoubleSpace.twice(120, on = false, english = false, rawKeys = false))
+        assertTrue(RustDoubleSpace.twice(120, on = true, english = false, rawKeys = false, address = false))
+        assertFalse(RustDoubleSpace.twice(-1, on = true, english = false, rawKeys = false, address = false))
+        assertFalse(RustDoubleSpace.twice(5_000, on = true, english = false, rawKeys = false, address = false))
+        assertFalse(RustDoubleSpace.twice(120, on = true, english = true, rawKeys = false, address = false))
+        assertFalse(RustDoubleSpace.twice(120, on = true, english = false, rawKeys = true, address = false))
+        assertFalse(RustDoubleSpace.twice(120, on = true, english = false, rawKeys = false, address = true))
+        assertFalse(RustDoubleSpace.twice(120, on = false, english = false, rawKeys = false, address = false))
     }
 
     @Test
@@ -27,8 +28,9 @@ class RustDoubleSpaceTest {
         assertEquals(RustDoubleSpace.Second.Replace, RustDoubleSpace.second(false, ' '))
         assertEquals(RustDoubleSpace.Second.Type, RustDoubleSpace.second(false, '好'))
         assertEquals(RustDoubleSpace.Second.Space, RustDoubleSpace.second(true, ' '))
-        assertEquals("。", RustDoubleSpace.text("FullStop"))
-        assertEquals("？", RustDoubleSpace.text("Question"))
-        assertNull(RustDoubleSpace.text("Off"))
+        assertEquals("。", RustDoubleSpace.text("FullStop", chineseMarks = true))
+        assertEquals("？", RustDoubleSpace.text("Question", chineseMarks = true))
+        assertEquals(".", RustDoubleSpace.text("FullStop", chineseMarks = false))
+        assertNull(RustDoubleSpace.text("Off", chineseMarks = true))
     }
 }

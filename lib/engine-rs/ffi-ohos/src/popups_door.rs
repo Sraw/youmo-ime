@@ -1,4 +1,4 @@
-//! [popup_open](youmo_board::popup_open) and Shift's rules through N-API.
+//! [popup_open](youmo_board::popup_open), Shift's rules and long-press Return's 换行 through N-API.
 
 use napi_derive_ohos::napi;
 use youmo_board::auto_caps::{AutoCaps, Caps, CapsMode, wanted};
@@ -174,6 +174,16 @@ pub fn caps_wanted(mode: i32, before: String) -> bool {
         _ => return false,
     };
     wanted(mode, &before)
+}
+
+/// Long-press Return's 换行 ([newline_commits](youmo_board::field::newline_commits)): a line break as text where the
+/// field takes lines; else Return's own. HarmonyOS tells a keyboard of no terminal's raw keys.
+#[napi(catch_unwind)]
+pub fn newline_commits(multi_line: bool) -> bool {
+    youmo_board::field::newline_commits(&youmo_board::field::EditorTraits {
+        is_multi_line: multi_line,
+        ..Default::default()
+    })
 }
 
 #[napi(object)]

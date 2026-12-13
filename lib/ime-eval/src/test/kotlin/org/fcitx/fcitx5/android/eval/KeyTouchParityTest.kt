@@ -222,7 +222,7 @@ class KeyTouchParityTest : KeyParity(SEED) {
     private fun mark(m: MarkContent) = when (m) {
         is MarkContent.Symbol -> "s:${m.text}"
         is MarkContent.Icon -> "i:${m.name}"
-        is MarkContent.Text -> "t:${m.text},${m.shorter},${m.sign.name},${m.named}"
+        is MarkContent.Text -> "t:${m.text},${m.shorter},${m.sign.name},${m.named}${m.shortest?.let { ",$it" }.orEmpty()}"
         MarkContent.Empty -> "-"
     }
 

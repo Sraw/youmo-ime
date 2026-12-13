@@ -248,8 +248,9 @@ fn mark(m: &MarkContent) -> String {
     match m {
         MarkContent::Symbol(text) => format!("s:{text}"),
         MarkContent::Icon(name) => format!("i:{name}"),
-        MarkContent::Text { text, shorter, sign, named } => {
-            format!("t:{text},{},{sign},{named}", or_null(shorter.as_ref()))
+        MarkContent::Text { text, shorter, shortest, sign, named } => {
+            let shortest = shortest.as_ref().map(|s| format!(",{s}")).unwrap_or_default();
+            format!("t:{text},{},{sign},{named}{shortest}", or_null(shorter.as_ref()))
         }
         MarkContent::Empty => "-".into(),
     }

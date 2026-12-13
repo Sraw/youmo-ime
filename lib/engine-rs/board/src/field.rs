@@ -93,8 +93,9 @@ pub fn on_return(traits: &EditorTraits) -> ReturnAction {
     }
 }
 
-/// Long-press Return's 换行: a line break committed as text where the field takes lines, so a chat's Send is not run;
-/// elsewhere (a single line, a terminal) [on_return]'s, as tapping Return.
+/// Long-press Return's 换行: a line break of the keyboard's own where the field takes lines (Android sends Shift+Enter,
+/// which Chrome does not take for a web chat's Send as it does a committed '\n'), so a chat's Send is not run; elsewhere
+/// (a single line, a terminal) [on_return]'s, as tapping Return.
 pub fn newline_commits(traits: &EditorTraits) -> bool {
     traits.is_multi_line && !traits.is_raw_key_input
 }
