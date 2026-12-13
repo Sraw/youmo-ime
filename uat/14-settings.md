@@ -1760,7 +1760,9 @@
 ### ST-335 [P2] 鸿蒙：振动强度
 - **前提**：B0，鸿蒙。
 - **操作**：设置 → 声音与振动，看 **振动强度**；选 **强**，回到输入框打 a；再回设置看这一行，选回 **系统默认**。
-- **预期**：振动强度四项「系统默认」「轻」「中」「强」，默认系统默认；选强后这一行写「强」（四个值同安卓 35/45 ms、220/255），按键照常打字（模拟器没有马达，振不振要真机）；系统默认时按键是系统的清脆短振 `haptic.effect.sharp`（同安卓 KEYBOARD_TAP 的 click，机器没有这个效果才用 soft），长按是 `haptic.effect.hard`；按键时振动设成禁用时这一行变灰（同安卓 InputFeedbacks）。
+- **预期**：振动强度四项「系统默认」「轻」「中」「强」，默认系统默认；选强后这一行写「强」，按键照常打字（模拟器没有马达，振不振要真机）；按键时振动设成禁用时这一行变灰（同安卓 InputFeedbacks）。每一档都是短促的单击，不再有一段持续的振动：系统默认先用华为键盘自己的 `haptic.virtual_keyboard.sharp`，没有就用 `haptic.grade.normal.strength3`，再没有用 `haptic.effect.sharp`（强度 60）、HD 触感的瞬态单击、10 ms 的短振；轻、中、强从 strength2/3/5 起，依次退到 sharp 40/60/100、瞬态、8/12/16 ms；长按高一档，最后是 `haptic.effect.hard`；滑到位、长按的键里移动选中是更轻的 `virtual_keyboard.soft`。每个效果机器有没有，在选了档位时问一次（日志 `buzz level`），被拒过的不再试。
+- **JVM**：无；鸿蒙 ArkTS 单元测试 `FxSettings.test.ets` 的「each level buzzes by a chain of short clicks」「the first a device has is played」「a buzz is made as its kind says」；设备上照跑设置页这几步。
+- **真机**：要在真机上摸：每档轻重分得开、不发嗡、和系统键盘差不多脆；长按比按键重；在列表里移动选中是轻的一下；没有马达的机器不报错、照常打字。
 
 ### ST-341 [P1] 鸿蒙：从键盘打开设置，底下的页不透出来
 - **前提**：B0，鸿蒙；App 停在首页（幽默输入法、导入文字包、设置、试一试），切到别的应用。

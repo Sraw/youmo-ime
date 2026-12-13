@@ -598,7 +598,7 @@ export class KeyboardActs {
         }
         break;
       case 'reached':
-        KeyFeedback.buzz(false);
+        KeyFeedback.tick();
         break;
       case 'click':
         PET.key(key.actions.get('send') ?? '');
@@ -823,7 +823,7 @@ export class KeyboardActs {
     const popup = this.popups.get(at);
     if (popup !== undefined && popup.open.moved(x, y + this.view.barHeight())) {
       if (popup.open.selected() >= 0) {
-        KeyFeedback.buzz(false);
+        KeyFeedback.tick();
       }
       this.remake(popup);
       this.view.drawPops();

@@ -8,7 +8,8 @@ import { media } from '@kit.MediaKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { ENABLED, FOLLOWING_SYSTEM } from '../common/Settings';
-import { keySound } from 'libyoumo_ohos.so';
+import { keySound, nearestLevel } from 'libyoumo_ohos.so';
+import { BUZZ_LEVELS } from '../common/FxSettings';
 import { ThemeSounds } from './ThemeSounds';
 
 const DOMAIN = 0x5970;
@@ -80,27 +81,126 @@ export async function loadedOrFreed<P, F>(makePool: () => Promise<P>, open: () =
   }
 }
 
-// Android's: a length set buzzes that long, at its amplitude where one is set (0..255 as 0..100 here); no length, the
-// system's KEYBOARD_TAP and LONG_PRESS. KEYBOARD_TAP is a crisp click: the high-frequency sharp effect, not the soft
-// low-frequency one, which testers felt as loose next to the system's keyboards; soft only where sharp is missing
-export function buzzEffect(buzz: number[], longPress: boolean, sharp: boolean = true): vibrator.VibrateEffect {
-  const ms = buzz[longPress ? 1 : 0] ?? 0;
-  const amplitude = buzz[longPress ? 3 : 2] ?? 0;
-  if (ms <= 0) {
-    const tap = sharp ? vibrator.HapticFeedback.EFFECT_SHARP : vibrator.HapticFeedback.EFFECT_SOFT;
-    const preset: vibrator.VibratePreset = {
-      type: 'preset', effectId: longPress ? vibrator.HapticFeedback.EFFECT_HARD : tap, count: 1
-    };
-    return preset;
+// one way to buzz: a preset by its id (at an intensity, or the effect's own where 0), a transient event (devices with
+// HD haptics alone), or a plain length
+export class Buzz {
+  readonly kind: string;
+  readonly id: string;
+  readonly intensity: number;
+  readonly ms: number;
+
+  constructor(kind: string, id: string, intensity: number, ms: number) {
+    this.kind = kind;
+    this.id = id;
+    this.intensity = intensity;
+    this.ms = ms;
   }
-  if (amplitude <= 0) {
-    const time: vibrator.VibrateTime = { type: 'time', duration: ms };
-    return time;
+
+  key(): string {
+    return `${this.kind}:${this.id}:${this.intensity}:${this.ms}`;
   }
-  const pattern = new vibrator.VibratorPatternBuilder()
-    .addContinuousEvent(0, ms, { intensity: Math.max(1, Math.round(amplitude * 100 / 255)) }).build();
-  const made: vibrator.VibrateFromPattern = { type: 'pattern', pattern: pattern };
-  return made;
+}
+
+export const PRESS = 0;
+export const LONG_PRESS = 1;
+// a slide reaching its place, the selection moving in a long press's keys
+export const TICK = 2;
+
+// Huawei's keyboard effects, not in the SDK: the system keyboard (小艺) plays haptic.grade.normal.strength1-5
+const KEYBOARD_SHARP = 'haptic.virtual_keyboard.sharp';
+const KEYBOARD_SOFT = 'haptic.virtual_keyboard.soft';
+const SHARP = 'haptic.effect.sharp';
+const SOFT = 'haptic.effect.soft';
+const HARD = 'haptic.effect.hard';
+
+function grade(n: number): Buzz {
+  return new Buzz('preset', `haptic.grade.normal.strength${n}`, 0, 0);
+}
+
+function preset(id: string, intensity: number = 0): Buzz {
+  return new Buzz('preset', id, intensity, 0);
+}
+
+// 振动强度's levels (系统默认, 轻, 中, 强): a press's grade, intensity where no grade plays, and length where nothing else does
+const GRADES = [3, 2, 3, 5];
+const INTENSITIES = [60, 40, 60, 100];
+const LENGTHS = [10, 8, 12, 16];
+// a long press one level up
+const LONG_GRADES = [4, 3, 5, 5];
+const LONG_INTENSITIES = [80, 60, 100, 100];
+
+/** The ways [kind] buzzes at 振动强度 [level] (0 系统默认 .. 3 强), the first a device has the one played. Short
+ *  transient clicks all, no continuous buzz: on a linear motor that hums. */
+export function buzzChain(level: number, kind: number): Buzz[] {
+  const l = level >= 0 && level < GRADES.length ? level : 0;
+  if (kind === LONG_PRESS) {
+    return [grade(LONG_GRADES[l]), preset(SHARP, LONG_INTENSITIES[l]),
+      new Buzz('transient', '', LONG_INTENSITIES[l], 0), preset(HARD), new Buzz('time', '', 0, LENGTHS[l] * 2)];
+  }
+  if (kind === TICK) {
+    return [preset(KEYBOARD_SOFT), grade(Math.max(1, GRADES[l] - 1)), preset(SOFT, Math.round(INTENSITIES[l] * 0.6)),
+      new Buzz('time', '', 0, Math.round(LENGTHS[l] * 0.6))];
+  }
+  const own = [grade(GRADES[l]), preset(SHARP, INTENSITIES[l]), new Buzz('transient', '', INTENSITIES[l], 0),
+    new Buzz('time', '', 0, LENGTHS[l])];
+  return l === 0 ? [preset(KEYBOARD_SHARP)].concat(own) : own;
+}
+
+/** The first of [chain] the device can play: a preset it said it has, a transient event where it has HD haptics, a
+ *  length; none [bad] (see refused). Undefined where none is. */
+export function firstPlayable(chain: Buzz[], has: Map<string, boolean>, hd: boolean, bad: Set<string>): Buzz | undefined {
+  return chain.find((b: Buzz) => !bad.has(b.key()) &&
+    (b.kind === 'time' || (b.kind === 'transient' && hd) || (b.kind === 'preset' && has.get(b.id) === true)));
+}
+
+// the device has no such effect; any other refusal (busy, the system's switch off, the motor's service restarting) may pass
+export const NOT_SUPPORTED = 801;
+const BUZZ_TRIES = 3;
+
+/** [key] refused with [code]: among [bad] at once where the device lacks it, else after BUZZ_TRIES refusals in a row. */
+export function refused(key: string, code: number, tries: Map<string, number>, bad: Set<string>): void {
+  const n = code === NOT_SUPPORTED ? Number.POSITIVE_INFINITY : (tries.get(key) ?? 0) + 1;
+  tries.set(key, n);
+  if (n >= BUZZ_TRIES) {
+    bad.add(key);
+  }
+}
+
+/** A new field: the buzzes refused for a passing reason are tried again, those the device lacks are not. */
+export function forgiven(tries: Map<string, number>, bad: Set<string>): void {
+  const passing = Array.from(tries.keys()).filter((key: string) => tries.get(key) !== Number.POSITIVE_INFINITY);
+  for (const key of passing) {
+    tries.delete(key);
+    bad.delete(key);
+  }
+}
+
+export function effectOf(b: Buzz): vibrator.VibrateEffect {
+  if (b.kind === 'preset') {
+    const p: vibrator.VibratePreset = b.intensity > 0 ?
+      { type: 'preset', effectId: b.id, count: 1, intensity: b.intensity } : { type: 'preset', effectId: b.id, count: 1 };
+    return p;
+  }
+  if (b.kind === 'transient') {
+    const pattern = new vibrator.VibratorPatternBuilder().addTransientEvent(0, { intensity: b.intensity }).build();
+    const made: vibrator.VibrateFromPattern = { type: 'pattern', pattern: pattern };
+    return made;
+  }
+  const time: vibrator.VibrateTime = { type: 'time', duration: b.ms };
+  return time;
+}
+
+/** The preset ids [level]'s chains ask the device about. */
+export function presetIds(level: number): string[] {
+  const ids: string[] = [];
+  for (const kind of [PRESS, LONG_PRESS, TICK]) {
+    for (const b of buzzChain(level, kind)) {
+      if (b.kind === 'preset' && !ids.includes(b.id)) {
+        ids.push(b.id);
+      }
+    }
+  }
+  return ids;
 }
 
 // a click that failed this often is not tried again in this process
@@ -115,10 +215,14 @@ export class KeyFeedback {
   private static systemSound: boolean = false;
   private static fromTheme: boolean = true;
   private static percent: number = 0;
-  // FxSettings.buzz: a press's and a long press's ms, then their amplitudes (0..255)
-  private static buzzes: number[] = [0, 0, 0, 0];
-  // a press's and a long press's effect for them, made once, not at each key
-  private static effects: Map<boolean, vibrator.VibrateEffect> = new Map();
+  // 振动强度's level, from FxSettings.buzz's stored lengths and amplitudes: 0 系统默认 .. 3 强
+  private static level: number = 0;
+  private static levelSet: boolean = false;
+  // what the device said it has, asked once a process for each id; refused buzzes as refused() and forgiven() keep them
+  private static readonly has: Map<string, boolean> = new Map();
+  private static readonly bad: Set<string> = new Set();
+  private static readonly tries: Map<string, number> = new Map();
+  private static hd: boolean | undefined = undefined;
   // the click for each mode's stream, made at the first press that plays it
   private static readonly clicks: Map<string, Promise<Loaded<media.SoundPool> | undefined>> = new Map();
   private static readonly clicksFailed: Map<string, number> = new Map();
@@ -135,6 +239,7 @@ export class KeyFeedback {
   static set(haptic: string, sound: string): void {
     KeyFeedback.haptic = haptic;
     KeyFeedback.sound = sound;
+    forgiven(KeyFeedback.tries, KeyFeedback.bad);
     const context = KeyFeedback.context;
     if (context !== undefined) {
       KeyFeedback.systemHaptic = KeyFeedback.system(context, settings.sound.HAPTIC_FEEDBACK_STATUS, '1') !== '0';
@@ -157,12 +262,37 @@ export class KeyFeedback {
     KeyFeedback.percent = percent;
   }
 
-  /** 振动强度: [buzz] as FxSettings.buzz, all 0 the system's own tap. */
+  /** 振动强度: [buzz] as FxSettings.buzz, all 0 系统默认; a level's effects asked about now, not at a key. */
   static buzzLengths(buzz: number[]): void {
-    if (buzz.join() !== KeyFeedback.buzzes.join()) {
-      KeyFeedback.buzzes = buzz;
-      KeyFeedback.effects = new Map();
+    const level = Math.max(0, nearestLevel(buzz, BUZZ_LEVELS));
+    if (level === KeyFeedback.level && KeyFeedback.levelSet) {
+      return;
     }
+    KeyFeedback.level = level;
+    KeyFeedback.levelSet = true;
+    if (KeyFeedback.hd === undefined) {
+      try {
+        KeyFeedback.hd = vibrator.isHdHapticSupported();
+      } catch (e) {
+        KeyFeedback.hd = false;
+      }
+    }
+    const asked = presetIds(level).filter((id: string) => !KeyFeedback.has.has(id));
+    const ask = (id: string): Promise<boolean> => {
+      try {
+        return vibrator.isSupportEffect(id).catch(() => false);
+      } catch (e) {
+        return Promise.resolve(false);
+      }
+    };
+    Promise.all(asked.map(ask))
+      .then((answers: boolean[]) => {
+        asked.forEach((id: string, i: number) => {
+          KeyFeedback.has.set(id, answers[i]);
+        });
+        hilog.info(DOMAIN, TAG, 'buzz level %{public}d hd %{public}s has %{public}s', level, `${KeyFeedback.hd}`,
+          asked.map((id: string, i: number) => `${id}=${answers[i]}`).join(' '));
+      });
   }
 
   /** A key pressed, before what it does: its buzz, and the theme's sound for a key of layout `sound=` [layoutSound] and
@@ -192,39 +322,52 @@ export class KeyFeedback {
     return mode === ENABLED ? audio.StreamUsage.STREAM_USAGE_GAME : audio.StreamUsage.STREAM_USAGE_NOTIFICATION;
   }
 
-  /** A long press's keys opening (true), or the finger moving between them. */
+  /** A long press's keys opening (true), or a lesser mark: a slide reaching its place. */
   static buzz(longPress: boolean): void {
+    KeyFeedback.buzzOf(longPress ? LONG_PRESS : PRESS);
+  }
+
+  /** A slide reaching its place, the selection moving in a long press's keys. */
+  static tick(): void {
+    KeyFeedback.buzzOf(TICK);
+  }
+
+  /** The pet's touch: a light press whatever 振动强度 is, where keys buzz. */
+  static pet(): void {
     if (!feedbackOn(KeyFeedback.haptic, KeyFeedback.systemHaptic)) {
       return;
     }
-    // Android's HapticFeedbackConstants.KEYBOARD_TAP and LONG_PRESS; 启用 past the system's switch, as its
-    // FLAG_IGNORE_GLOBAL_SETTING
-    const usage: vibrator.Usage = KeyFeedback.haptic === ENABLED ? 'physicalFeedback' : 'touch';
-    // a device without the effect may throw rather than reject: the key must still type
-    try {
-      const effect = KeyFeedback.effects.get(longPress) ?? buzzEffect(KeyFeedback.buzzes, longPress, KeyFeedback.sharpOk());
-      KeyFeedback.effects.set(longPress, effect);
-      vibrator.startVibration(effect, { id: 0, usage: usage }).catch((e: BusinessError) => {
-        hilog.debug(DOMAIN, TAG, 'buzz: %{public}s', e.message);
-      });
-    } catch (e) {
-      hilog.debug(DOMAIN, TAG, 'buzz: %{public}s', (e as BusinessError).message);
-    }
+    KeyFeedback.play(buzzChain(1, PRESS));
   }
 
-  // asked once: a device saying it lacks the sharp effect buzzes soft rather than not at all
-  private static sharp: boolean | undefined = undefined;
-
-  private static sharpOk(): boolean {
-    if (KeyFeedback.sharp === undefined) {
-      try {
-        KeyFeedback.sharp = vibrator.isSupportEffectSync(vibrator.HapticFeedback.EFFECT_SHARP);
-      } catch (e) {
-        hilog.debug(DOMAIN, TAG, 'sharp: %{public}s', (e as BusinessError).message);
-        KeyFeedback.sharp = true;
-      }
+  private static buzzOf(kind: number): void {
+    if (!feedbackOn(KeyFeedback.haptic, KeyFeedback.systemHaptic)) {
+      return;
     }
-    return KeyFeedback.sharp;
+    KeyFeedback.play(buzzChain(KeyFeedback.level, kind));
+  }
+
+  private static play(chain: Buzz[]): void {
+    const b = firstPlayable(chain, KeyFeedback.has, KeyFeedback.hd === true, KeyFeedback.bad);
+    if (b === undefined) {
+      return;
+    }
+    // 'touch' for every mode: an enabled input method buzzes past the system's switch whatever its usage, and
+    // 'unknown' would lose to any buzz under way
+    const key = b.key();
+    const failed = (e: BusinessError): void => {
+      refused(key, e.code, KeyFeedback.tries, KeyFeedback.bad);
+      hilog.warn(DOMAIN, TAG, 'buzz %{public}s: %{public}d %{public}s', key, e.code, e.message);
+    };
+    // a device without the effect may throw rather than reject: the key must still type
+    try {
+      vibrator.startVibration(effectOf(b), { id: 0, usage: 'touch' })
+        .then(() => {
+          KeyFeedback.tries.delete(key);
+        }, failed);
+    } catch (e) {
+      failed(e as BusinessError);
+    }
   }
 
   private static clickFor(mode: string): Promise<Loaded<media.SoundPool> | undefined> {
