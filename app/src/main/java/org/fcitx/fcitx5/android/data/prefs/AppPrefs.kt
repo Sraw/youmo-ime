@@ -44,6 +44,7 @@ import org.fcitx.fcitx5.android.input.keyboard.SwipeLayersChoice
 import org.fcitx.fcitx5.android.input.keyboard.T9EnglishTyping
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
 import org.fcitx.fcitx5.android.input.keyboard.VoiceEndMark
+import org.fcitx.fcitx5.android.input.keyboard.VoiceSensitivity
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.KeyListsMigration
@@ -360,12 +361,15 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         }
 
         val voicePausePlayback = switch(R.string.voice_pause_playback, "voice_pause_playback", true, R.string.voice_pause_playback_summary)
+        val voiceSensitivity = enumList(R.string.voice_sensitivity, "voice_sensitivity", VoiceSensitivity.Normal)
 
         init {
             section(R.string.section_voice_text)
         }
 
         val voiceEndMark = enumList(R.string.voice_end_mark, "voice_end_mark", VoiceEndMark.Auto)
+        /** On, the end mark is none whatever [voiceEndMark] says: the page greys that row. */
+        val voiceMarksAsSpaces = switch(R.string.voice_marks_as_spaces, "voice_marks_as_spaces", false, R.string.voice_marks_as_spaces_summary)
         /** 单位写成符号, on the 语音写法 page (VoiceWritingFragment) with the user's own. */
         val voiceUnitSymbols = bool("voice_unit_symbols", false)
         // set on an input method's page or the shared one, with no UI here

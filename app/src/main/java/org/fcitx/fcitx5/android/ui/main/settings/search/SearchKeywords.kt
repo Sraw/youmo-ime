@@ -59,6 +59,7 @@ object SearchKeywords {
         listOf("pref:CandidateReading") to R.array.kw_candidate_reading,
         listOf("pref:hardware_switch_shortcuts") to R.array.kw_hardware_shortcuts,
         listOf("page:Intros") to R.array.kw_version_intros,
+        listOf("pref:voice_sensitivity", "pref:voice_sensitivity_test") to R.array.kw_voice_sensitivity,
         // renamed rows found by their former names, an array each
         listOf("pref:letter_case") to R.array.kw_old_letter_case,
         listOf("pref:space_long_press_behavior") to R.array.kw_old_space_long_press,

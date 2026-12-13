@@ -28,6 +28,49 @@ pub const SHORT: i32 = 12;
 const BOTTOM: f64 = -120.0;
 const BINS: usize = 121;
 
+/// 语音输入 → 灵敏度: silero's threshold, for both voices; only it changes, not when a talk counts as over.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Sensitivity {
+    #[default]
+    Normal,
+    /// Soft speech: heard at odds a room's noise reaches more often.
+    High,
+    /// Very soft speech, for a quiet room.
+    Higher,
+}
+
+impl Sensitivity {
+    pub const ALL: [Sensitivity; 3] = [Sensitivity::Normal, Sensitivity::High, Sensitivity::Higher];
+
+    /// The setting's stored value; Normal for any other.
+    pub fn by_name(name: &str) -> Self {
+        Self::ALL.into_iter().find(|s| s.name() == name).unwrap_or_default()
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Sensitivity::Normal => "Normal",
+            Sensitivity::High => "High",
+            Sensitivity::Higher => "Higher",
+        }
+    }
+
+    pub fn threshold(self) -> f32 {
+        match self {
+            Sensitivity::Normal => THRESHOLD,
+            Sensitivity::High => 0.25,
+            Sensitivity::Higher => 0.15,
+        }
+    }
+
+    /// The enhanced voice's odds that still count once speech began: a third of the threshold at least, so a soft
+    /// threshold does not hold through the room.
+    pub fn hold(self) -> f32 {
+        let t = self.threshold();
+        (t - 0.15).max(t / 3.0)
+    }
+}
+
 /// Why a segment was typed or not.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Why {

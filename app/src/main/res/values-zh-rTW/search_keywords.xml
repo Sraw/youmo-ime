@@ -243,4 +243,10 @@
     <string-array name="kw_old_voice_ask">
         <item>改語音的字後問是否記住</item>
     </string-array>
+    <string-array name="kw_voice_sensitivity">
+        <item>音量</item>
+        <item>小聲</item>
+        <item>聽不到</item>
+        <item>聲音小</item>
+    </string-array>
 </resources>

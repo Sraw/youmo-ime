@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.engine.rs.RsLabels
 import org.fcitx.fcitx5.android.engine.rs.RsLoaded
 import org.fcitx.fcitx5.android.engine.rs.RsPolishFailure
 import org.fcitx.fcitx5.android.engine.rs.RsRunConfig
+import org.fcitx.fcitx5.android.engine.rs.RsSensitivity
 import org.fcitx.fcitx5.android.engine.rs.RsSegment
 import org.fcitx.fcitx5.android.engine.rs.RsVadAnswer
 import org.fcitx.fcitx5.android.engine.rs.RsVadAsk
@@ -166,7 +167,7 @@ class VoiceEngineTest {
     private fun typed(models: WavModels, language: VoiceChoice.Language): String {
         val config = RsRunConfig(
             asItGoes = false, composes = true, endMark = RsEndMark.AUTO, field = null,
-            polishHinted = listOf(RsPolishFailure.LOAD), enhanced = false,
+            polishHinted = listOf(RsPolishFailure.LOAD), enhanced = false, sensitivity = RsSensitivity.NORMAL, marksAsSpaces = false,
         )
         val run = RustVoiceRun(config, VoiceRunLanguage(language), jni = RustEngineSetup.jni)
         val typed = StringBuilder()

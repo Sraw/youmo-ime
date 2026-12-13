@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.SpaceLongPressBehavior
+import org.fcitx.fcitx5.android.input.keyboard.VoiceSensitivity
 import org.fcitx.fcitx5.android.input.voice.VoiceAvailability
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.pack.EngineSupport
@@ -76,12 +77,15 @@ class VoiceSettingsFragmentTest {
 
     private val rows = listOf(
         R.string.voice_engine,
-        R.string.section_voice_talk, R.string.voice_how_to_talk, R.string.voice_pause_playback,
-        R.string.section_voice_text, R.string.voice_end_mark, R.string.voice_writing, R.string.learning_voice_ask,
+        R.string.section_voice_talk, R.string.voice_how_to_talk, R.string.voice_pause_playback, R.string.voice_sensitivity, R.string.voice_sensitivity_test,
+        R.string.section_voice_text, R.string.voice_end_mark, R.string.voice_marks_as_spaces, R.string.voice_writing, R.string.learning_voice_ask,
     )
 
     // the settings greyed while voice cannot run; the two rows that go elsewhere never
-    private val settings = listOf(R.string.voice_pause_playback, R.string.voice_end_mark, R.string.voice_writing, R.string.learning_voice_ask)
+    private val settings = listOf(
+        R.string.voice_pause_playback, R.string.voice_sensitivity, R.string.voice_sensitivity_test,
+        R.string.voice_end_mark, R.string.voice_marks_as_spaces, R.string.voice_writing, R.string.learning_voice_ask,
+    )
     private val links = listOf(R.string.voice_engine, R.string.voice_how_to_talk)
 
     private fun theRowsInOrder() {
@@ -95,6 +99,32 @@ class VoiceSettingsFragmentTest {
     @Test
     @Config(qualifiers = "en-w393dp-h851dp-port-440dpi")
     fun inEnglishTheSame() = theRowsInOrder()
+
+    @Test
+    fun punctuationAsSpacesGreysTheEndMarkAndSaysWhy() {
+        st.open(SettingsRoute.Voice)
+        val end = st.pref(R.string.voice_end_mark)
+        assertTrue(end.isEnabled)
+        assertEquals(st.s(R.string.voice_end_mark_auto), end.summary)
+        (st.pref(R.string.voice_marks_as_spaces) as TwoStatePreference).performClick()
+        st.idle()
+        assertTrue(AppPrefs.getInstance().keyboard.voiceMarksAsSpaces.getValue())
+        assertFalse(end.isEnabled)
+        assertEquals(st.s(R.string.voice_end_mark_by_spaces), end.summary)
+        (st.pref(R.string.voice_marks_as_spaces) as TwoStatePreference).performClick()
+        st.idle()
+        assertTrue(end.isEnabled)
+        assertEquals(st.s(R.string.voice_end_mark_auto), end.summary)
+    }
+
+    @Test
+    fun theSensitivityIsStandardAtFirstAndEachLevelSaysWhenItHeard() {
+        st.open(SettingsRoute.Voice)
+        assertEquals(st.s(R.string.voice_sensitivity_normal), st.pref(R.string.voice_sensitivity).summary)
+        assertEquals(VoiceSensitivity.Normal, AppPrefs.getInstance().keyboard.voiceSensitivity.getValue())
+        assertEquals(st.s(R.string.voice_sensitivity_high), VoiceSettingsFragment.probeLine(st.activity, VoiceSensitivity.High, heard = false))
+        assertEquals(st.s(R.string.voice_probe_heard, st.s(R.string.voice_sensitivity_high)), VoiceSettingsFragment.probeLine(st.activity, VoiceSensitivity.High, heard = true))
+    }
 
     private fun packSaid() = st.pref(R.string.voice_engine).summary?.toString()
 

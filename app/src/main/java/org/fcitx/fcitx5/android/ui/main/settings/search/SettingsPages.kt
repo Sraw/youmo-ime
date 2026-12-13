@@ -118,6 +118,7 @@ object SettingsPages {
                 )
                 into += row(R.string.voice_engine, VoiceSettingsFragment.ENGINE_KEY, path)
                 into += row(R.string.voice_how_to_talk, VoiceSettingsFragment.HOW_TO_TALK_KEY, path + ctx.getString(R.string.section_voice_talk))
+                into += row(R.string.voice_sensitivity_test, VoiceSettingsFragment.PROBE_KEY, path + ctx.getString(R.string.section_voice_talk), R.string.voice_sensitivity_test_summary)
                 into += row(R.string.learning_voice_ask, VoiceSettingsFragment.VOICE_ASK_KEY, path + ctx.getString(R.string.section_voice_text), R.string.learning_voice_ask_summary)
             },
         ),

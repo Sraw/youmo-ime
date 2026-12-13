@@ -20,6 +20,8 @@ use youmo_voice::fun::talk::{FunCall, FunCallKind, FunNotice, FunPace, FunResult
 use youmo_voice::fun::timing::{CalibrationState, Tier};
 use youmo_voice::jtext::Text;
 use youmo_voice::polish::{Labels, VoicePolishTags};
+use youmo_voice::probe::VoiceProbe;
+use youmo_voice::quiet::Sensitivity;
 use youmo_voice::run::{
     Engine, Failure, Hint, Loaded, Message, PolishFailure, RecordTime, RunConfig, Taken, VadAnswer, VoiceEvent,
     VoiceOp, VoiceRun,
@@ -104,6 +106,22 @@ pub enum RsPolishFailure {
     Run,
 }
 
+/// 灵敏度.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum RsSensitivity {
+    Normal,
+    High,
+    Higher,
+}
+
+fn sensitivity(s: RsSensitivity) -> Sensitivity {
+    match s {
+        RsSensitivity::Normal => Sensitivity::Normal,
+        RsSensitivity::High => Sensitivity::High,
+        RsSensitivity::Higher => Sensitivity::Higher,
+    }
+}
+
 #[derive(Clone, Debug, uniffi::Record)]
 pub struct RsRunConfig {
     pub as_it_goes: bool,
@@ -114,6 +132,9 @@ pub struct RsRunConfig {
     pub polish_hinted: Vec<RsPolishFailure>,
     /// The voice pack is the enhanced one: what is said before its models are in is scored for its cuts.
     pub enhanced: bool,
+    pub sensitivity: RsSensitivity,
+    /// 标点换成空格: no end mark either.
+    pub marks_as_spaces: bool,
 }
 
 #[derive(Clone, Copy, Debug, uniffi::Enum)]
@@ -465,6 +486,45 @@ fn run_config(c: RsRunConfig) -> RunConfig {
         field,
         polish_hinted: c.polish_hinted.into_iter().map(polish_failure).collect(),
         enhanced: c.enhanced,
+        sensitivity: sensitivity(c.sensitivity),
+        marks_as_spaces: c.marks_as_spaces,
+    }
+}
+
+/// silero's threshold for the base voice's detector, which the platform makes.
+#[uniffi::export]
+pub fn voice_vad_threshold(s: RsSensitivity) -> f32 {
+    sensitivity(s).threshold()
+}
+
+/// 试一试's state: per [RsSensitivity] in order, whether it hears speech now and whether it did since the probe opened.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsProbeState {
+    pub level: f32,
+    pub speaking: Vec<bool>,
+    pub heard: Vec<bool>,
+}
+
+/// 灵敏度's 试一试 (`youmo_voice::probe`): the platform scores each window [RsVoiceProbe::pcm] gives with silero.
+#[derive(uniffi::Object)]
+pub struct RsVoiceProbe(Mutex<VoiceProbe>);
+
+#[uniffi::export]
+impl RsVoiceProbe {
+    #[uniffi::constructor]
+    pub fn new() -> Arc<Self> {
+        Arc::new(RsVoiceProbe(Mutex::new(VoiceProbe::new())))
+    }
+
+    /// silero's inputs, each to be scored in order.
+    pub fn pcm(&self, samples: Vec<f32>) -> Vec<Vec<f32>> {
+        self.0.lock().map_or_else(|_| Vec::new(), |mut p| p.pcm(&samples))
+    }
+
+    pub fn scored(&self, odds: Vec<f32>) -> RsProbeState {
+        let Ok(mut p) = self.0.lock() else { return RsProbeState { level: 0.0, speaking: vec![], heard: vec![] } };
+        let s = p.scored(&odds);
+        RsProbeState { level: s.level, speaking: s.speaking.to_vec(), heard: s.heard.to_vec() }
     }
 }
 
@@ -737,6 +797,8 @@ mod tests {
             field: None,
             polish_hinted: vec![],
             enhanced: false,
+            sensitivity: RsSensitivity::Normal,
+            marks_as_spaces: false,
         }
     }
 
@@ -759,6 +821,22 @@ mod tests {
         let RsVoiceOp::RunVad { asks } = ops.last().unwrap() else { panic!("{ops:?}") };
         assert_eq!(3, asks.len());
         assert_eq!(512, asks[0].for_silero.0.len());
+    }
+
+    #[test]
+    fn the_settings_reach_the_run_and_the_platforms_detector() {
+        let c = run_config(RsRunConfig { sensitivity: RsSensitivity::Higher, marks_as_spaces: true, ..config() });
+        assert_eq!((Sensitivity::Higher, true), (c.sensitivity, c.marks_as_spaces));
+        assert_eq!(0.35, voice_vad_threshold(RsSensitivity::Normal));
+        assert_eq!(0.15, voice_vad_threshold(RsSensitivity::Higher));
+    }
+
+    #[test]
+    fn the_probe_hears_at_each_sensitivity() {
+        let p = RsVoiceProbe::new();
+        assert_eq!(2, p.pcm(vec![0.01; 1100]).len());
+        let s = p.scored(vec![0.3; 5]);
+        assert_eq!((vec![false, true, true], vec![false, true, true]), (s.speaking, s.heard));
     }
 
     #[test]

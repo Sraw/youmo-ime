@@ -365,6 +365,8 @@ pub trait Vad: Send {
     fn windows(&mut self, asks: &[VadAsk]) -> Vec<VadAnswer>;
     /// For the next talk.
     fn reset(&mut self);
+    /// What it was made with: a talk at another 灵敏度 makes its own.
+    fn threshold(&self) -> f32;
 }
 
 /// The base recognizer's stream, one a talk.
@@ -473,8 +475,8 @@ pub struct Models {
 /// Reads a pack's models: on a thread of its own, the talk listening meanwhile.
 pub trait Loader: Send + Sync {
     fn load(&self, pack: &PackAt) -> Result<Models, Failure>;
-    /// silero, made once and kept with the models.
-    fn vad(&self) -> Result<Box<dyn Vad>, String>;
+    /// silero at [threshold], made once and kept with the models.
+    fn vad(&self, threshold: f32) -> Result<Box<dyn Vad>, String>;
 }
 
 /// The language's questions, asked of the engine on the keyboard's thread.
@@ -1031,9 +1033,10 @@ impl Voice {
         let (to, inbox) = mpsc::channel();
         let (out, from) = mpsc::channel();
         let (answers, answered) = mpsc::channel();
+        let threshold = start.config.sensitivity.threshold();
         let (vad, first, calibration) = {
             let mut shelf = self.shelf.lock().unwrap_or_else(|p| p.into_inner());
-            let vad = shelf.kept.vad.take();
+            let vad = shelf.kept.vad.take().filter(|v| v.threshold() == threshold);
             // a pack imported since: its own models, the old ones let go
             if shelf.shelved.as_ref().is_some_and(|h| h.pack != start.pack) {
                 let_go_apart(shelf.shelved.take());
@@ -1061,7 +1064,8 @@ impl Voice {
         };
         let (loader, notify, kept, me) = (self.loader.clone(), self.notify.clone(), self.shelf.clone(), to.clone());
         std::thread::Builder::new().name("voice".into()).spawn(move || {
-            let vad = vad.or_else(|| loader.vad().inspect_err(|e| crate::voice_log(&format!("silero: {e}"))).ok());
+            let vad =
+                vad.or_else(|| loader.vad(threshold).inspect_err(|e| crate::voice_log(&format!("silero: {e}"))).ok());
             let talk = Talk {
                 run: VoiceRun::new(start.config, Box::new(language)),
                 inbox,
@@ -1710,6 +1714,7 @@ mod tests {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use youmo_voice::choice::Heard;
     use youmo_voice::end::{Field, Mode};
+    use youmo_voice::quiet::Sensitivity;
     use youmo_voice::segments::SegmentResult;
 
     fn t(s: &str) -> Text {
@@ -1721,7 +1726,7 @@ mod tests {
     }
 
     // speech where the window is not silent
-    struct LoudVad;
+    struct LoudVad(f32);
 
     impl Vad for LoudVad {
         fn windows(&mut self, asks: &[VadAsk]) -> Vec<VadAnswer> {
@@ -1734,6 +1739,10 @@ mod tests {
         }
 
         fn reset(&mut self) {}
+
+        fn threshold(&self) -> f32 {
+            self.0
+        }
     }
 
     struct FakeStream {
@@ -1799,6 +1808,7 @@ mod tests {
     struct FakeLoader {
         fail: bool,
         loads: AtomicUsize,
+        vads: AtomicUsize,
         lists: Arc<Mutex<Vec<(String, String)>>>,
         fun_calls: Arc<AtomicUsize>,
     }
@@ -1820,8 +1830,9 @@ mod tests {
             })
         }
 
-        fn vad(&self) -> Result<Box<dyn Vad>, String> {
-            Ok(Box::new(LoudVad))
+        fn vad(&self, threshold: f32) -> Result<Box<dyn Vad>, String> {
+            self.vads.fetch_add(1, Ordering::SeqCst);
+            Ok(Box::new(LoudVad(threshold)))
         }
     }
 
@@ -1833,6 +1844,8 @@ mod tests {
             field: Field::Chat,
             polish_hinted: Vec::new(),
             enhanced: matches!(engine, Engine::Fun),
+            sensitivity: Sensitivity::Normal,
+            marks_as_spaces: false,
         };
         Start {
             pack: pack(engine),
@@ -1937,6 +1950,23 @@ mod tests {
         v.press(Press::Mic);
         till_end(&mut v, &mut none);
         assert_eq!(2, loader.loads.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn silero_is_kept_for_the_next_talk_at_the_same_sensitivity_only() {
+        let loader = Arc::new(FakeLoader::default());
+        let mut v = voice(loader.clone());
+        for (sensitivity, made) in [(Sensitivity::Normal, 1), (Sensitivity::Normal, 1), (Sensitivity::Higher, 2)] {
+            let mut s = start(Engine::Base);
+            s.config.sensitivity = sensitivity;
+            v.begin(s).unwrap();
+            talk(&mut v, 10, true);
+            std::thread::sleep(Duration::from_millis(200));
+            v.press(Press::Mic);
+            till_end(&mut v, &mut none);
+            std::thread::sleep(Duration::from_millis(50));
+            assert_eq!(made, loader.vads.load(Ordering::SeqCst), "{sensitivity:?}");
+        }
     }
 
     #[test]

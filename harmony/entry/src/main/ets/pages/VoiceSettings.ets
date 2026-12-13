@@ -1,20 +1,23 @@
 // 语音输入, as Android's VoiceSettingsFragment: the pack, the microphone's grant, how a talk starts and what it writes;
 // greyed while the pack cannot run, a card saying why. The keyboard reads them at the next field it opens on.
 import { common } from '@kit.AbilityKit';
+import { audio } from '@kit.AudioKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router } from '@kit.ArkUI';
-import { voicePackState, voiceStartLine } from 'libyoumo_ohos.so';
+import { VoiceProbe, voicePackState, voiceStartLine } from 'libyoumo_ohos.so';
 import { HOME_PAGE, VOICE_WRITING_PAGE } from '../common/InputMethods';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import {
-  HOLD_TALKS, Settings, SettingsStore, SPACE_LONG_PRESS, VOICE_END_MARK, VOICE_END_MARKS, VOICE_PAUSE, Writer
+  HOLD_TALKS, Settings, SettingsStore, SPACE_LONG_PRESS, VOICE_END_MARK, VOICE_END_MARKS, VOICE_MARKS_AS_SPACES,
+  VOICE_PAUSE, VOICE_SENSITIVITIES, VOICE_SENSITIVITY, Writer
 } from '../common/Settings';
 import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const GREY = '#57606A';
+const SILERO = 'voice/silero_vad.ort';
 
 interface Titled {
   title: string;
@@ -34,6 +37,12 @@ struct VoiceSettingsPage {
   // why the pack cannot run, empty when it can
   @Local card: string = '';
   @Local granted: boolean = false;
+  // 试一试: listening while on; the level and, per sensitivity, whether it heard speech since it began
+  @Local probing: boolean = false;
+  @Local probeLevel: number = 0;
+  @Local probeHeard: boolean[] = [false, false, false];
+  private capturer: audio.AudioCapturer | undefined = undefined;
+  private probeRun: number = 0;
 
   aboutToAppear(): void {
     const store = SettingsStore.of(this.context(), Writer.APP);
@@ -44,6 +53,67 @@ struct VoiceSettingsPage {
 
   onPageShow(): void {
     this.load();
+  }
+
+  onPageHide(): void {
+    this.stopProbe();
+  }
+
+  aboutToDisappear(): void {
+    this.stopProbe();
+  }
+
+  private async startProbe(): Promise<void> {
+    if (!micGranted()) {
+      this.getUIContext().getPromptAction().showToast({ message: '要先允许使用麦克风才能试' });
+      return;
+    }
+    const run = ++this.probeRun;
+    this.probing = true;
+    this.probeLevel = 0;
+    this.probeHeard = [false, false, false];
+    try {
+      const silero = this.context().resourceManager.getRawFileContentSync(SILERO);
+      const probe = new VoiceProbe(silero.buffer.slice(silero.byteOffset, silero.byteOffset + silero.byteLength) as ArrayBuffer);
+      const capturer = await audio.createAudioCapturer({
+        streamInfo: {
+          samplingRate: audio.AudioSamplingRate.SAMPLE_RATE_16000,
+          channels: audio.AudioChannel.CHANNEL_1,
+          sampleFormat: audio.AudioSampleFormat.SAMPLE_FORMAT_S16LE,
+          encodingType: audio.AudioEncodingType.ENCODING_TYPE_RAW
+        },
+        capturerInfo: { source: audio.SourceType.SOURCE_TYPE_VOICE_RECOGNITION, capturerFlags: 0 }
+      });
+      if (run !== this.probeRun) {
+        capturer.release().catch(() => {});
+        return;
+      }
+      this.capturer = capturer;
+      capturer.on('readData', (buffer: ArrayBuffer) => {
+        if (run !== this.probeRun) {
+          return;
+        }
+        const state = probe.pcm(buffer);
+        this.probeLevel = state.level;
+        this.probeHeard = state.heard;
+      });
+      await capturer.start();
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'voice probe: %{public}s', JSON.stringify(e));
+      this.stopProbe();
+      this.getUIContext().getPromptAction().showToast({ message: '麦克风打不开' });
+    }
+  }
+
+  private stopProbe(): void {
+    this.probeRun++;
+    this.probing = false;
+    const capturer = this.capturer;
+    this.capturer = undefined;
+    if (capturer !== undefined) {
+      capturer.off('readData');
+      capturer.stop().catch(() => {}).finally(() => capturer.release().catch(() => {}));
+    }
   }
 
   @Monitor('imports.packs')
@@ -79,6 +149,10 @@ struct VoiceSettingsPage {
       hilog.error(DOMAIN, TAG, 'voice settings: %{public}s', e.message);
       this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
     }).finally(() => this.load());
+  }
+
+  private sensitivity(): string[] {
+    return VOICE_SENSITIVITIES.find((m: string[]) => m[0] === this.s.voiceSensitivity) ?? VOICE_SENSITIVITIES[0];
   }
 
   private home(): void {
@@ -160,15 +234,67 @@ struct VoiceSettingsPage {
         .padding({ top: 10, bottom: 10 })
         .enabled(this.card.length === 0)
         .opacity(this.card.length === 0 ? 1 : 0.4)
+        Row({ space: 12 }) {
+          this.titled({ title: '灵敏度', summary: this.sensitivity()[2] })
+          Select(VOICE_SENSITIVITIES.map((c: string[]) => { const o: SelectOption = { value: c[1] }; return o; }))
+            .selected(Math.max(0, VOICE_SENSITIVITIES.findIndex((m: string[]) => m[0] === this.s.voiceSensitivity)))
+            .value(this.sensitivity()[1])
+            .onSelect((i: number) => this.put(VOICE_SENSITIVITY, VOICE_SENSITIVITIES[i][0]))
+            .id('voice-sensitivity')
+        }
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .enabled(this.card.length === 0)
+        .opacity(this.card.length === 0 ? 1 : 0.4)
+        Column({ space: 6 }) {
+          Row({ space: 12 }) {
+            this.titled({ title: '试一试灵敏度', summary: this.probing ? '像平常一样对着手机说一句（小声也行）' : '对着手机说一句，看每一档能不能听到' })
+            Button(this.probing ? '停止' : '开始')
+              .onClick(() => this.probing ? this.stopProbe() : this.startProbe())
+              .id('voice-sensitivity-test')
+          }
+          .width('100%')
+          if (this.probing) {
+            Progress({ value: Math.round(this.probeLevel * 100), total: 100, type: ProgressType.Linear }).width('100%')
+              .id('voice-probe-level')
+            ForEach(VOICE_SENSITIVITIES, (c: string[], i: number) => {
+              Text(`${c[1]}${this.probeHeard[i] ? ' · 听到了' : ''}`)
+                .fontSize(14)
+                .fontWeight(c[0] === this.s.voiceSensitivity ? FontWeight.Bold : FontWeight.Normal)
+                .onClick(() => this.put(VOICE_SENSITIVITY, c[0]))
+                .id(`voice-probe-${c[0]}`)
+            }, (c: string[], i: number) => `${c[0]}-${this.probeHeard[i]}-${c[0] === this.s.voiceSensitivity}`)
+          }
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .enabled(this.card.length === 0)
+        .opacity(this.card.length === 0 ? 1 : 0.4)
 
         this.section('写出来的字')
         Row({ space: 12 }) {
-          this.titled({ title: '句末句号', summary: (VOICE_END_MARKS.find((m: string[]) => m[0] === this.s.voiceEndMark) ?? VOICE_END_MARKS[0])[2] })
+          this.titled({ title: '句末句号', summary: this.s.voiceMarksAsSpaces ? '开着「标点换成空格」时句末什么都不加' :
+            (VOICE_END_MARKS.find((m: string[]) => m[0] === this.s.voiceEndMark) ?? VOICE_END_MARKS[0])[2] })
           Select(VOICE_END_MARKS.map((c: string[]) => { const o: SelectOption = { value: c[1] }; return o; }))
             .selected(Math.max(0, VOICE_END_MARKS.findIndex((m: string[]) => m[0] === this.s.voiceEndMark)))
             .value((VOICE_END_MARKS.find((m: string[]) => m[0] === this.s.voiceEndMark) ?? VOICE_END_MARKS[0])[1])
             .onSelect((i: number) => this.put(VOICE_END_MARK, VOICE_END_MARKS[i][0]))
             .id('voice-end-mark')
+        }
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .enabled(this.card.length === 0 && !this.s.voiceMarksAsSpaces)
+        .opacity(this.card.length === 0 && !this.s.voiceMarksAsSpaces ? 1 : 0.4)
+        Row({ space: 12 }) {
+          this.titled({ title: '标点换成空格', summary: '逗号、句号、问号这些都换成一个空格，句末不加标点' })
+          Toggle({ type: ToggleType.Switch, isOn: this.s.voiceMarksAsSpaces })
+            .onChange((on: boolean) => {
+              if (on !== this.s.voiceMarksAsSpaces) {
+                this.put(VOICE_MARKS_AS_SPACES, on);
+              }
+            })
+            .id('voice-marks-as-spaces')
         }
         .width('100%')
         .padding({ top: 10, bottom: 10 })

@@ -25,7 +25,7 @@ class RustVoiceRunTest {
         override fun alike(text: String): List<String> = emptyList()
     }
 
-    private val config = RsRunConfig(asItGoes = false, composes = true, endMark = RsEndMark.AUTO, field = null, polishHinted = emptyList(), enhanced = false)
+    private val config = RsRunConfig(asItGoes = false, composes = true, endMark = RsEndMark.AUTO, field = null, polishHinted = emptyList(), enhanced = false, sensitivity = RsSensitivity.NORMAL, marksAsSpaces = false)
 
     private val loaded = RsLoaded(
         RsVoiceEngine.BASE, RsPolishTags(listOf("keep", "del"), listOf(""), listOf("none"), guard = true), funMarksStrip = false,

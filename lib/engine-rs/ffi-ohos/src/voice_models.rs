@@ -316,10 +316,11 @@ impl Stream for SherpaStream {
 }
 
 /// silero, two instances: the base detector's flag of each window, and the cut odds' (Android's `Odds`).
-struct Silero {
+pub(crate) struct Silero {
     door: &'static Door,
     flag: P,
     odds: P,
+    threshold: f32,
 }
 
 // SAFETY: used by the talk's thread alone
@@ -336,11 +337,11 @@ impl Drop for Silero {
 }
 
 impl Silero {
-    fn new(model: &[u8]) -> Result<Silero, String> {
+    pub(crate) fn new(model: &[u8], threshold: f32) -> Result<Silero, String> {
         let door = door()?;
         let config = VadConfig {
             model: c"silero_vad.ort".as_ptr(),
-            threshold: youmo_voice::quiet::THRESHOLD,
+            threshold,
             min_silence_duration: 0.0,
             min_speech_duration: youmo_voice::quiet::MIN_SPEECH_S,
             window_size: WINDOW as i32,
@@ -359,7 +360,13 @@ impl Silero {
             unsafe { (door.destroy_vad)(flag) };
             return Err(text(unsafe { (door.sherpa_last_error)() }));
         }
-        Ok(Silero { door, flag, odds })
+        Ok(Silero { door, flag, odds, threshold })
+    }
+
+    /// silero's odds of speech for a [youmo_voice::sound::VoiceOddsInput]'s window; below 0 when it failed.
+    pub(crate) fn odds(&mut self, window: &[f32]) -> f32 {
+        // SAFETY: the instance alive; the window as long as said
+        unsafe { (self.door.vad_compute)(self.odds, window.as_ptr(), window.len() as i32) }
     }
 }
 
@@ -388,6 +395,10 @@ impl Vad for Silero {
             (self.door.vad_reset)(self.flag);
             (self.door.vad_reset)(self.odds);
         }
+    }
+
+    fn threshold(&self) -> f32 {
+        self.threshold
     }
 }
 
@@ -680,7 +691,7 @@ impl Loader for PackLoader {
         Ok(models)
     }
 
-    fn vad(&self) -> Result<Box<dyn Vad>, String> {
-        Ok(Box::new(Silero::new(&self.silero)?))
+    fn vad(&self, threshold: f32) -> Result<Box<dyn Vad>, String> {
+        Ok(Box::new(Silero::new(&self.silero, threshold)?))
     }
 }

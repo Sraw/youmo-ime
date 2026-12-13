@@ -315,22 +315,31 @@ object VoiceEngine {
 
     // made ahead or kept from the last opening, so the press waits on no model read. Lock-free: under [lock]
     // the capture thread would wait out a whole model load (VoiceSpare)
-    private val spareVad = VoiceSpare<Vad> { it.release() }
+    private val spareVad = VoiceSpare<FlagVad> { it.vad.release() }
 
     // the enhanced pack's: silero's odds of each window for Fun-ASR's cuts, on an instance of its own, as computing them
     // moves the model's state on
     private val spareOdds = VoiceSpare<Vad> { it.release() }
 
-    fun takeVad(): Vad = spareVad.take() ?: vad()
+    /** The base detector, its threshold fixed when made: one kept at another 灵敏度 is let go. */
+    class FlagVad(val vad: Vad, val threshold: Float)
 
-    fun takeOddsVad(): Vad = spareOdds.take() ?: vad()
+    fun takeVad(threshold: Float): FlagVad {
+        val kept = spareVad.take()
+        if (kept != null && kept.threshold == threshold) return kept
+        kept?.vad?.release()
+        return FlagVad(vad(threshold), threshold)
+    }
+
+    // a detector's threshold does not matter for its odds
+    fun takeOddsVad(): Vad = spareOdds.take() ?: vad(VoiceQuiet.THRESHOLD)
 
     /** Kept for the next opening (its state cleared), or let go if one is kept. */
-    fun offerVad(vad: Vad) = offer(vad, spareVad)
+    fun offerVad(vad: FlagVad) = offer(vad, vad.vad, spareVad)
 
-    fun offerOddsVad(vad: Vad) = offer(vad, spareOdds)
+    fun offerOddsVad(vad: Vad) = offer(vad, vad, spareOdds)
 
-    private fun offer(vad: Vad, spare: VoiceSpare<Vad>) {
+    private fun <T : Any> offer(kept: T, vad: Vad, spare: VoiceSpare<T>) {
         @Suppress("TooGenericExceptionCaught")
         try {
             vad.reset()
@@ -342,7 +351,7 @@ object VoiceEngine {
         }
         // none loaded (they failed): let go now, no letGo would. Read without the lock: a loading talk is counted in users
         val clears = spare.clears
-        spare.offer(vad, wanted = users > 0 || models != null, clearsBefore = clears)
+        spare.offer(kept, wanted = users > 0 || models != null, clearsBefore = clears)
         // letGo may have run between the read and the keep: not left ownerless until the next talk
         if (users == 0 && models == null) spare.clear()
     }
@@ -356,21 +365,23 @@ object VoiceEngine {
     }
 
     /** Off the main thread. A failure, an Error too, is [failed]'s. [odds]: the enhanced pack's second one too. */
-    fun prepareVad(odds: Boolean, failed: (Throwable) -> Unit) {
-        spareVad.tryBuild({ vad() }, failed)
-        if (odds) spareOdds.tryBuild({ vad() }, failed)
+    fun prepareVad(odds: Boolean, threshold: Float, failed: (Throwable) -> Unit) {
+        // one kept at another 灵敏度 would only be let go at the press
+        spareVad.take()?.let { if (it.threshold == threshold) spareVad.offer(it) else it.vad.release() }
+        spareVad.tryBuild({ FlagVad(vad(threshold), threshold) }, failed)
+        if (odds) spareOdds.tryBuild({ vad(VoiceQuiet.THRESHOLD) }, failed)
     }
 
     /**
      * The APK's silero v6.3, not a pack's v4 (in loud noise it cut speech and let the room through). Its segments are not
      * used: the flag is VoiceQuiet's, the odds FunCutter's.
      */
-    private fun vad() = Vad(
+    private fun vad(threshold: Float) = Vad(
         assetManager = appContext.assets,
         config = VadModelConfig(
             sileroVadModelConfig = SileroVadModelConfig(
                 model = VAD_ASSET,
-                threshold = VoiceQuiet.THRESHOLD,
+                threshold = threshold,
                 minSpeechDuration = VoiceQuiet.MIN_SPEECH_S,
                 windowSize = WINDOW,
             ),
@@ -378,6 +389,9 @@ object VoiceEngine {
             numThreads = 1,
         ),
     )
+
+    /** 试一试's: only its odds are read, so its threshold does not matter. The caller releases it. */
+    fun probeVad(): Vad = vad(VoiceQuiet.THRESHOLD)
 
     // VoiceDataPlugin.APK_VAD_ASSET
     private const val VAD_ASSET = "vad/silero_vad_v6.3.onnx"

@@ -38,5 +38,8 @@ class RustVoiceRun(config: RsRunConfig, language: VoiceLanguage, jni: Boolean) :
     companion object {
         /** The characters the recognizer writes as tokens of their own, of its tokens.txt; every Han one for Fun-ASR. */
         fun recognizerChars(enhanced: Boolean, tokens: String): List<String> = voiceRecognizerChars(enhanced, tokens)
+
+        /** silero's threshold at [sensitivity], for the base detector the platform makes. */
+        fun vadThreshold(sensitivity: RsSensitivity): Float = voiceVadThreshold(sensitivity)
     }
 }

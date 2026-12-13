@@ -218,4 +218,10 @@
     <string-array name="kw_old_voice_ask">
         <item>Ask after fixing voice\'s words</item>
     </string-array>
+    <string-array name="kw_voice_sensitivity">
+        <item>volume</item>
+        <item>soft voice</item>
+        <item>quiet speech</item>
+        <item>VAD</item>
+    </string-array>
 </resources>

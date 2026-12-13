@@ -5,8 +5,25 @@
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
 import android.content.Context
+import android.Manifest
+import androidx.appcompat.app.AlertDialog
+import android.content.pm.PackageManager
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.preference.ListPreference
+import org.fcitx.fcitx5.android.input.keyboard.VoiceSensitivity
+import org.fcitx.fcitx5.android.input.voice.VoiceProbeMic
+import org.fcitx.fcitx5.android.utils.toast
+import splitties.dimensions.dp
 import android.os.LocaleList
 import android.widget.Button
+import androidx.annotation.Keep
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.Lifecycle
@@ -29,6 +46,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceCategory
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceFragment
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
@@ -50,9 +68,16 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
     private lateinit var pack: Preference
     private lateinit var howToTalk: Preference
     private lateinit var asks: SwitchPreferenceCompat
+    private lateinit var probe: Preference
+    private var endMark: ListPreference? = null
+    private var sensitivityRow: ListPreference? = null
     private val settings = mutableListOf<Preference>()
 
     private val voiceAsk = AppPrefs.getInstance().internal.voiceAskRemember
+
+    // held here: the preference keeps its listeners weakly
+    @Keep
+    private val spacedChanged = ManagedPreference.OnChangeListener<Boolean> { _, _ -> if (view != null) show() }
 
     private var reading: Job? = null
 
@@ -95,6 +120,8 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
             }
         }
         section(screen, R.string.section_voice_talk).addPreference(howToTalk)
+        probe = probeRow(ctx)
+        section(screen, R.string.section_voice_talk).addPreference(probe)
         val text = section(screen, R.string.section_voice_text)
         val writing = Preference(ctx).apply {
             key = WRITING_KEY
@@ -123,18 +150,88 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
             }
         }
         text.addPreference(asks)
+        endMark = screen.findPreference(keyboard.voiceEndMark.key)
+        sensitivityRow = screen.findPreference(keyboard.voiceSensitivity.key)
         settings += listOfNotNull(
             screen.findPreference(keyboard.voicePausePlayback.key),
+            screen.findPreference(keyboard.voiceSensitivity.key),
+            probe,
             screen.findPreference(keyboard.voiceEndMark.key),
+            screen.findPreference(keyboard.voiceMarksAsSpaces.key),
             writing,
             asks,
         )
+        keyboard.voiceMarksAsSpaces.registerOnChangeListener(spacedChanged)
         // the first frame as it will be: the shelf is read by then (FcitxApplication), the library as last read
         show()
     }
 
     private fun section(screen: PreferenceScreen, @StringRes title: Int): PreferenceCategory =
         checkNotNull(screen.findPreference(ManagedPreferenceCategory.sectionKey(title)))
+
+    private val askMicrophone = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) showProbe() else context?.toast(R.string.voice_probe_no_mic)
+    }
+
+    // the list row shows the choice: set through it, not under it
+    private fun choose(sensitivity: VoiceSensitivity) {
+        val row = sensitivityRow
+        if (row != null) row.value = sensitivity.name else AppPrefs.getInstance().keyboard.voiceSensitivity.setValue(sensitivity)
+    }
+
+    // listens while it is open: a level for the meter, each sensitivity said to hear once it has
+    private fun probeRow(ctx: Context) = Preference(ctx).apply {
+        key = PROBE_KEY
+        isIconSpaceReserved = false
+        isSingleLineTitle = false
+        isPersistent = false
+        setTitle(R.string.voice_sensitivity_test)
+        setSummary(R.string.voice_sensitivity_test_summary)
+        setOnPreferenceClickListener {
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                showProbe()
+            } else {
+                askMicrophone.launch(Manifest.permission.RECORD_AUDIO)
+            }
+            true
+        }
+    }
+
+    private fun showProbe() {
+        val ctx = requireContext()
+        val current = AppPrefs.getInstance().keyboard.voiceSensitivity.getValue()
+        val pad = ctx.dp(PROBE_PAD_DP)
+        val hint = TextView(ctx).apply { setText(R.string.voice_probe_hint) }
+        val level = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply { max = PROBE_LEVEL_MAX }
+        val group = RadioGroup(ctx)
+        val buttons = VoiceSensitivity.entries.map { s ->
+            RadioButton(ctx).apply {
+                id = View.generateViewId()
+                text = probeLine(ctx, s, heard = false)
+                isChecked = s == current
+                group.addView(this)
+            }
+        }
+        group.setOnCheckedChangeListener { _, id -> buttons.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { choose(VoiceSensitivity.entries[it]) } }
+        val layout = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, 0)
+            addView(hint)
+            addView(level)
+            addView(group)
+        }
+        val mic = VoiceProbeMic({ state ->
+            level.progress = (state.level * PROBE_LEVEL_MAX).toInt()
+            buttons.forEachIndexed { i, b -> b.text = probeLine(ctx, VoiceSensitivity.entries[i], state.heard.getOrElse(i) { false }) }
+        })
+        AlertDialog.Builder(ctx)
+            .setTitle(R.string.voice_sensitivity_test)
+            .setView(layout)
+            .setPositiveButton(android.R.string.ok, null)
+            .setOnDismissListener { mic.stop() }
+            .show()
+        if (!mic.start()) hint.setText(R.string.voice_probe_failed)
+    }
 
     override fun onPreferenceUiCreated(screen: PreferenceScreen) {
         lifecycleScope.launch {
@@ -155,6 +252,14 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
     private fun show(status: PackStatus = PackStore.status(PackKind.VOICE)) {
         val availability = VoiceAvailability.of(status, VoiceFeature.lastFunLoads)
         for (row in settings) row.isEnabled = availability.usable
+        // 标点换成空格 puts no end mark: the row says so, its value kept
+        val keyboard = AppPrefs.getInstance().keyboard
+        endMark?.let { row ->
+            val spaced = keyboard.voiceMarksAsSpaces.getValue()
+            if (spaced) row.isEnabled = false
+            row.summaryProvider = if (spaced) null else ListPreference.SimpleSummaryProvider.getInstance()
+            if (spaced) row.setSummary(R.string.voice_end_mark_by_spaces)
+        }
         card.said = availability.card(importing = PackImports.running.value != null)
         howToTalk.summary = getString(startLine(howToStart()))
     }
@@ -216,6 +321,15 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
         const val VOICE_ASK_KEY = "learning_voice_ask"
         const val WRITING_KEY = "voice_writing"
         const val CARD_KEY = "voice_card"
+        const val PROBE_KEY = "voice_sensitivity_test"
+        private const val PROBE_PAD_DP = 20
+        private const val PROBE_LEVEL_MAX = 100
+
+        /** 试一试's line for [sensitivity]: its name, and that it heard speech once it has. */
+        fun probeLine(ctx: Context, sensitivity: VoiceSensitivity, heard: Boolean): String {
+            val name = ctx.getString(sensitivity.stringRes)
+            return if (heard) ctx.getString(R.string.voice_probe_heard, name) else name
+        }
 
         // set and read on the main thread
         @VisibleForTesting

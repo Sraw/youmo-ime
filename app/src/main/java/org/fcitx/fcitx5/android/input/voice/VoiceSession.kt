@@ -122,6 +122,7 @@ class VoiceSession(
             // a setting, not a habit: written so with 不用我的输入习惯 too
             units = prefs.keyboard.voiceUnitSymbols.getValue(),
             audio = audio,
+            threshold = RustVoiceRun.vadThreshold(prefs.keyboard.voiceSensitivity.getValue().rs),
         )
         val run = RustVoiceRun(config(models.enhanced), language, jni = RustEngineSetup.jni)
         val out = object : VoiceListener.Out {
@@ -156,6 +157,8 @@ class VoiceSession(
             },
             polishHinted = polishHinted.map { if (it == PolishFailure.LOAD) RsPolishFailure.LOAD else RsPolishFailure.RUN },
             enhanced = enhanced,
+            sensitivity = prefs.voiceSensitivity.getValue().rs,
+            marksAsSpaces = prefs.voiceMarksAsSpaces.getValue(),
         )
     }
 

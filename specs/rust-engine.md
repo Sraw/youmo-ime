@@ -69,7 +69,7 @@ What stays on each platform:
   audio device and no model inside. `sound` (`VoiceGain`, `VoiceHighPass`, `VoiceOnset`, `VoiceCaptureEnd`,
   `VoiceOdds`, `VoiceRead`), `quiet`, `segments`, `live`, `talk`, `choice` (`VoiceChoice`, with `Language` for
   what the engine answers), `blocking`, `end`, `numbers`, `polish` (the tagger a trait answering none while its
-  labels are not in), `post`, `writing`, `marks`, `text`, `session` (`VoiceCommit`, `VoiceHold`, `VoiceStart`,
+  labels are not in), `post`, `writing`, `spaces` (标点换成空格), `probe` (灵敏度's 试一试), `marks`, `text`, `session` (`VoiceCommit`, `VoiceHold`, `VoiceStart`,
   `VoiceTalkLine`); `fun` (`FunCutter`, `FunTalk` as steps: a call handed out, its result taken back; the timing,
   `FunBlocking`, `FunHints` over a system trait); `run` (`VoiceRun`: `push(event) -> ops`, the session's and the
   listener's decisions, the tagger's answers asked of the platform and the step replayed). Floats are as the

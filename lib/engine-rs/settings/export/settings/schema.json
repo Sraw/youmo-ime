@@ -97,6 +97,8 @@
 {"key":"voice_pause_playback","store":"app","type":"bool","default":true,"platforms":["android","ohos"]},
 {"key":"voice_end_mark","store":"app","type":"choice","values":["Auto","Keep","Drop"],"default":"Auto","platforms":["android","ohos"]},
 {"key":"voice_unit_symbols","store":"app","type":"bool","default":false,"platforms":["android","ohos"]},
+{"key":"voice_sensitivity","store":"app","type":"choice","values":["Normal","High","Higher"],"default":"Normal","platforms":["android","ohos"]},
+{"key":"voice_marks_as_spaces","store":"app","type":"bool","default":false,"platforms":["android","ohos"]},
 {"key":"t9_english_typing","store":"app","type":"choice","values":["Predictive","MultiTap"],"default":"Predictive","platforms":["android","ios","ohos"]},
 {"key":"t9_letters","store":"app","type":"text","text":"free","default":"","platforms":["android","ios","ohos"]},
 {"key":"pinyin_keyboard","store":"app","type":"choice","values":["Full","Keys18","Keys14","NineKeys","ZhuyinNine","ZhuyinFull","Custom"],"default":"Full","platforms":["android","ios","ohos"]},

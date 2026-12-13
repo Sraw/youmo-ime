@@ -6,7 +6,7 @@ import os
 import re
 import time
 
-from uat import CLIPS, OUT, PKG, Blocked, Fail, case, check, home, script
+from uat import CLIPS, OUT, PKG, Blocked, Fail, case, check, choose, home, script
 
 LISTEN, HEARD_NOTHING, PREPARING, SILENT = "正在听…", "没有听清", "准备中…", "麦克风没有声音"
 EV = "voice:语音要导入语音包和 debug 包的片段麦克风（uat.py run 默认导入；--no-voice 时不跑）"
@@ -1241,7 +1241,69 @@ def vo77(d):
     check(plain(got) == "", f"按住 6 s 只播车内噪声，框里多了「{got}」")
     return f"{spoken}；只有车内噪声：不上屏"
 
+SENSITIVITIES = ("标准", "高：", "很高：")
+
+
+def probe_heard(s):
+    """试一试灵敏度's three rows: which say 听到了"""
+    rows = [next((t for t in s.texts() if t.startswith(p)), "") for p in SENSITIVITIES]
+    return [r.endswith("听到了") for r in rows], rows
+
+
+def probe(d, clip):
+    """the voice page's 试一试灵敏度 open while the clip plays: each sensitivity's row, heard or not"""
+    d.clip_mic()
+    d.tap_text("试一试灵敏度", after=1.0)
+    d.wait(lambda s: all(any(t.startswith(p) for t in s.texts()) for p in SENSITIVITIES) or None, timeout=8, step=0.3,
+           what="试一试框的三档")
+    d.say(clip)
+    # the last windows' odds posted after the clip: a moment for them
+    time.sleep(1.0)
+    return probe_heard(d.screen())
+
+
+@case("VO-85", base="B0-设置", mutates=True, needs=EV_EITHER)
+def vo85(d):
+    d.hide_keyboard()
+    home(d, "语音输入")
+    texts = d.screen().texts()
+    check("灵敏度" in texts and "标准" in texts and "试一试灵敏度" in texts, f"语音输入页：灵敏度默认标准、有试一试灵敏度，页上「{texts}」")
+    soft, rows = probe(d, "zouba-q44")
+    # a higher sensitivity hears whatever a lower one does
+    check(all(not soft[i] or soft[i + 1] for i in range(2)), f"小声说时三档：{rows}")
+    d.back(1.0)
+    loud, rows = probe(d, "nihao")
+    check(all(loud), f"正常说「你好」后三档都要听到了：{rows}")
+    d.tap_text("很高：", where="all", contains=True, scroll=False, after=0.5)
+    d.tap_text("确定", where="all", scroll=False, after=1.0)
+    d.wait(lambda s: any(t.startswith("很高：") for t in s.texts()) or None, timeout=5, step=0.3, what="灵敏度一行写很高")
+    choose(d, "灵敏度", "标准")
+    heard = "".join("是" if h else "否" for h in soft)
+    return f"小声：标准/高/很高听到 {heard}；正常：都听到；点很高后一行写很高"
+
+
+@case("VO-86", base="B0-设置", mutates=True, needs=EV_EITHER)
+def vo86(d):
+    d.hide_keyboard()
+    home(d, "语音输入")
+    end_note = "开着「标点换成空格」时句末什么都不加"
+    check(end_note not in d.screen().texts(), "关着标点换成空格时句末句号一行就写被盖过")
+    d.tap_text("标点换成空格", after=1.0)
+    d.wait(lambda s: end_note in s.texts() or None, timeout=5, step=0.3, what="句末句号一行写被盖过")
+    _, held = said(d, "jintian")
+    check(held == "今天天气很好", f"开着标点换成空格按住说「今天天气很好」，框里「{held}」（要没有句号）")
+    # the basic pack settles a part's marks only once 16 characters follow it: four sentences
+    _, tap = tapped(d, ["nihao", 1500, "zouba", 1500, "shifen", 1500, "jintian"], "天气很好")
+    check(not re.search(r"[，。、；：？！,.;:?!]", re.sub(r"(?<=\d)[.:,](?=\d)", "", tap)) and " " in tap and tap == tap.strip(),
+          f"点麦克风说两句，框里「{tap}」：要空格隔开、没有标点、末尾没有空格")
+    d.hide_keyboard()
+    home(d, "语音输入")
+    d.tap_text("标点换成空格", after=1.0)
+    d.wait(lambda s: end_note not in s.texts() or None, timeout=5, step=0.3, what="句末句号一行恢复")
+    return f"按住「{held}」，点麦克风「{tap}」"
+
+
 # HarmonyOS's voice: no driver says a clip there, and the app's import and settings need the data group a phone has
 HARMONY_VOICE = "manual:鸿蒙的语音手工照做（模拟器的安装没有数据组：导入、设置、写法、备份在真机上）"
-for _id in ("VO-79", "VO-80", "VO-81", "VO-82", "VO-83", "VO-84"):
+for _id in ("VO-79", "VO-80", "VO-81", "VO-82", "VO-83", "VO-84", "VO-88"):
     case(_id, platforms="harmony", needs=HARMONY_VOICE)(lambda d: None)
