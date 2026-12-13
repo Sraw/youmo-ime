@@ -65,6 +65,56 @@ typealias ImAct = (InputMethodSettings.Action, done: (Boolean) -> Unit) -> Unit
 
 typealias ImConfirm = (Context, InputMethodSettings.Action, then: () -> Unit) -> Unit
 
+/** A file to pick for [FileImport]; the page's fragment owns the picker. */
+typealias ImPick = (FileImport) -> Unit
+
+/** A file the user picks, read by [ImPick]; its summary is set by the page once it knows what is there. */
+class FileImport(
+    override val key: String,
+    @StringRes override val title: Int,
+    @StringRes override val summary: Int,
+    val shown: (Map<String, String>) -> Boolean = { true },
+    override val via: String? = null,
+    override val notFor: List<String> = emptyList(),
+) : InputMethodSettings.Titled
+
+const val AUX_CODE_IMPORT = "aux_code_import"
+
+private val AUX_CODES = mapOf(
+    EngineSettings.AUX_OFF to R.string.aux_code_off,
+    EngineSettings.AUX_ZIRANMA to R.string.aux_code_ziranma,
+    EngineSettings.AUX_IMPORTED to R.string.aux_code_imported,
+)
+
+private val auxCode = InputMethodSettings.Choice(
+    EngineSettings.AUX_CODE, R.string.aux_code, AUX_CODES.keys.toList(), R.string.aux_code_summary,
+    label = { ctx, v -> ctx.getString(AUX_CODES[v] ?: R.string.aux_code_off) },
+    nearest = { v -> if (v in AUX_CODES) v else EngineSettings.AUX_OFF },
+    notFor = listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN),
+)
+
+private val auxCodeImport = FileImport(
+    AUX_CODE_IMPORT, R.string.aux_code_import, R.string.aux_code_import_none,
+    shown = { it[EngineSettings.AUX_CODE] == EngineSettings.AUX_IMPORTED }, via = EngineSettings.AUX_CODE,
+)
+
+private fun fileImportRow(context: Context, item: FileImport, pick: ImPick, options: Map<String, String>, refreshers: MutableList<() -> Unit>) =
+    Preference(context).apply {
+        key = item.key
+        isPersistent = false
+        isIconSpaceReserved = false
+        isSingleLineTitle = false
+        setTitle(item.title)
+        if (item.summary != 0) setSummary(item.summary)
+        setOnPreferenceClickListener {
+            pick(item)
+            true
+        }
+        val refresh = { isVisible = item.shown(options) }
+        refresh()
+        refreshers += refresh
+    }
+
 /**
  * fcitx stores the values, but names, visibility and grouping are decided here: fcitx's descriptions named every
  * engine knob. A page saves only what it shows ([only]), so one left open behind another writes back nothing older.
@@ -305,6 +355,8 @@ object InputMethodSettings {
                 Toggle(EngineSettings.LATIN_WORDS, text(R.string.im_latin_words), R.string.im_latin_words_summary, notFor = zhuyin),
                 Toggle(EngineSettings.CHAIZI, text(R.string.im_chaizi), R.string.im_chaizi_summary, notFor = zhuyin),
                 Toggle(EngineSettings.ABBREVIATIONS, text(R.string.im_abbreviations), R.string.im_abbreviations_summary),
+                auxCode,
+                auxCodeImport,
                 // u and v share pinyin's nine-key 8; zhuyin keeps ㄨ and ㄩ apart
                 Flags(EngineSettings.FUZZY, R.string.im_fuzzy, R.string.im_fuzzy_none, FUZZY, notFor = mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE))),
             )
@@ -550,7 +602,7 @@ object InputMethodSettings {
                 is Toggle -> copy(item.key)
                 is Choice -> copy(item.key)
                 is Flags -> item.flags.forEach { copy("${item.path}/${it.first}") }
-                is AppChoice<*>, is TableKeyboard, is AppToggle, is Page, is Action -> Unit
+                is AppChoice<*>, is TableKeyboard, is AppToggle, is Page, is Action, is FileImport -> Unit
             }
         }
         items.forEach(::walk)
@@ -576,6 +628,11 @@ object InputMethodSettings {
     private fun notForText(context: Context, notFor: List<String>): String? =
         if (notFor.isEmpty()) null
         else context.getString(R.string.im_not_for, notFor.joinToString(context.getString(R.string.list_separator)) { InputMethodNames.of(context, it, it) })
+
+    private fun category(context: Context, item: Section) = PreferenceCategory(context).apply {
+        setTitle(item.title)
+        isIconSpaceReserved = false
+    }
 
     private fun page(context: Context, item: Page, open: (SettingsRoute) -> Unit) = Preference(context).apply {
         key = item.key
@@ -618,8 +675,9 @@ object InputMethodSettings {
         save: () -> Unit,
         act: ImAct = { _, _ -> },
         confirm: ImConfirm = askFirst,
+        pick: ImPick = {},
         open: (SettingsRoute) -> Unit,
-    ): PreferenceScreen = manager.createPreferenceScreen(manager.context).also { addTo(it, items, options, save, act, confirm, open) }
+    ): PreferenceScreen = manager.createPreferenceScreen(manager.context).also { addTo(it, items, options, save, act, confirm, pick, open) }
 
     // shown now, and the refresh that shows it again as the options change
     private fun shownBy(p: Preference, shown: (Map<String, String>) -> Boolean, options: Map<String, String>): () -> Unit =
@@ -632,6 +690,7 @@ object InputMethodSettings {
         save: () -> Unit,
         act: ImAct = { _, _ -> },
         confirm: ImConfirm = askFirst,
+        pick: ImPick = {},
         open: (SettingsRoute) -> Unit,
     ) {
         val context = group.context
@@ -641,10 +700,7 @@ object InputMethodSettings {
         fun add(item: Item, into: (Preference) -> Unit) {
             when (item) {
                 is Section -> {
-                    val category = PreferenceCategory(context).apply {
-                        setTitle(item.title)
-                        isIconSpaceReserved = false
-                    }
+                    val category = category(context, item)
                     refreshers += shownBy(category, item.shown, options)
                     into(category)
                     item.items.forEach { add(it, category::addPreference) }
@@ -677,6 +733,7 @@ object InputMethodSettings {
                 is TableKeyboard -> into(tableKeyboard(context, item, refreshers))
                 is Page -> into(page(context, item, open).also { refreshers += shownBy(it, item.shown, options) })
                 is Action -> into(action(context, item, act, confirm))
+                is FileImport -> into(fileImportRow(context, item, pick, options, refreshers))
                 is AppToggle -> into(appToggle(context, item).also { refreshers += shownBy(it, item.shown, options) })
             }
         }

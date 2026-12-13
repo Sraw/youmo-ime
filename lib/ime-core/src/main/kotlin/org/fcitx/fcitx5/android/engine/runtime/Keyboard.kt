@@ -162,7 +162,7 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         // always handled: let through, the app would type its private-use character
         in STROKES -> session.apply(Action.Stroke(Strokes.KEYS[codePoint - STROKES.first])).copy(handled = true)
         // the bar's filters are the Rust engine's alone (specs/rust-engine.md): here they change nothing, nor type
-        in FILTER_STROKES, in FILTER_TONES, FILTER_SINGLES_ON, FILTER_SINGLES_OFF, FILTER_CLEAR -> again(handled = true)
+        in FILTER_STROKES, in FILTER_TONES, FILTER_SINGLES_ON, FILTER_SINGLES_OFF, FILTER_CLEAR, FILTER_AUX -> again(handled = true)
         LOOKUP -> session.apply(Action.LookUp)
         REMEMBER -> (payload as? Action.Remember ?: payload as? Action.Unremember ?: payload as? Action.OfferShown)?.let(session::apply) ?: again(handled = true)
         else -> null
@@ -376,6 +376,9 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         const val FILTER_SINGLES_ON = 0xF012C
         const val FILTER_SINGLES_OFF = 0xF012D
         const val FILTER_CLEAR = 0xF012E
+
+        /** The candidate bar's 形: an aux code typed after the pinyin, or dropped (the Rust engine's; this one has none). */
+        const val FILTER_AUX = 0xF012F
 
         /** The nine keys' characters for English ([Action.NineKey]; [nineKey]); a digit typed otherwise (hardware, number pad) stays a digit. */
         val NINE_DIGITS = 0xF0040 until 0xF0040 + 2 * DIGITS

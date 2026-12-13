@@ -216,6 +216,8 @@ impl Reply {
             self.syllables = a.syllables.iter().map(Utf16::lossy).collect();
             self.syllables_id = a.syllables_id;
             self.singles_only = a.singles_only;
+            self.aux_code_offered = a.aux_code_offered;
+            self.aux_code_on = a.aux_code_on;
         }
         for e in out.events {
             match e {

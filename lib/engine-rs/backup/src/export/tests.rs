@@ -34,6 +34,7 @@ fn full(dictionary: &[u8]) -> Phone {
     for (f, b) in [
         ("files/engine/words.en.blocked", "teh\n"),
         ("files/engine/learn.log", "the engine's, in no backup"),
+        ("files/engine/auxcode.txt", "啊=kk\n"),
         ("ext/data/pinyin/customphrase", "yx=1\n我的邮箱"),
         ("ext/data/pinyin/commonwords.txt", "常用"),
         ("ext/data/pinyin/rarechars.txt", ""),
@@ -201,6 +202,7 @@ fn a_backup_has_the_phones_files_and_every_setting() {
             "data/pinyin/rarechars.txt",
             "data/quickphrase.d/快捷.mb",
             "data/voice/writing.txt",
+            "engine/auxcode.txt",
             "input-methods.json",
             "layouts/tide-18.xml",
             "settings.json",
@@ -317,6 +319,7 @@ fn a_file_is_in_the_backup_once() {
     android.push(("external/data/data/quickphrase.d/X.MB".into(), ext(p).join("data/data/quickphrase.d/x.MB.off")));
     android.push(("external/config/conf/chttrans.conf".into(), ext(p).join("config/conf/chttrans.conf")));
     android.push(("engine/words.en.blocked".into(), p.join("files/engine/words.en.blocked")));
+    android.push(("engine/auxcode.txt".into(), p.join("files/engine/auxcode.txt")));
     android.push(("layouts/tide-18.xml".into(), p.join("files/layouts/tide-18.xml")));
     android.push(("shared_prefs/gone".into(), p.join("none")));
     let (zip, s) = exported(&ph, Own { android: android.clone(), ..own(json!({})) });

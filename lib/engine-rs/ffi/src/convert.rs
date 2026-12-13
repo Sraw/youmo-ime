@@ -20,6 +20,7 @@ use youmo_engine::runtime::word_import::{ImportBatch, ImportWord, Imported};
 use youmo_engine::runtime::{UserWord, UserWordKind};
 use youmo_engine::session::{Action, Choice, Context, GlidePath, GlideReading, OfferedWord, Snapshot, WordOffer};
 use youmo_engine::stroke::StrokeMode;
+use youmo_engine::stroke::aux_code::AuxScheme;
 use youmo_engine::table::KeyLabels;
 use youmo_engine::user::RareGrid;
 use youmo_engine::voice::edits::{Ask, Reply};
@@ -478,6 +479,8 @@ pub struct RsSettings {
     /// 符号候选.
     #[uniffi(default = false)]
     pub symbols: bool,
+    /// 辅助码: `Off`, `Ziranma` or `Imported`.
+    pub aux_code: String,
 }
 
 impl From<&RsSettings> for EngineSettings {
@@ -527,6 +530,7 @@ impl From<&RsSettings> for EngineSettings {
             stroke_mode: StrokeMode::of(&s.stroke_mode),
             wubi98: s.wubi98,
             symbols: s.symbols,
+            aux_code: AuxScheme::of(&s.aux_code),
         }
     }
 }
@@ -577,6 +581,7 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
         stroke_mode: s.stroke_mode.key().into(),
         wubi98: s.wubi98,
         symbols: s.symbols,
+        aux_code: s.aux_code.key().into(),
     }
 }
 

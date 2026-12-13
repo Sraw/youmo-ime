@@ -197,6 +197,9 @@ pub struct RsAnswered {
     pub syllables_said: Vec<Utf16>,
     /// 展开候选's bar: lone characters only.
     pub singles_only: bool,
+    /// The candidate bar's 形: shown, and lit (an aux code being typed).
+    pub aux_code_offered: bool,
+    pub aux_code_on: bool,
 }
 
 impl RsAnswered {
@@ -212,6 +215,8 @@ impl RsAnswered {
             syllables_id: s.map_or(0, |s| s.syllables_id),
             syllables_said: s.map_or_else(Vec::new, |s| utf16(&s.syllables_said)),
             singles_only: s.is_some_and(|s| s.singles_only),
+            aux_code_offered: s.is_some_and(|s| s.aux_code_offered),
+            aux_code_on: s.is_some_and(|s| s.aux_code_on),
         }
     }
 }

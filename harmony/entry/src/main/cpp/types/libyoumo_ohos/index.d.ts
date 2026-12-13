@@ -44,6 +44,9 @@ export interface KeyReply {
   vertical: boolean;
   /** 展开候选's bar: lone characters only, as the engine lists them. */
   singlesOnly: boolean;
+  /** The candidate bar's 形: shown, and lit (an aux code being typed). */
+  auxCodeOffered: boolean;
+  auxCodeOn: boolean;
 }
 
 /** code: what a table types it by; 笔画's is not to be shown. */
@@ -1488,6 +1491,7 @@ export enum BackupKind {
   CommonWords = 'CommonWords',
   RareChars = 'RareChars',
   VoiceWriting = 'VoiceWriting',
+  AuxCode = 'AuxCode',
   QuickPhrase = 'QuickPhrase',
   Dictionary = 'Dictionary',
   FcitxConfig = 'FcitxConfig',
@@ -3176,3 +3180,17 @@ export class Voice {
   /** What to do now, the talk's questions answered by engine meanwhile. */
   turn(engine: Engine | null): VoiceTurn[];
 }
+
+/** An import's outcome: failure `too_large`, `not_text`, `empty` or `write` (the last table kept), else what it kept. */
+export interface AuxImport {
+  failure?: string | null;
+  chars: number;
+  codes: number;
+  skipped: number;
+}
+
+/** bytes, a `字=码` file the user chose, as the table userDir's engine reads for 辅助码. */
+export function auxCodeImport(userDir: string, bytes: Uint8Array): AuxImport;
+
+/** How many characters userDir's imported 辅助码 table has, 0 for none. */
+export function auxCodeImported(userDir: string): number;

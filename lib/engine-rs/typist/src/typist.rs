@@ -196,7 +196,8 @@ pub enum Key {
 impl Key {
     /// A key by the name the keyboard sends: a single character as itself, else `space`, `backspace`, `enter`,
     /// `pageUp`, `pageDown`, `left`, `right`, `stroke:<h s p n z>`, or `keypad:<digit>` (as a key's list names it);
-    /// 展开候选's bar's `filter:stroke:<h s p n z>`, `filter:tone:<1-4>`, `filter:singles:<on off>`, `filter:clear`.
+    /// 展开候选's bar's `filter:stroke:<h s p n z>`, `filter:tone:<1-4>`, `filter:singles:<on off>`, `filter:clear`; the
+    /// candidate bar's 形 `filter:aux`.
     pub fn named(name: &str) -> Option<Key> {
         let mut chars = name.chars();
         if let (Some(c), None) = (chars.next(), chars.next()) {
@@ -262,6 +263,7 @@ fn filter_named(name: &str) -> Option<FilterAct> {
         "singles:on" => Some(FilterAct::Singles(true)),
         "singles:off" => Some(FilterAct::Singles(false)),
         "clear" => Some(FilterAct::Clear),
+        "aux" => Some(FilterAct::Aux),
         _ => None,
     }
 }
@@ -340,6 +342,9 @@ pub struct Reply {
     pub vertical: bool,
     /// 展开候选's bar: lone characters only, as the engine lists them.
     pub singles_only: bool,
+    /// The candidate bar's 形: shown, and lit (an aux code being typed).
+    pub aux_code_offered: bool,
+    pub aux_code_on: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

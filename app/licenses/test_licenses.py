@@ -7,6 +7,7 @@ import licenses
 DATA = {
     "emoji": ["emoji-test.txt 和 CLDR"],
     "chaizi": ["kfcd/chaizi"],
+    "auxcode": ["amzxyz/rime_wanxiang"],
     "charinfo": ["CJKRadicals", "theajack/cnchar", "kfcd/chaizi"],
     "charlevels": ["Unihan", "BYVoid/OpenCC:"],
     "opencc": ["BYVoid/OpenCC:"],
@@ -41,7 +42,7 @@ class LicensesTest(unittest.TestCase):
 
     def test_ios(self):
         rows = self.rows("ios")
-        self.assertNamed(rows, *DATA["emoji"], *DATA["chaizi"], "fcitx/libime:", "Sraw/youmo-ime/sentence-models:", "uniffi:", "unicode-segmentation:")
+        self.assertNamed(rows, *DATA["emoji"], *DATA["chaizi"], *DATA["auxcode"], "fcitx/libime:", "Sraw/youmo-ime/sentence-models:", "uniffi:", "unicode-segmentation:")
         self.assertFalse([n for n in rows if "onnxruntime" in n or "cnchar" in n])
 
 

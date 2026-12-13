@@ -190,14 +190,38 @@ stroke_plain_keys	shown	key_drawing=t:StrokeFilter		true
 stroke_plain_keys	shown	key_drawing=t:Glide		false
 stroke_plain_keys	shown	key_drawing=t:Off		false
 stroke_plain_keys	shown	key_drawing=-		false
-StrokeSingles	shown	key_drawing=t:StrokeFilter		true
-StrokeSingles	shown	key_drawing=t:Glide		false
-StrokeSingles	shown	key_drawing=t:Off		false
-StrokeSingles	shown	key_drawing=-		false
-StrokeSingles	shown	key_drawing=t:StrokeFilter	swipe_strokes	true
-StrokeSingles	shown	key_drawing=t:Glide	swipe_strokes	true
-StrokeSingles	shown	key_drawing=t:Off	swipe_strokes	true
-StrokeSingles	shown	key_drawing=-	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Ziranma;key_drawing=t:StrokeFilter		true
+StrokeSingles	shown	AuxCode=t:Imported;key_drawing=t:StrokeFilter		true
+StrokeSingles	shown	AuxCode=t:Off;key_drawing=t:StrokeFilter		true
+StrokeSingles	shown	AuxCode=-;key_drawing=t:StrokeFilter		true
+StrokeSingles	shown	AuxCode=t:Ziranma;key_drawing=t:Glide		true
+StrokeSingles	shown	AuxCode=t:Imported;key_drawing=t:Glide		true
+StrokeSingles	shown	AuxCode=t:Off;key_drawing=t:Glide		false
+StrokeSingles	shown	AuxCode=-;key_drawing=t:Glide		false
+StrokeSingles	shown	AuxCode=t:Ziranma;key_drawing=t:Off		true
+StrokeSingles	shown	AuxCode=t:Imported;key_drawing=t:Off		true
+StrokeSingles	shown	AuxCode=t:Off;key_drawing=t:Off		false
+StrokeSingles	shown	AuxCode=-;key_drawing=t:Off		false
+StrokeSingles	shown	AuxCode=t:Ziranma;key_drawing=-		true
+StrokeSingles	shown	AuxCode=t:Imported;key_drawing=-		true
+StrokeSingles	shown	AuxCode=t:Off;key_drawing=-		false
+StrokeSingles	shown	AuxCode=-;key_drawing=-		false
+StrokeSingles	shown	AuxCode=t:Ziranma;key_drawing=t:StrokeFilter	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Imported;key_drawing=t:StrokeFilter	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Off;key_drawing=t:StrokeFilter	swipe_strokes	true
+StrokeSingles	shown	AuxCode=-;key_drawing=t:StrokeFilter	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Ziranma;key_drawing=t:Glide	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Imported;key_drawing=t:Glide	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Off;key_drawing=t:Glide	swipe_strokes	true
+StrokeSingles	shown	AuxCode=-;key_drawing=t:Glide	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Ziranma;key_drawing=t:Off	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Imported;key_drawing=t:Off	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Off;key_drawing=t:Off	swipe_strokes	true
+StrokeSingles	shown	AuxCode=-;key_drawing=t:Off	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Ziranma;key_drawing=-	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Imported;key_drawing=-	swipe_strokes	true
+StrokeSingles	shown	AuxCode=t:Off;key_drawing=-	swipe_strokes	true
+StrokeSingles	shown	AuxCode=-;key_drawing=-	swipe_strokes	true
 ShuangpinUnpairedSlips	enabled	Abbreviations=b:true		false
 ShuangpinUnpairedSlips	enabled	Abbreviations=b:false		true
 ShuangpinUnpairedSlips	enabled	Abbreviations=-		true

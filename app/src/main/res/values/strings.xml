@@ -332,6 +332,7 @@
     <string name="backup_item_common_words">common words</string>
     <string name="backup_item_rare_chars">hidden rare characters</string>
     <string name="backup_item_voice_writing">voice writings</string>
+    <string name="backup_item_aux_code">imported aux code table</string>
     <string name="backup_item_quick_phrase">quick input</string>
     <string name="backup_item_dictionary">dictionaries</string>
     <string name="backup_item_fcitx_config">punctuation and other configs</string>
@@ -1002,6 +1003,7 @@
     <string name="engine_data_pinyin_data">Unihan\'s readings as mozillazg/pinyin-data lists them</string>
     <string name="engine_data_phrase_pinyin">Tones of words: mozillazg/phrase-pinyin-data, put right by this project</string>
     <string name="engine_data_chaizi">Character decompositions: the open dictionary kfcd/chaizi, its components given readings by this project</string>
+    <string name="engine_data_aux_code">自然码 auxiliary codes: 万象拼音\'s ZRM-wanxiang.txt (amzxyz/rime_wanxiang) as HowcanoeWang/rime-lua-aux-code (MIT) keeps it, unchanged</string>
     <string name="engine_data_stroke_order">Stroke orders on a character\'s card (the mainland\'s standard): first taken from cnchar (theajack/cnchar), kept and corrected by this project since</string>
     <string name="im_auto_select">Commit a lone full code at once</string>
     <string name="im_auto_select_summary">Off, it waits for the next code\'s first key</string>
@@ -1047,9 +1049,24 @@
     <string name="stroke_plain_keys_summary">On: keys with a swipe-down command (a, c, x, v, z, y and the like) draw no strokes and keep their command; strokes start on the other keys</string>
     <string name="stroke_plain_keys_note">This key can no longer start a stroke</string>
     <string name="stroke_singles">Single characters on the first page</string>
-    <string name="stroke_singles_summary">After a stroke, this many single characters come right after the first candidate</string>
+    <string name="stroke_singles_summary">After a stroke or an auxiliary code, this many single characters come right after the first candidate</string>
     <string name="stroke_mode">Stroke filter mode</string>
     <string name="stroke_mode_summary">Strokes against the first character, or one stroke per character</string>
+    <string name="aux_code">Auxiliary code</string>
+    <string name="aux_code_summary">After the pinyin, tap 形 on the candidate bar (or press ` on a hardware keyboard) and type a letter or two: only candidates whose first character has that code stay. 26, 14 and 18 keys of full pinyin and shuangpin</string>
+    <string name="aux_code_off">Off</string>
+    <string name="aux_code_ziranma">自然码</string>
+    <string name="aux_code_imported">Imported table</string>
+    <string name="aux_code_import">Import an auxiliary code table</string>
+    <string name="aux_code_import_none">None imported yet: a text file, one 字=码 per line, replacing the last one</string>
+    <string name="aux_code_import_count">%1$d characters imported; another file replaces them</string>
+    <string name="aux_code_import_done">Imported %1$d characters (%2$d codes); %3$d lines not understood were skipped</string>
+    <string name="aux_code_import_too_large">Not imported: the file is too large</string>
+    <string name="aux_code_import_empty">Not imported: no line reads as 字=码</string>
+    <string name="aux_code_import_not_text">Not imported: not a UTF-8 text file</string>
+    <string name="aux_code_import_failed">Not imported: it could not be saved</string>
+    <string name="aux_code_button">Auxiliary code</string>
+    <string name="aux_code_glyph" translatable="false">形</string>
     <string name="stroke_mode_head">First character\'s order</string>
     <string name="stroke_mode_per_char">One per character</string>
     <string name="status_punctuation_chinese">Chinese punctuation</string>

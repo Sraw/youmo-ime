@@ -44,8 +44,8 @@ final class Restores {
     // settings not written with less left were for want of it
     private static let noRoom = 1 << 20
     private static let restores: [BackupKind] = [
-        .settings, .inputMethods, .learning, .englishBlocked, .customPhrase, .commonWords, .rareChars, .voiceWriting, .quickPhrase,
-        .dictionary, .fcitxConfig, .theme, .layout, .favorites,
+        .settings, .inputMethods, .learning, .englishBlocked, .customPhrase, .commonWords, .rareChars, .voiceWriting, .auxCode,
+        .quickPhrase, .dictionary, .fcitxConfig, .theme, .layout, .favorites,
     ]
     // in a restore's directory, and where the clipboard takes them in (youmo-kept's clips::TO_MERGE)
     private static let favoritesFile = "staging/clipboard/favorites.json", favoritesToMerge = "favorites-to-merge.json"

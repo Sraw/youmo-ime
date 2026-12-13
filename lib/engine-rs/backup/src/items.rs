@@ -19,6 +19,7 @@ pub enum ItemKind {
     CommonWords,
     RareChars,
     VoiceWriting,
+    AuxCode,
     QuickPhrase,
     Dictionary,
     FcitxConfig,
@@ -78,7 +79,7 @@ pub enum Dst {
     Android,
 }
 
-pub const ALL: [ItemKind; 15] = [
+pub const ALL: [ItemKind; 16] = [
     ItemKind::Settings,
     ItemKind::InputMethods,
     ItemKind::Learning,
@@ -87,6 +88,7 @@ pub const ALL: [ItemKind; 15] = [
     ItemKind::CommonWords,
     ItemKind::RareChars,
     ItemKind::VoiceWriting,
+    ItemKind::AuxCode,
     ItemKind::QuickPhrase,
     ItemKind::Dictionary,
     ItemKind::FcitxConfig,
@@ -96,10 +98,14 @@ pub const ALL: [ItemKind; 15] = [
     ItemKind::Android,
 ];
 
+/// The imported 辅助码 table in a backup.
+pub const AUX_CODE: &str = "engine/auxcode.txt";
+
 /// The fcitx modules' configs a backup carries, each its own item.
 pub const FCITX_CONFIGS: [&str; 2] = ["punctuation.conf", "chttrans.conf"];
 
-/// The replaced items and the path each has in a backup: what a writer's `owns` clears when the backup lacks it.
+/// The replaced items and the path each has in a backup: what a writer's `owns` clears when the backup lacks it. Not the
+/// 辅助码 table: a backup without one is from before it was carried, so the phone keeps its own.
 pub fn replaced() -> Vec<(ItemKind, String)> {
     let mut out: Vec<(ItemKind, String)> = [
         ItemKind::CustomPhrase,
@@ -126,6 +132,7 @@ impl ItemKind {
             ItemKind::CommonWords => "commonwords",
             ItemKind::RareChars => "rarechars",
             ItemKind::VoiceWriting => "voice-writing",
+            ItemKind::AuxCode => "auxcode",
             ItemKind::QuickPhrase => "quickphrase",
             ItemKind::Dictionary => "dictionary",
             ItemKind::FcitxConfig => "fcitx-config",
@@ -146,6 +153,7 @@ impl ItemKind {
             | ItemKind::CommonWords
             | ItemKind::RareChars
             | ItemKind::VoiceWriting
+            | ItemKind::AuxCode
             | ItemKind::QuickPhrase
             | ItemKind::FcitxConfig
             | ItemKind::Android => How::Replace,
@@ -164,6 +172,7 @@ impl ItemKind {
             ItemKind::CommonWords => "data/pinyin/commonwords.txt",
             ItemKind::RareChars => "data/pinyin/rarechars.txt",
             ItemKind::VoiceWriting => "data/voice/writing.txt",
+            ItemKind::AuxCode => AUX_CODE,
             ItemKind::QuickPhrase => "data/quickphrase.d/",
             ItemKind::Favorites => "clipboard/favorites.json",
             ItemKind::Android => "android/",
@@ -186,6 +195,7 @@ pub fn classify(item: &Item) -> Result<Option<(ItemKind, Dst)>, Refusal> {
         ItemKind::Settings | ItemKind::InputMethods | ItemKind::Favorites => Dst::Platform,
         ItemKind::Learning | ItemKind::EnglishBlocked => Dst::Stash,
         ItemKind::Android => Dst::Android,
+        ItemKind::AuxCode => root(RootId::Engine, &p["engine/".len()..]),
         // fcitx keeps quick phrases under data/ of its data directory, the rest at its top
         ItemKind::QuickPhrase => root(RootId::HostData, p),
         ItemKind::CustomPhrase | ItemKind::CommonWords | ItemKind::RareChars | ItemKind::VoiceWriting => {
@@ -301,6 +311,7 @@ mod tests {
         assert_eq!(d("customphrase", "data/pinyin/customphrase"), at(RootId::HostData, "pinyin/customphrase"));
         assert_eq!(d("quickphrase", "data/quickphrase.d/"), at(RootId::HostData, "data/quickphrase.d/"));
         assert_eq!(d("voice-writing", "data/voice/writing.txt"), at(RootId::HostData, "voice/writing.txt"));
+        assert_eq!(d("auxcode", "engine/auxcode.txt"), at(RootId::Engine, youmo_engine::stroke::aux_code::IMPORTED));
         assert_eq!(
             d("dictionary", "data/pinyin/dictionaries/a.txt.gz"),
             at(RootId::HostData, "pinyin/dictionaries/a.txt.gz")
@@ -320,6 +331,7 @@ mod tests {
             ("settings", "settings2.json"),
             ("customphrase", "设置"),
             ("customphrase", "data/pinyin/commonwords.txt"),
+            ("auxcode", "engine/auxcode.data"),
             ("dictionary", "data/pinyin/dictionaries/.txt"),
             ("dictionary", "data/pinyin/dictionaries/x/a.txt"),
             ("fcitx-config", "config/conf/x/punctuation.conf"),
@@ -352,5 +364,6 @@ mod tests {
         assert_eq!(r.len(), 7);
         assert!(r.iter().all(|(k, _)| k.how() == How::Replace));
         assert!(r.contains(&(ItemKind::FcitxConfig, "config/conf/punctuation.conf".into())));
+        assert!(r.iter().all(|(k, _)| *k != ItemKind::AuxCode), "a backup without the table leaves the phone's");
     }
 }

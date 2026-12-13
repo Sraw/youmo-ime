@@ -67,8 +67,10 @@ use crate::data::{CharInfo, PinyinData, PinyinDictionary, WordIndex};
 use crate::english::EnglishData;
 use crate::phrase::{Chaizi, EmojiData, KeyedParts};
 use crate::pinyin::{LatinWords, NineKeyLetters, ShuangpinScheme, syllables};
+use crate::platform::UserFiles;
 use crate::reading::CandidateReadings;
 use crate::stroke::Strokes;
+use crate::stroke::aux_code::{AuxFile, AuxTable};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 use std::io;
@@ -83,6 +85,7 @@ pub mod files {
     pub const STROKE_DATA: &str = "engine/stroke.data";
     pub const EMOJI_DATA: &str = "engine/emoji.data";
     pub const CHAIZI_DATA: &str = "engine/chaizi.data";
+    pub const AUX_CODE_DATA: &str = crate::stroke::aux_code::BUILT_IN;
     pub const CHAR_INFO_DATA: &str = "engine/charinfo.data";
     pub const CHAR_LEVELS_DATA: &str = "engine/charlevels.data";
     pub const SENTENCE_MODEL: &str = "engine/sentence-model.safetensors";
@@ -224,6 +227,8 @@ pub struct EngineAssets<'d> {
     shelf: Option<super::shelf::Shelf<'d>>,
     emoji: OnceCell<EmojiData>,
     chaizi: OnceCell<Chaizi>,
+    aux_code: OnceCell<Option<Rc<AuxTable>>>,
+    aux_imported: RefCell<AuxFile>,
     char_readings: OnceCell<PartReadings>,
     readings: OnceCell<CandidateReadings<'d>>,
     char_levels: OnceCell<Option<Bytes>>,
@@ -267,6 +272,8 @@ impl<'d> EngineAssets<'d> {
             text_shows: Box::new(|_| true),
             emoji: OnceCell::new(),
             chaizi: OnceCell::new(),
+            aux_code: OnceCell::new(),
+            aux_imported: RefCell::default(),
             char_readings: OnceCell::new(),
             readings: OnceCell::new(),
             char_levels: OnceCell::new(),
@@ -529,6 +536,23 @@ impl<'d> EngineAssets<'d> {
     /// 符号候选: [word]'s symbols the phone can draw.
     pub fn symbols_of(&self, word: &str) -> Vec<String> {
         crate::phrase::Symbols::drawn(word, |c| self.shows(c))
+    }
+
+    /// 自然码辅助码's table, the app's own, read at first need; None where it does not read.
+    pub fn aux_code(&self) -> Option<Rc<AuxTable>> {
+        self.aux_code
+            .get_or_init(|| {
+                let read = |b: Bytes| AuxTable::parse(&b).ok().map(|r| Rc::new(r.table));
+                self.read_or(files::AUX_CODE_DATA, "no aux codes", None, read)
+            })
+            .clone()
+    }
+
+    /// The user's imported aux code table in [files], read again where it changed.
+    pub fn imported_aux_code(&self, files: &dyn UserFiles) -> Option<Rc<AuxTable>> {
+        let file = files.file(crate::stroke::aux_code::IMPORTED);
+        let stat = || file.exists().then(|| (file.length(), file.last_modified()));
+        self.aux_imported.borrow_mut().now(stat, || file.read().ok())
     }
 
     fn chaizi(&self) -> &Chaizi {

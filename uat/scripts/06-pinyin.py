@@ -1056,3 +1056,77 @@ def py311(d):
 @case("PY-312", mutates=True, platforms="harmony")
 def py312(d):
     return symbol_candidates(d, lambda on: d.switch("engine/Symbols", on))
+
+
+def aux_code_on(d, option="自然码"):
+    """通用输入 → 拼音 → 辅助码 set to option, then the test page"""
+    home(d, "通用输入")
+    choose(d, "辅助码", option)
+    d.open_page("text")
+
+
+def aux_button(d):
+    return d.screen().find(desc="辅助码", where="ime")
+
+
+@case("PY-340", mutates=True)
+def py340(d):
+    """自然码's 镇 jv: 形 lit, the letters filter by the first character, ⌫ takes a letter then the code"""
+    d.type("zhen")
+    check(aux_button(d) is None, "辅助码关着时候选栏有「形」")
+    d.clear()
+    aux_code_on(d)
+    d.type("zhen")
+    was = d.cands()
+    n = aux_button(d)
+    if n is None:
+        raise Blocked("开了辅助码，打 zhen 后候选栏没有「形」")
+    d.tap(n.c, 0.8)
+    p0 = d.preedit()
+    d.type("j")
+    j, pj = d.cands(), d.preedit()
+    d.type("v")
+    jv, pjv = d.cands(), d.preedit()
+    d.press("bksp")
+    d.press("bksp")
+    back, pback = d.cands(), d.preedit()
+    d.press("bksp")
+    out = d.preedit()
+    d.tap(aux_button(d).c, 0.8)
+    d.type("j")
+    kept = d.cands()
+    d.space()
+    t = d.field_text()
+    check(p0.endswith("·") and pj.endswith("·j") and pjv.endswith("·jv"), f"编码行 「{p0}」「{pj}」「{pjv}」")
+    check("真" in was and "真" not in j and "侦" not in j and "镇" in j and "针" in j, f"打 j 前 {was[:6]}，后 {j[:6]}")
+    check(jv[:1] == ["镇"], f"打 jv 后 {jv[:4]}")
+    check(back[:3] == was[:3] and pback.endswith("·"), f"删完字母 {back[:3]}，编码行「{pback}」")
+    check(out == "zhen", f"再按 ⌫ 编码行「{out}」")
+    check(t == kept[0] and t != "真", f"空格上屏「{t}」，j 留下 {kept[:3]}")
+    return f"{was[:3]} → j {j[:3]} → jv {jv[:3]}；上屏「{t}」"
+
+
+@case("PY-341", base="B0-九键", mutates=True)
+def py341(d):
+    """the nine keys have no 形 (the engine offers none there); on the 18 keys a key's every letter counts"""
+    aux_code_on(d)
+    script("03-t9").t9(d, "9436")
+    c = d.cands()
+    check(c and aux_button(d) is None, f"九键打 9436 候选 {c[:3]}，候选栏有「形」")
+    d.clear()
+    gear(d, "拼音")
+    choose(d, "键盘", "18 键")
+    d.open_page("text")
+    grouped_keys(d, "z h we bn")
+    was = d.cands()
+    n = aux_button(d)
+    if n is None:
+        raise Blocked("18 键打 zhen 后候选栏没有「形」")
+    d.tap(n.c, 0.8)
+    grouped_keys(d, "jk")
+    jk, p = d.cands(), d.preedit()
+    d.shot("kb", "18 键 zhen 点形再点 jk：编码行 zhen ·j")
+    d.clear()
+    check(p.endswith("·j"), f"18 键点 jk 后编码行「{p}」")
+    check("真" in was and "真" not in jk and "镇" in jk, f"18 键点 jk 前 {was[:6]}，后 {jk[:6]}")
+    return f"九键 {c[:3]}，没有「形」；18 键 jk {jk[:3]}，编码行「{p}」"

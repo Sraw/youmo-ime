@@ -6,6 +6,7 @@
 use crate::pinyin::{Fuzzy, NineKeyLetters, ShuangpinScheme};
 use crate::reading::ReadingStyle;
 use crate::stroke::StrokeMode;
+use crate::stroke::aux_code::AuxScheme;
 use std::collections::BTreeMap;
 
 /// `EngineSettings.DEFAULT_PAGE_SIZE`.
@@ -99,6 +100,8 @@ pub struct EngineSettings {
     pub stroke_mode: StrokeMode,
     /// 五笔 and 五笔拼音 type with 98's tables.
     pub wubi98: bool,
+    /// 辅助码's table. Kotlin's has none.
+    pub aux_code: AuxScheme,
 }
 
 impl Default for EngineSettings {
@@ -128,6 +131,7 @@ impl Default for EngineSettings {
             stroke_singles: STROKE_SINGLES,
             stroke_mode: StrokeMode::Head,
             wubi98: false,
+            aux_code: AuxScheme::Off,
         }
     }
 }
@@ -165,6 +169,7 @@ impl PartialEq for EngineSettings {
             && self.stroke_singles == o.stroke_singles
             && self.stroke_mode == o.stroke_mode
             && self.wubi98 == o.wubi98
+            && self.aux_code == o.aux_code
     }
 }
 

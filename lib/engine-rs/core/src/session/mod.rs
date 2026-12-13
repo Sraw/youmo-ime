@@ -435,6 +435,9 @@ pub struct Snapshot {
     pub preedit_marks: Vec<(i32, i32)>,
     /// 展开候选's bar: lone characters only listed now, for the platforms to draw the bar as the engine has it.
     pub singles_only: bool,
+    /// 辅助码: whether 形 would start an aux code now, and whether one is being typed.
+    pub aux_code_offered: bool,
+    pub aux_code_on: bool,
 }
 
 impl Snapshot {
@@ -478,6 +481,8 @@ impl Snapshot {
             space_picks_in: 0,
             remembered: None,
             singles_only: false,
+            aux_code_offered: false,
+            aux_code_on: false,
             preedit_marks: Vec::new(),
         }
     }

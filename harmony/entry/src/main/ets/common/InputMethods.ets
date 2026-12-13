@@ -160,12 +160,15 @@ export const ABBREVIATIONS: EngineOption = { key: 'Abbreviations', values: ON_FI
 export const STROKE_SINGLES: EngineOption = { key: 'StrokeSingles', values: ['2', '0', '1', '3', '4', '5'] };
 export const SHUANGPIN_UNPAIRED_SLIPS: EngineOption = { key: 'ShuangpinUnpairedSlips', values: OFF_FIRST };
 export const STROKE_MODE: EngineOption = { key: 'StrokeMode', values: ['Head', 'PerChar'] };
+export const AUX_CODE: EngineOption = { key: 'AuxCode', values: ['Off', 'Ziranma', 'Imported'] };
+export const AUX_IMPORTED = 'Imported';
 
 export const MODEL_LEVELS: string[][] = [['Low', '低档：只按词频和搭配，最省电'], ['Medium', '中档：每次按键按整句通顺程度重排'],
   ['High', '高档：拿不准时用大模型复核，最准']];
 export const READING_STYLES: string[][] = [['Off', '关闭'], ['Pinyin', '拼音'], ['Zhuyin', '注音符号']];
 export const STROKE_SINGLE_COUNTS: string[][] = [['0', '关'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']];
 export const STROKE_MODES: string[][] = [['Head', '首字笔顺'], ['PerChar', '逐字（每字一笔）']];
+export const AUX_CODES: string[][] = [['Off', '关'], ['Ziranma', '自然码'], ['Imported', '导入的码表']];
 
 export const STROKE_ORDER: EngineOption = { key: 'Stroke/OrderPolicy', values: ['Freq', 'Fast', 'No'] };
 export const STROKE_OFFERS: EngineOption = { key: 'Stroke/OfferWords', values: ON_FIRST };
@@ -179,7 +182,7 @@ export const PAGE_SIZE: EngineOption = { key: 'PageSize', values: ['7', '3', '4'
 
 export const ENGINE_OPTIONS: EngineOption[] = [ENGLISH_SUGGEST, ENGLISH_AUTO_SPACE, SHUANGPIN_SCHEME, SHUANGPIN_KEYS_SHOWN, WUBI_VERSION, STROKE_ORDER,
   STROKE_OFFERS, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
-  CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, PAGE_SIZE]
+  CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, AUX_CODE, PAGE_SIZE]
   .concat(...TABLE_SETTINGS.map((t: TableSettings) => t.options()));
 
 // where the app keeps an engine option

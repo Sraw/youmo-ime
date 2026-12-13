@@ -1030,3 +1030,20 @@
 - **前提**：B0，鸿蒙；另外在设置 → 通用输入 · 中文输入法里打开 **符号候选**（默认关）。
 - **操作**：同 PY-311。
 - **预期**：同 PY-311。
+
+## 辅助码
+
+### PY-340 [P1] 自然码辅助码：zhen 点 形 打 j v，「镇」第一；⌫ 先删字母再退出
+- **前提**：B0；**通用输入 → 拼音 → 辅助码** 选「自然码」。
+- **操作**：打 zhen，看候选栏 ⌄ 左边；点 **形**；打 j；再打 v；按 ⌫ 三下；再点 **形**、打 j、按空格。
+- **预期**：打 zhen 后 ⌄ 左边有 **形**（没开辅助码时没有）。点了 形 它点亮，编码行 `zhen ·`，候选上方小字是每个字的码（「镇」上 `jv`）。打 j 只留第一个字码头是 j 的（「镇」「针」在，「真」uj、「侦」rv 没了），编码行 `zhen ·j`；打 v 后「镇」第一，`zhen ·jv`。⌫ 一下回到 `zhen ·j`，两下 `zhen ·`（候选回到原样，形 还亮），三下 形 熄了、编码行 `zhen`，拼音还在。最后空格上屏的是 j 留下的第一个（「镇」或「针」），不是原来的首选「真」。
+- **JVM**：`FilterBarUatTest.theAuxCodeButtonIsShownAndLitAsTheEngineSaysAndATapIsTheHostsKey`（形 照引擎的回答出现、点亮，点了发 `FILTER_AUX`）。
+- **Rust**：`typist` 的 `an_aux_code_keeps_the_candidates_whose_first_character_fits_and_space_picks_the_first_kept`（fixture 数据，cargo test）；码表的读法 `stroke::aux_code`，筛法 `stroke::filter` 的 aux 测试。
+- **设备**：脚本。
+
+### PY-341 [P2] 九键、乱序17 没有 形；18 键上键上哪个字母都算
+- **前提**：B0；辅助码选「自然码」。
+- **操作**：拼音 **键盘** 选九键，打 9436（zhen），看 ⌄ 左边；换 18 键打 zhen，点 **形**，点 18 键上 j 所在的键（jk）。
+- **预期**：九键上没有 **形**。18 键上有；点 jk 那个键，候选里留下第一个字码头是 j 或 k 的，编码行 `zhen ·j`（显示键上第一个字母）。双拼选乱序17 时也没有 **形**。
+- **Rust**：`a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none`（九键）、`an_aux_code_typed_on_the_18_keys_takes_any_letter_of_a_key`（18 键上打拼音和辅码，xc 的 c、bn 的 b 都算）、`aux_codes_are_typed_on_the_26_14_and_18_keys_but_not_the_nine_nor_luan17`、`an_aux_codes_letters_are_a_key_s_own_or_a_grouped_keys_all`（cargo test）。
+- **设备**：脚本（九键、18 键）。

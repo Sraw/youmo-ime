@@ -1,17 +1,22 @@
 // The settings a test build has, under Android's names and defaults (docs/settings.md); the keyboard reads them at
 // the next field it opens on.
 import { common } from '@kit.AbilityKit';
+import { taskpool } from '@kit.ArkTS';
 import { preferences } from '@kit.ArkData';
 import { ALWAYS_HANDLE, FLOATING_HANDLE } from '../common/StyleSettings';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { autoModelLevel, boardFallback, Engine, nearestLevel, RareChars, readLayout } from 'libyoumo_ohos.so';
+import {
+  AuxImport, auxCodeImport, auxCodeImported, autoModelLevel, boardFallback, Engine, nearestLevel, RareChars, readLayout
+} from 'libyoumo_ohos.so';
+import { fileIo, picker } from '@kit.CoreFileKit';
+import { readWhole } from '../common/Files';
 import { rareCharsOf, withEngine } from '../common/AppEngine';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { APP_IMPORTS } from '../common/PackImports';
 import { keyboardOf, keyboardsOf } from '../common/KeyboardChoices';
 import { afterScheme, CUSTOM, keyboardPuts, LayoutEntry, layoutsIn, LayoutWrite } from '../common/Layouts';
 import {
-  ABBREVIATIONS, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
+  ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_MODES, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
   CLIPBOARD_PAGE, EngineOption, ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
@@ -50,6 +55,20 @@ let hasWubi98: boolean | undefined = undefined;
 // PackImports.packs when it was asked
 let wubi98Pack: number = 0;
 
+// the engine's own bound too: past it the file is no table
+const AUX_MAX_FILE = 8 * 1024 * 1024;
+
+// a table is up to 8 MB parsed (and on import sorted and synced to disk): not on the UI thread
+@Concurrent
+function auxCountTask(dir: string): number {
+  return auxCodeImported(dir);
+}
+
+@Concurrent
+function auxImportTask(dir: string, bytes: Uint8Array): AuxImport {
+  return auxCodeImport(dir, bytes);
+}
+
 @Entry
 @ComponentV2
 struct SettingsPage {
@@ -61,6 +80,10 @@ struct SettingsPage {
   @Local rare: string = '';
   private rareCounted: string | undefined = undefined;
   @Local fuzzyOpen: boolean = false;
+  // 辅助码's imported table: how many characters
+  @Local auxChars: number = 0;
+  // a count begun before an import lands may read the old table and finish after it: only the latest is kept
+  private auxSeq: number = 0;
   // whether the text pack has 98's tables
   @Local wubi98: boolean = false;
   @Local refused: number = 0;
@@ -72,6 +95,58 @@ struct SettingsPage {
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
     this.s = this.store.read();
+  }
+
+  // the data directory is found after the ability starts: a page shown before that counts at its next showing
+  private countAux(): void {
+    const dir = this.store?.foundPath('engine');
+    if (dir === undefined) {
+      return;
+    }
+    const seq = ++this.auxSeq;
+    taskpool.execute(auxCountTask, dir).then((n: Object) => {
+      if (seq === this.auxSeq) {
+        this.auxChars = n as number;
+      }
+    }).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'aux codes: %{public}s', e.message));
+  }
+
+  private auxSaid(): string {
+    return this.auxChars === 0 ? '还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的' : `已导入 ${this.auxChars} 个字；再导入一个文件就替换`;
+  }
+
+  private async importAuxCode(): Promise<void> {
+    const toast = (message: string): void => this.getUIContext().getPromptAction().showToast({ message: message });
+    const dir = this.store?.foundPath('engine');
+    if (dir === undefined) {
+      toast('没有导入：数据目录还没准备好，稍后再试');
+      return;
+    }
+    try {
+      const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      const uris = await new picker.DocumentViewPicker(context).select({ maxSelectNumber: 1 });
+      if (uris.length === 0) {
+        return;
+      }
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      let bytes: Uint8Array | undefined;
+      try {
+        bytes = readWhole(file.fd, AUX_MAX_FILE);
+      } finally {
+        fileIo.closeSync(file);
+      }
+      const done: AuxImport = bytes === undefined ?
+        { failure: 'too_large', chars: 0, codes: 0, skipped: 0 } : await taskpool.execute(auxImportTask, dir, bytes) as AuxImport;
+      if (done.failure === undefined || done.failure === null) {
+        this.auxSeq++;
+        this.auxChars = done.chars;
+      }
+      toast(done.failure === undefined || done.failure === null ? `导入了 ${done.chars} 个字（${done.codes} 个码），${done.skipped} 行读不懂跳过了` :
+        done.failure === 'too_large' ? '没有导入：文件太大' : done.failure === 'empty' ? '没有导入：没有一行是「字=码」' :
+          done.failure === 'not_text' ? '没有导入：不是 UTF-8 文本文件' : '没有导入：存不下');
+    } catch (e) {
+      toast(`没能导入：${(e as Error).message}`);
+    }
   }
 
   private uncounted(e?: Error): void {
@@ -121,6 +196,7 @@ struct SettingsPage {
         this.put(WORDS_ASKED, `${Date.now()}`);
       }
       this.countRare(this.s);
+      this.countAux();
       if (wubi98Pack !== APP_IMPORTS.packs) {
         wubi98Pack = APP_IMPORTS.packs;
         hasWubi98 = undefined;
@@ -735,9 +811,10 @@ struct SettingsPage {
             STROKE_PLAIN_KEYS, this.s.strokePlainKeys, true, false)
         }
 
-        if (this.s.drawing === DRAWS_STROKES) {
-          this.optionRow({ title: '首页至少几个单字', summary: '画笔画后，紧跟在第一个候选后面放几个单字' }, STROKE_SINGLES, STROKE_SINGLE_COUNTS,
-            optionIn(this.s.options, STROKE_SINGLES))
+        // 辅助码 puts lone characters after the first kept too
+        if (this.s.drawing === DRAWS_STROKES || AUX_CODE.values.slice(1).includes(optionIn(this.s.options, AUX_CODE))) {
+          this.optionRow({ title: '首页至少几个单字', summary: '画笔画或打辅助码后，紧跟在第一个候选后面放几个单字' }, STROKE_SINGLES,
+            STROKE_SINGLE_COUNTS, optionIn(this.s.options, STROKE_SINGLES))
         }
         // always shown: 展开候选's bar filters by strokes with no 笔画筛选 chosen
         this.optionRow({ title: '笔画筛选方式', summary: '画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔' }, STROKE_MODE, STROKE_MODES,
@@ -797,6 +874,20 @@ struct SettingsPage {
           CHAIZI, optionIn(this.s.options, CHAIZI))
         this.optionSwitch('简拼', '只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，双拼、九键、注音也一样', ABBREVIATIONS,
           optionIn(this.s.options, ABBREVIATIONS))
+        this.optionRow({
+          title: '辅助码',
+          summary: '打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键'
+        }, AUX_CODE, AUX_CODES, optionIn(this.s.options, AUX_CODE))
+        if (optionIn(this.s.options, AUX_CODE) === AUX_IMPORTED) {
+          Row() {
+            this.row({ title: '导入辅助码码表', summary: this.auxSaid() })
+            Text('导入').fontSize(14).fontColor('#0969DA')
+          }
+          .width('100%')
+          .padding({ top: 8, bottom: 8 })
+          .onClick(() => this.importAuxCode())
+          .id('settings-aux-import')
+        }
         Row() {
           this.row({ title: '模糊音', summary: this.fuzzySummary() })
           Text(this.fuzzyOpen ? '收起' : '选择').fontSize(14).fontColor('#0969DA')

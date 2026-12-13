@@ -88,10 +88,10 @@ fi
 if [ -n "${VOICE_CLIP:-}" ]; then
   cp "$VOICE_CLIP" entry/src/main/resources/rawfile/voice/clip.wav
 fi
-# what Android's APK holds rather than the text pack (the emoji, 拆字, character data, OpenCC), from the app's build
+# what Android's APK holds rather than the text pack (the emoji, 拆字, character data, OpenCC, 自然码辅助码), from the app's build
 rm -rf entry/src/main/resources/rawfile/engine
 mkdir -p entry/src/main/resources/rawfile/engine
-for d in emoji chaizi charinfo charlevels opencc; do
+for d in emoji chaizi charinfo charlevels opencc auxcode; do
   found="$(ls "$here"/../../app/build/generated/engine-$d/engine/*.data 2>/dev/null || true)"
   [ -n "$found" ] || { echo "no engine-$d data in app/build/generated: ./gradlew :app:assembleDebug makes it" >&2; exit 1; }
   cp $found entry/src/main/resources/rawfile/engine/

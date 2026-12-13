@@ -57,6 +57,7 @@ pub fn entry_cap(name: &str) -> u64 {
 
 /// a text file the engine or the host reads whole
 pub const TEXT_BYTES: u64 = 16 << 20;
+const AUX_BYTES: u64 = youmo_engine::stroke::aux_code::MOST_BYTES as u64;
 
 /// The most bytes the file `name` of an item of `kind` may have, and all the item's, for the item to be restored;
 /// past them it is skipped, the rest of the backup restored.
@@ -80,6 +81,8 @@ pub fn item_cap(kind: ItemKind, name: &str) -> (u64, u64) {
         | ItemKind::RareChars
         | ItemKind::VoiceWriting
         | ItemKind::FcitxConfig => (TEXT_BYTES, TEXT_BYTES),
+        // past what the engine reads a table restored would do nothing
+        ItemKind::AuxCode => (AUX_BYTES, AUX_BYTES),
         _ => (ENTRY_BYTES, TOTAL_BYTES),
     }
 }
@@ -99,6 +102,7 @@ mod tests {
         assert_eq!(entry_cap("clipboard/favorites.json"), 4 << 20);
         assert_eq!(entry_cap("words/learning.fxlb"), 64 << 20);
         assert_eq!(entry_cap("data/pinyin/dictionaries/a.txt"), 1 << 30);
+        assert_eq!(item_cap(ItemKind::AuxCode, "engine/auxcode.txt"), (8 << 20, 8 << 20));
         // the bytes the writer takes between two looks
         const { assert!(RATIO_SLACK_WRITTEN + (1 << 16) <= RATIO_SLACK) };
         assert!(fits(0, ROOM_MARGIN) && !fits(1, ROOM_MARGIN) && !fits(u64::MAX, u64::MAX));

@@ -12,6 +12,7 @@
 //! [`StrokeSession`] (笔画 as an input method), [`StrokeLookup`] (笔画查字 over pinyin's) and
 //! [`StrokeFilterSession`] (笔画筛选 over another's).
 
+pub mod aux_code;
 pub mod dump;
 mod filter;
 mod filter_session;
@@ -29,7 +30,7 @@ pub use filter::{
     CandidateSource, LOOK_AHEAD as FILTER_LOOK_AHEAD, SINGLES as FILTER_SINGLES, StrokeFilter, StrokeMode,
     StrokeStarts, TONES,
 };
-pub use filter_session::{FilterAct, StrokeFilterSession};
+pub use filter_session::{AUX_KEY, AuxSource, FilterAct, StrokeFilterSession};
 pub use finder::{Found, NoUser, StrokeFinder, StrokeUser};
 pub use index::StrokeIndex;
 pub use lookup::StrokeLookup;

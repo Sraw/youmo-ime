@@ -34,6 +34,13 @@ class RestoreTextsTest {
     }
 
     @Test
+    fun theAuxCodeTableIsReplacedByName() {
+        val restore = listOf(BackupRestore(BackupKind.AUX_CODE, 1, BackupHow.REPLACE))
+        val text = RestoreTexts.confirm(ctx, BackupPreview("ios", "0.7.3", 0, false, restore, emptyList()))
+        assertTrue(text, "会换成备份里的：辅助码码表。" in text)
+    }
+
+    @Test
     fun whatIsSkippedIsToldByNameNeverByContent() = assertEquals(
         "自定义短语：读不出来或不完整，没有恢复\n2 项设置：要更新的版本才认识 (a_key, b_key)",
         RestoreTexts.skipped(

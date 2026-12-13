@@ -1918,3 +1918,186 @@ fn a_tables_top_commits_the_first_lone_character_and_the_next_code_lists_all() {
         (first, alone.preedit, alone.candidates, false)
     );
 }
+
+// a pack with an aux code table giving `hao`'s second, third and fourth lone characters codes the first has not
+fn aux_pack(name: &str) -> (PathBuf, Vec<String>) {
+    let mut t = Typist::open(&pack(name), None, ZONE, NOW).unwrap();
+    let r = typed(&mut t, "hao");
+    let lone: Vec<String> = r.candidates.iter().filter(|c| c.chars().count() == 1).take(4).cloned().collect();
+    assert_eq!(lone.len(), 4, "{r:?}");
+    let table = format!("{}=zz\n{}=ab\n{}=ac\n{}=bc\n", lone[0], lone[1], lone[2], lone[3]);
+    let p = scratch(name).join("aux.youmopack");
+    let data = std::fs::read(fixture()).unwrap();
+    let files: [(&str, &[u8]); 3] =
+        [("manifest.json", b"{}"), ("engine/pinyin.data", &data), ("engine/auxcode.data", table.as_bytes())];
+    std::fs::write(&p, stored_zip(&files)).unwrap();
+    (p, lone)
+}
+
+fn filter(t: &mut Typist, act: FilterAct) -> Reply {
+    t.key(Key::Filter(act), true).unwrap()
+}
+
+// 辅助码 on pinyin: 形 offered while typing, letters typed into the code keep the first characters whose code fits,
+// backspace takes a letter then the code, space picks the filtered first
+#[test]
+fn an_aux_code_keeps_the_candidates_whose_first_character_fits_and_space_picks_the_first_kept() {
+    let (p, lone) = aux_pack("aux-code");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    let off = typed(&mut t, "hao");
+    assert!(!off.aux_code_offered && !off.aux_code_on, "the setting's off: {off:?}");
+    let all = off.candidates.clone();
+    t.reset().unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma")])).unwrap();
+    assert!(!t.key(Key::Filter(FilterAct::Aux), true).unwrap().aux_code_on, "nothing typed");
+    let typing = typed(&mut t, "hao");
+    assert!(typing.aux_code_offered && !typing.aux_code_on && typing.candidates == all, "{typing:?}");
+    let on = filter(&mut t, FilterAct::Aux);
+    assert!(on.aux_code_on && on.candidates == all && on.preedit == format!("{} ·", typing.preedit), "{on:?}");
+    // a lone character's codes drawn above it, as 拆字's readings
+    let at = on.candidates.iter().position(|c| *c == lone[1]).unwrap();
+    assert_eq!(on.readings[at], vec!["ab".to_string()], "{on:?}");
+    let a = t.key(Key::Char('a'), true).unwrap();
+    assert_eq!(
+        (a.candidates.clone(), a.preedit.clone()),
+        (vec![lone[1].clone(), lone[2].clone()], format!("{} ·a", typing.preedit))
+    );
+    let ac = t.key(Key::Char('c'), true).unwrap();
+    assert_eq!(ac.candidates, vec![lone[2].clone()]);
+    let past = t.key(Key::Char('d'), true).unwrap();
+    assert_eq!((past.candidates, past.preedit), (ac.candidates.clone(), ac.preedit.clone()), "past the longest code");
+    t.key(Key::Backspace, true).unwrap();
+    t.key(Key::Backspace, true).unwrap();
+    let begun = t.key(Key::Backspace, true).unwrap();
+    assert!(!begun.aux_code_on && begun.preedit == typing.preedit && begun.candidates == all, "{begun:?}");
+    filter(&mut t, FilterAct::Aux);
+    t.key(Key::Char('b'), true).unwrap();
+    let picked = t.key(Key::Space, true).unwrap();
+    assert_eq!((picked.commit.as_str(), picked.aux_code_on), (lone[3].as_str(), false));
+    let next = typed(&mut t, "hao");
+    assert!(next.aux_code_offered && !next.aux_code_on, "{next:?}");
+}
+
+// 18 键: pinyin and the aux code typed by the grouped keys' codes, a key's every letter fitting its place
+#[test]
+fn an_aux_code_typed_on_the_18_keys_takes_any_letter_of_a_key() {
+    let (p, lone) = aux_pack("aux-keys18");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma")])).unwrap();
+    // the platforms' 18 keys, a key's index after PINYIN_18's first, as nine_key's digits
+    let g18 = youmo_engine::pinyin::NineKeyLetters::g18();
+    use youmo_engine::runtime::keyboard::{G18_FIRST, PINYIN_18};
+    let code =
+        |letter: char| char::from_u32((PINYIN_18.0 + i32::from(g18.key(letter as u16)) - G18_FIRST) as u32).unwrap();
+    let key = |t: &mut Typist, letter: char| t.key(Key::Char(code(letter)), true).unwrap();
+    let mut typing = Reply::default();
+    for c in "hao".chars() {
+        typing = key(&mut t, c);
+    }
+    assert!(typing.aux_code_offered && typing.candidates.contains(&lone[1]), "{typing:?}");
+    assert!(filter(&mut t, FilterAct::Aux).aux_code_on);
+    key(&mut t, 'a');
+    // xc's c: lone[2]'s ac fits, lone[1]'s ab does not
+    let xc = key(&mut t, 'c');
+    assert_eq!(xc.candidates, vec![lone[2].clone()], "{xc:?}");
+    assert!(xc.preedit.ends_with(" ·ax"), "a key shown by its first letter: {xc:?}");
+    t.key(Key::Backspace, true).unwrap();
+    // bn's b: lone[1]'s ab
+    let bn = key(&mut t, 'n');
+    assert_eq!(bn.candidates, vec![lone[1].clone()], "{bn:?}");
+    let picked = t.key(Key::Space, true).unwrap();
+    assert_eq!(picked.commit, lone[1]);
+}
+
+// `` ` `` as 形 while typing, as itself (ending the input) otherwise; 形 again drops the code; 乱序17 and the nine keys
+// have none
+#[test]
+fn a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none() {
+    let (p, lone) = aux_pack("aux-grave");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma")])).unwrap();
+    let typing = typed(&mut t, "hao");
+    assert!(t.key(Key::Char('`'), true).unwrap().aux_code_on);
+    let a = t.key(Key::Char('a'), true).unwrap();
+    assert_eq!(a.candidates, vec![lone[1].clone(), lone[2].clone()]);
+    let out = t.key(Key::Char('`'), true).unwrap();
+    assert!(!out.aux_code_on && out.candidates == typing.candidates && out.preedit == typing.preedit, "{out:?}");
+    t.reset().unwrap();
+    // nothing typed: the punctuation's own choice, as before
+    let plain = t.key(Key::Char('`'), true).unwrap();
+    assert!(!plain.aux_code_on && plain.candidates.first().map(String::as_str) == Some("`"), "{plain:?}");
+    t.reset().unwrap();
+    t.set_nine(true).unwrap();
+    t.key(Key::Char(nine_key(4).unwrap()), true).unwrap();
+    assert!(!t.key(Key::Char(nine_key(2).unwrap()), true).unwrap().aux_code_offered, "the nine keys");
+}
+
+// a code that keeps nothing holds space and punctuation rather than commit what it turned away; the expanded list shows the codes; the
+// long press's menu keeps a code begun
+#[test]
+fn an_aux_code_keeping_nothing_holds_space_the_whole_list_shows_codes_and_the_menu_keeps_the_code() {
+    let (p, lone) = aux_pack("aux-none");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma")])).unwrap();
+    let typing = typed(&mut t, "hao");
+    filter(&mut t, FilterAct::Aux);
+    let a = t.key(Key::Char('a'), true).unwrap();
+    let (list, readings) = t.candidates_read(0, 10).unwrap();
+    assert_eq!((list, readings), (a.candidates.clone(), vec![vec!["ab".to_string()], vec!["ac".to_string()]]));
+    t.key(Key::Backspace, true).unwrap();
+    let none = t.key(Key::Char('q'), true).unwrap();
+    assert!(none.candidates.is_empty() && none.aux_code_on, "{none:?}");
+    for k in [Key::Space, Key::Char(',')] {
+        let held = t.key(k, true).unwrap();
+        assert!(held.commit.is_empty() && held.aux_code_on && held.preedit == none.preedit, "{held:?}");
+    }
+    t.key(Key::Backspace, true).unwrap();
+    let actions = t.host.candidate_actions(t.time(), 0).unwrap();
+    assert!(!actions.is_empty(), "{lone:?}");
+    t.host.trigger_candidate_action(t.time(), 0, actions[0].id, typing.candidates[0].clone()).unwrap();
+    let kept = t.key(Key::Char('a'), true).unwrap();
+    assert!(kept.aux_code_on && kept.preedit == a.preedit, "{kept:?}");
+}
+
+// 候选词注音 on: a typed aux code's codes are drawn above in its place, as they are, not read as pinyin
+#[test]
+fn with_candidate_readings_on_the_aux_codes_are_drawn_above_as_they_are() {
+    let (p, lone) = aux_pack("aux-reading");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    for style in ["Pinyin", "Zhuyin"] {
+        t.reset().unwrap();
+        t.set_options("HIGH", &options(&[("AuxCode", "Ziranma"), ("CandidateReading", style)])).unwrap();
+        typed(&mut t, "hao");
+        filter(&mut t, FilterAct::Aux);
+        let a = t.key(Key::Char('a'), true).unwrap();
+        assert_eq!(a.candidates, vec![lone[1].clone(), lone[2].clone()], "{style}");
+        assert_eq!(a.readings, vec![vec!["ab".to_string()], vec!["ac".to_string()]], "{style}: {a:?}");
+    }
+}
+
+// no user directory yet (before the first unlock): no imported table and no 形, the rest typed as ever; the
+// platforms open the engine anew once the directory can be written, and its sessions read the table then
+#[test]
+fn with_no_user_directory_an_imported_table_offers_no_aux_code() {
+    let (p, _) = aux_pack("aux-no-dir");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Imported")])).unwrap();
+    let r = typed(&mut t, "hao");
+    assert!(!r.aux_code_offered && !r.candidates.is_empty(), "{r:?}");
+    assert!(!filter(&mut t, FilterAct::Aux).aux_code_on);
+}
+
+// an imported table in the user directory, read again once it changed
+#[test]
+fn an_imported_table_is_read_from_the_user_directory_as_an_input_starts() {
+    let (p, lone) = aux_pack("aux-imported");
+    let dir = scratch("aux-imported-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Imported")])).unwrap();
+    assert!(!typed(&mut t, "hao").aux_code_offered, "none imported");
+    t.reset().unwrap();
+    youmo_engine::stroke::aux_code::import_into(&dir, format!("{}=qq\n", lone[2]).as_bytes()).unwrap();
+    assert!(typed(&mut t, "hao").aux_code_offered);
+    filter(&mut t, FilterAct::Aux);
+    assert_eq!(t.key(Key::Char('q'), true).unwrap().candidates, vec![lone[2].clone()]);
+}

@@ -30,6 +30,8 @@ pub mod addresses;
 mod addresses_door;
 #[cfg(target_env = "ohos")]
 mod aside_door;
+#[cfg(target_env = "ohos")]
+mod aux_code_door;
 #[path = "../../backup/door/door.rs"]
 pub mod backup;
 #[cfg(target_env = "ohos")]

@@ -291,6 +291,22 @@ class InputMethodSettingsScreenTest {
         }
     }
 
+    @Test
+    fun theAuxCodeImportShowsForAnImportedTableAndItsLoneCharactersRowWhileOneIsUsed() {
+        val page = create(InputMethodSettings.SHARED, mutableMapOf(EngineSettings.AUX_CODE to EngineSettings.AUX_OFF, EngineSettings.STROKE_SINGLES to "2"))
+        val aux = page.findPreference<ListPreference>(EngineSettings.AUX_CODE)!!
+        val import = page.findPreference<Preference>(AUX_CODE_IMPORT)!!
+        val singles = page.findPreference<ListPreference>(EngineSettings.STROKE_SINGLES)!!
+        assertEquals(listOf(EngineSettings.AUX_OFF, EngineSettings.AUX_ZIRANMA, EngineSettings.AUX_IMPORTED), aux.entryValues.map { it.toString() })
+        assertFalse(import.isVisible || singles.isVisible)
+        assertTrue(aux.callChangeListener(EngineSettings.AUX_ZIRANMA))
+        assertFalse(import.isVisible)
+        assertTrue(singles.isVisible)
+        assertTrue(aux.callChangeListener(EngineSettings.AUX_IMPORTED))
+        assertTrue(import.isVisible && singles.isVisible)
+        assertEquals(placeholder(R.string.aux_code_import_none), import.summary?.toString())
+    }
+
     // a dialog message would leave the list's dialog with no choices in it
     @Test
     fun anExplanationIsUnderTheValueNotInTheDialog() {

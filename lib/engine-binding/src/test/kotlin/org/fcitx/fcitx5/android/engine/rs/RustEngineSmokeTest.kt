@@ -190,7 +190,7 @@ class RustEngineSmokeTest {
             latinWords = s.latinWords, abbreviations = s.abbreviations, tables = emptyMap(), nineKeys = RsNineKeys.Named("standard"),
             ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
             candidateReading = s.candidateReading.name,
-            strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, wubi98 = s.wubi98,
+            strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, auxCode = s.auxCode, wubi98 = s.wubi98,
         )
     }
 }

@@ -4,7 +4,7 @@ keyboard is uat/tools/emu-keyboard.sh's uinput one (B0-实体 plugs it in; the s
 import re
 import time
 
-from uat import (PKG, Blocked, Fail, add_im, case, check, choose, gear, grouped_keys, has_keyboard_code,
+from uat import (PKG, Blocked, Fail, add_im, case, check, choose, gear, grouped_keys, has_keyboard_code, home,
                  pinyin_keyboard, shuangpin_keyboard)
 
 MANUAL_NO_CURSOR = ("manual:要一个不告诉输入法光标位置的应用（终端、游戏、自绘编辑器）；模拟器上没有，"
@@ -793,3 +793,25 @@ case("HK-60", platforms="harmony", needs="manual:鸿蒙实体键盘的小键盘�
 def _hm_middle(node):
     x1, y1, x2, y2 = hm_box(node)
     return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+@case("HK-70", base="B0-实体", mutates=True)
+def hk70(d):
+    """` is 形 while pinyin is typed, its punctuation choice otherwise"""
+    home(d, "通用输入")
+    choose(d, "辅助码", "自然码")
+    d.open_page("text")
+    key(d, "GRAVE")
+    # the punctuation's choices are drawn unnumbered: the floating window's texts
+    plain = [n.text for n in floating(d.screen()) if n.text]
+    key(d, "ESC")
+    typ(d, "zhen")
+    key(d, "GRAVE")
+    p0 = fpre(d.screen())
+    typ(d, "jv")
+    c = fcands(d.screen())
+    key(d, "GRAVE")
+    p1 = fpre(d.screen())
+    check("·" in plain and any(t.startswith("` ") for t in plain), f"没打字时按 ` 浮窗 {plain[:4]}")
+    check(p0.endswith("·") and c[:1] == ["镇"] and p1 == "zhen", f"编码行「{p0}」→「{p1}」，jv 候选 {c[:4]}")
+    return f"` {plain[:3]}；`jv {c[:3]}"

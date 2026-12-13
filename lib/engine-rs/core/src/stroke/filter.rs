@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use super::aux_code::AuxTable;
 use super::unicode::{is_ideographic, is_letter_or_digit};
 use super::{Mainland, Strokes};
 use crate::reading::{ReadingTable, ToneMark, WordReading};
 use std::collections::HashSet;
+use std::rc::Rc;
 
 /// The candidates of the input method 笔画筛选 filters, as its session lists them now.
 pub trait CandidateSource {
@@ -54,6 +56,8 @@ impl StrokeMode {
 /// The tones 展开候选's bar filters by, ˉ ˊ ˇ ˋ: no neutral one.
 pub const TONES: std::ops::RangeInclusive<i32> = 1..=4;
 const TONES_SHOWN: [char; 4] = ['ˉ', 'ˊ', 'ˇ', 'ˋ'];
+/// Before the aux code typed, after what else is chosen.
+pub const AUX_SHOWN: char = '·';
 
 // what was chosen, in turn, so backspace takes back the last
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -90,6 +94,10 @@ pub struct StrokeFilter<'s, 'a> {
     tones: Vec<i32>,
     singles_only: bool,
     chosen: Vec<Chosen>,
+    // 辅助码: the table, whether its code is being typed, and each place's letters (a grouped key's all)
+    aux: Option<Rc<AuxTable>>,
+    aux_on: bool,
+    aux_typed: Vec<Vec<u16>>,
     // each kept: its place in the source's list, and its text; [short]'s come after all of [kept]
     kept: Vec<(usize, Vec<u16>)>,
     short: Vec<(usize, Vec<u16>)>,
@@ -129,6 +137,9 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             tones: Vec::new(),
             singles_only: false,
             chosen: Vec::new(),
+            aux: None,
+            aux_on: false,
+            aux_typed: Vec::new(),
             kept: Vec::new(),
             short: Vec::new(),
             scanned: 0,
@@ -152,7 +163,66 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     }
 
     pub fn filtering(&self) -> bool {
-        !self.drawn.is_empty() || !self.tones.is_empty() || self.singles_only
+        !self.drawn.is_empty() || !self.tones.is_empty() || self.singles_only || !self.aux_typed.is_empty()
+    }
+
+    /// The aux code's table, None for none: a table gone ends the code being typed.
+    pub fn set_aux_table(&mut self, table: Option<Rc<AuxTable>>) {
+        if table.is_none() && self.aux_on {
+            self.aux_off();
+        }
+        self.aux = table;
+    }
+
+    pub fn aux_table(&self) -> Option<&Rc<AuxTable>> {
+        self.aux.as_ref()
+    }
+
+    /// Whether an aux code is being typed (after 形).
+    pub fn aux_on(&self) -> bool {
+        self.aux_on
+    }
+
+    /// Whether a letter of an aux code has been typed.
+    pub fn aux_typed(&self) -> bool {
+        !self.aux_typed.is_empty()
+    }
+
+    /// 形: into the aux code, or out of it with its letters dropped; nothing without a table.
+    pub fn toggle_aux(&mut self) {
+        if self.aux_on {
+            self.aux_off();
+        } else if self.aux.is_some() {
+            self.aux_on = true;
+        }
+    }
+
+    /// Out of the aux code, its letters dropped.
+    pub fn aux_off(&mut self) {
+        self.aux_on = false;
+        if !self.aux_typed.is_empty() {
+            self.aux_typed.clear();
+            self.clear_kept();
+        }
+    }
+
+    /// The next place of the aux code, any of [keys]: whether it was taken, none past the table's longest code.
+    pub fn aux_letter(&mut self, keys: Vec<u16>) -> bool {
+        let longest = self.aux.as_ref().map_or(0, |t| t.longest());
+        if !self.aux_on || self.aux_typed.len() >= longest {
+            return false;
+        }
+        self.aux_typed.push(keys);
+        self.clear_kept();
+        true
+    }
+
+    /// The aux code's hint for [text]: its first character's codes, from 形 on (before a letter too); empty where it has none.
+    pub fn aux_hint(&self, text: &[u16]) -> String {
+        match (&self.aux, self.aux_on, text.is_empty()) {
+            (Some(t), true, false) => t.hint(code_point_at(text, 0) as u32),
+            _ => String::new(),
+        }
     }
 
     /// Whether it has strokes' data to filter by.
@@ -190,13 +260,21 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         self.singles_only
     }
 
-    /// Whether a stroke or tone is chosen, which backspace would take back.
+    /// Whether a stroke or tone is chosen, or an aux code is being typed, which backspace would take back.
     pub fn chose(&self) -> bool {
-        !self.chosen.is_empty()
+        !self.chosen.is_empty() || self.aux_on
     }
 
-    /// Backspace: the last stroke or tone taken back.
+    /// Backspace: the aux code's last letter, the aux code itself once it has none, else the last stroke or tone.
     pub fn erase(&mut self) {
+        if self.aux_on {
+            if self.aux_typed.pop().is_some() {
+                self.clear_kept();
+            } else {
+                self.aux_on = false;
+            }
+            return;
+        }
         match self.chosen.pop() {
             Some(Chosen::Tone) => {
                 self.tones.pop();
@@ -208,18 +286,33 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         self.clear_kept();
     }
 
-    /// The strokes and tones dropped (`end`); lone characters only stays as it is.
+    /// The strokes, tones and aux code dropped (`end`); lone characters only stays as it is.
     pub fn end(&mut self) {
+        self.aux_on = false;
+        self.aux_typed.clear();
+        self.clear_chosen();
+    }
+
+    /// The bar's ×: the strokes and tones dropped, the aux code kept (it has its own way out).
+    pub fn clear_chosen(&mut self) {
         self.drawn.clear();
         self.tones.clear();
         self.chosen.clear();
         self.clear_kept();
     }
 
-    /// How the strokes and tones chosen are shown after what is typed, empty for none.
+    /// How the strokes, tones and aux code chosen are shown after what is typed, empty for none; a grouped key's
+    /// place by its first letter.
     pub fn shown(&self) -> String {
         let mut out = Strokes::shown(&self.drawn);
         out.extend(self.tones.iter().map(|&t| TONES_SHOWN[(t - 1) as usize]));
+        if self.aux_on {
+            if !out.is_empty() {
+                out.push(' ');
+            }
+            out.push(AUX_SHOWN);
+            out.extend(self.aux_typed.iter().filter_map(|k| k.first().and_then(|&c| char::from_u32(u32::from(c)))));
+        }
         out
     }
 
@@ -379,6 +472,9 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             return None;
         }
         if !self.tones.is_empty() && !self.tones_fit(&chars, source.reading_of(at)?) {
+            return None;
+        }
+        if !self.aux_typed.is_empty() && !self.aux.as_ref().is_some_and(|t| t.fits(chars[0] as u32, &self.aux_typed)) {
             return None;
         }
         Some(if chars.len() < self.per_char() { Tier::Short } else { Tier::Whole })

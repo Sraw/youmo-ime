@@ -100,6 +100,8 @@ pub const FILTER_SINGLES_ON: i32 = 0xF012C;
 pub const FILTER_SINGLES_OFF: i32 = 0xF012D;
 /// 展开候选's bar's ×: the strokes and tones dropped.
 pub const FILTER_CLEAR: i32 = 0xF012E;
+/// The candidate bar's 形: into an aux code (辅助码), or out of it.
+pub const FILTER_AUX: i32 = 0xF012F;
 /// `NINE_DIGITS`: English's nine keys.
 pub const NINE_DIGITS: Codes = Codes(0xF0040, 0xF0040 + 2 * DIGITS);
 /// `NINE_LETTERS`: a letter a nine key's long press pins into English's word.
@@ -184,6 +186,7 @@ pub fn filter_key(act: FilterAct) -> i32 {
         FilterAct::Singles(true) => FILTER_SINGLES_ON,
         FilterAct::Singles(false) => FILTER_SINGLES_OFF,
         FilterAct::Clear => FILTER_CLEAR,
+        FilterAct::Aux => FILTER_AUX,
     }
 }
 
@@ -195,6 +198,7 @@ pub fn filter_act(c: i32) -> Option<FilterAct> {
         FILTER_SINGLES_ON => FilterAct::Singles(true),
         FILTER_SINGLES_OFF => FilterAct::Singles(false),
         FILTER_CLEAR => FilterAct::Clear,
+        FILTER_AUX => FilterAct::Aux,
         _ => return None,
     })
 }

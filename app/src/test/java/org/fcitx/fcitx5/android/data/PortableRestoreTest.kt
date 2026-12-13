@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.data
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.backupZip
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.core.rawPrefs
@@ -157,6 +158,43 @@ class PortableRestoreTest {
         assertTrue(importedUserDataMarker(FcitxApplication.getInstance()).exists())
         assertFalse(undo(phone).stillPending)
         assertEquals(before, tree(root))
+    }
+
+    @Test
+    @Uat("ST-371")
+    fun theAuxCodeTableGoesOnceAsItsOwnItemAndABackupWithoutOneLeavesThePhones() {
+        val (old, android) = androids()
+        old.engine.put("auxcode.txt", "啊=kk\n")
+        old.engine.put("auxcode.txt.7.0.part", "half an import")
+        assertTrue(PortableBackup.picked(old, copied = false).none { it.first.startsWith("engine/auxcode.txt") })
+        val phone = inUse()
+        val table = File(phone.engine, "auxcode.txt")
+        phone.engine.put("auxcode.txt", "啊=aa\n")
+        val read = UserDataManager.read(written(old, android = android).inputStream(), phone)
+        assertTrue(read.preview.androidSame)
+        assertTrue(read.preview.restore.any { it.kind == BackupKind.AUX_CODE })
+        read.restore()
+        assertEquals("啊=kk\n", table.readText())
+        assertFalse(undo(phone).stillPending)
+        assertEquals("啊=aa\n", table.readText())
+
+        File(old.engine, "auxcode.txt").delete()
+        UserDataManager.read(written(old, android = android).inputStream(), phone).restore()
+        assertEquals("啊=aa\n", table.readText())
+    }
+
+    @Test
+    @Uat("ST-371")
+    fun undoingARestoredAuxCodeTableOntoAPhoneWithoutOneDeletesIt() {
+        val (old, android) = androids()
+        old.engine.put("auxcode.txt", "啊=kk\n")
+        val phone = inUse()
+        val table = File(phone.engine, "auxcode.txt")
+        assertFalse(table.exists())
+        UserDataManager.read(written(old, android = android).inputStream(), phone).restore()
+        assertEquals("啊=kk\n", table.readText())
+        assertFalse(undo(phone).stillPending)
+        assertFalse(table.exists())
     }
 
     // 17 MB: past what a restore takes

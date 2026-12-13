@@ -4,11 +4,20 @@
 //! `StrokeFilter` as a session: 笔画筛选 over another input method's session.
 
 use super::Strokes;
+use super::aux_code::AuxTable;
 use super::filter::{CandidateSource, StrokeFilter, TONES};
 use crate::learn::Commit;
+use crate::pinyin::NineKeyLetters;
 use crate::reading::WordReading;
 use crate::session::{Action, BlockScope, Choice, HandedBack, Offers, Pager, Session, Snapshot, Why};
 use crate::text::{Text, u16s};
+use std::rc::Rc;
+
+/// The hardware key that starts and ends an aux code, as 形 does.
+pub const AUX_KEY: u16 = b'`' as u16;
+
+/// Where an aux code's table comes from, asked as each input starts: None for none (no scheme, or not read).
+pub type AuxSource<'s> = Box<dyn FnMut() -> Option<Rc<AuxTable>> + 's>;
 
 /// `StrokeFilter.SEPARATOR`: between the session's preedit and the strokes drawn.
 pub const SEPARATOR: u16 = b' ' as u16;
@@ -21,6 +30,8 @@ pub enum FilterAct {
     Tone(i32),
     Singles(bool),
     Clear,
+    /// 形: into the aux code, or out of it.
+    Aux,
 }
 
 /// `StrokeFilter`, the session: while [session] shows something typed, each stroke drawn ([Action::Stroke]) keeps
@@ -37,6 +48,7 @@ pub struct StrokeFilterSession<'s, 'a, S: Session> {
     // what [session] showed last: what is filtered, and shown again as the last stroke goes
     under: Option<Snapshot>,
     pager: Pager,
+    aux_source: Option<AuxSource<'s>>,
 }
 
 // [session]'s candidates as the list asks for them, each kept by its place
@@ -82,7 +94,14 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             choices: Vec::new(),
             under: None,
             pager: Pager::new(page_size as i32),
+            aux_source: None,
         }
+    }
+
+    /// 辅助码 over this input method's candidates, its table from [source].
+    pub fn with_aux(mut self, source: AuxSource<'s>) -> Self {
+        self.aux_source = Some(source);
+        self
     }
 
     /// [Action::Stroke] left to the session: only [FilterAct::Stroke] filters by strokes.
@@ -104,14 +123,52 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             FilterAct::Stroke(c) if Strokes::KEYS.contains(&c) => f.stroke(c),
             FilterAct::Tone(t) if TONES.contains(&t) => f.tone(t),
             FilterAct::Singles(on) => f.set_singles_only(on),
-            FilterAct::Clear => f.end(),
+            FilterAct::Clear => f.clear_chosen(),
+            FilterAct::Aux => f.toggle_aux(),
             _ => return self.unchanged(),
         }
+        self.again()
+    }
+
+    // the list as the filter has it now, from its first page
+    fn again(&mut self) -> Snapshot {
         if self.filtering() {
             return self.refilter(false);
         }
-        self.end();
+        self.pager.reset();
         self.unchanged()
+    }
+
+    /// Whether an aux code is being typed.
+    pub fn aux_on(&self) -> bool {
+        self.filter.as_ref().is_some_and(StrokeFilter::aux_on)
+    }
+
+    // 形 would start an aux code: something typed, and a table to read it by
+    fn aux_offered(&self) -> bool {
+        self.under.as_ref().is_some_and(typing) && self.filter.as_ref().is_some_and(|f| f.aux_table().is_some())
+    }
+
+    // an aux code's letters: a–z (a capital as its small one), a grouped key's all; None for any other key
+    fn aux_keys(c: u16) -> Option<Vec<u16>> {
+        match c {
+            _ if (b'a' as u16..=b'z' as u16).contains(&c) => Some(vec![c]),
+            _ if (b'A' as u16..=b'Z' as u16).contains(&c) => Some(vec![c + 32]),
+            _ => [NineKeyLetters::g14(), NineKeyLetters::g18()]
+                .into_iter()
+                .find(|k| k.is_code(c))
+                .map(|k| k.letters(c).to_vec()),
+        }
+    }
+
+    // a key while the aux code is typed: a letter goes into it (none past its longest, the key taken all the same)
+    fn aux_key(&mut self, c: u16) -> Option<Snapshot> {
+        let keys = Self::aux_keys(c)?;
+        let f = self.filter.as_mut()?;
+        if !f.aux_letter(keys) {
+            return Some(if self.filtering() { self.snapshot() } else { self.unchanged() });
+        }
+        Some(self.again())
     }
 
     /// Whether only lone characters are listed now.
@@ -139,13 +196,18 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
     fn shown(&mut self, s: Snapshot) -> Snapshot {
         // lone characters only lasts as long as the input: what is typed next starts with every candidate, after a
         // commit too (a table's 顶字 commits and types on in one snapshot)
-        if (!typing(&s) || !s.commit.is_empty())
-            && let Some(f) = self.filter.as_mut()
-        {
+        let ended = !typing(&s) || !s.commit.is_empty();
+        if ended && let Some(f) = self.filter.as_mut() {
             f.set_singles_only(false);
+            f.aux_off();
+        }
+        // the imported table read again as an input starts, where it changed
+        let starts = typing(&s) && (ended || !self.under.as_ref().is_some_and(typing));
+        if starts && let (Some(source), Some(f)) = (self.aux_source.as_mut(), self.filter.as_mut()) {
+            f.set_aux_table(source());
         }
         self.under = Some(s.clone());
-        s
+        self.decorated(s)
     }
 
     // [s] as the filter lists it while lone characters only stays on, what [s] wrote kept
@@ -175,11 +237,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         if let Some(f) = self.filter.as_mut() {
             f.erase();
         }
-        if self.filtering() {
-            return self.refilter(false);
-        }
-        self.end();
-        self.unchanged()
+        self.again()
     }
 
     fn passed(&mut self, action: &Action) -> Snapshot {
@@ -192,6 +250,10 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
     // leaves the rest typed and the key unsent
     fn left(&mut self, key: &Action) -> Snapshot {
         if !self.has(0) {
+            // an aux code that kept nothing: the session's own first is the one the code turned away
+            if self.filter.as_ref().is_some_and(StrokeFilter::aux_typed) {
+                return Snapshot { handled: true, ..self.snapshot() };
+            }
             return self.passed(key);
         }
         let picked = self.pick(0);
@@ -273,7 +335,20 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         {
             return self.stroke(*c);
         }
+        if let Action::Key { char, .. } = action {
+            if *char == AUX_KEY && (self.aux_offered() || self.aux_on()) {
+                return self.filter_act(FilterAct::Aux);
+            }
+            if self.aux_on()
+                && let Some(s) = self.aux_key(*char)
+            {
+                return s;
+            }
+        }
         if !self.filtering() {
+            if self.aux_on() {
+                return self.unfiltered_aux(action);
+            }
             let s = self.session.apply(action);
             return self.shown(s);
         }
@@ -300,8 +375,36 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         }
     }
 
+    // an aux code begun, no letter yet: the session's list as it is; a page turn keeps the code, the rest ends it
+    fn unfiltered_aux(&mut self, action: &Action) -> Snapshot {
+        if *action == Action::Backspace {
+            return self.erase();
+        }
+        // the long press's menu acts on a candidate and keeps the code, as it does with letters typed
+        let turns = matches!(
+            action,
+            Action::NextPage
+                | Action::PreviousPage
+                | Action::Forget(_)
+                | Action::Pin(_)
+                | Action::Unpin(_)
+                | Action::Demote { .. }
+                | Action::Block(_)
+        );
+        if !turns && let Some(f) = self.filter.as_mut() {
+            f.end();
+        }
+        let s = self.session.apply(action);
+        self.shown(s)
+    }
+
     fn told(&self, s: Snapshot) -> Snapshot {
-        Snapshot { singles_only: self.singles_only(), ..s }
+        Snapshot {
+            singles_only: self.singles_only(),
+            aux_code_offered: self.aux_offered(),
+            aux_code_on: self.aux_on(),
+            ..s
+        }
     }
 
     fn end(&mut self) {
@@ -312,10 +415,45 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
     }
 
     fn unchanged(&self) -> Snapshot {
-        match &self.under {
-            Some(s) => Snapshot { commit: Text::new(), delete_before: 0, handled: true, ..s.clone() },
-            None => nothing(),
+        let Some(s) = &self.under else { return nothing() };
+        self.decorated(Snapshot { commit: Text::new(), delete_before: 0, handled: true, ..s.clone() })
+    }
+
+    // [s] as the session listed it, with the aux code being typed after its preedit and its codes as hints
+    fn decorated(&self, s: Snapshot) -> Snapshot {
+        match self.filter.as_ref().filter(|f| f.aux_on()) {
+            Some(f) => {
+                let hints = Self::with_aux_hints(f, &s.candidates, s.hints.clone());
+                Snapshot { preedit: Self::preedit_of(f, &s.preedit), hints, ..s }
+            }
+            None => s,
         }
+    }
+
+    fn preedit_of(f: &StrokeFilter, typed: &[u16]) -> Text {
+        let mut preedit = typed.to_vec();
+        let chosen = f.shown();
+        if !chosen.is_empty() {
+            preedit.push(SEPARATOR);
+            preedit.extend(u16s(&chosen));
+        }
+        preedit
+    }
+
+    // each candidate's own hint, else its first character's aux codes while one is typed
+    fn with_aux_hints(f: &StrokeFilter, texts: &[Text], hints: Vec<Text>) -> Vec<Text> {
+        let mut out: Vec<Text> = texts
+            .iter()
+            .enumerate()
+            .map(|(i, t)| match hints.get(i) {
+                Some(h) if !h.is_empty() => h.clone(),
+                _ => u16s(&f.aux_hint(t)),
+            })
+            .collect();
+        if out.iter().all(Vec::is_empty) {
+            out.clear();
+        }
+        out
     }
 
     fn snapshot(&mut self) -> Snapshot {
@@ -323,12 +461,11 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         let (from, size) = (self.pager.from(), self.pager.size);
         let shown: Vec<Kept> = (from..from + size).filter_map(|i| self.kept_at(i)).collect();
         let hints: Vec<Text> = shown.iter().map(|k| k.choice.hint.clone()).collect();
-        let mut preedit = s.preedit.clone();
-        let chosen = self.filter.as_ref().map(|f| f.shown()).unwrap_or_default();
-        if !chosen.is_empty() {
-            preedit.push(SEPARATOR);
-            preedit.extend(u16s(&chosen));
-        }
+        let texts: Vec<Text> = shown.iter().map(|k| k.choice.text.clone()).collect();
+        let (preedit, hints) = match self.filter.as_ref() {
+            Some(f) => (Self::preedit_of(f, &s.preedit), Self::with_aux_hints(f, &texts, hints)),
+            None => (s.preedit.clone(), hints),
+        };
         let has_next = self.has(from + size);
         let mut out = Snapshot::new(
             Text::new(),
@@ -340,7 +477,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             true,
             false,
         );
-        out.hints = if hints.iter().any(|h| !h.is_empty()) { hints } else { Vec::new() };
+        out.hints = hints;
         out.total = self.filter.as_ref().and_then(|f| f.total()).map_or(-1, |n| n as i32);
         out.first = from;
         out.actionable = s.actionable;
@@ -454,5 +591,35 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
 
     fn hand_back(&mut self) -> HandedBack {
         self.session.hand_back()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::runtime::factory::Unported;
+    use crate::runtime::im;
+
+    type Filtered = StrokeFilterSession<'static, 'static, Unported>;
+
+    #[test]
+    fn an_aux_codes_letters_are_a_key_s_own_or_a_grouped_keys_all() {
+        let g14 = NineKeyLetters::g14();
+        let jk = *g14.codes.iter().find(|&&c| g14.letters(c) == [b'j' as u16, b'k' as u16]).unwrap();
+        assert_eq!(Filtered::aux_keys(b'j' as u16), Some(vec![b'j' as u16]));
+        assert_eq!(Filtered::aux_keys(b'J' as u16), Some(vec![b'j' as u16]));
+        assert_eq!(Filtered::aux_keys(jk), Some(vec![b'j' as u16, b'k' as u16]));
+        assert_eq!(Filtered::aux_keys(b';' as u16), None);
+        assert_eq!(Filtered::aux_keys(b'1' as u16), None);
+    }
+
+    #[test]
+    fn aux_codes_are_typed_on_the_26_14_and_18_keys_but_not_the_nine_nor_luan17() {
+        let luan17 = crate::runtime::settings::LUAN17;
+        assert!(im::takes_aux_code(im::PINYIN, luan17) && im::takes_aux_code(im::PINYIN_KEYS18, "Ziranma"));
+        assert!(im::takes_aux_code(im::SHUANGPIN, "Ziranma") && im::takes_aux_code(im::SHUANGPIN_KEYS14, "Ziranma"));
+        assert!(!im::takes_aux_code(im::SHUANGPIN, luan17) && !im::takes_aux_code(im::SHUANGPIN_KEYS18, luan17));
+        assert!(!im::takes_aux_code(im::T9, "Ziranma") && !im::takes_aux_code(im::SHUANGPIN_NINE, "Ziranma"));
+        assert!(!im::takes_aux_code(im::PINYIN_KEYS_OWN, "") && !im::takes_aux_code(im::WUBI, ""));
     }
 }
