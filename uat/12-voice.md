@@ -516,37 +516,37 @@
 
 鸿蒙版的语音（0.7.3 起）。没有自动跑的驱动（`HarmonyDriver` 不会 `say`），在模拟器上手工照做：`UAT=1 VOICE_PACK=<语音包> VOICE_CLIP=<16 kHz 单声道 WAV> harmony/tools/build-hap.sh` 打的调试 HAP，录音代替麦克风；模拟器的安装没有数据组时，首页导入会被拒（「没有共用的数据目录」一类的话），那几条在真机上跑。用到的规则另有 youmo-engine-ohos 的 `voice` 测试和 hypium `Voice.test.ets`（`harmony/tools/replay.sh`）。
 
-### VO-78 [P0] 鸿蒙：首页导入、替换、删除语音包
+### VO-79 [P0] 鸿蒙：首页导入、替换、删除语音包
 - **前提**：鸿蒙，B0（有文字包），没有语音包；真机（要数据组）。
 - **操作**：首页「语音包」一栏点 **导入语音包** 选基础语音包；导入时点 **取消导入**；再导入一次到完；再选增强语音包；最后点 **删除 → 删除**。
 - **预期**：取消后写「已取消，原来的语音包没动」，那一栏照旧「还没有语音包：语音输入要用它，可以不导入」；导完写「已导入基础语音包 v…」，那一栏写包名、版本和大小，下面出 **允许使用麦克风**；选增强包时先问「导入增强语音包（v…，…）会替换现在的基础语音包（v…，…），要替换吗？」，点替换后写「已导入增强语音包 v…」；删除后那一栏回到「还没有语音包…」，键盘上点 🎤 提示导入。
 - **自动**：youmo-engine-ohos `voice::tests::a_cancelled_import_leaves_the_pack_as_it_was`、`the_pack_row_and_the_microphone_say_what_there_is`；hypium `Voice.test.ets` 的 `a_recording_through_the_pack_is_typed`（真的基础包：取消、导入、再导入是 already、删除）；`entry/src/test/Voice.test.ets`（一次只导一个，导入时不能删）。
 
-### VO-79 [P0] 鸿蒙：在 App 里允许麦克风，键盘里没允许时去 App
+### VO-80 [P0] 鸿蒙：在 App 里允许麦克风，键盘里没允许时去 App
 - **前提**：鸿蒙，有语音包（模拟器用 `VOICE_PACK` 的调试 HAP），没允许过麦克风。
 - **操作**：在框里点工具栏 🎤；点提示条的 **去允许**；在首页点 **允许使用麦克风**，系统框点允许；回到框里再点 🎤。
 - **预期**：第一次提示「先在幽默输入法 App 里允许麦克风」，**去允许** 打开 App 首页；允许后首页那一行不见了；再点 🎤 显示「准备中…」/「正在听…」，不再提示。
 - **模拟器**：照做（V6 在 Pura 90 模拟器上跑过）。
 
-### VO-80 [P0] 鸿蒙：按住空格说话，松开上屏，上滑取消
+### VO-81 [P0] 鸿蒙：按住空格说话，松开上屏，上滑取消
 - **前提**：鸿蒙，有语音包、允许了麦克风；**设置 → 语音输入 → 怎么开始说话** 是「长按空格说话」（默认）。
 - **操作**：长按空格，出「松开 上屏 · 上滑 取消」后放录音（或说「今天天气很好」），松开；再长按空格，说着上滑过键盘高度的四分之一，看提示，松开。
 - **预期**：第一次松开后框里是说的话；第二次上滑后状态变红写「松开手指，取消输入」，松开什么都不上屏。改成「长按空格不说话」后，长按空格不开麦，松开照常是一个空格。
 - **自动**：youmo-engine-ohos `voice::tests::a_held_space_types_on_the_lift_and_drops_it_slid_up`、`the_held_finger_decides_as_android_hold_session`、`a_press_after_the_lift_cuts_the_tail_and_the_field_left_types_what_shows`、`how_to_start_follows_the_long_press_and_the_bar`。
 
-### VO-81 [P1] 鸿蒙：说话时光标被点走、框被清空、换了框
+### VO-82 [P1] 鸿蒙：说话时光标被点走、框被清空、换了框
 - **前提**：鸿蒙，有语音包、允许了麦克风。
 - **操作**：点 🎤 说一句，预览还在时点到框里别处；再说一句，说着时让 App 清空框（比如发出去）；再说一句，说着时点另一个框。
 - **预期**：点走后预览那段从框里拿掉，接着说的另起，不接在别处；清空后不再把说的补回框里；换框后说的那段停下，已经显示的字照常留下，不跑到新框里。
 - **自动**：youmo-engine-ohos `voice::tests::a_press_after_the_lift_cuts_the_tail_and_the_field_left_types_what_shows`（换框上屏显示的）；youmo-voice 的 `VoiceRun` 测试管 Taken 的几种。
 
-### VO-82 [P1] 鸿蒙：设置 → 语音输入、语音写法
+### VO-83 [P1] 鸿蒙：设置 → 语音输入、语音写法
 - **前提**：鸿蒙；先在没有语音包时，再在有语音包时。
 - **操作**：打开 **设置 → 语音输入**；有语音包后再打开，把 **句末句号** 改成「去掉」，打开 **语音写法**，打开 **单位写成符号**，加一条「微信 → WeChat」，导出，删掉，再导入导出的文件；点 🎤 说「我在用微信，走了3公里。」
 - **预期**：没有语音包时页面最上面有卡片和 **去首页导入**，下面几行灰掉；有语音包后卡片不见，各行能改。说出来是「我在用WeChat，走了3km」（没有句号）。导入时说导入了几条；文件里读不懂的行在页面上说出来。
 - **自动**：youmo-engine-ohos `voice::tests::the_writing_page_edits_imports_and_writes_back_what_it_did_not_read`、`the_writing_reads_its_file_and_says_once_what_it_could_not`；`entry/src/test/Settings.test.ets` 的 `voice_settings_read_as_androids_and_the_writing_has_a_file_of_its_own`；hypium `the_writing_page_reads_edits_and_writes_its_file`。
 
-### VO-83 [P1] 鸿蒙：语音写法跟着备份走
+### VO-84 [P1] 鸿蒙：语音写法跟着备份走
 - **前提**：鸿蒙，语音写法里有「微信 → WeChat」。
 - **操作**：**备份全部**；删掉这条写法；**从备份恢复** 选刚才的文件；再在安卓上恢复同一个文件。
 - **预期**：确认框里列着「语音写法」；恢复后那条回来；安卓上恢复后安卓的语音写法里也有这条。
