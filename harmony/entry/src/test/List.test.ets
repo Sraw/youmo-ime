@@ -35,9 +35,11 @@ import keySwipesTest from './KeySwipes.test';
 import hardwareSettingsTest from './HardwareSettings.test';
 import hardwareTest from './Hardware.test';
 import styleSettingsTest from './StyleSettings.test';
+import voiceTest from './Voice.test';
 
 export default function testsuite() {
   settingsTest();
+  voiceTest();
   settleTest();
   keptBackupsTest();
   baseDictionariesTest();

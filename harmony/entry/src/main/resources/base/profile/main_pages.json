@@ -25,6 +25,8 @@
     "pages/Addresses",
     "pages/NineLetters",
     "pages/HardwareKeyboard",
+    "pages/VoiceSettings",
+    "pages/VoiceWriting",
     "ime/KeyboardPage",
     "ime/HardwarePage"
   ]
