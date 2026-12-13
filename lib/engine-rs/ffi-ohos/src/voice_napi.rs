@@ -512,6 +512,7 @@ impl Voice {
             end_mark: voice::end_mark(&talk.end_mark),
             field: end::field(&traits, package),
             polish_hinted: Vec::new(),
+            enhanced: matches!(pack.engine, VoiceEngine::Fun),
         };
         let (writing, note) = voice::writing_of(talk.unit_symbols, &talk.writing);
         self.note = match note {
