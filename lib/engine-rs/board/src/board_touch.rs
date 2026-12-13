@@ -69,6 +69,11 @@ pub trait Port {
     /// A stroke lifted short of `stroke_lift`.
     fn tap_key(&mut self, x: f32, y: f32);
 
+    /// The key under a place, to know it is still the one there once the keys have changed.
+    fn key_at(&self, _x: f32, _y: f32) -> Option<u32> {
+        None
+    }
+
     /// Besides the letters (九键's 1): the gap between one and a letter goes as between two letters.
     fn stroke_keys(&self) -> Vec<Cell>;
 
@@ -214,6 +219,7 @@ struct Held {
     until: i64,
     x: f32,
     y: f32,
+    key: Option<u32>,
     next: bool,
 }
 
@@ -257,7 +263,8 @@ impl BoardTouch {
     /// went down and never came back.
     pub fn flush(&mut self, port: &mut impl Port) {
         match self.held.take() {
-            Some(held) if held.next => port.tap_key(held.x, held.y),
+            // another keyboard may have another key there: a tap only on the key it went down on, else the stroke drawn
+            Some(held) if held.next && port.key_at(held.x, held.y) == held.key => port.tap_key(held.x, held.y),
             Some(held) => port.stroked(&held.drawn),
             None => {}
         }
@@ -571,7 +578,8 @@ impl BoardTouch {
                 port.trace(Trace::Read(classify(&drawn)));
             }
             if self.quick {
-                self.held = Some(Held { drawn, until: time + HOLD_MS, x: self.down_x, y: self.down_y, next: false });
+                let (x, y) = (self.down_x, self.down_y);
+                self.held = Some(Held { drawn, until: time + HOLD_MS, x, y, key: port.key_at(x, y), next: false });
                 return;
             }
             return port.stroked(&drawn);
