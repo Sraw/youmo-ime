@@ -38,9 +38,14 @@ class TempModeManager(private val modes: List<TempMode>) {
             e.accept()
             return
         }
-        val letter = if (mode.readsCodes) null else Keyboard.typedLetter(KeySyms.toUnicode(e.key.sym))
+        // 重输 (the nine keys' virtual Clear) is the modes' Escape: as a code it is U+000B, which they would type
+        val instead = when {
+            e.key.sym == KeySyms.CLEAR -> KeySyms.ESCAPE
+            mode.readsCodes -> null
+            else -> Keyboard.typedLetter(KeySyms.toUnicode(e.key.sym))?.let { KeySyms.fromUnicode(it.code) }
+        }
         // KeyEvent is immutable: the mode gets a letter's, its use the one's that came
-        val seen = if (letter == null) e else KeyEvent(Key(KeySyms.fromUnicode(letter.code), e.origKey.states), e.release, e.virtual, e.timestamp, e.payload)
+        val seen = if (instead == null) e else KeyEvent(Key(instead, e.origKey.states), e.release, e.virtual, e.timestamp, e.payload)
         if (mode.keyEvent(ic, seen)) e.accept()
     }
 

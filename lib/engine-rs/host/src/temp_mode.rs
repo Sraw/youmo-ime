@@ -471,13 +471,20 @@ pub mod temp_mode_manager {
             e.accept();
             return;
         }
-        let letter = if mode.reads_codes() { None } else { typed_letter(code, own) };
+        // 重输 (the nine keys' virtual Clear) is the modes' Escape: as a code it is U+000B, which they would type
+        let instead = if e.key().sym == KeySyms::CLEAR {
+            Some(KeySyms::ESCAPE)
+        } else if mode.reads_codes() {
+            None
+        } else {
+            typed_letter(code, own).map(|l| KeySyms::from_unicode(l as i32))
+        };
         // the mode gets a letter's key, its use the one's that came
-        let used = match letter {
+        let used = match instead {
             None => mode.key_event(ic, e, out),
-            Some(l) => {
+            Some(sym) => {
                 let seen = KeyEvent::new(
-                    Key::new(KeySyms::from_unicode(l as i32), e.orig_key().states),
+                    Key::new(sym, e.orig_key().states),
                     e.release,
                     e.is_virtual,
                     e.timestamp,

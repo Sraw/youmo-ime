@@ -90,3 +90,29 @@ fn unicode_search_types_no_private_use_character() {
     send(&mut r, kb::tap_key(g14_code('g'), 0.9));
     assert_eq!("xh", r.preedit());
 }
+
+#[test]
+fn retype_clears_quick_input_and_leaves_it() {
+    let mut r = rig();
+    r.press_with(temp_keys::GRAVE, KeyStates::SUPER);
+    r.type_text("g");
+    // the nine keys' 重输 is the virtual Clear: as text U+000B, which quick input must not take
+    r.press(KeySyms::CLEAR);
+    assert_eq!("", r.preedit());
+    assert!(!r.quick_phrase.is_active(&r.ic));
+    r.press(KeySyms::RETURN);
+    assert!(r.commits().is_empty());
+}
+
+#[test]
+fn retype_clears_unicode_and_leaves_it() {
+    for states in [KeyStates::CTRL | KeyStates::SHIFT, KeyStates::CTRL_ALT_SHIFT] {
+        let mut r = rig();
+        r.press_with('u' as i32, states);
+        r.type_text("a");
+        r.press(KeySyms::CLEAR);
+        assert_eq!("", r.preedit());
+        assert!(!r.unicode.is_active(&r.ic));
+        assert!(r.commits().is_empty());
+    }
+}
