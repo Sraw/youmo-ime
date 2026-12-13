@@ -5,6 +5,7 @@ use napi_derive_ohos::napi;
 use youmo_board::board_touch::{Ink, Pointer};
 use youmo_board::key_touches::{Act, KeySpec, Kind, Live, Touches};
 use youmo_board::posted::NEVER;
+use youmo_board::stroke_lift::StrokeLift;
 
 #[napi(object)]
 pub struct TouchKey {
@@ -40,8 +41,13 @@ pub struct TouchLive {
     pub down: bool,
     pub space_moves: bool,
     pub glide: bool,
-    /// 笔画筛选灵敏度 in dp; none: no strokes now.
-    pub stroke_lift: Option<f64>,
+    /// 笔画筛选灵敏度 as stored (High, Medium, Low); none: no strokes in this field and input method, typed or not
+    /// ([KeyTouches::typed] tells when).
+    pub stroke_lift: Option<String>,
+    /// 只从没有下滑命令的键起笔.
+    pub plain_keys: Option<bool>,
+    /// 打字时不触发编辑类滑动; none: on.
+    pub guard: Option<bool>,
     pub nine: bool,
     pub writes: bool,
     pub written: bool,
@@ -62,7 +68,9 @@ impl From<TouchLive> for Live {
             space_moves: l.space_moves,
             glide: l.glide,
             strokes: l.stroke_lift.is_some(),
-            stroke_lift: l.stroke_lift.unwrap_or_default() as f32,
+            stroke_lift: StrokeLift::of(l.stroke_lift.as_deref().unwrap_or_default()),
+            plain_keys: l.plain_keys.unwrap_or(false),
+            guard: l.guard.unwrap_or(true),
             nine: l.nine,
             writes: l.writes,
             written: l.written,
@@ -133,6 +141,7 @@ fn told((key, act): (u32, Act)) -> TouchAct {
         Act::DeleteMove(steps) => n("delete-move", steps),
         Act::DeleteEnd => n("delete-end", 0),
         Act::Reset => n("reset", 0),
+        Act::Swallowed => n("swallowed", 0),
         Act::Stroke(stroke) => TouchAct { path: Some(Vec::new()), ..text("stroke", stroke.into()) },
         Act::Trail(line) => TouchAct { path: Some(wide(line)), ..n("trail", 0) },
         Act::Ink(Ink::Down(x, y)) => at("ink-down", x, y),
@@ -222,6 +231,12 @@ impl KeyTouches {
     pub fn cancel(&mut self, live: TouchLive) -> TouchActs {
         let acts = self.0.cancel(&live.into());
         self.told(acts)
+    }
+
+    /// The engine's report: something in the code area or not, `at` in the touches' clock.
+    #[napi(catch_unwind)]
+    pub fn typed(&mut self, composing: bool, at: f64) {
+        self.0.typed(composing, at as i64);
     }
 
     #[napi(catch_unwind)]

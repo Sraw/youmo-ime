@@ -12,6 +12,7 @@ use youmo_board::popup_open::{KeysLayout, Listed, Popup, fixed};
 use youmo_board::posted::NEVER;
 use youmo_board::scroll_column::rest_item;
 use youmo_board::shortcut::KeyCommand;
+use youmo_board::stroke_lift::StrokeLift;
 
 #[cfg(test)]
 mod tests;
@@ -127,8 +128,13 @@ pub struct TouchLive {
     pub down: bool,
     pub space_moves: bool,
     pub glide: bool,
-    /// 笔画筛选灵敏度 in points; nil: no strokes now.
-    pub stroke_lift: Option<f32>,
+    /// 笔画筛选灵敏度 as stored (High, Medium, Low); nil: no strokes in this field and input method, typed or not
+    /// ([KeyTouches::typed] tells when).
+    pub stroke_lift: Option<String>,
+    /// 只从没有下滑命令的键起笔.
+    pub plain_keys: bool,
+    /// 打字时不触发编辑类滑动.
+    pub guard: bool,
     pub nine: bool,
     pub composing: bool,
     pub password: bool,
@@ -203,6 +209,8 @@ pub enum TouchAct {
     },
     DeleteEnd,
     Reset,
+    /// A swipe that would edit, done nothing while typing: say why (the first few times).
+    Swallowed,
     /// 笔画筛选's, one of `hspnz`.
     Stroke {
         stroke: String,
@@ -283,6 +291,7 @@ impl Inner {
             Act::DeleteMove(steps) => TouchAct::DeleteMove { steps },
             Act::DeleteEnd => TouchAct::DeleteEnd,
             Act::Reset => TouchAct::Reset,
+            Act::Swallowed => TouchAct::Swallowed,
             Act::Stroke(stroke) => TouchAct::Stroke { stroke: stroke.into() },
             Act::Trail(line) if line.is_empty() => {
                 self.trail = 0;
@@ -335,7 +344,9 @@ impl KeyTouches {
             space_moves: live.space_moves,
             glide: live.glide,
             strokes: live.stroke_lift.is_some(),
-            stroke_lift: live.stroke_lift.unwrap_or_default(),
+            stroke_lift: StrokeLift::of(live.stroke_lift.as_deref().unwrap_or_default()),
+            plain_keys: live.plain_keys,
+            guard: live.guard,
             nine: live.nine,
             composing: live.composing,
             in_field: false,
@@ -344,6 +355,11 @@ impl KeyTouches {
             writes: false,
             written: false,
         };
+    }
+
+    /// The engine's report: something in the code area or not, [at] in the touches' clock (systemUptime ms).
+    pub fn typed(&self, composing: bool, at: i64) {
+        lock(&self.0).touches.typed(composing, at);
     }
 
     /// [fingers]: every one down now, this too.

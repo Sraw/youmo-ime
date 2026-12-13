@@ -17,6 +17,7 @@ use youmo_board::number_pad::{FieldPad, NumberPad};
 use youmo_board::pending_input::{self, Resolution};
 use youmo_board::space_cursor::LineRush;
 use youmo_board::sticky_numbers::StickyNumbers;
+use youmo_board::typing::TypingClock;
 
 use crate::bar_door;
 use crate::board_door::{string, units};
@@ -254,6 +255,7 @@ enum Kept {
     Caps(AutoCaps),
     Keys(Box<keys_door::Resolver>),
     Rush(LineRush),
+    Typing(TypingClock),
     Bar(bar_door::Kept),
     Notice(notice_door::Kept),
     Popup(popup_door::Kept),
@@ -277,7 +279,8 @@ impl Kept {
             6 => Self::Caps(AutoCaps::default()),
             7 => Self::Keys(Box::new(keys_door::Resolver::new(i))),
             8 => Self::Rush(LineRush::default()),
-            9..30 => Self::Bar(bar_door::Kept::new(kind)),
+            9 => Self::Typing(TypingClock::default()),
+            10..30 => Self::Bar(bar_door::Kept::new(kind)),
             30..40 => Self::Notice(notice_door::Kept::new(kind, i)),
             40..50 => Self::Popup(popup_door::Kept::new(kind, i)),
             50..60 => Self::Floating(floating_door::Kept::new(kind, i)),
@@ -313,6 +316,21 @@ impl Kept {
                 o.number(s.mode() as i32).flag(kept)
             }
             Self::Track(t) => o.flag(t.started(i.field(), i.flag(), i.flag())),
+            Self::Typing(t) => match op {
+                0 => {
+                    t.typed(i.flag(), i.number());
+                    o
+                }
+                1 => {
+                    t.letter();
+                    o
+                }
+                2 => {
+                    t.reset();
+                    o
+                }
+                _ => o.flag(t.guarded(i.number())).flag(t.strokes_ok()),
+            },
             Self::Taps(t) => {
                 if op == 2 {
                     t.reset();

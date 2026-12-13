@@ -13,6 +13,7 @@ use youmo_board::board_touch::{Action, BoardTouch, Cell, Event, Ink, Out, Pointe
 use youmo_board::glide::Ways;
 use youmo_board::posted::NEVER;
 use youmo_board::scroll_column::{ScrollColumnTouch, item_at, rest_item};
+use youmo_board::stroke_lift::StrokeLift;
 use youmo_board::stroke_shape::classify;
 
 use crate::jni_door::method;
@@ -27,9 +28,11 @@ const ASK_INK_LOADABLE: i32 = 3;
 const ASK_LONG_PRESS_MS: i32 = 4;
 const ASK_STROKE_LIFT: i32 = 5;
 const ASK_KEY_HOLDS: i32 = 6;
+const ASK_DENSITY: i32 = 7;
 
 const AT_OWN_WAYS: i32 = 0;
 const AT_WRITING_AREA: i32 = 1;
+const AT_KEY_ONLY: i32 = 2;
 
 // what Kotlin does after the call: each its code, then its numbers
 const TAP_KEY: f32 = 0.0;
@@ -139,8 +142,14 @@ impl Port for Caller<'_> {
         self.path(STROKED, path);
     }
 
-    fn stroke_lift(&self) -> f32 {
-        self.number(ASK_STROKE_LIFT) as f32
+    // the setting's ordinal: High, Medium, Low
+    fn stroke_lift(&self, key_height: f32) -> f32 {
+        let lift = [StrokeLift::High, StrokeLift::Medium, StrokeLift::Low].get(self.number(ASK_STROKE_LIFT) as usize);
+        lift.copied().unwrap_or_default().px(key_height, self.number(ASK_DENSITY) as f32)
+    }
+
+    fn key_only(&mut self, x: f32, y: f32) -> bool {
+        self.at(AT_KEY_ONLY, x, y) != 0
     }
 
     fn tap_key(&mut self, x: f32, y: f32) {

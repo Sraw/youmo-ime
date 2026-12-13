@@ -58,8 +58,13 @@ pub trait Port {
     fn strokes(&self) -> bool;
     fn stroked(&mut self, path: &[f32]);
 
-    /// In pixels (笔画筛选灵敏度).
-    fn stroke_lift(&self) -> f32;
+    /// In pixels, for a key `key_height` px tall (笔画筛选灵敏度, [crate::stroke_lift::StrokeLift::px]).
+    fn stroke_lift(&self, key_height: f32) -> f32;
+
+    /// With 只从没有下滑命令的键起笔 on, the key at a down has a swipe down of its own: no stroke starts on it.
+    fn key_only(&mut self, _x: f32, _y: f32) -> bool {
+        false
+    }
 
     /// A stroke lifted short of `stroke_lift`.
     fn tap_key(&mut self, x: f32, y: f32);
@@ -248,6 +253,16 @@ impl BoardTouch {
         self.held = None;
     }
 
+    /// A held stroke done with now, as the keyboard changes: sent, or its key tapped where the touch that was to tell
+    /// went down and never came back.
+    pub fn flush(&mut self, port: &mut impl Port) {
+        match self.held.take() {
+            Some(held) if held.next => port.tap_key(held.x, held.y),
+            Some(held) => port.stroked(&held.drawn),
+            None => {}
+        }
+    }
+
     /// The trail's places, x and y in turn.
     pub fn points(&self) -> &[f32] {
         self.touch.points()
@@ -326,6 +341,8 @@ impl BoardTouch {
         let soon = event.time < held.until;
         match event.action {
             Action::Cancel => {}
+            // the touch that was to tell lifted unseen: a tap, as most are
+            Action::Down if held.next => port.tap_key(held.x, held.y),
             _ if held.next => self.held = Some(held),
             Action::Other if soon => self.held = Some(held),
             Action::Down if soon && on_key(port, event.pointers[0]) => self.held = Some(Held { next: true, ..held }),
@@ -370,7 +387,7 @@ impl BoardTouch {
         self.down_y = y;
         // before a glide or a stroke filter, whatever 在键上划 is
         self.inking = port.writes() && port.ink_loadable();
-        self.stroking = !self.inking && port.strokes();
+        self.stroking = !self.inking && port.strokes() && !port.key_only(x, y);
         self.fed = None;
         let drawn = self.stroking || self.inking;
         let letters = if drawn || port.enabled() { port.letters() } else { Vec::new() };
@@ -402,7 +419,7 @@ impl BoardTouch {
             },
             in_gap,
             writes: self.inking,
-            lift_distance: if self.stroking { port.stroke_lift() } else { 0.0 },
+            lift_distance: if self.stroking { port.stroke_lift(pressed_height(port, &letters, x, y)) } else { 0.0 },
         });
         if !self.inking || !self.touch.gliding() {
             return Route::Keys;
@@ -568,6 +585,12 @@ impl BoardTouch {
             .collect();
         port.glided(path, &centres);
     }
+}
+
+// the key a stroke came down on, the first letter's in a split keyboard's gap
+fn pressed_height(port: &impl Port, letters: &[(u16, Cell)], x: f32, y: f32) -> f32 {
+    let cell = letters.iter().map(|l| l.1).chain(port.stroke_keys()).find(|c| c.contains(x, y));
+    cell.or(letters.first().map(|l| l.1)).map_or(0.0, Cell::height)
 }
 
 // a letter, or a key a stroke starts on (九键's 1)

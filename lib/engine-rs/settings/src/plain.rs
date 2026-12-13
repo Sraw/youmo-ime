@@ -182,6 +182,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
             text("TopLeft"),
             EVERY,
         ),
+        plain("swipe_guard_typing", Store::App, Kind::Bool, Value::Bool(true), EVERY),
         plain(
             "space_long_press_behavior",
             Store::App,

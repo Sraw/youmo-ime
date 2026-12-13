@@ -12,13 +12,15 @@ use crate::finger_menu;
 use crate::glide::{DOWN, NINE_KEYS_DOWN, Ways};
 use crate::key_gesture::{Action, Event, GestureType, Key, KeyGesture};
 use crate::key_slots::{now_of, resolve};
-use crate::key_swipe::{Preview, own_ways};
+use crate::key_swipe::{Preview, has_down_command, own_ways, unguarded_ways};
 use crate::key_swipe_touch::{Bubble, FirstKind, HeldKey, KeyRef, KeySwipeTouch, Port, SwipeKey, Target, Thresholds};
 use crate::posted::NEVER;
 use crate::shortcut::{KeyCommand, KeyShortcut, typed};
 use crate::space_cursor::{Line, vertical};
+use crate::stroke_lift::StrokeLift;
 use crate::stroke_shape;
 use crate::swipe_slots::SwipeSlots;
+use crate::typing::TypingClock;
 use youmo_engine::phrase::Now;
 use youmo_scene::keys::KeyId;
 
@@ -83,10 +85,14 @@ pub struct Live {
     pub space_moves: bool,
     /// 滑行输入, in a field and an input method that read one.
     pub glide: bool,
-    /// 笔画筛选, while something is typed in an input method that filters.
+    /// 笔画筛选 in a field and an input method that filter, typed or not: [Touches::typed] tells when it is drawn.
     pub strokes: bool,
-    /// 笔画筛选灵敏度, in dp.
-    pub stroke_lift: f32,
+    /// 笔画筛选灵敏度.
+    pub stroke_lift: StrokeLift,
+    /// 只从没有下滑命令的键起笔.
+    pub plain_keys: bool,
+    /// 打字时不触发编辑类滑动.
+    pub guard: bool,
     /// The nine keys, where a glide starts sooner down.
     pub nine: bool,
     /// 手写 is on, and what is written would be read.
@@ -112,7 +118,9 @@ impl Default for Live {
             space_moves: true,
             glide: false,
             strokes: false,
-            stroke_lift: 24.0,
+            stroke_lift: StrokeLift::Medium,
+            plain_keys: false,
+            guard: true,
             nine: false,
             writes: false,
             written: false,
@@ -176,6 +184,8 @@ pub enum Act {
     DeleteEnd,
     /// What is typed dropped.
     Reset,
+    /// A swipe that would edit, done nothing while typing: the platform may say why.
+    Swallowed,
     /// 笔画筛选's, one of `hspnz`; no key's.
     Stroke(char),
     /// A glide's or a stroke's line so far, x and y in turn; empty once it is over. No key's, as [Act::Glided].
@@ -249,6 +259,7 @@ pub struct Touches {
     pointers: Vec<Pointer>,
     nine: bool,
     trail: bool,
+    typing: TypingClock,
 }
 
 /// [Act::Trail]'s, [Act::Ink]'s and [Act::Glided]'s.
@@ -278,7 +289,23 @@ impl Touches {
             pointers: Vec::new(),
             nine: false,
             trail: false,
+            typing: TypingClock::default(),
         }
+    }
+
+    /// The engine's report: something in the code area or not, `at` in the touches' clock.
+    pub fn typed(&mut self, composing: bool, at: i64) {
+        self.typing.typed(composing, at);
+    }
+
+    // a key a stroke starts on tapped: typing till its report says otherwise
+    fn out(&mut self) -> Vec<(u32, Act)> {
+        let slots = &self.slots;
+        let letter = |n: u32| slots.iter().any(|s| s.number == n && stroke_key(&s.spec));
+        if self.acts.iter().any(|(n, act)| matches!(act, Act::Click(..)) && letter(*n)) {
+            self.typing.letter();
+        }
+        std::mem::take(&mut self.acts)
     }
 
     /// The user's `key_swipes`.
@@ -369,7 +396,7 @@ impl Touches {
         if first && self.nine != live.nine {
             self.nine = live.nine;
             // a stroke the old one held is sent, not lost
-            self.board_wake(NEVER, live);
+            self.board_flush(live);
             self.board =
                 BoardTouch::new(if live.nine { NINE_KEYS_DOWN } else { DOWN }, STROKE_START * self.density, false);
         }
@@ -377,7 +404,7 @@ impl Touches {
         if self.keys_take(action, id, time, &[], live) {
             self.down_on_key(id, x, y, time, live);
         }
-        std::mem::take(&mut self.acts)
+        self.out()
     }
 
     fn down_on_key(&mut self, id: i32, x: f32, y: f32, time: i64, live: &Live) {
@@ -401,7 +428,7 @@ impl Touches {
         {
             fingers.iter().for_each(|f| self.send(f.id, Action::Move, f.x, f.y, time, live));
         }
-        std::mem::take(&mut self.acts)
+        self.out()
     }
 
     // ArkUI gives each finger's places by themselves: a finger with fewer stays at its last
@@ -423,7 +450,7 @@ impl Touches {
         }
         self.pointers.retain(|p| p.id != id);
         self.fingers.retain(|f| f.id != id);
-        std::mem::take(&mut self.acts)
+        self.out()
     }
 
     // a long press the timer brought up while the lift waited behind a stalled main thread: by the touch's own times a tap
@@ -451,9 +478,7 @@ impl Touches {
     ) -> bool {
         let index = self.pointers.iter().position(|p| p.id == id).unwrap_or(0);
         let event = board_touch::Event { action, index, time, pointers: &self.pointers, history };
-        let holds = self.swipes.holds();
-        let mut port =
-            Letters { slots: &self.slots, set: &self.set, density: self.density, live, holds, acts: Vec::new() };
+        let mut port = letters_of(&self.slots, &self.set, self.density, &self.swipes, &self.typing, live);
         let route = self.board.dispatch(&event, &mut port);
         let made = port.acts;
         if route == Route::CancelKeys {
@@ -471,11 +496,17 @@ impl Touches {
     }
 
     fn board_wake(&mut self, now: i64, live: &Live) {
-        let holds = self.swipes.holds();
-        let mut port =
-            Letters { slots: &self.slots, set: &self.set, density: self.density, live, holds, acts: Vec::new() };
+        let mut port = letters_of(&self.slots, &self.set, self.density, &self.swipes, &self.typing, live);
         self.board.wake(now, &mut port);
-        self.acts.extend(port.acts);
+        let made = port.acts;
+        self.acts.extend(made);
+    }
+
+    fn board_flush(&mut self, live: &Live) {
+        let mut port = letters_of(&self.slots, &self.set, self.density, &self.swipes, &self.typing, live);
+        self.board.flush(&mut port);
+        let made = port.acts;
+        self.acts.extend(made);
     }
 
     fn release_all(&mut self, live: &Live) {
@@ -493,7 +524,7 @@ impl Touches {
         // a stroke held after its lift too: typed into no field
         self.board.forget();
         self.release_all(live);
-        std::mem::take(&mut self.acts)
+        self.out()
     }
 
     /// One finger the system took, the others still down: nothing typed by it. A glide goes only with its own finger.
@@ -503,7 +534,7 @@ impl Touches {
         }
         self.pointers.retain(|p| p.id != id);
         self.release(id, live);
-        std::mem::take(&mut self.acts)
+        self.out()
     }
 
     /// Uptime ms to call [Touches::wake] at; [NEVER] for none.
@@ -521,7 +552,7 @@ impl Touches {
                 self.slots[i].wake = next;
             }
         }
-        std::mem::take(&mut self.acts)
+        self.out()
     }
 
     // as Android's TouchTarget.cancel and the popup's dismiss
@@ -557,6 +588,7 @@ impl Touches {
     ) -> R {
         // one popup shows at a time
         let long_elsewhere = self.slots.iter().enumerate().any(|(at, s)| at != i && s.long);
+        let guarded = live.guard && self.typing.guarded(live.now) && stroke_key(&self.slots[i].spec);
         let slot = &mut self.slots[i];
         let s = slot.gesture.settings();
         s.long_press = slot.spec.long;
@@ -572,7 +604,14 @@ impl Touches {
         }
         let mut key = Held {
             done: self.done,
-            out: Out { number: slot.number, origin: (cell[0], cell[1]), set: &self.set, live, acts: &mut self.acts },
+            out: Out {
+                number: slot.number,
+                origin: (cell[0], cell[1]),
+                set: &self.set,
+                live,
+                guarded,
+                acts: &mut self.acts,
+            },
             swipes: &mut self.swipes,
             back: &mut self.back,
             selecting: &mut self.selecting,
@@ -597,7 +636,29 @@ struct Letters<'a> {
     live: &'a Live,
     // a key's swipe holds its touch: read before the event
     holds: bool,
+    // the guard on and something typed or just so: a stroke gives way to no swipe that edits
+    typing: bool,
+    // 笔画筛选 here and now
+    strokes: bool,
     acts: Vec<(u32, Act)>,
+}
+
+fn letters_of<'a>(
+    slots: &'a [Slot],
+    set: &'a SwipeSlots,
+    density: f32,
+    swipes: &KeySwipeTouch,
+    clock: &TypingClock,
+    live: &'a Live,
+) -> Letters<'a> {
+    let typing = live.guard && clock.guarded(live.now);
+    let (holds, strokes) = (swipes.holds(), live.strokes && clock.strokes_ok());
+    Letters { slots, set, density, live, holds, typing, strokes, acts: Vec::new() }
+}
+
+// a letter, the nine keys' digits and 1: what a stroke starts on, typed or not
+fn stroke_key(spec: &KeySpec) -> bool {
+    !spec.letters.is_empty() || spec.stroked
 }
 
 fn cell_of(slot: &Slot) -> Cell {
@@ -625,13 +686,18 @@ impl board_touch::Port for Letters<'_> {
         self.live.long_press_ms
     }
     fn strokes(&self) -> bool {
-        self.live.strokes
+        self.strokes
     }
     fn stroked(&mut self, path: &[f32]) {
         self.acts.extend(stroke_shape::classify(path).map(|stroke| (NO_KEY, Act::Stroke(stroke))));
     }
-    fn stroke_lift(&self) -> f32 {
-        self.live.stroke_lift * self.density
+    fn stroke_lift(&self, key_height: f32) -> f32 {
+        self.live.stroke_lift.px(key_height, self.density)
+    }
+    fn key_only(&mut self, x: f32, y: f32) -> bool {
+        let name = slot_at(self.slots, x, y).and_then(|s| s.spec.shortcut.as_deref());
+        self.live.plain_keys
+            && name.is_some_and(|name| has_down_command(self.set, KeyId::of(name).name(), self.live.down))
     }
     fn tap_key(&mut self, x: f32, y: f32) {
         if let Some(slot) = slot_at(self.slots, x, y) {
@@ -644,7 +710,11 @@ impl board_touch::Port for Letters<'_> {
     fn own_ways(&mut self, x: f32, y: f32) -> Ways {
         let name = slot_at(self.slots, x, y).and_then(|s| s.spec.shortcut.as_deref());
         let ways = Ways { up: self.live.up, down: self.live.down };
-        name.map_or_else(Ways::default, |name| own_ways(self.set, KeyId::of(name).name(), ways))
+        name.map_or_else(Ways::default, |name| {
+            let key = KeyId::of(name);
+            let ways = if self.typing { unguarded_ways(self.set, key.name(), ways) } else { ways };
+            own_ways(self.set, key.name(), ways)
+        })
     }
     fn key_holds(&self) -> bool {
         self.holds
@@ -674,6 +744,7 @@ struct Out<'a> {
     origin: (f32, f32),
     set: &'a Arc<SwipeSlots>,
     live: &'a Live,
+    guarded: bool,
     acts: &'a mut Vec<(u32, Act)>,
 }
 
@@ -744,6 +815,12 @@ impl Port for Out<'_> {
     fn popup_trigger(&mut self, _: &mut KeySwipeTouch, _: KeyRef, cancelled: bool) -> bool {
         self.act(Act::PopupUp { cancelled });
         true
+    }
+    fn guarded(&self) -> bool {
+        self.guarded
+    }
+    fn swallowed(&mut self) {
+        self.act(Act::Swallowed);
     }
 }
 

@@ -33,7 +33,9 @@ fn live(composing: bool) -> TouchLive {
         down: l.down,
         space_moves: l.space_moves,
         glide: l.glide,
-        stroke_lift: l.strokes.then_some(l.stroke_lift),
+        stroke_lift: l.strokes.then(|| format!("{:?}", l.stroke_lift)),
+        plain_keys: l.plain_keys,
+        guard: l.guard,
         nine: l.nine,
         composing,
         password: l.password,
@@ -64,6 +66,7 @@ impl Keys {
 
     fn composing(&mut self, on: bool) {
         self.touches.set_live(live(on));
+        self.touches.typed(on, self.now);
     }
 
     fn pass(&mut self, to: i64) {

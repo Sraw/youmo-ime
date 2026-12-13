@@ -49,6 +49,8 @@ impl Board {
             space_moves: true,
             glide,
             stroke_lift: None,
+            plain_keys: false,
+            guard: true,
             nine: false,
             composing: false,
             password: false,
@@ -254,6 +256,8 @@ fn what_a_proxy_cannot_do_is_not_offered() {
         b.moved(0, at, 190.0);
         let answer = b.touches.up(0, at * W, 190.0, b.now, b.now);
         b.told(answer);
+        // the report of a letter typed with no code area: nothing guarded after it
+        b.touches.typed(false, b.now);
     }
     assert!(b.typed[0] == "a" && b.typed[1].contains("cut"), "{:?}", b.typed);
 }

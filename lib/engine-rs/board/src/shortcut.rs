@@ -144,6 +144,28 @@ impl KeyCommand {
     pub fn reads_field(self) -> bool {
         matches!(self, Self::Copy | Self::Cut)
     }
+
+    /// Changes the text, the selection or the cursor, or opens what does (编辑菜单): none of it while something is typed
+    /// on a key a stroke starts on ([crate::key_swipe::guard]).
+    pub fn edits(self) -> bool {
+        matches!(
+            self,
+            Self::SelectAll
+                | Self::Copy
+                | Self::Cut
+                | Self::Paste
+                | Self::Undo
+                | Self::Redo
+                | Self::Clear
+                | Self::Restore
+                | Self::FieldStart
+                | Self::FieldEnd
+                | Self::SelectToStart
+                | Self::SelectToEnd
+                | Self::EditMenu
+                | Self::SwipeSelect
+        )
+    }
 }
 
 // `key` and `group` index `ALL` by the discriminant: a variant moved without it would map stored swipes to the wrong key.

@@ -196,6 +196,11 @@ fn conditioned() -> Vec<SettingDef> {
             "key_drawing",
         ),
         shown(
+            def("stroke_plain_keys", Store::App, Kind::Bool, Value::Bool(false), SHARED, "shared_section_all"),
+            strokes(),
+            "key_drawing",
+        ),
+        shown(
             def("StrokeSingles", Store::Engine, int(0, 5), Value::Int(2), SHARED, "shared_section_all"),
             Cond::Any(vec![strokes(), Cond::Fact("swipe_strokes")]),
             "key_drawing",
