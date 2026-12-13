@@ -13,10 +13,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 修复
 
 - 上滑、下滑设成的一对符号（比如 `“”`、`（）`），长按列表里正好是一对的项，上屏后光标停在两个中间，和符号面板里点的一样：接着打右边的会跨过，紧接着退格一起删；上滑、下滑设成的单个左括号也会补上右边的。
+- 带刘海或挖孔的手机横过来时，键盘铺到刘海那一边的屏幕边上，不再在那边让出一条、露出后面的应用。
 
 ### Fixes
 
 - A pair of marks set as a key's swipe (`“”`, `（）`), or an item of a long-press list that is a whole pair, goes in with the cursor between, as the symbol panel's does: the closing one typed next is stepped over, Backspace right after takes both; a swipe set to one opening bracket now adds its closer too.
+- On a phone with a notch or a hole in the screen turned sideways, the keyboard reaches the screen's edge on the notch's side instead of leaving a strip of the app showing there.
 
 ---
 

@@ -168,7 +168,8 @@ object KeyboardArea {
 
     /**
      * As InputView would see it: from API 35 the whole display; below, less the navigation bar and, from API 30,
-     * the cutout across the short side. Not [ctx]'s window: a settings page in split screen shows the keyboard full width.
+     * upright, the cutout (turned, the window covers it). Not [ctx]'s window: a settings page in split screen shows
+     * the keyboard full width.
      */
     fun screens(ctx: Context): Pair<Screen, Screen> = held(ctx).first
 
@@ -248,7 +249,7 @@ object KeyboardArea {
             val w = if (landscape) longSide else shortSide
             val h = if (landscape) shortSide else longSide
             val bar = if (landscape == nowLandscape) now else other
-            val widthPx = w - bar.side - (if (landscape) cutout else 0)
+            val widthPx = w - bar.side
             val worked = toDp(widthPx, density, roundDp)
             val widthDp = nowWidthDp?.takeIf { landscape == nowLandscape && abs(it - worked) <= 1 } ?: worked
             val shape = ScreenShape.landscape(landscape, widthDp)

@@ -72,3 +72,32 @@ case("LS-53", needs="jvm:SettingsCardsLayoutTest.onItsSide、KeyShortcutsPageScr
                "RareCharsCardsUatTest.theCardsAtNight、RareCharsCardsUatTest.theCardsInTheLargestFont、RareCharsCardsUatTest.theCardsOnTheSide")(lambda d: None)
 case("LS-56", platforms="harmony", needs="manual:鸿蒙折叠屏；外屏、展开、折回各看一次九键左边的符号栏")(lambda d: None)
 case("LS-57", platforms="harmony", needs="manual:鸿蒙折叠屏；符号面板外屏、展开、折回、再展开各看一次格子底色")(lambda d: None)
+
+
+@case("LS-58", base="B0", mutates=True, visual=True)
+def ls58(d):
+    import time
+    hole = "com.android.internal.display.cutout.emulation.hole"
+    auto = d.sh("settings get system accelerometer_rotation").strip()
+    d.sh(f"cmd overlay enable-exclusive --category {hole}; settings put system accelerometer_rotation 0")
+    seen = []
+    try:
+        for r in (1, 3):
+            d.sh(f"settings put system user_rotation {r}")
+            time.sleep(2.5)
+            d._keys = d._kb_at = None
+            d.open_page("text")
+            s = d.screen()
+            kb = s.find(rid="keyboard_view", where="ime")
+            if not kb:
+                raise Blocked(f"转 {r * 90}° 后没有键盘")
+            w = max(n.b[2] for n in s.nodes)
+            d.shot("kb", f"挖孔屏转 {r * 90}°：键盘铺到挖孔那一边的屏幕边上，没有露出一条应用")
+            seen.append(f"{r * 90}° {kb.b[0]}–{kb.b[2]}/{w}")
+            # the hole is on the left turned 90°, on the right turned 270°
+            check(kb.b[0] <= 0 if r == 1 else kb.b[2] >= w, f"转 {r * 90}° 键盘在 {kb.b[0]}–{kb.b[2]}，屏宽 {w}：挖孔那一边让出了一条")
+    finally:
+        d.sh(f"settings put system user_rotation 0; settings put system accelerometer_rotation {auto or 0}; cmd overlay disable {hole}")
+        time.sleep(2)
+        d._keys = d._kb_at = None
+    return "，".join(seen)

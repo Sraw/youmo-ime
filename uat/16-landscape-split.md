@@ -324,3 +324,9 @@
 - **操作**：在外屏点「普通文本」框，打开符号面板，截图；展开，截图；再折回外屏，截图；再展开，截图；按住一个符号。
 - **预期**：四张图里每个格子的底色都铺满格子，符号在底色正中，不贴在底色右边、不跑出底色；按住时按下的底色也一样大。
 - **设备**：需要鸿蒙折叠屏，没写成脚本。
+
+### LS-58 [P1] 带刘海或挖孔的手机横过来，键盘铺到刘海那一边的屏幕边上
+- **前提**：B0；模拟器模拟挖孔屏（`adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.hole`），关掉自动旋转，真的把屏幕转过来（`settings put system user_rotation 1`，再 `3`），不用 B0-横屏的改分辨率。
+- **操作**：两个方向各在测试页的「普通文本」框弹出键盘，截图。测完转回竖屏（`user_rotation 0`）、关掉挖孔（`cmd overlay disable …hole`）。
+- **预期**：两个方向键盘都从刘海那一边的屏幕边上开始（转 90° 时键盘左边贴着屏幕左边，转 270° 时右边贴着屏幕右边），和导航栏那一边之间没有露出一条后面应用的画面；刘海可以压在键上，键上的字不躲开它（修好前键盘在刘海那一边让出约 136 px，露出一条应用）。竖着时照旧让开状态栏里的刘海。
+- **JVM**：`LandscapeUatTest.theKeyboardsWindowGoesUnderACutout`（输入法窗口的刘海模式：API 30 起 ALWAYS，API 29 SHORT_EDGES）、`KeyboardScreensTest`（横屏的键盘宽度不再减去刘海）；设备上照跑（真的窗口和 insets）。
