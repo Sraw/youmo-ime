@@ -48,7 +48,7 @@ class PrefsRule : ExternalResource() {
             // the one before the current input method, and the switch to it, another test may have left
             set(quickSwitchInputMethods, quickSwitchInputMethods.defaultValue)
             set(lastOtherInputMethod, lastOtherInputMethod.defaultValue)
-            listOf(voiceAskShown, voiceAskTaken).forEach { set(it, it.defaultValue) }
+            listOf(voiceAskShown, voiceAskTaken, swipeGuardHintShown).forEach { set(it, it.defaultValue) }
             set(expandedFilterKind, expandedFilterKind.defaultValue)
         }
         // the floating keyboard's spot and width, which a drag's end writes: another test's drag moved the theme maker's

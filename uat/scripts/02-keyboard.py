@@ -879,6 +879,9 @@ def kb116(d):
     at = listed.index("光标到结尾") if "光标到结尾" in listed else -1
     check(at >= 0 and listed[at + 1:at + 3] == ["选中至文首", "选中至文尾"], f"命令列表 {listed}")
     q_up_command(d, "选中至文尾", "w 下滑设成选中至文尾", way="下滑", key="w")
+    # 打着拼音时 Q 下滑的那一步：开关开着（默认）什么也不做，见 KB-351
+    home(d, "按键")
+    d.switch("打字时不触发编辑类滑动", False)
     d.step("多行框")
     testbed_field(d, "multiline")
     d.type("hello")

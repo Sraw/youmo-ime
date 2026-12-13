@@ -79,6 +79,7 @@ class NineSceneGesturesTest {
             out += "$what: " + h.api.calls.filter { it.startsWith("sendKey") || it.startsWith("commit") || it.startsWith("select") } +
                 " field ${h.field.text}"
             h.api.calls.clear()
+            h.reported()
         }
         out += "faces: " + h.keys().filter { it.id != null && it.id != "side" }.map { "${it.id}=${it.label}/${it.alt}" }
         for (digit in "123456789") {

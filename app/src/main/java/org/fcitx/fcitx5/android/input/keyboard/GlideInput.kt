@@ -17,6 +17,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.BuildConfig
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.rs.RustBoardTouch
@@ -41,7 +42,7 @@ class GlideInput(
     private val strokes: () -> Boolean = { false },
     private val stroked: (path: FloatArray) -> Unit = {},
     // 笔画筛选灵敏度
-    private val strokeLift: () -> StrokeLift = { StrokeLift.Medium },
+    private val strokeLift: () -> StrokeLift = { AppPrefs.getInstance().keyboard.strokeLift.getValue() },
     // the key at a down never starts a stroke (只从没有下滑命令的键起笔)
     private val keyOnly: (x: Float, y: Float) -> Boolean = { _, _ -> false },
     // in the keyboard's pixels: a stroke lifted short of [strokeLift]
