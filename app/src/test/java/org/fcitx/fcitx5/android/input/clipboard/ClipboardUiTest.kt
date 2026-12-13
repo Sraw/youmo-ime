@@ -53,17 +53,24 @@ class ClipboardUiTest {
         val ctx = RuntimeEnvironment.getApplication()
         val ui = ClipboardUi(ctx, ThemeManager.activeTheme)
         val bar = ui.extension
-        val width = ctx.dp(393)
-        fun places(enter: Boolean): List<Int> {
-            ui.showLock(shown = true, locked = enter, enter = enter)
+        fun places(enter: Boolean, room: Boolean = true, width: Int = ctx.dp(393)): List<Int> {
+            ui.showLock(shown = true, locked = enter, enter = enter, enterRoom = room)
             bar.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ctx.dp(40), View.MeasureSpec.EXACTLY))
             bar.layout(0, 0, width, ctx.dp(40))
             return listOf(ui.recentTab, ui.favoritesTab, ui.searchButton, ui.deleteAllButton, ui.lockButton).flatMap { listOf(it.left, it.right) }
         }
-        val without = places(false)
-        assertEquals(View.GONE, ui.enterButton.visibility)
-        assertEquals(without, places(true))
-        assertEquals(View.VISIBLE, ui.enterButton.visibility)
-        assertTrue("before the search: ${ui.enterButton.right}", ui.enterButton.right <= ui.searchButton.left)
+        val narrow = ctx.dp(300)
+        for (width in listOf(ctx.dp(393), narrow)) {
+            val without = places(false, width = width)
+            assertEquals(View.GONE, ui.enterButton.visibility)
+            assertEquals(without, places(true, width = width))
+            assertEquals(View.VISIBLE, ui.enterButton.visibility)
+            assertTrue("before the search: ${ui.enterButton.right}", ui.enterButton.right <= ui.searchButton.left)
+        }
+        // a field of one line, where it never comes: no room kept, a narrow bar's tabs keep their sides
+        places(false, width = narrow)
+        val squeezed = ui.favoritesTab.width
+        places(false, room = false, width = narrow)
+        assertTrue("one line: ${ui.favoritesTab.width} wider than $squeezed", ui.favoritesTab.width > squeezed)
     }
 }

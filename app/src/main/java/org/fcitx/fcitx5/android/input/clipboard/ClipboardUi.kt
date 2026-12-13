@@ -132,9 +132,9 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) return
             val tabs = listOf(recentTab, favoritesTab)
-            // the ⏎ comes and goes: counted always, the tabs keep their padding when it does
+            // the ⏎ comes and goes with the lock: counted wherever it may, the tabs keep their padding when it does
             val others = (0 until childCount).map(::getChildAt)
-                .filter { (it.visibility != GONE || it === enterButton) && it !== recentTab && it !== favoritesTab && (it.layoutParams as LayoutParams).weight == 0f }
+                .filter { (it.visibility != GONE || (it === enterButton && enterRoom)) && it !== recentTab && it !== favoritesTab && (it.layoutParams as LayoutParams).weight == 0f }
                 .sumOf { if (it === enterButton) (it.layoutParams as LayoutParams).width else it.measuredWidth }
             val words = tabs.map { ceil(Layout.getDesiredWidth(it.text, it.paint)).toInt() }
             // a tab at its maxWidth stays that wide at any padding: only the others' sides give room
@@ -161,7 +161,14 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
     }
 
     /** As the symbol panel's lock: an open lock while a paste goes back to the keys, read as what a tap does. */
-    fun showLock(shown: Boolean, locked: Boolean, enter: Boolean) {
+    /** Room for the ⏎ where it may come ([enterRoom]): a field of one line keeps the tabs' padding. */
+    private var enterRoom = false
+
+    fun showLock(shown: Boolean, locked: Boolean, enter: Boolean, enterRoom: Boolean = enter) {
+        if (this.enterRoom != enterRoom) {
+            this.enterRoom = enterRoom
+            extension.requestLayout()
+        }
         enterButton.visibility = if (enter) View.VISIBLE else View.GONE
         lockButton.visibility = if (shown) View.VISIBLE else View.GONE
         lockButton.setIcon(if (locked) BarIcons.LOCK else BarIcons.LOCK_OPEN)

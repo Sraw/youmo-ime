@@ -195,7 +195,9 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
 
     private fun showLock() {
         val lines = service.currentInputEditorInfo?.toEditorTraits()?.showsLines == true
-        ui.showLock(clipboardReturnAfterPaste, locked, RustClipboardPages.showsEnter(locked, clipboardReturnAfterPaste, lines))
+        val enter = RustClipboardPages.showsEnter(locked, clipboardReturnAfterPaste, lines)
+        // locked or not, so the lock moves nothing
+        ui.showLock(clipboardReturnAfterPaste, locked, enter, RustClipboardPages.showsEnter(true, clipboardReturnAfterPaste, lines))
     }
 
     private val query = RustSearchQuery()

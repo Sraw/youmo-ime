@@ -2,8 +2,8 @@
 // lists its entries; a tap commits one, 返回 gives the keys back for a keyword.
 import { Shown, Typing } from './Typing';
 
-// the user's phrases and the tables' few in one go: no keyword typed, the host lists those alone
-const MOST = 1000;
+// fetched as it scrolls on, as Android's pages: an imported file's thousands and the 「＋添加」 after them all reached
+const BATCH = 100;
 
 function colorOf(colors: Record<string, number>, name: string): string {
   return `#${((colors[name] ?? 0xFF808080) >>> 0).toString(16).padStart(8, '0')}`;
@@ -13,10 +13,11 @@ function colorOf(colors: Record<string, number>, name: string): string {
 export struct QuickListPanel {
   @Param colors: Record<string, number> = {};
   @Local shown: Shown = Typing.shown;
+  @Local fetched: number = BATCH;
 
   // read anew as the candidates change under it: 快速输入's come after it opens
   private rows(): string[] {
-    return this.shown.candidates.length === 0 ? [] : Typing.candidatesFrom(0, MOST).words;
+    return this.shown.candidates.length === 0 ? [] : Typing.candidatesFrom(0, this.fetched).words;
   }
 
   build() {
@@ -57,6 +58,11 @@ export struct QuickListPanel {
       }
       .layoutWeight(1)
       .padding({ left: 4, right: 4 })
+      .onReachEnd(() => {
+        if (Typing.candidatesFrom(this.fetched, 1).words.length > 0) {
+          this.fetched += BATCH;
+        }
+      })
     }
     .width('100%')
     .height('100%')

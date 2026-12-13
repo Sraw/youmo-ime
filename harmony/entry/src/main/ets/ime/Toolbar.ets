@@ -204,6 +204,10 @@ export struct Toolbar {
       }, REPEAT_AFTER_MS);
     } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
       this.stopArrow();
+      // after the click this touch makes, if any: a finger slid off makes none, and a screen reader's next one has no touch
+      setTimeout(() => {
+        this.arrowTouched = false;
+      }, 0);
     }
   }
 

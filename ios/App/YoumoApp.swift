@@ -17,6 +17,10 @@ struct YoumoApp: App {
         if let keyboard = UserDefaults.standard.string(forKey: "pinyinKeyboard") {
             Shared.settings?.set(keyboard, forKey: Shared.pinyinKeyboardKey)
         }
+        // the panels' tests start with 快速输入 on the bar: the list is the app's setting, kept on this simulator from a run before
+        if UserDefaults.standard.bool(forKey: "testPanels") {
+            Shared.settings?.removeObject(forKey: "quick_phrase_list")
+        }
         // the input methods in order (`-inputMethods keyboard-us,engine-wubi`; empty: as installed)
         if let list = UserDefaults.standard.string(forKey: "inputMethods") {
             Shared.settings?.set(InputMethod.json(list.split(separator: ",").map(String.init)), forKey: InputMethod.listKey)
