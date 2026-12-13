@@ -1716,13 +1716,17 @@ export class Typing {
     Typing.voiceWatch.begin(hooks.field);
   }
 
-  /** The field about to be let go: what still shows goes into it as text now, and nothing of the talk after. */
-  static voiceLeave(): void {
+  /** The field about to be let go: the keyboard's preview off it, what showed typed in its place when [types] (not
+   *  when the talk went with the field), and nothing of the talk after. */
+  static voiceLeave(types: boolean): void {
     const client = Typing.client;
-    if (client !== undefined && Typing.voicePreviewed && Typing.voiceOwns()) {
+    if (client !== undefined && Typing.voicePreviewed) {
       const text = Typing.voicePreviewText;
+      const owns = Typing.voiceOwns();
       Typing.voicePreview(client, '');
-      Typing.text(text);
+      if (types && owns) {
+        Typing.text(text);
+      }
     }
     Typing.voiceTalk = undefined;
   }
@@ -1777,13 +1781,14 @@ export class Typing {
     Typing.voicePreview(client, composing);
   }
 
+  // the keyboard's own preview comes off whatever the field became; only text waits on the field being the talk's
   static voiceCommit(text: string): void {
     const client = Typing.client;
-    if (client === undefined || !Typing.voiceOwns()) {
+    if (client === undefined) {
       return;
     }
     Typing.voicePreview(client, '');
-    if (text.length > 0) {
+    if (text.length > 0 && Typing.voiceOwns()) {
       Typing.text(text);
       Typing.voiceWrote(client);
     }

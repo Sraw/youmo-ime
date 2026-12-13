@@ -97,10 +97,10 @@ impl VoiceTap {
             (_, Mic | Mask | Outside | Quiet) if self.hold => None,
             (_, Dropped) => None,
             (TapState::Listening, Again) => None,
-            // the field's connection about to go: what shows typed now (no direct typing here, as Android's hidden)
+            // the field's connection about to go: what was heard typed now, stopping or not, as Android's `leave()`
             (_, InputEnded) => {
                 self.state = TapState::Over;
-                Some(VoiceEvent::UserTypeShown { now })
+                Some(VoiceEvent::Leaving)
             }
             (_, Hidden) => {
                 self.state = TapState::Stopping;
@@ -1005,6 +1005,14 @@ impl Voice {
             HoldSaid::Cancel => self.cancel(),
             HoldSaid::Nothing => {}
         }
+    }
+
+    /// The field about to go: what was heard typed now; true when the talk was dropped with it instead (held in the
+    /// cancel zone), when nothing of it may be typed.
+    pub fn leave(&mut self) -> bool {
+        let on = self.talking();
+        self.press(Press::InputEnded);
+        on && self.talk.is_none()
     }
 
     /// A talk is on.
@@ -2061,7 +2069,8 @@ mod tests {
         assert!(matches!(tap.event(Press::Mic, 3), Some(VoiceEvent::Interrupted { .. })));
         let mut tap = VoiceTap::default();
         assert!(matches!(tap.event(Press::Hidden, 1), Some(VoiceEvent::UserStop { .. })));
-        assert!(matches!(tap.event(Press::InputEnded, 2), Some(VoiceEvent::UserTypeShown { .. })));
+        // stopping already, the field leaving: typed now, not waited for
+        assert!(matches!(tap.event(Press::InputEnded, 2), Some(VoiceEvent::Leaving)));
         assert!(tap.event(Press::Mic, 3).is_none());
     }
 
@@ -2339,16 +2348,27 @@ mod tests {
         v.begin(s).unwrap();
         talk(&mut v, 20, true);
         std::thread::sleep(Duration::from_millis(200));
-        v.press(Press::InputEnded);
+        assert!(!v.leave());
         assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)));
-        // in the cancel zone it goes with the field
+        // lifted, the tail still heard: leaving types what was heard at once
+        let mut s = start(Engine::Base);
+        s.hold = Some(100.0);
+        v.begin(s).unwrap();
+        talk(&mut v, 20, true);
+        std::thread::sleep(Duration::from_millis(200));
+        v.press(Press::Lift);
+        assert!(!v.leave());
+        assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)));
+        // in the cancel zone it goes with the field, nothing typed
         let mut s = start(Engine::Base);
         s.hold = Some(100.0);
         v.begin(s).unwrap();
         talk(&mut v, 20, true);
         v.hold_moved(-150.0);
-        v.press(Press::InputEnded);
+        assert!(v.leave());
         assert!(!v.talking());
+        // no talk: nothing dropped
+        assert!(!v.leave());
     }
 
     #[test]
