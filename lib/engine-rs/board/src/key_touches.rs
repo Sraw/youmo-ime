@@ -712,6 +712,9 @@ impl board_touch::Port for Letters<'_> {
         self.live.plain_keys
             && name.is_some_and(|name| has_down_command(self.set, KeyId::of(name).name(), self.live.down))
     }
+    fn key_at(&self, x: f32, y: f32) -> Option<u32> {
+        slot_at(self.slots, x, y).map(|s| s.number)
+    }
     fn tap_key(&mut self, x: f32, y: f32) {
         if let Some(slot) = slot_at(self.slots, x, y) {
             self.acts.push((slot.number, Act::Click(x, y)));
