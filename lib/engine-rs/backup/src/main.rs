@@ -187,7 +187,6 @@ fn again(platform: Platform, backup: &Path, dir: &Path, out: &Path) -> Res<()> {
     let mut restores = ALL.to_vec();
     restores.retain(|k| match k {
         ItemKind::Android | ItemKind::Favorites => platform == Platform::Android,
-        ItemKind::VoiceWriting => platform != Platform::Ohos,
         _ => true,
     });
     let built_in = |id: &str, light: bool| BuiltIn { id: id.into(), here: id.into(), light, dark: true };
