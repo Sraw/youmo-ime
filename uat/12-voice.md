@@ -267,7 +267,7 @@
 - **前提**：无（JVM；真机上造不出这三种错）。
 - **操作**：按住空格说话，分别遇到：语音模型载入失败（还没听到什么）；说了「今天天气」后麦克风出错；说了「今天天气」后识别出错。每次出错后再松开手指。
 - **预期**：卡片上分别提示「语音模型载入失败」「无法使用麦克风」「语音识别出错」，「松开上屏」的提示收起；框里是出错前已经听到的（第一种是空的，后两种是「今天天气」），松开后不再上屏一遍。松开手指以后（收尾时）麦克风才出错的，不算出错：不提示，麦克风照常关掉，听到的照常上屏。
-- **JVM**：`VoiceFailureUatTest.eachFailureSaysItsOwnMessageAndWhatWasHeardIsTyped`（一张表三行，即上面三种错：假识别器 `FakeRecognizer.fail` 报出错，其后是真的 VoiceSession 和卡片）、`DeviceVoiceModelsMicrophoneTest.aReadThrowingIsTheMicrophonesFailure`（真的 VoiceListener，读麦克风时抛异常报的是「无法使用麦克风」，不是「语音识别出错」）、`DeviceVoiceModelsMicrophoneTest.aReadThrowingOnceLiftedIsNoFailure`（松开手指以后读麦克风才抛异常：不报失败，麦克风停下），都在 `:app:testDebugUnitTest`；设备上不跑。
+- **JVM**：`VoiceFailureUatTest.eachFailureSaysItsOwnMessageAndWhatWasHeardIsTyped`（一张表三行，即上面三种错：假识别器 `FakeRecognizer.fail` 报出错，其后是真的 VoiceSession 和卡片）、`DeviceVoiceModelsMicrophoneTest.aReadThrowingIsTheMicrophoneLost`（真的 DeviceVoiceModels，读麦克风时抛异常报的是麦克风丢了，不是识别出错），在 `:app:testDebugUnitTest`；youmo-voice `voice/tests/run.rs` 的 the_microphone_lost_while_spoken_into_ends_the_talk_saying_so（说话中丢了报「无法使用麦克风」）和 the_microphone_lost_in_the_tail_ends_the_capture_and_still_types（松开手指以后才丢：不报失败，照样上屏）；设备上不跑。
 
 ### VO-40 [P1] 模型还在载入时结束说话，麦克风随即关掉
 <!-- R25r2 F7829 (voice-7)：载入模型时关掉，麦克风一直开着 -->
