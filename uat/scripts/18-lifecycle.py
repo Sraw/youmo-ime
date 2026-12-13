@@ -3,7 +3,7 @@
 import re
 import time
 
-from uat import BROWSER, PKG, TESTBED, Blocked, case, check, choose, home, open_url, script
+from uat import BROWSER, IME, PKG, TESTBED, Blocked, add_im, case, check, choose, home, open_url, script
 
 
 def fields(d, s=None):
@@ -779,3 +779,106 @@ def lc43(d):
     d.shot("ime", "5 次重启后打的字")
     d.expect_field("你好")
     return f"5 次停掉再马上点框：没有闪退，{suffixed} 次首个邮箱框有后缀，打出「你好」"
+
+
+def first_im(d, name):
+    """the input method [name] dragged to the top of 输入法's list: a host started anew starts in it"""
+    d.hide_keyboard()
+    d.open_settings()
+    d.goto("输入法")
+    items = [n for n in d.screen().app() if n.cls == "TextView" and n.clickable and n.text]
+    it = next((n for n in items if n.text == name), None)
+    if not it:
+        raise Blocked(f"输入法页没有「{name}」：{[n.text for n in items]}")
+    x, y, top = it.c[0], it.c[1], items[0].b[1] + 10
+    d.touch(("down", x, y), ("sleep", 0.8), *[st for i in range(1, 5) for st in (("move", x, y + (top - y) * i // 4), ("sleep", 0.1))],
+            ("sleep", 0.5), ("up", x, top))
+    time.sleep(1)
+    order = [n.text for n in d.screen().app() if n.cls == "TextView" and n.clickable and n.text]
+    check(order[:1] == [name], f"拖完输入法的顺序是 {order}")
+
+
+def record_back(d, seconds=8):
+    """switched to another input method, ours killed, then back on the text page while the screen is recorded:
+    the frames' keyboard halves from ours coming in, in order"""
+    import os
+    import shutil
+    import subprocess
+    import tempfile
+    import io
+    from PIL import Image, ImageChops, ImageStat
+    other = next((l for l in d.sh("ime list -s").split() if l and l != IME), None)
+    if not other:
+        raise Blocked("没有别的输入法可切")
+    d.sh(f"ime set {other}")
+    time.sleep(3)
+    theirs = Image.open(io.BytesIO(d.adb("exec-out", "screencap", "-p", binary=True))).convert("RGB")
+    # on the home screen while recording starts: the keys recorded are ours alone
+    d.sh("input keyevent KEYCODE_HOME")
+    time.sleep(1)
+    d.sh(f"am kill {PKG}")
+    time.sleep(1)
+    if d.sh(f"pidof {PKG}").strip():
+        raise Blocked("幽默的进程没结束")
+    d.sh("logcat -c")
+    tmp = tempfile.mkdtemp(prefix="uat-rec-")
+    try:
+        rec = subprocess.Popen(["adb", "-s", d.serial, "shell", "screenrecord", "--time-limit", str(seconds), "/sdcard/uat-rec.mp4"])
+        time.sleep(0.8)
+        d.sh(f"ime set {IME}")
+        d.open_page("text")
+        rec.wait(timeout=seconds + 20)
+        d.adb("pull", "/sdcard/uat-rec.mp4", os.path.join(tmp, "r.mp4"))
+        subprocess.run(["ffmpeg", "-loglevel", "quiet", "-i", os.path.join(tmp, "r.mp4"), "-vf", "fps=10,scale=360:-1",
+                        os.path.join(tmp, "f%04d.png")])
+        frames = [Image.open(os.path.join(tmp, f)).convert("RGB") for f in sorted(os.listdir(tmp)) if f.endswith(".png")]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if not frames:
+        raise Blocked("录屏没有帧")
+    w, h = frames[0].size
+
+    # above the navigation bar
+    def band(f):
+        return f.crop((0, int(h * 0.55), w, int(h * 0.92)))
+    def keys(b):
+        # a light band (the home screen's is dark), no longer one flat colour
+        st = ImageStat.Stat(b.convert("L"))
+        return st.mean[0] > 170 and st.stddev[0] > 15
+    def like(a, b):
+        return ImageStat.Stat(ImageChops.difference(a, b).convert("L")).mean[0] < 8
+    halves = [band(f) for f in frames]
+    other_keys = band(theirs.resize((w, h)))
+    # the field may show the other's keys for a moment first: ours come after the last frame with none or with those
+    not_ours = [i for i, b in enumerate(halves) if not keys(b) or like(b, other_keys)]
+    return halves[not_ours[-1] + 1 if not_ours else 0:]
+
+
+@case("LC-44", base="B0", mutates=True, visual=True)
+def lc44(d):
+    import io
+    from PIL import Image
+    add_im(d, "双拼")
+    script("07-shuangpin").luan17(d)
+    first_im(d, "双拼")
+    d.open_page("text")
+    shown = record_back(d)
+    log = d.sh("logcat -d | grep -E 'onStartInputView|input method now'")
+    if not shown:
+        raise Blocked(f"录屏里只有 {len(shown)} 帧有键盘")
+    # the other input method's last frames before ours: from the first that changed on
+    ours = shown
+    fw, fh = ours[0].size
+    strip = Image.new("RGB", (fw * 3, fh * 2), "white")
+    for i, f in enumerate(ours[:6]):
+        strip.paste(f, (i % 3 * fw, i // 3 * fh))
+    buf = io.BytesIO()
+    strip.save(buf, "PNG")
+    d.shot((0, 0, strip.width, strip.height), "结束进程后切回：键盘出来的头几帧都是乱序17、空格写「双拼」，没有 26 键和「（不可用）」", png=buf.getvalue())
+    d._keys = None
+    keys = d.keys(refresh=True)
+    check("hp" in keys and "sh" in keys, f"切回来以后键盘是 {sorted(keys)}")
+    view = log.find("onStartInputView")
+    now = log.find("input method now")
+    return f"键盘出来 {'在' if 0 <= view < now else '不在'}引擎报输入法之前；头几帧拼在截图里"
+

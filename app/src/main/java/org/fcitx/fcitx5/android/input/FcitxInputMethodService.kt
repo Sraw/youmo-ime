@@ -110,6 +110,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyleState
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.SpaceCursor
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
+import org.fcitx.fcitx5.android.input.keyboard.StartInputMethod
 import org.fcitx.fcitx5.android.input.keyboard.SwipeSelection
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTrace
 import org.fcitx.fcitx5.android.input.keyboard.keyboardCompact
@@ -593,6 +594,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         EngineNotices.sayer = engineSayer
         localeResources?.pickedChanged()
         PunctuationStartKeys.preload(this)
+        StartInputMethod.open(this)
         // listed off the main thread: an input start (KeyboardPicker.offers) reads no file
         CustomKeyboards.relist()
         fcitx = HostDaemon.connect(javaClass.name)
