@@ -42,6 +42,11 @@ final class SlotList: UIScrollView {
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
+    /// Items in view at once, for a column that comes to rest on a whole item; nil: it stops where a fling does.
+    var resting: Int? {
+        didSet { delegate = resting == nil ? nil : self }
+    }
+
     /// How far it is scrolled, in rows.
     var row: CGFloat {
         get { rowHeight > 0 ? contentOffset.y / rowHeight : 0 }
@@ -133,5 +138,16 @@ final class SlotList: UIScrollView {
         override var isHighlighted: Bool {
             didSet { backgroundColor = isHighlighted ? pressed : normal }
         }
+    }
+}
+
+extension SlotList: UIScrollViewDelegate {
+    // stopped between two items, an end showed half of one: the drag or fling ends on the nearest whole one
+    func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint,
+                                   targetContentOffset: UnsafeMutablePointer<CGPoint>) {
+        guard let shown = resting, rowHeight > 0 else { return }
+        let item = scrollRestItem(scrolled: Float(targetContentOffset.pointee.y), itemSize: Float(rowHeight),
+                                  count: UInt32(items.count), show: UInt32(shown))
+        targetContentOffset.pointee.y = min(CGFloat(item) * rowHeight, max(0, contentSize.height - bounds.height))
     }
 }

@@ -1327,6 +1327,9 @@ export function scrollMenuChange(opened: string, now: string, list: string, inde
 /** The change's undo on now; null where the list changed since. */
 export function scrollMenuUndone(now: string, list: string, before: string, after: string, readOnly: boolean): string | null;
 
+/** The item a scroll column comes to rest on, its first in view: the nearest whole one. */
+export function scrollRestItem(scrolled: number, itemSize: number, count: number, show: number): number;
+
 /** A text measured by ArkTS: its font, weight, size and letter spacing (0: none) as sceneBuild asked, and the answer. */
 export interface SceneSize {
   text: string;

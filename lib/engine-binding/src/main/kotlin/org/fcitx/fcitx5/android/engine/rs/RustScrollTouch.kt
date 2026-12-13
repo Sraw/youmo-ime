@@ -88,7 +88,12 @@ class RustScrollTouch<T : Any>(slop: Int) {
         /** The item [at] px from the list's start, -1 for none. */
         fun itemAt(at: Float, itemSize: Int, count: Int): Int = if (TouchLibrary.loaded) placeAt(at, itemSize, count) else NONE
 
+        /** The item a column rests on, its first in view, [scrolled] px in with [show] in view; -1 where the library did not load. */
+        fun restItem(scrolled: Float, itemSize: Int, count: Int, show: Int): Int =
+            if (TouchLibrary.loaded) restAt(scrolled, itemSize.toFloat(), count, show) else NONE
+
         @JvmStatic private external fun placeAt(at: Float, itemSize: Int, count: Int): Int
+        @JvmStatic private external fun restAt(scrolled: Float, itemSize: Float, count: Int, show: Int): Int
         @JvmStatic private external fun make(slop: Int): Long
         @JvmStatic private external fun release(handle: Long)
     }

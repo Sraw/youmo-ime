@@ -14,7 +14,7 @@ use youmo_board::board_touch::{Action, BoardTouch, Cell, Event, Ink, Out, Pointe
 use youmo_board::glide::Ways;
 use youmo_board::page_stroke::{PageLimits, PageStrokeTouch, Route};
 use youmo_board::posted::NEVER;
-use youmo_board::scroll_column::{ScrollColumnTouch, item_at};
+use youmo_board::scroll_column::{ScrollColumnTouch, item_at, rest_item};
 use youmo_board::stroke_shape::classify;
 
 use crate::jni_door::method;
@@ -657,6 +657,18 @@ unsafe extern "system" fn column_item_at(_: *mut JNIEnv, _: jclass, at: jfloat, 
     item_at(at, size, usize::try_from(count).unwrap_or(0)).map_or(-1, |i| i as jint)
 }
 
+unsafe extern "system" fn column_rest_at(
+    _: *mut JNIEnv,
+    _: jclass,
+    scrolled: jfloat,
+    size: jfloat,
+    count: jint,
+    show: jint,
+) -> jint {
+    let n = |v: jint| usize::try_from(v).unwrap_or(0);
+    rest_item(scrolled, size, n(count), n(show)) as jint
+}
+
 /// As the library loads.
 ///
 /// # Safety
@@ -695,6 +707,7 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         method(b"crowded\0", b"(JI)Z\0", column_crowded as *mut c_void),
         method(b"cancel\0", b"(J)Z\0", column_cancel as *mut c_void),
         method(b"placeAt\0", b"(FII)I\0", column_item_at as *mut c_void),
+        method(b"restAt\0", b"(FFII)I\0", column_rest_at as *mut c_void),
     ];
     // SAFETY: as above
     unsafe {

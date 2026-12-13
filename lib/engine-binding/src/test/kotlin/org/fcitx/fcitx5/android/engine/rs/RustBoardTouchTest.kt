@@ -247,6 +247,20 @@ class RustBoardTouchTest {
         assertTrue("$due menus", due > 100)
     }
 
+    @Test
+    fun aScrollColumnRestsOnTheNearestWholeItemThroughTheDoor() {
+        // 56 px items, four of ten in view: stopped 34 px in, the next item comes to the top
+        assertEquals(1, RustScrollTouch.restItem(34f, 56, 10, 4))
+        assertEquals(0, RustScrollTouch.restItem(27f, 56, 10, 4))
+        assertEquals(6, RustScrollTouch.restItem(900f, 56, 10, 4))
+        TouchLibrary.answerInTests = { false }
+        try {
+            assertEquals(-1, RustScrollTouch.restItem(34f, 56, 10, 4))
+        } finally {
+            TouchLibrary.answerInTests = null
+        }
+    }
+
     // where the library did not load the column scrolls and clicks, and a second finger is still no tap: else two pick an item
     @Test
     fun aScrollColumnWithoutTheLibraryTakesASecondFingerAsNoTap() {

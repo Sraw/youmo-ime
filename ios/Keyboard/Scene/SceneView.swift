@@ -709,6 +709,7 @@ final class SceneView: UIView {
             // on the letters a mark goes through the engine, as the nine keys' column's
             let raw = ["Number", "Symbol"].contains(board)
             let column = SlotList(frame: at, lanes: 1, rowHeight: at.height / CGFloat(max(1, slot.show)))
+            column.resting = Int(max(1, slot.show))
             column.pressed = color("keyPressHighlight")
             column.show(items.map { SlotList.Item(text: raw ? $0 : punctuation[$0] ?? $0, id: "scroll-\($0)", size: Self.scrollSize, color: color("altKeyText")) })
             column.picked = { [weak self] j in
@@ -718,6 +719,7 @@ final class SceneView: UIView {
         }
         if let slot = scene.slots.first(where: { $0.kind == "nine-side" }), let at = frame(slot) {
             let column = SlotList(frame: at, lanes: 1, rowHeight: at.height / CGFloat(Self.nineShow))
+            column.resting = Int(Self.nineShow)
             column.pressed = color("keyPressHighlight")
             column.picked = { [weak self] j in self?.nineSidePicked(j) }
             slotViews.append(column)
