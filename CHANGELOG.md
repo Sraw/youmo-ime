@@ -38,6 +38,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 快速输入可以显示成列表：在 设置 → 词库与短语 → 快速输入 最下面打开「列表」，进快速输入时键盘的位置换成一条条的列表（和剪贴板面板一样，注释在上、内容在下），点一条上屏；要打关键词点栏左边的 ← 回到键盘。默认还是候选栏的样子。三个平台都有，跟着备份走。
 
 - 工具栏能放 **向左移动光标**、**向右移动光标** 两个按钮（箭头加光标竖线的图）：点一下光标移一个字，按住一直移，和文本编辑面板的箭头一样，不用开面板。默认不放，在 设置 → 按键 → 工具栏按钮 里勾上。三个平台都有。
+- 新设置 **符号候选**（**通用输入**，默认关）：打出符号的名称时，候选里跟着给出这个符号：`sheshidu` 出「摄氏度」和 ℃、`budengyu` 出 ≠、`pingfang` 出 ²、`yuedengyu` 出 ≈。收了两百多个名称（运算、上下标、单位、货币、箭头、序号、希腊字母、常见记号），一个名称最多三个符号，排法和表情候选一样（第三个起、在表情前面），不学进词库，长按能屏蔽。拼音、双拼、九键和码表都有，三个平台都有。
 
 ### 修复
 
@@ -82,6 +83,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Quick input can show as a list: turn on 列表 at the bottom of Settings → Dictionaries and phrases → Quick input, and entering it puts the phrases one to a row in place of the keys (as the clipboard panel lists its entries, the note above the text); a tap commits one, ← on the bar gives the keys back for a keyword. The bar stays the default. On all three platforms, kept in backups.
 
 - Two toolbar buttons, cursor left and cursor right (an arrow by a text caret): a tap moves the cursor one character, held it goes on, as the editing panel's arrows, with no panel to open. Not on the bar by default; tick them in Settings → Keys → Toolbar buttons. On all three platforms.
+- A new setting, **Symbols among the candidates** (**Shared typing**, off by default): typing a symbol's name offers the symbol, `sheshidu` (摄氏度) ℃, `budengyu` (不等于) ≠, `pingfang` (平方) ², `yuedengyu` (约等于) ≈. Some two hundred names (operators, super- and subscripts, units, currencies, arrows, numbered marks, Greek letters, common signs), at most three symbols each, placed as emoji are (from the third candidate, before the emoji), never learned, blockable by a long press. In pinyin, shuangpin, the nine keys and the tables, on all three platforms.
 
 ### Fixes
 

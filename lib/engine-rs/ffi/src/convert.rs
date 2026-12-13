@@ -467,12 +467,17 @@ pub struct RsSettings {
     pub nine_keys: RsNineKeys,
     pub own_keys: Option<Vec<String>>,
     pub english_suggest: bool,
+    /// 自动加空格.
+    #[uniffi(default = true)]
     pub english_auto_space: bool,
     pub candidate_reading: String,
     pub stroke_singles: i32,
     /// `Head` or `PerChar`.
     pub stroke_mode: String,
     pub wubi98: bool,
+    /// 符号候选.
+    #[uniffi(default = false)]
+    pub symbols: bool,
 }
 
 impl From<&RsSettings> for EngineSettings {
@@ -521,6 +526,7 @@ impl From<&RsSettings> for EngineSettings {
             stroke_singles: s.stroke_singles,
             stroke_mode: StrokeMode::of(&s.stroke_mode),
             wubi98: s.wubi98,
+            symbols: s.symbols,
         }
     }
 }
@@ -570,6 +576,7 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
         stroke_singles: s.stroke_singles,
         stroke_mode: s.stroke_mode.key().into(),
         wubi98: s.wubi98,
+        symbols: s.symbols,
     }
 }
 

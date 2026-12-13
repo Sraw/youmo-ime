@@ -73,6 +73,8 @@ pub struct EngineSettings {
     /// 空格上屏联想词.
     pub space_picks_prediction: bool,
     pub emoji: bool,
+    /// 符号候选.
+    pub symbols: bool,
     pub chaizi: bool,
     pub built_in_phrases: bool,
     pub page_size: i32,
@@ -110,6 +112,7 @@ impl Default for EngineSettings {
             prediction: true,
             space_picks_prediction: false,
             emoji: true,
+            symbols: false,
             chaizi: true,
             built_in_phrases: true,
             page_size: DEFAULT_PAGE_SIZE,
@@ -146,6 +149,7 @@ impl PartialEq for EngineSettings {
             && self.prediction == o.prediction
             && self.space_picks_prediction == o.space_picks_prediction
             && self.emoji == o.emoji
+            && self.symbols == o.symbols
             && self.chaizi == o.chaizi
             && self.built_in_phrases == o.built_in_phrases
             && self.page_size == o.page_size

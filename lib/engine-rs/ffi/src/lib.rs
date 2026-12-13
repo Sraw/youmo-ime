@@ -187,7 +187,7 @@ fn read_pinyin(bytes: Bytes) -> Read {
 
 // the doors the host calls before READY, needing no data: answered as the engine would, done on it once made
 enum Held {
-    Settings(EngineSettings),
+    Settings(Box<EngineSettings>),
     UseHabits(Time, bool),
     AutoBackup(Time, bool),
 }
@@ -356,7 +356,7 @@ fn learning_in(
 impl RustEngine {
     /// `set_settings` in the core's terms, as the host door passes them: held until the engine is made.
     fn settings(&self, settings: EngineSettings) -> Result<(), EngineError> {
-        if self.held(|| Held::Settings(settings.clone()))? {
+        if self.held(|| Held::Settings(Box::new(settings.clone())))? {
             return Ok(());
         }
         self.call(None, |e, _| e.set_settings(settings))
@@ -437,7 +437,7 @@ impl RustEngine {
     fn replay(&self, inner: &Inner, held: Held) {
         let door = &inner.door;
         let done = catch_unwind(AssertUnwindSafe(|| match held {
-            Held::Settings(s) => door.with(|e| e.set_settings(s)),
+            Held::Settings(s) => door.with(|e| e.set_settings(*s)),
             Held::UseHabits(t, on) => {
                 self.at(inner, &t);
                 door.with(|e| e.set_use_habits(on))

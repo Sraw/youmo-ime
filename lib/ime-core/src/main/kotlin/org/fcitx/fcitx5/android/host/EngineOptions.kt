@@ -59,6 +59,7 @@ class EngineOptions {
     private val prediction = Option(EngineSettings.PREDICTION, Flag, TRUE)
     private val spacePicks = Option(EngineSettings.SPACE_PICKS_PREDICTION, Flag, FALSE)
     private val emoji = Option(EngineSettings.EMOJI, Flag, TRUE)
+    private val symbols = Option(EngineSettings.SYMBOLS, Flag, FALSE)
     private val chaizi = Option(EngineSettings.CHAIZI, Flag, TRUE)
     private val builtInPhrases = Option(EngineSettings.BUILT_IN_PHRASES, Flag, TRUE)
     private val modelLevel = Option(EngineSettings.MODEL_LEVEL, Names(ModelChoice.entries.map { it.key }), ModelChoice.AUTO.key)
@@ -98,7 +99,7 @@ class EngineOptions {
     internal val entries: List<Any> = listOf(
         shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, englishAutoSpace,
         candidateReading,
-        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode,
+        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode, symbols,
     ) + tables.values
 
     private val values = HashMap<String, String>()
@@ -211,6 +212,7 @@ class EngineOptions {
             prediction = flag(prediction.key),
             spacePicksPrediction = flag(spacePicks.key),
             emoji = flag(emoji.key),
+            symbols = flag(symbols.key),
             chaizi = flag(chaizi.key),
             builtInPhrases = flag(builtInPhrases.key),
             pageSize = pageSizeValue,
@@ -291,13 +293,13 @@ class EngineOptions {
 
     // EnginePinyinPage and the others
     private fun pageOf(im: String): List<Any>? = when (im) {
-        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, fuzzy)
+        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, fuzzy)
         // 简拼 read, not shown: it greys out unpaired slips
-        InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, modelLevel, shuangpinKeysShown, abbreviations, unpairedSlips, fuzzy)
+        InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, symbols, modelLevel, shuangpinKeysShown, abbreviations, unpairedSlips, fuzzy)
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest, englishAutoSpace)
         // one version for both: 五笔拼音 98 is 五笔 98's table with pinyin
-        InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, modelLevel, wubiVersion)
-        in tables -> listOf(pageSize, prediction, spacePicks, emoji, modelLevel)
+        InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, modelLevel, wubiVersion)
+        in tables -> listOf(pageSize, prediction, spacePicks, emoji, symbols, modelLevel)
         else -> null
     }
 

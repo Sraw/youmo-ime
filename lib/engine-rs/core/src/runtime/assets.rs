@@ -526,6 +526,11 @@ impl<'d> EngineAssets<'d> {
         all.into_iter().filter(|e| *shown.entry(e.clone()).or_insert_with(|| (self.emoji_shows)(e))).collect()
     }
 
+    /// 符号候选: [word]'s symbols the phone can draw.
+    pub fn symbols_of(&self, word: &str) -> Vec<String> {
+        crate::phrase::Symbols::drawn(word, |c| self.shows(c))
+    }
+
     fn chaizi(&self) -> &Chaizi {
         self.chaizi.get_or_init(|| {
             self.read_or(files::CHAIZI_DATA, "no characters by their parts", Chaizi::empty(), Chaizi::open)

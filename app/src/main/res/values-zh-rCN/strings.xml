@@ -807,6 +807,8 @@
     <string name="im_built_in_phrases_summary">日期、时间、星期这几个词后面给出今天的日期、现在的时间、星期几；全拼里打 rq、sj、xq 也行；手写写的字没有</string>
     <string name="im_emoji">表情候选</string>
     <string name="im_emoji_summary">打的词有对应的表情时，一并给出：哈哈 😄、点赞 👍；手写写的字没有</string>
+    <string name="im_symbols">符号候选</string>
+    <string name="im_symbols_summary">打出符号的名称时，一并给出这个符号：加号 +、摄氏度 ℃、平方 ²、约等于 ≈；手写写的字没有</string>
     <string name="t9_multi_tap">连按选字母</string>
     <string name="t9_multi_tap_summary">快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键</string>
     <string name="t9_multi_tap_off">关</string>

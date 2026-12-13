@@ -833,6 +833,8 @@
     <string name="im_built_in_phrases_summary">Today\'s date, the time now and the weekday after the words 日期, 时间, 星期; rq, sj, xq in full pinyin too; none for what is handwritten</string>
     <string name="im_emoji">Emoji among the candidates</string>
     <string name="im_emoji_summary">A word that stands for an emoji offers it too: haha 😄, dianzan 👍; none for what is handwritten</string>
+    <string name="im_symbols">Symbols among the candidates</string>
+    <string name="im_symbols_summary">A word that names a symbol offers it too: jiahao (加号) +, sheshidu (摄氏度) ℃, pingfang (平方) ²; none for what is handwritten</string>
     <string name="t9_multi_tap">Multi-tap letters</string>
     <string name="t9_multi_tap_summary">A key pressed again quickly is its next letter (twice, the second), and nothing else; once, the input method still guesses which; off, every press is a key</string>
     <string name="t9_multi_tap_off">Off</string>

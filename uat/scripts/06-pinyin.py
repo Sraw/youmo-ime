@@ -1001,6 +1001,7 @@ def py301(d):
     return f"{was[:3]} → {c[:3]}，「{left}」→「{p}」"
 
 
+
 @case("PY-310")
 def py310(d):
     d.type("xi")
@@ -1021,3 +1022,37 @@ def py310(d):
     check(not back.endswith("'") and back.replace(" ", "") == "xi", f"⌫ 后「{back}」")
     check(whole.replace(" ", "") == "xi'an" and "西安" in c, f"分词再 an：「{whole}」，候选 {c[:4]}")
     return f"「{once}」→ 再点「{twice}」→ ⌫「{back}」→「{whole}」"
+
+
+def symbol_candidates(d, symbols):
+    """PY-311's steps, [symbols] turning 符号候选 on or off"""
+    symbols(True)
+    d.type("sheshidu")
+    c = d.cands(want="℃")
+    check(first(c) == "摄氏度" and "℃" in c[2:8] and "°C" in c[2:8], f"sheshidu 的候选 {c[:8]}")
+    d.pick("℃")
+    d.expect_field("℃")
+    d.type("budengyu")
+    s = d.cands(want="≠")
+    check(first(s) == "不等于" and "≠" in s[2:8], f"budengyu 的候选 {s[:8]}")
+    d.clear()
+    symbols(False)
+    d.type("sheshidu")
+    off = d.cands()
+    check("℃" not in off[:10], f"关掉后 sheshidu 的候选 {off[:8]}")
+    return f"sheshidu {c[:5]}；budengyu {s[:5]}；关掉后 {off[:4]}"
+
+
+@case("PY-311", mutates=True)
+def py311(d):
+    def symbols(on):
+        home(d, "通用输入")
+        d.switch("符号候选", on)
+        d.open_page("text")
+        d.clear()
+    return symbol_candidates(d, symbols)
+
+
+@case("PY-312", mutates=True, platforms="harmony")
+def py312(d):
+    return symbol_candidates(d, lambda on: d.switch("engine/Symbols", on))

@@ -420,6 +420,7 @@ impl<'a> PhraseDump<'a> {
         let data = self.data;
         let emoji = |w: &str| data.emoji.of(w);
         let phrases = |w: &str| self.built_ins(w);
+        let symbols = |_: &str| Vec::new();
         match f[0] {
             "S" => list(out, "S", &data.emoji.search(arg(1), EmojiData::SEARCH_LIMIT)),
             "E" => list(out, "E", &data.emoji.of(f[1])),
@@ -432,6 +433,7 @@ impl<'a> PhraseDump<'a> {
                     |c: &Cand| c.text.as_str(),
                     |c| c.whole,
                     &phrases,
+                    &symbols,
                     |c| c.lifted,
                     made,
                 );
@@ -444,6 +446,7 @@ impl<'a> PhraseDump<'a> {
                     &read,
                     f[1],
                     &emoji,
+                    &symbols,
                     self.parts.as_deref(),
                     |c: &Cand| c.text.as_str(),
                     |c| c.whole,

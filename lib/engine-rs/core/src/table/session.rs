@@ -400,9 +400,10 @@ impl<'d> TableSession<'d> {
     // a self-committed word's emoji are offered first after it
     fn offer_emoji_of(&mut self, word: &[u16]) {
         self.self_emoji = match &self.language {
-            Some(l) => {
-                EmojiCandidates::pick(&lossy(word), &*l.emoji, &*l.phrases, |_| false).iter().map(|e| u16s(e)).collect()
-            }
+            Some(l) => EmojiCandidates::pick(&lossy(word), &*l.emoji, &*l.phrases, &*l.symbols, |_| false)
+                .iter()
+                .map(|e| u16s(e))
+                .collect(),
             None => Vec::new(),
         };
         self.self_committed = word.to_vec();

@@ -199,6 +199,8 @@ pub struct PinyinParts<'d> {
     pub long_phrases: bool,
     pub common_words: CommonWordBook,
     pub emoji: EmojiOf<'d>,
+    /// 符号候选: the symbols a word names.
+    pub symbols: EmojiOf<'d>,
     pub chaizi: Box<dyn PartsLookup + 'd>,
     /// Keeps a word the user blocked; none offered without.
     pub block: Option<BlockWith<'d>>,
@@ -252,6 +254,7 @@ impl<'d> PinyinParts<'d> {
             long_phrases: true,
             common_words: CommonWordBook::none(),
             emoji: Box::new(|_| Vec::new()),
+            symbols: Box::new(|_| Vec::new()),
             chaizi: Box::new(NoParts),
             block: None,
             added_words: Box::new(Vec::new),
@@ -1196,10 +1199,10 @@ impl<'d> PinyinSession<'d> {
             let emoji = &self.p.emoji;
             return aside_blocks::entry(&text, &shown, || {
                 let read = &self.last_read;
-                let of = read
-                    .candidates
-                    .iter()
-                    .find(|x| !read.aside.contains_key(&x.text) && emoji(&x.text).contains(&c.text));
+                let of = read.candidates.iter().find(|x| {
+                    !read.aside.contains_key(&x.text)
+                        && (emoji(&x.text).contains(&c.text) || (self.p.symbols)(&x.text).contains(&c.text))
+                });
                 of.and_then(|x| self.entries(x, None))
             });
         }

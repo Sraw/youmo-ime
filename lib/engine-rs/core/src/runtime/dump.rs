@@ -614,6 +614,7 @@ fn set_setting(s: &mut EngineSettings, name: &str, arg: &str) {
         "prediction" => s.prediction = on(arg),
         "spacepicks" => s.space_picks_prediction = on(arg),
         "emoji" => s.emoji = on(arg),
+        "symbols" => s.symbols = on(arg),
         "chaizi" => s.chaizi = on(arg),
         "builtins" => s.built_in_phrases = on(arg),
         "page" => s.page_size = arg.parse().expect("a page size"),

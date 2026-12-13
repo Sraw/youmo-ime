@@ -62,3 +62,43 @@ fn types_as_kotlin_in_erbi() {
 fn types_as_kotlin_in_ziranma() {
     check("zrm");
 }
+
+/// Rust's alone, no golden: 符号候选 in a table, among the candidates and after a word the code put in by itself.
+#[test]
+fn a_symbol_named_follows_its_word_and_after_a_word_put_in_alone_leads_the_predictions() {
+    let pinyin = std::fs::read(parity("fixture.data")).expect("parity/fixture.data");
+    let data = PinyinData::open(&pinyin, true).expect("the fixture opens");
+    let buf = std::fs::read(parity("table/wubi.data")).expect("wubi");
+    let table =
+        std::rc::Rc::new(TableDictionary::new(CodeTable::open(&buf, true).expect("the table opens")).expect("wubi"));
+    let script = |symbols: &str| {
+        format!(
+            "@preset\tWUBI\n@im\twubi\n@opt\tpinyinKey=z\n@slips\toff\n@emoji\t亖=😀\n{symbols}@new\n\
+             key\tk\nkey\tx\nkey\tr\nkey\tf\nselect\t0\n"
+        )
+    };
+    let run = |script: &str| {
+        let mut out = String::new();
+        table_session_dump::run(table.clone(), &data, script, &mut out);
+        out
+    };
+    let lists = |out: &str| -> Vec<String> {
+        out.lines().filter(|l| l.starts_with("c\t")).map(|l| l[2..].to_string()).collect()
+    };
+    let on = run(&script("@symbols\t亖=+,＋\n"));
+    let off = run(&script(""));
+    let (on_lists, off_lists) = (lists(&on), lists(&off));
+    // kx: after the first two, before the emoji
+    assert_eq!(off_lists[1], "亖\t亨\t😀\t亞\t九也");
+    assert_eq!(on_lists[1], "亖\t亨\t+\t＋\t😀");
+    // kxrf puts 亖 in by itself: its symbols lead what follows, and a tap puts the symbol in its place as an emoji's does
+    assert_eq!(off_lists[3], "😀");
+    assert_eq!(on_lists[3], "+\t＋\t😀");
+    let commits = |out: &str| -> Vec<String> {
+        out.lines().filter(|l| l.starts_with("=\t") && !l.starts_with("=\t\t")).map(str::to_string).collect()
+    };
+    let (on_commits, off_commits) = (commits(&on), commits(&off));
+    assert_eq!(on_commits.len(), 2, "{on}");
+    assert!(on_commits[1].starts_with("=\t+\t"), "{on}");
+    assert_eq!(on_commits[1].replacen('+', "😀", 1), off_commits[1]);
+}

@@ -389,11 +389,18 @@ impl<'d> PinyinSession<'d> {
                 read.iter().find(|c| c.text == word).and_then(|c| self.entries(c, Some(&graph)))
             })
         };
+        let symbols = &self.p.symbols;
+        let symbols_of = |word: &str| {
+            aside_blocks::emoji(&**symbols, user, word, || {
+                read.iter().find(|c| c.text == word).and_then(|c| self.entries(c, Some(&graph)))
+            })
+        };
         let first_shown = coarse.order(&read_placed, page, &read_held).first().cloned();
         let with_aside = AsideCandidates::place(
             &read,
             &key,
             &emoji_of,
+            &symbols_of,
             Some(self.p.chaizi.as_ref()),
             |c: &Cand| c.text.as_str(),
             |c: &Cand| c.end == rest,

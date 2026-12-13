@@ -95,6 +95,8 @@ pub struct TableLanguage<'d> {
     /// Told a forgotten prediction's text.
     pub forgotten: OfText<'d, ()>,
     pub emoji: OfWord<'d>,
+    /// 符号候选: the symbols a word names.
+    pub symbols: OfWord<'d>,
     pub phrases: OfWord<'d>,
     /// The record what is put in is written to.
     pub habits: Arc<dyn Habits>,
@@ -120,6 +122,7 @@ impl<'d> TableLanguage<'d> {
             block: None,
             forgotten: Box::new(|_| {}),
             emoji: Box::new(|_| Vec::new()),
+            symbols: Box::new(|_| Vec::new()),
             phrases: Box::new(|_| Vec::new()),
             habits: Arc::new(Off),
             kind: Text::new(),

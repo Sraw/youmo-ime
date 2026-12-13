@@ -32,6 +32,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         option("Prediction", Kind::Bool, Value::Bool(true)),
         option("SpacePicksPrediction", Kind::Bool, Value::Bool(false)),
         option("Emoji", Kind::Bool, Value::Bool(true)),
+        option("Symbols", Kind::Bool, Value::Bool(false)),
         option("Chaizi", Kind::Bool, Value::Bool(true)),
         option("BuiltInPhrases", Kind::Bool, Value::Bool(true)),
         option("ModelLevel", Kind::Choice(vec!["Auto", "Low", "Medium", "High"]), text("Auto")),

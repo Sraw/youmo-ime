@@ -37,3 +37,38 @@ fn sessions_answer_as_kotlin() {
     }
     assert_eq!(cases, 9, "the session cases: a case-n.tsv missing ends the run early");
 }
+
+/// Rust's alone, no golden: 符号候选 through the session (EmojiCandidates' placing, aside_blocks, learning).
+#[test]
+fn a_symbol_named_is_offered_never_learned_and_blockable() {
+    let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
+    let data = PinyinData::open(&buf, true).expect("the fixture opens");
+    let run = |script: &str| {
+        let mut out = String::new();
+        dump::run_in(&data, script, &parity(""), &mut out);
+        out
+    };
+    let ta = "key\tt\nkey\ta\n";
+    let answers = |out: &str, start: &str| -> Vec<String> {
+        out.lines().filter(|l| l.starts_with(start)).map(|l| l[2..].to_string()).collect()
+    };
+    let out = run(&format!(
+        "@symbols\t亦=+,＋\n@new\n@learning\ton\n{ta}?offers\t2\n?learned\nselect\t2\n?learned\n{ta}select\t1\n?learned\n{ta}block\t2\n"
+    ));
+    let lists = answers(&out, "c\t");
+    let q = answers(&out, "Q\t");
+    // after the first two, as emoji, and offered only to block: no pin, no forget
+    assert_eq!(lists[1], "亦\t交\t+\t＋\t亨");
+    assert_eq!(q[0], "BLOCK");
+    let commits: Vec<&str> = out.lines().filter(|l| l.starts_with("=\t") && !l.starts_with("=\t\t")).collect();
+    assert!(commits[0].starts_with("=\t+\t"), "{commits:?}");
+    // picking it records nothing; a word picked does
+    assert_eq!(q[1], q[2], "the symbol was learned");
+    assert_ne!(q[2], q[3], "a word picked records nothing either: the check sees nothing");
+    assert_eq!(lists[3], lists[1], "the pick changed the list");
+    // blocked, it goes; its other symbol stays
+    assert_eq!(lists[6], "亦\t交\t＋\t亨\t亩");
+    // off, none
+    let off = run(&format!("@new\n{ta}"));
+    assert_eq!(answers(&off, "c\t")[1], "亦\t交\t亨\t亩\t亥");
+}
