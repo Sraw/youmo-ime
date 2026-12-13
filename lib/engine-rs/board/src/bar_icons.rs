@@ -52,6 +52,10 @@ pub enum Fallback {
     NumberPad,
     CursorLeft,
     CursorRight,
+    VolumeUp,
+    VolumeOff,
+    Vibration,
+    VibrationOff,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -107,6 +111,12 @@ pub const WORD_HINT_OFF: Icon = icon("word-hint-off", Fallback::WordHintOff);
 pub const NUMBER_ROW: Icon = icon("number-row", Fallback::NumberPad);
 pub const CURSOR_LEFT: Icon = icon("cursor-left", Fallback::CursorLeft);
 pub const CURSOR_RIGHT: Icon = icon("cursor-right", Fallback::CursorRight);
+/// 按键音, on (跟随系统 or 启用).
+pub const KEY_SOUND: Icon = icon("key-sound", Fallback::VolumeUp);
+pub const KEY_SOUND_OFF: Icon = icon("key-sound-off", Fallback::VolumeOff);
+/// 振动, on (跟随系统 or 启用).
+pub const VIBRATION: Icon = icon("vibration", Fallback::Vibration);
+pub const VIBRATION_OFF: Icon = icon("vibration-off", Fallback::VibrationOff);
 /// The toolbar's 手写 and the candidate bar's while it is on.
 pub const HANDWRITING: Icon = icon("handwriting", Fallback::Handwriting);
 pub const CANDIDATES_EXPAND: Icon = icon("candidates-expand", Fallback::ExpandMore);
@@ -154,6 +164,8 @@ pub fn of(button: Button) -> Icon {
         Button::NumberRow => NUMBER_ROW,
         Button::CursorLeft => CURSOR_LEFT,
         Button::CursorRight => CURSOR_RIGHT,
+        Button::KeySound => KEY_SOUND,
+        Button::Vibration => VIBRATION,
     }
 }
 
@@ -164,6 +176,8 @@ pub fn toggled(button: Button, on: bool) -> Icon {
         Button::WordHint => (WORD_HINT, WORD_HINT_OFF),
         Button::FullWidth => (FULL_WIDTH, FULL_WIDTH_OFF),
         Button::Punctuation => (PUNCTUATION, PUNCTUATION_OFF),
+        Button::KeySound => (KEY_SOUND, KEY_SOUND_OFF),
+        Button::Vibration => (VIBRATION, VIBRATION_OFF),
         _ => return of(button),
     };
     if on { lit } else { off }

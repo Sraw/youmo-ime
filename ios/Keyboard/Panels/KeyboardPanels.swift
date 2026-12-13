@@ -331,6 +331,7 @@ final class KeyboardPanels {
             turn.run { [weak self] in self?.open(key) }
         case Toolbar.more: if more == nil { showMore() } else { closeMore() }
         case "word_hint": flipWordHint()
+        case "key_sound", "vibration": flipFeedback(key)
         case "habits": flipHabits()
         case "clear_recent": askClear()
         case "cursor_move": showEditing()
@@ -362,6 +363,24 @@ final class KeyboardPanels {
         let on = !wordHintOn
         Shared.settings?.set(on, forKey: Self.wordHintKey)
         flipped(on ? "单词提示：开" : "单词提示：关（逐个字母上屏）")
+    }
+
+    /// 按键音 or 振动 as the settings page's switch sets it (Android's names), lit unless 禁用.
+    static func feedbackOn(_ key: String) -> Bool {
+        Shared.settings?.string(forKey: feedbackKey(key)) != "Disabled"
+    }
+
+    private static func feedbackKey(_ key: String) -> String { key == "key_sound" ? "sound_on_keypress" : "haptic_on_keypress" }
+
+    private func flipFeedback(_ key: String) {
+        let stored = Shared.settings?.string(forKey: Self.feedbackKey(key)) ?? "FollowingSystem"
+        Shared.settings?.set(feedbackFlipped(mode: stored), forKey: Self.feedbackKey(key))
+        // the keys read their feedback as a field starts
+        keys.touches.settings = KeySettings(Shared.settings)
+        let on = Self.feedbackOn(key)
+        host.say(Toolbar.feedbackSaid(key, on: on), nil)
+        toolbar.setNeedsLayout()
+        if more != nil { showMore() }
     }
 
     // nothing on the bar shows which: said

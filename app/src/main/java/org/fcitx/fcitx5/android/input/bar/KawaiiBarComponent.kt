@@ -511,6 +511,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ToolbarButton.NumberRow -> { _ -> askNumberRow(true) }
         ToolbarButton.CursorLeft -> { _ -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT) }
         ToolbarButton.CursorRight -> { _ -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        ToolbarButton.KeySound, ToolbarButton.Vibration -> { _ ->
+            panelActions.toggleFeedback(sound = button == ToolbarButton.KeySound)
+            showToggles()
+        }
     }
 
     private fun askNumberRow(asked: Boolean) {
@@ -527,6 +531,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     fun lit(button: ToolbarButton) = when (button) {
         ToolbarButton.Handwriting -> handwritingOffered() && handwritingOpen.getValue()
         ToolbarButton.WordHint -> EngineState.englishSuggests.value
+        ToolbarButton.KeySound, ToolbarButton.Vibration -> panelActions.feedbackOn(sound = button == ToolbarButton.KeySound)
         ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation -> statusEntry(button)?.active == true
         else -> false
     }
@@ -598,7 +603,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 view.contentDescription =
                     context.getString(if (panelActions.habitsOn) R.string.learning_habits_off else R.string.learning_habits_on)
             }
-            ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.WordHint -> {
+            ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.WordHint,
+            ToolbarButton.KeySound, ToolbarButton.Vibration -> {
                 val on = lit(button)
                 view.setOn(on, BarIcons.of(button, on), checkable = false)
                 view.contentDescription = context.getString(ToolbarButtonLooks.said(button, on))

@@ -74,6 +74,8 @@ function faint(key: string, shown: Shown): number {
 const TOGGLES: string[] = ['trad_simp', 'full_width', 'punctuation'];
 // ⋯ has these in its own places, never as the bar's overflow (PanelActions.OWN)
 const OWN: string[] = TOGGLES.concat(['keyboard', 'habits', 'clear_recent', 'floating', 'one_handed']);
+// 按键音 and 振动: the settings page's switches, drawn on or off
+const FEEDBACK: string[] = ['key_sound', 'vibration'];
 // 清掉最近's spans, as Android's LearningOp.Span
 const SPANS: string[][] = [['TenMinutes', '最近 10 分钟'], ['Hour', '最近 1 小时'], ['Today', '今天']];
 const CLEAR_MESSAGE = '这段时间里学到的一切都忘掉，就像没打过字。你自己做的不撤：快速输入、固定、往后排、屏蔽、不再联想、删除、导入、加的词、英文里不再自动改的词；你导出的文件也不动。';
@@ -95,6 +97,9 @@ function said(key: string, shown: Shown): string | undefined {
   if (key === 'habits') {
     return Typing.habits() ? '不用我的输入习惯' : '恢复我的输入习惯';
   }
+  if (FEEDBACK.includes(key)) {
+    return `${BAR_NAMES.get(key)}：${Typing.feedbackOn(key === 'key_sound') ? '开' : '关'}`;
+  }
   const toggle = toggleOf(key, shown);
   if (toggle !== undefined) {
     return STATES.get(key)?.[toggle.on ? 0 : 1];
@@ -107,6 +112,9 @@ function said(key: string, shown: Shown): string | undefined {
 function iconOf(b: BarButton, shown: Shown): string {
   if (b.key === 'word_hint') {
     return barIcon(b.key, Typing.wordHintOn());
+  }
+  if (FEEDBACK.includes(b.key)) {
+    return barIcon(b.key, Typing.feedbackOn(b.key === 'key_sound'));
   }
   const toggle = toggleOf(b.key, shown);
   return toggle !== undefined ? barIcon(b.key, toggle.on) : b.icon;
@@ -143,6 +151,10 @@ function act(key: string, openPanel: (send: string) => void): void {
   }
   if (key === 'word_hint') {
     Typing.inTurn('other', () => Typing.flipWordHint(() => TOOLBAR.turns++));
+    return;
+  }
+  if (FEEDBACK.includes(key)) {
+    Typing.flipFeedback(key === 'key_sound', () => TOOLBAR.turns++);
     return;
   }
   TOOLBAR.more = false;

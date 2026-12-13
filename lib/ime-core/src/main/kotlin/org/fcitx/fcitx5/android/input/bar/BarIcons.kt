@@ -20,6 +20,7 @@ object BarIcons {
         FullwidthInactive, PredictionActive, PredictionInactive, Settings, Backspace, ArrowPrev, ArrowNext, VerticalAlignBottom,
         Search, Lock, LockOpen, WordHint, WordHintOff, NumberPad,
         CursorLeft, CursorRight,
+        Search, Lock, LockOpen, WordHint, WordHintOff, NumberPad, VolumeUp, VolumeOff, Vibration, VibrationOff,
     }
 
     data class Icon(val name: String, val fallback: Fallback)
@@ -79,6 +80,13 @@ object BarIcons {
     val CURSOR_LEFT = Icon("cursor-left", Fallback.CursorLeft)
 
     val CURSOR_RIGHT = Icon("cursor-right", Fallback.CursorRight)
+    /** 按键音, on (跟随系统 or 启用). */
+    val KEY_SOUND = Icon("key-sound", Fallback.VolumeUp)
+    val KEY_SOUND_OFF = Icon("key-sound-off", Fallback.VolumeOff)
+
+    /** 振动, on (跟随系统 or 启用). */
+    val VIBRATION = Icon("vibration", Fallback.Vibration)
+    val VIBRATION_OFF = Icon("vibration-off", Fallback.VibrationOff)
 
     /** The toolbar's 手写 and the candidate bar's while it is on. */
     val HANDWRITING = Icon("handwriting", Fallback.Handwriting)
@@ -135,6 +143,8 @@ object BarIcons {
         ToolbarButton.NumberRow -> NUMBER_ROW
         ToolbarButton.CursorLeft -> CURSOR_LEFT
         ToolbarButton.CursorRight -> CURSOR_RIGHT
+        ToolbarButton.KeySound -> KEY_SOUND
+        ToolbarButton.Vibration -> VIBRATION
     }
 
     /** Its picture [on] or off: the bar's button and its cell in ⋯'s panel both draw this one. */
@@ -143,6 +153,8 @@ object BarIcons {
         ToolbarButton.WordHint -> if (on) WORD_HINT else WORD_HINT_OFF
         ToolbarButton.FullWidth -> if (on) FULL_WIDTH else FULL_WIDTH_OFF
         ToolbarButton.Punctuation -> if (on) PUNCTUATION else PUNCTUATION_OFF
+        ToolbarButton.KeySound -> if (on) KEY_SOUND else KEY_SOUND_OFF
+        ToolbarButton.Vibration -> if (on) VIBRATION else VIBRATION_OFF
         else -> of(button)
     }
 

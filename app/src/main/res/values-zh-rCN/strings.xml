@@ -502,6 +502,12 @@
     <string name="word_hint_on">单词提示：开</string>
     <string name="word_hint_off">单词提示：关</string>
     <string name="word_hint_off_said">单词提示：关（逐个字母上屏）</string>
+    <string name="toolbar_key_sound">按键音</string>
+    <string name="toolbar_vibration">振动</string>
+    <string name="key_sound_on">按键音：开</string>
+    <string name="key_sound_off">按键音：关</string>
+    <string name="vibration_on">振动：开</string>
+    <string name="vibration_off">振动：关</string>
     <string name="reset_this_key">恢复此键默认</string>
     <string name="long_press_editor_hint">带框的是长按后直接松手得到的字符，也是滑动这个键输入的字符，也就是键上的小字。键自己的字母、数字也和别的字符一样能挪、删、设为首个。18 键 L 上的 : 只在微软双拼的 18 键上出现。点一个字符选中它，再用下面的按钮调整。</string>
     <string name="reset_all_long_press_message">将所有按键的长按字符和滑动列恢复为内置默认值？</string>

@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText } from 'libyoumo_ohos.so';
+  doubleSpaceText, feedbackFlipped } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -20,7 +20,7 @@ import { APP_ASSETS, OpenPack, PackGate, SystemPacks } from '../common/Packs';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, Settings, settingsAfter, SettingsStore, STROKE_LIFTS, Writer,
-  MULTI_TAPS, USE_HABITS
+  MULTI_TAPS, USE_HABITS, HAPTIC, SOUND
 } from '../common/Settings';
 import { HardSettings } from '../common/HardwareSettings';
 import { StyleSettings } from '../common/StyleSettings';
@@ -2441,6 +2441,18 @@ export class Typing {
     }
     const on = !Typing.wordHintOn();
     Typing.flip(storedAs(ENGLISH_SUGGEST), on ? 'True' : 'False', on ? '单词提示：开' : '单词提示：关（逐个字母上屏）', done);
+  }
+
+  /** 按键音 (sound) or 振动 lit on the bar: on unless 禁用, 跟随系统 too. */
+  static feedbackOn(sound: boolean): boolean {
+    return (sound ? Typing.settings.sound : Typing.settings.haptic) !== 'Disabled';
+  }
+
+  /** The bar's 按键音 or 振动: the settings page's own, flipped, and said. */
+  static flipFeedback(sound: boolean, done: () => void): void {
+    const next = feedbackFlipped(sound ? Typing.settings.sound : Typing.settings.haptic);
+    const said = `${sound ? '按键音' : '振动'}：${next === 'Disabled' ? '关' : '开'}`;
+    Typing.flip(sound ? SOUND : HAPTIC, next, said, done);
   }
 
   /** ⋯'s 不用我的输入习惯 and back: nothing on the bar shows which, so it is said. */

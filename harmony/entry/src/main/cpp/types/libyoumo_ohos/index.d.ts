@@ -2302,6 +2302,8 @@ export const toolbarSlots: (stored: string, works: string[], row: number, prefer
 /** The bar's button of [key] drawn [on] (简繁, …); the others as they are. */
 export const barIcon: (key: string, on: boolean) => string;
 export const menuIcon: (open: boolean) => string;
+/** 按键音's or 振动's stored mode (FollowingSystem, Enabled, Disabled) a bar tap sets. */
+export const feedbackFlipped: (mode: string) => string;
 
 /** The locks held of what a restore's files take the place of: the learning's, so that no engine is on it, 快速输入's and
  *  the clipboard's. dir: the learning's, in the data group. */
