@@ -3,11 +3,16 @@ import { fileIo } from '@kit.CoreFileKit';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { describe, it, expect, TestType } from '@ohos/hypium';
 import { voiceLibraries } from 'libyoumo_voice.so';
-import { Voice, voiceImport, voicePack, VoiceField, VoiceTurn } from 'libyoumo_ohos.so';
+import {
+  Voice, voiceDelete, VoiceImport, voiceImport, voicePack, voicePackState, voiceReplacing, VoiceField, voiceStamp, voiceStartLine,
+  VoiceTalk, VoiceTurn, voiceWritingEdited, voiceWritingFormat, voiceWritingImported, voiceWritingRead
+} from 'libyoumo_ohos.so';
 
 const FIELD: VoiceField = {
   search: false, uri: false, email: false, sends: false, shortMessage: false, multiLine: true, package: ''
 };
+
+const TALK: VoiceTalk = { endMark: 'Auto', unitSymbols: false, writing: '', habits: true, hold: 0 };
 
 function context() {
   return abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
@@ -40,7 +45,7 @@ export default function voiceTest() {
       const root = emptyDir('voice-none');
       expect(voicePack(root)).assertNull();
       const voice = new Voice(silero(), () => {});
-      expect(voice.begin(null, root, FIELD, true)).assertFalse();
+      expect(voice.begin(null, root, FIELD, true, TALK)).assertFalse();
       expect(voice.talking()).assertFalse();
       const junk = `${root}/junk.youmopack`;
       const w = fileIo.openSync(junk, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
@@ -55,6 +60,27 @@ export default function voiceTest() {
         fileIo.closeSync(r);
       }
       expect(voicePack(root)).assertNull();
+      const none = voicePackState(root);
+      expect(none.state).assertEqual('missing');
+      expect(none.tip.length > 0).assertTrue();
+    });
+
+    it('the_writing_page_reads_edits_and_writes_its_file', TestType.FUNCTION, () => {
+      const page = voiceWritingRead('微信\tWeChat\n？？？\n');
+      expect(page.rules.length).assertEqual(1);
+      expect(page.skipped).assertEqual(1);
+      const added = voiceWritingEdited(page.rules, null, '公斤', 'kg', true);
+      expect(added.problem).assertEqual('');
+      expect(added.rules?.length ?? 0).assertEqual(2);
+      const twice = voiceWritingEdited(added.rules ?? [], null, '微信', 'Weixin', false);
+      expect(twice.field).assertEqual('said');
+      const file = voiceWritingFormat(added.rules ?? [], page.unread);
+      expect(file).assertContain('微信\tWeChat');
+      expect(file).assertContain('？？？');
+      const imported = voiceWritingImported([], file);
+      expect(imported.rules.length).assertEqual(2);
+      expect(voiceStartLine(true, '')).assertEqual('按住空格说话，或点工具栏的麦克风');
+      expect(voiceStartLine(false, '')).assertContain('长按空格没设成说话');
     });
 
     // the real models on a recording, where tools put both in the app's files (voice.youmopack, clip.wav): the voice
@@ -66,13 +92,32 @@ export default function voiceTest() {
         return;
       }
       const root = emptyDir('voice-real');
+      const stamp = voiceStamp(root);
       const pack = fileIo.openSync(`${files}/voice.youmopack`, fileIo.OpenMode.READ_ONLY);
       try {
-        const done = await voiceImport(pack.fd, 0, -1, root, 8 * 2 ** 30);
-        expect(done.said).assertEqual('');
+        // the App's import, cancelled at once, leaves nothing; run again it imports, and once more it is already there
+        const cancelled = new VoiceImport();
+        const first = cancelled.run(pack.fd, 0, -1, root, 8 * 2 ** 30);
+        cancelled.cancel();
+        const c = await first;
+        expect(c.outcome === 'cancelled' || c.outcome === 'imported').assertTrue();
+        if (c.outcome === 'cancelled') {
+          expect(voicePackState(root).state).assertEqual('missing');
+        }
+        const run = new VoiceImport();
+        const done = await run.run(pack.fd, 0, -1, root, 8 * 2 ** 30);
+        expect(done.outcome === 'imported' || done.outcome === 'already').assertTrue();
+        expect(done.engine).assertEqual('base');
+        expect(voiceReplacing(pack.fd, 0, root)).assertEqual('');
+        const again = await new VoiceImport().run(pack.fd, 0, -1, root, 8 * 2 ** 30);
+        expect(again.outcome).assertEqual('already');
       } finally {
         fileIo.closeSync(pack);
       }
+      expect(voiceStamp(root) === stamp).assertFalse();
+      const ready = voicePackState(root);
+      expect(ready.state).assertEqual('ready');
+      expect(ready.tip).assertEqual('');
       expect(voicePack(root)?.engine ?? '').assertEqual('base');
       const turns: VoiceTurn[] = [];
       let voice: Voice | undefined = undefined;
@@ -87,13 +132,16 @@ export default function voiceTest() {
         });
       });
       const v = voice as Voice | undefined;
-      expect(v?.begin(null, root, FIELD, false) ?? false).assertTrue();
+      expect(v?.begin(null, root, FIELD, false, TALK) ?? false).assertTrue();
       v?.clip(`${files}/clip.wav`);
       await ended;
       const typed = turns.filter((t: VoiceTurn) => t.kind === 'commit').map((t: VoiceTurn) => t.text).join('');
       hilog.info(0x5970, 'youmo', 'voice test typed: %{public}s', typed);
       expect(typed.length > 0).assertTrue();
       expect(turns.some((t: VoiceTurn) => t.kind === 'status' && t.text === '正在听…')).assertTrue();
+      v?.letGo();
+      voiceDelete(root);
+      expect(voicePackState(root).state).assertEqual('missing');
     });
   });
 }
