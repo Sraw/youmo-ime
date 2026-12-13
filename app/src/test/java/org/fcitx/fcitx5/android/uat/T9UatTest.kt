@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
+import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
@@ -179,7 +180,7 @@ class T9UatTest {
         assertTrue(h.texts().toString(), "ni" in h.texts() && "…" !in h.texts())
         h.api.calls.clear()
         h.tap(h.key("重输"))
-        assertEquals(listOf("sendKey(sym=${FcitxKeyMapping.FcitxKey_Escape}, states=536870912, code=0, up=false)"), h.api.calls)
+        assertEquals(listOf("sendKey(sym=${KeySyms.CLEAR}, states=536870912, code=0, up=false)"), h.api.calls)
         typing(false)
         assertEquals("", h.field.text.toString())
         assertTrue(h.texts().toString(), "…" in h.texts() && "ni" !in h.texts())
@@ -190,8 +191,9 @@ class T9UatTest {
     fun startOverOnAnEmptyFieldTypesNothing() {
         val h = harness().start()
         h.tap(h.key("重输"))
-        assertEquals(listOf("sendKey(sym=${FcitxKeyMapping.FcitxKey_Escape}, states=536870912, code=0, up=false)"), h.sentKeys())
-        // a host that left the screen's Escape unhandled hands it back with its U+001B: never typed
+        // the screen's Clear, which the host gives the input method as its Escape and never the app
+        assertEquals(listOf("sendKey(sym=${KeySyms.CLEAR}, states=536870912, code=0, up=false)"), h.sentKeys())
+        // a layout's Escape left unhandled comes back with its U+001B: the app's Esc key, never the character typed
         h.emit(HostEvent.Key(FcitxKeyMapping.FcitxKey_Escape, KeyStates.Virtual.states.toInt(), 0x1B, false, 0))
         assertEquals("", h.field.text.toString())
     }

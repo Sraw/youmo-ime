@@ -38,7 +38,7 @@
     <key id="6" label="{nine-letters:6}" send="6" shortcut="t9/6">
       <popup from="nine"/>
     </key>
-    <key id="reset" role="reset" kind="function" width="18" label="重输" text-size="16" send="sym:Escape" shortcut="retype"
+    <key id="reset" role="reset" kind="function" width="18" label="重输" text-size="16" send="sym:Clear" shortcut="retype"
          when="!ime=english"/>
     <key id="shift" role="shift" kind="function" width="18" icon="{shift-icon}" a11y="a11y_key_shift" shortcut="shift"
          send="caps" double-tap="caps:lock" when="ime=english"/>

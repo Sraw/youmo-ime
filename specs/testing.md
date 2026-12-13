@@ -378,7 +378,7 @@ its tree), and icon-only controls have no text; tap by coordinates and judge by 
 reading the field's text back. In Chrome, read a field through DevTools (`adb forward tcp:9222
 localabstract:chrome_devtools_remote`, then `Runtime.evaluate` over the page's websocket): exact,
 composing text included. A web field's `autocomplete="off"` reaches the input method as
-`TYPE_TEXT_FLAG_NO_SUGGESTIONS` (English then shows no candidates).
+`TYPE_TEXT_FLAG_NO_SUGGESTIONS`, which English takes as any other field (words offered, corrected and capitalised by the settings).
 
 ## User acceptance tests (`uat/`)
 

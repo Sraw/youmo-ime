@@ -173,7 +173,7 @@ object RustKeyRules {
      */
     fun capsModes(capabilities: Long, asked: Int): Int = KeyPolicyDoor.ask(CAPS_MODES) { number(capabilities).number(asked) }?.number() ?: 0
 
-    private const val CAPS_MODES = 29
+    private const val CAPS_MODES = 31
     private const val RESOLVE = 14
     private const val TYPES_AS_IS = 15
     private const val SHIFT_SEPARATES = 16

@@ -46,7 +46,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 九键左边一列、数字键盘的左列滑到一半停下时，自己对齐到整项，上下两头不再露半个；安卓上键盘高度变了也还从同一项开始。
 - 乱序17 上打不出输入码里有 p、r、k（以及 WZ、CF、MS 键上的 z、c、s）的自定义短语：现在按键上写的声母打，`rq` 是 NR Q，`zd` 是 WZ D。
 - 长按 **123** 进 Unicode 输入时，候选区是空的，打字才列出找到的字符；不再一打开就把剪贴板里最近复制的字逐个列出来（安卓上密码框、无痕框里也会列）。
-- 九键框里什么都没有时点 **重输**，不再往框里打进一个看不见的字符（U+001B，有的手机上显示成方块）。实体键盘的 Esc 照旧交给应用。
+- 九键框里什么都没有时点 **重输**，不再往框里打进一个看不见的字符（U+001B，有的手机上显示成方块）。实体键盘的 Esc 照旧交给应用；自定义布局里放的 Esc 键（`sym:Escape`）没在打字时也作为 Esc 键交给应用（Termux、vim 用得上），不再打出那个字符。
 - Unicode 输入里汉字的名字写对了：「中日韩统一表意文字-4F60」，不再是「中日韩统一表意文字-%X」（谚文、西夏文的名字也一样）。三个平台都改了。
 - 英文只把网址、邮箱、密码框（包括显示明文的密码框）当特殊的框：那里不提示单词、不改正、不自动大写。其他框一律照设置来：Chrome 的多行框、聊天软件里说了「不要提示」的框、终端、数字类的框里切到英文，以前直接上屏、不出单词提示，现在和普通框一样提示和改正；九键英文在这些框里也照常预测，不再总是连按。**句首自动大写** 也不再只在应用要求时才开：除了网址、邮箱、密码框，句子开头都大写。三个平台都改了。
 
@@ -87,7 +87,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Coming back from another keyboard (or after the system ended the app's process), the keyboard shows its own layout (乱序17, the nine keys, 五笔) from the first frame, not 26 keys with 「（不可用）」 on the space bar for a moment.
 - The nine keys' left column and the number pad's come to rest on a whole item after a scroll, no half item at either end; on Android a new keyboard height keeps the same item at the top.
 - A long press on **123** opens Unicode input with nothing listed, characters found as you type; it no longer lists the characters last copied to the clipboard (on Android, in password and incognito fields too).
-- 重输 on the nine keys with an empty field no longer types an invisible character (U+001B, a box on some phones). A hardware Esc still goes to the app.
+- 重输 on the nine keys with an empty field no longer types an invisible character (U+001B, a box on some phones). A hardware Esc still goes to the app, and so does an Esc key (`sym:Escape`) in a layout of your own when nothing is typed (for Termux or vim), as the key rather than the character.
 - Unicode input names a Han character as 「中日韩统一表意文字-4F60」, not 「中日韩统一表意文字-%X」 (Hangul and Tangut names likewise). On all three platforms.
 - English treats only URL, email and password fields (shown passwords included) as special: no word hints, no correction, no capitals there. Every other field goes by your settings: Chrome's multi-line boxes, chat boxes that ask for no suggestions, terminals and number fields switched to English used to type letters as they are, with no hints, and now suggest and correct like any field; the nine keys' English predicts there too instead of always multi-tapping. **Capitalize sentences** no longer waits for the app to ask: every sentence start gets a capital except in URL, email and password fields. On all three platforms.
 

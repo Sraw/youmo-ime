@@ -96,12 +96,17 @@ class EnglishUatTest {
         type("teh")
         pick("the")
         expectText("the")
-        type(" teh,")
-        expectText("the the,")
+        // the user's space after the pick is the session's own: the next word offered, a second one a full stop
+        space()
+        assertTrue("offered $page", page.isNotEmpty())
+        space()
+        expectText("the. ")
+        type("teh,")
+        expectText("the. the,")
         space()
         type("ok")
         space()
-        expectText("the the, ok ")
+        expectText("the. the, ok ")
     }
 
     @Test

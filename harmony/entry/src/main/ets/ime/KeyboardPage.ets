@@ -1886,7 +1886,7 @@ struct KeyboardPage {
       }
       return;
     }
-    if (send === 'sym:Escape') {
+    if (send === 'sym:Clear' || send === 'sym:Escape') {
       Typing.retype();
       return;
     }

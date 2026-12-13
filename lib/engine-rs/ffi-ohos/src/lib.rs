@@ -44,6 +44,7 @@ mod base_door;
 pub mod boards;
 #[cfg(target_env = "ohos")]
 mod boards_door;
+mod caps;
 #[cfg(target_env = "ohos")]
 mod card_door;
 // what ArkTS calls, and only that, is HarmonyOS's alone: its tests run on the host

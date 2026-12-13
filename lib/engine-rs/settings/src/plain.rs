@@ -3,6 +3,7 @@
 use crate::schema::{Check, EVERY, Kind, SettingDef, Store, TextRule, Value};
 
 const NOT_IOS: &[&str] = &["android", "ohos"];
+const ANDROID_ONLY: &[&str] = &["android"];
 
 /// [SettingDef::local]: what this install ran, was told, counted or last had open. Every default is in a backup, so
 /// another platform's would run an upgrade's step or the guide again here.

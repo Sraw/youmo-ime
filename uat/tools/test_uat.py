@@ -1935,6 +1935,8 @@ _HARMONY_KEYS_LOG = """12-08 13:56:19.875 1 1 I A05970/youmo: keys: 4
 12-08 13:56:19.875 1 1 I A05970/youmo: key backspace=1122,411,1320,617
 """
 _HARMONY_RESET_LOG = _HARMONY_KEYS_LOG + "12-08 13:56:20.875 1 1 I A05970/youmo: uat: reset\n"
+# the baseline's settings (句首自动大写 off) written by the uat build too
+_HARMONY_RESET_LOG += "12-08 13:56:21.000 1 1 I A05970/youmo: uat: set\n"
 
 
 class FakeImportApp(FakeHdc):
