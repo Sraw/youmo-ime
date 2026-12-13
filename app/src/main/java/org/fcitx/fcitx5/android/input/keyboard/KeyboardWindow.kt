@@ -5,8 +5,8 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import android.content.Context
-import android.text.InputType
 import android.os.SystemClock
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
