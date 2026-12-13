@@ -336,7 +336,7 @@ fn marks_line(board: &str, form_name: &str, form: &Env) -> String {
 fn built_in_marks_are_drawn_as_before() {
     let p = places();
     let header = format!(
-        "# recorded at aa83aa7c1 (Return's 换行 menu item); record anew only for a reviewed change, its reason in the commit. board form, then a hash of the scene for each up/down place: {}",
+        "# recorded at c474e75e9 (Return's 换行 menu item); record anew only for a reviewed change, its reason in the commit. board form, then a hash of the scene for each up/down place: {}",
         p.iter().map(|(u, d)| format!("{u:?}/{d:?}")).collect::<Vec<_>>().join(" ")
     );
     let forms = forms::all();
