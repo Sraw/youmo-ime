@@ -57,6 +57,8 @@ data class EngineSettings(
     val strokeMode: String = STROKE_HEAD,
     /** 五笔 and 五笔拼音 type with 98's tables: the config's [WUBI_VERSION], and the text pack having them (the app's to tell). */
     val wubi98: Boolean = false,
+    /** 符号候选: carried for the Rust engine, which alone lists them. */
+    val symbols: Boolean = false,
 ) {
     /** The table [im] types with now ([InputMethodCatalog.tableOf]): what it learns is filed under this. */
     fun tableOf(im: String): String = InputMethodCatalog.tableOf(im, wubi98)
@@ -81,6 +83,7 @@ data class EngineSettings(
         const val PREDICTION = "Prediction"
         const val SPACE_PICKS_PREDICTION = "SpacePicksPrediction"
         const val EMOJI = "Emoji"
+        const val SYMBOLS = "Symbols"
         const val CHAIZI = "Chaizi"
         const val BUILT_IN_PHRASES = "BuiltInPhrases"
         const val FUZZY = "Fuzzy"

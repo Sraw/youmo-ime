@@ -147,6 +147,8 @@ struct Config {
     merged: Vec<Text>,
     held: HashSet<Text>,
     emoji: HashMap<String, Vec<String>>,
+    // Rust's alone: no golden names it
+    symbols: HashMap<String, Vec<String>>,
     wphrases: HashMap<String, Vec<String>>,
     phrases: String,
 }
@@ -164,6 +166,7 @@ impl Config {
             merged: Vec::new(),
             held: HashSet::new(),
             emoji: HashMap::new(),
+            symbols: HashMap::new(),
             wphrases: HashMap::new(),
             phrases: String::new(),
         }
@@ -210,6 +213,7 @@ impl Config {
             "merged" => self.merged = list(),
             "held" => self.held = list().into_iter().collect(),
             "emoji" => self.emoji = map(),
+            "symbols" => self.symbols = map(),
             "wphrases" => self.wphrases = map(),
             "phrases" => self.phrases = text(arg),
             _ => {
@@ -475,7 +479,7 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
             char_readings: x.readings.clone(),
         };
         let reading_predictor = predictor();
-        let (emoji, wphrases, held) = (c.emoji.clone(), c.wphrases.clone(), c.held.clone());
+        let (emoji, symbols, wphrases, held) = (c.emoji.clone(), c.symbols.clone(), c.wphrases.clone(), c.held.clone());
         let (blocks, forgets) = (self.told.clone(), self.told.clone());
         let log_habits = self.habits.clone();
         let mut l = TableLanguage::of(x.words);
@@ -491,6 +495,7 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
         l.block = Some(Box::new(move |e| blocks.borrow_mut().push([u16s("block:"), e.text.clone()].concat())));
         l.forgotten = Box::new(move |t| forgets.borrow_mut().push([u16s("forgot:"), t.to_vec()].concat()));
         l.emoji = Box::new(move |w| emoji.get(w).cloned().unwrap_or_default());
+        l.symbols = Box::new(move |w| symbols.get(w).cloned().unwrap_or_default());
         l.phrases = Box::new(move |w| wphrases.get(w).cloned().unwrap_or_default());
         l.habits = self.habits();
         l.kind = kinds::table(&c.im);

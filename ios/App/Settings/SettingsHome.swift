@@ -98,6 +98,7 @@ enum SettingTexts {
                         summary: "很快地连按两下空格，打出选的标点；第一下打出的空格换成它。英文一直是句号",
                         look: .plain(names: [("Off", "关"), ("FullStop", "。"), ("Comma", "，"), ("Pause", "、"),
                                              ("Exclamation", "！"), ("Question", "？")])),
+            SettingItem(id: "Symbols", title: "符号候选", summary: "打出符号的名称时，一并给出这个符号：加号 +、摄氏度 ℃、平方 ²、约等于 ≈"),
             SettingItem(id: "BuiltInPhrases", title: "自带的日期时间",
                         summary: "日期、时间、星期这几个词后面给出今天的日期、现在的时间、星期几；全拼里打 rq、sj、xq 也行"),
             SettingItem(id: Shared.modelLevelKey, title: "性能档位", summary: "档位越高越准，也越费电", look: .plain(names: [

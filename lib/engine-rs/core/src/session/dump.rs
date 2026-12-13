@@ -83,6 +83,8 @@ struct Config {
     common: String,
     chaizi: String,
     emoji: HashMap<String, Vec<String>>,
+    // Rust's alone: no golden names it
+    symbols: HashMap<String, Vec<String>>,
     prior: Option<String>,
     rerank: Vec<String>,
     readings: Option<ReadingStyle>,
@@ -106,6 +108,7 @@ impl Config {
             common: String::new(),
             chaizi: String::new(),
             emoji: HashMap::new(),
+            symbols: HashMap::new(),
             prior: None,
             rerank: Vec::new(),
             readings: None,
@@ -154,8 +157,8 @@ impl Config {
             "phrases" => self.phrases = text(),
             "common" => self.common = text(),
             "chaizi" => self.chaizi = text(),
-            "emoji" => {
-                self.emoji = if arg == "-" {
+            "emoji" | "symbols" => {
+                let map = if arg == "-" {
                     HashMap::new()
                 } else {
                     arg.split(';')
@@ -164,7 +167,8 @@ impl Config {
                             (w.to_string(), es.split(',').map(|e| String::from_utf16_lossy(&unesc(e))).collect())
                         })
                         .collect()
-                }
+                };
+                if name == "emoji" { self.emoji = map } else { self.symbols = map }
             }
             _ => {
                 let key =
@@ -395,6 +399,8 @@ impl<'d> Runner<'d> {
         p.common_words = CommonWordBook::new(common, Box::new(|_| Ok(())));
         let emoji = c.emoji.clone();
         p.emoji = Box::new(move |w: &str| emoji.get(w).cloned().unwrap_or_default());
+        let symbols = c.symbols.clone();
+        p.symbols = Box::new(move |w: &str| symbols.get(w).cloned().unwrap_or_default());
         p.chaizi = Box::new(ChaiziParts(Chaizi::read(&c.chaizi)));
         if c.on("block") {
             p.block = Some(Box::new(|m: &mut UserModel<'d>, e| {
@@ -478,6 +484,11 @@ impl<'d> Runner<'d> {
 
     fn ask(&mut self, f: &[&str], out: &mut String) {
         let int = |k: usize| -> i32 { f[k].parse().expect("a number") };
+        // Rust's alone, no golden asks it: the next record's number, to see a pick learn nothing
+        if f[0] == "?learned" {
+            let seq = crate::learn::habits::lock(&self.log).state().next_seq;
+            return q(out, &[seq.to_string()]);
+        }
         let s = self.session();
         match f[0] {
             "?cand" => {

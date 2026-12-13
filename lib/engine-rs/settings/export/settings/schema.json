@@ -164,6 +164,7 @@
 {"key":"Prediction","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"SpacePicksPrediction","store":"engine","type":"bool","default":false,"platforms":["android","ios","ohos"]},
 {"key":"Emoji","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
+{"key":"Symbols","store":"engine","type":"bool","default":false,"platforms":["android","ios","ohos"]},
 {"key":"Chaizi","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"BuiltInPhrases","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"ModelLevel","store":"engine","type":"choice","values":["Auto","Low","Medium","High"],"default":"Auto","platforms":["android","ios","ohos"]},

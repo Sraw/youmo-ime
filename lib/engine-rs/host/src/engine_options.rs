@@ -31,6 +31,8 @@ pub const PAGE_SIZE: &str = "PageSize";
 pub const PREDICTION: &str = "Prediction";
 pub const SPACE_PICKS_PREDICTION: &str = "SpacePicksPrediction";
 pub const EMOJI: &str = "Emoji";
+/// 符号候选.
+pub const SYMBOLS: &str = "Symbols";
 pub const CHAIZI: &str = "Chaizi";
 pub const BUILT_IN_PHRASES: &str = "BuiltInPhrases";
 pub const FUZZY: &str = "Fuzzy";
@@ -257,6 +259,7 @@ impl EngineOptions {
                 names(&[StrokeMode::Head, StrokeMode::PerChar].map(StrokeMode::key)),
                 StrokeMode::Head.key(),
             )),
+            Entry::Opt(opt(SYMBOLS, Kind::Flag, FALSE)),
         ];
         let mut tables = Vec::new();
         for method in shelf::TABLES.iter().filter(|m| im::is_table(m.im)) {
@@ -453,6 +456,7 @@ impl EngineOptions {
             prediction: on(PREDICTION),
             space_picks_prediction: on(SPACE_PICKS_PREDICTION),
             emoji: on(EMOJI),
+            symbols: on(SYMBOLS),
             chaizi: on(CHAIZI),
             built_in_phrases: on(BUILT_IN_PHRASES),
             page_size: self.page_size_value(),
@@ -527,6 +531,7 @@ impl EngineOptions {
                 PREDICTION,
                 SPACE_PICKS_PREDICTION,
                 EMOJI,
+                SYMBOLS,
                 CHAIZI,
                 BUILT_IN_PHRASES,
                 MODEL_LEVEL,
@@ -544,6 +549,7 @@ impl EngineOptions {
                 PREDICTION,
                 SPACE_PICKS_PREDICTION,
                 EMOJI,
+                SYMBOLS,
                 MODEL_LEVEL,
                 SHUANGPIN_KEYS_SHOWN,
                 ABBREVIATIONS,
@@ -553,9 +559,11 @@ impl EngineOptions {
             im::ENGLISH => vec![ENGLISH_SUGGEST, ENGLISH_AUTO_SPACE],
             // one version for both: 五笔拼音 98 is 五笔 98's table with pinyin
             im::WUBI | im::WUBI_PINYIN => {
-                vec![PAGE_SIZE, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, MODEL_LEVEL, WUBI_VERSION]
+                vec![PAGE_SIZE, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, MODEL_LEVEL, WUBI_VERSION]
             }
-            _ if self.table(im).is_some() => vec![PAGE_SIZE, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, MODEL_LEVEL],
+            _ if self.table(im).is_some() => {
+                vec![PAGE_SIZE, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, MODEL_LEVEL]
+            }
             _ => return None,
         })
     }
@@ -634,6 +642,7 @@ mod tests {
         assert!(!settings_of("EnglishSuggest=False\n").english_suggest);
         assert!(settings_of("EnglishSuggest=maybe\n").english_suggest);
         assert!(!settings_of("Chaizi=False\n").chaizi && !settings_of("Emoji=False\n").emoji);
+        assert!(settings_of("Symbols=True\n").symbols && !settings_of("").symbols);
     }
 
     #[test]

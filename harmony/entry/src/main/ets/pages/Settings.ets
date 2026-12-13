@@ -11,7 +11,7 @@ import { APP_IMPORTS } from '../common/PackImports';
 import { keyboardOf, keyboardsOf } from '../common/KeyboardChoices';
 import { afterScheme, CUSTOM, keyboardPuts, LayoutEntry, layoutsIn, LayoutWrite } from '../common/Layouts';
 import {
-  ABBREVIATIONS, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
+  ABBREVIATIONS, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_MODES, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
   CLIPBOARD_PAGE, EngineOption, ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
@@ -778,6 +778,8 @@ struct SettingsPage {
         .width('100%')
         .padding({ top: 8, bottom: 8 })
         this.optionSwitch('表情候选', '打的词有对应的表情时，一并给出：哈哈 😄、点赞 👍；手写写的字没有', EMOJI, optionIn(this.s.options, EMOJI))
+        this.optionSwitch('符号候选', '打出符号的名称时，一并给出这个符号：加号 +、摄氏度 ℃、平方 ²、约等于 ≈；手写写的字没有', SYMBOLS,
+          optionIn(this.s.options, SYMBOLS))
         this.optionSwitch('自带的日期时间', '日期、时间、星期这几个词后面给出今天的日期、现在的时间、星期几；全拼里打 rq、sj、xq 也行；手写写的字没有',
           BUILT_IN_PHRASES, optionIn(this.s.options, BUILT_IN_PHRASES))
         this.optionRow({ title: '性能档位', summary: '档位越高越准，也越费电' }, MODEL_LEVEL, this.modelLevels(), optionIn(this.s.options, MODEL_LEVEL))

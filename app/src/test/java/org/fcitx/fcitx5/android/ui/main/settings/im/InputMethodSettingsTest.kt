@@ -114,7 +114,7 @@ class InputMethodSettingsTest {
     fun theSharedOptionsAreOnTheSharedPageAlone() {
         val shared = listOf(
             AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, AppPrefs.STROKE_PLAIN_KEYS, EngineSettings.STROKE_SINGLES, EngineSettings.STROKE_MODE, AppPrefs.AUTO_PAIRS, AppPrefs.CALCULATION_REPLACES_SUM, InputMethodSettings.ADDRESSES, AppPrefs.HANDWRITING_PAUSE,
-            EngineSettings.PREDICTION, EngineSettings.SPACE_PICKS_PREDICTION, AppPrefs.DOUBLE_SPACE, EngineSettings.EMOJI, EngineSettings.BUILT_IN_PHRASES, EngineSettings.MODEL_LEVEL, EngineSettings.CANDIDATE_READING,
+            EngineSettings.PREDICTION, EngineSettings.SPACE_PICKS_PREDICTION, AppPrefs.DOUBLE_SPACE, EngineSettings.EMOJI, EngineSettings.SYMBOLS, EngineSettings.BUILT_IN_PHRASES, EngineSettings.MODEL_LEVEL, EngineSettings.CANDIDATE_READING,
             "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.FUZZY,
         )
         assertEquals(shared, sharedKeys())
@@ -165,6 +165,7 @@ class InputMethodSettingsTest {
         // the section says English for all of it: under a row, only an exception
         assertEquals(emptyList<String>(), notFor(EngineSettings.PREDICTION))
         assertEquals(emptyList<String>(), notFor(EngineSettings.EMOJI))
+        assertEquals(emptyList<String>(), notFor(EngineSettings.SYMBOLS))
         assertEquals(emptyList<String>(), notFor(EngineSettings.BUILT_IN_PHRASES))
         assertEquals(emptyList<String>(), notFor(EngineSettings.MODEL_LEVEL))
         assertEquals(emptyList<String>(), notFor("${EngineSettings.FUZZY}/${EngineSettings.TYPOS}"))

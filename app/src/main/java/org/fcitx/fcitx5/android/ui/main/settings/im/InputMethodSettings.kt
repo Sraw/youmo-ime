@@ -284,6 +284,7 @@ object InputMethodSettings {
                 },
                 // HandwritingSession offers no emoji: its summary says so
                 Toggle(EngineSettings.EMOJI, text(R.string.im_emoji), R.string.im_emoji_summary),
+                Toggle(EngineSettings.SYMBOLS, text(R.string.im_symbols), R.string.im_symbols_summary),
                 Toggle(EngineSettings.BUILT_IN_PHRASES, text(R.string.im_built_in_phrases), R.string.im_built_in_phrases_summary),
                 Choice(
                     EngineSettings.MODEL_LEVEL, R.string.im_model_level, ModelChoice.entries.map { it.key }, R.string.im_model_level_summary,

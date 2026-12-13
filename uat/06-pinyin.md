@@ -1019,3 +1019,14 @@
 - **操作**：点 x i，点 ⇧ 位置上的「分词」，看编码行；再点一次分词，看编码行；点 ⌫，看编码行；再点分词、a n，看编码行和候选。另在空的编码行里先点一下分词（没打字时那里是 ⇧，换成 14 键或在九键上点 1）。
 - **预期**：点了分词编码行马上是 `xi'`（修好前还是 `xi`，看不出按了）；紧接着再点分词什么都不变，仍是 `xi'`；⌫ 删掉这个 `'`，编码行回到 `xi`；再点分词、a n 后是 `xi'an`，候选有「西安」。光标前什么都没有时点分词什么都不打出来。
 - **JVM**：`PinyinSeparatorUatTest.aSeparatorShowsAtOnceAndOneIsEnough`（真数据：xi' 显示 xi'，再按一次不变，退格回 xi，接着 an 有西安）；ime-core `PinyinSessionCursorTest.aSeparatorTypedLastShowsAtOnceAndGoesWithOneBackspace`、`aSeparatorBesideAnotherOrWithNothingBeforeItSeparatesNothing`、`twoSeparatorsLeftSideBySideByABackspaceAreOne`，Rust 的同一套由 parity/session 金文件对齐；设备上照跑（编码行画出来的样子）。
+
+### PY-311 [P1] 符号候选：打符号的名称出符号
+- **前提**：B0；另外在 **通用输入** 里打开 **符号候选**（默认关）。
+- **操作**：打 s h e s h i d u，看候选；点「℃」。再打 b u d e n g y u，看候选。最后把 **符号候选** 关掉，再打 sheshidu。
+- **预期**：sheshidu 的第一个是「摄氏度」，第三个候选起有「℃」（还有「°C」），点了框里是「℃」；budengyu 第一个是「不等于」，第三个起有「≠」；一个名称最多三个符号，排在这个词的表情前面。第一个候选不是符号的名称时不出（比如 jiahao 第一个是「加好」时没有 +）。关掉后 sheshidu 不再有「℃」。
+- **JVM**：暂无（Kotlin 的引擎没有符号候选，只在 Rust 里，JVM 回放不跑）；Rust `phrase::symbols` 的测试（表的格式、加号给 + ＋、摄氏度给 ℃ °C）、`phrase::aside` 的测试（符号在表情前、最多三个、不重复、已在候选里的不再给）、`phrase::symbols::no_symbol_is_letters_one_types_anyway`（不收 km、USD 这样的字母组合）；会话：`session_parity.rs` 的 `a_symbol_named_is_offered_never_learned_and_blockable`（拼音：排在第三个起、只能屏蔽、选了不学、屏蔽后不再给）、`table_session_parity.rs` 的 `a_symbol_named_follows_its_word_and_after_a_word_put_in_alone_leads_the_predictions`（五笔：候选里和自己上屏后的联想里都有，点了替换刚上屏的字）；设备上照跑。
+
+### PY-312 [P1] 鸿蒙：符号候选
+- **前提**：B0，鸿蒙；另外在设置 → 通用输入 · 中文输入法里打开 **符号候选**（默认关）。
+- **操作**：同 PY-311。
+- **预期**：同 PY-311。

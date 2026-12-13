@@ -148,6 +148,7 @@ export const TABLE_SETTINGS: TableSettings[] = [
 export const PREDICTION: EngineOption = { key: 'Prediction', values: ON_FIRST };
 export const SPACE_PICKS_PREDICTION: EngineOption = { key: 'SpacePicksPrediction', values: OFF_FIRST };
 export const EMOJI: EngineOption = { key: 'Emoji', values: ON_FIRST };
+export const SYMBOLS: EngineOption = { key: 'Symbols', values: OFF_FIRST };
 export const BUILT_IN_PHRASES: EngineOption = { key: 'BuiltInPhrases', values: ON_FIRST };
 export const MODEL_LEVEL: EngineOption = { key: 'ModelLevel', values: ['Auto', 'Low', 'Medium', 'High'] };
 export const CANDIDATE_READING: EngineOption = { key: 'CandidateReading', values: ['Off', 'Pinyin', 'Zhuyin'] };
@@ -177,7 +178,7 @@ export function isTable(im: string): boolean {
 export const PAGE_SIZE: EngineOption = { key: 'PageSize', values: ['7', '3', '4', '5', '6', '8', '9', '10'] };
 
 export const ENGINE_OPTIONS: EngineOption[] = [ENGLISH_SUGGEST, ENGLISH_AUTO_SPACE, SHUANGPIN_SCHEME, SHUANGPIN_KEYS_SHOWN, WUBI_VERSION, STROKE_ORDER,
-  STROKE_OFFERS, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
+  STROKE_OFFERS, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
   CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, PAGE_SIZE]
   .concat(...TABLE_SETTINGS.map((t: TableSettings) => t.options()));
 

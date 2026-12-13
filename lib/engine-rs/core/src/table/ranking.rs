@@ -202,7 +202,9 @@ impl<'d> Ranking<'d> {
         let Some(first) = self.items.iter().find(|i| i.phrase.is_none()) else { return };
         let Some(l) = env.language else { return };
         let seen = &self.seen;
-        let picked = EmojiCandidates::pick(&lossy(&first.text), &*l.emoji, &*l.phrases, |t| seen.contains(&u16s(t)));
+        let picked = EmojiCandidates::pick(&lossy(&first.text), &*l.emoji, &*l.phrases, &*l.symbols, |t| {
+            seen.contains(&u16s(t))
+        });
         for e in picked {
             let text = u16s(&e);
             self.seen.insert(text.clone());

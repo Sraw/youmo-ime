@@ -186,6 +186,7 @@ fn rs_settings(s: &EngineSettings) -> RsSettings {
         stroke_singles: s.stroke_singles,
         stroke_mode: s.stroke_mode.key().into(),
         wubi98: s.wubi98,
+        symbols: s.symbols,
     }
 }
 

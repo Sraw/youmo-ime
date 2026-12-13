@@ -423,6 +423,10 @@ fn table_language<'d>(
         let a = assets.clone();
         l.emoji = Box::new(move |w: &str| a.emoji_of(w));
     }
+    if s.symbols {
+        let a = assets.clone();
+        l.symbols = Box::new(move |w: &str| a.symbols_of(w));
+    }
     if s.built_in_phrases {
         // the book the session was made with: picked at its first word
         let (lexicon, habits, clock) = (parts.lexicon.clone(), learner.use_habits, parts.clock.clone());
@@ -999,6 +1003,10 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     if s.emoji {
         let a = assets.clone();
         p.emoji = Box::new(move |w: &str| a.emoji_of(w));
+    }
+    if s.symbols {
+        let a = assets.clone();
+        p.symbols = Box::new(move |w: &str| a.symbols_of(w));
     }
     p.chaizi = spec.chaizi;
     p.block = Some(block_with(parts));

@@ -17,6 +17,7 @@ mod keyed_parts;
 mod phrase_book;
 mod phrase_keys;
 mod shuangpin_parts;
+mod symbols;
 mod text_variables;
 
 pub use aside::{AsideCandidates, EmojiCandidates, Placed};
@@ -31,6 +32,7 @@ pub use keyed_parts::{CharWeights, KeyedParts};
 pub use phrase_book::{PhraseBook, SavePhrases};
 pub use phrase_keys::{PhraseKeys, Taken, Ways};
 pub use shuangpin_parts::ShuangpinParts;
+pub use symbols::Symbols;
 pub use text_variables::{Now, Piece, TextProblem, TextVariables};
 
 /// Kotlin's `lines()`: apart at `\r\n`, `\n` or `\r`; a final break leaves an empty last line.

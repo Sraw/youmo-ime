@@ -158,6 +158,7 @@ internal fun rsSettings(s: EngineSettings) = RsSettings(
     tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.offerWords, t.topOnNext) },
     nineKeys = rsNineKeys(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
     candidateReading = s.candidateReading.name, strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, wubi98 = s.wubi98,
+    symbols = s.symbols,
 )
 
 internal fun nineKeysOf(k: RsNineKeys): NineKeyLetters = when (k) {
@@ -184,7 +185,7 @@ internal fun settingsOf(s: RsSettings) = EngineSettings(
     },
     nineKeys = nineKeysOf(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
     candidateReading = ReadingStyle.valueOf(s.candidateReading), strokeSingles = s.strokeSingles, strokeMode = s.strokeMode,
-    wubi98 = s.wubi98,
+    wubi98 = s.wubi98, symbols = s.symbols,
 )
 
 // ---- learning
