@@ -75,7 +75,8 @@ Key names (王土大木工…)
 A
 Al
 All roots (key names at the Compact keyboard height)
-Commit a lone candidate at once
+Commit a lone full code at once
+Commit the first when a key cannot go on
 Show the keys left
 Or
 Order by use
@@ -123,6 +124,11 @@ Lo
 Low
 Si
 Single characters on the first page
+Stroke filter mode
+Fi
+First character's order
+On
+One per character
 T
 Ty
 Type brackets and quotes in pairs
@@ -141,6 +147,8 @@ Su
 Suggest the next word
 Sp
 Space types the suggestion
+Do
+Double-tap space types
 Em
 Emoji among the candidates
 B
@@ -154,7 +162,6 @@ Medium: weighs the whole sentence at every key
 High: a larger model checks where unsure, most accurate
 Candidate readings
 Zhuyin
-Fi
 Fix typos and slipped keys
 Type English words
 Ch
@@ -290,7 +297,6 @@ Portrait keyboard style
 Normal
 Split
 Floating
-On
 One-handed
 Landscape keyboard style
 Keys under the cutout in landscape
@@ -608,99 +614,103 @@ release notes
 Ｍｅｄｉｕｍ （０．６ ｓ）
 Ｘｉａｏｈｅ
 Ｗｕｂｉ ９８ （ｎｅｅｄｓ ｔｅｘｔ ｐａｃｋ ｖ２）
-Ｏｒｄｅｒ ｂｙ ｕｓｅ
+Ｓｈｏｗ ｔｈｅ ｋｅｙｓ ｌｅｆｔ
+Ｃｏｍｍｉｔ ｔｈｅ ｆｉｒｓｔ ｗｈｅｎ ａ ｋｅｙ ｃａｎｎｏｔ ｇｏ ｏｎ
+Ｗｕｂｉ ８６
 Ｏｆｆｅｒ ｗｏｒｄｓ ｔｙｐｅｄ ａ ｃｈａｒａｃｔｅｒ ａｔ ａ ｔｉｍｅ
-Ｒｅｓｔｏｒｅ ｔｈｅ ｔａｂｌｅ＇ｓ ｏｒｄｅｒ
-Ｋｅｙ ｎａｍｅｓ （王土大木工…）
-Ｓｔｒｏｋｅ
-Ｙｏｕｒ ｏｗｎ ｌａｙｏｕｔ
-Ｓｈａｒｅｄ ｔｙｐｉｎｇ
-Ｍｅｄｉｕｍ
-Ｐａｕｓｅ ｔｈａｔ ｅｎｄｓ ａ ｃｈａｒａｃｔｅｒ
-Ｓｐａｃｅ ｔｙｐｅｓ ｔｈｅ ｓｕｇｇｅｓｔｉｏｎ
-Ｈｉｇｈ： ａ ｌａｒｇｅｒ ｍｏｄｅｌ ｃｈｅｃｋｓ ｗｈｅｒｅ ｕｎｓｕｒｅ， ｍｏｓｔ ａｃｃｕｒａｔｅ
-Ｃｈａｒａｃｔｅｒｓ ｂｙ ｔｈｅｉｒ ｐａｒｔｓ
-ｉｎ ↔ ｉｎｇ
-ｓ ↔ ｓｈ
-Ｉｍｐｏｒｔｅｄ ｌｉｓｔｓ
-Ｂｌｏｃｋｅｄ ｗｏｒｄｓ
-Ｅｘｐｏｒｔ
-Ｅｘｔｅｎｓｉｏｎｓ
-Ｋａｏｍｏｊｉ （ｗｏｒｄｓ ｓｕｃｈ ａｓ ｙａｗｎ， ｈａｐｐｙ）
-Ｌｏｏｋ
-Ｔａｌｌｅｒ
-Ｆｏｌｌｏｗ ｔｈｅ ｔｈｅｍｅ
-Ｏｖｅｒ ｔｈｅ ｋｅｙｂｏａｒｄ
-Ｆｌｏａｔｉｎｇ
-Ｋｅｙｓ ｕｎｄｅｒ ｔｈｅ ｃｕｔｏｕｔ ｉｎ ｌａｎｄｓｃａｐｅ
-Ｔｏｐ
-Ｋｅｙ ｓｐａｃｉｎｇ， ａｃｒｏｓｓ
-Ｖｅｒｙ ｃｏｍｐａｃｔ
-Ｒｏｕｎｄｅｄ
-Ｄｙｎａｍｉｃ ｃｏｌｏｒ
-Ａｌｗａｙｓ ｌｏｗｅｒｃａｓｅ
-Ｓｗｉｐｅ ｕｐ
-Ｂｏｔｔｏｍ
-Ｂｏｔｔｏｍ ｌｅｆｔ
-Ｔｏｇｇｌｅ ｉｎｐｕｔ ｍｅｔｈｏｄ ａｃｔｉｖａｔｅ ｓｔａｔｅ
-Ｆｕｎｃｔｉｏｎ ｋｅｙｓ
-Ｓｃｒｏｌｌ ｌｉｓｔｓ · Ｅｍａｉｌ
-Ｓｅｌｅｃｔ ｋｅｙｓ
-Ｕｎｄｏ
-Ｓｅｌｅｃｔ ｔｏ ｅｎｄ
-Ｔｒａｄｉｔｉｏｎａｌ ／ Ｓｉｍｐｌｉｆｉｅｄ
-Ｒｅｓｅｔ ｔｏ ｄｅｆａｕｌｔ
-Ｖｏｉｃｅ ｐａｃｋ
-Ｄｅｌｅｔｅ ａｌｌ
-Ｓｙｓｔｅｍ ｄｅｆａｕｌｔ
-Ｄｉｓａｂｌｅｄ
-Ｃｌｉｐｂｏａｒｄ ｈｉｓｔｏｒｙ ｌｉｍｉｔ
-Ｎｏ ｍｏｄｉｆｉｅｒ
-Ｓｈｏｗ ｃａｎｄｉｄａｔｅｓ ｗｉｎｄｏｗ
-Ｈｏｒｉｚｏｎｔａｌ
+Ｐｒｅｄｉｃｔｉｖｅ
+Ｌｅｔｔｅｒｓ ｏｎ ｔｈｅ ｋｅｙｓ
+Ｇｌｉｄｅ ｔｙｐｉｎｇ
+Ｓｉｎｇｌｅ ｃｈａｒａｃｔｅｒｓ ｏｎ ｔｈｅ ｆｉｒｓｔ ｐａｇｅ
+Ｗｅｂ ａｎｄ ｅｍａｉｌ ａｄｄｒｅｓｓｅｓ
+Ｓｕｇｇｅｓｔ ｔｈｅ ｎｅｘｔ ｗｏｒｄ
+Ａｕｔｏ： ｓｕｇｇｅｓｔｅｄ ｆｒｏｍ ｔｈｅ ＣＰＵ （ｔｈｉｓ ｄｅｖｉｃｅ： ｍｅｄｉｕｍ）
+Ｚｈｕｙｉｎ
+ａｎ ↔ ａｎｇ
+ｆ ↔ ｈ
+Ｒｅｍｅｍｂｅｒ ｅｍａｉｌ ａｄｄｒｅｓｓｅｓ ｔｙｐｅｄ
+Ｂａｃｋ ｕｐ ａｕｔｏｍａｔｉｃａｌｌｙ
+Ｅｎｇｌｉｓｈ ｗｏｒｄｓ
 Ｕｎｄｏ ｔｈｅ ｌａｓｔ ｒｅｓｔｏｒｅ
-Ｒｅａｌ－ｔｉｍｅ ｌｏｇｓ
-Ｐｒｉｖａｃｙ ｐｏｌｉｃｙ
-Ｃｏｍｍｉｔ ｔｉｍｅ
+Ｄｅｌｅｔｅ ａｌｌ
+Ｕｎｄｏ
+Ａ ｌｉｓｔ ｉｎ ｐｌａｃｅ ｏｆ ｔｈｅ ｋｅｙｓ， ｏｎｅ ｐｅｒ ｒｏｗ
+Ｌｏｗ
+Ｎａｒｒｏｗ
+Ｍｏｒｅ
+Ｐｏｒｔｒａｉｔ ｋｅｙｂｏａｒｄ ｓｔｙｌｅ
+Ｓｐｌｉｔ
+Ｆｕｌｌ ｗｉｄｔｈ
+Ｆｏｌｌｏｗ ｔｈｅ ｔｈｅｍｅ
+Ｒｏｏｍｙ
+Ｋｅｙ ｃｏｒｎｅｒｓ
+Ｄａｒｋ ｍｏｄｅ ｔｈｅｍｅ
+Ｋｅｙｓ
+Ｓｈｏｒｔ
+Ｔｏｐ ｌｅｆｔ
+Ｔｏｐ ｒｉｇｈｔ
+Ｌｏｎｇ ｐｒｅｓｓ ｏｎ ｓｐａｃｅ
+Ｓｈｏｗ ｌａｎｇｕａｇｅ ｓｗｉｔｃｈ ｋｅｙ
+Ｚｈｕｙｉｎ ｆｕｌｌ
+Ｓｃｒｏｌｌ ｌｉｓｔｓ · Ｎｉｎｅ ｋｅｙｓ， Ｅｎｇｌｉｓｈ
+Ｐｕｔ ｔｈｅ ｐｅｔ ｂａｃｋ
+Ｃｏｐｙ
+Ｔｏ ｔｈｅ ｓｔａｒｔ
+Ｑｕｉｃｋ ｉｎｐｕｔ
+Ｈｉｄｅ ｋｅｙｂｏａｒｄ
+Ｂｙ ｔｈｅ ｆｉｅｌｄ： ｎｏｎｅ ｉｎ ｃｈａｔｓ， ｓｅａｒｃｈ ｂｏｘｅｓ ａｎｄ ｏｎｅ－ｌｉｎｅ ｆｉｅｌｄｓ
+Ｕｎｉｔｓ ａｓ ｓｙｍｂｏｌｓ
+Ｅｎａｂｌｅｄ
+Ｓｏｕｎｄ ｏｎ ｋｅｙｐｒｅｓｓ
+Ｋｅｙｐｒｅｓｓ ｓｏｕｎｄ ｖｏｌｕｍｅ
+Ｍａｓｋ ｓｅｎｓｉｔｉｖｅ ｄａｔａ （ｓｕｃｈ ａｓ ｐａｓｓｗｏｒｄｓ）
+🏾 Ｔｙｐｅ－５
+Ｈａｒｄｗａｒｅ ｋｅｙｂｏａｒｄ ｓｈｏｒｔｃｕｔｓ
+Ｂａｃｋｕｐ ａｎｄ ｒｅｓｔｏｒｅ
+Ｉｍｐｏｒｔ ｐａｃｋｓ
+Ｃｌｅａｒ ｃｌｉｐｂｏａｒｄ ｄａｔａｂａｓｅ
+Ｃｕｒｒｅｎｔ ｖｅｒｓｉｏｎ
+０．７．０
 In　S
 Mu　O
 Sh　L
 Ve　W
-Re　C
-Or　O
-Wu　W
-St　O
-Dr　G
-Ta　W
-Bu　P
-Ty　C
-c 　f
-Im　I
-En　C
-Co　I
-Re　Q
-Fo　C
-Ke　F
-Hi　P
-Ke　O
-Fo　B
+Of　R
+Co　C
 Co　S
-Di　K
-Al　K
-To　B
-No　L
-9 　1
+9 　Y
+Wo　A
+Me　L
+Ve　S
+Pe　A
+Ch　I
+f 　l
+Im　U
+Cl　L
+Im　E
+Qu　K
+Co　L
+Fo　F
+Po　N
+Ot　R
+Bo　N
+St　R
+Ke　D
+Ke　S
+Lo　N
+14　1
 Sc　S
-Un　R
-To　S
-Sw　C
-Ne　V
-Fo　E
-Ma　R
-Sy　D
-Ba　R
-Ed　R
-Bu　C
+Re　S
+Se　S
+Ch　H
+Vo　H
+En　D
+Ke　F
+Re　D
+De　D
+Re　U
+Re　C
+Co　E
 ime
 UP
   

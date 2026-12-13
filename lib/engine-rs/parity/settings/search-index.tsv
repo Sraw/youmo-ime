@@ -38,26 +38,30 @@ SETTING	pref:KeyLabels@engine-wubi	false	What the keys show	The key names or all
 VALUE	value:KeyLabels=None@engine-wubi	false	Letters		Input MethodsWubiTypingWhat the keys show	
 VALUE	value:KeyLabels=Names@engine-wubi	false	Key names (王土大木工…)		Input MethodsWubiTypingWhat the keys show	
 VALUE	value:KeyLabels=Roots@engine-wubi	false	All roots (key names at the Compact keyboard height)		Input MethodsWubiTypingWhat the keys show	
-SETTING	pref:AutoSelect@engine-wubi	false	Commit a lone candidate at once	And the first one once the code is full	Input MethodsWubiTyping	
+SETTING	pref:AutoSelect@engine-wubi	false	Commit a lone full code at once	Off, it waits for the next code's first key	Input MethodsWubiTyping	
+SETTING	pref:TopOnNext@engine-wubi	false	Commit the first when a key cannot go on	A key past a full code or leading nowhere commits the first candidate	Input MethodsWubiTyping	
 SETTING	pref:Hint@engine-wubi	false	Show the keys left	Next to each candidate, the rest of its code	Input MethodsWubiTyping	
 SETTING	pref:OrderPolicy@engine-wubi	false	Order by use	Candidates go by what you pick, your own words with them. Off, the table's own words stay where it puts them, for typing by position	Input MethodsWubiTyping	
 SETTING	pref:OfferWords@engine-wubi	false	Offer words typed a character at a time	Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped	Input MethodsWubiTyping	
 SETTING	pref:reset_table_order@engine-wubi	false	Restore the table's order	Forget the order learned by use: the table's own words go back where the table puts them. Pins and blocks stay	Input MethodsWubiTyping	
 PAGE	page:InputMethodConfig/engine-cangjie	false	Cangjie		Input Methods	
 SETTING	pref:KeyLabels@engine-cangjie	false	Roots on the keys	日月金… on the letters and in what is typed, the letter in the corner	Input MethodsCangjieTyping	
-SETTING	pref:AutoSelect@engine-cangjie	false	Commit a lone candidate at once	And the first one once the code is full	Input MethodsCangjieTyping	
+SETTING	pref:AutoSelect@engine-cangjie	false	Commit a lone full code at once	Off, it waits for the next code's first key	Input MethodsCangjieTyping	
+SETTING	pref:TopOnNext@engine-cangjie	false	Commit the first when a key cannot go on	A key past a full code or leading nowhere commits the first candidate	Input MethodsCangjieTyping	
 SETTING	pref:Hint@engine-cangjie	false	Show the keys left	Next to each candidate, the rest of its code	Input MethodsCangjieTyping	
 SETTING	pref:OrderPolicy@engine-cangjie	false	Order by use	Candidates go by what you pick, your own words with them. Off, the table's own words stay where it puts them, for typing by position	Input MethodsCangjieTyping	
 SETTING	pref:OfferWords@engine-cangjie	false	Offer words typed a character at a time	Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped	Input MethodsCangjieTyping	
 SETTING	pref:reset_table_order@engine-cangjie	false	Restore the table's order	Forget the order learned by use: the table's own words go back where the table puts them. Pins and blocks stay	Input MethodsCangjieTyping	
 PAGE	page:InputMethodConfig/engine-ziranma	false	Ziranma		Input Methods	
-SETTING	pref:AutoSelect@engine-ziranma	false	Commit a lone candidate at once	And the first one once the code is full	Input MethodsZiranmaTyping	
+SETTING	pref:AutoSelect@engine-ziranma	false	Commit a lone full code at once	Off, it waits for the next code's first key	Input MethodsZiranmaTyping	
+SETTING	pref:TopOnNext@engine-ziranma	false	Commit the first when a key cannot go on	A key past a full code or leading nowhere commits the first candidate	Input MethodsZiranmaTyping	
 SETTING	pref:Hint@engine-ziranma	false	Show the keys left	Next to each candidate, the rest of its code	Input MethodsZiranmaTyping	
 SETTING	pref:OrderPolicy@engine-ziranma	false	Order by use	Candidates go by what you pick, your own words with them. Off, the table's own words stay where it puts them, for typing by position	Input MethodsZiranmaTyping	
 SETTING	pref:OfferWords@engine-ziranma	false	Offer words typed a character at a time	Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped	Input MethodsZiranmaTyping	
 SETTING	pref:reset_table_order@engine-ziranma	false	Restore the table's order	Forget the order learned by use: the table's own words go back where the table puts them. Pins and blocks stay	Input MethodsZiranmaTyping	
 PAGE	page:InputMethodConfig/engine-erbi	false	Erbi		Input Methods	
-SETTING	pref:AutoSelect@engine-erbi	false	Commit a lone candidate at once	And the first one once the code is full	Input MethodsErbiTyping	
+SETTING	pref:AutoSelect@engine-erbi	false	Commit a lone full code at once	Off, it waits for the next code's first key	Input MethodsErbiTyping	
+SETTING	pref:TopOnNext@engine-erbi	false	Commit the first when a key cannot go on	A key past a full code or leading nowhere commits the first candidate	Input MethodsErbiTyping	
 SETTING	pref:Hint@engine-erbi	false	Show the keys left	Next to each candidate, the rest of its code	Input MethodsErbiTyping	
 SETTING	pref:OrderPolicy@engine-erbi	false	Order by use	Candidates go by what you pick, your own words with them. Off, the table's own words stay where it puts them, for typing by position	Input MethodsErbiTyping	
 SETTING	pref:OfferWords@engine-erbi	false	Offer words typed a character at a time	Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped	Input MethodsErbiTyping	
@@ -70,7 +74,8 @@ SETTING	pref:KeyLabels@engine-wubipinyin	false	What the keys show	The key names 
 VALUE	value:KeyLabels=None@engine-wubipinyin	false	Letters		Input MethodsWubi + PinyinTypingWhat the keys show	
 VALUE	value:KeyLabels=Names@engine-wubipinyin	false	Key names (王土大木工…)		Input MethodsWubi + PinyinTypingWhat the keys show	
 VALUE	value:KeyLabels=Roots@engine-wubipinyin	false	All roots (key names at the Compact keyboard height)		Input MethodsWubi + PinyinTypingWhat the keys show	
-SETTING	pref:AutoSelect@engine-wubipinyin	false	Commit a lone candidate at once	And the first one once the code is full	Input MethodsWubi + PinyinTyping	
+SETTING	pref:AutoSelect@engine-wubipinyin	false	Commit a lone full code at once	Off, it waits for the next code's first key	Input MethodsWubi + PinyinTyping	
+SETTING	pref:TopOnNext@engine-wubipinyin	false	Commit the first when a key cannot go on	A key past a full code or leading nowhere commits the first candidate	Input MethodsWubi + PinyinTyping	
 SETTING	pref:Hint@engine-wubipinyin	false	Show the keys left	Next to each candidate, the rest of its code	Input MethodsWubi + PinyinTyping	
 SETTING	pref:OrderPolicy@engine-wubipinyin	false	Order by use	Candidates go by what you pick, your own words with them. Off, the table's own words stay where it puts them, for typing by position	Input MethodsWubi + PinyinTyping	
 SETTING	pref:OfferWords@engine-wubipinyin	false	Offer words typed a character at a time	Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped	Input MethodsWubi + PinyinTyping	
@@ -107,6 +112,9 @@ VALUE	value:stroke_lift=Medium	false	Medium		Shared typingEvery input methodSt
 VALUE	value:stroke_lift=Low	false	Low		Shared typingEvery input methodStroke filter sensitivity	
 SETTING	pref:StrokeSingles	false	Single characters on the first page	After a stroke, this many single characters come right after the first candidate	Shared typingEvery input method	stroke filter
 VALUE	value:StrokeSingles=0	false	Off		Shared typingEvery input methodSingle characters on the first page	
+SETTING	pref:StrokeMode	false	Stroke filter mode	Strokes against the first character, or one stroke per character	Shared typingEvery input method	
+VALUE	value:StrokeMode=Head	false	First character's order		Shared typingEvery input methodStroke filter mode	
+VALUE	value:StrokeMode=PerChar	false	One per character		Shared typingEvery input methodStroke filter mode	
 SETTING	pref:auto_pairs	false	Type brackets and quotes in pairs		Shared typingEvery input method	
 SETTING	pref:calculation_replaces_sum	false	Tapping a sum's result replaces the sum		Shared typingEvery input method	
 SETTING	pref:addresses	false	Web and email addresses	What the bar offers in address and email fields	Shared typingEvery input method	
@@ -118,6 +126,8 @@ VALUE	value:handwriting_pause=Slow	false	Long (1 s)		Shared typingHandwritingP
 VALUE	value:handwriting_pause=Slowest	false	Very long (1.5 s)		Shared typingHandwritingPause that ends a character	
 SETTING	pref:Prediction	false	Suggest the next word	After a word is typed, offer the words likely to follow it	Shared typingChinese input methods	predictionnext word
 SETTING	pref:SpacePicksPrediction	false	Space types the suggestion	While next words are suggested, Space types the first. A Space right after a table committed by itself, or right after a word went in, is still a space	Shared typingChinese input methods	
+SETTING	pref:double_space	false	Double-tap space types	In the Chinese input methods, a second tap of the space right after the first types this instead (English always types a full stop)	Shared typingChinese input methods	
+VALUE	value:double_space=Off	false	Off		Shared typingChinese input methodsDouble-tap space types	
 SETTING	pref:Emoji	false	Emoji among the candidates	A word that stands for an emoji offers it too: haha 😄, dianzan 👍; none for what is handwritten	Shared typingChinese input methods	
 SETTING	pref:BuiltInPhrases	false	Built-in date and time	Today's date, the time now and the weekday after the words 日期, 时间, 星期; rq, sj, xq in full pinyin too; none for what is handwritten	Shared typingChinese input methods	
 SETTING	pref:ModelLevel	false	Performance level	Higher picks better and uses more battery	Shared typingChinese input methods	batteryslowlagprocessorCPUauto
