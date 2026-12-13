@@ -9,6 +9,9 @@ use crate::text::Text;
 #[derive(Clone, Debug, PartialEq)]
 pub struct TableOptions {
     pub auto_select: bool,
+    /// 顶字: a key that cannot go on commits the first candidate (a full code, one leading nowhere where
+    /// [no_match_auto_select_length](Self::no_match_auto_select_length) says, a lone full code that waits).
+    pub top_on_next: bool,
     pub auto_select_length: i32,
     pub no_match_auto_select_length: i32,
     pub no_sort_input_length: i32,
@@ -34,6 +37,7 @@ impl Default for TableOptions {
     fn default() -> Self {
         TableOptions {
             auto_select: true,
+            top_on_next: true,
             auto_select_length: -1,
             no_match_auto_select_length: -1,
             no_sort_input_length: 0,

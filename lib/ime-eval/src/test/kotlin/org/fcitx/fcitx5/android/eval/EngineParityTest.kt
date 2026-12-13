@@ -589,7 +589,7 @@ class EngineParityTest {
                 for ((w, py) in ADDS) s.lines += "@addword\t$w\t$py"
                 repeat(6) { sameCodes() }
                 s.set(
-                    "table\tWubi:auto=0,hint=0,order=1,labels=Roots,offer=1", "table\tCangjie:labels=Names,order=1",
+                    "table\tWubi:auto=0,top=0,hint=0,order=1,labels=Roots,offer=1", "table\tCangjie:labels=Names,order=1",
                     "table\tErbi:offer=0,hint=1", "table\tZiranma:auto=1,order=0", "settings",
                 )
                 for ((im, name) in TABLES.take(4)) {

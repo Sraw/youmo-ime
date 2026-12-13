@@ -54,6 +54,8 @@ pub struct TableSettings {
     pub order_by_use: Option<bool>,
     pub key_labels: Option<String>,
     pub offer_words: Option<bool>,
+    /// 顶字 (`TableOptions::top_on_next`).
+    pub top_on_next: Option<bool>,
 }
 
 /// `EngineSettings`: keys are libime pinyin's, so old settings carried over.

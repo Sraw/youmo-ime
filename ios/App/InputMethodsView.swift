@@ -147,7 +147,14 @@ private struct InputMethodSettings: View {
             Choice(title: "按键显示", note: t.labels.count > 2 ? "显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图" : nil,
                    key: "\(t.group)/KeyLabels", values: t.labels, fallback: t.labels[0].0)
         }
-        Switch(title: "只有一个候选时直接上屏", note: "编码打满时也直接上屏第一个", key: "\(t.group)/AutoSelect", fallback: true)
+        // 顶字 never set follows AutoSelect, which once held both; set as shown before AutoSelect changes
+        let top = "\(t.group)/TopOnNext", auto = "\(t.group)/AutoSelect"
+        let set = EngineOptions.set([top, auto], in: Shared.settings)
+        let topShown = (set[top] ?? set[auto] ?? "True") != "False"
+        Switch(title: "打满码只有一个字时直接上屏", note: "关掉后不自动上屏，等打下一码时再上屏", key: auto, fallback: true) { _ in
+            if EngineOptions.set([top], in: Shared.settings).isEmpty { Shared.settings?.set(topShown, forKey: top) }
+        }
+        Switch(title: "再按接不上的键时顶第一个上屏", note: "编码打满或下一个键接不上时，先把第一个候选上屏（顶字）", key: top, fallback: topShown)
         Switch(title: "显示编码提示", note: "在每个候选旁显示还要按的键", key: "\(t.group)/Hint", fallback: t.hint)
         Switch(title: "调频", note: "候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打",
                key: "\(t.group)/OrderPolicy", fallback: false, on: "Freq", off: "No")
@@ -191,10 +198,12 @@ private struct Switch: View {
     let note: String
     let key: String
     let values: (on: String, off: String)
+    let before: ((Bool) -> Void)?
     @State private var value: Bool
 
-    init(title: String, note: String, key: String, fallback: Bool, on: String = "True", off: String = "False") {
-        (self.title, self.note, self.key, self.values) = (title, note, key, (on, off))
+    init(title: String, note: String, key: String, fallback: Bool, on: String = "True", off: String = "False",
+         before: ((Bool) -> Void)? = nil) {
+        (self.title, self.note, self.key, self.values, self.before) = (title, note, key, (on, off), before)
         let set = EngineOptions.set([key], in: Shared.settings)[key]
         _value = State(initialValue: set.map { $0 != off } ?? fallback)
     }
@@ -204,6 +213,7 @@ private struct Switch: View {
             Toggle(title, isOn: $value)
                 .accessibilityIdentifier(key)
                 .changed(value) { v in
+                    before?(v)
                     // a Bool to the shared table, but for one of its choices shown as a switch
                     Shared.settings?.set(values.on == "True" ? v as Any : (v ? values.on : values.off) as Any, forKey: key)
                 }

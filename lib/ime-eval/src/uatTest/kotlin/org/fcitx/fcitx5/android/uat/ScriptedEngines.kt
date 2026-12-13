@@ -681,7 +681,7 @@ object EngineScript {
             for ((group, t) in to.tables) {
                 val kv = listOfNotNull(
                     t.autoSelect?.let { "auto=${b(it)}" }, t.hint?.let { "hint=${b(it)}" }, t.orderByUse?.let { "order=${b(it)}" },
-                    t.keyLabels?.let { "labels=${it.key}" }, t.offerWords?.let { "offer=${b(it)}" },
+                    t.keyLabels?.let { "labels=${it.key}" }, t.offerWords?.let { "offer=${b(it)}" }, t.topOnNext?.let { "top=${b(it)}" },
                 )
                 lines += "@table\t$group:" + kv.joinToString(",")
             }

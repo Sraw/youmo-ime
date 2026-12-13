@@ -774,7 +774,7 @@ impl<'d> TableSession<'d> {
             return self.snapshot(text, false);
         }
         let mut commit = Text::new();
-        if self.options.auto_select && self.typing_at_end() && self.ends_code(c) {
+        if self.options.top_on_next && self.typing_at_end() && self.ends_code(c) {
             commit = self.auto_commit();
         }
         // after a self-commit too: 叫 by kkkk, then z looks the next one up
@@ -822,7 +822,7 @@ impl<'d> TableSession<'d> {
     }
 
     fn topped(&self, marks: bool) -> Option<Text> {
-        if self.options.auto_select && self.has_entry() && self.tops_on_no_match(marks) {
+        if self.options.top_on_next && self.has_entry() && self.tops_on_no_match(marks) {
             self.first_shown().map(|i| i.text)
         } else {
             None
@@ -837,14 +837,14 @@ impl<'d> TableSession<'d> {
         self.reaches(self.options.no_match_auto_select_length) || self.waits(marks)
     }
 
-    // a slip-read code whose lone candidate would have committed itself waits to be seen
+    // a lone full code that does not commit itself, slip-read or by the setting, waits for the next code's key
     fn waits(&self, marks: bool) -> bool {
-        marks
+        (marks || !self.options.auto_select)
             && self
                 .ranking
                 .borrow_mut()
                 .only(&self.env())
-                .is_some_and(|i| !i.pinyin && i.phrase.is_none() && self.commits_whole(&i.code))
+                .is_some_and(|i| !i.pinyin && i.phrase.is_none() && self.whole(&i.code))
     }
 
     fn type_into(&mut self, c: u16, committed: Text) -> Snapshot {
@@ -890,8 +890,12 @@ impl<'d> TableSession<'d> {
     }
 
     pub(super) fn commits_whole(&self, code: &[u16]) -> bool {
-        self.options.auto_select
-            && code == self.input.as_slice()
+        self.options.auto_select && self.whole(code)
+    }
+
+    // a lone candidate's code all that was typed, long enough to commit itself where auto-select is on
+    fn whole(&self, code: &[u16]) -> bool {
+        code == self.input.as_slice()
             && self.input.len() <= self.table.max_length
             && self.reaches(self.options.auto_select_length)
     }

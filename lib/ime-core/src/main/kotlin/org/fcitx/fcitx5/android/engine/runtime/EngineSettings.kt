@@ -153,6 +153,8 @@ data class TableSettings(
     val keyLabels: KeyLabels? = null,
     /** 逐字打出后给出组词. */
     val offerWords: Boolean? = null,
+    /** 顶字 ([TableOptions.topOnNext]). */
+    val topOnNext: Boolean? = null,
 ) {
     /** Key labels only where the table has roots. */
     fun applyTo(options: TableOptions) = options.copy(
@@ -161,6 +163,7 @@ data class TableSettings(
         orderByUse = orderByUse ?: options.orderByUse,
         keyLabels = keyLabels?.takeIf { options.roots != null } ?: options.keyLabels,
         offerWords = offerWords ?: options.offerWords,
+        topOnNext = topOnNext ?: options.topOnNext,
     )
 
     companion object {
@@ -170,11 +173,12 @@ data class TableSettings(
 
         const val KEY_LABELS = "KeyLabels"
         const val OFFER_WORDS = "OfferWords"
+        const val TOP_ON_NEXT = "TopOnNext"
 
         /** 调频 on (Fast orders by use too). */
         const val ORDER_BY_USE = "Freq"
 
         /** 自动造词's two keys are gone: an older config's are ignored and fcitx drops them at its next save. */
-        val KEYS = setOf(AUTO_SELECT, HINT, ORDER_POLICY, OFFER_WORDS)
+        val KEYS = setOf(AUTO_SELECT, TOP_ON_NEXT, HINT, ORDER_POLICY, OFFER_WORDS)
     }
 }

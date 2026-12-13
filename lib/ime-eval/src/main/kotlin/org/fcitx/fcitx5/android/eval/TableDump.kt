@@ -141,7 +141,7 @@ internal object TableDump {
     }
 
     // the session's options for showing a code: nothing commits itself, nothing picks, keys as typed
-    private fun shownOptions(o: TableOptions) = o.copy(autoSelect = false, selectionKeys = "", keyLabels = KeyLabels.NONE, roots = null)
+    private fun shownOptions(o: TableOptions) = o.copy(autoSelect = false, topOnNext = false, selectionKeys = "", keyLabels = KeyLabels.NONE, roots = null)
 
     private fun isCode(table: TableDictionary, o: TableOptions, c: Char) = c in table.keys || c == o.matchingKey || (table.pinyinMarker != null && c in 'a'..'z')
 

@@ -394,8 +394,9 @@ class InputMethodSettingsScreenTest {
         page.titled(R.string.im_auto_select).callChangeListener(false)
         page.titled(R.string.im_order_by_use).callChangeListener(false)
         val group = InputMethodCatalog.TABLES.getValue("engine-wubi").group
+        // 五码顶字: a lone full code waits, the next code's key still commits it
         assertEquals(
-            defaults.tables.getValue(group).copy(autoSelect = false, orderByUse = false),
+            defaults.tables.getValue(group).copy(autoSelect = false, orderByUse = false, topOnNext = true),
             engineReads("engine-wubi", wubi).tables[group],
         )
     }

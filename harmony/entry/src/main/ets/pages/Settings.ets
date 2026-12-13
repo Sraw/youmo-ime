@@ -14,6 +14,7 @@ import {
   ABBREVIATIONS, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_MODES, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
   CLIPBOARD_PAGE, EngineOption, ENGLISH, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
+  topOnNextIn, topOnNextKept,
   PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, STROKE, STROKE_OFFERS, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
 import { rareHeld } from '../common/RareChars';
@@ -433,6 +434,24 @@ struct SettingsPage {
     this.switchRow(title, summary, storedAs(o), value === 'True', 'True', 'False')
   }
 
+  // 顶字 kept as it was shown before AutoSelect changes, so it no longer follows it
+  @Builder
+  autoSelectSwitch(t: TableSettings, options: string[][]) {
+    Row() {
+      this.row({ title: '打满码只有一个字时直接上屏', summary: '关掉后不自动上屏，等打下一码时再上屏' })
+      Toggle({ type: ToggleType.Switch, isOn: optionIn(options, t.autoSelect) === 'True' })
+        .onChange((now: boolean) => {
+          if (!topOnNextKept(options, t)) {
+            this.put(storedAs(t.topOnNext), topOnNextIn(options, t))
+          }
+          this.put(storedAs(t.autoSelect), now ? 'True' : 'False')
+        })
+        .id(`settings-${storedAs(t.autoSelect)}`)
+    }
+    .width('100%')
+    .padding({ top: 8, bottom: 8 })
+  }
+
   // an engine's choice, each of [choices] its value and text
   @Builder
   optionRow(r: RowText, o: EngineOption, choices: string[][], value: string) {
@@ -502,7 +521,9 @@ struct SettingsPage {
         this.switchRow('字根键盘', '字母键和输入的码显示字根（日月金…），字母在角上', storedAs(t.labels), optionIn(options, t.labels) !== 'None',
           'Names', 'None')
       }
-      this.optionSwitch('只有一个候选时直接上屏', '编码打满时也直接上屏第一个', t.autoSelect, optionIn(options, t.autoSelect))
+      this.autoSelectSwitch(t, options)
+      this.optionSwitch('再按接不上的键时顶第一个上屏', '编码打满或下一个键接不上时，先把第一个候选上屏（顶字）', t.topOnNext,
+        topOnNextIn(options, t))
       this.optionSwitch('显示编码提示', '在每个候选旁显示还要按的键', t.hint, optionIn(options, t.hint))
       this.switchRow('调频', '候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打', storedAs(t.order),
         optionIn(options, t.order) !== 'No', 'Freq', 'No')
