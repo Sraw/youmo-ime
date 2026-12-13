@@ -396,7 +396,7 @@ class InputView(
         viewScope.launch(Dispatchers.IO) { PickerData.Emoji }
         windowManager.attachWindow(KeyboardWindow)
 
-        broadcaster.onImeUpdate(fcitx.runImmediately { inputMethodEntryCached })
+        broadcaster.onImeUpdate(keyboardWindow.standIn(fcitx.runImmediately { inputMethodEntryCached }))
 
         val look = ThemeManager.shownLook(theme)
         customBackground.background = ThemePictureDrawable.board(look)
@@ -784,8 +784,9 @@ class InputView(
                 broadcaster.onInputPanelUpdate(it)
             }
             is HostEvent.InputMethodChanged -> {
-                updateCodeRow(it.im)
-                broadcaster.onImeUpdate(it.entry)
+                val entry = keyboardWindow.standIn(it.entry)
+                updateCodeRow(entry.uniqueName)
+                broadcaster.onImeUpdate(entry)
             }
             is HostEvent.PunctuationAsTyped -> punctuation.updateAsTyped(it.marks)
             is HostEvent.Ready -> {

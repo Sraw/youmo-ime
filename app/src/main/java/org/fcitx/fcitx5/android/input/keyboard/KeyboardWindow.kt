@@ -39,6 +39,7 @@ import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyDrawableComponent
+import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.theme
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
@@ -67,6 +68,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     InputBroadcastReceiver {
 
     private val theme by manager.theme()
+    private val fcitx by manager.fcitx()
     private val commonKeyActionListener: CommonKeyActionListener by manager.must()
     private val windowManager: InputWindowManager by manager.must()
     private val popup: PopupComponent by manager.must()
@@ -392,6 +394,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         standingInFor = null
+        keepStart()
         keyboards.values.forEach { it.restartInk() }
         noSuggestions = capFlags.has(CapabilityFlag.NoSpellCheck)
         keyboards.filterKeys { KeyboardNames.base(it) == T9Keyboard.EnglishName }.values.forEach { (it as? T9Keyboard)?.noSuggestions = noSuggestions }
@@ -417,7 +420,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         // English in a password is the full keyboard, its own again in the next field: the same input method
         // fires no update, so its letters are picked here (switchLayout would find the letters already there)
         spaceKeys.current?.let {
-            lettersLayout.inputMethodChanged(lettersOf(it.uniqueName, keyboardPrefs.imKeyboards(), EngineState.shuangpinScheme, service.inPasswordField), currentKeyboardName)
+            lettersLayout.inputMethodChanged(lettersOf(it.uniqueName, keyboardPrefs.imKeyboards(), scheme, service.inPasswordField), currentKeyboardName)
                 ?.takeIf { padSwitch.field == null && !kept }?.let(::showLayout)
         }
         switchLayout(if (padSwitch.field != null || kept) NumberKeyboard.Name else TextKeyboard.Name, remember = false)
@@ -450,12 +453,32 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         SceneEnvs.typing = scenes
     }
 
+    private var standIn: StartInputMethod.Kept? = null
+
+    /**
+     * What to show for the input method [reported]: the host not up yet (a cold start; its placeholder has no name), the
+     * one it starts in as last kept, till it reports its own.
+     */
+    fun standIn(reported: InputMethodEntry): InputMethodEntry {
+        standIn = if (reported.uniqueName.isEmpty()) standIn ?: StartInputMethod.read() else null
+        return standIn?.entry ?: reported
+    }
+
+    // its own scheme is not read before the host is up either
+    private val scheme get() = standIn?.scheme ?: EngineState.shuangpinScheme
+
+    // again at each field too: a 双拼 scheme changed since
+    private fun keepStart() {
+        if (standIn == null) fcitx.runImmediately { StartInputMethod.keep(inputMethodEntryCached, enabledImeCached) }
+    }
+
     override fun onImeUpdate(ime: InputMethodEntry) {
         spaceKeys.current = ime
+        keepStart()
         typingIm = ime.uniqueName
         typingChanged()
         preedit.ui.syllables.owned = stripHidden()
-        val letters = lettersOf(ime.uniqueName, keyboardPrefs.imKeyboards(), EngineState.shuangpinScheme, service.inPasswordField)
+        val letters = lettersOf(ime.uniqueName, keyboardPrefs.imKeyboards(), scheme, service.inPasswordField)
         // another input method while quick input stood in for the pad or a zhuyin keyboard: as that keyboard
         // would. The pad over another's letters stays, to come back at the end ([givesWay])
         val stoodIn = standingInFor
