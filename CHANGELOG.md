@@ -24,6 +24,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - 快速输入可以显示成列表：在 设置 → 词库与短语 → 快速输入 最下面打开「列表」，进快速输入时键盘的位置换成一条条的列表（和剪贴板面板一样，注释在上、内容在下），点一条上屏；要打关键词点栏左边的 ← 回到键盘。默认还是候选栏的样子。三个平台都有，跟着备份走。
 
+- 工具栏能放 **向左移动光标**、**向右移动光标** 两个按钮（箭头加光标竖线的图）：点一下光标移一个字，按住一直移，和文本编辑面板的箭头一样，不用开面板。默认不放，在 设置 → 按键 → 工具栏按钮 里勾上。三个平台都有。
+
 ### 修复
 
 - 上滑、下滑设成的一对符号（比如 `“”`、`（）`），长按列表里正好是一对的项，上屏后光标停在两个中间，和符号面板里点的一样：接着打右边的会跨过，紧接着退格一起删；上滑、下滑设成的单个左括号也会补上右边的。安卓上正好是一对的候选、自定义短语、快速输入的项上屏也一样。
@@ -46,6 +48,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - The clipboard panel, locked (staying open after a paste), has a ⏎ in its bar: a tap starts a new line, so pastes in a row go on lines of their own. It always types a new line, never sending in a chat; a one-line field has none, nor an unlocked panel. On all three platforms (on iOS it reads 换行 and shows in one-line fields too).
 
 - Quick input can show as a list: turn on 列表 at the bottom of Settings → Dictionaries and phrases → Quick input, and entering it puts the phrases one to a row in place of the keys (as the clipboard panel lists its entries, the note above the text); a tap commits one, ← on the bar gives the keys back for a keyword. The bar stays the default. On all three platforms, kept in backups.
+
+- Two toolbar buttons, cursor left and cursor right (an arrow by a text caret): a tap moves the cursor one character, held it goes on, as the editing panel's arrows, with no panel to open. Not on the bar by default; tick them in Settings → Keys → Toolbar buttons. On all three platforms.
 
 ### Fixes
 

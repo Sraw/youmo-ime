@@ -19,6 +19,12 @@ final class Toolbar: UIView {
     private static let button: CGFloat = 44
 
     var tapped: (String) -> Void = { _ in }
+    /// An arrow held down and let go: its steps one slide, as the editing panel's arrows.
+    var held: (Bool) -> Void = { _ in }
+    private static let arrows: Set<String> = ["cursor_left", "cursor_right"]
+    // TextEditPanel's
+    private static let repeatAfter = 0.4, repeatEvery = 0.05
+    private var timer: Timer?
     /// The toolbar's with no room on it, for ⋯'s panel.
     private(set) var overflow: [BarButton] = []
     private let fold: BarFold
@@ -103,21 +109,50 @@ final class Toolbar: UIView {
     }
 
     private func made(_ key: String) -> UIButton {
-        let b = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in
-            guard let self else { return }
-            if key == Self.menu {
-                self.fold.menuTapped()
-                self.setNeedsLayout()
-            } else {
-                self.tapped(key)
-            }
-        })
+        let b: UIButton
+        if Self.arrows.contains(key) {
+            b = UIButton(type: .system)
+            b.addAction(UIAction { [weak self] _ in self?.down(key) }, for: .touchDown)
+            b.addAction(UIAction { [weak self] _ in self?.stop() }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
+        } else {
+            b = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in
+                guard let self else { return }
+                if key == Self.menu {
+                    self.fold.menuTapped()
+                    self.setNeedsLayout()
+                } else {
+                    self.tapped(key)
+                }
+            })
+        }
         b.tintColor = look.quiet
         b.accessibilityIdentifier = "bar-\(key)"
         b.accessibilityLabel = Self.names[key] ?? "状态区域"
         buttons[key] = b
         addSubview(b)
         return b
+    }
+
+    private func down(_ key: String) {
+        stop()
+        held(true)
+        tapped(key)
+        timer = Timer.scheduledTimer(withTimeInterval: Self.repeatAfter, repeats: false) { [weak self] _ in
+            self?.timer = Timer.scheduledTimer(withTimeInterval: Self.repeatEvery, repeats: true) { _ in self?.tapped(key) }
+        }
+    }
+
+    private func stop() {
+        guard let t = timer else { return }
+        t.invalidate()
+        timer = nil
+        held(false)
+    }
+
+    // a keyboard hidden while an arrow is held may get no touch's end: the repeat would go on in the next field
+    override func willMove(toWindow newWindow: UIWindow?) {
+        if newWindow == nil { stop() }
+        super.willMove(toWindow: newWindow)
     }
 }
 

@@ -4,7 +4,8 @@ import { AddressOffer, barIcon, BarButton, BarFold, BarItem, BarSlots, BarToggle
 import { BAR_NAMES, BAR_WORKS } from '../common/BarButtons';
 import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
-import { EDITING } from './TextEditPanel';
+import { EDITING, REPEAT_AFTER_MS, REPEAT_MS } from './TextEditPanel';
+import { inputMethodEngine } from '@kit.IMEKit';
 import { KEYBOARD_PICKER, keyboardsOffered } from './KeyboardPicker';
 import { IconData, css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
@@ -21,6 +22,10 @@ const BUTTON = 40;
 const PET_START = 'pet-start';
 const PET_END = 'pet-end';
 const MORE = 'more';
+// one character, held to repeat, as the editing panel's arrows
+const ARROWS: Map<string, number> = new Map([
+  ['cursor_left', inputMethodEngine.CURSOR_LEFT], ['cursor_right', inputMethodEngine.CURSOR_RIGHT]
+]);
 // the sum's result in the row, its text in the button's icon
 const SUM = 'sum';
 // the address suggestions in the folded toolbar's room, as Android's emptyBar
@@ -134,6 +139,11 @@ function act(key: string, openPanel: (send: string) => void): void {
     return;
   }
   TOOLBAR.more = false;
+  const arrow = ARROWS.get(key);
+  if (arrow !== undefined) {
+    Typing.editArrow(arrow, false);
+    return;
+  }
   if (key === 'keyboard') {
     KEYBOARD_PICKER.open();
   } else if (key === 'emoji') {
@@ -177,6 +187,43 @@ export struct Toolbar {
   private petRoom: number[] = [0, 0];
   // a button's width, as row() last laid the bar out: slots() is two calls into the engine's library
   private cell: number = 0;
+  // an arrow's timer while it is held; its touch stepped already, so the click after it does not
+  private repeat: number = -1;
+  private arrowTouched: boolean = false;
+
+  private held(key: string, e: TouchEvent): void {
+    if (!ARROWS.has(key)) {
+      return;
+    }
+    if (e.type === TouchType.Down) {
+      this.stopArrow();
+      this.arrowTouched = true;
+      act(key, this.openPanel);
+      this.repeat = setTimeout(() => {
+        this.repeat = setInterval(() => act(key, this.openPanel), REPEAT_MS);
+      }, REPEAT_AFTER_MS);
+    } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+      this.stopArrow();
+    }
+  }
+
+  private stopArrow(): void {
+    clearTimeout(this.repeat);
+    clearInterval(this.repeat);
+    this.repeat = -1;
+  }
+
+  aboutToDisappear(): void {
+    this.stopArrow();
+  }
+
+  // a keyboard hidden while an arrow is held may get no touch's end: the repeat would go on in the next field
+  @Monitor('shown.showing')
+  hiddenWhileHeld(): void {
+    if (!this.shown.showing) {
+      this.stopArrow();
+    }
+  }
 
   private slots(_turns: number): BarSlots {
     const row = Math.round(this.wide);
@@ -229,7 +276,9 @@ export struct Toolbar {
   }
 
   private tap(b: BarButton): void {
-    if (b.key === 'menu') {
+    if (this.arrowTouched && ARROWS.has(b.key)) {
+      this.arrowTouched = false;
+    } else if (b.key === 'menu') {
       this.state.fold.menuTapped(barNow());
       timeClipHint();
       this.state.turns++;
@@ -321,6 +370,7 @@ export struct Toolbar {
           .accessibilityText(b.key === 'menu' ? (b.icon === menuIcon(true) ? '隐藏工具栏' : '展开工具栏') :
             said(b.key, this.shown) ?? (b.key === MORE ? '更多' : '状态区域'))
           .onClick(() => this.tap(b))
+          .onTouch((e: TouchEvent) => this.held(b.key, e))
           .id(`bar-${b.key}`)
         }
       }, (b: BarButton) => `${b.key}:${b.icon}:${this.wide}:${this.cell}:${b.key === ADDRESS ? JSON.stringify(this.addresses.offers) : ''}`)

@@ -14,6 +14,29 @@ extension TypingUITests {
         XCTAssertEqual(XCTWaiter.wait(for: [there], timeout: 5), .completed, "\(e.exists ? e.label : "not there"), not \(label)")
     }
 
+    /// The toolbar's ← and →, ticked in 工具栏按钮: a tap moves the cursor a character, held it goes on (TB-355).
+    func testCursorArrows() {
+        launch()
+        open("settings-keys")
+        open("setting-toolbar_buttons")
+        for key in ["cursor_left", "cursor_right"] { turn("toolbar-shown-\(key)", true) }
+        back()
+        back()
+        typeAgain()
+        type("nihao")
+        app.buttons["key-space"].tap()
+        wait("你好")
+        idleBar()
+        XCTAssertEqual(app.buttons["bar-cursor_left"].label, "向左移动光标", app.debugDescription)
+        step("49-cursor-arrows")
+        app.buttons["bar-cursor_left"].tap()
+        app.buttons["key-backspace"].tap()
+        wait("好", "← then ⌫ deletes 你")
+        app.buttons["bar-cursor_right"].press(forDuration: 1.5)
+        app.buttons["key-backspace"].tap()
+        wait(field.placeholderValue ?? "", "→ held to the end, then ⌫ deletes 好")
+    }
+
     /// 文本编辑 from the toolbar, on by default: ← and ⌫ at the cursor, ⇥ to the end; no ↑ ↓ 选择 全选 (a keyboard here
     /// cannot select); 返回 to the keys.
     func testTextEditing() {

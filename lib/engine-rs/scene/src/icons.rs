@@ -47,7 +47,7 @@ pub const KEYS: [&str; 13] = [
     "arrow-upward",
     "arrow-downward",
 ];
-pub const TOOLBAR: [&str; 24] = [
+pub const TOOLBAR: [&str; 26] = [
     "toolbar-expand",
     "toolbar-collapse",
     "trad-simp-off",
@@ -72,6 +72,8 @@ pub const TOOLBAR: [&str; 24] = [
     "word-hint",
     "word-hint-off",
     "number-row",
+    "cursor-left",
+    "cursor-right",
 ];
 pub const PANEL: [&str; 8] = [
     "keyboard-settings",
@@ -100,7 +102,7 @@ impl Ink {
 
 const UNITS: f64 = 24.0;
 
-pub const INK: [(&str, Ink); 78] = [
+pub const INK: [(&str, Ink); 80] = [
     ("app-settings", Ink(2.66, 2.4, 21.34, 21.6)),
     ("arrow-downward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("arrow-upward", Ink(4.0, 4.0, 20.0, 20.0)),
@@ -117,7 +119,9 @@ pub const INK: [(&str, Ink); 78] = [
     ("content-copy", Ink(2.0, 1.0, 21.0, 23.0)),
     ("content-cut", Ink(2.0, 2.0, 22.0, 22.0)),
     ("content-paste", Ink(3.0, 0.0, 21.0, 22.0)),
+    ("cursor-left", Ink(3.0, 5.0, 19.0, 19.0)),
     ("cursor-move", Ink(3.0, 3.0, 21.0, 21.0)),
+    ("cursor-right", Ink(5.0, 5.0, 21.0, 19.0)),
     ("delete-sweep", Ink(2.0, 4.0, 22.0, 20.0)),
     ("done", Ink(3.4, 5.6, 21.0, 19.0)),
     ("emoji", Ink(2.0, 2.0, 22.0, 22.0)),

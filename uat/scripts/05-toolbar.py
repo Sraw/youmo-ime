@@ -2,7 +2,7 @@
 import re
 import time
 
-from uat import BAR_BOTTOM, TESTBED, Blocked, _layout_nodes, _layout_text, _layout_texts, _middle, case, check, open_host, open_url, script, wait_for
+from uat import BAR_BOTTOM, TESTBED, Blocked, _layout_nodes, _layout_text, _layout_texts, _middle, app_prefs, case, check, open_host, open_url, script, wait_for
 
 LONG = "今天天气很好，我们一起去公园散步吧。"
 
@@ -232,6 +232,35 @@ def tb352(d):
     check(not enter(), "只有一行的框里锁着有 ⏎")
     ime(d, desc="粘贴后回到键盘", after=0.6)
     return f"锁着时有 ⏎，框里「{t!r}」没发出去；解锁、只有一行的框里没有"
+
+
+@case("TB-355", mutates=True, visual=True)
+def tb355(d):
+    # copied first: copy_word goes by 文本编辑, which the arrows put into ⋯
+    copy_word(d, "公园")
+    app_prefs(d, {"toolbar_buttons": "cursor_left,cursor_right,clipboard,undo,redo,cursor_move,|,emoji,handwriting,voice,hide"})
+    d.open_page("text")
+
+    def paste():
+        clip_panel(d)
+        d.tap(clip_item(d, "公园").c, 0.8)
+
+    paste()
+    d.expect_field("公园")
+    d.expand_toolbar()
+    s = d.screen()
+    left, right = s.find(desc="向左移动光标", where="ime"), s.find(desc="向右移动光标", where="ime")
+    check(left and right, "工具栏上没有 ← →")
+    back = s.find(desc="隐藏工具栏", where="ime")
+    d.shot((0, back.b[1] - 20, d.png().size[0], back.b[3] + 20) if back else "kb", "工具栏上的 ← →（箭头加光标竖线）")
+    d.tap(left.c, 0.6)
+    paste()
+    first = d.expect_field("公公园园", msg="点 ← 一下后贴进去：「{got}」")
+    d.expand_toolbar()
+    d.hold(d.screen().find(desc="向右移动光标", where="ime").c, 1500)
+    paste()
+    held = d.expect_field("公公园园公园", msg="按住 → 后贴进去：「{got}」")
+    return f"点 ← 移一个字（{first}），按住 → 一直移到末尾（{held}）"
 
 
 def open_clip_here(d):

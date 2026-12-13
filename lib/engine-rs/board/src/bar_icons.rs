@@ -50,6 +50,8 @@ pub enum Fallback {
     WordHint,
     WordHintOff,
     NumberPad,
+    CursorLeft,
+    CursorRight,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -103,6 +105,8 @@ pub const WORD_HINT: Icon = icon("word-hint", Fallback::WordHint);
 pub const WORD_HINT_OFF: Icon = icon("word-hint-off", Fallback::WordHintOff);
 /// A password field's: the number row over the bar. The number keyboard's key image, its own name.
 pub const NUMBER_ROW: Icon = icon("number-row", Fallback::NumberPad);
+pub const CURSOR_LEFT: Icon = icon("cursor-left", Fallback::CursorLeft);
+pub const CURSOR_RIGHT: Icon = icon("cursor-right", Fallback::CursorRight);
 /// The toolbar's 手写 and the candidate bar's while it is on.
 pub const HANDWRITING: Icon = icon("handwriting", Fallback::Handwriting);
 pub const CANDIDATES_EXPAND: Icon = icon("candidates-expand", Fallback::ExpandMore);
@@ -148,6 +152,8 @@ pub fn of(button: Button) -> Icon {
         Button::Handwriting => HANDWRITING,
         Button::WordHint => WORD_HINT,
         Button::NumberRow => NUMBER_ROW,
+        Button::CursorLeft => CURSOR_LEFT,
+        Button::CursorRight => CURSOR_RIGHT,
     }
 }
 

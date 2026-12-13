@@ -271,6 +271,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                         }
                         null
                     }
+                    ToolbarButton.CursorLeft, ToolbarButton.CursorRight -> tap(button).also { step ->
+                        made.repeatEnabled = true
+                        made.onRepeatListener = step
+                    }
                     else -> tap(button)
                 }
                 action?.let { made.setOnClickListener(it) }
@@ -505,6 +509,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         }
         ToolbarButton.WordHint -> { _ -> panelActions.toggleWordHint() }
         ToolbarButton.NumberRow -> { _ -> askNumberRow(true) }
+        ToolbarButton.CursorLeft -> { _ -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT) }
+        ToolbarButton.CursorRight -> { _ -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT) }
     }
 
     private fun askNumberRow(asked: Boolean) {

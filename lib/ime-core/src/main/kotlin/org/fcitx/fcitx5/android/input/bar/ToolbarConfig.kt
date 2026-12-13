@@ -44,7 +44,11 @@ enum class ToolbarButton(val key: String) {
     WordHint("word_hint"),
 
     /** A password field's own, the toolbar's first ([IdleUiPolicy.offersNumberRow]); never in [ToolbarConfig.items]. */
-    NumberRow("number_row");
+    NumberRow("number_row"),
+
+    /** One character, held to repeat, as the editing panel's arrows. */
+    CursorLeft("cursor_left"),
+    CursorRight("cursor_right");
 
     companion object {
         fun ofKey(key: String) = entries.firstOrNull { it.key == key }
@@ -171,6 +175,7 @@ data class ToolbarConfig(val items: List<Item>) {
                 listOf(
                     ToolbarButton.QuickPhrase, ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits,
                     ToolbarButton.ClearRecent, ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.Keyboard, ToolbarButton.WordHint,
+                    ToolbarButton.CursorLeft, ToolbarButton.CursorRight,
                 ).map { Item.Button(it, false) } +
                 Item.Divider +
                 listOf(ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Voice, ToolbarButton.Hide).map { Item.Button(it, true) }

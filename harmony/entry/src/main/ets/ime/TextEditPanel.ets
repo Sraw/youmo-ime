@@ -5,8 +5,8 @@ import { css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
 
 // a held arrow or ⌫ goes on as a held key does
-const REPEAT_AFTER_MS = 400;
-const REPEAT_MS = 50;
+export const REPEAT_AFTER_MS = 400;
+export const REPEAT_MS = 50;
 
 @ObservedV2
 export class EditingState {

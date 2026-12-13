@@ -38,10 +38,13 @@ pub enum Button {
     /// A password field's own, the toolbar's first ([offers_number_row](crate::idle_bar::offers_number_row)); never set
     /// by the user.
     NumberRow,
+    /// One character, held to repeat, as the editing panel's arrows.
+    CursorLeft,
+    CursorRight,
 }
 
 impl Button {
-    pub const ALL: [Self; 22] = [
+    pub const ALL: [Self; 24] = [
         Self::Undo,
         Self::Redo,
         Self::CursorMove,
@@ -64,6 +67,8 @@ impl Button {
         Self::Handwriting,
         Self::WordHint,
         Self::NumberRow,
+        Self::CursorLeft,
+        Self::CursorRight,
     ];
 
     /// Stored: never rename one.
@@ -91,6 +96,8 @@ impl Button {
             Self::Handwriting => "handwriting",
             Self::WordHint => "word_hint",
             Self::NumberRow => "number_row",
+            Self::CursorLeft => "cursor_left",
+            Self::CursorRight => "cursor_right",
         }
     }
 
@@ -138,6 +145,8 @@ impl Default for ToolbarConfig {
             InputMethodSettings,
             Keyboard,
             WordHint,
+            CursorLeft,
+            CursorRight,
         ];
         Self {
             toolbar: [items(true, &[Undo, Redo, CursorMove, Clipboard]), items(false, &hidden)].concat(),
@@ -312,4 +321,25 @@ pub fn word_hint_on(stored: Option<&str>) -> bool {
 /// The `EnglishSuggest` a tap stores.
 pub fn word_hint_flipped(stored: Option<&str>) -> &'static str {
     if word_hint_on(stored) { "False" } else { "True" }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_cursor_arrows_are_not_on_the_bar_till_ticked() {
+        let arrows = [Button::CursorLeft, Button::CursorRight];
+        let everything = Situation { voice: true, ..Situation::default() };
+        for raw in ["", "undo,redo,cursor_move,clipboard,quick_input,|,emoji,handwriting,voice,hide"] {
+            let config = ToolbarConfig::parse(raw);
+            let found: Vec<_> = config.toolbar.iter().filter(|i| arrows.contains(&i.button)).copied().collect();
+            assert_eq!(found, arrows.map(|button| Item { button, shown: false }), "{raw}");
+            assert!(config.layout(&everything).toolbar.iter().all(|b| !arrows.contains(b)), "{raw}");
+        }
+        let ticked = ToolbarConfig::parse("cursor_left,cursor_right,undo,|,hide").layout(&everything);
+        assert_eq!(ticked.toolbar, [Button::CursorLeft, Button::CursorRight, Button::Undo, Button::More]);
+        let stored = ToolbarConfig::parse("cursor_left,-cursor_right,|,hide").serialize();
+        assert!(stored.starts_with("cursor_left,-cursor_right,"), "{stored}");
+    }
 }

@@ -53,6 +53,7 @@ final class KeyboardPanels {
         bar.expandHeld = host.hide
         bar.dropPredictions = { turn.run { host.reply(Typing.shared.dropPredictions()) } }
         toolbar.tapped = { [weak self] key in self?.act(key) }
+        toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
         offers.picked = { text, replacing in
             turn.run {
                 if replacing.isEmpty { host.type(text) } else {
@@ -294,6 +295,9 @@ final class KeyboardPanels {
         case "habits": flipHabits()
         case "clear_recent": askClear()
         case "cursor_move": showEditing()
+        case "cursor_left", "cursor_right":
+            closeMore()
+            keys.gesture(.cursor(key == "cursor_left" ? -1 : 1))
         default: break
         }
     }

@@ -46,6 +46,8 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             ToolbarButton.Handwriting -> R.string.handwriting
             ToolbarButton.WordHint -> R.string.im_word_hint
             ToolbarButton.NumberRow -> R.string.toolbar_number_row
+            ToolbarButton.CursorLeft -> R.string.move_cursor_left
+            ToolbarButton.CursorRight -> R.string.move_cursor_right
         }
 
         @Suppress("CyclomaticComplexMethod")
@@ -92,6 +94,8 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             BarIcons.Fallback.WordHint -> R.drawable.ic_word_hint
             BarIcons.Fallback.WordHintOff -> R.drawable.ic_word_hint_off
             BarIcons.Fallback.NumberPad -> R.drawable.ic_number_pad
+            BarIcons.Fallback.CursorLeft -> R.drawable.ic_cursor_left
+            BarIcons.Fallback.CursorRight -> R.drawable.ic_cursor_right
         }
     }
 }
