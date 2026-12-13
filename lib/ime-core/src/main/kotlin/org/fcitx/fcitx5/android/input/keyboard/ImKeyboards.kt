@@ -103,7 +103,8 @@ object ImKeyboards {
 
     /**
      * Whether [im] may be typed on a user's [layout]: `letters` by every input method that chooses (a table if it
-     * has the table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its groups are the 14 or 18 keys'.
+     * has the table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its groups are the 14 or 18 keys';
+     * the two 注音 ones by pinyin.
      */
     fun usable(im: String, layout: CustomChoice, scheme: ShuangpinScheme): Boolean {
         if (!layout.drawn || (im == InputMethodCatalog.SHUANGPIN && ownKeyboard(scheme))) return false
@@ -111,6 +112,7 @@ object ImKeyboards {
         return when (layout.family) {
             LETTERS -> im in TYPED || (table && layout.tableExtras)
             NINE -> im in TYPED
+            ZHUYIN, ZHUYIN_NINE -> im == InputMethodCatalog.PINYIN
             GROUPED -> when (im) {
                 InputMethodCatalog.PINYIN -> true
                 InputMethodCatalog.SHUANGPIN -> when (groupedAs(layout)) {
@@ -145,6 +147,8 @@ object ImKeyboards {
         "k18" -> ImKeyboard.KEYS18
         "k14" -> ImKeyboard.KEYS14
         "nine" -> ImKeyboard.NINE_KEYS
+        "zhuyin" -> ImKeyboard.ZHUYIN_FULL
+        "zhuyin-nine" -> ImKeyboard.ZHUYIN_NINE
         else -> ImKeyboard.FULL
     }
 
@@ -222,6 +226,8 @@ object ImKeyboards {
         val keyboard = when (custom.family) {
             LETTERS -> ImKeyboard.FULL
             NINE -> ImKeyboard.NINE_KEYS
+            ZHUYIN -> ImKeyboard.ZHUYIN_FULL
+            ZHUYIN_NINE -> ImKeyboard.ZHUYIN_NINE
             else -> groupedAs(custom) ?: ImKeyboard.KEYS14
         }
         val layout = layoutOf(im, keyboard, password)
@@ -271,6 +277,8 @@ object ImKeyboards {
     private const val LETTERS = "letters"
     private const val NINE = "nine"
     private const val GROUPED = "grouped"
+    private const val ZHUYIN = "zhuyin"
+    private const val ZHUYIN_NINE = "zhuyin-nine"
 
     // a table aside: usable
     private val TYPED = setOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH)

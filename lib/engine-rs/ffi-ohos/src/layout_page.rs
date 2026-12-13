@@ -267,7 +267,7 @@ impl LayoutPage {
                 text,
             };
         // the keyboard's own
-        let app = ["qwerty", "nine", "number", "symbols"].into_iter().filter_map(|b| {
+        let app = ["qwerty", "nine", "zhuyin", "zhuyin-nine", "number", "symbols"].into_iter().filter_map(|b| {
             let l = user::sources().layout(b)?;
             Some(card(self.page.built_in(b, &l.name), Some(l), None))
         });

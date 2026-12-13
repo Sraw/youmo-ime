@@ -194,3 +194,46 @@ fn a_file_is_named_by_what_a_name_may_hold() {
     assert_eq!(export_name("a/b:c"), "a_b_c.layout");
     assert_eq!(export_name("..\u{202e}"), "layout.layout");
 }
+
+#[test]
+fn a_zhuyin_layout_is_pinyins_and_typed_in_zhuyin() {
+    use youmo_board::im_keyboards::{self, Chosen, CustomChoice, Layout};
+    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
+    for (id, typed, layout) in [
+        ("zhuyin", ImKeyboard::ZhuyinFull, Layout::ZhuyinFull),
+        ("zhuyin-nine", ImKeyboard::ZhuyinNine, Layout::ZhuyinNine),
+    ] {
+        let app = format!("{}/../../keyboard-scene/src/commonMain/layouts/{id}.xml", env!("CARGO_MANIFEST_DIR"));
+        let mine = format!("my-{id}");
+        let text = std::fs::read_to_string(app).unwrap().replacen(
+            &format!("id=\"{id}\""),
+            &format!("id=\"{mine}\" based-on=\"{id}\""),
+            1,
+        );
+        let Opened::Ok { said, .. } = Page::new(vec![], Settings::new(), "XIAOHE", "0.7.3", &EVERY).open(&text, None)
+        else {
+            panic!("{id} refused")
+        };
+        assert!(said.contains("能用在：拼音的键盘"), "{said}");
+        // a keyboard without the app's 注音 boards keeps it, unused
+        let Opened::Ok { said, .. } = page(vec![], &Settings::new()).open(&text, None) else { panic!("{id} refused") };
+        assert!(said.contains("这个键盘还没有它的这种键盘，现在用不了"), "{said}");
+        let c = Entry::of(&mine, Some(text.clone()), "1", "0.7.3").choice.unwrap();
+        assert!(c.drawn, "{id}");
+        assert_eq!(vec![im::PINYIN], im_keyboards::usable_by(&c, "XIAOHE"));
+        assert_eq!((typed, typed), (im_keyboards::typed_as(&c), im_keyboards::base_of(Some(&c))));
+        let chosen = Chosen {
+            pinyin: ImKeyboard::Custom,
+            layouts: vec![(im::PINYIN.into(), mine.clone())],
+            customs: vec![(mine.clone(), c.clone())],
+            ..Chosen::default()
+        };
+        assert_eq!(
+            im_keyboards::Shown { layout, custom: Some(&c) },
+            im_keyboards::shown(im::PINYIN, &chosen, "XIAOHE", false)
+        );
+        // refused under a later rule: its base, the app's 注音 board
+        let refused = CustomChoice { drawn: false, ..c.clone() };
+        assert_eq!(typed, im_keyboards::effective(im::PINYIN, ImKeyboard::Custom, "XIAOHE", Some(&refused)));
+    }
+}

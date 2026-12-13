@@ -121,13 +121,24 @@ impl Sources {
     }
 }
 
-pub const FAMILIES: [&str; 5] = ["letters", "grouped", "nine", "number", "symbols"];
+pub const FAMILIES: [&str; 7] = ["letters", "grouped", "nine", "zhuyin", "zhuyin-nine", "number", "symbols"];
 
-/// The boards a .theme's layouts convert from: the layout page offers what the app's import converts.
-pub const BASES: [&str; 6] = key_data::LISTED;
+/// The app's boards a user's layout may start from: the boards a .theme's layouts convert from (`key_data::LISTED`), and
+/// the two 注音 ones, which a .theme's own still stand in for.
+pub const BASES: [&str; 8] = ["qwerty", "k14", "k18", "nine", "zhuyin", "zhuyin-nine", "number", "symbols"];
 
-pub const FAMILY_BASE: [(&str, &str); 5] =
-    [("letters", "qwerty"), ("grouped", "k18"), ("nine", "nine"), ("number", "number"), ("symbols", "symbols")];
+pub const FAMILY_BASE: [(&str, &str); 7] = [
+    ("letters", "qwerty"),
+    ("grouped", "k18"),
+    ("nine", "nine"),
+    ("zhuyin", "zhuyin"),
+    ("zhuyin-nine", "zhuyin-nine"),
+    ("number", "number"),
+    ("symbols", "symbols"),
+];
+
+/// The families typed in 注音: pinyin's alone.
+pub const ZHUYIN_FAMILIES: [&str; 2] = ["zhuyin", "zhuyin-nine"];
 
 /// Prefixes of the app's key names (SlotDefaults, KeyCaps, KeyListsMigration rely on them): no own id or name may use one.
 pub const NAME_PREFIXES: [&str; 10] = ["full", "luan17", "g14", "g18", "t9", "zy9", "zyfull", "num", "stroke", "fn"];
@@ -137,7 +148,7 @@ pub const LAYOUT_TARGETS: [&str; 3] = ["Text", "Number", "Symbol"];
 pub const BASE_VERSION: &str = "0.6.0";
 
 /// Features newer than [BASE_VERSION] and the first app reading each: the maker writes the newest used as `min-app`.
-pub const FEATURES: [(&str, &str); 11] = [
+pub const FEATURES: [(&str, &str); 12] = [
     ("meta", "0.6.1"),
     ("based-on", "0.6.1"),
     ("pads", "0.6.1"),
@@ -151,6 +162,8 @@ pub const FEATURES: [(&str, &str); 11] = [
     // an older app draws a 锁 that does nothing
     ("number-lock", "0.6.3"),
     ("backspace-top", "0.7.0"),
+    // an older app refuses the family
+    ("zhuyin", "0.7.3"),
 ];
 
 /// Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it).
@@ -502,6 +515,10 @@ pub fn features(layout: &Layout) -> Vec<&'static str> {
     }
     if layout.family == "number" && acts.iter().any(|(_, a)| a == "panel-lock") {
         out.push("number-lock");
+    }
+    // a user's (a .theme's own stand in for the app's, which any app reads)
+    if ZHUYIN_FAMILIES.contains(&layout.family.as_str()) && layout.based_on.is_some() {
+        out.push("zhuyin");
     }
     out
 }
@@ -1129,6 +1146,7 @@ fn ims(layout: &Layout, sources: &Sources) -> Vec<String> {
             let app: Vec<Vec<String>> = ["k14", "k18"].iter().filter_map(|id| sources.layout(id).map(of)).collect();
             if app.contains(&mine) { list(&["pinyin", "shuangpin"]) } else { list(&["pinyin"]) }
         }
+        f if ZHUYIN_FAMILIES.contains(&f) => list(&["pinyin"]),
         _ => Vec::new(),
     }
 }

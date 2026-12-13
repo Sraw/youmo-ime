@@ -63,12 +63,21 @@ object LayoutCheck {
         fun fragment(id: String): Fragment? = readFragments[id]
     }
 
-    val FAMILIES = listOf("letters", "grouped", "nine", "number", "symbols")
+    val FAMILIES = listOf("letters", "grouped", "nine", "zhuyin", "zhuyin-nine", "number", "symbols")
 
-    /** The boards a .theme's layouts convert from: the layout page offers what the app's import converts. */
-    val BASES = KeyData.LISTED.toList()
+    /**
+     * The app's boards a user's layout may start from: the boards a .theme's layouts convert from ([KeyData.LISTED]), and
+     * the two 注音 ones, which a .theme's own still stand in for.
+     */
+    val BASES = listOf("qwerty", "k14", "k18", "nine", "zhuyin", "zhuyin-nine", "number", "symbols")
 
-    val FAMILY_BASE = mapOf("letters" to "qwerty", "grouped" to "k18", "nine" to "nine", "number" to "number", "symbols" to "symbols")
+    val FAMILY_BASE = mapOf(
+        "letters" to "qwerty", "grouped" to "k18", "nine" to "nine", "zhuyin" to "zhuyin", "zhuyin-nine" to "zhuyin-nine",
+        "number" to "number", "symbols" to "symbols",
+    )
+
+    /** The families typed in 注音: pinyin's alone. */
+    val ZHUYIN_FAMILIES = setOf("zhuyin", "zhuyin-nine")
 
     /** Prefixes of the app's key names (SlotDefaults, KeyCaps, KeyListsMigration rely on them): no own id or name may use one. */
     val NAME_PREFIXES = listOf("full", "luan17", "g14", "g18", "t9", "zy9", "zyfull", "num", "stroke", "fn")
@@ -92,6 +101,8 @@ object LayoutCheck {
         // an older app draws a 锁 that does nothing
         "number-lock" to "0.6.3",
         "backspace-top" to "0.7.0",
+        // an older app refuses the family
+        "zhuyin" to "0.7.3",
     )
 
     /** Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it). */
@@ -231,6 +242,8 @@ object LayoutCheck {
         if (actions(layout).any { it.second in COMMANDS_063 }) add("commands-063")
         if (ownCells(layout).any { it is Slot && it.kind == LayoutReader.SCROLL }) add("scroll")
         if (layout.family == "number" && actions(layout).any { it.second == "panel-lock" }) add("number-lock")
+        // a user's (a .theme's own stand in for the app's, which any app reads)
+        if (layout.family in ZHUYIN_FAMILIES && layout.basedOn != null) add("zhuyin")
     }
 
     private val COMMANDS_063 = setOf(
@@ -555,6 +568,7 @@ object LayoutCheck {
             val app = listOf("k14", "k18").mapNotNull { id -> sources.layout(id)?.let(::of) }
             if (mine in app) listOf("pinyin", "shuangpin") else listOf("pinyin")
         }
+        in ZHUYIN_FAMILIES -> listOf("pinyin")
         else -> emptyList()
     }
 

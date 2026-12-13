@@ -959,7 +959,7 @@
       return false;
     }
     if (!(await useTheme(d, theme, () => mine === opening))) return false;
-    const boards = LM.themeBoards(E, d, theme, [...FORMAT.bases], FORMAT.version);
+    const boards = LM.themeBoards(E, d, theme, [...FORMAT.listed], FORMAT.version);
     $('theme-text').textContent = boards.length
       ? '「' + theme.name + '」已用作预览的主题。它带 ' + boards.length + ' 块键盘，可以从其中一块开始（和 App 导入时转出来的一样）：'
       : '「' + theme.name + '」已用作预览的主题。它没有带 App 列在布局里的键盘（26 键、14 键、18 键、九键、数字键盘、符号面板）。';

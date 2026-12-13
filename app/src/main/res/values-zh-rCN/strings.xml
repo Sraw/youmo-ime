@@ -1839,8 +1839,8 @@
     <string name="layout_finding_id_built_in">id「%1$s」和 App 自带的键盘或片段重名，换一个</string>
     <string name="layout_finding_id_prefix">id「%1$s」是 App 按键名的前缀，换一个</string>
     <string name="layout_finding_name_length">名字（name）要 1–%2$s 个字符</string>
-    <string name="layout_finding_family">family「%1$s」不认：只能是 letters、grouped、nine、number、symbols</string>
-    <string name="layout_finding_based_on">based-on「%1$s」不认：只能是 qwerty、k14、k18、nine、number、symbols</string>
+    <string name="layout_finding_family">family「%1$s」不认：只能是 letters、grouped、nine、zhuyin、zhuyin-nine、number、symbols</string>
+    <string name="layout_finding_based_on">based-on「%1$s」不认：只能是 qwerty、k14、k18、nine、zhuyin、zhuyin-nine、number、symbols</string>
     <string name="layout_finding_based_on_missing">缺 based-on：从哪块内置键盘改来</string>
     <string name="layout_finding_too_big">文件 %1$s 字节，超过 %2$s KB</string>
     <string name="layout_finding_too_many_keys">键太多：%1$s 个，最多 %2$s</string>
@@ -1866,6 +1866,7 @@
     <string name="layout_lacks_digits">没有数字键 %1$s</string>
     <string name="layout_lacks_pad_digits">数字输入框里键盘直接是这块，打不出 %1$s</string>
     <string name="layout_lacks_letters">没有字母 %1$s（密码框里也用这块键盘）</string>
+    <string name="layout_lacks_zhuyin">没有注音 %1$s：打不出来</string>
     <string name="layout_lacks_nine_side">没有九键左列的位置：左列不显示</string>
     <string name="layout_lacks_symbol_categories">没有符号分类的位置：分类不显示</string>
     <string name="layout_lacks_symbol_grid">没有符号格子的位置：没有符号可选</string>

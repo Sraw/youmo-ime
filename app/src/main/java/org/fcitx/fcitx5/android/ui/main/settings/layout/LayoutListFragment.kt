@@ -675,8 +675,8 @@ class LayoutListFragment : Fragment() {
         // not application/xml: the system file saver would add .xml to the name
         const val MIME = "application/octet-stream"
 
-        val LETTERS = listOf("qwerty", "k18", "k14", "nine")
-        val LETTER_FAMILIES = setOf("letters", "grouped", "nine")
+        val LETTERS = listOf("qwerty", "k18", "k14", "nine", "zhuyin", "zhuyin-nine")
+        val LETTER_FAMILIES = setOf("letters", "grouped", "nine", "zhuyin", "zhuyin-nine")
 
         // as a theme's card
         const val CARD_WIDTH_DP = 128

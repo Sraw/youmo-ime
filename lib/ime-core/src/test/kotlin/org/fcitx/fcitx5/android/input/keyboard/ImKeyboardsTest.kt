@@ -215,6 +215,19 @@ class ImKeyboardsTest {
     }
 
     @Test
+    @Uat("ST-350")
+    fun aZhuyinLayoutOfOnesOwnIsPinyinsTypedInZhuyin() {
+        for ((family, typed, layout) in listOf(Triple("zhuyin", ZHUYIN_FULL, Layout.ZHUYIN_FULL), Triple("zhuyin-nine", ZHUYIN_NINE, Layout.ZHUYIN_NINE))) {
+            val mine = CustomChoice("my-$family", "", family, family)
+            assertEquals(listOf(PINYIN), ImKeyboards.usableBy(mine, ziranma))
+            assertEquals(ImKeyboards.Shown(layout, mine), ImKeyboards.shown(PINYIN, chosen(PINYIN, mine), ziranma))
+            // not drawn, or deleted: the app's 注音 board it was made from
+            assertEquals(typed, ImKeyboards.effective(PINYIN, CUSTOM, ziranma, mine.copy(drawn = false)))
+            assertEquals(mapOf(PINYIN to typed), ImKeyboards.afterDelete(chosen(PINYIN, mine), mine.id, mine, ziranma))
+        }
+    }
+
+    @Test
     fun aLayoutOfOnesOwnNotDrawnOrDeletedGivesWayToItsBase() {
         // not drawn (its file refused): the base, the choice kept
         val refused = k18.copy(drawn = false)

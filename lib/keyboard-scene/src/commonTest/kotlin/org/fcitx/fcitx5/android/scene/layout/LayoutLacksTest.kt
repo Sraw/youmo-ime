@@ -140,7 +140,7 @@ class LayoutLacksTest {
             Triple("the app's id", "id-built-in", { check(testData("qwerty.xml")) }),
             Triple("a key name prefix for an id", "id-prefix", { check(qwerty.replace("id=\"my-qwerty\"", "id=\"g18\"")) }),
             Triple("a name too long", "name-length", { check(qwerty.replace("name=\"26 键\"", "name=\"${"名".repeat(25)}\"")) }),
-            Triple("a family not known", "family", { check(own("zhuyin").replace("based-on=\"zhuyin\"", "based-on=\"qwerty\"")) }),
+            Triple("a family not known", "family", { check(own("stroke").replace("based-on=\"stroke\"", "based-on=\"qwerty\"")) }),
             Triple("no based-on", "based-on", { check(qwerty.replace(" based-on=\"qwerty\"", "")) }),
             Triple("no app board to fall back to", "base", { LayoutCheck.check(own("nine"), noNine, "0.6.1") }),
             Triple("an unseen character in its name", "hidden-chars", { check(qwerty.replace("name=\"26 键\"", "name=\"26&#x202E;键\"")) }),

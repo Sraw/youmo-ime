@@ -1839,8 +1839,8 @@
     <string name="layout_finding_id_built_in">id「%1$s」和 App 內建的鍵盤或片段重名，換一個</string>
     <string name="layout_finding_id_prefix">id「%1$s」是 App 按鍵名的前綴，換一個</string>
     <string name="layout_finding_name_length">名字（name）要 1–%2$s 個字元</string>
-    <string name="layout_finding_family">family「%1$s」不認：只能是 letters、grouped、nine、number、symbols</string>
-    <string name="layout_finding_based_on">based-on「%1$s」不認：只能是 qwerty、k14、k18、nine、number、symbols</string>
+    <string name="layout_finding_family">family「%1$s」不認：只能是 letters、grouped、nine、zhuyin、zhuyin-nine、number、symbols</string>
+    <string name="layout_finding_based_on">based-on「%1$s」不認：只能是 qwerty、k14、k18、nine、zhuyin、zhuyin-nine、number、symbols</string>
     <string name="layout_finding_based_on_missing">缺 based-on：從哪塊內建鍵盤改來</string>
     <string name="layout_finding_too_big">檔案 %1$s 位元組，超過 %2$s KB</string>
     <string name="layout_finding_too_many_keys">鍵太多：%1$s 個，最多 %2$s</string>
@@ -1866,6 +1866,7 @@
     <string name="layout_lacks_digits">沒有數字鍵 %1$s</string>
     <string name="layout_lacks_pad_digits">數字輸入框裡鍵盤直接是這塊，打不出 %1$s</string>
     <string name="layout_lacks_letters">沒有字母 %1$s（密碼框裡也用這塊鍵盤）</string>
+    <string name="layout_lacks_zhuyin">沒有注音 %1$s：打不出來</string>
     <string name="layout_lacks_nine_side">沒有九鍵左列的位置：左列不顯示</string>
     <string name="layout_lacks_symbol_categories">沒有符號分類的位置：分類不顯示</string>
     <string name="layout_lacks_symbol_grid">沒有符號格子的位置：沒有符號可選</string>

@@ -137,6 +137,36 @@ class CustomKeyboardTest {
         assertTrue(KeyboardNames.sameLayout(name, "${mine.id}@other"))
     }
 
+    // ST-350's layout: 大千 with ㄅ and ㄆ swapped; 注音九键 with a group key wider
+    @Test
+    @Uat("ST-350")
+    fun aZhuyinLayoutIsDrawnOnTheZhuyinKeyboards() {
+        File(dir, "uat-zhuyin.xml").writeText(fixture("layouts/uat-zhuyin-1.0.layout").readText())
+        CustomKeyboards.forget("uat-zhuyin")
+        val full = CustomKeyboards.choice("uat-zhuyin")!!
+        assertTrue(full.drawn)
+        prefs.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, full.id)
+        val name = lettersOf(InputMethodCatalog.PINYIN, prefs.imKeyboards())
+        assertEquals(ZhuyinKeyboard.NameFull, KeyboardNames.base(name))
+        assertEquals("${full.id}@${full.stamp}", KeyboardNames.custom(name))
+        val drawn = ZhuyinKeyboard(context, TestThemes.PixelDark, nine = false, custom = KeyboardNames.custom(name)).laidOut()
+        assertEquals("ㄆ", labelOf(drawn, "1"))
+        assertEquals("ㄅ", labelOf(drawn, "q"))
+        assertEquals("ㄅ", labelOf(ZhuyinKeyboard(context, TestThemes.PixelDark, nine = false).laidOut(), "1"))
+        // a key types the symbol it shows
+        assertEquals(ZhuyinKeyboard.placeholder("zhuyin", "ㄆ", nine = false), ZhuyinKeyboard.placeholder("zhuyin", labelOf(drawn, "1"), nine = false))
+        // 注音九键's first two groups swapped: each key types the group it shows
+        val nine = own("my-zhuyin-nine", base = "zhuyin-nine") {
+            it.replace("<key id=\"r1c2\" label=\"ㄅㄉㄚ\"", "<key id=\"r1c2\" label=\"@\"").replace("<key id=\"r1c3\" label=\"ㄍㄐㄞ\"", "<key id=\"r1c3\" label=\"ㄅㄉㄚ\"")
+                .replace("<key id=\"r1c2\" label=\"@\"", "<key id=\"r1c2\" label=\"ㄍㄐㄞ\"")
+        }!!
+        assertTrue(nine.drawn)
+        val mine = ZhuyinKeyboard(context, TestThemes.PixelDark, nine = true, custom = "${nine.id}@${nine.stamp}").laidOut()
+        assertEquals("ㄅㄉㄚ", labelOf(ZhuyinKeyboard(context, TestThemes.PixelDark, nine = true).laidOut(), "r1c2"))
+        assertEquals(listOf("ㄍㄐㄞ", "ㄅㄉㄚ"), listOf(labelOf(mine, "r1c2"), labelOf(mine, "r1c3")))
+        assertEquals(ZhuyinKeyboard.placeholder("zhuyin", "ㄍㄐㄞ", nine = true), ZhuyinKeyboard.placeholder("zhuyin", labelOf(mine, "r1c2"), nine = true))
+    }
+
     // a board lacking keys is drawn as it is, never its base in its place
     @Test
     fun oneLackingKeysIsDrawnAsItIs() {

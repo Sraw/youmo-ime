@@ -69,12 +69,7 @@ impl Here {
     }
 
     fn board(&self, slot: &str, c: &CustomChoice) -> bool {
-        let as_a = match c.family.as_str() {
-            "letters" => ImKeyboard::Full,
-            "nine" => ImKeyboard::NineKeys,
-            _ => im_keyboards::grouped_as(c).unwrap_or(ImKeyboard::Keys14),
-        };
-        (self.has)(slot, as_a)
+        (self.has)(slot, im_keyboards::typed_as(c))
     }
 }
 

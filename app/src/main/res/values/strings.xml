@@ -1875,8 +1875,8 @@
     <string name="layout_finding_id_built_in">The id %1$s is one of the app’s keyboards or fragments: pick another</string>
     <string name="layout_finding_id_prefix">The id %1$s is a prefix of the app’s key names: pick another</string>
     <string name="layout_finding_name_length">The name must be 1–%2$s characters</string>
-    <string name="layout_finding_family">family %1$s is not known: only letters, grouped, nine, number, symbols</string>
-    <string name="layout_finding_based_on">based-on %1$s is not known: only qwerty, k14, k18, nine, number, symbols</string>
+    <string name="layout_finding_family">family %1$s is not known: only letters, grouped, nine, zhuyin, zhuyin-nine, number, symbols</string>
+    <string name="layout_finding_based_on">based-on %1$s is not known: only qwerty, k14, k18, nine, zhuyin, zhuyin-nine, number, symbols</string>
     <string name="layout_finding_based_on_missing">based-on is missing: the app’s keyboard it was made from</string>
     <string name="layout_finding_too_big">The file is %1$s bytes, over %2$s KB</string>
     <string name="layout_finding_too_many_keys">Too many keys: %1$s, %2$s at most</string>
@@ -1902,6 +1902,7 @@
     <string name="layout_lacks_digits">No digit keys %1$s</string>
     <string name="layout_lacks_pad_digits">The keyboard of number fields is this one: %1$s cannot be typed</string>
     <string name="layout_lacks_letters">No letters %1$s (password fields use this keyboard too)</string>
+    <string name="layout_lacks_zhuyin">No zhuyin %1$s: they cannot be typed</string>
     <string name="layout_lacks_nine_side">No place for the nine keys\' left column: it is not shown</string>
     <string name="layout_lacks_symbol_categories">No place for the symbol categories: they are not shown</string>
     <string name="layout_lacks_symbol_grid">No place for the symbol grid: no symbols to pick</string>

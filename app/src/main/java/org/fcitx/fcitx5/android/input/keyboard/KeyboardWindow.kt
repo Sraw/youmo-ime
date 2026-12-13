@@ -550,8 +550,8 @@ internal fun keyboardMakers(contextOf: () -> Context, themeOf: () -> Theme): Map
         GroupedKeyboard.NameShuangpin14 to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), NineKeyLetters.G14, Keyboard::shuangpin14Key, custom = c) },
         T9Keyboard.ShuangpinName to { c: String? -> T9Keyboard(contextOf(), themeOf(), shuangpin = true, semicolon = true, custom = c) },
         T9Keyboard.ShuangpinPlainName to { c: String? -> T9Keyboard(contextOf(), themeOf(), shuangpin = true, semicolon = false, custom = c) },
-        ZhuyinKeyboard.NameNine to { _: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = true) },
-        ZhuyinKeyboard.NameFull to { _: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = false) },
+        ZhuyinKeyboard.NameNine to { c: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = true, custom = c) },
+        ZhuyinKeyboard.NameFull to { c: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = false, custom = c) },
         StrokeKeyboard.Name to { _: String? -> StrokeKeyboard(contextOf(), themeOf()) },
         NumberKeyboard.Name to { c: String? -> NumberKeyboard(contextOf(), themeOf(), c) },
     )

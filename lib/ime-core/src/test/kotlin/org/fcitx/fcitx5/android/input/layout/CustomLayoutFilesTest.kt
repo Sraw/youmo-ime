@@ -105,7 +105,8 @@ class CustomLayoutFilesTest {
         assertFalse("too big", restorable("mine.xml", big))
         // what the strict check only refuses is taken, what would break the list or a key's name is not
         assertTrue("a name of hidden characters", restorable("mine.xml", own("mine").replaceFirst("name=\"", "name=\"&#x202E;")))
-        assertFalse("a family the list has no section for", restorable("my-zhuyin.xml", boards.getValue("zhuyin").replaceFirst("id=\"zhuyin\"", "id=\"my-zhuyin\" based-on=\"qwerty\"")))
+        assertFalse("a family the list has no section for", restorable("my-stroke.xml", boards.getValue("stroke").replaceFirst("id=\"stroke\"", "id=\"my-stroke\" based-on=\"qwerty\"")))
+        assertTrue("a 注音 board of one's own", restorable("my-zhuyin.xml", boards.getValue("zhuyin").replaceFirst("id=\"zhuyin\"", "id=\"my-zhuyin\" based-on=\"zhuyin\"")))
         assertFalse("an app's board's id", restorable("k18.xml", boards.getValue("k18").replaceFirst("id=\"k18\"", "id=\"k18\" based-on=\"k18\"")))
         assertFalse("a key name's prefix", restorable("g18.xml", own("g18")))
         assertTrue("a board lacking what its base has, taken as at import", restorable("mine.xml", own("mine").replace("role=\"backspace\" ", "")))

@@ -2592,10 +2592,10 @@ def st147(d):
     original = preview_png(d)
     appearance_tab(d, "布局")
     s = d.screen()
-    for t in ("字母键盘", "26 键", "18 键", "14 键", "九键", "数字键盘"):
+    for t in ("字母键盘", "26 键", "18 键", "14 键", "九键"):
         check(s.find(text=t), f"布局页没有「{t}」：{s.texts()[:16]}")
     check(s.find(desc="新增布局"), "布局页右下角没有 +")
-    d.shot("app", "外观 → 布局：字母键盘段的四块自带键盘")
+    d.shot("app", "外观 → 布局：字母键盘段的自带键盘")
     d.tap(s.find(text="14 键").c, 1.5)
     fourteen = preview_png(d)
     check(differs(original, fourteen), "点 14 键后预览没变")
@@ -2603,9 +2603,18 @@ def st147(d):
     d.hold(s.find(text="26 键").c, 1000)
     time.sleep(1.0)
     check(not d.screen().find(text="删除"), "长按自带的布局出了菜单")
+    # the two 注音 cards end the letters' section, below the first screen
+    zhuyin = layout_card(d, "注音九键")
+    check(zhuyin, f"布局页没有「注音九键」：{d.screen().texts()[:16]}")
+    s = d.screen()
+    check(s.find(text="注音大千"), f"布局页没有「注音大千」：{s.texts()[:16]}")
+    numbers = [n for n in s.app() if n.text == "数字键盘"]
+    check(all(n.c[1] > zhuyin.c[1] for n in numbers), "注音九键不在数字键盘段之前")
+    d.shot("app", "外观 → 布局：字母键盘段最后是注音大千、注音九键")
+    check(layout_card(d, "数字键盘"), f"布局页没有「数字键盘」：{d.screen().texts()[:16]}")
     appearance_tab(d, "主题")
     check(not differs(original, preview_png(d)), "切到主题页后预览没回到原来的键盘")
-    return "三页签；布局页四块字母键盘和数字键盘；点 14 键预览换了，回主题页换回"
+    return "三页签；布局页六块字母键盘（含注音大千、注音九键）和数字键盘；点 14 键预览换了，回主题页换回"
 
 
 @case("ST-148", base="B0-设置", mutates=True, visual=True)
@@ -2756,6 +2765,42 @@ def st161(d):
     d.switch_im("拼音")
     check("哈哈" not in text, f"英文没选它，a 键却打出了「哈哈」：{text!r}")
     return "导入时勾拼音：卡片写用在：拼音，拼音的 a 打出哈哈，拼音的键盘写 UAT 26 键（自定义）；英文不受影响"
+
+
+@case("ST-350", base="B0-设置", mutates=True, visual=True)
+def st350(d):
+    d.step("导入注音布局，用在拼音上")
+    push_layout(d, "uat-zhuyin-1.0")
+    import_layout(d, "uat-zhuyin-1.0")
+    for told in ("导入布局 UAT 注音？", "能用在：拼音的键盘"):
+        check(d.wait_text(told, timeout=8, where="all", contains=True), f"确认框没写「{told}」：{d.screen().texts('all')[:12]}")
+    d.shot("app", "导入注音布局的确认框：能用在拼音的键盘")
+    d.tap_text("导入", where="all", scroll=False, after=3.0)
+    check(d.wait_text("现在就用在 拼音 上吗？", timeout=6, where="all"), f"导入后没只问拼音：{d.screen().texts('all')[:10]}")
+    d.tap_text("用", where="all", scroll=False, after=2.0)
+    card = layout_card(d, "UAT 注音")
+    check(card, "导入后列表里没有 UAT 注音")
+    check(d.wait_text("用在：拼音", timeout=5, where="all"), f"卡片下没写「用在：拼音」：{d.screen().texts()[:20]}")
+    # the 数字键盘 header and the app's number card follow the letter keyboards' section
+    numbers = [n for n in d.screen().app() if n.text == "数字键盘"]
+    check(all(n.c[1] > card.c[1] for n in numbers), "UAT 注音的卡片不在字母键盘段")
+    d.shot("app", "UAT 注音在字母键盘段，用在：拼音")
+    d.step("拼音按它打注音")
+    d.open_page("text")
+    kb = d.need_keyboard()
+    clickable = [n for n in kb.walk() if n.clickable and n.texts()]
+    top = min(n.c[1] for n in clickable)
+    first_key = min((n for n in clickable if n.c[1] < top + 20), key=lambda n: n.c[0])
+    check(first_key.texts()[0] == "ㄆ", f"第一行最左边是「{first_key.texts()[0]}」，不是导入布局的 ㄆ")
+    d.shot("ime", "拼音的键盘是导入的注音布局：第一行最左边是 ㄆ")
+    d.tap(first_key.c, 0.6)
+    code = d.preedit()
+    check(code == "ㄆ", f"点 ㄆ 后码行是「{code}」")
+    d.enter()
+    got = d.expect_field("ㄆ")
+    gear(d, "拼音")
+    check(d.wait_text("UAT 注音（自定义）", timeout=5, contains=True), f"拼音的「键盘」没写 UAT 注音（自定义）：{d.screen().texts()[:16]}")
+    return f"确认框只给拼音；卡片在字母键盘段写用在：拼音；第一行最左边 ㄆ，码行「{code}」，框里「{got}」；拼音的键盘写 UAT 注音（自定义）"
 
 
 def pinyin_keyboards(d):
