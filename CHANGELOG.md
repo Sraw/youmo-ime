@@ -13,6 +13,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 主要变化
 
 - **在常用的两个输入法之间切换**：隔一会儿（1.5 秒以上）再按地球键，回到上一个用的输入法，像电脑的 Alt+Tab；紧接着再按，从开始的那个起按列表顺序往下换、跳过刚回到的那个，每个输入法都按得到。学五笔、双拼时和拼音来回切不用再绕过英文。滑动的 **切输入法**、长按空格轮换、实体键盘的 Ctrl+Shift 也一样，**选输入法** 滑出来时手指先对着它会换到的那个。在 **输入法** 页最上面的 **在常用的两个之间切换** 关掉就和以前一样。安卓、鸿蒙、iPhone 都有（[设置 · 输入法](docs/settings.md#输入法)）。
+- **鸿蒙版有语音输入了**：语音包（基础或增强，和安卓版同一个文件）在 App 首页导入、替换、删除，导入后在那一栏允许麦克风。点工具栏的麦克风说话，或按住空格说话、松开上屏、上滑取消；**设置 → 语音输入** 里有怎么开始说话、说话时暂停播放、句末句号和语音写法（单位写成符号、你定的「说法 → 写法」，可导入导出），语音写法跟着备份走，三个平台互相恢复。增强语音学到的这台手机的速度重开键盘后还记得。和安卓版不一样的地方见[鸿蒙版和 iPhone 版](docs/platforms.md)。
 
 ### 小改动
 
@@ -38,6 +39,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Main changes
 
 - **Switching between the two input methods in use**: 🌐 pressed after a pause (1.5 s or more) goes back to the input method used before, as Alt+Tab does; pressed again soon it goes on down the list from where it began, past the one it went back to, so every one is still reached. Learning Wubi or 双拼 beside pinyin no longer means going round English. A swipe's 切输入法, the space's long press set to go round, and a hardware keyboard's Ctrl+Shift do the same, and 选输入法 opens with the finger on where it would go. **在常用的两个之间切换** at the top of the **输入法** page turns it off. On Android, HarmonyOS and the iPhone ([设置 · 输入法](docs/settings.md#输入法)).
+- **Voice input on HarmonyOS**: the voice pack (basic or enhanced, the same file as Android's) is imported, replaced and deleted on the app's home page, where the microphone is then allowed. Tap the bar's microphone to talk, or hold the space, let go to type and slide up to cancel; **设置 → 语音输入** has how a talk starts, pausing playback, the closing full stop and the voice writing (units as symbols and your own rules, imported and exported), which backups carry between the three platforms. What the enhanced voice learns of the phone's speed is kept across restarts. Where it differs from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
 
 ### Smaller changes
 
