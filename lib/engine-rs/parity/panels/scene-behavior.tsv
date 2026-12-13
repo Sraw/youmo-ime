@@ -192,7 +192,7 @@ m	null	Key m	null	false	null	null	m¦	Preset m true		LETTER	LETTER	false	full/m	
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
 backspace	null	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/backspace	false
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
-reset	reset	Sym Escape	null	false	null	null	null	null		SPACE	SPACE	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		SPACE	SPACE	false	fn/retype	false
 q	null	Placeholder zhuyin	null	false	null	null	ㄆ¦	null		LETTER	LETTER	false	zyfull/q	true
 symbols	comma	Layout Symbol	Command quickphrase	false	null	null	符¦	null		FUNCTION	LETTER	false	fn/symbols	true
 w	null	Key w	null	false	null	null	w¦null	null		LETTER	LETTER	false	null	true
@@ -1031,7 +1031,7 @@ backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKS
 n	null	null	Picker null	false	Layout Symbol	null	n¦null	null		LETTER	LETTER	false	null	true
 p	null	Key p	null	false	null	null	p¦	Preset p true		LETTER	LETTER	false	full/p	true
 q	lock	Key q	null	false	null	null	Q¦	Preset q true		LETTER	LETTER	false	luan17/q	true
-reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	num/5	false
+reset	reset	Sym Clear	null	false	null	null	null	null		FUNCTION	LETTER	false	num/5	false
 enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 r1c7	null	Group p	null	false	null	null	P¦	Letters p		LETTER	LETTER	false	g18/p	true
 r2c2	null	Sym KP_1	null	false	null	null	DF¦	Letters df		LETTER	LETTER	false	g14/qw	true
@@ -1090,7 +1090,7 @@ r3c4	null	Group bn	null	false	null	null	BN¦	Letters bn		LETTER	LETTER	false	g18
 x	null	Key x	null	false	null	null	x¦null	null		LETTER	LETTER	false	null	true
 e	null	Key e	null	false	null	null	e¦null	null		LETTER	LETTER	false	null	true
 backspace	lock	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
-reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		LETTER	LETTER	false	fn/lang	false
 n	null	Key n	null	false	null	null	n¦	Listed a false		LETTER	LETTER	false	full/n	true
 lang	comma	Command lang	Command ime-picker	false	null	null	¦	null		LETTER	LETTER	false	fn/lang	true
@@ -1570,7 +1570,7 @@ m	null	Placeholder zhuyin	null	false	null	null	ㄩ¦null	Preset . false		LETTER	
 5	null	Key a	Command panel-lock	false	null	null	5¦	Preset a true		LETTER	LETTER	false	num/5	true
 backspace	backspace	Placeholder zhuyin	null	false	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/backspace	false
 r	null	Key r	null	false	null	null	r¦null	null		LETTER	LETTER	false	null	true
-reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 k	null	Key k	null	false	null	null	k¦null	null		LETTER	LETTER	false	null	true
 b	null	Placeholder zhuyin	null	false	null	null	ㄖ¦	null		LETTER	LETTER	false	zyfull/b	true
 h	null	Placeholder stroke-h	null	false	null	null	一¦	Composed nine		LETTER	LETTER	false	stroke/1	true
@@ -1586,7 +1586,7 @@ space	space	Sym space	Command space-long-press	false	null	null	null	null	符号 
 r4c3	lock	Placeholder zhuyin	null	false	null	null	ㄖㄥㄩ¦	Composed group		LETTER	LETTER	false	zy9/11	true
 r4c2	null	Placeholder zhuyin	null	false	null	null	ㄈㄌㄝ¦	Composed group		LETTER	LETTER	false	zy9/10	true
 g	null	Key g	null	false	null	null	g¦	Preset g true		LETTER	LETTER	false	full/g	true
-reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 r1c5	null	Group u	null	false	null	null	U¦	Letters u		LETTER	LETTER	false	g18/u	true
 r4c1	null	Placeholder tone-4	null	false	null	null	ˋ¦	null		FUNCTION	LETTER	false	zy9/tone-4	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
@@ -1937,7 +1937,7 @@ r4c2	null	Placeholder zhuyin	null	false	null	null	ㄈㄌㄝ¦	Composed group		LE
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 r3c4	null	Placeholder zhuyin	null	false	null	null	ㄕㄙㄤㄨ¦null	Composed group		LETTER	LETTER	false	null	true
 y	null	Key y	null	false	null	null	y¦null	null	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	null	true
-reset	reset	Sym Escape	null	false	null	null	null	null	符号 null Picker Symbol¦x icon null	FUNCTION	LETTER	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null	符号 null Picker Symbol¦x icon null	FUNCTION	LETTER	false	fn/retype	false
 y	null	Key y	null	false	null	null	y¦null	null		LETTER	LETTER	false	null	true
 b	null	Placeholder zhuyin	null	false	null	null	ㄖ¦	null		LETTER	LETTER	false	zyfull/b	true
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
@@ -2557,11 +2557,11 @@ emoji	null	Picker Emoji	null	false	null	null	null	null		LETTER	LETTER	false	null
 r2c3	null	Sym Tab	null	false	Command lang	Caps true	FG¦	Letters fg	符号 null Picker Symbol¦x icon null	LETTER	LETTER	false	g18/fg	true
 r3c2	null	Group cv	null	false	null	null	CV¦	Letters cv		LETTER	LETTER	false	g14/cv	true
 o	null	Placeholder zhuyin	null	false	null	null	ㄟ¦	null		LETTER	LETTER	false	zyfull/o	true
-reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 r1c7	null	Group p	null	false	null	null	null	Letters p		LETTER	LETTER	false	g18/p	false
 v	null	Placeholder zhuyin	null	false	null	null	ㄒ¦	null		LETTER	LETTER	false	zyfull/v	true
 r2c3	null	Group gh	null	false	null	null	GH¦	Letters gh		LETTER	LETTER	false	fn/none	true
-reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 r1c1	null	Placeholder tone-1	null	false	null	null	ˉ¦	Listed ˙ false		LETTER	LETTER	false	zy9/tone-1	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 j	null	Key j	null	false	null	null	j¦null	null		LETTER	LETTER	false	null	true
@@ -2634,7 +2634,7 @@ period	period	Key .	Caps true	false	null	null	.¦	Listed a false		FUNCTION	LETTE
 emoji	null	Picker Emoji	null	false	null	null	null	null		LETTER	LETTER	false	null	false
 lang	lang	Command lang	Command ime-picker	false	null	null	x¦	Listed a 你好 true		LETTER	LETTER	false	fn/lang	true
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	null		FUNCTION	LETTER	false	fn/symbols	false
-reset	reset	Sym Escape	null	false	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		BACKSPACE	BACKSPACE	false	fn/retype	false
 0	null	null	null	false	null	null	null	null		FUNCTION	LETTER	false	stroke/0	false
 enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	null	Letters pqrs		FUNCTION	LETTER	false	fn/symbols	false
@@ -3114,7 +3114,7 @@ r3c5	null	Key !	null	false	null	null	!¦	Preset ! true		FUNCTION	LETTER	false	zy
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 backspace	backspace	Sym BackSpace	null	true	null	null	null	null		BACKSPACE	BACKSPACE	true	fn/backspace	false
 e	null	Key e	null	false	null	null	e¦	Preset e true		LETTER	LETTER	false	full/e	true
-reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 r2c4	null	Group h	null	false	null	null	H¦	Letters h		SPACE	SPACE	false	g18/h	true
 r4c4	lock	Placeholder zhuyin-slot	null	false	null	null	null	null	符号 null Picker Symbol¦x icon null	SPACE	SPACE	false	fn/comma	false
 r2c3	null	Group fg	null	false	null	null	FG¦	Letters fg		LETTER	LETTER	false	g18/fg	true
@@ -3288,7 +3288,7 @@ symbols	symbols	Layout Symbol	Command quickphrase	false	null	null	符¦	null		LE
 back	back	Code 128512	null	true	null	null	😀¦null	null		FUNCTION	LETTER	false	null	true
 2	null	Placeholder zhuyin	null	false	null	null	ㄉ¦	null		LETTER	LETTER	false	zyfull/2	true
 p	null	Placeholder stroke-p	null	false	null	null	丿¦	Composed nine		LETTER	LETTER	false	stroke/3	true
-reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 -	null	Placeholder zhuyin	null	false	null	null	ㄦ¦	null		LETTER	LETTER	false	zyfull/-	true
 0	null	Sym KP_0	null	false	null	null	0¦	null		LETTER	LETTER	false	num/0	true
@@ -3326,7 +3326,7 @@ j	null	Key j	null	false	null	null	j¦	null		LETTER	LETTER	false	g14/qw	true
 v	null	Placeholder zhuyin	Command ime-picker	false	null	null	x¦	null		LETTER	LETTER	false	lang	true
 space	space	Sym space	Command space-long-press	false	null	null	null	null		SPACE	SPACE	true	fn/space	false
 x	null	Placeholder zhuyin	null	false	null	null	ㄌ¦	null		LETTER	LETTER	false	zyfull/x	true
-reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 l	null	Key l	null	false	null	null	l¦null	null		LETTER	LETTER	false	null	true
 r2c5	null	Group jk	null	false	null	null	JK¦	Letters jk		LETTER	LETTER	false	g18/jk	true
@@ -3359,7 +3359,7 @@ r1c2	null	Placeholder zhuyin	null	false	null	null	ㄅㄉㄚ¦	Composed group		LE
 3	null	Placeholder tone-3	null	false	null	null	ˇ¦	null		LETTER	LETTER	false	zyfull/3	true
 enter	enter	Sym Return	null	false	null	null	null	Letters pqrs	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 f	null	Key f	null	false	null	null	f¦	Letters pqrs		LETTER	LETTER	false	full/f	true
-reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 q	null	Placeholder zhuyin	null	false	null	null	ㄆ¦	null		LETTER	LETTER	false	zyfull/q	true
 h	null	Placeholder zhuyin	null	false	null	null	ㄘ¦	null		SPACE	SPACE	false	zyfull/h	true
 lang	lang	Command lang	Command ime-picker	false	null	null	null	null		FUNCTION	LETTER	false	fn/lang	false
@@ -3886,7 +3886,7 @@ v	null	Placeholder zhuyin	null	false	null	null	ㄒ¦	null		LETTER	LETTER	false	z
 3	null	Sym 3	null	false	null	null	3¦null	null		LETTER	LETTER	false	null	true
 enter	enter	Sym Return	null	false	null	null	null	null	Newline enter Command newline¦Emoji emoji Picker null	ENTER	ENTER	false	fn/return	false
 6	null	Sym 6	null	false	null	null	6¦null	null		LETTER	LETTER	false	null	true
-reset	reset	Sym Escape	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
+reset	reset	Sym Clear	null	false	null	null	null	null		FUNCTION	LETTER	false	fn/retype	false
 z	null	Placeholder stroke-z	null	false	null	null	乛¦	Composed nine		LETTER	LETTER	false	stroke/5	true
 e	null	Placeholder zhuyin	null	false	null	null	ㄍ¦	null		LETTER	LETTER	false	zyfull/e	true
 j	null	Placeholder zhuyin	null	false	null	null	ㄨ¦	Listed a 你好 true		LETTER	LETTER	false	zyfull/j	true

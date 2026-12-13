@@ -6,8 +6,8 @@
 use jni_sys::jint;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
-use youmo_board::double_space;
 use youmo_board::auto_caps::CapsMode;
+use youmo_board::double_space;
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
 use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
