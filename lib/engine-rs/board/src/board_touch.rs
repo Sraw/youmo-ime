@@ -223,6 +223,15 @@ struct Held {
     next: bool,
 }
 
+// a held stroke made its key's tap; the keys may have changed since, another key there: the stroke drawn then
+fn tap_held(held: &Held, port: &mut impl Port) {
+    if port.key_at(held.x, held.y) == held.key {
+        port.tap_key(held.x, held.y);
+    } else {
+        port.stroked(&held.drawn);
+    }
+}
+
 impl BoardTouch {
     /// `down_keys`: [crate::glide::DOWN] or the nine keys'.
     pub fn new(down_keys: f32, stroke_start: f32, traced: bool) -> Self {
@@ -263,8 +272,7 @@ impl BoardTouch {
     /// went down and never came back.
     pub fn flush(&mut self, port: &mut impl Port) {
         match self.held.take() {
-            // another keyboard may have another key there: a tap only on the key it went down on, else the stroke drawn
-            Some(held) if held.next && port.key_at(held.x, held.y) == held.key => port.tap_key(held.x, held.y),
+            Some(held) if held.next => tap_held(&held, port),
             Some(held) => port.stroked(&held.drawn),
             None => {}
         }
@@ -349,7 +357,7 @@ impl BoardTouch {
         match event.action {
             Action::Cancel => {}
             // the touch that was to tell lifted unseen: a tap, as most are
-            Action::Down if held.next => port.tap_key(held.x, held.y),
+            Action::Down if held.next => tap_held(&held, port),
             _ if held.next => self.held = Some(held),
             Action::Other if soon => self.held = Some(held),
             Action::Down if soon && on_key(port, event.pointers[0]) => self.held = Some(Held { next: true, ..held }),
@@ -374,7 +382,7 @@ impl BoardTouch {
         if stroke {
             port.stroked(&held.drawn);
         } else {
-            port.tap_key(held.x, held.y);
+            tap_held(&held, port);
         }
     }
 
