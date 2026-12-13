@@ -15,7 +15,7 @@ use youmo_board::arrows::ArrowKeys;
 use youmo_board::code_route::CodeInField;
 use youmo_board::cursor::CursorRange;
 use youmo_board::editor::Editor;
-use youmo_board::field::{ArrowAction, Direction, EditorTraits, NumberKind, ReturnAction, on_return};
+use youmo_board::field::{ArrowAction, Direction, EditorTraits, NumberKind, ReturnAction, newline_commits, on_return};
 use youmo_board::formatted::FormattedText;
 use youmo_board::policy::FieldPolicy;
 use youmo_board::posted::{KeptCommits, LastPosted, PostedCommit, SettleWaiters};
@@ -859,6 +859,16 @@ unsafe extern "system" fn return_action(env: *mut JNIEnv, _: jclass, t: jintArra
     }
 }
 
+/// [newline_commits]; false of no board.
+///
+/// # Safety
+/// [env] the calling thread's; [t] as [traits].
+unsafe extern "system" fn newline_commits_door(env: *mut JNIEnv, _: jclass, t: jintArray) -> jboolean {
+    // SAFETY: as above
+    let Some(t) = (unsafe { traits(env, t) }) else { return JNI_FALSE };
+    if newline_commits(&t) { JNI_TRUE } else { JNI_FALSE }
+}
+
 /// [code]: 0 the field [text] names focused ([a] 1 a password, 2 sensitive), answering 1 for another one, 2 a password,
 /// 4 sensitive; 1 the input method changed to [text], 1 for the field to be told anew; 2 [text] committed at [a] with
 /// the cursor after its first [x] units.
@@ -1044,6 +1054,7 @@ pub(crate) fn methods() -> Vec<jni_sys::JNINativeMethod> {
             code_starts as *mut c_void,
         ),
         method(b"returnAction\0", b"([I)J\0", return_action as *mut c_void),
+        method(b"newlineCommits\0", b"([I)Z\0", newline_commits_door as *mut c_void),
         method(
             b"policy\0",
             b"(JLorg/fcitx/fcitx5/android/engine/rs/RustEditing$Port;ILjava/lang/String;JI)I\0",

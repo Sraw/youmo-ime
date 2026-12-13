@@ -832,6 +832,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         voiceAsking.put(text)
     }
 
+    fun newlineCommits(): Boolean = RustEditing.newlineCommits(currentInputEditorInfo.toEditorTraits(packageName))
+
     private fun handleReturnKey() {
         clearedText.edited()
         // a waiting commit is not read back after the editor's action (a chat's send clears the field)

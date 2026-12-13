@@ -758,6 +758,15 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
             return if (action == Long.MIN_VALUE) EditorKeyPolicy.ReturnAction.SendEnter else EditorKeyPolicy.ReturnAction.PerformEditorAction(action.toInt())
         }
 
+        /** Whether long-press Return's 换行 commits a line break in a field of [traits], else taps Return; Return where the library did not load. */
+        fun newlineCommits(traits: EditorTraits): Boolean = try {
+            JniDoor.load()
+            newlineCommits(traitsOf(traits))
+        } catch (e: LinkageError) {
+            CoreLog.e("the field's library did not load: $e")
+            false
+        }
+
         /** board_door.rs's `traits`: the flags from the lowest bit, the number's kind (-1 none), the two actions. */
         internal fun traitsOf(t: EditorTraits): IntArray {
             val flags = listOf(
@@ -799,6 +808,8 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         @JvmStatic private external fun codeStarts(handle: Long, port: Port, traits: IntArray, code: Int)
 
         @JvmStatic private external fun returnAction(traits: IntArray): Long
+
+        @JvmStatic private external fun newlineCommits(traits: IntArray): Boolean
 
         @JvmStatic private external fun policy(handle: Long, port: Port, code: Int, text: String, a: Long, x: Int): Int
 

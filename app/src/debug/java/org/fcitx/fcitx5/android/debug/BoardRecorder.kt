@@ -284,6 +284,7 @@ class BoardRecorder(private val prefs: SharedPreferences, config: Configuration,
                 "CommitAction", "text" to action.text, "replacing" to action.replacing, "punctuation" to action.punctuation, "voice" to action.voice,
             )
             is KeyAction.CapsAction -> BoardDump.act("CapsAction", "lock" to action.lock)
+            KeyAction.NewlineAction -> BoardDump.act("NewlineAction")
             KeyAction.QuickPhraseAction -> BoardDump.act("QuickPhraseAction")
             KeyAction.UnicodeAction -> BoardDump.act("UnicodeAction")
             KeyAction.LangSwitchAction -> BoardDump.act("LangSwitchAction")

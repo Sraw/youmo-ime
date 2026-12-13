@@ -680,6 +680,15 @@ final class KeyboardViewController: UIInputViewController {
         typeText(text)
     }
 
+    /// Long-press Return's 换行: what is typed goes in first, as before a symbol. iOS has one Return: a field that sends on
+    /// it sends here too.
+    func newline() {
+        if keys.composing, reground(key: nil, wanted: true) != .reset {
+            if let reply = Typing.shared.commitFirst(learning: learning) { apply(reply, key: nil) } else { plain(nil) }
+        }
+        typeText("\n")
+    }
+
     /// Text as it is, past the engine (a symbol, the keypad): what is being typed stays, but English's word, now
     /// followed by it, is done. [paste]: a paste or a restore, no bracket paired (照原样上屏).
     func typeText(_ text: String, paste: Bool = false) {

@@ -194,7 +194,7 @@ final class SceneTouches {
             def: ([k.id] + k.actions.map { "\($0.key)=\($0.value)" }.sorted()).joined(separator: " "),
             // a path's box stands for the path: no layout here has one
             hit: Self.box(k.hit.bounds), cell: Self.box(k.bounds), kind: kind, shortcut: k.shortcut, first: first(of: k) != nil,
-            long: send == "lang" || roots(of: k) != nil || picks || Self.longCommand(k) != nil, picks: picks, doubleTap: k.actions["double-tap"] != nil,
+            long: send == "lang" || roots(of: k) != nil || picks || Self.longCommand(k) != nil || !k.menu.isEmpty, picks: picks, doubleTap: k.actions["double-tap"] != nil,
             bubble: bubbleText(k) != nil, letters: letters, stroked: view.shownBoard == "Nine" && send == "1",
             disabled: k.states.contains(Self.disabled))
     }
@@ -295,6 +295,11 @@ final class SceneTouches {
             openPopup(n, k, list)
         } else if let command = Self.longCommand(k) {
             view.gesture(.command(command))
+        } else if !k.menu.isEmpty {
+            let menu = KeyPopups.menu(k.menu)
+            guard !menu.items.isEmpty else { return }
+            openPopup(n, k, KeyList(name: k.id, items: menu.items, commits: menu.commits, row: 0, first: -1, focus: 0),
+                      menu: (0, false, []))
         }
     }
 

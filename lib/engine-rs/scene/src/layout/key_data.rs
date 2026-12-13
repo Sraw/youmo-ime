@@ -266,7 +266,9 @@ impl Reading {
         if written.popup.is_some() && written.popup != taken.popup {
             add("popup");
         }
-        if !written.menu.is_empty() && written.menu != taken.menu {
+        // Return's menu as 0.7.2 had it, before 换行, as layouts and themes made then write it
+        let before_newline = || taken.menu.iter().filter(|m| m.action != "newline").eq(written.menu.iter());
+        if !written.menu.is_empty() && written.menu != taken.menu && !before_newline() {
             add("menu");
         }
     }

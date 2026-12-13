@@ -29,7 +29,7 @@ image	l-key-p.png	98	148	2097152	false	14185e7502f13da5
 image	l-key-function-n.png	98	148	2097152	false	fb2576ead0328df5
 image	l-key-enter-n.png	98	148	2097152	false	b58bf1e32c9e1ba5
 image	l-qwerty-q-n.png	98	148	2097152	false	69aa5176e8a629a5
-layout	qwerty	7867
+layout	qwerty	7983
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
   <meta min-app="0.6.3"/>
@@ -176,11 +176,13 @@ layout	qwerty	7867
     <gap width="0.1"/>
     <key id="enter" when="!composing, !table" icon="{return-icon}" kind="enter" role="enter" face="special" a11y="{return}" sound="return" send="sym:Return" shortcut="return" width="1.4">
       <menu>
+        <item label="Newline" icon="enter" do="newline"/>
         <item label="Emoji" icon="emoji" do="picker:"/>
       </menu>
     </key>
     <key id="confirm" when="composing table" label="{confirm}" kind="enter" role="confirm" text-size="16" text-style="bold" face="keep" sound="return" send="sym:Return" shortcut="return" width="1.4">
       <menu>
+        <item label="Newline" icon="enter" do="newline"/>
         <item label="Emoji" icon="emoji" do="picker:"/>
       </menu>
     </key>

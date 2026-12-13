@@ -21,7 +21,7 @@ note	LAYOUT_EXTRA	qwerty
 image	preview.png	400	300	512000	true	04521ca7dd6513a5
 image	l-key-n.png	1	1	2097152	false	4d25767f9dce13f5
 image	l-key-function-n.png	5	5	2097152	false	1fc05eb337858375
-layout	qwerty	6691
+layout	qwerty	6807
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
   <meta min-app="0.6.3"/>
@@ -134,11 +134,13 @@ layout	qwerty	6691
     <key id="lang" when="lang-key" icon="language" kind="letter" role="lang" class="alt-text" a11y="a11y_key_switch_language" send="lang" shortcut="lang" width="1"/>
     <key id="enter" when="!composing, !table" icon="{return-icon}" kind="enter" role="enter" face="special" a11y="{return}" sound="return" send="sym:Return" shortcut="return" width="1.48">
       <menu>
+        <item label="Newline" icon="enter" do="newline"/>
         <item label="Emoji" icon="emoji" do="picker:"/>
       </menu>
     </key>
     <key id="confirm" when="composing table" label="{confirm}" kind="enter" role="confirm" text-size="16" text-style="bold" face="keep" sound="return" send="sym:Return" shortcut="return" width="1.48">
       <menu>
+        <item label="Newline" icon="enter" do="newline"/>
         <item label="Emoji" icon="emoji" do="picker:"/>
       </menu>
     </key>

@@ -220,7 +220,8 @@ class SceneBehaviorTest {
         assertEquals(SceneAction.Sym("BackSpace"), backspace.press)
         assertTrue(backspace.repeat && backspace.bothWays)
         val enter = k.getValue("enter")
-        assertEquals(listOf(SceneBehavior.MenuChoice("Emoji", "emoji", SceneAction.Picker(null))), enter.menu)
+        val menu = listOf(SceneBehavior.MenuChoice("Newline", "enter", SceneAction.Command("newline")), SceneBehavior.MenuChoice("Emoji", "emoji", SceneAction.Picker(null)))
+        assertEquals(menu, enter.menu)
         // an address field's keys: the domain's list committed as it is
         val url = keys("k14", SceneData.portrait.input.copy(field = "url")).mapValues { SceneBehavior.of(it.value) }
         assertEquals(SceneAction.Commit(".com"), url.getValue("domain").press)

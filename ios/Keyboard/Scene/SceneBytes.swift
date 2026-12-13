@@ -85,6 +85,8 @@ struct KeyNode {
     var shortcut: String?
     var popupFrom: String?
     var popupItems: [String] = []
+    /// Its layout's `<menu>` items' actions (Return's `newline`, `picker:`).
+    var menu: [String] = []
     /// A key of several letters' (the 14 and 18 keys'): theirs in one row.
     var letters = ""
     /// Its layout's `sound=`, and the theme's effect a press plays.
@@ -362,7 +364,8 @@ struct SceneBytes {
             for _ in 0..<max(0, Int(try i32())) { popupItems.append(try str()); _ = try optStr() }
             _ = try strMap()
         }
-        for _ in 0..<max(0, Int(try i32())) { _ = try str(); _ = try optStr(); _ = try str() } // menu
+        var menu: [String] = []
+        for _ in 0..<max(0, Int(try i32())) { _ = try str(); _ = try optStr(); menu.append(try str()) }
         let sound = try str()
         let shortcut = try optStr()
         var letters = ""
@@ -394,7 +397,7 @@ struct SceneBytes {
         _ = (try box(), try box()) // head, content
         return KeyNode(id: id, kind: kind, role: role, shape: outline, bounds: bounds, hit: hit, states: states, faces: faces,
                        a11y: a11y, actions: actions, label: label, shortcut: shortcut, popupFrom: popupFrom,
-                       popupItems: popupItems, letters: letters, sound: sound, effect: effect, press: press)
+                       popupItems: popupItems, menu: menu, letters: letters, sound: sound, effect: effect, press: press)
     }
 
     private mutating func slot() throws -> SlotNode {

@@ -113,7 +113,9 @@ object KeyData {
             if (written.alt != null && written.alt != taken.alt) ignored += Ignored(file, line, "alt", key)
             for ((name, action) in written.actions) if (action != taken.actions[name]) ignored += Ignored(file, line, name, key)
             if (written.popup != null && written.popup != taken.popup) ignored += Ignored(file, line, "popup", key)
-            if (written.menu.isNotEmpty() && written.menu != taken.menu) ignored += Ignored(file, line, "menu", key)
+            // Return's menu as 0.7.2 had it, before 换行, as layouts and themes made then write it
+            val beforeNewline = written.menu == taken.menu.filter { it.action != "newline" }
+            if (written.menu.isNotEmpty() && written.menu != taken.menu && !beforeNewline) ignored += Ignored(file, line, "menu", key)
         }
 
         fun key(file: String, written: Key, under: KeyAttrs): Key {

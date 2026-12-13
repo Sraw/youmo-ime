@@ -93,7 +93,7 @@ image	st-v-p.png	40	40	262144	true	20d6aa3eaafb3075
 image	st-b-p.png	40	40	262144	true	b1a92808ad7fb775
 image	st-n-p.png	40	40	262144	true	523c122aa270d975
 image	st-m-p.png	40	40	262144	true	7b97e24bef05fe35
-layout	qwerty	6691
+layout	qwerty	6807
 <?xml version="1.0" encoding="UTF-8"?>
 <keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
   <meta min-app="0.6.3"/>
@@ -206,11 +206,13 @@ layout	qwerty	6691
     <key id="lang" when="lang-key" icon="language" kind="letter" role="lang" class="alt-text" a11y="a11y_key_switch_language" send="lang" shortcut="lang" width="1"/>
     <key id="enter" when="!composing, !table" icon="{return-icon}" kind="enter" role="enter" face="special" a11y="{return}" sound="return" send="sym:Return" shortcut="return" width="1.48">
       <menu>
+        <item label="Newline" icon="enter" do="newline"/>
         <item label="Emoji" icon="emoji" do="picker:"/>
       </menu>
     </key>
     <key id="confirm" when="composing table" label="{confirm}" kind="enter" role="confirm" text-size="16" text-style="bold" face="keep" sound="return" send="sym:Return" shortcut="return" width="1.48">
       <menu>
+        <item label="Newline" icon="enter" do="newline"/>
         <item label="Emoji" icon="emoji" do="picker:"/>
       </menu>
     </key>

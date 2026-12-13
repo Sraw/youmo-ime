@@ -32,4 +32,16 @@ enum KeyPopups {
         if commit.hasPrefix("keypad:") { return .key(commit) }
         return commit == "key" && text.count == 1 ? .key(text) : .text(text)
     }
+
+    /// A key's `<menu>` as the popup lists it, Android's names: Return's 换行 and 表情. An action done nowhere here is left out.
+    static func menu(_ actions: [String]) -> (items: [String], commits: [String]) {
+        let known = actions.compactMap { a -> (String, String)? in
+            switch a {
+            case "newline": return ("换行", "command:newline")
+            case "picker:": return ("表情", "command:emoji")
+            default: return nil
+            }
+        }
+        return (known.map(\.0), known.map(\.1))
+    }
 }

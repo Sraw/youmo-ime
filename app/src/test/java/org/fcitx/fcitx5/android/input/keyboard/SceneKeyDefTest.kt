@@ -181,7 +181,7 @@ class SceneKeyDefTest {
         val enter = k.getValue("enter")
         assertEquals(org.fcitx.fcitx5.android.scene.theme.SoundKey.ENTER, enter.sound)
         val menu = enter.popup.orEmpty().filterIsInstance<KeyDef.Popup.Menu>().single()
-        assertEquals(listOf(KeyAction.PickerSwitchAction()), menu.items.map { it.action })
+        assertEquals(listOf(KeyAction.NewlineAction, KeyAction.PickerSwitchAction()), menu.items.map { it.action })
         assertEquals(KeyAction.HostKeyAction("'"), k.getValue("apostrophe").behaviors.filterIsInstance<KeyDef.Behavior.Press>().single().action)
     }
 

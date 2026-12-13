@@ -123,9 +123,11 @@ class NumberSceneGesturesTest {
                 val finger = h.finger(enter, h.at(enter))
                 h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
                 val menu = h.shownIcons() - before
-                assertEquals("$pad", listOf("Emoji"), menu.map { it.text })
-                val to = menu.single().box
-                for (i in 1..4) finger.move(KeyboardHarness.Touch(to.exactCenterX() - enter.bounds.left, (to.exactCenterY() - enter.bounds.top) * i / 4, 16L * i))
+                assertEquals("$pad", listOf("Emoji", "Newline"), menu.map { it.text })
+                val to = menu.single { it.text == "Emoji" }.box
+                // past 换行, under the finger, to 表情 at its side
+                val fromX = enter.bounds.exactCenterX()
+                for (i in 1..8) finger.move(KeyboardHarness.Touch(fromX + (to.exactCenterX() - fromX) * i / 8 - enter.bounds.left, (to.exactCenterY() - enter.bounds.top) * i / 8, 16L * i))
                 finger.up(KeyboardHarness.Touch(to.exactCenterX() - enter.bounds.left, to.exactCenterY() - enter.bounds.top))
                 h.idle()
                 assertTrue("$pad", KeyboardHarness.find<PickerLayout>(h.inputView)?.isShown == true)

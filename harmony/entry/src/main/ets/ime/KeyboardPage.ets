@@ -21,7 +21,7 @@ import { ColumnMenu, ColumnMenuView, runColumnMenu } from './ScrollMenu';
 import { ThemeSounds } from './ThemeSounds';
 import { KEY_EFFECTS, KeyEffectsLayer } from './KeyEffects';
 import { KEY_MOTION, Moved } from './KeyPressMotion';
-import { bubbles } from './KeyPopups';
+import { bubbles, keyMenu } from './KeyPopups';
 import { Box, Built, KeyNode, Lacking, PictureOp, PopupAnswer, Scene, askPopup, buildScene } from './scene/SceneBytes';
 import { FAMILY, IconData, NoAssets, ScenePainter, css, font, measured } from './scene/ScenePainter';
 import { ThemeFiles } from './scene/ThemeFiles';
@@ -1208,7 +1208,7 @@ struct KeyboardPage {
     k.first = this.firstOf(key) !== undefined;
     k.picks = this.listOf(key) !== undefined;
     k.long = send === 'lang' || HELD_RUNS.includes(functionLongPress(key.id)) || this.rootsOf(key) !== undefined ||
-      k.picks || send === 'sym:space' && VOICE.spaceTalks();
+      k.picks || send === 'sym:space' && VOICE.spaceTalks() || key.menu.length > 0;
     k.bubble = this.bubbleText(key) !== undefined;
     k.letters = this.lettersOf(key);
     k.writes = this.writesOn(key);
@@ -1479,6 +1479,9 @@ struct KeyboardPage {
       Typing.quickPhrase();
     } else if (name === 'emoji') {
       this.openPanel('Emoji');
+    } else if (name === 'newline') {
+      // what is typed goes in first; a field of one line takes no line break
+      Typing.text('\n');
     } else if (name === 'hide_keyboard') {
       Typing.hideKeyboard();
     } else if (name === 'voice') {
@@ -1586,6 +1589,12 @@ struct KeyboardPage {
     const list = this.listOf(key);
     if (list !== undefined) {
       this.openPopup(at, key, list);
+      return;
+    }
+    const menu = keyMenu(key.menu);
+    if (menu.items.length > 0) {
+      const l: KeyList = { name: key.id, items: menu.items, commits: menu.commits, row: 0, first: -1, focus: 0 };
+      this.openPopup(at, key, l, 0, []);
     }
   }
 

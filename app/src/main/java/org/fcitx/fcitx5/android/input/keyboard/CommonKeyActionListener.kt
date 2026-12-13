@@ -13,7 +13,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.KeyStates
+import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -44,6 +47,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyAction.HostKeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.GlideAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.LangSwitchAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.MoveSelectionAction
+import org.fcitx.fcitx5.android.input.keyboard.KeyAction.NewlineAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.PickerSwitchAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.QuickPhraseAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.ShortcutAction
@@ -232,6 +236,12 @@ class CommonKeyActionListener :
                 // a hold stops once what is typed now is deleted (BackspaceHold)
                 is BackspaceDownAction -> service.postFcitxJob { action.hold.press(composingCached) }
                 is CommitAction -> service.commitOverEngine(action.text, action.replacing, voice = action.voice, typed = true)
+                // a line break as text runs no chat's Send; a field of one line gets Return's own
+                is NewlineAction -> if (service.newlineCommits()) {
+                    service.commitOverEngine("\n", typed = true)
+                } else {
+                    listener.onKeyAction(SymAction(KeySym(FcitxKeyMapping.FcitxKey_Return), KeyStates.Virtual), source)
+                }
                 // the engine sends the key that commits its word, carrying the glide, itself (HostApi.offerGlide)
                 is GlideAction -> service.postFcitxJob { offerGlide(action.glide) }
                 // on the main thread where the field's editor is

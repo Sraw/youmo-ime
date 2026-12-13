@@ -278,6 +278,8 @@ export class KeyNode {
   shortcut: string | undefined = undefined;
   popupFrom: string | undefined = undefined;
   popupItems: string[] = [];
+  // its layout's `<menu>` items' actions (Return's `newline`, `picker:`)
+  menu: string[] = [];
   // a key of several letters': theirs
   letters: string = '';
   // how each way the user set is drawn (up true): 'set', 'short:<its shorter text>', 'sign' or 'dropped'
@@ -637,7 +639,7 @@ export class SceneBytes {
     for (let i = 0; i < menu; i++) {
       this.str();
       this.optStr();
-      this.str();
+      k.menu.push(this.str());
     }
     k.sound = this.str();
     k.shortcut = this.optStr();

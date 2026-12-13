@@ -93,6 +93,12 @@ pub fn on_return(traits: &EditorTraits) -> ReturnAction {
     }
 }
 
+/// Long-press Return's 换行: a line break committed as text where the field takes lines, so a chat's Send is not run;
+/// elsewhere (a single line, a terminal) [on_return]'s, as tapping Return.
+pub fn newline_commits(traits: &EditorTraits) -> bool {
+    traits.is_multi_line && !traits.is_raw_key_input
+}
+
 /// An arrow moves a collapsed cursor one code point, never splitting a surrogate pair; on a selection it collapses to
 /// that side. Where the text tells nothing the move is one unit. -1 or past the end is ignored by the editor.
 pub fn on_arrow(
@@ -141,5 +147,19 @@ impl ContextReads {
 
     pub fn forget(&mut self) {
         self.asked = self.asked.wrapping_add(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn newline_is_text_only_where_the_field_takes_lines() {
+        let chat = EditorTraits { is_multi_line: true, ime_action: Some(4), ..Default::default() };
+        assert!(newline_commits(&chat));
+        assert_eq!(on_return(&chat), ReturnAction::PerformEditorAction(4));
+        assert!(!newline_commits(&EditorTraits { ime_action: Some(3), ..Default::default() }));
+        assert!(!newline_commits(&EditorTraits { is_multi_line: true, is_raw_key_input: true, ..Default::default() }));
     }
 }

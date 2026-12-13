@@ -4,6 +4,7 @@ import { Offered, WordOffers } from '../main/ets/ime/WordOffers';
 import { acts, clockOf, extraKey, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
 import { ENGLISH, PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
 import { Timers } from '../main/ets/ime/Touches';
+import { keyMenu } from '../main/ets/ime/KeyPopups';
 
 class HandTimers implements Timers {
   private next: number = 1;
@@ -165,6 +166,13 @@ export default function keysTest() {
       expect(returnFace('search', true).icon).assertEqual('enter');
       expect(returnFace('enter', false).icon).assertEqual('enter');
       expect(returnFace('whatever', false).label).assertEqual('回车');
+    });
+  });
+  describe('keyMenu', () => {
+    it('returns_menu_is_newline_under_the_finger_then_emoji', 0, () => {
+      const menu = keyMenu(['newline', 'picker:', 'lookup']);
+      expect(menu.items.join(',')).assertEqual('换行,表情');
+      expect(menu.commits.join(',')).assertEqual('command:newline,command:emoji');
     });
   });
 }
