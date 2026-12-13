@@ -49,6 +49,6 @@ class SpaceLongPressNextImTest {
         val shown = ShadowDialog.getLatestDialog()
         assertTrue("a dialog shown", shown != null && shown !== before && shown.isShowing)
         assertEquals(h.service.getString(R.string.add_more_input_methods), shown.findViewById<TextView>(android.R.id.message)?.text?.toString())
-        assertEquals(h.api.calls.toString(), 0, h.api.calls.count { it.startsWith("enumerateIme") })
+        assertEquals(h.api.calls.toString(), 0, h.api.calls.count { it.startsWith("enumerateIme") || it.startsWith("switchIme") })
     }
 }

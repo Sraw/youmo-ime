@@ -3,9 +3,17 @@ import SwiftUI
 /// 输入法: the input methods the keyboard's switch key goes round, in order, and each one's settings.
 struct InputMethodsView: View {
     @State private var list = InputMethod.list(Shared.settings?.string(forKey: InputMethod.listKey))
+    @State private var quick = Shared.settings?.object(forKey: InputMethod.quickSwitchKey) as? Bool ?? true
 
     var body: some View {
         List {
+            Section {
+                Toggle("在常用的两个之间切换", isOn: $quick)
+                    .accessibilityIdentifier(InputMethod.quickSwitchKey)
+                    .changed(quick) { Shared.settings?.set($0, forKey: InputMethod.quickSwitchKey) }
+            } footer: {
+                Text("隔一会儿再按切换键，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。")
+            }
             Section {
                 ForEach(list, id: \.self) { im in
                     NavigationLink(InputMethod.name(im)) {
@@ -22,7 +30,14 @@ struct InputMethodsView: View {
             if !InputMethod.addable(list).isEmpty {
                 Section("添加") {
                     ForEach(InputMethod.addable(list), id: \.self) { im in
-                        Button(InputMethod.name(im)) { save { $0.append(im) } }
+                        Button { save { $0.append(im) } } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(InputMethod.name(im))
+                                if let about = InputMethod.abouts[im] {
+                                    Text(about).font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
                             .accessibilityIdentifier("method-add-\(im)")
                     }
                 }

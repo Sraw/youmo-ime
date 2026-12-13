@@ -72,4 +72,45 @@ impl InputMethodMenu {
         let current = cell(current);
         Self { methods, start, current }
     }
+
+    /// The finger on `to`, where 🌐 goes now ([crate::quick_switch]) when that is not the list's next; one left out of a
+    /// full row takes the last method cell, the current one kept.
+    pub fn toward(mut self, to: Option<&str>) -> Self {
+        let Some(to) = to else { return self };
+        let at = match self.methods.iter().position(|m| m == to) {
+            Some(at) => at,
+            None => {
+                let Some(last) = (0..self.methods.len()).rev().find(|&i| Some(i) != self.current) else { return self };
+                self.methods[last] = to.into();
+                last
+            }
+        };
+        self.start = at;
+        self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn list(names: &[&str]) -> Vec<String> {
+        names.iter().map(|n| n.to_string()).collect()
+    }
+
+    #[test]
+    fn toward_moves_the_finger_to_where_the_globe_goes() {
+        let all = list(&["pinyin", "english", "wubi"]);
+        let menu = InputMethodMenu::of(&all, "pinyin", 4).toward(Some("wubi"));
+        assert_eq!((menu.methods, menu.start, menu.current), (all.clone(), 2, Some(0)));
+        assert_eq!(InputMethodMenu::of(&all, "pinyin", 4).toward(None), InputMethodMenu::of(&all, "pinyin", 4));
+    }
+
+    #[test]
+    fn toward_one_left_out_takes_the_last_cell() {
+        let all = list(&["pinyin", "english", "wubi", "stroke", "cangjie"]);
+        let menu = InputMethodMenu::of(&all, "pinyin", 4).toward(Some("cangjie"));
+        assert_eq!(menu.methods, list(&["pinyin", "english", "cangjie"]));
+        assert_eq!((menu.start, menu.current), (2, Some(0)));
+    }
 }

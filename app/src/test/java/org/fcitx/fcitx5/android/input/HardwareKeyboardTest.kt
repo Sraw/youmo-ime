@@ -26,7 +26,10 @@ class HardwareKeyboardTest {
     private val posted = mutableListOf<suspend HostApi.() -> Unit>()
     private var textField = true
     private var shortcutsOn = true
-    private val keyboard = HardwareKeyboard({ posted += it }, { textField }, { shortcutsOn })
+    private var now = 0L
+    private var quick = false
+    private val quickSwitch = InputMethodQuickSwitch("", { quick }, {}, { now })
+    private val keyboard = HardwareKeyboard({ posted += it }, { textField }, { shortcutsOn }, quickSwitch)
 
     private val current get() = api.inputMethodEntryCached.uniqueName
 
@@ -156,6 +159,20 @@ class HardwareKeyboardTest {
         assertFalse(ctrlShift(0))
         runPosted()
         assertEquals(InputMethodCatalog.WUBI, current)
+    }
+
+    @Test
+    fun ctrlShiftAfterAPauseGoesBackToTheOneUsedBefore() {
+        quick = true
+        quickSwitch.changed(InputMethodCatalog.ENGLISH)
+        quickSwitch.changed(InputMethodCatalog.PINYIN)
+        assertFalse(ctrlShift(0))
+        runPosted()
+        assertEquals(InputMethodCatalog.ENGLISH, current)
+        now = 500
+        ctrlShift(500)
+        runPosted()
+        assertEquals("pressed again soon: on down the list", InputMethodCatalog.PINYIN, current)
     }
 
     private companion object {

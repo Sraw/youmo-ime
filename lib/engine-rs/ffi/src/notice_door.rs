@@ -47,7 +47,9 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         }
         _ => {
             let (current, fit) = (i.text(), i.number());
-            let menu = InputMethodMenu::of(&i.many(In::text), &current, usize::try_from(fit).unwrap_or(0));
+            let enabled = i.many(In::text);
+            let menu =
+                InputMethodMenu::of(&enabled, &current, usize::try_from(fit).unwrap_or(0)).toward(i.maybe().as_deref());
             let o = o.number(menu.start as i32).number(menu.current.map_or(-1, |c| c as i32));
             o.all(&menu.methods, |o, m| o.text(m))
         }

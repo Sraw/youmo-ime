@@ -341,7 +341,7 @@ class HardwareKeyUatTest {
         }
         // fcitx passes what it does not take on to the app (forwarded keys)
         assertEquals(InputMethodCatalog.PINYIN, h.current)
-        assertFalse(h.api.calls.toString(), h.api.calls.any { it.startsWith("activateIme") || it.startsWith("enumerateIme") })
+        assertFalse(h.api.calls.toString(), h.api.calls.any { it.startsWith("activateIme") || it.startsWith("enumerateIme") || it.startsWith("switchIme") })
     }
 
     @Test

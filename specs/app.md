@@ -353,8 +353,13 @@ that is off the view), 粘贴 across from the key, not under the finger (the use
 picked by how far the finger moves (`PopupFocus`), a notice shown put away or, a failure, hidden till the menu goes (`onMenuShown`, `onMenuGone`,
 `UndoChip.covered`/`uncovered`). 选输入法 (`KeyCommand.ChooseInputMethod`) opens the same fixed row
 (`PopupComponent.showFixedMenu`), its cells `InputMethodMenu`'s: the enabled list read from
-`HostApi.enabledImeCached` (no time to ask the host at the threshold), the current one disabled, the
-globe's next under the finger. 滑选 (`KeyCommand.SwipeSelect`) reached there takes the touch
+`HostApi.enabledImeCached` (no time to ask the host at the threshold), the current one disabled, where
+the globe would go under the finger (`InputMethodMenu.toward`). Where the globe goes (🌐, a swipe's 切输入法, 长按空格
+轮换, Ctrl+Shift) is `InputMethodQuickSwitch`'s, one per process (`shared`), over the board crate's `quick_switch`
+(`RustQuickSwitch`, KeyPolicyDoor op 29): pressed after 1.5 s it goes back to the one used before (Alt+Tab), within
+it down the list; told every change by `HostEvent.InputMethodChanged`, the one before kept in
+`last_other_input_method` (local, not backed up). iOS and HarmonyOS reach the same through typist's
+`InputMethods::switch_quick`. 滑选 (`KeyCommand.SwipeSelect`) reached there takes the touch
 instead: its sideways steps (`SwipeSteps`, the same counting and the same 10 dp threshold the
 backspace's selection gets from `KeyGestureRecognizer`) go to `CommonKeyActionListener`'s
 `SwipeSelection` (the board crate's, through `RustSwipeSelection`; ime-core's its oracle), which begins after what is typed is committed (`afterPendingInput`) and

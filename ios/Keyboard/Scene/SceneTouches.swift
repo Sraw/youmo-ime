@@ -312,7 +312,7 @@ final class SceneTouches {
 
     private func methodsMenu(_ n: UInt32, _ k: KeyNode, _ down: Bool) {
         let menu = methodMenu(enabled: Typing.shared.enabled, current: Typing.shared.im,
-                              fit: UInt32(max(0, view.bounds.width / Self.methodCell)))
+                              fit: UInt32(max(0, view.bounds.width / Self.methodCell)), toward: Typing.shared.quickTarget())
         let list = KeyList(name: k.id, items: menu.methods.map(InputMethod.name) + ["更多…"],
                            commits: menu.methods.map { "method:" + $0 } + ["command:choose_input_method"], row: 0, first: -1,
                            focus: 0)

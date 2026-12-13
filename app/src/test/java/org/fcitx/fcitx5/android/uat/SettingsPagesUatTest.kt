@@ -59,7 +59,8 @@ class SettingsPagesUatTest : SettingsPageUat() {
         KeyboardHarness.all(activity.window.decorView).filterIsInstance<FloatingActionButton>().single().performClick()
         idle()
         val list = dialog().listView
-        val items = (0 until list.adapter.count).map { list.adapter.getItem(it).toString() }
+        // each a name over a line saying what it is
+        val items = (0 until list.adapter.count).map { list.adapter.getItem(it).toString().substringBefore('\n') }
         assertEquals(7, items.size)
         assertEquals("Wubi", items.first())
         assertEquals(activity.getString(R.string.im_stroke), items.last())

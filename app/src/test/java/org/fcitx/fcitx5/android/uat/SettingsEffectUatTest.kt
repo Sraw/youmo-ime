@@ -183,7 +183,7 @@ class SettingsEffectUatTest {
         h.press(space())
         h.after(1000)
         h.release()
-        assertTrue(h.api.calls.toString(), "enumerateIme(true)" in h.api.calls)
+        assertTrue(h.api.calls.toString(), "switchIme(${KeyboardHarness.ENGLISH.uniqueName})" in h.api.calls)
     }
 
     @Test

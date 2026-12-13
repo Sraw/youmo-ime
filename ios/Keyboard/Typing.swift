@@ -94,6 +94,9 @@ final class Typing {
     private var told: KeyboardSettings?
     /// The user's input methods and the one typed with, kept from one field and engine to the next.
     private let methods = InputMethods()
+    // the one before the current as the settings have it: read at the first field, then written as it changes
+    private var previousKept: String?
+    static let lastOtherKey = "last_other_input_method"
     /// Pinyin by the nine keys: told to each engine opened.
     private(set) var nine = false
     /// A password shown as typed: English, whatever is typed with elsewhere, until another is chosen there.
@@ -187,6 +190,11 @@ final class Typing {
     func startField(password: Bool, wordHints: Bool) {
         scheme = EngineOptions.set([EngineOptions.scheme], in: Shared.settings)[EngineOptions.scheme] ?? ""
         methods.setListed(list: Shared.inputMethods)
+        if previousKept == nil {
+            let kept = Shared.settings?.string(forKey: Self.lastOtherKey) ?? ""
+            previousKept = kept
+            methods.restorePrevious(previous: kept)
+        }
         nine = UserLayouts.shared.nine
         self.password = password
         self.wordHints = wordHints
@@ -227,12 +235,31 @@ final class Typing {
             // English there is the one after which the list goes on, if it is in it
             guard english else { return true }
         }
-        return methods.switchNext()
+        let moved = methods.switchQuick(nowMs: Self.nowMs, quick: quickOn)
+        keepPrevious()
+        return moved
+    }
+
+    /// Where 🌐 would go now: 选输入法 puts the finger there.
+    func quickTarget() -> String? {
+        methods.quickTarget(nowMs: Self.nowMs, quick: quickOn)
     }
 
     func choose(_ im: String) {
         password = false
         methods.choose(name: im)
+        keepPrevious()
+    }
+
+    private var quickOn: Bool { Shared.settings?.object(forKey: InputMethod.quickSwitchKey) as? Bool ?? true }
+
+    private static var nowMs: Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
+
+    private func keepPrevious() {
+        let now = methods.previous() ?? ""
+        guard previousKept != nil, now != previousKept else { return }
+        previousKept = now
+        Shared.settings?.set(now, forKey: Self.lastOtherKey)
     }
 
     /// What the table's keyboard shows; nil for an input method that is none.

@@ -13,6 +13,8 @@ import { PANEL_ROOM } from './PanelRoom';
 import { STYLE } from './KeyboardStyle';
 import { Typing } from './Typing';
 
+// hardware_door.rs's Next (Ctrl+Shift); 1 is Toggle
+const NEXT_ACTION = 2;
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 // HardwareKeys' bits
@@ -156,7 +158,12 @@ export class Hardware {
     if (to === null) {
       return;
     }
-    Typing.chooseMethod(to);
+    // Ctrl+Shift as 🌐: after a pause back to the one used before
+    if (action === NEXT_ACTION) {
+      Typing.nextMethod();
+    } else {
+      Typing.chooseMethod(to);
+    }
     this.noteIm();
     if (this.shown.on) {
       this.shown.said = nameOf(Typing.shown.im);

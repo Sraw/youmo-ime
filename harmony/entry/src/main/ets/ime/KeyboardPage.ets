@@ -1301,7 +1301,8 @@ struct KeyboardPage {
     let start = EDIT_MENU.length - 1;
     let disabled = act.disabled ?? [];
     if (act.text === 'choose_input_method') {
-      const menu = methodMenu(Typing.enabledMethods(), this.shown.im, Math.floor(this.pxWidth / this.px(METHOD_CELL_DP)));
+      const menu = methodMenu(Typing.enabledMethods(), this.shown.im, Math.floor(this.pxWidth / this.px(METHOD_CELL_DP)),
+        Typing.quickTarget());
       items = menu.methods.map((im: string) => nameOf(im)).concat([MORE_METHODS]);
       commits = menu.methods.map((im: string) => `method:${im}`).concat(['command:choose_input_method']);
       start = menu.start;

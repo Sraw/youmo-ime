@@ -239,7 +239,7 @@ class PanelKeysUatTest {
             return h.api.calls.toList()
         }
         val letters = held(InputType.TYPE_CLASS_TEXT)
-        assertTrue(letters.toString(), "enumerateIme(true)" in letters)
+        assertTrue(letters.toString(), "switchIme(${KeyboardHarness.ENGLISH.uniqueName})" in letters)
         assertEquals(letters, held(InputType.TYPE_CLASS_NUMBER))
     }
 

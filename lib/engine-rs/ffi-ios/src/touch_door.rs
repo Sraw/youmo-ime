@@ -421,10 +421,10 @@ pub struct MethodMenu {
     pub current: Option<i32>,
 }
 
-/// Of the [enabled] input methods, at most [fit] cells with 更多….
+/// Of the [enabled] input methods, at most [fit] cells with 更多…, the finger on [toward] (where 🌐 goes now).
 #[uniffi::export]
-pub fn method_menu(enabled: Vec<String>, current: String, fit: u32) -> MethodMenu {
-    let menu = finger_menu::InputMethodMenu::of(&enabled, &current, fit as usize);
+pub fn method_menu(enabled: Vec<String>, current: String, fit: u32, toward: Option<String>) -> MethodMenu {
+    let menu = finger_menu::InputMethodMenu::of(&enabled, &current, fit as usize).toward(toward.as_deref());
     MethodMenu { methods: menu.methods, start: menu.start as u32, current: menu.current.map(|c| c as i32) }
 }
 

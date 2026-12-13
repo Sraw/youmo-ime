@@ -45,4 +45,19 @@ object InputMethodNames {
         names[uniqueName]?.let(res::getString) ?: fallback
 
     fun of(context: Context, entry: InputMethodEntry) = of(context, entry.uniqueName, entry.displayName)
+
+    private val abouts = mapOf(
+        InputMethodCatalog.PINYIN to R.string.im_pinyin_about,
+        InputMethodCatalog.ENGLISH to R.string.im_english_about,
+        InputMethodCatalog.SHUANGPIN to R.string.im_shuangpin_about,
+        InputMethodCatalog.WUBI to R.string.im_wubi_about,
+        InputMethodCatalog.WUBI_PINYIN to R.string.im_wubipinyin_about,
+        InputMethodCatalog.CANGJIE to R.string.im_cangjie_about,
+        InputMethodCatalog.ZIRANMA to R.string.im_ziranma_about,
+        InputMethodCatalog.ERBI to R.string.im_erbi_about,
+        InputMethodCatalog.STROKE to R.string.im_stroke_about,
+    )
+
+    /** What it is, a line for the 添加 dialog; null for one of fcitx's own. */
+    fun about(context: Context, uniqueName: String): String? = abouts[uniqueName]?.let(context::getString)
 }

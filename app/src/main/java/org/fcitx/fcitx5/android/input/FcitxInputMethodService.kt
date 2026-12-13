@@ -185,10 +185,14 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
 
+    /** Where 🌐 and the other ways to the next input method go. */
+    val quickSwitch get() = InputMethodQuickSwitch.shared
+
     private val hardwareKeyboard = HardwareKeyboard(
         post = { postFcitxJob(it) },
         inTextField = { currentInputEditorInfo?.isTypeNull() == false },
         shortcutsOn = { switchShortcuts },
+        quickSwitch = quickSwitch,
     )
 
     // true from onStartInputView to onFinishInputView: a touch keyboard brought back meanwhile is started here
@@ -720,6 +724,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             is HostEvent.InputMethodChanged -> {
                 val im = event.im
                 hardwareKeyboard.inputMethodChanged(im)
+                quickSwitch.changed(im)
                 // the new session knows nothing of the field: told after fcitx's reset of it (Policy.inputMethodChanged). Not when
                 // the same one is refocused (screen turn)
                 if (fieldPolicy.inputMethodChanged(im)) {

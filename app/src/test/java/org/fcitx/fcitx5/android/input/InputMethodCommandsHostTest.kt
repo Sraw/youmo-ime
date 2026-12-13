@@ -128,8 +128,11 @@ class InputMethodCommandsHostTest {
         assertEquals(byGlobe, h.field.text.toString() to host.preedit)
     }
 
-    private fun chooseOnQ() =
+    // the list's order: where the menu starts with the quick switch on is theFingerStartsWhereTheGlobeWouldGo's
+    private fun chooseOnQ(quick: Boolean = false) {
         prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("full/q", up = true, SwipeSlot.Command(KeyCommand.ChooseInputMethod)).serialize())
+        prefs.set(AppPrefs.getInstance().internal.quickSwitchInputMethods, quick)
+    }
 
     private fun menuHeld(): KeyboardHarness.Finger {
         val q = h.key("q")
@@ -243,6 +246,7 @@ class InputMethodCommandsHostTest {
     @Uat("KB-115")
     fun aMenuOpenedByASwipeDownCancelsBackUpOnTheKeyNotGoingOnDown() {
         prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("full/q", up = false, SwipeSlot.Command(KeyCommand.ChooseInputMethod)).serialize())
+        prefs.set(AppPrefs.getInstance().internal.quickSwitchInputMethods, false)
         start()
         enable(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH)
         val q = h.key("q")
@@ -314,5 +318,21 @@ class InputMethodCommandsHostTest {
         finger.up(h.at(h.key("q"), dy = -60f))
         h.idle()
         assertEquals(InputMethodCatalog.PINYIN, im)
+    }
+
+    // with the quick switch on (the default) a pick is the one used before 🌐 goes back to, and the menu starts there
+    @Test
+    @Uat("KB-114")
+    fun theFingerStartsWhereTheGlobeWouldGo() {
+        chooseOnQ()
+        start()
+        enable(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH)
+        menuHeld().up(h.at(h.key("q"), dy = -60f))
+        host.until("on 双拼") { im == InputMethodCatalog.SHUANGPIN }
+        prefs.set(AppPrefs.getInstance().internal.quickSwitchInputMethods, true)
+        val finger = menuHeld()
+        assertEquals(name(InputMethodCatalog.PINYIN), focused())
+        finger.up(h.at(h.key("q"), dy = -60f))
+        host.until("back on pinyin") { im == InputMethodCatalog.PINYIN }
     }
 }

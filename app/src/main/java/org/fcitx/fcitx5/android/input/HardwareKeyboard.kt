@@ -19,20 +19,23 @@ class HardwareKeyboard(
     private val post: (suspend HostApi.() -> Unit) -> Unit,
     private val inTextField: () -> Boolean,
     private val shortcutsOn: () -> Boolean,
+    private val quickSwitch: InputMethodQuickSwitch,
 ) {
 
     private val keys = RustHardwareKeys(object : HardwareKeys.Port {
         override val shortcutsOn get() = this@HardwareKeyboard.shortcutsOn()
         override val inTextField get() = this@HardwareKeyboard.inTextField()
-        override fun post(job: suspend HardwareKeys.Host.() -> Unit) = this@HardwareKeyboard.post { Host(this).job() }
+        override fun post(job: suspend HardwareKeys.Host.() -> Unit) = this@HardwareKeyboard.post { Host(this, quickSwitch).job() }
     })
 
-    private class Host(private val api: HostApi) : HardwareKeys.Host {
+    private class Host(private val api: HostApi, private val quickSwitch: InputMethodQuickSwitch) : HardwareKeys.Host {
         override val current get() = api.inputMethodEntryCached.uniqueName
         override suspend fun enabled() = api.enabledIme().map { it.uniqueName }
         override suspend fun activate(to: String, from: String, shortcut: HardwareShortcuts.Action) {
-            Timber.d("hardware keyboard $shortcut: $from -> $to")
-            api.activateIme(to)
+            // Ctrl+Shift as 🌐: after a pause back to the one used before
+            val target = if (shortcut == HardwareShortcuts.Action.NEXT) quickSwitch.press(from, enabled()) ?: to else to
+            Timber.d("hardware keyboard $shortcut: $from -> $target")
+            api.activateIme(target)
         }
     }
 

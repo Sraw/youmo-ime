@@ -84,9 +84,9 @@ class RustKeyboardSizes(private val sizes: KeyboardSizes) {
 /** 选输入法's cells by the board crate's `finger_menu`, as ime-core's [InputMethodMenu]: the methods shown (更多… after them), where the finger starts, the current one's place. */
 class RustInputMethodMenu private constructor(val methods: List<String>, val start: Int, val current: Int?) {
     companion object {
-        /** [InputMethodMenu.of]; 更多… alone where the library did not load. */
-        fun of(enabled: List<String>, current: String, fit: Int): RustInputMethodMenu = KeyPolicyDoor.ask(64) {
-            text(current).number(fit).texts(enabled)
+        /** [InputMethodMenu.of], the finger on [toward] (where 🌐 goes now); 更多… alone where the library did not load. */
+        fun of(enabled: List<String>, current: String, fit: Int, toward: String? = null): RustInputMethodMenu = KeyPolicyDoor.ask(64) {
+            text(current).number(fit).texts(enabled).text(toward)
         }?.run {
             val start = number()
             val at = number().takeIf { it >= 0 }
