@@ -40,6 +40,7 @@ class EngineBackedHostApi(
     override suspend fun logProbs(texts: List<String>) = engines.logProbs(texts)
     override suspend fun voiceHomophones(words: List<UserWord>) = engines.voiceHomophones(words)
     override suspend fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>) = engines.voicePick(homophones, text, before, blocked)
+    override suspend fun voiceSet(homophones: VoiceHomophones) = (engines as? org.fcitx.fcitx5.android.engine.rs.RustEngines)?.voiceSet(homophones)
     override suspend fun voiceStretches(texts: List<String>) = engines.voiceStretches(texts)
     override suspend fun addUserWord(text: String, pinyin: String) = engines.addWord(text, pinyin)
     override suspend fun voiceSaid(text: String, before: String?, hinted: Boolean) = engines.voiceSaid(text, before, hinted)

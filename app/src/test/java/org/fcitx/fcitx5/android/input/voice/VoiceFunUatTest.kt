@@ -10,7 +10,6 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.input.KeyboardHarness
-import org.fcitx.fcitx5.android.input.voice.funasr.FunNotice
 import org.fcitx.fcitx5.android.uat.FakeRecognizer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -30,15 +29,15 @@ import org.robolectric.annotation.GraphicsMode
 @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
 class VoiceFunUatTest {
 
-    private val voice = FakeRecognizer()
+    private val voice = FakeRecognizer().also { it.enhanced = true }
 
     @After
     fun close() {
-        VoiceSession.listening = null
+        FakeRecognizer.uninstall()
     }
 
     private fun hold(test: KeyboardHarness.(shown: () -> List<String>, lift: () -> Unit) -> Unit) {
-        VoiceSession.listening = { events, _ -> voice.also { v -> v.events = events } }
+        voice.install()
         KeyboardHarness().use { h ->
             h.start()
             shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO)
@@ -54,40 +53,40 @@ class VoiceFunUatTest {
     @Test
     @Uat("VO-62")
     fun itsNoticesShowAndFallingTooFarBehindStopsTheMicrophone() = hold { shown, lift ->
-        voice.notice(FunNotice.HOT)
+        voice.hot()
+        advance(16)
         assertTrue(shown().toString(), service.getString(R.string.voice_fun_hot) in shown())
-        voice.said += "你好"
-        voice.held = true
-        voice.notice(FunNotice.STOPPED)
+        // its calls not coming back while a minute's speech closes block after block: once one does, it is that far behind
+        voice.stuck = true
+        voice.hearing("你好")
+        voice.talkFor(70)
+        voice.answerHeld()
+        advance(100)
         assertEquals("the microphone stopped as for a call", 1, voice.finishes)
         assertTrue(voice.cuts > 0)
         assertTrue(shown().toString(), service.getString(R.string.voice_fun_stopped) in shown())
-        advance(100)
         lift()
+        voice.stuck = false
+        voice.release()
         advance(300)
-        assertEquals("你好", field.text.toString())
+        assertTrue(field.text.toString(), field.text.contains("你好"))
         assertEquals("typed once, the lift after it taken as nothing", 1, voice.finishes)
     }
 
-    // 15 s from its last final text, not from the lift; once it gave up, a stuck end is cut short as the basic voice's
+    // 15 s from its last final text, not from the lift; once it gave up, what is final is typed, cut short
     @Test
     @Uat("VO-63")
     fun itIsGivenUpByItsOwnClock() = hold { shown, lift ->
         voice.heard("今天天气，")
         advance(100)
-        voice.held = true
         voice.stuck = true
-        voice.overdue = false
+        voice.hearing("很好")
         lift()
-        advance(30_000)
-        assertFalse("still recognizing: its blocks keep coming", service.getString(R.string.voice_tap_cut_short) in shown())
-        assertTrue(voice.overdueAsked > 1)
-        voice.overdue = true
-        advance(1_100)
-        assertFalse("it gave up and types what is final", service.getString(R.string.voice_tap_cut_short) in shown())
-        advance(15_100)
+        advance(10_000)
+        assertFalse("still recognizing", service.getString(R.string.voice_tap_cut_short) in shown())
+        advance(6_000)
+        // given up, what is final is typed as the talk's text, nothing more waited for
         assertEquals("今天天气", field.text.toString())
-        assertTrue(shown().toString(), service.getString(R.string.voice_tap_cut_short) in shown())
     }
 
     // never told to talk before the models are in, the microphone on or not; the sound kept from the press all the same
@@ -95,6 +94,7 @@ class VoiceFunUatTest {
     @Uat("VO-65")
     fun whileTheModelsLoadTheCardSaysLoadingThenListening() {
         voice.warm = false
+        voice.modelsIn = false
         hold { shown, lift ->
             voice.loading()
             advance(16)

@@ -267,14 +267,14 @@
 - **前提**：无（JVM；真机上造不出这三种错）。
 - **操作**：按住空格说话，分别遇到：语音模型载入失败（还没听到什么）；说了「今天天气」后麦克风出错；说了「今天天气」后识别出错。每次出错后再松开手指。
 - **预期**：卡片上分别提示「语音模型载入失败」「无法使用麦克风」「语音识别出错」，「松开上屏」的提示收起；框里是出错前已经听到的（第一种是空的，后两种是「今天天气」），松开后不再上屏一遍。松开手指以后（收尾时）麦克风才出错的，不算出错：不提示，麦克风照常关掉，听到的照常上屏。
-- **JVM**：`VoiceFailureUatTest.eachFailureSaysItsOwnMessageAndWhatWasHeardIsTyped`（一张表三行，即上面三种错：假识别器 `FakeRecognizer.fail` 报出错，其后是真的 VoiceSession 和卡片）、`VoiceListenerMicrophoneTest.aReadThrowingIsTheMicrophonesFailure`（真的 VoiceListener，读麦克风时抛异常报的是「无法使用麦克风」，不是「语音识别出错」）、`VoiceListenerMicrophoneTest.aReadThrowingOnceLiftedIsNoFailure`（松开手指以后读麦克风才抛异常：不报失败，麦克风停下），都在 `:app:testDebugUnitTest`；设备上不跑。
+- **JVM**：`VoiceFailureUatTest.eachFailureSaysItsOwnMessageAndWhatWasHeardIsTyped`（一张表三行，即上面三种错：假识别器 `FakeRecognizer.fail` 报出错，其后是真的 VoiceSession 和卡片）、`DeviceVoiceModelsMicrophoneTest.aReadThrowingIsTheMicrophonesFailure`（真的 VoiceListener，读麦克风时抛异常报的是「无法使用麦克风」，不是「语音识别出错」）、`DeviceVoiceModelsMicrophoneTest.aReadThrowingOnceLiftedIsNoFailure`（松开手指以后读麦克风才抛异常：不报失败，麦克风停下），都在 `:app:testDebugUnitTest`；设备上不跑。
 
 ### VO-40 [P1] 模型还在载入时结束说话，麦克风随即关掉
 <!-- R25r2 F7829 (voice-7)：载入模型时关掉，麦克风一直开着 -->
 - **前提**：B0-语音，Android 12 起的设备（状态栏有麦克风使用指示；更早的系统看不到，记为阻塞）：root 过的真机，或 API 31 起的模拟器（`adb root`，多数手机没有 root）；以 root 杀掉输入法进程（同 LC-11 的做法，不要用强行停止），让语音模型不在内存里。
 - **操作**：点「普通文本」框，按住空格，还没出现「正在听…」（模型还在载入）就上滑松开取消；看状态栏右上角的麦克风指示。再杀一次进程，按住空格，还没出现「正在听…」就用另一只手指点系统的主屏幕键（或从底边上滑回桌面）；再看指示。
 - **预期**：两次都在几秒内麦克风指示消失（下拉通知栏也不再说本应用在用麦克风），不一直亮着；回到测试页再按住空格照常能说。
-- **JVM**：`VoiceListenerMicrophoneTest.closedWhileTheModelsLoadTheMicrophoneIsStopped`（真的 VoiceListener，读麦克风卡住不返回时关掉它，`AudioRecord` 在 `close()` 里就停下，不等读返回；`:app:testDebugUnitTest`）；系统的麦克风指示在设备上手工看（`needs="manual:…"`，发版时排进手工那一批）。
+- **JVM**：`DeviceVoiceModelsMicrophoneTest.closedWhileTheModelsLoadTheMicrophoneIsStopped`（真的 DeviceVoiceModels，读麦克风卡住不返回时关掉它，`AudioRecord` 在 `close()` 里就停下，不等读返回；`:app:testDebugUnitTest`）；系统的麦克风指示在设备上手工看（`needs="manual:…"`，发版时排进手工那一批）。
 
 ### VO-41 [P1] 改对语音的词后问要不要记住，点「记住」才加
 <!-- learning: 061-voice-learn-from-edits.md 第 3 版；用户 2026-11-14 答 Q1–Q6（DECISIONS.md） -->
@@ -383,7 +383,7 @@
 - **前提**：B0-语音。
 - **操作**：点工具栏的麦克风，出现盖层和「正在听…」时看系统的音频焦点（`adb shell dumpsys audio` 里的 Audio Focus stack）；再点一下麦克风结束，盖层收起后再看一次。
 - **预期**：说话时音频焦点在本应用，是短暂获得（`GAIN_TRANSIENT`，在放的音乐因此暂停，不是只压低音量）；结束后本应用不再占着焦点（交还，音乐可以接着放）。**语音输入 → 说话时暂停播放** 关掉时说话不要焦点；说着时别的应用要走焦点（来电响铃、闹钟）就马上结束、不再续录，已经说的上屏，之后手指上滑、松开都不取消、不再上屏一遍（那一刻已经上滑到取消区的，当作取消、不上屏）；通知音、导航播报这类只压低音量的不打断。
-- **JVM**：`VoiceFocusTest`（要的是短暂焦点、被拒照常录、哪些失去焦点算打断）、`VoiceListenerMicrophoneTest.theFocusIsHeldWhileRecordingAndGivenBackHoweverItEnds`（松开续录完、取消/收起键盘/读卡住时关掉、麦克风出错，三种结束都交还）、`.switchedOffNothingIsAsked`、`.anotherAppTakingTheFocusIsToldOnce`、`VoiceFocusUatTest`（开关、按住和点麦克风时被打断、已在取消区时被打断即取消、打断后识别中手指上滑松开或触摸被收走、点一下）、ime-core 的 `VoiceTapTest.anInterruptionStopsWithNoTail`；`:app:testDebugUnitTest`、`:app:testDebugUnitTestAt29`。
+- **JVM**：`VoiceFocusTest`（要的是短暂焦点、被拒照常录、哪些失去焦点算打断）、`DeviceVoiceModelsMicrophoneTest.theFocusIsHeldWhileRecordingAndGivenBackHoweverItEnds`（松开续录完、取消/收起键盘/读卡住时关掉、麦克风出错，三种结束都交还）、`.switchedOffNothingIsAsked`、`.anotherAppTakingTheFocusIsToldOnce`、`VoiceFocusUatTest`（开关、按住和点麦克风时被打断、已在取消区时被打断即取消、打断后识别中手指上滑松开或触摸被收走、点一下）、ime-core 的 `VoiceTapTest.anInterruptionStopsWithNoTail`；`:app:testDebugUnitTest`、`:app:testDebugUnitTestAt29`。
 - **模拟器**：设备上照跑，看系统真把焦点给了输入法（目标 API 35 起系统可能拒绝不在前台的应用）、结束后真交还；模拟器上没有放音乐的应用，音乐真的暂停、接着放在 VO-58 真机上看。
 
 ### VO-58 [P1] 真机：放着音乐说话，音乐暂停，说完接着放
@@ -421,13 +421,13 @@
 - **前提**：同 VO-60（debug 包可以先 `slow --arg 3`，让每次识别跑得久一点）。
 - **操作**：分别在说话中途（框里刚更新）：① 松开手指；② 上滑取消；③ 点麦克风说话时点另一个输入框；④ 收起键盘；⑤ 说一段很长的话后松手，等它一段段出完。
 - **预期**：① 已经定下的段和最后一段都上屏一次，不重复。② 什么都不上屏。③④ 已经听到的上屏到原来的输入框，一次。⑤ 松手 15 秒后还在一段段出字时不放弃（从最后一次定下一段算 15 秒）；真的卡住时已经定下的照常上屏，提示"最后几个字可能没识别完"。之后马上再说一句照常能用（上一次的识别不挡着这一次）。
-- **JVM**：`VoiceFunUatTest.itIsGivenUpByItsOwnClock`（15 秒放弃由增强包自己算，从最后一次定下一段算；放弃后会话至多再等 15 秒）；`VoiceListenerOverdueTest`（麦克风读不回来、增强包一直没收到结尾时，交给会话自己的 15 秒放弃）；ime-core `FunTalkTest`（release、cancel、overdue）。设备上手工跑（同 VO-60）。
+- **JVM**：`VoiceFunUatTest.itIsGivenUpByItsOwnClock`（15 秒放弃由增强包自己算，从最后一次定下一段算；放弃后会话至多再等 15 秒）；youmo-voice `voice/tests/run.rs`（模型一直没进来时 15 秒放弃，说没听到）；ime-core `FunTalkTest`（release、cancel、overdue）。设备上手工跑（同 VO-60）。
 
 ### VO-64 [P1] 增强语音包：屏蔽词不上屏，生僻字按文档
 - **前提**：同 VO-60；屏蔽一个词（候选长按 → 屏蔽，或用户词库），生僻字屏蔽打开。
 - **操作**：说一句含这个屏蔽词的话；再说一句会认成生僻字的话（比如人名里少见的字）。
 - **预期**：屏蔽词不上屏：换成词典里同音同长的另一种写法（声调也要一样），换不了就重认这一段时不许出它，还有就删掉，删掉处不留多余的标点（docs/other-input-methods.md「增强语音包」）。生僻字换成同音的常用字（一、二级字），换不了就保留。
-- **JVM**：`FunBlockingTest`（先换生僻字再换屏蔽词，每个词一次说话只查一次；查不到的再问一次，超时不算数；同一段文字的生僻字不重复打分）、ime-core `EngineAssetsHomophonesTest`（同音同长的词、同音的常用字）、`VoiceBlockingTest`、`FunTalkTest`（重认仍有就删掉）。模拟器上 `uat.py run --voice-fun` 跑（同 VO-60）。
+- **JVM**：youmo-voice `voice/tests/rules.rs` 的 FunBlocking 用例（先换生僻字再换屏蔽词，每个词一次说话只查一次；查不到的再问一次，超时不算数；同一段文字的生僻字不重复打分）、ime-core `EngineAssetsHomophonesTest`（同音同长的词、同音的常用字）、`VoiceBlockingTest`、`FunTalkTest`（重认仍有就删掉）。模拟器上 `uat.py run --voice-fun` 跑（同 VO-60）。
 
 ### VO-65 [P1] 第一次用语音时先显示「加载中…」，模型读进来才显示「正在听…」
 - **前提**：同 VO-60（基础语音包也一样）；冷启动：刚导入语音包、刚装好，或者 `adb shell am force-stop <包名>` 后第一次用语音（模型不在内存里；用完 2 分钟内再用不加载，增强语音包 1 分钟内）。

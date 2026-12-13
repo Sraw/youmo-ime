@@ -2359,7 +2359,7 @@ resets it and ends the engine's window.
 ### Voice: the start
 
 - 正在听 only once the microphone is really on: `VoiceOnset` (ime-core) reports the first sample not zero (a non-finite one counts as zero),
-  `VoiceListener.Events.ready` → `VoiceSession.Ui.ready`; before it both overlays say 准备中…. Why:
+  the run's `Hint::Ready` → `VoiceSession.Ui.ready`; before it both overlays say 准备中…. Why:
   the press-to-first-sample trace (dev/design/voice-start-latency.md) showed 正在听 lit hundreds of ms before
   anything was recorded, and the user chose to show it rather than record before the press (no pre-roll: the
   status bar's microphone dot would flash on every space). Not after the stop or a drop (the session's guard).
@@ -2376,9 +2376,14 @@ resets it and ends the engine's window.
 
 ### Voice: streaming, the segments and the polish
 
+- Who decides: a talk's decisions below are `youmo-voice`'s `VoiceRun` (specs/rust-engine.md, `voice_door`), with
+  nothing in Kotlin to fall back to; ime-core's voice classes named here are its oracle in tests. `VoiceSession` turns
+  presses, ticks (every 50 ms) and the field into the run's events and its UI ops into the card and the field;
+  `VoiceListener` pushes on one thread and runs the model ops (`DeviceVoiceModels`: the microphone, silero, sherpa,
+  Fun-ASR, the tagger), logging how long pushes take (`voice push: n= medianUs= p99Us= maxUs=`, a talk's windows).
 - One `OnlineRecognizer` (sherpa-onnx's streaming zipformer transducer, chunk 1920 ms, modified beam search 16,
   n-best) decodes as the audio comes; no VAD cuts the segments (silero only says whether a segment was speech, **Quiet** below). Its endpoint rules (2.4 s of silence before
-  anything, 1.2 s after something (set in `VoiceEngine.config()`; the Kotlin API's default is 1.4 s), 20 s at most) close a segment: `VoiceEngine.choose` picks its text among the
+  anything, 1.2 s after something (set in `VoiceEngine.config()`; the Kotlin API's default is 1.4 s), 20 s at most) close a segment: the run (`youmo-voice`'s `choice`) picks its text among the
   n-best (`VoiceChoice`, the pinyin engine's model), and the stream is reset. The user's blocked words are in the
   search graph (`createStream(hotwords, blocked)`), not searched again. A hotword begun but not finished where a
   segment ends adds nothing to its n-best's scores (0.6.1; `lib/sherpa-onnx/README.md`, "Unfinished hotwords"). After the microphone closes, 2.42 s of
@@ -2509,7 +2514,7 @@ resets it and ends the engine's window.
 
 With the `fun` voice pack, `VoiceEngine.Models.Fun` holds one `FunAsr` (3 threads, on the fastest cores by
 `cpuinfo_max_freq` through `FunCores.pick`; both weights repacked), let go on `TRIM_MEMORY_RUNNING_LOW` or `_RUNNING_CRITICAL`, or from
-`TRIM_MEMORY_BACKGROUND` up (`VoiceEngine.trimLetsGo`; `onLowMemory` too), when no talk holds it. `VoiceListener.funAsr` runs a talk as ime-core's `FunTalk`: the capture thread sends each window with silero's odds
+`TRIM_MEMORY_BACKGROUND` up (`VoiceEngine.trimLetsGo`; `onLowMemory` too), when no talk holds it. the run takes a talk as `youmo-voice`'s `FunTalk` (ime-core's is its oracle): the capture thread sends each window with silero's odds
 (a second instance of the APK's silero v6.3, `VoiceEngine.takeOddsVad`, on the high-passed copy (`VoiceRead`, **Quiet**), through ime-core's `VoiceOdds`: each window with the 64
 samples before it, zeros before the first, `VoiceOddsInput`, as silero's own wrapper feeds v5 and v6.3 alike and noise-eval's `Silero5`
 measured the thresholds with; `Vad.compute` passes the model only what it is given (sherpa's detector, the base voice's, scores
@@ -2540,8 +2545,7 @@ of it tones aside, `PROMPT_FUZZY`'s pairs too (speech's blurs, not the typing fu
 but for a talk's end it left unmarked, which takes the tagger's stop at `finish` (ASCII `.?!` when the talk has no Han
 and ends in an ASCII letter: `englishEnd`), and a seam's 。 FunTalk took out
 (`VoiceMarks.SEAM`, below), which takes the tagger's mark there;
-written CER 13.98 against 14.34 stripped; a debug build can strip them, below). `FunBlocking` runs `VoiceBlocking.unheld` then `.fix` on each block, on
-`FunEngine.thread`: held characters come from `rareHeld` over the CJK blocks (`recognizerChars`, no tokens to read). `alike` is
+written CER 13.98 against 14.34 stripped; a debug build can strip them, below). `youmo-voice`'s `FunBlocking` runs `unheld` then `fix` on each block, inside the run: held characters come from `rareHeld` over the CJK blocks (`recognizerChars`, no tokens to read). `alike` is
 `HostApi.voiceAlike` (ime-core `EngineAssets.voiceAlike`: the dictionary's words of the same reading, tones and length, a
 held character's only among 通用规范 levels 1–2), asked once a word a talk; a word still there after `FunTalk` decodes its
 block again without it is deleted (`VoiceBlocking.deleted`).
@@ -2608,7 +2612,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
 ### Voice: other apps' playback paused
 
 - 说话时暂停播放 (`keyboard.voicePausePlayback`, on, 语音输入): music playing was heard as speech (GitHub #7). `VoiceSession.begin`
-  hands `VoiceListener` the AudioManager, or null with the switch off; `VoiceFocus` takes `AUDIOFOCUS_GAIN_TRANSIENT`
+  hands `DeviceVoiceModels` the AudioManager, or null with the switch off; `VoiceFocus` takes `AUDIOFOCUS_GAIN_TRANSIENT`
   (`USAGE_ASSISTANT`, speech) in `VoiceOpening`'s `start`, just before `startRecording`, and gives it back in its `stop`
   (the tail recorded, a read error) and in `close()` (cancelled, dropped, the field left, a read blocked in the HAL):
   the focus lasts as long as the microphone, not until the text is in. Not `_MAY_DUCK`: ducked music is still heard.
@@ -2623,7 +2627,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   the ring is not speech.
   `_CAN_DUCK` (a notification, a navigation prompt) is ignored: we play nothing to duck, and stopping on every
   notification would cut talks short.
-- Tests: `VoiceFocusTest` (the request, refusal, losses), `VoiceListenerMicrophoneTest` (held from the record's start,
+- Tests: `VoiceFocusTest` (the request, refusal, losses), `DeviceVoiceModelsMicrophoneTest` (held from the record's start,
   given back however it ends; a loss told), `VoiceFocusUatTest` (the switch, a loss stopping a held and a tapped talk with no tail, the finger or a tap while it is
   recognized), `VoiceTapTest` (the interruption in each state).
   Whether players pause and resume is a device's (VO-57).
@@ -2672,7 +2676,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   it as name=value pairs, and `VoiceTalkLineTest` holds the two to each other with the script's own pattern.
 - **Quiet**: `VoiceQuiet` (ime-core) decides per recognizer segment whether it is typed (and shown).
   `VoiceSegments` (ime-core) cuts the talk into those segments and asks it; `VoiceRecognition` is
-  its seam to the recognizer (sherpa-onnx in VoiceListener, a script in VoiceSegmentsTest); the one
+  its seam to the recognizer (sherpa-onnx in DeviceVoiceModels' `XasrDecoding`, a script in VoiceSegmentsTest); the one
   `VoiceQuiet`, fed by the capture thread, is handed in.
   The gain lifts a quiet room 20 dB and the recognizer reads the lifted floor (a fan, traffic, plain
   zeroes) as a short English phrase, 「I'm sorry.」 in 118 of 126 such results measured (a OnePlus 6T at

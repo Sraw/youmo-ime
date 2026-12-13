@@ -14,7 +14,7 @@ import org.json.JSONObject
 class VoicePolisher private constructor(
     private val model: OrtModel,
     private val vocab: VoicePolishVocab,
-    private val tags: VoicePolishTags,
+    val tags: VoicePolishTags,
 ) : VoicePolishStream.Tagger, AutoCloseable {
 
     fun stream(words: Collection<String> = emptyList(), addMarks: Boolean = true) = VoicePolishStream(tags, this, words = words, addMarks = addMarks)

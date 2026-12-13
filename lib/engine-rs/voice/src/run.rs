@@ -57,6 +57,8 @@ pub struct RunConfig {
     pub field: Field,
     /// The polish failures already told while the process lives: each said once.
     pub polish_hinted: Vec<PolishFailure>,
+    /// The voice pack is the enhanced one, known before its models are in: the sound from the press scored for its cuts.
+    pub enhanced: bool,
 }
 
 /// The models read in, and what the talk is written with.
@@ -357,6 +359,8 @@ pub struct VoiceRun {
     stopped: bool,
     gave_up: bool,
     give_up_at: Option<i64>,
+    // the `voice talk:` line written: a talk ended before its text came writes one as closed or failed
+    talk_logged: bool,
 }
 
 impl VoiceRun {
@@ -369,7 +373,7 @@ impl VoiceRun {
             now: 0,
             read: VoiceRead::new(SAMPLE_RATE),
             onset: VoiceOnset::new(SAMPLE_RATE),
-            odds: VoiceOdds::new(WINDOW, SAMPLE_RATE, false),
+            odds: VoiceOdds::new(WINDOW, SAMPLE_RATE, config.enhanced),
             capture_end: VoiceCaptureEnd::new(SAMPLE_RATE, BUFFER_FRAMES),
             quiet: VoiceQuiet::new(),
             carry: Vec::new(),
@@ -405,6 +409,7 @@ impl VoiceRun {
             stopped: false,
             gave_up: false,
             give_up_at: None,
+            talk_logged: false,
             config,
         }
     }
@@ -422,7 +427,10 @@ impl VoiceRun {
     pub fn push(&mut self, event: VoiceEvent) -> Vec<VoiceOp> {
         if !self.over {
             self.event(event);
-            self.pump();
+            // an event that ended the talk ends it: nothing after its Stop
+            if !self.over {
+                self.pump();
+            }
         }
         std::mem::take(&mut self.ops)
     }
@@ -520,8 +528,8 @@ impl VoiceRun {
             fun: fun.then(|| FunTalk::new(l.fun, l.calibration)),
         };
         self.models = Some(models);
-        // the cut odds are scored for the enhanced voice only
-        if fun {
+        // the cut odds are scored for the enhanced voice only; from here if the pack was not known for it
+        if fun && !self.config.enhanced {
             self.odds = VoiceOdds::new(WINDOW, SAMPLE_RATE, true);
         }
         // lifted already: what is heard is still written so
@@ -882,13 +890,14 @@ impl VoiceRun {
             let stretches = m.talk.stretches.clone();
             self.language.stretches(&stretches);
         }
-        let line = self.talk_line(!result.0.is_empty());
+        let line = self.talk_line("done", !result.0.is_empty());
         self.op(VoiceOp::Log(line));
+        self.talk_logged = true;
         self.said = Some(result);
         self.done();
     }
 
-    fn talk_line(&self, typed: bool) -> String {
+    fn talk_line(&self, end: &str, typed: bool) -> String {
         let m = self.models.as_ref().expect("loaded");
         let engine = match &m.fun {
             None => session::talk_line_base(m.segments.kept, m.segments.dropped),
@@ -897,7 +906,7 @@ impl VoiceRun {
         let gain = &self.read.gain;
         let capture =
             session::talk_line_capture(gain.env_peak, 20.0 * crate::fdlibm::log10(gain.peak_gain), self.vad_windows);
-        session::talk_line("done", &engine, &capture, &self.quiet.summary(), typed)
+        session::talk_line(end, &engine, &capture, &self.quiet.summary(), typed)
     }
 
     // the session's: what was heard composes in the field, the card shows it
@@ -1069,6 +1078,15 @@ impl VoiceRun {
             return;
         }
         self.over = true;
+        if !self.talk_logged && self.models.is_some() {
+            self.talk_logged = true;
+            let failed = matches!(
+                message,
+                Some(Message::NoModel | Message::NoMicrophone | Message::RecognitionFailed | Message::FunUnavailable)
+            );
+            let line = self.talk_line(if failed { "failed" } else { "closed" }, false);
+            self.op(VoiceOp::Log(line));
+        }
         // what composed goes, in the field it composed in only
         if self.composing && self.same_field {
             self.op(VoiceOp::Compose { typed: Text::new(), composing: Text::new() });

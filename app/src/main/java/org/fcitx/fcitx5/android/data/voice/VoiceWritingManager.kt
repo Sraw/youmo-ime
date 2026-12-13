@@ -63,14 +63,17 @@ object VoiceWritingManager {
 
     /** A talk's: [units] (单位写成符号) and the rules as the file has them now, reread only once it changed. */
     fun writing(units: Boolean): VoiceWriting {
-        val rules = try {
-            own()
-        } catch (e: IOException) {
-            Timber.w(e, "voice writing")
-            EngineNotices.failedOnce(R.string.voice_writing_unreadable)
-            emptyList()
-        }
+        val rules = rules()
         return if (!units && rules.isEmpty()) VoiceWriting.NONE else VoiceWriting(units, rules)
+    }
+
+    /** The user's rules as the file has them now (a voice talk's, which writes with them in Rust). */
+    fun rules(): List<VoiceWriting.Rule> = try {
+        own()
+    } catch (e: IOException) {
+        Timber.w(e, "voice writing")
+        EngineNotices.failedOnce(R.string.voice_writing_unreadable)
+        emptyList()
     }
 
     private fun own(): List<VoiceWriting.Rule> {

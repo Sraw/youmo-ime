@@ -36,10 +36,7 @@ class VoiceFocusUatTest : VoiceTapUat() {
     private var given: AudioManager? = null
 
     init {
-        VoiceSession.listening = { events, audio ->
-            given = audio
-            voice.also { it.events = events }
-        }
+        voice.install { given = it }
     }
 
     private val space get() = h.keyNamed("space")

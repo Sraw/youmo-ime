@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.funasr.FunAsr
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.fcitx.fcitx5.android.engine.rs.RsFailure
 import org.junit.Test
 
 /** How the native results reach FunTalk; no library loaded (FunAsr.Result is plain data). */
@@ -43,10 +44,10 @@ class FunEngineTest {
     @Test
     fun theEnhancedPacksLibraryNotLoadingIsSaidAsSuchNotAsTheModels() = assertRows(
         "the first load: the class's init failing" to {
-            assertEquals(VoiceListener.Failure.FunUnavailable, loadFailure(ExceptionInInitializerError(UnsatisfiedLinkError("funasr-jni")), VoiceEngine.FUN))
+            assertEquals(RsFailure.FUN_UNAVAILABLE, loadFailure(ExceptionInInitializerError(UnsatisfiedLinkError("funasr-jni")), VoiceEngine.FUN))
         },
-        "later loads: the class gone" to { assertEquals(VoiceListener.Failure.FunUnavailable, loadFailure(NoClassDefFoundError("FunAsr"), VoiceEngine.FUN)) },
-        "a model file the runtime refused" to { assertEquals(VoiceListener.Failure.NoModel, loadFailure(IllegalStateException("encoder"), VoiceEngine.FUN)) },
-        "the basic pack's library" to { assertEquals(VoiceListener.Failure.NoModel, loadFailure(UnsatisfiedLinkError("sherpa"), VoiceEngine.XASR)) },
+        "later loads: the class gone" to { assertEquals(RsFailure.FUN_UNAVAILABLE, loadFailure(NoClassDefFoundError("FunAsr"), VoiceEngine.FUN)) },
+        "a model file the runtime refused" to { assertEquals(RsFailure.NO_MODEL, loadFailure(IllegalStateException("encoder"), VoiceEngine.FUN)) },
+        "the basic pack's library" to { assertEquals(RsFailure.NO_MODEL, loadFailure(UnsatisfiedLinkError("sherpa"), VoiceEngine.XASR)) },
     )
 }

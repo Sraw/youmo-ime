@@ -4,812 +4,383 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
-import android.annotation.SuppressLint
-import android.media.AudioFormat
-import android.media.AudioManager
-import android.media.AudioRecord
-import android.media.AudioTimestamp
-import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import com.k2fsa.sherpa.onnx.OnlineRecognizer
-import com.k2fsa.sherpa.onnx.OnlineRecognizerResult
-import com.k2fsa.sherpa.onnx.OnlineStream
-import com.k2fsa.sherpa.onnx.Vad
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import org.fcitx.fcitx5.android.BuildConfig
-import org.fcitx.fcitx5.android.core.CoreLog
-import org.fcitx.fcitx5.android.input.voice.funasr.FunMarks
-import org.fcitx.fcitx5.android.input.voice.funasr.FunNotice
-import org.fcitx.fcitx5.android.input.voice.funasr.FunTalk
+import org.fcitx.fcitx5.android.engine.rs.EngineException
+import org.fcitx.fcitx5.android.engine.rs.RsFailure
+import org.fcitx.fcitx5.android.engine.rs.RsFunResult
+import org.fcitx.fcitx5.android.engine.rs.RsHint
+import org.fcitx.fcitx5.android.engine.rs.RsLoaded
+import org.fcitx.fcitx5.android.engine.rs.RsMessage
+import org.fcitx.fcitx5.android.engine.rs.RsTier
+import org.fcitx.fcitx5.android.engine.rs.RsVoiceEvent
+import org.fcitx.fcitx5.android.engine.rs.RsVoiceOp
+import org.fcitx.fcitx5.android.engine.rs.RustVoiceRun
 import timber.log.Timber
 import java.util.Locale
-import kotlin.math.log10
-import kotlin.math.sqrt
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
- * One talk: reads the microphone and hands it to the voice pack's recognizer on its own thread: X-ASR's segments
- * close by its endpoint rules ([VoiceEngine.choose]), Fun-ASR's blocks by [FunTalk]'s; the text is polished as it
- * streams ([VoiceLive]). Tells [events] on the main thread until [close]d. Used from the main thread.
+ * One talk's executor: `youmo-voice`'s [run] decides, this does what it answers. The microphone and the models
+ * ([models]) on [thread], one push at a time and each model's answer pushed back before the next event; what the
+ * user sees ([Out]) on the main thread, in order. Pushed from any thread; [leave] from the main thread only.
  */
 class VoiceListener(
-    private val events: Events,
-    private val hotwords: suspend () -> VoiceHotwords.Words,
-    private val language: VoiceChoice.Language,
-    // null: other apps' playback goes on (说话时暂停播放 off)
-    audio: AudioManager? = null,
-    // its file read off the main thread, handed over with [Events.loaded]
-    private val writing: () -> VoiceWriting,
-) : VoiceSession.Listening {
+    private val run: RustVoiceRun,
+    private val models: VoiceModels,
+    private val out: Out,
+    private val timed: Boolean,
+    private val thread: Executor = THREAD,
+    private val main: Handler = Handler(Looper.getMainLooper()),
+    private val clock: () -> Long = SystemClock::uptimeMillis,
+) : VoiceSink {
 
-    /** [FunUnavailable]: the enhanced pack's runtime not loading in this APK (none in an x86_64 build). */
-    enum class Failure { NoModel, NoMicrophone, Recognition, FunUnavailable }
+    /** On the main thread. */
+    interface Out {
+        /** Show, Compose, Commit, Level, Hint and Stop, as the run answered them; Stop the last. */
+        fun apply(op: RsVoiceOp)
 
-    interface Events {
-        /** The models are read in first, which [loaded] ends. */
-        fun loading() {}
-
-        /** Before anything is heard; [writing]: 语音写法's, for the session to write what is heard with. */
-        fun loaded(writing: VoiceWriting)
-        fun failed(why: Failure)
-        fun ready()
-
-        fun silent()
-
-        fun heard(heard: VoiceLive.Heard)
-
-        fun level(level: Float)
-
-        /** another app took the audio focus while recording: a call ringing, an alarm */
+        /** Another app took the sound. */
         fun interrupted()
-
-        /** The enhanced voice's status line, each at most once a talk. */
-        fun notice(n: FunNotice) {}
     }
 
-    // a native error is the session's to show, not the keyboard's to crash on; microphone and model
-    // failures are told where they happen
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, e ->
-        Timber.w(e, "voice")
-        tell { failed(Failure.Recognition) }
-    })
+    // the run's pushes and what they answer for the main thread, taken together so [leave] sees all answered before it
+    private val pushLock = ReentrantLock()
+    private val uiLock = Any()
+    private val ui = ArrayDeque<RsVoiceOp>()
+    private val tasks = ConcurrentLinkedQueue<() -> Unit>()
+    private val draining = AtomicBoolean()
 
-    // the stream, the hotwords and VoiceLive are this thread's alone. Shared by every listener: the last
-    // talk's tail still decoding does not overlap the next one's stream
-    private val decoder = VoiceEngine.decoder
-
-    private val main = Handler(Looper.getMainLooper())
-
-    // read before the models are in too: a hold may start talking at once, nothing of it is lost
-    private val audio = Channel<Window>(Channel.UNLIMITED)
-
-    /** [odds]: silero's that it is speech, for the enhanced voice's cuts. */
-    private class Window(val samples: FloatArray, val odds: Float)
-
-    // the enhanced voice's talk, cancelled by [close] from the main thread
-    @Volatile
-    private var funListening: FunListening? = null
-
-    private val ready = CompletableDeferred<Pair<VoiceEngine.Models, VoiceHotwords.Words>>()
-
-    // before the clean-up, once all of it is decoded; true: the raw text, the polish having failed
-    private val said = CompletableDeferred<Pair<String, Boolean>?>()
-
-    private class Restart(val to: Int, val upTo: VoiceLive.Mark?)
-
-    @Volatile
-    private var restarting: Restart? = null
-
-    @Volatile
-    private var liveUtterance = 0
-
-    @Volatile
-    override var utterance = 0
-        private set
-
-    // asked again before the recognizer took the last: none of the new utterance showed, so the
-    // last one's mark still says what went
-    @Synchronized
-    override fun restart(to: Int, upTo: VoiceLive.Mark?) {
-        val last = restarting
-        restarting = Restart(to, upTo ?: last?.takeIf { it.to > liveUtterance }?.upTo)
-    }
-
-    @Synchronized
-    private fun restartIn(live: VoiceLive) {
-        restarting?.let { live.restart(it.to, it.upTo) }
-        liveUtterance = live.utterance
-    }
-
-    @Volatile
-    override var polishFailure: VoiceSession.PolishFailure? = null
-        private set
-
-    private var acquired = false
-    private var decoding: Job? = null
-    private var capture: Job? = null
-    // [close] stops it so a read blocked in the HAL returns (VoiceCaptureEnd), not left recording
-    @Volatile
-    private var recording: AudioRecord? = null
-    @Volatile
+    // [thread]'s, but [closed] (under [pushLock])
     private var closed = false
-    @Volatile
-    private var liftAt: Long? = null
+    private var stopped = false
+    private var funCalls = 0
 
-    private val focus = audio?.let { VoiceFocus(it) { tell { interrupted() } } }
+    private val stats = Stats()
 
-    private val quiet = VoiceQuiet()
-    @Volatile
-    private var startedAt = 0L
-    @Volatile
-    private var readyAt = 0L
-    @Volatile
-    private var shownAt = 0L
-    @Volatile
-    private var capturedAt = 0L
-
-    // the user's words of the closed stretches, on the decoder: summed and the longest; of what showed, asked on the side
-    private var pickMs = 0L
-    private var pickMaxMs = 0L
-    private var livePickMs = 0L
-    private var livePicks = 0
-
-    private fun tell(event: Events.() -> Unit) {
-        main.post { if (!closed) events.event() }
+    /** The models load and the microphone opens; uptime ms of the press, [startedAt], for the log. */
+    fun start(startedAt: Long) {
+        stats.startedAt = startedAt
+        models.load(this)
+        models.startMicrophone(this)
     }
 
-    private inline fun <T> orFallback(tag: String, fallback: T, block: () -> T): T = try {
-        block()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-        Timber.w(e, tag)
-        fallback
-    }
-
-    override fun load() {
-        // an Error too, not only an Exception: on this scope it would end the process
-        scope.launch(Dispatchers.IO) { VoiceEngine.prepareVad(odds = VoiceEngine.engine() == VoiceEngine.FUN) { Timber.w(it, "voice vad") } }
-        scope.launch {
-            // asked while the models load: the engine may be busy a while. An Error is caught in here: thrown out
-            // of the async it would cancel this launch and be told as recognizing's failure
-            val user = async { caught { userHotwords() } }
-            val written = orFallback("voice writing", VoiceWriting.NONE) { writing() }
-            var toldLoading = false
-            val tellLoading = {
-                if (!toldLoading) {
-                    toldLoading = true
-                    tell { loading() }
-                }
-            }
-            // told before the wait too: another talk's acquire may be reading them in, holding the lock
-            if (!VoiceEngine.warm()) tellLoading()
-            val loaded = try {
-                VoiceEngine.acquire(tellLoading)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-                // an Error too (its library not loading, memory running out), or the pack gone
-                Timber.w(e, "voice model")
-                user.cancel()
-                ready.cancel()
-                VoiceEngine.letGoVadIfIdle()
-                val why = loadFailure(e, VoiceEngine.engine())
-                tell { failed(why) }
-                return@launch
-            }
-            val words = try {
-                user.await()
-            } catch (e: CancellationException) {
-                ready.cancel()
-                main.post { VoiceEngine.release() }
-                throw e
-            }.getOrElse { e ->
-                // an Error past the acquire (userHotwords falls back on exceptions only): let go, the decoder not left
-                // waiting; told as the models' failure
-                Timber.w(e, "voice hotwords")
-                ready.cancel()
-                main.post { VoiceEngine.release() }
-                tell { failed(Failure.NoModel) }
-                return@launch
-            }
-            main.post {
-                if (closed) {
-                    ready.cancel()
-                    VoiceEngine.release()
-                } else {
-                    acquired = true
-                    ready.complete(loaded to words)
-                    events.loaded(written)
-                }
-            }
-        }
-        decoding = scope.launch(decoder) { decode() }
-    }
-
-    private val safeLanguage = object : VoiceChoice.Language {
-        override suspend fun boundaries(texts: List<String>): Map<String, IntArray> =
-            orFallback("voice word boundaries", emptyMap()) { language.boundaries(texts) }
-
-        override suspend fun logProbs(texts: List<String>): FloatArray? =
-            orFallback("voice log probs", null) { language.logProbs(texts) }
-
-        override suspend fun pick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String? =
-            orFallback("voice user words", null) { language.pick(homophones, text, before, blocked) }
-
-        override suspend fun stretches(texts: List<String>) = orFallback("voice stretches", Unit) { language.stretches(texts) }
-
-        override suspend fun alike(text: String): List<String> = orFallback("voice alike", emptyList()) { language.alike(text) }
-    }
-
-    private suspend fun <T> caught(block: suspend () -> T): Result<T> = try {
-        Result.success(block())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-        Result.failure(e)
-    }
-
-    // a read cancelled from elsewhere (VoiceEngine's shared read, the host's scope) is not this listener closing
-    private suspend fun userHotwords() = cancelledElsewhereAs(VoiceHotwords.Words.NONE) {
-        orFallback("voice hotwords", VoiceHotwords.Words.NONE) { hotwords() }
-    }
-
-    override fun start() {
-        if (closed || capture != null) return
-        startedAt = SystemClock.uptimeMillis()
-        // closed on completion, not in a finally: a launch cancelled before it ran never runs its finally, and
-        // the decoder would wait on the microphone for good
-        capture = scope.launch { record() }.also { it.invokeOnCompletion {
-            capturedAt = SystemClock.uptimeMillis()
-            audio.close()
-        } }
-    }
+    fun push(event: RsVoiceEvent) = serial { pushNow(event) }
 
     /**
-     * Closes the microphone a tail after [stoppedAt] (uptime ms), keeping the last word's sound still on
-     * its way in; [done] once all is recognized (null: nothing came back). Not if closed meanwhile.
+     * The field is being left, its connection about to go: the run told now, on this thread, and what it answers
+     * (with what was answered before it and not yet shown) handed back to do at once. Null when a push under way
+     * held the run too long (asking the engine): it is told as any event then.
      */
-    override fun finish(stoppedAt: Long, done: (said: String?, raw: Boolean) -> Unit) {
-        liftAt = stoppedAt
-        scope.launch {
-            val text = runCatching { said.await() }.getOrNull()
-            main.post { if (!closed) done(text?.first, text?.second == true) }
-        }
-    }
-
-    override fun overdue(): Boolean? = funListening?.overdue()
-
-    override fun cut() {
-        capture?.cancel()
-        if (capture == null) audio.close()
-    }
-
-    override fun close() {
-        if (closed) return
-        closed = true
-        cut()
-        // from here, not only on the capture thread: its own stop comes after a read that may not return.
-        // Also before the models are in: the microphone is open from the press
-        recording?.let {
-            try {
-                it.stop()
-            } catch (e: IllegalStateException) {
-                Timber.w(e, "voice record stop on close")
-            }
-        }
-        focus?.giveBack()
-        // its recognizer thread waits on it, which every later talk's work queues behind
-        funListening?.cancel()
-        if (!acquired) return
-        acquired = false
-        val last = decoding
-        scope.launch {
-            last?.join()
-            main.post { VoiceEngine.release() }
-            scope.cancel()
-        }
-    }
-
-    private suspend fun polished(live: VoiceLive, step: () -> VoiceLive.Heard) {
-        restartIn(live)
-        val heard = orFallback<VoiceLive.Heard?>("voice polish", null) { step() }
-            ?: VoiceLive.Heard(live.raw, 0, fallback = true, utterance = live.utterance, upTo = live.mark()).also { polishFailure = VoiceSession.PolishFailure.RUN }
-        show(heard)
-    }
-
-    /** A talk's end as recognized: when its audio ran out, when its last text came. */
-    private class Recognized(val drained: Long, val tailDecoded: Long, val acceptMax: Long)
-
-    private suspend fun decode() {
-        val (models, words) = try {
-            ready.await()
-        } catch (e: CancellationException) {
-            said.cancel(e)
-            return
-        }
-        // the talk line's end when it is not done: a closed or failed talk is the one a tester asks about
-        var end = "failed"
-        // all of it in the try: a throw before the recognizing left [said] unfinished and [finish] waiting for good
-        try {
-            // read by the polish as the talk puts them in, both on the decoder
-            val putIn = LinkedHashSet<String>()
-            // Fun-ASR writes its own marks, kept: written CER measured 13.98 kept against 14.34 with the polish's
-            val marks = if (BuildConfig.DEBUG) VoiceDebug.marks else FunMarks.KEEP
-            val live = VoiceLive(models.polisher?.stream(putIn, addMarks = models !is VoiceEngine.Models.Fun || marks == FunMarks.STRIP))
-            if (models.polisher == null) polishFailure = VoiceSession.PolishFailure.LOAD
-            // the user's words go in before the polish, each stretch read after the one before it; what shows meanwhile
-            // asked beside the decoding, never waited for
-            val timedLanguage = object : VoiceChoice.Language by safeLanguage {
-                override suspend fun pick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String? {
-                    val t = SystemClock.uptimeMillis()
-                    return safeLanguage.pick(homophones, text, before, blocked).also {
-                        livePickMs += SystemClock.uptimeMillis() - t
-                        livePicks++
-                    }
-                }
-            }
-            // Fun-ASR is told the user's words and writes them itself; only those put in unasked are replaced after it
-            val replacing = if (models is VoiceEngine.Models.Fun) words.homophones.alwaysOnly() else words.homophones
-            val talk = VoiceChoice.Talk(
-                replacing, words.blockedWords, safeLanguage,
-                // a failed ask only leaves what shows as heard, not the talk failed
-                launch = { block -> scope.launch(decoder) { orFallback("voice live pick", Unit) { block() } } },
-                show = { said -> polished(live) { live.heard(said) } },
-                liveLanguage = timedLanguage,
-                putIn = putIn,
-                told = words.homophones.takeIf { models is VoiceEngine.Models.Fun },
-            )
-            val recognized = when (models) {
-                is VoiceEngine.Models.Xasr -> xasr(models, words, talk, live)
-                is VoiceEngine.Models.Fun -> funAsr(models, words, talk, live, marks)
-            } ?: run {
-                end = "closed"
-                return
-            }
-            restartIn(live)
-            utterance = live.utterance
-            val polished = orFallback<String?>("voice polish", null) { live.finished() }
-            // a live step's failure only showed raw text for a moment: the whole is polished now, so 语音整理 applied
-            if (polished == null) {
-                polishFailure = VoiceSession.PolishFailure.RUN
-            } else if (polishFailure == VoiceSession.PolishFailure.RUN) {
-                polishFailure = null
-            }
-            val polishedAt = SystemClock.uptimeMillis()
-            val result = if (polished != null) polished to false else live.raw to true
-            if (timed) logTiming(models, recognized, polishedAt)
-            if (talk.stretches.isNotEmpty()) safeLanguage.stretches(talk.stretches.toList())
-            said.complete(result)
-            // every build, verbose or not: what a tester's log needs to tell a deaf VAD from a dropped segment. Once
-            // the text is handed over, or a throw before it would leave a done line for a failed talk
-            end = "done"
-            Timber.i(talkLine(models, end, result.first.isNotEmpty()))
-        } catch (e: CancellationException) {
-            end = "cancelled"
-            throw e
-        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-            Timber.w(e, "voice decode")
-            tell { failed(Failure.Recognition) }
-        } finally {
-            said.cancel()
-            if (end != "done") Timber.i(talkLine(models, end, false))
-        }
-    }
-
-    // null: closed meanwhile
-    private suspend fun xasr(models: VoiceEngine.Models.Xasr, words: VoiceHotwords.Words, talk: VoiceChoice.Talk, live: VoiceLive): Recognized? {
-        val recognizer = models.recognizer
-        val stream = VoiceEngine.stream(recognizer, words)
-        try {
-            val segment = VoiceSegments(
-                Recognition(recognizer, stream),
-                VoiceEngine.SAMPLE_RATE,
-                choose = { result ->
-                    val chosen = orFallback("voice choice", result.text) { VoiceEngine.choose(result, words, safeLanguage) }
-                    val t = SystemClock.uptimeMillis()
-                    orFallback("voice user words", chosen) { talk.chosen(chosen) }.also {
-                        val ms = SystemClock.uptimeMillis() - t
-                        pickMs += ms
-                        pickMaxMs = maxOf(pickMaxMs, ms)
-                    }
-                },
-                live = { heard -> polished(live) { live.heard(talk.shows(heard)) } },
-                closed = { text ->
-                    talk.kept(text)
-                    polished(live) { live.closed(text) }
-                },
-                quiet,
-            )
-            var acceptMax = 0L
-            for (window in audio) {
-                if (closed) return closedWith(segment)
-                val t = if (timed) SystemClock.uptimeMillis() else 0L
-                segment.accept(window.samples)
-                if (timed) acceptMax = maxOf(acceptMax, SystemClock.uptimeMillis() - t)
-            }
-            if (closed) return closedWith(segment)
-            talk.stop()
-            val drained = SystemClock.uptimeMillis()
-            segment.finish(FloatArray(VoiceEngine.TAIL_PADDING))
-            val tailDecoded = SystemClock.uptimeMillis()
-            // numbers only: UAT measures the lift against the speech's end
-            if (timed) Timber.d("voice segments: speechStart=%s segments=%d dropped=%d", segment.speechStart, segment.kept, segment.dropped)
-            segmentsKept = segment.kept
-            segmentsDropped = segment.dropped
-            return Recognized(drained, tailDecoded, acceptMax)
-        } finally {
-            stream.release()
-        }
-    }
-
-    // a tap ends its talk closed: the talk line still says how it was cut
-    private fun closedWith(segment: VoiceSegments<*>): Recognized? {
-        segmentsKept = segment.kept
-        segmentsDropped = segment.dropped
-        return null
-    }
-
-    /**
-     * What [FunListening] tells is taken here, on the decoder, in order: [VoiceLive] and the user's words are the
-     * decoder's alone. Null: closed meanwhile.
-     */
-    private suspend fun funAsr(models: VoiceEngine.Models.Fun, words: VoiceHotwords.Words, talk: VoiceChoice.Talk, live: VoiceLive, marks: FunMarks): Recognized? {
-        val listening = FunListening(models, words, quiet, safeLanguage) { n -> tell { notice(n) } }
-        funListening = listening
-        // closed before the talk was there for close() to cancel
-        if (closed) listening.cancel()
-        scope.launch {
-            for (window in audio) listening.heard(window.samples, window.odds)
-            listening.drained()
-        }
-        listening.recognize(scope, closed = { closed }) { text ->
-            val said = if (marks == FunMarks.STRIP) VoicePolishTags.unmarked(text.text) else text.text
-            if (text.final) {
-                val kept = if (said.isEmpty()) "" else orFallback("voice user words", said) { talk.chosen(said) }
-                talk.kept(kept)
-                polished(live) { live.closed(kept, held = text.held) }
-            } else {
-                polished(live) { live.heard(talk.shows(said)) }
-            }
-        } ?: return null
-        talk.stop()
-        listening.calibrate()
-        return Recognized(listening.drainedAt, SystemClock.uptimeMillis(), 0L)
-    }
-
-    // the test APK's too, with 详细记录日志 on: numbers only, never what was said
-    private val timed get() = BuildConfig.DEBUG || CoreLog.verbose
-
-    // the talk's log line's, each written by the thread that knows it before the decode reads it
-    @Volatile
-    private var captureLine = ""
-    // the capture's, read live: a closed talk's line is written while the capture may still be ending
-    @Volatile
-    private var talkOdds: Odds? = null
-    private var segmentsKept = -1
-    private var segmentsDropped = -1
-
-    /**
-     * Numbers only: how the talk ended (done, closed, cancelled, failed), the capture's level and gain, the VAD's
-     * windows, each segment's [VoiceQuiet.Why], the blocks.
-     */
-    private fun talkLine(models: VoiceEngine.Models, end: String, typed: Boolean): String {
-        val engine = when (models) {
-            is VoiceEngine.Models.Xasr -> VoiceTalkLine.base(segmentsKept, segmentsDropped)
-            is VoiceEngine.Models.Fun -> FunListening.line(funListening, talkOdds?.speech ?: -1)
-        }
-        return VoiceTalkLine.of(end, engine, captureLine, quiet.summary(), typed)
-    }
-
-    private fun logTiming(models: VoiceEngine.Models, recognized: Recognized, polishedAt: Long) {
-        val end = SystemClock.uptimeMillis()
-        val stop = liftAt
-        val captured = capturedAt.takeIf { it > 0 }
-        val funLine = if (models is VoiceEngine.Models.Fun) {
-            funListening?.timingLine(
-                if (shownAt > 0 && readyAt > 0) shownAt - readyAt else -1, if (stop != null && captured != null) captured - stop else -1,
-                polishedAt - recognized.tailDecoded, stop?.let { end - it } ?: -1,
-            )
-        } else {
-            null
-        }
-        if (funLine != null) {
-            Timber.d(funLine)
-            return
-        }
-        Timber.d(
-            "voice timing: firstShownFromReadyMs=%d stopToClosedMs=%d closedToDrainedMs=%d tailDecodeMs=%d polishMs=%d pickMs=%d pickMaxMs=%d livePickMs=%d livePicks=%d stopToSaidMs=%d acceptMaxMs=%d",
-            if (shownAt > 0 && readyAt > 0) shownAt - readyAt else -1, if (stop != null && captured != null) captured - stop else -1,
-            captured?.let { recognized.drained - it } ?: -1, recognized.tailDecoded - recognized.drained, polishedAt - recognized.tailDecoded,
-            pickMs, pickMaxMs, livePickMs, livePicks, stop?.let { end - it } ?: -1, recognized.acceptMax,
-        )
-    }
-
-    internal class Recognition(private val recognizer: OnlineRecognizer, private val stream: OnlineStream) : VoiceRecognition<OnlineRecognizerResult> {
-        override fun accept(samples: FloatArray) = stream.acceptWaveform(samples, VoiceEngine.SAMPLE_RATE)
-        override fun inputFinished() = stream.inputFinished()
-        override fun isReady() = recognizer.isReady(stream)
-        override fun decode() = recognizer.decode(stream)
-        override fun isEndpoint() = recognizer.isEndpoint(stream)
-        override fun reset() = recognizer.reset(stream)
-        override fun result() = recognizer.getResult(stream)
-        override fun text(result: OnlineRecognizerResult) = result.text
-        override fun firstTime(result: OnlineRecognizerResult) = result.timestamps.firstOrNull()
-    }
-
-    private fun show(shown: VoiceLive.Heard) {
-        if (timed && shownAt == 0L && shown.text.isNotEmpty()) shownAt = SystemClock.uptimeMillis()
-        tell { heard(shown) }
-    }
-
-    // a start or read failing is the microphone's failure, not recognizing's; once lifted, what was said is
-    // in and typed
-    private suspend fun record() {
-        try {
-            captureAudio()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-            Timber.w(e, "voice microphone")
-            if (liftAt == null) tell { failed(Failure.NoMicrophone) }
-        }
-    }
-
-    private suspend fun captureAudio() {
-        val record = open()
-        if (record == null) {
-            tell { failed(Failure.NoMicrophone) }
-            return
-        }
-        recording = record
-        val opening = Opening(record.bufferSizeInFrames)
-        // VAD on the gained samples (VoiceRead): silero missed soft speech at -50 to -60 dBFS before the gain. The 2 s buffer
-        // holds the first words meanwhile; no model: all kept
-        VoiceOpening.run(
-            start = {
-                focus?.take()
-                record.startRecording()
-            },
-            load = { VoiceEngine.takeVad() },
-            use = { listen(record, opening, it) },
-            stop = {
-                try {
-                    record.stop()
-                } catch (e: IllegalStateException) {
-                    Timber.w(e, "voice record stop")
-                } finally {
-                    focus?.giveBack()
-                    recording = null
-                    record.release()
-                    captureLine = opening.line()
-                    // numbers only: UAT checks the tail's timing and the level
-                    if (BuildConfig.DEBUG) opening.log()
-                }
-            },
-            unload = VoiceEngine::offerVad,
-            failed = { Timber.w(it, "voice vad") },
-        )
-    }
-
-    private class Opening(bufferFrames: Int) {
-        val gain = VoiceGain(VoiceEngine.SAMPLE_RATE)
-        val end = VoiceCaptureEnd(VoiceEngine.SAMPLE_RATE, bufferFrames)
-        val onset = VoiceOnset(VoiceEngine.SAMPLE_RATE)
-        val read = VoiceRead(VoiceEngine.SAMPLE_RATE, VoiceEngine.WINDOW, gain)
-        private var vadWindows = 0
-        private var vadNs = 0L
-        private var vadMostNs = 0L
-
-        fun vadTook(ns: Long) {
-            vadWindows++
-            vadNs += ns
-            vadMostNs = maxOf(vadMostNs, ns)
-        }
-
-        fun line() = VoiceTalkLine.capture(gain.envPeak, 20 * log10(gain.peakGain), vadWindows)
-
-        // Locale.ROOT: uat/scripts/12-voice.py parses it, a decimal comma would not
-        fun log() = Timber.d(
-            String.format(
-                Locale.ROOT,
-                "voice capture: liftFrame=%s stopAt=%s read=%d envPeak=%s peakGainDb=%.1f vadWindows=%d vadMeanUs=%d vadMostUs=%d",
-                end.liftFrame, end.stopAt, end.read,
-                gain.envPeak?.let { String.format(Locale.ROOT, "%.1f", it) }, 20 * log10(gain.peakGain),
-                vadWindows, if (vadWindows > 0) vadNs / vadWindows / NS_PER_US else 0L, vadMostNs / NS_PER_US,
-            )
-        )
-    }
-
-    private fun open(): AudioRecord? {
-        for ((encoding, bytes) in ENCODINGS) {
-            val min = AudioRecord.getMinBufferSize(VoiceEngine.SAMPLE_RATE, CHANNEL, encoding)
-            // two seconds' room, should the reading fall behind; a HAL refusing that still records with its least
-            for (size in listOf(maxOf(min, VoiceEngine.SAMPLE_RATE * bytes * BUFFER_S), min).distinct()) {
-                if (size <= 0) continue
-                val record = try {
-                    record(encoding, size)
-                } catch (e: SecurityException) {
-                    Timber.w(e, "microphone")
-                    return null
-                }
-                if (record != null) return record
-            }
-        }
-        return null
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun record(encoding: Int, size: Int): AudioRecord? {
-        val record = try {
-            AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, VoiceEngine.SAMPLE_RATE, CHANNEL, encoding, size)
-        } catch (e: IllegalArgumentException) {
-            Timber.w(e, "microphone")
+    fun leave(): List<RsVoiceOp>? {
+        if (!pushLock.tryLock(LEAVE_WAIT_MS, TimeUnit.MILLISECONDS)) {
+            Timber.w("voice leave: the run busy, told later")
+            push(RsVoiceEvent.Leaving)
             return null
         }
-        if (record.state == AudioRecord.STATE_INITIALIZED) return record
-        record.release()
-        return null
-    }
-
-    private suspend fun listen(record: AudioRecord, opening: Opening, vad: Vad?) {
-        val buffer = FloatArray(VoiceEngine.WINDOW)
-        val shorts = if (record.audioFormat == AudioFormat.ENCODING_PCM_16BIT) ShortArray(VoiceEngine.WINDOW) else null
-        val timestamp = AudioTimestamp()
-        // the device UAT's clips in place of the microphone (VoiceClipMic); none in a release
-        val clips = if (BuildConfig.DEBUG) VoiceClipMic.feed() else null
-        var windows = 0
-        // a detector failing on a window is dropped from there (all kept), logged; not told as the microphone's failure
-        var detector = vad
-        // the enhanced voice's; taken after the start, so the first words wait in the record's buffer
-        val odds = Odds(if (VoiceEngine.engine() == VoiceEngine.FUN) oddsVad() else null).also { talkOdds = it }
-        val read = opening.read
-        val heard: (FloatArray) -> Boolean? = { forSilero ->
-            detector?.let {
-                @Suppress("TooGenericExceptionCaught")
-                try {
-                    speech(it, forSilero, opening)
-                } catch (e: Exception) {
-                    Timber.w(e, "voice vad")
-                    detector = null
-                    null
-                }
-            }
-        }
-        val oddsOf: (FloatArray) -> Float = odds::next
         try {
-            while (currentCoroutineContext().isActive) {
-                val n = clips?.read(buffer) ?: read(record, buffer, shorts)
-                if (n < 0) {
-                    // lifted already, in the tail: what was said is typed; a failure is told only while still spoken into
-                    if (liftAt == null) tell { failed(Failure.NoMicrophone) }
-                    return
-                }
-                val over = opening.end.window(n, SystemClock.uptimeMillis(), liftAt) {
-                    if (clips == null) stamp(record, timestamp, it) else null
-                }
-                if (n == 0) {
-                    if (over) return
-                    delay(EMPTY_READ_WAIT_MS)
-                    continue
-                }
-                val onset = opening.onset.window(buffer, n)
-                if (opening.onset.silent()) tell { silent() }
-                if (onset) {
-                    tell { ready() }
-                    if (timed) {
-                        readyAt = SystemClock.uptimeMillis()
-                        Timber.d("voice ready: fromStartMs=%d", readyAt - startedAt)
-                    }
-                }
-                read.next(buffer, n, heard, oddsOf)
-                quiet.window(buffer, n, read.speech)
-                audio.trySend(Window(read.samples, read.odds))
-                if (++windows % LEVEL_EVERY == 0) {
-                    val level = rms(read.samples)
-                    tell { level(level) }
-                }
-                if (over) return
-            }
+            val before = synchronized(uiLock) { ui.toList().also { ui.clear() } }
+            if (closed) return before
+            val ops = pushed(RsVoiceEvent.Leaving) ?: return before
+            serial { for (op in ops) runOp(op, ArrayDeque()) }
+            return before + ops.filter(::forMain)
         } finally {
-            clips?.close()
-            odds.close()
+            pushLock.unlock()
         }
     }
 
-    /** silero's odds for FunTalk's cuts ([VoiceOdds]); the detector goes back to VoiceEngine for the next talk. */
-    private class Odds(vad: Vad?) {
-        private val taken = vad
-        private val odds = VoiceOdds(VoiceEngine.WINDOW, VoiceEngine.SAMPLE_RATE, vad?.let { v -> { w: FloatArray -> score(v, w) } })
+    override fun loading() = push(RsVoiceEvent.Loading)
 
-        val speech get() = odds.speech
+    override fun loaded(loaded: RsLoaded) = push(RsVoiceEvent.Loaded(loaded))
 
-        fun next(samples: FloatArray) = odds.next(samples)
+    override fun failed(why: RsFailure) = push(RsVoiceEvent.Failed(why))
 
-        fun close() {
-            taken?.let(VoiceEngine::offerOddsVad)
-        }
+    override fun pcm(samples: FloatArray, now: Long, framePosition: Long, nanoTime: Long) =
+        push(RsVoiceEvent.Pcm(samples, now, framePosition, nanoTime))
 
-        private companion object {
-            // sherpa's JNI says -1 when it failed rather than throwing
-            fun score(vad: Vad, window: FloatArray) = try {
-                vad.compute(window)
+    // at once where told on the main thread (the focus's listener): a lift right after must see it
+    override fun interrupted() {
+        if (Looper.myLooper() == main.looper) out.interrupted() else main.post { out.interrupted() }
+    }
+
+    override fun heat(tier: RsTier) = push(RsVoiceEvent.Heat(tier))
+
+    override fun funText(result: RsFunResult?, paced: Boolean) = serial {
+        funCalls--
+        pushNow(RsVoiceEvent.FunText(result, paced, clock()))
+        closeIfDone()
+    }
+
+    override fun funFailed(e: Throwable) = serial {
+        funCalls--
+        Timber.w(e, "voice fun")
+        pushNow(RsVoiceEvent.Failed(RsFailure.RECOGNITION))
+        closeIfDone()
+    }
+
+    private fun serial(task: () -> Unit) {
+        tasks += task
+        schedule()
+    }
+
+    private fun schedule() {
+        if (draining.compareAndSet(false, true)) thread.execute(::drain)
+    }
+
+    private fun drain() {
+        while (true) {
+            val task = tasks.poll() ?: break
+            try {
+                task()
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                Timber.w(e, "voice vad odds")
-                -1f
+                // the executor's own bug: the talk ends saying so, not the keyboard
+                Timber.w(e, "voice")
+                pushNow(RsVoiceEvent.Failed(RsFailure.RECOGNITION))
             }
         }
+        draining.set(false)
+        if (tasks.isNotEmpty()) schedule()
     }
 
-    private fun oddsVad(): Vad? = try {
-        VoiceEngine.takeOddsVad()
-    } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-        Timber.w(e, "voice vad odds")
-        null
+    // as the reference executor (youmo-voice's tests/run.rs): every op of a push done, then the events they made, in order
+    private fun pushNow(first: RsVoiceEvent) {
+        val pending = ArrayDeque<RsVoiceEvent>().apply { add(first) }
+        while (pending.isNotEmpty()) {
+            val ops = pushLock.withLock { if (closed) null else pushed(pending.removeFirst()) } ?: return
+            for (op in ops) runOp(op, pending)
+        }
     }
 
-    private fun speech(vad: Vad, samples: FloatArray, opening: Opening): Boolean {
+    // under [pushLock]; null once the run panicked, told as recognizing's failure
+    private fun pushed(event: RsVoiceEvent): List<RsVoiceOp>? {
+        stats.event(event, clock())
         val at = System.nanoTime()
-        vad.acceptWaveform(samples)
-        if (!vad.empty()) vad.clear()
-        val speech = vad.isSpeechDetected()
-        opening.vadTook(System.nanoTime() - at)
-        return speech
+        val ops = try {
+            stats.closing = event is RsVoiceEvent.Endpoint || event is RsVoiceEvent.Final
+            run.push(event)
+        } catch (e: EngineException) {
+            Timber.w(e, "voice run")
+            listOf(RsVoiceOp.StopMic, RsVoiceOp.Stop(RsMessage.RecognitionFailed))
+        }
+        stats.pushed(event, System.nanoTime() - at)
+        val shown = ops.filter(::forMain)
+        if (shown.isNotEmpty()) {
+            synchronized(uiLock) { ui.addAll(shown) }
+            main.post(showUi)
+        }
+        return ops
     }
 
-    /**
-     * From the record's timestamp (CLOCK_MONOTONIC, as uptime), so the tail counts from the finger, not
-     * from the capture path's latency; without one, from what is read.
-     */
-    private fun stamp(record: AudioRecord, timestamp: AudioTimestamp, at: Long): VoiceCaptureEnd.Stamp? {
-        if (record.getTimestamp(timestamp, AudioTimestamp.TIMEBASE_MONOTONIC) != AudioRecord.SUCCESS) return null
-        val frame = VoiceCaptureEnd.frameAt(timestamp.framePosition, timestamp.nanoTime, at * NS_PER_MS, VoiceEngine.SAMPLE_RATE)
-        return frame?.let { VoiceCaptureEnd.Stamp(it, timestamp.framePosition) }
+    private val showUi = Runnable {
+        val ops = synchronized(uiLock) { ui.toList().also { ui.clear() } }
+        for (op in ops) out.apply(op)
     }
 
-    private fun read(record: AudioRecord, buffer: FloatArray, shorts: ShortArray?): Int {
-        if (shorts == null) return record.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
-        val n = record.read(shorts, 0, shorts.size, AudioRecord.READ_BLOCKING)
-        for (i in 0 until n) buffer[i] = shorts[i] / PCM_16BIT_SCALE
-        return n
+    private fun forMain(op: RsVoiceOp) = when (op) {
+        is RsVoiceOp.Show, is RsVoiceOp.Compose, is RsVoiceOp.Commit, is RsVoiceOp.Level, is RsVoiceOp.Hint, is RsVoiceOp.Stop -> true
+        else -> false
     }
 
-    private fun rms(samples: FloatArray): Float {
-        var sum = 0f
-        for (s in samples) sum += s * s
-        // speech at a phone's distance is some 0.05 to 0.2: scaled so that reads as most of the way
-        return (sqrt(sum / samples.size) * LEVEL_SCALE).coerceIn(0f, 1f)
+    private fun runOp(op: RsVoiceOp, pending: ArrayDeque<RsVoiceEvent>) {
+        try {
+            if (!modelOp(op, pending)) noteOp(op)
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            // a model's native error is the talk's to show, not the keyboard's to crash on
+            Timber.w(e, "voice model")
+            pending.clear()
+            pending += RsVoiceEvent.Failed(RsFailure.RECOGNITION)
+        }
     }
+
+    // false: not the models' to do
+    private fun modelOp(op: RsVoiceOp, pending: ArrayDeque<RsVoiceEvent>): Boolean {
+        when (op) {
+            is RsVoiceOp.RunVad -> pending += RsVoiceEvent.Vad(models.vad(op.asks))
+            is RsVoiceOp.FeedStream -> {
+                val at = clock()
+                pending.addAll(models.feed(op.samples))
+                stats.acceptMax = maxOf(stats.acceptMax, clock() - at)
+            }
+            is RsVoiceOp.FinishStream -> {
+                stats.drainedAt = clock()
+                pending.addAll(models.finish(op.padding.toInt()))
+                stats.tailDecodedAt = clock()
+            }
+            is RsVoiceOp.DecodeFun -> {
+                funCalls++
+                models.decodeFun(op.call, this)
+            }
+            is RsVoiceOp.AbortFun -> models.abortFun()
+            is RsVoiceOp.RunTagger -> pending += RsVoiceEvent.Tagged(models.tag(op.text.toIntArray()))
+            is RsVoiceOp.StopMic -> {
+                models.stopMicrophone()
+                if (stats.capturedAt == 0L) stats.capturedAt = clock()
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    private fun noteOp(op: RsVoiceOp) {
+        when (op) {
+            is RsVoiceOp.Log -> log(op.line)
+            is RsVoiceOp.Hint -> if (op.hint == RsHint.READY) stats.ready(clock())?.let { if (timed) Timber.d(it) }
+            is RsVoiceOp.Show -> if (stats.shownAt == 0L && op.text.isNotEmpty()) stats.shownAt = clock()
+            is RsVoiceOp.Stop -> {
+                stopped = true
+                if (timed) stats.timingLine(models.heatLine(), clock())?.let { Timber.d(it) }
+                closeIfDone()
+            }
+            else -> Unit
+        }
+    }
+
+    private fun log(line: String) {
+        when {
+            // every build: what a tester's log needs to tell a deaf VAD from a dropped segment
+            line.startsWith("voice talk:") -> {
+                if (line.contains("end=done")) stats.saidAt = clock()
+                Timber.i(line)
+            }
+            // the app's numbers go after the enhanced voice's, once the text is in
+            line.startsWith("voice timing: engine=fun") -> {
+                stats.funLine = line
+                stats.tailDecodedAt = clock()
+            }
+            line.startsWith("voice capture:") -> if (timed) Timber.d(line + models.vadLine())
+            else -> if (timed) Timber.d(line)
+        }
+    }
+
+    // the models let go only once no Fun call runs on them: freeing the native context under one crashes
+    private fun closeIfDone() {
+        if (!stopped || funCalls > 0) return
+        val first = pushLock.withLock { (!closed).also { closed = true } }
+        if (!first) return
+        if (timed) Timber.d(stats.pushLine())
+        val calibration = try {
+            run.calibrationAfter()
+        } catch (e: EngineException) {
+            Timber.w(e, "voice calibration")
+            null
+        }
+        models.close(calibration)
+        run.close()
+    }
+
+    /** The talk's numbers for the log; [thread]'s but [startedAt]. */
+    private inner class Stats {
+        @Volatile
+        var startedAt = 0L
+        var readyAt = 0L
+        var shownAt = 0L
+        var liftAt = 0L
+        var capturedAt = 0L
+        var drainedAt = 0L
+        var tailDecodedAt = 0L
+        var saidAt = 0L
+        var acceptMax = 0L
+        var funLine: String? = null
+
+        // the user's words of the closed stretches (an Endpoint's or the Final's push), and of what showed
+        var closing = false
+        var pickMs = 0L
+        var pickMaxMs = 0L
+        var livePickMs = 0L
+        var livePicks = 0
+
+        // the pushes the microphone makes 30 times a second: the reads and silero's answers, with no engine asked
+        private val hot = LongArray(HOT_KEPT)
+        private var hots = 0
+        private var hotMost = 0L
+
+        fun event(event: RsVoiceEvent, now: Long) {
+            if (liftAt == 0L && (event is RsVoiceEvent.UserStop || event is RsVoiceEvent.Interrupted)) liftAt = now
+        }
+
+        fun pushed(event: RsVoiceEvent, ns: Long) {
+            if (event !is RsVoiceEvent.Pcm && event !is RsVoiceEvent.Vad) return
+            hot[hots % HOT_KEPT] = ns
+            hots++
+            hotMost = maxOf(hotMost, ns)
+        }
+
+        fun picked(ms: Long) {
+            if (closing) {
+                pickMs += ms
+                pickMaxMs = maxOf(pickMaxMs, ms)
+            } else {
+                livePickMs += ms
+                livePicks++
+            }
+        }
+
+        fun ready(now: Long): String? {
+            if (readyAt != 0L) return null
+            readyAt = now
+            return "voice ready: fromStartMs=${now - startedAt}"
+        }
+
+        fun pushLine(): String {
+            val kept = hot.copyOf(minOf(hots, HOT_KEPT)).also { it.sort() }
+            fun at(q: Double) = if (kept.isEmpty()) 0L else kept[((kept.size - 1) * q).toInt()] / NS_PER_US
+            return "voice push: n=$hots medianUs=${at(MEDIAN)} p99Us=${at(P99)} maxUs=${hotMost / NS_PER_US}"
+        }
+
+        // null for a talk that ended before its text came: a closed or failed talk's timing is no one's question
+        fun timingLine(heat: String, now: Long): String? {
+            if (saidAt == 0L) return null
+            val firstShown = if (shownAt > 0 && readyAt > 0) shownAt - readyAt else -1
+            val stopToClosed = if (liftAt > 0 && capturedAt > 0) capturedAt - liftAt else -1
+            val stopToSaid = if (liftAt > 0) now - liftAt else -1
+            val polish = if (tailDecodedAt > 0) saidAt - tailDecodedAt else -1
+            funLine?.let {
+                return String.format(
+                    Locale.ROOT, "%s firstShownFromReadyMs=%d stopToClosedMs=%d polishMs=%d stopToSaidMs=%d%s",
+                    it, firstShown, stopToClosed, polish, stopToSaid, heat,
+                )
+            }
+            return String.format(
+                Locale.ROOT,
+                "voice timing: firstShownFromReadyMs=%d stopToClosedMs=%d closedToDrainedMs=%d tailDecodeMs=%d polishMs=%d pickMs=%d pickMaxMs=%d livePickMs=%d livePicks=%d stopToSaidMs=%d acceptMaxMs=%d",
+                firstShown, stopToClosed, if (capturedAt > 0 && drainedAt > 0) drainedAt - capturedAt else -1,
+                if (drainedAt > 0) tailDecodedAt - drainedAt else -1, polish,
+                pickMs, pickMaxMs, livePickMs, livePicks, stopToSaid, acceptMax,
+            )
+        }
+    }
+
+    /** What the run asks of the engine, timed: [VoiceRunLanguage] tells each pick here. */
+    internal fun picked(ms: Long) = stats.picked(ms)
 
     companion object {
-        private const val CHANNEL = AudioFormat.CHANNEL_IN_MONO
-        // float as the VAD and recognizer take it, where the capture path has it; else 16-bit, which every device records in
-        private val ENCODINGS = listOf(
-            AudioFormat.ENCODING_PCM_FLOAT to Float.SIZE_BYTES,
-            AudioFormat.ENCODING_PCM_16BIT to Short.SIZE_BYTES,
-        )
-        private const val PCM_16BIT_SCALE = 32768f
-        private const val LEVEL_EVERY = 3
-        private const val LEVEL_SCALE = 5f
+        /**
+         * Every talk's pushes and its base models, one at a time: the last talk's tail still decoding does not
+         * overlap the next one's stream. The enhanced voice's calls run on FunEngine.thread.
+         */
+        val THREAD: Executor = Executors.newSingleThreadExecutor { Thread(it, "voice-run").apply { isDaemon = true } }
+
+        private const val LEAVE_WAIT_MS = 250L
+        private const val HOT_KEPT = 4096
         private const val NS_PER_US = 1_000L
-        private const val BUFFER_S = 2
-        private const val EMPTY_READ_WAIT_MS = 5L
+        private const val MEDIAN = 0.5
+        private const val P99 = 0.99
     }
 }
+
+/** A model load's failure as told: a library not loading for the enhanced pack is its runtime missing, not a model. */
+internal fun loadFailure(e: Throwable, engine: String?): RsFailure =
+    if (e is LinkageError && engine == VoiceEngine.FUN) RsFailure.FUN_UNAVAILABLE else RsFailure.NO_MODEL
 
 internal suspend fun <T> cancelledElsewhereAs(fallback: T, block: suspend () -> T): T = try {
     block()
@@ -818,11 +389,3 @@ internal suspend fun <T> cancelledElsewhereAs(fallback: T, block: suspend () -> 
     Timber.w(e, "cancelled elsewhere")
     fallback
 }
-
-/** A microphone read that never returns leaves the talk unreleased, its own clock never started: the session's give-up then. */
-internal fun funOverdue(worked: Boolean, released: Boolean, overdue: () -> Boolean): Boolean? =
-    if (worked) true else if (!released) null else overdue()
-
-/** A model load's failure as told: a library not loading for the enhanced pack is its runtime missing, not a model. */
-internal fun loadFailure(e: Throwable, engine: String?): VoiceListener.Failure =
-    if (e is LinkageError && engine == VoiceEngine.FUN) VoiceListener.Failure.FunUnavailable else VoiceListener.Failure.NoModel

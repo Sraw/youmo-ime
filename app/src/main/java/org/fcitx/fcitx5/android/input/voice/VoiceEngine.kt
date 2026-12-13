@@ -16,18 +16,15 @@ import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.OnlineModelConfig
 import com.k2fsa.sherpa.onnx.OnlineRecognizer
 import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig
-import com.k2fsa.sherpa.onnx.OnlineRecognizerResult
 import com.k2fsa.sherpa.onnx.OnlineStream
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.async
@@ -39,6 +36,7 @@ import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.pack.AppData
 import org.fcitx.fcitx5.android.data.pack.DataSource
 import org.fcitx.fcitx5.android.data.pack.PackStore
+import org.fcitx.fcitx5.android.engine.rs.RustVoiceRun
 import org.fcitx.fcitx5.android.funasr.FunAsr
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
@@ -106,14 +104,6 @@ object VoiceEngine {
 
     /** The voice pack's engine; null without a usable one. */
     fun engine(): String? = engineOf(PackStore.status(PackKind.VOICE))
-
-    /**
-     * Every listener's recognizer calls, one at a time: a talk's tail still decoding and the next talk's
-     * stream on the same recognizer (which keeps its last hotword graph) never run at once. Decodes
-     * suspend, so listeners still interleave on this one thread.
-     */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val decoder: CoroutineDispatcher = Dispatchers.Default.limitedParallelism(1)
 
     private val lock = Any()
     // written under [lock]; read without it by offerVad (the capture thread), which must not wait out a model load
@@ -230,12 +220,6 @@ object VoiceEngine {
         else -> recognizer.createStream()
     }
 
-    /** Of its hypotheses, the one [VoiceChoice] chooses, one with no 生僻字屏蔽 character first; blocked words were cut in the search. */
-    suspend fun choose(result: OnlineRecognizerResult, words: VoiceHotwords.Words, language: VoiceChoice.Language): String {
-        val heard = VoiceChoice.Heard(result.nbest.toList(), result.nbestScores, result.text)
-        return VoiceChoice.choose(heard, words.blockedWords, language, held = words::holds) { heard }
-    }
-
     /** Read again for each listener; with [habits] off (用我的输入习惯) none of the user's, the blocked still blocked. */
     suspend fun userHotwords(fcitx: HostConnection, habits: Boolean = true): VoiceHotwords.Words {
         // not cancelled with the wait: a late read is remembered for the next listener. One read at a time,
@@ -275,20 +259,14 @@ object VoiceEngine {
     @Volatile private var tokenChars: Pair<Long, List<String>>? = null
 
     // Fun-ASR may write any character, with no search to hold one back from: the held ones are written another way after
-    private fun recognizerChars(): List<String> = if (engine() == FUN) hanChars else try {
+    private fun recognizerChars(): List<String> = if (engine() == FUN) RustVoiceRun.recognizerChars(true, "") else try {
         val file = File(path("tokens.txt"))
         val stamp = file.lastModified()
-        tokenChars?.takeIf { it.first == stamp }?.second ?: file.useLines { lines ->
-            lines.map { it.substringBefore(' ') }
-                .filter { it.codePointCount(0, it.length) == 1 && Character.UnicodeScript.of(it.codePointAt(0)) == Character.UnicodeScript.HAN }
-                .toList()
-        }.also { tokenChars = stamp to it }
+        tokenChars?.takeIf { it.first == stamp }?.second ?: RustVoiceRun.recognizerChars(false, file.readText()).also { tokenChars = stamp to it }
     } catch (e: IOException) {
         Timber.w(e, "voice tokens not read: no character held back from the search")
         emptyList()
     }
-
-    private val hanChars by lazy { ((0x3400..0x4DBF) + (0x4E00..0x9FFF)).map { String(Character.toChars(it)) } }
 
     // the engine still starting or busy: voice input with the words last read, not a wait
     private const val USER_WORDS_MS = 2000L

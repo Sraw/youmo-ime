@@ -38,8 +38,18 @@ fn t(s: &str) -> Text {
 }
 
 fn run(field: Field) -> VoiceRun {
-    let config =
-        RunConfig { as_it_goes: false, composes: true, end_mark: Mode::Auto, field, polish_hinted: Vec::new() };
+    run_for(field, false)
+}
+
+fn run_for(field: Field, enhanced: bool) -> VoiceRun {
+    let config = RunConfig {
+        as_it_goes: false,
+        composes: true,
+        end_mark: Mode::Auto,
+        field,
+        polish_hinted: Vec::new(),
+        enhanced,
+    };
     VoiceRun::new(config, Box::new(NoLanguage))
 }
 
@@ -375,4 +385,37 @@ fn the_record_time_counts_the_tail_from_the_finger_not_from_what_was_read() {
     // the record says its frame now: the lift fell 200 ms (3,200 frames) back
     let stamped = blocks_after_lift(|read, now| Some(RecordTime { frame_position: read, nano_time: now * 1_000_000 }));
     assert_eq!(1, stamped);
+}
+
+// the enhanced pack known from the press: what is said while its models load is scored for its cuts, not lost
+#[test]
+fn the_enhanced_packs_sound_is_scored_before_its_models_are_in() {
+    for (enhanced, scored) in [(true, true), (false, false)] {
+        let mut r = run_for(Field::Other, enhanced);
+        let tone: Vec<f32> = (0..1600).map(|i| 0.1 * (i as f32 * 0.3).sin()).collect();
+        let ops = r.push(VoiceEvent::Pcm { samples: tone, now: 100, at: None });
+        let asks = ops
+            .iter()
+            .find_map(|o| match o {
+                VoiceOp::RunVad(asks) => Some(asks),
+                _ => None,
+            })
+            .expect("windows asked of silero");
+        assert_eq!(scored, asks.iter().all(|a| a.odds.is_some()), "enhanced {enhanced}");
+    }
+}
+
+// the enhanced voice's work still due when the field is left: the talk ends once, its Stop the last op
+#[test]
+fn leaving_mid_block_ends_the_enhanced_talk_once() {
+    let mut x = executor(Field::Chat);
+    x.push(loaded(Engine::Fun));
+    x.talk(40);
+    x.push(VoiceEvent::Leaving);
+    assert!(x.run.over());
+    let stops = x.log.iter().filter(|o| matches!(o, VoiceOp::Stop(_))).count();
+    assert_eq!(1, stops, "{:?}", x.log);
+    assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last());
+    let lines = x.log.iter().filter(|o| matches!(o, VoiceOp::Log(l) if l.starts_with("voice talk:"))).count();
+    assert_eq!(1, lines);
 }

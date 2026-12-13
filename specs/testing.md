@@ -331,7 +331,7 @@ a settings page, rotation, a field type, an upgrade) is tried on a device before
   (below); `uat/tools/avd.sh` makes the AVD and its snapshot `clean`. Root via `adb root`.
   Voice (UAT 12) is said with clips made by `uat/tools/voice-clips.py` (Kokoro, offline, into
   `dev/uat-out/voice-clips/`, not in git), played by the debug build's clip microphone (the voice pack imported):
-  `VoiceClipMic` stands in for what `VoiceListener` reads from the AudioRecord (still opened,
+  `VoiceClipMic` stands in for what `DeviceVoiceModels` reads from the AudioRecord (still opened,
   started and released; the permission still checked), a window at a time at the microphone's
   pace, the queued clips and pauses in order, then a faint noise (never exact zero) till the talk
   ends, so the endpoint, the live text and the level run as on a phone. The shell drives it

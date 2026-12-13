@@ -62,7 +62,7 @@ class VoiceHoldUatTest {
     private var cues = 0
 
     private val h = KeyboardHarness().also {
-        VoiceSession.listening = { events, _ -> voice.also { v -> v.events = events } }
+        voice.install()
         val was = VoiceStyle.haptics
         VoiceStyle.haptics = { _, cue -> if (cue) cues++ }
         restore += { VoiceStyle.haptics = was }
@@ -71,7 +71,7 @@ class VoiceHoldUatTest {
     @After
     fun close() {
         h.close()
-        VoiceSession.listening = null
+        FakeRecognizer.uninstall()
         restore.asReversed().forEach { it() }
     }
 
@@ -422,7 +422,7 @@ class VoiceHoldUatTest {
     @Uat("VO-06")
     fun numbersAreWrittenInDigits() {
         allowMicrophone()
-        voice.polish = { VoicePolishStream(numberTags, numberTagger) }
+        voice.polish = numberTags to numberTagger
         h.start()
         say("二零零二年")
         say("百分之五十七")
@@ -433,7 +433,7 @@ class VoiceHoldUatTest {
     @Uat("VO-06")
     fun aTaggerFailingTypesTheRawText() {
         allowMicrophone()
-        voice.polish = { VoicePolishStream(numberTags, numberTagger) }
+        voice.polish = numberTags to numberTagger
         voice.finishRaw = true
         h.start()
         say("二零零二年")
@@ -461,7 +461,7 @@ class VoiceHoldUatTest {
     @Uat("VO-07")
     fun wordsWithNumeralsAreLeftAlone() {
         allowMicrophone()
-        voice.polish = { VoicePolishStream(numberTags, VoicePolishStream.Tagger { w -> VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size)) }) }
+        voice.polish = numberTags to VoicePolishStream.Tagger { w -> VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size)) }
         h.start()
         say("这个电影十分有趣")
         assertEquals("这个电影十分有趣", text())
@@ -716,6 +716,6 @@ class VoiceHoldUatTest {
         say("汪小明")
         assertEquals("汪小明", text())
         // put in over the engine (commitOverEngine): no word chosen, added or learned from it
-        assertEquals(listOf("reset()", "voiceSaid(汪小明, 汪小明, false)"), h.api.calls)
+        assertEquals(listOf("reset()", "voiceSaid(汪小明, 汪小明, false)"), h.api.calls.filterNot { it.startsWith("voiceStretches(") })
     }
 }

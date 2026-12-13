@@ -27,7 +27,7 @@ open class VoiceTapUat {
     protected val restore = mutableListOf<() -> Unit>()
 
     protected val h = KeyboardHarness().also {
-        VoiceSession.listening = { events, _ -> voice.also { v -> v.events = events } }
+        voice.install()
         val was = VoiceStyle.haptics
         VoiceStyle.haptics = { _, _ -> }
         restore += { VoiceStyle.haptics = was }
@@ -36,7 +36,7 @@ open class VoiceTapUat {
     @After
     fun close() {
         h.close()
-        VoiceSession.listening = null
+        FakeRecognizer.uninstall()
         restore.asReversed().forEach { it() }
     }
 

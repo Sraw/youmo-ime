@@ -575,12 +575,13 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     private val pickLock = Any()
     private var picking: Pair<VoiceHomophones, RsVoiceSet>? = null
 
-    override fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String {
-        val set = synchronized(pickLock) {
-            picking?.takeIf { it.first === homophones }?.second
-                ?: door { rust.voiceSet(rsHomophones(homophones)) }.also { picking = homophones to it }
-        }
-        return door { rust.voicePickIn(set, text, before, blocked) }
+    override fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String =
+        door { rust.voicePickIn(voiceSet(homophones), text, before, blocked) }
+
+    /** [homophones] as the voice talk (`RustVoiceRun`) takes them, the set [voicePick] asks of. */
+    fun voiceSet(homophones: VoiceHomophones): RsVoiceSet = synchronized(pickLock) {
+        picking?.takeIf { it.first === homophones }?.second
+            ?: door { rust.voiceSet(rsHomophones(homophones)) }.also { picking = homophones to it }
     }
 
     override fun voiceStretches(texts: List<String>) = unopened({ }) { rust.voiceStretches(texts) }
