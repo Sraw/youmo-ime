@@ -1141,11 +1141,6 @@ impl Typist {
         self.did([opened])
     }
 
-    /// The clipboard's text, whose characters Unicode input lists when opened.
-    pub fn set_clipboard(&self, text: &str) {
-        self.host.set_clipboard(Utf16::from(text));
-    }
-
     /// The input method's toggles as Android's status area has them: 繁體, Chinese marks, full width; none in English.
     pub fn toggles(&self) -> Result<Vec<Toggle>, String> {
         let entries = self.host.status_area().map_err(|e| describe(&e))?;

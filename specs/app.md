@@ -293,7 +293,7 @@ gives none): `KeyDefaults.of(id, KeyboardVariant, NodeFacts)` gives a `DefaultLi
 stored: the nine keys' and grouped keys' letters and digits, `;`) and a symbols layer, each an `Item` with a `Commit`
 (`AsKey` through the keyboard's own resolve as `Source.Popup`, `AsIs`, `Keypad(n)` the number pad's meaning, `Action`
 from a layout's `<item send=…>`), and a first; `KeyDefaults.function` (`COMMA`, `PERIOD`) the one comma and period list and `KeyDefaults.FUNCTION_ACTIONS` the
-action long presses (符 quick phrase, 123 Unicode, 🌐 the picker, ⇧ caps lock, space), the same on every keyboard and panel;
+action long presses (符 quick phrase, 123 Unicode, opening with nothing listed, never the clipboard; 🌐 the picker, ⇧ caps lock, space), the same on every keyboard and panel;
 `SlotDefaults` the default slots. A layout's own `swipe-up`/`alt` is its default first (`NodeFacts.layoutFirst`): since 0.6.1 a theme pack's never reaches it (KeyData puts the app's key's of the name in its place), only a custom layout's on a name of its own; a group key's corner is the built-in table's at `NodeFacts.place`, the place of the app's key of its name (KeyData), none for a name of its own;
 the grouped keys read only the built-in symbols, never the full keyboard's user lists. The user's layer is ime-core
 `input/keys/`: `KeyLists` parses and writes `key_lists` (`@2` then `keyid\toff` or `keyid\tset\t<*|!|:item>\t…`, at most

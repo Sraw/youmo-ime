@@ -35,15 +35,15 @@
 ### QU-06 [P1] 长按 123 进入 Unicode 输入，按名字找字符
 - **前提**：B0。
 - **操作**：长按 **123**；点 d e g r e e。
-- **预期**：栏上显示"Unicode："；候选里有「°」。点它，框里是「°」。
+- **预期**：栏上显示"Unicode："，打字前候选区是空的；打完候选里有「°」。点它，框里是「°」。
 - **JVM**：`HostCasesUatTest.unicodeByName`（栏上「Unicode」，degree 候选有「°」，点它上屏）；设备上不跑。
 - **iOS**：`ios/tools/sim-test.sh` 的 testUnicode（长按 123，打 smile，点第一个候选上屏）。
 
 ### QU-07 [P1] 十六进制编码
 - **前提**：B0，长按 **123** 进入 Unicode 输入。
 - **操作**：打 `U+4F60`（U 用 ⇧ 加 u，+ 是 d 的键角），看候选。
-- **预期**：候选里有「你」。
-- **JVM**：`HostCasesUatTest.unicodeByHexCode`（U+4F60 候选有「你」）；设备上不跑。
+- **预期**：候选里有「你」，旁边的名字是「中日韩统一表意文字-4F60」（不是「…-%X」）。
+- **JVM**：`HostCasesUatTest.unicodeByHexCode`（U+4F60 候选有「你」）；名字由 Rust 的 `the_apps_character_names_with_printfs_marks_name_a_character_by_its_code`（ffi，用安卓的 zh-CN 字串）和 typist 的 `unicode_input_finds_a_character_by_its_code_where_there_is_the_data`（iOS、鸿蒙共用的字串）断言；设备上不跑。
 
 ### QU-08 [P1] 快速输入不给英文单词
 - **前提**：B0，长按 **符** 进入快速输入。
@@ -193,3 +193,9 @@
 - **JVM**：`QuickPhraseKeyboardUatTest.shownAsAListThePhrasesAreRowsInPlaceOfTheKeysATapCommits`（图 `list`）、`RustPanelsTest.theEnterKeyAndTheQuickListAreRusts` 和 `quick_list` 的测试（Rust）；设备上冒烟。
 - **iOS**：`PanelsUITests.testQuickInput` 末尾（App 的快速输入页打开「列表」`quickList`，进快速输入后有 `quick-list-0`，点了上屏）。
 - **鸿蒙**：手工照做（设置 → 快速输入 最下面「列表」；面板里每行 id `quick-list-<序号>`，栏上「返回」`quick-list-back`）。
+
+### QU-32 [P0] Unicode 打开时不列剪贴板
+- **前提**：B0；在「长文本」框里复制「公园」（剪贴板里最新的一条是它）。
+- **操作**：打开输入测试台 `types` 页，分别点普通框 `text`、密码框 `pw_text`、无痕框 `no_learning`，每个框里长按 **123** 打开 Unicode 输入，看栏上和候选区，再点 ⌫ 退出。
+- **预期**：三种框里栏上都是「Unicode：(输入编码或者描述来搜索 Unicode 字符)」，候选区是空的，看不到「公」「园」（0.7.2 安卓上会把剪贴板里的字逐个列出来，密码框、无痕框也列）。
+- **JVM**：`UnicodeInputTest.searchOpensWithNothingListed`（ime-core）、Rust host 的 `search_opens_with_nothing_listed`、ffi 的 `unicode_input_opens_with_nothing_listed_then_finds_what_is_typed`、typist 的 `unicode_input_finds_a_character_by_its_code_where_there_is_the_data`（iOS、鸿蒙）；剪贴板这条线（`RsModuleInputs.clipboard`、`set_clipboard`、`KotlinHost` 的剪贴板监听）已整条删掉，没有东西能把剪贴板交给 Unicode；设备上照跑。

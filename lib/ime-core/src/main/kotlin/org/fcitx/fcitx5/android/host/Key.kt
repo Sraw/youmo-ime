@@ -227,4 +227,8 @@ object KeyCodes {
     /** Any private use character: the app drops such a key coming back unhandled rather than commit it. */
     fun isInternal(codePoint: Int): Boolean =
         KeySyms.isPrivateUse(codePoint)
+
+    /** A C0 control or DEL but Tab and newline: a key handed back as one would put an invisible character in the field (Escape's U+001B). */
+    fun isControl(codePoint: Int): Boolean =
+        codePoint in 0..0x1F && codePoint != '\t'.code && codePoint != '\n'.code || codePoint == 0x7F
 }

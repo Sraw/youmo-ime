@@ -599,8 +599,14 @@ impl KeyRouter {
             return;
         }
         let chinese = is_chinese(im_name);
+        // the screen's Escape (九键's 重输) clears what is typed and is never the app's: let through, the app would
+        // type U+001B; a hardware Esc still reaches the app with nothing typed
+        let screen_escape = e.is_virtual && key.sym == KeySyms::ESCAPE;
         if !chinese && !self.suggests_english(ic, e.is_virtual) {
             self.as_is(ic, im_name, e, sv);
+            if screen_escape {
+                e.filter_and_accept();
+            }
             return;
         }
         // a hardware - and = turn pages while typing; otherwise they are marks
@@ -639,6 +645,7 @@ impl KeyRouter {
         // pinyin failing to take a code (its session not made) still swallows it
         if self.send(ic, im_name, sent, arg, payload, sv)
             || code
+            || screen_escape
             || (what == event::CHAR && chinese && self.push_punctuation(ic, key, sv))
         {
             e.filter_and_accept();

@@ -16,13 +16,12 @@ data class UnicodeStrings(
 
 /**
  * fcitx's unicode temp mode: Ctrl+Alt+Shift+U searches characters by name, alias or code; Ctrl+Shift+U types a hex
- * code. Opened with nothing typed, the search lists the latest clipboard text's characters (fcitx's editor selection
- * and X primary selection have no source here). When [loadData] gives null the mode never starts.
+ * code. Opened with nothing typed, the search lists nothing: fcitx lists the selection's characters, which here would
+ * be the clipboard shown unasked, in password fields too. When [loadData] gives null the mode never starts.
  */
 class UnicodeInput(
     private val host: TempModeHost,
     private val loadData: () -> ByteArray?,
-    private val clipboard: () -> String = { "" },
     private val strings: UnicodeStrings = UnicodeStrings(),
     // the index is built off the host thread; priority 4 (nice 10), not MIN's 19, as a key typed meanwhile waits on it
     private val background: (() -> Unit) -> Unit = { Thread(it, "host-unicode").apply { priority = Thread.NORM_PRIORITY - 1 }.start() },
@@ -183,7 +182,8 @@ class UnicodeInput(
                 }
                 s.list = list(words, SEARCH_LABELS)
             } else if (trigger) {
-                s.list = list(clipboardChars(), emptyList())
+                // an empty list, not none: it keeps Return and the list's keys from being typed into the search
+                s.list = list(emptyList(), emptyList())
             } else {
                 s.list = null
             }
@@ -197,23 +197,6 @@ class UnicodeInput(
         TempCandidateList(words, TempKeys.PAGE_SIZE, labels, LayoutHint.Vertical).also {
             if (it.totalSize > 0) it.setGlobalCursorIndex(0)
         }
-
-    /** Up to 21 distinct characters, each with its code and name. */
-    private fun clipboardChars(): List<TempCandidate> {
-        val text = clipboard()
-        val d = data!!
-        val out = ArrayList<TempCandidate>()
-        var counter = 0
-        // a lone surrogate is no character (fcitx skips invalid UTF-8); a nameless one shows its code alone
-        val chars = text.codePoints().distinct().filter { it !in Character.MIN_SURROGATE.code..Character.MAX_SURROGATE.code }
-        for (chr in chars) {
-            val name = d.name(chr)
-            out.add(TempCandidate(String(Character.toChars(chr)), if (name.isEmpty()) "U+%04X".format(chr) else "U+%04X %s".format(chr, name), null))
-            if (counter >= CLIPBOARD_LIMIT) break
-            counter++
-        }
-        return out
-    }
 
     private fun show(ic: InputContext, trigger: Boolean) {
         val s = ic.propertyFor(state)
@@ -245,7 +228,6 @@ class UnicodeInput(
 
     companion object {
         private const val MAX_SIZE = 30
-        private const val CLIPBOARD_LIMIT = 20
         private val COMMIT_KEYS = setOf(KeySyms.SPACE, KeySyms.KP_SPACE, KeySyms.RETURN, KeySyms.KP_ENTER)
 
         /** `TriggerKey` and `DirectUnicodeMode` defaults. */

@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.core
 
 import android.content.Context
 import android.os.Looper
-import androidx.annotation.Keep
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -16,7 +15,6 @@ import kotlinx.coroutines.yield
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -242,18 +240,6 @@ class KotlinHost(
     // what the next write keeps of them
     private val confTexts = HashMap<String, String?>()
 
-    // Unicode lists its characters when it opens
-    @Volatile
-    private var clipboardText = ""
-
-    @Keep
-    private val onClipboardUpdate = ClipboardManager.OnClipboardUpdateListener {
-        // fcitx's clipboard kept passwords out of what it offered
-        clipboardText = if (it.sensitive) "" else it.text
-        // the listener's own thread: the Rust host takes it from any, a closed one ignores it
-        (core as? HostSeam.Rust)?.door?.let { door -> runCatching { door.setClipboard(clipboardText) } }
-    }
-
     private var firstRun by AppPrefs.getInstance().internal.firstRun
 
     private val host: HostSeam get() = core ?: throw IllegalStateException("the host did not start")
@@ -470,8 +456,6 @@ class KotlinHost(
             return
         }
         lifecycleRegistry.postEvent(HostLifecycle.Event.ON_START)
-        ClipboardManager.lastEntry?.let { clipboardText = if (it.sensitive) "" else it.text }
-        ClipboardManager.addOnUpdateListener(onClipboardUpdate)
         dispatcher.start()
         dispatcher.dispatch(EmptyCoroutineContext) {
             try {
@@ -495,7 +479,6 @@ class KotlinHost(
         }
         lifecycleRegistry.postEvent(HostLifecycle.Event.ON_STOP)
         Timber.i("KotlinHost stop()")
-        ClipboardManager.removeOnUpdateListener(onClipboardUpdate)
         // the main thread waits for the stop: an ANR if it also waited for the engine's writes
         val waits = !Looper.getMainLooper().isCurrentThread
         try {
@@ -532,10 +515,9 @@ class KotlinHost(
         pagedCached = HostEvent.Paged.EMPTY
     }
 
-    /** A failed [startup] leaves STARTING, which [stop] skips: tear down its thread and clipboard listener so later tests do not see them. */
+    /** A failed [startup] leaves STARTING, which [stop] skips: tear down its thread so later tests do not see it. */
     @VisibleForTesting
     internal fun tearDownFailedStart() {
-        ClipboardManager.removeOnUpdateListener(onClipboardUpdate)
         dispatcher.stop {}
     }
 
@@ -626,7 +608,7 @@ class KotlinHost(
     private fun rustHost(engines: RustEngines, strings: AppHostStrings, profile: Profile, firstRun: Boolean): HostSeam? {
         val (door, made) = try {
             val setup = RsHostSetup(profile.text(), firstRun, showInputMethodInformation, (ThisDevice.profile?.autoLevel ?: ModelLevel.MEDIUM).name, RustHostDoor.strings(strings))
-            val inputs = RsModuleInputs(moduleFiles(), moduleData, clipboardText, background = true)
+            val inputs = RsModuleInputs(moduleFiles(), moduleData, background = true)
             RustHostDoor.open(engines, setup, inputs)
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             // the binding's EngineException is no RuntimeException
@@ -847,7 +829,6 @@ class KotlinHost(
         quickPhrases = quickPhrases,
         quickPhraseHooks = quickPhraseHooks,
         charSelectData = ::charSelectData,
-        clipboard = { clipboardText },
     )
 
     private fun punctuationProfile(): PunctuationProfile =

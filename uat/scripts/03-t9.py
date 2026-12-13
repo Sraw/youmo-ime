@@ -349,6 +349,38 @@ def t9102(d):
     return "；".join(seen)
 
 
+def _retype_types_nothing(d):
+    p = script("04-panels")
+    p.testbed_page(d, "types")
+    p.tb_field(d, "text")
+    text = lambda: d.testbed_state()["text"]["text"]
+    seen = []
+
+    def retype(what):
+        d.tap(d.keys(refresh=True)["重输"], 0.8)
+        t = text()
+        check("\x1b" not in t, f"{what}：框里有 U+001B {t!r}")
+        seen.append(f"{what} {t!r}")
+        return t
+
+    check(retype("空框点重输") == "", f"空框点重输后框里 {text()!r}")
+    t9(d, "64426")
+    c = d.cands()
+    d.pick(first(c))
+    word = text()
+    d.cands(timeout=3)
+    shown = d.candidates()
+    retype("联想时点重输")
+    check(not d.candidates() or d.candidates() != shown, f"联想时点重输，联想没关：{d.candidates()[:4]}")
+    check(retype("再点重输") == word, f"再点重输后框里 {text()!r}，上屏的是 {word!r}")
+    return "；".join(seen)
+
+
+@case("T9-103", base="B0-九键", mutates=True)
+def t9103(d):
+    return _retype_types_nothing(d)
+
+
 @case("T9-70", base="B0-九键", mutates="learn", visual=True, platforms="android,ios,harmony")
 def t970(d):
     return script("06-pinyin").latin_mix(d, t9, "9633474663", "474663", "96636546842678244326")

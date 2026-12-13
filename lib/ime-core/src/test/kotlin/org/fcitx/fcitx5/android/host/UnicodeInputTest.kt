@@ -23,7 +23,7 @@ class UnicodeInputTest {
     }
 
     private var loads = 0
-    private val rig = TempModeRig(QuickPhraseTable.load(emptyList()), { loads++; DATA }, clipboard = "a中a😀")
+    private val rig = TempModeRig(QuickPhraseTable.load(emptyList()), { loads++; DATA })
 
     private fun search() = rig.press('u'.code, KeyStates.CTRL_ALT_SHIFT)
     private fun direct() = rig.press('u'.code, CTRL_SHIFT)
@@ -53,17 +53,12 @@ class UnicodeInputTest {
     }
 
     @Test
-    fun searchOpensOnTheClipboardsCharacters() {
+    fun searchOpensWithNothingListed() {
         assertTrue(search().accepted)
         assertTrue(rig.unicode.isActive(rig.ic))
         assertEquals("Unicode: (Type to search unicode by code or description)", rig.aux)
-        assertEquals(listOf("a", "中", "😀"), rig.page)
-        val list = rig.panel.candidates!!
-        assertEquals("U+0061 LATIN SMALL LETTER A", list.candidate(0).comment)
-        assertEquals("U+4E2D CJK UNIFIED IDEOGRAPH-4E2D", list.candidate(1).comment)
-        assertEquals(LayoutHint.Vertical, list.layoutHint)
-        assertEquals("", list.label(0))
-        // display only: Return and Alt+1 do nothing (DisplayOnlyCandidateWord)
+        assertEquals(emptyList<String>(), rig.page)
+        // nothing to pick: Return and Alt+1 do nothing
         rig.press(KeySyms.RETURN)
         rig.press('1'.code, KeyStates.ALT)
         assertTrue(rig.unicode.isActive(rig.ic))
@@ -71,12 +66,11 @@ class UnicodeInputTest {
     }
 
     @Test
-    fun aLoneSurrogateInTheClipboardIsNotListed() {
-        // fcitx skips text that is not valid UTF-8; an unassigned one is listed by the data's name for it
-        val odd = TempModeRig(QuickPhraseTable.load(emptyList()), { DATA }, clipboard = "\uD800x\u0378")
-        assertTrue(odd.press('u'.code, KeyStates.CTRL_ALT_SHIFT).accepted)
-        assertEquals(listOf("x", "\u0378"), odd.page)
-        assertEquals("U+0378 <not assigned>", odd.panel.candidates!!.candidate(1).comment)
+    fun aNameFoundIsTheDatasNameByCode() {
+        search()
+        rig.type("4e2d")
+        assertEquals("中", rig.page[0])
+        assertEquals("CJK UNIFIED IDEOGRAPH-4E2D", rig.panel.candidates!!.candidate(0).comment)
     }
 
     @Test

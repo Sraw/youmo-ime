@@ -168,11 +168,12 @@ fn quick_input_lists_the_users_entries_and_the_apps_and_keeps_when_one_was_used(
 fn unicode_input_finds_a_character_by_its_code_where_there_is_the_data() {
     let data = std::fs::read(repo("app/src/main/host-assets/pkgdata/unicode/charselectdata")).unwrap();
     let mut t = open(&pack("unicode", &[(CHAR_SELECT, &data)]));
-    t.set_clipboard("☃");
     let r = t.unicode(true).unwrap();
-    assert!(r.aux.starts_with("Unicode：") && r.candidates.iter().any(|c| c.contains('☃')), "{r:?}");
+    assert!(r.aux.starts_with("Unicode：") && r.candidates.is_empty(), "opened, nothing listed: {r:?}");
     let r = typed(&mut t, "4e00");
     assert!(r.candidates[0].contains('一'), "{r:?}");
+    // the app's names carry printf's marks, which the host's search fills as its own
+    assert_eq!(r.hints[0], "中日韩统一表意文字-4E00", "{r:?}");
     assert_eq!(t.pick_nth(0, true).unwrap().commit, "一");
     let mut none = open(&pack("no-unicode", &[]));
     assert_eq!(none.unicode(true).unwrap().aux, "");

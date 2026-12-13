@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
@@ -181,6 +182,17 @@ class T9UatTest {
         typing(false)
         assertEquals("", h.field.text.toString())
         assertTrue(h.texts().toString(), "…" in h.texts() && "ni" !in h.texts())
+    }
+
+    @Test
+    @Uat("T9-103")
+    fun startOverOnAnEmptyFieldTypesNothing() {
+        val h = harness().start()
+        h.tap(h.key("重输"))
+        assertEquals(listOf("sendKey(sym=${FcitxKeyMapping.FcitxKey_Escape}, states=536870912, code=0, up=false)"), h.sentKeys())
+        // a host that left the screen's Escape unhandled hands it back with its U+001B: never typed
+        h.emit(HostEvent.Key(FcitxKeyMapping.FcitxKey_Escape, KeyStates.Virtual.states.toInt(), 0x1B, false, 0))
+        assertEquals("", h.field.text.toString())
     }
 
     @Test

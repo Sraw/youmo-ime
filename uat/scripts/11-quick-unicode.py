@@ -4,7 +4,7 @@ import os
 import tempfile
 import time
 
-from uat import PKG, Blocked, app_prefs, case, check, BAR_BOTTOM
+from uat import PKG, Blocked, app_prefs, case, check, script, BAR_BOTTOM
 
 
 def bar_label(d, s=None):
@@ -221,3 +221,23 @@ def qu31(d):
     check(d.key_node("q"), "关掉列表后键盘不在")
     return f"列表两行 {rows}，点一行上屏「{t}」；← 回到键盘；关掉后照旧是候选栏"
 
+
+@case("QU-32", mutates=True)
+def qu32(d):
+    script("05-toolbar").copy_word(d, "公园")
+    p = script("04-panels")
+    p.testbed_page(d, "types")
+    seen = []
+    for rid in ("text", "pw_text", "no_learning"):
+        p.tb_field(d, rid)
+        k = d.key_node("123")
+        d.hold(k.c, 900)
+        time.sleep(0.8)
+        lab = bar_label(d)
+        c = d.cands(timeout=2)
+        check(any("Unicode" in x for x in lab), f"{rid}：栏上 {lab}")
+        check(not any("公" in t or "园" in t for t in c), f"{rid}：Unicode 一打开就列出了剪贴板 {c[:5]}")
+        check(not c, f"{rid}：候选区不空 {c[:5]}")
+        d.bksp()
+        seen.append(f"{rid} 栏上 {[x for x in lab if 'Unicode' in x][:1]}、候选 {len(c)} 个")
+    return "；".join(seen)

@@ -681,7 +681,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                         FcitxKeyMapping.FcitxKey_Up -> sendLine(SpaceCursor.Line.Up, null)
                         FcitxKeyMapping.FcitxKey_Down -> sendLine(SpaceCursor.Line.Down, null)
                         // a keyboard's own code handed back unhandled (no focused context): never text
-                        else -> if (it.unicode > 0 && !KeyCodes.isInternal(it.unicode)) {
+                        else -> if (it.unicode > 0 && !KeyCodes.isInternal(it.unicode) && !KeyCodes.isControl(it.unicode)) {
                             commitTyped(Character.toString(it.unicode))
                         } else {
                             Timber.w("Unhandled Virtual KeyEvent: $it")

@@ -154,7 +154,8 @@ impl From<RsHostStrings> for HostStrings {
         let tips = fill(r.tips, english.tips.to_vec());
         let mut n = r.char_names.into_iter();
         let d = UnicodeStrings::default().names;
-        let mut next = |or: String| n.next().unwrap_or(or);
+        // the platforms' strings are printf's (Android's resources); CharSelectData fills "{}"
+        let mut next = |or: String| n.next().map_or(or, |s| s.replacen("%X", "{}", 1).replacen("%s", "{}", 1));
         let names = CharNames {
             cjk_ideograph: next(d.cjk_ideograph),
             hangul_syllable: next(d.hangul_syllable),
@@ -300,8 +301,6 @@ pub struct RsModuleInputs {
     pub files: RsModuleFiles,
     /// None: no converter, no Unicode input.
     pub data: Option<Arc<dyn RsModuleData>>,
-    /// The clipboard's text at the making; [RustHost::set_clipboard] tells it after.
-    pub clipboard: Utf16,
     /// Quick input's book and Unicode's index built on a thread of their own, as the app's are; off in tests, where
     /// they are built where first needed.
     pub background: bool,
@@ -487,8 +486,6 @@ pub struct RsHostMade {
 pub struct RustHost {
     // taken by close_host on the host's thread: dropped on a cleaner's, it would be leaked with the engine it holds
     inner: ThreadBound<RefCell<Option<HostState>>>,
-    // any thread's: the clipboard's listener runs on one of its own
-    clipboard: Arc<Mutex<Text>>,
 }
 
 fn ft(f: FormattedText) -> RsFormattedText {
@@ -676,12 +673,7 @@ fn files(f: RsModuleFiles, background: bool) -> ModuleFiles {
     }
 }
 
-fn inputs(
-    m: RsModuleInputs,
-    engine: &Arc<RustEngine>,
-    now: &Arc<AtomicI64>,
-    clipboard: &Arc<Mutex<Text>>,
-) -> ModuleInputs {
+fn inputs(m: RsModuleInputs, engine: &Arc<RustEngine>, now: &Arc<AtomicI64>) -> ModuleInputs {
     let f = files(m.files, m.background);
     let mut inputs = ModuleInputs::new(f.punctuation_profile);
     inputs.punctuation_config = f.punctuation_config;
@@ -704,8 +696,6 @@ fn inputs(
         QuickPhraseHooks { now: Box::new(move || now.load(Ordering::SeqCst)), ..Default::default() };
     // asked once (UnicodeInput keeps what it made), as the converter is
     inputs.char_select_data = Box::new(move || asked(&data, |d| d.char_select_data()));
-    let clipboard = clipboard.clone();
-    inputs.clipboard = Box::new(move || clipboard.lock().expect("unpoisoned").clone());
     let background = m.background;
     inputs.background = Box::new(move |job| {
         if background {
@@ -742,9 +732,8 @@ pub fn open_host(
     host.auto_level = crate::convert::model_level(&setup.auto_level);
     let cell = Rc::new(Cell::new(time));
     let now = Arc::new(AtomicI64::new(time.now));
-    let clipboard = Arc::new(Mutex::new(modules.as_ref().map_or_else(Text::new, |m| m.clipboard.0.clone())));
     let background = modules.as_ref().is_some_and(|m| m.background);
-    let modules = modules.map(|m| ChineseModules::new(inputs(m, &engine, &now, &clipboard), &strings));
+    let modules = modules.map(|m| ChineseModules::new(inputs(m, &engine, &now), &strings));
     host.strings = strings;
     let answered = Rc::new(RefCell::new(None));
     let overlay = Rc::new(RefCell::new(Overlay::new()));
@@ -752,7 +741,7 @@ pub fn open_host(
     let mut core = HostCore::new(Box::new(door), host, modules);
     let events = core.take_events().into_iter().map(Into::into).collect();
     let state = HostState { core, time: cell, answered, overlay, now, background };
-    let host = RustHost { inner: ThreadBound::new(RefCell::new(Some(state))), clipboard };
+    let host = RustHost { inner: ThreadBound::new(RefCell::new(Some(state))) };
     Ok(RsHostMade { host: Arc::new(host), events })
 }
 
@@ -998,12 +987,6 @@ impl RustHost {
     /// A module's file's text to write, merged over [old] (its text now, if any); none if it has no such file.
     pub fn conf(&self, path: String, old: Option<String>) -> Result<Option<String>, EngineError> {
         self.ask(|c| c.conf(&path, old.as_deref()))
-    }
-
-    /// The clipboard's text as Unicode input lists its characters, told when it changes (its text at the making is
-    /// [RsModuleInputs::clipboard]). From any thread, the clipboard listener's own too; after close_host, unread.
-    pub fn set_clipboard(&self, text: Utf16) {
-        *self.clipboard.lock().expect("unpoisoned") = text.0;
     }
 
     /// The engine calls that failed inside a key, by call and input method, for the platform to report.

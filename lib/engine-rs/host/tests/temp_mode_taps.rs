@@ -13,7 +13,7 @@ use youmo_host::quickphrase::QuickPhraseHooks;
 use youmo_host::temp_mode::{TempMode, temp_keys};
 
 fn rig() -> Rig {
-    Rig::new(rig::no_book(), Some(rig::unicode_data()), "", QuickPhraseHooks::default())
+    Rig::new(rig::no_book(), Some(rig::unicode_data()), QuickPhraseHooks::default())
 }
 
 fn send(r: &mut Rig, code_point: i32) {
