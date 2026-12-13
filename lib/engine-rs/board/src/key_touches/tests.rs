@@ -1215,6 +1215,27 @@ fn a_held_stroke_whose_next_touch_lifted_unseen_is_tapped_at_the_next_down() {
 }
 
 #[test]
+fn a_held_stroke_whose_next_touch_lifted_unseen_taps_no_other_key_the_keys_now_have_there() {
+    let mut b = column();
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 85.0 + 40.0 * DP);
+    b.live.now += 40;
+    // 8 down in time, its lift never told; then the same kind of keyboard with 5 where 2 was
+    b.down_xy(0, 150.0, 425.0, &[0]);
+    b.live.now += 300;
+    let at = |def, row: f32, letters: &str| {
+        let cell = [0.0, row * 170.0, 300.0, (row + 1.0) * 170.0];
+        KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
+    };
+    b.touches.keys(vec![at("5", 0.0, "jkl"), at("2", 1.0, "abc"), at("8", 2.0, "tuv")]);
+    b.down_xy(1, 150.0, 255.0, &[1]);
+    b.lift(1, 150.0, 255.0);
+    b.pass(1000);
+    assert_eq!(b.typed_now(), "stroke s; 2");
+    assert_eq!(b.touches.wake_at(), NEVER);
+}
+
+#[test]
 fn a_held_stroke_is_not_a_tap_of_another_key_the_new_keyboard_has_there() {
     let mut b = column();
     b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
