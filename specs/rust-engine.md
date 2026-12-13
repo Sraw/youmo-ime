@@ -281,6 +281,13 @@ What stays on each platform:
 - `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin
   keyboards send, for the platforms past Android; `parity/keys/letter-board.tsv` holds each press, and the app's
   `LetterBoardParityTest` holds Android's keyboards to the same file. HarmonyOS asks it through `ffi-ohos`'s `boards`.
+- Whether typing goes on, as the touches need it, is `board::typing::TypingClock` (all three platforms; Android's through
+  `RustTypingClock`, iOS's and HarmonyOS's inside `Touches`, told by `typed(composing, at)` in the touches' clock):
+  `strokes_ok` (something typed or a letter's report to come) gates 笔画筛选, `guarded(now)` (that, or the code emptied
+  under `TYPING_GRACE`, 700ms) gates `key_swipe::guard`, which makes a text slot's or a `KeyCommand::edits` command's
+  swipe `Outcome::Swallowed` on a key a stroke starts on. `stroke_lift::StrokeLift` turns 笔画筛选灵敏度's stored name
+  into pixels of the pressed key's height (0.75 / 1 / 1.5, clamped 16–64dp); `key_swipe::has_down_command` is
+  只从没有下滑命令的键起笔's test, asked at a stroke's down (`board_touch::Port::key_only`).
 - The keys' touches past Android are one state machine, `board::key_touches::Touches` (scripted fingers in its tests), with
   `popup_open` for the open long press: HarmonyOS's `ffi-ohos/touch_door.rs` and iOS's `ffi-ios/touch_door.rs` are its doors.
   One call per touch event; it answers the time to wake it, and what there is to do is fetched only where there is something.

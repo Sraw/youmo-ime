@@ -754,18 +754,20 @@ chosen. 0.5's two switches (`glide_typing`, 0.4's key too, and `stroke_filter`) 
 start (`AppPrefs.migrateKeyDrawing`, a backup's at the start after its import): glide if it was on,
 else strokes if they were, else off (both on, which only a backup or a hand edit holds, is glide),
 the two old keys dropped. The page's row is an `AppChoice` whose summary is the choice alone.
-`GlideInput` decides at the finger's down (`strokes`): the switch, a word field, pinyin typed (`BaseKeyboard.imTyping`, which
-`KeyboardWindow` sets from the preedit, not in a temporary mode: its panel alone has an aux line above) and a keyboard whose input method filters (`BaseKeyboard.drawsStrokes`:
+`GlideInput` decides at the finger's down (`strokes`): the switch, a word field, pinyin typed (the board crate's `TypingClock`,
+`RustTypingClock`, one per `KeyboardWindow`, told each preedit report in uptime ms (`typed`, not in a temporary mode: its panel alone
+has an aux line above), a letter tapped before its report (`letter`, from `BaseKeyboard.onAction`), reset at a new field; `strokes_ok`) and a keyboard whose input method filters (`BaseKeyboard.drawsStrokes`:
 `StrokeDraws.keys` with `InputMethodCatalog.filtersByStrokes` of `keysIm`, the one shown, and `strokesDrawn`, on `TextKeyboard`, `T9Keyboard` and
 `GroupedKeyboard`, the 14 and 18 keys, which have no glide). `GlideGesture` starts it far sooner than
 a glide (`strokeDistance`, 12dp in any direction, `GlideInput.STROKE_START_DP`, before the long press): a
 竖 from the bottom row or a short 点 must be one before the key's swipe (36dp) is, so while pinyin
-is typed a key's swipe is a stroke, except along a way of the key's own: one the user set to a text or a command
+is typed a key's swipe is a stroke (只从没有下滑命令的键起笔, `stroke_plain_keys`: never on a key whose swipe down is a command or
+text, `key_swipe::has_down_command`, asked through `GlideInput.keyOnly`), except along a way of the key's own: one the user set to a text or a command
 (`KeySwipe.ownWays` of `SwipeSlotsCache.current` and the ways on, asked at the down through `GlideInput.ownWays`; not 长按首选,
-empty or a preset), where a start nearer up or down than across (`KeySwipe.Ways.along`) leaves the touch to the key
+empty or a preset; while guarded, below, not a slot that edits), where a start nearer up or down than across (`KeySwipe.Ways.along`) leaves the touch to the key
 (`GlideTouch.move` returns `KEYS`, never `CANCEL_KEYS`) and its swipe runs at 36dp. At the lift `GlideTouch` (`liftDistance`) looks at the farthest the finger went from its down:
-short of 笔画筛选灵敏度 (`AppPrefs.keyboard.strokeLift`, `StrokeLift` 高 20 / 中 24 / 低 28dp, read at each down;
-design 061-swipe-eval) it is `Route.TAP_KEY` and `GlideInput.tapKey` taps the key under the down point
+short of 笔画筛选灵敏度 (`AppPrefs.keyboard.strokeLift`, the board crate's `StrokeLift` 高 0.75 / 中 1 / 低 1.5 of the pressed key's
+height clamped to 16–64dp, read at each down; design 073-stroke-swipe §5) it is `Route.TAP_KEY` and `GlideInput.tapKey` taps the key under the down point
 (the `tapKey` lambda `BaseKeyboard` hands `GlideInput`: `SceneTouch.find`, then `SceneKey.tap`), off its edge or not; the trail is drawn only past it (`GlideTouch.shown`).
 A stroke past it but quick and short (`GlideTouch.quick`: under 200ms from its
 down and 0.75 of a key's height) is held 150ms after its lift (`BoardTouch::wake_at`/`wake`, `GlideInput` posts the wake): a letter
@@ -799,6 +801,12 @@ from `Snapshot.singles_only`), so a key the engine does not take changes nothing
 is the internal pref `expanded_filter_kind`. The list only scrolls, taps and long-presses. With no candidate left the
 page stays, saying 「没有符合的候选」, while the preedit is not empty and the input method has a bar, so the bar's × or
 the column's ⌫ takes the filter back. iOS and HarmonyOS read the same from the engine's reply (`singlesOnly`).
+
+打字时不触发编辑类滑动 (`swipe_guard_typing`, on): on a key a stroke starts on (a letter, 九键's digits and 1, 14/18 键's letters;
+`BaseKeyboard.startsStroke`), while `TypingClock::guarded` (typing, a letter's report to come, or the code emptied under 700ms ago),
+`key_swipe::guard` turns a swipe of a text slot or a `KeyCommand::edits` command into `Outcome::Swallowed`: nothing is run, the
+platform says why the first 3 times (`swipe_guard_hint_shown`, internal, not backed up). `RustKeySwipes` tells it per key
+(`GUARDED`, `ASK_GUARDED`, `ACT_SWALLOWED`); with 笔画筛选 the same slots are no own way while guarded, so the swipe is a stroke.
 
 Writing on the keys (the toolbar's 手写; designs 060-kbd-handwriting, 061-handwriting-toolbar) is `BaseKeyboard`'s,
 with the glide's touch (`GlideInput`): while `HandwritingMode.writes` (the toggle on, an input method that writes, not a

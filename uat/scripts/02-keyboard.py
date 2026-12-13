@@ -105,19 +105,34 @@ def kb104(d):
     dp = d.dpx()
     d.type("hao", after=0.6)
     q = d.keys(refresh=True)["q"]
-    # 15dp sideways in 150ms: short of 笔画筛选灵敏度 (中, 24dp), the q key's tap
+    # 15dp sideways in 150ms: short of 笔画筛选灵敏度 (中, a key's height, never under 16dp), the q key's tap
     d.swipe(q, (q[0] + int(15 * dp), q[1]), 150, after=0.8)
     short = d.preedit()
     d.clear()
     d.type("hao", after=0.6)
     q = d.keys(refresh=True)["q"]
-    # 40dp: past it, a 横
-    d.swipe(q, (q[0] + int(40 * dp), q[1]), 150, after=0.8)
+    # 80dp: past it at any key height (中 is a key's height, held to 64dp), a 横
+    d.swipe(q, (q[0] + int(80 * dp), q[1]), 150, after=0.8)
     long = d.preedit()
     d.clear()
     check(short.replace(" ", "").replace("'", "") == "haoq", f"打 hao 后在 q 上横滑 15dp，编码行是「{short}」，不是 haoq")
-    check(long.endswith("一") and "q" not in long, f"打 hao 后在 q 上横划 40dp，编码行是「{long}」，末尾不是一笔横")
-    return f"15dp：「{short}」；40dp：「{long}」"
+    check(long.endswith("一") and "q" not in long, f"打 hao 后在 q 上横划 80dp，编码行是「{long}」，末尾不是一笔横")
+    return f"15dp：「{short}」；80dp：「{long}」"
+
+
+@case("KB-351")
+def kb351(d):
+    d.open_page("text")
+    d.clear()
+    dp = d.dpx()
+    d.type("hao", after=0.6)
+    a = d.keys(refresh=True)["a"]
+    # a's 全选 while typing, no 笔画筛选: nothing, not the first candidate committed and all selected
+    d.swipe(a, (a[0], a[1] + int(60 * dp)), 150, after=0.8)
+    pre, text = d.preedit(), d.field_text()
+    d.clear()
+    check(pre.replace(" ", "").replace("'", "") == "hao" and not text, f"打着 hao 在 a 上下划，编码行「{pre}」、输入框「{text}」，应该不变")
+    return f"编码行「{pre}」，输入框「{text}」"
 
 
 case("KB-105", needs="jvm:SwipePopupScreenshotTest.uprightOnTheCanvas、SwipePopupScreenshotTest.compactOnTheCanvas、SwipePopupScreenshotTest.floatingOnTheCanvas、"
