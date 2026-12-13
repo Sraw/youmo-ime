@@ -2392,12 +2392,16 @@ resets it and ends the engine's window.
   door's or the bindings' error) answers `StopMic`, a `Commit` of what leaving would have typed, and
   `Stop(RecognitionFailed)`.
 - `leave()` (the field being left, its connection about to go; the main thread): waits up to 250 ms for a push under
-  way, then pushes `Leaving` there and does its ops at once, with what was answered before and not yet shown. When the
-  run stays busy longer (a push asking the engine waits up to 1 s per question on the fcitx thread), it hands back
-  what was answered so far and a `Commit` of the text the run's `leavingText` gave after the last push that answered
-  for the main thread, and still queues `Leaving` for the run, whose answers then come after the talk ended.
+  way, then pushes `Leaving` there; the caller does its UI ops at once, with what was answered before and not yet
+  shown, while its model ops (`StopMic` and the like) are queued to `voice-run` behind the tasks already there. When
+  the run stays busy longer (a push asking the engine waits up to 1 s per question on the fcitx thread), it hands back
+  what was answered so far and a `Commit` of the text the run's `leavingText` gave after the last push that could
+  change it (any push but the microphone's `Pcm`/`Vad`, those only when they answered more than a level or a hint:
+  `Taken` and `FieldInfo` change it answering nothing), and still queues `Leaving` for the run, whose answers then
+  come after the talk ended.
 - Debug builds log how long the microphone's pushes (its reads and silero's answers) take at a talk's close:
-  `voice push: n= kept= medianUs= p99Us= maxUs=` (n all of them, the median and p99 of the last `kept`, up to 4096).
+  `voice push: n= kept= medianUs= p99Us= maxUs=` (n all of them, the median and p99 of the last `kept`, up to 4096;
+  each push timed with the `leavingText` asked after it).
 - One `OnlineRecognizer` (sherpa-onnx's streaming zipformer transducer, chunk 1920 ms, modified beam search 16,
   n-best) decodes as the audio comes; no VAD cuts the segments (silero only says whether a segment was speech, **Quiet** below). Its endpoint rules (2.4 s of silence before
   anything, 1.2 s after something (set in `VoiceEngine.config()`; the Kotlin API's default is 1.4 s), 20 s at most) close a segment: the run (`youmo-voice`'s `choice`) picks its text among the
