@@ -41,6 +41,7 @@ import { isPanel, panelBoard, withPanel } from './EmojiData';
 import { Choices, EMOJI_PANEL, EmojiPanel, EmojiTabs } from './EmojiPanel';
 import { PackGate } from '../common/Packs';
 import { LetterKeys } from './LetterKeys';
+import { QuickListPanel } from './QuickListPanel';
 import { Shown, Typing } from './Typing';
 import { CANDIDATE_TEXT, CANDIDATES, CandidateBar } from './CandidateBar';
 import { ExpandedGrid, GRID } from './ExpandedGrid';
@@ -2466,6 +2467,9 @@ struct KeyboardPage {
         }
         if (this.shown.clipboard) {
           ClipboardPanel({ colors: this.colors })
+        }
+        if (this.shown.quickList && !this.shown.clipboard) {
+          QuickListPanel({ colors: this.colors })
         }
         if (this.editing.open) {
           TextEditPanel({ colors: this.colors })

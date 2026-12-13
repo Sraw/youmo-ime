@@ -221,3 +221,10 @@ class RustClipboardSearch(readings: Map<Int, IntArray>) {
         @JvmStatic private external fun release(handle: Long)
     }
 }
+
+/** 快速输入's list, by the board crate's `quick_list`; on any thread. Where the library did not load the keys stay. */
+object RustQuickList {
+    fun opens(list: Boolean, entered: Boolean, typedEmpty: Boolean): Boolean = asked(69, figure(list), figure(entered), figure(typedEmpty)) == 1
+
+    fun closes(quick: Boolean, typedEmpty: Boolean): Boolean = asked(70, figure(quick), figure(typedEmpty)) != 0
+}

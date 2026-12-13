@@ -128,6 +128,7 @@
 {"key":"candidates_window_font_size","store":"app","type":"int","min":4,"max":64,"step":1,"default":20,"platforms":["android","ios","ohos"]},
 {"key":"clipboard_return_after_paste","store":"app","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"clipboard_mask_sensitive","store":"app","type":"bool","default":true,"platforms":["android","ohos"]},
+{"key":"quick_phrase_list","store":"app","type":"bool","default":false,"platforms":["android","ios","ohos"]},
 {"key":"default_emoji_skin_tone","store":"app","type":"choice","values":["Default","Type_1_2","Type_3","Type_4","Type_5","Type_6"],"default":"Default","platforms":["android","ios","ohos"]},
 {"key":"disable_animation","store":"app","type":"bool","default":false,"platforms":["android","ios","ohos"]},
 {"key":"keyboard_motion","store":"app","type":"bool","default":true,"platforms":["android","ios","ohos"]},

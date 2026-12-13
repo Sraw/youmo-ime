@@ -4,7 +4,7 @@ import os
 import tempfile
 import time
 
-from uat import PKG, Blocked, case, check, BAR_BOTTOM
+from uat import PKG, Blocked, app_prefs, case, check, BAR_BOTTOM
 
 
 def bar_label(d, s=None):
@@ -192,4 +192,32 @@ def qu301(d):
     d.pick(next(t for t in c if "addr-1" in t))
     check(d.field_text() == "°addr-1", f"点 addr-1 后框里是 {d.field_text()!r}")
     return f"Unicode 候选 {c[:3]}"
+
+
+@case("QU-31", mutates=True, visual=True)
+def qu31(d):
+    put_mine(d, "#wz｜百度 www.baidu.com\n#wz｜新浪 www.sina.com.cn\n")
+    app_prefs(d, {"quick_phrase_list": True})
+    d.open_page("text")
+    quick(d)
+    s = d.screen()
+    rows = [n.text for n in s.ime() if n.text and n.text.startswith(("百度", "新浪"))]
+    check(len(rows) == 2, f"列表里的行：{rows}")
+    check(not d.key_node("q", s), "列表打开时键盘还在")
+    d.shot("kb", "键盘的位置一条条列出")
+    row = next(n for n in s.ime() if n.text and n.text.startswith("新浪"))
+    d.tap(row.c, 0.8)
+    t = d.field_text(d.screen())
+    check(t == "www.sina.com.cn", f"点了「新浪」框里「{t}」")
+    check(d.key_node("q"), "上屏后没有回到键盘")
+    quick(d)
+    back = d.screen().find(desc="返回键盘", where="ime")
+    check(back, "列表的栏上没有 ←")
+    d.tap(back.c, 0.8)
+    check(d.key_node("q"), "点 ← 后没有回到键盘")
+    app_prefs(d, {"quick_phrase_list": False})
+    d.open_page("text")
+    quick(d)
+    check(d.key_node("q"), "关掉列表后键盘不在")
+    return f"列表两行 {rows}，点一行上屏「{t}」；← 回到键盘；关掉后照旧是候选栏"
 

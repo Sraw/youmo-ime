@@ -295,6 +295,18 @@ pub fn clip_shows_enter(locked: bool, returns: bool, takes_lines: bool) -> bool 
     pages::shows_enter(locked, returns, takes_lines)
 }
 
+/// Whether 快速输入's list opens: the list chosen, 快速输入 just `entered`, nothing typed.
+#[uniffi::export]
+pub fn quick_list_opens(list: bool, entered: bool, typed_empty: bool) -> bool {
+    youmo_board::quick_list::opens(list, entered, typed_empty)
+}
+
+/// Whether 快速输入's list gives the keys back: `quick` over, or letters typed.
+#[uniffi::export]
+pub fn quick_list_closes(quick: bool, typed_empty: bool) -> bool {
+    youmo_board::quick_list::closes(quick, typed_empty)
+}
+
 /// Why there are no favourites: `LongPressARecent`, `TurnOnHistory` or `LimitIsZero`.
 #[uniffi::export]
 pub fn clip_favorites_empty(listening: bool, limit: i32) -> String {

@@ -22,6 +22,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - 剪贴板面板锁着（贴完不收起）时，栏上多一个 ⏎：点一下换一行，连着贴的几条就各占一行。它总是换行，聊天框里也不会把贴的发出去；只有一行的输入框里没有它，解锁后也没有。三个平台都有（iOS 上写着「换行」，只有一行的框里也有）。
 
+- 快速输入可以显示成列表：在 设置 → 词库与短语 → 快速输入 最下面打开「列表」，进快速输入时键盘的位置换成一条条的列表（和剪贴板面板一样，注释在上、内容在下），点一条上屏；要打关键词点栏左边的 ← 回到键盘。默认还是候选栏的样子。三个平台都有，跟着备份走。
+
 ### 修复
 
 - 上滑、下滑设成的一对符号（比如 `“”`、`（）`），长按列表里正好是一对的项，上屏后光标停在两个中间，和符号面板里点的一样：接着打右边的会跨过，紧接着退格一起删；上滑、下滑设成的单个左括号也会补上右边的。安卓上正好是一对的候选、自定义短语、快速输入的项上屏也一样。
@@ -42,6 +44,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Themes: the same 26 keys can look different per input method, say a picture on pinyin's switch key and English's as it was. The web theme maker's **按键** and **字和图标** have an **输入法** choice (written `@im=pinyin qwerty/lang`), and **选一张图…** beside **画的图标** gives one key a picture of its own; **环境** offers 五笔拼音, 自然码, 二笔 and 笔画 too. The HarmonyOS and iPhone keyboards pick theme styles by a table's name (`@im=wubi`) and by every 双拼 scheme (`@im=shuangpin`), as Android does. Old themes need no change ([主题格式 · 选择器](docs/theme-format.md#选择器)).
 
 - The clipboard panel, locked (staying open after a paste), has a ⏎ in its bar: a tap starts a new line, so pastes in a row go on lines of their own. It always types a new line, never sending in a chat; a one-line field has none, nor an unlocked panel. On all three platforms (on iOS it reads 换行 and shows in one-line fields too).
+
+- Quick input can show as a list: turn on 列表 at the bottom of Settings → Dictionaries and phrases → Quick input, and entering it puts the phrases one to a row in place of the keys (as the clipboard panel lists its entries, the note above the text); a tap commits one, ← on the bar gives the keys back for a keyword. The bar stays the default. On all three platforms, kept in backups.
 
 ### Fixes
 

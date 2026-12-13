@@ -122,6 +122,7 @@ export const CLIPBOARD_LIMIT = 'clipboard_limit';
 export const CLIPBOARD_USED_FIRST = 'clipboard_move_used_first';
 export const CLIPBOARD_CLEAR_URLS = 'clipboard_clear_urls';
 export const CLIPBOARD_RETURN = 'clipboard_return_after_paste';
+export const QUICK_PHRASE_LIST = 'quick_phrase_list';
 export const CLIPBOARD_SUGGESTION = 'clipboard_suggestion';
 export const CLIPBOARD_UNLIMITED = 2147483647;
 const CLIPBOARD_LIMIT_DEFAULT = 10;
@@ -342,6 +343,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   clipboardUsedFirst: boolean = true;
   clipboardClearUrls: boolean = true;
   clipboardReturn: boolean = true;
+  // 快速输入 as a list in place of the keys
+  quickPhraseList: boolean = false;
   clipboardSuggestion: boolean = true;
   // off until read: what cannot be told must not be learned from
   useHabits: boolean = false;
@@ -500,6 +503,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.clipboardUsedFirst = app(CLIPBOARD_USED_FIRST, true) !== false;
     s.clipboardClearUrls = app(CLIPBOARD_CLEAR_URLS, true) !== false;
     s.clipboardReturn = app(CLIPBOARD_RETURN, true) !== false;
+    s.quickPhraseList = app(QUICK_PHRASE_LIST, false) === true;
     s.clipboardSuggestion = app(CLIPBOARD_SUGGESTION, true) !== false;
     s.useHabits = keys(USE_HABITS, true) !== false;
     s.phrases = text(app, PHRASES);

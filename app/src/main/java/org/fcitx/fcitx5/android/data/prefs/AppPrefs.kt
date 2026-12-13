@@ -87,6 +87,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         // a restored 0.6.2 backup sets it back: its pins are favourites again
         val clipboardPinsMovedTold = bool("clipboard_pins_moved_told", false)
 
+        // 快速输入 shown as a list in place of the keys: chosen on its settings page, not a screen of switches
+        val quickPhraseList = bool("quick_phrase_list", false)
+
         /** The symbol panel's category picked last, by its [org.fcitx.fcitx5.android.input.picker.PickerData.Category.id] (`arrows`); empty, none yet (PAN-29). */
         val symbolPanelCategory = string("symbol_panel_category", "")
 
