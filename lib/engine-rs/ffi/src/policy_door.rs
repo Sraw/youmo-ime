@@ -9,11 +9,13 @@ use youmo_board::auto_caps::{AutoCaps, Caps, NineKeyShift};
 use youmo_board::auto_pairs;
 use youmo_board::field::EditorTraits;
 use youmo_board::field_track::{Field, FieldTrack};
+use youmo_board::handwriting::Writes;
 use youmo_board::im_keyboards::{self as im, Chosen, CustomChoice, ImKeyboard};
 use youmo_board::layout_switch::{LayoutSwitch, LettersLayout, Target};
 use youmo_board::letter_keys::{AddressKeys, semicolon_key, shift_separates};
 use youmo_board::multi_tap::MultiTap;
 use youmo_board::number_pad::{FieldPad, NumberPad};
+use youmo_board::page_stroke::Draws;
 use youmo_board::pending_input::{self, Resolution};
 use youmo_board::space_cursor::LineRush;
 use youmo_board::sticky_numbers::StickyNumbers;
@@ -322,14 +324,25 @@ impl Kept {
                     o
                 }
                 1 => {
-                    t.letter();
+                    t.letter(i.number());
                     o
                 }
                 2 => {
                     t.reset();
                     o
                 }
-                _ => o.flag(t.guarded(i.number())).flag(t.strokes_ok()),
+                // the keys draw strokes now: the field, input method and keyboard's say, typed or its letter's report to come
+                4 => {
+                    let composing = t.strokes_ok(i.number());
+                    let (chosen, password, address, temp_mode) = (i.flag(), i.flag(), i.flag(), i.flag());
+                    let (im, filters) = (i.text(), i.flag());
+                    let writes = Writes { im: &im, password, temp_mode, ..Writes::default() };
+                    o.flag(Draws { chosen, address, composing, filters, text_pack: false, writes }.keys())
+                }
+                _ => {
+                    let now = i.number();
+                    o.flag(t.guarded(now)).flag(t.strokes_ok(now))
+                }
             },
             Self::Taps(t) => {
                 if op == 2 {

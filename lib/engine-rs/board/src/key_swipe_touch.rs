@@ -77,7 +77,8 @@ pub trait Port {
     fn popup_trigger(&mut self, touch: &mut KeySwipeTouch, key: KeyRef, cancelled: bool) -> bool;
 
     /// The key is one a stroke starts on and something is typed or just was ([crate::typing::TypingClock::guarded]),
-    /// the guard on: its swipes that edit do nothing ([key_swipe::guard]).
+    /// the guard on: its swipes that edit do nothing ([key_swipe::guard]). Asked at the key's down only, and kept to
+    /// its lift: a grace that ends mid-swipe would let the lift edit after all.
     fn guarded(&self) -> bool {
         false
     }
@@ -143,6 +144,8 @@ pub struct KeySwipeTouch {
     /// The keys whose bubble went with their tap ([Event::tap_gone]): a finger on each.
     bubble_gone: HashSet<KeyRef>,
     held: HashMap<HeldKey, Held>,
+    /// The keys whose touch came down guarded ([Port::guarded]).
+    guarded: HashSet<KeyRef>,
 }
 
 // a key away: taps rolled toward the next key were logged at 0.72 at most
@@ -150,7 +153,14 @@ const TAP_REACH_KEYS: f32 = 1.0;
 
 impl KeySwipeTouch {
     pub fn new(thresholds: Thresholds) -> Self {
-        Self { thresholds, selecting: None, reaches: HashMap::new(), bubble_gone: HashSet::new(), held: HashMap::new() }
+        Self {
+            thresholds,
+            selecting: None,
+            reaches: HashMap::new(),
+            bubble_gone: HashSet::new(),
+            held: HashMap::new(),
+            guarded: HashSet::new(),
+        }
     }
 
     /// Some key's swipe holds its touch (滑选, a menu it opened) till the lift.
@@ -200,9 +210,10 @@ impl KeySwipeTouch {
     }
 
     fn reached(&mut self, port: &dyn Port, key: &mut dyn Target, total_y: i32) -> Preview {
+        let guarded = self.guarded.contains(&key.key_ref());
         let swiped = &self.reach(port, key).key;
         let preview = key_swipe::preview(swiped, port.ways(), total_y, port.in_password_field(), &|| port.now());
-        key_swipe::guard_preview(preview, port.guarded())
+        key_swipe::guard_preview(preview, guarded)
     }
 
     fn reach(&mut self, port: &dyn Port, key: &mut dyn Target) -> &Reach {
@@ -240,6 +251,11 @@ impl KeySwipeTouch {
         match (event.kind, self.held.get_mut(&held)) {
             (GestureType::Down, _) => {
                 self.began(key_ref);
+                if port.guarded() {
+                    self.guarded.insert(key_ref);
+                } else {
+                    self.guarded.remove(&key_ref);
+                }
                 // a touch taken without an Up (the keyboard's cancel) may have left 滑选 on
                 self.select_lifted(port, key_ref, held);
                 *long_popup = false;
@@ -346,9 +362,10 @@ impl KeySwipeTouch {
             consumed: event.consumed || long_popup,
             cancelled: event.cancelled,
         };
+        let guarded = self.guarded.contains(&key.key_ref());
         let reach = self.reach(port, key);
         let outcome = key_swipe::decide(&reach.key, port.ways(), lift, port.in_password_field(), &|| port.now());
-        match key_swipe::guard(outcome, port.guarded()) {
+        match key_swipe::guard(outcome, guarded) {
             // consumed when it types nothing too, or a swipe that stayed on the key would type it as a tap
             Outcome::Symbol => key.type_first(self),
             // one that left the key is no click to its touch; consumed, so one on it clicks once

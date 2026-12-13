@@ -169,6 +169,9 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         typingClock.typed(composing && !tempMode, SystemClock.uptimeMillis())
     }
 
+    /** What the host holds once it took a key, said whether it changed or not. */
+    fun hostTook(typing: Boolean) = typingClock.typed(typing, SystemClock.uptimeMillis())
+
     private var standingInFor: String? = null
     private var lettersWhenStoodIn = ""
 

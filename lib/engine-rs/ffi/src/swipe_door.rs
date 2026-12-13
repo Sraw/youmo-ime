@@ -42,7 +42,6 @@ const SWIPED: jint = 1 << 7;
 const TAP_GONE: jint = 1 << 8;
 const WAYS_SHIFT: i32 = 9;
 const PASSWORD: jint = 1 << 11;
-const GUARDED: jint = 1 << 12;
 
 const ASK_WAYS: i32 = 0;
 const ASK_PASSWORD: i32 = 1;
@@ -254,8 +253,9 @@ impl Port for &Caller<'_> {
         self.act(touch, ACT_TRIGGER, cancelled, false)
     }
 
+    // asked at a key's down only, which is never told
     fn guarded(&self) -> bool {
-        if self.told { self.flags & GUARDED != 0 } else { self.ask(ASK_GUARDED) != 0 }
+        !self.told && self.ask(ASK_GUARDED) != 0
     }
 
     fn swallowed(&mut self) {

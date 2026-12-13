@@ -528,6 +528,7 @@ final class KeyboardViewController: UIInputViewController {
         fieldLeft = false
         // a key held in the last field is not acted on in this one
         keys.letGo()
+        if !again { keys.resetTyping() }
         hidePicker()
         if !again {
             panels.close()

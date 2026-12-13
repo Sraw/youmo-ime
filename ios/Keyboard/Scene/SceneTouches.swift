@@ -94,6 +94,10 @@ final class SceneTouches {
         fingers?.rules.typed(composing: composing, at: ms(ProcessInfo.processInfo.systemUptime))
     }
 
+    func resetTyping() {
+        fingers?.rules.resetTyping()
+    }
+
     // MARK: UIKit's touches
 
     private func made() -> KeyFingers<KeyTouches> {

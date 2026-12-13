@@ -525,6 +525,9 @@ final class SceneView: UIView {
     /// What a finger holds let go of, unacted: the field under it changed, or the keyboard went.
     func letGo() { touches.letGo() }
 
+    /// Another field: nothing typed there, no grace from the last.
+    func resetTyping() { touches.resetTyping() }
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.began(touches, event) }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { self.touches.moved(touches, event) }

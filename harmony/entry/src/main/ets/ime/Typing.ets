@@ -38,6 +38,7 @@ import { keypadKey, oneCharacter } from './KeyRules';
 import { InkSwitch, WrittenFor } from './InkRules';
 import { noEngineSaid, PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolStore } from './Symbols';
+import { swipeGuardHintDue } from './SwipeGuardHint';
 import { SystemTimers } from './Touches';
 import { TouchGuide } from './Speech';
 import { Offered, WordOffers } from './WordOffers';
@@ -2032,14 +2033,10 @@ export class Typing {
 
   /** A swipe the typing guard took: said the first few times only, after that it is known. */
   static swipeGuarded(): void {
-    if (Typing.swipeGuardSaid >= 3) {
-      return;
+    if (Typing.context !== undefined && swipeGuardHintDue(Typing.context)) {
+      Typing.say('打字时这个滑动不触发；先上屏或停一下再划（可在 按键 → 滑动 里关掉）', 0);
     }
-    Typing.swipeGuardSaid++;
-    Typing.say('打字时这个滑动不触发；先上屏或停一下再划（可在 按键 → 滑动 里关掉）', 0);
   }
-
-  private static swipeGuardSaid: number = 0;
 
   private static sayRefused(): void {
     if (Typing.editing.refused()) {

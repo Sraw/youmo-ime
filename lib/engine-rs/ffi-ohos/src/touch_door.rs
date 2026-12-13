@@ -239,6 +239,12 @@ impl KeyTouches {
         self.0.typed(composing, at as i64);
     }
 
+    /// Another field: nothing typed, no grace.
+    #[napi(catch_unwind)]
+    pub fn reset_typing(&mut self) {
+        self.0.reset_typing();
+    }
+
     #[napi(catch_unwind)]
     pub fn wake(&mut self, live: TouchLive) -> TouchActs {
         let acts = self.0.wake(&live.into());

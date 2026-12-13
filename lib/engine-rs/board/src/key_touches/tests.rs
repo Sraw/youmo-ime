@@ -625,17 +625,20 @@ fn a_stroke_starts_12_dp_on_whatever_the_keys_width() {
     b.down(0, 1.0, &[0]);
     for i in 1..=5 {
         b.live.now += 10;
-        // 50 dp across: past 高's 0.75 of the key
-        b.moved(0, 1.0 + 0.25 * i as f32, 75.0);
+        // 28 dp across: past 高's 0.4 of the key, short of a quick stroke's 0.75
+        b.moved(0, 1.0 + 0.14 * i as f32, 75.0);
     }
-    b.up(0, 2.25, 75.0);
-    assert_eq!(b.took(), "a PopupUp { cancelled: true }; stroke h");
+    b.up(0, 1.7, 75.0);
+    // quick and short: sent once no letter came down after it
+    assert_eq!(b.took(), "a PopupUp { cancelled: true }");
+    b.pass(150);
+    assert_eq!(b.took(), "stroke h");
 }
 
-// 九键: 2, 5 and 8 down one column, 300 by 170 px each, ⌫ beside 2; 笔画筛选 on, 灵敏度 低. At 1 px a dp 低 is held to
-// 64 px, short of a quick stroke's 0.75 key (127 px): the window a held stroke is told in.
+// 九键 at 2.5 px a dp: 2, 5 and 8 down one column, 120 by 68 dp each, ⌫ beside 2; 笔画筛选 on, 灵敏度 低 (0.56 of the key,
+// 95 px), short of a quick stroke's 0.75 key (127 px): the window a held stroke is told in.
 fn column() -> Board {
-    let mut b = Board::at_density(&["2", "5", "8", "backspace"], 1.0);
+    let mut b = Board::new(&["2", "5", "8", "backspace"]);
     let at = |def, row: f32, letters: &str| {
         let cell = [0.0, row * 170.0, 300.0, (row + 1.0) * 170.0];
         KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
@@ -734,7 +737,7 @@ fn a_fast_short_stroke_waits_for_what_comes_next() {
 
 #[test]
 fn a_stroke_drawn_slower_or_longer_is_read_at_its_lift() {
-    for (drift, ms) in [(40.0, 250), (32.0, 400), (60.0, 100), (90.0, 150)] {
+    for (drift, ms) in [(40.0, 250), (40.0, 400), (60.0, 100), (90.0, 150)] {
         let mut b = column();
         b.drift(0, 150.0, 85.0, drift * DP, ms);
         b.lift(0, 150.0, 85.0 + drift * DP);
@@ -748,11 +751,11 @@ fn a_stroke_drawn_slower_or_longer_is_read_at_its_lift() {
     }
     // short of 笔画筛选灵敏度 a tap whatever its pace, past it one
     let mut b = column();
-    b.drift(0, 150.0, 85.0, 20.0 * DP, 400);
-    b.lift(0, 150.0, 135.0);
+    b.drift(0, 150.0, 85.0, 36.0 * DP, 400);
+    b.lift(0, 150.0, 175.0);
     assert_eq!(b.typed_now(), "2");
-    b.drift(0, 150.0, 85.0, 32.0 * DP, 400);
-    b.lift(0, 150.0, 165.0);
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 400);
+    b.lift(0, 150.0, 185.0);
     assert_eq!(b.typed_now(), "stroke s");
 }
 
@@ -873,8 +876,8 @@ fn a_cancel_drops_a_held_stroke() {
 
 #[test]
 fn a_fast_short_stroke_from_the_split_gap_is_sent_though_a_letter_follows() {
-    // two letters of one row 150 px apart, the split's gap between them: no key there to tap
-    let mut b = Board::at_density(&["2", "3"], 1.0);
+    // two letters of one row 60 dp apart, the split's gap between them: no key there to tap
+    let mut b = Board::new(&["2", "3"]);
     let at = |def, left: f32, letters: &str| {
         let cell = [left, 0.0, left + 300.0, 170.0];
         KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
@@ -1065,6 +1068,37 @@ fn a_letter_typed_counts_before_its_report() {
 }
 
 #[test]
+fn a_letter_never_reported_guards_only_a_while() {
+    let mut b = Board::new(&["a", "s", "d", "space"]);
+    b.touches.set_swipes(GUARDED_SWIPES);
+    b.down(0, 1.5, &[0]);
+    b.up(0, 1.5, 75.0);
+    assert_eq!(b.took(), "s");
+    // English as is: no report ever comes
+    b.live.now += 500;
+    assert_eq!(b.swipe_down(0.5), "a Command(\"select_all\")");
+}
+
+#[test]
+fn a_swipe_down_in_the_grace_stays_guarded_to_its_lift() {
+    let mut b = Board::new(&["a", "s", "d", "space"]);
+    b.touches.set_swipes(GUARDED_SWIPES);
+    b.touches.typed(true, b.live.now);
+    b.touches.typed(false, b.live.now);
+    b.live.now += 550;
+    b.down(0, 0.5, &[0]);
+    b.pass(10);
+    b.moved(0, 0.5, 180.0);
+    // past the grace by the lift
+    b.live.now += 200;
+    b.moved(0, 0.5, 190.0);
+    b.up(0, 0.5, 190.0);
+    let took = b.took();
+    assert!(took.ends_with("a Swallowed"), "{took}");
+    assert!(!took.contains("select_all"), "{took}");
+}
+
+#[test]
 fn with_strokes_a_guarded_swipe_is_a_stroke() {
     let mut b = Board::new(&["a", "s", "d", "space"]);
     b.touches.set_swipes(GUARDED_SWIPES);
@@ -1115,7 +1149,7 @@ fn plain_keys_start_no_stroke_on_a_key_with_a_swipe_down() {
 
 #[test]
 fn a_nine_key_drift_toward_the_next_is_a_tap_at_every_lift() {
-    // 68 dp keys at 2.5 px a dp, a 28 dp drift
+    // 68 dp keys at 2.5 px a dp, a 25 dp drift: 高 is 27 dp of such a key
     for lift in [StrokeLift::High, StrokeLift::Medium, StrokeLift::Low] {
         let mut b = Board::new(&["2", "5", "8", "backspace"]);
         let at = |def, row: f32, letters: &str| {
@@ -1125,8 +1159,8 @@ fn a_nine_key_drift_toward_the_next_is_a_tap_at_every_lift() {
         b.touches.keys(vec![at("2", 0.0, "abc"), at("5", 1.0, "jkl"), at("8", 2.0, "tuv")]);
         b.live = Live { strokes: true, stroke_lift: lift, ..b.live };
         b.touches.typed(true, 0);
-        b.drift(0, 150.0, 85.0, 28.0 * DP, 300);
-        b.lift(0, 150.0, 85.0 + 28.0 * DP);
+        b.drift(0, 150.0, 85.0, 25.0 * DP, 300);
+        b.lift(0, 150.0, 85.0 + 25.0 * DP);
         b.pass(1000);
         assert_eq!(b.typed_now(), "2", "{lift:?}");
     }

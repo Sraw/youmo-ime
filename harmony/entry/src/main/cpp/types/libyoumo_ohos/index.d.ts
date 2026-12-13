@@ -340,6 +340,7 @@ export class KeyTouches implements TouchRules {
   wake(live: TouchLive): TouchActs;
   /** The engine's report: something in the code area or not, at [at] in TouchLive.now's clock. */
   typed(composing: boolean, at: number): void;
+  resetTyping(): void;
 }
 
 /** A key or the page, in px. */

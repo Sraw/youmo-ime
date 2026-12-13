@@ -996,9 +996,9 @@
     <string name="stroke_filter">笔画筛选</string>
     <string name="stroke_lift">笔画筛选灵敏度</string>
     <string name="stroke_lift_summary">手指划多远才算笔画、不算点按这个键，按按下的那个键的高度算。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项</string>
-    <string name="stroke_lift_high">高（0.75 个键高）</string>
-    <string name="stroke_lift_medium">中（1 个键高）</string>
-    <string name="stroke_lift_low">低（1.5 个键高）</string>
+    <string name="stroke_lift_high">高（0.4 个键高）</string>
+    <string name="stroke_lift_medium">中（0.48 个键高）</string>
+    <string name="stroke_lift_low">低（0.56 个键高）</string>
     <string name="stroke_plain_keys">只从没有下滑命令的键起笔</string>
     <string name="stroke_plain_keys_summary">开了以后，a、c、x、v、z、y 这类设了下滑命令的键上不画笔画，只用它的命令；从其他键起笔</string>
     <string name="stroke_plain_keys_note">这个键以后不能起笔画</string>

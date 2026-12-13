@@ -96,7 +96,6 @@ class RustKeySwipes<F : SwipeFirst>(
         val key = keyOf(target.ref)
         var flags = flagsOf(key, target.key, event, longPopup) or (bits(port.ways) shl WAYS_SHIFT)
         if (port.inPasswordField) flags = flags or PASSWORD
-        if (guarded(target.key)) flags = flags or GUARDED
         val answer = calls.entered { bubble(handle, target, key.number, flags, event.totalY) }
         if (answer == REFUSED) return calls.later { bubble(target, event, alternative, content, longPopup) }
         if (answer and SHOWN_AGAIN != 0) target.showBubble(content)
@@ -265,7 +264,6 @@ class RustKeySwipes<F : SwipeFirst>(
         const val TAP_GONE = 1 shl 8
         const val WAYS_SHIFT = 9
         const val PASSWORD = 1 shl 11
-        const val GUARDED = 1 shl 12
         const val WAYS_GUARDED = 4
         const val WAYS_DOWN_COMMAND = 8
         const val ASK_WAYS = 0

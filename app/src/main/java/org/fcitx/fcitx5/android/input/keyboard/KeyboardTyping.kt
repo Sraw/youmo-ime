@@ -25,6 +25,17 @@ internal class KeyboardTyping(
     /** The notice above the keys with nothing to take back. */
     var tell: (String) -> Unit = {}
 
+    // a lone keyboard's, told what is typed at each ask
+    private val own by lazy { RustTypingClock() }
+
+    /** 笔画筛选 draws on the keys now: the rule is Rust's, as on iOS and HarmonyOS. */
+    @Suppress("LongParameterList")
+    fun draws(chosen: Boolean, password: Boolean, address: Boolean, tempMode: Boolean, im: String, filters: Boolean): Boolean {
+        val now = SystemClock.uptimeMillis()
+        val clock = clock ?: own.also { it.typed(composing(), now) }
+        return clock.draws(now, chosen, password, address, tempMode, im, filters)
+    }
+
     /** (the swipes that edit do nothing, a stroke may be drawn) */
     fun now(): Pair<Boolean, Boolean> = clock?.read(SystemClock.uptimeMillis()) ?: composing().let { it to it }
 
@@ -43,7 +54,7 @@ internal class KeyboardTyping(
 
     // a typing key's tap carries its place; 九键's digits none
     fun tapped(action: KeyAction) {
-        if (T9Keyboard.startsLetter(action) || (action as? KeyAction.HostKeyAction)?.touch != null || (action as? KeyAction.SymAction)?.touch != null) clock?.letter()
+        if (T9Keyboard.startsLetter(action) || (action as? KeyAction.HostKeyAction)?.touch != null || (action as? KeyAction.SymAction)?.touch != null) clock?.letter(SystemClock.uptimeMillis())
     }
 
     private companion object {
