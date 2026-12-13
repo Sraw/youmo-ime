@@ -3110,7 +3110,8 @@ def clear_keeping_packs(d):
 def guide_done(d):
     """the guide and the version intros as a user past them has them: a cleared app keeping its packs is
     otherwise taken for an upgrade, and its intros open over the settings (21-guide.md sets its own)"""
-    app_prefs(d, {"guide_pending": False, "intro_never": True, "intro_seen": ""})
+    # and 句首自动大写 off, the baselines' one change (README 基线状态): the cases' English is written in lower case
+    app_prefs(d, {"guide_pending": False, "intro_never": True, "intro_seen": "", "english_auto_caps": False})
 
 
 def engine_probe(d, method="get", arg=None):

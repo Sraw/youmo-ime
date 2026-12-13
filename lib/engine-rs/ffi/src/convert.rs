@@ -467,6 +467,7 @@ pub struct RsSettings {
     pub nine_keys: RsNineKeys,
     pub own_keys: Option<Vec<String>>,
     pub english_suggest: bool,
+    pub english_auto_space: bool,
     pub candidate_reading: String,
     pub stroke_singles: i32,
     /// `Head` or `PerChar`.
@@ -511,6 +512,7 @@ impl From<&RsSettings> for EngineSettings {
             nine_keys: nine_keys(&s.nine_keys),
             own_keys: s.own_keys.clone(),
             english_suggest: s.english_suggest,
+            english_auto_space: s.english_auto_space,
             candidate_reading: match s.candidate_reading.as_str() {
                 "PINYIN" => ReadingStyle::Pinyin,
                 "ZHUYIN" => ReadingStyle::Zhuyin,
@@ -558,6 +560,7 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
         nine_keys,
         own_keys: s.own_keys.clone(),
         english_suggest: s.english_suggest,
+        english_auto_space: s.english_auto_space,
         candidate_reading: match s.candidate_reading {
             ReadingStyle::Pinyin => "PINYIN",
             ReadingStyle::Zhuyin => "ZHUYIN",

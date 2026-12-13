@@ -41,6 +41,10 @@ struct YoumoApp: App {
                 }
             }
         }
+        // `-fieldCaps never` keeps 句首自动大写 off too: it no longer reads the field's capitals
+        if UserDefaults.standard.string(forKey: "fieldCaps") == "never" {
+            Shared.settings?.set(false, forKey: Shared.englishAutoCapsKey)
+        }
         // 九键's 按键字母 (`-nineLetters abcd,ef,…`), a phone's without: commas would split -engineOptions
         Shared.settings?.set(UserDefaults.standard.string(forKey: "nineLetters"), forKey: "t9_letters")
         Shared.settings?.set(UserDefaults.standard.bool(forKey: "testSwitchKey"), forKey: Shared.testSwitchKey)

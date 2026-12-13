@@ -12,8 +12,9 @@ import org.fcitx.fcitx5.android.utils.unset
 
 object BoardFollowers {
 
-    fun place(views: List<View>, board: View, side: SplitKeyboard.Dock?, padding: Int) {
-        val inset = if (side == null) padding else 0
+    /** [cutoutLeft], [cutoutRight]: a turned screen's cutout strips the keys keep clear of, on top of [padding]. */
+    fun place(views: List<View>, board: View, side: SplitKeyboard.Dock?, padding: Int, cutoutLeft: Int = 0, cutoutRight: Int = 0) {
+        val (left, right) = if (side == null) padding + cutoutLeft to padding + cutoutRight else 0 to 0
         for (v in views) {
             v.updateLayoutParams<ConstraintLayout.LayoutParams> {
                 leftToLeft = unset
@@ -23,7 +24,7 @@ object BoardFollowers {
                 leftToLeft = to
                 rightToRight = to
             }
-            v.setPadding(inset, 0, inset, 0)
+            v.setPadding(left, 0, right, 0)
         }
     }
 }

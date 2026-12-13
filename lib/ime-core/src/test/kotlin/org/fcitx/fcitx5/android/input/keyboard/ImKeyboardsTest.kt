@@ -124,12 +124,11 @@ class ImKeyboardsTest {
 
     @Test
     fun wordsAreSpelledFromTheKeysOnlyWhereEnglishSuggests() {
-        assertTrue(ImKeyboards.spellsWords(predictive = true, suggests = true, password = false, address = false, noSuggestions = false))
-        assertFalse(ImKeyboards.spellsWords(predictive = false, suggests = true, password = false, address = false, noSuggestions = false))
-        assertFalse(ImKeyboards.spellsWords(predictive = true, suggests = false, password = false, address = false, noSuggestions = false))
-        assertFalse(ImKeyboards.spellsWords(predictive = true, suggests = true, password = true, address = false, noSuggestions = false))
-        assertFalse(ImKeyboards.spellsWords(predictive = true, suggests = true, password = false, address = true, noSuggestions = false))
-        assertFalse(ImKeyboards.spellsWords(predictive = true, suggests = true, password = false, address = false, noSuggestions = true))
+        assertTrue(ImKeyboards.spellsWords(predictive = true, suggests = true, password = false, address = false))
+        assertFalse(ImKeyboards.spellsWords(predictive = false, suggests = true, password = false, address = false))
+        assertFalse(ImKeyboards.spellsWords(predictive = true, suggests = false, password = false, address = false))
+        assertFalse(ImKeyboards.spellsWords(predictive = true, suggests = true, password = true, address = false))
+        assertFalse(ImKeyboards.spellsWords(predictive = true, suggests = true, password = false, address = true))
     }
 
     // 清除's 恢复 types again on the same alone: the layout shown, and 双拼's scheme

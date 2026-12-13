@@ -481,6 +481,7 @@ object InputMethodSettings {
         Section(
             R.string.im_section_typing, listOf(
                 Toggle(EngineSettings.ENGLISH_SUGGEST, text(R.string.im_word_hint), R.string.im_word_hint_summary),
+                Toggle(EngineSettings.ENGLISH_AUTO_SPACE, text(R.string.im_auto_space), R.string.im_auto_space_summary),
                 AppToggle(AppPrefs.ENGLISH_AUTO_CAPS, R.string.im_auto_caps, R.string.im_auto_caps_summary) {
                     AppPrefs.getInstance().keyboard.englishAutoCaps
                 },

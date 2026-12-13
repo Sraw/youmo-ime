@@ -2,6 +2,7 @@
 
 use napi_derive_ohos::napi;
 use youmo_board::auto_caps::{AutoCaps, Caps, CapsMode, wanted};
+use youmo_board::english_field;
 use youmo_board::notice_place::Frame;
 use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::popup_open::{KeysLayout, Listed, Popup, fixed};
@@ -162,18 +163,19 @@ impl ShiftRules {
     }
 }
 
-/// Whether a field of IME Kit's capitalizeMode [mode] wants a capital after [before].
+/// Whether a field of IME Kit's capitalizeMode [mode] wants a capital after [before] under 句首自动大写: one asking
+/// none starts sentences too (the board's `english_field`); ArkTS keeps code fields (password, email, URI) out.
 #[napi(catch_unwind)]
 pub fn caps_wanted(mode: i32, before: String) -> bool {
-    let mode = match mode {
-        1 => CapsMode::Words,
+    let asked = match mode {
+        1 => Some(CapsMode::Words),
         // ArkUI's AutoCapitalizationMode: its fields' come so (measured on the emulator), where IME Kit's CapitalizeMode
         // has 1 for sentences and 2 for words
-        2 => CapsMode::Sentences,
-        3 => CapsMode::Characters,
-        _ => return false,
+        2 => Some(CapsMode::Sentences),
+        3 => Some(CapsMode::Characters),
+        _ => None,
     };
-    wanted(mode, &before)
+    english_field::caps_mode(false, asked).is_some_and(|m| wanted(m, &before))
 }
 
 /// Long-press Return's 换行 ([newline_commits](youmo_board::field::newline_commits)): a line break as text where the

@@ -80,17 +80,11 @@ value class CapabilityFlags constructor(val flags: ULong) {
                 when (it and InputType.TYPE_MASK_CLASS) {
                     InputType.TYPE_NULL -> {
                         flags -= CapabilityFlag.Preedit
-                        flags += CapabilityFlag.NoSpellCheck
                     }
                     InputType.TYPE_CLASS_TEXT -> {
+                        // NO_SUGGESTIONS is not read: chat apps set it to keep the system's spell check away, and only a
+                        // password, URL or email field keeps English's word hints out
                         (it and InputType.TYPE_MASK_FLAGS).run {
-                            // AUTO_COMPLETE only says the app shows its own completions; with NO_SUGGESTIONS it is
-                            // SearchView's fixed inputType, an ordinary search box, not a field asking for none
-                            if (hasFlag(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) &&
-                                !hasFlag(InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE)
-                            ) {
-                                flags += CapabilityFlag.NoSpellCheck
-                            }
                             if (hasFlag(InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)) {
                                 flags += CapabilityFlag.SpellCheck
                             }
@@ -122,6 +116,7 @@ value class CapabilityFlags constructor(val flags: ULong) {
                             }
                             if (equals(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)) {
                                 flags += CapabilityFlag.Sensitive
+                                // Password would turn the input method off; this keeps English's word hints out
                                 flags += CapabilityFlag.NoSpellCheck
                             }
                             if (equals(InputType.TYPE_TEXT_VARIATION_URI)) {
@@ -130,7 +125,6 @@ value class CapabilityFlags constructor(val flags: ULong) {
                         }
                     }
                     InputType.TYPE_CLASS_NUMBER -> {
-                        flags += CapabilityFlag.NoSpellCheck
                         flags += CapabilityFlag.Number
                         // a PIN: as a password
                         if ((it and InputType.TYPE_MASK_VARIATION) == InputType.TYPE_NUMBER_VARIATION_PASSWORD) {
@@ -138,11 +132,9 @@ value class CapabilityFlags constructor(val flags: ULong) {
                         }
                     }
                     InputType.TYPE_CLASS_PHONE -> {
-                        flags += CapabilityFlag.NoSpellCheck
                         flags += CapabilityFlag.Dialable
                     }
                     InputType.TYPE_CLASS_DATETIME -> {
-                        flags += CapabilityFlag.NoSpellCheck
                         (it and InputType.TYPE_MASK_VARIATION).run {
                             if (hasFlag(InputType.TYPE_DATETIME_VARIATION_DATE)) {
                                 flags += CapabilityFlag.Date

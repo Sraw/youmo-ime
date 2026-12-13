@@ -181,6 +181,7 @@ fn rs_settings(s: &EngineSettings) -> RsSettings {
         nine_keys: RsNineKeys::Named { name: "nine".into() },
         own_keys: s.own_keys.clone(),
         english_suggest: s.english_suggest,
+        english_auto_space: s.english_auto_space,
         candidate_reading: s.candidate_reading.key().to_uppercase(),
         stroke_singles: s.stroke_singles,
         stroke_mode: s.stroke_mode.key().into(),

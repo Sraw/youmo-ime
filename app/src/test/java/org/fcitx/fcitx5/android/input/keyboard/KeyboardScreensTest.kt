@@ -46,6 +46,14 @@ class KeyboardScreensTest {
         },
     )
 
+    // 横屏时铺到刘海下面 off: turned, the cutout's strip is not the keys'; upright the same
+    @Test
+    @Uat("LS-59")
+    fun turnedTheKeysKeepClearOfTheCutoutsStrip() {
+        val (up, turned) = KeyboardArea.screensOf(2400, 1080, D, NavBar(63, 0), NavBar(63, 0), 128, true, beside = 128)
+        assertEquals("1080x2209/411" to "2272x1017/866", up.px() to turned.px())
+    }
+
     @Test
     @Uat("LS-49")
     fun aLargeScreenIsTheDisplaysShortSideNotTheWindows() {

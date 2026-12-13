@@ -100,6 +100,7 @@ const ON_FIRST: string[] = ['True', 'False'];
 const OFF_FIRST: string[] = ['False', 'True'];
 
 export const ENGLISH_SUGGEST: EngineOption = { key: 'EnglishSuggest', values: ON_FIRST };
+export const ENGLISH_AUTO_SPACE: EngineOption = { key: 'EnglishAutoSpace', values: ON_FIRST };
 export const SHUANGPIN_SCHEME: EngineOption = { key: 'ShuangpinProfile', values: ['Xiaohe', 'Ziranma', 'MS', 'Shoudao', 'Luan17'] };
 export const SHUANGPIN_KEYS_SHOWN: EngineOption = { key: 'ShuangpinKeysShown', values: OFF_FIRST };
 // ShuangpinNames, as Android's page lists them
@@ -175,7 +176,7 @@ export function isTable(im: string): boolean {
 // 每页候选数, a hardware keyboard's window's: 7 first, the default
 export const PAGE_SIZE: EngineOption = { key: 'PageSize', values: ['7', '3', '4', '5', '6', '8', '9', '10'] };
 
-export const ENGINE_OPTIONS: EngineOption[] = [ENGLISH_SUGGEST, SHUANGPIN_SCHEME, SHUANGPIN_KEYS_SHOWN, WUBI_VERSION, STROKE_ORDER,
+export const ENGINE_OPTIONS: EngineOption[] = [ENGLISH_SUGGEST, ENGLISH_AUTO_SPACE, SHUANGPIN_SCHEME, SHUANGPIN_KEYS_SHOWN, WUBI_VERSION, STROKE_ORDER,
   STROKE_OFFERS, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
   CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, PAGE_SIZE]
   .concat(...TABLE_SETTINGS.map((t: TableSettings) => t.options()));

@@ -334,8 +334,6 @@ class T9Keyboard(
 
     private val englishTyping = AppPrefs.getInstance().keyboard.t9EnglishTyping
 
-    var noSuggestions = false
-
     private val shift = RustNineKeyShift()
 
     private var runUpper = false
@@ -427,7 +425,6 @@ class T9Keyboard(
             suggests = EngineState.englishSuggests.value,
             password = inPasswordField,
             address = address != AddressKeys.NONE,
-            noSuggestions = noSuggestions,
         )
         val out = resolveEnglish(action, source, multiTap, time, typing, spells, shift.upper, runUpper, letters, keysPunctuation)
         if (startsLetter(out)) {

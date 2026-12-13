@@ -74,11 +74,11 @@ class EnglishUatTest {
 
     @Test
     @Uat("EN-14")
-    fun aFieldAskingNoSuggestionsGetsNone() = with(english(EngineReplay.Field.NO_SUGGESTIONS)) {
+    fun aFieldAskingNoSuggestionsGetsWordsAsAnyOther() = with(english(EngineReplay.Field.NO_SUGGESTIONS)) {
         type("teh")
-        assertTrue("offered $page", page.isEmpty())
+        assertTrue("offered $page", "the" in page)
         space()
-        expectText("teh ")
+        expectText("the ")
     }
 
     @Test
@@ -88,6 +88,20 @@ class EnglishUatTest {
         assertTrue("offered $page", page.isEmpty())
         space()
         expectText("teh ")
+    }
+
+    @Test
+    @Uat("EN-43")
+    fun autoSpaceOffLeavesThePickAndTheMarkBare() = with(english(s = EngineSettings(englishAutoSpace = false))) {
+        type("teh")
+        pick("the")
+        expectText("the")
+        type(" teh,")
+        expectText("the the,")
+        space()
+        type("ok")
+        space()
+        expectText("the the, ok ")
     }
 
     @Test

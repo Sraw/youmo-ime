@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import android.content.Context
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -12,7 +13,6 @@ import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import androidx.transition.Slide
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.core.CapabilityFlag
 import org.fcitx.fcitx5.android.core.CapabilityFlags
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.HostApi
@@ -95,6 +95,9 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         /** [was] again, unless it was the letters and they changed meanwhile; [givesWay] already shows those, so this is a backstop. */
         fun afterQuickInput(was: String, lettersThen: String, lettersNow: String): String =
             if (was == lettersThen) lettersNow else was
+
+        private const val CAP_FLAGS = InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or InputType.TYPE_TEXT_FLAG_CAP_WORDS or
+            InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
 
         fun rowUnits(keyboard: BaseKeyboard, look: ThemeLook): Double {
             val (layout, env) = keyboard.shownAs(look, keyboard.width.coerceAtLeast(1), keyboard.height.coerceAtLeast(1))
@@ -279,7 +282,6 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.popupActionListener = popupActionListener
             it.say = { message, undo -> service.say(message, undo) }
             it.inPasswordField = service.inPasswordField
-            (it as? T9Keyboard)?.noSuggestions = noSuggestions
             it.address = address
             (it as? NumberKeyboard)?.locked = sticky.locked
             it.inMultiLineField = multiLine
@@ -401,9 +403,9 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     private var multiLine = false
 
-    private var noSuggestions = false
-
     private val fieldTrack = RustFieldTrack()
+
+    private var fieldCapabilities = 0L
 
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         standingInFor = null
@@ -412,8 +414,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.restartInk()
             it.forgetStroke()
         }
-        noSuggestions = capFlags.has(CapabilityFlag.NoSpellCheck)
-        keyboards.filterKeys { KeyboardNames.base(it) == T9Keyboard.EnglishName }.values.forEach { (it as? T9Keyboard)?.noSuggestions = noSuggestions }
+        fieldCapabilities = capFlags.toLong()
         currentKeyboard?.inPasswordField = service.inPasswordField
         currentKeyboard?.catchUpMinute()
         val traits = info.toEditorTraits()
@@ -453,9 +454,11 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     private fun updateAutoCaps() {
         val keyboard = currentKeyboard as? AutoCapsKeys ?: return
         if (composing || keyboard.capsLocked) return
-        val inputType = service.currentInputEditorInfo?.inputType
-        val wants = english && autoCapsPref.getValue() && inputType != null &&
-            (service.currentInputConnection?.getCursorCapsMode(inputType) ?: 0) != 0
+        val inputType = service.currentInputEditorInfo?.inputType ?: return keyboard.applyAutoCaps(false)
+        // a number's class has other bits there
+        val asked = if (inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT) inputType and CAP_FLAGS else 0
+        val modes = if (english && autoCapsPref.getValue()) RustKeyRules.capsModes(fieldCapabilities, asked) else 0
+        val wants = modes != 0 && (service.currentInputConnection?.getCursorCapsMode(modes) ?: 0) != 0
         keyboard.applyAutoCaps(wants)
     }
 

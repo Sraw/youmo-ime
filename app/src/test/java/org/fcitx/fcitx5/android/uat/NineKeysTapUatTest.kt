@@ -216,12 +216,12 @@ class NineKeysTapUatTest {
 
     private class FieldFlags(val why: String, val type: Int, val presses: String, val text: String, val sent: String)
 
-    // a field's flags decide multi-tap against spelling: only NO_SUGGESTIONS alone asks for no words
+    // a field's flags never ask for multi-tap: NO_SUGGESTIONS, a search box's, a completing field's all spell words
     @Test
     @Uat("T9-44", "EN-36")
     fun aFieldsFlagsDecideMultiTapOrSpelling() = assertRows(
         listOf(
-            FieldFlags("aFieldAskingNoSuggestionsTypesEnglishByMultiTap", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, "44", "h", ""),
+            FieldFlags("aFieldAskingNoSuggestionsSpellsEnglishWords", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, "4663", "", "4663"),
             // SearchView's AUTO_COMPLETE + NO_SUGGESTIONS, AutoCompleteTextView's AUTO_COMPLETE: ordinary fields
             FieldFlags("aSearchOrCompletingFieldSpellsEnglishWords: a SearchView's", 0x90001, "4663", "", "4663"),
             FieldFlags("aSearchOrCompletingFieldSpellsEnglishWords: an AutoCompleteTextView's", 0x30001, "4663", "", "4663"),
@@ -239,7 +239,8 @@ class NineKeysTapUatTest {
     @Test
     @Uat("T9-49")
     fun shiftEndsARunTheNextPressANewCapital() {
-        val h = harness(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+        prefs.set(AppPrefs.getInstance().keyboard.t9EnglishTyping, T9EnglishTyping.MultiTap)
+        val h = harness(InputType.TYPE_CLASS_TEXT)
         h.english()
         h.presses("4⇧4", FAST)
         assertEquals("gG", h.text)

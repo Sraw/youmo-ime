@@ -332,12 +332,9 @@ pub struct Slots {
     pub overflow: Vec<Button>,
 }
 
-// the host's `Capability::NO_WORD_HINTS`, fcitx's bits: a password, no spell check, a URL, an email
-const NO_WORD_HINTS: i64 = 1 << 3 | 1 << 17 | 1 << 12 | 1 << 7;
-
-/// 单词提示, English's setting flipped on the bar: not where English never suggests, as the switch would change nothing.
+/// 单词提示, English's setting flipped on the bar: not in a code field, where the switch would change nothing.
 pub fn word_hint_offered(im: &str, capabilities: i64) -> bool {
-    im == im::ENGLISH && capabilities & NO_WORD_HINTS == 0
+    im == im::ENGLISH && !crate::english_field::is_code(capabilities)
 }
 
 /// On unless set off; `stored` is English's `EnglishSuggest`.

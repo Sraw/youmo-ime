@@ -671,6 +671,7 @@ object EngineScript {
             lines += "@own\t" + (own?.joinToString(",") { it.replace(' ', '_') } ?: "-")
         }
         put("englishsuggest", from.englishSuggest, to.englishSuggest, flag(to.englishSuggest))
+        put("autospace", from.englishAutoSpace, to.englishAutoSpace, flag(to.englishAutoSpace))
         put("reading", from.candidateReading, to.candidateReading, to.candidateReading.name)
         put("singles", from.strokeSingles, to.strokeSingles, to.strokeSingles.toString())
         put("abbrev", from.abbreviations, to.abbreviations, flag(to.abbreviations))

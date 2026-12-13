@@ -19,6 +19,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 小改动
 
 - **输入法** 页：添加输入法时每个下面一行写着它是什么（「字形码，86 版或 98 版」这样），页面上写明列表顺序就是地球键的顺序。
+- 英文多了一个 **自动加空格** 开关（**输入法 → 英文**，默认开，和以前一样）：关掉后点候选上屏、打完词接标点都不再自动加空格，空格自己按。按空格上屏、连按两下空格打句号、滑行输入不变。三个平台都有，备份里也带着。
 - 自己的布局也能从注音全键盘、注音九键改了：网页布局编辑器多了这两块底稿，导入后在 外观 → 布局 的字母键盘段里，**用在…** 拼音，拼音的 **键盘** 选它时按注音打；布局页也列出 App 自带的这两块。注音九键的分组不能改，只能挪位置、改大小、加别的键。
 - 主题：同一块 26 键能按输入法分开设，比如只给拼音的切换键换一张图，英文的不变。网页主题制作页的 **按键**、**字和图标** 多了一项 **输入法**（写成 `@im=pinyin qwerty/lang`），**画的图标** 旁的 **选一张图…** 给一个键单独换图；**环境** 的输入法多了五笔拼音、自然码、二笔、笔画。鸿蒙版、iPhone 版的键盘和安卓一样按码表名（`@im=wubi`）和各双拼方案（`@im=shuangpin`）选中主题样式。旧主题不用改（[主题格式 · 选择器](docs/theme-format.md#选择器)）。
 - 新设置 **笔画筛选方式**（**通用输入**）：「首字笔顺」照旧；「逐字（每字一笔）」时第一笔对第一个字的第一笔、第二笔对第二个字的第一笔，适合打词。
@@ -40,13 +41,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 上滑、下滑设成的一对符号（比如 `“”`、`（）`），长按列表里正好是一对的项，上屏后光标停在两个中间，和符号面板里点的一样：接着打右边的会跨过，紧接着退格一起删；上滑、下滑设成的单个左括号也会补上右边的。安卓上正好是一对的候选、自定义短语、快速输入的项上屏也一样。
 - iOS 和鸿蒙上粘贴的括号照原样上屏：从剪贴板面板（鸿蒙还有候选栏上复制的提示）贴一对 `（）`，光标在两个后面；贴单个 `（` 不再补上 `）`。iOS 的「粘贴」命令和「恢复」也一样。安卓本来就是这样。
 - 开着笔画筛选在九键上快打，手指在前一个键上朝下一个键带出去一段（比如打「好不好用」，2 上往 8 带了一下，出来「昊天宗」），也还是点按：又快又短的一笔（按下到抬手不到 0.2 秒、不到 0.75 个键高）抬手后约 0.15 秒内点了字母键，就算点按，两个键按顺序打出；接着又画了一笔，前一下照常是一笔，连着快画几笔不受影响。代价是这样又快又短的笔画筛选要晚约 0.15 秒出现。三个平台都一样。
-- 带刘海或挖孔的手机横过来时，键盘铺到刘海那一边的屏幕边上，不再在那边让出一条、露出后面的应用。
+- 带刘海或挖孔的手机横过来时，刘海那一边不再露出一条后面的应用：默认按键让开刘海，那一条用键盘背景填上；在 **外观 → 大小与样式** 打开新的 **横屏时铺到刘海下面**（仅安卓，默认关），按键就铺到刘海那一边的屏幕边上。
 - 从别的输入法切回来（或输入法的进程被系统结束后），键盘一出来就是原来的样子（比如乱序17、九键、五笔），不再先闪一下 26 键、空格上写「（不可用）」。
 - 九键左边一列、数字键盘的左列滑到一半停下时，自己对齐到整项，上下两头不再露半个；安卓上键盘高度变了也还从同一项开始。
 - 乱序17 上打不出输入码里有 p、r、k（以及 WZ、CF、MS 键上的 z、c、s）的自定义短语：现在按键上写的声母打，`rq` 是 NR Q，`zd` 是 WZ D。
 - 长按 **123** 进 Unicode 输入时，候选区是空的，打字才列出找到的字符；不再一打开就把剪贴板里最近复制的字逐个列出来（安卓上密码框、无痕框里也会列）。
 - 九键框里什么都没有时点 **重输**，不再往框里打进一个看不见的字符（U+001B，有的手机上显示成方块）。实体键盘的 Esc 照旧交给应用。
 - Unicode 输入里汉字的名字写对了：「中日韩统一表意文字-4F60」，不再是「中日韩统一表意文字-%X」（谚文、西夏文的名字也一样）。三个平台都改了。
+- 英文只把网址、邮箱、密码框（包括显示明文的密码框）当特殊的框：那里不提示单词、不改正、不自动大写。其他框一律照设置来：Chrome 的多行框、聊天软件里说了「不要提示」的框、终端、数字类的框里切到英文，以前直接上屏、不出单词提示，现在和普通框一样提示和改正；九键英文在这些框里也照常预测，不再总是连按。**句首自动大写** 也不再只在应用要求时才开：除了网址、邮箱、密码框，句子开头都大写。三个平台都改了。
 
 ### Main changes
 
@@ -57,6 +59,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Smaller changes
 
 - The **输入法** page: adding an input method shows a line under each saying what it is, and the page says its order is 🌐's.
+- English has an **Auto-space** switch (**Input Methods → English**, on by default, as before): off, a word picked from the bar or typed right before punctuation takes no space after it; type spaces yourself. The space key, the double-space full stop and glide typing are unchanged. On all three platforms, and kept in backups.
 - Your own layouts can start from the zhuyin keyboards too: the web layout maker has the full zhuyin and the zhuyin nine keys as bases; once imported they are listed under the letter keyboards in Appearance → Layouts, and **Use for…** pinyin types zhuyin on them. The Layouts page lists the app's two as well. The zhuyin nine keys' groups stay as they are: keys can move, resize and be added.
 - Themes: the same 26 keys can look different per input method, say a picture on pinyin's switch key and English's as it was. The web theme maker's **按键** and **字和图标** have an **输入法** choice (written `@im=pinyin qwerty/lang`), and **选一张图…** beside **画的图标** gives one key a picture of its own; **环境** offers 五笔拼音, 自然码, 二笔 and 笔画 too. The HarmonyOS and iPhone keyboards pick theme styles by a table's name (`@im=wubi`) and by every 双拼 scheme (`@im=shuangpin`), as Android does. Old themes need no change ([主题格式 · 选择器](docs/theme-format.md#选择器)).
 - New setting **笔画筛选方式** (stroke filter mode): the first character's stroke order as before, or one stroke per character.
@@ -78,12 +81,15 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A pair of marks set as a key's swipe (`“”`, `（）`), or an item of a long-press list that is a whole pair, goes in with the cursor between, as the symbol panel's does: the closing one typed next is stepped over, Backspace right after takes both; a swipe set to one opening bracket now adds its closer too. On Android a candidate, a custom phrase or a quick-input item that is exactly a pair goes in so too.
 - On iOS and HarmonyOS a pasted bracket goes in as it is: a pair `（）` pasted from the clipboard panel (on HarmonyOS also from the copy's hint on the candidate bar) leaves the cursor after both, a lone `（` no longer gets a `）`. iOS's Paste command and Restore likewise. Android already did so.
 - With the stroke filter on, typing fast on the nine keys while the finger slides from one key toward the next before it lifts (2 toward 8 in 好不好用, which came out as 昊天宗) is still a tap: a quick short stroke (under 0.2 s from down to lift, under 0.75 of a key's height) followed within about 0.15 s by a tap on a letter counts as a tap, both keys typed in order; followed by another stroke it stays a stroke, so strokes drawn quickly one after another are not affected. The cost: such a quick short stroke filters about 0.15 s later. The same on all three platforms.
-- On a phone with a notch or a hole in the screen turned sideways, the keyboard reaches the screen's edge on the notch's side instead of leaving a strip of the app showing there.
+- On a phone with a notch or a hole in the screen turned sideways, no strip of the app shows beside the notch any more: by
+  default the keys keep clear of it and the keyboard's background fills the strip; turn on the new **Keys under the cutout
+  in landscape** (Appearance → Size and style, Android only, off by default) and the keys reach the screen's edge there.
 - Coming back from another keyboard (or after the system ended the app's process), the keyboard shows its own layout (乱序17, the nine keys, 五笔) from the first frame, not 26 keys with 「（不可用）」 on the space bar for a moment.
 - The nine keys' left column and the number pad's come to rest on a whole item after a scroll, no half item at either end; on Android a new keyboard height keeps the same item at the top.
 - A long press on **123** opens Unicode input with nothing listed, characters found as you type; it no longer lists the characters last copied to the clipboard (on Android, in password and incognito fields too).
 - 重输 on the nine keys with an empty field no longer types an invisible character (U+001B, a box on some phones). A hardware Esc still goes to the app.
 - Unicode input names a Han character as 「中日韩统一表意文字-4F60」, not 「中日韩统一表意文字-%X」 (Hangul and Tangut names likewise). On all three platforms.
+- English treats only URL, email and password fields (shown passwords included) as special: no word hints, no correction, no capitals there. Every other field goes by your settings: Chrome's multi-line boxes, chat boxes that ask for no suggestions, terminals and number fields switched to English used to type letters as they are, with no hints, and now suggest and correct like any field; the nine keys' English predicts there too instead of always multi-tapping. **Capitalize sentences** no longer waits for the app to ask: every sentence start gets a capital except in URL, email and password fields. On all three platforms.
 
 ---
 - 乱序17 could not type a custom phrase whose key has p, r or k (or z, c, s on WZ, CF, MS): a key now types the initials written on it, `rq` is NR Q, `zd` is WZ D.

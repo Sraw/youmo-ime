@@ -211,7 +211,7 @@ fn answer(op: jint, i: &mut In) -> Out {
             let shown = im::shown(&im, &chosen, &scheme, password);
             o.number(shown.layout as i32).flag(shown.custom.is_some())
         }
-        13 => o.flag(im::spells_words(i.flag(), i.flag(), i.flag(), i.flag(), i.flag())),
+        13 => o.flag(im::spells_words(i.flag(), i.flag(), i.flag(), i.flag())),
         14 => o.number(match pending_input::resolve(&i.text(), i.flag(), i.flag()) {
             Resolution::SelectFirstCandidate => 0,
             Resolution::FinishComposing => 1,

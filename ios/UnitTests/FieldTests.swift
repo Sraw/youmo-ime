@@ -11,7 +11,7 @@ final class FieldTests: XCTestCase {
         XCTAssertNil(t.content)
         XCTAssertEqual([t.keyboard.rawValue, t.returnKey.rawValue, t.capitals.rawValue], [0, 0, 0])
         XCTAssertEqual(t.kind, "text")
-        XCTAssertTrue(t.corrects)
+        XCTAssertFalse(t.code)
         XCTAssertFalse(t.number)
     }
 
@@ -34,19 +34,23 @@ final class FieldTests: XCTestCase {
         XCTAssertEqual(FieldTraits(f).kind, "url", "Safari's address bar, as a browser's on Android")
     }
 
-    func testACodeDoesNotStartWithACapital() {
+    func testOnlyAPasswordAUrlOrAnEmailIsCode() {
         let f = UITextField()
-        XCTAssertEqual(FieldTraits(f).starts, .sentences)
-        for c in [UITextContentType.username, .password, .newPassword, .oneTimeCode] {
+        f.autocorrectionType = .no
+        f.spellCheckingType = .no
+        XCTAssertFalse(FieldTraits(f).code, "a chat box asking no corrections gets English's words and capitals")
+        for c in [UITextContentType.username, .oneTimeCode] {
             f.textContentType = c
-            XCTAssertEqual(FieldTraits(f).starts, UITextAutocapitalizationType.none, c.rawValue)
+            XCTAssertFalse(FieldTraits(f).code, c.rawValue)
         }
-        f.autocapitalizationType = .allCharacters
-        XCTAssertEqual(FieldTraits(f).starts, .allCharacters, "asked for")
+        for c in [UITextContentType.password, .newPassword] {
+            f.textContentType = c
+            XCTAssertTrue(FieldTraits(f).code, c.rawValue)
+        }
         for k in [UIKeyboardType.URL, .emailAddress, .webSearch] {
             let f = UITextField()
             f.keyboardType = k
-            XCTAssertEqual(FieldTraits(f).starts, UITextAutocapitalizationType.none)
+            XCTAssertTrue(FieldTraits(f).code, "\(k.rawValue)")
         }
     }
 

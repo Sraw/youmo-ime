@@ -86,7 +86,7 @@ class KeyPolicyParityTest : ChoiceParity(SEED) {
             of("separator", IMS, IMS, bits) +
             of("semicolon", IMS, SCHEMES.keys.toList()) +
             of("address", bits, bits) +
-            of("spells", bits, bits, bits, bits, bits) +
+            of("spells", bits, bits, bits, bits) +
             of("name", NAMES + "Text|", listOf("a@1", "a@2", "b@1", "a", "a@b@1", "", "@")) +
             of("pad", listOf("null") + NumberKind.entries.map { it.name })
     }
@@ -99,7 +99,7 @@ class KeyPolicyParityTest : ChoiceParity(SEED) {
             "separator" -> listOf(ShiftSeparator.on(f[1], f[2], b(3)), ShiftSeparator.TYPED)
             "semicolon" -> listOf(semicolonKey(f[1], SCHEMES.getValue(f[2])))
             "address" -> listOf(AddressKeys.of(EditorTraits(isUri = b(1), isEmail = b(2))))
-            "spells" -> listOf(ImKeyboards.spellsWords(b(1), b(2), b(3), b(4), b(5)))
+            "spells" -> listOf(ImKeyboards.spellsWords(b(1), b(2), b(3), b(4)))
             "name" -> listOf(KeyboardNames.base(f[1]), KeyboardNames.custom(f[1]), KeyboardNames.sameLayout(f[1], f[2]), KeyboardNames.stale(f[1], f[2]), NumberPad.shownBy(f[1]))
             else -> listOf(NumberPad.of(NumberKind.entries.find { it.name == f[1] })?.let { "${it.id} ${it.list} ${it.layout}" }, NumberPad.layouts)
         }

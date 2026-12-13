@@ -194,14 +194,8 @@ pub fn board_choices(im: String, scheme: String) -> Vec<String> {
 /// Whether English's nine keys guess the word: [english_typing] `t9_english_typing`, [suggests] the engine's
 /// `EnglishSuggest`, and the field.
 #[uniffi::export]
-pub fn nine_spells(
-    english_typing: String,
-    suggests: bool,
-    password: bool,
-    address: bool,
-    no_suggestions: bool,
-) -> bool {
-    spells_words(english_typing != "MultiTap", suggests, password, address, no_suggestions)
+pub fn nine_spells(english_typing: String, suggests: bool, password: bool, address: bool) -> bool {
+    spells_words(english_typing != "MultiTap", suggests, password, address)
 }
 
 #[cfg(test)]
@@ -279,8 +273,8 @@ mod tests {
         assert_eq!(board_choices(im::PINYIN.into(), String::new()).len(), 6);
         assert!(board_choices(im::ENGLISH.into(), String::new()).contains(&"NineKeys".to_string()));
         assert!(!board_choices(im::SHUANGPIN.into(), "MS".into()).contains(&"Keys14".to_string()));
-        assert!(nine_spells("Predictive".into(), true, false, false, false));
-        assert!(!nine_spells("MultiTap".into(), true, false, false, false));
-        assert!(!nine_spells("Predictive".into(), true, true, false, false));
+        assert!(nine_spells("Predictive".into(), true, false, false));
+        assert!(!nine_spells("MultiTap".into(), true, false, false));
+        assert!(!nine_spells("Predictive".into(), true, true, false));
     }
 }

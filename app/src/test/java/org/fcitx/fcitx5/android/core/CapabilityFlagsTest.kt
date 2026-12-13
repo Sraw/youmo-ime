@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.input.bar.WordHint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,22 +43,37 @@ class CapabilityFlagsTest {
     }
 
     @Test
-    @Uat("EN-36")
-    fun aSearchOrCompletingFieldSuggestsOnlyAFieldAskingNoneAloneDoesNot() {
-        // AutoCompleteTextView's 0x30001 and SearchView's 0x90001, both forced by the widget
+    @Uat("EN-36", "EN-41")
+    fun onlyAPasswordAUrlOrAnEmailKeepsWordHintsOut() {
+        // AutoCompleteTextView's 0x30001 and SearchView's 0x90001, both forced by the widget; Chrome's textarea with
+        // spellcheck=false 0xa00a1, as a chat app's box asking for no suggestions
         assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE or InputType.TYPE_TEXT_FLAG_MULTI_LINE, 0x30001)
         assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0x90001)
+        val text = InputType.TYPE_CLASS_TEXT
         assertRows(
             listOf(
-                Triple("an AutoCompleteTextView's suggests", 0x30001, true),
-                Triple("a SearchView's suggests", 0x90001, true),
-                Triple("one asking no suggestions alone does not", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, false),
+                Triple("an AutoCompleteTextView's", 0x30001, true),
+                Triple("a SearchView's", 0x90001, true),
+                Triple("one asking no suggestions", text or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, true),
+                Triple("Chrome's spellcheck=false textarea", 0xa00a1, true),
+                Triple("a multi-line chat box asking none", text or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, true),
+                Triple("TYPE_NULL", InputType.TYPE_NULL, true),
+                Triple("a number", InputType.TYPE_CLASS_NUMBER, true),
+                Triple("a phone", InputType.TYPE_CLASS_PHONE, true),
+                Triple("a date", InputType.TYPE_CLASS_DATETIME, true),
+                Triple("a password", text or InputType.TYPE_TEXT_VARIATION_PASSWORD, false),
+                Triple("a web password", text or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, false),
+                Triple("a shown password", text or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, false),
+                Triple("a PIN", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD, false),
+                Triple("a URL", text or InputType.TYPE_TEXT_VARIATION_URI, false),
+                Triple("an email", text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, false),
+                Triple("a web email", text or InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS, false),
             ),
             { it.first },
         ) { (_, type, suggests) ->
             val flags = CapabilityFlags.fromEditorInfo(EditorInfo().apply { inputType = type })
-            assertEquals(!suggests, flags.has(CapabilityFlag.NoSpellCheck))
             assertEquals(suggests, WordHint.offered(InputMethodCatalog.ENGLISH, flags.toLong()))
+            assertEquals(suggests, RustBarRules.wordHintOffered(InputMethodCatalog.ENGLISH, flags.toLong()))
         }
     }
 

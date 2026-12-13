@@ -183,6 +183,11 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         ).registerUi()
     }
 
+    // turned, the window covers a cutout either way (no strip of the app beside the keys): on, the keys run under it;
+    // off, they keep clear of it and the strip is the keyboard's background (InputView, KeyboardArea)
+    val landscapeUnderCutout =
+        switch(R.string.landscape_under_cutout, "landscape_under_cutout", false, summary = R.string.landscape_under_cutout_summary)
+
     // its own: the conditions read only this page's settings, and a test's ThemePrefs is not the app's
     private fun ownValue(key: String): Any? = managedPreferences[key]?.getValue()
 

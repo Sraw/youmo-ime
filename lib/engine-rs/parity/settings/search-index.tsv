@@ -92,7 +92,8 @@ VALUE	value:t9_multi_tap=Medium@keyboard-us	false	Medium (0.6 s)		Input Methods
 VALUE	value:t9_multi_tap=Slow@keyboard-us	false	Slow (0.9 s)		Input MethodsEnglish9 keysMulti-tap letters	
 SETTING	pref:t9_letters@keyboard-us	false	Letters on the keys	Which letters each key types: up to five, a letter may be on more than one key	Input MethodsEnglish9 keys	
 SETTING	pref:EnglishSuggest@keyboard-us	false	Word suggestions	Words that start with what is typed, and fixes of a misspelling. Off, the keys type themselves	Input MethodsEnglishTyping	
-SETTING	pref:english_auto_caps@keyboard-us	false	Capitalize sentences	Shift at the start of a sentence, where the app asks for it	Input MethodsEnglishTyping	capitalizecapitals
+SETTING	pref:EnglishAutoSpace@keyboard-us	false	Auto-space	A space after a word picked from the bar, or after the mark typed right after a word; off, type spaces yourself	Input MethodsEnglishTyping	space after wordsspacing
+SETTING	pref:english_auto_caps@keyboard-us	false	Capitalize sentences	Shift at the start of a sentence, except in password, URL and email fields	Input MethodsEnglishTyping	capitalizecapitals
 SETTING	pref:english_words@keyboard-us	false	English words	Words you typed or added, offered as you type them; those added, or whose correction you took back once, are never corrected: tap one to have it corrected again	Input MethodsEnglishWords	
 PAGE	page:SharedInput	false	Shared typing	Shared by every input method: prediction, emoji, glide typing, fuzzy pinyin		
 SETTING	pref:key_drawing	false	Drawing on keys		Shared typingEvery input method	
@@ -226,6 +227,7 @@ VALUE	value:keyboard_style_landscape_list=0	false	Normal		LookSizeLandscape ke
 VALUE	value:keyboard_style_landscape_list=1	false	Split		LookSizeLandscape keyboard style	split keyboard
 VALUE	value:keyboard_style_landscape_list=2	false	Floating		LookSizeLandscape keyboard style	
 VALUE	value:keyboard_style_landscape_list=3	false	One-handed		LookSizeLandscape keyboard style	one-handed
+SETTING	pref:landscape_under_cutout	false	Keys under the cutout in landscape	Turned sideways on a phone with a notch or a camera hole, the keys reach the screen's edge on that side; off, they keep clear of it and the keyboard's background fills the strip	LookSize	
 SETTING	pref:split_dock	false	Other panels when split		LookSize	
 VALUE	value:split_dock=Right	false	Right side		LookSizeOther panels when split	
 VALUE	value:split_dock=Left	false	Left side		LookSizeOther panels when split	
@@ -412,8 +414,9 @@ VALUE	value:candidates_window_orientation=Vertical	false	Vertical		Physical keyb
 SETTING	pref:candidates_window_font_size	false	Floating candidate window text size		Physical keyboard	
 SETTING	pref:PageSize	false	Candidates per page	Only in the physical keyboard's candidate window; every input method's, English too	Physical keyboard	
 PAGE	page:Backup	false	Backup and restore	Settings, words, themes and clipboard history in one file		exportnew phonemigrate
-SETTING	pref:export_user_data	false	Back up everything	Settings, words learned and added, custom phrases, themes and the clipboard history (copied passwords too), in one file	Backup and restore	
+SETTING	pref:export_user_data	false	Back up everything	Settings, words learned and added, custom phrases, themes and clipboard favorites (not those marked sensitive), in one file. The iPhone and HarmonyOS versions restore what they have of it. The clipboard's recent entries are not in it	Backup and restore	
 SETTING	pref:import_user_data	false	Restore a backup		Backup and restore	
+SETTING	pref:restore_undo	false	Undo the last restore		Backup and restore	
 PAGE	page:Packs	false	Resource packs	The dictionaries and models: import the text pack (and the voice pack)		
 SETTING	pref:pack_text	false	Text pack		Resource packs	
 SETTING	pref:pack_voice	false	Voice pack		Resource packs	

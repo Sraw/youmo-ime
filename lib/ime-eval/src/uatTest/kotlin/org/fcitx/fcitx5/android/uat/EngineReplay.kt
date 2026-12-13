@@ -55,8 +55,9 @@ class EngineReplay(
             PASSWORD -> Capability.PASSWORD
             URL -> Capability.URL
             EMAIL -> Capability.EMAIL
-            // TYPE_TEXT_FLAG_NO_SUGGESTIONS is NoSpellCheck, IME_FLAG_NO_PERSONALIZED_LEARNING Sensitive
-            NO_SUGGESTIONS -> Capability.NO_SPELL_CHECK
+            // TYPE_TEXT_FLAG_NO_SUGGESTIONS sets nothing (only a password, URL or email keeps words out);
+            // IME_FLAG_NO_PERSONALIZED_LEARNING is Sensitive
+            NO_SUGGESTIONS -> 0L
             NO_LEARNING -> Capability.SENSITIVE
         }
     }

@@ -529,6 +529,10 @@ class InputView(
     }
 
     private var placed: List<Int?>? = null
+
+    // turned, a cutout's strip left and right, which the keys keep clear of (KeyboardArea.underCutout off)
+    private var cutoutLeft = 0
+    private var cutoutRight = 0
     private var placedSide: SplitKeyboard.Dock? = null
 
     private fun updateKeyboardSize(slide: Boolean = false) {
@@ -545,7 +549,10 @@ class InputView(
         val bottomPadding = if (floating) 0 else keyboardBottomPaddingPx
         oneHandedPlaced = placement != null && !floatingController.splitsBuilt
         placeScenes(if (floating) emptySet() else SceneWindow.placement(oneHandedPlaced, floatingController.splitsBuilt))
-        val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0)
+        val placing = listOf(
+            boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0,
+            cutoutLeft, cutoutRight,
+        )
         if (placing == placed) return
         boardMover.move(RustFloating.boardMove(slide, placed != null, placedSide, placement?.side))
         placed = placing
@@ -556,19 +563,21 @@ class InputView(
         bottomPaddingSpace.updateLayoutParams {
             height = bottomPadding
         }
-        placeBoard(placement, sidePadding)
-        BoardFollowers.place(boardFollowers, windowManager.view, placement?.side, sidePadding)
+        val (cutLeft, cutRight) = if (floating) 0 to 0 else cutoutLeft to cutoutRight
+        placeBoard(placement, sidePadding + cutLeft, sidePadding + cutRight)
+        BoardFollowers.place(boardFollowers, windowManager.view, placement?.side, sidePadding, cutLeft, cutRight)
     }
 
-    private fun placeBoard(placement: SplitKeyboard.Placement?, sidePadding: Int) {
+    private fun placeBoard(placement: SplitKeyboard.Placement?, left: Int, right: Int) {
         val side = placement?.side
         showSideButtons(side)
         val near = if (side == SplitKeyboard.Dock.LEFT) leftPaddingSpace else rightPaddingSpace
         val far = if (side == SplitKeyboard.Dock.LEFT) rightPaddingSpace else leftPaddingSpace
-        listOf(leftPaddingSpace, rightPaddingSpace).forEach {
-            it.visibility = if (sidePadding == 0 && (side == null || it === near)) GONE else VISIBLE
+        val nearWidth = if (side == SplitKeyboard.Dock.LEFT) left else right
+        listOf(leftPaddingSpace to left, rightPaddingSpace to right).forEach { (it, width) ->
+            it.visibility = if (width == 0 && (side == null || it === near)) GONE else VISIBLE
             it.updateLayoutParams<LayoutParams> {
-                width = sidePadding
+                this.width = width
                 leftToRight = unset
                 rightToLeft = unset
             }
@@ -580,17 +589,17 @@ class InputView(
             rightToRight = unset
             width = if (placement == null) 0 else dp(placement.widthDp)
             when {
-                side == null && sidePadding == 0 -> {
+                side == null && left == 0 && right == 0 -> {
                     leftToLeft = LayoutParams.PARENT_ID
                     rightToRight = LayoutParams.PARENT_ID
                 }
                 side == null -> {
-                    leftToRight = leftPaddingSpace.existingOrNewId
-                    rightToLeft = rightPaddingSpace.existingOrNewId
+                    if (left == 0) leftToLeft = LayoutParams.PARENT_ID else leftToRight = leftPaddingSpace.existingOrNewId
+                    if (right == 0) rightToRight = LayoutParams.PARENT_ID else rightToLeft = rightPaddingSpace.existingOrNewId
                 }
                 side == SplitKeyboard.Dock.RIGHT ->
-                    if (sidePadding == 0) rightToRight = LayoutParams.PARENT_ID else rightToLeft = near.existingOrNewId
-                else -> if (sidePadding == 0) leftToLeft = LayoutParams.PARENT_ID else leftToRight = near.existingOrNewId
+                    if (nearWidth == 0) rightToRight = LayoutParams.PARENT_ID else rightToLeft = near.existingOrNewId
+                else -> if (nearWidth == 0) leftToLeft = LayoutParams.PARENT_ID else leftToRight = near.existingOrNewId
             }
         }
         if (side != null) far.updateLayoutParams<LayoutParams> {
@@ -662,14 +671,21 @@ class InputView(
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
         val navBar = getNavBarBottomInset(insets)
-        roomInset = WindowInsetsCompat.toWindowInsetsCompat(insets)
-            .getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()).top
+        val compat = WindowInsetsCompat.toWindowInsetsCompat(insets)
+        roomInset = compat.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()).top
+        val cutout = compat.getInsets(WindowInsetsCompat.Type.displayCutout())
+        val clear = KeyboardArea.landscape(context) && !KeyboardArea.underCutout()
+        val cutouts = (if (clear) cutout.left else 0) to (if (clear) cutout.right else 0)
+        val cutoutsMoved = cutouts != cutoutLeft to cutoutRight
+        cutoutLeft = cutouts.first
+        cutoutRight = cutouts.second
         if (floating) floatingController.insets(floatingBottomInset(insets), roomInset)
         bottomPaddingSpace.updateLayoutParams<LayoutParams> {
             // 贴底: no room for the bar, for ROMs whose hidden gesture line still takes it
             bottomMargin = if (floating || KeyboardArea.bottomFlush()) 0 else navBar
         }
         dockedRoom.check()
+        if (cutoutsMoved) updateKeyboardSize()
         paintNavbar()
         // a bar shown or hidden, gestures or buttons: whether the system paints it, and so its colour, may change
         placedScenes?.let(service::boardPlaced)

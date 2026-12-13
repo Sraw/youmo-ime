@@ -268,3 +268,60 @@ def en36(d):
         check(t == "the ", f"{name} 框里「{t}」")
     return "；".join(seen)
 case("EN-40", platforms="ios", needs="manual:iOS 网页聊天框发送清空后打下一个词；模拟器上 testEnglishWebSent 只断言打进了词")(lambda d: None)
+
+
+@case("EN-41", base="B0-英文", mutates=True)
+def en41(d):
+    en_settings(d)
+    d.switch("句首自动大写", True)
+    field = uat.script("02-keyboard").testbed_field
+    seen = []
+    for rid, page in (("no_suggestions", "types"), ("terminal", "behavior")):
+        field(d, rid, page=page)
+        d.page = None
+        d.host = None
+        d._keys = None
+        d.switch_im("英文")
+        d.type("teh")
+        c = d.cands(want="he")
+        d.space()
+        time.sleep(0.5)
+        t = d.testbed_state()[rid]["text"]
+        seen.append(f"{rid}: 候选 {c[:3]}，框里「{t}」")
+        want = "The" if rid == "no_suggestions" else "the"
+        check(want in c[:3], f"{rid} 候选 {c[:4]}")
+        check(t == want + " ", f"{rid} 框里「{t}」")
+    for rid in ("pw_visible", "uri", "email"):
+        field(d, rid)
+        d.page = None
+        d.host = None
+        d._keys = None
+        d.switch_im("英文")
+        d.type("teh")
+        c = d.cands(timeout=2)
+        time.sleep(0.5)
+        f = d.testbed_state()[rid]
+        t = f.get("text", f.get("value"))
+        seen.append(f"{rid}: 候选 {c[:3]}，框里「{t}」")
+        check(not c, f"{rid} 候选 {c[:4]}")
+        check(t == "teh" or f.get("length") == 3, f"{rid} 框里 {f}")
+    return "；".join(seen)
+
+
+@case("EN-43", base="B0-英文", mutates=True)
+def en43(d):
+    en_settings(d)
+    d.switch("自动加空格", False)
+    d.open_page("text")
+    d.switch_im("英文")
+    d.type("teh")
+    d.cands(want="the")
+    d.pick("the")
+    t1 = d.field_text()
+    d.space()
+    d.type("teh")
+    sym_comma(d)
+    t2 = d.field_text()
+    check(t1 == "the", f"点候选后框里「{t1}」")
+    check(t2 == "the the,", f"接逗号后框里「{t2}」")
+    return f"「{t1}」「{t2}」"

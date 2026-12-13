@@ -13,7 +13,7 @@ import { afterScheme, CUSTOM, keyboardPuts, LayoutEntry, layoutsIn, LayoutWrite 
 import {
   ABBREVIATIONS, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_MODES, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
-  CLIPBOARD_PAGE, EngineOption, ENGLISH, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
+  CLIPBOARD_PAGE, EngineOption, ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
   PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, STROKE, STROKE_OFFERS, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
@@ -666,7 +666,7 @@ struct SettingsPage {
           title: '连按选字母', summary: '快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键'
         }, T9_MULTI_TAP, MULTI_TAPS, this.s.multiTap)
         this.choiceRow({
-          title: '九键英文打法', summary: '预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱和不要联想的输入框总是连按'
+          title: '九键英文打法', summary: '预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按'
         }, T9_ENGLISH, T9_ENGLISH_TYPINGS, this.s.ninePredicts ? 'Predictive' : 'MultiTap')
         Row() {
           this.row({ title: '按键字母', summary: '自定义每个数字键打出哪些字母，每键最多五个，可以重复' })
@@ -697,7 +697,9 @@ struct SettingsPage {
           this.section('英文')
           this.optionSwitch('单词提示', '显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏', ENGLISH_SUGGEST,
             optionIn(this.s.options, ENGLISH_SUGGEST))
-          this.switchRow('句首自动大写', '在句子开头自动打开 Shift（应用的输入框要求时）', ENGLISH_AUTO_CAPS, this.s.englishAutoCaps, true, false)
+          this.optionSwitch('自动加空格', '从候选栏选词、打完词接标点时，自动在后面加一个空格；关掉后不加，空格自己按', ENGLISH_AUTO_SPACE,
+            optionIn(this.s.options, ENGLISH_AUTO_SPACE))
+          this.switchRow('句首自动大写', '在句子开头自动打开 Shift（密码、网址、邮箱框除外）', ENGLISH_AUTO_CAPS, this.s.englishAutoCaps, true, false)
           Row() {
             this.row({ title: '英文词库', summary: '打过或添加的英文词，打的时候会给出；添加的词和改回过一次的词不再自动改，点一个能恢复自动改' })
           }

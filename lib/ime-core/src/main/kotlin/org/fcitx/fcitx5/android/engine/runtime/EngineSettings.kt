@@ -47,6 +47,8 @@ data class EngineSettings(
     val ownKeys: List<String>? = null,
     /** The keyboard's to know; the engine's copy is the addon's. */
     val englishSuggest: Boolean = true,
+    /** 自动加空格: a word picked from the bar, or a corrected one before punctuation, takes a space after it (the Rust session's). */
+    val englishAutoSpace: Boolean = true,
     /** 候选词注音. */
     val candidateReading: ReadingStyle = ReadingStyle.OFF,
     /** 首页单字: how many single characters a stroke moves right after the first candidate (StrokeFilter), 0 none. */
@@ -101,6 +103,8 @@ data class EngineSettings(
 
         /** Read by the addon: off, English gets no keys and they type themselves; the nine keys then type English a letter at a time (连按). */
         const val ENGLISH_SUGGEST = "EnglishSuggest"
+
+        const val ENGLISH_AUTO_SPACE = "EnglishAutoSpace"
 
         /** libime's key for its misspellings (gn for ng); here it turns slips on too. */
         const val TYPOS = "NG_GN"

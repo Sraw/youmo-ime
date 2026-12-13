@@ -168,8 +168,8 @@ object KeyboardArea {
 
     /**
      * As InputView would see it: from API 35 the whole display; below, less the navigation bar and, from API 30,
-     * upright, the cutout (turned, the window covers it). Not [ctx]'s window: a settings page in split screen shows
-     * the keyboard full width.
+     * upright, the cutout (turned, the window covers it); turned, the cutout's side too unless the keys go under it
+     * ([underCutout]). Not [ctx]'s window: a settings page in split screen shows the keyboard full width.
      */
     fun screens(ctx: Context): Pair<Screen, Screen> = held(ctx).first
 
@@ -215,17 +215,21 @@ object KeyboardArea {
         val w = m.bounds.width()
         val h = m.bounds.height()
         val bars = display(ctx)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            return screensOf(w, h, density, NavBar.NONE, NavBar.NONE, 0, roundDp = true, nowWidthDp, bars.statusBar, bars.imeNav) to (w > h)
-        }
-        val n = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
         val c = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout())
         val nowLandscape = w > h
+        // upright, a top cutout is on a side once turned
+        val beside = if (underCutout()) 0 else if (nowLandscape) c.left + c.right else c.top + c.bottom
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            return screensOf(
+                w, h, density, NavBar.NONE, NavBar.NONE, 0, roundDp = true, nowWidthDp, bars.statusBar, bars.imeNav, beside,
+            ) to nowLandscape
+        }
+        val n = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
         val now = NavBar(n.bottom, n.left + n.right)
         val mode = Settings.Secure.getInt(ctx.contentResolver, NAVIGATION_MODE, 0)
         val other = otherBar(now, nowLandscape, density, mode) { NavBar.of(!nowLandscape, minOf(w, h), density) }
         val cutout = if (nowLandscape) c.left + c.right else c.top + c.bottom
-        return screensOf(w, h, density, now, other, cutout, roundDp = true, nowWidthDp, bars.statusBar, bars.imeNav) to nowLandscape
+        return screensOf(w, h, density, now, other, cutout, roundDp = true, nowWidthDp, bars.statusBar, bars.imeNav, beside) to nowLandscape
     }
 
     /** [roundDp]: dp rounded from API 30, truncated on 29. */
@@ -241,6 +245,7 @@ object KeyboardArea {
         nowWidthDp: Int? = null,
         statusBar: (landscape: Boolean) -> Int = { 0 },
         imeNav: (landscape: Boolean) -> Int = { 0 },
+        beside: Int = 0,
     ): Pair<Screen, Screen> {
         val nowLandscape = width > height
         val shortSide = minOf(width, height)
@@ -249,7 +254,8 @@ object KeyboardArea {
             val w = if (landscape) longSide else shortSide
             val h = if (landscape) shortSide else longSide
             val bar = if (landscape == nowLandscape) now else other
-            val widthPx = w - bar.side
+            // turned: the cutout's strip, which the keys keep clear of ([underCutout] off)
+            val widthPx = w - bar.side - (if (landscape) beside else 0)
             val worked = toDp(widthPx, density, roundDp)
             val widthDp = nowWidthDp?.takeIf { landscape == nowLandscape && abs(it - worked) <= 1 } ?: worked
             val shape = ScreenShape.landscape(landscape, widthDp)
@@ -346,6 +352,9 @@ object KeyboardArea {
     fun bottomPadding(s: Screen): Int = s.dp(sizes().bottomPaddingDp(s.landscape))
 
     fun bottomFlush(): Boolean = sizes().flush
+
+    /** 横屏时铺到刘海下面: turned, the keys reach under a cutout; off, InputView pads its side. */
+    fun underCutout(): Boolean = ThemeManager.prefs.landscapeUnderCutout.getValue()
 
     /** [room]: [predictedRoom] until the view has its own. The app keeps its 120 dp where the rows can give it. */
     fun keysHeight(ctx: Context, codeRowDp: Int, handle: Int = 0, room: Int? = null, rows: Double = KeyboardHeightCap.DEFAULT_ROWS): Int =

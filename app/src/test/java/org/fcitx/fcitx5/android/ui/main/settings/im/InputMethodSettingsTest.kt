@@ -133,7 +133,7 @@ class InputMethodSettingsTest {
             InputMethodCatalog.SHUANGPIN to listOf(EngineSettings.SHUANGPIN_PROFILE, AppPrefs.SHUANGPIN_KEYBOARD, EngineSettings.SHUANGPIN_KEYS_SHOWN, EngineSettings.SHUANGPIN_UNPAIRED_SLIPS),
             InputMethodCatalog.ENGLISH to listOf(
                 AppPrefs.ENGLISH_KEYBOARD, AppPrefs.T9_ENGLISH_TYPING, *nineKeys.toTypedArray(),
-                EngineSettings.ENGLISH_SUGGEST, AppPrefs.ENGLISH_AUTO_CAPS, InputMethodSettings.ENGLISH_WORDS,
+                EngineSettings.ENGLISH_SUGGEST, EngineSettings.ENGLISH_AUTO_SPACE, AppPrefs.ENGLISH_AUTO_CAPS, InputMethodSettings.ENGLISH_WORDS,
             ),
             InputMethodCatalog.STROKE to listOf(TableSettings.ORDER_POLICY, TableSettings.OFFER_WORDS),
         ) + InputMethodCatalog.TABLES.mapValues { (_, method) ->

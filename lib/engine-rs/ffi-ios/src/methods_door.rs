@@ -5,7 +5,8 @@ use crate::{KeyReply, Keyboard, TypingError, failed};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
-use youmo_board::auto_caps::{AutoCaps, Caps};
+use youmo_board::auto_caps::{AutoCaps, Caps, CapsMode};
+use youmo_board::english_field;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
 use youmo_board::letter_keys::{semicolon_key, shift_separates};
 use youmo_board::word_offer::{self, WordOfferGate};
@@ -328,6 +329,24 @@ pub enum Capitals {
     All,
 }
 
+/// The capitals a sentence start gets under 句首自动大写 (the board's `english_field`): never in a [code] field (a
+/// password, a URL, an email), else what the field [asked], sentences where it asked none.
+#[uniffi::export]
+pub fn field_capitals(code: bool, asked: Capitals) -> Capitals {
+    let asked = match asked {
+        Capitals::Never => None,
+        Capitals::Words => Some(CapsMode::Words),
+        Capitals::Sentences => Some(CapsMode::Sentences),
+        Capitals::All => Some(CapsMode::Characters),
+    };
+    match english_field::caps_mode(code, asked) {
+        None => Capitals::Never,
+        Some(CapsMode::Words) => Capitals::Words,
+        Some(CapsMode::Sentences) => Capitals::Sentences,
+        Some(CapsMode::Characters) => Capitals::All,
+    }
+}
+
 /// Android's TextUtils.getCapsMode: whether the next letter after [before] is to be a capital.
 #[uniffi::export]
 pub fn caps_wanted(mode: Capitals, before: String) -> bool {
@@ -483,6 +502,13 @@ mod tests {
 
     fn look(board: &str, ime: &str, semicolon: bool, composing: bool) -> (String, String, bool, bool) {
         (board.into(), ime.into(), semicolon, composing)
+    }
+
+    #[test]
+    fn a_field_asking_no_capitals_starts_sentences_a_code_field_never() {
+        assert!(field_capitals(false, Capitals::Never) == Capitals::Sentences);
+        assert!(field_capitals(false, Capitals::Words) == Capitals::Words);
+        assert!(field_capitals(true, Capitals::Sentences) == Capitals::Never);
     }
 
     #[test]

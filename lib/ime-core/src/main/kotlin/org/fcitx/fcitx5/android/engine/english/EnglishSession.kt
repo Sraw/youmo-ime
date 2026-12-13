@@ -40,6 +40,8 @@ class EnglishSession(
     private val nineKeys: NineKeyLetters = NineKeyLetters.STANDARD,
     private val phrases: EnglishPhrases = EnglishPhrases(),
     private val blocks: EnglishBlocks? = null,
+    // off: a pick or a word before punctuation goes in bare; the space key, a double space and a glide as ever
+    private val autoSpace: Boolean = true,
 ) : Session {
 
     private val user = user ?: EnglishUser()
@@ -398,6 +400,12 @@ class EnglishSession(
                 val lead = Corrections.lead(recent, clearedAt, known && !cut)
                 corrections.made(typed, word, lead, learnTyped(word, typed), learning)
                 clear()
+                if (!autoSpace) {
+                    // the mark the app's, as after a word not corrected
+                    last = ""
+                    wrote(word + c)
+                    return snapshot(commit = word, handled = false)
+                }
                 return spaced("$word$c ", deleteBefore = 0)
             }
             clear()
@@ -484,7 +492,7 @@ class EnglishSession(
         val text = candidates.getOrNull(index) ?: return snapshot(handled = candidates.isNotEmpty())
         corrected = null
         val kept = correction != null && text == typed()
-        return if (phrases.at(candidates, index) != null) commit(text, space = false, typed = typed(), learned = false) else commit(text, space = true, typed = typed(), how = if (kept) EnCommit.REVERTED else EnCommit.PICKED)
+        return if (phrases.at(candidates, index) != null) commit(text, space = false, typed = typed(), learned = false) else commit(text, space = autoSpace, typed = typed(), how = if (kept) EnCommit.REVERTED else EnCommit.PICKED)
     }
 
     private fun commit(text: String, space: Boolean, typed: String = text, how: Int = howOf(text, typed, keepTyped), learned: Boolean = true): Snapshot {

@@ -319,6 +319,7 @@ internal object EngineDump {
         "own" to { s, arg -> s.copy(ownKeys = if (arg == "-") null else list(arg).map { it.replace('_', ' ') }) },
         "reading" to { s, arg -> s.copy(candidateReading = ReadingStyle.valueOf(arg)) },
         "englishsuggest" to { s, arg -> s.copy(englishSuggest = on(arg)) },
+        "autospace" to { s, arg -> s.copy(englishAutoSpace = on(arg)) },
         "singles" to { s, arg -> s.copy(strokeSingles = arg.toInt()) },
         "abbrev" to { s, arg -> s.copy(abbreviations = on(arg)) },
         "unpairedslips" to { s, arg -> s.copy(shuangpinUnpairedSlips = on(arg)) },

@@ -855,7 +855,7 @@
     <string name="im_shuangpin_nine">双拼 · 九键</string>
     <string name="popup_overrides_code_rejected">%1$s 是键盘内部用的按键码，不能设成按键字符。</string>
     <string name="t9_english_typing">九键英文打法</string>
-    <string name="t9_english_typing_summary">预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱和不要联想的输入框总是连按</string>
+    <string name="t9_english_typing_summary">预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按</string>
     <string name="t9_english_predictive">预测</string>
     <string name="t9_english_multi_tap">连按</string>
     <string name="handwriting_pause">停笔多久算写完一个字</string>
@@ -987,8 +987,10 @@
     <string name="im_reset_table_order_done">已恢复码表顺序</string>
     <string name="im_word_hint">单词提示</string>
     <string name="im_word_hint_summary">显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏</string>
+    <string name="im_auto_space">自动加空格</string>
+    <string name="im_auto_space_summary">从候选栏选词、打完词接标点时，自动在后面加一个空格；关掉后不加，空格自己按</string>
     <string name="im_auto_caps">句首自动大写</string>
-    <string name="im_auto_caps_summary">在句子开头自动打开 Shift（应用的输入框要求时）</string>
+    <string name="im_auto_caps_summary">在句子开头自动打开 Shift（密码、网址、邮箱框除外）</string>
     <string name="key_drawing">在键上划</string>
     <string name="glide_typing">滑行输入</string>
     <string name="stroke_filter">笔画筛选</string>
@@ -1212,6 +1214,8 @@
     <string name="learning_not_saving">学到的词现在没在保存：只记在内存里，输入法被系统停止或手机重启后就会丢失。清出一些存储空间后会照常保存；还不行就重启手机。</string>
     <string name="user_lists_unkept">自定义短语或常用词的改动没能保存：只记在内存里，输入法被系统停止或手机重启后就会丢失（以前存下的不受影响）。清出一些存储空间后，下次在键盘上再改同一样（短语或常用词）时会连这次的一起保存；还不行就重启手机，重启后仍然出现，请附上 开发者 → 实时日志 导出的日志报告问题。</string>
     <string name="keyboard_style_portrait">竖屏键盘样式</string>
+    <string name="landscape_under_cutout">横屏时铺到刘海下面</string>
+    <string name="landscape_under_cutout_summary">带刘海或挖孔的手机横过来时，按键铺到刘海那一边的屏幕边上；关着时按键让开刘海，那一条用键盘背景填上</string>
     <string name="keyboard_style_landscape">横屏键盘样式</string>
     <string name="keyboard_style_normal">普通</string>
     <string name="keyboard_style_split">分体</string>

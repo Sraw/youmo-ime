@@ -303,38 +303,22 @@ address	0	0
 address	0	1
 address	1	0
 address	1	1
-spells	0	0	0	0	0
-spells	0	0	0	0	1
-spells	0	0	0	1	0
-spells	0	0	0	1	1
-spells	0	0	1	0	0
-spells	0	0	1	0	1
-spells	0	0	1	1	0
-spells	0	0	1	1	1
-spells	0	1	0	0	0
-spells	0	1	0	0	1
-spells	0	1	0	1	0
-spells	0	1	0	1	1
-spells	0	1	1	0	0
-spells	0	1	1	0	1
-spells	0	1	1	1	0
-spells	0	1	1	1	1
-spells	1	0	0	0	0
-spells	1	0	0	0	1
-spells	1	0	0	1	0
-spells	1	0	0	1	1
-spells	1	0	1	0	0
-spells	1	0	1	0	1
-spells	1	0	1	1	0
-spells	1	0	1	1	1
-spells	1	1	0	0	0
-spells	1	1	0	0	1
-spells	1	1	0	1	0
-spells	1	1	0	1	1
-spells	1	1	1	0	0
-spells	1	1	1	0	1
-spells	1	1	1	1	0
-spells	1	1	1	1	1
+spells	0	0	0	0
+spells	0	0	0	1
+spells	0	0	1	0
+spells	0	0	1	1
+spells	0	1	0	0
+spells	0	1	0	1
+spells	0	1	1	0
+spells	0	1	1	1
+spells	1	0	0	0
+spells	1	0	0	1
+spells	1	0	1	0
+spells	1	0	1	1
+spells	1	1	0	0
+spells	1	1	0	1
+spells	1	1	1	0
+spells	1	1	1	1
 name	Text	a@1
 name	Text	a@2
 name	Text	b@1
