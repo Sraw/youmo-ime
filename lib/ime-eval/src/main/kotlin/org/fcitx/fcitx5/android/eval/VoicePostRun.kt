@@ -355,10 +355,11 @@ internal object VoicePostRun {
         polish: Polish? = null,
         words: Words? = null,
         funMarks: FunMarks? = null,
-        writing: VoiceWriting? = null,
+        writing: Writing? = null,
+        rust: File? = null,
     ): Int {
         val written = misses?.let { File(it).bufferedWriter() }.use { m ->
-            texts?.let { File(it).bufferedWriter() }.use { t -> run(paths, source, m, t, out, polish, words, funMarks, writing ?: VoiceWriting.NONE) }
+            texts?.let { File(it).bufferedWriter() }.use { t -> run(paths, source, m, t, out, polish, words, funMarks, writing ?: Writing.NONE, rust) }
         }
         if (writing != null) out.appendLine("writing: rewrites=${written.first} clips=${written.second}")
         return 0
@@ -376,7 +377,8 @@ internal object VoicePostRun {
         polish: Polish?,
         words: Words?,
         funMarks: FunMarks?,
-        writing: VoiceWriting,
+        writing: Writing,
+        rust: File?,
     ): Pair<Int, Int> {
         val all = Score()
         var rewrites = 0
@@ -391,21 +393,23 @@ internal object VoicePostRun {
             // with written references, a clip without one would be scored against no marks, so it is left out
             val scored = if (clips.any { it.written }) clips.filter { it.written } else clips
             score.unwritten = clips.size - scored.size
-            for (clip in scored) {
+            val talks = scored.map { clip ->
                 // as the app's Fun path hands them to VoiceLive
                 val heard = if (funMarks == FunMarks.STRIP) clip.stretches.map { VoicePost.Stretch(VoicePolishTags.unmarked(it.raw)) } else clip.stretches
                 val stretches = words?.picked(heard) ?: heard
-                val swaps = swaps(heard, stretches)
-                val putIn = words?.putIn?.toList().orEmpty()
-                val replay = polish?.let { p -> clip.tagged?.let { Replay(it, swaps) }?.let { it to VoicePolishStream(p.tags, it, guard = p.guard, words = putIn, addMarks = p.addMarks) } }
+                Talk(clip, stretches, swaps(heard, stretches), words?.putIn?.toList().orEmpty())
+            }
+            val typed = if (rust != null) RustPost.typed(rust, talks, polish, writing) else talks.map { typed(it, polish, writing) }
+            for ((talk, t) in talks.zip(typed)) {
+                val clip = talk.clip
+                val stretches = talk.stretches
                 // a clip voice-eval did not tag: as the app's with the tagger failing, and counted
-                if (polish != null && replay == null) score.untagged++
+                if (polish != null && clip.tagged == null) score.untagged++
                 if (polish != null && (clip.tagged?.text?.size ?: 0) > VoicePolishStream.WINDOW) score.long++
-                // as VoiceTalk writes it, before VoiceEnd's mark (not run here)
-                val (hyp, n) = writing.written(VoicePost.text(stretches, replay?.second))
+                val (hyp, n) = t.text to t.rewrites
                 rewrites += n
                 rewritten += n.sign
-                replay?.first?.let { score.unfound += it.misses }
+                score.unfound += t.unfound
                 score.stretches += stretches.size
                 val before = score.writtenErrors
                 score(clip.ref, hyp, score)
@@ -424,8 +428,30 @@ internal object VoicePostRun {
         return rewrites to rewritten
     }
 
+    private fun typed(k: Talk, polish: Polish?, writing: Writing): Typed {
+        val replay = polish?.let { p -> k.clip.tagged?.let { Replay(it, k.swaps) }?.let { it to VoicePolishStream(p.tags, it, guard = p.guard, words = k.putIn, addMarks = p.addMarks) } }
+        // as VoiceTalk writes it, before VoiceEnd's mark (not run here)
+        val (hyp, n) = writing.voice.written(VoicePost.text(k.stretches, replay?.second))
+        return Typed(hyp, n, replay?.first?.misses ?: 0)
+    }
+
+    /** A clip's stretches as typed: the user's words put in, [swaps] the characters they took the place of. */
+    class Talk(val clip: Clip, val stretches: List<VoicePost.Stretch>, val swaps: Set<Long>, val putIn: List<String>)
+
+    /** What a clip typed, the writing's rewrites in it and the windows its labels did not hold. */
+    class Typed(val text: String, val rewrites: Int, val unfound: Int)
+
+    /** `--writing`, kept as given too for `--engine rust`, which reads the rules itself. */
+    class Writing(val voice: VoiceWriting, val units: Boolean, val rules: String) {
+        companion object {
+            val NONE = Writing(VoiceWriting.NONE, false, "")
+        }
+    }
+
     /** `units`, a rules file (the app's format), or `units,<file>`. */
-    fun writing(spec: String): VoiceWriting {
+    fun writing(spec: String): VoiceWriting = written(spec).voice
+
+    fun written(spec: String): Writing {
         val parts = spec.split(',', limit = 2)
         val units = parts[0] == "units"
         val file = if (units) parts.getOrNull(1) else spec
@@ -434,8 +460,12 @@ internal object VoicePostRun {
             if (read.newer || read.skipped.isNotEmpty()) throw BadInput("${File(f).name}: line ${read.skipped.first().line} does not read (${read.skipped.first().problem})")
             read.rules
         }.orEmpty()
-        return VoiceWriting(units, rules)
+        return Writing(VoiceWriting(units, rules), units, file?.let { File(it).readText() }.orEmpty())
     }
+
+    internal fun swapPut(swap: Long) = (swap ushr Int.SIZE_BITS).toInt()
+
+    internal fun swapHeard(swap: Long) = swap.toInt()
 
     // each character a word put in for the one heard there, whose labels it takes
     private fun swaps(heard: List<VoicePost.Stretch>, put: List<VoicePost.Stretch>): Set<Long> = heard.zip(put)

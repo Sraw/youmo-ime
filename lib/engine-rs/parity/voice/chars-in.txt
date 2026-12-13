@@ -1,0 +1,300 @@
+ab 0\n中国 1\r\n
+▁是 0\r\na 1\n〇 2\n▁的 3\n中国 4\n
+▁𠀀 0\n
+▁𠀀 0\n中国 1\ra 2\n， 3\n▁的 4\n
+▁ab 0\n▁ab 1\n是 2\n中国 3\n是 4\na 5\r\n▁是 6\r\nab 7\n是 8\n▁ 9\r\n▁𠀀 10\n
+， 0\n， 1\r𠀀 2\n， 3\nab 4\n中国 5\r▁𠀀 6\n的 7\n
+〇 0\n▁𠀀 1\n中国 2\n𠀀 3\n▁ab 4\r〇 5\n
+
+中国 0\nab 1\n▁的 2\nab 3\r\n▁𠀀 4\n
+<blk> 0\n▁的 1\nab 2\n〇 3\r\n▁ 4\n▁ 5\r▁的 6\n
+▁ab 0\r
+中国 0\r▁的 1\r〇 2\rab 3\r， 4\n▁是 5\r<blk> 6\n▁𠀀 7\n
+▁的 0\r\n▁， 1\r▁， 2\n〇 3\r\n〇 4\r𠀀 5\n， 6\n是 7\r▁ab 8\n
+， 0\n𠀀 1\n中国 2\n<blk> 3\n▁是 4\n▁的 5\r\n
+▁是 0\r\n是 1\r▁， 2\r\n<blk> 3\r\n<blk> 4\r\n<blk> 5\n▁， 6\r\n中国 7\n
+<blk> 0\r▁𠀀 1\n的 2\n中国 3\n〇 4\r▁𠀀 5\r是 6\n▁是 7\r
+▁的 0\n是 1\rab 2\n
+▁的 0\r\n▁ 1\r\n中国 2\r\n
+的 0\r\n〇 1\n中国 2\r〇 3\r𠀀 4\n<blk> 5\r\n▁是 6\n
+〇 0\n▁的 1\n， 2\n， 3\r
+的 0\r\na 1\r▁是 2\r\n<blk> 3\r▁的 4\r\n▁ab 5\n
+<blk> 0\n
+a 0\r\n▁， 1\n〇 2\r是 3\r▁的 4\rab 5\n𠀀 6\n
+中国 0\r\n的 1\n▁ 2\r▁的 3\r\n々 4\r\na 5\r▁ab 6\r\n▁的 7\n
+〇 0\n▁的 1\r\n<blk> 2\ra 3\nab 4\r𠀀 5\r\n𠀀 6\r\n
+a 0\n是 1\n<blk> 2\r\n， 3\n▁ 4\r\n▁是 5\r\n
+▁是 0\r▁ 1\n𠀀 2\n是 3\n， 4\r
+▁的 0\r\n𠀀 1\nab 2\r\n▁是 3\r𠀀 4\n▁ 5\n是 6\r\n▁是 7\r\n▁的 8\n𠀀 9\n▁的 10\n
+▁ab 0\n▁， 1\r\n<blk> 2\n的 3\n的 4\n
+ab 0\n
+a 0\n𠀀 1\r
+〇 0\r\n々 1\r𠀀 2\n〇 3\r， 4\n〇 5\n的 6\n是 7\n▁， 8\n
+▁𠀀 0\r\n
+是 0\r𠀀 1\r\n々 2\n中国 3\rab 4\r\n〇 5\r\n▁ 6\n▁ 7\r中国 8\n▁𠀀 9\r
+<blk> 0\ra 1\n▁的 2\n<blk> 3\r\n▁， 4\r▁ab 5\r\n▁的 6\n▁ab 7\r\n〇 8\r\n
+〇 0\r\n▁的 1\r\n是 2\ra 3\r▁ab 4\r▁的 5\r\n▁𠀀 6\n的 7\n
+▁ 0\n々 1\n▁ 2\n， 3\r\n〇 4\n𠀀 5\n𠀀 6\r\n， 7\n々 8\n的 9\r々 10\n
+▁ 0\r是 1\nab 2\n▁的 3\n々 4\r<blk> 5\n𠀀 6\r\n
+
+的 0\r▁𠀀 1\r\n▁ab 2\r々 3\n中国 4\n▁ab 5\n々 6\r\n𠀀 7\n的 8\r\n是 9\n▁， 10\n
+是 0\n▁的 1\n的 2\n▁ab 3\n
+<blk> 0\n的 1\r▁ab 2\r\n▁， 3\ra 4\r\n
+𠀀 0\na 1\nab 2\r\n▁ab 3\r的 4\r\n<blk> 5\n々 6\n
+▁ 0\n▁， 1\n〇 2\n々 3\r\n是 4\n的 5\r\n▁是 6\r▁ 7\ra 8\r\n𠀀 9\r\n是 10\r
+𠀀 0\n々 1\r\n々 2\n▁ 3\n是 4\r▁是 5\n▁， 6\r\n<blk> 7\r▁ 8\n々 9\r\n
+中国 0\r\n的 1\r\n
+𠀀 0\r\n𠀀 1\r\n， 2\n々 3\n是 4\r▁𠀀 5\r▁ 6\na 7\n▁𠀀 8\r\n
+中国 0\r<blk> 1\r
+中国 0\r\n〇 1\n<blk> 2\r中国 3\n
+a 0\n々 1\n中国 2\n的 3\n中国 4\r
+▁的 0\n
+▁是 0\n<blk> 1\n▁， 2\r中国 3\n<blk> 4\r\n
+〇 0\na 1\r
+a 0\r\n▁的 1\r\n
+▁ab 0\n中国 1\n
+▁的 0\r▁的 1\r\n▁是 2\r\n<blk> 3\r
+中国 0\r是 1\n▁的 2\r
+
+▁的 0\rab 1\nab 2\n▁𠀀 3\r\n的 4\r\n▁， 5\n的 6\n
+▁𠀀 0\r\n▁的 1\r\n
+▁， 0\n▁ 1\n▁ab 2\n𠀀 3\r▁ab 4\r▁ 5\r\n中国 6\r的 7\r
+中国 0\n▁ 1\r\n▁是 2\r<blk> 3\rab 4\r\n是 5\r中国 6\r
+𠀀 0\rab 1\r是 2\r▁， 3\n， 4\r𠀀 5\na 6\r是 7\n▁ab 8\r
+▁， 0\n是 1\r\n▁的 2\n▁的 3\r
+▁𠀀 0\r
+a 0\n是 1\n， 2\n𠀀 3\r\n是 4\n𠀀 5\r
+a 0\n〇 1\n
+a 0\r▁𠀀 1\n▁， 2\n▁的 3\r▁的 4\n是 5\r\n， 6\ra 7\rab 8\n
+是 0\n中国 1\n
+的 0\n▁ab 1\n中国 2\r<blk> 3\r▁𠀀 4\n中国 5\ra 6\r\na 7\r是 8\r々 9\r\n
+a 0\n▁ab 1\r\n〇 2\r\n〇 3\n的 4\n▁ 5\n𠀀 6\r\n𠀀 7\r\n
+是 0\r\n▁ 1\n▁的 2\r中国 3\n的 4\n
+〇 0\n， 1\n々 2\n， 3\r\n〇 4\r\na 5\r\n▁是 6\r的 7\r\n的 8\r
+a 0\r\n<blk> 1\r\n的 2\n▁是 3\r\n▁ab 4\n的 5\nab 6\n的 7\r\n▁𠀀 8\n𠀀 9\r<blk> 10\n
+▁𠀀 0\n是 1\n〇 2\n是 3\r\n， 4\ra 5\r是 6\r▁的 7\na 8\n
+a 0\r𠀀 1\r\n𠀀 2\r
+<blk> 0\r▁ab 1\n▁是 2\nab 3\r\n々 4\n▁的 5\r的 6\n是 7\r\n▁ 8\n▁ab 9\n
+▁的 0\r\n
+
+▁， 0\nab 1\n々 2\ra 3\r▁， 4\n々 5\ra 6\r是 7\r\n
+▁， 0\n
+▁的 0\n
+<blk> 0\n▁ 1\n， 2\n▁的 3\r\n
+
+▁的 0\n〇 1\r▁的 2\n
+〇 0\n， 1\r▁𠀀 2\r\n▁， 3\n中国 4\n的 5\r▁的 6\n
+▁是 0\n▁是 1\n▁， 2\n▁， 3\n的 4\r中国 5\r▁， 6\r\n<blk> 7\r〇 8\r<blk> 9\n
+a 0\r▁是 1\r\n▁𠀀 2\r▁ 3\rab 4\r▁是 5\n𠀀 6\n▁ 7\n
+
+的 0\r\n▁ 1\r𠀀 2\r\n<blk> 3\r\n
+▁ 0\r\n中国 1\r
+ab 0\r\n▁ab 1\r
+是 0\nab 1\r\na 2\n的 3\n
+▁𠀀 0\n〇 1\rab 2\n， 3\n中国 4\r的 5\r▁ab 6\n▁是 7\r\n▁是 8\r〇 9\n
+是 0\n的 1\r\n▁ab 2\r〇 3\nab 4\r\n
+是 0\r\n<blk> 1\n
+〇 0\r\n𠀀 1\r\n▁ 2\n〇 3\n▁ 4\r\na 5\n▁𠀀 6\na 7\n的 8\n𠀀 9\r\n〇 10\n
+a 0\n〇 1\n的 2\n〇 3\r\n<blk> 4\r\n▁是 5\na 6\n<blk> 7\r▁是 8\r▁的 9\n▁的 10\n
+<blk> 0\r▁的 1\r<blk> 2\n中国 3\r\n， 4\n， 5\n▁ab 6\n
+中国 0\n▁的 1\r▁， 2\n▁ab 3\r是 4\r\n▁， 5\n， 6\r的 7\n
+𠀀 0\ra 1\n的 2\r▁ab 3\n▁𠀀 4\r\n▁𠀀 5\r▁是 6\na 7\n々 8\r\n々 9\n， 10\n
+▁𠀀 0\n▁ 1\r▁， 2\n
+▁， 0\r▁ 1\r\n▁ 2\n<blk> 3\n▁ab 4\r\n〇 5\r\n
+的 0\n々 1\r\n
+▁ 0\n
+， 0\r𠀀 1\n
+中国 0\n是 1\n▁𠀀 2\n中国 3\n是 4\n▁是 5\n
+中国 0\r的 1\r\n
+▁𠀀 0\n▁的 1\r
+ab 0\n▁， 1\r\n中国 2\r\n
+▁是 0\r中国 1\r， 2\r
+ab 0\r\n， 1\r\n是 2\n
+▁的 0\r， 1\n々 2\n𠀀 3\r\n▁， 4\r▁ab 5\nab 6\r▁ab 7\r\n
+中国 0\n
+
+▁， 0\r\n▁的 1\n， 2\n， 3\r\n〇 4\n的 5\n々 6\na 7\r\n▁， 8\r
+
+▁， 0\r是 1\n， 2\ra 3\n▁是 4\r\n
+
+𠀀 0\n▁ 1\r\na 2\n
+▁的 0\n▁是 1\r▁𠀀 2\n中国 3\n的 4\n
+ab 0\n▁ 1\r〇 2\r\n▁是 3\n▁是 4\r▁ 5\n▁ab 6\r
+
+▁𠀀 0\r
+▁是 0\r<blk> 1\r▁𠀀 2\n
+▁𠀀 0\r▁ab 1\r\n▁是 2\r\n<blk> 3\r， 4\n〇 5\r
+▁ 0\r▁， 1\n
+▁是 0\r〇 1\r\n
+的 0\n〇 1\n▁ 2\n
+<blk> 0\nab 1\n， 2\r\n▁的 3\r々 4\n▁𠀀 5\n
+， 0\na 1\n▁𠀀 2\n▁ 3\r\n▁， 4\r\n〇 5\r\n々 6\n中国 7\r中国 8\r
+ab 0\r\n𠀀 1\r▁ab 2\n▁的 3\n▁的 4\n𠀀 5\rab 6\n𠀀 7\r\n▁𠀀 8\n
+<blk> 0\r\n𠀀 1\n<blk> 2\n<blk> 3\n𠀀 4\n
+▁， 0\n▁， 1\r， 2\n是 3\n▁， 4\n
+▁ab 0\r〇 1\n々 2\n〇 3\nab 4\n▁ab 5\r
+▁𠀀 0\r是 1\r\n▁𠀀 2\n的 3\r▁ab 4\n， 5\n〇 6\r▁ 7\ra 8\n
+a 0\ra 1\n是 2\r中国 3\n▁的 4\r
+▁𠀀 0\n𠀀 1\n
+〇 0\n▁𠀀 1\n▁ 2\n， 3\r\n是 4\r\n中国 5\r\n▁是 6\n<blk> 7\r\n
+▁的 0\r
+a 0\n▁𠀀 1\r▁ab 2\r▁是 3\r▁的 4\n▁𠀀 5\n〇 6\n▁， 7\r的 8\r▁ 9\n▁， 10\r\n
+， 0\n▁ 1\n▁的 2\n
+
+ab 0\na 1\n， 2\n
+〇 0\r是 1\r， 2\n
+▁ 0\r\n▁ 1\n▁𠀀 2\r々 3\n
+▁𠀀 0\r\n▁ab 1\n的 2\n▁的 3\n<blk> 4\r
+▁𠀀 0\r是 1\r▁ 2\r\n▁是 3\n▁是 4\n▁𠀀 5\r\n▁是 6\r\n〇 7\r<blk> 8\r
+<blk> 0\r
+𠀀 0\r\n▁𠀀 1\n▁𠀀 2\n▁ab 3\rab 4\n々 5\n▁𠀀 6\r\n▁的 7\n
+𠀀 0\n
+
+
+𠀀 0\n
+是 0\nab 1\r\nab 2\n▁， 3\n是 4\r\n▁是 5\n▁， 6\rab 7\r\n▁ab 8\n
+ab 0\na 1\rab 2\r\n▁的 3\r▁是 4\r<blk> 5\r▁ 6\r\nab 7\n▁𠀀 8\n， 9\r々 10\n
+▁𠀀 0\r\n▁ab 1\n𠀀 2\nab 3\ra 4\n， 5\rab 6\n▁的 7\n
+是 0\r\n々 1\n▁ab 2\r▁的 3\r\n▁𠀀 4\n
+𠀀 0\r〇 1\r▁的 2\r是 3\n々 4\r▁， 5\n〇 6\r\n
+的 0\r\n𠀀 1\ra 2\n〇 3\n▁的 4\n𠀀 5\r▁ab 6\n▁ 7\r
+<blk> 0\n， 1\r\n▁ 2\n▁ 3\r〇 4\r\n<blk> 5\r\n𠀀 6\n𠀀 7\n是 8\r中国 9\r\n▁𠀀 10\r
+▁是 0\n〇 1\n
+々 0\n▁𠀀 1\n<blk> 2\n▁ab 3\r的 4\r〇 5\n々 6\r中国 7\r是 8\r\n<blk> 9\n
+<blk> 0\n
+
+， 0\n
+▁𠀀 0\n▁ab 1\r
+▁ab 0\n是 1\n▁ 2\na 3\r\n▁， 4\n， 5\n▁𠀀 6\r
+▁ab 0\na 1\n〇 2\r\n𠀀 3\r<blk> 4\n▁的 5\r\n𠀀 6\n▁ 7\n𠀀 8\r▁ 9\r\n
+▁ab 0\na 1\n▁的 2\n▁ab 3\r， 4\na 5\n▁𠀀 6\n▁ab 7\n▁𠀀 8\n
+▁， 0\r\n▁， 1\n▁， 2\r是 3\n中国 4\r\n▁， 5\n𠀀 6\n▁的 7\r\n𠀀 8\n
+▁， 0\r\n▁， 1\r\n▁𠀀 2\r々 3\n▁的 4\n▁𠀀 5\r\n々 6\na 7\n〇 8\n中国 9\n
+a 0\n〇 1\r中国 2\n
+〇 0\r\n𠀀 1\r▁的 2\na 3\r々 4\n中国 5\r▁𠀀 6\r\n々 7\n々 8\r▁ 9\r
+ab 0\n々 1\n▁的 2\r\n<blk> 3\n▁， 4\r\n
+々 0\n<blk> 1\r\n▁是 2\n▁ab 3\n的 4\r\n▁是 5\r\n
+▁， 0\r▁𠀀 1\r， 2\n
+𠀀 0\n<blk> 1\r是 2\n
+〇 0\r\n々 1\r\n々 2\r\n〇 3\r\n々 4\r\n▁ab 5\r▁ab 6\n<blk> 7\r\na 8\n， 9\n▁的 10\n
+
+
+▁的 0\r\n
+中国 0\n▁是 1\ra 2\r𠀀 3\r
+ab 0\r▁ab 1\r▁𠀀 2\r\n▁， 3\n▁𠀀 4\r▁𠀀 5\r是 6\r\n的 7\n〇 8\n
+
+▁， 0\r\n▁是 1\r\n中国 2\rab 3\n的 4\r\n々 5\n<blk> 6\n
+〇 0\r\n的 1\r𠀀 2\n▁的 3\n的 4\n▁是 5\n是 6\r\n▁ 7\n
+▁𠀀 0\r▁是 1\n， 2\r\n<blk> 3\n〇 4\n
+▁的 0\nab 1\ra 2\n中国 3\r\n▁是 4\r\n的 5\na 6\r\n
+的 0\n▁𠀀 1\r\n
+中国 0\n中国 1\n▁的 2\n
+▁， 0\n▁𠀀 1\n中国 2\n▁ 3\n
+々 0\r▁是 1\n▁是 2\r▁是 3\r▁ab 4\r中国 5\n▁是 6\n<blk> 7\r\n
+▁的 0\r\n〇 1\r▁ab 2\r\nab 3\n▁ab 4\r\n〇 5\n〇 6\n
+𠀀 0\n▁𠀀 1\r\n的 2\n， 3\r々 4\n▁ab 5\n〇 6\r\n
+a 0\na 1\n〇 2\r的 3\n<blk> 4\r▁ 5\n
+々 0\r中国 1\n
+
+中国 0\r\n々 1\n， 2\n▁的 3\r
+▁是 0\r\na 1\n的 2\n〇 3\n是 4\n▁ab 5\n的 6\r▁𠀀 7\r
+▁的 0\r\n
+a 0\r是 1\n〇 2\n<blk> 3\r\n𠀀 4\r\n▁是 5\r▁𠀀 6\r\n<blk> 7\n▁， 8\n
+▁是 0\n▁ 1\n， 2\n▁是 3\r\n
+▁是 0\r\n▁是 1\r\n▁𠀀 2\r▁的 3\r\n𠀀 4\n▁是 5\n▁， 6\r\n▁𠀀 7\r\n々 8\n▁是 9\n々 10\r\n
+▁ 0\r〇 1\n的 2\n的 3\r\n
+▁， 0\r\n
+
+々 0\n<blk> 1\n
+
+▁ab 0\n々 1\r\n是 2\r<blk> 3\r\n中国 4\n▁的 5\n▁， 6\r▁ 7\n▁， 8\r\n的 9\n𠀀 10\n
+々 0\n▁， 1\n▁是 2\r\na 3\r▁的 4\r\n▁的 5\n的 6\r
+是 0\nab 1\n▁是 2\nab 3\r， 4\r\n▁的 5\n▁𠀀 6\r\na 7\n々 8\n中国 9\r
+是 0\n， 1\n， 2\n々 3\n是 4\n
+▁是 0\r𠀀 1\r▁𠀀 2\r\n▁ab 3\r〇 4\r\n▁ 5\r▁是 6\r\n中国 7\nab 8\n中国 9\n
+中国 0\r\n▁ab 1\n▁ab 2\ra 3\n▁ 4\r▁， 5\r\n▁的 6\r\na 7\na 8\rab 9\r々 10\r\n
+𠀀 0\ra 1\r\n的 2\n▁的 3\na 4\n▁是 5\r\n▁ 6\r\n
+
+
+▁是 0\r\n<blk> 1\r\n々 2\r\n▁𠀀 3\n是 4\na 5\r▁ab 6\n▁ 7\n是 8\r
+， 0\n是 1\n▁的 2\r▁， 3\r\n的 4\n
+中国 0\r▁𠀀 1\r\n々 2\r\n▁， 3\n▁， 4\n， 5\n▁ab 6\n的 7\r\n， 8\ra 9\n
+▁ 0\n▁ab 1\n々 2\r𠀀 3\r\n， 4\r▁ab 5\n々 6\n▁是 7\r
+▁ 0\r\na 1\r\n， 2\r\n中国 3\r▁ab 4\n
+〇 0\n々 1\n▁， 2\n▁， 3\n𠀀 4\n▁是 5\n的 6\r\n〇 7\r\n▁ab 8\n▁ 9\n
+
+<blk> 0\n▁的 1\ra 2\n〇 3\r\na 4\r的 5\r\n<blk> 6\r是 7\n<blk> 8\r\n， 9\na 10\n
+▁的 0\n々 1\r
+〇 0\n是 1\r的 2\r\n， 3\r\n<blk> 4\r中国 5\r\nab 6\n是 7\r
+▁ab 0\r
+▁， 0\n▁ab 1\n
+是 0\n中国 1\r\n
+是 0\r\n中国 1\r是 2\n是 3\r\n▁的 4\r々 5\r， 6\r\n▁的 7\n
+a 0\n▁ab 1\nab 2\r\n々 3\n是 4\r\n， 5\n々 6\n<blk> 7\n▁ 8\n々 9\rab 10\r
+▁ab 0\nab 1\n▁𠀀 2\r\n▁是 3\r\n▁是 4\r▁是 5\n<blk> 6\r▁𠀀 7\r\n▁， 8\n
+𠀀 0\r
+是 0\r\n▁ 1\n
+ab 0\r\n的 1\r\n
+， 0\r\n𠀀 1\n<blk> 2\r▁𠀀 3\r\n𠀀 4\n▁ 5\n▁的 6\na 7\r\n
+𠀀 0\r〇 1\n▁ 2\r\n
+▁， 0\r\n▁𠀀 1\r\n▁𠀀 2\r▁ 3\r々 4\n中国 5\n的 6\n▁ab 7\r\n▁是 8\r
+々 0\n
+ab 0\n▁， 1\n々 2\na 3\n
+<blk> 0\n▁ab 1\n<blk> 2\r是 3\n𠀀 4\r\n
+々 0\n， 1\n〇 2\nab 3\r𠀀 4\r， 5\n是 6\n
+々 0\r𠀀 1\n々 2\r\n▁ab 3\r\n▁， 4\n▁的 5\nab 6\r\n
+的 0\r的 1\n
+是 0\n<blk> 1\r\n
+
+<blk> 0\na 1\n▁， 2\n<blk> 3\n<blk> 4\r\n▁ 5\n的 6\r\n中国 7\n▁的 8\n
+々 0\r
+中国 0\r\n▁的 1\r\n𠀀 2\n中国 3\r▁， 4\n〇 5\r中国 6\r\n々 7\r\nab 8\r
+〇 0\r▁ 1\n是 2\r▁是 3\nab 4\n， 5\r▁是 6\n▁𠀀 7\r， 8\r
+▁ab 0\r▁， 1\n<blk> 2\n是 3\r\n▁， 4\n， 5\n的 6\n
+▁𠀀 0\r▁是 1\n
+
+， 0\r是 1\r▁𠀀 2\r\n〇 3\rab 4\n， 5\r\n▁𠀀 6\r是 7\n▁𠀀 8\r\n是 9\r〇 10\n
+ab 0\r▁， 1\n𠀀 2\r\n▁是 3\r中国 4\r々 5\r的 6\r
+a 0\r， 1\r〇 2\n▁是 3\r的 4\r▁ 5\r\nab 6\r〇 7\r▁𠀀 8\r\n是 9\n
+▁， 0\n▁ 1\n， 2\r\n▁是 3\n<blk> 4\n々 5\r是 6\n▁的 7\r\nab 8\n
+𠀀 0\r\n▁ 1\r\na 2\n𠀀 3\r〇 4\n
+ab 0\nab 1\n<blk> 2\r\n▁是 3\n中国 4\r\n中国 5\r▁的 6\n▁𠀀 7\na 8\nab 9\r〇 10\r
+a 0\r\na 1\rab 2\r\n
+々 0\r\n▁𠀀 1\ra 2\n中国 3\r中国 4\n▁， 5\r\n▁𠀀 6\r\n々 7\r\nab 8\n▁是 9\r\n
+▁ 0\r中国 1\nab 2\r〇 3\na 4\n▁， 5\r\n▁是 6\r▁， 7\na 8\r的 9\n▁ab 10\r
+▁是 0\r▁， 1\n▁𠀀 2\r\n
+的 0\r\n▁， 1\r▁𠀀 2\nab 3\r▁ab 4\r\n▁𠀀 5\n
+ab 0\n〇 1\r
+
+▁是 0\r々 1\r\n𠀀 2\n▁的 3\n々 4\n〇 5\r\n中国 6\r\n▁ 7\n
+▁， 0\r\n▁ 1\n
+〇 0\r\n是 1\n々 2\r<blk> 3\r\n
+▁的 0\n的 1\n▁是 2\n的 3\n， 4\n
+▁的 0\r\n是 1\n▁ab 2\n， 3\n， 4\nab 5\r\n▁ 6\n▁𠀀 7\r
+々 0\r〇 1\r\n的 2\n▁是 3\n中国 4\r<blk> 5\n▁的 6\n▁的 7\r\n
+中国 0\n▁是 1\r\n〇 2\r\na 3\r中国 4\r\n▁𠀀 5\n〇 6\r<blk> 7\r， 8\n
+ab 0\r中国 1\n▁， 2\r▁是 3\r々 4\n▁𠀀 5\nab 6\n𠀀 7\r▁是 8\n是 9\r\n
+▁， 0\n， 1\r\nab 2\n𠀀 3\r\n▁， 4\nab 5\n々 6\n的 7\r
+▁ 0\r的 1\n々 2\r\n▁𠀀 3\n〇 4\r\nab 5\r\n▁ 6\n▁是 7\n， 8\n的 9\n
+中国 0\n
+
+
+<blk> 0\n
+▁ 0\n▁， 1\n〇 2\nab 3\n中国 4\n
+的 0\n▁𠀀 1\n， 2\n的 3\n▁ab 4\r\na 5\r， 6\n
+
+ab 0\nab 1\n中国 2\n
+a 0\n▁的 1\n▁的 2\n▁ab 3\n
+， 0\r\n▁𠀀 1\r𠀀 2\r， 3\na 4\n的 5\r\n的 6\n▁的 7\r是 8\n
+的 0\r𠀀 1\n▁的 2\r▁𠀀 3\n<blk> 4\r\n， 5\r々 6\ra 7\n的 8\r
+， 0\r\n的 1\n中国 2\r\n
+〇 0\r▁， 1\r\n𠀀 2\n▁的 3\r𠀀 4\r\n〇 5\n▁， 6\r<blk> 7\r▁𠀀 8\n
+〇 0\r\n的 1\r\n〇 2\n
+
+▁是 0\r\n
+▁的 0\n〇 1\r\n中国 2\n
+𠀀 0\r▁的 1\r〇 2\r\n々 3\n▁ 4\n是 5\n
+▁是 0\r\n▁， 1\n
+
+▁是 0\n是 1\r\n中国 2\ra 3\r是 4\n
+<blk> 0\r▁𠀀 1\r的 2\r， 3\n▁的 4\n中国 5\n

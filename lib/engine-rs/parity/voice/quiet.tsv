@@ -1,0 +1,300 @@
+true	windows=72 sound=58 speechWindows=24 floor=-71 loud3=-9.2 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	windows=130 sound=115 speechWindows=48 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	false	true	false	true	false	windows=63 sound=51 speechWindows=19 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=2 unvoiced=0 latin=3 no_level=0
+true	true	false	true	windows=53 sound=38 speechWindows=13 floor=-71 loud3=-9.3 segments=4 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=1
+true	true	true	true	true	windows=160 sound=128 speechWindows=50 floor=-71 loud3=-9.0 segments=5 voiced=1 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=143 sound=120 speechWindows=40 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	windows=44 sound=36 speechWindows=24 floor=-71 loud3=-9.2 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	false	false	false	windows=35 sound=27 speechWindows=9 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=0 unvoiced=0 latin=4 no_level=0
+true	false	true	true	true	true	windows=57 sound=45 speechWindows=15 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=4 unvoiced=0 latin=1 no_level=0
+true	true	true	windows=103 sound=79 speechWindows=33 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=117 sound=86 speechWindows=49 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=188 sound=148 speechWindows=66 floor=-71 loud3=-8.9 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	windows=35 sound=27 speechWindows=11 floor=-71 loud3=-9.3 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	windows=174 sound=139 speechWindows=64 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	false	false	false	true	windows=61 sound=52 speechWindows=18 floor=-71 loud3=-9.4 segments=5 voiced=0 soft=0 blind=2 unvoiced=0 latin=1 no_level=2
+true	true	windows=158 sound=120 speechWindows=54 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+false	windows=86 sound=70 speechWindows=36 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=0
+false	false	windows=12 sound=8 speechWindows=2 floor=-71 loud3=-9.2 segments=2 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=2
+true	true	true	true	true	true	windows=126 sound=106 speechWindows=45 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=127 sound=109 speechWindows=45 floor=-71 loud3=-8.9 segments=6 voiced=2 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	false	true	windows=86 sound=70 speechWindows=26 floor=-71 loud3=-9.1 segments=3 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=1
+false	false	false	false	false	true	windows=32 sound=23 speechWindows=15 floor=-71 loud3=-18.6 segments=5 voiced=0 soft=0 blind=0 unvoiced=0 latin=3 no_level=2
+true	true	true	true	windows=181 sound=148 speechWindows=53 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	windows=62 sound=47 speechWindows=32 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	false	windows=104 sound=88 speechWindows=36 floor=-71 loud3=-8.9 segments=4 voiced=0 soft=0 blind=3 unvoiced=0 latin=1 no_level=0
+true	true	true	true	windows=81 sound=61 speechWindows=32 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	windows=63 sound=51 speechWindows=22 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=202 sound=169 speechWindows=76 floor=-71 loud3=-8.9 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	windows=122 sound=97 speechWindows=40 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	false	true	windows=61 sound=49 speechWindows=25 floor=-71 loud3=-9.1 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+false	true	true	false	false	windows=32 sound=21 speechWindows=12 floor=-71 loud3=-9.2 segments=4 voiced=1 soft=0 blind=0 unvoiced=0 latin=2 no_level=1
+true	windows=184 sound=155 speechWindows=50 floor=-71 loud3=-8.9 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=187 sound=151 speechWindows=71 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	windows=176 sound=147 speechWindows=63 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+false	windows=109 sound=91 speechWindows=34 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=0
+true	true	windows=101 sound=79 speechWindows=38 floor=-71 loud3=-9.1 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=200 sound=158 speechWindows=59 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=178 sound=146 speechWindows=71 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	false	true	true	windows=104 sound=81 speechWindows=34 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=1
+false	true	windows=95 sound=78 speechWindows=38 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	false	true	windows=184 sound=151 speechWindows=65 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=1
+false	false	true	false	windows=83 sound=65 speechWindows=29 floor=-71 loud3=-9.0 segments=3 voiced=1 soft=0 blind=0 unvoiced=0 latin=0 no_level=2
+true	true	true	true	true	windows=115 sound=101 speechWindows=36 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	windows=199 sound=162 speechWindows=78 floor=-71 loud3=-8.9 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=142 sound=106 speechWindows=51 floor=-71 loud3=-9.1 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	false	windows=65 sound=44 speechWindows=29 floor=-71 loud3=-9.2 segments=2 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=1
+true	true	windows=114 sound=92 speechWindows=37 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+false	false	true	true	false	windows=39 sound=33 speechWindows=9 floor=-71 loud3=-9.2 segments=5 voiced=0 soft=0 blind=2 unvoiced=0 latin=2 no_level=1
+true	true	true	true	windows=182 sound=145 speechWindows=56 floor=-71 loud3=-8.9 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	windows=175 sound=150 speechWindows=47 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+false	windows=46 sound=36 speechWindows=16 floor=-71 loud3=-9.1 segments=0 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=117 sound=91 speechWindows=38 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=171 sound=137 speechWindows=65 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=190 sound=157 speechWindows=54 floor=-71 loud3=-8.9 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	windows=124 sound=99 speechWindows=42 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	windows=108 sound=82 speechWindows=34 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	windows=48 sound=39 speechWindows=11 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=1
+false	true	false	false	windows=19 sound=14 speechWindows=5 floor=-71 loud3=-9.2 segments=4 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=2
+false	false	windows=19 sound=13 speechWindows=3 floor=-71 loud3=-18.6 segments=2 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=2
+false	false	false	false	false	false	windows=16 sound=3 speechWindows=4 floor=-71 loud3=-70.9 segments=5 voiced=0 soft=0 blind=0 unvoiced=0 latin=4 no_level=1
+true	true	true	false	true	windows=141 sound=113 speechWindows=51 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=3 unvoiced=0 latin=1 no_level=0
+true	windows=62 sound=53 speechWindows=20 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	windows=155 sound=131 speechWindows=60 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	windows=59 sound=52 speechWindows=11 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	false	true	windows=76 sound=57 speechWindows=25 floor=-71 loud3=-9.1 segments=3 voiced=0 soft=0 blind=2 unvoiced=0 latin=1 no_level=0
+true	true	windows=162 sound=133 speechWindows=49 floor=-71 loud3=-9.1 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=184 sound=149 speechWindows=58 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=142 sound=119 speechWindows=53 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+false	true	false	windows=34 sound=21 speechWindows=6 floor=-71 loud3=-9.3 segments=3 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=1
+true	true	true	true	true	true	windows=137 sound=111 speechWindows=47 floor=-71 loud3=-8.9 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	false	windows=97 sound=79 speechWindows=34 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=2 unvoiced=0 latin=1 no_level=0
+true	true	true	true	windows=183 sound=146 speechWindows=69 floor=-71 loud3=-8.9 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=151 sound=124 speechWindows=48 floor=-71 loud3=-8.9 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=141 sound=115 speechWindows=51 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+false	false	windows=34 sound=21 speechWindows=16 floor=-71 loud3=-9.5 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=1
+true	true	true	windows=116 sound=91 speechWindows=30 floor=-71 loud3=-9.1 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	false	false	false	false	windows=18 sound=14 speechWindows=6 floor=-71 loud3=-9.4 segments=4 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=2
+true	windows=168 sound=134 speechWindows=63 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=134 sound=100 speechWindows=50 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+false	false	false	false	false	false	windows=15 sound=8 speechWindows=6 floor=-71 loud3=-55.0 segments=6 voiced=0 soft=0 blind=0 unvoiced=0 latin=4 no_level=2
+true	true	true	true	true	windows=204 sound=177 speechWindows=78 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+false	false	false	false	false	windows=13 sound=7 speechWindows=3 floor=-71 loud3=-38.6 segments=5 voiced=0 soft=0 blind=0 unvoiced=0 latin=4 no_level=1
+true	true	true	windows=87 sound=68 speechWindows=30 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	windows=176 sound=137 speechWindows=49 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	windows=111 sound=87 speechWindows=51 floor=-71 loud3=-9.1 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=164 sound=131 speechWindows=55 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=156 sound=127 speechWindows=56 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	windows=115 sound=97 speechWindows=36 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=159 sound=128 speechWindows=55 floor=-71 loud3=-8.9 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=103 sound=84 speechWindows=32 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	windows=172 sound=139 speechWindows=57 floor=-71 loud3=-8.9 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	false	true	true	windows=109 sound=88 speechWindows=37 floor=-71 loud3=-9.0 segments=5 voiced=1 soft=0 blind=3 unvoiced=0 latin=0 no_level=1
+false	true	windows=191 sound=161 speechWindows=58 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=1
+true	true	true	true	true	true	windows=146 sound=119 speechWindows=53 floor=-71 loud3=-8.9 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=121 sound=94 speechWindows=45 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	windows=169 sound=146 speechWindows=53 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	windows=127 sound=105 speechWindows=49 floor=-71 loud3=-8.9 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	true	true	true	windows=115 sound=89 speechWindows=45 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=1
+true	true	true	true	true	windows=111 sound=88 speechWindows=47 floor=-71 loud3=-9.1 segments=5 voiced=1 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	false	false	windows=14 sound=9 speechWindows=1 floor=-71 loud3=-18.8 segments=3 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=1
+true	false	true	false	false	windows=24 sound=13 speechWindows=13 floor=-55 loud3=-18.9 segments=5 voiced=0 soft=0 blind=2 unvoiced=0 latin=3 no_level=0
+true	true	true	true	windows=153 sound=124 speechWindows=52 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+false	false	false	windows=35 sound=27 speechWindows=14 floor=-71 loud3=-9.2 segments=3 voiced=0 soft=0 blind=0 unvoiced=0 latin=2 no_level=1
+true	true	windows=133 sound=107 speechWindows=47 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+false	false	false	false	false	windows=53 sound=38 speechWindows=15 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=3
+true	true	true	false	true	true	windows=102 sound=88 speechWindows=31 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=1
+true	false	false	false	windows=71 sound=58 speechWindows=31 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=2
+false	false	true	false	windows=40 sound=33 speechWindows=16 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=2
+false	windows=69 sound=58 speechWindows=33 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=0
+true	windows=141 sound=118 speechWindows=44 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	true	true	windows=65 sound=50 speechWindows=24 floor=-71 loud3=-9.1 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+false	windows=42 sound=32 speechWindows=14 floor=-71 loud3=-9.2 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=0
+true	windows=53 sound=39 speechWindows=22 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	true	true	windows=172 sound=138 speechWindows=65 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=1
+true	true	true	true	true	true	windows=181 sound=155 speechWindows=56 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=112 sound=93 speechWindows=41 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=107 sound=84 speechWindows=39 floor=-71 loud3=-9.1 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	windows=198 sound=156 speechWindows=67 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=124 sound=100 speechWindows=49 floor=-71 loud3=-9.1 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=136 sound=105 speechWindows=44 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=145 sound=114 speechWindows=55 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+false	false	false	false	windows=66 sound=51 speechWindows=17 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=0 unvoiced=0 latin=2 no_level=2
+true	true	true	true	true	windows=128 sound=107 speechWindows=48 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+false	false	false	false	false	false	windows=30 sound=20 speechWindows=9 floor=-55 loud3=-9.1 segments=6 voiced=0 soft=0 blind=0 unvoiced=0 latin=2 no_level=4
+true	true	false	true	windows=93 sound=76 speechWindows=29 floor=-56 loud3=-9.1 segments=4 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=1
+false	false	false	false	false	windows=39 sound=25 speechWindows=19 floor=-56 loud3=-9.1 segments=4 voiced=0 soft=0 blind=0 unvoiced=0 latin=2 no_level=2
+true	true	true	true	true	windows=154 sound=130 speechWindows=53 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	true	false	false	windows=85 sound=67 speechWindows=39 floor=-71 loud3=-9.2 segments=4 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=2
+false	false	false	false	false	false	windows=23 sound=15 speechWindows=9 floor=-71 loud3=-18.5 segments=4 voiced=0 soft=0 blind=0 unvoiced=0 latin=2 no_level=2
+true	true	true	true	true	true	windows=204 sound=167 speechWindows=62 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=135 sound=119 speechWindows=54 floor=-71 loud3=-9.1 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	false	false	windows=60 sound=46 speechWindows=22 floor=-71 loud3=-9.1 segments=3 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=1
+false	true	false	windows=76 sound=59 speechWindows=29 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=1
+true	true	windows=203 sound=156 speechWindows=65 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	false	false	true	windows=34 sound=20 speechWindows=12 floor=-71 loud3=-18.7 segments=4 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=2
+true	true	true	true	windows=143 sound=120 speechWindows=38 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	false	true	true	true	windows=74 sound=57 speechWindows=26 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=1
+true	false	false	true	true	true	windows=53 sound=39 speechWindows=21 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=2
+true	false	false	true	true	false	windows=88 sound=72 speechWindows=33 floor=-71 loud3=-9.1 segments=6 voiced=0 soft=0 blind=3 unvoiced=0 latin=3 no_level=0
+true	windows=148 sound=121 speechWindows=49 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	false	windows=13 sound=9 speechWindows=2 floor=-71 loud3=-38.6 segments=2 voiced=0 soft=0 blind=0 unvoiced=0 latin=2 no_level=0
+false	false	false	windows=25 sound=15 speechWindows=5 floor=-56 loud3=-9.5 segments=3 voiced=0 soft=0 blind=0 unvoiced=0 latin=3 no_level=0
+false	false	false	false	windows=22 sound=13 speechWindows=7 floor=-71 loud3=-18.7 segments=4 voiced=0 soft=0 blind=0 unvoiced=0 latin=2 no_level=2
+true	true	true	windows=161 sound=133 speechWindows=57 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=113 sound=92 speechWindows=38 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=111 sound=91 speechWindows=35 floor=-71 loud3=-9.1 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=199 sound=159 speechWindows=65 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+false	true	true	windows=102 sound=85 speechWindows=30 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=1
+true	windows=151 sound=123 speechWindows=50 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	windows=55 sound=43 speechWindows=14 floor=-71 loud3=-9.2 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	false	windows=30 sound=23 speechWindows=5 floor=-71 loud3=-18.7 segments=2 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=0
+true	true	windows=175 sound=144 speechWindows=57 floor=-71 loud3=-8.9 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+false	windows=53 sound=40 speechWindows=17 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=0
+true	true	true	true	true	true	windows=135 sound=108 speechWindows=43 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	windows=179 sound=144 speechWindows=58 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	false	windows=67 sound=49 speechWindows=19 floor=-71 loud3=-9.2 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=1
+false	true	true	false	false	true	windows=51 sound=40 speechWindows=20 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=3 unvoiced=0 latin=2 no_level=0
+false	false	false	false	false	windows=13 sound=10 speechWindows=7 floor=-56 loud3=-18.9 segments=5 voiced=0 soft=0 blind=0 unvoiced=0 latin=3 no_level=2
+false	false	true	false	windows=21 sound=15 speechWindows=6 floor=-55 loud3=-9.2 segments=3 voiced=0 soft=0 blind=1 unvoiced=0 latin=2 no_level=0
+true	true	true	true	windows=89 sound=77 speechWindows=19 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	windows=67 sound=51 speechWindows=21 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=127 sound=98 speechWindows=32 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=159 sound=129 speechWindows=57 floor=-71 loud3=-9.1 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+false	false	windows=69 sound=57 speechWindows=28 floor=-71 loud3=-9.1 segments=2 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=1
+true	windows=137 sound=107 speechWindows=49 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=106 sound=80 speechWindows=33 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+false	true	false	true	false	windows=27 sound=16 speechWindows=9 floor=-71 loud3=-9.3 segments=4 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=3
+false	false	true	true	windows=36 sound=28 speechWindows=14 floor=-71 loud3=-9.3 segments=4 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=2
+true	true	true	true	true	true	windows=174 sound=144 speechWindows=57 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	false	false	false	false	windows=21 sound=15 speechWindows=8 floor=-71 loud3=-19.0 segments=4 voiced=1 soft=0 blind=1 unvoiced=0 latin=1 no_level=1
+true	true	true	true	windows=124 sound=105 speechWindows=40 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+false	true	false	windows=16 sound=10 speechWindows=4 floor=-71 loud3=-18.4 segments=2 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=1
+true	true	windows=193 sound=162 speechWindows=61 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	false	windows=43 sound=34 speechWindows=10 floor=-71 loud3=-9.3 segments=3 voiced=0 soft=0 blind=2 unvoiced=0 latin=1 no_level=0
+true	false	false	false	true	windows=37 sound=30 speechWindows=12 floor=-70 loud3=-9.1 segments=4 voiced=0 soft=0 blind=2 unvoiced=0 latin=2 no_level=0
+true	true	true	true	true	windows=185 sound=151 speechWindows=63 floor=-71 loud3=-8.9 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+false	true	false	false	true	true	windows=67 sound=54 speechWindows=24 floor=-71 loud3=-9.1 segments=6 voiced=0 soft=0 blind=3 unvoiced=0 latin=1 no_level=2
+true	true	windows=173 sound=145 speechWindows=56 floor=-71 loud3=-8.9 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+false	false	false	true	windows=34 sound=28 speechWindows=13 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=2
+false	false	false	false	true	false	windows=18 sound=15 speechWindows=9 floor=-71 loud3=-9.4 segments=5 voiced=1 soft=0 blind=0 unvoiced=0 latin=0 no_level=4
+true	windows=89 sound=71 speechWindows=27 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	false	false	windows=19 sound=9 speechWindows=6 floor=-71 loud3=-18.7 segments=3 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=2
+true	true	true	true	true	true	windows=194 sound=162 speechWindows=69 floor=-71 loud3=-8.7 segments=6 voiced=1 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	windows=168 sound=137 speechWindows=61 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+false	false	true	false	windows=48 sound=36 speechWindows=17 floor=-71 loud3=-18.4 segments=4 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=2
+true	true	true	true	true	true	windows=130 sound=98 speechWindows=37 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=113 sound=94 speechWindows=48 floor=-71 loud3=-9.1 segments=4 voiced=1 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	windows=88 sound=73 speechWindows=31 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=137 sound=115 speechWindows=39 floor=-71 loud3=-8.9 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=200 sound=158 speechWindows=71 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=170 sound=142 speechWindows=62 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+false	true	true	windows=154 sound=122 speechWindows=50 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=1
+true	windows=207 sound=180 speechWindows=75 floor=-71 loud3=-8.9 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	true	windows=36 sound=28 speechWindows=15 floor=-71 loud3=-9.2 segments=2 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=1
+true	windows=54 sound=38 speechWindows=16 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=203 sound=167 speechWindows=64 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	windows=73 sound=61 speechWindows=21 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+false	windows=23 sound=15 speechWindows=11 floor=-71 loud3=-18.6 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=1
+true	true	true	true	windows=127 sound=109 speechWindows=42 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=117 sound=90 speechWindows=39 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	windows=208 sound=175 speechWindows=68 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=102 sound=86 speechWindows=32 floor=-71 loud3=-9.1 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	false	true	true	true	windows=108 sound=87 speechWindows=35 floor=-71 loud3=-9.1 segments=6 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=1
+false	false	false	true	true	windows=44 sound=39 speechWindows=14 floor=-71 loud3=-9.2 segments=4 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=2
+false	false	false	windows=11 sound=4 speechWindows=4 floor=-71 loud3=-70.7 segments=3 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=3
+true	true	true	true	true	true	windows=172 sound=139 speechWindows=52 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	windows=192 sound=162 speechWindows=63 floor=-71 loud3=-8.9 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	false	false	false	true	false	windows=45 sound=37 speechWindows=12 floor=-71 loud3=-9.1 segments=6 voiced=0 soft=0 blind=2 unvoiced=0 latin=3 no_level=1
+true	true	windows=188 sound=158 speechWindows=76 floor=-71 loud3=-8.9 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=125 sound=108 speechWindows=47 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+false	true	windows=79 sound=67 speechWindows=32 floor=-71 loud3=-9.1 segments=2 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=1
+true	true	true	windows=175 sound=142 speechWindows=56 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=119 sound=95 speechWindows=40 floor=-71 loud3=-9.1 segments=4 voiced=1 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	false	false	false	false	windows=11 sound=6 speechWindows=4 floor=-71 loud3=-55.0 segments=6 voiced=0 soft=0 blind=2 unvoiced=0 latin=3 no_level=1
+true	true	true	windows=202 sound=169 speechWindows=62 floor=-71 loud3=-8.9 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+false	windows=13 sound=9 speechWindows=7 floor=-71 loud3=-18.9 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=1
+false	false	true	true	windows=83 sound=72 speechWindows=26 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=2 unvoiced=0 latin=1 no_level=1
+false	false	true	true	false	true	windows=78 sound=60 speechWindows=28 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=3 unvoiced=0 latin=1 no_level=1
+true	windows=44 sound=40 speechWindows=22 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=122 sound=97 speechWindows=43 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	false	false	true	true	true	windows=37 sound=22 speechWindows=14 floor=-71 loud3=-18.8 segments=6 voiced=0 soft=0 blind=4 unvoiced=0 latin=1 no_level=1
+true	false	true	true	true	true	windows=105 sound=92 speechWindows=33 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=5 unvoiced=0 latin=1 no_level=0
+true	false	false	false	windows=58 sound=47 speechWindows=23 floor=-71 loud3=-8.9 segments=4 voiced=0 soft=0 blind=1 unvoiced=0 latin=2 no_level=1
+true	true	true	windows=116 sound=92 speechWindows=35 floor=-71 loud3=-9.1 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	windows=185 sound=151 speechWindows=52 floor=-71 loud3=-9.1 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=137 sound=116 speechWindows=40 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=134 sound=102 speechWindows=40 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	windows=208 sound=170 speechWindows=69 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+false	false	false	false	windows=14 sound=9 speechWindows=5 floor=-71 loud3=-18.6 segments=4 voiced=0 soft=0 blind=0 unvoiced=0 latin=3 no_level=1
+true	true	true	true	windows=196 sound=164 speechWindows=69 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	windows=159 sound=128 speechWindows=49 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	false	false	true	false	false	windows=31 sound=25 speechWindows=5 floor=-71 loud3=-9.4 segments=5 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=4
+true	windows=121 sound=93 speechWindows=34 floor=-71 loud3=-8.9 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=202 sound=168 speechWindows=56 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=200 sound=148 speechWindows=74 floor=-71 loud3=-8.9 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	false	windows=66 sound=52 speechWindows=29 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=1
+true	windows=95 sound=79 speechWindows=38 floor=-71 loud3=-9.2 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	windows=167 sound=134 speechWindows=57 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=181 sound=148 speechWindows=57 floor=-71 loud3=-8.9 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	false	true	true	false	false	windows=42 sound=31 speechWindows=18 floor=-71 loud3=-9.2 segments=5 voiced=0 soft=0 blind=2 unvoiced=0 latin=1 no_level=2
+true	windows=102 sound=79 speechWindows=50 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	true	false	false	windows=21 sound=17 speechWindows=6 floor=-55 loud3=-18.5 segments=3 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=1
+true	windows=101 sound=75 speechWindows=30 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	windows=146 sound=108 speechWindows=46 floor=-71 loud3=-8.9 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=92 sound=78 speechWindows=32 floor=-71 loud3=-9.2 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=123 sound=101 speechWindows=32 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	true	false	windows=88 sound=62 speechWindows=30 floor=-71 loud3=-9.1 segments=4 voiced=0 soft=0 blind=3 unvoiced=0 latin=1 no_level=0
+true	true	true	true	true	true	windows=176 sound=136 speechWindows=61 floor=-71 loud3=-8.9 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+false	true	true	windows=64 sound=52 speechWindows=20 floor=-71 loud3=-9.1 segments=3 voiced=0 soft=0 blind=2 unvoiced=0 latin=1 no_level=0
+true	true	false	true	true	false	windows=85 sound=70 speechWindows=22 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=3 unvoiced=0 latin=2 no_level=0
+false	true	false	false	false	false	windows=42 sound=33 speechWindows=17 floor=-71 loud3=-9.2 segments=6 voiced=0 soft=0 blind=1 unvoiced=0 latin=3 no_level=2
+true	true	true	true	true	windows=166 sound=132 speechWindows=61 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	windows=173 sound=140 speechWindows=57 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=154 sound=118 speechWindows=56 floor=-71 loud3=-8.9 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	true	windows=114 sound=90 speechWindows=37 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+false	false	false	false	false	windows=18 sound=13 speechWindows=6 floor=-71 loud3=-9.5 segments=4 voiced=0 soft=0 blind=0 unvoiced=0 latin=3 no_level=1
+false	true	false	true	false	false	windows=34 sound=26 speechWindows=13 floor=-71 loud3=-9.3 segments=6 voiced=0 soft=0 blind=2 unvoiced=0 latin=3 no_level=1
+true	true	true	true	true	true	windows=120 sound=99 speechWindows=39 floor=-71 loud3=-9.0 segments=6 voiced=1 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	true	windows=128 sound=100 speechWindows=37 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=2 unvoiced=0 latin=0 no_level=0
+true	windows=63 sound=41 speechWindows=14 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	false	false	windows=59 sound=46 speechWindows=18 floor=-71 loud3=-9.1 segments=4 voiced=1 soft=0 blind=1 unvoiced=0 latin=1 no_level=1
+true	true	true	true	true	true	windows=113 sound=90 speechWindows=36 floor=-71 loud3=-9.2 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+false	true	true	true	false	windows=88 sound=69 speechWindows=39 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=3 unvoiced=0 latin=1 no_level=1
+true	true	true	true	true	windows=94 sound=72 speechWindows=32 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+false	false	windows=25 sound=19 speechWindows=7 floor=-71 loud3=-9.4 segments=2 voiced=0 soft=0 blind=0 unvoiced=0 latin=2 no_level=0
+true	false	true	false	windows=40 sound=29 speechWindows=13 floor=-71 loud3=-9.0 segments=4 voiced=1 soft=0 blind=1 unvoiced=0 latin=2 no_level=0
+true	true	true	windows=135 sound=107 speechWindows=53 floor=-71 loud3=-8.9 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+false	false	false	true	true	windows=69 sound=55 speechWindows=22 floor=-71 loud3=-9.1 segments=2 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=1
+true	false	true	true	windows=68 sound=55 speechWindows=30 floor=-71 loud3=-9.1 segments=3 voiced=0 soft=0 blind=2 unvoiced=0 latin=1 no_level=0
+false	false	false	false	false	false	windows=22 sound=15 speechWindows=6 floor=-71 loud3=-9.3 segments=6 voiced=0 soft=0 blind=0 unvoiced=0 latin=2 no_level=4
+true	true	true	true	true	true	windows=206 sound=173 speechWindows=62 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	windows=182 sound=147 speechWindows=57 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+false	true	false	false	true	true	windows=91 sound=70 speechWindows=30 floor=-71 loud3=-9.1 segments=6 voiced=0 soft=0 blind=3 unvoiced=0 latin=1 no_level=2
+true	windows=130 sound=107 speechWindows=48 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	false	true	true	windows=86 sound=69 speechWindows=33 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=4 unvoiced=0 latin=1 no_level=0
+false	windows=22 sound=17 speechWindows=7 floor=-71 loud3=-18.7 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=0
+true	true	true	true	windows=97 sound=69 speechWindows=27 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	true	true	true	false	false	windows=63 sound=45 speechWindows=16 floor=-71 loud3=-9.1 segments=5 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=2
+true	true	windows=115 sound=94 speechWindows=33 floor=-71 loud3=-9.0 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	windows=197 sound=145 speechWindows=70 floor=-71 loud3=-9.0 segments=0 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=0
+true	windows=120 sound=105 speechWindows=43 floor=-71 loud3=-9.1 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	windows=146 sound=120 speechWindows=45 floor=-70 loud3=-8.9 segments=0 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=0
+true	true	windows=162 sound=136 speechWindows=56 floor=-71 loud3=-8.9 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+false	false	true	false	false	windows=24 sound=15 speechWindows=5 floor=-71 loud3=-9.3 segments=5 voiced=0 soft=0 blind=1 unvoiced=0 latin=2 no_level=2
+false	true	windows=94 sound=78 speechWindows=28 floor=-71 loud3=-9.0 segments=2 voiced=0 soft=0 blind=1 unvoiced=0 latin=1 no_level=0
+true	true	true	true	true	windows=107 sound=88 speechWindows=39 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	windows=176 sound=138 speechWindows=61 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=5 unvoiced=0 latin=0 no_level=0
+true	true	true	true	true	true	windows=125 sound=104 speechWindows=47 floor=-71 loud3=-9.1 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=125 sound=107 speechWindows=44 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+false	windows=42 sound=32 speechWindows=9 floor=-71 loud3=-9.3 segments=1 voiced=0 soft=0 blind=0 unvoiced=0 latin=1 no_level=0
+true	true	true	false	false	windows=73 sound=64 speechWindows=29 floor=-71 loud3=-9.0 segments=5 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=2
+false	true	false	false	true	false	windows=59 sound=46 speechWindows=23 floor=-71 loud3=-9.2 segments=5 voiced=0 soft=0 blind=2 unvoiced=0 latin=1 no_level=2
+true	true	true	true	true	true	windows=139 sound=118 speechWindows=56 floor=-71 loud3=-9.0 segments=6 voiced=0 soft=0 blind=6 unvoiced=0 latin=0 no_level=0
+true	windows=138 sound=106 speechWindows=45 floor=-71 loud3=-8.9 segments=1 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=0
+true	true	true	true	windows=201 sound=155 speechWindows=72 floor=-71 loud3=-9.0 segments=4 voiced=0 soft=0 blind=4 unvoiced=0 latin=0 no_level=0
+true	false	true	true	windows=185 sound=147 speechWindows=59 floor=-71 loud3=-8.9 segments=4 voiced=0 soft=0 blind=3 unvoiced=0 latin=1 no_level=0
+true	windows=132 sound=113 speechWindows=42 floor=-71 loud3=-9.1 segments=0 voiced=0 soft=0 blind=0 unvoiced=0 latin=0 no_level=0
+true	true	true	windows=167 sound=135 speechWindows=50 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0
+true	false	true	windows=44 sound=35 speechWindows=14 floor=-55 loud3=-9.1 segments=2 voiced=0 soft=0 blind=1 unvoiced=0 latin=0 no_level=1
+true	true	true	windows=104 sound=82 speechWindows=30 floor=-71 loud3=-9.0 segments=3 voiced=0 soft=0 blind=3 unvoiced=0 latin=0 no_level=0

@@ -87,7 +87,7 @@ val cargoEngine = tasks.register<Exec>("cargoEngine") {
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
     inputs.property("rustc", rustcVersion(cargo, engineRs.asFile))
     inputs.files(
-        fileTree(engineRs) { include("Cargo.*", "core/Cargo.toml", "core/src/**", "cli/Cargo.toml", "cli/src/**") },
+        fileTree(engineRs) { include("Cargo.*", "core/Cargo.toml", "core/src/**", "voice/Cargo.toml", "voice/src/**", "cli/Cargo.toml", "cli/src/**") },
         // what core reads with include_str!
         fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
     )
@@ -127,6 +127,9 @@ tasks.register<JavaExec>("uatRust") {
 
 tasks.test {
     systemProperty("youmo.engines.hostThreadStrict", "true")
+    // voice-post --engine rust held to the Kotlin run (VoicePostRunTest)
+    dependsOn(cargoEngine)
+    systemProperty("youmo.engine.cli", engineRs.file("target/release/youmo-engine").asFile.absolutePath)
     // the Rust engine's golden files (RustParityTest): `-Pparity.record=true` writes them anew
     val parity = rootProject.file("lib/engine-rs/parity")
     systemProperty("parity.dir", parity.absolutePath)

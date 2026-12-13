@@ -13,6 +13,7 @@ path = "src/main.rs"
 
 [dependencies]
 youmo-engine = { path = "../core" }
+youmo-voice = { path = "../voice" }
 memmap2 = "0.9"
 
 [lints.rust]

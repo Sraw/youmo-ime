@@ -234,9 +234,20 @@ internal val COMMANDS = listOf(
     Command(
         "voice-post",
         "<seg-set.jsonl>... [--source app|top|tagged] [--tagger <polish-tagger.json>] [--guard on|off] [--fun-marks strip|keep] [--misses <out.tsv>] [--texts <out.tsv>] [--writing units[,<rules.txt>]|<rules.txt>]" +
-            " [--words <words.tsv> --data <engine-assets dir> [--bonus <added>,<learned>] [--picked <out dir>]]",
-        1..Int.MAX_VALUE, "source", "tagger", "guard", "fun-marks", "misses", "texts", "words", "data", "bonus", "picked", "writing",
+            " [--words <words.tsv> --data <engine-assets dir> [--bonus <added>,<learned>] [--picked <out dir>]] [--engine kotlin|rust [--rust <youmo-engine>]]",
+        1..Int.MAX_VALUE, "source", "tagger", "guard", "fun-marks", "misses", "texts", "words", "data", "bonus", "picked", "writing", "engine", "rust",
     ) { args, out, err ->
+        val engine = args.options["engine"] ?: "kotlin"
+        if (engine !in setOf("kotlin", "rust") || (args.options["rust"] != null && engine != "rust")) {
+            err.appendLine("voice-post: --engine kotlin or rust, --rust with rust alone")
+            return@Command null
+        }
+        // the Rust command line cargoEngine builds, from this module as `run` starts in it
+        val rust = if (engine == "rust") File(args.options["rust"] ?: "../engine-rs/target/release/youmo-engine") else null
+        if (rust != null && !rust.canExecute()) {
+            err.appendLine("voice-post: no youmo-engine at ${rust.path} (cargo build --release -p youmo-engine-cli, or --rust)")
+            return@Command null
+        }
         val source = args.options["source"] ?: "app"
         if (source !in setOf("app", "top", "tagged")) {
             err.appendLine("voice-post: --source app, top or tagged, not $source")
@@ -285,8 +296,8 @@ internal val COMMANDS = listOf(
                 args.operands.forEach { VoicePostRun.writePicked(it, words, File(picked)) }
                 0
             } else {
-                val writing = args.options["writing"]?.let(VoicePostRun::writing)
-                VoicePostRun.run(args.operands, source, args.options["misses"], out, args.options["texts"], polish, words, funMarks, writing)
+                val writing = args.options["writing"]?.let(VoicePostRun::written)
+                VoicePostRun.run(args.operands, source, args.options["misses"], out, args.options["texts"], polish, words, funMarks, writing, rust)
             }
         } catch (e: VoicePostRun.BadInput) {
             // a bad tagger file or record: said as a failed run; anything else is the tool's bug and fails loudly

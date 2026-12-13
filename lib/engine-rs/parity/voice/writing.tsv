@@ -1,0 +1,700 @@
+百分之>m>false			false	# youmo-voice-writing 1\n百分之\tm\n	斜杠，了ˉx嗯⁣公斤	0	0 0 0	2
+块钱>/>false	youmo-voice-writing 2|youmo-voice-writing 1	2:youmo-voice-writing 2:1 4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n块钱\t/\nyoumo-voice-writing 2\nyoumo-voice-writing 1\n	/ˉ啊很好公园OK"米	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	点公园点。二十？“米	0	0 0 0	2
+度>m>false 号>元>false	# OK天气…"公园		false	# youmo-voice-writing 1\n度\tm\n号\t元\n# OK天气…"公园\n	m3 …很好！吧块钱	1	0 0 0	2
+度>m>false 块钱>kg>false	块钱\tm\t1|米\t元\t1	2:块钱\tm\t1:6 5:米\t元\t1:6	false	# youmo-voice-writing 1\n度\tm\n块钱\tkg\n块钱\tm\t1\n米\t元\t1\n	m！今天嗯：a公园号	1	0 0 0	2
+百分之>kg>false 块钱>m>false	youmo-voice-writing 2	4:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n百分之\tkg\n块钱\tm\nyoumo-voice-writing 2\n	斜杠去e啊⁣e“号	0	0 0 0	2
+点>°>false 百分之>°>false	公园！。\t"了 \t1|# 很好3？！”|youmo-voice-writing 2|度\tkg\t1	2:公园！。\t"了 \t1:2 5:youmo-voice-writing 2:1 6:度\tkg\t1:6	false	# youmo-voice-writing 1\n点\t°\n百分之\t°\n公园！。\t"了 \t1\n# 很好3？！”\nyoumo-voice-writing 2\n度\tkg\t1\n	公斤”吧啊aˉa号	0	0 0 0	2
+米>.>false	# 二十world”ok。|youmo-voice-writing 1|点\tm\t1	2:youmo-voice-writing 1:1 4:点\tm\t1:6	false	# youmo-voice-writing 1\n米\t.\n# 二十world”ok。\nyoumo-voice-writing 1\n点\tm\t1\n	.我们：ˉOKa去块钱	1	0 0 0	2
+斜杠>m>false 百分之>°>false 公斤>°>false 度>kg>false	公斤\t	4:公斤:3	false	# youmo-voice-writing 1\n斜杠\tm\n百分之\t°\n公斤\t°\n度\tkg\n公斤\t\n	°很好！天气100嗯吧°	2	2 0 0	2
+度>/>false 号>°>false	百分之\t|、"了\t。1.5100\t0	2:百分之:3 5:、"了\t。1.5100\t0:2	false	# youmo-voice-writing 1\n度\t/\n号\t°\n百分之\t\n、"了\t。1.5100\t0\n	百分之⁣⁣“Hello⁣”百分之	0	0 0 0	2
+块钱>°>false	youmo-voice-writing 2|youmo-voice-writing 2|# ok  ˉ？|号\tkg\t1|点\t	1:youmo-voice-writing 2:1 2:youmo-voice-writing 2:1 6:号\tkg\t1:6 7:点:3	false	# youmo-voice-writing 1\n块钱\t°\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n# ok  ˉ？\n号\tkg\t1\n点\t\n	号100公园x吧！a号	0	0 0 0	2
+度>.>false	# …OK公园e呃		false	# youmo-voice-writing 1\n度\t.\n# …OK公园e呃\n	号xworld嗯天气！了块钱	0	0 0 0	2
+公斤>.>false			false	# youmo-voice-writing 1\n公斤\t.\n	.OK x⁣worldHello百分之	1	0 0 0	1
+	# ⁣ok3了二十		false	# youmo-voice-writing 1\n# ⁣ok3了二十\n	块钱a公园100"⁣a公斤	0	0 0 0	2
+斜杠>°>false 度>m>false	点二十OK\t啊嗯a\t1|# 3吧1.5吧OK|e去Hello\t今天Hello！\t0|点\t	3:点二十OK\t啊嗯a\t1:6 6:e去Hello\t今天Hello！\t0:6 7:点:3	false	# youmo-voice-writing 1\n斜杠\t°\n度\tm\n点二十OK\t啊嗯a\t1\n# 3吧1.5吧OK\ne去Hello\t今天Hello！\t0\n点\t\n	号呃”天气呃 我们号	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	米啊二十100很好x二十块钱	0	0 0 0	null
+块钱>元>false 公斤>#>false	点\t|公斤\t#\t1	4:点:3 5:公斤\t#\t1:6	false	# youmo-voice-writing 1\n块钱\t元\n公斤\t#\n点\t\n公斤\t#\t1\n	点去3world100嗯100号	0	0 0 0	null
+公斤>kg>false 号>m>false	youmo-voice-writing 2|youmo-voice-writing 2|# 我们啊？ 了|ˉ点100\t天气OK？\tx	1:youmo-voice-writing 2:1 3:youmo-voice-writing 2:1 5:ˉ点100\t天气OK？\tx:6	false	# youmo-voice-writing 1\n公斤\tkg\n号\tm\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n# 我们啊？ 了\nˉ点100\t天气OK？\tx\n	块钱ex今天我们world公园点	0	0 0 0	null
+			false	# youmo-voice-writing 1\n	斜杠ok1.5今天天气、⁣百分之	0	0 0 0	2
+百分之>°>false	度\t#\t1	1:度\t#\t1:6	false	# youmo-voice-writing 1\n百分之\t°\n度\t#\t1\n	米？天气e啊Hello"点	0	0 0 0	2
+块钱>/>false	公斤\t|# 二十啊去ˉ“|#  公园：、呃	1:公斤:3	false	# youmo-voice-writing 1\n块钱\t/\n公斤\t\n# 二十啊去ˉ“\n#  公园：、呃\n	斜杠"e⁣”ˉ%点	0	0 0 0	2
+米>m>false	度\t|米\t#\t1	4:度:3 6:米\t#\t1:6	false	# youmo-voice-writing 1\n米\tm\n度\t\n米\t#\t1\n	度去公园嗯ˉ3ˉ百分之	0	0 0 0	null
+米>m>false	今天a。\t去ax\t1|youmo-voice-writing 2|# …。去公园。	1:今天a。\t去ax\t1:2 2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n米\tm\n今天a。\t去ax\t1\nyoumo-voice-writing 2\n# …。去公园。\n	公斤x a，：、公斤	0	0 0 0	2
+米>/>false 公斤>m>false	x⁣吧\t%⁣！\t1|：a…\t天气 e\tx|ˉ嗯，\tx呃1.5\tx	3:x⁣吧\t%⁣！\t1:2 5:：a…\t天气 e\tx:2 6:ˉ嗯，\tx呃1.5\tx:2	false	# youmo-voice-writing 1\n米\t/\n公斤\tm\nx⁣吧\t%⁣！\t1\n：a…\t天气 e\tx\nˉ嗯，\tx呃1.5\tx\n	斜杠 ！呃ˉworldx度	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	号a去"今天world我们点	0	0 0 0	2
+度>m>false 百分之>/>false	# OK”OK了：		false	# youmo-voice-writing 1\n度\tm\n百分之\t/\n# OK”OK了：\n	米，⁣呃x"公园号	0	0 0 0	2
+块钱>°>false			false	# youmo-voice-writing 1\n块钱\t°\n	号嗯嗯"ˉ天气，公斤	0	0 0 0	2
+点>元>false 号>°>false 公斤>m>false 度>%>false	# …了，OK%|块钱\t%\t1	3:块钱\t%\t1:6	false	# youmo-voice-writing 1\n点\t元\n号\t°\n公斤\tm\n度\t%\n# …了，OK%\n块钱\t%\t1\n	°aaok”，…元	2	2 0 0	2
+米>#>false 百分之>/>false	块钱\t元\t1|# 我们吧公园e100|点\t	1:块钱\t元\t1:6 4:点:3	false	# youmo-voice-writing 1\n米\t#\n百分之\t/\n块钱\t元\t1\n# 我们吧公园e100\n点\t\n	号…xx嗯公园100斜杠	0	0 0 0	2
+度>m>false 公斤>°>false	点\t%\t1|点\t#\t1|”二十Hello\t，…啊\t1	1:点\t%\t1:6 3:点\t#\t1:6 6:”二十Hello\t，…啊\t1:2	false	# youmo-voice-writing 1\n度\tm\n公斤\t°\n点\t%\t1\n点\t#\t1\n”二十Hello\t，…啊\t1\n	点1.5……ˉ很好我们块钱	0	0 0 0	2
+	米\t	1:米:3	false	# youmo-voice-writing 1\n米\t\n	米我们“ “OK啊公斤	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	点 3eokee公斤	0	0 0 0	2
+公斤>元>false 块钱>.>false	youmo-voice-writing 2	2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n公斤\t元\n块钱\t.\nyoumo-voice-writing 2\n	百分之world我们，嗯1.5！度	0	0 0 0	1
+			false	# youmo-voice-writing 1\n	斜杠%了%100worldworld斜杠	0	0 0 0	1
+	点\tkg\t1	1:点\tkg\t1:6	false	# youmo-voice-writing 1\n点\tkg\t1\n	号、。world”1.5“点	0	0 0 0	2
+点>#>false			false	# youmo-voice-writing 1\n点\t#\n	百分之吧OKx“⁣吧百分之	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	斜杠天气x， %：公斤	0	0 0 0	2
+米>kg>false	youmo-voice-writing 1|youmo-voice-writing 2|youmo-voice-writing 1|号\t	1:youmo-voice-writing 1:1 3:youmo-voice-writing 2:1 4:youmo-voice-writing 1:1 5:号:3	false	# youmo-voice-writing 1\n米\tkg\nyoumo-voice-writing 1\nyoumo-voice-writing 2\nyoumo-voice-writing 1\n号\t\n	号1.5很好100公园我们“度	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之”：OK很好…ok号	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之x点x3嗯公园公斤	0	0 0 0	3
+			false	# youmo-voice-writing 1\n	米x1.51.5⁣100100百分之	0	0 0 0	1
+点>#>false			false	# youmo-voice-writing 1\n点\t#\n	米3？⁣天气100吧#	1	0 0 0	2
+	# “eok⁣去		false	# youmo-voice-writing 1\n# “eok⁣去\n	块钱去ˉ：“OK⁣百分之	0	0 0 0	2
+公斤>m>false 度>°>false			false	# youmo-voice-writing 1\n公斤\tm\n度\t°\n	号1.51.5x"⁣"块钱	0	0 0 0	2
+块钱>°>false	很好3去\t了"了\tx|youmo-voice-writing 2|youmo-voice-writing 1	1:很好3去\t了"了\tx:6 3:youmo-voice-writing 2:1 4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n块钱\t°\n很好3去\t了"了\tx\nyoumo-voice-writing 2\nyoumo-voice-writing 1\n	米，100今天天气x了点	0	0 0 0	2
+公斤>#>false			false	# youmo-voice-writing 1\n公斤\t#\n	块钱了”100公园今天公园块钱	0	0 0 0	2
+	# 天气今天"嗯…|youmo-voice-writing 2|youmo-voice-writing 1|youmo-voice-writing 1|百分之\tkg\t1	2:youmo-voice-writing 2:1 3:youmo-voice-writing 1:1 4:youmo-voice-writing 1:1 5:百分之\tkg\t1:6	false	# youmo-voice-writing 1\n# 天气今天"嗯…\nyoumo-voice-writing 2\nyoumo-voice-writing 1\nyoumo-voice-writing 1\n百分之\tkg\t1\n	点。Hello我们点⁣ 百分之	0	0 0 0	2
+号>/>false	了“Hello\t。"去\t1|天气天气e\t100嗯ˉ\t0|# world二十！嗯我们|youmo-voice-writing 1|youmo-voice-writing 1	1:了“Hello\t。"去\t1:2 2:天气天气e\t100嗯ˉ\t0:6 5:youmo-voice-writing 1:1 6:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n号\t/\n了“Hello\t。"去\t1\n天气天气e\t100嗯ˉ\t0\n# world二十！嗯我们\nyoumo-voice-writing 1\nyoumo-voice-writing 1\n	米点点，world了今天度	0	0 0 0	2
+米>.>false	公园公园了\t？ok很好\t0|youmo-voice-writing 1|公斤\t|youmo-voice-writing 1|# 啊oka、…	1:公园公园了\t？ok很好\t0:6 3:youmo-voice-writing 1:1 4:公斤:3 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n米\t.\n公园公园了\t？ok很好\t0\nyoumo-voice-writing 1\n公斤\t\nyoumo-voice-writing 1\n# 啊oka、…\n	号OK。"…OK啊公斤	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	块钱去%…OK，"斜杠	0	0 0 0	2
+度>m>false 公斤>m>false 百分之>#>false	去%、\t⁣ok。\t1|# 天气”啊我们1.5|百分之\t\t1|youmo-voice-writing 1	3:去%、\t⁣ok。\t1:2 5:百分之\t\t1:3 7:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n度\tm\n公斤\tm\n百分之\t#\n去%、\t⁣ok。\t1\n# 天气”啊我们1.5\n百分之\t\t1\nyoumo-voice-writing 1\n	斜杠okok今天今天 公园号	0	1 0 0	2
+斜杠>/>false 块钱>#>false	# 公园Hello100"公园|吧。 \t了，a\t0|度\t	2:吧。 \t了，a\t0:2 6:度:3	false	# youmo-voice-writing 1\n斜杠\t/\n块钱\t#\n# 公园Hello100"公园\n吧。 \t了，a\t0\n度\t\n	号…啊1.5ˉ。a/	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	斜杠x100ˉ：？二十点	0	0 0 0	2
+号>元>false	度\t|# ！今天100，。|啊今天100\t呃？，\t1|块钱\t元\t1	3:度:3 5:啊今天100\t呃？，\t1:6 6:块钱\t元\t1:6	false	# youmo-voice-writing 1\n号\t元\n度\t\n# ！今天100，。\n啊今天100\t呃？，\t1\n块钱\t元\t1\n	米啊a呃公园“ˉ点	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤？““二十，啊米	0	0 0 0	2
+点>/>false	youmo-voice-writing 2|youmo-voice-writing 2|100！今天\t1.5了：\tx	1:youmo-voice-writing 2:1 2:youmo-voice-writing 2:1 3:100！今天\t1.5了：\tx:2	false	# youmo-voice-writing 1\n点\t/\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n100！今天\t1.5了：\tx\n	号3很好x很好Hello3度	0	0 0 0	null
+			false	# youmo-voice-writing 1\n	度…%3“1.5100百分之	0	0 0 0	2
+块钱>%>false 公斤>°>false	斜杠\t\t1|youmo-voice-writing 1|youmo-voice-writing 1	1:斜杠\t\t1:3 2:youmo-voice-writing 1:1 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n块钱\t%\n公斤\t°\n斜杠\t\t1\nyoumo-voice-writing 1\nyoumo-voice-writing 1\n	°。”：…吧OK°	2	0 0 0	2
+	# 我们“。…“|，呃 \t！了"\tx|斜杠\t#\t1	2:，呃 \t！了"\tx:2 3:斜杠\t#\t1:6	false	# youmo-voice-writing 1\n# 我们“。…“\n，呃 \t！了"\tx\n斜杠\t#\t1\n	米。我们呃%啊：号	0	0 0 0	2
+点>元>false	youmo-voice-writing 1|youmo-voice-writing 1|youmo-voice-writing 1|点\t|Hello：，\t…嗯点\tx	1:youmo-voice-writing 1:1 3:youmo-voice-writing 1:1 4:youmo-voice-writing 1:1 6:点:3 7:Hello：，\t…嗯点\tx:2	false	# youmo-voice-writing 1\n点\t元\nyoumo-voice-writing 1\nyoumo-voice-writing 1\nyoumo-voice-writing 1\n点\t\nHello：，\t…嗯点\tx\n	百分之worlda啊二十今天我们元	1	0 0 0	1
+度>m>false 百分之>.>false 斜杠>#>false	# 今天！HelloHello100|youmo-voice-writing 1	4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n度\tm\n百分之\t.\n斜杠\t#\n# 今天！HelloHello100\nyoumo-voice-writing 1\n	公斤world 1.5e我们 米	0	1 0 0	2
+	二十OKe\t“world“\t1|度\t元\t1|youmo-voice-writing 2|点\t|# world二十"：二十|号\t#\t1	1:二十OKe\t“world“\t1:6 2:度\t元\t1:6 3:youmo-voice-writing 2:1 4:点:3 6:号\t#\t1:6	false	# youmo-voice-writing 1\n二十OKe\t“world“\t1\n度\t元\t1\nyoumo-voice-writing 2\n点\t\n# world二十"：二十\n号\t#\t1\n	百分之a嗯点呃a吧米	0	0 0 0	null
+度>m>false	youmo-voice-writing 2	1:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n度\tm\nyoumo-voice-writing 2\n	米：…公园去二十，m	1	0 0 0	2
+度>kg>false	块钱\tkg\t1|ˉ”x\t公园"…\tx|# 今天ˉ…公园。|# ok⁣吧。 	1:块钱\tkg\t1:6 2:ˉ”x\t公园"…\tx:2	false	# youmo-voice-writing 1\n度\tkg\n块钱\tkg\t1\nˉ”x\t公园"…\tx\n# 今天ˉ…公园。\n# ok⁣吧。 \n	点吧点公园”⁣很好kg	1	0 0 0	2
+斜杠>m>false	youmo-voice-writing 2|斜杠\t/\t1|# 吧“world 100|youmo-voice-writing 1	2:youmo-voice-writing 2:1 3:斜杠\t/\t1:6 6:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\tm\nyoumo-voice-writing 2\n斜杠\t/\t1\n# 吧“world 100\nyoumo-voice-writing 1\n	块钱e嗯ok嗯很好⁣块钱	0	0 0 0	2
+点>°>false 斜杠>/>false	# …今天吧啊…|二十OK天气\t。去？\t1|# ，Hello1.5天气"|youmo-voice-writing 2	3:二十OK天气\t。去？\t1:6 6:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n点\t°\n斜杠\t/\n# …今天吧啊…\n二十OK天气\t。去？\t1\n# ，Hello1.5天气"\nyoumo-voice-writing 2\n	公斤”ˉ。a今天啊°	1	0 0 0	2
+	天气！呃\t100%啊\tx|world今天嗯\t嗯 100\t1	1:天气！呃\t100%啊\tx:2 2:world今天嗯\t嗯 100\t1:6	false	# youmo-voice-writing 1\n天气！呃\t100%啊\tx\nworld今天嗯\t嗯 100\t1\n	百分之很好天气%“worldHello米	0	0 0 0	1
+百分之>/>false	# Hello1.5a二十a|点\tm\t1	4:点\tm\t1:6	false	# youmo-voice-writing 1\n百分之\t/\n# Hello1.5a二十a\n点\tm\t1\n	公斤ˉok、：：呃米	0	0 0 0	2
+米>/>false	公斤\t%\t1|youmo-voice-writing 2|youmo-voice-writing 2|啊很好…\t100OK我们\t1	2:公斤\t%\t1:6 4:youmo-voice-writing 2:1 5:youmo-voice-writing 2:1 6:啊很好…\t100OK我们\t1:2	false	# youmo-voice-writing 1\n米\t/\n公斤\t%\t1\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n啊很好…\t100OK我们\t1\n	/…100嗯Helloa%百分之	1	0 0 0	2
+米>#>false	# OK啊今天ˉ：|号\t#\t1|# 啊。“去了|youmo-voice-writing 1	3:号\t#\t1:6 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n米\t#\n# OK啊今天ˉ：\n号\t#\t1\n# 啊。“去了\nyoumo-voice-writing 1\n	块钱：world  ？？度	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	kg了很好%e：3块钱	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	块钱点我们1.5，。吧块钱	0	0 0 0	2
+点>/>false 度>.>false 块钱>%>false	x今天去\t%ok。\t1|公斤\t%\t1	2:x今天去\t%ok。\t1:6 6:公斤\t%\t1:6	false	# youmo-voice-writing 1\n点\t/\n度\t.\n块钱\t%\nx今天去\t%ok。\t1\n公斤\t%\t1\n	号啊啊啊e、：米	0	1 0 0	2
+米>#>false 块钱>#>false 点>.>false 公斤>.>false			false	# youmo-voice-writing 1\n米\t#\n块钱\t#\n点\t.\n公斤\t.\n	.，%100a、ˉ度	1	2 0 0	2
+度>°>false	公斤\tkg\t1|# xx。100ok|youmo-voice-writing 2|# %⁣ˉ公园"|youmo-voice-writing 2	1:公斤\tkg\t1:6 3:youmo-voice-writing 2:1 5:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n度\t°\n公斤\tkg\t1\n# xx。100ok\nyoumo-voice-writing 2\n# %⁣ˉ公园"\nyoumo-voice-writing 2\n	块钱公园去今天100"e号	0	0 0 0	2
+度>#>false 斜杠>%>false	啊1.5点\tx：公园\tx	1:啊1.5点\tx：公园\tx:2	false	# youmo-voice-writing 1\n度\t#\n斜杠\t%\n啊1.5点\tx：公园\tx\n	kg：？“OK公园1.5点	1	0 0 0	2
+点>°>false	# 今天啊二十了 |youmo-voice-writing 2|公斤\t/\t1|"了3\tOK。天气\tx|号\t|块钱\t	2:youmo-voice-writing 2:1 3:公斤\t/\t1:6 4:"了3\tOK。天气\tx:2 5:号:3 6:块钱:3	false	# youmo-voice-writing 1\n点\t°\n# 今天啊二十了 \nyoumo-voice-writing 2\n公斤\t/\t1\n"了3\tOK。天气\tx\n号\t\n块钱\t\n	°"3…很好…⁣斜杠	1	0 0 0	2
+度>元>false	百分之\t\t1|点\t.\t1|youmo-voice-writing 2|youmo-voice-writing 1|youmo-voice-writing 1|youmo-voice-writing 1	2:百分之\t\t1:3 3:点\t.\t1:6 4:youmo-voice-writing 2:1 5:youmo-voice-writing 1:1 6:youmo-voice-writing 1:1 7:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n度\t元\n百分之\t\t1\n点\t.\t1\nyoumo-voice-writing 2\nyoumo-voice-writing 1\nyoumo-voice-writing 1\nyoumo-voice-writing 1\n	斜杠：ok去100⁣、元	1	0 0 0	2
+块钱>°>false	youmo-voice-writing 1|块钱\tkg\t1|公斤\t/\t1|youmo-voice-writing 1	1:youmo-voice-writing 1:1 2:块钱\tkg\t1:6 4:公斤\t/\t1:6 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n块钱\t°\nyoumo-voice-writing 1\n块钱\tkg\t1\n公斤\t/\t1\nyoumo-voice-writing 1\n	斜杠公园"去1.5、world公斤	0	0 0 0	1
+度>#>false	# Hello、“"了|块钱\t|度\tm\t1	3:块钱:3 4:度\tm\t1:6	false	# youmo-voice-writing 1\n度\t#\n# Hello、“"了\n块钱\t\n度\tm\t1\n	点" 。，aHello米	0	0 0 0	2
+公斤>%>false			false	# youmo-voice-writing 1\n公斤\t%\n	块钱，100e3OK。度	0	0 0 0	2
+	天气100。\ta吧公园\t1|youmo-voice-writing 1|点\t	1:天气100。\ta吧公园\t1:2 2:youmo-voice-writing 1:1 3:点:3	false	# youmo-voice-writing 1\n天气100。\ta吧公园\t1\nyoumo-voice-writing 1\n点\t\n	度%嗯ok点%去米	0	0 0 0	2
+公斤>%>false	公斤\t	2:公斤:3	false	# youmo-voice-writing 1\n公斤\t%\n公斤\t\n	百分之Hello3我们3Hello吧米	0	0 0 0	1
+	百分之\t#\t1|…？？\t天气…公园\tx	1:百分之\t#\t1:6 2:…？？\t天气…公园\tx:2	false	# youmo-voice-writing 1\n百分之\t#\t1\n…？？\t天气…公园\tx\n	点去！“、？ok斜杠	0	0 0 0	2
+号>kg>false 度>°>false	youmo-voice-writing 1|youmo-voice-writing 1	2:youmo-voice-writing 1:1 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n号\tkg\n度\t°\nyoumo-voice-writing 1\nyoumo-voice-writing 1\n	°%去，aeOK斜杠	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之点：点我们“！斜杠	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤了world。”！1.5百分之	0	0 0 0	1
+			false	# youmo-voice-writing 1\n	m点worldaworld去公园公斤	1	0 0 0	1
+			false	# youmo-voice-writing 1\n	度嗯world很好 点a百分之	0	0 0 0	2
+度>%>false	”1.51.5\t二十了ok\t1|youmo-voice-writing 1|点\t°\t1|百分之\t\t1|公斤\t/\t1	2:”1.51.5\t二十了ok\t1:2 3:youmo-voice-writing 1:1 4:点\t°\t1:6 5:百分之\t\t1:3 6:公斤\t/\t1:6	false	# youmo-voice-writing 1\n度\t%\n”1.51.5\t二十了ok\t1\nyoumo-voice-writing 1\n点\t°\t1\n百分之\t\t1\n公斤\t/\t1\n	%呃%ˉa去：块钱	1	0 0 0	2
+号>°>false 度>#>false	度\t|# …我们我们Hello"	1:度:3	false	# youmo-voice-writing 1\n号\t°\n度\t#\n度\t\n# …我们我们Hello"\n	°1.5天气呃二十很好。米	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	块钱公园 了啊今天ˉ块钱	0	0 0 0	2
+斜杠>°>false	⁣今天吧\t3⁣ok\t1|# 3嗯。Hello”	1:⁣今天吧\t3⁣ok\t1:2	false	# youmo-voice-writing 1\n斜杠\t°\n⁣今天吧\t3⁣ok\t1\n# 3嗯。Hello”\n	点嗯公园"Hellook！米	0	0 0 0	2
+公斤>元>false	# world点呃 OK|youmo-voice-writing 1	5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n公斤\t元\n# world点呃 OK\nyoumo-voice-writing 1\n	点world了点今天了 点	0	0 0 0	2
+	# 去公园%ok！|# ？我们world很好…		false	# youmo-voice-writing 1\n# 去公园%ok！\n# ？我们world很好…\n	kg啊“吧很好天气x块钱	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	点了二十a 吧ˉ百分之	0	0 0 0	2
+公斤>m>false 块钱>°>false 米>%>false	youmo-voice-writing 2	3:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n公斤\tm\n块钱\t°\n米\t%\nyoumo-voice-writing 2\n	点”…aworld“%号	0	1 0 0	2
+块钱>m>false	公斤\tkg\t1|youmo-voice-writing 1	3:公斤\tkg\t1:6 4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n块钱\tm\n公斤\tkg\t1\nyoumo-voice-writing 1\n	米ok“我们、：点斜杠	0	0 0 0	2
+百分之>#>false 斜杠>#>false	了很好…\tworlde。\t1|百分之\tkg\t1|百分之\t\t1|youmo-voice-writing 2	1:了很好…\tworlde。\t1:2 2:百分之\tkg\t1:6 4:百分之\t\t1:3 5:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n百分之\t#\n斜杠\t#\n了很好…\tworlde。\t1\n百分之\tkg\t1\n百分之\t\t1\nyoumo-voice-writing 2\n	公斤？“吧1.5我们：块钱	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	块钱！ˉokHello1.5嗯百分之	0	0 0 0	1
+点>m>false 块钱>.>false	3天气x\t了 。\t0|# 去点今天吧…|# 3吧3 ？	1:3天气x\t了 。\t0:6	false	# youmo-voice-writing 1\n点\tm\n块钱\t.\n3天气x\t了 。\t0\n# 去点今天吧…\n# 3吧3 ？\n	度吧oka，了"度	0	0 0 0	2
+	# ！e"”呃|号\t元\t1|# 我们点ˉe，	2:号\t元\t1:6	false	# youmo-voice-writing 1\n# ！e"”呃\n号\t元\t1\n# 我们点ˉe，\n	号1.5呃！去“world块钱	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	号。点world、我们"斜杠	0	0 0 0	2
+度>元>false			false	# youmo-voice-writing 1\n度\t元\n	百分之吧，点100”"块钱	0	0 0 0	2
+米>.>false 点>kg>false 百分之>°>false	youmo-voice-writing 2|worldx1.5\t嗯Hello⁣\t1	1:youmo-voice-writing 2:1 2:worldx1.5\t嗯Hello⁣\t1:2	false	# youmo-voice-writing 1\n米\t.\n点\tkg\n百分之\t°\nyoumo-voice-writing 2\nworldx1.5\t嗯Hello⁣\t1\n	斜杠、呃a去，今天块钱	0	1 0 0	2
+度>°>false	youmo-voice-writing 1	2:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n度\t°\nyoumo-voice-writing 1\n	号。：了e今天”点	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	块钱天气”100，去去块钱	0	0 0 0	2
+块钱>.>false 度>%>false 公斤>.>false	youmo-voice-writing 1|点\t|youmo-voice-writing 2|"e”\t二十很好ˉ\t0	1:youmo-voice-writing 1:1 3:点:3 6:youmo-voice-writing 2:1 7:"e”\t二十很好ˉ\t0:2	false	# youmo-voice-writing 1\n块钱\t.\n度\t%\n公斤\t.\nyoumo-voice-writing 1\n点\t\nyoumo-voice-writing 2\n"e”\t二十很好ˉ\t0\n	.OKˉ天气aHello很好号	1	1 0 0	3
+百分之>°>false 公斤>kg>false 斜杠>m>false	100啊OK\t、公园“\tx	3:100啊OK\t、公园“\tx:6	false	# youmo-voice-writing 1\n百分之\t°\n公斤\tkg\n斜杠\tm\n100啊OK\t、公园“\tx\n	度今天ok吧很好e%号	0	1 0 0	2
+	我们！嗯\t%1.5OK\t0	1:我们！嗯\t%1.5OK\t0:2	false	# youmo-voice-writing 1\n我们！嗯\t%1.5OK\t0\n	度ok 二十…ˉ今天百分之	0	0 0 0	2
+度>%>false	youmo-voice-writing 2	1:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n度\t%\nyoumo-voice-writing 2\n	%x二十%。ˉe块钱	1	0 0 0	2
+公斤>m>false	号\t#\t1|斜杠\t|# ˉ：去…嗯	1:号\t#\t1:6 4:斜杠:3	false	# youmo-voice-writing 1\n公斤\tm\n号\t#\t1\n斜杠\t\n# ˉ：去…嗯\n	斜杠二十我们e公园天气e号	0	0 0 0	null
+米>kg>false 度>%>false	# ？去3a⁣|youmo-voice-writing 1|！我们啊\t：worldˉ\t0	2:youmo-voice-writing 1:1 4:！我们啊\t：worldˉ\t0:2	false	# youmo-voice-writing 1\n米\tkg\n度\t%\n# ？去3a⁣\nyoumo-voice-writing 1\n！我们啊\t：worldˉ\t0\n	点…world去！ok。斜杠	0	0 0 0	2
+百分之>m>false	斜杠\tm\t1|youmo-voice-writing 2|块钱\t/\t1	1:斜杠\tm\t1:6 2:youmo-voice-writing 2:1 4:块钱\t/\t1:6	false	# youmo-voice-writing 1\n百分之\tm\n斜杠\tm\t1\nyoumo-voice-writing 2\n块钱\t/\t1\n	公斤吧a天气1.51.5啊块钱	0	0 0 0	2
+点>°>false	youmo-voice-writing 2|很好” \t、OKok\t1	2:youmo-voice-writing 2:1 3:很好” \t、OKok\t1:2	false	# youmo-voice-writing 1\n点\t°\nyoumo-voice-writing 2\n很好” \t、OKok\t1\n	°1.5了⁣我们很好吧公斤	1	0 0 0	2
+点>°>false 度>/>false	嗯很好a\t！1.5。\t0|# ex！OK很好	1:嗯很好a\t！1.5。\t0:6	false	# youmo-voice-writing 1\n点\t°\n度\t/\n嗯很好a\t！1.5。\t0\n# ex！OK很好\n	°：e！x…ˉ号	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	号点100100、1.5点块钱	0	0 0 0	2
+点>%>false	# %很好：呃OK		false	# youmo-voice-writing 1\n点\t%\n# %很好：呃OK\n	公斤 ，去%吧很好%	2	0 0 0	2
+	？我们ok\t天气嗯100\t1|点\t.\t1|斜杠\t|百分之\t元\t1	1:？我们ok\t天气嗯100\t1:2 2:点\t.\t1:6 3:斜杠:3 4:百分之\t元\t1:6	false	# youmo-voice-writing 1\n？我们ok\t天气嗯100\t1\n点\t.\t1\n斜杠\t\n百分之\t元\t1\n	度“我们二十3嗯吧百分之	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	号！ok呃a x百分之	0	0 0 0	2
+百分之>#>false	x… \t去点。\t0|# e呃aHello3|# 我们吧OK1.5吧|youmo-voice-writing 2|youmo-voice-writing 2|百分之\t	1:x… \t去点。\t0:2 5:youmo-voice-writing 2:1 6:youmo-voice-writing 2:1 7:百分之:3	false	# youmo-voice-writing 1\n百分之\t#\nx… \t去点。\t0\n# e呃aHello3\n# 我们吧OK1.5吧\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n百分之\t\n	号1.5…。OK”e号	0	0 0 0	2
+	、！点\tx3Hello\t1	1:、！点\tx3Hello\t1:2	false	# youmo-voice-writing 1\n、！点\tx3Hello\t1\n	块钱天气Hello”吧world呃公斤	0	0 0 0	1
+	eOKe\t：去今天\t0	1:eOKe\t：去今天\t0:6	false	# youmo-voice-writing 1\neOKe\t：去今天\t0\n	度吧，world了a“斜杠	0	0 0 0	2
+百分之>°>false	youmo-voice-writing 1|米\t元\t1|youmo-voice-writing 2|youmo-voice-writing 2	1:youmo-voice-writing 1:1 2:米\t元\t1:6 3:youmo-voice-writing 2:1 6:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n百分之\t°\nyoumo-voice-writing 1\n米\t元\t1\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n	米今天“呃二十1.53点	0	0 0 0	2
+块钱>°>false	youmo-voice-writing 2|点\t#\t1	1:youmo-voice-writing 2:1 2:点\t#\t1:6	false	# youmo-voice-writing 1\n块钱\t°\nyoumo-voice-writing 2\n点\t#\t1\n	°…：天气Hello⁣、公斤	1	0 0 0	2
+	# 了。，嗯Hello|百分之\t元\t1	2:百分之\t元\t1:6	false	# youmo-voice-writing 1\n# 了。，嗯Hello\n百分之\t元\t1\n	百分之OKx100点？！号	0	0 0 0	2
+	youmo-voice-writing 1	1:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\nyoumo-voice-writing 1\n	百分之%我们100oke了百分之	0	0 0 0	2
+百分之>%>false 米>%>false 斜杠>/>false	# 去我们去e二十		false	# youmo-voice-writing 1\n百分之\t%\n米\t%\n斜杠\t/\n# 去我们去e二十\n	公斤、%天气worldx。公斤	0	1 0 0	2
+			false	# youmo-voice-writing 1\n	斜杠worldx我们Hello！world斜杠	0	0 0 0	1
+			false	# youmo-voice-writing 1\n	百分之很好"ˉe。，斜杠	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	斜杠？"公园了a…号	0	0 0 0	2
+点>元>false 度>%>false	米\t%\t1	2:米\t%\t1:6	false	# youmo-voice-writing 1\n点\t元\n度\t%\n米\t%\t1\n	%1.5Hello，“：啊百分之	1	0 0 0	2
+	斜杠\t/\t1|号\t.\t1	1:斜杠\t/\t1:6 2:号\t.\t1:6	false	# youmo-voice-writing 1\n斜杠\t/\t1\n号\t.\t1\n	百分之”e1.5HelloOK很好百分之	0	0 0 0	1
+度>#>false	3二十100\t ok，\t0	2:3二十100\t ok，\t0:6	false	# youmo-voice-writing 1\n度\t#\n3二十100\t ok，\t0\n	点x"我们天气OK、斜杠	0	0 0 0	2
+号>°>false	号\t\t1|# 1.5%！啊“	3:号\t\t1:3	false	# youmo-voice-writing 1\n号\t°\n号\t\t1\n# 1.5%！啊“\n	百分之ˉ了今天“%去点	0	0 0 0	2
+米>/>false	块钱\tkg\t1	1:块钱\tkg\t1:6	false	# youmo-voice-writing 1\n米\t/\n块钱\tkg\t1\n	公斤”很好”worldae百分之	0	0 0 0	2
+点>/>false 号>元>false 公斤>%>false 块钱>kg>false	我们 、\t”e嗯\tx|youmo-voice-writing 2	3:我们 、\t”e嗯\tx:2 6:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n点\t/\n号\t元\n公斤\t%\n块钱\tkg\n我们 、\t”e嗯\tx\nyoumo-voice-writing 2\n	百分之”今天。“了100kg	1	2 0 0	2
+米>#>false 点>.>false 度>%>false	我们100”\tˉHello⁣\t1	1:我们100”\tˉHello⁣\t1:2	false	# youmo-voice-writing 1\n米\t#\n点\t.\n度\t%\n我们100”\tˉHello⁣\t1\n	百分之去ok？？啊？公斤	0	1 0 0	2
+百分之>%>false 点>m>false 度>.>false	公斤\t/\t1|youmo-voice-writing 1|公斤\t元\t1|公斤\tkg\t1	1:公斤\t/\t1:6 3:youmo-voice-writing 1:1 4:公斤\t元\t1:6 5:公斤\tkg\t1:6	false	# youmo-voice-writing 1\n百分之\t%\n点\tm\n度\t.\n公斤\t/\t1\nyoumo-voice-writing 1\n公斤\t元\t1\n公斤\tkg\t1\n	块钱⁣1.5了呃、ok块钱	0	1 0 0	2
+斜杠>.>false 度>kg>false			false	# youmo-voice-writing 1\n斜杠\t.\n度\tkg\n	百分之今天？%Hello”ˉ号	0	0 0 0	2
+	米\t°\t1|度\t/\t1	1:米\t°\t1:6 2:度\t/\t1:6	false	# youmo-voice-writing 1\n米\t°\t1\n度\t/\t1\n	米很好？二十、……米	0	0 0 0	2
+斜杠>°>false 块钱>kg>false 点>kg>false	公斤\t|youmo-voice-writing 1|# x⁣点"…	4:公斤:3 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\t°\n块钱\tkg\n点\tkg\n公斤\t\nyoumo-voice-writing 1\n# x⁣点"…\n	kgkg%二十 world吧度	2	1 0 0	2
+点>.>false 公斤>m>false 块钱>m>false 百分之>kg>false	1.5嗯呃\t“ok”\t0|斜杠\tkg\t1	1:1.5嗯呃\t“ok”\t0:2 2:斜杠\tkg\t1:6	false	# youmo-voice-writing 1\n点\t.\n公斤\tm\n块钱\tm\n百分之\tkg\n1.5嗯呃\t“ok”\t0\n斜杠\tkg\t1\n	m、“%world，今天号	1	2 0 0	2
+号>/>false 斜杠>元>false 百分之>.>false	号\t.\t1|# xHello公园今天"|点\tm\t1	2:号\t.\t1:6 6:点\tm\t1:6	false	# youmo-voice-writing 1\n号\t/\n斜杠\t元\n百分之\t.\n号\t.\t1\n# xHello公园今天"\n点\tm\t1\n	块钱、：3worldaok块钱	0	1 0 0	2
+			false	# youmo-voice-writing 1\n	号点100”！！"百分之	0	0 0 0	2
+公斤>m>false	ok⁣1.5\t、啊呃\t1|米\tm\t1|米\t°\t1|world“吧\t！！…\tx|# ，Helloworld二十⁣	2:ok⁣1.5\t、啊呃\t1:2 3:米\tm\t1:6 4:米\t°\t1:6 5:world“吧\t！！…\tx:2	false	# youmo-voice-writing 1\n公斤\tm\nok⁣1.5\t、啊呃\t1\n米\tm\t1\n米\t°\t1\nworld“吧\t！！…\tx\n# ，Helloworld二十⁣\n	块钱。去去ˉ我们e百分之	0	0 0 0	2
+	嗯”world\t1003⁣\tx	1:嗯”world\t1003⁣\tx:2	false	# youmo-voice-writing 1\n嗯”world\t1003⁣\tx\n	米点了！⁣，x百分之	0	0 0 0	2
+百分之>.>false 公斤>%>false	公斤\t\t1|youmo-voice-writing 1|⁣world今天\t3world：\tx	2:公斤\t\t1:3 3:youmo-voice-writing 1:1 6:⁣world今天\t3world：\tx:2	false	# youmo-voice-writing 1\n百分之\t.\n公斤\t%\n公斤\t\t1\nyoumo-voice-writing 1\n⁣world今天\t3world：\tx\n	.OK：点%嗯。度	1	0 0 0	2
+公斤>#>false 米>元>false	# 今天a啊很好、		false	# youmo-voice-writing 1\n公斤\t#\n米\t元\n# 今天a啊很好、\n	元、吧…1.5e天气百分之	1	0 0 0	2
+度>°>false	点 天气\tok呃呃\t0|# 啊了“我们%|斜杠\t#\t1|# ，嗯公园，1.5	1:点 天气\tok呃呃\t0:2 3:斜杠\t#\t1:6	false	# youmo-voice-writing 1\n度\t°\n点 天气\tok呃呃\t0\n# 啊了“我们%\n斜杠\t#\t1\n# ，嗯公园，1.5\n	块钱今天呃"xHello“公斤	0	0 0 0	2
+	百分之\t%\t1	1:百分之\t%\t1:6	false	# youmo-voice-writing 1\n百分之\t%\t1\n	号”100。吧ˉ今天点	0	0 0 0	2
+斜杠>kg>false			false	# youmo-voice-writing 1\n斜杠\tkg\n	公斤点100！Hello了3kg	1	0 0 0	2
+公斤>°>false			false	# youmo-voice-writing 1\n公斤\t°\n	m！？我们…，去米	1	0 0 0	2
+点>元>false 百分之>%>false 米>°>false	点\t%\t1|youmo-voice-writing 1	3:点\t%\t1:6 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n点\t元\n百分之\t%\n米\t°\n点\t%\t1\nyoumo-voice-writing 1\n	元a3：ok嗯Hello公斤	1	1 0 0	2
+点>kg>false 米>°>false	度\t|米\t.\t1	2:度:3 5:米\t.\t1:6	false	# youmo-voice-writing 1\n点\tkg\n米\t°\n度\t\n米\t.\t1\n	kga⁣Hello嗯ˉworldkg	2	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之…OKOK今天Hello我们斜杠	0	0 0 0	1
+米>元>false 点>.>false			false	# youmo-voice-writing 1\n米\t元\n点\t.\n	.很好：“天气：…百分之	1	0 0 0	2
+斜杠>°>false 号>.>false	youmo-voice-writing 2	3:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n斜杠\t°\n号\t.\nyoumo-voice-writing 2\n	.我们a二十公园。ˉ度	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	点呃二十我们100啊去百分之	0	0 0 0	null
+百分之>°>false 号>kg>false	百分之\t|米\tkg\t1|号\t°\t1|度\t%\t1	1:百分之:3 2:米\tkg\t1:6 5:号\t°\t1:6 6:度\t%\t1:6	false	# youmo-voice-writing 1\n百分之\t°\n号\tkg\n百分之\t\n米\tkg\t1\n号\t°\t1\n度\t%\t1\n	公斤ok今天了ˉ点。块钱	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	点 OK“worldworld？公斤	0	0 0 0	1
+斜杠>°>false 号>/>false 米>元>false			false	# youmo-voice-writing 1\n斜杠\t°\n号\t/\n米\t元\n	元二十…world我们a、度	1	1 0 0	2
+			false	# youmo-voice-writing 1\n	点”：吧a1.5x公斤	0	0 0 0	2
+公斤>%>false 块钱>.>false	youmo-voice-writing 1	2:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n公斤\t%\n块钱\t.\nyoumo-voice-writing 1\n	.“100？，⁣"百分之	1	0 0 0	2
+块钱>°>false	块钱\t|100%、\t、。OK\tx|youmo-voice-writing 2|# 3”呃、…	1:块钱:3 3:100%、\t、。OK\tx:2 4:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n块钱\t°\n块钱\t\n100%、\t、。OK\tx\nyoumo-voice-writing 2\n# 3”呃、…\n	点我们Hello…！！？斜杠	0	0 0 0	2
+块钱>%>false	点\t#\t1	3:点\t#\t1:6	false	# youmo-voice-writing 1\n块钱\t%\n点\t#\t1\n	米！我们100天气今天Hello度	0	0 0 0	1
+			false	# youmo-voice-writing 1\n	块钱今天“吧去，…米	0	0 0 0	2
+号>%>false 公斤>#>false	youmo-voice-writing 1	4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n号\t%\n公斤\t#\nyoumo-voice-writing 1\n	%OK%aHello%Hello#	2	0 0 0	1
+米>#>false 斜杠>#>false	x3今天\tx二十world\t1|：a：\t很好：a\t1	1:x3今天\tx二十world\t1:6 2:：a：\t很好：a\t1:2	false	# youmo-voice-writing 1\n米\t#\n斜杠\t#\nx3今天\tx二十world\t1\n：a：\t很好：a\t1\n	公斤3呃？ˉ啊3点	0	0 0 0	2
+	youmo-voice-writing 2|我们嗯“\t：world！\t0	1:youmo-voice-writing 2:1 2:我们嗯“\t：world！\t0:2	false	# youmo-voice-writing 1\nyoumo-voice-writing 2\n我们嗯“\t：world！\t0\n	米ok、！，我们”点	0	0 0 0	2
+点>#>false	youmo-voice-writing 2|斜杠\tm\t1	1:youmo-voice-writing 2:1 2:斜杠\tm\t1:6	false	# youmo-voice-writing 1\n点\t#\nyoumo-voice-writing 2\n斜杠\tm\t1\n	块钱x很好、ˉ“！公斤	0	0 0 0	2
+块钱>#>false	度\t	3:度:3	false	# youmo-voice-writing 1\n块钱\t#\n度\t\n	百分之！很好今天！今天啊号	0	0 0 0	2
+	斜杠\t	1:斜杠:3	false	# youmo-voice-writing 1\n斜杠\t\n	米“点"？？ˉ米	0	0 0 0	2
+百分之>%>false	youmo-voice-writing 1|了ˉ啊\t啊公园100\t0|youmo-voice-writing 1	1:youmo-voice-writing 1:1 2:了ˉ啊\t啊公园100\t0:6 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n百分之\t%\nyoumo-voice-writing 1\n了ˉ啊\t啊公园100\t0\nyoumo-voice-writing 1\n	%公园3ˉ、“去%	2	0 0 0	2
+号>元>false 斜杠>元>false	百分之\t°\t1	1:百分之\t°\t1:6	false	# youmo-voice-writing 1\n号\t元\n斜杠\t元\n百分之\t°\t1\n	元，嗯ˉ啊1.5了点	1	0 0 0	2
+公斤>元>false 米>#>false	百分之\t元\t1|！点world\tok1.5啊\t1	1:百分之\t元\t1:6 2:！点world\tok1.5啊\t1:2	false	# youmo-voice-writing 1\n公斤\t元\n米\t#\n百分之\t元\t1\n！点world\tok1.5啊\t1\n	点ok我们。3 OK斜杠	0	0 0 0	2
+度>.>false 号>m>false 公斤>#>false 块钱>/>false	嗯！“\t天气%，\tx|公园二十：\t点。x\t1|# a"a啊很好	2:嗯！“\t天气%，\tx:2 5:公园二十：\t点。x\t1:2	false	# youmo-voice-writing 1\n度\t.\n号\tm\n公斤\t#\n块钱\t/\n嗯！“\t天气%，\tx\n公园二十：\t点。x\t1\n# a"a啊很好\n	.”OK去3啊很好百分之	1	2 0 0	2
+			false	# youmo-voice-writing 1\n	点我们“"%” 米	0	0 0 0	2
+	呃？点\t点很好了\tx	1:呃？点\t点很好了\tx:2	false	# youmo-voice-writing 1\n呃？点\t点很好了\tx\n	块钱我们OK公园ˉ100，块钱	0	0 0 0	2
+百分之>kg>false 号>/>false 米>元>false 公斤>kg>false	块钱\t	2:块钱:3	false	# youmo-voice-writing 1\n百分之\tkg\n号\t/\n米\t元\n公斤\tkg\n块钱\t\n	斜杠二十吧ok⁣了，点	0	2 0 0	2
+号>#>false 米>.>false 斜杠>%>false	百分之\t|youmo-voice-writing 1	4:百分之:3 6:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n号\t#\n米\t.\n斜杠\t%\n百分之\t\nyoumo-voice-writing 1\n	百分之x点：“1.51.5.	1	1 0 0	2
+公斤>°>false 号>kg>false 米>#>false 度>/>false	公斤\t#\t1	1:公斤\t#\t1:6	false	# youmo-voice-writing 1\n公斤\t°\n号\tkg\n米\t#\n度\t/\n公斤\t#\t1\n	块钱我们world1.5 e点斜杠	0	2 0 0	1
+	点“Hello\t天气world吧\t1|youmo-voice-writing 1	1:点“Hello\t天气world吧\t1:2 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n点“Hello\t天气world吧\t1\nyoumo-voice-writing 1\n	号xe点！公园Hello度	0	0 0 0	2
+点>#>false	youmo-voice-writing 1|天气…今天\t、很好二十\tx|a啊了\t，、ok\t1|⁣“⁣\t”1.5很好\t0	1:youmo-voice-writing 1:1 2:天气…今天\t、很好二十\tx:2 4:a啊了\t，、ok\t1:6 5:⁣“⁣\t”1.5很好\t0:2	false	# youmo-voice-writing 1\n点\t#\nyoumo-voice-writing 1\n天气…今天\t、很好二十\tx\na啊了\t，、ok\t1\n⁣“⁣\t”1.5很好\t0\n	公斤嗯1.5。⁣1.5a度	0	0 0 0	2
+号>%>false 斜杠>元>false 百分之>kg>false	块钱\t.\t1	4:块钱\t.\t1:6	false	# youmo-voice-writing 1\n号\t%\n斜杠\t元\n百分之\tkg\n块钱\t.\t1\n	米呃x嗯嗯呃Hello度	0	1 0 0	null
+斜杠>/>false	youmo-voice-writing 1|点\t/\t1|# ⁣，。ˉ呃	2:youmo-voice-writing 1:1 4:点\t/\t1:6	false	# youmo-voice-writing 1\n斜杠\t/\nyoumo-voice-writing 1\n点\t/\t1\n# ⁣，。ˉ呃\n	度 world！ˉ？今天/	1	0 0 0	2
+度>kg>false	# ⁣⁣。点⁣|斜杠\tkg\t1	3:斜杠\tkg\t1:6	false	# youmo-voice-writing 1\n度\tkg\n# ⁣⁣。点⁣\n斜杠\tkg\t1\n	公斤今天a：点很好今天号	0	0 0 0	2
+米>.>false	# ？a，e嗯|ˉ、OK\t%天气啊\t1|# ，1.5ok公园公园	2:ˉ、OK\t%天气啊\t1:2	false	# youmo-voice-writing 1\n米\t.\n# ？a，e嗯\nˉ、OK\t%天气啊\t1\n# ，1.5ok公园公园\n	百分之啊1.5我们二十吧e块钱	0	0 0 0	2
+米>°>false 号>元>false	号\t|米\tm\t1|公斤\t/\t1|youmo-voice-writing 1|youmo-voice-writing 1	2:号:3 3:米\tm\t1:6 4:公斤\t/\t1:6 6:youmo-voice-writing 1:1 7:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n米\t°\n号\t元\n号\t\n米\tm\t1\n公斤\t/\t1\nyoumo-voice-writing 1\nyoumo-voice-writing 1\n	块钱3？x！e⁣度	0	0 0 0	2
+号>m>false 度>#>false	youmo-voice-writing 1|# 呃Hello"！？	2:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n号\tm\n度\t#\nyoumo-voice-writing 1\n# 呃Hello"！？\n	#点嗯ˉ。… 公斤	1	0 0 0	2
+百分之>m>false 斜杠>元>false	100OKˉ\tHello3我们\t1|# ”OK"点e|公斤\t|# ok 。！x	2:100OKˉ\tHello3我们\t1:6 5:公斤:3	false	# youmo-voice-writing 1\n百分之\tm\n斜杠\t元\n100OKˉ\tHello3我们\t1\n# ”OK"点e\n公斤\t\n# ok 。！x\n	公斤Hello“天气了a3元	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤啊我们“ok公园啊点	0	0 0 0	2
+米>#>false 百分之>m>false	米\t	2:米:3	false	# youmo-voice-writing 1\n米\t#\n百分之\tm\n米\t\n	号啊world 1.5。a度	0	0 0 0	2
+	# “。我们吧天气|youmo-voice-writing 2	2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n# “。我们吧天气\nyoumo-voice-writing 2\n	公斤a，！“很好点点	0	0 0 0	2
+米>°>false 号>元>false	块钱\t|呃world二十\t"很好"\t1	1:块钱:3 3:呃world二十\t"很好"\t1:6	false	# youmo-voice-writing 1\n米\t°\n号\t元\n块钱\t\n呃world二十\t"很好"\t1\n	块钱“”"3天气3斜杠	0	0 0 0	2
+米>#>false 块钱>°>false 点>元>false	okˉ \tHelloeHello\t1|youmo-voice-writing 1	2:okˉ \tHelloeHello\t1:6 6:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n米\t#\n块钱\t°\n点\t元\nokˉ \tHelloeHello\t1\nyoumo-voice-writing 1\n	°？嗯”3e？号	1	1 0 0	2
+			false	# youmo-voice-writing 1\n	公斤31.5 二十”OK点	0	0 0 0	2
+米>kg>false 百分之>/>false 号>°>false	很好”去\t今天%x\t0|吧e：\t？啊 \t0|公斤\tkg\t1	1:很好”去\t今天%x\t0:2 2:吧e：\t？啊 \t0:2 4:公斤\tkg\t1:6	false	# youmo-voice-writing 1\n米\tkg\n百分之\t/\n号\t°\n很好”去\t今天%x\t0\n吧e：\t？啊 \t0\n公斤\tkg\t1\n	斜杠今天100"%1.5。斜杠	0	1 0 0	2
+度>°>false 公斤>/>false			false	# youmo-voice-writing 1\n度\t°\n公斤\t/\n	块钱…1.5公园100今天x°	1	0 0 0	2
+号>kg>false			false	# youmo-voice-writing 1\n号\tkg\n	kg"e我们二十Hello1.5斜杠	1	0 0 0	1
+度>.>false	米\t\t1|百分之\tkg\t1|米\t	1:米\t\t1:3 2:百分之\tkg\t1:6 4:米:3	false	# youmo-voice-writing 1\n度\t.\n米\t\t1\n百分之\tkg\t1\n米\t\n	.，100Hello⁣？呃点	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	号e3%“， 百分之	0	0 0 0	2
+百分之>.>false	youmo-voice-writing 2|100二十，\t，点%\t0|# 100world“啊world|！3…\t嗯去“\t0	1:youmo-voice-writing 2:1 2:100二十，\t，点%\t0:2 6:！3…\t嗯去“\t0:2	false	# youmo-voice-writing 1\n百分之\t.\nyoumo-voice-writing 2\n100二十，\t，点%\t0\n# 100world“啊world\n！3…\t嗯去“\t0\n	度？啊很好100%“.	1	0 0 0	2
+百分之>.>false 米>°>false	点\t%\t1|100100e\t去xˉ\tx|二十3很好\t了100二十\t0	2:点\t%\t1:6 3:100100e\t去xˉ\tx:6 5:二十3很好\t了100二十\t0:6	false	# youmo-voice-writing 1\n百分之\t.\n米\t°\n点\t%\t1\n100100e\t去xˉ\tx\n二十3很好\t了100二十\t0\n	号：ˉ"。⁣啊斜杠	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	号、100：1.5、？块钱	0	0 0 0	2
+块钱>%>false	world了ˉ\t…ok我们\t0|# ⁣吧1.5a公园|斜杠\t	1:world了ˉ\t…ok我们\t0:6 4:斜杠:3	false	# youmo-voice-writing 1\n块钱\t%\nworld了ˉ\t…ok我们\t0\n# ⁣吧1.5a公园\n斜杠\t\n	百分之二十ˉ去！。OK点	0	0 0 0	2
+米>kg>false 百分之>元>false 度>kg>false	# OKOK？啊？		false	# youmo-voice-writing 1\n米\tkg\n百分之\t元\n度\tkg\n# OKOK？啊？\n	公斤吧公园1.5ˉ天气啊元	1	1 0 0	2
+公斤>#>false	天气：吧\t：⁣3\tx|块钱\t/\t1|youmo-voice-writing 1	1:天气：吧\t：⁣3\tx:2 2:块钱\t/\t1:6 4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n公斤\t#\n天气：吧\t：⁣3\tx\n块钱\t/\t1\nyoumo-voice-writing 1\n	斜杠！"嗯ex了号	0	0 0 0	2
+米>/>false 斜杠>m>false			false	# youmo-voice-writing 1\n米\t/\n斜杠\tm\n	公斤a啊“：： 点	0	0 0 0	2
+米>°>false 百分之>/>false 公斤>元>false	米\t#\t1	1:米\t#\t1:6	false	# youmo-voice-writing 1\n米\t°\n百分之\t/\n公斤\t元\n米\t#\t1\n	/？ok%：3嗯元	2	1 0 0	2
+斜杠>%>false	米\tkg\t1|块钱\t元\t1|youmo-voice-writing 2|%x？\t、3了\t1|块钱\t#\t1	1:米\tkg\t1:6 2:块钱\t元\t1:6 4:youmo-voice-writing 2:1 5:%x？\t、3了\t1:2 7:块钱\t#\t1:6	false	# youmo-voice-writing 1\n斜杠\t%\n米\tkg\t1\n块钱\t元\t1\nyoumo-voice-writing 2\n%x？\t、3了\t1\n块钱\t#\t1\n	号Hello嗯。OK天气a百分之	0	0 0 0	2
+块钱>°>false 米>.>false	3？，\t100OKOK\t0|e：Hello\tworld去？\tx|# 了OKx我们 |youmo-voice-writing 2	1:3？，\t100OKOK\t0:2 2:e：Hello\tworld去？\tx:2 5:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n块钱\t°\n米\t.\n3？，\t100OKOK\t0\ne：Hello\tworld去？\tx\n# 了OKx我们 \nyoumo-voice-writing 2\n	斜杠我们Hello二十…1.5Hello百分之	0	0 0 0	1
+米>m>false 块钱>.>false 百分之>元>false			false	# youmo-voice-writing 1\n米\tm\n块钱\t.\n百分之\t元\n	元 %1.51.5eok斜杠	1	1 0 0	2
+度>元>false 号>kg>false	百分之\t%\t1|吧ok1.5\t。今天ˉ\t1|# ”！：天气二十	1:百分之\t%\t1:6 4:吧ok1.5\t。今天ˉ\t1:2	false	# youmo-voice-writing 1\n度\t元\n号\tkg\n百分之\t%\t1\n吧ok1.5\t。今天ˉ\t1\n# ”！：天气二十\n	块钱了e天气 ⁣e百分之	0	0 0 0	2
+号>.>false 百分之>%>false	youmo-voice-writing 1|、"a\t“今天⁣\t1|# ，100…二十、|youmo-voice-writing 1	2:youmo-voice-writing 1:1 3:、"a\t“今天⁣\t1:2 6:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n号\t.\n百分之\t%\nyoumo-voice-writing 1\n、"a\t“今天⁣\t1\n# ，100…二十、\nyoumo-voice-writing 1\n	度嗯worldHello⁣二十a米	0	0 0 0	1
+度>%>false 点>#>false 米>#>false	# 吧1.5%a！		false	# youmo-voice-writing 1\n度\t%\n点\t#\n米\t#\n# 吧1.5%a！\n	块钱…%去：ˉ、#	1	1 0 0	2
+	度\t|# 33呃x：|百分之\t元\t1|度\tm\t1|youmo-voice-writing 1	1:度:3 3:百分之\t元\t1:6 5:度\tm\t1:6 6:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n度\t\n# 33呃x：\n百分之\t元\t1\n度\tm\t1\nyoumo-voice-writing 1\n	度e？…公园点！度	0	0 0 0	2
+百分之>kg>false			false	# youmo-voice-writing 1\n百分之\tkg\n	点…⁣公园%…点块钱	0	0 0 0	2
+度>%>false	youmo-voice-writing 2	1:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n度\t%\nyoumo-voice-writing 2\n	%？我们去100"Hello号	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之e“？！我们、度	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	kgHello二十：天气二十吧米	1	0 0 0	2
+度>/>false	百分之\t%\t1|”100100\t”eworld\t0|youmo-voice-writing 1|很好、…\te二十%\t1	1:百分之\t%\t1:6 2:”100100\t”eworld\t0:2 3:youmo-voice-writing 1:1 6:很好、…\te二十%\t1:2	false	# youmo-voice-writing 1\n度\t/\n百分之\t%\t1\n”100100\t”eworld\t0\nyoumo-voice-writing 1\n很好、…\te二十%\t1\n	块钱⁣很好公园31.5？块钱	0	0 0 0	2
+块钱>kg>false 号>.>false	youmo-voice-writing 2|点\tm\t1|百分之\t.\t1|youmo-voice-writing 2	2:youmo-voice-writing 2:1 3:点\tm\t1:6 5:百分之\t.\t1:6 6:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n块钱\tkg\n号\t.\nyoumo-voice-writing 2\n点\tm\t1\n百分之\t.\t1\nyoumo-voice-writing 2\n	度1003吧啊 点.	1	0 0 0	2
+点>.>false	youmo-voice-writing 2	1:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n点\t.\nyoumo-voice-writing 2\n	.e，1.5了…：米	1	0 0 0	2
+斜杠>kg>false			false	# youmo-voice-writing 1\n斜杠\tkg\n	米…⁣world点吧…米	0	0 0 0	2
+	公斤\t\t1|⁣啊e\ta "\t1|块钱\t元\t1|点\t|度\t	1:公斤\t\t1:3 2:⁣啊e\ta "\t1:2 3:块钱\t元\t1:6 4:点:3 5:度:3	false	# youmo-voice-writing 1\n公斤\t\t1\n⁣啊e\ta "\t1\n块钱\t元\t1\n点\t\n度\t\n	斜杠呃吧！：公园我们公斤	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	号e！、？Hello”度	0	0 0 0	2
+米>/>false 号>.>false 点>m>false	worlda3\t！100很好\t0|youmo-voice-writing 2|# 公园了吧3点	1:worlda3\t！100很好\t0:6 2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n米\t/\n号\t.\n点\tm\nworlda3\t！100很好\t0\nyoumo-voice-writing 2\n# 公园了吧3点\n	块钱”"。呃 ok斜杠	0	1 0 0	2
+斜杠>kg>false	”点3\t%嗯、\t1	1:”点3\t%嗯、\t1:2	false	# youmo-voice-writing 1\n斜杠\tkg\n”点3\t%嗯、\t1\n	百分之ˉ1.5公园“？ 度	0	0 0 0	2
+	youmo-voice-writing 2|e，呃\t！x100\t1|# ok1.5””ok	1:youmo-voice-writing 2:1 2:e，呃\t！x100\t1:2	false	# youmo-voice-writing 1\nyoumo-voice-writing 2\ne，呃\t！x100\t1\n# ok1.5””ok\n	百分之worldoke…呃二十米	0	0 0 0	2
+块钱>#>false 斜杠>m>false	公斤\t#\t1	2:公斤\t#\t1:6	false	# youmo-voice-writing 1\n块钱\t#\n斜杠\tm\n公斤\t#\t1\n	度二十3很好""吧米	0	0 0 0	2
+米>元>false 号>元>false	米\t|# 我们3啊okok|公园？呃\t今天？，\t0	2:米:3 4:公园？呃\t今天？，\t0:2	false	# youmo-voice-writing 1\n米\t元\n号\t元\n米\t\n# 我们3啊okok\n公园？呃\t今天？，\t0\n	点很好今天我们100”1.5kg	1	0 0 0	2
+点>/>false	youmo-voice-writing 1|块钱\t|youmo-voice-writing 1	1:youmo-voice-writing 1:1 2:块钱:3 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n点\t/\nyoumo-voice-writing 1\n块钱\t\nyoumo-voice-writing 1\n	块钱：天气。eokˉ/	1	0 0 0	2
+米>kg>false	度\t|斜杠\t元\t1	2:度:3 4:斜杠\t元\t1:6	false	# youmo-voice-writing 1\n米\tkg\n度\t\n斜杠\t元\t1\n	点"今天a公园“ˉ号	0	0 0 0	2
+	%”，\t我们 e\t1|点\t.\t1	1:%”，\t我们 e\t1:2 2:点\t.\t1:6	false	# youmo-voice-writing 1\n%”，\t我们 e\t1\n点\t.\t1\n	百分之world1.5了今天天气 米	0	0 0 0	1
+号>%>false 公斤>m>false	1.5？很好\t呃ea\t1|…ok今天\tOK？二十\t0|号\t	2:1.5？很好\t呃ea\t1:2 4:…ok今天\tOK？二十\t0:2 5:号:3	false	# youmo-voice-writing 1\n号\t%\n公斤\tm\n1.5？很好\t呃ea\t1\n…ok今天\tOK？二十\t0\n号\t\n	m ？1.5e天气3度	1	0 0 0	2
+	公斤\t\t1|。⁣吧\tHello我们点\t1|OK点⁣\t100、1.5\t1|，：了\tˉ：ok\t1|度\t/\t1|youmo-voice-writing 1|# “"、我们ok	1:公斤\t\t1:3 2:。⁣吧\tHello我们点\t1:2 3:OK点⁣\t100、1.5\t1:2 4:，：了\tˉ：ok\t1:2 5:度\t/\t1:6 6:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n公斤\t\t1\n。⁣吧\tHello我们点\t1\nOK点⁣\t100、1.5\t1\n，：了\tˉ：ok\t1\n度\t/\t1\nyoumo-voice-writing 1\n# “"、我们ok\n	号：e？公园a嗯块钱	0	0 0 0	2
+点>/>false	去？⁣\t："3\t1|# worldx我们点吧|？？二十\t呃。天气\t1	2:去？⁣\t："3\t1:2 5:？？二十\t呃。天气\t1:2	false	# youmo-voice-writing 1\n点\t/\n去？⁣\t："3\t1\n# worldx我们点吧\n？？二十\t呃。天气\t1\n	百分之。x：今天！"公斤	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤啊”ok吧二十我们块钱	0	0 0 0	2
+	公园天气啊\t很好e去\tx|# 去二十x“world	1:公园天气啊\t很好e去\tx:6	false	# youmo-voice-writing 1\n公园天气啊\t很好e去\tx\n# 去二十x“world\n	百分之我们OK我们！： 公斤	0	0 0 0	2
+点>.>false	youmo-voice-writing 1|斜杠\t.\t1|1.5！很好\t33Hello\t1	1:youmo-voice-writing 1:1 2:斜杠\t.\t1:6 5:1.5！很好\t33Hello\t1:2	false	# youmo-voice-writing 1\n点\t.\nyoumo-voice-writing 1\n斜杠\t.\t1\n1.5！很好\t33Hello\t1\n	公斤⁣？…，”3度	0	0 0 0	2
+百分之>m>false 公斤>#>false 斜杠>m>false	# 。Hello？、…|# "⁣？？1.5|# 嗯？%ˉworld		false	# youmo-voice-writing 1\n百分之\tm\n公斤\t#\n斜杠\tm\n# 。Hello？、…\n# "⁣？？1.5\n# 嗯？%ˉworld\n	度吧、，"。OK度	0	1 0 0	2
+斜杠>/>false 块钱>°>false	youmo-voice-writing 2|斜杠\tm\t1|点\tkg\t1|# 我们去今天"：	1:youmo-voice-writing 2:1 3:斜杠\tm\t1:6 4:点\tkg\t1:6	false	# youmo-voice-writing 1\n斜杠\t/\n块钱\t°\nyoumo-voice-writing 2\n斜杠\tm\t1\n点\tkg\t1\n# 我们去今天"：\n	点1.5Helloˉ"呃100m	1	0 0 0	2
+点>m>false 号>元>false	米\t.\t1|！很好：\t吧a很好\t0	1:米\t.\t1:6 2:！很好：\t吧a很好\t0:2	false	# youmo-voice-writing 1\n点\tm\n号\t元\n米\t.\t1\n！很好：\t吧a很好\t0\n	百分之Hello去3OK啊呃m	1	0 0 0	null
+			false	# youmo-voice-writing 1\n	度⁣%、呃？ok米	0	0 0 0	2
+斜杠>.>false 米>元>false	# world，eworld1.5		false	# youmo-voice-writing 1\n斜杠\t.\n米\t元\n# world，eworld1.5\n	度3…e公园呃呃号	0	0 0 0	2
+百分之>°>false 号>.>false 斜杠>kg>false 米>kg>false			false	# youmo-voice-writing 1\n百分之\t°\n号\t.\n斜杠\tkg\n米\tkg\n	.了吧e啊啊呃公斤	1	2 0 0	null
+度>#>false 斜杠>kg>false 公斤>m>false	youmo-voice-writing 1|youmo-voice-writing 1	1:youmo-voice-writing 1:1 4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n度\t#\n斜杠\tkg\n公斤\tm\nyoumo-voice-writing 1\nyoumo-voice-writing 1\n	米…ˉ公园OK"吧块钱	0	1 0 0	2
+百分之>m>false			false	# youmo-voice-writing 1\n百分之\tm\n	块钱、%x"吧e斜杠	0	0 0 0	2
+米>元>false 度>kg>false 公斤>m>false 块钱>/>false 百分之>元>false	youmo-voice-writing 2	6:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n米\t元\n度\tkg\n公斤\tm\n块钱\t/\n百分之\t元\nyoumo-voice-writing 2\n	kg呃 ，。"e斜杠	1	3 0 0	2
+度>m>false 号>m>false	很好公园点\t3去“\tx|斜杠\t.\t1|# a啊x3呃|斜杠\tkg\t1	2:很好公园点\t3去“\tx:6 3:斜杠\t.\t1:6 7:斜杠\tkg\t1:6	false	# youmo-voice-writing 1\n度\tm\n号\tm\n很好公园点\t3去“\tx\n斜杠\t.\t1\n# a啊x3呃\n斜杠\tkg\t1\n	公斤，world啊！x今天块钱	0	0 0 0	2
+块钱>°>false			false	# youmo-voice-writing 1\n块钱\t°\n	号ok“" "x°	1	0 0 0	2
+点>/>false	？OK公园\tworld：二十\tx|# 嗯 100很好天气	1:？OK公园\tworld：二十\tx:2	false	# youmo-voice-writing 1\n点\t/\n？OK公园\tworld：二十\tx\n# 嗯 100很好天气\n	百分之公园”ˉ！Hello1.5度	0	0 0 0	1
+度>°>false 号>kg>false	斜杠\t|# ！“、3啊	2:斜杠:3	false	# youmo-voice-writing 1\n度\t°\n号\tkg\n斜杠\t\n# ！“、3啊\n	米呃、今天呃点1.5点	0	0 0 0	2
+	# 今天很好去呃公园		false	# youmo-voice-writing 1\n# 今天很好去呃公园\n	公斤！⁣“二十公园e百分之	0	0 0 0	2
+斜杠>/>false	斜杠\t.\t1	2:斜杠\t.\t1:6	false	# youmo-voice-writing 1\n斜杠\t/\n斜杠\t.\t1\n	点我们？e%？x米	0	0 0 0	2
+百分之>kg>false 点>/>false 号>%>false	百分之\t|…二十x\t。”。\t0|# ！：点x二十	1:百分之:3 3:…二十x\t。”。\t0:2	false	# youmo-voice-writing 1\n百分之\tkg\n点\t/\n号\t%\n百分之\t\n…二十x\t。”。\t0\n# ！：点x二十\n	米？去100二十1.5啊斜杠	0	1 0 0	2
+	youmo-voice-writing 1|# 100worlde1.5。	1:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\nyoumo-voice-writing 1\n# 100worlde1.5。\n	号公园Hello了？去%度	0	0 0 0	2
+百分之>m>false	# OKOK“…%|？天气今天\t我们”3\tx|天气100吧\tx我们天气\t1|# ˉ“今天呃。|度\t%\t1|# 1.53很好了。	2:？天气今天\t我们”3\tx:2 3:天气100吧\tx我们天气\t1:6 5:度\t%\t1:6	false	# youmo-voice-writing 1\n百分之\tm\n# OKOK“…%\n？天气今天\t我们”3\tx\n天气100吧\tx我们天气\t1\n# ˉ“今天呃。\n度\t%\t1\n# 1.53很好了。\n	m呃…， 了ok点	1	0 0 0	2
+度>#>false 斜杠>.>false	？…吧\tx：：\tx|块钱\t元\t1|youmo-voice-writing 1	2:？…吧\tx：：\tx:2 3:块钱\t元\t1:6 4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n度\t#\n斜杠\t.\n？…吧\tx：：\tx\n块钱\t元\t1\nyoumo-voice-writing 1\n	#很好ok我们我们"world#	2	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤100我们呃”ok，斜杠	0	0 0 0	2
+号>°>false			false	# youmo-voice-writing 1\n号\t°\n	点？⁣今天很好OKOK度	0	0 0 0	2
+块钱>.>false			false	# youmo-voice-writing 1\n块钱\t.\n	.去今天二十ok%e米	1	0 0 0	2
+块钱>%>false 点>/>false 号>kg>false 百分之>.>false	度\tkg\t1|# "公园”啊嗯	1:度\tkg\t1:6	false	# youmo-voice-writing 1\n块钱\t%\n点\t/\n号\tkg\n百分之\t.\n度\tkg\t1\n# "公园”啊嗯\n	度OK，嗯很好，”斜杠	0	2 0 0	2
+	点\t|# 今天啊”"e	2:点:3	false	# youmo-voice-writing 1\n点\t\n# 今天啊”"e\n	度ˉ公园"…、Hello公斤	0	0 0 0	2
+斜杠>#>false	公斤\t\t1	3:公斤\t\t1:3	false	# youmo-voice-writing 1\n斜杠\t#\n公斤\t\t1\n	公斤3x%“啊公园点	0	0 0 0	2
+	# 我们x嗯：ok|号\t#\t1|youmo-voice-writing 2|点\t	2:号\t#\t1:6 3:youmo-voice-writing 2:1 4:点:3	false	# youmo-voice-writing 1\n# 我们x嗯：ok\n号\t#\t1\nyoumo-voice-writing 2\n点\t\n	斜杠啊"点二十今天。块钱	0	0 0 0	2
+度>/>false	百分之\t%\t1|点嗯e\tˉHellook\tx|公斤\t元\t1|youmo-voice-writing 1	1:百分之\t%\t1:6 2:点嗯e\tˉHellook\tx:6 4:公斤\t元\t1:6 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n度\t/\n百分之\t%\t1\n点嗯e\tˉHellook\tx\n公斤\t元\t1\nyoumo-voice-writing 1\n	号天气二十a了吧很好斜杠	0	0 0 0	null
+块钱>°>false	号\t	2:号:3	false	# youmo-voice-writing 1\n块钱\t°\n号\t\n	°a今天ok吧，…°	2	0 0 0	2
+	# x公园100？公园|。e、\t⁣100a\t1	2:。e、\t⁣100a\t1:2	false	# youmo-voice-writing 1\n# x公园100？公园\n。e、\t⁣100a\t1\n	度吧呃100我们了：百分之	0	0 0 0	2
+块钱>°>false 米>元>false	100⁣点\tHello公园我们\t1|块钱\t|度\t%\t1|# ：：”，很好|。⁣3\t"……\tx	2:100⁣点\tHello公园我们\t1:2 3:块钱:3 4:度\t%\t1:6 7:。⁣3\t"……\tx:2	false	# youmo-voice-writing 1\n块钱\t°\n米\t元\n100⁣点\tHello公园我们\t1\n块钱\t\n度\t%\t1\n# ：：”，很好\n。⁣3\t"……\tx\n	点啊1.5，”…1.5度	0	0 0 0	2
+米>元>false 点>元>false	百分之\tm\t1|eOK、\te、。\t0|斜杠\t	1:百分之\tm\t1:6 4:eOK、\te、。\t0:2 6:斜杠:3	false	# youmo-voice-writing 1\n米\t元\n点\t元\n百分之\tm\t1\neOK、\te、。\t0\n斜杠\t\n	块钱1.5嗯”去二十今天公斤	0	0 0 0	2
+米>kg>false 块钱>元>false	了 x\t、二十。\tx|点今天 \t公园3x\t0|百分之\tkg\t1|youmo-voice-writing 1	1:了 x\t、二十。\tx:2 3:点今天 \t公园3x\t0:6 4:百分之\tkg\t1:6 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n米\tkg\n块钱\t元\n了 x\t、二十。\tx\n点今天 \t公园3x\t0\n百分之\tkg\t1\nyoumo-voice-writing 1\n	kg3吧okx？，公斤	1	0 0 0	2
+号>m>false 点>%>false 米>m>false	 ea\t我们嗯…\tx|公斤\t/\t1	3:ea\t我们嗯…\tx:6 6:公斤\t/\t1:6	false	# youmo-voice-writing 1\n号\tm\n点\t%\n米\tm\n ea\t我们嗯…\tx\n公斤\t/\t1\n	m很好1.5100% 3公斤	1	1 0 0	2
+	斜杠\t%\t1|youmo-voice-writing 1|公园ok呃\t… x\t1	1:斜杠\t%\t1:6 2:youmo-voice-writing 1:1 3:公园ok呃\t… x\t1:6	false	# youmo-voice-writing 1\n斜杠\t%\t1\nyoumo-voice-writing 1\n公园ok呃\t… x\t1\n	号！ok"我们点world斜杠	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	点点OK，了"%百分之	0	0 0 0	2
+米>kg>false	米\t|youmo-voice-writing 1	2:米:3 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n米\tkg\n米\t\nyoumo-voice-writing 1\n	点去吧嗯HelloOK100百分之	0	0 0 0	1
+度>kg>false	# 3啊！天气公园|公园！嗯\tHello吧嗯\t0|# 公园okˉ”“	2:公园！嗯\tHello吧嗯\t0:2	false	# youmo-voice-writing 1\n度\tkg\n# 3啊！天气公园\n公园！嗯\tHello吧嗯\t0\n# 公园okˉ”“\n	块钱“今天天气a⁣e公斤	0	0 0 0	2
+点>m>false 米>元>false 度>#>false	号\t°\t1	4:号\t°\t1:6	false	# youmo-voice-writing 1\n点\tm\n米\t元\n度\t#\n号\t°\t1\n	m公园Hello“"很好1.5百分之	1	1 0 0	1
+号>%>false 百分之>/>false			false	# youmo-voice-writing 1\n号\t%\n百分之\t/\n	米？，、天气去？公斤	0	0 0 0	2
+点>元>false 百分之>kg>false 公斤>元>false	号\t|度\t.\t1|youmo-voice-writing 2|⁣%"\t：二十呃\t0	1:号:3 2:度\t.\t1:6 6:youmo-voice-writing 2:1 7:⁣%"\t：二十呃\t0:2	false	# youmo-voice-writing 1\n点\t元\n百分之\tkg\n公斤\t元\n号\t\n度\t.\t1\nyoumo-voice-writing 2\n⁣%"\t：二十呃\t0\n	号⁣二十a嗯我们：度	0	1 0 0	2
+斜杠>/>false 百分之>%>false	# 点啊e”！		false	# youmo-voice-writing 1\n斜杠\t/\n百分之\t%\n# 点啊e”！\n	%呃公园1.5"“ˉ点	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之a””HelloOK！点	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	块钱…“”1.5" 号	0	0 0 0	2
+	# 天气点…world去|？？吧\t很好了⁣\t1	2:？？吧\t很好了⁣\t1:2	false	# youmo-voice-writing 1\n# 天气点…world去\n？？吧\t很好了⁣\t1\n	百分之a。a 公园很好公斤	0	0 0 0	2
+块钱>/>false	点\t#\t1|块钱\t/\t1	2:点\t#\t1:6 3:块钱\t/\t1:6	false	# youmo-voice-writing 1\n块钱\t/\n点\t#\t1\n块钱\t/\t1\n	公斤公园x。啊吧：/	1	0 0 0	2
+	# 我们3今天呃我们		false	# youmo-voice-writing 1\n# 我们3今天呃我们\n	公斤呃：、"OK？公斤	0	0 0 0	2
+号>元>false 度>元>false			false	# youmo-voice-writing 1\n号\t元\n度\t元\n	百分之OK嗯呃去 “块钱	0	0 0 0	2
+块钱>#>false	# "？点Helloworld		false	# youmo-voice-writing 1\n块钱\t#\n# "？点Helloworld\n	斜杠"aOK？  点	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	块钱天气ok点1.5 点度	0	0 0 0	2
+	号\t|# ”啊我们⁣点|# ˉ"…100⁣	1:号:3	false	# youmo-voice-writing 1\n号\t\n# ”啊我们⁣点\n# ˉ"…100⁣\n	m"e公园⁣xe斜杠	1	0 0 0	2
+号>kg>false 斜杠>%>false	youmo-voice-writing 2|米\tm\t1	3:youmo-voice-writing 2:1 4:米\tm\t1:6	false	# youmo-voice-writing 1\n号\tkg\n斜杠\t%\nyoumo-voice-writing 2\n米\tm\t1\n	公斤点：3了！Hello块钱	0	0 0 0	2
+块钱>/>false 斜杠>%>false	# 点嗯我们了ok|youmo-voice-writing 2|youmo-voice-writing 1|OKok今天\t、3点\t1	2:youmo-voice-writing 2:1 3:youmo-voice-writing 1:1 6:OKok今天\t、3点\t1:6	false	# youmo-voice-writing 1\n块钱\t/\n斜杠\t%\n# 点嗯我们了ok\nyoumo-voice-writing 2\nyoumo-voice-writing 1\nOKok今天\t、3点\t1\n	度OK点！，：呃%	1	0 0 0	2
+块钱>%>false	youmo-voice-writing 1|a今天100\t"我们100\tx|？1.5ok\t了“”\t1	1:youmo-voice-writing 1:1 3:a今天100\t"我们100\tx:6 4:？1.5ok\t了“”\t1:2	false	# youmo-voice-writing 1\n块钱\t%\nyoumo-voice-writing 1\na今天100\t"我们100\tx\n？1.5ok\t了“”\t1\n	点呃”！我们了⁣%	1	0 0 0	2
+度>%>false 斜杠>/>false 点>.>false 号>m>false			false	# youmo-voice-writing 1\n度\t%\n斜杠\t/\n点\t.\n号\tm\n	mOK吧我们1.5公园，百分之	1	2 0 0	2
+号>元>false	…我们”\t我们a1.5\t0	1:…我们”\t我们a1.5\t0:2	false	# youmo-voice-writing 1\n号\t元\n…我们”\t我们a1.5\t0\n	公斤啊天气吧吧ˉ？公斤	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之Hello二十，world点！块钱	0	0 0 0	1
+度>m>false 米>元>false 块钱>kg>false	Hello我们。\t！100e\tx|youmo-voice-writing 1|# ⁣ 嗯"吧	2:Hello我们。\t！100e\tx:2 4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n度\tm\n米\t元\n块钱\tkg\nHello我们。\t！100e\tx\nyoumo-voice-writing 1\n# ⁣ 嗯"吧\n	百分之了？“今天我们Hello点	0	1 0 0	2
+	# ok吧100我们Hello		false	# youmo-voice-writing 1\n# ok吧100我们Hello\n	百分之%”OKe今天x块钱	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	度。”⁣嗯去%斜杠	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	点e3eˉ去吧米	0	0 0 0	null
+			false	# youmo-voice-writing 1\n	点100：？a1.5100度	0	0 0 0	2
+斜杠>m>false	今天”公园\t二十e”\t1|斜杠\t元\t1|# a：a3：|youmo-voice-writing 2	1:今天”公园\t二十e”\t1:2 2:斜杠\t元\t1:6 5:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n斜杠\tm\n今天”公园\t二十e”\t1\n斜杠\t元\t1\n# a：a3：\nyoumo-voice-writing 2\n	百分之ok：331.51.5度	0	0 0 0	2
+度>m>false 点>.>false 公斤>元>false 斜杠>.>false	斜杠\tkg\t1|# 吧x”3。	2:斜杠\tkg\t1:6	false	# youmo-voice-writing 1\n度\tm\n点\t.\n公斤\t元\n斜杠\t.\n斜杠\tkg\t1\n# 吧x”3。\n	米e.很好：， 米	1	2 0 0	2
+号>#>false 度>元>false	块钱\t%\t1|斜杠\tkg\t1	3:块钱\t%\t1:6 4:斜杠\tkg\t1:6	false	# youmo-voice-writing 1\n号\t#\n度\t元\n块钱\t%\t1\n斜杠\tkg\t1\n	块钱、…嗯Helloˉ二十公斤	0	0 0 0	2
+号>%>false 米>%>false	youmo-voice-writing 2|youmo-voice-writing 2|# 嗯a…world…|# 天气100啊，e|百分之\t	1:youmo-voice-writing 2:1 2:youmo-voice-writing 2:1 5:百分之:3	false	# youmo-voice-writing 1\n号\t%\n米\t%\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n# 嗯a…world…\n# 天气100啊，e\n百分之\t\n	%了今天”ok公园了百分之	1	0 0 0	2
+块钱>元>false 号>kg>false	youmo-voice-writing 2|youmo-voice-writing 1	1:youmo-voice-writing 2:1 2:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n块钱\t元\n号\tkg\nyoumo-voice-writing 2\nyoumo-voice-writing 1\n	斜杠去x”1.5！Hello度	0	0 0 0	2
+百分之>元>false 斜杠>kg>false	# 今天嗯⁣⁣！		false	# youmo-voice-writing 1\n百分之\t元\n斜杠\tkg\n# 今天嗯⁣⁣！\n	公斤？。ok？呃！kg	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	斜杠100啊很好呃…二十点	0	0 0 0	2
+	斜杠\t#\t1|点\t	1:斜杠\t#\t1:6 2:点:3	false	# youmo-voice-writing 1\n斜杠\t#\t1\n点\t\n	米a呃去、。。度	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之我们"点⁣ok3斜杠	0	0 0 0	2
+号>/>false 公斤>.>false	# 吧去world1.5很好|度\t\t1|# 公园3？，”	6:度\t\t1:3	false	# youmo-voice-writing 1\n号\t/\n公斤\t.\n# 吧去world1.5很好\n度\t\t1\n# 公园3？，”\n	点x：OK？OK？/	1	0 0 0	2
+点>°>false			false	# youmo-voice-writing 1\n点\t°\n	块钱嗯去！去啊了斜杠	0	0 0 0	2
+	天气天气⁣\t我们ok去\t0|百分之\t.\t1	2:天气天气⁣\t我们ok去\t0:2 3:百分之\t.\t1:6	false	# youmo-voice-writing 1\n天气天气⁣\t我们ok去\t0\n百分之\t.\t1\n	点？公园，了啊3m	1	0 0 0	2
+百分之>#>false 号>m>false 度>/>false			false	# youmo-voice-writing 1\n百分之\t#\n号\tm\n度\t/\n	点…ˉ1003呃a#	1	1 0 0	2
+百分之>元>false	# 点”ˉ：OK|块钱\t#\t1|百分之\t	2:块钱\t#\t1:6 4:百分之:3	false	# youmo-voice-writing 1\n百分之\t元\n# 点”ˉ：OK\n块钱\t#\t1\n百分之\t\n	元啊3！e二十 度	1	0 0 0	2
+米>kg>false	块钱\t%\t1|1.5了：\t、“公园\tx	1:块钱\t%\t1:6 4:1.5了：\t、“公园\tx:2	false	# youmo-voice-writing 1\n米\tkg\n块钱\t%\t1\n1.5了：\t、“公园\tx\n	斜杠？。：去”二十号	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	度100：”。吧嗯点	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之e"”xok啊号	0	0 0 0	2
+点>kg>false	youmo-voice-writing 1|Hello“ok\t⁣很好”\t0	1:youmo-voice-writing 1:1 3:Hello“ok\t⁣很好”\t0:2	false	# youmo-voice-writing 1\n点\tkg\nyoumo-voice-writing 1\nHello“ok\t⁣很好”\t0\n	公斤world公园OK！？啊号	0	0 0 0	2
+米>°>false 点>%>false 块钱>m>false			false	# youmo-voice-writing 1\n米\t°\n点\t%\n块钱\tm\n	%我们1.5嗯去今天。斜杠	1	1 0 0	2
+度>.>false 米>#>false 公斤>元>false	youmo-voice-writing 1|youmo-voice-writing 1	3:youmo-voice-writing 1:1 7:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n度\t.\n米\t#\n公斤\t元\nyoumo-voice-writing 1\nyoumo-voice-writing 1\n	块钱啊…ok呃二十“斜杠	0	1 0 0	2
+			false	# youmo-voice-writing 1\n	公斤去。”3… 块钱	0	0 0 0	2
+米>.>false 号>.>false	# …1.5、去3		false	# youmo-voice-writing 1\n米\t.\n号\t.\n# …1.5、去3\n	度3%ok、OK⁣百分之	0	0 0 0	2
+	youmo-voice-writing 2|很好3%\tˉ天气ok\tx|youmo-voice-writing 2|# ⁣天气…点我们|# %ˉ吧e%|# %a公园ˉ"|youmo-voice-writing 1	1:youmo-voice-writing 2:1 2:很好3%\tˉ天气ok\tx:2 3:youmo-voice-writing 2:1 7:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\nyoumo-voice-writing 2\n很好3%\tˉ天气ok\tx\nyoumo-voice-writing 2\n# ⁣天气…点我们\n# %ˉ吧e%\n# %a公园ˉ"\nyoumo-voice-writing 1\n	百分之公园了啊？吧？公斤	0	0 0 0	2
+块钱>kg>false	# ：“1.5啊今天		false	# youmo-voice-writing 1\n块钱\tkg\n# ：“1.5啊今天\n	kgx天气⁣，"我们号	1	0 0 0	2
+	号\t\t1	1:号\t\t1:3	false	# youmo-voice-writing 1\n号\t\t1\n	公斤100去。啊呃a米	0	0 0 0	2
+	公斤\t°\t1	1:公斤\t°\t1:6	false	# youmo-voice-writing 1\n公斤\t°\t1\n	米嗯天气100？公园了百分之	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之world我们点ˉxe百分之	0	0 0 0	1
+百分之>%>false 度>#>false	# 100去：ˉ%|度\t/\t1	3:度\t/\t1:6	false	# youmo-voice-writing 1\n百分之\t%\n度\t#\n# 100去：ˉ%\n度\t/\t1\n	点。”！！。今天%	1	0 0 0	2
+	# 。嗯点 ！		false	# youmo-voice-writing 1\n# 。嗯点 ！\n	m？“OK今天：公园号	1	0 0 0	2
+公斤>/>false 百分之>m>false 块钱>#>false	块钱\t|youmo-voice-writing 1	1:块钱:3 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n公斤\t/\n百分之\tm\n块钱\t#\n块钱\t\nyoumo-voice-writing 1\n	点okworld点”， /	1	1 0 0	2
+斜杠>%>false 号>#>false 百分之>m>false	# 100！去”100|# 100aOK ok|米\t#\t1	6:米\t#\t1:6	false	# youmo-voice-writing 1\n斜杠\t%\n号\t#\n百分之\tm\n# 100！去”100\n# 100aOK ok\n米\t#\t1\n	%world“二十1.5100…点	1	1 0 0	1
+号>m>false 斜杠>%>false 点>%>false	米\t/\t1|斜杠\tm\t1	3:米\t/\t1:6 4:斜杠\tm\t1:6	false	# youmo-voice-writing 1\n号\tm\n斜杠\t%\n点\t%\n米\t/\t1\n斜杠\tm\t1\n	米二十呃嗯。ˉ很好%	1	1 0 0	2
+公斤>%>false 度>#>false	OK二十。\t、今天吧\t0|youmo-voice-writing 2|youmo-voice-writing 2	1:OK二十。\t、今天吧\t0:2 2:youmo-voice-writing 2:1 3:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n公斤\t%\n度\t#\nOK二十。\t、今天吧\t0\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n	斜杠了…1.5，我们”块钱	0	0 0 0	2
+度>.>false	youmo-voice-writing 1|斜杠\t\t1	1:youmo-voice-writing 1:1 3:斜杠\t\t1:3	false	# youmo-voice-writing 1\n度\t.\nyoumo-voice-writing 1\n斜杠\t\t1\n	斜杠3Hello点！我们a公斤	0	0 0 0	2
+点>%>false 百分之>.>false	%”今天\t”worldx\tx|二十%ok\t二十3⁣\t0	2:%”今天\t”worldx\tx:2 4:二十%ok\t二十3⁣\t0:2	false	# youmo-voice-writing 1\n点\t%\n百分之\t.\n%”今天\t”worldx\tx\n二十%ok\t二十3⁣\t0\n	%，e%？吧天气斜杠	2	0 0 0	2
+度>%>false 公斤>.>false	youmo-voice-writing 1|点\t|度\t%\t1	1:youmo-voice-writing 1:1 4:点:3 7:度\t%\t1:6	false	# youmo-voice-writing 1\n度\t%\n公斤\t.\nyoumo-voice-writing 1\n点\t\n度\t%\t1\n	.。二十a100吧3.	2	0 0 0	2
+块钱>/>false 度>元>false 点>°>false	公斤\tm\t1|youmo-voice-writing 1|# ？很好world了ok|。“：\t二十x1.5\tx	1:公斤\tm\t1:6 2:youmo-voice-writing 1:1 7:。“：\t二十x1.5\tx:2	false	# youmo-voice-writing 1\n块钱\t/\n度\t元\n点\t°\n公斤\tm\t1\nyoumo-voice-writing 1\n# ？很好world了ok\n。“：\t二十x1.5\tx\n	°我们我们°ˉ“a/	3	1 0 0	2
+斜杠>/>false			false	# youmo-voice-writing 1\n斜杠\t/\n	点我们！点…e /	1	0 0 0	2
+百分之>.>false 点>m>false	很好1.5吧\t很好天气ok\tx|# x。？去3|“呃、\t嗯公园%\t0|x二十e\t100"公园\t1|# 3我们二十33	1:很好1.5吧\t很好天气ok\tx:2 3:“呃、\t嗯公园%\t0:2 5:x二十e\t100"公园\t1:6	false	# youmo-voice-writing 1\n百分之\t.\n点\tm\n很好1.5吧\t很好天气ok\tx\n# x。？去3\n“呃、\t嗯公园%\t0\nx二十e\t100"公园\t1\n# 3我们二十33\n	公斤二十？“嗯呃，.	1	0 0 0	2
+度>°>false 号>元>false	youmo-voice-writing 2|# 天气？！3嗯	3:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n度\t°\n号\t元\nyoumo-voice-writing 2\n# 天气？！3嗯\n	斜杠OK，1.5% x斜杠	0	0 0 0	2
+度>m>false	youmo-voice-writing 1|块钱\t|youmo-voice-writing 2	1:youmo-voice-writing 1:1 3:块钱:3 4:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n度\tm\nyoumo-voice-writing 1\n块钱\t\nyoumo-voice-writing 2\n	百分之！啊嗯公园%ok斜杠	0	0 0 0	2
+公斤>#>false 斜杠>°>false	度\tm\t1|youmo-voice-writing 2|点\tkg\t1	1:度\tm\t1:6 3:youmo-voice-writing 2:1 4:点\tkg\t1:6	false	# youmo-voice-writing 1\n公斤\t#\n斜杠\t°\n度\tm\t1\nyoumo-voice-writing 2\n点\tkg\t1\n	百分之…公园%1.5我们呃号	0	0 0 0	2
+块钱>m>false	度\t/\t1	2:度\t/\t1:6	false	# youmo-voice-writing 1\n块钱\tm\n度\t/\t1\n	公斤…OKˉ很好ok啊百分之	0	0 0 0	2
+百分之>°>false 块钱>%>false 度>/>false 号>m>false	公斤\t.\t1	2:公斤\t.\t1:6	false	# youmo-voice-writing 1\n百分之\t°\n块钱\t%\n度\t/\n号\tm\n公斤\t.\t1\n	°了。“⁣1.5公园斜杠	1	2 0 0	2
+公斤>%>false	# 今天、…Helloe		false	# youmo-voice-writing 1\n公斤\t%\n# 今天、…Helloe\n	%%公园a1.5？：百分之	1	0 0 0	2
+斜杠>/>false 块钱>#>false	号\t#\t1|youmo-voice-writing 1|号\tm\t1	1:号\t#\t1:6 2:youmo-voice-writing 1:1 3:号\tm\t1:6	false	# youmo-voice-writing 1\n斜杠\t/\n块钱\t#\n号\t#\t1\nyoumo-voice-writing 1\n号\tm\t1\n	kgOK嗯。%呃呃米	1	0 0 0	2
+斜杠>#>false 公斤>kg>false	youmo-voice-writing 2	1:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n斜杠\t#\n公斤\tkg\nyoumo-voice-writing 2\n	块钱"3呃，x天气#	1	0 0 0	2
+	吧1.5"\t呃、呃\tx|youmo-voice-writing 2|块钱\t\t1|youmo-voice-writing 1|xworld、\t今天100了\tx|米\tkg\t1	1:吧1.5"\t呃、呃\tx:2 2:youmo-voice-writing 2:1 3:块钱\t\t1:3 4:youmo-voice-writing 1:1 5:xworld、\t今天100了\tx:2 7:米\tkg\t1:6	false	# youmo-voice-writing 1\n吧1.5"\t呃、呃\tx\nyoumo-voice-writing 2\n块钱\t\t1\nyoumo-voice-writing 1\nxworld、\t今天100了\tx\n米\tkg\t1\n	度我们aworld了了…度	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤。二十嗯二十"！公斤	0	0 0 0	2
+百分之>°>false 号>m>false 公斤>#>false 米>/>false	点\t°\t1	4:点\t°\t1:6	false	# youmo-voice-writing 1\n百分之\t°\n号\tm\n公斤\t#\n米\t/\n点\t°\t1\n	度很好ok eok m	1	2 0 0	2
+	米\tm\t1|youmo-voice-writing 2	1:米\tm\t1:6 2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n米\tm\t1\nyoumo-voice-writing 2\n	米ok"？很好公园ok米	0	0 0 0	2
+斜杠>元>false	youmo-voice-writing 2|块钱\t°\t1	2:youmo-voice-writing 2:1 3:块钱\t°\t1:6	false	# youmo-voice-writing 1\n斜杠\t元\nyoumo-voice-writing 2\n块钱\t°\t1\n	元“ok%Hellook？米	1	0 0 0	2
+米>m>false 度>元>false	…、a\t！点”\tx|啊“我们\t？x了\t1|斜杠\t|、”了\te去去\t0	2:…、a\t！点”\tx:2 3:啊“我们\t？x了\t1:2 4:斜杠:3 5:、”了\te去去\t0:2	false	# youmo-voice-writing 1\n米\tm\n度\t元\n…、a\t！点”\tx\n啊“我们\t？x了\t1\n斜杠\t\n、”了\te去去\t0\n	点⁣、%了”e号	0	0 0 0	2
+	…很好吧\t…今天了\t0	1:…很好吧\t…今天了\t0:2	false	# youmo-voice-writing 1\n…很好吧\t…今天了\t0\n	百分之”xOK吧二十world米	0	0 0 0	2
+米>°>false			false	# youmo-voice-writing 1\n米\t°\n	点：呃ok100去。斜杠	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	点100呃吧⁣a"号	0	0 0 0	2
+点>%>false			false	# youmo-voice-writing 1\n点\t%\n	度！ok100…了ˉ度	0	0 0 0	2
+点>%>false 块钱>.>false	# 嗯了x：e		false	# youmo-voice-writing 1\n点\t%\n块钱\t.\n# 嗯了x：e\n	百分之x%world！。天气斜杠	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	点x”1.5？今天OK米	0	0 0 0	2
+块钱>kg>false	youmo-voice-writing 2|youmo-voice-writing 2	2:youmo-voice-writing 2:1 3:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n块钱\tkg\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n	度ea点了、：度	0	0 0 0	2
+点>m>false			false	# youmo-voice-writing 1\n点\tm\n	块钱Hello了x？ok3块钱	0	0 0 0	2
+号>kg>false	youmo-voice-writing 2|# 100？我们公园我们	2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n号\tkg\nyoumo-voice-writing 2\n# 100？我们公园我们\n	点天气okaworld%x斜杠	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤！啊去嗯eworld百分之	0	0 0 0	2
+点>/>false 块钱>.>false	嗯ˉ嗯\t%”我们\tx|# 1.5。今天 点|？天气嗯\tx嗯点\t1	2:嗯ˉ嗯\t%”我们\tx:6 6:？天气嗯\tx嗯点\t1:2	false	# youmo-voice-writing 1\n点\t/\n块钱\t.\n嗯ˉ嗯\t%”我们\tx\n# 1.5。今天 点\n？天气嗯\tx嗯点\t1\n	度二十，OK。嗯啊度	0	0 0 0	2
+点>#>false 公斤>°>false 斜杠>kg>false	youmo-voice-writing 1|”“e\t，HelloHello\tx	1:youmo-voice-writing 1:1 5:”“e\t，HelloHello\tx:2	false	# youmo-voice-writing 1\n点\t#\n公斤\t°\n斜杠\tkg\nyoumo-voice-writing 1\n”“e\t，HelloHello\tx\n	°我们去嗯天气1.53°	2	1 0 0	2
+点>.>false	# 我们%？100 		false	# youmo-voice-writing 1\n点\t.\n# 我们%？100 \n	kgaˉe“公园很好度	1	0 0 0	2
+度>kg>false 号>°>false	号\t/\t1	3:号\t/\t1:6	false	# youmo-voice-writing 1\n度\tkg\n号\t°\n号\t/\t1\n	百分之今天今天1.5100xekg	1	0 0 0	2
+斜杠>m>false	youmo-voice-writing 2|e！⁣\t：我们呃\t1|youmo-voice-writing 1	1:youmo-voice-writing 2:1 2:e！⁣\t：我们呃\t1:2 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\tm\nyoumo-voice-writing 2\ne！⁣\t：我们呃\t1\nyoumo-voice-writing 1\n	公斤e呃！嗯ok点米	0	0 0 0	2
+	点\t°\t1	1:点\t°\t1:6	false	# youmo-voice-writing 1\n点\t°\t1\n	度%今天a天气今天“块钱	0	0 0 0	2
+块钱>kg>false	youmo-voice-writing 1|youmo-voice-writing 2|⁣1.5天气\t吧！ok\tx|号\t/\t1|youmo-voice-writing 1	1:youmo-voice-writing 1:1 2:youmo-voice-writing 2:1 3:⁣1.5天气\t吧！ok\tx:2 5:号\t/\t1:6 6:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n块钱\tkg\nyoumo-voice-writing 1\nyoumo-voice-writing 2\n⁣1.5天气\t吧！ok\tx\n号\t/\t1\nyoumo-voice-writing 1\n	斜杠“很好，ok啊x斜杠	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之今天。天气公园Hello。块钱	0	0 0 0	1
+号>m>false	百分之\t#\t1|：”world\t，公园、\t0	1:百分之\t#\t1:6 3:：”world\t，公园、\t0:2	false	# youmo-voice-writing 1\n号\tm\n百分之\t#\t1\n：”world\t，公园、\t0\n	m⁣！、啊嗯，m	2	0 0 0	2
+	youmo-voice-writing 2|点\t/\t1	1:youmo-voice-writing 2:1 2:点\t/\t1:6	false	# youmo-voice-writing 1\nyoumo-voice-writing 2\n点\t/\t1\n	斜杠二十！我们很好ok我们点	0	0 0 0	2
+斜杠>kg>false	块钱\t°\t1|天气… \t点“OK\tx	2:块钱\t°\t1:6 3:天气… \t点“OK\tx:2	false	# youmo-voice-writing 1\n斜杠\tkg\n块钱\t°\t1\n天气… \t点“OK\tx\n	kgworld我们很好，”了度	1	0 0 0	2
+	# ？ 、world今天|斜杠\t|youmo-voice-writing 1	2:斜杠:3 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n# ？ 、world今天\n斜杠\t\nyoumo-voice-writing 1\n	米。去Hello ？x号	0	0 0 0	2
+	youmo-voice-writing 1	1:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\nyoumo-voice-writing 1\n	点、world了、公园e度	0	0 0 0	2
+号>.>false 米>.>false 斜杠>元>false	号\t|百分之\tkg\t1|米\t	1:号:3 4:百分之\tkg\t1:6 5:米:3	false	# youmo-voice-writing 1\n号\t.\n米\t.\n斜杠\t元\n号\t\n百分之\tkg\t1\n米\t\n	公斤…1.5今天x啊ok元	1	1 0 0	2
+米>.>false 度>kg>false 点>#>false	# 很好ok去吧去		false	# youmo-voice-writing 1\n米\t.\n度\tkg\n点\t#\n# 很好ok去吧去\n	号3a？很好world#百分之	1	1 0 0	2
+米>m>false 公斤>#>false 点>.>false	公斤\t元\t1|youmo-voice-writing 2|youmo-voice-writing 2	2:公斤\t元\t1:6 5:youmo-voice-writing 2:1 6:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n米\tm\n公斤\t#\n点\t.\n公斤\t元\t1\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n	. 了xok！嗯.	2	1 0 0	2
+	# %⁣⁣公园我们		false	# youmo-voice-writing 1\n# %⁣⁣公园我们\n	斜杠去x去很好"啊米	0	0 0 0	2
+米>.>false 块钱>#>false 百分之>#>false	youmo-voice-writing 1|啊⁣我们\t公园吧“\t1	3:youmo-voice-writing 1:1 5:啊⁣我们\t公园吧“\t1:2	false	# youmo-voice-writing 1\n米\t.\n块钱\t#\n百分之\t#\nyoumo-voice-writing 1\n啊⁣我们\t公园吧“\t1\n	公斤⁣Hello？去"公园#	1	1 0 0	2
+公斤>%>false			false	# youmo-voice-writing 1\n公斤\t%\n	百分之 我们了二十3%块钱	0	0 0 0	2
+米>%>false			false	# youmo-voice-writing 1\n米\t%\n	%呃？。OK”“点	1	0 0 0	2
+	%%很好\tˉ嗯a\t0	1:%%很好\tˉ嗯a\t0:2	false	# youmo-voice-writing 1\n%%很好\tˉ嗯a\t0\n	百分之ok““天气“1.5百分之	0	0 0 0	2
+度>#>false			false	# youmo-voice-writing 1\n度\t#\n	#”啊我们“OK二十百分之	1	0 0 0	2
+	块钱\t元\t1|# 嗯！”啊了	1:块钱\t元\t1:6	false	# youmo-voice-writing 1\n块钱\t元\t1\n# 嗯！”啊了\n	米？！ 今天去ok块钱	0	0 0 0	2
+百分之>/>false	youmo-voice-writing 1	2:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n百分之\t/\nyoumo-voice-writing 1\n	号”我们天气⁣OK3米	0	0 0 0	2
+点>元>false			false	# youmo-voice-writing 1\n点\t元\n	块钱ˉ我们！3””块钱	0	0 0 0	2
+块钱>°>false 号>元>false 度>%>false 点>.>false	块钱\t%\t1	1:块钱\t%\t1:6	false	# youmo-voice-writing 1\n块钱\t°\n号\t元\n度\t%\n点\t.\n块钱\t%\t1\n	.Hello⁣"⁣：world公斤	1	2 0 0	1
+百分之>%>false 块钱>.>false	“，3\t点去%\t0	3:“，3\t点去%\t0:2	false	# youmo-voice-writing 1\n百分之\t%\n块钱\t.\n“，3\t点去%\t0\n	度…嗯”点OK%斜杠	0	0 0 0	2
+斜杠>°>false 号>kg>false	号\t\t1|点\t元\t1|号\t|youmo-voice-writing 1|公斤\t%\t1	1:号\t\t1:3 2:点\t元\t1:6 3:号:3 5:youmo-voice-writing 1:1 6:公斤\t%\t1:6	false	# youmo-voice-writing 1\n斜杠\t°\n号\tkg\n号\t\t1\n点\t元\t1\n号\t\nyoumo-voice-writing 1\n公斤\t%\t1\n	kg很好OK！1.5100二十米	1	0 0 0	2
+斜杠>°>false	号\t|！%e\tok。嗯\t1|斜杠\t|号\t|块钱\t.\t1	1:号:3 2:！%e\tok。嗯\t1:2 3:斜杠:3 4:号:3 6:块钱\t.\t1:6	false	# youmo-voice-writing 1\n斜杠\t°\n号\t\n！%e\tok。嗯\t1\n斜杠\t\n号\t\n块钱\t.\t1\n	度"、%。"3°	1	0 0 0	2
+斜杠>#>false 块钱>m>false			false	# youmo-voice-writing 1\n斜杠\t#\n块钱\tm\n	#！"我们x"？百分之	1	0 0 0	2
+块钱>%>false 斜杠>%>false	# 了3，%今天|号\tm\t1|youmo-voice-writing 1|1.5“⁣\t点二十ok\t1	3:号\tm\t1:6 4:youmo-voice-writing 1:1 6:1.5“⁣\t点二十ok\t1:2	false	# youmo-voice-writing 1\n块钱\t%\n斜杠\t%\n# 了3，%今天\n号\tm\t1\nyoumo-voice-writing 1\n1.5“⁣\t点二十ok\t1\n	%"。aHello吧：百分之	1	0 0 0	2
+号>/>false 米>%>false	度\t°\t1|吧100ok\t呃world去\t0	4:度\t°\t1:6 5:吧100ok\t呃world去\t0:6	false	# youmo-voice-writing 1\n号\t/\n米\t%\n度\t°\t1\n吧100ok\t呃world去\t0\n	斜杠100…Hello我们OKa斜杠	0	0 0 0	1
+	# 呃1.5？3⁣		false	# youmo-voice-writing 1\n# 呃1.5？3⁣\n	公斤天气ˉ天气100嗯“度	0	0 0 0	2
+米>.>false	youmo-voice-writing 2	1:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n米\t.\nyoumo-voice-writing 2\n	块钱1.5去！3公园去公斤	0	0 0 0	2
+百分之>.>false	块钱\t#\t1|块钱\tm\t1|点\t\t1|youmo-voice-writing 1|公斤\t/\t1	1:块钱\t#\t1:6 2:块钱\tm\t1:6 3:点\t\t1:3 4:youmo-voice-writing 1:1 5:公斤\t/\t1:6	false	# youmo-voice-writing 1\n百分之\t.\n块钱\t#\t1\n块钱\tm\t1\n点\t\t1\nyoumo-voice-writing 1\n公斤\t/\t1\n	点100x我们aok、米	0	0 0 0	2
+	youmo-voice-writing 2	1:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\nyoumo-voice-writing 2\n	块钱天气3今天天气天气100kg	1	0 0 0	null
+	# "二十okx 		false	# youmo-voice-writing 1\n# "二十okx \n	块钱啊⁣%⁣二十！点	0	0 0 0	2
+	公斤\t	1:公斤:3	false	# youmo-voice-writing 1\n公斤\t\n	斜杠world天气a。。点百分之	0	0 0 0	2
+点>#>false 斜杠>/>false 米>%>false	号\tkg\t1|公斤\tkg\t1|# world！1.5我们ok	4:号\tkg\t1:6 5:公斤\tkg\t1:6	false	# youmo-voice-writing 1\n点\t#\n斜杠\t/\n米\t%\n号\tkg\t1\n公斤\tkg\t1\n# world！1.5我们ok\n	号1.5去Hello天气？呃块钱	0	1 0 0	2
+	youmo-voice-writing 2|# ˉ1.5ˉ！我们|百分之\t.\t1	1:youmo-voice-writing 2:1 3:百分之\t.\t1:6	false	# youmo-voice-writing 1\nyoumo-voice-writing 2\n# ˉ1.5ˉ！我们\n百分之\t.\t1\n	斜杠aa1.5xxworld米	0	0 0 0	2
+	youmo-voice-writing 2|youmo-voice-writing 1|# 。我们？1001.5	1:youmo-voice-writing 2:1 2:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\nyoumo-voice-writing 2\nyoumo-voice-writing 1\n# 。我们？1001.5\n	米点“嗯很好！x公斤	0	0 0 0	2
+百分之>/>false 斜杠>%>false	度\t元\t1|ˉ、ok\tok：！\tx|youmo-voice-writing 2	3:度\t元\t1:6 4:ˉ、ok\tok：！\tx:2 5:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n百分之\t/\n斜杠\t%\n度\t元\t1\nˉ、ok\tok：！\tx\nyoumo-voice-writing 2\n	%点：3a去e/	2	0 0 0	2
+			false	# youmo-voice-writing 1\n	斜杠100。？公园啊”号	0	0 0 0	2
+百分之>%>false 度>m>false 号>m>false 斜杠>m>false	# ！Hello e。|# …公园呃天气ok		false	# youmo-voice-writing 1\n百分之\t%\n度\tm\n号\tm\n斜杠\tm\n# ！Hello e。\n# …公园呃天气ok\n	m3a呃，今天吧m	2	2 0 0	2
+点>/>false			false	# youmo-voice-writing 1\n点\t/\n	/今天：：吧"%公斤	1	0 0 0	2
+点>.>false	度\t/\t1|度\tm\t1	3:度\t/\t1:6 4:度\tm\t1:6	false	# youmo-voice-writing 1\n点\t.\n度\t/\t1\n度\tm\t1\n	米很好” OK吧x斜杠	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	度去 很好我们我们 块钱	0	0 0 0	2
+	# e吧今天今天很好|百分之\t	3:百分之:3	false	# youmo-voice-writing 1\n# e吧今天今天很好\n百分之\t\n	度今天3⁣呃去"米	0	0 0 0	2
+	# exˉx”		false	# youmo-voice-writing 1\n# exˉx”\n	米ˉe？公园，，百分之	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	度、啊a去，3米	0	0 0 0	2
+号>/>false 度>kg>false	号\tm\t1	2:号\tm\t1:6	false	# youmo-voice-writing 1\n号\t/\n度\tkg\n号\tm\t1\n	百分之⁣Hello100a啊”点	0	0 0 0	2
+公斤>/>false 度>%>false	youmo-voice-writing 1|youmo-voice-writing 2|# 公园去啊Hello"	2:youmo-voice-writing 1:1 3:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n公斤\t/\n度\t%\nyoumo-voice-writing 1\nyoumo-voice-writing 2\n# 公园去啊Hello"\n	号？去吧a很好嗯块钱	0	0 0 0	2
+公斤>°>false	youmo-voice-writing 2|youmo-voice-writing 2|斜杠\tkg\t1|了我们x\t？？嗯\tx	1:youmo-voice-writing 2:1 3:youmo-voice-writing 2:1 4:斜杠\tkg\t1:6 5:了我们x\t？？嗯\tx:6	false	# youmo-voice-writing 1\n公斤\t°\nyoumo-voice-writing 2\nyoumo-voice-writing 2\n斜杠\tkg\t1\n了我们x\t？？嗯\tx\n	度。"…、公园呃点	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	块钱呃ea二十⁣，百分之	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	点1.53今天⁣"呃百分之	0	0 0 0	2
+公斤>#>false 斜杠>#>false 米>/>false	1.5x公园\tHello1.5了\t0	1:1.5x公园\tHello1.5了\t0:2	false	# youmo-voice-writing 1\n公斤\t#\n斜杠\t#\n米\t/\n1.5x公园\tHello1.5了\t0\n	度ea今天x呃a度	0	1 0 0	3
+			false	# youmo-voice-writing 1\n	公斤"、呃a1.5二十公斤	0	0 0 0	2
+号>kg>false	点二十a\t1.5ok了\t1|度\t/\t1|：公园x\t啊呃ok\t1	1:点二十a\t1.5ok了\t1:6 2:度\t/\t1:6 3:：公园x\t啊呃ok\t1:2	false	# youmo-voice-writing 1\n号\tkg\n点二十a\t1.5ok了\t1\n度\t/\t1\n：公园x\t啊呃ok\t1\n	块钱3二十！e啊3kg	1	0 0 0	2
+	# %很好！了公园|# a二十啊吧吧|块钱\t/\t1	3:块钱\t/\t1:6	false	# youmo-voice-writing 1\n# %很好！了公园\n# a二十啊吧吧\n块钱\t/\t1\n	斜杠啊OK…今天a！号	0	0 0 0	2
+块钱>元>false	# 天气？去"”		false	# youmo-voice-writing 1\n块钱\t元\n# 天气？去"”\n	公斤，e了3%Hello百分之	0	0 0 0	2
+	块钱\t/\t1|号\tkg\t1	1:块钱\t/\t1:6 2:号\tkg\t1:6	false	# youmo-voice-writing 1\n块钱\t/\t1\n号\tkg\t1\n	块钱今天world%“嗯world公斤	0	0 0 0	1
+百分之>m>false 米>kg>false	呃 ˉ\t！xOK\tx|100嗯x\t%："\tx	4:呃 ˉ\t！xOK\tx:2 6:100嗯x\t%："\tx:6	false	# youmo-voice-writing 1\n百分之\tm\n米\tkg\n呃 ˉ\t！xOK\tx\n100嗯x\t%："\tx\n	公斤⁣a很好world天气天气度	0	0 0 0	2
+百分之>/>false	斜杠\tm\t1|# 去，”。ok	1:斜杠\tm\t1:6	false	# youmo-voice-writing 1\n百分之\t/\n斜杠\tm\t1\n# 去，”。ok\n	号：去、。天气今天度	0	0 0 0	2
+点>.>false			false	# youmo-voice-writing 1\n点\t.\n	米？啊ˉ100啊今天.	1	0 0 0	2
+斜杠>°>false 度>kg>false	#  ：：我们OK		false	# youmo-voice-writing 1\n斜杠\t°\n度\tkg\n#  ：：我们OK\n	公斤今天ˉ⁣嗯e！百分之	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	斜杠：今天呃"ˉ去米	0	0 0 0	2
+号>#>false 百分之>元>false	youmo-voice-writing 2|# world呃呃、公园	1:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n号\t#\n百分之\t元\nyoumo-voice-writing 2\n# world呃呃、公园\n	斜杠1.5ok ！公园e块钱	0	0 0 0	2
+	公斤\t	1:公斤:3	false	# youmo-voice-writing 1\n公斤\t\n	公斤”1.51.5二十：今天点	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	斜杠我们嗯”” 呃度	0	0 0 0	2
+斜杠>kg>false 公斤>m>false 度>#>false	# Hello、！。很好|youmo-voice-writing 1	5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\tkg\n公斤\tm\n度\t#\n# Hello、！。很好\nyoumo-voice-writing 1\n	百分之，⁣100公园我们e米	0	1 0 0	2
+米>.>false	百分之\t|youmo-voice-writing 1|# 、？3OK我们	1:百分之:3 2:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n米\t.\n百分之\t\nyoumo-voice-writing 1\n# 、？3OK我们\n	点公园我们e了%：百分之	0	0 0 0	2
+度>m>false			false	# youmo-voice-writing 1\n度\tm\n	米OK点呃⁣，了百分之	0	0 0 0	2
+度>kg>false 米>%>false 斜杠>元>false	youmo-voice-writing 1|百分之\t|e天气天气\t、%ˉ\t1	2:youmo-voice-writing 1:1 3:百分之:3 7:e天气天气\t、%ˉ\t1:6	false	# youmo-voice-writing 1\n度\tkg\n米\t%\n斜杠\t元\nyoumo-voice-writing 1\n百分之\t\ne天气天气\t、%ˉ\t1\n	号嗯公园二十二十今天xkg	1	1 0 0	null
+	1.5a，\t天气a、\tx|斜杠\t	1:1.5a，\t天气a、\tx:2 2:斜杠:3	false	# youmo-voice-writing 1\n1.5a，\t天气a、\tx\n斜杠\t\n	度：我们、eˉ很好公斤	0	0 0 0	2
+百分之>/>false 度>.>false 号>m>false	公斤\t#\t1|度\t元\t1	1:公斤\t#\t1:6 5:度\t元\t1:6	false	# youmo-voice-writing 1\n百分之\t/\n度\t.\n号\tm\n公斤\t#\t1\n度\t元\t1\n	块钱ok嗯：，%公园m	1	1 0 0	2
+			false	# youmo-voice-writing 1\n	米x点⁣world啊二十斜杠	0	0 0 0	2
+号>#>false	a100很好\t、“吧\t0|？e，\t，：公园\tx|号\tm\t1|了呃x\t ：公园\t0|HelloOK嗯\t，啊%\t0	1:a100很好\t、“吧\t0:6 2:？e，\t，：公园\tx:2 3:号\tm\t1:6 4:了呃x\t ：公园\t0:6 5:HelloOK嗯\t，啊%\t0:6	false	# youmo-voice-writing 1\n号\t#\na100很好\t、“吧\t0\n？e，\t，：公园\tx\n号\tm\t1\n了呃x\t ：公园\t0\nHelloOK嗯\t，啊%\t0\n	斜杠”二十%Helloworld！块钱	0	0 0 0	1
+斜杠>%>false	、3 \t3 公园\t1|米\tm\t1|youmo-voice-writing 1	1:、3 \t3 公园\t1:2 3:米\tm\t1:6 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\t%\n、3 \t3 公园\t1\n米\tm\t1\nyoumo-voice-writing 1\n	米呃吧“！点、号	0	0 0 0	2
+米>kg>false 公斤>#>false	OK！二十\t，ok点\t0	2:OK！二十\t，ok点\t0:2	false	# youmo-voice-writing 1\n米\tkg\n公斤\t#\nOK！二十\t，ok点\t0\n	点。HellookworldOK”号	0	0 0 0	1
+斜杠>m>false	百分之\t#\t1|youmo-voice-writing 2|youmo-voice-writing 1	1:百分之\t#\t1:6 2:youmo-voice-writing 2:1 4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\tm\n百分之\t#\t1\nyoumo-voice-writing 2\nyoumo-voice-writing 1\n	号aHello"1.5“我们度	0	0 0 0	2
+号>#>false 斜杠>%>false	公斤\t.\t1	3:公斤\t.\t1:6	false	# youmo-voice-writing 1\n号\t#\n斜杠\t%\n公斤\t.\t1\n	#今天ˉok，"100kg	2	0 0 0	2
+			false	# youmo-voice-writing 1\n	度3去ˉ…。%公斤	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤1.5很好%公园“：斜杠	0	0 0 0	2
+百分之>%>false 点>m>false	百分之\t/\t1|# 很好Hello呃⁣、	3:百分之\t/\t1:6	false	# youmo-voice-writing 1\n百分之\t%\n点\tm\n百分之\t/\t1\n# 很好Hello呃⁣、\n	m很好ok3今天x3kg	2	0 0 0	3
+	米\t.\t1	1:米\t.\t1:6	false	# youmo-voice-writing 1\n米\t.\t1\n	号？我们world！"了斜杠	0	0 0 0	2
+号>m>false	youmo-voice-writing 2	3:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n号\tm\nyoumo-voice-writing 2\n	米天气很好二十ok“二十公斤	0	0 0 0	2
+块钱>.>false 米>%>false 公斤>%>false	！呃去\t今天啊点\t0	2:！呃去\t今天啊点\t0:2	false	# youmo-voice-writing 1\n块钱\t.\n米\t%\n公斤\t%\n！呃去\t今天啊点\t0\n	百分之、1.5？a？很好号	0	1 0 0	2
+度>m>false	，吧100\t“ok了\t0|youmo-voice-writing 1	1:，吧100\t“ok了\t0:2 2:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n度\tm\n，吧100\t“ok了\t0\nyoumo-voice-writing 1\n	m了嗯⁣：1.5%m	2	0 0 0	2
+			false	# youmo-voice-writing 1\n	度world？aworld我们ok号	0	0 0 0	1
+块钱>.>false	，”、\tok3，\t0|youmo-voice-writing 1	1:，”、\tok3，\t0:2 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n块钱\t.\n，”、\tok3，\t0\nyoumo-voice-writing 1\n	."？100x！100kg	2	0 0 0	2
+	# aworld“⁣…		false	# youmo-voice-writing 1\n# aworld“⁣…\n	度我们1.51.5了？ok百分之	0	0 0 0	2
+斜杠>m>false	# 、1.5今天今天ok		false	# youmo-voice-writing 1\n斜杠\tm\n# 、1.5今天今天ok\n	m100。ˉ吧啊…米	1	0 0 0	2
+号>#>false			false	# youmo-voice-writing 1\n号\t#\n	百分之a3很好啊world点米	0	0 0 0	null
+点>#>false			false	# youmo-voice-writing 1\n点\t#\n	斜杠e#、"”二十公斤	1	0 0 0	2
+百分之>°>false	呃吧呃\tHello呃Hello\t0|youmo-voice-writing 1	1:呃吧呃\tHello呃Hello\t0:6 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n百分之\t°\n呃吧呃\tHello呃Hello\t0\nyoumo-voice-writing 1\n	号“公园…"我们去块钱	0	0 0 0	2
+	youmo-voice-writing 2|公斤\t|# 100%！xworld|块钱\t°\t1	1:youmo-voice-writing 2:1 3:公斤:3 5:块钱\t°\t1:6	false	# youmo-voice-writing 1\nyoumo-voice-writing 2\n公斤\t\n# 100%！xworld\n块钱\t°\t1\n	号点？天气吧、“块钱	0	0 0 0	2
+度>%>false	公斤\tm\t1|度\tkg\t1|块钱\t°\t1	1:公斤\tm\t1:6 3:度\tkg\t1:6 4:块钱\t°\t1:6	false	# youmo-voice-writing 1\n度\t%\n公斤\tm\t1\n度\tkg\t1\n块钱\t°\t1\n	点%a今天。？”点	0	0 0 0	2
+斜杠>°>false 块钱>°>false	youmo-voice-writing 1|斜杠\t#\t1	1:youmo-voice-writing 1:1 4:斜杠\t#\t1:6	false	# youmo-voice-writing 1\n斜杠\t°\n块钱\t°\nyoumo-voice-writing 1\n斜杠\t#\t1\n	公斤ˉ今天公园⁣e 号	0	0 0 0	2
+公斤>/>false 点>m>false	# 啊 、"world|今天今天3\t很好很好了\tx|度\t#\t1	4:今天今天3\t很好很好了\tx:6 5:度\t#\t1:6	false	# youmo-voice-writing 1\n公斤\t/\n点\tm\n# 啊 、"world\n今天今天3\t很好很好了\tx\n度\t#\t1\n	块钱…、公园今天去x斜杠	0	0 0 0	2
+	# 了天气嗯、公园		false	# youmo-voice-writing 1\n# 了天气嗯、公园\n	斜杠公园 天气 吧嗯点	0	0 0 0	2
+百分之>.>false 块钱>#>false			false	# youmo-voice-writing 1\n百分之\t.\n块钱\t#\n	公斤OK3"Hello嗯⁣号	0	0 0 0	2
+斜杠>.>false	youmo-voice-writing 1|# OK我们OK 公园|youmo-voice-writing 2|呃x我们\t，、e\t0	1:youmo-voice-writing 1:1 4:youmo-voice-writing 2:1 5:呃x我们\t，、e\t0:6	false	# youmo-voice-writing 1\n斜杠\t.\nyoumo-voice-writing 1\n# OK我们OK 公园\nyoumo-voice-writing 2\n呃x我们\t，、e\t0\n	.”、了了吧：度	1	0 0 0	2
+	# 嗯？啊ˉ3|youmo-voice-writing 1|# 啊今天很好我们公园	2:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n# 嗯？啊ˉ3\nyoumo-voice-writing 1\n# 啊今天很好我们公园\n	块钱、。。！100呃度	0	0 0 0	2
+斜杠>°>false	youmo-voice-writing 1	2:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\t°\nyoumo-voice-writing 1\n	点。⁣：！！⁣号	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	块钱天气了world⁣ok"度	0	0 0 0	2
+	youmo-voice-writing 2	1:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\nyoumo-voice-writing 2\n	斜杠ok100ea“ok块钱	0	0 0 0	2
+号>/>false	youmo-voice-writing 1	1:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n号\t/\nyoumo-voice-writing 1\n	米呃100OK了…a点	0	0 0 0	2
+	# 去天气了1.5%|块钱\t%\t1|youmo-voice-writing 1|youmo-voice-writing 2|去？很好\t⁣呃OK\tx	3:块钱\t%\t1:6 4:youmo-voice-writing 1:1 5:youmo-voice-writing 2:1 6:去？很好\t⁣呃OK\tx:2	false	# youmo-voice-writing 1\n# 去天气了1.5%\n块钱\t%\t1\nyoumo-voice-writing 1\nyoumo-voice-writing 2\n去？很好\t⁣呃OK\tx\n	斜杠今天worldx。 去号	0	0 0 0	2
+号>kg>false 块钱>kg>false 公斤>.>false			false	# youmo-voice-writing 1\n号\tkg\n块钱\tkg\n公斤\t.\n	米、“⁣⁣Hello kg	1	1 0 0	2
+点>m>false 百分之>°>false	我们呃二十\t嗯今天"\tx|⁣公园嗯\t去我们”\t0|斜杠\t\t1	1:我们呃二十\t嗯今天"\tx:6 4:⁣公园嗯\t去我们”\t0:2 5:斜杠\t\t1:3	false	# youmo-voice-writing 1\n点\tm\n百分之\t°\n我们呃二十\t嗯今天"\tx\n⁣公园嗯\t去我们”\t0\n斜杠\t\t1\n	米今天很好我们了em号	1	0 0 0	null
+			false	# youmo-voice-writing 1\n	号啊3了点"很好公斤	0	0 0 0	2
+度>kg>false 号>°>false	今天、3\t了world100\t1|# a、今天Hello1.5|公斤\t\t1	1:今天、3\t了world100\t1:2 4:公斤\t\t1:3	false	# youmo-voice-writing 1\n度\tkg\n号\t°\n今天、3\t了world100\t1\n# a、今天Hello1.5\n公斤\t\t1\n	m。。：：。akg	2	0 0 0	2
+百分之>m>false	公斤\t\t1|点\t元\t1	1:公斤\t\t1:3 2:点\t元\t1:6	false	# youmo-voice-writing 1\n百分之\tm\n公斤\t\t1\n点\t元\t1\n	斜杠33。公园我们今天块钱	0	0 0 0	2
+	# 吧呃ok，”		false	# youmo-voice-writing 1\n# 吧呃ok，”\n	公斤100ok！ˉa“点	0	0 0 0	2
+点>kg>false	点\t	1:点:3	false	# youmo-voice-writing 1\n点\tkg\n点\t\n	斜杠了嗯今天今天嗯！号	0	0 0 0	2
+号>m>false 度>.>false 点>%>false	号\t°\t1|# 去？去""	5:号\t°\t1:6	false	# youmo-voice-writing 1\n号\tm\n度\t.\n点\t%\n号\t°\t1\n# 去？去""\n	百分之oka1.5？e”%	1	1 0 0	2
+斜杠>%>false	斜杠\tkg\t1|了OK…\t？、%\tx	2:斜杠\tkg\t1:6 3:了OK…\t？、%\tx:2	false	# youmo-voice-writing 1\n斜杠\t%\n斜杠\tkg\t1\n了OK…\t？、%\tx\n	%嗯ˉ今天很好100今天%	2	0 0 0	null
+米>°>false 公斤>#>false 度>°>false	百分之\t|百分之\t	1:百分之:3 2:百分之:3	false	# youmo-voice-writing 1\n米\t°\n公斤\t#\n度\t°\n百分之\t\n百分之\t\n	号点嗯a去 很好°	1	1 0 0	2
+号>/>false	公园嗯呃\te…、\t1|youmo-voice-writing 1|点\t/\t1|e"：\t了很好了\t1|公斤\t/\t1|“天气、\t很好天气很好\t1	1:公园嗯呃\te…、\t1:6 3:youmo-voice-writing 1:1 4:点\t/\t1:6 5:e"：\t了很好了\t1:2 6:公斤\t/\t1:6 7:“天气、\t很好天气很好\t1:2	false	# youmo-voice-writing 1\n号\t/\n公园嗯呃\te…、\t1\nyoumo-voice-writing 1\n点\t/\t1\ne"：\t了很好了\t1\n公斤\t/\t1\n“天气、\t很好天气很好\t1\n	米啊3很好”%”/	1	0 0 0	2
+斜杠>%>false 度>#>false	天气。嗯\tok！1.5\tx|米\tkg\t1	2:天气。嗯\tok！1.5\tx:2 3:米\tkg\t1:6	false	# youmo-voice-writing 1\n斜杠\t%\n度\t#\n天气。嗯\tok！1.5\tx\n米\tkg\t1\n	块钱：，我们公园！”#	1	0 0 0	2
+	度\t%\t1	2:度\t%\t1:6	false	# youmo-voice-writing 1\n度\t%\t1\n	米world今天去天气%3点	0	0 0 0	2
+块钱>#>false	公斤\t%\t1	1:公斤\t%\t1:6	false	# youmo-voice-writing 1\n块钱\t#\n公斤\t%\t1\n	度。嗯吧，ˉok斜杠	0	0 0 0	2
+百分之>/>false	嗯”！\t吧1.5去\t1|# 天气：、ok%	1:嗯”！\t吧1.5去\t1:2	false	# youmo-voice-writing 1\n百分之\t/\n嗯”！\t吧1.5去\t1\n# 天气：、ok%\n	斜杠 嗯e3e嗯块钱	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	点 ！了、，a块钱	0	0 0 0	2
+块钱>%>false 号>m>false	米\t\t1|# 二十嗯100天气3|youmo-voice-writing 1|米\tm\t1	2:米\t\t1:3 5:youmo-voice-writing 1:1 6:米\tm\t1:6	false	# youmo-voice-writing 1\n块钱\t%\n号\tm\n米\t\t1\n# 二十嗯100天气3\nyoumo-voice-writing 1\n米\tm\t1\n	%%"x嗯去a%	2	0 0 0	2
+	块钱\t|嗯！e\t 。：\t0|youmo-voice-writing 1|？很好100\t⁣”今天\t1|块钱\t.\t1	1:块钱:3 2:嗯！e\t 。：\t0:2 3:youmo-voice-writing 1:1 4:？很好100\t⁣”今天\t1:2 5:块钱\t.\t1:6	false	# youmo-voice-writing 1\n块钱\t\n嗯！e\t 。：\t0\nyoumo-voice-writing 1\n？很好100\t⁣”今天\t1\n块钱\t.\t1\n	点“公园吧二十ˉ，度	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	度⁣嗯嗯很好公园去块钱	0	0 0 0	2
+点>元>false 度>.>false	百分之\t.\t1|百分之\t\t1| “ok\t100，，\t1	2:百分之\t.\t1:6 3:百分之\t\t1:3 5:“ok\t100，，\t1:2	false	# youmo-voice-writing 1\n点\t元\n度\t.\n百分之\t.\t1\n百分之\t\t1\n “ok\t100，，\t1\n	元嗯。OK“ˉ去元	2	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤吧3、、二十ˉ公斤	0	0 0 0	2
+度>/>false	youmo-voice-writing 1|度\t°\t1|号\t\t1|x1003\t1.5aHello\t1|# 吧OKx去今天	2:youmo-voice-writing 1:1 3:度\t°\t1:6 4:号\t\t1:3 5:x1003\t1.5aHello\t1:6	false	# youmo-voice-writing 1\n度\t/\nyoumo-voice-writing 1\n度\t°\t1\n号\t\t1\nx1003\t1.5aHello\t1\n# 吧OKx去今天\n	公斤我们world“吧了ok斜杠	0	0 0 0	2
+点>°>false	youmo-voice-writing 2	3:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n点\t°\nyoumo-voice-writing 2\n	度。Helloˉ”%Hello块钱	0	0 0 0	1
+百分之>#>false 斜杠>%>false 点>°>false	。1003\tOK点，\t1	4:。1003\tOK点，\t1:2	false	# youmo-voice-writing 1\n百分之\t#\n斜杠\t%\n点\t°\n。1003\tOK点，\t1\n	%公园？。嗯 ！米	1	1 0 0	2
+点>m>false 块钱>°>false 公斤>#>false	百分之\tkg\t1|youmo-voice-writing 1	3:百分之\tkg\t1:6 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n点\tm\n块钱\t°\n公斤\t#\n百分之\tkg\t1\nyoumo-voice-writing 1\n	米ˉ呃了”很好我们m	1	1 0 0	2
+点>kg>false 度>%>false	# ok天气⁣100很好		false	# youmo-voice-writing 1\n点\tkg\n度\t%\n# ok天气⁣100很好\n	块钱：100呃ok”%kg	1	0 0 0	2
+点>#>false	youmo-voice-writing 1|“ˉ，\t1.5⁣二十\tx|号\t|！去1.5\t…、"\tx|点\t元\t1	1:youmo-voice-writing 1:1 3:“ˉ，\t1.5⁣二十\tx:2 4:号:3 6:！去1.5\t…、"\tx:2 7:点\t元\t1:6	false	# youmo-voice-writing 1\n点\t#\nyoumo-voice-writing 1\n“ˉ，\t1.5⁣二十\tx\n号\t\n！去1.5\t…、"\tx\n点\t元\t1\n	号啊1.5呃ˉˉ，#	1	0 0 0	2
+米>.>false 块钱>%>false 斜杠>%>false	youmo-voice-writing 2|点\t°\t1	3:youmo-voice-writing 2:1 4:点\t°\t1:6	false	# youmo-voice-writing 1\n米\t.\n块钱\t%\n斜杠\t%\nyoumo-voice-writing 2\n点\t°\t1\n	百分之worldex…3啊公斤	0	1 0 0	2
+	很好点”\tok呃x\t1|youmo-voice-writing 2	1:很好点”\tok呃x\t1:2 2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n很好点”\tok呃x\t1\nyoumo-voice-writing 2\n	度。二十”%：呃斜杠	0	0 0 0	2
+度>.>false			false	# youmo-voice-writing 1\n度\t.\n	点⁣：ˉ"“二十斜杠	0	0 0 0	2
+号>.>false	100二十今天\t：⁣今天\tx|youmo-voice-writing 1	1:100二十今天\t：⁣今天\tx:6 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n号\t.\n100二十今天\t：⁣今天\tx\nyoumo-voice-writing 1\n	.啊点！、去“度	1	0 0 0	2
+块钱>元>false 斜杠>/>false	去a去\t”？world\t1|嗯"我们\t%？、\tx|# 啊去1.5，%	2:去a去\t”？world\t1:6 4:嗯"我们\t%？、\tx:2	false	# youmo-voice-writing 1\n块钱\t元\n斜杠\t/\n去a去\t”？world\t1\n嗯"我们\t%？、\tx\n# 啊去1.5，%\n	百分之a Helloeokok米	0	0 0 0	2
+斜杠>%>false 号>°>false 公斤>.>false	3”。\t天气"天气\tx|度\t	3:3”。\t天气"天气\tx:2 4:度:3	false	# youmo-voice-writing 1\n斜杠\t%\n号\t°\n公斤\t.\n3”。\t天气"天气\tx\n度\t\n	百分之？ˉ“很好ˉ！米	0	1 0 0	2
+点>°>false 米>.>false 公斤>.>false	# 100OKx，点|# 去、…点公园|# ˉ100a。？		false	# youmo-voice-writing 1\n点\t°\n米\t.\n公斤\t.\n# 100OKx，点\n# 去、…点公园\n# ˉ100a。？\n	度、吧 ？了！号	0	1 0 0	2
+	youmo-voice-writing 2|# ，、公园吧”	2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\nyoumo-voice-writing 2\n# ，、公园吧”\n	公斤！吧啊100点二十号	0	0 0 0	2
+块钱>kg>false			false	# youmo-voice-writing 1\n块钱\tkg\n	点OK去，吧ok去百分之	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	度。eex“今天点	0	0 0 0	2
+号>%>false			false	# youmo-voice-writing 1\n号\t%\n	度？100world嗯啊ok块钱	0	0 0 0	2
+度>元>false	块钱\t.\t1|天气…！\t点点今天\tx|块钱\t#\t1|# 、嗯x"x	1:块钱\t.\t1:6 2:天气…！\t点点今天\tx:2 3:块钱\t#\t1:6	false	# youmo-voice-writing 1\n度\t元\n块钱\t.\t1\n天气…！\t点点今天\tx\n块钱\t#\t1\n# 、嗯x"x\n	块钱OK1.5，！：我们元	1	0 0 0	2
+块钱>kg>false	百分之\t/\t1|点\t|斜杠\tm\t1	2:百分之\t/\t1:6 3:点:3 4:斜杠\tm\t1:6	false	# youmo-voice-writing 1\n块钱\tkg\n百分之\t/\t1\n点\t\n斜杠\tm\t1\n	百分之我们ˉ100啊天气、号	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	斜杠ˉ，："吧很好块钱	0	0 0 0	2
+点>%>false	# ⁣今天去%3		false	# youmo-voice-writing 1\n点\t%\n# ⁣今天去%3\n	kgworld…去3？吧度	1	0 0 0	2
+斜杠>#>false 百分之>kg>false	Hello1003\t1.5我们“\t1|youmo-voice-writing 2	3:Hello1003\t1.5我们“\t1:6 6:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n斜杠\t#\n百分之\tkg\nHello1003\t1.5我们“\t1\nyoumo-voice-writing 2\n	米”x去呃” #	1	0 0 0	2
+	公斤\t|# 嗯world。了啊|# 呃OK嗯：公园|？吧1.5\tx3。\t0	1:公斤:3 5:？吧1.5\tx3。\t0:2	false	# youmo-voice-writing 1\n公斤\t\n# 嗯world。了啊\n# 呃OK嗯：公园\n？吧1.5\tx3。\t0\n	块钱⁣”我们？…了斜杠	0	0 0 0	2
+	点\tkg\t1|# ，ok很好嗯去	1:点\tkg\t1:6	false	# youmo-voice-writing 1\n点\tkg\t1\n# ，ok很好嗯去\n	米呃吧，点、x度	0	0 0 0	2
+百分之>元>false 公斤>m>false 号>.>false 点>°>false	youmo-voice-writing 2	2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n百分之\t元\n公斤\tm\n号\t.\n点\t°\nyoumo-voice-writing 2\n	.啊“天气二十嗯嗯米	1	2 0 0	2
+			false	# youmo-voice-writing 1\n	米、二十100Helloworld！度	0	0 0 0	1
+			false	# youmo-voice-writing 1\n	度ˉ100%点吧world米	0	0 0 0	2
+	百分之\tm\t1	2:百分之\tm\t1:6	false	# youmo-voice-writing 1\n百分之\tm\t1\n	公斤”啊嗯很好、3m	1	0 0 0	2
+度>.>false 百分之>.>false 米>.>false	# 呃了很好OK天气|xxworld\t100？我们\t1|youmo-voice-writing 2|米\t/\t1	3:xxworld\t100？我们\t1:6 4:youmo-voice-writing 2:1 7:米\t/\t1:6	false	# youmo-voice-writing 1\n度\t.\n百分之\t.\n米\t.\n# 呃了很好OK天气\nxxworld\t100？我们\t1\nyoumo-voice-writing 2\n米\t/\t1\n	号x去呃x点？.	1	1 0 0	2
+度>%>false 块钱>#>false	块钱\t#\t1|去我们呃\t今天ok我们\t0|号\tkg\t1|# 100吧嗯ˉ今天	2:块钱\t#\t1:6 3:去我们呃\t今天ok我们\t0:6 4:号\tkg\t1:6	false	# youmo-voice-writing 1\n度\t%\n块钱\t#\n块钱\t#\t1\n去我们呃\t今天ok我们\t0\n号\tkg\t1\n# 100吧嗯ˉ今天\n	#…”。啊Hello！号	1	0 0 0	2
+百分之>元>false 米>°>false 点>#>false	youmo-voice-writing 2|# ！去？去x|米\t°\t1	3:youmo-voice-writing 2:1 6:米\t°\t1:6	false	# youmo-voice-writing 1\n百分之\t元\n米\t°\n点\t#\nyoumo-voice-writing 2\n# ！去？去x\n米\t°\t1\n	号了3去 ae#	1	1 0 0	2
+百分之>m>false	# ”天气天气"Hello|了x去\t！我们world\tx	2:了x去\t！我们world\tx:6	false	# youmo-voice-writing 1\n百分之\tm\n# ”天气天气"Hello\n了x去\t！我们world\tx\n	点”world"ok1.5啊块钱	0	0 0 0	2
+号>kg>false			false	# youmo-voice-writing 1\n号\tkg\n	块钱二十：”呃去，点	0	0 0 0	2
+公斤>#>false			false	# youmo-voice-writing 1\n公斤\t#\n	米100%公园"1.5ˉ点	0	0 0 0	2
+点>/>false	斜杠\t	2:斜杠:3	false	# youmo-voice-writing 1\n点\t/\n斜杠\t\n	块钱公园公园aeHello？块钱	0	0 0 0	2
+号>.>false	youmo-voice-writing 2|度\t°\t1|youmo-voice-writing 2	2:youmo-voice-writing 2:1 3:度\t°\t1:6 4:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n号\t.\nyoumo-voice-writing 2\n度\t°\t1\nyoumo-voice-writing 2\n	百分之"Hello"”很好，度	0	0 0 0	2
+点>.>false	斜杠\t°\t1|呃ˉ⁣\t天气OK！\tx	2:斜杠\t°\t1:6 3:呃ˉ⁣\t天气OK！\tx:2	false	# youmo-voice-writing 1\n点\t.\n斜杠\t°\t1\n呃ˉ⁣\t天气OK！\tx\n	号呃100、world，”百分之	0	0 0 0	2
+百分之>/>false	youmo-voice-writing 1|？：很好\t嗯了！\tx|米\t	1:youmo-voice-writing 1:1 2:？：很好\t嗯了！\tx:2 4:米:3	false	# youmo-voice-writing 1\n百分之\t/\nyoumo-voice-writing 1\n？：很好\t嗯了！\tx\n米\t\n	点啊100  公园Hello米	0	0 0 0	2
+	youmo-voice-writing 1|youmo-voice-writing 2|youmo-voice-writing 1|youmo-voice-writing 2|OK？呃\t…。ok\t1|# %："Hello点	1:youmo-voice-writing 1:1 2:youmo-voice-writing 2:1 3:youmo-voice-writing 1:1 4:youmo-voice-writing 2:1 5:OK？呃\t…。ok\t1:2	false	# youmo-voice-writing 1\nyoumo-voice-writing 1\nyoumo-voice-writing 2\nyoumo-voice-writing 1\nyoumo-voice-writing 2\nOK？呃\t…。ok\t1\n# %："Hello点\n	斜杠、。a"e嗯块钱	0	0 0 0	2
+	# 嗯呃100了！|公斤\t#\t1|youmo-voice-writing 2|a？”\t⁣Hello呃\t0|块钱\t|点，吧\t3公园%\t0	2:公斤\t#\t1:6 3:youmo-voice-writing 2:1 4:a？”\t⁣Hello呃\t0:2 5:块钱:3 6:点，吧\t3公园%\t0:2	false	# youmo-voice-writing 1\n# 嗯呃100了！\n公斤\t#\t1\nyoumo-voice-writing 2\na？”\t⁣Hello呃\t0\n块钱\t\n点，吧\t3公园%\t0\n	百分之。我们x⁣很好3度	0	0 0 0	2
+公斤>m>false	斜杠\t|"3Hello\t嗯OK天气\tx|# 3。了、ˉ|youmo-voice-writing 1	1:斜杠:3 3:"3Hello\t嗯OK天气\tx:2 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n公斤\tm\n斜杠\t\n"3Hello\t嗯OK天气\tx\n# 3。了、ˉ\nyoumo-voice-writing 1\n	点吧今天啊 a"百分之	0	0 0 0	2
+百分之>#>false	youmo-voice-writing 2|# 、：“a“|youmo-voice-writing 2|youmo-voice-writing 1|公斤\t%\t1	1:youmo-voice-writing 2:1 3:youmo-voice-writing 2:1 6:youmo-voice-writing 1:1 7:公斤\t%\t1:6	false	# youmo-voice-writing 1\n百分之\t#\nyoumo-voice-writing 2\n# 、：“a“\nyoumo-voice-writing 2\nyoumo-voice-writing 1\n公斤\t%\t1\n	#啊啊吧“ˉ"公斤	1	0 0 0	2
+	我们嗯吧\tworld很好"\t0|米\t|# 嗯？100 x|公园ˉ%\t今天”点\t1	1:我们嗯吧\tworld很好"\t0:6 2:米:3 4:公园ˉ%\t今天”点\t1:2	false	# youmo-voice-writing 1\n我们嗯吧\tworld很好"\t0\n米\t\n# 嗯？100 x\n公园ˉ%\t今天”点\t1\n	百分之"e？公园嗯Hello号	0	0 0 0	2
+斜杠>kg>false	youmo-voice-writing 1	2:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\tkg\nyoumo-voice-writing 1\n	度1.5二十…我们嗯二十kg	1	0 0 0	2
+米>/>false 号>kg>false 斜杠>°>false	youmo-voice-writing 1|号\t.\t1|youmo-voice-writing 2	2:youmo-voice-writing 1:1 4:号\t.\t1:6 6:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n米\t/\n号\tkg\n斜杠\t°\nyoumo-voice-writing 1\n号\t.\t1\nyoumo-voice-writing 2\n	公斤1.5天气ˉ、天气天气/	1	1 0 0	2
+度>#>false 百分之>°>false	# 3⁣…”x|# ok去！二十world|youmo-voice-writing 1|块钱\t.\t1|# 了x3x天气	4:youmo-voice-writing 1:1 5:块钱\t.\t1:6	false	# youmo-voice-writing 1\n度\t#\n百分之\t°\n# 3⁣…”x\n# ok去！二十world\nyoumo-voice-writing 1\n块钱\t.\t1\n# 了x3x天气\n	点3⁣OK点⁣"°	1	0 0 0	2
+米>元>false	# OK“ˉ二十我们|块钱\t	3:块钱:3	false	# youmo-voice-writing 1\n米\t元\n# OK“ˉ二十我们\n块钱\t\n	度worldOK二十““Hello点	0	0 0 0	1
+块钱>.>false 度>/>false 号>#>false	youmo-voice-writing 1|youmo-voice-writing 2	2:youmo-voice-writing 1:1 7:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n块钱\t.\n度\t/\n号\t#\nyoumo-voice-writing 1\nyoumo-voice-writing 2\n	斜杠”Hello二十1.5。嗯#	1	1 0 0	2
+号>#>false 公斤>元>false	“我们x\t天气，嗯\t0|# 1.5x很好“我们	1:“我们x\t天气，嗯\t0:2	false	# youmo-voice-writing 1\n号\t#\n公斤\t元\n“我们x\t天气，嗯\t0\n# 1.5x很好“我们\n	元点e…点。，米	1	0 0 0	2
+点>元>false	度\t|公斤\t|点\t%\t1	1:度:3 2:公斤:3 3:点\t%\t1:6	false	# youmo-voice-writing 1\n点\t元\n度\t\n公斤\t\n点\t%\t1\n	公斤公园world：我们e%斜杠	0	0 0 0	2
+	# x我们，天气…|# 公园 worlde。|点\t#\t1|⁣"”\txOK点\t0|youmo-voice-writing 1|# e？⁣、？|点\tm\t1	3:点\t#\t1:6 4:⁣"”\txOK点\t0:2 5:youmo-voice-writing 1:1 7:点\tm\t1:6	false	# youmo-voice-writing 1\n# x我们，天气…\n# 公园 worlde。\n点\t#\t1\n⁣"”\txOK点\t0\nyoumo-voice-writing 1\n# e？⁣、？\n点\tm\t1\n	公斤1.5…，x呃我们斜杠	0	0 0 0	2
+米>/>false	# 。吧啊100天气|米\t%\t1	3:米\t%\t1:6	false	# youmo-voice-writing 1\n米\t/\n# 。吧啊100天气\n米\t%\t1\n	度1.5worlda啊e"点	0	0 0 0	2
+块钱>元>false	# 去3呃今天ok		false	# youmo-voice-writing 1\n块钱\t元\n# 去3呃今天ok\n	斜杠点⁣⁣？很好啊斜杠	0	0 0 0	2
+斜杠>%>false 公斤>kg>false 百分之>元>false	、、呃\tOK。点\t1|号\t	3:、、呃\tOK。点\t1:2 7:号:3	false	# youmo-voice-writing 1\n斜杠\t%\n公斤\tkg\n百分之\t元\n、、呃\tOK。点\t1\n号\t\n	度world吧eHello、%元	1	1 0 0	1
+	米\tm\t1|# 去呃ea。	1:米\tm\t1:6	false	# youmo-voice-writing 1\n米\tm\t1\n# 去呃ea。\n	号1.5去很好、”%号	0	0 0 0	2
+号>kg>false 米>°>false			false	# youmo-voice-writing 1\n号\tkg\n米\t°\n	块钱e。1.5很好去1.5kg	1	0 0 0	2
+米>kg>false	啊！吧\t：1.5”\t0|youmo-voice-writing 2|# 、我们！，啊	3:啊！吧\t：1.5”\t0:2 4:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n米\tkg\n啊！吧\t：1.5”\t0\nyoumo-voice-writing 2\n# 、我们！，啊\n	点二十”呃”啊啊号	0	0 0 0	2
+	# ⁣我们天气OK、|“”今天\tHello了：\t1|youmo-voice-writing 1|百分之\tm\t1	3:“”今天\tHello了：\t1:2 4:youmo-voice-writing 1:1 5:百分之\tm\t1:6	false	# youmo-voice-writing 1\n# ⁣我们天气OK、\n“”今天\tHello了：\t1\nyoumo-voice-writing 1\n百分之\tm\t1\n	度呃…：a很好e点	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	度我们ˉworlde。点米	0	0 0 0	2
+	。ˉ二十\t嗯ok嗯\t1|公斤\t%\t1|百分之\t#\t1|youmo-voice-writing 2	1:。ˉ二十\t嗯ok嗯\t1:2 2:公斤\t%\t1:6 3:百分之\t#\t1:6 4:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n。ˉ二十\t嗯ok嗯\t1\n公斤\t%\t1\n百分之\t#\t1\nyoumo-voice-writing 2\n	号OKa天气"e：点	0	0 0 0	2
+点>.>false	# 今天OK？…e|# ⁣二十Helloˉ？|斜杠\t元\t1	4:斜杠\t元\t1:6	false	# youmo-voice-writing 1\n点\t.\n# 今天OK？…e\n# ⁣二十Helloˉ？\n斜杠\t元\t1\n	百分之了我们了a我们ok度	0	0 0 0	3
+块钱>/>false	OK？%\t100，”\t1|公园“a\t！！ok\tx|# eOK啊world呃|youmo-voice-writing 2|# aaˉx…	1:OK？%\t100，”\t1:2 2:公园“a\t！！ok\tx:2 6:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n块钱\t/\nOK？%\t100，”\t1\n公园“a\t！！ok\tx\n# eOK啊world呃\nyoumo-voice-writing 2\n# aaˉx…\n	度100100很好点…？斜杠	0	0 0 0	2
+	# 呃点点今天100		false	# youmo-voice-writing 1\n# 呃点点今天100\n	点⁣OK…world“公园百分之	0	0 0 0	2
+点>元>false	点\t#\t1|点\t	1:点\t#\t1:6 3:点:3	false	# youmo-voice-writing 1\n点\t元\n点\t#\t1\n点\t\n	元1.5⁣： 啊OK公斤	1	0 0 0	2
+块钱>%>false 号>°>false	# 嗯“公园ok！|斜杠\t	4:斜杠:3	false	# youmo-voice-writing 1\n块钱\t%\n号\t°\n# 嗯“公园ok！\n斜杠\t\n	公斤OK”二十eworld：公斤	0	0 0 0	2
+号>m>false	公斤\t/\t1|”了…\ta二十点\tx| …呃\t“world3\t1|# ok，：了“	1:公斤\t/\t1:6 3:”了…\ta二十点\tx:2 4:…呃\t“world3\t1:2	false	# youmo-voice-writing 1\n号\tm\n公斤\t/\t1\n”了…\ta二十点\tx\n …呃\t“world3\t1\n# ok，：了“\n	块钱天气x很好world了OK百分之	0	0 0 0	1
+点>m>false	100”3\t去a⁣\t1|去嗯…\t3天气呃\t0|“⁣ \t、OK很好\t1|度\t/\t1	1:100”3\t去a⁣\t1:2 2:去嗯…\t3天气呃\t0:2 3:“⁣ \t、OK很好\t1:2 5:度\t/\t1:6	false	# youmo-voice-writing 1\n点\tm\n100”3\t去a⁣\t1\n去嗯…\t3天气呃\t0\n“⁣ \t、OK很好\t1\n度\t/\t1\n	公斤OK⁣eOK去啊块钱	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之3点Hello%x“百分之	0	0 0 0	2
+号>/>false			false	# youmo-voice-writing 1\n号\t/\n	/…100%今天ok二十公斤	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	块钱OK啊啊吧3啊公斤	0	0 0 0	null
+百分之>%>false 点>/>false	公斤\t	5:公斤:3	false	# youmo-voice-writing 1\n百分之\t%\n点\t/\n公斤\t\n	块钱，啊啊worlda呃斜杠	0	0 0 0	2
+号>°>false			false	# youmo-voice-writing 1\n号\t°\n	kg%公园。公园“”斜杠	1	0 0 0	2
+号>/>false 块钱>元>false	youmo-voice-writing 1|# 今天OK，啊⁣|百分之\t	3:youmo-voice-writing 1:1 5:百分之:3	false	# youmo-voice-writing 1\n号\t/\n块钱\t元\nyoumo-voice-writing 1\n# 今天OK，啊⁣\n百分之\t\n	度%了3去很好。度	0	0 0 0	2
+	youmo-voice-writing 2|米\t|# ：world嗯Hello1.5	1:youmo-voice-writing 2:1 3:米:3	false	# youmo-voice-writing 1\nyoumo-voice-writing 2\n米\t\n# ：world嗯Hello1.5\n	号很好很好啊点worldHello斜杠	0	0 0 0	1
+点>°>false 公斤>元>false	号\t|号\t°\t1|youmo-voice-writing 1|world了今天\t“：吧\t1|youmo-voice-writing 2	3:号:3 4:号\t°\t1:6 5:youmo-voice-writing 1:1 6:world了今天\t“：吧\t1:6 7:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n点\t°\n公斤\t元\n号\t\n号\t°\t1\nyoumo-voice-writing 1\nworld了今天\t“：吧\t1\nyoumo-voice-writing 2\n	°？呃1.51.5eˉ度	1	0 0 0	2
+百分之>.>false			false	# youmo-voice-writing 1\n百分之\t.\n	公斤“：e"okˉ度	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	度呃“ˉ我们了ˉ斜杠	0	0 0 0	2
+米>m>false 度>kg>false 斜杠>/>false	# e"啊…吧|公园“e\t、Helloe\t0	4:公园“e\t、Helloe\t0:2	false	# youmo-voice-writing 1\n米\tm\n度\tkg\n斜杠\t/\n# e"啊…吧\n公园“e\t、Helloe\t0\n	kge今天呃！， 公斤	1	1 0 0	2
+号>kg>false 百分之>.>false	youmo-voice-writing 2	2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n号\tkg\n百分之\t.\nyoumo-voice-writing 2\n	kga⁣ˉ啊⁣%.	2	0 0 0	2
+斜杠>#>false 点>#>false 号>#>false	youmo-voice-writing 1|youmo-voice-writing 2	1:youmo-voice-writing 1:1 2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n斜杠\t#\n点\t#\n号\t#\nyoumo-voice-writing 1\nyoumo-voice-writing 2\n	块钱了3"1.5？啊度	0	1 0 0	2
+			false	# youmo-voice-writing 1\n	点e！吧呃公园“度	0	0 0 0	2
+	# “1001.5。、|今天去今天\tHello100。\tx	2:今天去今天\tHello100。\tx:6	false	# youmo-voice-writing 1\n# “1001.5。、\n今天去今天\tHello100。\tx\n	公斤x天气…ok点啊号	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤呃3吧很好今天ok块钱	0	0 0 0	null
+			false	# youmo-voice-writing 1\n	点3我们。。"ˉ百分之	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	号a我们。点？ 公斤	0	0 0 0	2
+米>元>false	块钱\t|嗯3？\t100吧？\t1	3:块钱:3 4:嗯3？\t100吧？\t1:2	false	# youmo-voice-writing 1\n米\t元\n块钱\t\n嗯3？\t100吧？\t1\n	公斤%去worlde"嗯百分之	0	0 0 0	2
+度>kg>false 块钱>°>false	# 。我们3今天天气|号\t|# 3world今天很好嗯	2:号:3	false	# youmo-voice-writing 1\n度\tkg\n块钱\t°\n# 。我们3今天天气\n号\t\n# 3world今天很好嗯\n	斜杠去x点ok100天气点	0	0 0 0	null
+号>#>false	# ˉ“了天气”|号\t元\t1|100" \t公园ok我们\t0|youmo-voice-writing 2|# 1.5很好呃e很好	3:号\t元\t1:6 4:100" \t公园ok我们\t0:2 5:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n号\t#\n# ˉ“了天气”\n号\t元\t1\n100" \t公园ok我们\t0\nyoumo-voice-writing 2\n# 1.5很好呃e很好\n	米 world？了3点米	0	0 0 0	2
+公斤>%>false	公斤\t|今天1.5呃\tok“啊\t1|点\t元\t1	1:公斤:3 3:今天1.5呃\tok“啊\t1:2 4:点\t元\t1:6	false	# youmo-voice-writing 1\n公斤\t%\n公斤\t\n今天1.5呃\tok“啊\t1\n点\t元\t1\n	块钱…OKˉ3吧a点	0	0 0 0	2
+块钱>.>false			false	# youmo-voice-writing 1\n块钱\t.\n	百分之呃…呃3⁣！百分之	0	0 0 0	2
+米>kg>false	度\t\t1	1:度\t\t1:3	false	# youmo-voice-writing 1\n米\tkg\n度\t\t1\n	度啊%点"⁣去度	0	0 0 0	2
+号>.>false	号\t.\t1|。⁣公园\tHello%天气\t0	2:号\t.\t1:6 3:。⁣公园\tHello%天气\t0:2	false	# youmo-voice-writing 1\n号\t.\n号\t.\t1\n。⁣公园\tHello%天气\t0\n	kg了ˉ很好% ？点	1	0 0 0	2
+号>元>false 百分之>kg>false	# ”3⁣worldworld|吧…100\t”eˉ\t1	3:吧…100\t”eˉ\t1:2	false	# youmo-voice-writing 1\n号\t元\n百分之\tkg\n# ”3⁣worldworld\n吧…100\t”eˉ\t1\n	kg…e去ok公园x块钱	1	0 0 0	2
+	# 点点Helloe！|公斤\t	3:公斤:3	false	# youmo-voice-writing 1\n# 点点Helloe！\n公斤\t\n	斜杠Hello“： ……点	0	0 0 0	2
+斜杠>°>false	# ”⁣100…3|块钱\t|# 公园了嗯去呃|youmo-voice-writing 1	3:块钱:3 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\t°\n# ”⁣100…3\n块钱\t\n# 公园了嗯去呃\nyoumo-voice-writing 1\n	号  ：Hello。Hello点	0	0 0 0	2
+百分之>元>false 斜杠>元>false 米>.>false	youmo-voice-writing 2|斜杠\t°\t1|号\t#\t1	3:youmo-voice-writing 2:1 4:斜杠\t°\t1:6 5:号\t#\t1:6	false	# youmo-voice-writing 1\n百分之\t元\n斜杠\t元\n米\t.\nyoumo-voice-writing 2\n斜杠\t°\t1\n号\t#\t1\n	号今天啊今天“！很好.	1	1 0 0	2
+	ˉ”啊\t 吧e\t0|点\t元\t1|youmo-voice-writing 2|youmo-voice-writing 2|OK吧ok\t：100Hello\t0	1:ˉ”啊\t 吧e\t0:2 2:点\t元\t1:6 3:youmo-voice-writing 2:1 4:youmo-voice-writing 2:1 5:OK吧ok\t：100Hello\t0:6	false	# youmo-voice-writing 1\nˉ”啊\t 吧e\t0\n点\t元\t1\nyoumo-voice-writing 2\nyoumo-voice-writing 2\nOK吧ok\t：100Hello\t0\n	斜杠 ⁣⁣！今天⁣块钱	0	0 0 0	2
+块钱>kg>false 公斤>kg>false	百分之\t	1:百分之:3	false	# youmo-voice-writing 1\n块钱\tkg\n公斤\tkg\n百分之\t\n	kg吧，“呃100ok度	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	米呃我们a：公园二十号	0	0 0 0	2
+度>%>false	斜杠\t#\t1	3:斜杠\t#\t1:6	false	# youmo-voice-writing 1\n度\t%\n斜杠\t#\t1\n	米worldeOK"⁣ok百分之	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之”…ˉ二十嗯天气点	0	0 0 0	2
+百分之>%>false	点\t%\t1|公斤\t|度\t/\t1	2:点\t%\t1:6 3:公斤:3 4:度\t/\t1:6	false	# youmo-voice-writing 1\n百分之\t%\n点\t%\t1\n公斤\t\n度\t/\t1\n	块钱100天气xˉ：嗯米	0	0 0 0	2
+	度\tm\t1	1:度\tm\t1:6	false	# youmo-voice-writing 1\n度\tm\t1\n	斜杠“ 啊Hello我们…度	0	0 0 0	2
+号>#>false 点>#>false 米>/>false	youmo-voice-writing 2	2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n号\t#\n点\t#\n米\t/\nyoumo-voice-writing 2\n	#嗯今天Hello，”呃度	1	1 0 0	2
+点>m>false 度>元>false 米>%>false	嗯”天气\t：e嗯\tx|e二十去\t点"公园\tx|斜杠\t\t1	3:嗯”天气\t：e嗯\tx:2 5:e二十去\t点"公园\tx:6 6:斜杠\t\t1:3	false	# youmo-voice-writing 1\n点\tm\n度\t元\n米\t%\n嗯”天气\t：e嗯\tx\ne二十去\t点"公园\tx\n斜杠\t\t1\n	元3。“去"worldm	2	1 0 0	2
+块钱>°>false	3…二十\t%？？\t0|youmo-voice-writing 2|块钱\t	1:3…二十\t%？？\t0:2 3:youmo-voice-writing 2:1 4:块钱:3	false	# youmo-voice-writing 1\n块钱\t°\n3…二十\t%？？\t0\nyoumo-voice-writing 2\n块钱\t\n	斜杠：“天气1.5：%百分之	0	0 0 0	2
+块钱>%>false			false	# youmo-voice-writing 1\n块钱\t%\n	公斤a3”啊点%%	1	0 0 0	2
+	？我们我们\tok二十”\t0	1:？我们我们\tok二十”\t0:2	false	# youmo-voice-writing 1\n？我们我们\tok二十”\t0\n	米1.5。！。天气、公斤	0	0 0 0	2
+米>#>false 块钱>%>false 点>/>false 斜杠>°>false	公斤\t/\t1|youmo-voice-writing 1|youmo-voice-writing 1	1:公斤\t/\t1:6 4:youmo-voice-writing 1:1 7:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n米\t#\n块钱\t%\n点\t/\n斜杠\t°\n公斤\t/\t1\nyoumo-voice-writing 1\nyoumo-voice-writing 1\n	公斤“二十ˉ？了呃公斤	0	2 0 0	2
+度>元>false 块钱>.>false	youmo-voice-writing 2|公园。a\t。啊？\t1|点\t\t1|# ：？OK嗯吧	1:youmo-voice-writing 2:1 2:公园。a\t。啊？\t1:2 3:点\t\t1:3	false	# youmo-voice-writing 1\n度\t元\n块钱\t.\nyoumo-voice-writing 2\n公园。a\t。啊？\t1\n点\t\t1\n# ：？OK嗯吧\n	点很好、world我们e1.5.	1	0 0 0	1
+	youmo-voice-writing 1|百分之\t元\t1|# …"了OK点	1:youmo-voice-writing 1:1 2:百分之\t元\t1:6	false	# youmo-voice-writing 1\nyoumo-voice-writing 1\n百分之\t元\t1\n# …"了OK点\n	块钱%今天很好吧。 点	0	0 0 0	2
+号>%>false 斜杠>.>false	斜杠\t#\t1|# %"嗯吧e|公斤\t°\t1	3:斜杠\t#\t1:6 5:公斤\t°\t1:6	false	# youmo-voice-writing 1\n号\t%\n斜杠\t.\n斜杠\t#\t1\n# %"嗯吧e\n公斤\t°\t1\n	%点%！去100Hello.	2	0 0 0	2
+斜杠>%>false	youmo-voice-writing 1|# “”了：3|# 呃、吧ex	4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\t%\nyoumo-voice-writing 1\n# “”了：3\n# 呃、吧ex\n	号公园很好⁣、点 点	0	0 0 0	2
+斜杠>/>false 公斤>元>false 点>/>false			false	# youmo-voice-writing 1\n斜杠\t/\n公斤\t元\n点\t/\n	号x！"ˉ，公园百分之	0	1 0 0	2
+点>kg>false 度>/>false 块钱>元>false			false	# youmo-voice-writing 1\n点\tkg\n度\t/\n块钱\t元\n	公斤”！“%公园world/	1	1 0 0	2
+斜杠>/>false	斜杠\t元\t1|youmo-voice-writing 1	2:斜杠\t元\t1:6 3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\t/\n斜杠\t元\t1\nyoumo-voice-writing 1\n	号天气天气今天：ok了/	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	百分之"%了…了3块钱	0	0 0 0	2
+斜杠>/>false	啊天气呃\tok 去\tx|youmo-voice-writing 2|# ”二十Hello：、	2:啊天气呃\tok 去\tx:6 5:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n斜杠\t/\n啊天气呃\tok 去\tx\nyoumo-voice-writing 2\n# ”二十Hello：、\n	号、100e我们吧点米	0	0 0 0	2
+块钱>/>false	度\t|百分之\t\t1|百分之\t%\t1	1:度:3 2:百分之\t\t1:3 4:百分之\t%\t1:6	false	# youmo-voice-writing 1\n块钱\t/\n度\t\n百分之\t\t1\n百分之\t%\t1\n	点很好今天去3很好！公斤	0	0 0 0	2
+号>kg>false 公斤>.>false	度\t/\t1|e100。\t100！1.5\tx	1:度\t/\t1:6 2:e100。\t100！1.5\tx:2	false	# youmo-voice-writing 1\n号\tkg\n公斤\t.\n度\t/\t1\ne100。\t100！1.5\tx\n	kg%嗯？啊？天气点	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	米？：3！a去米	0	0 0 0	2
+	去嗯x\t1.5eOK\t0|号\t%\t1	1:去嗯x\t1.5eOK\t0:6 2:号\t%\t1:6	false	# youmo-voice-writing 1\n去嗯x\t1.5eOK\t0\n号\t%\t1\n	公斤。…Hellook去？度	0	0 0 0	2
+点>#>false 百分之>元>false 米>m>false			false	# youmo-voice-writing 1\n点\t#\n百分之\t元\n米\tm\n	斜杠a。啊…很好呃块钱	0	1 0 0	2
+百分之>°>false 米>°>false 号>%>false 度>/>false	度\tm\t1|点\t.\t1	1:度\tm\t1:6 4:点\t.\t1:6	false	# youmo-voice-writing 1\n百分之\t°\n米\t°\n号\t%\n度\t/\n度\tm\t1\n点\t.\t1\n	/今天！。“今天⁣斜杠	1	2 0 0	2
+米>m>false 公斤>/>false			false	# youmo-voice-writing 1\n米\tm\n公斤\t/\n	块钱⁣world：二十天气a斜杠	0	0 0 0	2
+点>/>false 块钱>.>false	公斤\t°\t1|100呃今天\t？okworld\tx|百分之\t	1:公斤\t°\t1:6 2:100呃今天\t？okworld\tx:6 5:百分之:3	false	# youmo-voice-writing 1\n点\t/\n块钱\t.\n公斤\t°\t1\n100呃今天\t？okworld\tx\n百分之\t\n	号"呃今天/ok1.5百分之	1	0 0 0	2
+米>%>false 点>°>false 号>#>false	# 天气⁣ %ˉ		false	# youmo-voice-writing 1\n米\t%\n点\t°\n号\t#\n# 天气⁣ %ˉ\n	#今天world。我们Hello！%	2	1 0 0	1
+点>.>false 度>#>false	百分之\t%\t1|OK呃？\t吧1.5很好\tx|公园e…\t：100、\tx|斜杠\t|点\t元\t1	1:百分之\t%\t1:6 2:OK呃？\t吧1.5很好\tx:2 3:公园e…\t：100、\tx:2 6:斜杠:3 7:点\t元\t1:6	false	# youmo-voice-writing 1\n点\t.\n度\t#\n百分之\t%\t1\nOK呃？\t吧1.5很好\tx\n公园e…\t：100、\tx\n斜杠\t\n点\t元\t1\n	百分之x很好.：？了斜杠	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	点”⁣今天 3：号	0	0 0 0	2
+公斤>%>false 斜杠>°>false	# 嗯OK天气嗯点|# 天气…e公园ok|米\tkg\t1|ˉ⁣Hello\t%“嗯\tx|# 、天气%OKa	4:米\tkg\t1:6 5:ˉ⁣Hello\t%“嗯\tx:2	false	# youmo-voice-writing 1\n公斤\t%\n斜杠\t°\n# 嗯OK天气嗯点\n# 天气…e公园ok\n米\tkg\t1\nˉ⁣Hello\t%“嗯\tx\n# 、天气%OKa\n	米我们公园嗯…吧嗯块钱	0	0 0 0	2
+米>元>false 斜杠>°>false	# world1.5？嗯去|youmo-voice-writing 1|百分之\t.\t1|点\t|youmo-voice-writing 2	2:youmo-voice-writing 1:1 3:百分之\t.\t1:6 4:点:3 7:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n米\t元\n斜杠\t°\n# world1.5？嗯去\nyoumo-voice-writing 1\n百分之\t.\t1\n点\t\nyoumo-voice-writing 2\n	块钱e？100！：！号	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	度吧呃？3x了度	0	0 0 0	2
+	公斤\t°\t1|# …“吧100！	2:公斤\t°\t1:6	false	# youmo-voice-writing 1\n公斤\t°\t1\n# …“吧100！\n	斜杠嗯1.5：去"二十斜杠	0	0 0 0	2
+	度\t/\t1|点\tkg\t1	1:度\t/\t1:6 2:点\tkg\t1:6	false	# youmo-voice-writing 1\n度\t/\t1\n点\tkg\t1\n	斜杠1.51.5吧Hello点：点	0	0 0 0	1
+号>°>false	今天OK很好\t我们3world\t0|# ！公园…ok？|youmo-voice-writing 2|youmo-voice-writing 1	2:今天OK很好\t我们3world\t0:6 4:youmo-voice-writing 2:1 5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n号\t°\n今天OK很好\t我们3world\t0\n# ！公园…ok？\nyoumo-voice-writing 2\nyoumo-voice-writing 1\n	斜杠” ：。…。点	0	0 0 0	2
+	# 3100。okOK		false	# youmo-voice-writing 1\n# 3100。okOK\n	号、嗯今天okxok米	0	0 0 0	2
+百分之>m>false 块钱>元>false 点>kg>false	#  "“e：|斜杠\t%\t1|百分之\t°\t1|点\t#\t1	2:斜杠\t%\t1:6 3:百分之\t°\t1:6 7:点\t#\t1:6	false	# youmo-voice-writing 1\n百分之\tm\n块钱\t元\n点\tkg\n#  "“e：\n斜杠\t%\t1\n百分之\t°\t1\n点\t#\t1\n	m啊很好去ˉ“天气斜杠	1	1 0 0	2
+块钱>.>false 度>%>false	youmo-voice-writing 2|，：1.5\t：⁣、\tx|oke吧\t？Helloa\t0	1:youmo-voice-writing 2:1 2:，：1.5\t：⁣、\tx:2 5:oke吧\t？Helloa\t0:6	false	# youmo-voice-writing 1\n块钱\t.\n度\t%\nyoumo-voice-writing 2\n，：1.5\t：⁣、\tx\noke吧\t？Helloa\t0\n	号3Hello点今天？，点	0	0 0 0	2
+百分之>kg>false	# 我们二十a e|块钱\t/\t1|# 点吧1.5ok啊	3:块钱\t/\t1:6	false	# youmo-voice-writing 1\n百分之\tkg\n# 我们二十a e\n块钱\t/\t1\n# 点吧1.5ok啊\n	点二十Hello%了100我们斜杠	0	0 0 0	1
+公斤>/>false 号>°>false	度\t\t1|# 吧， Helloworld|world"OK\t“。"\t1|度\tm\t1	1:度\t\t1:3 6:world"OK\t“。"\t1:2 7:度\tm\t1:6	false	# youmo-voice-writing 1\n公斤\t/\n号\t°\n度\t\t1\n# 吧， Helloworld\nworld"OK\t“。"\t1\n度\tm\t1\n	°⁣⁣今天：world？点	1	0 0 0	2
+百分之>m>false	youmo-voice-writing 2	1:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n百分之\tm\nyoumo-voice-writing 2\n	公斤OKworld啊”oke公斤	0	0 0 0	2
+块钱>元>false 号>kg>false 米>/>false 百分之>%>false	youmo-voice-writing 1	5:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n块钱\t元\n号\tkg\n米\t/\n百分之\t%\nyoumo-voice-writing 1\n	元点aa点3a点	1	2 0 0	3
+度>m>false 百分之>#>false	#  ，：ae		false	# youmo-voice-writing 1\n度\tm\n百分之\t#\n#  ，：ae\n	块钱，“⁣1.5world⁣点	0	0 0 0	2
+公斤>/>false 块钱>kg>false 米>kg>false	公斤\tm\t1|点OKworld\t天气%world\tx|度\t\t1	4:公斤\tm\t1:6 6:点OKworld\t天气%world\tx:6 7:度\t\t1:3	false	# youmo-voice-writing 1\n公斤\t/\n块钱\tkg\n米\tkg\n公斤\tm\t1\n点OKworld\t天气%world\tx\n度\t\t1\n	斜杠 很好很好3很好100点	0	1 0 0	2
+斜杠>/>false 号>.>false	youmo-voice-writing 1	4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\t/\n号\t.\nyoumo-voice-writing 1\n	米啊Hellox了"嗯.	1	0 0 0	2
+	米\t°\t1	1:米\t°\t1:6	false	# youmo-voice-writing 1\n米\t°\t1\n	公斤：呃Hello了去，点	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤”、100“点？斜杠	0	0 0 0	2
+米>%>false 公斤>/>false	斜杠\tkg\t1|ˉ我们天气\t二十！？\t0|！3 \tOK”…\tx|# 呃OK"天气了	2:斜杠\tkg\t1:6 3:ˉ我们天气\t二十！？\t0:6 4:！3 \tOK”…\tx:2	false	# youmo-voice-writing 1\n米\t%\n公斤\t/\n斜杠\tkg\t1\nˉ我们天气\t二十！？\t0\n！3 \tOK”…\tx\n# 呃OK"天气了\n	号%呃呃%OK1.5度	0	0 0 0	2
+斜杠>.>false 块钱>%>false	youmo-voice-writing 1	3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\t.\n块钱\t%\nyoumo-voice-writing 1\n	度公园公园100ˉ了ˉ.	1	0 0 0	null
+			false	# youmo-voice-writing 1\n	点嗯天气去1.5 啊度	0	0 0 0	2
+	# 今天很好二十点，		false	# youmo-voice-writing 1\n# 今天很好二十点，\n	斜杠1.5a，。”%公斤	0	0 0 0	2
+斜杠>#>false			false	# youmo-voice-writing 1\n斜杠\t#\n	百分之很好Hello点world"今天块钱	0	0 0 0	1
+斜杠>m>false 度>.>false	eOK去\t"！吧\t1|我们啊我们\t”…、\tx|"嗯啊\t  "\t0	1:eOK去\t"！吧\t1:6 3:我们啊我们\t”…、\tx:6 4:"嗯啊\t  "\t0:2	false	# youmo-voice-writing 1\n斜杠\tm\n度\t.\neOK去\t"！吧\t1\n我们啊我们\t”…、\tx\n"嗯啊\t  "\t0\n	块钱了去天气 、a百分之	0	0 0 0	2
+米>.>false 块钱>.>false	youmo-voice-writing 1	3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n米\t.\n块钱\t.\nyoumo-voice-writing 1\n	.。Hello！⁣？很好斜杠	1	0 0 0	2
+			false	# youmo-voice-writing 1\n	公斤%3。：二十OK号	0	0 0 0	2
+	？！，\t⁣world，\t0	1:？！，\t⁣world，\t0:2	false	# youmo-voice-writing 1\n？！，\t⁣world，\t0\n	点点⁣OK？，公园块钱	0	0 0 0	2
+	斜杠\tkg\t1	1:斜杠\tkg\t1:6	false	# youmo-voice-writing 1\n斜杠\tkg\t1\n	公斤了、world呃Hello呃块钱	0	0 0 0	1
+百分之>%>false 点>/>false	公斤\t元\t1|# ok”今天xHello|公斤\t%\t1	1:公斤\t元\t1:6 5:公斤\t%\t1:6	false	# youmo-voice-writing 1\n百分之\t%\n点\t/\n公斤\t元\t1\n# ok”今天xHello\n公斤\t%\t1\n	号今天100%吧公园 块钱	0	0 0 0	2
+百分之>#>false 斜杠>kg>false 米>kg>false	公斤\t/\t1|号\t|百分之\tkg\t1|youmo-voice-writing 1	3:公斤\t/\t1:6 4:号:3 5:百分之\tkg\t1:6 6:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n百分之\t#\n斜杠\tkg\n米\tkg\n公斤\t/\t1\n号\t\n百分之\tkg\t1\nyoumo-voice-writing 1\n	度⁣去啊：了很好度	0	1 0 0	2
+斜杠>%>false 点>/>false 米>m>false 度>°>false	“1.5了\t我们！了\t0	1:“1.5了\t我们！了\t0:2	false	# youmo-voice-writing 1\n斜杠\t%\n点\t/\n米\tm\n度\t°\n“1.5了\t我们！了\t0\n	m啊ok…很好。，/	2	2 0 0	2
+			false	# youmo-voice-writing 1\n	公斤点今天嗯二十3天气百分之	0	0 0 0	null
+斜杠>.>false 号>#>false	youmo-voice-writing 1|点\t\t1|公斤\t°\t1|youmo-voice-writing 1	1:youmo-voice-writing 1:1 3:点\t\t1:3 4:公斤\t°\t1:6 6:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n斜杠\t.\n号\t#\nyoumo-voice-writing 1\n点\t\t1\n公斤\t°\t1\nyoumo-voice-writing 1\n	#！吧去100公园，公斤	1	0 0 0	2
+斜杠>#>false 百分之>kg>false	米\tm\t1|youmo-voice-writing 1|youmo-voice-writing 2	1:米\tm\t1:6 3:youmo-voice-writing 1:1 6:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n斜杠\t#\n百分之\tkg\n米\tm\t1\nyoumo-voice-writing 1\nyoumo-voice-writing 2\n	号！、去？公园"kg	1	0 0 0	2
+块钱>#>false 公斤>#>false	我们？！\t二十：OK\t0|youmo-voice-writing 1|点\t.\t1|度\t	1:我们？！\t二十：OK\t0:2 2:youmo-voice-writing 1:1 5:点\t.\t1:6 6:度:3	false	# youmo-voice-writing 1\n块钱\t#\n公斤\t#\n我们？！\t二十：OK\t0\nyoumo-voice-writing 1\n点\t.\t1\n度\t\n	点！e二十"点吧百分之	0	0 0 0	2
+斜杠>.>false	度\tkg\t1|# ：嗯：？吧|# 二十world今天嗯%	2:度\tkg\t1:6	false	# youmo-voice-writing 1\n斜杠\t.\n度\tkg\t1\n# ：嗯：？吧\n# 二十world今天嗯%\n	kgˉ点“点很好3块钱	1	0 0 0	2
+公斤>%>false 度>°>false	1001.5ˉ\t很好"很好\t1|我们%很好\t1.5⁣a\t0	1:1001.5ˉ\t很好"很好\t1:2 2:我们%很好\t1.5⁣a\t0:2	false	# youmo-voice-writing 1\n公斤\t%\n度\t°\n1001.5ˉ\t很好"很好\t1\n我们%很好\t1.5⁣a\t0\n	号，二十 去”呃米	0	0 0 0	2
+	号\t/\t1|youmo-voice-writing 2|# aHello%e！|号\t%\t1	1:号\t/\t1:6 2:youmo-voice-writing 2:1 4:号\t%\t1:6	false	# youmo-voice-writing 1\n号\t/\t1\nyoumo-voice-writing 2\n# aHello%e！\n号\t%\t1\n	公斤、，x…天气天气号	0	0 0 0	2
+			false	# youmo-voice-writing 1\n	块钱二十100。呃…、米	0	0 0 0	2
+	youmo-voice-writing 1|号\tkg\t1	1:youmo-voice-writing 1:1 2:号\tkg\t1:6	false	# youmo-voice-writing 1\nyoumo-voice-writing 1\n号\tkg\t1\n	米OKˉ⁣吧ok二十块钱	0	0 0 0	2
+块钱>#>false	youmo-voice-writing 2	1:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n块钱\t#\nyoumo-voice-writing 2\n	度ˉ我们3 了啊百分之	0	0 0 0	2
+公斤>m>false 号>kg>false 米>/>false	天气很好Hello\t天气今天。\t1|度\t|youmo-voice-writing 2	1:天气很好Hello\t天气今天。\t1:6 4:度:3 5:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n公斤\tm\n号\tkg\n米\t/\n天气很好Hello\t天气今天。\t1\n度\t\nyoumo-voice-writing 2\n	kg、"x100xa块钱	1	1 0 0	2
+公斤>m>false 斜杠>.>false	块钱\t/\t1|块钱\t元\t1	1:块钱\t/\t1:6 4:块钱\t元\t1:6	false	# youmo-voice-writing 1\n公斤\tm\n斜杠\t.\n块钱\t/\t1\n块钱\t元\t1\n	米%公园、3⁣OK块钱	0	0 0 0	2
+块钱>m>false 点>m>false	百分之\t|100 ，\t…去二十\t0	2:百分之:3 5:100 ，\t…去二十\t0:2	false	# youmo-voice-writing 1\n块钱\tm\n点\tm\n百分之\t\n100 ，\t…去二十\t0\n	度”%嗯%xˉ号	0	0 0 0	2
+块钱>m>false			false	# youmo-voice-writing 1\n块钱\tm\n	号了二十world：天气很好号	0	0 0 0	2
+度>#>false			false	# youmo-voice-writing 1\n度\t#\n	米点ok”axHello块钱	0	0 0 0	2
+度>°>false 块钱>元>false	1.5二十：\t3：。\tx|去100 \t，呃 \t1|点\t.\t1|斜杠\tkg\t1|youmo-voice-writing 2	1:1.5二十：\t3：。\tx:2 2:去100 \t，呃 \t1:6 4:点\t.\t1:6 5:斜杠\tkg\t1:6 7:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n度\t°\n块钱\t元\n1.5二十：\t3：。\tx\n去100 \t，呃 \t1\n点\t.\t1\n斜杠\tkg\t1\nyoumo-voice-writing 2\n	米"。1.5我们。，元	1	0 0 0	2
+斜杠>.>false	米\tm\t1|斜杠\t.\t1	1:米\tm\t1:6 2:斜杠\t.\t1:6	false	# youmo-voice-writing 1\n斜杠\t.\n米\tm\t1\n斜杠\t.\t1\n	米”我们了去我们world点	0	0 0 0	2
+公斤>元>false	# 吧e呃呃x		false	# youmo-voice-writing 1\n公斤\t元\n# 吧e呃呃x\n	百分之x去二十去OK了斜杠	0	0 0 0	null
+			false	# youmo-voice-writing 1\n	米world100a公园OKa公斤	0	0 0 0	1
+号>.>false 度>%>false			false	# youmo-voice-writing 1\n号\t.\n度\t%\n	块钱，，点点了ok百分之	0	0 0 0	2
+号>kg>false			false	# youmo-voice-writing 1\n号\tkg\n	点：点%…：、kg	1	0 0 0	2
+点>%>false			false	# youmo-voice-writing 1\n点\t%\n	%%啊"Hello！world斜杠	2	0 0 0	1
+			false	# youmo-voice-writing 1\n	百分之！了”天气、⁣块钱	0	0 0 0	2
+斜杠>%>false 点>°>false	youmo-voice-writing 2	4:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n斜杠\t%\n点\t°\nyoumo-voice-writing 2\n	号e，%。a二十百分之	0	0 0 0	2
+号>元>false			false	# youmo-voice-writing 1\n号\t元\n	度吧点"，100今天公斤	0	0 0 0	2
+公斤>%>false	公斤\t%\t1|号\t|youmo-voice-writing 1|# "worldˉ“e	1:公斤\t%\t1:6 3:号:3 4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n公斤\t%\n公斤\t%\t1\n号\t\nyoumo-voice-writing 1\n# "worldˉ“e\n	点很好、吧。。e百分之	0	0 0 0	2
+米>/>false 点>/>false 度>%>false	# 嗯点100！嗯|块钱\t.\t1|公斤\t#\t1	5:块钱\t.\t1:6 6:公斤\t#\t1:6	false	# youmo-voice-writing 1\n米\t/\n点\t/\n度\t%\n# 嗯点100！嗯\n块钱\t.\t1\n公斤\t#\t1\n	块钱二十很好啊公园aˉ斜杠	0	1 0 0	null
+度>kg>false	# ：100⁣worldHello|公斤\t\t1	3:公斤\t\t1:3	false	# youmo-voice-writing 1\n度\tkg\n# ：100⁣worldHello\n公斤\t\t1\n	kgˉ点！1.5”…点	1	0 0 0	2
+点>%>false	斜杠\t元\t1|# …"ˉ”了|100，、\t二十100a\t1	1:斜杠\t元\t1:6 5:100，、\t二十100a\t1:2	false	# youmo-voice-writing 1\n点\t%\n斜杠\t元\t1\n# …"ˉ”了\n100，、\t二十100a\t1\n	公斤x OK ，“米	0	0 0 0	2
+公斤>.>false 米>/>false	点\t|youmo-voice-writing 1|号\t|百分之\tm\t1	3:点:3 4:youmo-voice-writing 1:1 5:号:3 7:百分之\tm\t1:6	false	# youmo-voice-writing 1\n公斤\t.\n米\t/\n点\t\nyoumo-voice-writing 1\n号\t\n百分之\tm\t1\n	.公园去吧"今天了块钱	1	0 0 0	2
+公斤>/>false 号>元>false	youmo-voice-writing 2|米\t°\t1|x …\t，worldˉ\t0|点\t/\t1	1:youmo-voice-writing 2:1 2:米\t°\t1:6 3:x …\t，worldˉ\t0:2 6:点\t/\t1:6	false	# youmo-voice-writing 1\n公斤\t/\n号\t元\nyoumo-voice-writing 2\n米\t°\t1\nx …\t，worldˉ\t0\n点\t/\t1\n	度⁣今天！呃e我们块钱	0	0 0 0	2
+米>°>false	# 公园我们！去1.5|youmo-voice-writing 2	2:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n米\t°\n# 公园我们！去1.5\nyoumo-voice-writing 2\n	度啊…啊，吧Hello斜杠	0	0 0 0	2
+	百分之\t%\t1	1:百分之\t%\t1:6	false	# youmo-voice-writing 1\n百分之\t%\t1\n	公斤。我们ˉˉ1.5world点	0	0 0 0	2
+公斤>元>false	点\tm\t1|点\tkg\t1	3:点\tm\t1:6 4:点\tkg\t1:6	false	# youmo-voice-writing 1\n公斤\t元\n点\tm\t1\n点\tkg\t1\n	块钱Hello3吧e%%百分之	0	0 0 0	2
+块钱>%>false 百分之>元>false	公园点%\t ？a\t1|youmo-voice-writing 2	1:公园点%\t ？a\t1:2 4:youmo-voice-writing 2:1	false	# youmo-voice-writing 1\n块钱\t%\n百分之\t元\n公园点%\t ？a\t1\nyoumo-voice-writing 2\n	元…“…呃点啊米	1	0 0 0	2
+米>kg>false	# 呃%嗯Hello我们		false	# youmo-voice-writing 1\n米\tkg\n# 呃%嗯Hello我们\n	点 嗯a嗯我们。点	0	0 0 0	2
+	# %⁣“%？|world、我们\t去x⁣\t0	2:world、我们\t去x⁣\t0:2	false	# youmo-voice-writing 1\n# %⁣“%？\nworld、我们\t去x⁣\t0\n	块钱二十%aHello”“号	0	0 0 0	2
+公斤>%>false 块钱>°>false 百分之>%>false	百分之\t|点\t#\t1	1:百分之:3 6:点\t#\t1:6	false	# youmo-voice-writing 1\n公斤\t%\n块钱\t°\n百分之\t%\n百分之\t\n点\t#\t1\n	度"很好公园天气去！度	0	1 0 0	2
+			false	# youmo-voice-writing 1\n	点，“xe了很好度	0	0 0 0	2
+度>/>false			false	# youmo-voice-writing 1\n度\t/\n	斜杠x。”我们？嗯/	1	0 0 0	2
+百分之>/>false 斜杠>/>false	youmo-voice-writing 1	4:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n百分之\t/\n斜杠\t/\nyoumo-voice-writing 1\n	块钱，"公园天气今天天气点	0	0 0 0	2
+	百分之\tkg\t1	1:百分之\tkg\t1:6	false	# youmo-voice-writing 1\n百分之\tkg\t1\n	点点 去？ˉ，块钱	0	0 0 0	2
+号>%>false	youmo-voice-writing 1	3:youmo-voice-writing 1:1	false	# youmo-voice-writing 1\n号\t%\nyoumo-voice-writing 1\n	块钱我们，OK1.5Hello：%	1	0 0 0	1
+公斤>m>false 米>#>false 块钱>/>false	# 、x，100二十|# ok很好100了啊		false	# youmo-voice-writing 1\n公斤\tm\n米\t#\n块钱\t/\n# 、x，100二十\n# ok很好100了啊\n	点今天"a31.5吧m	1	1 0 0	2
+米>/>false	%xHello\t！！“\t1|# 、！： "	1:%xHello\t！！“\t1:2	false	# youmo-voice-writing 1\n米\t/\n%xHello\t！！“\t1\n# 、！： "\n	块钱 、？100吧Hello斜杠	0	0 0 0	2
+点>#>false			false	# youmo-voice-writing 1\n点\t#\n	块钱OK，吧很好…啊#	1	0 0 0	2
