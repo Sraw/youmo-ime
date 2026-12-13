@@ -42,7 +42,10 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     const ability = inputMethodEngine.getInputMethodAbility();
     ability.on('inputStart', (keyboard: inputMethodEngine.KeyboardController,
       client: inputMethodEngine.InputClient) => {
+      // before the keys are made again for the field; again after, the data group found by then at the first field
+      VOICE.fieldStarted();
       Typing.attach(client, keyboard);
+      VOICE.fieldStarted();
       clipWatchField();
     });
     ability.on('inputStop', () => {
