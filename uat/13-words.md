@@ -295,6 +295,12 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：拼音的几种键盘上「北京市海淀区」都是第一个候选；五笔里它在 dz 自己的第一个字之后（第二个），英文里在打的 dz 之后（第二个），空格照旧上屏第一个；选它框里是「北京市海淀区」。关掉 dz 的短语后点地球键切到九键英文，点 3 9：候选栏只有 3 9 打得出的英文词（真词表里 3 9 开头的词很多，栏不会空），没有「北京市海淀区」，也不在词前多出一个单独的猜测词。
 - **JVM**：`LexiconUatTest.aPhraseOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）、`EnglishPhrasesTest.wherePhrasesGo`（:lib:ime-core:test，九键有词、短语关着时只出词，没有词时也不出猜测）；设备上不跑。
 
+### WD-72 [P1] 乱序17 上按键上写的声母打自定义短语
+- **前提**：B0-设置，**输入法 → 双拼** 方案选「乱序17」；在 **词库与短语 → 自定义短语** 里加 `dz`「地址」位置 1、`rq`「我的日期」位置 1、`zd`「字典」位置 1、`wd`「文档」位置 2。
+- **操作**：回测试页，依次点 D Zh；⌫ 清掉后点 NR Q；清掉后点 WZ D；清掉后点 Sh J（打 sj）。
+- **预期**：D Zh 第一个是「地址」；NR Q 第一个是「我的日期」；WZ D 前两个是「字典」「文档」；Sh J 不出自带的时间（双拼里没有自带的日期时间）。
+- **JVM**：ime-core `EnginesLuan17PhraseTest`（`aPhraseWhoseKeyIsOnTheKeysIsOfferedWhereItsOrderSays`、`aLetterNoKeySendsIsTypedByTheKeyLabelledWithItsInitial`、`theBuiltInDatesAreNotOnAny双拼`；26 键双拼仍按打的字母：`on26Keys双拼AKeyIsItsLetterAlone`）；设备上不跑。
+
 ### WD-35 [P1] 自定义短语的输入码存成小写，哪种键盘都打得出
 - **前提**：B0-设置。
 - **操作**：**词库与短语 → 自定义短语**，点 **+**：输入码打 `DZ`，候选位置 1，短语「北京市海淀区」，保存；离开再打开这一页看这一行；回测试页全键盘打 d z；再在 **输入法 → 拼音** 里把 **键盘** 选成「九键」，回测试页点 3 9。

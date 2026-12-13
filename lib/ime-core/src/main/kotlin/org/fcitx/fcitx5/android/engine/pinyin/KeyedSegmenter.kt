@@ -46,9 +46,6 @@ interface KeyedSegmenter : Segmenter {
     /** Only grouped 双拼 says. */
     fun endsSyllable(lead: String, final: Char): Boolean = false
 
-    /** Zhuyin keys' pinyin letters for a phrase key (PhraseKeys.of's ways); null otherwise. */
-    fun phraseWays(c: Char): List<String>? = null
-
     /** What a space after a toneless syllable types (大千's first tone); null where space picks the first candidate. */
     val spaceTone: Char? get() = null
 

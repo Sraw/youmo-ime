@@ -39,6 +39,10 @@ class ShuangpinSegmenter(
 
     override fun typedAs(syllable: Int): String? = scheme.encode(syllable)
 
+    // 乱序17's 17 keys are labelled by the initials each types (NR: n and r), so a phrase key is typed by those
+    override fun phraseWays(c: Char): List<String>? =
+        if (scheme === ShuangpinScheme.LUAN17 && c in 'a'..'z') (listOf(c.toString()) + scheme.initialsOn(c).map { it.take(1) }).distinct() else null
+
     override val typing: Any get() = scheme
 
     // with 简拼 every key reads alone, so the keys as typed always read: the cost stays

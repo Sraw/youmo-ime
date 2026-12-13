@@ -34,4 +34,7 @@ fun interface Segmenter {
 
     /** 简拼 (the settings' switch): false, a key read as an initial alone only at the end, as a syllable still being typed. */
     val initialsAlone: Boolean get() = true
+
+    /** The letters a typed character may be in a phrase key (PhraseKeys.of's ways: zhuyin's pinyin, 乱序17's initials); null: itself. */
+    fun phraseWays(c: Char): List<String>? = null
 }

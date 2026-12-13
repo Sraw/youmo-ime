@@ -79,6 +79,12 @@ pub trait Segmenter {
     fn initials_alone(&self) -> bool {
         true
     }
+
+    /// `phraseWays`: the letters a typed character may be in a phrase key (zhuyin's pinyin, 乱序17's initials); None:
+    /// itself.
+    fn phrase_ways(&self, _c: u16) -> Option<Vec<String>> {
+        None
+    }
 }
 
 /// [SyllableMatches] flags: how a syllable is reached.

@@ -61,11 +61,6 @@ pub trait Keyed: Segmenter {
         false
     }
 
-    /// `phraseWays`: zhuyin keys' pinyin letters for a phrase key; None otherwise.
-    fn phrase_ways(&self, _c: u16) -> Option<Vec<String>> {
-        None
-    }
-
     /// `spaceTone`: what a space after a toneless syllable types (大千's first tone).
     fn space_tone(&self) -> Option<u16> {
         None

@@ -270,7 +270,12 @@ class SessionParityTest {
             type(s)
             listOf("forget\t0", "?reread", "block\t1", "?reread", "?cand\t0\t5", "select\t0").forEach(::act)
             if (!full) return
-            for (w in listOf("dade", "uyiyi", "aba", "rq", "xq", "shide", "ai", "ta", "zz", "ushi", "yi")) {
+            typed(listOf("dade", "uyiyi", "aba", "rq", "xq", "shide", "ai", "ta", "zz", "ushi", "yi"))
+        }
+
+        /** [words] typed key by key, each asked about then picked. */
+        fun typed(words: List<String>) {
+            for (w in words) {
                 w.forEach { act("key\t$it") }
                 listOf("?cand\t0\t10", "?offers\t0", "?lookedup\t0", "?why\t1").forEach(::act)
                 act(if (r(2) == 0) "select\t0" else "pick\t1")
@@ -451,6 +456,10 @@ class SessionParityTest {
                     s.set("shuangpin\t$name", "keysshown\t" + if (name == "XIAOHE") "on" else "off", "new")
                     s.typing(70)
                 }
+                // 乱序17's phrase keys by the initials on its keys: NR Q for rq, WZ D for zd and wd
+                s.set("phrases\t" + SessionDump.esc("rq,1=我的日期\nkf,1=咖啡\nzd,1=字典\nwd,2=文档\nsm,1=什么\n"), "new")
+                s.typed(listOf("nq", "jf", "wd", "mm", "sm", "dz"))
+                s.set("phrases\t" + SessionDump.esc(PHRASES), "new")
             },
             // the nine keys, standard then regrouped
             { s ->

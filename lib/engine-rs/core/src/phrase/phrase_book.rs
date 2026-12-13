@@ -56,9 +56,11 @@ impl PhraseBook {
         taken: Taken,
     ) -> (Rc<CustomPhrases>, Vec<String>) {
         let offered = self.offered(built_ins);
+        // letters typed as themselves, unless each has its ways (乱序17)
+        let all_ways = !typed.is_empty() && typed.iter().all(|&c| ways(c).is_some());
         let keys = if offered.is_empty() {
             Vec::new()
-        } else if let Some(letters) = letters {
+        } else if letters.is_some() || all_ways {
             PhraseKeys::of(typed, letters, ways, taken).map(|k| offered.keys_read(&k)).unwrap_or_default()
         } else {
             let t = String::from_utf16_lossy(typed);

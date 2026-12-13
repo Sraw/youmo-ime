@@ -52,7 +52,7 @@ class PhraseKeys private constructor(
         /** [typed] on keys of [letters] as a phrase key may be; null if it can be none. [taken] spells a bar syllable each way; [ways], if given, overrides a character's letters (zhuyin in pinyin; empty skips a tone). */
         fun of(
             typed: CharSequence,
-            letters: NineKeyLetters,
+            letters: NineKeyLetters?,
             ways: (Char) -> List<String>? = { null },
             taken: (String) -> List<String> = { listOf(it) },
         ): PhraseKeys? {
@@ -67,7 +67,7 @@ class PhraseKeys private constructor(
                         i++
                     }
                     c == SyllableGraph.SEPARATOR -> i++
-                    letters.isCode(c) -> {
+                    letters != null && letters.isCode(c) -> {
                         val on = letters.letters(c)
                         if (on.isEmpty()) return null
                         slots += on.map(Char::toString)

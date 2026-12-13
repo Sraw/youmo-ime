@@ -11076,3 +11076,178 @@ c	乫	下	乨	乧	乥
 @uptime	780883
 >ink	0
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@phrases	rq,1=我的日期\nkf,1=咖啡\nzd,1=字典\nwd,2=文档\nsm,1=什么\n
+@new
+@uptime	781063
+>key	n
+=		n	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乽	亁	乿
+@uptime	781366
+>key	q
+=		n q	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	我的日期	乴丑	乴丅	乴乵	乴下
+@uptime	781423
+?cand	0	10
+Q	我的日期		
+Q	乴丑		
+Q	乴丅		
+Q	乴乵		
+Q	乴下		
+Q	乴丏		
+Q	乴		
+Q	乿		
+Q	业		
+Q	三		
+@uptime	781728
+?offers	0
+Q	DELETE_PHRASE
+@uptime	782163
+?lookedup	0
+Q	-
+@uptime	782338
+?why	1
+Q	DICTIONARY	0	sp:LUAN17	nq		0	0
+>select	0
+=	我的日期		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	782954
+>key	j
+=		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	乓	乑	乗	乎	乌
+@uptime	783114
+>key	f
+=		j f	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+c	咖啡	乓f	乑f	乎f	乌f
+@uptime	783821
+?cand	0	10
+Q	咖啡		
+Q	乓f		
+Q	乑f		
+Q	乎f		
+Q	乌f		
+Q	乙f		
+Q	乓		
+Q	乑		
+Q	乎		
+Q	乌		
+?offers	0
+Q	DELETE_PHRASE
+?lookedup	0
+Q	-
+?why	1
+Q	DICTIONARY	0	sp:LUAN17	jf		0	0
+>pick	1
+=	乓f		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	w
+=		w	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	𠜎	仁	七
+>key	d
+=		w d	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	字典	文档	亭丯	亭丰	亭丵
+?cand	0	10
+Q	字典		
+Q	文档		
+Q	亭丯		
+Q	亭丰		
+Q	亭丵		
+Q	亭丶		
+Q	𠜎丯		
+Q	亭		
+Q	𠜎		
+Q	什		
+?offers	0
+Q	DELETE_PHRASE
+@uptime	784324
+?lookedup	0
+Q	-
+@uptime	784734
+?why	1
+Q	-
+>select	0
+=	字典		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	m
+=		m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	下	乨	乧	乥	书
+>key	m
+=		m m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	什么	乨下	乨乨	乨乧	下下
+?cand	0	10
+Q	什么		
+Q	乨下		
+Q	乨乨		
+Q	乨乧		
+Q	下下		
+Q	下乨		
+Q	下		
+Q	乨		
+Q	书		
+Q	乧		
+?offers	0
+Q	DELETE_PHRASE
+@uptime	785566
+?lookedup	0
+Q	-
+?why	1
+Q	DICTIONARY	0	sp:LUAN17	mm		0	0
+@uptime	785906
+>select	0
+=	什么		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	s
+=		s	0	0	1	1	0	40	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予
+@uptime	786333
+>key	m
+=		sm	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
+c	什么	亟	亢	丙	亣
+@uptime	786501
+?cand	0	10
+Q	什么		
+Q	亟		
+Q	亢		
+Q	丙		
+Q	亣		
+Q	亠		
+Q	亞		
+Q	亡		
+Q	丄		
+Q	丕		
+@uptime	786761
+?offers	0
+Q	DELETE_PHRASE
+@uptime	787149
+?lookedup	0
+Q	-
+@uptime	787381
+?why	1
+Q	USED	2	sp:LUAN17	sm		0	0
+@uptime	787578
+>select	0
+=	什么		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	d
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬
+@uptime	787877
+>key	z
+=		d z	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丰仇	丰仈	丯仇	丯仈	丰仆
+@uptime	788614
+?cand	0	10
+Q	丰仇		
+Q	丰仈		
+Q	丯仇		
+Q	丯仈		
+Q	丰仆		
+Q	丯		
+Q	丰		
+Q	丫		
+Q	丘		
+?offers	0
+Q	PIN,BLOCK,DEMOTE
+?lookedup	0
+Q	-
+?why	1
+Q	DICTIONARY	0	sp:LUAN17	dz		0	0
+>select	0
+=	丰仇		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	乲乢乄
+@phrases	ai,1=一个\nai,2=#$year年$month月\ndade,1=你好呀\nxq,1=周$weekday\nta,3=他们\nzz,1="a\\nb"\n
+@new

@@ -990,10 +990,6 @@ impl Keyed for T9Segmenter<'_> {
         self.spelling.separates(c)
     }
 
-    fn phrase_ways(&self, c: u16) -> Option<Vec<String>> {
-        self.spelling.phrase_ways(&self.letters, c)
-    }
-
     fn space_tone(&self) -> Option<u16> {
         (self.letters == *ZhuyinKeys::dachen()).then(|| ZhuyinKeys::tone_code(1))
     }
@@ -1011,6 +1007,10 @@ pub(crate) fn added_chaizi(input: &[u16], at: usize, edges: &mut GraphEdges) -> 
 }
 
 impl Segmenter for T9Segmenter<'_> {
+    fn phrase_ways(&self, c: u16) -> Option<Vec<String>> {
+        self.spelling.phrase_ways(&self.letters, c)
+    }
+
     fn segment_touched(&self, input: &[u16], taps: Option<&[f32]>, touches: Option<&[Option<Touch>]>) -> SyllableGraph {
         let placed = taps.filter(|t| self.letters.is_grouped && t.iter().any(|a| !a.is_nan()));
         let touched = touches.filter(|_| self.slips).and_then(|t| self.passing(input, t));

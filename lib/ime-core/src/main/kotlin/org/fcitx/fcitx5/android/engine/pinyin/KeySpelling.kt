@@ -36,7 +36,7 @@ internal sealed class KeySpelling {
     /** [KeyedSegmenter.keyOf]; null for its letters. */
     open fun keyOf(offered: String): Char? = null
 
-    /** [KeyedSegmenter.phraseWays]. */
+    /** [Segmenter.phraseWays]. */
     open fun phraseWays(letters: NineKeyLetters, c: Char): List<String>? = null
 
     data object Pinyin : KeySpelling() {

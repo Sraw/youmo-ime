@@ -41,7 +41,8 @@ class PhraseBook(
         val offered = offered(builtIns)
         val keys = when {
             offered.isEmpty -> emptyList()
-            letters == null -> listOf(typed.toString()).filter { it in offered }
+            // letters typed as themselves, unless each has its ways (乱序17)
+            letters == null && typed.any { ways(it) == null } -> listOf(typed.toString()).filter { it in offered }
             else -> PhraseKeys.of(typed, letters, ways, taken)?.let(offered::keysRead).orEmpty()
         }
         return offered to keys
