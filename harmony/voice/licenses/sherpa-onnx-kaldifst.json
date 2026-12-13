@@ -1,0 +1,11 @@
+{
+    "uniqueId": "k2-fsa/kaldifst",
+    "artifactVersion": "1.8.0",
+    "description": "part of sherpa-onnx, in libyoumo_voice.so, voice input's library",
+    "name": "k2-fsa/kaldifst",
+    "website": "https://github.com/k2-fsa/kaldifst/blob/v1.8.0/LICENSE",
+    "tag": "native",
+    "licenses": [
+        "Apache-2.0"
+    ]
+}

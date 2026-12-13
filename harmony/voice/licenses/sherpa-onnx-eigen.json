@@ -1,0 +1,11 @@
+{
+    "uniqueId": "libeigen/eigen",
+    "artifactVersion": "5.0.1",
+    "description": "part of sherpa-onnx, in libyoumo_voice.so, voice input's library",
+    "name": "libeigen/eigen",
+    "website": "https://gitlab.com/libeigen/eigen/-/tree/5.0.1",
+    "tag": "native",
+    "licenses": [
+        "MPL-2.0"
+    ]
+}

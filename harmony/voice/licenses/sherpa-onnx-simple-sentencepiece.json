@@ -1,0 +1,11 @@
+{
+    "uniqueId": "pkufool/simple-sentencepiece",
+    "artifactVersion": "0.7",
+    "description": "sherpa-onnx's reading of hotwords, in libyoumo_voice.so, voice input's library",
+    "name": "pkufool/simple-sentencepiece",
+    "website": "https://github.com/pkufool/simple-sentencepiece/blob/v0.7/LICENSE",
+    "tag": "native",
+    "licenses": [
+        "Apache-2.0"
+    ]
+}

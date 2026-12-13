@@ -1,0 +1,11 @@
+{
+    "uniqueId": "ggml-org/llama.cpp",
+    "artifactVersion": "8086439a",
+    "description": "Fun-ASR's runtime runs on it and its ggml (one CPU backend), in libyoumo_voice.so, voice input's library",
+    "name": "ggml-org/llama.cpp",
+    "website": "https://github.com/ggml-org/llama.cpp/blob/8086439a4cea94c71a5dfb8fe4ad1546aebd640f/LICENSE",
+    "tag": "native",
+    "licenses": [
+        "MIT"
+    ]
+}

@@ -55,6 +55,7 @@ and date fields the number pad. 🌐 goes round the input methods the app's 输�
 | `entry/libs/arm64-v8a/libyoumo_ohos.so` | built by `tools/build-so.sh`, not committed |
 | `ink/` | handwriting's runtime, `libyoumo_ink.so`: a C door (`ink.h`) to onnxruntime, which is linked in; a model is mapped from the text pack where it lies. `ink/licenses/` the licences page's entries for it, with their texts, `ink/check/` the program that holds it to Android's readings |
 | `ort/` | what onnxruntime is built from for handwriting and voice: the patch, and the operators of every model it runs (the handwriting models, the voice pack's and silero) |
+| `entry/libs/arm64-v8a/libyoumo_voice.so`, `entry/src/main/resources/rawfile/voice/silero_vad.ort` | voice input's library (`lib/engine-rs/voice-ohos`: sherpa-onnx's C door, Fun-ASR's runtime on llama.cpp, onnxruntime) and silero v6.3 in ORT format, built by `tools/build-voice.sh` (its work in `.voice/`), not committed; `voice/licenses/` the licences page's entries for them |
 | `entry/libs/arm64-v8a/libyoumo_ink.so` | built by `tools/build-ink.sh` with `tools/build-ort.sh`'s onnxruntime (in `.ort/`, or `YOUMO_ORT_DIR`), not committed |
 | `tools/ohos-cc.sh` | cargo's linker for `aarch64-unknown-linux-ohos`: the SDK's clang and sysroot |
 
@@ -78,6 +79,8 @@ export DEVECO_SDK_HOME=$D/sdk PATH=$D/tools/node/bin:$D/tools/ohpm/bin:$PATH
 
 # 0. handwriting's library, into entry/libs: fails if build-ort.sh has not been run
 harmony/tools/build-ink.sh
+#    voice's, and silero (which build-hap.sh copies into rawfile/voice); a few minutes the first time
+harmony/tools/build-voice.sh
 
 # 1. the Rust library (OHOS_NDK_HOME for napi-build-ohos, the linker script for cargo), stripped into entry/libs
 harmony/tools/build-so.sh
