@@ -597,6 +597,8 @@ fn layout_format() -> String {
         ("version", json::text(version)),
         ("families", json::texts(check::FAMILIES)),
         ("bases", json::texts(check::BASES)),
+        // a theme's own made the user's: the 注音 ones stand in for the app's
+        ("listed", json::texts(key_data::LISTED)),
         ("pads", json::texts(reader::PADS)),
         ("prefixes", json::texts(check::NAME_PREFIXES)),
         ("builtIn", json::texts(built_in)),

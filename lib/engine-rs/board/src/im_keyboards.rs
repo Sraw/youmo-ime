@@ -114,6 +114,8 @@ pub const SLOTS: [&str; 4] = [im::PINYIN, im::SHUANGPIN, im::ENGLISH, TABLE];
 const LETTERS: &str = "letters";
 const NINE: &str = "nine";
 const GROUPED: &str = "grouped";
+const ZHUYIN: &str = "zhuyin";
+const ZHUYIN_NINE: &str = "zhuyin-nine";
 const OWN_17: &str = "LUAN17";
 
 pub fn slot(im: &str) -> &str {
@@ -159,7 +161,8 @@ fn unjudged(slot: &str, scheme: &str) -> bool {
 }
 
 /// Whether `im` may be typed on a user's layout: `letters` by every input method that chooses (a table if it has the
-/// table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its groups are the 14 or 18 keys'.
+/// table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its groups are the 14 or 18 keys';
+/// the two 注音 ones by pinyin.
 pub fn usable(im: &str, layout: &CustomChoice, scheme: &str) -> bool {
     if !layout.drawn || unjudged(im, scheme) {
         return false;
@@ -168,7 +171,7 @@ pub fn usable(im: &str, layout: &CustomChoice, scheme: &str) -> bool {
     match layout.family.as_str() {
         LETTERS => typed || (im::is_table(im) && layout.table_extras),
         NINE => typed,
-        GROUPED if im == im::PINYIN => true,
+        GROUPED | ZHUYIN | ZHUYIN_NINE if im == im::PINYIN => true,
         GROUPED if im == im::SHUANGPIN => match grouped_as(layout) {
             Some(ImKeyboard::Keys14) => has_14(scheme),
             as_18 => as_18.is_some(),
@@ -206,6 +209,8 @@ pub fn base_of(layout: Option<&CustomChoice>) -> ImKeyboard {
         Some("k18") => ImKeyboard::Keys18,
         Some("k14") => ImKeyboard::Keys14,
         Some("nine") => ImKeyboard::NineKeys,
+        Some("zhuyin") => ImKeyboard::ZhuyinFull,
+        Some("zhuyin-nine") => ImKeyboard::ZhuyinNine,
         _ => ImKeyboard::Full,
     }
 }
@@ -341,6 +346,8 @@ pub fn typed_as(custom: &CustomChoice) -> ImKeyboard {
     match custom.family.as_str() {
         LETTERS => ImKeyboard::Full,
         NINE => ImKeyboard::NineKeys,
+        ZHUYIN => ImKeyboard::ZhuyinFull,
+        ZHUYIN_NINE => ImKeyboard::ZhuyinNine,
         _ => grouped_as(custom).unwrap_or(ImKeyboard::Keys14),
     }
 }

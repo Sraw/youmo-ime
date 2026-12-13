@@ -168,10 +168,10 @@ class LayoutCheckTest {
         assertEquals(listOf(LayoutCheck.Finding(0, "hidden-chars", listOf("author"))), check(meta).errors)
         assertEquals(listOf("hidden-chars"), check(meta, strict = false).warnings.map { it.key }.filter { it == "hidden-chars" })
         assertEquals("ab", LayoutCheck.plain("a‮​b\n"))
-        assertEquals(listOf("based-on"), errors(qwerty.replace("based-on=\"qwerty\"", "based-on=\"zhuyin\"")))
+        assertEquals(listOf("based-on"), errors(qwerty.replace("based-on=\"qwerty\"", "based-on=\"stroke\"")))
         assertEquals(listOf("based-on"), errors(qwerty.replace(" based-on=\"qwerty\"", "")))
-        val zhuyin = errors(own("zhuyin").replace("based-on=\"zhuyin\"", "based-on=\"qwerty\""))
-        assertTrue("family" in zhuyin && "base" !in zhuyin, zhuyin.toString())
+        val stroke = errors(own("stroke").replace("based-on=\"stroke\"", "based-on=\"qwerty\""))
+        assertTrue("family" in stroke && "base" !in stroke, stroke.toString())
     }
 
     @Test
@@ -309,6 +309,9 @@ class LayoutCheckTest {
             "number-lock" to withRow("<key id=\"lk\" kind=\"function\" label=\"锁\" send=\"panel-lock\"/>", ScrollCheckTest.number062),
             // the side column's own: only it is drawn with the switch on
             "backspace-top" to testData("expanded-side.xml"),
+            // a user's 注音 board; a .theme's own (no based-on) any app reads
+            "zhuyin" to own("zhuyin"),
+            "zhuyin nine" to own("zhuyin-nine"),
         )
         // lacks is the check's (whatABoardLacksIsToldOnceAndTaken), not the reader's
         assertEquals(LayoutCheck.FEATURES.keys - "lacks", samples.keys.map { it.substringBefore(' ') }.toSet())

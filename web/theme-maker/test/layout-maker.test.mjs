@@ -55,9 +55,9 @@ test('the page is made of src/layout/ and the shared scripts, runs only its own 
 });
 
 test("the engine says what the page offers: the app's version, families, bases, pads, prefixes, limits, every finding", () => {
-  assert.equal(FORMAT.version, '0.7.0');
-  assert.deepEqual([...FORMAT.families], ['letters', 'grouped', 'nine', 'number', 'symbols']);
-  assert.deepEqual([...FORMAT.bases], ['qwerty', 'k14', 'k18', 'nine', 'number', 'symbols']);
+  assert.equal(FORMAT.version, '0.7.3');
+  assert.deepEqual([...FORMAT.families], ['letters', 'grouped', 'nine', 'zhuyin', 'zhuyin-nine', 'number', 'symbols']);
+  assert.deepEqual([...FORMAT.bases], ['qwerty', 'k14', 'k18', 'nine', 'zhuyin', 'zhuyin-nine', 'number', 'symbols']);
   assert.deepEqual([...FORMAT.pads], ['full']);
   assert.deepEqual([...FORMAT.prefixes], ['full', 'luan17', 'g14', 'g18', 't9', 'zy9', 'zyfull', 'num', 'stroke', 'fn']);
   assert.deepEqual({ ...FORMAT.limits }, { bytes: 65536, id: 32, name: 24 });
@@ -359,7 +359,7 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
   const zip = L.writeZip([['theme.xml', enc(xml)], ['layouts/k18.xml', enc(k18)], ['layouts/zhuyin.xml', enc(E.layoutSource('zhuyin'))], ['layouts/number.xml', enc('<keyboard')]]);
   const d = (await M.open(E, L, tf, zip)).doc;
   const theme = E.readTheme(d.xml, null, null).theme;
-  const boards = LM.themeBoards(E, d, theme, [...FORMAT.bases], FORMAT.version);
+  const boards = LM.themeBoards(E, d, theme, [...FORMAT.listed], FORMAT.version);
   assert.deepEqual(boards.map((b) => [b.board, b.ok]), [['k18', true], ['number', false]], 'the listed boards it has, in their order; 注音 not one');
   const made = E.convertPackLayout('薄荷 17 键', { author: '小明', license: 'CC-BY-4.0' }, 'k18', k18, null, '0.6.1');
   assert.equal(boards[0].text, made.text, 'the app\'s import\'s');

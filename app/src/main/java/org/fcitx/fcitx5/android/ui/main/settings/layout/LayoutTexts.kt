@@ -103,6 +103,7 @@ object LayoutTexts {
         "shift" to R.string.layout_lacks_shift,
         "digits" to R.string.layout_lacks_digits,
         "letters" to R.string.layout_lacks_letters,
+        "zhuyin" to R.string.layout_lacks_zhuyin,
         "nine-side" to R.string.layout_lacks_nine_side,
         "symbol-categories" to R.string.layout_lacks_symbol_categories,
         "symbol-grid" to R.string.layout_lacks_symbol_grid,

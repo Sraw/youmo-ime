@@ -78,6 +78,13 @@ fn found(line: i32, key: &str, args: &[&str]) -> Finding {
 }
 
 /// The first `<key id="key" …/>` (Kotlin's `<key id="key"[^>]*?/>`) replaced.
+// a key with children (a popup)
+fn without_key(text: &str, key: &str) -> String {
+    let i = text.find(&format!("<key id=\"{key}\"")).expect("the key");
+    let end = i + text[i..].find("</key>").expect("its end") + "</key>".len();
+    format!("{}{}", &text[..i], &text[end..])
+}
+
 fn replace_key(text: &str, key: &str, with: &str) -> String {
     let head = format!("<key id=\"{key}\"");
     let mut from = 0;
@@ -221,10 +228,42 @@ fn its_id_name_family_and_base_are_its_own() {
         keys(&loose.warnings).into_iter().filter(|k| k == "hidden-chars").collect::<Vec<_>>()
     );
     assert_eq!("ab", check::plain("a\u{202E}\u{200B}b\n"));
-    assert_eq!(vec!["based-on"], errors(&q.replace("based-on=\"qwerty\"", "based-on=\"zhuyin\"")));
+    assert_eq!(vec!["based-on"], errors(&q.replace("based-on=\"qwerty\"", "based-on=\"stroke\"")));
     assert_eq!(vec!["based-on"], errors(&q.replace(" based-on=\"qwerty\"", "")));
-    let zhuyin = errors(&own("zhuyin").replace("based-on=\"zhuyin\"", "based-on=\"qwerty\""));
-    assert!(zhuyin.contains(&"family".to_string()) && !zhuyin.contains(&"base".to_string()), "{zhuyin:?}");
+    let stroke = errors(&own("stroke").replace("based-on=\"stroke\"", "based-on=\"qwerty\""));
+    assert!(stroke.contains(&"family".to_string()) && !stroke.contains(&"base".to_string()), "{stroke:?}");
+    // the two 注音 boards are a user's to start from; another family's base is held to its own family's
+    for id in ["zhuyin", "zhuyin-nine"] {
+        assert!(errors(&own(id)).is_empty(), "{id}: {:?}", errors(&own(id)));
+        assert_eq!(Some(id.to_string()), check::base_id(&reader::layout(&own(id)).or_null().unwrap(), &sources()));
+    }
+    let zhuyin_on_qwerty = own("zhuyin").replace("based-on=\"zhuyin\"", "based-on=\"qwerty\"");
+    assert!(errors(&zhuyin_on_qwerty).is_empty());
+    assert_eq!(
+        Some("zhuyin".into()),
+        check::base_id(&reader::layout(&zhuyin_on_qwerty).or_null().unwrap(), &sources())
+    );
+}
+
+#[test]
+fn a_zhuyin_board_is_typed_by_pinyin_and_lacks_its_symbols() {
+    for id in ["zhuyin", "zhuyin-nine"] {
+        let r = check(&own(id));
+        assert_eq!(vec!["pinyin"], r.ims, "{id}");
+        assert!(args_of(&r.warnings, "lacks").is_empty(), "{id}: {:?}", r.warnings);
+        assert_eq!("0.7.3", r.min_app, "{id}");
+    }
+    // 大千's ㄅ (on 1) and ˇ (on 3) gone: told as 注音, not as digits
+    let full = replace_key(&replace_key(&own("zhuyin"), "1", ""), "3", "");
+    assert_eq!(vec![vec!["zhuyin", "ˇ ㄅ"]], args_of(&check(&full).warnings, "lacks"));
+    // a group key of 注音九键, and the ˙ on ˉ's list made a ~
+    let nine = without_key(&own("zhuyin-nine"), "r1c2")
+        .replace("<item text=\"˙\" send=\"action:tone-5\"/>", "<item text=\"~\"/>");
+    let r = check(&nine);
+    assert_eq!(vec![vec!["zhuyin", "˙ ㄅㄉㄚ"]], args_of(&r.warnings, "lacks"), "{:?} {:?}", r.errors, r.warnings);
+    // a key moved, its symbol kept: nothing lacked
+    let moved = own("zhuyin").replace("label=\"ㄅ\"", "label=\"ㄅ\" width=\"5\"");
+    assert!(args_of(&check(&moved).warnings, "lacks").is_empty());
 }
 
 #[test]
@@ -473,6 +512,8 @@ fn the_features_table_is_the_readers() {
         ("scroll", q.replace("</keyboard>", "<row><slot kind=\"scroll\" list=\"nine\" direction=\"horizontal\"/></row>\n</keyboard>")),
         ("number-lock", with_row("<key id=\"lk\" kind=\"function\" label=\"锁\" send=\"panel-lock\"/>", &number062())),
         ("backspace-top", test_data("expanded-side.xml")),
+        ("zhuyin", own("zhuyin")),
+        ("zhuyin nine", own("zhuyin-nine")),
     ];
     let mut named: Vec<&str> = samples.iter().map(|(s, _)| s.split(' ').next().unwrap()).collect();
     named.dedup();

@@ -33,16 +33,31 @@ internal object LayoutLacks {
         val out = LinkedHashSet<Lack>()
         (slots(theirs) - slots(mine)).mapTo(out) { Lack(it) }
         (roles(theirs).filter { it in LayoutCheck.ROLES } - own).mapTo(out) { Lack(it) }
-        if (layout.family != "number") (digits(theirs) - digits(mine)).mapTo(out) { Lack(DIGITS, it) }
-        out += familyLacks(layout, fragments, mine, own)
+        // 大千's number row is 注音 symbols and tones, told as those
+        if (layout.family != "number" && layout.family != "zhuyin") (digits(theirs) - digits(mine)).mapTo(out) { Lack(DIGITS, it) }
+        out += familyLacks(layout, fragments, mine, own, theirs)
         return out
     }
 
-    private fun familyLacks(layout: Layout, fragments: Map<String, Fragment>, mine: List<Cell>, own: Set<String>): List<Lack> = when (layout.family) {
+    private fun familyLacks(layout: Layout, fragments: Map<String, Fragment>, mine: List<Cell>, own: Set<String>, theirs: List<Cell>): List<Lack> = when (layout.family) {
         "letters" -> listOf(SPACE, "shift").filter { it !in own }.map { Lack(it) } + letters(LayoutCheck.lettersLacking(layout, fragments))
         "grouped" -> listOf(SPACE).filter { it !in own }.map { Lack(it) } + letters(Groups.missing(LayoutCheck.groups(layout, fragments)))
+        in LayoutCheck.ZHUYIN_FAMILIES -> (zhuyinTyped(theirs) - zhuyinTyped(mine)).map { Lack(ZHUYIN, it) }
         "symbols" -> if (mine.filterIsInstance<Key>().any { it.attrs.actions["send"] == PANEL_BACK }) emptyList() else listOf(Lack(PANEL_BACK))
         else -> emptyList()
+    }
+
+    // what a 注音 board's keys and their lists type: a symbol as its key shows it (注音九键's group as one), a tone's mark
+    private fun zhuyinTyped(cells: List<Cell>): Set<String> {
+        fun typed(send: String?, shown: String?): String? = when {
+            send == "action:zhuyin" -> shown
+            send != null && send.startsWith("action:tone-") -> LayoutCheck.typed(send)
+            else -> null
+        }
+        return cells.filterIsInstance<Key>().flatMapTo(LinkedHashSet()) { k ->
+            LayoutCheck.states(k, k.attrs).mapNotNull { typed(it.actions["send"], (it.label as? Text.Literal)?.text) } +
+                k.popup?.items.orEmpty().mapNotNull { (text, send) -> typed(send, text) }
+        }
     }
 
     private fun letters(missing: String): List<Lack> = missing.map { Lack(LETTERS, it.toString()) }
@@ -60,7 +75,7 @@ internal object LayoutLacks {
 
     // the digits and letters in one finding
     private fun told(what: String, each: List<Lack>, noSpace: Boolean): List<Finding> = when (what) {
-        DIGITS, PAD_DIGITS, LETTERS -> listOf(finding(what, each.mapNotNull { it.item }.sorted().joinToString(" ")))
+        DIGITS, PAD_DIGITS, LETTERS, ZHUYIN -> listOf(finding(what, each.mapNotNull { it.item }.sorted().joinToString(" ")))
         LANG -> listOf(finding(if (noSpace) LANG_NO_SPACE else what))
         else -> each.map { finding(what) }
     }
@@ -78,6 +93,7 @@ internal object LayoutLacks {
     const val DIGITS = "digits"
     const val PAD_DIGITS = "pad-digits"
     const val LETTERS = "letters"
+    const val ZHUYIN = "zhuyin"
     private const val LANG = "lang"
     private const val LANG_NO_SPACE = "lang-no-space"
     private const val SPACE = "space"
@@ -86,7 +102,7 @@ internal object LayoutLacks {
     /** What 0.6.0 refused any theme pack's board for lacking, drawing the app's (its `judge`): a slot, ⌫, 回车, 地球键, a digit. */
     val REFUSED_060: Set<String> = LayoutCheck.ROLES + LayoutReader.NEEDED_SLOTS + setOf(LANG_NO_SPACE, DIGITS, PAD_DIGITS)
 
-    private val LACKS_ORDER = listOf("backspace", "enter", "back", PANEL_BACK, LANG, SPACE, "shift", DIGITS, PAD_DIGITS, LETTERS) + LayoutReader.NEEDED_SLOTS
+    private val LACKS_ORDER = listOf("backspace", "enter", "back", PANEL_BACK, LANG, SPACE, "shift", DIGITS, PAD_DIGITS, LETTERS, ZHUYIN) + LayoutReader.NEEDED_SLOTS
 
     /** A number board's keys typing a letter (a tap's text, or `letters=`): told, a number field wants none. */
     fun padLetters(layout: Layout, fragments: Map<String, Fragment>): List<Finding> {

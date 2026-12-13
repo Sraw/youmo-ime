@@ -1,1500 +1,1500 @@
-letters	d	c	c	1	b|letters|k14|cv,m,l,bn,ui,as,ty,er,df,gh,op,zx,q w,jk|1|0|2|full	a NUMBER
-symbols	b	a	a	0		b NUMBER,a null
-number	a	d	c	1		
+zhuyin	d	c	c	1	b|zhuyin-nine|k14|cv,m,l,bn,ui,as,ty,er,df,gh,op,zx,q w,jk|1|0|2|full	a NUMBER
+grouped	b	a	a	0		b NUMBER,a null
+nine	a	d	c	1		
 nine	a	d	b	0		d SYMBOLS,a null,c SYMBOLS
-null	a	a	b	0		b null,d null,d NUMBER
-grouped	a	a	a	1		b NUMBER,c SYMBOLS,d SYMBOLS
-nine	d		d	1		b NUMBER,d null,c SYMBOLS
-nine	b	a	d	0		a SYMBOLS,a SYMBOLS,a NUMBER
-grouped	c	a		1	c|grouped|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	c SYMBOLS,c NUMBER,d SYMBOLS
-letters	c		c	1		b null,d NUMBER,a NUMBER
-null	c	b		0		d null
+nine	a	a	b	0		b null,d null,d NUMBER
+letters	a	a	a	1		b NUMBER,c SYMBOLS,d SYMBOLS
+zhuyin	d		d	1		b NUMBER,d null,c SYMBOLS
+letters	b	a	d	0		a SYMBOLS,a SYMBOLS,a NUMBER
+symbols	c	a		1	c|nine|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	c SYMBOLS,c NUMBER,d SYMBOLS
+zhuyin	c		c	1		b null,d NUMBER,a NUMBER
+zhuyin	c	b		0		d null
 number	d		d	1		c null,a NUMBER
-other	b	c	c	1	a|symbols||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|	a SYMBOLS,d null
-grouped	c		b	1	d|nine|nine|h,y,l;,bn,sd,p,a,v,m,rt,io,q,fg,we,z,u,jk,xc|1|0|0|full	b null,b null,b SYMBOLS
-grouped	d	c		0	a|grouped|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	c SYMBOLS
-grouped	c	b	a	1		b SYMBOLS,d SYMBOLS
-grouped	b	a	d	0	c|grouped|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full,phone	a NUMBER,d null
-nine	c	a	b	1	a|nine|nine||1|1|1|	b NUMBER,b NUMBER,c null
-grouped	a	a		0	a|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full,phone	a null,d SYMBOLS,b SYMBOLS
-number	a	d		0		
-grouped	b	a	b	1	a|symbols|k18||1|0|2|phone	d SYMBOLS,b SYMBOLS
-null	b	c	d	0	d|grouped|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full,phone	d SYMBOLS,b NUMBER
-null	a		c	0	a|other|k14||1|1|0|full,phone	a SYMBOLS
-nine	a	b	c	1	a|grouped|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	c NUMBER,c NUMBER,b SYMBOLS
-symbols	b	c		1		b null,d SYMBOLS,a NUMBER
+zhuyin	b	c	c	1	a|grouped|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|	a SYMBOLS,d null
+null	c		b	1	d|symbols|qwerty|h,y,l;,bn,sd,p,a,v,m,rt,io,q,fg,we,z,u,jk,xc|1|0|0|full	b null,b null,b SYMBOLS
+symbols	d	c		0	a|zhuyin-nine|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	c SYMBOLS
+zhuyin	c	b	a	1		b SYMBOLS,d SYMBOLS
+zhuyin-nine	b	a	d	0	c|grouped|zhuyin|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full,phone	a NUMBER,d null
+null	c	a	b	1	a|symbols|nine||1|1|1|	b NUMBER,b NUMBER,c null
+null	a	a		0	a|letters|zhuyin|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full,phone	a null,d SYMBOLS,b SYMBOLS
+grouped	a	d		0		
+nine	b	a	b	1	a|nine|k14||1|0|2|phone	d SYMBOLS,b SYMBOLS
+grouped	b	c	d	0	d|grouped|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full,phone	d SYMBOLS,b NUMBER
+grouped	a		c	0	a|zhuyin|nine||1|1|0|full,phone	a SYMBOLS
+nine	a	b	c	1	a|other|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	c NUMBER,c NUMBER,b SYMBOLS
+nine	b	c		1		b null,d SYMBOLS,a NUMBER
 letters	b	d	b	0		b SYMBOLS,d null,c SYMBOLS
-grouped	d	a	b	0	c|letters|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	
-letters	d	d		1	d|nine||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	c SYMBOLS
-grouped	a	b	d	1		c NUMBER,a null,b null
-nine	b		d	1		d SYMBOLS
-nine	a	a	b	1		b SYMBOLS,b NUMBER
-letters	c	c	a	1		a NUMBER,b NUMBER
-symbols	b	a	a	1	c|grouped||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	
-grouped	c	b	d	1	b|other|qwerty|as,df,qw,ty,cv,l,ui,op,bn,jk,zx,gh,er,m|1|0|2|full	
+nine	d	a	b	0	c|symbols|zhuyin-nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	
+number	d	d		1	d|zhuyin-nine|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	c SYMBOLS
+zhuyin	a	b	d	1		c NUMBER,a null,b null
+zhuyin-nine	b		d	1		d SYMBOLS
+grouped	a	a	b	1		b SYMBOLS,b NUMBER
+number	c	c	a	1		a NUMBER,b NUMBER
+grouped	b	a	a	1	c|nine|zhuyin|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	
+nine	c	b	d	1	b|other|zhuyin-nine|as,df,qw,ty,cv,l,ui,op,bn,jk,zx,gh,er,m|1|0|2|full	
 other	d	c	a	1		a null,c NUMBER
-letters	a	d	a	1	b|letters|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full	a null,c NUMBER
-nine	b		c	0	b|number|qwerty|qw,qw|1|0|0|phone	c SYMBOLS,d SYMBOLS,d null
-letters	b	a	b	0	d|letters|k14||1|0|0|full	c SYMBOLS,c null
-grouped	c	d	a	0	d|letters|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	b null,d NUMBER,b null
-null	d	a	b	1		
-grouped	d	d		1	d|letters|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|	
-other	a	c	a	1	a|letters|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|full,phone	
-nine	a	d	d	1	c|grouped|nine||0|0|2|full	
-symbols	b		a	1		d SYMBOLS,b NUMBER,c NUMBER
+letters	a	d	a	1	b|grouped|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full	a null,c NUMBER
+nine	b		c	0	b|zhuyin|nine|qw,qw|1|0|0|phone	c SYMBOLS,d SYMBOLS,d null
+other	b	a	b	0	d|symbols|zhuyin-nine||1|0|0|full	c SYMBOLS,c null
+letters	c	d	a	0	d|symbols|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	b null,d NUMBER,b null
+grouped	d	a	b	1		
+letters	d	d		1	d|symbols||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|	
+other	a	c	a	1	a|nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|full,phone	
+nine	a	d	d	1	c|grouped|qwerty||0|0|2|full	
+zhuyin-nine	b		a	1		d SYMBOLS,b NUMBER,c NUMBER
 grouped	a	c	a	1		
-grouped	a	a		0		
-letters	c	c	d	1		d null,b SYMBOLS
-grouped	d	a	c	0	d|nine||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	a SYMBOLS,a NUMBER,a NUMBER
+nine	a	a		0		
+zhuyin	c	c	d	1		d null,b SYMBOLS
+other	d	a	c	0	d|grouped|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	a SYMBOLS,a NUMBER,a NUMBER
 nine	c	b	a	0	b|letters|qwerty|qw,qw|1|1|1|phone	b SYMBOLS,b NUMBER,a null
-null	a		a	0		a SYMBOLS,b NUMBER
-symbols	d	c	b	1		d SYMBOLS
-symbols	b			1		b null
-grouped	d	a		1		a NUMBER,b null
-number	b	a		0		b null,b NUMBER
-grouped	a	b	c	0		d NUMBER,d NUMBER,c SYMBOLS
-other	d	d	a	1		d NUMBER,d SYMBOLS
-null	a	d	d	1	c|nine|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full,phone	c NUMBER,d null
-letters	c	d	a	1		b null
+letters	a		a	0		a SYMBOLS,b NUMBER
+zhuyin-nine	d	c	b	1		d SYMBOLS
+grouped	b			1		b null
+letters	d	a		1		a NUMBER,b null
+zhuyin	b	a		0		b null,b NUMBER
+null	a	b	c	0		d NUMBER,d NUMBER,c SYMBOLS
+symbols	d	d	a	1		d NUMBER,d SYMBOLS
+letters	a	d	d	1	c|zhuyin-nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full,phone	c NUMBER,d null
+nine	c	d	a	1		b null
 letters	b	b	d	1		d null,a null
-nine	b	b	c	0		d SYMBOLS,b SYMBOLS
-letters	b	a	b	0	d|letters|k14|qw,qw|1|0|2|full	
-other	c	b	c	0		d SYMBOLS,c SYMBOLS,a null
-null	b	d		1	a|grouped|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full	a SYMBOLS,b NUMBER,b null
-symbols	b	a		1	a|grouped|k14|qw,qw|0|0|0|	b NUMBER
-symbols	d	d		1	a|grouped|number|qw,qw|0|1|0|full	d NUMBER,a null
-grouped	a	a	a	0		b SYMBOLS
-other	b	b	b	0	a|letters|nine||1|0|0|full,phone	d null,b null,b null
-nine	b	b	d	0	a|nine|nine||1|1|2|	d null,a NUMBER
-number	c		c	1	b|grouped||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full,phone	b null,a NUMBER
-letters	c	d	b	0		d null
-grouped	a	d	c	0	d|letters|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|	b NUMBER,a SYMBOLS,a SYMBOLS
-number	b	b		0		a SYMBOLS,c NUMBER
-number	b	b	a	1		a null,c SYMBOLS
+number	b	b	c	0		d SYMBOLS,b SYMBOLS
+letters	b	a	b	0	d|grouped|nine|qw,qw|1|0|2|full	
+symbols	c	b	c	0		d SYMBOLS,c SYMBOLS,a null
+nine	b	d		1	a|zhuyin-nine|zhuyin-nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full	a SYMBOLS,b NUMBER,b null
+symbols	b	a		1	a|letters|k14|qw,qw|0|0|0|	b NUMBER
+nine	d	d		1	a|other|k18|qw,qw|0|1|0|full	d NUMBER,a null
+number	a	a	a	0		b SYMBOLS
+zhuyin	b	b	b	0	a|zhuyin-nine|qwerty||1|0|0|full,phone	d null,b null,b null
+other	b	b	d	0	a|other|k18||1|1|2|	d null,a NUMBER
+zhuyin-nine	c		c	1	b|grouped|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full,phone	b null,a NUMBER
+number	c	d	b	0		d null
+letters	a	d	c	0	d|grouped|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|	b NUMBER,a SYMBOLS,a SYMBOLS
+nine	b	b		0		a SYMBOLS,c NUMBER
+symbols	b	b	a	1		a null,c SYMBOLS
 grouped	a	b	a	1		d null,a NUMBER
-number	b	c		1	b|grouped|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|1|1|phone	c NUMBER,a NUMBER
+symbols	b	c		1	b|symbols|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|1|1|phone	c NUMBER,a NUMBER
 grouped	a	b	d	0		
-grouped	d		c	0	c|letters|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	b NUMBER,b NUMBER,d NUMBER
-letters	d	b	b	1	c|grouped||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|	a NUMBER,b SYMBOLS
-other	c	c	d	0		d NUMBER
-null	d	b	d	0		a SYMBOLS,d null
-number	a		d	0		d null,a SYMBOLS
-grouped	d	a	a	1		
-symbols	b	c	c	0		c NUMBER,c SYMBOLS
-nine	c	c	a	1	b|letters|qwerty|bn,q w,l,cv,as,op,m,zx,ty,ui,df,er,gh,jk|1|1|1|full	a NUMBER,b NUMBER,c SYMBOLS
-nine	a	b	c	0		
-null	d	c	a	1		a null,c NUMBER
-symbols	a	c	c	0	d|other|nine||0|0|0|full,phone	d null,a null,c SYMBOLS
+grouped	d		c	0	c|grouped|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	b NUMBER,b NUMBER,d NUMBER
+zhuyin	d	b	b	1	c|letters||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|	a NUMBER,b SYMBOLS
+grouped	c	c	d	0		d NUMBER
+other	d	b	d	0		a SYMBOLS,d null
+nine	a		d	0		d null,a SYMBOLS
+other	d	a	a	1		
+nine	b	c	c	0		c NUMBER,c SYMBOLS
+letters	c	c	a	1	b|grouped|nine|bn,q w,l,cv,as,op,m,zx,ty,ui,df,er,gh,jk|1|1|1|full	a NUMBER,b NUMBER,c SYMBOLS
+other	a	b	c	0		
+grouped	d	c	a	1		a null,c NUMBER
+nine	a	c	c	0	d|nine|||0|0|0|full,phone	d null,a null,c SYMBOLS
 grouped	c	b	c	0		
-grouped	c	b		0	d|symbols|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	c NUMBER
-grouped	a	b		1		a null,b null
-nine	d	d	d	0	a|letters|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|2|	a null,a null,a SYMBOLS
-other	d	b	b	0		b SYMBOLS,b SYMBOLS
-grouped	a	c	c	0		a NUMBER
-number	d	a	d	0	b|grouped|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	
-nine	a	a		1		d null
-letters	c		c	0		d null
-letters	d	c	b	1		b NUMBER
-nine	d		b	1	c|nine|k18|q,sd,fg,xc,u,y,h,jk,l;,p,a,v,bn,io,z,rt,we,m|1|1|2|full,phone	b NUMBER
-letters	a	d	d	1		
+number	c	b		0	d|symbols||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	c NUMBER
+null	a	b		1		a null,b null
+zhuyin	d	d	d	0	a|other|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|2|	a null,a null,a SYMBOLS
+grouped	d	b	b	0		b SYMBOLS,b SYMBOLS
+nine	a	c	c	0		a NUMBER
+null	d	a	d	0	b|symbols|zhuyin|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	
+grouped	a	a		1		d null
+null	c		c	0		d null
+grouped	d	c	b	1		b NUMBER
+null	d		b	1	c|other|k18|q,sd,fg,xc,u,y,h,jk,l;,p,a,v,bn,io,z,rt,we,m|1|1|2|full,phone	b NUMBER
+zhuyin-nine	a	d	d	1		
 grouped	d			1		d null,a null,a null
-nine	d		b	0	b|grouped|qwerty||1|1|1|phone	
-null	d	b	b	0		a SYMBOLS
-nine	b	b	c	1		d SYMBOLS,a null,d NUMBER
-symbols	c	d	a	1	d|letters||qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|1|1|phone	b NUMBER,b NUMBER,c SYMBOLS
-letters	d	c	c	0		
-letters	b	c	c	0		
-symbols	d	c	c	1	a|nine|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	
-null	c	b	b	0		
-grouped	a	a		1		c SYMBOLS,c SYMBOLS
-number	d	d		0		c NUMBER,a NUMBER
-null	b	b	b	0		
-grouped	a	a		0	b|grouped|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full,phone	c NUMBER,a SYMBOLS,c NUMBER
-null	b	a	a	1		b SYMBOLS,b NUMBER
-symbols	b	b	d	1	c|number|qwerty|df,cv,jk,ty,op,as,ui,l,m,bn,qw,gh,er,zx|1|0|2|full	
-grouped	d	a	d	1		
-letters	d	c		0		d null,c SYMBOLS
-letters	b		a	1		d SYMBOLS,d null
-nine	a	c	d	1	a|nine|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|phone	a null,d null,a null
-null	a	b	a	1		b null,a SYMBOLS,b NUMBER
-nine	d	b	d	0		
+number	d		b	0	b|symbols|number||1|1|1|phone	
+grouped	d	b	b	0		a SYMBOLS
+symbols	b	b	c	1		d SYMBOLS,a null,d NUMBER
+null	c	d	a	1	d|nine|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|1|1|phone	b NUMBER,b NUMBER,c SYMBOLS
+grouped	d	c	c	0		
+other	b	c	c	0		
+letters	d	c	c	1	a|nine|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	
+letters	c	b	b	0		
+nine	a	a		1		c SYMBOLS,c SYMBOLS
+letters	d	d		0		c NUMBER,a NUMBER
+grouped	b	b	b	0		
+grouped	a	a		0	b|nine|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full,phone	c NUMBER,a SYMBOLS,c NUMBER
+symbols	b	a	a	1		b SYMBOLS,b NUMBER
+letters	b	b	d	1	c|letters|zhuyin-nine|df,cv,jk,ty,op,as,ui,l,m,bn,qw,gh,er,zx|1|0|2|full	
+other	d	a	d	1		
+grouped	d	c		0		d null,c SYMBOLS
+zhuyin-nine	b		a	1		d SYMBOLS,d null
+nine	a	c	d	1	a|grouped|zhuyin-nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|phone	a null,d null,a null
+zhuyin	a	b	a	1		b null,a SYMBOLS,b NUMBER
+letters	d	b	d	0		
 null	b		c	1		b null,c SYMBOLS
-letters	c			0	c|number|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	d SYMBOLS
-number	d		a	1		
-letters	c	a		1		
-null	a		d	0	c|grouped|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	
+number	c			0	c|letters|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	d SYMBOLS
+letters	d		a	1		
+grouped	c	a		1		
+nine	a		d	0	c|zhuyin-nine||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	
 letters	b	d	c	0		
-grouped	c		c	0	a|grouped|qwerty||1|0|1|full	b SYMBOLS
-letters	b	b	b	1	b|symbols|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|0|full	a null,b null,a null
-letters	c	b	c	1	c|grouped|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full	c null,b NUMBER,a null
-letters	a	c	c	1		d NUMBER,d NUMBER,a SYMBOLS
-number	b	b	d	0		c NUMBER,a NUMBER
-nine	d	b	a	1		b NUMBER,c SYMBOLS
-letters	a	b	d	0		c NUMBER
-nine	b	b	b	1	d|symbols||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	
+zhuyin-nine	c		c	0	a|zhuyin-nine|nine||1|0|1|full	b SYMBOLS
+grouped	b	b	b	1	b|grouped|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|0|full	a null,b null,a null
+nine	c	b	c	1	c|letters|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full	c null,b NUMBER,a null
+zhuyin-nine	a	c	c	1		d NUMBER,d NUMBER,a SYMBOLS
+grouped	b	b	d	0		c NUMBER,a NUMBER
+grouped	d	b	a	1		b NUMBER,c SYMBOLS
+nine	a	b	d	0		c NUMBER
+grouped	b	b	b	1	d|grouped|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	
 grouped	b	d	c	1		c SYMBOLS,b null,c null
-grouped	a			0		d SYMBOLS,a SYMBOLS
-grouped	c		c	0		d SYMBOLS,a null
-grouped	d	a	b	1		c NUMBER,c SYMBOLS,c NUMBER
-null	d	a		0		b NUMBER
-nine	a	b		1		d NUMBER,a null,b null
-grouped	d		d	0		
-grouped	d	b		1	d|number|||1|0|0|full	
-grouped	d	d		0	a|letters|number||1|0|2|full,phone	a null,a SYMBOLS
-symbols	d	d		1	a|symbols|qwerty|qw,qw|1|1|1|full	b NUMBER,d null,a null
-grouped	b	d	c	0	c|letters|number|qw,qw|1|0|1|full,phone	a SYMBOLS,c SYMBOLS,b NUMBER
-grouped	d	b	d	0	a|letters|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	d null
-null	d	d		1		c NUMBER
-other	a		b	1		b null
-nine	a	b	a	1		a NUMBER,b SYMBOLS
-symbols	c	c		1		
-grouped	d	d	d	0	b|other|nine||1|1|2|	d SYMBOLS,d null,d NUMBER
-nine	d	a	a	1		c SYMBOLS,d null
+letters	a			0		d SYMBOLS,a SYMBOLS
+null	c		c	0		d SYMBOLS,a null
+nine	d	a	b	1		c NUMBER,c SYMBOLS,c NUMBER
+other	d	a		0		b NUMBER
+letters	a	b		1		d NUMBER,a null,b null
+letters	d		d	0		
+letters	d	b		1	d|letters|k14||1|0|0|full	
+null	d	d		0	a|nine|qwerty||1|0|2|full,phone	a null,a SYMBOLS
+zhuyin	d	d		1	a|grouped||qw,qw|1|1|1|full	b NUMBER,d null,a null
+letters	b	d	c	0	c|nine|k14|qw,qw|1|0|1|full,phone	a SYMBOLS,c SYMBOLS,b NUMBER
+zhuyin-nine	d	b	d	0	a|grouped||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	d null
+grouped	d	d		1		c NUMBER
+grouped	a		b	1		b null
+grouped	a	b	a	1		a NUMBER,b SYMBOLS
+zhuyin-nine	c	c		1		
+grouped	d	d	d	0	b|nine|nine||1|1|2|	d SYMBOLS,d null,d NUMBER
+zhuyin-nine	d	a	a	1		c SYMBOLS,d null
 letters	b	c		0		a SYMBOLS,c SYMBOLS
-nine	c	b	a	0	d|nine|number||1|0|1|full	b null,c NUMBER,b SYMBOLS
-null	a	c		1		
-nine	a	d	c	0		b NUMBER,d null
-letters	d	a	a	0		
-grouped	c	b	a	1		c SYMBOLS,d SYMBOLS,d SYMBOLS
-nine	b		a	0		
-letters	c	c	b	0		
-grouped	a	a	a	1		
-grouped	c	a	a	0		c null
-number	c	c	a	1	b|grouped|k14|l,ui,er,zx,cv,m,gh,as,wq,bn,op,df,ty,jk|1|0|1|full,phone	
-symbols	a		b	1		a NUMBER,b null
-grouped	c	d	c	1		a null,a null
-grouped	d		c	0		
-symbols	a	c	b	1	b|nine||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	a SYMBOLS,a null,d null
-grouped	c	d	d	0		c SYMBOLS,d null,d NUMBER
-grouped	a	d	b	0	c|grouped|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	b NUMBER
-other	a	b	d	0		
-nine	a	a	d	1	b|letters|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	b null,b null
-symbols	b	b		1		b SYMBOLS
-letters	d	d	b	1		c SYMBOLS
-null	d		d	1		
+grouped	c	b	a	0	d|symbols|||1|0|1|full	b null,c NUMBER,b SYMBOLS
+symbols	a	c		1		
+grouped	a	d	c	0		b NUMBER,d null
+nine	d	a	a	0		
+number	c	b	a	1		c SYMBOLS,d SYMBOLS,d SYMBOLS
+letters	b		a	0		
+nine	c	c	b	0		
+null	a	a	a	1		
+zhuyin-nine	c	a	a	0		c null
+symbols	c	c	a	1	b|grouped|qwerty|l,ui,er,zx,cv,m,gh,as,wq,bn,op,df,ty,jk|1|0|1|full,phone	
+grouped	a		b	1		a NUMBER,b null
+symbols	c	d	c	1		a null,a null
+zhuyin-nine	d		c	0		
+null	a	c	b	1	b|grouped|zhuyin-nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	a SYMBOLS,a null,d null
+nine	c	d	d	0		c SYMBOLS,d null,d NUMBER
+zhuyin-nine	a	d	b	0	c|grouped||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	b NUMBER
+grouped	a	b	d	0		
+letters	a	a	d	1	b|nine|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	b null,b null
+grouped	b	b		1		b SYMBOLS
+zhuyin-nine	d	d	b	1		c SYMBOLS
+other	d		d	1		
 letters	a	c	d	1		c null,a NUMBER,a null
 grouped	c		b	0		
-grouped	d	d	d	0	c|grouped|qwerty|yuiop,ghjkl,asdf,qwert,bnm,zxcv|1|0|1|full	
-other	d	b		0	d|other|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	c NUMBER,a NUMBER
-number	b		a	0		
-letters	c	d	c	0		a null
-number	d	a		1		a SYMBOLS
-nine	b	b	b	1	b|other||zxcv,asdf,bnm,ghjkl,qwert,yuiop|1|1|0|phone	b null
-nine	c	b	d	1	c|other|nine||1|1|2|	c NUMBER,d SYMBOLS
-symbols	c	a		1		
-nine	c	a	c	1		
-null	a	b	a	0		c SYMBOLS
-grouped	b	d	c	0	a|grouped|k14|qw,qw|1|1|2|	c SYMBOLS,a NUMBER,a NUMBER
-grouped	d	d		1	b|nine|k14|l,gh,qw,jk,ty,m,er,df,zx,cv,as,op,bn,ui|0|1|2|full	b SYMBOLS
-nine	b	d	d	0		d NUMBER,c null,b SYMBOLS
-grouped	d			1	a|letters|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	c NUMBER,b NUMBER
-number	d		c	0		a null
-grouped	b	b		0	d|number|||1|0|1|full,phone	a null,a SYMBOLS
-other	a	b	d	0		
-letters	a	b	c	0		
-grouped	d	c	a	1	d|letters|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	d SYMBOLS,b null,a SYMBOLS
-nine	b	a	d	1		
-nine	b	b	b	1	b|grouped|number||0|1|2|full,phone	a SYMBOLS,c null,b NUMBER
-other	c	c	d	1		b SYMBOLS,c null
-grouped	c		a	0	b|letters|qwerty||1|0|1|full,phone	d SYMBOLS
-grouped	c	d	d	0		d null,a SYMBOLS,a SYMBOLS
-null	c		c	0	a|grouped|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	c NUMBER,c NUMBER
-other	a	c	c	0	b|symbols||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	a SYMBOLS
-number	d	d	d	0	a|other|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full,phone	b NUMBER
-grouped	b		b	1	a|letters|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	d NUMBER
-grouped	c	d	b	0	c|symbols|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full,phone	b null,b null
-number	b	b	c	1	d|letters||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	b null,a null
-nine	b		c	0	c|letters|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|1|full	a SYMBOLS,d NUMBER,a SYMBOLS
-grouped	d		b	0	d|other|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	b null
-number	a	b		1	b|number|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	
-grouped	a	d		1	d|grouped|nine|asdf,bnm,zxcv,ghjkl,qwert,yuiop|1|0|1|	a SYMBOLS,d SYMBOLS,b SYMBOLS
-number	c	d	c	0		c NUMBER,a SYMBOLS,b NUMBER
-symbols	d	c	d	0	a|letters|number||1|1|1|full	d null
-grouped	d	a		1		c null,a NUMBER
-symbols	d	b		1	d|grouped|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	
-symbols	a	a	a	0	c|grouped|number|we,v,xc,sd,p,q,l;,h,fg,u,rt,y,bn,io,m,jk,z,a|0|1|1|full	d NUMBER
-grouped	c	b	a	1		
-grouped	c	b		1		b null,b null,a null
-grouped	a	c	d	0		
-nine	b	a		1	b|grouped|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|phone	a NUMBER
+number	d	d	d	0	c|grouped|qwerty|yuiop,ghjkl,asdf,qwert,bnm,zxcv|1|0|1|full	
+letters	d	b		0	d|nine|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	c NUMBER,a NUMBER
+letters	b		a	0		
+zhuyin-nine	c	d	c	0		a null
+letters	d	a		1		a SYMBOLS
+letters	b	b	b	1	b|number|zhuyin|zxcv,asdf,bnm,ghjkl,qwert,yuiop|1|1|0|phone	b null
+null	c	b	d	1	c|number|zhuyin||1|1|2|	c NUMBER,d SYMBOLS
+grouped	c	a		1		
+letters	c	a	c	1		
+zhuyin	a	b	a	0		c SYMBOLS
+zhuyin-nine	b	d	c	0	a|nine|nine|qw,qw|1|1|2|	c SYMBOLS,a NUMBER,a NUMBER
+number	d	d		1	b|nine|number|l,gh,qw,jk,ty,m,er,df,zx,cv,as,op,bn,ui|0|1|2|full	b SYMBOLS
+zhuyin	b	d	d	0		d NUMBER,c null,b SYMBOLS
+grouped	d			1	a|nine||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	c NUMBER,b NUMBER
+symbols	d		c	0		a null
+nine	b	b		0	d|grouped|zhuyin-nine||1|0|1|full,phone	a null,a SYMBOLS
+nine	a	b	d	0		
+number	a	b	c	0		
+number	d	c	a	1	d|other|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	d SYMBOLS,b null,a SYMBOLS
+grouped	b	a	d	1		
+zhuyin	b	b	b	1	b|nine|number||0|1|2|full,phone	a SYMBOLS,c null,b NUMBER
+grouped	c	c	d	1		b SYMBOLS,c null
+null	c		a	0	b|letters|nine||1|0|1|full,phone	d SYMBOLS
+nine	c	d	d	0		d null,a SYMBOLS,a SYMBOLS
+grouped	c		c	0	a|letters|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	c NUMBER,c NUMBER
+nine	a	c	c	0	b|symbols|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	a SYMBOLS
+letters	d	d	d	0	a|nine|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full,phone	b NUMBER
+letters	b		b	1	a|nine|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	d NUMBER
+zhuyin-nine	c	d	b	0	c|grouped|zhuyin-nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full,phone	b null,b null
+letters	b	b	c	1	d|nine|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	b null,a null
+letters	b		c	0	c|number|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|1|full	a SYMBOLS,d NUMBER,a SYMBOLS
+zhuyin	d		b	0	d|letters|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	b null
+grouped	a	b		1	b|letters|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	
+letters	a	d		1	d|grouped|k14|asdf,bnm,zxcv,ghjkl,qwert,yuiop|1|0|1|	a SYMBOLS,d SYMBOLS,b SYMBOLS
+symbols	c	d	c	0		c NUMBER,a SYMBOLS,b NUMBER
+zhuyin	d	c	d	0	a|other|nine||1|1|1|full	d null
+null	d	a		1		c null,a NUMBER
+nine	d	b		1	d|letters|zhuyin|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	
+nine	a	a	a	0	c|zhuyin-nine|qwerty|we,v,xc,sd,p,q,l;,h,fg,u,rt,y,bn,io,m,jk,z,a|0|1|1|full	d NUMBER
+letters	c	b	a	1		
+symbols	c	b		1		b null,b null,a null
+zhuyin-nine	a	c	d	0		
+grouped	b	a		1	b|nine|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|phone	a NUMBER
 number	b		a	0		b null,b null
-nine	d	c	c	1	d|other||qw,qw|1|0|2|full	d NUMBER,d SYMBOLS
-other	b	b	c	0		c null,a null,c NUMBER
+zhuyin-nine	d	c	c	1	d|zhuyin||qw,qw|1|0|2|full	d NUMBER,d SYMBOLS
+nine	b	b	c	0		c null,a null,c NUMBER
 nine	c	a	b	0		a null,d SYMBOLS,b SYMBOLS
-other	d		c	1	d|letters|number|qw,qw|1|0|1|	b SYMBOLS
-number	d	c	b	0	d|grouped|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	b SYMBOLS
-letters	d	b	a	0	b|letters|nine||1|1|2|full,phone	c NUMBER
-grouped	c	c	b	0		
-nine	a	b	b	0		
-grouped	c	d	a	1		
-other	c	b		0	a|grouped|nine|qw,qw|1|0|2|full,phone	b NUMBER
-number	d		a	1		c null,d null
-nine	c	a	d	1	b|grouped|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|1|phone	b SYMBOLS
-nine	a	a	a	0	a|other|qwerty|op,cv,wq,er,df,ui,zx,m,as,ty,l,gh,bn,jk|1|1|1|	
-letters	c	a	a	0		b SYMBOLS,c SYMBOLS
-number	d	b	b	0		d null,a SYMBOLS
+null	d		c	1	d|symbols|zhuyin-nine|qw,qw|1|0|1|	b SYMBOLS
+nine	d	c	b	0	d|symbols|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	b SYMBOLS
+zhuyin	d	b	a	0	b|zhuyin|zhuyin-nine||1|1|2|full,phone	c NUMBER
+symbols	c	c	b	0		
+grouped	a	b	b	0		
+null	c	d	a	1		
+symbols	c	b		0	a|grouped|nine|qw,qw|1|0|2|full,phone	b NUMBER
+nine	d		a	1		c null,d null
+zhuyin-nine	c	a	d	1	b|symbols|zhuyin|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|1|phone	b SYMBOLS
+grouped	a	a	a	0	a|number|number|op,cv,wq,er,df,ui,zx,m,as,ty,l,gh,bn,jk|1|1|1|	
+null	c	a	a	0		b SYMBOLS,c SYMBOLS
+zhuyin	d	b	b	0		d null,a SYMBOLS
 grouped	a			1		
-letters	c	a	c	1	d|grouped|k14|qw,qw|1|1|1|full	b NUMBER
-symbols	a	b	d	1	b|nine|number||1|0|0|full	d null
-number	b	c	d	0	c|nine||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|phone	
-letters	a		d	1	b|letters|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	a NUMBER
-letters	d	d	a	1	c|nine||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full,phone	a NUMBER
-grouped	d	b	c	1	a|grouped||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	a SYMBOLS,a SYMBOLS,a NUMBER
-nine	b	c	c	1	b|symbols|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|0|phone	
-nine	b	d		0		b null,d SYMBOLS
-other	c	a		1		b NUMBER,a NUMBER
-other	d		d	1	a|nine|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|	b NUMBER,b null
-grouped	d	a	d	1		c null,d NUMBER
-letters	b	b	a	0		d NUMBER
-null	a		b	0		d NUMBER,c SYMBOLS,a null
-nine	b	b		0	b|grouped|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|phone	
-nine	c	b	c	0	b|nine|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|	d null,d NUMBER
-nine	c	c	c	0		
-other	c	c	d	0	c|grouped||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	
-grouped	d	a	b	1	c|number|number||1|0|1|	d SYMBOLS,a NUMBER,d null
-letters	a	c	c	1	b|letters|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full,phone	a SYMBOLS,c SYMBOLS,b null
-grouped	b	c	d	0	b|letters|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|phone	b SYMBOLS,b null,a NUMBER
-other	a	b	c	0		
-symbols	c	c	c	0	d|nine|nine|ghjkl,bnm,asdf,qwert,zxcv,yuiop|1|0|2|full	
-nine	a	c	b	1		
-symbols	b	c	b	0		
-other	b	a	a	1	d|other|k14|jk,wq,df,ty,l,gh,m,as,bn,er,op,ui,cv,zx|0|0|1|full	a NUMBER,b SYMBOLS
-nine	c		b	0		d SYMBOLS
-other	a		c	0	a|nine|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|2|full	b null
-letters	d	a	c	1	b|letters|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|0|phone	b NUMBER,b null,a NUMBER
-letters	a	d	d	1	c|grouped|||1|1|0|	c SYMBOLS,a SYMBOLS,b NUMBER
+null	c	a	c	1	d|grouped||qw,qw|1|1|1|full	b NUMBER
+grouped	a	b	d	1	b|grouped|number||1|0|0|full	d null
+other	b	c	d	0	c|zhuyin-nine|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|phone	
+nine	a		d	1	b|grouped|zhuyin-nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	a NUMBER
+nine	d	d	a	1	c|nine|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full,phone	a NUMBER
+grouped	d	b	c	1	a|zhuyin|zhuyin-nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	a SYMBOLS,a SYMBOLS,a NUMBER
+letters	b	c	c	1	b|letters|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|0|phone	
+number	b	d		0		b null,d SYMBOLS
+symbols	c	a		1		b NUMBER,a NUMBER
+zhuyin	d		d	1	a|nine|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|	b NUMBER,b null
+zhuyin	d	a	d	1		c null,d NUMBER
+zhuyin	b	b	a	0		d NUMBER
+symbols	a		b	0		d NUMBER,c SYMBOLS,a null
+letters	b	b		0	b|zhuyin-nine|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|phone	
+zhuyin-nine	c	b	c	0	b|letters|zhuyin|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|	d null,d NUMBER
+letters	c	c	c	0		
+zhuyin	c	c	d	0	c|zhuyin-nine|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	
+nine	d	a	b	1	c|letters|zhuyin||1|0|1|	d SYMBOLS,a NUMBER,d null
+other	a	c	c	1	b|symbols|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full,phone	a SYMBOLS,c SYMBOLS,b null
+other	b	c	d	0	b|letters|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|phone	b SYMBOLS,b null,a NUMBER
+zhuyin-nine	a	b	c	0		
+nine	c	c	c	0	d|grouped||ghjkl,bnm,asdf,qwert,zxcv,yuiop|1|0|2|full	
+letters	a	c	b	1		
+zhuyin-nine	b	c	b	0		
+number	b	a	a	1	d|grouped|nine|jk,wq,df,ty,l,gh,m,as,bn,er,op,ui,cv,zx|0|0|1|full	a NUMBER,b SYMBOLS
+zhuyin-nine	c		b	0		d SYMBOLS
+zhuyin-nine	a		c	0	a|nine|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|2|full	b null
+grouped	d	a	c	1	b|zhuyin|zhuyin-nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|0|phone	b NUMBER,b null,a NUMBER
+zhuyin-nine	a	d	d	1	c|zhuyin|k14||1|1|0|	c SYMBOLS,a SYMBOLS,b NUMBER
 grouped	a	b	d	1		d NUMBER,d NUMBER,c null
-letters	d	c	a	0	d|letters|number|as,er,bn,cv,jk,q w,ty,zx,m,op,gh,ui,l,df|1|0|1|full	b null,c NUMBER
-nine	c	b		0	c|grouped|number|op,ty,q w,jk,ui,bn,as,l,cv,df,gh,zx,er,m|1|1|0|phone	c NUMBER,a NUMBER
-letters	c	c	d	1		
-grouped	d		a	1		a SYMBOLS,b null
-null	c		d	0	a|letters|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	c NUMBER,b SYMBOLS,d SYMBOLS
-grouped	a	a	a	1	b|nine|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full	c NUMBER,a SYMBOLS
-grouped	a		d	1		c NUMBER,d null
-number	d		d	0	a|number|k14|qw,qw|0|0|2|phone	b null
-grouped	b		b	0	a|grouped|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	d NUMBER
+symbols	d	c	a	0	d|grouped|zhuyin-nine|as,er,bn,cv,jk,q w,ty,zx,m,op,gh,ui,l,df|1|0|1|full	b null,c NUMBER
+letters	c	b		0	c|symbols||op,ty,q w,jk,ui,bn,as,l,cv,df,gh,zx,er,m|1|1|0|phone	c NUMBER,a NUMBER
+grouped	c	c	d	1		
+null	d		a	1		a SYMBOLS,b null
+zhuyin	c		d	0	a|grouped|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	c NUMBER,b SYMBOLS,d SYMBOLS
+grouped	a	a	a	1	b|grouped|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full	c NUMBER,a SYMBOLS
+nine	a		d	1		c NUMBER,d null
+number	d		d	0	a|grouped|nine|qw,qw|0|0|2|phone	b null
+grouped	b		b	0	a|letters|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	d NUMBER
 grouped	d		d	0		d SYMBOLS,a null,d NUMBER
-other	d	a	a	0		
-symbols	b	d		1	b|other|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d null,b SYMBOLS
-nine	b		a	0		b null,a SYMBOLS
-nine	b	b	d	0		
-other	d	c	b	0	c|number|number|qw,qw|1|0|2|phone	
-nine	d	c	b	1	a|grouped||bn,l;,y,u,we,h,v,z,sd,xc,rt,q,fg,io,m,a,p,jk|1|1|1|	
-symbols	a	c	d	0	c|grouped|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	b NUMBER,d SYMBOLS
-letters	d	c	c	1	a|number|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone	
-grouped	b	a	d	0	d|grouped|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full	d NUMBER,c NUMBER
-nine	d	d	d	0		
-number	b	b	c	0	a|nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	b null,d NUMBER,b SYMBOLS
-grouped	c	b	d	0	d|nine|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	d NUMBER
+null	d	a	a	0		
+letters	b	d		1	b|number|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d null,b SYMBOLS
+grouped	b		a	0		b null,a SYMBOLS
+zhuyin-nine	b	b	d	0		
+grouped	d	c	b	0	c|other|qwerty|qw,qw|1|0|2|phone	
+null	d	c	b	1	a|grouped|nine|bn,l;,y,u,we,h,v,z,sd,xc,rt,q,fg,io,m,a,p,jk|1|1|1|	
+zhuyin	a	c	d	0	c|letters|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	b NUMBER,d SYMBOLS
+letters	d	c	c	1	a|other|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone	
+other	b	a	d	0	d|grouped|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full	d NUMBER,c NUMBER
+zhuyin-nine	d	d	d	0		
+zhuyin-nine	b	b	c	0	a|grouped||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	b null,d NUMBER,b SYMBOLS
+null	c	b	d	0	d|number||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	d NUMBER
 letters	c	d	c	0		a SYMBOLS
-grouped	d	a	d	1	a|grouped||qw,qw|0|1|0|full	
-symbols	a	b		0		a SYMBOLS
-other	c	c	a	0	c|grouped|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full,phone	d NUMBER,d null
-nine	c		a	1		d null
-grouped	c	d	a	1	d|other|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|phone	c NUMBER,a null,c null
-null	b	b	c	1	b|nine|k14|qw,qw|0|0|0|full,phone	a SYMBOLS
-letters	d	b	d	0	c|other|k18|qw,qw|1|0|2|full	b null
+null	d	a	d	1	a|letters|zhuyin|qw,qw|0|1|0|full	
+grouped	a	b		0		a SYMBOLS
+zhuyin	c	c	a	0	c|letters|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full,phone	d NUMBER,d null
+number	c		a	1		d null
+zhuyin	c	d	a	1	d|number||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|phone	c NUMBER,a null,c null
+null	b	b	c	1	b|other|nine|qw,qw|0|0|0|full,phone	a SYMBOLS
+zhuyin-nine	d	b	d	0	c|other|qwerty|qw,qw|1|0|2|full	b null
 grouped	c	d	c	1		d null,c null,d SYMBOLS
-letters	a	b	b	0		
-letters	b			1	b|letters|k14|qw,qw|1|0|1|phone	c NUMBER,a null,d SYMBOLS
-grouped	a	d	c	0		d null
-number	c	a	d	1		c SYMBOLS,b SYMBOLS
-grouped	b	c	b	0	b|letters|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full	c NUMBER,c NUMBER
-grouped	a	d	c	1	c|nine|number|l,gh,ty,df,cv,ui,jk,op,er,zx,m,bn,as,q w|1|1|2|	b NUMBER,c NUMBER,b NUMBER
-other	c	c	b	1	a|grouped|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|1|full	
-nine	b	d	b	1		b NUMBER,c SYMBOLS,c NUMBER
-grouped	d	c	d	1		
-grouped	c	a	b	0	a|letters|number||1|1|0|full	c null,c SYMBOLS,c SYMBOLS
-grouped	d	a		0	c|symbols||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	
-grouped	c	a	a	1	b|symbols|k18|ui,qw,op,l,cv,zx,as,jk,m,bn,ty,er,gh,df|1|1|0|full	c SYMBOLS,b NUMBER,d null
-number	d		c	0		c SYMBOLS,d SYMBOLS,c NUMBER
-letters	c		a	0	b|number|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full	b null,b null
-other	d	d		1	a|letters|qwerty|bn,y,jk,a,fg,sd,l;,xc,io,p,v,we,m,h,u,z,q,rt|1|1|2|phone	d SYMBOLS
-nine	a	c	d	0		
-other	b	d	a	0	a|symbols||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	a null,c null
+grouped	a	b	b	0		
+grouped	b			1	b|nine|zhuyin|qw,qw|1|0|1|phone	c NUMBER,a null,d SYMBOLS
+null	a	d	c	0		d null
+grouped	c	a	d	1		c SYMBOLS,b SYMBOLS
+null	b	c	b	0	b|nine|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full	c NUMBER,c NUMBER
+grouped	a	d	c	1	c|grouped||l,gh,ty,df,cv,ui,jk,op,er,zx,m,bn,as,q w|1|1|2|	b NUMBER,c NUMBER,b NUMBER
+nine	c	c	b	1	a|number|zhuyin|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|1|full	
+zhuyin-nine	b	d	b	1		b NUMBER,c SYMBOLS,c NUMBER
+null	d	c	d	1		
+zhuyin-nine	c	a	b	0	a|grouped|qwerty||1|1|0|full	c null,c SYMBOLS,c SYMBOLS
+letters	d	a		0	c|letters|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	
+other	c	a	a	1	b|symbols|number|ui,qw,op,l,cv,zx,as,jk,m,bn,ty,er,gh,df|1|1|0|full	c SYMBOLS,b NUMBER,d null
+zhuyin-nine	d		c	0		c SYMBOLS,d SYMBOLS,c NUMBER
+number	c		a	0	b|other|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full	b null,b null
+number	d	d		1	a|grouped|qwerty|bn,y,jk,a,fg,sd,l;,xc,io,p,v,we,m,h,u,z,q,rt|1|1|2|phone	d SYMBOLS
+letters	a	c	d	0		
+other	b	d	a	0	a|nine|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	a null,c null
 number	c	c	a	0		a null,b SYMBOLS
-other	d	d		0	b|letters|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	b SYMBOLS
-null	c	a	c	1		b SYMBOLS,c SYMBOLS
-symbols	b		c	1		d NUMBER
-symbols	c		c	0		a SYMBOLS,a NUMBER,d NUMBER
-symbols	d	c	b	1	b|symbols||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	a NUMBER,c null,b NUMBER
-grouped	d	b	b	1		c null
+other	d	d		0	b|grouped|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	b SYMBOLS
+zhuyin-nine	c	a	c	1		b SYMBOLS,c SYMBOLS
+number	b		c	1		d NUMBER
+letters	c		c	0		a SYMBOLS,a NUMBER,d NUMBER
+letters	d	c	b	1	b|letters|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	a NUMBER,c null,b NUMBER
+zhuyin	d	b	b	1		c null
 grouped	c	a	d	0		d null,b null,d SYMBOLS
-null	a		a	0	b|grouped|qwerty||1|0|0|	
-number	c	a	b	0		a null,b SYMBOLS
-symbols	c	b		1	a|grouped|k14|qw,qw|1|0|0|phone	b SYMBOLS,d NUMBER
-nine	a	c	a	1	d|grouped|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	a SYMBOLS
-null	c	b	d	0	d|number|qwerty|qw,qw|0|0|1|full	b NUMBER,a NUMBER
-other	d	d	a	1	b|symbols|k18||1|0|2|phone	
-other	a	b	b	1	b|letters|number|qw,qw|1|0|2|full	b NUMBER,b SYMBOLS,a NUMBER
-letters	b			1		
+zhuyin	a		a	0	b|nine|k18||1|0|0|	
+null	c	a	b	0		a null,b SYMBOLS
+nine	c	b		1	a|symbols|zhuyin-nine|qw,qw|1|0|0|phone	b SYMBOLS,d NUMBER
+grouped	a	c	a	1	d|grouped|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	a SYMBOLS
+null	c	b	d	0	d|letters|qwerty|qw,qw|0|0|1|full	b NUMBER,a NUMBER
+letters	d	d	a	1	b|letters|nine||1|0|2|phone	
+symbols	a	b	b	1	b|symbols|nine|qw,qw|1|0|2|full	b NUMBER,b SYMBOLS,a NUMBER
+other	b			1		
 grouped	a	a		0		c null,c NUMBER
-grouped	c		c	1	d|letters|qwerty||1|1|2|phone	a null
-grouped	b	b	c	1		c null,d SYMBOLS
-nine	d		b	0	a|symbols|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	
-grouped	d		b	0	a|grouped|number|qw,cv,zx,l,gh,df,as,bn,er,ty,ui,jk,m,op|1|1|0|phone	b NUMBER
-letters	b	c	d	0	c|letters|k18|we,p,l;,m,sd,a,rt,bn,u,v,io,h,xc,q,y,jk,z,fg|1|1|1|full	d SYMBOLS,d SYMBOLS,d NUMBER
-letters	c	d	a	1		d null,a SYMBOLS
-other	d	b		1	a|grouped|number|qw,qw|0|1|1|phone	a null,c SYMBOLS
-symbols	b	b	c	0		a NUMBER,c null
-number	b	c		0	b|nine|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	c NUMBER,d SYMBOLS
+nine	c		c	1	d|symbols|||1|1|2|phone	a null
+zhuyin	b	b	c	1		c null,d SYMBOLS
+letters	d		b	0	a|grouped|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	
+zhuyin-nine	d		b	0	a|zhuyin|k18|qw,cv,zx,l,gh,df,as,bn,er,ty,ui,jk,m,op|1|1|0|phone	b NUMBER
+symbols	b	c	d	0	c|grouped|number|we,p,l;,m,sd,a,rt,bn,u,v,io,h,xc,q,y,jk,z,fg|1|1|1|full	d SYMBOLS,d SYMBOLS,d NUMBER
+symbols	c	d	a	1		d null,a SYMBOLS
+nine	d	b		1	a|grouped|zhuyin|qw,qw|0|1|1|phone	a null,c SYMBOLS
+grouped	b	b	c	0		a NUMBER,c null
+grouped	b	c		0	b|zhuyin-nine|zhuyin-nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	c NUMBER,d SYMBOLS
 nine	c	c	b	0		b NUMBER,b null,c SYMBOLS
-null	c		d	0		a null,a SYMBOLS,c null
-nine	a	a	a	0	b|nine|k14|qw,qw|1|0|1|full	
+other	c		d	0		a null,a SYMBOLS,c null
+null	a	a	a	0	b|grouped|nine|qw,qw|1|0|1|full	
 letters	c		c	0		
-grouped	b		a	1	c|letters|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full	c NUMBER,c null
-nine	c	b	d	1		c SYMBOLS,b NUMBER,c SYMBOLS
-nine	b			1		
-nine	c	c	c	1	c|grouped|qwerty|a,z,l;,bn,q,p,fg,h,we,io,jk,sd,m,v,xc,y,u,rt|0|1|1|phone	
-grouped	a	a		1	c|grouped|k14|qw,qw|1|0|2|phone	b null,b SYMBOLS
-other	a	a	b	0	a|number|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full	a null,d null,d null
-number	c	a	d	1		d null,c null
-grouped	c	d	a	1		
-grouped	b	b	c	1	b|symbols|k18||1|0|1|full	b NUMBER,a SYMBOLS,b SYMBOLS
-grouped	d	a	a	0		d null
-grouped	a			0	b|grouped|nine|qw,qw|0|1|1|	c NUMBER
-null	b	c	b	0		
-grouped	b		d	0	d|number|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	a NUMBER,d NUMBER
-grouped	a	a	c	1		a SYMBOLS
-other	a	b		1	a|nine|number||1|1|0|full	d null,b SYMBOLS,d SYMBOLS
-letters	a	a		0	c|nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|phone	a NUMBER,d SYMBOLS,d null
-nine	b	b	b	0	c|other||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|	d null
-grouped	a	c	d	1		b SYMBOLS,d NUMBER,d null
-null	a	c	c	0		b SYMBOLS,c SYMBOLS,c NUMBER
-grouped	c	c	a	0		d NUMBER,d SYMBOLS
-symbols	b		d	0		a null,c NUMBER
-letters	d	a	c	0		a SYMBOLS
-grouped	b	c	a	0		
-letters	a	c	c	0		
-grouped	d			0		
-grouped	c	d	c	0	c|number|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full	
-grouped	c	b		1	b|symbols||qw,qw|1|1|1|full,phone	b SYMBOLS,a NUMBER,a NUMBER
-grouped	b		b	1	a|grouped|k14||1|0|1|	
-number	d	b	c	1		
-nine	a	d		0	a|other|k14||1|0|1|phone	b null,c null
-grouped	c	c	d	1		d null,c NUMBER
-letters	a	c		0	a|grouped|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	c SYMBOLS,d null,c null
-number	b	d	b	0	a|grouped|k14||1|1|1|full	c null,d SYMBOLS,b SYMBOLS
-other	a	c	a	0	c|grouped|nine|qw,qw|1|1|0|phone	d NUMBER,c SYMBOLS
-grouped	d			1	a|letters|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full,phone	c NUMBER,a null
-grouped	a	d	a	0	a|other|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	
-grouped	a	c	b	1		c null
-letters	c	a		1	c|letters|k14||1|1|0|full	a SYMBOLS
-letters	b		c	1	a|letters||m,jk,as,l,op,ty,q w,bn,ui,gh,df,er,cv,zx|1|1|2|full	
-letters	d	c	b	0		
-grouped	c	b	b	1	c|grouped|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	d null,c NUMBER,d SYMBOLS
-nine	c	d		1		a SYMBOLS
-other	b	d	a	0		
-other	b	d	a	1		
-nine	a	d	a	0		b SYMBOLS,a NUMBER,c NUMBER
-nine	b	c		1		c SYMBOLS
-nine	b	c	a	1		
-nine	b	b	b	1	d|symbols|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	d null,c SYMBOLS,c SYMBOLS
-grouped	a	c	b	0		c SYMBOLS,a NUMBER
-number	c	c	b	0		
-grouped	a	b	d	0	b|nine|k18||1|0|1|phone	
-letters	c	d	b	0		b NUMBER
-grouped	c	a	d	1	b|other|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|	c null,b null,d null
-grouped	d	a	a	1	a|letters|qwerty|ui,m,cv,gh,df,er,qw,ty,bn,jk,l,op,as,zx|1|0|1|full,phone	a NUMBER
-grouped	b	b	d	0	c|other|nine||0|1|0|	c SYMBOLS,d SYMBOLS,d SYMBOLS
-nine	c	c	d	1	a|grouped||bn,q,v,y,h,io,rt,sd,l;,xc,jk,z,p,fg,we,m,u,a|1|0|2|full	b NUMBER
-number	c	c	c	1	c|nine|k18|bnm,qwert,asdf,yuiop,zxcv,ghjkl|1|1|0|full	c SYMBOLS,b SYMBOLS,a SYMBOLS
-nine	d	d	b	1	b|grouped|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|phone	b null
-null	c	a	b	0		
-nine	a	a	c	0	d|grouped|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone	b NUMBER
-letters	d	d	b	0		c null,b SYMBOLS
-number	c	b	d	0	a|letters|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|0|phone	b NUMBER,c null
-symbols	b	c	a	1	a|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	
-grouped	d	b	c	1		
-nine	d	b		1	a|nine|k18||1|0|1|full,phone	
-symbols	a	b	c	1	c|nine|number|as,l,gh,ty,er,q w,jk,ui,df,zx,m,bn,op,cv|1|1|1|phone	b null,d SYMBOLS
-nine	c			0	b|letters|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	c null,b NUMBER,c NUMBER
-grouped	d			0	b|letters||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full	c null,a SYMBOLS
-null	b	b	b	1		c SYMBOLS,a null,c null
-null	d	c	d	1		a null,a null
-null	a	c	b	0	b|symbols|number|bn,gh,as,ty,er,ui,l,jk,zx,cv,op,wq,df,m|1|0|1|full	
-grouped	c	a	b	1		b NUMBER,b null
-grouped	b	d		1		a null,a NUMBER
-letters	d	b	c	0		b NUMBER,b NUMBER,a SYMBOLS
-grouped	c	b	a	1		
-symbols	c	b	d	0		
-symbols	c	a	b	0		b NUMBER,c NUMBER
-other	c	b	c	0		c NUMBER
-grouped	b	c	c	0	d|nine|qwerty|asdf,qwert,zxcv,bnm,ghjkl,yuiop|1|0|0|full	a SYMBOLS
-grouped	a	a	c	1	b|grouped|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|phone	c null,d null,a null
-number	b	d		1		d null,b null
-number	b	a	b	0		
-null	d	b		0	c|letters|qwerty|qw,qw|1|1|1|full	
-symbols	d		c	0	d|grouped|nine|qw,qw|1|1|0|full	a null
-other	b		b	1	c|other||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|	
-grouped	c	d	d	1	d|letters|k18|yuiop,asdf,zxcv,qwert,bnm,ghjkl|1|0|2|full	c null,a null
-number	d		b	1	a|grouped|||1|1|2|phone	d NUMBER,c SYMBOLS,a SYMBOLS
-letters	b	d	d	1		a NUMBER,d SYMBOLS
-number	a	a	c	1		a SYMBOLS,c null,c SYMBOLS
-nine	a	d	b	0		b null,c NUMBER
-grouped	b	d	b	1		a SYMBOLS
-nine	a	b	d	1		a null
-grouped	c		c	0		d null
-grouped	d	a		1	b|nine|k18|qw,qw|1|0|2|	b null,d null
-grouped	b	c	b	0		d null,b null,d NUMBER
-grouped	b	a	d	1		a NUMBER,c null
-nine	b	b	b	1	d|other|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|phone	b NUMBER,d null,c NUMBER
-letters	c	c	c	0		d NUMBER,c null
-grouped	c			1		d null,c null
-grouped	b			1		b NUMBER
-nine	a	a	c	0	a|number|qwerty|er,bn,as,op,m,df,cv,ty,zx,qw,ui,l,jk,gh|1|1|0|full	
-grouped	a		b	0		
-letters	a	b		0		b SYMBOLS,d null,d SYMBOLS
-grouped	b	a	d	0		
-nine	c		d	1		c SYMBOLS,b NUMBER,b null
-grouped	c		b	0	d|nine|k18||1|0|2|	b SYMBOLS
-grouped	b	a	a	0	c|grouped|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|	a SYMBOLS
-nine	a	d		1		
-other	d	d	d	0		
-letters	b		d	1		
-number	a	b	c	1	c|grouped||ui,m,op,ty,cv,er,jk,wq,bn,as,l,zx,gh,df|1|1|1|full	d null,d SYMBOLS,d SYMBOLS
-nine	c	b	b	0		d null
-symbols	b	a	b	1		
-nine	a	a	d	0		b null
-grouped	d	a	b	0	c|grouped||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full,phone	d SYMBOLS
-symbols	c		b	1	b|number|number|jk,bn,df,er,ty,wq,l,op,gh,m,ui,as,zx,cv|1|0|2|full,phone	
-grouped	d	c	a	0		
-null	a		a	0		c null
-letters	d	d	d	1		a SYMBOLS,c null
-letters	c	a		0	c|other|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	b NUMBER,d SYMBOLS,d NUMBER
-letters	b	b	c	0	a|nine|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	
-null	b	b	a	1	b|letters||qw,qw|1|0|1|full,phone	c SYMBOLS,b null
-null	a		d	0	b|nine|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full,phone	a null,d NUMBER
-letters	a	c		0		b SYMBOLS,c SYMBOLS,b null
-symbols	a	b		1		c NUMBER,b null
-number	a	d	d	0	a|other|number||1|1|1|full	
-letters	b	c	d	1		a null,a NUMBER,c SYMBOLS
-nine	d		d	1	c|letters|k18|gh,jk,cv,op,as,zx,df,bn,ty,l,ui,qw,m,er|1|0|2|full,phone	a NUMBER,c NUMBER
-letters	d		d	1	b|other|k14|qw,qw|0|0|0|full	a null,c SYMBOLS,b SYMBOLS
-other	a		d	1		
-symbols	c	a	b	0		c SYMBOLS,b NUMBER,b SYMBOLS
-letters	b	b	b	1	a|symbols|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	a SYMBOLS
-letters	d	c	b	0	c|symbols|||1|0|0|phone	c null,c null
-nine	b			1		c null
-grouped	a		c	0		
-grouped	a	d		1		a SYMBOLS
-null	b	d		0		
-nine	b		a	1	c|number|number|qw,qw|1|1|0|phone	b SYMBOLS,d NUMBER,c SYMBOLS
-letters	a	c	a	0	d|grouped||qw,qw|1|0|0|	d NUMBER,c NUMBER,c null
-grouped	d	d	b	0		d SYMBOLS
-grouped	d	d		1	a|nine|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full,phone	
-symbols	a			1		
-number	c	b	a	1		a SYMBOLS,b null,b SYMBOLS
-grouped	c	b	c	0		
-symbols	d		b	1		b SYMBOLS,b SYMBOLS,c SYMBOLS
-other	a		c	1		b NUMBER,c null,b NUMBER
-grouped	c	b	d	0	d|symbols|qwerty|cv,df,qw,gh,m,bn,ty,l,as,op,jk,ui,er,zx|1|1|2|full	
-symbols	b	a	b	0		
-letters	a	d	d	1	b|grouped||qw,qw|1|0|2|	b NUMBER,d null
-nine	d		d	1		c SYMBOLS,d SYMBOLS
-grouped	c	d	b	0	c|symbols|number|qw,qw|1|1|2|	c NUMBER,a SYMBOLS
-other	c	b	d	0	c|letters||jk,l,df,er,op,gh,as,ty,zx,q w,m,cv,ui,bn|1|0|2|full	d null
-null	b	b	d	0	c|number|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	d null,b NUMBER,d NUMBER
-null	d	c	c	1	b|grouped|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full,phone	a null,c SYMBOLS,b null
-grouped	c		a	1	c|letters|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	c null
-grouped	b	b	d	1		b NUMBER,b SYMBOLS,d SYMBOLS
-symbols	a	d		0	c|letters|qwerty|jk,l,gh,op,m,ui,ty,df,bn,as,cv,er,zx,q w|1|0|2|full	a NUMBER,d SYMBOLS,c SYMBOLS
-nine	a	c		1		
-null	a		a	1	b|symbols|qwerty|er,op,as,jk,ui,l,m,wq,cv,zx,gh,bn,ty,df|1|1|2|	
-letters	d	a	b	1	b|grouped|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	c SYMBOLS
-null	c	d		0	d|other|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|full	b NUMBER
-number	a	b		0		b null
-number	a	a	c	0	d|grouped|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	
-letters	a	a		0	d|grouped|nine|io,l;,xc,fg,we,sd,h,bn,v,p,jk,rt,z,m,q,a,y,u|1|1|1|full	b NUMBER,a null,b SYMBOLS
-nine	a	d	a	1		b SYMBOLS,a null
-letters	b	b	c	0		b null
-symbols	b	c	a	0	b|letters|k14|qw,qw|1|1|2|phone	
-letters	c		a	1	a|other|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|	
-nine	c	d		1	c|other|nine||1|0|2|full,phone	d SYMBOLS,b null,d SYMBOLS
-grouped	d		c	1	c|symbols|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	d SYMBOLS,b null,a SYMBOLS
-nine	c	b	a	1	d|nine|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	a NUMBER,c null
-grouped	d		a	1	b|symbols|nine|yuiop,qwert,ghjkl,bnm,asdf,zxcv|1|1|1|	
-nine	c	b	a	0	a|grouped|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|phone	b SYMBOLS
-letters	b	b	d	0	a|number|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d NUMBER,a SYMBOLS,c SYMBOLS
-letters	a	a	b	1		d NUMBER,c null,d null
-letters	b	c		1		
-letters	c		a	1		b NUMBER
-null	d	b	d	1	a|nine|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	a NUMBER,c null,d NUMBER
-grouped	d	a	b	0	b|grouped|k14|qw,qw|1|0|0|	
-grouped	a	d	b	0	b|number|k14|p,m,rt,v,u,l;,z,bn,xc,sd,y,a,fg,we,h,q,jk,io|1|0|1|full	
-null	d	b	b	1		
-number	b	b		0	c|nine|k14||1|1|1|full	a SYMBOLS,c NUMBER,b SYMBOLS
-null	a	d	c	0		b NUMBER,a SYMBOLS,b NUMBER
-grouped	a		a	0	b|other||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full	c NUMBER,a null,a null
-number	c		c	0	a|nine|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|	d NUMBER
-other	a		d	1		b NUMBER
-nine	a	a	c	1	a|letters|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|phone	a null
-null	c	d	b	1	a|letters|k18|wq,ui,l,zx,op,as,cv,gh,er,jk,m,bn,df,ty|1|0|2|phone	b SYMBOLS,d null
-nine	d	a	b	1	b|letters|qwerty||0|1|1|	a SYMBOLS,b SYMBOLS
-nine	c	a	a	0		b SYMBOLS
-letters	c		a	0		d SYMBOLS,d null
-number	d	c	c	1	b|letters|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	a SYMBOLS,b null
-grouped	c	c		1	c|grouped|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	d NUMBER,c SYMBOLS
-grouped	c		c	0		d SYMBOLS
-nine	b	b	d	1	a|letters|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	c NUMBER,c SYMBOLS
-grouped	c	b	b	0		
-null	c	a	c	1	c|nine|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full	b NUMBER,d null
-grouped	b		a	0		
-other	d	c	c	1	a|letters||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	d null,c NUMBER
-null	d	c	a	0	b|grouped|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	b SYMBOLS,b null
-grouped	c	d	a	0		a null
-grouped	c	b	d	1	a|number|number||1|1|2|full,phone	d NUMBER,d null,c SYMBOLS
-null	c	d	b	1	a|grouped|k14|yuiop,bnm,qwert,ghjkl,asdf,zxcv|1|0|0|full,phone	d SYMBOLS,d SYMBOLS,a SYMBOLS
-grouped	d	a	d	1	a|nine|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	
-number	a	a		1		d SYMBOLS
-symbols	c		c	0	b|grouped|number|op,q w,m,as,ty,df,bn,l,er,ui,zx,gh,jk,cv|1|1|0|full	c null,a SYMBOLS
-null	b	d	c	1		b NUMBER
-letters	a	c	b	0		d NUMBER,c SYMBOLS,c SYMBOLS
-null	c	a		0		c SYMBOLS,b SYMBOLS,c null
-other	d	b	a	1		
-nine	a	d	d	0		c SYMBOLS,b SYMBOLS
-nine	a	d	d	1		a SYMBOLS,c NUMBER,c null
-number	c	b		1	d|grouped|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	
-nine	b	b	d	0		c SYMBOLS,b NUMBER,b null
-symbols	c	a	c	1	c|grouped|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	a SYMBOLS
-grouped	a	b	c	0	a|nine|k18|u,z,v,rt,a,q,io,l;,xc,bn,m,sd,we,fg,h,y,jk,p|1|0|1|phone	c NUMBER
-other	a	b	a	1		c null,c NUMBER
-number	a	c		0	c|nine|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full,phone	a NUMBER,b SYMBOLS
-grouped	c	b	d	1	a|grouped|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|full,phone	c null,a null,c SYMBOLS
-number	a	a		1		d NUMBER,b SYMBOLS
-grouped	d	d	b	1		a null
-number	c	b		1	c|letters|||1|0|0|full	d NUMBER,a null
-grouped	b		a	1		
-letters	a	d		0		b NUMBER,d SYMBOLS
-other	c	b	b	1	c|grouped||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full	d null,b NUMBER,a null
-nine	d	a		0		d null,d null,a NUMBER
-other	a			0		d NUMBER,d SYMBOLS,b null
-null	a	a	c	1	a|symbols||gh,l,m,op,zx,cv,qw,jk,er,as,ty,df,bn,ui|1|1|1|full,phone	d null
-nine	c	a	b	0		c null,a null,a NUMBER
-symbols	a	d	d	1		c null,a SYMBOLS,b SYMBOLS
-other	b	a	d	0	d|letters|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	b NUMBER,b SYMBOLS,b SYMBOLS
-symbols	c	c	d	0		
-nine	c	c	d	0		d null,b NUMBER
-other	c		c	0		d null,a NUMBER,b SYMBOLS
-other	a			0		d SYMBOLS
-nine	d		a	1	b|symbols|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full,phone	
-grouped	b	b	b	1		d NUMBER,b NUMBER
-nine	d	b		1	c|grouped|k14|qw,qw|1|1|1|full	b NUMBER,d NUMBER,c null
-other	b		a	0	d|grouped|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	
-null	d	b	c	1		d NUMBER
-number	a	c	c	0	b|number|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	c null,b null
-grouped	b	b	c	1		c SYMBOLS
-grouped	a	c	d	1		a NUMBER
-nine	a	b		0	d|grouped||l,jk,df,ui,ty,gh,as,zx,wq,bn,op,cv,er,m|1|1|1|full,phone	b NUMBER,c null
-grouped	a	b	c	1	a|number|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full	
-grouped	a	a	a	1		c null,d SYMBOLS,d null
-grouped	d	b	c	0	a|number|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	c SYMBOLS,d SYMBOLS
-symbols	c	c	d	0		d null
-other	d	b	a	1	a|letters||qw,qw|1|0|0|phone	a NUMBER,c SYMBOLS,c NUMBER
-nine	d	a	c	0		
-symbols	b	b		1		
-null	b	b	d	1		d null
-grouped	a	b	d	1		b null
-nine	a	d		0	b|nine|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full	
-letters	a	d	b	1	d|nine|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	
-null	c	b	b	0		c NUMBER,a NUMBER,a null
-letters	a	b		1	a|nine|k18|qw,qw|1|1|2|	d NUMBER,b null,b SYMBOLS
-grouped	b	c	c	1		d null,b SYMBOLS,d SYMBOLS
-letters	c		a	0		
-letters	b	c	b	0	a|nine|nine||1|1|1|	d SYMBOLS
-number	c	a	c	1		b NUMBER,c null
-grouped	a	b	c	1		d SYMBOLS,b SYMBOLS
-grouped	c	a	a	1	c|letters|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d SYMBOLS
-symbols	a	b	d	0	a|letters|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	c SYMBOLS,b NUMBER
-nine	b	a	a	0	a|other|qwerty||1|1|0|phone	d NUMBER,d null
-letters	b	c	a	0	d|grouped|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	a NUMBER,d NUMBER,a null
-symbols	d	a	d	0	d|other|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|0|full	d SYMBOLS
-nine	a	b	a	0		c NUMBER
-grouped	a	c	b	0	a|nine||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|phone	b SYMBOLS
-grouped	c	c	a	0		a SYMBOLS,d NUMBER,a SYMBOLS
-nine	d	a	d	0		c SYMBOLS,b null
-other	b	d		1	d|other||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d SYMBOLS,c null
-symbols	c	b	a	1	d|letters|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|0|full	a SYMBOLS
-nine	c	d	d	1	c|symbols||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	
-grouped	a		d	0	a|letters|nine|qw,qw|1|0|0|full	
-grouped	c	b		1	b|letters|qwerty|qw,qw|1|1|2|full	b SYMBOLS,a SYMBOLS,c null
-other	c	d	d	1	a|nine|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full,phone	d null
-grouped	a	d	c	1		d null,a NUMBER,c SYMBOLS
-number	a	a	d	0	c|grouped|number|as,bn,er,wq,gh,cv,jk,m,ui,zx,l,op,ty,df|1|0|2|full	c NUMBER,a null,c NUMBER
-nine	b	b	c	1		
-nine	d	d	a	1	d|letters|number||1|0|0|	a SYMBOLS
-symbols	b	b	a	1		c null,d null
-other	b			1		d NUMBER,d NUMBER,d NUMBER
-letters	b	d		1		
-number	a	c	c	0		d SYMBOLS
-letters	a	b	a	0		b SYMBOLS,c SYMBOLS
-nine	c	a	b	1	d|letters|qwerty||1|0|2|	a NUMBER,c NUMBER
-grouped	a		c	1		a NUMBER,d NUMBER
-letters	d	a	c	1		
-grouped	c		b	0		a NUMBER
-grouped	c	d	c	0		b null
-number	a	d	d	1		
-nine	c	d	c	0	a|symbols||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	
-grouped	a	c	a	1		b null,d NUMBER,c null
-nine	b	c	a	1	a|other|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full	c null
-symbols	c	c	b	1	a|grouped|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	
-null	d	b		1		b NUMBER,d NUMBER
-letters	b	a	b	1	a|grouped|nine|wq,gh,ty,er,ui,m,as,jk,df,op,cv,zx,l,bn|1|0|0|	a SYMBOLS,b NUMBER,b SYMBOLS
-other	b	a	b	1		
-other	d	d	c	1		
-other	a	d	a	1	d|grouped||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|phone	
-grouped	b	b	c	0		c null,a NUMBER
-null	d	a	d	0	c|grouped|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|phone	b SYMBOLS
-grouped	b	a	c	0	d|grouped|nine||1|0|0|full	b NUMBER,a NUMBER
-number	d	c	a	0		d null
-letters	c	c	c	0	a|grouped||qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|2|full	b SYMBOLS,a SYMBOLS,d NUMBER
-symbols	b	b	d	1	a|other|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full	d NUMBER,d null,c null
-number	d	c	a	1		d SYMBOLS,d SYMBOLS
-other	d		b	1	c|symbols|k18|qw,qw|1|0|2|full	b null,b SYMBOLS,d SYMBOLS
-grouped	c	a	c	1	d|nine|k18|ui,er,m,zx,as,wq,cv,bn,gh,jk,df,l,op,ty|1|1|1|full,phone	
-symbols	b	b		0	c|letters||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|	c SYMBOLS,d null,a SYMBOLS
-grouped	b	c	a	0		a NUMBER
-null	a	b		1		b null
-number	b			0	a|grouped|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|phone	c NUMBER,a SYMBOLS,a SYMBOLS
-number	a	c		1		b SYMBOLS
-grouped	d			1	b|nine|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	c SYMBOLS,a SYMBOLS
-grouped	c	b	d	1	c|symbols|qwerty||0|0|0|	d SYMBOLS
-symbols	b		d	0		
-grouped	d		b	1		a null,c null
-letters	a	a	c	1	d|grouped||qw,qw|1|1|1|phone	b null
-grouped	b		a	1		a SYMBOLS,c null
-grouped	c	c	b	0		
-grouped	a	a	b	1	d|nine|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	d null,a SYMBOLS,c NUMBER
-symbols	b	b	c	0		d null,c NUMBER,b NUMBER
-nine	c	a		0	d|grouped|k18|qw,qw|1|0|0|phone	
-other	c	a	a	1		b NUMBER
-symbols	c	b	a	1	b|grouped||asdf,bnm,yuiop,ghjkl,zxcv,qwert|1|0|1|full,phone	
-nine	a	a	c	1		b SYMBOLS
-number	a	b	b	0	c|nine||qw,qw|0|1|2|	c null,d SYMBOLS,a null
-letters	b	c	b	0	b|nine|nine||1|0|1|full	b NUMBER
-nine	c	b	d	1	d|nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	d SYMBOLS
-grouped	c	b		0	d|nine|k14||1|1|1|full	c SYMBOLS,d NUMBER,a null
-grouped	d	a	d	0	d|nine|nine||0|0|2|full	d null,d null,d SYMBOLS
-other	c	b	d	1		c SYMBOLS,a null,d SYMBOLS
-grouped	a	d	c	0	c|other|||1|0|2|	
-grouped	a		b	1	a|grouped|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|	b NUMBER,a NUMBER,a NUMBER
-nine	c	c	c	0	d|nine|qwerty|er,op,as,m,cv,jk,gh,wq,zx,l,ui,df,ty,bn|1|0|0|	a null
-letters	a	d	b	0		
-nine	c	a	b	1		
-number	d	b		1	c|grouped|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	
-grouped	b	d	c	1	a|other|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full,phone	
-nine	d	d	a	0		
-symbols	c	b	c	1		a SYMBOLS,d NUMBER
-other	c	c	b	0	d|nine|nine|qw,qw|1|1|0|full,phone	d null,d NUMBER,d NUMBER
-nine	c	d		0	a|grouped|nine|qw,qw|1|1|2|full	b SYMBOLS
-number	c	b	d	1		d NUMBER,c SYMBOLS
-letters	d		d	1	a|number|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	
-letters	c	a		0	b|grouped|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full,phone	c NUMBER
-letters	b	c	a	0		a NUMBER
-letters	c		a	0		c null
-symbols	c	d		1		b NUMBER,a SYMBOLS
-letters	a		d	1		c null
-nine	a	a	c	1	d|letters||p,we,z,sd,y,l;,a,v,u,bn,rt,jk,h,q,xc,fg,m,io|1|0|1|full	a NUMBER,a SYMBOLS
-letters	a	b	c	0	b|letters|k14||1|1|2|phone	d null,c NUMBER
-grouped	b	d	c	1		a null,c NUMBER,a SYMBOLS
-grouped	a	d	c	1	c|grouped|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|phone	a NUMBER,d NUMBER
-grouped	a	c	b	1	d|number|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	a NUMBER,c null
-grouped	c	a		1	d|number|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	a null,b SYMBOLS
-letters	d	c	b	0	d|nine|nine|qw,qw|1|1|0|full	d SYMBOLS,b NUMBER
-nine	b	c	b	1	c|other|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|phone	
-symbols	b		a	1	a|grouped|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full	c null
-grouped	c	a		1	c|grouped|number||0|0|0|phone	a SYMBOLS,d SYMBOLS,d SYMBOLS
-symbols	a	b		1	a|grouped||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|phone	c null
-nine	b	a	b	0	d|symbols|qwerty|asdf,yuiop,zxcv,ghjkl,qwert,bnm|1|1|2|phone	
-nine	d	b		0	c|nine|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|	b SYMBOLS
-grouped	c		b	1		b NUMBER
-other	d	d	d	0		a NUMBER,a null
-grouped	b	a	c	0	d|other|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	d null,d null,d NUMBER
-null	b	a		0		a SYMBOLS
-nine	c		b	1		a SYMBOLS,b NUMBER,d SYMBOLS
-grouped	c		b	1	d|grouped|k18|ui,er,bn,zx,qw,jk,m,gh,cv,ty,op,l,df,as|1|1|0|full	
-other	c	a	d	0		d SYMBOLS
-letters	b		a	0		c null
-letters	c	c	b	0	a|letters|number|qw,qw|1|0|0|full,phone	c NUMBER,c NUMBER,b NUMBER
+grouped	b		a	1	c|other||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full	c NUMBER,c null
+letters	c	b	d	1		c SYMBOLS,b NUMBER,c SYMBOLS
 letters	b			1		
-letters	c	a	a	1		b SYMBOLS,a NUMBER,c null
-nine	b	b	b	0		a SYMBOLS
-symbols	a	b	d	0	c|grouped|qwerty|qw,qw|1|1|1|full	d NUMBER,c NUMBER,b NUMBER
-letters	c	c	b	1		
-other	d		c	0		
-letters	a	c		1	d|nine|k18||1|1|2|full,phone	d NUMBER,c SYMBOLS
-null	c	b	a	0	d|nine|number||1|0|2|phone	
-grouped	a	d	b	1	a|letters|number|l,df,as,gh,ui,jk,er,m,cv,wq,op,bn,zx,ty|1|0|0|full	b SYMBOLS,d null,b null
-letters	d	c	d	0	b|number|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	c SYMBOLS
+zhuyin-nine	c	c	c	1	c|nine|qwerty|a,z,l;,bn,q,p,fg,h,we,io,jk,sd,m,v,xc,y,u,rt|0|1|1|phone	
+letters	a	a		1	c|nine|number|qw,qw|1|0|2|phone	b null,b SYMBOLS
+grouped	a	a	b	0	a|other|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full	a null,d null,d null
+zhuyin-nine	c	a	d	1		d null,c null
+grouped	c	d	a	1		
+letters	b	b	c	1	b|symbols|zhuyin||1|0|1|full	b NUMBER,a SYMBOLS,b SYMBOLS
+grouped	d	a	a	0		d null
+nine	a			0	b|symbols|zhuyin-nine|qw,qw|0|1|1|	c NUMBER
+nine	b	c	b	0		
+other	b		d	0	d|other||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	a NUMBER,d NUMBER
+zhuyin-nine	a	a	c	1		a SYMBOLS
+number	a	b		1	a|letters|k14||1|1|0|full	d null,b SYMBOLS,d SYMBOLS
+grouped	a	a		0	c|grouped|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|phone	a NUMBER,d SYMBOLS,d null
+symbols	b	b	b	0	c|zhuyin|zhuyin|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|	d null
+grouped	a	c	d	1		b SYMBOLS,d NUMBER,d null
+other	a	c	c	0		b SYMBOLS,c SYMBOLS,c NUMBER
+grouped	c	c	a	0		d NUMBER,d SYMBOLS
+zhuyin-nine	b		d	0		a null,c NUMBER
+nine	d	a	c	0		a SYMBOLS
+zhuyin-nine	b	c	a	0		
+letters	a	c	c	0		
+zhuyin	d			0		
+zhuyin-nine	c	d	c	0	c|letters|zhuyin-nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full	
+letters	c	b		1	b|symbols|qwerty|qw,qw|1|1|1|full,phone	b SYMBOLS,a NUMBER,a NUMBER
+letters	b		b	1	a|nine|zhuyin-nine||1|0|1|	
+zhuyin	d	b	c	1		
+grouped	a	d		0	a|zhuyin|number||1|0|1|phone	b null,c null
+letters	c	c	d	1		d null,c NUMBER
+grouped	a	c		0	a|letters|zhuyin-nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	c SYMBOLS,d null,c null
+null	b	d	b	0	a|letters|zhuyin-nine||1|1|1|full	c null,d SYMBOLS,b SYMBOLS
+letters	a	c	a	0	c|letters|nine|qw,qw|1|1|0|phone	d NUMBER,c SYMBOLS
+grouped	d			1	a|nine|zhuyin|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full,phone	c NUMBER,a null
+null	a	d	a	0	a|nine|zhuyin|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	
+number	a	c	b	1		c null
+nine	c	a		1	c|letters|nine||1|1|0|full	a SYMBOLS
+letters	b		c	1	a|zhuyin-nine|k18|m,jk,as,l,op,ty,q w,bn,ui,gh,df,er,cv,zx|1|1|2|full	
+nine	d	c	b	0		
+other	c	b	b	1	c|nine|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	d null,c NUMBER,d SYMBOLS
+symbols	c	d		1		a SYMBOLS
+grouped	b	d	a	0		
+grouped	b	d	a	1		
+zhuyin-nine	a	d	a	0		b SYMBOLS,a NUMBER,c NUMBER
+null	b	c		1		c SYMBOLS
+zhuyin-nine	b	c	a	1		
+letters	b	b	b	1	d|grouped|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	d null,c SYMBOLS,c SYMBOLS
+zhuyin-nine	a	c	b	0		c SYMBOLS,a NUMBER
+other	c	c	b	0		
+letters	a	b	d	0	b|nine|nine||1|0|1|phone	
+zhuyin-nine	c	d	b	0		b NUMBER
+number	c	a	d	1	b|nine|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|	c null,b null,d null
+grouped	d	a	a	1	a|nine|zhuyin-nine|ui,m,cv,gh,df,er,qw,ty,bn,jk,l,op,as,zx|1|0|1|full,phone	a NUMBER
+grouped	b	b	d	0	c|other|qwerty||0|1|0|	c SYMBOLS,d SYMBOLS,d SYMBOLS
+grouped	c	c	d	1	a|nine|qwerty|bn,q,v,y,h,io,rt,sd,l;,xc,jk,z,p,fg,we,m,u,a|1|0|2|full	b NUMBER
+null	c	c	c	1	c|letters|qwerty|bnm,qwert,asdf,yuiop,zxcv,ghjkl|1|1|0|full	c SYMBOLS,b SYMBOLS,a SYMBOLS
+null	d	d	b	1	b|nine|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|phone	b null
+null	c	a	b	0		
+letters	a	a	c	0	d|symbols|zhuyin|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone	b NUMBER
+grouped	d	d	b	0		c null,b SYMBOLS
+grouped	c	b	d	0	a|other|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|0|phone	b NUMBER,c null
+letters	b	c	a	1	a|zhuyin-nine|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	
+grouped	d	b	c	1		
+grouped	d	b		1	a|other|zhuyin-nine||1|0|1|full,phone	
+null	a	b	c	1	c|symbols|number|as,l,gh,ty,er,q w,jk,ui,df,zx,m,bn,op,cv|1|1|1|phone	b null,d SYMBOLS
+number	c			0	b|grouped|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	c null,b NUMBER,c NUMBER
+zhuyin	d			0	b|number|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full	c null,a SYMBOLS
+nine	b	b	b	1		c SYMBOLS,a null,c null
+nine	d	c	d	1		a null,a null
+null	a	c	b	0	b|symbols|zhuyin-nine|bn,gh,as,ty,er,ui,l,jk,zx,cv,op,wq,df,m|1|0|1|full	
+letters	c	a	b	1		b NUMBER,b null
+other	b	d		1		a null,a NUMBER
+zhuyin-nine	d	b	c	0		b NUMBER,b NUMBER,a SYMBOLS
+symbols	c	b	a	1		
+grouped	c	b	d	0		
+nine	c	a	b	0		b NUMBER,c NUMBER
+letters	c	b	c	0		c NUMBER
+other	b	c	c	0	d|letters|k18|asdf,qwert,zxcv,bnm,ghjkl,yuiop|1|0|0|full	a SYMBOLS
+number	a	a	c	1	b|zhuyin-nine|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|phone	c null,d null,a null
+grouped	b	d		1		d null,b null
+letters	b	a	b	0		
+grouped	d	b		0	c|letters|zhuyin|qw,qw|1|1|1|full	
+grouped	d		c	0	d|nine|k14|qw,qw|1|1|0|full	a null
+grouped	b		b	1	c|nine|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|	
+nine	c	d	d	1	d|grouped|k14|yuiop,asdf,zxcv,qwert,bnm,ghjkl|1|0|2|full	c null,a null
+letters	d		b	1	a|zhuyin|zhuyin||1|1|2|phone	d NUMBER,c SYMBOLS,a SYMBOLS
+letters	b	d	d	1		a NUMBER,d SYMBOLS
+other	a	a	c	1		a SYMBOLS,c null,c SYMBOLS
+letters	a	d	b	0		b null,c NUMBER
+null	b	d	b	1		a SYMBOLS
+zhuyin	a	b	d	1		a null
+symbols	c		c	0		d null
+other	d	a		1	b|nine||qw,qw|1|0|2|	b null,d null
+letters	b	c	b	0		d null,b null,d NUMBER
+null	b	a	d	1		a NUMBER,c null
+letters	b	b	b	1	d|grouped|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|phone	b NUMBER,d null,c NUMBER
+number	c	c	c	0		d NUMBER,c null
+symbols	c			1		d null,c null
+grouped	b			1		b NUMBER
+grouped	a	a	c	0	a|zhuyin|zhuyin-nine|er,bn,as,op,m,df,cv,ty,zx,qw,ui,l,jk,gh|1|1|0|full	
+zhuyin	a		b	0		
+number	a	b		0		b SYMBOLS,d null,d SYMBOLS
+zhuyin	b	a	d	0		
+nine	c		d	1		c SYMBOLS,b NUMBER,b null
+other	c		b	0	d|zhuyin|number||1|0|2|	b SYMBOLS
+letters	b	a	a	0	c|nine|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|	a SYMBOLS
+number	a	d		1		
+number	d	d	d	0		
+grouped	b		d	1		
+other	a	b	c	1	c|other|k14|ui,m,op,ty,cv,er,jk,wq,bn,as,l,zx,gh,df|1|1|1|full	d null,d SYMBOLS,d SYMBOLS
+grouped	c	b	b	0		d null
+nine	b	a	b	1		
+grouped	a	a	d	0		b null
+grouped	d	a	b	0	c|nine||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full,phone	d SYMBOLS
+null	c		b	1	b|letters|k14|jk,bn,df,er,ty,wq,l,op,gh,m,ui,as,zx,cv|1|0|2|full,phone	
+grouped	d	c	a	0		
+zhuyin-nine	a		a	0		c null
+letters	d	d	d	1		a SYMBOLS,c null
+grouped	c	a		0	c|zhuyin|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	b NUMBER,d SYMBOLS,d NUMBER
+symbols	b	b	c	0	a|grouped|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	
+other	b	b	a	1	b|letters|qwerty|qw,qw|1|0|1|full,phone	c SYMBOLS,b null
+letters	a		d	0	b|other|zhuyin-nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full,phone	a null,d NUMBER
+letters	a	c		0		b SYMBOLS,c SYMBOLS,b null
+grouped	a	b		1		c NUMBER,b null
+nine	a	d	d	0	a|grouped|k18||1|1|1|full	
+null	b	c	d	1		a null,a NUMBER,c SYMBOLS
+letters	d		d	1	c|zhuyin-nine|k18|gh,jk,cv,op,as,zx,df,bn,ty,l,ui,qw,m,er|1|0|2|full,phone	a NUMBER,c NUMBER
+grouped	d		d	1	b|nine|qwerty|qw,qw|0|0|0|full	a null,c SYMBOLS,b SYMBOLS
+nine	a		d	1		
+zhuyin	c	a	b	0		c SYMBOLS,b NUMBER,b SYMBOLS
+zhuyin	b	b	b	1	a|symbols|zhuyin-nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	a SYMBOLS
+nine	d	c	b	0	c|letters|zhuyin||1|0|0|phone	c null,c null
+grouped	b			1		c null
+nine	a		c	0		
+grouped	a	d		1		a SYMBOLS
+letters	b	d		0		
+grouped	b		a	1	c|grouped|k18|qw,qw|1|1|0|phone	b SYMBOLS,d NUMBER,c SYMBOLS
+zhuyin	a	c	a	0	d|grouped||qw,qw|1|0|0|	d NUMBER,c NUMBER,c null
+grouped	d	d	b	0		d SYMBOLS
+nine	d	d		1	a|nine||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full,phone	
+symbols	a			1		
+zhuyin	c	b	a	1		a SYMBOLS,b null,b SYMBOLS
+grouped	c	b	c	0		
+zhuyin-nine	d		b	1		b SYMBOLS,b SYMBOLS,c SYMBOLS
+nine	a		c	1		b NUMBER,c null,b NUMBER
+letters	c	b	d	0	d|grouped|zhuyin|cv,df,qw,gh,m,bn,ty,l,as,op,jk,ui,er,zx|1|1|2|full	
+letters	b	a	b	0		
+grouped	a	d	d	1	b|grouped|zhuyin|qw,qw|1|0|2|	b NUMBER,d null
+zhuyin-nine	d		d	1		c SYMBOLS,d SYMBOLS
+null	c	d	b	0	c|zhuyin-nine|k14|qw,qw|1|1|2|	c NUMBER,a SYMBOLS
+nine	c	b	d	0	c|grouped|k14|jk,l,df,er,op,gh,as,ty,zx,q w,m,cv,ui,bn|1|0|2|full	d null
+other	b	b	d	0	c|zhuyin|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	d null,b NUMBER,d NUMBER
+symbols	d	c	c	1	b|grouped|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full,phone	a null,c SYMBOLS,b null
+nine	c		a	1	c|zhuyin-nine|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	c null
+other	b	b	d	1		b NUMBER,b SYMBOLS,d SYMBOLS
+number	a	d		0	c|other|nine|jk,l,gh,op,m,ui,ty,df,bn,as,cv,er,zx,q w|1|0|2|full	a NUMBER,d SYMBOLS,c SYMBOLS
+nine	a	c		1		
+null	a		a	1	b|zhuyin-nine|number|er,op,as,jk,ui,l,m,wq,cv,zx,gh,bn,ty,df|1|1|2|	
+letters	d	a	b	1	b|zhuyin-nine|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	c SYMBOLS
+number	c	d		0	d|zhuyin|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|full	b NUMBER
+nine	a	b		0		b null
+null	a	a	c	0	d|zhuyin-nine||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	
+letters	a	a		0	d|grouped|zhuyin|io,l;,xc,fg,we,sd,h,bn,v,p,jk,rt,z,m,q,a,y,u|1|1|1|full	b NUMBER,a null,b SYMBOLS
+nine	a	d	a	1		b SYMBOLS,a null
+grouped	b	b	c	0		b null
+grouped	b	c	a	0	b|nine|k14|qw,qw|1|1|2|phone	
+zhuyin	c		a	1	a|zhuyin|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|	
+letters	c	d		1	c|zhuyin|zhuyin-nine||1|0|2|full,phone	d SYMBOLS,b null,d SYMBOLS
+number	d		c	1	c|nine||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	d SYMBOLS,b null,a SYMBOLS
+nine	c	b	a	1	d|zhuyin|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	a NUMBER,c null
+null	d		a	1	b|grouped|k18|yuiop,qwert,ghjkl,bnm,asdf,zxcv|1|1|1|	
+null	c	b	a	0	a|nine|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|phone	b SYMBOLS
+nine	b	b	d	0	a|other||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d NUMBER,a SYMBOLS,c SYMBOLS
+null	a	a	b	1		d NUMBER,c null,d null
+null	b	c		1		
+letters	c		a	1		b NUMBER
+grouped	d	b	d	1	a|zhuyin-nine|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	a NUMBER,c null,d NUMBER
+letters	d	a	b	0	b|other|nine|qw,qw|1|0|0|	
+nine	a	d	b	0	b|grouped|zhuyin-nine|p,m,rt,v,u,l;,z,bn,xc,sd,y,a,fg,we,h,q,jk,io|1|0|1|full	
+number	d	b	b	1		
+zhuyin	b	b		0	c|other|number||1|1|1|full	a SYMBOLS,c NUMBER,b SYMBOLS
+zhuyin-nine	a	d	c	0		b NUMBER,a SYMBOLS,b NUMBER
+grouped	a		a	0	b|nine||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full	c NUMBER,a null,a null
+letters	c		c	0	a|zhuyin|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|	d NUMBER
+other	a		d	1		b NUMBER
+grouped	a	a	c	1	a|other|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|phone	a null
+letters	c	d	b	1	a|letters|k14|wq,ui,l,zx,op,as,cv,gh,er,jk,m,bn,df,ty|1|0|2|phone	b SYMBOLS,d null
+grouped	d	a	b	1	b|nine|k18||0|1|1|	a SYMBOLS,b SYMBOLS
+other	c	a	a	0		b SYMBOLS
+letters	c		a	0		d SYMBOLS,d null
+grouped	d	c	c	1	b|letters|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	a SYMBOLS,b null
+other	c	c		1	c|other|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	d NUMBER,c SYMBOLS
+other	c		c	0		d SYMBOLS
+grouped	b	b	d	1	a|zhuyin|zhuyin|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	c NUMBER,c SYMBOLS
+symbols	c	b	b	0		
+zhuyin-nine	c	a	c	1	c|nine|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full	b NUMBER,d null
+number	b		a	0		
+null	d	c	c	1	a|letters|zhuyin|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	d null,c NUMBER
+zhuyin-nine	d	c	a	0	b|symbols|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	b SYMBOLS,b null
+grouped	c	d	a	0		a null
+zhuyin-nine	c	b	d	1	a|zhuyin|number||1|1|2|full,phone	d NUMBER,d null,c SYMBOLS
+grouped	c	d	b	1	a|symbols|nine|yuiop,bnm,qwert,ghjkl,asdf,zxcv|1|0|0|full,phone	d SYMBOLS,d SYMBOLS,a SYMBOLS
+letters	d	a	d	1	a|zhuyin|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	
+zhuyin	a	a		1		d SYMBOLS
+zhuyin-nine	c		c	0	b|number|number|op,q w,m,as,ty,df,bn,l,er,ui,zx,gh,jk,cv|1|1|0|full	c null,a SYMBOLS
+grouped	b	d	c	1		b NUMBER
+letters	a	c	b	0		d NUMBER,c SYMBOLS,c SYMBOLS
+number	c	a		0		c SYMBOLS,b SYMBOLS,c null
+null	d	b	a	1		
+grouped	a	d	d	0		c SYMBOLS,b SYMBOLS
+other	a	d	d	1		a SYMBOLS,c NUMBER,c null
+number	c	b		1	d|symbols|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	
+nine	b	b	d	0		c SYMBOLS,b NUMBER,b null
+zhuyin	c	a	c	1	c|nine|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	a SYMBOLS
+grouped	a	b	c	0	a|other|number|u,z,v,rt,a,q,io,l;,xc,bn,m,sd,we,fg,h,y,jk,p|1|0|1|phone	c NUMBER
+symbols	a	b	a	1		c null,c NUMBER
+symbols	a	c		0	c|grouped|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full,phone	a NUMBER,b SYMBOLS
+number	c	b	d	1	a|nine|zhuyin|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|full,phone	c null,a null,c SYMBOLS
+grouped	a	a		1		d NUMBER,b SYMBOLS
+letters	d	d	b	1		a null
+other	c	b		1	c|zhuyin|zhuyin||1|0|0|full	d NUMBER,a null
+zhuyin	b		a	1		
+zhuyin	a	d		0		b NUMBER,d SYMBOLS
+null	c	b	b	1	c|nine|zhuyin-nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full	d null,b NUMBER,a null
+null	d	a		0		d null,d null,a NUMBER
+grouped	a			0		d NUMBER,d SYMBOLS,b null
+nine	a	a	c	1	a|grouped|zhuyin-nine|gh,l,m,op,zx,cv,qw,jk,er,as,ty,df,bn,ui|1|1|1|full,phone	d null
+null	c	a	b	0		c null,a null,a NUMBER
+grouped	a	d	d	1		c null,a SYMBOLS,b SYMBOLS
+nine	b	a	d	0	d|zhuyin|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	b NUMBER,b SYMBOLS,b SYMBOLS
+grouped	c	c	d	0		
+letters	c	c	d	0		d null,b NUMBER
+zhuyin	c		c	0		d null,a NUMBER,b SYMBOLS
+grouped	a			0		d SYMBOLS
+zhuyin-nine	d		a	1	b|symbols|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full,phone	
+nine	b	b	b	1		d NUMBER,b NUMBER
+letters	d	b		1	c|zhuyin|zhuyin-nine|qw,qw|1|1|1|full	b NUMBER,d NUMBER,c null
+zhuyin-nine	b		a	0	d|grouped|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	
+grouped	d	b	c	1		d NUMBER
+letters	a	c	c	0	b|nine|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	c null,b null
+grouped	b	b	c	1		c SYMBOLS
+symbols	a	c	d	1		a NUMBER
+number	a	b		0	d|grouped|k18|l,jk,df,ui,ty,gh,as,zx,wq,bn,op,cv,er,m|1|1|1|full,phone	b NUMBER,c null
+symbols	a	b	c	1	a|zhuyin||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full	
+symbols	a	a	a	1		c null,d SYMBOLS,d null
+zhuyin-nine	d	b	c	0	a|zhuyin|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	c SYMBOLS,d SYMBOLS
+nine	c	c	d	0		d null
+grouped	d	b	a	1	a|letters|k14|qw,qw|1|0|0|phone	a NUMBER,c SYMBOLS,c NUMBER
+number	d	a	c	0		
+letters	b	b		1		
+number	b	b	d	1		d null
+letters	a	b	d	1		b null
+symbols	a	d		0	b|zhuyin|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full	
+letters	a	d	b	1	d|letters|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	
+zhuyin	c	b	b	0		c NUMBER,a NUMBER,a null
+grouped	a	b		1	a|zhuyin-nine|k14|qw,qw|1|1|2|	d NUMBER,b null,b SYMBOLS
+zhuyin-nine	b	c	c	1		d null,b SYMBOLS,d SYMBOLS
+null	c		a	0		
+nine	b	c	b	0	a|nine|number||1|1|1|	d SYMBOLS
+number	c	a	c	1		b NUMBER,c null
+other	a	b	c	1		d SYMBOLS,b SYMBOLS
+other	c	a	a	1	c|symbols|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d SYMBOLS
+grouped	a	b	d	0	a|nine|zhuyin-nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	c SYMBOLS,b NUMBER
+number	b	a	a	0	a|grouped|number||1|1|0|phone	d NUMBER,d null
+nine	b	c	a	0	d|zhuyin||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	a NUMBER,d NUMBER,a null
+number	d	a	d	0	d|zhuyin|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|0|full	d SYMBOLS
+zhuyin-nine	a	b	a	0		c NUMBER
+zhuyin	a	c	b	0	a|grouped|zhuyin|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|phone	b SYMBOLS
+number	c	c	a	0		a SYMBOLS,d NUMBER,a SYMBOLS
+zhuyin-nine	d	a	d	0		c SYMBOLS,b null
+other	b	d		1	d|other|zhuyin-nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d SYMBOLS,c null
+grouped	c	b	a	1	d|nine|zhuyin-nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|0|full	a SYMBOLS
+other	c	d	d	1	c|grouped||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	
+other	a		d	0	a|grouped|qwerty|qw,qw|1|0|0|full	
+zhuyin	c	b		1	b|letters||qw,qw|1|1|2|full	b SYMBOLS,a SYMBOLS,c null
+zhuyin-nine	c	d	d	1	a|nine|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full,phone	d null
+nine	a	d	c	1		d null,a NUMBER,c SYMBOLS
+zhuyin-nine	a	a	d	0	c|nine|qwerty|as,bn,er,wq,gh,cv,jk,m,ui,zx,l,op,ty,df|1|0|2|full	c NUMBER,a null,c NUMBER
+grouped	b	b	c	1		
+nine	d	d	a	1	d|symbols|nine||1|0|0|	a SYMBOLS
+symbols	b	b	a	1		c null,d null
+zhuyin	b			1		d NUMBER,d NUMBER,d NUMBER
+other	b	d		1		
+symbols	a	c	c	0		d SYMBOLS
+symbols	a	b	a	0		b SYMBOLS,c SYMBOLS
+nine	c	a	b	1	d|zhuyin|number||1|0|2|	a NUMBER,c NUMBER
+other	a		c	1		a NUMBER,d NUMBER
+nine	d	a	c	1		
+other	c		b	0		a NUMBER
+zhuyin	c	d	c	0		b null
+symbols	a	d	d	1		
+nine	c	d	c	0	a|nine|zhuyin-nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	
+grouped	a	c	a	1		b null,d NUMBER,c null
+letters	b	c	a	1	a|number|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full	c null
+other	c	c	b	1	a|symbols|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	
+null	d	b		1		b NUMBER,d NUMBER
+zhuyin	b	a	b	1	a|grouped|zhuyin-nine|wq,gh,ty,er,ui,m,as,jk,df,op,cv,zx,l,bn|1|0|0|	a SYMBOLS,b NUMBER,b SYMBOLS
+other	b	a	b	1		
+nine	d	d	c	1		
+zhuyin	a	d	a	1	d|grouped|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|phone	
+zhuyin	b	b	c	0		c null,a NUMBER
+grouped	d	a	d	0	c|nine|zhuyin|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|phone	b SYMBOLS
+zhuyin-nine	b	a	c	0	d|zhuyin|nine||1|0|0|full	b NUMBER,a NUMBER
+other	d	c	a	0		d null
+number	c	c	c	0	a|zhuyin||qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|2|full	b SYMBOLS,a SYMBOLS,d NUMBER
+other	b	b	d	1	a|zhuyin|zhuyin|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full	d NUMBER,d null,c null
+other	d	c	a	1		d SYMBOLS,d SYMBOLS
+symbols	d		b	1	c|letters|k18|qw,qw|1|0|2|full	b null,b SYMBOLS,d SYMBOLS
+nine	c	a	c	1	d|letters|qwerty|ui,er,m,zx,as,wq,cv,bn,gh,jk,df,l,op,ty|1|1|1|full,phone	
+zhuyin	b	b		0	c|letters|zhuyin-nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|	c SYMBOLS,d null,a SYMBOLS
+symbols	b	c	a	0		a NUMBER
+zhuyin-nine	a	b		1		b null
+letters	b			0	a|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|phone	c NUMBER,a SYMBOLS,a SYMBOLS
+zhuyin-nine	a	c		1		b SYMBOLS
+grouped	d			1	b|zhuyin-nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	c SYMBOLS,a SYMBOLS
+number	c	b	d	1	c|letters|nine||0|0|0|	d SYMBOLS
+grouped	b		d	0		
+other	d		b	1		a null,c null
+symbols	a	a	c	1	d|nine|k18|qw,qw|1|1|1|phone	b null
+letters	b		a	1		a SYMBOLS,c null
+grouped	c	c	b	0		
+symbols	a	a	b	1	d|nine|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	d null,a SYMBOLS,c NUMBER
+zhuyin-nine	b	b	c	0		d null,c NUMBER,b NUMBER
+number	c	a		0	d|symbols|k14|qw,qw|1|0|0|phone	
+grouped	c	a	a	1		b NUMBER
+grouped	c	b	a	1	b|nine|number|asdf,bnm,yuiop,ghjkl,zxcv,qwert|1|0|1|full,phone	
+number	a	a	c	1		b SYMBOLS
+letters	a	b	b	0	c|grouped|nine|qw,qw|0|1|2|	c null,d SYMBOLS,a null
+other	b	c	b	0	b|grouped|zhuyin||1|0|1|full	b NUMBER
+grouped	c	b	d	1	d|letters|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	d SYMBOLS
+nine	c	b		0	d|grouped|number||1|1|1|full	c SYMBOLS,d NUMBER,a null
+grouped	d	a	d	0	d|letters|k18||0|0|2|full	d null,d null,d SYMBOLS
+nine	c	b	d	1		c SYMBOLS,a null,d SYMBOLS
+zhuyin-nine	a	d	c	0	c|number|number||1|0|2|	
+zhuyin	a		b	1	a|grouped|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|	b NUMBER,a NUMBER,a NUMBER
+nine	c	c	c	0	d|grouped|k14|er,op,as,m,cv,jk,gh,wq,zx,l,ui,df,ty,bn|1|0|0|	a null
+symbols	a	d	b	0		
+zhuyin-nine	c	a	b	1		
+grouped	d	b		1	c|symbols||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	
+letters	b	d	c	1	a|letters|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full,phone	
+nine	d	d	a	0		
+nine	c	b	c	1		a SYMBOLS,d NUMBER
+grouped	c	c	b	0	d|zhuyin|nine|qw,qw|1|1|0|full,phone	d null,d NUMBER,d NUMBER
+grouped	c	d		0	a|letters|qwerty|qw,qw|1|1|2|full	b SYMBOLS
+symbols	c	b	d	1		d NUMBER,c SYMBOLS
+number	d		d	1	a|number||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	
+grouped	c	a		0	b|zhuyin-nine||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full,phone	c NUMBER
+zhuyin-nine	b	c	a	0		a NUMBER
+nine	c		a	0		c null
+number	c	d		1		b NUMBER,a SYMBOLS
+zhuyin	a		d	1		c null
+null	a	a	c	1	d|zhuyin|k18|p,we,z,sd,y,l;,a,v,u,bn,rt,jk,h,q,xc,fg,m,io|1|0|1|full	a NUMBER,a SYMBOLS
+grouped	a	b	c	0	b|zhuyin-nine|qwerty||1|1|2|phone	d null,c NUMBER
+null	b	d	c	1		a null,c NUMBER,a SYMBOLS
+number	a	d	c	1	c|nine||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|phone	a NUMBER,d NUMBER
+nine	a	c	b	1	d|number|zhuyin|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	a NUMBER,c null
+zhuyin-nine	c	a		1	d|grouped|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	a null,b SYMBOLS
+grouped	d	c	b	0	d|number|zhuyin-nine|qw,qw|1|1|0|full	d SYMBOLS,b NUMBER
+nine	b	c	b	1	c|number|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|phone	
+zhuyin-nine	b		a	1	a|letters|zhuyin-nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full	c null
+other	c	a		1	c|letters|zhuyin||0|0|0|phone	a SYMBOLS,d SYMBOLS,d SYMBOLS
+null	a	b		1	a|nine|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|phone	c null
+grouped	b	a	b	0	d|symbols|k14|asdf,yuiop,zxcv,ghjkl,qwert,bnm|1|1|2|phone	
+grouped	d	b		0	c|zhuyin|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|	b SYMBOLS
+zhuyin	c		b	1		b NUMBER
+number	d	d	d	0		a NUMBER,a null
+zhuyin-nine	b	a	c	0	d|number|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	d null,d null,d NUMBER
+number	b	a		0		a SYMBOLS
+zhuyin-nine	c		b	1		a SYMBOLS,b NUMBER,d SYMBOLS
+zhuyin	c		b	1	d|grouped|qwerty|ui,er,bn,zx,qw,jk,m,gh,cv,ty,op,l,df,as|1|1|0|full	
+letters	c	a	d	0		d SYMBOLS
+symbols	b		a	0		c null
+grouped	c	c	b	0	a|grouped|nine|qw,qw|1|0|0|full,phone	c NUMBER,c NUMBER,b NUMBER
+symbols	b			1		
+number	c	a	a	1		b SYMBOLS,a NUMBER,c null
+number	b	b	b	0		a SYMBOLS
+null	a	b	d	0	c|nine|qwerty|qw,qw|1|1|1|full	d NUMBER,c NUMBER,b NUMBER
+grouped	c	c	b	1		
+grouped	d		c	0		
+zhuyin	a	c		1	d|grouped|k14||1|1|2|full,phone	d NUMBER,c SYMBOLS
+null	c	b	a	0	d|letters|zhuyin||1|0|2|phone	
+letters	a	d	b	1	a|nine|qwerty|l,df,as,gh,ui,jk,er,m,cv,wq,op,bn,zx,ty|1|0|0|full	b SYMBOLS,d null,b null
+null	d	c	d	0	b|number||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	c SYMBOLS
 letters	c	b		1		b NUMBER,c SYMBOLS
 nine	b	d	a	1		d SYMBOLS
-nine	a	a		0		d NUMBER,a null
-grouped	b	a	a	1		
-number	b	a		1		c null,b SYMBOLS
-grouped	d	b	d	1	a|nine|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	a SYMBOLS
-nine	c	c	c	0	a|grouped|qwerty|qw,qw|1|0|1|full	c NUMBER,a SYMBOLS,a null
-number	a	c	a	0		
-nine	b	d	a	0	c|grouped|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	d NUMBER,a null
-grouped	c	d	b	0	a|grouped|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full	
-number	c	a	c	1		
-symbols	d	c	d	0		d SYMBOLS
-symbols	a	c	d	1	d|nine||qw,qw|1|0|0|full	
-grouped	a	b	a	0	a|nine||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	d null,d null,c null
-symbols	c		d	0		d NUMBER,a null
-nine	a	b	b	1		a null,a null
-grouped	b	a	c	1	a|letters|k18|as,wq,l,gh,ty,op,cv,bn,er,zx,m,ui,df,jk|1|1|0|	
-letters	b	b	c	1		
+letters	a	a		0		d NUMBER,a null
+letters	b	a	a	1		
+grouped	b	a		1		c null,b SYMBOLS
+letters	d	b	d	1	a|zhuyin-nine|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	a SYMBOLS
+letters	c	c	c	0	a|nine|k18|qw,qw|1|0|1|full	c NUMBER,a SYMBOLS,a null
+nine	a	c	a	0		
+number	b	d	a	0	c|zhuyin-nine|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	d NUMBER,a null
+zhuyin	c	d	b	0	a|letters|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full	
+null	c	a	c	1		
+grouped	d	c	d	0		d SYMBOLS
+nine	a	c	d	1	d|symbols||qw,qw|1|0|0|full	
+null	a	b	a	0	a|symbols|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	d null,d null,c null
+letters	c		d	0		d NUMBER,a null
+number	a	b	b	1		a null,a null
+grouped	b	a	c	1	a|letters|qwerty|as,wq,l,gh,ty,op,cv,bn,er,zx,m,ui,df,jk|1|1|0|	
 grouped	b	b	c	1		
-nine	d	b	c	0	a|nine|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	c null
-grouped	c	d		0	d|number|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone	b SYMBOLS,d NUMBER
-grouped	c	c	c	1	c|grouped||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|0|phone	c NUMBER,c null
+grouped	b	b	c	1		
+number	d	b	c	0	a|other|zhuyin|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	c null
+grouped	c	d		0	d|other|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone	b SYMBOLS,d NUMBER
+null	c	c	c	1	c|letters||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|0|phone	c NUMBER,c null
 grouped	a	b	b	0		
-other	b	b		1		a NUMBER,a null,d SYMBOLS
+symbols	b	b		1		a NUMBER,a null,d SYMBOLS
 nine	b	c		1	b|nine|number|as,cv,jk,ty,df,ui,l,qw,bn,zx,er,m,gh,op|1|0|0|full,phone	d SYMBOLS
-grouped	a	c	d	0		b null
-grouped	a			1		
-other	a	a		1	b|letters|qwerty|zxcv,bnm,ghjkl,qwert,yuiop,asdf|0|1|2|full,phone	a null,a NUMBER,a null
-null	b	d	b	1		a SYMBOLS,b NUMBER,c null
+zhuyin-nine	a	c	d	0		b null
+null	a			1		
+nine	a	a		1	b|letters|zhuyin-nine|zxcv,bnm,ghjkl,qwert,yuiop,asdf|0|1|2|full,phone	a null,a NUMBER,a null
+nine	b	d	b	1		a SYMBOLS,b NUMBER,c null
 nine	b	a		0		d NUMBER,b null,c NUMBER
-letters	d	b	c	0	c|nine|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full	d SYMBOLS,c null
-other	c	c		1		d SYMBOLS,a NUMBER
-letters	d			0		d NUMBER,c NUMBER
-symbols	c	a	d	1		b SYMBOLS,c SYMBOLS
-letters	b	c	d	1		d NUMBER
+symbols	d	b	c	0	c|nine||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full	d SYMBOLS,c null
+symbols	c	c		1		d SYMBOLS,a NUMBER
+null	d			0		d NUMBER,c NUMBER
+nine	c	a	d	1		b SYMBOLS,c SYMBOLS
+null	b	c	d	1		d NUMBER
 grouped	c		c	1		c NUMBER,a SYMBOLS
-nine	c	c		1		c NUMBER,a NUMBER,c SYMBOLS
-grouped	b	c	a	0	b|other|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|full	c NUMBER,c SYMBOLS
-grouped	d	d		1	d|other||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full	
-nine	a		d	1		d SYMBOLS,a SYMBOLS
-other	b	a		1	d|grouped||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	a null
-symbols	b	c	c	0	c|grouped|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	c NUMBER,d NUMBER
-letters	a	c	c	1	b|symbols|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	b NUMBER,c null
-letters	d	a	a	1		c NUMBER,d NUMBER
-symbols	c	c		1	b|nine|qwerty||1|1|2|full	a NUMBER,d SYMBOLS,c null
+grouped	c	c		1		c NUMBER,a NUMBER,c SYMBOLS
+grouped	b	c	a	0	b|grouped|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|full	c NUMBER,c SYMBOLS
+nine	d	d		1	d|zhuyin|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full	
+letters	a		d	1		d SYMBOLS,a SYMBOLS
+zhuyin-nine	b	a		1	d|letters|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	a null
+grouped	b	c	c	0	c|number|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	c NUMBER,d NUMBER
+grouped	a	c	c	1	b|letters||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	b NUMBER,c null
+grouped	d	a	a	1		c NUMBER,d NUMBER
+nine	c	c		1	b|zhuyin|k18||1|1|2|full	a NUMBER,d SYMBOLS,c null
 grouped	b		b	1		b NUMBER,a SYMBOLS
-grouped	a	b	d	1		
-other	a	b	c	1	d|letters|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	d SYMBOLS
-grouped	c	d	c	1		a NUMBER,c SYMBOLS
-other	b	a	b	1	d|grouped|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone	a SYMBOLS
-letters	c	b	a	1		c SYMBOLS,d SYMBOLS,b NUMBER
+null	a	b	d	1		
+letters	a	b	c	1	d|zhuyin-nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	d SYMBOLS
+symbols	c	d	c	1		a NUMBER,c SYMBOLS
+number	b	a	b	1	d|grouped|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone	a SYMBOLS
+nine	c	b	a	1		c SYMBOLS,d SYMBOLS,b NUMBER
 number	b			0		b NUMBER,b null
-letters	b	d		1		
-nine	b	d	a	0	c|nine|nine||1|0|1|full,phone	a NUMBER,d null
-null	a		b	1		d null,b NUMBER,a SYMBOLS
-symbols	a	a	d	1	a|number|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|phone	
-nine	d	a	b	0		
-other	a	c	a	0	b|number||qw,qw|1|1|0|full	d null,c null,b NUMBER
-other	c	c	b	0	d|letters|k18|u,rt,z,fg,h,jk,io,p,bn,q,l;,m,we,xc,a,v,sd,y|1|0|2|	a NUMBER,a NUMBER
-letters	a	c		1	a|symbols|||1|0|1|	
-other	b	a	d	0		a SYMBOLS,b SYMBOLS,d NUMBER
-letters	a	c	c	1		c SYMBOLS,d SYMBOLS
-nine	c	a	d	1	c|letters|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full,phone	b null,d NUMBER
-grouped	b		c	0	d|letters|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|phone	
-nine	a	b	d	0		a SYMBOLS,a SYMBOLS
-symbols	c	b		1		a NUMBER,a NUMBER,c SYMBOLS
-nine	a	d		0		a SYMBOLS,c NUMBER
-grouped	c	d	b	1	c|letters|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	d SYMBOLS
-other	c	d		0	c|grouped|nine|qw,qw|1|0|1|phone	c NUMBER,d SYMBOLS
-null	c			0		a NUMBER,d null
-grouped	a	b	c	1	b|letters|nine|qw,qw|1|0|1|	b null,c SYMBOLS,b SYMBOLS
-letters	a	c	d	1	a|other|k18|zxcv,asdf,yuiop,qwert,ghjkl,bnm|1|1|0|full	a SYMBOLS,a NUMBER,d NUMBER
-other	b	c		0		c null,c SYMBOLS
-nine	a	d	c	1		b NUMBER,b null,a NUMBER
-grouped	d	b	b	1	b|nine|qwerty|qw,qw|1|1|0|	d NUMBER,c NUMBER,d null
-letters	a	d		1		d SYMBOLS
-nine	c	c	a	1	a|grouped||qw,qw|1|1|2|full,phone	a SYMBOLS,b null,b SYMBOLS
-number	c	b	c	1		d SYMBOLS
-symbols	a	b		1	d|other|k18|zxcv,bnm,asdf,qwert,yuiop,ghjkl|1|0|2|full,phone	
+zhuyin-nine	b	d		1		
+grouped	b	d	a	0	c|symbols|zhuyin||1|0|1|full,phone	a NUMBER,d null
+nine	a		b	1		d null,b NUMBER,a SYMBOLS
+grouped	a	a	d	1	a|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|phone	
+zhuyin	d	a	b	0		
+letters	a	c	a	0	b|grouped|qwerty|qw,qw|1|1|0|full	d null,c null,b NUMBER
+null	c	c	b	0	d|nine|nine|u,rt,z,fg,h,jk,io,p,bn,q,l;,m,we,xc,a,v,sd,y|1|0|2|	a NUMBER,a NUMBER
+nine	a	c		1	a|letters|zhuyin||1|0|1|	
+number	b	a	d	0		a SYMBOLS,b SYMBOLS,d NUMBER
+nine	a	c	c	1		c SYMBOLS,d SYMBOLS
+null	c	a	d	1	c|nine|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full,phone	b null,d NUMBER
+zhuyin-nine	b		c	0	d|zhuyin-nine|zhuyin-nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|phone	
+number	a	b	d	0		a SYMBOLS,a SYMBOLS
+zhuyin	c	b		1		a NUMBER,a NUMBER,c SYMBOLS
+null	a	d		0		a SYMBOLS,c NUMBER
+grouped	c	d	b	1	c|zhuyin||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|phone	d SYMBOLS
+nine	c	d		0	c|letters|number|qw,qw|1|0|1|phone	c NUMBER,d SYMBOLS
+nine	c			0		a NUMBER,d null
+zhuyin-nine	a	b	c	1	b|grouped|zhuyin|qw,qw|1|0|1|	b null,c SYMBOLS,b SYMBOLS
+symbols	a	c	d	1	a|zhuyin|nine|zxcv,asdf,yuiop,qwert,ghjkl,bnm|1|1|0|full	a SYMBOLS,a NUMBER,d NUMBER
+letters	b	c		0		c null,c SYMBOLS
+zhuyin	a	d	c	1		b NUMBER,b null,a NUMBER
+number	d	b	b	1	b|number|k18|qw,qw|1|1|0|	d NUMBER,c NUMBER,d null
+zhuyin-nine	a	d		1		d SYMBOLS
+grouped	c	c	a	1	a|nine|k18|qw,qw|1|1|2|full,phone	a SYMBOLS,b null,b SYMBOLS
+null	c	b	c	1		d SYMBOLS
+letters	a	b		1	d|nine|nine|zxcv,bnm,asdf,qwert,yuiop,ghjkl|1|0|2|full,phone	
 letters	a		a	0		d NUMBER,d SYMBOLS,d NUMBER
-grouped	b	a	a	0		
-symbols	a	a	a	1	c|grouped|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	d NUMBER,c NUMBER
-nine	b	d	a	1		c null
-grouped	a	a	c	0		d SYMBOLS
+zhuyin-nine	b	a	a	0		
+nine	a	a	a	1	c|grouped|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	d NUMBER,c NUMBER
+zhuyin-nine	b	d	a	1		c null
+zhuyin	a	a	c	0		d SYMBOLS
 grouped	a		d	0		b NUMBER
-other	c		c	1	a|letters||qw,qw|1|0|2|full	a SYMBOLS,d SYMBOLS
-letters	c	d	a	0	c|grouped|nine|qw,qw|1|0|2|full	
-nine	c	a		1	c|other|qwerty|qw,qw|1|0|1|phone	c null,d SYMBOLS,d NUMBER
-letters	c	c	d	0		a SYMBOLS,a null,a SYMBOLS
-other	c	d	a	1		
-nine	c	b	c	0		b null,c NUMBER
-nine	b	c	b	1	b|grouped|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full	a NUMBER,a null,c SYMBOLS
-grouped	c	c	a	0		
-symbols	a	c	d	0	d|grouped|||1|1|2|full	d null,b SYMBOLS,c null
-null	a	d	d	1	c|letters|nine||0|1|0|phone	a NUMBER,d NUMBER
-nine	b	d		1		a NUMBER
-grouped	c	c	b	0		c null,b SYMBOLS,b SYMBOLS
-symbols	a	b	b	0	d|letters|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	c NUMBER,a SYMBOLS
-grouped	c		d	0	d|nine|number|m,l;,v,a,p,fg,bn,q,u,h,xc,sd,z,jk,we,io,y,rt|1|1|0|phone	
-grouped	b	b	d	0		b SYMBOLS,a NUMBER
-null	c	c	a	1	d|grouped|nine|bn,ui,m,cv,df,op,l,er,jk,as,ty,q w,gh,zx|0|0|1|full,phone	a SYMBOLS
+grouped	c		c	1	a|symbols|qwerty|qw,qw|1|0|2|full	a SYMBOLS,d SYMBOLS
+nine	c	d	a	0	c|letters|k18|qw,qw|1|0|2|full	
+other	c	a		1	c|letters|number|qw,qw|1|0|1|phone	c null,d SYMBOLS,d NUMBER
+zhuyin-nine	c	c	d	0		a SYMBOLS,a null,a SYMBOLS
+nine	c	d	a	1		
+letters	c	b	c	0		b null,c NUMBER
+grouped	b	c	b	1	b|grouped|zhuyin|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full	a NUMBER,a null,c SYMBOLS
+nine	c	c	a	0		
+other	a	c	d	0	d|symbols|qwerty||1|1|2|full	d null,b SYMBOLS,c null
+grouped	a	d	d	1	c|other|k14||0|1|0|phone	a NUMBER,d NUMBER
+other	b	d		1		a NUMBER
+number	c	c	b	0		c null,b SYMBOLS,b SYMBOLS
+nine	a	b	b	0	d|zhuyin|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	c NUMBER,a SYMBOLS
+nine	c		d	0	d|letters|nine|m,l;,v,a,p,fg,bn,q,u,h,xc,sd,z,jk,we,io,y,rt|1|1|0|phone	
+nine	b	b	d	0		b SYMBOLS,a NUMBER
+symbols	c	c	a	1	d|grouped|k18|bn,ui,m,cv,df,op,l,er,jk,as,ty,q w,gh,zx|0|0|1|full,phone	a SYMBOLS
 grouped	d	c	d	1		
-grouped	a	a		1		
-grouped	d	a	a	1	b|letters|qwerty|qw,qw|1|1|0|full	
-nine	a		b	0		
+letters	a	a		1		
+letters	d	a	a	1	b|nine|k18|qw,qw|1|1|0|full	
+grouped	a		b	0		
 null	b	c	b	0		d SYMBOLS,c SYMBOLS
 grouped	d	a	d	0		b SYMBOLS,a null,d null
-letters	b	d	c	1	c|symbols|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|0|	d NUMBER,a SYMBOLS,a SYMBOLS
-grouped	c	d		1		a SYMBOLS,c SYMBOLS,b NUMBER
-grouped	d	a	c	0		a NUMBER
-letters	c	c	a	0	d|nine|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full,phone	a NUMBER,d null
-symbols	b	d	b	1	d|number||qw,qw|1|1|0|full,phone	b null,d SYMBOLS
-number	b	d	b	0	a|nine|k18||1|0|0|	
-number	a		d	1	d|letters|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	b null
-grouped	c		a	0	b|grouped||qw,qw|0|1|1|	a NUMBER
-grouped	d	c	b	0	d|symbols|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|	
-symbols	a	b	c	1	c|nine|k18|qw,qw|1|1|2|	c SYMBOLS,c NUMBER
-grouped	c	c		0	d|grouped|k18|qw,qw|1|1|0|full	a null
-nine	b	b	a	0	c|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	c SYMBOLS
-letters	c	d	d	0		
-symbols	c	d	a	0	a|nine|k14||1|1|1|full,phone	
-letters	b	b	a	1		b SYMBOLS,b SYMBOLS
-nine	d		d	1	a|grouped|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full,phone	a null
-nine	b		b	1		a NUMBER
-grouped	c	b	d	0	b|letters|qwerty|asdf,zxcv,qwert,ghjkl,yuiop,bnm|1|1|1|	d SYMBOLS,d null,a SYMBOLS
-symbols	b	a	a	1	b|nine|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|1|full	d SYMBOLS,d null,b SYMBOLS
-grouped	c	c	b	0		d SYMBOLS,b null,d null
-letters	b	c	d	1		c NUMBER,a SYMBOLS
-symbols	c	b	a	0		
-other	c		b	0		c NUMBER
-null	c		b	1		b SYMBOLS
-grouped	c		b	0		d NUMBER,c NUMBER,d NUMBER
-nine	b	b	d	1		
-null	b	a	a	1	a|number|nine||1|1|2|full	
-number	b		d	1		c NUMBER,d null,c null
-grouped	c		a	1	c|other||ty,wq,ui,op,l,cv,er,zx,df,m,gh,as,bn,jk|1|0|2|full,phone	c null,d NUMBER,c null
-null	a	c	d	0	c|other|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|phone	
-nine	a	c	b	0		
-number	c	b		1	d|letters|nine|qw,qw|1|0|1|phone	c null,d null
-nine	c		c	1	c|other||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full	
-symbols	a	d	a	0		
-nine	c	a	d	1	c|grouped|number|qw,qw|1|0|1|full,phone	c null,d null,d NUMBER
-grouped	b		c	0	d|nine|k14|qw,qw|1|1|1|full	d null
-number	b			1		d null,a NUMBER,c NUMBER
-grouped	a	c		0	b|grouped|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full,phone	c SYMBOLS,a NUMBER,a null
-nine	d		c	1		
-grouped	d			0	a|grouped|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d SYMBOLS,d NUMBER
-null	d		b	0	d|number|qwerty||1|0|2|full	a SYMBOLS,b NUMBER
-grouped	b	d		1		d null,d null
-symbols	b	d	c	1	c|other|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone	d null,b SYMBOLS,b SYMBOLS
+nine	b	d	c	1	c|letters|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|0|	d NUMBER,a SYMBOLS,a SYMBOLS
+other	c	d		1		a SYMBOLS,c SYMBOLS,b NUMBER
+other	d	a	c	0		a NUMBER
+grouped	c	c	a	0	d|zhuyin-nine|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full,phone	a NUMBER,d null
+grouped	b	d	b	1	d|nine|qwerty|qw,qw|1|1|0|full,phone	b null,d SYMBOLS
+other	b	d	b	0	a|letters|qwerty||1|0|0|	
+zhuyin	a		d	1	d|grouped|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	b null
+letters	c		a	0	b|zhuyin|k14|qw,qw|0|1|1|	a NUMBER
+symbols	d	c	b	0	d|zhuyin-nine|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|	
+nine	a	b	c	1	c|zhuyin|nine|qw,qw|1|1|2|	c SYMBOLS,c NUMBER
+other	c	c		0	d|nine|zhuyin-nine|qw,qw|1|1|0|full	a null
+grouped	b	b	a	0	c|nine|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	c SYMBOLS
+symbols	c	d	d	0		
+grouped	c	d	a	0	a|nine|zhuyin-nine||1|1|1|full,phone	
+grouped	b	b	a	1		b SYMBOLS,b SYMBOLS
+null	d		d	1	a|grouped|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full,phone	a null
+other	b		b	1		a NUMBER
+zhuyin-nine	c	b	d	0	b|number|qwerty|asdf,zxcv,qwert,ghjkl,yuiop,bnm|1|1|1|	d SYMBOLS,d null,a SYMBOLS
+letters	b	a	a	1	b|grouped|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|1|full	d SYMBOLS,d null,b SYMBOLS
+letters	c	c	b	0		d SYMBOLS,b null,d null
+nine	b	c	d	1		c NUMBER,a SYMBOLS
+number	c	b	a	0		
+grouped	c		b	0		c NUMBER
+other	c		b	1		b SYMBOLS
+letters	c		b	0		d NUMBER,c NUMBER,d NUMBER
+grouped	b	b	d	1		
+letters	b	a	a	1	a|grouped|||1|1|2|full	
+null	b		d	1		c NUMBER,d null,c null
+nine	c		a	1	c|letters|zhuyin-nine|ty,wq,ui,op,l,cv,er,zx,df,m,gh,as,bn,jk|1|0|2|full,phone	c null,d NUMBER,c null
+number	a	c	d	0	c|zhuyin|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|phone	
+letters	a	c	b	0		
+symbols	c	b		1	d|letters|k14|qw,qw|1|0|1|phone	c null,d null
+grouped	c		c	1	c|number||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full	
+zhuyin-nine	a	d	a	0		
+grouped	c	a	d	1	c|grouped|nine|qw,qw|1|0|1|full,phone	c null,d null,d NUMBER
+zhuyin	b		c	0	d|letters|number|qw,qw|1|1|1|full	d null
+other	b			1		d null,a NUMBER,c NUMBER
+other	a	c		0	b|symbols|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|full,phone	c SYMBOLS,a NUMBER,a null
+null	d		c	1		
+grouped	d			0	a|nine|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d SYMBOLS,d NUMBER
+number	d		b	0	d|number|zhuyin||1|0|2|full	a SYMBOLS,b NUMBER
+letters	b	d		1		d null,d null
+grouped	b	d	c	1	c|grouped||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone	d null,b SYMBOLS,b SYMBOLS
 grouped	c	d	d	0		b NUMBER,d SYMBOLS
 nine	c	a		0		
-number	c	d	c	1		a SYMBOLS
-letters	d	b	c	1	d|grouped|number||1|1|1|full	b null,b SYMBOLS,d SYMBOLS
-grouped	b	a	b	0	d|number|number|qw,qw|1|1|1|phone	a NUMBER
-null	c	d	b	0	b|grouped||jk,er,ty,df,op,wq,zx,bn,as,m,l,ui,gh,cv|1|1|0|full	b SYMBOLS
+null	c	d	c	1		a SYMBOLS
+letters	d	b	c	1	d|grouped|nine||1|1|1|full	b null,b SYMBOLS,d SYMBOLS
+zhuyin-nine	b	a	b	0	d|nine|k18|qw,qw|1|1|1|phone	a NUMBER
+zhuyin-nine	c	d	b	0	b|other|zhuyin|jk,er,ty,df,op,wq,zx,bn,as,m,l,ui,gh,cv|1|1|0|full	b SYMBOLS
 letters	d	b	a	0		d null,b null
-nine	c			1	d|letters|nine|ui,ty,er,l,bn,df,gh,cv,as,zx,m,op,q w,jk|1|1|2|	a null,b NUMBER
-other	d	b	c	1		b null
+null	c			1	d|grouped|k18|ui,ty,er,l,bn,df,gh,cv,as,zx,m,op,q w,jk|1|1|2|	a null,b NUMBER
+letters	d	b	c	1		b null
 number	d			0		a NUMBER
-grouped	a		c	0	a|other|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	
-letters	a	b	d	0		a NUMBER,d SYMBOLS,b SYMBOLS
-letters	b	c		0	d|grouped|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	d null,c SYMBOLS
-letters	b			1		a SYMBOLS,c SYMBOLS,b null
-symbols	b	c	a	0	c|symbols|qwerty|bn,as,gh,l,op,ui,ty,qw,zx,jk,cv,df,m,er|1|1|0|full	d SYMBOLS
-nine	a	a	a	0		a SYMBOLS,a SYMBOLS,b SYMBOLS
-grouped	d	b	c	0	d|other|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone	
-grouped	c	d	a	0	c|nine||qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|1|full	a SYMBOLS,a SYMBOLS,b NUMBER
+symbols	a		c	0	a|number|zhuyin-nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	
+grouped	a	b	d	0		a NUMBER,d SYMBOLS,b SYMBOLS
+grouped	b	c		0	d|nine|zhuyin|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	d null,c SYMBOLS
+null	b			1		a SYMBOLS,c SYMBOLS,b null
+other	b	c	a	0	c|grouped|qwerty|bn,as,gh,l,op,ui,ty,qw,zx,jk,cv,df,m,er|1|1|0|full	d SYMBOLS
+number	a	a	a	0		a SYMBOLS,a SYMBOLS,b SYMBOLS
+number	d	b	c	0	d|letters|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone	
+symbols	c	d	a	0	c|other|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|0|0|1|full	a SYMBOLS,a SYMBOLS,b NUMBER
 grouped	b	c	d	0		c SYMBOLS,a NUMBER,a null
-nine	c	a	a	1		d SYMBOLS,b SYMBOLS,a NUMBER
-nine	d	c	a	0	c|number|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|phone	
-number	c	d	d	1		d SYMBOLS,c NUMBER,b null
-grouped	b	a	a	0	d|letters|k14|gh,cv,l,ui,as,bn,jk,ty,qw,m,er,df,zx,op|0|0|0|	c null
-letters	c	d	d	1		
-nine	c			0	a|letters|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full	c NUMBER,d NUMBER,d SYMBOLS
-null	a		a	0		d SYMBOLS,d null,a NUMBER
-null	a	d	b	0	b|symbols|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full,phone	
-nine	a	b	d	1	a|symbols|nine|ghjkl,zxcv,asdf,yuiop,qwert,bnm|1|1|1|full	
-other	c	d	c	1	d|grouped|nine||0|1|2|phone	
-grouped	b	d	b	0	b|symbols|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	b SYMBOLS,b null,a null
-nine	b		d	1		b NUMBER,c null,d NUMBER
-symbols	b	b	d	0		a null,a SYMBOLS
-letters	b	b	a	1		
-letters	b			1		c null
-grouped	b	b	b	1	b|nine||er,m,as,cv,zx,q w,gh,bn,op,l,ui,df,ty,jk|1|0|1|full,phone	a SYMBOLS,b SYMBOLS,c NUMBER
-grouped	c	c	a	1		c null
+letters	c	a	a	1		d SYMBOLS,b SYMBOLS,a NUMBER
+letters	d	c	a	0	c|grouped|zhuyin|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|phone	
+nine	c	d	d	1		d SYMBOLS,c NUMBER,b null
+grouped	b	a	a	0	d|number|qwerty|gh,cv,l,ui,as,bn,jk,ty,qw,m,er,df,zx,op|0|0|0|	c null
+zhuyin-nine	c	d	d	1		
+nine	c			0	a|letters||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full	c NUMBER,d NUMBER,d SYMBOLS
+grouped	a		a	0		d SYMBOLS,d null,a NUMBER
+grouped	a	d	b	0	b|letters|zhuyin-nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full,phone	
+zhuyin-nine	a	b	d	1	a|letters|k18|ghjkl,zxcv,asdf,yuiop,qwert,bnm|1|1|1|full	
+symbols	c	d	c	1	d|grouped|zhuyin-nine||0|1|2|phone	
+grouped	b	d	b	0	b|nine|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	b SYMBOLS,b null,a null
+grouped	b		d	1		b NUMBER,c null,d NUMBER
+other	b	b	d	0		a null,a SYMBOLS
+zhuyin	b	b	a	1		
+grouped	b			1		c null
+grouped	b	b	b	1	b|letters|zhuyin|er,m,as,cv,zx,q w,gh,bn,op,l,ui,df,ty,jk|1|0|1|full,phone	a SYMBOLS,b SYMBOLS,c NUMBER
+symbols	c	c	a	1		c null
 grouped	d			0	a|grouped|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	
-nine	c	a	c	1	c|grouped|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	c null,c null,a SYMBOLS
-nine	a	a		1	b|nine|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|	c SYMBOLS
-nine	b	d	b	0	c|letters|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|	b NUMBER
-null	d	a	d	0	c|grouped||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	a null,d SYMBOLS
-null	b	d		0		c null,b null,d null
-number	d	b		0	b|other|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	
-letters	c	b	b	1	b|letters|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|	c SYMBOLS,d SYMBOLS,d SYMBOLS
-letters	a	a	a	0		b NUMBER,d SYMBOLS,a SYMBOLS
-grouped	c	d	a	1		
-other	d	d	a	1	c|grouped|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	
-symbols	d		c	1	c|other|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	d null
-grouped	d	a	c	0		d NUMBER
-grouped	b			1		b null,d null
-letters	b		a	0	d|nine||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|0|full	a SYMBOLS,c SYMBOLS,c SYMBOLS
-letters	a	d	d	1	b|nine|qwerty|df,cv,zx,jk,qw,op,as,gh,m,ty,l,er,bn,ui|1|0|1|	a null,d SYMBOLS
-letters	a	d	d	1	d|number||m,v,xc,y,io,we,p,h,fg,sd,a,u,bn,q,l;,rt,z,jk|0|1|2|full	b SYMBOLS
-grouped	d	b	c	0	a|other|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	a SYMBOLS,d NUMBER,a SYMBOLS
-nine	c	a		0	d|other|k18||1|1|0|	d NUMBER,b SYMBOLS,b null
-symbols	c	a	a	0		b null,c SYMBOLS
+grouped	c	a	c	1	c|letters||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	c null,c null,a SYMBOLS
+nine	a	a		1	b|letters|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|	c SYMBOLS
+grouped	b	d	b	0	c|zhuyin||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|	b NUMBER
+zhuyin	d	a	d	0	c|grouped|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	a null,d SYMBOLS
+nine	b	d		0		c null,b null,d null
+grouped	d	b		0	b|nine||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	
+nine	c	b	b	1	b|letters|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|	c SYMBOLS,d SYMBOLS,d SYMBOLS
+nine	a	a	a	0		b NUMBER,d SYMBOLS,a SYMBOLS
+null	c	d	a	1		
+grouped	d	d	a	1	c|grouped|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	
+letters	d		c	1	c|other|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	d null
+symbols	d	a	c	0		d NUMBER
+zhuyin	b			1		b null,d null
+number	b		a	0	d|zhuyin|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|0|full	a SYMBOLS,c SYMBOLS,c SYMBOLS
+letters	a	d	d	1	b|zhuyin-nine|k14|df,cv,zx,jk,qw,op,as,gh,m,ty,l,er,bn,ui|1|0|1|	a null,d SYMBOLS
+zhuyin	a	d	d	1	d|nine|zhuyin|m,v,xc,y,io,we,p,h,fg,sd,a,u,bn,q,l;,rt,z,jk|0|1|2|full	b SYMBOLS
+zhuyin	d	b	c	0	a|zhuyin|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	a SYMBOLS,d NUMBER,a SYMBOLS
+nine	c	a		0	d|number|zhuyin-nine||1|1|0|	d NUMBER,b SYMBOLS,b null
+other	c	a	a	0		b null,c SYMBOLS
 nine	d		c	1		
-nine	d	b		1		
-nine	b	d	d	1		b null,d null,c SYMBOLS
-letters	a	a	d	0	a|letters|||1|0|0|phone	d SYMBOLS
-number	b		d	0	b|symbols|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	
-letters	c	b	b	1		b SYMBOLS,b null
-grouped	a	b		0		
+grouped	d	b		1		
+grouped	b	d	d	1		b null,d null,c SYMBOLS
+other	a	a	d	0	a|nine|k18||1|0|0|phone	d SYMBOLS
+letters	b		d	0	b|zhuyin-nine|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	
+grouped	c	b	b	1		b SYMBOLS,b null
+other	a	b		0		
 letters	d	a	b	0		
-letters	d		c	1		
-nine	d	b	d	0	d|symbols|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|	b NUMBER,c null,d NUMBER
+other	d		c	1		
+letters	d	b	d	0	d|grouped|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|	b NUMBER,c null,d NUMBER
 grouped	c	d	a	1		d NUMBER,a NUMBER,a SYMBOLS
-nine	a	a	b	0	d|number|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|	c NUMBER,b SYMBOLS
-number	b	a	d	1	d|grouped|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	a null,a NUMBER
-nine	d	b	a	1	c|nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	
-grouped	b		d	1		a null,d NUMBER,a SYMBOLS
-nine	a	c		1	a|grouped|nine|qw,qw|1|1|2|full	
-symbols	c	a	b	0	c|nine|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	c null,d NUMBER,d SYMBOLS
-letters	a	b	a	1	d|symbols||zxcv,yuiop,ghjkl,bnm,qwert,asdf|1|1|1|	d SYMBOLS,d SYMBOLS
-letters	c		a	1		a SYMBOLS,a null
-letters	a	c	a	1		a null
-grouped	d	d	d	0	d|grouped|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full,phone	b SYMBOLS,a null
+grouped	a	a	b	0	d|grouped|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|	c NUMBER,b SYMBOLS
+zhuyin	b	a	d	1	d|letters|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	a null,a NUMBER
+letters	d	b	a	1	c|nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	
+number	b		d	1		a null,d NUMBER,a SYMBOLS
+number	a	c		1	a|other|k14|qw,qw|1|1|2|full	
+number	c	a	b	0	c|nine|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	c null,d NUMBER,d SYMBOLS
+grouped	a	b	a	1	d|nine|zhuyin-nine|zxcv,yuiop,ghjkl,bnm,qwert,asdf|1|1|1|	d SYMBOLS,d SYMBOLS
+zhuyin-nine	c		a	1		a SYMBOLS,a null
+grouped	a	c	a	1		a null
+nine	d	d	d	0	d|grouped|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full,phone	b SYMBOLS,a null
 nine	a		a	1		c NUMBER
-nine	c	d	d	0		d NUMBER
-letters	c	a	a	0		b NUMBER,a SYMBOLS,a NUMBER
-nine	c		b	0	c|other|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	c null
+grouped	c	d	d	0		d NUMBER
+symbols	c	a	a	0		b NUMBER,a SYMBOLS,a NUMBER
+nine	c		b	0	c|grouped|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	c null
 nine	b	d		0		c null,d SYMBOLS
-symbols	d	b	b	0		b NUMBER
-other	b	b	b	0		
-letters	b	d	c	1	d|letters|number|qw,qw|1|0|2|full,phone	d null,d SYMBOLS
-number	c		b	1	b|grouped|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	b NUMBER
-letters	a	c	b	0		a SYMBOLS
-other	d	c	c	0	a|symbols|k14|qw,qw|1|1|0|full,phone	b null,d SYMBOLS
-grouped	c	b	b	1		d NUMBER,d null,d SYMBOLS
-grouped	b	b		1		a SYMBOLS,b null,d SYMBOLS
+nine	d	b	b	0		b NUMBER
+nine	b	b	b	0		
+other	b	d	c	1	d|grouped|zhuyin-nine|qw,qw|1|0|2|full,phone	d null,d SYMBOLS
+nine	c		b	1	b|grouped|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	b NUMBER
+null	a	c	b	0		a SYMBOLS
+nine	d	c	c	0	a|symbols|k14|qw,qw|1|1|0|full,phone	b null,d SYMBOLS
+nine	c	b	b	1		d NUMBER,d null,d SYMBOLS
+zhuyin	b	b		1		a SYMBOLS,b null,d SYMBOLS
 number	d		c	1		d NUMBER,d SYMBOLS
 nine	c		a	0		b null,d SYMBOLS
-symbols	b			1	d|grouped|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	a NUMBER,b SYMBOLS,b null
+nine	b			1	d|number|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	a NUMBER,b SYMBOLS,b null
 symbols	a	a	a	0		c SYMBOLS,c SYMBOLS,a SYMBOLS
-other	b	c	a	1	d|symbols|nine|qw,qw|1|1|1|full	a null,a NUMBER,b NUMBER
-nine	b	d	c	0	d|grouped|k14|qw,qw|1|1|0|	c NUMBER,a NUMBER
-number	d	c	b	0		a null
-nine	b	a	c	1	b|nine|nine|qw,qw|1|1|0|phone	b null,d NUMBER
-letters	d	d	a	1		c NUMBER,a SYMBOLS
-nine	d	b	a	0		b SYMBOLS,c NUMBER,b SYMBOLS
-letters	a	b	a	0		
-nine	c	d	b	1	a|nine||zxcv,qwert,ghjkl,yuiop,asdf,bnm|1|0|2|	c null
-nine	c	d	b	1	d|letters|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone	d SYMBOLS,a SYMBOLS
-number	b	c	a	1		
-letters	d	a	b	0		c NUMBER
-symbols	d	c	a	1	a|number|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|	a null,d NUMBER
-null	c	d		1		
-grouped	b	b	c	0	d|letters|number|qw,qw|1|0|0|full,phone	c NUMBER,d NUMBER
-other	a	b		0		
-nine	b	c	c	0	d|nine|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|1|	b SYMBOLS,d NUMBER
-letters	d	a	a	1	a|number||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	a null,d SYMBOLS,b NUMBER
-null	a	a		0		
-nine	c	d	a	1	b|nine|nine|qw,qw|1|0|1|phone	d SYMBOLS
-other	b		b	1	c|letters|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full	d null
-nine	a		d	1		d SYMBOLS
-other	d	d		1		a null
-nine	a	c	d	0		c null,d null,c null
-null	b	b		1		b SYMBOLS,a null,d null
-null	b	c	b	1	c|grouped|k18||0|1|1|full	b SYMBOLS
-grouped	d	c	d	1		a SYMBOLS,a NUMBER,a NUMBER
-letters	c	a		0	d|nine|nine|cv,bn,m,zx,jk,ty,as,l,op,wq,gh,ui,df,er|1|0|0|full	
-nine	a	c	d	0	a|grouped|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|	
-letters	b	a	c	0	d|letters|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full,phone	c null
-other	d	d	d	1	c|letters|qwerty||1|1|1|phone	a NUMBER,d null,b SYMBOLS
-symbols	d	d	a	1	d|nine||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	d null,c NUMBER,b NUMBER
-null	a	b	c	0	c|letters|number|qw,qw|1|1|0|	
-symbols	b	a		0	b|number||z,p,bn,io,v,fg,a,q,sd,h,xc,rt,jk,we,l;,y,m,u|1|1|1|full	
-other	a	b	b	1	c|nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	
-number	b	a	b	1		
-nine	d	b	a	1	c|symbols|k14|qw,qw|1|0|0|full,phone	c SYMBOLS,d SYMBOLS
-nine	b	b	b	1		b NUMBER,a NUMBER,a null
-symbols	a	a		1		a null,c NUMBER,b null
-symbols	c	b	b	1		b SYMBOLS
-grouped	b	c	a	1		c null
-symbols	c	c	d	0		
-nine	c	a	c	0		b null,a SYMBOLS,d SYMBOLS
-other	c	c	c	1	b|grouped|nine|l,df,gh,er,ui,cv,zx,m,bn,ty,as,jk,op,qw|1|1|1|phone	
-letters	c	c		1		d null,d null,b NUMBER
-number	b	c	c	1	c|other|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|1|full,phone	
-grouped	a	b	b	1		
-grouped	a	a	b	1	a|symbols|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full	b SYMBOLS,d NUMBER,d SYMBOLS
-grouped	b	c		1		c SYMBOLS,b null,d null
-nine	c	d	b	0	a|grouped|k18|qw,qw|0|1|2|	b null,b NUMBER,d null
+null	b	c	a	1	d|grouped|k18|qw,qw|1|1|1|full	a null,a NUMBER,b NUMBER
+zhuyin-nine	b	d	c	0	d|grouped|nine|qw,qw|1|1|0|	c NUMBER,a NUMBER
+letters	d	c	b	0		a null
+symbols	b	a	c	1	b|nine|k18|qw,qw|1|1|0|phone	b null,d NUMBER
+null	d	d	a	1		c NUMBER,a SYMBOLS
+zhuyin	d	b	a	0		b SYMBOLS,c NUMBER,b SYMBOLS
+grouped	a	b	a	0		
+symbols	c	d	b	1	a|grouped|k18|zxcv,qwert,ghjkl,yuiop,asdf,bnm|1|0|2|	c null
+zhuyin	c	d	b	1	d|letters|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone	d SYMBOLS,a SYMBOLS
+zhuyin	b	c	a	1		
+symbols	d	a	b	0		c NUMBER
+zhuyin-nine	d	c	a	1	a|number||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|	a null,d NUMBER
+symbols	c	d		1		
+other	b	b	c	0	d|zhuyin-nine|qwerty|qw,qw|1|0|0|full,phone	c NUMBER,d NUMBER
+number	a	b		0		
+number	b	c	c	0	d|grouped|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|1|	b SYMBOLS,d NUMBER
+letters	d	a	a	1	a|grouped|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	a null,d SYMBOLS,b NUMBER
+grouped	a	a		0		
+nine	c	d	a	1	b|letters|nine|qw,qw|1|0|1|phone	d SYMBOLS
+grouped	b		b	1	c|zhuyin|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full	d null
+letters	a		d	1		d SYMBOLS
+nine	d	d		1		a null
+grouped	a	c	d	0		c null,d null,c null
+nine	b	b		1		b SYMBOLS,a null,d null
+grouped	b	c	b	1	c|grouped|zhuyin||0|1|1|full	b SYMBOLS
+nine	d	c	d	1		a SYMBOLS,a NUMBER,a NUMBER
+other	c	a		0	d|zhuyin-nine|qwerty|cv,bn,m,zx,jk,ty,as,l,op,wq,gh,ui,df,er|1|0|0|full	
+symbols	a	c	d	0	a|zhuyin|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|	
+grouped	b	a	c	0	d|grouped|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full,phone	c null
+number	d	d	d	1	c|letters|number||1|1|1|phone	a NUMBER,d null,b SYMBOLS
+grouped	d	d	a	1	d|letters||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	d null,c NUMBER,b NUMBER
+nine	a	b	c	0	c|symbols|number|qw,qw|1|1|0|	
+nine	b	a		0	b|zhuyin|nine|z,p,bn,io,v,fg,a,q,sd,h,xc,rt,jk,we,l;,y,m,u|1|1|1|full	
+grouped	a	b	b	1	c|other|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	
+zhuyin	b	a	b	1		
+null	d	b	a	1	c|letters|k18|qw,qw|1|0|0|full,phone	c SYMBOLS,d SYMBOLS
+zhuyin	b	b	b	1		b NUMBER,a NUMBER,a null
+grouped	a	a		1		a null,c NUMBER,b null
+grouped	c	b	b	1		b SYMBOLS
+symbols	b	c	a	1		c null
+grouped	c	c	d	0		
+grouped	c	a	c	0		b null,a SYMBOLS,d SYMBOLS
+letters	c	c	c	1	b|zhuyin-nine|k14|l,df,gh,er,ui,cv,zx,m,bn,ty,as,jk,op,qw|1|1|1|phone	
+null	c	c		1		d null,d null,b NUMBER
+null	b	c	c	1	c|letters|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|1|full,phone	
+letters	a	b	b	1		
+number	a	a	b	1	a|letters|zhuyin-nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full	b SYMBOLS,d NUMBER,d SYMBOLS
+nine	b	c		1		c SYMBOLS,b null,d null
+number	c	d	b	0	a|grouped|zhuyin|qw,qw|0|1|2|	b null,b NUMBER,d null
 other	c	d	a	0		a SYMBOLS
 letters	c	d		0	c|grouped|k18||1|1|0|full,phone	a SYMBOLS,b SYMBOLS,d null
-other	c	a	a	1	c|number||u,we,xc,v,q,l;,jk,bn,m,rt,fg,z,io,p,h,a,y,sd|1|1|1|full	
+nine	c	a	a	1	c|letters||u,we,xc,v,q,l;,jk,bn,m,rt,fg,z,io,p,h,a,y,sd|1|1|1|full	
 nine	b		c	1		d SYMBOLS,a null
-other	b	a		0		
-number	a	d	b	1		c NUMBER
-number	a	a	b	1		
-other	a	d	c	1		c null
-other	c	d		1	a|number|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	a SYMBOLS,b null
-nine	b	b		0		c SYMBOLS,b SYMBOLS,b SYMBOLS
-grouped	b	b	a	1		b SYMBOLS,d null
-other	a	d	b	0	c|nine|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	d null,a NUMBER
-nine	d	d	a	0		a NUMBER,b SYMBOLS
-grouped	d	a	b	1		b null,a SYMBOLS,a SYMBOLS
-grouped	d	a	c	0	c|nine|qwerty||1|0|1|phone	d null
-symbols	a	b	d	1		
-nine	b	a	d	0		c NUMBER
-other	a	d	a	1		d null
-other	b	d	b	0	b|grouped|nine|qw,qw|1|0|2|full	b SYMBOLS
-nine	a	b	b	0		d SYMBOLS,b null,a NUMBER
-nine	c	c	a	0	c|other|k18||1|1|0|full	
-grouped	a	a	b	0		b null,c SYMBOLS
-grouped	d	b	c	1		d null,b SYMBOLS
+symbols	b	a		0		
+letters	a	d	b	1		c NUMBER
+nine	a	a	b	1		
+zhuyin-nine	a	d	c	1		c null
+symbols	c	d		1	a|letters|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	a SYMBOLS,b null
+number	b	b		0		c SYMBOLS,b SYMBOLS,b SYMBOLS
+number	b	b	a	1		b SYMBOLS,d null
+nine	a	d	b	0	c|grouped|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	d null,a NUMBER
+symbols	d	d	a	0		a NUMBER,b SYMBOLS
+null	d	a	b	1		b null,a SYMBOLS,a SYMBOLS
+nine	d	a	c	0	c|grouped|qwerty||1|0|1|phone	d null
+other	a	b	d	1		
+grouped	b	a	d	0		c NUMBER
+symbols	a	d	a	1		d null
+zhuyin	b	d	b	0	b|nine|k18|qw,qw|1|0|2|full	b SYMBOLS
+null	a	b	b	0		d SYMBOLS,b null,a NUMBER
+zhuyin	c	c	a	0	c|zhuyin|||1|1|0|full	
+zhuyin-nine	a	a	b	0		b null,c SYMBOLS
+zhuyin-nine	d	b	c	1		d null,b SYMBOLS
 grouped	d	c	d	0		d SYMBOLS,b SYMBOLS
-null	c		a	1		c null,b SYMBOLS
-symbols	c	c	a	1	c|grouped|qwerty||1|0|0|phone	d null,c null,c SYMBOLS
-nine	d	d	a	1		d NUMBER
+grouped	c		a	1		c null,b SYMBOLS
+letters	c	c	a	1	c|letters|k18||1|0|0|phone	d null,c null,c SYMBOLS
+zhuyin-nine	d	d	a	1		d NUMBER
 grouped	c	d	b	1		b SYMBOLS,d NUMBER
-number	d	d	b	1		a SYMBOLS,b NUMBER,a null
-nine	c		a	0		
-nine	a	d	c	1	c|number|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full,phone	a null
-symbols	a	c		1	d|symbols|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full	b SYMBOLS
-nine	d			1	c|grouped|nine|qw,qw|1|0|0|phone	
-symbols	c	b	d	0	d|grouped||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|phone	d NUMBER,d SYMBOLS
-grouped	d		a	1	a|number|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	
-grouped	b	a		0		c SYMBOLS,d SYMBOLS,d NUMBER
-other	a	c	c	0		
+symbols	d	d	b	1		a SYMBOLS,b NUMBER,a null
+grouped	c		a	0		
+symbols	a	d	c	1	c|letters|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full,phone	a null
+number	a	c		1	d|symbols|zhuyin-nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full	b SYMBOLS
+other	d			1	c|grouped|nine|qw,qw|1|0|0|phone	
+grouped	c	b	d	0	d|zhuyin-nine|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|phone	d NUMBER,d SYMBOLS
+nine	d		a	1	a|letters|zhuyin-nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	
+zhuyin-nine	b	a		0		c SYMBOLS,d SYMBOLS,d NUMBER
+grouped	a	c	c	0		
 grouped	d	d	d	0		
 grouped	b		d	0		a null,a null
-number	d	a	c	1	b|other||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|	
-grouped	a	d		1	a|grouped|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	c NUMBER
-letters	a		d	0	d|nine|||1|0|1|	c SYMBOLS,c SYMBOLS,b null
-symbols	a	c	d	1	b|symbols|k18|qw,qw|1|1|0|full	
-other	a	d	b	0		
-grouped	a	b		0		c SYMBOLS
-null	a	d		0	b|letters|nine|qw,qw|1|0|1|phone	b NUMBER,a NUMBER,c NUMBER
-number	a	c	c	0		c null
-grouped	d	b	d	1	d|grouped|number|df,gh,er,q w,zx,op,l,ui,m,jk,as,bn,ty,cv|1|1|2|full	
+letters	d	a	c	1	b|nine|zhuyin|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|	
+grouped	a	d		1	a|grouped|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	c NUMBER
+grouped	a		d	0	d|letters|qwerty||1|0|1|	c SYMBOLS,c SYMBOLS,b null
+other	a	c	d	1	b|zhuyin-nine|number|qw,qw|1|1|0|full	
+grouped	a	d	b	0		
+zhuyin-nine	a	b		0		c SYMBOLS
+grouped	a	d		0	b|grouped|qwerty|qw,qw|1|0|1|phone	b NUMBER,a NUMBER,c NUMBER
+zhuyin-nine	a	c	c	0		c null
+letters	d	b	d	1	d|zhuyin|zhuyin|df,gh,er,q w,zx,op,l,ui,m,jk,as,bn,ty,cv|1|1|2|full	
 number	b		d	1		c NUMBER,a NUMBER
-null	d	c	b	1	c|symbols|qwerty|qw,qw|1|0|1|	d NUMBER
-number	b	d	c	1	a|nine||m,l,as,jk,ui,ty,op,er,bn,qw,zx,df,gh,cv|1|0|0|full,phone	d null,a null
-grouped	b	a	d	0	c|nine|nine||1|0|2|	c null,a null
-null	d		d	1	a|nine|k18|qw,qw|1|1|0|full	c null,c null
-letters	b			0	b|grouped|nine|cv,bn,df,zx,as,jk,q w,ui,gh,ty,l,m,op,er|1|0|0|phone	
-other	c	d		1	c|letters|nine|jk,l,df,zx,op,er,gh,q w,ui,bn,as,cv,m,ty|1|1|0|full	c null
-grouped	d	a	d	0	d|number|number||1|1|1|full	d SYMBOLS
-grouped	a	b	a	0	c|other|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|	
-other	c	a		1		a NUMBER
-nine	b	b		0	a|grouped|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	b null
-number	c	d	a	1		a null
-nine	a	a	a	1	b|symbols|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	d SYMBOLS,b null
-number	b	d	d	0		c null,a null
-number	c	d	a	0		d null,b null,b SYMBOLS
-letters	c	c	d	1		b null,c NUMBER
-nine	b	a		0		c NUMBER
-grouped	c	c	a	1		b SYMBOLS
-letters	c	c	c	1	a|grouped|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	
-letters	c	b	d	0		
-grouped	d	c		1		
-letters	b	a	b	1		d null,c NUMBER
+grouped	d	c	b	1	c|grouped|zhuyin|qw,qw|1|0|1|	d NUMBER
+number	b	d	c	1	a|zhuyin-nine|k18|m,l,as,jk,ui,ty,op,er,bn,qw,zx,df,gh,cv|1|0|0|full,phone	d null,a null
+symbols	b	a	d	0	c|nine|zhuyin||1|0|2|	c null,a null
+letters	d		d	1	a|nine|zhuyin-nine|qw,qw|1|1|0|full	c null,c null
+letters	b			0	b|grouped|k18|cv,bn,df,zx,as,jk,q w,ui,gh,ty,l,m,op,er|1|0|0|phone	
+nine	c	d		1	c|nine|k18|jk,l,df,zx,op,er,gh,q w,ui,bn,as,cv,m,ty|1|1|0|full	c null
+grouped	d	a	d	0	d|letters|zhuyin||1|1|1|full	d SYMBOLS
+nine	a	b	a	0	c|number|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|	
+null	c	a		1		a NUMBER
+letters	b	b		0	a|zhuyin|zhuyin|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	b null
+other	c	d	a	1		a null
+zhuyin	a	a	a	1	b|letters|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	d SYMBOLS,b null
+nine	b	d	d	0		c null,a null
+zhuyin-nine	c	d	a	0		d null,b null,b SYMBOLS
+grouped	c	c	d	1		b null,c NUMBER
+zhuyin-nine	b	a		0		c NUMBER
+letters	c	c	a	1		b SYMBOLS
+letters	c	c	c	1	a|zhuyin|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	
+null	c	b	d	0		
+letters	d	c		1		
+grouped	b	a	b	1		d null,c NUMBER
 other	d	d	d	0		d null,b SYMBOLS
-grouped	d	d	d	1		
-number	b	c	c	0		b null,d NUMBER,c NUMBER
-grouped	a	b	d	1		c null
-number	b	b	d	0	d|nine|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	c SYMBOLS,a SYMBOLS
-letters	c	c	c	1		
-nine	c	a		1	d|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	c null,b NUMBER,c null
-other	c	b	b	1		
-nine	a	d	c	1		
-grouped	a	d		1	c|nine|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	c null,d NUMBER
-letters	b			0	b|nine|nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full,phone	a NUMBER,d null
-null	a	d	a	1	a|grouped|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full	
-nine	a		a	1		
-grouped	a	d	c	1	b|letters|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	
-other	c	a	b	0		d NUMBER
-letters	d	a	c	0		b null,c SYMBOLS,b null
-number	c	c	a	0	c|number|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	
-number	b	b	b	0	a|nine|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full	c null,b SYMBOLS
-symbols	a	d	c	1		c SYMBOLS,d SYMBOLS
-nine	a		d	1	a|other|qwerty|m,as,er,gh,zx,cv,df,q w,ty,op,jk,ui,l,bn|1|0|1|	c null,c NUMBER,b null
-grouped	c	b	c	0	d|other|number||1|0|2|full	a SYMBOLS,a SYMBOLS,b null
-number	d	c		1	d|symbols|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|	b SYMBOLS,a SYMBOLS,c null
-letters	d	b	b	1	d|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|phone	d SYMBOLS,a SYMBOLS
-grouped	c	c	c	0		a NUMBER,b null,a null
-grouped	c	b	b	1	d|letters|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	
-nine	d		c	0		a null
-symbols	c	c	d	0	b|grouped||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full	b SYMBOLS,a NUMBER,d null
-symbols	d	d	a	1	a|letters|qwerty|qw,qw|1|0|1|phone	c null,a null,b SYMBOLS
-null	c	a	c	1		d null,b null
-number	a	b	b	1	a|grouped|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	b null,c null,d SYMBOLS
-other	c	d	d	0		c NUMBER
-grouped	b	a	c	0		
-letters	a	d	b	1	a|letters|k14|qw,qw|1|0|0|phone	b null,c SYMBOLS,a SYMBOLS
-grouped	b	a	a	1	c|letters|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	
-grouped	a	b	b	1		d SYMBOLS,d null
-nine	a	d	c	1		
-letters	b	b	b	0	d|other|k18|asdf,qwert,ghjkl,zxcv,bnm,yuiop|1|1|0|full	
-nine	d		d	0	c|nine|nine|fg,z,h,p,u,bn,y,we,xc,io,a,q,rt,sd,l;,jk,m,v|0|1|2|full	
-grouped	c	d		0	d|other|number|bn,m,op,df,cv,wq,gh,l,zx,as,er,jk,ui,ty|0|0|2|phone	
-grouped	d	a	c	1		b NUMBER
-grouped	b		a	0		
-other	d	b	c	0		b SYMBOLS,b NUMBER
-letters	c		a	1		c SYMBOLS,c null
-grouped	d	c	d	0	c|grouped|k18|l,bn,qw,as,jk,ty,cv,df,er,op,ui,zx,gh,m|1|1|2|	
-number	b	c	a	0	a|nine|qwerty|sd,io,we,v,xc,m,rt,p,h,l;,bn,jk,fg,y,u,q,a,z|0|0|1|full	b null
-letters	b	d	c	1		d null
-symbols	a	b	d	0	d|grouped|k14||1|0|0|full,phone	c SYMBOLS,b null
-letters	c	d	c	0		c NUMBER
-null	c	d	c	0		a NUMBER,b null,a null
-letters	d	c	d	0	a|letters|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|2|phone	c null,d SYMBOLS
-grouped	a		a	0		
-letters	d			0		
-grouped	d	d	d	1		b SYMBOLS
-other	d	a	a	0		d SYMBOLS,d SYMBOLS
-grouped	d		d	1	d|symbols|||1|0|1|full	b NUMBER
-grouped	b	b	b	0		d null
-null	c	d	d	0	c|grouped|nine|u,sd,l;,jk,io,h,a,rt,xc,we,fg,p,q,m,y,bn,v,z|1|1|1|full	b NUMBER,b null
-null	a		c	0	a|nine|number|zxcv,bnm,asdf,yuiop,qwert,ghjkl|1|1|2|	a null,c null,a SYMBOLS
-other	b	b	c	1		b null
-letters	d		c	1	c|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|	d null
-grouped	d	b	a	1	a|grouped|k14||1|0|2|full	a NUMBER,c SYMBOLS
-symbols	a	b		0	c|symbols||qw,qw|1|1|1|	
-nine	b	c		1	d|grouped|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|1|phone	b NUMBER,a null
-nine	a	a	c	0		a SYMBOLS
-symbols	c	d	c	0	c|letters||qw,qw|1|1|2|full,phone	b NUMBER
-grouped	c	a	b	0	c|letters|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|	c null
-grouped	c	d	d	0		a SYMBOLS,c NUMBER
-nine	a			1		a NUMBER
-grouped	b	b	b	1	a|nine|nine|ghjkl,yuiop,bnm,qwert,zxcv,asdf|1|0|2|full	a SYMBOLS,b NUMBER,b NUMBER
-letters	c		a	0	c|other|number|op,bn,ty,ui,q w,l,cv,jk,m,df,zx,er,as,gh|1|1|1|	d null,b null
-letters	d		b	0	d|number|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full,phone	a SYMBOLS,c SYMBOLS,c NUMBER
-nine	b	c	d	1		d NUMBER,a SYMBOLS
-nine	d		a	1	d|nine|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|full	a null,b NUMBER,b SYMBOLS
-nine	c		a	0	a|nine||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	a NUMBER
-nine	d	d	d	0	c|grouped|number||1|1|2|full,phone	a NUMBER,c null
-letters	d			1	c|grouped|nine|qw,qw|1|0|0|full	b SYMBOLS
-grouped	a	a	d	0	d|symbols||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	b SYMBOLS,c SYMBOLS
-null	c		c	1		c SYMBOLS
-letters	b	d	d	1		
-number	b			1		a SYMBOLS
-symbols	b	c	b	1	b|grouped|qwerty|ty,q w,op,gh,l,df,m,cv,bn,zx,as,ui,jk,er|1|0|0|full	
-letters	c	d	b	1		
-letters	d		d	1		a NUMBER,d SYMBOLS
-null	c	d	a	0		a null,c SYMBOLS,c NUMBER
-nine	c	c	d	0	b|grouped|k14||1|0|0|full	c NUMBER,a SYMBOLS
-grouped	c	a	a	0	c|nine|qwerty|qw,qw|1|0|0|phone	a NUMBER
-grouped	b			0		a SYMBOLS,a null
-letters	d	b	d	0		b null
-null	b	d	c	1	c|letters|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d NUMBER,a null
-other	c		b	0		a null
-null	a	d	c	0	d|number||m,gh,df,ui,l,ty,er,jk,cv,bn,op,qw,zx,as|1|1|2|full,phone	
-grouped	c	a	b	0	a|grouped|k14|qw,qw|1|0|2|full,phone	a null,c null
-grouped	a	c	c	0		b NUMBER,c NUMBER
-nine	b	c	c	1	b|grouped|k18|qw,qw|1|0|1|full	
-other	a	d		0	c|nine|k14||1|0|1|full	d NUMBER,b NUMBER
-grouped	a	c	d	0	c|nine|k18||1|1|1|full	a NUMBER,b NUMBER
-nine	d	b	b	0	a|symbols|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	d NUMBER,a SYMBOLS,d SYMBOLS
-nine	a		b	1		c null,c SYMBOLS
-grouped	c	b	c	0		c null
-grouped	a		b	0		b null,a SYMBOLS
-grouped	a	c	c	1		a NUMBER,c NUMBER,c NUMBER
-grouped	d	d	a	0	c|nine|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|phone	b NUMBER,c NUMBER,d NUMBER
-nine	d	d		1	d|letters|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	b null,a NUMBER,c null
-nine	d	a	d	0		b NUMBER,d null,b null
-grouped	c	b	a	1		c SYMBOLS
-grouped	a	c	d	1		a NUMBER,a null
-nine	d	d		0	a|grouped||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full,phone	a SYMBOLS
-letters	c		d	1		c SYMBOLS
-number	d	a	d	0		c null,c null
-grouped	c	b	c	1		
-null	a	b	b	1	a|nine|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	c NUMBER,d null,c SYMBOLS
-number	a	c	b	1	c|nine|k14|qw,qw|1|1|1|	
-nine	a	d	b	0		c NUMBER,d null,d SYMBOLS
-grouped	a	d		1		c SYMBOLS,a NUMBER
-null	a	d	a	1	a|nine|number||1|0|1|full	
-letters	b	a	b	1		b null,d null,b null
-grouped	d	d	b	1	c|nine|nine|bnm,ghjkl,qwert,zxcv,yuiop,asdf|0|0|1|	c null
-nine	d	d	c	1		b SYMBOLS,a SYMBOLS
-nine	b	c		1	d|nine|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	a SYMBOLS,b NUMBER,c NUMBER
-letters	c		b	1		b SYMBOLS,b NUMBER
-other	b	d	c	1	d|nine|k14|bn,we,y,sd,rt,l;,q,jk,fg,p,m,z,u,v,io,h,a,xc|1|0|0|full	a NUMBER,a null
-letters	c	c	b	1		d null
-null	a		d	0	b|number|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	d null,d NUMBER,b SYMBOLS
-nine	a	b	c	0	c|number|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full	a null,b NUMBER,c null
-letters	a	d	a	1		b SYMBOLS,b SYMBOLS,b null
-nine	b	a	a	0		d SYMBOLS
-letters	a	b		0	b|other|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full,phone	a SYMBOLS,c SYMBOLS,d null
-nine	a		c	1		
-symbols	a		b	1		c null
-grouped	a	b	d	1		d NUMBER,c SYMBOLS,b null
-nine	b	c	d	1	d|symbols||qw,qw|1|1|2|full	d null
-nine	b	a	a	1		
-grouped	c	c	c	1		a null,a NUMBER
 nine	d	d	d	1		
-grouped	d	d	b	0	a|letters|qwerty|qw,qw|0|1|2|full,phone	b SYMBOLS
-grouped	d	b		1	d|nine|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	a null
-grouped	b	c	d	0	b|number|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full,phone	c NUMBER,c NUMBER
-null	c	a	c	1		
-nine	d	b	c	0	b|grouped|nine|qw,qw|1|1|2|full	c null,b null,d null
-number	a		d	1	a|other||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|	c SYMBOLS,b null
-symbols	a	a	a	0		b NUMBER,d NUMBER
-symbols	b	a	c	1	c|symbols||yuiop,ghjkl,bnm,qwert,zxcv,asdf|1|0|0|full	d SYMBOLS
-other	d		b	0	d|symbols|||1|1|1|phone	c NUMBER,b NUMBER,a null
-nine	d		d	0		c null,d SYMBOLS,c SYMBOLS
-letters	d	b		0		
-null	b	c	c	1		c NUMBER
-letters	c	c		0	a|letters|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	a null,c SYMBOLS
-grouped	a	c		1	b|number|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	a SYMBOLS,d null,a NUMBER
-grouped	d			1		b null
-null	c		d	0	b|symbols|qwerty|qw,qw|1|0|2|	c SYMBOLS,b null
-null	c	d	a	0		b NUMBER,d NUMBER
-symbols	c	a	d	1	a|grouped|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|	a null
-grouped	b		b	1	a|number||m,cv,ty,df,l,wq,er,jk,ui,gh,op,as,zx,bn|1|1|1|full,phone	b SYMBOLS
-nine	d	c	c	0	b|grouped|qwerty||1|0|0|full,phone	c SYMBOLS
-grouped	a	b	d	0	a|grouped|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	
-nine	b		c	1		c null,c SYMBOLS,c SYMBOLS
-grouped	c	a	c	1		d SYMBOLS,d null
-nine	d	d	d	0		b NUMBER
-letters	c	a	b	1	d|symbols|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full,phone	c NUMBER,b NUMBER
-nine	a	b	b	1	d|grouped||ui,ty,as,op,zx,q w,bn,jk,cv,df,m,er,gh,l|1|0|0|phone	a null
-number	a		a	0		d SYMBOLS
-nine	d	b	d	1	a|number|k14|gh,op,cv,ui,er,zx,df,l,bn,jk,wq,as,m,ty|1|0|2|	b SYMBOLS,d SYMBOLS,c NUMBER
-grouped	c			0	d|letters|k18||1|1|2|full	b NUMBER,b SYMBOLS,b null
-grouped	a	b	c	1		d NUMBER
-number	a		a	1		
-other	c	c	b	0	c|number|k18|zx,ui,op,ty,df,wq,l,bn,m,as,cv,gh,er,jk|1|0|2|phone	b null
-letters	c	d	c	0		a SYMBOLS
-number	d	c	a	0	a|nine|k18|yuiop,zxcv,ghjkl,bnm,qwert,asdf|1|0|2|full,phone	b null
-nine	b	d		0		
-letters	c	b	c	0		b SYMBOLS
-letters	c	d	d	0		a null,a null,c null
-grouped	b	b	a	1		d SYMBOLS
-grouped	c	b	a	0	b|number|qwerty|qw,qw|1|1|2|	c null,b SYMBOLS
-letters	b	c	d	1	c|letters||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|full	b null,d null
-symbols	c	b	d	0		a SYMBOLS,c null
-nine	a	c	a	0	b|letters||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full	d null,b SYMBOLS
-grouped	c	a	a	1		b NUMBER,c null
-grouped	b	b	b	0		
-letters	c	b	d	0		a SYMBOLS,b null,d null
-other	b	a	b	0		d NUMBER,c null
-grouped	b	b	d	1	c|nine|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	d null,b null,d NUMBER
-symbols	d	a	c	0	d|grouped|nine||1|0|0|full	d SYMBOLS,b SYMBOLS,b SYMBOLS
-grouped	d	d	c	1	d|grouped|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	
-null	c	c	a	0		c SYMBOLS,d null
-grouped	b	c		1		d null,a SYMBOLS,d SYMBOLS
-nine	a	b	d	1	c|grouped|number|bnm,yuiop,qwert,zxcv,ghjkl,asdf|1|0|2|phone	d SYMBOLS,b NUMBER
-letters	d	b	d	0		a NUMBER,a SYMBOLS,a SYMBOLS
-grouped	a	c	b	0		a SYMBOLS
-nine	b	d	b	1		d null,a NUMBER,d NUMBER
-grouped	d	c		1	c|grouped||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	b SYMBOLS,c null
-symbols	a		b	0	a|letters|qwerty|m,zx,gh,ty,df,bn,op,jk,as,er,ui,wq,l,cv|1|0|0|full,phone	c NUMBER
-grouped	c	a	a	0	d|other|k18||1|0|2|phone	b NUMBER,b null,c SYMBOLS
-nine	a		b	0		d SYMBOLS,a null
+other	b	c	c	0		b null,d NUMBER,c NUMBER
+other	a	b	d	1		c null
+grouped	b	b	d	0	d|other|zhuyin-nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	c SYMBOLS,a SYMBOLS
+nine	c	c	c	1		
+letters	c	a		1	d|letters|zhuyin-nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	c null,b NUMBER,c null
+letters	c	b	b	1		
+zhuyin-nine	a	d	c	1		
+other	a	d		1	c|grouped|zhuyin|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|phone	c null,d NUMBER
+nine	b			0	b|grouped|zhuyin-nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full,phone	a NUMBER,d null
+zhuyin	a	d	a	1	a|grouped|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full	
+grouped	a		a	1		
+nine	a	d	c	1	b|zhuyin|zhuyin-nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	
+nine	c	a	b	0		d NUMBER
+letters	d	a	c	0		b null,c SYMBOLS,b null
+letters	c	c	a	0	c|nine|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	
+null	b	b	b	0	a|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full	c null,b SYMBOLS
+letters	a	d	c	1		c SYMBOLS,d SYMBOLS
+null	a		d	1	a|letters|qwerty|m,as,er,gh,zx,cv,df,q w,ty,op,jk,ui,l,bn|1|0|1|	c null,c NUMBER,b null
+letters	c	b	c	0	d|number|number||1|0|2|full	a SYMBOLS,a SYMBOLS,b null
+grouped	d	c		1	d|symbols|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|	b SYMBOLS,a SYMBOLS,c null
+nine	d	b	b	1	d|symbols|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|phone	d SYMBOLS,a SYMBOLS
+grouped	c	c	c	0		a NUMBER,b null,a null
+symbols	c	b	b	1	d|grouped|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	
+symbols	d		c	0		a null
+symbols	c	c	d	0	b|zhuyin|zhuyin|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full	b SYMBOLS,a NUMBER,d null
+grouped	d	d	a	1	a|grouped|k18|qw,qw|1|0|1|phone	c null,a null,b SYMBOLS
+other	c	a	c	1		d null,b null
+number	a	b	b	1	a|symbols||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	b null,c null,d SYMBOLS
+letters	c	d	d	0		c NUMBER
+nine	b	a	c	0		
+letters	a	d	b	1	a|zhuyin|qwerty|qw,qw|1|0|0|phone	b null,c SYMBOLS,a SYMBOLS
+nine	b	a	a	1	c|symbols|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	
+zhuyin	a	b	b	1		d SYMBOLS,d null
+grouped	a	d	c	1		
+nine	b	b	b	0	d|grouped|number|asdf,qwert,ghjkl,zxcv,bnm,yuiop|1|1|0|full	
+null	d		d	0	c|symbols|number|fg,z,h,p,u,bn,y,we,xc,io,a,q,rt,sd,l;,jk,m,v|0|1|2|full	
+zhuyin	c	d		0	d|grouped|k14|bn,m,op,df,cv,wq,gh,l,zx,as,er,jk,ui,ty|0|0|2|phone	
+number	d	a	c	1		b NUMBER
+symbols	b		a	0		
+other	d	b	c	0		b SYMBOLS,b NUMBER
+zhuyin	c		a	1		c SYMBOLS,c null
+zhuyin	d	c	d	0	c|symbols|zhuyin|l,bn,qw,as,jk,ty,cv,df,er,op,ui,zx,gh,m|1|1|2|	
+zhuyin-nine	b	c	a	0	a|letters|zhuyin|sd,io,we,v,xc,m,rt,p,h,l;,bn,jk,fg,y,u,q,a,z|0|0|1|full	b null
+nine	b	d	c	1		d null
+zhuyin-nine	a	b	d	0	d|nine|zhuyin||1|0|0|full,phone	c SYMBOLS,b null
+letters	c	d	c	0		c NUMBER
+zhuyin	c	d	c	0		a NUMBER,b null,a null
+null	d	c	d	0	a|zhuyin|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|2|phone	c null,d SYMBOLS
+zhuyin-nine	a		a	0		
+nine	d			0		
+number	d	d	d	1		b SYMBOLS
+grouped	d	a	a	0		d SYMBOLS,d SYMBOLS
+letters	d		d	1	d|symbols|zhuyin||1|0|1|full	b NUMBER
+zhuyin	b	b	b	0		d null
+zhuyin-nine	c	d	d	0	c|nine|k18|u,sd,l;,jk,io,h,a,rt,xc,we,fg,p,q,m,y,bn,v,z|1|1|1|full	b NUMBER,b null
+grouped	a		c	0	a|grouped|k14|zxcv,bnm,asdf,yuiop,qwert,ghjkl|1|1|2|	a null,c null,a SYMBOLS
+grouped	b	b	c	1		b null
+letters	d		c	1	c|other|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|	d null
+grouped	d	b	a	1	a|letters|nine||1|0|2|full	a NUMBER,c SYMBOLS
+null	a	b		0	c|nine|zhuyin|qw,qw|1|1|1|	
+zhuyin-nine	b	c		1	d|grouped||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|1|phone	b NUMBER,a null
+letters	a	a	c	0		a SYMBOLS
+grouped	c	d	c	0	c|letters|nine|qw,qw|1|1|2|full,phone	b NUMBER
+grouped	c	a	b	0	c|nine||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|	c null
+number	c	d	d	0		a SYMBOLS,c NUMBER
 grouped	a			1		a NUMBER
-number	d	d	d	1	c|grouped|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|phone	b SYMBOLS,b NUMBER,a null
+number	b	b	b	1	a|nine|qwerty|ghjkl,yuiop,bnm,qwert,zxcv,asdf|1|0|2|full	a SYMBOLS,b NUMBER,b NUMBER
+other	c		a	0	c|letters|qwerty|op,bn,ty,ui,q w,l,cv,jk,m,df,zx,er,as,gh|1|1|1|	d null,b null
+symbols	d		b	0	d|grouped|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full,phone	a SYMBOLS,c SYMBOLS,c NUMBER
+zhuyin-nine	b	c	d	1		d NUMBER,a SYMBOLS
+nine	d		a	1	d|other|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|full	a null,b NUMBER,b SYMBOLS
+nine	c		a	0	a|other|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	a NUMBER
+other	d	d	d	0	c|letters|zhuyin||1|1|2|full,phone	a NUMBER,c null
+number	d			1	c|zhuyin-nine|zhuyin-nine|qw,qw|1|0|0|full	b SYMBOLS
+zhuyin-nine	a	a	d	0	d|symbols|zhuyin|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	b SYMBOLS,c SYMBOLS
+other	c		c	1		c SYMBOLS
+grouped	b	d	d	1		
+other	b			1		a SYMBOLS
+number	b	c	b	1	b|number||ty,q w,op,gh,l,df,m,cv,bn,zx,as,ui,jk,er|1|0|0|full	
+other	c	d	b	1		
+grouped	d		d	1		a NUMBER,d SYMBOLS
+grouped	c	d	a	0		a null,c SYMBOLS,c NUMBER
+zhuyin	c	c	d	0	b|grouped|qwerty||1|0|0|full	c NUMBER,a SYMBOLS
+grouped	c	a	a	0	c|nine|number|qw,qw|1|0|0|phone	a NUMBER
+zhuyin-nine	b			0		a SYMBOLS,a null
+null	d	b	d	0		b null
+grouped	b	d	c	1	c|zhuyin-nine|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	d NUMBER,a null
+grouped	c		b	0		a null
+number	a	d	c	0	d|letters|nine|m,gh,df,ui,l,ty,er,jk,cv,bn,op,qw,zx,as|1|1|2|full,phone	
+grouped	c	a	b	0	a|nine|k14|qw,qw|1|0|2|full,phone	a null,c null
+null	a	c	c	0		b NUMBER,c NUMBER
+number	b	c	c	1	b|grouped|nine|qw,qw|1|0|1|full	
+grouped	a	d		0	c|nine|k14||1|0|1|full	d NUMBER,b NUMBER
+grouped	a	c	d	0	c|grouped|zhuyin||1|1|1|full	a NUMBER,b NUMBER
+grouped	d	b	b	0	a|symbols||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	d NUMBER,a SYMBOLS,d SYMBOLS
+nine	a		b	1		c null,c SYMBOLS
+letters	c	b	c	0		c null
+number	a		b	0		b null,a SYMBOLS
+zhuyin	a	c	c	1		a NUMBER,c NUMBER,c NUMBER
+zhuyin-nine	d	d	a	0	c|letters|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|phone	b NUMBER,c NUMBER,d NUMBER
+number	d	d		1	d|other|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	b null,a NUMBER,c null
+null	d	a	d	0		b NUMBER,d null,b null
+letters	c	b	a	1		c SYMBOLS
+symbols	a	c	d	1		a NUMBER,a null
+nine	d	d		0	a|grouped|zhuyin-nine|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full,phone	a SYMBOLS
+zhuyin	c		d	1		c SYMBOLS
+nine	d	a	d	0		c null,c null
+zhuyin	c	b	c	1		
+other	a	b	b	1	a|grouped|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full	c NUMBER,d null,c SYMBOLS
+zhuyin-nine	a	c	b	1	c|zhuyin|k18|qw,qw|1|1|1|	
+zhuyin	a	d	b	0		c NUMBER,d null,d SYMBOLS
+grouped	a	d		1		c SYMBOLS,a NUMBER
+other	a	d	a	1	a|other|number||1|0|1|full	
+grouped	b	a	b	1		b null,d null,b null
+letters	d	d	b	1	c|zhuyin|qwerty|bnm,ghjkl,qwert,zxcv,yuiop,asdf|0|0|1|	c null
+nine	d	d	c	1		b SYMBOLS,a SYMBOLS
+zhuyin	b	c		1	d|zhuyin-nine|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	a SYMBOLS,b NUMBER,c NUMBER
+grouped	c		b	1		b SYMBOLS,b NUMBER
+zhuyin-nine	b	d	c	1	d|nine||bn,we,y,sd,rt,l;,q,jk,fg,p,m,z,u,v,io,h,a,xc|1|0|0|full	a NUMBER,a null
+zhuyin-nine	c	c	b	1		d null
+grouped	a		d	0	b|number||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full	d null,d NUMBER,b SYMBOLS
+nine	a	b	c	0	c|grouped|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|1|full	a null,b NUMBER,c null
+nine	a	d	a	1		b SYMBOLS,b SYMBOLS,b null
+letters	b	a	a	0		d SYMBOLS
+letters	a	b		0	b|number|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full,phone	a SYMBOLS,c SYMBOLS,d null
+nine	a		c	1		
+letters	a		b	1		c null
+nine	a	b	d	1		d NUMBER,c SYMBOLS,b null
+nine	b	c	d	1	d|grouped|qwerty|qw,qw|1|1|2|full	d null
+letters	b	a	a	1		
+zhuyin-nine	c	c	c	1		a null,a NUMBER
+grouped	d	d	d	1		
+null	d	d	b	0	a|grouped|nine|qw,qw|0|1|2|full,phone	b SYMBOLS
+symbols	d	b		1	d|other|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	a null
+letters	b	c	d	0	b|other|zhuyin|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|full,phone	c NUMBER,c NUMBER
+nine	c	a	c	1		
+null	d	b	c	0	b|zhuyin|number|qw,qw|1|1|2|full	c null,b null,d null
+symbols	a		d	1	a|grouped|zhuyin|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|	c SYMBOLS,b null
+grouped	a	a	a	0		b NUMBER,d NUMBER
+nine	b	a	c	1	c|zhuyin-nine|k14|yuiop,ghjkl,bnm,qwert,zxcv,asdf|1|0|0|full	d SYMBOLS
+null	d		b	0	d|grouped|nine||1|1|1|phone	c NUMBER,b NUMBER,a null
+zhuyin	d		d	0		c null,d SYMBOLS,c SYMBOLS
+number	d	b		0		
+number	b	c	c	1		c NUMBER
+zhuyin-nine	c	c		0	a|number|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full,phone	a null,c SYMBOLS
+zhuyin-nine	a	c		1	b|zhuyin||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	a SYMBOLS,d null,a NUMBER
+nine	d			1		b null
+letters	c		d	0	b|zhuyin-nine|zhuyin-nine|qw,qw|1|0|2|	c SYMBOLS,b null
+nine	c	d	a	0		b NUMBER,d NUMBER
+zhuyin-nine	c	a	d	1	a|zhuyin|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|	a null
+letters	b		b	1	a|other|k14|m,cv,ty,df,l,wq,er,jk,ui,gh,op,as,zx,bn|1|1|1|full,phone	b SYMBOLS
+letters	d	c	c	0	b|zhuyin-nine|zhuyin-nine||1|0|0|full,phone	c SYMBOLS
+grouped	a	b	d	0	a|zhuyin-nine||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|1|full	
+zhuyin	b		c	1		c null,c SYMBOLS,c SYMBOLS
+nine	c	a	c	1		d SYMBOLS,d null
+grouped	d	d	d	0		b NUMBER
+letters	c	a	b	1	d|grouped|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full,phone	c NUMBER,b NUMBER
+nine	a	b	b	1	d|grouped|k14|ui,ty,as,op,zx,q w,bn,jk,cv,df,m,er,gh,l|1|0|0|phone	a null
+letters	a		a	0		d SYMBOLS
+symbols	d	b	d	1	a|letters|number|gh,op,cv,ui,er,zx,df,l,bn,jk,wq,as,m,ty|1|0|2|	b SYMBOLS,d SYMBOLS,c NUMBER
+letters	c			0	d|grouped|number||1|1|2|full	b NUMBER,b SYMBOLS,b null
+nine	a	b	c	1		d NUMBER
+zhuyin	a		a	1		
+other	c	c	b	0	c|nine|k14|zx,ui,op,ty,df,wq,l,bn,m,as,cv,gh,er,jk|1|0|2|phone	b null
+number	c	d	c	0		a SYMBOLS
+letters	d	c	a	0	a|nine||yuiop,zxcv,ghjkl,bnm,qwert,asdf|1|0|2|full,phone	b null
+symbols	b	d		0		
+number	c	b	c	0		b SYMBOLS
+zhuyin-nine	c	d	d	0		a null,a null,c null
+other	b	b	a	1		d SYMBOLS
+zhuyin	c	b	a	0	b|number|zhuyin|qw,qw|1|1|2|	c null,b SYMBOLS
+grouped	b	c	d	1	c|number||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|full	b null,d null
+letters	c	b	d	0		a SYMBOLS,c null
+nine	a	c	a	0	b|grouped|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|full	d null,b SYMBOLS
+null	c	a	a	1		b NUMBER,c null
+zhuyin	b	b	b	0		
+null	c	b	d	0		a SYMBOLS,b null,d null
+zhuyin-nine	b	a	b	0		d NUMBER,c null
+grouped	b	b	d	1	c|letters|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	d null,b null,d NUMBER
+letters	d	a	c	0	d|other|qwerty||1|0|0|full	d SYMBOLS,b SYMBOLS,b SYMBOLS
+other	d	d	c	1	d|nine|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|phone	
+nine	c	c	a	0		c SYMBOLS,d null
+grouped	b	c		1		d null,a SYMBOLS,d SYMBOLS
+nine	a	b	d	1	c|other|qwerty|bnm,yuiop,qwert,zxcv,ghjkl,asdf|1|0|2|phone	d SYMBOLS,b NUMBER
+number	d	b	d	0		a NUMBER,a SYMBOLS,a SYMBOLS
+nine	a	c	b	0		a SYMBOLS
+nine	b	d	b	1		d null,a NUMBER,d NUMBER
+zhuyin-nine	d	c		1	c|symbols|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	b SYMBOLS,c null
+other	a		b	0	a|other|k18|m,zx,gh,ty,df,bn,op,jk,as,er,ui,wq,l,cv|1|0|0|full,phone	c NUMBER
+symbols	c	a	a	0	d|number|k14||1|0|2|phone	b NUMBER,b null,c SYMBOLS
+grouped	a		b	0		d SYMBOLS,a null
+grouped	a			1		a NUMBER
+grouped	d	d	d	1	c|other|zhuyin|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|phone	b SYMBOLS,b NUMBER,a null
 nine	c	b	c	1		a NUMBER
-letters	b		a	0		
-grouped	c		d	0	d|grouped|k14|qw,qw|1|1|1|	
-nine	a		d	0	d|grouped|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|phone	b SYMBOLS
-symbols	b	a	c	0	d|letters|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	
-number	c	a	c	1	a|other|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	c null,d NUMBER
-null	d	b	c	1	c|symbols|qwerty|qw,qw|1|0|1|	
+grouped	b		a	0		
+grouped	c		d	0	d|grouped|zhuyin-nine|qw,qw|1|1|1|	
+letters	a		d	0	d|grouped|zhuyin-nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|phone	b SYMBOLS
+letters	b	a	c	0	d|nine||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full	
+nine	c	a	c	1	a|letters|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|phone	c null,d NUMBER
+zhuyin-nine	d	b	c	1	c|letters|number|qw,qw|1|0|1|	
 grouped	d	a	b	0		d SYMBOLS,a null,d NUMBER
-grouped	c	a	b	0		
-nine	c		c	0	d|grouped|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|	
-letters	b	a		0		
-other	d		a	1	c|other|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	
-letters	a	b	b	1		b null
-nine	a		a	0	d|nine|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full	a SYMBOLS,c null
-null	b		c	0	a|other|k14|qw,qw|1|0|1|	c NUMBER,c NUMBER,c null
-grouped	c	d	b	1	b|letters||asdf,ghjkl,yuiop,qwert,zxcv,bnm|1|1|0|full,phone	d null,d NUMBER,d NUMBER
-grouped	d	c	c	1	b|number|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	
-grouped	d	d		1		b NUMBER,a NUMBER,a SYMBOLS
-number	a	a	b	0	d|symbols|nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|full,phone	d NUMBER,c NUMBER,c SYMBOLS
+zhuyin-nine	c	a	b	0		
+grouped	c		c	0	d|zhuyin-nine|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|	
+grouped	b	a		0		
+other	d		a	1	c|other|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	
+nine	a	b	b	1		b null
+null	a		a	0	d|symbols|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|full	a SYMBOLS,c null
+grouped	b		c	0	a|other|zhuyin-nine|qw,qw|1|0|1|	c NUMBER,c NUMBER,c null
+number	c	d	b	1	b|grouped|k14|asdf,ghjkl,yuiop,qwert,zxcv,bnm|1|1|0|full,phone	d null,d NUMBER,d NUMBER
+number	d	c	c	1	b|other|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	
+number	d	d		1		b NUMBER,a NUMBER,a SYMBOLS
+nine	a	a	b	0	d|grouped|zhuyin|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|full,phone	d NUMBER,c NUMBER,c SYMBOLS
 nine	a	a	d	0		b NUMBER
-number	b		d	0		a SYMBOLS,b null,a null
-symbols	a		c	0		d SYMBOLS,b SYMBOLS,b NUMBER
-number	d	d		0		d null
-grouped	b	b	c	0		a NUMBER,d SYMBOLS
-null	a	a	b	0		d SYMBOLS,b null
-other	b	d	a	0		
-number	b	a	a	1	a|letters||gh,ui,df,cv,zx,m,op,l,q w,bn,jk,er,ty,as|1|1|1|full	b SYMBOLS,a null
-letters	b	d	c	0		c SYMBOLS
-grouped	b	a	c	1	a|letters|number|qw,qw|1|0|1|phone	c null
-other	a	d		0	b|nine|number|l,gh,df,as,jk,ty,op,zx,bn,er,m,ui,cv,wq|1|0|2|	
-nine	c	b	c	0		d NUMBER,a NUMBER
-symbols	a	b	d	1		
+letters	b		d	0		a SYMBOLS,b null,a null
+grouped	a		c	0		d SYMBOLS,b SYMBOLS,b NUMBER
+other	d	d		0		d null
+zhuyin-nine	b	b	c	0		a NUMBER,d SYMBOLS
+nine	a	a	b	0		d SYMBOLS,b null
+grouped	b	d	a	0		
+nine	b	a	a	1	a|nine|number|gh,ui,df,cv,zx,m,op,l,q w,bn,jk,er,ty,as|1|1|1|full	b SYMBOLS,a null
+grouped	b	d	c	0		c SYMBOLS
+number	b	a	c	1	a|number|zhuyin|qw,qw|1|0|1|phone	c null
+letters	a	d		0	b|letters|zhuyin-nine|l,gh,df,as,jk,ty,op,zx,bn,er,m,ui,cv,wq|1|0|2|	
+zhuyin	c	b	c	0		d NUMBER,a NUMBER
+zhuyin-nine	a	b	d	1		
 grouped	b	a		1		c SYMBOLS,a null,d NUMBER
-nine	d		a	1	a|nine|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	
-letters	a		a	1		c NUMBER,b null,b SYMBOLS
-letters	d	c	b	0		b SYMBOLS,d null
-grouped	b	a		0	d|other||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	b SYMBOLS,a null,b null
-grouped	a	c	d	0		b SYMBOLS
-nine	a	c		1		d null,c null,a NUMBER
-nine	c	a	c	0		
-letters	a		d	1	d|number|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	a null,b null,b null
-grouped	b	c	d	0		d SYMBOLS,a SYMBOLS
-other	a	c		0	b|letters|k18||1|0|1|	b SYMBOLS,d NUMBER,d SYMBOLS
-symbols	b		c	1		
-nine	c		b	0		a NUMBER,d SYMBOLS
-null	d	d	b	0		c NUMBER
-nine	b	d	d	1	a|other|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|	b NUMBER,d SYMBOLS,a SYMBOLS
-grouped	d	d		1	c|letters|number|qw,qw|1|0|1|	c SYMBOLS,c NUMBER
-other	d	a	a	1	b|symbols|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	b null,a null
-grouped	b		b	0		
-grouped	c	a	d	0	c|letters|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|	a SYMBOLS
-symbols	d	b		0	d|symbols|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|	d SYMBOLS,b null,a null
-other	c		c	1	d|nine|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	a SYMBOLS,c NUMBER
-nine	c	d	d	0		c SYMBOLS,d null,a NUMBER
-grouped	c	a	d	0		
-nine	d	d	c	1		c NUMBER,c SYMBOLS,c null
-null	b	b		1		
-nine	b	a	c	1	b|grouped|number|ty,m,er,wq,cv,jk,zx,l,as,ui,op,bn,gh,df|1|1|0|phone	
+other	d		a	1	a|grouped|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	
+grouped	a		a	1		c NUMBER,b null,b SYMBOLS
+number	d	c	b	0		b SYMBOLS,d null
+nine	b	a		0	d|other||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	b SYMBOLS,a null,b null
+other	a	c	d	0		b SYMBOLS
+grouped	a	c		1		d null,c null,a NUMBER
+number	c	a	c	0		
+number	a		d	1	d|other|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|full	a null,b null,b null
+letters	b	c	d	0		d SYMBOLS,a SYMBOLS
+grouped	a	c		0	b|zhuyin|zhuyin||1|0|1|	b SYMBOLS,d NUMBER,d SYMBOLS
+null	b		c	1		
+letters	c		b	0		a NUMBER,d SYMBOLS
+nine	d	d	b	0		c NUMBER
+symbols	b	d	d	1	a|number|zhuyin|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|0|	b NUMBER,d SYMBOLS,a SYMBOLS
+number	d	d		1	c|nine||qw,qw|1|0|1|	c SYMBOLS,c NUMBER
+null	d	a	a	1	b|zhuyin-nine|zhuyin-nine|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	b null,a null
+nine	b		b	0		
+grouped	c	a	d	0	c|grouped|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|	a SYMBOLS
+zhuyin	d	b		0	d|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|0|	d SYMBOLS,b null,a null
+other	c		c	1	d|grouped|zhuyin-nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	a SYMBOLS,c NUMBER
+other	c	d	d	0		c SYMBOLS,d null,a NUMBER
+null	c	a	d	0		
+number	d	d	c	1		c NUMBER,c SYMBOLS,c null
+grouped	b	b		1		
+zhuyin	b	a	c	1	b|zhuyin-nine|nine|ty,m,er,wq,cv,jk,zx,l,as,ui,op,bn,gh,df|1|1|0|phone	
 letters	a	c	c	0		b SYMBOLS,d NUMBER
-null	a		b	0		
-nine	a		b	0		a NUMBER,c SYMBOLS
-letters	c	a	d	1	b|letters|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	d null,c SYMBOLS
-nine	c		b	0		c NUMBER,c NUMBER
-nine	a		b	0	c|other||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|	a null,c null,b null
-grouped	b	b	a	1	c|other|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full	
-letters	d	a		1		
-letters	c	d	b	0	b|grouped|nine|ty,jk,ui,as,zx,m,df,wq,cv,op,gh,bn,l,er|1|1|0|full	b SYMBOLS
-other	a	a	b	0	b|symbols||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|full,phone	
-symbols	d		b	0		b SYMBOLS
-letters	b	d	d	1	c|symbols|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	d NUMBER
-letters	c		b	1		
-other	c	b	a	1		
-symbols	d	c	c	1		a NUMBER,b SYMBOLS,c SYMBOLS
-letters	c	a	d	1		c null,c null
-null	a	c	a	1	a|nine|k14||1|0|2|full	b null,b null
-letters	d	d	d	0	d|symbols|qwerty|qw,qw|0|1|0|	a SYMBOLS,a null,d SYMBOLS
+zhuyin-nine	a		b	0		
+grouped	a		b	0		a NUMBER,c SYMBOLS
+letters	c	a	d	1	b|other||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full,phone	d null,c SYMBOLS
+letters	c		b	0		c NUMBER,c NUMBER
+grouped	a		b	0	c|number|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|2|	a null,c null,b null
+grouped	b	b	a	1	c|letters|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full	
+other	d	a		1		
+symbols	c	d	b	0	b|letters||ty,jk,ui,as,zx,m,df,wq,cv,op,gh,bn,l,er|1|1|0|full	b SYMBOLS
+symbols	a	a	b	0	b|grouped|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|full,phone	
+other	d		b	0		b SYMBOLS
+nine	b	d	d	1	c|zhuyin-nine|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|	d NUMBER
+nine	c		b	1		
+letters	c	b	a	1		
+letters	d	c	c	1		a NUMBER,b SYMBOLS,c SYMBOLS
+number	c	a	d	1		c null,c null
+zhuyin-nine	a	c	a	1	a|nine|nine||1|0|2|full	b null,b null
+letters	d	d	d	0	d|letters||qw,qw|0|1|0|	a SYMBOLS,a null,d SYMBOLS
 grouped	a	d	d	0		
-null	a		a	0	b|symbols|number|qw,qw|1|0|0|phone	
-letters	c	c		0	d|nine|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|	
-symbols	d	c	a	1		
-symbols	a	c		1		b NUMBER,a NUMBER
-symbols	b	a	c	0	c|letters|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|phone	d null,b NUMBER
-letters	c	d	b	0		
-nine	b	b	a	0	c|nine|number|yuiop,asdf,ghjkl,zxcv,bnm,qwert|1|1|2|phone	b null,c NUMBER,c NUMBER
-letters	c	c		1	b|symbols|k14||1|1|1|full	c SYMBOLS
-nine	b	a	c	1		d null,d SYMBOLS
-nine	c	a	c	1	d|grouped|k18|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	
-symbols	c	b	d	1		d SYMBOLS,b NUMBER,c SYMBOLS
+symbols	a		a	0	b|grouped||qw,qw|1|0|0|phone	
+nine	c	c		0	d|grouped|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|	
+zhuyin	d	c	a	1		
+letters	a	c		1		b NUMBER,a NUMBER
+grouped	b	a	c	0	c|nine|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|phone	d null,b NUMBER
+zhuyin-nine	c	d	b	0		
+symbols	b	b	a	0	c|grouped|k18|yuiop,asdf,ghjkl,zxcv,bnm,qwert|1|1|2|phone	b null,c NUMBER,c NUMBER
+nine	c	c		1	b|zhuyin-nine|zhuyin||1|1|1|full	c SYMBOLS
+grouped	b	a	c	1		d null,d SYMBOLS
+zhuyin	c	a	c	1	d|grouped|zhuyin|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|	
+grouped	c	b	d	1		d SYMBOLS,b NUMBER,c SYMBOLS
 grouped	b		a	1		a SYMBOLS,d SYMBOLS,d SYMBOLS
 nine	b	c		0		b SYMBOLS,d NUMBER,d null
-symbols	b	c	a	0	c|other|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	c SYMBOLS,c NUMBER
-symbols	d	d	d	0	b|grouped|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|full,phone	
-nine	d		d	1		d SYMBOLS
-other	b	b	a	0		b SYMBOLS,a null
-letters	d		b	0	b|grouped||ty,ui,m,er,l,as,jk,gh,q w,bn,op,df,cv,zx|0|1|0|full,phone	c null,d null,a null
-grouped	a	d	c	0		c null,b NUMBER,b SYMBOLS
-nine	c	a		1	b|letters|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full	b null
-grouped	c		b	0		
-null	c	b		1	d|grouped|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone	b null,c NUMBER
-nine	b	c	c	0	b|number|number|qw,qw|0|0|1|phone	
-symbols	a	d	a	1	b|letters|k18|asdf,qwert,bnm,yuiop,ghjkl,zxcv|1|1|0|full	d NUMBER,b NUMBER
-nine	a	a	c	1		c NUMBER,a SYMBOLS
-grouped	c	d	d	1	a|grouped|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|full,phone	a null
-null	a	c		0	c|letters|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full	a null,b SYMBOLS,c SYMBOLS
-letters	a	d		0	b|nine|qwerty||1|1|1|full,phone	b SYMBOLS,d NUMBER
+grouped	b	c	a	0	c|grouped|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	c SYMBOLS,c NUMBER
+symbols	d	d	d	0	b|letters||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|full,phone	
+grouped	d		d	1		d SYMBOLS
+grouped	b	b	a	0		b SYMBOLS,a null
+grouped	d		b	0	b|nine||ty,ui,m,er,l,as,jk,gh,q w,bn,op,df,cv,zx|0|1|0|full,phone	c null,d null,a null
+zhuyin-nine	a	d	c	0		c null,b NUMBER,b SYMBOLS
+letters	c	a		1	b|zhuyin-nine|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|1|full	b null
+nine	c		b	0		
+nine	c	b		1	d|number|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full,phone	b null,c NUMBER
+null	b	c	c	0	b|nine|qwerty|qw,qw|0|0|1|phone	
+other	a	d	a	1	b|grouped|k18|asdf,qwert,bnm,yuiop,ghjkl,zxcv|1|1|0|full	d NUMBER,b NUMBER
+grouped	a	a	c	1		c NUMBER,a SYMBOLS
+grouped	c	d	d	1	a|other|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|1|full,phone	a null
+symbols	a	c		0	c|zhuyin||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full	a null,b SYMBOLS,c SYMBOLS
+grouped	a	d		0	b|nine|zhuyin||1|1|1|full,phone	b SYMBOLS,d NUMBER
 grouped	a	a	b	1		
-null	b	d	b	0	d|nine|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full,phone	d SYMBOLS,a null
-null	a	c	b	0		d null,b null,c NUMBER
-null	c		a	1	c|nine||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full,phone	b null,c SYMBOLS,a NUMBER
-grouped	a		a	0		d NUMBER,b NUMBER
-null	b	d	c	0		a SYMBOLS
-grouped	a	c	c	0	a|letters|||1|0|1|full	d NUMBER,d null,a null
-grouped	b	a	d	1	c|letters||qw,qw|1|1|1|	c null,d null,b NUMBER
-number	c	d	b	1		a null,c null
-nine	b	a	a	1	d|letters|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|	
-nine	b	d	d	0		b NUMBER,b SYMBOLS
-other	a	a	a	1		b NUMBER,b NUMBER,d SYMBOLS
-letters	b	a		0		c NUMBER,d null,a SYMBOLS
-grouped	c	b	a	0		a null
-nine	b	b	c	1		
-grouped	c	d		0	b|grouped|nine|xc,bn,a,fg,u,y,we,jk,h,q,rt,io,sd,z,p,m,v,l;|1|0|1|full	
-letters	c	a	d	1	c|letters|number|bn,jk,y,p,l;,sd,h,rt,a,z,m,v,we,q,xc,u,fg,io|0|1|2|phone	d NUMBER
-null	c	c	c	1	d|grouped|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone	
+number	b	d	b	0	d|letters|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full,phone	d SYMBOLS,a null
+letters	a	c	b	0		d null,b null,c NUMBER
+grouped	c		a	1	c|zhuyin|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full,phone	b null,c SYMBOLS,a NUMBER
+number	a		a	0		d NUMBER,b NUMBER
+grouped	b	d	c	0		a SYMBOLS
+nine	a	c	c	0	a|letters|nine||1|0|1|full	d NUMBER,d null,a null
+grouped	b	a	d	1	c|grouped||qw,qw|1|1|1|	c null,d null,b NUMBER
+null	c	d	b	1		a null,c null
+grouped	b	a	a	1	d|zhuyin|zhuyin-nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|	
+zhuyin	b	d	d	0		b NUMBER,b SYMBOLS
+nine	a	a	a	1		b NUMBER,b NUMBER,d SYMBOLS
+grouped	b	a		0		c NUMBER,d null,a SYMBOLS
+symbols	c	b	a	0		a null
+other	b	b	c	1		
+other	c	d		0	b|grouped|number|xc,bn,a,fg,u,y,we,jk,h,q,rt,io,sd,z,p,m,v,l;|1|0|1|full	
+number	c	a	d	1	c|letters|k18|bn,jk,y,p,l;,sd,h,rt,a,z,m,v,we,q,xc,u,fg,io|0|1|2|phone	d NUMBER
+zhuyin	c	c	c	1	d|grouped|k14|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|phone	
 grouped	b	d	d	1		d null,b null,a SYMBOLS
-symbols	c	d	a	0	d|other|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full,phone	b NUMBER,c NUMBER,d SYMBOLS
-grouped	c	b	b	0		b NUMBER,c null
-nine	c			0	c|nine|number|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full,phone	a SYMBOLS
-letters	c	b	c	1		d NUMBER,a NUMBER
-grouped	d	d		0		b null
-symbols	b	b	a	1	a|letters|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	d null,c null,c NUMBER
-symbols	d	b		0	b|letters|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full,phone	
-number	d		b	0	a|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full,phone	c NUMBER,c SYMBOLS,c NUMBER
-letters	b	a		0	a|letters|k14||1|1|0|full	b null,d SYMBOLS
-letters	d		d	0	d|grouped|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|phone	c NUMBER,a NUMBER
-grouped	b	a	a	0	d|number|||1|1|0|full,phone	d NUMBER
-number	c		d	0		d null,c NUMBER,b NUMBER
+nine	c	d	a	0	d|nine|k18|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|2|full,phone	b NUMBER,c NUMBER,d SYMBOLS
+symbols	c	b	b	0		b NUMBER,c null
+nine	c			0	c|zhuyin||qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|1|0|full,phone	a SYMBOLS
+nine	c	b	c	1		d NUMBER,a NUMBER
+symbols	d	d		0		b null
+symbols	b	b	a	1	a|grouped|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|phone	d null,c null,c NUMBER
+symbols	d	b		0	b|zhuyin-nine|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|1|full,phone	
+grouped	d		b	0	a|nine||q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|2|full,phone	c NUMBER,c SYMBOLS,c NUMBER
+zhuyin	b	a		0	a|other|k14||1|1|0|full	b null,d SYMBOLS
+letters	d		d	0	d|nine|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|phone	c NUMBER,a NUMBER
+nine	b	a	a	0	d|letters|k14||1|1|0|full,phone	d NUMBER
+other	c		d	0		d null,c NUMBER,b NUMBER
 grouped	a	b	a	0		d NUMBER,d SYMBOLS
-letters	a		d	0		d null,c SYMBOLS,c null
-letters	c	b	a	1	c|letters|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	
-null	b	a	b	0	c|nine|k18|z,u,h,rt,a,sd,q,jk,l;,y,io,fg,m,bn,xc,p,we,v|1|0|2|full	d NUMBER,b null,a null
-grouped	a	a		0	c|nine|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	c NUMBER,c SYMBOLS,b NUMBER
+symbols	a		d	0		d null,c SYMBOLS,c null
+number	c	b	a	1	c|symbols||qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|2|	
+nine	b	a	b	0	c|zhuyin-nine|k18|z,u,h,rt,a,sd,q,jk,l;,y,io,fg,m,bn,xc,p,we,v|1|0|2|full	d NUMBER,b null,a null
+number	a	a		0	c|other|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	c NUMBER,c SYMBOLS,b NUMBER
 grouped	a	c	d	0		d null,d NUMBER
-grouped	d	d	c	0		d NUMBER
-grouped	a		b	1	a|grouped|qwerty|qw,qw|0|1|1|full	c SYMBOLS,b null,a NUMBER
-number	b	b	c	1	c|letters|k18|wq,op,cv,zx,bn,ty,df,ui,er,as,l,gh,m,jk|1|1|1|full,phone	b null,b null,a SYMBOLS
-grouped	d	c	d	1	d|letters|number|qw,qw|1|0|0|full,phone	
-nine	b	a	d	1		d SYMBOLS
-letters	b	d	c	1	c|symbols|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	a null
-grouped	c			1	a|grouped|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	
-null	b	a	d	0		
-letters	b		c	1		b SYMBOLS,a NUMBER
-null	a	a	d	1	d|other|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|1|full	b null
-symbols	a		c	1		c NUMBER,d null,c NUMBER
-grouped	d		d	0	a|other|number||1|0|1|full	a SYMBOLS,c SYMBOLS,b NUMBER
-letters	a	b	b	0	c|grouped|number||1|0|1|full	d SYMBOLS,b NUMBER
-grouped	d	b	c	0		d SYMBOLS,d NUMBER,b SYMBOLS
-grouped	b	c	a	0		a SYMBOLS,d SYMBOLS
-grouped	c	d	c	0		a NUMBER
-letters	d	a	b	1	b|symbols|k14|qw,qw|1|1|1|full	a NUMBER
-number	d	d		1		d NUMBER,d null
-grouped	a	d	b	0		b SYMBOLS,a NUMBER,b SYMBOLS
-letters	d	d	b	0		
-grouped	d		a	1		c SYMBOLS,d null,c null
-nine	c	b	a	0		c SYMBOLS,a SYMBOLS,d null
-null	b	c	a	0	c|letters|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|full	a NUMBER,b SYMBOLS,d NUMBER
-grouped	b			1	d|letters||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|	c NUMBER,a null,b NUMBER
-symbols	b	b		0		
+other	d	d	c	0		d NUMBER
+grouped	a		b	1	a|letters|k14|qw,qw|0|1|1|full	c SYMBOLS,b null,a NUMBER
+zhuyin-nine	b	b	c	1	c|grouped|k18|wq,op,cv,zx,bn,ty,df,ui,er,as,l,gh,m,jk|1|1|1|full,phone	b null,b null,a SYMBOLS
+grouped	d	c	d	1	d|grouped|k14|qw,qw|1|0|0|full,phone	
+letters	b	a	d	1		d SYMBOLS
+nine	b	d	c	1	c|letters|zhuyin|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	a null
+grouped	c			1	a|letters|k14|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	
+number	b	a	d	0		
+grouped	b		c	1		b SYMBOLS,a NUMBER
+nine	a	a	d	1	d|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|1|1|full	b null
+grouped	a		c	1		c NUMBER,d null,c NUMBER
+zhuyin	d		d	0	a|zhuyin|zhuyin-nine||1|0|1|full	a SYMBOLS,c SYMBOLS,b NUMBER
+letters	a	b	b	0	c|grouped|||1|0|1|full	d SYMBOLS,b NUMBER
+zhuyin-nine	d	b	c	0		d SYMBOLS,d NUMBER,b SYMBOLS
+zhuyin-nine	b	c	a	0		a SYMBOLS,d SYMBOLS
+null	c	d	c	0		a NUMBER
+nine	d	a	b	1	b|zhuyin-nine|zhuyin-nine|qw,qw|1|1|1|full	a NUMBER
+zhuyin-nine	d	d		1		d NUMBER,d null
+zhuyin-nine	a	d	b	0		b SYMBOLS,a NUMBER,b SYMBOLS
+symbols	d	d	b	0		
+nine	d		a	1		c SYMBOLS,d null,c null
+other	c	b	a	0		c SYMBOLS,a SYMBOLS,d null
+grouped	b	c	a	0	c|zhuyin-nine|nine|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|full	a NUMBER,b SYMBOLS,d NUMBER
+letters	b			1	d|symbols|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|1|	c NUMBER,a null,b NUMBER
+nine	b	b		0		
 letters	d		c	1		a NUMBER,d NUMBER
-grouped	c	b	b	1	d|nine|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full	c NUMBER,a null
-number	c	d	b	1	d|grouped|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|	c null
-number	b	b	d	1		c SYMBOLS,d null,b null
-nine	a	c	c	0		a SYMBOLS
-symbols	a	c	c	1	c|symbols|k14||1|1|2|phone	b null
-number	b	c	a	1		a SYMBOLS,b NUMBER
+nine	c	b	b	1	d|other|k18|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|0|full	c NUMBER,a null
+grouped	c	d	b	1	d|grouped|qwerty|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|0|2|	c null
+grouped	b	b	d	1		c SYMBOLS,d null,b null
+grouped	a	c	c	0		a SYMBOLS
+nine	a	c	c	1	c|zhuyin-nine|qwerty||1|1|2|phone	b null
+nine	b	c	a	1		a SYMBOLS,b NUMBER
 grouped	a	a	c	0		d SYMBOLS,c NUMBER,d NUMBER
-grouped	a	b		1		b SYMBOLS
-symbols	a	a	a	0	c|grouped|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	d NUMBER,a NUMBER,a null
-letters	a	c	a	1		a NUMBER,b null,d SYMBOLS
-null	d		d	1		
-other	b	b	c	0		
-grouped	a		d	1		a NUMBER
-null	c	c		0		b NUMBER
-grouped	c		c	0		
-letters	a	c		0		c null,c null
-letters	a	d	a	1	d|symbols|number|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|phone	b NUMBER,a SYMBOLS
-letters	c		c	0		c null,c NUMBER,c NUMBER
-grouped	c	d	c	0	a|letters|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	
-letters	c	d	a	0	d|grouped|k18||1|0|1|full,phone	b SYMBOLS
-symbols	b	d		0		
-grouped	a	a	d	0		c null,a null
-grouped	c	b	d	0		d null
-null	b			0		
-nine	a		b	1		
-symbols	a		a	1		c null,d SYMBOLS
-grouped	b	b	c	0	a|nine|nine|zxcv,asdf,yuiop,bnm,ghjkl,qwert|1|0|0|	
-nine	d	d	c	1	b|grouped|k18|df,zx,l,gh,cv,ty,wq,er,op,bn,m,ui,as,jk|1|0|0|full	b SYMBOLS,c SYMBOLS,b null
-nine	a	d	b	0	d|other|k14|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full	b SYMBOLS,a null,b NUMBER
-grouped	b	d	c	1	a|other||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	c NUMBER,c NUMBER,a NUMBER
-nine	a		a	0		b null,d NUMBER
-grouped	c	b	c	0	a|other|k18|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	b SYMBOLS
-grouped	a	a	a	1	c|grouped|qwerty|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	a null,c SYMBOLS,d NUMBER
-nine	d	a	b	0		d NUMBER,d NUMBER,d NUMBER
+null	a	b		1		b SYMBOLS
+nine	a	a	a	0	c|number|k18|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|1|full	d NUMBER,a NUMBER,a null
+grouped	a	c	a	1		a NUMBER,b null,d SYMBOLS
+grouped	d		d	1		
+grouped	b	b	c	0		
+nine	a		d	1		a NUMBER
+letters	c	c		0		b NUMBER
+zhuyin	c		c	0		
+other	a	c		0		c null,c null
+zhuyin	a	d	a	1	d|symbols|nine|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|2|phone	b NUMBER,a SYMBOLS
+other	c		c	0		c null,c NUMBER,c NUMBER
+zhuyin-nine	c	d	c	0	a|grouped|zhuyin|qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	
+letters	c	d	a	0	d|letters|nine||1|0|1|full,phone	b SYMBOLS
+zhuyin-nine	b	d		0		
+letters	a	a	d	0		c null,a null
+zhuyin	c	b	d	0		d null
+grouped	b			0		
+other	a		b	1		
+other	a		a	1		c null,d SYMBOLS
+null	b	b	c	0	a|grouped|qwerty|zxcv,asdf,yuiop,bnm,ghjkl,qwert|1|0|0|	
+letters	d	d	c	1	b|letters||df,zx,l,gh,cv,ty,wq,er,op,bn,m,ui,as,jk|1|0|0|full	b SYMBOLS,c SYMBOLS,b null
+number	a	d	b	0	d|letters|qwerty|qwert,yuiop,asdf,ghjkl,zxcv,bnm|1|0|2|full	b SYMBOLS,a null,b NUMBER
+nine	b	d	c	1	a|number||q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|1|0|full	c NUMBER,c NUMBER,a NUMBER
+grouped	a		a	0		b null,d NUMBER
+letters	c	b	c	0	a|other|qwerty|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|0|0|full	b SYMBOLS
+grouped	a	a	a	1	c|grouped|number|q w,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|0|full,phone	a null,c SYMBOLS,d NUMBER
+grouped	d	a	b	0		d NUMBER,d NUMBER,d NUMBER
 grouped	c	b	a	0		c NUMBER,a null
 grouped	c	d	d	0		b null
-number	d	b	a	1	c|symbols|number|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	c NUMBER
-number	c	b	d	0	d|letters|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|2|	d null,a NUMBER,d NUMBER
-other	c	b	d	0		d NUMBER,d SYMBOLS
+symbols	d	b	a	1	c|grouped|nine|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|1|1|2|full	c NUMBER
+symbols	c	b	d	0	d|grouped|k14|q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m|0|0|2|	d null,a NUMBER,d NUMBER
+symbols	c	b	d	0		d NUMBER,d SYMBOLS
 grouped	b		d	1		a SYMBOLS,c null,b null
-grouped	a		d	0	d|grouped||wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	
-number	d	b		1		a SYMBOLS
-null	d	c	d	0		b SYMBOLS,d SYMBOLS
-nine	d		b	0	d|grouped|number|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|phone	b NUMBER,d NUMBER
-null	c	b	b	1	b|symbols|nine||1|1|0|	
-nine	d	d		1		
+number	a		d	0	d|grouped|k14|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|1|0|1|full	
+grouped	d	b		1		a SYMBOLS
+symbols	d	c	d	0		b SYMBOLS,d SYMBOLS
+letters	d		b	0	d|nine|qwerty|wq,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m|0|1|0|phone	b NUMBER,d NUMBER
+grouped	c	b	b	1	b|grouped|zhuyin||1|1|0|	
+letters	d	d		1		

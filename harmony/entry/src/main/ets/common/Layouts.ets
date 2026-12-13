@@ -272,9 +272,9 @@ export class ChosenLayouts {
       return this.symbols;
     }
     const letters = slot === 'english' ? this.english : slot === 'shuangpin' ? this.shuangpin : slot === 'pinyin' ? this.pinyin : undefined;
-    const family = board === 'Text' ? 'letters' : board.endsWith('Nine') ? 'nine' : /^(Pinyin|Shuangpin)1[48]$/.test(board) ? 'grouped' : '';
-    // the zhuyin keys are no layout's
-    return board !== 'ZhuyinNine' && letters?.layout?.family === family ? letters : undefined;
+    const family = board === 'Text' ? 'letters' : board === 'ZhuyinFull' ? 'zhuyin' : board === 'ZhuyinNine' ? 'zhuyin-nine' :
+      board.endsWith('Nine') ? 'nine' : /^(Pinyin|Shuangpin)1[48]$/.test(board) ? 'grouped' : '';
+    return family !== '' && letters?.layout?.family === family ? letters : undefined;
   }
 }
 

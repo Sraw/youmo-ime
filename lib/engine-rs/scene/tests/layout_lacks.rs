@@ -202,7 +202,7 @@ fn what_cannot_be_drawn_and_the_basic_limits_are_still_errors() {
         ("id-built-in", check(&test_data("qwerty.xml"))),
         ("id-prefix", check(&q.replace("id=\"my-qwerty\"", "id=\"g18\""))),
         ("name-length", check(&q.replace("name=\"26 键\"", &format!("name=\"{}\"", "名".repeat(25))))),
-        ("family", check(&own("zhuyin").replace("based-on=\"zhuyin\"", "based-on=\"qwerty\""))),
+        ("family", check(&own("stroke").replace("based-on=\"stroke\"", "based-on=\"qwerty\""))),
         ("based-on", check(&q.replace(" based-on=\"qwerty\"", ""))),
         ("base", check::check(&own("nine"), &sources_without("nine"), "0.6.1", None, true)),
         ("hidden-chars", check(&q.replace("name=\"26 键\"", "name=\"26&#x202E;键\""))),

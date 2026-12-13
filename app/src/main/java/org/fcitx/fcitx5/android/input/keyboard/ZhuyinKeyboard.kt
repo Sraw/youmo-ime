@@ -26,6 +26,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.scene.TextBoardState
@@ -47,6 +48,8 @@ class ZhuyinKeyboard(
     context: Context,
     theme: Theme,
     private val nine: Boolean,
+    /** `id@stamp` ([customLayout]); null for the app's. */
+    private val custom: String? = null,
 ) : BaseKeyboard(
     context,
     theme,
@@ -208,6 +211,6 @@ class ZhuyinKeyboard(
 
     // last: the scene reads the state above
     init {
-        drawKeysWithScene(layoutOf(nine))
+        drawKeysWithScene(custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, layoutOf(nine)))
     }
 }

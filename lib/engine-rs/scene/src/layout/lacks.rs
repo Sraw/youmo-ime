@@ -55,18 +55,25 @@ fn everywhere(layout: &Layout, fragments: &OMap<String, Fragment>, theirs: &[&Ce
     for r in minus(roles(theirs).into_iter().filter(|r| check::ROLES.contains(&r.as_str())).collect(), &own) {
         add(&mut out, lack(&r));
     }
-    if layout.family != "number" {
+    // 大千's number row is 注音 symbols and tones, told as those
+    if layout.family != "number" && layout.family != "zhuyin" {
         for d in minus(check::digit_ids(theirs), &check::digit_ids(&mine)) {
             add(&mut out, Lack { what: DIGITS.into(), item: Some(d) });
         }
     }
-    for l in family_lacks(layout, fragments, &mine, &own) {
+    for l in family_lacks(layout, fragments, &mine, &own, theirs) {
         add(&mut out, l);
     }
     out
 }
 
-fn family_lacks(layout: &Layout, fragments: &OMap<String, Fragment>, mine: &[&Cell], own: &[String]) -> Vec<Lack> {
+fn family_lacks(
+    layout: &Layout,
+    fragments: &OMap<String, Fragment>,
+    mine: &[&Cell],
+    own: &[String],
+    theirs: &[&Cell],
+) -> Vec<Lack> {
     let missing = |l: &[&str]| l.iter().filter(|r| !own.iter().any(|o| o == *r)).map(|r| lack(r)).collect::<Vec<_>>();
     match layout.family.as_str() {
         "letters" => {
@@ -79,6 +86,9 @@ fn family_lacks(layout: &Layout, fragments: &OMap<String, Fragment>, mine: &[&Ce
             out.extend(letters(&groups::missing(&check::groups_of(layout, fragments))));
             out
         }
+        f if check::ZHUYIN_FAMILIES.contains(&f) => minus(zhuyin_typed(theirs), &zhuyin_typed(mine))
+            .map(|t| Lack { what: ZHUYIN.into(), item: Some(t) })
+            .collect(),
         "symbols" => {
             if check::keys_in(mine).any(|k| oget(&k.attrs.actions, "send").is_some_and(|s| s == PANEL_BACK)) {
                 Vec::new()
@@ -88,6 +98,34 @@ fn family_lacks(layout: &Layout, fragments: &OMap<String, Fragment>, mine: &[&Ce
         }
         _ => Vec::new(),
     }
+}
+
+// what a 注音 board's keys and their lists type: a symbol as its key shows it (注音九键's group as one), a tone's mark
+fn zhuyin_typed(cells: &[&Cell]) -> Vec<String> {
+    let typed = |send: Option<&str>, shown: Option<&str>| match send {
+        Some("action:zhuyin") => shown.map(str::to_string),
+        Some(s) if s.starts_with("action:tone-") => check::typed(Some(s)),
+        _ => None,
+    };
+    let mut out: Vec<String> = Vec::new();
+    for k in check::keys_in(cells) {
+        let states = check::states(k, &k.attrs);
+        let on_key = states.iter().filter_map(|s| {
+            let shown = match &s.label {
+                Some(Text::Literal(t)) => Some(t.as_str()),
+                _ => None,
+            };
+            typed(oget(&s.actions, "send").map(String::as_str), shown)
+        });
+        let listed =
+            k.popup.iter().flat_map(|p| &p.items).filter_map(|(text, send)| typed(send.as_deref(), Some(text)));
+        for t in on_key.chain(listed).collect::<Vec<_>>() {
+            if !out.contains(&t) {
+                out.push(t);
+            }
+        }
+    }
+    out
 }
 
 fn letters(missing: &str) -> Vec<Lack> {
@@ -123,7 +161,7 @@ fn findings(lacks: &[Lack]) -> Vec<Finding> {
 // the digits and letters in one finding
 fn told(what: &str, each: &[&Lack], no_space: bool) -> Vec<Finding> {
     match what {
-        DIGITS | PAD_DIGITS | LETTERS => {
+        DIGITS | PAD_DIGITS | LETTERS | ZHUYIN => {
             let mut items: Vec<&str> = each.iter().filter_map(|l| l.item.as_deref()).collect();
             items.sort_by(|a, b| crate::scene_text::cmp16(a, b));
             vec![finding(what, &items.join(" "))]
@@ -158,6 +196,7 @@ fn roles(c: &[&Cell]) -> Vec<String> {
 pub const DIGITS: &str = "digits";
 pub const PAD_DIGITS: &str = "pad-digits";
 pub const LETTERS: &str = "letters";
+pub const ZHUYIN: &str = "zhuyin";
 const LANG: &str = "lang";
 const LANG_NO_SPACE: &str = "lang-no-space";
 const SPACE: &str = "space";
@@ -182,7 +221,8 @@ pub const REFUSED_060: [&str; 11] = [
 const _: () = assert!(reader::NEEDED_SLOTS.len() == 5);
 
 fn lacks_order() -> Vec<&'static str> {
-    let mut v = vec!["backspace", "enter", "back", PANEL_BACK, LANG, SPACE, "shift", DIGITS, PAD_DIGITS, LETTERS];
+    let mut v =
+        vec!["backspace", "enter", "back", PANEL_BACK, LANG, SPACE, "shift", DIGITS, PAD_DIGITS, LETTERS, ZHUYIN];
     v.extend(reader::NEEDED_SLOTS);
     v
 }
