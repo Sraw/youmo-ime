@@ -128,6 +128,16 @@ export const CLIPBOARD_UNLIMITED = 2147483647;
 const CLIPBOARD_LIMIT_DEFAULT = 10;
 // 用我的输入习惯
 export const USE_HABITS = 'learning.use_habits';
+// 语音输入's, by AppPrefs' keys: the space's long press (SpaceLongPressBehavior, of which only Voice does anything here)
+export const SPACE_LONG_PRESS = 'space_long_press_behavior';
+export const HOLD_TALKS = 'Voice';
+export const VOICE_PAUSE = 'voice_pause_playback';
+export const VOICE_END_MARK = 'voice_end_mark';
+export const VOICE_END_MARKS: string[][] = [['Auto', '按输入框', '按输入框：聊天、搜索框和单行输入框里不加'],
+  ['Keep', '保留', '照说的保留（单行框仍不加）'], ['Drop', '不加', '都不加']];
+export const VOICE_UNIT_SYMBOLS = 'voice_unit_symbols';
+// 语音写法's file (VoiceWritingManager's voice/writing.txt under the host's data): never a preferences key
+export const VOICE_WRITING = 'voice_writing';
 // 清空学到的, asked by the app and done by the keyboard (which holds the learning): each request an id of its own,
 // done once the keyboard has written the same id back; and when it last cleared. Ids, not times: a clock set back
 // would leave a later request looking older than the last one done.
@@ -142,6 +152,7 @@ export const PHRASES_GEN = 'custom_phrases_gen';
 export const COMMON_WORDS_GEN = 'common_words_gen';
 export const RARE_CHARS_GEN = 'rare_chars_gen';
 export const WORDS_GEN = 'words_gen';
+export const VOICE_WRITING_GEN = 'voice_writing_gen';
 // the keys in the keyboard's file
 const IME_KEYS: string[] = [CLEAR_DONE, CLEARED_AT, CLEAR_NOT, WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED, WORDS, WORDS_GEN,
   IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD];
@@ -159,6 +170,7 @@ const PHRASES_FILE: TextFile = { key: PHRASES, gen: PHRASES_GEN, file: 'host/pin
 const COMMON_FILE: TextFile = { key: COMMON_WORDS, gen: COMMON_WORDS_GEN, file: 'host/pinyin/commonwords.txt' };
 const RARE_FILE: TextFile = { key: RARE_CHARS, gen: RARE_CHARS_GEN, file: 'host/pinyin/rarechars.txt' };
 const WORDS_FILE: TextFile = { key: WORDS, gen: WORDS_GEN, file: 'words.json' };
+const VOICE_FILE: TextFile = { key: VOICE_WRITING, gen: VOICE_WRITING_GEN, file: 'host/voice/writing.txt' };
 
 // where a test build before the backups had them, and a layout as `layout-<id>.xml`
 const MOVED: string[][] = [['custom_phrases.txt', PHRASES_FILE.file], ['commonwords.txt', COMMON_FILE.file], ['rarechars.txt', RARE_FILE.file]];
@@ -357,6 +369,13 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // 生僻字屏蔽's file's text
   rareChars: string = '';
   rareCharsGen: number = 0;
+  // 语音输入's
+  holdTalks: boolean = true;
+  voicePause: boolean = true;
+  voiceEndMark: string = 'Auto';
+  voiceUnitSymbols: boolean = false;
+  voiceWriting: string = '';
+  voiceWritingGen: number = 0;
   // the word library's mailbox (Words.ets), each as its JSON or id
   wordOps: string = '';
   wordsAsked: string = '';
@@ -396,6 +415,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   commonWordsGone: boolean = false;
   rareCharsOk: boolean = false;
   rareCharsGone: boolean = false;
+  voiceWritingOk: boolean = false;
+  voiceWritingGone: boolean = false;
 
   // ThemeManager.activeTheme: the light or dark one by the system's mode while following it, else the one theme
   themeFor(systemDark: boolean): ThemeChoice {
@@ -510,6 +531,11 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.phrasesGen = time(app, PHRASES_GEN);
     s.commonWordsGen = time(app, COMMON_WORDS_GEN);
     s.rareCharsGen = time(app, RARE_CHARS_GEN);
+    s.holdTalks = app(SPACE_LONG_PRESS, HOLD_TALKS) === HOLD_TALKS;
+    s.voicePause = app(VOICE_PAUSE, true) !== false;
+    s.voiceEndMark = VOICE_END_MARKS.find((m: string[]) => m[0] === text(app, VOICE_END_MARK))?.[0] ?? 'Auto';
+    s.voiceUnitSymbols = app(VOICE_UNIT_SYMBOLS, false) === true;
+    s.voiceWritingGen = time(app, VOICE_WRITING_GEN);
     s.wordOps = text(app, WORD_OPS);
     s.wordsAsked = text(app, WORDS_ASKED);
     s.wordsDone = time(ime, WORDS_DONE);
@@ -556,6 +582,10 @@ export function settingsAfter(last: Settings, read: Settings): Settings {
   if (!s.rareCharsOk && last.rareCharsOk) {
     s.rareChars = last.rareChars;
     s.rareCharsOk = true;
+  }
+  if (!s.voiceWritingOk && last.voiceWritingOk) {
+    s.voiceWriting = last.voiceWriting;
+    s.voiceWritingOk = true;
   }
   return s;
 }
@@ -1168,6 +1198,10 @@ export class SettingsStore {
     s.rareChars = rare ?? '';
     s.rareCharsOk = rare !== undefined;
     s.rareCharsGone = rare === undefined && this.gone(RARE_FILE);
+    const writing = this.text(VOICE_FILE, s.voiceWritingGen, '');
+    s.voiceWriting = writing ?? '';
+    s.voiceWritingOk = writing !== undefined;
+    s.voiceWritingGone = writing === undefined && this.gone(VOICE_FILE);
     // the lists are the keyboard's file's: not read, that file is not. The keyboard does not read those it writes
     const words = this.writer === Writer.APP ? this.text(WORDS_FILE, s.wordsGen, s.words) : '';
     s.words = words ?? '';
@@ -1220,10 +1254,11 @@ export class SettingsStore {
     }
   }
 
-  // the file of [key], PHRASES, COMMON_WORDS or RARE_CHARS, written anew, empty, where it is gone: refused where it is there, or
-  // does not read for another reason, so nothing of the user's is written over
+  // the file of [key], PHRASES, COMMON_WORDS, RARE_CHARS or VOICE_WRITING, written anew, empty, where it is gone: refused
+  // where it is there, or does not read for another reason, so nothing of the user's is written over
   restartText(key: string): Promise<void> {
-    if (!this.gone(key === PHRASES ? PHRASES_FILE : key === COMMON_WORDS ? COMMON_FILE : RARE_FILE)) {
+    const file = [PHRASES_FILE, COMMON_FILE, RARE_FILE, VOICE_FILE].find((f: TextFile) => f.key === key) ?? RARE_FILE;
+    if (!this.gone(file)) {
       return Promise.reject(new Error('the file is there'));
     }
     return this.put(key, '');
@@ -1311,6 +1346,7 @@ export class SettingsStore {
       const gen = (file: TextFile): number => this.gone(file) ? 0 : Date.now();
       const anew: [string, preferences.ValueType][] = [[USE_HABITS, false], [PHRASES_GEN, gen(PHRASES_FILE)],
         [COMMON_WORDS_GEN, gen(COMMON_FILE)], [LAYOUTS_GEN, Date.now()], [RARE_CHARS_GEN, gen(RARE_FILE)],
+        [VOICE_WRITING_GEN, gen(VOICE_FILE)],
         ...exportFound(this.data.list(), String(this.file(IME_FILE, group)?.(EXPORT_DONE, '') ?? '')), [WRITTEN, true]];
       return Promise.all(anew.map((w: [string, preferences.ValueType]) => this.files.put(APP_FILE, group, w[0], w[1])))
         .then(() => {});
@@ -1362,7 +1398,7 @@ export class SettingsStore {
     const text = (file: TextFile): number => this.gone(file) ? 0 : gen(file.gen);
     this.texts.clear();
     return this.change([[PHRASES_GEN, text(PHRASES_FILE)], [COMMON_WORDS_GEN, text(COMMON_FILE)], [RARE_CHARS_GEN, text(RARE_FILE)],
-      [LAYOUTS_GEN, gen(LAYOUTS_GEN)], ...more], []);
+      [VOICE_WRITING_GEN, text(VOICE_FILE)], [LAYOUTS_GEN, gen(LAYOUTS_GEN)], ...more], []);
   }
 
   // 选键盘's keys, which both processes write, each into its own file (KeyboardPicks); refused where either does not read
@@ -1409,7 +1445,7 @@ export class SettingsStore {
         this.seen.markPut(SettingsStore.id(this.own(), group), this.files.put(this.own(), group, WRITTEN, true))
           .catch((e: Error) => hilog.error(DOMAIN, TAG, 'settings: %{public}s', e.message));
       }
-      const file = [PHRASES_FILE, COMMON_FILE, RARE_FILE, WORDS_FILE].find((f: TextFile) => f.key === key);
+      const file = [PHRASES_FILE, COMMON_FILE, RARE_FILE, WORDS_FILE, VOICE_FILE].find((f: TextFile) => f.key === key);
       return file === undefined ? this.files.put(this.own(), group, key, value) :
         this.putText(file, typeof value === 'string' ? value : String(value), group);
     } catch (e) {

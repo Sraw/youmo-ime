@@ -1,9 +1,8 @@
 //! The settings without a condition, as AppPrefs and ThemePrefs declare them (SettingsSchemaTest holds them so).
 
-use crate::schema::{ANDROID, Check, EVERY, Kind, SettingDef, Store, TextRule, Value};
+use crate::schema::{Check, EVERY, Kind, SettingDef, Store, TextRule, Value};
 
 const NOT_IOS: &[&str] = &["android", "ohos"];
-const ANDROID_ONLY: &[&str] = &[ANDROID];
 
 /// [SettingDef::local]: what this install ran, was told, counted or last had open. Every default is in a backup, so
 /// another platform's would run an upgrade's step or the guide again here.
@@ -199,7 +198,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("show_lang_switch_key", Store::App, Kind::Bool, Value::Bool(true), EVERY),
         plain("quick_switch_input_methods", Store::App, Kind::Bool, Value::Bool(true), EVERY),
         plain("last_other_input_method", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
-        plain("voice_pause_playback", Store::App, Kind::Bool, Value::Bool(true), ANDROID_ONLY),
+        plain("voice_pause_playback", Store::App, Kind::Bool, Value::Bool(true), NOT_IOS),
         plain("voice_end_mark", Store::App, Kind::Choice(vec!["Auto", "Keep", "Drop"]), text("Auto"), NOT_IOS),
         plain("voice_unit_symbols", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
         plain("t9_english_typing", Store::App, Kind::Choice(vec!["Predictive", "MultiTap"]), text("Predictive"), EVERY),
