@@ -45,6 +45,9 @@ class PrefsRule : ExternalResource() {
         // a once-only notice, which another test may have had shown (any test opening the clipboard tells its pins moved)
         AppPrefs.getInstance().internal.run {
             listOf(clipboardPinsMovedTold, zhuyinTraditionalTold, voiceAskHintShown).forEach { set(it, it.defaultValue) }
+            // the one before the current input method, and the switch to it, another test may have left
+            set(quickSwitchInputMethods, quickSwitchInputMethods.defaultValue)
+            set(lastOtherInputMethod, lastOtherInputMethod.defaultValue)
             listOf(strokePageHintShown, voiceAskShown, voiceAskTaken).forEach { set(it, it.defaultValue) }
         }
         // the floating keyboard's spot and width, which a drag's end writes: another test's drag moved the theme maker's

@@ -922,6 +922,29 @@ impl InputMethods {
     pub fn choose(&mut self, name: String) {
         self.inner.choose(&name);
     }
+
+    /// 🌐 at `now_ms` (f64: JS's number), `quick` the setting: after a pause back to the one used before.
+    #[napi(catch_unwind)]
+    pub fn switch_quick(&mut self, now_ms: f64, quick: bool) -> bool {
+        self.inner.switch_quick(now_ms as i64, quick)
+    }
+
+    /// Where 🌐 would go now, for 选输入法's finger.
+    #[napi(catch_unwind)]
+    pub fn quick_target(&self, now_ms: f64, quick: bool) -> Option<String> {
+        self.inner.quick_target(now_ms as i64, quick)
+    }
+
+    /// The one in use before the current, to keep across restarts.
+    #[napi(catch_unwind)]
+    pub fn previous(&self) -> Option<String> {
+        self.inner.previous()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn restore_previous(&mut self, previous: Option<String>) {
+        self.inner.restore_previous(previous);
+    }
 }
 
 /// The field's editing session ([editing::Editing]); used on the keyboard's thread alone.

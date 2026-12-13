@@ -3067,8 +3067,14 @@ def add_im(d, name):
     d.open_settings()
     d.goto("输入法")
     d.tap_text("添加", scroll=False, after=1.2)
-    # scrolled to: landscape (B0-横屏) shows only the top of the list
-    d.tap_text(name, after=1.2)
+    # each choice is its name over a line saying what it is, one text: "五笔\n字形码…" (not 五笔拼音's)
+    s = d.screen()
+    n = next((k for k in s.app() if k.text == name or k.text.startswith(name + "\n")), None)
+    if n:
+        d.tap(n.c, 1.2)
+    else:
+        # scrolled to: landscape (B0-横屏) shows only the top of the list
+        d.tap_text(name, after=1.2)
     s = d.screen()
     if not any(n.text == name for n in s.app()):
         raise Blocked(f"添加「{name}」后输入法页是 {s.texts()[:8]}")

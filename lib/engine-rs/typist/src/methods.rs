@@ -1,5 +1,6 @@
 //! The user's input methods and the one typed with, by the Android host's own rules (`InputContexts`, one context):
 //! what 🌐, the picker and a changed list in the settings do. Apart from [Typist](crate::typist::Typist), as it outlives an engine.
+use youmo_board::quick_switch::QuickSwitch;
 use youmo_engine::runtime::im;
 use youmo_host::host_core::HostSetup;
 use youmo_host::im_group::ImGroup;
@@ -11,6 +12,7 @@ pub struct InputMethods {
     contexts: InputContexts,
     listed: Vec<String>,
     available: Vec<String>,
+    quick: QuickSwitch,
 }
 
 impl Default for InputMethods {
@@ -19,7 +21,10 @@ impl Default for InputMethods {
         let listed = vec![im::PINYIN.to_string(), im::ENGLISH.to_string()];
         let mut contexts = InputContexts::new(ImGroup::of("", listed.clone(), im::ENGLISH), 1);
         contexts.activate(CONTEXT);
-        InputMethods { contexts, listed, available: HostSetup::available() }
+        let quick = QuickSwitch::restored(None);
+        let mut m = InputMethods { contexts, listed, available: HostSetup::available(), quick };
+        m.seen();
+        m
     }
 }
 
@@ -54,16 +59,51 @@ impl InputMethods {
             list = vec![im::PINYIN.to_string(), im::ENGLISH.to_string()];
         }
         self.contexts.set_input_methods(&list, &self.available, &mut Vec::new());
+        self.seen();
+    }
+
+    fn seen(&mut self) {
+        let now = self.current();
+        self.quick.changed(&now);
+    }
+
+    /// The one in use before the current, for the platform to keep across restarts.
+    pub fn previous(&self) -> Option<String> {
+        self.quick.previous.clone()
+    }
+
+    /// What the platform kept; the current one is no previous.
+    pub fn restore_previous(&mut self, previous: Option<String>) {
+        self.quick.previous = previous.filter(|p| !p.is_empty() && *p != self.current());
+    }
+
+    /// 🌐 at `now_ms` ([QuickSwitch::press]; `quick` the setting): after a pause back to the one used before, pressed
+    /// again soon on down the list. False with no other to go to.
+    pub fn switch_quick(&mut self, now_ms: i64, quick: bool) -> bool {
+        let (current, enabled) = (self.current(), self.enabled().to_vec());
+        let Some(to) = self.quick.press(&current, &enabled, now_ms, quick).map(str::to_owned) else { return false };
+        // as enumerate: the default from then on
+        self.contexts.set_current_input_method(Some(CONTEXT), &to, false, &mut Vec::new());
+        self.seen();
+        true
+    }
+
+    /// Where 🌐 would go now, nothing changed: 选输入法 puts the finger there.
+    pub fn quick_target(&self, now_ms: i64, quick: bool) -> Option<String> {
+        self.quick.target(&self.current(), self.enabled(), now_ms, quick).map(str::to_owned)
     }
 
     /// 🌐: the next one, the first after the last. False with no other to go to.
     pub fn switch_next(&mut self) -> bool {
-        self.contexts.enumerate(CONTEXT, true, &mut Vec::new())
+        let moved = self.contexts.enumerate(CONTEXT, true, &mut Vec::new());
+        self.seen();
+        moved
     }
 
     /// The picker's.
     pub fn choose(&mut self, name: &str) {
         self.contexts.set_current_input_method(Some(CONTEXT), name, true, &mut Vec::new());
+        self.seen();
     }
 }
 
@@ -94,6 +134,39 @@ mod tests {
         m.set_listed(v(&[im::PINYIN]));
         assert_eq!(m.current(), im::PINYIN);
         assert!(!m.switch_next());
+    }
+
+    #[test]
+    fn the_globe_after_a_pause_goes_back_to_the_one_used_before() {
+        let mut m = InputMethods::default();
+        m.set_listed(v(&[im::PINYIN, im::ENGLISH, im::WUBI]));
+        m.choose(im::WUBI);
+        m.choose(im::PINYIN);
+        assert_eq!(m.quick_target(0, true).as_deref(), Some(im::WUBI));
+        assert!(m.switch_quick(0, true));
+        assert_eq!(m.current(), im::WUBI);
+        assert!(m.switch_quick(500, true));
+        assert_eq!(m.current(), im::PINYIN, "pressed again soon: on down the list");
+        assert!(m.switch_quick(900, true));
+        assert_eq!(m.current(), im::ENGLISH);
+        assert_eq!(m.previous().as_deref(), Some(im::PINYIN), "where the burst began");
+        assert!(m.switch_quick(9_000, true));
+        assert_eq!(m.current(), im::PINYIN);
+        assert!(m.switch_quick(20_000, false));
+        assert_eq!(m.current(), im::ENGLISH, "off: the list's next");
+    }
+
+    #[test]
+    fn a_kept_previous_comes_back_and_one_goes_nowhere() {
+        let mut m = InputMethods::default();
+        m.set_listed(v(&[im::PINYIN, im::ENGLISH, im::WUBI]));
+        m.restore_previous(Some(im::WUBI.into()));
+        assert!(m.switch_quick(0, true));
+        assert_eq!(m.current(), im::WUBI);
+        m.restore_previous(Some(im::WUBI.into()));
+        assert_eq!(m.previous(), None, "the current one is no previous");
+        m.set_listed(v(&[im::PINYIN]));
+        assert!(!m.switch_quick(60_000, true));
     }
 
     #[test]

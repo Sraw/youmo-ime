@@ -3,7 +3,7 @@ import os
 import tempfile
 import time
 
-from uat import IME, PKG, Blocked, case, check, import_packs, in_picker, install
+from uat import IME, PKG, Blocked, add_im, case, check, import_packs, in_picker, install
 
 
 @case("SET-01", base="B0", mutates=True)
@@ -122,8 +122,30 @@ def set09(d):
     return f"选择输入法框：{items[:4]}"
 
 
+@case("SET-26", base="B0", mutates=True)
+def set26(d):
+    add_im(d, "五笔")
+    d.open_page("text")
+    check("拼音" in d.im_label(), f"开始时空格键上是「{d.im_label()}」")
+    g = d.keys(refresh=True)["globe"]
+    # two taps well inside 1.5 s: the coordinates once, no screen read between them
+    d.tap(g, 0.3)
+    d.tap(g, 1.0)
+    run = d.im_label()
+    check("五笔" in run, f"连点两下后空格键上是「{run}」（应是五笔，经过英文）")
+    said = []
+    for _ in range(3):
+        time.sleep(2.0)
+        d.tap(g, 1.0)
+        said.append(d.im_label())
+    want = ["拼音", "五笔", "拼音"]
+    check(all(w in x for w, x in zip(want, said)), f"隔 2 秒的三下：{said}（应是 {want}）")
+    return f"连点两下到「{run}」，隔一会儿的三下 {said}"
+
+
 case("SET-11", needs="manual:要上游 Fcitx5 for Android 导出的备份")(lambda d: None)
 case("SET-16", needs="release:要 0.7.0 的正式包覆盖安装，Android 14 以上；发版时手动跑")(lambda d: None)
+case("SET-28", needs="manual:鸿蒙、iOS 上照 SET-26 点地球键；规则是同一份 Rust，cargo test 查")(lambda d: None)
 case("SET-17", needs="release:全新安装这一版正式版，导入文字包前各页不崩溃、词库各页说先导入文字包，导入后能打字，开发者页只有出错次数；发版时手动跑")(lambda d: None)
 
 

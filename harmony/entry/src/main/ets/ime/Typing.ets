@@ -17,7 +17,8 @@ import { ChosenLayouts, LayoutWrite } from '../common/Layouts';
 import { APP_ASSETS, OpenPack, PackGate, SystemPacks } from '../common/Packs';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import {
-  DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, PAUSES, Settings, settingsAfter, SettingsStore, STROKE_LIFTS, Writer, MULTI_TAPS, USE_HABITS
+  DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, Settings, settingsAfter, SettingsStore, STROKE_LIFTS, Writer,
+  MULTI_TAPS, USE_HABITS
 } from '../common/Settings';
 import { HardSettings } from '../common/HardwareSettings';
 import { StyleSettings } from '../common/StyleSettings';
@@ -266,6 +267,8 @@ export class Typing {
   // the learning set aside was told: once a process, as Android's EngineNotices.failedOnce
   private static asideTold: boolean = false;
   private static readonly methods: InputMethods = new InputMethods();
+  // the one before the current as the keyboard's file has it: read once, then written as it changes
+  private static previousMethod: string | undefined = undefined;
   private static capsMode: number = 0;
   // the engine is to be told the text before the cursor: not put there by it (undefined: it is not; true: a field started)
   private static untold: boolean | undefined = undefined;
@@ -420,6 +423,10 @@ export class Typing {
     if (Typing.settings.appOk) {
       Typing.shown.scheme = optionIn(Typing.settings.options, SHUANGPIN_SCHEME);
       Typing.methods.setListed(Typing.settings.methods);
+      if (Typing.previousMethod === undefined) {
+        Typing.previousMethod = Typing.settings.lastOtherMethod;
+        Typing.methods.restorePrevious(Typing.previousMethod);
+      }
       Typing.useMethod();
       PANEL_ROOM.sized(Typing.settings.size, optionIn(Typing.settings.options, CANDIDATE_READING));
     }
@@ -1530,9 +1537,14 @@ export class Typing {
 
   /** 🌐: the next input method; false with no other. */
   static nextMethod(): boolean {
-    const next = Typing.methods.next();
+    const next = Typing.methods.switchQuick(Date.now(), Typing.settings.quickSwitch);
     Typing.switchMethod();
     return next;
+  }
+
+  /** Where 🌐 would go now: 选输入法 puts the finger there. */
+  static quickTarget(): string | null {
+    return Typing.methods.quickTarget(Date.now(), Typing.settings.quickSwitch);
   }
 
   /** Those the picker offers, the enabled ones by Android's names. */
@@ -1549,10 +1561,20 @@ export class Typing {
   private static switchMethod(): void {
     const was = Typing.shown.im;
     Typing.useMethod();
+    Typing.keepPrevious();
     if (Typing.shown.im !== was) {
       TouchGuide.announce(nameOf(Typing.shown.im));
     }
   }
+  private static keepPrevious(): void {
+    const now = Typing.methods.previous() ?? '';
+    if (Typing.previousMethod === undefined || now === Typing.previousMethod) {
+      return;
+    }
+    Typing.previousMethod = now;
+    Typing.store?.put(LAST_OTHER_METHOD, now).catch((e: Error) => hilog.error(DOMAIN, TAG, 'previous: %{public}s', e.message));
+  }
+
 
   /** The gate tapped: the pack may have been imported in this very field; else the app opened on its home page. */
   static passGate(): void {

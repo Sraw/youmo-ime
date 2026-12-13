@@ -1,8 +1,8 @@
 // 输入法: the input methods 🌐 goes round, in order; adding, moving and removing them, as Android's page of that name.
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { addable, ENABLED_METHODS, movedUp, nameOf, removed } from '../common/InputMethods';
-import { Settings, SettingsStore, Writer } from '../common/Settings';
+import { aboutOf, addable, ENABLED_METHODS, movedUp, nameOf, removed } from '../common/InputMethods';
+import { QUICK_SWITCH, Settings, SettingsStore, Writer } from '../common/Settings';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -34,11 +34,36 @@ struct InputMethodsPage {
     this.s = store.read();
   }
 
+  private putQuick(on: boolean): void {
+    const store = this.store;
+    if (store === undefined) {
+      return;
+    }
+    store.put(QUICK_SWITCH, on).catch((e: Error) => {
+      hilog.error(DOMAIN, TAG, 'quick switch: %{public}s', e.message);
+      this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
+    });
+    this.s = store.read();
+  }
+
   build() {
     Scroll() {
       Column({ space: 8 }) {
         Text('输入法').fontSize(28).fontWeight(FontWeight.Bold)
-        Text('键盘上的 🌐 键按这里的顺序切换，长按它可以直接选').fontSize(13).fontColor('#57606A')
+        Row({ space: 8 }) {
+          Text('在常用的两个之间切换').fontSize(18).layoutWeight(1)
+          Toggle({ type: ToggleType.Switch, isOn: this.s.quickSwitch })
+            .onChange((on: boolean) => {
+              if (on !== this.s.quickSwitch) {
+                this.putQuick(on);
+              }
+            })
+            .id(QUICK_SWITCH)
+        }
+        .width('100%')
+        Text('隔一会儿再按 🌐，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。实体键盘的 Ctrl+Shift 也这样')
+          .fontSize(13).fontColor('#57606A')
+        Text('键盘上的 🌐 键按这里的顺序切换，长按它可以直接选').fontSize(13).fontColor('#57606A').margin({ top: 8 })
         ForEach(this.s.methods, (im: string, i: number) => {
           Row({ space: 8 }) {
             Text(nameOf(im)).fontSize(18).layoutWeight(1).id(`method-${im}`)
@@ -56,7 +81,11 @@ struct InputMethodsPage {
         }
         if (this.adding) {
           ForEach(addable(this.s.methods), (im: string) => {
-            Text(nameOf(im)).fontSize(18).fontColor('#0969DA').width('100%').padding(8)
+            Column({ space: 2 }) {
+              Text(nameOf(im)).fontSize(18).fontColor('#0969DA')
+              Text(aboutOf(im)).fontSize(13).fontColor('#57606A')
+            }
+              .alignItems(HorizontalAlign.Start).width('100%').padding(8)
               .onClick(() => {
                 this.adding = false;
                 this.save((e: string[]) => e.includes(im) ? e : e.concat(im));

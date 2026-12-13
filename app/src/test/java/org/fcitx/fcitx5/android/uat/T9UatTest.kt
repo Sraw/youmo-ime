@@ -446,7 +446,7 @@ class T9UatTest {
         fun to(im: InputMethodEntry) {
             h.api.calls.clear()
             h.tap(h.describedKey(globe))
-            assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("enumerateIme") })
+            assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("switchIme") })
             h.api.inputMethodEntryCached = im
             h.emit(HostEvent.InputMethodChanged(im))
         }

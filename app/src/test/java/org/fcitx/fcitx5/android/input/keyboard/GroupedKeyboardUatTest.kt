@@ -235,7 +235,7 @@ class GroupedKeyboardUatTest {
         row.make().start()
         assertTrue(h.texts().toString(), row.probe in h.texts() && "中/英" !in h.texts())
         h.tap(h.keyWithId(R.id.button_lang)!!)
-        assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("enumerateIme") || it == "toggleIme()" })
+        assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("switchIme") || it == "toggleIme()" })
         switchTo(KeyboardHarness.ENGLISH)
         val english = h.texts()
         assertTrue(english.toString(), "q" in english && row.probe !in english && "中/英" !in english)

@@ -1974,4 +1974,16 @@
     <string name="intro_sp_chaizi_alt">双拼打了大写 U 和三个「牛」，第一个候选是犇</string>
     <string name="intro_keys_chaizi_body">0.7.0 起九键、14 键、18 键也能拆字：长按带 U 的键选 U，再打每部分的拼音，出「犇」。</string>
     <string name="intro_keys_chaizi_title">九键、14 键、18 键也能拆字</string>
+    <string name="im_pinyin_about">全拼、简拼，整句出字；可换九键、14 键、18 键</string>
+    <string name="im_english_about">一次打一个词，有单词提示和改正</string>
+    <string name="im_shuangpin_about">一个字两个键（小鹤、自然码、微软、首道、乱序17），整句出字</string>
+    <string name="im_wubi_about">字形码，86 版或 98 版</string>
+    <string name="im_wubipinyin_about">五笔编码和全拼混着打</string>
+    <string name="im_cangjie_about">字形码</string>
+    <string name="im_ziranma_about">码表式的自然码：每个字按双拼加字形码，按码表出字，没有整句</string>
+    <string name="im_erbi_about">字形码</string>
+    <string name="im_stroke_about">按横竖撇点折打字，不会拼音也能用</string>
+    <string name="input_methods_order">地球键按这个顺序切换，长按它可以直接选</string>
+    <string name="quick_switch_input_methods">在常用的两个之间切换</string>
+    <string name="quick_switch_input_methods_summary">隔一会儿再按地球键，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。实体键盘的 Ctrl+Shift 也这样</string>
 </resources>

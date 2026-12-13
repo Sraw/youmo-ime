@@ -2011,4 +2011,16 @@
     <string name="intro_sp_chaizi_alt">Shuangpin: U and three 牛 typed, the first candidate is 犇</string>
     <string name="intro_keys_chaizi_body">From 0.7.0 the nine, 14 and 18 keys type by parts too: long-press a key with U and choose U, then type each part\'s pinyin, for 犇.</string>
     <string name="intro_keys_chaizi_title">The grouped keys type by parts</string>
+    <string name="im_pinyin_about">Full and initial-letter pinyin, whole sentences; full, nine, 14 or 18 keys</string>
+    <string name="im_english_about">A word at a time, with suggestions and corrections</string>
+    <string name="im_shuangpin_about">Two keys a syllable (Xiaohe, Ziranma, Microsoft, Shoudao, Luan17), whole sentences</string>
+    <string name="im_wubi_about">A shape code, version 86 or 98</string>
+    <string name="im_wubipinyin_about">Wubi codes and full pinyin mixed</string>
+    <string name="im_cangjie_about">A shape code</string>
+    <string name="im_ziranma_about">Ziranma as a table: each character its shuangpin and shape code, no sentences</string>
+    <string name="im_erbi_about">A shape code</string>
+    <string name="im_stroke_about">Strokes: horizontal, vertical, left, dot, turn; no pinyin needed</string>
+    <string name="input_methods_order">🌐 goes round them in this order; a long press on it chooses one</string>
+    <string name="quick_switch_input_methods">Switch between the two in use</string>
+    <string name="quick_switch_input_methods_summary">🌐 pressed after a pause goes back to the input method used before (as Alt+Tab); pressed again soon it goes on down the list. Ctrl+Shift too</string>
 </resources>

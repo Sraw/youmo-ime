@@ -10,8 +10,13 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ## 0.7.3（未发布）
 
+### 主要变化
+
+- **在常用的两个输入法之间切换**：隔一会儿（1.5 秒以上）再按地球键，回到上一个用的输入法，像电脑的 Alt+Tab；连着按照旧按列表顺序往下换，每个输入法都按得到。学五笔、双拼时和拼音来回切不用再绕过英文。滑动的 **切输入法**、长按空格轮换、实体键盘的 Ctrl+Shift 也一样，**选输入法** 滑出来时手指先对着它会换到的那个。在 **输入法** 页最上面的 **在常用的两个之间切换** 关掉就和以前一样。安卓、鸿蒙、iPhone 都有（[设置 · 输入法](docs/settings.md#输入法)）。
+
 ### 小改动
 
+- **输入法** 页：添加输入法时每个下面一行写着它是什么（「字形码，86 版或 98 版」这样），页面上写明列表顺序就是地球键的顺序。
 - 自己的布局也能从注音全键盘、注音九键改了：网页布局编辑器多了这两块底稿，导入后在 外观 → 布局 的字母键盘段里，**用在…** 拼音，拼音的 **键盘** 选它时按注音打；布局页也列出 App 自带的这两块。注音九键的分组不能改，只能挪位置、改大小、加别的键。
 
 ### 修复
@@ -23,8 +28,13 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 从别的输入法切回来（或输入法的进程被系统结束后），键盘一出来就是原来的样子（比如乱序17、九键、五笔），不再先闪一下 26 键、空格上写「（不可用）」。
 - 九键左边一列、数字键盘的左列滑到一半停下时，自己对齐到整项，上下两头不再露半个；安卓上键盘高度变了也还从同一项开始。
 
+### Main changes
+
+- **Switching between the two input methods in use**: 🌐 pressed after a pause (1.5 s or more) goes back to the input method used before, as Alt+Tab does; pressed again soon it goes on down the list, so every one is still reached. Learning Wubi or 双拼 beside pinyin no longer means going round English. A swipe's 切输入法, the space's long press set to go round, and a hardware keyboard's Ctrl+Shift do the same, and 选输入法 opens with the finger on where it would go. **在常用的两个之间切换** at the top of the **输入法** page turns it off. On Android, HarmonyOS and the iPhone ([设置 · 输入法](docs/settings.md#输入法)).
+
 ### Smaller changes
 
+- The **输入法** page: adding an input method shows a line under each saying what it is, and the page says its order is 🌐's.
 - Your own layouts can start from the zhuyin keyboards too: the web layout maker has the full zhuyin and the zhuyin nine keys as bases; once imported they are listed under the letter keyboards in Appearance → Layouts, and **Use for…** pinyin types zhuyin on them. The Layouts page lists the app's two as well. The zhuyin nine keys' groups stay as they are: keys can move, resize and be added.
 
 ### Fixes

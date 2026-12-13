@@ -67,6 +67,9 @@ export const LONG_PRESS_LEVELS: [number, string][] = [[200, '短'], [300, '中']
 export const SWIPE_UP = 'swipe_up';
 export const SWIPE_DOWN = 'swipe_down';
 export const SPACE_MOVES = 'space_swipe_move_cursor';
+export const QUICK_SWITCH = 'quick_switch_input_methods';
+// the keyboard's: the input method in use before the current one, for 🌐 to go back to after a restart
+export const LAST_OTHER_METHOD = 'last_other_input_method';
 export const POPUP_ON_KEY_PRESS = 'popup_on_key_press';
 export const LETTER_CASE = 'letter_case';
 export const NINE_LETTERS = 't9_letters';
@@ -140,7 +143,7 @@ export const RARE_CHARS_GEN = 'rare_chars_gen';
 export const WORDS_GEN = 'words_gen';
 // the keys in the keyboard's file
 const IME_KEYS: string[] = [CLEAR_DONE, CLEARED_AT, CLEAR_NOT, WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED, WORDS, WORDS_GEN,
-  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER];
+  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD];
 
 // a large text (preferences are for small values): a file of its own in the data directory, written by one process,
 // and its generation in that process's preferences; [key] the preferences key it was before (read while the
@@ -327,6 +330,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   }
 
   methods: string[] = methodsOf('');
+  /** 🌐 after a pause back to the one used before. */
+  quickSwitch: boolean = true;
+  lastOtherMethod: string = '';
   englishAutoCaps: boolean = true;
   // off until read, as the habits
   clipboardOn: boolean = false;
@@ -484,6 +490,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     // 单词提示 as the bar flipped it
     s.options = optionsOf(keys);
     s.methods = methodsOf(text(app, ENABLED_METHODS));
+    s.quickSwitch = app(QUICK_SWITCH, true) !== false;
+    s.lastOtherMethod = text(ime, LAST_OTHER_METHOD);
     s.englishAutoCaps = app(ENGLISH_AUTO_CAPS, true) !== false;
     s.clipboardOn = app(CLIPBOARD_ON, true) !== false;
     s.clipboardSet = s.clipboardOn;

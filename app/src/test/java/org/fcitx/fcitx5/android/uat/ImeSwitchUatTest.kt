@@ -11,36 +11,46 @@ import android.os.Looper
 import android.os.PersistableBundle
 import android.view.View
 import android.widget.CheckBox
+import android.widget.CompoundButton
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.ui.common.DynamicListAdapter
 import org.fcitx.fcitx5.android.ui.common.DynamicListTouchCallback
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodListFragment
 import org.fcitx.fcitx5.android.until
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
 class ImeSwitchUatTest {
+
+    @get:Rule
+    val prefs = PrefsRule()
 
     private val h = KeyboardHarness().apply {
         api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH)
@@ -168,4 +178,51 @@ class ImeSwitchUatTest {
         val said = globeRound(saved, 3)
         assertEquals(listOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH, KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH).map(::name), said)
     }
+
+    private fun globe(pauseMs: Long): String {
+        h.after(pauseMs)
+        h.tap(h.describedKey(h.service.getString(R.string.a11y_key_switch_language)))
+        told()
+        return h.api.inputMethodEntryCached.uniqueName
+    }
+
+    @Test
+    @Uat("SET-26")
+    fun afterAPauseTheGlobeKeyGoesBackToTheOneUsedBefore() {
+        h.api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH, wubi)
+        h.api.enabledIme = h.api.availableIme
+        h.start()
+        val (pinyin, english, five) = listOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH, wubi).map { it.uniqueName }
+        // in a row: down the list, so every one is reached
+        assertEquals(listOf(english, five), listOf(globe(100), globe(300)))
+        // a pause: back to where the run began, English passed through not counted
+        assertEquals(listOf(pinyin, five, pinyin), listOf(globe(2000), globe(2000), globe(2000)))
+        assertEquals(five, AppPrefs.getInstance().internal.lastOtherInputMethod.getValue())
+        // off: the list's order every time
+        prefs.set(AppPrefs.getInstance().internal.quickSwitchInputMethods, false)
+        assertEquals(listOf(english, five), listOf(globe(2000), globe(2000)))
+    }
+
+    @Test
+    @Uat("SET-27")
+    fun theInputMethodsPageHasTheSwitchAndSaysWhatEachIs() = SettingsHarness().use { st ->
+        st.api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH, wubi, shuangpin)
+        st.api.enabledIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH)
+        st.activity
+        st.open(SettingsRoute.InputMethodList)
+        fun all() = KeyboardHarness.all(st.activity.window.decorView)
+        until("page", step = { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)) }) { all().any { it.tag == InputMethodListFragment.QUICK_SWITCH } }
+        val switch = all().first { it.tag == InputMethodListFragment.QUICK_SWITCH } as CompoundButton
+        assertTrue(switch.isChecked)
+        assertTrue(all().filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.quick_switch_input_methods_summary) })
+        switch.performClick()
+        st.idle()
+        assertFalse(AppPrefs.getInstance().internal.quickSwitchInputMethods.getValue())
+        all().filterIsInstance<FloatingActionButton>().first { it.isShown }.performClick()
+        st.idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val items = (0 until dialog.listView.adapter.count).map { dialog.listView.adapter.getItem(it).toString() }
+        assertTrue(items.toString(), items.any { name(wubi) in it && st.s(R.string.im_wubi_about) in it })
+    }
 }
+

@@ -183,9 +183,10 @@ pub struct MethodMenu {
     pub current: Option<i32>,
 }
 
-/// 选输入法's cells, at most `fit` with 更多… after them.
+/// 选输入法's cells, at most `fit` with 更多… after them, the finger on `toward` (where 🌐 goes now).
 #[napi(catch_unwind)]
-pub fn method_menu(enabled: Vec<String>, current: String, fit: i32) -> MethodMenu {
-    let menu = youmo_board::finger_menu::InputMethodMenu::of(&enabled, &current, fit.max(0) as usize);
+pub fn method_menu(enabled: Vec<String>, current: String, fit: i32, toward: Option<String>) -> MethodMenu {
+    let menu = youmo_board::finger_menu::InputMethodMenu::of(&enabled, &current, fit.max(0) as usize)
+        .toward(toward.as_deref());
     MethodMenu { methods: menu.methods, start: menu.start as i32, current: menu.current.map(|c| c as i32) }
 }

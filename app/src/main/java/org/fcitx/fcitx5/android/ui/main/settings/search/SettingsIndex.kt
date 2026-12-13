@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.ui.main.MainFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodListFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodSettings
 import org.fcitx.fcitx5.android.engine.rs.RustSettingsSearch
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch.Entry
@@ -167,6 +168,11 @@ object SettingsIndex {
     internal fun inputMethods(context: Context, into: MutableList<Entry<Target>>) {
         val top = context.getString(R.string.input_methods)
         into += pageEntry(context, top, SettingsRoute.InputMethodList, emptyList())
+        val quick = InputMethodListFragment.QUICK_SWITCH
+        into += Entry(
+            context.getString(R.string.quick_switch_input_methods), context.getString(R.string.quick_switch_input_methods_summary),
+            listOf(top), Target(SettingsRoute.InputMethodList, null, view = quick), quick, Kind.SETTING,
+        )
         for (name in InputMethodSettings.BUILT_IN) {
             val items = InputMethodSettings.of(name) ?: continue
             val page = InputMethodNames.of(context, name, name)

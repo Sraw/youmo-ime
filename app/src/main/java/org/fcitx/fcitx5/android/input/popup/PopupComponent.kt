@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustInputMethodMenu
 import org.fcitx.fcitx5.android.engine.rs.RustNoticePlace
 import org.fcitx.fcitx5.android.engine.rs.RustPopupItems
 import org.fcitx.fcitx5.android.engine.rs.RustPreview
+import org.fcitx.fcitx5.android.input.InputMethodQuickSwitch
 import org.fcitx.fcitx5.android.input.UndoChipPlacement
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
 import org.fcitx.fcitx5.android.input.dependency.TypedComponent
@@ -415,7 +416,8 @@ class PopupComponent :
         val width = floor(scenes.px(Popups.MENU_CELL_DP) * Popups.MENU_WORDS_WIDTH).toInt().coerceAtLeast(1)
         val (enabled, current) = fcitx.runImmediately { enabledImeCached to inputMethodEntryCached.uniqueName }
         val byName = enabled.associateBy { it.uniqueName }
-        val menu = RustInputMethodMenu.of(enabled.map { it.uniqueName }, current, keyboardWidth() / width)
+        val names = enabled.map { it.uniqueName }
+        val menu = RustInputMethodMenu.of(names, current, keyboardWidth() / width, InputMethodQuickSwitch.shared.target(current, names))
         // the names the space shows
         val methods = menu.methods.map { KeyDef.Popup.Menu.Item(InputMethodNames.of(context, byName.getValue(it)), 0, KeyAction.SwitchInputMethodAction(it)) }
         val items = methods + KeyDef.Popup.Menu.Item(context.getString(R.string.input_method_menu_more), 0, KeyAction.ShowInputMethodPickerAction)

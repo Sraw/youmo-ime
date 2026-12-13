@@ -77,6 +77,10 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val firstRun = bool("first_run", true)
         val lastSymbolLayout = string("last_symbol_layout", PickerWindow.Key.Symbol.name)
         val lastPickerType = string("last_picker_type", PickerWindow.Key.Emoji.name)
+        // its row is on the 输入法 page, a list and no preference page
+        val quickSwitchInputMethods = bool("quick_switch_input_methods", true)
+        /** The input method in use before the current one, for 🌐 to go back to after a restart (InputMethodQuickSwitch). */
+        val lastOtherInputMethod = string("last_other_input_method", "")
         val symbolPanelLocked = bool("symbol_panel_locked", false)
         /** A [org.fcitx.fcitx5.android.input.clipboard.ClipboardPage]'s name. */
         val clipboardPage = string("clipboard_page", "Recent")

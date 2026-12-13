@@ -69,6 +69,16 @@ export function removed(enabled: string[], im: string): string[] {
   return enabled.length > 1 ? enabled.filter((m: string) => m !== im) : enabled;
 }
 
+// what each is, a line under its name in 添加 (Android's im_*_about)
+const ABOUTS: string[][] = [[PINYIN, '全拼、简拼，整句出字；可换九键、14 键、18 键'],
+  [SHUANGPIN, '一个字两个键（小鹤、自然码、微软、首道、乱序17），整句出字'], [WUBI, '字形码，86 版或 98 版'], [CANGJIE, '字形码'],
+  [ZIRANMA, '码表式的自然码：每个字按双拼加字形码，按码表出字，没有整句'], [ERBI, '字形码'], [WUBI_PINYIN, '五笔编码和全拼混着打'],
+  [STROKE, '按横竖撇点折打字，不会拼音也能用'], [ENGLISH, '一次打一个词，有单词提示和改正']];
+
+export function aboutOf(im: string): string {
+  return ABOUTS.find((m: string[]) => m[0] === im)?.[1] ?? '';
+}
+
 export function nameOf(im: string): string {
   return INPUT_METHODS.find((m: string[]) => m[0] === im)?.[1] ?? im;
 }

@@ -96,7 +96,10 @@ class CommonKeyActionListener :
     private val swipeSelection = RustSwipeSelection()
 
     // each on its own keyboard, the nine keys' English one of English's
-    private suspend fun HostApi.nextInputMethod() = enumerateIme()
+    private suspend fun HostApi.nextInputMethod() {
+        val to = service.quickSwitch.press(inputMethodEntryCached.uniqueName, enabledIme().map { it.uniqueName }) ?: return
+        switchIme(to)
+    }
 
     // with one input method there is no next: the prompt to add one rather than nothing
     private suspend fun HostApi.nextInputMethodOrPrompt() {

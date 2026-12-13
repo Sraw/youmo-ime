@@ -376,7 +376,7 @@ export interface MethodMenu {
   current?: number;
 }
 
-export function methodMenu(enabled: string[], current: string, fit: number): MethodMenu;
+export function methodMenu(enabled: string[], current: string, fit: number, toward: string | null): MethodMenu;
 
 /** Shift (none, once, lock) as a field's capitals turn it on and off. */
 export class ShiftRules {
@@ -633,6 +633,13 @@ export class InputMethods {
   next(): boolean;
   /** One of enabled. */
   choose(name: string): void;
+  /** 🌐 at nowMs, quick the setting: after a pause back to the one used before, pressed again soon the next; false with no other. */
+  switchQuick(nowMs: number, quick: boolean): boolean;
+  /** Where 🌐 would go now, nothing changed. */
+  quickTarget(nowMs: number, quick: boolean): string | null;
+  /** The one in use before the current, kept across restarts. */
+  previous(): string | null;
+  restorePrevious(previous: string | null): void;
 }
 
 /** The input methods on the Rust engine, pinyin at first; every call on the thread that made it. */

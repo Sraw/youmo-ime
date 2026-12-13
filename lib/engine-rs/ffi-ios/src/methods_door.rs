@@ -56,6 +56,25 @@ impl InputMethods {
     pub fn choose(&self, name: String) {
         lock(&self.inner).choose(&name);
     }
+
+    /// 🌐 at `now_ms`, `quick` the setting: after a pause back to the one used before. False with no other to go to.
+    pub fn switch_quick(&self, now_ms: i64, quick: bool) -> bool {
+        lock(&self.inner).switch_quick(now_ms, quick)
+    }
+
+    /// Where 🌐 would go now, for 选输入法's finger.
+    pub fn quick_target(&self, now_ms: i64, quick: bool) -> Option<String> {
+        lock(&self.inner).quick_target(now_ms, quick)
+    }
+
+    /// The one in use before the current, to keep across restarts.
+    pub fn previous(&self) -> Option<String> {
+        lock(&self.inner).previous()
+    }
+
+    pub fn restore_previous(&self, previous: Option<String>) {
+        lock(&self.inner).restore_previous(previous);
+    }
 }
 
 #[derive(uniffi::Record, Clone)]
