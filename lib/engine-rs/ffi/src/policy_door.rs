@@ -337,7 +337,7 @@ impl Kept {
                     let (chosen, password, address, temp_mode) = (i.flag(), i.flag(), i.flag(), i.flag());
                     let (im, filters) = (i.text(), i.flag());
                     let writes = Writes { im: &im, password, temp_mode, ..Writes::default() };
-                    o.flag(Draws { chosen, address, composing, filters, text_pack: false, writes }.keys())
+                    o.flag(Draws { chosen, address, composing, filters, writes }.keys())
                 }
                 _ => {
                     let now = i.number();
