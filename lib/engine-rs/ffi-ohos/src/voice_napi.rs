@@ -387,7 +387,7 @@ impl From<Turn> for VoiceTurn {
     }
 }
 
-/// One keyboard's voice input.
+// how long the field's going waits for the run's commit before the preview as it stands is typed
 const LEAVE_WAIT: std::time::Duration = std::time::Duration::from_millis(200);
 
 /// [voice::PreviewWatch] for the keyboard's field.
@@ -437,6 +437,7 @@ impl VoicePreviewWatch {
     }
 }
 
+/// One keyboard's voice input.
 #[napi]
 pub struct Voice {
     inner: voice::Voice,
@@ -611,10 +612,18 @@ impl Voice {
     }
 
     /// The field about to be let go (inputStop): the talk told to type what shows, and its turns up to that commit
-    /// waited for here, a while at most, so they are written before the field goes (`VoiceSession.typeNow`).
+    /// waited for here, a while at most, so they are written before the field goes (`VoiceSession.typeNow`). One turn
+    /// "dropped" alone: the talk went with the field (held in the cancel zone), nothing of it typed.
     #[napi(catch_unwind)]
     pub fn leave(&mut self, engine: Option<&Engine>) -> Vec<VoiceTurn> {
-        self.inner.press(Press::InputEnded);
+        if self.inner.leave() {
+            return vec![VoiceTurn {
+                kind: "dropped".into(),
+                text: String::new(),
+                composing: String::new(),
+                level: 0.0,
+            }];
+        }
         let end = std::time::Instant::now() + LEAVE_WAIT;
         let mut out = Vec::new();
         loop {

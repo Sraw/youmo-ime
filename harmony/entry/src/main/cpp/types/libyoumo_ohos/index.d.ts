@@ -3121,7 +3121,8 @@ export class Voice {
   /** The microphone's samples: 16-bit little-endian mono at 16 kHz. */
   pcm(samples: ArrayBuffer): void;
   /** The field about to be let go: the talk told to type what shows, its turns up to that commit waited for here a
-   *  while at most, to be applied before the field goes. */
+   *  while at most, to be applied before the field goes. One turn "dropped" alone: the talk went with the field
+   *  (held in the cancel zone), nothing of it typed. */
   leave(engine: Engine | null): VoiceTurn[];
   /** mic, mask, outside, hidden, inputEnded, interrupted; held: lift, again, or dropped (the touch taken away). */
   press(press: string): void;

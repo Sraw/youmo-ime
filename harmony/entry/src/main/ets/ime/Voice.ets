@@ -178,10 +178,15 @@ class VoiceInput {
     if (voice === undefined || !voice.talking()) {
       return;
     }
+    let dropped = false;
     for (const t of voice.leave(Typing.voiceEngine())) {
-      this.apply(t);
+      if (t.kind === 'dropped') {
+        dropped = true;
+      } else {
+        this.apply(t);
+      }
     }
-    Typing.voiceLeave();
+    Typing.voiceLeave(!dropped);
     if (!voice.talking()) {
       this.ended('');
     }
