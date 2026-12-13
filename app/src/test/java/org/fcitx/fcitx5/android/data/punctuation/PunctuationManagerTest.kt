@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -98,5 +99,13 @@ class PunctuationManagerTest {
         // edited while fcitx was stopped: read as it starts
         PunctuationManager.starting { fcitx.change("zh_CN", both) }
         assertEquals(both, PunctuationManager.load(fcitx, "zh_CN"))
+    }
+
+    // the voice talk's user words go through this proxy: a member it did not forward put none in on the device
+    @Test
+    fun theProxyForwardsTheVoiceSet() = runTest {
+        val fake = FakeHostApi()
+        PunctuationManager.forgettingOnReload(fake).voiceSet(VoiceHomophones.NONE)
+        assertEquals(listOf("voiceSet"), fake.calls.filter { it == "voiceSet" })
     }
 }

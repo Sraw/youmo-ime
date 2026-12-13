@@ -199,8 +199,11 @@ interface LexiconApi {
 
     suspend fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String
 
-    /** [homophones] as the voice talk takes them; null where no Rust engine is (a test's), the talk then putting none in. */
-    suspend fun voiceSet(homophones: VoiceHomophones): RsVoiceSet? = null
+    /**
+     * [homophones] as the voice talk takes them; null where no Rust engine is (a test's), the talk then putting none in.
+     * No default body: `HostApi by` proxies (PunctuationManager's) forward only what has none.
+     */
+    suspend fun voiceSet(homophones: VoiceHomophones): RsVoiceSet?
 
     suspend fun voiceStretches(texts: List<String>)
 

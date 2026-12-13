@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CardReading
 import org.fcitx.fcitx5.android.engine.reading.CharCard
+import org.fcitx.fcitx5.android.engine.rs.RsVoiceSet
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
@@ -126,6 +127,10 @@ class FakeHostApi : HostApi {
     override suspend fun logProbs(texts: List<String>) = FloatArray(texts.size)
     override suspend fun voiceHomophones(words: List<UserWord>) = VoiceHomophones.NONE
     override suspend fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>) = text
+    override suspend fun voiceSet(homophones: VoiceHomophones): RsVoiceSet? {
+        calls += "voiceSet"
+        return null
+    }
     override suspend fun voiceStretches(texts: List<String>) {
         calls += "voiceStretches($texts)"
     }
