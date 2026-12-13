@@ -40,7 +40,7 @@ extension TypingUITests {
 
     /// A copy of another app's kept as the panel opens, pasted by a tap; 收藏, 切词, the search, a deletion taken back.
     func testClipboard() {
-        launch(["-testPanels", "YES", "-fillClips", "0"])
+        launch(["-testPanels", "YES", "-fillClips", "0", "-searchField", "YES"])
         panel("clipboard")
         XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["clip-back"].tap()
@@ -118,6 +118,15 @@ extension TypingUITests {
         wait(first + "我在北京 hello我在北京再来\n我在北京 hello")
         app.buttons["clip-lock"].tap()
         XCTAssertFalse(app.buttons["clip-enter"].waitForExistence(timeout: 1), "gone once unlocked")
+        // a field whose Return acts (搜索, a chat's 发送) takes a "\n" as the key: no ⏎ there, locked or not
+        app.buttons["clip-back"].tap()
+        let search = app.textFields["searchField"]
+        for _ in 0..<4 where !search.isHittable { app.swipeUp() }
+        search.tap()
+        panel("clipboard")
+        app.buttons["clip-lock"].tap()
+        XCTAssertFalse(app.buttons["clip-enter"].waitForExistence(timeout: 1), "none where Return is 搜索")
+        app.buttons["clip-lock"].tap()
     }
 
     /// Nothing read or kept of a copy marked secret, or of a file's; a password's field, also one shown as typed, is the

@@ -121,8 +121,9 @@ final class KeyboardPanels {
             if quickListCloses(quick: r.quick, typedEmpty: typedEmpty) { closeQuickList() } else {
                 p.show(expanded.fetch, hints: r.hints)
             }
-        } else if clipboard == nil,
-                  quickListOpens(list: Shared.settings?.bool(forKey: Self.quickListKey) == true, entered: r.quick && !wasQuick, typedEmpty: typedEmpty) {
+        } else if clipboard == nil, r.quick, !wasQuick,
+                  // only on the way in: the setting read and Rust asked once, not on every key
+                  quickListOpens(list: Shared.settings?.bool(forKey: Self.quickListKey) == true, entered: true, typedEmpty: typedEmpty) {
             let p = QuickListPanel(colors: keys.colors)
             p.picked = expanded.picked
             p.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
@@ -137,7 +138,7 @@ final class KeyboardPanels {
 
     static let quickListKey = "quick_phrase_list"
 
-    private func closeQuickList() {
+    func closeQuickList() {
         guard let p = quickList else { return }
         quickList = nil
         bar.header = nil

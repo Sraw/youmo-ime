@@ -168,7 +168,8 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     override fun onInputPanelUpdate(data: HostEvent.InputPanel) {
         val entered = data.quickPhrase && !quickPhrase
         quickPhrase = data.quickPhrase
-        if (windowManager.isAttached(this) && RustQuickList.opens(AppPrefs.getInstance().internal.quickPhraseList.getValue(), entered, !composing)) {
+        // only on the way in: the setting read and Rust asked once, not on every key
+        if (entered && windowManager.isAttached(this) && RustQuickList.opens(AppPrefs.getInstance().internal.quickPhraseList.getValue(), true, !composing)) {
             windowManager.attachWindow(QuickPhraseListWindow())
         }
         tempMode = data.auxUp.isNotEmpty()

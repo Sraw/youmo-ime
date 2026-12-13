@@ -222,6 +222,7 @@ final class KeyboardViewController: UIInputViewController {
         keys.leaves()
         pet?.shown(false)
         panels.close(leaving: true)
+        panels.closeQuickList()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -420,6 +421,8 @@ final class KeyboardViewController: UIInputViewController {
             turn: { [weak c] f in c?.turn.run(.upkeep, f) },
             password: { [weak c] in c?.traits.password ?? true },
             learned: { [weak c] in c?.learning ?? false },
+            // the only "\n" a keyboard can send: where Return acts, it would send each paste alone
+            lines: { [weak c] in c?.traits.returnKey == .default },
             engine: { [weak c] in
                 Typing.shared.engineNow { c?.turn.run { c?.tell(started: false) } }
             })

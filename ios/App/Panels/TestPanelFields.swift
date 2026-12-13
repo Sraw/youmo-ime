@@ -7,6 +7,7 @@ import SwiftUI
 struct TestPanelFields: View {
     @State private var password = ""
     @State private var asked = false
+    @State private var search = ""
 
     init() { Self.filled }
 
@@ -52,6 +53,13 @@ struct TestPanelFields: View {
             UIPasteboard.general.items = [["public.file-url": URL(fileURLWithPath: "/tmp/a.png")]]
         }
         .accessibilityIdentifier("copyFile")
+        // Return is 搜索 here: a "\n" would search, the clipboard's ⏎ stays out. Only when asked (`-searchField YES`):
+        // a row more moves where the other tests scroll the page to
+        if UserDefaults.standard.bool(forKey: "searchField") {
+            TextField("搜索框", text: $search)
+                .submitLabel(.search)
+                .accessibilityIdentifier("searchField")
+        }
     }
 }
 #endif

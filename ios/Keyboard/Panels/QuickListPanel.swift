@@ -13,8 +13,10 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
     private var items: [String] = []
     private var notes: [String] = []
     private let colors: [String: UInt32]
-    // the user's phrases and the tables' few in one go: no keyword typed, the host lists those alone
-    private static let most = 1000
+    private var fetch: (_ from: Int, _ count: Int) -> [String] = { _, _ in [] }
+    // fetched as it scrolls on, as Android's pages: an imported file's thousands and the 「＋添加」 after them all reached
+    private var done = true
+    private static let batch = 100
 
     init(colors: [String: UInt32]) {
         self.colors = colors
@@ -53,9 +55,24 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
     private func color(_ name: String, _ system: UIColor) -> UIColor { colors[name].map { UIColor(argb: $0) } ?? system }
 
     /// The host's candidates as they are now; [hints] the bar's notes for its first ones.
-    func show(_ fetch: (_ from: Int, _ count: Int) -> [String], hints: [String]) {
-        items = fetch(0, Self.most)
+    func show(_ fetch: @escaping (_ from: Int, _ count: Int) -> [String], hints: [String]) {
+        self.fetch = fetch
+        items = fetch(0, Self.batch)
+        done = items.count < Self.batch
         notes = hints
+        list.reloadData()
+    }
+
+    func tableView(_ v: UITableView, willDisplay cell: UITableViewCell, forRowAt at: IndexPath) {
+        // not inside the table's own pass; a row shown again before then asks no second batch
+        DispatchQueue.main.async { [weak self] in self?.more(near: at.row) }
+    }
+
+    private func more(near row: Int) {
+        guard !done, row >= items.count - 20 else { return }
+        let next = fetch(items.count, Self.batch)
+        done = next.count < Self.batch
+        items += next
         list.reloadData()
     }
 

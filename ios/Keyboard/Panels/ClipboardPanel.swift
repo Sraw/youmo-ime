@@ -15,6 +15,8 @@ final class ClipboardPanel: UIView {
         var turn: (_ f: @escaping () -> Void) -> Void
         var password: () -> Bool
         var learned: () -> Bool
+        /// A "\n" is a new line here: Return says so; a chat's 发送 or a search's 搜索 takes it as the key.
+        var lines: () -> Bool
         /// For the search's readings and 切词's words; nil without a pack.
         var engine: () -> Keyboard?
     }
@@ -253,8 +255,8 @@ final class ClipboardPanel: UIView {
             all = [button("返回", "clip-back") { [weak self] in self?.host.close() },
                    button("最近", "clip-recent", on: !settings.favorites) { [weak self] in self?.choose(favorites: false) },
                    button("收藏", "clip-favorites", on: settings.favorites) { [weak self] in self?.choose(favorites: true) }, room]
-            // in the room's place, the buttons after it kept; a field says nothing of its lines here, so in any
-            if clipShowsEnter(locked: Self.locked, returns: settings.returns, takesLines: true) {
+            // in the room's place, the buttons after it kept
+            if clipShowsEnter(locked: Self.locked, returns: settings.returns, takesLines: host.lines()) {
                 // a new line, not the field's action: in a chat that would send each paste alone
                 all.append(button("换行", "clip-enter") { [weak self] in self?.host.type("\n") })
             }

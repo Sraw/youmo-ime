@@ -1478,7 +1478,9 @@ export class Typing {
     const typedEmpty = (reply?.preedit ?? '') === '';
     if (Typing.shown.quickList) {
       Typing.shown.quickList = !quickListCloses(quick, typedEmpty);
-    } else if (!Typing.shown.clipboard && quickListOpens(Typing.settings.quickPhraseList, quick && !Typing.shown.quick, typedEmpty)) {
+    } else if (!Typing.shown.clipboard && quick && !Typing.shown.quick &&
+      quickListOpens(Typing.settings.quickPhraseList, true, typedEmpty)) {
+      // only on the way in: Rust asked once, not on every key
       Typing.shown.quickList = true;
     }
     if (quick !== Typing.shown.quick) {

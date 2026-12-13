@@ -59,7 +59,8 @@ final class TypingUITests: XCTestCase {
         for _ in 0..<4 where !wanted.waitForExistence(timeout: 3) {
             // the globe's label is the system language's
             let globe = ["Next keyboard", "下一个键盘"].map { app.buttons[$0] }.first { $0.exists }
-            globe?.tap()
+            // no keys at all: the tap only stopped the page still scrolling from a swipe
+            if let globe { globe.tap() } else { field.tap() }
         }
         XCTAssertTrue(wanted.exists, "the keyboard did not show:\n\(app.debugDescription)")
     }

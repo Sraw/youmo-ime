@@ -178,7 +178,12 @@ class ClipboardState {
   }
 
   newLine(): void {
-    this.put('\n');
+    // a field whose Return is a new line gets Return's own: ArkWeb drops an inserted '\n' (as feat/073-keys found)
+    if (Typing.multiLine()) {
+      Typing.key('enter');
+    } else {
+      this.put('\n');
+    }
   }
 
   private done(): void {
