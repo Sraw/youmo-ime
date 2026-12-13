@@ -48,6 +48,14 @@ cp "$work/funasr/libfunasr-core.a" "$work"/funasr/_deps/llama_cpp-build/src/libl
   "$work"/funasr/_deps/llama_cpp-build/ggml/src/libggml*.a "$work/lib/"
 cp "$ort/libonnxruntime.a" "$work/lib/"
 
+# the door's table and the polish tagger (harmony/voice/door.cpp), on the same onnxruntime
+mkdir -p "$work/door"
+"$here/ohos-cc.sh" --driver-mode=g++ -std=c++17 -Os -fPIC $flags -fvisibility=hidden -fstack-protector-strong -Wall \
+  -Wextra -Werror -isystem "$ort/include" -I"$repo/lib/sherpa-onnx/src/main/cpp" -I"$repo/lib/funasr/src/main/cpp" \
+  -c "$here/../voice/door.cpp" -o "$work/door/door.o"
+rm -f "$work/lib/libyoumo-voice-door.a"
+"$native/llvm/bin/llvm-ar" rcs "$work/lib/libyoumo-voice-door.a" "$work/door/door.o"
+
 # the library
 export OHOS_NDK_HOME="$sdk"
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_OHOS_LINKER="$here/ohos-cc.sh"

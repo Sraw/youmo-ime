@@ -9,7 +9,7 @@ import { common } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
-  quickListCloses, quickListOpens } from 'libyoumo_ohos.so';
+  quickListCloses, quickListOpens, VoiceField } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -1051,6 +1051,7 @@ export class Typing {
 
   // the field went away: as on a cursor move
   static detach(): void {
+    Typing.voicePreviewed = false;
     Typing.endAddresses();
     Typing.leaving();
     Typing.ink?.restart();
@@ -1660,6 +1661,70 @@ export class Typing {
       bundleName: context.applicationInfo.name, abilityName: 'EntryAbility',
       parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'] }
     }).catch((e: Error) => hilog.error(DOMAIN, TAG, 'app: %{public}s', e.message));
+  }
+
+  /** The engine whose language a talk asks: none in a password field. */
+  static voiceEngine(): Engine | null {
+    return Typing.passwordField ? null : Typing.engine ?? null;
+  }
+
+  /** The data group's directory, the voice pack's shelf; none until it is found. */
+  static voiceRoot(): string | undefined {
+    return Typing.store?.foundPath('.');
+  }
+
+  static voiceField(): VoiceField {
+    const pattern = Typing.attribute?.inputPattern;
+    return {
+      search: Typing.enterKeyType === inputMethodEngine.ENTER_KEY_TYPE_SEARCH,
+      uri: pattern === inputMethodEngine.PATTERN_URI,
+      email: pattern === inputMethodEngine.PATTERN_EMAIL,
+      sends: Typing.enterKeyType === inputMethodEngine.ENTER_KEY_TYPE_SEND,
+      shortMessage: false,
+      multiLine: Typing.multiLine(),
+      package: Typing.attribute?.bundleName ?? ''
+    };
+  }
+
+  private static voicePreviewed: boolean = false;
+
+  /** A talk's text: [typed] goes in as typed, then [composing] shows in the field's preview after it. */
+  static voiceCompose(typed: string, composing: string): void {
+    const client = Typing.client;
+    if (client === undefined) {
+      return;
+    }
+    if (typed.length > 0) {
+      // the preview's text would otherwise stay in the field beside what is typed in its place
+      Typing.voicePreview(client, '');
+      Typing.text(typed);
+    }
+    Typing.voicePreview(client, composing);
+  }
+
+  static voiceCommit(text: string): void {
+    const client = Typing.client;
+    if (client === undefined) {
+      return;
+    }
+    Typing.voicePreview(client, '');
+    if (text.length > 0) {
+      Typing.text(text);
+    }
+  }
+
+  private static voicePreview(client: inputMethodEngine.InputClient, text: string): void {
+    if (text.length === 0) {
+      if (Typing.voicePreviewed) {
+        Typing.voicePreviewed = false;
+        Typing.endPreview(client);
+      }
+      return;
+    }
+    Typing.edit(() => {
+      client.setPreviewTextSync(text, { start: -1, end: -1 });
+      Typing.voicePreviewed = true;
+    });
   }
 
   // the engine and the keyboard on the input method chosen; what was typed goes in as Return commits it

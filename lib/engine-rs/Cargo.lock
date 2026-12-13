@@ -1365,6 +1365,7 @@ dependencies = [
  "napi-build-ohos",
  "napi-derive-ohos",
  "napi-ohos",
+ "serde_json",
  "sha2",
  "tempfile",
  "youmo-backup",
@@ -1379,6 +1380,7 @@ dependencies = [
  "youmo-settings",
  "youmo-themes",
  "youmo-typist",
+ "youmo-voice",
 ]
 
 [[package]]

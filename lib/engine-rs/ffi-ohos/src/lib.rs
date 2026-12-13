@@ -136,3 +136,16 @@ mod touch_door;
 mod trad_simp_door;
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod unicode_door;
+pub mod voice;
+#[cfg(target_env = "ohos")]
+mod voice_models;
+#[cfg(target_env = "ohos")]
+mod voice_napi;
+
+/// A talk's numbers (`voice talk:`, `voice timing:`) and what failed in it, for the log.
+pub(crate) fn voice_log(line: &str) {
+    #[cfg(target_env = "ohos")]
+    ohos::hilog(youmo_typist::typist::Level::Info, "voice", line);
+    #[cfg(not(target_env = "ohos"))]
+    let _ = line;
+}

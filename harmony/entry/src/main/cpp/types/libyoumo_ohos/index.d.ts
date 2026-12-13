@@ -2959,3 +2959,67 @@ export interface WindowLook {
   gripWidthDp: number;
   gripHeightDp: number;
 }
+
+/** The voice pack under the data group's root: engine base or fun, its version, the models' directory. */
+export interface VoicePack {
+  engine: string;
+  version: number;
+  dir: string;
+}
+
+/** The voice pack installed under root, null without one this build takes. */
+export function voicePack(root: string): VoicePack | null;
+
+/** A voice pack imported: its version, or 0 and said why not. */
+export interface VoiceImported {
+  version: number;
+  said: string;
+}
+
+/** The voice pack in fd (the caller's to close once this returns), from offset for length bytes (-1: to its end),
+ *  unpacked under root, free bytes free there, off this thread. */
+export function voiceImport(fd: number, offset: number, length: number, root: string, free: number): Promise<VoiceImported>;
+
+/** The field a talk types into, as the editor says it. */
+export interface VoiceField {
+  search: boolean;
+  uri: boolean;
+  email: boolean;
+  sends: boolean;
+  shortMessage: boolean;
+  multiLine: boolean;
+  package: string;
+}
+
+/** What the keyboard does now: status (the card's line, text), show (the heard text), compose (text typed, then
+ *  composing in the preview), commit, level (the wave, 0 to 1), stopMic, end (text: the notice bar's, empty for none). */
+export interface VoiceTurn {
+  kind: string;
+  text: string;
+  composing: string;
+  level: number;
+}
+
+/** One keyboard's voice input, every call on the engine's thread. */
+export class Voice {
+  /** silero: the HAP's VAD model; notice: turn may have something, on this thread. */
+  constructor(silero: ArrayBuffer, notice: () => void);
+  /** A talk with the pack under root, the microphone the caller's to open; false: no voice pack. composes: the field
+   *  takes a preview. */
+  begin(engine: Engine | null, root: string, field: VoiceField, composes: boolean): boolean;
+  /** The microphone's samples: 16-bit little-endian mono at 16 kHz. */
+  pcm(samples: ArrayBuffer): void;
+  /** mic, mask, outside, hidden, inputEnded or interrupted. */
+  press(press: string): void;
+  noMicrophone(): void;
+  /** away, left or gone. */
+  taken(how: string): void;
+  field(sameField: boolean, password: boolean, ownsComposing: boolean): void;
+  cancel(): void;
+  talking(): boolean;
+  /** The tests' recording (16 kHz mono WAV) in place of the microphone, then the talk stopped as the
+   *  quiet stops it. */
+  clip(path: string): void;
+  /** What to do now, the talk's questions answered by engine meanwhile. */
+  turn(engine: Engine | null): VoiceTurn[];
+}

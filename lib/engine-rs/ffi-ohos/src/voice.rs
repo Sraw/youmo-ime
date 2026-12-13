@@ -1,0 +1,1513 @@
+//! Voice input on HarmonyOS: youmo-voice's [VoiceRun] driven on a thread of its own, its ops done in order and each
+//! model's answer pushed back as the next event, with no voice decision of its own (Android's `VoiceListener` as an
+//! executor). ArkTS's microphone comes in a tenth of a second at a time; what the card and the field are to show goes
+//! out to the keyboard's thread, which also answers the language's questions, the engine being there.
+
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use youmo_engine::voice::homophones::VoiceHomophones;
+use youmo_typist::voice::VoiceWords;
+use youmo_voice::choice::Language;
+use youmo_voice::fun::config::FunConfig;
+use youmo_voice::fun::talk::{FunCall, FunNotice, FunResult};
+use youmo_voice::fun::timing::CalibrationState;
+use youmo_voice::jtext::Text;
+use youmo_voice::polish::{Labels, Tagger, VoicePolishTags, VoicePolishVocab};
+use youmo_voice::run::{
+    Engine, Failure, Hint, Loaded, Message, PolishFailure, RunConfig, Taken, VadAnswer, VadAsk, VoiceEvent, VoiceOp,
+    VoiceRun,
+};
+
+pub const SAMPLE_RATE: usize = 16_000;
+/// The microphone's samples go on to the talk a tenth of a second at a time.
+pub const BLOCK: usize = SAMPLE_RATE / 10;
+const TICK_MS: i64 = 50;
+// as Android's VoiceEngine: an answer late is none, the talk not held up
+const LANGUAGE_MS: u64 = 1000;
+// the models kept after a talk, so the next one soon is instant; the enhanced pack's 700 MB let go sooner
+const KEEP_MS: u64 = 2 * 60 * 1000;
+const FUN_KEEP_MS: u64 = 60 * 1000;
+// the enhanced pack's slowest load seen, with room
+const LOAD_WAIT_MS: u64 = 30_000;
+/// `VoiceTap.QUIET_MS`: a forgotten talk does not listen on for good.
+const QUIET_MS: i64 = 60_000;
+
+/// Milliseconds of one monotonic clock, the talk's and its events' alike.
+pub fn now_ms() -> i64 {
+    static ORIGIN: OnceLock<Instant> = OnceLock::new();
+    ORIGIN.get_or_init(Instant::now).elapsed().as_millis() as i64
+}
+
+/// `VoiceTap.Press`: what the user or the system did while a tapped talk listens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Press {
+    Mic,
+    Mask,
+    /// Off the mask (the bar's other buttons, the candidates): it then acts as usual.
+    Outside,
+    /// [QUIET_MS] with nothing new heard.
+    Quiet,
+    /// The field kept.
+    Hidden,
+    /// Another field, or the keyboard made anew.
+    InputEnded,
+    /// Another app took the sound (a call ringing, an alarm): what comes next is not speech.
+    Interrupted,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TapState {
+    Listening,
+    Stopping,
+    Over,
+}
+
+/// `VoiceTap`: tap to talk, as the presses end it. What each act is to the talk is [VoiceTap::event]'s.
+#[derive(Debug)]
+pub struct VoiceTap {
+    pub state: TapState,
+}
+
+impl Default for VoiceTap {
+    fn default() -> Self {
+        VoiceTap { state: TapState::Listening }
+    }
+}
+
+impl VoiceTap {
+    /// The talk's event for [press] at [now], none for nothing.
+    pub fn event(&mut self, press: Press, now: i64) -> Option<VoiceEvent> {
+        use Press::*;
+        match (self.state, press) {
+            (TapState::Over, _) | (TapState::Stopping, Quiet) => None,
+            // the field's connection about to go: what shows typed now (no direct typing here, as Android's hidden)
+            (_, InputEnded) => {
+                self.state = TapState::Over;
+                Some(VoiceEvent::UserTypeShown { now })
+            }
+            (_, Hidden) => {
+                self.state = TapState::Stopping;
+                Some(VoiceEvent::UserStop { now })
+            }
+            (TapState::Listening, Interrupted) => {
+                self.state = TapState::Stopping;
+                Some(VoiceEvent::Interrupted { now })
+            }
+            (TapState::Listening, Quiet) => {
+                self.state = TapState::Stopping;
+                Some(VoiceEvent::UserStop { now })
+            }
+            (TapState::Listening, Mic | Mask | Outside) => {
+                self.state = TapState::Over;
+                Some(VoiceEvent::UserTypeShown { now })
+            }
+            // stopping already: the tail ends now, what was said still typed
+            (TapState::Stopping, _) => Some(VoiceEvent::Interrupted { now }),
+        }
+    }
+}
+
+/// `VoiceCardStatus`: the card's status line as the talk goes.
+#[derive(Debug, Default)]
+pub struct CardStatus {
+    mic_on: bool,
+    models_in: bool,
+    loading: bool,
+    silent: bool,
+    recognizing: bool,
+    notice: Option<FunNotice>,
+}
+
+impl CardStatus {
+    /// The line for [hint].
+    pub fn line(&mut self, hint: Hint) -> &'static str {
+        match hint {
+            Hint::Loading => self.loading = true,
+            Hint::Loaded => {
+                self.loading = false;
+                self.models_in = true;
+            }
+            Hint::Ready => self.mic_on = true,
+            Hint::Silent => self.silent = true,
+            Hint::Recognizing => {
+                self.loading = false;
+                self.recognizing = true;
+            }
+            Hint::Notice(n) => self.notice = Some(n),
+        }
+        match self.notice {
+            Some(n) => notice(n),
+            None if self.recognizing => "识别中…",
+            None if self.silent && !self.mic_on => "麦克风没有声音",
+            None if self.loading => "加载中…",
+            None if self.mic_on && self.models_in => "正在听…",
+            None => "准备中…",
+        }
+    }
+}
+
+fn notice(n: FunNotice) -> &'static str {
+    match n {
+        FunNotice::Hot => "手机有点热，说完一段出一段",
+        FunNotice::Behind => "识别跟不上，说完会慢一些",
+        FunNotice::Stopped => "识别跟不上太多，已停止收音",
+    }
+}
+
+/// What the notice bar says as a talk ends; none: nothing.
+pub fn said(message: Message) -> &'static str {
+    match message {
+        Message::Nothing => "没有听清",
+        Message::CutShort => "最后几个字可能没识别完",
+        Message::PolishFailed(_) => "语音整理没有生效",
+        Message::NoModel => "语音模型载入失败",
+        Message::NoMicrophone => "无法使用麦克风",
+        Message::RecognitionFailed => "语音识别出错",
+        Message::FunUnavailable => "增强语音不可用：这个安装包载入不了它的运行库",
+    }
+}
+
+/// silero's two instances: the base detector's flag and the cut odds'.
+pub trait Vad: Send {
+    fn windows(&mut self, asks: &[VadAsk]) -> Vec<VadAnswer>;
+    /// For the next talk.
+    fn reset(&mut self);
+}
+
+/// The base recognizer's stream, one a talk.
+pub trait Stream: Send {
+    /// Fed, then decoded while it is ready: each decode's [VoiceEvent::Partial] or [VoiceEvent::Endpoint] in order.
+    fn feed(&mut self, samples: &[f32], said: &mut Vec<VoiceEvent>);
+    /// [padding] zeroes, the input finished and decoded: what the decodes said, then [VoiceEvent::Final].
+    fn finish(&mut self, padding: usize, said: &mut Vec<VoiceEvent>);
+}
+
+pub trait Recognizer: Send {
+    /// A stream listening for [hotwords] and never completing [blocked] (sherpa-onnx's `/`-apart lists).
+    fn stream(&mut self, hotwords: &str, blocked: &str) -> Result<Box<dyn Stream>, String>;
+}
+
+/// Fun-ASR-Nano: its calls one at a time on its own thread, an abort from any.
+pub trait Fun: Send {
+    /// None: aborted. An error fails the talk.
+    fn call(&mut self, call: &FunCall) -> Result<Option<FunResult>, String>;
+    /// The call under way returns soon with none, and every later one till [Fun::reset_abort].
+    fn aborter(&self) -> Arc<dyn Fn() + Send + Sync>;
+    fn reset_abort(&mut self);
+}
+
+/// The polish tagger's model: [ids] of shape [1, n], each output's [counts] floats.
+pub trait TaggerModel: Send {
+    fn run(&mut self, ids: &[i64], counts: [usize; 3]) -> Result<[Vec<f32>; 3], String>;
+}
+
+/// `VoicePolisher`: the tagger model with its vocabulary and labels (`polish-tagger.json`).
+pub struct Polish {
+    model: Box<dyn TaggerModel>,
+    vocab: VoicePolishVocab,
+    pub tags: VoicePolishTags,
+    widths: [usize; 3],
+}
+
+impl Polish {
+    /// [json]: `polish-tagger.json`'s bytes.
+    pub fn new(model: Box<dyn TaggerModel>, json: &[u8]) -> Result<Polish, String> {
+        let v: serde_json::Value = serde_json::from_slice(json).map_err(|e| e.to_string())?;
+        let strings = |k: &str| -> Result<Vec<String>, String> {
+            let a = v.get(k).and_then(|a| a.as_array()).ok_or(format!("no {k}"))?;
+            a.iter().map(|s| s.as_str().map(str::to_string).ok_or(format!("{k} not strings"))).collect()
+        };
+        let id = |k: &str| v.get(k).and_then(|n| n.as_i64()).ok_or(format!("no {k}"));
+        let (ops, afters, nums) = (strings("ops")?, strings("after")?, strings("num")?);
+        // VoicePolishTags::new asserts these: a pack's file is told as a failure, not a panic
+        if ops.first().map(String::as_str) != Some("keep") || ops.get(1).map(String::as_str) != Some("del") {
+            return Err("ops do not start keep, del".into());
+        }
+        if afters.first().map(String::as_str) != Some("") || nums.first().map(String::as_str) != Some("none") {
+            return Err("after or num do not start with nothing".into());
+        }
+        let vocab: Vec<Text> = strings("vocab")?.iter().map(|s| s.encode_utf16().collect()).collect();
+        fn refs(v: &[String]) -> Vec<&str> {
+            v.iter().map(String::as_str).collect()
+        }
+        let tags = std::panic::catch_unwind(|| VoicePolishTags::new(&refs(&ops), &refs(&afters), &refs(&nums)))
+            .map_err(|_| "the labels do not read".to_string())?;
+        Ok(Polish {
+            model,
+            vocab: VoicePolishVocab::new(&vocab, id("cls")?, id("sep")?, id("unk")?),
+            widths: [ops.len(), afters.len(), nums.len()],
+            tags,
+        })
+    }
+}
+
+impl Tagger for Polish {
+    fn labels(&mut self, text: &[u32]) -> Option<Labels> {
+        if text.is_empty() {
+            return Some(Labels { op: Vec::new(), after: Vec::new(), num: Vec::new() });
+        }
+        let n = text.len();
+        let ids = self.vocab.encode(text);
+        // the export leaves [CLS] and [SEP]'s rows out already
+        let counts = self.widths.map(|w| n * w);
+        let [op, after, num] = self.model.run(&ids, counts).ok()?;
+        let best = |l: &[f32], w: usize| VoicePolishVocab::best(l, n, w);
+        Some(Labels {
+            op: best(&op, self.widths[0]),
+            after: best(&after, self.widths[1]),
+            num: best(&num, self.widths[2]),
+        })
+    }
+}
+
+/// The voice pack as installed: its directory, the engine its manifest names, its version.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PackAt {
+    pub dir: String,
+    pub engine: Engine,
+    pub version: i32,
+}
+
+/// A pack's models, read in once and kept a while after the talk.
+pub struct Models {
+    pub pack: PackAt,
+    pub recognizer: Option<Box<dyn Recognizer>>,
+    pub fun: Option<Box<dyn Fun>>,
+    /// None: the polish did not load, voice typed without it.
+    pub polish: Option<Polish>,
+}
+
+/// Reads a pack's models: on a thread of its own, the talk listening meanwhile.
+pub trait Loader: Send + Sync {
+    fn load(&self, pack: &PackAt) -> Result<Models, Failure>;
+    /// silero, made once and kept with the models.
+    fn vad(&self) -> Result<Box<dyn Vad>, String>;
+}
+
+/// The language's questions, asked of the engine on the keyboard's thread.
+pub enum Ask {
+    Boundaries(Vec<Text>),
+    LogProbs(Vec<Text>),
+    /// The homophones as one talk has them, the same [Arc] at each pick.
+    Pick(Arc<VoiceHomophones>, Text, Text, Vec<Text>),
+    Alike(Text),
+    /// Handed over, not answered.
+    Stretches(Vec<Text>),
+}
+
+pub enum Answer {
+    Boundaries(HashMap<Text, Vec<i32>>),
+    LogProbs(Option<Vec<f32>>),
+    Pick(Option<Text>),
+    Alike(Vec<Text>),
+    /// No engine, or a question not to answer.
+    None,
+}
+
+/// What the keyboard's thread is to do, in order.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Turn {
+    /// The card's status line.
+    Status(&'static str),
+    /// The card's text of what was heard.
+    Show(String),
+    /// Typed as said into the field, then what composes after it.
+    Compose {
+        typed: String,
+        composing: String,
+    },
+    Commit(String),
+    /// The wave, from 0 to 1.
+    Level(f32),
+    /// The microphone closes.
+    StopMic,
+    /// The talk is over; [said]: the notice bar's, empty for none.
+    End(&'static str),
+}
+
+enum In {
+    Pcm(Vec<f32>, i64),
+    Press(Press, i64),
+    Event(VoiceEvent),
+    Loaded(Result<Models, Failure>),
+    Fun(u64, Result<Option<FunResult>, String>),
+}
+
+enum Out {
+    Turn(Turn),
+    Ask(u64, Ask),
+    End(Option<Message>),
+}
+
+type Notify = Arc<dyn Fn() + Send + Sync>;
+
+/// What talks leave for the next ones.
+#[derive(Default)]
+struct Kept {
+    vad: Option<Box<dyn Vad>>,
+    // each talk's end: a let-go meant for an earlier one keeps its hands off
+    ended: u64,
+    calibration: HashMap<i32, CalibrationState>,
+    polish_hinted: Vec<PolishFailure>,
+}
+
+/// What a talk starts with besides the pack: the field's and the settings' (`VoiceSession`'s), the user's words.
+pub struct Start {
+    pub pack: PackAt,
+    pub config: RunConfig,
+    pub words: VoiceWords,
+    pub writing: youmo_voice::writing::VoiceWriting,
+}
+
+/// The language over the keyboard's thread: each question waits for its answer, or none past [LANGUAGE_MS].
+struct Asking {
+    out: Sender<Out>,
+    notify: Notify,
+    answers: Receiver<(u64, Answer)>,
+    next: u64,
+    // VoiceRun's homophones as one Arc each, by where they lie: copied once a talk, not at each pick
+    homophones: HashMap<usize, Arc<VoiceHomophones>>,
+}
+
+impl Asking {
+    fn ask(&mut self, ask: Ask) -> Answer {
+        self.next += 1;
+        let id = self.next;
+        if self.out.send(Out::Ask(id, ask)).is_err() {
+            return Answer::None;
+        }
+        (self.notify)();
+        let until = Instant::now() + Duration::from_millis(LANGUAGE_MS);
+        loop {
+            let left = until.saturating_duration_since(Instant::now());
+            match self.answers.recv_timeout(left) {
+                Ok((got, answer)) if got == id => return answer,
+                // a late answer to a question given up on
+                Ok(_) => continue,
+                Err(_) => return Answer::None,
+            }
+        }
+    }
+}
+
+impl Language for Asking {
+    fn boundaries(&mut self, texts: &[Text]) -> HashMap<Text, Vec<i32>> {
+        match self.ask(Ask::Boundaries(texts.to_vec())) {
+            Answer::Boundaries(b) => b,
+            _ => HashMap::new(),
+        }
+    }
+
+    fn log_probs(&mut self, texts: &[Text]) -> Option<Vec<f32>> {
+        match self.ask(Ask::LogProbs(texts.to_vec())) {
+            Answer::LogProbs(l) => l,
+            _ => None,
+        }
+    }
+
+    fn pick(&mut self, homophones: &VoiceHomophones, text: &[u16], before: &[u16], blocked: &[Text]) -> Option<Text> {
+        let at = homophones as *const VoiceHomophones as usize;
+        let h = self.homophones.entry(at).or_insert_with(|| Arc::new(homophones.clone())).clone();
+        match self.ask(Ask::Pick(h, text.to_vec(), before.to_vec(), blocked.to_vec())) {
+            Answer::Pick(p) => p,
+            _ => None,
+        }
+    }
+
+    fn stretches(&mut self, texts: &[Text]) {
+        self.next += 1;
+        if self.out.send(Out::Ask(self.next, Ask::Stretches(texts.to_vec()))).is_ok() {
+            (self.notify)();
+        }
+    }
+
+    fn alike(&mut self, text: &[u16]) -> Vec<Text> {
+        match self.ask(Ask::Alike(text.to_vec())) {
+            Answer::Alike(a) => a,
+            _ => Vec::new(),
+        }
+    }
+}
+
+// a Fun call's abort: the call under way is aborted only if it is the one meant, and one not begun yet is skipped
+#[derive(Default)]
+struct FunGate {
+    running: Option<u64>,
+    aborted: u64,
+}
+
+/// Fun-ASR's thread: its calls one at a time, kept with the models.
+struct FunThread {
+    calls: Sender<(u64, FunCall, Sender<In>)>,
+    gate: Arc<Mutex<FunGate>>,
+    abort: Arc<dyn Fn() + Send + Sync>,
+}
+
+impl FunThread {
+    fn start(mut fun: Box<dyn Fun>) -> std::io::Result<FunThread> {
+        let (calls, called) = mpsc::channel::<(u64, FunCall, Sender<In>)>();
+        let gate = Arc::new(Mutex::new(FunGate::default()));
+        let abort = fun.aborter();
+        let g = gate.clone();
+        std::thread::Builder::new().name("voice-fun".into()).spawn(move || {
+            for (n, call, back) in called {
+                {
+                    let mut g = g.lock().unwrap_or_else(|p| p.into_inner());
+                    if g.aborted >= n {
+                        let _ = back.send(In::Fun(n, Ok(None)));
+                        continue;
+                    }
+                    fun.reset_abort();
+                    g.running = Some(n);
+                }
+                let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| fun.call(&call)))
+                    .unwrap_or_else(|_| Err("a panic".into()));
+                g.lock().unwrap_or_else(|p| p.into_inner()).running = None;
+                let _ = back.send(In::Fun(n, made));
+            }
+        })?;
+        Ok(FunThread { calls, gate, abort })
+    }
+
+    fn abort(&self, n: u64) {
+        let mut g = self.gate.lock().unwrap_or_else(|p| p.into_inner());
+        g.aborted = g.aborted.max(n);
+        if g.running == Some(n) {
+            (self.abort)();
+        }
+    }
+}
+
+// the models as a talk holds them: Fun's on its thread
+struct Held {
+    pack: PackAt,
+    recognizer: Option<Box<dyn Recognizer>>,
+    fun: Option<FunThread>,
+    polish: Option<Polish>,
+}
+
+struct Talk {
+    run: VoiceRun,
+    inbox: Receiver<In>,
+    me: Sender<In>,
+    out: Sender<Out>,
+    notify: Notify,
+    loader: Arc<dyn Loader>,
+    kept: Arc<Mutex<Shelf>>,
+    tap: VoiceTap,
+    status: CardStatus,
+    vad: Option<Box<dyn Vad>>,
+    held: Option<Held>,
+    stream: Option<Box<dyn Stream>>,
+    fun_calls: u64,
+    // the loader's answer still to come
+    loading: bool,
+    words: VoiceWords,
+    writing: Option<youmo_voice::writing::VoiceWriting>,
+    calibration: CalibrationState,
+    last_heard: i64,
+}
+
+/// What is kept between talks: the models with Fun's thread, a while after the last.
+#[derive(Default)]
+struct Shelf {
+    kept: Kept,
+    shelved: Option<Held>,
+}
+
+impl Talk {
+    fn send(&self, turn: Turn) {
+        if self.out.send(Out::Turn(turn)).is_ok() {
+            (self.notify)();
+        }
+    }
+
+    fn run(mut self, first: Result<Held, PackAt>) {
+        match first {
+            Ok(held) => self.loaded(held),
+            Err(pack) => {
+                self.push(VoiceEvent::Loading);
+                let (loader, me) = (self.loader.clone(), self.me.clone());
+                let spawned = std::thread::Builder::new().name("voice-load".into()).spawn(move || {
+                    let _ = me.send(In::Loaded(loader.load(&pack)));
+                });
+                match spawned {
+                    Ok(_) => self.loading = true,
+                    Err(_) => self.push(VoiceEvent::Failed(Failure::NoModel)),
+                }
+            }
+        }
+        let mut tick = now_ms() + TICK_MS;
+        while !self.run.over() {
+            let wait = Duration::from_millis((tick - now_ms()).max(0) as u64);
+            match self.inbox.recv_timeout(wait) {
+                Ok(In::Pcm(samples, now)) => self.push(VoiceEvent::Pcm { samples, now }),
+                Ok(In::Press(press, now)) => {
+                    if let Some(e) = self.tap.event(press, now) {
+                        self.push(e);
+                    }
+                }
+                Ok(In::Event(e)) => self.push(e),
+                Ok(In::Loaded(Ok(models))) => {
+                    self.loading = false;
+                    match held(models) {
+                        Ok(h) => self.loaded(h),
+                        Err(_) => self.push(VoiceEvent::Failed(Failure::NoModel)),
+                    }
+                }
+                Ok(In::Loaded(Err(why))) => {
+                    self.loading = false;
+                    self.push(VoiceEvent::Failed(why));
+                }
+                Ok(In::Fun(n, made)) if n == self.fun_calls => match made {
+                    Ok(result) => self.push(VoiceEvent::FunText { result, paced: false, now: now_ms() }),
+                    Err(_) => self.push(VoiceEvent::Failed(Failure::Recognition)),
+                },
+                Ok(In::Fun(..)) => {}
+                Err(RecvTimeoutError::Timeout) => {}
+                // the keyboard is gone
+                Err(RecvTimeoutError::Disconnected) => self.push(VoiceEvent::UserCancel),
+            }
+            let now = now_ms();
+            if now >= tick {
+                tick = now + TICK_MS;
+                if self.tap.state == TapState::Listening
+                    && now - self.last_heard >= QUIET_MS
+                    && let Some(e) = self.tap.event(Press::Quiet, now)
+                {
+                    self.push(e);
+                }
+                self.push(VoiceEvent::Tick { now });
+            }
+        }
+        // a talk ended while its models load: kept for the next one all the same
+        let until = Instant::now() + Duration::from_millis(LOAD_WAIT_MS);
+        while self.loading {
+            match self.inbox.recv_timeout(until.saturating_duration_since(Instant::now())) {
+                Ok(In::Loaded(models)) => {
+                    self.loading = false;
+                    self.held = models.ok().and_then(|m| held(m).ok());
+                }
+                Ok(_) => {}
+                Err(_) => break,
+            }
+        }
+        self.shelve();
+    }
+
+    fn loaded(&mut self, mut held: Held) {
+        let engine = held.pack.engine;
+        if engine == Engine::Base {
+            let (hot, blocked) = (&self.words.hotwords, self.words.search_blocked());
+            match held.recognizer.as_mut().map(|r| r.stream(hot, &blocked)) {
+                Some(Ok(s)) => self.stream = Some(s),
+                made => {
+                    if let Some(Err(why)) = made {
+                        crate::voice_log(&format!("stream: {why}"));
+                    }
+                    self.held = Some(held);
+                    return self.push(VoiceEvent::Failed(Failure::NoModel));
+                }
+            }
+        }
+        self.held = Some(held);
+        let h = self.held.as_ref().expect("held");
+        let loaded = Loaded {
+            engine,
+            polish: h.polish.as_ref().map(|p| (p.tags.clone(), true)),
+            // Fun-ASR's own marks kept: written CER 13.98 kept against 14.34 with the polish's
+            fun_marks_strip: false,
+            writing: self.writing.take().unwrap_or_else(youmo_voice::writing::VoiceWriting::none),
+            homophones: Arc::new(self.words.homophones.clone()),
+            blocked: self.words.blocked_words(),
+            held: self.words.held.iter().cloned().collect::<HashSet<_>>(),
+            fun: FunConfig::default(),
+            calibration: self.calibration,
+        };
+        self.push(VoiceEvent::Loaded(Box::new(loaded)));
+    }
+
+    // each op in order; a model's answer queued as the next event, after the ops already given
+    fn push(&mut self, event: VoiceEvent) {
+        let mut events = VecDeque::from([event]);
+        while let Some(e) = events.pop_front() {
+            for op in self.run.push(e) {
+                self.op(op, &mut events);
+            }
+        }
+    }
+
+    fn op(&mut self, op: VoiceOp, events: &mut VecDeque<VoiceEvent>) {
+        match op {
+            VoiceOp::RunVad(asks) => {
+                let answers = match self.vad.as_mut() {
+                    Some(v) => v.windows(&asks),
+                    None => {
+                        asks.iter().map(|a| VadAnswer { speech: None, odds: a.odds.as_ref().map(|_| -1.0) }).collect()
+                    }
+                };
+                events.push_back(VoiceEvent::Vad(answers));
+            }
+            VoiceOp::FeedStream(samples) => {
+                let mut said = Vec::new();
+                if let Some(s) = self.stream.as_mut() {
+                    s.feed(&samples, &mut said);
+                }
+                events.extend(said);
+            }
+            VoiceOp::FinishStream { padding } => match self.stream.as_mut() {
+                Some(s) => {
+                    let mut said = Vec::new();
+                    s.finish(padding, &mut said);
+                    events.extend(said);
+                }
+                None => events.push_back(VoiceEvent::Failed(Failure::Recognition)),
+            },
+            VoiceOp::DecodeFun(call) => {
+                self.fun_calls += 1;
+                let sent = self
+                    .held
+                    .as_ref()
+                    .and_then(|h| h.fun.as_ref())
+                    .map(|f| f.calls.send((self.fun_calls, call, self.me.clone())).is_ok());
+                if sent != Some(true) {
+                    events.push_back(VoiceEvent::Failed(Failure::FunUnavailable));
+                }
+            }
+            VoiceOp::AbortFun => {
+                if let Some(f) = self.held.as_ref().and_then(|h| h.fun.as_ref()) {
+                    f.abort(self.fun_calls);
+                }
+            }
+            VoiceOp::RunTagger(text) => {
+                let labels = self.held.as_mut().and_then(|h| h.polish.as_mut()).and_then(|p| p.labels(&text));
+                events.push_back(VoiceEvent::Tagged(labels));
+            }
+            VoiceOp::Show(text) => {
+                self.last_heard = now_ms();
+                self.send(Turn::Show(String::from_utf16_lossy(&text)));
+            }
+            VoiceOp::Compose { typed, composing } => self.send(Turn::Compose {
+                typed: String::from_utf16_lossy(&typed),
+                composing: String::from_utf16_lossy(&composing),
+            }),
+            VoiceOp::Commit(text) => self.send(Turn::Commit(String::from_utf16_lossy(&text))),
+            VoiceOp::Level(l) => self.send(Turn::Level(l)),
+            VoiceOp::Hint(hint) => {
+                let line = self.status.line(hint);
+                self.send(Turn::Status(line));
+            }
+            VoiceOp::StopMic => self.send(Turn::StopMic),
+            VoiceOp::Stop(message) => {
+                self.tap.state = TapState::Over;
+                if self.out.send(Out::End(message)).is_ok() {
+                    (self.notify)();
+                }
+            }
+            VoiceOp::Log(line) => crate::voice_log(&line),
+        }
+    }
+
+    // the models, silero and what the talk learnt kept for the next talk; let go a while after if none comes
+    fn shelve(mut self) {
+        let calibration = self.run.calibration_after();
+        let mut shelf = self.kept.lock().unwrap_or_else(|p| p.into_inner());
+        if let (Some(c), Some(h)) = (calibration, self.held.as_ref()) {
+            shelf.kept.calibration.insert(h.pack.version, c);
+        }
+        if let Some(mut v) = self.vad.take() {
+            v.reset();
+            shelf.kept.vad = Some(v);
+        }
+        let Some(held) = self.held.take() else { return };
+        let keep = if held.pack.engine == Engine::Fun { FUN_KEEP_MS } else { KEEP_MS };
+        shelf.shelved = Some(held);
+        shelf.kept.ended += 1;
+        let ended = shelf.kept.ended;
+        drop(shelf);
+        let kept = self.kept.clone();
+        let _ = std::thread::Builder::new().name("voice-let-go".into()).spawn(move || {
+            std::thread::sleep(Duration::from_millis(keep));
+            let gone = {
+                let mut shelf = kept.lock().unwrap_or_else(|p| p.into_inner());
+                if shelf.kept.ended == ended { shelf.shelved.take() } else { None }
+            };
+            // dropped here, not under the lock: onnxruntime's and Fun-ASR's teardown takes a while
+            drop(gone);
+        });
+    }
+}
+
+fn held(models: Models) -> std::io::Result<Held> {
+    let fun = models.fun.map(FunThread::start).transpose()?;
+    Ok(Held { pack: models.pack, recognizer: models.recognizer, fun, polish: models.polish })
+}
+
+/// One keyboard's voice input: a talk at a time, its models kept between talks. Every call on the keyboard's thread,
+/// none of them waiting on a talk.
+pub struct Voice {
+    loader: Arc<dyn Loader>,
+    notify: Notify,
+    shelf: Arc<Mutex<Shelf>>,
+    talk: Option<TalkDoor>,
+}
+
+impl Drop for Voice {
+    // the talk's thread would otherwise listen on for nobody till the quiet ends it
+    fn drop(&mut self) {
+        self.cancel();
+    }
+}
+
+struct TalkDoor {
+    to: Sender<In>,
+    from: Receiver<Out>,
+    answers: Sender<(u64, Answer)>,
+    pcm: Vec<f32>,
+    over: bool,
+}
+
+impl Voice {
+    /// [notify]: [Voice::turn] may have something; called from the talk's thread.
+    pub fn new(loader: Arc<dyn Loader>, notify: Notify) -> Self {
+        Voice { loader, notify, shelf: Arc::default(), talk: None }
+    }
+
+    /// A talk is on.
+    pub fn talking(&self) -> bool {
+        self.talk.as_ref().is_some_and(|t| !t.over)
+    }
+
+    /// The polish failures told already in this process: each said once.
+    fn polish_hinted(&self) -> Vec<PolishFailure> {
+        self.shelf.lock().unwrap_or_else(|p| p.into_inner()).kept.polish_hinted.clone()
+    }
+
+    /// A talk begins: the microphone is ArkTS's to open, its samples to [Voice::pcm]. One on still is dropped.
+    pub fn begin(&mut self, mut start: Start) -> std::io::Result<()> {
+        self.cancel();
+        let (to, inbox) = mpsc::channel();
+        let (out, from) = mpsc::channel();
+        let (answers, answered) = mpsc::channel();
+        let (vad, first, calibration) = {
+            let mut shelf = self.shelf.lock().unwrap_or_else(|p| p.into_inner());
+            let vad = shelf.kept.vad.take();
+            // a pack imported since: its own models, the old ones let go
+            if shelf.shelved.as_ref().is_some_and(|h| h.pack != start.pack) {
+                shelf.shelved = None;
+            }
+            // taken: a let-go under way leaves them alone
+            shelf.kept.ended += 1;
+            let first = shelf.shelved.take().ok_or_else(|| start.pack.clone());
+            let c = shelf.kept.calibration.get(&start.pack.version).copied().unwrap_or(CalibrationState::GUESS);
+            (vad, first, c)
+        };
+        start.config.polish_hinted = self.polish_hinted();
+        let language = Asking {
+            out: out.clone(),
+            notify: self.notify.clone(),
+            answers: answered,
+            next: 0,
+            homophones: HashMap::new(),
+        };
+        let (loader, notify, kept, me) = (self.loader.clone(), self.notify.clone(), self.shelf.clone(), to.clone());
+        std::thread::Builder::new().name("voice".into()).spawn(move || {
+            let vad = vad.or_else(|| loader.vad().inspect_err(|e| crate::voice_log(&format!("silero: {e}"))).ok());
+            let talk = Talk {
+                run: VoiceRun::new(start.config, Box::new(language)),
+                inbox,
+                me,
+                out,
+                notify,
+                loader,
+                kept,
+                tap: VoiceTap::default(),
+                status: CardStatus::default(),
+                vad,
+                held: None,
+                stream: None,
+                fun_calls: 0,
+                loading: false,
+                words: start.words,
+                writing: Some(start.writing),
+                calibration,
+                last_heard: now_ms(),
+            };
+            talk.run(first);
+        })?;
+        self.talk = Some(TalkDoor { to, from, answers, pcm: Vec::new(), over: false });
+        Ok(())
+    }
+
+    fn send(&self, msg: In) {
+        if let Some(t) = &self.talk {
+            let _ = t.to.send(msg);
+        }
+    }
+
+    /// The microphone's 16-bit samples as read.
+    pub fn pcm(&mut self, samples: &[i16]) {
+        let Some(t) = self.talk.as_mut() else { return };
+        t.pcm.extend(samples.iter().map(|&s| f32::from(s) / 32768.0));
+        while t.pcm.len() >= BLOCK {
+            let block: Vec<f32> = t.pcm.drain(..BLOCK).collect();
+            let _ = t.to.send(In::Pcm(block, now_ms()));
+        }
+    }
+
+    /// A recording in place of the microphone, for the tests on an emulator: fed at the microphone's pace, then a
+    /// second of silence and the talk stopped as the quiet stops it (a tap would type only what shows by then, the
+    /// recording's last words maybe not yet).
+    pub fn clip(&self, samples: Vec<i16>) -> std::io::Result<()> {
+        let Some(t) = &self.talk else { return Ok(()) };
+        let to = t.to.clone();
+        std::thread::Builder::new().name("voice-clip".into()).spawn(move || {
+            let silence = std::iter::repeat_n(0, SAMPLE_RATE);
+            let all: Vec<f32> = samples.into_iter().chain(silence).map(|s| f32::from(s) / 32768.0).collect();
+            let start = Instant::now();
+            for (n, block) in all.chunks(BLOCK).enumerate() {
+                let due = start + Duration::from_millis(100 * n as u64);
+                std::thread::sleep(due.saturating_duration_since(Instant::now()));
+                if to.send(In::Pcm(block.to_vec(), now_ms())).is_err() {
+                    return;
+                }
+            }
+            let _ = to.send(In::Press(Press::Quiet, now_ms()));
+            // the tail is heard out of what the microphone goes on reading
+            let quiet = vec![0.0; BLOCK];
+            for _ in 0..30 {
+                std::thread::sleep(Duration::from_millis(100));
+                if to.send(In::Pcm(quiet.clone(), now_ms())).is_err() {
+                    return;
+                }
+            }
+        })?;
+        Ok(())
+    }
+
+    pub fn press(&self, press: Press) {
+        self.send(In::Press(press, now_ms()));
+    }
+
+    /// The microphone could not be opened or read.
+    pub fn failed(&self, why: Failure) {
+        self.send(In::Event(VoiceEvent::Failed(why)));
+    }
+
+    pub fn field(&self, same_field: bool, password: bool, owns_composing: bool) {
+        self.send(In::Event(VoiceEvent::FieldInfo { same_field, password, owns_composing }));
+    }
+
+    pub fn taken(&self, how: Taken) {
+        self.send(In::Event(VoiceEvent::Taken(how)));
+    }
+
+    /// Slid away, the keyboard gone: nothing typed.
+    pub fn cancel(&mut self) {
+        if let Some(t) = self.talk.take() {
+            let _ = t.to.send(In::Event(VoiceEvent::UserCancel));
+        }
+    }
+
+    /// What to do now, the language's questions answered by [answer] meanwhile.
+    pub fn turn(&mut self, answer: &mut dyn FnMut(&Ask) -> Answer) -> Vec<Turn> {
+        let Some(t) = self.talk.as_mut() else { return Vec::new() };
+        let mut turns = Vec::new();
+        while let Ok(out) = t.from.try_recv() {
+            match out {
+                Out::Turn(turn) => turns.push(turn),
+                Out::End(message) => {
+                    t.over = true;
+                    if let Some(Message::PolishFailed(why)) = message {
+                        self.shelf.lock().unwrap_or_else(|p| p.into_inner()).kept.polish_hinted.push(why);
+                    }
+                    turns.push(Turn::End(message.map(said).unwrap_or("")));
+                }
+                Out::Ask(id, ask) => {
+                    let a = answer(&ask);
+                    if !matches!(ask, Ask::Stretches(_)) {
+                        let _ = t.answers.send((id, a));
+                    }
+                }
+            }
+        }
+        if t.over {
+            self.talk = None;
+        }
+        turns
+    }
+}
+
+/// A voice pack in the data group: youmo-pack's shelf, under [root], its files unpacked for the models to read.
+pub mod pack {
+    use super::PackAt;
+    use std::fs::File;
+    use std::io::{Read, Seek, SeekFrom};
+    use std::path::{Path, PathBuf};
+    use youmo_pack::manifest::PackKind;
+    use youmo_pack::shelf::{Checker, ImportResult, Ports, Reason, Shelf};
+    use youmo_voice::run::Engine;
+
+    // room past the files for the file system
+    const MARGIN: u64 = 16 << 20;
+
+    struct Given(u64);
+
+    impl Ports for Given {
+        fn now_ms(&self) -> i64 {
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64)
+        }
+
+        fn free_space(&self, _dir: &Path) -> u64 {
+            self.0
+        }
+
+        fn refusal(&self, _engine: &str) -> Option<Reason> {
+            None
+        }
+    }
+
+    fn shelf(checker: Checker, root: &Path, free: u64) -> Shelf {
+        let s = Shelf::new(root.to_path_buf(), checker, MARGIN, Box::new(Given(free)));
+        s.load(false);
+        s
+    }
+
+    /// The installed voice pack; none without one this build takes.
+    pub fn installed(checker: Checker, root: &Path) -> Option<PackAt> {
+        let s = shelf(checker, root, 0);
+        let m = s
+            .installed(PackKind::Voice)
+            .filter(|_| matches!(s.status(PackKind::Voice), youmo_pack::shelf::Status::Ready(_)))?;
+        let dir: PathBuf = s.dir(PackKind::Voice)?.join("voice");
+        let engine = if m.engine == youmo_pack::built::FUN { Engine::Fun } else { Engine::Base };
+        Some(PackAt { dir: dir.to_string_lossy().into_owned(), engine, version: m.version })
+    }
+
+    /// The pack in [file] from [offset] for [length] bytes (a HAP's rawfile lies inside the HAP) put on the shelf at
+    /// [root], [free] bytes free there: its version, or what is told why not.
+    pub fn import(
+        checker: fn() -> Checker,
+        mut file: File,
+        offset: u64,
+        length: u64,
+        root: &Path,
+        free: u64,
+    ) -> Result<i32, String> {
+        let told = checker();
+        file.seek(SeekFrom::Start(offset)).map_err(|e| e.to_string())?;
+        let kind = told.begin_file(file.try_clone().map_err(|e| e.to_string())?).map(|c| c.manifest().kind);
+        match kind {
+            Ok(PackKind::Voice) => {}
+            Ok(PackKind::Text) => return Err("这是文字包，不是语音包".into()),
+            Err(r) => return Err(crate::packs::refused(&told, r)),
+        }
+        file.seek(SeekFrom::Start(offset)).map_err(|e| e.to_string())?;
+        match shelf(checker(), root, free).import(file.take(length), &mut |_, _| {}) {
+            ImportResult::Imported { manifest, .. } | ImportResult::AlreadyThere(manifest) => Ok(manifest.version),
+            ImportResult::Refused(r) => Err(crate::packs::refused(&told, r)),
+        }
+    }
+}
+
+/// The 16-bit mono samples of a WAV file's data chunk; its rate must be [SAMPLE_RATE].
+pub fn wav(bytes: &[u8]) -> Result<Vec<i16>, String> {
+    if bytes.len() < 12 || &bytes[..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
+        return Err("not a WAV file".into());
+    }
+    let (mut at, mut format) = (12, None);
+    while at + 8 <= bytes.len() {
+        let id = &bytes[at..at + 4];
+        let len = u32::from_le_bytes([bytes[at + 4], bytes[at + 5], bytes[at + 6], bytes[at + 7]]) as usize;
+        let body = &bytes[at + 8..(at + 8 + len).min(bytes.len())];
+        if id == b"fmt " && body.len() >= 16 {
+            let u16_at = |i: usize| u16::from_le_bytes([body[i], body[i + 1]]);
+            let rate = u32::from_le_bytes([body[4], body[5], body[6], body[7]]);
+            format = Some((u16_at(0), u16_at(2), rate, u16_at(14)));
+        } else if id == b"data" {
+            return match format {
+                Some((1, 1, rate, 16)) if rate as usize == SAMPLE_RATE => {
+                    Ok(body.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect())
+                }
+                f => Err(format!("not 16 kHz mono 16-bit PCM: {f:?}")),
+            };
+        }
+        // chunks are padded to an even length
+        at += 8 + len + (len & 1);
+    }
+    Err("no data chunk".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use youmo_voice::choice::Heard;
+    use youmo_voice::end::{Field, Mode};
+    use youmo_voice::segments::SegmentResult;
+
+    fn t(s: &str) -> Text {
+        s.encode_utf16().collect()
+    }
+
+    fn pack(engine: Engine) -> PackAt {
+        PackAt { dir: "/pack".into(), engine, version: 4 }
+    }
+
+    // speech where the window is not silent
+    struct LoudVad;
+
+    impl Vad for LoudVad {
+        fn windows(&mut self, asks: &[VadAsk]) -> Vec<VadAnswer> {
+            asks.iter()
+                .map(|a| {
+                    let loud = a.for_silero.iter().any(|s| s.abs() > 0.01);
+                    VadAnswer { speech: Some(loud), odds: a.odds.as_ref().map(|_| if loud { 0.9 } else { 0.05 }) }
+                })
+                .collect()
+        }
+
+        fn reset(&mut self) {}
+    }
+
+    struct FakeStream {
+        fed: usize,
+        says: Text,
+    }
+
+    impl Stream for FakeStream {
+        fn feed(&mut self, samples: &[f32], said: &mut Vec<VoiceEvent>) {
+            self.fed += samples.len();
+            if self.fed >= SAMPLE_RATE / 2 {
+                said.push(VoiceEvent::Partial(self.says.clone()));
+            }
+        }
+
+        fn finish(&mut self, _padding: usize, said: &mut Vec<VoiceEvent>) {
+            let text = if self.fed > 0 { self.says.clone() } else { Text::new() };
+            let heard = Heard { nbest: vec![text.clone()], scores: vec![0.0], text: text.clone() };
+            said.push(VoiceEvent::Final { result: SegmentResult { text, first_time: Some(0.1) }, heard });
+        }
+    }
+
+    struct FakeRecognizer {
+        lists: Arc<Mutex<Vec<(String, String)>>>,
+    }
+
+    impl Recognizer for FakeRecognizer {
+        fn stream(&mut self, hotwords: &str, blocked: &str) -> Result<Box<dyn Stream>, String> {
+            self.lists.lock().unwrap().push((hotwords.into(), blocked.into()));
+            Ok(Box::new(FakeStream { fed: 0, says: t("你好世界") }))
+        }
+    }
+
+    // each call slow, so an abort has one to cut short
+    struct FakeFun {
+        aborted: Arc<AtomicBool>,
+        calls: Arc<AtomicUsize>,
+    }
+
+    impl Fun for FakeFun {
+        fn call(&mut self, _call: &FunCall) -> Result<Option<FunResult>, String> {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            for _ in 0..20 {
+                if self.aborted.load(Ordering::SeqCst) {
+                    return Ok(None);
+                }
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            Ok(Some(FunResult { text: t("你好世界"), ms: 20, hit_cap: false }))
+        }
+
+        fn aborter(&self) -> Arc<dyn Fn() + Send + Sync> {
+            let a = self.aborted.clone();
+            Arc::new(move || a.store(true, Ordering::SeqCst))
+        }
+
+        fn reset_abort(&mut self) {
+            self.aborted.store(false, Ordering::SeqCst);
+        }
+    }
+
+    #[derive(Default)]
+    struct FakeLoader {
+        fail: bool,
+        loads: AtomicUsize,
+        lists: Arc<Mutex<Vec<(String, String)>>>,
+        fun_calls: Arc<AtomicUsize>,
+    }
+
+    impl Loader for FakeLoader {
+        fn load(&self, pack: &PackAt) -> Result<Models, Failure> {
+            self.loads.fetch_add(1, Ordering::SeqCst);
+            if self.fail {
+                return Err(Failure::NoModel);
+            }
+            let base = pack.engine == Engine::Base;
+            Ok(Models {
+                pack: pack.clone(),
+                recognizer: base.then(|| Box::new(FakeRecognizer { lists: self.lists.clone() }) as Box<dyn Recognizer>),
+                fun: (!base).then(|| {
+                    Box::new(FakeFun { aborted: Arc::default(), calls: self.fun_calls.clone() }) as Box<dyn Fun>
+                }),
+                polish: None,
+            })
+        }
+
+        fn vad(&self) -> Result<Box<dyn Vad>, String> {
+            Ok(Box::new(LoudVad))
+        }
+    }
+
+    fn start(engine: Engine) -> Start {
+        let config = RunConfig {
+            as_it_goes: false,
+            composes: true,
+            end_mark: Mode::Auto,
+            field: Field::Chat,
+            polish_hinted: Vec::new(),
+        };
+        Start {
+            pack: pack(engine),
+            config,
+            words: VoiceWords::none(),
+            writing: youmo_voice::writing::VoiceWriting::none(),
+        }
+    }
+
+    fn voice(loader: Arc<FakeLoader>) -> Voice {
+        Voice::new(loader, Arc::new(|| {}))
+    }
+
+    fn tone(loud: bool) -> Vec<i16> {
+        (0..BLOCK).map(|i| if loud { (3000.0 * ((i as f32) * 0.3).sin()) as i16 } else { 0 }).collect()
+    }
+
+    // the keyboard's thread: turns taken till the talk ends, the language answering none
+    fn till_end(v: &mut Voice, answer: &mut dyn FnMut(&Ask) -> Answer) -> Vec<Turn> {
+        let mut all = Vec::new();
+        let until = Instant::now() + Duration::from_secs(10);
+        while Instant::now() < until {
+            all.extend(v.turn(answer));
+            if all.iter().any(|t| matches!(t, Turn::End(_))) {
+                return all;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        panic!("never ended: {all:?}");
+    }
+
+    fn talk(v: &mut Voice, blocks: usize, loud: bool) {
+        for _ in 0..blocks {
+            v.pcm(&tone(loud));
+        }
+    }
+
+    fn committed(turns: &[Turn]) -> Vec<String> {
+        turns.iter().filter_map(|t| if let Turn::Commit(s) = t { Some(s.clone()) } else { None }).collect()
+    }
+
+    fn none(_: &Ask) -> Answer {
+        Answer::None
+    }
+
+    #[test]
+    fn a_base_talk_shows_what_it_hears_and_types_it_on_the_mic_tapped() {
+        let loader = Arc::new(FakeLoader::default());
+        let mut v = voice(loader.clone());
+        let mut s = start(Engine::Base);
+        s.words.hotwords = "你 好".into();
+        s.words.blocked = "坏 词".into();
+        v.begin(s).unwrap();
+        talk(&mut v, 20, true);
+        std::thread::sleep(Duration::from_millis(200));
+        let early = v.turn(&mut none);
+        assert!(early.contains(&Turn::Show("你好世界".into())), "{early:?}");
+        assert!(early.contains(&Turn::Status("正在听…")), "{early:?}");
+        v.press(Press::Mic);
+        let turns = till_end(&mut v, &mut none);
+        assert_eq!(vec!["你好世界".to_string()], committed(&turns));
+        assert!(turns.contains(&Turn::StopMic));
+        assert!(!v.talking());
+        assert_eq!(vec![("你 好".to_string(), "坏 词".to_string())], *loader.lists.lock().unwrap());
+    }
+
+    #[test]
+    fn the_next_talk_takes_the_kept_models() {
+        let loader = Arc::new(FakeLoader::default());
+        let mut v = voice(loader.clone());
+        for _ in 0..2 {
+            v.begin(start(Engine::Base)).unwrap();
+            talk(&mut v, 10, true);
+            v.press(Press::Mic);
+            assert_eq!(1, committed(&till_end(&mut v, &mut none)).len());
+            // the talk's thread shelves them as it ends
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert_eq!(1, loader.loads.load(Ordering::SeqCst));
+        // another pack's version reads its own
+        let mut s = start(Engine::Base);
+        s.pack.version = 5;
+        v.begin(s).unwrap();
+        v.press(Press::Mic);
+        till_end(&mut v, &mut none);
+        assert_eq!(2, loader.loads.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn a_recording_in_place_of_the_microphone_is_typed_whole() {
+        let mut v = voice(Arc::new(FakeLoader::default()));
+        v.begin(start(Engine::Base)).unwrap();
+        let tone: Vec<i16> = (0..5).flat_map(|_| tone(true)).collect();
+        v.clip(tone).unwrap();
+        let turns = till_end(&mut v, &mut none);
+        assert_eq!(vec!["你好世界".to_string()], committed(&turns));
+    }
+
+    #[test]
+    fn nothing_said_types_nothing_and_says_so() {
+        let mut v = voice(Arc::new(FakeLoader::default()));
+        v.begin(start(Engine::Base)).unwrap();
+        talk(&mut v, 5, false);
+        v.press(Press::Mic);
+        let turns = till_end(&mut v, &mut none);
+        assert!(committed(&turns).is_empty());
+        assert_eq!(Some(&Turn::End("没有听清")), turns.last());
+    }
+
+    #[test]
+    fn models_failing_to_load_say_so() {
+        let loader = Arc::new(FakeLoader { fail: true, ..FakeLoader::default() });
+        let mut v = voice(loader);
+        v.begin(start(Engine::Base)).unwrap();
+        let turns = till_end(&mut v, &mut none);
+        assert_eq!(Some(&Turn::End("语音模型载入失败")), turns.last());
+    }
+
+    #[test]
+    fn an_interruption_ends_the_talk_typing_what_was_heard() {
+        let mut v = voice(Arc::new(FakeLoader::default()));
+        v.begin(start(Engine::Base)).unwrap();
+        talk(&mut v, 10, true);
+        v.press(Press::Interrupted);
+        let turns = till_end(&mut v, &mut none);
+        assert_eq!(vec!["你好世界".to_string()], committed(&turns));
+    }
+
+    #[test]
+    fn a_cancel_types_nothing() {
+        let loader = Arc::new(FakeLoader::default());
+        let mut v = voice(loader.clone());
+        v.begin(start(Engine::Base)).unwrap();
+        talk(&mut v, 10, true);
+        v.cancel();
+        assert!(!v.talking());
+        assert!(v.turn(&mut none).is_empty());
+        // the models still kept for the next talk
+        std::thread::sleep(Duration::from_millis(100));
+        v.begin(start(Engine::Base)).unwrap();
+        v.press(Press::Mic);
+        till_end(&mut v, &mut none);
+        assert_eq!(1, loader.loads.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn the_enhanced_voice_decodes_on_its_thread_and_types_its_text() {
+        let loader = Arc::new(FakeLoader::default());
+        let mut v = voice(loader.clone());
+        v.begin(start(Engine::Fun)).unwrap();
+        // at the microphone's pace: Fun ticks on what it has heard so far
+        for _ in 0..30 {
+            v.pcm(&tone(true));
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        talk(&mut v, 10, false);
+        v.press(Press::Mic);
+        let turns = till_end(&mut v, &mut none);
+        assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{turns:?}");
+        assert!(loader.fun_calls.load(Ordering::SeqCst) >= 1);
+    }
+
+    #[test]
+    fn a_fun_abort_cuts_only_the_call_meant_and_skips_one_not_begun() {
+        let aborted = Arc::new(AtomicBool::new(false));
+        let calls = Arc::new(AtomicUsize::new(0));
+        let f = FunThread::start(Box::new(FakeFun { aborted: aborted.clone(), calls: calls.clone() })).unwrap();
+        let (back, got) = mpsc::channel();
+        let call = || FunCall {
+            kind: youmo_voice::fun::talk::FunCallKind::Whole,
+            samples: Vec::new(),
+            draft: None,
+            banned: Vec::new(),
+            hotwords: Vec::new(),
+            part_end_first: false,
+            pace: youmo_voice::fun::talk::FunPace::Fast,
+            target_ms: 0,
+        };
+        f.abort(1);
+        f.calls.send((1, call(), back.clone())).unwrap();
+        f.calls.send((2, call(), back.clone())).unwrap();
+        let first = got.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(matches!(first, In::Fun(1, Ok(None))));
+        let second = got.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(matches!(second, In::Fun(2, Ok(Some(_)))));
+        // the skipped one never reached the model
+        assert_eq!(1, calls.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn a_language_answer_late_is_none_and_one_on_time_is_used() {
+        let (out, from) = mpsc::channel();
+        let (answers, answered) = mpsc::channel();
+        let mut asking =
+            Asking { out, notify: Arc::new(|| {}), answers: answered, next: 0, homophones: HashMap::new() };
+        let on_time = std::thread::spawn(move || {
+            let Ok(Out::Ask(id, Ask::LogProbs(_))) = from.recv() else { panic!() };
+            answers.send((id, Answer::LogProbs(Some(vec![-1.0])))).unwrap();
+            let Ok(Out::Ask(_, Ask::LogProbs(_))) = from.recv() else { panic!() };
+            // never answered: the keyboard's thread busy
+            std::thread::sleep(Duration::from_millis(1500));
+        });
+        assert_eq!(Some(vec![-1.0]), asking.log_probs(&[t("你好")]));
+        let asked = Instant::now();
+        assert_eq!(None, asking.log_probs(&[t("你好")]));
+        assert!(asked.elapsed() >= Duration::from_millis(LANGUAGE_MS));
+        on_time.join().unwrap();
+    }
+
+    #[test]
+    fn the_tap_ends_a_talk_as_android_does() {
+        let mut tap = VoiceTap::default();
+        assert!(matches!(tap.event(Press::Interrupted, 1), Some(VoiceEvent::Interrupted { .. })));
+        assert_eq!(TapState::Stopping, tap.state);
+        assert!(tap.event(Press::Quiet, 2).is_none());
+        assert!(matches!(tap.event(Press::Mic, 3), Some(VoiceEvent::Interrupted { .. })));
+        let mut tap = VoiceTap::default();
+        assert!(matches!(tap.event(Press::Hidden, 1), Some(VoiceEvent::UserStop { .. })));
+        assert!(matches!(tap.event(Press::InputEnded, 2), Some(VoiceEvent::UserTypeShown { .. })));
+        assert!(tap.event(Press::Mic, 3).is_none());
+    }
+
+    #[test]
+    fn the_status_line_follows_the_hints() {
+        let mut s = CardStatus::default();
+        assert_eq!("加载中…", s.line(Hint::Loading));
+        assert_eq!("麦克风没有声音", s.line(Hint::Silent));
+        assert_eq!("加载中…", s.line(Hint::Ready));
+        assert_eq!("正在听…", s.line(Hint::Loaded));
+        assert_eq!("识别中…", s.line(Hint::Recognizing));
+        assert_eq!("手机有点热，说完一段出一段", s.line(Hint::Notice(FunNotice::Hot)));
+    }
+
+    struct FakeTagger;
+
+    impl TaggerModel for FakeTagger {
+        fn run(&mut self, ids: &[i64], counts: [usize; 3]) -> Result<[Vec<f32>; 3], String> {
+            // the text's ids without [CLS] and [SEP]: rows of keep, then a comma after the last
+            let n = ids.len() - 2;
+            let mut after = vec![0.0; counts[1]];
+            after[(n - 1) * (counts[1] / n) + 1] = 1.0;
+            Ok([vec![0.0; counts[0]], after, vec![0.0; counts[2]]])
+        }
+    }
+
+    #[test]
+    fn the_polish_reads_its_json_and_labels_by_the_model() {
+        let json = r#"{"vocab":["[PAD]","[UNK]","[CLS]","[SEP]","你","好"],"cls":2,"sep":3,"unk":1,
+            "ops":["keep","del"],"after":["","，"],"num":["none"]}"#;
+        let mut p = Polish::new(Box::new(FakeTagger), json.as_bytes()).unwrap();
+        let labels = p.labels(&['你' as u32, '好' as u32]).unwrap();
+        assert_eq!(vec![0, 0], labels.op);
+        assert_eq!(vec![0, 1], labels.after);
+        assert!(
+            Polish::new(
+                Box::new(FakeTagger),
+                br#"{"vocab":[],"cls":0,"sep":0,"unk":0,"ops":["del"],"after":[""],"num":["none"]}"#
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn a_wav_reads_as_16_khz_mono_and_others_are_refused() {
+        fn wav_of(rate: u32, channels: u16, data: &[i16]) -> Vec<u8> {
+            let mut b = b"RIFF\0\0\0\0WAVE".to_vec();
+            b.extend(b"LIST\x03\0\0\0abc\0");
+            b.extend(b"fmt \x10\0\0\0");
+            b.extend(1u16.to_le_bytes());
+            b.extend(channels.to_le_bytes());
+            b.extend(rate.to_le_bytes());
+            b.extend((rate * 2).to_le_bytes());
+            b.extend(2u16.to_le_bytes());
+            b.extend(16u16.to_le_bytes());
+            b.extend(b"data");
+            b.extend((data.len() as u32 * 2).to_le_bytes());
+            data.iter().for_each(|s| b.extend(s.to_le_bytes()));
+            b
+        }
+        assert_eq!(Ok(vec![1, -2, 300]), wav(&wav_of(16_000, 1, &[1, -2, 300])));
+        assert!(wav(&wav_of(44_100, 1, &[1])).is_err());
+        assert!(wav(&wav_of(16_000, 2, &[1, 1])).is_err());
+        assert!(wav(b"not a wav at all").is_err());
+    }
+
+    fn test_checker() -> youmo_pack::shelf::Checker {
+        use ed25519_dalek::SigningKey;
+        let key = SigningKey::from_bytes(&youmo_pack::testing::test_seed()).verifying_key().to_bytes();
+        youmo_pack::shelf::Checker::new(vec![key], youmo_pack::built::requirements()).unwrap()
+    }
+
+    fn signed(kind: &str, engine: &str, version: i32, format: i32) -> Vec<u8> {
+        use ed25519_dalek::{Signer, SigningKey};
+        use sha2::{Digest, Sha256};
+        let name = if kind == "text" { "engine/pinyin.data" } else { "voice/tokens.txt" };
+        let data = b"<blk> 0\n".as_slice();
+        let manifest = format!(
+            r#"{{"pack":"{kind}","engine":"{engine}","version":{version},"format":{format},"key":"test","files":[{{"path":"{name}","size":{},"sha256":"{}"}}]}}"#,
+            data.len(),
+            youmo_pack::manifest::hex(&Sha256::digest(data))
+        );
+        let sig = SigningKey::from_bytes(&youmo_pack::testing::test_seed()).sign(manifest.as_bytes()).to_bytes();
+        youmo_pack::testing::stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), (name, data)])
+    }
+
+    #[test]
+    fn a_voice_pack_is_unpacked_onto_the_shelf_and_found_there() {
+        use youmo_pack::built::*;
+        let root = youmo_pack::testing::scratch("ohos-voice-pack");
+        assert_eq!(None, pack::installed(test_checker(), &root));
+        let at = root.join("picked");
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
+        assert_eq!(
+            Ok(VOICE_MIN_VERSION),
+            pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30)
+        );
+        let found = pack::installed(test_checker(), &root).unwrap();
+        assert_eq!((Engine::Base, VOICE_MIN_VERSION), (found.engine, found.version));
+        assert!(Path::new(&found.dir).join("tokens.txt").exists(), "{}", found.dir);
+        // inside another file, as a HAP's rawfile
+        let packed = signed("voice", "xasr", VOICE_MIN_VERSION + 1, VOICE_FORMAT);
+        let inside: Vec<u8> = b"hap".iter().copied().chain(packed.iter().copied()).chain(*b"more").collect();
+        std::fs::write(&at, &inside).unwrap();
+        let file = std::fs::File::open(&at).unwrap();
+        assert_eq!(Ok(VOICE_MIN_VERSION + 1), pack::import(test_checker, file, 3, packed.len() as u64, &root, 1 << 30));
+        // the enhanced one in its place
+        std::fs::write(&at, signed("voice", FUN, VOICE_FUN_MIN_VERSION, VOICE_FUN_FORMAT)).unwrap();
+        pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        assert_eq!(Engine::Fun, pack::installed(test_checker(), &root).unwrap().engine);
+        std::fs::write(&at, signed("text", "text", TEXT_MIN_VERSION, TEXT_FORMAT)).unwrap();
+        assert_eq!(
+            Err("这是文字包，不是语音包".into()),
+            pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30)
+        );
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
+        assert_eq!(
+            Err("空间不够".into()),
+            pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10)
+        );
+    }
+}

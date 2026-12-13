@@ -1,6 +1,6 @@
 // The settings a test build has, under Android's names and defaults (docs/settings.md); the keyboard reads them at
 // the next field it opens on.
-import { common } from '@kit.AbilityKit';
+import { abilityAccessCtrl, common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { ALWAYS_HANDLE, FLOATING_HANDLE } from '../common/StyleSettings';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -1039,6 +1039,15 @@ struct SettingsPage {
         .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/KeptBackups' }))
         .id('settings-kept-backups')
 
+        this.section('语音输入')
+        Row() {
+          this.row({ title: '允许使用麦克风', summary: '键盘里的语音输入要用；只在 App 里能允许' })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => askMicrophone(this.getUIContext().getHostContext() as common.UIAbilityContext))
+        .id('settings-microphone')
+
         this.section('剪贴板')
         Row() {
           this.row({ title: '剪贴板', summary: '记录剪贴板历史、上限、粘贴后回到键盘' })
@@ -1065,4 +1074,10 @@ struct SettingsPage {
     .height('100%')
     .align(Alignment.Top)
   }
+}
+
+// the keyboard records under the app's grant, which only the app can ask for
+function askMicrophone(context: common.UIAbilityContext): void {
+  abilityAccessCtrl.createAtManager().requestPermissionsFromUser(context, ['ohos.permission.MICROPHONE'])
+    .catch((e: Error) => hilog.warn(0x5970, 'youmo', 'microphone: %{public}s', JSON.stringify(e)));
 }

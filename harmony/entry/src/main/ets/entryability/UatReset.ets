@@ -2,12 +2,14 @@
 // (`aa start … --ps uat reset`: the system's clearing of the app's data leaves the data group), and a setting no page
 // writes (`--ps uat set --ps key … --ps value …`, the value as encodeURIComponent has it; `--ps type bool|int`), and a
 // theme the keyboard ended drawing twice in a row (`--ps uat theme-ended --ps theme user:<id>`), as a crafted font would end it.
+// `voice-pack`: the voice pack hdc put in the app's files (voice.youmopack) imported into the data group; `voice-clip`: the
+// recording there (clip.wav, 16 kHz mono) what the keyboard's microphone hears from then on, `voice-clip-off` no more.
 import { common, Want } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import BuildProfile from 'BuildProfile';
-import { fileIo as fs } from '@kit.CoreFileKit';
+import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { window } from '@kit.ArkUI';
-import { learningFree, themeShown } from 'libyoumo_ohos.so';
+import { learningFree, themeShown, voiceImport } from 'libyoumo_ohos.so';
 import { PACK_NAME } from '../common/Packs';
 import { GROUP, IME_FILE, SettingsStore, Writer, WRITTEN } from '../common/Settings';
 
@@ -17,6 +19,9 @@ const STEP_MS = 100;
 const LOCK_NAME = 'engine.lock';
 // hdc's: the system fills the caller in, so another app cannot pass for it
 const SHELL_UIDS = [0, 2000];
+const VOICE_ASKS = ['voice-pack', 'voice-clip', 'voice-clip-off'];
+// Voice.ets's UAT_CLIP
+const UAT_CLIP = 'uat-voice.wav';
 
 function asks(want: Want, what: string): boolean {
   return BuildProfile.DEBUG && BuildProfile.UAT && want.parameters?.['uat'] === what &&
@@ -37,7 +42,7 @@ export function uatPage(want: Want, home: string): string {
 export const WEB_TYPE = 'uatWebType';
 
 export function asksUat(want: Want): boolean {
-  return asks(want, 'reset') || asks(want, 'set') || asks(want, 'theme-ended');
+  return VOICE_ASKS.concat(['reset', 'set', 'theme-ended']).some((what: string) => asks(want, what));
 }
 
 /** What it did, for the log. */
@@ -45,6 +50,10 @@ export async function uatDo(context: common.Context, want: Want): Promise<string
   if (want.parameters?.['uat'] === 'reset') {
     await uatReset(context);
     return 'reset';
+  }
+  const what = want.parameters?.['uat'] as string;
+  if (VOICE_ASKS.includes(what)) {
+    return uatVoice(context, what);
   }
   const store = SettingsStore.of(context, Writer.APP);
   await store.migrate();
@@ -107,4 +116,26 @@ async function uatReset(context: common.Context): Promise<void> {
   const ime = preferences.getPreferencesSync(context, { name: IME_FILE, dataGroupId: GROUP });
   ime.putSync(WRITTEN, true);
   await ime.flush();
+}
+
+async function uatVoice(context: common.Context, what: string): Promise<string> {
+  const dir = await context.getGroupDir(GROUP);
+  const clip = `${dir}/${UAT_CLIP}`;
+  // where hdc file send -b puts them: the application's files, not the module's
+  const files = context.getApplicationContext().filesDir;
+  if (what === 'voice-clip-off') {
+    fs.unlinkSync(clip);
+    return what;
+  }
+  if (what === 'voice-clip') {
+    fs.copyFileSync(`${files}/clip.wav`, clip);
+    return what;
+  }
+  const file = fs.openSync(`${files}/voice.youmopack`, fs.OpenMode.READ_ONLY);
+  try {
+    const done = await voiceImport(file.fd, 0, -1, dir, statfs.getFreeSizeSync(dir));
+    return done.version > 0 ? `voice-pack ${done.version}` : `voice-pack refused: ${done.said}`;
+  } finally {
+    fs.closeSync(file);
+  }
 }

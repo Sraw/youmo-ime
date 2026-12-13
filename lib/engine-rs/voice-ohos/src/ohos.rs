@@ -13,48 +13,15 @@ unsafe extern "C" {
     fn OrtGetApiBase() -> *const OrtApiBase;
     fn fa_cpu_missing() -> u32;
     fn fa_cpu_info(out: *mut c_char, cap: i32) -> i32;
+    fn youmo_voice_door_table() -> *const std::ffi::c_void;
 }
 
-// Taken by address only, to be linked in: the voice door declares them as they are when it calls them.
-macro_rules! entry_points {
-    ($($name:ident),* $(,)?) => {
-        unsafe extern "C" { $(fn $name();)* }
-        static ENTRY_POINTS: &[unsafe extern "C" fn()] = &[$($name),*];
-    };
+/// harmony/voice/door.h's table, the one symbol libyoumo_ohos.so looks up: the static libraries' own stay hidden.
+#[unsafe(no_mangle)]
+pub extern "C" fn youmo_voice_door() -> *const std::ffi::c_void {
+    // SAFETY: returns a pointer to a static table
+    unsafe { youmo_voice_door_table() }
 }
-entry_points!(
-    YoumoSherpaLastError,
-    YoumoSherpaCreateRecognizer,
-    YoumoSherpaDestroyRecognizer,
-    YoumoSherpaCreateStream,
-    YoumoSherpaDestroyStream,
-    YoumoSherpaAcceptWaveform,
-    YoumoSherpaInputFinished,
-    YoumoSherpaIsReady,
-    YoumoSherpaDecode,
-    YoumoSherpaIsEndpoint,
-    YoumoSherpaReset,
-    YoumoSherpaGetResult,
-    YoumoSherpaDestroyResult,
-    YoumoSherpaCreateVadFromBytes,
-    YoumoSherpaDestroyVad,
-    YoumoSherpaVadAcceptWaveform,
-    YoumoSherpaVadCompute,
-    YoumoSherpaVadEmpty,
-    YoumoSherpaVadDetected,
-    YoumoSherpaVadClear,
-    YoumoSherpaVadReset,
-    SherpaOnnxDestroySpeechSegment,
-    fa_open,
-    fa_close,
-    fa_tick,
-    fa_part_end,
-    fa_threads,
-    fa_decode_whole,
-    fa_decode_seam,
-    fa_abort,
-    fa_reset_abort,
-);
 
 fn text(p: *const c_char) -> String {
     if p.is_null() {
@@ -67,7 +34,6 @@ fn text(p: *const c_char) -> String {
 /// What is linked in and what the CPU offers Fun-ASR: the library's load checked from ArkTS.
 #[napi]
 pub fn voice_libraries() -> String {
-    std::hint::black_box(ENTRY_POINTS);
     let mut cpu = [0 as c_char; 256];
     // SAFETY: plain calls into the linked libraries; fa_cpu_info writes at most cap bytes with the NUL
     let (sherpa, ort, missing) = unsafe {
