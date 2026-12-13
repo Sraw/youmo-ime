@@ -22,12 +22,12 @@ class KeyboardScreensTest {
 
     @Test
     fun theScreensUprightAndTurned() = assertRows(
-        // API 33, pixel_6, gestures, a 128 px camera cutout: upright 1080x2209, turned 2272x1017
+        // API 33, pixel_6, gestures, a 128 px camera cutout: upright 1080x2209; turned the window covers the cutout
         "gesturesAndACutoutUprightNow" to {
-            assertEquals("1080x2209/411" to "2272x1017/866", screens(1080, 2400, NavBar(63, 0), NavBar(63, 0), cutout = 128))
+            assertEquals("1080x2209/411" to "2400x1017/914", screens(1080, 2400, NavBar(63, 0), NavBar(63, 0), cutout = 128))
         },
         "gesturesAndACutoutTurnedNow" to {
-            assertEquals("1080x2209/411" to "2272x1017/866", screens(2400, 1080, NavBar(63, 0), NavBar(63, 0), cutout = 128))
+            assertEquals("1080x2209/411" to "2400x1017/914", screens(2400, 1080, NavBar(63, 0), NavBar(63, 0), cutout = 128))
         },
         "buttonsUprightNow" to {
             assertEquals("1080x2274/411" to "2274x1080/866", screens(1080, 2400, NavBar(126, 0), NavBar(0, 126)))
@@ -36,7 +36,7 @@ class KeyboardScreensTest {
             assertEquals("1080x2274/411" to "2274x1080/866", screens(2400, 1080, NavBar(0, 126), NavBar(126, 0)))
         },
         "buttonsAndACutout" to {
-            assertEquals("1080x2146/411" to "2146x1080/818", screens(1080, 2400, NavBar(126, 0), NavBar(0, 126), cutout = 128))
+            assertEquals("1080x2146/411" to "2274x1080/866", screens(1080, 2400, NavBar(126, 0), NavBar(0, 126), cutout = 128))
         },
         "edgeToEdge" to {
             assertEquals("1080x2340/360" to "2340x1080/780", screens(1080, 2340, NavBar.NONE, NavBar.NONE, density = 3f))

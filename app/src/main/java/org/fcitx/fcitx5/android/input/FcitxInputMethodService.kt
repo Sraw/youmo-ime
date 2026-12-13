@@ -643,6 +643,16 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             }
         }
         super.onCreate()
+        window.window!!.let {
+            // the IME window's default keeps out of a landscape cutout, leaving a strip of the app beside the keys
+            it.attributes = it.attributes.apply {
+                layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                } else {
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            }
+        }
         decorView = window.window!!.decorView
         contentView = decorView.findViewById(android.R.id.content)
         // the system's configuration, as onConfigurationChanged gets it, not the app-language one

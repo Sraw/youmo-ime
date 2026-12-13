@@ -6,8 +6,10 @@ package org.fcitx.fcitx5.android.uat
 
 import android.content.Context
 import android.graphics.Rect
+import android.os.Build
 import android.text.InputType
 import android.view.View
+import android.view.WindowManager
 import android.widget.TextView
 import kotlin.math.abs
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -77,6 +79,18 @@ class LandscapeUatTest {
     private fun keys(label: String) = h.keysLabelled(label)
 
     private fun split() = keys("g").size == 2
+
+    // the device's run turns a phone with a cutout both ways (keyboard_view reaches the display's edge on the cutout's side)
+    @Test
+    @Uat("LS-58")
+    fun theKeyboardsWindowGoesUnderACutout() {
+        val expected = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        } else {
+            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        assertEquals(expected, h.service.window.window!!.attributes.layoutInDisplayCutoutMode)
+    }
 
     private fun union(views: Sequence<View>): Rect? = views.map(h::box).filter { !it.isEmpty }
         .reduceOrNull { a, b -> Rect(a).apply { union(b) } }
