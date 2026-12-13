@@ -1234,6 +1234,24 @@ fn a_held_stroke_is_not_a_tap_of_another_key_the_new_keyboard_has_there() {
 }
 
 #[test]
+fn a_held_stroke_is_not_a_tap_of_another_key_the_same_kind_of_keyboard_has_there() {
+    let mut b = column();
+    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+    b.lift(0, 150.0, 85.0 + 40.0 * DP);
+    b.live.now += 40;
+    b.down_xy(0, 150.0, 425.0, &[0]);
+    b.live.now += 60;
+    // the same kind of keyboard, other keys: no flush, the next touch tells
+    let at = |def, row: f32, letters: &str| {
+        let cell = [0.0, row * 170.0, 300.0, (row + 1.0) * 170.0];
+        KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
+    };
+    b.touches.keys(vec![at("5", 0.0, "jkl"), at("2", 1.0, "abc"), at("8", 2.0, "tuv")]);
+    b.lift(0, 150.0, 425.0);
+    assert_eq!(b.typed_now(), "stroke s; 8");
+}
+
+#[test]
 fn a_held_stroke_whose_next_touch_is_down_is_tapped_as_the_keyboard_changes() {
     let mut b = column();
     b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
