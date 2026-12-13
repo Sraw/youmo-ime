@@ -1,0 +1,197 @@
+// 语音输入, as Android's VoiceSettingsFragment: the pack, the microphone's grant, how a talk starts and what it writes;
+// greyed while the pack cannot run, a card saying why. The keyboard reads them at the next field it opens on.
+import { common } from '@kit.AbilityKit';
+import { preferences } from '@kit.ArkData';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { router } from '@kit.ArkUI';
+import { voicePackState, voiceStartLine } from 'libyoumo_ohos.so';
+import { HOME_PAGE, VOICE_WRITING_PAGE } from '../common/InputMethods';
+import { askMicrophone, micGranted } from '../common/Microphone';
+import {
+  HOLD_TALKS, Settings, SettingsStore, SPACE_LONG_PRESS, VOICE_END_MARK, VOICE_END_MARKS, VOICE_PAUSE, Writer
+} from '../common/Settings';
+import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
+
+const DOMAIN = 0x5970;
+const TAG = 'youmo';
+const GREY = '#57606A';
+
+interface Titled {
+  title: string;
+  summary: string;
+}
+
+// the space's long press as this page offers it: the rest of Android's choices do nothing here
+const HOLD_CHOICES: string[][] = [[HOLD_TALKS, '长按空格说话'], ['None', '长按空格不说话']];
+
+@Entry
+@ComponentV2
+struct VoiceSettingsPage {
+  private store: SettingsStore | undefined = undefined;
+  @Local s: Settings = new Settings();
+  @Local imports: VoiceImports = VOICE_IMPORTS;
+  @Local packLine: string = '';
+  // why the pack cannot run, empty when it can
+  @Local card: string = '';
+  @Local granted: boolean = false;
+
+  aboutToAppear(): void {
+    const store = SettingsStore.of(this.context(), Writer.APP);
+    this.store = store;
+    this.load();
+    store.migrate().then(() => this.load()).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'voice: %{public}s', e.message));
+  }
+
+  onPageShow(): void {
+    this.load();
+  }
+
+  @Monitor('imports.packs')
+  packsChanged(): void {
+    this.load();
+  }
+
+  private context(): common.UIAbilityContext {
+    return this.getUIContext().getHostContext() as common.UIAbilityContext;
+  }
+
+  private load(): void {
+    const store = this.store;
+    this.s = store?.read() ?? this.s;
+    this.granted = micGranted();
+    if (store === undefined || !store.dataReady || !store.shared) {
+      this.packLine = store?.dataReady === true ? '这个安装包没有应用数据组，导入不了语音包' : '语音包现在读不了';
+      this.card = this.packLine;
+      return;
+    }
+    try {
+      const p = voicePackState(store.dataFiles.path('.'));
+      this.packLine = p.line;
+      this.card = this.imports.running ? '正在导入资源包…' : p.tip;
+    } catch (e) {
+      this.packLine = `语音包现在读不了：${(e as Error).message}`;
+      this.card = this.packLine;
+    }
+  }
+
+  private put(key: string, value: preferences.ValueType): void {
+    this.store?.put(key, value).catch((e: Error) => {
+      hilog.error(DOMAIN, TAG, 'voice settings: %{public}s', e.message);
+      this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
+    }).finally(() => this.load());
+  }
+
+  private home(): void {
+    this.getUIContext().getRouter().pushUrl({ url: HOME_PAGE }, router.RouterMode.Single)
+      .catch((e: Error) => hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message));
+  }
+
+  // one object, so ArkUI passes it by reference and a changed summary redraws
+  @Builder
+  titled(t: Titled) {
+    Column({ space: 2 }) {
+      Text(t.title).fontSize(16)
+      if (t.summary.length > 0) {
+        Text(t.summary).fontSize(13).fontColor(GREY)
+      }
+    }
+    .alignItems(HorizontalAlign.Start)
+    .layoutWeight(1)
+  }
+
+  @Builder
+  section(title: string) {
+    Text(title).fontSize(14).fontColor('#0969DA').margin({ top: 16, bottom: 4 })
+  }
+
+  build() {
+    Scroll() {
+      Column() {
+        Text('语音输入').fontSize(28).fontWeight(FontWeight.Bold).margin({ bottom: 8 })
+        if (this.card.length > 0) {
+          Column({ space: 8 }) {
+            Text(this.card).fontSize(15).id('voice-card-said')
+            Button('去首页导入').onClick(() => this.home()).id('voice-card-import')
+          }
+          .alignItems(HorizontalAlign.Start)
+          .width('100%')
+          .padding(12)
+          .borderRadius(8)
+          .backgroundColor('#FFF8C5')
+          .id('voice-card')
+        }
+        Row() {
+          this.titled({ title: '语音包', summary: this.packLine })
+        }
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .onClick(() => this.home())
+        .id('voice-engine')
+        Row() {
+          this.titled({ title: '允许使用麦克风', summary: this.granted ? '已允许' : '键盘里的语音输入要用；只在 App 里能允许' })
+        }
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .onClick(() => askMicrophone(this.context()).then(() => this.load()))
+        .id('settings-microphone')
+
+        this.section('说话')
+        Row({ space: 12 }) {
+          this.titled({ title: '怎么开始说话', summary: voiceStartLine(this.s.holdTalks, this.s.toolbar) })
+          Select(HOLD_CHOICES.map((c: string[]) => { const o: SelectOption = { value: c[1] }; return o; }))
+            .selected(this.s.holdTalks ? 0 : 1)
+            .value(HOLD_CHOICES[this.s.holdTalks ? 0 : 1][1])
+            .onSelect((i: number) => this.put(SPACE_LONG_PRESS, HOLD_CHOICES[i][0]))
+            .id('voice-how-to-talk')
+        }
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        Row({ space: 12 }) {
+          this.titled({ title: '说话时暂停播放', summary: '说话时其他应用的音乐、视频暂停，说完继续' })
+          Toggle({ type: ToggleType.Switch, isOn: this.s.voicePause })
+            .onChange((on: boolean) => {
+              if (on !== this.s.voicePause) {
+                this.put(VOICE_PAUSE, on);
+              }
+            })
+            .id('voice-pause-playback')
+        }
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .enabled(this.card.length === 0)
+        .opacity(this.card.length === 0 ? 1 : 0.4)
+
+        this.section('写出来的字')
+        Row({ space: 12 }) {
+          this.titled({ title: '句末句号', summary: (VOICE_END_MARKS.find((m: string[]) => m[0] === this.s.voiceEndMark) ?? VOICE_END_MARKS[0])[2] })
+          Select(VOICE_END_MARKS.map((c: string[]) => { const o: SelectOption = { value: c[1] }; return o; }))
+            .selected(Math.max(0, VOICE_END_MARKS.findIndex((m: string[]) => m[0] === this.s.voiceEndMark)))
+            .value((VOICE_END_MARKS.find((m: string[]) => m[0] === this.s.voiceEndMark) ?? VOICE_END_MARKS[0])[1])
+            .onSelect((i: number) => this.put(VOICE_END_MARK, VOICE_END_MARKS[i][0]))
+            .id('voice-end-mark')
+        }
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .enabled(this.card.length === 0)
+        .opacity(this.card.length === 0 ? 1 : 0.4)
+        Row() {
+          this.titled({ title: '语音写法', summary: '语音写出来的字换个写法：单位写成符号，或你定的「说法 → 写法」' })
+        }
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .enabled(this.card.length === 0)
+        .opacity(this.card.length === 0 ? 1 : 0.4)
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: VOICE_WRITING_PAGE }))
+        .id('voice-writing')
+      }
+      .alignItems(HorizontalAlign.Start)
+      .padding(24)
+      .width('100%')
+    }
+    .align(Alignment.Top)
+    .width('100%')
+    .height('100%')
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+    .backgroundColor($r('sys.color.background_primary'))
+  }
+}
