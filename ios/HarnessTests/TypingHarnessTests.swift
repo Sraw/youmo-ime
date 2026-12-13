@@ -21,9 +21,12 @@ final class TypingHarnessTests: HarnessCase {
         if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
     }
 
-    /// The engine's file [name] in the keyboard's bundle (build.sh's ENGINE_FILES).
-    private func has(_ name: String) -> Bool {
-        Bundle(for: KeyboardHarness.self).path(forResource: "engine/\(name)", ofType: "data") != nil
+    /// The engine's files [names] in the keyboard's bundle (build.sh's ENGINE_FILES), else the test skipped, or failed
+    /// under sim-test.sh.
+    private func need(_ names: String...) throws {
+        for name in names where Bundle(for: KeyboardHarness.self).path(forResource: name, ofType: "data", inDirectory: "engine") == nil {
+            throw KeyboardHarness.missing("built without engine/\(name).data (build.sh's ENGINE_FILES)")
+        }
     }
 
     private func centre(_ key: String) -> HCoordinate {
@@ -98,7 +101,7 @@ final class TypingHarnessTests: HarnessCase {
     /// The engine's data from the keyboard's bundle: emoji among the candidates, a character by its parts (拆字).
     // @From("testEngineData")
     func testEngineData() throws {
-        try XCTSkipUnless(has("emoji") && has("chaizi"), "built without them (build.sh's ENGINE_FILES)")
+        try need("emoji", "chaizi")
         try launch()
         type("kaixin")
         XCTAssertTrue(candidate("😄").waitForExistence(timeout: 5))
@@ -131,11 +134,39 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["key-n"].exists, "the keys back")
     }
 
+    /// The expanded page's bar: a tone keeps the candidates by it, ✕ brings them back, 单 lists lone characters; a tap picks.
+    // @From("testFilterBar")
+    func testFilterBar() throws {
+        try launch()
+        type("shi")
+        XCTAssertTrue(app.buttons["expand"].waitForExistence(timeout: 5))
+        app.buttons["expand"].tap()
+        XCTAssertTrue(app.cells["expanded-6"].waitForExistence(timeout: 5), app.debugDescription)
+        let first = app.cells["expanded-0"].label, typed = preedit
+        step("filter-bar")
+        app.buttons["key-tone-4"].tap()
+        let others = Expect(predicate: NSPredicate { _, _ in
+            self.app.cells["expanded-0"].exists && self.app.cells["expanded-0"].label != first
+        }, object: nil)
+        XCTAssertEqual(waiter([others], timeout: 5), .completed, "the list kept by 四声")
+        XCTAssertTrue(preedit.hasPrefix(typed), preedit)
+        XCTAssertEqual(fieldText(), "在这里打字", "nothing picked by the tone")
+        app.buttons["key-clear"].tap()
+        app.buttons["key-singles"].tap()
+        // 单 as the engine answers
+        waitFor(app.buttons["key-singles"], "label == '只列单字：开'", "单 once the engine lists lone characters")
+        step("filter-bar-singles")
+        let pick = app.cells["expanded-0"].label
+        XCTAssertEqual(pick.count, 1, pick)
+        app.cells["expanded-0"].tap()
+        waitFor(field, "value == '\(pick)'", "a tap still picks")
+    }
+
     /// An emoji used in a field nothing of which is kept is not among the recently used.
     // @From("testEmojiNotKept")
     // @Uat("PAN-60")
     func testEmojiNotKept() throws {
-        try XCTSkipUnless(has("emoji"), "built without it (build.sh's ENGINE_FILES)")
+        try need("emoji")
         try launch(["-codeField", "YES"])
         // the app's code field tapped: another field, nothing of which is kept
         let code = field
@@ -243,50 +274,6 @@ final class TypingHarnessTests: HarnessCase {
         app.buttons["symbol-❧"].tap()
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5), "unlocked, a pick goes back")
         XCTAssertEqual(fieldText(), "@#$@@❧")
-    }
-
-    /// q held: its list (1 Q) over it, 1 under the finger typed on lifting; held and slid a key right, Q; slid down
-    /// off it, nothing; swiped up, its first (1). The comma's list in the engine's marks.
-    // @From("testPopups")
-    func testPopups() throws {
-        try launch()
-        let q = app.buttons["key-q"]
-        // the screenshot taken while the finger is still down
-        stepWhile("20-popup") { q.press(forDuration: 2.5) }
-        XCTAssertEqual(fieldText(), "1")
-        let centre = q.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        centre.press(forDuration: 0.8, thenDragTo: centre.withOffset(CGVector(dx: 30, dy: 0)))
-        XCTAssertEqual(fieldText(), "1Q")
-        centre.press(forDuration: 0.8, thenDragTo: centre.withOffset(CGVector(dx: 0, dy: 60)))
-        XCTAssertEqual(fieldText(), "1Q")
-        // the comma's list in the engine's marks, its first (.) typed through the engine
-        stepWhile("21-popup-marks") { app.buttons["key-comma"].press(forDuration: 2.5) }
-        XCTAssertEqual(fieldText(), "1Q。")
-        // swiped up off q at once: its first (1), its bubble shown over the bar while held
-        stepWhile("21b-swipe-up") {
-            centre.press(forDuration: 0.05, thenDragTo: centre.withOffset(CGVector(dx: 0, dy: -50)), withVelocity: .fast,
-                         thenHoldForDuration: 2.5)
-        }
-        XCTAssertEqual(fieldText(), "1Q。1")
-        // the comma's " (a row over its 。) twice: the host's punctuation pairs them
-        let comma = app.buttons["key-comma"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        for _ in 0..<2 { comma.press(forDuration: 0.8, thenDragTo: comma.withOffset(CGVector(dx: 0, dy: -40))) }
-        XCTAssertEqual(fieldText(), "1Q。1“”")
-    }
-
-    /// The system's dark and back while typing (sim-test.sh switches it at the steps): the keys drawn anew, what is
-    /// typed and its candidates kept. (The footprint of a switch: test5LevelsHeavy.)
-    // @From("testAppearance")
-    func testAppearance() throws {
-        try launch(["-testTheme", "picture"])
-        type("nihao")
-        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
-        let typed = preedit
-        for to in ["24-appearance-dark", "25-appearance-light"] {
-            step(to)
-            XCTAssertEqual(preedit, typed, to)
-            XCTAssertTrue(app.buttons["cand-0"].exists, to)
-        }
     }
 
     /// The nine keys: 64 offers ni among the side's syllables, 64426 你好 first, Space commits it; idle, 1 types its

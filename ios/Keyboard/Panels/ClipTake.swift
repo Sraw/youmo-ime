@@ -73,7 +73,7 @@ final class ClipTake {
 
     /// [back]: to the main thread, while the field may be asked.
     init(_ board: Pasteboard, _ host: Host,
-         away: @escaping (@escaping () -> Void) -> Void = { DispatchQueue.global(qos: .userInitiated).async(execute: $0) },
+         away: @escaping (@escaping () -> Void) -> Void = { OffMain.run(.userInitiated, $0) },
          back: @escaping (@escaping () -> Void) -> Void) {
         self.board = board
         self.host = host

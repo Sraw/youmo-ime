@@ -27,7 +27,7 @@ final class Toolbar: UIView {
     private static let arrows: Set<String> = ["cursor_left", "cursor_right"]
     // TextEditPanel's
     private static let repeatAfter = 0.4, repeatEvery = 0.05
-    private var timer: Timer?
+    private var timer: KeyTimer?
     /// The toolbar's with no room on it, for ⋯'s panel.
     private(set) var overflow: [BarButton] = []
     private let fold: BarFold
@@ -144,8 +144,8 @@ final class Toolbar: UIView {
         stop()
         held(true)
         tapped(key)
-        timer = Timer.scheduledTimer(withTimeInterval: Self.repeatAfter, repeats: false) { [weak self] _ in
-            self?.timer = Timer.scheduledTimer(withTimeInterval: Self.repeatEvery, repeats: true) { _ in self?.tapped(key) }
+        timer = KeyClock.after(Self.repeatAfter) { [weak self] in
+            self?.timer = KeyClock.after(Self.repeatEvery, repeats: true) { self?.tapped(key) }
         }
     }
 

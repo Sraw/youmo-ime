@@ -11,7 +11,9 @@
 #     unit: YoumoTests, YoumoKeyboardTests and YoumoHarnessTests (the keyboard in the test's own process, minutes);
 #     smoke: SMOKE's UI tests, the harness's fakes held to the real proxy and what only a real host shows; full (all, the
 #     default): every test; both on several simulators by sim-test-par.sh (SERIAL=1: on this one); test,…: TypingUITests' (its extensions' too) by
-#     name, the harness's as a class or Class/testName (harness: all of them), units for the unit tests in the same boot.
+#     name, the harness's as a class or Class/testName (TypingHarnessTests/testFilterBar, ToolbarExtrasHarnessTests/testCursorArrows;
+#     harness: all of them), units for the unit tests in the same boot. Under this script a harness test without the pack
+#     or an engine file fails rather than skips (YOUMO_HARNESS_STRICT).
 # SIM_NAME: the simulator, made if missing (default youmo-ios-test); another name for a run beside another worktree's.
 # UNIT=1: the unit tests too, in the same boot (always with all).
 # CONFIGURATION: the build tested, as given to build.sh (default Debug; Release for memory to compare).
@@ -163,7 +165,7 @@ run_tests() {
   RUNS=$((RUNS + 1))
   rm -rf "$OUT_DIR/tests-$RUNS.xcresult"
   TEST_RUNNER_SHOTS_DIR="$STEPS" TEST_RUNNER_THEMES_DIR="$GROUP/test-themes" TEST_RUNNER_PACK_PATH="$pack_path" \
-    TEST_RUNNER_YOUMO_GROUP="$GROUP" TEST_RUNNER_YOUMO_TEST_PACK="$PACK" TEST_RUNNER_YOUMO_THEMES="$GROUP/test-themes" \
+    TEST_RUNNER_YOUMO_GROUP="$GROUP" TEST_RUNNER_YOUMO_TEST_PACK="$PACK" TEST_RUNNER_YOUMO_HARNESS_STRICT=1 TEST_RUNNER_YOUMO_THEMES="$GROUP/test-themes" \
     TEST_RUNNER_ENGINE_FILES="$(ls "$APP/PlugIns/YoumoKeyboard.appex/engine" | tr '\n' ' ')" xcodebuild test-without-building \
     -project "$IOS/Youmo.xcodeproj" -scheme Youmo -configuration "$CONFIGURATION" -derivedDataPath "$IOS/build/dd" -destination "id=$UDID" \
     -test-timeouts-enabled YES -default-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" \

@@ -4,7 +4,12 @@ import Foundation
 /// anew, and the engine keeps the last readings of each layout and theme object it is given (16 and 4), so objects
 /// made per showing came to 3 MB of the same readings after sixteen.
 final class SceneSources {
-    static let shared = SceneSources()
+    private(set) static var shared = SceneSources()
+
+    #if DEBUG
+    /// A new process's, for the harness: the guard on this test's container, no theme read before.
+    static func resetForTests() { shared = SceneSources() }
+    #endif
 
     let layouts: [String: SceneLayout]
     let icons: [String: SceneIcon]

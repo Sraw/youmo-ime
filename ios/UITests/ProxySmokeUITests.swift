@@ -108,7 +108,7 @@ extension TypingUITests {
         ]
         var table: [String: [String: [Int]]] = [:], reach: [String: [Int]] = [:], traits: [String: [String: Any]] = [:]
         let long = String(repeating: "一二三四五六七八九十", count: 1200)
-        for (kind, f, _) in kinds {
+        for (kind, f, second) in kinds {
             // the long text before scrolled the page down, past the fields above
             for _ in 0..<4 where !f.waitForExistence(timeout: 1) { app.swipeDown() }
             XCTAssertTrue(f.waitForExistence(timeout: 5), "\(kind.rawValue)\n\(app.debugDescription)")
@@ -139,7 +139,14 @@ extension TypingUITests {
                 Thread.sleep(forTimeInterval: 0.3)
                 delta(.appText, wait: 1.7) {}
             }
+            // the next field of its kind, the keyboard up: what the harness's otherField tells. Before the long text,
+            // which widens a UIKit field and pushes the one beside it off the screen
+            self.reach(second)
+            delta(.otherField) { second.tap() }
             table[kind.rawValue] = cells
+            for _ in 0..<4 where !(f.exists && f.isHittable) { app.swipeDown() }
+            f.tap()
+            sleep(1)
             proxyClear()
             proxy(["op": "insert", "text": long])
             Thread.sleep(forTimeInterval: 1)

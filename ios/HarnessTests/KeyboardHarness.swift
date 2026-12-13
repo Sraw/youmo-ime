@@ -18,6 +18,8 @@ final class KeyboardHarness {
     var fullAccess = true
     var needsSwitchKey = false
     private var shown = false
+    // the controller put away, still told the host's news as on a device, until the next one is up
+    private var gone: KeyboardViewController?
 
     struct SystemLog {
         var advanced = 0
@@ -26,6 +28,8 @@ final class KeyboardHarness {
 
     /// [pack]: the text pack put in its place; false for none (the gate).
     init(field: FieldNewsTable.Kind = .swiftui, text: String = "", pack: Bool = true) throws {
+        // before anything of the process's is changed: a throw here leaves no harness to put it back
+        if pack && Self.givenPack.isEmpty { throw Self.missing("no YOUMO_TEST_PACK: sim-test.sh gives the pack the tests type on") }
         let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first }
         window = try XCTUnwrap(windows.first, "no window in the host")
         window.overrideUserInterfaceStyle = .light
@@ -38,17 +42,32 @@ final class KeyboardHarness {
         Shared.testSettings = settings
         Shared.testResources = Bundle(for: KeyboardHarness.self)
         KeyClock.test = clock
+        OffMain.test = offMain
         // an animation's completion waits for the real clock, which the tests do not move
         UIView.setAnimationsEnabled(false)
-        UserDefaults.standard.removeObject(forKey: "stroke_page_hint_shown")
+        // the keyboard's one key in the process's own defaults, not in the settings' suite
+        UserDefaults.standard.removeObject(forKey: "expanded_filter_kind")
         if pack { try putPack() }
         resetProcess()
     }
 
+    private static var givenPack: String { ProcessInfo.processInfo.environment["YOUMO_TEST_PACK"] ?? "" }
+
+    /// What the run lacks: under sim-test.sh (YOUMO_HARNESS_STRICT) a failure, so a wrong setup is never all green;
+    /// else a skip (a run from Xcode without the pack).
+    static func missing(_ what: String) -> Error {
+        ProcessInfo.processInfo.environment["YOUMO_HARNESS_STRICT"] == "1" ? Missing(what: what) : XCTSkip(what)
+    }
+
+    struct Missing: Error, CustomStringConvertible {
+        let what: String
+        var description: String { what }
+    }
+
     /// The pack the tests type on, linked: the engine knows a pack by its inode, size and time.
     func putPack() throws {
-        let given = ProcessInfo.processInfo.environment["YOUMO_TEST_PACK"] ?? ""
-        guard !given.isEmpty else { throw XCTSkip("no YOUMO_TEST_PACK: sim-test.sh gives the pack the tests type on") }
+        let given = Self.givenPack
+        guard !given.isEmpty else { throw Self.missing("no YOUMO_TEST_PACK: sim-test.sh gives the pack the tests type on") }
         let to = home.appendingPathComponent("text.youmopack")
         try? FileManager.default.removeItem(at: to)
         if link(given, to.path) != 0 {
@@ -67,6 +86,8 @@ final class KeyboardHarness {
         KeyboardSettings.resetForTests()
         KeyboardAddresses.resetForTests()
         ThemeStore.resetForTests()
+        SceneSources.resetForTests()
+        letGone()
         KeyboardPanels.resetForTests()
         EmojiPanel.resetForTests()
         ClipboardPanel.unlock()
@@ -74,19 +95,22 @@ final class KeyboardHarness {
 
     // MARK: the controller's life
 
-    /// The keyboard shown for the field: a new controller, as iOS makes one for each showing.
-    func show() {
-        precondition(!shown)
+    /// The keyboard shown for the field: a new controller, as iOS makes one for each showing. [activeFirst]: told the
+    /// host is active between its viewDidLoad and viewWillAppear, the one put away told too (LifecycleTable.shape).
+    func show(activeFirst: Bool = false) {
+        guard !shown else { return XCTFail("shown already") }
         let c = KeyboardViewController()
         c.testProxy = proxy
         c.testSystem = .init(fullAccess: { [unowned self] in fullAccess }, needsSwitchKey: { [unowned self] in needsSwitchKey },
-                             advance: { [unowned self] in system.advanced += 1 }, dismiss: { [unowned self] in
+                             advance: { [unowned self] in system.advanced += 1 }, dismiss: { [unowned self, weak c] in
                                  system.dismissed += 1
-                                 hide()
+                                 // dismissKeyboard returns at once: the controller goes in a later turn of the run loop
+                                 DispatchQueue.main.async { if let c, self.controller === c { self.putAway() } }
                              })
         proxy.controller = c
         controller = c
         c.loadViewIfNeeded()
+        if activeFirst { NotificationCenter.default.post(name: .NSExtensionHostDidBecomeActive, object: nil) }
         c.beginAppearanceTransition(true, animated: false)
         let v = c.view!
         v.translatesAutoresizingMaskIntoConstraints = false
@@ -100,18 +124,29 @@ final class KeyboardHarness {
         c.endAppearanceTransition()
         shown = true
         settle()
+        letGone()
+    }
+
+    // a controller let go is told nothing more; one still held here (autoreleased, say) would be
+    private func letGone() {
+        if let gone { NotificationCenter.default.removeObserver(gone) }
+        gone = nil
     }
 
     /// The keyboard put away: the controller's view out of the window, its engine closed.
     func hide() {
+        putAway()
+        settle()
+    }
+
+    private func putAway() {
         guard shown, let c = controller else { return }
         shown = false
         c.beginAppearanceTransition(false, animated: false)
         c.view.removeFromSuperview()
         c.endAppearanceTransition()
-        // the host's news reach only the controller up (LifecycleTable.homeAndBack), not those put away
-        NotificationCenter.default.removeObserver(c)
-        settle()
+        letGone()
+        gone = c
     }
 
     /// The user taps another field of the app, the keyboard up: as LifecycleTable.otherField has it, the same controller
@@ -119,7 +154,7 @@ final class KeyboardHarness {
     func otherField(text: String = "", _ set: (FakeProxy) -> Void = { _ in }) {
         proxy.another(text: text)
         set(proxy)
-        proxy.appSets(text)
+        proxy.tell(.otherField)
         settle()
     }
 
@@ -127,6 +162,7 @@ final class KeyboardHarness {
     func relaunch() {
         hide()
         controller = nil
+        letGone()
         resetProcess()
         show()
     }
@@ -135,6 +171,7 @@ final class KeyboardHarness {
     func relaunched(text: String) {
         hide()
         controller = nil
+        letGone()
         proxy.another(text: text)
         resetProcess()
     }
@@ -145,18 +182,22 @@ final class KeyboardHarness {
         hide()
     }
 
-    /// Back from the home screen: a new controller shown, then told the host is active.
-    func hostBack() {
-        show()
-        NotificationCenter.default.post(name: .NSExtensionHostDidBecomeActive, object: nil)
+    /// Back from the home screen: a new controller shown, then told the host is active; [activeFirst]: told before it
+    /// appears, the one put away too, as under load.
+    func hostBack(activeFirst: Bool = false) {
+        show(activeFirst: activeFirst)
+        if !activeFirst { NotificationCenter.default.post(name: .NSExtensionHostDidBecomeActive, object: nil) }
         settle()
     }
 
     func tearDown() {
         hide()
         controller = nil
+        letGone()
         Typing.resetForTests()
+        settle()
         KeyClock.test = nil
+        OffMain.test = nil
         UIView.setAnimationsEnabled(true)
         Shared.testContainer = nil
         Shared.testSettings = nil
@@ -172,10 +213,14 @@ final class KeyboardHarness {
 
     // MARK: time
 
+    private let offMain = DispatchQueue(label: "harness.off-main")
+
     /// What the main queue and the keyboard's own queues have to do, done.
     func settle() {
         for _ in 0..<4 {
             ClipStore.later.sync {}
+            offMain.sync {}
+            PetView.queue.sync {}
             var ran = 0
             while ran < 200, CFRunLoopRunInMode(.defaultMode, 0, true) == .handledSource { ran += 1 }
             layout()
@@ -190,13 +235,20 @@ final class KeyboardHarness {
         settle()
     }
 
-    /// Until [done], the keyboard's time going on in 50 ms steps, [timeout] at most: whether it came.
+    /// Until [done], the keyboard's time going on in 50 ms steps, [timeout] at most: whether it came. Real time too, up
+    /// to 3 s of it: what the system's queues and the engine's own clock do is not on ours.
     @discardableResult
     func until(_ timeout: TimeInterval = 5, _ done: () -> Bool) -> Bool {
         settle()
         var waited = 0.0
+        let began = Date(), least = min(timeout, 3)
         while !done() {
-            if waited >= timeout { return false }
+            if waited >= timeout {
+                if Date().timeIntervalSince(began) >= least { return false }
+                usleep(10000)
+                settle()
+                continue
+            }
             advance(0.05)
             waited += 0.05
         }
@@ -244,12 +296,48 @@ final class KeyboardHarness {
         return .null
     }
 
-    /// A tap as a finger makes it: down, 60 ms, up; the next comes no sooner than a test's next tap.
-    func tap(_ o: NSObject) {
+    /// Whether a touch at [o]'s middle reaches it: on the screen, not under another view (a hit test at its middle).
+    func reaches(_ o: NSObject) -> Bool {
+        let f = frame(of: o), p = CGPoint(x: f.midX, y: f.midY)
+        let target = (o as? UIView) ?? ((o as? UIAccessibilityElement)?.accessibilityContainer as? UIView)
+        guard let target, !f.isNull, window.bounds.contains(p), let hit = window.hitTest(p, with: nil) else { return false }
+        // a label takes no touches: the view under it answers for it
+        return hit === target || hit.isDescendant(of: target) || (!target.isUserInteractionEnabled && target.isDescendant(of: hit))
+    }
+
+    /// A tap as a finger makes it: down, 60 ms (or [held]), up; the next comes no sooner than a test's next tap. Only
+    /// where a finger would reach: an element under a panel, or a button turned off, fails the test.
+    func tap(_ o: NSObject, held: TimeInterval? = nil) {
+        if !(o is UIAccessibilityElement) {
+            // XCUIElement's tap scrolls a list's element into sight first
+            if !reaches(o), let v = o as? UIView {
+                var list = v.superview(of: UIScrollView.self)
+                while let l = list {
+                    l.scrollRectToVisible(v.convert(v.bounds, to: l), animated: false)
+                    list = l.superview(of: UIScrollView.self)
+                }
+                settle()
+            }
+            guard reaches(o) else {
+                let f = frame(of: o), hit = window.hitTest(CGPoint(x: f.midX, y: f.midY), with: nil)
+                return XCTFail("\(o) at \(f) is not where a finger reaches it: \(hit.map { "\($0)" } ?? "nothing") is")
+            }
+            if let control = o as? UIControl, !control.isEnabled { return XCTFail("\(o) is not enabled") }
+        }
         if let cell = o as? UICollectionViewCell, let list = cell.superview(of: UICollectionView.self),
            let at = list.indexPath(for: cell) {
-            if list.delegate?.collectionView?(list, shouldSelectItemAt: at) ?? true {
-                list.delegate?.collectionView?(list, didSelectItemAt: at)
+            if held != nil { return XCTFail("a cell's long press is a gesture recognizer's: a UI test's") }
+            // as UIKit asks them: highlighted as the finger comes down, selected as it lifts
+            let d = list.delegate
+            let lit = d?.collectionView?(list, shouldHighlightItemAt: at) ?? true
+            if lit { d?.collectionView?(list, didHighlightItemAt: at) }
+            advance(0.06)
+            if lit {
+                d?.collectionView?(list, didUnhighlightItemAt: at)
+                if d?.collectionView?(list, shouldSelectItemAt: at) ?? true {
+                    list.selectItem(at: at, animated: false, scrollPosition: [])
+                    d?.collectionView?(list, didSelectItemAt: at)
+                }
             }
             settle()
             advance(0.3)
@@ -257,7 +345,7 @@ final class KeyboardHarness {
         }
         if let control = o as? UIControl {
             control.sendActions(for: .touchDown)
-            advance(0.06)
+            advance(held ?? 0.06)
             // one of the two: a UIAction answers both, and the menu's button opened and shut again
             control.sendActions(for: control.allControlEvents.contains(.primaryActionTriggered) ? .primaryActionTriggered : .touchUpInside)
             settle()
@@ -265,7 +353,7 @@ final class KeyboardHarness {
             return
         }
         let f = frame(of: o)
-        touches([[(f.midX, f.midY, 0), (f.midX, f.midY, 0.06)]])
+        touches([[(f.midX, f.midY, 0), (f.midX, f.midY, held ?? 0.06)]])
         advance(0.3)
     }
 
@@ -288,11 +376,19 @@ final class KeyboardHarness {
     /// Fingers each with its places and times (s from now) in the window's points, as TimedTouches sends them: the first
     /// place where it comes down, the last where it lifts.
     func touches(_ fingers: [TimedFinger]) {
-        guard let scene = controller?.keys else { return }
+        guard shown, let scene = controller?.keys else { return XCTFail("no keyboard shown to touch") }
         let ids = fingers.map { _ in NSObject() }
         var events: [(at: TimeInterval, finger: Int, place: Int)] = []
         for (i, f) in fingers.enumerated() { for p in f.indices { events.append((f[p].at, i, p)) } }
         events.sort { ($0.at, $0.finger, $0.place) < ($1.at, $1.finger, $1.place) }
+        for f in fingers {
+            guard let first = f.first else { continue }
+            let p = CGPoint(x: first.x, y: first.y)
+            let hit = window.hitTest(p, with: nil)
+            guard let hit, hit === scene || hit.isDescendant(of: scene) else {
+                return XCTFail("a finger down at \(p) lands on \(hit.map { "\($0)" } ?? "nothing"), not the keys")
+            }
+        }
         let start = clock.now()
         var down: Set<ObjectIdentifier> = []
         for e in events {

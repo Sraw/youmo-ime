@@ -39,7 +39,8 @@ final class PetView: UIView {
     // a theme's sheets decoded at once, past which the engine's plan drops states
     // the bar's least height, before it is laid out
     private static let barPt: CGFloat = 44
-    private static let queue = DispatchQueue(label: "youmo.pet", qos: .userInitiated)
+    // the harness waits for it as it settles
+    static let queue = DispatchQueue(label: "youmo.pet", qos: .userInitiated)
 
     init(bar: CandidateBar, keys: SceneView) {
         self.bar = bar

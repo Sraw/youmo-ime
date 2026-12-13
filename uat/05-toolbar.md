@@ -513,7 +513,7 @@
 - **操作**：在「普通文本」框从剪贴板贴「公园」，展开工具栏看栏（截图）；点 ← 一下，再贴一次「公园」；展开工具栏，按住 → 不放约 1.5 秒，再贴一次「公园」。
 - **预期**：新装时（没改过工具栏按钮）栏上没有这两个按钮，按钮页里它们不勾、排在最后；勾上后工具栏上有这两个按钮（箭头加光标竖线，和菜单键的 ‹ 分得清；读「向左移动光标」「向右移动光标」）；点 ← 一下光标往左移一个字，框里是「公公园园」；按住 → 一直往右移到末尾，框里是「公公园园公园」。排进 ⋯ 面板时点一下也移一个字。
 - **JVM**：`ToolbarCursorUatTest.theArrowsMoveTheCursorACharacterAndGoOnHeld`、`ToolbarConfigTest.theCursorArrowsAreNotOnTheBarTillTicked` 和 `toolbar` 的 `the_cursor_arrows_are_not_on_the_bar_till_ticked`（Rust）；设备上冒烟。
-- **iOS**：`ios/tools/sim-test.sh` 的 testCursorArrows（在 App 的「工具栏按钮」里勾上，点 ← 后 ⌫ 删前一个字，按住 → 到末尾）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 ToolbarExtrasHarnessTests.testCursorArrows（照「工具栏按钮」页写的设置勾上，点 ← 后 ⌫ 删前一个字，按住 → 到末尾；页本身是 testToolbarPage）。
 - **鸿蒙**：手工照做（`bar-cursor_left`、`bar-cursor_right`；在 App 的「工具栏按钮」里勾上）。
 
 ### TB-78 [P1] 锁到收起键盘为止

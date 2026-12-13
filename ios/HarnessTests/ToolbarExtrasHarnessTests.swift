@@ -1,6 +1,6 @@
 import XCTest
 
-/// The toolbar's 文本编辑, 不用我的输入习惯, 清掉最近 and 单词提示 (ToolbarExtrasUITests'), in the harness.
+/// The toolbar's ← →, 文本编辑, 不用我的输入习惯, 清掉最近 and 单词提示 (ToolbarExtrasUITests'), in the harness.
 final class ToolbarExtrasHarnessTests: HarnessCase {
     private var said: String { app.staticTexts["notice"].waitForExistence(timeout: 5) ? app.staticTexts["notice"].label : "" }
 
@@ -17,6 +17,40 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
     func wait(_ text: String, _ note: String = "") {
         let there = Expect(predicate: NSPredicate(format: "value == %@", text), object: field)
         XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(note): \(fieldText()), not \(text)")
+    }
+
+    /// What 工具栏按钮's page writes for [keys] turned on (the page itself: testToolbarPage), the keyboard shown again.
+    private func shown(_ keys: [String]) {
+        h.hide()
+        let works = ToolbarWorks.names.map(\.key)
+        for key in keys {
+            let stored = h.settings.string(forKey: ToolbarWorks.key) ?? ""
+            let rows = toolbarRows(stored: stored, works: works).map { $0.key == key ? ToolbarRow(key: key, shown: true) : $0 }
+            h.settings.set(toolbarArranged(stored: stored, works: works, rows: rows), forKey: ToolbarWorks.key)
+            let now = toolbarRows(stored: h.settings.string(forKey: ToolbarWorks.key) ?? "", works: works)
+            XCTAssertEqual(now.first { $0.key == key }?.shown, true, key)
+        }
+        h.show()
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
+    }
+
+    /// The toolbar's ← and →, ticked in 工具栏按钮: a tap moves the cursor a character, held it goes on (TB-355).
+    // @From("testCursorArrows")
+    func testCursorArrows() throws {
+        try launch()
+        shown(["cursor_left", "cursor_right"])
+        type("nihao")
+        app.buttons["key-space"].tap()
+        wait("你好")
+        idleBar()
+        XCTAssertEqual(app.buttons["bar-cursor_left"].label, "向左移动光标", app.debugDescription)
+        step("49-cursor-arrows")
+        app.buttons["bar-cursor_left"].tap()
+        app.buttons["key-backspace"].tap()
+        wait("好", "← then ⌫ deletes 你")
+        app.buttons["bar-cursor_right"].press(forDuration: 1.5)
+        app.buttons["key-backspace"].tap()
+        wait(field.placeholderValue ?? "", "→ held to the end, then ⌫ deletes 好")
     }
 
     /// 文本编辑 from the toolbar, on by default: ← and ⌫ at the cursor, ⇥ to the end; no ↑ ↓ 选择 全选 (a keyboard here
@@ -79,18 +113,7 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         XCTAssertEqual(said, "已清掉")
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
 
-        // what 工具栏按钮's page writes for these turned on (the page itself: testToolbarPage), the keyboard shown again
-        h.hide()
-        let works = ToolbarWorks.names.map(\.key)
-        for key in ["habits", "clear_recent", "word_hint"] {
-            let stored = h.settings.string(forKey: ToolbarWorks.key) ?? ""
-            let rows = toolbarRows(stored: stored, works: works).map { $0.key == key ? ToolbarRow(key: key, shown: true) : $0 }
-            h.settings.set(toolbarArranged(stored: stored, works: works, rows: rows), forKey: ToolbarWorks.key)
-            let now = toolbarRows(stored: h.settings.string(forKey: ToolbarWorks.key) ?? "", works: works)
-            XCTAssertEqual(now.first { $0.key == key }?.shown, true, key)
-        }
-        h.show()
-        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
+        shown(["habits", "clear_recent", "word_hint"])
         idleBar()
         XCTAssertEqual(app.buttons["bar-habits"].label, "不用我的输入习惯", app.debugDescription)
         XCTAssertEqual(app.buttons["bar-clear_recent"].label, "清掉最近")
