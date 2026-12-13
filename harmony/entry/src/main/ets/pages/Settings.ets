@@ -738,9 +738,10 @@ struct SettingsPage {
         if (this.s.drawing === DRAWS_STROKES) {
           this.optionRow({ title: '首页至少几个单字', summary: '画笔画后，紧跟在第一个候选后面放几个单字' }, STROKE_SINGLES, STROKE_SINGLE_COUNTS,
             optionIn(this.s.options, STROKE_SINGLES))
-          this.optionRow({ title: '笔画筛选方式', summary: '画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔' }, STROKE_MODE, STROKE_MODES,
-            optionIn(this.s.options, STROKE_MODE))
         }
+        // always shown: 展开候选's bar filters by strokes with no 笔画筛选 chosen
+        this.optionRow({ title: '笔画筛选方式', summary: '画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔' }, STROKE_MODE, STROKE_MODES,
+          optionIn(this.s.options, STROKE_MODE))
         this.switchRow('括号和引号成对输入，光标停在中间', '', AUTO_PAIRS, this.s.autoPairs, true, false)
         Row() {
           this.row({ title: '网址和邮箱', summary: '网址框、邮箱框里候选栏给的建议' })
