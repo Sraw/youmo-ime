@@ -634,6 +634,7 @@ export class Typing {
     Typing.tellField(true);
     Typing.tellRestore();
     Typing.startAddresses();
+    Typing.voiceRestarted(true);
   }
 
   private static tellRestore(): void {
@@ -851,6 +852,7 @@ export class Typing {
     Typing.tellCaps();
     Typing.tellField(false);
     Typing.startAddresses();
+    Typing.voiceRestarted(false);
   }
 
   private static attributes(attribute: inputMethodEngine.EditorAttribute | undefined): void {
@@ -886,6 +888,9 @@ export class Typing {
     if (Typing.sumWanted && newBegin === newEnd && Typing.client !== undefined) {
       Typing.sumWanted = false;
       Typing.offerSum(Typing.client, newBegin);
+    }
+    if (Typing.voiceTalk !== undefined && Typing.voicePreviewed && Typing.client !== undefined) {
+      Typing.voiceMoved(Typing.client, newBegin, newEnd, Typing.voiceTalk);
     }
     let moved = true;
     Typing.edit(() => {
@@ -1687,6 +1692,55 @@ export class Typing {
   }
 
   private static voicePreviewed: boolean = false;
+  // where the preview began and how long it is: the cursor within it is the preview's own doing
+  private static voicePreviewAt: number = -1;
+  private static voicePreviewLength: number = 0;
+  private static voiceTalk: VoiceHooks | undefined = undefined;
+
+  /** 语音输入's settings, as last read at a field's start. */
+  static voiceSettings(): Settings {
+    return Typing.settings;
+  }
+
+  private static fieldIdentity(): string {
+    const a = Typing.attribute;
+    return a === undefined ? '' : `${a.bundleName}|${a.windowId}|${a.inputPattern}|${a.enterKeyType}`;
+  }
+
+  /** A talk began in this field: told, while it is on, of the field starting again and of its preview taken. */
+  static voiceBegan(hooks: VoiceHooks): void {
+    hooks.field = Typing.fieldIdentity();
+    Typing.voiceTalk = hooks;
+  }
+
+  static voiceEnded(): void {
+    Typing.voiceTalk = undefined;
+  }
+
+  // [started]: the field started again, which ends its preview; else its attributes changed
+  private static voiceRestarted(started: boolean): void {
+    const talk = Typing.voiceTalk;
+    if (started) {
+      Typing.voicePreviewed = false;
+      Typing.voicePreviewAt = -1;
+    }
+    talk?.restarted(talk.field === Typing.fieldIdentity(), Typing.voicePreviewed);
+  }
+
+  // `EditingSession.reconcile` of a provisional composition: the cursor out of the preview takes it away, or the field
+  // emptied (sent, cleared) took it with it
+  private static voiceMoved(client: inputMethodEngine.InputClient, begin: number, end: number, talk: VoiceHooks): void {
+    const at = Typing.voicePreviewAt;
+    if (at < 0 || begin === end && begin >= at && begin <= at + Typing.voicePreviewLength) {
+      return;
+    }
+    let gone = false;
+    Typing.edit(() => {
+      gone = client.getForwardSync(1).length === 0 && client.getBackwardSync(1).length === 0;
+    });
+    Typing.voicePreview(client, '');
+    talk.taken(gone);
+  }
 
   /** A talk's text: [typed] goes in as typed, then [composing] shows in the field's preview after it. */
   static voiceCompose(typed: string, composing: string): void {
@@ -1717,12 +1771,17 @@ export class Typing {
     if (text.length === 0) {
       if (Typing.voicePreviewed) {
         Typing.voicePreviewed = false;
+        Typing.voicePreviewAt = -1;
         Typing.endPreview(client);
       }
       return;
     }
     Typing.edit(() => {
+      if (!Typing.voicePreviewed) {
+        Typing.voicePreviewAt = client.getTextIndexAtCursorSync();
+      }
       client.setPreviewTextSync(text, { start: -1, end: -1 });
+      Typing.voicePreviewLength = text.length;
       Typing.voicePreviewed = true;
     });
   }
@@ -2674,6 +2733,15 @@ export class Typing {
       return false;
     }
   }
+}
+
+/** A talk's: what Typing tells it of the field while it is on (Voice.ets's, which imports this file). */
+export interface VoiceHooks {
+  // the field the talk began in, as Typing tells one from another
+  field: string;
+  // [owns]: the preview in the field is still the talk's
+  restarted: (same: boolean, owns: boolean) => void;
+  taken: (gone: boolean) => void;
 }
 
 // the engine's doors for Settle.ets

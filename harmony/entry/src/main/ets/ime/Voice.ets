@@ -1,19 +1,20 @@
-// Voice input, tap to talk (Android's VoiceTapOverlay): the microphone opened here, its samples to the Rust talk
-// (libyoumo_ohos.so's Voice), and what the talk says to do done on the field, the layer over the keys and the notice bar.
-import { abilityAccessCtrl, bundleManager } from '@kit.AbilityKit';
+// Voice input, tapped (Android's VoiceTapOverlay) or the space held (VoiceHoldOverlay): the microphone opened here, its
+// samples to the Rust talk (libyoumo_ohos.so's Voice), and what the talk says to do done on the field, the layer over
+// the keys and the notice bar.
 import { audio } from '@kit.AudioKit';
+import { deviceInfo } from '@kit.BasicServicesKit';
 import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
-import { Voice, voiceImport, VoiceImported, voicePack, VoiceTurn } from 'libyoumo_ohos.so';
-import { SETTINGS_PAGE } from '../common/InputMethods';
-import { Typing } from './Typing';
+import { Voice, voiceImport, VoiceImported, voicePackState, voiceStamp, voiceSweep, VoiceTalk, VoiceTurn } from 'libyoumo_ohos.so';
+import { HOME_PAGE } from '../common/InputMethods';
+import { micGranted } from '../common/Microphone';
+import { Typing, VoiceHooks } from './Typing';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const MICROPHONE = 'ohos.permission.MICROPHONE';
 const SILERO = 'voice/silero_vad.ort';
 // the tests' recording in place of the microphone (UatReset's voice-clip), in a UAT build alone
 const UAT_CLIP = 'uat-voice.wav';
@@ -21,10 +22,17 @@ const OWN_PACK = 'voice/pack.youmopack';
 const OWN_CLIP = 'voice/clip.wav';
 const IMPORTING = '正在导入资源包…';
 const NO_PACK = '导入语音包后才能使用语音输入';
+// in the keyboard's own files: another phone's (a restored backup) would be wrong here
+const CALIBRATION = 'voice-calibration.txt';
+const UNREADABLE = '语音写法读取失败：这次说话没用上你定的写法，文件原样留着';
 const NO_PERMISSION = '先在幽默输入法 App 里允许麦克风';
 const BASIC_MODE = '基础模式下系统不让输入法录音，要用语音请在系统设置里把幽默输入法切到完整模式';
 const NO_MICROPHONE = '无法使用麦克风';
 const HINT = '点这里或麦克风 结束';
+const HOLD_HINT = '松开 上屏 · 上滑 取消';
+const HOLD_CANCEL = '松开手指，取消输入';
+// VoiceHoldOverlay's CANCEL_SHARE: sliding up this much of the keys' height drops what was said
+export const CANCEL_SHARE = 0.25;
 
 /** The layer over the keys while a talk is on. */
 @ObservedV2
@@ -33,6 +41,9 @@ export class VoiceShown {
   @Trace status: string = '';
   @Trace heard: string = '';
   @Trace level: number = 0;
+  // the space held; slid up into the cancel zone
+  @Trace hold: boolean = false;
+  @Trace cancelling: boolean = false;
 }
 
 export const VOICE_SHOWN: VoiceShown = new VoiceShown();
@@ -43,19 +54,106 @@ class VoiceInput {
   private session: audio.AudioSessionManager | undefined = undefined;
   // a talk's microphone being opened: a stop meanwhile closes it once open
   private opening: number = 0;
+  // the voice pack's stamp as last looked at, and whether it was ready then
+  private stamp: string | undefined = undefined;
+  private ready: boolean = false;
+  // 语音写法's generation whose failure to read was told
+  private unreadTold: number = -1;
 
-  /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. */
+  /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
   tap(): void {
     if (this.voice?.talking()) {
       this.voice.press('mic');
       return;
     }
-    this.begin();
+    this.begin(0);
   }
 
-  /** The layer over the keys tapped. */
+  /** The layer over the keys tapped; once a held space is let go, a press that cuts the tail short. */
   mask(): void {
-    this.voice?.press('mask');
+    this.voice?.press(this.voice.holding() ? 'again' : 'mask');
+  }
+
+  /** At a field's start: another pack, or none, in place lets go of the models kept for the old one (PackWatch). */
+  fieldStarted(): void {
+    const root = Typing.voiceRoot();
+    if (root === undefined) {
+      return;
+    }
+    try {
+      const stamp = voiceStamp(root);
+      if (stamp === this.stamp) {
+        return;
+      }
+      const before = this.stamp;
+      this.stamp = stamp;
+      this.ready = voicePackState(root).state === 'ready';
+      if (before !== undefined && this.voice !== undefined && !this.voice.talking()) {
+        this.voice.letGo();
+        // the generation it read is no one's now
+        voiceSweep(root);
+      }
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'voice pack: %{public}s', (e as Error).message);
+    }
+  }
+
+  /** SpaceLongPressBehavior.talks: the long press is the talk's only with a pack to talk with, outside a password. */
+  spaceTalks(): boolean {
+    return Typing.voiceSettings().holdTalks && this.ready && !Typing.inPassword();
+  }
+
+  /** The space held long: a talk till it is let go, [cancelPx] up from where it went down dropping it. */
+  hold(cancelPx: number): boolean {
+    if (this.voice?.talking()) {
+      return false;
+    }
+    this.begin(Math.max(1, cancelPx));
+    return this.voice?.holding() ?? false;
+  }
+
+  holding(): boolean {
+    return this.voice?.holding() ?? false;
+  }
+
+  /** The held finger [dy] px from where it went down, up negative. */
+  holdMoved(dy: number): void {
+    const zone = this.voice?.holdMoved(dy) ?? -1;
+    if (zone >= 0) {
+      VOICE_SHOWN.cancelling = zone === 1;
+      VOICE_SHOWN.status = zone === 1 ? HOLD_CANCEL : HOLD_HINT;
+    }
+  }
+
+  /** The held space let go; [cancelled]: the system took the touch, as the field going. */
+  lift(cancelled: boolean): void {
+    this.voice?.press(cancelled ? 'inputEnded' : 'lift');
+    if (!(this.voice?.talking() ?? false)) {
+      this.ended('');
+    }
+  }
+
+  /** Another key pressed after the lift. */
+  pressedAgain(): void {
+    if (this.voice?.holding()) {
+      this.voice.press('again');
+    }
+  }
+
+  /** The cursor moved during a talk: what it composed in the preview [gone] with the field's text, else taken away. */
+  taken(gone: boolean): void {
+    this.voice?.taken(gone ? 'gone' : 'away');
+  }
+
+  /** The field started again, or changed, during a talk: [same] the one it began in, [owns] its preview still the talk's. */
+  fieldChanged(same: boolean, owns: boolean): void {
+    if (this.voice?.talking()) {
+      this.voice.field(same, Typing.inPassword(), owns);
+    }
+  }
+
+  talking(): boolean {
+    return this.voice?.talking() ?? false;
   }
 
   /** Another of the bar's buttons, the candidates: they act as usual and the talk types what it has. */
@@ -76,6 +174,9 @@ class VoiceInput {
   inputEnded(): void {
     if (this.voice?.talking()) {
       this.voice.press('inputEnded');
+      if (!this.voice.talking()) {
+        this.ended('');
+      }
     }
   }
 
@@ -90,14 +191,16 @@ class VoiceInput {
     try {
       const silero = resources.getRawFileContentSync(SILERO);
       const bytes = silero.buffer.slice(silero.byteOffset, silero.byteOffset + silero.byteLength) as ArrayBuffer;
-      this.voice = new Voice(bytes, () => this.turns());
+      const device = `${deviceInfo.productModel} ${deviceInfo.displayVersion}`;
+      this.voice = new Voice(bytes, () => this.turns(), `${Typing.filesOf()}/${CALIBRATION}`, device);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'voice: %{public}s', (e as Error).message);
     }
     return this.voice;
   }
 
-  private begin(): void {
+  // [hold]: the held space's cancel distance in px, 0 for a tap
+  private begin(hold: number): void {
     if (Typing.inPassword()) {
       return;
     }
@@ -106,9 +209,15 @@ class VoiceInput {
       Typing.tell(NO_PACK);
       return;
     }
-    if (voicePack(root) === null) {
-      if (!this.importOwn(root)) {
-        Typing.tell(NO_PACK);
+    const pack = voicePackState(root);
+    if (pack.state !== 'ready') {
+      if (pack.state !== 'missing' || !this.importOwn(root)) {
+        // an update of the app is not to be had there
+        if (pack.state === 'needsNewerApp') {
+          Typing.tell(pack.tip);
+        } else {
+          Typing.tell(pack.tip, () => Typing.openApp(HOME_PAGE), '去导入');
+        }
       }
       return;
     }
@@ -118,8 +227,8 @@ class VoiceInput {
       Typing.tell(BASIC_MODE);
       return;
     }
-    if (!clipped && !granted()) {
-      Typing.tell(NO_PERMISSION, () => Typing.openApp(SETTINGS_PAGE, { 'scroll': 'voice' }), '去允许');
+    if (!clipped && !micGranted()) {
+      Typing.tell(NO_PERMISSION, () => Typing.openApp(HOME_PAGE), '去允许');
       return;
     }
     const voice = this.made();
@@ -127,8 +236,16 @@ class VoiceInput {
       Typing.tell(NO_MICROPHONE);
       return;
     }
+    const settings = Typing.voiceSettings();
+    const talk: VoiceTalk = {
+      endMark: settings.voiceEndMark,
+      unitSymbols: settings.voiceUnitSymbols,
+      writing: settings.voiceWritingOk ? settings.voiceWriting : '',
+      habits: settings.useHabits,
+      hold: hold
+    };
     try {
-      if (!voice.begin(Typing.voiceEngine(), root, Typing.voiceField(), true)) {
+      if (!voice.begin(Typing.voiceEngine(), root, Typing.voiceField(), true, talk)) {
         Typing.tell(NO_PACK);
         return;
       }
@@ -136,9 +253,24 @@ class VoiceInput {
       hilog.error(DOMAIN, TAG, 'voice begin: %{public}s', (e as Error).message);
       return;
     }
+    const hooks: VoiceHooks = {
+      field: '',
+      restarted: (same: boolean, owns: boolean) => this.fieldChanged(same, owns),
+      taken: (gone: boolean) => this.taken(gone)
+    };
+    Typing.voiceBegan(hooks);
+    const note = voice.note();
+    if (!settings.voiceWritingOk && settings.voiceWritingGen !== this.unreadTold) {
+      this.unreadTold = settings.voiceWritingGen;
+      Typing.tell(UNREADABLE);
+    } else if (note.length > 0) {
+      Typing.tell(note);
+    }
     VOICE_SHOWN.heard = '';
     VOICE_SHOWN.level = 0;
-    VOICE_SHOWN.status = '准备中…';
+    VOICE_SHOWN.hold = hold > 0;
+    VOICE_SHOWN.cancelling = false;
+    VOICE_SHOWN.status = hold > 0 ? HOLD_HINT : '准备中…';
     VOICE_SHOWN.on = true;
     if (clipped) {
       hilog.info(DOMAIN, TAG, 'voice: the UAT recording in place of the microphone');
@@ -165,7 +297,8 @@ class VoiceInput {
     voiceImport(raw.fd, raw.offset, raw.length, root, statfs.getFreeSizeSync(root)).then((done: VoiceImported) => {
       hilog.info(DOMAIN, TAG, 'voice: the HAP\'s pack: %{public}d %{public}s', done.version, done.said);
       if (done.version > 0) {
-        this.begin();
+        this.fieldStarted();
+        this.begin(0);
       } else {
         Typing.tell(done.said);
       }
@@ -231,7 +364,9 @@ class VoiceInput {
           voice.press('interrupted');
         }
       });
-      this.pausePlayback();
+      if (Typing.voiceSettings().voicePause) {
+        this.pausePlayback();
+      }
       await capturer.start();
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'voice microphone: %{public}s', JSON.stringify(e));
@@ -275,9 +410,25 @@ class VoiceInput {
     }
   }
 
+  // the layer gone and the microphone closed, [said] on the notice bar
+  private ended(said: string): void {
+    this.closeMicrophone();
+    VOICE_SHOWN.on = false;
+    VOICE_SHOWN.hold = false;
+    // a dropped talk ends with no turn of its own for the preview, which would stay and be typed with the next one
+    Typing.voiceCommit('');
+    Typing.voiceEnded();
+    if (said.length > 0) {
+      Typing.tell(said);
+    }
+  }
+
   private apply(t: VoiceTurn): void {
     if (t.kind === 'status') {
-      VOICE_SHOWN.status = t.text;
+      // the held talk's hint stays till the lift
+      if (!(this.voice?.holding() ?? false)) {
+        VOICE_SHOWN.status = t.text;
+      }
     } else if (t.kind === 'show') {
       VOICE_SHOWN.heard = t.text;
     } else if (t.kind === 'level') {
@@ -290,11 +441,7 @@ class VoiceInput {
     } else if (t.kind === 'stopMic') {
       this.closeMicrophone();
     } else if (t.kind === 'end') {
-      this.closeMicrophone();
-      VOICE_SHOWN.on = false;
-      if (t.text.length > 0) {
-        Typing.tell(t.text);
-      }
+      this.ended(t.text);
     }
   }
 }
@@ -308,17 +455,6 @@ function basicMode(): boolean {
   }
 }
 
-// the app's grant: the keyboard cannot ask for it itself
-function granted(): boolean {
-  try {
-    const info = bundleManager.getBundleInfoForSelfSync(bundleManager.BundleFlag.GET_BUNDLE_INFO_WITH_APPLICATION);
-    return abilityAccessCtrl.createAtManager().checkAccessTokenSync(info.appInfo.accessTokenId, MICROPHONE) ===
-      abilityAccessCtrl.GrantStatus.PERMISSION_GRANTED;
-  } catch (e) {
-    hilog.warn(DOMAIN, TAG, 'microphone grant: %{public}s', JSON.stringify(e));
-    return false;
-  }
-}
 
 export const VOICE: VoiceInput = new VoiceInput();
 
@@ -356,11 +492,13 @@ export struct VoiceLayer {
       .justifyContent(FlexAlign.Center)
       Text(this.shown.status)
         .fontSize(16)
-        .fontColor(this.color('keyText'))
+        .fontColor(this.shown.cancelling ? '#CF222E' : this.color('keyText'))
         .id('voice-status')
-      Text(HINT)
-        .fontSize(13)
-        .fontColor(this.color('altKeyText'))
+      if (!this.shown.hold) {
+        Text(HINT)
+          .fontSize(13)
+          .fontColor(this.color('altKeyText'))
+      }
     }
     .width('100%')
     .height('100%')

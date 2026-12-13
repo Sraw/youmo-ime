@@ -47,7 +47,7 @@ import { CANDIDATE_TEXT, CANDIDATES, CandidateBar } from './CandidateBar';
 import { ExpandedGrid, GRID } from './ExpandedGrid';
 import { OverApp, TitleRow, stripGround } from './OverApp';
 import { EDITING, EditingState, TextEditPanel } from './TextEditPanel';
-import { VOICE, VOICE_SHOWN, VoiceLayer, VoiceShown } from './Voice';
+import { CANCEL_SHARE, VOICE, VOICE_SHOWN, VoiceLayer, VoiceShown } from './Voice';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { PET, PetHost, PetLayer } from './Pet';
 import { KeyboardStyle, STYLE } from './KeyboardStyle';
@@ -422,6 +422,9 @@ struct KeyboardPage {
   private readonly resolvings: KeyResolvings = new KeyResolvings();
   private downX: number = 0;
   private downY: number = 0;
+  // where the last finger went down, and the key whose long press holds a talk (-1: none)
+  private fingerDownY: number = 0;
+  private holdAt: number = -1;
   private readonly popups: Map<number, OpenPopup> = new Map();
   // the symbol panel's two slots in vp, where the scene left them empty to be drawn here; undefined on another board
   @Local heldSymbols: string[] = [];
@@ -1007,7 +1010,12 @@ struct KeyboardPage {
       // the event's clock may not count the time asleep as nowMs's does: an age past any queue's is that, and none
       this.downAgo = downAgeOf(nowMs() - time);
       const all = event.touches.map((t: TouchObject) => t.id);
+      // VoiceHoldSession.pressedAgain: a press once the held space is let go cuts the tail short
+      if (this.holdAt < 0 && VOICE.holding()) {
+        VOICE.pressedAgain();
+      }
       each(changed, (id, x, y) => {
+        this.fingerDownY = y;
         if (fingers === this.fingers) {
           KEY_EFFECTS.touchedAt(x, y);
         }
@@ -1061,7 +1069,7 @@ struct KeyboardPage {
     k.first = this.firstOf(key) !== undefined;
     k.picks = this.listOf(key) !== undefined;
     k.long = send === 'lang' || HELD_RUNS.includes(functionLongPress(key.id)) || this.rootsOf(key) !== undefined ||
-      k.picks;
+      k.picks || send === 'sym:space' && VOICE.spaceTalks();
     k.bubble = this.bubbleText(key) !== undefined;
     k.letters = this.lettersOf(key);
     k.writes = this.writesOn(key);
@@ -1408,6 +1416,13 @@ struct KeyboardPage {
   }
 
   private heldLong(at: number, key: KeyNode): void {
+    if (key.actions.get('send') === 'sym:space') {
+      if (VOICE.spaceTalks() && VOICE.hold(this.pxHeight * CANCEL_SHARE)) {
+        this.holdAt = at;
+        KeyFeedback.buzz(true);
+      }
+      return;
+    }
     if (key.actions.get('send') === 'lang') {
       this.picker = this.pickerRows();
       return;
@@ -1435,6 +1450,10 @@ struct KeyboardPage {
   }
 
   private popupMoved(at: number, x: number, y: number): void {
+    if (at === this.holdAt) {
+      VOICE.holdMoved(y - this.fingerDownY);
+      return;
+    }
     const popup = this.popups.get(at);
     if (popup !== undefined && popup.open.moved(x, y + this.barPxHeight)) {
       if (popup.open.selected() >= 0) {
@@ -1446,6 +1465,11 @@ struct KeyboardPage {
   }
 
   private popupLifted(at: number, cancelled: boolean): void {
+    if (at === this.holdAt) {
+      this.holdAt = -1;
+      VOICE.lift(cancelled);
+      return;
+    }
     const popup = this.popups.get(at);
     if (popup === undefined) {
       this.bubbleGone(at);
@@ -1841,6 +1865,12 @@ struct KeyboardPage {
   @Monitor('shown.fieldStarts')
   fieldStarted(): void {
     this.letGoAll();
+    this.holdAt = -1;
+    // whether the space's long press talks is the field's and the pack's
+    if (this.scene !== undefined) {
+      const keys = this.scene.keys;
+      this.fingers?.keys(keys, keys.map((k: KeyNode) => this.touchKeyOf(k)));
+    }
     // here, not in Toolbar: it is not there while the bar shows words
     this.barState.fold.fieldStarted();
     this.barState.fold.dropSum();
