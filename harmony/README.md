@@ -144,7 +144,7 @@ names this machine's key files and holds their passwords, so it never goes into 
    For uat.py's cases that need the data group (settings, the app's pages, importing packs),
    `YOUMO_OHOS_PROFILE=agc-debug UAT=1 tools/build-hap.sh` signs with that file but the AGC debug profile
    `~/.ohos/config/youmo-agc-debug.p7b`, which carries the group; the script writes the combination to a mode-600 temporary
-   file it deletes on exit. Such a HAP imports only release-signed text packs (`HARMONY_TEXT_PACK` = a release's).
+   file in `~/.ohos/config` it deletes on exit. Such a HAP imports only release-signed text packs (`HARMONY_TEXT_PACK` = a release's).
 3. In case DevEco writes the entry again: `git update-index --skip-worktree harmony/build-profile.json5` in each
    worktree keeps `git add -A`/`commit -a` from taking it.
 

@@ -2176,6 +2176,14 @@ class HarmonyDriverTest(unittest.TestCase):
                 stack("[92,1454][155,1527]", text("好", "[92,1454][155,1527]"), text("hǎo", "[96,1417][150,1454]"))]}]}
         self.assertEqual("你好", uat._layout_nodes({"children": [cand]}, "cand-")["cand-0"]["text"])
 
+    def test_a_text_with_no_bounds_is_never_read_into_a_candidate(self):
+        # anywhere along the bar: the slack once let one in where the candidate's left met its top
+        for bounds in ("[29,1454][154,1527]", "[1500,1454][1600,1527]"):
+            cand = {"attributes": {"id": "cand-0", "bounds": bounds}, "children": [
+                {"attributes": {"type": "Text", "text": "X"}},
+                {"attributes": {"type": "Row"}, "children": [{"attributes": {"type": "Text", "text": "你", "bounds": bounds}}]}]}
+            self.assertEqual("你", uat._layout_nodes({"children": [cand]}, "cand-")["cand-0"]["text"], bounds)
+
     def test_reading_candidates_waits_for_the_bar_to_show(self):
         d, _ = self.driver([_harmony_layout(), _harmony_layout(cands=("你好",))])
         with mock.patch.object(uat.time, "sleep"):
@@ -2255,6 +2263,25 @@ class HarmonyDriverTest(unittest.TestCase):
             d.reach("B0", None)
             d.settings(key_drawing="Glide")
         self.assertIn("--ps key key_drawing", " | ".join(hdc.ran))
+
+    def test_an_app_that_cannot_reach_the_group_its_signing_gives_it_fails_rather_than_blocks(self):
+        no_group = _HARMONY_KEYS_LOG + "x E A05970/youmo: uat: not reset: no data group: 12300002\n"
+
+        class Signed(FakeHdc):
+            def sh(self, cmd):
+                if cmd.startswith("bm dump"):
+                    self.ran.append(cmd)
+                    return '"dataGroupIds": [\n    "group.1516753898738609155"\n'
+                return super().sh(cmd)
+        hdc = Signed([_harmony_layout()], no_group)
+        d = uat.HarmonyDriver("127.0.0.1:5557", hdc=hdc)
+        with mock.patch.object(uat.time, "sleep"), self.assertRaises(uat.Fail) as e:
+            d.reach("B0", None)
+        self.assertIn("App 却拿不到", str(e.exception))
+        # the profile is read once a driver: an install's does not change
+        with mock.patch.object(uat.time, "sleep"), self.assertRaises(uat.Fail):
+            d._reset_group()
+        self.assertEqual(1, sum(c.startswith("bm dump") for c in hdc.ran))
 
     def test_deleting_the_pack_confirms_in_the_dialog_not_on_the_page(self):
         page = _node("", "[0,0][9,9]", children=[

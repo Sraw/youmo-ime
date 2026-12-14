@@ -1547,8 +1547,8 @@ def kb160(d):
     d.type("nihao women ")
     # one straight line (uinput draws no bend): down past 滑选's 36 dp, then less than a line's 28 dp more, as each
     # step down after the first sideways one moves the free end a line. 0.9 of a row is that on a phone and unfolded
-    pitch = d._place("a", "滑")[1] - d._place("q", "滑")[1]
-    d.slide("g", -4, 0.9 * pitch / (d._place("w", "滑")[0] - d._place("q", "滑")[0]))
+    width, row = d.key_size()
+    d.slide("g", -4, 0.9 * row / width)
     kept = d.field_text()
     d.bksp()
     check(kept == "你好我们" and d.field_text() == "", f"滑选后「{kept}」，删后「{d.field_text()}」")
@@ -1573,8 +1573,9 @@ def kb161(d):
     d.bksp()
     back = d.cands()
     check("是" in back, f"⌫ 后 {back[:5]}")
-    # short of 笔画筛选灵敏度's 0.48 of the key's height, which a wide key's 0.4 of its width may pass
-    d.slide("f", 0.2)
+    # in rows, as 笔画筛选灵敏度 is in key heights (「中」 0.48): a wide key's 0.4 of its width may pass it
+    width, row = d.key_size()
+    d.slide("f", 0.3 * row / width)
     p = d.preedit()
     check(p.replace(" ", "").replace("'", "") == "shif", f"短划后拼音行「{p}」")
     return f"{was[:3]} → {c[:3]} → {back[:3]}，「{p}」"
