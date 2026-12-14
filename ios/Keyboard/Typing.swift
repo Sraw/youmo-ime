@@ -125,8 +125,9 @@ final class Typing {
     var english: Bool { im == InputMethod.english }
     var enabled: [String] { methods.enabled() }
     private(set) var scheme = ""
-    /// The controller showing the keyboard: one hiding after another showed does not close the other's engine.
-    private var owner: ObjectIdentifier?
+    /// The controller showing the keyboard: one hiding after another showed does not close the other's engine. Weak: one
+    /// let go without its field's end (its host killed) is not taken for the next made at its address.
+    private weak var owner: AnyObject?
     private var memory = MemoryWatch()
     /// Why there is no engine, for the bar; nil when typing works. The gate says it first: the bar shows it only when
     /// the pack changed between the gate's look and a key.
@@ -172,11 +173,11 @@ final class Typing {
 
     /// [owner] shows the keyboard: its hiding closes the engine, another's does not.
     func own(_ owner: AnyObject) {
-        self.owner = ObjectIdentifier(owner)
+        self.owner = owner
     }
 
     func owned(by owner: AnyObject) -> Bool {
-        self.owner == ObjectIdentifier(owner)
+        self.owner === owner
     }
 
     /// The engine opened if it is not: nil, else the gate to show.
@@ -381,7 +382,7 @@ final class Typing {
 
     /// [owner] hid the keyboard: as [close], unless another controller showed it since.
     func endField(owner: AnyObject) {
-        guard self.owner == ObjectIdentifier(owner) else { return }
+        guard self.owner === owner else { return }
         self.owner = nil
         close()
     }

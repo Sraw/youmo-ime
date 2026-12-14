@@ -80,6 +80,16 @@ final class HarnessSelfTests: HarnessCase {
         typesNihao()
     }
 
+    /// A controller let go without its field's end (its host killed) owns the session no more: the next one, likely made
+    /// at its address, is not told the field's news as the owner before its own field starts.
+    func testOwnerLetGoOwnsNothing() throws {
+        try harness()
+        for _ in 0..<20 {
+            autoreleasepool { Typing.shared.own(KeyboardViewController()) }
+            XCTAssertFalse(Typing.shared.owned(by: KeyboardViewController()))
+        }
+    }
+
     /// The keyboard's ⌄ (hide_keyboard) puts it away in a later turn, as dismissKeyboard does: not inside the tap.
     func testHideKeyboardLater() throws {
         try launch()

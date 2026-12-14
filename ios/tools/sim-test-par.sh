@@ -62,7 +62,8 @@ fi
 # the quiet lane: tests of time that the other simulators' load makes late, run alone once the shards are done
 QUIET="testEdgeKeysAnswerAtOnce test7StoreWanted testMenuGoes testLetGo testLetGoSameKind testCandidateMenu testExpanded"
 TESTS=$(for t in $ALL; do case " $QUIET " in (*" $t "*) ;; (*) echo "$t" ;; esac; done)
-QUIET_LIST=$(for t in $QUIET; do grep -qx "$t" <<<"$ALL" && echo "$t"; done | paste -sd, -)
+# `if`, not `&&`: a quiet test missing from ONLY's list would end the loop false and, under pipefail, the script
+QUIET_LIST=$(for t in $QUIET; do if grep -qx "$t" <<<"$ALL"; then echo "$t"; fi; done | paste -sd, -)
 [ -z "$RETRY" ] || QUIET_LIST=""
 
 # longest first, each to the shard with the least so far; `unit` is the unit tests, testNoFullAccess has a reboot

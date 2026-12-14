@@ -224,7 +224,7 @@ if [ "$TEST" != testNoFullAccess ]; then
       units) only+=(-only-testing:YoumoTests -only-testing:YoumoKeyboardTests -only-testing:YoumoHarnessTests) ;;
       harness) only+=(-only-testing:YoumoHarnessTests) ;;
       # the harness's by class, or one by Class/testName
-      *HarnessTests|*HarnessTests/*) only+=("-only-testing:YoumoHarnessTests/$t") ;;
+      *Harness*Tests|*Harness*Tests/*) only+=("-only-testing:YoumoHarnessTests/$t") ;;
       *) only+=("-only-testing:$T/$t") ;;
     esac
   done
