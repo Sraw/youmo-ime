@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, feedbackFlipped, feedbackOn, newlineCommits } from 'libyoumo_ohos.so';
+  doubleSpaceText, feedbackFlipped, feedbackOn, fieldTakesLines, newlineBy } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -1932,23 +1932,24 @@ export class Typing {
     Typing.useMethod();
   }
 
-  /**
-   * Long-press Return's 换行: as Rust's newlineCommits, Return's own in a field of one line. A field whose Return is a
-   * new line gets Return's too, as ArkWeb drops an inserted '\n' and takes the key; only a field of lines whose Return
-   * acts (a chat's 发送) gets '\n' as text, which ArkWeb still drops.
-   */
+  /** Long-press Return's 换行 and the clipboard's ⏎, as Rust's newlineBy: a line break, never the field's action. */
   static newline(): void {
-    const lines = Typing.attribute?.inputPattern === inputMethod.TextInputType.MULTILINE || Typing.multiLine();
-    if (newlineCommits(lines) && !Typing.multiLine()) {
+    const by = newlineBy(Typing.attribute?.inputPattern ?? -1, Typing.multiLine());
+    if (by === 'text') {
+      // the first candidate in first: Typing.text's
       Typing.text('\n');
-    } else {
-      // a line broken, not Return tapped: the engine's Return would put the letters in as typed, so the first candidate
-      // goes in first, as Typing.text's
-      if (Typing.multiLine() && Typing.composing()) {
-        Typing.commitFirst();
-      }
-      Typing.key('enter');
+      return;
     }
+    // a line broken, not Return tapped: the engine's Return would put the letters in as typed
+    if (by === 'key' && Typing.composing()) {
+      Typing.commitFirst();
+    }
+    Typing.key('enter');
+  }
+
+  /** A field that may hold lines (Rust's fieldTakesLines), its Return a new line or not: a chat's box too. */
+  static takesLines(): boolean {
+    return Typing.multiLine() || fieldTakesLines(Typing.attribute?.inputPattern ?? -1);
   }
 
   /** SpaceCursor's field: one whose Return is a new line. */

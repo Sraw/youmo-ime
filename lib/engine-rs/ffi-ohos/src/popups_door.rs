@@ -169,14 +169,33 @@ pub fn caps_wanted(mode: i32, before: String) -> bool {
     crate::caps::wanted_at(mode, &before)
 }
 
-/// Long-press Return's 换行 ([newline_commits](youmo_board::field::newline_commits)): a line break as text where the
-/// field takes lines; else Return's own. HarmonyOS tells a keyboard of no terminal's raw keys.
+/// Whether a field of IME Kit's inputPattern [pattern] may hold lines. IME Kit tells a keyboard no more than the
+/// pattern and Return, and ArkUI's TextArea (a chat's, Return 发送, too) and its one-line TextInput both tell NONE (-1):
+/// any field of text may, only one of code (number, phone, email, address, password, name) is known to be one line.
 #[napi(catch_unwind)]
-pub fn newline_commits(multi_line: bool) -> bool {
-    youmo_board::field::newline_commits(&youmo_board::field::EditorTraits {
-        is_multi_line: multi_line,
+pub fn field_takes_lines(pattern: i32) -> bool {
+    // NONE, TEXT, MULTILINE
+    matches!(pattern, -1..=1)
+}
+
+/// Long-press Return's 换行 (and the clipboard's ⏎) in a field of [pattern] whose Return is a new line or not:
+/// [newline_commits](youmo_board::field::newline_commits)'s line break where the field takes lines, never the field's
+/// action, what is typed committed first. `key`: Return's key, where Return is the new line (ArkWeb drops an inserted
+/// '\n' and takes the key); `text`: '\n' typed, where Return acts (a chat's 发送); `return`: Return's own, in a field
+/// of one line. HarmonyOS tells a keyboard of no terminal's raw keys.
+#[napi(catch_unwind)]
+pub fn newline_by(pattern: i32, return_is_newline: bool) -> String {
+    let lines = field_takes_lines(pattern) || return_is_newline;
+    let commits = youmo_board::field::newline_commits(&youmo_board::field::EditorTraits {
+        is_multi_line: lines,
         ..Default::default()
-    })
+    });
+    match (commits, return_is_newline) {
+        (false, _) => "return",
+        (true, true) => "key",
+        (true, false) => "text",
+    }
+    .into()
 }
 
 #[napi(object)]
@@ -192,4 +211,25 @@ pub fn method_menu(enabled: Vec<String>, current: String, fit: i32, toward: Opti
     let menu = youmo_board::finger_menu::InputMethodMenu::of(&enabled, &current, fit.max(0) as usize)
         .toward(toward.as_deref());
     MethodMenu { methods: menu.methods, start: menu.start as i32, current: menu.current.map(|c| c as i32) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_chat_box_breaks_the_line_and_never_sends() {
+        // ArkUI's TextArea with enterKeyType(Send): NONE, Return 发送 (KB-370 on the emulator)
+        assert_eq!("text", newline_by(-1, false));
+        assert!(field_takes_lines(-1));
+        // its TextArea of lines, Return a new line: Return's key, which ArkWeb takes as it drops a '\n'
+        assert_eq!("key", newline_by(-1, true));
+        assert_eq!("text", newline_by(1, false));
+        assert_eq!("text", newline_by(0, false));
+        // email (5), address (6), number (2), password (7): one line, Return's own
+        for one_line in [2, 3, 5, 6, 7, 8, 10, 13] {
+            assert!(!field_takes_lines(one_line));
+            assert_eq!("return", newline_by(one_line, false));
+        }
+    }
 }
