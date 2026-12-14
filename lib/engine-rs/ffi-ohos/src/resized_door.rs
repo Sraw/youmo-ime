@@ -1,5 +1,6 @@
 //! A fold, an unfold or a turn under the keyboard: board's `resized` rule. IME Kit's attribute has no field id nor name,
-//! so a field is its app, its pattern and Return's kind for `ContextMemory::field`'s id and kind, its placeholder the hint.
+//! so a field is its app, its pattern and Return's kind for `ContextMemory::field`'s id and kind, its ability and
+//! capitalize mode for the name (the app's other window, a name field's words capitalized), its placeholder the hint.
 #[cfg(target_env = "ohos")]
 use napi_derive_ohos::napi;
 use youmo_board::memory::ContextMemory;
@@ -10,9 +11,10 @@ use youmo_board::resized::Start;
 /// How long after a resize an app may take to start its same field again (Android's).
 pub const KEPT_MS: i64 = 2000;
 
-pub fn field_key(app: &str, pattern: i32, enter: i32, placeholder: &str) -> String {
+pub fn field_key(app: &str, pattern: i32, enter: i32, placeholder: &str, ability: &str, capitalize: i32) -> String {
     let some = |s: &str| (!s.is_empty()).then_some(s.to_string());
-    ContextMemory::field(some(app).as_deref(), enter, pattern, None, some(placeholder).as_deref())
+    let name = format!("{ability}/{capitalize}");
+    ContextMemory::field(some(app).as_deref(), enter, pattern, Some(&name), some(placeholder).as_deref())
 }
 
 pub fn start_name(s: Start) -> &'static str {
@@ -57,8 +59,15 @@ impl ResizeKept {
 
 #[cfg(target_env = "ohos")]
 #[napi(catch_unwind)]
-pub fn resize_field(app: String, pattern: i32, enter: i32, placeholder: String) -> String {
-    field_key(&app, pattern, enter, &placeholder)
+pub fn resize_field(
+    app: String,
+    pattern: i32,
+    enter: i32,
+    placeholder: String,
+    ability: String,
+    capitalize: i32,
+) -> String {
+    field_key(&app, pattern, enter, &placeholder, &ability, capitalize)
 }
 
 #[cfg(test)]
@@ -68,17 +77,33 @@ mod tests {
     // a page's fields: the same app and pattern, told apart by their placeholders
     #[test]
     fn the_same_field_is_kept_through_a_fold_another_drops_the_code() {
-        let search = field_key("com.example.browser", 0, 3, "搜索");
+        let field = |pattern, placeholder| field_key("com.example.browser", pattern, 3, placeholder, "EntryAbility", 0);
+        let search = field(0, "搜索");
         let mut kept = Kept::new(KEPT_MS);
         kept.resized(Some(search.clone()), true, 0);
         assert!(kept.finishing(300));
-        assert_eq!("keep", start_name(kept.started(Some(&field_key("com.example.browser", 0, 3, "搜索")), 320)));
+        assert_eq!("keep", start_name(kept.started(Some(&field(0, "搜索")), 320)));
         kept.resized(Some(search.clone()), true, 1000);
         assert!(kept.finishing(1300));
-        assert_eq!("drop", start_name(kept.started(Some(&field_key("com.example.browser", 0, 3, "姓名")), 1320)));
+        assert_eq!("drop", start_name(kept.started(Some(&field(0, "姓名")), 1320)));
         kept.resized(Some(search), true, 5000);
         assert!(kept.finishing(5300));
-        assert_eq!("drop", start_name(kept.started(Some(&field_key("com.example.browser", 0, 9, "搜索")), 5320)));
-        assert_ne!(field_key("", 0, 0, ""), field_key("a", 0, 0, ""));
+        assert_eq!("drop", start_name(kept.started(Some(&field(9, "搜索")), 5320)));
+        assert_ne!(field_key("", 0, 0, "", "", 0), field_key("a", 0, 0, "", "", 0));
+    }
+
+    // the same app's other ability, or a field capitalizing its words (a name's) where the other does not
+    #[test]
+    fn the_ability_and_the_capitalize_mode_tell_fields_apart() {
+        let search = field_key("com.example.browser", 0, 3, "搜索", "EntryAbility", 0);
+        let mut kept = Kept::new(KEPT_MS);
+        for other in [
+            field_key("com.example.browser", 0, 3, "搜索", "PopupAbility", 0),
+            field_key("com.example.browser", 0, 3, "搜索", "EntryAbility", 2),
+        ] {
+            kept.resized(Some(search.clone()), true, 0);
+            assert!(kept.finishing(300));
+            assert_eq!("drop", start_name(kept.started(Some(&other), 320)), "{other}");
+        }
     }
 }
