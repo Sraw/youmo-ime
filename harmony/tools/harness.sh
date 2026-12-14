@@ -1,0 +1,55 @@
+#!/bin/sh
+# The keyboard's test harness (entry/src/ohosTest/ets/harness and test/*Harness.test.ets) on an emulator, strictly: what a
+# case needs and lacks fails it, and the run passes only when every case expected logged both its HARNESS-RAN and its
+# HARNESS-DONE (hypium has no "skipped": a case returning early passes). No case run is a failure.
+# harness.sh [unit|<Class>/<case>]: all the harness's cases, or one, which must be among them.
+# HDC_SERIAL: the device (default hdc's only one); HARNESS_NO_BUILD=1 installs the HAPs as last built; the rest as for
+# build-hap.sh (TEXT_PACK, YOUMO_ORT_DIR).
+set -e
+here="$(cd "$(dirname "$0")" && pwd)"
+deveco="${DEVECO:-/Applications/DevEco-Studio.app/Contents}"
+hdc="$deveco/sdk/default/openharmony/toolchains/hdc${HDC_SERIAL:+ -t $HDC_SERIAL}"
+bundle=io.github.sraw.youmo
+export DEVECO_SDK_HOME="$deveco/sdk"
+export PATH="$deveco/tools/node/bin:$deveco/tools/ohpm/bin:$PATH"
+tests="$here/../entry/src/ohosTest/ets"
+sources="$(ls "$tests"/harness/*.test.ets "$tests"/test/*Harness.test.ets 2>/dev/null || true)"
+# harnessCase('<Class>/<case>', ...) is how every harness case starts
+expected="$(cat $sources | grep -o "harnessCase('[A-Za-z0-9]*/[A-Za-z0-9]*'" | sed "s/harnessCase('//; s/'//" | sort)"
+[ -n "$expected" ] || { echo "harness: no case found in $tests" >&2; exit 1; }
+case "${1:-unit}" in
+  unit)
+    classes="$(echo "$expected" | cut -d/ -f1 | sort -u | paste -sd, -)" ;;
+  */*)
+    echo "$expected" | grep -qx "$1" || { echo "harness: no case $1 (harness.sh lists them in its failure)" >&2; echo "$expected" >&2; exit 1; }
+    expected="$1"
+    classes="$(echo "$1" | tr / '#')" ;;
+  *)
+    echo "usage: harness.sh [unit|<Class>/<case>]" >&2; exit 2 ;;
+esac
+if [ "${HARNESS_NO_BUILD:-}" != 1 ]; then
+  "$here/build-hap.sh"
+  (cd "$here/.." && "$deveco/tools/hvigor/bin/hvigorw" --mode module -p module=entry@ohosTest -p isOhosTest=true \
+    -p product=default -p buildMode=test assembleHap --no-daemon)
+fi
+out="$here/../entry/build/default/outputs"
+$hdc install -r "$out/default/entry-default-signed.hap" "$out/ohosTest/entry-ohosTest-signed.hap"
+# the emulator's screen reader starts by itself at times, and changes what the keyboard does
+$hdc shell aa force-stop com.huawei.hmos.screenreader >/dev/null 2>&1 || true
+$hdc shell hilog -r >/dev/null
+report="$($hdc shell aa test -b $bundle -m entry_test -s unittest OpenHarmonyTestRunner -s class "$classes" \
+  -s youmoStrict 1 -s timeout 300000)"
+echo "$report" | grep -E 'stream=|Tests run' | grep -v 'stream=$' || true
+log="$($hdc shell hilog -x -D 0x5970 | grep -o 'HARNESS-[A-Z]* [A-Za-z0-9/]*' || true)"
+ran="$(echo "$log" | sed -n 's/^HARNESS-RAN //p' | sort)"
+done_="$(echo "$log" | sed -n 's/^HARNESS-DONE //p' | sort)"
+count="$(echo "$expected" | wc -l | tr -d ' ')"
+fail=0
+for c in $expected; do
+  echo "$ran" | grep -qx "$c" || { echo "harness: $c did not run" >&2; fail=1; continue; }
+  echo "$done_" | grep -qx "$c" || { echo "harness: $c ran but did not reach its end" >&2; fail=1; }
+done
+echo "$report" | grep -q "Tests run: $count, Failure: 0, Error: 0, Pass: $count" ||
+  { echo "harness: hypium did not pass all $count" >&2; fail=1; }
+[ "$fail" = 0 ] && echo "harness: $count of $count ran and passed"
+exit $fail
