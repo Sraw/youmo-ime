@@ -6,12 +6,16 @@ package org.fcitx.fcitx5.android.input.voice
 
 import android.content.ComponentCallbacks2
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackManifest
 import org.fcitx.fcitx5.android.pack.PackRequirement
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.manifest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -75,6 +79,18 @@ class VoiceModelsOutdatedTest {
         assertEquals(old, got.first)
         assertEquals(4, got.second.manifest?.version)
         assertEquals(2, reads)
+    }
+
+    // VoiceEngine.acquire's reads, on the app's own shelf: 0.7.2's first talk hung here on `===`, the Kotlin shelf in the tests
+    // giving one object till the next load
+    @Test
+    fun theVoicePackOnTheAppsShelfIsOneMoment() {
+        val shelf = TestShelves.shelf(PackKind.VOICE)
+        assertNotSame("a status per read, or this case proves nothing", shelf.status(PackKind.VOICE), shelf.status(PackKind.VOICE))
+        val (dir, status) = onePack({ shelf.status(PackKind.VOICE) }) { shelf.dir(PackKind.VOICE) }
+        assertNotNull(dir)
+        assertEquals(shelf.dir(PackKind.VOICE), dir)
+        assertTrue("$status", status is PackStatus.Ready)
     }
 
     // each read a new object, as the Rust shelf's; the import lands right after the first directory read

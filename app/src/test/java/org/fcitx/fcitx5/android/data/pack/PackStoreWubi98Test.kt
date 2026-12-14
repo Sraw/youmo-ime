@@ -10,8 +10,8 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
-import org.fcitx.fcitx5.android.pack.PackShelf
 import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.pack.Shelf
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -34,9 +34,9 @@ class PackStoreWubi98Test {
 
     private val v98 = InputMethodCatalog.VERSIONS.values.map { "${InputMethodCatalog.TABLE_DIR}/${it.file}" }
 
-    private fun shelfOf(version: Int, paths: List<String>): PackShelf {
+    private fun shelfOf(version: Int, paths: List<String>): Shelf {
         val root = Files.createTempDirectory("packs").toFile().apply { deleteOnExit() }
-        val shelf = PackShelf(root, listOf(TestShelves.packs.publicKey), PackStore.requirements()).apply { load() }
+        val shelf = TestShelves.rustShelf(root, PackStore.requirements()).apply { load() }
         val pack = TestShelves.packs.pack(PackKind.TEXT, paths.associateWith { it.toByteArray() }, version, BuildConfig.PACK_TEXT_FORMAT)
         assertTrue(shelf.import(pack.inputStream()) is ImportResult.Imported)
         return shelf

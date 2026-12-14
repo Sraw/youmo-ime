@@ -4,10 +4,12 @@
  */
 package org.fcitx.fcitx5.android.data.pack
 
+import org.fcitx.fcitx5.android.engine.rs.RustPackShelf
+import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackRequirement
-import org.fcitx.fcitx5.android.pack.PackShelf
+import org.fcitx.fcitx5.android.pack.Shelf
 import org.fcitx.fcitx5.android.pack.TestPacks
 import java.io.File
 import java.nio.file.Files
@@ -15,6 +17,8 @@ import java.nio.file.Files
 /**
  * Keyboard tests type with both packs there (KeyboardHarness); packs hold a dummy file, the text pack also the engine
  * data the test tasks build (pinyin, tables, strokes; linked), which the Rust engine maps as from an imported pack.
+ * Every shelf is the app's, youmo-pack's through the host's build of the library: a status is a new object each read,
+ * which ime-core's PackShelf (one object till the next load) hid till a device hung on it (0.7.2's first talk).
  */
 object TestShelves {
 
@@ -25,11 +29,19 @@ object TestShelves {
     fun pack(kind: PackKind, version: Int = 1, format: Int = 1): ByteArray =
         packs.pack(kind, mapOf(FILES.getValue(kind) to "$kind v$version".toByteArray()), version, format)
 
-    fun shelf(vararg kinds: PackKind): PackShelf {
+    /** Not loaded. */
+    fun rustShelf(
+        root: File,
+        requirements: Map<PackKind, PackRequirement> = this.requirements,
+        clock: () -> Long = System::currentTimeMillis,
+        support: EngineSupport = EngineSupport { null },
+    ): Shelf = RustPackShelf(root, listOf(packs.publicKey), requirements, clock = clock, support = support)
+
+    fun shelf(vararg kinds: PackKind): Shelf {
         // deleteOnExit takes an empty directory only: the packs imported are gone with the JVM by a hook of their own
         val dir = Files.createTempDirectory("packs").toFile()
         Runtime.getRuntime().addShutdownHook(Thread { dir.deleteRecursively() })
-        val shelf = PackShelf(dir, listOf(packs.publicKey), requirements)
+        val shelf = rustShelf(dir)
         shelf.load()
         for (kind in kinds) check(shelf.import(pack(kind).inputStream()) is ImportResult.Imported) { "$kind not imported" }
         if (PackKind.TEXT in kinds) linkEngineData(shelf.dir(PackKind.TEXT)!!)
@@ -53,7 +65,7 @@ object TestShelves {
     private val both by lazy { shelf(PackKind.TEXT, PackKind.VOICE) }
 
     /** Both by default (shared); the others missing. */
-    fun use(text: Boolean = true, voice: Boolean = true): PackShelf {
+    fun use(text: Boolean = true, voice: Boolean = true): Shelf {
         val shelf = if (text && voice) both else shelf(*listOfNotNull(PackKind.TEXT.takeIf { text }, PackKind.VOICE.takeIf { voice }).toTypedArray())
         PackStore.useShelf(shelf)
         return shelf
