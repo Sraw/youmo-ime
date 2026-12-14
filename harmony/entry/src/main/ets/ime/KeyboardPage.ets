@@ -6,12 +6,12 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyTouches, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer,
   ScenePickerLook, SceneSize, SceneTheme, SceneWritten, TouchAct, TouchLive, TouchPoint, symbolPopup, syllableKey,
-  scrollRestItem, filterBarHeight, SwipeAction } from 'libyoumo_ohos.so';
+  scrollRestItem, filterBarHeight, SplitPlace, SwipeAction } from 'libyoumo_ohos.so';
 import { CandidateCard } from './CandidateCard';
 import { ClipboardBar, ClipboardPanel } from './ClipboardPanel';
 import { KeyFeedback } from './KeyFeedback';
 import { chooseTones, tonesChosen } from './FilterBar';
-import { cellCommit, scrollShown } from './KeyResolvings';
+import { cellCommit, KeyResolvings, keysState, scrollShown } from './KeyResolvings';
 import { ColumnMenu, ColumnMenuView, runColumnMenu } from './ScrollMenu';
 import { ThemeSounds } from './ThemeSounds';
 import { KEY_EFFECTS, KeyEffectsLayer } from './KeyEffects';
@@ -42,7 +42,7 @@ import { PET, PetHost, PetLayer } from './Pet';
 import { KeyboardStyle, STYLE } from './KeyboardStyle';
 import { DockMark, FloatingStrip, OneHandedSide } from './StyleViews';
 import { TextWidths } from './TextWidths';
-import { DrawnPop, Env, KeyboardActs, minuteNow, OpenPopup, textOf } from './KeyboardActs';
+import { DrawnPop, Env, KeyboardActs, minuteNow, OpenPopup, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
 import { Settings } from '../common/Settings';
 import { SYMBOL_KEY, SideCategory, SymbolBoard } from './SymbolBoard';
 
@@ -66,6 +66,9 @@ const TONE = 'action:tone-';
 const STROKE = 'action:stroke-';
 // Android's ScrollColumn.ITEM_TEXT_DP
 const SCROLL_TEXT = 16;
+// InputView's SIDE_BUTTON_DP: the swap button between the docked keys and their side
+const SWAP_DP = 56;
+const NO_SPLIT: SplitPlace = { boardX: 0, boardWidth: 0, areaKind: '', areaX: 0, areaWidth: 0, swapX: 0, swapWidth: 0 };
 const TRAIL_DP = 6;
 const INK_DOT = 0.1;
 const TRAIL_ALPHA = 0xB0 / 0xFF;
@@ -105,7 +108,7 @@ struct KeyboardPage {
 
   // and the grid, which goes on from it
   private layOutBar(): void {
-    CANDIDATES.layOut(this.shown, this.acts.english() && !this.shown.quick, this.acts.pxWidth, this.textWidth,
+    CANDIDATES.layOut(this.shown, this.acts.english() && !this.shown.quick, this.barPxWidth(), this.textWidth,
       this.pet.reachStart, this.pet.reachEnd);
     if (this.expanded) {
       this.openGrid();
@@ -398,6 +401,126 @@ struct KeyboardPage {
     this.acts.fingers?.cancel();
     this.sideFingers?.cancel();
     this.filterFingers?.cancel();
+    this.wideFingers?.cancel();
+  }
+
+  // a large screen's side area beside the docked keys (Android's WideSideKeyboard): a board of its own, its own fingers
+  private readonly wideCtx: CanvasRenderingContext2D =
+    new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
+  private widePainter: ScenePainter | undefined = undefined;
+  private wideFingers: KeyFingers<KeyNode> | undefined = undefined;
+  private wideTouches: KeyTouches | undefined = undefined;
+  private wideScene: Scene | undefined = undefined;
+  private readonly wideResolvings: KeyResolvings = new KeyResolvings();
+  private widePressed: KeyNode | undefined = undefined;
+  private widePx: number[] = [0, 0];
+  @Local wideColumns: ScrollSide[] = [];
+
+  // what shows decides where the keys go (InputView.placement): the window, the letters last, a narrow keyboard
+  private placeSplit(): void {
+    const over = this.barState.more && this.idle() || this.editing.open || this.shown.quickList && !this.shown.clipboard;
+    const window = this.acts.splitWindow(this.expanded, this.shown.clipboard, over);
+    STYLE.placeSplit(window, this.acts.lettersShown(), this.acts.narrowShown(window));
+  }
+
+  @Monitor('expanded', 'shown.clipboard', 'barState.more', 'editing.open', 'shown.quickList', 'style.splits', 'style.wide')
+  splitShownChanged(): void {
+    this.placeSplit();
+  }
+
+  @Monitor('style.split')
+  splitPlaced(): void {
+    this.wideFingers?.cancel();
+    this.buildWide();
+    this.layOutBar();
+    this.drawBar();
+  }
+
+  private buildWide(): void {
+    const p = this.style.split;
+    const theme = this.acts.theme;
+    const name = p?.areaKind === 'Pad' ? WIDE_PAD : p?.areaKind === 'Columns' ? WIDE_COLUMNS : '';
+    const layout = this.acts.layouts.get(name);
+    if (layout === undefined || theme === undefined || this.widePx[0] <= 0 || this.widePx[1] <= 0) {
+      this.wideScene = undefined;
+      this.wideColumns = [];
+      return;
+    }
+    const settings = Typing.keySettings();
+    const punctuation = this.acts.punctuation;
+    // its keys' marks and the user's swipes on them, as any board's (num/7 is the number pad's 7)
+    const keys = this.wideResolvings.of(layout, settings, false);
+    keys?.setState(keysState(settings, false, punctuation, false, undefined));
+    const env = new Env(this.widePx[0], this.widePx[1], this.getUIContext().vp2px(1), this.shown.dark, 'none',
+      nameOf(this.shown.im), false, keys === null ? undefined : JSON.parse(keys.marks()) as Object);
+    env.texts.shows(punctuation);
+    env.texts.alts = keys?.readings() ?? {};
+    env.compact = PANEL_ROOM.compact;
+    try {
+      const built = buildScene(theme, layout, JSON.stringify(env), this.acts.measurer, (t: Lacking) => this.measure(t));
+      built.problems.forEach((p) => hilog.error(DOMAIN, TAG, 'wide refused: %{public}d %{public}s', p.line, p.message));
+      this.wideScene = built.scene;
+      const nodes = built.scene?.keys ?? [];
+      this.wideTouches?.setSwipes(settings.keySwipes);
+      this.wideFingers?.keys(nodes, nodes.map((k: KeyNode) => this.acts.touchKey(k, '', k.shortcut)));
+      const ui = this.getUIContext();
+      const vp = (b: Box): Box => new Box(ui.px2vp(b.left), ui.px2vp(b.top), ui.px2vp(b.right), ui.px2vp(b.bottom));
+      this.wideColumns = (built.scene?.slots ?? []).filter((s) => s.kind === 'scroll')
+        .map((s) => new ScrollSide(vp(s.bounds), scrollShown(settings, 'scroll', s.list, this.shown.field, '', false,
+          punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'wide: %{public}s', (e as Error).message);
+    }
+    this.speak();
+    this.drawWide();
+  }
+
+  private drawWide(): void {
+    const scene = this.wideScene;
+    const painter = this.widePainter;
+    if (scene === undefined || painter === undefined) {
+      return;
+    }
+    painter.width = this.widePx[0];
+    painter.height = this.widePx[1];
+    this.wideCtx.clearRect(0, 0, this.widePx[0], this.widePx[1]);
+    painter.drawAll(scene.base);
+    for (const k of scene.keys) {
+      painter.drawAll(k.ops(k === this.widePressed));
+    }
+    for (const sl of scene.slots) {
+      painter.drawAll(sl.ops);
+    }
+  }
+
+  // ordinary keys: a tap is the board's own key's (the pad's 7 the number pad's), a swipe its command or text
+  private wideAct(key: KeyNode, act: TouchAct): void {
+    switch (act.kind) {
+      case 'pressed':
+        this.widePressed = act.n === 1 ? key : undefined;
+        Typing.touched(act.n === 1);
+        break;
+      case 'feel':
+        if (act.n === 1) {
+          KeyFeedback.buzz(true);
+        } else {
+          KeyFeedback.press(key.sound, key.kind);
+        }
+        break;
+      case 'click': {
+        const send = key.actions.get('send') ?? '';
+        this.acts.inTurn(this.acts.inkAction(send), () => this.acts.act(key, send));
+        break;
+      }
+      case 'command':
+        this.acts.inTurn('other', () => this.acts.command(act.text));
+        break;
+      case 'text':
+        this.acts.itemInTurn(act.text, 'as-is');
+        break;
+      default:
+        break;
+    }
   }
 
 
@@ -405,6 +528,7 @@ struct KeyboardPage {
   private letGoPage(): void {
     this.sideFingers?.cancel();
     this.filterFingers?.cancel();
+    this.wideFingers?.cancel();
     this.expanded = false;
     this.picker = [];
     KEYBOARD_PICKER.close();
@@ -515,14 +639,24 @@ struct KeyboardPage {
         const action: SpokenAction = { words: a.words, run: () => this.acts.fingers?.runAction(key, a.way) };
         return action;
       });
+      // docked keys start past the room the split leaves at their left
+      const left = this.style.splitLeft();
       const keys = spoken(this.spokenKeys, scene.keys, this.acts.shownBoard() === 'Number',
-        side ? this.acts.pxWidth - this.sidePxWidth : 0, this.barPxHeight, click, actions);
-      this.spokenKeys = filters === undefined || this.filters === 0 ? keys : keys.concat(spoken(this.spokenKeys, filters.keys,
-        false, 0, this.barPxHeight + this.sidePxHeight, (key: KeyNode): void => {
+        (side ? this.acts.pxWidth - this.sidePxWidth : 0) + left, this.barPxHeight, click, actions);
+      const filtered = filters === undefined || this.filters === 0 ? keys : keys.concat(spoken(this.spokenKeys, filters.keys,
+        false, left, this.barPxHeight + this.sidePxHeight, (key: KeyNode): void => {
           const b = key.bounds;
           KeyFeedback.press(key.sound, key.kind);
           this.filterAct(key, { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' });
         }));
+      const wide = this.wideScene;
+      const area = this.style.split;
+      this.spokenKeys = side || wide === undefined || area === undefined ? filtered : filtered.concat(spoken(this.spokenKeys,
+        wide.keys, false, vp2px(area.areaX), this.barPxHeight, (key: KeyNode): void => {
+          const b = key.bounds;
+          KeyFeedback.press(key.sound, key.kind);
+          this.wideAct(key, { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' });
+        }, () => []));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'speech: %{public}s', (e as Error).message);
     }
@@ -546,11 +680,8 @@ struct KeyboardPage {
       const raw = JSON.parse(textOf(res, ICONS)) as Record<string, IconData>;
       const icons = new Map<string, IconData>();
       Object.keys(raw).forEach((k: string) => icons.set(k, raw[k]));
-      this.painter = new ScenePainter(this.ctx, icons, this.getUIContext().vp2px(1));
-      this.popPainter = new ScenePainter(this.popCtx, icons, this.getUIContext().vp2px(1));
-      this.sidePainter = new ScenePainter(this.sideCtx, icons, this.getUIContext().vp2px(1));
-      this.filterPainter = new ScenePainter(this.filterCtx, icons, this.getUIContext().vp2px(1));
       this.icons = icons;
+      this.paintersAt(this.getUIContext().vp2px(1));
       const bar = JSON.parse(textOf(res, BAR_ICONS)) as BarIconsFile;
       Object.keys(bar.toolbarFallback).forEach((k: string) => this.barOnly.set(k, bar.toolbarFallback[k]));
       this.acts.load(res);
@@ -559,6 +690,32 @@ struct KeyboardPage {
       this.filterLayout = new SceneLayout(textOf(res, FILTER_BAR), fragments);
       const density = this.getUIContext().vp2px(1);
       this.acts.start(density);
+      this.fingersAt(density);
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'scene: %{public}s %{public}s', (e as Error).message, (e as Error).stack);
+    }
+    this.loadTheme();
+  }
+
+  // the painters' density: a fold may change it, and the theme's pictures are cut for it
+  private paintersAt(density: number): void {
+    const icons = this.icons;
+    this.painter = new ScenePainter(this.ctx, icons, density);
+    this.popPainter = new ScenePainter(this.popCtx, icons, density);
+    this.sidePainter = new ScenePainter(this.sideCtx, icons, density);
+    this.filterPainter = new ScenePainter(this.filterCtx, icons, density);
+    this.widePainter = new ScenePainter(this.wideCtx, icons, density);
+    [this.painter, this.popPainter, this.sidePainter, this.filterPainter, this.widePainter].forEach((p: ScenePainter) => {
+      p.assets = this.themeAssets ?? new NoAssets();
+    });
+  }
+
+  // the other boards' fingers, whose slop is in px of the density they are made at
+  private fingersAt(density: number): void {
+    this.sideFingers?.cancel();
+    this.filterFingers?.cancel();
+    this.wideFingers?.cancel();
+    try {
       const live = (): TouchLive => this.acts.live();
       const field = (): string => this.acts.fieldNow();
       // what failed can quote what was typed
@@ -583,10 +740,19 @@ struct KeyboardPage {
         done: () => this.drawFilters()
       };
       this.filterFingers = new KeyFingers<KeyNode>(new KeyTouches(density), Clock.current, filters);
+      const wide: TouchDoors<KeyNode> = {
+        live: live,
+        act: (key: KeyNode, act: TouchAct) => this.wideAct(key, act),
+        board: () => {},
+        field: field,
+        failed: failed,
+        done: () => this.drawWide()
+      };
+      this.wideTouches = new KeyTouches(density);
+      this.wideFingers = new KeyFingers<KeyNode>(this.wideTouches, Clock.current, wide);
     } catch (e) {
-      hilog.error(DOMAIN, TAG, 'scene: %{public}s %{public}s', (e as Error).message, (e as Error).stack);
+      hilog.error(DOMAIN, TAG, 'touch: %{public}s', (e as Error).message);
     }
-    this.loadTheme();
   }
 
   // the theme's colours are picked for light or dark when it is read
@@ -602,6 +768,7 @@ struct KeyboardPage {
       this.acts.rebuild();
       this.buildSide();
       this.buildFilters();
+      this.buildWide();
       this.drawInk();
     }
   }
@@ -649,7 +816,7 @@ struct KeyboardPage {
       this.themeAssets = own ? new ThemeFiles(theme.fonts(), theme.icons(), (family: string, file: string) => {
         fonts.registerFont({ familyName: family, familySrc: `file://${file}` });
       }) : undefined;
-      [this.painter, this.popPainter, this.sidePainter].forEach((p: ScenePainter | undefined) => {
+      [this.painter, this.popPainter, this.sidePainter, this.filterPainter, this.widePainter].forEach((p: ScenePainter | undefined) => {
         if (p !== undefined) {
           p.assets = this.themeAssets ?? new NoAssets();
         }
@@ -708,14 +875,19 @@ struct KeyboardPage {
   }
 
   private sized(): void {
-    this.acts.densityIs(this.getUIContext().vp2px(1));
+    const density = this.getUIContext().vp2px(1);
+    if (density !== this.acts.density && this.painter !== undefined) {
+      this.paintersAt(density);
+      this.fingersAt(density);
+    }
+    this.acts.densityIs(density);
     this.acts.pxWidth = Math.round(this.getUIContext().vp2px(this.areaVp[0]));
     this.acts.pxHeight = Math.round(this.getUIContext().vp2px(this.areaVp[1]));
     this.layOutBar();
     this.acts.rebuild();
   }
 
-  @Monitor('style.floating', 'style.textScale', 'style.resize')
+  @Monitor('style.floating', 'style.textScale', 'style.resize', 'style.splits')
   styleChanged(): void {
     this.acts.rebuild();
   }
@@ -813,7 +985,7 @@ struct KeyboardPage {
   // background colour), then the bar's own ground over that, if any
   private drawBar(): void {
     const c = this.barCtx;
-    const w = this.acts.pxWidth;
+    const w = this.barPxWidth();
     const h = this.barPxHeight;
     if (w <= 0 || h <= 0) {
       return;
@@ -838,17 +1010,23 @@ struct KeyboardPage {
   // the bar's part of the picture over the whole keyboard; false with none to draw
   private drawPicture(blurDp: number | undefined, brightness: number | undefined, over: number | undefined): boolean {
     const whole = this.barPxHeight + this.acts.pxHeight;
-    const p = this.themeAssets?.picture(blurDp, brightness, this.acts.pxWidth, whole, this.getUIContext().vp2px(1));
+    const w = this.barPxWidth();
+    const p = this.themeAssets?.picture(blurDp, brightness, w, whole, this.getUIContext().vp2px(1));
     if (p === undefined) {
       return false;
     }
     const c = this.barCtx;
-    c.drawImage(p, 0, 0, this.acts.pxWidth, whole);
+    c.drawImage(p, 0, 0, w, whole);
     if (over !== undefined) {
       c.fillStyle = css(over);
-      c.fillRect(0, 0, this.acts.pxWidth, this.barPxHeight);
+      c.fillRect(0, 0, w, this.barPxHeight);
     }
     return true;
+  }
+
+  // the bar spans the keyboard where split docks the keys at a side
+  private barPxWidth(): number {
+    return this.acts.pxWidth + this.style.splitLeft() + this.style.splitRight();
   }
 
   // the keys' places for the UAT driver (uat.py's HarmonyDriver): the canvas has no node a key apart
@@ -871,6 +1049,7 @@ struct KeyboardPage {
     this.scrollColumns = scene.slots.filter((s) => s.kind === 'scroll')
       .map((s) => new ScrollSide(vp(s.bounds), scrollShown(settings, 'scroll', s.list, this.shown.field, ime,
         false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
+    this.placeSplit();
     this.speak();
     this.draw();
     this.drawBar();
@@ -1062,6 +1241,13 @@ struct KeyboardPage {
     // told again: the driver clears the log, and this process may be from before
     this.loggedKeys = '';
     this.acts.rebuild();
+  }
+
+  // folded, unfolded or turned: the keys change size under the finger, so it lets go; the code stays (Typing.resized)
+  @Monitor('style.resizes')
+  resized(): void {
+    this.letGoPage();
+    this.acts.resized();
   }
 
   @Monitor('shown.fieldStops', 'shown.hides')
@@ -1565,8 +1751,8 @@ struct KeyboardPage {
       .width('100%')
       .height('100%')
       .padding({
-        left: `${this.room.left + this.room.side + this.style.handLeft()}px`,
-        right: `${this.room.right + this.room.side + this.style.handRight()}px`
+        left: `${this.room.left + this.room.side + this.style.handLeft() + this.style.splitLeft()}px`,
+        right: `${this.room.right + this.room.side + this.style.handRight() + this.style.splitRight()}px`
       })
       .hitTestBehavior(HitTestMode.Transparent)
       .opacity(this.style.moving ? 0 : 1)
@@ -1586,6 +1772,7 @@ struct KeyboardPage {
   keyboard() {
     Column() {
       this.bar()
+      Stack() {
       Stack() {
         this.keys()
         KeyEffectsLayer()
@@ -1654,6 +1841,15 @@ struct KeyboardPage {
         }
       }
       .width('100%')
+      .height('100%')
+      .padding({ left: `${this.style.splitLeft()}px`, right: `${this.style.splitRight()}px` })
+      // split: the keys docked at a side (Android's board narrowed), a large screen's side area and the swap button
+      // beside, over the keys' stack, which spans the room it pads
+      if (this.style.split !== undefined) {
+        this.splitSide()
+      }
+      }
+      .width('100%')
       .layoutWeight(1)
     }
     .width('100%')
@@ -1719,6 +1915,84 @@ struct KeyboardPage {
         this.sized();
       })
       .onTouch((event: TouchEvent) => this.touched(event, this.acts.fingers))
+  }
+
+  // read in the builder: a builder's argument stays as it was when built
+  private place(): SplitPlace {
+    return this.style.split ?? NO_SPLIT;
+  }
+
+  // Android's WideSidePlacing: the pad beside the keys or the columns under them, its scroll column, the swap button
+  @Builder
+  splitSide() {
+    if (this.place().areaWidth > 0) {
+      Stack() {
+        Canvas(this.wideCtx)
+          .id('wide-side')
+          .width('100%')
+          .height('100%')
+          .onAreaChange((_old: Area, now: Area) => {
+            const ui = this.getUIContext();
+            this.widePx = [Math.round(ui.vp2px(now.width as number)), Math.round(ui.vp2px(now.height as number))];
+            this.buildWide();
+          })
+          .onTouch((event: TouchEvent) => this.touched(event, this.wideFingers))
+        ForEach(this.wideColumns, (side: ScrollSide, i: number) => {
+          this.wideColumn(side, i)
+        }, (side: ScrollSide, i: number) => `${i}:${JSON.stringify(side)}`)
+      }
+      .width(this.place().areaWidth)
+      .height('100%')
+      .position({ x: this.place().areaX, y: 0 })
+    }
+    if (this.place().swapWidth > 0) {
+      Stack() {
+        Text(this.place().boardX === 0 ? '→' : '←')
+          .fontSize(24)
+          .fontColor(this.color('altKeyText'))
+          .textAlign(TextAlign.Center)
+          .width(SWAP_DP)
+          .height(SWAP_DP)
+          .accessibilityText(this.place().boardX === 0 ? '移到右边' : '移到左边')
+          .id('split-dock-move')
+          .onClick(() => {
+            STYLE.moveDock();
+            this.placeSplit();
+          })
+      }
+      .width(this.place().swapWidth)
+      .height('100%')
+      .position({ x: this.place().swapX, y: 0 })
+    }
+  }
+
+  // the pad's side column (number pad's): a tap types an item as it is
+  @Builder
+  wideColumn(side: ScrollSide, at: number) {
+    List() {
+      ForEach(side.cells, (cell: ScrollCell, i: number) => {
+        ListItem() {
+          Text(cell.label)
+            .fontSize(SCROLL_TEXT)
+            .fontColor(this.color('altKeyText'))
+            .textAlign(TextAlign.Center)
+            .maxLines(1)
+            .width('100%')
+            .height((side.at.bottom - side.at.top) / side.show)
+            .stateStyles({
+              pressed: { .backgroundColor(this.color('keyPressHighlight')) },
+              normal: { .backgroundColor(Color.Transparent) }
+            })
+            .onClick(() => cell.how === 'keypad' ? Typing.keypad(cell.text) : this.acts.typeItem(cell.text, cellCommit(cell)))
+            .id(`wide-${cell.label}`)
+        }
+      }, (cell: ScrollCell, i: number) => `${at}:${i}:${cell.label}:${cell.how}`)
+    }
+    .position({ x: side.at.left, y: side.at.top })
+    .width(side.at.right - side.at.left)
+    .height(side.at.bottom - side.at.top)
+    .scrollBar(BarState.Off)
+    .edgeEffect(EdgeEffect.None)
   }
 }
 interface BarIconsFile {

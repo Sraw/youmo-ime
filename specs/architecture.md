@@ -73,7 +73,12 @@ never by fold state (a window's size is known everywhere, a fold's is not). The 
 alone (`large_short_side`), caps or not. On a large screen a split docked to a side puts the `wide_side` area beside a
 narrow keyboard (`SplitKeyboard.wide`: the `wide-pad` or `wide-columns` board, ordinary keys); Android places it in
 `InputView` through `WideSidePlacing` (`decide`, `place`; a `WideSideKeyboard`), HarmonyOS gets the same answers through ffi-ohos
-(`screen_class`, `wide_side_place`, the touches' `resized`). What a size change keeps and ends is `board::resized`.
+(`style_door::split_place`: `SplitKeyboard.docks` and `placement` for the window shown, the keys' box, the side area's and
+the swap button's; `split_dock_offered` for the settings; `KeyboardStyle.placeSplit` pads `KeyboardPage`'s keys to the
+box and draws the area as a second canvas with its own fingers, the letters alone built split by the scene as Android's
+`TextKeyboard`). What a size change keeps and ends is `board::resized`; ime-core's `Resized.Kept` (Android's) has its port there,
+`Kept`, held to the same steps by its test, which HarmonyOS uses through `resized_door` (a field there is its app, pattern, Return's kind and placeholder: IME Kit gives no
+field id nor name).
 
 ## Processes and threads
 

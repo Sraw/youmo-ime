@@ -116,6 +116,12 @@ export class KeyFingers<K> {
     this.told((live: TouchLive) => this.touches.cancel(live), true);
   }
 
+  /** The window folded, unfolded or turned under the fingers: each let go as cancel lets go, the code kept. */
+  resized(): void {
+    this.held.clear();
+    this.told((live: TouchLive) => this.touches.resized(live), true);
+  }
+
   /** A screen reader's actions on [key]: each way whose swipe runs something now. */
   actions(key: K): SwipeAction[] {
     const n = this.numberOf(key);

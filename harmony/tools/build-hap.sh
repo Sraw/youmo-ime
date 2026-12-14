@@ -118,6 +118,7 @@ cp ../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml \
   ../lib/keyboard-scene/src/commonMain/layouts/zhuyin-nine.xml ../lib/keyboard-scene/src/commonMain/layouts/grouped-bottom.xml \
   ../lib/keyboard-scene/src/commonMain/layouts/stroke.xml ../lib/keyboard-scene/src/commonMain/layouts/emoji.xml \
   ../lib/keyboard-scene/src/commonMain/layouts/emoticon.xml ../lib/keyboard-scene/src/commonMain/layouts/emoji-search.xml \
+  ../lib/keyboard-scene/src/commonMain/layouts/wide-pad.xml ../lib/keyboard-scene/src/commonMain/layouts/wide-columns.xml \
   ../web/theme-maker/generated/youmo-engine-icons.json ../web/theme-maker/generated/youmo-bar-icons.json "$scene/"
 # Android's built-in theme packs, unpacked by the app (Themes.ets)
 rm -rf entry/src/main/resources/rawfile/themes

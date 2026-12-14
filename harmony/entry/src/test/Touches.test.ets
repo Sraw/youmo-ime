@@ -32,6 +32,11 @@ class FakeRules implements TouchRules {
     return this.told('cancel');
   }
 
+  resized(live: TouchLive): TouchActs {
+    this.wakeAt = -1;
+    return this.told('resized');
+  }
+
   wake(live: TouchLive): TouchActs {
     return this.told('wake');
   }
@@ -213,6 +218,17 @@ export default function touchesTest() {
       h.fingers.cancel();
       h.timers.fire();
       expect(h.rules.took()).assertEqual('cancel');
+    });
+
+    // a held ⌫ through a fold: the rules' resize ends it, no timer left to repeat it
+    it('aResizeEndsTheHold', 0, () => {
+      const h = new Hand();
+      h.rules.wakeAt = 1300;
+      h.fingers.down({ id: 0, x: 0, y: 0 }, 0, [0]);
+      h.rules.took();
+      h.fingers.resized();
+      expect(h.rules.took()).assertEqual('resized');
+      expect(h.timers.f === undefined).assertTrue();
     });
 
     it('holdsNothingOverIntoAnotherField', 0, () => {

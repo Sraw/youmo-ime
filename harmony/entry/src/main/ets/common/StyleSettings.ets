@@ -1,11 +1,15 @@
-// 键盘样式 (悬浮、单手) and the floating keyboard's place and width under Android's keys (ThemePrefs, AppPrefs.internal),
-// each shape its own; the keyboard's file alone, as only the keyboard sets them here.
+// 键盘样式 (分体、悬浮、单手) and the floating keyboard's place and width under Android's keys (ThemePrefs, AppPrefs.internal),
+// each shape its own: the keyboard's picks (KeyboardPicks), as both write them; the split keys' dock too (the keyboard's
+// swap button and the app's 键盘停靠); what is beside them on a large screen, the app's alone.
 import { preferences } from '@kit.ArkData';
 
 const STYLE_PORTRAIT = 'keyboard_style_portrait';
 const STYLE_LANDSCAPE = 'keyboard_style_landscape';
 const UNDER = '_under';
 export const ONE_HANDED_SIDE = 'one_handed_side';
+// ThemePrefs' splitDock (Right, Left, Full) and wideSide (Pad, Columns, None)
+export const SPLIT_DOCK = 'split_dock';
+export const WIDE_SIDE = 'wide_side';
 // 0.6.0's one place, read where a shape has none of its own
 const OLD_X = 'floating_keyboard_x';
 const OLD_Y = 'floating_keyboard_y';
@@ -32,12 +36,13 @@ export const FLOATING_HANDLE = 'floating_handle';
 export const ALWAYS_HANDLE = 'always_show_floating_handle';
 
 export const STYLE_KEYS: string[] = [STYLE_PORTRAIT, STYLE_LANDSCAPE, STYLE_PORTRAIT + UNDER, STYLE_LANDSCAPE + UNDER, ONE_HANDED_SIDE,
-  OLD_X, OLD_Y, widthKey(false), widthKey(true)].concat(spotKeys(false), spotKeys(true));
+  SPLIT_DOCK, OLD_X, OLD_Y, widthKey(false), widthKey(true)].concat(spotKeys(false), spotKeys(true));
 
 export class StyleSettings {
   values: Map<string, preferences.ValueType> = new Map();
   handleTop: boolean = false;
   alwaysHandle: boolean = false;
+  wideSide: string = 'Pad';
 
   // [ime]: the keyboard's picks over the app's file
   static from(ime: (key: string, fallback: preferences.ValueType) => preferences.ValueType): StyleSettings {
@@ -50,6 +55,8 @@ export class StyleSettings {
     });
     s.handleTop = ime(FLOATING_HANDLE, 'Bottom') === 'Top';
     s.alwaysHandle = ime(ALWAYS_HANDLE, false) === true;
+    const side = ime(WIDE_SIDE, 'Pad');
+    s.wideSide = side === 'Columns' || side === 'None' ? side : 'Pad';
     return s;
   }
 
@@ -66,6 +73,12 @@ export class StyleSettings {
 
   side(): string {
     return this.text(ONE_HANDED_SIDE) === 'Left' ? 'Left' : 'Right';
+  }
+
+  /** The split keys' dock: Right where none is stored. */
+  dock(): string {
+    const d = this.text(SPLIT_DOCK);
+    return d === 'Left' || d === 'Full' ? d : 'Right';
   }
 
   /** 0.6.0's place, Android's default (bottom, in the middle) where it has none. */

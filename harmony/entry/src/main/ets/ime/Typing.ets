@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, feedbackFlipped, feedbackOn, newlineBy } from 'libyoumo_ohos.so';
+  doubleSpaceText, feedbackFlipped, feedbackOn, newlineBy, ResizeKept, resizeField } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -271,6 +271,8 @@ export class Typing {
   private static resources: resourceManager.ResourceManager | undefined = undefined;
   // the field's as last told
   private static attribute: inputMethodEngine.EditorAttribute | undefined = undefined;
+  // a fold's finish and start again of the same field keep its code (Android's Resized.Kept); made at the first resize
+  private static kept: ResizeKept | undefined = undefined;
   // the field's, safe until it says otherwise
   private static plainField: boolean = true;
   // a password's: what is picked there is not kept among the recently used (CapabilityFlag.PasswordOrSensitive)
@@ -615,15 +617,22 @@ export class Typing {
     Typing.shown.clipboard = false;
     Typing.controller = controller;
     Typing.hush();
-    Typing.edit(() => Typing.editing.start());
-    Typing.ink?.restart();
-    // before a setting changes the input method, which would put what was typed for the last field into this one
-    Typing.clear();
     let attribute: inputMethodEngine.EditorAttribute | undefined = undefined;
     try {
       attribute = client.getEditorAttributeSync();
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'no editor attribute: %{public}s', messageOf(e));
+    }
+    // the same field started again soon after a fold goes on where it was: its cursor as known, so the selection it
+    // tells at the start is no move that would end the code
+    const kept = Typing.kept?.started(Typing.resizedField(attribute), Clock.now()) === 'keep';
+    if (!kept) {
+      Typing.edit(() => Typing.editing.start());
+    }
+    Typing.ink?.restart();
+    // before a setting changes the input method, which would put what was typed for the last field into this one
+    if (!kept) {
+      Typing.clear();
     }
     // before the settings, whose change of input method reads the field: not a password
     Typing.attributes(attribute);
@@ -1065,11 +1074,26 @@ export class Typing {
     Typing.clear();
   }
 
-  // the field went away: as on a cursor move
+  /** Folded, unfolded or turned: the engine's code held a while for the field, should its app start it again. */
+  static resized(): void {
+    Typing.kept ??= new ResizeKept();
+    // code written into the field stays there as text when an app remakes its screen (Android's): that one ends as before
+    Typing.kept.resized(Typing.client === undefined ? undefined : Typing.resizedField(Typing.attribute),
+      Typing.composing() && !Typing.editing.codeInField(), Clock.now());
+  }
+
+  // IME Kit has no field id nor name: the app, the pattern, Return's kind and the placeholder tell fields apart
+  private static resizedField(a: inputMethodEngine.EditorAttribute | undefined): string | undefined {
+    return a === undefined ? undefined : resizeField(a.bundleName ?? '', a.inputPattern, a.enterKeyType, a.placeholder ?? '');
+  }
+
+  // the field went away: as on a cursor move; one a fold finishes keeps its code for its return
   static detach(): void {
     Typing.voicePreviewed = false;
     Typing.endAddresses();
-    Typing.leaving();
+    if (!(Typing.kept?.finishing(Clock.now()) ?? false)) {
+      Typing.leaving();
+    }
     Typing.ink?.restart();
     Typing.shown.clipboard = false;
     Typing.forgetRemembered();
@@ -2886,6 +2910,7 @@ export class Typing {
     Typing.shown = new Shown();
     Typing.engine = undefined;
     Typing.client = undefined;
+    Typing.kept = undefined;
     Typing.heard = 0;
     Typing.filesDir = '';
     Typing.resources = undefined;

@@ -35,6 +35,9 @@ import { STYLE } from './KeyboardStyle';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
+// a large screen's side areas beside the docked keys (Android's WideSideKeyboard)
+export const WIDE_PAD = 'wide-pad';
+export const WIDE_COLUMNS = 'wide-columns';
 // in the HAP's rawfile, put there by tools/build-hap.sh from keyboard-scene and the theme maker's icons
 // the boards `layout:` names, as Android's KeyboardWindow
 const LAYOUTS: Map<string, string> = new Map([
@@ -42,7 +45,8 @@ const LAYOUTS: Map<string, string> = new Map([
   ['Luan17', 'scene/luan17.xml'], ['Stroke', 'scene/stroke.xml'], ['Emoji', 'scene/emoji.xml'], ['Emoticon', 'scene/emoticon.xml'],
   ['EmojiSearch', 'scene/emoji-search.xml'], ['Pinyin14', 'scene/k14.xml'], ['Pinyin18', 'scene/k18.xml'],
   ['Shuangpin14', 'scene/k14.xml'], ['Shuangpin18', 'scene/k18.xml'], ['ShuangpinNine', 'scene/nine.xml'],
-  ['EnglishNine', 'scene/nine.xml'], ['ZhuyinNine', 'scene/zhuyin-nine.xml'], ['ZhuyinFull', 'scene/zhuyin.xml']
+  ['EnglishNine', 'scene/nine.xml'], ['ZhuyinNine', 'scene/zhuyin-nine.xml'], ['ZhuyinFull', 'scene/zhuyin.xml'],
+  [WIDE_PAD, 'scene/wide-pad.xml'], [WIDE_COLUMNS, 'scene/wide-columns.xml']
 ]);
 const FRAGMENTS: string[] = ['grouped-bottom'];
 // TextKeyboard's ADDRESS_NAMES
@@ -261,9 +265,41 @@ export class KeyboardActs {
     this.rebuild();
   }
 
-  /** The screen's density (vp2px(1)), which a fold changes without changing the keys' size in vp. */
+  /** The screen's density (vp2px(1)), which a fold changes without changing the keys' size in vp: the touches' too. */
   densityIs(density: number): void {
-    this.density = density;
+    if (density === this.density) {
+      return;
+    }
+    this.fingers?.cancel();
+    this.start(density);
+    this.swipes = '';
+  }
+
+  /** Folded, unfolded or turned: the fingers let go as the system's cancel, long presses closed; the code stays. */
+  resized(): void {
+    this.fingers?.resized();
+    this.closePopup();
+    Typing.touched(false);
+  }
+
+  /**
+   * What shows, as split_keyboard names it (Android's InputView.placement): [over] a page of the keyboard's over the keys
+   * (⋯, text editing, quick input), which take the whole width.
+   */
+  splitWindow(expanded: boolean, clipboard: boolean, over: boolean): string {
+    const board = this.shownBoard();
+    return over ? 'Other' : clipboard ? 'Clipboard' : expanded ? 'ExpandedCandidates' :
+      board === 'Symbol' || isPanel(board) ? 'Picker' : this.lettersShown() ? 'Letters' : 'OtherLayout';
+  }
+
+  /** KeyboardWindow.lettersShown: the letters, which split in halves where the others dock. */
+  lettersShown(): boolean {
+    return this.shownBoard() === 'Text';
+  }
+
+  /** KeyboardWindow.narrowShown: a narrow keyboard of keys at [window], not the number pad. */
+  narrowShown(window: string): boolean {
+    return window === 'OtherLayout' && this.shownBoard() !== 'Number';
   }
 
   // what the scene drew is as typing was then: 分词 in Shift's place (the nine keys' 1) and Return's face follow it
@@ -371,6 +407,8 @@ export class KeyboardActs {
       envOf.floating = STYLE.textScale;
       envOf.density *= STYLE.resize;
     }
+    // TextKeyboard alone is built split, as Android's; the others are docked by the page
+    envOf.split = STYLE.splits && !STYLE.floating && this.lettersShown();
     envOf.texts.alts = keys?.readings() ?? {};
     envOf.input.ime = this.english() ? 'english' : semicolon ? 'shuangpin' : 'pinyin';
     envOf.input.schemeTypes = semicolon ? ['semicolon'] : [];
@@ -1210,6 +1248,9 @@ export class Env {
   floating: number | undefined = undefined;
   // the theme's @im= and @field= scenes, in place of input's
   typed: string[] | undefined = undefined;
+  // 分体: the letters in halves; the page docks the others, so the scene never does
+  split: boolean = false;
+  dock: string = 'full';
 
   constructor(width: number, height: number, density: number, dark: boolean, shift: string, imeName: string,
     locked: boolean, marks: Object | undefined) {

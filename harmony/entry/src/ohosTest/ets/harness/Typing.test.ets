@@ -3,6 +3,8 @@ import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
+import { inputMethodEngine } from '@kit.IMEKit';
 
 export default function typingHarnessTest() {
   describe('TypingHarness', () => {
@@ -30,5 +32,55 @@ export default function typingHarnessTest() {
       expect(text).assertEqual('我们');
       expect(preedit).assertEqual('');
     }));
+    // an app remaking its screen for a fold finishes and starts the same field again: the pinyin stays (Android's)
+    // @Uat("LS-73")
+    it('foldKeepsTheCodeForTheSameField', 0, async () => harnessCase('TypingHarness/foldKeepsTheCodeForTheSameField',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        h.type('nihao');
+        Typing.resized();
+        h.clock.advance(300);
+        ImeEvents.inputStop();
+        h.switchField(field);
+        const kept = Typing.shown.preedit;
+        h.tap('space');
+        h.settle();
+        const text = field.text;
+        h.close();
+        expect(kept.length > 0).assertTrue();
+        expect(text).assertEqual('你好');
+      }));
+    // another field started after the fold (a web page's other box) takes the code away, as a finish would
+    // @Uat("LS-73")
+    it('foldThenAnotherFieldDropsTheCode', 0, async () => harnessCase('TypingHarness/foldThenAnotherFieldDropsTheCode',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        h.type('nihao');
+        Typing.resized();
+        h.clock.advance(300);
+        ImeEvents.inputStop();
+        const other = new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_SEARCH);
+        h.switchField(other);
+        const preedit = Typing.shown.preedit;
+        h.close();
+        expect(preedit).assertEqual('');
+        expect(`${field.text}|${other.text}`).assertEqual('|');
+      }));
+    // a finish long after the fold is an ordinary one
+    it('aFinishLongAfterTheFoldDropsTheCode', 0, async () => harnessCase('TypingHarness/aFinishLongAfterTheFoldDropsTheCode',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        h.type('nihao');
+        Typing.resized();
+        h.clock.advance(5000);
+        ImeEvents.inputStop();
+        h.switchField(field);
+        const preedit = Typing.shown.preedit;
+        h.close();
+        expect(preedit).assertEqual('');
+      }));
   });
 }

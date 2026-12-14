@@ -3,10 +3,12 @@
 import { common } from '@kit.AbilityKit';
 import { taskpool } from '@kit.ArkTS';
 import { preferences } from '@kit.ArkData';
-import { ALWAYS_HANDLE, FLOATING_HANDLE } from '../common/StyleSettings';
+import { ALWAYS_HANDLE, FLOATING_HANDLE, SPLIT_DOCK, styleKey, underKey, WIDE_SIDE } from '../common/StyleSettings';
+import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  AuxImport, auxCodeImport, auxCodeImported, autoModelLevel, boardFallback, Engine, nearestLevel, RareChars, readLayout
+  AuxImport, auxCodeImport, auxCodeImported, autoModelLevel, boardFallback, Engine, nearestLevel, RareChars, readLayout,
+  splitDockOffered
 } from 'libyoumo_ohos.so';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { readWhole } from '../common/Files';
@@ -531,6 +533,38 @@ struct SettingsPage {
     .padding({ top: 8, bottom: 8 })
   }
 
+  // a choice greyed out where it means nothing (Android's enableUiOn)
+  @Builder
+  offeredChoiceRow(r: RowText, key: string, choices: string[][], value: string, offered: boolean) {
+    Row() {
+      this.row({ title: r.title, summary: r.summary })
+      Select(choices.map((c: string[]) => { const s: SelectOption = { value: c[1] }; return s; }))
+        .selected(Math.max(0, choices.findIndex((c: string[]) => c[0] === value)))
+        .value(choices.find((c: string[]) => c[0] === value)?.[1] ?? '')
+        .onSelect((i: number) => this.put(key, choices[i][0]))
+        .enabled(offered)
+        .id(`settings-${key}`)
+    }
+    .width('100%')
+    .padding({ top: 8, bottom: 8 })
+    .opacity(offered ? 1 : 0.4)
+  }
+
+  // Android's KeyboardStyles.splitDockOffered: either shape of this screen splits by its stored style
+  private splitDockOffered(): boolean {
+    try {
+      const d = display.getDefaultDisplaySync();
+      const w = Math.floor(d.width / d.densityPixels + 1e-6);
+      const h = Math.floor(d.height / d.densityPixels + 1e-6);
+      const st = this.s.style;
+      return splitDockOffered({ style: st.text(styleKey(false)), under: st.text(underKey(false)) },
+        { style: st.text(styleKey(true)), under: st.text(underKey(true)) }, Math.min(w, h), Math.max(w, h));
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'display: %{public}s', (e as Error).message);
+      return false;
+    }
+  }
+
   // an engine's flag, [value] as it is
   @Builder
   optionSwitch(title: string, summary: string, o: EngineOption, value: string) {
@@ -959,6 +993,11 @@ struct SettingsPage {
         .padding({ top: 8, bottom: 8 })
         .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Themes' }))
         .id('settings-themes')
+        this.offeredChoiceRow({ title: '分体时其他面板', summary: '' }, SPLIT_DOCK,
+          [['Right', '靠右'], ['Left', '靠左'], ['Full', '铺满']], this.s.style.dock(), this.splitDockOffered())
+        this.offeredChoiceRow({ title: '宽屏时窄键盘旁边', summary: '' }, WIDE_SIDE,
+          [['Pad', '数字侧区'], ['Columns', '两侧符号栏（键盘居中）'], ['None', '空着']], this.s.style.wideSide,
+          this.splitDockOffered() && this.s.style.dock() !== 'Full')
         this.choiceRow({ title: '悬浮键盘拖动条', summary: '' }, FLOATING_HANDLE, [['Bottom', '下面'], ['Top', '上面']],
           this.s.style.handleTop ? 'Top' : 'Bottom')
         this.switchRow('始终显示悬浮条', '', ALWAYS_HANDLE, this.s.style.alwaysHandle, true, false)
