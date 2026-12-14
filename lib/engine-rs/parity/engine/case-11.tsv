@@ -2727,23 +2727,23 @@ r	ta	ren	ta
 r	ta
 r	ta
 e	engine-pinyin	0	97	1
-=		乿ta ren ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亦乿亦	交乿亦	亨乿亦	亩乿亦	亦	交	亨
+=		乿ta ren ta	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	亦乿亦	亦业亦	交乿亦	亦三亦	亦亁亦	亦	交
 r	ta	ren	ta
 r	ta	ren	ta
 r	ta	ren	ta
 r	ta	ren	ta
-r	ta
+r	ta	ren	ta
 r	ta
 r	ta
 ?card	engine-pinyin	3	+	1
 Q	Word	ta ren ta
-K	ta ren ta		亩乿亦，读音 ta ren ta
-k	亩	ta		-	-	ta:?	亩，ta
-k	乿	ren		-	-	ren:?	乿，ren
+K	ta ren ta		亦三亦，读音 ta ren ta
+k	亦	ta		-	-	ta:?	亦，ta
+k	三	ren		-	-	ren:?	三，ren
 k	亦	ta		-	-	ta:?	亦，ta
 e	engine-pinyin	6	2	1
-=	乿亨乿亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+=	乿交乿亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
 c	仇乣产乁	亄	乫	丙亴亞
 r	zhong	m	ta	ge
 r	shang

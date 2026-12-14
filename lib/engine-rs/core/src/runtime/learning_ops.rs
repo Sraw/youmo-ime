@@ -689,9 +689,13 @@ fn remove(l: &mut LearnLog, items: &[ListedItem]) {
 
 #[cfg(test)]
 mod tests {
+    use super::super::assets::files::SENTENCE_MODEL;
+    use super::super::assets::{Blobs, Bytes};
     use super::super::dump::{DumpBlobs, with_engines};
+    use super::super::settings::ModelLevel;
     use super::*;
     use crate::data::PinyinData;
+    use crate::session::habit_order::PUT_FIRST;
     use std::path::PathBuf;
 
     pub(super) fn fixture<R>(f: impl FnOnce(&mut Engines<'_>) -> R) -> R {
@@ -710,6 +714,208 @@ mod tests {
         let shown: Vec<Text> = e.candidates(im::PINYIN, 0, 10).into_iter().map(|c| c.text).collect();
         assert!(shown.len() >= 2, "{shown:?}");
         shown
+    }
+
+    // the candidates of [keys] typed afresh, as texts
+    fn shown_for(e: &mut Engines<'_>, keys: &str) -> Vec<String> {
+        e.on_event(im::PINYIN, event::RESET, event::RESET_DROP, true, None);
+        for c in keys.chars() {
+            e.on_event(im::PINYIN, event::CHAR, c as i32, true, None);
+        }
+        e.candidates(im::PINYIN, 0, 30).into_iter().map(|c| String::from_utf16_lossy(&c.text)).collect()
+    }
+
+    // the 12-08 youmohou report: 油墨后 put in by hand left 幽默后 nowhere
+    #[test]
+    fn a_word_added_over_the_whole_input_leaves_its_homophones_shown() {
+        fixture(|e| {
+            let before = shown_for(e, "nihao");
+            let sentences: Vec<&String> = before.iter().filter(|t| t.chars().count() == 2).collect();
+            assert!(sentences.len() >= 2 && !before.contains(&"乭乇".to_string()), "{before:?}");
+            assert!(e.add_word("乭乇", "ni'hao"));
+            let after = shown_for(e, "nihao");
+            // the added word first, the decoder's first after it: as many of its own as there were sentences with
+            // the word put in, one
+            assert_eq!(after[..2], ["乭乇", sentences[0].as_str()], "{before:?} -> {after:?}");
+        });
+    }
+
+    // the fixture's files with a sentence model, at medium: a picker reorders the sentences
+    struct WithModel(DumpBlobs);
+
+    impl Blobs for WithModel {
+        fn load(&self, name: &str) -> io::Result<Bytes> {
+            let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
+            match name {
+                SENTENCE_MODEL => std::fs::read(dir.join("rerank/model-a.safetensors")).map(Into::into),
+                _ => self.0.load(name),
+            }
+        }
+    }
+
+    // the sentence model picks 丅下 over the decoder's first on `aan`: after a word added by hand, not over it
+    #[test]
+    fn a_word_added_over_the_whole_input_stays_first_over_the_models_pick() {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
+        let buf = std::fs::read(dir.join("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let blobs = WithModel(DumpBlobs(Some(dir.join("engine/files"))));
+        with_engines(&data, &blobs, |e| {
+            let mut s = e.settings().clone();
+            s.model_level = ModelLevel::Medium;
+            e.set_settings(s);
+            let before = shown_for(e, "aan");
+            assert_eq!(before[..2], ["丅下", "一下"], "the model's pick first");
+            assert!(e.add_word("乭乊", "a'an"));
+            let after = shown_for(e, "aan");
+            assert_eq!(after[0], "乭乊", "{after:?}");
+            assert!(before[..2].contains(&after[1]), "{after:?}");
+        });
+    }
+
+    // the sentences of [shown] (three characters or more): the first [n] all [with]
+    fn with_ahead(shown: &[String], with: impl Fn(&str) -> bool, n: usize) {
+        let sentences: Vec<&String> = shown.iter().filter(|t| t.chars().count() >= 3).collect();
+        assert!(sentences.len() >= n && sentences[..n].iter().all(|t| with(t)), "{shown:?}");
+    }
+
+    // youmohoule: 油墨后 added over part of the keys left only sentences with it
+    #[test]
+    fn a_word_added_over_part_of_the_input_goes_first_the_decoders_sentences_after() {
+        fixture(|e| {
+            assert_eq!(shown_for(e, "nihaoma")[0], "乲义下");
+            assert!(e.add_word("乭乇", "ni'hao"));
+            let after = shown_for(e, "nihaoma");
+            assert_eq!(after[0], "乭乇下", "{after:?}");
+            assert!(after.contains(&"乲义下".to_string()), "{after:?}");
+        });
+    }
+
+    // the decoder reads 乭乇乧 itself, the word already in: one with it, in its own place ahead of 乲义下, not where
+    // 乲义乧 put in would go
+    #[test]
+    fn a_sentence_the_decoder_reads_with_the_word_already_goes_with_them() {
+        fixture(|e| {
+            assert!(e.add_word("乭乇", "ni'hao"));
+            let after = shown_for(e, "nihaoma");
+            with_ahead(&after, |t| t.starts_with("乭乇"), PUT_FIRST);
+            let at = |t: &str| after.iter().position(|s| s == t).expect("shown");
+            assert!(at("乭乇乧") < at("乲义下"), "{after:?}");
+        });
+    }
+
+    // 乲义书 used under nihaoma goes up after the first, as habits rank: among the decoder's own, not over the two with
+    // 乲乇 pinned
+    #[test]
+    fn a_sentence_used_before_goes_first_of_the_decoders_own_not_over_those_with_the_word() {
+        fixture(|e| {
+            let shown = shown_for(e, "nihaoma");
+            let i = shown.iter().position(|t| t == "乲义书").expect("shown");
+            e.on_event(im::PINYIN, event::PICK, i as i32, true, None);
+            let shown = shown_for(e, "nihao");
+            let i = shown.iter().position(|t| t == "乲乇").expect("shown");
+            e.on_event(im::PINYIN, event::PIN, i as i32, true, None);
+            let after = shown_for(e, "nihaoma");
+            with_ahead(&after, |t| t.starts_with("乲乇"), PUT_FIRST);
+            let rest = after.iter().find(|t| t.chars().count() >= 3 && !t.starts_with("乲乇")).expect("one without");
+            assert_eq!(rest, "乲义书", "{after:?}");
+        });
+    }
+
+    // 乲乇 picked twice after 亭: a first after its word, put in where 亭 is before it, the decoder's own after
+    #[test]
+    fn a_first_after_its_word_goes_first_the_decoders_sentences_after() {
+        fixture(|e| {
+            let pick = |e: &mut Engines<'_>, t: &str| {
+                let shown = e.candidates(im::PINYIN, 0, 30);
+                let i = shown.iter().position(|c| String::from_utf16_lossy(&c.text) == t).expect("shown");
+                e.on_event(im::PINYIN, event::PICK, i as i32, true, None);
+            };
+            assert_eq!(shown_for(e, "wonihao")[0], "亭乲义");
+            for _ in 0..2 {
+                shown_for(e, "wonihao");
+                pick(e, "亭");
+                pick(e, "乲乇");
+            }
+            let after = shown_for(e, "wonihao");
+            assert_eq!(after[0], "亭乲乇", "{after:?}");
+            assert!(after.contains(&"亭乲义".to_string()), "{after:?}");
+            with_ahead(&after, |t| t.starts_with("亭乲乇"), 1);
+        });
+    }
+
+    // two with the word go first, the rest with it mixed in with the decoder's own, the model picking
+    // 乲义一乲 of them
+    #[test]
+    fn two_with_the_word_go_first_the_rest_with_the_decoders_own() {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
+        let buf = std::fs::read(dir.join("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let blobs = WithModel(DumpBlobs(Some(dir.join("engine/files"))));
+        with_engines(&data, &blobs, |e| {
+            let mut s = e.settings().clone();
+            s.model_level = ModelLevel::Medium;
+            e.set_settings(s);
+            assert!(e.add_word("乭乇", "ni'hao"));
+            let after = shown_for(e, "nihaoani");
+            with_ahead(&after, |t| t.starts_with("乭乇"), PUT_FIRST);
+            let sentences: Vec<&String> = after.iter().filter(|t| t.chars().count() >= 3).collect();
+            assert_eq!(sentences[PUT_FIRST], "乲义一乲", "{after:?}");
+            assert!(sentences[PUT_FIRST..].iter().any(|t| t.starts_with("乭乇")), "{after:?}");
+        });
+    }
+
+    // 乲义书 pinned over the whole of nihaoma, then 乭乇 added: the pin is one of the two, 乭乇下 the other
+    #[test]
+    fn a_pin_over_the_whole_input_is_one_of_the_two() {
+        fixture(|e| {
+            let shown = shown_for(e, "nihaoma");
+            let i = shown.iter().position(|t| t == "乲义书").expect("shown");
+            e.on_event(im::PINYIN, event::PIN, i as i32, true, None);
+            assert!(e.add_word("乭乇", "ni'hao"));
+            let after = shown_for(e, "nihaoma");
+            assert_eq!(after[..2], ["乲义书", "乭乇下"], "{after:?}");
+        });
+    }
+
+    // 乃亱 pinned reads guoxian as guo xi an, the decoder's first 乄亶 guo xian, so 乃亱下
+    // waits with the rest (here past as many as there were); typed guo'xi'an, the decoder's first is split so too
+    #[test]
+    fn a_sentence_with_the_word_split_otherwise_waits_until_typed_so() {
+        fixture(|e| {
+            let before = shown_for(e, "guoxian");
+            let shown = shown_for(e, "guoxi");
+            let i = shown.iter().position(|t| t == "乃亱").expect("shown");
+            e.on_event(im::PINYIN, event::PIN, i as i32, true, None);
+            let after = shown_for(e, "guoxian");
+            assert_eq!(after[..5], before[..5], "{after:?}");
+            let typed = shown_for(e, "guo'xi'an");
+            assert_eq!(typed[0], "乃亱下", "{typed:?}");
+        });
+    }
+
+    // 亰丌 pinned reads xian as xi an, its ends on the decoder's first 亶下's: put in, it still goes after that one
+    #[test]
+    fn a_sentence_put_in_split_otherwise_goes_after_the_one_it_was_made_of() {
+        fixture(|e| {
+            let shown = shown_for(e, "xian");
+            let i = shown.iter().position(|t| t == "亰丌").expect("shown");
+            e.on_event(im::PINYIN, event::PIN, i as i32, true, None);
+            let after = shown_for(e, "xianma");
+            assert_eq!(after[0], "亶下", "{after:?}");
+        });
+    }
+
+    // the decoder reads the added 乭乇 first itself: the lists are its own, as without the word kept
+    #[test]
+    fn where_the_decoder_reads_the_word_first_nothing_is_put_in() {
+        fixture(|e| {
+            assert!(e.add_word("乭乇", "ni'hao"));
+            let sentences =
+                |shown: Vec<String>, n: usize| shown.into_iter().filter(|t| t.chars().count() == n).collect::<Vec<_>>();
+            assert_eq!(sentences(shown_for(e, "nihao"), 2), ["乭乇", "乲义", "乲乇", "乲与", "乲么"]);
+            assert_eq!(sentences(shown_for(e, "nihaoma"), 3), ["乭乇下", "乭乇书", "乭乇乧", "乲义下", "乭乇乤"]);
+        });
     }
 
     // the first shown candidate the session offers to pin, and its text

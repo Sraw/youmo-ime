@@ -1381,12 +1381,12 @@ ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	67058
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
-c	丑丈丑	𠜎丈丑	亰丈丑	人丈丑	亳丈丑
+c	丑丈丑	丑丅丐	丑丅丑	𠜎丈丑	亰丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	1
 =		yi ai ang'	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
-c	丑丈丑	𠜎丈丑	亰丈丑	人丈丑	亳丈丑
+c	丑丈丑	丑丅丐	丑丅丑	𠜎丈丑	亰丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	7
@@ -1413,37 +1413,37 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	8
 =		yi ai ang'shu	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
-c	丑丈丑亟	丑丈丑亢	𠜎丈丑亟	丑丈丑丙	亰丈丑亟
+c	丑丈丑亟	丑丈丑亢	丑丅丐亟	𠜎丈丑亟	丑丈丑丙
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi ai ang'shuo	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
-c	丑丈丑亟	丑丈丑亢	𠜎丈丑亟	丑丈丑丙	亰丈丑亟
+c	丑丈丑亟	丑丈丑亢	丑丅丐亟	𠜎丈丑亟	丑丈丑丙
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	68405
 >key	1
 =		yi ai ang'shuo'	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
-c	丑丈丑亟	丑丈丑亢	𠜎丈丑亟	丑丈丑丙	亰丈丑亟
+c	丑丈丑亟	丑丈丑亢	丑丅丐亟	𠜎丈丑亟	丑丈丑丙
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai ang'shuo'h	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
-c	丑丈丑亟义	丑丈丑亟乂	丑丈丑亟之	丑丈丑亟丿	丑丈丑亢义
+c	丑丈丑亟义	丑丈丑亟乂	丑丈丑亟之	丑丈丑亟丿	丑丅丐亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		yi ai ang'shuo'ha	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
-c	丑丈丑亟义	丑丈丑亢义	𠜎丈丑亟义	丑丈丑亟乇	亰丈丑亟义
+c	丑丈丑亟义	丑丅丐亟义	丑丈丑亢义	𠜎丈丑亟义	丑丈丑亟乇
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
-=		yi ai ang'shuo'hao	0	0	1	1	0	19	0	1		20	0	-1	0	0	-1	0	0
+=		yi ai ang'shuo'hao	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
 c	丑丅丐亟义	丑丈丑亟义	丑丈丑亢义	𠜎丈丑亟义	亰丈丑亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >ninekey	8	0	-
-=		yi ai ang'shuo'hao	0	0	1	1	0	19	0	1		20	0	-1	0	0	-1	0	0
+=		yi ai ang'shuo'hao	0	0	1	1	0	18	0	1		20	0	-1	0	0	-1	0	0
 c	丑丅丐亟义	丑丈丑亟义	丑丈丑亢义	𠜎丈丑亟义	亰丈丑亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
@@ -2583,7 +2583,7 @@ y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi'ai ang	0	0	1	1	0	33	0	1		29	0	-1	0	0	-1	0	0
-c	丑丈丑	𠜎丈丑	亰丈丑	人丈丑	亸丈丑
+c	丑丈丑	丑丅丐	𠜎丈丑	丑丅丑	亰丈丑
 y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	7
@@ -2628,12 +2628,12 @@ ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	129465
 >pick	8
 =		亰ai ang shuo hao	0	0	1	1	0	18	0	1		30	0	-1	0	0	-1	0	0
-c	丈丑亟义	丈丑亢义	丈丑亟乇	丈丑亠义	丈丑丙义
+c	丈丑亟义	丈丑亢义	丈丑亟乇	丈丑亠义	丅丐亟义
 y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >drop
 =		亰ai ang shuo hao	0	0	1	1	0	18	0	1		30	0	-1	0	0	-1	0	0
-c	丈丑亟义	丈丑亢义	丈丑亟乇	丈丑亠义	丈丑丙义
+c	丈丑亟义	丈丑亢义	丈丑亟乇	丈丑亠义	丅丐亟义
 y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	9
@@ -2643,7 +2643,7 @@ y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	4
 =		亰ai ang shuo hao yi	0	0	1	1	0	18	0	1		30	0	-1	0	0	-1	0	0
-c	丈丑亟义丑	丈丑亢义丑	丈丑亠义丑	丈丑亟乇丑	丈丑亟义𠜎
+c	丈丑亟义丑	丈丑亢义丑	丈丑亠义丑	丅丐亟义丑	丈丑亟乇丑
 y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	130270
@@ -3388,12 +3388,12 @@ ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	163552
 >key	4
 =		一b yi ge yi ai ang	0	0	1	1	0	19	0	1		94	0	-1	0	0	-1	0	0
-c	世丑丿丑丈丑	一丑丿丑丈丑	丗亰丿丑丈丑	丒丑丿丑丈丑	世丑丿亰丈丑
+c	世丑丿丑丈丑	一丑丿丑丈丑	丗亰丿丑丈丑	世丑丿丑丅丐	世丑丿丑丅丑
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 >key	1
 =		一b yi ge yi ai ang'	0	0	1	1	0	19	0	1		94	0	-1	0	0	-1	0	0
-c	世丑丿丑丈丑	一丑丿丑丈丑	丗亰丿丑丈丑	丒丑丿丑丈丑	世丑丿亰丈丑
+c	世丑丿丑丈丑	一丑丿丑丈丑	丗亰丿丑丈丑	世丑丿丑丅丐	世丑丿丑丅丑
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 >key	7
@@ -3483,12 +3483,12 @@ y	xi	zhai	xia	zha	yi	zi	w	x	y	z	W	X	Y	Z
 ys	xi	zhai	xia	zha	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		4	0	-1	0	0	-1	0	0
-c	丑丈丑	𠜎丈丑	亰丈丑	人丈丑	亳丈丑
+c	丑丈丑	𠜎丈丑	丑丅丐	亰丈丑	人丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	1
 =		yi ai ang'	0	0	1	1	0	18	0	1		4	0	-1	0	0	-1	0	0
-c	丑丈丑	𠜎丈丑	亰丈丑	人丈丑	亳丈丑
+c	丑丈丑	𠜎丈丑	丑丅丐	亰丈丑	人丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	166931
@@ -3556,7 +3556,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >pick	11
 =		亻ai ang'shuo hao y	0	0	1	1	0	18	0	1		5	0	-1	0	0	-1	0	0
-c	丈丑亟义丑	丈丑亢义丑	丈丑亟义亽	丈丑亠义丑	丈丑亣义丑
+c	丈丑亟义丑	丈丑亢义丑	丈丑亟义亽	丈丑亠义丑	丅丐亟义丑
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	167819
@@ -3790,18 +3790,18 @@ y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		o ai ang	0	0	1	1	0	18	0	1		25	0	1	0	0	-1	0	0
-c	乵丈丑	乭丈丑	下义义	下义乂	下义之
+c	乵丈丑	乵丅丐	乵丅丑	乵业	乭丈丑
 y	o	mai	nai	ma	na	m	n	M	N	O
 ys	o	mai	nai	ma	na	m	n	字母 M	字母 N	字母 O
 >key	4
-=		ni ai ang	0	0	1	1	0	12	0	1		26	0	2	0	0	-1	0	0
-c	乲丈丑	乱丈丑	乵424丑	乵	乭
+=		ni ai ang	0	0	1	1	0	14	0	1		26	0	2	0	0	-1	0	0
+c	乲丈丑	乲丅丐	乲丅丑	乲业	乱丈丑
 y	ni	nia	mi	o	m	n	M	N	O
 ys	ni	nia	mi	o	m	n	字母 M	字母 N	字母 O
 @uptime	177253
 >step	max
-=		ni ai ang	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
-c	乲丈丑	乱丈丑	乵424丑	乵	乭
+=		ni ai ang	0	0	1	1	0	14	0	1		26	0	-1	0	0	-1	0	0
+c	乲丈丑	乲丅丐	乲丅丑	乲业	乱丈丑
 y	ni	nia	mi	o	m	n	M	N	O
 ys	ni	nia	mi	o	m	n	字母 M	字母 N	字母 O
 >select	0
@@ -4150,7 +4150,7 @@ ys	o	nv	ou	mu	nu	m	n	字母 M	字母 N	字母 O
 @uptime	192624
 >key	4
 =		nv ai ang	0	0	1	1	0	20	0	1		68	0	-1	0	0	-1	0	0
-c	乴丈丑	乸丈丑	乷丈丑	乵交义义	乹丈丑
+c	乴丈丑	乸丈丑	乴丅丐	乴丅丑	乷丈丑
 y	nv	ou	mu	nu	o	m	n	M	N	O
 ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 ?reads	;
@@ -4158,28 +4158,28 @@ Q	0
 @uptime	193465
 >step	-3
 =		nv ai ang	0	0	1	1	0	20	0	1		68	0	5	0	0	-1	0	0
-c	乴丈丑	乸丈丑	乷丈丑	乵交义义	乹丈丑
+c	乴丈丑	乸丈丑	乴丅丐	乴丅丑	乷丈丑
 y	nv	ou	mu	nu	o	m	n	M	N	O
 ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 >step	min
 =		nv ai ang	0	0	1	1	0	20	0	1		68	0	0	0	0	-1	0	0
-c	乴丈丑	乸丈丑	乷丈丑	乵交义义	乹丈丑
+c	乴丈丑	乸丈丑	乴丅丐	乴丅丑	乷丈丑
 y	nv	ou	mu	nu	o	m	n	M	N	O
 ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 >key	6
 =		o nv ai ang	0	0	1	1	0	13	0	1		69	0	1	0	0	-1	0	0
-c	乵乴丈丑	乵乸丈丑	乵乷丈丑	乵乵交义义	乭乴丈丑
+c	乵乴丈丑	乵乸丈丑	乵乴丅丐	乵乴丅丑	乵乷丈丑
 y	o	mou	nou	mo	m	n	M	N	O
 ys	o	mou	nou	mo	m	n	字母 M	字母 N	字母 O
 @uptime	193746
 >key	4
 =		ni nv ai ang	0	0	1	1	0	14	0	1		70	0	2	0	0	-1	0	0
-c	乲乴丈丑	乲乸丈丑	乲乷丈丑	乲乵交义义	乲乵交义乂
+c	乲乴丈丑	乲乸丈丑	乲乴丅丐	乲乴丅丑	乲乷丈丑
 y	ni	min	nin	mi	o	m	n	M	N	O
 ys	ni	min	nin	mi	o	m	n	字母 M	字母 N	字母 O
 >step	max
 =		ni nv ai ang	0	0	1	1	0	14	0	1		70	0	-1	0	0	-1	0	0
-c	乲乴丈丑	乲乸丈丑	乲乷丈丑	乲乵交义义	乲乵交义乂
+c	乲乴丈丑	乲乸丈丑	乲乴丅丐	乲乴丅丑	乲乷丈丑
 y	ni	min	nin	mi	o	m	n	M	N	O
 ys	ni	min	nin	mi	o	m	n	字母 M	字母 N	字母 O
 @uptime	193859
@@ -4266,13 +4266,13 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		78	0	-1	0	0	-1	0	0
-c	丑丈丑	亻丈丑	且丈丑	𠜎丈丑	亰丈丑
+c	丑丈丑	亻丈丑	丑丅丐	且丈丑	丑丅丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	197509
 >key	1
 =		yi ai ang'	0	0	1	1	0	18	0	1		78	0	-1	0	0	-1	0	0
-c	丑丈丑	亻丈丑	且丈丑	𠜎丈丑	亰丈丑
+c	丑丈丑	亻丈丑	丑丅丐	且丈丑	丑丅丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	197796
@@ -4289,13 +4289,13 @@ ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	198455
 >key	8
 =		yi ai ang'shu	0	0	1	1	0	18	0	1		78	0	-1	0	0	-1	0	0
-c	丑丈丑亟	亻丈丑亟	且丈丑亟	丑丈丑亢	亻丈丑亢
+c	丑丈丑亟	亻丈丑亟	且丈丑亟	丑丅丐亟	丑丈丑亢
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	198660
 >key	6
 =		yi ai ang'shuo	0	0	1	1	0	18	0	1		78	0	-1	0	0	-1	0	0
-c	丑丈丑亟	亻丈丑亟	且丈丑亟	𠜎丈丑亟	丑丈丑亢
+c	丑丈丑亟	亻丈丑亟	且丈丑亟	丑丅丐亟	𠜎丈丑亟
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
@@ -4306,12 +4306,12 @@ ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	198769
 >key	2
 =		yi ai ang'shuo ha	0	0	1	1	0	18	0	1		78	0	-1	0	0	-1	0	0
-c	丑丈丑亟义	亻丈丑亟义	且丈丑亟义	𠜎丈丑亟义	亰丈丑亟义
+c	丑丈丑亟义	亻丈丑亟义	且丈丑亟义	丑丅丐亟义	𠜎丈丑亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	199123
 >key	6
-=		yi ai ang'shuo hao	0	0	1	1	0	19	0	1		78	0	-1	0	0	-1	0	0
+=		yi ai ang'shuo hao	0	0	1	1	0	18	0	1		78	0	-1	0	0	-1	0	0
 c	丑丅丐亟义	丑丈丑亟义	亻丈丑亟义	且丈丑亟义	𠜎丈丑亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
@@ -4322,21 +4322,21 @@ Q	PIN,BLOCK,DEMOTE
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94242647486426		0	0
 >pin	1
 =		yi ai ang'shuo hao	0	0	1	1	0	18	0	1		78	0	-1	0	0	-1	0	0
-c	丑丈丑亟义	亻丈丑亟义	且丈丑亟义	𠜎丈丑亟义	亰丈丑亟义
+c	丑丈丑亟义	亻丈丑亟义	且丈丑亟义	丑丅丐亟义	𠜎丈丑亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	199950
 ?reread
 =		yi ai ang'shuo hao	0	0	1	1	0	18	0	1		78	0	-1	0	0	-1	0	0
-c	丑丈丑亟义	亻丈丑亟义	且丈丑亟义	𠜎丈丑亟义	亰丈丑亟义
+c	丑丈丑亟义	亻丈丑亟义	且丈丑亟义	丑丅丐亟义	𠜎丈丑亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?cand	0	8
 Q	丑丈丑亟义		
 Q	亻丈丑亟义		
 Q	且丈丑亟义		
+Q	丑丅丐亟义		
 Q	𠜎丈丑亟义		
-Q	亰丈丑亟义		
 Q	丑		
 Q	亰		
 Q	亳		
@@ -5242,7 +5242,7 @@ y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi'ai ang	0	0	1	1	0	33	0	1		48	0	-1	0	0	-1	0	0
-c	丑丈丑	亻丈丑	𠜎丈丑	亰丈丑	人丈丑
+c	丑丈丑	丑丅丐	亻丈丑	丑丅丑	𠜎丈丑
 y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	241088
@@ -5295,14 +5295,14 @@ Q	1
 @uptime	243531
 >pick	5
 =		丑ai ang shuo'hao	0	0	1	1	0	19	0	1		49	0	-1	0	0	-1	0	0
-c	丈丑亟义	丈丑亢义	丈丑亟乇	丈丑亠义	丈丑亣义
+c	丈丑亟义	丈丑亢义	丈丑亟乇	丅丐亟义	丈丑亠义
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 ?offers	0
 Q	PIN,BLOCK,DEMOTE
 >forget	0
 =		丑ai ang shuo'hao	0	0	1	1	0	19	0	1		49	0	-1	0	0	-1	0	0
-c	丈丑亟义	丈丑亢义	丈丑亟乇	丈丑亠义	丈丑亣义
+c	丈丑亟义	丈丑亢义	丈丑亟乇	丅丐亟义	丈丑亠义
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	243975
@@ -5313,13 +5313,13 @@ y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		丑ai ang shuo'hao an	0	0	1	1	0	19	0	1		49	0	-1	0	0	-1	0	0
-c	丈丑亟义下	丈丑亟义丌	丈丑亢义下	丈丑亟义丑	丈丑亠义下
+c	丈丑亟义下	丈丑亟义丌	丈丑亢义下	丈丑亟义丑	丅丐亟义下
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	244622
 >key	4
 =		丑ai ang shuo'hao ang	0	0	1	1	0	19	0	1		49	0	-1	0	0	-1	0	0
-c	丈丑亟义丑	丈丑亢义丑	丈丑亟义丐	丈丑亟乇丑	丈丑亠义丑
+c	丈丑亟义丑	丈丑亢义丑	丈丑亟义丐	丅丐亟义丑	丈丑亟乇丑
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	4
@@ -5330,7 +5330,7 @@ ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	244956
 >key	3
 =		丑ai ang shuo'hao ang ge	0	0	1	1	0	19	0	1		49	0	-1	0	0	-1	0	0
-c	丈丑亟义丑丿	丈丑亢义丑丿	丈丑亟乇丑丿	丈丑亠义丑丿	丈丑亣义丑丿
+c	丈丑亟义丑丿	丈丑亢义丑丿	丅丐亟义丑丿	丈丑亟乇丑丿	丈丑亠义丑丿
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	245063
@@ -5342,7 +5342,7 @@ ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	245834
 >key	3
 =		丑ai ang shuo'hao ang ge le	0	0	1	1	0	19	0	1		49	0	-1	0	0	-1	0	0
-c	丈丑亟义丑丿世	丈丑亢义丑丿世	丈丑亟义丑丿丒	丈丑亟乇丑丿世	丈丑亠义丑丿世
+c	丈丑亟义丑丿世	丈丑亢义丑丿世	丈丑亟义丑丿丒	丅丐亟义丑丿世	丈丑亟乇丑丿世
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >bs
@@ -5352,7 +5352,7 @@ y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	3
 =		丑ai ang shuo'hao ang ge le	0	0	1	1	0	19	0	1		49	0	-1	0	0	-1	0	0
-c	丈丑亟义丑丿世	丈丑亢义丑丿世	丈丑亟义丑丿丒	丈丑亟乇丑丿世	丈丑亠义丑丿世
+c	丈丑亟义丑丿世	丈丑亢义丑丿世	丈丑亟义丑丿丒	丅丐亟义丑丿世	丈丑亟乇丑丿世
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	245885
@@ -5374,7 +5374,7 @@ y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		丑ai ang shuo'hao ang ge le jian	0	0	1	1	0	19	0	1		49	0	-1	0	0	-1	0	0
-c	丈丑亟义丑丿世乓	丈丑亟义丑丿世乑	丈丑亢义丑丿世乓	丈丑亢义丑丿世乑	丈丑亟乇丑丿世乓
+c	丈丑亟义丑丿世乓	丈丑亟义丑丿世乑	丈丑亢义丑丿世乓	丈丑亢义丑丿世乑	丅丐亟义丑丿世乓
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	4
@@ -6093,7 +6093,7 @@ ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	278620
 >key	4
 =		yi'ai ang	0	0	1	1	0	33	0	1		1	0	-1	0	0	-1	0	0
-c	丑丈丑	𠜎丈丑	亻丈丑	亰丈丑	人丈丑
+c	丑丈丑	丑丅丐	丑丅丑	𠜎丈丑	亻丈丑
 y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	279213
@@ -6131,7 +6131,7 @@ y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi'ai ang shuo hao	0	0	1	1	0	33	0	1		1	0	-1	0	0	-1	0	0
-c	丑丈丑亟义	丑丈丑亢义	丑丈丑亟乇	𠜎丈丑亟义	丑丈丑亠义
+c	丑丈丑亟义	丑丈丑亢义	丑丈丑亟乇	𠜎丈丑亟义	丑丅丐亟义
 y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >letter	m	1	0
@@ -6561,7 +6561,7 @@ ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	299279
 >letter	u	1	0
 =		chang t	0	0	1	1	0	19	0	1		40	0	-1	0	0	-1	0	0
-c	业产	丈丑亦	丈丑交	丈丑亩	丈丑亥
+c	业产	丈丑亦	丈丑交	丅丐亦	丅丐交
 y	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c	A	B	C
 ys	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	299694
@@ -6606,7 +6606,7 @@ y	xi	zhai	xia	zha	zi	yi	w	x	y	z	W	X	Y	Z
 ys	xi	zhai	xia	zha	zi	yi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		47	0	-1	0	0	-1	0	0
-c	丑丈丑	亻丈丑	人丈丑	亰丈丑	亳丈丑
+c	丑丈丑	亻丈丑	丑丅丐	人丈丑	亰丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	7
@@ -6695,7 +6695,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		52	0	-1	0	0	-1	0	0
-c	丑丈丑	𠜎丈丑	亻丈丑	亰丈丑	人丈丑
+c	丑丈丑	丑丅丐	丑丅丑	𠜎丈丑	亻丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	307067
@@ -6819,7 +6819,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		58	0	-1	0	0	-1	0	0
-c	丑丈丑	𠜎丈丑	亻丈丑	亰丈丑	人丈丑
+c	丑丈丑	丑丅丐	丑丅丑	𠜎丈丑	亻丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	7
@@ -6866,30 +6866,30 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >forget	0
 =		yi ai ang shuo'hao	0	0	1	1	0	19	0	1		58	0	-1	0	0	-1	0	0
-c	丑丈丑亢义	丑丈丑亟义	𠜎丈丑亟义	亻丈丑亟义	亰丈丑亟义
+c	丑丈丑亢义	丑丈丑亟义	𠜎丈丑亟义	亻丈丑亟义	丑丅丐亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?reread
 =		yi ai ang shuo'hao	0	0	1	1	0	19	0	1		58	0	-1	0	0	-1	0	0
-c	丑丈丑亢义	丑丈丑亟义	𠜎丈丑亟义	亻丈丑亟义	亰丈丑亟义
+c	丑丈丑亢义	丑丈丑亟义	𠜎丈丑亟义	亻丈丑亟义	丑丅丐亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >block	1
 =		yi ai ang shuo'hao	0	0	1	1	0	18	0	1		58	0	-1	0	0	-1	0	0
-c	丑丈丑亢义	𠜎丈丑亟义	亻丈丑亟义	亰丈丑亟义	人丈丑亟义
+c	丑丈丑亢义	𠜎丈丑亟义	亻丈丑亟义	丑丅丐亟义	亰丈丑亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?reread
 =		yi ai ang shuo'hao	0	0	1	1	0	18	0	1		58	0	-1	0	0	-1	0	0
-c	丑丈丑亢义	𠜎丈丑亟义	亻丈丑亟义	亰丈丑亟义	人丈丑亟义
+c	丑丈丑亢义	𠜎丈丑亟义	亻丈丑亟义	丑丅丐亟义	亰丈丑亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?cand	0	5
 Q	丑丈丑亢义		
 Q	𠜎丈丑亟义		
 Q	亻丈丑亟义		
+Q	丑丅丐亟义		
 Q	亰丈丑亟义		
-Q	人丈丑亟义		
 >select	0
 =	丑丈丑亢义		0	0	0	1	1	2	0	1		59	0	-1	0	0	-1	0	0
 c	丑	什
@@ -7299,7 +7299,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		1	0	-1	0	0	-1	0	0
-c	丑丈丑	亻丈丑	𠜎丈丑	人丈丑	亰丈丑
+c	丑丈丑	亻丈丑	丑丅丐	丑丅丑	𠜎丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >bs
@@ -7310,12 +7310,12 @@ ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	325429
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		1	0	-1	0	0	-1	0	0
-c	丑丈丑	亻丈丑	𠜎丈丑	人丈丑	亰丈丑
+c	丑丈丑	亻丈丑	丑丅丐	丑丅丑	𠜎丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	1
 =		yi ai ang'	0	0	1	1	0	18	0	1		1	0	-1	0	0	-1	0	0
-c	丑丈丑	亻丈丑	𠜎丈丑	人丈丑	亰丈丑
+c	丑丈丑	亻丈丑	丑丅丐	丑丅丑	𠜎丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	7
@@ -7363,7 +7363,7 @@ ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	327377
 >pick	11
 =		亼ai ang'shuo'hao	0	0	1	1	0	19	0	1		2	0	-1	0	0	-1	0	0
-c	丈丑亟义	丈丑亢义	丈丑亟乇	丈丑亠义	丈丑亣义
+c	丈丑亟义	丈丑亢义	丅丐亟义	丈丑亟乇	丈丑亠义
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	328113
@@ -8761,7 +8761,7 @@ ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	387638
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		94	0	-1	0	0	-1	0	0
-c	丑丈丑	亰丈丑	亻丈丑	亼丈丑	𠜎丈丑
+c	丑丈丑	亰丈丑	丑丅丐	丑丅丑	亻丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	387975
@@ -9328,8 +9328,8 @@ ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 ?ends	 
 Q	1
 >letter	w	1	0
-=		an'ma xian le y	0	0	1	1	0	25	0	1		30	0	-1	0	0	-1	0	0
-c	三乧亶世丑	三乧亶世亸	三乧亶世仇	三乧亶世仈	三乧亶世亶
+=		an'ma xian le y	0	0	1	1	0	27	0	1		30	0	-1	0	0	-1	0	0
+c	三乧亶世丑	三乧亶世亸	丌乧亶世丑	丌乧亶世亸	三乧亶世仇
 y	an	ao	bo	a	b	c	A	B	C
 ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 @uptime	413889
@@ -10285,7 +10285,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		95	0	-1	0	0	-1	0	0
-c	丑丈丑	亼丈丑	𠜎丈丑	亻丈丑	亰丈丑
+c	丑丈丑	亼丈丑	𠜎丈丑	亻丈丑	丑丅丐
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >bs
@@ -10296,7 +10296,7 @@ ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	464545
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		95	0	-1	0	0	-1	0	0
-c	丑丈丑	亼丈丑	𠜎丈丑	亻丈丑	亰丈丑
+c	丑丈丑	亼丈丑	𠜎丈丑	亻丈丑	丑丅丐
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	465044
@@ -11579,13 +11579,13 @@ y	xi	zi	yi	w	x	y	z	W	X	Y	Z
 ys	xi	zi	yi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	518687
 >key	3
-=		yi'an ma xian le	0	0	1	1	0	34	0	1		93	0	-1	0	0	-1	0	0
-c	丑三乧亶世	𠜎三乧亶世	亰三乧亶世	人三乧亶世	亼三乧亶世
+=		yi'an ma xian le	0	0	1	1	0	36	0	1		93	0	-1	0	0	-1	0	0
+c	丑三乧亶世	𠜎三乧亶世	丑丌乧亶世	丑丌乧亶丒	𠜎丌乧亶世
 y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >ninekey	6	1	-
-=		yi'an ma xian le	0	0	1	1	0	34	0	1		93	0	-1	0	0	-1	0	0
-c	丑三乧亶世	𠜎三乧亶世	亰三乧亶世	人三乧亶世	亼三乧亶世
+=		yi'an ma xian le	0	0	1	1	0	36	0	1		93	0	-1	0	0	-1	0	0
+c	丑三乧亶世	𠜎三乧亶世	丑丌乧亶世	丑丌乧亶丒	𠜎丌乧亶世
 y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	519194
@@ -11716,7 +11716,7 @@ ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	525730
 >letter	u	1	0
 =		chang t	0	0	1	1	0	20	0	1		17	0	-1	0	0	-1	0	0
-c	业产	丈丑亦	丈丑交	丈丑亩	丈丑亥
+c	业产	丈丑亦	丈丑交	丅丐亦	丅丐交
 y	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c	A	B	C
 ys	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >raw
@@ -12304,14 +12304,16 @@ y	an	ao	bo	a	b	c	A	B	C
 ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 @uptime	553257
 >letter	t	0	0
-=		an'ma'xian'le t	0	0	1	1	0	25	0	1		61	0	-1	0	0	-1	0	0
-c	三乧亶世亦	三乧亶世交	三乧亶世亩	三乧亶世亥	三乧亶世产
+=		an'ma'xian'le t	0	0	1	1	0	27	0	1		61	0	-1	0	0	-1	0	0
+c	三乧亶世亦	三乧亶世交	丌乧亶世亦	丌乧亶丒亦	丌乧亶世交
 y	an	ao	bo	a	b	c	A	B	C
 ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 >pick	2
-=	三乧亶世亩		0	0	0	1	0	0	0	0		62	0	-1	0	0	-1	0	0
+=	丌乧亶世亦		0	0	0	1	1	4	0	1		62	0	-1	0	0	-1	0	0
+c	仇乣产乁	亄	乫	丙亴亞
 >select	1
-=			0	0	0	0	0	0	0	0		62	0	-1	0	0	-1	0	0
+=	亄		0	0	0	1	1	3	0	1		62	0	-1	0	0	-1	0	0
+c	一乤	丣丽亂举	且
 >key	9
 =		y	0	0	1	1	0	45	0	1		63	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
@@ -12325,70 +12327,70 @@ ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	553813
 >key	2
 =		xia	0	0	1	1	0	26	0	1		65	0	-1	0	0	-1	0	0
-c	亸	亳丄	亶	丑一	丐
+c	亸	亶	亳丄	丑一	丐
 y	xia	zha	zi	yi	xi	w	x	y	z	W	X	Y	Z
 ys	xia	zha	zi	yi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai	0	0	1	1	0	18	0	1		66	0	-1	0	0	-1	0	0
-c	丑丅	亼丅	人丅	𠜎丅	亻丅
+c	丑丅	亼丅	且丅	𠜎丅	丑丈
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	554603
 >key	2
 =		yi ai a	0	0	1	1	0	18	0	1		66	0	-1	0	0	-1	0	0
-c	丑丅一	亼丅一	丑丅七	亼丅七	丑丅世
+c	丑丅一	丑丅七	亼丅一	且丅一	丑丅世
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xi a hao	0	0	1	1	0	18	0	1		67	0	-1	0	0	-1	0	0
-c	亳丄义	丑一义	丑丅下	亼丅下	亼一义
+c	亳丄义	丑一义	丑丅下	且一义	亼丅下
 y	xi	zhai	xia	zha	zi	yi	w	x	y	z	W	X	Y	Z
 ys	xi	zhai	xia	zha	zi	yi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	555214
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		68	0	-1	0	0	-1	0	0
-c	丑丈丑	亼丈丑	亻丈丑	𠜎丈丑	人丈丑
+c	丑丈丑	亼丈丑	亻丈丑	且丈丑	𠜎丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	7
 =		yi ai ang s	0	0	1	1	0	18	0	1		68	0	-1	0	0	-1	0	0
-c	丑丈丑亃	丑丈丑于	丑丈丑二	丑丈丑丅	亼丈丑亃
+c	丑丈丑亃	丑丈丑于	丑丈丑二	丑丈丑丅	丑丈丑亟
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai ang sh	0	0	1	1	0	18	0	1		68	0	-1	0	0	-1	0	0
-c	丑丈丑亃	丑丈丑于	丑丈丑二	丑丈丑丅	亼丈丑亃
+c	丑丈丑亃	丑丈丑于	丑丈丑二	丑丈丑丅	丑丈丑亟
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	555819
 >key	8
 =		yi ai ang shu	0	0	1	1	0	18	0	1		68	0	-1	0	0	-1	0	0
-c	丑丈丑亟	丑丈丑亢	亼丈丑亟	丑丈丑丙	亻丈丑亟
+c	丑丈丑亟	丑丈丑亢	亼丈丑亟	丑丈丑丙	丑丈丑亣
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi ai ang shuo	0	0	1	1	0	18	0	1		68	0	-1	0	0	-1	0	0
-c	丑丈丑亟	丑丈丑亢	亼丈丑亟	亼丈丑亢	丑丈丑丙
+c	丑丈丑亟	丑丈丑亢	亼丈丑亟	丑丈丑丙	亼丈丑亢
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
-=		yi ai ang shuo g	0	0	1	1	0	17	0	1		68	0	-1	0	0	-1	0	0
-c	丑丈丑亟乂	丑丈丑亢义	亼丈丑亟义	丑丈丑亟之	丑
+=		yi ai ang shuo g	0	0	1	1	0	18	0	1		68	0	-1	0	0	-1	0	0
+c	丑丈丑亟乂	丑丈丑亢义	亼丈丑亟义	丑丈丑亟之	丑丈丑亟丿
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		yi ai ang shuo ha	0	0	1	1	0	17	0	1		68	0	-1	0	0	-1	0	0
-c	丑丈丑亢义	亼丈丑亟义	亻丈丑亟义	亼丈丑亢义	丑
+c	丑丈丑亢义	亼丈丑亟义	丑丈丑亟乇	丑丈丑亠义	丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	556050
 >key	6
 =		yi ai ang shuo hao	0	0	1	1	0	17	0	1		68	0	-1	0	0	-1	0	0
-c	亼丈丑亟义	丑丈丑亢义	亼丈丑亢义	亻丈丑亢义	丑
+c	亼丈丑亟义	丑丈丑亢义	亼丈丑亢义	丑丈丑亠义	丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?last
-Q	0000013e0100000000000000bb01c15eb30000000600004fe30000030b002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000b32363632393432363533740003e4b8980002000ce4b889e4b9a7e4bab6e4b896000d616e206d61207869616e206c650003e4baa9000274614203000fe4b889e4b9a7e4bab6e4b896e4baa604002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000a323636323934323635330003e4b8980001000ce4b889e4b9a7e4bab6e4b896000d616e206d61207869616e206c654203000ce4b889e4b9a7e4bab6e4b8960c002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000174000ce4b889e4b9a7e4bab6e4b89600010003e4baa90002746142000003e4baa6005b7164a9
+Q	000000430100000000000000bc01c15eb30000000600004fe30000010b0004707265640003e4baa60003e4baa600010003e4ba8400004400000ce4bb87e4b9a3e4baa7e4b9810003f28084
 >select	0
 =	亼丈丑亟义		0	0	0	1	1	1	0	1		69	0	-1	0	0	-1	0	0
 c	什
@@ -12516,19 +12518,19 @@ y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	2
 =		ai ang a	0	0	1	1	0	20	0	1		84	0	-1	0	0	-1	0	0
-c	丈丑一	丈丑七	丈丑世	丈丑丑	丈丑丅
+c	丈丑一	丈丑七	丈丑世	丈丑丑	丅丐一
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	561365
 >key	4
 =		ai ang ai	0	0	1	1	0	20	0	1		84	0	-1	0	0	-1	0	0
-c	丈丑丅	丛丄乇	丈丑万	丈丑丈	丈丑丆
+c	丈丑丅	丛丄乇	丅丐丅	丈丑万	丈丑丈
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	562198
 >key	8
 =		ai ang chu	0	0	1	1	0	20	0	1		84	0	-1	0	0	-1	0	0
-c	丈丑丢	丈丑专	丈丑丞	丈丑丝	丈丑丅亦
+c	丈丑丢	丅丐丢	丈丑专	丈丑丞	丈丑丝
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	562445
@@ -12666,7 +12668,7 @@ c	亶丿	亸丯	亶之	亶乀	亵丿
 y	xian	xiang	zhang	xiao	zhan	zhao	xia	zha	zi	yi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiang	zhang	xiao	zhan	zhao	xia	zha	zi	yi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?last
-Q	000000bf0100000000000000c101c15eb30000000600004fe30000012b002574396d3a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0007353833393632760003e4b8a20001000ae4b9a0e4baade4b88b76000048030006e4b9a0e4baad0200216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000335383300036c766500216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000139000177d52cfd8e
+Q	000000bf0100000000000000c201c15eb30000000600004fe30000012b002574396d3a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0007353833393632760003e4b8a20001000ae4b9a0e4baade4b88b76000048030006e4b9a0e4baad0200216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000335383300036c766500216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00013900017733848d36
 >ninekey	2	1	-
 =		xian ge	0	0	1	1	0	29	0	1		1	0	-1	0	0	-1	0	0
 c	亶丿	亸丯	亶之	亶乀	亵丿
@@ -12888,7 +12890,7 @@ Q	丄
 =	亟		0	0	0	1	1	1	0	1		17	0	-1	0	0	-1	0	0
 c	乒么丨乣
 ?last
-Q	0000005f0100000000000000c501c15eb30000000600004fe300000107002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0004373438360003e4ba8500010003e4ba9f00047368756f41000003e4ba9f00de6a5e5e
+Q	0000005f0100000000000000c601c15eb30000000600004fe300000107002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0004373438360003e4ba8500010003e4ba9f00047368756f41000003e4ba9f00f31c1c83
 @uptime	579143
 >glide	-	-	0	0	-
 =			0	0	0	1	1	1	0	1		17	0	-1	0	0	-1	0	0
@@ -12995,7 +12997,7 @@ y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	2
 =		ai ang ba	0	0	1	1	0	20	0	1		26	0	-1	0	0	-1	0	0
-c	丈丑世	丈丑丒	丈丑专	丈丑一一	丈丑一七
+c	丈丑世	丈丑丒	丈丑专	丅丐世	丅丐丒
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	583099
@@ -13991,7 +13993,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		16	0	-1	0	0	-1	0	0
-c	丑丈丑	亼丈丑	亻丈丑	人丈丑	亰丈丑
+c	丑丈丑	亼丈丑	亻丈丑	丑丅丐	人丈丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	7
@@ -14261,7 +14263,7 @@ ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 =	义丑丿世乓义		0	0	0	1	0	0	0	0		36	0	-1	0	0	-1	0	0
 @uptime	638545
 ?last
-Q	0000023d0100000000000000d701c15eb30000000600004fe300000703002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000f3432363236343433353335343236340003e4b99000060003e4b989000368616f0003e4b8910003616e670003e4b8bf000267650003e4b89600026c650003e4b99300046a69616e0003e4b989000368616f41030012e4b989e4b891e4b8bfe4b896e4b993e4b98904002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033432360003e4b99000010003e4b989000368616f41000003e4b98904002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033236340003e4b98900010003e4b8910003616e6741000003e4b89104002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000234330003e4b89100010003e4b8bf0002676541000003e4b8bf04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000235330003e4b8bf00010003e4b89600026c6541000003e4b89604002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0004353432360003e4b89600010003e4b99300046a69616e41000003e4b99304002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0001340003e4b99300010003e4b989000368616f41000003e4b989004e2bcc49
+Q	0000023d0100000000000000d801c15eb30000000600004fe300000703002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000f3432363236343433353335343236340003e4b99000060003e4b989000368616f0003e4b8910003616e670003e4b8bf000267650003e4b89600026c650003e4b99300046a69616e0003e4b989000368616f41030012e4b989e4b891e4b8bfe4b896e4b993e4b98904002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033432360003e4b99000010003e4b989000368616f41000003e4b98904002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033236340003e4b98900010003e4b8910003616e6741000003e4b89104002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000234330003e4b89100010003e4b8bf0002676541000003e4b8bf04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000235330003e4b8bf00010003e4b89600026c6541000003e4b89604002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0004353432360003e4b89600010003e4b99300046a69616e41000003e4b99304002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0001340003e4b99300010003e4b989000368616f41000003e4b989004750c124
 >key	4
 =		h	0	0	1	1	0	15	0	1		37	0	-1	0	0	-1	0	0
 c	义	乂	之	丿	乀
@@ -14847,7 +14849,7 @@ c	e丼义之乘	e丼乀之乘	e主义之乘	e丼丿之乘	e丸义之乘
 y	er	e	d	f	D	E	F
 ys	er	e	d	f	字母 D	字母 E	字母 F
 ?last
-Q	000001b60100000000000000df01c15eb30000000600004fe300000503002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000e39343234323634373438363432360003e4b89500040003e4babc000279690006e4b888e4b8910006616920616e670003e4ba9f00047368756f0003e4b989000368616f4103000fe4babce4b888e4b891e4ba9fe4b98904002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000239340003e4b89500010003e4babc0002796941000003e4babc04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000532343236340003e4babc00010006e4b888e4b8910006616920616e6741030006e4b888e4b89104002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0004373438360006e4b888e4b89100010003e4ba9f00047368756f41000003e4ba9f04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033432360003e4ba9f00010003e4b989000368616f41000003e4b98900f505a570
+Q	000001b60100000000000000e001c15eb30000000600004fe300000503002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000e39343234323634373438363432360003e4b89500040003e4babc000279690006e4b888e4b8910006616920616e670003e4ba9f00047368756f0003e4b989000368616f4103000fe4babce4b888e4b891e4ba9fe4b98904002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000239340003e4b89500010003e4babc0002796941000003e4babc04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000532343236340003e4babc00010006e4b888e4b8910006616920616e6741030006e4b888e4b89104002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0004373438360006e4b888e4b89100010003e4ba9f00047368756f41000003e4ba9f04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033432360003e4ba9f00010003e4b989000368616f41000003e4b989006f1e9c32
 @uptime	670672
 >key	2
 =		e'er h h jue a	0	0	0	1	0	5	0	1		75	0	-1	0	0	-1	0	0
@@ -15145,7 +15147,7 @@ Q	-
 =	wa丿		0	0	0	1	1	1	0	1		1	0	-1	0	0	-1	0	0
 c	世
 ?last
-Q	000000840100000000000000e401c15eb30000000600004fe30000010b002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033932340000000100057761e4b8bf000048030003e4b89d0100216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0002393200027761170af20e
+Q	000000840100000000000000e501c15eb30000000600004fe30000010b002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033932340000000100057761e4b8bf000048030003e4b89d0100216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0002393200027761630c089b
 @uptime	681557
 >key	5
 =		l	0	0	1	1	0	27	0	1		2	0	-1	0	0	-1	0	0
@@ -15265,7 +15267,7 @@ Q	亼
 =	亼丈丑亟义		0	0	0	0	0	0	0	0		10	0	-1	0	0	-1	0	0
 @uptime	687739
 ?last
-Q	000001b00100000000000000e601c15eb30000000600004fe300000503002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000e3934323432363437343836343236000000040003e4babc000279690006e4b888e4b8910006616920616e670003e4ba9f00047368756f0003e4b989000368616f4103000fe4babce4b888e4b891e4ba9fe4b98904002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00023934000000010003e4babc0002796941000003e4babc04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000532343236340003e4babc00010006e4b888e4b8910006616920616e6741030006e4b888e4b89104002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0004373438360006e4b888e4b89100010003e4ba9f00047368756f41000003e4ba9f04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033432360003e4ba9f00010003e4b989000368616f41000003e4b9890063ff9530
+Q	000001b00100000000000000e701c15eb30000000600004fe300000503002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000e3934323432363437343836343236000000040003e4babc000279690006e4b888e4b8910006616920616e670003e4ba9f00047368756f0003e4b989000368616f4103000fe4babce4b888e4b891e4ba9fe4b98904002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00023934000000010003e4babc0002796941000003e4babc04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000532343236340003e4babc00010006e4b888e4b8910006616920616e6741030006e4b888e4b89104002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0004373438360006e4b888e4b89100010003e4ba9f00047368756f41000003e4ba9f04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033432360003e4ba9f00010003e4b989000368616f41000003e4b989009a2652de
 >key	5
 =		l	0	0	1	1	0	27	0	1		11	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
@@ -15354,7 +15356,7 @@ ys	ge	he	g	h	字母 G	字母 H	字母 I
 @uptime	691758
 >key	4
 =		ge yi ai ang	0	0	1	1	0	12	0	1		19	0	-1	0	0	-1	0	0
-c	丿亼丈丑	之亼丈丑	乀亼丈丑	乀丑丈丑	丿丑丈丑
+c	丿亼丈丑	之亼丈丑	乀亼丈丑	丿亼丅丐	乀丑丈丑
 y	ge	he	g	h	G	H	I
 ys	ge	he	g	h	字母 G	字母 H	字母 I
 >bs
@@ -15365,7 +15367,7 @@ ys	ge	he	g	h	字母 G	字母 H	字母 I
 @uptime	692611
 >key	4
 =		ge yi ai ang	0	0	1	1	0	12	0	1		19	0	-1	0	0	-1	0	0
-c	丿亼丈丑	之亼丈丑	乀亼丈丑	乀丑丈丑	丿丑丈丑
+c	丿亼丈丑	之亼丈丑	乀亼丈丑	丿亼丅丐	乀丑丈丑
 y	ge	he	g	h	G	H	I
 ys	ge	he	g	h	字母 G	字母 H	字母 I
 >key	7
@@ -15468,7 +15470,7 @@ ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 =	世丑丿		0	0	0	1	0	0	0	0		24	0	-1	0	0	-1	0	0
 @uptime	697533
 ?last
-Q	0000013d0100000000000000ea01c15eb30000000600004fe300000403002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00063232393434330003e4b98900030003e4b896000262610003e4b891000279690003e4b8bf0002676541030009e4b896e4b891e4b8bf04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000232320003e4b98900010003e4b8960002626141000003e4b89604002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000239340003e4b89600010003e4b8910002796941000003e4b89104002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000234330003e4b89100010003e4b8bf0002676541000003e4b8bf00087e0c32
+Q	0000013d0100000000000000eb01c15eb30000000600004fe300000403002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00063232393434330003e4b98900030003e4b896000262610003e4b891000279690003e4b8bf0002676541030009e4b896e4b891e4b8bf04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000232320003e4b98900010003e4b8960002626141000003e4b89604002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000239340003e4b89600010003e4b8910002796941000003e4b89104002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000234330003e4b89100010003e4b8bf0002676541000003e4b8bf003d0bfca6
 >key	9
 =		y	0	0	1	1	0	44	0	1		25	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
@@ -16060,7 +16062,7 @@ ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	726936
 >key	4
 =		yi'ai ang	0	0	1	1	0	33	0	1		74	0	-1	0	0	-1	0	0
-c	亼丈丑	丑丈丑	𠜎丈丑	亻丈丑	亰丈丑
+c	亼丈丑	丑丈丑	𠜎丈丑	亻丈丑	丑丅丐
 y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	7
@@ -16173,7 +16175,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		81	0	-1	0	0	-1	0	0
-c	亼丈丑	丑丈丑	𠜎丈丑	亻丈丑	亰丈丑
+c	亼丈丑	丑丈丑	𠜎丈丑	亼丅丐	亼丅丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	735689
@@ -16615,19 +16617,19 @@ ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 @uptime	756759
 >key	6
 =		ba o	0	0	1	1	0	15	0	1		14	0	-1	0	0	-1	0	0
-c	世乵	一下	丒乵	世乴	专乵
+c	世乵	一下	丒乵	世乴	一丌
 y	ba	ban	bao	can	cao	ca	a	b	c	A	B	C
 ys	ba	ban	bao	can	cao	ca	a	b	c	字母 A	字母 B	字母 C
 @uptime	757395
 >key	3
 =		ba me	0	0	1	1	0	15	0	1		14	0	-1	0	0	-1	0	0
-c	世乨	丒乨	世乵丯	世乵丰	专乨
+c	世乨	世乵丯	丒乨	世乵丰	世乵丶
 y	ba	ban	bao	can	cao	ca	a	b	c	A	B	C
 ys	ba	ban	bao	can	cao	ca	a	b	c	字母 A	字母 B	字母 C
 @uptime	757560
 >key	6
 =		ba men	0	0	1	1	0	15	0	1		14	0	-1	0	0	-1	0	0
-c	世乨	丒乨	专乨	世乪	世乩
+c	世乨	丒乨	专乨	世乪	丁一乨
 y	ba	ban	bao	can	cao	ca	a	b	c	A	B	C
 ys	ba	ban	bao	can	cao	ca	a	b	c	字母 A	字母 B	字母 C
 >key	5
@@ -17069,7 +17071,7 @@ y	ai	chuai	chua	chu	bi	ci	a	b	c	A	B	C
 ys	ai	chuai	chua	chu	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	4
 =		chu ai ang	0	0	1	1	0	21	0	1		45	0	-1	0	0	-1	0	0
-c	丢丈丑	专丈丑	丞丈丑	丝丈丑	丠丈丑
+c	丢丈丑	专丈丑	丢丅丐	丢丅丑	丢业
 y	chu	chuai	chua	ai	bi	ci	a	b	c	A	B	C
 ys	chu	chuai	chua	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	774263
@@ -17281,12 +17283,12 @@ y	ta	t	T	U	V
 ys	ta	t	字母 T	字母 U	字母 V
 >key	3
 =		ta'ge	0	0	1	1	0	11	0	1		56	0	-1	0	0	-1	0	0
-c	亦丿	亦之	亦乀	亦乂	亩丿
+c	亦丿	亦之	亦乀	亦乂	亦举
 y	ta	t	T	U	V
 ys	ta	t	字母 T	字母 U	字母 V
 >key	2
 =		ta'ge c	0	0	1	1	0	11	0	1		56	0	-1	0	0	-1	0	0
-c	亦乂业	亩乂业	亦乀一	亦丿一	亦之一
+c	亦乂业	亦乀一	亦丿一	亦之一	亦乂一
 y	ta	t	T	U	V
 ys	ta	t	字母 T	字母 U	字母 V
 >key	6
@@ -17299,7 +17301,7 @@ ys	ta	t	字母 T	字母 U	字母 V
 c	乧亶世	乧亶	丒业东両
 @uptime	782854
 ?last
-Q	0000014f01000000000000010501c1864f0000000700004fea00000403002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0006383234333236000ce4b899e4ba80e4b8bee4b88d00030003e4baa6000274610003e4b8bf000267650003e4b88c0002616e41030009e4baa6e4b8bfe4b88c04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00023832000ce4b899e4ba80e4b8bee4b88d00010003e4baa60002746141000003e4baa604002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000234330003e4baa600010003e4b8bf0002676541000003e4b8bf04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000232360003e4b8bf00010003e4b88c0002616e41000003e4b88c00f85e847d
+Q	0000014f01000000000000010601c1864f0000000700004fea00000403002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0006383234333236000ce4b899e4ba80e4b8bee4b88d00030003e4baa6000274610003e4b8bf000267650003e4b88c0002616e41030009e4baa6e4b8bfe4b88c04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00023832000ce4b899e4ba80e4b8bee4b88d00010003e4baa60002746141000003e4baa604002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000234330003e4baa600010003e4b8bf0002676541000003e4b8bf04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000232360003e4b8bf00010003e4b88c0002616e41000003e4b88c00e997af8e
 >lookup
 =			0	0	0	1	1	3	0	1		57	0	-1	0	0	-1	0	0
 c	乧亶世	乧亶	丒业东両
@@ -17603,7 +17605,7 @@ y	g	h	G	H	I
 ys	g	h	字母 G	字母 H	字母 I
 @uptime	797347
 ?last
-Q	0000009c01000000000000010901c1864f0000000700004fea00000103002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000c3236343433353335343236340009e4b9a0e4baade4b8990001000c616e6767656c656a69616e680000460300000100216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033236340003616e6706215cb7
+Q	0000009c01000000000000010a01c1864f0000000700004fea00000103002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000c3236343433353335343236340009e4b9a0e4baade4b8990001000c616e6767656c656a69616e680000460300000100216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033236340003616e679157f119
 >select	3
 =	乵义丐二丑		0	0	0	1	1	4	0	1		80	0	-1	0	0	-1	0	0
 c	丿世乓义	丿	丿乓亖	丑
@@ -17767,7 +17769,7 @@ ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 =	一人乱丿世乓义乿		0	0	0	1	0	0	0	0		92	0	-1	0	0	-1	0	0
 @uptime	805394
 ?last
-Q	0000032c01000000000000010e01c1864f0000000700004fea0000092b002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000f323934363434333533353432363472000ce4b9a3e4b9a3e4bab9e4b98600080003e4b8800001610003e4baba000279690003e4b9b100026e670003e4b8bf000267650003e4b89600026c650003e4b99300046a69616e0003e4b989000368616f0003e4b9bf000372656e48030009e4b891e4b8bfe4b89604002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000132000ce4b9a3e4b9a3e4bab9e4b98600010003e4b88000016148000003e4b88004002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000239340003e4b88000010003e4baba0002796948000003e4baba04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000236340003e4baba00010003e4b9b100026e6748000003e4b9b104002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000234330003e4b9b100010003e4b8bf0002676548000003e4b8bf04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000235330003e4b8bf00010003e4b89600026c6548000003e4b89604002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0004353432360003e4b89600010003e4b99300046a69616e48000003e4b99304002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0001340003e4b99300010003e4b989000368616f48000003e4b98904002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0001720003e4b98900010003e4b9bf000372656e48000003e4b9bf0200216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033236340003616e6700216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0002343300026765d6fb7bc5
+Q	0000032c01000000000000010f01c1864f0000000700004fea0000092b002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000f323934363434333533353432363472000ce4b9a3e4b9a3e4bab9e4b98600080003e4b8800001610003e4baba000279690003e4b9b100026e670003e4b8bf000267650003e4b89600026c650003e4b99300046a69616e0003e4b989000368616f0003e4b9bf000372656e48030009e4b891e4b8bfe4b89604002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000132000ce4b9a3e4b9a3e4bab9e4b98600010003e4b88000016148000003e4b88004002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000239340003e4b88000010003e4baba0002796948000003e4baba04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000236340003e4baba00010003e4b9b100026e6748000003e4b9b104002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000234330003e4b9b100010003e4b8bf0002676548000003e4b8bf04002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000235330003e4b8bf00010003e4b89600026c6548000003e4b89604002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0004353432360003e4b89600010003e4b99300046a69616e48000003e4b99304002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0001340003e4b99300010003e4b989000368616f48000003e4b98904002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a0001720003e4b98900010003e4b9bf000372656e48000003e4b9bf0200216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00033236340003616e6700216162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a00023433000267653a4f3edb
 >key	2
 =		a	0	0	1	1	0	37	0	1		93	0	-1	0	0	-1	0	0
 c	一	世	😀	😁	下
@@ -17975,7 +17977,7 @@ ys	zi	zhai	xia	zha	yi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	814369
 >select	0
 =	𠜎丈丑亟义亦		0	0	0	1	1	4	0	1		13	0	-1	0	0	-1	0	0
-c	仇乣产乁	亄	乫	丙亴亞
+c	亄	仇乣产乁	乫	丙亴亞
 >key	 
 =			0	0	0	0	0	0	0	0		13	0	-1	0	0	-1	0	0
 >key	9
@@ -18071,13 +18073,13 @@ ys	zi	zhai	xia	zha	yi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	817218
 >select	3
 =		丑ai ang shuo hao	0	0	1	1	0	21	0	1		19	0	-1	0	0	-1	0	0
-c	丈丑亟义	丈丑亢义	丈丑亟乇	丈丑亠义	丈丑亣义
+c	丈丑亟义	丈丑亢义	丈丑亟乇	丅丐亟义	丈丑亠义
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	817472
 >stroke	s
 =		丑ai ang shuo hao	0	0	1	1	0	21	0	1		19	0	-1	0	0	-1	0	0
-c	丈丑亟义	丈丑亢义	丈丑亟乇	丈丑亠义	丈丑亣义
+c	丈丑亟义	丈丑亢义	丈丑亟乇	丅丐亟义	丈丑亠义
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	9
@@ -18098,7 +18100,7 @@ ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	817818
 >key	6
 =		丑ai ang shuo hao xian	0	0	1	1	0	21	0	1		19	0	-1	0	0	-1	0	0
-c	丈丑亟义亶	丈丑亢义亶	丈丑亠义亶	丈丑亟义亵	丈丑亟义亸
+c	丈丑亟义亶	丈丑亢义亶	丅丐亟义亶	丈丑亠义亶	丈丑亟义亵
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	818207
@@ -18109,12 +18111,12 @@ y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	3
 =		丑ai ang shuo hao xian ge	0	0	1	1	0	21	0	1		19	0	-1	0	0	-1	0	0
-c	丈丑亟义亶丿	丈丑亢义亶丿	丈丑亠义亶丿	丈丑亟乇亶丿	丈丑亣义亶丿
+c	丈丑亟义亶丿	丈丑亢义亶丿	丅丐亟义亶丿	丈丑亠义亶丿	丈丑亟乇亶丿
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	818613
 >pick	2
-=	丑丈丑亠义亶丿		0	0	0	1	0	0	0	0		20	0	-1	0	0	-1	0	0
+=	丑丅丐亟义亶丿		0	0	0	1	0	0	0	0		20	0	-1	0	0	-1	0	0
 ?passedon
 >key	5
 =		l	0	0	1	1	0	27	0	1		21	0	-1	0	0	-1	0	0
@@ -18234,81 +18236,81 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		yi ai a	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
-c	亼丅一	亼丅七	亼丅世	亼丅丑	亼丅丅
+c	亼丅一	亼丅七	亼丅世	亼丅丑	丑丅一
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	824314
 >key	6
 =		yi ai an	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
-c	亼丅下	亼一义	亼丅丌	亳丄义	亼七义
+c	亼丅下	亼一义	亼丅丌	丑丅下	亳丄义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	824494
 >key	4
 =		yi ai ang	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
-c	丑丈丑	亼丈丑	𠜎丈丑	亻丈丑	人丈丑
+c	亼丈丑	𠜎丈丑	亼丅丐	亻丈丑	亼丅丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	824875
 >key	1
 =		yi ai ang'	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
-c	丑丈丑	亼丈丑	𠜎丈丑	亻丈丑	人丈丑
+c	亼丈丑	𠜎丈丑	亼丅丐	亻丈丑	亼丅丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	825515
 >key	7
 =		yi ai ang's	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
-c	丑丈丑亃	亼丈丑亃	𠜎丈丑亃	丑丈丑于	亼丈丑于
+c	亼丈丑亃	𠜎丈丑亃	亼丈丑于	𠜎丈丑于	亼丈丑二
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	826335
 >key	4
 =		yi ai ang'sh	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
-c	丑丈丑亃	亼丈丑亃	𠜎丈丑亃	丑丈丑于	亼丈丑于
+c	亼丈丑亃	𠜎丈丑亃	亼丈丑于	𠜎丈丑于	亼丈丑二
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	8
 =		yi ai ang'shu	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
-c	丑丈丑亟	亼丈丑亟	𠜎丈丑亟	亻丈丑亟	丑丈丑亢
+c	亼丈丑亟	𠜎丈丑亟	亻丈丑亟	亼丅丐亟	亼丈丑亢
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi ai ang'shuo	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
-c	丑丈丑亟	亼丈丑亟	𠜎丈丑亟	亻丈丑亟	丑丈丑亢
+c	亼丈丑亟	𠜎丈丑亟	亼丅丐亟	亻丈丑亟	亼丈丑亢
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	826627
 >key	4
-=		yi ai ang'shuo h	0	0	1	1	0	17	0	1		41	0	-1	0	0	-1	0	0
-c	亼丈丑亟义	𠜎丈丑亟义	亻丈丑亟义	丑丈丑亟乂	亼
+=		yi ai ang'shuo h	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
+c	亼丈丑亟义	𠜎丈丑亟义	亼丅丐亟义	亻丈丑亟义	亼丈丑亟乂
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	826740
 >bs
 =		yi ai ang'shuo	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
-c	丑丈丑亟	亼丈丑亟	𠜎丈丑亟	亻丈丑亟	丑丈丑亢
+c	亼丈丑亟	𠜎丈丑亟	亼丅丐亟	亻丈丑亟	亼丈丑亢
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
-=		yi ai ang'shuo h	0	0	1	1	0	17	0	1		41	0	-1	0	0	-1	0	0
-c	亼丈丑亟义	𠜎丈丑亟义	亻丈丑亟义	丑丈丑亟乂	亼
+=		yi ai ang'shuo h	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
+c	亼丈丑亟义	𠜎丈丑亟义	亼丅丐亟义	亻丈丑亟义	亼丈丑亟乂
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	827219
 >key	2
-=		yi ai ang'shuo ha	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
-c	亼丈丑亟义	𠜎丈丑亟义	亻丈丑亟义	亼	丑
+=		yi ai ang'shuo ha	0	0	1	1	0	17	0	1		41	0	-1	0	0	-1	0	0
+c	亼丈丑亟义	𠜎丈丑亟义	亼丅丐亟义	亻丈丑亟义	亼
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi ai ang'shuo hao	0	0	1	1	0	17	0	1		41	0	-1	0	0	-1	0	0
-c	亼丈丑亟义	𠜎丈丑亟义	亻丈丑亟义	丑丈丑亠义	亼
+c	亼丈丑亟义	𠜎丈丑亟义	亻丈丑亟义	亼丅丐亟义	亼
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	827260
 >ninekey	9	1	-
 =		yi ai ang'shuo hao	0	0	1	1	0	17	0	1		41	0	-1	0	0	-1	0	0
-c	亼丈丑亟义	𠜎丈丑亟义	亻丈丑亟义	丑丈丑亠义	亼
+c	亼丈丑亟义	𠜎丈丑亟义	亻丈丑亟义	亼丅丐亟义	亼
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zhai	xia	zha	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >reset

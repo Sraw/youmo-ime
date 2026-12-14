@@ -74,14 +74,14 @@ e	engine-pinyin	0	103	1
 =		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄	丈	亂
 e	engine-pinyin	0	120	1
-=		shang x	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	上下	亃	丅	亅	亄	丈	亂
+=		shang x	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	上下	丅亸	亃	丅	亅	亄	丈
 e	engine-pinyin	0	105	1
-=		shang xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	上下	亃	丅	亅	亄	丈	亂
+=		shang xi	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	上下	丅亰	亃	丅	亅	亄	丈
 e	engine-pinyin	0	97	1
-=		shang xia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	上下	亃	丅	亅	亄	丈	亂
+=		shang xia	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	上下	丅亸	亃	丅	亅	亄	丈
 e	engine-pinyin	6	0	1
 =	上下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	122	1
@@ -101,14 +101,14 @@ e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	仇	中国	仈	仆	丗	仈乂	丁
 e	engine-pinyin	0	103	1
-=		zhong g	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	中国	仇	仈	仆	丗	丁
+=		zhong g	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	中国	仈乂	仇	仈	仆	丗	丁
 e	engine-pinyin	0	117	1
-=		zhong gu	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	中国	仇	仈	仆	丗	丁
+=		zhong gu	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	中国	仈乄	仇	仈	仆	丗	丁
 e	engine-pinyin	0	111	1
-=		zhong guo	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	中国	仇	仈	仆	丗	丁
+=		zhong guo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	中国	仈乄	仇	仈	仆	丗	丁
 e	engine-pinyin	6	0	1
 =	中国		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	110	1
@@ -136,14 +136,14 @@ e	engine-pinyin	0	97	1
 =		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	丘	严	两	丣
 e	engine-pinyin	0	106	1
-=		da j	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	大家	丘	严	两	丣
+=		da j	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	大家	丘乓	丘乑	两乓	两乑	丘	严
 e	engine-pinyin	0	105	1
-=		da ji	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	大家	丘	严	两	丣
+=		da ji	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	大家	丘乓	丘乑	两乓	两乑	丘	严
 e	engine-pinyin	0	97	1
-=		da jia	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	大家	丘	严	两	丣
+=		da jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	大家	丘乎	丘乌	两乎	两乌	丘	严
 e	engine-pinyin	6	0	1
 =	大家		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	115	1
@@ -200,14 +200,14 @@ e	engine-pinyin	0	103	1
 =		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄	丈	亂
 e	engine-pinyin	0	120	1
-=		shang x	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	上下	亃	丅	亅	亄	丈	亂
+=		shang x	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	上下	丅亸	亃	丅	亅	亄	丈
 e	engine-pinyin	0	105	1
-=		shang xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	上下	亃	丅	亅	亄	丈	亂
+=		shang xi	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	上下	丅亰	亃	丅	亅	亄	丈
 e	engine-pinyin	0	97	1
-=		shang xia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	上下	亃	丅	亅	亄	丈	亂
+=		shang xia	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	上下	丅亸	亃	丅	亅	亄	丈
 e	engine-pinyin	6	0	1
 =	上下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words	ADDED

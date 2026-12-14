@@ -2804,21 +2804,21 @@ e	engine-pinyin	0	116	1
 c	乨义亦乴	乨义亦乳	乨乇亦乴	乨义交乴
 @uptime	192300
 e	engine-pinyin	0	97	1
-=		men hao ta nv	0	0	1	1	0	8	0	1		0	0	10	0	0	-1	0	0
-c	乨义亦乴	乨义亦乳	乨	乨义亦
+=		men hao ta nv	0	0	1	1	0	11	0	1		0	0	10	0	0	-1	0	0
+c	乨义亦乴	乨义亦乳	乨乇亦乴	乨义交乴
 @uptime	192494
 e	engine-pinyin	20	3	1
-=		men hao ta nv	0	0	1	1	0	8	0	1		0	0	10	0	0	-1	0	0
-c	乨义亦乴	乨义亦乳	乨	乨义亦
+=		men hao ta nv	0	0	1	1	0	11	0	1		0	0	10	0	0	-1	0	0
+c	乨义亦乴	乨义亦乳	乨乇亦乴	乨义交乴
 ?cand	engine-pinyin	0	8
 Q	乨义亦乴		
 Q	乨义亦乳		
+Q	乨乇亦乴		
+Q	乨义交乴		
+Q	乨乇亦乳		
 Q	乨		
 Q	乨义亦		
 Q	乪		
-Q	乩		
-Q	乫		
-Q	乣		
 e	engine-pinyin	6	0	1
 =	乨义亦乴		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	乌乿丞丅	世

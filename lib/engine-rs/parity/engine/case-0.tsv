@@ -4423,8 +4423,8 @@ e	engine-pinyin	0	97	1
 =		乌qu ma chang zi a	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼下业𠜎丑	乼下业𠜎一	乼下业𠜎丅	乼下业𠜎下	乼下业𠜎丏	乼	乻
 e	engine-pinyin	0	105	1
-=		乌qu ma chang zi ai	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼下业𠜎丈	乼乧业𠜎丈	乼书业𠜎丈	乼乤业𠜎丈	乼乥业𠜎丈	乼	乻
+=		乌qu ma chang zi ai	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	乼下业𠜎丈	乼乧业𠜎丈	乼下业𠜎丅	乼乧业𠜎丅	乼书业𠜎丈	乼书业𠜎丅	乼乤业𠜎丈
 !pin	engine-pinyin	4	不
 L	Unavailable
 @uptime	288523
@@ -6693,12 +6693,13 @@ r				men	ma
 r				men	an
 r				men	an
 e	engine-pinyin	0	117	1
-=		bu ou men ma	0	0	0	1	0	6	0	1		0	0	2	0	0	-1	0	0
-c	丙乸乨乧	丗乸乨乧	丘乸乨乧	丙	丗	丘
+=		bu ou men ma	0	0	1	1	0	8	0	1		0	0	2	0	0	-1	0	0
+c	丙乸乨乧	丗乸乨乧	丘乸乨乧	丙乸乨下	丗乸乨下	丙	丗
 r	bu	ou	men	ma
 r	bu	ou	men	ma
 r	bu	ou	men	ma
-r	bu
+r	bu	ou	men	ma
+r	bu	ou	men	ma
 r	bu
 r	bu
 @uptime	383018
@@ -6713,51 +6714,52 @@ r	bu				men	ma
 r	bu
 r	bu
 e	engine-pinyin	0	97	1
-=		bu la ou men ma	0	0	0	1	0	6	0	1		0	0	5	0	0	-1	0	0
-c	丙la乸乨乧	丗la乸乨乧	丘la乸乨乧	丙	丗	丘
+=		bu la ou men ma	0	0	1	1	0	8	0	1		0	0	5	0	0	-1	0	0
+c	丙la乸乨乧	丗la乸乨乧	丙la乸乨下	丘la乸乨乧	丗la乸乨下	丙	丗
 r	bu			ou	men	ma
 r	bu			ou	men	ma
+r	bu			ou	men	an
 r	bu			ou	men	ma
-r	bu
+r	bu			ou	men	an
 r	bu
 r	bu
 e	engine-pinyin	0	105	1
-=		bu lai ou men ma	0	0	1	1	0	8	0	1		0	0	6	0	0	-1	0	0
-c	丘乛乸乨乧	丙乛乸乨乧	丗乛乸乨乧	丙九乸乨乧	丘乛	丙	丗
+=		bu lai ou men ma	0	0	1	1	0	9	0	1		0	0	6	0	0	-1	0	0
+c	丘乛乸乨乧	丘乛乸乨下	丘乛乷乨乧	丘乛乷乨下	丘乛乸乨书	丘乛	丙
+r	bu	lai	ou	men	ma
 r	bu	lai	ou	men	ma
 r	bu	lai	ou	men	ma
 r	bu	lai	ou	men	ma
 r	bu	lai	ou	men	ma
 r	bu	lai
-r	bu
 r	bu
 e	engine-pinyin	0	106	1
 =		bu lai j ou men ma	0	0	1	1	0	9	0	1		0	0	8	0	0	-1	0	0
-c	丘乛乑乸乨乧	丘乛乓乸乨乧	丘乛乎乸乨乧	丘乛乌乸乨乧	丘乛乖乸乨乧	丘乛	丙
+c	丘乛乑乸乨乧	丘乛乓乸乨乧	丘乛乎乸乨乧	丘乛乌乸乨乧	丘乛乓乸乨下	丘乛	丙
 r	bu	lai	jian	ou	men	ma
 r	bu	lai	jian	ou	men	ma
 r	bu	lai	jia	ou	men	ma
 r	bu	lai	jia	ou	men	ma
-r	bu	lai	jie	ou	men	ma
+r	bu	lai	jian	ou	men	ma
 r	bu	lai
 r	bu
 e	engine-pinyin	0	117	1
-=		bu lai ju ou men ma	0	0	1	1	0	8	0	1		0	0	9	0	0	-1	0	0
-c	丘乛乗乸乨乧	丙乛乗乸乨乧	丗乛乗乸乨乧	丙九乗乸乨乧	丘乛	丙	丗
+=		bu lai ju ou men ma	0	0	1	1	0	9	0	1		0	0	9	0	0	-1	0	0
+c	丘乛乗乸乨乧	丘乛乗乸乨下	丘乛乗乷乨乧	丘乛乗乷乨下	丘乛乗乸乨书	丘乛	丙
+r	bu	lai	ju	ou	men	ma
 r	bu	lai	ju	ou	men	ma
 r	bu	lai	ju	ou	men	ma
 r	bu	lai	ju	ou	men	ma
 r	bu	lai	ju	ou	men	ma
 r	bu	lai
-r	bu
 r	bu
 @uptime	383322
 e	engine-pinyin	0	101	1
 =		bu lai jue ou men ma	0	0	1	1	0	9	0	1		0	0	10	0	0	-1	0	0
-c	丘乛乙乸乨乧	丘乛乘乸乨乧	丘乛乗丼乸乨乧	丘乛乗丽乸乨乧	丙乛乙乸乨乧	丘乛	丙
+c	丘乛乙乸乨乧	丘乛乘乸乨乧	丘乛乙乸乨下	丘乛乗丼乸乨乧	丘乛乙乷乨乧	丘乛	丙
 r	bu	lai	jue	ou	men	ma
 r	bu	lai	jue	ou	men	ma
-r	bu	lai	ju	er	ou	men	ma
+r	bu	lai	jue	ou	men	ma
 r	bu	lai	ju	er	ou	men	ma
 r	bu	lai	jue	ou	men	ma
 r	bu	lai
@@ -6776,7 +6778,7 @@ r	bu
 pm	10-11
 e	engine-pinyin	0	97	1
 =		bu lai jue da ou men ma	0	0	1	1	0	9	0	1		0	0	13	0	0	-1	0	0
-c	丘乛乙两乸乨乧	丘乛乘两乸乨乧	丘乛乙丘乸乨乧	丘乛乙严乸乨乧	丘乛乙丣乸乨乧	丘乛	丙
+c	丘乛乙两乸乨乧	丘乛乙两乸乨下	丘乛乘两乸乨乧	丘乛乙丘乸乨乧	丘乛乙严乸乨乧	丘乛	丙
 r	bu	lai	jue	da	ou	men	ma
 r	bu	lai	jue	da	ou	men	ma
 r	bu	lai	jue	da	ou	men	ma
@@ -6787,7 +6789,7 @@ r	bu
 @uptime	384286
 e	engine-pinyin	14	-1	1
 =		bu lai jue da ou men ma	0	0	1	1	0	9	0	1		0	0	0	0	0	-1	0	0
-c	丘乛乙两乸乨乧	丘乛乘两乸乨乧	丘乛乙丘乸乨乧	丘乛乙严乸乨乧	丘乛乙丣乸乨乧	丘乛	丙
+c	丘乛乙两乸乨乧	丘乛乙两乸乨下	丘乛乘两乸乨乧	丘乛乙丘乸乨乧	丘乛乙严乸乨乧	丘乛	丙
 r	bu	lai	jue	da	ou	men	ma
 r	bu	lai	jue	da	ou	men	ma
 r	bu	lai	jue	da	ou	men	ma
@@ -6796,7 +6798,7 @@ r	bu	lai	jue	da	ou	men	ma
 r	bu	lai
 r	bu
 e	engine-pinyin	6	2	1
-=	丘乛乙丘乸乨乧		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丘乛乘两乸乨乧		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	385173
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -7201,7 +7203,7 @@ r	de
 @uptime	397620
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	並两	临丘	临两	丯丘	丯两	临	並
+c	临两	並两	丯两	丰两	丶两	临	並
 r	de	da
 r	de	da
 r	de	da
@@ -7232,7 +7234,7 @@ r	de	da	shi
 @uptime	398487
 e	engine-pinyin	0	105	1
 =		de da shi	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	丰丘于	並两于	临两于	临两二	临丘于	並两二	临
+c	丰丘于	並两于	临两于	临两二	临两些	並两二	临
 r	de	da	shi
 r	de	da	shi
 r	de	da	shi
@@ -7330,14 +7332,14 @@ r	men
 r	men
 @uptime	402256
 e	engine-pinyin	0	101	1
-=		men guo jue	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乪乆乙	乩乆乙	乨	乪
+=		men guo jue	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乪乆乙	乪乆乘	乨
 r	men	guo	jue
 r	men	guo	ju	er
 r	men	guo	jue
 r	men	guo	jue
 r	men	guo	jue
-r	men
+r	men	guo	jue
 r	men
 !unpin	engine-pinyin	2	*
 L	Unavailable
@@ -7509,14 +7511,14 @@ r	men	guo	ju
 r	men
 r	men
 e	engine-pinyin	0	101	1
-=		men guo jue	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乪乆乙	乩乆乙	乨	乪
+=		men guo jue	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乪乆乙	乪乆乘	乨
 r	men	guo	jue
 r	men	guo	ju	er
 r	men	guo	jue
 r	men	guo	jue
 r	men	guo	jue
-r	men
+r	men	guo	jue
 r	men
 @uptime	406571
 e	engine-pinyin	6	0	1
@@ -7967,7 +7969,7 @@ r	men
 @uptime	415547
 e	engine-pinyin	0	101	1
 =		men guo jue	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乪乆乙	乨乆乘	乨	乪
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乪乆乙	乨	乪
 r	men	guo	jue
 r	men	guo	ju	er
 r	men	guo	jue
@@ -8012,7 +8014,7 @@ r	de
 @uptime	416167
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	並两	丰丘	丰两	丯丘	丯两	丯	並
+c	並两	丰两	丯两	丶两	丬两	丯	並
 r	de	da
 r	de	da
 r	de	da
@@ -8022,24 +8024,24 @@ r	de
 r	de
 e	engine-pinyin	0	115	1
 =		de da s	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	並两丕	並两于	丰丘于	丰两丕	丯两丕	丶两丕	並两亃
+c	並两丕	並两于	丰丘于	丰两丕	丯两丕	丶两丕	丬两丕
 r	de	da	shuo
 r	de	da	shi
 r	de	da	shi
 r	de	da	shuo
 r	de	da	shuo
 r	de	da	shuo
-r	de	da	shang
+r	de	da	shuo
 e	engine-pinyin	0	104	1
 =		de da sh	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	並两丕	並两于	丰丘于	丰两丕	丯两丕	丶两丕	並两亃
+c	並两丕	並两于	丰丘于	丰两丕	丯两丕	丶两丕	丬两丕
 r	de	da	shuo
 r	de	da	shi
 r	de	da	shi
 r	de	da	shuo
 r	de	da	shuo
 r	de	da	shuo
-r	de	da	shang
+r	de	da	shuo
 @uptime	416677
 e	engine-pinyin	0	105	1
 =		de da shi	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
@@ -8262,7 +8264,7 @@ r	de
 r	de
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	並两	丰丘	丰两	丯丘	丯两	丯	並
+c	並两	丰两	丯两	丶两	丬两	丯	並
 r	de	da
 r	de	da
 r	de	da
@@ -8273,24 +8275,24 @@ r	de
 @uptime	419935
 e	engine-pinyin	0	115	1
 =		de da s	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	並两丕	並两于	丰丘于	丰两丕	丯两丕	丶两丕	並两亃
+c	並两丕	並两于	丰丘于	丰两丕	丯两丕	丶两丕	丬两丕
 r	de	da	shuo
 r	de	da	shi
 r	de	da	shi
 r	de	da	shuo
 r	de	da	shuo
 r	de	da	shuo
-r	de	da	shang
+r	de	da	shuo
 e	engine-pinyin	0	104	1
 =		de da sh	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	並两丕	並两于	丰丘于	丰两丕	丯两丕	丶两丕	並两亃
+c	並两丕	並两于	丰丘于	丰两丕	丯两丕	丶两丕	丬两丕
 r	de	da	shuo
 r	de	da	shi
 r	de	da	shi
 r	de	da	shuo
 r	de	da	shuo
 r	de	da	shuo
-r	de	da	shang
+r	de	da	shuo
 e	engine-pinyin	0	105	1
 =		de da shi	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
 c	並两于	丰丘于	临两二	並两二	丰两于	丯两于	丰两二
@@ -8398,7 +8400,7 @@ r	men
 @uptime	423280
 e	engine-pinyin	0	101	1
 =		men guo jue	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乪乆乙	乨乆乘	乨	乪
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乪乆乙	乨	乪
 r	men	guo	jue
 r	men	guo	ju	er
 r	men	guo	jue
@@ -9363,28 +9365,28 @@ r	qu
 r	qu
 e	engine-pinyin	0	97	1
 =		乌qu ma jie jian g da	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼下乖乓丿丘	乼下乖乓丿两	乼下乖乓乀丘	乼下乖乓乀两	乼下乖乑丿丘	乼	乻
+c	乼下乖乓丿两	乼下乖乓乀两	乼下乖乑丿两	乼下乖乕两	乼下乖乑乀两	乼	乻
 r	qu	ma	jie	jian	ge	da
 r	qu	ma	jie	jian	ge	da
 r	qu	ma	jie	jian	ge	da
-r	qu	ma	jie	jian	ge	da
+r	qu	ma	jie	jiang	da
 r	qu	ma	jie	jian	ge	da
 r	qu
 r	qu
 e	engine-pinyin	0	103	1
 =		乌qu ma jie jian g da g	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼下乖乓丿两乂	乼下乖乓乀两乂	乼下乖乓丿两丿	乼下乖乓丿丘乂	乼下乖乑丿两乂	乼	乻
+c	乼下乖乓丿两乂	乼下乖乓乀两乂	乼下乖乓丿两丿	乼下乖乑丿两乂	乼下乖乕两乂	乼	乻
 r	qu	ma	jie	jian	ge	da	ge
 r	qu	ma	jie	jian	ge	da	ge
 r	qu	ma	jie	jian	ge	da	ge
 r	qu	ma	jie	jian	ge	da	ge
-r	qu	ma	jie	jian	ge	da	ge
+r	qu	ma	jie	jiang	da	ge
 r	qu
 r	qu
 @uptime	442158
 e	engine-pinyin	0	101	1
 =		乌qu ma jie jian g da ge	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼下乖乓丿两丿	乼下乖乓丿两乀	乼下乖乓丿两乂	乼下乖乓丿丘乂	乼下乖乓乀两丿	乼	乻
+c	乼下乖乓丿两丿	乼下乖乓丿两乀	乼下乖乓丿两乂	乼下乖乓乀两丿	乼下乖乑丿两丿	乼	乻
 r	qu	ma	jie	jian	ge	da	ge
 r	qu	ma	jie	jian	ge	da	ge
 r	qu	ma	jie	jian	ge	da	ge
@@ -9967,7 +9969,7 @@ r	de
 r	de
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	並两	丰两	丯两	丰丘	丯丘	丯	並
+c	並两	丰两	丯两	丶两	丬两	丯	並
 r	de	da
 r	de	da
 r	de	da
@@ -9977,25 +9979,25 @@ r	de
 r	de
 e	engine-pinyin	0	115	1
 =		de da s	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	並两丕	並两于	丰丘于	丰两丕	丯两丕	並两亃	丶两丕
+c	並两丕	並两于	丰丘于	丰两丕	丯两丕	丶两丕	並两亃
 r	de	da	shuo
 r	de	da	shi
 r	de	da	shi
+r	de	da	shuo
 r	de	da	shuo
 r	de	da	shuo
 r	de	da	shang
-r	de	da	shuo
 @uptime	457396
 e	engine-pinyin	0	104	1
 =		de da sh	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	並两丕	並两于	丰丘于	丰两丕	丯两丕	並两亃	丶两丕
+c	並两丕	並两于	丰丘于	丰两丕	丯两丕	丶两丕	並两亃
 r	de	da	shuo
 r	de	da	shi
 r	de	da	shi
+r	de	da	shuo
 r	de	da	shuo
 r	de	da	shuo
 r	de	da	shang
-r	de	da	shuo
 e	engine-pinyin	0	105	1
 =		de da shi	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
 c	並两于	丰丘于	临两二	並两二	丰两于	丯两于	丰两二
@@ -10875,7 +10877,7 @@ r
 r
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	並两	丰两	丯两	丰丘	丯丘
+c	並两	丰两	丯两	丶两	丬两
 r
 r
 r
@@ -10974,7 +10976,7 @@ r
 @uptime	485178
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	並两	丰两	丯两	丰丘	丯丘
+c	並两	丰两	丯两	丶两	丬两
 r
 r
 r
@@ -10990,7 +10992,7 @@ r
 r
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	並两	丰两	丯两	丰丘	丯丘
+c	並两	丰两	丯两	丶两	丬两
 r
 r
 r
@@ -11058,7 +11060,7 @@ r
 r
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	並两	丰两	丯两	丰丘	丯丘
+c	並两	丰两	丯两	丶两	丬两
 r
 r
 r
@@ -11387,8 +11389,8 @@ r
 r
 @uptime	497014
 e	engine-pinyin	0	101	1
-=		men guo jue	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乪乆乙	乨乆乘
+=		men guo jue	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乪乆乙
 r
 r
 r
@@ -12350,7 +12352,7 @@ r
 r
 e	engine-pinyin	0	117	1
 =		de qu bu	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乼丙	丯乼丙	丰乼丘	丬乼丙	丶乼丙
+c	丰乼丙	丯乼丙	丬乼丙	丶乼丙	丰乼丗
 r
 r
 r
@@ -12358,7 +12360,7 @@ r
 r
 e	engine-pinyin	0	106	1
 =		de qu bu j	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乼丙乓	丰乼丘乓	丰乼丙乑	丯乼丙乓	丰乼丘乑
+c	丰乼丙乓	丰乼丙乑	丯乼丙乓	丯乼丙乑	丰乼丗乓
 r
 r
 r
@@ -12367,7 +12369,7 @@ r
 @uptime	524269
 e	engine-pinyin	0	117	1
 =		de qu bu ju	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乼丙乗	丯乼丙乗	丬乼丙乗	丶乼丙乗	丰乼丘乗
+c	丰乼丙乗	丯乼丙乗	丬乼丙乗	丶乼丙乗	丰乼丗乗
 r
 r
 r
@@ -12822,7 +12824,7 @@ r
 @uptime	534166
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	並两	丯两	丰两	丯丘	丶两
+c	並两	丯两	丰两	丶两	丬两
 r
 r
 r
@@ -12951,7 +12953,7 @@ r
 @uptime	537924
 e	engine-pinyin	0	117	1
 =		bu guo ju	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丙乄乗	丗乄乗	丙乆乗	丘乄乗	丗乆乗
+c	丙乄乗	丗乄乗	丙乆乗	丗乆乗	丘乄乗
 r
 r
 r
@@ -12960,7 +12962,7 @@ r
 @uptime	538631
 e	engine-pinyin	14	1	1
 =		bu guo ju	0	0	1	1	0	8	0	1		0	0	1	0	0	-1	0	0
-c	丙乄乗	丗乄乗	丙乆乗	丘乄乗	丗乆乗
+c	丙乄乗	丗乄乗	丙乆乗	丗乆乗	丘乄乗
 r
 r
 r
@@ -13423,7 +13425,7 @@ r
 @uptime	551602
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	並两	丯两	丰两	丯丘	丶两
+c	並两	丯两	丰两	丶两	丬两
 r
 r
 r
@@ -14322,7 +14324,7 @@ r
 @uptime	583045
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	並两	丯两	丰两	丶两	丯丘
+c	並两	丯两	丰两	丶两	丬两
 r
 r
 r
@@ -14387,7 +14389,7 @@ r
 @uptime	585963
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丯两	並两	丰两	丶两	丯丘
+c	丯两	並两	丰两	丶两	丬两
 r
 r
 r
@@ -14472,7 +14474,7 @@ r
 @uptime	589017
 e	engine-pinyin	0	105	1
 =		xi an jie er a shi	0	0	1	1	0	15	0	1		0	0	8	0	0	-1	0	0
-c	亰下乖丼万于	亶乖丼万于	亰下乖丼万二	亶乖丼万二	亰下乖丼一于
+c	亰下乖丼万于	亶乖丼万于	亰下乖丼万二	亶乖丼万二	亰下乖丼两于
 r
 r
 r
@@ -14482,7 +14484,7 @@ pm	6-8	10-11
 @uptime	589619
 e	engine-pinyin	0	97	1
 =		xian jia de da shi	0	0	1	1	0	15	0	1		0	0	8	0	0	-1	0	0
-c	亶乌並两于	亶乌丰丘于	亶乌临两二	亰下乎並两于	亶乌丯两于
+c	亶乌並两于	亶乌丰丘于	亶乌临两二	亶乌丯两于	亰下乎並两于
 r
 r
 r
@@ -14840,7 +14842,7 @@ r
 @uptime	600517
 e	engine-pinyin	0	101	1
 =		men guo jue	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乨久乙	乨乆乘
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乨久乙
 r
 r
 r
@@ -14928,7 +14930,7 @@ r
 @uptime	604731
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丯两	並两	丰两	丶两	丯丘
+c	丯两	並两	丰两	丶两	丬两
 r
 r
 r
@@ -17920,7 +17922,7 @@ c	乨乄乗	乨乃乙	乨乆乗	乨久乗	乨乆乙
 @uptime	694761
 e	engine-pinyin	0	101	1
 =		men guo jue	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乪乆乙	乨久乙
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乪乆乙
 @uptime	695373
 e	engine-pinyin	7	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -18244,7 +18246,7 @@ c	丙	丗	丘
 @uptime	714316
 e	engine-pinyin	0	103	1
 =		bu g	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丙乂	丙丿	丗乂	丙乀	丘乂
+c	丙乂	丙丿	丗乂	丙乀	丗丿
 @uptime	715066
 e	engine-pinyin	0	101	1
 =		bu ge	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
@@ -18573,13 +18575,13 @@ c	乨乆乗	乨乃乙	乨乄乗	乪乆乗	乨久乗
 @uptime	736071
 e	engine-pinyin	0	101	1
 =		men guo jue	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乪乆乙	乨久乙
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乪乆乙
 ?cand	engine-pinyin	0	6
 Q	乨乃乙		
 Q	乨乄乗丼		
 Q	乨乆乙		
+Q	乨乆乘		
 Q	乪乆乙		
-Q	乨久乙		
 Q	乨		
 @uptime	736391
 e	engine-pinyin	0	12290	1
@@ -18751,7 +18753,7 @@ e	engine-pinyin	0	100	1
 c	丰丯	丰丰	丰丵	丬丯	丰丶
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丯两	丰丘	並两	丰两	丶两
+c	丯两	並两	丰两	丶两	丬两
 e	engine-pinyin	0	115	1
 =		de da s	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
 c	丯两丕	並两于	丰丘于	临两二	丯两亃
@@ -18759,7 +18761,7 @@ e	engine-pinyin	0	104	1
 =		de da sh	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
 c	丯两丕	並两于	丰丘于	临两二	丯两亃
 e	engine-pinyin	0	105	1
-=		de da shi	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
+=		de da shi	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
 c	丰丘于	並两于	临两二	丯两于	丯两二
 @uptime	747609
 e	engine-pinyin	0	32	1
@@ -18777,7 +18779,7 @@ c	乨	乪	乩	乫	乣en
 @uptime	748665
 e	engine-pinyin	0	103	1
 =		men g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨乂	乨丿	乨乀	乨举	乨乁
+c	乨乂	乨丿	乨乀	乨举	乪乂
 @uptime	749080
 e	engine-pinyin	0	117	1
 =		men gu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -18792,11 +18794,11 @@ e	engine-pinyin	0	106	1
 c	乨乆乓	乨乃乙	乨乆乑	乨乆乗	乨乆乎
 @uptime	751142
 e	engine-pinyin	0	117	1
-=		men guo ju	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乨乆乗	乨乃乙	乨乄乗	乨久乗	乨乆乙
+=		men guo ju	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乨乆乗	乨乃乙	乨乄乗	乪乆乗	乨久乗
 e	engine-pinyin	0	101	1
 =		men guo jue	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乨久乙	乨乆乗丼
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乪乆乙
 e	engine-pinyin	2	0	1
 =	menguojue		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @context	engine-pinyin	on	乄亢亁亐	csx	-
@@ -18832,9 +18834,9 @@ e	engine-pinyin	0	117	0
 c	乨乆乗	乨乃乙	乨乄乗	乪乆乗	乨久乗
 e	engine-pinyin	0	101	0
 =		men guo jue	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乨久乙	乪乆乙
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乪乆乙
 e	engine-pinyin	6	3	1
-=	乨久乙		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乨乆乘		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	6	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	106	1
@@ -18848,7 +18850,7 @@ e	engine-pinyin	0	97	1
 c	乎	乌	乓	乑	乍
 e	engine-pinyin	0	113	1
 =		jia q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乌乼	乎乼	乍乼	乌乻	乏乼
+c	乌乼	乎乼	乌乻	乍乼	乏乼
 e	engine-pinyin	0	117	1
 =		jia qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乌乼	乎乼	乍乼	乏乼	乐乼
@@ -19024,7 +19026,7 @@ c	丰丯	丰丰	丰丵	丬丯	丰丶
 @uptime	764656
 e	engine-pinyin	0	97	1
 =		de da	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丯两	丰丘	並两	丰两	丶两
+c	丯两	並两	丰两	丶两	丬两
 @uptime	764953
 e	engine-pinyin	0	115	1
 =		de da s	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
@@ -19035,7 +19037,7 @@ e	engine-pinyin	0	104	1
 c	丯两丕	並两于	丰丘于	临两二	丯两亃
 @uptime	766362
 e	engine-pinyin	0	105	1
-=		de da shi	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
+=		de da shi	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
 c	丰丘于	並两于	临两二	丯两于	丯两二
 e	engine-pinyin	6	5	1
 =	並两二		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -19451,7 +19453,7 @@ e	engine-pinyin	0	100	1
 c	亃乌丯	亃乌丰	亃乌丵	亃乌丶	丅乌丯
 e	engine-pinyin	0	97	1
 =		shang jia da	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亃乌两	亃乎两	丅乎两	亃乌丘	亃乎丘
+c	亃乌两	亃乎两	丅乎两	丅乌两	亅乎两
 e	engine-pinyin	0	106	1
 =		shang jia da j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亃乌两乓	亃乎两乓	丅乎两乓	亃乌两乑	亃乎两乑
@@ -19460,14 +19462,14 @@ e	engine-pinyin	0	105	1
 c	亃乌两乓	亃乎两乓	丅乎两乓	亃乌两乑	亃乎两乑
 e	engine-pinyin	0	97	1
 =		shang jia da jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亃乌两乌	亃乎两乌	丅乎两乌	亃乌两乎	亃乎两乎
+c	亃乌两乌	亃乎两乌	亃乌两乎	亃乎两乎	丅乎两乌
 @uptime	794842
 e	engine-pinyin	0	110	1
 =		shang jia da jia n	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亃乌严乐乴	丅乌严乐乴	亅乌严乐乴	亄乌严乐乴	亃乌两乓
 e	engine-pinyin	0	103	1
 =		shang jia da jia n g	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亃乌严乐乴乂	亃乌两乓乂	亃乎两乓乂	亃乌严乐乴丿	丅乎两乓乂
+c	亃乌严乐乴乂	亃乌两乓乂	亃乎两乓乂	丅乎两乓乂	亃乌严乐乴丿
 e	engine-pinyin	6	1	1
 =	亃乌两乓乂		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	120	1
@@ -20024,29 +20026,29 @@ c	乨乆	乨久	乪乆	乪久	乩乆
 @uptime	830443
 e	engine-pinyin	0	106	0
 =		men guo j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乨久乓	乨乃乙	乨久乑	乨乆乓	乨乆乑
+c	乨乆乓	乨乃乙	乨乆乑	乨乆乗	乨乆乎
 e	engine-pinyin	0	117	0
 =		men guo ju	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乨乆乗	乨乃乙	乨乄乗	乨久乗	乪乆乗
 @uptime	830978
 e	engine-pinyin	0	101	0
 =		men guo jue	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乨久乙	乨久乘
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乨久乙
 @uptime	831382
 e	engine-pinyin	14	1	1
 =		men guo jue	0	0	1	1	0	10	0	1		0	0	1	0	0	-1	0	0
-c	乨乃乙	乨乄乗丼	乨乆乙	乨久乙	乨久乘
+c	乨乃乙	乨乄乗丼	乨乆乙	乨乆乘	乨久乙
 @uptime	831876
 e	engine-pinyin	0	122	1
 =		m zen guo jue	0	0	1	1	0	15	0	1		0	0	3	0	0	-1	0	0
-c	下zen乆乙	乨zen乆乙	下zen久乙	乨zen久乙	下ze买乃乙
+c	下zen乆乙	下zen乆乘	乨zen乆乙	乨zen乆乘	书zen乆乙
 e	engine-pinyin	0	97	1
 =		m zaen guo jue	0	0	1	1	0	15	0	1		0	0	4	0	0	-1	0	0
-c	下zaen乆乙	乨zaen乆乙	下zaen久乙	乨zaen久乙	下zae买乃乙
+c	下zaen乆乙	下zaen乆乘	乨zaen乆乙	乨zaen乆乘	书zaen乆乙
 @uptime	832711
 e	engine-pinyin	0	105	1
 =		m zai en guo jue	0	0	1	1	0	15	0	1		0	0	5	0	0	-1	0	0
-c	乨什en乆乙	下什en乆乙	乨什en久乙	下什en久乙	书什en乆乙
+c	乨什en乆乙	乨什en乆乘	下什en乆乙	下什en乆乘	书什en乆乙
 @uptime	833611
 e	engine-pinyin	7	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0

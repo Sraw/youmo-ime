@@ -731,7 +731,7 @@ class PinyinSession(
         val (prev2, prev) = TextWords.previous(context + pieces.flatMap { it.words.asList() })
         val decoding = decoder.decode(graph, prev2, prev)
         val after = rankedAfter()
-        val sentences = habitOrder.enforce(graph, readFrom(), after, decoding.sentences)
+        val (sentences, with) = habitOrder.enforce(graph, readFrom(), after, decoding.sentences)
         nineKeys?.forgetBest()
         val decoderFirst = decoding.sentences.firstOrNull() ?: decoding.words.firstOrNull()
         val more = decoding.words.size >= PinyinDecoder.DEFAULT_WORDS
@@ -739,7 +739,7 @@ class PinyinSession(
         val levels = habitOrder.levels(graph, readFrom(), after, decoderFirst, sentences + decoding.words)
         // the user's own sentences are no one else's business: none where nothing is learned
         val long = if (!learning || !longPhrases || recorder.pressed.glided(readFrom(), input.length)) null else user?.completions(graph, LongPlacing.SHOWN, LongPlacing.importsTyped(keyed?.letters))
-        return Decoded(graph, rerank(sentences), decoding.words, more = more, first = decoderFirst, levels = levels, long = long.orEmpty(), spelt = nineKeys?.spelt(input, readFrom()))
+        return Decoded(graph, rerank(sentences, with), decoding.words, more = more, first = decoderFirst, with = with, levels = levels, long = long.orEmpty(), spelt = nineKeys?.spelt(input, readFrom()))
     }
 
     private fun place(decoded: Decoded, time: Calendar? = null) {
@@ -754,7 +754,11 @@ class PinyinSession(
         val asText = { text: String -> Candidate(text, rest, 0f, intArrayOf(NO_WORD), intArrayOf(rest)) }
         // a sentence blocked whole is left out of what habits put in too
         val sentenceBlocked = { c: Candidate -> c.words.size > 1 && user?.blocksSentence(c.text) { entries(c, decoded.graph) } == true }
-        val ordered = habitOrder.order(decoded.graph, (decoded.sentences + decoded.words).distinctBy { it.text }.filterNot(sentenceBlocked), decoded.sentences, decoded.levels.map { l -> HabitOrder.Level(l.end, l.code, l.prev, l.injected.filterNot(sentenceBlocked), l.habitsHere, l.recorded, l.gate, l.toneOff) }, pageSize)
+        val habitOrdered = habitOrder.order(decoded.graph, (decoded.sentences + decoded.words).distinctBy { it.text }.filterNot(sentenceBlocked), decoded.sentences, decoded.levels.map { l -> HabitOrder.Level(l.end, l.code, l.prev, l.injected.filterNot(sentenceBlocked), l.habitsHere, l.recorded, l.gate, l.toneOff) }, pageSize)
+        // the first two with the user's kept words stay ahead of the decoder's other sentences, whatever ranks or holds back after
+        val (with, without) = blocks(decoded, habitOrdered, rest)
+        val inBlocks = { list: List<Candidate> -> Enforced.inBlocks(list, with, without) }
+        val ordered = HabitOrder.Ordered(inBlocks(habitOrdered.list), habitOrdered.ranks)
         // before the phrases, which keep the places their orders say
         val read = withLong(ordered, decoded, rest)
         // a phrase of order k a place down where a pin leads: the pin stays first
@@ -771,12 +775,13 @@ class PinyinSession(
         val readHeld by lazy { coarseCandidates.held(readPlaced, pageSize, kept) }
         // the emoji go with the reading shown first; built-ins of a word only where the input is not their key
         val wordPhrases = { word: String -> if (builtInPhrases && placed.isEmpty()) phraseBook.builtInsOf(word) { time ?: now() } else emptyList() }
-        val withAside = AsideCandidates.place(read, key, AsideBlocks.emoji(emoji, user, read, { it.text }) { entries(it, decoded.graph) }, chaizi, { it.text }, { it.end == rest }, asText, wordPhrases, first = { coarseCandidates.order(readPlaced, pageSize, readHeld).firstOrNull() }) { ordered.tier(it) == Tier.LIFTED }
+        val withAside = AsideCandidates.place(read, key, AsideBlocks.emoji(emoji, user, read, { it.text }) { entries(it, decoded.graph) }, chaizi, { it.text }, { it.end == rest }, asText, wordPhrases, first = { inBlocks(coarseCandidates.order(readPlaced, pageSize, readHeld)).firstOrNull() }) { ordered.tier(it) == Tier.LIFTED }
         val listed = if (withAside.candidates === read) readPlaced else withPhrases(withAside.candidates)
         val held = if (withAside.candidates === read) readHeld else coarseCandidates.held(listed, pageSize, kept)
         // the common words' replacements first, a pin after them
         val (common, shownCommon) = owned.first(decoded.graph, key, coarseCandidates.order(listed, pageSize, held), asText)
-        val (placedOrder, demoted) = longPress.place(common, decoded.graph, placed)
+        // a demotion, the user's word on this very candidate, moves it after
+        val (placedOrder, demoted) = longPress.place(inBlocks(common), decoded.graph, placed)
         // the first reading of all the input shown: preedit, offered syllables and Enter's text go by it; with every one
         // held, the first candidate shown and the rest raw
         val best = longPress.first(ordered.list, demoted) { it.end == rest && it !in held }
@@ -802,6 +807,16 @@ class PinyinSession(
         )
     }
 
+    // the texts of the first two with the user's kept words (enforce) and of the decoder's other sentences, none where none
+    // were put first and no pin or first is over the whole input; such a pin or first, kept as the whole sentence, is one of
+    // the two
+    private fun blocks(decoded: Decoded, ordered: HabitOrder.Ordered, rest: Int): Pair<Set<String>, Set<String>> {
+        val whole = ordered.list.filter { it.end == rest && ordered.tier(it).let { t -> t == Tier.PINNED || t == Tier.FIRST_HERE } }
+        if (decoded.with == 0 && whole.isEmpty()) return emptySet<String>() to emptySet()
+        val with = (whole.map { it.text } + decoded.sentences.take(decoded.with).map { it.text }).distinct().take(HabitOrder.PUT_FIRST).toSet()
+        return with to decoded.sentences.mapTo(HashSet()) { it.text }.minus(with)
+    }
+
     private fun preedit(decoded: Decoded, best: Candidate?, key: String, firstAside: String?): PreeditPlaces.Builder =
         partsSpelt(chaizi, key, firstAside, readFrom())
             ?: if (best == null) PreeditPlaces.Builder().add(keyed.typedOrSelf(decoded.graph.input), readFrom(), input.length) else shows.preedit(decoded.graph, best)
@@ -818,9 +833,15 @@ class PinyinSession(
 
     private fun textBefore() = (if (learning) recent else "") + pieces.joinToString("") { it.text }
 
-    private fun rerank(sentences: List<Candidate>): List<Candidate> {
+    // the model's pick put first of its part: the first [with] of [sentences], those with the user's words (enforce), or
+    // the rest; neither crosses into the other
+    private fun rerank(sentences: List<Candidate>, with: Int): List<Candidate> {
         val reranker = reranker ?: return sentences
-        return first(sentences, reranker.pick(textBefore(), sentences.map { it.text }, sentences.map { it.score }))
+        if (sentences.size < 2) return sentences
+        // one pick a key, over the decoder's order (the large model's count and its agreeing with the first go by it)
+        val picked = reranker.pick(textBefore(), sentences.map { it.text }, sentences.map { it.score })
+        val at = if (picked < with) 0 else with
+        return sentences.take(at) + first(sentences.drop(at), picked - at)
     }
 
     private fun snapshot(commit: String = "", handled: Boolean = true): Snapshot {
@@ -1228,6 +1249,8 @@ private data class Decoded(
     val words: List<Candidate>,
     val more: Boolean,
     val first: Candidate?,
+    /** The first sentences, those with the user's kept words ([HabitOrder.enforce]). */
+    val with: Int = 0,
     val levels: List<HabitOrder.Level> = emptyList(),
     val long: List<LongCompletions.Completion> = emptyList(),
     /** Letters taken off the bar and every key fixed: the letters themselves, a candidate first with no word to learn. */
