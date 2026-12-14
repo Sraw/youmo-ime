@@ -101,6 +101,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        _ = RustClock.given
         #if DEBUG
         life("viewDidLoad")
         #endif

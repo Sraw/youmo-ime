@@ -30,6 +30,22 @@ final class HarnessSelfTests: HarnessCase {
         XCTAssertEqual(ran, ["r", "r", "a"])
     }
 
+    /// Rust's windows go by the harness's clock as Swift's timers do, also after the keyboard was put away (Rust's field
+    /// made anew) and shown again: a word offer seen once up a second of it, however long the run really took.
+    func testRustOnTheClock() throws {
+        try launch()
+        h.hide()
+        h.show()
+        let offers = WordOffers()
+        let offer = WordOffer(id: 7, words: [OfferedWord(text: "你好", code: "nihao")])
+        XCTAssertTrue(offers.told(offer: offer))
+        XCTAssertEqual(offers.due(before: "你好", said: false, voiceOver: false).count, 1)
+        h.advance(Double(offerSeenMs() - 1) / 1000)
+        XCTAssertNil(offers.seen())
+        h.advance(0.001)
+        XCTAssertEqual(offers.seen(), 7)
+    }
+
     /// Without 完全访问 the keyboard is the gate that asks for it.
     func testNoFullAccessGate() throws {
         try harness()

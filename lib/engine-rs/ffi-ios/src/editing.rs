@@ -340,13 +340,18 @@ pub struct Editing {
 impl Default for Editing {
     fn default() -> Self {
         let writes = Writes { field: ContextCaret::new(true), made: Vec::new() };
+        // whole: the proxy takes any length
+        let mut session = EditingSession::with(writes, usize::MAX, Box::new(|_| {}));
+        // the keyboard's clock, a test's when it moves it: kept past field_end, which makes this anew
+        session.clock = Box::new(crate::clock_door::now_ms);
+        // the uptime's, not 0: the windows timed from it not passed already
+        let edited_at = (session.clock)();
         Editing {
-            // whole: the proxy takes any length
-            session: EditingSession::with(writes, usize::MAX, Box::new(|_| {})),
+            session,
             selected: Vec::new(),
             passed: VecDeque::new(),
             keep: PASSED,
-            edited_at: 0,
+            edited_at,
             last: Last::Text,
             answered: false,
             silence: Silence::Taken,
@@ -383,6 +388,12 @@ impl Editing {
         let mut e = Editing::default();
         e.session.clock = clock;
         e
+    }
+
+    /// The time its windows read.
+    #[cfg(test)]
+    pub(crate) fn now(&mut self) -> i64 {
+        (self.session.clock)()
     }
 
     /// Another field, or the same shown anew.

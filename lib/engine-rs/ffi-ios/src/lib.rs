@@ -22,6 +22,7 @@ mod boards_door;
 mod card_door;
 mod clear_urls_door;
 mod clears;
+mod clock_door;
 mod dictionaries_door;
 mod double_space_door;
 mod editing;

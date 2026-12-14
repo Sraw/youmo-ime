@@ -98,6 +98,7 @@ class HarnessCase: XCTestCase {
                 try FileManager.default.copyItem(at: from, to: to)
                 s.set(v, forKey: Shared.testThemeKey)
             case "-codeField", "-testPanels", "-fieldTests": break
+            case "-sendAt": h.proxy.sendAt = v
             case "-fillClips":
                 // TestPanelFields' fill: that many of 最近, the clipboard's settings as installed
                 let n = Int(v) ?? 0

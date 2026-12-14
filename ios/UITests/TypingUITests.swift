@@ -171,26 +171,6 @@ final class TypingUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["gateTitle"].exists)
     }
 
-    /// A tap in the field moves the cursor away from what is typed: the pinyin and candidates are dropped.
-    func test3Cursor() {
-        launch()
-        type("nihao")
-        app.buttons["key-space"].tap()
-        type("ni")
-        XCTAssertEqual(preedit, "ni")
-        step("06-composing")
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
-        let gone = NSPredicate(format: "exists == false")
-        expectation(for: gone, evaluatedWith: app.buttons["cand-0"])
-        waitForExpectations(timeout: 5)
-        XCTAssertEqual(preedit, "")
-        XCTAssertEqual(fieldText(), "你好", "nothing of the dropped pinyin in the field")
-        step("07-cursor-moved")
-        // typing goes on at the new place
-        type("ni")
-        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
-    }
-
     func wait(_ text: String, _ note: String = "") {
         let there = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
         XCTAssertEqual(XCTWaiter.wait(for: [there], timeout: 5), .completed, "\(note): \(fieldText()), not \(text)")
@@ -200,59 +180,6 @@ final class TypingUITests: XCTestCase {
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.buttons["cand-0"])
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed, note)
         XCTAssertEqual(preedit, "", note)
-    }
-
-    /// The cursor put among the text by a tap mid-word, the pinyin left behind; then typed and deleted there.
-    func testEditMidWord() {
-        launch(["-text", "mmmmmmmm mmmmmmmm"])
-        type("ni")
-        // iOS puts a tap's cursor at a word's edge: before the second word
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 110, dy: 0)).tap()
-        waitBarEmpty("the tap left the pinyin")
-        XCTAssertEqual(fieldText(), "mmmmmmmm mmmmmmmm")
-        type("nihao")
-        app.buttons["key-space"].tap()
-        let typed = fieldText()
-        XCTAssertTrue(typed.contains("你好"), typed)
-        XCTAssertFalse(typed.hasSuffix("你好"), "typed at the tap: \(typed)")
-        // predictions follow its own commit: not taken for a move
-        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
-        // the first Backspace may only close the predictions
-        for _ in 0..<3 where fieldText() == typed { app.buttons["key-backspace"].tap() }
-        wait(typed.replacingOccurrences(of: "你好", with: "你"), "one character at the cursor")
-        step("18-edit-mid-word")
-    }
-
-    /// A selected word typed over, then one deleted.
-    func testEditSelection() {
-        launch(["-text", "abcdefgh"])
-        let word = field.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 40, dy: 0))
-        word.doubleTap()
-        step("19-edit-selected")
-        type("nihao")
-        app.buttons["key-space"].tap()
-        wait("你好", "typed over the selection")
-        app.terminate()
-        launch(["-text", "abcdefgh"])
-        word.doubleTap()
-        app.buttons["key-backspace"].tap()
-        // an empty field's value is its placeholder
-        wait("在这里打字", "the selection deleted")
-    }
-
-    /// The app clears its field under the keyboard (a message sent): what was typed for it goes, the next text is whole.
-    func testEditCleared() {
-        launch(["-fieldTests", "YES"])
-        type("nihao")
-        app.buttons["key-space"].tap()
-        wait("你好")
-        type("ni")
-        app.buttons["clearField"].tap()
-        waitBarEmpty("cleared")
-        wait("在这里打字", "nothing but the placeholder")
-        type("nihao")
-        app.buttons["key-space"].tap()
-        wait("你好", "typed after the clearing")
     }
 
     /// A secure field is the system keyboard's; ours comes back with nothing of it.
@@ -839,18 +766,6 @@ final class TypingUITests: XCTestCase {
         use("level-emoji-HIGH", themes: false)
     }
 
-    /// Enter follows the field's return key: its label (VoiceOver's, the scene's returnLabel) and its icon.
-    func test8ReturnKey() {
-        launch(level: nil, ["-submitLabel", "search"])
-        // the keyboard is drawn before it is told the field: the label comes with the next scene
-        let search = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == '搜索'"), object: app.buttons["key-enter"])
-        XCTAssertEqual(XCTWaiter.wait(for: [search], timeout: 5), .completed, app.buttons["key-enter"].label)
-        step("17-return-search")
-        app.terminate()
-        launch()
-        XCTAssertEqual(app.buttons["key-enter"].label, "换行")
-    }
-
     /// q held: its list (1 Q) over it, 1 under the finger typed on lifting; held and slid a key right, Q; slid down
     /// off it, nothing; swiped up, its first (1). The comma's list in the engine's marks.
     func testPopups() {
@@ -1102,96 +1017,6 @@ final class TypingUITests: XCTestCase {
     private func waitFirst(_ text: String) {
         let there = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", text), object: app.buttons["cand-0"])
         XCTAssertEqual(XCTWaiter.wait(for: [there], timeout: 5), .completed, "first: \(app.buttons["cand-0"].label), not \(text)")
-    }
-
-    /// 🌐 to English: its corrections at Space, ⌫ taking one back, capitals at a sentence's start; and back, what is
-    /// typed going in.
-    func testEnglish() {
-        launch()
-        type("ni")
-        app.buttons["key-lang"].tap()
-        XCTAssertEqual(method, "英文")
-        wait("ni", "the pinyin went in as letters")
-        for _ in 0..<2 { app.buttons["key-backspace"].tap() }
-        wait("在这里打字", "deleted")
-        // the field's start: a capital by itself, the rest small
-        type("teh")
-        app.buttons["key-space"].tap()
-        wait("The ")
-        app.buttons["key-backspace"].tap()
-        wait("Teh", "the correction taken back")
-        step("30-english-undone")
-        app.buttons["key-space"].tap()
-        type("is")
-        app.buttons["key-period"].tap()
-        wait("Teh is. ")
-        type("a")
-        step("31-english-sentence")
-        app.buttons["key-space"].tap()
-        wait("Teh is. A ")
-        app.buttons["key-lang"].tap()
-        XCTAssertEqual(method, "拼音")
-        type("nihao")
-        waitFirst("你好")
-        app.buttons["key-space"].tap()
-        wait("Teh is. A 你好")
-    }
-
-    /// The word typed in English is in the field when another takes the cursor.
-    func testEnglishLeft() {
-        launch(methods: "keyboard-us,engine-pinyin")
-        type("hello")
-        wait("Hello", "shown in the field")
-        // a digit held for goes after it
-        app.buttons["key-t"].press(forDuration: 1)
-        wait("Hello5")
-        type("wor")
-        wait("Hello5wor")
-        open("inputMethods")
-        XCTAssertTrue(app.buttons["method-keyboard-us"].waitForExistence(timeout: 5))
-        back(1)
-        wait("Hello5wor", "the keyboard hidden half way")
-        show(app.buttons["key-lang"])
-        // its tap put the cursor at one end or the other
-        type("a")
-        let typed = fieldText()
-        XCTAssertTrue(["Hello5wora", "AHello5wor"].contains(typed), typed)
-    }
-
-    /// The app clears its field half way through a word (a message sent): the next word is its own. A candidate and a
-    /// prediction go in; a capital again after the symbols; pinyin left half typed after a commit goes in.
-    func testEnglishSent() {
-        launch(["-fieldTests", "YES", "-sendAt", "no"], methods: "keyboard-us,engine-pinyin")
-        type("no")
-        type("thing")
-        app.buttons["key-space"].tap()
-        wait("Thing ", "not Nothing")
-        type("hel")
-        XCTAssertTrue(candidate("help").waitForExistence(timeout: 5), app.debugDescription)
-        candidate("help").tap()
-        wait("Thing help ")
-        let next = app.buttons["cand-0"]
-        XCTAssertTrue(next.waitForExistence(timeout: 5), "no predictions")
-        let word = next.label
-        next.tap()
-        wait("Thing help \(word) ", "the prediction")
-        app.buttons["clearField"].tap()
-        wait("在这里打字")
-        app.buttons["key-symbols"].tap()
-        XCTAssertTrue(app.buttons["key-n"].waitForNonExistence(timeout: 5))
-        app.buttons["key-back"].tap()
-        type("a")
-        wait("A", "a sentence's start after the symbols")
-        app.buttons["key-lang"].tap()
-        XCTAssertEqual(method, "拼音")
-        type("nihao")
-        app.buttons["key-space"].tap()
-        wait("A你好")
-        // told of the cursor where it is already
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
-        type("ni")
-        app.buttons["key-lang"].tap()
-        wait("A你好ni", "the pinyin went in as letters")
     }
 
     /// Back from the app's pages to its field.

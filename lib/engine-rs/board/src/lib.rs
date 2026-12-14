@@ -48,6 +48,7 @@ pub mod floating_button;
 pub mod floating_drag;
 pub mod floating_switch;
 pub mod formatted;
+pub mod forward_clock;
 pub mod forwarded;
 pub mod glide;
 pub mod handwriting;

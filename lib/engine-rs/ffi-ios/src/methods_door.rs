@@ -4,7 +4,6 @@ use crate::boards_door::{layout_named, scheme_name};
 use crate::{KeyReply, Keyboard, TypingError, failed};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
-use std::time::Instant;
 use youmo_board::auto_caps::{AutoCaps, Caps, CapsMode};
 use youmo_board::english_field;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
@@ -417,11 +416,11 @@ pub struct OfferLine {
 struct Offers {
     gate: WordOfferGate,
     last: Option<i32>,
-    since: Instant,
 }
 
-/// When a reply's offer is shown ([WordOfferGate]). Swift times it: [WordOffers::due] [offer_pause_ms] after each `true`
-/// not followed by another, [WordOffers::seen] [offer_seen_ms] after it was shown.
+/// When a reply's offer is shown ([WordOfferGate]), on the keyboard's clock ([crate::clock_door]). Swift times it:
+/// [WordOffers::due] [offer_pause_ms] after each `true` not followed by another, [WordOffers::seen] [offer_seen_ms]
+/// after it was shown.
 #[derive(uniffi::Object)]
 pub struct WordOffers {
     inner: Mutex<Offers>,
@@ -431,7 +430,7 @@ pub struct WordOffers {
 impl WordOffers {
     #[uniffi::constructor]
     pub fn new() -> Arc<Self> {
-        let offers = Offers { gate: WordOfferGate::default(), last: None, since: Instant::now() };
+        let offers = Offers { gate: WordOfferGate::default(), last: None };
         Arc::new(WordOffers { inner: Mutex::new(offers) })
     }
 
@@ -462,7 +461,7 @@ impl WordOffers {
     pub fn due(&self, before: String, said: bool, voice_over: bool) -> Vec<OfferLine> {
         let mut o = lock(&self.inner);
         let Some(due) = o.gate.due(said, voice_over, true, || Some(u16s(&before))) else { return Vec::new() };
-        let now = o.since.elapsed().as_millis() as i64;
+        let now = crate::clock_door::now_ms();
         o.gate.shown(due.id, now);
         let text = String::from_utf16_lossy;
         let line = |(i, w): (usize, session::OfferedWord)| OfferLine {
@@ -476,7 +475,7 @@ impl WordOffers {
     /// The offer to tell the engine was seen ([Keyboard::offer_shown]); nil for none.
     pub fn seen(&self) -> Option<i32> {
         let mut o = lock(&self.inner);
-        let now = o.since.elapsed().as_millis() as i64;
+        let now = crate::clock_door::now_ms();
         o.gate.seen(now)
     }
 }
