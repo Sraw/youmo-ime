@@ -3,7 +3,22 @@ import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_KEYS, PAGE_WIDTH } from './PageKeys';
-import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
+import { KeyboardStyle, STYLE } from '../../../main/ets/ime/KeyboardStyle';
+import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
+
+// the screen at [vp], width and height
+class ScreenAt extends KeyboardStyle {
+  private readonly vp: number[];
+
+  constructor(vp: number[]) {
+    super();
+    this.vp = vp;
+  }
+
+  protected screenVp(): number[] {
+    return this.vp;
+  }
+}
 
 function boxes(h: KeyboardHarness): string[] {
   return h.scene().keys.map((k: KeyNode) => {
@@ -59,7 +74,19 @@ export default function keyboardActsTest() {
       expect(h.view.builds).assertEqual(builds + 1);
       expect(wide > narrow).assertTrue();
     }));
+    // 悬浮键盘's width and place are kept by the style's shape: an unfolded foldable upright, wider than 600 vp and no
+    // wider than high, is 横屏's (Android's FloatingStore), so a resize's width is the one placed after it
+    // @Uat("LS-77")
+    it('floatingKeysAreTheStylesShape', 0, async () => harnessCase('KeyboardActs/floatingKeysAreTheStylesShape', () => {
+      const refloat = PANEL_ROOM.refloat;
+      const keys = [[673, 841], [337, 841], [851, 393]].map((vp: number[]) => new ScreenAt(vp).floatKeys().join(' '));
+      PANEL_ROOM.refloat = refloat;
+      expect(keys[0]).assertEqual('floating_landscape_width_dp floating_landscape_x floating_landscape_y');
+      expect(keys[1]).assertEqual('floating_portrait_width_dp floating_portrait_x floating_portrait_y');
+      expect(keys[2]).assertEqual(keys[0]);
+    }));
     // a fold changes the screen's density and leaves the keys' size in vp: the scene is built at the new one
+    // @Uat("LS-75")
     it('densityChangeBuildsAnew', 0, async () => harnessCase('KeyboardActs/densityChangeBuildsAnew', () => {
       const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
       const builds = h.view.builds;
