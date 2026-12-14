@@ -381,7 +381,10 @@ export class KeyboardHarness {
     }
   }
 
-  /** The field stopped, the monitors and the clock put back; again is nothing. A case's end closes it too. */
+  /**
+   * The field stopped, the monitors and the clock put back; again is nothing. A case's end closes it too. Typing's word
+   * offers keep this clock till the next [typing]'s resetForTests, and only cases through [typing] reach them.
+   */
   close(): void {
     if (this.closed) {
       return;

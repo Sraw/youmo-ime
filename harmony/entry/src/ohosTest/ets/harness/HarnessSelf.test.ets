@@ -157,5 +157,25 @@ export default function harnessSelfTest() {
         expect(inside !== undefined && inside !== before).assertTrue();
         expect(Clock.current === before).assertTrue();
       }));
+    // an inner case puts back its own steps alone, every one of them, and fails with its own error, not a step's
+    it('anInnerCasePutsBackItsOwnAlone', 0, async () => harnessCase('HarnessSelf/anInnerCasePutsBackItsOwnAlone',
+      async () => {
+        const ran: string[] = [];
+        afterCase(() => ran.push('outer'));
+        let said = '';
+        try {
+          await harnessCase(INNER, () => {
+            afterCase(() => ran.push('first'));
+            afterCase(() => {
+              throw new Error('a step');
+            });
+            throw new Error('on purpose');
+          });
+        } catch (e) {
+          said = (e as Error).message;
+        }
+        expect(said).assertEqual('on purpose');
+        expect(ran.join()).assertEqual('first');
+      }));
   });
 }

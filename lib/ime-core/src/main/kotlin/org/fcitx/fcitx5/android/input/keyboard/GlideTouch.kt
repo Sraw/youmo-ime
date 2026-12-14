@@ -208,9 +208,9 @@ class GlideTouch(private val downKeys: Float = GlideGesture.DOWN) {
         return true
     }
 
-    /** Once: across in key widths, down in [GlideLayout.ROW_HEIGHT]s. */
     val hasGlided: Boolean get() = glided != null
 
+    /** Once: across in key widths, down in [GlideLayout.ROW_HEIGHT]s. */
     fun takeGlided(): FloatArray? = glided.also { glided = null }
 
     private fun finish(x: Float, y: Float) {
