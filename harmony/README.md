@@ -165,8 +165,8 @@ hears in place of the microphone).
 1. Device Manager → a phone image of API 20 or later → download, start (or a phone in developer mode; its UDID must be
    in the debug profile: let DevEco sign again with the phone connected).
 2. Build (`tools/build-hap.sh`; for `uat.py run --platform harmony` `UAT=1 tools/build-hap.sh`: hdc can clear that one's
-   learning and settings, so it is not one to give anyone, and only it has uat.py's web page `pages/UatWeb`, listed by
-   `entry/hvigorfile.ts`) → `entry-default-unsigned.hap`, and `entry-default-signed.hap` when signing is set. `PASTEBOARD=1`
+   learning and settings, so it is not one to give anyone, and only it has uat.py's pages `pages/UatWeb` and
+   `pages/UatFields` (`--ps uat fields`: KB-370's, TB-352's and VO-82's fields), listed by `entry/hvigorfile.ts`) → `entry-default-unsigned.hap`, and `entry-default-signed.hap` when signing is set. `PASTEBOARD=1`
    with a profile allowing `READ_PASTEBOARD` (`YOUMO_OHOS_SIGNING` naming a copy of the signing file with that profile) for
    the keyboard's own reading of the clipboard (TB-340–TB-342); such a HAP replaces one signed otherwise only after an uninstall.
 3. ```sh

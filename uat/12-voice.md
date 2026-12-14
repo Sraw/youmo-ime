@@ -555,7 +555,7 @@
 - **自动**：youmo-engine-ohos `voice::tests::a_held_space_types_on_the_lift_and_drops_it_slid_up`、`the_held_finger_decides_as_android_hold_session`、`a_press_after_the_lift_cuts_the_tail_and_the_field_left_types_what_shows`、`how_to_start_follows_the_long_press_and_the_bar`。
 
 ### VO-82 [P1] 鸿蒙：说话时光标被点走、框被清空、换了框
-- **前提**：鸿蒙，有语音包、允许了麦克风。
+- **前提**：鸿蒙，有语音包、允许了麦克风；UAT 包 `aa start … --ps uat fields` 打开的页（聊天框 `uat-chat` 的变化和选区记在 hilog，「UAT 清空」按钮像 App 发出去那样清空它，另一个框用多行框 `uat-lines`）。
 - **操作**：点 🎤 说一句，预览还在时点到框里别处；再说一句，说着时让 App 清空框（比如发出去）；再说一句，说着时点另一个框。
 - **预期**：点走后预览那段从框里拿掉，接着说的另起，不接在别处；清空后不再把说的补回框里；换框后说的那段停下，已经显示的字照常留下，不跑到新框里。
 - **自动**：youmo-engine-ohos `voice::tests::a_press_after_the_lift_cuts_the_tail_and_the_field_left_types_what_shows`（换框上屏显示的）；youmo-voice 的 `VoiceRun` 测试管 Taken 的几种。

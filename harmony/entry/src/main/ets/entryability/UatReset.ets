@@ -29,8 +29,11 @@ function asks(want: Want, what: string): boolean {
 }
 
 /** The page the app opens on: a web page's plain field (`--ps uat web`), as ArkWeb tells what the keyboard writes;
- *  `web-email`, `web-url`: its field of that HTML type, for what ArkWeb tells the keyboard of it. */
+ *  `web-email`, `web-url`: its field of that HTML type, for what ArkWeb tells the keyboard of it; `fields`: UatFields. */
 export function uatPage(want: Want, home: string): string {
+  if (asks(want, 'fields')) {
+    return 'pages/UatFields';
+  }
   const kind = ['web', 'web-email', 'web-url'].find((w: string) => asks(want, w));
   if (kind === undefined) {
     return home;

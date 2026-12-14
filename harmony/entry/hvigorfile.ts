@@ -31,13 +31,13 @@ node.afterNodeEvaluate((n: HvigorNode) => {
     hap.setModuleJsonOpt(module);
   }
   if (uat) {
-    // uat.py's web page (UatReset.uatPage) is a page of this build alone: the release's list has it not, nor its code,
-    // which only a listed page brings in. Its list is the app's and that page, made here so the two never drift apart.
+    // uat.py's pages (UatReset.uatPage) are this build's alone: the release's list has them not, nor their code,
+    // which only a listed page brings in. Its list is the app's and those pages, made here so the two never drift apart.
     // not under build/: hvigor's first build of a fresh checkout cleans that after this and before it checks the
     // resource directories ("Invalid Targets resource")
     const res = path.join(__dirname, '.uat-resources');
     const pages = JSON.parse(fs.readFileSync(path.join(__dirname, 'src', 'main', 'resources', 'base', 'profile', 'main_pages.json'), 'utf8'));
-    pages.src.push('pages/UatWeb');
+    pages.src.push('pages/UatWeb', 'pages/UatFields');
     fs.mkdirSync(path.join(res, 'base', 'profile'), { recursive: true });
     fs.writeFileSync(path.join(res, 'base', 'profile', 'uat_pages.json'), JSON.stringify(pages));
     for (const target of (profile.targets ?? []).filter((t) => t.name === 'default')) {
