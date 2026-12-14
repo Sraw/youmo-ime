@@ -1,0 +1,39 @@
+                    "dataGroupIds": [
+                        "group.1516753898738609155"
+                    ],
+                    "description": "$string:ime_desc",
+                    "descriptionId": 16777220,
+                    "enabled": true,
+                    "extensionProcessMode": -1,
+                    "extensionTypeName": "inputMethod",
+                    "hapPath": "/data/app/el1/bundle/public/io.github.sraw.youmo/entry.hap",
+                    "icon": "$media:app_icon",
+                    "iconId": 16777217,
+                    "isolationProcess": false,
+                    "label": "$string:ime_label",
+                    "labelId": 16777221,
+                    "metadata": [
+                        {
+                            "name": "ohos.extension.input_method",
+                            "resource": "$profile:input_method_config",
+                            "value": "",
+                            "valueId": 0
+                        }
+                    ],
+                    "moduleName": "entry",
+                    "name": "YoumoIme",
+                    "needCreateSandbox": true,
+                    "permissions": [],
+                    "priority": 0,
+                    "process": "io.github.sraw.youmo:inputMethod",
+                    "readPermission": "",
+                    "resourcePath": "/data/app/el1/bundle/public/io.github.sraw.youmo/entry/resources.index",
+                    "skills": [],
+                    "srcEntrance": "./ets/ime/YoumoIme.ets",
+                    "type": 2,
+                    "uid": -1,
+                    "uri": "",
+                    "validDataGroupIds": [],
+                    "visible": true,
+                    "writePermission": ""
+                }

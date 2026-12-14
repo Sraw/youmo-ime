@@ -45,7 +45,7 @@ case "${YOUMO_OHOS_PROFILE:-}" in
     [ -f "$base" ] && [ -f "$agc" ] || { echo "YOUMO_OHOS_PROFILE=agc-debug: no signing file or AGC debug profile" >&2; exit 1; }
     # the derived file holds the passwords: never printed, kept beside the key files (not in a caller's TMPDIR), gone
     # however the build ends; the traps come first so no signal finds it unwatched, and a day-old one a kill -9 left goes
-    find "$HOME/.ohos/config" -maxdepth 1 -name '.youmo-signing.*' -mtime +0 -exec rm -f {} +
+    find "$HOME/.ohos/config" -maxdepth 1 -type f -name '.youmo-signing.*' -mtime +0 -exec rm -f {} +
     derived=
     trap 'rm -f "$derived"' EXIT
     trap 'exit 1' INT TERM HUP QUIT PIPE

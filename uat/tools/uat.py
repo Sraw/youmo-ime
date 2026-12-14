@@ -2056,6 +2056,12 @@ HDC = os.environ.get("HDC", "/Applications/DevEco-Studio.app/Contents/sdk/defaul
 HARMONY_BUNDLE = "io.github.sraw.youmo"
 # the signing profile's data group, where the app and the keyboard share settings and packs
 HARMONY_GROUP = "group.1516753898738609155"
+
+
+def signed_group(bm_dump):
+    """whether the installed build's signing profile grants the data group: bm dump's validDataGroupIds, the declared
+    ones that profile allows (dataGroupIds is module.json5's, there in every build)"""
+    return bool(re.search(r'"validDataGroupIds":\s*\[[^\]]*"' + re.escape(HARMONY_GROUP) + '"', bm_dump))
 # the HarmonyOS keyboard's keys by the ids it logs; a character or step name not here is its own
 HARMONY_KEYS = {" ": "space", ",": "comma", ".": "period", "bksp": "backspace"}
 # the baselines the HarmonyOS keyboard has: the input method added after 拼音 and 英文, and how many presses of 🌐 reach
@@ -2411,7 +2417,7 @@ class HarmonyDriver(Driver):
         if not self.grouped:
             # the signing profile, not the app, says whether there is one: an app that cannot reach its group is broken
             if getattr(self, "signed_group", None) is None:
-                self.signed_group = HARMONY_GROUP in self.hdc.sh(f"bm dump -n {HARMONY_BUNDLE} | grep -A2 dataGroupIds")
+                self.signed_group = signed_group(self.hdc.sh(f"bm dump -n {HARMONY_BUNDLE}"))
                 if not self.signed_group:
                     print("鸿蒙：这个包没有应用数据组，要设置、导入的用例都记阻塞（YOUMO_OHOS_PROFILE=agc-debug 编的包才有）",
                           file=sys.stderr)
@@ -2776,6 +2782,9 @@ class HarmonyDriver(Driver):
         """a text pack imported where the app says there is none it can use; a case's start leaves the pack, so a run's
         first case alone waits for it, and one after a case that deleted it"""
         state = (self._node("pack-state") or {}).get("text", "")
+        # Index.ets's words for a build that has neither: the keyboard only gates, a case would fail on nothing of its own
+        if state.startswith("这个安装包里没有文字包"):
+            raise Blocked("这个鸿蒙包里没有文字包，又没有应用数据组导入不了：用 TEXT_PACK=… 或 YOUMO_OHOS_PROFILE=agc-debug 编")
         if not self._node("pack-import") or re.match(r"文字包 v\d+（", state):
             return
         said = self._import_file(self.pack_file())
