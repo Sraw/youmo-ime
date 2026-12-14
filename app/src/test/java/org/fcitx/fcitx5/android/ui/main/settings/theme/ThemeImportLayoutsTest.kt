@@ -8,6 +8,8 @@ import android.content.DialogInterface
 import android.widget.CheckBox
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.job
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -74,10 +76,12 @@ class ThemeImportLayoutsTest : ThemePackFixture() {
         return opened(zip("theme.xml" to xml("mint"), "layouts/qwerty.xml" to qwerty))
     }
 
+    private lateinit var list: ThemeListFragment
+
     private fun shown(pack: ThemeFilesManager.Opened.Pack): AlertDialog {
         st.open(SettingsRoute.Theme)
         fun Fragment.all(): List<Fragment> = listOf(this) + childFragmentManager.fragments.flatMap { it.all() }
-        val list = st.activity.supportFragmentManager.fragments.flatMap { it.all() }.filterIsInstance<ThemeListFragment>().single()
+        list = st.activity.supportFragmentManager.fragments.flatMap { it.all() }.filterIsInstance<ThemeListFragment>().single()
         list.confirmPack(pack)
         st.idle()
         return ShadowDialog.getLatestDialog() as AlertDialog
@@ -87,6 +91,11 @@ class ThemeImportLayoutsTest : ThemePackFixture() {
 
     private fun take(dialog: AlertDialog, name: String) {
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+        // the click is posted; then its import to the end, not to the pack listed: a pack replacing one is listed before it
+        // is placed, whose files, still moving as the case ends, made the fixture's deleteRecursively fail
+        st.idle()
+        val scope = list.lifecycleScope.coroutineContext.job
+        until("$name imported", step = st::idle) { scope.children.none { it.isActive } }
         until("$name placed", step = st::idle) { ThemeManager.Packs.any { it.file == name } }
         st.idle()
     }
