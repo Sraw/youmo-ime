@@ -43,10 +43,13 @@ case "${YOUMO_OHOS_PROFILE:-}" in
     base="${YOUMO_OHOS_SIGNING:-$HOME/.ohos/config/youmo-signing.json}"
     agc="$HOME/.ohos/config/youmo-agc-debug.p7b"
     [ -f "$base" ] && [ -f "$agc" ] || { echo "YOUMO_OHOS_PROFILE=agc-debug: no signing file or AGC debug profile" >&2; exit 1; }
-    # the derived file holds the passwords: never printed, gone when the build ends whichever way
-    derived="$(umask 077 && mktemp "${TMPDIR:-/tmp}/youmo-signing.XXXXXX")"
+    # the derived file holds the passwords: never printed, kept beside the key files (not in a caller's TMPDIR), gone
+    # however the build ends; the traps come first so no signal finds it unwatched, and a day-old one a kill -9 left goes
+    find "$HOME/.ohos/config" -maxdepth 1 -name '.youmo-signing.*' -mtime +0 -exec rm -f {} +
+    derived=
     trap 'rm -f "$derived"' EXIT
-    trap 'exit 1' INT TERM HUP
+    trap 'exit 1' INT TERM HUP QUIT PIPE
+    derived="$(umask 077 && mktemp "$HOME/.ohos/config/.youmo-signing.XXXXXX")"
     # node's own errors would quote the JSON, which holds the passwords: a fixed message instead
     node -e '
       const fs = require("fs");

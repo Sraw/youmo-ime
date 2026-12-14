@@ -2054,6 +2054,8 @@ class IosDriver(Driver):
 
 HDC = os.environ.get("HDC", "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc")
 HARMONY_BUNDLE = "io.github.sraw.youmo"
+# the signing profile's data group, where the app and the keyboard share settings and packs
+HARMONY_GROUP = "group.1516753898738609155"
 # the HarmonyOS keyboard's keys by the ids it logs; a character or step name not here is its own
 HARMONY_KEYS = {" ": "space", ",": "comma", ".": "period", "bksp": "backspace"}
 # the baselines the HarmonyOS keyboard has: the input method added after 拼音 and 英文, and how many presses of 🌐 reach
@@ -2125,11 +2127,11 @@ def _inside(node, bounds):
     x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", bounds))
     for c in node.get("children", []):
         a = c.get("attributes", {})
-        b = list(map(int, re.findall(r"-?\d+", a.get("bounds", "")))) or [x1 - 1] * 4
+        b = list(map(int, re.findall(r"-?\d+", a.get("bounds", ""))))
         # zhuyin's readings stand inside, beside each character
         zhuyin = all("\u3105" <= ch <= "\u312f" or ch in "ˊˇˋ˙⋮" for ch in a.get("text", "-"))
         # a character's cell may end a pixel past the candidate's, as ArkUI rounds each apart; a reading is far outside
-        if a.get("text") and not zhuyin and x1 - 2 <= b[0] and b[2] <= x2 + 2 and y1 - 2 <= b[1] and b[3] <= y2 + 2:
+        if b and a.get("text") and not zhuyin and x1 - 2 <= b[0] and b[2] <= x2 + 2 and y1 - 2 <= b[1] and b[3] <= y2 + 2:
             yield a["text"]
         yield from _inside(c, bounds)
 
@@ -2406,6 +2408,15 @@ class HarmonyDriver(Driver):
             return self._reset_group(again=False)
         # a build without the group has nothing there
         self.grouped = "no data group" not in said[-1]
+        if not self.grouped:
+            # the signing profile, not the app, says whether there is one: an app that cannot reach its group is broken
+            if getattr(self, "signed_group", None) is None:
+                self.signed_group = HARMONY_GROUP in self.hdc.sh(f"bm dump -n {HARMONY_BUNDLE} | grep -A2 dataGroupIds")
+                if not self.signed_group:
+                    print("鸿蒙：这个包没有应用数据组，要设置、导入的用例都记阻塞（YOUMO_OHOS_PROFILE=agc-debug 编的包才有）",
+                          file=sys.stderr)
+            if self.signed_group:
+                raise Fail(f"包带数据组 {HARMONY_GROUP}，App 却拿不到：{said[-1]}")
         if said[-1] != "reset" and self.grouped:
             raise Blocked(f"鸿蒙的 App 没清掉数据组：{said[-1]}")
 
@@ -2430,11 +2441,17 @@ class HarmonyDriver(Driver):
         time.sleep(0.8)
         return self.menu_lines()
 
+    def key_size(self):
+        """the letters' width and row pitch in px, for a slide measured in rows (a fold's keys are wide and low)"""
+        self._need("滑")
+        (qx, qy), (wx, _), (_, ay) = (self._place(k, "滑") for k in "qwa")
+        return wx - qx, ay - qy
+
     def slide(self, key, across, down=0):
         """a finger down on the key, moved so many key widths across and down, lifted"""
         self._need("滑")
         x, y = self._place(key, "滑")
-        width = self._place("w", "滑")[0] - self._place("q", "滑")[0]
+        width = self.key_size()[0]
         self.hdc.sh(f"uinput -T -m {x} {y} {round(x + across * width)} {round(y + down * width)} 300")
         time.sleep(0.6)
 
