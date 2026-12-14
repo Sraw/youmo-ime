@@ -9,7 +9,7 @@ use std::collections::HashSet;
 /// A character's score by its text, as `EngineAssets.strokes` hands it: the model's unigram, -inf for none.
 pub type CharScore<'a> = Box<dyn Fn(&[u16]) -> f32 + 'a>;
 
-/// Characters by their strokes typed `h s p n z` (点 is 捺), `Strokes` of `engine/stroke/Strokes.kt`: those
+/// Characters by their strokes typed `h s p n z` (点 is 捺), one order each, `Strokes` of `engine/stroke/Strokes.kt`: those
 /// starting so, commonest first by [score], unknown ones after by fewest strokes. The likeliest-first order and
 /// the index by character are made at their first need, as the Kotlin one makes them at the first stroke.
 pub struct Strokes<'a> {
@@ -49,9 +49,8 @@ impl<'a> Strokes<'a> {
 
     fn by_char(&self) -> &[i32] {
         self.by_char.get_or_init(|| {
-            let table = &self.table;
             let mut keys: Vec<i64> =
-                (0..table.size()).map(|i| ((table.text_char(i, 0) as i64) << INDEX_BITS) | i as i64).collect();
+                (0..self.table.size()).map(|i| ((self.code_point(i) as i64) << INDEX_BITS) | i as i64).collect();
             keys.sort();
             keys.iter().map(|k| (k & INDEX_MASK) as i32).collect()
         })
@@ -78,25 +77,28 @@ impl<'a> Strokes<'a> {
     }
 
     #[inline]
-    fn char_at(&self, i: usize) -> u16 {
-        self.table.text_char(self.by_char()[i] as usize, 0)
+    fn char_at(&self, i: usize) -> i32 {
+        self.code_point(self.by_char()[i] as usize)
     }
 
-    /// `codePoints`: each entry's character as a code point, repeats as the table has them.
-    pub fn code_points(&self) -> impl Iterator<Item = i32> + '_ {
-        (0..self.table.size()).map(|e| {
-            let c = self.table.text_char(e, 0);
-            if (0xD800..0xDC00).contains(&c) && self.table.text_length(e) > 1 {
-                let low = self.table.text_char(e, 1);
-                if (0xDC00..0xE000).contains(&low) {
-                    return 0x10000 + ((c as i32 - 0xD800) << 10) + (low as i32 - 0xDC00);
-                }
+    /// Entry [e]'s character as a code point: a character past the BMP is two units.
+    pub fn code_point(&self, e: usize) -> i32 {
+        let c = self.table.text_char(e, 0);
+        if (0xD800..0xDC00).contains(&c) && self.table.text_length(e) > 1 {
+            let low = self.table.text_char(e, 1);
+            if (0xDC00..0xE000).contains(&low) {
+                return 0x10000 + ((c as i32 - 0xD800) << 10) + (low as i32 - 0xDC00);
             }
-            c as i32
-        })
+        }
+        c as i32
     }
 
-    fn first_of(&self, c: u16) -> usize {
+    /// `codePoints`: each entry's character as a code point, as the table has them.
+    pub fn code_points(&self) -> impl Iterator<Item = i32> + '_ {
+        (0..self.table.size()).map(|e| self.code_point(e))
+    }
+
+    fn first_of(&self, c: i32) -> usize {
         let (mut lo, mut hi) = (0, self.by_char().len());
         while lo < hi {
             let mid = (lo + hi) >> 1;
@@ -106,14 +108,15 @@ impl<'a> Strokes<'a> {
     }
 
     // [c]'s entries
-    fn entries_of(&self, c: u16) -> impl Iterator<Item = usize> + '_ {
+    fn entries_of(&self, c: i32) -> impl Iterator<Item = usize> + '_ {
         (self.first_of(c)..self.by_char().len())
             .take_while(move |&i| self.char_at(i) == c)
             .map(|i| self.by_char()[i] as usize)
     }
 
-    /// `startsWith`: whether [c] is written in an order starting with [strokes]; false if unknown or none drawn.
-    pub fn starts_with(&self, c: u16, strokes: &[u16]) -> bool {
+    /// `startsWith`: whether code point [c] is written in an order starting with [strokes]; false if unknown or
+    /// none drawn.
+    pub fn starts_with(&self, c: i32, strokes: &[u16]) -> bool {
         if strokes.is_empty() {
             return false;
         }
@@ -122,7 +125,7 @@ impl<'a> Strokes<'a> {
     }
 
     /// `matches`: as [starts_with], [wildcard] standing for any one stroke; [whole]: an order of just as many.
-    pub fn matches(&self, c: u16, pattern: &[u16], wildcard: u16, whole: bool) -> bool {
+    pub fn matches(&self, c: i32, pattern: &[u16], wildcard: u16, whole: bool) -> bool {
         if pattern.is_empty() {
             let at = self.first_of(c);
             return !whole && at < self.by_char().len() && self.char_at(at) == c;
@@ -146,7 +149,7 @@ impl<'a> Strokes<'a> {
     }
 
     /// `ordersOf`: [c]'s orders as the table has them.
-    pub fn orders_of(&self, c: u16) -> Vec<Vec<u16>> {
+    pub fn orders_of(&self, c: i32) -> Vec<Vec<u16>> {
         self.entries_of(c).map(|e| self.table.code(e)).collect()
     }
 

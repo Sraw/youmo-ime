@@ -18,7 +18,7 @@ import java.nio.ByteBuffer
 
 class StrokeIndexTest {
     private val strokes = strokeTable()
-    private val index = StrokeIndex(strokes, ::mainland)
+    private val index = StrokeIndex(strokes)
 
     @Test
     fun `a prefix finds every character it starts, likeliest first, each once`() {
@@ -39,14 +39,15 @@ class StrokeIndexTest {
     }
 
     @Test
-    fun `a character matched by another order alone goes after likelier ones`() {
-        // 必's Taiwan order starts pn as 人 does; the mainland's is nz
-        assertEquals(listOf("人", "必"), index.chars("pn").toList())
+    fun `a character is found by its one order alone`() {
+        // 必's Taiwan order starts pn as 人 does: it is not the table's
+        assertEquals(listOf("人"), index.chars("pn").toList())
         assertEquals(listOf("心", "必"), index.chars("nz").toList())
+        assertEquals(emptyList<String>(), index.chars("pnznn").toList())
     }
 
     @Test
-    fun `whole finds characters of just the strokes typed, the mainland order where known`() {
+    fun `whole finds characters of just the strokes typed`() {
         assertEquals(listOf("人"), index.whole("pn", 3))
         assertEquals(listOf("二"), index.whole("hh", 3))
         assertEquals(listOf("口"), index.whole("s*h", 3))
@@ -57,12 +58,12 @@ class StrokeIndexTest {
 
     @Test
     fun `matches reads any order and the wildcard`() {
-        assertTrue(strokes.matches('必', "pnz", StrokeKeys.WILDCARD))
-        assertTrue(strokes.matches('必', "n*n", StrokeKeys.WILDCARD))
-        assertTrue(strokes.matches('人', "pn", StrokeKeys.WILDCARD, whole = true))
-        assertTrue(!strokes.matches('人', "p", StrokeKeys.WILDCARD, whole = true))
-        assertTrue(strokes.matches('人', "", StrokeKeys.WILDCARD))
-        assertTrue(!strokes.matches('猫', "", StrokeKeys.WILDCARD))
+        assertTrue(!strokes.matches('必'.code, "pnz", StrokeKeys.WILDCARD))
+        assertTrue(strokes.matches('必'.code, "n*n", StrokeKeys.WILDCARD))
+        assertTrue(strokes.matches('人'.code, "pn", StrokeKeys.WILDCARD, whole = true))
+        assertTrue(!strokes.matches('人'.code, "p", StrokeKeys.WILDCARD, whole = true))
+        assertTrue(strokes.matches('人'.code, "", StrokeKeys.WILDCARD))
+        assertTrue(!strokes.matches('猫'.code, "", StrokeKeys.WILDCARD))
     }
 
     @Test
@@ -71,7 +72,6 @@ class StrokeIndexTest {
         assertEquals(listOf("中国"), words.find(listOf("sz", "sz")).toList())
         assertEquals(listOf("人口", "人心"), words.find(listOf("p", "")).toList())
         assertEquals(listOf("人心"), words.find(listOf("p", "nz")).toList())
-        // 必's Taiwan order puts it under p as well: no word of it here
         assertEquals(listOf("人口", "人心"), words.find(listOf("*", "")).filter { it.startsWith("人") }.toList())
         assertEquals(emptyList<String>(), words.find(listOf("h")).toList())
         assertEquals(emptyList<String>(), words.find(listOf("x", "")).toList())

@@ -18,7 +18,7 @@ import org.fcitx.fcitx5.android.engine.table.TableLanguage
 import org.fcitx.fcitx5.android.engine.user.UserScorer
 import java.nio.ByteBuffer
 
-/** 笔画's test words: real strokes; 必 has a second (Taiwan's) order; 二, of just hh, is rarer than 三 and 王. */
+/** 笔画's test words: real strokes, the mainland's order alone (必 nznpn, not Taiwan's pnznn); 二, of just hh, is rarer than 三 and 王. */
 internal val strokeData: PinyinData by lazy {
     val chars = listOf(
         "一" to -2.0f, "二" to -4.0f, "三" to -3.0f, "十" to -3.2f, "王" to -3.4f, "大" to -2.6f, "天" to -2.8f,
@@ -36,7 +36,7 @@ internal val strokeData: PinyinData by lazy {
         unigram("人心", -4.2f, 0f)
         bigram("中", "心", -0.3f, 0f)
         bigram("中", "国", -0.2f, 0f)
-        // 必 after 一 likelier than 人, by less than another order's hold-back
+        // 必 after 一 likelier than 心, which is likelier alone
         bigram("一", "必", -2.0f, 0f)
         readings.forEach { (c, r) -> entry(c, syl(r)) }
         entry("中国", syl("zhong", "guo"))
@@ -64,18 +64,8 @@ internal const val STROKE_TABLE = """...
 中	szhs
 国	szhhshnh
 必	nznpn
-必	pnznn
 心	nznn
 """
-
-/** The mainland's orders, as [org.fcitx.fcitx5.android.engine.phrase.CharInfo] has them: 必's first. */
-private val MAINLAND = mapOf('必' to "nznpn")
-
-internal fun mainland(cp: Int, pattern: CharSequence, whole: Boolean): Boolean? {
-    val order = MAINLAND[cp.toChar()] ?: return null
-    if (if (whole) order.length != pattern.length else order.length < pattern.length) return false
-    return pattern.indices.all { pattern[it] == StrokeKeys.WILDCARD || pattern[it] == order[it] }
-}
 
 internal fun strokeTable(text: String = STROKE_TABLE, data: PinyinData = strokeData): Strokes =
     Strokes(CodeTable.load(ByteBuffer.wrap(Strokes.read(text.reader().buffered(), "stroke").build().toByteArray()))) { c ->
@@ -111,7 +101,7 @@ internal fun strokeSession(
 ): StrokeSession {
     val strokes = strokeTable()
     return StrokeSession(
-        StrokeIndex(strokes, ::mainland), strokeWords(strokes), strokeLanguage(learner, predict = predict, simplify = simplify), options,
+        StrokeIndex(strokes), strokeWords(strokes), strokeLanguage(learner, predict = predict, simplify = simplify), options,
         readingOf = { w -> w.map { c -> strokeReadings[c.toString()]?.substringBefore('/') }.takeIf { null !in it }?.joinToString("'") },
         now = now,
         added = added,

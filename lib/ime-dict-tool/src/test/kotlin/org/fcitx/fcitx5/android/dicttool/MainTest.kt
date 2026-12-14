@@ -495,17 +495,18 @@ class MainTest {
 
     @Test
     fun strokesAreCompiled() {
-        val dict = file("stroke.dict.yaml", "# Rime dictionary: stroke\n---\nname: stroke\n...\n\n一\th\n十\ths\n")
+        val orders = file("stroke-order.tsv", "# shapes\n十\tH S\n")
+        val kinds = file("stroke-kinds.tsv", "# kinds\n一\th\n𠀀\thzs\n")
         val output = tmp.root.resolve("stroke.data").path
-        val (code, out, err) = run("strokes", "-o", output, dict)
+        val (code, out, err) = run("strokes", "-o", output, orders, kinds)
         assertEquals(err, 0, code)
-        assertTrue(out, out.contains("strokes: read $dict"))
+        assertTrue(out, out.contains("strokes: read $orders and $kinds"))
         val table = CodeTable.load(ByteBuffer.wrap(File(output).readBytes()))
-        assertEquals(listOf("h" to "一", "hs" to "十"), (0 until table.size).map { table.code(it) to table.text(it) })
-        val bad = file("bad.yaml", "...\n一\th\n二\tx\n")
-        val (badCode, _, badErr) = run("strokes", "-o", output, bad)
+        assertEquals(listOf("h" to "一", "hs" to "十", "hzs" to "𠀀"), (0 until table.size).map { table.code(it) to table.text(it) })
+        val bad = file("bad.tsv", "一\th\n二\tx\n")
+        val (badCode, _, badErr) = run("strokes", "-o", output, orders, bad)
         assertEquals(1, badCode)
-        assertTrue(badErr, badErr.startsWith("$bad:3: "))
+        assertTrue(badErr, badErr.startsWith("$bad:2: "))
     }
 
     @Test

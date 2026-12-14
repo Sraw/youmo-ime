@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.eval
 import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.lattice.TextWords
-import org.fcitx.fcitx5.android.engine.phrase.CharInfo
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
 import org.fcitx.fcitx5.android.engine.session.Offer
@@ -34,24 +33,21 @@ import java.util.Locale
  * `N<TAB>how many`; `lookup`, strokes typed after [StrokeLookup]'s key: `C` lines and `N`; `filter`, strokes drawn,
  * a tab and another input method's candidates (space-separated) that [StrokeFilter] keeps: `C` lines and `N`, by
  * `@look-ahead <n>` and `@singles <n>`; `index`, a pattern's [StrokeIndex.chars] (`C<TAB>i<TAB>text<TAB>score
- * bits<TAB>held back 0/1`) and `@whole <n>` of [StrokeIndex.whole] (`W<TAB>i<TAB>text`), or with `'` its
- * [StrokeWords.find] (`F<TAB>i<TAB>text`, looking at `@most <n>`). `@limit <n>` caps the `C` and `F` lines (20);
- * `@mainland off` drops [charInfo]'s stroke orders; `@keys screen` types a session's pattern by its screen keys.
+ * bits`) and `@whole <n>` of [StrokeIndex.whole] (`W<TAB>i<TAB>text`), or with `'` its [StrokeWords.find]
+ * (`F<TAB>i<TAB>text`, looking at `@most <n>`). `@limit <n>` caps the `C` and `F` lines (20); `@keys screen` types
+ * a session's pattern by its screen keys.
  */
-internal class StrokeDump(data: PinyinData, table: CodeTable, private val charInfo: CharInfo?) {
+internal class StrokeDump(data: PinyinData, table: CodeTable) {
     private val strokes = Strokes(table) { c -> data.wordIndex.find(c).let { if (it < 0) Float.NEGATIVE_INFINITY else data.model.score(it) } }
     private val words = StrokeWords.of(strokes, data).also { it.build() }
     private val language = TableLanguage(TextWords(data.model, data.wordIndex))
-    private val indexes = listOf(true, false).associateWith { on ->
-        StrokeIndex(strokes) { c, pattern, whole -> if (on) charInfo?.orderMatches(c, pattern, StrokeKeys.WILDCARD, whole) else null }
-    }
-    private val sessions = indexes.mapValues { (_, index) -> StrokeSession(index, words, language, StrokeSession.Options(offerWords = false)) }
+    private val index = StrokeIndex(strokes)
+    private val session = StrokeSession(index, words, language, StrokeSession.Options(offerWords = false))
     private val lookup = StrokeLookup(Listed(emptyList(), preedit = ""), { strokes })
 
     private var mode = "session"
     private var before = ""
     private var limit = 20
-    private var mainland = true
     private var screen = false
     private var lookAhead = StrokeFilter.LOOK_AHEAD
     private var singles = StrokeFilter.SINGLES
@@ -83,7 +79,6 @@ internal class StrokeDump(data: PinyinData, table: CodeTable, private val charIn
             "mode" -> mode = arg.also { require(it in MODES) { "no mode $it" } }
             "before" -> before = if (arg == "-") "" else arg
             "limit" -> limit = count()
-            "mainland" -> mainland = arg == "on"
             "keys" -> screen = arg == "screen"
             "look-ahead" -> lookAhead = count()
             "singles" -> singles = count()
@@ -94,7 +89,7 @@ internal class StrokeDump(data: PinyinData, table: CodeTable, private val charIn
     }
 
     private fun session(pattern: String, out: Appendable) {
-        val s = sessions.getValue(mainland)
+        val s = session
         s.apply(Action.Reset)
         s.apply(Action.Context(before, host = true))
         var shown: Snapshot? = null
@@ -120,8 +115,7 @@ internal class StrokeDump(data: PinyinData, table: CodeTable, private val charIn
     private fun filter(line: String, out: Appendable) {
         val drawn = line.substringBefore('\t')
         val inner = Listed(line.substringAfter('\t').split(' ').filter(String::isNotEmpty))
-        val orders = charInfo?.takeIf { mainland }
-        val f = StrokeFilter(inner, { strokes }, lookAhead = lookAhead, singles = singles) { cp, keys -> orders?.orderStartsWith(cp, keys) }
+        val f = StrokeFilter(inner, { strokes }, lookAhead = lookAhead, singles = singles)
         f.apply(Action.Key('x'))
         drawn.forEach { f.apply(Action.Stroke(it)) }
         list(out, f.candidates(0, ALL).map { it.text })
@@ -132,10 +126,9 @@ internal class StrokeDump(data: PinyinData, table: CodeTable, private val charIn
             words.find(pattern.split(StrokeKeys.SEPARATOR), most).take(limit).forEachIndexed { i, w -> out.append("F\t$i\t$w\n") }
             return
         }
-        val index = indexes.getValue(mainland)
         index.chars(pattern).take(limit).forEachIndexed { i, c ->
             val bits = "%08x".format(Locale.ROOT, java.lang.Float.floatToRawIntBits(strokes.scoreOf(c)))
-            out.append("C\t$i\t$c\t$bits\t${if (index.heldBack(c, pattern)) 1 else 0}\n")
+            out.append("C\t$i\t$c\t$bits\n")
         }
         index.whole(pattern, whole).forEachIndexed { i, c -> out.append("W\t$i\t$c\n") }
     }

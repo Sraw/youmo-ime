@@ -13,7 +13,14 @@ pub const FUN: &str = "fun";
 pub fn requirements() -> BTreeMap<PackKind, Requirement> {
     let voice = PackKind::Voice.engine().to_string();
     BTreeMap::from([
-        (PackKind::Text, Requirement::of(PackKind::Text, TEXT_FORMAT, TEXT_MIN_VERSION)),
+        // the older text format still read: raising it must not make users fetch the pack anew
+        (
+            PackKind::Text,
+            Requirement {
+                formats: TEXT_MIN_FORMAT..=TEXT_FORMAT,
+                ..Requirement::of(PackKind::Text, TEXT_FORMAT, TEXT_MIN_VERSION)
+            },
+        ),
         (
             PackKind::Voice,
             Requirement {

@@ -858,7 +858,7 @@
 - **前提**：B0-设置，**输入法 → 拼音** 的 **键盘** 选「九键」；**通用输入** 的 **在键上划** 是「关」（默认）。
 - **操作**：**按键 → 按键字符和快捷键 → 九键**，点 3（DEF），展开 **上滑** 卡片，点 **命令** 旁的 **换**，选「笔画：撇」，确定；回测试页看 3 键；打 wang（9264），在 3 上向上滑；清空后什么都不打，在 3 上向上滑。再把 **在键上划** 改成「笔画筛选」，什么都不打，在 3 上向上滑；再打 wang，在 3 上向上滑。
 - **预期**：命令列表里有「笔画：横」「笔画：竖」「笔画：撇」「笔画：点」「笔画：折」；3 键角上画着撇（丿）。打着 wang 时上滑：编码行多一个 `丿`，候选只剩第一个字起笔是撇的（按大陆规范笔顺，和字卡上的一样：「往」「腰」留着，一横起笔的「艳」不在），和在键上画一撇一样；不打 3 的 DEF。什么都没打时上滑：什么都不打出来，也不打 DEF；选「笔画筛选」时也一样。选了「笔画筛选」后打着 wang 上滑 3：照样是编码行多一个 `丿`（这个键的上滑是你设的，赢过画出的笔画，见 KB-144；没设的方向和别的键照样画笔画，见 KB-42），3 的对话框里不再写笔画筛选时滑不到。
-- **JVM**：`SwipeSlotsUatTest.aStrokeSlotSendsItsStroke`（键上画撇；九键和全键盘上滑发出撇的笔画键、不打键上的字母、不先上屏，打着拼音和没打字、「在键上划」关和笔画筛选没打字都一样；笔画筛选打着拼音时上滑 3、上滑九键的 1 也发出撇）、`KeySwipeTest.aStrokeSlotIsRunAsItsCommand`、`SwipeSlotsTest.aStrokeIsStoredAsACommandInFormatOne`（存法不升版本，0.6.0 读到只把这一槽当默认）；`StrokeFilterUatTest.nineKeysWangThenAPieKeepsWhatTheMainlandStartsSo`（uatTest，真数据：9264 画撇，编码行 `wang 丿`，首选「往」，没有「艳」，前 60 个候选的首字按大陆笔顺都是撇起笔）、ime-core `StrokeFilterTest.aCharacterTheMainlandWritesGoesByThatOrderAloneOneItDoesNotByAny`；引擎怎么筛候选、编码行的 `丿` 也见 KB-42 的 uatTest；设备上跑。
+- **JVM**：`SwipeSlotsUatTest.aStrokeSlotSendsItsStroke`（键上画撇；九键和全键盘上滑发出撇的笔画键、不打键上的字母、不先上屏，打着拼音和没打字、「在键上划」关和笔画筛选没打字都一样；笔画筛选打着拼音时上滑 3、上滑九键的 1 也发出撇）、`KeySwipeTest.aStrokeSlotIsRunAsItsCommand`、`SwipeSlotsTest.aStrokeIsStoredAsACommandInFormatOne`（存法不升版本，0.6.0 读到只把这一槽当默认）；`StrokeFilterUatTest.nineKeysWangThenAPieKeepsWhatTheMainlandStartsSo`（uatTest，真数据：9264 画撇，编码行 `wang 丿`，首选「往」，没有「艳」，前 60 个候选的首字按大陆笔顺都是撇起笔）；引擎怎么筛候选、编码行的 `丿` 也见 KB-42 的 uatTest；设备上跑。
 
 ### ST-125 [P1] 按键字符和快捷键：「使用变量」、插入变量、预览、写错的名字
 - **前提**：B0-设置；**按键 → 按键字符和快捷键 → 全键盘**，点 q。

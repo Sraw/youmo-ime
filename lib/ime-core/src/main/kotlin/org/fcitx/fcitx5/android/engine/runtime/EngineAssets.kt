@@ -41,7 +41,6 @@ import org.fcitx.fcitx5.android.engine.rerank.Reranker
 import org.fcitx.fcitx5.android.engine.rerank.SentenceModel
 import org.fcitx.fcitx5.android.engine.rerank.SentencePicker
 import org.fcitx.fcitx5.android.engine.stroke.StrokeIndex
-import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.engine.stroke.StrokeWords
 import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.fcitx.fcitx5.android.engine.user.UserModel
@@ -532,11 +531,9 @@ internal class EngineAssets(
     private var strokeIndex: StrokeIndex? = null
     private var strokeWords: StrokeWords? = null
 
-    /** 笔画's characters, the mainland's stroke order ahead; null without the strokes. */
+    /** 笔画's characters; null without the strokes. */
     @Synchronized
-    fun strokeIndex(): StrokeIndex? = strokeIndex ?: strokes()?.let { s ->
-        StrokeIndex(s) { c, pattern, whole -> charInfo.orderMatches(c, pattern, StrokeKeys.WILDCARD, whole) }.also { strokeIndex = it }
-    }
+    fun strokeIndex(): StrokeIndex? = strokeIndex ?: strokes()?.let { s -> StrokeIndex(s).also { strokeIndex = it } }
 
     /** 笔画's words, the sentence model's of 2 to 4 characters; their buckets made by the warm-up, else aside at the first 分词. */
     @Synchronized

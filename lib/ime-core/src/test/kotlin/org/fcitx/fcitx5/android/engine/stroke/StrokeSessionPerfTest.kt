@@ -60,7 +60,7 @@ class StrokeSessionPerfTest {
     )
 
     // a common character's strokes, whole, then 分词: the word walk with the most to look through
-    private val whole = (0 until 5).map { strokes.ordersOf(chars[it * 7]).first() + StrokeKeys.SEPARATOR }
+    private val whole = (0 until 5).map { strokes.ordersOf(chars[it * 7].code).first() + StrokeKeys.SEPARATOR }
 
     private val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
 
@@ -109,9 +109,9 @@ class StrokeSessionPerfTest {
     fun aWordWalkOverCrowdedFirstCharactersAllocatesLittle() {
         // a real dictionary's common characters start hundreds of words each: the walk's queue long and much polled;
         // a walk takes 1.7-2 MB here, boxed or not (the JIT may elide the boxes), so this bounds a walk gone quadratic, not the boxing
-        val first = chars.first { c -> strokes.ordersOf(c).any { it.length >= CROWDED_PREFIX } }
-        val prefix = strokes.ordersOf(first).first { it.length >= CROWDED_PREFIX }.take(CROWDED_PREFIX)
-        val firsts = chars.filter { c -> strokes.ordersOf(c).any { it.startsWith(prefix) } }
+        val first = chars.first { c -> strokes.ordersOf(c.code).any { it.length >= CROWDED_PREFIX } }
+        val prefix = strokes.ordersOf(first.code).first { it.length >= CROWDED_PREFIX }.take(CROWDED_PREFIX)
+        val firsts = chars.filter { c -> strokes.ordersOf(c.code).any { it.startsWith(prefix) } }
         val crowded = List(WORDS) { String(CharArray(2) { i -> if (i == 0) firsts[random.nextInt(firsts.size)] else chars[random.nextInt(COMMON)] }) }
         val walk = StrokeWords(strokes, crowded.size, crowded::get, { -2f - log10(1f + it) })
         walk.build()

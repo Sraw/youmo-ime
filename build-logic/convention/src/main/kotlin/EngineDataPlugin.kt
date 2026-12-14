@@ -96,7 +96,7 @@ class EngineDataPlugin : Plugin<Project> {
             "engine-data/$WORDS_RELEASE-youmo-new.words",
         )
 
-        // rime-stroke (LGPL-3.0): characters by their strokes, for pinyin's u lookup
+        // rime-stroke (LGPL-3.0): the check of charinfo.data's orders; stroke-kinds.tsv was derived from it
         private const val STROKES_COMMIT = "1e8fff9b9494ddec23b0cbc526bcfd8171a6fd48"
         private val STROKES = Download(
             "https://raw.githubusercontent.com/rime/rime-stroke/$STROKES_COMMIT/stroke.dict.yaml",
@@ -344,7 +344,9 @@ class EngineDataPlugin : Plugin<Project> {
             tables.from(TABLE.files.map { name -> table.flatMap { it.outputDir.file(name) } })
             tables.from(ConvertWubi98.FILES.map { name -> wubi98.flatMap { it.outputDir.file(name) } })
             this.words.set(words.flatMap { it.outputFile })
-            this.strokes.set(strokes.flatMap { it.outputFile })
+            // each character's one stroke order, this project's (stroke-kinds.tsv made by lexicon/tools/stroke_kinds.py)
+            strokeOrders.set(target.rootProject.layout.projectDirectory.dir("lexicon").file("stroke-order.tsv"))
+            strokeKinds.set(target.rootProject.layout.projectDirectory.dir("lexicon").file("stroke-kinds.tsv"))
             pinyin.set(compile.flatMap { it.outputDir.file("engine/pinyin.data") })
             runsAtOnce.set(tableRuns)
             usesService(tableRuns)
@@ -756,7 +758,11 @@ class EngineDataPlugin : Plugin<Project> {
 
         @get:InputFile
         @get:PathSensitive(PathSensitivity.NAME_ONLY)
-        abstract val strokes: RegularFileProperty
+        abstract val strokeOrders: RegularFileProperty
+
+        @get:InputFile
+        @get:PathSensitive(PathSensitivity.NAME_ONLY)
+        abstract val strokeKinds: RegularFileProperty
 
         @get:OutputDirectory
         abstract val outputDir: DirectoryProperty
@@ -772,7 +778,7 @@ class EngineDataPlugin : Plugin<Project> {
                     "table", "-o", out.resolve(table.nameWithoutExtension + ".data").path,
                     "--words", words.get().asFile.path, "--pinyin", pinyin.get().asFile.path, table.path,
                 )
-            } + ("512m" to listOf("strokes", "-o", out.resolveSibling("stroke.data").path, strokes.get().asFile.path))
+            } + ("512m" to listOf("strokes", "-o", out.resolveSibling("stroke.data").path, strokeOrders.get().asFile.path, strokeKinds.get().asFile.path))
             // a few work items each take the next run as one ends: one item per run would hold a worker while it waits
             val queued = runsAtOnce.get().queue(runs)
             val lanes = workers.noIsolation()

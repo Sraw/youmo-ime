@@ -151,6 +151,17 @@ class StrokeFilterTest {
     }
 
     @Test
+    fun aCharacterPastTheBmpIsKeptByItsStrokesAsAnyOther() {
+        val table = "...\n合\tpnhszh\n和\tphspnszh\n𬌗\thzsppnhszh\n"
+        val wide = Strokes(CodeTable.load(ByteBuffer.wrap(Strokes.read(table.reader().buffered(), "stroke").build().toByteArray()))) { 0f }
+        val f = StrokeFilter(FakePinyin(mapOf("he" to listOf("合", "和", "𬌗"))), { wide }, pageSize = 3)
+        "he".forEach { f.apply(Action.Key(it)) }
+        assertEquals(listOf("𬌗"), f.apply(Action.Stroke('h')).candidates)
+        f.apply(Action.Backspace)
+        assertEquals(listOf("合", "和"), f.apply(Action.Stroke('p')).candidates)
+    }
+
+    @Test
     fun theNextStrokeIsTheSameCharactersNextEitherOrderOfOneWrittenTwoWays() {
         type("yang")
         filter.apply(Action.Stroke('n'))
@@ -159,22 +170,6 @@ class StrokeFilterTest {
         filter.apply(Action.Backspace)
         filter.apply(Action.Stroke('h'))
         assertEquals(listOf("样", "杨", "望"), filter.apply(Action.Stroke('s')).candidates)
-    }
-
-    @Test
-    fun aCharacterTheMainlandWritesGoesByThatOrderAloneOneItDoesNotByAny() {
-        // 望 in the mainland order; its Taiwan order keeps it no longer, 样 and 杨 by the table's
-        val mainland = mapOf('望'.code to "nzphhsh")
-        val f = StrokeFilter(FakePinyin(mapOf("yang" to yang)), { strokes }, pageSize = 3, mainland = { cp, drawn -> mainland[cp]?.startsWith(drawn) })
-        "yang".forEach { f.apply(Action.Key(it)) }
-        f.apply(Action.Stroke('h'))
-        assertEquals(listOf("样", "杨"), f.apply(Action.Stroke('s')).candidates)
-        assertEquals(listOf("样", "杨"), f.candidates(0, 100).map { it.text })
-        f.apply(Action.Backspace)
-        f.apply(Action.Backspace)
-        f.apply(Action.Stroke('n'))
-        assertEquals(listOf("养", "羊", "🐑", "望"), f.candidates(0, 100).map { it.text })
-        assertEquals(listOf("望"), f.apply(Action.Stroke('z')).candidates)
     }
 
     @Test

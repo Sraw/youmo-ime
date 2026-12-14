@@ -12,8 +12,8 @@ import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import java.util.Locale
 
 /**
- * What 笔画 costs to type: each sample's characters stroke by stroke in [order] (the mainland's, else the table's
- * first), the text before as context, every key timed; and its [words] by 分词, k strokes of each character.
+ * What 笔画 costs to type: each sample's characters stroke by stroke in [order] (its one
+ * order), the text before as context, every key timed; and its [words] by 分词, k strokes of each character.
  */
 class StrokeInputRun(
     private val session: StrokeSession,

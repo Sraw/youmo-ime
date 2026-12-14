@@ -201,16 +201,11 @@ impl<'d> Read<'d> {
         user_latin: &'d UserLatin,
         merged: Option<&'d dyn super::assets::MergedFiles>,
     ) -> Rc<EngineAssets<'d>> {
-        let mainland: &'d dyn crate::stroke::Mainland = match self.char_info {
-            Some(c) => c,
-            None => &(),
-        };
-        let shelf = super::shelf::Shelf::new(self.data, self.index, self.blobs, self.strokes, mainland, self.words);
+        let shelf = super::shelf::Shelf::new(self.data, self.index, self.blobs, self.strokes, self.words);
         let assets = EngineAssets::new(self.data, self.index, self.latin, self.blobs, Box::new(|_| {}))
             .with_english(Lazy::of(self.english))
             .with_strokes(self.strokes)
             .with_char_info(Lazy::of(self.char_info))
-            .with_mainland(mainland)
             .with_models(Lazy::of(self.small), Lazy::of(self.large))
             .with_user_latin(user_latin)
             .with_shelf(Some(shelf))

@@ -58,5 +58,11 @@ fn main() {
         out += &format!("pub const {name}_FORMAT: i32 = {};\n", prop(&format!("{id}.format")));
         out += &format!("pub const {name}_MIN_VERSION: i32 = {};\n", prop(&format!("{id}.minVersion")));
     }
+    let min_format = prop("text.minFormat");
+    assert!(
+        min_format <= prop("text.format"),
+        "text.minFormat {min_format} above text.format: the app would refuse its own pack"
+    );
+    out += &format!("pub const TEXT_MIN_FORMAT: i32 = {min_format};\n");
     std::fs::write(Path::new(&std::env::var("OUT_DIR").unwrap()).join("built.rs"), out).unwrap();
 }

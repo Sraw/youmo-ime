@@ -485,6 +485,18 @@
 - **操作**：点 丨 乛 一 分词 丨 乛 一（键名 s z h split s z h），按空格。
 - **预期**：首选「中国」，空格后框里是「中国」（笔画的词在切到笔画时另起线程建，没建好时先等）。
 
+### TBL-95 [P1] 笔画只认大陆笔顺：台湾的写法打不出这个字
+- **前提**：B0-笔画。空框。
+- **操作**：点 乛 丨 丨 乛 丨，看第一页；重输，点 丨 乛 丨 乛 丨，看候选。再点 丶 乛 丶 丿 丶，看第一页；重输，点 丶 乛 丶 丶 丿，看候选。
+- **预期**：乛丨丨乛丨 第一页有「出」，丨乛丨乛丨（台湾的写法，0.7.2 能打出来）的候选里没有「出」；丶乛丶丿丶 第一页有「必」，丶乛丶丶丿 的候选里没有「必」。每个字只有一种笔顺，和字卡、拼音里的笔画筛选一样。
+- **JVM**：`StrokeInputUatTest.aCharacterIsTypedByTheMainlandsOrderAloneNotTaiwans`（:lib:ime-eval:uatTest，真数据，另有「花」）+ ime-core `StrokeIndexTest.a character is found by its one order alone`、`StrokeSessionTest.what was pinned or picked under an order no longer the table's does not come back`（以前按台湾写法置顶、选过的不回来）；设备上照跑。
+
+### TBL-96 [P1] 通用规范汉字表里手机上要两个编码单元的字也能用笔画打
+- **前提**：B0-笔画。空框。
+- **操作**：点 一 乛 丨 丿 丿 丶 一 丨 乛 一（「𬌗」：牙、合），看第一页，点「𬌗」。
+- **预期**：第一页有「𬌗」，点了框里是「𬌗」（一个字，不是两个乱码）。这 196 个字能单字打、能筛，不进笔画分词的词。
+- **JVM**：`StrokeInputUatTest.aCharacterOfTheTablePastTheBmpIsTyped`（:lib:ime-eval:uatTest，真数据）+ ime-core `StrokesTest.aCharacterPastTheBmpIsKeptAndFoundByItsCodePoint`；设备上照跑。
+
 ### TBL-92 [P1] 笔画打长词：最多十二个字，手动加的词刚加好就能打，打过的词排前面
 - **前提**：B0-笔画。**用户词库** 里手动加一个词「大小天下人文方」（拼音随意）。
 - **操作**：回测试页切到笔画，点 丨 分词 丿 分词 丿 分词 乛 分词 一 分词 丿 分词 丨（键名 s split p split p split z split h split p split s），看第一页；重输。再按「大小天下人文方」每个字的第一笔分词打（一 分词 丨 分词 一 分词 一 分词 丿 分词 丶 分词 丶，键名 h split s split h split h split p split n split n），看第一页。再在分词后连按十二次以上 一 分词，看候选栏上方的笔画。

@@ -36,7 +36,7 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
         val vocabulary = data.vocabulary
         fun ranked(ok: (String) -> Boolean, n: Int) =
             (0 until model.vocabularySize).filter { ok(vocabulary.word(it)) }.sortedByDescending { model.score(it) }.take(n).map(vocabulary::word)
-        fun hasStrokes(c: Char) = strokes.ordersOf(c).isNotEmpty()
+        fun hasStrokes(c: Char) = strokes.ordersOf(c.code).isNotEmpty()
         chars = ranked({ it.length == 1 && hasStrokes(it[0]) }, CHARS)
         words = ranked({ it.length in 2..4 && it.all(::hasStrokes) }, WORDS)
         long = ranked({ it.length in 5..12 && it.all(::hasStrokes) }, WORDS)
@@ -99,7 +99,7 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
     // a character's strokes as typed: its order, all or the first few, now and then a stroke as `*`
     private fun charPattern(): String {
         val c = chars[if (random.nextBoolean()) random.nextInt(minOf(FREQUENT, chars.size)) else random.nextInt(chars.size)]
-        val o = strokes.ordersOf(c[0]).random(random)
+        val o = strokes.ordersOf(c.codePointAt(0)).random(random)
         val p = if (random.nextInt(3) == 0) o.take(1 + random.nextInt(o.length)) else o
         return wild(p)
     }
@@ -110,7 +110,7 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
     private fun wordPattern(): String {
         val w = words.random(random)
         val k = 1 + random.nextInt(3)
-        return w.map { strokes.ordersOf(it).first().take(k) }.joinToString(StrokeKeys.SEPARATOR.toString()).let(::wild)
+        return w.map { strokes.ordersOf(it.code).first().take(k) }.joinToString(StrokeKeys.SEPARATOR.toString()).let(::wild)
     }
 
     private fun type(p: String, screen: Boolean) {
@@ -267,8 +267,8 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
         block(listOf("@spacepicks\toff", "@prediction\toff", "@user\toff"), 50)
         val held = chars.take(FREQUENT).shuffled(random).take(12)
         val coarse = words.take(200).shuffled(random).take(6)
-        block(listOf("@prediction\ton", "@user\ton", "@mainland\toff", "@held\t" + held.joinToString(",", transform = SessionDump::esc), "@coarse\t" + coarse.joinToString(",", transform = SessionDump::esc)), 60)
-        block(listOf("@mainland\ton", "@held\t-", "@coarse\t-", "@block\toff"), 40)
+        block(listOf("@prediction\ton", "@user\ton", "@held\t" + held.joinToString(",", transform = SessionDump::esc), "@coarse\t" + coarse.joinToString(",", transform = SessionDump::esc)), 60)
+        block(listOf("@held\t-", "@coarse\t-", "@block\toff"), 40)
         block(listOf("@block\ton", "@strokes\toff"), 15)
         block(listOf("@strokes\ton", "@page\t7"), 60)
         longAndAdded()
@@ -288,7 +288,7 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
     private fun typedWord(w: String) {
         now()
         val k = 1 + random.nextInt(3)
-        type(w.map { strokes.ordersOf(it).first().take(k) }.joinToString(StrokeKeys.SEPARATOR.toString()), screen = random.nextInt(3) == 0)
+        type(w.map { strokes.ordersOf(it.code).first().take(k) }.joinToString(StrokeKeys.SEPARATOR.toString()), screen = random.nextInt(3) == 0)
         composing()
         end()
         after()
@@ -297,7 +297,7 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
     /** 笔画筛选 over the 笔画 session: strokes drawn on what it shows. */
     fun filter() {
         for ((i, s) in listOf(2 to 40, 0 to 2000, 3 to 33, 1 to 0).withIndex()) {
-            listOf("@wrap\tfilter", "@singles\t${s.first}", "@lookahead\t${s.second}", "@mainland\t${if (i == 2) "off" else "on"}", "@strokes\t${if (i == 3) "off" else "on"}").forEach(::line)
+            listOf("@wrap\tfilter", "@singles\t${s.first}", "@lookahead\t${s.second}", "@strokes\t${if (i == 3) "off" else "on"}").forEach(::line)
             line("@new")
             before = ""
             act("context\t\ts")

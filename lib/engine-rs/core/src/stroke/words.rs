@@ -161,7 +161,8 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
     fn first_strokes(&self) -> Vec<u8> {
         let t = &self.strokes.table;
         let mut first = vec![0u8; CHARS];
-        for e in 0..t.size() {
+        // words are held to their parts a UTF-16 unit each: a character past the BMP is in none
+        for e in (0..t.size()).filter(|&e| self.strokes.code_point(e) <= 0xFFFF) {
             if let Some(k) = Strokes::KEYS.iter().position(|&s| s == t.code_key(e, 0)) {
                 first[t.text_char(e, 0) as usize] |= 1 << k;
             }
@@ -260,7 +261,13 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
             return None;
         }
         let mut seen = HashSet::new();
-        Some(range.map(|e| t.text_char(e, 0)).filter(|&c| seen.insert(c)).collect())
+        Some(
+            range
+                .filter(|&e| self.strokes.code_point(e) <= 0xFFFF)
+                .map(|e| t.text_char(e, 0))
+                .filter(|&c| seen.insert(c))
+                .collect(),
+        )
     }
 
     // the words of [n] characters, the first [c]: by_first sorts by length, then first character
@@ -291,10 +298,9 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
     fn matches_id(&self, id: usize, parts: &[Vec<u16>]) -> bool {
         let v = self.vocabulary;
         v.length(id) == parts.len()
-            && parts
-                .iter()
-                .enumerate()
-                .all(|(i, p)| p.is_empty() || self.strokes.matches(v.char_at(id, i), p, StrokeKeys::WILDCARD, false))
+            && parts.iter().enumerate().all(|(i, p)| {
+                p.is_empty() || self.strokes.matches(v.char_at(id, i) as i32, p, StrokeKeys::WILDCARD, false)
+            })
     }
 
     /// `matches`: whether [word]'s characters start with [parts] in turn, as [find] has it: for the user's words.
@@ -303,7 +309,7 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
             && word
                 .iter()
                 .zip(parts)
-                .all(|(&c, p)| p.is_empty() || self.strokes.matches(c, p, StrokeKeys::WILDCARD, false))
+                .all(|(&c, p)| p.is_empty() || self.strokes.matches(c as i32, p, StrokeKeys::WILDCARD, false))
     }
 }
 

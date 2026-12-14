@@ -8,7 +8,7 @@ import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.data.SourceException
 import java.io.BufferedReader
 
-/** Characters by their strokes typed `h s p n z` (点 is 捺): those starting so, commonest first by [score], unknown ones after by fewest strokes. */
+/** Characters by their strokes typed `h s p n z` (点 is 捺), one order each: those starting so, commonest first by [score], unknown ones after by fewest strokes. */
 class Strokes(internal val table: CodeTable, private val score: (String) -> Float) {
 
     /** Every entry, its character's likeliest first ([find]'s order); shared with [StrokeIndex]. */
@@ -25,22 +25,29 @@ class Strokes(internal val table: CodeTable, private val score: (String) -> Floa
         IntArray(keys.size) { (keys[it] and INDEX_MASK).toInt() }
     }
 
-    // every entry by its character, for 笔画筛选: ~170 000 indexes, ~680 KB, made at the first stroke without making strings
+    // every entry by its character's code point, for 笔画筛选, made at the first stroke without making strings
     private val byChar: IntArray by lazy {
-        val keys = LongArray(table.size) { (table.textChar(it, 0).code.toLong() shl INDEX_BITS) or it.toLong() }
+        val keys = LongArray(table.size) { (codePointOf(it).toLong() shl INDEX_BITS) or it.toLong() }
         keys.sort()
         IntArray(keys.size) { (keys[it] and INDEX_MASK).toInt() }
     }
 
-    private fun charAt(i: Int) = table.textChar(byChar[i], 0)
+    private fun charAt(i: Int) = codePointOf(byChar[i])
 
-    /** Each entry's character as a code point (repeats as the table has them), for 生僻字屏蔽 (RareGrid). */
-    fun codePoints(): Sequence<Int> = (0 until table.size).asSequence().map { e ->
+    /** Entry [e]'s character as a code point: a character past the BMP is two units. */
+    fun codePointOf(e: Int): Int {
         val c = table.textChar(e, 0)
-        if (Character.isHighSurrogate(c)) Character.toCodePoint(c, table.textChar(e, 1)) else c.code
+        if (Character.isHighSurrogate(c) && table.textLength(e) > 1) {
+            val low = table.textChar(e, 1)
+            if (Character.isLowSurrogate(low)) return Character.toCodePoint(c, low)
+        }
+        return c.code
     }
 
-    private fun firstOf(c: Char): Int {
+    /** Each entry's character as a code point, for 生僻字屏蔽 (RareGrid). */
+    fun codePoints(): Sequence<Int> = (0 until table.size).asSequence().map(::codePointOf)
+
+    private fun firstOf(c: Int): Int {
         var lo = 0
         var hi = byChar.size
         while (lo < hi) {
@@ -50,8 +57,8 @@ class Strokes(internal val table: CodeTable, private val score: (String) -> Floa
         return lo
     }
 
-    /** Whether [c] is written in an order starting with [strokes] (either of 望's two); false if unknown or nothing drawn. */
-    fun startsWith(c: Char, strokes: CharSequence): Boolean {
+    /** Whether code point [c] is written in an order starting with [strokes]; false if unknown or nothing drawn. */
+    fun startsWith(c: Int, strokes: CharSequence): Boolean {
         if (strokes.isEmpty()) return false
         var i = firstOf(c)
         while (i < byChar.size && charAt(i) == c) {
@@ -62,7 +69,7 @@ class Strokes(internal val table: CodeTable, private val score: (String) -> Floa
     }
 
     /** As [startsWith], [wildcard] standing for any one stroke; [whole]: an order of just as many strokes. */
-    fun matches(c: Char, pattern: CharSequence, wildcard: Char, whole: Boolean = false): Boolean {
+    fun matches(c: Int, pattern: CharSequence, wildcard: Char, whole: Boolean = false): Boolean {
         if (pattern.isEmpty()) return !whole && firstOf(c).let { it < byChar.size && charAt(it) == c }
         var i = firstOf(c)
         while (i < byChar.size && charAt(i) == c) {
@@ -83,7 +90,7 @@ class Strokes(internal val table: CodeTable, private val score: (String) -> Floa
 
     fun scoreOf(text: String): Float = score(text)
 
-    fun ordersOf(c: Char): List<String> {
+    fun ordersOf(c: Int): List<String> {
         val orders = ArrayList<String>()
         var i = firstOf(c)
         while (i < byChar.size && charAt(i) == c) orders += table.code(byChar[i++])
@@ -121,7 +128,7 @@ class Strokes(internal val table: CodeTable, private val score: (String) -> Floa
         fun shown(strokes: CharSequence) = strokes.map { SHOWN[KEYS.indexOf(it)] }.joinToString("")
 
         /**
-         * A Rime stroke dictionary (rime-stroke's `stroke.dict.yaml`); only BMP characters are kept.
+         * A Rime stroke dictionary's lines (`字<TAB>strokes` after `...`), every order a line gives.
          *
          * @throws SourceException on a malformed line
          */
@@ -141,14 +148,44 @@ class Strokes(internal val table: CodeTable, private val score: (String) -> Floa
                         if (fields[0].isEmpty() || strokes.isEmpty() || strokes.any { it !in KEYS }) {
                             throw SourceException(source, number, "expected \"字<TAB>strokes\": $line")
                         }
-                        // past the BMP a phone's fonts show next to none of them
-                        if (fields[0].length == 1) {
+                        if (fields[0].codePointCount(0, fields[0].length) == 1) {
                             builder.entry(strokes, fields[0])
                             longest = maxOf(longest, strokes.length)
                         }
                     }
                 }
             }
+            return builder.header("键码", KEYS).header("码长", longest.toString())
+        }
+
+        /**
+         * One order a character: `lexicon/stroke-order.tsv`'s (`字<TAB>shapes`, [StrokeShape] codes) and
+         * `lexicon/stroke-kinds.tsv`'s (`字<TAB>strokes`, [KEYS] letters) for every other character.
+         *
+         * @throws SourceException on a malformed line or a character twice
+         */
+        fun readOrders(orders: BufferedReader, ordersSource: String, kinds: BufferedReader, kindsSource: String): CodeTable.Builder {
+            val builder = CodeTable.Builder()
+            val seen = HashSet<String>()
+            var longest = 0
+            fun take(text: BufferedReader, source: String, keys: (String) -> String?) {
+                text.lineSequence().forEachIndexed { n, line ->
+                    if (line.isBlank() || line.startsWith('#')) return@forEachIndexed
+                    val f = line.trimEnd('\r').split('\t')
+                    val c = f[0]
+                    val order = f.getOrNull(1)?.let(keys)
+                    if (c.codePointCount(0, c.length) != 1 || order.isNullOrEmpty()) {
+                        throw SourceException(source, n + 1, "expected \"字<TAB>strokes\": $line")
+                    }
+                    if (!seen.add(c)) throw SourceException(source, n + 1, "$c twice")
+                    builder.entry(order, c)
+                    longest = maxOf(longest, order.length)
+                }
+            }
+            take(orders, ordersSource) { shapes ->
+                shapes.split(' ').filter { it.isNotEmpty() }.map { StrokeShape.of(it) ?: return@take null }.let(StrokeShape::keys)
+            }
+            take(kinds, kindsSource) { it.takeIf { k -> k.all { c -> c in KEYS } } }
             return builder.header("键码", KEYS).header("码长", longest.toString())
         }
     }

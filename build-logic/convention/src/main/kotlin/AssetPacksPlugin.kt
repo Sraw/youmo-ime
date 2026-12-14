@@ -326,6 +326,9 @@ class AssetPacksPlugin : Plugin<Project> {
                 fields.put("${field}_FORMAT", BuildConfigField("int", prop("$id.format").toString(), "the $id pack's data format this build reads"))
                 fields.put("${field}_MIN_VERSION", BuildConfigField("int", minVersion.toString(), "the oldest $id pack this build takes"))
             }
+            val textMinFormat = prop("text.minFormat")
+            if (textMinFormat > prop("text.format")) throw GradleException("text.minFormat $textMinFormat above text.format: the app would refuse its own pack")
+            fields.put("PACK_TEXT_MIN_FORMAT", BuildConfigField("int", textMinFormat.toString(), "the oldest text pack format this build reads"))
             if (variant.buildType !in TEST_KEY_BUILDS && release.isEmpty()) {
                 // a release that trusted no key would take no pack, and one that trusted the test key anyone's
                 val check = target.tasks.register("checkPackKeys${variant.name.replaceFirstChar(Char::uppercase)}") {

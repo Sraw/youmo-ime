@@ -425,3 +425,24 @@ fn a_rename_that_fails_on_a_name_taken_meanwhile_leaves_what_took_it() {
     assert_eq!(std::fs::read(again.dir(PackKind::Text).unwrap().join("engine/pinyin.data")).unwrap(), PINYIN);
     let _ = std::fs::remove_dir_all(&root);
 }
+
+// a raised text format: this build still takes the older packs, while a build of the older format alone (up to 0.7.2)
+// refuses the newer one as needing a newer app, not reading characters past the BMP it cannot index
+#[test]
+fn the_older_text_format_is_still_taken_and_a_build_of_it_alone_refuses_the_newer() {
+    const { assert!(built::TEXT_MIN_FORMAT < built::TEXT_FORMAT) };
+    let root = scratch("shelf-formats");
+    let (s, ..) = shelf(&root);
+    let older = signed_pack(test_seed(), &manifest_json("text", 2, built::TEXT_MIN_FORMAT, FILES), FILES);
+    assert!(matches!(import(&s, &older), ImportResult::Imported { .. }));
+    let newer = signed_pack(test_seed(), &manifest_json("text", 3, built::TEXT_FORMAT, FILES), FILES);
+    assert!(matches!(import(&s, &newer), ImportResult::Imported { .. }));
+    let below = signed_pack(test_seed(), &manifest_json("text", 2, built::TEXT_MIN_FORMAT - 1, FILES), FILES);
+    assert!(matches!(import(&s, &below), ImportResult::Refused(Refusal::Incompatible(_))));
+
+    let old_build = crate::manifest::Requirement::of(PackKind::Text, built::TEXT_MIN_FORMAT, 1);
+    let m = Manifest::parse(&manifest_json("text", 3, built::TEXT_FORMAT, FILES)).unwrap();
+    assert!(old_build.needs_newer_app(&m));
+    let m = Manifest::parse(&manifest_json("text", 2, built::TEXT_MIN_FORMAT, FILES)).unwrap();
+    assert!(!old_build.needs_newer_app(&m) && !old_build.needs_update(&m));
+}

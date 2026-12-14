@@ -12,21 +12,20 @@
 //! - `lookup`: strokes typed after pinyin's 笔画查字 key: its characters as `C` lines, then `N`.
 //! - `filter`: strokes drawn, a tab and another input method's candidates (space-separated), which 笔画筛选
 //!   keeps: `C` lines, then `N`; `@look-ahead <n>` and `@singles <n>` as its settings have them.
-//! - `index`: a pattern's characters (`C<TAB>i<TAB>text<TAB>score bits<TAB>held back 0/1`) and those of just its
+//! - `index`: a pattern's characters (`C<TAB>i<TAB>text<TAB>score bits`) and those of just its
 //!   strokes (`W<TAB>i<TAB>text`, `@whole <n>` of them); a pattern with `'`, its words (`F<TAB>i<TAB>text`, the walk
 //!   looking at `@most <n>`).
 //!
-//! `@limit <n>` caps the `C` and `F` lines an input writes (20 unless set); `@mainland off` drops the mainland's
-//! stroke orders (`on` as `charinfo.data` has them); `@keys screen` types a session's pattern by its screen keys
-//! (`letters`: as written), which must come to the same.
+//! `@limit <n>` caps the `C` and `F` lines an input writes (20 unless set); `@keys screen` types a session's
+//! pattern by its screen keys (`letters`: as written), which must come to the same.
 
 use super::filter::{LOOK_AHEAD, SINGLES};
 use super::words::MAX_LOOKED;
 use super::{
-    CandidateSource, Mainland, NoUser, StrokeFilter, StrokeFinder, StrokeIndex, StrokeKeys, StrokeWords, Strokes,
-    lookup_found, utf16,
+    CandidateSource, NoUser, StrokeFilter, StrokeFinder, StrokeIndex, StrokeKeys, StrokeWords, Strokes, lookup_found,
+    utf16,
 };
-use crate::data::{CharInfo, PinyinData, WordIndex};
+use crate::data::{PinyinData, WordIndex};
 use crate::lattice::{ModelScores, TextWords};
 use std::fmt::Write;
 
@@ -36,7 +35,6 @@ pub struct StrokeParts<'p, 'a> {
     pub index: &'p WordIndex<'p, 'a>,
     pub strokes: &'p Strokes<'a>,
     pub words: &'p StrokeWords<'p, 'a>,
-    pub char_info: Option<&'p CharInfo<'a>>,
 }
 
 pub use super::strokes::char_score;
@@ -52,12 +50,10 @@ enum Mode {
 /// A script run a line at a time, so a caller can time each.
 pub struct StrokeDump<'p, 'a> {
     parts: &'p StrokeParts<'p, 'a>,
-    with_mainland: StrokeIndex<'p, 'a>,
-    without: StrokeIndex<'p, 'a>,
+    index: StrokeIndex<'p, 'a>,
     mode: Mode,
     before: Vec<u16>,
     limit: usize,
-    mainland: bool,
     look_ahead: usize,
     singles: usize,
     whole: usize,
@@ -66,33 +62,16 @@ pub struct StrokeDump<'p, 'a> {
 
 impl<'p, 'a> StrokeDump<'p, 'a> {
     pub fn new(parts: &'p StrokeParts<'p, 'a>) -> Self {
-        let orders: &'p dyn Mainland = match parts.char_info {
-            Some(c) => c,
-            None => &(),
-        };
         StrokeDump {
             parts,
-            with_mainland: StrokeIndex::new(parts.strokes, orders),
-            without: StrokeIndex::new(parts.strokes, &()),
+            index: StrokeIndex::new(parts.strokes),
             mode: Mode::Session,
             before: Vec::new(),
             limit: 20,
-            mainland: true,
             look_ahead: LOOK_AHEAD,
             singles: SINGLES,
             whole: 3,
             most: MAX_LOOKED,
-        }
-    }
-
-    fn index(&self) -> &StrokeIndex<'p, 'a> {
-        if self.mainland { &self.with_mainland } else { &self.without }
-    }
-
-    fn orders(&self) -> &'p dyn Mainland {
-        match self.parts.char_info {
-            Some(c) if self.mainland => c,
-            _ => &(),
         }
     }
 
@@ -135,7 +114,6 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
             }
             "before" => self.before = if arg == "-" { Vec::new() } else { utf16(arg) },
             "limit" => self.limit = number()?,
-            "mainland" => self.mainland = arg == "on",
             "keys" => {}
             "look-ahead" => self.look_ahead = number()?,
             "singles" => self.singles = number()?,
@@ -156,7 +134,7 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
             })
             .collect();
         let text_words = TextWords::new(&self.parts.data.model, self.parts.index, ModelScores(&self.parts.data.model));
-        let finder = StrokeFinder::new(self.index(), self.parts.words, &text_words, &NoUser);
+        let finder = StrokeFinder::new(&self.index, self.parts.words, &text_words, &NoUser);
         let found = finder.found(&typed, &self.before);
         write_list(out, found.iter().map(|f| f.text.as_slice()), self.limit);
     }
@@ -164,7 +142,7 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
     fn filter(&self, line: &str, out: &mut String) -> Result<(), String> {
         let (drawn, list) = line.split_once('\t').ok_or_else(|| format!("no candidates: {line}"))?;
         let mut source = Listed(list.split(' ').filter(|t| !t.is_empty()).map(utf16).collect());
-        let mut filter = StrokeFilter::new(Some(self.parts.strokes), self.orders(), self.look_ahead, self.singles);
+        let mut filter = StrokeFilter::new(Some(self.parts.strokes), self.look_ahead, self.singles);
         utf16(drawn).into_iter().for_each(|c| filter.stroke(c));
         let mut shown = Vec::new();
         while let Some((_, text)) = filter.kept_at(&mut source, shown.len()) {
@@ -183,11 +161,10 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
             }
             return;
         }
-        let index = self.index();
+        let index = &self.index;
         for (i, c) in index.chars(&p).take(self.limit).enumerate() {
             let bits = self.parts.strokes.score_of(&c).to_bits();
-            let held = index.held_back(&c, &p) as u8;
-            let _ = writeln!(out, "C\t{i}\t{}\t{bits:08x}\t{held}", String::from_utf16_lossy(&c));
+            let _ = writeln!(out, "C\t{i}\t{}\t{bits:08x}", String::from_utf16_lossy(&c));
         }
         for (i, c) in index.whole(&p, self.whole).iter().enumerate() {
             let _ = writeln!(out, "W\t{i}\t{}", String::from_utf16_lossy(c));

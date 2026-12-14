@@ -7,21 +7,17 @@ package org.fcitx.fcitx5.android.eval
 import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.phrase.CharInfo
-import org.fcitx.fcitx5.android.engine.phrase.CharInfoBuilder
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
-import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
 import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
-import java.util.Locale
 import kotlin.random.Random
 
 /**
- * The Rust engine's golden files for 笔画 (lib/engine-rs/parity/stroke): a small made-up `pinyin.data`,
- * `stroke.data` and `charinfo.data`, and the Kotlin engine's lists over them ([StrokeDump]), which `cargo test`
+ * The Rust engine's golden files for 笔画 (lib/engine-rs/parity/stroke): a small made-up `pinyin.data` and
+ * `stroke.data`, and the Kotlin engine's lists over them ([StrokeDump]), which `cargo test`
  * holds the Rust port to. This test holds the Kotlin engine to them. `-Pparity.record=true` writes them anew.
  * contract: lib/engine-rs/parity/stroke, read by lib/engine-rs/core/tests/stroke_parity.rs; mutation cannot see it.
  */
@@ -36,7 +32,6 @@ class StrokeParityTest {
         // the made-up data as its generator and the builders make it now: either changed and not recorded fails here
         val made = Made(Random(SEED))
         golden.checkBytes(STROKES, File(dir, STROKES).readBytes(), made.strokes())
-        golden.checkBytes(CHAR_INFO, File(dir, CHAR_INFO).readBytes(), made.charInfo())
         golden.checkBytes(PINYIN, File(dir, PINYIN).readBytes(), made.data())
         val scripts = scriptsOf(made)
         for (name in DUMPS) {
@@ -52,14 +47,12 @@ class StrokeParityTest {
     private fun dump(dir: File) = StrokeDump(
         PinyinData.load(ByteBuffer.wrap(File(dir, PINYIN).readBytes())),
         CodeTable.load(ByteBuffer.wrap(File(dir, STROKES).readBytes())),
-        CharInfo.load(ByteBuffer.wrap(File(dir, CHAR_INFO).readBytes())),
     )
 
     private fun record(dir: File) {
         val made = Made(Random(SEED))
         dir.mkdirs()
         File(dir, STROKES).writeBytes(made.strokes())
-        File(dir, CHAR_INFO).writeBytes(made.charInfo())
         File(dir, PINYIN).writeBytes(made.data())
         val scripts = scriptsOf(made)
         for (name in DUMPS) File(dir, name).bufferedWriter().use { dump(dir).run(scripts.getValue(name).asSequence(), it) }
@@ -69,13 +62,14 @@ class StrokeParityTest {
     private fun scriptsOf(made: Made) = mapOf(SESSION to made.session(), WORDS to made.words(), LOOKUP to made.lookup(), FILTER to made.filter(), INDEX to made.index())
 
     /**
-     * Characters by made-up strokes, most starting with 横 so one stroke finds more than the index sorts; some with a
-     * second order, some with a mainland order of their own (held back) or none; scores in steps, so ties are many.
+     * Characters by made-up strokes, most starting with 横 so one stroke finds more than the index sorts, some past the
+     * BMP; a few of the BMP ones two orders, as an older text pack (format 1) has; scores in steps, so ties are many.
      */
     private class Made(private val random: Random) {
         private val chars = List(CHARS) { Character.toString(0x4e00 + it) }
+        // in no word: words are held to their parts a UTF-16 unit each
+        private val wide = List(WIDE) { Character.toString(0x2b740 + it * 7) }
         private val orders = LinkedHashMap<String, List<String>>()
-        private val mainland = HashMap<String, String>()
         private val modelled = ArrayList<String>()
         private val words = ArrayList<String>()
 
@@ -84,15 +78,7 @@ class StrokeParityTest {
                 val first = order()
                 orders[c] = if (random.nextInt(4) == 0) listOf(first, other(first)) else listOf(first)
             }
-            for ((c, o) in orders) {
-                // the rest none: the table's order only
-                val r = random.nextInt(20)
-                when {
-                    r <= 10 -> mainland[c] = o[0]
-                    r <= 13 -> mainland[c] = o.last()
-                    r <= 16 -> mainland[c] = other(o[0])
-                }
-            }
+            for (c in wide) orders[c] = listOf(order())
         }
 
         // short ones too: a character of just the strokes typed is lifted
@@ -116,20 +102,11 @@ class StrokeParityTest {
             return Strokes.read(text.toString().reader().buffered(), "made").build().toByteArray()
         }
 
-        fun charInfo(): ByteArray {
-            val b = CharInfoBuilder().radicals(sequenceOf("1; 2F00; 4E00"), "radicals")
-            b.unihan(chars.asSequence().map { "U+%X\tkRSUnicode\t1.0".format(Locale.ROOT, it.codePointAt(0)) }, "unihan")
-            // a stroke's shape any of its kind's, so every shape is read
-            val shapes = StrokeShape.entries.filter { it.code.isNotEmpty() }.groupBy { it.kind }
-            val lines = mainland.entries.sortedBy { it.key }.map { (c, keys) -> "$c\t" + keys.map { k -> shapes.getValue(Strokes.KEYS.indexOf(k) + 1).random(random).code }.joinToString(" ") }
-            return b.orders(lines.asSequence(), "orders").build().toByteArray()
-        }
-
         fun data(): ByteArray {
             val b = PinyinDataBuilder().unigram("<unk>", -8f, 0f)
             val syllables = listOf("a", "ba", "de", "hao", "ni", "shi", "wo", "zhong")
             fun reading(n: Int) = IntArray(n) { Syllables.id(syllables.random(random)) }
-            for (c in chars) {
+            for (c in chars + wide) {
                 // some only in the dictionary: no score, so after every scored one
                 if (random.nextInt(12) != 0) b.unigram(c, -(1 + random.nextInt(40) * 0.125f), -(random.nextInt(8) * 0.125f)).also { modelled += c }
                 b.entry(c, reading(1))
@@ -153,8 +130,7 @@ class StrokeParityTest {
             return b.build().toByteArray()
         }
 
-        // a character's strokes as a user types them: the mainland's order, else the table's
-        private fun typed(c: String) = mainland[c] ?: orders[c]?.first()
+        private fun typed(c: String) = orders[c]?.first()
 
         private fun prefixes(o: String) = (1..o.length).map { o.substring(0, it) }
 
@@ -166,7 +142,7 @@ class StrokeParityTest {
         fun session(): List<String> {
             val out = ArrayList<String>()
             for ((i, before) in contexts().withIndex()) {
-                out += listOf("@before $before", "@keys ${if (i % 2 == 0) "letters" else "screen"}", "@mainland ${if (i == 3) "off" else "on"}", "@limit ${if (i == 1) 3 else 12}")
+                out += listOf("@before $before", "@keys ${if (i % 2 == 0) "letters" else "screen"}", "@limit ${if (i == 1) 3 else 12}")
                 repeat(12) { typed(orders.keys.random(random))?.let { out += prefixes(it) } }
                 repeat(12) { out += wild(typed(orders.keys.random(random))!!, 1 + random.nextInt(5)) }
                 out += listOf("h", "hh", "s", "z", "h*", "h**", "h***", "h****", "hz*")
@@ -178,7 +154,7 @@ class StrokeParityTest {
         fun words(): List<String> {
             val out = ArrayList<String>()
             for ((i, before) in contexts().withIndex()) {
-                out += listOf("@before $before", "@keys ${if (i % 2 == 0) "screen" else "letters"}", "@mainland ${if (i == 2) "off" else "on"}", "@limit ${if (i == 4) 4 else 10}")
+                out += listOf("@before $before", "@keys ${if (i % 2 == 0) "screen" else "letters"}", "@limit ${if (i == 4) 4 else 10}")
                 repeat(10) {
                     val w = words.random(random).take(4)
                     val k = 1 + random.nextInt(3)
@@ -202,11 +178,18 @@ class StrokeParityTest {
         fun filter(): List<String> {
             val out = mutableListOf("@mode filter")
             val others = listOf("，", "。", "😀", "★", "ok", "Hi", "2", "〇", "丂丂", "龠")
-            fun list(n: Int) = List(n) { if (random.nextInt(5) == 0) others.random(random) else if (random.nextBoolean()) chars.random(random) else words.random(random) }.joinToString(" ")
+            fun list(n: Int) = List(n) {
+                when {
+                    random.nextInt(5) == 0 -> others.random(random)
+                    random.nextInt(8) == 0 -> wide.random(random)
+                    random.nextBoolean() -> chars.random(random)
+                    else -> words.random(random)
+                }
+            }.joinToString(" ")
             for ((i, lookAhead) in listOf(2000, 2000, 40, 33, 32, 1, 0).withIndex()) {
-                out += listOf("@look-ahead $lookAhead", "@singles ${listOf(2, 0, 1, 5, 3, 2, 2)[i]}", "@mainland ${if (i == 1) "off" else "on"}", "@limit ${if (i == 4) 3 else 12}")
+                out += listOf("@look-ahead $lookAhead", "@singles ${listOf(2, 0, 1, 5, 3, 2, 2)[i]}", "@limit ${if (i == 4) 3 else 12}")
                 repeat(90) {
-                    val drawn = typed(chars.random(random))?.take(1 + random.nextInt(4)) ?: "h"
+                    val drawn = typed((if (random.nextInt(8) == 0) wide else chars).random(random))?.take(1 + random.nextInt(4)) ?: "h"
                     out += "$drawn\t${list(5 + random.nextInt(120))}"
                 }
             }
@@ -215,8 +198,8 @@ class StrokeParityTest {
 
         fun index(): List<String> {
             val out = mutableListOf("@mode index", "@limit 10")
-            for ((i, whole) in listOf(3, 1, 5).withIndex()) {
-                out += listOf("@whole $whole", "@mainland ${if (i == 1) "off" else "on"}")
+            for (whole in listOf(3, 1, 5)) {
+                out += "@whole $whole"
                 repeat(25) { typed(orders.keys.random(random))?.let { o -> out += o.take(1 + random.nextInt(o.length)) } }
                 repeat(15) { out += wild(typed(orders.keys.random(random))!!, random.nextInt(6)) }
                 out += listOf("h", "*h", "**", "****z", "hx", "hhh")
@@ -235,6 +218,7 @@ class StrokeParityTest {
         const val CHARS = 4400
         const val FREQUENT = 400
         const val NO_STROKES = 200
+        const val WIDE = 60
         const val DOUBLED = 5
         const val WORD_COUNT = 3000
         const val BIGRAMS = 3000
@@ -242,7 +226,6 @@ class StrokeParityTest {
 
         const val PINYIN = "pinyin.data"
         const val STROKES = "stroke.data"
-        const val CHAR_INFO = "charinfo.data"
 
         const val SESSION = "session.tsv"
         const val WORDS = "words.tsv"

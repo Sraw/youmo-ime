@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.eval
 
-import org.fcitx.fcitx5.android.engine.phrase.CharInfo
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Session
 import org.fcitx.fcitx5.android.engine.stroke.StrokeFilter
@@ -16,11 +15,9 @@ class StrokeRun(
     session: Session,
     private val strokes: Strokes,
     private val lookAhead: Int = StrokeFilter.LOOK_AHEAD,
-    // the mainland's stroke orders, as the app filters by them and draws them (SessionFactory.make): none, the table's alone
-    private val charInfo: CharInfo = CharInfo.EMPTY,
 ) {
 
-    private val filter = StrokeFilter(session, { strokes }, lookAhead = lookAhead) { cp, drawn -> charInfo.orderStartsWith(cp, drawn) }
+    private val filter = StrokeFilter(session, { strokes }, lookAhead = lookAhead)
 
     /** A sample's: microseconds of each stroke and the look-ahead; the strokes after which it was first (-1 never). */
     data class Outcome(val strokeMicros: List<Long>, val scanMicros: Long, val firstAfter: Int)
@@ -49,7 +46,7 @@ class StrokeRun(
 
     fun type(sample: Sample): Outcome? {
         val c = sample.expected.firstOrNull() ?: return null
-        val order = charInfo.orderKeys(c.code) ?: strokes.ordersOf(c).firstOrNull() ?: return null
+        val order = strokes.ordersOf(c.code).firstOrNull() ?: return null
         filter.apply(Action.Reset)
         sample.input.forEach { filter.apply(Action.Key(it)) }
         var firstAfter = if (filter.candidates(0, 1).firstOrNull()?.text?.firstOrNull() == c) 0 else -1

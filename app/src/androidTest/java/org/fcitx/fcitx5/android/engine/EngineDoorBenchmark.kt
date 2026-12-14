@@ -163,8 +163,8 @@ class EngineDoorBenchmark {
     }
 
     // two characters an input, each by its first strokes, 分词 between: as 笔画 is typed
-    private fun strokes(text: String): List<String> = text.filter { strokeOrders.ordersOf(it).isNotEmpty() }.chunked(2).map { word ->
-        word.map { strokeOrders.ordersOf(it).first().take(STROKES_A_CHAR) }.joinToString("${StrokeKeys.SPLIT}")
+    private fun strokes(text: String): List<String> = text.filter { strokeOrders.ordersOf(it.code).isNotEmpty() }.chunked(2).map { word ->
+        word.map { strokeOrders.ordersOf(it.code).first().take(STROKES_A_CHAR) }.joinToString("${StrokeKeys.SPLIT}")
     }
 
     private fun code(c: Char): Int = when (keys) {

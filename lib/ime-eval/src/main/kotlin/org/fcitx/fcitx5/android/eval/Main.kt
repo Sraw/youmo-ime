@@ -41,7 +41,6 @@ import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.PinyinSession
 import org.fcitx.fcitx5.android.engine.stroke.StrokeFilter
 import org.fcitx.fcitx5.android.engine.stroke.StrokeIndex
-import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.engine.stroke.StrokeSession
 import org.fcitx.fcitx5.android.engine.stroke.StrokeWords
 import org.fcitx.fcitx5.android.engine.stroke.Strokes
@@ -380,16 +379,16 @@ internal val COMMANDS = listOf(
         learnUx(dataPath, File(scriptPath), args.options, out)
     },
     Command(
-        "strokes", "<pinyin.data> <stroke.data> <set.tsv> [--charinfo <charinfo.data>] [--scheme <scheme>] [--look-ahead <n>] [--first-char] [--tier low|medium|high --models <dir>]",
-        3..3, "charinfo", "scheme", "look-ahead", "first-char", "tier", "models",
+        "strokes", "<pinyin.data> <stroke.data> <set.tsv> [--scheme <scheme>] [--look-ahead <n>] [--first-char] [--tier low|medium|high --models <dir>]",
+        3..3, "scheme", "look-ahead", "first-char", "tier", "models",
     ) { args, out, _ ->
         val (dataPath, strokePath, setPath) = args.operands
         val lookAhead = args.options["look-ahead"]?.let { it.toIntOrNull()?.takeIf { n -> n > 0 } ?: return@Command null } ?: StrokeFilter.LOOK_AHEAD
         strokes(dataPath, strokePath, setPath, lookAhead, args.options, out)
     },
     Command(
-        "stroke-input", "<pinyin.data> <stroke.data> <set.tsv> [--charinfo <charinfo.data>] [--split] [--limit <n>]",
-        3..3, "charinfo", "split", "limit",
+        "stroke-input", "<pinyin.data> <stroke.data> <set.tsv> [--split] [--limit <n>]",
+        3..3, "split", "limit",
     ) { args, out, _ ->
         val (dataPath, strokePath, setPath) = args.operands
         val limit = args.options["limit"]?.let { it.toIntOrNull()?.takeIf { n -> n > 0 } ?: return@Command null } ?: Int.MAX_VALUE
@@ -438,27 +437,25 @@ internal val COMMANDS = listOf(
         File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { HandwritingSessionDump.run(loadData(dataPath), it, w) } }
         0
     },
-    Command("stroke-dump", "<pinyin.data> <stroke.data> <inputs.txt> <out.tsv> [--charinfo <charinfo.data>]", 4..4, "charinfo") { args, out, _ ->
+    Command("stroke-dump", "<pinyin.data> <stroke.data> <inputs.txt> <out.tsv>", 4..4) { args, out, _ ->
         val (dataPath, strokePath, inputsPath) = args.operands
         val outPath = args.operands[3]
-        val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }
-        val dump = StrokeDump(loadData(dataPath), CodeTable.load(mapFile(strokePath), verify = false), charInfo)
+        val dump = StrokeDump(loadData(dataPath), CodeTable.load(mapFile(strokePath), verify = false))
         val from = System.nanoTime()
         File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { dump.run(it, w) } }
         out.appendLine("script in %.0f ms".format(Locale.ROOT, (System.nanoTime() - from) / 1e6))
         0
     },
-    Command("stroke-session-dump", "<pinyin.data> <stroke.data> <script.txt> <out.tsv> [--charinfo <charinfo.data>] [--make <seed>]", 4..4, "charinfo", "make") { args, out, _ ->
+    Command("stroke-session-dump", "<pinyin.data> <stroke.data> <script.txt> <out.tsv> [--make <seed>]", 4..4, "make") { args, out, _ ->
         val (dataPath, strokePath, scriptPath) = args.operands
         val outPath = args.operands[3]
-        val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }
         val data = loadData(dataPath)
         val table = CodeTable.load(mapFile(strokePath), verify = false)
         // a script made by typing into a dump of its own, then run from scratch as any other
         args.options["make"]?.let { seed ->
-            File(scriptPath).writeText(StrokeSessionScript.all(StrokeSessionDump(data, table, charInfo), data, seed.toInt()).joinToString("\n", postfix = "\n"))
+            File(scriptPath).writeText(StrokeSessionScript.all(StrokeSessionDump(data, table), data, seed.toInt()).joinToString("\n", postfix = "\n"))
         }
-        val dump = StrokeSessionDump(data, table, charInfo)
+        val dump = StrokeSessionDump(data, table)
         val from = System.nanoTime()
         File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { dump.run(it, w) } }
         out.appendLine("script in %.0f ms".format(Locale.ROOT, (System.nanoTime() - from) / 1e6))
@@ -939,9 +936,7 @@ private fun strokes(dataPath: String, strokePath: String, setPath: String, lookA
     val session = PinyinSession(data, segmenter, prediction = false, reranker = Models(o).picker(segmenter is T9Segmenter)?.invoke())
     val set = readSet(setPath)
     val samples = if ("first-char" in o) firstChars(set, o["scheme"]) else set
-    // the mainland's orders as the app has them (StrokeFilter); without, rime-stroke's alone
-    val charInfo = o["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) } ?: CharInfo.EMPTY
-    StrokeRun(session, strokes, lookAhead, charInfo).run(samples).rows().forEach(out::appendLine)
+    StrokeRun(session, strokes, lookAhead).run(samples).rows().forEach(out::appendLine)
     return 0
 }
 
@@ -949,11 +944,10 @@ private fun strokes(dataPath: String, strokePath: String, setPath: String, lookA
 private fun strokeInput(dataPath: String, strokePath: String, setPath: String, limit: Int, o: Map<String, String>, out: Appendable): Int {
     val data = loadData(dataPath)
     val strokes = Strokes(CodeTable.load(mapFile(strokePath))) { c -> data.wordIndex.find(c).let { if (it < 0) Float.NEGATIVE_INFINITY else data.model.score(it) } }
-    val charInfo = o["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) } ?: CharInfo.EMPTY
-    val index = StrokeIndex(strokes) { c, pattern, whole -> charInfo.orderMatches(c, pattern, StrokeKeys.WILDCARD, whole) }
+    val index = StrokeIndex(strokes)
     val words = StrokeWords.of(strokes, data)
     val session = StrokeSession(index, words, TableLanguage(TextWords(data.model, data.wordIndex)), StrokeSession.Options(offerWords = false))
-    val order = { c: Char -> charInfo.orderKeys(c.code) ?: strokes.ordersOf(c).firstOrNull() }
+    val order = { c: Char -> strokes.ordersOf(c.code).firstOrNull() }
     val split = { text: String -> if ("split" in o) dictionaryWords(text) { data.wordIndex.find(it) >= 0 } else emptyList() }
     val run = StrokeInputRun(session, order, split)
     // made by the warm-up in the app, before the first key: timed alone, then out of every key's

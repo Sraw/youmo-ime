@@ -185,9 +185,9 @@ class HandwritingEngineUatTest {
         // the count the order's: Unihan's 范 9 and 骨 10 are Taiwan's (a 4-stroke 艹; 骨's 冖)
         assertEquals("一丨丨丶丶㇀㇆乚" to 8, card("范", "口").let { it.orderShown() to it.strokes })
         assertEquals("丨㇕㇕丶㇖丨㇆一一" to 9, card("骨", "口").let { it.orderShown() to it.strokes })
-        // 皙 with 白's 丿, as corrected in lexicon/stroke-order.tsv (cnchar's left it out); for 國, which it has not, the stroke table's of Unihan's count, 11
+        // 皙 with 白's 丿, as corrected in lexicon/stroke-order.tsv (cnchar's left it out); for 國, which it has not, the stroke table's one order, 或 as the mainland writes it
         assertEquals("一丨丿丶丿丿一丨丿丨㇕一一" to 13, card("皙", "口").let { it.orderShown() to it.strokes })
-        assertEquals("丨乛一丨乛一一乛丶丿一", card("國", "口").orderShown())
+        assertEquals("丨乛一丨乛一一乛丿丶一", card("國", "口").orderShown())
     }
 
     // the turning strokes each their own shape (GB13000.1 折笔规范), not one 折, told apart by the part they are in

@@ -750,6 +750,12 @@
 - **预期**：没打字时划了什么都不发生，框里没有字（划的一道当成普通的按键处理，不会打出私用区的字）。打 hao 第一页没有「灏」；划一点后「好」「号」不见了，「灏」在第一页。按一次 ⌫ 编码行回到 `hao`，候选和划之前一样；再按一次是 `ha`。最后划一点后点「，」：框里是筛完的首选加「，」（比如「灏，」，不是「好，」），编码行空。woxiangqushanghai 划一横后首选是一横起笔的单字（如「握」，只读了 wo）；点「，」后编码行是这个字加剩下的拼音（`握xiang qu shang hai`），候选是剩下的，框里没有多出「，」。
 - **JVM**：`StrokeFilterUatTest.haoThenADotThenBackspace`（uatTest，真数据，含点「，」，只读了一部分的首选选定、剩下的留着）、`StrokeFilterTest`（ime-core：会话不读的键先上屏筛完的首选）；没打字时划一道键盘发不发码见 KB-42；设备上不跑。
 
+### PY-342 [P1] 笔画筛选和笔画输入用同一种笔顺
+- **前提**：B0，另外笔画筛选。
+- **操作**：打 chu，划一折（向右再向下拐），看第一页；按 ⌫ 删掉这一笔，划一竖，看候选。打 he 划 一 乛 丨 丿（横、折、竖、撇），看候选。
+- **预期**：划折后第一页有「出」（大陆笔顺第一笔是竖折）；划竖后候选里没有「出」（竖起笔是台湾的写法）。he 划四笔后候选里有「𬌗」。笔画筛选留下的字，就是笔画输入打同样几笔列出的字；每个字一种笔顺，和字卡上的一样。
+- **JVM**：`StrokeFilterUatTest.theFilterKeepsByTheOrderStrokeInputTypes`（uatTest，真数据：出 两种起笔；文字包的笔画表每个字只有一种笔顺，字卡有笔顺的 7,800 多个字和它一样）、`theFilterKeepsWhatStrokeInputListsAtEveryPrefixOfThe8105`（8,105 个字的每个前缀和每个岔开的一笔：筛选留不留和笔画输入列不列一致）、`aCharacterPastTheBmpIsKeptByItsStrokes` + ime-core `StrokeFilterTest.aCharacterPastTheBmpIsKeptByItsStrokesAsAnyOther`、core `stroke/filter` 的 `a_character_past_the_bmp_is_filtered_by_its_code_point`；设备上不跑。
+
 ### PY-135 [P1] 画一笔后，首选后面跟两个单字
 - **前提**：B0，另外笔画筛选；**通用输入** 的 **首页至少几个单字** 是 2（默认）。
 - **操作**：打 keyi，划一横，看前几个候选；点第二个候选；再把 **首页至少几个单字** 改成「关」，打 keyi，划一横，看前几个候选。

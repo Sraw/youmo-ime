@@ -223,7 +223,6 @@ pub struct EngineAssets<'d> {
     // 笔画's order warmed only once its input method was in a field, as Kotlin's `wantStrokes`
     strokes_wanted: Cell<bool>,
     char_info: Rc<Lazy<'d, CharInfo<'d>>>,
-    mainland: &'d dyn crate::stroke::Mainland,
     shelf: Option<super::shelf::Shelf<'d>>,
     emoji: OnceCell<EmojiData>,
     chaizi: OnceCell<Chaizi>,
@@ -264,7 +263,6 @@ impl<'d> EngineAssets<'d> {
             strokes: None,
             strokes_wanted: Cell::new(false),
             char_info: Lazy::of(None),
-            mainland: &(),
             shelf: None,
             blobs,
             on_error,
@@ -435,7 +433,7 @@ impl<'d> EngineAssets<'d> {
         self.english.opened().filter(|e| !e.is_warm()).map(Warm::English)
     }
 
-    /// `charInfo`: `charinfo.data` opened by the owner at the first ask; None: no mainland stroke orders known.
+    /// `charInfo`: `charinfo.data` opened by the owner at the first ask; None: no character cards.
     pub fn with_char_info(mut self, char_info: Rc<Lazy<'d, CharInfo<'d>>>) -> Self {
         self.char_info = char_info;
         self
@@ -444,17 +442,6 @@ impl<'d> EngineAssets<'d> {
     /// Opened now if not yet.
     pub fn char_info(&self) -> Option<&'d CharInfo<'d>> {
         self.char_info.get()
-    }
-
-    /// The stroke orders 笔画 filters by: the owner's character info, read at the first character filtered, as
-    /// Kotlin's `{ charInfo.orderStartsWith }`.
-    pub fn with_mainland(mut self, mainland: &'d dyn crate::stroke::Mainland) -> Self {
-        self.mainland = mainland;
-        self
-    }
-
-    pub fn mainland(&self) -> &'d dyn crate::stroke::Mainland {
-        self.mainland
     }
 
     /// The tables, 笔画's index and words and the model's words, kept by the owner; None: no table nor 笔画 session.
