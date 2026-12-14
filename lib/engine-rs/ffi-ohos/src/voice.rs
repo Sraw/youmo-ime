@@ -2660,10 +2660,9 @@ mod tests {
         w.wrote(3, 0, 8);
         assert_eq!(Some((0, 0)), w.put_back(1000));
         assert_eq!(None, w.put_back(1000));
-        // ArkUI's move after the put: put again, once; then the echoes
+        // ArkUI's move before the put's echo: put again, once; the one echo of the two puts then
         assert_eq!(Bounce::Put(0, 0), w.bounced(3, 3, 1010));
         assert_eq!(Bounce::None, w.bounced(0, 0, 1020));
-        assert_eq!(None, w.moved(0, 0, false));
         assert_eq!(None, w.moved(0, 0, false));
         // the talk's next preview where the read is
         assert_eq!(0, w.starts_at(0));
@@ -2735,8 +2734,12 @@ mod tests {
         // speech back at once: the preview at the put before ArkUI's move comes
         w.wrote(0, 4, 0);
         assert_eq!(Bounce::Kept, w.bounced(3, 3, 1050));
+        // answered once: the same selection again is for moved, where it is the first write's cursor, still expected
         assert_eq!(Bounce::None, w.bounced(3, 3, 1060));
-        assert_eq!(None, w.moved(4, 4, false));
+        assert_eq!(None, w.moved(3, 3, false));
+        // after that a tap there is the user's, into the preview: put back where it began
+        assert_eq!(Some(Taken::Away), w.moved(3, 3, false));
+        assert_eq!(Some((0, 0)), w.put_back(1070));
     }
 
     #[test]
