@@ -5,7 +5,8 @@
 //! user's habits (`PinyinSession.read`, `decode`, `place`, `Shows`, `Owned`).
 
 use super::coarse_candidates::{CoarseCandidates, word_text};
-use super::habit_order::{Ctx, Level};
+use super::enforced;
+use super::habit_order::{Ctx, Level, PUT_FIRST};
 use super::long_placing;
 use super::pinyin_session::{NINE_KEYS_SEPARATOR, PinyinSession, with_decoder};
 use super::prediction_order::Rank;
@@ -21,7 +22,7 @@ use crate::pinyin::{CHAIZI, Keyed, Kind, NineKeyLetters, SEPARATOR, SyllableGrap
 use crate::text::{Text, code_point_count, code_points, is_ideographic, lossy, u16s};
 use crate::user::UserModel;
 use crate::user::long_completions::Completion;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
 
 // a kept reading's end and start, 16 bits each, beside its word: a longer input's readings are not kept
@@ -36,6 +37,8 @@ pub(super) struct Decoded {
     pub sentences: Vec<Cand>,
     pub words: Vec<Cand>,
     pub more: bool,
+    // the first sentences, those with the user's kept words (enforce)
+    pub with: usize,
     // shared: each read of more words makes a new Decoded of the same levels and completions
     pub levels: Rc<[Level]>,
     pub long: Rc<[Completion]>,
@@ -228,6 +231,7 @@ impl<'d> PinyinSession<'d> {
                 sentences: decoded.sentences.clone(),
                 words,
                 more,
+                with: decoded.with,
                 levels: decoded.levels.clone(),
                 long: decoded.long.clone(),
             };
@@ -263,7 +267,7 @@ impl<'d> PinyinSession<'d> {
         let user = self.user.as_ref().map(|u| &u.model);
         let recorder = &self.recorder;
         let ho = &self.habit_order;
-        let (sentences, words, levels) = with_decoder(p, user, &mut self.decoder, |d| {
+        let (sentences, with, words, levels) = with_decoder(p, user, &mut self.decoder, |d| {
             let decoding = d.decode(&graph, prev2, prev);
             let sentences: Vec<Cand> = decoding.sentences.into_iter().map(Rc::new).collect();
             let words: Vec<Cand> = decoding.words.into_iter().map(Rc::new).collect();
@@ -278,12 +282,12 @@ impl<'d> PinyinSession<'d> {
             };
             let text = |w: i32| word_text(p.data, user, w);
             let mut ho = ho.borrow_mut();
-            let enforced = ho.enforce(&cx, d, &graph, from, after.as_deref(), &sentences, &text);
+            let (enforced, with) = ho.enforce(&cx, d, &graph, from, after.as_deref(), &sentences, &text);
             let first = sentences.first().or(words.first()).cloned();
             let mut read = enforced.clone();
             read.extend(words.iter().cloned());
             let levels = ho.levels(&cx, d, &graph, from, after.as_deref(), first.as_ref(), &read);
-            (enforced, words, levels)
+            (enforced, with, words, levels)
         });
         if let Some(n) = self.nine_keys.as_mut() {
             n.forget_best();
@@ -296,8 +300,8 @@ impl<'d> PinyinSession<'d> {
             let imports = long_placing::imports_typed(self.keyed().map(|k| k.letters()));
             self.model().map(|u| u.completions(&graph, long_placing::SHOWN, imports)).unwrap_or_default()
         };
-        let sentences = self.rerank(sentences);
-        Decoded { graph: Rc::new(graph), sentences, words, more, levels: levels.into(), long: long.into() }
+        let sentences = self.rerank(sentences, with);
+        Decoded { graph: Rc::new(graph), sentences, words, more, with, levels: levels.into(), long: long.into() }
     }
 
     fn now(&self) -> Now {
@@ -363,10 +367,34 @@ impl<'d> PinyinSession<'d> {
         } else {
             std::borrow::Cow::Borrowed(&decoded.levels[..])
         };
-        let ordered = {
+        let mut ordered = {
             let cx = self.ctx();
             self.habit_order.borrow().order(&cx, &graph, &read_all, &decoded.sentences, &levels, self.p.page_size)
         };
+        // the first two with the user's kept words stay ahead of the decoder's other sentences, whatever ranks or holds
+        // back after; a pin or first over the whole input, kept as the whole sentence, is one of them
+        let whole: Vec<&Cand> = ordered
+            .list
+            .iter()
+            .filter(|c| c.end == rest && matches!(ordered.tier(c), Some(Tier::Pinned | Tier::FirstHere)))
+            .collect();
+        let blocks = (decoded.with > 0 || !whole.is_empty()).then(|| {
+            let mut with: HashSet<String> = HashSet::new();
+            for t in whole.iter().copied().chain(&decoded.sentences[..decoded.with]).map(|c| &c.text) {
+                if with.len() < PUT_FIRST {
+                    with.insert(t.clone());
+                }
+            }
+            let rest: HashSet<String> =
+                decoded.sentences.iter().map(|c| c.text.clone()).filter(|t| !with.contains(t)).collect();
+            (with, rest)
+        });
+        let in_blocks = |list: &mut Vec<Cand>| {
+            if let Some((with, without)) = &blocks {
+                enforced::in_blocks(list, with, without);
+            }
+        };
+        in_blocks(&mut ordered.list);
         // before the phrases, which keep the places their orders say
         let read = self.with_long(&ordered, &decoded, rest);
         let pinned = ordered.pinned();
@@ -410,7 +438,11 @@ impl<'d> PinyinSession<'d> {
                 read.iter().find(|c| c.text == word).and_then(|c| self.entries(c, Some(&graph)))
             })
         };
-        let first_shown = coarse.order(&read_placed, page, &read_held).first().cloned();
+        let first_shown = {
+            let mut shown = coarse.order(&read_placed, page, &read_held);
+            in_blocks(&mut shown);
+            shown.first().cloned()
+        };
         let with_aside = AsideCandidates::place(
             &read,
             &key,
@@ -430,7 +462,9 @@ impl<'d> PinyinSession<'d> {
         let mut aside: HashMap<String, String> = with_aside.aside.into_iter().collect();
         // the common words' replacements first, a pin after them
         let ordered_list = coarse.order(&listed, page, &held);
-        let (common, shown_common) = self.common_first(&graph, &key, ordered_list, as_text);
+        let (mut common, shown_common) = self.common_first(&graph, &key, ordered_list, as_text);
+        // a demotion, the user's word on this very candidate, moves it after
+        in_blocks(&mut common);
         let (placed_order, demoted) = self.place_demoted(common, &graph, &placed);
         // letters taken off the bar and every key fixed: the letters themselves first, no word to learn
         let spelt = self.column_letters();

@@ -404,11 +404,28 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   of two or more characters (a first only after its word), and a word added by hand that is the only
   word over its keys (`PinyinDecoder.arcsBetween`; where those keys read whole, 双拼's arcs over a key read alone
   are not counted, so a word typed so read leaves the added one alone there), are put into the decoder's sentences where the
-  sentence has word ends at both of theirs; two that overlap, neither. The sentences are taken of
-  `moreSentences` (the beam's) so as many stay. This runs right after decoding, before the habit
-  levels and the sentence models, so they cannot undo it. A pin or first over the whole input is
-  not put in (it is first already, and would leave every sentence the same); a word added by hand
-  is (U-65: first on its own keys). The decoder's own sentence is then gone: picked in pieces.
+  sentence has word ends at both of theirs; two that overlap, neither. Of `moreSentences` (the beam's),
+  those that hold one, put in or there already (`Enforced.holding`; the decoder's 张小明|同学 goes as the
+  word 张小明同学, the same text, since a commit learns that reading), go first, at most `PUT_FIRST` (2), the
+  beam's first of those split into syllables as the decoder's own first sentence is (`syllableEnds`, the
+  user's 「切分得和解码器第一一样才提前」: guo xi an waits on guoxian where the decoder reads guo xian, and leads
+  on guo'xi'an); one put into a sentence and split otherwise goes after the sentence it was made of. The rest
+  of those that hold one and those that do not show one follow as one, in the beam's order, each text once
+  (the one holding the words where both read the same), as many as there were texts with every sentence put
+  in, at most as many as the decoder gave: the first word or character moves down by the two put first, no
+  more. Where the decoder's first sentence holds them as it reads, with the same words, `enforce` changes
+  nothing (the user's 「如果解码器本身就会把它排到第一个，那我们为什么还需要加额外的步骤？」). `enforce` returns how
+  many go first. A kept word is the user's choice, no ban on its keys' other readings (「油墨后」 added by hand
+  once left 「幽默后」 nowhere on youmohou, nor 「幽默后了」 on youmohoule). The two stay ahead of every other
+  sentence: the sentence model picks once over the decoder's order and its pick goes first of its block
+  (`rerank`; the large model's count and its agreeing with the first go by the whole list), and after the
+  habit order, then again after the rare-character hold-back (`CoarseCandidates`), the common words'
+  replacements and the aside candidates, the two blocks are put back into the places they hold
+  (`Enforced.inBlocks`), each in its order there; within the rest the habits and the hold-back rank those
+  with the word and those without alike. A demotion, the user's word on that very candidate, still moves it
+  past the first page. A pin or first over the whole input is not put in (it is first already, however it
+  splits: 西安 picked twice on xian is the user's reading of those keys) and its sentence is one of the two.
+  A word added by hand over the whole input is put in (U-65: first on its own keys).
 - **Taken back** (`session/CommitJournal`, held by `CommitRecorder`): a session's last 16 commits as
   written, and how much of each is left. A Backspace the app took takes a code point while the
   journal is verified; a commit gone whole goes to an UNDO (`LearnLog.undoRecent`, the tail only)

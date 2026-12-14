@@ -359,13 +359,52 @@ internal class HabitOrder(
     private var keptByKeys = emptyMap<String, List<Habits.Kept>>()
     private var keptLongest = 0
 
-    /** [sentences] with the user's kept words put in by [Enforced], as many as there were: see [enforced]. */
-    fun enforce(graph: SyllableGraph, from: Int, prev: String?, sentences: List<Candidate>): List<Candidate> {
+    /**
+     * The first [PUT_FIRST] of the decoder's sentences with the user's kept words ([enforced]) put in or there already, then
+     * the rest with its own as one; and how many go first, a block nothing else goes ahead of.
+     */
+    fun enforce(graph: SyllableGraph, from: Int, prev: String?, sentences: List<Candidate>): Pair<List<Candidate>, Int> {
         val items = enforced(graph, from, prev, sentences)
-        if (items.isEmpty()) return sentences
+        if (items.isEmpty()) return sentences to 0
+        // the decoder reads the user's words first itself: the list is already theirs
+        val decoderFirst = sentences.firstOrNull()
+        if (decoderFirst != null && Enforced.holding(decoderFirst, items, prev.orEmpty(), ::text, graph.start)?.words?.contentEquals(decoderFirst.words) == true) {
+            return sentences to 0
+        }
         // as many as there were, from the decoder's more, so ones made equal leave none fewer
         val more = decoder.moreSentences(graph).ifEmpty { sentences }
-        return Enforced.apply(more, items, prev.orEmpty(), ::text, graph.start).take(sentences.size)
+        // a reading split otherwise than the decoder's first (guo xi an where it reads guo xian) is no reason to go ahead of it
+        val ends = HashMap<Pair<List<Int>, List<Int>>, List<Int>>()
+        val endsOf = { c: Candidate -> ends.getOrPut(c.words.asList() to c.ends.asList()) { syllableEnds(graph.start, c) { f, t, w -> spelt(graph, f, t, w) } } }
+        val split = decoderFirst?.let(endsOf)
+        val ahead = { c: Candidate -> split == null || split == endsOf(c) }
+        // in the beam's order: each with the user's words put in or there already, and the beam's own where it shows them
+        // not, after it where the two split differently
+        val read = ArrayList<Pair<Candidate, Boolean>>()
+        // the texts there were with every sentence put in
+        val all = HashSet<String>()
+        for (s in more) {
+            val put = Enforced.holding(s, items, prev.orEmpty(), ::text, graph.start)
+            all += (put ?: s).text
+            // the user's words read as the user's, though the text may be the same (张小明同学 whole, not 张小明|同学):
+            // this one is what a commit learns
+            when {
+                put == null -> read += s to false
+                put.text == s.text -> read += put to true
+                ahead(put) -> read += listOf(put to true, s to false)
+                else -> read += listOf(s to false, put to true)
+            }
+        }
+        // a text with the user's words is theirs, whichever comes first
+        val theirs = read.filter { it.second }.mapTo(HashSet()) { it.first.text }
+        val seen = HashSet<String>()
+        val kept = read.filter { (c, with) -> (with || c.text !in theirs) && seen.add(c.text) }
+        // a kept word is the user's choice, no ban on the keys' other readings: the first two with it go first, the rest
+        // with the decoder's own as one, as many as there were sentences with all put in, so the first word or character
+        // is no further down than those and the two
+        val first = kept.filter { it.second && ahead(it.first) }.take(PUT_FIRST).map { it.first }
+        val texts = first.mapTo(HashSet()) { it.text }
+        return first + kept.map { it.first }.filter { it.text !in texts }.take(minOf(all.size, sentences.size)) to first.size
     }
 
     private fun text(word: Int) = wordText(data, user, word)
@@ -618,5 +657,21 @@ internal class HabitOrder(
         private const val MAX_PIECE = 8
         // imported words added per level: a page
         private const val IMPORTS_PER_LEVEL = 10
+
+        /** The most sentences with the user's kept words put ahead of all others: more pushes the decoder's own and the single words off the first page. */
+        const val PUT_FIRST = 2
+
+        /** Where the syllables of [c] end, read from [start] by [read]; a piece no word reads, at its end. */
+        private fun syllableEnds(start: Int, c: Candidate, read: (Int, Int, Int) -> Reading?): List<Int> {
+            var from = start
+            val out = ArrayList<Int>()
+            for (i in c.words.indices) {
+                val to = c.ends[i]
+                val r = if (c.words[i] == NO_WORD) null else read(from, to, c.words[i])
+                if (r != null) out += r.ends else out += to
+                from = to
+            }
+            return out
+        }
     }
 }

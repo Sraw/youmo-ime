@@ -51,6 +51,32 @@ pub fn apply(sentences: &[Cand], items: &[Item], prev: &[u16], text: TextOf, sta
     out
 }
 
+/// `holding`: [s] with [items] put in, if one applying to it is now in place, put in or there already: a sentence
+/// with the user's word. Else None.
+pub fn holding(s: &Cand, items: &[Item], prev: &[u16], text: TextOf, start: usize) -> Option<Cand> {
+    let applying = applying(s, items, prev, text, start);
+    let mut c = s.clone();
+    for item in &applying {
+        c = put(&c, item, text, start);
+    }
+    applying
+        .iter()
+        .any(|it| span(&c, it, text, start).is_some_and(|(i, j)| c.words[i..=j] == it.words[..]))
+        .then_some(c)
+}
+
+/// `inBlocks`: [list] with those of [with] texts ahead of those of [without] texts, each in its own order, in the
+/// places the two held; the rest stay where they are.
+pub fn in_blocks(list: &mut [Cand], with: &HashSet<String>, without: &HashSet<String>) {
+    let at: Vec<usize> =
+        (0..list.len()).filter(|&i| with.contains(&list[i].text) || without.contains(&list[i].text)).collect();
+    let mut moved: Vec<Cand> = at.iter().map(|&i| list[i].clone()).filter(|c| with.contains(&c.text)).collect();
+    moved.extend(at.iter().map(|&i| list[i].clone()).filter(|c| !with.contains(&c.text)));
+    for (&i, c) in at.iter().zip(moved) {
+        list[i] = c;
+    }
+}
+
 fn word_text(word: i32, text: TextOf) -> Option<Text> {
     if word == NO_WORD { None } else { Some(text(word)) }
 }
@@ -109,20 +135,25 @@ pub fn settle(items: Vec<Item>) -> Vec<Item> {
     out
 }
 
-// [item] in place of [c]'s words over its stretch, if both ends are boundaries and, for a first, its prev matches
-fn put(c: &Cand, item: &Item, text: TextOf, start: usize) -> Cand {
+// [c]'s words over [item]'s stretch, first and last, if both ends are boundaries and, for a first, its prev matches
+fn span(c: &Cand, item: &Item, text: TextOf, start: usize) -> Option<(usize, usize)> {
     let i = if item.from == start { 0 } else { c.ends.iter().position(|&e| e == item.from).map_or(0, |p| p + 1) };
     let j = c.ends.iter().position(|&e| e == item.to).map_or(-1, |p| p as i64);
     if i == 0 && item.from != start || j < i as i64 {
-        return c.clone();
+        return None;
     }
-    let j = j as usize;
     if let Some(p) = &item.prev
         && i > 0
         && Some(p) != word_text(c.words[i - 1], text).as_ref()
     {
-        return c.clone();
+        return None;
     }
+    Some((i, j as usize))
+}
+
+// [item] in place of [c]'s words over its stretch, if both ends are boundaries and, for a first, its prev matches
+fn put(c: &Cand, item: &Item, text: TextOf, start: usize) -> Cand {
+    let Some((i, j)) = span(c, item, text, start) else { return c.clone() };
     if c.words[i..=j] == item.words[..] {
         return c.clone();
     }

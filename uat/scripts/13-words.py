@@ -44,6 +44,8 @@ PIECES = {"蓝鲸花园": [("lanjinghuayuan", "蓝鲸花园")], "幽默": [("you
           "日": [("ri", "日")], "鲸喵屿": [("jing", "鲸"), ("miao", "喵"), ("yu", "屿")],
           # VO-54: 竫 (jìng, 三级字) as 静 reads
           "徐竫": [("xu", "徐"), ("jing", "竫")],
+          # WD-78: added by hand over the whole of youmohou
+          "油墨后": [("youmo", "油墨"), ("hou", "后")],
           "你好": [("nihao", "你好")], "您好呀": [("ninhao", "您好"), ("ya", "呀")],
           # VO-56 (12-voice.py) adds it through add_word, which types it by these pieces
           "酒店式公寓": [("jiudian", "酒店"), ("shi", "式"), ("gongyu", "公寓")],
@@ -1056,3 +1058,25 @@ case("WD-71", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testBaseDict
 case("WD-75", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testImportTargets")(lambda d: None)
 case("WD-76", platforms="ios,harmony", needs="manual:iOS、鸿蒙只记住了邮箱地址时导出给出文件；有没有内容由 learn_backup.rs 的 an_address_book_is_the_users_but_not_an_empty_one 断言")(lambda d: None)
 case("WD-77", platforms="ios", needs="manual:iOS 清空学到的也清掉符号最近；SymbolPanelTests testAListWrittenFromBeforeTheAppClearedItIsNone")(lambda d: None)
+
+
+@case("WD-78", base="B0-设置", mutates=True)
+def wd78(d):
+    add_word(d, "油墨后")
+    d.open_page("text")
+    d.type("youmohou")
+    c = [x.split(" ")[0] for x in d.cands(want="幽默后")]
+    check(c[:1] == ["油墨后"] and "幽默后" in c, f"加了「油墨后」后打 youmohou：{c[:6]}")
+    d.clear()
+
+
+@case("WD-79", base="B0-设置", mutates=True)
+def wd79(d):
+    add_word(d, "油墨后")
+    d.open_page("text")
+    d.type("youmohoule")
+    # past the bar: the decoder reads 油墨后了 first itself, its other sentences after
+    c = list(dict.fromkeys(x.split(" ")[0] for x in d.all_cands(pages=2)))
+    others = [x for x in c if len(x) == 4 and x.endswith("了") and not x.startswith("油墨后")]
+    check(c[:1] == ["油墨后了"] and others, f"加了「油墨后」后打 youmohoule：{c[:8]}")
+    d.clear()

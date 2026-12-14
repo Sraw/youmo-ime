@@ -1559,18 +1559,22 @@ impl<'d> PinyinSession<'d> {
         t
     }
 
-    pub(super) fn rerank(&mut self, sentences: Vec<Cand>) -> Vec<Cand> {
+    // the model's pick put first of its part: the first [with] of [sentences], those with the user's words (enforce),
+    // or the rest; neither crosses into the other
+    pub(super) fn rerank(&mut self, mut sentences: Vec<Cand>, with: usize) -> Vec<Cand> {
         let before = self.text_before();
         let Some(r) = self.p.reranker.as_mut() else { return sentences };
+        if sentences.len() < 2 {
+            return sentences;
+        }
+        // one pick a key, over the decoder's order (the large model's count and its agreeing with the first go by it)
         let texts: Vec<Text> = sentences.iter().map(|c| u16s(&c.text)).collect();
         let scores: Vec<f32> = sentences.iter().map(|c| c.score).collect();
         let picked = r.pick(&before, &texts, &scores);
-        if picked == 0 {
-            return sentences;
-        }
-        let mut out = vec![sentences[picked].clone()];
-        out.extend(sentences.iter().enumerate().filter(|&(i, _)| i != picked).map(|(_, c)| c.clone()));
-        out
+        let to = if picked < with { 0 } else { with };
+        let c = sentences.remove(picked);
+        sentences.insert(to, c);
+        sentences
     }
 
     pub(super) fn snapshot(&self, commit: Text, handled: bool) -> Snapshot {

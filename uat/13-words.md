@@ -585,3 +585,15 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：在符号面板点 @，键盘不收起；到 App 的 **词库与短语 → 清空学到的 → 全部清空**；回到框里打开符号面板，点 #。
 - **预期**：清空后面板里没有「最近」；点 # 后「最近」只有 #，@ 没有被写回来。
 - **iOS**：手工照做；单测 SymbolPanelTests `testAListWrittenFromBeforeTheAppClearedItIsNone`。
+
+### WD-78 [P1] 手动加的词正好是整串拼音时，同音的整句还在
+- **前提**：B0。
+- **操作**：设置 → 用户词库 → **手动添加的词** → +，加「油墨后」，拼音空着；回到文字框打 `youmohou`。
+- **预期**：第一个是「油墨后」，「幽默后」还在候选里（0.7.2 及以前只剩「油墨后」，同音的整句都没了）。
+- **iOS、鸿蒙**：手工照做（12-08 的报告来自鸿蒙）；排序在共用的 Rust 引擎里，`learning_ops.rs` 的 `a_word_added_over_the_whole_input_leaves_its_homophones_shown`、`…_stays_first_over_the_models_pick` 断言。
+
+### WD-79 [P1] 手动加的词只盖住一段拼音时，同音的整句也还在
+- **前提**：B0。
+- **操作**：设置 → 用户词库 → **手动添加的词** → +，加「油墨后」，拼音空着；回到文字框打 `youmohoule`。
+- **预期**：第一个是「油墨后了」，不带「油墨后」的整句（「有膜厚了」「幽默吼了」等）还在候选里（以前只剩带「油墨后」的整句）。
+- **iOS、鸿蒙**：手工照做；排序在共用的 Rust 引擎里，和 WD-78 同一条规则（`learning_ops.rs` 的 `a_word_added_over_part_of_the_input_goes_first_the_decoders_sentences_after`、`two_with_the_word_go_first_the_rest_with_the_decoders_own` 断言）。

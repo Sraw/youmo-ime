@@ -38,6 +38,18 @@ class EnforcedTest {
         assertEquals(listOf(id("我"), id("指导")), out[0].words.toList())
     }
 
+    // the decoder's 我指导 holds the first already: one with it as much as 我知道 put in; 喔知道 holds none
+    @Test
+    fun aSentenceHoldsAnItemPutInOrThereAlready() {
+        val first = listOf(item("指导", 2, 8, "我", Enforced.Kind.FIRST))
+        val already = sentence("我" to 2, "指导" to 8)
+        assertEquals(already, Enforced.holding(already, first, "", text))
+        assertEquals("我指导", Enforced.holding(sentence("我" to 2, "知道" to 8), first, "", text)?.text)
+        assertEquals(null, Enforced.holding(sentence("喔" to 2, "知道" to 8), first, "", text))
+        // 知道了 one word over the stretch's end: nothing applies
+        assertEquals(null, Enforced.holding(sentence("我" to 2, "知道了" to 10), first, "", text))
+    }
+
     @Test
     fun aFirstAtAStartFollowsTheWordBefore() = assertRows(
         // a first at the sentence's start follows what is before the input

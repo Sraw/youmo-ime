@@ -26,6 +26,21 @@ internal object Enforced {
         return sentences.map { s -> applying(s, items, prev, text, start).fold(s) { c, item -> put(c, item, text, start) } }.distinctBy { it.text }
     }
 
+    /** [s] with [items] put in, if one applying to it is now in place, put in or there already: a sentence with the user's word. Else null. */
+    fun holding(s: Candidate, items: List<Item>, prev: String, text: (Int) -> String, start: Int = 0): Candidate? {
+        val applying = applying(s, items, prev, text, start)
+        val c = applying.fold(s) { c, item -> put(c, item, text, start) }
+        return c.takeIf { applying.any { item -> span(c, item, text, start)?.let { (i, j) -> c.words.copyOfRange(i, j + 1).contentEquals(item.words) } == true } }
+    }
+
+    /** [list] with those of [with] texts ahead of those of [without] texts, each in its own order, in the places the two held; the rest stay where they are. */
+    fun inBlocks(list: List<Candidate>, with: Set<String>, without: Set<String>): List<Candidate> {
+        val at = list.indices.filter { list[it].text in with || list[it].text in without }
+        if (at.isEmpty()) return list
+        val moved = at.map { list[it] }.filter { it.text in with } + at.map { list[it] }.filter { it.text !in with }
+        return list.toMutableList().also { out -> at.forEachIndexed { k, i -> out[i] = moved[k] } }
+    }
+
     // the items applying to [s], left to right, settled among those alone
     private fun applying(s: Candidate, items: List<Item>, prev: String, text: (Int) -> String, start: Int): List<Item> {
         val bounded = items.filter { (it.from == start || s.ends.contains(it.from)) && s.ends.contains(it.to) }
@@ -56,12 +71,18 @@ internal object Enforced {
         return out
     }
 
-    // [item] in place of [c]'s words over its stretch, if both ends are boundaries and, for a first, its prev matches
-    private fun put(c: Candidate, item: Item, text: (Int) -> String, start: Int): Candidate {
+    // [c]'s words over [item]'s stretch, first and last, if both ends are boundaries and, for a first, its prev matches
+    private fun span(c: Candidate, item: Item, text: (Int) -> String, start: Int): Pair<Int, Int>? {
         val i = if (item.from == start) 0 else c.ends.indexOf(item.from) + 1
         val j = c.ends.indexOf(item.to)
-        if (i == 0 && item.from != start || j < i) return c
-        if (item.prev != null && i > 0 && item.prev != wordText(c.words[i - 1], text)) return c
+        if (i == 0 && item.from != start || j < i) return null
+        if (item.prev != null && i > 0 && item.prev != wordText(c.words[i - 1], text)) return null
+        return i to j
+    }
+
+    // [item] in place of [c]'s words over its stretch, if both ends are boundaries and, for a first, its prev matches
+    private fun put(c: Candidate, item: Item, text: (Int) -> String, start: Int): Candidate {
+        val (i, j) = span(c, item, text, start) ?: return c
         if (c.words.copyOfRange(i, j + 1).contentEquals(item.words)) return c
         val textStart = textOffset(c, i, text) ?: return c
         val textEnd = textOffset(c, j + 1, text) ?: return c

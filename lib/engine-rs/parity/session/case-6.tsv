@@ -7300,17 +7300,18 @@ r	zi	jian	ni	jia
 r	zi	jian	ni	jia
 r	zi	jian	ni	jian
 >key	n
-=		为zi jian ni jian	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	𠜎乓乲乓	仉乓乲乓	今乓乲乓	介乓乲乓	𠜎
+=		为zi jian ni jian	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	𠜎乓乲乓	𠜎乑乲乑	𠜎乓乲乑	𠜎乑乲乓	仉乓乲乓
 r	zi	jian	ni	jian
 r	zi	jian	ni	jian
 r	zi	jian	ni	jian
 r	zi	jian	ni	jian
-r	zi
+r	zi	jian	ni	jian
 ?cand	1	10
+Q	𠜎乑乲乑		
+Q	𠜎乓乲乑		
+Q	𠜎乑乲乓		
 Q	仉乓乲乓		
-Q	今乓乲乓		
-Q	介乓乲乓		
 Q	𠜎		
 Q	仉		
 Q	今		
@@ -12523,8 +12524,8 @@ r
 r
 r
 >key	g
-=		g zhong'you	0	0	1	1	0	14	0	1		0	0	1	0	0	-1	0	0
-c	乀仇亽	乃仇亽	丿仇亽	乄仇亽	乂仇亽
+=		g zhong'you	0	0	1	1	0	16	0	1		0	0	1	0	0	-1	0	0
+c	乀仇亽	乃仇亽	乀仇东	乃仇东	丿仇亽
 r
 r
 r
@@ -12532,13 +12533,15 @@ r
 r
 @uptime	406052
 >key	u
-=		gu zhong'you	0	0	0	1	0	1	0	1		0	0	2	0	0	-1	0	0
-c	gu仇亽
+=		gu zhong'you	0	0	0	1	0	2	0	1		0	0	2	0	0	-1	0	0
+c	gu仇亽	gu仇东
+r
 r
 @uptime	406106
 >step	max
-=		gu zhong'you	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	gu仇亽
+=		gu zhong'you	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	gu仇亽	gu仇东
+r
 r
 @uptime	406623
 >select	0
@@ -14453,8 +14456,8 @@ c	乲乓乓乲乓	乲乓乓乲乑	乲乓乑乲乓	乲乑乓乲乓	乲乓乑乲�
 =		乔ni'jian jian'ni jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乲乓乓乲乎	乲乓乓乲乌	乲乓乓乲乓	乲乓乓乲乑	乲乓乑乲乎
 >key	n
-=		乔ni'jian jian'ni jian	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乲乓乓乲乓	乲乑乓乲乓	乲乌乴乓乲乓	乭	买
+=		乔ni'jian jian'ni jian	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲乓乓乲乓	乲乓乓乲乑	乲乓乑乲乓	乲乑乓乲乓	乲乓乑乲乑
 >key	 
 =	乔乲乓乓乲乓		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	523983

@@ -84,6 +84,10 @@ impl Ordered {
     }
 }
 
+/// The most sentences with the user's kept words put ahead of all others: more pushes the decoder's own and the
+/// single words off the first page.
+pub const PUT_FIRST: usize = 2;
+
 /// `HabitOrder`: places a pinyin session's candidates by the user's habits at two levels, each ranked under its
 /// keys after the word before, adding words the habits want that the decoder lacks. Its caches live here; what it
 /// reads comes in a [Ctx].
@@ -478,7 +482,8 @@ impl HabitOrder {
         if w.walks(start, &mut ends) { Some(cand(lossy(&words.text), end, 0.0, ids, ends)) } else { None }
     }
 
-    /// `enforce`: [sentences] with the user's kept words put in by [enforced], as many as there were.
+    /// `enforce`: the first [PUT_FIRST] of the decoder's sentences with the user's kept words ([enforced]) put in or
+    /// there already, then the rest with its own as one; and how many go first, a block nothing else goes ahead of.
     #[allow(clippy::too_many_arguments)]
     pub fn enforce(
         &mut self,
@@ -489,17 +494,67 @@ impl HabitOrder {
         prev: Option<&[u16]>,
         sentences: &[Cand],
         text: &dyn Fn(i32) -> Text,
-    ) -> Vec<Cand> {
+    ) -> (Vec<Cand>, usize) {
         let items = self.enforced(cx, decoder, graph, from, prev, sentences);
         if items.is_empty() {
-            return sentences.to_vec();
+            return (sentences.to_vec(), 0);
+        }
+        let prev = prev.unwrap_or(&[]);
+        // the decoder reads the user's words first itself: the list is already theirs
+        if let Some(s) = sentences.first()
+            && enforced::holding(s, &items, prev, text, graph.start).is_some_and(|p| p.words == s.words)
+        {
+            return (sentences.to_vec(), 0);
         }
         // as many as there were, from the decoder's more, so ones made equal leave none fewer
         let more: Vec<Cand> = decoder.more_sentences(graph, DEFAULT_BEAM).into_iter().map(std::rc::Rc::new).collect();
         let more = if more.is_empty() { sentences.to_vec() } else { more };
-        let mut out = enforced::apply(&more, &items, prev.unwrap_or(&[]), text, graph.start);
-        out.truncate(sentences.len());
-        out
+        // a reading split otherwise than the decoder's first (guo xi an where it reads guo xian) is no reason to go
+        // ahead of it
+        let mut ends: HashMap<(Vec<i32>, Vec<usize>), Vec<usize>> = HashMap::new();
+        let mut ends_of = |c: &Cand| -> Vec<usize> {
+            let key = (c.words.clone(), c.ends.clone());
+            ends.entry(key)
+                .or_insert_with(|| syllable_ends(graph.start, c, |f, t, w| spelt(cx, graph, f, t, w)))
+                .clone()
+        };
+        let split = sentences.first().map(&mut ends_of);
+        let mut ahead = |c: &Cand| split.as_ref().is_none_or(|s| *s == ends_of(c));
+        // in the beam's order: each with the user's words put in or there already, and the beam's own where it shows
+        // them not, after it where the two split differently
+        let mut read: Vec<(Cand, bool)> = Vec::new();
+        // the texts there were with every sentence put in
+        let mut all: HashSet<String> = HashSet::new();
+        for s in &more {
+            let holding = enforced::holding(s, &items, prev, text, graph.start);
+            all.insert(holding.as_ref().map_or(&s.text, |p| &p.text).clone());
+            match holding {
+                // the user's words read as the user's, though the text may be the same (张小明同学 whole, not
+                // 张小明|同学): this one is what a commit learns
+                Some(put) if put.text == s.text => read.push((put, true)),
+                Some(put) if ahead(&put) => read.extend([(put, true), (s.clone(), false)]),
+                Some(put) => read.extend([(s.clone(), false), (put, true)]),
+                None => read.push((s.clone(), false)),
+            }
+        }
+        // a text with the user's words is theirs, whichever comes first
+        let theirs: HashSet<&String> = read.iter().filter(|(_, w)| *w).map(|(c, _)| &c.text).collect();
+        let mut seen: HashSet<String> = HashSet::new();
+        let read: Vec<(Cand, bool)> = read
+            .iter()
+            .filter(|(c, w)| (*w || !theirs.contains(&c.text)) && seen.insert(c.text.clone()))
+            .cloned()
+            .collect();
+        // a kept word is the user's choice, no ban on the keys' other readings: the first two with it go first, the
+        // rest with the decoder's own as one, as many as there were sentences with all put in, so the first word or
+        // character is no further down than those and the two
+        let mut out: Vec<Cand> =
+            read.iter().filter(|(c, w)| *w && ahead(c)).take(PUT_FIRST).map(|(c, _)| c.clone()).collect();
+        let with = out.len();
+        let own = all.len().min(sentences.len());
+        let first: HashSet<String> = out.iter().map(|c| c.text.clone()).collect();
+        out.extend(read.into_iter().filter(|(c, _)| !first.contains(&c.text)).take(own).map(|(c, _)| c));
+        (out, with)
     }
 
     /// `enforced`: pins and multi-character firsts whose keys the input has, and hand-added words that are the
@@ -1072,6 +1127,20 @@ fn words_of(cx: &Ctx, graph: &SyllableGraph, c: &Cand, readings: &mut Readings) 
 }
 
 // [word] read along [graph] from [from] to [to], each syllable spelt
+/// `syllableEnds`: where the syllables of [c] end, read from [start] by [read]; a piece no word reads, at its end.
+fn syllable_ends(start: usize, c: &Cand, mut read: impl FnMut(usize, usize, i32) -> Option<Reading>) -> Vec<usize> {
+    let mut from = start;
+    let mut out = Vec::new();
+    for (&word, &to) in c.words.iter().zip(&c.ends) {
+        match (word != NO_WORD).then(|| read(from, to, word)).flatten() {
+            Some(r) => out.extend_from_slice(&r.ends),
+            None => out.push(to),
+        }
+        from = to;
+    }
+    out
+}
+
 fn spelt(cx: &Ctx, graph: &SyllableGraph, from: usize, to: usize, word: i32) -> Option<Reading> {
     reading(graph, from, to, word, &cx.data.dictionary, cx.own_of(word), &mut |_, s| u16s(syllables().spelling(s)))
 }
