@@ -122,6 +122,10 @@ The ArkTS unit tests (`entry/src/test`, on this machine, no device): after `ohpm
 The keyboard's test harness (`entry/src/ohosTest/ets/harness`, on an emulator): hypium drives the keyboard's own code
 (`Typing`, `KeyboardActs`, `Touches`) with no page on screen, a `FakeField` for the field, the real Rust engine and text
 pack, and a virtual clock, so a case types, taps, slides and holds keys in milliseconds and reads the field's text.
+Rust's own windows (the field's `Editing`: swipe selection's wait, owed words, pairs, field code) read the same clock:
+`VirtualClock` gives each time it moves through `keyClockAt` (`ffi-ohos` `clock_door`, per thread, never going back),
+the app gives none and they read the process's own. A case's settings go in as the UAT build's `set` writes them
+(`KeyboardHarness.typing(field, settings)`), before the keyboard reads any.
 `harmony/tools/harness.sh [unit|<Class>/<case>]` builds both HAPs, runs every harness case strictly (one that does not
 reach its end fails; none run fails) and writes each one's outcome to `entry/build/harness-results.tsv`;
 `uat/tools/uat.py harmony-unit` records the uat cases they assert by `// @Uat` (their `needs=harmonyunit`). A tap lands
