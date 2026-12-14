@@ -27,4 +27,7 @@ enum class ViewRebuild(
 
     /** Seen as a field starts: the field before already took what was typed. */
     LANGUAGE(endsComposition = false),
+
+    /** The window folded, unfolded or turned ([Resized]): the old views' touches and menus go with them. */
+    RESIZED(endsComposition = Resized.Part.CODE.fate != Resized.Fate.KEPT),
 }

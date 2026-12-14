@@ -34,15 +34,13 @@ def lc01(d):
     t1 = d.field_text(s) if d.field(s) else (fields(d, s)[0].text if fields(d, s) else None)
     if not keyboard_up(d):
         tap_field(d)
-    d.shot("full", "横屏点框后")
-    d.type("hao")
-    d.cands()
+    d.shot("full", "转成横屏后")
     d.space()
     t = d.field_text()
     d.rotate(0)
     check(not t0, f"转屏前框里「{t0}」")
     check(not t1, f"转屏后框里「{t1}」")
-    check(t == "好", f"最后框里「{t}」")
+    check(t == "你好", f"最后框里「{t}」")
     return f"转屏前后框里都空；最后「{t}」"
 
 
@@ -62,11 +60,9 @@ def lc01b(d):
         d.shot("full", "手势导航，打 nihao 时转成横屏")
         check(not t1, f"转屏后框里「{t1}」")
         check(up, "手势导航下转屏后键盘收起了")
-        d.type("hao")
-        d.cands()
         d.space()
         t = d.field_text()
-        check(t == "好", f"最后框里「{t}」")
+        check(t == "你好", f"最后框里「{t}」")
         return f"转屏后框里空、键盘还在；最后「{t}」"
     finally:
         d.rotate(0)

@@ -1168,12 +1168,30 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private lateinit var lastKnownConfig: Configuration
 
+    // the system's finish then start of a remade screen comes within some 300 ms of the resize (emulator, API 36)
+    private val resizeKept = Resized.Kept(withinMs = 2000)
+
+    private fun resizedField(info: EditorInfo) = Triple(info.packageName, info.fieldId, info.inputType)
+
     // null while the service is constructed, should the framework read its resources that early
     private val localeResources: ServiceLocaleResources? = ServiceLocaleResources(this)
 
     override fun getResources(): Resources = super.getResources().let { localeResources?.resources(it) ?: it }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
+        val diff = lastKnownConfig.diff(newConfig)
+        // folded, unfolded or turned: the views made anew for the new size and nothing restarted, so the code stays.
+        // super's resetStateForNewConfiguration would restart input, and the restart drops it. Not what the field itself
+        // holds as composing text: an app's remade screen keeps that as plain text, so it is ended as before
+        if (inputView != null && !editingSession.hasComposingText && Resized.only(diff, RESIZE_CHANGES, IGNORED_CHANGES)) {
+            val composing = fcitx.runImmediately { composingCached }
+            Timber.d("onConfigurationChanged diff=$diff: resized, composing=$composing")
+            resizeKept.resized(startedWith?.let(::resizedField), composing, SystemClock.uptimeMillis())
+            rebuilding(ViewRebuild.RESIZED)
+            replaceInputViews(ThemeManager.activeTheme, start = true)
+            lastKnownConfig = newConfig
+            return
+        }
         // the field's composing text committed, not wiped. If super restarts input the context is told twice
         endComposition()
         /**
@@ -1182,16 +1200,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
          * replace the views again
          * https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-15.0.0_r36/core/java/android/inputmethodservice/InputMethodService.java#1984
          */
-        val f = ActivityInfo.CONFIG_KEYBOARD or
-                ActivityInfo.CONFIG_KEYBOARD_HIDDEN or
-                ActivityInfo.CONFIG_UI_MODE
-        val diff = lastKnownConfig.diff(newConfig)
         Timber.d("onConfigurationChanged diff=$diff")
         /**
          * the mask is computed here: how `handledConfigChanges` works is unclear
          * https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-15.0.0_r36/core/java/android/inputmethodservice/InputMethodService.java#1876
          */
-        if (diff and f != diff) {
+        if (diff and IGNORED_CHANGES != diff) {
             // super throws the views away (setContentView) before it makes them anew
             endVoiceHold()
             super.onConfigurationChanged(newConfig)
@@ -1379,7 +1393,19 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
 
+    /**
+     * A resize's finish kept the engine's code for this field's return, or the app restarts it in place: kept on.
+     * Another field takes it away as a finish would.
+     */
+    private fun keptThroughResize(attribute: EditorInfo): Boolean {
+        val kept = resizeKept.started(resizedField(attribute), SystemClock.uptimeMillis())
+        Timber.d("onStartInput: after a resize $kept")
+        if (kept == Resized.Kept.Start.DROP) postFcitxJob { focus(false) }
+        return kept == Resized.Kept.Start.KEEP
+    }
+
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
+        val restartedAnew = !keptThroughResize(attribute) && restarting
         // the screen turned (resetStateForNewConfiguration): input restarts with the first start's EditorInfo
         val again = restarting && attribute === startedWith
         // sometimes when restarting input, onUpdateSelection happens before onStartInput, and
@@ -1390,7 +1416,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // a restart has no onFinishInputView and the focus out below drops the engine's input: the editor's
         // preedit becomes text. Voice's tail is taken away (its talk composes it anew); the code in the field
         // is taken away when proven ours, else it floats from now on
-        if (restarting) {
+        if (restartedAnew) {
             when (editingSession.kind) {
                 RustEditing.Kind.PROVISIONAL ->
                     editingSession.provisionalRestarted(sameField(startedWith, attribute), attribute.initialSelStart, attribute.initialSelEnd)
@@ -1429,7 +1455,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (!isNullType) hardwareKeyboard.fieldStarted()
         // wait until InputContext created/activated
         postFcitxJob {
-            if (restarting) {
+            if (restartedAnew) {
                 // when input restarts in the same editor, focus out to clear previous state
                 focus(false)
                 // try focus out before changing CapabilityFlags,
@@ -1744,7 +1770,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         editingSession.resetComposingState()
         syncCodePlace()
-        postFcitxJob { focusOutIn() }
+        if (!resizeKept.finishing(SystemClock.uptimeMillis())) postFcitxJob { focusOutIn() }
         contextDropped = true
         hideStatusIcon()
         showingDialog?.dismiss()
@@ -1759,8 +1785,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (editingSession.codeInField) editingSession.leaveComposition()
         editingSession.codeFinishesInput()
         syncCodePlace()
-        postFcitxJob {
-            focus(false)
+        if (!resizeKept.finishing(SystemClock.uptimeMillis())) {
+            postFcitxJob {
+                focus(false)
+            }
         }
         capabilityFlags = CapabilityFlags.DefaultFlags
         startedWith = null
@@ -1829,6 +1857,13 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     @Suppress("ConstPropertyName")
     companion object {
         private const val LINE_REACH = 256
+
+        private const val IGNORED_CHANGES = ActivityInfo.CONFIG_KEYBOARD or ActivityInfo.CONFIG_KEYBOARD_HIDDEN or ActivityInfo.CONFIG_UI_MODE
+
+        // ActivityInfo.CONFIG_WINDOW_CONFIGURATION, hidden: every resize of the window carries it
+        private const val CONFIG_WINDOW_CONFIGURATION = 0x20000000
+        private const val RESIZE_CHANGES = ActivityInfo.CONFIG_SCREEN_SIZE or ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE or
+            ActivityInfo.CONFIG_SCREEN_LAYOUT or ActivityInfo.CONFIG_ORIENTATION or CONFIG_WINDOW_CONFIGURATION
 
         const val DefaultHighlightColor = 0x008577  // material_deep_teal_500
         const val ContextChars = Action.Context.HOST_CHARS

@@ -357,7 +357,7 @@ class InputView(
         updateKeyboardSize(slide = true)
     }
 
-    private val widePlacing by lazy { WideSidePlacing(this, kawaiiBar.view, windowManager.view, leftPaddingSpace, rightPaddingSpace, keyboardWindow) { updateKeyboardSize() } }
+    private val widePlacing by lazy { WideSidePlacing(keyboardView as ConstraintLayout, kawaiiBar.view, windowManager.view, leftPaddingSpace, rightPaddingSpace, keyboardWindow) { updateKeyboardSize() } }
 
     @Keep
     private val onStyleChangeListener = ManagedPreference.OnChangeListener<Any> { _, _ ->

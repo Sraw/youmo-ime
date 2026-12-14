@@ -55,10 +55,10 @@ def size(box):
 
 case("LS-33", needs="jvm:WideScreenUatTest.anUnfoldedFoldableUprightIsLaidOutTurned、WideScreenUatTest.theUnfoldedFoldableTurnedIsAsHigh、"
      "WideScreenUatTest.theExpandedCandidatesTakeTheTurnedColumnsUpright")(lambda d: None)
-case("LS-35", needs="manual:折叠屏模拟器上 adb emu fold/unfold（或 wm size 在 412 和 673 dp 宽之间换）时键盘马上重排；没写成脚本")(lambda d: None)
+case("LS-35", needs="manual:wm size 在外屏和内屏尺寸之间换（无窗口模拟器上 adb emu fold 不换尺寸）时键盘马上重排、编码还在；没写成脚本")(lambda d: None)
 case("LS-60", needs="jvm:FoldableUatTest.aPadBesideTheNineKeysTypesAsTheNumberPad、FoldableUatTest.panelsStayDockedWithoutAPad")(lambda d: None)
-case("LS-61", needs="manual:折叠屏模拟器上打 nihao 一半折叠、展开；安卓 0.7.3 仍清掉编码（未做）")(lambda d: None)
-case("LS-62", needs="manual:折叠屏模拟器上按住键时 adb emu fold")(lambda d: None)
+case("LS-61", needs="jvm:FoldableUatTest.halfTypedPinyinStaysThroughAFoldAndAnUnfold、FoldableUatTest.anAppRemadeForTheFoldKeepsTheCodeForItsSameField")(lambda d: None)
+case("LS-62", needs="jvm:FoldableUatTest.aKeyHeldThroughAFoldTypesNothing")(lambda d: None)
 case("LS-63", needs="jvm:FoldableUatTest.theSwapButtonMovesTheKeysAndThePadTogether")(lambda d: None)
 case("LS-64", needs="jvm:FoldableUatTest.columnsCentreTheNineKeys")(lambda d: None)
 case("LS-65", needs="jvm:FoldableUatTest.noneAndFullLeaveNoSideArea")(lambda d: None)

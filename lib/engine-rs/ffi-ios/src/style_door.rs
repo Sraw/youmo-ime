@@ -91,6 +91,26 @@ mod tests {
         assert!(!one_handed("FLOATING".into(), "NORMAL".into()));
     }
 
+    /// iPad sizes in pt, upright and turned (mini, 11-inch, 13-inch): iOS passes no capability, so the scene there is
+    /// a phone's, without a side area or a split, as before large screens had them.
+    #[test]
+    fn test_ipad_unchanged() {
+        use youmo_scene::rules::screen_shape::{Caps, ScreenClass, screen_class};
+        use youmo_scene::rules::split_keyboard::WideSide;
+        for (w, h) in [(744, 1133), (834, 1194), (1032, 1376)] {
+            for (w, h) in [(w, h), (h, w)] {
+                let class = screen_class(w, h, Caps::NONE);
+                assert_ne!(ScreenClass::Large, class, "{w}x{h}");
+                let hand = split_keyboard::placement(Dock::Right, Dock::Right, false, true, w);
+                for side in [WideSide::Pad, WideSide::Columns] {
+                    let wide = split_keyboard::wide(class == ScreenClass::Large, side, hand, true, w);
+                    assert_eq!(None, wide, "{w}x{h} {side:?}");
+                }
+            }
+        }
+        assert!(!one_handed("SPLIT".into(), "NORMAL".into()), "an Android backup's split: the normal keyboard");
+    }
+
     #[test]
     fn the_keys_take_most_of_the_width_at_the_side() {
         assert_eq!(one_handed_place("Left".into(), 393), Some(HandPlace { left: true, width: 314 }));
