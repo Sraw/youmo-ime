@@ -76,9 +76,9 @@ narrow keyboard (`SplitKeyboard.wide`: the `wide-pad` or `wide-columns` board, o
 (`style_door::split_place`: `SplitKeyboard.docks` and `placement` for the window shown, the keys' box, the side area's and
 the swap button's; `split_dock_offered` for the settings; `KeyboardStyle.placeSplit` pads `KeyboardPage`'s keys to the
 box and draws the area as a second canvas with its own fingers, the letters alone built split by the scene as Android's
-`TextKeyboard`). What a size change keeps and ends is `board::resized`; ime-core's `Resized.Kept` (Android's) has its port there,
-`Kept`, held to the same steps by its test, which HarmonyOS uses through `resized_door` (a field there is its app, pattern, Return's kind and placeholder: IME Kit gives no
-field id nor name).
+`TextKeyboard`). What a size change keeps and ends is `board::resized`; its `Kept` is the one both use, Android's service through engine-binding's
+`RustResizeKept` (`RustResizedTest` holds it to the steps the Kotlin had) and HarmonyOS through `resized_door` (a field there is its app, ability, pattern, Return's kind,
+capitalize mode and placeholder: IME Kit gives no field id nor name). 分体时其他面板's offer is `keyboard_style::split_dock_offered` on both too.
 
 ## Processes and threads
 

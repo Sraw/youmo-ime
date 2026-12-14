@@ -1,0 +1,42 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.engine.rs
+
+/**
+ * youmo-board's `resized::Kept`, HarmonyOS's too: an app that remakes its screen for the new size finishes the input and
+ * starts its same field anew; another restarts the field in place. The engine's code is kept through it for [withinMs]
+ * after the resize, and taken away where another field starts. Main thread only; where the library did not load
+ * nothing is kept, as before the rule.
+ */
+class RustResizeKept(withinMs: Long) {
+    private val kept = KeyPolicyDoor.Kept(70) { number(withinMs) }
+
+    enum class Start { NONE, KEEP, DROP }
+
+    /** The window resized in [field] (`ContextMemory.field`'s key); [composing]: there is code the engine holds for it. */
+    fun resized(field: String?, composing: Boolean, now: Long) {
+        kept.call(0) { text(field).flag(composing).number(now) }
+    }
+
+    /** At a finish, the view's or the input's: true where the engine keeps its code (its focus out left out). */
+    fun finishing(now: Long): Boolean = kept.call(1) { number(now) }?.flag() == true
+
+    /** At a start: the kept code stays for the same field ([Start.KEEP]), or goes now where a finish kept it ([Start.DROP]). */
+    fun started(field: String?, now: Long): Start = kept.call(2) { text(field).number(now) }?.let { Start.entries[it.number()] } ?: Start.NONE
+}
+
+/** youmo-board's `keyboard_style::split_dock_offered`, HarmonyOS's settings page's too. */
+object RustKeyboardStyles {
+    /**
+     * Either shape splits by its stored style and under ([portrait], [turned]; "" none stored), so 键盘停靠 means
+     * something. [upright], [other]: each screen's `ScreenShape.landscape` and width in dp. False where the library did
+     * not load.
+     */
+    fun splitDockOffered(portrait: Pair<String, String>, turned: Pair<String, String>, upright: Pair<Boolean, Int>, other: Pair<Boolean, Int>): Boolean =
+        KeyPolicyDoor.ask(108) {
+            text(portrait.first).text(portrait.second).text(turned.first).text(turned.second)
+            flag(upright.first).number(upright.second).flag(other.first).number(other.second)
+        }?.flag() == true
+}

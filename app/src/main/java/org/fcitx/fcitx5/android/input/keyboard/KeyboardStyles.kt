@@ -9,6 +9,7 @@ import androidx.core.content.edit
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePrefs
+import org.fcitx.fcitx5.android.engine.rs.RustKeyboardStyles
 import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 
 /**
@@ -42,10 +43,8 @@ object KeyboardStyles {
         if (of(s).oneHanded) prefs.oneHandedSide.getValue().dock else SplitKeyboard.Dock.FULL
 
     // a settings page's own window may be half the display. A tablet is 横屏 both ways: 竖屏's then by the upright one
-    private fun screenOf(ctx: Context, landscape: Boolean): KeyboardArea.Screen = screenOf(KeyboardArea.screens(ctx), landscape)
-
-    private fun screenOf(screens: Pair<KeyboardArea.Screen, KeyboardArea.Screen>, landscape: Boolean): KeyboardArea.Screen =
-        screens.let { (upright, turned) -> listOf(upright, turned).firstOrNull { it.landscape == landscape } ?: upright }
+    private fun screenOf(ctx: Context, landscape: Boolean): KeyboardArea.Screen =
+        KeyboardArea.screens(ctx).let { (upright, turned) -> listOf(upright, turned).firstOrNull { it.landscape == landscape } ?: upright }
 
     fun shown(ctx: Context, landscape: Boolean): KeyboardStyle = of(landscape, screenOf(ctx, landscape).widthDp).style
 
@@ -64,12 +63,10 @@ object KeyboardStyles {
     fun toggleOneHanded(built: KeyboardArea.Screen) = of(built).let { write(built.landscape, if (it.oneHanded) it.oneHandedOff() else it.oneHandedOn()) }
 
     fun splitDockOffered(ctx: Context): Boolean {
-        val screens = KeyboardArea.screens(ctx)
-        return listOf(false, true).any { landscape -> offersSplitDock(of(landscape, screenOf(screens, landscape).widthDp)) }
+        val (upright, turned) = KeyboardArea.screens(ctx)
+        val stored = { landscape: Boolean -> styleKey(landscape).getValue() to underKey(landscape).getValue() }
+        return RustKeyboardStyles.splitDockOffered(stored(false), stored(true), upright.landscape to upright.widthDp, turned.landscape to turned.widthDp)
     }
-
-    private fun offersSplitDock(s: KeyboardStyleState): Boolean =
-        s.splits || s.under == KeyboardStyleUnder.SPLIT || s.under == KeyboardStyleUnder.ONE_HANDED_OVER_SPLIT
 
     // one edit: the service and the input view read both as either changes
     private fun write(landscape: Boolean, state: KeyboardStyleState) {

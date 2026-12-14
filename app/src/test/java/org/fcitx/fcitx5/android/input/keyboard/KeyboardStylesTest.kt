@@ -129,4 +129,15 @@ class KeyboardStylesTest {
         TestStyles.clear()
         assertTrue(KeyboardStyles.splitDockOffered(ctx))
     }
+
+    // 横屏 both ways: the keyboard never shows 竖屏's, which unstored does not split at the upright width (Rust's rule)
+    @Test
+    @Config(qualifiers = "w800dp-h1280dp-port")
+    fun aTabletOffersTheDockByItsTurnedStyleAlone() {
+        TestStyles.clear()
+        TestStyles.set(KeyboardStyle.NORMAL, landscape = true)
+        assertFalse(KeyboardStyles.splitDockOffered(ctx))
+        TestStyles.clear()
+        assertTrue(KeyboardStyles.splitDockOffered(ctx))
+    }
 }
