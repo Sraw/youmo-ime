@@ -131,12 +131,13 @@ final class BoardsHarnessTests: HarnessCase {
         until(field, "value ENDSWITH '，'")
     }
 
-    /// A key's swipes set to 光标到开头, 光标到结尾, 切键盘 and 表情.
+    /// A key's swipes set to 光标到开头, 光标到结尾, 切键盘 and 表情; the typing guard off, which would take 光标到结尾 while
+    /// x is still in the code.
     // @From("testSwipeCommands")
     // @Uat("KB-177")
     func testSwipeCommands() throws {
         try launch(methods: "keyboard-us,engine-pinyin",
-               options: "key_swipes=full/a.up\tfield_start\\nfull/s.up\tfield_end\\nfull/d.up\tchoose_keyboard\\nfull/f.up\temoji")
+               options: "key_swipes=full/a.up\tfield_start\\nfull/s.up\tfield_end\\nfull/d.up\tchoose_keyboard\\nfull/f.up\temoji,swipe_guard_typing=false")
         type("ok")
         app.buttons["key-space"].tap()
         swipe("a")

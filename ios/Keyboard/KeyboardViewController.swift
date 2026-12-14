@@ -708,16 +708,16 @@ final class KeyboardViewController: UIInputViewController {
         case _ where name.count > 1 && name.contains(":"): NSLog("youmo scene: the key %@ does nothing yet", name)
         default: press(KeyPress(name: name, plain: name), touch)
         }
-        if name == "space" { lastSpace = ProcessInfo.processInfo.systemUptime }
+        if name == "space" { lastSpace = KeyClock.now() }
     }
 
-    private var lastSpace: TimeInterval?
+    private var lastSpace: Int64?
 
     /// 连按两下空格打出: a pair's second space types the chosen text, the first's space taken back where it typed one.
-    private func secondSpace(_ first: TimeInterval?) -> Bool {
+    private func secondSpace(_ first: Int64?) -> Bool {
         let marks = !keys.punctuation.isEmpty
         guard let text = doubleSpaceText(choice: keys.touches.settings.doubleSpace, chineseMarks: marks) else { return false }
-        let since = first.map { Int64((ProcessInfo.processInfo.systemUptime - $0) * 1000) } ?? -1
+        let since = first.map { KeyClock.now() - $0 } ?? -1
         let address = traits.kind != "text"
         guard doubleSpaceTwice(sinceLastMs: since, english: Typing.shared.english, address: address) else { return false }
         let before = textDocumentProxy.documentContextBeforeInput?.utf16.last.map(Int32.init) ?? -1

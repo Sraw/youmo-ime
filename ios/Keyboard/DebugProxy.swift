@@ -65,7 +65,7 @@ final class DebugProxy {
             "selected": proxy.selectedText ?? NSNull(), "doc": doc ?? NSNull(), "news": news(),
             "traits": [
                 "content": t.content?.rawValue ?? NSNull(), "keyboard": t.keyboard.rawValue, "returnKey": t.returnKey.rawValue,
-                "capitals": t.capitals.rawValue, "corrects": t.corrects, "secret": t.secret.map { $0 as Any } ?? NSNull(),
+                "capitals": t.capitals.rawValue, "corrects": proxy.autocorrectionType != .no && proxy.spellCheckingType != .no, "secret": t.secret.map { $0 as Any } ?? NSNull(),
             ] as [String: Any],
         ]
     }
