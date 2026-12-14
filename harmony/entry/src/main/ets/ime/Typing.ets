@@ -337,11 +337,16 @@ export class Typing {
   }
 
   static setStore(context: common.Context): void {
-    Typing.context = context;
-    Typing.store = SettingsStore.of(context, Writer.KEYBOARD);
-    Typing.session = Typing.sessionOf(Typing.store, new SystemPacks(Typing.store, context.resourceManager));
-    Typing.mailbox = new Mailbox(Typing.store, new DoneNotes(Typing.store.dataFiles));
     KeyFeedback.setContext(context);
+    Typing.useStore(context, SettingsStore.of(context, Writer.KEYBOARD));
+  }
+
+  /** [store] for the settings and data, the system's feedback switches unread: the test harness's. */
+  static useStore(context: common.Context, store: SettingsStore): void {
+    Typing.context = context;
+    Typing.store = store;
+    Typing.session = Typing.sessionOf(store, new SystemPacks(store, context.resourceManager));
+    Typing.mailbox = new Mailbox(store, new DoneNotes(store.dataFiles));
     Typing.trySettings();
     onStoreWanted(() => Typing.letGo());
     // the layouts and themes are files of the data directory, which is found only now

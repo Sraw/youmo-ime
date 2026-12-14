@@ -1,0 +1,127 @@
+// A field the keyboard types into in place of IME Kit's InputClient: its text, cursor and selection, the preview it
+// shows, and the calls made of it. What the system tells back of an edit (selectionChange) is queued, as the system
+// tells it after the call returns, and sent by the harness's settle().
+import { inputMethodEngine } from '@kit.IMEKit';
+import { Field } from '../../../main/ets/ime/Field';
+
+export class FakeField implements Field {
+  text: string = '';
+  // the selection, start <= end; a cursor where they are one
+  start: number = 0;
+  end: number = 0;
+  preview: string = '';
+  readonly calls: string[] = [];
+  // the selection changes the system would tell, oldest first
+  readonly told: number[][] = [];
+  private readonly attribute: inputMethodEngine.EditorAttribute;
+
+  constructor(pattern: number = inputMethodEngine.PATTERN_TEXT,
+    enterKey: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED) {
+    this.attribute = { inputPattern: pattern, enterKeyType: enterKey, isTextPreviewSupported: false };
+  }
+
+  private moved(start: number, end: number): void {
+    const before = this.start !== start || this.end !== end;
+    this.start = start;
+    this.end = end;
+    if (before) {
+      this.told.push([start, end]);
+    }
+  }
+
+  private replace(text: string): void {
+    this.text = this.text.substring(0, this.start) + text + this.text.substring(this.end);
+    const at = this.start + text.length;
+    this.start = at;
+    this.end = at;
+    this.told.push([at, at]);
+  }
+
+  insertTextSync(text: string): void {
+    this.calls.push(`insert ${text}`);
+    this.replace(text);
+  }
+
+  deleteForwardSync(length: number): void {
+    this.calls.push(`deleteForward ${length}`);
+    if (this.start === this.end) {
+      this.end = Math.min(this.text.length, this.end + length);
+    }
+    this.replace('');
+  }
+
+  deleteBackwardSync(length: number): void {
+    this.calls.push(`deleteBackward ${length}`);
+    if (this.start === this.end) {
+      this.start = Math.max(0, this.start - length);
+    }
+    this.replace('');
+  }
+
+  getForwardSync(length: number): string {
+    return this.text.substring(this.end, this.end + length);
+  }
+
+  getBackwardSync(length: number): string {
+    return this.text.substring(Math.max(0, this.start - length), this.start);
+  }
+
+  getTextIndexAtCursorSync(): number {
+    return this.start;
+  }
+
+  getEditorAttributeSync(): inputMethodEngine.EditorAttribute {
+    return this.attribute;
+  }
+
+  moveCursorSync(direction: number): void {
+    this.calls.push(`moveCursor ${direction}`);
+    const at = direction === inputMethodEngine.Direction.CURSOR_LEFT ? Math.max(0, this.start - 1) :
+      direction === inputMethodEngine.Direction.CURSOR_RIGHT ? Math.min(this.text.length, this.end + 1) : this.start;
+    this.moved(at, at);
+  }
+
+  selectByMovementSync(movement: inputMethodEngine.Movement): void {
+    this.calls.push(`selectByMovement ${movement.direction}`);
+    if (movement.direction === inputMethodEngine.Direction.CURSOR_LEFT) {
+      this.moved(Math.max(0, this.start - 1), this.end);
+    } else if (movement.direction === inputMethodEngine.Direction.CURSOR_RIGHT) {
+      this.moved(this.start, Math.min(this.text.length, this.end + 1));
+    }
+  }
+
+  selectByRangeSync(range: inputMethodEngine.Range): void {
+    this.calls.push(`selectByRange ${range.start} ${range.end}`);
+    const a = Math.max(0, Math.min(this.text.length, Math.min(range.start, range.end)));
+    const b = Math.max(0, Math.min(this.text.length, Math.max(range.start, range.end)));
+    this.moved(a, b);
+  }
+
+  setPreviewTextSync(text: string, _range: inputMethodEngine.Range): void {
+    this.calls.push(`preview ${text}`);
+    this.preview = text;
+  }
+
+  finishTextPreviewSync(): void {
+    this.calls.push('finishPreview');
+    this.preview = '';
+  }
+
+  sendExtendAction(action: inputMethodEngine.ExtendAction): Promise<void> {
+    this.calls.push(`extend ${action}`);
+    if (action === inputMethodEngine.ExtendAction.SELECT_ALL) {
+      this.moved(0, this.text.length);
+    }
+    return Promise.resolve();
+  }
+
+  sendKeyFunction(action: number): Promise<boolean> {
+    this.calls.push(`keyFunction ${action}`);
+    return Promise.resolve(true);
+  }
+
+  /** The selection changes told since the last, oldest first. */
+  take(): number[][] {
+    return this.told.splice(0, this.told.length);
+  }
+}

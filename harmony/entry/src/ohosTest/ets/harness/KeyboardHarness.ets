@@ -1,17 +1,77 @@
 // The keyboard's keys with no page: KeyboardActs builds the board's scene from the HAP's own layouts and theme, and a
 // tap goes in as a finger at a key's centre, through the same Rust touch rules, on the virtual clock.
 import { abilityDelegatorRegistry } from '@kit.TestKit';
+import { UIUtils } from '@kit.ArkUI';
 import { SceneSize, SceneTheme, TouchAct } from 'libyoumo_ohos.so';
 import { ActsView, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
 import { KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
 import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
 import { Clock, KeyClock } from '../../../main/ets/ime/Touches';
+import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
+import { Typing } from '../../../main/ets/ime/Typing';
+import { FakeField } from './FakeField';
+import { MemoryPrefs } from './MemoryPrefs';
+import { SeenFiles, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
+import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 import { present } from './Strict';
 import { VirtualClock } from './VirtualClock';
 
 // the HAP's built-in theme, as Typing.drawnTheme starts
 const THEME = 'scene/pixel.xml';
 const MEASURE_PX = 512;
+// the engine opening, in real time: it reads the text pack
+const OPEN_MS = 20000;
+const REAL_STEP_MS = 50;
+
+// the keyboard's process is made once a test process: the store, the files, the engine's pack
+let typingSet: boolean = false;
+
+// the keys whose page's monitors the harness's stand in for (addMonitor takes named functions only)
+let following: KeyboardActs | undefined = undefined;
+const FOLLOWED: string[] = ['fieldStarts', 'preedit', 'capsTold', 'im', 'letters', 'scheme', 'plain', 'tables', 'opens', 'flips',
+  'writing', 'layouts', 'fieldStops', 'hides'];
+
+function followFieldStart(): void {
+  following?.fieldStarted();
+  following?.rebuild();
+}
+
+function followPreedit(): void {
+  following?.preeditChanged();
+}
+
+function followCaps(): void {
+  following?.capsTold();
+}
+
+function followMethod(): void {
+  following?.methodChanged();
+}
+
+function followLetters(): void {
+  if (following?.board === 'Text') {
+    following.lettersChanged();
+  }
+}
+
+function followRebuild(): void {
+  following?.closePopup();
+  following?.rebuild();
+}
+
+function followLayouts(): void {
+  following?.layoutsChanged();
+}
+
+function followStop(): void {
+  following?.fingers?.cancel();
+}
+
+function realWait(ms: number): Promise<void> {
+  return new Promise<void>((done: () => void) => {
+    setTimeout(done, ms);
+  });
+}
 
 /** What the page would draw, kept to be read. */
 class PageRecord implements ActsView {
@@ -99,7 +159,76 @@ export class KeyboardHarness {
     }
   }
 
+  /** The keyboard with the real engine and the HAP's text pack, typing into [field] once the engine is open. */
+  static async typing(field: FakeField): Promise<KeyboardHarness> {
+    if (!typingSet) {
+      const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
+      Typing.setFiles(context.filesDir, context.resourceManager);
+      const own = new SystemData(context);
+      own.find(false);
+      Typing.useStore(context, new SettingsStore(new MemoryPrefs(), Writer.KEYBOARD, new SystemData(context), new SeenFiles(own)));
+      typingSet = true;
+    }
+    const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+    h.follow();
+    h.field = field;
+    ImeEvents.inputStart(field);
+    await h.until(() => Typing.shown.opens > 0 && Typing.shown.gate === undefined, OPEN_MS);
+    h.settle();
+    return h;
+  }
+
+  field: FakeField | undefined = undefined;
+
+  // KeyboardPage's monitors, which the keys follow: Typing tells its changes by the same fields
+  private follow(): void {
+    following = this.acts;
+    const shown = Typing.shown;
+    UIUtils.addMonitor(shown, 'fieldStarts', followFieldStart, { isSynchronous: true });
+    UIUtils.addMonitor(shown, 'preedit', followPreedit, { isSynchronous: true });
+    UIUtils.addMonitor(shown, 'capsTold', followCaps, { isSynchronous: true });
+    UIUtils.addMonitor(shown, 'im', followMethod, { isSynchronous: true });
+    UIUtils.addMonitor(shown, ['letters', 'scheme'], followLetters, { isSynchronous: true });
+    UIUtils.addMonitor(shown, ['plain', 'tables', 'opens', 'flips', 'writing'], followRebuild, { isSynchronous: true });
+    UIUtils.addMonitor(shown, 'layouts', followLayouts, { isSynchronous: true });
+    UIUtils.addMonitor(shown, ['fieldStops', 'hides'], followStop, { isSynchronous: true });
+  }
+
+  /** What the system tells back of the field's edits, told until there is no more; the timers due now run. */
+  settle(): void {
+    const field = this.field;
+    for (let told = field?.take() ?? []; told.length > 0; told = field?.take() ?? []) {
+      told.forEach((at: number[]) => ImeEvents.selectionChanged(at[0], at[1]));
+    }
+    this.clock.advance(0);
+  }
+
+  /** Waits for [ready], the virtual clock moved on with the real one, failing past [realMs]. */
+  async until(ready: () => boolean, realMs: number): Promise<void> {
+    for (let waited = 0; !ready(); waited += REAL_STEP_MS) {
+      if (waited >= realMs) {
+        throw new Error(`harness: not ready in ${realMs} ms`);
+      }
+      await realWait(REAL_STEP_MS);
+      this.clock.advance(REAL_STEP_MS);
+      this.settle();
+    }
+  }
+
+  /** Each letter's key tapped, the field's answers told after each. */
+  type(letters: string): void {
+    for (const c of letters) {
+      this.tap(c);
+      this.settle();
+    }
+  }
+
   close(): void {
+    if (this.field !== undefined) {
+      ImeEvents.inputStop();
+      UIUtils.clearMonitor(Typing.shown, FOLLOWED);
+      following = undefined;
+    }
     this.acts.fingers?.cancel();
     Clock.current = this.before;
   }
