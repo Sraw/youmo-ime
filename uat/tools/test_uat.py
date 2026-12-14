@@ -701,6 +701,36 @@ class JvmTest(unittest.TestCase):
         self.assertEqual((1, 2), (n["iosunit"], n["ios"]))
         self.assertEqual([f"SET-25: {uat.NO_IOS_TEST} (tag one with // @Uat(\"SET-25\"))"], problems)
 
+    def test_ets_ids_are_found_on_the_harness_case_right_below_them(self):
+        self.write("harmony/entry/src/ohosTest/ets/harness/Swipes.test.ets",
+                   "    // @Uat(\"KB-150\")\n    // @From uat/scripts/02-keyboard.py kb150\n"
+                   "    it('backspaceUp', 0, async () => harnessCase('SwipesHarness/backspaceUp',\n      async () => {\n"
+                   "    // @Uat(\"KB-151\", \"KB-152\")\n    it('space', 0, async () => harnessCase('SwipesHarness/space', async () => {\n"
+                   "    // @Uat(\"XX-01\")\n    function helper() {}\n")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            found = uat.harmony_uat_tests([os.path.join(self.tmp.name, "harmony")])
+        self.assertEqual({"KB-150": [("SwipesHarness", "backspaceUp")], "KB-151": [("SwipesHarness", "space")],
+                          "KB-152": [("SwipesHarness", "space")]}, found)
+        self.assertIn("3 @Uat, 2 read", err.getvalue())
+
+    def test_harmonyunit_runs_elsewhere_still_needs_its_test_and_reads_harness_results(self):
+        self.assertEqual("harmonyunit", uat.place("harmonyunit:SwipesHarness 的 space"))
+        self.assertIs(uat.Elsewhere, case("KB-150", "harmonyunit:x").unmet(SimpleNamespace(voice=False))[0])
+        cases = {"KB-150": "harmonyunit:x", "KB-151": "harmonyunit:y"}
+        n, problems = uat.tally(cases, {c: "P1" for c in cases}, set(),
+                                harmony_found={"KB-150": [("SwipesHarness", "backspaceUp")]})
+        self.assertEqual(2, n["harmonyunit"])
+        self.assertEqual([f"KB-151: {uat.NO_HARMONY_TEST} (tag one with // @Uat(\"KB-151\"))"], problems)
+        path = os.path.join(self.tmp.name, "harness-results.tsv")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("SwipesHarness/backspaceUp\t通过\t\nSwipesHarness/space\t失败\tError in space, expect 1\n")
+        rec = uat.jvm_record({"KB-150": [("SwipesHarness", "backspaceUp")], "KB-151": [("SwipesHarness", "space")]},
+                             uat.harmony_results(path), ["KB-150", "KB-151", "KB-152"])
+        self.assertEqual({"KB-150": ("通过", "SwipesHarness.backspaceUp"),
+                          "KB-151": ("失败", "SwipesHarness.space：Error in space, expect 1"),
+                          "KB-152": ("阻塞", "没有 @Uat 测试")}, rec)
+
     def test_xcresults_tests_are_read_by_suite_and_method(self):
         doc = {"testNodes": [{"nodeType": "Test Plan", "name": "Youmo", "children": [
             {"nodeType": "Unit test bundle", "name": "YoumoHarnessTests", "children": [
