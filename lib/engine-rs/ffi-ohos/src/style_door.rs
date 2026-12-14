@@ -82,6 +82,66 @@ object! {
 }
 
 object! {
+    /// Beside a split's docked narrow keyboard on a large screen, in vp from the left: `kind` `Pad` or `Columns`, none when
+    /// `area_width` is 0.
+    pub struct WidePlace {
+        pub board_x: i32,
+        pub kind: String,
+        pub area_x: i32,
+        pub area_width: i32,
+    }
+}
+
+/// [side] `Pad`/`Columns`/`None`, [dock] `Right`/`Left`/`Full` as stored; the large screen is [screen_class]'s.
+pub fn wide_place(large: bool, side: &str, dock: &str, narrow: bool, width_dp: i32) -> Option<WidePlace> {
+    use split_keyboard::{AreaKind, WideSide};
+    let side = match side {
+        "Columns" => WideSide::Columns,
+        "None" => WideSide::None,
+        _ => WideSide::Pad,
+    };
+    let dock = match dock {
+        "Left" => Dock::Left,
+        "Full" => Dock::Full,
+        _ => Dock::Right,
+    };
+    let placed = split_keyboard::placement(Dock::Full, dock, true, false, width_dp);
+    split_keyboard::wide(large, side, placed, narrow, width_dp).map(|w| WidePlace {
+        board_x: w.board_x_dp,
+        kind: match w.area.map(|a| a.kind) {
+            Some(AreaKind::Pad) => "Pad",
+            Some(AreaKind::Columns) => "Columns",
+            None => "",
+        }
+        .into(),
+        area_x: w.area.map_or(0, |a| a.x_dp),
+        area_width: w.area.map_or(0, |a| a.width_dp),
+    })
+}
+
+/// `Phone`, `PhoneTurned` or `Large`; HarmonyOS draws both the split and the side area.
+pub fn screen_class_name(width_dp: i32, height_dp: i32) -> &'static str {
+    use youmo_scene::rules::screen_shape::{Caps, ScreenClass, screen_class};
+    match screen_class(width_dp, height_dp, Caps::ALL) {
+        ScreenClass::Phone => "Phone",
+        ScreenClass::PhoneTurned => "PhoneTurned",
+        ScreenClass::Large => "Large",
+    }
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(catch_unwind)]
+pub fn screen_class(width_dp: i32, height_dp: i32) -> String {
+    screen_class_name(width_dp, height_dp).into()
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(catch_unwind)]
+pub fn wide_side_place(large: bool, side: String, dock: String, narrow: bool, width_dp: i32) -> Option<WidePlace> {
+    wide_place(large, &side, &dock, narrow, width_dp)
+}
+
+object! {
     /// The one-handed keys: at the left or not, and their width in vp.
     pub struct HandPlace {
         pub left: bool,
@@ -255,6 +315,20 @@ impl FloatingResize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unfolded_screen_is_large_and_its_pad_goes_beside_the_nine_keys() {
+        assert_eq!("Large", screen_class_name(673, 841));
+        assert_eq!("Phone", screen_class_name(337, 841));
+        assert_eq!("PhoneTurned", screen_class_name(851, 393));
+        let p = wide_place(true, "Pad", "Right", true, 673).unwrap();
+        assert_eq!(("Pad", 0), (p.kind.as_str(), p.area_x));
+        assert!(p.board_x > p.area_width);
+        let c = wide_place(true, "Columns", "Left", true, 673).unwrap();
+        assert_eq!("Columns", c.kind);
+        assert!(wide_place(true, "None", "Right", true, 673).is_none());
+        assert!(wide_place(false, "Pad", "Right", true, 851).is_none());
+    }
 
     #[test]
     fn the_toolbar_turns_one_handed_on_and_back() {

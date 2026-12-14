@@ -20,7 +20,7 @@ const MAX_DESCRIPTION: usize = 200;
 const LETTERS_MAX: usize = 5;
 const ON_OFF: [&str; 2] = ["on", "off"];
 const POPUP_FROM: [&str; 5] = ["preset", "list", "none", "nine", "group"];
-pub const FAMILIES: [&str; 14] = [
+pub const FAMILIES: [&str; 15] = [
     "letters",
     "luan17",
     "zhuyin",
@@ -35,6 +35,7 @@ pub const FAMILIES: [&str; 14] = [
     "expanded-side",
     "number-row",
     "expanded-bottom",
+    "wide",
 ];
 pub const KINDS: [&str; 4] = ["letter", "function", "space", "enter"];
 pub const SCROLL: &str = "scroll";
@@ -42,7 +43,7 @@ pub const SLOT_KINDS: [&str; 6] =
     ["handwriting-pad", "nine-side", "handwriting-candidates", "symbol-categories", "symbol-grid", SCROLL];
 pub const NEEDED_SLOTS: [&str; 5] =
     ["handwriting-pad", "nine-side", "handwriting-candidates", "symbol-categories", "symbol-grid"];
-pub const SCROLL_FAMILIES: [&str; 4] = ["letters", "grouped", "nine", "number"];
+pub const SCROLL_FAMILIES: [&str; 5] = ["letters", "grouped", "nine", "number", "wide"];
 pub const MAX_SCROLLS: usize = 2;
 pub const MAX_SHOW: i32 = 8;
 pub const SCROLL_LOOK: &str = "function";

@@ -320,6 +320,18 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     val lettersShown get() = KeyboardNames.base(currentKeyboardName) == TextKeyboard.Name
 
+    /** A keyboard that docks to a side when split (九键, 14/18 键, 笔画, 注音), not a panel: the wide screen's side area goes beside it. */
+    val narrowShown get() = !lettersShown && currentKeyboard.let { it != null && it !is NumberKeyboard }
+
+    /** A wide screen's side area: its keys type as this window's keyboards do. */
+    fun attachSide(keyboard: BaseKeyboard) {
+        keyboard.keyActionListener = keyActionListener
+        keyboard.popupActionListener = popupActionListener
+        keyboard.say = { message, undo -> service.say(message, undo) }
+        keyboard.typingTouches.tell = { message -> service.say(message) }
+        keyboard.typingTouches.clock = typingClock
+    }
+
     // not letters (split and one-handed place it as the nine keys), yet its characters typed one by one are offered as a word
     val wordKeysShown get() = lettersShown || KeyboardNames.base(currentKeyboardName) == StrokeKeyboard.Name
 

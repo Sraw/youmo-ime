@@ -1200,7 +1200,7 @@ pub struct Screen {
 
 impl Screen {
     pub fn large(&self) -> bool {
-        self.width_dp.min(self.tall_dp) >= LARGE_SHORT_SIDE_DP
+        crate::rules::screen_shape::large_short_side(self.width_dp, self.tall_dp)
     }
 }
 
@@ -1239,7 +1239,6 @@ const ROW_DP: i32 = 48;
 const COMPACT_ROW_DP: i32 = 34;
 const LARGE_ROW_DP: i32 = 56;
 const LARGE_COMPACT_ROW_DP: i32 = 48;
-const LARGE_SHORT_SIDE_DP: i32 = 600;
 
 const DENSITY: f64 = 2.625;
 

@@ -152,6 +152,17 @@ fn conditioned() -> Vec<SettingDef> {
             def("split_dock", Store::Theme, Kind::Choice(vec!["Right", "Left", "Full"]), text("Right"), THEME, ""),
             Cond::Fact("split_dock_offered"),
         ),
+        on(
+            when(
+                def("wide_side", Store::Theme, Kind::Choice(vec!["Pad", "Columns", "None"]), text("Pad"), THEME, ""),
+                // wide_side_offered: a split's dock to a side; the large screen itself is not kept, so not asked
+                Cond::All(vec![
+                    Cond::Fact("split_dock_offered"),
+                    Cond::Not(Box::new(Cond::Is("split_dock", text("Full")))),
+                ]),
+            ),
+            NOT_IOS,
+        ),
         def("follow_system_dark_mode", Store::Theme, Kind::Bool, Value::Bool(true), THEME, "section_day_night"),
         when(
             def(

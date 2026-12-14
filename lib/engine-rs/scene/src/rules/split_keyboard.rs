@@ -98,3 +98,64 @@ impl Sizes {
         v
     }
 }
+
+/// `wide_side`: what sits beside a docked narrow keyboard on a large screen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WideSide {
+    Pad,
+    Columns,
+    None,
+}
+
+/// The swap button between a docked keyboard and its pad, as wide as the side buttons.
+pub const SWAP_DP: i32 = ONE_HANDED_MIN_FREE_DP;
+/// A side column is this share of the narrow keyboard (its layout is 1 : 5 : 1).
+pub const COLUMN_SHARE: f64 = 0.2;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AreaKind {
+    Pad,
+    Columns,
+}
+
+/// Dp from the screen's left. Columns' area spans both columns and the keyboard between them, drawn under it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Area {
+    pub kind: AreaKind,
+    pub x_dp: i32,
+    pub width_dp: i32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Wide {
+    pub board_x_dp: i32,
+    pub area: Option<Area>,
+}
+
+/// Only for a split's dock (`placement` with splitting on: never one-handed nor floating) on a large screen; None keeps
+/// the dock as it is. Panels (`narrow` false) keep their side under a pad and sit centred under columns.
+pub fn wide(large: bool, side: WideSide, dock: Option<Placement>, narrow: bool, width_dp: i32) -> Option<Wide> {
+    let p = dock.filter(|_| large)?;
+    let k = p.width_dp;
+    match side {
+        WideSide::None => None,
+        WideSide::Pad => {
+            let pad = k.min(width_dp - k - SWAP_DP);
+            if !narrow || pad < DOCK_MIN_FREE_DP {
+                return None;
+            }
+            let (board_x_dp, x_dp) = if p.side == Dock::Left { (0, width_dp - pad) } else { (width_dp - k, 0) };
+            Some(Wide { board_x_dp, area: Some(Area { kind: AreaKind::Pad, x_dp, width_dp: pad }) })
+        }
+        WideSide::Columns => {
+            let column = (k as f64 * COLUMN_SHARE) as i32;
+            let whole = k + 2 * column;
+            let area = (narrow && whole <= width_dp).then(|| Area {
+                kind: AreaKind::Columns,
+                x_dp: (width_dp - whole) / 2,
+                width_dp: whole,
+            });
+            Some(Wide { board_x_dp: area.map_or((width_dp - k) / 2, |a| a.x_dp + column), area })
+        }
+    }
+}

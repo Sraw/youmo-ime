@@ -109,10 +109,10 @@ class BuiltInLayoutLintTest {
         // qwerty's ; and * (双拼's ing and a table's extra code keys, shown for one scheme or table): not named in 060-keys-unify,
         // a list and slots of their own wait on the editor's pages showing them
         fun unnamedKept(k: Written): Boolean = k.address ||
-            k.file == "number-row.xml" || k.file == "emoji-search.xml" || k.file == "expanded-bottom.xml" ||
+            k.file == "number-row.xml" || k.file == "emoji-search.xml" || k.file == "expanded-bottom.xml" || k.file == "wide-columns.xml" ||
             k.attrs.role in setOf("back", "lock", "reading", "lookup", "lookup-on") ||
             k.key.id in setOf("search", "emoji", "emoticon", "page-up", "page-down") ||
-            (k.file == "number.xml" && k.key.id.none { it.isLetterOrDigit() }) ||
+            ((k.file == "number.xml" || k.file == "wide-pad.xml") && k.key.id.none { it.isLetterOrDigit() }) ||
             (k.file == "qwerty.xml" && k.attrs.role in setOf("semicolon", "star"))
 
         // qwerty's ; and * (above), and 注音's keys: a zhuyin face has no room for a corner (rules C, its layouts' defaults)

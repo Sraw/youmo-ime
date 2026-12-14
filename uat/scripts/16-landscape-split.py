@@ -56,6 +56,18 @@ def size(box):
 case("LS-33", needs="jvm:WideScreenUatTest.anUnfoldedFoldableUprightIsLaidOutTurned、WideScreenUatTest.theUnfoldedFoldableTurnedIsAsHigh、"
      "WideScreenUatTest.theExpandedCandidatesTakeTheTurnedColumnsUpright")(lambda d: None)
 case("LS-35", needs="manual:折叠屏模拟器上 adb emu fold/unfold（或 wm size 在 412 和 673 dp 宽之间换）时键盘马上重排；没写成脚本")(lambda d: None)
+case("LS-60", needs="jvm:FoldableUatTest.aPadBesideTheNineKeysTypesAsTheNumberPad、FoldableUatTest.panelsStayDockedWithoutAPad")(lambda d: None)
+case("LS-61", needs="manual:折叠屏模拟器上打 nihao 一半折叠、展开；安卓 0.7.3 仍清掉编码（未做）")(lambda d: None)
+case("LS-62", needs="manual:折叠屏模拟器上按住键时 adb emu fold")(lambda d: None)
+case("LS-63", needs="jvm:FoldableUatTest.theSwapButtonMovesTheKeysAndThePadTogether")(lambda d: None)
+case("LS-64", needs="jvm:FoldableUatTest.columnsCentreTheNineKeys")(lambda d: None)
+case("LS-65", needs="jvm:FoldableUatTest.noneAndFullLeaveNoSideArea")(lambda d: None)
+case("LS-66", needs="jvm:FoldableUatTest.noneAndFullLeaveNoSideArea")(lambda d: None)
+case("LS-67", needs="jvm:FoldableUatTest.oneHandedOrFloatingHasNoSideArea")(lambda d: None)
+case("LS-69", needs="manual:自定义九键布局展开后的侧区和数字键盘页改的长按")(lambda d: None)
+case("LS-70", needs="manual:带 layouts/wide-pad.xml 的主题包")(lambda d: None)
+case("LS-71", needs="manual:备份往返")(lambda d: None)
+case("LS-72", needs="jvm:FoldableUatTest.aTabletTurnedIsLarge、FoldableUatTest.theOuterScreenHasNoSideArea")(lambda d: None)
 case("LS-44", needs="manual:折叠屏模拟器或 wm size 673×841 dp：展开两个方向都用横屏键盘样式，外屏用竖屏的；没写成脚本")(lambda d: None)
 case("LS-47", needs="jvm:ImeRoomViewTest.theAppKeeps120dpUnderTheBar、KeyboardHeightCapTest.whereTheFloorBindsTheKeysGiveWay、"
      "ImeRoomViewTest.theBarsInsetsComingWorkTheKeysOutAgain")(lambda d: None)

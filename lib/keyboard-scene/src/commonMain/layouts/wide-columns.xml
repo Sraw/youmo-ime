@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  宽屏两侧符号栏（wide_side=Columns），板 wide-columns：窄键盘居中时左右各一列符号，照微信输入法展开的样子。
+  App 把这一块排成「左列 + 窄键盘 + 右列」那么宽、放在窄键盘后面，中间的 gap 正好被窄键盘盖住：一列宽 = 窄键盘的五分之一（格子 1 : 5 : 1）。
+  符号是标点键（同九键 1 键：中文标点开着时出全角，键面 {punct:} 跟着变；\ 是、，^ 是……），最下一格左边切到符号面板、右边切到数字面板。行数五行，App 按窄键盘的键区高度排。
+  主题的样式按 wide-columns/<键> 选，主题包可带 layouts/wide-columns.xml 替换整块。
+-->
+<keyboard xmlns="https://youmo-ime/layout/1" id="wide-columns" name="两侧符号栏" family="wide" columns="7" preview="off" popups="off">
+  <defaults kind="letter" width="1" text-size="20"/>
+  <row>
+    <key id="comma" label="{punct:,}" send=","/>
+    <gap width="5"/>
+    <key id="backslash" label="{punct:\}" send="\"/>
+  </row>
+  <row>
+    <key id="period" label="{punct:.}" send="."/>
+    <gap width="5"/>
+    <key id="colon" label="{punct::}" send=":"/>
+  </row>
+  <row>
+    <key id="question" label="{punct:?}" send="?"/>
+    <gap width="5"/>
+    <key id="semicolon" label="{punct:;}" send=";"/>
+  </row>
+  <row>
+    <key id="exclam" label="{punct:!}" send="!"/>
+    <gap width="5"/>
+    <key id="ellipsis" label="{punct:^}" send="^"/>
+  </row>
+  <row>
+    <key id="symbols" role="symbols" kind="function" label="符" text-size="16" text-style="bold" send="layout:Symbol"
+         shortcut="symbols"/>
+    <gap width="5"/>
+    <key id="numbers" role="numbers" kind="function" label="123" text-size="14" text-style="bold" send="layout:Number"
+         shortcut="numbers"/>
+  </row>
+</keyboard>

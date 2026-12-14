@@ -357,6 +357,8 @@ class InputView(
         updateKeyboardSize(slide = true)
     }
 
+    private val widePlacing by lazy { WideSidePlacing(this, kawaiiBar.view, windowManager.view, leftPaddingSpace, rightPaddingSpace, keyboardWindow) { updateKeyboardSize() } }
+
     @Keep
     private val onStyleChangeListener = ManagedPreference.OnChangeListener<Any> { _, _ ->
         if (KeyboardStyles.of(floatingController.screenBuilt).let { it.floating == floating && it.splits == floatingController.splitsBuilt }) updateKeyboardSize(slide = true)
@@ -531,7 +533,7 @@ class InputView(
         }
     }
 
-    private var placed: List<Int?>? = null
+    private var placed: List<Any?>? = null
     private var placedSide: SplitKeyboard.Dock? = null
 
     private fun updateKeyboardSize(slide: Boolean = false) {
@@ -548,19 +550,16 @@ class InputView(
         val bottomPadding = if (floating) 0 else keyboardBottomPaddingPx
         oneHandedPlaced = placement != null && !floatingController.splitsBuilt
         placeScenes(if (floating) emptySet() else SceneWindow.placement(oneHandedPlaced, floatingController.splitsBuilt))
-        val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0, cutouts.first, cutouts.second)
+        val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0, cutouts.first, cutouts.second, widePlacing.decide(placement, oneHandedPlaced, floatingController.screenBuilt.large, windowManager.currentWindow === keyboardWindow))
         if (placing == placed) return
         boardMover.move(RustFloating.boardMove(slide, placed != null, placedSide, placement?.side))
         placed = placing
         placedSide = placement?.side
-        windowManager.view.updateLayoutParams {
-            height = boardHeight
-        }
-        bottomPaddingSpace.updateLayoutParams {
-            height = bottomPadding
-        }
+        windowManager.view.updateLayoutParams { height = boardHeight }
+        bottomPaddingSpace.updateLayoutParams { height = bottomPadding }
         val (cutLeft, cutRight) = if (floating) 0 to 0 else cutouts
         placeBoard(placement, sidePadding + cutLeft, sidePadding + cutRight)
+        widePlacing.place(placement, TextKeyboard.widthDp(context), boardHeight, theme) { showSideButtons(null) }
         BoardFollowers.place(boardFollowers, windowManager.view, placement?.side, sidePadding, cutLeft, cutRight)
     }
 

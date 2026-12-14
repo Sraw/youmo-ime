@@ -465,14 +465,14 @@ object LayoutReader {
     private val POPUP_FROM = listOf("preset", "list", "none", "nine", "group")
     private val NUMBER_ARG = Regex("[0-9]{1,2}")
     private val GROUP_ARG = Regex("[a-z;]{1,2}")
-    private val FAMILIES = listOf("letters", "luan17", "zhuyin", "nine", "zhuyin-nine", "stroke", "grouped", "number", "symbols", "handwriting", "emoji-search", "expanded-side", "number-row", "expanded-bottom")
+    private val FAMILIES = listOf("letters", "luan17", "zhuyin", "nine", "zhuyin-nine", "stroke", "grouped", "number", "symbols", "handwriting", "emoji-search", "expanded-side", "number-row", "expanded-bottom", "wide")
     private val KINDS = listOf("letter", "function", "space", "enter")
     const val SCROLL = "scroll"
     internal val SLOT_KINDS = listOf("handwriting-pad", "nine-side", "handwriting-candidates", "symbol-categories", "symbol-grid", SCROLL)
 
     /** The kinds a board lacks when its app board has them: a scroll slot is the layout's own choice. */
     internal val NEEDED_SLOTS = SLOT_KINDS - SCROLL
-    val SCROLL_FAMILIES = listOf("letters", "grouped", "nine", "number")
+    val SCROLL_FAMILIES = listOf("letters", "grouped", "nine", "number", "wide")
     const val MAX_SCROLLS = 2
     const val MAX_SHOW = 8
 

@@ -21,7 +21,7 @@ object KeyData {
 
     val ORDER = listOf(
         "qwerty", "k18", "k14", "nine", "number", "symbols", "zhuyin", "zhuyin-nine", "stroke",
-        "emoji", "emoticon", "emoji-search", "expanded-side", "number-row", "expanded-bottom",
+        "emoji", "emoticon", "emoji-search", "expanded-side", "number-row", "expanded-bottom", "wide-pad", "wide-columns",
     )
 
     data class Held(
