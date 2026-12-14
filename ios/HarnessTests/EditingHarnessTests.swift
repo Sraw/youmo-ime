@@ -34,7 +34,8 @@ final class EditingHarnessTests: HarnessCase {
         h.advance(0.3)
     }
 
-    /// Enter follows the field's return key: its label (VoiceOver's, the scene's returnLabel) and its icon.
+    /// Enter follows the field's return key: its label (VoiceOver's, the scene's returnLabel). Its icon is
+    /// TypingUITests.test8ReturnKey's screenshot.
     // @From("test8ReturnKey")
     func test8ReturnKey() throws {
         try launch(level: nil, ["-submitLabel", "search"])
@@ -171,11 +172,10 @@ final class EditingHarnessTests: HarnessCase {
         h.hide()
         wait("Hello5wor", "the keyboard hidden half way")
         h.show()
-        // its tap put the cursor at one end or the other
+        // the tap at the field's end: there the UI test's could land at either end, here it is the end
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
         type("a")
-        let typed = fieldText()
-        XCTAssertTrue(["Hello5wora", "AHello5wor"].contains(typed), typed)
+        XCTAssertEqual(fieldText(), "Hello5wora")
     }
 
     /// The app clears its field half way through a word (a message sent): the next word is its own. A candidate and a

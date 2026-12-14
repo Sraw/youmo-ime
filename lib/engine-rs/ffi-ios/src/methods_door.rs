@@ -578,6 +578,7 @@ mod tests {
 
     #[test]
     fn an_offer_is_shown_once_and_only_words_the_field_has() {
+        let _clock = crate::clock_door::tests_on_the_clock();
         let offers = WordOffers::new();
         let word = |t: &str| OfferedWord { text: t.into(), code: "abcd".into() };
         let offer = || Some(WordOffer { id: 3, words: vec![word("你好"), word("好")] });

@@ -387,6 +387,7 @@ impl Editing {
     pub(crate) fn clocked(clock: Box<dyn FnMut() -> i64>) -> Self {
         let mut e = Editing::default();
         e.session.clock = clock;
+        e.edited_at = (e.session.clock)();
         e
     }
 

@@ -2,7 +2,7 @@
 //! offers): Swift's `KeyClock.now`, so a test's virtual clock moves them as it moves Swift's timers. Kept apart from
 //! the field, which `field_end` makes anew.
 
-use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Instant;
 use youmo_board::forward_clock::ForwardClock;
 
@@ -14,38 +14,70 @@ pub trait KeyClockPort: Send + Sync {
     fn now_ms(&self) -> i64;
 }
 
-// the port and its readings together: a reading is of the port set before it or after, never half of each
-static CLOCK: Mutex<(Option<Arc<dyn KeyClockPort>>, ForwardClock)> = Mutex::new((None, ForwardClock::new()));
+struct Clock {
+    port: Option<Arc<dyn KeyClockPort>>,
+    // which port: a reading of one set since is not the clock's
+    given: u64,
+    forward: ForwardClock,
+}
+
+static CLOCK: Mutex<Clock> = Mutex::new(Clock { port: None, given: 0, forward: ForwardClock::new() });
 
 /// The clock Rust's windows read from now on, for the process.
 #[uniffi::export]
 pub fn key_clock(port: Arc<dyn KeyClockPort>) {
-    CLOCK.lock().unwrap_or_else(PoisonError::into_inner).0 = Some(port);
+    give(Some(port));
+}
+
+fn give(port: Option<Arc<dyn KeyClockPort>>) {
+    let mut c = CLOCK.lock().unwrap_or_else(PoisonError::into_inner);
+    c.port = port;
+    c.given += 1;
+}
+
+fn lock() -> MutexGuard<'static, Clock> {
+    CLOCK.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// The port's time in ms, never going back; before one is given, the process's own.
 pub(crate) fn now_ms() -> i64 {
-    let mut clock = CLOCK.lock().unwrap_or_else(PoisonError::into_inner);
-    let raw = match &clock.0 {
-        Some(p) => p.now_ms(),
-        None => {
-            static ORIGIN: OnceLock<Instant> = OnceLock::new();
-            ORIGIN.get_or_init(Instant::now).elapsed().as_millis() as i64
+    loop {
+        let (port, given) = {
+            let c = lock();
+            (c.port.clone(), c.given)
+        };
+        // read outside the lock: a port that calls back into Rust would otherwise deadlock
+        let raw = match port {
+            Some(p) => p.now_ms(),
+            None => {
+                static ORIGIN: OnceLock<Instant> = OnceLock::new();
+                ORIGIN.get_or_init(Instant::now).elapsed().as_millis() as i64
+            }
+        };
+        let mut c = lock();
+        if c.given == given {
+            return c.forward.read(raw);
         }
-    };
-    clock.1.read(raw)
+    }
+}
+
+/// Held by each test that sets the clock or times anything by it: the clock is the process's, the tests run side by side.
+#[cfg(test)]
+pub(crate) fn tests_on_the_clock() -> MutexGuard<'static, ()> {
+    static TESTS: Mutex<()> = Mutex::new(());
+    TESTS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::editing::{Editing, SILENT_MS, TOLD_WITHIN_MS, UNDO_SILENT_MS, UNHEARD_MS};
-    use crate::field_door::{Around, FIELD, field_end, field_start};
+    use crate::field_door::{Around, field_end, field_now, field_start};
     use crate::methods_door::{OfferedWord, WordOffer, WordOffers};
     use std::sync::atomic::{AtomicI64, Ordering};
     use youmo_board::context::Context;
 
-    // the one port of the process: the tests that read it are this one
+    // the virtual port's time, while this test holds the clock
     static AT: AtomicI64 = AtomicI64::new(10_000_000);
 
     struct Virtual;
@@ -66,7 +98,7 @@ mod tests {
     }
 
     fn field_clock() -> i64 {
-        FIELD.with_borrow_mut(Editing::now)
+        field_now()
     }
 
     // the silence after a write taken for the app's, [ms] after it on the port's clock
@@ -83,7 +115,16 @@ mod tests {
 
     #[test]
     fn the_windows_go_by_the_port() {
+        let _clock = tests_on_the_clock();
         key_clock(Arc::new(Virtual));
+        // the process's own again after, also where an assertion fails
+        struct Back;
+        impl Drop for Back {
+            fn drop(&mut self) {
+                give(None);
+            }
+        }
+        let _back = Back;
         // each window's time read off the port, as the harness moves it
         let mut e = Editing::default();
         for ms in [SILENT_MS, TOLD_WITHIN_MS, UNHEARD_MS, UNDO_SILENT_MS] {

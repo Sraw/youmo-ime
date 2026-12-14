@@ -54,7 +54,13 @@ pub enum FieldTold {
 
 thread_local! {
     // the main thread's: the one controller showing the keyboard starts its field anew (the session is not Send)
-    pub(crate) static FIELD: RefCell<Editing> = RefCell::default();
+    static FIELD: RefCell<Editing> = RefCell::default();
+}
+
+/// The time the field's windows read.
+#[cfg(test)]
+pub(crate) fn field_now() -> i64 {
+    FIELD.with_borrow_mut(Editing::now)
 }
 
 /// Another field, or the same shown anew.

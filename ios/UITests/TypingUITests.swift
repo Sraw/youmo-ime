@@ -766,6 +766,15 @@ final class TypingUITests: XCTestCase {
         use("level-emoji-HIGH", themes: false)
     }
 
+    /// Enter's icon for a search field, by its screenshot (17-return-search); its labels are EditingHarnessTests'.
+    func test8ReturnKey() {
+        launch(level: nil, ["-submitLabel", "search"])
+        // the keyboard is drawn before it is told the field: the label comes with the next scene
+        let search = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == '搜索'"), object: app.buttons["key-enter"])
+        XCTAssertEqual(XCTWaiter.wait(for: [search], timeout: 5), .completed, app.buttons["key-enter"].label)
+        step("17-return-search")
+    }
+
     /// q held: its list (1 Q) over it, 1 under the finger typed on lifting; held and slid a key right, Q; slid down
     /// off it, nothing; swiped up, its first (1). The comma's list in the engine's marks.
     func testPopups() {
