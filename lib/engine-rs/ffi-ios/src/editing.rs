@@ -339,12 +339,19 @@ pub struct Editing {
 
 impl Default for Editing {
     fn default() -> Self {
+        // the keyboard's clock, a test's when it moves it: kept past field_end, which makes this anew
+        Editing::clocked(Box::new(crate::clock_door::now_ms))
+    }
+}
+
+impl Editing {
+    /// On [clock]'s time: a replay's or a test's never reads the keyboard's, which another test may be moving.
+    pub(crate) fn clocked(clock: Box<dyn FnMut() -> i64>) -> Self {
         let writes = Writes { field: ContextCaret::new(true), made: Vec::new() };
         // whole: the proxy takes any length
         let mut session = EditingSession::with(writes, usize::MAX, Box::new(|_| {}));
-        // the keyboard's clock, a test's when it moves it: kept past field_end, which makes this anew
-        session.clock = Box::new(crate::clock_door::now_ms);
-        // the uptime's, not 0: the windows timed from it not passed already
+        session.clock = clock;
+        // the clock's now: the windows timed from it not passed already
         let edited_at = (session.clock)();
         Editing {
             session,
@@ -378,17 +385,6 @@ impl Default for Editing {
             pairing: false,
             pair_tail: 0,
         }
-    }
-}
-
-impl Editing {
-    /// On [clock]'s time, for a replay.
-    #[cfg(feature = "replay")]
-    pub(crate) fn clocked(clock: Box<dyn FnMut() -> i64>) -> Self {
-        let mut e = Editing::default();
-        e.session.clock = clock;
-        e.edited_at = (e.session.clock)();
-        e
     }
 
     /// The time its windows read.

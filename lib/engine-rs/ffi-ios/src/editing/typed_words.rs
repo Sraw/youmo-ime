@@ -162,9 +162,8 @@ impl Board {
     fn new(habits: Habits, before: &str) -> Self {
         let f = FakeField::new(habits, before, "");
         let clock = Rc::new(Cell::new(0));
-        let mut e = Editing::default();
         let c = clock.clone();
-        e.session.clock = Box::new(move || c.get());
+        let mut e = Editing::clocked(Box::new(move || c.get()));
         e.start(&f.proxy);
         let mut b = Board {
             e,

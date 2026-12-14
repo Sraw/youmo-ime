@@ -54,9 +54,8 @@ impl Typist {
     fn new(habits: Habits, before: &str, after: &str) -> Self {
         let f = FakeField::new(habits, before, after);
         let clock = Rc::new(Cell::new(0));
-        let mut e = Editing::default();
         let c = clock.clone();
-        e.session.clock = Box::new(move || c.get());
+        let mut e = Editing::clocked(Box::new(move || c.get()));
         e.start(&f.proxy);
         let mut t = Typist {
             e,
