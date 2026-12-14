@@ -43,6 +43,7 @@ class ClipboardManagerClosedTest {
         assertEquals(emptyList<ClipboardEntry>(), ClipboardManager.entries(favorite = true))
         assertEquals(0, ClipboardManager.outdatedBy(0))
         assertNull(ClipboardManager.favorite(1))
+        assertNull(ClipboardManager.favoritesToBackUp())
         ClipboardManager.delete(1)
         val imported = context.getDatabasePath("imported")
         imported.delete()
