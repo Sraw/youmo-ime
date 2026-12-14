@@ -13,9 +13,9 @@ const TAG = 'youmo';
 
 export class ImeEvents {
   // a debug build's record of the events' order, which the harness's lifecycle table is measured from
-  private static told(event: string): void {
+  private static told(event: string, ...at: number[]): void {
     if (BuildProfile.DEBUG) {
-      hilog.info(DOMAIN, TAG, 'ime-event %{public}s', event);
+      hilog.info(DOMAIN, TAG, 'ime-event %{public}s %{public}s', event, at.join(' '));
     }
   }
 
@@ -41,7 +41,7 @@ export class ImeEvents {
   }
 
   static selectionChanged(newBegin: number, newEnd: number): void {
-    ImeEvents.told(`selectionChange ${newBegin} ${newEnd}`);
+    ImeEvents.told('selectionChange', newBegin, newEnd);
     Typing.selectionChanged(newBegin, newEnd);
   }
 }

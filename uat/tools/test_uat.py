@@ -724,9 +724,11 @@ class JvmTest(unittest.TestCase):
         self.assertEqual([f"KB-151: {uat.NO_HARMONY_TEST} (tag one with // @Uat(\"KB-151\"))"], problems)
         path = os.path.join(self.tmp.name, "harness-results.tsv")
         with open(path, "w", encoding="utf-8") as f:
-            f.write("SwipesHarness/backspaceUp\t通过\t\nSwipesHarness/space\t失败\tError in space, expect 1\n")
+            f.write("# abc123\nSwipesHarness/backspaceUp\t通过\t\nSwipesHarness/space\t失败\tError in space, expect 1\n")
+        results, head = uat.harmony_results(path)
+        self.assertEqual("abc123", head)
         rec = uat.jvm_record({"KB-150": [("SwipesHarness", "backspaceUp")], "KB-151": [("SwipesHarness", "space")]},
-                             uat.harmony_results(path), ["KB-150", "KB-151", "KB-152"])
+                             results, ["KB-150", "KB-151", "KB-152"])
         self.assertEqual({"KB-150": ("通过", "SwipesHarness.backspaceUp"),
                           "KB-151": ("失败", "SwipesHarness.space：Error in space, expect 1"),
                           "KB-152": ("阻塞", "没有 @Uat 测试")}, rec)

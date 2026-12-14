@@ -15,7 +15,7 @@ function typed(h: KeyboardHarness, words: string): void {
 export default function swipesHarnessTest() {
   describe('SwipesHarness', () => {
     // @Uat("KB-146")
-    // @From uat/scripts/02-keyboard.py kb146
+    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb146; Rust times by its own clock here, rerun once it takes the harness's
     it('spaceSlideMovesTheCursorAndSelects', 0, async () => harnessCase('SwipesHarness/spaceSlideMovesTheCursorAndSelects',
       async () => {
         const field = new FakeField();
@@ -33,7 +33,7 @@ export default function swipesHarnessTest() {
         expect(left).assertEqual('好');
       }));
     // @Uat("KB-147")
-    // @From uat/scripts/02-keyboard.py kb147
+    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb147; Rust times by its own clock here, rerun once it takes the harness's
     it('backspaceTapSlideAndHold', 0, async () => harnessCase('SwipesHarness/backspaceTapSlideAndHold', async () => {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field);
@@ -44,6 +44,7 @@ export default function swipesHarnessTest() {
       h.swipe('backspace', -1);
       const some = field.text;
       h.type('nihao');
+      const before = h.preedit().replace(/[ ']/g, '');
       h.swipe('backspace', -1);
       const typing = `${field.text}|${h.preedit()}`;
       typed(h, 'nihao women');
@@ -52,11 +53,12 @@ export default function swipesHarnessTest() {
       h.close();
       expect(one).assertEqual('你好我');
       expect(some.length < 2 && one.startsWith(some)).assertTrue();
+      expect(before).assertEqual('nihao');
       expect(typing).assertEqual(`${some}|`);
       expect(held).assertEqual('');
     }));
     // @Uat("KB-150")
-    // @From uat/scripts/02-keyboard.py kb150
+    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb150; Rust times by its own clock here, rerun once it takes the harness's
     it('backspaceUpClearsDownRestores', 0, async () => harnessCase('SwipesHarness/backspaceUpClearsDownRestores',
       async () => {
         const field = new FakeField();
@@ -75,6 +77,7 @@ export default function swipesHarnessTest() {
         h.swipe('backspace', 0, 1.5);
         const again = field.text;
         h.type('zhong');
+        const zhong = h.preedit().replace(/ /g, '');
         h.swipe('backspace', 0, -1.5);
         const upTyping = `${field.text}|${h.preedit()}`;
         h.swipe('backspace', 0, 1.5);
@@ -85,11 +88,12 @@ export default function swipesHarnessTest() {
         expect(restored).assertEqual('你好我们');
         expect(two).assertEqual('你好');
         expect(again).assertEqual('你好我们');
+        expect(zhong).assertEqual('zhong');
         expect(upTyping).assertEqual('你好我们|');
         expect(back).assertEqual('你好我们|zhong');
       }));
     // @Uat("KB-151")
-    // @From uat/scripts/02-keyboard.py kb151
+    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb151; Rust times by its own clock here, rerun once it takes the harness's
     it('spaceSlideMovesInThePreedit', 0, async () => harnessCase('SwipesHarness/spaceSlideMovesInThePreedit', async () => {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field);

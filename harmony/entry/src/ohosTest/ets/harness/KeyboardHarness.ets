@@ -16,7 +16,8 @@ import { MemoryPrefs } from './MemoryPrefs';
 import { FIELD_START } from './ClientCases';
 import { SeenFiles, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
-import { present } from './Strict';
+import { afterCase, need, present } from './Strict';
+import { PACK_NAME } from '../../../main/ets/common/Packs';
 import { VirtualClock } from './VirtualClock';
 
 // the HAP's built-in theme, as Typing.drawnTheme starts
@@ -34,6 +35,14 @@ const FOLLOWED: string[] = ['fieldStarts', 'preedit', 'capsTold', 'im', 'letters
 function followFieldStart(): void {
   following?.fieldStarted();
   following?.rebuild();
+}
+
+function followOpens(): void {
+  following?.engineOpened();
+}
+
+function followShape(): void {
+  following?.shapeChanged();
 }
 
 function followPreedit(): void {
@@ -54,17 +63,12 @@ function followLetters(): void {
   }
 }
 
-function followRebuild(): void {
-  following?.closePopup();
-  following?.rebuild();
-}
-
 function followLayouts(): void {
   following?.layoutsChanged();
 }
 
 function followStop(): void {
-  following?.fingers?.cancel();
+  following?.fieldStopped();
 }
 
 function realWait(ms: number): Promise<void> {
@@ -107,27 +111,37 @@ export class KeyboardHarness {
   private readonly before: KeyClock;
   // finger ids, one per touch
   private finger: number = 0;
+  private closed: boolean = false;
 
+  // the clock goes in first: what the keyboard makes from here on (WordOffers in resetForTests too) times by it
   private constructor() {
     this.before = Clock.current;
     Clock.current = this.clock;
+    afterCase(() => this.close());
     this.acts = new KeyboardActs(this.view);
   }
 
   /** The keys at [width] by [height] px and [density] (vp2px(1)), built once. */
   static open(width: number, height: number, density: number): KeyboardHarness {
     const h = new KeyboardHarness();
-    const res = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().resourceManager;
-    h.acts.load(res);
-    h.acts.start(density);
-    h.acts.theme = new SceneTheme(textOf(res, THEME), false, {}, {}, undefined);
-    h.acts.ready = true;
-    h.resize(width, height);
+    h.begin(width, height, density);
     return h;
   }
 
-  /** The keys' canvas at another size, as a fold or a turn lays it out. */
-  resize(width: number, height: number): void {
+  private begin(width: number, height: number, density: number): void {
+    const res = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().resourceManager;
+    this.acts.load(res);
+    this.acts.start(density);
+    this.acts.theme = new SceneTheme(textOf(res, THEME), false, {}, {}, undefined);
+    this.acts.ready = true;
+    this.resize(width, height);
+  }
+
+  /** The keys' canvas at another size and, as a fold may change it, [density], laid out as the page lays it out. */
+  resize(width: number, height: number, density?: number): void {
+    if (density !== undefined) {
+      this.acts.densityIs(density);
+    }
     this.acts.pxWidth = width;
     this.acts.pxHeight = height;
     this.acts.rebuild();
@@ -161,9 +175,11 @@ export class KeyboardHarness {
 
   /** The keyboard with the real engine and the HAP's text pack, typing into [field] once the engine is open. */
   static async typing(field: FakeField): Promise<KeyboardHarness> {
+    const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
+    need(context.resourceManager.getRawFileListSync('').includes(PACK_NAME), 'the text pack (build-hap.sh TEXT_PACK)');
+    const h = new KeyboardHarness();
     // each case's own process, as it were: the last one's engine closed, its words and files gone
     await Typing.resetForTests();
-    const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
     const dir = `${context.filesDir}/harness`;
     if (fileIo.accessSync(dir)) {
       fileIo.rmdirSync(dir);
@@ -174,7 +190,7 @@ export class KeyboardHarness {
     own.find(false);
     Typing.useStore(context, new SettingsStore(new MemoryPrefs(), Writer.KEYBOARD, new SystemData(context, dir),
       new SeenFiles(own)));
-    const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+    h.begin(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
     h.follow();
     h.switchField(field);
     await h.until(() => Typing.shown.opens > 0 && Typing.shown.gate === undefined, OPEN_MS);
@@ -193,7 +209,8 @@ export class KeyboardHarness {
     UIUtils.addMonitor(shown, 'capsTold', followCaps, { isSynchronous: true });
     UIUtils.addMonitor(shown, 'im', followMethod, { isSynchronous: true });
     UIUtils.addMonitor(shown, ['letters', 'scheme'], followLetters, { isSynchronous: true });
-    UIUtils.addMonitor(shown, ['plain', 'tables', 'opens', 'flips', 'writing'], followRebuild, { isSynchronous: true });
+    UIUtils.addMonitor(shown, ['opens', 'flips'], followOpens, { isSynchronous: true });
+    UIUtils.addMonitor(shown, ['writing', 'plain', 'tables'], followShape, { isSynchronous: true });
     UIUtils.addMonitor(shown, 'layouts', followLayouts, { isSynchronous: true });
     UIUtils.addMonitor(shown, ['fieldStops', 'hides'], followStop, { isSynchronous: true });
   }
@@ -276,13 +293,23 @@ export class KeyboardHarness {
     }
   }
 
+  /** The field stopped, the monitors and the clock put back; again is nothing. A case's end closes it too. */
   close(): void {
-    if (this.field !== undefined) {
-      ImeEvents.inputStop();
-      UIUtils.clearMonitor(Typing.shown, FOLLOWED);
-      following = undefined;
+    if (this.closed) {
+      return;
     }
-    this.acts.fingers?.cancel();
-    Clock.current = this.before;
+    this.closed = true;
+    try {
+      if (this.field !== undefined) {
+        ImeEvents.inputStop();
+      }
+      this.acts.fingers?.cancel();
+    } finally {
+      if (following === this.acts) {
+        UIUtils.clearMonitor(Typing.shown, FOLLOWED);
+        following = undefined;
+      }
+      Clock.current = this.before;
+    }
   }
 }

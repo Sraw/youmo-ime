@@ -218,7 +218,15 @@ export class KeyboardActs {
    * NumberPad.of: a number's field opens on the pad, any other on the letters; not remembered as the user's choice. A
    * new field's kind and Return are its own, and a Shift tapped once in the last one is not carried over (a lock is).
    */
+  /** What a finger held let go of, as a field starts or stops or the keyboard hides. */
+  letGo(): void {
+    this.fingers?.cancel();
+    this.closePopup();
+    Typing.touched(false);
+  }
+
   fieldStarted(): void {
+    this.letGo();
     this.holdAt = -1;
     // whether the space's long press talks is the field's and the pack's
     if (this.scene !== undefined) {
@@ -235,6 +243,27 @@ export class KeyboardActs {
     if (this.shift === 'once') {
       this.shift = 'none';
     }
+  }
+
+  fieldStopped(): void {
+    this.letGo();
+  }
+
+  // the engine's marks on the keys once it opens (it may open after the field's first build) and as 中英文标点 flips
+  engineOpened(): void {
+    this.rebuild();
+  }
+
+  // Shift and 分词 change places with writing; an email's or a URL's field types its marks as they are; a table
+  // changes the letters
+  shapeChanged(): void {
+    this.closePopup();
+    this.rebuild();
+  }
+
+  /** The screen's density (vp2px(1)), which a fold changes without changing the keys' size in vp. */
+  densityIs(density: number): void {
+    this.density = density;
   }
 
   // what the scene drew is as typing was then: 分词 in Shift's place (the nine keys' 1) and Return's face follow it
@@ -413,10 +442,8 @@ export class KeyboardActs {
     }
     const builtAt = nowMs();
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
-    hilog.info(DOMAIN, TAG, 'scene: %{public}d keys of %{public}s at %{public}dx%{public}d px (%{public}s), ' +
-      'built in %{public}s ms, drawn in %{public}s ms',
-      built.scene.keys.length, this.shownBoard(), this.pxWidth, this.pxHeight, this.density.toFixed(3),
-      (builtAt - started).toFixed(2), (nowMs() - builtAt).toFixed(2));
+    hilog.info(DOMAIN, TAG, 'scene: %{public}d keys built in %{public}s ms, drawn in %{public}s ms',
+      built.scene.keys.length, (builtAt - started).toFixed(2), (nowMs() - builtAt).toFixed(2));
   }
 
   px(dp: number): number {

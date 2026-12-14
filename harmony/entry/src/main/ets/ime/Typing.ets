@@ -29,7 +29,7 @@ import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../common/
 import { KeptList, KeptRestored } from '../common/KeptBackups';
 import { Exported, ImportCounts, Imports } from '../common/WordFiles';
 import { EnglishRow, ImportBatch, ItemRow, WordPut, WordRow } from '../common/Words';
-import { Field, RealField } from './Field';
+import { Field } from './Field';
 import { KeyFeedback } from './KeyFeedback';
 import { PANEL_ROOM } from './PanelRoom';
 import { applied, beforeCommand, beforeGlide, beforeMove, dropTyped, fieldAmong, FieldRead, FieldSides, GestureDoors, mayChange, ReplyWrites,
@@ -290,14 +290,7 @@ export class Typing {
   // what 撤销 does instead, after the clipboard's panel said something
   private static undoes: (() => void) | undefined = undefined;
   private static phrases: QuickPhrases | undefined = undefined;
-  private static offers: WordOffers = new WordOffers(Clock.current, {
-    // none while touches explore, as Android's
-    before: () => Typing.client === undefined || Typing.composing() || TouchGuide.on() ? null : Typing.before(Typing.client, FIELD_READ),
-    show: (words: Offered[]) => {
-      Typing.shown.offers = words;
-    },
-    seen: (id: number) => Typing.engineCall((e: Engine) => e.offerShown(id))
-  });
+  private static offers: WordOffers = Typing.newOffers();
   private static down: boolean = false;
   /** A held candidate's menu is shown: its lines are this engine's. */
   static menuOpen: boolean = false;
@@ -316,8 +309,7 @@ export class Typing {
   static inkDrawn: () => void = () => {};
   private static inkRest: number = -1;
   // kept with the restore it follows (Settings.handwritingKept)
-  private static inkSwitch: InkSwitch = new InkSwitch((on: boolean) =>
-    Typing.store?.put(HANDWRITING_OPEN, Typing.settings.handwritingKept(on)) ?? Promise.reject(new Error('no settings')));
+  private static inkSwitch: InkSwitch = Typing.newInkSwitch();
   private static writtenFor: WrittenFor = new WrittenFor(() => Typing.whole());
   static layouts: ChosenLayouts = new ChosenLayouts(readLayout);
   private static settings: Settings = new Settings();
@@ -612,11 +604,7 @@ export class Typing {
 
   private static controller: inputMethodEngine.KeyboardController | undefined = undefined;
 
-  static attach(client: inputMethodEngine.InputClient, controller?: inputMethodEngine.KeyboardController): void {
-    Typing.attachField(new RealField(client), controller);
-  }
-
-  /** As attach, the field already one (a test's stands in for the system's). */
+  /** The field typed into from here on: the system's (RealField) or a test's. */
   static attachField(client: Field, controller?: inputMethodEngine.KeyboardController): void {
     Typing.client = client;
     Typing.shown.clipboard = false;
@@ -2865,6 +2853,9 @@ export class Typing {
    * last store began is done (else that would land on the next case's files). Every static of this class is here.
    */
   static async resetForTests(): Promise<void> {
+    if (!BuildProfile.DEBUG) {
+      throw new Error('resetForTests is the test harness\'s');
+    }
     await Typing.storeWork;
     Typing.close();
     Typing.storeWork = Promise.resolve();
@@ -2888,15 +2879,9 @@ export class Typing {
     Typing.leading = -1;
     Typing.waited = { at: null, time: 0 };
     Typing.undoToken = 0;
+    Typing.undoes = undefined;
     Typing.phrases = undefined;
-    Typing.offers = new WordOffers(Clock.current, {
-    // none while touches explore, as Android's
-    before: () => Typing.client === undefined || Typing.composing() || TouchGuide.on() ? null : Typing.before(Typing.client, FIELD_READ),
-    show: (words: Offered[]) => {
-      Typing.shown.offers = words;
-    },
-    seen: (id: number) => Typing.engineCall((e: Engine) => e.offerShown(id))
-  });
+    Typing.offers = Typing.newOffers();
     Typing.down = false;
     Typing.menuOpen = false;
     Typing.nine = false;
@@ -2907,9 +2892,9 @@ export class Typing {
     Typing.store = undefined;
     Typing.addresses = undefined;
     Typing.ink = undefined;
+    Typing.inkDrawn = () => {};
     Typing.inkRest = -1;
-    Typing.inkSwitch = new InkSwitch((on: boolean) =>
-    Typing.store?.put(HANDWRITING_OPEN, Typing.settings.handwritingKept(on)) ?? Promise.reject(new Error('no settings')));
+    Typing.inkSwitch = Typing.newInkSwitch();
     Typing.writtenFor = new WrittenFor(() => Typing.whole());
     Typing.layouts = new ChosenLayouts(readLayout);
     Typing.settings = new Settings();
@@ -2935,6 +2920,22 @@ export class Typing {
     Typing.voiceWatch = undefined;
   }
 
+  // declared and reset alike
+  private static newOffers(): WordOffers {
+    return new WordOffers(Clock.current, {
+      // none while touches explore, as Android's
+      before: () => Typing.client === undefined || Typing.composing() || TouchGuide.on() ? null : Typing.before(Typing.client, FIELD_READ),
+      show: (words: Offered[]) => {
+        Typing.shown.offers = words;
+      },
+      seen: (id: number) => Typing.engineCall((e: Engine) => e.offerShown(id))
+    });
+  }
+
+  private static newInkSwitch(): InkSwitch {
+    return new InkSwitch((on: boolean) =>
+      Typing.store?.put(HANDWRITING_OPEN, Typing.settings.handwritingKept(on)) ?? Promise.reject(new Error('no settings')));
+  }
 }
 
 /** A talk's: what Typing tells it of the field while it is on (Voice.ets's, which imports this file). */
