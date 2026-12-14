@@ -1,4 +1,5 @@
 // A canvas's keys under its fingers: ArkUI's touch events handed to the Rust rules, what those answer done, their timer.
+import { systemDateTime } from '@kit.BasicServicesKit';
 import type { TouchAct, TouchActs, TouchKey, TouchLive, TouchPoint, TouchRules } from 'libyoumo_ohos.so';
 
 /** The timers a touch's holds and the offers run on: the system's, or a test's. */
@@ -14,6 +15,35 @@ export class SystemTimers implements Timers {
 
   stop(id: number): void {
     clearTimeout(id);
+  }
+}
+
+/** Timers with their clock: what the keyboard's timing reads, the system's or a test's virtual one. */
+export interface KeyClock extends Timers {
+  /** ms since boot, the same clock touches are timed by. */
+  now(): number;
+}
+
+export class SystemClock extends SystemTimers implements KeyClock {
+  now(): number {
+    return systemDateTime.getUptime(systemDateTime.TimeType.STARTUP, true) / 1e6;
+  }
+}
+
+/** The one clock the keyboard's timing goes by: a harness puts its own in before the keyboard is made. */
+export class Clock {
+  static current: KeyClock = new SystemClock();
+
+  static now(): number {
+    return Clock.current.now();
+  }
+
+  static later(f: () => void, ms: number): number {
+    return Clock.current.later(f, ms);
+  }
+
+  static stop(id: number): void {
+    Clock.current.stop(id);
   }
 }
 
