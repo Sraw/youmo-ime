@@ -86,7 +86,8 @@ object DefaultMarks {
      */
     fun variantOf(layout: Layout, basedOn: String = layout.basedOn ?: layout.id): KeyboardVariant = KeyboardVariant(
         when (layout.family) {
-            "letters" -> KeyboardVariant.Form.Full
+            // 乱序17's keys are the full keyboard's letters
+            "letters", "luan17" -> KeyboardVariant.Form.Full
             "nine" -> KeyboardVariant.Form.Nine
             "grouped" -> if (basedOn == "k18") KeyboardVariant.Form.Grouped18 else KeyboardVariant.Form.Grouped14
             "zhuyin" -> KeyboardVariant.Form.ZhuyinFull

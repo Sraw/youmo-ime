@@ -14,6 +14,7 @@ import androidx.preference.SwitchPreferenceCompat
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.fixture
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostApi
@@ -468,6 +469,69 @@ class InputMethodSettingsScreenTest {
             assertEquals(ShuangpinKeyboard.Keys14.name, row.value)
         } finally {
             keyboard.shuangpinKeyboard.setValue(ShuangpinKeyboard.Full)
+        }
+    }
+
+    // a layout made from 乱序17 brings the row back under 乱序17, listed after the app's own
+    @Test
+    @Uat("ST-360")
+    fun aLuan17LayoutIsChosenUnderLuan17() {
+        val keyboard = AppPrefs.getInstance().keyboard
+        val dirWas = CustomKeyboards.dir
+        val dir = Files.createTempDirectory("layouts").toFile()
+        try {
+            CustomKeyboards.dir = { dir }
+            CustomLayouts.save("uat-luan17", fixture("layouts/uat-luan17-1.0.layout").readText(), dir)
+            assertTrue("read and drawn", CustomKeyboards.choice("uat-luan17")!!.drawn)
+            keyboard.setImKeyboard(InputMethodCatalog.SHUANGPIN, ImKeyboard.CUSTOM, "uat-luan17")
+            val page = screen(InputMethodCatalog.SHUANGPIN, mutableMapOf(EngineSettings.SHUANGPIN_PROFILE to EngineSettings.LUAN17))
+            val row = page.findPreference<ListPreference>(AppPrefs.SHUANGPIN_KEYBOARD)!!
+            assertTrue(row.isVisible)
+            assertEquals(listOf(placeholder(R.string.shuangpin_luan17)), row.entries.take(1).map { it.toString() })
+            assertEquals(listOf(ShuangpinKeyboard.Full.name, "Custom:uat-luan17"), row.entryValues.map { it.toString() })
+            assertEquals("Custom:uat-luan17", row.value)
+            // under another scheme the choice waits: the app's keyboards, it said unusable for now
+            assertTrue(page.findPreference<ListPreference>(EngineSettings.SHUANGPIN_PROFILE)!!.callChangeListener(EngineSettings.XIAOHE))
+            assertTrue(row.entries.toList().toString(), placeholder(R.string.keyboard_custom_unusable) in row.entries.map { it.toString() })
+            assertEquals(ImKeyboard.CUSTOM, keyboard.imKeyboards().of(InputMethodCatalog.SHUANGPIN))
+        } finally {
+            keyboard.setImKeyboard(InputMethodCatalog.SHUANGPIN, ImKeyboard.FULL)
+            keyboard.shuangpinKeyboardLayout.setValue(keyboard.shuangpinKeyboardLayout.defaultValue)
+            forgetTheTestsLayouts(dirWas)
+            CustomLayouts.forgetAll()
+            dir.deleteRecursively()
+        }
+    }
+
+    // 乱序17 picked over one of the app's keyboards, even the one shown again, stores nothing: the 18 keys stay for 小鹤
+    @Test
+    @Uat("ST-360")
+    fun luan17PickedOverTheAppsKeyboardKeepsIt() {
+        val keyboard = AppPrefs.getInstance().keyboard
+        val dirWas = CustomKeyboards.dir
+        val dir = Files.createTempDirectory("layouts").toFile()
+        try {
+            CustomKeyboards.dir = { dir }
+            CustomLayouts.save("uat-luan17", fixture("layouts/uat-luan17-1.0.layout").readText(), dir)
+            assertTrue("read and drawn", CustomKeyboards.choice("uat-luan17")!!.drawn)
+            // listed once chosen, then 18 keys chosen for 小鹤
+            keyboard.setImKeyboard(InputMethodCatalog.SHUANGPIN, ImKeyboard.CUSTOM, "uat-luan17")
+            keyboard.shuangpinKeyboard.setValue(ShuangpinKeyboard.Keys18)
+            val page = screen(InputMethodCatalog.SHUANGPIN, mutableMapOf(EngineSettings.SHUANGPIN_PROFILE to EngineSettings.LUAN17))
+            val row = page.findPreference<ListPreference>(AppPrefs.SHUANGPIN_KEYBOARD)!!
+            assertEquals(ShuangpinKeyboard.Full.name, row.value)
+            assertTrue(row.callChangeListener(ShuangpinKeyboard.Full.name))
+            assertEquals(ShuangpinKeyboard.Keys18, keyboard.shuangpinKeyboard.getValue())
+            // over the user's 乱序17 layout it is stored
+            assertTrue(row.callChangeListener("Custom:uat-luan17"))
+            assertTrue(row.callChangeListener(ShuangpinKeyboard.Full.name))
+            assertEquals(ShuangpinKeyboard.Full, keyboard.shuangpinKeyboard.getValue())
+        } finally {
+            keyboard.setImKeyboard(InputMethodCatalog.SHUANGPIN, ImKeyboard.FULL)
+            keyboard.shuangpinKeyboardLayout.setValue(keyboard.shuangpinKeyboardLayout.defaultValue)
+            forgetTheTestsLayouts(dirWas)
+            CustomLayouts.forgetAll()
+            dir.deleteRecursively()
         }
     }
 

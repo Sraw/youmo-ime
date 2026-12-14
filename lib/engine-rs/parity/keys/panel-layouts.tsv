@@ -4,20 +4,20 @@ null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	false	false	null	false	true
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	false
+null		null	true	null	true	true	c	false	false
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
-NUMBER	SYMBOLS	NUMBER	false	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
-null		null	true	null	false	false	d	false	false
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	true
-null		null	true	null	true	false	null	true	true
-null		null	false	null	true	true	a	false	true
-null	NUMBER	NUMBER	true	null	true	true	null	true	false
+null		null	true	null	false	false	null	false	false
 null		null	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	true
+null	NUMBER	null	true	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	true	null	true	false
 null		null	true	null	true	false	null	true	false
 null		null	true	null	false	false	null	false	true
@@ -25,324 +25,324 @@ null		null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	false	null	true	false
 null		null	true	null	true	false	c	false	true
-NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	false
+null	NUMBER	null	false	null	true	true	d	false	false
 null		null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	false
 null	NUMBER	null	false	null	true	true	null	true	true
-NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	true
+null	NUMBER	null	false	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	true	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	false
-null	SYMBOLS	null	true	null	true	false	d	false	true
-null		null	true	null	true	false	d	false	true
+NUMBER	SYMBOLS	NUMBER	true	null	true	false	null	true	true
+null		null	true	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
-null	NUMBER	null	false	null	true	true	d	false	false
+null	NUMBER	null	false	null	true	true	null	true	false
 null	SYMBOLS	null	true	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	true
-null		null	false	null	false	false	null	false	true
+NUMBER		NUMBER	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
 null	NUMBER	null	false	null	true	true	null	true	true
-null		null	true	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	false	d	false	true
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	false	false	null	false	false
-null		null	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	false
 null		null	false	null	true	false	null	true	false
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	false
-SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	true
-null		null	true	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
-NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	true	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	true	null	true	true
+null	NUMBER	null	false	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	true	null	true	false	null	true	true
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	false
+null	SYMBOLS	null	false	null	true	false	null	true	false
 null		null	true	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	false
 null	NUMBER	null	true	null	true	false	null	true	false
-NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
 null	SYMBOLS	null	true	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	true	null	false	false	null	false	true
 NUMBER		NUMBER	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
+null		null	false	d	false	false	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
-SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	true
+null	NUMBER	null	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	false
+null		null	false	null	true	false	null	true	false
 null		null	false	null	true	false	null	true	true
-null		null	true	null	false	false	null	false	true
-null		null	false	null	true	true	null	true	false
+null		null	true	null	false	false	c	false	true
+null		null	false	c	false	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	false
-null	NUMBER	null	true	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	false
+SYMBOLS	NUMBER	SYMBOLS	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	false
 null	SYMBOLS	null	false	null	true	false	null	true	true
-NUMBER		NUMBER	true	null	true	true	d	false	false
+SYMBOLS		SYMBOLS	true	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
 null		null	false	null	true	false	null	true	true
-null	SYMBOLS	SYMBOLS	true	null	true	false	b	false	true
-null	NUMBER	null	false	null	true	true	null	true	false
-null	SYMBOLS	SYMBOLS	false	null	false	false	null	false	true
+SYMBOLS	SYMBOLS	SYMBOLS	true	null	true	false	null	true	true
+SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	false
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
-null		null	true	null	false	false	null	false	true
+NUMBER		NUMBER	true	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	false
-NUMBER		NUMBER	false	null	false	false	b	false	true
-null		null	false	null	true	false	null	true	true
-SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	true
+null		null	false	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null	NUMBER	null	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	false
+SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	false
 null	NUMBER	null	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null	NUMBER	null	true	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
-null	NUMBER	null	true	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
+NUMBER	NUMBER	NUMBER	true	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	false
-null	SYMBOLS	null	false	null	true	false	null	true	true
+NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	false
+null	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
 NUMBER		NUMBER	true	null	false	false	null	false	false
-null		null	false	null	false	false	null	false	true
+NUMBER		NUMBER	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
-null		null	false	null	false	false	null	false	true
+null		null	false	null	false	false	c	false	true
 null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	true	null	false	false	null	false	true
+null	SYMBOLS	null	true	a	false	false	null	false	true
 null	NUMBER, SYMBOLS	null	true	null	true	true	null	true	true
 null	SYMBOLS	null	true	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-null	NUMBER, SYMBOLS	null	true	null	true	true	null	true	true
+NUMBER	NUMBER, SYMBOLS	NUMBER	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	false
-null	SYMBOLS	SYMBOLS	false	null	false	false	null	false	true
-null		null	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	false	false	null	false	true
-null		null	true	null	true	true	null	true	false
-null	NUMBER	NUMBER	true	null	true	true	null	true	false
+NUMBER		NUMBER	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	false
+NUMBER	SYMBOLS	NUMBER	false	null	false	false	null	false	true
+null		null	true	null	true	true	d	false	false
+null	NUMBER	null	true	null	true	true	a	false	false
 null	NUMBER	null	true	null	true	true	null	true	false
 null		null	true	null	true	false	null	true	false
-null	SYMBOLS	null	true	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	true	false	a	false	true
 null	NUMBER	null	false	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	false	b	false	true
 null		null	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	false
-null		null	true	null	true	false	d	false	true
 SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
+null		null	true	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
 null	NUMBER, SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-SYMBOLS	NUMBER	SYMBOLS	true	null	true	true	null	true	true
-null		null	false	null	false	false	null	false	true
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
-null		null	false	null	false	false	null	false	true
-null		null	true	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	true
-null		null	true	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
 null	NUMBER	null	true	null	true	true	null	true	true
+null		null	false	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	true	true	null	true	true
+null		null	false	null	false	false	null	false	true
+NUMBER		NUMBER	true	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
+NUMBER		NUMBER	true	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+NUMBER	NUMBER	NUMBER	true	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
 null	NUMBER	null	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	false	false	null	false	true
+null	SYMBOLS	SYMBOLS	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
-NUMBER	SYMBOLS	NUMBER	true	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	false
-null	NUMBER, SYMBOLS	null	false	b	false	true	null	true	true
-null		null	false	c	false	true	null	true	false
+NUMBER	NUMBER, SYMBOLS	NUMBER	false	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	true	true	null	true	true
+NUMBER	SYMBOLS	NUMBER	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
-NUMBER	NUMBER	NUMBER	true	null	true	true	null	true	false
-null		null	false	null	true	false	null	true	true
-null		null	true	null	false	false	null	false	false
-SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
 null	NUMBER	null	true	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	false	null	true	true
-NUMBER		NUMBER	true	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	true
-null	NUMBER, SYMBOLS	null	true	null	true	false	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	true
+null		null	true	null	false	false	null	false	false
+null		null	false	null	false	false	null	false	true
+null	NUMBER	null	true	null	true	true	null	true	false
+null		null	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
+null		null	true	null	true	true	null	true	false
+NUMBER		NUMBER	false	null	true	true	null	true	true
+SYMBOLS	NUMBER, SYMBOLS	SYMBOLS	true	null	true	false	null	true	true
+SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	true
 null		null	true	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	false	false	null	false	true
-null		null	true	null	true	false	b	false	true
-null	SYMBOLS	null	true	null	true	false	null	true	true
+null		null	true	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	true	false	a	false	true
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	true	null	true	false	null	true	true
-null	NUMBER	null	true	null	true	true	null	true	true
-null		null	true	null	false	false	null	false	true
+SYMBOLS	NUMBER	SYMBOLS	true	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	true	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	true
 null		null	true	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
 null	SYMBOLS	null	true	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	false
+NUMBER		NUMBER	false	null	true	false	null	true	false
 null		null	true	null	true	true	null	true	false
 null	SYMBOLS	null	true	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
-NUMBER		NUMBER	false	null	false	false	null	false	true
+null		null	false	null	false	false	null	false	true
 null		null	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
-null		null	false	null	false	false	d	false	true
-null		null	true	null	true	false	d	false	false
+null		null	false	null	false	false	null	false	true
+null		null	true	null	true	false	null	true	false
 null		null	true	null	true	false	null	true	true
 SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	false	null	true	false
+null		null	true	null	true	false	null	true	false
 null		null	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	a	false	false	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
-null	SYMBOLS	SYMBOLS	true	null	true	true	null	true	true
-null		null	true	null	true	true	null	true	true
+null	SYMBOLS	null	true	null	true	true	null	true	true
+NUMBER		NUMBER	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	true	null	false	false	null	false	true
 null	NUMBER	null	true	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	true
-NUMBER		NUMBER	false	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	false
+NUMBER		NUMBER	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
+null		null	false	null	true	false	null	true	false
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
 null	NUMBER	null	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	false	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
+NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-null		null	true	null	true	true	b	false	false
-null		null	false	null	true	false	null	true	true
+null		null	true	null	true	true	null	true	false
+NUMBER		NUMBER	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	true	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
-NUMBER		NUMBER	true	null	true	false	null	true	true
+null		null	true	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	true	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
+null		null	false	null	true	true	c	false	true
 null		null	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
-null		null	false	null	true	true	c	false	false
+null		null	true	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
 null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	false
 null		null	false	null	false	false	null	false	false
-null	NUMBER, SYMBOLS	null	true	null	true	true	null	true	false
+null	NUMBER, SYMBOLS	null	true	b	false	true	null	true	false
 null		null	false	null	false	false	null	false	true
-NUMBER	SYMBOLS	NUMBER	false	null	false	false	null	false	true
-null	SYMBOLS	null	true	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	false	false	null	false	true
-null		null	false	null	true	false	null	true	true
-null		null	true	b	false	true	null	true	false
+null	SYMBOLS	SYMBOLS	true	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	false	false	null	false	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	true	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	false
 null		null	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	true	null	true	false	null	true	false
 null		null	true	null	true	true	null	true	true
-null		null	true	null	true	false	null	true	true
+NUMBER		NUMBER	true	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-null		null	false	d	false	false	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
-null	SYMBOLS	SYMBOLS	true	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
+NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
-null		null	true	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
+null		null	false	null	false	false	null	false	true
 null		null	false	d	false	true	null	true	true
-null	NUMBER	NUMBER	true	null	true	true	null	true	true
-null	SYMBOLS	null	true	null	true	false	null	true	true
+null	NUMBER	null	true	null	true	true	null	true	true
+null	SYMBOLS	null	true	null	true	false	c	false	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
-null	SYMBOLS	SYMBOLS	true	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	true
+null	SYMBOLS	null	true	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	c	false	true
 null	NUMBER	null	true	null	true	true	null	true	true
+NUMBER	SYMBOLS	NUMBER	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
-null	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
 null		null	true	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	false
-null		null	true	null	true	true	b	false	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
+null		null	true	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
-NUMBER		NUMBER	true	null	false	false	null	false	true
-NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	true	null	false	false	null	false	true
+null	NUMBER	null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	true	null	true	false
-NUMBER		NUMBER	false	null	false	false	null	false	true
+null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	false
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	false
-null		null	false	null	true	true	a	false	false
+null		null	false	null	true	true	null	true	false
 null	SYMBOLS	null	true	null	true	true	null	true	false
 null		null	true	null	true	false	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	true	b	false	false
+null	NUMBER	null	false	b	false	true	null	true	true
+null		null	true	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	false
 null	NUMBER	null	false	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	false	false	d	false	true
+NUMBER	SYMBOLS	NUMBER	false	null	false	false	null	false	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null		null	true	null	false	false	null	false	true
-null		null	false	null	false	false	null	false	true
-SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
+null		null	false	null	false	false	a	false	true
+null		null	true	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
-null		null	true	null	true	false	null	true	false
+null		null	true	b	false	false	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
-null	SYMBOLS	SYMBOLS	true	null	true	false	null	true	true
-null	SYMBOLS	null	false	null	false	false	null	false	true
-null		null	true	null	false	false	null	false	true
+SYMBOLS	SYMBOLS	SYMBOLS	true	null	true	false	null	true	true
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	false	false	null	false	true
+null		null	true	c	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
 null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
@@ -350,15 +350,15 @@ null	NUMBER	null	false	null	true	true	null	true	false
 null		null	true	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
-null	NUMBER	null	true	null	true	true	b	false	true
+SYMBOLS	NUMBER	SYMBOLS	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	true	null	false	false	null	false	true
 null	NUMBER	null	false	null	true	true	null	true	true
-NUMBER		NUMBER	true	null	true	true	null	true	false
+null		null	true	null	true	true	a	false	false
 null	NUMBER	null	false	null	true	false	null	true	false
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
+NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
@@ -368,22 +368,22 @@ null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
 null	SYMBOLS	null	true	null	true	false	null	true	true
-null		null	true	null	true	true	b	false	false
+null		null	true	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	false	false	null	false	true
-null		null	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
+null		null	false	null	true	true	a	false	false
 null	NUMBER	null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	false
-null	SYMBOLS	SYMBOLS	true	null	true	false	null	true	false
+null	SYMBOLS	null	true	null	true	false	a	false	false
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	true	null	false	false	null	false	false
-null	SYMBOLS	SYMBOLS	true	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	true	null	true	true
+null	SYMBOLS	null	true	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	false
-null		null	true	null	false	false	null	false	true
+null		null	true	a	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
-null		null	true	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	true	null	true	true	c	false	true
+null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
@@ -391,65 +391,65 @@ null		null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	true
 null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
 null		null	true	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
 null	NUMBER	null	true	null	true	true	null	true	true
-null	NUMBER, SYMBOLS	SYMBOLS	true	null	true	true	null	true	false
-null	NUMBER	NUMBER	false	null	true	true	null	true	true
+null	NUMBER, SYMBOLS	null	true	null	true	true	null	true	false
+null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-null		null	true	null	true	false	d	false	true
+null		null	true	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
-null		null	true	null	true	true	null	true	false
-null		null	false	null	true	true	c	false	true
-NUMBER		NUMBER	false	null	false	false	null	false	false
-null		null	true	b	false	false	null	false	false
+null		null	true	a	false	true	null	true	false
+null		null	false	null	true	true	null	true	true
+null		null	false	b	false	false	null	false	false
+null		null	true	null	false	false	null	false	false
 null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
-null		null	true	null	true	false	b	false	true
+null		null	true	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
-NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	true
+null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	true	false	null	true	true
+null	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	false
 null		null	true	null	false	false	null	false	true
-null	SYMBOLS	null	false	null	false	false	null	false	true
-null		null	true	null	true	true	null	true	true
+null	SYMBOLS	null	false	null	false	false	c	false	true
+NUMBER		NUMBER	true	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
 null	NUMBER	null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
-null	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
+null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
+NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
 null	NUMBER, SYMBOLS	null	false	null	true	false	null	true	true
 NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	false	false	null	false	false
+NUMBER		NUMBER	false	null	false	false	null	false	false
 null		null	false	null	false	false	null	false	false
 null		null	true	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
-NUMBER		NUMBER	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	false
 null		null	false	null	true	false	null	true	false
-NUMBER		NUMBER	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	false
 NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	true	null	true	true	null	true	true
@@ -459,117 +459,117 @@ null		null	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
 null		null	true	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	false	null	false	false	null	false	true
+NUMBER	SYMBOLS	NUMBER	false	null	false	false	null	false	true
 null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null	NUMBER	null	true	null	true	true	null	true	true
 null		null	true	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
-null		null	true	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	true
-null	SYMBOLS	null	true	null	false	false	null	false	true
+NUMBER		NUMBER	true	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
+null	SYMBOLS	null	true	null	false	false	c	false	true
 null	SYMBOLS	null	true	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	false
 null	NUMBER, SYMBOLS	null	false	null	true	true	a	false	true
 null		null	false	null	true	false	null	true	true
-null		null	false	null	false	false	null	false	false
-null		null	false	null	false	false	null	false	true
+NUMBER		NUMBER	false	null	false	false	null	false	false
+SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	false
+NUMBER		NUMBER	false	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
 null	NUMBER	null	true	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	false	false	null	false	false
+null		null	false	null	false	false	null	false	false
 null		null	false	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	true	false	null	true	true
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
 null		null	false	null	false	false	null	false	true
 null		null	true	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	false	false	null	false	false
-null		null	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	false
+null		null	false	c	false	false	null	true	true
+null		null	true	null	true	true	null	true	false
 null		null	true	null	false	false	null	false	true
 null	NUMBER	null	false	null	true	true	null	true	false
-NUMBER		NUMBER	true	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	false
-null	SYMBOLS	SYMBOLS	false	null	false	false	null	false	true
+null		null	true	null	true	true	c	false	false
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
+NUMBER	SYMBOLS	NUMBER	false	null	false	false	b	false	true
 null		null	true	null	true	true	null	true	true
-NUMBER		NUMBER	true	null	true	true	null	true	false
+null		null	true	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null	NUMBER	null	true	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	true	true	null	true	true
+null	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	true	null	true	true	null	true	false
-NUMBER		NUMBER	true	null	false	false	null	false	true
+null		null	true	null	false	false	c	false	true
 null		null	true	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
-null		null	false	null	true	false	null	true	true
-null		null	true	null	true	false	null	true	true
-null	NUMBER	NUMBER	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	false
-null		null	false	null	false	false	null	false	true
-null	SYMBOLS	null	false	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	true
-null		null	true	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	true	null	true	true
-null	NUMBER	null	true	null	true	true	null	true	false
-null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	true	null	false	false	null	false	true
-null	SYMBOLS	null	false	null	false	false	null	false	true
-null		null	false	null	false	false	null	false	true
-null	NUMBER	null	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	false
-null		null	false	null	true	false	null	true	true
-null		null	false	null	false	false	null	false	true
-null		null	false	null	true	true	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	false	false	null	false	true
-null	NUMBER	null	false	null	true	true	null	true	true
 SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
-null	SYMBOLS	null	true	null	true	true	null	true	true
-NUMBER		NUMBER	false	null	false	false	null	false	true
 null		null	true	null	true	false	null	true	true
-null		null	true	null	true	false	b	false	true
+null	NUMBER	null	false	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	true	null	true	false
+null		null	false	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	true
+null	NUMBER	null	true	null	true	true	null	true	false
+null		null	false	null	true	false	null	true	true
+SYMBOLS	SYMBOLS	SYMBOLS	true	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	false	false	null	false	true
+null		null	false	null	false	false	null	false	true
+null	NUMBER	null	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	false
+NUMBER		NUMBER	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
+null		null	false	null	true	true	null	true	true
+null	NUMBER	NUMBER	false	null	true	true	null	true	false
+null	SYMBOLS	null	false	null	false	false	null	false	true
+null	NUMBER	NUMBER	false	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	true	true	null	true	true
+null		null	false	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
+null		null	true	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	true
-null		null	true	null	true	true	a	false	true
-null	SYMBOLS	null	true	null	true	true	null	true	true
+null		null	true	null	true	true	null	true	true
+NUMBER	SYMBOLS	NUMBER	true	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
-null	SYMBOLS	null	true	b	false	false	null	false	true
-null		null	false	null	true	true	null	true	true
+null	SYMBOLS	null	true	null	false	false	null	false	true
+NUMBER		NUMBER	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	false
+NUMBER		NUMBER	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
-NUMBER		NUMBER	false	null	true	true	d	false	false
+null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	false
-NUMBER		NUMBER	true	null	true	true	null	true	true
+null	SYMBOLS	null	false	null	true	true	null	true	true
+null		null	true	null	true	true	null	true	false
+null		null	true	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
 null	NUMBER	null	false	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
-null		null	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
 null		null	true	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	false
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	false
 null		null	false	null	false	false	null	false	false
-null	NUMBER	null	true	null	true	true	null	true	true
+NUMBER	NUMBER	NUMBER	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
@@ -577,71 +577,71 @@ null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	false
-null		null	true	null	false	false	b	false	true
+null		null	true	null	false	false	null	false	true
 null	NUMBER, SYMBOLS	null	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	false
-null		null	false	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
 null		null	true	null	true	false	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
-NUMBER		NUMBER	true	null	true	false	null	true	false
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	true
-SYMBOLS	NUMBER, SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
+NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	true
 null		null	true	null	true	false	null	true	false
+SYMBOLS		SYMBOLS	true	null	true	true	a	false	true
+null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
+NUMBER		NUMBER	true	null	true	false	null	true	false
 null		null	false	null	true	false	null	true	true
+null		null	false	null	true	true	a	false	true
+null		null	false	null	true	false	null	true	true
+null	NUMBER	NUMBER	false	null	true	true	null	true	false
+null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
-NUMBER		NUMBER	false	null	true	false	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	false
-NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	false
+null		null	true	null	true	true	null	true	false
 null		null	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	false
+null		null	false	null	true	true	a	false	false
 null		null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
-NUMBER	SYMBOLS	NUMBER	false	null	true	true	null	true	true
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
-null		null	true	null	true	true	c	false	true
-null		null	true	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	true	null	true	true
+null		null	true	null	true	false	a	false	true
 NUMBER		NUMBER	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
-NUMBER	SYMBOLS	NUMBER	true	null	true	false	null	true	false
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	true	false	null	true	false
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
-NUMBER		NUMBER	false	null	true	false	null	true	false
+null		null	false	null	true	false	null	true	false
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	false
 null		null	true	null	true	true	null	true	false
 null		null	true	null	true	true	null	true	true
 null		null	true	null	false	false	null	false	true
 null		null	true	null	true	true	null	true	false
-null		null	true	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	false
+null		null	true	null	true	true	a	false	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
 null		null	true	null	true	false	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
-null	NUMBER	null	false	null	true	true	d	false	false
-SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	true
+SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	false
+null	NUMBER	NUMBER	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	false
 null		null	false	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-null		null	false	null	false	false	null	false	true
-null		null	false	null	true	true	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	false	false	null	false	true
+NUMBER		NUMBER	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
-null		null	true	a	false	true	null	true	true
-null	NUMBER	null	true	null	true	true	a	false	true
-null		null	false	null	true	false	null	true	false
+null		null	true	null	true	true	null	true	true
+null	NUMBER	null	true	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	false
 null	SYMBOLS	null	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	true	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	true
+NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
@@ -650,249 +650,249 @@ null		null	false	null	true	false	null	true	true
 NUMBER	SYMBOLS	NUMBER	true	null	true	false	null	true	true
 null	NUMBER	null	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	true	null	false	false	null	false	false
-null	SYMBOLS	null	true	null	true	true	null	true	true
+NUMBER		NUMBER	true	null	false	false	null	false	false
+NUMBER	SYMBOLS	NUMBER	true	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	false
-null		null	false	null	false	false	null	false	false
+NUMBER		NUMBER	false	null	false	false	null	false	false
 null		null	false	null	true	true	null	true	false
 null		null	true	null	false	false	null	false	false
-NUMBER		NUMBER	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	true
-SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	true
+null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	false
-null		null	false	null	true	false	null	true	true
-SYMBOLS	NUMBER	SYMBOLS	true	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	true	d	false	false
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null	NUMBER	NUMBER	true	d	false	true	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	true
-null		null	true	null	true	true	null	true	true
-NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	true
+NUMBER		NUMBER	true	null	true	true	b	false	true
+null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	true	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	false
-null		null	true	null	true	true	null	true	false
-null	SYMBOLS	null	true	null	true	false	null	true	false
+NUMBER		NUMBER	true	null	true	true	null	true	false
+SYMBOLS	SYMBOLS	SYMBOLS	true	null	true	false	null	true	false
 null		null	false	null	true	true	null	true	false
-null		null	false	c	false	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
-null		null	true	null	true	true	c	false	false
+null		null	true	null	true	true	null	true	false
 null		null	true	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	false	null	true	true	null	true	true
-null		null	true	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
-NUMBER	SYMBOLS	NUMBER	true	a	false	false	null	false	true
+null		null	false	null	true	true	null	true	true
+null	SYMBOLS	null	true	null	false	false	a	false	true
 null		null	true	null	true	true	null	true	false
-null		null	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
-NUMBER		NUMBER	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
-null	NUMBER	NUMBER	true	null	true	true	null	true	true
+null	NUMBER	null	true	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
-NUMBER		NUMBER	false	null	true	false	null	true	true
-null		null	false	d	false	true	null	true	true
 null		null	true	null	true	true	null	true	false
-null		null	true	d	false	false	null	true	true
-null	SYMBOLS	null	false	c	false	true	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	true	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	true	false	d	false	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
-NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
-null		null	false	d	false	false	null	true	true
-NUMBER		NUMBER	false	null	true	true	null	true	false
-null		null	false	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
 null		null	true	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	false
 SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
 null		null	true	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	false	false	null	false	false
-NUMBER		NUMBER	false	null	true	false	null	true	true
-NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
-null		null	true	null	true	false	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	true
-null		null	false	null	false	false	null	false	true
-null		null	true	null	true	true	null	true	false
+null		null	false	null	false	false	null	false	false
 null		null	false	null	true	false	null	true	true
-null		null	true	null	true	true	null	true	true
-null	SYMBOLS	SYMBOLS	true	b	false	false	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
+null		null	true	null	true	false	null	true	true
+SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	true
+null		null	false	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	true	null	true	true	null	true	false
+null		null	false	d	false	false	null	true	true
+NUMBER		NUMBER	true	null	true	true	null	true	true
+null	SYMBOLS	null	true	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
 null		null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
 null	SYMBOLS	null	true	null	true	true	null	true	true
-null	SYMBOLS	null	true	null	true	false	null	true	true
+SYMBOLS	SYMBOLS	SYMBOLS	true	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
-null	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	false
+null	SYMBOLS	null	false	null	true	true	null	true	true
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	false
 null		null	true	null	true	true	d	false	true
-null	SYMBOLS	SYMBOLS	false	null	true	false	a	false	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
-NUMBER		NUMBER	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
-NUMBER		NUMBER	true	null	true	false	null	true	true
+null		null	true	null	true	false	a	false	true
 null		null	false	null	true	false	null	true	false
-null	NUMBER, SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
+null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	false
+null	NUMBER	null	false	null	true	true	null	true	false
 null		null	true	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
 null	NUMBER	null	true	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
+null		null	true	null	true	false	null	true	true
+null	NUMBER	NUMBER	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	false	null	false	false	null	false	false
+null		null	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
+null	SYMBOLS	null	false	null	false	false	null	false	true
+null	NUMBER	null	false	null	true	true	null	true	false
+null		null	true	null	true	false	null	true	true
+null	NUMBER	null	true	null	true	true	null	true	false
+null		null	false	null	false	false	null	false	false
+null		null	false	null	true	true	null	true	false
+NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	true	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
+null	NUMBER	null	true	null	true	true	null	true	false
+null	SYMBOLS	null	false	null	false	false	null	false	true
+null		null	false	null	true	true	null	true	true
+null		null	true	null	true	true	null	true	true
+null	SYMBOLS	null	false	null	true	true	null	true	false
+null	SYMBOLS	SYMBOLS	true	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	false	null	false	false	null	false	false
+NUMBER		NUMBER	false	null	true	true	null	true	false
+null		null	true	c	false	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
+null	NUMBER	null	false	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
+null	SYMBOLS	SYMBOLS	true	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
+null		null	false	null	true	true	a	false	false
+NUMBER		NUMBER	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	true	null	true	false
+NUMBER		NUMBER	true	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	false	false	d	false	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	false	c	false	true	null	true	false
+null		null	false	null	false	false	null	false	false
+null		null	false	null	true	true	null	true	false
+null		null	true	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	false
+null	NUMBER	null	true	null	true	true	null	true	false
+null	SYMBOLS	null	false	null	true	true	null	true	true
+null		null	true	null	true	true	null	true	false
+null	SYMBOLS	null	false	null	false	false	null	false	true
+null		null	false	null	true	false	null	true	true
+null	NUMBER, SYMBOLS	null	true	c	false	true	null	true	true
+null		null	false	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
+null		null	false	null	false	false	null	false	true
+null	SYMBOLS	null	true	null	false	false	null	false	true
+null		null	true	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
 SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
-SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	false
-null		null	false	null	false	false	null	false	false
-null		null	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	false	false	null	false	true
-null	NUMBER	null	false	null	true	true	null	true	false
-null		null	true	null	true	false	null	true	true
-null	NUMBER	null	true	null	true	true	null	true	false
-null		null	false	null	false	false	null	false	false
-null		null	false	null	true	true	null	true	false
-null		null	false	c	false	false	null	true	true
-null		null	true	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	true
-null	NUMBER	null	true	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	false	false	null	false	true
-null		null	false	null	true	true	null	true	true
-null		null	true	null	true	true	null	true	true
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	true	null	true	false
-NUMBER	SYMBOLS	NUMBER	true	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	false	false	null	false	false
-null		null	false	null	true	true	null	true	false
-null		null	true	null	true	false	c	false	true
-null		null	false	null	false	false	null	false	true
-null	NUMBER	null	false	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	true	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	false
 NUMBER		NUMBER	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	false
-null		null	true	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	false
+null		null	true	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
-NUMBER		NUMBER	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	false
-null		null	false	null	false	false	null	false	false
-null		null	false	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	true
-NUMBER		NUMBER	false	b	false	true	null	true	true
-null		null	false	null	true	true	null	true	false
+null		null	false	null	true	false	null	true	true
 null	NUMBER	null	true	null	true	true	null	true	false
-null	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
-null		null	true	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	false	false	null	false	true
-null		null	false	null	true	false	null	true	true
-null	NUMBER, SYMBOLS	null	true	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	true
-null		null	false	null	false	false	null	false	true
-null	SYMBOLS	null	true	null	false	false	a	false	true
-null		null	true	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	false
-null		null	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
-null	SYMBOLS	null	true	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	true
-null		null	true	null	true	false	d	false	true
-null		null	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	false
-NUMBER		NUMBER	false	null	true	false	null	true	false
-null		null	true	null	true	false	null	true	true
-null		null	false	null	false	false	null	false	true
-null		null	false	null	true	false	null	true	true
-SYMBOLS	NUMBER	SYMBOLS	true	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
-null		null	true	null	true	true	null	true	true
+null		null	true	null	true	true	b	false	true
 null		null	false	null	false	false	null	false	true
-null	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
-null		null	true	null	true	false	null	true	true
+NUMBER		NUMBER	true	d	false	false	null	true	true
 null	SYMBOLS	null	true	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
 null		null	true	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	true
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
+null		null	false	null	true	true	c	false	true
 null	NUMBER	null	true	null	true	true	null	true	false
 null		null	true	null	true	false	null	true	true
 SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
-null	SYMBOLS	SYMBOLS	true	null	false	false	null	false	true
-null	SYMBOLS	null	false	null	false	false	null	false	true
-null		null	false	b	false	false	null	true	true
-null		null	true	null	true	true	null	true	true
+null	SYMBOLS	null	true	null	false	false	null	false	true
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	false	false	null	false	true
+null		null	false	null	true	false	null	true	true
+NUMBER		NUMBER	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	false	null	true	true
-null		null	false	null	false	false	null	false	true
+null		null	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	false
-null		null	false	null	false	false	null	false	true
+NUMBER		NUMBER	false	null	false	false	null	false	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
-null		null	true	null	false	false	null	false	true
-NUMBER		NUMBER	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	true	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
-null	SYMBOLS	null	true	c	false	false	null	false	true
+null	SYMBOLS	null	true	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	true
 null		null	true	null	false	false	null	false	true
-null		null	false	null	false	false	null	false	false
+NUMBER		NUMBER	false	null	false	false	null	false	false
 null		null	true	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
 null		null	true	null	false	false	null	false	false
-NUMBER		NUMBER	true	d	false	false	null	false	true
+NUMBER		NUMBER	true	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	false
 null		null	false	null	true	true	null	true	false
-null	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
+null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
 null		null	false	null	true	true	null	true	true
-NUMBER		NUMBER	false	null	false	false	null	false	false
+null		null	false	null	false	false	null	false	false
 SYMBOLS		SYMBOLS	true	a	false	false	null	false	true
 null		null	false	null	true	false	null	true	false
 null		null	true	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	false
-null		null	true	null	true	false	null	true	true
-NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	false
-NUMBER		NUMBER	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
+null	SYMBOLS	SYMBOLS	false	null	true	false	null	true	false
+null		null	false	null	true	false	null	true	true
 SYMBOLS		SYMBOLS	true	null	true	false	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
@@ -904,51 +904,51 @@ null		null	true	null	false	false	null	false	false
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	true	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	true
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
-null	SYMBOLS	null	true	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	true	null	true	true
+NUMBER	SYMBOLS	NUMBER	true	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	false
-null	NUMBER, SYMBOLS	null	true	null	true	true	null	true	false
-SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	true
+null	NUMBER, SYMBOLS	SYMBOLS	true	null	true	true	null	true	false
+null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	false
 null	SYMBOLS	null	false	null	true	true	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	false
+null	NUMBER	NUMBER	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null	SYMBOLS	null	true	null	true	false	null	true	false
+NUMBER		NUMBER	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	false
-null		null	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
 null	NUMBER	null	true	null	true	true	null	true	true
 null		null	true	null	false	false	null	false	true
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
-NUMBER		NUMBER	true	null	false	false	null	false	false
-null		null	false	null	true	true	null	true	false
+null		null	true	null	false	false	null	false	false
+NUMBER		NUMBER	false	null	true	true	null	true	false
 null		null	true	null	true	true	null	true	true
-null		null	true	null	true	false	null	true	true
-null		null	false	d	false	true	null	true	false
+NUMBER		NUMBER	true	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	false
-null		null	true	null	false	false	null	false	true
+null		null	true	b	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	false
 null		null	false	null	true	false	null	true	false
-null		null	false	null	true	false	null	true	false
-null		null	true	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	true
-NUMBER		NUMBER	false	null	false	false	null	false	true
-NUMBER		NUMBER	true	null	true	true	null	true	false
-NUMBER		NUMBER	true	null	true	false	null	true	true
+null		null	false	null	false	false	null	false	true
+null		null	true	null	true	true	null	true	false
+null		null	true	null	true	false	c	false	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
@@ -957,86 +957,86 @@ null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
 SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
+null		null	false	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
+null		null	true	null	true	true	null	true	true
+null		null	true	null	false	false	b	false	true
+null		null	false	null	true	false	null	true	true
+null		null	true	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
+null	NUMBER	null	false	null	true	true	null	true	false
+null		null	false	null	false	false	null	false	true
+null		null	false	null	false	false	null	false	true
+null		null	true	null	false	false	d	false	false
+null	SYMBOLS	null	false	null	true	false	null	true	false
+NUMBER		NUMBER	true	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
+null	NUMBER	null	false	null	true	true	null	true	false
+null		null	false	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	true
+null		null	true	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	false
+null		null	true	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	true
-null		null	true	null	false	false	null	false	true
-null		null	false	null	true	false	null	true	true
-null		null	true	null	true	false	a	false	true
-null		null	false	null	true	true	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	false
-NUMBER		NUMBER	false	null	false	false	null	false	true
-null		null	false	null	false	false	null	false	true
-null		null	true	d	false	false	null	false	false
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	false
-null		null	true	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
 null	NUMBER	NUMBER	false	null	true	true	null	true	false
-null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
-null		null	true	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
-null		null	false	a	false	true	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
-null		null	true	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	true	null	true	false
-NUMBER		NUMBER	false	null	true	false	null	true	true
-null		null	true	null	true	true	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	true	null	true	true
 null	SYMBOLS	null	true	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	false
 null	NUMBER	null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
 null	SYMBOLS	null	true	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	true	true	null	true	true
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
-NUMBER	NUMBER, SYMBOLS	NUMBER	false	null	true	true	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	true
-null		null	false	null	true	false	c	false	true
+null	NUMBER, SYMBOLS	null	false	null	true	true	c	false	true
+null	NUMBER	null	false	d	false	true	null	true	true
+null		null	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	false
-null		null	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	true
 null	NUMBER, SYMBOLS	null	false	null	true	false	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	false
+SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
-null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
-null	NUMBER	NUMBER	false	null	true	true	null	true	false
+NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
+null	NUMBER, SYMBOLS	null	false	b	false	true	null	true	true
+null	NUMBER	null	false	null	true	true	null	true	false
 null		null	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
-NUMBER	NUMBER	NUMBER	true	null	true	true	null	true	false
+null	NUMBER	null	true	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
-NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
-null		null	true	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	true	null	true	true	c	false	false
 null		null	true	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	false
-NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	false
-NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	true
+null		null	true	null	true	true	null	true	false
+null	NUMBER	null	false	null	true	true	null	true	false
+null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	true	null	true	true
 null	SYMBOLS	null	true	null	true	false	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
@@ -1047,35 +1047,35 @@ null		null	false	null	false	false	null	false	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
-SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	true
+NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	true
-NUMBER		NUMBER	true	null	true	true	null	true	false
+null		null	true	null	true	true	null	true	true
+null		null	true	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	false
-null		null	false	null	true	false	null	true	false
+null		null	false	null	true	false	d	false	false
 null		null	true	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
-null		null	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	false	b	false	true	null	true	true
+null		null	false	null	true	true	a	false	false
 null		null	false	null	false	false	null	false	true
-null		null	true	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
-null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	true	null	true	true	null	true	true
-NUMBER		NUMBER	false	null	false	false	null	false	true
-null		null	false	null	true	true	null	true	true
-NUMBER		NUMBER	true	null	true	true	null	true	true
 SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
-null	SYMBOLS	null	true	null	false	false	null	false	true
+null	SYMBOLS	null	true	null	true	true	null	true	true
+null		null	false	null	false	false	null	false	true
+null		null	false	null	true	true	null	true	true
+null		null	true	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	false	false	a	false	true
 null		null	false	null	false	false	null	false	false
 null		null	true	null	true	true	null	true	false
 null	SYMBOLS	null	true	null	true	false	null	true	false
-null	SYMBOLS	null	false	c	false	false	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
 null	NUMBER	null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	true
@@ -1089,50 +1089,50 @@ null	NUMBER, SYMBOLS	null	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
+null	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
 null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	true	null	true	false	null	true	true
-null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
+NUMBER	NUMBER, SYMBOLS	NUMBER	false	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	false
-null		null	true	null	false	false	null	false	false
+SYMBOLS		SYMBOLS	true	null	false	false	null	false	false
 null	SYMBOLS	null	true	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	false	false	null	false	true
-null		null	false	null	true	true	null	true	true
+null		null	false	null	true	true	b	false	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	false
 null		null	false	null	true	false	null	true	true
-null	SYMBOLS	SYMBOLS	true	null	true	false	null	true	false
+null	SYMBOLS	null	true	null	true	false	a	false	false
 null		null	false	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
-null	SYMBOLS	null	true	d	false	false	null	true	true
-null		null	false	null	true	true	d	false	false
+null	SYMBOLS	null	true	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
 null		null	false	null	true	true	d	false	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
-SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
+null		null	true	null	true	true	null	true	true
+null		null	false	null	false	false	null	false	true
+null		null	true	null	true	false	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
-NUMBER		NUMBER	true	null	true	true	a	false	true
+null		null	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
-null		null	true	null	true	true	c	false	true
+null		null	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
 null	SYMBOLS	null	true	null	true	false	null	true	true
-null	SYMBOLS	SYMBOLS	true	null	false	false	null	false	true
+null	SYMBOLS	null	true	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
-NUMBER		NUMBER	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
+null		null	false	null	true	true	null	true	true
+null		null	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
-null	SYMBOLS	null	false	null	true	false	c	false	true
+null	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	true	null	true	false	null	true	true
@@ -1141,85 +1141,85 @@ null	SYMBOLS	null	false	null	true	false	null	true	true
 null	SYMBOLS	SYMBOLS	false	null	true	false	null	true	false
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	false
-NUMBER	NUMBER, SYMBOLS	NUMBER	false	null	true	true	null	true	true
+null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	true	null	false	false	d	false	true
+null	SYMBOLS	null	true	d	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
-null		null	true	null	true	false	null	true	true
-null		null	false	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	true	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	true	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
-NUMBER	NUMBER, SYMBOLS	NUMBER	true	null	true	false	null	true	true
+null	NUMBER, SYMBOLS	SYMBOLS	true	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
-SYMBOLS		SYMBOLS	true	null	false	false	null	false	true
+null		null	true	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
 null		null	true	null	false	false	null	false	true
 null		null	true	null	false	false	null	false	true
-null	SYMBOLS	null	true	null	true	false	null	true	true
-NUMBER		NUMBER	true	null	false	false	null	false	false
-null		null	true	null	true	false	d	false	true
+SYMBOLS	SYMBOLS	SYMBOLS	true	null	true	false	null	true	true
+null		null	true	null	false	false	null	false	false
+null		null	true	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	false	false	null	false	false
-null		null	false	null	true	true	null	true	true
-null		null	false	null	false	false	null	false	false
-NUMBER	SYMBOLS	NUMBER	true	b	false	true	null	true	true
-null		null	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	false	false	null	false	false
-null		null	false	null	true	false	null	true	true
-null		null	true	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
-null		null	false	null	false	false	null	false	false
-null	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
-null		null	true	null	true	false	null	true	true
-null		null	false	null	false	false	null	false	true
-NUMBER		NUMBER	true	null	true	false	null	true	true
-null		null	true	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
-NUMBER		NUMBER	true	null	true	true	null	true	true
-null		null	true	null	true	false	null	true	false
-null		null	true	null	true	false	null	true	true
-null		null	true	null	true	false	a	false	true
-null		null	false	null	false	false	null	false	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	false	false	null	false	true
-null		null	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	true
-NUMBER	NUMBER	NUMBER	true	null	true	true	null	true	false
-null	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
-null	NUMBER	null	true	null	true	true	null	true	false
-null		null	false	null	false	false	null	false	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
-null	SYMBOLS	null	false	null	true	true	null	true	true
-null		null	true	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	false
+NUMBER		NUMBER	false	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	false	false	null	false	false
 null	SYMBOLS	null	true	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
+null	SYMBOLS	null	false	null	false	false	null	false	false
+null		null	false	null	true	false	null	true	true
+NUMBER		NUMBER	true	null	true	false	null	true	true
+NUMBER		NUMBER	false	c	false	false	null	true	true
+null		null	false	null	false	false	null	false	false
+NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
+null		null	true	c	false	false	null	true	true
+null		null	false	null	false	false	null	false	true
+null		null	true	null	true	false	null	true	true
+NUMBER		NUMBER	true	a	false	false	null	true	true
+null		null	false	null	true	false	null	true	true
+null		null	true	null	true	true	null	true	true
+null		null	true	null	true	false	null	true	false
+null		null	true	null	true	false	null	true	true
+null		null	true	null	true	false	null	true	true
+null		null	false	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
+null		null	false	null	false	false	null	false	true
+null		null	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
+NUMBER	NUMBER	NUMBER	true	d	false	true	null	true	false
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
+NUMBER	NUMBER	NUMBER	true	null	true	true	null	true	false
+null		null	false	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
+SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
+null		null	true	a	false	true	null	true	true
+null		null	false	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
+null	SYMBOLS	null	true	a	false	true	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null		null	true	null	true	false	null	true	false
-null		null	false	null	false	false	null	false	true
+NUMBER		NUMBER	false	null	false	false	null	false	true
 null		null	true	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
-null		null	true	b	false	false	null	false	true
+null		null	true	null	false	false	null	false	true
 null		null	true	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-null		null	true	b	false	true	null	true	false
+null		null	true	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
-null		null	true	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
 null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
 null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
@@ -1228,14 +1228,14 @@ SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
 null		null	true	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
 null		null	true	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
+NUMBER		NUMBER	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
-null		null	true	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	true	c	false	true
 null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	false	false	null	false	false
-NUMBER		NUMBER	false	null	true	true	null	true	false
-NUMBER		NUMBER	false	null	true	false	null	true	true
-null	NUMBER	null	true	a	false	true	null	true	false
+null		null	false	null	true	true	null	true	false
+null		null	false	null	true	false	null	true	true
+null	NUMBER	null	true	null	true	true	a	false	false
 null		null	false	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	false
 null		null	false	null	false	false	null	false	true
@@ -1249,43 +1249,43 @@ null	SYMBOLS	null	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	false	false	null	false	true
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	true	null	true	false
+NUMBER	SYMBOLS	NUMBER	false	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	true	true	null	true	false
 null		null	true	null	false	false	null	false	false
 null		null	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
-NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
-NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
+null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	true
-null		null	false	b	false	false	null	true	true
+NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	true
+null		null	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	true
-null		null	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
 null	SYMBOLS	null	true	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	false	null	true	false	null	true	true
+NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
 null	NUMBER	null	true	null	true	true	null	true	true
 null		null	true	null	true	false	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	false
-NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
-null		null	true	null	true	true	c	false	false
+null		null	true	null	true	true	null	true	false
 null		null	true	null	false	false	null	false	true
-SYMBOLS		SYMBOLS	false	d	false	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	false
-null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
+NUMBER	NUMBER, SYMBOLS	NUMBER	false	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
-null		null	false	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	true
 null		null	true	null	true	false	null	true	true
@@ -1297,12 +1297,12 @@ null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
 null		null	true	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
-null	SYMBOLS	SYMBOLS	true	null	false	false	null	false	false
-null		null	false	null	false	false	null	false	true
+null	SYMBOLS	null	true	null	false	false	null	false	false
+null		null	false	a	false	false	null	false	true
+null		null	true	b	false	false	null	true	true
+null		null	false	null	true	true	null	true	true
+SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	false
 NUMBER		NUMBER	true	null	true	false	null	true	true
-NUMBER		NUMBER	false	null	true	true	null	true	true
-NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	false
-null		null	true	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	true
@@ -1312,34 +1312,34 @@ null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	false
-NUMBER		NUMBER	false	a	false	true	null	true	true
-null		null	false	null	true	true	null	true	false
+null		null	false	null	true	true	null	true	true
+NUMBER		NUMBER	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	false	false	null	false	true
-NUMBER		NUMBER	false	null	true	false	null	true	false
+null		null	false	null	true	false	null	true	false
 null		null	true	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	false
-NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
-NUMBER		NUMBER	true	null	false	false	null	false	true
-null		null	false	null	true	false	null	true	false
+null	SYMBOLS	null	false	null	true	false	null	true	true
+null		null	true	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	false
 null		null	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	true
-null		null	false	null	false	false	null	false	true
-null		null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
-NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null		null	false	null	true	true	null	true	false
+null	NUMBER	null	false	null	true	true	null	true	false
 null		null	true	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	false
-null	SYMBOLS	null	true	null	false	false	null	false	true
+null		null	false	null	true	true	d	false	false
+null	SYMBOLS	SYMBOLS	true	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	true
+null	NUMBER	null	false	null	true	true	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
@@ -1347,53 +1347,53 @@ null		null	false	null	false	false	null	false	true
 null		null	false	null	false	false	null	false	true
 null		null	true	null	true	true	null	true	true
 null		null	false	null	false	false	null	false	true
-null		null	false	c	false	false	null	false	true
+NUMBER		NUMBER	false	null	false	false	null	false	true
 null	NUMBER	null	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	true	null	true	false	null	true	false
+null		null	true	b	false	false	null	true	false
 SYMBOLS		SYMBOLS	true	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	false
-null		null	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
-null		null	false	null	true	true	null	true	true
-null		null	false	null	true	true	null	true	false
-NUMBER		NUMBER	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	false
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
 null	SYMBOLS	null	true	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	true	false	null	true	false
-null		null	false	null	true	false	null	true	true
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null	SYMBOLS	null	false	null	false	false	null	false	true
 null	NUMBER	null	false	null	true	true	null	true	false
 null		null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
-null	NUMBER	null	true	null	true	true	null	true	false
+null		null	false	null	true	false	null	true	true
+null	NUMBER	null	true	null	true	true	b	false	false
 null		null	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	true	true	null	true	true
+null	SYMBOLS	SYMBOLS	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	false
 null		null	false	null	false	false	null	false	false
 null		null	false	null	true	true	null	true	false
-null		null	false	null	true	false	null	true	true
-SYMBOLS	SYMBOLS	SYMBOLS	true	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	false	false	null	false	false
 null		null	false	null	true	false	null	true	true
 null		null	true	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
 null		null	true	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
-null		null	true	d	false	true	null	true	false
+null		null	true	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
-null	SYMBOLS	null	true	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	true	false	b	false	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	false
+null		null	true	null	true	true	c	false	false
 null		null	true	null	true	false	null	true	false
 null	NUMBER	null	false	null	true	true	null	true	true
-NUMBER	SYMBOLS	NUMBER	true	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	true	null	false	false	null	false	true
-NUMBER	SYMBOLS	NUMBER	false	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
 null		null	false	null	true	true	null	true	true
@@ -1402,50 +1402,50 @@ null		null	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	true
 null		null	true	null	true	true	null	true	false
-NUMBER		NUMBER	false	null	true	true	null	true	true
-null	NUMBER, SYMBOLS	null	false	null	true	true	null	true	true
+null		null	false	null	true	true	null	true	true
+null	NUMBER, SYMBOLS	SYMBOLS	false	d	false	true	null	true	true
 null		null	false	null	true	true	null	true	true
 null		null	true	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null		null	true	null	false	false	null	false	false
 null	SYMBOLS	null	false	null	true	true	null	true	true
-SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	false
-SYMBOLS	NUMBER	SYMBOLS	false	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	false
+null	NUMBER	null	false	null	true	true	null	true	false
+null	NUMBER	NUMBER	false	null	true	true	null	true	true
+null		null	true	null	true	true	null	true	false
 null		null	true	null	false	false	null	false	true
 null		null	true	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	true	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
-NUMBER		NUMBER	false	null	true	true	c	false	true
-null	SYMBOLS	null	true	null	true	false	null	true	true
-NUMBER	NUMBER	NUMBER	true	null	true	true	null	true	false
+null		null	false	null	false	false	null	false	true
+NUMBER		NUMBER	false	null	true	true	null	true	true
+null	SYMBOLS	null	true	c	false	false	null	true	true
+null	NUMBER	null	true	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	true	null	false	false	null	false	true
-null	NUMBER	null	true	null	true	true	null	true	true
+null	NUMBER	NUMBER	true	null	true	true	null	true	true
 null	SYMBOLS	null	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
-null		null	true	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	true	null	true	true	null	true	true
 null		null	true	null	false	false	null	false	false
-NUMBER		NUMBER	false	null	true	false	null	true	true
+null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null	NUMBER	null	true	null	true	true	null	true	true
-null		null	false	null	false	false	null	false	true
-null	SYMBOLS	null	true	null	false	false	null	false	true
+SYMBOLS		SYMBOLS	false	null	false	false	null	false	true
+NUMBER	SYMBOLS	NUMBER	true	null	false	false	null	false	true
 null		null	true	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-null		null	false	null	true	false	null	true	false
-null	SYMBOLS	SYMBOLS	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	false
+NUMBER	SYMBOLS	NUMBER	false	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
 null	NUMBER	null	false	null	true	true	null	true	false
-null		null	false	null	true	false	null	true	false
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	false	null	true	false
+null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	false
 null		null	true	null	true	false	null	true	true
@@ -1454,21 +1454,21 @@ null	NUMBER	null	false	null	true	true	null	true	false
 null		null	false	null	false	false	null	false	true
 null		null	true	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	true
+null	NUMBER	NUMBER	false	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	true
+SYMBOLS		SYMBOLS	false	null	true	true	null	true	true
 null		null	false	null	true	true	null	true	false
 null		null	false	null	true	false	null	true	true
-null		null	false	null	true	true	null	true	false
-null	SYMBOLS	null	true	c	false	false	null	true	true
+NUMBER		NUMBER	false	null	true	true	null	true	false
+null	SYMBOLS	null	true	null	true	false	null	true	true
 null	SYMBOLS	null	false	null	true	true	null	true	true
-null	SYMBOLS	null	false	null	false	false	null	false	true
+null	SYMBOLS	SYMBOLS	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	false	false	null	false	true
 null	NUMBER	null	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
-null	SYMBOLS	null	false	null	true	true	null	true	false
+null	SYMBOLS	SYMBOLS	false	null	true	true	null	true	false
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null	SYMBOLS	null	true	null	true	false	null	true	true
 null		null	true	null	true	false	null	true	true
@@ -1479,22 +1479,22 @@ null		null	false	null	false	false	null	false	false
 null		null	false	null	false	false	null	false	true
 null	SYMBOLS	null	false	null	false	false	null	false	true
 null		null	false	null	true	false	null	true	true
-null	NUMBER	null	true	null	true	true	null	true	false
-NUMBER		NUMBER	true	null	true	false	null	true	true
-null		null	true	a	false	true	null	true	true
+null	NUMBER	NUMBER	true	null	true	true	null	true	false
+null		null	true	null	true	false	null	true	true
+null		null	true	null	true	true	null	true	true
 null	SYMBOLS	null	false	null	false	false	null	false	true
-null	SYMBOLS	null	true	null	true	false	null	true	true
+null	SYMBOLS	null	true	null	true	false	a	false	true
 null	NUMBER, SYMBOLS	null	true	null	true	true	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
 null		null	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	true	null	true	true	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	true
-SYMBOLS		SYMBOLS	false	null	true	false	null	true	false
+null		null	true	null	true	true	c	false	true
+null		null	false	null	true	false	null	true	true
+NUMBER		NUMBER	false	null	true	false	null	true	false
 null		null	false	null	false	false	null	false	true
-NUMBER		NUMBER	true	null	false	false	null	false	true
+null		null	true	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	false
-SYMBOLS	SYMBOLS	SYMBOLS	false	null	true	false	null	true	false
-null		null	false	null	false	false	null	false	true
+null	SYMBOLS	null	false	null	true	false	null	true	false
+NUMBER		NUMBER	false	null	false	false	null	false	true
 null		null	false	null	true	true	null	true	true
-null	NUMBER	null	false	null	true	true	null	true	false
+NUMBER	NUMBER	NUMBER	false	null	true	true	null	true	false

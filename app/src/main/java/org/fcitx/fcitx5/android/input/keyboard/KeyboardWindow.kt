@@ -571,7 +571,7 @@ internal fun keyboardMakers(contextOf: () -> Context, themeOf: () -> Theme): Map
     }
     return mapOf(
         TextKeyboard.Name to { c: String? -> TextKeyboard(contextOf(), themeOf(), c) },
-        TextKeyboard.NameLuan17 to { _: String? -> TextKeyboard(contextOf(), themeOf(), board = TextKeyboard.LUAN17) },
+        TextKeyboard.NameLuan17 to { c: String? -> TextKeyboard(contextOf(), themeOf(), c, board = TextKeyboard.LUAN17) },
         T9Keyboard.Name to { c: String? -> nineKeys(english = false, c) },
         T9Keyboard.EnglishName to { c: String? -> nineKeys(english = true, c) },
         GroupedKeyboard.Name14 to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), ownGroups = true, custom = c) },

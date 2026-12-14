@@ -237,3 +237,77 @@ fn a_zhuyin_layout_is_pinyins_and_typed_in_zhuyin() {
         assert_eq!(typed, im_keyboards::effective(im::PINYIN, ImKeyboard::Custom, "XIAOHE", Some(&refused)));
     }
 }
+
+#[test]
+fn a_luan17_layout_is_shuangpins_under_luan17_alone() {
+    use youmo_board::im_keyboards::{self, Chosen, Layout};
+    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
+    let app = format!("{}/../../keyboard-scene/src/commonMain/layouts/luan17.xml", env!("CARGO_MANIFEST_DIR"));
+    let text = std::fs::read_to_string(app)
+        .unwrap()
+        .replacen("id=\"luan17\"", "id=\"my-17\" based-on=\"luan17\"", 1)
+        .replacen("family=\"letters\"", "family=\"luan17\"", 1);
+    let under = |scheme: &str| {
+        Page::new(vec![Entry::of("my-17", Some(text.clone()), "1", "0.7.3")], Settings::new(), scheme, "0.7.3", &EVERY)
+    };
+    let Opened::Ok { said, .. } = under("LUAN17").open(&text, None) else { panic!("refused") };
+    assert!(said.contains("能用在：双拼的键盘"), "{said}");
+    // asked for 双拼 under 乱序17; told to choose 乱序17 under another
+    assert!(matches!(under("LUAN17").ask("my-17", true), Ask::One { slot: im::SHUANGPIN, .. }));
+    let Ask::Nothing(said) = under("XIAOHE").ask("my-17", true) else { panic!("asked under 小鹤") };
+    assert_eq!(said, "双拼方案是乱序17 时才能用「乱序17」");
+    let c = Entry::of("my-17", Some(text.clone()), "1", "0.7.3").choice.unwrap();
+    assert!(c.drawn);
+    assert_eq!(vec![im::SHUANGPIN], im_keyboards::usable_by(&c, "LUAN17"));
+    assert!(im_keyboards::usable_by(&c, "XIAOHE").is_empty() && im_keyboards::usable_by(&c, "MICROSOFT").is_empty());
+    assert_eq!((ImKeyboard::Full, ImKeyboard::Full), (im_keyboards::typed_as(&c), im_keyboards::base_of(Some(&c))));
+    let chosen = Chosen {
+        shuangpin: ImKeyboard::Custom,
+        layouts: vec![(im::SHUANGPIN.into(), "my-17".into())],
+        customs: vec![("my-17".into(), c.clone())],
+        ..Chosen::default()
+    };
+    assert_eq!(
+        im_keyboards::Shown { layout: Layout::Shuangpin17, custom: Some(&c) },
+        im_keyboards::shown(im::SHUANGPIN, &chosen, "LUAN17", false)
+    );
+    assert!(im_keyboards::offers(im::SHUANGPIN, "LUAN17", std::slice::from_ref(&c)));
+    assert!(!im_keyboards::offers(im::SHUANGPIN, "LUAN17", &[]));
+    // under 小鹤 the full keyboard is drawn and nothing stored: it waits for 乱序17
+    assert_eq!(
+        im_keyboards::Shown { layout: Layout::Text, custom: None },
+        im_keyboards::shown(im::SHUANGPIN, &chosen, "XIAOHE", false)
+    );
+    assert_eq!(None, im_keyboards::fallback(im::SHUANGPIN, ImKeyboard::Custom, "XIAOHE", Some(&c)));
+    assert!(im_keyboards::after_replace(&chosen, "my-17", &c, "XIAOHE").is_empty());
+    // another layout chosen for 双拼 still waits under 乱序17: the app's drawn
+    let azerty = Entry::of("azerty", Some(example("azerty")), "1", "0.7.3").choice.unwrap();
+    let other = Chosen { customs: vec![("my-17".into(), azerty)], ..chosen.clone() };
+    assert_eq!(
+        im_keyboards::Shown { layout: Layout::Shuangpin17, custom: None },
+        im_keyboards::shown(im::SHUANGPIN, &other, "LUAN17", false)
+    );
+    // 键盘 under 乱序17: the app's 乱序17, then the user's
+    let set = settings(&[("shuangpin_keyboard", "Custom"), ("shuangpin_keyboard_layout", "my-17")]);
+    let p =
+        Page::new(vec![Entry::of("my-17", Some(text.clone()), "1", "0.7.3")], set.clone(), "LUAN17", "0.7.3", &EVERY);
+    let (choices, now) = p.keyboards(im::SHUANGPIN).expect("a choice under 乱序17");
+    assert_eq!(
+        choices,
+        vec![("Full".to_string(), "乱序17".to_string()), ("custom:my-17".to_string(), "乱序17（自定义）".to_string())]
+    );
+    assert_eq!(now, "custom:my-17");
+    // none of the user's: no choice, as before
+    assert!(Page::new(vec![], Settings::new(), "LUAN17", "0.7.3", &EVERY).keyboards(im::SHUANGPIN).is_none());
+    // a layout chosen under another scheme, waiting, and none of 乱序17's: still no choice, the waiting one kept
+    let waiting = settings(&[("shuangpin_keyboard", "Custom"), ("shuangpin_keyboard_layout", "azerty")]);
+    let az = vec![Entry::of("azerty", Some(example("azerty")), "1", "0.7.3")];
+    assert!(Page::new(az, waiting, "LUAN17", "0.7.3", &EVERY).keyboards(im::SHUANGPIN).is_none());
+    // 乱序17 picked over one of the app's keyboards stores nothing (it stays for the other schemes); over the user's, it is stored
+    let k18 = settings(&[("shuangpin_keyboard", "Keys18")]);
+    let mine = || vec![Entry::of("my-17", Some(text.clone()), "1", "0.7.3")];
+    assert!(Page::new(mine(), k18, "LUAN17", "0.7.3", &EVERY).choose(im::SHUANGPIN, "Full").is_empty());
+    let back = Page::new(mine(), set, "LUAN17", "0.7.3", &EVERY).choose(im::SHUANGPIN, "Full");
+    assert!(back.iter().any(|(k, v)| *k == "shuangpin_keyboard" && v == "Full"), "{back:?}");
+    assert_eq!(p.card(&p.entries[0]).used, "用在：双拼");
+}

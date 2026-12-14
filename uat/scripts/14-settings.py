@@ -9,7 +9,7 @@ import tempfile
 import time
 import zipfile
 
-from uat import (HARMONY_BUNDLE, PKG, Blocked, Fail, _layout_nodes, _layout_text, _layout_texts, _middle, case, check, choose, ensure_ime, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
+from uat import (HARMONY_BUNDLE, PKG, Blocked, Fail, _layout_nodes, _layout_text, _layout_texts, _middle, case, check, choose, ensure_ime, first, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
 
 
 def debuggable(d, what):
@@ -2646,6 +2646,7 @@ def st147(d):
     numbers = [n for n in s.app() if n.text == "数字键盘"]
     check(all(n.c[1] > zhuyin.c[1] for n in numbers), "注音九键不在数字键盘段之前")
     d.shot("app", "外观 → 布局：字母键盘段最后是注音大千、注音九键")
+    check(layout_card(d, "乱序17"), f"布局页没有「乱序17」：{d.screen().texts()[:16]}")
     check(layout_card(d, "数字键盘"), f"布局页没有「数字键盘」：{d.screen().texts()[:16]}")
     appearance_tab(d, "主题")
     check(not differs(original, preview_png(d)), "切到主题页后预览没回到原来的键盘")
@@ -2836,6 +2837,55 @@ def st351(d):
     gear(d, "拼音")
     check(d.wait_text("UAT 注音（自定义）", timeout=5, contains=True), f"拼音的「键盘」没写 UAT 注音（自定义）：{d.screen().texts()[:16]}")
     return f"确认框只给拼音；卡片在字母键盘段写用在：拼音；第一行最左边 ㄆ，码行「{code}」，框里「{got}」；拼音的键盘写 UAT 注音（自定义）"
+
+
+@case("ST-360", base="B0-双拼", mutates=True, visual=True)
+def st360(d):
+    def first_row():
+        k = d.keys(refresh=True)
+        return k["s"][0] < k["h"][0], k
+    d.step("方案乱序17，导入从乱序17 改的布局，用在双拼上")
+    gear(d, "双拼")
+    choose(d, "双拼方案", "乱序17")
+    push_layout(d, "uat-luan17-1.0")
+    import_layout(d, "uat-luan17-1.0")
+    for told in ("导入布局 UAT 乱序17？", "能用在：双拼的键盘"):
+        check(d.wait_text(told, timeout=8, where="all", contains=True), f"确认框没写「{told}」：{d.screen().texts('all')[:12]}")
+    d.shot("app", "导入乱序17 布局的确认框：能用在双拼的键盘")
+    d.tap_text("导入", where="all", scroll=False, after=3.0)
+    check(d.wait_text("现在就用在 双拼 上吗？", timeout=6, where="all"), f"导入后没问双拼：{d.screen().texts('all')[:10]}")
+    d.tap_text("用", where="all", scroll=False, after=2.0)
+    card = layout_card(d, "UAT 乱序17")
+    check(card, "导入后列表里没有 UAT 乱序17")
+    check(d.wait_text("用在：双拼", timeout=5, where="all"), f"卡片下没写「用在：双拼」：{d.screen().texts()[:20]}")
+    numbers = [n for n in d.screen().app() if n.text == "数字键盘"]
+    check(all(n.c[1] > card.c[1] for n in numbers), "UAT 乱序17 的卡片不在字母键盘段")
+    d.step("双拼按它打")
+    d.open_page("text")
+    d.switch_im("双拼")
+    swapped, k = first_row()
+    d.shot("ime", "双拼的键盘是导入的乱序17：第一行 Sh 在 HP 左边")
+    check(swapped, f"第一行 s 在 {k['s']}、h 在 {k['h']}：不是导入布局的 Sh、HP")
+    d.type("njhb")
+    c = d.cands()
+    d.clear()
+    check(first(c) == "你好", f"njhb 的候选 {c[:6]}")
+    gear(d, "双拼")
+    check(d.wait_text("UAT 乱序17（自定义）", timeout=5, contains=True), f"双拼的「键盘」没写 UAT 乱序17（自定义）：{d.screen().texts()[:16]}")
+    d.step("换成小鹤是 26 键，换回乱序17 又是它")
+    choose(d, "双拼方案", "小鹤")
+    d.open_page("text")
+    d.switch_im("双拼")
+    k = d.keys(refresh=True)
+    check(all(ch in k for ch in "aeiou"), f"小鹤下键盘 {sorted(k)[:30]}")
+    gear(d, "双拼")
+    choose(d, "双拼方案", "乱序17")
+    d.open_page("text")
+    d.switch_im("双拼")
+    back, k = first_row()
+    d.shot("ime", "换回乱序17：又是导入的布局")
+    check(back, f"换回乱序17 后 s 在 {k['s']}、h 在 {k['h']}")
+    return f"确认框给双拼；卡片在字母键盘段写用在：双拼；Sh 在 HP 左边，njhb {c[:3]}；小鹤下 26 键，换回乱序17 又是它"
 
 
 def pinyin_keyboards(d):

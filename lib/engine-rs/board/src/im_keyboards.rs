@@ -116,6 +116,7 @@ const NINE: &str = "nine";
 const GROUPED: &str = "grouped";
 const ZHUYIN: &str = "zhuyin";
 const ZHUYIN_NINE: &str = "zhuyin-nine";
+const LUAN17: &str = "luan17";
 const OWN_17: &str = "LUAN17";
 
 pub fn slot(im: &str) -> &str {
@@ -150,22 +151,23 @@ pub fn has_14(scheme: &str) -> bool {
     !types_semicolon(scheme)
 }
 
-/// 乱序17's keys are its own 17, no grouping of the 26: nothing else is offered under it, nor a user's layout.
+/// 乱序17's keys are its own 17, no grouping of the 26: no other keyboard is offered under it, only a user's layout made
+/// from it.
 pub fn own_keyboard(scheme: &str) -> bool {
     scheme == OWN_17
 }
 
-// 双拼 under 乱序17, which offers nothing to judge a layout by
+// 双拼 under 乱序17, which offers nothing to judge another layout by
 fn unjudged(slot: &str, scheme: &str) -> bool {
     slot == im::SHUANGPIN && own_keyboard(scheme)
 }
 
 /// Whether `im` may be typed on a user's layout: `letters` by every input method that chooses (a table if it has the
 /// table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its groups are the 14 or 18 keys';
-/// the two 注音 ones by pinyin.
+/// the two 注音 ones by pinyin; 乱序17's by 双拼 under 乱序17, which takes no other.
 pub fn usable(im: &str, layout: &CustomChoice, scheme: &str) -> bool {
     if !layout.drawn || unjudged(im, scheme) {
-        return false;
+        return layout.drawn && layout.family == LUAN17;
     }
     let typed = [im::PINYIN, im::SHUANGPIN, im::ENGLISH].contains(&im);
     match layout.family.as_str() {
@@ -235,7 +237,8 @@ pub fn effective(im: &str, chosen: ImKeyboard, scheme: &str, custom: Option<&Cus
 
 /// What to store once `scheme` no longer offers `chosen` (so it stays after switching back), None while it does.
 pub fn fallback(im: &str, chosen: ImKeyboard, scheme: &str, custom: Option<&CustomChoice>) -> Option<ImKeyboard> {
-    if chosen == ImKeyboard::Custom && !custom.is_some_and(|c| c.drawn) {
+    // 乱序17's waits for 乱序17, as another waits under it
+    if chosen == ImKeyboard::Custom && !custom.is_some_and(|c| c.drawn && c.family != LUAN17) {
         return None;
     }
     Some(effective(im, chosen, scheme, custom)).filter(|k| *k != chosen && !choices(im, scheme).is_empty())
@@ -263,7 +266,9 @@ pub fn after_replace(
     scheme: &str,
 ) -> Vec<(&'static str, ImKeyboard)> {
     let mut back = after_delete(chosen, id, Some(layout), scheme);
-    back.retain(|(slot, _)| !unjudged(slot, scheme) && !usable(im_of(slot), layout, scheme));
+    // 乱序17's under another scheme waits for 乱序17
+    let waits = |slot: &str| slot == im::SHUANGPIN && layout.drawn && layout.family == LUAN17;
+    back.retain(|(slot, _)| !unjudged(slot, scheme) && !waits(slot) && !usable(im_of(slot), layout, scheme));
     back
 }
 
@@ -330,7 +335,8 @@ pub struct Shown<'a> {
 /// full, the app's.
 pub fn shown<'a>(im: &str, chosen: &'a Chosen, scheme: &str, password: bool) -> Shown<'a> {
     if unjudged(im, scheme) {
-        return Shown { layout: Layout::Shuangpin17, custom: None };
+        let custom = chosen.custom_of(im).filter(|c| usable(im, c, scheme));
+        return Shown { layout: Layout::Shuangpin17, custom };
     }
     let custom = chosen.custom_of(im);
     let keyboard = effective(im, chosen.of(im), scheme, custom);
@@ -348,6 +354,8 @@ pub fn typed_as(custom: &CustomChoice) -> ImKeyboard {
         NINE => ImKeyboard::NineKeys,
         ZHUYIN => ImKeyboard::ZhuyinFull,
         ZHUYIN_NINE => ImKeyboard::ZhuyinNine,
+        // its keys send the full keyboard's letters
+        LUAN17 => ImKeyboard::Full,
         _ => grouped_as(custom).unwrap_or(ImKeyboard::Keys14),
     }
 }

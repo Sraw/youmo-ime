@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.data.prefs.EnglishKeyboard
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 
 /** The input view is made anew for a pick. [im] is asked as it opens: the input method as the keyboard last heard. */
@@ -30,7 +31,7 @@ class KeyboardPicker(private val context: Context, private val im: () -> String)
         val chosen = prefs.imKeyboards()
         // listed now, a file or two read where changed
         val all = prefs.offeredLayouts(chosen).listed(name, chosen, CustomKeyboards.all())
-        if (RustImKeyboards.choices(name, scheme).isEmpty() && !(InputMethodCatalog.hasTableKeys(name) && RustImKeyboards.offers(name, scheme, all))) return null
+        if (RustImKeyboards.choices(name, scheme).isEmpty() && !(onlyOwn(name, scheme) && RustImKeyboards.offers(name, scheme, all))) return null
         val customs = RustImKeyboards.customs(name, scheme, all)
         val builtIn = RustImKeyboards.choices(name, scheme).ifEmpty { listOf(ImKeyboard.FULL) }
         val custom = chosen.customOf(name)
@@ -46,11 +47,16 @@ class KeyboardPicker(private val context: Context, private val im: () -> String)
         val name = im()
         val scheme = EngineState.shuangpinScheme
         if (RustImKeyboards.choices(name, scheme).isNotEmpty()) return true
-        if (!InputMethodCatalog.hasTableKeys(name)) return false
+        if (!onlyOwn(name, scheme)) return false
         val prefs = AppPrefs.getInstance().keyboard
         val chosen = prefs.imKeyboards { null }
         return RustImKeyboards.offers(name, scheme, prefs.offeredLayouts(chosen).listed(name, chosen, CustomKeyboards.listed()))
     }
+
+    // a table, or 双拼 under 乱序17: no keyboard of the app's to choose, only the user's layouts it may be typed on
+    private fun onlyOwn(name: String, scheme: ShuangpinScheme) = InputMethodCatalog.hasTableKeys(name) || own17(name, scheme)
+
+    private fun own17(name: String, scheme: ShuangpinScheme) = name == InputMethodCatalog.SHUANGPIN && RustImKeyboards.ownKeyboard(scheme)
 
     /** Null where the input method has no choice. The caller dismisses it. */
     fun show(anchor: View): PopupMenu? {
@@ -60,6 +66,7 @@ class KeyboardPicker(private val context: Context, private val im: () -> String)
             for ((i, offered) in choices.withIndex()) {
                 // as each page lists them; a layout of the user's, 「17 键（自定义）」
                 val label = offered.layout?.let { KeyboardLabels.custom(context, it) }
+                    ?: context.getString(R.string.shuangpin_luan17).takeIf { own17(name, EngineState.shuangpinScheme) }
                     ?: KeyboardLabels.label(context, name, offered.keyboard, context.getString(labelOf(name, offered.keyboard)))
                 menu.add(GROUP, i, i, label).apply {
                     isCheckable = true

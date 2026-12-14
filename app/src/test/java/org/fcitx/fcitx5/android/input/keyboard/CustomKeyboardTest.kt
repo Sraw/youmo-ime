@@ -167,6 +167,25 @@ class CustomKeyboardTest {
         assertEquals(ZhuyinKeyboard.placeholder("zhuyin", "ㄍㄐㄞ", nine = true), ZhuyinKeyboard.placeholder("zhuyin", labelOf(mine, "r1c2"), nine = true))
     }
 
+    // ST-360's layout: 乱序17 with its first two keys swapped, drawn on 乱序17's board under that scheme alone
+    @Test
+    @Uat("ST-360")
+    fun aLuan17LayoutIsDrawnOnLuan17sBoard() {
+        File(dir, "uat-luan17.xml").writeText(fixture("layouts/uat-luan17-1.0.layout").readText())
+        CustomKeyboards.forget("uat-luan17")
+        val mine = CustomKeyboards.choice("uat-luan17")!!
+        assertTrue(mine.drawn)
+        prefs.setImKeyboard(InputMethodCatalog.SHUANGPIN, ImKeyboard.CUSTOM, mine.id)
+        val name = lettersOf(InputMethodCatalog.SHUANGPIN, prefs.imKeyboards(), ShuangpinScheme.LUAN17)
+        assertEquals(TextKeyboard.NameLuan17, KeyboardNames.base(name))
+        assertEquals("${mine.id}@${mine.stamp}", KeyboardNames.custom(name))
+        fun firstRow(k: TextKeyboard) = k.wired().shownKeys().sortedWith(compareBy({ it.bounds.top }, { it.bounds.left })).take(2).map { it.label }
+        assertEquals(listOf("HP", "Sh"), firstRow(TextKeyboard(context, TestThemes.PixelDark, board = TextKeyboard.LUAN17)))
+        assertEquals(listOf("Sh", "HP"), firstRow(TextKeyboard(context, TestThemes.PixelDark, KeyboardNames.custom(name), board = TextKeyboard.LUAN17)))
+        // under another scheme: the full keyboard, the app's
+        assertEquals(TextKeyboard.Name, lettersOf(InputMethodCatalog.SHUANGPIN, prefs.imKeyboards(), ShuangpinScheme.XIAOHE))
+    }
+
     // a board lacking keys is drawn as it is, never its base in its place
     @Test
     fun oneLackingKeysIsDrawnAsItIs() {

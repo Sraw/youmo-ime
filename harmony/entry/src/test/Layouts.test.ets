@@ -20,12 +20,14 @@ function read(id: string, text: string): UserLayout | null {
   ['', 'MS', 'Luan17'].forEach((scheme: string) => ['pinyin', 'shuangpin', 'english'].forEach((slot: string) => {
     const grouped = slot === 'pinyin' || (slot === 'shuangpin' && scheme === '');
     uses.push({
-      scheme: scheme, slot: slot, usable: drawn && !(slot === 'shuangpin' && scheme === 'Luan17') && (family !== 'grouped' || grouped),
+      // 乱序17's alone is 双拼's under 乱序17
+      scheme: scheme, slot: slot, usable: family === 'luan17' ? drawn && slot === 'shuangpin' && scheme === 'Luan17' :
+        drawn && !(slot === 'shuangpin' && scheme === 'Luan17') && (family !== 'grouped' || grouped),
       back: family !== 'grouped' || grouped ? back : slot === 'shuangpin' && scheme === 'MS' ? 'Keys18' : FULL
     });
   }));
   return {
-    id: id, name: `名${id}`, family: family, basedOn: family === 'nine' ? 'nine' : family === 'grouped' ? 'k14' : 'qwerty',
+    id: id, name: `名${id}`, family: family, basedOn: family === 'nine' ? 'nine' : family === 'grouped' ? 'k14' : family === 'luan17' ? 'luan17' : 'qwerty',
     problems: text.endsWith('!') ? [{ line: 3, key: 'newer', args: ['9.9'] }] : [], cells: [], version: '1.0',
     uses: uses, typedAs: back, ownKeys: family === 'grouped' ? ['ab', 'c'] : []
   };
@@ -179,6 +181,24 @@ export default function layoutsTest() {
       expect(k.shuangpinKeyboard).assertEqual('Keys18');
       put(s, afterScheme(s, [g]));
       expect(`${s.shuangpinKeyboard} ${s.pinyinKeyboard}`).assertEqual('Keys18 Custom');
+    });
+
+    it('a乱序17LayoutIs双拼sUnder乱序17AndWaitsUnderAnother', 0, () => {
+      const f = new Files();
+      f.write(layoutFile('m'), 'm:luan17');
+      const s = new Settings();
+      put(s, keyboardPuts('shuangpin', CUSTOM, 'm'));
+      s.options = [['ShuangpinProfile', 'Luan17']];
+      const m = entry('m', 'luan17');
+      const k = new ChosenLayouts(reader);
+      k.choose(s, 1, f);
+      expect(`${k.drawn('Luan17', 'shuangpin')?.id} ${k.drawn('Text', 'shuangpin')?.id}`).assertEqual('m undefined');
+      expect(listedFor(s, 'shuangpin', [m]).map((e: LayoutEntry) => e.id).join()).assertEqual('m');
+      // under 小鹤 the full keyboard is drawn and nothing stored: it waits for 乱序17
+      s.options = [['ShuangpinProfile', 'Xiaohe']];
+      k.choose(s, 2, f);
+      expect(k.shuangpin).assertUndefined();
+      expect(`${afterScheme(s, [m]).length} ${drawnSaid(s, ['shuangpin'], m)}`).assertEqual('0 （这里用不了，暂用内置的）');
     });
 
     it('aKeyboardChoiceListsTheLayoutsTurnedOnForItsInputMethod', 0, () => {

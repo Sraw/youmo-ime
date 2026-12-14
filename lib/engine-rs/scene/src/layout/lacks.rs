@@ -86,6 +86,17 @@ fn family_lacks(
             out.extend(letters(&groups::missing(&check::groups_of(layout, fragments))));
             out
         }
+        check::LUAN17 => {
+            let ids: Vec<&str> = mine.iter().filter_map(|c| c.id()).collect();
+            let mut out = missing(&[SPACE]);
+            out.extend(
+                check::LUAN17_LETTERS
+                    .chars()
+                    .filter(|c| !ids.contains(&c.to_string().as_str()))
+                    .map(|c| Lack { what: LUAN17.into(), item: Some(c.to_string()) }),
+            );
+            out
+        }
         f if check::ZHUYIN_FAMILIES.contains(&f) => minus(zhuyin_typed(theirs), &zhuyin_typed(mine))
             .map(|t| Lack { what: ZHUYIN.into(), item: Some(t) })
             .collect(),
@@ -161,7 +172,7 @@ fn findings(lacks: &[Lack]) -> Vec<Finding> {
 // the digits and letters in one finding
 fn told(what: &str, each: &[&Lack], no_space: bool) -> Vec<Finding> {
     match what {
-        DIGITS | PAD_DIGITS | LETTERS | ZHUYIN => {
+        DIGITS | PAD_DIGITS | LETTERS | LUAN17 | ZHUYIN => {
             let mut items: Vec<&str> = each.iter().filter_map(|l| l.item.as_deref()).collect();
             items.sort_by(|a, b| crate::scene_text::cmp16(a, b));
             vec![finding(what, &items.join(" "))]
@@ -197,6 +208,7 @@ pub const DIGITS: &str = "digits";
 pub const PAD_DIGITS: &str = "pad-digits";
 pub const LETTERS: &str = "letters";
 pub const ZHUYIN: &str = "zhuyin";
+pub const LUAN17: &str = check::LUAN17;
 const LANG: &str = "lang";
 const LANG_NO_SPACE: &str = "lang-no-space";
 const SPACE: &str = "space";
@@ -221,8 +233,20 @@ pub const REFUSED_060: [&str; 11] = [
 const _: () = assert!(reader::NEEDED_SLOTS.len() == 5);
 
 fn lacks_order() -> Vec<&'static str> {
-    let mut v =
-        vec!["backspace", "enter", "back", PANEL_BACK, LANG, SPACE, "shift", DIGITS, PAD_DIGITS, LETTERS, ZHUYIN];
+    let mut v = vec![
+        "backspace",
+        "enter",
+        "back",
+        PANEL_BACK,
+        LANG,
+        SPACE,
+        "shift",
+        DIGITS,
+        PAD_DIGITS,
+        LETTERS,
+        LUAN17,
+        ZHUYIN,
+    ];
     v.extend(reader::NEEDED_SLOTS);
     v
 }

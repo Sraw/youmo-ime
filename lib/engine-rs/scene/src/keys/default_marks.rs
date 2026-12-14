@@ -128,7 +128,8 @@ pub fn shown(item: &Item, punctuation: &OMap<String, String>) -> String {
 pub fn variant_of(layout: &Layout, based_on: Option<&str>) -> KeyboardVariant {
     let based_on = based_on.or(layout.based_on.as_deref()).unwrap_or(&layout.id);
     KeyboardVariant::new(match layout.family.as_str() {
-        "letters" => Form::Full,
+        // 乱序17's keys are the full keyboard's letters
+        "letters" | "luan17" => Form::Full,
         "nine" => Form::Nine,
         "grouped" => {
             if based_on == "k18" {

@@ -56,8 +56,8 @@ test('the page is made of src/layout/ and the shared scripts, runs only its own 
 
 test("the engine says what the page offers: the app's version, families, bases, pads, prefixes, limits, every finding", () => {
   assert.equal(FORMAT.version, '0.7.3');
-  assert.deepEqual([...FORMAT.families], ['letters', 'grouped', 'nine', 'zhuyin', 'zhuyin-nine', 'number', 'symbols']);
-  assert.deepEqual([...FORMAT.bases], ['qwerty', 'k14', 'k18', 'nine', 'zhuyin', 'zhuyin-nine', 'number', 'symbols']);
+  assert.deepEqual([...FORMAT.families], ['letters', 'grouped', 'nine', 'luan17', 'zhuyin', 'zhuyin-nine', 'number', 'symbols']);
+  assert.deepEqual([...FORMAT.bases], ['qwerty', 'k14', 'k18', 'nine', 'luan17', 'zhuyin', 'zhuyin-nine', 'number', 'symbols']);
   assert.deepEqual([...FORMAT.pads], ['full']);
   assert.deepEqual([...FORMAT.prefixes], ['full', 'luan17', 'g14', 'g18', 't9', 'zy9', 'zyfull', 'num', 'stroke', 'fn']);
   assert.deepEqual({ ...FORMAT.limits }, { bytes: 65536, id: 32, name: 24 });
@@ -101,6 +101,7 @@ test('what a board lacks is said with what it costs', () => {
   assert.equal(lacks('digits', '0'), '没有数字键 0');
   assert.equal(lacks('pad-digits', '0'), '数字输入框里键盘直接是这块，打不出 0');
   assert.equal(lacks('letters', 'q x'), '没有字母 q x（密码框里也用这块键盘）');
+  assert.equal(lacks('luan17', 'f h'), '没有发 f h 的键：这些键上的音打不出来');
   assert.equal(lacks('hyper'), '少了键：hyper');
 });
 
@@ -131,7 +132,9 @@ test('a new layout from each of the app boards is the board as written, under it
   for (const base of FORMAT.bases) {
     const xml = fresh(base);
     const i = LM.info(xml);
-    assert.deepEqual([i.id, i.name, i.basedOn, i.family], ['my-' + base, '我的' + LM.BASE_LABEL[base], base, E.layout(base).family], base);
+    // the app's 乱序17 is a letters board; one made from it is of its own family, 双拼's under 乱序17
+    const family = base === 'luan17' ? 'luan17' : E.layout(base).family;
+    assert.deepEqual([i.id, i.name, i.basedOn, i.family], ['my-' + base, '我的' + LM.BASE_LABEL[base], base, family], base);
     const r = LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version);
     assert.deepEqual(r.problems.filter((p) => p.level === 'error'), [], base);
     assert.ok(r.scene, base + ': drawn');
@@ -139,6 +142,8 @@ test('a new layout from each of the app boards is the board as written, under it
     assert.equal(r.scene.text(), app.scene.text(), base);
   }
   assert.match(fresh('k18'), /<include src="grouped-bottom"\/>/);
+  const luan17 = E.checkLayout(fresh('luan17'), FORMAT.version, null);
+  assert.deepEqual([[...luan17.ims], luan17.minApp], [['shuangpin'], '0.7.3'], 'only 双拼 types it, from 0.7.3');
   assert.throws(() => LM.fromBuiltin(E, 'nope', 'my-x', 'x'), /no built-in layout/);
 });
 

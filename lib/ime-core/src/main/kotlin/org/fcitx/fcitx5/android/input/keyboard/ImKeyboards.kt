@@ -104,15 +104,17 @@ object ImKeyboards {
     /**
      * Whether [im] may be typed on a user's [layout]: `letters` by every input method that chooses (a table if it
      * has the table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its groups are the 14 or 18 keys';
-     * the two 注音 ones by pinyin.
+     * the two 注音 ones by pinyin; 乱序17's by 双拼 under 乱序17, which takes no other.
      */
     fun usable(im: String, layout: CustomChoice, scheme: ShuangpinScheme): Boolean {
-        if (!layout.drawn || (im == InputMethodCatalog.SHUANGPIN && ownKeyboard(scheme))) return false
+        if (!layout.drawn) return false
+        if (im == InputMethodCatalog.SHUANGPIN && ownKeyboard(scheme)) return layout.family == LUAN17
         val table = InputMethodCatalog.hasTableKeys(im)
         return when (layout.family) {
             LETTERS -> im in TYPED || (table && layout.tableExtras)
             NINE -> im in TYPED
             ZHUYIN, ZHUYIN_NINE -> im == InputMethodCatalog.PINYIN
+            LUAN17 -> false
             GROUPED -> when (im) {
                 InputMethodCatalog.PINYIN -> true
                 InputMethodCatalog.SHUANGPIN -> when (groupedAs(layout)) {
@@ -170,7 +172,8 @@ object ImKeyboards {
 
     /** What to store once [scheme] no longer offers [chosen] (so it stays after switching back), null while it does. */
     fun fallback(im: String, chosen: ImKeyboard, scheme: ShuangpinScheme, custom: CustomChoice? = null): ImKeyboard? {
-        if (chosen == ImKeyboard.CUSTOM && custom?.drawn != true) return null
+        // 乱序17's waits for 乱序17, as another waits under it
+        if (chosen == ImKeyboard.CUSTOM && (custom?.drawn != true || custom.family == LUAN17)) return null
         return effective(im, chosen, scheme, custom).takeIf { it != chosen && choices(im, scheme).isNotEmpty() }
     }
 
@@ -183,7 +186,11 @@ object ImKeyboards {
 
     /** Each slot that chose layout [id] and cannot type on [layout] replacing it (a letter fewer, say): back as after a delete. */
     fun afterReplace(chosen: Chosen, id: String, layout: CustomChoice, scheme: ShuangpinScheme): Map<String, ImKeyboard> =
-        afterDelete(chosen, id, layout, scheme).filterKeys { !unjudged(it, scheme) && !usable(imOf(it), layout, scheme) }
+        afterDelete(chosen, id, layout, scheme).filterKeys {
+            // 乱序17's under another scheme waits for 乱序17
+            val waits = it == InputMethodCatalog.SHUANGPIN && layout.drawn && layout.family == LUAN17
+            !unjudged(it, scheme) && !waits && !usable(imOf(it), layout, scheme)
+        }
 
     private fun unjudged(slot: String, scheme: ShuangpinScheme) = slot == InputMethodCatalog.SHUANGPIN && ownKeyboard(scheme)
 
@@ -223,6 +230,7 @@ object ImKeyboards {
     fun shown(im: String, chosen: Chosen, scheme: ShuangpinScheme, password: Boolean = false): Shown {
         val custom = chosen.customOf(im)
         if (effective(im, chosen.of(im), scheme, custom) != ImKeyboard.CUSTOM || custom == null) return Shown(layoutOf(im, chosen, scheme, password))
+        if (im == InputMethodCatalog.SHUANGPIN && ownKeyboard(scheme)) return Shown(Layout.SHUANGPIN17, custom)
         val keyboard = when (custom.family) {
             LETTERS -> ImKeyboard.FULL
             NINE -> ImKeyboard.NINE_KEYS
@@ -279,6 +287,7 @@ object ImKeyboards {
     private const val GROUPED = "grouped"
     private const val ZHUYIN = "zhuyin"
     private const val ZHUYIN_NINE = "zhuyin-nine"
+    private const val LUAN17 = "luan17"
 
     // a table aside: usable
     private val TYPED = setOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH)

@@ -63,16 +63,16 @@ object LayoutCheck {
         fun fragment(id: String): Fragment? = readFragments[id]
     }
 
-    val FAMILIES = listOf("letters", "grouped", "nine", "zhuyin", "zhuyin-nine", "number", "symbols")
+    val FAMILIES = listOf("letters", "grouped", "nine", "luan17", "zhuyin", "zhuyin-nine", "number", "symbols")
 
     /**
      * The app's boards a user's layout may start from: the boards a .theme's layouts convert from ([KeyData.LISTED]), and
-     * the two 注音 ones, which a .theme's own still stand in for.
+     * 乱序17's and the two 注音 ones, which a .theme's own still stand in for.
      */
-    val BASES = listOf("qwerty", "k14", "k18", "nine", "zhuyin", "zhuyin-nine", "number", "symbols")
+    val BASES = listOf("qwerty", "k14", "k18", "nine", "luan17", "zhuyin", "zhuyin-nine", "number", "symbols")
 
     val FAMILY_BASE = mapOf(
-        "letters" to "qwerty", "grouped" to "k18", "nine" to "nine", "zhuyin" to "zhuyin", "zhuyin-nine" to "zhuyin-nine",
+        "letters" to "qwerty", "grouped" to "k18", "nine" to "nine", "luan17" to "luan17", "zhuyin" to "zhuyin", "zhuyin-nine" to "zhuyin-nine",
         "number" to "number", "symbols" to "symbols",
     )
 
@@ -102,7 +102,7 @@ object LayoutCheck {
         "number-lock" to "0.6.3",
         "backspace-top" to "0.7.0",
         // an older app refuses the family
-        "zhuyin" to "0.7.3",
+        "zhuyin" to "0.7.3", "luan17" to "0.7.3",
         // the bar's flags and actions: an older app reads neither the board nor them
         "expanded-bottom" to "0.7.3",
     )
@@ -146,7 +146,7 @@ object LayoutCheck {
         groupShape(layout, fragments).forEach(newRule)
         typedHidden(layout).forEach(newRule)
         base?.let { b -> commands(layout, b, baseFragments(b, sources), sources).forEach(newRule) }
-        val ims = ims(layout, sources)
+        val ims = Ims.of(layout, sources)
         val shown = scenes(layout, fragments, ims, pads)
         shown.errors.forEach(newRule)
         base?.let { b -> warnings += LayoutLacks.lacks(layout, fragments, b, baseFragments(b, sources), shown.padNeeds) }
@@ -239,13 +239,14 @@ object LayoutCheck {
         val ids = layout.parts.filterIsInstance<Row>().flatMap { r -> r.cells.filter { c -> c.id != null } }.groupBy { it.id }
         if (ids.values.any { cells -> cells.size > 1 && cells.any { it.condition == null } }) add("row-when")
         // an older app fails the whole board on a flag it does not know, whichever board it is
-        for (flag in listOf("table-lookup", BoardOnly.BACKSPACE_TOP)) if (usesFlag(layout, flag)) add(flag)
+        listOf("table-lookup", BoardOnly.BACKSPACE_TOP).filterTo(this) { usesFlag(layout, it) }
         // an older app reads the name as nothing: a dead key, no refusal
         if (actions(layout).any { it.second in COMMANDS_063 }) add("commands-063")
         if (ownCells(layout).any { it is Slot && it.kind == LayoutReader.SCROLL }) add("scroll")
         if (layout.family == "number" && actions(layout).any { it.second == "panel-lock" }) add("number-lock")
         // a user's (a .theme's own stand in for the app's, which any app reads)
         if (layout.family in ZHUYIN_FAMILIES && layout.basedOn != null) add("zhuyin")
+        if (layout.family == LayoutLacks.LUAN17) add(LayoutLacks.LUAN17)
         if (layout.family == BoardOnly.EXPANDED_BOTTOM || BoardOnly.usesBar(layout, ::usesFlag, actions(layout).map { it.second })) add(BoardOnly.EXPANDED_BOTTOM)
     }
 
@@ -559,18 +560,22 @@ object LayoutCheck {
     internal fun groups(layout: Layout, fragments: Map<String, Fragment>): List<String> =
         cells(layout, fragments).filterIsInstance<Key>().mapNotNull { k -> k.letters?.rows?.joinToString(" ") }
 
-    // 双拼 on a grouped board only with 14 or 18 key groups, each once, as NineKeyLetters.custom takes them
-    private fun ims(layout: Layout, sources: Sources): List<String> = when (layout.family) {
-        "letters" -> listOf("pinyin", "shuangpin", "english", "table")
-        "nine" -> listOf("pinyin", "shuangpin", "english")
-        "grouped" -> {
-            fun of(l: Layout) = groups(l, baseFragments(l, sources)).map { it.replace(" ", "") }.sorted()
-            val mine = of(layout)
-            val app = listOf("k14", "k18").mapNotNull { id -> sources.layout(id)?.let(::of) }
-            if (mine in app) listOf("pinyin", "shuangpin") else listOf("pinyin")
+    // the input methods a family types (an object of its own, for the check's size)
+    private object Ims {
+        // 双拼 on a grouped board only with 14 or 18 key groups, each once, as NineKeyLetters.custom takes them
+        fun of(layout: Layout, sources: Sources): List<String> = when (layout.family) {
+            "letters" -> listOf("pinyin", "shuangpin", "english", "table")
+            "nine" -> listOf("pinyin", "shuangpin", "english")
+            "grouped" -> {
+                fun of(l: Layout) = groups(l, baseFragments(l, sources)).map { it.replace(" ", "") }.sorted()
+                val mine = of(layout)
+                val app = listOf("k14", "k18").mapNotNull { id -> sources.layout(id)?.let(::of) }
+                if (mine in app) listOf("pinyin", "shuangpin") else listOf("pinyin")
+            }
+            in ZHUYIN_FAMILIES -> listOf("pinyin")
+            LayoutLacks.LUAN17 -> listOf("shuangpin")
+            else -> emptyList()
         }
-        in ZHUYIN_FAMILIES -> listOf("pinyin")
-        else -> emptyList()
     }
 
     private class Shown(

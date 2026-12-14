@@ -53,8 +53,8 @@ abstract class ChoiceParity(seed: Int) : KeyParity(seed) {
         )
         val IMS = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH, InputMethodCatalog.WUBI, InputMethodCatalog.ERBI, InputMethodCatalog.STROKE, InputMethodCatalog.T9)
         val IDS = listOf("a", "b", "c", "d")
-        val FAMILIES = listOf("letters", "letters", "nine", "nine", "grouped", "grouped", "grouped", "zhuyin", "zhuyin-nine", "number", "symbols", "other")
-        val BASES = listOf("", "qwerty", "k18", "k14", "nine", "zhuyin", "zhuyin-nine", "number")
+        val FAMILIES = listOf("letters", "letters", "nine", "nine", "grouped", "grouped", "grouped", "zhuyin", "zhuyin-nine", "luan17", "number", "symbols", "other")
+        val BASES = listOf("", "qwerty", "k18", "k14", "nine", "luan17", "zhuyin", "zhuyin-nine", "number")
         val GROUPS = listOf(
             listOf("qw", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "zx", "cv", "bn", "m"),
             listOf("q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "h", "jk", "l;", "z", "xc", "v", "bn", "m"),

@@ -266,10 +266,11 @@ impl LayoutPage {
                 text,
             };
         // the keyboard's own
-        let app = ["qwerty", "nine", "zhuyin", "zhuyin-nine", "number", "symbols"].into_iter().filter_map(|b| {
-            let l = user::sources().layout(b)?;
-            Some(card(self.page.built_in(b, &l.name), Some(l), None))
-        });
+        let app =
+            ["qwerty", "nine", "luan17", "zhuyin", "zhuyin-nine", "number", "symbols"].into_iter().filter_map(|b| {
+                let l = user::sources().layout(b)?;
+                Some(card(self.page.built_in(b, &l.name), Some(l), None))
+            });
         let own = self.page.entries.iter().map(|e| {
             let drawn = e.layout.as_ref().filter(|_| e.problems.is_empty());
             card(self.page.card(e), drawn, drawn.map(|_| e.text.clone()))
@@ -583,6 +584,7 @@ impl ChosenLayouts {
                 "Pinyin14" | "Pinyin18" | "Shuangpin14" | "Shuangpin18" => "grouped",
                 "ZhuyinFull" => "zhuyin",
                 "ZhuyinNine" => "zhuyin-nine",
+                "Luan17" => "luan17",
                 _ => "letters",
             };
             s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, s.scheme))

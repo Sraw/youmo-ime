@@ -42,6 +42,10 @@ internal object LayoutLacks {
     private fun familyLacks(layout: Layout, fragments: Map<String, Fragment>, mine: List<Cell>, own: Set<String>, theirs: List<Cell>): List<Lack> = when (layout.family) {
         "letters" -> listOf(SPACE, "shift").filter { it !in own }.map { Lack(it) } + letters(LayoutCheck.lettersLacking(layout, fragments))
         "grouped" -> listOf(SPACE).filter { it !in own }.map { Lack(it) } + letters(Groups.missing(LayoutCheck.groups(layout, fragments)))
+        LUAN17 -> {
+            val ids = mine.mapNotNull { it.id }.toSet()
+            listOf(SPACE).filter { it !in own }.map { Lack(it) } + LUAN17_LETTERS.filter { it.toString() !in ids }.map { Lack(LUAN17, it.toString()) }
+        }
         in LayoutCheck.ZHUYIN_FAMILIES -> (zhuyinTyped(theirs) - zhuyinTyped(mine)).map { Lack(ZHUYIN, it) }
         "symbols" -> if (mine.filterIsInstance<Key>().any { it.attrs.actions["send"] == PANEL_BACK }) emptyList() else listOf(Lack(PANEL_BACK))
         else -> emptyList()
@@ -75,7 +79,7 @@ internal object LayoutLacks {
 
     // the digits and letters in one finding
     private fun told(what: String, each: List<Lack>, noSpace: Boolean): List<Finding> = when (what) {
-        DIGITS, PAD_DIGITS, LETTERS, ZHUYIN -> listOf(finding(what, each.mapNotNull { it.item }.sorted().joinToString(" ")))
+        DIGITS, PAD_DIGITS, LETTERS, LUAN17, ZHUYIN -> listOf(finding(what, each.mapNotNull { it.item }.sorted().joinToString(" ")))
         LANG -> listOf(finding(if (noSpace) LANG_NO_SPACE else what))
         else -> each.map { finding(what) }
     }
@@ -94,6 +98,12 @@ internal object LayoutLacks {
     const val PAD_DIGITS = "pad-digits"
     const val LETTERS = "letters"
     const val ZHUYIN = "zhuyin"
+
+    /** 乱序17's family: its keys each a letter the engine reads as the full keyboard's 双拼, so 双拼's alone, under 乱序17. */
+    const val LUAN17 = "luan17"
+
+    // the letters 乱序17's keys send, by key id
+    private const val LUAN17_LETTERS = "hszbxmldywjncqgft"
     private const val LANG = "lang"
     private const val LANG_NO_SPACE = "lang-no-space"
     private const val SPACE = "space"
@@ -102,7 +112,7 @@ internal object LayoutLacks {
     /** What 0.6.0 refused any theme pack's board for lacking, drawing the app's (its `judge`): a slot, ⌫, 回车, 地球键, a digit. */
     val REFUSED_060: Set<String> = LayoutCheck.ROLES + LayoutReader.NEEDED_SLOTS + setOf(LANG_NO_SPACE, DIGITS, PAD_DIGITS)
 
-    private val LACKS_ORDER = listOf("backspace", "enter", "back", PANEL_BACK, LANG, SPACE, "shift", DIGITS, PAD_DIGITS, LETTERS, ZHUYIN) + LayoutReader.NEEDED_SLOTS
+    private val LACKS_ORDER = listOf("backspace", "enter", "back", PANEL_BACK, LANG, SPACE, "shift", DIGITS, PAD_DIGITS, LETTERS, LUAN17, ZHUYIN) + LayoutReader.NEEDED_SLOTS
 
     /** A number board's keys typing a letter (a tap's text, or `letters=`): told, a number field wants none. */
     fun padLetters(layout: Layout, fragments: Map<String, Fragment>): List<Finding> {
