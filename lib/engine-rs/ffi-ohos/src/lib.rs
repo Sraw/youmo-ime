@@ -56,6 +56,8 @@ pub mod clears;
 #[cfg(target_env = "ohos")]
 mod clip_door;
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod clock_door;
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod device_door;
 #[cfg(any(target_env = "ohos", test))]
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]

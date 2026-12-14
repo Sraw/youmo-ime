@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { KeyTouches, TouchAct, TouchKey, TouchLive } from 'libyoumo_ohos.so';
+import { keyClockAt, KeyTouches, TouchAct, TouchKey, TouchLive } from 'libyoumo_ohos.so';
 import { Clock, KeyClock, KeyFingers, TouchDoors } from '../../../main/ets/ime/Touches';
 import { harnessCase, present } from './Strict';
 import { VirtualClock } from './VirtualClock';
@@ -122,6 +122,20 @@ export default function harnessSelfTest() {
       c.advance(30);
       expect(ran.join()).assertEqual('a10,b20,c25');
       expect(c.now()).assertEqual(30);
+    }));
+    // Rust's windows (the field's, swipe selection's) move with the harness's clock, not with the real time a case takes
+    it('rustReadsTheVirtualClock', 0, async () => harnessCase('HarnessSelf/rustReadsTheVirtualClock', async () => {
+      const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      const at = keyClockAt(h.clock.now());
+      await new Promise<void>((done: () => void) => {
+        setTimeout(done, 300);
+      });
+      const still = keyClockAt(h.clock.now());
+      h.clock.advance(1200);
+      const later = keyClockAt(h.clock.now());
+      h.close();
+      expect(still).assertEqual(at);
+      expect(later - at).assertEqual(1200);
     }));
     // a case that throws puts the clock and Typing's monitors back, or every case after it runs on a dead clock
     it('aCaseThatThrowsPutsTheClockBack', 0, async () => harnessCase('HarnessSelf/aCaseThatThrowsPutsTheClockBack',

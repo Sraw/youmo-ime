@@ -2323,6 +2323,9 @@ export const sumRead: () => number;
 
 /** Copied at copiedAt (wall-clock ms), before the keyboard read it: still worth a hint at now. */
 export const clipRecent: (copiedAt: number, now: number) => boolean;
+/** The time (ms) Rust's own windows read from now on, till another is given; none: the process's own again. Only the
+ * harness's VirtualClock gives one. Answers the windows' reading now, never back from the last. */
+export const keyClockAt: (ms?: number | null) => number;
 /** The clip hint's text, an emoji never cut in two; masked, dots. */
 export const clipPreview: (text: string, masked: boolean) => string;
 

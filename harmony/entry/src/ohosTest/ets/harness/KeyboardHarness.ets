@@ -3,7 +3,7 @@
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { UIUtils } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
-import { SceneSize, SceneTheme, TouchAct } from 'libyoumo_ohos.so';
+import { keyClockAt, SceneSize, SceneTheme, TouchAct } from 'libyoumo_ohos.so';
 import { ActsView, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
 import { KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
 import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
@@ -117,6 +117,7 @@ export class KeyboardHarness {
   private constructor() {
     this.before = Clock.current;
     Clock.current = this.clock;
+    this.clock.tellRust();
     afterCase(() => this.close());
     this.acts = new KeyboardActs(this.view);
   }
@@ -310,6 +311,7 @@ export class KeyboardHarness {
         following = undefined;
       }
       Clock.current = this.before;
+      keyClockAt(undefined);
     }
   }
 }

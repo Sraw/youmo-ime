@@ -175,11 +175,14 @@ pub struct Editing {
 
 impl Default for Editing {
     fn default() -> Self {
+        // ArkTS makes the writes, so nothing is gained by a pause between them here
+        let mut session = EditingSession::with(Writes::default(), INSERT_MAX, Box::new(|_| {}));
+        session.clock = Box::new(crate::clock_door::now_ms);
         Editing {
-            // ArkTS makes the writes, so nothing is gained by a pause between them here
-            session: EditingSession::with(Writes::default(), INSERT_MAX, Box::new(|_| {})),
+            // a field just begun is within its windows, as when each field timed from its own start
+            since: (session.clock)(),
+            session,
             placed: false,
-            since: 0,
             told: false,
             told_at: -1,
             back_there: false,
