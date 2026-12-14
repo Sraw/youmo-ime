@@ -5,29 +5,15 @@
 #[cfg(target_env = "ohos")]
 use napi_derive_ohos::napi;
 use youmo_board::floating::{self, Bounds, Size, Spot};
-use youmo_board::keyboard_style::{KeyboardStyle, StyleState, Under, default_splits};
+use youmo_board::keyboard_style::{
+    KeyboardStyle, STYLE_NAMES as STYLES, StyleState, UNDER_NAMES as UNDERS, default_splits,
+};
 use youmo_scene::rules::screen_shape::{Caps, ScreenClass, screen_class};
 use youmo_scene::rules::split_keyboard::{self, Dock};
 
-// Kotlin's enum names, as stored
-const STYLES: [(&str, KeyboardStyle); 4] = [
-    ("NORMAL", KeyboardStyle::Normal),
-    ("SPLIT", KeyboardStyle::Split),
-    ("FLOATING", KeyboardStyle::Floating),
-    ("ONE_HANDED", KeyboardStyle::OneHanded),
-];
-const UNDERS: [(&str, Under); 4] = [
-    ("NORMAL", Under::Normal),
-    ("SPLIT", Under::Split),
-    ("ONE_HANDED_OVER_NORMAL", Under::OneHandedOverNormal),
-    ("ONE_HANDED_OVER_SPLIT", Under::OneHandedOverSplit),
-];
-
 // [landscape] as screen_shape::landscape has it, [width_dp] the screen's: a wide one splits where nothing is stored
 fn state(style: &str, under: &str, landscape: bool, width_dp: i32) -> StyleState {
-    let style = STYLES.iter().find(|(n, _)| *n == style).map(|(_, s)| *s);
-    let under = UNDERS.iter().find(|(n, _)| *n == under).map(|(_, u)| *u);
-    StyleState::of(style, under, default_splits(landscape, width_dp))
+    StyleState::stored(style, under, default_splits(landscape, width_dp))
 }
 
 fn name<T: PartialEq>(all: &[(&str, T)], of: T) -> String {
@@ -168,33 +154,11 @@ pub fn split_place(
     })
 }
 
-/// Android's KeyboardStyles.splitDockOffered: either shape of the screen, [short_dp] by [long_dp], splits by its stored
-/// style ([portrait] then [turned]: style and under), so 键盘停靠 means something.
+/// board's `split_dock_offered` for the screen [short_dp] by [long_dp], each shape as `screen_shape::landscape` has it.
 pub fn split_dock_offered(portrait: (&str, &str), turned: (&str, &str), short_dp: i32, long_dp: i32) -> bool {
     use youmo_scene::rules::screen_shape::landscape;
-    // a tablet is 横屏 both ways: 竖屏's then by the upright one
-    let upright = (landscape(false, short_dp), short_dp);
-    let other = (landscape(true, long_dp), long_dp);
-    [false, true].into_iter().any(|wanted| {
-        let (shape, width) = [upright, other].into_iter().find(|s| s.0 == wanted).unwrap_or(upright);
-        let (style, under) = if wanted { turned } else { portrait };
-        state(style, under, shape, width).offers_split_dock()
-    })
-}
-
-/// `Phone`, `PhoneTurned` or `Large`; HarmonyOS draws both the split and the side area.
-pub fn screen_class_name(width_dp: i32, height_dp: i32) -> &'static str {
-    match screen_class(width_dp, height_dp, Caps::ALL) {
-        ScreenClass::Phone => "Phone",
-        ScreenClass::PhoneTurned => "PhoneTurned",
-        ScreenClass::Large => "Large",
-    }
-}
-
-#[cfg(target_env = "ohos")]
-#[napi(js_name = "screenClass", catch_unwind)]
-pub fn screen_class_napi(width_dp: i32, height_dp: i32) -> String {
-    screen_class_name(width_dp, height_dp).into()
+    let screens = [(landscape(false, short_dp), short_dp), (landscape(true, long_dp), long_dp)];
+    youmo_board::keyboard_style::split_dock_offered(portrait, turned, screens)
 }
 
 /// `screen_shape::landscape`: turned, or wide enough to be laid out as turned (an unfolded foldable upright).
@@ -404,9 +368,7 @@ mod tests {
     // an unfolded Mate X7 (673 by 841 dp), the nine keys docked right: the pad at the far left, the swap button between
     #[test]
     fn an_unfolded_screen_is_large_and_its_pad_goes_beside_the_nine_keys() {
-        assert_eq!("Large", screen_class_name(673, 841));
-        assert_eq!("Phone", screen_class_name(337, 841));
-        assert_eq!("PhoneTurned", screen_class_name(851, 393));
+        assert!(split_place("Right", "Pad", "OtherLayout", false, true, 337, 337, 841).is_none(), "folded: a phone");
         let p = split_place("Right", "Pad", "OtherLayout", false, true, 673, 673, 841).unwrap();
         assert_eq!(("Pad", 0), (p.area_kind.as_str(), p.area_x));
         assert_eq!((p.board_x, p.board_width), (673 - 320, 320));
@@ -449,6 +411,7 @@ mod tests {
         assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 393, 851));
         assert!(split_dock_offered(("", ""), ("FLOATING", "SPLIT"), 393, 851), "floating over split");
         assert!(!split_dock_offered(("", ""), ("", ""), 320, 560), "too narrow either way");
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 673, 841), "unfolded: 竖屏's is never shown");
     }
 
     #[test]

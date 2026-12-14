@@ -17,6 +17,7 @@ use youmo_board::multi_tap::MultiTap;
 use youmo_board::number_pad::{FieldPad, NumberPad};
 use youmo_board::page_stroke::Draws;
 use youmo_board::pending_input::{self, Resolution};
+use youmo_board::resized::{self, Start};
 use youmo_board::space_cursor::LineRush;
 use youmo_board::sticky_numbers::StickyNumbers;
 use youmo_board::typing::TypingClock;
@@ -263,6 +264,7 @@ enum Kept {
     Popup(popup_door::Kept),
     Floating(floating_door::Kept),
     Panel(panel_door::Kept),
+    Resize(resized::Kept),
 }
 
 impl Kept {
@@ -286,6 +288,7 @@ impl Kept {
             30..40 => Self::Notice(notice_door::Kept::new(kind, i)),
             40..50 => Self::Popup(popup_door::Kept::new(kind, i)),
             50..60 => Self::Floating(floating_door::Kept::new(kind, i)),
+            70 => Self::Resize(resized::Kept::new(i.number())),
             _ => Self::Panel(panel_door::Kept::new(kind, i)),
         }
     }
@@ -389,6 +392,22 @@ impl Kept {
             Self::Popup(p) => p.call(op, i),
             Self::Floating(f) => f.call(),
             Self::Panel(p) => p.call(op, i),
+            // RustResizeKept's
+            Self::Resize(k) => match op {
+                0 => {
+                    k.resized(i.maybe(), i.flag(), i.number());
+                    o
+                }
+                1 => o.flag(k.finishing(i.number())),
+                _ => {
+                    let field = i.maybe();
+                    o.number(match k.started(field.as_deref(), i.number()) {
+                        Start::None => 0,
+                        Start::Keep => 1,
+                        Start::Drop => 2,
+                    })
+                }
+            },
         }
     }
 }

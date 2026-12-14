@@ -40,6 +40,20 @@ impl Under {
     }
 }
 
+/// Kotlin's enum names, as Android's ThemePrefs and HarmonyOS store them.
+pub const STYLE_NAMES: [(&str, KeyboardStyle); 4] = [
+    ("NORMAL", KeyboardStyle::Normal),
+    ("SPLIT", KeyboardStyle::Split),
+    ("FLOATING", KeyboardStyle::Floating),
+    ("ONE_HANDED", KeyboardStyle::OneHanded),
+];
+pub const UNDER_NAMES: [(&str, Under); 4] = [
+    ("NORMAL", Under::Normal),
+    ("SPLIT", Under::Split),
+    ("ONE_HANDED_OVER_NORMAL", Under::OneHandedOverNormal),
+    ("ONE_HANDED_OVER_SPLIT", Under::OneHandedOverSplit),
+];
+
 /// Always one of the 8 meaningful pairs ([Self::of] makes any other so).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StyleState {
@@ -62,6 +76,13 @@ impl StyleState {
             Some(style @ KeyboardStyle::OneHanded) => Self { style, under: Under::of(splits) },
             Some(style @ KeyboardStyle::Floating) => Self { style, under },
         }
+    }
+
+    /// [Self::of] the names stored ("" or one not known: none).
+    pub fn stored(style: &str, under: &str, splits: bool) -> Self {
+        let style = STYLE_NAMES.iter().find(|(n, _)| *n == style).map(|(_, s)| *s);
+        let under = UNDER_NAMES.iter().find(|(n, _)| *n == under).map(|(_, u)| *u);
+        Self::of(style, under, splits)
     }
 
     pub fn style(&self) -> KeyboardStyle {
@@ -118,6 +139,19 @@ pub fn default_splits(landscape: bool, width_dp: i32) -> bool {
     landscape && width_dp >= WIDE_DP
 }
 
+/// Android's KeyboardStyles.splitDockOffered, the settings page's 分体时其他面板: either shape splits by its stored style
+/// ([portrait] then [turned]: style and under), so 键盘停靠 means something. [screens]: the upright screen's then the turned
+/// one's `screen_shape::landscape` and width in dp. Each shape is read as the shape it is asked for at the width of a
+/// screen of that shape; a tablet is 横屏 both ways, so 竖屏's is read at the upright width, where it does not split by
+/// default: the keyboard never shows 竖屏's there.
+pub fn split_dock_offered(portrait: (&str, &str), turned: (&str, &str), screens: [(bool, i32); 2]) -> bool {
+    [false, true].into_iter().any(|landscape| {
+        let width = screens.into_iter().find(|s| s.0 == landscape).unwrap_or(screens[0]).1;
+        let (style, under) = if landscape { turned } else { portrait };
+        StyleState::stored(style, under, default_splits(landscape, width)).offers_split_dock()
+    })
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Split060 {
     Auto,
@@ -141,4 +175,38 @@ pub fn from_060(split: Split060, one_handed: bool, floating: bool) -> [Stored; 2
     let portrait = shown(split == Split060::Always);
     let auto = (floating.then_some(KeyboardStyle::Floating), None);
     [portrait, if split == Split060::Auto { auto } else { portrait }]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PHONE: [(bool, i32); 2] = [(false, 393), (true, 851)];
+
+    // KeyboardStylesTest.theOtherPanelsWhereSplitIsOrIsUnder's and HarmonyOS's settings page's cases
+    #[test]
+    fn the_dock_is_offered_where_either_shape_splits() {
+        assert!(split_dock_offered(("", ""), ("", ""), PHONE), "a phone on its side splits");
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), PHONE));
+        assert!(split_dock_offered(("", ""), ("FLOATING", "SPLIT"), PHONE), "floating over split");
+        assert!(split_dock_offered(("SPLIT", "SPLIT"), ("NORMAL", "NORMAL"), PHONE));
+        assert!(!split_dock_offered(("", ""), ("", ""), [(false, 320), (true, 560)]), "too narrow either way");
+    }
+
+    // a tablet is 横屏 both ways and shows 横屏's alone: 竖屏's unstored does not split at the upright width
+    #[test]
+    fn a_tablet_reads_its_upright_shape_as_upright() {
+        let tablet = [(true, 800), (true, 1280)];
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), tablet));
+        assert!(split_dock_offered(("", ""), ("", ""), tablet));
+        let unfolded = [(true, 673), (true, 841)];
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), unfolded));
+    }
+
+    #[test]
+    fn a_name_not_known_is_none_stored() {
+        assert_eq!(StyleState::stored("", "", true).style(), KeyboardStyle::Split);
+        assert_eq!(StyleState::stored("SIDEWAYS", "", false).style(), KeyboardStyle::Normal);
+        assert_eq!(StyleState::stored("FLOATING", "ONE_HANDED_OVER_SPLIT", false).under(), Under::OneHandedOverSplit);
+    }
 }

@@ -1,6 +1,6 @@
 //! What stands over the app for Android: the pet, the floating keyboard and its button, with the motion's times and a key's
-//! sound (the board crate's `pet_place`, `pet_touch`, `pet_stores`, `floating`, `floating_drag`, `floating_switch`,
-//! `floating_button`, `motion`, `key_sound`), through [crate::policy_door] and [crate::notice_door::figure]; what a finger's
+//! sound, and where 键盘停靠 is offered (the board crate's `pet_place`, `pet_touch`, `pet_stores`, `floating`,
+//! `floating_drag`, `floating_switch`, `floating_button`, `motion`, `key_sound`, `keyboard_style`), through [crate::policy_door] and [crate::notice_door::figure]; what a finger's
 //! every move or a key asks crosses once, in numbers. Nothing calls back.
 
 use jni_sys::{JNI_FALSE, JNIEnv, jboolean, jclass, jfloat, jint, jintArray, jlong, jsize};
@@ -10,6 +10,7 @@ use youmo_board::floating_button::{self as button, Area, FloatingButtonPlacement
 use youmo_board::floating_drag::{self as drag, Action, FloatingDrag, GripPress};
 use youmo_board::floating_switch::{self as switch, FloatingSwitch, Layout};
 use youmo_board::key_sound::{self, Choice};
+use youmo_board::keyboard_style;
 use youmo_board::motion::{Motion, Settings};
 use youmo_board::pet_place::{self as pet, Dock, Place, Room, Theme};
 use youmo_board::pet_stores::{self as stores, Gesture, PetActions, PetSpots};
@@ -61,6 +62,12 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let (columns, rows, drawn) = (i.number() as i32, i.number() as i32, i.units().unwrap_or_default());
             let cells = touch::hit_shape(columns, rows, |c, r| drawn[(r * columns + c) as usize] == u16::from(b'1'));
             o.all(cells, |o, c| o.number(c.left).number(c.top).number(c.right).number(c.bottom))
+        }
+        // KeyboardStyles.splitDockOffered: each shape's stored style and under, then the upright and the turned screen
+        108 => {
+            let (style, under, turned, turned_under) = (i.text(), i.text(), i.text(), i.text());
+            let screens = [(i.flag(), i.number() as i32), (i.flag(), i.number() as i32)];
+            o.flag(keyboard_style::split_dock_offered((&style, &under), (&turned, &turned_under), screens))
         }
         _ => {
             use Action::*;

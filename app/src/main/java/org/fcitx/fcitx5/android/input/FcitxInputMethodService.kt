@@ -82,6 +82,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.engine.rs.RustClearedText
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.RustLineRush
+import org.fcitx.fcitx5.android.engine.rs.RustResizeKept
 import org.fcitx.fcitx5.android.engine.rs.RustStickyNumbers
 import org.fcitx.fcitx5.android.engine.rs.RustTakenKey
 import org.fcitx.fcitx5.android.engine.rs.TouchLibrary
@@ -1169,7 +1170,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private lateinit var lastKnownConfig: Configuration
 
     // the system's finish then start of a remade screen comes within some 300 ms of the resize (emulator, API 36)
-    private val resizeKept = Resized.Kept(withinMs = 2000)
+    private val resizeKept = RustResizeKept(withinMs = 2000)
 
     // a browser's fields share its view's id and often the type: the name and hint tell them apart
     private fun resizedField(info: EditorInfo) =
@@ -1402,8 +1403,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private fun keptThroughResize(attribute: EditorInfo): Boolean {
         val kept = resizeKept.started(resizedField(attribute), SystemClock.uptimeMillis())
         Timber.d("onStartInput: after a resize $kept")
-        if (kept == Resized.Kept.Start.DROP) postFcitxJob { focus(false) }
-        return kept == Resized.Kept.Start.KEEP
+        if (kept == RustResizeKept.Start.DROP) postFcitxJob { focus(false) }
+        return kept == RustResizeKept.Start.KEEP
     }
 
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
