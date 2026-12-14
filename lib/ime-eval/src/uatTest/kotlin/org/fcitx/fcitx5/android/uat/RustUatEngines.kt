@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import com.sun.jna.Library
 import com.sun.jna.Native
-import org.fcitx.fcitx5.android.engine.rs.Opened
+import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.engine.rs.RustEngines
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import java.io.File

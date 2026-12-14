@@ -1,5 +1,7 @@
 [bindings.kotlin]
-package_name = "org.fcitx.fcitx5.android.engine.rs"
+# a package of its own: the app's Robolectric tests load it once a JVM (SharedBindingConfigurer), so every sandbox
+# shares the library's one table of callbacks
+package_name = "org.fcitx.fcitx5.android.engine.rs.ffi"
 cdylib_name = "youmo_engine_ffi"
 # the SystemCleaner is API 33; JNA's own cleaner serves, the app closing the engine itself
 android = false
@@ -10,9 +12,11 @@ android_cleaner = false
 type_name = "String"
 lift = "utf16Text({})"
 lower = "utf16Bytes({})"
+imports = ["org.fcitx.fcitx5.android.engine.rs.utf16Text", "org.fcitx.fcitx5.android.engine.rs.utf16Bytes"]
 
 # samples as their little-endian f32 bytes: a FloatArray, not a list of boxed floats (engine-binding's Samples.kt)
 [bindings.kotlin.custom_types.Samples]
 type_name = "FloatArray"
 lift = "samplesOf({})"
 lower = "samplesBytes({})"
+imports = ["org.fcitx.fcitx5.android.engine.rs.samplesOf", "org.fcitx.fcitx5.android.engine.rs.samplesBytes"]

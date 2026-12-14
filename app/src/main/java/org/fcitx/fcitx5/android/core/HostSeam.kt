@@ -4,9 +4,9 @@
  */
 package org.fcitx.fcitx5.android.core
 
-import org.fcitx.fcitx5.android.engine.rs.EngineException
+import org.fcitx.fcitx5.android.engine.rs.ffi.EngineException
 import org.fcitx.fcitx5.android.engine.rs.HostOut
-import org.fcitx.fcitx5.android.engine.rs.InternalException
+import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.fcitx.fcitx5.android.engine.rs.RustHostDoor
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.CandidateEntry
@@ -129,7 +129,7 @@ internal interface HostSeam {
      */
     class Rust(val door: RustHostDoor, private val defaultGroup: String, private val told: (HostOut) -> Boolean) : HostSeam {
         // the Rust host keeps what 清除 dropped: the app holds this stand-in for it
-        private var cleared: Pair<HostCore.Retyping, org.fcitx.fcitx5.android.engine.rs.RsRetyping>? = null
+        private var cleared: Pair<HostCore.Retyping, org.fcitx.fcitx5.android.engine.rs.ffi.RsRetyping>? = null
 
         internal inline fun <T> guard(or: T, f: () -> T): T = try {
             f()

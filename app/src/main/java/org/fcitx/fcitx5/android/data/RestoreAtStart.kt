@@ -7,7 +7,7 @@ import android.content.Context
 import androidx.annotation.VisibleForTesting
 import androidx.preference.PreferenceManager
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
-import org.fcitx.fcitx5.android.engine.rs.BackupPending
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.json.JSONException
 import org.json.JSONObject

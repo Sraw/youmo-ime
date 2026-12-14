@@ -4,6 +4,11 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.SceneLayout
+import org.fcitx.fcitx5.android.engine.rs.ffi.SceneMeasurer
+import org.fcitx.fcitx5.android.engine.rs.ffi.SceneSize
+import org.fcitx.fcitx5.android.engine.rs.ffi.SceneTheme
+import org.fcitx.fcitx5.android.engine.rs.ffi.sceneBuild
 import org.fcitx.fcitx5.android.scene.KeyNode
 import org.fcitx.fcitx5.android.scene.KeyState
 import org.fcitx.fcitx5.android.scene.Parsed

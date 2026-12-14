@@ -10,7 +10,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.rs.RsFailure
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsFailure
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.uat.FakeRecognizer
 import org.junit.After

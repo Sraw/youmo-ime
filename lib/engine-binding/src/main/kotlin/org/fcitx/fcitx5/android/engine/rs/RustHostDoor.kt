@@ -6,6 +6,26 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.rs.ffi.EngineException
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsAction
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsAnswered
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsCandidateEntry
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsFormattedText
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostEvent
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostOut
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostSetup
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostStrings
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsLayoutHint
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleFiles
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleInputs
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsPlatformFacts
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsRetyping
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsStatusEntry
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSwitchReason
+import org.fcitx.fcitx5.android.engine.rs.ffi.RustEngine
+import org.fcitx.fcitx5.android.engine.rs.ffi.RustHost
+import org.fcitx.fcitx5.android.engine.rs.ffi.Time
+import org.fcitx.fcitx5.android.engine.rs.ffi.openHost
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Offer

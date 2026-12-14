@@ -4,6 +4,21 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsGuideDecision
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsGuideEntry
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsGuideOpening
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsGuidePage
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsGuideState
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsIntro
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsPackStatus
+import org.fcitx.fcitx5.android.engine.rs.ffi.guideClassify
+import org.fcitx.fcitx5.android.engine.rs.ffi.guideDecide
+import org.fcitx.fcitx5.android.engine.rs.ffi.guideHadData
+import org.fcitx.fcitx5.android.engine.rs.ffi.guideLandOn
+import org.fcitx.fcitx5.android.engine.rs.ffi.guideMayShowIntro
+import org.fcitx.fcitx5.android.engine.rs.ffi.guidePackRestates
+import org.fcitx.fcitx5.android.engine.rs.ffi.guidePackWarns
+import org.fcitx.fcitx5.android.engine.rs.ffi.guideShownTo
 import org.fcitx.fcitx5.android.guide.GuideFeature
 import org.fcitx.fcitx5.android.guide.GuideOpening
 import org.fcitx.fcitx5.android.guide.GuidePackPage

@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import kotlin.random.Random
+import org.fcitx.fcitx5.android.engine.rs.ffi.use
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.picker.EmojiSearchQuery
 import org.fcitx.fcitx5.android.input.picker.EmojiTones

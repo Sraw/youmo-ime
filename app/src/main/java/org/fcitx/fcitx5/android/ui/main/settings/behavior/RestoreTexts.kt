@@ -6,15 +6,15 @@ package org.fcitx.fcitx5.android.ui.main.settings.behavior
 import android.content.Context
 import androidx.annotation.StringRes
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.engine.rs.BackupFailure
-import org.fcitx.fcitx5.android.engine.rs.BackupHow
-import org.fcitx.fcitx5.android.engine.rs.BackupKind
-import org.fcitx.fcitx5.android.engine.rs.BackupLacks
-import org.fcitx.fcitx5.android.engine.rs.BackupPending
-import org.fcitx.fcitx5.android.engine.rs.BackupPreview
-import org.fcitx.fcitx5.android.engine.rs.BackupSkip
-import org.fcitx.fcitx5.android.engine.rs.BackupSkipReason
-import org.fcitx.fcitx5.android.engine.rs.BackupWhy
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupFailure
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupHow
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupKind
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLacks
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPreview
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkip
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkipReason
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupWhy
 import org.fcitx.fcitx5.android.utils.formatDateTime
 import timber.log.Timber
 

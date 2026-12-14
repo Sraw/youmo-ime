@@ -9,7 +9,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.backup.RestorePlan
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.core.startedAgain
-import org.fcitx.fcitx5.android.engine.rs.BackupPending
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList

@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.input.voice
 
 import org.fcitx.fcitx5.android.assertRows
-import org.fcitx.fcitx5.android.engine.rs.RsFailure
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsFailure
 import org.fcitx.fcitx5.android.funasr.FunAsr
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

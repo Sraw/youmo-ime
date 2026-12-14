@@ -9,6 +9,12 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.Near
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
+import org.fcitx.fcitx5.android.engine.rs.ffi.EngineException
+import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostSetup
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleData
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleFiles
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleInputs
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.HostEvent

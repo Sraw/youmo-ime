@@ -4,6 +4,10 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSettingEntry
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSettingKind
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSettingsSearch
+import org.fcitx.fcitx5.android.engine.rs.ffi.settingsWorthAValue
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch
 
 /**

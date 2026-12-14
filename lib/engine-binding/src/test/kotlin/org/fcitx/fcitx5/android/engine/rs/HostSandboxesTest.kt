@@ -11,19 +11,19 @@ import java.net.URL
 import java.net.URLClassLoader
 
 /**
- * The host door with the bindings loaded twice, as Robolectric's sandboxes load them: one library, so one callback
- * table in Rust, and a handle map per class loader. A platform callback from the earlier sandbox's host reached the
- * later one's platform, so the host takes the platform's data as values and calls nothing back.
+ * Two hosts in two class loaders, as the app's Robolectric sandboxes make them: the generated binding shared
+ * (SharedBindingConfigurer: one library, one table of callbacks), the rest each loader's own. A platform callback from
+ * the earlier sandbox's host once reached the later one's platform, so the host takes the platform's data as values.
  */
 class HostSandboxesTest {
 
     private val parity = File(System.getProperty("parity.dir") ?: "../engine-rs/parity")
     private val repo = parity.canonicalFile.parentFile.parentFile.parentFile
 
-    // the app's classes anew, the JDK's, Kotlin's and JNA's shared, as a sandbox's loader does
+    // the app's classes anew, the JDK's, Kotlin's, JNA's and the generated binding's shared, as a sandbox's loader does
     private class Sandbox(urls: Array<URL>, parent: ClassLoader) : URLClassLoader(urls, parent) {
         override fun loadClass(name: String, resolve: Boolean): Class<*> = synchronized(getClassLoadingLock(name)) {
-            if (!name.startsWith("org.fcitx.")) return super.loadClass(name, resolve)
+            if (!name.startsWith("org.fcitx.") || name.startsWith("org.fcitx.fcitx5.android.engine.rs.ffi.")) return super.loadClass(name, resolve)
             findLoadedClass(name) ?: findClass(name)
         }
     }

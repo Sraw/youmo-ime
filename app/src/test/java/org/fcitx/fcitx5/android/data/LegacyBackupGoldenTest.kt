@@ -25,9 +25,9 @@ import org.fcitx.fcitx5.android.data.theme.ThemeSeparators
 import org.fcitx.fcitx5.android.data.theme.deriveCustomBackground
 import org.fcitx.fcitx5.android.data.theme.deriveCustomNoBackground
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
-import org.fcitx.fcitx5.android.engine.rs.BackupKind
-import org.fcitx.fcitx5.android.engine.rs.BackupLacks
-import org.fcitx.fcitx5.android.engine.rs.BackupWhy
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupKind
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLacks
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupWhy
 import org.fcitx.fcitx5.android.uat.withoutLibrary
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.RestoreTexts
 import org.fcitx.fcitx5.android.utils.appContext
