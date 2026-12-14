@@ -257,7 +257,7 @@ const EXTEND: Map<string, inputMethodEngine.ExtendAction> = new Map([
 ]);
 
 export class Typing {
-  static readonly shown: Shown = new Shown();
+  static shown: Shown = new Shown();
   private static engine: Engine | undefined = undefined;
   private static client: Field | undefined = undefined;
   // selection changes told
@@ -274,7 +274,7 @@ export class Typing {
   private static sumWanted: boolean = false;
   // the learning set aside was told: once a process, as Android's EngineNotices.failedOnce
   private static asideTold: boolean = false;
-  private static readonly methods: InputMethods = new InputMethods();
+  private static methods: InputMethods = new InputMethods();
   // the one before the current as the keyboard's file has it: read once, then written as it changes
   private static previousMethod: string | undefined = undefined;
   private static capsMode: number = 0;
@@ -290,7 +290,7 @@ export class Typing {
   // what 撤销 does instead, after the clipboard's panel said something
   private static undoes: (() => void) | undefined = undefined;
   private static phrases: QuickPhrases | undefined = undefined;
-  private static readonly offers: WordOffers = new WordOffers(Clock.current, {
+  private static offers: WordOffers = new WordOffers(Clock.current, {
     // none while touches explore, as Android's
     before: () => Typing.client === undefined || Typing.composing() || TouchGuide.on() ? null : Typing.before(Typing.client, FIELD_READ),
     show: (words: Offered[]) => {
@@ -308,7 +308,7 @@ export class Typing {
   // the learning directory of the engine last opened
   private static learning: string = '';
   // what is written into the field, and where that leaves its cursor
-  private static readonly editing: Editing = new Editing();
+  private static editing: Editing = new Editing();
   private static store: SettingsStore | undefined = undefined;
   private static addresses: AddressStrip | undefined = undefined;
   /** Handwriting, from when 手写 is first on. */
@@ -316,16 +316,16 @@ export class Typing {
   static inkDrawn: () => void = () => {};
   private static inkRest: number = -1;
   // kept with the restore it follows (Settings.handwritingKept)
-  private static readonly inkSwitch: InkSwitch = new InkSwitch((on: boolean) =>
+  private static inkSwitch: InkSwitch = new InkSwitch((on: boolean) =>
     Typing.store?.put(HANDWRITING_OPEN, Typing.settings.handwritingKept(on)) ?? Promise.reject(new Error('no settings')));
-  private static readonly writtenFor: WrittenFor = new WrittenFor(() => Typing.whole());
-  static readonly layouts: ChosenLayouts = new ChosenLayouts(readLayout);
+  private static writtenFor: WrittenFor = new WrittenFor(() => Typing.whole());
+  static layouts: ChosenLayouts = new ChosenLayouts(readLayout);
   private static settings: Settings = new Settings();
   private static systemDark: boolean = false;
   // the open engine's
   private static settler: Settler | undefined = undefined;
   private static mailbox: Mailbox | undefined = undefined;
-  private static readonly imports: Imports = new Imports();
+  private static imports: Imports = new Imports();
   private static context: common.Context | undefined = undefined;
   // the input method the engine types with
   private static engineIm: string = PINYIN;
@@ -342,6 +342,9 @@ export class Typing {
   }
 
   /** [store] for the settings and data, the system's feedback switches unread: the test harness's. */
+  // what the store began with it (its migration, the recovery at open), which the harness's next store waits for
+  private static storeWork: Promise<void> = Promise.resolve();
+
   static useStore(context: common.Context, store: SettingsStore): void {
     Typing.context = context;
     Typing.store = store;
@@ -350,7 +353,7 @@ export class Typing {
     Typing.trySettings();
     onStoreWanted(() => Typing.letGo());
     // the layouts and themes are files of the data directory, which is found only now
-    Typing.store.migrate().then(() => {
+    Typing.storeWork = Typing.store.migrate().then(() => {
       Typing.chooseLayouts();
       Typing.setSystemDark(Typing.systemDark);
       const dir = Typing.store?.foundPath('');
@@ -405,7 +408,7 @@ export class Typing {
   }
 
   static drawnTheme: DrawnTheme = new DrawnTheme('pixel', false, '', 'pixel');
-  static readonly themes: ThemeShelf = new ThemeShelf(new SystemThemes(() => Typing.store), true);
+  static themes: ThemeShelf = new ThemeShelf(new SystemThemes(() => Typing.store), true);
 
   static setSystemDark(dark: boolean): void {
     Typing.systemDark = dark;
@@ -2856,6 +2859,82 @@ export class Typing {
       return false;
     }
   }
+
+  /**
+   * The keyboard as a new process starts it, its engine closed: the test harness's between its cases, once what the
+   * last store began is done (else that would land on the next case's files). Every static of this class is here.
+   */
+  static async resetForTests(): Promise<void> {
+    await Typing.storeWork;
+    Typing.close();
+    Typing.storeWork = Promise.resolve();
+    Typing.shown = new Shown();
+    Typing.engine = undefined;
+    Typing.client = undefined;
+    Typing.heard = 0;
+    Typing.filesDir = '';
+    Typing.resources = undefined;
+    Typing.attribute = undefined;
+    Typing.plainField = true;
+    Typing.passwordField = false;
+    Typing.sumWanted = false;
+    Typing.asideTold = false;
+    Typing.methods = new InputMethods();
+    Typing.previousMethod = undefined;
+    Typing.capsMode = 0;
+    Typing.untold = undefined;
+    Typing.undo = -1;
+    Typing.saying = -1;
+    Typing.leading = -1;
+    Typing.waited = { at: null, time: 0 };
+    Typing.undoToken = 0;
+    Typing.phrases = undefined;
+    Typing.offers = new WordOffers(Clock.current, {
+    // none while touches explore, as Android's
+    before: () => Typing.client === undefined || Typing.composing() || TouchGuide.on() ? null : Typing.before(Typing.client, FIELD_READ),
+    show: (words: Offered[]) => {
+      Typing.shown.offers = words;
+    },
+    seen: (id: number) => Typing.engineCall((e: Engine) => e.offerShown(id))
+  });
+    Typing.down = false;
+    Typing.menuOpen = false;
+    Typing.nine = false;
+    Typing.enterKeyType = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED;
+    Typing.session = undefined;
+    Typing.learning = '';
+    Typing.editing = new Editing();
+    Typing.store = undefined;
+    Typing.addresses = undefined;
+    Typing.ink = undefined;
+    Typing.inkRest = -1;
+    Typing.inkSwitch = new InkSwitch((on: boolean) =>
+    Typing.store?.put(HANDWRITING_OPEN, Typing.settings.handwritingKept(on)) ?? Promise.reject(new Error('no settings')));
+    Typing.writtenFor = new WrittenFor(() => Typing.whole());
+    Typing.layouts = new ChosenLayouts(readLayout);
+    Typing.settings = new Settings();
+    Typing.systemDark = false;
+    Typing.settler = undefined;
+    Typing.mailbox = undefined;
+    Typing.imports = new Imports();
+    Typing.context = undefined;
+    Typing.engineIm = PINYIN;
+    Typing.ninesTold = undefined;
+    Typing.nineFaces = {};
+    Typing.ninesFaced = undefined;
+    Typing.drawnTheme = new DrawnTheme('pixel', false, '', 'pixel');
+    Typing.themes = new ThemeShelf(new SystemThemes(() => Typing.store), true);
+    Typing.controller = undefined;
+    Typing.asking = 0;
+    Typing.changes = 0;
+    Typing.lastSpace = -1;
+    Typing.voicePreviewed = false;
+    Typing.voicePreviewAt = -1;
+    Typing.voicePreviewText = '';
+    Typing.voiceTalk = undefined;
+    Typing.voiceWatch = undefined;
+  }
+
 }
 
 /** A talk's: what Typing tells it of the field while it is on (Voice.ets's, which imports this file). */
