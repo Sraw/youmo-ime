@@ -298,7 +298,10 @@ What stays on each platform:
   A platform names the commands it does (`DONE`): a swipe of any other does nothing, and `key_slots` draws no mark for
   it. iOS's `KeyFingers` hands UIKit's fingers to it, `SceneTouches` shows and does the answers, `FieldGestures` is what
   the space's slide, ⌫'s swipes and the commands do through a document proxy; `ffi-ios/clears.rs` keeps 清除's text for
-  恢复.
+  恢复. Rust's own time windows on iOS (the field's `editing.rs` windows, `WordOffers`) read the clock the keyboard gives
+  `clock_door::key_clock` (`KeyClock.now`, a test's virtual one in the harness), through board's `ForwardClock` so a
+  test's clock starting again never stops them; HarmonyOS's doors are to pass their `now` in instead, into the same
+  `EditingSession.clock`.
 - `ffi-ohos` (`youmo-engine-ohos`, `libyoumo_ohos.so`): the same for HarmonyOS through N-API (`Opener`, `Engine`),
   conversions and the hilog `Sink` only, compiled for the ohos target alone; `packs` imports the text pack into the data
   group and tells the keyboard whether the one there works (`packState`).

@@ -14,6 +14,8 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     var placeholder = "在这里打字"
     /// The keyboard's own calls, in order.
     private(set) var calls: [String] = []
+    /// The test app's `-sendAt`: the field cleared 100 ms after its text first reads so (a message sent).
+    var sendAt: String?
 
     var keyboardType: UIKeyboardType = .default
     var returnKeyType: UIReturnKeyType = .default
@@ -76,6 +78,7 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         calls.append("insert \(s)")
         replace(selection, with: s)
         tell(.keyboardInsert)
+        sent()
     }
 
     func deleteBackward() {
@@ -89,6 +92,13 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
             replace(NSRange(location: selection.location - last, length: last), with: "")
         }
         tell(.keyboardDelete)
+        sent()
+    }
+
+    private func sent() {
+        guard let at = sendAt, text.lowercased() == at else { return }
+        sendAt = nil
+        _ = KeyClock.after(0.1) { [weak self] in self?.appSets("") }
     }
 
     func adjustTextPosition(byCharacterOffset offset: Int) {

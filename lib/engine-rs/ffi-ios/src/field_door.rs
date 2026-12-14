@@ -54,7 +54,7 @@ pub enum FieldTold {
 
 thread_local! {
     // the main thread's: the one controller showing the keyboard starts its field anew (the session is not Send)
-    static FIELD: RefCell<Editing> = RefCell::default();
+    pub(crate) static FIELD: RefCell<Editing> = RefCell::default();
 }
 
 /// Another field, or the same shown anew.

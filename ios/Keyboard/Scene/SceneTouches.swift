@@ -135,7 +135,7 @@ final class SceneTouches {
     /// [down]: every finger on the view now, these among them.
     func began(_ touches: [SceneFinger], down ids: Set<ObjectIdentifier>) {
         #if DEBUG
-        for t in touches { latest = max(latest, Int((ProcessInfo.processInfo.systemUptime - t.time) * 1000)) }
+        for t in touches { latest = max(latest, Int(KeyClock.now() - ms(t.time))) }
         #endif
         if !settings.keySwipes.isEmpty { clock = clockNow() }
         // whether something is typed is the touches' TypingClock's, told by [typed]
