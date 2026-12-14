@@ -28,10 +28,25 @@ export function afterCase(f: () => void): void {
 export async function harnessCase(name: string, body: () => Promise<void> | void): Promise<void> {
   without = false;
   hilog.info(DOMAIN, TAG, 'HARNESS-RAN %{public}s', name);
+  // a case inside a case puts back its own alone
+  const mark = undo.length;
+  let thrown: Error | undefined = undefined;
   try {
     await body();
-  } finally {
-    undo.splice(0, undo.length).reverse().forEach((f: () => void) => f());
+  } catch (e) {
+    thrown = e as Error;
+  }
+  // each step however the others end, the case's own error before theirs
+  undo.splice(mark).reverse().forEach((f: () => void) => {
+    try {
+      f();
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'harness: putting back: %{public}s', (e as Error).message);
+      thrown = thrown ?? (e as Error);
+    }
+  });
+  if (thrown !== undefined) {
+    throw thrown;
   }
   hilog.info(DOMAIN, TAG, without ? 'HARNESS-WITHOUT %{public}s' : 'HARNESS-DONE %{public}s', name);
 }

@@ -295,7 +295,7 @@ final class KeyboardPanels {
             barShown = shownBar
             keys.statesChanged()
         }
-        expanded.nothingLeft(s.candidates.isEmpty && !s.preedit.isEmpty)
+        expanded.nothingLeft(s.candidates.isEmpty && !s.preedit.isEmpty && bars != 0)
         // filtered all away, pinyin typed still: the page stays, its bar or ⌫ takes the filter back
         if done || s.candidates.isEmpty && (s.preedit.isEmpty || bars == 0) { keys.board = under } else if anew { showExpanded() }
     }

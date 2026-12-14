@@ -301,8 +301,9 @@ final class KeyboardHarness {
         let f = frame(of: o), p = CGPoint(x: f.midX, y: f.midY)
         let target = (o as? UIView) ?? ((o as? UIAccessibilityElement)?.accessibilityContainer as? UIView)
         guard let target, !f.isNull, window.bounds.contains(p), let hit = window.hitTest(p, with: nil) else { return false }
-        // a label takes no touches: the view under it answers for it
-        return hit === target || hit.isDescendant(of: target) || (!target.isUserInteractionEnabled && target.isDescendant(of: hit))
+        // a label takes no touches: the view under it answers for it; a control turned off so is reached by none
+        return hit === target || hit.isDescendant(of: target)
+            || (!target.isUserInteractionEnabled && !(target is UIControl) && target.isDescendant(of: hit))
     }
 
     /// A tap as a finger makes it: down, 60 ms (or [held]), up; the next comes no sooner than a test's next tap. Only

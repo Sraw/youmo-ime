@@ -19,7 +19,8 @@ struct Clock {
     // which port: a reading of one set since is not the clock's
     given: u64,
     forward: ForwardClock,
-    // the readings' order, as taken before reading: one overtaken by a later is not a step back
+    // the readings' order, as taken before reading: one overtaken by a later is not a step back. The other way round (a
+    // later ticket reading earlier, applied second) still counts as one; only the main thread reads
     taken: u64,
     applied: u64,
     last: i64,
