@@ -850,8 +850,12 @@ export class SystemData implements DataFiles {
   private dir: string | undefined = undefined;
   private finding: Promise<void> | undefined = undefined;
 
-  constructor(context: common.Context) {
+  // the process's own directory: the context's files, or a test's
+  private readonly own: string;
+
+  constructor(context: common.Context, own?: string) {
     this.context = context;
+    this.own = own ?? context.filesDir;
   }
 
   find(grouped: boolean | undefined): Promise<void> {
@@ -859,7 +863,7 @@ export class SystemData implements DataFiles {
       return Promise.resolve();
     }
     if (grouped === false) {
-      this.dir = this.context.filesDir;
+      this.dir = this.own;
       return Promise.resolve();
     }
     // only an asynchronous one; a failure (before the first unlock) is tried again at the next find

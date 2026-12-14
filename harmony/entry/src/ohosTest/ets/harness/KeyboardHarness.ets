@@ -2,6 +2,7 @@
 // tap goes in as a finger at a key's centre, through the same Rust touch rules, on the virtual clock.
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { UIUtils } from '@kit.ArkUI';
+import { fileIo } from '@kit.CoreFileKit';
 import { SceneSize, SceneTheme, TouchAct } from 'libyoumo_ohos.so';
 import { ActsView, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
 import { KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
@@ -22,9 +23,6 @@ const MEASURE_PX = 512;
 // the engine opening, in real time: it reads the text pack
 const OPEN_MS = 20000;
 const REAL_STEP_MS = 50;
-
-// the keyboard's process is made once a test process: the store, the files, the engine's pack
-let typingSet: boolean = false;
 
 // the keys whose page's monitors the harness's stand in for (addMonitor takes named functions only)
 let following: KeyboardActs | undefined = undefined;
@@ -161,14 +159,19 @@ export class KeyboardHarness {
 
   /** The keyboard with the real engine and the HAP's text pack, typing into [field] once the engine is open. */
   static async typing(field: FakeField): Promise<KeyboardHarness> {
-    if (!typingSet) {
-      const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
-      Typing.setFiles(context.filesDir, context.resourceManager);
-      const own = new SystemData(context);
-      own.find(false);
-      Typing.useStore(context, new SettingsStore(new MemoryPrefs(), Writer.KEYBOARD, new SystemData(context), new SeenFiles(own)));
-      typingSet = true;
+    // each case's own process, as it were: the last one's engine closed, its words and files gone
+    await Typing.resetForTests();
+    const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
+    const dir = `${context.filesDir}/harness`;
+    if (fileIo.accessSync(dir)) {
+      fileIo.rmdirSync(dir);
     }
+    fileIo.mkdirSync(dir);
+    Typing.setFiles(dir, context.resourceManager);
+    const own = new SystemData(context, dir);
+    own.find(false);
+    Typing.useStore(context, new SettingsStore(new MemoryPrefs(), Writer.KEYBOARD, new SystemData(context, dir),
+      new SeenFiles(own)));
     const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
     h.follow();
     h.field = field;
