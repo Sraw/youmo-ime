@@ -4,11 +4,11 @@ import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { UIUtils } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
-import { keyClockAt, SceneSize, SceneTheme, TouchAct } from 'libyoumo_ohos.so';
+import { SceneSize, SceneTheme, TouchAct } from 'libyoumo_ohos.so';
 import { ActsView, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
 import { KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
 import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
-import { Clock, KeyClock } from '../../../main/ets/ime/Touches';
+import { Clock } from '../../../main/ets/ime/Touches';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeLine } from '../../../main/ets/ime/OverApp';
@@ -28,10 +28,8 @@ const MEASURE_PX = 512;
 const OPEN_MS = 20000;
 const REAL_STEP_MS = 50;
 
-// the keys whose page's monitors the harness's stand in for (addMonitor takes named functions only)
+// the keys whose page's monitors the harness's stand in for
 let following: KeyboardActs | undefined = undefined;
-const FOLLOWED: string[] = ['fieldStarts', 'preedit', 'capsTold', 'im', 'letters', 'scheme', 'plain', 'tables', 'opens', 'flips',
-  'writing', 'layouts', 'fieldStops', 'hides'];
 
 function followFieldStart(): void {
   following?.fieldStarted();
@@ -72,6 +70,53 @@ function followStop(): void {
   following?.fieldStopped();
 }
 
+// each of Typing.shown's fields KeyboardPage's @Monitors follow, with what its monitor does
+const FOLLOWS: Map<string, () => void> = new Map<string, () => void>([
+  ['fieldStarts', followFieldStart], ['preedit', followPreedit], ['capsTold', followCaps], ['im', followMethod],
+  ['letters', followLetters], ['scheme', followLetters], ['opens', followOpens], ['flips', followOpens],
+  ['writing', followShape], ['plain', followShape], ['tables', followShape], ['layouts', followLayouts],
+  ['fieldStops', followStop], ['hides', followStop]]);
+const FOLLOWED: string[] = Array.from(FOLLOWS.keys());
+
+class Change {
+  readonly before: Object | undefined;
+  now: Object | undefined;
+
+  constructor(before: Object | undefined, now: Object | undefined) {
+    this.before = before;
+    this.now = now;
+  }
+}
+
+// what the fields went from and to since the monitors last ran. The page's are V2's, which run once the code that
+// changed a field has ended (a key's whole press, its typed() too), once for a task's changes, and not at all for one
+// back as it was; this harness's are told at once and keep it for heardRun.
+let heard: Map<string, Change> = new Map();
+
+function hear(m: IMonitor): void {
+  m.dirty.forEach((path: string) => {
+    const v = m.value<Object>(path);
+    heard.set(path, new Change(heard.has(path) ? heard.get(path)?.before : v?.before, v?.now));
+  });
+}
+
+// the monitors as the page's run between tasks: those whose fields moved, once each, in the order heard; what they move
+// runs next
+function heardRun(): void {
+  while (heard.size > 0) {
+    const changed = heard;
+    heard = new Map();
+    const run: Array<() => void> = [];
+    changed.forEach((c: Change, path: string) => {
+      const f = FOLLOWS.get(path);
+      if (f !== undefined && c.before !== c.now && !run.includes(f)) {
+        run.push(f);
+      }
+    });
+    run.forEach((f: () => void) => f());
+  }
+}
+
 function realWait(ms: number): Promise<void> {
   return new Promise<void>((done: () => void) => {
     setTimeout(done, ms);
@@ -109,7 +154,6 @@ export class KeyboardHarness {
   readonly clock: VirtualClock = new VirtualClock();
   readonly view: PageRecord = new PageRecord();
   readonly acts: KeyboardActs;
-  private readonly before: KeyClock;
   // finger ids, one per touch
   private finger: number = 0;
   private downs: number[] = [];
@@ -117,9 +161,7 @@ export class KeyboardHarness {
 
   // the clock goes in first: what the keyboard makes from here on (WordOffers in resetForTests too) times by it
   private constructor() {
-    this.before = Clock.current;
-    Clock.current = this.clock;
-    this.clock.tellRust();
+    this.clock.install(heardRun);
     afterCase(() => this.close());
     this.acts = new KeyboardActs(this.view);
   }
@@ -194,6 +236,8 @@ export class KeyboardHarness {
     const prefs = new MemoryPrefs();
     // as the app's uat build writes them (UatReset's `set`), before the keyboard reads any
     const app = new SettingsStore(prefs, Writer.APP, new SystemData(context, dir), new SeenFiles(own));
+    // uat.py's HarmonyOS baseline first (its one change to the defaults), then the case's own
+    await app.put('english_auto_caps', false);
     for (const e of settings.entries()) {
       await app.put(e[0], e[1]);
     }
@@ -211,16 +255,8 @@ export class KeyboardHarness {
   // KeyboardPage's monitors, which the keys follow: Typing tells its changes by the same fields
   private follow(): void {
     following = this.acts;
-    const shown = Typing.shown;
-    UIUtils.addMonitor(shown, 'fieldStarts', followFieldStart, { isSynchronous: true });
-    UIUtils.addMonitor(shown, 'preedit', followPreedit, { isSynchronous: true });
-    UIUtils.addMonitor(shown, 'capsTold', followCaps, { isSynchronous: true });
-    UIUtils.addMonitor(shown, 'im', followMethod, { isSynchronous: true });
-    UIUtils.addMonitor(shown, ['letters', 'scheme'], followLetters, { isSynchronous: true });
-    UIUtils.addMonitor(shown, ['opens', 'flips'], followOpens, { isSynchronous: true });
-    UIUtils.addMonitor(shown, ['writing', 'plain', 'tables'], followShape, { isSynchronous: true });
-    UIUtils.addMonitor(shown, 'layouts', followLayouts, { isSynchronous: true });
-    UIUtils.addMonitor(shown, ['fieldStops', 'hides'], followStop, { isSynchronous: true });
+    heard = new Map();
+    UIUtils.addMonitor(Typing.shown, FOLLOWED, hear, { isSynchronous: true });
   }
 
   /** [field] focused, as ClientCases measured IME Kit telling it. */
@@ -238,11 +274,18 @@ export class KeyboardHarness {
     this.settle();
   }
 
-  /** What the system tells back of the field's edits, told until there is no more; the timers due now run. */
+  /**
+   * The monitors run, then what the system tells back of the field's edits, each as a task of its own, until there is no
+   * more; the timers due now run.
+   */
   settle(): void {
+    heardRun();
     const field = this.field;
     for (let told = field?.take() ?? []; told.length > 0; told = field?.take() ?? []) {
-      told.forEach((at: number[]) => ImeEvents.selectionChanged(at[0], at[1]));
+      told.forEach((at: number[]) => {
+        ImeEvents.selectionChanged(at[0], at[1]);
+        heardRun();
+      });
     }
     this.clock.advance(0);
   }
@@ -285,7 +328,10 @@ export class KeyboardHarness {
     }
   }
 
-  /** A finger put down at the key's centre and left there, among [lift]'s others still down. */
+  /**
+   * A finger put down at the key's centre and left there, among [lift]'s others still down. KeyboardPage.touched's
+   * KEY_EFFECTS.touchedAt is left out, here and in tap: it moves only the effects drawn.
+   */
   press(id: string): number {
     const b = this.key(id).hit.bounds;
     const f = ++this.finger;
@@ -304,7 +350,10 @@ export class KeyboardHarness {
     this.settle();
   }
 
-  /** The panel hidden, as YoumoIme's panel 'hide' tells it to the keys (voice and the clipboard watch left out). */
+  /**
+   * The panel hidden, as YoumoIme's panel 'hide' tells it to the keys. VOICE.hidden and clipWatchHidden are left out: a
+   * case hiding the panel while voice listens needs them.
+   */
   hide(): void {
     Typing.shown.showing = false;
     Typing.shown.hides++;
@@ -345,9 +394,9 @@ export class KeyboardHarness {
       if (following === this.acts) {
         UIUtils.clearMonitor(Typing.shown, FOLLOWED);
         following = undefined;
+        heard = new Map();
       }
-      Clock.current = this.before;
-      keyClockAt(undefined);
+      this.clock.uninstall();
     }
   }
 }

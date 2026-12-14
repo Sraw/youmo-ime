@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
+import { UIUtils } from '@kit.ArkUI';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
@@ -31,6 +32,37 @@ function pick(h: KeyboardHarness, field: FakeField, word: string, within: number
 function english(h: KeyboardHarness): void {
   h.tap('lang');
   h.settle();
+}
+
+// the keys' questions asked the moment the code line changes, inside a press before its typed(): a page whose monitor
+// ran that soon would ask them there
+let asking: KeyboardHarness | undefined = undefined;
+
+function askAtOnce(): void {
+  const h = asking;
+  if (h !== undefined) {
+    h.acts.letterKeys.chars(h.acts.shown.letters, h.scene().keys);
+    h.acts.letterKeys.peek(h.acts.shown.letters, h.key('6'), h.clock.now());
+  }
+}
+
+// 6644 at once on pinyin's nine keys, 连按 慢: what the code line reads
+async function nineSlowRun(field: FakeField, asked: boolean): Promise<string> {
+  const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', 'NineKeys'], ['t9_multi_tap', 'Slow']));
+  if (asked) {
+    asking = h;
+    UIUtils.addMonitor(Typing.shown, 'preedit', askAtOnce, { isSynchronous: true });
+  }
+  try {
+    taps(h, ['6', '6', '4', '4'], 10);
+    return h.preedit().replace(/[ ']/g, '');
+  } finally {
+    if (asked) {
+      UIUtils.clearMonitor(Typing.shown, 'preedit', askAtOnce);
+      asking = undefined;
+    }
+    h.close();
+  }
 }
 
 export default function boardsHarnessTest() {
@@ -103,14 +135,33 @@ export default function boardsHarnessTest() {
       h.close();
       expect(t.toLowerCase()).assertEqual('y');
     }));
+    // @Uat("KB-173")
+    // @From a42d77a68:uat/scripts/02-keyboard.py kb173
+    it('zhuyinFullThenNineMultiTap', 0, async () => harnessCase('BoardsHarness/zhuyinFullThenNineMultiTap', async () => {
+      const zhuyin = new FakeField();
+      const h = await KeyboardHarness.typing(zhuyin, settings(['pinyin_keyboard', 'ZhuyinFull']));
+      h.type('su3cl3');
+      const c = Typing.shown.candidates.slice(0, 3);
+      const picked = pick(h, zhuyin, '你好', 3);
+      h.close();
+      const nine = await nineSlowRun(new FakeField(), false);
+      expect(c.includes('你好')).assertTrue();
+      expect(picked).assertEqual('你好');
+      expect(nine).assertEqual('nh');
+    }));
+    // a question of the letter keys (a rebuild's chars, a bubble's peek) between a press and its typed() leaves the
+    // run going: 66 is still n
+    it('aQuestionMidPressLeavesTheRun', 0, async () => harnessCase('BoardsHarness/aQuestionMidPressLeavesTheRun',
+      async () => {
+        expect(await nineSlowRun(new FakeField(), true)).assertEqual('nh');
+      }));
     // @Uat("EN-37")
     // @From a42d77a68:uat/scripts/08-english.py en37
     it('englishWordInTheFieldWhileTyped', 0, async () => harnessCase('BoardsHarness/englishWordInTheFieldWhileTyped',
       async () => {
         const field = new FakeField();
-        // the case is the word reaching the field as typed; FakeField's capitalizeMode is not one measured, and the
-        // device's field took no capital
-        const h = await KeyboardHarness.typing(field, settings(['english_auto_caps', false]));
+        // no capital at the start, as uat.py's HarmonyOS baseline (typing's too) has it
+        const h = await KeyboardHarness.typing(field);
         english(h);
         h.type('ok');
         h.clock.advance(500);

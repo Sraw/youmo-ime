@@ -19,6 +19,9 @@ export class VirtualClock implements KeyClock {
   private time: number;
   private next: number = 1;
   private dues: Due[] = [];
+  private before: KeyClock | undefined = undefined;
+  // what runs between one task and the next (the page's monitors): before time moves, after each timer
+  private between: () => void = () => {};
 
   constructor(start: number = 1000000) {
     this.time = start;
@@ -38,8 +41,27 @@ export class VirtualClock implements KeyClock {
     this.dues = this.dues.filter((d: Due) => d.id !== id);
   }
 
+  /** The keyboard's clock, Rust's windows' too, till [uninstall]; [between] runs between tasks. */
+  install(between: () => void = () => {}): void {
+    this.before = Clock.current;
+    this.between = between;
+    Clock.current = this;
+    this.tellRust();
+  }
+
+  /** The clock [install] found put back, Rust's windows on the process's own again. */
+  uninstall(): void {
+    if (this.before !== undefined) {
+      Clock.current = this.before;
+      this.before = undefined;
+      this.between = () => {};
+      keyClockAt(undefined);
+    }
+  }
+
   /** Time on by ms, each timer due by then run at its own time, those it sets too. */
   advance(ms: number): void {
+    this.between();
     const end = this.time + ms;
     for (;;) {
       const due = this.dues.filter((d: Due) => d.at <= end).sort((a: Due, b: Due) => a.at - b.at || a.id - b.id)[0];
@@ -50,6 +72,7 @@ export class VirtualClock implements KeyClock {
       this.time = Math.max(this.time, due.at);
       this.tellRust();
       due.f();
+      this.between();
     }
     this.time = end;
     this.tellRust();
