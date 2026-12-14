@@ -33,7 +33,13 @@ if [ "${HARNESS_NO_BUILD:-}" != 1 ]; then
     -p product=default -p buildMode=test assembleHap --no-daemon)
 fi
 out="$here/../entry/build/default/outputs"
-$hdc install -r "$out/default/entry-default-signed.hap" "$out/ohosTest/entry-ohosTest-signed.hap"
+installed="$($hdc install -r "$out/default/entry-default-signed.hap" "$out/ohosTest/entry-ohosTest-signed.hap")"
+# a HAP signed otherwise (another build's, uat.py's) is in the way: taken off, its data with it
+if echo "$installed" | grep -q 'sign info inconsistent'; then
+  $hdc uninstall $bundle >/dev/null
+  installed="$($hdc install -r "$out/default/entry-default-signed.hap" "$out/ohosTest/entry-ohosTest-signed.hap")"
+fi
+echo "$installed" | grep -q 'failed to install' && { echo "$installed" >&2; exit 1; }
 # the emulator's screen reader starts by itself at times, and changes what the keyboard does
 $hdc shell aa force-stop com.huawei.hmos.screenreader >/dev/null 2>&1 || true
 $hdc shell hilog -r >/dev/null
