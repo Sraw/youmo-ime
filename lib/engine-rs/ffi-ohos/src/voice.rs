@@ -200,12 +200,21 @@ fn let_go_apart<T: Send + 'static>(gone: Option<T>) {
 
 /// The field a talk began in and its preview as the selection reports them. The keyboard's own writes come back as
 /// selection changes later, any number of them late; each write's cursor is expected, and an echo of one is no news.
+/// IME Kit's cursor read lags the keyboard's writes, so where a preview starts after text typed in its place is the
+/// watch's count, not the read; and ArkUI puts the cursor back at the preview's start when the keyboard takes it off,
+/// before or after the keyboard's put of the tap's spot, so that move is answered with the put again.
 #[derive(Default)]
 pub struct PreviewWatch {
     field: String,
     at: Option<i32>,
     len: i32,
     expected: std::collections::VecDeque<(i32, i32)>,
+    // where the next preview starts, as the keyboard's own writes left it
+    next_at: Option<i32>,
+    // the selection a tap away chose, in the field once the preview is off, and where the preview was
+    put: Option<((i32, i32), i32)>,
+    // that selection put, ArkUI's move back to where the preview was to be answered (so many times more)
+    putting: Option<((i32, i32), i32, u8)>,
 }
 
 impl PreviewWatch {
@@ -217,12 +226,32 @@ impl PreviewWatch {
 
     /// The keyboard wrote: its preview [len] long from [at] (0: none shown now), the cursor then at [cursor].
     pub fn wrote(&mut self, at: i32, len: i32, cursor: i32) {
+        if len > 0 {
+            self.putting = None;
+        }
         self.at = (len > 0).then_some(at);
         self.len = len;
+        self.expect((cursor, cursor));
+    }
+
+    fn expect(&mut self, selection: (i32, i32)) {
         if self.expected.len() == Self::EXPECTED {
             self.expected.pop_front();
         }
-        self.expected.push_back((cursor, cursor));
+        self.expected.push_back(selection);
+    }
+
+    /// Where a preview shown now starts: where the keyboard's last text left the cursor, else [read] (the cursor read).
+    pub fn starts_at(&mut self, read: i32) -> i32 {
+        self.next_at.take().unwrap_or(read)
+    }
+
+    /// The preview that was at [at] (-1: none) replaced by [len] units the keyboard typed in its place.
+    pub fn typed(&mut self, at: i32, len: i32) {
+        self.next_at = (at >= 0).then_some(at + len);
+        if let Some(cursor) = self.next_at {
+            self.expect((cursor, cursor));
+        }
     }
 
     /// The selection now [begin]..[end], the field [empty] around it: what that did to the preview.
@@ -238,15 +267,65 @@ impl PreviewWatch {
             // the preview's own cursor, or the editor showing the preview as a selection over it
             return None;
         } else {
+            // the spot in the field without the preview: after it, its length less; in it, where it began
+            let len = self.len;
+            let off = |i: i32| {
+                if i <= at {
+                    i
+                } else if i >= at + len {
+                    i - len
+                } else {
+                    at
+                }
+            };
+            self.put = Some(((off(begin), off(end)), at));
             Taken::Away
         };
         self.at = None;
+        self.next_at = None;
+        self.putting = None;
         Some(taken)
     }
 
+    /// After a tap away, the preview off: the selection to put where the tap chose, its echo expected. None after
+    /// anything else.
+    pub fn put_back(&mut self) -> Option<(i32, i32)> {
+        let (to, was_at) = self.put.take()?;
+        self.expect(to);
+        if to.0 == to.1 {
+            self.next_at = Some(to.0);
+        }
+        self.putting = (to != (was_at, was_at)).then_some((to, was_at, 2));
+        Some(to)
+    }
+
+    /// Before [moved]: the selection now [begin]..[end] ArkUI's move back to where the preview was, after a put: the
+    /// put to make again, its echo expected. Another selection than these two, or the next preview, ends the wait.
+    pub fn bounced(&mut self, begin: i32, end: i32) -> Option<(i32, i32)> {
+        let (to, was_at, left) = self.putting.take()?;
+        if (begin, end) == (was_at, was_at) {
+            self.putting = (left > 1).then_some((to, was_at, left - 1));
+            self.expect(to);
+            return Some(to);
+        }
+        if (begin, end) == to {
+            self.putting = Some((to, was_at, left));
+        }
+        None
+    }
+
     /// The field started again or its attributes changed: whether it is the talk's field, and the preview still in it.
-    pub fn restarted(&self, field: &str) -> (bool, bool) {
-        (self.field == field, self.at.is_some())
+    /// In another field the preview stays where it was, and the selection there says nothing of it.
+    pub fn restarted(&mut self, field: &str) -> (bool, bool) {
+        let same = self.field == field;
+        let owns = self.at.is_some();
+        if !same {
+            self.at = None;
+            self.next_at = None;
+            self.put = None;
+            self.putting = None;
+        }
+        (same, owns)
     }
 
     /// Whether what the talk writes may go into [field]: never into another field or app.
@@ -2516,6 +2595,98 @@ mod tests {
         w.wrote(1, 2, 3);
         assert_eq!((false, true), w.restarted("chat|1|0|5|地址"));
         assert!(w.owns("chat|1|0|5|说点什么") && !w.owns("other|2|0|5|"));
+    }
+
+    #[test]
+    fn a_tap_away_is_put_back_where_it_was_after_arkui_moves_the_cursor_to_the_preview() {
+        // "ABC", the preview 5 long after it; a tap before "A": sel 0-0, then, the preview off, ArkUI's 3-3
+        let mut w = PreviewWatch::default();
+        w.begin("chat");
+        w.wrote(3, 5, 3);
+        assert_eq!(None, w.moved(8, 8, false));
+        assert_eq!(Some(Taken::Away), w.moved(0, 0, false));
+        w.wrote(3, 0, 8);
+        assert_eq!(Some((0, 0)), w.put_back());
+        assert_eq!(None, w.put_back());
+        // ArkUI's move after the put: put again; then the echoes
+        assert_eq!(Some((0, 0)), w.bounced(3, 3));
+        assert_eq!(None, w.bounced(0, 0));
+        assert_eq!(None, w.moved(0, 0, false));
+        assert_eq!(None, w.moved(0, 0, false));
+        // the talk's next preview where the tap was, not where the late cursor read says
+        assert_eq!(0, w.starts_at(3));
+        w.wrote(0, 4, 3);
+        // the next preview up: a cursor at 3 now is the user's
+        assert_eq!(None, w.bounced(3, 3));
+        assert_eq!(None, w.moved(4, 4, false));
+        assert_eq!(Some(Taken::Away), w.moved(9, 9, false));
+    }
+
+    #[test]
+    fn a_tap_after_the_preview_lands_there_with_the_preview_off() {
+        // the preview 31 long from 0, "你" after it; a tap at the end, 32: with the preview off that is 1
+        let mut w = PreviewWatch::default();
+        w.begin("chat");
+        w.wrote(0, 31, 0);
+        assert_eq!(None, w.moved(31, 31, false));
+        assert_eq!(Some(Taken::Away), w.moved(32, 32, false));
+        w.wrote(0, 0, 32);
+        assert_eq!(Some((1, 1)), w.put_back());
+        // the put's echo first, then ArkUI's move: put again, twice at most
+        assert_eq!(None, w.bounced(1, 1));
+        assert_eq!(None, w.moved(1, 1, false));
+        assert_eq!(Some((1, 1)), w.bounced(0, 0));
+        assert_eq!(None, w.bounced(1, 1));
+        assert_eq!(None, w.moved(1, 1, false));
+        assert_eq!(Some((1, 1)), w.bounced(0, 0));
+        assert_eq!(None, w.bounced(0, 0));
+        assert_eq!(None, w.moved(0, 0, false));
+        assert_eq!(1, w.starts_at(32));
+        // a tap into the preview: where it began; a selection across it: each side off it
+        w.wrote(1, 6, 1);
+        assert_eq!(Some(Taken::Away), w.moved(3, 3, false));
+        assert_eq!(Some((1, 1)), w.put_back());
+        w.wrote(1, 6, 1);
+        assert_eq!(Some(Taken::Away), w.moved(0, 9, false));
+        assert_eq!(Some((0, 3)), w.put_back());
+        // a field emptied is no tap: nothing put back
+        w.wrote(0, 2, 2);
+        assert_eq!(Some(Taken::Gone), w.moved(0, 0, true));
+        assert_eq!(None, w.put_back());
+    }
+
+    #[test]
+    fn the_preview_after_typed_text_starts_past_it_whatever_the_late_cursor_read() {
+        // the preview 37 long from 0, "你" after it; 21 of it typed, the rest the next preview: the read says 37
+        let mut w = PreviewWatch::default();
+        w.begin("chat");
+        w.wrote(0, 37, 0);
+        w.wrote(0, 0, 37);
+        w.typed(0, 21);
+        w.wrote(-1, 0, 37);
+        assert_eq!(21, w.starts_at(37));
+        w.wrote(21, 18, 37);
+        // the typed text's cursor and the preview's own, never taken for a tap (the preview went, and with it what
+        // showed when the field changed)
+        assert_eq!(None, w.moved(21, 21, false));
+        assert_eq!(None, w.moved(39, 39, false));
+        assert_eq!(Some(Taken::Away), w.moved(2, 2, false));
+        // nothing typed before it: the read
+        assert_eq!(5, w.starts_at(5));
+        w.typed(-1, 4);
+        assert_eq!(7, w.starts_at(7));
+    }
+
+    #[test]
+    fn another_fields_selection_says_nothing_of_the_preview_left_in_the_first() {
+        let mut w = PreviewWatch::default();
+        w.begin("chat");
+        w.wrote(1, 23, 1);
+        assert_eq!((false, true), w.restarted("lines"));
+        assert_eq!((false, false), w.restarted("lines"));
+        assert_eq!(None, w.moved(0, 0, true));
+        assert_eq!(None, w.put_back());
+        assert!(!w.owns("lines"));
     }
 
     #[test]

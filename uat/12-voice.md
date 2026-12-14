@@ -560,6 +560,7 @@
 - **预期**：点走后预览那段从框里拿掉，接着说的另起，不接在别处；清空后不再把说的补回框里；换框后说的那段停下，已经显示的字照常留下，不跑到新框里。
 - **自动**：youmo-engine-ohos `voice::tests::a_press_after_the_lift_cuts_the_tail_and_the_field_left_types_what_shows`（换框上屏显示的）；youmo-voice 的 `VoiceRun` 测试管 Taken 的几种。
 - **2026-12-13 鸿蒙模拟器（Pura 90，环境见本节开头）**：模拟器能跑（录音代替麦克风，测试页加了临时的发送框和「清空」按钮，记 onChange/onTextSelectionChange）。结果：① 点走：**不通过**。点到「ABC」前面，框报 sel 0-0，预览随即被拿掉，但 10 ms 后光标回到 3（预览原来的位置），接着说的从头（被拿掉的那段又出来）接在原处，最后框里是「ABC今天上午…」整段，没有另起。② 清空：通过，已上屏的「今天上午我们去公园散步，」没有补回；当时还在预览的那句和后面说的照常打进清空后的框。③ 换框：新框里什么都没有，已上屏的留着；但旧框里当时显示的预览只留下一部分（显示到「…味道很好。」，留下的到「…在跑步。」），后半段丢了。
+- **2026-12-13 鸿蒙模拟器（Pura 90，feat/073-hm-fix 的 UAT 调试 HAP，首页的「聊天：回车发送」框 `uat-chat`、「一行：回车发送」框 `uat-send-line` 和「UAT 清空」按钮只在 UAT 调试 HAP 里有；截图 dev/uat-out/20261213-hm-fix/，不入库）**：修好后再跑（基础包 v4 打进 HAP，`long.wav`），都通过。① 框里先有「你」，预览接在后面，点到「你」前面：框报 0-0、预览拿掉后 ArkUI 报 1-1（把光标放回预览开头，有时在键盘放回光标之前、有时在之后），键盘把光标放回 0（在之后的再放一次），接着说的从 0 另起，最后是「今天上午…回家你」（连跑 4 次都对）。② 说着时点「UAT 清空」（App 用 TextAreaController.deleteText 清空：预览显示着时只改 text 状态 ArkUI 不收），已上屏的没补回，之后说的照常打进空框。③ 上屏过一段（「今天上午…跑步，」）后点多行框：旧框留下上屏的加当时显示的预览（到「…味道很好。」），新框是空的。原来 ③ 丢后半段是因为上屏后读到的光标是旧的，键盘把新预览的位置记错，自己的光标回声被当成点走、预览被拿掉。**自动**：youmo-engine-ohos `voice::tests::a_tap_away_is_put_back_where_it_was_after_arkui_moves_the_cursor_to_the_preview`、`a_tap_after_the_preview_lands_there_with_the_preview_off`、`the_preview_after_typed_text_starts_past_it_whatever_the_late_cursor_read`、`another_fields_selection_says_nothing_of_the_preview_left_in_the_first`。
 
 ### VO-83 [P1] 鸿蒙：设置 → 语音输入、语音写法
 - **前提**：鸿蒙；先在没有语音包时，再在有语音包时。

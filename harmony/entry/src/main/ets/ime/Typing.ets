@@ -1795,6 +1795,11 @@ export class Typing {
 
   // the selection's news of the preview, decided by Rust's PreviewWatch: the field read for whether it is empty
   private static voiceMoved(client: Field, begin: number, end: number, talk: VoiceHooks): void {
+    const again = Typing.voiceWatch?.bounced(begin, end) ?? [];
+    if (again.length === 2) {
+      Typing.edit(() => client.selectByRangeSync({ start: again[0], end: again[1] }));
+      return;
+    }
     let empty = false;
     Typing.edit(() => {
       empty = client.getForwardSync(1).length === 0 && client.getBackwardSync(1).length === 0;
@@ -1802,6 +1807,10 @@ export class Typing {
     const taken = Typing.voiceWatch?.moved(begin, end, empty) ?? '';
     if (taken.length > 0) {
       Typing.voicePreview(client, '');
+      const to = Typing.voiceWatch?.putBack() ?? [];
+      if (to.length === 2) {
+        Typing.edit(() => client.selectByRangeSync({ start: to[0], end: to[1] }));
+      }
       talk.taken(taken === 'gone');
     }
   }
@@ -1813,9 +1822,11 @@ export class Typing {
       return;
     }
     if (typed.length > 0) {
+      const at = Typing.voicePreviewed ? Typing.voicePreviewAt : -1;
       // the preview's text would otherwise stay in the field beside what is typed in its place
       Typing.voicePreview(client, '');
       Typing.text(typed);
+      Typing.voiceWatch?.typed(at, typed.length);
       Typing.voiceWrote(client);
     }
     Typing.voicePreview(client, composing);
@@ -1827,9 +1838,11 @@ export class Typing {
     if (client === undefined) {
       return;
     }
+    const at = Typing.voicePreviewed ? Typing.voicePreviewAt : -1;
     Typing.voicePreview(client, '');
     if (text.length > 0 && Typing.voiceOwns()) {
       Typing.text(text);
+      Typing.voiceWatch?.typed(at, text.length);
       Typing.voiceWrote(client);
     }
   }
@@ -1855,7 +1868,8 @@ export class Typing {
     }
     Typing.edit(() => {
       if (!Typing.voicePreviewed) {
-        Typing.voicePreviewAt = client.getTextIndexAtCursorSync();
+        const read = client.getTextIndexAtCursorSync();
+        Typing.voicePreviewAt = Typing.voiceWatch?.startsAt(read) ?? read;
       }
       client.setPreviewTextSync(text, { start: -1, end: -1 });
       Typing.voicePreviewText = text;
