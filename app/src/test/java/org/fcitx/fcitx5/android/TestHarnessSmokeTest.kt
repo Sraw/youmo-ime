@@ -18,7 +18,6 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -101,8 +100,7 @@ class TestHarnessSmokeTest {
             Assert.assertTrue("running at an SDK robolectric.properties lists", Build.VERSION.SDK_INT in setOf(29, SCREENSHOT_SDK))
         }
 
-        /** Canary: remove the @Ignore after upgrading Robolectric. If it passes, raise the pin in `robolectric.properties`. */
-        @Ignore("Robolectric 4.17 crashes at SDK 36 on JDK 21; retry after upgrading it")
+        /** Robolectric 4.17 died at SDK 36 on JDK 21; this keeps 4.18's fix from regressing before the pin in `robolectric.properties` is raised. */
         @Test
         @Config(sdk = [36])
         fun runsAtCompileSdk() {
