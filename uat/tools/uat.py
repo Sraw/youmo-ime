@@ -2128,7 +2128,8 @@ def _inside(node, bounds):
         b = list(map(int, re.findall(r"-?\d+", a.get("bounds", "")))) or [x1 - 1] * 4
         # zhuyin's readings stand inside, beside each character
         zhuyin = all("\u3105" <= ch <= "\u312f" or ch in "ˊˇˋ˙⋮" for ch in a.get("text", "-"))
-        if a.get("text") and not zhuyin and x1 <= b[0] and b[2] <= x2 and y1 <= b[1] and b[3] <= y2:
+        # a character's cell may end a pixel past the candidate's, as ArkUI rounds each apart; a reading is far outside
+        if a.get("text") and not zhuyin and x1 - 2 <= b[0] and b[2] <= x2 + 2 and y1 - 2 <= b[1] and b[3] <= y2 + 2:
             yield a["text"]
         yield from _inside(c, bounds)
 
