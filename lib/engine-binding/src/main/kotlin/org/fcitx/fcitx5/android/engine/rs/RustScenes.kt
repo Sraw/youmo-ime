@@ -4,6 +4,18 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.CellAction
+import org.fcitx.fcitx5.android.engine.rs.ffi.CellAttrs
+import org.fcitx.fcitx5.android.engine.rs.ffi.CellText
+import org.fcitx.fcitx5.android.engine.rs.ffi.PopupAsk
+import org.fcitx.fcitx5.android.engine.rs.ffi.PopupCell
+import org.fcitx.fcitx5.android.engine.rs.ffi.SceneLayout
+import org.fcitx.fcitx5.android.engine.rs.ffi.SceneMeasurer
+import org.fcitx.fcitx5.android.engine.rs.ffi.SceneSize
+import org.fcitx.fcitx5.android.engine.rs.ffi.SceneTheme
+import org.fcitx.fcitx5.android.engine.rs.ffi.sceneBuild
+import org.fcitx.fcitx5.android.engine.rs.ffi.scenePanics
+import org.fcitx.fcitx5.android.engine.rs.ffi.scenePopup
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.scene.engine.Env

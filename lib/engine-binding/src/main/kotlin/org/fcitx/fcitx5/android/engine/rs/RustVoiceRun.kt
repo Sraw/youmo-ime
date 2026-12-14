@@ -4,6 +4,17 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsCalibration
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsRunConfig
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSensitivity
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceEvent
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceOp
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceRun
+import org.fcitx.fcitx5.android.engine.rs.ffi.VoiceLanguage
+import org.fcitx.fcitx5.android.engine.rs.ffi.libraryReady
+import org.fcitx.fcitx5.android.engine.rs.ffi.voiceRecognizerChars
+import org.fcitx.fcitx5.android.engine.rs.ffi.voiceVadThreshold
+
 /**
  * One talk's decisions, `youmo-voice`'s [RsVoiceRun]: [push] what happened, do the ops it answers in order. [jni]: the
  * pushes through [VoiceDoor] (the app's), else JNA (Robolectric's, whose sandboxes each load the library anew).
@@ -14,8 +25,6 @@ class RustVoiceRun(config: RsRunConfig, language: VoiceLanguage, jni: Boolean) :
 
     init {
         libraryReady()
-        // the library keeps one callback table a process: this class loader's set again (RustEngines' bindCallbacks)
-        uniffiCallbackInterfaceVoiceLanguage.register(UniffiLib)
         run = RsVoiceRun(config, language)
         door = if (jni) VoiceDoor(run) else null
     }

@@ -34,9 +34,9 @@ import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
-import org.fcitx.fcitx5.android.engine.rs.BackupLearningUndo
-import org.fcitx.fcitx5.android.engine.rs.BackupPending
-import org.fcitx.fcitx5.android.engine.rs.BackupUndoInfo
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLearningUndo
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupUndoInfo
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.MainViewModel

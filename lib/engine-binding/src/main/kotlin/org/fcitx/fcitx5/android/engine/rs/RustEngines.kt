@@ -22,6 +22,25 @@ import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CardReading
 import org.fcitx.fcitx5.android.engine.reading.CharCard
+import org.fcitx.fcitx5.android.engine.rs.ffi.AddressData
+import org.fcitx.fcitx5.android.engine.rs.ffi.CandidateAct
+import org.fcitx.fcitx5.android.engine.rs.ffi.EngineException
+import org.fcitx.fcitx5.android.engine.rs.ffi.EngineListener
+import org.fcitx.fcitx5.android.engine.rs.ffi.ErrorKind
+import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsAdditions
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsDoorStats
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsMergedRef
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSettings
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsStart
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsTableKeyboard
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceSet
+import org.fcitx.fcitx5.android.engine.rs.ffi.RustEngine
+import org.fcitx.fcitx5.android.engine.rs.ffi.RustEngineInterface
+import org.fcitx.fcitx5.android.engine.rs.ffi.TextShown
+import org.fcitx.fcitx5.android.engine.rs.ffi.Time
+import org.fcitx.fcitx5.android.engine.rs.ffi.Utf16
+import org.fcitx.fcitx5.android.engine.rs.ffi.libraryReady
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineRemaking
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
@@ -56,15 +75,6 @@ import java.util.concurrent.TimeUnit
  * Loads the library and checks the binding's checksums (some 40 ms on a phone), and binds [JniDoor]'s natives: on a
  * thread of the caller's ahead of the first engine, which then starts without them.
  */
-// The library keeps one table of the callbacks a process, set as a class loader loads this binding. A JVM loading it in
-// several (Robolectric's sandboxes) calls the last one's, which knows none of another's listeners ("Invalid handle"):
-// this loader's set again before its engine opens. One loader on Android: the same table.
-private fun bindCallbacks() {
-    uniffiCallbackInterfaceCandidateAct.register(UniffiLib)
-    uniffiCallbackInterfaceEngineListener.register(UniffiLib)
-    uniffiCallbackInterfaceTextShown.register(UniffiLib)
-}
-
 fun preloadRustEngine() {
     libraryReady()
     JniDoor.load()
@@ -72,7 +82,7 @@ fun preloadRustEngine() {
 
 class RustEngines internal constructor(private val parts: Parts, open: (EngineListener, RsStart) -> RustEngineInterface) : EngineDoors {
 
-    constructor(parts: Parts) : this(parts, { listener, start -> bindCallbacks(); RustEngine.open(listener, start) })
+    constructor(parts: Parts) : this(parts, { listener, start -> RustEngine.open(listener, start) })
 
     /**
      * What the engine is made of, as [Engines]' arguments: the platform's calls, and where the user's files are.

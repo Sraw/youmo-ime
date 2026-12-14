@@ -15,10 +15,10 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.rs.RsFailure
-import org.fcitx.fcitx5.android.engine.rs.RsFunResult
-import org.fcitx.fcitx5.android.engine.rs.RsLoaded
-import org.fcitx.fcitx5.android.engine.rs.RsTier
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsFailure
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsFunResult
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsLoaded
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsTier
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame

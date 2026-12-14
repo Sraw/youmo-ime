@@ -14,7 +14,7 @@ import org.fcitx.fcitx5.android.device.CpuFacts
 import org.fcitx.fcitx5.android.device.DeviceProfile
 import org.fcitx.fcitx5.android.device.Midr
 import org.fcitx.fcitx5.android.device.ProfileStore
-import org.fcitx.fcitx5.android.engine.rs.InternalException
+import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.fcitx.fcitx5.android.engine.rs.RustDeviceProfiles
 import org.fcitx.fcitx5.android.host.ModelChoice
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodSettings

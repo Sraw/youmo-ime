@@ -4,6 +4,13 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostSetup
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleFiles
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleInputs
+import org.fcitx.fcitx5.android.engine.rs.ffi.RustEngine
+import org.fcitx.fcitx5.android.engine.rs.ffi.RustHost
+import org.fcitx.fcitx5.android.engine.rs.ffi.Time
+import org.fcitx.fcitx5.android.engine.rs.ffi.openHost
 import org.fcitx.fcitx5.android.host.VirtualHostClock
 import java.io.File
 

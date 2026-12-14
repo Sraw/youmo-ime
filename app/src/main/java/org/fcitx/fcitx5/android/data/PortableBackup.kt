@@ -14,10 +14,10 @@ import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeFilesManager
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
-import org.fcitx.fcitx5.android.engine.rs.BackupFavorite
-import org.fcitx.fcitx5.android.engine.rs.BackupNamedPath
-import org.fcitx.fcitx5.android.engine.rs.BackupOwn
-import org.fcitx.fcitx5.android.engine.rs.BackupSummary
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupFavorite
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupNamedPath
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupOwn
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSummary
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.utils.appContext

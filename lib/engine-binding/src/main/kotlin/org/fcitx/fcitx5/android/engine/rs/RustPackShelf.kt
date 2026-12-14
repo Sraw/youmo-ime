@@ -5,6 +5,18 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.core.CoreLog
+import org.fcitx.fcitx5.android.engine.rs.ffi.PackInput
+import org.fcitx.fcitx5.android.engine.rs.ffi.PackPorts
+import org.fcitx.fcitx5.android.engine.rs.ffi.PackProgress
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsChunk
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsImportResult
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsPackEntry
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsPackManifest
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsPackRequirement
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsPackShelf
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsPackStatus
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsRefusal
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVerifyDue
 import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
@@ -29,11 +41,7 @@ class RustPackShelf(
     clock: () -> Long = System::currentTimeMillis,
     support: EngineSupport = EngineSupport { null },
 ) : Shelf {
-    init {
-        bindPackCallbacks()
-    }
-
-    private val rs = RsPackShelf(
+    private val shelf = RsPackShelf(
         root.path,
         trusted,
         requirements.map { (kind, r) ->
@@ -51,12 +59,6 @@ class RustPackShelf(
             override fun refusal(engine: String): String? = support.refusal(engine)?.name
         },
     )
-
-    // each call sets this class loader's callbacks again first: the library keeps one table a process (RustEngines'
-    // bindCallbacks), and a JVM's tests hold shelves in several loaders at once (Robolectric's sandboxes, plain JUnit), whose
-    // ports and streams another loader's table knows nothing of ("Invalid handle": an import refused). One loader on Android.
-    private val shelf: RsPackShelf
-        get() = rs.also { bindPackCallbacks() }
 
     override fun status(kind: PackKind): PackStatus = shelf.status(kind.id).toKotlin()
 
@@ -146,12 +148,6 @@ class RustPackShelf(
             RsChunk(ByteArray(0), e.message ?: e.javaClass.simpleName)
         }
     }
-}
-
-private fun bindPackCallbacks() {
-    uniffiCallbackInterfacePackPorts.register(UniffiLib)
-    uniffiCallbackInterfacePackInput.register(UniffiLib)
-    uniffiCallbackInterfacePackProgress.register(UniffiLib)
 }
 
 private fun RsPackManifest.toKotlin() = PackManifest(

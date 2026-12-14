@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.core
 import android.os.ParcelFileDescriptor
 import org.fcitx.fcitx5.android.data.pack.AppData
 import org.fcitx.fcitx5.android.data.pack.PackUnavailableException
-import org.fcitx.fcitx5.android.engine.rs.Opened
+import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.utils.appContext
 import java.io.File

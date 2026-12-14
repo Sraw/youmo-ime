@@ -34,6 +34,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -492,6 +493,8 @@ class PacksUatTest {
             assertTrue(shelf.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
             val file = File(shelf.dir(PackKind.TEXT)!!, "handwriting/test.txt")
             assertTrue(file.setReadable(false))
+            // root reads it all the same: nothing this case tells
+            assumeFalse(file.canRead())
             PackStore.useShelf(shelf)
             val failure = java.io.IOException("Map failed")
             assertFalse(PackStore.verifyAfterFailure(PackKind.TEXT, failure))

@@ -5,10 +5,10 @@ package org.fcitx.fcitx5.android.data
 
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.core.phoneStorage
-import org.fcitx.fcitx5.android.engine.rs.BackupKind
-import org.fcitx.fcitx5.android.engine.rs.BackupOwn
-import org.fcitx.fcitx5.android.engine.rs.BackupPending
-import org.fcitx.fcitx5.android.engine.rs.BackupPlatform
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupKind
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupOwn
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPlatform
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.junit.After
 import org.junit.Assert.assertEquals

@@ -4,6 +4,22 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.EngineException
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsCalibration
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsEndMark
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHeard
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsLabels
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsLoaded
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsPolishTags
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsRunConfig
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSegment
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSensitivity
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVadAnswer
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceEngine
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceEvent
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceOp
+import org.fcitx.fcitx5.android.engine.rs.ffi.VoiceLanguage
+import org.fcitx.fcitx5.android.engine.rs.ffi.use
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue

@@ -5,13 +5,13 @@ package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.assertRows
-import org.fcitx.fcitx5.android.engine.rs.BackupFailure
-import org.fcitx.fcitx5.android.engine.rs.BackupHow
-import org.fcitx.fcitx5.android.engine.rs.BackupKind
-import org.fcitx.fcitx5.android.engine.rs.BackupPreview
-import org.fcitx.fcitx5.android.engine.rs.BackupRestore
-import org.fcitx.fcitx5.android.engine.rs.BackupSkip
-import org.fcitx.fcitx5.android.engine.rs.BackupSkipReason
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupFailure
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupHow
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupKind
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPreview
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupRestore
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkip
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkipReason
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -16,8 +16,8 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.device.CorePin
 import org.fcitx.fcitx5.android.engine.platform.Clock
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
-import org.fcitx.fcitx5.android.engine.rs.EngineException
-import org.fcitx.fcitx5.android.engine.rs.Opened
+import org.fcitx.fcitx5.android.engine.rs.ffi.EngineException
+import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.engine.rs.RustEngines
 import org.fcitx.fcitx5.android.engine.rs.RustHostDoor
 import org.fcitx.fcitx5.android.engine.runtime.EnginesHost

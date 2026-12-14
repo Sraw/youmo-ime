@@ -5,6 +5,11 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostSetup
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsPlatformFacts
+import org.fcitx.fcitx5.android.engine.rs.ffi.RustEngine
+import org.fcitx.fcitx5.android.engine.rs.ffi.Time
+import org.fcitx.fcitx5.android.engine.rs.ffi.openHost
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.host.VirtualHostClock
 import org.junit.After

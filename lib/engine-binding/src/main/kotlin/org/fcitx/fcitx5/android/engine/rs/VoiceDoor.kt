@@ -4,6 +4,14 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.EngineException
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterSequenceTypeRsVoiceOp
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterTypeEngineError
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterTypeRsVoiceEvent
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceEvent
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceOp
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceRun
+import org.fcitx.fcitx5.android.engine.rs.ffi.UniffiLib
 import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicLong
 

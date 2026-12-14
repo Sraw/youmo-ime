@@ -16,7 +16,7 @@ import org.fcitx.fcitx5.android.core.EngineBridge
 import org.fcitx.fcitx5.android.core.RustEngineSetup
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustScenes
-import org.fcitx.fcitx5.android.engine.rs.slowEngineWrites
+import org.fcitx.fcitx5.android.engine.rs.ffi.slowEngineWrites
 
 /**
  * The Rust engine's probe for the shell, in debug and benchmark builds (DUMP, shell or root only), which UAT and the

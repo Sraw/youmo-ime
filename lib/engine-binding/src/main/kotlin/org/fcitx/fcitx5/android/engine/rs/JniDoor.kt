@@ -4,6 +4,28 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterBoolean
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterInt
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterOptionalTypeRsAction
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterOptionalTypeRsTableKeyboard
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterRustBuffer
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterSequenceBoolean
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterSequenceTypeRsChoice
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterSequenceUShort
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterTypeEngineError
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterTypeRsAction
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterTypeRsGlidePath
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterTypeRsHostOut
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterTypeRsSnapshot
+import org.fcitx.fcitx5.android.engine.rs.ffi.FfiConverterUInt
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsAction
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsChoice
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsGlidePath
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostOut
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSnapshot
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsTableKeyboard
+import org.fcitx.fcitx5.android.engine.rs.ffi.RustEngine
+import org.fcitx.fcitx5.android.engine.rs.ffi.Time
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicBoolean

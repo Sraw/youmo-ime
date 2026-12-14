@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android
 import android.content.Context
 import androidx.core.content.edit
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.engine.rs.InternalException
+import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

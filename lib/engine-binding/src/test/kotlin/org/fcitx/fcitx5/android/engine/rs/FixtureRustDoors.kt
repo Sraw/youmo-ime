@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.engine.rs
 import com.sun.jna.Library
 import com.sun.jna.Native
 import org.fcitx.fcitx5.android.engine.platform.Clock
+import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import java.io.File

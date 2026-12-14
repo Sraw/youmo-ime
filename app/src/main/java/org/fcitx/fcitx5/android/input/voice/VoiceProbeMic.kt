@@ -11,8 +11,8 @@ import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
 import org.fcitx.fcitx5.android.BuildConfig
-import org.fcitx.fcitx5.android.engine.rs.RsProbeState
-import org.fcitx.fcitx5.android.engine.rs.RsVoiceProbe
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsProbeState
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceProbe
 import timber.log.Timber
 import kotlin.concurrent.thread
 

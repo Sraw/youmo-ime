@@ -22,7 +22,7 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.engine.rs.BackupLocal
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLocal
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.Profile
 import org.fcitx.fcitx5.android.utils.appContext

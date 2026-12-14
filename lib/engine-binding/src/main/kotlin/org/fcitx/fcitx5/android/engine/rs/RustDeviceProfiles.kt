@@ -16,6 +16,11 @@ import org.fcitx.fcitx5.android.device.SdotChecks
 import org.fcitx.fcitx5.android.device.SdotResult
 import org.fcitx.fcitx5.android.device.SdotTrial
 import org.fcitx.fcitx5.android.device.release
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsCoreFacts
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsCpuFacts
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsDeviceProfile
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSdotResult
+import org.fcitx.fcitx5.android.engine.rs.ffi.deviceProfileOpen
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 
 /**

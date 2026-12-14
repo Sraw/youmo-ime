@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.auxCodeImport
+import org.fcitx.fcitx5.android.engine.rs.ffi.auxCodeImported
 import java.io.File
 
 /** 辅助码's imported table, read and written by the engine's own rules into the directory it reads it from. */

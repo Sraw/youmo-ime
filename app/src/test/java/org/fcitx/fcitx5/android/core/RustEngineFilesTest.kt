@@ -10,7 +10,7 @@ import com.sun.jna.Platform
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.pack.PackUnavailableException
 import org.fcitx.fcitx5.android.data.pack.TestShelves
-import org.fcitx.fcitx5.android.engine.rs.Opened
+import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.junit.After
 import org.junit.Assert.assertEquals

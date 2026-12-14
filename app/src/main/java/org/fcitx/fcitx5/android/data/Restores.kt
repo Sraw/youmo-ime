@@ -18,8 +18,8 @@ import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
-import org.fcitx.fcitx5.android.engine.rs.BackupPending
-import org.fcitx.fcitx5.android.engine.rs.BackupUndoInfo
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupUndoInfo
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.utils.toast
 import timber.log.Timber

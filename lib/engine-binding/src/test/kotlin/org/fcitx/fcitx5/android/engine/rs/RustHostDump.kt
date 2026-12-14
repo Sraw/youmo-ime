@@ -4,6 +4,20 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsAction
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsCandidateEntry
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostEvent
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostOut
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostSetup
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleData
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleFiles
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleInputs
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsQuickPhraseEntry
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSettings
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsStatusEntry
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsTextPair
+import org.fcitx.fcitx5.android.engine.rs.ffi.RustHost
+import org.fcitx.fcitx5.android.engine.rs.ffi.Time
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.ChineseConverter
 import org.fcitx.fcitx5.android.host.KeySyms

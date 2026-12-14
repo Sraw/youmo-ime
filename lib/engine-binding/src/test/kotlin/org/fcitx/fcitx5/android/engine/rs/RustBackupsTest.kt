@@ -4,6 +4,21 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupBuiltIn
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupCaps
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupFailure
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupFavorite
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupKind
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLacks
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLocal
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupOwn
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPlatform
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupRoom
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupRoot
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupRoots
+import org.fcitx.fcitx5.android.engine.rs.ffi.Backups
+import org.fcitx.fcitx5.android.engine.rs.ffi.use
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

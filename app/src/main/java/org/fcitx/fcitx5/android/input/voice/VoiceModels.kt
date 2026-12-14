@@ -4,16 +4,16 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
-import org.fcitx.fcitx5.android.engine.rs.RsCalibration
-import org.fcitx.fcitx5.android.engine.rs.RsFailure
-import org.fcitx.fcitx5.android.engine.rs.RsFunCall
-import org.fcitx.fcitx5.android.engine.rs.RsFunResult
-import org.fcitx.fcitx5.android.engine.rs.RsLabels
-import org.fcitx.fcitx5.android.engine.rs.RsLoaded
-import org.fcitx.fcitx5.android.engine.rs.RsTier
-import org.fcitx.fcitx5.android.engine.rs.RsVadAnswer
-import org.fcitx.fcitx5.android.engine.rs.RsVadAsk
-import org.fcitx.fcitx5.android.engine.rs.RsVoiceEvent
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsCalibration
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsFailure
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsFunCall
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsFunResult
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsLabels
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsLoaded
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsTier
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVadAnswer
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVadAsk
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceEvent
 
 /** What one talk's microphone and models tell its [VoiceListener], from any thread. */
 interface VoiceSink {
