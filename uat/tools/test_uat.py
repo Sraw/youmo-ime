@@ -1945,6 +1945,26 @@ class FakeHdc:
         return [tuple(int(v) for v in c.split()[-2:]) for c in self.ran if c.startswith("uitest uiInput click")]
 
 
+def _bm_dump(build):
+    """bm dump's lines on the keyboard's extension from the emulator, for a build signed by default or with AGC debug's profile"""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "testdata", f"bm-dump-{build}.txt"), encoding="utf-8") as f:
+        return f.read()
+
+
+class _BmDumpHdc(FakeHdc):
+    """FakeHdc whose bm dump is that build's"""
+
+    def __init__(self, build, layouts=None, log=""):
+        super().__init__(layouts, log)
+        self.build = build
+
+    def sh(self, cmd):
+        if cmd.startswith("bm dump"):
+            self.ran.append(cmd)
+            return _bm_dump(self.build)
+        return super().sh(cmd)
+
+
 class FakeMethodsApp(FakeHdc):
     """the HarmonyOS app's pages down to 输入法, tapped by where their nodes are"""
 
@@ -2267,13 +2287,7 @@ class HarmonyDriverTest(unittest.TestCase):
     def test_an_app_that_cannot_reach_the_group_its_signing_gives_it_fails_rather_than_blocks(self):
         no_group = _HARMONY_KEYS_LOG + "x E A05970/youmo: uat: not reset: no data group: 12300002\n"
 
-        class Signed(FakeHdc):
-            def sh(self, cmd):
-                if cmd.startswith("bm dump"):
-                    self.ran.append(cmd)
-                    return '"dataGroupIds": [\n    "group.1516753898738609155"\n'
-                return super().sh(cmd)
-        hdc = Signed([_harmony_layout()], no_group)
+        hdc = _BmDumpHdc("agc-debug", [_harmony_layout()], no_group)
         d = uat.HarmonyDriver("127.0.0.1:5557", hdc=hdc)
         with mock.patch.object(uat.time, "sleep"), self.assertRaises(uat.Fail) as e:
             d.reach("B0", None)
@@ -2282,6 +2296,33 @@ class HarmonyDriverTest(unittest.TestCase):
         with mock.patch.object(uat.time, "sleep"), self.assertRaises(uat.Fail):
             d._reset_group()
         self.assertEqual(1, sum(c.startswith("bm dump") for c in hdc.ran))
+
+    def test_a_build_signed_without_the_group_blocks_saying_so_once_though_it_declares_it(self):
+        no_group = _HARMONY_KEYS_LOG + "x E A05970/youmo: uat: not reset: no data group: 12300002\n"
+        hdc = _BmDumpHdc("default", [_harmony_layout()], no_group)
+        d = uat.HarmonyDriver("127.0.0.1:5557", hdc=hdc)
+        err = io.StringIO()
+        with mock.patch.object(uat.time, "sleep"), contextlib.redirect_stderr(err):
+            d.reach("B0", None)
+            d.reach("B0", None)
+            with self.assertRaises(uat.Blocked):
+                d.settings(key_drawing="Glide")
+        self.assertEqual(1, err.getvalue().count("没有应用数据组"))
+        self.assertEqual(1, sum(c.startswith("bm dump") for c in hdc.ran))
+
+    def test_a_build_with_neither_pack_nor_group_blocks_at_the_baseline(self):
+        page = _node("", "[0,0][9,9]", children=[
+            _node("pack-state", "[0,0][10,10]", "这个安装包里没有文字包，也没有应用数据组，导入不了：请换一个安装包")])
+        d, _ = self.driver([page])
+        with self.assertRaises(uat.Blocked) as e:
+            d._import_pack()
+        self.assertIn("TEXT_PACK", str(e.exception))
+
+    def test_only_the_groups_the_signing_profile_allows_count(self):
+        # as the Mate X7 dumps the keyboard's extension: both builds declare the group, only AGC debug's profile grants it
+        self.assertFalse(uat.signed_group(_bm_dump("default")))
+        self.assertTrue(uat.signed_group(_bm_dump("agc-debug")))
+        self.assertIn('"dataGroupIds": [\n                        "group.1516753898738609155"', _bm_dump("default"))
 
     def test_deleting_the_pack_confirms_in_the_dialog_not_on_the_page(self):
         page = _node("", "[0,0][9,9]", children=[
