@@ -739,7 +739,7 @@ class PinyinSession(
         val levels = habitOrder.levels(graph, readFrom(), after, decoderFirst, sentences + decoding.words)
         // the user's own sentences are no one else's business: none where nothing is learned
         val long = if (!learning || !longPhrases || recorder.pressed.glided(readFrom(), input.length)) null else user?.completions(graph, LongPlacing.SHOWN, LongPlacing.importsTyped(keyed?.letters))
-        return Decoded(graph, rerank(sentences), decoding.words, more = more, first = decoderFirst, levels = levels, long = long.orEmpty())
+        return Decoded(graph, rerank(sentences), decoding.words, more = more, first = decoderFirst, levels = levels, long = long.orEmpty(), spelt = nineKeys?.spelt(input, readFrom()))
     }
 
     private fun place(decoded: Decoded, time: Calendar? = null) {
@@ -776,17 +776,17 @@ class PinyinSession(
         val held = if (withAside.candidates === read) readHeld else coarseCandidates.held(listed, pageSize, kept)
         // the common words' replacements first, a pin after them
         val (common, shownCommon) = owned.first(decoded.graph, key, coarseCandidates.order(listed, pageSize, held), asText)
-        val (shownOrder, demoted) = longPress.place(common, decoded.graph, placed)
+        val (placedOrder, demoted) = longPress.place(common, decoded.graph, placed)
         // the first reading of all the input shown: preedit, offered syllables and Enter's text go by it; with every one
         // held, the first candidate shown and the rest raw
         val best = longPress.first(ordered.list, demoted) { it.end == rest && it !in held }
-            ?: shownOrder.firstOrNull { it.text !in shownCommon }?.takeIf { decoded.sentences.isNotEmpty() }?.let { throughEnd(it, decoded.graph.end) }
-        val asideFirst = shownOrder.firstOrNull()?.text?.takeIf { it in withAside.aside }
+            ?: placedOrder.firstOrNull { it.text !in shownCommon }?.takeIf { decoded.sentences.isNotEmpty() }?.let { throughEnd(it, decoded.graph.end) }
+        val asideFirst = (decoded.spelt ?: placedOrder.firstOrNull()?.text)?.takeIf { it in withAside.aside }
         val shown = preedit(decoded, best, key, asideFirst)
         val picked = pieces.joinToString("") { it.text }
         val restShown = shown.rest
         lastRead = Read(
-            candidates = shownOrder,
+            candidates = listOfNotNull(decoded.spelt).map(asText) + placedOrder.filter { it.text != decoded.spelt },
             decoded = decoded,
             time = time,
             placed = placed,
@@ -796,8 +796,8 @@ class PinyinSession(
             restShown = if (asideFirst == null) restShown else preedit(decoded, best, key, null).rest,
             places = shown.places(picked.length, input.length),
             marks = shown.marks.map { it.first + picked.length..it.last + picked.length },
-            unsettled = longPress.unsettled(held, listed.size, shownOrder, demoted),
-            aside = withAside.aside,
+            unsettled = longPress.unsettled(held, listed.size, placedOrder, demoted),
+            aside = withAside.aside + listOfNotNull(decoded.spelt).associateWith { "" },
             ranks = ordered.ranks,
         )
     }
@@ -842,7 +842,7 @@ class PinyinSession(
             actionable = candidates.isNotEmpty(),
             // zhuyin's in symbols, 双拼's as its keys where the code shows them
             syllables = nineKeys?.offered.orEmpty().map { (if (keysShown) keyed?.keysOffered(it) else null) ?: keyed?.shownOffered(it) ?: it },
-            syllablesSaid = if (keysShown) nineKeys?.offered.orEmpty() else emptyList(),
+            syllablesSaid = nineKeys?.said(keysShown).orEmpty(),
             syllablesId = nineKeys?.id ?: 0,
             cursor = if (cursor >= input.length) -1 else lastRead.places.preeditAt(cursor),
         )
@@ -1230,6 +1230,8 @@ private data class Decoded(
     val first: Candidate?,
     val levels: List<HabitOrder.Level> = emptyList(),
     val long: List<LongCompletions.Completion> = emptyList(),
+    /** Letters taken off the bar and every key fixed: the letters themselves, a candidate first with no word to learn. */
+    val spelt: String? = null,
 )
 
 /** The input after the pieces as read last, or the predictions: replaced whole, so nothing of one reading leaks into the next. */

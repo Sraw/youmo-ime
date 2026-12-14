@@ -39,6 +39,8 @@ final class Typing {
         /// The nine keys' syllables for what is typed, and the list's id a pick names ([syllableKey]).
         var syllables: [String] = []
         var syllablesId: Int32 = 0
+        /// The syllables as VoiceOver says them where not as shown (a key's letter as 字母 A, apart from the syllable a); empty: as shown.
+        var syllablesSaid: [String] = []
         /// Beside each candidate (a table's keys still to press), as many or none.
         var hints: [String] = []
         /// Each candidate's readings, one a character, or none at all.
@@ -83,6 +85,7 @@ final class Typing {
             handedBack = r.handedBack
             syllables = r.syllables
             syllablesId = r.syllablesId
+            syllablesSaid = r.syllablesSaid
             hints = r.hints
             readings = r.readings
             offer = r.wordOffer

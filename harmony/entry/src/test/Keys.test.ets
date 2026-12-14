@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { KeyTap, WordOffer } from 'libyoumo_ohos.so';
 import { Offered, WordOffers } from '../main/ets/ime/WordOffers';
-import { acts, clockOf, extraKey, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
+import { acts, cellSaid, clockOf, extraKey, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
 import { ENGLISH, PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
 import { Timers } from '../main/ets/ime/Touches';
 import { keyMenu } from '../main/ets/ime/KeyPopups';
@@ -173,6 +173,15 @@ export default function keysTest() {
       const menu = keyMenu(['newline', 'picker:', 'lookup']);
       expect(menu.items.join(',')).assertEqual('换行,表情');
       expect(menu.commits.join(',')).assertEqual('command:newline,command:emoji');
+    });
+
+    it('a_keys_letter_on_the_column_is_said_apart_from_the_syllable', 0, () => {
+      const said = ['a', '字母 A'];
+      expect(cellSaid('syllable', 'A', said, 1)).assertEqual('字母 A');
+      expect(cellSaid('syllable', 'a', said, 0)).assertEqual('a');
+      // none said: as shown; a mark's cell as shown
+      expect(cellSaid('syllable', 'ni', [], 0)).assertEqual('ni');
+      expect(cellSaid('commit', '，', said, 1)).assertEqual('，');
     });
   });
 }

@@ -25,10 +25,10 @@ class SyllableOrderUatTest {
     @Uat("T9-78", "PY-167", "PY-168")
     fun theBarListsTheCodeLinesThenTheLongerOnEveryKeyboard() {
         val rows = listOf(
-            Bar("nine keys 94664: the code line's zhong, the five-key ones, then three, then two, the initials of 9 last", EngineReplay.nineKeys("94664"), "zhong", listOf("zhong", "xiong", "xin", "yin", "yi", "zi", "xi", "w", "x", "y", "z")),
-            Bar("nine keys 82424: the code line's ta over the longer tai", EngineReplay.nineKeys("82424"), "ta hai", listOf("ta", "tai", "t")),
-            Bar("14 keys ZX UI AS BN", k14("xian"), "xian", listOf("xian", "xuan", "zuan", "xia", "zi", "xu", "xi", "zu", "z", "x")),
-            Bar("18 keys XC IO A BN", k18("xian"), "xian", listOf("xian", "xia", "ci", "xi", "x", "c")),
+            Bar("nine keys 94664: the code line's zhong, the five-key ones, then three, then two, the initials of 9 last", EngineReplay.nineKeys("94664"), "zhong", listOf("zhong", "xiong", "xin", "yin", "yi", "zi", "xi", "w", "x", "y", "z", "W", "X", "Y", "Z")),
+            Bar("nine keys 82424: the code line's ta over the longer tai", EngineReplay.nineKeys("82424"), "ta hai", listOf("ta", "tai", "t", "T", "U", "V")),
+            Bar("14 keys ZX UI AS BN", k14("xian"), "xian", listOf("xian", "xuan", "zuan", "xia", "zi", "xu", "xi", "zu", "z", "x", "Z", "X")),
+            Bar("18 keys XC IO A BN", k18("xian"), "xian", listOf("xian", "xia", "ci", "xi", "x", "c", "X", "C")),
         )
         assertRows(rows, { it.why }) {
             with(EngineReplay()) {

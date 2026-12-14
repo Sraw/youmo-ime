@@ -28,6 +28,17 @@ struct Taken {
     added: bool,
     then: Text,
     runs: Vec<Run>,
+    // a key's letter rather than a syllable
+    letter: bool,
+}
+
+/// `isLetter`: an offered key's letter, a capital, as no syllable or initial is spelt.
+pub fn is_letter(offered: &[u16]) -> bool {
+    offered.len() == 1 && (b'A' as u16..=b'Z' as u16).contains(&offered[0])
+}
+
+fn upper(c: u16) -> bool {
+    (b'A' as u16..=b'Z' as u16).contains(&c)
 }
 
 /// `NineKeys`: the bar of syllables over grouped keys' input, syllables taken off it, 连按 letters, and Backspace
@@ -104,7 +115,8 @@ impl NineKeys {
         bar: Bar,
         data: &PinyinData,
     ) {
-        let Some(key) = (from..input.len()).find(|&i| keyed.is_key(input[i])) else {
+        // a letter taken off the bar is a fixed letter as 连按's is, but done with
+        let Some(key) = (from..input.len()).find(|&i| keyed.is_key(input[i]) && !pressed.column(i)) else {
             return self.show(Vec::new(), -1, Vec::new());
         };
         // an initial taken that binds this key as its final (grouped 双拼): its syllables from the initial on
@@ -151,7 +163,19 @@ impl NineKeys {
             .filter(|s| !keyed_shown.contains(&keyed.shown_offered(s)))
             .collect();
         offered.extend(initials);
-        offered.truncate(Action::SYLLABLE_MAX);
+        // the key's own letters last, in capitals (a is 啊, A the letter): abd, ing typed a letter at a time
+        let own: Vec<Text> = if at == key && !upper(input[key]) {
+            self.letters
+                .letters(input[key])
+                .iter()
+                .filter(|&&c| (b'a' as u16..=b'z' as u16).contains(&c))
+                .map(|&c| vec![c - 32])
+                .collect()
+        } else {
+            Vec::new()
+        };
+        offered.truncate(Action::SYLLABLE_MAX - own.len());
+        offered.extend(own);
         let presses = offered.iter().map(|s| presses.get(s).copied().unwrap_or(1)).collect();
         self.show(offered, at as i64, presses);
     }
@@ -192,6 +216,13 @@ impl NineKeys {
         let was: Text = input[at..at + self.offered_presses[index as usize]].to_vec();
         let length_before = input.len();
         let runs = pressed.runs(at, at + was.len());
+        if is_letter(&spelling) {
+            input[at] = spelling[0];
+            pressed.set_column(at, vec![spelling[0] + 32]);
+            let then = input.clone();
+            self.taken.push(Taken { at, was, put: spelling.clone(), spelling, added: false, then, runs, letter: true });
+            return Some(cursor);
+        }
         // an initial taken as a key goes on into the next, no separator (no syllable is spelt as an initial)
         let key = keyed.key_of(&spelling);
         let put: Text = key.map_or_else(|| spelling.clone(), |k| vec![k]);
@@ -206,7 +237,7 @@ impl NineKeys {
         }
         let keys: Text = runs.iter().flat_map(|r| r.keys.iter().copied()).collect();
         pressed.replace(at, at + was.len(), put.len(), keys, usize::from(added));
-        self.taken.push(Taken { at, was: was.clone(), spelling, put, added, then: input.clone(), runs });
+        self.taken.push(Taken { at, was: was.clone(), spelling, put, added, then: input.clone(), runs, letter: false });
         Some(if cursor < at { cursor } else { cursor.max(at + was.len()) + input.len() - length_before })
     }
 
@@ -263,6 +294,7 @@ impl NineKeys {
     pub fn takes(&self, layout: &[u16]) -> Vec<Take> {
         self.taken
             .iter()
+            .filter(|t| !t.letter)
             .map(|t| Take {
                 layout: layout.to_vec(),
                 digits: t.runs.iter().flat_map(|r| r.keys.iter().copied()).collect(),
@@ -290,7 +322,7 @@ impl NineKeys {
 
     /// `anyTaken`.
     pub fn any_taken(&self) -> bool {
-        !self.taken.is_empty()
+        self.taken.iter().any(|t| !t.letter)
     }
 
     // each syllable's commonest character's score; for the order offered only

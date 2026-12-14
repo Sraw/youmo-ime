@@ -323,6 +323,33 @@ def t9101(d):
     return f"接着点 8：「{tapped}」；不点：「{stroked}」"
 
 
+@case("T9-112", base="B0-九键", visual=True)
+def t9112(d):
+    p = script("04-panels")
+    d.open_page("text")
+    t9(d, "223")
+    letters = p.column_all(d)
+    a = None
+    for _ in range(8):
+        a = next((n for t, n in p.column(d) if t == "A"), None)
+        if a:
+            break
+        p.column_scroll(d)
+    said = a.desc if a else None
+    d.shot("kb", "2 2 3：左列在音节、声母后面是大写的 A B C")
+    for t in ("A", "B", "D"):
+        p.column_tap(d, t, after=0.8)
+    c = d.cands()
+    d.shot("kb", "逐个定了 A B D：候选第一个是 abd")
+    d.space()
+    got = d.field_text()
+    check(letters[-3:] == ["A", "B", "C"], f"2 2 3 的左列 {letters}")
+    check(said == "字母 A", f"读屏念左列的 A 是「{said}」")
+    check(first(c) == "abd", f"定了 A B D 后候选 {c[:4]}")
+    check(got == "abd", f"空格后框里「{got}」")
+    return f"左列末尾 {letters[-3:]}，A 读作「{said}」；候选 {c[:2]}，框里「{got}」"
+
+
 @case("T9-102", base="B0-九键", visual=True)
 def t9102(d):
     p = script("04-panels")
@@ -490,9 +517,9 @@ def t978(d):
     d.shot("kb", "82424：编码行 ta hai，拼音栏 ta 在最上面，tai 跟着")
     d.clear()
     check(code.replace(" ", "") == "zhong", f"94664 编码行「{code}」")
-    check(bar == ["zhong", "xiong", "xin", "yin", "yi", "zi", "xi", "w", "x", "y", "z"], f"94664 拼音栏 {bar}")
+    check(bar == ["zhong", "xiong", "xin", "yin", "yi", "zi", "xi", "w", "x", "y", "z", "W", "X", "Y", "Z"], f"94664 拼音栏 {bar}")
     check(code2 == "ta hai" and first(c2) == "他还", f"82424 编码行「{code2}」，候选 {c2[:3]}")
-    check(bar2 == ["ta", "tai", "t"], f"82424 拼音栏 {bar2}")
+    check(bar2 == ["ta", "tai", "t", "T", "U", "V"], f"82424 拼音栏 {bar2}")
     return f"94664 {bar}；82424「{code2}」{bar2}"
 
 

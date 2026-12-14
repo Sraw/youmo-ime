@@ -159,6 +159,8 @@ export class Shown {
   // the nine keys' syllables for what is typed, and the list's id a pick names
   @Trace syllables: string[] = [];
   syllablesId: number = 0;
+  // as the screen reader says them where not as shown: a key's letter A apart from the syllable a
+  syllablesSaid: string[] = [];
   // the theme drawn, by its key: a built-in's, rawfile/scene/<theme>.xml, or a pack's (Typing.drawnTheme)
   @Trace theme: string = 'pixel';
   // the input method typed with, by Android's name
@@ -1516,6 +1518,7 @@ export class Typing {
     }
     Typing.shown.syllables = reply === undefined ? [] : reply.syllables;
     Typing.shown.syllablesId = reply === undefined ? 0 : reply.syllablesId;
+    Typing.shown.syllablesSaid = reply === undefined ? [] : reply.syllablesSaid;
     if (!Typing.composing()) {
       Typing.writtenFor.done();
     }

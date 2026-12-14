@@ -14470,7 +14470,8 @@ c	乲乓乓乲乓	乲乑乓乲乓	乲乌乴乓乲乓	乭	买
 >key	6
 =		o	0	0	1	1	0	25	0	1		1	0	-1	0	0	-1	0	0
 c	乵	乴	下	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	nü
 r	ma
@@ -14480,7 +14481,8 @@ r	n
 >key	3
 =		me	0	0	1	1	0	15	0	1		2	0	-1	0	0	-1	0	0
 c	乨	乵丯	乵丰	乵丬	乵丶
-y	me	ne	o	m	n
+y	me	ne	o	m	n	M	N	O
+ys	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	o	de
 r	o	de
@@ -14490,7 +14492,8 @@ r	o	de
 >key	6
 =		men	0	0	1	1	0	12	0	1		3	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -14499,7 +14502,8 @@ r	o
 >key	6
 =		men o	0	0	1	1	0	16	0	1		3	0	-1	0	0	-1	0	0
 c	乨乵	乨乴	乨下	乨乨	乨乭
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	o
 r	men	nü
 r	men	ma
@@ -14508,7 +14512,8 @@ r	men	n
 >key	8
 =		men nv	0	0	1	1	0	16	0	1		3	0	-1	0	0	-1	0	0
 c	乨乴	乨乶	乨乸	乨乷	乩乶
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü
 r	men	ou
 r	men	ou
@@ -14517,7 +14522,8 @@ r	men	ou
 >key	5
 =		men nv j	0	0	1	1	0	16	0	1		3	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乴世	乨乶乓	乨乴乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	nü	le
@@ -14527,7 +14533,8 @@ r	men	nü	jian
 >key	4
 =		men nv ji	0	0	1	1	0	16	0	1		3	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乶乓	乨乴乑	乨乶乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	ou	jian
@@ -14536,7 +14543,8 @@ r	men	ou	jian
 >key	2
 =		men nv jia	0	0	1	1	0	16	0	1		3	0	-1	0	0	-1	0	0
 c	乨乴乌	乨乴乎	乨乴乓	乨乶乎	乨乶乌
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jia
 r	men	nü	jia
 r	men	nü	jian
@@ -14545,7 +14553,8 @@ r	men	ou	jia
 >key	6
 =		men nv jian	0	0	1	1	0	16	0	1		3	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乶乓	乨乸乓	乨乴乑	乨乶乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	ou	jian
 r	men	ou	jian
@@ -14555,7 +14564,8 @@ r	men	ou	jian
 >key	4
 =		men ou jiang	0	0	1	1	0	16	0	1		3	0	-1	0	0	-1	0	0
 c	乨乶乕	乨乸乕	乨乴乕	乩乶乕	乪乶乕
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang
 r	men	ou	jiang
 r	men	nü	jiang
@@ -14564,7 +14574,8 @@ r	men	ou	jiang
 >key	3
 =		men nv jian ge	0	0	1	1	0	17	0	1		3	0	-1	0	0	-1	0	0
 c	乨乴乓丿	乪乶乕丽	乨乶乓丿	乨乸乓丿	乨乴乓之
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian	ge
 r	men	ou	jiang	er
 r	men	ou	jian	ge
@@ -14574,7 +14585,8 @@ r	men	nü	jian	he
 >key	7
 =		men ou jiang er	0	0	1	1	0	15	0	1		3	0	-1	0	0	-1	0	0
 c	乨乶乕丽	乪乶乕丽	乨乸乕丽	乨乴乕丽	乨
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	ou	jiang	er
 r	men	ou	jiang	er
@@ -14583,7 +14595,8 @@ r	men
 >pin	2
 =		men ou jiang er	0	0	1	1	0	15	0	1		3	0	-1	0	0	-1	0	0
 c	乨乸乕丽	乨乶乕丽	乪乶乕丽	乨乴乕丽	乨
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	ou	jiang	er
 r	men	ou	jiang	er
@@ -14603,7 +14616,8 @@ r	men
 >key	6
 =		o	0	0	1	1	0	25	0	1		5	0	-1	0	0	-1	0	0
 c	乵	乴	下	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	nü
 r	ma
@@ -14615,7 +14629,8 @@ r	n
 >key	6
 =		o	0	0	1	1	0	25	0	1		7	0	-1	0	0	-1	0	0
 c	乵	乴	下	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	nü
 r	ma
@@ -14625,7 +14640,8 @@ r	n
 >key	3
 =		me	0	0	1	1	0	15	0	1		8	0	-1	0	0	-1	0	0
 c	乨	乵丯	乵丰	乵丬	乵丶
-y	me	ne	o	m	n
+y	me	ne	o	m	n	M	N	O
+ys	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	o	de
 r	o	de
@@ -14634,7 +14650,8 @@ r	o	de
 >key	6
 =		men	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -14643,7 +14660,8 @@ r	o
 >key	6
 =		men o	0	0	1	1	0	16	0	1		9	0	-1	0	0	-1	0	0
 c	乨乵	乨乴	乨下	乨乨	乨乭
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	o
 r	men	nü
 r	men	ma
@@ -14652,7 +14670,8 @@ r	men	n
 >key	8
 =		men nv	0	0	1	1	0	16	0	1		9	0	-1	0	0	-1	0	0
 c	乨乴	乨乸	乨乶	乨乷	乨乵交
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü
 r	men	ou
 r	men	ou
@@ -14661,7 +14680,8 @@ r	men	o	ta
 >key	5
 =		men nv j	0	0	1	1	0	16	0	1		9	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乴世	乨乶乓	乨乴乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	nü	le
@@ -14670,7 +14690,8 @@ r	men	nü	jian
 >bs
 =		men nv	0	0	1	1	0	16	0	1		9	0	-1	0	0	-1	0	0
 c	乨乴	乨乸	乨乶	乨乷	乨乵交
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü
 r	men	ou
 r	men	ou
@@ -14680,7 +14701,8 @@ r	men	o	ta
 >key	5
 =		men nv j	0	0	1	1	0	16	0	1		9	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乴世	乨乶乓	乨乴乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	nü	le
@@ -14690,7 +14712,8 @@ r	men	nü	jian
 >key	4
 =		men nv ji	0	0	1	1	0	16	0	1		9	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乶乓	乨乴乑	乨乶乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	ou	jian
@@ -14700,7 +14723,8 @@ r	men	ou	jian
 >key	2
 =		men nv jia	0	0	1	1	0	16	0	1		9	0	-1	0	0	-1	0	0
 c	乨乴乌	乨乴乎	乨乴乓	乨乶乎	乨乶乌
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jia
 r	men	nü	jia
 r	men	nü	jian
@@ -14710,7 +14734,8 @@ r	men	ou	jia
 >key	6
 =		men nv jian	0	0	1	1	0	16	0	1		9	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乸乓	乨乶乓	乨乴乑	乨乶乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	ou	jian
 r	men	ou	jian
@@ -14719,7 +14744,8 @@ r	men	ou	jian
 >key	4
 =		men ou jiang	0	0	1	1	0	16	0	1		9	0	-1	0	0	-1	0	0
 c	乨乶乕	乨乸乕	乨乴乕	乨乷乕	乩乶乕
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang
 r	men	ou	jiang
 r	men	nü	jiang
@@ -14729,7 +14755,8 @@ r	men	ou	jiang
 >key	3
 =		men nv jian ge	0	0	1	1	0	17	0	1		9	0	-1	0	0	-1	0	0
 c	乨乴乓丿	乪乶乕丽	乨乸乓丿	乨乶乓丿	乨乴乓之
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian	ge
 r	men	ou	jiang	er
 r	men	ou	jian	ge
@@ -14738,7 +14765,8 @@ r	men	nü	jian	he
 >key	7
 =		men ou jiang er	0	0	1	1	0	15	0	1		9	0	-1	0	0	-1	0	0
 c	乨乸乕丽	乨乶乕丽	乪乶乕丽	乨	乵
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	ou	jiang	er
 r	men	ou	jiang	er
@@ -14753,7 +14781,8 @@ Q	乨:105:men	乸:121:ou	乕:86:jiang	丽:62:er
 >unpin	0
 =		men ou jiang er	0	0	1	1	0	15	0	1		9	0	-1	0	0	-1	0	0
 c	乨乶乕丽	乨乸乕丽	乪乶乕丽	乨	乵
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	ou	jiang	er
 r	men	ou	jiang	er
@@ -14779,7 +14808,8 @@ r	zai	yi	n
 >key	6
 =		o	0	0	1	1	0	25	0	1		11	0	-1	0	0	-1	0	0
 c	乵	乴	下	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	nü
 r	ma
@@ -14788,7 +14818,8 @@ r	n
 >key	3
 =		me	0	0	1	1	0	15	0	1		12	0	-1	0	0	-1	0	0
 c	乨	乵丯	乵丰	乵丬	乵丶
-y	me	ne	o	m	n
+y	me	ne	o	m	n	M	N	O
+ys	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	o	de
 r	o	de
@@ -14798,7 +14829,8 @@ r	o	de
 >key	6
 =		men	0	0	1	1	0	12	0	1		13	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -14808,7 +14840,8 @@ r	o
 >key	6
 =		men o	0	0	1	1	0	16	0	1		13	0	-1	0	0	-1	0	0
 c	乨乵	乨乴	乨下	乨乨	乨乭
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	o
 r	men	nü
 r	men	ma
@@ -14818,7 +14851,8 @@ r	men	n
 >key	8
 =		men nv	0	0	1	1	0	16	0	1		13	0	-1	0	0	-1	0	0
 c	乨乴	乨乶	乨乸	乨乷	乨乵交
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü
 r	men	ou
 r	men	ou
@@ -14827,7 +14861,8 @@ r	men	o	ta
 >key	5
 =		men nv j	0	0	1	1	0	16	0	1		13	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乶乓	乨乴世	乨乶世
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	ou	jian
@@ -14836,7 +14871,8 @@ r	men	ou	le
 >key	4
 =		men nv ji	0	0	1	1	0	16	0	1		13	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乶乓	乨乴乑	乨乶乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	ou	jian
@@ -14845,7 +14881,8 @@ r	men	ou	jian
 >key	2
 =		men nv jia	0	0	1	1	0	16	0	1		13	0	-1	0	0	-1	0	0
 c	乨乴乌	乨乴乎	乨乶乎	乨乴乓	乨乶乌
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jia
 r	men	nü	jia
 r	men	ou	jia
@@ -14855,7 +14892,8 @@ r	men	ou	jia
 >key	6
 =		men nv jian	0	0	1	1	0	16	0	1		13	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乸乓	乨乶乓	乨乴乑	乨乶乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	ou	jian
 r	men	ou	jian
@@ -14865,7 +14903,8 @@ r	men	ou	jian
 >key	4
 =		men ou jiang	0	0	1	1	0	16	0	1		13	0	-1	0	0	-1	0	0
 c	乨乶乕	乨乸乕	乨乴乕	乨乷乕	乩乶乕
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang
 r	men	ou	jiang
 r	men	nü	jiang
@@ -14875,7 +14914,8 @@ r	men	ou	jiang
 >key	3
 =		men nv jian ge	0	0	1	1	0	18	0	1		13	0	-1	0	0	-1	0	0
 c	乨乴乓丿	乪乶乕丽	乨乶乕丽	乨乸乓丿	乨乶乓丿
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian	ge
 r	men	ou	jiang	er
 r	men	ou	jiang	er
@@ -14884,7 +14924,8 @@ r	men	ou	jian	ge
 >key	7
 =		men ou jiang er	0	0	1	1	0	15	0	1		13	0	-1	0	0	-1	0	0
 c	乨乶乕丽	乨乸乕丽	乪乶乕丽	乨	乵
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	ou	jiang	er
 r	men	ou	jiang	er
@@ -14894,7 +14935,8 @@ r	o
 >forget	0
 =		men ou jiang er	0	0	1	1	0	15	0	1		13	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕丽	乨乴乕丼	乨乸乕丸	乨
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	ou	jiang	er
 r	men	nü	jiang	er
@@ -14904,7 +14946,8 @@ r	men
 ?reread
 =		men ou jiang er	0	0	1	1	0	15	0	1		13	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕丽	乨乴乕丼	乨乸乕丸	乨
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	ou	jiang	er
 r	men	nü	jiang	er
@@ -14914,7 +14957,8 @@ r	men
 >block	1
 =		men ou jiang er	0	0	1	1	0	14	0	1		13	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乴乕丼	乨乸乕丸	乨	乵
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	nü	jiang	er
 r	men	ou	jiang	er
@@ -14924,7 +14968,8 @@ r	o
 ?reread
 =		men ou jiang er	0	0	1	1	0	14	0	1		13	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乴乕丼	乨乸乕丸	乨	乵
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	nü	jiang	er
 r	men	ou	jiang	er
@@ -14946,7 +14991,8 @@ r	zai	yi	n
 >key	6
 =		o	0	0	1	1	0	25	0	1		15	0	-1	0	0	-1	0	0
 c	乵	乴	下	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	nü
 r	ma
@@ -14956,7 +15002,8 @@ r	n
 >key	3
 =		me	0	0	1	1	0	15	0	1		16	0	-1	0	0	-1	0	0
 c	乨	乵丯	乵丰	乵丬	乵丶
-y	me	ne	o	m	n
+y	me	ne	o	m	n	M	N	O
+ys	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	o	de
 r	o	de
@@ -14965,7 +15012,8 @@ r	o	de
 >key	6
 =		men	0	0	1	1	0	12	0	1		17	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -14974,7 +15022,8 @@ r	o
 >key	6
 =		men o	0	0	1	1	0	16	0	1		17	0	-1	0	0	-1	0	0
 c	乨乵	乨乴	乨下	乨乨	乨乭
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	o
 r	men	nü
 r	men	ma
@@ -14983,7 +15032,8 @@ r	men	n
 >bs
 =		men	0	0	1	1	0	12	0	1		17	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -14993,7 +15043,8 @@ r	o
 >key	6
 =		men o	0	0	1	1	0	16	0	1		17	0	-1	0	0	-1	0	0
 c	乨乵	乨乴	乨下	乨乨	乨乭
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	o
 r	men	nü
 r	men	ma
@@ -15002,7 +15053,8 @@ r	men	n
 >key	8
 =		men nv	0	0	1	1	0	16	0	1		17	0	-1	0	0	-1	0	0
 c	乨乴	乨乸	乨乷	乨乶	乩乶
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü
 r	men	ou
 r	men	ou
@@ -15012,7 +15064,8 @@ r	men	ou
 >key	5
 =		men nv j	0	0	1	1	0	16	0	1		17	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乴世	乨乴乑	乨乴丒
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	nü	le
@@ -15022,7 +15075,8 @@ r	men	nü	le
 >key	4
 =		men nv ji	0	0	1	1	0	16	0	1		17	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乴乑	乨乸乓	乨乶乓
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	nü	jian
@@ -15032,7 +15086,8 @@ r	men	ou	jian
 >key	2
 =		men nv jia	0	0	1	1	0	16	0	1		17	0	-1	0	0	-1	0	0
 c	乨乴乌	乨乴乎	乨乴乓	乨乸乌	乨乴乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jia
 r	men	nü	jia
 r	men	nü	jian
@@ -15041,7 +15096,8 @@ r	men	nü	jian
 >key	6
 =		men nv jian	0	0	1	1	0	16	0	1		17	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乸乓	乨乴乑	乨乵交乓	乨乸乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	ou	jian
 r	men	nü	jian
@@ -15051,7 +15107,8 @@ r	men	ou	jian
 >key	4
 =		men ou jiang	0	0	1	1	0	16	0	1		17	0	-1	0	0	-1	0	0
 c	乨乸乕	乨乴乕	乨乷乕	乨乴乓义	乨乸乓义
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang
 r	men	nü	jiang
 r	men	ou	jiang
@@ -15061,7 +15118,8 @@ r	men	ou	jian	hao
 >key	3
 =		men nv jian ge	0	0	1	1	0	17	0	1		17	0	-1	0	0	-1	0	0
 c	乨乴乓丿	乪乶乕丽	乨乸乓丿	乨乴乓之	乨乴乓乀
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian	ge
 r	men	ou	jiang	er
 r	men	ou	jian	ge
@@ -15070,7 +15128,8 @@ r	men	nü	jian	ge
 >key	7
 =		men ou jiang er	0	0	1	1	0	14	0	1		17	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乴乕丼	乨乸乕丸	乨	乵
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	nü	jiang	er
 r	men	ou	jiang	er
@@ -15092,7 +15151,8 @@ r	ge	lüe	lai	ju
 >key	5
 =		l	0	0	1	1	0	28	0	1		19	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -15101,7 +15161,8 @@ r	lai
 >key	8
 =		lv	0	0	1	1	0	7	0	1		20	0	-1	0	0	-1	0	0
 c	习	乗	乙	乡	乢
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe
 r	ju
 r	jue
@@ -15110,7 +15171,8 @@ r	lüe
 >key	3
 =		lve	0	0	1	1	0	8	0	1		21	0	-1	0	0	-1	0	0
 c	习	乙	乡	乗丯	乢
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe
 r	jue
 r	lüe
@@ -15120,7 +15182,8 @@ r	lüe
 >key	2
 =		lve a	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
 c	习一	乙一	乗严	习七	乙七
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	a
 r	jue	a
 r	ju	da
@@ -15129,7 +15192,8 @@ r	jue	a
 >key	6
 =		lve an	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
 c	习下	乙下	习丌	乙丌	习丑
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	an
 r	jue	an
 r	lüe	an
@@ -15139,7 +15203,8 @@ r	lüe	ang
 >key	8
 =		lve a nv	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
 c	习一乴	乙一乴	乗严乶	乙丄乴	习七乶
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	a	nü
 r	jue	a	nü
 r	ju	da	ou
@@ -15149,7 +15214,8 @@ r	lüe	a	ou
 >key	5
 =		lve a nv j	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
 c	习一乴乓	习一乴乖	乙一乴乓	乙一乴乖	乗严乶乓
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	a	nü	jian
 r	lüe	a	nü	jie
 r	jue	a	nü	jian
@@ -15159,7 +15225,8 @@ r	ju	da	ou	jian
 >key	8
 =		lve a nv ju	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
 c	习一乴乗	乙一乴乗	乙丄乴乗	习丄乴乗	乗严乶乗
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	a	nü	ju
 r	jue	a	nü	ju
 r	jue	a	nü	ju
@@ -15169,7 +15236,8 @@ r	ju	da	ou	ju
 >key	3
 =		lve a nv lve	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
 c	习一乴习	乙一乴习	习一乴乙	乗严乶习	乙一乴乙
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	a	nü	lüe
 r	jue	a	nü	lüe
 r	lüe	a	nü	jue
@@ -15183,7 +15251,8 @@ r	jue	a	nü	jue
 >key	9
 =		y	0	0	1	1	0	45	0	1		23	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -15193,7 +15262,8 @@ r	zhong
 >key	4
 =		yi	0	0	1	1	0	28	0	1		24	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zi
 r	xi
@@ -15202,7 +15272,8 @@ r	zhong
 >key	6
 =		zho	0	0	1	1	0	24	0	1		25	0	-1	0	0	-1	0	0
 c	仈	亳乩	仇	丑乵	𠜎乵
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	xi	men
 r	zhong
@@ -15212,7 +15283,8 @@ r	zi	o
 >key	6
 =		zhon	0	0	1	1	0	20	0	1		25	0	-1	0	0	-1	0	0
 c	仈	仇	仆	丗	丑乵乵
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
 r	zhong
@@ -15221,7 +15293,8 @@ r	yi	o	o
 >key	4
 =		zhong	0	0	1	1	0	19	0	1		26	0	-1	0	0	-1	0	0
 c	仈	仇	仆	丗	丁
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
 r	zhong
@@ -15231,7 +15304,8 @@ r	zhong
 >key	9
 =		zhong y	0	0	1	1	0	27	0	1		26	0	-1	0	0	-1	0	0
 c	仈丑	仇东	仇仇	仈东	仈仈
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	yi
 r	zhong	you
 r	zhong	zhong
@@ -15240,7 +15314,8 @@ r	zhong	zhong
 >key	6
 =		zhong wo	0	0	1	1	0	26	0	1		26	0	-1	0	0	-1	0	0
 c	仈亭	仇东	仈东	仈京	仇亭
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	wo
 r	zhong	you
 r	zhong	you
@@ -15250,7 +15325,8 @@ r	zhong	wo
 >key	8
 =		zhong you	0	0	1	1	0	24	0	1		26	0	-1	0	0	-1	0	0
 c	仈东	仇东	仇亽	仇丆	仈亽
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	you
 r	zhong	you
 r	zhong	you
@@ -15263,7 +15339,8 @@ Q	0	0	1	1
 >select	5
 =		zhong you	0	0	1	1	0	24	0	1		26	0	-1	0	0	-1	0	0
 c	仈东	仇东	仇亽	仇丆	仈亽
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	you
 r	zhong	you
 r	zhong	you
@@ -15279,7 +15356,8 @@ r	lüe	zhong	zhong
 >key	9
 =		y	0	0	1	1	0	45	0	1		28	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -15288,7 +15366,8 @@ r	zhong
 >key	4
 =		yi	0	0	1	1	0	28	0	1		29	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zi
 r	xi
@@ -15298,7 +15377,8 @@ r	zhong
 >key	2
 =		xia	0	0	1	1	0	26	0	1		30	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	亹
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang
 r	xian
 r	xi	a
@@ -15307,7 +15387,8 @@ r	xiang
 >bs
 =		yi	0	0	1	1	0	28	0	1		31	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zi
 r	xi
@@ -15316,7 +15397,8 @@ r	zhong
 >key	2
 =		xia	0	0	1	1	0	26	0	1		32	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	亹
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang
 r	xian
 r	xi	a
@@ -15326,7 +15408,8 @@ r	xiang
 >key	6
 =		xian	0	0	1	1	0	26	0	1		33	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	𠜎下
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xian
 r	yi	an
 r	xian
@@ -15336,7 +15419,8 @@ r	zi	an
 >key	4
 =		xiang	0	0	1	1	0	25	0	1		34	0	-1	0	0	-1	0	0
 c	亸	亹	丑丑	仅	丐
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang
 r	xiang
 r	yi	ang
@@ -15346,7 +15430,8 @@ r	zhang
 >syllable	2	3
 =		xiang	0	0	1	1	0	25	0	1		34	0	-1	0	0	-1	0	0
 c	亸	亹	丑丑	仅	丐
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang
 r	xiang
 r	yi	ang
@@ -15355,7 +15440,8 @@ r	zhang
 >key	9
 =		xiang y	0	0	1	1	0	29	0	1		34	0	-1	0	0	-1	0	0
 c	亸丑	丑丏亷	亸仈	亸亸	亹丑
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	yi
 r	yi	ang	xiang
 r	xiang	zhong
@@ -15365,7 +15451,8 @@ r	xiang	yi
 >key	4
 =		xiang yi	0	0	1	1	0	29	0	1		34	0	-1	0	0	-1	0	0
 c	亸丑	亹丑	丐丑	亸𠜎	仅丑
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	yi
 r	xiang	yi
 r	zhang	yi
@@ -15375,7 +15462,8 @@ r	zhang	yi
 >key	2
 =		xiang xia	0	0	1	1	0	29	0	1		34	0	-1	0	0	-1	0	0
 c	亸亸	丑丏亷	亸亳丄	亸亶	亹亸
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	xiang
 r	yi	ang	xiang
 r	xiang	xi	a
@@ -15385,7 +15473,8 @@ r	xiang	xiang
 >key	6
 =		xiang xian	0	0	1	1	0	29	0	1		34	0	-1	0	0	-1	0	0
 c	亸亶	丑丑亶	亹亶	丐亶	仅亶
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	xian
 r	yi	ang	xian
 r	xiang	xian
@@ -15394,7 +15483,8 @@ r	zhang	xian
 >key	4
 =		xiang xiang	0	0	1	1	0	29	0	1		34	0	-1	0	0	-1	0	0
 c	亸亸	丑丏亷	亹亸	丐亸	𠜎丏亷
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	xiang
 r	yi	ang	xiang
 r	xiang	xiang
@@ -15403,7 +15493,8 @@ r	zi	ang	xiang
 >syllable	0	2
 =		xiang xiang	0	0	1	1	0	29	0	1		34	0	-1	0	0	-1	0	0
 c	亸亸	丑丏亷	亹亸	丐亸	𠜎丏亷
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	xiang
 r	yi	ang	xiang
 r	xiang	xiang
@@ -15413,7 +15504,8 @@ r	zi	ang	xiang
 >key	7
 =		xiang xiang s	0	0	1	1	0	29	0	1		34	0	-1	0	0	-1	0	0
 c	亸亸亃	亸亸二	亸亸丅	亸亸于	丑丏亷亃
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	xiang	shang
 r	xiang	xiang	shi
 r	xiang	xiang	shang
@@ -15422,7 +15514,8 @@ r	yi	ang	xiang	shang
 >key	3
 =		xiang zhang re	0	0	1	1	0	29	0	1		34	0	-1	0	0	-1	0	0
 c	亸仃乽	亸亸业	亸亸乿	亸亸三	亹仃乽
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	zhang	ren
 r	xiang	xiang	ren
 r	xiang	xiang	ren
@@ -15432,7 +15525,8 @@ r	xiang	zhang	ren
 >key	6
 =		xiang xiang ren	0	0	1	1	0	29	0	1		34	0	-1	0	0	-1	0	0
 c	亸亸乽	丑丏亷业	丑丏亷乽	亸亸业	丑丏亷乿
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	xiang	ren
 r	yi	ang	xiang	ren
 r	yi	ang	xiang	ren
@@ -15451,7 +15545,8 @@ r	qu
 >key	5
 =		l	0	0	1	1	0	28	0	1		36	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -15460,7 +15555,8 @@ r	lai
 >key	3
 =		le	0	0	0	1	0	4	0	1		37	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	le
 r	le
@@ -15469,7 +15565,8 @@ r	le
 >select	4
 =		le	0	0	0	1	0	4	0	1		37	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	le
 r	le
@@ -15478,7 +15575,8 @@ r	le
 >drop
 =		le	0	0	0	1	0	4	0	1		37	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	le
 r	le
@@ -15487,7 +15585,8 @@ r	le
 >key	9
 =		le y	0	0	1	1	0	9	0	1		37	0	-1	0	0	-1	0	0
 c	世丑	世仈	乞亼	世亸	世亶
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 r	le	yi
 r	le	zhong
 r	le	yi
@@ -15497,7 +15596,8 @@ r	le	xian
 >key	4
 =		le yi	0	0	1	1	0	9	0	1		37	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 r	le	yi
 r	le	yi
 r	le	yi
@@ -15506,7 +15606,8 @@ r	le	xi
 >key	6
 =		le zho	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	世仈	世亳乩	乞亼乵	世仇	世丑乵
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 r	le	zhong
 r	le	xi	men
 r	le	yi	o
@@ -15516,7 +15617,8 @@ r	le	yi	o
 >key	6
 =		le zhon	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	世仈	世仇	世仆	丒仈	丒仇
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 r	le	zhong
 r	le	zhong
 r	le	zhong
@@ -15525,7 +15627,8 @@ r	le	zhong
 >key	4
 =		le zhong	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	世仈	世仇	丒仈	世仆	丒仇
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 r	le	zhong
 r	le	zhong
 r	le	zhong
@@ -15534,7 +15637,8 @@ r	le	zhong
 >syllable	0	-1
 =		le'zhong	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
 c	世仈	世仇	丒仈	世仆	丒仇
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	le	zhong
 r	le	zhong
 r	le	zhong
@@ -15544,7 +15648,8 @@ r	le	zhong
 >key	1
 =		le'zhong'	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
 c	世仈	世仇	丒仈	世仆	丒仇
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	le	zhong
 r	le	zhong
 r	le	zhong
@@ -15553,7 +15658,8 @@ r	le	zhong
 >key	9
 =		le'zhong'y	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
 c	世仈丑	世仈仈	世仈亸	世仈亶	世仇丑
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	le	zhong	yi
 r	le	zhong	zhong
 r	le	zhong	xiang
@@ -15563,7 +15669,8 @@ r	le	zhong	yi
 >key	6
 =		le'zhong'wo	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
 c	世仈亭	世仈京	世仇亭	世仈七	世仇京
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	le	zhong	wo
 r	le	zhong	wo
 r	le	zhong	wo
@@ -15573,7 +15680,8 @@ r	le	zhong	wo
 >key	8
 =		le'zhong'you	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
 c	世仈东	世仇东	世仇亽	世仇丆	丒仇东
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	le	zhong	you
 r	le	zhong	you
 r	le	zhong	you
@@ -15586,7 +15694,8 @@ r	le	zhong	you
 >key	9
 =		y	0	0	1	1	0	45	0	1		40	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -15595,7 +15704,8 @@ r	zhong
 >key	4
 =		yi	0	0	1	1	0	28	0	1		41	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zi
 r	xi
@@ -15604,7 +15714,8 @@ r	zhong
 >key	2
 =		xia	0	0	1	1	0	26	0	1		42	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	亹
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang
 r	xian
 r	xi	a
@@ -15614,7 +15725,8 @@ r	xiang
 >key	6
 =		xian	0	0	1	1	0	26	0	1		43	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	𠜎下
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xian
 r	yi	an
 r	xian
@@ -15624,7 +15736,8 @@ r	zi	an
 >key	4
 =		xiang	0	0	1	1	0	25	0	1		44	0	-1	0	0	-1	0	0
 c	亸	亹	丑丑	仅	丐
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang
 r	xiang
 r	yi	ang
@@ -15633,7 +15746,8 @@ r	zhang
 >key	7
 =		xiang s	0	0	1	1	0	32	0	1		44	0	-1	0	0	-1	0	0
 c	亸于	亸乼	亸亃	亸二	亸丅
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	shi
 r	xiang	qu
 r	xiang	shang
@@ -15643,7 +15757,8 @@ r	xiang	shang
 >key	4
 =		xiang sh	0	0	1	1	0	29	0	1		44	0	-1	0	0	-1	0	0
 c	亸于	亸亃	亸二	亸丅	亹亃
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	shi
 r	xiang	shang
 r	xiang	shi
@@ -15652,7 +15767,8 @@ r	xiang	shang
 >key	2
 =		xiang sha	0	0	1	1	0	29	0	1		44	0	-1	0	0	-1	0	0
 c	亸亃	亸丅	亹亃	丐亃	亹丅
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	shang
 r	xiang	shang
 r	xiang	shang
@@ -15662,7 +15778,8 @@ r	xiang	shang
 >key	6
 =		xiang shan	0	0	1	1	0	29	0	1		44	0	-1	0	0	-1	0	0
 c	亸亃	亸丅	亹亃	丐亃	亹丅
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	shang
 r	xiang	shang
 r	xiang	shang
@@ -15671,7 +15788,8 @@ r	xiang	shang
 >key	4
 =		xiang shang	0	0	1	1	0	29	0	1		44	0	-1	0	0	-1	0	0
 c	亸亃	亸丅	亹亃	丐亃	亹丅
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	shang
 r	xiang	shang
 r	xiang	shang
@@ -15681,7 +15799,8 @@ r	xiang	shang
 >key	1
 =		xiang shang'	0	0	1	1	0	29	0	1		44	0	-1	0	0	-1	0	0
 c	亸亃	亸丅	亹亃	丐亃	亹丅
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	shang
 r	xiang	shang
 r	xiang	shang
@@ -15691,7 +15810,8 @@ r	xiang	shang
 >key	5
 =		xiang shang'j	0	0	1	1	0	29	0	1		44	0	-1	0	0	-1	0	0
 c	亸丅乓	亸亃乓	亸丅世	亸亃世	亹丅乓
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	shang	jian
 r	xiang	shang	jian
 r	xiang	shang	le
@@ -15701,7 +15821,8 @@ r	xiang	shang	jian
 >key	4
 =		xiang shang'ji	0	0	1	1	0	29	0	1		44	0	-1	0	0	-1	0	0
 c	亸丅乓	亸亃乓	亹丅乓	丐丅乓	亹亃乓
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	shang	jian
 r	xiang	shang	jian
 r	xiang	shang	jian
@@ -15711,7 +15832,8 @@ r	xiang	shang	jian
 >key	2
 =		xiang shang'jia	0	0	1	1	0	29	0	1		44	0	-1	0	0	-1	0	0
 c	亸亃乌	亸丅乌	亸亃乎	亹亃乌	丐亃乌
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	xiang	shang	jia
 r	xiang	shang	jia
 r	xiang	shang	jia
@@ -15720,7 +15842,8 @@ r	zhang	shang	jia
 >syllable	1	-1
 =		zhang'shang'jia	0	0	1	1	0	9	0	1		45	0	-1	0	0	-1	0	0
 c	丐亃乌	丐丅乌	丐亃乎	丐丅乎	丐丅乓
-y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s
+y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 r	zhang	shang	jia
 r	zhang	shang	jia
 r	zhang	shang	jia
@@ -15737,7 +15860,8 @@ Q	PIN,BLOCK,DEMOTE
 >key	9
 =		y	0	0	1	1	0	45	0	1		47	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -15746,7 +15870,8 @@ r	zhong
 >key	4
 =		yi	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zi
 r	xi
@@ -15756,7 +15881,8 @@ r	zhong
 >key	6
 =		zho	0	0	1	1	0	24	0	1		49	0	-1	0	0	-1	0	0
 c	仈	亳乩	丑乵	仇	𠜎乵
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	xi	men
 r	yi	o
@@ -15765,7 +15891,8 @@ r	zi	o
 >key	6
 =		zhon	0	0	1	1	0	20	0	1		49	0	-1	0	0	-1	0	0
 c	仈	仇	仆	丗	丑乵乵
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
 r	zhong
@@ -15775,7 +15902,8 @@ r	yi	o	o
 >key	4
 =		zhong	0	0	1	1	0	19	0	1		50	0	-1	0	0	-1	0	0
 c	仈	仇	仆	丗	丁
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
 r	zhong
@@ -15784,7 +15912,8 @@ r	zhong
 >key	9
 =		zhong y	0	0	1	1	0	27	0	1		50	0	-1	0	0	-1	0	0
 c	仈丑	仇东	仇仇	仈东	仈仈
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	yi
 r	zhong	you
 r	zhong	zhong
@@ -15794,7 +15923,8 @@ r	zhong	zhong
 >key	6
 =		zhong wo	0	0	1	1	0	26	0	1		50	0	-1	0	0	-1	0	0
 c	仈亭	仇东	仈东	仈京	仇亭
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	wo
 r	zhong	you
 r	zhong	you
@@ -15803,7 +15933,8 @@ r	zhong	wo
 >key	8
 =		zhong you	0	0	1	1	0	24	0	1		50	0	-1	0	0	-1	0	0
 c	仈东	仇东	仇亽	仇丆	仈亽
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	you
 r	zhong	you
 r	zhong	you
@@ -15813,7 +15944,8 @@ r	zhong	you
 >letter	i	0	0
 =		zhong you i	0	0	1	1	0	26	0	1		50	0	-1	0	0	-1	0	0
 c	仇东i	仈东i	仇亽i	仇丆i	仈亭8i
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	chang	
 r	zhong	chang	
 r	zhong	you	
@@ -15822,7 +15954,8 @@ r	zhong	wo
 >step	-2
 =		zhong you i	0	0	1	1	0	26	0	1		50	0	8	0	0	-1	0	0
 c	仇东i	仈东i	仇亽i	仇丆i	仈亭8i
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	chang	
 r	zhong	chang	
 r	zhong	you	
@@ -15832,7 +15965,8 @@ r	zhong	wo
 >step	min
 =		zhong you i	0	0	1	1	0	26	0	1		50	0	0	0	0	-1	0	0
 c	仇东i	仈东i	仇亽i	仇丆i	仈亭8i
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	chang	
 r	zhong	chang	
 r	zhong	you	
@@ -15842,7 +15976,8 @@ r	zhong	wo
 >key	5
 =		j zhong you i	0	0	1	1	0	35	0	1		51	0	1	0	0	-1	0	0
 c	乓仇亽i	乓仈东i	乓仇东i	世仈东i	世仇东i
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	jian	zhong	you	
 r	jian	zhong	chang	
 r	jian	zhong	chang	
@@ -15851,7 +15986,8 @@ r	ba	zhong	chang
 >key	8
 =		ju zhong you i	0	0	1	1	0	7	0	1		52	0	2	0	0	-1	0	0
 c	乗仈东i	乗仇东i	乗仇亽i	乗仇丆i	乗仈亭8i
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	ju	zhong	chang	
 r	ju	zhong	chang	
 r	ju	zhong	you	
@@ -15860,7 +15996,8 @@ r	ju	zhong	wo
 >step	max
 =		ju zhong you i	0	0	1	1	0	7	0	1		52	0	-1	0	0	-1	0	0
 c	乗仈东i	乗仇东i	乗仇亽i	乗仇丆i	乗仈亭8i
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	ju	zhong	chang	
 r	ju	zhong	chang	
 r	ju	zhong	you	
@@ -15875,7 +16012,8 @@ r	ju	zhong	wo
 >key	9
 =		y	0	0	1	1	0	45	0	1		54	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -15885,7 +16023,8 @@ r	zhong
 >key	4
 =		yi	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zi
 r	xi
@@ -15894,7 +16033,8 @@ r	zhong
 >key	6
 =		zho	0	0	1	1	0	24	0	1		56	0	-1	0	0	-1	0	0
 c	仈	亳乩	仇	丑乵	𠜎乵
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	xi	men
 r	zhong
@@ -15903,7 +16043,8 @@ r	zi	o
 >key	6
 =		zhon	0	0	1	1	0	20	0	1		56	0	-1	0	0	-1	0	0
 c	仈	仇	仆	丗	丑乵乵
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
 r	zhong
@@ -15913,7 +16054,8 @@ r	yi	o	o
 >key	4
 =		zhong	0	0	1	1	0	19	0	1		57	0	-1	0	0	-1	0	0
 c	仈	仇	仆	丗	丁
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
 r	zhong
@@ -15923,7 +16065,8 @@ r	zhong
 >key	9
 =		zhong y	0	0	1	1	0	27	0	1		57	0	-1	0	0	-1	0	0
 c	仈丑	仇东	仇仇	仈东	仈仈
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	yi
 r	zhong	you
 r	zhong	zhong
@@ -15933,7 +16076,8 @@ r	zhong	zhong
 >key	6
 =		zhong wo	0	0	1	1	0	26	0	1		57	0	-1	0	0	-1	0	0
 c	仈亭	仇东	仈东	仈京	仇亭
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	wo
 r	zhong	you
 r	zhong	you
@@ -15943,7 +16087,8 @@ r	zhong	wo
 >bs
 =		zhong y	0	0	1	1	0	27	0	1		57	0	-1	0	0	-1	0	0
 c	仈丑	仇东	仇仇	仈东	仈仈
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	yi
 r	zhong	you
 r	zhong	zhong
@@ -15952,7 +16097,8 @@ r	zhong	zhong
 >key	6
 =		zhong wo	0	0	1	1	0	26	0	1		57	0	-1	0	0	-1	0	0
 c	仈亭	仇东	仈东	仈京	仇亭
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	wo
 r	zhong	you
 r	zhong	you
@@ -15961,7 +16107,8 @@ r	zhong	wo
 >key	8
 =		zhong you	0	0	1	1	0	24	0	1		57	0	-1	0	0	-1	0	0
 c	仈东	仇东	仇亽	仇丆	仈亽
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	you
 r	zhong	you
 r	zhong	you
@@ -15970,7 +16117,8 @@ r	zhong	you
 >ninekey	6	0	-
 =		zhong you	0	0	1	1	0	24	0	1		57	0	-1	0	0	-1	0	0
 c	仈东	仇东	仇亽	仇丆	仈亽
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	you
 r	zhong	you
 r	zhong	you
@@ -15986,7 +16134,8 @@ r	lüe	zhong	zhong
 >key	6
 =		o	0	0	1	1	0	25	0	1		59	0	-1	0	0	-1	0	0
 c	乵	乴	下	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	nü
 r	ma
@@ -15995,7 +16144,8 @@ r	n
 >key	4
 =		n g	0	0	1	1	0	15	0	1		60	0	-1	0	0	-1	0	0
 c	买乃	乵义	乵乂	乵之	乵乇
-y	ni	mi	o	m	n
+y	ni	mi	o	m	n	M	N	O
+ys	ni	mi	o	m	n	字母 M	字母 N	字母 O
 r	n	guo
 r	o	hao
 r	o	ge
@@ -16005,7 +16155,8 @@ r	o	hao
 >key	1
 =		n g'	0	0	1	1	0	15	0	1		60	0	-1	0	0	-1	0	0
 c	买乃	乵义	乵乂	乵之	乵乇
-y	ni	mi	o	m	n
+y	ni	mi	o	m	n	M	N	O
+ys	ni	mi	o	m	n	字母 M	字母 N	字母 O
 r	n	guo
 r	o	hao
 r	o	ge
@@ -16015,7 +16166,8 @@ r	o	hao
 >key	5
 =		ni'l	0	0	1	1	0	16	0	1		60	0	-1	0	0	-1	0	0
 c	乲九	乲乛	乵之乘	乲乓	乲世
-y	ni	mi	o	m	n
+y	ni	mi	o	m	n	M	N	O
+ys	ni	mi	o	m	n	字母 M	字母 N	字母 O
 r	ni	lai
 r	ni	lai
 r	o	he	jue
@@ -16025,7 +16177,8 @@ r	ni	le
 >key	8
 =		ni'ju	0	0	1	1	0	16	0	1		60	0	-1	0	0	-1	0	0
 c	乲乗	乵之乘	乵乄乗	买乃乗	乵义乗
-y	ni	mi	o	m	n
+y	ni	mi	o	m	n	M	N	O
+ys	ni	mi	o	m	n	字母 M	字母 N	字母 O
 r	ni	ju
 r	o	he	jue
 r	o	guo	ju
@@ -16034,7 +16187,8 @@ r	o	hao	ju
 >key	3
 =		o h'jue	0	0	1	1	0	16	0	1		61	0	-1	0	0	-1	0	0
 c	乵之乘	乲习	乲乙	乵之习	买乃习
-y	o	ni	mi	m	n
+y	o	ni	mi	m	n	M	N	O
+ys	o	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue
 r	ni	lüe
 r	ni	jue
@@ -16043,7 +16197,8 @@ r	n	guo	lüe
 >key	2
 =		o h'jue a	0	0	1	1	0	16	0	1		61	0	-1	0	0	-1	0	0
 c	乵之乘一	乵之乘七	乵之乘丑	乵之乘丅	乵之乘丄
-y	o	ni	mi	m	n
+y	o	ni	mi	m	n	M	N	O
+ys	o	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	a
 r	o	he	jue	a
 r	o	he	jue	ang
@@ -16058,7 +16213,8 @@ r	o	he	jue	a
 >key	7
 =		s	0	0	1	1	0	50	0	1		63	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	些
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 r	shi
 r	shang
 r	shi
@@ -16068,7 +16224,8 @@ r	shi
 >key	4
 =		sh	0	0	1	1	0	41	0	1		64	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	些
-y	pi	qi	ri	si	p	q	r	s
+y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 r	shi
 r	shang
 r	shi
@@ -16078,7 +16235,8 @@ r	shi
 >key	4
 =		shi	0	0	1	1	0	26	0	1		65	0	-1	0	0	-1	0	0
 c	于	二	些	亏	井
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 r	shi
 r	shi
 r	shi
@@ -16090,7 +16248,8 @@ Q	-
 >step	-2
 =		shi	0	0	1	1	0	26	0	1		65	0	1	0	0	-1	0	0
 c	于	二	些	亏	井
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 r	shi
 r	shi
 r	shi
@@ -16099,7 +16258,8 @@ r	shi
 >cursor	2
 =		shi	0	0	1	1	0	26	0	1		65	0	2	0	0	-1	0	0
 c	于	二	些	亏	井
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 r	shi
 r	shi
 r	shi
@@ -16109,7 +16269,8 @@ r	shi
 >key	2
 =		7424	0	0	0	1	0	5	0	1		66	0	3	0	0	-1	0	0
 c	7424	74丅	742义	742乂	74丈
-y	shai	qia	sha	pi	qi	ri	si	p	q	r	s
+y	shai	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shai	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 r
 r			ai
 r				hao
@@ -16119,7 +16280,8 @@ r			ai
 >key	4
 =		7424 h	0	0	0	1	0	5	0	1		66	0	4	0	0	-1	0	0
 c	7424义	7424乂	7424之	7424乇	7424丿
-y	shai	qia	sha	pi	qi	ri	si	p	q	r	s
+y	shai	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shai	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 r					hao
 r					ge
 r					he
@@ -16128,7 +16290,8 @@ r					ge
 >step	max
 =		7424 h	0	0	0	1	0	5	0	1		66	0	-1	0	0	-1	0	0
 c	7424义	7424乂	7424之	7424乇	7424丿
-y	shai	qia	sha	pi	qi	ri	si	p	q	r	s
+y	shai	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shai	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 r					hao
 r					ge
 r					he
@@ -16146,7 +16309,8 @@ r	zai
 >key	6
 =		o	0	0	1	1	0	25	0	1		68	0	-1	0	0	-1	0	0
 c	乵	乴	下	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	nü
 r	ma
@@ -16156,7 +16320,8 @@ r	n
 >key	4
 =		n g	0	0	1	1	0	15	0	1		69	0	-1	0	0	-1	0	0
 c	买乃	乵义	乵乂	乵之	乵乇
-y	ni	mi	o	m	n
+y	ni	mi	o	m	n	M	N	O
+ys	ni	mi	o	m	n	字母 M	字母 N	字母 O
 r	n	guo
 r	o	hao
 r	o	ge
@@ -16166,7 +16331,8 @@ r	o	hao
 >key	3
 =		o he	0	0	1	1	0	14	0	1		70	0	-1	0	0	-1	0	0
 c	乵之	乵丿	乵乀	乵举	乲丯
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he
 r	o	ge
 r	o	ge
@@ -16175,7 +16341,8 @@ r	ni	de
 >key	5
 =		o he j	0	0	1	1	0	14	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘	乵之乓	乵之世	乵之乑	乵之丒
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue
 r	o	he	jian
 r	o	he	le
@@ -16185,7 +16352,8 @@ r	o	he	le
 >key	8
 =		o he ju	0	0	1	1	0	14	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘	乵之乗	乵丿乗	乵乀乗	乭之乘
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue
 r	o	he	ju
 r	o	ge	ju
@@ -16195,7 +16363,8 @@ r	n	he	jue
 >key	3
 =		o he jue	0	0	1	1	0	14	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘	乵之习	乵之乙	乭之乘	买之乘
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue
 r	o	he	lüe
 r	o	he	jue
@@ -16205,7 +16374,8 @@ r	n	he	jue
 >key	1
 =		o he jue'	0	0	1	1	0	14	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘	乵之习	乵之乙	乭之乘	买之乘
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue
 r	o	he	lüe
 r	o	he	jue
@@ -16215,7 +16385,8 @@ r	n	he	jue
 >key	9
 =		o he jue'y	0	0	1	1	0	15	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘丑	乵之习亵	乵之乘仈	乵之乘亸	乵之乘亶
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	yi
 r	o	he	lüe	xian
 r	o	he	jue	zhong
@@ -16225,7 +16396,8 @@ r	o	he	jue	xian
 >key	4
 =		o he jue'yi	0	0	1	1	0	15	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘丑	乵之习亵	乵之乘且	乵之习丑	乵之乘𠜎
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	yi
 r	o	he	lüe	xian
 r	o	he	jue	xi
@@ -16234,7 +16406,8 @@ r	o	he	jue	zi
 >key	2
 =		o he jue'xia	0	0	1	1	0	15	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘亸	乵之习亵	乵之乘亶	乵之乘亳丄	乵之乘丑一
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	xiang
 r	o	he	lüe	xian
 r	o	he	jue	xian
@@ -16243,7 +16416,8 @@ r	o	he	jue	yi	a
 >key	6
 =		o he jue'xian	0	0	1	1	0	15	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘亶	乵之习亵	乵之习亶	乵之乘丑下	乵之乘亵
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	xian
 r	o	he	lüe	xian
 r	o	he	lüe	xian
@@ -16258,7 +16432,8 @@ Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	6435839426		0	0
 >pin	0
 =		o he jue'xian	0	0	1	1	0	15	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘亶	乵之习亵	乵之习亶	乵之乘丑下	乵之乘亵
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	xian
 r	o	he	lüe	xian
 r	o	he	lüe	xian
@@ -16267,7 +16442,8 @@ r	o	he	jue	xian
 ?reread
 =		o he jue'xian	0	0	1	1	0	15	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘亶	乵之习亵	乵之习亶	乵之乘丑下	乵之乘亵
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	xian
 r	o	he	lüe	xian
 r	o	he	lüe	xian
@@ -16276,7 +16452,8 @@ r	o	he	jue	xian
 >unpin	0
 =		o he jue'xian	0	0	1	1	0	15	0	1		70	0	-1	0	0	-1	0	0
 c	乵之乘亶	乵之习亵	乵之习亶	乵之乘丑下	乵之乘亵
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	xian
 r	o	he	lüe	xian
 r	o	he	lüe	xian
@@ -16309,7 +16486,8 @@ r	jia	ren	chu	ai
 >key	5
 =		l	0	0	1	1	0	28	0	1		72	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -16318,7 +16496,8 @@ r	lai
 >key	3
 =		le	0	0	0	1	0	4	0	1		73	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	le
 r	le
@@ -16326,7 +16505,8 @@ r	le
 >syllable	1	3
 =		le	0	0	0	1	0	4	0	1		73	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	le
 r	le
@@ -16344,7 +16524,8 @@ r	ma
 >key	9
 =		y	0	0	1	1	0	45	0	1		75	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -16354,7 +16535,8 @@ r	zhong
 >key	4
 =		yi	0	0	1	1	0	28	0	1		76	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zi
 r	xi
@@ -16363,7 +16545,8 @@ r	zhong
 >key	6
 =		zho	0	0	1	1	0	23	0	1		77	0	-1	0	0	-1	0	0
 c	仈	亳乩	仇	丑乵	仆
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	xi	men
 r	zhong
@@ -16373,7 +16556,8 @@ r	zhong
 >key	6
 =		zhon	0	0	1	1	0	20	0	1		77	0	-1	0	0	-1	0	0
 c	仈	仇	仆	丗	丑乵乵
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
 r	zhong
@@ -16383,7 +16567,8 @@ r	yi	o	o
 >key	4
 =		zhong	0	0	1	1	0	19	0	1		78	0	-1	0	0	-1	0	0
 c	仈	仇	仆	丗	丁
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
 r	zhong
@@ -16392,7 +16577,8 @@ r	zhong
 >key	9
 =		zhong y	0	0	1	1	0	27	0	1		78	0	-1	0	0	-1	0	0
 c	仈丑	仇东	仇仇	仈东	仈仈
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	yi
 r	zhong	you
 r	zhong	zhong
@@ -16402,7 +16588,8 @@ r	zhong	zhong
 >key	6
 =		zhong wo	0	0	1	1	0	26	0	1		78	0	-1	0	0	-1	0	0
 c	仈亭	仇东	仈东	仈京	仇亭
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	wo
 r	zhong	you
 r	zhong	you
@@ -16412,7 +16599,8 @@ r	zhong	wo
 >key	8
 =		zhong you	0	0	1	1	0	24	0	1		78	0	-1	0	0	-1	0	0
 c	仈东	仇东	仇亽	仇丆	仈亽
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	you
 r	zhong	you
 r	zhong	you
@@ -16429,7 +16617,8 @@ Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94664968		0	0
 >forget	2
 =		zhong you	0	0	1	1	0	24	0	1		78	0	-1	0	0	-1	0	0
 c	仈东	仇东	仇丆	仈亽	仇亽
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	you
 r	zhong	you
 r	zhong	you
@@ -16439,7 +16628,8 @@ r	zhong	you
 ?reread
 =		zhong you	0	0	1	1	0	24	0	1		78	0	-1	0	0	-1	0	0
 c	仈东	仇东	仇丆	仈亽	仇亽
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong	you
 r	zhong	you
 r	zhong	you
@@ -16463,7 +16653,8 @@ r	lüe	zhong	zhong
 >key	9
 =		y	0	0	1	1	0	45	0	1		80	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -16472,7 +16663,8 @@ r	zhong
 >key	6
 =		wo	0	0	1	1	0	13	0	1		81	0	-1	0	0	-1	0	0
 c	丈	三	亭	京	七
-y	wo	yo	w	x	y	z
+y	wo	yo	w	x	y	z	W	X	Y	Z
+ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
@@ -16482,7 +16674,8 @@ r	wo
 >key	8
 =		you	0	0	1	1	0	13	0	1		82	0	-1	0	0	-1	0	0
 c	亽	东	丆	亭亦	亭交
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you
 r	you
 r	you
@@ -16492,7 +16685,8 @@ r	wo	ta
 >key	7
 =		you s	0	0	1	1	0	16	0	1		82	0	-1	0	0	-1	0	0
 c	亽于	亽亃	亽二	亽丅	东亃
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	shi
 r	you	shang
 r	you	shi
@@ -16502,7 +16696,8 @@ r	you	shang
 >key	8
 =		you qu	0	0	1	1	0	16	0	1		82	0	-1	0	0	-1	0	0
 c	东乼	亽乼	丆乼	亭亦乼	京亦乼
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu
 r	you	qu
 r	you	qu
@@ -16512,7 +16707,8 @@ r	wo	ta	qu
 >key	5
 =		you qu l	0	0	1	1	0	17	0	1		82	0	-1	0	0	-1	0	0
 c	亽乼乚	东乼乙	东乼乚	亽乼乓	丆乼乚
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	lai
 r	you	qu	jue
 r	you	qu	lai
@@ -16522,7 +16718,8 @@ r	you	qu	lai
 >bs
 =		you qu	0	0	1	1	0	16	0	1		82	0	-1	0	0	-1	0	0
 c	东乼	亽乼	丆乼	亭亦乼	京亦乼
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu
 r	you	qu
 r	you	qu
@@ -16531,7 +16728,8 @@ r	wo	ta	qu
 >key	5
 =		you qu l	0	0	1	1	0	17	0	1		82	0	-1	0	0	-1	0	0
 c	亽乼乚	东乼乙	东乼乚	亽乼乓	丆乼乚
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	lai
 r	you	qu	jue
 r	you	qu	lai
@@ -16541,7 +16739,8 @@ r	you	qu	lai
 >key	8
 =		you qu ju	0	0	1	1	0	16	0	1		82	0	-1	0	0	-1	0	0
 c	亽乼乗	东乼乙	东乼乗	亽乼习	东乼习
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	ju
 r	you	qu	jue
 r	you	qu	ju
@@ -16550,7 +16749,8 @@ r	you	qu	lüe
 >key	3
 =		you qu jue	0	0	1	1	0	16	0	1		82	0	-1	0	0	-1	0	0
 c	亽乼乙	东乼乙	亽乼习	丆乼乙	东乼习
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	jue
 r	you	qu	jue
 r	you	qu	lüe
@@ -16581,7 +16781,8 @@ Q	000000460100000000000000be01c1313b0000000400004fdb000001030004707265640006e4b9
 >key	2
 =		b	0	0	1	1	0	35	0	1		84	0	-1	0	0	-1	0	0
 c	世	一	七	丑	丅
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
 r	a
@@ -16590,7 +16791,8 @@ r	ai
 >key	6
 =		an	0	0	1	1	0	17	0	1		85	0	-1	0	0	-1	0	0
 c	下	丌	一乵	丑	三
-y	an	ao	bo	a	b	c
+y	an	ao	bo	a	b	c	A	B	C
+ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 r	an
 r	an
 r	a	o
@@ -16599,7 +16801,8 @@ r	an
 >step	-1
 =		an	0	0	1	1	0	17	0	1		85	0	1	0	0	-1	0	0
 c	下	丌	一乵	丑	三
-y	an	ao	bo	a	b	c
+y	an	ao	bo	a	b	c	A	B	C
+ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 r	an
 r	an
 r	a	o
@@ -16609,7 +16812,8 @@ r	an
 >cursor	1
 =		an	0	0	1	1	0	17	0	1		85	0	1	0	0	-1	0	0
 c	下	丌	一乵	丑	三
-y	an	ao	bo	a	b	c
+y	an	ao	bo	a	b	c	A	B	C
+ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 r	an
 r	an
 r	a	o
@@ -16618,7 +16822,8 @@ r	an
 >key	9
 =		a wo	0	0	1	1	0	18	0	1		86	0	3	0	0	-1	0	0
 c	一亭	一京	一七	世亭	七京
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 r	a	wo
 r	a	wo
 r	a	wo
@@ -16628,7 +16833,8 @@ r	a	wo
 >key	4
 =		a zho	0	0	1	1	0	21	0	1		86	0	4	0	0	-1	0	0
 c	一仈	一亳乩	一仇	一丑乵	丗亰乵
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 r	a	zhong
 r	a	xi	men
 r	a	zhong
@@ -16637,7 +16843,8 @@ r	bu	xi	o
 >step	max
 =		a zho	0	0	1	1	0	21	0	1		86	0	-1	0	0	-1	0	0
 c	一仈	一亳乩	一仇	一丑乵	丗亰乵
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 r	a	zhong
 r	a	xi	men
 r	a	zhong
@@ -16653,7 +16860,8 @@ r	chang
 >key	5
 =		l	0	0	1	1	0	28	0	1		88	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -16663,7 +16871,8 @@ r	lai
 >key	3
 =		le	0	0	0	1	0	4	0	1		89	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	le
 r	le
@@ -16685,7 +16894,8 @@ r	ng	an
 >key	5
 =		l	0	0	1	1	0	28	0	1		91	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -16694,7 +16904,8 @@ r	lai
 >key	4
 =		ji	0	0	1	1	0	12	0	1		92	0	-1	0	0	-1	0	0
 c	乓	乑	乎	乌	乖
-y	ji	li	j	k	l
+y	ji	li	j	k	l	J	K	L
+ys	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jia
@@ -16704,7 +16915,8 @@ r	jie
 >key	2
 =		jia	0	0	1	1	0	11	0	1		93	0	-1	0	0	-1	0	0
 c	乎	乌	乓	乑	乍
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia
 r	jia
 r	jian
@@ -16713,7 +16925,8 @@ r	jia
 >key	3
 =		jia d	0	0	1	1	0	10	0	1		93	0	-1	0	0	-1	0	0
 c	乌丯	乌丰	乌丬	乌丶	乌並
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	de
 r	jia	de
 r	jia	de
@@ -16722,7 +16935,8 @@ r	jia	de
 >key	2
 =		jia da	0	0	1	1	0	10	0	1		93	0	-1	0	0	-1	0	0
 c	乌严	乎严	乌两	乎两	乍严
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da
 r	jia	da
 r	jia	da
@@ -16731,7 +16945,8 @@ r	jia	da
 >key	6
 =		jia da o	0	0	1	1	0	11	0	1		93	0	-1	0	0	-1	0	0
 c	乌严乵	乌严乶	乎严乵	乌严乴	乌严下
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da	o
 r	jia	da	ou
 r	jia	da	o
@@ -16741,7 +16956,8 @@ r	jia	da	ma
 >key	8
 =		jia da ou	0	0	1	1	0	10	0	1		93	0	-1	0	0	-1	0	0
 c	乌严乶	乌严乸	乎严乶	乌严乴	乎严乸
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da	ou
 r	jia	da	ou
 r	jia	da	ou
@@ -16750,7 +16966,8 @@ r	jia	da	ou
 >syllable	0	-1
 =		jia'da ou	0	0	1	1	0	10	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶	乌严乸	乎严乶	乌严乴	乎严乸
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou
 r	jia	da	ou
 r	jia	da	ou
@@ -16760,7 +16977,8 @@ r	jia	da	ou
 >pick	10
 =		jia'da ou	0	0	1	1	0	10	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶	乌严乸	乎严乶	乌严乴	乎严乸
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou
 r	jia	da	ou
 r	jia	da	ou
@@ -16770,7 +16988,8 @@ r	jia	da	ou
 ?typeall	94
 =		jia'da ou yi	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶丑	乌严乶𠜎	乌严乶亰	乌严乶人	乌严乶亳
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou	yi
 r	jia	da	ou	zi
 r	jia	da	ou	xi
@@ -16780,7 +16999,8 @@ r	jia	da	ou	xi
 >key	9
 =		jia'da ou yi y	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶丑丑	乌严乶丑仈	乌严乶丑亸	乌严乶丑亶	乌严乶丑仇
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou	yi	yi
 r	jia	da	ou	yi	zhong
 r	jia	da	ou	yi	xiang
@@ -16790,7 +17010,8 @@ r	jia	da	ou	yi	zhong
 >key	4
 =		jia'da ou yi yi	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶丑丑	乌严乶仈丑	乌严乶丑𠜎	乌严乶𠜎丑	乌严乶仇丑
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou	yi	yi
 r	jia	da	ou	zhong	yi
 r	jia	da	ou	yi	zi
@@ -16800,7 +17021,8 @@ r	jia	da	ou	zhong	yi
 >key	6
 =		jia'da ou yi zho	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶丑仈	乌严乶丑亳乩	乌严乶丑仇	乌严乶丑丑乵	乌严乶仈亳乩
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou	yi	zhong
 r	jia	da	ou	yi	xi	men
 r	jia	da	ou	yi	zhong
@@ -16809,7 +17031,8 @@ r	jia	da	ou	zhong	xi	men
 >key	6
 =		jia'da ou yi zhon	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶丑仈	乌严乶丑仇	乌严乶仈仈	乌严乶仈仇	乌严乶𠜎仈
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou	yi	zhong
 r	jia	da	ou	yi	zhong
 r	jia	da	ou	zhong	zhong
@@ -16819,7 +17042,8 @@ r	jia	da	ou	zi	zhong
 >key	4
 =		jia'da ou yi zhong	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶丑仈	乌严乶仈仈	乌严乶丑仇	乌严乶𠜎仇	乌严乶仇仇
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou	yi	zhong
 r	jia	da	ou	zhong	zhong
 r	jia	da	ou	yi	zhong
@@ -16829,7 +17053,8 @@ r	jia	da	ou	zhong	zhong
 >key	1
 =		jia'da ou yi zhong'	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶丑仈	乌严乶仈仈	乌严乶丑仇	乌严乶𠜎仇	乌严乶仇仇
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou	yi	zhong
 r	jia	da	ou	zhong	zhong
 r	jia	da	ou	yi	zhong
@@ -16838,7 +17063,8 @@ r	jia	da	ou	zhong	zhong
 >key	9
 =		jia'da ou yi zhong'y	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶丑仈丑	乌严乶仈仈丑	乌严乶丑仈仈	乌严乶丑仈亸	乌严乶丑仈亶
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou	yi	zhong	yi
 r	jia	da	ou	zhong	zhong	yi
 r	jia	da	ou	yi	zhong	zhong
@@ -16848,7 +17074,8 @@ r	jia	da	ou	yi	zhong	xian
 >key	6
 =		jia'da ou yi zhong'wo	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶丑仈亭	乌严乶仈仈亭	乌严乶丑仈京	乌严乶仈仈京	乌严乶丑仇亭
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou	yi	zhong	wo
 r	jia	da	ou	zhong	zhong	wo
 r	jia	da	ou	yi	zhong	wo
@@ -16858,7 +17085,8 @@ r	jia	da	ou	yi	zhong	wo
 >key	8
 =		jia'da ou yi zhong'you	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乌严乶丑仈东	乌严乶丑仇东	乌严乶仈仈东	乌严乶𠜎仇东	乌严乶仇仇东
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou	yi	zhong	you
 r	jia	da	ou	yi	zhong	you
 r	jia	da	ou	zhong	zhong	you
@@ -16880,7 +17108,8 @@ r	lüe	zhong	zhong
 >key	5
 =		l	0	0	1	1	0	28	0	1		96	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -16890,7 +17119,8 @@ r	lai
 >key	4
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	乓	乑	乎	乌	乖
-y	ji	li	j	k	l
+y	ji	li	j	k	l	J	K	L
+ys	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jia
@@ -16900,7 +17130,8 @@ r	jie
 >key	2
 =		jia	0	0	1	1	0	11	0	1		1	0	-1	0	0	-1	0	0
 c	乎	乌	乓	乑	乍
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia
 r	jia
 r	jian
@@ -16909,7 +17140,8 @@ r	jia
 >key	1
 =		jia'	0	0	1	1	0	11	0	1		1	0	-1	0	0	-1	0	0
 c	乎	乌	乓	乑	乍
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia
 r	jia
 r	jian
@@ -16919,7 +17151,8 @@ r	jia
 >key	3
 =		jia'd	0	0	1	1	0	17	0	1		1	0	-1	0	0	-1	0	0
 c	乎丯	乌丯	乓丯	乎丰	乌丰
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	de
 r	jia	de
 r	jian	de
@@ -16928,7 +17161,8 @@ r	jia	de
 >key	2
 =		jia'da	0	0	1	1	0	16	0	1		1	0	-1	0	0	-1	0	0
 c	乎严	乌严	乎两	乓严	乑严
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da
 r	jia	da
 r	jia	da
@@ -16937,7 +17171,8 @@ r	jian	da
 >syllable	0	-1
 =		jia'da	0	0	1	1	0	10	0	1		2	0	-1	0	0	-1	0	0
 c	乎严	乌严	乎两	乌两	乍严
-y	da	fa	e	d	f
+y	da	fa	e	d	f	D	E	F
+ys	da	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da
 r	jia	da
 r	jia	da
@@ -16947,7 +17182,8 @@ r	jia	da
 >key	6
 =		jia'da o	0	0	1	1	0	11	0	1		3	0	-1	0	0	-1	0	0
 c	乎严乵	乌严乶	乌严乵	乎两乵	乎严乴
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	o
 r	jia	da	ou
 r	jia	da	o
@@ -16957,7 +17193,8 @@ r	jia	da	nü
 >key	8
 =		jia'da ou	0	0	1	1	0	10	0	1		3	0	-1	0	0	-1	0	0
 c	乎严乶	乌严乶	乎严乸	乎严乴	乌严乸
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou
 r	jia	da	ou
 r	jia	da	ou
@@ -16970,7 +17207,8 @@ Q	1
 >letter	q	0	0
 =		jia'da ou q	0	0	1	1	0	11	0	1		3	0	-1	0	0	-1	0	0
 c	乌严乶乼	乎严乶乼	乎严乴乼	乎严乸乼	乌严乴乼
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou	qu
 r	jia	da	ou	qu
 r	jia	da	nü	qu
@@ -16980,7 +17218,8 @@ r	jia	da	nü	qu
 >bs
 =		jia'da ou	0	0	1	1	0	10	0	1		3	0	-1	0	0	-1	0	0
 c	乎严乶	乌严乶	乎严乸	乎严乴	乌严乸
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	ou
 r	jia	da	ou
 r	jia	da	ou
@@ -16989,7 +17228,8 @@ r	jia	da	ou
 >bs
 =		jia'da o	0	0	1	1	0	11	0	1		3	0	-1	0	0	-1	0	0
 c	乎严乵	乌严乶	乌严乵	乎两乵	乎严乴
-y	da	dan	dao	fan	fa	e	d	f
+y	da	dan	dao	fan	fa	e	d	f	D	E	F
+ys	da	dan	dao	fan	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da	o
 r	jia	da	ou
 r	jia	da	o
@@ -16999,7 +17239,8 @@ r	jia	da	nü
 >bs
 =		jia'da	0	0	1	1	0	10	0	1		4	0	-1	0	0	-1	0	0
 c	乎严	乌严	乎两	乌两	乍严
-y	da	fa	e	d	f
+y	da	fa	e	d	f	D	E	F
+ys	da	fa	e	d	f	字母 D	字母 E	字母 F
 r	jia	da
 r	jia	da
 r	jia	da
@@ -17008,7 +17249,8 @@ r	jia	da
 >bs
 =		jia'da	0	0	1	1	0	16	0	1		5	0	-1	0	0	-1	0	0
 c	乎严	乌严	乎两	乓严	乑严
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da
 r	jia	da
 r	jia	da
@@ -17017,7 +17259,8 @@ r	jian	da
 >bs
 =		jia'd	0	0	1	1	0	17	0	1		5	0	-1	0	0	-1	0	0
 c	乎丯	乌丯	乓丯	乎丰	乌丰
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	de
 r	jia	de
 r	jian	de
@@ -17027,7 +17270,8 @@ r	jia	de
 >bs
 =		jia'	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
 c	乎	乌	乓	乑	乍
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia
 r	jia
 r	jian
@@ -17036,7 +17280,8 @@ r	jia
 >bs
 =		jia	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
 c	乎	乌	乓	乑	乍
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia
 r	jia
 r	jian
@@ -17046,7 +17291,8 @@ r	jia
 >bs
 =		ji	0	0	1	1	0	12	0	1		6	0	-1	0	0	-1	0	0
 c	乓	乑	乎	乌	乖
-y	ji	li	j	k	l
+y	ji	li	j	k	l	J	K	L
+ys	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jia
@@ -17056,7 +17302,8 @@ r	jie
 >bs
 =		l	0	0	1	1	0	28	0	1		7	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -17073,7 +17320,8 @@ r	lai
 ?typeall	583
 =		lve	0	0	1	1	0	7	0	1		11	0	-1	0	0	-1	0	0
 c	习	乙	乡	乢	不
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe
 r	jue
 r	lüe
@@ -17082,7 +17330,8 @@ r	lüe
 >key	6
 =		jue o	0	0	1	1	0	12	0	1		12	0	-1	0	0	-1	0	0
 c	乙乵	习乵	乘乵	乡乲	乡乵
-y	jue	lve	ju	ku	lu	lv	j	k	l
+y	jue	lve	ju	ku	lu	lv	j	k	l	J	K	L
+ys	jue	lve	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	jue	o
 r	lüe	o
 r	jue	o
@@ -17091,7 +17340,8 @@ r	lüe	o
 >key	3
 =		lve me	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
 c	习乨	乙乨	乙乵丯	乡乨	习乵丯
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	men
 r	jue	men
 r	jue	o	de
@@ -17101,7 +17351,8 @@ r	lüe	o	de
 >key	6
 =		lve men	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
 c	习乨	乙乨	乡乨	习乩	乙乩
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	men
 r	jue	men
 r	lüe	men
@@ -17110,7 +17361,8 @@ r	jue	men
 >key	6
 =		lve men o	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
 c	习乨乵	乙乨乵	乡乨乵	习乨乴	习乨下
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	men	o
 r	jue	men	o
 r	lüe	men	o
@@ -17120,7 +17372,8 @@ r	lüe	men	ma
 >key	8
 =		lve men nv	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
 c	习乨乴	习乨乸	乙乨乴	乙乨乸	乡乨乴
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	men	nü
 r	lüe	men	ou
 r	jue	men	nü
@@ -17130,7 +17383,8 @@ r	lüe	men	nü
 >key	1
 =		lve men nv'	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
 c	习乨乴	习乨乸	乙乨乴	乙乨乸	乡乨乴
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	men	nü
 r	lüe	men	ou
 r	jue	men	nü
@@ -17139,7 +17393,8 @@ r	lüe	men	nü
 >key	5
 =		lve men nv'j	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
 c	习乨乴乓	习乨乴乖	习乨乴世	习乨乴乑	乙乨乴乓
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	men	nü	jian
 r	lüe	men	nü	jie
 r	lüe	men	nü	le
@@ -17148,7 +17403,8 @@ r	jue	men	nü	jian
 >key	4
 =		lve men nv'ji	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
 c	习乨乴乓	习乨乴乖	习乨乴乑	乙乨乴乓	乙乨乴乖
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	men	nü	jian
 r	lüe	men	nü	jie
 r	lüe	men	nü	jian
@@ -17157,7 +17413,8 @@ r	jue	men	nü	jie
 >key	2
 =		lve men nv'jia	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
 c	习乨乴乌	习乨乴乎	习乨乴乓	乙乨乴乌	乙乨乴乎
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	men	nü	jia
 r	lüe	men	nü	jia
 r	lüe	men	nü	jian
@@ -17166,7 +17423,8 @@ r	jue	men	nü	jia
 >key	6
 =		lve men nv'jian	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
 c	习乨乴乓	习乨乸乓	习乨乴乑	乙乨乴乓	乙乨乸乓
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	men	nü	jian
 r	lüe	men	ou	jian
 r	lüe	men	nü	jian
@@ -17175,7 +17433,8 @@ r	jue	men	ou	jian
 >key	4
 =		lve men ou'jiang	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
 c	习乨乸乕	乙乨乸乕	习乨乴乕	乡乨乸乕	乙乨乴乕
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	lüe	men	ou	jiang
 r	jue	men	ou	jiang
 r	lüe	men	nü	jiang
@@ -17185,7 +17444,8 @@ r	jue	men	nü	jiang
 >syllable	1	-1
 =		jue'men ou'jiang	0	0	1	1	0	8	0	1		14	0	-1	0	0	-1	0	0
 c	乙乨乸乕	乙乨乴乕	乙乨乷乕	乙乨乴乓义	乙乨乸乓义
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	jue	men	ou	jiang
 r	jue	men	nü	jiang
 r	jue	men	ou	jiang
@@ -17195,7 +17455,8 @@ r	jue	men	ou	jian	hao
 >key	3
 =		jue'men nv'jian ge	0	0	1	1	0	8	0	1		14	0	-1	0	0	-1	0	0
 c	乙乨乴乓丿	乙乨乸乓丿	乙乩乶乓丿	乙乨乴乓之	乙乨乴乓乀
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	jue	men	nü	jian	ge
 r	jue	men	ou	jian	ge
 r	jue	men	ou	jian	ge
@@ -17205,7 +17466,8 @@ r	jue	men	nü	jian	ge
 >key	7
 =		jue'men ou'jiang er	0	0	1	1	0	8	0	1		14	0	-1	0	0	-1	0	0
 c	乙乪乶乕丽	乘乪乶乕丽	乙乨乸乕丼	乙乨乴乕丼	乙乨乸乕丽
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	jue	men	ou	jiang	er
 r	jue	men	ou	jiang	er
 r	jue	men	ou	jiang	er
@@ -17214,7 +17476,8 @@ r	jue	men	ou	jiang	er
 >pin	2
 =		jue'men ou'jiang er	0	0	1	1	0	8	0	1		14	0	-1	0	0	-1	0	0
 c	乙乨乸乕丼	乙乪乶乕丽	乘乪乶乕丽	乙乨乴乕丼	乙乨乸乕丽
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	jue	men	ou	jiang	er
 r	jue	men	ou	jiang	er
 r	jue	men	ou	jiang	er
@@ -17230,7 +17493,8 @@ r	men
 >key	6
 =		o	0	0	1	1	0	25	0	1		16	0	-1	0	0	-1	0	0
 c	乵	乴	下	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	nü
 r	ma
@@ -17240,7 +17504,8 @@ r	n
 >key	3
 =		me	0	0	1	1	0	15	0	1		17	0	-1	0	0	-1	0	0
 c	乨	乵丯	乵丰	乵丬	乵丶
-y	me	ne	o	m	n
+y	me	ne	o	m	n	M	N	O
+ys	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	o	de
 r	o	de
@@ -17249,7 +17514,8 @@ r	o	de
 >key	6
 =		men	0	0	1	1	0	12	0	1		18	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -17258,7 +17524,8 @@ r	o
 >key	6
 =		men o	0	0	1	1	0	16	0	1		18	0	-1	0	0	-1	0	0
 c	乨乵	乨乴	乨下	乨乨	乨乭
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	o
 r	men	nü
 r	men	ma
@@ -17267,7 +17534,8 @@ r	men	n
 >key	8
 =		men nv	0	0	1	1	0	16	0	1		18	0	-1	0	0	-1	0	0
 c	乨乴	乨乸	乨乷	乨乶	乨乵交
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü
 r	men	ou
 r	men	ou
@@ -17277,7 +17545,8 @@ r	men	o	ta
 >key	5
 =		men nv j	0	0	1	1	0	16	0	1		18	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乴世	乨乴乑	乨乴丒
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	nü	le
@@ -17286,7 +17555,8 @@ r	men	nü	le
 >key	4
 =		men nv ji	0	0	1	1	0	16	0	1		18	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乴乑	乨乸乓	乨乸乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	nü	jian
@@ -17296,7 +17566,8 @@ r	men	ou	jian
 >key	2
 =		men nv jia	0	0	1	1	0	16	0	1		18	0	-1	0	0	-1	0	0
 c	乨乴乌	乨乴乎	乨乴乓	乨乸乌	乨乴乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jia
 r	men	nü	jia
 r	men	nü	jian
@@ -17305,7 +17576,8 @@ r	men	nü	jian
 >key	6
 =		men nv jian	0	0	1	1	0	16	0	1		18	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乸乓	乨乴乑	乨乸乑	乨乵交乓
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	ou	jian
 r	men	nü	jian
@@ -17314,7 +17586,8 @@ r	men	o	ta	jian
 >bs
 =		men nv jia	0	0	1	1	0	16	0	1		18	0	-1	0	0	-1	0	0
 c	乨乴乌	乨乴乎	乨乴乓	乨乸乌	乨乴乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jia
 r	men	nü	jia
 r	men	nü	jian
@@ -17323,7 +17596,8 @@ r	men	nü	jian
 >key	6
 =		men nv jian	0	0	1	1	0	16	0	1		18	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乸乓	乨乴乑	乨乸乑	乨乵交乓
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	ou	jian
 r	men	nü	jian
@@ -17333,7 +17607,8 @@ r	men	o	ta	jian
 >key	4
 =		men ou jiang	0	0	1	1	0	16	0	1		18	0	-1	0	0	-1	0	0
 c	乨乸乕	乨乴乕	乨乷乕	乨乴乓义	乨乸乓义
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang
 r	men	nü	jiang
 r	men	ou	jiang
@@ -17343,7 +17618,8 @@ r	men	ou	jian	hao
 >key	3
 =		men nv jian ge	0	0	1	1	0	17	0	1		18	0	-1	0	0	-1	0	0
 c	乨乴乓丿	乪乶乕丽	乨乸乓丿	乨乴乓之	乨乴乓乀
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian	ge
 r	men	ou	jiang	er
 r	men	ou	jian	ge
@@ -17352,7 +17628,8 @@ r	men	nü	jian	ge
 >key	7
 =		men nv jiang er	0	0	1	1	0	14	0	1		18	0	-1	0	0	-1	0	0
 c	乨乴乕丼	乪乶乕丽	乨乸乕丸	乨	乵
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jiang	er
 r	men	ou	jiang	er
 r	men	ou	jiang	er
@@ -17362,7 +17639,8 @@ r	o
 >syllable	0	-1
 =		men'nv jiang er	0	0	1	1	0	7	0	1		19	0	-1	0	0	-1	0	0
 c	乨乴乕丼	乪乶乕丽	乨乸乕丸	乨	乩
-y	nv	ou	mu	nu	o	m	n
+y	nv	ou	mu	nu	o	m	n	M	N	O
+ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jiang	er
 r	men	ou	jiang	er
 r	men	ou	jiang	er
@@ -17378,7 +17656,8 @@ Q	乨:105:men	乴:117:nv	乕:86:jiang	丼:61:er
 >unpin	0
 =		men'nv jiang er	0	0	1	1	0	7	0	1		19	0	-1	0	0	-1	0	0
 c	乨乴乕丼	乪乶乕丽	乨乸乕丸	乨	乩
-y	nv	ou	mu	nu	o	m	n
+y	nv	ou	mu	nu	o	m	n	M	N	O
+ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jiang	er
 r	men	ou	jiang	er
 r	men	ou	jiang	er
@@ -17405,7 +17684,8 @@ r	men
 >key	6
 =		o	0	0	1	1	0	25	0	1		21	0	-1	0	0	-1	0	0
 c	乵	乴	下	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	nü
 r	ma
@@ -17414,7 +17694,8 @@ r	n
 >key	3
 =		me	0	0	1	1	0	15	0	1		22	0	-1	0	0	-1	0	0
 c	乨	乵丯	乵丰	乵丬	乵丶
-y	me	ne	o	m	n
+y	me	ne	o	m	n	M	N	O
+ys	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	o	de
 r	o	de
@@ -17423,7 +17704,8 @@ r	o	de
 >key	6
 =		men	0	0	1	1	0	12	0	1		23	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -17433,7 +17715,8 @@ r	o
 >key	6
 =		men o	0	0	1	1	0	16	0	1		23	0	-1	0	0	-1	0	0
 c	乨乵	乨乴	乨下	乨乨	乨乭
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	o
 r	men	nü
 r	men	ma
@@ -17442,7 +17725,8 @@ r	men	n
 >key	8
 =		men nv	0	0	1	1	0	16	0	1		23	0	-1	0	0	-1	0	0
 c	乨乴	乨乸	乨乷	乨乶	乨乵交
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü
 r	men	ou
 r	men	ou
@@ -17451,7 +17735,8 @@ r	men	o	ta
 >syllable	0	3
 =		men nv	0	0	1	1	0	16	0	1		23	0	-1	0	0	-1	0	0
 c	乨乴	乨乸	乨乷	乨乶	乨乵交
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü
 r	men	ou
 r	men	ou
@@ -17461,7 +17746,8 @@ r	men	o	ta
 >key	5
 =		men nv j	0	0	1	1	0	16	0	1		23	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乴世	乨乴乑	乨乴丒
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	nü	le
@@ -17471,7 +17757,8 @@ r	men	nü	le
 >key	4
 =		men nv ji	0	0	1	1	0	16	0	1		23	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乴乑	乨乸乓	乨乴乎
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	nü	jian
@@ -17480,7 +17767,8 @@ r	men	nü	jia
 >key	2
 =		men nv jia	0	0	1	1	0	16	0	1		23	0	-1	0	0	-1	0	0
 c	乨乴乎	乨乴乌	乨乴乓	乨乴乑	乨乸乌
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jia
 r	men	nü	jia
 r	men	nü	jian
@@ -17489,7 +17777,8 @@ r	men	ou	jia
 >key	6
 =		men nv jian	0	0	1	1	0	16	0	1		23	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乸乓	乨乴乑	乨乸乑	乨乵交乓
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	ou	jian
 r	men	nü	jian
@@ -17498,7 +17787,8 @@ r	men	o	ta	jian
 >key	4
 =		men nv jiang	0	0	1	1	0	16	0	1		23	0	-1	0	0	-1	0	0
 c	乨乴乕	乨乸乕	乨乴乓义	乨乷乕	乨乸乓义
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jiang
 r	men	ou	jiang
 r	men	nü	jian	hao
@@ -17507,7 +17797,8 @@ r	men	ou	jian	hao
 >key	3
 =		men nv jian ge	0	0	1	1	0	17	0	1		23	0	-1	0	0	-1	0	0
 c	乨乴乓丿	乪乶乕丽	乨乸乓丿	乨乴乓之	乨乴乓乀
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian	ge
 r	men	ou	jiang	er
 r	men	ou	jian	ge
@@ -17517,7 +17808,8 @@ r	men	nü	jian	ge
 >key	7
 =		men nv jiang er	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
 c	乨乴乕丼	乪乶乕丽	乨乴乕丽	乨	乵
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jiang	er
 r	men	ou	jiang	er
 r	men	nü	jiang	er
@@ -17527,7 +17819,8 @@ r	o
 >forget	0
 =		men ou jiang er	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕丸	乨乴乕丼	乨	乵
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	ou	jiang	er
 r	men	nü	jiang	er
@@ -17537,7 +17830,8 @@ r	o
 ?reread
 =		men ou jiang er	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕丸	乨乴乕丼	乨	乵
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	ou	jiang	er
 r	men	nü	jiang	er
@@ -17547,7 +17841,8 @@ r	o
 >block	1
 =		men ou jiang er	0	0	1	1	0	13	0	1		23	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乴乕丼	乨	乵	乩
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	nü	jiang	er
 r	men
@@ -17556,7 +17851,8 @@ r	men
 ?reread
 =		men ou jiang er	0	0	1	1	0	13	0	1		23	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乴乕丼	乨	乵	乩
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	nü	jiang	er
 r	men
@@ -17579,7 +17875,8 @@ r	zai	yi	n
 >key	5
 =		l	0	0	1	1	0	28	0	1		25	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -17589,7 +17886,8 @@ r	lai
 >key	4
 =		ji	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	乓	乑	乎	乌	乖
-y	ji	li	j	k	l
+y	ji	li	j	k	l	J	K	L
+ys	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jia
@@ -17599,7 +17897,8 @@ r	jie
 >key	2
 =		jia	0	0	1	1	0	11	0	1		27	0	-1	0	0	-1	0	0
 c	乎	乌	乓	乑	乍
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia
 r	jia
 r	jian
@@ -17608,7 +17907,8 @@ r	jia
 >key	6
 =		jian	0	0	1	1	0	12	0	1		28	0	-1	0	0	-1	0	0
 c	乓	乑	乔	乌乵	乒
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jian
@@ -17617,7 +17917,8 @@ r	jian
 >syllable	0	3
 =		jian	0	0	1	1	0	12	0	1		28	0	-1	0	0	-1	0	0
 c	乓	乑	乔	乌乵	乒
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jian
@@ -17627,7 +17928,8 @@ r	jian
 >key	6
 =		jian o	0	0	1	1	0	14	0	1		28	0	-1	0	0	-1	0	0
 c	乓乵	乑乵	乓乴	乓下	乓乨
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	o
 r	jian	o
 r	jian	nü
@@ -17636,7 +17938,8 @@ r	jian	men
 >key	4
 =		jian ni	0	0	1	1	0	14	0	1		28	0	-1	0	0	-1	0	0
 c	乓乲	乑乲	乓买乃	乔乲	乓乵义
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni
 r	jian	ni
 r	jian	n	guo
@@ -17645,7 +17948,8 @@ r	jian	o	hao
 >key	5
 =		jian ni l	0	0	1	1	0	15	0	1		28	0	-1	0	0	-1	0	0
 c	乓乲九	乓乲乓	乑乲乔	乑乲九	乑乲乓
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	lai
 r	jian	ni	jian
 r	jian	ni	jian
@@ -17655,7 +17959,8 @@ r	jian	ni	jian
 >bs
 =		jian ni	0	0	1	1	0	14	0	1		28	0	-1	0	0	-1	0	0
 c	乓乲	乑乲	乓买乃	乔乲	乓乵义
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni
 r	jian	ni
 r	jian	n	guo
@@ -17665,7 +17970,8 @@ r	jian	o	hao
 >key	5
 =		jian ni l	0	0	1	1	0	15	0	1		28	0	-1	0	0	-1	0	0
 c	乓乲九	乓乲乓	乑乲乔	乑乲九	乑乲乓
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	lai
 r	jian	ni	jian
 r	jian	ni	jian
@@ -17674,7 +17980,8 @@ r	jian	ni	jian
 >key	4
 =		jian ni ji	0	0	1	1	0	15	0	1		28	0	-1	0	0	-1	0	0
 c	乓乲乓	乑乲乔	乑乲乓	乓乲乑	乑乲乑
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jian
 r	jian	ni	jian
 r	jian	ni	jian
@@ -17683,7 +17990,8 @@ r	jian	ni	jian
 >key	2
 =		jian ni jia	0	0	1	1	0	15	0	1		28	0	-1	0	0	-1	0	0
 c	乓乲乌	乓乲乓	乑乲乔	乑乲乌	乓乲乎
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jia
 r	jian	ni	jian
 r	jian	ni	jian
@@ -17693,7 +18001,8 @@ r	jian	ni	jia
 >key	6
 =		jian ni jian	0	0	1	1	0	15	0	1		28	0	-1	0	0	-1	0	0
 c	乓乲乓	乑乲乔	乑乲乓	乓乲乑	乓乲乔
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jian
 r	jian	ni	jian
 r	jian	ni	jian
@@ -17702,7 +18011,8 @@ r	jian	ni	jian
 >next
 =		jian ni jian	1	1	1	1	0	15	5	1		28	0	-1	0	0	-1	0	0
 c	乓	乑	乎	乌	乔
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jia
@@ -17712,7 +18022,8 @@ r	jian
 >next
 =		jian ni jian	2	1	0	1	0	15	10	1		28	0	-1	0	0	-1	0	0
 c	乍	乒	乏	乐	乑乲乑
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia
 r	jian
 r	jia
@@ -17722,7 +18033,8 @@ r	jian	ni	jian
 >select	0
 =		乍o ni jian	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
 c	乵乲乓	乵乲乑	乵乲乔	乭乲乓	乵买乃乓
-y	o	mo	m	n
+y	o	mo	m	n	M	N	O
+ys	o	mo	m	n	字母 M	字母 N	字母 O
 r	o	ni	jian
 r	o	ni	jian
 r	o	ni	jian
@@ -17734,7 +18046,8 @@ Q	000000810100000000000000c501c1313b0000000400004fdb00000107002474393a6162632c64
 >key	9
 =		乍o ni jian y	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
 c	乵乲乓丑	乵乲乓仈	乵乲乓亸	乵乲乓亶	乵乲乓仇
-y	o	mo	m	n
+y	o	mo	m	n	M	N	O
+ys	o	mo	m	n	字母 M	字母 N	字母 O
 r	o	ni	jian	yi
 r	o	ni	jian	zhong
 r	o	ni	jian	xiang
@@ -17744,7 +18057,8 @@ r	o	ni	jian	zhong
 >bs
 =		乍o ni jian	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
 c	乵乲乓	乵乲乑	乵乲乔	乭乲乓	乵买乃乓
-y	o	mo	m	n
+y	o	mo	m	n	M	N	O
+ys	o	mo	m	n	字母 M	字母 N	字母 O
 r	o	ni	jian
 r	o	ni	jian
 r	o	ni	jian
@@ -17753,7 +18067,8 @@ r	o	n	guo	jian
 >key	9
 =		乍o ni jian y	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
 c	乵乲乓丑	乵乲乓仈	乵乲乓亸	乵乲乓亶	乵乲乓仇
-y	o	mo	m	n
+y	o	mo	m	n	M	N	O
+ys	o	mo	m	n	字母 M	字母 N	字母 O
 r	o	ni	jian	yi
 r	o	ni	jian	zhong
 r	o	ni	jian	xiang
@@ -17762,7 +18077,8 @@ r	o	ni	jian	zhong
 >key	4
 =		乍o ni jian yi	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
 c	乵乲乓丑	乵乲乑丑	乵乲乓𠜎	乭乲乓丑	乵乲乔丑
-y	o	mo	m	n
+y	o	mo	m	n	M	N	O
+ys	o	mo	m	n	字母 M	字母 N	字母 O
 r	o	ni	jian	yi
 r	o	ni	jian	yi
 r	o	ni	jian	zi
@@ -17771,7 +18087,8 @@ r	o	ni	jian	yi
 >key	6
 =		乍o ni jian zho	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
 c	乵乲乓仈	乵乲乓亳乩	乵乲乓仇	乵乲乓丑乵	乵乲乑亳乩
-y	o	mo	m	n
+y	o	mo	m	n	M	N	O
+ys	o	mo	m	n	字母 M	字母 N	字母 O
 r	o	ni	jian	zhong
 r	o	ni	jian	xi	men
 r	o	ni	jian	zhong
@@ -17780,7 +18097,8 @@ r	o	ni	jian	xi	men
 >key	6
 =		乍o ni jian zhon	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
 c	乵乲乓仈	乵乲乓仇	乵乲乑仈	乵乲乑仇	乵乲乓仆
-y	o	mo	m	n
+y	o	mo	m	n	M	N	O
+ys	o	mo	m	n	字母 M	字母 N	字母 O
 r	o	ni	jian	zhong
 r	o	ni	jian	zhong
 r	o	ni	jian	zhong
@@ -17789,7 +18107,8 @@ r	o	ni	jian	zhong
 >key	4
 =		乍o ni jian zhong	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
 c	乵乲乓仈	乵乲乓仇	乵乲乑仈	乵乲乑仇	乵乲乓仆
-y	o	mo	m	n
+y	o	mo	m	n	M	N	O
+ys	o	mo	m	n	字母 M	字母 N	字母 O
 r	o	ni	jian	zhong
 r	o	ni	jian	zhong
 r	o	ni	jian	zhong
@@ -17799,7 +18118,8 @@ r	o	ni	jian	zhong
 >key	9
 =		乍o ni jian zhong y	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
 c	乵乲乓仈丑	乵乲乓仈仈	乵乲乓仈亸	乵乲乓仈亶	乵乲乓仇丑
-y	o	mo	m	n
+y	o	mo	m	n	M	N	O
+ys	o	mo	m	n	字母 M	字母 N	字母 O
 r	o	ni	jian	zhong	yi
 r	o	ni	jian	zhong	zhong
 r	o	ni	jian	zhong	xiang
@@ -17808,7 +18128,8 @@ r	o	ni	jian	zhong	yi
 >key	6
 =		乍o ni jian zhong wo	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
 c	乵乲乓仈亭	乵乲乓仈京	乵乲乓仇亭	乵乲乓仈七	乵乲乓仇京
-y	o	mo	m	n
+y	o	mo	m	n	M	N	O
+ys	o	mo	m	n	字母 M	字母 N	字母 O
 r	o	ni	jian	zhong	wo
 r	o	ni	jian	zhong	wo
 r	o	ni	jian	zhong	wo
@@ -17818,7 +18139,8 @@ r	o	ni	jian	zhong	wo
 >key	8
 =		乍o ni jian zhong you	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
 c	乵乲乓仈东	乵乲乓仇东	乵乲乓仇丆	乵乲乑仈东	乵乲乔仈东
-y	o	mo	m	n
+y	o	mo	m	n	M	N	O
+ys	o	mo	m	n	字母 M	字母 N	字母 O
 r	o	ni	jian	zhong	you
 r	o	ni	jian	zhong	you
 r	o	ni	jian	zhong	you
@@ -17828,7 +18150,8 @@ r	o	ni	jian	zhong	you
 >syllable	2	-1
 =		乍m'ni jian zhong you	0	0	1	1	0	15	0	1		30	0	-1	0	0	-1	0	0
 c	下乲乓仈东	下乲乓仇东	乨乲乓仈东	乨乲乓仇东	下乲乓仇丆
-y	ni	mi	o	m	n
+y	ni	mi	o	m	n	M	N	O
+ys	ni	mi	o	m	n	字母 M	字母 N	字母 O
 r	ma	ni	jian	zhong	you
 r	ma	ni	jian	zhong	you
 r	men	ni	jian	zhong	you
@@ -17848,7 +18171,8 @@ r	lüe	zhong	zhong
 >key	2
 =		b	0	0	1	1	0	35	0	1		32	0	-1	0	0	-1	0	0
 c	世	一	七	丑	丅
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
 r	a
@@ -17857,7 +18181,8 @@ r	ai
 >key	6
 =		an	0	0	1	1	0	17	0	1		33	0	-1	0	0	-1	0	0
 c	下	一乵	丌	丑	三
-y	an	ao	bo	a	b	c
+y	an	ao	bo	a	b	c	A	B	C
+ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 r	an
 r	a	o
 r	an
@@ -17873,7 +18198,8 @@ Q	丑
 >letter	t	0	0
 =		an t	0	0	1	1	0	17	0	1		33	0	-1	0	0	-1	0	0
 c	丌亦	丌交	下亦	一乵交	下交
-y	an	ao	bo	a	b	c
+y	an	ao	bo	a	b	c	A	B	C
+ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 r	an	ta
 r	an	ta
 r	an	ta
@@ -17888,7 +18214,8 @@ r	an	ta
 >key	5
 =		l	0	0	1	1	0	28	0	1		35	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -17898,7 +18225,8 @@ r	lai
 >key	4
 =		ji	0	0	1	1	0	12	0	1		36	0	-1	0	0	-1	0	0
 c	乓	乑	乎	乌	乖
-y	ji	li	j	k	l
+y	ji	li	j	k	l	J	K	L
+ys	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jia
@@ -17908,7 +18236,8 @@ r	jie
 >key	2
 =		jia	0	0	1	1	0	11	0	1		37	0	-1	0	0	-1	0	0
 c	乎	乍	乌	乓	乑
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia
 r	jia
 r	jia
@@ -17918,7 +18247,8 @@ r	jian
 >key	3
 =		jia d	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	乌丯	乌丰	乌丬	乌丶	乍丯
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	de
 r	jia	de
 r	jia	de
@@ -17927,7 +18257,8 @@ r	jia	de
 >key	2
 =		jia da	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	乌严	乎严	乍严	乎两	乌两
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da
 r	jia	da
 r	jia	da
@@ -17936,7 +18267,8 @@ r	jia	da
 >key	6
 =		jia da o	0	0	1	1	0	11	0	1		37	0	-1	0	0	-1	0	0
 c	乌严乵	乌严乶	乎严乵	乌严乴	乌严下
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da	o
 r	jia	da	ou
 r	jia	da	o
@@ -17946,7 +18278,8 @@ r	jia	da	ma
 >key	8
 =		jia da ou	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	乌严乶	乎严乶	乌严乸	乌严乴	乎严乸
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da	ou
 r	jia	da	ou
 r	jia	da	ou
@@ -17967,7 +18300,8 @@ Q	0000013b0100000000000000c901c1313b0000000400004fdb00000403002474393a6162632c64
 >key	6
 =		o	0	0	1	1	0	25	0	1		39	0	-1	0	0	-1	0	0
 c	乵	下	乴	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	ma
 r	nü
@@ -17976,7 +18310,8 @@ r	n
 >key	3
 =		me	0	0	1	1	0	15	0	1		40	0	-1	0	0	-1	0	0
 c	乨	乵丯	乵丰	乵丬	乵丶
-y	me	ne	o	m	n
+y	me	ne	o	m	n	M	N	O
+ys	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	o	de
 r	o	de
@@ -17986,7 +18321,8 @@ r	o	de
 >key	6
 =		men	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -17996,7 +18332,8 @@ r	o
 >key	1
 =		men'	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -18006,7 +18343,8 @@ r	o
 >key	6
 =		men'o	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
 c	乨乵	乨乴	乨下	乨乨	乨乭
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	o
 r	men	nü
 r	men	ma
@@ -18016,7 +18354,8 @@ r	men	n
 >bs
 =		men'	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -18025,7 +18364,8 @@ r	o
 >key	6
 =		men'o	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
 c	乨乵	乨乴	乨下	乨乨	乨乭
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	o
 r	men	nü
 r	men	ma
@@ -18034,7 +18374,8 @@ r	men	n
 >key	8
 =		men'nv	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
 c	乨乴	乨乸	乨乷	乨乶	乨乵交
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü
 r	men	ou
 r	men	ou
@@ -18044,7 +18385,8 @@ r	men	o	ta
 >key	1
 =		men'nv'	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
 c	乨乴	乨乸	乨乷	乨乶	乨乵交
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü
 r	men	ou
 r	men	ou
@@ -18053,7 +18395,8 @@ r	men	o	ta
 >key	5
 =		men'nv'j	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乴世	乨乴乑	乨乴丒
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	nü	le
@@ -18062,7 +18405,8 @@ r	men	nü	le
 >key	4
 =		men'nv'ji	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乴乖	乨乴乑	乨乸乓	乨乸乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	nü	jie
 r	men	nü	jian
@@ -18072,7 +18416,8 @@ r	men	ou	jian
 >key	2
 =		men'nv'jia	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
 c	乨乴乎	乨乴乌	乨乴乓	乨乴乍	乨乸乌
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jia
 r	men	nü	jia
 r	men	nü	jian
@@ -18082,7 +18427,8 @@ r	men	ou	jia
 >key	6
 =		men'nv'jian	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
 c	乨乴乓	乨乸乓	乨乴乑	乨乸乑	乨乵交乓
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian
 r	men	ou	jian
 r	men	nü	jian
@@ -18092,7 +18438,8 @@ r	men	o	ta	jian
 >key	4
 =		men'ou'jiang	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
 c	乨乸乕	乨乴乕	乨乷乕	乨乴乓义	乨乸乓义
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang
 r	men	nü	jiang
 r	men	ou	jiang
@@ -18101,7 +18448,8 @@ r	men	ou	jian	hao
 >key	3
 =		men'nv'jian ge	0	0	1	1	0	17	0	1		41	0	-1	0	0	-1	0	0
 c	乨乴乓丿	乪乶乕丽	乨乸乓丿	乨乴乓之	乨乴乓乀
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	nü	jian	ge
 r	men	ou	jiang	er
 r	men	ou	jian	ge
@@ -18110,7 +18458,8 @@ r	men	nü	jian	ge
 >key	7
 =		men'ou'jiang er	0	0	1	1	0	13	0	1		41	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乴乕丼	乨	乵	乭
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ou	jiang	er
 r	men	nü	jiang	er
 r	men
@@ -18141,7 +18490,8 @@ r	zi
 >key	9
 =		y	0	0	1	1	0	45	0	1		43	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -18153,7 +18503,8 @@ r	zhong
 >key	9
 =		y	0	0	1	1	0	45	0	1		45	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -18162,7 +18513,8 @@ r	zhong
 >key	6
 =		wo	0	0	1	1	0	13	0	1		46	0	-1	0	0	-1	0	0
 c	丈	三	亭	京	七
-y	wo	yo	w	x	y	z
+y	wo	yo	w	x	y	z	W	X	Y	Z
+ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
@@ -18171,7 +18523,8 @@ r	wo
 >key	3
 =		wo d	0	0	1	1	0	12	0	1		46	0	-1	0	0	-1	0	0
 c	亭丯	亭丰	亭丬	京丯	亭丶
-y	wo	yo	w	x	y	z
+y	wo	yo	w	x	y	z	W	X	Y	Z
+ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	wo	de
 r	wo	de
 r	wo	de
@@ -18180,7 +18533,8 @@ r	wo	de
 >key	3
 =		wo de	0	0	1	1	0	12	0	1		46	0	-1	0	0	-1	0	0
 c	亭丯	亭丰	亭丬	京丯	亭丶
-y	wo	yo	w	x	y	z
+y	wo	yo	w	x	y	z	W	X	Y	Z
+ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	wo	de
 r	wo	de
 r	wo	de
@@ -18189,7 +18543,8 @@ r	wo	de
 >key	9
 =		wo de y	0	0	1	1	0	12	0	1		46	0	-1	0	0	-1	0	0
 c	亭丬丑	亭丰丑	亭丯丑	亭丬仈	亭丰仈
-y	wo	yo	w	x	y	z
+y	wo	yo	w	x	y	z	W	X	Y	Z
+ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	wo	de	yi
 r	wo	de	yi
 r	wo	de	yi
@@ -18199,7 +18554,8 @@ r	wo	de	zhong
 >key	4
 =		wo de yi	0	0	1	1	0	12	0	1		46	0	-1	0	0	-1	0	0
 c	亭丬丑	亭丰丑	亭丯丑	亭丶丑	京丬丑
-y	wo	yo	w	x	y	z
+y	wo	yo	w	x	y	z	W	X	Y	Z
+ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	wo	de	yi
 r	wo	de	yi
 r	wo	de	yi
@@ -18220,7 +18576,8 @@ r	ang
 >key	9
 =		y	0	0	1	1	0	45	0	1		48	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -18229,7 +18586,8 @@ r	zhong
 >key	6
 =		wo	0	0	1	1	0	13	0	1		49	0	-1	0	0	-1	0	0
 c	丈	三	亭	京	七
-y	wo	yo	w	x	y	z
+y	wo	yo	w	x	y	z	W	X	Y	Z
+ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
@@ -18239,7 +18597,8 @@ r	wo
 >key	8
 =		you	0	0	1	1	0	14	0	1		50	0	-1	0	0	-1	0	0
 c	亽	东	京亦	京交	丆
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you
 r	you
 r	wo	ta
@@ -18248,7 +18607,8 @@ r	you
 >key	4
 =		you h	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
 c	东义	东乂	东之	东乇	东丿
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	hao
 r	you	ge
 r	you	he
@@ -18257,7 +18617,8 @@ r	you	ge
 >key	3
 =		you ge	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
 c	东乀	东丿	东之	亽乀	东举
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	ge
 r	you	ge
 r	you	he
@@ -18266,7 +18627,8 @@ r	you	ge
 >bs
 =		you h	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
 c	东义	东乂	东之	东乇	东丿
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	hao
 r	you	ge
 r	you	he
@@ -18275,7 +18637,8 @@ r	you	ge
 >key	3
 =		you ge	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
 c	东乀	东丿	东之	亽乀	东举
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	ge
 r	you	ge
 r	you	he
@@ -18285,7 +18648,8 @@ r	you	ge
 >key	9
 =		you ge y	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
 c	东乀丑	东乀仈	东乀亸	东乀亶	东乀仇
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	ge	yi
 r	you	ge	zhong
 r	you	ge	xiang
@@ -18294,7 +18658,8 @@ r	you	ge	zhong
 >key	4
 =		you ge yi	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
 c	东乀丑	东乀𠜎	东丿丑	东乀亰	东之丑
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	ge	yi
 r	you	ge	zi
 r	you	ge	yi
@@ -18304,7 +18669,8 @@ r	you	he	yi
 >key	2
 =		you ge xia	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
 c	东乀亸	东乀亳丄	东乀亶	东乀丑一	东丿亳丄
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	ge	xiang
 r	you	ge	xi	a
 r	you	ge	xian
@@ -18313,7 +18679,8 @@ r	you	ge	xi	a
 >key	6
 =		you ge xian	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
 c	东乀亶	东丿亶	东之亶	亽乀亶	东乀丑下
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	ge	xian
 r	you	ge	xian
 r	you	he	xian
@@ -18323,7 +18690,8 @@ r	you	ge	yi	an
 >key	4
 =		you ge zhang	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
 c	东乀丐	东乀亸	亽乀丐	东乀亹	东乀丑丑
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	ge	zhang
 r	you	ge	xiang
 r	you	ge	zhang
@@ -18335,7 +18703,8 @@ Q		9684394264	-
 >key	9
 =		y	0	0	1	1	0	45	0	1		52	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -18345,7 +18714,8 @@ r	zhong
 >key	6
 =		wo	0	0	1	1	0	13	0	1		53	0	-1	0	0	-1	0	0
 c	丈	三	亭	京	七
-y	wo	yo	w	x	y	z
+y	wo	yo	w	x	y	z	W	X	Y	Z
+ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
@@ -18354,7 +18724,8 @@ r	wo
 >bs
 =		y	0	0	1	1	0	45	0	1		54	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -18364,7 +18735,8 @@ r	zhong
 >key	6
 =		wo	0	0	1	1	0	13	0	1		55	0	-1	0	0	-1	0	0
 c	丈	三	亭	京	七
-y	wo	yo	w	x	y	z
+y	wo	yo	w	x	y	z	W	X	Y	Z
+ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
@@ -18373,7 +18745,8 @@ r	wo
 >key	8
 =		you	0	0	1	1	0	14	0	1		56	0	-1	0	0	-1	0	0
 c	亽	东	京亦	京交	丆
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you
 r	you
 r	wo	ta
@@ -18383,7 +18756,8 @@ r	you
 >key	7
 =		you s	0	0	1	1	0	16	0	1		56	0	-1	0	0	-1	0	0
 c	东于	东亃	东二	东丅	东些
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	shi
 r	you	shang
 r	you	shi
@@ -18392,7 +18766,8 @@ r	you	shi
 >key	8
 =		you qu	0	0	1	1	0	16	0	1		56	0	-1	0	0	-1	0	0
 c	东乼	亽乼	丆乼	京亦乼	亭亦乼
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu
 r	you	qu
 r	you	qu
@@ -18401,7 +18776,8 @@ r	wo	ta	qu
 >key	5
 =		you qu l	0	0	1	1	0	17	0	1		56	0	-1	0	0	-1	0	0
 c	东乼乚	东乼乙	东乼乓	东乼世	东乼乑
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	lai
 r	you	qu	jue
 r	you	qu	jian
@@ -18410,7 +18786,8 @@ r	you	qu	jian
 >key	8
 =		you qu ju	0	0	1	1	0	16	0	1		56	0	-1	0	0	-1	0	0
 c	东乼乗	东乼乙	东乼习	亽乼乗	东乼乡
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	ju
 r	you	qu	jue
 r	you	qu	lüe
@@ -18419,7 +18796,8 @@ r	you	qu	lüe
 >key	3
 =		you qu jue	0	0	1	1	0	16	0	1		56	0	-1	0	0	-1	0	0
 c	东乼乙	东乼习	亽乼乙	东乼乡	丆乼乙
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	jue
 r	you	qu	lüe
 r	you	qu	jue
@@ -18436,7 +18814,8 @@ r	jia	zai
 >key	2
 =		b	0	0	1	1	0	35	0	1		58	0	-1	0	0	-1	0	0
 c	世	一	七	丑	丅
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
 r	a
@@ -18445,7 +18824,8 @@ r	ai
 >key	2
 =		ba	0	0	1	1	0	12	0	1		59	0	-1	0	0	-1	0	0
 c	世	丒	专	一一	一七
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	ba
 r	ba
@@ -18454,7 +18834,8 @@ r	a	a
 >bs
 =		b	0	0	1	1	0	35	0	1		60	0	-1	0	0	-1	0	0
 c	世	一	七	丑	丅
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
 r	a
@@ -18464,7 +18845,8 @@ r	ai
 >key	2
 =		ba	0	0	1	1	0	12	0	1		61	0	-1	0	0	-1	0	0
 c	世	丒	专	一一	一七
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	ba
 r	ba
@@ -18473,7 +18855,8 @@ r	a	a
 >key	9
 =		ba y	0	0	1	1	0	15	0	1		61	0	-1	0	0	-1	0	0
 c	世丑	世仈	世亸	世亶	世仇
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba	yi
 r	ba	zhong
 r	ba	xiang
@@ -18483,7 +18866,8 @@ r	ba	zhong
 >key	6
 =		ba wo	0	0	1	1	0	15	0	1		61	0	-1	0	0	-1	0	0
 c	世亭	世京	世七	丒亭	专亭
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba	wo
 r	ba	wo
 r	ba	wo
@@ -18492,7 +18876,8 @@ r	ba	wo
 >key	7
 =		ba wo s	0	0	1	1	0	15	0	1		61	0	-1	0	0	-1	0	0
 c	世亭亃	世亭二	世亭丅	世亭于	世亭些
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba	wo	shang
 r	ba	wo	shi
 r	ba	wo	shang
@@ -18501,7 +18886,8 @@ r	ba	wo	shi
 >key	8
 =		ba wo qu	0	0	1	1	0	15	0	1		61	0	-1	0	0	-1	0	0
 c	世亭乼	世京乼	世七乼	丒亭乼	专亭乼
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba	wo	qu
 r	ba	wo	qu
 r	ba	wo	qu
@@ -18510,7 +18896,8 @@ r	ba	wo	qu
 >bs
 =		ba wo s	0	0	1	1	0	15	0	1		61	0	-1	0	0	-1	0	0
 c	世亭亃	世亭二	世亭丅	世亭于	世亭些
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba	wo	shang
 r	ba	wo	shi
 r	ba	wo	shang
@@ -18520,7 +18907,8 @@ r	ba	wo	shi
 >key	8
 =		ba wo qu	0	0	1	1	0	15	0	1		61	0	-1	0	0	-1	0	0
 c	世亭乼	世京乼	世七乼	丒亭乼	专亭乼
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba	wo	qu
 r	ba	wo	qu
 r	ba	wo	qu
@@ -18530,7 +18918,8 @@ r	ba	wo	qu
 >letter	g	1	0
 =		ba wo qu h	0	0	1	1	0	15	0	1		61	0	-1	0	0	-1	0	0
 c	世亭乼义	世亭乼乂	世亭乼之	世京乼义	世亭乼乇
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba	wo	qu	hao
 r	ba	wo	qu	ge
 r	ba	wo	qu	he
@@ -18544,7 +18933,8 @@ Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	2296784		0	0
 >pin	2
 =		ba wo qu h	0	0	1	1	0	15	0	1		61	0	-1	0	0	-1	0	0
 c	世亭乼之	世亭乼义	世亭乼乂	世京乼义	世亭乼乇
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba	wo	qu	he
 r	ba	wo	qu	hao
 r	ba	wo	qu	ge
@@ -18554,7 +18944,8 @@ r	ba	wo	qu	hao
 ?reread
 =		ba wo qu h	0	0	1	1	0	15	0	1		61	0	-1	0	0	-1	0	0
 c	世亭乼之	世亭乼义	世亭乼乂	世京乼义	世亭乼乇
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba	wo	qu	he
 r	ba	wo	qu	hao
 r	ba	wo	qu	ge
@@ -18564,7 +18955,8 @@ r	ba	wo	qu	hao
 >unpin	2
 =		ba wo qu h	0	0	1	1	0	15	0	1		61	0	-1	0	0	-1	0	0
 c	世亭乼之	世亭乼义	世亭乼乂	世京乼义	世亭乼乇
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 r	ba	wo	qu	he
 r	ba	wo	qu	hao
 r	ba	wo	qu	ge
@@ -18592,7 +18984,8 @@ r	lüe
 >key	2
 =		b	0	0	1	1	0	35	0	1		63	0	-1	0	0	-1	0	0
 c	世	一	七	丑	丅
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
 r	a
@@ -18602,7 +18995,8 @@ r	ai
 >key	4
 =		ai	0	0	1	1	0	23	0	1		64	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	丈	万
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 r	a	de
 r
 r	ai
@@ -18612,7 +19006,8 @@ r	ai
 >key	2
 =		ai a	0	0	1	1	0	17	0	1		65	0	-1	0	0	-1	0	0
 c	丅一	丅七	丅丑	一义	丅丅
-y	ai	cha	bi	ci	a	b	c
+y	ai	cha	bi	ci	a	b	c	A	B	C
+ys	ai	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 r	ai	a
 r	ai	a
 r	ai	ang
@@ -18622,7 +19017,8 @@ r	ai	ai
 >key	6
 =		a hao	0	0	1	1	0	17	0	1		66	0	-1	0	0	-1	0	0
 c	一义	丅下	一乇	丅丌	丅丑
-y	a	bian	biao	chan	chao	cha	ai	bi	ci	b	c
+y	a	bian	biao	chan	chao	cha	ai	bi	ci	b	c	A	B	C
+ys	a	bian	biao	chan	chao	cha	ai	bi	ci	b	c	字母 A	字母 B	字母 C
 r	a	hao
 r	ai	an
 r	a	hao
@@ -18632,7 +19028,8 @@ r	ai	ang
 >key	4
 =		chang	0	0	1	1	0	15	0	1		67	0	-1	0	0	-1	0	0
 c	业	丅丑	丅丐	丈丑	丛
-y	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c
+y	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c	A	B	C
+ys	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 r	chang
 r	ai	ang
 r	ai	ang
@@ -18641,7 +19038,8 @@ r	chang
 >step	-3
 =		chang	0	0	1	1	0	15	0	1		67	0	2	0	0	-1	0	0
 c	业	丅丑	丅丐	丈丑	丛
-y	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c
+y	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c	A	B	C
+ys	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 r	chang
 r	ai	ang
 r	ai	ang
@@ -18651,7 +19049,8 @@ r	chang
 >step	min
 =		chang	0	0	1	1	0	15	0	1		67	0	0	0	0	-1	0	0
 c	业	丅丑	丅丐	丈丑	丛
-y	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c
+y	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c	A	B	C
+ys	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 r	chang
 r	ai	ang
 r	ai	ang
@@ -18661,7 +19060,8 @@ r	chang
 >key	5
 =		lai ang	0	0	1	1	0	10	0	1		68	0	1	0	0	-1	0	0
 c	乛丑	丏丑	乛丐	九丑	乚丑
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 r	lai	ang
 r	lai	ang
 r	lai	ang
@@ -18670,7 +19070,8 @@ r	lai	ang
 >key	8
 =		ju chang	0	0	1	1	0	6	0	1		69	0	2	0	0	-1	0	0
 c	乗东	乗丅丑	乗业	乗丅丐	乗丈丑
-y	ju	kuai	kua	ku	lu	lv	j	k	l
+y	ju	kuai	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuai	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	ju	chang
 r	ju	ai	ang
 r	ju	chang
@@ -18679,7 +19080,8 @@ r	ju	ai	ang
 >step	max
 =		ju chang	0	0	1	1	0	6	0	1		69	0	-1	0	0	-1	0	0
 c	乗东	乗丅丑	乗业	乗丅丐	乗丈丑
-y	ju	kuai	kua	ku	lu	lv	j	k	l
+y	ju	kuai	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuai	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 r	ju	chang
 r	ju	ai	ang
 r	ju	chang
@@ -18697,7 +19099,8 @@ r	lüe	zhong	zhong
 >key	2
 =		b	0	0	1	1	0	35	0	1		71	0	-1	0	0	-1	0	0
 c	世	一	七	丑	丅
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
 r	a
@@ -18707,7 +19110,8 @@ r	ai
 >key	6
 =		an	0	0	1	1	0	16	0	1		72	0	-1	0	0	-1	0	0
 c	下	丌	丑	三	一乯
-y	an	ao	bo	a	b	c
+y	an	ao	bo	a	b	c	A	B	C
+ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 r	an
 r	an
 r	ang
@@ -18727,7 +19131,8 @@ r	ren
 >key	6
 =		o	0	0	1	1	0	25	0	1		74	0	-1	0	0	-1	0	0
 c	乵	下	乴	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	ma
 r	nü
@@ -18737,7 +19142,8 @@ r	n
 >key	3
 =		me	0	0	1	1	0	15	0	1		75	0	-1	0	0	-1	0	0
 c	乨	乵丯	乵丰	乵丬	乵丶
-y	me	ne	o	m	n
+y	me	ne	o	m	n	M	N	O
+ys	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	o	de
 r	o	de
@@ -18746,7 +19152,8 @@ r	o	de
 >key	6
 =		men	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -18756,7 +19163,8 @@ r	o
 >key	5
 =		men j	0	0	1	1	0	17	0	1		76	0	-1	0	0	-1	0	0
 c	乨乓	乨世	乨乑	乨丒	乨乛
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian
 r	men	le
 r	men	jian
@@ -18765,7 +19173,8 @@ r	men	lai
 >key	8
 =		men ju	0	0	1	1	0	16	0	1		76	0	-1	0	0	-1	0	0
 c	乨乗	乩乗	乪乗	乨习	乨乙
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ju
 r	men	ju
 r	men	ju
@@ -18779,7 +19188,8 @@ Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	63658		0	0
 >pin	0
 =		men ju	0	0	1	1	0	16	0	1		76	0	-1	0	0	-1	0	0
 c	乨乗	乩乗	乪乗	乨习	乨乙
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ju
 r	men	ju
 r	men	ju
@@ -18788,7 +19198,8 @@ r	men	jue
 ?reread
 =		men ju	0	0	1	1	0	16	0	1		76	0	-1	0	0	-1	0	0
 c	乨乗	乩乗	乪乗	乨习	乨乙
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	ju
 r	men	ju
 r	men	ju
@@ -18811,7 +19222,8 @@ r	shi
 ?typeall	636
 =		men	0	0	1	1	0	12	0	1		80	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乵36
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men
 r	men
 r	men
@@ -18820,7 +19232,8 @@ r	o
 >key	5
 =		men j	0	0	1	1	0	17	0	1		80	0	-1	0	0	-1	0	0
 c	乨乓	乨世	乨乑	乨丒	乨乛
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian
 r	men	le
 r	men	jian
@@ -18830,7 +19243,8 @@ r	men	lai
 >key	4
 =		men ji	0	0	1	1	0	16	0	1		80	0	-1	0	0	-1	0	0
 c	乨乓	乨乑	乨乎	乨乌	乨乖
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian
 r	men	jian
 r	men	jia
@@ -18840,7 +19254,8 @@ r	men	jie
 >key	2
 =		men jia	0	0	1	1	0	16	0	1		80	0	-1	0	0	-1	0	0
 c	乨乎	乨乌	乨乓	乨乍	乨乑
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jia
 r	men	jia
 r	men	jian
@@ -18850,7 +19265,8 @@ r	men	jian
 >key	6
 =		men jian	0	0	1	1	0	16	0	1		80	0	-1	0	0	-1	0	0
 c	乨乓	乨乑	乩乓	乨乔	乪乓
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian
 r	men	jian
 r	men	jian
@@ -18860,7 +19276,8 @@ r	men	jian
 >key	6
 =		men jian o	0	0	1	1	0	16	0	1		80	0	-1	0	0	-1	0	0
 c	乨乓乵	乨乑乵	乨乓乴	乨乓下	乨乓乨
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian	o
 r	men	jian	o
 r	men	jian	nü
@@ -18869,7 +19286,8 @@ r	men	jian	men
 >key	4
 =		men jian ni	0	0	1	1	0	16	0	1		80	0	-1	0	0	-1	0	0
 c	乨乓乲	乨乑乲	乩乓乲	乨乔乲	乪乓乲
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian	ni
 r	men	jian	ni
 r	men	jian	ni
@@ -18879,7 +19297,8 @@ r	men	jian	ni
 >key	5
 =		men jian ni l	0	0	1	1	0	16	0	1		80	0	-1	0	0	-1	0	0
 c	乨乓乲九	乨乑乲九	乨乓乲乓	乨乑乲乓	乨乓乲世
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian	ni	lai
 r	men	jian	ni	lai
 r	men	jian	ni	jian
@@ -18889,7 +19308,8 @@ r	men	jian	ni	le
 >bs
 =		men jian ni	0	0	1	1	0	16	0	1		80	0	-1	0	0	-1	0	0
 c	乨乓乲	乨乑乲	乩乓乲	乨乔乲	乪乓乲
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian	ni
 r	men	jian	ni
 r	men	jian	ni
@@ -18898,7 +19318,8 @@ r	men	jian	ni
 >key	5
 =		men jian ni l	0	0	1	1	0	16	0	1		80	0	-1	0	0	-1	0	0
 c	乨乓乲九	乨乑乲九	乨乓乲乓	乨乑乲乓	乨乓乲世
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian	ni	lai
 r	men	jian	ni	lai
 r	men	jian	ni	jian
@@ -18908,7 +19329,8 @@ r	men	jian	ni	le
 >key	4
 =		men jian ni ji	0	0	1	1	0	16	0	1		80	0	-1	0	0	-1	0	0
 c	乨乓乲乓	乨乑乲乓	乨乓乲乑	乨乑乲乑	乨乓乲乎
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian	ni	jian
 r	men	jian	ni	jian
 r	men	jian	ni	jian
@@ -18917,7 +19339,8 @@ r	men	jian	ni	jia
 >key	2
 =		men jian ni jia	0	0	1	1	0	16	0	1		80	0	-1	0	0	-1	0	0
 c	乨乓乲乌	乨乑乲乌	乨乓乲乍	乨乓乲乎	乨乑乲乍
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian	ni	jia
 r	men	jian	ni	jia
 r	men	jian	ni	jia
@@ -18926,7 +19349,8 @@ r	men	jian	ni	jia
 >key	6
 =		men jian ni jian	0	0	1	1	0	16	0	1		80	0	-1	0	0	-1	0	0
 c	乨乓乲乓	乨乑乲乓	乨乑乲乔	乨乓乲乑	乨乓乲乔
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 r	men	jian	ni	jian
 r	men	jian	ni	jian
 r	men	jian	ni	jian
@@ -18944,7 +19368,8 @@ Q	000001a10100000000000000d501c1313b0000000400004fdb00000503002474393a6162632c64
 >key	6
 =		o	0	0	1	1	0	25	0	1		82	0	-1	0	0	-1	0	0
 c	乵	下	乴	乨	乭
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 r	o
 r	ma
 r	nü
@@ -18954,7 +19379,8 @@ r	n
 >key	4
 =		n g	0	0	1	1	0	15	0	1		83	0	-1	0	0	-1	0	0
 c	买乃	乲	乵义	乵乂	乵之
-y	ni	mi	o	m	n
+y	ni	mi	o	m	n	M	N	O
+ys	ni	mi	o	m	n	字母 M	字母 N	字母 O
 r	n	guo
 r	ni
 r	o	hao
@@ -18963,7 +19389,8 @@ r	o	he
 >key	3
 =		o he	0	0	1	1	0	14	0	1		84	0	-1	0	0	-1	0	0
 c	乵之	乵丿	乵乀	乲丯	乲丰
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he
 r	o	ge
 r	o	ge
@@ -18973,7 +19400,8 @@ r	ni	de
 >key	5
 =		o he j	0	0	1	1	0	14	0	1		84	0	-1	0	0	-1	0	0
 c	乵之乘	乵之乓	乵之世	乵之乑	乵之丒
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue
 r	o	he	jian
 r	o	he	le
@@ -18983,7 +19411,8 @@ r	o	he	le
 >key	8
 =		o he ju	0	0	1	1	0	14	0	1		84	0	-1	0	0	-1	0	0
 c	乵之乘	乵之乗	乲丯乗	乵丿乗	乲丰乗
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue
 r	o	he	ju
 r	ni	de	ju
@@ -18993,7 +19422,8 @@ r	ni	de	ju
 >key	3
 =		o he jue	0	0	1	1	0	14	0	1		84	0	-1	0	0	-1	0	0
 c	乵之乘	乵之习	乭之乘	乵之乙	买之乘
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue
 r	o	he	lüe
 r	n	he	jue
@@ -19003,7 +19433,8 @@ r	n	he	jue
 >key	9
 =		o he jue y	0	0	1	1	0	15	0	1		84	0	-1	0	0	-1	0	0
 c	乵之乘丑	乵之习亵	乵之乘仈	乵之乘亸	乵之乘亶
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	yi
 r	o	he	lüe	xian
 r	o	he	jue	zhong
@@ -19013,7 +19444,8 @@ r	o	he	jue	xian
 >key	4
 =		o he jue yi	0	0	1	1	0	15	0	1		84	0	-1	0	0	-1	0	0
 c	乵之乘丑	乵之习亵	乵之乘且	乵之乘𠜎	乵之习丑
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	yi
 r	o	he	lüe	xian
 r	o	he	jue	xi
@@ -19022,7 +19454,8 @@ r	o	he	lüe	yi
 >bs
 =		o he jue y	0	0	1	1	0	15	0	1		84	0	-1	0	0	-1	0	0
 c	乵之乘丑	乵之习亵	乵之乘仈	乵之乘亸	乵之乘亶
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	yi
 r	o	he	lüe	xian
 r	o	he	jue	zhong
@@ -19032,7 +19465,8 @@ r	o	he	jue	xian
 >key	4
 =		o he jue yi	0	0	1	1	0	15	0	1		84	0	-1	0	0	-1	0	0
 c	乵之乘丑	乵之习亵	乵之乘且	乵之乘𠜎	乵之习丑
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	yi
 r	o	he	lüe	xian
 r	o	he	jue	xi
@@ -19041,7 +19475,8 @@ r	o	he	lüe	yi
 >key	2
 =		o he jue xia	0	0	1	1	0	15	0	1		84	0	-1	0	0	-1	0	0
 c	乵之乘亸	乵之习亵	乵之乘亶	乵之乘亳丄	乵之乘丑一
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	xiang
 r	o	he	lüe	xian
 r	o	he	jue	xian
@@ -19050,7 +19485,8 @@ r	o	he	jue	yi	a
 >key	6
 =		o he jue xian	0	0	1	1	0	15	0	1		84	0	-1	0	0	-1	0	0
 c	乵之乘亶	乵之习亵	乵之习亶	乵之乘丑下	乵之乘亵
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	xian
 r	o	he	lüe	xian
 r	o	he	lüe	xian
@@ -19059,7 +19495,8 @@ r	o	he	jue	xian
 >ninekey	6	1	-
 =		o he jue xian	0	0	1	1	0	15	0	1		84	0	-1	0	0	-1	0	0
 c	乵之乘亶	乵之习亵	乵之习亶	乵之乘丑下	乵之乘亵
-y	o	mie	nie	ni	mi	m	n
+y	o	mie	nie	ni	mi	m	n	M	N	O
+ys	o	mie	nie	ni	mi	m	n	字母 M	字母 N	字母 O
 r	o	he	jue	xian
 r	o	he	lüe	xian
 r	o	he	lüe	xian
@@ -19070,7 +19507,8 @@ r	o	he	jue	xian
 ?typeall	94
 =		yi	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
 c	丑	仇	𠜎	亰	人
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	zi
@@ -19080,7 +19518,8 @@ r	yi
 >key	9
 =		yi y	0	0	1	1	0	31	0	1		87	0	-1	0	0	-1	0	0
 c	丑丑	仇东	仈东	仇仇	丑仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi	yi
 r	zhong	you
 r	zhong	you
@@ -19090,7 +19529,8 @@ r	yi	zhong
 >key	4
 =		yi yi	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
 c	丑丑	仇仇	丑𠜎	仈丑	𠜎丑
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi	yi
 r	zhong	zhong
 r	yi	zi
@@ -19099,7 +19539,8 @@ r	zi	yi
 >key	6
 =		yi zho	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
 c	丑仈	仇仇	丑亳乩	丑仇	丑丑乵
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi	zhong
 r	zhong	zhong
 r	yi	xi	men
@@ -19109,7 +19550,8 @@ r	yi	yi	o
 >key	6
 =		yi zhon	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
 c	丑仈	仇仇	丑仇	仈仈	𠜎仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi	zhong
 r	zhong	zhong
 r	yi	zhong
@@ -19118,7 +19560,8 @@ r	zi	zhong
 >key	4
 =		yi zhong	0	0	1	1	0	27	0	1		87	0	-1	0	0	-1	0	0
 c	丑仈	仇仇	丑仇	仈仈	𠜎仇
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi	zhong
 r	zhong	zhong
 r	yi	zhong
@@ -19127,7 +19570,8 @@ r	zi	zhong
 >key	9
 =		yi zhong y	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
 c	丑仈丑	丑仈仈	丑仈亸	丑仈亶	丑仇丑
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi	zhong	yi
 r	yi	zhong	zhong
 r	yi	zhong	xiang
@@ -19136,7 +19580,8 @@ r	yi	zhong	yi
 >key	6
 =		yi zhong wo	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
 c	丑仈亭	丑仈京	丑仇亭	仈仈亭	丑仈七
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi	zhong	wo
 r	yi	zhong	wo
 r	yi	zhong	wo
@@ -19145,7 +19590,8 @@ r	yi	zhong	wo
 >key	8
 =		yi zhong you	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
 c	丑仈东	丑仇东	仈仈东	𠜎仇东	丑仇丆
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi	zhong	you
 r	yi	zhong	you
 r	zhong	zhong	you
@@ -19157,7 +19603,8 @@ Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94		0	0
 >letter	e	1	0
 =		yi zhong you d	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
 c	丑仈东丯	丑仇东丯	丑仈东丰	丑仈东丬	丑仇东丰
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi	zhong	you	de
 r	yi	zhong	you	de
 r	yi	zhong	you	de
@@ -19175,7 +19622,8 @@ Q
 >key	5
 =		l	0	0	1	1	0	28	0	1		89	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -19184,7 +19632,8 @@ r	lai
 >key	4
 =		ji	0	0	1	1	0	12	0	1		90	0	-1	0	0	-1	0	0
 c	乓	乑	乎	乌	乖
-y	ji	li	j	k	l
+y	ji	li	j	k	l	J	K	L
+ys	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jia
@@ -19194,7 +19643,8 @@ r	jie
 >key	2
 =		jia	0	0	1	1	0	11	0	1		91	0	-1	0	0	-1	0	0
 c	乎	乍	乌	乓	乑
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia
 r	jia
 r	jia
@@ -19204,7 +19654,8 @@ r	jian
 >key	6
 =		jian	0	0	1	1	0	13	0	1		92	0	-1	0	0	-1	0	0
 c	乓	乑	乌乵	乔	乍乵
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jia	o
@@ -19213,7 +19664,8 @@ r	jia	o
 >key	6
 =		jian o	0	0	1	1	0	14	0	1		92	0	-1	0	0	-1	0	0
 c	乓乵	乑乵	乓乴	乓下	乓乨
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	o
 r	jian	o
 r	jian	nü
@@ -19222,7 +19674,8 @@ r	jian	men
 >key	4
 =		jian ni	0	0	1	1	0	14	0	1		92	0	-1	0	0	-1	0	0
 c	乓乲	乑乲	乔乲	乓买乃	乓乵义
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni
 r	jian	ni
 r	jian	ni
@@ -19231,7 +19684,8 @@ r	jian	o	hao
 >key	1
 =		jian ni'	0	0	1	1	0	14	0	1		92	0	-1	0	0	-1	0	0
 c	乓乲	乑乲	乔乲	乓买乃	乓乵义
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni
 r	jian	ni
 r	jian	ni
@@ -19240,7 +19694,8 @@ r	jian	o	hao
 >key	5
 =		jian ni'l	0	0	1	1	0	15	0	1		92	0	-1	0	0	-1	0	0
 c	乓乲九	乓乲乓	乑乲乔	乑乲九	乓乲世
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	lai
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19249,7 +19704,8 @@ r	jian	ni	le
 >key	4
 =		jian ni'ji	0	0	1	1	0	15	0	1		92	0	-1	0	0	-1	0	0
 c	乓乲乓	乑乲乔	乑乲乓	乓乲乑	乑乲乑
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jian
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19259,7 +19715,8 @@ r	jian	ni	jian
 >key	2
 =		jian ni'jia	0	0	1	1	0	16	0	1		92	0	-1	0	0	-1	0	0
 c	乓乲乌	乓乲乓	乑乲乔	乑乲乌	乓乲乎
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jia
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19269,7 +19726,8 @@ r	jian	ni	jia
 >key	6
 =		jian ni'jian	0	0	1	1	0	15	0	1		92	0	-1	0	0	-1	0	0
 c	乓乲乓	乑乲乔	乑乲乓	乓乲乑	乓乲乔
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jian
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19289,7 +19747,8 @@ r	he	jue
 >key	5
 =		l	0	0	1	1	0	28	0	1		94	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -19298,7 +19757,8 @@ r	lai
 >key	4
 =		ji	0	0	1	1	0	12	0	1		95	0	-1	0	0	-1	0	0
 c	乓	乑	乎	乌	乖
-y	ji	li	j	k	l
+y	ji	li	j	k	l	J	K	L
+ys	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jia
@@ -19307,7 +19767,8 @@ r	jie
 >key	2
 =		jia	0	0	1	1	0	11	0	1		96	0	-1	0	0	-1	0	0
 c	乎	乍	乌	乓	乑
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia
 r	jia
 r	jia
@@ -19317,7 +19778,8 @@ r	jian
 >key	6
 =		jian	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
 c	乓	乑	乌乵	乔	乍乵
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jia	o
@@ -19326,7 +19788,8 @@ r	jia	o
 >key	6
 =		jian o	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	乓乵	乑乵	乓乴	乓下	乓乨
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	o
 r	jian	o
 r	jian	nü
@@ -19336,7 +19799,8 @@ r	jian	men
 >key	4
 =		jian ni	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	乓乲	乑乲	乔乲	乓买乃	乓乵义
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni
 r	jian	ni
 r	jian	ni
@@ -19345,7 +19809,8 @@ r	jian	o	hao
 >key	5
 =		jian ni l	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	乓乲九	乓乲乓	乑乲乔	乑乲九	乓乲世
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	lai
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19354,7 +19819,8 @@ r	jian	ni	le
 >key	4
 =		jian ni ji	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	乓乲乓	乑乲乔	乑乲乓	乓乲乑	乑乲乑
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jian
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19363,7 +19829,8 @@ r	jian	ni	jian
 >key	2
 =		jian ni jia	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
 c	乓乲乌	乓乲乓	乑乲乔	乑乲乌	乓乲乎
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jia
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19373,7 +19840,8 @@ r	jian	ni	jia
 >bs
 =		jian ni ji	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	乓乲乓	乑乲乔	乑乲乓	乓乲乑	乑乲乑
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jian
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19382,7 +19850,8 @@ r	jian	ni	jian
 >key	2
 =		jian ni jia	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
 c	乓乲乌	乓乲乓	乑乲乔	乑乲乌	乓乲乎
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jia
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19391,7 +19860,8 @@ r	jian	ni	jia
 >key	6
 =		jian ni jian	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	乓乲乓	乑乲乔	乑乲乓	乓乲乑	乓乲乔
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jian
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19406,7 +19876,8 @@ Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5426645426		0	0
 >unpin	4
 =		jian ni jian	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	乓乲乓	乑乲乔	乑乲乓	乓乲乑	乓乲乔
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jian
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19416,7 +19887,8 @@ r	jian	ni	jian
 ?reread
 =		jian ni jian	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	乓乲乓	乑乲乔	乑乲乓	乓乲乑	乓乲乔
-y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
+ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian	ni	jian
 r	jian	ni	jian
 r	jian	ni	jian
@@ -19448,7 +19920,8 @@ r	he	jue
 >key	9
 =		y	0	0	1	1	0	45	0	1		2	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -19458,7 +19931,8 @@ r	zhong
 >key	6
 =		wo	0	0	1	1	0	13	0	1		3	0	-1	0	0	-1	0	0
 c	丈	三	亭	京	七
-y	wo	yo	w	x	y	z
+y	wo	yo	w	x	y	z	W	X	Y	Z
+ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
@@ -19468,7 +19942,8 @@ r	wo
 >key	8
 =		you	0	0	1	1	0	13	0	1		4	0	-1	0	0	-1	0	0
 c	亽	东	丆	亭亦	亭交
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you
 r	you
 r	you
@@ -19478,7 +19953,8 @@ r	wo	ta
 >key	7
 =		you s	0	0	1	1	0	16	0	1		4	0	-1	0	0	-1	0	0
 c	亽于	亽亃	亽二	亽丅	东亃
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	shi
 r	you	shang
 r	you	shi
@@ -19487,7 +19963,8 @@ r	you	shang
 >bs
 =		you	0	0	1	1	0	13	0	1		4	0	-1	0	0	-1	0	0
 c	亽	东	丆	亭亦	亭交
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you
 r	you
 r	you
@@ -19497,7 +19974,8 @@ r	wo	ta
 >key	7
 =		you s	0	0	1	1	0	16	0	1		4	0	-1	0	0	-1	0	0
 c	亽于	亽亃	亽二	亽丅	东亃
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	shi
 r	you	shang
 r	you	shi
@@ -19507,7 +19985,8 @@ r	you	shang
 >key	8
 =		you qu	0	0	1	1	0	16	0	1		4	0	-1	0	0	-1	0	0
 c	亽乼	东乼	丆乼	亭亦乼	京亦乼
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu
 r	you	qu
 r	you	qu
@@ -19516,7 +19995,8 @@ r	wo	ta	qu
 >key	1
 =		you qu'	0	0	1	1	0	16	0	1		4	0	-1	0	0	-1	0	0
 c	亽乼	东乼	丆乼	亭亦乼	京亦乼
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu
 r	you	qu
 r	you	qu
@@ -19526,7 +20006,8 @@ r	wo	ta	qu
 >key	5
 =		you qu'l	0	0	1	1	0	17	0	1		4	0	-1	0	0	-1	0	0
 c	亽乼乚	东乼乙	东乼乚	亽乼乓	亽乼世
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	lai
 r	you	qu	jue
 r	you	qu	lai
@@ -19535,7 +20016,8 @@ r	you	qu	le
 >key	8
 =		you qu'ju	0	0	1	1	0	16	0	1		4	0	-1	0	0	-1	0	0
 c	亽乼乗	东乼乙	东乼乗	亽乼习	东乼习
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	ju
 r	you	qu	jue
 r	you	qu	ju
@@ -19544,7 +20026,8 @@ r	you	qu	lüe
 >key	3
 =		you qu'jue	0	0	1	1	0	16	0	1		4	0	-1	0	0	-1	0	0
 c	亽乼乙	东乼乙	亽乼习	丆乼乙	东乼习
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	jue
 r	you	qu	jue
 r	you	qu	lüe
@@ -19553,7 +20036,8 @@ r	you	qu	lüe
 >letter	a	1	0
 =		you qu'jue a	0	0	1	1	0	18	0	1		4	0	-1	0	0	-1	0	0
 c	东乼乙一	东乼乙七	东乼乙丑	东乼乙丅	东乼乙世
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	jue	a
 r	you	qu	jue	a
 r	you	qu	jue	ang
@@ -19562,7 +20046,8 @@ r	you	qu	jue	ba
 >ninekey	4	0	-
 =		you qu'jue a	0	0	1	1	0	18	0	1		4	0	-1	0	0	-1	0	0
 c	东乼乙一	东乼乙七	东乼乙丑	东乼乙丅	东乼乙世
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you	qu	jue	a
 r	you	qu	jue	a
 r	you	qu	jue	ang
@@ -19576,7 +20061,8 @@ r	you	qu	jue	ba
 >key	9
 =		y	0	0	1	1	0	45	0	1		6	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	yi
 r	zhong
 r	xiang
@@ -19586,7 +20072,8 @@ r	zhong
 >key	6
 =		wo	0	0	1	1	0	13	0	1		7	0	-1	0	0	-1	0	0
 c	丈	三	亭	京	七
-y	wo	yo	w	x	y	z
+y	wo	yo	w	x	y	z	W	X	Y	Z
+ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
@@ -19595,7 +20082,8 @@ r	wo
 >key	8
 =		you	0	0	1	1	0	13	0	1		8	0	-1	0	0	-1	0	0
 c	亽	东	丆	亭亦	亭交
-y	you	zou	wo	yo	w	x	y	z
+y	you	zou	wo	yo	w	x	y	z	W	X	Y	Z
+ys	you	zou	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	you
 r	you
 r	you
@@ -19605,7 +20093,8 @@ r	wo	ta
 >syllable	2	-1
 =		wo't	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	亭亦	亭交	京亦	京交	七亦
-y	t
+y	t	T	U	V
+ys	t	字母 T	字母 U	字母 V
 r	wo	ta
 r	wo	ta
 r	wo	ta
@@ -19614,7 +20103,8 @@ r	wo	ta
 >key	1
 =		wo't'	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	亭亦	亭交	京亦	京交	七亦
-y	t
+y	t	T	U	V
+ys	t	字母 T	字母 U	字母 V
 r	wo	ta
 r	wo	ta
 r	wo	ta
@@ -19623,7 +20113,8 @@ r	wo	ta
 >key	7
 =		wo't's	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	亭亦亃	亭亦亄	亭亦二	亭亦丅	亭亦于
-y	t
+y	t	T	U	V
+ys	t	字母 T	字母 U	字母 V
 r	wo	ta	shang
 r	wo	ta	shang
 r	wo	ta	shi
@@ -19633,7 +20124,8 @@ r	wo	ta	shi
 >key	8
 =		wo't'qu	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	亭亦乼	京亦乼	七亦乼	亭交乼	亭亨乼
-y	t
+y	t	T	U	V
+ys	t	字母 T	字母 U	字母 V
 r	wo	ta	qu
 r	wo	ta	qu
 r	wo	ta	qu
@@ -19642,7 +20134,8 @@ r	wo	ta	qu
 >key	5
 =		wo't'qu l	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	亭亦乼乚	京亦乼乚	七亦乼乚	亭亦乼乓	亭亦乼世
-y	t
+y	t	T	U	V
+ys	t	字母 T	字母 U	字母 V
 r	wo	ta	qu	lai
 r	wo	ta	qu	lai
 r	wo	ta	qu	lai
@@ -19651,7 +20144,8 @@ r	wo	ta	qu	le
 >key	8
 =		wo't'qu ju	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	亭亦乼乗	京亦乼乗	七亦乼乗	亭亦乼习	亭交乼乗
-y	t
+y	t	T	U	V
+ys	t	字母 T	字母 U	字母 V
 r	wo	ta	qu	ju
 r	wo	ta	qu	ju
 r	wo	ta	qu	ju
@@ -19661,7 +20155,8 @@ r	wo	ta	qu	ju
 >key	3
 =		wo't'qu jue	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	亭亦乼乙	京亦乼乙	七亦乼乙	亭亦乼习	亭交乼乙
-y	t
+y	t	T	U	V
+ys	t	字母 T	字母 U	字母 V
 r	wo	ta	qu	jue
 r	wo	ta	qu	jue
 r	wo	ta	qu	jue
@@ -19675,7 +20170,8 @@ Q		wo'8'78583	-
 >key	5
 =		l	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 r	le
 r	jian
 r	jian
@@ -19684,7 +20180,8 @@ r	lai
 >key	4
 =		ji	0	0	1	1	0	12	0	1		12	0	-1	0	0	-1	0	0
 c	乓	乑	乎	乌	乖
-y	ji	li	j	k	l
+y	ji	li	j	k	l	J	K	L
+ys	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jian
 r	jian
 r	jia
@@ -19693,7 +20190,8 @@ r	jie
 >key	2
 =		jia	0	0	1	1	0	11	0	1		13	0	-1	0	0	-1	0	0
 c	乎	乍	乌	乓	乑
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia
 r	jia
 r	jia
@@ -19702,7 +20200,8 @@ r	jian
 >key	3
 =		jia d	0	0	1	1	0	10	0	1		13	0	-1	0	0	-1	0	0
 c	乌丯	乌丰	乌丬	乍丯	乌丶
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	de
 r	jia	de
 r	jia	de
@@ -19711,7 +20210,8 @@ r	jia	de
 >key	2
 =		jia da	0	0	1	1	0	10	0	1		13	0	-1	0	0	-1	0	0
 c	乌严	乎严	乍严	乎两	乌两
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da
 r	jia	da
 r	jia	da
@@ -19720,7 +20220,8 @@ r	jia	da
 >key	6
 =		jia da o	0	0	1	1	0	11	0	1		13	0	-1	0	0	-1	0	0
 c	乌严乵	乌严乶	乎严乵	乌严乴	乌严下
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da	o
 r	jia	da	ou
 r	jia	da	o
@@ -19730,7 +20231,8 @@ r	jia	da	ma
 >key	8
 =		jia da ou	0	0	1	1	0	10	0	1		13	0	-1	0	0	-1	0	0
 c	乌严乶	乎严乶	乌严乸	乌严乴	乎严乸
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da	ou
 r	jia	da	ou
 r	jia	da	ou
@@ -19742,7 +20244,8 @@ Q	-
 >letter	f	0	0
 =		jia da ou f	0	0	1	1	0	11	0	1		13	0	-1	0	0	-1	0	0
 c	乌严乶f	乎严乶f	乌严乸f	乌严乴f	乎严乸f
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 r	jia	da	ou	
 r	jia	da	ou	
 r	jia	da	ou	
@@ -19763,7 +20266,8 @@ r	jia	da	ou
 >key	
 =		m	0	0	1	1	0	9	0	1		1	0	-1	0	0	-1	0	0
 c	下	乨	乧	乥	书
-y	m
+y	m	M
+ys	m	字母 M
 r
 r
 r
@@ -19773,7 +20277,8 @@ r
 >key	
 =		men	0	0	1	1	0	6	0	1		2	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乨乂
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19783,7 +20288,8 @@ r
 >key	
 =		men o	0	0	1	1	0	10	0	1		2	0	-1	0	0	-1	0	0
 c	乨乵	乨丑	乨丅	乨下	乨丏
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19792,7 +20298,8 @@ r
 >key	
 =		men ou	0	0	1	1	0	10	0	1		2	0	-1	0	0	-1	0	0
 c	乨乸	乩乶	乨丢	乪乶	乨专
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19801,7 +20308,8 @@ r
 >key	
 =		men ou j	0	0	1	1	0	10	0	1		2	0	-1	0	0	-1	0	0
 c	乨乸乓	乩乶乓	乨乸乑	乩乶乑	乨丢乓
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19810,7 +20318,8 @@ r
 >key	
 =		men ou jiang	0	0	1	1	0	10	0	1		2	0	-1	0	0	-1	0	0
 c	乨乸乕	乨丢乕	乨乷乕	乩乸乕	乩乶乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19819,7 +20328,8 @@ r
 >key		0	0.9
 =		men ou jiang e	0	0	1	1	0	9	0	1		2	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕亭	乨乸乕京	乨乸乕七	乨
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19829,7 +20339,8 @@ r
 >bs
 =		men ou jiang	0	0	1	1	0	10	0	1		2	0	-1	0	0	-1	0	0
 c	乨乸乕	乨丢乕	乨乷乕	乩乸乕	乩乶乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19839,7 +20350,8 @@ r
 >key		0	0.9
 =		men ou jiang e	0	0	1	1	0	9	0	1		2	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕亭	乨乸乕京	乨乸乕七	乨
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19848,7 +20360,8 @@ r
 >key	
 =		men ou jiang er	0	0	1	1	0	7	0	1		2	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕主	乨	乩	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19857,7 +20370,8 @@ r
 >pin	2
 =		men ou jiang er	0	0	1	1	0	7	0	1		2	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕主	乨	乩	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19875,7 +20389,8 @@ r
 >key	
 =		m	0	0	1	1	0	9	0	1		4	0	-1	0	0	-1	0	0
 c	下	乨	乧	乥	书
-y	m
+y	m	M
+ys	m	字母 M
 r
 r
 r
@@ -19884,7 +20399,8 @@ r
 >key		0	0.9
 =		men	0	0	1	1	0	6	0	1		5	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乨乂
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19894,7 +20410,8 @@ r
 >key		0	0.25
 =		men o	0	0	1	1	0	10	0	1		5	0	-1	0	0	-1	0	0
 c	乨乵	乨丑	乨丅	乨下	乨丏
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19903,7 +20420,8 @@ r
 >key	
 =		men ou	0	0	1	1	0	10	0	1		5	0	-1	0	0	-1	0	0
 c	乨乸	乨丢	乩乶	乨专	乨乷
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19912,7 +20430,8 @@ r
 >key	
 =		men ou j	0	0	1	1	0	10	0	1		5	0	-1	0	0	-1	0	0
 c	乨乸乓	乨乸乑	乨丢乓	乨丢乑	乩乶乓
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19921,7 +20440,8 @@ r
 >key	
 =		men ou jiang	0	0	1	1	0	10	0	1		5	0	-1	0	0	-1	0	0
 c	乨乸乕	乨丢乕	乨乷乕	乨专乕	乪乸乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19930,7 +20450,8 @@ r
 >key	
 =		men ou jiang e	0	0	1	1	0	9	0	1		5	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕亭	乨乸乕京	乨乸乕七	乨
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19939,7 +20460,8 @@ r
 >key	
 =		men ou jiang er	0	0	1	1	0	7	0	1		5	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕主	乨	乩	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19955,7 +20477,8 @@ Q	乪乶乕丽:-1:men ou jiang er
 >unpin	0
 =		men ou jiang er	0	0	1	1	0	7	0	1		5	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕主	乨	乩	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -19980,7 +20503,8 @@ r
 >key	
 =		m	0	0	1	1	0	9	0	1		7	0	-1	0	0	-1	0	0
 c	下	乨	乧	乥	书
-y	m
+y	m	M
+ys	m	字母 M
 r
 r
 r
@@ -19992,7 +20516,8 @@ r
 >key	
 =		m	0	0	1	1	0	9	0	1		9	0	-1	0	0	-1	0	0
 c	下	乨	乧	乥	书
-y	m
+y	m	M
+ys	m	字母 M
 r
 r
 r
@@ -20002,7 +20527,8 @@ r
 >key	
 =		men	0	0	1	1	0	6	0	1		10	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乨乂
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20012,7 +20538,8 @@ r
 >key	
 =		men o	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	乨乵	乨丑	乨丅	乨下	乨丏
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20021,7 +20548,8 @@ r
 >key		0	0.9
 =		men ou	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	乨乸	乨丢	乩乶	乨专	乨乷
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20031,7 +20559,8 @@ r
 >key		0	0.9
 =		men ou j	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	乨乸乓	乨乸乑	乨丢乓	乨丢乑	乨专乓
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20040,7 +20569,8 @@ r
 >key	
 =		men ou jiang	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	乨乸乕	乨丢乕	乨乷乕	乨专乕	乪乸乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20049,7 +20579,8 @@ r
 >key		0	0.9
 =		men ou jiang e	0	0	1	1	0	9	0	1		10	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕亭	乨乸乕京	乨乸乕七	乨
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20058,7 +20589,8 @@ r
 >key		0	0.25
 =		men ou jiang er	0	0	1	1	0	7	0	1		10	0	-1	0	0	-1	0	0
 c	乪乶乕丽	乨乸乕主	乨	乩	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20067,7 +20599,8 @@ r
 >forget	0
 =		men ou jiang er	0	0	1	1	0	7	0	1		10	0	-1	0	0	-1	0	0
 c	乨乸乕主	乨乸乕为	乨	乩	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20077,7 +20610,8 @@ r
 ?reread
 =		men ou jiang er	0	0	1	1	0	7	0	1		10	0	-1	0	0	-1	0	0
 c	乨乸乕主	乨乸乕为	乨	乩	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20086,7 +20620,8 @@ r
 >block	1
 =		men ou jiang er	0	0	1	1	0	6	0	1		10	0	-1	0	0	-1	0	0
 c	乨乸乕主	乨	乩	乪	下
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20095,7 +20630,8 @@ r
 ?reread
 =		men ou jiang er	0	0	1	1	0	6	0	1		10	0	-1	0	0	-1	0	0
 c	乨乸乕主	乨	乩	乪	下
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20117,7 +20653,8 @@ r
 >key		0	0.1
 =		l	0	0	1	1	0	13	0	1		12	0	-1	0	0	-1	0	0
 c	世	丒	乛	习	乞
-y	l
+y	l	L
+ys	l	字母 L
 r
 r
 r
@@ -20127,7 +20664,8 @@ r
 >key	
 =		le	0	0	1	1	0	6	0	1		13	0	-1	0	0	-1	0	0
 c	世	丒	乞	也	世丼
-y	le	lia	l
+y	le	lia	l	L
+ys	le	lia	l	字母 L
 r
 r
 r
@@ -20138,18 +20676,21 @@ Q	0	0	1	1
 >next
 =		le	1	1	0	1	0	6	5	1		13	0	-1	0	0	-1	0	0
 c	习
-y	le	lia	l
+y	le	lia	l	L
+ys	le	lia	l	字母 L
 r
 @uptime	688989
 >next
 =		le	1	1	0	1	0	6	5	1		13	0	-1	0	0	-1	0	0
 c	习
-y	le	lia	l
+y	le	lia	l	L
+ys	le	lia	l	字母 L
 r
 >prev
 =		le	0	0	1	1	0	6	0	1		13	0	-1	0	0	-1	0	0
 c	世	丒	乞	也	世丼
-y	le	lia	l
+y	le	lia	l	L
+ys	le	lia	l	字母 L
 r
 r
 r
@@ -20165,7 +20706,8 @@ r
 >key		0	0.1
 =		m	0	0	1	1	0	9	0	1		15	0	-1	0	0	-1	0	0
 c	下	乨	乧	乥	书
-y	m
+y	m	M
+ys	m	字母 M
 r
 r
 r
@@ -20175,7 +20717,8 @@ r
 >key	
 =		men	0	0	1	1	0	6	0	1		16	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乨乂
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20185,7 +20728,8 @@ r
 >key		0	0.9
 =		men o	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乵	乨丑	乨丅	乨下	乨丏
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20194,7 +20738,8 @@ r
 >key		0	0.5
 =		men ou	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸	乩乶	乨丢	乨专	乨乷
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20203,7 +20748,8 @@ r
 >key	
 =		men ou j	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乓	乩乶乓	乨乸乑	乩乶乑	乨丢乓
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20213,7 +20759,8 @@ r
 >key	
 =		men ou jiang	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乕	乨丢乕	乨乷乕	乩乸乕	乩乶乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20223,7 +20770,8 @@ r
 >key	
 =		men ou jiang w	0	0	1	1	0	9	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乕亭	乨乸乕京	乨乸乕七	乨乸乕享	乨
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20232,7 +20780,8 @@ r
 >key	
 =		men ou jiang er	0	0	1	1	0	6	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乕主	乨	乩	乪	下
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20242,23 +20791,27 @@ r
 >next
 =		men ou jiang er	1	1	0	1	0	6	5	1		16	0	-1	0	0	-1	0	0
 c	乫
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 >select	1
 =		men ou jiang er	1	1	0	1	0	6	5	1		16	0	-1	0	0	-1	0	0
 c	乫
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 >select	1
 =		men ou jiang er	1	1	0	1	0	6	5	1		16	0	-1	0	0	-1	0	0
 c	乫
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 @uptime	692587
 >key		0	0.1
 =		men ou jiang er o	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乕主乵	乨乸乕丼乵	乨乸乕丼丑	乨乸乕主丑	乨乸乕丼万
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20267,7 +20820,8 @@ r
 >key	
 =		men ou jiang er o	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乕主乵	乨乸乕丼乵	乨乸乕丸乵	乨乸乕丽乵	乨丢乕主乵
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20277,7 +20831,8 @@ r
 >key	
 =		men ou jiang er o h	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乕主乵义	乨乸乕丼乵义	乨乸乕主乵之	乨乸乕丼乵之	乨乸乕主乵乇
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20286,7 +20841,8 @@ r
 >key		0	0.9
 =		men ou jiang er o he	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乕主乵之	乨乸乕丼乵之	乨乸乕丸乵之	乨乸乕丽乵之	乨丢乕主乵之
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20296,7 +20852,8 @@ r
 >key	
 =		men ou jiang er o he l	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乕主乵之世	乨乸乕丼乵之世	乨乸乕主乵之丒	乨乸乕丼乵之丒	乨乸乕主乵之乛
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20306,7 +20863,8 @@ r
 >key	
 =		men ou jiang er o he lve	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乕主乵之习	乨乸乕丼乵之习	乨乸乕丸乵之习	乨乸乕丽乵之习	乨丢乕主乵之习
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20316,7 +20874,8 @@ r
 >key		0	0.25
 =		men ou jiang er o he lve x	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乕主乵之习亸	乨乸乕丼乵之习亸	乨乸乕主乵之习亶	乨乸乕丼乵之习亶	乨乸乕主乵之习亳
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20325,7 +20884,8 @@ r
 >key	
 =		men ou jiang er o he lve xian	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
 c	乨乸乕主乵之习亵	乨乸乕丼乵之习亵	乨乸乕丸乵之习亵	乨乸乕丽乵之习亵	乨乸乕为乵之习亵
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20350,7 +20910,8 @@ r
 >key	
 =		y	0	0	1	1	0	8	0	1		18	0	-1	0	0	-1	0	0
 c	丑	亽	人	丆	亻
-y	y
+y	y	Y
+ys	y	字母 Y
 r
 r
 r
@@ -20359,7 +20920,8 @@ r
 >key	
 =		you	0	0	1	1	0	7	0	1		19	0	-1	0	0	-1	0	0
 c	亽	丆	东	亾	丑世
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20368,7 +20930,8 @@ r
 >key		0	0.5
 =		you g	0	0	1	1	0	11	0	1		19	0	-1	0	0	-1	0	0
 c	亽乂	东乂	亽丿	亽乀	东丿
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20378,7 +20941,8 @@ r
 >key		0	0.5
 =		you ge	0	0	1	1	0	11	0	1		19	0	-1	0	0	-1	0	0
 c	亽乀	东乀	亽丿	丆乀	东丿
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20388,7 +20952,8 @@ r
 >key	
 =		you ge zh	0	0	1	1	0	11	0	1		19	0	-1	0	0	-1	0	0
 c	亽乀仇	亽乀仈	东乀仇	东乀仈	丆乀仇
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20398,7 +20963,8 @@ r
 >key	
 =		you ge zhang	0	0	1	1	0	11	0	1		19	0	-1	0	0	-1	0	0
 c	亽乀丐	东乀丐	丆乀丐	亽乀仅	亽丿丐
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20410,7 +20976,8 @@ r
 >key	
 =		e	0	0	1	1	0	13	0	1		21	0	-1	0	0	-1	0	0
 c	丼	亭	京	七	享
-y	e	w
+y	e	w	W	E
+ys	e	w	字母 W	字母 E
 r
 r
 r
@@ -20419,7 +20986,8 @@ r
 >key	
 =		er	0	0	1	1	0	9	0	1		22	0	-1	0	0	-1	0	0
 c	丼	主	丽	丸	为
-y	er	w
+y	er	w	W	E
+ys	er	w	字母 W	字母 E
 r
 r
 r
@@ -20428,7 +20996,8 @@ r
 >key	
 =		er z	0	0	1	1	0	14	0	1		22	0	-1	0	0	-1	0	0
 c	丼𠜎	丼仁	丼什	丼丝	主𠜎
-y	er	w
+y	er	w	W	E
+ys	er	w	字母 W	字母 E
 r
 r
 r
@@ -20437,7 +21006,8 @@ r
 >key	
 =		er zi	0	0	1	1	0	14	0	1		22	0	-1	0	0	-1	0	0
 c	丼𠜎	为𠜎	主𠜎	丸𠜎	丽𠜎
-y	er	w
+y	er	w	W	E
+ys	er	w	字母 W	字母 E
 r
 r
 r
@@ -20451,7 +21021,8 @@ r
 >key	
 =		o	0	0	1	1	0	40	0	1		24	0	-1	0	0	-1	0	0
 c	乵	丑	丅	下	丏
-y	o	ch
+y	o	ch	I	O
+ys	o	ch	字母 I	字母 O
 r
 r
 r
@@ -20461,7 +21032,8 @@ r
 >key	
 =		o	0	0	1	1	0	24	0	1		25	0	-1	0	0	-1	0	0
 c	乵	乵乵	丑乵	丼乵	丌乵
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -20470,7 +21042,8 @@ r
 >key	
 =		o h	0	0	1	1	0	26	0	1		25	0	-1	0	0	-1	0	0
 c	乵义	乵之	乵乇	丑东	丑丑
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -20479,7 +21052,8 @@ r
 >key		0	0.5
 =		o he	0	0	1	1	0	25	0	1		25	0	-1	0	0	-1	0	0
 c	乵之	丑东丼	丑东亭	丑东京	丑东七
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -20489,7 +21063,8 @@ r
 >key	
 =		o he l	0	0	1	1	0	25	0	1		25	0	-1	0	0	-1	0	0
 c	乵之世	乵之丒	乵之乛	乵之习	乵之乞
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -20498,7 +21073,8 @@ r
 >key	
 =		o he lve	0	0	1	1	0	25	0	1		25	0	-1	0	0	-1	0	0
 c	乵之习	乵之乡	乵之不	乵之乢	乵之世亦
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -20508,7 +21084,8 @@ r
 >key		0	0.1
 =		o he lve x	0	0	1	1	0	25	0	1		25	0	-1	0	0	-1	0	0
 c	乵之习亸	乵之习亵	乵之习亶	乵之习亳	乵之习亹
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -20517,7 +21094,8 @@ r
 >bs
 =		o he lve	0	0	1	1	0	25	0	1		25	0	-1	0	0	-1	0	0
 c	乵之习	乵之乡	乵之不	乵之乢	乵之世亦
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -20526,7 +21104,8 @@ r
 >key		0	0.1
 =		o he lve x	0	0	1	1	0	25	0	1		25	0	-1	0	0	-1	0	0
 c	乵之习亸	乵之习亵	乵之习亶	乵之习亳	乵之习亹
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -20535,7 +21114,8 @@ r
 >key		0	0.9
 =		o he lve xian	0	0	1	1	0	25	0	1		25	0	-1	0	0	-1	0	0
 c	乵之习亶	乵之习亵	乵之习亴	乵之乡亶	乵之不亶
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -20553,7 +21133,8 @@ Q	000000a20100000000000000e401c1313b0000000400004fdb0000010f003873706b3a5a495241
 >key	
 =		a	0	0	1	1	0	18	0	1		27	0	-1	0	0	-1	0	0
 c	丑	一	丅	下	丏
-y	a
+y	a	A
+ys	a	字母 A
 r
 r
 r
@@ -20563,7 +21144,8 @@ r
 >key	
 =		an	0	0	1	1	0	12	0	1		28	0	-1	0	0	-1	0	0
 c	下	丌	三	上	不
-y	an
+y	an	A
+ys	an	字母 A
 r
 r
 r
@@ -20593,7 +21175,8 @@ r
 >key	
 =		j	0	0	1	1	0	15	0	1		30	0	-1	0	0	-1	0	0
 c	乓	乑	乗	乎	乌
-y	j	k
+y	j	k	J	K
+ys	j	k	字母 J	字母 K
 r
 r
 r
@@ -20602,7 +21185,8 @@ r
 >key	
 =		jia	0	0	1	1	0	12	0	1		31	0	-1	0	0	-1	0	0
 c	乎	乌	乍	乏	乐
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -20612,7 +21196,8 @@ r
 >bs
 =		j	0	0	1	1	0	15	0	1		32	0	-1	0	0	-1	0	0
 c	乓	乑	乗	乎	乌
-y	j	k
+y	j	k	J	K
+ys	j	k	字母 J	字母 K
 r
 r
 r
@@ -20622,7 +21207,8 @@ r
 >key	
 =		jia	0	0	1	1	0	12	0	1		33	0	-1	0	0	-1	0	0
 c	乎	乌	乍	乏	乐
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -20632,7 +21218,8 @@ r
 >key	
 =		jia d	0	0	1	1	0	17	0	1		33	0	-1	0	0	-1	0	0
 c	乌丯	乌丰	乌丵	乌丶	乌丬
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -20641,7 +21228,8 @@ r
 >key		0	0.1
 =		jia da	0	0	1	1	0	17	0	1		33	0	-1	0	0	-1	0	0
 c	乌严	乎严	乍严	乌两	乎两
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -20651,7 +21239,8 @@ r
 >key	
 =		jia da o	0	0	1	1	0	18	0	1		33	0	-1	0	0	-1	0	0
 c	乌严乵	乌严乶	乌严丑	乎严乵	乌严丅
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -20661,7 +21250,8 @@ r
 >key		0	0.5
 =		jia da ou	0	0	1	1	0	17	0	1		33	0	-1	0	0	-1	0	0
 c	乌严乶	乌严乸	乎严乶	乎严乸	乍严乶
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -20671,7 +21261,8 @@ r
 >bs
 =		jia da o	0	0	1	1	0	18	0	1		33	0	-1	0	0	-1	0	0
 c	乌严乵	乌严乶	乌严丑	乎严乵	乌严丅
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -20681,7 +21272,8 @@ r
 >key		0	0.5
 =		jia da ou	0	0	1	1	0	17	0	1		33	0	-1	0	0	-1	0	0
 c	乌严乶	乌严乸	乎严乶	乎严乸	乍严乶
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -20690,7 +21282,8 @@ r
 >next
 =		jia da ou	1	1	1	1	0	17	5	1		33	0	-1	0	0	-1	0	0
 c	乌	乎	乍	乓	乑
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -20700,7 +21293,8 @@ r
 >next
 =		jia da ou	2	1	1	1	0	17	10	1		33	0	-1	0	0	-1	0	0
 c	乏	乐	乙	乖	乔
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -20710,7 +21304,8 @@ r
 >select	3
 =		乖w da ou	0	0	1	1	0	12	0	1		34	0	-1	0	0	-1	0	0
 c	亭严乶	丽严乶	丼两乸	京严乶	丼两乶
-y	wong	w
+y	wong	w	W	E
+ys	wong	w	字母 W	字母 E
 r
 r
 r
@@ -20727,7 +21322,8 @@ r
 >key	
 =		zh	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丐	仅
-y	zh
+y	zh	V
+ys	zh	字母 V
 r
 r
 r
@@ -20737,7 +21333,8 @@ r
 >key	
 =		zhong	0	0	1	1	0	6	0	1		37	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 r
 r
@@ -20746,7 +21343,8 @@ r
 >key	
 =		zhong y	0	0	1	1	0	13	0	1		37	0	-1	0	0	-1	0	0
 c	仈丑	仇东	仈东	仇丑	仆丑
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 r
 r
@@ -20755,7 +21353,8 @@ r
 >key	
 =		zhong you	0	0	1	1	0	11	0	1		37	0	-1	0	0	-1	0	0
 c	仇东	仈东	仇丆	仈亽	仇亽
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 r
 r
@@ -20776,7 +21375,8 @@ r
 >key	
 =		y	0	0	1	1	0	8	0	1		39	0	-1	0	0	-1	0	0
 c	丑	亽	人	丆	亻
-y	y
+y	y	Y
+ys	y	字母 Y
 r
 r
 r
@@ -20786,7 +21386,8 @@ r
 >key	
 =		you	0	0	1	1	0	7	0	1		40	0	-1	0	0	-1	0	0
 c	亽	丆	东	亾	丑世
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20795,7 +21396,8 @@ r
 >key	
 =		you q	0	0	1	1	0	11	0	1		40	0	-1	0	0	-1	0	0
 c	亽乼	东乼	丆乼	亽乻	东乻
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20804,7 +21406,8 @@ r
 >key	
 =		you qu	0	0	1	1	0	11	0	1		40	0	-1	0	0	-1	0	0
 c	亽乼	东乼	丆乼	亾乼	亽乻
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20814,7 +21417,8 @@ r
 >key	
 =		you qu j	0	0	1	1	0	12	0	1		40	0	-1	0	0	-1	0	0
 c	亽乼乓	东乼乙	东乼乓	亽乼乑	东乼乑
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20824,7 +21428,8 @@ r
 >key	
 =		you qu jue	0	0	1	1	0	11	0	1		40	0	-1	0	0	-1	0	0
 c	亽乼乙	东乼乙	丆乼乙	亾乼乙	亽乼乘
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20833,7 +21438,8 @@ r
 >step	-3
 =		you qu jue	0	0	1	1	0	11	0	1		40	0	5	0	0	-1	0	0
 c	亽乼乙	东乼乙	丆乼乙	亾乼乙	亽乼乘
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20843,7 +21449,8 @@ r
 >step	min
 =		you qu jue	0	0	1	1	0	11	0	1		40	0	0	0	0	-1	0	0
 c	亽乼乙	东乼乙	丆乼乙	亾乼乙	亽乼乘
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -20853,7 +21460,8 @@ r
 >key	
 =		n you qu jue	0	0	1	1	0	10	0	1		41	0	1	0	0	-1	0	0
 c	乴东乼乙	世东乼乙	专东乼乙	世亽乼乙	丙东乼乙
-y	bing	ning	b	n
+y	bing	ning	b	n	B	N
+ys	bing	ning	b	n	字母 B	字母 N
 r
 r
 r
@@ -20862,7 +21470,8 @@ r
 >key		0	0.25
 =		ni you qu jue	0	0	1	1	0	10	0	1		42	0	2	0	0	-1	0	0
 c	乲东乼乙	乲亽乼乙	乲丆乼乙	世丑东乼乙	乴丑东乼乙
-y	ni	bi	nuo	bo	b	n
+y	ni	bi	nuo	bo	b	n	B	N
+ys	ni	bi	nuo	bo	b	n	字母 B	字母 N
 r
 r
 r
@@ -20872,7 +21481,8 @@ r
 >step	max
 =		ni you qu jue	0	0	1	1	0	10	0	1		42	0	-1	0	0	-1	0	0
 c	乲东乼乙	乲亽乼乙	乲丆乼乙	世丑东乼乙	乴丑东乼乙
-y	ni	bi	nuo	bo	b	n
+y	ni	bi	nuo	bo	b	n	B	N
+ys	ni	bi	nuo	bo	b	n	字母 B	字母 N
 r
 r
 r
@@ -20885,7 +21495,8 @@ r
 >key	
 =		m	0	0	1	1	0	9	0	1		44	0	-1	0	0	-1	0	0
 c	下	乨	乧	乥	书
-y	m
+y	m	M
+ys	m	字母 M
 r
 r
 r
@@ -20894,7 +21505,8 @@ r
 >key	
 =		men	0	0	1	1	0	6	0	1		45	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乨乂
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20903,7 +21515,8 @@ r
 >key	
 =		men o	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
 c	乨乵	乨丑	乨丅	乨下	乨丏
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20912,7 +21525,8 @@ r
 >key	
 =		men ou	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
 c	乨乸	乩乶	乨丢	乨乷	乨专
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20921,7 +21535,8 @@ r
 >key	
 =		men ou j	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
 c	乨乸乓	乨乸乑	乨丢乓	乩乶乓	乨丢乑
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20931,7 +21546,8 @@ r
 >key		0	0.5
 =		men ou jiang	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
 c	乨乸乕	乨丢乕	乨乷乕	乨专乕	乩乸乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20940,7 +21556,8 @@ r
 >key		0	0.25
 =		men ou jiang w	0	0	1	1	0	9	0	1		45	0	-1	0	0	-1	0	0
 c	乨乸乕亭	乨乸乕京	乨乸乕七	乨乸乕享	乨
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20949,7 +21566,8 @@ r
 >key	
 =		men ou jiang er	0	0	1	1	0	6	0	1		45	0	-1	0	0	-1	0	0
 c	乨乸乕主	乨	乩	乪	下
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20959,7 +21577,8 @@ r
 >pin	2
 =		men ou jiang er	0	0	1	1	0	6	0	1		45	0	-1	0	0	-1	0	0
 c	乨乸乕主	乩	乨	乪	下
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20978,7 +21597,8 @@ r
 >key	
 =		m	0	0	1	1	0	9	0	1		47	0	-1	0	0	-1	0	0
 c	下	乨	乧	乥	书
-y	m
+y	m	M
+ys	m	字母 M
 r
 r
 r
@@ -20988,7 +21608,8 @@ r
 >key	
 =		men	0	0	1	1	0	6	0	1		48	0	-1	0	0	-1	0	0
 c	乩	乨	乪	乫	乨乂
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -20997,7 +21618,8 @@ r
 >key	
 =		men o	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
 c	乨乵	乨丑	乨丅	乨下	乨丏
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21006,7 +21628,8 @@ r
 >key	
 =		men ou	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
 c	乨乸	乩乶	乨丢	乨乷	乨专
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21015,7 +21638,8 @@ r
 >key	
 =		men ou j	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
 c	乨乸乓	乨乸乑	乩乶乓	乨丢乓	乩乶乑
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21024,7 +21648,8 @@ r
 >key	
 =		men ou jiang	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
 c	乨乸乕	乨丢乕	乨乷乕	乩乸乕	乪乸乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21034,7 +21659,8 @@ r
 >bs
 =		men ou j	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
 c	乨乸乓	乨乸乑	乩乶乓	乨丢乓	乩乶乑
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21043,7 +21669,8 @@ r
 >key	
 =		men ou jiang	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
 c	乨乸乕	乨丢乕	乨乷乕	乩乸乕	乪乸乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21052,7 +21679,8 @@ r
 >key	
 =		men ou jiang e	0	0	1	1	0	9	0	1		48	0	-1	0	0	-1	0	0
 c	乨乸乕主	乨乸乕亭	乨乸乕京	乨乸乕七	乩
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21062,7 +21690,8 @@ r
 >key		0	0.9
 =		men ou jiang er	0	0	1	1	0	6	0	1		48	0	-1	0	0	-1	0	0
 c	乨乸乕主	乩	乨	乪	下
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21080,7 +21709,8 @@ Q	乨:105:men	乸:121:ou	乕:86:jiang	主:60:er
 >unpin	0
 =		men ou jiang er	0	0	1	1	0	6	0	1		48	0	-1	0	0	-1	0	0
 c	乨乸乕主	乩	乨	乪	下
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21109,7 +21739,8 @@ r
 >key	
 =		m	0	0	1	1	0	9	0	1		50	0	-1	0	0	-1	0	0
 c	下	乨	乧	乥	书
-y	m
+y	m	M
+ys	m	字母 M
 r
 r
 r
@@ -21118,7 +21749,8 @@ r
 >key	
 =		men	0	0	1	1	0	6	0	1		51	0	-1	0	0	-1	0	0
 c	乩	乨	乪	乫	乨乂
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21127,7 +21759,8 @@ r
 >key		0	0.25
 =		men o	0	0	1	1	0	10	0	1		51	0	-1	0	0	-1	0	0
 c	乨乵	乨丑	乨丅	乨下	乨丏
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21137,7 +21770,8 @@ r
 >key		0	0.1
 =		men ou	0	0	1	1	0	10	0	1		51	0	-1	0	0	-1	0	0
 c	乨乸	乩乶	乨丢	乨乷	乨专
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21147,7 +21781,8 @@ r
 >key	
 =		men ou j	0	0	1	1	0	10	0	1		51	0	-1	0	0	-1	0	0
 c	乨乸乓	乨乸乑	乩乶乓	乨丢乓	乩乶乑
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21157,7 +21792,8 @@ r
 >key	
 =		men ou jiang	0	0	1	1	0	10	0	1		51	0	-1	0	0	-1	0	0
 c	乨乸乕	乨丢乕	乨乷乕	乩乸乕	乪乸乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21167,7 +21803,8 @@ r
 >key	
 =		men ou jiang e	0	0	1	1	0	9	0	1		51	0	-1	0	0	-1	0	0
 c	乨乸乕主	乨乸乕亭	乨乸乕京	乨乸乕七	乩
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21176,7 +21813,8 @@ r
 >key	
 =		men ou jiang er	0	0	1	1	0	6	0	1		51	0	-1	0	0	-1	0	0
 c	乨乸乕主	乩	乨	乪	下
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21185,7 +21823,8 @@ r
 >forget	0
 =		men chu jiang er	0	0	1	1	0	8	0	1		51	0	-1	0	0	-1	0	0
 c	乨丢乕丼	乨乷乕丼	乨专乕丼	乩	乨
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21194,7 +21833,8 @@ r
 ?reread
 =		men chu jiang er	0	0	1	1	0	8	0	1		51	0	-1	0	0	-1	0	0
 c	乨丢乕丼	乨乷乕丼	乨专乕丼	乩	乨
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21203,7 +21843,8 @@ r
 >block	1
 =		men chu jiang er	0	0	1	1	0	7	0	1		51	0	-1	0	0	-1	0	0
 c	乨丢乕丼	乨专乕丼	乩	乨	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21212,7 +21853,8 @@ r
 ?reread
 =		men chu jiang er	0	0	1	1	0	7	0	1		51	0	-1	0	0	-1	0	0
 c	乨丢乕丼	乨专乕丼	乩	乨	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21234,7 +21876,8 @@ r
 >key		0	0.1
 =		y	0	0	1	1	0	8	0	1		53	0	-1	0	0	-1	0	0
 c	丑	亽	人	丆	亻
-y	y
+y	y	Y
+ys	y	字母 Y
 r
 r
 r
@@ -21244,7 +21887,8 @@ r
 >key	
 =		you	0	0	1	1	0	7	0	1		54	0	-1	0	0	-1	0	0
 c	亽	丆	东	亾	丑世
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21254,7 +21898,8 @@ r
 >key	
 =		you g	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	丆乂	亽乂	丆丿	丆乀	亽丿
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21264,7 +21909,8 @@ r
 >key		0	0.25
 =		you ge	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	丆乀	亽乀	丆丿	亽丿	东乀
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21273,7 +21919,8 @@ r
 >key	
 =		you ge zh	0	0	1	1	0	12	0	1		54	0	-1	0	0	-1	0	0
 c	丆乀仇	亽乀丐	丆乀仈	亽乀仇	亽乀仈
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21282,7 +21929,8 @@ r
 >key		0	0.9
 =		you ge zhang	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	丆乀丐	亽乀丐	东乀丐	丆乀仅	丆丿丐
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21297,7 +21945,8 @@ Q	DICTIONARY	0	spk:ZIRANMA:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m	�
 >forget	2
 =		you ge zhang	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	丆乀丐	亽乀丐	丆乀仅	丆丿丐	亽乀仅
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21307,7 +21956,8 @@ r
 ?reread
 =		you ge zhang	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	丆乀丐	亽乀丐	丆乀仅	丆丿丐	亽乀仅
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21316,7 +21966,8 @@ r
 >unpin	2
 =		you ge zhang	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	丆乀丐	亽乀丐	丆乀仅	丆丿丐	亽乀仅
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21339,7 +21990,8 @@ Q	东
 >key	
 =		m	0	0	1	1	0	9	0	1		56	0	-1	0	0	-1	0	0
 c	下	乨	乧	乥	书
-y	m
+y	m	M
+ys	m	字母 M
 r
 r
 r
@@ -21348,7 +22000,8 @@ r
 >key	
 =		men	0	0	1	1	0	6	0	1		57	0	-1	0	0	-1	0	0
 c	乩	乨	乪	乫	乨乂
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21357,7 +22010,8 @@ r
 >key	
 =		men o	0	0	1	1	0	10	0	1		57	0	-1	0	0	-1	0	0
 c	乨乵	乨丑	乨丅	乨下	乨丏
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21367,7 +22021,8 @@ r
 >key		0	0.9
 =		men chu	0	0	1	1	0	10	0	1		57	0	-1	0	0	-1	0	0
 c	乨丢	乨乸	乩乶	乨乷	乨专
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21377,7 +22032,8 @@ r
 >key	
 =		men chu j	0	0	1	1	0	10	0	1		57	0	-1	0	0	-1	0	0
 c	乨丢乓	乨丢乑	乩乶乓	乩乶乑	乨丢乗
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21387,7 +22043,8 @@ r
 >key		0	0.5
 =		men chu jiang	0	0	1	1	0	10	0	1		57	0	-1	0	0	-1	0	0
 c	乨丢乕	乨乸乕	乨乷乕	乩乶乕	乨专乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21397,7 +22054,8 @@ r
 >key	
 =		men chu jiang e	0	0	1	1	0	10	0	1		57	0	-1	0	0	-1	0	0
 c	乨丢乕丼	乨丢乕亭	乨丢乕京	乨丢乕七	乨丢乓丯
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21406,7 +22064,8 @@ r
 >key		0	0.5
 =		men chu jiang er	0	0	1	1	0	7	0	1		57	0	-1	0	0	-1	0	0
 c	乨丢乕丼	乨丢乕丽	乩	乨	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21418,7 +22077,8 @@ Q	乨:105:men	丢:35:chu	乕:86:jiang	丽:62:er
 >step	-1
 =		men chu jiang er	0	0	1	1	0	7	0	1		57	0	15	0	0	-1	0	0
 c	乨丢乕丼	乨丢乕丽	乩	乨	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21428,7 +22088,8 @@ r
 >cursor	0
 =		men chu jiang er	0	0	1	1	0	7	0	1		57	0	0	0	0	-1	0	0
 c	乨丢乕丼	乨丢乕丽	乩	乨	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21438,7 +22099,8 @@ r
 >key	
 =		g men chu jiang er	0	0	1	1	0	14	0	1		58	0	1	0	0	-1	0	0
 c	丿乨丢乕丼	乀乨丢乕丼	乄乨丢乕丼	丿乩乶乕丼	丿乨丢乕丽
-y	f	g
+y	f	g	F	G
+ys	f	g	字母 F	字母 G
 r
 r
 r
@@ -21448,7 +22110,8 @@ r
 >key		0	0.1
 =		guo men chu jiang er	0	0	1	1	0	11	0	1		59	0	3	0	0	-1	0	0
 c	乃乨丢乕丼	乄乨丢乕丼	乄乩乶乕丼	乃乨丢乕丽	乄乨丢乕丽
-y	guo	fo	f	g
+y	guo	fo	f	g	F	G
+ys	guo	fo	f	g	字母 F	字母 G
 r
 r
 r
@@ -21457,7 +22120,8 @@ r
 >step	max
 =		guo men chu jiang er	0	0	1	1	0	11	0	1		59	0	-1	0	0	-1	0	0
 c	乃乨丢乕丼	乄乨丢乕丼	乄乩乶乕丼	乃乨丢乕丽	乄乨丢乕丽
-y	guo	fo	f	g
+y	guo	fo	f	g	F	G
+ys	guo	fo	f	g	字母 F	字母 G
 r
 r
 r
@@ -21479,7 +22143,8 @@ r
 >key	
 =		j	0	0	1	1	0	15	0	1		61	0	-1	0	0	-1	0	0
 c	乓	乖	乑	乗	乎
-y	j	k
+y	j	k	J	K
+ys	j	k	字母 J	字母 K
 r
 r
 r
@@ -21488,7 +22153,8 @@ r
 >key		0	0.9
 =		jia	0	0	1	1	0	12	0	1		62	0	-1	0	0	-1	0	0
 c	乎	乌	乍	乏	乐
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -21498,7 +22164,8 @@ r
 >key		0	0.25
 =		jia d	0	0	1	1	0	17	0	1		62	0	-1	0	0	-1	0	0
 c	乌丯	乌丰	乌丵	乌丶	乌丬
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -21508,7 +22175,8 @@ r
 >key	
 =		jia da	0	0	1	1	0	17	0	1		62	0	-1	0	0	-1	0	0
 c	乌严	乎严	乎两	乌两	乍严
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -21517,7 +22185,8 @@ r
 >key		0	0.5
 =		jia da o	0	0	1	1	0	18	0	1		62	0	-1	0	0	-1	0	0
 c	乌严乵	乌严乶	乎严乵	乌严丑	乎严丑
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -21526,7 +22195,8 @@ r
 >key	
 =		jia da ou	0	0	1	1	0	18	0	1		62	0	-1	0	0	-1	0	0
 c	乌严乶	乖丼两乸	乎严乶	乌严乸	乎严乸
-y	jia	ke	kua	j	k
+y	jia	ke	kua	j	k	J	K
+ys	jia	ke	kua	j	k	字母 J	字母 K
 r
 r
 r
@@ -21543,7 +22213,8 @@ r
 >key	
 =		y	0	0	1	1	0	8	0	1		64	0	-1	0	0	-1	0	0
 c	丑	亽	人	丆	亻
-y	y
+y	y	Y
+ys	y	字母 Y
 r
 r
 r
@@ -21552,7 +22223,8 @@ r
 >key	
 =		you	0	0	1	1	0	7	0	1		65	0	-1	0	0	-1	0	0
 c	亽	丆	东	亾	丑世
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21561,7 +22233,8 @@ r
 >key	
 =		you q	0	0	1	1	0	11	0	1		65	0	-1	0	0	-1	0	0
 c	亽乼	东乼	丆乼	亽乻	东乻
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21570,7 +22243,8 @@ r
 >key	
 =		you qu	0	0	1	1	0	11	0	1		65	0	-1	0	0	-1	0	0
 c	亽乼	东乼	丆乼	亾乼	亽乻
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21580,7 +22254,8 @@ r
 >key	
 =		you qu j	0	0	1	1	0	12	0	1		65	0	-1	0	0	-1	0	0
 c	亽乼乓	东乼乙	亽乼乑	东乼乓	东乼乑
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21590,7 +22265,8 @@ r
 >key	
 =		you qu jue	0	0	1	1	0	11	0	1		65	0	-1	0	0	-1	0	0
 c	亽乼乙	东乼乙	丆乼乙	亾乼乙	亽乼乘
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21599,7 +22275,8 @@ r
 >pick	11
 =		you qu jue	0	0	1	1	0	11	0	1		65	0	-1	0	0	-1	0	0
 c	亽乼乙	东乼乙	丆乼乙	亾乼乙	亽乼乘
-y	you	yin	y
+y	you	yin	y	Y
+ys	you	yin	y	字母 Y
 r
 r
 r
@@ -21613,7 +22290,8 @@ r
 >key	
 =		o	0	0	1	1	0	40	0	1		67	0	-1	0	0	-1	0	0
 c	乵	丑	丅	下	丏
-y	o	ch
+y	o	ch	I	O
+ys	o	ch	字母 I	字母 O
 r
 r
 r
@@ -21622,7 +22300,8 @@ r
 >key		0	0.5
 =		o	0	0	1	1	0	24	0	1		68	0	-1	0	0	-1	0	0
 c	乵	乵乵	丑乵	丼乵	丌乵
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -21632,7 +22311,8 @@ r
 >key		0	0.1
 =		o h	0	0	1	1	0	26	0	1		68	0	-1	0	0	-1	0	0
 c	乵义	乵之	乵乇	乵么	丑东
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -21641,7 +22321,8 @@ r
 >key		0	0.5
 =		o he	0	0	1	1	0	25	0	1		68	0	-1	0	0	-1	0	0
 c	乵之	乵义丼	乵义亭	乵义京	丑东丼
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -21651,7 +22332,8 @@ r
 >key	
 =		o he l	0	0	1	1	0	25	0	1		68	0	-1	0	0	-1	0	0
 c	乵之世	乵之丒	乵之乛	乵之习	乵之乞
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -21660,7 +22342,8 @@ r
 >key	
 =		o he lve	0	0	1	1	0	25	0	1		68	0	-1	0	0	-1	0	0
 c	乵之习	乵之乡	乵之不	乵之乢	乵之世亦
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -21669,7 +22352,8 @@ r
 >key		0	0.9
 =		o he lve x	0	0	1	1	0	26	0	1		68	0	-1	0	0	-1	0	0
 c	乵之习亸	乵之习亵	乵之习亶	乵之习亳	乵之习亹
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -21678,7 +22362,8 @@ r
 >key	
 =		o he lve xian	0	0	1	1	0	25	0	1		68	0	-1	0	0	-1	0	0
 c	乵之习亶	乵之习亵	乵之习亴	乵之乡亶	乵之不亶
-y	o	chi	chuo	ch
+y	o	chi	chuo	ch	I	O
+ys	o	chi	chuo	ch	字母 I	字母 O
 r
 r
 r
@@ -21693,7 +22378,8 @@ r
 >key		0	0.9
 =		m	0	0	1	1	0	9	0	1		70	0	-1	0	0	-1	0	0
 c	下	乨	乧	乥	书
-y	m
+y	m	M
+ys	m	字母 M
 r
 r
 r
@@ -21704,7 +22390,8 @@ r
 >key		0	0.9
 =		m	0	0	1	1	0	9	0	1		72	0	-1	0	0	-1	0	0
 c	下	乨	乧	乥	书
-y	m
+y	m	M
+ys	m	字母 M
 r
 r
 r
@@ -21714,7 +22401,8 @@ r
 >key		0	0.25
 =		men	0	0	1	1	0	6	0	1		73	0	-1	0	0	-1	0	0
 c	乩	乨	乪	乫	乨乂
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21724,7 +22412,8 @@ r
 >key		0	0.9
 =		men o	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
 c	乨乵	乨丑	乨丅	乨下	乨丏
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21734,7 +22423,8 @@ r
 >key		0	0.9
 =		men chu	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
 c	乨丢	乩乶	乨乸	乨乷	乨专
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21744,7 +22434,8 @@ r
 >key	
 =		men chu j	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
 c	乨丢乓	乨丢乑	乩乶乓	乩乶乑	乨丢乗
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21754,7 +22445,8 @@ r
 >key	
 =		men chu jiang	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
 c	乨丢乕	乩乶乕	乨乸乕	乨乷乕	乩丢乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21764,7 +22456,8 @@ r
 >bs
 =		men chu j	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
 c	乨丢乓	乨丢乑	乩乶乓	乩乶乑	乨丢乗
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21774,7 +22467,8 @@ r
 >key	
 =		men chu jiang	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
 c	乨丢乕	乩乶乕	乨乸乕	乨乷乕	乩丢乕
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21784,7 +22478,8 @@ r
 >key	
 =		men chu jiang e	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
 c	乨丢乕丼	乨丢乕亭	乨丢乕京	乨丢乕七	乨丢乓丯
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21793,7 +22488,8 @@ r
 >key	
 =		men chu jiang er	0	0	1	1	0	7	0	1		73	0	-1	0	0	-1	0	0
 c	乨丢乕丼	乨丢乕丽	乩	乨	乪
-y	men	meng	m
+y	men	meng	m	M
+ys	men	meng	m	字母 M
 r
 r
 r
@@ -21807,7 +22503,8 @@ r
 >key	
 =		a	0	0	1	1	0	18	0	1		75	0	-1	0	0	-1	0	0
 c	丑	一	丅	下	丏
-y	a
+y	a	A
+ys	a	字母 A
 r
 r
 r
@@ -21817,7 +22514,8 @@ r
 >key	
 =		an	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
 c	下	丌	三	上	不
-y	an
+y	an	A
+ys	an	字母 A
 r
 r
 r
@@ -21838,7 +22536,8 @@ Q	丏
 >step	-3
 =		an	0	0	1	1	0	12	0	1		76	0	0	0	0	-1	0	0
 c	下	丌	三	上	不
-y	an
+y	an	A
+ys	an	字母 A
 r
 r
 r
@@ -21848,7 +22547,8 @@ r
 >cursor	0
 =		an	0	0	1	1	0	12	0	1		76	0	0	0	0	-1	0	0
 c	下	丌	三	上	不
-y	an
+y	an	A
+ys	an	字母 A
 r
 r
 r
@@ -21857,7 +22557,8 @@ r
 >key	
 =		z an	0	0	1	1	0	7	0	1		77	0	1	0	0	-1	0	0
 c	𠜎下	什下	𠜎丌	什丌	𠜎三
-y	za	z
+y	za	z	Z
+ys	za	z	字母 Z
 r
 r
 r
@@ -21866,7 +22567,8 @@ r
 >key		0	0.1
 =		zi an	0	0	1	1	0	10	0	1		78	0	2	0	0	-1	0	0
 c	𠜎下	𠜎丌	𠜎三	介下	仉下
-y	zi	zuo	z
+y	zi	zuo	z	Z
+ys	zi	zuo	z	字母 Z
 r
 r
 r
@@ -21876,7 +22578,8 @@ r
 >step	max
 =		zi an	0	0	1	1	0	10	0	1		78	0	-1	0	0	-1	0	0
 c	𠜎下	𠜎丌	𠜎三	介下	仉下
-y	zi	zuo	z
+y	zi	zuo	z	Z
+ys	zi	zuo	z	字母 Z
 r
 r
 r
@@ -21892,7 +22595,8 @@ r
 >key	
 =		zh	0	0	1	1	0	9	0	1		80	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丐	仅
-y	zh
+y	zh	V
+ys	zh	字母 V
 r
 r
 r
@@ -21902,7 +22606,8 @@ r
 >key	
 =		zhong	0	0	1	1	0	6	0	1		81	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 r
 r
@@ -21911,7 +22616,8 @@ r
 >key	
 =		zhong y	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
 c	仈丑	仇东	仈东	仇丆	仇丑
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 r
 r
@@ -21920,7 +22626,8 @@ r
 >key	
 =		zhong you	0	0	1	1	0	11	0	1		81	0	-1	0	0	-1	0	0
 c	仇东	仇丆	仈东	仈亽	仇亽
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 r
 r
@@ -21930,7 +22637,8 @@ r
 >next
 =		zhong you	1	1	1	1	0	11	5	1		81	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丐
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 r
 r
@@ -21940,19 +22648,22 @@ r
 >next
 =		zhong you	2	1	0	1	0	11	10	1		81	0	-1	0	0	-1	0	0
 c	丁
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 @uptime	742777
 >select	4
 =		zhong you	2	1	0	1	0	11	10	1		81	0	-1	0	0	-1	0	0
 c	丁
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 @uptime	743059
 >drop
 =		zhong you	0	0	1	1	0	11	0	1		81	0	-1	0	0	-1	0	0
 c	仇东	仇丆	仈东	仈亽	仇亽
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 r
 r
@@ -21962,7 +22673,8 @@ r
 >remember	1	0	x
 =		zhong you	0	0	1	1	0	11	0	1		81	0	-1	0	0	-1	0	0
 c	仇东	仇丆	仈东	仈亽	仇亽
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 r
 r
@@ -21971,7 +22683,8 @@ r
 >key	
 =		zhong you a	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
 c	仈东丑	仇东丑	仈东一	仈东丅	仇丆丑
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 r
 r
@@ -21980,7 +22693,8 @@ r
 >key	
 =		zhong you an	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
 c	仈东下	仇东下	仇丆下	仈东丌	仇东丌
-y	zhong	zhuang	zh
+y	zhong	zhuang	zh	V
+ys	zhong	zhuang	zh	字母 V
 r
 r
 r
@@ -21996,7 +22710,8 @@ r
 >key	
 =		a	0	0	1	1	0	18	0	1		83	0	-1	0	0	-1	0	0
 c	丑	一	丅	下	丏
-y	a
+y	a	A
+ys	a	字母 A
 r
 r
 r
@@ -22006,7 +22721,8 @@ r
 >key	
 =		an	0	0	1	1	0	12	0	1		84	0	-1	0	0	-1	0	0
 c	下	丌	三	上	不
-y	an
+y	an	A
+ys	an	字母 A
 r
 r
 r

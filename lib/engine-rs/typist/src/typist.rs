@@ -310,6 +310,8 @@ pub struct Reply {
     /// The nine keys' syllables offered for what is typed, and the list's id their picks name ([syllable]).
     pub syllables: Vec<String>,
     pub syllables_id: i32,
+    /// [syllables] as a screen reader says them where that is not as shown (a key's letter as 字母 A); empty: as shown.
+    pub syllables_said: Vec<String>,
     /// Beside each of [candidates] (a table's keys still to press), empty for none; as many, or none at all.
     pub hints: Vec<String>,
     /// One per code point of each of [candidates] (候选词注音, or a hint's reading), empty for none; none at all when no

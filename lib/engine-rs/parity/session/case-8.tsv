@@ -6016,62 +6016,75 @@ c	之乘	乣丑
 >key		0	0.25
 =		a	0	0	1	1	0	56	0	1		1	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	丑
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 >key	
 =		ai	0	0	1	1	0	12	0	1		2	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	385195
 >key		0	0.5
 =		ai m	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
 c	丅下	丅乨	丅书	丈下	丈乨
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	385743
 >key		0	0.1
 =		ai ma	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
 c	丅下	丅书	丈下	万下	丅乧
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma j	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乗	丅书乓	丅下乎
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	385980
 >bs
 =		ai ma	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
 c	丅下	丅书	丈下	万下	丅乧
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma j	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乗	丅书乓	丅下乎
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.5
 =		ai ma ji	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅书乓	丅下乎	丅书乑
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	386482
 >key		0	0.25
 =		ai ma jia	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
 c	丅下乌	丈下乌	万下乌	丅下乎	丅书乌
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	387320
 >key		0	0.9
 =		ai ma jian	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅书乓	丅书乑	丈下乓
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	388046
 >key		0	0.25
 =		ai ma jian m	0	0	1	1	0	13	0	1		2	0	-1	0	0	-1	0	0
 c	丅下乓乨	丅下乑下	丅下乑乨	丅书乓下	丅
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma jian ma	0	0	1	1	0	13	0	1		2	0	-1	0	0	-1	0	0
 c	丅下乑下	丅书乓下	丅下乓书	丅书乑下	丅
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @unimport	32
 ?reread
 =		ai ma jian ma	0	0	1	1	0	13	0	1		2	0	-1	0	0	-1	0	0
 c	丅下乑下	丅书乓下	丅下乓书	丅书乑下	丅
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	388110
 ?cand	0	8
 Q	丅下乑下		
@@ -6085,26 +6098,31 @@ Q	万
 >step	-2
 =		ai ma jian ma	0	0	1	1	0	13	0	1		2	0	10	0	0	-1	0	0
 c	丅下乑下	丅书乓下	丅下乓书	丅书乑下	丅
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	388439
 >step	min
 =		ai ma jian ma	0	0	1	1	0	13	0	1		2	0	0	0	0	-1	0	0
 c	丅下乑下	丅书乓下	丅下乓书	丅书乑下	丅
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	389049
 >key		0	0.25
 =		n ai ma jian ma	0	0	1	1	0	14	0	1		3	0	1	0	0	-1	0	0
 c	乭丅下乓下	乭丅下乑下	买丅下乓下	乭万下乓下	买丅下乑下
-y	bai	nai	ba	na	b	n
+y	bai	nai	ba	na	b	n	B	N
+ys	bai	nai	ba	na	b	n	字母 B	字母 N
 @uptime	389581
 >key	
 =		ba ai ma jian ma	0	0	1	1	0	14	0	1		4	0	2	0	0	-1	0	0
 c	丒丅下乓下	丒丅下乑下	丒丅书乓下	丒万下乓下	乬丄丅下乓下
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 >step	max
 =		ba ai ma jian ma	0	0	1	1	0	14	0	1		4	0	-1	0	0	-1	0	0
 c	丒丅下乓下	丒丅下乑下	丒丅书乓下	丒万下乓下	乬丄丅下乓下
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 >select	0
 =	丒丅下乓下		0	0	0	1	0	0	0	0		5	0	-1	0	0	-1	0	0
 >drop
@@ -6113,11 +6131,13 @@ y	ba	na	b	n
 >key	
 =		n	0	0	1	1	0	15	0	1		6	0	-1	0	0	-1	0	0
 c	乴	乭	丒	丙	买
-y	b	n
+y	b	n	B	N
+ys	b	n	字母 B	字母 N
 >key	
 =		ba	0	0	1	1	0	11	0	1		7	0	-1	0	0	-1	0	0
 c	丒	乬丄	乭一	乭丁	丕
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @mark	0
 @mark	1
 @uptime	390697
@@ -6128,12 +6148,14 @@ y	ba	na	b	n
 >key	
 =		n	0	0	1	1	0	15	0	1		9	0	-1	0	0	-1	0	0
 c	乴	乭	丒	丙	买
-y	b	n
+y	b	n	B	N
+ys	b	n	字母 B	字母 N
 @uptime	391953
 >key		0	0.25
 =		ba	0	0	1	1	0	11	0	1		10	0	-1	0	0	-1	0	0
 c	丒	乬丄	乭一	乭丁	丕
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @uptime	392725
 ?cand	0	8
 Q	丒		
@@ -6147,12 +6169,14 @@ Q	乮
 >block	0
 =		n a	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	乬丄	乭一	乭丁	丕	且
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @uptime	393514
 ?reread
 =		n a	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	乬丄	乭一	乭丁	丕	且
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @uptime	393715
 ?cand	0	8
 Q	乬丄		
@@ -6172,46 +6196,55 @@ c	亱乸不
 >key		0	0.25
 =		z	0	0	1	1	0	30	0	1		12	0	-1	0	0	-1	0	0
 c	仇	仈	亸	亶	仆
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >bs
 =			0	0	0	1	0	0	0	0		13	0	-1	0	0	-1	0	0
 >key		0	0.25
 =		z	0	0	1	1	0	30	0	1		14	0	-1	0	0	-1	0	0
 c	仇	仈	亸	亶	仆
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key		0	0.25
 =		zi	0	0	1	1	0	15	0	1		15	0	-1	0	0	-1	0	0
 c	𠜎	亰	亸	亳	亶
-y	zi	zu	xi	xu	z	x
+y	zi	zu	xi	xu	z	x	Z	X
+ys	zi	zu	xi	xu	z	x	字母 Z	字母 X
 >key		0	0.25
 =		xia	0	0	1	1	0	19	0	1		16	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	亹	𠜎一
-y	xia	zu	zi	xi	xu	z	x
+y	xia	zu	zi	xi	xu	z	x	Z	X
+ys	xia	zu	zi	xi	xu	z	x	字母 Z	字母 X
 >key	
 =		xian	0	0	1	1	0	18	0	1		17	0	-1	0	0	-1	0	0
 c	亶	亵	亸	亰下	𠜎下
-y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x
+y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	字母 Z	字母 X
 @uptime	393998
 >key		0	0.25
 =		xi an j	0	0	1	1	0	20	0	1		18	0	-1	0	0	-1	0	0
 c	亰丌乓	亰丌乌	亰丌乑	亶乓	亶乑
-y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x
+y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	字母 Z	字母 X
 @uptime	394071
 >key		0	0.9
 =		xi an ji	0	0	1	1	0	20	0	1		18	0	-1	0	0	-1	0	0
 c	亰丌乓	亰丌乌	亰丌乑	亶乓	亶乑
-y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x
+y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	字母 Z	字母 X
 @uptime	394690
 >key	
 =		xi an jia	0	0	1	1	0	15	0	1		18	0	-1	0	0	-1	0	0
 c	亰丌乌	亰丌乎	亶	𠜎	仉
-y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x
+y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	字母 Z	字母 X
 @unimport	40
 @uptime	395414
 ?reread
 =		xi an jia	0	0	1	1	0	15	0	1		18	0	-1	0	0	-1	0	0
 c	亰丌乌	亰丌乎	亶	𠜎	仉
-y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x
+y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	字母 Z	字母 X
 @uptime	396301
 ?cand	0	8
 Q	亰丌乌		
@@ -6225,107 +6258,129 @@ Q	亱
 >select	3
 =		𠜎an jia	0	0	1	1	0	16	0	1		19	0	-1	0	0	-1	0	0
 c	下乌	丌乌	丌乎	下乎	丌乓
-y	an	a	s
+y	an	a	s	A	S
+ys	an	a	s	字母 A	字母 S
 >context	亲乴丨两	xy	二下乻,
 =			0	0	0	1	0	0	0	0		20	0	-1	0	0	-1	0	0
 @uptime	397123
 >key	
 =		l	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
 c	世	丒	乛	乞	九
-y	l
+y	l	L
+ys	l	字母 L
 >key		0	0.5
 =		lv	0	0	0	1	0	3	0	1		22	0	-1	0	0	-1	0	0
 c	乡	不	乢
-y	lv	l
+y	lv	l	L
+ys	lv	l	字母 L
 >key	
 =		lve	0	0	0	1	0	3	0	1		23	0	-1	0	0	-1	0	0
 c	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	397564
 >key	
 =		lve a	0	0	1	1	0	8	0	1		23	0	-1	0	0	-1	0	0
 c	乡一	乡七	乡丁	乡亃	乡于
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve an	0	0	1	1	0	8	0	1		23	0	-1	0	0	-1	0	0
 c	乡下	乡丌	乡丑	乡三	不下
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	398380
 >key		0	0.1
 =		lve ang	0	0	1	1	0	8	0	1		23	0	-1	0	0	-1	0	0
 c	乡丑	乡丐	不丑	乡丏	乢丑
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang j	0	0	0	1	0	4	0	1		23	0	-1	0	0	-1	0	0
 c	乡丐乗	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang ji	0	0	0	1	0	4	0	1		23	0	-1	0	0	-1	0	0
 c	乡丐乎	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	398660
 >key	
 =		lve ang jia	0	0	1	1	0	7	0	1		23	0	-1	0	0	-1	0	0
 c	乡丑乌	乡丐乌	乡丐乎	乡丑乎	乡
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	398750
 >key		0	0.9
 =		lve abgjuab	0	0	0	1	0	3	0	1		23	0	-1	0	0	-1	0	0
 c	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @mark	1
 @uptime	398838
 >select	0
 =		乡ang jian	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丑乓	丑乑	丐乓	丐乑	丏乓
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 @import	46
 >key		0	0.25
 =		乡ang jian l	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丑乓世	丑乑世	丑乓丒	丐乓世	丑乑丒
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 >key		0	0.5
 =		乡ang jian lv	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丐乒乡	丑乒乡	丑乓乡	丑乑乡	丐乓乡
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 @uptime	399050
 >key	
 =		乡ang jian lve	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丐乒乡	丑乑乡	丑乒乡	丑乓乡	丐乓乡
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 >key	
 =		乡ang jian lve a	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丐乒乡一	丑乒乡一	丐乒乡丁	丐乒乡七	丑乑乡一
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 @uptime	399934
 >key	
 =		乡ang jian lve an	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丐乒乡下	丑乒乡下	丑乑乡下	丑乓乡下	丐乒乡丌
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 @uptime	400438
 >key		0	0.1
 =		乡ang jian lve ang	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丑乑乡丑	丑乓乡丑	丐乒乡丑	丑乒乡丑	丐乓乡丑
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 @uptime	400930
 >key	
 =		乡ang jian lve ang j	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丑乑乡丐乓	丑乓乡丐乓	丑乑乡丐乑	丑乓乡丐乑	丑乑乡丑乓
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 @uptime	401143
 >key	
 =		乡ang jian lve ang ji	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丑乑乡丐乓	丑乓乡丐乓	丑乑乡丐乑	丑乓乡丐乑	丑乑乡丑乓
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 @uptime	401769
 >key	
 =		乡ang jian lve ang jia	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丑乑乡丑乌	丑乓乡丑乌	丐乒乡丑乌	丑乑乡丐乌	丑乓乡丐乌
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 >key	
 =		乡ang jian lve ang jian	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丑乑乡丑乓	丑乑乡丑乑	丑乓乡丑乓	丑乓乡丑乑	丐乒乡丑乓
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 @uptime	401843
 ?cand	0	8
 Q	丑乑乡丑乓		
@@ -6340,11 +6395,13 @@ Q	下
 >forget	0
 =		乡ang jian lve ang jian	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丑乑乡丑乓	丑乑乡丑乑	丑乓乡丑乓	丑乓乡丑乑	丐乒乡丑乓
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 ?reread
 =		乡ang jian lve ang jian	0	0	1	1	0	21	0	1		24	0	-1	0	0	-1	0	0
 c	丑乑乡丑乓	丑乑乡丑乑	丑乓乡丑乓	丑乓乡丑乑	丐乒乡丑乓
-y	ang	an	a	s
+y	ang	an	a	s	A	S
+ys	ang	an	a	s	字母 A	字母 S
 ?why	0
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 >select	0
@@ -6354,33 +6411,40 @@ c	之乘	乣丑
 ?typeall	
 =		guo	0	0	0	1	0	4	0	1		28	0	-1	0	0	-1	0	0
 c	乄	乃	乆	久
-y	guo	huo	gu	hu	g	h
+y	guo	huo	gu	hu	g	h	G	H
+ys	guo	huo	gu	hu	g	h	字母 G	字母 H
 @uptime	402995
 >key	
 =		guo q	0	0	1	1	0	9	0	1		28	0	-1	0	0	-1	0	0
 c	乄乼	乄亭	乄七	乃乼	乃亭
-y	guo	huo	gu	hu	g	h
+y	guo	huo	gu	hu	g	h	G	H
+ys	guo	huo	gu	hu	g	h	字母 G	字母 H
 >key		0	0.25
 =		guo qu	0	0	1	1	0	9	0	1		28	0	-1	0	0	-1	0	0
 c	乄乼	乃乼	乆乼	久乼	乄乻
-y	guo	huo	gu	hu	g	h
+y	guo	huo	gu	hu	g	h	G	H
+ys	guo	huo	gu	hu	g	h	字母 G	字母 H
 >key	
 =		guo qu e	0	0	1	1	0	9	0	1		28	0	-1	0	0	-1	0	0
 c	乄乼丼	乄乻乾	乄乼乿	乄乼丽	乃乻乾
-y	guo	huo	gu	hu	g	h
+y	guo	huo	gu	hu	g	h	G	H
+ys	guo	huo	gu	hu	g	h	字母 G	字母 H
 >key	
 =		guo qu er	0	0	1	1	0	9	0	1		28	0	-1	0	0	-1	0	0
 c	乄乼丼	乄乼丸	乄乼为	乃乼丼	乃乼丸
-y	guo	huo	gu	hu	g	h
+y	guo	huo	gu	hu	g	h	G	H
+ys	guo	huo	gu	hu	g	h	字母 G	字母 H
 @mark	0
 >pin	0
 =		guo qu er	0	0	1	1	0	9	0	1		28	0	-1	0	0	-1	0	0
 c	乄乼丼	乄乼丸	乄乼为	乃乼丼	乃乼丸
-y	guo	huo	gu	hu	g	h
+y	guo	huo	gu	hu	g	h	G	H
+ys	guo	huo	gu	hu	g	h	字母 G	字母 H
 >block	0
 =		guo qu er	0	0	1	1	0	8	0	1		28	0	-1	0	0	-1	0	0
 c	乄乼丸	乄乼为	乃乼丼	乃乼丸	乄
-y	guo	huo	gu	hu	g	h
+y	guo	huo	gu	hu	g	h	G	H
+ys	guo	huo	gu	hu	g	h	字母 G	字母 H
 ?cand	0	6
 Q	乄乼丸		
 Q	乄乼为		
@@ -6395,19 +6459,23 @@ Q	乃
 >key	
 =		q	0	0	1	1	0	8	0	1		30	0	-1	0	0	-1	0	0
 c	乼	亭	七	享	乻
-y	q	w
+y	q	w	Q	W
+ys	q	w	字母 Q	字母 W
 >key	
 =		qu	0	0	0	1	0	2	0	1		31	0	-1	0	0	-1	0	0
 c	乼	乻
-y	qu	qi	wu	q	w
+y	qu	qi	wu	q	w	Q	W
+ys	qu	qi	wu	q	w	字母 Q	字母 W
 >key		0	0.25
 =		qu r	0	0	0	1	0	4	0	1		32	0	-1	0	0	-1	0	0
 c	乻乾	乼	乻	乼为
-y	qu	qie	que	qi	wu	q	w
+y	qu	qie	que	qi	wu	q	w	Q	W
+ys	qu	qie	que	qi	wu	q	w	字母 Q	字母 W
 >key	
 =		qu er	0	0	0	1	0	4	0	1		32	0	-1	0	0	-1	0	0
 c	乼为	乼	乻	乻乾
-y	qu	qie	que	qi	wu	q	w
+y	qu	qie	que	qi	wu	q	w	Q	W
+ys	qu	qie	que	qi	wu	q	w	字母 Q	字母 W
 ?cand	0	8
 Q	乼为		
 Q	乼		
@@ -6421,62 +6489,75 @@ Q	FORGET,PIN,BLOCK,DEMOTE
 >select	4
 =		qu er	0	0	0	1	0	4	0	1		32	0	-1	0	0	-1	0	0
 c	乼为	乼	乻	乻乾
-y	qu	qie	que	qi	wu	q	w
+y	qu	qie	que	qi	wu	q	w	Q	W
+ys	qu	qie	que	qi	wu	q	w	字母 Q	字母 W
 >pick	1
 =		乼er	0	0	1	1	0	13	0	1		33	0	-1	0	0	-1	0	0
 c	丼	丽	丸	主	为
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 >key	
 =		乼er x	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	丼亸	丸亸	丼仇	丸仇	丼仈
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 @uptime	404705
 >key	
 =		乼er zh	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	丼仇	丸仇	丼仈	丸仈	为仇
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 >key	
 =		乼er zho	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	丼仇	丸仇	丼仈	丸仈	为仇
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 @uptime	405378
 >key	
 =		乼er zhon	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	丼仇	丸仇	丼仈	丸仈	为仇
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 @uptime	405671
 >key	
 =		乼er zhong	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	丼仇	丸仇	丼仈	丸仈	为仇
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 @uptime	405939
 >key	
 =		乼er zhong n	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	丼仈乴	丸仈乴	丼仈乭	丼仇乴	丸仈乭
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 >key	
 =		乼er zhong nv	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	丼仈乴	丸仈乴	丼仇乴	为仈乴	丸仇乴
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 @uptime	406472
 >key		0	0.25
 =		乼er zhong nv j	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	丼仈乴乓	丸仈乴乓	丼仈乴乖	丼仈乴乑	丸仈乴乖
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 @uptime	407112
 >key		0	0.9
 =		乼er zhong nv ji	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	丼仈乴乓	丸仈乴乓	丼仈乴乖	丼仈乴乑	丸仈乴乖
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 >key	
 =		乼er zhong nv jia	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	丼仈乴乌	丸仈乴乌	丼仈乴乎	丸仈乴乎	丼仇乴乌
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 @uptime	407255
 >key	
 =		乼er zhong nv jian	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	丼仈乴乓	丸仈乴乓	丼仇乴乓	为仈乴乓	丸仇乴乓
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 @mark	0
 @mark	1
 >raw
@@ -6486,60 +6567,73 @@ y	er	re	e	r
 >key	
 =		x	0	0	1	1	0	30	0	1		35	0	-1	0	0	-1	0	0
 c	亸	仇	仈	亶	亳
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key	
 =		zh	0	0	1	1	0	31	0	1		35	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丐	仅
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 @uptime	408172
 >key	
 =		zho	0	0	1	1	0	32	0	1		35	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乵
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key	
 =		zhon	0	0	1	1	0	31	0	1		35	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key		0	0.25
 =		zhong	0	0	0	1	0	5	0	1		36	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
-y	zhong	z	x
+y	zhong	z	x	Z	X
+ys	zhong	z	x	字母 Z	字母 X
 >key	
 =		zhong n	0	0	1	1	0	10	0	1		36	0	-1	0	0	-1	0	0
 c	仈乴	仈乭	仇乴	仇乭	仆乴
-y	zhong	z	x
+y	zhong	z	x	Z	X
+ys	zhong	z	x	字母 Z	字母 X
 @uptime	408819
 >key	
 =		zhong nv	0	0	1	1	0	10	0	1		36	0	-1	0	0	-1	0	0
 c	仈乴	仇乴	仆乴	丁乴	丗乴
-y	zhong	z	x
+y	zhong	z	x	Z	X
+ys	zhong	z	x	字母 Z	字母 X
 >key	
 =		zhong nv j	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
 c	仈乴乖	仈乴乑	仇乴乖	仇乴乓	仇
-y	zhong	z	x
+y	zhong	z	x	Z	X
+ys	zhong	z	x	字母 Z	字母 X
 @uptime	409280
 >key		0	0.1
 =		zhong nv ji	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
 c	仈乴乖	仈乴乑	仇乴乖	仇乴乓	仇
-y	zhong	z	x
+y	zhong	z	x	Z	X
+ys	zhong	z	x	字母 Z	字母 X
 >bs
 =		zhong nv j	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
 c	仈乴乖	仈乴乑	仇乴乖	仇乴乓	仇
-y	zhong	z	x
+y	zhong	z	x	Z	X
+ys	zhong	z	x	字母 Z	字母 X
 @uptime	409604
 >key		0	0.1
 =		zhong nv ji	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
 c	仈乴乖	仈乴乑	仇乴乖	仇乴乓	仇
-y	zhong	z	x
+y	zhong	z	x	Z	X
+ys	zhong	z	x	字母 Z	字母 X
 >key	
 =		zhong nv jia	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
 c	仈乴乌	仈乴乎	仇乴乌	仇乴乎	仇
-y	zhong	z	x
+y	zhong	z	x	Z	X
+ys	zhong	z	x	字母 Z	字母 X
 @uptime	410264
 >key	
 =		zhong nv jian	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
 c	仇乴乓	仈乴乑	仆乴乓	仇乴乑	仇
-y	zhong	z	x
+y	zhong	z	x	Z	X
+ys	zhong	z	x	字母 Z	字母 X
 ?cand	0	8
 Q	仇乴乓		
 Q	仈乴乑		
@@ -6552,12 +6646,14 @@ Q	丁
 >block	0
 =		zhong nv jian	0	0	1	1	0	8	0	1		36	0	-1	0	0	-1	0	0
 c	仈乴乑	仆乴乓	仇乴乑	仇	仈
-y	zhong	z	x
+y	zhong	z	x	Z	X
+ys	zhong	z	x	字母 Z	字母 X
 @uptime	410523
 ?reread
 =		zhong nv jian	0	0	1	1	0	8	0	1		36	0	-1	0	0	-1	0	0
 c	仈乴乑	仆乴乓	仇乴乑	仇	仈
-y	zhong	z	x
+y	zhong	z	x	Z	X
+ys	zhong	z	x	字母 Z	字母 X
 ?cand	0	8
 Q	仈乴乑		
 Q	仆乴乓		
@@ -6576,47 +6672,57 @@ c	乣乣亹乆	乣乍乹乢
 >key	
 =		d	0	0	1	1	0	22	0	1		38	0	-1	0	0	-1	0	0
 c	丘	丯	丰	丵	丶
-y	d	f
+y	d	f	D	F
+ys	d	f	字母 D	字母 F
 >key	
 =		de	0	0	1	1	0	18	0	1		39	0	-1	0	0	-1	0	0
 c	丯	丰	丶	丬	丫
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de h	0	0	1	1	0	23	0	1		39	0	-1	0	0	-1	0	0
 c	丰义	丬义	丰乂	丰之	丯义
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	411291
 >key		0	0.25
 =		de ha	0	0	1	1	0	23	0	1		39	0	-1	0	0	-1	0	0
 c	丰义	丬义	丯义	丶义	临义
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	412089
 >key		0	0.1
 =		de hao	0	0	1	1	0	23	0	1		39	0	-1	0	0	-1	0	0
 c	丯义	丰义	丬义	丶义	临义
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de hao l	0	0	1	1	0	23	0	1		39	0	-1	0	0	-1	0	0
 c	丯义世	丯义丒	丰义世	丰义丒	丬义世
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de hao la	0	0	1	1	0	23	0	1		39	0	-1	0	0	-1	0	0
 c	丯义乛	丰义乛	丬义乛	丶义乛	丯义九
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de hao lai	0	0	1	1	0	23	0	1		39	0	-1	0	0	-1	0	0
 c	丯义乛	丰义乛	丬义乛	丶义乛	临义乛
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	412924
 >key	
 =		de hao lai x	0	0	1	1	0	24	0	1		39	0	-1	0	0	-1	0	0
 c	丯义乛亸	丬义乛亰	丯义乛仇	丯义乛仈	丰义乛亸
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	413420
 >key	
 =		de hao lai xi	0	0	1	1	0	21	0	1		39	0	-1	0	0	-1	0	0
 c	丬义乛亰	丶义乛亰	临义乛亰	丯	丰
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @mark	1
 >select	0
 =	丬义乛亰		0	0	0	1	1	4	0	1		40	0	-1	0	0	-1	0	0
@@ -6625,56 +6731,68 @@ c	乩九	主	亣	乨
 >key		0	0.5
 =		d	0	0	1	1	0	22	0	1		41	0	-1	0	0	-1	0	0
 c	丯	丰	丵	丶	丬
-y	d	f
+y	d	f	D	F
+ys	d	f	字母 D	字母 F
 @uptime	414093
 >key	
 =		de	0	0	1	1	0	18	0	1		42	0	-1	0	0	-1	0	0
 c	丯	丬	丰	丶	丫
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	414130
 >key		0	0.25
 =		de g	0	0	1	1	0	23	0	1		42	0	-1	0	0	-1	0	0
 c	丰乂	丰义	丬乂	丰丿	丬义
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	414519
 >key	
 =		de ha	0	0	1	1	0	23	0	1		42	0	-1	0	0	-1	0	0
 c	丰义	丬义	丯义	丶义	临义
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de hao	0	0	1	1	0	23	0	1		42	0	-1	0	0	-1	0	0
 c	丯义	丰义	丬义	丶义	临义
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key		0	0.9
 =		de hao l	0	0	1	1	0	23	0	1		42	0	-1	0	0	-1	0	0
 c	丯义世	丰义世	丯义丒	丰义丒	丬义世
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de hao la	0	0	1	1	0	23	0	1		42	0	-1	0	0	-1	0	0
 c	丯义乛	丰义乛	丬义乛	丶义乛	丯义九
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	414856
 >key		0	0.25
 =		de hao lai	0	0	1	1	0	23	0	1		42	0	-1	0	0	-1	0	0
 c	丯义乛	丰义乛	丬义乛	丶义乛	临义乛
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de hao lai x	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	丯义乛亸	丬义乛亰	丯义乛仇	丯义乛仈	丰义乛亸
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de hao lai xi	0	0	1	1	0	21	0	1		42	0	-1	0	0	-1	0	0
 c	丬义乛亰	丶义乛亰	临义乛亰	丯	丬
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >bs
 =		de hao lai x	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	丯义乛亸	丬义乛亰	丯义乛仇	丯义乛仈	丰义乛亸
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	414976
 >key	
 =		de hao lai xi	0	0	1	1	0	21	0	1		42	0	-1	0	0	-1	0	0
 c	丬义乛亰	丶义乛亰	临义乛亰	丯	丬
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 ?cand	0	8
 Q	丬义乛亰		
 Q	丶义乛亰		
@@ -6688,32 +6806,38 @@ Q	丫
 >forget	0
 =		de hao lai zi	0	0	1	1	0	23	0	1		42	0	-1	0	0	-1	0	0
 c	丯义乛𠜎	丯义乛亱	丯义乛仉	丰义乛𠜎	丯
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 ?reread
 =		de hao lai zi	0	0	1	1	0	23	0	1		42	0	-1	0	0	-1	0	0
 c	丯义乛𠜎	丯义乛亱	丯义乛仉	丰义乛𠜎	丯
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	415694
 ?why	0
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 >next
 =		de hao lai zi	1	1	1	1	0	23	5	1		42	0	-1	0	0	-1	0	0
 c	丬	丰	丶	丫	临
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >next
 =		de hao lai zi	2	1	1	1	0	23	10	1		42	0	-1	0	0	-1	0	0
 c	並	丧	丱	丩	丨
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	415759
 >prev
 =		de hao lai zi	1	1	1	1	0	23	5	1		42	0	-1	0	0	-1	0	0
 c	丬	丰	丶	丫	临
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	416507
 >select	2
 =		丶hao lai zi	0	0	1	1	0	10	0	1		43	0	-1	0	0	-1	0	0
 c	义乛𠜎	义乛亰	义乛亱	义乛仉	义乛亳
-y	hao	gao	ga	ha	g	h
+y	hao	gao	ga	ha	g	h	G	H
+ys	hao	gao	ga	ha	g	h	字母 G	字母 H
 @uptime	417358
 >context	乞  亮,	hxn	-
 =			0	0	0	1	0	0	0	0		44	0	-1	0	0	-1	0	0
@@ -6721,11 +6845,13 @@ y	hao	gao	ga	ha	g	h
 >key	
 =		n	0	0	1	1	0	14	0	1		45	0	-1	0	0	-1	0	0
 c	乴	乭	丙	买	丗
-y	b	n
+y	b	n	B	N
+ys	b	n	字母 B	字母 N
 >key	
 =		n a	0	0	1	1	0	10	0	1		46	0	-1	0	0	-1	0	0
 c	乬丄	乭一	乭丁	丕	且
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @uptime	418130
 >select	0
 =	乬丄		0	0	0	1	1	1	0	1		47	0	-1	0	0	-1	0	0
@@ -6740,59 +6866,71 @@ c	亱乸不
 >key	
 =		a	0	0	1	1	0	56	0	1		48	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	亃
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 >key		0	0.25
 =		ai	0	0	1	1	0	12	0	1		49	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	419346
 >key	
 =		ai m	0	0	1	1	0	14	0	1		49	0	-1	0	0	-1	0	0
 c	丅下	丅乨	丅书	丈下	丈乨
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	419764
 >key	
 =		ai ma	0	0	1	1	0	14	0	1		49	0	-1	0	0	-1	0	0
 c	丅下	丅书	丈下	万下	丅乧
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 >key	
 =		ai ma j	0	0	1	1	0	14	0	1		49	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乗	丅下乎	丅下乌
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 >key	
 =		ai ma ji	0	0	1	1	0	14	0	1		49	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乎	丅下乌	丅下乗
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 >key	
 =		ai ma jia	0	0	1	1	0	14	0	1		49	0	-1	0	0	-1	0	0
 c	丅下乌	丅下乎	丈下乌	万下乌	丅下乓
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	419871
 >key	
 =		ai ma jian	0	0	1	1	0	14	0	1		49	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丈下乓	丅书乓	丅书乑
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	420357
 >key	
 =		ai ma jian m	0	0	1	1	0	13	0	1		49	0	-1	0	0	-1	0	0
 c	丅下乓乨	丅下乑下	丅下乑乨	丅下乓书	丅
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	421053
 >key	
 =		ai ma jian ma	0	0	1	1	0	13	0	1		49	0	-1	0	0	-1	0	0
 c	丅下乑下	丅下乓书	丈下乓下	丅下乓乧	丅
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @mark	0
 @uptime	421370
 >pin	0
 =		ai ma jian ma	0	0	1	1	0	13	0	1		49	0	-1	0	0	-1	0	0
 c	丅下乑下	丅下乓书	丈下乓下	丅下乓乧	丅
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	421675
 >block	0
 =		ai ma jian ma	0	0	1	1	0	12	0	1		49	0	-1	0	0	-1	0	0
 c	丅下乓书	丈下乓下	丅下乓乧	丅	一
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	421864
 ?cand	0	6
 Q	丅下乓书		
@@ -6808,56 +6946,68 @@ Q	七
 >key	
 =		a	0	0	1	1	0	56	0	1		51	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	亃
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 >key	
 =		ai	0	0	1	1	0	12	0	1		52	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.9
 =		ai m	0	0	1	1	0	14	0	1		52	0	-1	0	0	-1	0	0
 c	丅下	丅乨	丅书	丈下	丈乨
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	422547
 >key		0	0.25
 =		ai ma	0	0	1	1	0	14	0	1		52	0	-1	0	0	-1	0	0
 c	丅下	丅书	丈下	万下	丅乧
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	423216
 >bs
 =		ai m	0	0	1	1	0	14	0	1		52	0	-1	0	0	-1	0	0
 c	丅下	丅乨	丅书	丈下	丈乨
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.25
 =		ai ma	0	0	1	1	0	14	0	1		52	0	-1	0	0	-1	0	0
 c	丅下	丅书	丈下	万下	丅乧
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.1
 =		ai ma j	0	0	1	1	0	14	0	1		52	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乗	丅下乎	丅下乌
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	423760
 >key	
 =		ai ma ji	0	0	1	1	0	14	0	1		52	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乎	丅下乌	丅下乗
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	424426
 >key	
 =		ai ma jia	0	0	1	1	0	14	0	1		52	0	-1	0	0	-1	0	0
 c	丅下乌	丅下乎	丈下乌	万下乌	丅下乓
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.5
 =		ai ma jian	0	0	1	1	0	14	0	1		52	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丈下乓	丅书乓	万下乓
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.5
 =		ai ma jian m	0	0	1	1	0	12	0	1		52	0	-1	0	0	-1	0	0
 c	丅下乓乨	丅下乑乨	丅下乓书	丅	一
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	424455
 >key	
 =		ai ma jian ma	0	0	1	1	0	12	0	1		52	0	-1	0	0	-1	0	0
 c	丅下乓书	丈下乓下	丅下乓乧	丅	一
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 ?cand	0	8
 Q	丅下乓书		
 Q	丈下乓下		
@@ -6881,17 +7031,20 @@ Q	0000008201000000000000007801c109dc0000000300004fd400000103002a716b3a71772c6572
 >key	
 =		n	0	0	1	1	0	14	0	1		54	0	-1	0	0	-1	0	0
 c	乴	乭	丙	买	丗
-y	b	n
+y	b	n	B	N
+ys	b	n	字母 B	字母 N
 >key	
 =		n a	0	0	1	1	0	10	0	1		55	0	-1	0	0	-1	0	0
 c	乬丄	乭一	乭丁	丕	且
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @unimport	36
 @uptime	425205
 ?reread
 =		n a	0	0	1	1	0	10	0	1		55	0	-1	0	0	-1	0	0
 c	乬丄	乭一	乭丁	丕	且
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @uptime	425354
 ?cand	0	8
 Q	乬丄		
@@ -6905,26 +7058,31 @@ Q	乮
 >step	-3
 =		n a	0	0	1	1	0	10	0	1		55	0	0	0	0	-1	0	0
 c	乬丄	乭一	乭丁	丕	且
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 >step	min
 =		n a	0	0	1	1	0	10	0	1		55	0	0	0	0	-1	0	0
 c	乬丄	乭一	乭丁	丕	且
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @uptime	425935
 >key	
 =		d n a	0	0	1	1	0	27	0	1		56	0	1	0	0	-1	0	0
 c	丰乬丄	丬乬丄	丯乬丄	丶乬丄	临乬丄
-y	d	f
+y	d	f	D	F
+ys	d	f	字母 D	字母 F
 @uptime	426068
 >key	
 =		da ba	0	0	1	1	0	9	0	1		57	0	2	0	0	-1	0	0
 c	两丕	丘乬丄	两乬丄	严乬丄	丣乬丄
-y	da	dan	fan	fa	d	f
+y	da	dan	fan	fa	d	f	D	F
+ys	da	dan	fan	fa	d	f	字母 D	字母 F
 @uptime	426321
 >step	max
 =		da ba	0	0	1	1	0	9	0	1		57	0	-1	0	0	-1	0	0
 c	两丕	丘乬丄	两乬丄	严乬丄	丣乬丄
-y	da	dan	fan	fa	d	f
+y	da	dan	fan	fa	d	f	D	F
+ys	da	dan	fan	fa	d	f	字母 D	字母 F
 >select	0
 =	两丕		0	0	0	1	1	3	0	1		58	0	-1	0	0	-1	0	0
 c	亊万亻	乫乙丌仂	亱两亯
@@ -6934,42 +7092,51 @@ c	亊万亻	乫乙丌仂	亱两亯
 >key		0	0.1
 =		z	0	0	1	1	0	30	0	1		59	0	-1	0	0	-1	0	0
 c	仇	仈	亸	仆	亶
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key	
 =		zi	0	0	1	1	0	15	0	1		60	0	-1	0	0	-1	0	0
 c	𠜎	亰	亸	亳	亶
-y	zi	zu	xi	xu	z	x
+y	zi	zu	xi	xu	z	x	Z	X
+ys	zi	zu	xi	xu	z	x	字母 Z	字母 X
 >key	
 =		xi a	0	0	1	1	0	20	0	1		61	0	-1	0	0	-1	0	0
 c	亳丄	亸	亶	𠜎一	仉一
-y	xi	xia	zi	zu	xu	z	x
+y	xi	xia	zi	zu	xu	z	x	Z	X
+ys	xi	xia	zi	zu	xu	z	x	字母 Z	字母 X
 @uptime	427030
 >key		0	0.9
 =		xian	0	0	1	1	0	18	0	1		62	0	-1	0	0	-1	0	0
 c	亶	亵	亸	𠜎下	亰下
-y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x
+y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	字母 Z	字母 X
 @uptime	427307
 >key	
 =		xi an j	0	0	1	1	0	19	0	1		63	0	-1	0	0	-1	0	0
 c	亰丌乓	亰丌乌	亰丌乑	亰丌乗	亶乓
-y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x
+y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	字母 Z	字母 X
 >key	
 =		xi an ji	0	0	1	1	0	19	0	1		63	0	-1	0	0	-1	0	0
 c	亰丌乓	亰丌乌	亰丌乑	亶乓	亶乑
-y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x
+y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	字母 Z	字母 X
 >key	
 =		xi an jia	0	0	1	1	0	17	0	1		63	0	-1	0	0	-1	0	0
 c	亰丌乌	亰丌乎	亰丌乓	亰丌乑	𠜎
-y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x
+y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	字母 Z	字母 X
 @mark	0
 >pin	0
 =		xi an jia	0	0	1	1	0	17	0	1		63	0	-1	0	0	-1	0	0
 c	亰丌乌	亰丌乎	亰丌乓	亰丌乑	𠜎
-y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x
+y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	字母 Z	字母 X
 >block	0
 =		xi an jia	0	0	1	1	0	16	0	1		63	0	-1	0	0	-1	0	0
 c	亰丌乎	亰丌乓	亰丌乑	𠜎	亰
-y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x
+y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	字母 Z	字母 X
 ?cand	0	6
 Q	亰丌乎		
 Q	亰丌乓		
@@ -6985,35 +7152,42 @@ Q	亶
 >key	
 =		x	0	0	1	1	0	30	0	1		65	0	-1	0	0	-1	0	0
 c	亸	仇	仈	亶	亳
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key		0	0.25
 =		zi	0	0	1	1	0	15	0	1		66	0	-1	0	0	-1	0	0
 c	𠜎	亰	亸	亳	亶
-y	zi	xu	zu	xi	z	x
+y	zi	xu	zu	xi	z	x	Z	X
+ys	zi	xu	zu	xi	z	x	字母 Z	字母 X
 @uptime	428983
 >key	
 =		xia	0	0	1	1	0	18	0	1		67	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	亹	亵
-y	xia	xu	zu	zi	xi	z	x
+y	xia	xu	zu	zi	xi	z	x	Z	X
+ys	xia	xu	zu	zi	xi	z	x	字母 Z	字母 X
 @uptime	429140
 >key		0	0.1
 =		xian	0	0	1	1	0	18	0	1		68	0	-1	0	0	-1	0	0
 c	亶	亵	亸	亰下	𠜎下
-y	xian	xuan	zuan	xia	xu	zu	zi	xi	z	x
+y	xian	xuan	zuan	xia	xu	zu	zi	xi	z	x	Z	X
+ys	xian	xuan	zuan	xia	xu	zu	zi	xi	z	x	字母 Z	字母 X
 @uptime	429656
 >key	
 =		xi an j	0	0	1	1	0	18	0	1		69	0	-1	0	0	-1	0	0
 c	亰丌乓	亰丌乑	亶乓	亶乑	亰丌乗
-y	xi	xian	xuan	zuan	xia	xu	zu	zi	z	x
+y	xi	xian	xuan	zuan	xia	xu	zu	zi	z	x	Z	X
+ys	xi	xian	xuan	zuan	xia	xu	zu	zi	z	x	字母 Z	字母 X
 @uptime	429939
 >key		0	0.5
 =		xi an ji	0	0	1	1	0	18	0	1		69	0	-1	0	0	-1	0	0
 c	亰丌乓	亰丌乑	亶乓	亶乑	亵乓
-y	xi	xian	xuan	zuan	xia	xu	zu	zi	z	x
+y	xi	xian	xuan	zuan	xia	xu	zu	zi	z	x	Z	X
+ys	xi	xian	xuan	zuan	xia	xu	zu	zi	z	x	字母 Z	字母 X
 >key	
 =		xi an jia	0	0	1	1	0	14	0	1		69	0	-1	0	0	-1	0	0
 c	亰丌乎	𠜎	亶	亰	亱
-y	xi	xian	xuan	zuan	xia	xu	zu	zi	z	x
+y	xi	xian	xuan	zuan	xia	xu	zu	zi	z	x	Z	X
+ys	xi	xian	xuan	zuan	xia	xu	zu	zi	z	x	字母 Z	字母 X
 ?cand	0	8
 Q	亰丌乎		
 Q	𠜎		
@@ -7033,27 +7207,32 @@ Q	PIN,BLOCK,DEMOTE
 >pick	9
 =		介an jia	0	0	1	1	0	16	0	1		70	0	-1	0	0	-1	0	0
 c	下乌	丌乌	丌乎	下乎	丌乓
-y	an	a	s
+y	an	a	s	A	S
+ys	an	a	s	字母 A	字母 S
 ?passedon
 >key	
 =		介an jia a	0	0	1	1	0	16	0	1		70	0	-1	0	0	-1	0	0
 c	下乌一	下乌七	下乌亃	下乌于	下乌丑
-y	an	a	s
+y	an	a	s	A	S
+ys	an	a	s	字母 A	字母 S
 @uptime	432079
 >key	
 =		介an jia ai	0	0	1	1	0	16	0	1		70	0	-1	0	0	-1	0	0
 c	下乌丅	丌乌丅	下乌万	下乌丈	丌乎丅
-y	an	a	s
+y	an	a	s	A	S
+ys	an	a	s	字母 A	字母 S
 @mark	0
 @uptime	432312
 >pin	0
 =		介an jia ai	0	0	1	1	0	16	0	1		70	0	-1	0	0	-1	0	0
 c	下乌丅	丌乌丅	下乌万	下乌丈	丌乎丅
-y	an	a	s
+y	an	a	s	A	S
+ys	an	a	s	字母 A	字母 S
 >block	0
 =		介an jia ai	0	0	1	1	0	15	0	1		70	0	-1	0	0	-1	0	0
 c	丌乌丅	下乌万	下乌丈	丌乎丅	一
-y	an	a	s
+y	an	a	s	A	S
+ys	an	a	s	字母 A	字母 S
 @uptime	433066
 ?cand	0	6
 Q	丌乌丅		
@@ -7070,11 +7249,13 @@ Q	下
 >key		0	0.1
 =		a	0	0	1	1	0	56	0	1		72	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	丑
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 >key		0	0.9
 =		ai	0	0	1	1	0	12	0	1		73	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 ?cand	0	8
 Q	一个		
 Q	2026年12月		
@@ -7098,61 +7279,74 @@ Q	DELETE_PHRASE
 >key		0	0.25
 =		l	0	0	1	1	0	12	0	1		75	0	-1	0	0	-1	0	0
 c	世	丒	乛	乞	九
-y	l
+y	l	L
+ys	l	字母 L
 >key	
 =		lv	0	0	0	1	0	3	0	1		76	0	-1	0	0	-1	0	0
 c	乡	不	乢
-y	lv	l
+y	lv	l	L
+ys	lv	l	字母 L
 @uptime	435070
 >key		0	0.1
 =		lve	0	0	0	1	0	3	0	1		77	0	-1	0	0	-1	0	0
 c	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	435373
 >key	
 =		lve a	0	0	1	1	0	8	0	1		77	0	-1	0	0	-1	0	0
 c	乡一	乡七	乡亃	乡丁	乡于
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key		0	0.1
 =		lve an	0	0	1	1	0	8	0	1		77	0	-1	0	0	-1	0	0
 c	乡下	乡丌	乡丑	乡三	乡一乯
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key		0	0.1
 =		lve ang	0	0	1	1	0	8	0	1		77	0	-1	0	0	-1	0	0
 c	乡丑	乡丐	乡丏	不丑	乡上
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang j	0	0	0	1	0	4	0	1		77	0	-1	0	0	-1	0	0
 c	乡丐乗	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >bs
 =		lve ang	0	0	1	1	0	8	0	1		77	0	-1	0	0	-1	0	0
 c	乡丑	乡丐	乡丏	不丑	乡上
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang j	0	0	0	1	0	4	0	1		77	0	-1	0	0	-1	0	0
 c	乡丐乗	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	435409
 >key	
 =		lve ang ji	0	0	0	1	0	4	0	1		77	0	-1	0	0	-1	0	0
 c	乡丐乎	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	436118
 >key		0	0.9
 =		lve ang jia	0	0	1	1	0	7	0	1		77	0	-1	0	0	-1	0	0
 c	乡丑乌	乡丐乌	乡丐乎	乡丑乎	乡
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	436176
 >key		0	0.5
 =		lve ang jian	0	0	0	1	0	4	0	1		77	0	-1	0	0	-1	0	0
 c	乡丏乓	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @unimport	2
 ?reread
 =		lve ang jian	0	0	0	1	0	4	0	1		77	0	-1	0	0	-1	0	0
 c	乡丏乓	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 ?cand	0	8
 Q	乡丏乓		
 Q	乡		
@@ -7167,46 +7361,56 @@ c	之乘	乣丑
 >key		0	0.9
 =		s	0	0	1	1	0	54	0	1		79	0	-1	0	0	-1	0	0
 c	亃	于	一	二	丅
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 >key	
 =		ai	0	0	1	1	0	12	0	1		80	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai m	0	0	1	1	0	14	0	1		80	0	-1	0	0	-1	0	0
 c	丅下	丅乨	丅书	丈下	丈乨
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma	0	0	1	1	0	14	0	1		80	0	-1	0	0	-1	0	0
 c	丅下	丅书	丈下	万下	丅乧
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	437187
 >key	
 =		ai ma j	0	0	1	1	0	14	0	1		80	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乗	丅下乎	丅下乌
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma ji	0	0	1	1	0	14	0	1		80	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乎	丅下乌	丅下乗
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.1
 =		ai ma jia	0	0	1	1	0	14	0	1		80	0	-1	0	0	-1	0	0
 c	丅下乌	丅下乎	丈下乌	万下乌	丅下乓
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	437355
 >key	
 =		ai ma jian	0	0	1	1	0	14	0	1		80	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丈下乓	丅书乓	丅书乑
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma jian m	0	0	1	1	0	12	0	1		80	0	-1	0	0	-1	0	0
 c	丅下乓乨	丅下乑乨	丅下乓书	丅	一
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	437827
 >key	
 =		ai ma jian ma	0	0	1	1	0	12	0	1		80	0	-1	0	0	-1	0	0
 c	丅下乓书	丅下乓乧	丈下乓下	丅	一
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @mark	0
 @mark	1
 >raw
@@ -7215,47 +7419,57 @@ y	ai	si	su	a	s
 >key	
 =		a	0	0	1	1	0	56	0	1		82	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	亃
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 >key		0	0.1
 =		ai	0	0	1	1	0	12	0	1		83	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 >key	
 =		ai m	0	0	1	1	0	14	0	1		83	0	-1	0	0	-1	0	0
 c	丅下	丅乨	丅书	丈下	丈乨
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	438175
 >key		0	0.25
 =		ai ma	0	0	1	1	0	14	0	1		83	0	-1	0	0	-1	0	0
 c	丅下	丅书	丈下	万下	丅乧
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	438791
 >key	
 =		ai ma j	0	0	1	1	0	14	0	1		83	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乗	丅下乎	丅下乌
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	438969
 >key	
 =		ai ma ji	0	0	1	1	0	14	0	1		83	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乎	丅下乌	丅下乗
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 >key	
 =		ai ma jia	0	0	1	1	0	14	0	1		83	0	-1	0	0	-1	0	0
 c	丅下乌	丅下乎	丈下乌	万下乌	丅下乓
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 >key	
 =		ai ma jian	0	0	1	1	0	14	0	1		83	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丈下乓	丅书乓	万下乓
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	439126
 >key	
 =		ai ma jian m	0	0	1	1	0	13	0	1		83	0	-1	0	0	-1	0	0
 c	丅下乓乨	丅下乑乨	丅下乓书	丅	一
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 >key		0	0.5
 =		ai ma jian ma	0	0	1	1	0	12	0	1		83	0	-1	0	0	-1	0	0
 c	丅下乓书	丅下乓乧	丈下乓下	丅	一
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	439814
 ?cand	0	8
 Q	丅下乓书		
@@ -7270,11 +7484,13 @@ Q	万
 >block	0
 =		ai ma jian ma	0	0	1	1	0	11	0	1		83	0	-1	0	0	-1	0	0
 c	丅下乓乧	丈下乓下	丅	一	七
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 ?reread
 =		ai ma jian ma	0	0	1	1	0	11	0	1		83	0	-1	0	0	-1	0	0
 c	丅下乓乧	丈下乓下	丅	一	七
-y	ai	su	si	a	s
+y	ai	su	si	a	s	A	S
+ys	ai	su	si	a	s	字母 A	字母 S
 @uptime	440949
 ?cand	0	8
 Q	丅下乓乧		
@@ -7293,57 +7509,69 @@ Q	丈
 >key	
 =		a	0	0	1	1	0	56	0	1		85	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	亃
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 >key		0	0.5
 =		ai	0	0	1	1	0	12	0	1		86	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.9
 =		ai m	0	0	1	1	0	14	0	1		86	0	-1	0	0	-1	0	0
 c	丅下	丅乨	丅书	万下	万乨
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	442077
 >key		0	0.1
 =		ai ma	0	0	1	1	0	14	0	1		86	0	-1	0	0	-1	0	0
 c	丅下	万下	丅乧	丅书	丈下
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	442795
 >key	
 =		ai ma j	0	0	1	1	0	14	0	1		86	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乗	丅下乎	丅下乌
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma ji	0	0	1	1	0	14	0	1		86	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乎	丅下乌	丅下乗
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	443264
 >key	
 =		ai ma jia	0	0	1	1	0	14	0	1		86	0	-1	0	0	-1	0	0
 c	丅下乌	丅下乎	万下乌	丅下乓	丈下乌
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.1
 =		ai ma jian	0	0	1	1	0	14	0	1		86	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	万下乓	丈下乓	丅书乓
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.5
 =		ai ma jian m	0	0	1	1	0	12	0	1		86	0	-1	0	0	-1	0	0
 c	丅下乓乨	丅下乑乨	丅	一	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	443786
 >key	
 =		ai ma jian ma	0	0	1	1	0	11	0	1		86	0	-1	0	0	-1	0	0
 c	丅下乓乧	万下乓下	丅	一	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	444432
 >bs
 =		ai ma jian m	0	0	1	1	0	12	0	1		86	0	-1	0	0	-1	0	0
 c	丅下乓乨	丅下乑乨	丅	一	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	444875
 >key	
 =		ai ma jian ma	0	0	1	1	0	11	0	1		86	0	-1	0	0	-1	0	0
 c	丅下乓乧	万下乓下	丅	一	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @mark	0
 @mark	1
 >raw
@@ -7352,48 +7580,58 @@ y	ai	si	su	a	s
 >key		0	0.9
 =		s	0	0	1	1	0	54	0	1		88	0	-1	0	0	-1	0	0
 c	亃	于	一	二	丅
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 >key		0	0.5
 =		ai	0	0	1	1	0	12	0	1		89	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	444953
 >key	
 =		ai m	0	0	1	1	0	14	0	1		89	0	-1	0	0	-1	0	0
 c	丅下	丅乨	丅书	丈下	丈乨
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	445666
 >key		0	0.25
 =		ai ma	0	0	1	1	0	14	0	1		89	0	-1	0	0	-1	0	0
 c	丅下	丅乧	丅书	丈下	万下
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	446414
 >key		0	0.9
 =		ai ma j	0	0	1	1	0	14	0	1		89	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乗	丅下乎	丅下乌
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.9
 =		ai ma ji	0	0	1	1	0	14	0	1		89	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乎	丅下乌	丅书乓
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key		0	0.25
 =		ai ma jia	0	0	1	1	0	14	0	1		89	0	-1	0	0	-1	0	0
 c	丅下乌	丅下乎	丈下乌	丅下乓	万下乌
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	446440
 >key	
 =		ai ma jian	0	0	1	1	0	14	0	1		89	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丈下乓	万下乓	丅书乓
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma jian m	0	0	1	1	0	13	0	1		89	0	-1	0	0	-1	0	0
 c	丅下乓乨	丅下乑乨	丅	一	七
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	446535
 >key		0	0.5
 =		ai ma jian ma	0	0	1	1	0	12	0	1		89	0	-1	0	0	-1	0	0
 c	丅下乓乧	丈下乓下	丅	一	七
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 ?cand	0	8
 Q	丅下乓乧		
 Q	丈下乓下		
@@ -7407,12 +7645,14 @@ Q	丈
 >block	0
 =		ai ma jian ma	0	0	1	1	0	11	0	1		89	0	-1	0	0	-1	0	0
 c	丈下乓下	丅	一	七	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	448153
 ?reread
 =		ai ma jian ma	0	0	1	1	0	11	0	1		89	0	-1	0	0	-1	0	0
 c	丈下乓下	丅	一	七	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 ?cand	0	8
 Q	丈下乓下		
 Q	丅		
@@ -7432,33 +7672,40 @@ c	乓
 >key	
 =		x	0	0	1	1	0	30	0	1		91	0	-1	0	0	-1	0	0
 c	亸	仇	仈	亶	亳
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key	
 =		zi	0	0	1	1	0	15	0	1		92	0	-1	0	0	-1	0	0
 c	𠜎	亰	介	亸	亳
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	448950
 >key	
 =		zi h	0	0	1	1	0	14	0	1		92	0	-1	0	0	-1	0	0
 c	𠜎义	介义	𠜎乂	𠜎之	亰义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key		0	0.25
 =		zi ha	0	0	1	1	0	14	0	1		92	0	-1	0	0	-1	0	0
 c	𠜎义	介义	亰义	仉义	亱义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key		0	0.5
 =		xi hao	0	0	1	1	0	14	0	1		93	0	-1	0	0	-1	0	0
 c	亰义	亳义	𠜎义	介义	仉义
-y	xi	zi	xu	zu	z	x
+y	xi	zi	xu	zu	z	x	Z	X
+ys	xi	zi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		xi hao w	0	0	1	1	0	12	0	1		93	0	-1	0	0	-1	0	0
 c	亰义亭	亳义亭	𠜎义乼	𠜎	亰
-y	xi	zi	xu	zu	z	x
+y	xi	zi	xu	zu	z	x	Z	X
+ys	xi	zi	xu	zu	z	x	字母 Z	字母 X
 @uptime	449726
 >key	
 =		zi hao qu	0	0	1	1	0	12	0	1		94	0	-1	0	0	-1	0	0
 c	𠜎义乼	介义乼	仉义乼	𠜎	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @mark	2
 >select	0
 =	𠜎义乼		0	0	0	1	1	1	0	1		95	0	-1	0	0	-1	0	0
@@ -7468,32 +7715,39 @@ c	丛丄乇
 >key	
 =		x	0	0	1	1	0	30	0	1		96	0	-1	0	0	-1	0	0
 c	亸	仇	仈	亶	亳
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key	
 =		zi	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	𠜎	亰	介	亸	亳
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key		0	0.1
 =		zi g	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	𠜎乂	介乂	𠜎义	𠜎丿	𠜎乀
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi ha	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	𠜎义	介义	亰义	仉义	亱义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi hao	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	𠜎义	亰义	亳义	介义	仉义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	450866
 >key	
 =		zi hao q	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	𠜎义乼	𠜎义亭	亰义亭	𠜎义七	𠜎
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi hao qu	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	𠜎义乼	介义乼	仉义乼	𠜎	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	450914
 ?cand	0	8
 Q	𠜎义乼		
@@ -7508,12 +7762,14 @@ Q	仉
 >forget	0
 =		zi hao qu	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	𠜎义乼	介义乼	仉义乼	𠜎	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	451229
 ?reread
 =		zi hao qu	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	𠜎义乼	介义乼	仉义乼	𠜎	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	451453
 ?why	0
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
@@ -7523,21 +7779,25 @@ c	丛丄乇
 >key		0	0.1
 =		q	0	0	1	1	0	8	0	1		2	0	-1	0	0	-1	0	0
 c	乼	亭	七	享	乻
-y	q	w
+y	q	w	Q	W
+ys	q	w	字母 Q	字母 W
 @uptime	452262
 >key	
 =		qu	0	0	0	1	0	2	0	1		3	0	-1	0	0	-1	0	0
 c	乼	乻
-y	qu	qi	wu	q	w
+y	qu	qi	wu	q	w	Q	W
+ys	qu	qi	wu	q	w	字母 Q	字母 W
 >key	
 =		qu r	0	0	0	1	0	5	0	1		4	0	-1	0	0	-1	0	0
 c	乻乾	乼乿	乼	乻	乼为
-y	qu	qie	que	qi	wu	q	w
+y	qu	qie	que	qi	wu	q	w	Q	W
+ys	qu	qie	que	qi	wu	q	w	字母 Q	字母 W
 @uptime	452428
 >key	
 =		qu er	0	0	0	1	0	4	0	1		4	0	-1	0	0	-1	0	0
 c	乼为	乼	乻乾	乻
-y	qu	qie	que	qi	wu	q	w
+y	qu	qie	que	qi	wu	q	w	Q	W
+ys	qu	qie	que	qi	wu	q	w	字母 Q	字母 W
 @uptime	453314
 >select	0
 =	乼为		0	0	0	1	1	1	0	1		5	0	-1	0	0	-1	0	0
@@ -7549,50 +7809,60 @@ c	介之乞且
 >key	
 =		a	0	0	1	1	0	56	0	1		6	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	亃
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 @uptime	454259
 >key	
 =		ai	0	0	1	1	0	12	0	1		7	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	丈	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	454490
 >key	
 =		ai m	0	0	1	1	0	14	0	1		7	0	-1	0	0	-1	0	0
 c	丅下	丅乨	丈下	丈乨	丅书
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	454925
 >key	
 =		ai ma	0	0	1	1	0	14	0	1		7	0	-1	0	0	-1	0	0
 c	丅下	丈下	万下	丅乧	丅书
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	455040
 >key	
 =		ai ma j	0	0	1	1	0	14	0	1		7	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乗	丈下乓	丈下乑
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma ji	0	0	1	1	0	14	0	1		7	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丈下乓	丈下乑	丅下乎
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	455702
 >key		0	0.5
 =		ai ma jia	0	0	1	1	0	14	0	1		7	0	-1	0	0	-1	0	0
 c	丅下乌	丈下乌	丅下乎	万下乌	丅下乓
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	455963
 >key	
 =		ai ma jian	0	0	1	1	0	14	0	1		7	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丈下乓	万下乓	丈下乑
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	456358
 >key	
 =		ai ma jian m	0	0	1	1	0	13	0	1		7	0	-1	0	0	-1	0	0
 c	丅下乓乨	丈下乓下	丈下乓乨	丅	一
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma jian ma	0	0	1	1	0	12	0	1		7	0	-1	0	0	-1	0	0
 c	丈下乓下	丈下乓乧	丅	一	丈
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @mark	0
 @uptime	456503
 >select	0
@@ -7601,59 +7871,71 @@ y	ai	si	su	a	s
 >key		0	0.1
 =		a	0	0	1	1	0	56	0	1		9	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	丑
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 >key		0	0.25
 =		ai	0	0	1	1	0	12	0	1		10	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	丈	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	457181
 >key		0	0.9
 =		ai m	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
 c	丅下	丅乨	丈下	丈乨	丅书
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
 c	丅下	丈下	丅乧	万下	丅书
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	458038
 >bs
 =		ai m	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
 c	丅下	丅乨	丈下	丈乨	丅书
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	458897
 >key	
 =		ai ma	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
 c	丅下	丈下	丅乧	万下	丅书
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	458981
 >key		0	0.1
 =		ai ma j	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乗	丈下乓	丅下乎
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	459703
 >key		0	0.1
 =		ai ma ji	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丅下乗	丈下乓	丅下乎
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	459953
 >key		0	0.9
 =		ai ma jia	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
 c	丅下乌	丈下乌	丅下乎	万下乌	丅下乓
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	460498
 >key	
 =		ai ma jian	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
 c	丅下乓	丅下乑	丈下乓	万下乓	丈下乑
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma jian m	0	0	1	1	0	13	0	1		10	0	-1	0	0	-1	0	0
 c	丅下乓乨	丈下乓下	丅下乑乨	丅	一
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	461410
 >key	
 =		ai ma jian ma	0	0	1	1	0	12	0	1		10	0	-1	0	0	-1	0	0
 c	丈下乓下	丈下乓乧	丅	一	七
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	461437
 ?cand	0	8
 Q	丈下乓下		
@@ -7668,11 +7950,13 @@ Q	万
 >forget	0
 =		ai ma jian ma	0	0	1	1	0	11	0	1		10	0	-1	0	0	-1	0	0
 c	丅下乑乧	丅	一	七	丁
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 ?reread
 =		ai ma jian ma	0	0	1	1	0	11	0	1		10	0	-1	0	0	-1	0	0
 c	丅下乑乧	丅	一	七	丁
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	461944
 ?why	0
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
@@ -7685,17 +7969,20 @@ Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m	�
 >key		0	0.25
 =		n	0	0	1	1	0	14	0	1		12	0	-1	0	0	-1	0	0
 c	乴	乭	丙	丗	买
-y	b	n
+y	b	n	B	N
+ys	b	n	字母 B	字母 N
 >key		0	0.5
 =		n a	0	0	1	1	0	10	0	1		13	0	-1	0	0	-1	0	0
 c	乬丄	丕	且	乭一	乭丁
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @unimport	30
 @uptime	462304
 ?reread
 =		n a	0	0	1	1	0	10	0	1		13	0	-1	0	0	-1	0	0
 c	乬丄	丕	且	乭一	乭丁
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 ?cand	0	8
 Q	乬丄		
 Q	丕		
@@ -7713,22 +8000,26 @@ Q	乮
 >key	
 =		a	0	0	1	1	0	56	0	1		15	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	亃
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 @uptime	463146
 >key		0	0.9
 =		ai	0	0	1	1	0	12	0	1		16	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	丈	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @mark	0
 @uptime	464019
 >pin	0
 =		ai	0	0	1	1	0	12	0	1		16	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	丈	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >block	0
 =		ai	0	0	1	1	0	12	0	1		16	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	丈	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 ?cand	0	6
 Q	一个		
 Q	2026年12月		
@@ -7744,12 +8035,14 @@ Q	丆
 >key	
 =		a	0	0	1	1	0	56	0	1		18	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	亃
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 @uptime	465753
 >key	
 =		ai	0	0	1	1	0	12	0	1		19	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	丈	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 ?cand	0	8
 Q	一个		
 Q	2026年12月		
@@ -7768,35 +8061,42 @@ Q	DELETE_PHRASE
 >select	5
 =		ai	0	0	1	1	0	12	0	1		19	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	丈	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >drop
 =		ai	0	0	1	1	0	12	0	1		19	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	丈	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	467329
 >key	
 =		ai q	0	0	1	1	0	14	0	1		19	0	-1	0	0	-1	0	0
 c	丅乼	丅亭	丅七	丅享	丈乼
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai qu	0	0	1	1	0	14	0	1		19	0	-1	0	0	-1	0	0
 c	丅乼	丈乼	万乼	丆乼	丅乻
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	467673
 >key	
 =		ai qu e	0	0	1	1	0	15	0	1		19	0	-1	0	0	-1	0	0
 c	丅乼丼	丅乼主	丅乼乿	丅乼丽	丅乼丸
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	468229
 >key	
 =		ai qu er	0	0	1	1	0	15	0	1		19	0	-1	0	0	-1	0	0
 c	丅乼丼	丅乼为	丅乼丸	丅乼主	万乼为
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @unimport	2
 ?reread
 =		ai qu er	0	0	1	1	0	15	0	1		19	0	-1	0	0	-1	0	0
 c	丅乼丼	丅乼为	丅乼丸	丅乼主	万乼为
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	468569
 ?cand	0	8
 Q	丅乼丼		
@@ -7810,24 +8110,29 @@ Q	丅乼
 >step	-3
 =		ai qu er	0	0	1	1	0	15	0	1		19	0	4	0	0	-1	0	0
 c	丅乼丼	丅乼为	丅乼丸	丅乼主	万乼为
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	469034
 >step	min
 =		ai qu er	0	0	1	1	0	15	0	1		19	0	0	0	0	-1	0	0
 c	丅乼丼	丅乼为	丅乼丸	丅乼主	万乼为
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		n ai qu er	0	0	1	1	0	14	0	1		20	0	1	0	0	-1	0	0
 c	乭丅乼为	乭丅乼丼	乭万乼为	乭丈乼为	乭丅乼丸
-y	bai	nai	ba	na	b	n
+y	bai	nai	ba	na	b	n	B	N
+ys	bai	nai	ba	na	b	n	字母 B	字母 N
 >key	
 =		nv ai qu er	0	0	1	1	0	12	0	1		21	0	2	0	0	-1	0	0
 c	乴丅乼丼	乴丅乼为	乴丅乼丸	乴丅乼主	乴万乼为
-y	nv	b	n
+y	nv	b	n	B	N
+ys	nv	b	n	字母 B	字母 N
 >step	max
 =		nv ai qu er	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
 c	乴丅乼丼	乴丅乼为	乴丅乼丸	乴丅乼主	乴万乼为
-y	nv	b	n
+y	nv	b	n	B	N
+ys	nv	b	n	字母 B	字母 N
 @uptime	469295
 >select	0
 =	乴丅乼丼		0	0	0	1	1	1	0	1		22	0	-1	0	0	-1	0	0
@@ -7839,29 +8144,35 @@ c	书丸
 >key		0	0.9
 =		w	0	0	1	1	0	8	0	1		23	0	-1	0	0	-1	0	0
 c	亭	七	乼	享	亪
-y	q	w
+y	q	w	Q	W
+ys	q	w	字母 Q	字母 W
 >key	
 =		qu	0	0	0	1	0	2	0	1		24	0	-1	0	0	-1	0	0
 c	乼	乻
-y	qu	wu	qi	q	w
+y	qu	wu	qi	q	w	Q	W
+ys	qu	wu	qi	q	w	字母 Q	字母 W
 >key	
 =		qu r	0	0	0	1	0	5	0	1		25	0	-1	0	0	-1	0	0
 c	乻乾	乼为	乼	乻	乼乿
-y	qu	qie	que	wu	qi	q	w
+y	qu	qie	que	wu	qi	q	w	Q	W
+ys	qu	qie	que	wu	qi	q	w	字母 Q	字母 W
 >key	
 =		qu er	0	0	0	1	0	4	0	1		25	0	-1	0	0	-1	0	0
 c	乼为	乼	乻乾	乻
-y	qu	qie	que	wu	qi	q	w
+y	qu	qie	que	wu	qi	q	w	Q	W
+ys	qu	qie	que	wu	qi	q	w	字母 Q	字母 W
 @mark	0
 >pin	0
 =		qu er	0	0	0	1	0	4	0	1		25	0	-1	0	0	-1	0	0
 c	乼为	乼	乻乾	乻
-y	qu	qie	que	wu	qi	q	w
+y	qu	qie	que	wu	qi	q	w	Q	W
+ys	qu	qie	que	wu	qi	q	w	字母 Q	字母 W
 @uptime	470167
 >block	0
 =		qu re	0	0	0	1	0	3	0	1		25	0	-1	0	0	-1	0	0
 c	乼	乻乾	乻
-y	qu	qie	que	wu	qi	q	w
+y	qu	qie	que	wu	qi	q	w	Q	W
+ys	qu	qie	que	wu	qi	q	w	字母 Q	字母 W
 ?cand	0	6
 Q	乼		
 Q	乻乾		
@@ -7873,22 +8184,26 @@ Q	乻
 >key	
 =		q	0	0	1	1	0	8	0	1		27	0	-1	0	0	-1	0	0
 c	乼	亭	七	享	乻
-y	q	w
+y	q	w	Q	W
+ys	q	w	字母 Q	字母 W
 @uptime	471582
 >key		0	0.1
 =		qu	0	0	0	1	0	2	0	1		28	0	-1	0	0	-1	0	0
 c	乼	乻
-y	qu	wu	qi	q	w
+y	qu	wu	qi	q	w	Q	W
+ys	qu	wu	qi	q	w	字母 Q	字母 W
 @uptime	471991
 >key	
 =		qu r	0	0	0	1	0	4	0	1		29	0	-1	0	0	-1	0	0
 c	乻乾	乼乿	乼	乻
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 @uptime	472237
 >key		0	0.9
 =		qu re	0	0	0	1	0	3	0	1		29	0	-1	0	0	-1	0	0
 c	乼	乻	乻乾
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 @uptime	472406
 ?cand	0	8
 Q	乼		
@@ -7902,46 +8217,56 @@ Q	FORGET,PIN,BLOCK,DEMOTE
 >next
 =		qu re	0	0	0	1	0	3	0	1		29	0	-1	0	0	-1	0	0
 c	乼	乻	乻乾
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 >prev
 =		qu re	0	0	0	1	0	3	0	1		29	0	-1	0	0	-1	0	0
 c	乼	乻	乻乾
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 >select	4
 =		qu re	0	0	0	1	0	3	0	1		29	0	-1	0	0	-1	0	0
 c	乼	乻	乻乾
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 >key		0	0.1
 =		qu er z	0	0	1	1	0	7	0	1		29	0	-1	0	0	-1	0	0
 c	乼丼仇	乼丸仇	乼丼仈	乼丸仈	乼为仇
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 >key		0	0.9
 =		qu er zi	0	0	1	1	0	7	0	1		29	0	-1	0	0	-1	0	0
 c	乼为𠜎	乼丸𠜎	乼丼𠜎	乼为仉	乼丸仉
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 @uptime	473491
 >key		0	0.25
 =		qu er xia	0	0	1	1	0	7	0	1		29	0	-1	0	0	-1	0	0
 c	乼丼亸	乼丸亸	乼为亳丄	乼为亸	乼丼亶
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 >key	
 =		qu er xi an	0	0	1	1	0	7	0	1		29	0	-1	0	0	-1	0	0
 c	乼丸亰丌	乼丼亶	乼丸亶	乼为亶	乼为亰丌
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 @uptime	473732
 >key		0	0.9
 =		qu er xi an j	0	0	1	1	0	7	0	1		29	0	-1	0	0	-1	0	0
 c	乼丸亰丌乓	乼丸亰丌乑	乼为亰丌乓	乼丸亰丌乗	乼为亰丌乑
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 >key	
 =		qu er xi an ji	0	0	1	1	0	7	0	1		29	0	-1	0	0	-1	0	0
 c	乼丸亰丌乓	乼丸亰丌乑	乼为亰丌乓	乼为亰丌乑	乼丼亰丌乓
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 @uptime	474641
 >key		0	0.1
 =		qu er xian jia	0	0	1	1	0	7	0	1		29	0	-1	0	0	-1	0	0
 c	乼丼亶乌	乼丸亶乌	乼为亶乌	乼丸亰丌乌	乼丸亰丌乎
-y	qu	que	qie	wu	qi	q	w
+y	qu	que	qie	wu	qi	q	w	Q	W
+ys	qu	que	qie	wu	qi	q	w	字母 Q	字母 W
 @mark	2
 >select	0
 =	乼丼亶乌		0	0	0	1	1	1	0	1		30	0	-1	0	0	-1	0	0
@@ -7951,45 +8276,54 @@ c	丒丳亓
 >key	
 =		x	0	0	1	1	0	30	0	1		31	0	-1	0	0	-1	0	0
 c	亸	仇	仈	亶	亳
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 @uptime	475801
 >key	
 =		zi	0	0	1	1	0	15	0	1		32	0	-1	0	0	-1	0	0
 c	𠜎	亰	介	亸	亳
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	476674
 >key	
 =		xia	0	0	1	1	0	18	0	1		33	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	亹	亵
-y	xia	zi	xi	xu	zu	z	x
+y	xia	zi	xi	xu	zu	z	x	Z	X
+ys	xia	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	477021
 >key		0	0.1
 =		xian	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	亶	亵	亸	亰下	亹
-y	xian	xuan	zuan	xia	zi	xi	xu	zu	z	x
+y	xian	xuan	zuan	xia	zi	xi	xu	zu	z	x	Z	X
+ys	xian	xuan	zuan	xia	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	477369
 >key	
 =		xi an j	0	0	1	1	0	18	0	1		35	0	-1	0	0	-1	0	0
 c	亰丌乓	亶乓	亰丌乑	亶乑	亵乓
-y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x
+y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	Z	X
+ys	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	字母 Z	字母 X
 >bs
 =		xian	0	0	1	1	0	17	0	1		36	0	-1	0	0	-1	0	0
 c	亶	亵	亸	亰下	亹
-y	xian	xuan	zuan	xia	zi	xi	xu	zu	z	x
+y	xian	xuan	zuan	xia	zi	xi	xu	zu	z	x	Z	X
+ys	xian	xuan	zuan	xia	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	477707
 >key	
 =		xi an j	0	0	1	1	0	18	0	1		37	0	-1	0	0	-1	0	0
 c	亰丌乓	亶乓	亰丌乑	亶乑	亵乓
-y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x
+y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	Z	X
+ys	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	字母 Z	字母 X
 >key		0	0.9
 =		xi an ji	0	0	1	1	0	18	0	1		37	0	-1	0	0	-1	0	0
 c	亰丌乓	亶乓	亰丌乑	亶乑	亵乓
-y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x
+y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	Z	X
+ys	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	字母 Z	字母 X
 @uptime	477810
 >key	
 =		xi an jia	0	0	1	1	0	14	0	1		37	0	-1	0	0	-1	0	0
 c	亰丌乎	𠜎	亶	亰	介
-y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x
+y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	Z	X
+ys	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	字母 Z	字母 X
 ?cand	0	8
 Q	亰丌乎		
 Q	𠜎		
@@ -8003,12 +8337,14 @@ Q	亳
 >forget	0
 =		xi an jia	0	0	1	1	0	14	0	1		37	0	-1	0	0	-1	0	0
 c	亰丌乎	𠜎	亶	亰	介
-y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x
+y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	Z	X
+ys	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	字母 Z	字母 X
 @uptime	478725
 ?reread
 =		xi an jia	0	0	1	1	0	14	0	1		37	0	-1	0	0	-1	0	0
 c	亰丌乎	𠜎	亶	亰	介
-y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x
+y	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	Z	X
+ys	xi	xian	xuan	zuan	xia	zi	xu	zu	z	x	字母 Z	字母 X
 @uptime	479170
 ?why	0
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
@@ -8020,40 +8356,48 @@ Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m		
 >key	
 =		z	0	0	1	1	0	30	0	1		39	0	-1	0	0	-1	0	0
 c	仁	亸	仇	仈	亶
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 @uptime	479792
 >key		0	0.5
 =		zi	0	0	1	1	0	15	0	1		40	0	-1	0	0	-1	0	0
 c	𠜎	亰	介	亸	亳
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	480039
 >key	
 =		zi h	0	0	1	1	0	14	0	1		40	0	-1	0	0	-1	0	0
 c	𠜎义	介义	𠜎乂	𠜎之	介乂
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi ha	0	0	1	1	0	14	0	1		40	0	-1	0	0	-1	0	0
 c	𠜎义	介义	亰义	仉义	亱义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	480832
 >key	
 =		zi hao	0	0	1	1	0	14	0	1		40	0	-1	0	0	-1	0	0
 c	𠜎义	亰义	亳义	介义	仉义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	481367
 >key	
 =		zi hao q	0	0	1	1	0	13	0	1		40	0	-1	0	0	-1	0	0
 c	𠜎义乼	𠜎义亭	亰义亭	𠜎	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi hao qu	0	0	1	1	0	12	0	1		40	0	-1	0	0	-1	0	0
 c	𠜎义乼	介义乼	仉义乼	𠜎	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @unimport	13
 ?reread
 =		zi hao qu	0	0	1	1	0	12	0	1		40	0	-1	0	0	-1	0	0
 c	𠜎义乼	介义乼	仉义乼	𠜎	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	482132
 ?cand	0	8
 Q	𠜎义乼		
@@ -8074,53 +8418,64 @@ c	丛丄乇
 >key		0	0.9
 =		x	0	0	1	1	0	30	0	1		42	0	-1	0	0	-1	0	0
 c	亸	亶	亳	仇	仈
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 @uptime	484269
 >key	
 =		xi	0	0	1	1	0	15	0	1		43	0	-1	0	0	-1	0	0
 c	亰	𠜎	介	亸	亳
-y	xi	xu	zi	zu	z	x
+y	xi	xu	zi	zu	z	x	Z	X
+ys	xi	xu	zi	zu	z	x	字母 Z	字母 X
 @uptime	484673
 >bs
 =		x	0	0	1	1	0	30	0	1		44	0	-1	0	0	-1	0	0
 c	亸	亶	亳	仇	仈
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key	
 =		xi	0	0	1	1	0	15	0	1		45	0	-1	0	0	-1	0	0
 c	亰	𠜎	介	亸	亳
-y	xi	xu	zi	zu	z	x
+y	xi	xu	zi	zu	z	x	Z	X
+ys	xi	xu	zi	zu	z	x	字母 Z	字母 X
 >key	
 =		xi h	0	0	1	1	0	14	0	1		45	0	-1	0	0	-1	0	0
 c	亰义	𠜎义	亱义	亰乂	𠜎乂
-y	xi	xu	zi	zu	z	x
+y	xi	xu	zi	zu	z	x	Z	X
+ys	xi	xu	zi	zu	z	x	字母 Z	字母 X
 >bs
 =		xi	0	0	1	1	0	15	0	1		45	0	-1	0	0	-1	0	0
 c	亰	𠜎	介	亸	亳
-y	xi	xu	zi	zu	z	x
+y	xi	xu	zi	zu	z	x	Z	X
+ys	xi	xu	zi	zu	z	x	字母 Z	字母 X
 @uptime	484793
 >key	
 =		xi h	0	0	1	1	0	14	0	1		45	0	-1	0	0	-1	0	0
 c	亰义	𠜎义	亱义	亰乂	𠜎乂
-y	xi	xu	zi	zu	z	x
+y	xi	xu	zi	zu	z	x	Z	X
+ys	xi	xu	zi	zu	z	x	字母 Z	字母 X
 @uptime	485710
 >key		0	0.9
 =		xi ha	0	0	1	1	0	14	0	1		45	0	-1	0	0	-1	0	0
 c	亰义	𠜎义	亱义	介义	亳义
-y	xi	xu	zi	zu	z	x
+y	xi	xu	zi	zu	z	x	Z	X
+ys	xi	xu	zi	zu	z	x	字母 Z	字母 X
 @uptime	486535
 >key	
 =		xi hao	0	0	1	1	0	14	0	1		45	0	-1	0	0	-1	0	0
 c	亰义	𠜎义	亳义	亱义	介义
-y	xi	xu	zi	zu	z	x
+y	xi	xu	zi	zu	z	x	Z	X
+ys	xi	xu	zi	zu	z	x	字母 Z	字母 X
 @uptime	487268
 >key	
 =		xi hao w	0	0	1	1	0	13	0	1		45	0	-1	0	0	-1	0	0
 c	亰义亭	𠜎义乼	𠜎义亭	亰	𠜎
-y	xi	xu	zi	zu	z	x
+y	xi	xu	zi	zu	z	x	Z	X
+ys	xi	xu	zi	zu	z	x	字母 Z	字母 X
 >key	
 =		zi hao qu	0	0	1	1	0	13	0	1		46	0	-1	0	0	-1	0	0
 c	𠜎义乼	亱义乼	介义乼	亰	𠜎
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @mark	0
 @mark	1
 >raw
@@ -8130,43 +8485,52 @@ y	zi	xi	xu	zu	z	x
 >key	
 =		x	0	0	1	1	0	30	0	1		48	0	-1	0	0	-1	0	0
 c	亸	仇	仈	亶	亳
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key	
 =		zi	0	0	1	1	0	15	0	1		49	0	-1	0	0	-1	0	0
 c	𠜎	亰	介	亸	亳
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	488808
 >bs
 =		x	0	0	1	1	0	30	0	1		50	0	-1	0	0	-1	0	0
 c	亸	仇	仈	亶	亳
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key	
 =		zi	0	0	1	1	0	15	0	1		51	0	-1	0	0	-1	0	0
 c	𠜎	亰	介	亸	亳
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	489547
 >key		0	0.1
 =		zi g	0	0	1	1	0	14	0	1		51	0	-1	0	0	-1	0	0
 c	𠜎乂	𠜎义	𠜎丿	介乂	𠜎乀
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	490340
 >key	
 =		zi ha	0	0	1	1	0	14	0	1		51	0	-1	0	0	-1	0	0
 c	𠜎义	介义	亰义	仉义	亱义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi hao	0	0	1	1	0	14	0	1		51	0	-1	0	0	-1	0	0
 c	𠜎义	亰义	亳义	介义	仉义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	490952
 >key		0	0.1
 =		zi hao q	0	0	1	1	0	14	0	1		51	0	-1	0	0	-1	0	0
 c	𠜎义乼	𠜎义亭	介义乼	𠜎	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi hao qu	0	0	1	1	0	13	0	1		51	0	-1	0	0	-1	0	0
 c	𠜎义乼	介义乼	仉义乼	𠜎	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	491303
 ?cand	0	8
 Q	𠜎义乼		
@@ -8181,12 +8545,14 @@ Q	仉
 >block	0
 =		zi hao qu	0	0	1	1	0	12	0	1		51	0	-1	0	0	-1	0	0
 c	介义乼	仉义乼	𠜎	亰	介
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	492201
 ?reread
 =		zi hao qu	0	0	1	1	0	12	0	1		51	0	-1	0	0	-1	0	0
 c	介义乼	仉义乼	𠜎	亰	介
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 ?cand	0	8
 Q	介义乼		
 Q	仉义乼		
@@ -8202,56 +8568,68 @@ c	丛丄乇
 ?typeall	
 =		ou	0	0	1	1	0	6	0	1		54	0	-1	0	0	-1	0	0
 c	乸	乷	乹	乶	乺
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 >key	
 =		ou a	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	乸一	乸丁	乷一	乷丁	乸七
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 >key		0	0.1
 =		ou ai	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	乸丅	乷丅	乸万	乸丈	乷万
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 >key		0	0.1
 =		ou ai m	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	乸丅下	乸丅乨	乷丅下	乷丅乨	乸丈下
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 @uptime	493020
 >key	
 =		ou ai ma	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	乸丅下	乷丅下	乸丈下	乺丅下	乸万下
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 @uptime	493817
 >key	
 =		ou ai ma j	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	乸丅下乓	乸丅下乑	乷丅下乓	乷丅下乑	乸丅下乗
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 @uptime	494107
 >key	
 =		ou ai ma ji	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	乸丅下乓	乸丅下乑	乷丅下乓	乷丅下乑	乸丅下乎
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 >key	
 =		ou ai ma jia	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	乸丅下乌	乷丅下乌	乸丈下乌	乸丅下乎	乺丅下乌
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 >key	
 =		ou ai ma jian	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	乸丅下乓	乸丅下乑	乷丅下乓	乷丅下乑	乸丈下乓
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 @uptime	494697
 >key		0	0.5
 =		ou ai ma jian m	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
 c	乸丅下乓下	乸丅下乓乨	乸丅下乑下	乸丅下乑乨	乷丅下乓下
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 >key	
 =		ou ai ma jian ma	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
 c	乸丅下乑下	乷丅下乑下	乺丅下乑下	乶丅下乑下	乵
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 @unimport	47
 ?reread
 =		ou ai ma jian ma	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
 c	乸丅下乑下	乷丅下乑下	乺丅下乑下	乶丅下乑下	乵
-y	ou	pi	pu	o	p
+y	ou	pi	pu	o	p	O	P
+ys	ou	pi	pu	o	p	字母 O	字母 P
 @uptime	495315
 ?cand	0	8
 Q	乸丅下乑下		
@@ -8270,12 +8648,14 @@ Q	乹
 >key	
 =		a	0	0	1	1	0	56	0	1		56	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	亃
-y	a	s
+y	a	s	A	S
+ys	a	s	字母 A	字母 S
 @uptime	495754
 >key		0	0.5
 =		ai	0	0	1	1	0	12	0	1		57	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	丈	万
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 ?offers	3
 Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	496385
@@ -8285,12 +8665,14 @@ Q	USED	2	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 >forget	3
 =		ai	0	0	1	1	0	12	0	1		57	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	496546
 ?reread
 =		ai	0	0	1	1	0	12	0	1		57	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	si	su	a	s
+y	ai	si	su	a	s	A	S
+ys	ai	si	su	a	s	字母 A	字母 S
 ?cand	0	8
 Q	一个		
 Q	2026年12月		
@@ -8307,27 +8689,32 @@ Q	一
 >key		0	0.9
 =		w	0	0	1	1	0	8	0	1		59	0	-1	0	0	-1	0	0
 c	亭	七	乼	享	亪
-y	q	w
+y	q	w	Q	W
+ys	q	w	字母 Q	字母 W
 @uptime	496950
 >key	
 =		qu	0	0	0	1	0	2	0	1		60	0	-1	0	0	-1	0	0
 c	乼	乻
-y	qu	wu	qi	q	w
+y	qu	wu	qi	q	w	Q	W
+ys	qu	wu	qi	q	w	字母 Q	字母 W
 @uptime	497247
 >key	
 =		qu r	0	0	0	1	0	4	0	1		61	0	-1	0	0	-1	0	0
 c	乻乾	乼乿	乼	乻
-y	qu	qie	que	wu	qi	q	w
+y	qu	qie	que	wu	qi	q	w	Q	W
+ys	qu	qie	que	wu	qi	q	w	字母 Q	字母 W
 >key		0	0.9
 =		qu re	0	0	0	1	0	3	0	1		61	0	-1	0	0	-1	0	0
 c	乼	乻	乻乾
-y	qu	qie	que	wu	qi	q	w
+y	qu	qie	que	wu	qi	q	w	Q	W
+ys	qu	qie	que	wu	qi	q	w	字母 Q	字母 W
 @unimport	35
 @uptime	497895
 ?reread
 =		qu re	0	0	0	1	0	3	0	1		61	0	-1	0	0	-1	0	0
 c	乼	乻	乻乾
-y	qu	qie	que	wu	qi	q	w
+y	qu	qie	que	wu	qi	q	w	Q	W
+ys	qu	qie	que	wu	qi	q	w	字母 Q	字母 W
 ?cand	0	8
 Q	乼		
 Q	乻		
@@ -8341,12 +8728,14 @@ Q	-
 >pin	4
 =		qu re	0	0	0	1	0	3	0	1		61	0	-1	0	0	-1	0	0
 c	乼	乻	乻乾
-y	qu	qie	que	wu	qi	q	w
+y	qu	qie	que	wu	qi	q	w	Q	W
+ys	qu	qie	que	wu	qi	q	w	字母 Q	字母 W
 @uptime	499048
 ?reread
 =		qu re	0	0	0	1	0	3	0	1		61	0	-1	0	0	-1	0	0
 c	乼	乻	乻乾
-y	qu	qie	que	wu	qi	q	w
+y	qu	qie	que	wu	qi	q	w	Q	W
+ys	qu	qie	que	wu	qi	q	w	字母 Q	字母 W
 ?cand	0	8
 Q	乼		
 Q	乻		
@@ -8354,7 +8743,8 @@ Q	乻乾
 >select	0
 =		乼er	0	0	1	1	0	13	0	1		62	0	-1	0	0	-1	0	0
 c	丼	为	丽	丸	主
-y	er	re	e	r
+y	er	re	e	r	E	R
+ys	er	re	e	r	字母 E	字母 R
 @uptime	499373
 >select	0
 =	乼丼		0	0	0	1	1	1	0	1		63	0	-1	0	0	-1	0	0
@@ -8362,22 +8752,26 @@ c	书丸
 >key	
 =		n	0	0	1	1	0	14	0	1		64	0	-1	0	0	-1	0	0
 c	乴	乭	丙	买	丗
-y	b	n
+y	b	n	B	N
+ys	b	n	字母 B	字母 N
 @uptime	499856
 >key		0	0.9
 =		n a	0	0	1	1	0	11	0	1		65	0	-1	0	0	-1	0	0
 c	乬丄	丕	乭一	乭丁	乭亃
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @mark	0
 >pin	0
 =		n a	0	0	1	1	0	11	0	1		65	0	-1	0	0	-1	0	0
 c	乬丄	丕	乭一	乭丁	乭亃
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @uptime	500234
 >block	0
 =		n a	0	0	1	1	0	10	0	1		65	0	-1	0	0	-1	0	0
 c	乭一	丕	乭丁	乭亃	且
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @uptime	500717
 ?cand	0	6
 Q	乭一		
@@ -8394,11 +8788,13 @@ Q	乭
 >key	
 =		n	0	0	1	1	0	14	0	1		67	0	-1	0	0	-1	0	0
 c	乴	乭	丙	买	丗
-y	b	n
+y	b	n	B	N
+ys	b	n	字母 B	字母 N
 >key	
 =		n a	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乭一	丕	乭丁	且	乭七
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 ?cand	0	8
 Q	乭一		
 Q	丕		
@@ -8423,55 +8819,66 @@ c	乌
 >key	
 =		x	0	0	1	1	0	30	0	1		70	0	-1	0	0	-1	0	0
 c	亸	仇	仈	亶	亳
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 @uptime	503259
 >key		0	0.9
 =		zi	0	0	1	1	0	15	0	1		71	0	-1	0	0	-1	0	0
 c	𠜎	介	亰	亸	亳
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	503542
 >key	
 =		zi h	0	0	1	1	0	14	0	1		71	0	-1	0	0	-1	0	0
 c	𠜎义	介义	𠜎乂	介乂	𠜎之
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >bs
 =		zi	0	0	1	1	0	15	0	1		71	0	-1	0	0	-1	0	0
 c	𠜎	介	亰	亸	亳
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi h	0	0	1	1	0	14	0	1		71	0	-1	0	0	-1	0	0
 c	𠜎义	介义	𠜎乂	介乂	𠜎之
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	504396
 >key	
 =		zi ha	0	0	1	1	0	14	0	1		71	0	-1	0	0	-1	0	0
 c	𠜎义	介义	且义	亰义	仉义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	505267
 >key	
 =		zi hao	0	0	1	1	0	14	0	1		71	0	-1	0	0	-1	0	0
 c	𠜎义	介义	亰义	亳义	且义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	505946
 >key		0	0.1
 =		zi hao q	0	0	1	1	0	13	0	1		71	0	-1	0	0	-1	0	0
 c	介义乼	𠜎义亭	𠜎	介	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi hao qu	0	0	1	1	0	13	0	1		71	0	-1	0	0	-1	0	0
 c	介义乼	且义乼	𠜎	介	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @mark	0
 @uptime	506134
 >pin	0
 =		zi hao qu	0	0	1	1	0	13	0	1		71	0	-1	0	0	-1	0	0
 c	介义乼	且义乼	𠜎	介	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	506247
 >block	0
 =		xi hao qu	0	0	1	1	0	12	0	1		72	0	-1	0	0	-1	0	0
 c	且义乼	𠜎	介	亰	亱
-y	xi	zi	xu	zu	z	x
+y	xi	zi	xu	zu	z	x	Z	X
+ys	xi	zi	xu	zu	z	x	字母 Z	字母 X
 ?cand	0	6
 Q	且义乼		
 Q	𠜎		
@@ -8487,33 +8894,40 @@ Q	仉
 >key	
 =		x	0	0	1	1	0	30	0	1		74	0	-1	0	0	-1	0	0
 c	亸	仇	仈	亶	亳
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 @uptime	507241
 >key	
 =		zi	0	0	1	1	0	15	0	1		75	0	-1	0	0	-1	0	0
 c	𠜎	介	亰	亸	亳
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi h	0	0	1	1	0	14	0	1		75	0	-1	0	0	-1	0	0
 c	𠜎义	介义	𠜎乂	𠜎之	介乂
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi ha	0	0	1	1	0	14	0	1		75	0	-1	0	0	-1	0	0
 c	𠜎义	介义	亰义	且义	仉义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	507610
 >key	
 =		zi hao	0	0	1	1	0	14	0	1		75	0	-1	0	0	-1	0	0
 c	𠜎义	亰义	介义	亳义	且义
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi hao w	0	0	1	1	0	13	0	1		75	0	-1	0	0	-1	0	0
 c	𠜎义亭	亰义亭	𠜎	介	亰
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		xi hao qu	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
 c	且义乼	𠜎	介	亰	亱
-y	xi	zi	xu	zu	z	x
+y	xi	zi	xu	zu	z	x	Z	X
+ys	xi	zi	xu	zu	z	x	字母 Z	字母 X
 @uptime	507989
 ?cand	0	8
 Q	且义乼		
@@ -8538,17 +8952,20 @@ c	丼	丛丄乇
 >key	
 =		n	0	0	1	1	0	14	0	1		78	0	-1	0	0	-1	0	0
 c	乴	乭	丙	买	丗
-y	b	n
+y	b	n	B	N
+ys	b	n	字母 B	字母 N
 >key	
 =		n a	0	0	1	1	0	10	0	1		79	0	-1	0	0	-1	0	0
 c	乭一	丕	且	乭丁	乭七
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @unimport	20
 @uptime	510216
 ?reread
 =		n a	0	0	1	1	0	10	0	1		79	0	-1	0	0	-1	0	0
 c	乭一	丕	且	乭丁	乭七
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 ?cand	0	8
 Q	乭一		
 Q	丕		
@@ -8568,20 +8985,24 @@ Q	乮
 >key		0	0.5
 =		n	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
 c	乴	乭	丙	买	丗
-y	b	n
+y	b	n	B	N
+ys	b	n	字母 B	字母 N
 >key		0	0.5
 =		n a	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乭一	丕	且	乭丁	乭七
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @mark	0
 >pin	0
 =		n a	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乭一	丕	且	乭丁	乭七
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 >block	0
 =		n a	0	0	1	1	0	9	0	1		82	0	-1	0	0	-1	0	0
 c	乭丁	丕	且	乭七	乭
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @uptime	512279
 ?cand	0	6
 Q	乭丁		
@@ -8598,11 +9019,13 @@ Q	买
 >key	
 =		n	0	0	1	1	0	14	0	1		84	0	-1	0	0	-1	0	0
 c	乴	乭	丙	买	丗
-y	b	n
+y	b	n	B	N
+ys	b	n	字母 B	字母 N
 >key	
 =		n a	0	0	1	1	0	9	0	1		85	0	-1	0	0	-1	0	0
 c	乭丁	丕	且	乭七	乭
-y	ba	na	b	n
+y	ba	na	b	n	B	N
+ys	ba	na	b	n	字母 B	字母 N
 @uptime	513458
 ?cand	0	8
 Q	乭丁		
@@ -8625,64 +9048,77 @@ c	亊万亻	乫乙丌仂
 >key		0	0.25
 =		z	0	0	1	1	0	30	0	1		87	0	-1	0	0	-1	0	0
 c	仇	仈	亸	亶	仆
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >bs
 =			0	0	0	1	0	0	0	0		88	0	-1	0	0	-1	0	0
 @uptime	514458
 >key		0	0.25
 =		z	0	0	1	1	0	30	0	1		89	0	-1	0	0	-1	0	0
 c	仇	仈	亸	亶	仆
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 @uptime	515133
 >key	
 =		zi	0	0	1	1	0	15	0	1		90	0	-1	0	0	-1	0	0
 c	𠜎	介	亰	且	亸
-y	zi	zu	xi	xu	z	x
+y	zi	zu	xi	xu	z	x	Z	X
+ys	zi	zu	xi	xu	z	x	字母 Z	字母 X
 >key	
 =		xia	0	0	1	1	0	20	0	1		91	0	-1	0	0	-1	0	0
 c	亸	亳丄	亶	𠜎一	介一
-y	xia	zi	zu	xi	xu	z	x
+y	xia	zi	zu	xi	xu	z	x	Z	X
+ys	xia	zi	zu	xi	xu	z	x	字母 Z	字母 X
 @uptime	515280
 >key	
 =		xian	0	0	1	1	0	18	0	1		92	0	-1	0	0	-1	0	0
 c	亶	亰丌	亵	亸	𠜎下
-y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x
+y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	字母 Z	字母 X
 >key	
 =		xi an x	0	0	1	1	0	18	0	1		93	0	-1	0	0	-1	0	0
 c	亰丌亸	亰丌仇	亰丌仈	亰丌亶	亶亸
-y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x
+y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	字母 Z	字母 X
 >key		0	0.25
 =		xi an zi	0	0	1	1	0	18	0	1		93	0	-1	0	0	-1	0	0
 c	亰丌𠜎	亶𠜎	亰丌亰	亶亰	亶亱
-y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x
+y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	字母 Z	字母 X
 >key	
 =		xi an zi q	0	0	1	1	0	18	0	1		93	0	-1	0	0	-1	0	0
 c	亰丌𠜎乼	亰丌𠜎亭	亶𠜎乼	亶介乼	亶𠜎亭
-y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x
+y	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zi	zu	xu	z	x	字母 Z	字母 X
 >key		0	0.5
 =		xian zi qu	0	0	1	1	0	18	0	1		94	0	-1	0	0	-1	0	0
 c	亶仉乼	亰丌仉乼	亰丌𠜎乼	亶𠜎乼	亰丌亰乼
-y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x
+y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	字母 Z	字母 X
 >key		0	0.1
 =		xian zi qu g	0	0	1	1	0	18	0	1		94	0	-1	0	0	-1	0	0
 c	亶仉乼乂	亶仉乼义	亶仉乼丿	亰丌仉乼乂	亰丌𠜎乼乂
-y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x
+y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	字母 Z	字母 X
 @uptime	516038
 >key	
 =		xian zi qu gu	0	0	1	1	0	18	0	1		94	0	-1	0	0	-1	0	0
 c	亶仉乼乄	亰丌仉乼乄	亰丌𠜎乼乄	亶𠜎乼乄	亰丌亰乼乄
-y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x
+y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	字母 Z	字母 X
 @uptime	516907
 >key	
 =		xian zi qu guo	0	0	1	1	0	18	0	1		94	0	-1	0	0	-1	0	0
 c	亶仉乼乄	亰丌仉乼乄	亰丌𠜎乼乄	亶𠜎乼乄	亰丌亰乼乄
-y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x
+y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	字母 Z	字母 X
 @unimport	43
 @uptime	517440
 ?reread
 =		xian zi qu guo	0	0	1	1	0	18	0	1		94	0	-1	0	0	-1	0	0
 c	亶仉乼乄	亰丌仉乼乄	亰丌𠜎乼乄	亶𠜎乼乄	亰丌亰乼乄
-y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x
+y	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zi	zu	xi	xu	z	x	字母 Z	字母 X
 ?cand	0	8
 Q	亶仉乼乄		
 Q	亰丌仉乼乄		
@@ -8699,58 +9135,70 @@ c	乳享乻乡
 >key	
 =		l	0	0	1	1	0	12	0	1		96	0	-1	0	0	-1	0	0
 c	世	丒	乛	乞	九
-y	l
+y	l	L
+ys	l	字母 L
 @uptime	517769
 >bs
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	
 =		l	0	0	1	1	0	12	0	1		1	0	-1	0	0	-1	0	0
 c	世	丒	乛	乞	九
-y	l
+y	l	L
+ys	l	字母 L
 >key	
 =		lv	0	0	0	1	0	3	0	1		2	0	-1	0	0	-1	0	0
 c	乡	不	乢
-y	lv	l
+y	lv	l	L
+ys	lv	l	字母 L
 @uptime	518221
 >key	
 =		lve	0	0	0	1	0	3	0	1		3	0	-1	0	0	-1	0	0
 c	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key		0	0.25
 =		lve a	0	0	1	1	0	8	0	1		3	0	-1	0	0	-1	0	0
 c	乡一	乡七	乡丑	乡丁	乡丅
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve an	0	0	1	1	0	8	0	1		3	0	-1	0	0	-1	0	0
 c	乡下	乡丌	乡丑	乡三	乡一乯
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key		0	0.9
 =		lve ang	0	0	1	1	0	8	0	1		3	0	-1	0	0	-1	0	0
 c	乡丑	乡丐	乡丏	不丑	乡丌义
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	518403
 >key	
 =		lve ang j	0	0	0	1	0	5	0	1		3	0	-1	0	0	-1	0	0
 c	乡丏乓	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang ji	0	0	0	1	0	5	0	1		3	0	-1	0	0	-1	0	0
 c	乡丏乓	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	518826
 >key	
 =		lve ang jia	0	0	1	1	0	8	0	1		3	0	-1	0	0	-1	0	0
 c	乡丑乌	乡丏乌	乡丐乌	乡丏乎	乡丑乎
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang jian	0	0	0	1	0	5	0	1		3	0	-1	0	0	-1	0	0
 c	乡丏乓	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	519628
 >select	5
 =		lve ang jian	0	0	0	1	0	5	0	1		3	0	-1	0	0	-1	0	0
 c	乡丏乓	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >select	0
 =	乡丏乓		0	0	0	1	1	2	0	1		4	0	-1	0	0	-1	0	0
 c	乣丑	之乘
@@ -8758,46 +9206,56 @@ c	乣丑	之乘
 >key	
 =		l	0	0	1	1	0	12	0	1		5	0	-1	0	0	-1	0	0
 c	世	丒	乛	乞	九
-y	l
+y	l	L
+ys	l	字母 L
 @uptime	520205
 >key	
 =		lv	0	0	0	1	0	3	0	1		6	0	-1	0	0	-1	0	0
 c	乡	不	乢
-y	lv	l
+y	lv	l	L
+ys	lv	l	字母 L
 @uptime	520979
 >key	
 =		lve	0	0	0	1	0	3	0	1		7	0	-1	0	0	-1	0	0
 c	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve a	0	0	1	1	0	8	0	1		7	0	-1	0	0	-1	0	0
 c	乡一	乡七	乡亃	乡于	乡丑
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve an	0	0	1	1	0	8	0	1		7	0	-1	0	0	-1	0	0
 c	乡下	乡丌	不下	乡丑	乡三
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	521568
 >key	
 =		lve ang	0	0	1	1	0	8	0	1		7	0	-1	0	0	-1	0	0
 c	乡丑	乡丏	乡丐	不丑	乢丑
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key		0	0.5
 =		lve ang j	0	0	0	1	0	5	0	1		7	0	-1	0	0	-1	0	0
 c	乡丏乓	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang ji	0	0	0	1	0	5	0	1		7	0	-1	0	0	-1	0	0
 c	乡丏乓	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang jia	0	0	1	1	0	9	0	1		7	0	-1	0	0	-1	0	0
 c	乡丏乌	乡丏乓	乡丑乌	乡丏乎	乡丐乌
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key		0	0.1
 =		lve ang jian	0	0	0	1	0	5	0	1		7	0	-1	0	0	-1	0	0
 c	乡丏乓	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @mark	0
 @mark	1
 >raw
@@ -8807,44 +9265,54 @@ y	lve	lv	l
 >key	
 =		l	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	世	丒	乛	乞	九
-y	l
+y	l	L
+ys	l	字母 L
 >key		0	0.25
 =		lv	0	0	0	1	0	3	0	1		10	0	-1	0	0	-1	0	0
 c	乡	不	乢
-y	lv	l
+y	lv	l	L
+ys	lv	l	字母 L
 @uptime	521916
 >key	
 =		lve	0	0	0	1	0	3	0	1		11	0	-1	0	0	-1	0	0
 c	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key		0	0.25
 =		lve a	0	0	1	1	0	8	0	1		11	0	-1	0	0	-1	0	0
 c	乡一	乡七	乡丑	乡丁	乡丅
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve an	0	0	1	1	0	8	0	1		11	0	-1	0	0	-1	0	0
 c	乡下	乡丌	乡丑	不下	乡三
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang	0	0	1	1	0	8	0	1		11	0	-1	0	0	-1	0	0
 c	乡丑	乡丏	乡丐	不丑	乢丑
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang j	0	0	0	1	0	5	0	1		11	0	-1	0	0	-1	0	0
 c	乡丏乓	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key		0	0.5
 =		lve ang ji	0	0	0	1	0	5	0	1		11	0	-1	0	0	-1	0	0
 c	乡丏乓	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang jia	0	0	1	1	0	10	0	1		11	0	-1	0	0	-1	0	0
 c	乡丏乌	乡丏乓	乡丑乌	乡丏乎	乡丐乌
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 >key	
 =		lve ang jian	0	0	0	1	0	5	0	1		11	0	-1	0	0	-1	0	0
 c	乡丏乓	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 ?cand	0	8
 Q	乡丏乓		
 Q	乡丏乑		
@@ -8854,12 +9322,14 @@ Q	乢
 >block	0
 =		lve ang jian	0	0	0	1	0	4	0	1		11	0	-1	0	0	-1	0	0
 c	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	522810
 ?reread
 =		lve ang jian	0	0	0	1	0	4	0	1		11	0	-1	0	0	-1	0	0
 c	乡丏乑	乡	不	乢
-y	lve	lv	l
+y	lve	lv	l	L
+ys	lve	lv	l	字母 L
 @uptime	523377
 ?cand	0	8
 Q	乡丏乑		
@@ -8875,54 +9345,65 @@ c	乣乣亹乆	乣乍乹乢
 >key		0	0.9
 =		x	0	0	1	1	0	30	0	1		13	0	-1	0	0	-1	0	0
 c	亸	亶	亳	仇	仈
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key		0	0.1
 =		xi	0	0	1	1	0	15	0	1		14	0	-1	0	0	-1	0	0
 c	亰	𠜎	介	且	仉
-y	xi	xu	zi	zu	z	x
+y	xi	xu	zi	zu	z	x	Z	X
+ys	xi	xu	zi	zu	z	x	字母 Z	字母 X
 @uptime	524478
 >key	
 =		xia	0	0	1	1	0	18	0	1		15	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	亹	亵
-y	xia	xu	zi	xi	zu	z	x
+y	xia	xu	zi	xi	zu	z	x	Z	X
+ys	xia	xu	zi	xi	zu	z	x	字母 Z	字母 X
 @uptime	524718
 >key	
 =		xian	0	0	1	1	0	17	0	1		16	0	-1	0	0	-1	0	0
 c	亶	亰丌	亵	亸	亰下
-y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x
+y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	Z	X
+ys	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	字母 Z	字母 X
 @uptime	524819
 >key	
 =		xi an x	0	0	1	1	0	18	0	1		17	0	-1	0	0	-1	0	0
 c	亰丌亸	亰丌仇	亶亸	亰丌仈	亶仇
-y	xi	xuan	xian	zuan	xia	xu	zi	zu	z	x
+y	xi	xuan	xian	zuan	xia	xu	zi	zu	z	x	Z	X
+ys	xi	xuan	xian	zuan	xia	xu	zi	zu	z	x	字母 Z	字母 X
 @uptime	525385
 >key	
 =		xian zi	0	0	1	1	0	18	0	1		18	0	-1	0	0	-1	0	0
 c	亶仉	亶𠜎	亶亰	亰丌𠜎	亶亱
-y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x
+y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	Z	X
+ys	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	字母 Z	字母 X
 @uptime	525646
 >key	
 =		xian zi q	0	0	1	1	0	18	0	1		18	0	-1	0	0	-1	0	0
 c	亶仉乼	亶仉亭	亶仉七	亶𠜎乼	亶介乼
-y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x
+y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	Z	X
+ys	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	字母 Z	字母 X
 >key	
 =		xian zi qu	0	0	1	1	0	18	0	1		18	0	-1	0	0	-1	0	0
 c	亶仉乼	亵仉乼	亰丌仉乼	亶𠜎乼	亶亰乼
-y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x
+y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	Z	X
+ys	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	字母 Z	字母 X
 @uptime	526314
 >key		0	0.1
 =		xian zi qu g	0	0	1	1	0	18	0	1		18	0	-1	0	0	-1	0	0
 c	亶仉乼乂	亶仉乼义	亶仉乼丿	亶仉乼乀	亶仉乼之
-y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x
+y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	Z	X
+ys	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	字母 Z	字母 X
 @uptime	526708
 >key	
 =		xian zi qu gu	0	0	1	1	0	18	0	1		18	0	-1	0	0	-1	0	0
 c	亶仉乼乄	亶仉乼乃	亵仉乼乄	亰丌仉乼乄	亶𠜎乼乄
-y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x
+y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	Z	X
+ys	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	字母 Z	字母 X
 >key	
 =		xian zi qu guo	0	0	1	1	0	18	0	1		18	0	-1	0	0	-1	0	0
 c	亶仉乼乄	亵仉乼乄	亰丌仉乼乄	亶𠜎乼乄	亶亰乼乄
-y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x
+y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	Z	X
+ys	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x	字母 Z	字母 X
 @mark	0
 @mark	1
 @uptime	526931
@@ -8933,58 +9414,70 @@ y	xian	xuan	zuan	xia	xu	zi	xi	zu	z	x
 >key		0	0.25
 =		z	0	0	1	1	0	30	0	1		20	0	-1	0	0	-1	0	0
 c	仇	仈	亸	亶	仆
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >bs
 =			0	0	0	1	0	0	0	0		21	0	-1	0	0	-1	0	0
 @uptime	527793
 >key		0	0.25
 =		z	0	0	1	1	0	30	0	1		22	0	-1	0	0	-1	0	0
 c	仇	仈	亸	亶	仆
-y	z	x
+y	z	x	Z	X
+ys	z	x	字母 Z	字母 X
 >key		0	0.25
 =		zi	0	0	1	1	0	15	0	1		23	0	-1	0	0	-1	0	0
 c	𠜎	介	亰	且	仉
-y	zi	zu	xi	xu	z	x
+y	zi	zu	xi	xu	z	x	Z	X
+ys	zi	zu	xi	xu	z	x	字母 Z	字母 X
 >key	
 =		xia	0	0	1	1	0	19	0	1		24	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	亹	𠜎一
-y	xia	zu	zi	xi	xu	z	x
+y	xia	zu	zi	xi	xu	z	x	Z	X
+ys	xia	zu	zi	xi	xu	z	x	字母 Z	字母 X
 >key	
 =		xian	0	0	1	1	0	18	0	1		25	0	-1	0	0	-1	0	0
 c	亶	亰丌	亵	亸	𠜎下
-y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x
+y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	字母 Z	字母 X
 >key		0	0.5
 =		xi an x	0	0	1	1	0	18	0	1		26	0	-1	0	0	-1	0	0
 c	亰丌亸	亰丌仇	亶亸	亰丌仈	亰丌亶
-y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x
+y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	字母 Z	字母 X
 @uptime	528619
 >key		0	0.5
 =		xian zi	0	0	1	1	0	18	0	1		27	0	-1	0	0	-1	0	0
 c	亶仉	亶𠜎	亶亰	亰丌𠜎	亶亱
-y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x
+y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	字母 Z	字母 X
 >key	
 =		xian zi q	0	0	1	1	0	18	0	1		27	0	-1	0	0	-1	0	0
 c	亶仉乼	亶仉亭	亶仉七	亶𠜎乼	亶介乼
-y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x
+y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	字母 Z	字母 X
 @uptime	529450
 >key	
 =		xian zi qu	0	0	1	1	0	18	0	1		27	0	-1	0	0	-1	0	0
 c	亶仉乼	亰丌仉乼	亵仉乼	亶𠜎乼	亶亰乼
-y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x
+y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	字母 Z	字母 X
 @uptime	530352
 >key		0	0.9
 =		xian zi qu h	0	0	1	1	0	20	0	1		27	0	-1	0	0	-1	0	0
 c	亶仉乼义	亶仉乼之	亶仉乼乂	亶仉乼乇	亶仉乼丿
-y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x
+y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	字母 Z	字母 X
 @uptime	531055
 >key		0	0.25
 =		xian zi qu gu	0	0	1	1	0	18	0	1		27	0	-1	0	0	-1	0	0
 c	亶仉乼乄	亶仉乼乃	亰丌仉乼乄	亵仉乼乄	亶𠜎乼乄
-y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x
+y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	字母 Z	字母 X
 >key	
 =		xian zi qu guo	0	0	1	1	0	18	0	1		27	0	-1	0	0	-1	0	0
 c	亶仉乼乄	亰丌仉乼乄	亵仉乼乄	亶𠜎乼乄	亶亰乼乄
-y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x
+y	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	Z	X
+ys	xian	zuan	xuan	xia	zu	zi	xi	xu	z	x	字母 Z	字母 X
 ?cand	0	8
 Q	亶仉乼乄		
 Q	亰丌仉乼乄		
@@ -8998,12 +9491,14 @@ Q	介
 >block	0
 =		xi an zi qu guo	0	0	1	1	0	17	0	1		28	0	-1	0	0	-1	0	0
 c	亰丌仉乼乄	亵仉乼乄	亶𠜎乼乄	亶亰乼乄	亶
-y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x
+y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	字母 Z	字母 X
 @uptime	532279
 ?reread
 =		xi an zi qu guo	0	0	1	1	0	17	0	1		28	0	-1	0	0	-1	0	0
 c	亰丌仉乼乄	亵仉乼乄	亶𠜎乼乄	亶亰乼乄	亶
-y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x
+y	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	Z	X
+ys	xi	zuan	xian	xuan	xia	zu	zi	xu	z	x	字母 Z	字母 X
 @uptime	532885
 ?cand	0	8
 Q	亰丌仉乼乄		
@@ -9020,53 +9515,64 @@ c	乳享乻乡
 ?typeall	
 =		jian h	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义	乑义	乓乂	乑乂	乓丿
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 @uptime	533110
 >key	
 =		jian h d	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丯	乓义丰	乑义丯	乓义丵	乓义丶
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 @uptime	533156
 >key	
 =		jian h de	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丯	乓义丰	乑义丯	乓义丶	乑义丰
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 >key		0	0.5
 =		jian h de h	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丰义	乑义丰义	乓义丬义	乓义丰乂	乓义丰之
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 >key	
 =		jian h de ha	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丰义	乑义丰义	乓义丬义	乓义丯义	乑义丬义
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 @uptime	533638
 >key		0	0.1
 =		jian h de hao	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丯义	乓义丰义	乑义丯义	乑义丰义	乓义丬义
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 @uptime	534420
 >key	
 =		jian h de hao l	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丯义世	乓义丰义世	乑义丯义世	乓义丯义丒	乑义丰义世
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 >key		0	0.5
 =		jian h de hao la	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丯义乛	乓义丰义乛	乑义丯义乛	乑义丰义乛	乓义丬义乛
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 @uptime	535171
 >key	
 =		jian h de hao lai	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丯义乛	乓义丰义乛	乑义丯义乛	乑义丰义乛	乓义丯义丏
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 >key	
 =		jian h de hao lai x	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丯义丏亸	乓义丯义丏仇	乓义丯义丏仈	乓义丰义丏亸	乑义丯义丏亸
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 @uptime	535811
 >key		0	0.1
 =		jian h de hao lai zi	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丯义乛𠜎	乓义丯义乛仉	乓义丯义乛亰	乓义丰义乛𠜎	乑义丯义乛𠜎
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 @uptime	536027
 ?offers	1
 Q	PIN,BLOCK,DEMOTE
@@ -9076,16 +9582,19 @@ Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m	�
 >pin	1
 =		jian h de hao lai zi	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丯义乛仉	乓义丯义乛𠜎	乓义丯义乛亰	乓义丰义乛𠜎	乑义丯义乛𠜎
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 ?reread
 =		jian h de hao lai zi	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丯义乛仉	乓义丯义乛𠜎	乓义丯义乛亰	乓义丰义乛𠜎	乑义丯义乛𠜎
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 @uptime	537403
 >unpin	1
 =		jian h de hao lai zi	0	0	1	1	0	17	0	1		34	0	-1	0	0	-1	0	0
 c	乓义丯义乛仉	乓义丯义乛𠜎	乓义丯义乛亰	乓义丰义乛𠜎	乑义丯义乛𠜎
-y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
+y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	J	K
+ys	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k	字母 J	字母 K
 @uptime	538045
 ?cand	0	8
 Q	乓义丯义乛仉		
@@ -9106,53 +9615,64 @@ Q	000002a30100000000000000a101c1313c0000000400004fdb00000703002a716b3a71772c6572
 >key	
 =		d	0	0	1	1	0	22	0	1		36	0	-1	0	0	-1	0	0
 c	丯	丰	丵	丶	丬
-y	d	f
+y	d	f	D	F
+ys	d	f	字母 D	字母 F
 @uptime	539348
 >key	
 =		de	0	0	1	1	0	18	0	1		37	0	-1	0	0	-1	0	0
 c	丯	丬	丰	丶	丫
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	540029
 >key	
 =		de h	0	0	1	1	0	23	0	1		37	0	-1	0	0	-1	0	0
 c	丰义	丬义	丰乂	丰之	丯义
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de ha	0	0	1	1	0	23	0	1		37	0	-1	0	0	-1	0	0
 c	丰义	丬义	丯义	丶义	临义
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	540166
 >key	
 =		de hao	0	0	1	1	0	23	0	1		37	0	-1	0	0	-1	0	0
 c	丯义	丰义	丬义	丶义	临义
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de hao l	0	0	1	1	0	23	0	1		37	0	-1	0	0	-1	0	0
 c	丯义世	丯义丒	丰义世	丰义丒	丬义世
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de hao la	0	0	1	1	0	23	0	1		37	0	-1	0	0	-1	0	0
 c	丯义乛	丰义乛	丬义乛	丶义乛	丯义九
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @uptime	540339
 >key	
 =		de hao lai	0	0	1	1	0	23	0	1		37	0	-1	0	0	-1	0	0
 c	丯义乛	丰义乛	丬义乛	丶义乛	临义乛
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de hao lai x	0	0	1	1	0	24	0	1		37	0	-1	0	0	-1	0	0
 c	丯义乛亸	丯义乛仇	丯义乛仈	丯义乛亶	丰义乛亸
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >key	
 =		de hao lai zi	0	0	1	1	0	24	0	1		37	0	-1	0	0	-1	0	0
 c	丯义乛仉	丰义乛仉	丬义乛仉	丶义乛仉	丯义乛𠜎
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 @unimport	11
 @uptime	540812
 ?reread
 =		de hao lai zi	0	0	1	1	0	24	0	1		37	0	-1	0	0	-1	0	0
 c	丯义乛仉	丰义乛仉	丬义乛仉	丶义乛仉	丯义乛𠜎
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 ?cand	0	8
 Q	丯义乛仉		
 Q	丰义乛仉		
@@ -9165,32 +9685,38 @@ Q	丰
 >next
 =		de hao lai zi	1	1	1	1	0	24	5	1		37	0	-1	0	0	-1	0	0
 c	丯	丬	丰	丶	丫
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >next
 =		de hao lai zi	2	1	1	1	0	24	10	1		37	0	-1	0	0	-1	0	0
 c	临	並	丧	丱	丩
-y	de	d	f
+y	de	d	f	D	F
+ys	de	d	f	字母 D	字母 F
 >select	4
 =		丩hao lai zi	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
 c	义乛仉	义乛𠜎	义乛亰	义乛亱	义乛介
-y	hao	gao	ga	ha	g	h
+y	hao	gao	ga	ha	g	h	G	H
+ys	hao	gao	ga	ha	g	h	字母 G	字母 H
 @uptime	540927
 ?last
 Q	000002a30100000000000000a101c1313c0000000400004fdb00000703002a716b3a71772c65722c74792c75692c6f702c61732c64662c67682c6a6b2c6c2c7a782c63762c626e2c6d002defa3a3efa3aeefa39aefa39befa3a0efa39defa39eefa3a0efa39aefa3a8efa3a5efa39aefa3aeefa3b3efa3ae0003e4b98400060003e4b99300046a69616e0003e4b989000368616f0003e4b8af000264650003e4b989000368616f0003e4b99b00036c61690003e4bb8900027a6941030012e4b993e4b989e4b8afe4b989e4b99be4bb8904002a716b3a71772c65722c74792c75692c6f702c61732c64662c67682c6a6b2c6c2c7a782c63762c626e2c6d000cefa3a3efa3aeefa39aefa39b0003e4b98400010003e4b99300046a69616e41000003e4b99304002a716b3a71772c65722c74792c75692c6f702c61732c64662c67682c6a6b2c6c2c7a782c63762c626e2c6d0003efa3a00003e4b99300010003e4b989000368616f41000003e4b98904002a716b3a71772c65722c74792c75692c6f702c61732c64662c67682c6a6b2c6c2c7a782c63762c626e2c6d0006efa39defa39e0003e4b98900010003e4b8af0002646541000003e4b8af04002a716b3a71772c65722c74792c75692c6f702c61732c64662c67682c6a6b2c6c2c7a782c63762c626e2c6d0009efa3a0efa39aefa3a80003e4b8af00010003e4b989000368616f41000003e4b98904002a716b3a71772c65722c74792c75692c6f702c61732c64662c67682c6a6b2c6c2c7a782c63762c626e2c6d0009efa3a5efa39aefa3ae0003e4b98900010003e4b99b00036c616941000003e4b99b04002a716b3a71772c65722c74792c75692c6f702c61732c64662c67682c6a6b2c6c2c7a782c63762c626e2c6d0006efa3b3efa3ae0003e4b99b00010003e4bb8900027a6941000003e4bb8900d61a1dc3
 >key	
 =		丩hao lai xi a	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
 c	义乛亳丄	义乛亸	义乛亶	义丏亸	义乛仉一
-y	hao	gao	ga	ha	g	h
+y	hao	gao	ga	ha	g	h	G	H
+ys	hao	gao	ga	ha	g	h	字母 G	字母 H
 >key	
 =		丩hao lai zi ai	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
 c	义乛仉丅	义乛介丅	义乛𠜎丅	义乛仉万	义乛且丅
-y	hao	gao	ga	ha	g	h
+y	hao	gao	ga	ha	g	h	G	H
+ys	hao	gao	ga	ha	g	h	字母 G	字母 H
 @unimport	56
 @uptime	541372
 ?reread
 =		丩hao lai zi ai	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
 c	义乛仉丅	义乛介丅	义乛𠜎丅	义乛仉万	义乛且丅
-y	hao	gao	ga	ha	g	h
+y	hao	gao	ga	ha	g	h	G	H
+ys	hao	gao	ga	ha	g	h	字母 G	字母 H
 @uptime	541761
 ?cand	0	8
 Q	义乛仉丅		
@@ -9208,56 +9734,68 @@ Q	与
 ?typeall	
 =		zi	0	0	1	1	0	15	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎	仉	介	亰	且
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	543335
 >key	
 =		zi x	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎亸	𠜎仇	介亸	𠜎仈	介仇
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	544234
 >key	
 =		zi zh	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎仇	𠜎仈	介仇	介仈	且仇
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key		0	0.25
 =		zi zho	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎仇	𠜎仈	介仇	介仈	且仇
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi zhon	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎仇	𠜎仈	介仇	介仈	且仇
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key		0	0.25
 =		zi zhong	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎仇	𠜎仈	介仇	介仈	且仇
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi zhong n	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎仈乴	𠜎仈乭	介仈乴	𠜎仇乴	介仈乭
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi zhong nv	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎仈乴	介仈乴	且仈乴	仉仈乴	亰仈乴
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		zi zhong nv j	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎仈乴乓	𠜎仈乴乑	介仈乴乓	𠜎仈乴乖	介仈乴乑
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	545126
 >key	
 =		zi zhong nv ji	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎仈乴乓	𠜎仈乴乑	介仈乴乓	𠜎仈乴乖	介仈乴乑
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	545338
 >key		0	0.1
 =		zi zhong nv jia	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎仈乴乌	𠜎仈乴乎	介仈乴乌	介仈乴乎	且仈乴乌
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	545404
 >key	
 =		zi zhong nv jian	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	𠜎仈乴乓	介仈乴乓	𠜎仈乴乑	且仈乴乓	介仈乴乑
-y	zi	xi	xu	zu	z	x
+y	zi	xi	xu	zu	z	x	Z	X
+ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	545763
 >select	0
 =	𠜎仈乴乓		0	0	0	1	1	2	0	1		42	0	-1	0	0	-1	0	0

@@ -25,6 +25,8 @@ export interface KeyReply {
   /** The nine keys' syllables offered for what is typed, and the list's id their picks name (syllableKey). */
   syllables: string[];
   syllablesId: number;
+  /** syllables as the screen reader says them where that is not as shown (a key's letter as 字母 A); empty: as shown. */
+  syllablesSaid: string[];
   /** Beside each candidate (a table's keys still to press), '' for none; as many as candidates, or none at all. */
   hints: string[];
   /** One per code point of each candidate (候选词注音, or a hint's reading), "" for none; [] when none has any. */

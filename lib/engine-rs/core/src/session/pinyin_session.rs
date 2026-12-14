@@ -37,6 +37,9 @@ use std::sync::{Arc, Mutex};
 /// `PinyinSession.NINE_KEYS_SEPARATOR`: the nine keys' 分词 key.
 pub const NINE_KEYS_SEPARATOR: u16 = b'1' as u16;
 
+/// `LETTER_SAID`: before a key's letter on the bar, as a screen reader says it.
+pub const LETTER_SAID: &str = "字母 ";
+
 /// `PinyinSession.DEFAULT_PAGE_SIZE`.
 pub const DEFAULT_PAGE_SIZE: usize = 5;
 
@@ -1578,7 +1581,7 @@ impl<'d> PinyinSession<'d> {
         let keyed = self.keyed();
         let offered = self.nine_keys.as_ref().map(|n| n.offered.clone()).unwrap_or_default();
         let keys_shown = self.p.keys_shown;
-        let syllables = offered
+        let syllables: Vec<Text> = offered
             .iter()
             .map(|o| {
                 let k = if keys_shown { keyed.and_then(|k| k.keys_offered(o)) } else { None };
@@ -1601,8 +1604,23 @@ impl<'d> PinyinSession<'d> {
         s.total = if self.last_read.more_words() { -1 } else { all.len() as i32 };
         s.first = self.pager.from();
         s.actionable = !all.is_empty();
+        // a key's letter said as one: a screen reader says the syllable a and the letter A alike
+        s.syllables_said = if offered.iter().any(|o| super::nine_keys::is_letter(o)) {
+            offered
+                .iter()
+                .zip(&syllables)
+                .map(|(o, shown)| match () {
+                    _ if super::nine_keys::is_letter(o) => [u16s(LETTER_SAID), o.clone()].concat(),
+                    _ if keys_shown => o.clone(),
+                    _ => shown.clone(),
+                })
+                .collect()
+        } else if keys_shown {
+            offered
+        } else {
+            Vec::new()
+        };
         s.syllables = syllables;
-        s.syllables_said = if keys_shown { offered } else { Vec::new() };
         s.syllables_id = self.nine_keys.as_ref().map_or(0, |n| n.id);
         s.cursor =
             if self.cursor >= self.input.len() { -1 } else { self.last_read.places.preedit_at(self.cursor) as i32 };

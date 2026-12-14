@@ -566,6 +566,26 @@ def sp87(d):
     return str(got)
 
 
+@case("SP-100", base="B0-双拼", mutates=True, visual=True)
+def sp100(d):
+    xiaohe(d, "九键")
+    t9 = script("03-t9").t9
+    p = script("04-panels")
+    t9(d, "223")
+    letters = p.column_all(d)
+    d.shot("kb", "小鹤九键 2 2 3：左列最后是大写的 A B C")
+    for t in ("A", "B", "D"):
+        p.column_tap(d, t, after=0.8)
+    c = d.cands()
+    d.space()
+    got = d.field_text()
+    d.clear()
+    check(letters[-3:] == ["A", "B", "C"], f"左列 {letters}")
+    check(first(c) == "abd", f"定了 A B D 后候选 {c[:4]}")
+    check(got == "abd", f"空格后框里「{got}」")
+    return f"左列末尾 {letters[-3:]}；候选 {c[:2]}，框里「{got}」"
+
+
 @case("SP-88", base="B0-双拼", mutates=True)
 def sp88(d):
     xiaohe(d, "九键")

@@ -89,6 +89,8 @@ pub struct KeyReply {
     pub handed_back: bool,
     pub syllables: Vec<String>,
     pub syllables_id: i32,
+    /// [syllables] as the screen reader says them where that is not as shown (a key's letter as 字母 A); empty: as shown.
+    pub syllables_said: Vec<String>,
     pub hints: Vec<String>,
     pub readings: Vec<Vec<String>>,
     pub word_offer: Option<WordOffer>,
@@ -203,6 +205,7 @@ impl From<Reply> for KeyReply {
             handed_back: r.handed_back,
             syllables: r.syllables,
             syllables_id: r.syllables_id,
+            syllables_said: r.syllables_said,
             hints: r.hints,
             readings: r.readings,
             word_offer: r

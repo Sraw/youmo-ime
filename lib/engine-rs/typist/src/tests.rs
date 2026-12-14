@@ -217,6 +217,9 @@ fn the_nine_keys_spell_by_digits_and_pick_a_syllable() {
     t.key(Key::Char(nine_key(6).unwrap()), true).unwrap();
     let r = t.key(Key::Char(nine_key(4).unwrap()), true).unwrap();
     assert!(!r.candidates.is_empty() && r.syllables.contains(&"ni".to_string()), "{r:?}");
+    // the key's letters come after, said apart from a syllable spelt alike; the rest as shown
+    let said = |s: &str| r.syllables_said[r.syllables.iter().position(|x| x == s).unwrap()].clone();
+    assert_eq!((said("M"), said("ni")), ("字母 M".to_string(), "ni".to_string()), "{r:?}");
     let at = r.syllables.iter().position(|s| s == "ni").unwrap() as i32;
     let picked = t.key(Key::Char(syllable(at, r.syllables_id).unwrap()), true).unwrap();
     assert!(picked.preedit.starts_with("ni"), "{picked:?}");

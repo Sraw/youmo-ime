@@ -3199,15 +3199,18 @@ L	Overview	9	0	3	2	0	1	0	18
 e	engine-t9	0	54	0
 =		o	0	0	1	1	0	25	0	1		1	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	56	0
 =		nv	0	0	1	1	0	15	0	1		2	0	-1	0	0	-1	0	0
 c	乴	乸	乷	乵交
-y	nv	ou	mu	nu	o	m	n
+y	nv	ou	mu	nu	o	m	n	M	N	O
+ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	19	0	1
 =		ou	0	0	1	1	0	15	0	1		3	0	-1	0	0	-1	0	0
 c	乸	乷	乵交	乹
-y	ou	nv	mu	nu	o	m	n
+y	ou	nv	mu	nu	o	m	n	M	N	O
+ys	ou	nv	mu	nu	o	m	n	字母 M	字母 N	字母 O
 ?counts
 Q	0	9	2
 e	engine-t9	6	0	1
@@ -3216,32 +3219,39 @@ c	于	仁亲	丛亲
 e	engine-t9	0	51	1
 =		d	0	0	1	1	0	28	0	1		5	0	-1	0	0	-1	0	0
 c	丯	丰	丶	丬
-y	e	d	f
+y	e	d	f	D	E	F
+ys	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	51	1
 =		de	0	0	1	1	0	18	0	1		6	0	-1	0	0	-1	0	0
 c	丯	丰	丶	丬
-y	de	e	d	f
+y	de	e	d	f	D	E	F
+ys	de	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	54	1
 =		de o	0	0	1	1	0	23	0	1		7	0	-1	0	0	-1	0	0
 c	丰乵	丬乵	丯乵	丶乵
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	213919
 e	engine-t9	0	56	1
 =		de ou	0	0	1	1	0	23	0	1		7	0	-1	0	0	-1	0	0
 c	丰乸	丰乴	丬乴	丯乴
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	55	1
 =		de nv s	0	0	1	1	0	24	0	1		7	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	52	1
 =		de nv sh	0	0	1	1	0	24	0	1		7	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	52	1
 =		de ou shi	0	0	1	1	0	23	0	1		7	0	-1	0	0	-1	0	0
 c	丰乸于	丰乴二	丰乴于	丬乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 !demote	engine-t9	4	*
 L	Unavailable
 @uptime	214589
@@ -3250,58 +3260,70 @@ e	engine-t9	0	65292	1
 e	engine-t9	0	57	1
 =		y	0	0	1	1	0	45	0	1		9	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	1	0	1
 =			0	0	0	1	0	0	0	0		10	0	-1	0	0	-1	0	0
 @uptime	214876
 e	engine-t9	0	57	1
 =		y	0	0	1	1	0	45	0	1		11	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	215035
 e	engine-t9	0	52	1
 =		yi	0	0	1	1	0	28	0	1		12	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
 =		xia	0	0	1	1	0	25	0	1		13	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丐
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
 =		xian	0	0	1	1	0	25	0	1		14	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	53	1
 =		xian l	0	0	1	1	0	22	0	1		14	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	1	0	1
 =		xian	0	0	1	1	0	25	0	1		14	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	215525
 e	engine-t9	0	53	1
 =		xian l	0	0	1	1	0	22	0	1		14	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	216407
 e	engine-t9	0	52	1
 =		xian ji	0	0	1	1	0	22	0	1		14	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	亵乓	亵乑
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
 =		xian jia	0	0	1	1	0	22	0	1		14	0	-1	0	0	-1	0	0
 c	亶乌	亶乓	亶乎	亵乌
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
 =		xian jian	0	0	1	1	0	22	0	1		14	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	亵乓	亵乑
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	217288
 e	engine-t9	19	0	1	showntext	亶乓
 =		xian jian	0	0	1	1	0	22	0	1		14	0	-1	0	0	-1	0	0
 c	亶乑	亵乓	亵乑	丑下乓
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?counts
 Q	0	9	2
 @uptime	217377
@@ -3311,61 +3333,74 @@ c	乣乣亹乆	乣乍乹乢
 e	engine-t9	0	51	1
 =		d	0	0	1	1	0	28	0	1		16	0	-1	0	0	-1	0	0
 c	丯	丰	丶	丬
-y	e	d	f
+y	e	d	f	D	E	F
+ys	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	51	1
 =		de	0	0	1	1	0	18	0	1		17	0	-1	0	0	-1	0	0
 c	丯	丰	丶	丬
-y	de	e	d	f
+y	de	e	d	f	D	E	F
+ys	de	e	d	f	字母 D	字母 E	字母 F
 @uptime	218116
 e	engine-t9	0	54	1
 =		de o	0	0	1	1	0	23	0	1		18	0	-1	0	0	-1	0	0
 c	丰乵	丬乵	丯乵	丶乵
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	56	1
 =		de ou	0	0	1	1	0	23	0	1		18	0	-1	0	0	-1	0	0
 c	丰乸	丰乴	丬乴	丯乴
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	55	1
 =		de nv s	0	0	1	1	0	24	0	1		18	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	218481
 e	engine-t9	0	52	1
 =		de nv sh	0	0	1	1	0	24	0	1		18	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	218592
 e	engine-t9	1	0	1
 =		de nv s	0	0	1	1	0	24	0	1		18	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	52	1
 =		de nv sh	0	0	1	1	0	24	0	1		18	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	52	1
 =		de ou shi	0	0	1	1	0	23	0	1		18	0	-1	0	0	-1	0	0
 c	丰乸于	丰乴二	丰乴于	丬乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	1	0	1
 =		de nv sh	0	0	1	1	0	24	0	1		18	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	218798
 e	engine-t9	0	52	1
 =		de ou shi	0	0	1	1	0	23	0	1		18	0	-1	0	0	-1	0	0
 c	丰乸于	丰乴二	丰乴于	丬乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	6	0	1	showntext	不
 =		de ou shi	0	0	1	1	0	23	0	1		18	0	-1	0	0	-1	0	0
 c	丰乸于	丰乴二	丰乴于	丬乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 ?offers	engine-t9	0
 Q	FORGET,PIN,BLOCK,DEMOTE
 e	engine-t9	5	0	1
 =		de ou shi	1	1	1	1	0	23	4	1		18	0	-1	0	0	-1	0	0
 c	丬乴于	丯	丰	丶
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	219586
 e	engine-t9	6	3	1
 =	丬乴二		0	0	0	1	0	0	0	0		19	0	-1	0	0	-1	0	0
@@ -3373,17 +3408,20 @@ e	engine-t9	6	3	1
 e	engine-t9	0	54	1
 =		o	0	0	1	1	0	25	0	1		20	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	56	1
 =		ou	0	0	1	1	0	15	0	1		21	0	-1	0	0	-1	0	0
 c	乸	乷	乵交	乹
-y	ou	nv	mu	nu	o	m	n
+y	ou	nv	mu	nu	o	m	n	M	N	O
+ys	ou	nv	mu	nu	o	m	n	字母 M	字母 N	字母 O
 !undemote	engine-t9	2	*
 L	Unavailable
 e	engine-t9	1	0	1
 =		o	0	0	1	1	0	25	0	1		22	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	220619
 e	engine-t9	1	0	1
 =			0	0	0	1	0	0	0	0		23	0	-1	0	0	-1	0	0
@@ -3407,64 +3445,78 @@ e	engine-t9	1	0	1
 e	engine-t9	0	53	1
 =		l	0	0	1	1	0	28	0	1		24	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	56	1
 =		lv	0	0	1	1	0	7	0	1		25	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	51	1
 =		lve	0	0	1	1	0	7	0	1		26	0	-1	0	0	-1	0	0
 c	习	乡	乙	不
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	224351
 e	engine-t9	0	51	1
 =		lve d	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	习丯	习丰	乗丯	习丶
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	55	1
 =		lve er	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	习丼	乡丼	习丽	习丸
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	224668
 e	engine-t9	0	57	1
 =		lve er y	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	习丼丑	习丼亸	习丼仇	习丼仈
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	52	1
 =		lve er yi	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	习丼丑	乡丼丑	习丼𠜎	习丼亰
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	224975
 e	engine-t9	0	50	1
 =		lve er xia	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	习丼亸	习丼亶	乡丼亸	习丼亳丄
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	54	1
 =		lve er xian	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	习丼亶	乡丼亶	习丼亵	习丼亸
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	225373
 e	engine-t9	0	52	1
 =		lve er xiang	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	习丼亹	习丼亸	乡丼亹	乡丼亸
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	53	1
 =		lve er xiang l	0	0	1	1	0	13	0	1		26	0	-1	0	0	-1	0	0
 c	习丼亹世	乡丼亹习	习丼亹乓	习丼亹乑
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	56	1
 =		lve er xiang lv	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	乡丼亹习	习丼亹习	习丼亹乗	习丼亸习
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	51	1
 =		lve er xiang lve	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	习丼亹习	乡丼亹习	习丼亹乡	乡丼亹乡
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	225848
 e	engine-t9	19	3	1
 =		lve er xiang lve	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
 c	习丼亹习	乡丼亹习	习丼亹乡	习丼亸习
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 ?counts
 Q	0	9	2
 @uptime	226044
@@ -3477,41 +3529,50 @@ e	engine-t9	6	1	1
 e	engine-t9	0	53	1
 =		l	0	0	1	1	0	28	0	1		28	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	52	1
 =		ji	0	0	1	1	0	12	0	1		29	0	-1	0	0	-1	0	0
 c	乓	乑	乎	乌
-y	ji	li	j	k	l
+y	ji	li	j	k	l	J	K	L
+ys	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	51	1
 =		jie	0	0	0	1	0	1	0	1		30	0	-1	0	0	-1	0	0
 c	乖
-y	jie	lie	ji	li	j	k	l
+y	jie	lie	ji	li	j	k	l	J	K	L
+ys	jie	lie	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	54	1
 =		jie o	0	0	1	1	0	6	0	1		30	0	-1	0	0	-1	0	0
 c	乖乵	乖乴	乖乭	乖下
-y	jie	lie	ji	li	j	k	l
+y	jie	lie	ji	li	j	k	l	J	K	L
+ys	jie	lie	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	52	1
 =		jie ni	0	0	1	1	0	7	0	1		30	0	-1	0	0	-1	0	0
 c	乖乲	乖乵义	乖买乃	乖乵乂
-y	jie	lie	ji	li	j	k	l
+y	jie	lie	ji	li	j	k	l	J	K	L
+ys	jie	lie	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	227428
 e	engine-t9	0	54	1
 =		jie ni o	0	0	1	1	0	7	0	1		30	0	-1	0	0	-1	0	0
 c	乖乲乵	乖乲乱	乖乲乴	乖乲乭
-y	jie	lie	ji	li	j	k	l
+y	jie	lie	ji	li	j	k	l	J	K	L
+ys	jie	lie	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	52	1
 =		jie ni ni	0	0	1	1	0	7	0	1		30	0	-1	0	0	-1	0	0
 c	乖乲乲	乖乲乵乄	乖乲乵乃	乖乲乱
-y	jie	lie	ji	li	j	k	l
+y	jie	lie	ji	li	j	k	l	J	K	L
+ys	jie	lie	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	228169
 e	engine-t9	0	56	1
 =		jie ni o gu	0	0	1	1	0	7	0	1		30	0	-1	0	0	-1	0	0
 c	乖乲乵乄	乖乲乵乃	乖乲买乃	乖乲乱亦
-y	jie	lie	ji	li	j	k	l
+y	jie	lie	ji	li	j	k	l	J	K	L
+ys	jie	lie	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	54	1
 =		jie ni o guo	0	0	1	1	0	7	0	1		30	0	-1	0	0	-1	0	0
 c	乖乲乵乄	乖乲乵乃	乖乲买乃	乖乵义乵乄
-y	jie	lie	ji	li	j	k	l
+y	jie	lie	ji	li	j	k	l	J	K	L
+ys	jie	lie	ji	li	j	k	l	字母 J	字母 K	字母 L
 ?offers	engine-t9	2
 Q	PIN,BLOCK,DEMOTE
 @uptime	228875
@@ -3525,110 +3586,134 @@ e	engine-t9	18	0	1
 e	engine-t9	0	57	1
 =		y	0	0	1	1	0	45	0	1		32	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		yi	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
 =		zho	0	0	1	1	0	24	0	1		34	0	-1	0	0	-1	0	0
 c	仇	亳乩	仈	丑乵
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	230202
 e	engine-t9	0	54	1
 =		zhon	0	0	1	1	0	20	0	1		34	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		zhong	0	0	1	1	0	20	0	1		35	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	55	1
 =		zhong s	0	0	1	1	0	24	0	1		35	0	-1	0	0	-1	0	0
 c	仈亃	仈于	仇亃	仈二
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	56	1
 =		zhong qu	0	0	1	1	0	24	0	1		35	0	-1	0	0	-1	0	0
 c	仇乼	仈乼	仆乼	丗乼
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	230603
 e	engine-t9	0	54	1
 =		zhong qu o	0	0	1	1	0	24	0	1		35	0	-1	0	0	-1	0	0
 c	仇乼乵	仈乼乵	仇乼乴	仆乼乵
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	231366
 e	engine-t9	0	51	1
 =		zhong qu me	0	0	1	1	0	24	0	1		35	0	-1	0	0	-1	0	0
 c	仇乼乨	仈乼乨	仇乼乵丯	仈乼乵丯
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	231946
 e	engine-t9	0	54	1
 =		zhong qu men	0	0	1	1	0	24	0	1		35	0	-1	0	0	-1	0	0
 c	仇乼乨	仈乼乨	仆乼乨	丗乼乨
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	232683
 e	engine-t9	0	53	1
 =		zhong qu men l	0	0	1	1	0	25	0	1		35	0	-1	0	0	-1	0	0
 c	仇乼乨世	仈乼乨乛	仇乼乨乓	仈乼乨世
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	232966
 e	engine-t9	0	50	1
 =		zhong qu men la	0	0	1	1	0	24	0	1		35	0	-1	0	0	-1	0	0
 c	仇乼乨乛	仈乼乨乛	仇乼乨九	仈乼乨九
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	233675
 e	engine-t9	0	52	1
 =		zhong qu men lai	0	0	1	1	0	24	0	1		35	0	-1	0	0	-1	0	0
 c	仇乼乨乛	仈乼乨乛	仆乼乨乛	仇乼乨九
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	234331
 e	engine-t9	19	2	1
 =		zhong qu men lai	0	0	1	1	0	24	0	1		35	0	-1	0	0	-1	0	0
 c	仇乼乨乛	仈乼乨乛	仇乼乨九	仈乼乨九
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	14	0	1
 =		zhong qu men lai	0	0	1	1	0	24	0	1		35	0	0	0	0	-1	0	0
 c	仇乼乨乛	仈乼乨乛	仇乼乨九	仈乼乨九
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	234689
 e	engine-t9	0	54	0
 =		o zhong qu men lai	0	0	1	1	0	27	0	1		36	0	1	0	0	-1	0	0
 c	乵仈乼乨乛	乴仈乼乨乛	下仈乼乨乛	乨仈乼乨乛
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	235375
 e	engine-t9	0	51	0
 =		o d zhong qu men lai	0	0	1	1	0	13	0	1		37	0	3	0	0	-1	0	0
 c	乵丯仈乼乨乛	乵丰仈乼乨乛	乵丶仈乼乨乛	乵丬仈乼乨乛
-y	o	me	ne	m	n
+y	o	me	ne	m	n	M	N	O
+ys	o	me	ne	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	54	0
 =		men zhong qu men lai	0	0	1	1	0	16	0	1		38	0	3	0	0	-1	0	0
 c	乨仈乼乨乛	乪仈乼乨乛	乨仇乼乨乛	乩仈乼乨乛
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	52	0
 =		men h zhong qu men lai	0	0	1	1	0	16	0	1		39	0	5	0	0	-1	0	0
 c	乨义仈乼乨乛	乨丿仈乼乨乛	乨乀仈乼乨乛	乨乇仈乼乨乛
-y	men	meng	neng	nen	me	ne	o	m	n
+y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
+ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	50	0
 =		men 42 zhong qu men lai	0	0	1	1	0	16	0	1		39	0	6	0	0	-1	0	0
 c	乨42仈乼乨乛	乨42仇乼乨乛	乵364一仈乼乨乛	乵364世仈乼乨乛
-y	men	meng	neng	nen	me	ne	o	m	n
+y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
+ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	54	0
 =		men hao zhong qu men lai	0	0	1	1	0	16	0	1		39	0	7	0	0	-1	0	0
 c	乨义仈乼乨乛	乨乇仈乼乨乛	乨义仇乼乨乛	乨与仈乼乨乛
-y	men	meng	neng	nen	me	ne	o	m	n
+y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
+ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	56	0
 =		men hao t zhong qu men lai	0	0	1	1	0	17	0	1		39	0	9	0	0	-1	0	0
 c	乨义亦仈乼乨乛	乨乇亦仈乼乨乛	乨义亦仇乼乨乛	乨义交仈乼乨乛
-y	men	meng	neng	nen	me	ne	o	m	n
+y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
+ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 @uptime	235805
 e	engine-t9	0	50	0
 =		men hao ta zhong qu men lai	0	0	1	1	0	17	0	1		39	0	10	0	0	-1	0	0
 c	乨义亦仈乼乨乛	乨义亦仇乼乨乛	乨义亦仆乼乨乛	乨义亦仇乼乨九
-y	men	meng	neng	nen	me	ne	o	m	n
+y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
+ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	11	1	1	showntext	乨义亦仇乼乨乛
 =		men hao ta zhong qu men lai	0	0	1	1	0	17	0	1		39	0	10	0	0	-1	0	0
 c	乨义亦仇乼乨乛	乨义亦仈乼乨乛	乨义亦仆乼乨乛	乨义亦仇乼乨九
-y	men	meng	neng	nen	me	ne	o	m	n
+y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
+ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 @uptime	236545
 e	engine-t9	6	0	1
 =	乨义亦仇乼乨乛		0	0	0	1	1	2	0	1		40	0	-1	0	0	-1	0	0
@@ -3640,39 +3725,47 @@ c	乪严亣今	乖之仃乴	世
 e	engine-t9	0	54	1
 =		o	0	0	1	1	0	25	0	1		41	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	51	1
 =		me	0	0	1	1	0	15	0	1		42	0	-1	0	0	-1	0	0
 c	乨	乵丯	乵丰	乵丶
-y	me	ne	o	m	n
+y	me	ne	o	m	n	M	N	O
+ys	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	54	1
 =		men	0	0	1	1	0	12	0	1		43	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫
-y	men	nen	me	ne	o	m	n
+y	men	nen	me	ne	o	m	n	M	N	O
+ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 @uptime	236968
 e	engine-t9	0	52	1
 =		men h	0	0	1	1	0	16	0	1		44	0	-1	0	0	-1	0	0
 c	乨义	乨乂	乨之	乨丿
-y	men	meng	neng	nen	me	ne	o	m	n
+y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
+ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 @uptime	237793
 e	engine-t9	0	50	1
 =		men ha	0	0	1	1	0	16	0	1		44	0	-1	0	0	-1	0	0
 c	乨义	乨乇	乨与	乪义
-y	men	meng	neng	nen	me	ne	o	m	n
+y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
+ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	54	1
 =		men hao	0	0	1	1	0	16	0	1		44	0	-1	0	0	-1	0	0
 c	乨义	乨乇	乨与	乪义
-y	men	meng	neng	nen	me	ne	o	m	n
+y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
+ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 @uptime	238261
 e	engine-t9	0	56	1
 =		men hao t	0	0	1	1	0	16	0	1		44	0	-1	0	0	-1	0	0
 c	乨义亦	乨义交	乨义亩	乨乇亦
-y	men	meng	neng	nen	me	ne	o	m	n
+y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
+ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 @uptime	238965
 e	engine-t9	0	50	1
 =		men hao ta	0	0	1	1	0	16	0	1		44	0	-1	0	0	-1	0	0
 c	乨义亦	乨乇亦	乨义交	乨义亨
-y	men	meng	neng	nen	me	ne	o	m	n
+y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
+ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	6	2	1	showntext	乨义交
 =	乨义交		0	0	0	1	0	0	0	0		45	0	-1	0	0	-1	0	0
 ?counts
@@ -3686,71 +3779,86 @@ e	engine-t9	6	0	1
 e	engine-t9	0	57	1
 =		y	0	0	1	1	0	45	0	1		46	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		yi	0	0	1	1	0	28	0	1		47	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	241009
 e	engine-t9	0	54	1
 =		zho	0	0	1	1	0	24	0	1		48	0	-1	0	0	-1	0	0
 c	仇	亳乩	仈	丑乵
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	241748
 e	engine-t9	0	54	1
 =		zhon	0	0	1	1	0	20	0	1		48	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	242590
 e	engine-t9	0	52	1
 =		zhong	0	0	1	1	0	20	0	1		49	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	55	1
 =		zhong s	0	0	1	1	0	24	0	1		49	0	-1	0	0	-1	0	0
 c	仈亃	仈于	仇亃	仇于
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	56	1
 =		zhong qu	0	0	1	1	0	24	0	1		49	0	-1	0	0	-1	0	0
 c	仇乼	仈乼	仆乼	丗乼
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	243309
 e	engine-t9	0	54	1
 =		zhong qu o	0	0	1	1	0	24	0	1		49	0	-1	0	0	-1	0	0
 c	仇乼乵	仈乼乵	仇乼乴	仇乼乭
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	51	1
 =		zhong qu me	0	0	1	1	0	24	0	1		49	0	-1	0	0	-1	0	0
 c	仇乼乨	仈乼乨	仇乼乵丯	仇乼乵丰
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
 =		zhong qu men	0	0	1	1	0	24	0	1		49	0	-1	0	0	-1	0	0
 c	仇乼乨	仈乼乨	仆乼乨	丗乼乨
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	53	1
 =		zhong qu men l	0	0	1	1	0	25	0	1		49	0	-1	0	0	-1	0	0
 c	仇乼乨世	仈乼乨乛	仇乼乨乓	仇乼乨乑
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	243979
 e	engine-t9	0	50	1
 =		zhong qu men la	0	0	1	1	0	24	0	1		49	0	-1	0	0	-1	0	0
 c	仇乼乨乛	仈乼乨乛	仇乼乨九	仇乼乨丏
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	244344
 e	engine-t9	1	0	1
 =		zhong qu men l	0	0	1	1	0	25	0	1		49	0	-1	0	0	-1	0	0
 c	仇乼乨世	仈乼乨乛	仇乼乨乓	仇乼乨乑
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	244906
 e	engine-t9	0	50	1
 =		zhong qu men la	0	0	1	1	0	24	0	1		49	0	-1	0	0	-1	0	0
 c	仇乼乨乛	仈乼乨乛	仇乼乨九	仇乼乨丏
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	245632
 e	engine-t9	0	52	1
 =		zhong qu men lai	0	0	1	1	0	24	0	1		49	0	-1	0	0	-1	0	0
 c	仇乼乨乛	仈乼乨乛	仇乼乨九	仇乼乨丏
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 !undemote	engine-t9	3	*
 L	Unavailable
 ?counts
@@ -3763,54 +3871,65 @@ Q	0
 e	engine-t9	0	50	1
 =		a	0	0	1	1	0	37	0	1		51	0	-1	0	0	-1	0	0
 c	一	七	😀	😁
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	246547
 e	engine-t9	0	50	1
 =		ba	0	0	1	1	0	12	0	1		52	0	-1	0	0	-1	0	0
 c	世	丒	ＡＢ	专
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 @uptime	246663
 e	engine-t9	0	50	1
 =		ba a	0	0	1	1	0	17	0	1		52	0	-1	0	0	-1	0	0
 c	世一	一世	世七	一丒
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	50	1
 =		ba ba	0	0	1	1	0	16	0	1		52	0	-1	0	0	-1	0	0
 c	世世	世丒	丒世	世ＡＢ
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	57	1
 =		ba ba y	0	0	1	1	0	16	0	1		52	0	-1	0	0	-1	0	0
 c	世世丑	世世亸	世世仇	世世仈
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	1
 =		ba ba xi	0	0	1	1	0	16	0	1		52	0	-1	0	0	-1	0	0
 c	世世亰	世世丑	世丒丑	丒世亰
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 @uptime	247379
 e	engine-t9	0	50	1
 =		ba ba xia	0	0	1	1	0	16	0	1		52	0	-1	0	0	-1	0	0
 c	世世亸	世世亶	世丒亸	丒世亸
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 @uptime	247455
 e	engine-t9	0	54	1
 =		ba ba xian	0	0	1	1	0	16	0	1		52	0	-1	0	0	-1	0	0
 c	世世亶	世丒亶	丒世亶	世ＡＢ亶
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 @uptime	247674
 e	engine-t9	1	0	1
 =		ba ba xia	0	0	1	1	0	16	0	1		52	0	-1	0	0	-1	0	0
 c	世世亸	世世亶	世丒亸	丒世亸
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 @uptime	248253
 e	engine-t9	0	54	1
 =		ba ba xian	0	0	1	1	0	16	0	1		52	0	-1	0	0	-1	0	0
 c	世世亶	世丒亶	丒世亶	世ＡＢ亶
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 @uptime	248660
 e	engine-t9	20	0	1
 =		ba ba xian	0	0	1	1	0	16	0	1		52	0	-1	0	0	-1	0	0
 c	世世亶	世丒亶	丒世亶	世ＡＢ亶
-y	ba	ca	a	b	c
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 @uptime	248686
 e	engine-t9	0	65292	1
 =	世世亶		0	0	0	0	0	0	0	0		53	0	-1	0	0	-1	0	0
@@ -3819,47 +3938,57 @@ e	engine-t9	18	0	1
 e	engine-t9	0	57	0
 =		y	0	0	1	1	0	45	0	1		54	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	0
 =		za	0	0	1	1	0	6	0	1		55	0	-1	0	0	-1	0	0
 c	什	丝	丛	仁
-y	wa	ya	za	w	x	y	z
+y	wa	ya	za	w	x	y	z	W	X	Y	Z
+ys	wa	ya	za	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	249196
 e	engine-t9	0	52	0
 =		zai	0	0	1	1	0	6	0	1		56	0	-1	0	0	-1	0	0
 c	什	丝	丛	仁
-y	zai	wai	wa	ya	za	w	x	y	z
+y	zai	wai	wa	ya	za	w	x	y	z	W	X	Y	Z
+ys	zai	wai	wa	ya	za	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	0
 =		zai a	0	0	1	1	0	11	0	1		56	0	-1	0	0	-1	0	0
 c	什一	什七	丝一	什世
-y	zai	wai	wa	ya	za	w	x	y	z
+y	zai	wai	wa	ya	za	w	x	y	z	W	X	Y	Z
+ys	zai	wai	wa	ya	za	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	249746
 e	engine-t9	0	56	0
 =		zai bu	0	0	1	1	0	11	0	1		56	0	-1	0	0	-1	0	0
 c	什丘	丝丘	什丙	丛丘
-y	zai	wai	wa	ya	za	w	x	y	z
+y	zai	wai	wa	ya	za	w	x	y	z	W	X	Y	Z
+ys	zai	wai	wa	ya	za	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	249845
 e	engine-t9	19	2	1
 =		zai bu	0	0	1	1	0	11	0	1		56	0	-1	0	0	-1	0	0
 c	什丘	丝丘	丛丘	什丗
-y	zai	wai	wa	ya	za	w	x	y	z
+y	zai	wai	wa	ya	za	w	x	y	z	W	X	Y	Z
+ys	zai	wai	wa	ya	za	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	1	0	1
 =		zai a	0	0	1	1	0	11	0	1		56	0	-1	0	0	-1	0	0
 c	什一	什七	丝一	什世
-y	zai	wai	wa	ya	za	w	x	y	z
+y	zai	wai	wa	ya	za	w	x	y	z	W	X	Y	Z
+ys	zai	wai	wa	ya	za	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	1	0	1
 =		zai	0	0	1	1	0	6	0	1		56	0	-1	0	0	-1	0	0
 c	什	丝	丛	仁
-y	zai	wai	wa	ya	za	w	x	y	z
+y	zai	wai	wa	ya	za	w	x	y	z	W	X	Y	Z
+ys	zai	wai	wa	ya	za	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	1	0	1
 =		za	0	0	1	1	0	6	0	1		57	0	-1	0	0	-1	0	0
 c	什	丝	丛	仁
-y	wa	ya	za	w	x	y	z
+y	wa	ya	za	w	x	y	z	W	X	Y	Z
+ys	wa	ya	za	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	250389
 e	engine-t9	1	0	1
 =		y	0	0	1	1	0	45	0	1		58	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	1	0	1
 =			0	0	0	1	0	0	0	0		59	0	-1	0	0	-1	0	0
 @uptime	250617
@@ -3874,36 +4003,43 @@ e	engine-t9	1	0	1
 e	engine-t9	0	51	1
 =		d	0	0	1	1	0	28	0	1		60	0	-1	0	0	-1	0	0
 c	丯	丰	丶	丬
-y	e	d	f
+y	e	d	f	D	E	F
+ys	e	d	f	字母 D	字母 E	字母 F
 @uptime	252263
 e	engine-t9	0	51	1
 =		de	0	0	1	1	0	18	0	1		61	0	-1	0	0	-1	0	0
 c	丯	丰	丬	丶
-y	de	e	d	f
+y	de	e	d	f	D	E	F
+ys	de	e	d	f	字母 D	字母 E	字母 F
 @uptime	253182
 e	engine-t9	0	54	1
 =		de o	0	0	1	1	0	23	0	1		62	0	-1	0	0	-1	0	0
 c	丰乵	丬乵	丯乵	丶乵
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	253356
 e	engine-t9	0	56	1
 =		de ou	0	0	1	1	0	23	0	1		62	0	-1	0	0	-1	0	0
 c	丰乸	丰乴	丬乴	丯乴
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	253905
 e	engine-t9	0	55	1
 =		de nv s	0	0	1	1	0	24	0	1		62	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	254185
 e	engine-t9	0	52	1
 =		de nv sh	0	0	1	1	0	24	0	1		62	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	52	1
 =		de ou shi	0	0	1	1	0	23	0	1		62	0	-1	0	0	-1	0	0
 c	丰乸于	丬乴二	丰乴二	丰乴于
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 ?offers	engine-t9	4
 Q	PIN,BLOCK
 ?offers	engine-t9	5
@@ -3916,35 +4052,42 @@ c	丳于
 e	engine-t9	0	53	1
 =		l	0	0	1	1	0	28	0	1		64	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	51	1
 =		le	0	0	0	1	0	4	0	1		65	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	51	1
 =		le d	0	0	1	1	0	9	0	1		65	0	-1	0	0	-1	0	0
 c	世丯	世丰	世丶	世丬
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	256025
 e	engine-t9	0	55	1
 =		le er	0	0	1	1	0	9	0	1		65	0	-1	0	0	-1	0	0
 c	世丼	丒丼	世丽	世丸
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	256943
 e	engine-t9	0	55	1
 =		le er s	0	0	1	1	0	9	0	1		65	0	-1	0	0	-1	0	0
 c	世丼亃	世丼于	世丼二	世丼丅
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	257720
 e	engine-t9	0	51	1
 =		le er re	0	0	1	1	0	9	0	1		65	0	-1	0	0	-1	0	0
 c	世丼乿	世丼业	世丼三	世丼亁
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	258262
 e	engine-t9	0	54	1
 =		le er ren	0	0	1	1	0	9	0	1		65	0	-1	0	0	-1	0	0
 c	世丼乿	世丼业	世丼三	丒丼乿
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 ?offers	engine-t9	4
 Q	PIN,BLOCK
 @uptime	258801
@@ -3957,26 +4100,31 @@ e	engine-t9	6	2	1
 e	engine-t9	0	54	1
 =		o	0	0	1	1	0	25	0	1		67	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	56	1
 =		ou	0	0	1	1	0	15	0	1		68	0	-1	0	0	-1	0	0
 c	乸	乷	乵交	乹
-y	ou	nv	mu	nu	o	m	n
+y	ou	nv	mu	nu	o	m	n	M	N	O
+ys	ou	nv	mu	nu	o	m	n	字母 M	字母 N	字母 O
 @uptime	261268
 e	engine-t9	0	52	1
 =		nv h	0	0	1	1	0	19	0	1		69	0	-1	0	0	-1	0	0
 c	乴义	乴乂	乴之	乴丿
-y	nv	ou	mu	nu	o	m	n
+y	nv	ou	mu	nu	o	m	n	M	N	O
+ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 @uptime	261536
 e	engine-t9	0	51	1
 =		nv ge	0	0	1	1	0	19	0	1		69	0	-1	0	0	-1	0	0
 c	乴丿	乴之	乴乀	乸之
-y	nv	ou	mu	nu	o	m	n
+y	nv	ou	mu	nu	o	m	n	M	N	O
+ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 @uptime	262013
 e	engine-t9	20	2	1	showntext	乴乀
 =		nv ge	0	0	1	1	0	19	0	1		69	0	-1	0	0	-1	0	0
 c	乴丿	乴之	乴乀	乸之
-y	nv	ou	mu	nu	o	m	n
+y	nv	ou	mu	nu	o	m	n	M	N	O
+ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 @uptime	262573
 e	engine-t9	6	2	1
 =	乴乀		0	0	0	1	0	0	0	0		70	0	-1	0	0	-1	0	0
@@ -3986,23 +4134,28 @@ e	engine-t9	18	0	1
 e	engine-t9	0	50	1
 =		a	0	0	1	1	0	37	0	1		71	0	-1	0	0	-1	0	0
 c	一	七	😀	😁
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	54	1
 =		an	0	0	1	1	0	16	0	1		72	0	-1	0	0	-1	0	0
 c	下	丌	丑	三
-y	an	ao	bo	a	b	c
+y	an	ao	bo	a	b	c	A	B	C
+ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	1
 =		ang	0	0	1	1	0	16	0	1		73	0	-1	0	0	-1	0	0
 c	丑	丐	丏	上
-y	ang	an	ao	bo	a	b	c
+y	ang	an	ao	bo	a	b	c	A	B	C
+ys	ang	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	57	1
 =		ang x	0	0	1	1	0	22	0	1		73	0	-1	0	0	-1	0	0
 c	丏亷	丑丑	丑亸	丐丑
-y	ang	an	ao	bo	a	b	c
+y	ang	an	ao	bo	a	b	c	A	B	C
+ys	ang	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	1
 =		ang xi	0	0	1	1	0	22	0	1		73	0	-1	0	0	-1	0	0
 c	丏亷	丑丑	丐丑	丑𠜎
-y	ang	an	ao	bo	a	b	c
+y	ang	an	ao	bo	a	b	c	A	B	C
+ys	ang	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 !demote	engine-t9	3	*
 L	Done	27
 e	engine-t9	0	12290	1
@@ -4013,7 +4166,8 @@ e	engine-t9	18	0	1
 e	engine-t9	0	52	1
 =		h	0	0	1	1	0	15	0	1		75	0	-1	0	0	-1	0	0
 c	义	乂	之	丿
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 @uptime	263652
 e	engine-t9	1	0	1
 =			0	0	0	1	0	0	0	0		76	0	-1	0	0	-1	0	0
@@ -4021,44 +4175,53 @@ e	engine-t9	1	0	1
 e	engine-t9	0	52	1
 =		h	0	0	1	1	0	15	0	1		77	0	-1	0	0	-1	0	0
 c	义	乂	之	丿
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	50	1
 =		ha	0	0	1	1	0	5	0	1		78	0	-1	0	0	-1	0	0
 c	义	乇	与	么
-y	ga	ha	g	h
+y	ga	ha	g	h	G	H	I
+ys	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	264611
 e	engine-t9	0	54	1
 =		hao	0	0	1	1	0	5	0	1		79	0	-1	0	0	-1	0	0
 c	义	乇	与	么
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	265512
 e	engine-t9	0	54	1
 =		hao o	0	0	1	1	0	10	0	1		79	0	-1	0	0	-1	0	0
 c	义乵	乇乵	义乴	义乭
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	265776
 e	engine-t9	0	56	1
 =		hao nv	0	0	1	1	0	10	0	1		79	0	-1	0	0	-1	0	0
 c	义乴	义乸	义乳	义乷
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	50	1
 =		hao o ta	0	0	1	1	0	10	0	1		79	0	-1	0	0	-1	0	0
 c	义乵交	义乵亦	义乴一	乇乵交
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	50	1
 =		hao nv ba	0	0	1	1	0	10	0	1		79	0	-1	0	0	-1	0	0
 c	义乴世	义乴丒	义乴ＡＢ	义乴专
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	266408
 e	engine-t9	0	57	1
 =		hao nv ba y	0	0	1	1	0	11	0	1		79	0	-1	0	0	-1	0	0
 c	义乴世丑	义乴世亰	义乴世亸	义乴世仇
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	266654
 e	engine-t9	0	52	1
 =		hao nv ba yi	0	0	1	1	0	10	0	1		79	0	-1	0	0	-1	0	0
 c	义乴世丑	义乴世亰	义乴世𠜎	义乴丒丑
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 !demote	engine-t9	3	*
 L	Done	28
 ?words	BLOCKED
@@ -4078,39 +4241,47 @@ e	engine-t9	18	0	1
 e	engine-t9	0	57	1
 =		y	0	0	1	1	0	45	0	1		81	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	267490
 e	engine-t9	0	52	1
 =		yi	0	0	1	1	0	28	0	1		82	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
 =		xia	0	0	1	1	0	25	0	1		83	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丐
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
 =		xian	0	0	1	1	0	26	0	1		84	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	268219
 e	engine-t9	0	53	1
 =		xian l	0	0	1	1	0	22	0	1		84	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	268361
 e	engine-t9	0	52	1
 =		xian ji	0	0	1	1	0	22	0	1		84	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	亵乓	亵乑
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
 =		xian jia	0	0	1	1	0	22	0	1		84	0	-1	0	0	-1	0	0
 c	亶乌	亶乓	亶乎	亵乌
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	269071
 e	engine-t9	0	54	1
 =		xian jian	0	0	1	1	0	22	0	1		84	0	-1	0	0	-1	0	0
 c	亶乑	亵乓	亵乑	丑下乓
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?offers	engine-t9	0
 Q	FORGET,PIN,BLOCK,DEMOTE
 ?words	BLOCKED
@@ -4122,29 +4293,35 @@ e	engine-t9	3	0	1
 e	engine-t9	0	57	0
 =		y	0	0	1	1	0	45	0	1		86	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	0
 =		yi	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	270014
 e	engine-t9	0	52	0
 =		yi h	0	0	1	1	0	18	0	1		88	0	-1	0	0	-1	0	0
 c	丑义	丑乂	丑之	丑丿
-y	yi	zhi	zi	xi	w	x	y	z
+y	yi	zhi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zhi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	270889
 e	engine-t9	0	51	0
 =		yi he	0	0	1	1	0	18	0	1		88	0	-1	0	0	-1	0	0
 c	丑之	丑丿	丑乀	𠜎之
-y	yi	zhi	zi	xi	w	x	y	z
+y	yi	zhi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zhi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	53	0
 =		yi he j	0	0	1	1	0	18	0	1		88	0	-1	0	0	-1	0	0
 c	丑之乘	𠜎之乘	亰之乘	人之乘
-y	yi	zhi	zi	xi	w	x	y	z
+y	yi	zhi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zhi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	56	0
 =		yi he ju	0	0	1	1	0	18	0	1		88	0	-1	0	0	-1	0	0
 c	丑之乘	𠜎之乘	亰之乘	人之乘
-y	yi	zhi	zi	xi	w	x	y	z
+y	yi	zhi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zhi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	6	2	1	showntext	人之乘
 =	人之乘		0	0	0	1	1	2	0	1		89	0	-1	0	0	-1	0	0
 c	七乕乮	且
@@ -4161,68 +4338,82 @@ e	engine-t9	18	0	1
 e	engine-t9	0	51	0
 =		d	0	0	1	1	0	28	0	1		90	0	-1	0	0	-1	0	0
 c	丯	丰	丶	丬
-y	e	d	f
+y	e	d	f	D	E	F
+ys	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	51	0
 =		de	0	0	1	1	0	18	0	1		91	0	-1	0	0	-1	0	0
 c	丯	丰	丬	丶
-y	de	e	d	f
+y	de	e	d	f	D	E	F
+ys	de	e	d	f	字母 D	字母 E	字母 F
 @uptime	271505
 e	engine-t9	0	54	0
 =		de o	0	0	1	1	0	23	0	1		92	0	-1	0	0	-1	0	0
 c	丰乵	丯乵	丬乵	丶乵
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	271774
 e	engine-t9	0	56	0
 =		de ou	0	0	1	1	0	23	0	1		92	0	-1	0	0	-1	0	0
 c	丰乸	丰乴	丯乴	丬乴
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	55	0
 =		de nv s	0	0	1	1	0	24	0	1		92	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	272530
 e	engine-t9	0	52	0
 =		de nv sh	0	0	1	1	0	24	0	1		92	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	52	0
 =		de ou shi	0	0	1	1	0	23	0	1		92	0	-1	0	0	-1	0	0
 c	丰乸于	丬乴二	丰乴二	丰乴于
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	272966
 e	engine-t9	11	0	1	showntext	丰乸于
 =		de ou shi	0	0	1	1	0	23	0	1		92	0	-1	0	0	-1	0	0
 c	丰乸于	丬乴二	丰乴二	丰乴于
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 ?offers	engine-t9	2
 Q	PIN,BLOCK,DEMOTE
 e	engine-t9	1	0	1
 =		de nv sh	0	0	1	1	0	24	0	1		92	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	273361
 e	engine-t9	1	0	1
 =		de nv s	0	0	1	1	0	24	0	1		92	0	-1	0	0	-1	0	0
 c	丰乴亃	丰乸于	丰乴于	丰乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	273650
 e	engine-t9	1	0	1
 =		de ou	0	0	1	1	0	23	0	1		92	0	-1	0	0	-1	0	0
 c	丰乸	丰乴	丯乴	丬乴
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	1	0	1
 =		de o	0	0	1	1	0	23	0	1		92	0	-1	0	0	-1	0	0
 c	丰乵	丯乵	丬乵	丶乵
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	274546
 e	engine-t9	1	0	1
 =		de	0	0	1	1	0	18	0	1		93	0	-1	0	0	-1	0	0
 c	丯	丰	丬	丶
-y	de	e	d	f
+y	de	e	d	f	D	E	F
+ys	de	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	1	0	1
 =		d	0	0	1	1	0	28	0	1		94	0	-1	0	0	-1	0	0
 c	丯	丰	丶	丬
-y	e	d	f
+y	e	d	f	D	E	F
+ys	e	d	f	字母 D	字母 E	字母 F
 @uptime	275362
 e	engine-t9	1	0	1
 =			0	0	0	1	0	0	0	0		95	0	-1	0	0	-1	0	0
@@ -4231,48 +4422,58 @@ e	engine-t9	1	0	1
 e	engine-t9	0	52	1
 =		h	0	0	1	1	0	15	0	1		96	0	-1	0	0	-1	0	0
 c	义	乂	之	丿
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	50	1
 =		ha	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	义	乇	与	么
-y	ga	ha	g	h
+y	ga	ha	g	h	G	H	I
+ys	ga	ha	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	54	1
 =		hao	0	0	1	1	0	5	0	1		1	0	-1	0	0	-1	0	0
 c	义	乇	与	么
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	276003
 e	engine-t9	0	54	1
 =		hao o	0	0	1	1	0	10	0	1		1	0	-1	0	0	-1	0	0
 c	义乵	乇乵	义乴	义乭
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	276079
 e	engine-t9	0	56	1
 =		hao nv	0	0	1	1	0	10	0	1		1	0	-1	0	0	-1	0	0
 c	义乴	义乸	义乳	义乷
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	50	1
 =		hao o ta	0	0	1	1	0	10	0	1		1	0	-1	0	0	-1	0	0
 c	义乵交	义乴一	义乵亦	义乴七
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	50	1
 =		hao nv ba	0	0	1	1	0	10	0	1		1	0	-1	0	0	-1	0	0
 c	义乴世	义乴丒	义乴ＡＢ	义乴专
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	276347
 e	engine-t9	0	57	1
 =		hao nv ba y	0	0	1	1	0	11	0	1		1	0	-1	0	0	-1	0	0
 c	义乴世丑	义乴世亰	义乴世亸	义乴世仇
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	277049
 e	engine-t9	0	52	1
 =		hao nv ba yi	0	0	1	1	0	10	0	1		1	0	-1	0	0	-1	0	0
 c	义乴世丑	义乴世亰	义乴世𠜎	义乴世人
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	277954
 e	engine-t9	20	2	1	showntext	义乴世人
 =		hao nv ba yi	0	0	1	1	0	10	0	1		1	0	-1	0	0	-1	0	0
 c	义乴世丑	义乴世亰	义乴世𠜎	义乴世人
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	65292	1
 =	义乴世丑		0	0	0	0	0	0	0	0		2	0	-1	0	0	-1	0	0
 @uptime	278455
@@ -4281,125 +4482,151 @@ e	engine-t9	18	0	1
 e	engine-t9	0	57	1
 =		y	0	0	1	1	0	45	0	1		3	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	278930
 e	engine-t9	0	52	1
 =		yi	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
 c	丑	人	𠜎	亰
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	279449
 e	engine-t9	0	54	1
 =		zho	0	0	1	1	0	23	0	1		5	0	-1	0	0	-1	0	0
 c	仇	亳乩	仈	丑乵
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
 =		zhon	0	0	1	1	0	20	0	1		5	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗
-y	xin	yin	yi	zi	xi	w	x	y	z
+y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	280216
 e	engine-t9	0	52	1
 =		zhong	0	0	1	1	0	19	0	1		6	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	55	1
 =		zhong s	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仈亃	仈于	仇亃	仇于
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	280956
 e	engine-t9	0	56	1
 =		zhong qu	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼	仈乼	仆乼	丗乼
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	281792
 e	engine-t9	0	54	1
 =		zhong qu o	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼乵	仈乼乵	仇乼乴	仇乼乭
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	51	1
 =		zhong qu me	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼乨	仈乼乨	仇乼乵丯	仇乼乵丰
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	282701
 e	engine-t9	0	54	1
 =		zhong qu men	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼乨	仈乼乨	仆乼乨	丗乼乨
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	283556
 e	engine-t9	0	53	1
 =		zhong qu men l	0	0	1	1	0	25	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼乨世	仈乼乨乛	仇乼乨乓	仇乼乨乑
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
 =		zhong qu men la	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼乨乛	仈乼乨乛	仇乼乨九	仇乼乨丏
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		zhong qu men lai	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼乨乛	仈乼乨乛	仇乼乨九	仇乼乨丏
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 !undemote	engine-t9	1	*
 L	Unavailable
 @uptime	284087
 e	engine-t9	1	0	1
 =		zhong qu men la	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼乨乛	仈乼乨乛	仇乼乨九	仇乼乨丏
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	1	0	1
 =		zhong qu men l	0	0	1	1	0	25	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼乨世	仈乼乨乛	仇乼乨乓	仇乼乨乑
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	284568
 e	engine-t9	1	0	1
 =		zhong qu men	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼乨	仈乼乨	仆乼乨	丗乼乨
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	285450
 e	engine-t9	1	0	1
 =		zhong qu me	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼乨	仈乼乨	仇乼乵丯	仇乼乵丰
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	285922
 e	engine-t9	1	0	1
 =		zhong qu o	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼乵	仈乼乵	仇乼乴	仇乼乭
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	286524
 e	engine-t9	1	0	1
 =		zhong qu	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仇乼	仈乼	仆乼	丗乼
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	286857
 e	engine-t9	1	0	1
 =		zhong s	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仈亃	仈于	仇亃	仇于
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	1	0	1
 =		zhong	0	0	1	1	0	19	0	1		6	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	18	0	1
 =		zhong	0	0	1	0	0	19	0	1		6	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	56	1
 =		zhong t	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仈亦	仇亦	仈交	仆亦
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	287672
 e	engine-t9	0	50	1
 =		zhong ta	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仈亦	仇亦	仆亦	丗亦
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	288504
 e	engine-t9	0	50	1
 =		zhong ta a	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仈亦一	仇亦一	仈亦七	仇亦七
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	288735
 e	engine-t9	0	50	1
 =		zhong ta ba	0	0	1	1	0	24	0	1		6	0	-1	0	0	-1	0	0
 c	仈亦世	仇亦世	仈亦丒	仆亦世
-y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 !demote	engine-t9	4	*
 L	Unavailable
 @uptime	289233
@@ -4410,50 +4637,60 @@ c	亰	乥
 e	engine-t9	0	52	1
 =		h	0	0	1	1	0	15	0	1		8	0	-1	0	0	-1	0	0
 c	义	乂	之	丿
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 @uptime	290066
 e	engine-t9	0	50	1
 =		ha	0	0	1	1	0	5	0	1		9	0	-1	0	0	-1	0	0
 c	义	乇	与	么
-y	ga	ha	g	h
+y	ga	ha	g	h	G	H	I
+ys	ga	ha	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	54	1
 =		hao	0	0	1	1	0	5	0	1		10	0	-1	0	0	-1	0	0
 c	义	乇	与	么
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	290672
 e	engine-t9	0	54	1
 =		hao o	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	义乵	乇乵	义乴	义乭
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	56	1
 =		hao nv	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	义乴	义乸	义乳	义乷
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	291454
 e	engine-t9	0	50	1
 =		hao o ta	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	义乵交	义乴一	义乵亦	乇乵交
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	291780
 e	engine-t9	0	50	1
 =		hao nv ba	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	义乴世	义乴丒	义乴ＡＢ	义乴专
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	291864
 e	engine-t9	0	57	1
 =		hao nv ba y	0	0	1	1	0	11	0	1		10	0	-1	0	0	-1	0	0
 c	义乴世丑	义乴世亰	义乴世亸	义乴世仇
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	292621
 e	engine-t9	0	52	1
 =		hao nv ba yi	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	义乴世丑	义乴世亰	义乴世𠜎	义乴世人
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	292750
 e	engine-t9	20	3	1	showntext	不
 =		hao nv ba yi	0	0	1	1	0	10	0	1		10	0	-1	0	0	-1	0	0
 c	义乴世丑	义乴世亰	义乴世𠜎	义乴世人
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 !overview
 L	Overview	11	0	5	2	0	1	0	25
 @uptime	292828
@@ -4467,12 +4704,14 @@ c	丿乓亖	丑
 e	engine-t9	0	54	1
 =		o	0	0	1	1	0	25	0	1		12	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	293957
 e	engine-t9	0	56	1
 =		ou	0	0	1	1	0	16	0	1		13	0	-1	0	0	-1	0	0
 c	乸	乷	乵交	乵亦
-y	ou	nv	mu	nu	o	m	n
+y	ou	nv	mu	nu	o	m	n	M	N	O
+ys	ou	nv	mu	nu	o	m	n	字母 M	字母 N	字母 O
 !undemote	engine-t9	1	*
 L	Unavailable
 e	engine-t9	2	0	1
@@ -4481,39 +4720,47 @@ e	engine-t9	2	0	1
 e	engine-t9	0	50	1
 =		a	0	0	1	1	0	37	0	1		15	0	-1	0	0	-1	0	0
 c	一	七	😀	😁
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	294353
 e	engine-t9	0	54	1
 =		an	0	0	1	1	0	16	0	1		16	0	-1	0	0	-1	0	0
 c	下	丌	丑	三
-y	an	ao	bo	a	b	c
+y	an	ao	bo	a	b	c	A	B	C
+ys	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 @uptime	294466
 e	engine-t9	0	52	1
 =		ang	0	0	1	1	0	16	0	1		17	0	-1	0	0	-1	0	0
 c	丑	丐	丏	上
-y	ang	an	ao	bo	a	b	c
+y	ang	an	ao	bo	a	b	c	A	B	C
+ys	ang	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 @uptime	294572
 e	engine-t9	0	57	1
 =		ang x	0	0	1	1	0	22	0	1		17	0	-1	0	0	-1	0	0
 c	丏亷	丑丑	丑亸	丑仇
-y	ang	an	ao	bo	a	b	c
+y	ang	an	ao	bo	a	b	c	A	B	C
+ys	ang	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	1
 =		ang xi	0	0	1	1	0	22	0	1		17	0	-1	0	0	-1	0	0
 c	丏亷	丑丑	丐丑	丑亰
-y	ang	an	ao	bo	a	b	c
+y	ang	an	ao	bo	a	b	c	A	B	C
+ys	ang	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	1	0	1
 =		ang x	0	0	1	1	0	22	0	1		17	0	-1	0	0	-1	0	0
 c	丏亷	丑丑	丑亸	丑仇
-y	ang	an	ao	bo	a	b	c
+y	ang	an	ao	bo	a	b	c	A	B	C
+ys	ang	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 @uptime	294666
 e	engine-t9	0	52	1
 =		ang xi	0	0	1	1	0	22	0	1		17	0	-1	0	0	-1	0	0
 c	丏亷	丑丑	丐丑	丑亰
-y	ang	an	ao	bo	a	b	c
+y	ang	an	ao	bo	a	b	c	A	B	C
+ys	ang	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	19	2	1
 =		ang xi	0	0	1	1	0	22	0	1		17	0	-1	0	0	-1	0	0
 c	丏亷	丑丑	丑亰	丑
-y	ang	an	ao	bo	a	b	c
+y	ang	an	ao	bo	a	b	c	A	B	C
+ys	ang	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 !nopredict	engine-t9	0	*
 L	Unavailable
 e	engine-t9	6	0	1
@@ -4526,17 +4773,20 @@ e	engine-t9	18	0	1
 e	engine-t9	0	57	1
 =		y	0	0	1	1	0	45	0	1		19	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	295901
 e	engine-t9	0	52	1
 =		yi	0	0	1	1	0	28	0	1		20	0	-1	0	0	-1	0	0
 c	丑	人	𠜎	亰
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	296656
 e	engine-t9	19	2	1	showntext	不
 =		yi	0	0	1	1	0	28	0	1		20	0	-1	0	0	-1	0	0
 c	丑	人	𠜎	亰
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	6	0	1
 =	丑		0	0	0	1	1	2	0	1		21	0	-1	0	0	-1	0	0
 c	丿乓亖	丑
@@ -4547,38 +4797,46 @@ c	丐丆乓乄	中
 e	engine-t9	0	51	1
 =		d	0	0	1	1	0	28	0	1		22	0	-1	0	0	-1	0	0
 c	中	丯	丰	丶
-y	e	d	f
+y	e	d	f	D	E	F
+ys	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	51	1
 =		de	0	0	1	1	0	18	0	1		23	0	-1	0	0	-1	0	0
 c	中	丰	丬	丯
-y	de	e	d	f
+y	de	e	d	f	D	E	F
+ys	de	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	54	1
 =		de o	0	0	1	1	0	23	0	1		24	0	-1	0	0	-1	0	0
 c	中乵	丰乵	丬乵	丯乵
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	56	1
 =		de nv	0	0	1	1	0	23	0	1		24	0	-1	0	0	-1	0	0
 c	中乴	中乳	中乸	丰乸
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	297416
 e	engine-t9	0	55	1
 =		de nv s	0	0	1	1	0	24	0	1		24	0	-1	0	0	-1	0	0
 c	中乴亃	丰乸于	中乴于	中乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	0	52	1
 =		de nv sh	0	0	1	1	0	24	0	1		24	0	-1	0	0	-1	0	0
 c	中乴亃	丰乸于	中乴于	中乴二
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	297839
 e	engine-t9	0	52	1
 =		de ou shi	0	0	1	1	0	24	0	1		24	0	-1	0	0	-1	0	0
 c	丰乸于	中乴二	丬乴二	中乴于
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	298162
 e	engine-t9	19	3	1
 =		de ou shi	0	0	1	1	0	24	0	1		24	0	-1	0	0	-1	0	0
 c	丰乸于	中乴二	丬乴二	中乸于
-y	de	den	fen	e	d	f
+y	de	den	fen	e	d	f	D	E	F
+ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	298468
 e	engine-t9	2	0	1
 =	deoushi		0	0	0	1	0	0	0	0		25	0	-1	0	0	-1	0	0
@@ -4587,43 +4845,52 @@ L	Unavailable
 e	engine-t9	0	53	1
 =		l	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	298726
 e	engine-t9	0	52	1
 =		ji	0	0	1	1	0	12	0	1		27	0	-1	0	0	-1	0	0
 c	乓	乑	乎	乌
-y	ji	li	j	k	l
+y	ji	li	j	k	l	J	K	L
+ys	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	50	1
 =		jia	0	0	1	1	0	11	0	1		28	0	-1	0	0	-1	0	0
 c	乎	乌	乓	乑
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	298901
 e	engine-t9	0	57	1
 =		jia z	0	0	1	1	0	10	0	1		28	0	-1	0	0	-1	0	0
 c	乎仂	乌亸	乌丑	乌仇
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	299014
 e	engine-t9	0	52	1
 =		jia yi	0	0	1	1	0	11	0	1		28	0	-1	0	0	-1	0	0
 c	乌丑	乌亸	乎丑	乌𠜎
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	299097
 e	engine-t9	0	50	1
 =		jia xia	0	0	1	1	0	9	0	1		28	0	-1	0	0	-1	0	0
 c	乌亸	乌亶	乌亳丄	乌丐
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	54	1
 =		jia xian	0	0	1	1	0	10	0	1		28	0	-1	0	0	-1	0	0
 c	乌亶	乌亸	乎亶	乌亵
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	52	1
 =		jia xiang	0	0	1	1	0	9	0	1		28	0	-1	0	0	-1	0	0
 c	乌亸	乌丐	乌亹	乎亹
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	20	0	1
 =		jia xiang	0	0	1	1	0	9	0	1		28	0	-1	0	0	-1	0	0
 c	乌亸	乌丐	乌亹	乎亹
-y	jia	lia	ji	li	j	k	l
+y	jia	lia	ji	li	j	k	l	J	K	L
+ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	299570
 e	engine-t9	7	1	1
 =			0	0	0	0	0	0	0	0		29	0	-1	0	0	-1	0	0

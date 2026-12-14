@@ -20,6 +20,7 @@ import { Box, KeyNode, Lacking, PictureOp, Scene, buildScene } from './scene/Sce
 import { FAMILY, IconData, NoAssets, ScenePainter, css, font, measured } from './scene/ScenePainter';
 import { ThemeFiles } from './scene/ThemeFiles';
 import { nameOf } from '../common/InputMethods';
+import { cellSaid } from './KeyRules';
 import { RECENT, RECENT_CATEGORY, SYMBOLS, SymbolCategory, SymbolPanel, SymbolStore, prefsOf } from './Symbols';
 import { SpokenKey, SpokenKeys, TouchGuide, spoken } from './Speech';
 import { Clock, KeyFingers, TouchDoors } from './Touches';
@@ -1121,6 +1122,7 @@ struct KeyboardPage {
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
             })
+            .accessibilityText(cellSaid(cell.how, cell.label, this.shown.syllablesSaid, i))
             .onClick(() => this.nineSidePicked(i, cell))
             .gesture(LongPressGesture().onAction(() => this.columnHeld(NINE_COLUMN, i, cell)))
         }
