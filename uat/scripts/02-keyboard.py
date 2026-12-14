@@ -1504,33 +1504,7 @@ def kb346(d):
     return f"「{typed}」左滑后「{kept}」，提示「{said}」，点 ⌫ 后「{one}」"
 
 
-@case("KB-148", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
-def kb148(d):
-    d.type("nihao")
-    d.slide("a", 0, 1.5)
-    # 打字时不触发编辑类滑动, on by default: the select-all swipe does nothing while pinyin is typed (KB-350)
-    p = d.preedit()
-    check(d.field_text() == "" and p.replace(" ", "") == "nihao", f"打字时 a 下滑后「{d.field_text()}」，拼音行「{p}」")
-    d.keep("backspace", 600)
-    d.slide("e", 0, -1.5)
-    check(d.field_text() == "3", f"e 上滑后「{d.field_text()}」")
-    d.type("nihao ")
-    # past the guard's 0.7 s after a pick
-    time.sleep(1.2)
-    d.slide("a", 0, 1.5)
-    d.type("women ")
-    check(d.field_text() == "我们", f"a 下滑后打「我们」，框里是「{d.field_text()}」")
-    d.keep("q", 600)
-    check(d.field_text() == "我们1", f"q 长按后「{d.field_text()}」")
-    d.burst("nihaonihao")
-    p = d.preedit()
-    check(p.replace(" ", "").replace("'", "") == "nihaonihao", f"快按后拼音行「{p}」")
-    for _ in range(3):
-        d.both("n", "a")
-    q = d.preedit()
-    two = q.replace(" ", "").replace("'", "")[10:]
-    check(sorted(two) == sorted("nanana"), f"两指一起按三次后拼音行「{q}」")
-    return f"「{d.field_text()}」，拼音行「{p}」，两指后「{q}」"
+case("KB-148", platforms="harmony", needs="harmonyunit:KeySwipesHarness 的 letterSwipesHoldAndQuickTaps")(lambda d: None)
 
 
 case("KB-150", platforms="harmony", needs="harmonyunit:SwipesHarness 的 backspaceUpClearsDownRestores")(lambda d: None)
@@ -1562,55 +1536,13 @@ def kb160(d):
     return f"「{d.field_text()}」"
 
 
-@case("KB-161", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
-def kb161(d):
-    d.settings(key_drawing="StrokeFilter")
-    d.type("shi")
-    was = d.cands()
-    d.slide("f", 2)
-    c = d.cands()
-    check("是" in was and "是" not in c and "十" in c, f"划横前 {was[:5]}，后 {c[:5]}")
-    d.bksp()
-    back = d.cands()
-    check("是" in back, f"⌫ 后 {back[:5]}")
-    # in rows, as 笔画筛选灵敏度 is in key heights (「中」 0.48): a wide key's 0.4 of its width may pass it
-    width, row = d.key_size()
-    d.slide("f", 0.3 * row / width)
-    p = d.preedit()
-    check(p.replace(" ", "").replace("'", "") == "shif", f"短划后拼音行「{p}」")
-    return f"{was[:3]} → {c[:3]} → {back[:3]}，「{p}」"
+case("KB-161", platforms="harmony", needs="harmonyunit:KeySwipesHarness 的 strokeFilterOnTheLetters")(lambda d: None)
 
 
-@case("KB-162", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
-def kb162(d):
-    d.settings(key_swipes="@1\tfirst-up\nfull/d.up\ttext:" + "好" * 100)
-    for _ in range(3):
-        d.slide("d", 0, -1.5)
-    x, y = d._keys["backspace"]
-    d.hdc.sh(f"uinput -T -d {x} {y}; sleep 1; uitest uiInput keyEvent Back")
-    time.sleep(0.5)
-    down = not d._node("keyboard")
-    one = d.field_text()
-    time.sleep(1.5)
-    two = d.field_text()
-    d.hdc.sh(f"uinput -T -u {x} {y}")
-    check(down, "键盘没收起")
-    check(0 < len(one) < 300 and one == two, f"按着 ⌫ 收起后 {len(one)} 字，1.5 秒后 {len(two)} 字")
-    return f"300 字，收起后 {len(one)}，再等 {len(two)}"
+case("KB-162", platforms="harmony", needs="harmonyunit:KeySwipesHarness 的 hiddenWhileBackspaceHeldStopsDeleting")(lambda d: None)
 
 
-@case("KB-163", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
-def kb163(d):
-    d.settings(key_swipes="@1\tfirst-up\nfull/g.up\tswipe_select", swipe_guard_typing=False)
-    d.type("nihao ")
-    d.press("enter")
-    d.type("women ")
-    was = d.field_text()
-    # the line steps count from the first sideways one (CrossSteps): left early enough, the rest of the way up moves lines
-    d.slide("g", -1.0, -3.0)
-    d.bksp()
-    check(was == "你好\n我们" and len(d.field_text()) < 3, f"「{was}」往上滑选后删，剩「{d.field_text()}」")
-    return f"「{was}」→「{d.field_text()}」"
+case("KB-163", platforms="harmony", needs="harmonyunit:KeySwipesHarness 的 swipeSelectUpALine")(lambda d: None)
 
 
 @case("KB-149", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
@@ -1627,60 +1559,13 @@ def kb149(d):
     check(p == "ni", f"点按后拼音行「{p}」")
     return f"候选 {c[:3]}，拼音行「{p}」"
 
-@case("KB-169", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
-def kb169(d):
-    said = []
-    for name, slot_keys in (("14 键", "r3c3 r1c4 r2c3 r2c1 r1c5"), ("18 键", "r3c4 r1c6 r2c4 r2c1 r1c6"),
-                            ("注音九键", "r3c2 r2c4 r3c3 r3c3")):
-        d.choose_keyboard("pinyin", name)
-        for k in slot_keys.split():
-            d.press(k)
-        c = d.cands()
-        check("你好" in c[:5], f"{name}的候选 {c[:5]}")
-        d.pick("你好")
-        check(d.field_text() == "你好", f"{name}框里是「{d.field_text()}」")
-        d.keep("backspace", 800)
-        said.append(f"{name} {c[:2]}")
-    return "；".join(said)
+case("KB-169", platforms="harmony", needs="harmonyunit:BoardsHarness 的 pinyinOnFourteenEighteenAndZhuyinNine")(lambda d: None)
 
 
-@case("KB-170", base="B0-英文", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
-def kb170(d):
-    d.choose_keyboard("english", "九键")
-    d.type("4663")
-    c = d.cands()
-    check({"good", "home"} <= {w.lower() for w in c[:4]}, f"候选 {c[:5]}")
-    d.type("7")
-    first = d.cands()[0]
-    check([next(i for i, l in enumerate(("abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"), 2) if ch in l)
-           for ch in first.lower()] == [4, 6, 6, 3, 7], f"46637 的首选「{first}」")
-    d.press("space")
-    t = d.field_text()
-    check(t.strip() == first, f"首选「{first}」，框里是「{t}」")
-    d.burst(["4", "6", "6", "3", "space"])
-    time.sleep(1)
-    fast = d.field_text()[len(t):].strip().lower()
-    check(fast in ("good", "home"), f"连着快按 4663 空格打出「{fast}」")
-    return f"候选 {c[:3]}，「{t}」"
+case("KB-170", base="B0-英文", platforms="harmony", needs="harmonyunit:BoardsHarness 的 englishNinePredicts")(lambda d: None)
 
 
-@case("KB-171", mutates=True, platforms="harmony", needs="harmony:画的键盘上滑动")
-def kb171(d):
-    d.slide("k", 0, -1.5)
-    check(d.field_text() == "（）", f"上滑（后「{d.field_text()}」")
-    d.type("nihao ")
-    check(d.field_text() == "（你好）", f"中间打字后「{d.field_text()}」")
-    d.slide("l", 0, -1.5)
-    d.type("women ")
-    check(d.field_text() == "（你好）我们", f"上滑）后「{d.field_text()}」")
-    d.slide("k", 0, -1.5)
-    d.press("bksp")
-    check(d.field_text() == "（你好）我们", f"退格后「{d.field_text()}」")
-    d.up_then("k", "backspace")
-    check(d.field_text() == "（你好）我们", f"马上退格后「{d.field_text()}」")
-    d.up_then("k", "n", "i", "h", "a", "o", "space")
-    check(d.field_text() == "（你好）我们（你好）", f"马上打字后「{d.field_text()}」")
-    return d.field_text()
+case("KB-171", platforms="harmony", needs="harmonyunit:KeySwipesHarness 的 bracketsInPairs")(lambda d: None)
 
 
 @case("KB-172", base="B0-双拼", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
@@ -1719,14 +1604,7 @@ def kb173(d):
     return f"注音 {c[:2]}，连按「{p}」"
 
 
-@case("KB-174", base="B0-英文", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
-def kb174(d):
-    d.choose_keyboard("english", "九键")
-    d.choose_option("t9_english_typing", "连按")
-    d.burst("4433")
-    t = d.field_text()
-    check(t.lower() == "he", f"44 33 连按后「{t}」")
-    return t
+case("KB-174", base="B0-英文", platforms="harmony", needs="harmonyunit:BoardsHarness 的 englishNineMultiTap")(lambda d: None)
 
 
 @case("KB-175", mutates=True, platforms="harmony", needs="harmony:布局页")
@@ -1742,27 +1620,7 @@ def kb175(d):
     return f"候选 {c[:3]}"
 
 
-@case("KB-301", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
-def kb301(d):
-    d.settings(key_swipes="@1\tfirst-up\nfull/d.up\ttext:好\nfull/f.down\tfield_start\nfull/g.down\tfield_end\n"
-               "full/j.down\tselect_to_end\nfull/k.down\tselect_to_start", swipe_guard_typing=False)
-    d.type("nihao women ")
-    d.slide("f", 0, 1.5)
-    d.slide("d", 0, -1.5)
-    check(d.field_text() == "好你好我们", f"到开头后「{d.field_text()}」")
-    d.slide("g", 0, 1.5)
-    d.slide("d", 0, -1.5)
-    check(d.field_text() == "好你好我们好", f"到结尾后「{d.field_text()}」")
-    d.slide("f", 0, 1.5)
-    d.slide("d", 0, -1.5)
-    d.slide("j", 0, 1.5)
-    d.bksp()
-    check(d.field_text() == "好", f"选中至文尾删后「{d.field_text()}」")
-    d.type("nihao ")
-    d.slide("k", 0, 1.5)
-    d.bksp()
-    check(d.field_text() == "", f"选中至文首删后「{d.field_text()}」")
-    return "开头、结尾、选首、选尾"
+case("KB-301", platforms="harmony", needs="harmonyunit:KeySwipesHarness 的 swipeCommandsToTheEnds")(lambda d: None)
 
 
 def _canvas(d):
@@ -1898,19 +1756,7 @@ def kb316(d):
 
 
 
-@case("KB-317", base="B0-英文", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
-def kb317(d):
-    d.choose_keyboard("english", "九键")
-    d.choose_option("t9_english_typing", "连按")
-    d.settings(t9_letters="abc,def,xyz,jkl,mno,pqrs,tuv,wxyz")
-    # the keyboard started anew opens on 拼音
-    d.press("lang", after=1)
-    d._keys = d._key_places()
-    d.shot("kb", "4 键是 XYZ")
-    d.burst("44")
-    t = d.field_text()
-    check(t.lower() == "y", f"4 键改成 xyz 后连按两下是「{t}」")
-    return t
+case("KB-317", base="B0-英文", platforms="harmony", needs="harmonyunit:BoardsHarness 的 nineLettersOfAKey")(lambda d: None)
 
 
 def _column(d, layout=None):

@@ -1,0 +1,197 @@
+import { describe, expect, it } from '@ohos/hypium';
+import { preferences } from '@kit.ArkData';
+import { FakeField } from './FakeField';
+import { KeyboardHarness } from './KeyboardHarness';
+import { harnessCase } from './Strict';
+import { Typing } from '../../../main/ets/ime/Typing';
+
+// uat.py's slide: a key's width is the unit, down positive
+const UP = -1.5;
+const DOWN = 1.5;
+
+function typed(h: KeyboardHarness, words: string): void {
+  for (const w of words.split(' ')) {
+    h.type(w);
+    h.tap('space');
+    h.settle();
+  }
+}
+
+function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
+  return new Map<string, preferences.ValueType>(pairs);
+}
+
+export default function keySwipesHarnessTest() {
+  describe('KeySwipesHarness', () => {
+    // @Uat("KB-148")
+    // @From a42d77a68:uat/scripts/02-keyboard.py kb148
+    it('letterSwipesHoldAndQuickTaps', 0, async () => harnessCase('KeySwipesHarness/letterSwipesHoldAndQuickTaps', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      h.type('nihao');
+      h.swipe('a', 0, DOWN);
+      const typing = `${field.text}|${h.preedit().replace(/ /g, '')}`;
+      h.hold('backspace', 600);
+      h.swipe('e', 0, UP);
+      const up = field.text;
+      typed(h, 'nihao');
+      h.clock.advance(1200);
+      h.settle();
+      h.swipe('a', 0, DOWN);
+      typed(h, 'women');
+      const down = field.text;
+      h.hold('q', 600);
+      const held = field.text;
+      for (const c of 'nihaonihao') {
+        h.tap(c, 10);
+      }
+      h.settle();
+      const quick = h.preedit().replace(/[ ']/g, '');
+      for (let i = 0; i < 3; i++) {
+        const n = h.press('n');
+        const a = h.press('a');
+        h.clock.advance(30);
+        h.lift(n, 'n');
+        h.lift(a, 'a');
+      }
+      const two = h.preedit().replace(/[ ']/g, '').substring(10).split('').sort().join('');
+      h.close();
+      expect(typing).assertEqual('|nihao');
+      expect(up).assertEqual('3');
+      expect(down).assertEqual('我们');
+      expect(held).assertEqual('我们1');
+      expect(quick).assertEqual('nihaonihao');
+      expect(two).assertEqual('aaannn');
+    }));
+    // @Uat("KB-162")
+    // @From a42d77a68:uat/scripts/02-keyboard.py kb162
+    it('hiddenWhileBackspaceHeldStopsDeleting', 0, async () => harnessCase('KeySwipesHarness/hiddenWhileBackspaceHeldStopsDeleting',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings(['key_swipes', `@1\tfirst-up\nfull/d.up\ttext:${'好'.repeat(100)}`]));
+        for (let i = 0; i < 3; i++) {
+          h.swipe('d', 0, UP);
+        }
+        const typed = field.text.length;
+        const f = h.press('backspace');
+        h.clock.advance(1000);
+        h.settle();
+        h.hide();
+        const one = field.text.length;
+        h.clock.advance(1500);
+        h.settle();
+        const two = field.text.length;
+        h.lift(f, 'backspace');
+        h.close();
+        expect(typed).assertEqual(300);
+        expect(one > 0 && one < 300).assertTrue();
+        expect(two).assertEqual(one);
+      }));
+    // @Uat("KB-163")
+    // @From a42d77a68:uat/scripts/02-keyboard.py kb163
+    it('swipeSelectUpALine', 0, async () => harnessCase('KeySwipesHarness/swipeSelectUpALine', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field,
+        settings(['key_swipes', '@1\tfirst-up\nfull/g.up\tswipe_select'], ['swipe_guard_typing', false]));
+      typed(h, 'nihao');
+      h.tap('enter');
+      h.settle();
+      typed(h, 'women');
+      const was = field.text;
+      h.swipe('g', -1.0, -3.0);
+      h.tap('backspace');
+      h.settle();
+      const left = field.text;
+      h.close();
+      expect(was).assertEqual('你好\n我们');
+      expect(left.length < 3).assertTrue();
+    }));
+    // @Uat("KB-171")
+    // @From a42d77a68:uat/scripts/02-keyboard.py kb171
+    it('bracketsInPairs', 0, async () => harnessCase('KeySwipesHarness/bracketsInPairs', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      h.swipe('k', 0, UP);
+      const pair = field.text;
+      typed(h, 'nihao');
+      const inside = field.text;
+      h.swipe('l', 0, UP);
+      typed(h, 'women');
+      const closed = field.text;
+      h.swipe('k', 0, UP);
+      h.tap('backspace');
+      h.settle();
+      const back = field.text;
+      h.swipe('k', 0, UP, false);
+      h.tap('backspace');
+      h.settle();
+      const backAtOnce = field.text;
+      h.swipe('k', 0, UP, false);
+      for (const c of 'nihao') {
+        h.tap(c);
+      }
+      h.tap('space');
+      h.settle();
+      const typedAtOnce = field.text;
+      h.close();
+      expect(pair).assertEqual('（）');
+      expect(inside).assertEqual('（你好）');
+      expect(closed).assertEqual('（你好）我们');
+      expect(back).assertEqual('（你好）我们');
+      expect(backAtOnce).assertEqual('（你好）我们');
+      expect(typedAtOnce).assertEqual('（你好）我们（你好）');
+    }));
+    // @Uat("KB-301")
+    // @From a42d77a68:uat/scripts/02-keyboard.py kb301
+    it('swipeCommandsToTheEnds', 0, async () => harnessCase('KeySwipesHarness/swipeCommandsToTheEnds', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes',
+        '@1\tfirst-up\nfull/d.up\ttext:好\nfull/f.down\tfield_start\nfull/g.down\tfield_end\n' +
+          'full/j.down\tselect_to_end\nfull/k.down\tselect_to_start'], ['swipe_guard_typing', false]));
+      typed(h, 'nihao women');
+      h.swipe('f', 0, DOWN);
+      h.swipe('d', 0, UP);
+      const start = field.text;
+      h.swipe('g', 0, DOWN);
+      h.swipe('d', 0, UP);
+      const end = field.text;
+      h.swipe('f', 0, DOWN);
+      h.swipe('d', 0, UP);
+      h.swipe('j', 0, DOWN);
+      h.tap('backspace');
+      h.settle();
+      const toEnd = field.text;
+      typed(h, 'nihao');
+      h.swipe('k', 0, DOWN);
+      h.tap('backspace');
+      h.settle();
+      const toStart = field.text;
+      h.close();
+      expect(start).assertEqual('好你好我们');
+      expect(end).assertEqual('好你好我们好');
+      expect(toEnd).assertEqual('好');
+      expect(toStart).assertEqual('');
+    }));
+    // @Uat("KB-161")
+    // @From a42d77a68:uat/scripts/02-keyboard.py kb161
+    it('strokeFilterOnTheLetters', 0, async () => harnessCase('KeySwipesHarness/strokeFilterOnTheLetters', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['key_drawing', 'StrokeFilter']));
+      h.type('shi');
+      const was = Typing.shown.candidates.slice();
+      h.swipe('f', 2);
+      const c = Typing.shown.candidates.slice();
+      h.tap('backspace');
+      h.settle();
+      const back = Typing.shown.candidates.slice();
+      const q = h.key('q').hit.bounds;
+      const across = (q.bottom - q.top) / (h.key('w').hit.bounds.left - q.left);
+      h.swipe('f', 0.3 * across);
+      const p = h.preedit().replace(/[ ']/g, '');
+      h.close();
+      expect(was.includes('是') && !c.includes('是') && c.includes('十')).assertTrue();
+      expect(back.includes('是')).assertTrue();
+      expect(p).assertEqual('shif');
+    }));
+  });
+}

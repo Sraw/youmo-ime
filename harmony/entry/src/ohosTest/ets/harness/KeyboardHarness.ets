@@ -3,6 +3,7 @@
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { UIUtils } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
+import { preferences } from '@kit.ArkData';
 import { keyClockAt, SceneSize, SceneTheme, TouchAct } from 'libyoumo_ohos.so';
 import { ActsView, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
 import { KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
@@ -111,6 +112,7 @@ export class KeyboardHarness {
   private readonly before: KeyClock;
   // finger ids, one per touch
   private finger: number = 0;
+  private downs: number[] = [];
   private closed: boolean = false;
 
   // the clock goes in first: what the keyboard makes from here on (WordOffers in resetForTests too) times by it
@@ -175,7 +177,7 @@ export class KeyboardHarness {
   }
 
   /** The keyboard with the real engine and the HAP's text pack, typing into [field] once the engine is open. */
-  static async typing(field: FakeField): Promise<KeyboardHarness> {
+  static async typing(field: FakeField, settings: Map<string, preferences.ValueType> = new Map()): Promise<KeyboardHarness> {
     const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
     need(context.resourceManager.getRawFileListSync('').includes(PACK_NAME), 'the text pack (build-hap.sh TEXT_PACK)');
     const h = new KeyboardHarness();
@@ -189,8 +191,13 @@ export class KeyboardHarness {
     Typing.setFiles(dir, context.resourceManager);
     const own = new SystemData(context, dir);
     own.find(false);
-    Typing.useStore(context, new SettingsStore(new MemoryPrefs(), Writer.KEYBOARD, new SystemData(context, dir),
-      new SeenFiles(own)));
+    const prefs = new MemoryPrefs();
+    // as the app's uat build writes them (UatReset's `set`), before the keyboard reads any
+    const app = new SettingsStore(prefs, Writer.APP, new SystemData(context, dir), new SeenFiles(own));
+    for (const e of settings.entries()) {
+      await app.put(e[0], e[1]);
+    }
+    Typing.useStore(context, new SettingsStore(prefs, Writer.KEYBOARD, new SystemData(context, dir), new SeenFiles(own)));
     h.begin(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
     h.follow();
     h.switchField(field);
@@ -256,7 +263,7 @@ export class KeyboardHarness {
    * A finger down on the key, moved [across] and [down] key widths (q to w) over 300 ms in 15 steps, as uat.py's
    * slide draws it, then lifted; what the field tells back, told.
    */
-  swipe(id: string, across: number, down: number = 0): void {
+  swipe(id: string, across: number, down: number = 0, settled: boolean = true): void {
     const b = this.key(id).hit.bounds;
     const x = (b.left + b.right) / 2;
     const y = (b.top + b.bottom) / 2;
@@ -272,6 +279,35 @@ export class KeyboardHarness {
       this.settle();
     }
     fingers.up({ id: f, x: x + across * width, y: y + down * width }, Clock.now());
+    // unsettled: what the field tells of it still on its way, as a key tapped at once meets it
+    if (settled) {
+      this.settle();
+    }
+  }
+
+  /** A finger put down at the key's centre and left there, among [lift]'s others still down. */
+  press(id: string): number {
+    const b = this.key(id).hit.bounds;
+    const f = ++this.finger;
+    this.downs.push(f);
+    this.acts.beforeDown(0);
+    present(this.acts.fingers, 'fingers').down({ id: f, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }, Clock.now(),
+      this.downs.slice());
+    return f;
+  }
+
+  /** [press]'s finger [f] on [id] lifted, what the field tells back, told. */
+  lift(f: number, id: string): void {
+    const b = this.key(id).hit.bounds;
+    this.downs = this.downs.filter((d: number) => d !== f);
+    present(this.acts.fingers, 'fingers').up({ id: f, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }, Clock.now());
+    this.settle();
+  }
+
+  /** The panel hidden, as YoumoIme's panel 'hide' tells it to the keys (voice and the clipboard watch left out). */
+  hide(): void {
+    Typing.shown.showing = false;
+    Typing.shown.hides++;
     this.settle();
   }
 
