@@ -26,6 +26,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -268,10 +270,15 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         }
     }
 
+    // Room's isOpen turns true again once a statement reaches the closed database, which then only throws
+    @Volatile
+    private var closedForImport = false
+
     // around an import: an open connection would keep writing to the old files, losing clips
     suspend fun closeDatabase() {
         mutex.withLock {
             clbDb.close()
+            closedForImport = true
             // the import replaces the file now: nukeTable must not delete it, nor warn of its clips
             kept = Kept.NOTHING
         }
@@ -279,7 +286,8 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
 
     /** The backup's file if the marker is beside it, else the user's, kept as at a start. */
     suspend fun reopenDatabase() = mutex.withLock {
-        if (!clbDb.isOpen) open(appContext)
+        if (closedForImport || !clbDb.isOpen) open(appContext)
+        closedForImport = false
         written { openDatabase(appContext) }
         updateItemCount()
     }
@@ -313,6 +321,13 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         try {
             if (countedTheFile) clbDao.entries(true) else favoritesOf(file)
         } catch (e: SQLiteException) {
+            Timber.w("favourites not read for a backup: %s", e.javaClass.name)
+            null
+        } catch (e: CancellationException) {
+            ensureActive()
+            Timber.w("favourites not read for a backup: %s", e.javaClass.name)
+            null
+        } catch (e: IllegalStateException) {
             Timber.w("favourites not read for a backup: %s", e.javaClass.name)
             null
         }
@@ -567,12 +582,21 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
 
 }
 
-// a failing statement (a full disk) costs its call, not the IME: the callers' launches have no handler
-private inline fun <T> orNeutral(neutral: T, statement: () -> T): T =
+// a failing statement (a full disk) costs its call, not the IME: the callers' launches have no handler. On the
+// database an import closed, Room throws IllegalStateException, or its own cancelled scope's CancellationException
+// (neutral unless ours is cancelled)
+private suspend inline fun <T> orNeutral(neutral: T, statement: () -> T): T =
     try {
         statement()
     } catch (e: SQLiteException) {
         Timber.w(e, "Clipboard database statement failed")
+        neutral
+    } catch (e: CancellationException) {
+        currentCoroutineContext().ensureActive()
+        Timber.w(e, "Clipboard database statement on a closed database")
+        neutral
+    } catch (e: IllegalStateException) {
+        Timber.w(e, "Clipboard database statement on a closed database")
         neutral
     }
 
