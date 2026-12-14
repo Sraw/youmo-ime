@@ -1115,6 +1115,7 @@
 - **真机才能测**：微信、QQ、Telegram 的聊天框（模拟器上没装，也装不上它们的账号）：长按回车松开只换行、不发送。2026-12-13 在模拟器（Android 16）上测过：Chrome 的 textarea、contenteditable、回车发送的网页聊天框，Google 信息的输入框，原生多行框，都只换行；这三个应用还没测。
   - 2026-12-13 6T（a57144e22 arm64 调试包，全新数据、导入文字包 v2；截图 dev/uat-out/20261213-keys-6t/，不入库）：Chrome 本地测试页（回车发送、Shift+回车换行）的 textarea 和 contenteditable：空框长按回车、打着拼音长按回车（先上屏首选再换行）、剪贴板锁定后点 ⏎ 两下，都只换行、没有发送（页面收到的都是 Shift+Enter，发送计数 0）。微信、QQ 已退出登录（要用户重新登录），Telegram 没装，三个仍没测。之前记的「Chrome 里长按回车只有表情一格」不是这个包的问题：当时默认输入法是正式版 0.6.3（io.github.sraw.youmo），调试包没启用过（数据目录是空的）。
 - **JVM**：`KeyboardUatTest.holdingReturnBreaksTheLineWithoutSending`、`KeyboardUatTest.holdingReturnInAFieldOfOneLineIsReturn`；设备上看一遍弹窗（冒烟）。
+  - 2026-12-13 鸿蒙模拟器（Pura 90，dev/0.7.3 @ 2497432ec 的 UAT 调试 HAP；截图 dev/uat-out/20261213-hm-emu/，不入库）：多行框（回车换行）空框长按 ⏎ 弹「换行」「表情」，松开框里是 `\n`；打 ni 长按松开是「你\n」：通过。**ArkUI 的发送框（TextArea，enterKeyType Send，测试页临时加的）不通过**：空框长按选「换行」直接发送了（onSubmit 触发）；打着 ni 长按选「换行」框里是「ni」，没有换行、没上屏「你」。原因：TextArea 报的 inputPattern 是 -1（不是 MULTILINE），回车类型是发送时 `Typing.multiLine()` 也是假，`newline()` 走了 `Typing.key('enter')`。浏览器里的网页聊天框没测成：模拟器的浏览器页面一片白（页面取到了，没画出来）。
 
 ### KB-371 [P1] 连按两下空格打出标点
 - **前提**：B0，拼音；设置 → 通用输入 → 中文输入法 → **连按两下空格打出** 选「。」。
