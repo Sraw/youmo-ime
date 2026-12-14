@@ -94,6 +94,9 @@ cp ../app/src/main/res/raw/builtin_theme_*.theme entry/src/main/resources/rawfil
 # the licences page's list, with the texts
 ../app/licenses/licenses.py ohos entry/src/main/resources/rawfile/licenses.json
 ohpm install
+# hvigor checks the targets' resource directories before entry/hvigorfile.ts makes UAT=1's, so a first build failed
+# ("Invalid Targets resource ./build/uat-resources")
+[ -z "${UAT:-}" ] || mkdir -p entry/build/uat-resources/base/profile
 "$deveco/tools/hvigor/bin/hvigorw" assembleHap --mode module -p module=entry@default -p product=default \
   -p buildMode="${BUILD_MODE:-debug}" --no-daemon
 ls -l entry/build/default/outputs/default/*.hap
