@@ -52,7 +52,7 @@ impl Part {
     }
 }
 
-/// Kotlin `Resized.Kept`: an app that remakes its screen for the new size finishes the input and starts its same field
+/// Android's service and HarmonyOS's keyboard keep the code by this: an app that remakes its screen for the new size finishes the input and starts its same field
 /// anew; another restarts the field in place. The engine's code is kept through it for `within_ms` after the resize, and
 /// taken away where another field starts.
 #[derive(Clone, Debug)]
@@ -76,8 +76,11 @@ impl Kept {
     }
 
     /// The window resized in [field] (`memory::ContextMemory::field`'s key); [composing]: the engine holds code for it.
+    /// Another while a finish holds the code (a fold told twice, the field gone meanwhile) waits on for the same field.
     pub fn resized(&mut self, field: Option<String>, composing: bool, now: i64) {
-        self.field = field.filter(|_| composing);
+        if !self.held || field.is_some() {
+            self.field = field.filter(|_| composing);
+        }
         self.until = now + self.within_ms;
     }
 
@@ -128,7 +131,7 @@ mod tests {
         assert_eq!(11, Part::ALL.len());
     }
 
-    // ime-core ResizedTest's theSameFieldStartedSoonAfterKeepsItsCodeAnotherDropsIt, step for step
+    // engine-binding RustResizedTest's theSameFieldStartedSoonAfterKeepsItsCodeAnotherDropsIt, step for step
     #[test]
     fn the_same_field_started_soon_after_keeps_its_code_another_drops_it() {
         let a = Some("a".to_string());
@@ -157,7 +160,23 @@ mod tests {
         assert!(!kept.finishing(10), "nothing typed: nothing kept");
     }
 
-    // ResizedTest's aFieldOfTheSamePageIsAnotherField: a page's fields told apart by name and hint
+    // a fold's second event after the app finished its field: told with no field, it still waits for that field
+    #[test]
+    fn a_resize_with_no_field_while_held_keeps_the_code_for_the_field() {
+        let mut kept = Kept::new(2000);
+        kept.resized(Some("a".into()), true, 0);
+        assert!(kept.finishing(300));
+        kept.resized(None, true, 400);
+        assert_eq!(Start::Keep, kept.started(Some("a"), 2300), "the same field, within the time from the second");
+        kept.resized(Some("a".into()), true, 5000);
+        assert!(kept.finishing(5300));
+        kept.resized(None, false, 5400);
+        assert_eq!(Start::Drop, kept.started(Some("b"), 5500), "another field: still dropped");
+        kept.resized(None, true, 9000);
+        assert!(!kept.finishing(9100), "no field, nothing held: nothing kept");
+    }
+
+    // RustResizedTest's aFieldOfTheSamePageIsAnotherField: a page's fields told apart by name and hint
     #[test]
     fn a_field_of_the_same_page_is_another_field() {
         use crate::memory::ContextMemory;

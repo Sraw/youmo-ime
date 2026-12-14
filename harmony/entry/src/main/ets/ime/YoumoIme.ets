@@ -21,6 +21,9 @@ export default class YoumoIme extends InputMethodExtensionAbility {
   private environment: number = -1;
   // a turn, a fold or a tablet's window changes the screen's width under the panel: the fingers let go, the code stays
   private readonly displayChanged = (): void => {
+    if (!this.screenChanged()) {
+      return;
+    }
     Typing.resized();
     STYLE.resizes++;
     if (HARDWARE.fixed()) {
@@ -29,6 +32,22 @@ export default class YoumoIme extends InputMethodExtensionAbility {
   };
   // listened to on a foldable: a fold or unfold is told by these too, and the keyboard is laid out again for either
   private folds: boolean = false;
+  // the default screen's width, height, density and rotation as last seen: a fold tells several events, another screen's
+  // and a change of none of these tell some too, and each would let go of a finger
+  private screen: string = '';
+
+  private screenChanged(): boolean {
+    try {
+      const d = display.getDefaultDisplaySync();
+      const now = `${d.width}x${d.height}@${d.densityPixels}r${d.rotation}`;
+      const changed = now !== this.screen;
+      this.screen = now;
+      return changed;
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'display: %{public}s', JSON.stringify(e));
+      return true;
+    }
+  }
 
   onCreate(want: Want): void {
     // the extension's own sandbox: the app's files are out of its sight but for the data group's
@@ -60,6 +79,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
       ImeEvents.selectionChanged(newBegin, newEnd));
     this.makePanel(ability);
     try {
+      this.screenChanged();
       display.on('change', this.displayChanged);
       if (display.isFoldable()) {
         display.on('foldStatusChange', this.displayChanged);
