@@ -481,6 +481,7 @@
     <string name="voice_probe_heard">%1$s · 听到了</string>
     <string name="voice_probe_no_mic">要允许使用麦克风才能试</string>
     <string name="voice_probe_failed">麦克风打不开</string>
+    <string name="voice_probe_ended">麦克风停了：关掉再试一次</string>
     <string name="voice_marks_as_spaces">标点换成空格</string>
     <string name="voice_marks_as_spaces_summary">逗号、句号、问号这些都换成一个空格，句末不加标点</string>
     <string name="voice_end_mark_by_spaces">开着「标点换成空格」时句末什么都不加</string>

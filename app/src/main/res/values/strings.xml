@@ -492,6 +492,7 @@
     <string name="voice_probe_heard">%1$s · heard</string>
     <string name="voice_probe_no_mic">Allow the microphone to try it</string>
     <string name="voice_probe_failed">The microphone did not open</string>
+    <string name="voice_probe_ended">The microphone stopped: close this and try again</string>
     <string name="voice_marks_as_spaces">Punctuation as spaces</string>
     <string name="voice_marks_as_spaces_summary">Commas, full stops, question marks and the like become one space; nothing at the end</string>
     <string name="voice_end_mark_by_spaces">With “Punctuation as spaces” on, nothing at the end</string>

@@ -96,6 +96,9 @@ class FakeRecognizer : VoiceModels {
     private var funText = ""
     private var heldCall: Pair<RsFunCall, VoiceSink>? = null
 
+    /** The platform detector's threshold the last session asked for (灵敏度). */
+    var threshold: Float? = null
+
     // the causes said already are the process's
     init {
         VoiceSession.polishHinted.clear()
@@ -103,8 +106,9 @@ class FakeRecognizer : VoiceModels {
 
     /** Behind the next sessions, every push on the test's thread at once. */
     fun install(audio: (android.media.AudioManager?) -> Unit = {}) {
-        VoiceSession.models = { _, given ->
+        VoiceSession.models = { _, given, threshold ->
             audio(given)
+            this.threshold = threshold
             hintAsBefore()
             this
         }

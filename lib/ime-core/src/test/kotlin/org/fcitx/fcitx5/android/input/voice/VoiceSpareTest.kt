@@ -59,6 +59,26 @@ class VoiceSpareTest {
         assertEquals(null, spare.take())
     }
 
+    // 灵敏度 changed: the spare made at the old threshold is not the talk's
+    @Test
+    fun oneThatDoesNotFitIsLetGoAtTheTakeOrBefore() {
+        val released = mutableListOf<String>()
+        val spare = VoiceSpare<String> { released += it }
+        spare.offer("0.35")
+        assertEquals("0.35", spare.take { it == "0.35" })
+        spare.offer("0.35")
+        assertNull(spare.take { it == "0.25" })
+        assertEquals(listOf("0.35"), released)
+        spare.offer("0.25")
+        spare.keepIf { it == "0.25" }
+        assertEquals(listOf("0.35"), released)
+        spare.keepIf { it == "0.15" }
+        assertEquals(listOf("0.35", "0.25"), released)
+        assertNull(spare.take())
+        spare.keepIf { true }
+        assertEquals(2, released.size)
+    }
+
     @Test
     fun oneSpareAtATimeTheOtherReleased() {
         val released = mutableListOf<String>()

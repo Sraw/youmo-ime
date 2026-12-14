@@ -4,10 +4,13 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
+import android.Manifest
 import android.net.Uri
 import android.os.LocaleList
 import android.os.Looper
 import android.widget.Button
+import android.widget.RadioButton
+import android.widget.TextView
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
@@ -25,6 +28,7 @@ import org.fcitx.fcitx5.android.input.keyboard.SpaceLongPressBehavior
 import org.fcitx.fcitx5.android.input.keyboard.VoiceSensitivity
 import org.fcitx.fcitx5.android.input.voice.VoiceAvailability
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
+import org.fcitx.fcitx5.android.input.voice.VoiceProbeMic
 import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
@@ -47,6 +51,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 import timber.log.Timber
 import java.io.File
 import java.time.Duration
@@ -124,6 +129,69 @@ class VoiceSettingsFragmentTest {
         assertEquals(VoiceSensitivity.Normal, AppPrefs.getInstance().keyboard.voiceSensitivity.getValue())
         assertEquals(st.s(R.string.voice_sensitivity_high), VoiceSettingsFragment.probeLine(st.activity, VoiceSensitivity.High, heard = false))
         assertEquals(st.s(R.string.voice_probe_heard, st.s(R.string.voice_sensitivity_high)), VoiceSettingsFragment.probeLine(st.activity, VoiceSensitivity.High, heard = true))
+    }
+
+    // odds of 0.3: over 高's 0.25 and 很高's 0.15, under 标准's 0.35
+    @Test
+    fun theTestSaysWhichLevelsHeardPicksOneAndLetsTheMicrophoneGoWithThePage() {
+        val opened = AtomicInteger()
+        val closed = AtomicInteger()
+        val was = VoiceSettingsFragment.probeMic
+        VoiceSettingsFragment.probeMic = { shown, ended ->
+            VoiceProbeMic(shown, ended, odds = { VoiceProbeMic.Odds({ 0.3f }, {}) }, source = {
+                opened.incrementAndGet()
+                object : VoiceProbeMic.Samples {
+                    override fun read(into: FloatArray): Int {
+                        Thread.sleep(2)
+                        return into.size
+                    }
+
+                    override fun close() {
+                        closed.incrementAndGet()
+                    }
+                }
+            })
+        }
+        try {
+            shadowOf(st.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+            st.open(SettingsRoute.Voice)
+            st.pref(R.string.voice_sensitivity_test).performClick()
+            fun line(s: VoiceSensitivity, heard: Boolean) = VoiceSettingsFragment.probeLine(st.activity, s, heard)
+            fun radios() = KeyboardHarness.all(ShadowDialog.getLatestDialog().window!!.decorView).filterIsInstance<RadioButton>().toList()
+            fun lines() = radios().map { it.text.toString() }
+            val want = listOf(line(VoiceSensitivity.Normal, false), line(VoiceSensitivity.High, true), line(VoiceSensitivity.Higher, true))
+            until("高 and 很高 heard", { lines() }, step = st::idle) { lines() == want }
+            radios()[2].performClick()
+            assertEquals(VoiceSensitivity.Higher, AppPrefs.getInstance().keyboard.voiceSensitivity.getValue())
+            // rotated or sent home with the dialog up: no dismiss is called, the page's stop lets the microphone go
+            st.leaveAndReturn()
+            until("the microphone let go", { closed.get() }, step = st::idle) { closed.get() == opened.get() }
+            assertFalse(ShadowDialog.getLatestDialog().isShowing)
+        } finally {
+            VoiceSettingsFragment.probeMic = was
+        }
+    }
+
+    @Test
+    fun aMicrophoneThatStopsBySelfIsSaid() {
+        val was = VoiceSettingsFragment.probeMic
+        VoiceSettingsFragment.probeMic = { shown, ended ->
+            VoiceProbeMic(shown, ended, odds = { null }, source = {
+                object : VoiceProbeMic.Samples {
+                    override fun read(into: FloatArray) = -1
+                    override fun close() = Unit
+                }
+            })
+        }
+        try {
+            shadowOf(st.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+            st.open(SettingsRoute.Voice)
+            st.pref(R.string.voice_sensitivity_test).performClick()
+            fun texts() = KeyboardHarness.all(ShadowDialog.getLatestDialog().window!!.decorView).filterIsInstance<TextView>().map { it.text.toString() }
+            until("the stop said", { texts() }, step = st::idle) { st.s(R.string.voice_probe_ended) in texts() }
+        } finally {
+            VoiceSettingsFragment.probeMic = was
+        }
     }
 
     private fun packSaid() = st.pref(R.string.voice_engine).summary?.toString()

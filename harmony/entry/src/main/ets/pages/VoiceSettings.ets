@@ -43,6 +43,7 @@ struct VoiceSettingsPage {
   @Local probeHeard: boolean[] = [false, false, false];
   private capturer: audio.AudioCapturer | undefined = undefined;
   private probeRun: number = 0;
+  private probe?: VoiceProbe;
 
   aboutToAppear(): void {
     const store = SettingsStore.of(this.context(), Writer.APP);
@@ -61,20 +62,37 @@ struct VoiceSettingsPage {
 
   aboutToDisappear(): void {
     this.stopProbe();
+    this.probe?.close();
+    this.probe = undefined;
   }
 
   private async startProbe(): Promise<void> {
-    if (!micGranted()) {
+    const run = ++this.probeRun;
+    if (!micGranted() && !(await askMicrophone(this.context()))) {
       this.getUIContext().getPromptAction().showToast({ message: '要先允许使用麦克风才能试' });
       return;
     }
-    const run = ++this.probeRun;
+    if (run !== this.probeRun) {
+      return;
+    }
+    let probe = this.probe;
+    if (probe === undefined) {
+      try {
+        const silero = this.context().resourceManager.getRawFileContentSync(SILERO);
+        probe = new VoiceProbe(silero.buffer.slice(silero.byteOffset, silero.byteOffset + silero.byteLength) as ArrayBuffer);
+        this.probe = probe;
+      } catch (e) {
+        hilog.error(DOMAIN, TAG, 'voice probe: no silero: %{public}s', JSON.stringify(e));
+        this.getUIContext().getPromptAction().showToast({ message: '试一试用的模型读不出来' });
+        return;
+      }
+    }
+    probe.restart();
+    const live = probe;
     this.probing = true;
     this.probeLevel = 0;
     this.probeHeard = [false, false, false];
     try {
-      const silero = this.context().resourceManager.getRawFileContentSync(SILERO);
-      const probe = new VoiceProbe(silero.buffer.slice(silero.byteOffset, silero.byteOffset + silero.byteLength) as ArrayBuffer);
       const capturer = await audio.createAudioCapturer({
         streamInfo: {
           samplingRate: audio.AudioSamplingRate.SAMPLE_RATE_16000,
@@ -93,7 +111,7 @@ struct VoiceSettingsPage {
         if (run !== this.probeRun) {
           return;
         }
-        const state = probe.pcm(buffer);
+        const state = live.pcm(buffer);
         this.probeLevel = state.level;
         this.probeHeard = state.heard;
       });
@@ -118,6 +136,8 @@ struct VoiceSettingsPage {
 
   @Monitor('imports.packs')
   packsChanged(): void {
+    // a pack going while it listens: the page greys, the try stops with it
+    this.stopProbe();
     this.load();
   }
 

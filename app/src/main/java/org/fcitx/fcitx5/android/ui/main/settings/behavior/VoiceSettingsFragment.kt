@@ -4,32 +4,28 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
-import android.content.Context
 import android.Manifest
-import androidx.appcompat.app.AlertDialog
+import android.content.Context
 import android.content.pm.PackageManager
+import android.os.LocaleList
 import android.view.View
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
-import androidx.preference.ListPreference
-import org.fcitx.fcitx5.android.input.keyboard.VoiceSensitivity
-import org.fcitx.fcitx5.android.input.voice.VoiceProbeMic
-import org.fcitx.fcitx5.android.utils.toast
-import splitties.dimensions.dp
-import android.os.LocaleList
-import android.widget.Button
 import androidx.annotation.Keep
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceScreen
@@ -49,17 +45,22 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceCategory
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceFragment
+import org.fcitx.fcitx5.android.engine.rs.RsProbeState
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
 import org.fcitx.fcitx5.android.input.keyboard.SpaceLongPressBehavior
+import org.fcitx.fcitx5.android.input.keyboard.VoiceSensitivity
 import org.fcitx.fcitx5.android.input.voice.VoiceAvailability
 import org.fcitx.fcitx5.android.input.voice.VoiceAvailability.Reason
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
+import org.fcitx.fcitx5.android.input.voice.VoiceProbeMic
 import org.fcitx.fcitx5.android.input.voice.VoiceStart
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.utils.navigateWithAnim
+import org.fcitx.fcitx5.android.utils.toast
+import splitties.dimensions.dp
 
 /** 语音输入: two sections of AppPrefs.Keyboard and the rows the page adds, greyed while the voice pack cannot run, a card saying why. */
 class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().keyboard) {
@@ -69,6 +70,8 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
     private lateinit var howToTalk: Preference
     private lateinit var asks: SwitchPreferenceCompat
     private lateinit var probe: Preference
+    private var probing: VoiceProbeMic? = null
+    private var probeDialog: AlertDialog? = null
     private var endMark: ListPreference? = null
     private var sensitivityRow: ListPreference? = null
     private val settings = mutableListOf<Preference>()
@@ -220,17 +223,28 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
             addView(level)
             addView(group)
         }
-        val mic = VoiceProbeMic({ state ->
+        val mic = probeMic({ state ->
             level.progress = (state.level * PROBE_LEVEL_MAX).toInt()
             buttons.forEachIndexed { i, b -> b.text = probeLine(ctx, VoiceSensitivity.entries[i], state.heard.getOrElse(i) { false }) }
-        })
-        AlertDialog.Builder(ctx)
+        }, { hint.setText(R.string.voice_probe_ended) })
+        probing?.stop()
+        probing = mic
+        probeDialog = AlertDialog.Builder(ctx)
             .setTitle(R.string.voice_sensitivity_test)
             .setView(layout)
             .setPositiveButton(android.R.string.ok, null)
             .setOnDismissListener { mic.stop() }
             .show()
         if (!mic.start()) hint.setText(R.string.voice_probe_failed)
+    }
+
+    // a dialog the activity's going takes away calls no dismiss listener: rotated, sent home, the microphone left on
+    override fun onStop() {
+        probing?.stop()
+        probing = null
+        probeDialog?.dismiss()
+        probeDialog = null
+        super.onStop()
     }
 
     override fun onPreferenceUiCreated(screen: PreferenceScreen) {
@@ -330,6 +344,10 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
             val name = ctx.getString(sensitivity.stringRes)
             return if (heard) ctx.getString(R.string.voice_probe_heard, name) else name
         }
+
+        /** 试一试's microphone; tests give one of fake samples and odds. */
+        @VisibleForTesting
+        internal var probeMic: ((RsProbeState) -> Unit, () -> Unit) -> VoiceProbeMic = { shown, ended -> VoiceProbeMic(shown, ended) }
 
         // set and read on the main thread
         @VisibleForTesting

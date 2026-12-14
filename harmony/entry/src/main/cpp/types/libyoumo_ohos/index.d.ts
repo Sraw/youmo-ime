@@ -3129,9 +3129,14 @@ export interface VoiceProbeState {
   heard: boolean[];
 }
 
-/** The microphone as a talk reads it, silero (the HAP's) scoring each window. */
+/** The microphone as a talk reads it, silero (the HAP's) scoring each window; one a page: its native memory is not the
+ *  collector's to see. */
 export class VoiceProbe {
   constructor(silero: ArrayBuffer);
+  /** Nothing heard yet, for another try. */
+  restart(): void;
+  /** silero let go; pcm hears nothing after. */
+  close(): void;
   /** 16-bit little-endian mono at 16 kHz, as read. */
   pcm(samples: ArrayBuffer): VoiceProbeState;
 }
