@@ -656,7 +656,8 @@ impl<'a> Page<'a> {
         }
         out.extend(listed.iter().map(|c| (format!("{CUSTOM}{}", c.id), format!("{}（自定义）", short(&c.name)))));
         let effective = im_keyboards::effective(im, self.chosen.of(im), &self.scheme, self.chosen.custom_of(im));
-        let Some(id) = self.chosen.layout_of(im) else {
+        // under 乱序17 one waiting for another scheme is not listed: 乱序17's own stands for it
+        let Some(id) = self.chosen.layout_of(im).filter(|id| !own_17 || listed.iter().any(|c| c.id == *id)) else {
             // one this keyboard has not (a backup's) is typed as the full one
             let name = KEYBOARDS.iter().find(|(k, _)| *k == effective).map_or("Full", |(_, n)| *n);
             let now = if out.iter().any(|(v, _)| v == name) { name } else { "Full" };
@@ -683,9 +684,10 @@ impl<'a> Page<'a> {
             puts.push((OFFERED, offered.serialize()));
             put_keyboard(slot, ImKeyboard::Custom, id, &mut puts);
         } else if let Some((k, _)) = KEYBOARDS.iter().find(|(k, n)| *n == value && *k != ImKeyboard::Custom) {
-            // 乱序17's own over one of the app's keyboards changes nothing: that one stays for the other schemes
+            // 乱序17's own over what it stands for changes nothing: one of the app's keyboards, or a layout waiting for
+            // another scheme, stays for the other schemes
             let own_17 = im == im::SHUANGPIN && im_keyboards::own_keyboard(&self.scheme);
-            if own_17 && self.chosen.of(im) != ImKeyboard::Custom {
+            if own_17 && !self.chosen.custom_of(im).is_some_and(|c| self.here.types(slot, c, &self.scheme)) {
                 return puts;
             }
             // where none is stored yet, the one it replaces stays listed

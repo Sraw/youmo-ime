@@ -75,15 +75,22 @@ class KeyboardPicker(private val context: Context, private val im: () -> String)
             }
             menu.setGroupCheckable(GROUP, true, true)
             setOnMenuItemClickListener { item ->
-                val picked = choices[item.itemId]
-                // the base ticked in place of a layout of the user's that does not read: picking it stores it
-                val stored = AppPrefs.getInstance().keyboard.imKeyboards { null }.of(name)
-                if (picked != current || (picked.layout == null && stored == ImKeyboard.CUSTOM)) {
-                    AppPrefs.getInstance().keyboard.setImKeyboard(name, picked.keyboard, picked.layout?.id)
-                }
+                pick(choices[item.itemId], current)
                 true
             }
             show()
+        }
+    }
+
+    /** [picked] from the list, [current] ticked. */
+    fun pick(picked: Offered, current: Offered) {
+        val name = im()
+        // the base ticked in place of a layout of the user's that does not read: picking it stores it; not 乱序17's own,
+        // which stands for a layout waiting for another scheme
+        val stored = AppPrefs.getInstance().keyboard.imKeyboards { null }.of(name)
+        val unread = picked.layout == null && stored == ImKeyboard.CUSTOM && !own17(name, EngineState.shuangpinScheme)
+        if (picked != current || unread) {
+            AppPrefs.getInstance().keyboard.setImKeyboard(name, picked.keyboard, picked.layout?.id)
         }
     }
 

@@ -540,6 +540,12 @@
 - **操作**：打 n i h c，按空格。
 - **预期**：首选「你好」，空格后框里是「你好」（安卓、iOS、鸿蒙一样：同一个 Rust 引擎和同一份双拼方案）。
 
+### SP-94 [P2] 乱序17 下，别的方案选的导入布局等着：键盘里不列它，选「乱序17」不换掉它，三个平台一样
+- **前提**：无（JVM）。双拼在小鹤下选着导入的 26 键布局「我的」，另外导入了一个从乱序17 改的布局并 **用在…** 双拼；**方案** 改成"乱序17"。
+- **操作**：看 **输入法 → 双拼 → 键盘** 和 **⋯ → 键盘**；选「乱序17」；把 **方案** 改回"小鹤"，看 **键盘**。
+- **预期**：乱序17 下 **键盘** 的选项只有「乱序17」和从乱序17 改的那个，「我的」不列，当前是「乱序17」；⋯ 里也是这两项，勾着「乱序17」。选「乱序17」不改设置。改回小鹤后 **键盘** 还是「我的」。选着从乱序17 改的那个时再选「乱序17」，就换成「乱序17」（小鹤下是全键盘）。
+- **JVM**：App `InputMethodSettingsScreenTest.aLayoutWaitingForAnotherSchemeIsNotListedUnderLuan17AndLuan17PickedKeepsIt`、`CustomKeyboardTest.underLuan17ALayoutWaitingForAnotherSchemeIsKeptWhenLuan17IsPicked`（⋯）；Rust `layout_page::under_luan17_a_layout_waiting_for_another_scheme_is_not_listed_and_picking_luan17_keeps_it`（iOS 用它）；鸿蒙 `Layouts.test.ets` 的 `under乱序17ALayoutWaitingForAnotherSchemeIsNotListedAnd乱序17PickedKeepsIt`。设备上不跑。
+
 ### SP-100 [P1] 九键双拼左列逐个定字母：abd 上屏 abd
 - **前提**：B0-九键双拼（小鹤）。
 - **操作**：依次点 a、b、d 所在的键，左列依次点 **A**、**B**、**D**，看候选栏第一个，按空格；再点 h e l l o 所在的键，左列点 **H**，看左列。

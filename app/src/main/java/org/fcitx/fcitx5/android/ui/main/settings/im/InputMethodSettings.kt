@@ -829,8 +829,9 @@ object InputMethodSettings {
                 val id = (value as String).removePrefix(CUSTOM_VALUE).takeIf { im != null && value.startsWith(CUSTOM_VALUE) }
                 if (id != null) {
                     AppPrefs.getInstance().keyboard.setImKeyboard(im!!, ImKeyboard.CUSTOM, id)
-                } else if (!(im == InputMethodCatalog.SHUANGPIN && RustImKeyboards.ownKeyboard(schemeOf(options)) && pref.getValue().name != CUSTOM)) {
-                    // 乱序17's own over one of the app's keyboards changes nothing: that one stays for the other schemes
+                } else if (!(im == InputMethodCatalog.SHUANGPIN && RustImKeyboards.ownKeyboard(schemeOf(options)) && customEntries(context, im, schemeOf(options)).chosen == null)) {
+                    // 乱序17's own over what it stands for changes nothing: one of the app's keyboards, or a layout waiting for
+                    // another scheme, stays for the other schemes
                     pref.setValue(item.values.first { it.name == value })
                 }
                 changed()
@@ -883,10 +884,11 @@ object InputMethodSettings {
         val entries = usable.map { CUSTOM_VALUE + it.id to KeyboardLabels.custom(context, it) }.toMutableList()
         val id = chosen.layoutOf(im) ?: return CustomEntries(entries, null, usable.isNotEmpty())
         if (usable.none { it.id == id }) {
+            // under 乱序17 one waiting for another scheme is not listed: 乱序17's own stands for it
+            if (im == InputMethodCatalog.SHUANGPIN && RustImKeyboards.ownKeyboard(scheme)) return CustomEntries(entries, null, usable.isNotEmpty())
             val layout = chosen.customOf(im)
-            val base = RustImKeyboards.effective(im, ImKeyboard.CUSTOM, scheme, layout)
             val name = layout ?: CustomChoice(id, id, "", null, drawn = false)
-            val instead = if (im == InputMethodCatalog.SHUANGPIN && RustImKeyboards.ownKeyboard(scheme)) context.getString(R.string.shuangpin_luan17) else KeyboardLabels.builtInName(context, im, base)
+            val instead = KeyboardLabels.builtInName(context, im, RustImKeyboards.effective(im, ImKeyboard.CUSTOM, scheme, layout))
             // not of this input method now (its file replaced by another of the same id): said so, not unreadable
             entries += CUSTOM_VALUE + id to if (layout?.drawn == true) {
                 context.getString(R.string.keyboard_custom_unusable, KeyboardLabels.shortName(layout.name), instead)

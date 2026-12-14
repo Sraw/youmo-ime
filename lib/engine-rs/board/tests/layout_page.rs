@@ -311,3 +311,52 @@ fn a_luan17_layout_is_shuangpins_under_luan17_alone() {
     assert!(back.iter().any(|(k, v)| *k == "shuangpin_keyboard" && v == "Full"), "{back:?}");
     assert_eq!(p.card(&p.entries[0]).used, "用在：双拼");
 }
+
+#[test]
+fn under_luan17_a_layout_waiting_for_another_scheme_is_not_listed_and_picking_luan17_keeps_it() {
+    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
+    let app = format!("{}/../../keyboard-scene/src/commonMain/layouts/luan17.xml", env!("CARGO_MANIFEST_DIR"));
+    let text = std::fs::read_to_string(app)
+        .unwrap()
+        .replacen("id=\"luan17\"", "id=\"my-17\" based-on=\"luan17\"", 1)
+        .replacen("family=\"letters\"", "family=\"luan17\"", 1);
+    let files = || {
+        vec![
+            Entry::of("my-17", Some(text.clone()), "1", "0.7.3"),
+            Entry::of("azerty", Some(example("azerty")), "1", "0.7.3"),
+        ]
+    };
+    let mut set = settings(&[
+        ("shuangpin_keyboard", "Custom"),
+        ("shuangpin_keyboard_layout", "azerty"),
+        ("keyboard_layouts_offered", "@1\nshuangpin azerty my-17"),
+    ]);
+    let p = Page::new(files(), set.clone(), "LUAN17", "0.7.3", &EVERY);
+    let (choices, now) = p.keyboards(im::SHUANGPIN).expect("乱序17's own and the user's made from it");
+    assert_eq!(
+        choices,
+        vec![("Full".to_string(), "乱序17".to_string()), ("custom:my-17".to_string(), "乱序17（自定义）".to_string())]
+    );
+    assert_eq!(now, "Full");
+    assert!(p.choose(im::SHUANGPIN, "Full").is_empty());
+    // a file gone is no more 乱序17's than the waiting one
+    let gone = Page::new(vec![files().remove(0)], set.clone(), "LUAN17", "0.7.3", &EVERY);
+    assert_eq!(gone.keyboards(im::SHUANGPIN).map(|k| k.1).as_deref(), Some("Full"));
+    assert!(gone.choose(im::SHUANGPIN, "Full").is_empty());
+    // the user's 乱序17 picked, then 乱序17's own: that one is stored over
+    put(&mut set, p.choose(im::SHUANGPIN, "custom:my-17"));
+    let p = Page::new(files(), set.clone(), "LUAN17", "0.7.3", &EVERY);
+    put(&mut set, p.choose(im::SHUANGPIN, "Full"));
+    assert_eq!(set["shuangpin_keyboard"], "Full");
+}
+
+#[test]
+fn the_full_keyboard_picked_over_a_layout_whose_file_is_gone_is_stored() {
+    let set = settings(&[("english_keyboard", "Custom"), ("english_keyboard_layout", "azerty")]);
+    let p = page(vec![], &set);
+    let (choices, now) = p.keyboards(im::ENGLISH).expect("全键盘 and the one gone");
+    assert_eq!((choices.len(), now.as_str()), (2, "custom:azerty"));
+    assert_eq!(choices[1].1, "azerty（读不出，暂用 全键盘）");
+    let puts = p.choose(im::ENGLISH, "Full");
+    assert!(puts.iter().any(|(k, v)| *k == "english_keyboard" && v == "Full"), "{puts:?}");
+}
