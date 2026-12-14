@@ -1,12 +1,14 @@
-// 悬浮键盘 and 单手模式 as Android's (KeyboardStyles, FloatingController, InputView's side buttons): board's
-// keyboard_style over the settings, each shape its own; floating, the panel FLG_FLOATING at the size floating::size
-// gives, where its strip drags it; one-handed, the scene puts the keys at a side (its env's oneHanded).
+// 分体, 悬浮键盘 and 单手模式 as Android's (KeyboardStyles, FloatingController, InputView's side buttons and WideSidePlacing):
+// board's keyboard_style over the settings, each shape its own; floating, the panel FLG_FLOATING at the size
+// floating::size gives, where its strip drags it; one-handed, the keys at a side; split, the letters in halves (the
+// scene's) and the other keys docked at a side, a large screen's side area beside them (split_keyboard's places).
 import { inputMethodEngine } from '@kit.IMEKit';
 import { curves, display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { DragStep, FloatingDragDoor, FloatingResize, FloatSize, FloatSpot, floatingGrowsDown, floatingKeptSpot, floatingPlace,
-  floatingShrink, floatingSize, floatingSpot, floatingUnderFinger, HandPlace, keyboardStyleShown, keyboardStyleToggled, oneHandedPlace, SceneTheme, StoredStyle, WindowLook } from 'libyoumo_ohos.so';
-import { ONE_HANDED_SIDE, spotKeys, styleKey, underKey, widthKey } from '../common/StyleSettings';
+  floatingShrink, floatingSize, floatingSpot, floatingUnderFinger, HandPlace, keyboardStyleShown, keyboardStyleToggled, oneHandedPlace, SceneTheme,
+  screenLandscape, SplitPlace, splitPlace, StoredStyle, WindowLook } from 'libyoumo_ohos.so';
+import { ONE_HANDED_SIDE, SPLIT_DOCK, spotKeys, styleKey, underKey, widthKey } from '../common/StyleSettings';
 import { KeyFeedback } from './KeyFeedback';
 import { PANEL_ROOM } from './PanelRoom';
 import { TouchGuide } from './Speech';
@@ -16,6 +18,7 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 export const FLOATING = 'FLOATING';
 export const ONE_HANDED = 'ONE_HANDED';
+export const SPLIT = 'SPLIT';
 // FloatingHandle.HEIGHT_DP and DOCK_WIDTH_DP
 export const STRIP_DP = 24;
 export const STRIP_BUTTON_DP = 56;
@@ -40,8 +43,14 @@ export class KeyboardStyle {
   @Trace floating: boolean = false;
   // where the scene puts the keys, as its env names it: full, left or right
   @Trace dock: string = 'full';
+  // 分体: the letters split in halves, the other keys docked at a side (split)
+  @Trace splits: boolean = false;
+  // the docked keys' place and a large screen's side area, in vp; undefined where the keys take the whole width
+  @Trace split: SplitPlace | undefined = undefined;
   // the keyboard's whole width in vp, which one-handed narrows
   @Trace wide: number = 0;
+  // folds, unfolds and turns told: the page lets go of what a finger held
+  @Trace resizes: number = 0;
   // moving it to a side or back: the hand's shift across, or its scale about a pivot, px
   @Trace handShift: number = 0;
   @Trace handScale: number = 1;
@@ -104,9 +113,16 @@ export class KeyboardStyle {
     return display.getDefaultDisplaySync();
   }
 
-  private landscape(): boolean {
+  // the screen in vp
+  private screenVp(): number[] {
     const s = this.screen();
-    return s.width > s.height;
+    return [Math.floor(s.width / s.densityPixels + 1e-6), Math.floor(s.height / s.densityPixels + 1e-6)];
+  }
+
+  // as Android's KeyboardArea.landscape: turned, or an unfolded foldable upright as wide
+  private landscape(): boolean {
+    const vp = this.screenVp();
+    return screenLandscape(vp[0], vp[1]);
   }
 
   private stored(landscape: boolean): StoredStyle {
@@ -114,10 +130,11 @@ export class KeyboardStyle {
     return { style: s.text(styleKey(landscape)), under: s.text(underKey(landscape)) };
   }
 
-  /** NORMAL, FLOATING or ONE_HANDED for the screen's shape now. */
+  /** NORMAL, SPLIT, FLOATING or ONE_HANDED for the screen's shape now. */
   shown(): string {
-    const s = this.stored(this.landscape());
-    return keyboardStyleShown(s.style, s.under);
+    const landscape = this.landscape();
+    const s = this.stored(landscape);
+    return keyboardStyleShown(s.style, s.under, landscape, this.screenVp()[0]);
   }
 
   /** The toolbar's or ⋯'s 悬浮键盘 ([to] FLOATING) or 单手模式 (ONE_HANDED). */
@@ -138,10 +155,43 @@ export class KeyboardStyle {
   private toggleNow(to: string): void {
     const landscape = this.landscape();
     const was = this.stored(landscape);
-    const now = keyboardStyleToggled(was.style, was.under, to);
+    const now = keyboardStyleToggled(was.style, was.under, landscape, this.screenVp()[0], to);
     Typing.putStyle(styleKey(landscape), now.style);
     Typing.putStyle(underKey(landscape), now.under);
     this.settleNow();
+  }
+
+  /**
+   * Split: where the keys go for [window] shown (KeyboardActs.splitWindow; [lettersLast] the letters under the expanded
+   * candidates, [narrow] a narrow keyboard of keys), as Android's InputView.placement and WideSidePlacing; none else.
+   */
+  placeSplit(window: string, lettersLast: boolean, narrow: boolean): void {
+    const vp = this.screenVp();
+    const p = !this.splits || this.floating || this.wide <= 0 ? undefined :
+      splitPlace(Typing.styleSettings().dock(), Typing.styleSettings().wideSide, window, lettersLast, narrow,
+        Math.floor(this.wide + 1e-6), vp[0], vp[1]) ?? undefined;
+    const was = this.split;
+    if (p === undefined ? was !== undefined : was === undefined || JSON.stringify(p) !== JSON.stringify(was)) {
+      this.split = p;
+    }
+  }
+
+  /** The room left and right of the docked keys, px. */
+  splitLeft(): number {
+    return this.split === undefined ? 0 : vp2px(this.split.boardX);
+  }
+
+  splitRight(): number {
+    const p = this.split;
+    return p === undefined ? 0 : vp2px(this.wide - p.boardX - p.boardWidth);
+  }
+
+  /** The swap button between the docked keys and their side: the keys and the side area change sides. */
+  moveDock(): void {
+    const p = this.split;
+    if (p !== undefined) {
+      Typing.putStyle(SPLIT_DOCK, p.boardX === 0 ? 'Right' : 'Left');
+    }
   }
 
   /** ← or →: the one-handed keys to the other side. */
@@ -188,6 +238,7 @@ export class KeyboardStyle {
     const shown = this.shown();
     const floating = shown === FLOATING;
     this.dock = shown !== ONE_HANDED ? 'full' : Typing.styleSettings().side() === 'Left' ? 'left' : 'right';
+    this.splits = shown === SPLIT;
     const handFrom = this.handFrom;
     this.handFrom = [];
     if (handFrom.length > 0 && !floating) {

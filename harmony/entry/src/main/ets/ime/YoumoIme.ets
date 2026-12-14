@@ -19,8 +19,14 @@ const TAG = 'youmo';
 export default class YoumoIme extends InputMethodExtensionAbility {
   private panel: inputMethodEngine.Panel | undefined = undefined;
   private environment: number = -1;
-  // a turn, a fold or a tablet's window changes the screen's width under the panel
-  private readonly displayChanged = (): void => HARDWARE.fixed() ? STYLE.settleNow() : undefined;
+  // a turn, a fold or a tablet's window changes the screen's width under the panel: the fingers let go, the code stays
+  private readonly displayChanged = (): void => {
+    Typing.resized();
+    STYLE.resizes++;
+    if (HARDWARE.fixed()) {
+      STYLE.settleNow();
+    }
+  };
   // listened to on a foldable: a fold or unfold is told by these too, and the keyboard is laid out again for either
   private folds: boolean = false;
 

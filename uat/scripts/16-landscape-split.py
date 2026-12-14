@@ -66,6 +66,7 @@ case("LS-64", needs="jvm:FoldableUatTest.columnsCentreTheNineKeys")(lambda d: No
 case("LS-65", needs="jvm:FoldableUatTest.noneAndFullLeaveNoSideArea")(lambda d: None)
 case("LS-66", needs="jvm:FoldableUatTest.noneAndFullLeaveNoSideArea")(lambda d: None)
 case("LS-67", needs="jvm:FoldableUatTest.oneHandedOrFloatingHasNoSideArea")(lambda d: None)
+case("LS-68", platforms="harmony", needs="harmonyunit:KeyboardActs 的 splitLettersInHalvesOthersDock")(lambda d: None)
 case("LS-69", needs="manual:自定义九键布局展开后的侧区和数字键盘页改的长按")(lambda d: None)
 case("LS-70", needs="manual:带 layouts/wide-pad.xml 的主题包")(lambda d: None)
 case("LS-71", needs="manual:备份往返")(lambda d: None)
@@ -158,3 +159,10 @@ def ls59(d):
         check(win[0] <= 0 if r == 1 else win[1] >= w, f"转 {r * 90}° 键盘窗口在 {win[0]}–{win[1]}：挖孔那一边露出了应用")
         check(sum(abs(a - b) for a, b in zip(strip, app)) > 8, f"转 {r * 90}° 挖孔那一条 {strip} 和上面的应用 {app} 一个颜色")
     return "；".join(seen)
+
+
+case("LS-73", platforms="harmony",
+     needs="harmonyunit:TypingHarness 的 foldKeepsTheCodeForTheSameField、foldThenAnotherFieldDropsTheCode")(lambda d: None)
+case("LS-74", platforms="harmony", needs="harmonyunit:KeyboardActs 的 foldLetsGoOfTheFinger")(lambda d: None)
+case("LS-75", platforms="harmony", needs="harmonyunit:KeyboardActs 的 densityChangeMakesTheTouchesAnew")(lambda d: None)
+case("LS-76", platforms="harmony", needs="manual:鸿蒙 Mate X7 模拟器展开后的数字侧区、两侧符号栏、换边箭头")(lambda d: None)

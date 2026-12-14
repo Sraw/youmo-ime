@@ -3,6 +3,7 @@ import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_KEYS, PAGE_WIDTH } from './PageKeys';
+import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 
 function boxes(h: KeyboardHarness): string[] {
   return h.scene().keys.map((k: KeyNode) => {
@@ -71,6 +72,62 @@ export default function keyboardActsTest() {
       expect(h.view.builds).assertEqual(builds + 1);
       expect(h.acts.px(10)).assertEqual(Math.floor(10 * PAGE_DENSITY * 2));
       expect(now.right - now.left < was).assertTrue();
+    }));
+    // the touches' slop and hold are px of the density they were made at: a fold's new one makes them anew
+    // @Uat("LS-75")
+    it('densityChangeMakesTheTouchesAnew', 0, async () => harnessCase('KeyboardActs/densityChangeMakesTheTouchesAnew', () => {
+      const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      const was = h.acts.fingers;
+      h.resize(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      const same = h.acts.fingers === was;
+      h.resize(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY * 2);
+      const made = h.acts.fingers !== was;
+      h.tap('w');
+      h.close();
+      expect(same).assertTrue();
+      expect(made).assertTrue();
+    }));
+    // a fold under a finger: it lets go as the system's cancel, so the key it was on types nothing
+    // @Uat("LS-74")
+    it('foldLetsGoOfTheFinger', 0, async () => harnessCase('KeyboardActs/foldLetsGoOfTheFinger', () => {
+      const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      const b = h.key('q').hit.bounds;
+      const fingers = h.acts.fingers!;
+      const heard = h.view.acts.length;
+      h.acts.beforeDown(0);
+      fingers.down({ id: 1, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }, h.clock.now(), [1]);
+      h.clock.advance(40);
+      h.acts.resized();
+      fingers.up({ id: 1, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }, h.clock.now());
+      const after = h.view.acts.slice(heard);
+      h.close();
+      expect(after.includes('click q')).assertFalse();
+    }));
+    // 分体 as Android's: the letters split in halves by the scene, another board whole for the page to dock
+    // @Uat("LS-68")
+    it('splitLettersInHalvesOthersDock', 0, async () => harnessCase('KeyboardActs/splitLettersInHalvesOthersDock', () => {
+      const h = KeyboardHarness.open(PAGE_WIDTH * 2, PAGE_HEIGHT, PAGE_DENSITY);
+      const whole = h.key('y').hit.bounds.left - h.key('t').hit.bounds.right;
+      STYLE.splits = true;
+      try {
+        h.acts.rebuild();
+        const gap = h.key('y').hit.bounds.left - h.key('t').hit.bounds.right;
+        const letters = `${h.acts.splitWindow(false, false, false)} ${h.acts.narrowShown('Letters')}`;
+        h.acts.board = 'Nine';
+        h.acts.rebuild();
+        const nine = `${h.acts.splitWindow(false, false, false)} ${h.acts.narrowShown('OtherLayout')}`;
+        h.acts.board = 'Number';
+        const number = `${h.acts.splitWindow(false, false, false)} ${h.acts.narrowShown('OtherLayout')}`;
+        const panels = `${h.acts.splitWindow(true, false, false)} ${h.acts.splitWindow(false, true, false)} ${h.acts.splitWindow(false, false, true)}`;
+        h.close();
+        expect(gap > whole + 100).assertTrue();
+        expect(letters).assertEqual('Letters false');
+        expect(nine).assertEqual('OtherLayout true');
+        expect(number).assertEqual('OtherLayout false');
+        expect(panels).assertEqual('ExpandedCandidates Clipboard Other');
+      } finally {
+        STYLE.splits = false;
+      }
     }));
   });
 }
