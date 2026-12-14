@@ -3035,18 +3035,19 @@ export class VoicePreviewWatch {
   begin(field: string): void;
   /** The keyboard wrote: its preview len long from at (0: none), the cursor then at cursor. */
   wrote(at: number, len: number, cursor: number): void;
-  /** Where a preview shown now starts: where the keyboard's last text left the cursor, else read. */
+  /** Where a preview shown now starts: where the keyboard's last text left the cursor, no selection told since and read
+   *  still the late read taken then; else read. Once. */
   startsAt(read: number): number;
-  /** The preview that was at at (-1: none) replaced by len units typed in its place. */
-  typed(at: number, len: number): void;
-  /** [begin, end] to select after a tap away took the preview off; empty for none. */
-  putBack(): number[];
-  /** [begin, end] to select again, ArkUI having moved the cursor back after a put; empty for none. */
-  bounced(begin: number, end: number): number[];
+  /** The preview that was at at (-1: none, or not all of it went in) replaced by len units typed, the cursor read read after. */
+  typed(at: number, len: number, read: number): void;
+  /** [begin, end] to select after a tap away took the preview off, now in ms; empty for none. */
+  putBack(now: number): number[];
+  /** Before moved: [begin, end] to select again (ArkUI moved the cursor back after a put), [0] no news, empty for moved. */
+  bounced(begin: number, end: number, now: number): number[];
   /** away, gone, or empty for nothing. */
   moved(begin: number, end: number, empty: boolean): string;
-  /** [the talk's field, its preview still in it]. */
-  restarted(field: string): boolean[];
+  /** [the talk's field, its preview still in it]; started: the field started again, not its attributes changed. */
+  restarted(field: string, started: boolean): boolean[];
   owns(field: string): boolean;
 }
 

@@ -1788,16 +1788,18 @@ export class Typing {
       Typing.voicePreviewAt = -1;
     }
     if (talk !== undefined) {
-      const said = Typing.voiceWatch?.restarted(Typing.fieldIdentity()) ?? [false, false];
+      const said = Typing.voiceWatch?.restarted(Typing.fieldIdentity(), started) ?? [false, false];
       talk.restarted(said[0], said[1] && Typing.voicePreviewed);
     }
   }
 
   // the selection's news of the preview, decided by Rust's PreviewWatch: the field read for whether it is empty
   private static voiceMoved(client: Field, begin: number, end: number, talk: VoiceHooks): void {
-    const again = Typing.voiceWatch?.bounced(begin, end) ?? [];
+    const again = Typing.voiceWatch?.bounced(begin, end, Clock.now()) ?? [];
     if (again.length === 2) {
       Typing.edit(() => client.selectByRangeSync({ start: again[0], end: again[1] }));
+    }
+    if (again.length > 0) {
       return;
     }
     let empty = false;
@@ -1807,7 +1809,7 @@ export class Typing {
     const taken = Typing.voiceWatch?.moved(begin, end, empty) ?? '';
     if (taken.length > 0) {
       Typing.voicePreview(client, '');
-      const to = Typing.voiceWatch?.putBack() ?? [];
+      const to = Typing.voiceWatch?.putBack(Clock.now()) ?? [];
       if (to.length === 2) {
         Typing.edit(() => client.selectByRangeSync({ start: to[0], end: to[1] }));
       }
@@ -1825,8 +1827,7 @@ export class Typing {
       const at = Typing.voicePreviewed ? Typing.voicePreviewAt : -1;
       // the preview's text would otherwise stay in the field beside what is typed in its place
       Typing.voicePreview(client, '');
-      Typing.text(typed);
-      Typing.voiceWatch?.typed(at, typed.length);
+      Typing.voiceTyped(client, Typing.text(typed) === 'all' ? at : -1, typed.length);
       Typing.voiceWrote(client);
     }
     Typing.voicePreview(client, composing);
@@ -1841,10 +1842,14 @@ export class Typing {
     const at = Typing.voicePreviewed ? Typing.voicePreviewAt : -1;
     Typing.voicePreview(client, '');
     if (text.length > 0 && Typing.voiceOwns()) {
-      Typing.text(text);
-      Typing.voiceWatch?.typed(at, text.length);
+      Typing.voiceTyped(client, Typing.text(text) === 'all' ? at : -1, text.length);
       Typing.voiceWrote(client);
     }
+  }
+
+  // a talk's text typed in the place of the preview that was at [at] (-1: none, or the field did not take it all)
+  private static voiceTyped(client: Field, at: number, len: number): void {
+    Typing.edit(() => Typing.voiceWatch?.typed(at, len, client.getTextIndexAtCursorSync()));
   }
 
   // the cursor the keyboard's own write left, whose selection change comes back later

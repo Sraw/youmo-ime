@@ -424,20 +424,25 @@ impl VoicePreviewWatch {
     }
 
     #[napi(catch_unwind)]
-    pub fn typed(&mut self, at: i32, len: i32) {
-        self.inner.typed(at, len);
+    pub fn typed(&mut self, at: i32, len: i32, read: i32) {
+        self.inner.typed(at, len, read);
     }
 
-    /// [begin, end] to select after a tap away took the preview off; empty for none.
+    /// [begin, end] to select after a tap away took the preview off, [now] in ms; empty for none.
     #[napi(catch_unwind)]
-    pub fn put_back(&mut self) -> Vec<i32> {
-        self.inner.put_back().map_or_else(Vec::new, |(b, e)| vec![b, e])
+    pub fn put_back(&mut self, now: i64) -> Vec<i32> {
+        self.inner.put_back(now).map_or_else(Vec::new, |(b, e)| vec![b, e])
     }
 
-    /// [begin, end] to select again: ArkUI moved the cursor back after a put; empty for none.
+    /// Before [moved]: [begin, end] to select again (ArkUI moved the cursor back after a put), [0] for no news
+    /// (the preview shown since stays), empty for [moved] to say.
     #[napi(catch_unwind)]
-    pub fn bounced(&mut self, begin: i32, end: i32) -> Vec<i32> {
-        self.inner.bounced(begin, end).map_or_else(Vec::new, |(b, e)| vec![b, e])
+    pub fn bounced(&mut self, begin: i32, end: i32, now: i64) -> Vec<i32> {
+        match self.inner.bounced(begin, end, now) {
+            voice::Bounce::Put(b, e) => vec![b, e],
+            voice::Bounce::Kept => vec![0],
+            voice::Bounce::None => Vec::new(),
+        }
     }
 
     /// away, gone, or empty for nothing.
@@ -451,10 +456,10 @@ impl VoicePreviewWatch {
         }
     }
 
-    /// [same field, the preview still in it].
+    /// [same field, the preview still in it]; [started]: the field started again, not its attributes changed.
     #[napi(catch_unwind)]
-    pub fn restarted(&mut self, field: String) -> Vec<bool> {
-        let (same, owns) = self.inner.restarted(&field);
+    pub fn restarted(&mut self, field: String, started: bool) -> Vec<bool> {
+        let (same, owns) = self.inner.restarted(&field, started);
         vec![same, owns]
     }
 
