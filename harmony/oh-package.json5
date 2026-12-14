@@ -3,6 +3,6 @@
   "description": "幽默输入法 for HarmonyOS",
   "dependencies": {},
   "devDependencies": {
-    "@ohos/hypium": "1.0.24"
+    "@ohos/hypium": "1.0.30"
   }
 }
