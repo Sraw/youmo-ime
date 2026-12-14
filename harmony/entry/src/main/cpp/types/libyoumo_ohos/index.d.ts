@@ -3037,6 +3037,14 @@ export class VoicePreviewWatch {
   begin(field: string): void;
   /** The keyboard wrote: its preview len long from at (0: none), the cursor then at cursor. */
   wrote(at: number, len: number, cursor: number): void;
+  /** Where a preview shown now starts: where the keyboard's last text left the cursor, else read. */
+  startsAt(read: number): number;
+  /** The preview that was at at (-1: none) replaced by len units typed in its place. */
+  typed(at: number, len: number): void;
+  /** [begin, end] to select after a tap away took the preview off; empty for none. */
+  putBack(): number[];
+  /** [begin, end] to select again, ArkUI having moved the cursor back after a put; empty for none. */
+  bounced(begin: number, end: number): number[];
   /** away, gone, or empty for nothing. */
   moved(begin: number, end: number, empty: boolean): string;
   /** [the talk's field, its preview still in it]. */

@@ -417,6 +417,29 @@ impl VoicePreviewWatch {
         self.inner.wrote(at, len, cursor);
     }
 
+    /// [voice::PreviewWatch::starts_at].
+    #[napi(catch_unwind)]
+    pub fn starts_at(&mut self, read: i32) -> i32 {
+        self.inner.starts_at(read)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn typed(&mut self, at: i32, len: i32) {
+        self.inner.typed(at, len);
+    }
+
+    /// [begin, end] to select after a tap away took the preview off; empty for none.
+    #[napi(catch_unwind)]
+    pub fn put_back(&mut self) -> Vec<i32> {
+        self.inner.put_back().map_or_else(Vec::new, |(b, e)| vec![b, e])
+    }
+
+    /// [begin, end] to select again: ArkUI moved the cursor back after a put; empty for none.
+    #[napi(catch_unwind)]
+    pub fn bounced(&mut self, begin: i32, end: i32) -> Vec<i32> {
+        self.inner.bounced(begin, end).map_or_else(Vec::new, |(b, e)| vec![b, e])
+    }
+
     /// away, gone, or empty for nothing.
     #[napi(catch_unwind)]
     pub fn moved(&mut self, begin: i32, end: i32, empty: bool) -> String {
@@ -430,7 +453,7 @@ impl VoicePreviewWatch {
 
     /// [same field, the preview still in it].
     #[napi(catch_unwind)]
-    pub fn restarted(&self, field: String) -> Vec<bool> {
+    pub fn restarted(&mut self, field: String) -> Vec<bool> {
         let (same, owns) = self.inner.restarted(&field);
         vec![same, owns]
     }
