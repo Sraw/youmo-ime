@@ -354,6 +354,18 @@ class RustEnginesTest {
         assertEquals(3, asked)
     }
 
+    // the clipboard's search keeps its matcher by the map's identity (ClipboardWindow.matcherOf)
+    @Test
+    fun theCharReadingsCrossOnceAnEngineOneMapEachAsk() {
+        var asked = 0
+        val fake = Fake(mutableMapOf("charSyllables" to { _ -> asked++; listOf(RsCharSyllables('你'.code.toUInt(), listOf(1))) }))
+        val engines = RustEngines(parts(), fake.open)
+        val first = engines.charSyllables()
+        assertSame(first, engines.charSyllables())
+        assertEquals(listOf(1), first['你'.code]?.toList())
+        assertEquals(1, asked)
+    }
+
     @Test
     fun aTalksHomophonesCrossOnceForAllItsPicksTillOthersCome() {
         var sets = 0
