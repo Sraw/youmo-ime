@@ -330,7 +330,8 @@ export class KeyboardHarness {
 
   /**
    * A finger put down at the key's centre and left there, among [lift]'s others still down. KeyboardPage.touched's
-   * KEY_EFFECTS.touchedAt is left out, here and in tap: it moves only the effects drawn.
+   * KEY_EFFECTS.touchedAt is left out, here and in tap: it moves only the effects drawn. Settled, as the device runs
+   * the monitors before the next touch.
    */
   press(id: string): number {
     const b = this.key(id).hit.bounds;
@@ -339,6 +340,7 @@ export class KeyboardHarness {
     this.acts.beforeDown(0);
     present(this.acts.fingers, 'fingers').down({ id: f, x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }, Clock.now(),
       this.downs.slice());
+    this.settle();
     return f;
   }
 

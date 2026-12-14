@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { keyClockAt, KeyTouches, TouchAct, TouchKey, TouchLive } from 'libyoumo_ohos.so';
 import { Clock, KeyClock, KeyFingers, TouchDoors } from '../../../main/ets/ime/Touches';
-import { harnessCase, present } from './Strict';
+import { afterCase, harnessCase, present } from './Strict';
 import { VirtualClock } from './VirtualClock';
 import { KeyboardHarness } from './KeyboardHarness';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
@@ -36,6 +36,8 @@ class Board {
 
   constructor(pads: Pad[], long: boolean) {
     this.clock.install();
+    // a case that throws before its close must not leave its clock to the next one's
+    afterCase(() => this.clock.uninstall());
     this.pads = pads;
     const doors: TouchDoors<Pad> = {
       live: (): TouchLive => ({
@@ -50,6 +52,7 @@ class Board {
     };
     this.fingers = new KeyFingers<Pad>(new KeyTouches(2), Clock.current, doors);
     this.fingers.keys(pads, pads.map((p: Pad) => keyOf(p, long)));
+    afterCase(() => this.fingers.cancel());
   }
 
   // the key's centre, as a finger lands; the key it lands on must be the one asked for
