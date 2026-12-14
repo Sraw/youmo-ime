@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 //! A window's change of size (folded, unfolded, turned, a tablet's split view): one rule for every platform's callback.
-use youmo_scene::rules::screen_shape::{Caps, ScreenClass, screen_class};
 
 /// What a size change does to each piece of the keyboard's state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,11 +52,6 @@ impl Part {
     }
 }
 
-/// The new size's class; the touches are let go by the caller ([crate::key_touches::Touches::resized]).
-pub fn resized(width_dp: i32, height_dp: i32, caps: Caps) -> ScreenClass {
-    screen_class(width_dp, height_dp, caps)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,12 +74,5 @@ mod tests {
             assert_eq!(f, p.fate(), "{p:?}");
         }
         assert_eq!(11, Part::ALL.len());
-    }
-
-    #[test]
-    fn folding_and_unfolding_reclass_the_screen() {
-        assert_eq!(ScreenClass::Large, resized(673, 841, Caps::ALL));
-        assert_eq!(ScreenClass::Phone, resized(337, 841, Caps::ALL));
-        assert_eq!(ScreenClass::Phone, resized(834, 1194, Caps::NONE));
     }
 }

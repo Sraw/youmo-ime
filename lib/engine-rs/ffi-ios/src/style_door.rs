@@ -91,23 +91,20 @@ mod tests {
         assert!(!one_handed("FLOATING".into(), "NORMAL".into()));
     }
 
-    /// iPad sizes in pt, upright and turned (mini, 11-inch, 13-inch): iOS passes no capability, so the scene there is
-    /// a phone's, without a side area or a split, as before large screens had them.
+    /// iPad sizes in pt, turned (mini, 11-inch, 13-inch): the rows' height still turns on the short side alone at
+    /// 600 pt, and iOS offers no side area, so large screens' new rules leave an iPad as it was.
     #[test]
     fn test_ipad_unchanged() {
-        use youmo_scene::rules::screen_shape::{Caps, ScreenClass, screen_class};
-        use youmo_scene::rules::split_keyboard::WideSide;
-        for (w, h) in [(744, 1133), (834, 1194), (1032, 1376)] {
-            for (w, h) in [(w, h), (h, w)] {
-                let class = screen_class(w, h, Caps::NONE);
-                assert_ne!(ScreenClass::Large, class, "{w}x{h}");
-                let hand = split_keyboard::placement(Dock::Right, Dock::Right, false, true, w);
-                for side in [WideSide::Pad, WideSide::Columns] {
-                    let wide = split_keyboard::wide(class == ScreenClass::Large, side, hand, true, w);
-                    assert_eq!(None, wide, "{w}x{h} {side:?}");
-                }
-            }
+        use crate::sizes_door::{SizeSettings, keyboard_room};
+        let keys = |w: f64, h: f64| {
+            keyboard_room(None, w, h, 0.0, SizeSettings::default(), 16, String::new(), String::new()).keys
+        };
+        assert!(keys(1000.0, 600.0) > keys(1000.0, 599.0), "turned, 600 pt high: an iPad's taller rows");
+        for (w, h) in [(744.0, 1133.0), (834.0, 1194.0), (1032.0, 1376.0)] {
+            assert!(keys(h, w) > keys(h, 599.0), "{h}x{w}: a large screen's rows");
         }
+        let mut ios = youmo_settings::schema::schema().into_iter().filter(|d| d.platforms.contains(&"ios"));
+        assert!(ios.all(|d| d.key != "wide_side"), "no side area on iOS");
         assert!(!one_handed("SPLIT".into(), "NORMAL".into()), "an Android backup's split: the normal keyboard");
     }
 

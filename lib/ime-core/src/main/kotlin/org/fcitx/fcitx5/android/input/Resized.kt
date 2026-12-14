@@ -37,7 +37,7 @@ object Resized {
 
     /**
      * A configuration [diff] that only resized the window: some of [size] changed and nothing else but [ignored].
-     * Anything more (the density, the locale, the font scale) is the system's full restart.
+     * Anything more (the locale, the font scale) is the system's full restart.
      */
     fun only(diff: Int, size: Int, ignored: Int): Boolean = diff and size != 0 && diff and (size or ignored).inv() == 0
 

@@ -33,7 +33,7 @@ internal class WideSidePlacing(
 
     private val onChange = ManagedPreference.OnChangeListener<WideSide> { _, _ -> relayout() }
 
-    // made at the first layout, the view already attached
+    // made at the first size update, which can come before the view is attached
     init {
         if (parent.isAttachedToWindow) ThemeManager.prefs.wideSide.registerOnChangeListener(onChange)
         parent.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {

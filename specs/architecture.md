@@ -72,7 +72,7 @@ draw a side area (`caps`): Android and HarmonyOS pass both, iOS none, so an iPad
 never by fold state (a window's size is known everywhere, a fold's is not). The rows' large heights go by the short side
 alone (`large_short_side`), caps or not. On a large screen a split docked to a side puts the `wide_side` area beside a
 narrow keyboard (`SplitKeyboard.wide`: the `wide-pad` or `wide-columns` board, ordinary keys); Android places it in
-`InputView` (`placeWide`, `placeSide`, a `WideSideKeyboard`), HarmonyOS gets the same answers through ffi-ohos
+`InputView` through `WideSidePlacing` (`decide`, `place`; a `WideSideKeyboard`), HarmonyOS gets the same answers through ffi-ohos
 (`screen_class`, `wide_side_place`, the touches' `resized`). What a size change keeps and ends is `board::resized`.
 
 ## Processes and threads

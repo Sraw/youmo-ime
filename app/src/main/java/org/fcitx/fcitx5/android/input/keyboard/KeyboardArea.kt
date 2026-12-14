@@ -74,7 +74,9 @@ object KeyboardArea {
     ) {
         fun dp(value: Double): Int = (value.toFloat() * density).toInt()
 
-        val large: Boolean get() = shortSideDp >= ScreenShape.LARGE_SHORT_SIDE_DP
+        // Android has every cap: large by the short side alone, through the rule the other platforms call
+        val large: Boolean
+            get() = ScreenShape.screenClass(shortSideDp, shortSideDp, ScreenShape.Caps.ALL) == ScreenShape.ScreenClass.LARGE
     }
 
     fun screen(ctx: Context): Screen {

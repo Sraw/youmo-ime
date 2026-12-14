@@ -208,15 +208,15 @@
 ### LS-61 [P0] 打拼音打到一半折叠、展开，编码还在
 - **前提**：同 LS-60。
 - **操作**：九键打 nihao 不选；折叠；再展开；选「你好」。
-- **预期**：编码和候选都还在，「你好」上屏。应用自己处理尺寸变化（不重建页面）和重建页面、同一个框重新开始的两种都一样；重建后换了别的框，编码清掉。编码行选 **输入框里** 时照旧（编码在框里，重建的页面留不住它）。
-- **JVM**：`FoldableUatTest.halfTypedPinyinStaysThroughAFoldAndAnUnfold`、`FoldableUatTest.anAppRemadeForTheFoldKeepsTheCodeForItsSameField`。
-- **设备**：手动，`wm size` 换外屏、内屏尺寸（测试台的普通文本框会重建页面，`VideoActivity` 的弹幕框不重建）。
+- **预期**：编码和候选都还在，「你好」上屏。应用自己处理尺寸变化（不重建页面）和重建页面、同一个框重新开始的两种都一样；重建后换了别的框（网页里同一页的另一个框也算），编码清掉。内外屏密度不同时也一样。编码行选 **输入框里** 时照旧（编码在框里，重建的页面留不住它）。
+- **JVM**：`FoldableUatTest.halfTypedPinyinStaysThroughAFoldAndAnUnfold`、`FoldableUatTest.anAppRemadeForTheFoldKeepsTheCodeForItsSameField`、`FoldableUatTest.aFoldToAScreenOfAnotherDensityKeepsTheCode`；同页另一个框：ime-core `ResizedTest.aFieldOfTheSamePageIsAnotherField`。
+- **设备**：手动，`wm size` 换外屏、内屏尺寸（测试台的普通文本框会重建页面，`VideoActivity` 的弹幕框不重建）；密度不同用 `wm density` 改（手势导航下 IME 自己画的导航条要到下一次弹出键盘才按新密度算高，差几 dp，看得过去）。
 
 ### LS-62 [P0] 按住一个键时折叠：不上屏、不删字
 - **前提**：同 LS-60。
 - **操作**：按住九键的 ABC 不放，折叠（换成外屏尺寸），再抬手。
-- **预期**：什么也没上屏、没删字，抬手后无动作（键盘重建时按着的键被取消）。
-- **JVM**：`FoldableUatTest.aKeyHeldThroughAFoldTypesNothing`。
+- **预期**：什么也没上屏、没删字，抬手后无动作（键盘重建时按着的键被取消）。长按弹出、emoji 肤色开着时折叠也一样：弹出没了、什么也没上屏；候选长按菜单、展开候选开着时折叠：关掉，编码还在。
+- **JVM**：`FoldableUatTest.aKeyHeldThroughAFoldTypesNothing`、`aLongPressPopupUpThroughAFoldIsCancelled`、`anEmojiTonePickerUpThroughAFoldIsCancelled`、`theCandidateMenuUpThroughAFoldCloses`、`expandedCandidatesThroughAFoldClose`。
 - **设备**：手动，`input motionevent DOWN` 后 `wm size`，再 `UP`。
 
 ### LS-63 [P1] 换边按钮：九键和侧区一起换边
@@ -246,6 +246,8 @@
 - **预期**：没有侧区，单手、悬浮照旧。
 - **JVM**：`FoldableUatTest.oneHandedOrFloatingHasNoSideArea`。
 
+（LS-68 是鸿蒙的一条：全键盘展开分体、恢复带 SPLIT 的安卓备份后真的分体；鸿蒙的分体做完时补上，见 dev/design/073-foldable.md。）
+
 ### LS-69 [P1] 自定义九键布局也有侧区；侧区的数字键跟数字键盘一起改
 - **前提**：同 LS-60，用一个基于九键的自定义布局。
 - **操作**：在 **按键字符和快捷键** 的数字键盘页给 7 设长按；长按侧区的 7。
@@ -259,7 +261,7 @@
 
 ### LS-71 [P1] 备份往返带上「宽屏时窄键盘旁边」
 - **前提**：设成两侧符号栏，导出备份；改回数字侧区；导入。
-- **预期**：恢复成两侧符号栏；没有这一项的旧备份恢复后是数字侧区。
+- **预期**：恢复成两侧符号栏；没有这一项的旧备份不改这一项（恢复前是什么还是什么）。
 - **设备**：手动（备份读写按设置表自动带上这一项）。
 
 ### LS-72 [P2] 平板尺寸竖拿、横拿都按大屏；切回手机尺寸按手机排

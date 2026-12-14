@@ -870,6 +870,19 @@ fn what_the_next_touch_turns_out_to_be_tells_a_held_stroke() {
 }
 
 #[test]
+fn a_resize_under_a_held_popup_types_nothing() {
+    let mut b = Board::new(&["a", "b"]);
+    b.down(0, 0.5, &[0]);
+    b.pass(300);
+    let acts = b.touches.resized(&b.live);
+    b.told(acts);
+    assert_eq!(b.took(), "a Long; a PopupUp { cancelled: true }");
+    assert_eq!(b.touches.wake_at(), NEVER);
+    b.up(0, 0.5, 75.0);
+    assert_eq!(b.typed_now(), "");
+}
+
+#[test]
 fn a_cancel_drops_a_held_stroke() {
     let mut b = column();
     b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
