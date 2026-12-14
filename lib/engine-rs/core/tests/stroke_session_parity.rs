@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use youmo_engine::PinyinData;
-use youmo_engine::data::{CharInfo, CodeTable, WordIndex};
+use youmo_engine::data::{CodeTable, WordIndex};
 use youmo_engine::lattice::{ModelScores, TextWords};
 use youmo_engine::stroke::char_score;
 use youmo_engine::stroke::session_dump::{StrokeSessionData, run};
@@ -35,25 +35,21 @@ fn check(dump_name: &str) {
 }
 
 fn running(script: &str) -> String {
-    let (data_buf, table_buf, info_buf) =
-        (read("stroke", "pinyin.data"), read("stroke", "stroke.data"), read("stroke", "charinfo.data"));
+    let (data_buf, table_buf) = (read("stroke", "pinyin.data"), read("stroke", "stroke.data"));
     let data = PinyinData::open(&data_buf, true).expect("the fixture opens, checksums and all");
-    let char_info = CharInfo::open(&info_buf, true).expect("charinfo.data opens");
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let table = CodeTable::open(&table_buf, true).expect("stroke.data opens");
     let strokes = Strokes::new(table, char_score(&data, &index)).expect("a table of strokes");
     let words = StrokeWords::of(&strokes, &data, &index);
     let text_words = TextWords::new(&data.model, &index, ModelScores(&data.model));
-    let (with_mainland, without) = (StrokeIndex::new(&strokes, &char_info), StrokeIndex::new(&strokes, &()));
+    let stroke_index = StrokeIndex::new(&strokes);
     let d = StrokeSessionData {
         data: &data,
         index: &index,
         strokes: &strokes,
         words: std::rc::Rc::new(words),
         text_words: &text_words,
-        with_mainland: std::rc::Rc::new(with_mainland),
-        without: std::rc::Rc::new(without),
-        char_info: Some(&char_info),
+        stroke_index: std::rc::Rc::new(stroke_index),
     };
     let mut actual = String::new();
     run(&d, script, &mut actual);

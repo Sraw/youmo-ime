@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! 笔画: characters and words by their strokes, `engine/stroke` of the Kotlin engine. [`Strokes`] reads
-//! `stroke.data` (characters by their strokes' kinds `h s p n z`); [`StrokeIndex`] finds a pattern's characters
-//! (`*` one stroke of any kind), the mainland's order ahead ([`Mainland`]); [`StrokeWords`] finds words of 2 to 4
+//! `stroke.data` (each character's one order by its strokes' kinds `h s p n z`, the mainland's way); [`StrokeIndex`]
+//! finds a pattern's characters (`*` one stroke of any kind); [`StrokeWords`] finds words of 2 to 4
 //! by a pattern a character each (分词); [`StrokeFinder`] ranks them as the 笔画 session lists them;
 //! [`StrokeFilter`] keeps another input method's candidates by strokes drawn (笔画筛选) and [`lookup_found`] is
 //! pinyin's lookup by strokes (笔画查字). Text is UTF-16, as the Kotlin engine's `Char`s.
@@ -86,26 +86,6 @@ impl StrokeKeys {
 
     pub fn is_screen_key(c: u16) -> bool {
         Self::CHARS.contains(&c)
-    }
-}
-
-/// Whether a character's mainland stroke order fits, where it is known: the `mainland` functions the Kotlin
-/// engine hands `StrokeIndex` and `StrokeFilter` (`CharInfo.orderMatches` and `orderStartsWith`). `()`: none known.
-pub trait Mainland {
-    /// Whether the order starts with [pattern] (`*` any stroke; [whole]: is just [pattern]); None if unknown.
-    fn order_matches(&self, code_point: i32, pattern: &[u16], whole: bool) -> Option<bool>;
-
-    /// Whether the order starts with [keys]; None if unknown.
-    fn order_starts_with(&self, code_point: i32, keys: &[u16]) -> Option<bool>;
-}
-
-impl Mainland for () {
-    fn order_matches(&self, _: i32, _: &[u16], _: bool) -> Option<bool> {
-        None
-    }
-
-    fn order_starts_with(&self, _: i32, _: &[u16]) -> Option<bool> {
-        None
     }
 }
 

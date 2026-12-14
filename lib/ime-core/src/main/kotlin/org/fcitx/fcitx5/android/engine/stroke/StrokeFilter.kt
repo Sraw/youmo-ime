@@ -16,8 +16,8 @@ import org.fcitx.fcitx5.android.engine.session.Snapshot
 
 /**
  * 笔画筛选, as 触宝 has it: while [session] shows something typed, each stroke drawn ([Action.Stroke]) keeps the
- * candidates whose first character starts so (the mainland order where [mainland] knows it, else
- * [Strokes.startsWith]), in [session]'s order. An emoji or mark goes as the candidate before it went; a Latin
+ * candidates whose first character starts so ([Strokes.startsWith]: its one order, as 笔画 types it), in
+ * [session]'s order. An emoji or mark goes as the candidate before it went; a Latin
  * word goes. The first [lookAhead] candidates are looked through, asked a CHUNK at a time.
  *
  * The first kept stays first and the first [singles] lone characters come right after it: a stroke is rarely drawn
@@ -33,8 +33,6 @@ class StrokeFilter(
     pageSize: Int = StrokeLookup.DEFAULT_PAGE_SIZE,
     private val lookAhead: Int = LOOK_AHEAD,
     private val singles: Int = SINGLES,
-    // null where the mainland order is not known
-    private val mainland: (Int, CharSequence) -> Boolean? = { _, _ -> null },
 ) : Session by session {
 
     private val drawn = StringBuilder()
@@ -247,9 +245,7 @@ class StrokeFilter(
         val first = text.codePointAt(0)
         // an emoji, a mark: it follows the word it is offered after (〇 is no letter to Java, but written as one)
         if (mark(text)) return lastKept
-        // the mainland's order alone where known: rime-stroke's others are mostly Taiwan's (艳, 小 start otherwise)
-        mainland(first, drawn)?.let { return it }
-        return first <= Char.MAX_VALUE.code && table.startsWith(first.toChar(), drawn)
+        return table.startsWith(first, drawn)
     }
 
     private fun mark(text: String): Boolean {

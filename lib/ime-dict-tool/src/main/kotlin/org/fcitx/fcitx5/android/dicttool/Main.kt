@@ -115,8 +115,8 @@ private val COMMANDS = listOf(
         File(options.output!!).writeBytes(bytes)
         out.appendLine("wrote ${options.output}: ${bytes.size} bytes")
     },
-    Command("strokes -o <out> <stroke.dict.yaml>", "compile rime-stroke's characters by their strokes", 1..1) { options, out ->
-        strokes(options.output!!, options.inputs.single(), out)
+    Command("strokes -o <out> <stroke-order.tsv> <stroke-kinds.tsv>", "compile each character's one stroke order: the shapes, then the kinds of the rest", 2..2) { options, out ->
+        strokes(options.output!!, options.inputs[0], options.inputs[1], out)
     },
     Command(
         "emoji -o <out> --test <emoji-test.txt> [--lexicon <emoji.tsv>] [--pinyin <pinyin.data>] <annotations/zh.xml>",
@@ -1082,10 +1082,10 @@ private const val MAINLAND_ORDER = "the mainland's stroke order"
 private val FLOORS = mapOf(PARTS to 0.97, MAINLAND_ORDER to 0.94)
 private const val MISSING_SHOWN = 20
 
-private fun strokes(output: String, input: String, out: Appendable) {
-    val builder = File(input).bufferedReader().use { Strokes.read(it, input) }
+private fun strokes(output: String, orders: String, kinds: String, out: Appendable) {
+    val builder = File(orders).bufferedReader().use { o -> File(kinds).bufferedReader().use { k -> Strokes.readOrders(o, orders, k, kinds) } }
     val writer = builder.build()
-    out.appendLine("strokes: read $input")
+    out.appendLine("strokes: read $orders and $kinds")
     write(output, writer, out)
 }
 

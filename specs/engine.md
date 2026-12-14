@@ -614,8 +614,8 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   traditional character's words its simplified one's, `readFrom`), and `engine/charinfo.data`'s radical, strokes and parts (`CharInfo`), the
   parts' readings by `CandidateReadings`, the stroke order the mainland's (`CharInfo.Entry.order`,
   `lexicon/stroke-order.tsv`'s, each stroke a `StrokeShape`: 行 丿丿丨一一亅, TalkBack reading each shape's name) or,
-  for a character without, the stroke table's (`Strokes`) of Unihan's count, else its first (the table's orders
-  sorted, not rime-stroke's own order; the five kinds only, a 折 `StrokeShape.ZHE`), the strokes counted as the
+  for a character without, the stroke table's one order (`Strokes`, `lexicon/stroke-kinds.tsv`'s: the five kinds
+  only, a 折 `StrokeShape.ZHE`), the strokes counted as the
   order shown is (Unihan's count may be Taiwan's glyph's: 范 9 beside the mainland's 8); what is
   not known is null. Any other candidate with a Han character in it: a compact line of its reading and,
   a tap away, `Char` (one character: `CandidateReadings.lineOf`, háng / xíng…, and its card) or `Word`
@@ -636,11 +636,9 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   stroke drawn on the keyboard comes as `Keyboard.strokeKey` (0xF0110 up, `Keyboard.STROKES`, one
   per `h s p n z`; `KeyRouter` swallows it in any other input method and a temporary mode, so it
   is never typed), `Action.Stroke` to the session. While something is typed it keeps, in the
-  inner session's order, the candidates whose first character starts so: in the mainland's order
-  where `CharInfo.orderKeys` has one (lexicon/stroke-order.tsv, the card's; rime-stroke's other orders
-  are mostly Taiwan's and start otherwise for 473 of those 6940, 艳 丿一一丨: ST-120; compared in place,
-  `CharInfo.orderStartsWith`), else, for the ones it lacks (some, most of them traditional or rare), in any of
-  rime-stroke's (`Strokes.startsWith`, a sorted char → entries index made on first use); an emoji or mark goes
+  inner session's order, the candidates whose first character starts so, by its one order in the stroke table, the
+  one 笔画 types and the card draws (`Strokes.startsWith`, a sorted code point → entries index made on first use; a
+  character the table lacks goes); an emoji or mark goes
   as the one before it, a Latin word goes. The next stroke is that character's next. Then `singles`
   (首页至少几个单字, `EngineSettings.strokeSingles`, 0–5, 2 by default) of the kept characters alone (one
   ideographic code point, an emoji after one going with it) are put right after the kept first, the
@@ -655,8 +653,8 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   of the pinyin, the rest stays typed and the key is swallowed (`Keyboard` keeps a key not read
   handled while something is still composing, so the app never types it before the rest). Nothing kept leaves the bar
   empty and Backspace takes the stroke back. The preedit is the inner one, a space, the strokes
-  (`Strokes.shown`). `ime-eval strokes <pinyin.data> <stroke.data> <set> [--charinfo <charinfo.data>] [--first-char] [--scheme t9]
-  [--tier low|medium|high --models <dir>]` times it (`--charinfo`: drawn and filtered by the mainland's orders, as the app; the first character typed by
+  (`Strokes.shown`). `ime-eval strokes <pinyin.data> <stroke.data> <set> [--first-char] [--scheme t9]
+  [--tier low|medium|high --models <dir>]` times it (the first character typed by
   the sample's exact reading, samples without one left out, an untimed warm-up first): on
   pinyin-chat.tsv's first characters alone (a syllable's homophones, 1941 samples) a stroke's snapshot
   is 0.05 ms p50 / 0.27 ms p95, the look through to 2000 0.31 / 1.54 ms, first right after 0–4 strokes
@@ -1147,11 +1145,17 @@ eight: h s p n z, 通配, 分词, 重输), apart from 笔画筛选's `Keyboard.S
 `StrokeKeys.CHARS` (U+F860–F867) and only this session reads them (`readsCode`). A hardware `h s p n z` types the
 strokes, `*` and `'` while typing.
 
+The strokes (`engine/stroke.data`, a `CodeTable` of `h s p n z` codes) are one order a character, the mainland's
+way, no other: `lexicon/stroke-order.tsv`'s shapes, then `lexicon/stroke-kinds.tsv`'s kinds for every other
+character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (27,863; `ime-dict-tool strokes`). 笔画,
+笔画查字 and 笔画筛选 read only it, the card too where the tsv has no shapes, so all three platforms agree.
+
 - **Pattern.** The keys make a pattern of `Strokes.KEYS` letters, `*` (any stroke) and `'` (between characters; a
   second in a row is dropped, at most 12 parts, `StrokeWords.MAX_LENGTH`). 通配 and 分词 with nothing typed type `*` and `、`, so no pattern starts
   with `*` (a later part may); 重输 clears, idle does nothing. A key no stroke commits each part's first candidate
   in turn, drops strokes that find nothing, then is the app's. Shown as stroke shapes with `＊` and `'`; Enter commits that, Esc clears.
-- **Characters.** `StrokeIndex.chars`: every character one of whose orders the pattern starts. With no `*`, the
+- **Characters.** `StrokeIndex.chars`: every character whose order the pattern starts, each once by code point (one
+  past the BMP is two units of the table's text). With no `*`, the
   table's prefix range; up to `SORTED_MAX` (4096) entries are scored and sorted, more (a first or second stroke) walk
   `Strokes.order` (the whole table likeliest first) lazily. Up to `EXPANDED_MAX` (3) `*` expand into 5^w ranges;
   more, or a part's leading `*`, walk the order comparing each and stop at the first hits; the session looks through 3000 characters at most
@@ -1159,13 +1163,10 @@ strokes, `*` and `'` while typing.
   warm-up thread when 笔画 comes up (`EngineAssets.warmUpStrokes`; their lazies synchronized); the ranks and buckets
   are let go, with 笔画's session, as another input method comes up (`EngineAssets.dropStrokes`,
   `FieldContext.context`; the table's own `order` stays with it), and a warm-up still queued then makes nothing
-  (`wantStrokes`). A character matched only
-  by an order not the mainland's (`CharInfo.orderMatches`, `lexicon/stroke-order.tsv`; rime-stroke lists the Taiwan
-  order first for half its characters) is scored `ALT_PENALTY` (1, log10) lower. At most `MAX_FOUND` (300).
+  (`wantStrokes`). At most `MAX_FOUND` (300).
 - **Order.** The first `RERANKED` (64) by the text before (`TextWords.logProb`, as a table's 重码), then the two
-  likeliest characters whose strokes the pattern is whole of (mainland order) at places 2 and 3 (`WHOLE_PLACES`; one already in the
-  first three stays where it is and keeps its place, the others moving down), the hold-back of another order kept through the rerank (`StrokeIndex.heldBack`),
-  then 调频 (`TableHabitOrder`, `orderByUse`, `[Stroke] OrderPolicy`, on by default) and a pin, both under
+  likeliest characters whose strokes the pattern is whole of at places 2 and 3 (`WHOLE_PLACES`; one already in the
+  first three stays where it is and keeps its place, the others moving down), then 调频 (`TableHabitOrder`, `orderByUse`, `[Stroke] OrderPolicy`, on by default) and a pin, both under
   `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
 - **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–12 characters each of whose parts its
   character's orders start (an empty last part: not typed yet), likeliest by the `Score` given, asked once a word as
@@ -1173,7 +1174,7 @@ strokes, `*` and `'` while typing.
   and as split (`TextWords.logProb` with no text before), as the model mostly splits some (是不是 whole scores
   −6.5); whole stays in the max as the 16 743 words past the model's score `<unk>` whole, often above their split. A
   2-character shortcut of the split gave the same scores but no time (about 330 ms on a Mac either way), so none. Bucketed by the characters' first strokes (775
-  buckets; a character of several first strokes in each), each bucket likeliest first and merged; a first part fewer
+  buckets; a character past the BMP in none, a word being held to its parts a UTF-16 unit each), each bucket likeliest first and merged; a first part fewer
   than `FEW_ENTRIES` (512) table entries start (a whole character typed) instead walks the words of each of its
   characters (`byFirst`: by length, first character, likeliest first). 40 000 words looked at most (`MAX_LOOKED`),
   5 000 where a part is empty or starts with `*` and the first part is not few (`MAX_LOOKED_ANY`); a word is held
@@ -1206,8 +1207,8 @@ strokes, `*` and `'` while typing.
   for a word not there already, so 撤销 never takes off one the user had; read
   by the dictionary words in it, `EngineAssets.pinyinOf`), so pinyin types it too; its 撤销 is `lexicon.unAdd`,
   matched by text whatever input method is up then (`Engines.strokeRemembered`). Picks are `KeyedRows` of kind `tb:strokes`.
-- **Speed.** `ime-eval stroke-input <pinyin.data> <stroke.data> <set> [--charinfo <charinfo.data>] [--split]
-  [--limit <n>]`: each sample typed a character at a time in its mainland order with the text before as context,
+- **Speed.** `ime-eval stroke-input <pinyin.data> <stroke.data> <set> [--split]
+  [--limit <n>]`: each sample typed a character at a time in its order with the text before as context,
   every key timed; how many strokes until each character is first (or on the first page), and with `--words`
   each dictionary word by 分词 with 1–3 strokes a character; probes time the keys the index helps least (a first
   stroke, a leading `*`, a word, 分词 right after a whole character). `StrokeSessionPerfTest` holds a key's

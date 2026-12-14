@@ -296,7 +296,10 @@ object PackStore {
 
     @VisibleForTesting
     internal fun requirements() = mapOf(
-        PackKind.TEXT to PackRequirement.of(PackKind.TEXT, BuildConfig.PACK_TEXT_FORMAT, BuildConfig.PACK_TEXT_MIN_VERSION),
+        PackKind.TEXT to PackRequirement(
+            BuildConfig.PACK_TEXT_MIN_FORMAT..BuildConfig.PACK_TEXT_FORMAT,
+            mapOf(PackKind.TEXT.engine to BuildConfig.PACK_TEXT_MIN_VERSION),
+        ),
         // one slot, two engines: each held to its own format and oldest version
         PackKind.VOICE to PackRequirement(
             minOf(BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_FUN_FORMAT)..maxOf(BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_FUN_FORMAT),

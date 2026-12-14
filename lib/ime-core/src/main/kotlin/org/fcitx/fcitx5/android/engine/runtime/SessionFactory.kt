@@ -138,7 +138,7 @@ internal class SessionFactory(
     // [glides] get a GlideSession or EnglishSession (Engines.glide reads them); [filtersByStrokes] a StrokeFilter;
     // [writesOnKeys], outermost, an InkOver, whose handwriting candidates are not filtered
     fun make(im: String): Session = (if (im == STROKE) stroke(settings()) else made(im))
-        .let { if (filtersByStrokes(im)) StrokeFilter(it, assets::strokes, settings().pageSize, singles = settings().strokeSingles) { cp, drawn -> assets.charInfo.orderStartsWith(cp, drawn) } else it }
+        .let { if (filtersByStrokes(im)) StrokeFilter(it, assets::strokes, settings().pageSize, singles = settings().strokeSingles) else it }
         .let { if (writesOnKeys(im)) InkOver(it, ::handwritingSession) else it }
 
     /** Handwriting's session as an [InkOver] writes with (and ime-eval measures alone). */

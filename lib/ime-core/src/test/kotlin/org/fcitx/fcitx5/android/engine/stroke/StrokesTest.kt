@@ -30,7 +30,7 @@ import java.nio.ByteBuffer
 
 class StrokesTest {
 
-    // 㐄 and 亖 are rare but first by code; 𠀀, past the BMP, is not kept
+    // 㐄 and 亖 are rare but first by code
     private val dict = """
         # Rime dictionary: stroke
         ---
@@ -45,7 +45,6 @@ class StrokesTest {
         㐄	hzs
         亖	hhhh
         干	hhs
-        𠀀	hzs
     """.trimIndent()
 
     private val scores = mapOf("一" to -2f, "十" to -3f, "土" to -3.5f, "王" to -3.2f, "丰" to -4f, "干" to -3.1f)
@@ -71,23 +70,41 @@ class StrokesTest {
     @Test
     fun aCharacterIsWrittenInAnyOfItsOrders() {
         val s = strokes(dict + "\n王\thhsz\n")
-        assertEquals(listOf("hhsh", "hhsz"), s.ordersOf('王').sorted())
-        assertTrue(s.startsWith('王', "hhs"))
-        assertTrue(s.startsWith('王', "hhsz"))
-        assertTrue(s.startsWith('王', "hhsh"))
-        assertFalse(s.startsWith('王', "hs"))
+        assertEquals(listOf("hhsh", "hhsz"), s.ordersOf('王'.code).sorted())
+        assertTrue(s.startsWith('王'.code, "hhs"))
+        assertTrue(s.startsWith('王'.code, "hhsz"))
+        assertTrue(s.startsWith('王'.code, "hhsh"))
+        assertFalse(s.startsWith('王'.code, "hs"))
         // no longer than its order, nothing drawn, a character the table has not
-        assertFalse(s.startsWith('一', "hh"))
-        assertFalse(s.startsWith('一', ""))
-        assertFalse(s.startsWith('人', "p"))
-        assertEquals(emptyList<String>(), s.ordersOf('人'))
-        assertEquals(listOf("hsh"), s.ordersOf('土'))
+        assertFalse(s.startsWith('一'.code, "hh"))
+        assertFalse(s.startsWith('一'.code, ""))
+        assertFalse(s.startsWith('人'.code, "p"))
+        assertEquals(emptyList<String>(), s.ordersOf('人'.code))
+        assertEquals(listOf("hsh"), s.ordersOf('土'.code))
     }
 
     @Test
-    fun onlyTheCharactersOfTheBmpAreKept() {
-        val read = Strokes.read("...\n㐄\thzs\n𠀀\thzs\n".reader().buffered(), "stroke")
-        assertEquals(listOf("hzs" to "㐄"), read.entryList)
+    fun aCharacterPastTheBmpIsKeptAndFoundByItsCodePoint() {
+        val s = strokes("...\n㐄\thzs\n𠀀\thzs\n")
+        assertEquals(listOf("hzs"), s.ordersOf("𠀀".codePointAt(0)))
+        assertTrue(s.startsWith("𠀀".codePointAt(0), "hz"))
+        assertEquals(listOf("㐄", "𠀀"), s.find("hz").toList().sorted())
+        assertEquals(setOf(0x3404, 0x20000), s.codePoints().toSet())
+    }
+
+    @Test
+    fun theOrdersAreReadOneACharacterShapesFirstThenKinds() {
+        val built = Strokes.readOrders(
+            "# shapes\n行\tP P S H H SG\n".reader().buffered(), "o.tsv",
+            "# kinds\n𠀀\thzs\n㐄\thzs\n".reader().buffered(), "k.tsv",
+        )
+        assertEquals(listOf("ppshhs" to "行", "hzs" to "𠀀", "hzs" to "㐄"), built.entryList)
+        assertThrows(SourceException::class.java) {
+            Strokes.readOrders("行\tP\n".reader().buffered(), "o.tsv", "行\tp\n".reader().buffered(), "k.tsv")
+        }
+        assertThrows(SourceException::class.java) {
+            Strokes.readOrders("".reader().buffered(), "o.tsv", "一\tx\n".reader().buffered(), "k.tsv")
+        }
     }
 
     @Test

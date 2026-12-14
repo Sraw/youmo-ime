@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use super::Strokes;
 use super::aux_code::AuxTable;
 use super::unicode::{is_ideographic, is_letter_or_digit};
-use super::{Mainland, Strokes};
 use crate::reading::{ReadingTable, ToneMark, WordReading};
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -19,13 +19,13 @@ pub trait CandidateSource {
     }
 }
 
-/// Whether a character's order starts with some strokes, where the mainland's order is not known: [`Strokes`].
+/// Whether a character (a code point) is written in an order starting with some strokes: [`Strokes`].
 pub trait StrokeStarts {
-    fn starts_with(&self, c: u16, strokes: &[u16]) -> bool;
+    fn starts_with(&self, c: i32, strokes: &[u16]) -> bool;
 }
 
 impl StrokeStarts for Strokes<'_> {
-    fn starts_with(&self, c: u16, strokes: &[u16]) -> bool {
+    fn starts_with(&self, c: i32, strokes: &[u16]) -> bool {
         Strokes::starts_with(self, c, strokes)
     }
 }
@@ -75,7 +75,7 @@ enum Tier {
 }
 
 /// 笔画筛选, `StrokeFilter` of `engine/stroke/StrokeFilter.kt`: each stroke drawn keeps the candidates whose
-/// first character starts so (the mainland order where [mainland] knows it, else [`Strokes::starts_with`]), in
+/// first character starts so (its order in [strokes], the one `stroke.data` has, as 笔画 types it), in
 /// the source's order; an emoji or mark goes as the candidate before it went. The first [look_ahead] are looked
 /// through, asked a chunk at a time. The first kept stays first and the first [singles] lone characters come
 /// right after it. This is the filter's list; [`StrokeFilterSession`](super::StrokeFilterSession) is the session around it.
@@ -85,7 +85,6 @@ enum Tier {
 /// ([`StrokeMode::PerChar`]). Kotlin's has none of these.
 pub struct StrokeFilter<'s, 'a> {
     strokes: Option<&'s (dyn StrokeStarts + 'a)>,
-    mainland: &'s dyn Mainland,
     look_ahead: usize,
     singles: usize,
     mode: StrokeMode,
@@ -120,15 +119,9 @@ pub const SINGLES: usize = 2;
 const CHUNK: usize = 32;
 
 impl<'s, 'a> StrokeFilter<'s, 'a> {
-    pub fn new(
-        strokes: Option<&'s (dyn StrokeStarts + 'a)>,
-        mainland: &'s dyn Mainland,
-        look_ahead: usize,
-        singles: usize,
-    ) -> Self {
+    pub fn new(strokes: Option<&'s (dyn StrokeStarts + 'a)>, look_ahead: usize, singles: usize) -> Self {
         StrokeFilter {
             strokes,
-            mainland,
             look_ahead,
             singles,
             mode: StrokeMode::Head,
@@ -488,11 +481,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     }
 
     fn starts_with(&self, c: i32, strokes: &[u16]) -> bool {
-        // the mainland's order alone where known: rime-stroke's others are mostly Taiwan's
-        if let Some(fits) = self.mainland.order_starts_with(c, strokes) {
-            return fits;
-        }
-        c <= 0xFFFF && self.strokes.is_some_and(|s| s.starts_with(c as u16, strokes))
+        self.strokes.is_some_and(|s| s.starts_with(c, strokes))
     }
 
     // the nth tone the nth character's as read now; a lone character's any of its syllable's, a neutral or unknown

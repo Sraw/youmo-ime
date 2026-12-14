@@ -5,7 +5,7 @@
 #   ios/tools/build.sh rust      the XCFramework and Swift bindings alone
 #   ios/tools/build.sh app       the project and the simulator build alone (the XCFramework already built)
 # CONFIGURATION: Debug (default) or Release, which is optimized and keeps the tests' hooks (#if DEBUG).
-# ENGINE_FILES: the engine's files put in the keyboard that are not in the text pack (default "emoji chaizi auxcode"; empty
+# ENGINE_FILES: the engine's files put in the keyboard that are not in the text pack (default "emoji chaizi charinfo auxcode"; empty
 # for none).
 # 生僻字屏蔽's charlevels (28 KB) is always put in where there is one; without it the app has no page for it.
 # ENGINE_DATA: the Android build's generated directory they are taken from (default app/build/generated; a worktree
@@ -55,7 +55,7 @@ app() {
   local generated=${ENGINE_DATA:-$IOS/../app/build/generated} name
   rm -rf "$OUT/engine"
   mkdir -p "$OUT/engine"
-  for name in ${ENGINE_FILES-emoji chaizi auxcode}; do
+  for name in ${ENGINE_FILES-emoji chaizi charinfo auxcode}; do
     cp "$generated/engine-$name/engine/$name.data" "$OUT/engine/" ||
       { echo "./gradlew :app:assembleDebug makes it, or set ENGINE_DATA" >&2; exit 1; }
   done

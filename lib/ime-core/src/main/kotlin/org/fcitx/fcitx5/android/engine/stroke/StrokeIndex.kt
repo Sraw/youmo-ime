@@ -12,14 +12,10 @@ import java.util.PriorityQueue
 import java.util.concurrent.CancellationException
 
 /**
- * 笔画's characters by a pattern of [Strokes.KEYS] and [StrokeKeys.WILDCARD]s (one stroke each), a prefix of any
- * order the table has. [mainland] says whether a character's mainland order matches (null: unknown); one matched
- * by another order alone goes after the likelier ones, as most users write the mainland's.
+ * 笔画's characters by a pattern of [Strokes.KEYS] and [StrokeKeys.WILDCARD]s (one stroke each), a prefix of the
+ * character's order.
  */
-class StrokeIndex(
-    private val strokes: Strokes,
-    private val mainland: (codePoint: Int, pattern: CharSequence, whole: Boolean) -> Boolean? = { _, _, _ -> null },
-) {
+class StrokeIndex(private val strokes: Strokes) {
     private val table get() = strokes.table
 
     // synchronized, as the table's own order: made ahead on the warm-up thread
@@ -32,28 +28,13 @@ class StrokeIndex(
     /** Whether [warm] has run, for the tests. */
     internal val warmed: Boolean get() = ranks.isInitialized()
 
-    /** The characters [pattern] starts, each once: the mainland's likeliest first, those of another order alone held back by [ALT_PENALTY]. */
+    /** The characters [pattern] starts, each once, likeliest first. */
     fun chars(pattern: String): Sequence<String> {
         if (pattern.isEmpty() || pattern.any { it != StrokeKeys.WILDCARD && it !in Strokes.KEYS }) return emptySequence()
         return sequence {
             val source = ranked(pattern)?.iterator() ?: strokes.order.asSequence().filter { strokes.entryMatches(it, pattern, StrokeKeys.WILDCARD) }.iterator()
-            val seen = HashSet<Char>()
-            val held = ArrayDeque<Pair<String, Float>>()
-            for (e in source) {
-                val c = table.textChar(e, 0)
-                if (!seen.add(c)) continue
-                val text = c.toString()
-                if (heldBack(text, pattern)) {
-                    held.addLast(text to strokes.scoreOf(text) - ALT_PENALTY)
-                } else {
-                    if (held.isNotEmpty()) {
-                        val score = strokes.scoreOf(text)
-                        while (held.isNotEmpty() && held.first().second >= score) yield(held.removeFirst().first)
-                    }
-                    yield(text)
-                }
-            }
-            for (h in held) yield(h.first)
+            val seen = HashSet<Int>()
+            for (e in source) if (seen.add(strokes.codePointOf(e))) yield(table.text(e))
         }
     }
 
@@ -62,15 +43,10 @@ class StrokeIndex(
         rankOf
     }
 
-    /** Whether [text], one of [chars] of [pattern], matched only by an order not the mainland's. */
-    fun heldBack(text: String, pattern: String): Boolean = text.length == 1 && mainland(text[0].code, pattern, false) == false
-
-    /** Up to [n] characters written in just [pattern]'s strokes (the mainland's order where known), likeliest first. */
+    /** Up to [n] characters written in just [pattern]'s strokes, likeliest first. */
     fun whole(pattern: String, n: Int): List<String> {
         if (pattern.isEmpty() || n <= 0) return emptyList()
-        fun chars(entries: Sequence<Int>) = entries.map { table.textChar(it, 0) }.distinct()
-            .filter { c -> mainland(c.code, pattern, true) ?: true }
-            .map { it.toString() }
+        fun chars(entries: Sequence<Int>) = entries.distinctBy { strokes.codePointOf(it) }.map { table.text(it) }
         val exact = expanded(pattern)?.flatMap { prefix ->
             val range = table.prefixRange(prefix)
             // a code sorts before every longer one it starts: the whole ones lead the range
@@ -104,9 +80,6 @@ class StrokeIndex(
     }
 
     companion object {
-        /** In the sentence model's log10 units: a character matched by another order alone ranks as one ten times rarer. */
-        const val ALT_PENALTY = 1f
-
         // past this many entries the ranked table is walked instead, stopping once a page is found
         private const val SORTED_MAX = 4096L
 
@@ -117,7 +90,7 @@ class StrokeIndex(
 /**
  * Words of 2 to 12 characters by a pattern a character each (笔画's 分词), from a vocabulary of [count] ids;
  * [score] the likeliest first. Made at the first use: each word of up to [BUCKETED] in the bucket of its characters'
- * first strokes (in several where a character's orders start differently), each bucket likeliest first; and each by
+ * first strokes, each bucket likeliest first; and each by
  * its length and first character, for a first part few characters start. Longer ones are one list, likeliest first.
  */
 class StrokeWords(
@@ -223,7 +196,9 @@ class StrokeWords(
     private fun firstStrokes(): ByteArray {
         val t = strokes.table
         val first = ByteArray(Char.MAX_VALUE.code + 1)
+        // words are held to their parts a UTF-16 unit each: a character past the BMP is in none
         for (e in 0 until t.size) {
+            if (strokes.codePointOf(e) > Char.MAX_VALUE.code) continue
             val k = Strokes.KEYS.indexOf(t.codeKey(e, 0))
             if (k >= 0) first[t.textChar(e, 0).code] = (first[t.textChar(e, 0).code].toInt() or (1 shl k)).toByte()
         }
@@ -349,7 +324,7 @@ class StrokeWords(
         val t = strokes.table
         val range = t.prefixRange(part)
         if (range.isEmpty() || range.last - range.first >= FEW_ENTRIES) return null
-        return range.mapTo(LinkedHashSet()) { t.textChar(it, 0) }.toCharArray()
+        return range.filter { strokes.codePointOf(it) <= Char.MAX_VALUE.code }.mapTo(LinkedHashSet()) { t.textChar(it, 0) }.toCharArray()
     }
 
     // the words of [n] characters, the first [c]: [byFirst] sorts by length, then first character
@@ -382,11 +357,11 @@ class StrokeWords(
     }
 
     private fun matches(id: Int, parts: List<String>): Boolean =
-        length(id) == parts.size && parts.indices.all { i -> parts[i].isEmpty() || strokes.matches(charAt(id, i), parts[i], StrokeKeys.WILDCARD) }
+        length(id) == parts.size && parts.indices.all { i -> parts[i].isEmpty() || strokes.matches(charAt(id, i).code, parts[i], StrokeKeys.WILDCARD) }
 
     /** Whether [word]'s characters start with [parts] in turn, as [find] has it: for the user's own words. */
     fun matches(word: String, parts: List<String>): Boolean =
-        word.length == parts.size && word.indices.all { i -> parts[i].isEmpty() || strokes.matches(word[i], parts[i], StrokeKeys.WILDCARD) }
+        word.length == parts.size && word.indices.all { i -> parts[i].isEmpty() || strokes.matches(word[i].code, parts[i], StrokeKeys.WILDCARD) }
 
     companion object {
         const val MIN_LENGTH = 2

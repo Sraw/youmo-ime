@@ -34,8 +34,8 @@ use youmo_engine::runtime::shelf::Shelf;
 use youmo_engine::runtime::upkeep::Start;
 use youmo_engine::session::Clock;
 use youmo_engine::session::predictions::ModelWords;
+use youmo_engine::stroke::Strokes;
 use youmo_engine::stroke::char_score;
-use youmo_engine::stroke::{Mainland, Strokes};
 
 /// [path] through the listener, mapped: the descriptor is owned from the first step, so it closes however this ends.
 pub fn map(listener: &dyn EngineListener, path: &str) -> io::Result<Bytes> {
@@ -486,17 +486,6 @@ impl Mapped {
     }
 }
 
-// the stroke orders as character info has them, read at the first asked
-impl Mainland for Mapped {
-    fn order_matches(&self, code_point: i32, pattern: &[u16], whole: bool) -> Option<bool> {
-        Mainland::order_matches(self.char_info()?, code_point, pattern, whole)
-    }
-
-    fn order_starts_with(&self, code_point: i32, keys: &[u16]) -> Option<bool> {
-        Mainland::order_starts_with(self.char_info()?, code_point, keys)
-    }
-}
-
 pub struct Indexed<'a> {
     index: WordIndex<'a, 'a>,
     latin: LatinWords<'a, 'a>,
@@ -580,13 +569,12 @@ pub fn open(files: Files, pinyin: PinyinFile, made: Made) -> L3 {
         let mapped = o.borrow_owner().borrow_owner();
         let data = mapped.pinyin.borrow_dependent();
         let blobs: &dyn Blobs = mapped.blobs();
-        let shelf = Shelf::new(data, &indexed.index, blobs, scored.strokes.as_ref(), mapped, &scored.words);
+        let shelf = Shelf::new(data, &indexed.index, blobs, scored.strokes.as_ref(), &scored.words);
         let errors = made.on_error.clone();
         let assets = EngineAssets::new(data, &indexed.index, &indexed.latin, blobs, Box::new(move |e| errors(e)))
             .with_english(Lazy::new(move || mapped.english()))
             .with_strokes(scored.strokes.as_ref())
             .with_char_info(Lazy::new(move || mapped.char_info()))
-            .with_mainland(mapped)
             .with_models(Lazy::new(move || mapped.model(false)), Lazy::new(move || mapped.model(true)))
             .with_user_latin(&mapped.user_latin)
             .with_shelf(Some(shelf))

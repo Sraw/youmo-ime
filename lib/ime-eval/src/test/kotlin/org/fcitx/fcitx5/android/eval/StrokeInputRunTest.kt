@@ -48,7 +48,7 @@ class StrokeInputRunTest {
             TableLanguage(TextWords(data.model, data.wordIndex)),
             StrokeSession.Options(offerWords = false),
         )
-        return StrokeInputRun(session, { c -> strokes.ordersOf(c).firstOrNull() }, words)
+        return StrokeInputRun(session, { c -> strokes.ordersOf(c.code).firstOrNull() }, words)
     }
 
     @Test

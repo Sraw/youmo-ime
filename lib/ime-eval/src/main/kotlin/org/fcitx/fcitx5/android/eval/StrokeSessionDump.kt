@@ -18,7 +18,6 @@ import org.fcitx.fcitx5.android.engine.learn.LearnRecords
 import org.fcitx.fcitx5.android.engine.learn.LogHabits
 import org.fcitx.fcitx5.android.engine.learn.Words
 import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
-import org.fcitx.fcitx5.android.engine.phrase.CharInfo
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
@@ -27,7 +26,6 @@ import org.fcitx.fcitx5.android.engine.session.Session
 import org.fcitx.fcitx5.android.engine.session.Snapshot
 import org.fcitx.fcitx5.android.engine.stroke.StrokeFilter
 import org.fcitx.fcitx5.android.engine.stroke.StrokeIndex
-import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.engine.stroke.StrokeLookup
 import org.fcitx.fcitx5.android.engine.stroke.StrokeSession
 import org.fcitx.fcitx5.android.engine.stroke.StrokeWords
@@ -43,7 +41,7 @@ import org.fcitx.fcitx5.android.engine.user.UserModel
  * [StrokeLookup.BLOCK_TABLE]), over one user model and learning record.
  *
  * Settings, echoed, for the next `@new`: `@page` a number, `@order` (调频), `@offer` (记住逐字打出的词),
- * `@spacepicks`, `@prediction`, `@user`, `@block`, `@mainland`, `@strokes` (the strokes' data at all) with
+ * `@spacepicks`, `@prediction`, `@user`, `@block`, `@strokes` (the strokes' data at all) with
  * `on`/`off`; `@held` characters 生僻字屏蔽 holds back (`-` none), `@added` the words added by hand (`-` none), `@coarse` a comma list or `-`; `@wrap` `-`, `filter`
  * (笔画筛选 over the 笔画 session, with `@singles` and `@lookahead` numbers) or `lookup` (笔画查字 over [Typed], with
  * `@key` its key and `@lookupblock` on/off). `@new`, `@learning`, `@uptime` and `@at` as [SessionDump]'s. One more
@@ -51,13 +49,11 @@ import org.fcitx.fcitx5.android.engine.user.UserModel
  * whether blocked there, whether anything of it is known; `?unblock keys text` lets [text] show under [keys] again
  * (a block undone, as 撤销 does it). [StrokeSessionScript] makes scripts for it.
  */
-internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable, private val charInfo: CharInfo?) {
+internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable) {
     val strokes = Strokes(table) { c -> data.wordIndex.find(c).let { if (it < 0) Float.NEGATIVE_INFINITY else data.model.score(it) } }
     private val words = StrokeWords.of(strokes, data).also { it.build() }
     private val textWords = TextWords(data.model, data.wordIndex)
-    private val indexes = listOf(true, false).associateWith { on ->
-        StrokeIndex(strokes) { c, pattern, whole -> if (on) charInfo?.orderMatches(c, pattern, StrokeKeys.WILDCARD, whole) else null }
-    }
+    private val strokeIndex = StrokeIndex(strokes)
 
     private val clock = object : LearnClock {
         var at = 1_765_000_000_000L
@@ -71,7 +67,7 @@ internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable,
     private val kind = Kinds.table(StrokeLookup.BLOCK_TABLE)
 
     private val flags = HashMap<String, Boolean>().apply {
-        for (on in listOf("order", "offer", "prediction", "user", "block", "mainland", "strokes", "lookupblock")) put(on, true)
+        for (on in listOf("order", "offer", "prediction", "user", "block", "strokes", "lookupblock")) put(on, true)
         put("spacepicks", false)
     }
     private var page = 5
@@ -161,17 +157,14 @@ internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable,
             held = { it in held },
         )
         val options = StrokeSession.Options(page, orderByUse = on("order"), offerWords = on("offer"), spacePicksPrediction = on("spacepicks"))
-        val (index, byParts) = if (on("strokes")) indexes.getValue(on("mainland")) to words else null to null
+        val (index, byParts) = if (on("strokes")) strokeIndex to words else null to null
         val stroke = StrokeSession(
             index, byParts, language, options, readingOf = { pinyinOf(plain, it) }, now = { uptime },
             added = StrokeSession.Added({ addedChanges }) { added },
         )
         val shown = strokes.takeIf { on("strokes") }
         return when (wrap) {
-            "filter" -> {
-                val orders = charInfo?.takeIf { on("mainland") }
-                StrokeFilter(stroke, { shown }, page, lookAhead = lookAhead, singles = singles) { cp, d -> orders?.orderStartsWith(cp, d) }
-            }
+            "filter" -> StrokeFilter(stroke, { shown }, page, lookAhead = lookAhead, singles = singles)
             "lookup" -> StrokeLookup(
                 Typed(), { shown }, reading = { pinyinOf(plain, it).orEmpty() }, page, blocked = { it in held },
                 blockedUnder = { s -> habits.blockedUnder(Code(kind, s)) },

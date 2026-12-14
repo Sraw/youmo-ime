@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
-use youmo_engine::data::{CharInfo, CodeTable, WordIndex};
+use youmo_engine::data::{CodeTable, WordIndex};
 use youmo_engine::stroke::dump::{StrokeParts, char_score, run};
 use youmo_engine::stroke::{StrokeWords, Strokes};
 
@@ -16,15 +16,13 @@ fn read(name: &str) -> Vec<u8> {
 }
 
 fn check(dump_name: &str) {
-    let (data_buf, table_buf, info_buf) = (read("pinyin.data"), read("stroke.data"), read("charinfo.data"));
+    let (data_buf, table_buf) = (read("pinyin.data"), read("stroke.data"));
     let data = PinyinData::open(&data_buf, true).expect("the fixture opens, checksums and all");
-    let char_info = CharInfo::open(&info_buf, true).expect("charinfo.data opens");
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let table = CodeTable::open(&table_buf, true).expect("stroke.data opens");
     let strokes = Strokes::new(table, char_score(&data, &index)).expect("a table of strokes");
     let words = StrokeWords::of(&strokes, &data, &index);
-    let parts =
-        StrokeParts { data: &data, index: &index, strokes: &strokes, words: &words, char_info: Some(&char_info) };
+    let parts = StrokeParts { data: &data, index: &index, strokes: &strokes, words: &words };
     let expected = String::from_utf8(read(dump_name)).expect("UTF-8");
     // the script back: inputs and the settings between them
     let script: Vec<&str> =
@@ -100,7 +98,7 @@ fn the_words_are_made_at_their_first_need_as_at_once_and_let_go_with_the_shelf()
     assert_eq!(words.places(), eager.places());
 
     let model = Shelf::words_of(&data, &index);
-    let shelf = Shelf::new(&data, &index, &NoBlobs, Some(&strokes), &(), &model);
+    let shelf = Shelf::new(&data, &index, &NoBlobs, Some(&strokes), &model);
     let held = shelf.stroke_words().expect("words over the strokes");
     assert!(std::rc::Rc::ptr_eq(&held, &shelf.stroke_words().unwrap()), "one while held");
     shelf.stroke_index().expect("an index over the strokes");

@@ -6998,3 +6998,909 @@
 龟	P HP S HZ H H SWG
 龠	P N H S HZ H S HZ H S HZ H S HZG H S S
 龢	P D H S HZ H S HZ H S HZ H S HZG H S S P H S P N
+#
+# The lines below (898 of the 通用规范汉字表's 8,105 cnchar lacked) were made of their parts' shapes above by
+# lexicon/tools/stroke_kinds.py --shapes: each part as the characters above write it where it stands (chaizi-jt.txt's
+# parts), each of Unihan's stroke count: 487 whose kinds are rime-stroke's mainland order of the character, 410 of a
+# character rime-stroke has no mainland order for, whose kinds are one of its others, and 坰, whose kinds are one of
+# rime-stroke's others (its mainland one has 9 strokes). Not yet checked stroke by stroke against GF 0023-2020; a
+# part's shape where it stands is as the lines above have it. These lines are LGPL-3.0, as part of the stroke table
+# they make with stroke-kinds.tsv (rime-stroke's orders chose them).
+䅟	P H S P D PZ D H P N P P P
+乸	HZG S SWG SZ HZG D H D
+亶	D H S HZ S HZ H H S HZ H H H
+亸	D H S HZ H HP SG T D P S HZ H H H S
+伈	P S D BXG D D
+伋	P S P HZZP N
+伣	P S S HZ P SWG
+伭	P S D H PZ PZ D
+伾	P S H P S D H
+佁	P S PZ D S HZ H
+佖	P S D BXG D P D
+佸	P S P H S S HZ H
+佽	P S D T P HG P N
+侁	P S P H S H P SWG
+侂	P S D H P P H SWG
+侘	P S D D HG P H SWG
+侴	P N H HZ S H H S SG
+侹	P S P H S H HZZP N
+俍	P S D HZ H H ST P N
+俫	P S H D P H S P N
+俵	P S H H S H P ST P N
+倕	P S P H S H S S H H
+倞	P S D H S HZ H SG P D
+倧	P S D D HG H H SG P D
+倴	P S H P N H S H P S
+倻	P S H S S H H T HPWG S
+偓	P S HZ H P H PZ D H S H
+偡	P S H S S H H H P D SZ
+偭	P S H P S HZ S S H H H
+偰	P S H H H S HZG P H P N
+傃	P S H H S H PZ PZ D SG P D
+傉	P S H P H H ST P N H SG D
+傒	P S P D D P PZ PZ D H P N
+傕	P S D HG P S D H H H S H
+僇	P S HZ D T HZ D T P N P P P
+僎	P S HZ H ST HZ H SWG H S S H P D
+僔	P S D P H S HZ P SW H H H SG D
+儴	P S D H S HZ H S HZ H H H S S H P ST P N
+冏	S HZG P D S HZ H
+冔	S HZ H H S HZ H H H SG
+冮	D T H S H
+凓	D T H S HZ S S H H S P N
+凘	D T H S S H H H P D P P H S
+刬	H H XG P D S SG
+剅	H S HZ H D P T S SG
+剕	S H H H S H H H S SG
+剟	HP D HP D HP D HP N S SG
+劄	P H D P H D P N H S HZ H S SG
+勍	D H S HZ H SG P D HZG P
+勔	H P S HZ S S H H H HZG P
+勚	H S S H SZ S HZ P D HZG P
+厾	XG H S H PZ D
+叆	H H PZ D P D D P D HG H P HP N
+叇	H H PZ D HZ H H SG D T P D D HZZP N
+吽	S HZ H P H H S
+呇	SG HP P N S HZ H
+呣	S HZ H SZ HZG D H D
+咇	S HZ H D BXG D P D
+咉	S HZ H S HZ H P N
+咍	S HZ H PZ D S HZ H
+咡	S HZ H H S S H H H
+咥	S HZ H H PZ D H S H
+咺	S HZ H H S HZ H H H
+哃	S HZ H S HZG H S HZ H
+哢	S HZ H H H S H H P S
+哱	S HZ H H S D HG HP SG H
+唝	S HZ H H S H S HZ P D
+唵	S HZ H H P N S HZ H H SWG
+啫	S HZ H H S H P S HZ H H
+啴	S HZ H D P S HZ H H H S
+喤	S HZ H P S HZ H H H H S H
+嗐	S HZ H D D HG H H H S S HZ H
+嘡	S HZ H S D P D HG S HZ H H S H
+噀	S HZ H HZ H ST HZ H SWG H S S H P D
+噂	S HZ H D P H S HZ P SW H H H SG D
+噇	S HZ H D H D P H S HZ H H S H H
+嚄	S HZ H H S S P S D H H H S H HP N
+嚚	S HZ H S HZ H H S HZ H S SZ S HZ H S HZ H
+嚭	H S H S HZ H D P H S HZ H H P S D S HZ H
+圢	H S T H SG
+圫	H S T P H SWG
+圲	H S T P H S
+坉	H S T H SZ S SWG
+坋	H S T P N HZG P
+坒	H ST P SWG H S H
+坥	H S T S HZ H H H
+坬	H S T P P ST D N
+坰	H S T S HZG S HZ H
+坽	H S T P N D HP D
+垍	H S T P S HZ H H H
+垎	H S T P HP N S HZ H
+垏	H S T HZ H H H H S
+垙	H S T S D P H P SWG
+垞	H S T D D HG P H SWG
+垱	H S T S D P HZ H H
+垺	H S T P D D P HP SG H
+垾	H S T S HZ H H H H S
+垿	H S T D H P HP D HG SG
+埆	H S T P HP P HZG H H S
+埌	H S T D HZ H H ST P N
+埪	H S T D D HG P D H S H
+埫	H S T S D P S HZG S HZ H
+埵	H S T P H S H S S H H
+堎	H S T H S H P D P HP N
+堐	H S T H P H S H H S H
+堨	H S T S HZ H H P HZG P D SZ
+堲	HZ H H ST D HZG S H S H
+堼	H S H H S T H SG D H S H
+堽	H S T S HZ S S H H S H S H
+堾	H S T H H H P N S HZ H H
+塅	H S T P S H H T P HZW HP N
+塝	H S T D H D P D HG D H HZG P
+墈	H S T H S S H H H P D SZ HZG P
+墐	H S T H S S H S HZ H H H S H
+墕	H S T H S H S H H SZWG D D D D
+墘	H S T H S S HZ H H H S P H HZWG
+墡	H S T D P H H H S D P H S HZ H
+墦	H S T P D P H S P N S HZ H S H
+壸	H S H D HG H S S D P H
+夬	HP H P N
+奓	H P N P HP D P HP D
+妘	PD P H H H PZ D
+妧	PD P H H H P SWG
+妭	PD P H H P HP N D
+姞	PD P H H S H S HZ H
+姤	PD P H P P H S HZ H
+姱	PD P H H P N H H SZWG
+姶	PD P H P N H S HZ H
+姽	PD P H P HP H P HZG SWG
+娀	PD P H H H P XG P D
+娵	PD P H H S S H H T HP N
+婌	PD P H S H H SG P D HP N
+婍	PD P H H P D H S HZ H SG
+婘	PD P H D P H H P N HZG SWG
+婞	PD P H H S H D P H H S
+婠	PD P H D D HG S HZ H HZ H
+婤	PD P H P HZG H S H S HZ H
+婫	PD P H S HZ H H H ST P SWG
+婳	PD P H H S HZ H S H SZ S
+婻	PD P H H S S HZG D P H H S
+婼	PD P H H S S H P S HZ H
+媂	PD P H D H D P D HG S HZG S
+媄	PD P H D P H H S H H P N
+媓	PD P H P S HZ H H H H S H
+媖	PD P H H S S S HZ H P N
+媞	PD P H S HZ H H H S H P N
+媭	P P P H P S HZ P D PD P H
+嫄	PD P H H P P S HZ H H SG P D
+嫪	PD P H HZ D T HZ D T P N P P P
+嫭	PD P H S H HG P H SWG P D P H SG
+嫽	PD P H H P N D P S HZ H H SG P D
+嬥	PD P H HZ D T HZ D T P S D H H H S H
+嬬	PD P H H D HG S D D D D H P S HZG S S
+嬿	PD P H H S S H S HZ H S H T P SWG D D D D
+孅	PD P H P D P D H S H H H S H H H T XG P D
+宬	D D HG H P HZG XG P D
+寁	D D HG H HZ H H S H P N
+尪	H P SWG H H S H
+屃	HZ H P S HZ P D
+屼	S SZ S H P SWG
+岊	HZ S H SWG S SZ S
+岞	S SZ S P H S H H
+岠	S SZ S H HZ H SZ
+岨	S SZ S S HZ H H H
+峂	S SZ S P HP N D D
+峗	S SZ S P HP H P HZG SWG
+峘	S SZ S H S HZ H H H
+峛	S SZ S H P HP D S SG
+峣	S SZ S H XG P H P SWG
+峧	S SZ S D H P D P N
+峿	S SZ S H S HZ H S HZ H
+崁	S SZ S H S T P HG P N
+崄	S SZ S P N H D D P H
+崌	S SZ S HZ H P H S S HZ H
+崒	S SZ S D H P D P D H S
+崚	S SZ S H S H P D P HP N
+崟	S SZ S P N H H S D P H
+崡	S SZ S HP SG D T P D SZ S
+崶	S SZ S H S H H S T H SG D
+崿	S SZ S S HZ H S HZ H H H SZWG
+嵁	S SZ S H S S H H H P D SZ
+嵅	S SZ S H P H S HZ H XG P D
+嵎	S SZ S S HZ H H S HZG S T D
+嵖	S SZ S H S P N S HZ H H H
+嵚	S SZ S P H H H ST P HG P N
+嵲	S SZ S P S HZ H H H H S P N
+嶅	H H S H HZG P P H P N S SZ S
+嶍	S SZ S HZ D T HZ D T P S HZ H H
+嶒	S SZ S D P S HZ S D P H S HZ H H
+嶓	S SZ S P D P H S P N S HZ H S H
+嶟	S SZ S D P H S HZ P SW H H H SG D
+嶦	S SZ S P HP H P P D D H H H S HZ H
+帡	S HZG S D P H H P S
+帨	S HZG S D P S HZ H P SWG
+幖	S HZG S H S HZ S S H H H SG P D
+幪	S HZG S H S S D HG H H P WG P P P N
+庤	D H P H S H H SG D
+庱	D H P H S H P D P HP N
+庼	D H P H ST H P S HZ P D
+廆	D H P P S HZ H H P SWG PZ D
+廋	D H P P S H HZ H H S HP N
+弆	H S H PZ D H P S
+弇	P N H S HZ H H P S
+弨	HZ H SZWG HZG P S HZ H
+弶	HZ H SZWG D H S HZ H SG P D
+弸	HZ H SZWG P HZG H H P HZG H H
+彟	HZ H H H SG D H S S P S D H H H S H HP N
+徛	P P S H P D H S HZ H SG
+忞	D H P D D BXG D D
+忳	D D S H SZ S SWG
+忺	D D S P HG P N
+恓	D D S H S HZ P SW H
+恔	D D S D H P D P N
+悆	P D H H SG P D D BXG D D
+悈	D D S H H P S XG P D
+悢	D D S D HZ H H ST P N
+悰	D D S D D HG H H SG P D
+惎	H S S H H H P D D BXG D D
+惔	D D S D P P D D P P N
+惙	D D S HP D HP D HP D HP N
+惛	D D S P ST H XG S HZ H H
+愃	D D S D D HG H S HZ H H H
+愐	D D S H P S HZ S S H H H
+愔	D D S D H D P H S HZ H H
+愭	D D S H S H P P SWG S HZ H H
+慆	D D S P D D P P S H HZ H H
+慥	D D S P H S H S HZ H D HZZP N
+慬	D D S H S S H S HZ H H H S H
+慭	H D P H S P N H P N D D BXG D D
+憕	D D S HP D P P N H S HZ H D P H
+憙	H S H S HZ H D P H S HZ H D BXG D D
+憭	D D S H P N D P S HZ H H SG P D
+憺	D D S P HP H P P D D H H H S HZ H
+戣	HP D P P N H H P D H XG P D
+戭	D D HG H S HZ H S H P D H XG P D
+扂	D HZ H P S H S HZ H
+扅	D HZ H P P HP D P HP D
+扆	D HZ H P D H P ST P N
+扊	D HZ H P D P P D D P P N
+攽	P N HZG P P H P N
+敔	H S HZ H S HZ H P H P N
+敩	D D P D HG HP SG H P H P N
+斝	S HZ H S HZ H D HG D D H S
+斶	P P H S S HZ S S H P HZG S HZ H S H D
+旴	S HZ H H H H SG
+旵	S HZ H H S SZ S
+旿	S HZ H H P H H S
+昄	S HZ H H P P HP N
+昈	S HZ H H D HZ H P
+昒	S HZ H H P HZG P P
+昡	S HZ H H D H PZ PZ D
+昣	S HZ H H P N P P P
+昤	S HZ H H P N D HP D
+昪	S HZ H H PZ D H P S
+昫	S HZ H H P HZG S HZ H
+昽	S HZ H H H P SWG P D
+晅	S HZ H H H S HZ H H H
+晊	S HZ H H H PZ D H S H
+晐	S HZ H H D H PZ P P D
+晙	S HZ H H PZ D P D P HP N
+晢	H SG T P P H S S HZ H H
+晪	S HZ H H S HZ H S S H P D
+晫	S HZ H H S H S HZ H H H S
+晱	S HZ H H D P P D D P P N
+暅	S HZ H H D D S H S HZ H H H
+暕	S HZ H H H S HZ D P H S P N
+暲	S HZ H H D H D P H S HZ H H H S
+暶	S HZ H H D H HZG P P H HG S H P N
+暿	S HZ H H H S H S HZ H D P H S HZ H
+朏	P HZG H H SZ S S SZ S
+朓	P HZG H H P D T SWG P D
+朳	H S P D P D
+朸	H S P D HZG P
+杄	H S P D P H S
+杕	H S P D H P N
+杙	H S P D H XG D
+杧	H S P D D H SZ
+杻	H S P D HZ S H H
+枅	H S P D H H P S
+枍	H S P D P N H SZWG
+枲	PZ D S HZ H H S P N
+枹	H S P D P HZG HZ H SWG
+柈	H S P D D P H H S
+柊	H S P D P HP N D D
+柖	H S P D HZG P S HZ H
+柷	H S P D S HZ H P SWG
+栐	H S P D D HZG HP P N
+栒	H S P D P HZG S HZ H H
+栟	H S P D D P H H P S
+栻	H S P D H H S T XG D
+桯	H S P D S HZ H H H S H
+桲	H S P D H S D HG HP SG H
+桹	H S P D D HZ H H ST P N
+梌	H S P D P N H H SG P D
+梣	H S P D S SZ S P N D HP
+梴	H S P D P S H SZ HZZP N
+梼	H S P D H H H P H SG D
+梽	H S P D H S H D BXG D D
+梾	H S P D H D P H S P N
+梿	H S P D H PZ H S D HZZP N
+棁	H S P D D P S HZ H P SWG
+棐	S H H H S H H H H S P N
+棓	H S P D D H D P H S HZ H
+棤	H S P D H S S H S HZ H H
+棫	H S P D H S HZ H T XG P D
+棬	H S P D D P H H P N HZG SWG
+棽	H S P D H S P D P N D HP
+椀	H S P D D D HG P HP D HZG SWG
+椆	H S P D P HZG H S H S HZ H
+椑	H S P D P S HZ H H P H S
+椓	H S P D H P WG P P D P N
+椸	H S P D D H HZG P P H HZG S SWG
+楒	H S P D S HZ H S H D BXG D D
+楙	H S P D HP D HG SG P H S P D
+楩	H S P D P S H S HZ H H P N
+楪	H S P D H S S H SZ H S P N
+楯	H S P D P P H S S HZ H H H
+榃	H S P D H S P D S HZ H S H
+榑	H S P D H S HZ H H S D H SG D
+榖	H S H D HG H H S P N P HZW HP N
+榰	H S P D H S H P P SWG S HZ H H
+槚	H S P D H S HZ S S H S HZ P D
+槜	H S P D P S D H H H S H HZZZG P
+槱	H S P D H S HZ P SW H H D D D D
+橑	H S P D H P N D P S HZ H H SG P D
+橞	H S P D H S HZ H H S H D D BXG D D
+橦	H S P D D H D P H S HZ H H S H H
+檞	H S P D P HP P HZG H H S HZG P P H H S
+櫆	H S P D P S HZ H H P SWG PZ D D D H S
+欂	H S P D H S S D D T H S HZ H H S D H SG D
+欸	PZ D P H H P N P HG P N
+欻	D P P D D P P D P HG P N
+歅	H S HZ S S H H S T P HG P N
+殣	H P HP D H S S H S HZ H H H S H
+氾	D D T HZG SWG
+氿	D D T P HZWG
+汈	D D T HZG T
+汋	D D T P HZG D
+汧	D D T H H P S
+汫	D D T H H P S
+汭	D D T S HZG P D
+沄	D D T H H PZ D
+沇	D D T PZ D P SWG
+沘	D D T H ST P SWG
+沚	D D T S H S H
+沨	D D T P HXG P D
+沺	D D T S HZ H S H
+泂	D D T S HZG S HZ H
+泇	D D T HZG P S HZ H
+泙	D D T H D P H S
+泚	D D T S H S T P SWG
+泜	D D T P ST H XG D
+洈	D D T P HP H P HZG SWG
+洑	D D T P S H P N D
+洓	D D T H S HZG S P N
+洘	D D T H S H P H SZWG
+洢	D D T P S HZ H H P
+洣	D D T D P H S P N
+洨	D D T D H P D P N
+洭	D D T H H H S H SZ
+洴	D D T D P H H P S
+洿	D D T H P N H H SZWG
+浉	D D T S P H S HZG S
+浛	D D T P N D HP S HZ H
+浟	D D T P S S P H P N
+浡	D D T H S D HG HP SG H
+浥	D D T S HZ H HZ S H SWG
+浬	D D T S HZ H H S H H
+浭	D D T H S HZ H H P N
+浰	D D T P H S P D S SG
+浲	D D T P HP N H H H S
+涄	D D T S HZ H S H H SZWG
+涍	D D T H S H P HP SG H
+涘	D D T PZ D P H H P N
+涢	D D T S HZ H S HZ P D
+涴	D D T D D HG P HP D HZG SWG
+淏	D D T S HZ H H H H P N
+淜	D D T P HZG H H P HZG H H
+淟	D D T S HZ H S S H P D
+淯	D D T D H PZ D S HZG H H
+淴	D D T P HZG P P D BXG D D
+渟	D D T D H S HZ H D HG H SG
+渼	D D T D P H H S H H P N
+湑	D D T HG S H P N S HZG H H
+湜	D D T S HZ H H H S H P N
+湝	D D T H ST P SWG P S HZ H H
+湣	D D T HZ H ST H XG S HZ H H
+湲	D D T P D D P H H P HP N
+湴	D D T D P H S S D P H
+溁	D D T H S S D HG H S P N
+溇	D D T D P H S P N PD P H
+溚	D D T H S S P N H S HZ H
+溞	D D T HP N D S HZ H S H D
+溠	D D T D P H H H P H S H
+溦	D D T S SZ S H P HZT P H P N
+溵	D D T P P HZ H H HZG P HZW HP N
+溹	D D T H S D HG PZ PZ D SG P D
+滃	D D T P N PZ D HZG D T HZG D T
+滆	D D T H S HZ H S HZG D P H S
+滉	D D T S HZ H H S D P H P SWG
+滍	D D T SZ S S H S HZ H S H D
+滪	D D T HP D HG SG H P S HZ P D
+滫	D D T P S S P HP N S HZG H H
+漋	D D T HPWG S P HP N H P H H S H
+漦	H H S P D P H P N H P SG HP P N
+漴	D D T S SZ S D D HG H H SG P D
+漹	D D T H S H S H H SZWG D D D D
+漻	D D T HZ D T HZ D T P N P P P
+漼	D D T S SZ S P S D H H H S H
+潏	D D T HP D HG SG P S HZG P D S HZ H
+潖	D D T H H S H H H S H HZ S H SWG
+潩	D D T S HZ H S H H S S H P D
+潵	D D T H S S H S HZG H H P H P N
+潽	D D T D P H S S D P H S HZ H H
+潾	D D T D P H S P N P HP D H SZ S
+澥	D D T P HP P HZG H H S HZG P P H H S
+澪	D D T H D HG S D D D D P N D HP D
+澭	D D T D H PZ PZ P P S D H H H S H
+澴	D D T S HZ S S H H S HZ H P ST P N
+澼	D D T HZ H P S HZ H D H D P H H S
+澽	D D T S H HG P H SWG H P WG P P P N
+濋	D D T H S P D H S P D HG S H P N
+濩	D D T H S S P S D H H H S H HP N
+瀼	D D T D H S HZ H S HZ H H H S S H P ST P N
+灈	D D T S HZ H H H S HZ H H H P S D H H H S H
+炆	D P P D D H P N
+炌	D P P D P N P S
+炟	D P P D S HZ H H H
+炣	D P P D H S HZ H SG
+烔	D P P D S HZG H S HZ H
+烝	HP SG HP P N H D D D D
+烠	D P P D H P S HZG H H
+烶	D P P D P H S H HZZP N
+烺	D P P D D HZ H H ST P N
+烻	D P P D P S H SZ HZZP N
+焆	D P P D S HZ H S HZG H H
+焌	D P P D PZ D P D P HP N
+焞	D P P D D H S HZ H HP SG H
+煁	D P P D H S S H H H P D SZ
+煃	D P P D H P N H S H H S H
+煋	D P P D S HZ H H P H H S H
+煓	D P P D S SZ S H P S HZG S S
+煟	D P P D S HZ H S H S HZG H H
+煴	D P P D S HZ H H S HZ S S H
+熇	D P P D D H S HZ H S HZG S HZ H
+熛	D P P D H S HZ S S H H H SG P D
+熜	D P P D P S HZ P HP D H D BXG D D
+熥	D P P D HP D S HZG H H S D HZZP N
+熻	D P P D P N H S HZ H HZG D T HZG D T
+燋	D P P D P S D H H H S H D D D D
+燏	D P P D HP D HG SG P S HZG P D S HZ H
+爔	D P P D D P H H S H P H S P D H SZWG XG P D
+爟	D P P D H S S S HZ H S HZ H P S D H H H S H
+牁	SZ S H P H S HZ H SG
+牂	SZ S H P D P H H H S
+牤	P H S T D H SZ
+牥	P H S T D H HZG P
+犨	P S D H H H S H P S D H H H S H P H H S
+狉	P WG P H P S D H
+狝	P WG P P HG SG P D
+猄	P WG P D H S HZ H SG P D
+猇	P WG P S H HG P H SWG P HZWG
+猯	P WG P S SZ S H P S HZG S S
+猰	P WG P H H H S HZG P H P N
+玃	P WG P S HZ H H H S HZ H H H P S D H H H S H HP N
+玒	H H S T H S H
+玓	H H S T P HZG D
+玕	H H S T H H S
+玘	H H S T HZ H SWG
+玞	H H S T H H P N
+玠	H H S T P N P S
+玡	H H S T H SZ SG P
+玤	H H S T H H H S
+玦	H H S T HZ H P N
+玭	H H S T H ST P SWG
+玱	H H S T P N HZG SWG
+玶	H H S T H D P H S
+玼	H H S T S H S T P SWG
+玿	H H S T HZG P S HZ H
+珇	H H S T S HZ H H H
+珋	H H S T P ST P HZG S
+珌	H H S T D BXG D P D
+珒	H H S T HZ H H H H S
+珕	H H S T HZG P HZG P HZG P
+珖	H H S T S D P H P SWG
+珛	H H S T H P S HZG H H
+珝	H H S T HZG D T HZG D T
+珢	H H S T HZ H H ST P N
+珦	H H S T P S HZG S HZ H
+珫	H H S T D H PZ D P SWG
+珰	H H S T S D P HZ H H
+珷	H H S T H H S H S T XG D
+珸	H H S T H S HZ H S HZ H
+珹	H H S T H P HZG XG P D
+琀	H H S T P N D HP S HZ H
+琄	H H S T S HZ H S HZG H H
+琈	H H S T P D D P HP SG H
+琔	H H S T D D HG H S H P N
+琟	H H S T P S D H H H S H
+琡	H H S T S H H SG P D HP N
+琫	H H S T H H H P N H H S
+琯	H H S T D D HG S HZ H HZ H
+琲	H H S T S H H H S H H H
+瑂	H H S T HZ S H P S HZ H H H
+瑅	H H S T S HZ H H H S H P N
+瑆	H H S T S HZ H H P H H S H
+瑑	H H S T SZ HP H P WG P P P N
+瑓	H H S T H S HZ D P H S P N
+瑔	H H S T P S HZ H H SG HP P N
+瑖	H H S T P S H H T P HZW HP N
+瑝	H H S T P S HZ H H H H S H
+瑢	H H S T D D HG P D P N S HZ H
+瑧	H H S T H H H P N P H S P D
+瑬	D D T D H PZ D P S SWG H H S H D
+瑱	H H S T H S S HZ H H H H P D
+瑳	H H S T D P H H H P H S H
+璆	H H S T HZ D T HZ D T P N P P P
+璈	H H S T H H S H HZG P P H P N
+璒	H H S T HP D P P N H S HZ H D P H
+璥	H H S T H S S P HZG S HZ H P H P N
+璪	H H S T S HZ H S HZ H S HZ H H S P N
+璬	H H S T P S HZ H H D H HZG P P H P N
+璮	H H S T D H S HZ S HZ H H S HZ H H H
+璱	H H S T H H S H H H S H D BXG D P D
+璲	H H S T D P H P WG P P P D D HZZP N
+瓀	H H S T H D HG S D D D D H P S HZG S S
+瓖	H H S T D H S HZ H S HZ H H H S S H P ST P N
+瓘	H H S T H S S S HZ H S HZ H P S D H H H S H
+瓻	P D H P S HZG S H ST HZWG D
+甗	S H HG P H SWG H S HZ H S HZG D P H S H ST HZWG D
+甡	P H H S T P H H S T
+畖	S HZ H S H P P ST D N
+畤	S HZ H S H H S H H SG D
+畯	S HZ H S H PZ D P D P HP N
+疁	S HZ H S H HZ D T HZ D T P N P P P
+疐	H S D HG S HZ H S H HG S H P N
+疢	D H P D T D P P N
+疭	D H P D T P D P N
+痓	D H P D T H PZ D H S H
+瘆	D H P D T PZ D H P N P P P
+癗	D H P D T H D HG S D D D D S HZ H S H
+癿	P S HZ H H HZWG
+皕	H P S HZ H H H P S HZ H H
+皛	P S HZ H H P S HZ H H P S HZ H H
+皞	P S HZ H H P S HZ H H H P N H S
+皦	P S HZ H H P S HZ H H D H HZG P P H P N
+皭	P S HZ H H P D D P S HZ S S H HZ H H ST D H SG D
+盉	P H S P D S HZ S S H
+盦	P N D HP H S HZ P SW H H S HZ S S H
+眊	S HZ H H H P H H SWG
+眬	S HZ H H H H P SWG P D
+睄	S HZ H H H S D P S HZG H H
+睎	S HZ H H H P D H P S HZG S
+瞋	S HZ H H H H S S HZ H H H H P D
+瞫	S HZ H H H H S HZ S S H S HZ H H H S
+矞	HP D HG SG P S HZG P D S HZ H
+矰	P H H P D D P S HZ S D P H S HZ H H
+矻	H P S HZ H P H HZWG
+矼	H P S HZ H H S H
+砄	H P S HZ H HZ H P N
+砆	H P S HZ H H H P N
+砠	H P S HZ H S HZ H H H
+砫	H P S HZ H D H H S H
+砮	PD P H HP N H P S HZ H
+砵	H P S HZ H H S P N H
+硁	H P S HZ H HP D H S H
+硊	H P S HZ H P HP H P HZG SWG
+硍	H P S HZ H HZ H H ST P N
+硔	H P S HZ H H S S H P D
+硙	H P S HZ H S SZ S HZ H SWG
+硿	H P S HZ H D D HG P D H S H
+碃	H P S HZ H H H S H S HZG H H
+碈	H P S HZ H P ST H XG S HZ H H
+碏	H P S HZ H H S S H S HZ H H
+碨	H P S HZ H S HZ H S H H ST P N
+碶	H P S HZ H H H H S HZG P H P N
+磏	H P S HZ H D P H HZ H H S S P N
+磜	H P S HZ H P HP D D HP N H H SG P D
+磹	H P S HZ H H S HZ S S H S HZ H H H S
+磻	H P S HZ H P D P H S P N S HZ H S H
+礌	H P S HZ H H D HG S D D D D S HZ H S H
+礵	H P S HZ H H D HG S D D D D H S P D S HZ H H H
+祃	D HP S D HZ SZWG H
+祊	D HP S D D H HZG P
+祋	D HP S D P HZW HP N
+祏	D HP S D H P S HZ H
+祕	D HP S D D BXG D P D
+祲	D HP S D HZ H H D HG HP N
+祼	D HP S D S HZ H H H S P N
+祾	D HP S D H S H P D P HP N
+禋	D HP S D H S HZ S S H H S H
+禒	D HP S D SZ HP H P WG P P P N
+禔	D HP S D S HZ H H H S H P N
+禘	D HP S D D H D P D HG S HZG S
+秬	P H S P D H HZ H SZ
+秾	P H S P D D HG P ST P N
+稌	P H S P D P N H H SG P D
+稑	P H S P D H S H P D H S H
+稙	P H S P D H S S HZ H H H H
+穄	P H S P D P HP D D HP N H H SG P D
+穙	P H S P D S S D P H D P H H H P N
+穜	P H S P D D H D P H S HZ H H S H H
+穟	P H S P D D P H P WG P P P D D HZZP N
+窅	D D HG P D S HZ H H H
+窊	D D HG P D P P ST D N
+窎	D D HG P D P HZG D SZWG H
+竘	D H D P T P HZG S HZ H
+糵	H S S P S HZ H HZ H D H D P H H S D P H S P N
+絜	H H H S HZG P PZ PZ D SG P D
+繄	H P H H P D SZ P HZW HP N PZ PZ D SG P D
+纮	PZ PZ T H P PZ D
+纴	PZ PZ T P H S H
+纻	PZ PZ T D D HG H
+纼	PZ PZ T HZ H SZWG S
+绖	PZ PZ T H PZ D H S H
+绤	PZ PZ T P D P N S HZ H
+绹	PZ PZ T P HZG P H H S SZ S
+缊	PZ PZ T S HZ H H S HZ S S H
+缐	PZ PZ T P S HZ H H SG HP P N
+缞	PZ PZ T D H S HZ H H P ST P N
+罶	S HZ S S H P ST D HZG P S HZ H S H
+罽	S HZ S S H H P D P P D D P P D S SG
+翂	HZ D T HZ D T P N HZG P
+翈	S HZ H H S HZG D T HZG D T
+翙	S SZ S P HP D HZG D T HZG D T
+翯	HZ D T HZ D T D H S HZ H S HZG S HZ H
+翷	D P H S P D P HP D H SZ S HZG D T HZG D T
+翾	S HZ S S H H S HZ H P ST P D HZG D T HZG D T
+耇	H S H P P HZG S HZ H
+耏	H P S HZG S S P P P
+耑	S SZ S H P S HZG S S
+耤	H H H S P D H S S H S HZ H H
+肸	P HZG H H P D H S
+胈	P HZG H H H P HP N D
+胠	P HZG H H H S H PZ D
+脟	P HZG H H P D D P H SG D
+脿	P HZG H H H H S H P ST P N
+腒	P HZG H H HZ H P H S S HZ H
+腘	P HZG H H S HZ H H S H D H
+腨	P HZG H H S SZ S H P S HZG S S
+腯	P HZG H H P P H S S HZ H H H
+膙	P HZG H H HZ H SZWG S HZ H S HZ H S H D
+臑	P HZG H H H D HG S D D D D H P S HZG S S
+臜	P HZG H H P H S H P ST P H S H P SWG S HZ P D
+舠	P P HZG D H D HZG P
+舥	P P HZG D H D HZ S H SWG
+舲	P P HZG D H D P N D HP D
+艅	P P HZG D H D P N H H SG P D
+艎	P P HZG D H D P S HZ H H H H S H
+芠	H S S D H P N
+芣	H S S H P S D
+芼	H S S P H H SWG
+苉	H S S H P SW SZ
+苾	H S S D BXG D P D
+茀	H S S HZ H SZWG P S
+茋	H S S P ST H XG D
+茓	H S S D D HG P N
+茽	H S S P S S HZ H S
+荁	H S S H S HZ H H H
+荄	H S S D H PZ P P D
+荓	H S S D P H H P S
+荖	H S S H S H P P SWG
+荙	H S S H P D D HZZP N
+莙	H S S HZ H H P S HZ H
+莝	H S S P D P D H S H
+莿	H S S H S HZG S P D S SG
+菍	H S S P N D HP D BXG D D
+菼	H S S D P P D D P P N
+萚	H S S H SG T HP N H H S
+萳	H S S H S S HZG D P H H S
+萹	H S S D HZ H P S HZG H S S
+葎	H S S P P S HZ H H H H S
+葖	H S S D D HG P D H P N D
+葰	H S S P S PZ D P D P HP N
+葴	H S S H P H S HZ H XG P D
+蒄	H S S D HG H H P SWG H SG D
+蒐	H S S P S HZ H H P SWG PZ D
+蒟	H S S D H D P H P HZG S HZ H
+蒨	H S S P S H H S H S HZG H H
+蒱	H S S H SG T H S HZG H H S D
+蒻	H S S HZ H SZWG D T HZ H SZWG D T
+蓂	H S S D HG S HZ H H D H P D
+蓇	H S S S HZ HZ D HG S HZG H H
+蓏	H S S P P ST D D P P ST D D
+蔀	H S S D H D P H S HZ H HPWG S
+蔃	H S S HZ H SZWG S HZ H S HZ H S H D
+蔈	H S S H S HZ S S H H H SG P D
+蔊	H S S D P P D S HZ H H H H S
+蕰	H S S D D T S HZ H H S HZ S S H
+薢	H S S P HP P HZG H H S HZG P P H H S
+薸	H S S D D T H S HZ S S H H H SG P D
+薿	H S S P SWG P H H P D HP D HG S H P N
+藟	H S S S HZ H S H S HZ H S H S HZ H S H
+藦	H S S D H P H S P D H S P N P H H SG
+蘘	H S S D H S HZ H S HZ H H H S S H P ST P N
+虓	P HZWG S H HG P H SWG P HZWG
+虤	S H HG P H SWG P HZWG S H HG P H SWG P HZWG
+虷	S HZ H S H D H H S
+虸	S HZ H S H D HP SG H
+蚄	S HZ H S H D D H HZG P
+蚆	S HZ H S H D HZ S H SWG
+蚲	S HZ H S H D H D P H S
+蛃	S HZ H S H D H S HZG P D
+蜎	S HZ H S H D S HZ H S HZG H H
+蝘	S HZ H S H D H S HZ H H PD P H SZ
+蝲	S HZ H S H D H S HZ H S P D S SG
+螠	S HZ H S H D D P H P D S HZ S S H
+螱	HZ H P H H SG P D H SG D S HZ H S H D
+蟏	S HZ H S H D H S S HZ H H S P S P D
+蟫	S HZ H S H D H S HZ S S H S HZ H H H S
+蠋	S HZ H S H D S HZ S S H P HZG S HZ H S H D
+衃	P S HZ S S T H P S D
+衎	P P S H H SG H H S
+袆	D HP S P D H H HZG S
+袗	D HP S P D P N P P P
+袪	D HP S P D H S H PZ D
+袯	D HP S P D SZ P HP N D
+裈	D HP S P D D HG H PZ H S
+褕	D HP S P D P N H S HZG H H S SG
+褟	D HP S P D S HZ H H HZG D T HZG D T
+褯	D HP S P D D H P H S S H S HZG S
+襕	D HP S P D D S HZG H S HZ D P H S P D
+襚	D HP S P D D P H P WG P P P D D HZZP N
+襜	D HP S P D P HP H P P D D H H H S HZ H
+襫	D HP S P D H H P S HZ H H H P S HZ H H P N
+觃	S HZ P SWG HP SG H
+觟	P HP P HZG H H S H S H H S H
+觭	P HP P HZG H H S H P D H S HZ H SG
+觱	H P H S HZ H XG P D P HP P HZG H H S
+訚	D S HZG D H H H S HZ H
+詟	H P SWG P D D H H H S HZ H
+讱	D HZT HZG P D
+讻	D HZT P D SZ S
+诇	D HZT S HZG S HZ H
+诐	D HZT HG P S HP N
+谼	P D P D S HZ H H S S H P D
+谿	P D D P PZ PZ D H P N P D P N S HZ H
+豨	H P WG P P P N P D H P S HZG S
+豮	H P WG P P P N H S H S S S HZ P D
+貆	P D D P WG P P H S HZ H H H
+赑	S HZ P D S HZ P D S HZ P D
+赒	S HZ P D P HZG H S H S HZ H
+赗	S HZ P D S HZ H H S HZ H H H
+赪	H S H P SG P D S H S HZ P D
+趯	H S H S H P N HZ D T HZ D T P S D H H H S H
+邘	H H SG HPWG S
+邠	P N HZG P HPWG S
+邲	D BXG D P D HPWG S
+邽	H S H H S T HPWG S
+邿	H S H H SG D HPWG S
+郃	P N H S HZ H HPWG S
+郈	P P H S HZ H HPWG S
+郚	H S HZ H S HZ H HPWG S
+郤	P D P D S HZ H HPWG S
+郪	H HZ H H S PD P H HPWG S
+郿	HZ S H P S HZ H H H HPWG S
+鄀	H S S H P S HZ H HPWG S
+鄃	P D H S HZG H H S SG HPWG S
+鄅	P S HZ H S HZG S T D HPWG S
+鄌	D H P HZ H H S S HZ H HPWG S
+鄗	D H S HZ H S HZG S HZ H HPWG S
+鄘	D H P HZ H H S HZG H H S HPWG S
+鄚	H S S S HZ H H H P N HPWG S
+鄜	D H P HZ S S H H ST P SWG HPWG S
+鄫	D P S HZ S D P H S HZ H H HPWG S
+酂	P H S H P ST P H S H P SWG S HZ P D HPWG S
+酦	H S HZ P SW H H SZ P HP N D
+酺	H S HZ P SW H H H S HZG H H S D
+醨	H S HZ P SW H H D H P D SZ S S HZG PZ D
+醾	H S HZ P SW H H D H P H S P D H S P N D P H S P N
+钘	P H H H ST H H P S
+铏	P H H H ST H H P S S SG
+铚	P H H H ST H PZ D H S H
+铻	P H H H ST H S HZ H S HZ H
+锜	P H H H ST H P D H S HZ H SG
+锧	P H H H ST P P H S S HZ P D
+锳	P H H H ST H S S S HZ H P N
+锽	P H H H ST P S HZ H H H H S H
+镃	P H H H ST D P H PZ PZ D PZ PZ D
+镈	P H H H ST H S HZ H H S D H SG D
+镋	P H H H ST S D P D HG S HZ H P SWG
+镠	P H H H ST HZ D T HZ D T P N P P P
+镮	P H H H ST S HZ S S H H S HZ H P ST P N
+镴	P H H H ST PD PD PD S HZ P D H ST D D ST D D XG
+阇	D S HZG H S H P S HZ H H
+阘	D S HZG S HZ H H HZG D T HZG D T
+陎	HPWG S P H H S P N
+陑	HPWG S H P S HZG S S
+隃	HPWG S P N H S HZG H H S SG
+隺	D HG P S D H H H S H
+雊	P HZG S HZ H P S D H H H S H
+靬	H S S H S HZ H H S H H S
+靰	H S S H S HZ H H S H P SWG
+靸	H S S H S HZ H H S P HZZP N
+靺	H S S H S HZ H H S H H S P N
+靽	H S S H S HZ H H S D P H H S
+靿	H S S H S HZ H H S PZ PZ D HZG P
+鞁	H S S H S HZ H H S HG P S HP N
+鞡	H S S H S HZ H H S H SG T D H D P H
+鞧	H S S H S HZ H H S D P H S HZ P SW H H
+鞨	H S S H S HZ H H S S HZ H H P HZG P D SZ
+鞬	H S S H S HZ H H S HZ H H H H S HZZP N
+鞮	H S S H S HZ H H S S HZ H H H S H P N
+鞳	H S S H S HZ H H S H S S P N H S HZ H
+韂	H S S H S HZ H H S P HP H P P D D H H H S HZ H
+韨	H H HZG S H P HP N D
+颋	P H S H HZZP N H P S HZ P D
+颎	P SWG D P P D H P S HZ P D
+颙	S HZ H H S HZG S T D H P S HZ P D
+飐	P HXG P D S H S HZ H
+飔	P HXG P D S HZ H S H D BXG D D
+飗	P HXG P D P ST D HZG P S HZ H S H
+饳	P HG ST SZ S S SZ S
+饻	P HG ST D H P ST P N
+馉	P HG ST S HZ HZ D HG S HZG H H
+馌	P HG ST H S H PZ D S HZ S S H
+馝	P H S P N S HZ H H D BXG D P D
+馞	P H S P N S HZ H H H S D HG HP SG H
+馧	P H S P N S HZ H H S HZ H H S HZ S S H
+驲	HZ SZWG T S HZ H H
+骃	HZ SZWG T S HZ H P D H
+骉	HZ SZWG T HZ SZWG T HZ SZWG T
+骍	HZ SZWG T D H D P H H S
+骎	HZ SZWG T HZ H H D HG HP N
+骕	HZ SZWG T HZ H H S P S P D
+骙	HZ SZWG T HP D P P N H H P D
+骦	HZ SZWG T H D HG S D D D D H S P D S HZ H H H
+髃	S HZ HZ D HG S HZG H H S HZ H H S HZG S T D
+髎	S HZ HZ D HG S HZG H H HZ D T HZ D T P N P P P
+髢	H S H H H PZ D P P P HZG S SWG
+髽	H S H H H PZ D P P P P D P D H S H
+鬒	H S H H H PZ D P P P H S S HZ H H H H P D
+鬘	H S H H H PZ D P P P S HZ H H S HZ S S H HP N
+鬶	H H P D S HZ P SWG H S HZ H S HZG D P H S
+鬷	H S HZ H S HZG D P H S P D SZ S P D P HP D
+魆	P S HZ H H P SWG PZ D H ST XG P D
+魋	P S HZ H H P SWG PZ D P S D H H H S H
+鱽	P HP S HZ H S H T HZG P
+鱾	P HP S HZ H S H T HZ H SWG
+鲀	P HP S HZ H S H T H SZ S SWG
+鲃	P HP S HZ H S H T HZ S H SWG
+鲉	P HP S HZ H S H T S HZ H S H
+鲊	P HP S HZ H S H T P H S H H
+鲌	P HP S HZ H S H T P S HZ H H
+鲏	P HP S HZ H S H T HG P S HP N
+鲖	P HP S HZ H S H T S HZG H S HZ H
+鲗	P HP S HZ H S H T S HZ P D S SG
+鲘	P HP S HZ H S H T P P H S HZ H
+鲙	P HP S HZ H S H T P N H H PZ D
+鲪	P HP S HZ H S H T HZ H H P S HZ H
+鲬	P HP S HZ H S H T HP D S HZG H H S
+鲯	P HP S HZ H S H T H S S H H H P D
+鲹	P HP S HZ H S H T PZ D H P N P P P
+鲾	P HP S HZ H S H T H S HZ H S HZ H S H
+鲿	P HP S HZ H S H T S D P D HG H H PZ D
+鳀	P HP S HZ H S H T S HZ H H H S H P N
+鳁	P HP S HZ H S H T S HZ H H S HZ S S H
+鳂	P HP S HZ H S H T S HZ H S H H ST P N
+鳈	P HP S HZ H S H T P S HZ H H SG HP P N
+鳑	P HP S HZ H S H T D H D P D HG D H HZG P
+鳒	P HP S HZ H S H T D P H HZ H H S S P N
+鳚	P HP S HZ H S H T HZ H P H H SG P D H SG D
+鳛	P HP S HZ H S H T HZ D T HZ D T P S HZ H H
+鳠	P HP S HZ H S H T H S S P S D H H H S H HP N
+鳡	P HP S HZ H S H T H P H S HZ H XG P D D BXG D D
+鳣	P HP S HZ H S H T D H S HZ S HZ H H S HZ H H H
+鳤	P HP S HZ H S H T P H D P H D D D HG S HZ H HZ H
+鸤	HZ H P P HZG D SZWG H
+鸧	P D HZG SWG P HZG D SZWG H
+鸰	P D D HP D P HZG D SZWG H
+鸻	P P S H H SG P HZG D SZWG H
+鸼	P P HZG D H D P HZG D SZWG H
+鹍	S HZ H H H ST P SWG P HZG D SZWG H
+鹐	P HP P S H HZ H H P HZG D SZWG H
+鹒	D H P HZ H H P N P HZG D SZWG H
+鹔	HZ H H S P S P D P HZG D SZWG H
+鹖	S HZ H H P HZG P D SZ P HZG D SZWG H
+鹙	P H S P D D P P N P HZG D SZWG H
+鹝	H S HZ H S HZG D P H S P HZG D SZWG H
+鹟	P N PZ D HZG D T HZG D T P HZG D SZWG H
+鹠	P ST D HZG P S HZ H S H P HZG D SZWG H
+鹡	D T P D P N S HZG H H P HZG D SZWG H
+鹢	D P H P D S HZ S S T P HZG D SZWG H
+鹯	D H S HZ S HZ H H S HZ H H T P HZG D SZWG H
+鹲	H S S D HG H H P WG P P P N P HZG D SZWG H
+鹴	H D HG S D D D D H S P D S HZ H H H P HZG D SZWG H
+麀	D H P HZ S S H H ST P SWG P SWG
+麑	D H P HZ S S H H ST P SWG P S H HZ H H P SWG
+麖	D H P HZ S S H H ST P SWG D H S HZ H SG P D
+麹	H H S H P HP D P HZG D P H S P D
+黡	H P H P N D S HZ D P H S H H D D D D
+鼒	H SG P S HZ H H H SZZ H P S H S HZ
+鼩	P S H HZ H H ST D D ST D D XG P HZG S HZ H
+鼫	P S H HZ H H ST D D ST D D XG H P S HZ H
+鼱	P S H HZ H H ST D D ST D D XG H H S H S HZG H H
+齁	P S HZ H H H S HZ H S H H P S P HZG S HZ H
+龁	S H S H P D SZ S P H HZWG
+龂	S H S H P D SZ S P P H S

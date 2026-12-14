@@ -40,7 +40,7 @@ pub enum StrokeShape {
     WG,
     XG,
     BXG,
-    /// A stroke of one of the five kinds only (rime-stroke's order of a character the mainland table lacks).
+    /// A stroke of one of the five kinds only (a character stroke-order.tsv has no shapes of).
     ZHE,
 }
 

@@ -1,7 +1,7 @@
 {
     "uniqueId": "rime/rime-stroke",
     "artifactVersion": "1e8fff9b",
-    "description": "characters by their strokes, for pinyin's u lookup (from CNS11643 and the 北大中文論壇 table, as rime-stroke gathered them)",
+    "description": "the strokes the stroke table derives one mainland order a character from (lexicon/stroke-kinds.tsv), for stroke input, the stroke filter and pinyin's u lookup (CNS11643's and the 北大中文論壇 table's orders, as rime-stroke gathered them)",
     "name": "rime/rime-stroke",
     "website": "https://github.com/rime/rime-stroke",
     "tag": "native",

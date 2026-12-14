@@ -7,10 +7,10 @@
 use super::filter::{LOOK_AHEAD, SINGLES};
 use super::lookup::{BLOCK_TABLE, KEY};
 use super::{
-    Mainland, ModelWords, StrokeFilter, StrokeFilterSession, StrokeIndex, StrokeLookup, StrokeOptions, StrokeParts,
+    ModelWords, StrokeFilter, StrokeFilterSession, StrokeIndex, StrokeLookup, StrokeOptions, StrokeParts,
     StrokeSession, StrokeWords, Strokes,
 };
-use crate::data::{CharInfo, NO_WORD, PinyinData, WordIndex};
+use crate::data::{NO_WORD, PinyinData, WordIndex};
 use crate::lattice::{CharReadings, CoarseWords, PREDICTOR_USER_WEIGHT, Predictor, char_readings_of};
 use crate::learn::clock::LearnClock;
 use crate::learn::habits::{Habits, LogHabits};
@@ -36,10 +36,7 @@ pub struct StrokeSessionData<'d> {
     pub strokes: &'d Strokes<'d>,
     pub words: Rc<StrokeWords<'d, 'd>>,
     pub text_words: &'d ModelWords<'d, 'd>,
-    /// The index with the mainland's orders, and without.
-    pub with_mainland: Rc<StrokeIndex<'d, 'd>>,
-    pub without: Rc<StrokeIndex<'d, 'd>>,
-    pub char_info: Option<&'d CharInfo<'d>>,
+    pub stroke_index: Rc<StrokeIndex<'d, 'd>>,
 }
 
 /// Runs [script] (`StrokeSessionDump.run`), the lines into [out].
@@ -50,7 +47,7 @@ pub fn run<'d>(d: &'d StrokeSessionData<'d>, script: &str, out: &mut String) {
     }
 }
 
-const ON: [&str; 8] = ["order", "offer", "prediction", "user", "block", "mainland", "strokes", "lookupblock"];
+const ON: [&str; 7] = ["order", "offer", "prediction", "user", "block", "strokes", "lookupblock"];
 
 /// `StrokeSessionDump.clock`.
 struct LearnAt(AtomicI64);
@@ -365,13 +362,8 @@ impl<'d> Runner<'d> {
         let made = match self.wrap.as_str() {
             "filter" => {
                 let stroke = self.stroke();
-                let orders: &'d dyn Mainland = match self.d.char_info {
-                    Some(c) if self.on("mainland") => c,
-                    _ => &(),
-                };
-                let filter = self
-                    .on("strokes")
-                    .then(|| StrokeFilter::new(Some(self.d.strokes), orders, self.look_ahead, self.singles));
+                let filter =
+                    self.on("strokes").then(|| StrokeFilter::new(Some(self.d.strokes), self.look_ahead, self.singles));
                 Made::Filter(Box::new(StrokeFilterSession::new(stroke, filter, self.page)))
             }
             "lookup" => Made::Lookup(Box::new(self.lookup())),
@@ -383,7 +375,7 @@ impl<'d> Runner<'d> {
     fn stroke(&mut self) -> StrokeSession<'d> {
         let d = self.d;
         let user = self.on("user");
-        let index = if self.on("mainland") { &d.with_mainland } else { &d.without };
+        let index = &d.stroke_index;
         let habits: Arc<dyn Habits> = self.habits.clone();
         let forgets = self.habits.clone();
         let (held, readings) = (self.held.clone(), self.readings.clone());

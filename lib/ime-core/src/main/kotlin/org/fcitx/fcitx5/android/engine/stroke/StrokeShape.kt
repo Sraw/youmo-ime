@@ -45,7 +45,7 @@ enum class StrokeShape(val code: String, val kind: Int, val shown: Char) {
     XG("XG", 5, '㇂'), // 斜钩 戈
     BXG("BXG", 5, '㇃'), // 卧钩 心
 
-    /** A stroke of one of the five kinds only (rime-stroke's order of a character the mainland table lacks). */
+    /** A stroke of one of the five kinds only (a character stroke-order.tsv has no shapes of). */
     ZHE("", 5, '乛'),
     ;
 

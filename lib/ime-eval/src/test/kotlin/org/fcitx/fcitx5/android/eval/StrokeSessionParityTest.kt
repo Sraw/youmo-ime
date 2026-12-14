@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.eval
 
 import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.data.PinyinData
-import org.fcitx.fcitx5.android.engine.phrase.CharInfo
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -45,7 +44,6 @@ class StrokeSessionParityTest {
     private fun dump(data: File) = StrokeSessionDump(
         pinyin(data),
         CodeTable.load(ByteBuffer.wrap(File(data, "stroke.data").readBytes())),
-        CharInfo.load(ByteBuffer.wrap(File(data, "charinfo.data").readBytes())),
     )
 
     private fun record(data: File, dir: File) {

@@ -128,6 +128,36 @@ class StrokeInputUatTest {
         expectFirst("是不是")
     }
 
+    @Test
+    @Uat("TBL-95")
+    fun aCharacterIsTypedByTheMainlandsOrderAloneNotTaiwans() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        // the mainland's order, then rime-stroke's Taiwan one (出 丨乛丨乛丨, 必 丶乛丶丶丿, 花 丨一一丨…)
+        for ((c, mainland, taiwan) in listOf(Triple("出", "zsszs", "szszs"), Triple("必", "nznpn", "nznnp"), Triple("花", "hsspspz", "shhspshz"))) {
+            strokes(mainland)
+            assertTrue("$c by $mainland: ${candidates.take(SHOWN)}", c in candidates.take(FIRST_PAGE))
+            clear()
+            strokes(taiwan)
+            assertTrue("$c by $taiwan: ${candidates.take(SHOWN)}", c !in candidates)
+            clear()
+        }
+    }
+
+    @Test
+    @Uat("TBL-96")
+    fun aCharacterOfTheTablePastTheBmpIsTyped() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        // 𬌗 (牙 合), one of the 通用规范汉字表's 196 past the BMP
+        strokes("hzsppnhszh")
+        assertTrue(candidates.take(SHOWN).toString(), "𬌗" in candidates.take(FIRST_PAGE))
+        pick("𬌗")
+        expectText("𬌗")
+        expectPreedit("")
+    }
+
+    private fun HostReplay.clear() {
+        key(EngineReplay.symOf(Keyboard.strokeInputKey(StrokeKeys.CLEAR)), HostKeyStates.VIRTUAL)
+        pause()
+    }
+
     private companion object {
         const val FIRST_PAGE = 5
         const val SHOWN = 10

@@ -10,7 +10,7 @@
 //!   says, and the decoder over it, in the lines of ime-eval's UserDump.
 //! - `dict-compile <pinyin.data> <out.ymd> <source>...`: libime text dictionaries merged into a user dictionary, as
 //!   DictionaryCompiler makes it over the same base; the counts and time on stderr.
-//! - `stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]`: 笔画's lists for a script, in
+//! - `stroke-dump <pinyin.data> <stroke.data> <inputs>`: 笔画's lists for a script, in
 //!   the format of ime-eval's `stroke-dump`; the time to make the index and to run the script on stderr.
 //! - `table-dump <table.data> <inputs> [<pinyin.data>]`: each code's candidates in a table, in the format of
 //!   ime-eval's `table-dump`; the pinyin data's model weighs them where the script turns it on.
@@ -31,7 +31,7 @@
 //!   format of ime-eval's `engine-dump`; optional files (emoji, 拆字) under the dirs as the text pack lays them out, the
 //!   first dir holding a file giving it. A directory for the script: each `*.script` in it, the data read once, its
 //!   lines to `*.rust` beside it (the UAT replay's, `uat-rust`).
-//! - `stroke-session-dump <pinyin.data> <stroke.data> <script> [--charinfo <charinfo.data>]`: the 笔画 sessions
+//! - `stroke-session-dump <pinyin.data> <stroke.data> <script>`: the 笔画 sessions
 //!   driven by a script, in the format of ime-eval's `stroke-session-dump`; the times to make and run on stderr.
 //! - `table-session-dump <table.data> <pinyin.data> <script>`: a table session driven by a script, the pinyin data
 //!   its word model and lookup, in the format of ime-eval's `table-session-dump`; the time to run it on stderr.
@@ -53,14 +53,14 @@ use youmo_engine::reading::dump::ReadingDump;
 use youmo_engine::stroke::char_score;
 use youmo_engine::stroke::dump::{StrokeDump, StrokeParts};
 use youmo_engine::stroke::session_dump::StrokeSessionData;
-use youmo_engine::stroke::{Mainland, StrokeIndex, StrokeWords, Strokes};
+use youmo_engine::stroke::{StrokeIndex, StrokeWords, Strokes};
 use youmo_engine::table::TableDictionary;
 use youmo_engine::user::{DictionaryFile, dictionary_compiler};
 use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine english-session-dump <english.data> <script>\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>...\n       youmo-engine phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]\n       youmo-engine reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]\n       youmo-engine session-dump <pinyin.data> <script>\n       youmo-engine engine-dump <pinyin.data> <script|dir> [<dir>[:<dir>...]]\n       youmo-engine stroke-session-dump <pinyin.data> <stroke.data> <script> [--charinfo <charinfo.data>]\n       youmo-engine table-session-dump <table.data> <pinyin.data> <script>\n       youmo-engine glide-session-dump <pinyin.data> <script> [--table <table.data> --name <kind>]\n       youmo-engine handwriting-session-dump <pinyin.data> <script>\n       youmo-engine voice-post <clips.tsv>"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs>\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine english-session-dump <english.data> <script>\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>...\n       youmo-engine phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]\n       youmo-engine reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]\n       youmo-engine session-dump <pinyin.data> <script>\n       youmo-engine engine-dump <pinyin.data> <script|dir> [<dir>[:<dir>...]]\n       youmo-engine stroke-session-dump <pinyin.data> <stroke.data> <script>\n       youmo-engine table-session-dump <table.data> <pinyin.data> <script>\n       youmo-engine glide-session-dump <pinyin.data> <script> [--table <table.data> --name <kind>]\n       youmo-engine handwriting-session-dump <pinyin.data> <script>\n       youmo-engine voice-post <clips.tsv>"
     );
     ExitCode::from(2)
 }
@@ -206,18 +206,12 @@ fn dict_compile(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
 fn stroke_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     let (data_map, table_map) = (map(&args[2])?, map(&args[3])?);
     let script = std::fs::read_to_string(&args[4])?;
-    let info_map = match args.iter().position(|a| a == "--charinfo") {
-        Some(at) => Some(map(args.get(at + 1).ok_or("--charinfo needs a file")?)?),
-        None => None,
-    };
     let started = Instant::now();
     let data = PinyinData::open(&data_map, false)?;
-    let char_info = info_map.as_ref().map(|m| CharInfo::open(m, false)).transpose()?;
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let strokes = Strokes::new(CodeTable::open(&table_map, false)?, char_score(&data, &index))?;
     let words = StrokeWords::of(&strokes, &data, &index);
-    let parts =
-        StrokeParts { data: &data, index: &index, strokes: &strokes, words: &words, char_info: char_info.as_ref() };
+    let parts = StrokeParts { data: &data, index: &index, strokes: &strokes, words: &words };
     let mut dump = StrokeDump::new(&parts);
     let made = started.elapsed();
     let (mut lines, mut out) = (String::new(), BufWriter::new(std::io::stdout().lock()));
@@ -240,31 +234,20 @@ fn stroke_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
 fn stroke_session_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     let (data_map, table_map) = (map(&args[2])?, map(&args[3])?);
     let script = std::fs::read_to_string(&args[4])?;
-    let info_map = match args.iter().position(|a| a == "--charinfo") {
-        Some(at) => Some(map(args.get(at + 1).ok_or("--charinfo needs a file")?)?),
-        None => None,
-    };
     let started = Instant::now();
     let data = PinyinData::open(&data_map, false)?;
-    let char_info = info_map.as_ref().map(|m| CharInfo::open(m, false)).transpose()?;
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let strokes = Strokes::new(CodeTable::open(&table_map, false)?, char_score(&data, &index))?;
     let words = StrokeWords::of(&strokes, &data, &index);
     let text_words = TextWords::new(&data.model, &index, ModelScores(&data.model));
-    let orders: &dyn Mainland = match char_info.as_ref() {
-        Some(c) => c,
-        None => &(),
-    };
-    let (with_mainland, without) = (StrokeIndex::new(&strokes, orders), StrokeIndex::new(&strokes, &()));
+    let stroke_index = StrokeIndex::new(&strokes);
     let d = StrokeSessionData {
         data: &data,
         index: &index,
         strokes: &strokes,
         words: std::rc::Rc::new(words),
         text_words: &text_words,
-        with_mainland: std::rc::Rc::new(with_mainland),
-        without: std::rc::Rc::new(without),
-        char_info: char_info.as_ref(),
+        stroke_index: std::rc::Rc::new(stroke_index),
     };
     let made = started.elapsed();
     let ran = Instant::now();

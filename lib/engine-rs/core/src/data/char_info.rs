@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::{BitPacked, DataFile, Result, ensure};
-use crate::stroke::{StrokeKeys, StrokeShape, Strokes};
+use crate::stroke::{StrokeShape, Strokes};
 
 /// A character's radical, strokes, parts and stroke order (`engine/charinfo.data`), `CharInfo` of
-/// `engine/phrase/CharInfo.kt`: its card's [entry](Self::of), and the mainland stroke orders 笔画 ranks by. The
+/// `engine/phrase/CharInfo.kt`: its card's [entry](Self::of). The
 /// writer (`CharInfoBuilder`) stays Kotlin: the pack is built on the JVM.
 pub struct CharInfo<'a> {
     chars: BitPacked<'a>,
@@ -134,41 +134,11 @@ impl<'a> CharInfo<'a> {
         Some((from..to).map(|i| self.key(i)).collect())
     }
 
-    /// `orderStartsWith`: whether the stroke order starts with [keys]; None if unknown.
-    pub fn order_starts_with(&self, code_point: i32, keys: &[u16]) -> Option<bool> {
-        let (from, to) = self.order(code_point)?;
-        if to - from < keys.len() {
-            return Some(false);
-        }
-        Some(keys.iter().enumerate().all(|(i, &k)| self.key(from + i) == k))
-    }
-
-    /// `orderMatches`: whether the mainland order starts with [pattern] ([whole]: is just [pattern]), [wildcard]
-    /// standing for any one stroke; None where this has no order for it.
-    pub fn order_matches(&self, code_point: i32, pattern: &[u16], wildcard: u16, whole: bool) -> Option<bool> {
-        let (from, to) = self.order(code_point)?;
-        let length = to - from;
-        if if whole { length != pattern.len() } else { length < pattern.len() } {
-            return Some(false);
-        }
-        Some(pattern.iter().enumerate().all(|(i, &p)| p == wildcard || self.key(from + i) == p))
-    }
-
     pub fn size(&self) -> usize {
         self.chars.size
     }
 
     pub fn taken(&self) -> usize {
         self.part_chars.size
-    }
-}
-
-impl crate::stroke::Mainland for CharInfo<'_> {
-    fn order_matches(&self, code_point: i32, pattern: &[u16], whole: bool) -> Option<bool> {
-        CharInfo::order_matches(self, code_point, pattern, StrokeKeys::WILDCARD, whole)
-    }
-
-    fn order_starts_with(&self, code_point: i32, keys: &[u16]) -> Option<bool> {
-        CharInfo::order_starts_with(self, code_point, keys)
     }
 }

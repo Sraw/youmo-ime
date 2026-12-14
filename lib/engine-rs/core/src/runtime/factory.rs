@@ -658,7 +658,7 @@ fn aux_source<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<Aux
     }
 }
 
-// `StrokeFilter(it, assets::strokes, pageSize, singles) { charInfo.orderStartsWith }`; tones by the pinyin typed
+// `StrokeFilter(it, assets::strokes, pageSize, singles)`; tones by the pinyin typed
 fn stroke_filter<'d>(
     made: Box<dyn EngineSession + 'd>,
     s: &EngineSettings,
@@ -666,12 +666,10 @@ fn stroke_filter<'d>(
     reads_pinyin: bool,
 ) -> StrokeFilterSession<'d, 'd, Box<dyn EngineSession + 'd>> {
     let assets = &parts.assets;
-    let mainland = assets.mainland();
     let singles = s.stroke_singles.max(0) as usize;
     let tones: Option<&'d dyn ReadingTable> = reads_pinyin.then_some(&assets.pinyin.tones);
     let strokes: Option<&'d dyn StrokeStarts> = assets.strokes().map(|st| st as &dyn StrokeStarts);
-    let filter =
-        StrokeFilter::new(strokes, mainland, FILTER_LOOK_AHEAD, singles).with_mode(s.stroke_mode).with_tones(tones);
+    let filter = StrokeFilter::new(strokes, FILTER_LOOK_AHEAD, singles).with_mode(s.stroke_mode).with_tones(tones);
     StrokeFilterSession::new(made, Some(filter), s.page_size as usize)
 }
 

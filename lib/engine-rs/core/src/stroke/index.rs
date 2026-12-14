@@ -1,40 +1,34 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::{Mainland, StrokeKeys, Strokes, java_compare};
-use std::collections::{HashSet, VecDeque};
+use super::{StrokeKeys, Strokes, java_compare};
+use std::collections::HashSet;
 
 /// 笔画's characters by a pattern of [`Strokes::KEYS`] and [`StrokeKeys::WILDCARD`]s (one stroke each), a prefix of
-/// any order the table has: `StrokeIndex` of `engine/stroke/StrokeIndex.kt`. [mainland] says whether a
-/// character's mainland order matches; one matched by another order alone goes after the likelier ones.
+/// the character's order: `StrokeIndex` of `engine/stroke/StrokeIndex.kt`.
 pub struct StrokeIndex<'s, 'a> {
     strokes: &'s Strokes<'a>,
-    mainland: &'s dyn Mainland,
     rank_of: Vec<i32>,
 }
-
-/// In the sentence model's log10 units: a character matched by another order alone ranks as one ten times rarer.
-pub const ALT_PENALTY: f32 = 1.0;
 // past this many entries the ranked table is walked instead, stopping once a page is found
 const SORTED_MAX: i64 = 4096;
 const EXPANDED_MAX: usize = 3;
 
 impl<'s, 'a> StrokeIndex<'s, 'a> {
-    pub fn new(strokes: &'s Strokes<'a>, mainland: &'s dyn Mainland) -> Self {
+    pub fn new(strokes: &'s Strokes<'a>) -> Self {
         let order = strokes.order();
         let mut rank_of = vec![0; order.len()];
         for (i, &e) in order.iter().enumerate() {
             rank_of[e as usize] = i as i32;
         }
-        StrokeIndex { strokes, mainland, rank_of }
+        StrokeIndex { strokes, rank_of }
     }
 
     pub fn strokes(&self) -> &'s Strokes<'a> {
         self.strokes
     }
 
-    /// `chars`: the characters [pattern] starts, each once, made as they are gone through: the mainland's
-    /// likeliest first, those of another order alone held back by [`ALT_PENALTY`].
+    /// `chars`: the characters [pattern] starts, each once, likeliest first, made as they are gone through.
     pub fn chars(&self, pattern: &[u16]) -> Chars<'_, 's, 'a> {
         let valid =
             !pattern.is_empty() && pattern.iter().all(|&p| p == StrokeKeys::WILDCARD || Strokes::KEYS.contains(&p));
@@ -46,39 +40,19 @@ impl<'s, 'a> StrokeIndex<'s, 'a> {
                 None => Source::Order(0),
             }
         };
-        Chars {
-            index: self,
-            pattern: pattern.to_vec(),
-            source,
-            seen: HashSet::new(),
-            held: VecDeque::new(),
-            ready: VecDeque::new(),
-            drained: false,
-        }
+        Chars { index: self, pattern: pattern.to_vec(), source, seen: HashSet::new() }
     }
 
-    /// `heldBack`: whether [text], one of [chars] of [pattern], matched only by an order not the mainland's.
-    pub fn held_back(&self, text: &[u16], pattern: &[u16]) -> bool {
-        text.len() == 1 && self.mainland.order_matches(text[0] as i32, pattern, false) == Some(false)
-    }
-
-    /// `whole`: up to [n] characters written in just [pattern]'s strokes (the mainland's order where known),
-    /// likeliest first.
+    /// `whole`: up to [n] characters written in just [pattern]'s strokes, likeliest first.
     pub fn whole(&self, pattern: &[u16], n: usize) -> Vec<Vec<u16>> {
         if pattern.is_empty() || n == 0 {
             return Vec::new();
         }
         let table = &self.strokes.table;
-        // each entry's character once, the mainland's order where known
+        // each entry's character once
         let chars = |entries: &mut dyn Iterator<Item = usize>, limit: usize| -> Vec<Vec<u16>> {
             let mut seen = HashSet::new();
-            entries
-                .map(|e| table.text_char(e, 0))
-                .filter(|&c| seen.insert(c))
-                .filter(|&c| self.mainland.order_matches(c as i32, pattern, true).unwrap_or(true))
-                .take(limit)
-                .map(|c| vec![c])
-                .collect()
+            entries.filter(|&e| seen.insert(self.strokes.code_point(e))).take(limit).map(|e| table.text(e)).collect()
         };
         let Some(prefixes) = expanded(pattern) else {
             // too many wildcards to spell out: the table in its likeliest-first order, till [n] are found
@@ -155,11 +129,7 @@ pub struct Chars<'i, 's, 'a> {
     index: &'i StrokeIndex<'s, 'a>,
     pattern: Vec<u16>,
     source: Source,
-    seen: HashSet<u16>,
-    held: VecDeque<(u16, f32)>,
-    // what one entry let go: the held ones it passes, then itself
-    ready: VecDeque<u16>,
-    drained: bool,
+    seen: HashSet<i32>,
 }
 
 impl Chars<'_, '_, '_> {
@@ -191,32 +161,11 @@ impl Iterator for Chars<'_, '_, '_> {
 
     fn next(&mut self) -> Option<Vec<u16>> {
         let strokes = self.index.strokes;
-        while self.ready.is_empty() {
-            let Some(e) = self.next_entry() else {
-                if self.drained {
-                    return None;
-                }
-                self.drained = true;
-                self.ready.extend(self.held.drain(..).map(|(c, _)| c));
-                continue;
-            };
-            let c = strokes.table.text_char(e, 0);
-            if !self.seen.insert(c) {
-                continue;
-            }
-            let text = [c];
-            if self.index.held_back(&text, &self.pattern) {
-                self.held.push_back((c, strokes.score_of(&text) - ALT_PENALTY));
-            } else {
-                if !self.held.is_empty() {
-                    let score = strokes.score_of(&text);
-                    while self.held.front().is_some_and(|h| h.1 >= score) {
-                        self.ready.push_back(self.held.pop_front().unwrap().0);
-                    }
-                }
-                self.ready.push_back(c);
+        loop {
+            let e = self.next_entry()?;
+            if self.seen.insert(strokes.code_point(e)) {
+                return Some(strokes.table.text(e));
             }
         }
-        self.ready.pop_front().map(|c| vec![c])
     }
 }

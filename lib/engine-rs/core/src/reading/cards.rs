@@ -144,8 +144,8 @@ impl CharCard {
                 })
                 .collect()
         });
-        // the mainland's order; for a character it lacks, the stroke table's (only the five kinds) matching
-        // Unihan's count (礻 4, not 示's 5), else its first. The table is a pack file, read only then
+        // the shapes where known; else the stroke table's order (only the five kinds). The table is a pack file,
+        // read only then
         let order = match entry.as_ref().and_then(|e| e.order.clone()) {
             Some(o) => Some(o),
             None => strokes().and_then(|s| Self::table_order(text, entry.as_ref().map(|e| e.strokes), s)),
@@ -184,11 +184,9 @@ impl CharCard {
     }
 
     fn table_order(text: &str, count: Option<i32>, strokes: &Strokes) -> Option<Vec<StrokeShape>> {
-        let units: Vec<u16> = text.encode_utf16().collect();
-        if units.len() != 1 {
-            return None;
-        }
-        let all = strokes.orders_of(units[0]);
+        let mut chars = text.chars();
+        let (Some(c), None) = (chars.next(), chars.next()) else { return None };
+        let all = strokes.orders_of(c as i32);
         let pick = all.iter().find(|o| Some(o.len() as i32) == count).or_else(|| all.first())?;
         Some(pick.iter().map(|&k| StrokeShape::of_key(k).expect("a stroke key")).collect())
     }

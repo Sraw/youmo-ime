@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::index::ALT_PENALTY;
 use super::words::{BUCKETED, MIN_LENGTH};
 use super::{StrokeIndex, StrokeKeys, StrokeWords, java_compare};
 use crate::data::NO_WORD;
@@ -151,12 +150,8 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
         let ok = |t: &[u16]| self.allowed(pattern, t);
         let all: Vec<Vec<u16>> = self.index.chars(p).take(MAX_LOOKED).filter(|t| ok(t)).take(MAX_FOUND).collect();
         let head = &all[..all.len().min(RERANKED)];
-        let top = if previous == (NO_WORD, NO_WORD) {
-            head.to_vec()
-        } else {
-            // held back as the index holds them, or the text before undoes it
-            by_score(head, |t| self.log_prob(t, previous) - if self.index.held_back(t, p) { ALT_PENALTY } else { 0.0 })
-        };
+        let top =
+            if previous == (NO_WORD, NO_WORD) { head.to_vec() } else { by_score(head, |t| self.log_prob(t, previous)) };
         let mut texts = top;
         texts.extend_from_slice(&all[head.len()..]);
         let whole: Vec<Vec<u16>> = self.index.whole(p, WHOLE_PLACES.len() + 1).into_iter().filter(|t| ok(t)).collect();

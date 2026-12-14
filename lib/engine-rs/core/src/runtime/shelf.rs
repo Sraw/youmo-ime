@@ -10,7 +10,7 @@ use super::assets::Blobs;
 use crate::data::{CodeTable, PinyinData, WordIndex};
 use crate::lattice::{CharReadings, ModelScores, TextWords, char_readings_of};
 use crate::session::predictions::ModelWords;
-use crate::stroke::{Mainland, StrokeIndex, StrokeWords, Strokes};
+use crate::stroke::{StrokeIndex, StrokeWords, Strokes};
 use crate::table::{TableDictionary, TableOptions};
 use std::cell::{OnceCell, RefCell};
 use std::io;
@@ -59,7 +59,6 @@ pub struct Shelf<'d> {
     index: &'d WordIndex<'d, 'd>,
     blobs: &'d dyn Blobs,
     strokes: Option<&'d Strokes<'d>>,
-    mainland: &'d dyn Mainland,
     // let go while another input method types ([drop_strokes](Self::drop_strokes))
     stroke_index: RefCell<Option<Rc<StrokeIndex<'d, 'd>>>>,
     stroke_words: RefCell<Option<Rc<StrokeWords<'d, 'd>>>>,
@@ -69,14 +68,12 @@ pub struct Shelf<'d> {
 }
 
 impl<'d> Shelf<'d> {
-    /// [mainland]: the stroke orders 笔画's index puts first, where known (character info, read at its first ask);
     /// [words] made by [Shelf::words_of].
     pub fn new(
         data: &'d PinyinData<'d>,
         index: &'d WordIndex<'d, 'd>,
         blobs: &'d dyn Blobs,
         strokes: Option<&'d Strokes<'d>>,
-        mainland: &'d dyn Mainland,
         words: &'d ModelWords<'d>,
     ) -> Self {
         Shelf {
@@ -84,7 +81,6 @@ impl<'d> Shelf<'d> {
             index,
             blobs,
             strokes,
-            mainland,
             stroke_index: RefCell::new(None),
             stroke_words: RefCell::new(None),
             char_readings: OnceCell::new(),
@@ -111,7 +107,7 @@ impl<'d> Shelf<'d> {
     pub fn stroke_index(&self) -> Option<Rc<StrokeIndex<'d, 'd>>> {
         let strokes = self.strokes?;
         let mut held = self.stroke_index.borrow_mut();
-        Some(held.get_or_insert_with(|| Rc::new(StrokeIndex::new(strokes, self.mainland))).clone())
+        Some(held.get_or_insert_with(|| Rc::new(StrokeIndex::new(strokes))).clone())
     }
 
     /// `strokeWords()`: None without the strokes; their buckets made at the first 分词 or the warm-up.
@@ -241,7 +237,7 @@ mod tests {
         let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
         let blobs = Counted::new(vec![("wbx98.data", "wbx.data"), ("wbpy98.data", "wbpy.data")], vec![]);
         let words = Shelf::words_of(&data, &index);
-        let shelf = Shelf::new(&data, &index, &blobs, None, &(), &words);
+        let shelf = Shelf::new(&data, &index, &blobs, None, &words);
         let told = RefCell::new(Vec::new());
         let mut into = std::collections::HashSet::new();
         shelf.beyond_basic(&mut into, &|e| told.borrow_mut().push(e.to_string()));
@@ -300,7 +296,7 @@ mod tests {
         let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
         let blobs = Counted::new(vec![], vec!["98.data", "cj.data"]);
         let words = Shelf::words_of(&data, &index);
-        let shelf = Shelf::new(&data, &index, &blobs, None, &(), &words);
+        let shelf = Shelf::new(&data, &index, &blobs, None, &words);
         let told = RefCell::new(Vec::new());
         shelf.beyond_basic(&mut std::collections::HashSet::new(), &|e| told.borrow_mut().push(e.to_string()));
         let told = told.into_inner();

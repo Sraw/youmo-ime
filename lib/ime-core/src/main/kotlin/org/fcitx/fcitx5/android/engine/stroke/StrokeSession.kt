@@ -250,8 +250,7 @@ class StrokeSession(
         val (prev2, prev) = previous()
         val head = all.take(RERANKED)
         val top = if (prev == NO_WORD && prev2 == NO_WORD) head else {
-            // held back as the index holds them, or the text before undoes it
-            head.byScore { language.words.logProb(it, prev2, prev, scratch) - if (index.heldBack(it, p)) StrokeIndex.ALT_PENALTY else 0f }
+            head.byScore { language.words.logProb(it, prev2, prev, scratch) }
         }
         val listed = withWhole(top + all.drop(RERANKED), index.whole(p, WHOLE_PLACES.size + 1).filter(ok))
         return (if (ordered) byHabit(listed) else listed).map(::Found)

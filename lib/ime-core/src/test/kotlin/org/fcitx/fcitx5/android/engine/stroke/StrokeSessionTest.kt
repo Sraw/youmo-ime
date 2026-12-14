@@ -129,7 +129,7 @@ class StrokeSessionTest {
         assertEquals("丨乛'丨乛", shown.preedit)
         assertEquals("中国", shown.candidates[0])
         // an empty last part: any character, nothing composed; the first part's characters after
-        assertEquals(listOf("人口", "人心", "人", "必"), s.apply(Action.Reset).let { s.type("p'") }.candidates)
+        assertEquals(listOf("人口", "人心", "人"), s.apply(Action.Reset).let { s.type("p'") }.candidates)
         // a second split in a row adds nothing
         assertEquals("丿'", s.type("'").preedit)
         // nor one past the twelfth character
@@ -246,6 +246,21 @@ class StrokeSessionTest {
     }
 
     @Test
+    fun `what was pinned or picked under an order no longer the table's does not come back`() {
+        val learner = Learner(strokeData)
+        val s = strokeSession(learner)
+        val kind = Kinds.table(StrokeLookup.BLOCK_TABLE)
+        // kept from a table that had Taiwan's 必 pnznn too
+        learner.habits.pin(Code(kind, "pn"), "必", "", true)
+        learner.habits.record(KeyedRows.of(kind, listOf(KeyedRows.Pick("p'n", "必心", Row.HOW_PICKED, "人心")), listOf(Word("必心", "")), ""))
+        assertEquals(listOf("人"), s.type("pn").candidates)
+        assertTrue("必心" !in s.apply(Action.Reset).let { s.type("p'n") }.let { s.candidates(0, 1000).map { it.text } })
+        // pinned under its one order, it leads
+        learner.habits.pin(Code(kind, "n"), "必", "", true)
+        assertEquals("必", s.apply(Action.Reset).let { s.type("n") }.candidates[0])
+    }
+
+    @Test
     fun `no word is composed of a part starting with a wildcard`() {
         val s = strokeSession()
         s.type("sz'*z")
@@ -278,7 +293,7 @@ class StrokeSessionTest {
         try {
             asked.await()
             assertTrue(words.making)
-            val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
+            val s = StrokeSession(StrokeIndex(strokes), words, strokeLanguage())
             assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
             go.countDown()
             warmUp.join()
@@ -306,7 +321,7 @@ class StrokeSessionTest {
                 strokeData.model.score(it)
             })
             if (warmUpThrows) assertTrue(runCatching { words.build() }.isFailure)
-            val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
+            val s = StrokeSession(StrokeIndex(strokes), words, strokeLanguage())
             try {
                 assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
                 assertTrue(words.making)
@@ -334,7 +349,7 @@ class StrokeSessionTest {
         // the warm-up's build failing
         assertTrue(runCatching { words.build() }.isFailure)
         assertFalse(words.making)
-        val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
+        val s = StrokeSession(StrokeIndex(strokes), words, strokeLanguage())
         // the second, aside: an Error too is caught on its thread
         assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
         while (words.making) Thread.sleep(5)
@@ -411,10 +426,14 @@ class StrokeSessionTest {
     }
 
     @Test
-    fun `a character of another order alone stays held back after text it follows well`() {
+    fun `a character goes ahead after text it follows well, and only by its one order`() {
         val s = strokeSession()
+        assertEquals(listOf("心", "必"), s.type("nz").candidates)
+        s.apply(Action.Reset)
         s.apply(Action.Context("一", host = true))
-        assertEquals(listOf("人", "必"), s.type("pn").candidates)
+        assertEquals(listOf("必", "心"), s.type("nz").candidates)
+        // Taiwan's order of 必, not the table's
+        assertEquals(listOf("人"), s.apply(Action.Reset).let { s.type("pn") }.candidates)
     }
 
     @Test

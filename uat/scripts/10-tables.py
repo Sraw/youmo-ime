@@ -740,6 +740,33 @@ def tbl90(d):
     return f"候选 {cs[:4]}，框里「{t}」"
 
 
+@case("TBL-95", base="B0-笔画", mutates="learn")
+def tbl95(d):
+    seen = []
+    # the mainland's order, then Taiwan's, which typed the character before
+    for c, mainland, taiwan in (("出", "乛丨丨乛丨", "丨乛丨乛丨"), ("必", "丶乛丶丿丶", "丶乛丶丶丿")):
+        stroke_keys(d, mainland)
+        m = words(d.cands())
+        d.clear()
+        stroke_keys(d, taiwan)
+        t = words(d.cands())
+        d.clear()
+        check(c in m[:5], f"{c} 按 {mainland}：候选 {m[:6]}")
+        check(c not in t, f"{c} 按 {taiwan} 还出：候选 {t[:6]}")
+        seen.append(f"{mainland} {m[:3]}，{taiwan} {t[:3]}")
+    return "；".join(seen)
+
+
+@case("TBL-96", base="B0-笔画", mutates="learn")
+def tbl96(d):
+    stroke_keys(d, "一乛丨丿丿丶一丨乛一")
+    cs = words(d.cands())
+    check("𬌗" in cs[:5], f"候选 {cs[:6]}")
+    d.pick("𬌗")
+    d.expect_field("𬌗")
+    return f"候选 {cs[:4]}，框里「𬌗」"
+
+
 @case("TBL-92", base="B0-笔画", mutates=True)
 def tbl92(d):
     # typed in pinyin, which B0-笔画 has after 笔画

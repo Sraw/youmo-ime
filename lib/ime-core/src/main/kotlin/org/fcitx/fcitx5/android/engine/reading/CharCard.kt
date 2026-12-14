@@ -105,8 +105,8 @@ data class CharCard(
         }
 
         private fun tableOrder(text: String, count: Int?, strokes: Strokes): List<StrokeShape>? {
-            if (text.length != 1) return null
-            val all = strokes.ordersOf(text[0])
+            if (text.isEmpty() || Character.charCount(text.codePointAt(0)) != text.length) return null
+            val all = strokes.ordersOf(text.codePointAt(0))
             return (all.firstOrNull { it.length == count } ?: all.firstOrNull())?.map(StrokeShape::ofKey)
         }
     }

@@ -155,7 +155,12 @@ class PackStoreChangedTest {
         assertEquals(BuildConfig.PACK_VOICE_FORMAT..BuildConfig.PACK_VOICE_FORMAT, voice.formatsOf(PackKind.VOICE.engine))
         assertEquals(BuildConfig.PACK_VOICE_FUN_FORMAT..BuildConfig.PACK_VOICE_FUN_FORMAT, voice.formatsOf(EngineSupport.FUN))
         assertEquals(mapOf(PackKind.VOICE.engine to BuildConfig.PACK_VOICE_MIN_VERSION, EngineSupport.FUN to BuildConfig.PACK_VOICE_FUN_MIN_VERSION), voice.minVersion)
-        assertEquals(PackRequirement.of(PackKind.TEXT, BuildConfig.PACK_TEXT_FORMAT, BuildConfig.PACK_TEXT_MIN_VERSION), PackStore.requirements().getValue(PackKind.TEXT))
+        // the text pack's raised format: the older packs still read here (youmo-pack's tests take both and refuse below)
+        assertTrue(BuildConfig.PACK_TEXT_MIN_FORMAT < BuildConfig.PACK_TEXT_FORMAT)
+        assertEquals(
+            PackRequirement(BuildConfig.PACK_TEXT_MIN_FORMAT..BuildConfig.PACK_TEXT_FORMAT, mapOf(PackKind.TEXT.engine to BuildConfig.PACK_TEXT_MIN_VERSION)),
+            PackStore.requirements().getValue(PackKind.TEXT),
+        )
     }
 
     // the enhanced voice pack over the basic one is asked about whatever the versions; one the phone cannot run is refused unasked

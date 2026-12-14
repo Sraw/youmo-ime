@@ -226,7 +226,7 @@ mod tests {
     use ed25519_dalek::{Signer, SigningKey};
     use sha2::{Digest, Sha256};
     use std::path::PathBuf;
-    use youmo_pack::built::{TEXT_FORMAT, TEXT_MIN_VERSION, requirements};
+    use youmo_pack::built::{TEXT_FORMAT, TEXT_MIN_FORMAT, TEXT_MIN_VERSION, requirements};
     use youmo_pack::manifest::hex;
     use youmo_pack::testing::{scratch, stored_zip, test_seed};
 
@@ -365,7 +365,7 @@ mod tests {
         };
         assert_eq!(gate(&text(VERSION, 1)), None);
         assert_eq!(gate(&pack("text", 9, TEXT_FORMAT + 1, b"x")), Some(Gate::NeedsNewerApp(9)));
-        assert_eq!(gate(&pack("text", 9, TEXT_FORMAT - 1, b"x")), Some(Gate::NeedsUpdate(TEXT_MIN_VERSION)));
+        assert_eq!(gate(&pack("text", 9, TEXT_MIN_FORMAT - 1, b"x")), Some(Gate::NeedsUpdate(TEXT_MIN_VERSION)));
         assert_eq!(gate(&stored_zip(&[("a", b"b")])), Some(Gate::Unsigned));
         assert_eq!(gate(b"cut"), Some(Gate::Damaged));
         assert_eq!(gate(b""), Some(Gate::Damaged));

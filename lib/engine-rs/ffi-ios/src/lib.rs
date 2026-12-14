@@ -508,7 +508,7 @@ mod lent_tests {
 #[cfg(test)]
 mod gate_tests {
     use super::*;
-    use youmo_pack::built::{TEXT_FORMAT, TEXT_MIN_VERSION};
+    use youmo_pack::built::{TEXT_FORMAT, TEXT_MIN_FORMAT, TEXT_MIN_VERSION};
     use youmo_pack::manifest::{Manifest, PackKind};
     use youmo_pack::shelf::Refusal;
 
@@ -532,7 +532,7 @@ mod gate_tests {
             PackGate::NeedsNewerApp { version: TEXT_MIN_VERSION + 3 }
         );
         assert_eq!(
-            gate_of(Refusal::Incompatible(text(TEXT_MIN_VERSION, TEXT_FORMAT - 1))),
+            gate_of(Refusal::Incompatible(text(TEXT_MIN_VERSION, TEXT_MIN_FORMAT - 1))),
             PackGate::NeedsUpdate { version: TEXT_MIN_VERSION }
         );
         assert_eq!(gate_of(Refusal::Unreadable("gone".into())), PackGate::Damaged);

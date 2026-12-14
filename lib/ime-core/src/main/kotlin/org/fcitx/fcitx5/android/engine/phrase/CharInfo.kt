@@ -8,7 +8,6 @@ import org.fcitx.fcitx5.android.engine.data.BitPacked
 import org.fcitx.fcitx5.android.engine.data.DataFile
 import org.fcitx.fcitx5.android.engine.data.ensureFormat
 import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
-import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import java.nio.ByteBuffer
 
 /** A character's radical, strokes, parts and stroke order, for its card (`engine/charinfo.data`; sources and choices in [CharInfoBuilder]). */
@@ -58,33 +57,6 @@ class CharInfo private constructor(
         val o = find(orderChars, codePoint)
         if (o < 0) return null
         return StrokeShape.keys((orderStart[o] until orderStart[o + 1]).map { StrokeShape.entries[orders[it]] })
-    }
-
-    /** Whether the stroke order starts with [keys]; null if unknown. Compared in place: 笔画筛选 asks up to 2000 candidates per stroke. */
-    fun orderStartsWith(codePoint: Int, keys: CharSequence): Boolean? {
-        val o = find(orderChars, codePoint)
-        if (o < 0) return null
-        val from = orderStart[o]
-        if (orderStart[o + 1] - from < keys.length) return false
-        for (i in keys.indices) if (Strokes.KEYS[StrokeShape.entries[orders[from + i]].kind - 1] != keys[i]) return false
-        return true
-    }
-
-    /**
-     * Whether the character's mainland stroke order starts with [pattern] ([whole]: is just [pattern]), [wildcard]
-     * standing for any one stroke; null where this has no order for it.
-     */
-    fun orderMatches(codePoint: Int, pattern: CharSequence, wildcard: Char, whole: Boolean = false): Boolean? {
-        val o = find(orderChars, codePoint)
-        if (o < 0) return null
-        val from = orderStart[o]
-        val length = orderStart[o + 1] - from
-        if (if (whole) length != pattern.length else length < pattern.length) return false
-        for (i in pattern.indices) {
-            val p = pattern[i]
-            if (p != wildcard && Strokes.KEYS[StrokeShape.entries[orders[from + i]].kind - 1] != p) return false
-        }
-        return true
     }
 
     val size: Int get() = chars.size
