@@ -962,6 +962,8 @@ fun KeyboardHarness.inLandscape(relayout: Boolean = false, block: () -> Unit) {
     fun turnTo(qualifiers: String) {
         RuntimeEnvironment.setQualifiers(qualifiers)
         service.onConfigurationChanged(Configuration(service.resources.configuration))
+        // the system lays the window out at the new size: Robolectric only does at an update of its params
+        service.window.window!!.let { it.attributes = it.attributes }
         idle()
     }
     fun upright() {

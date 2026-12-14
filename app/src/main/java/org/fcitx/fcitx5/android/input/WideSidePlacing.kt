@@ -104,8 +104,8 @@ internal class WideSidePlacing(
         val shown = side?.takeIf { it.layout == layout } ?: WideSideKeyboard(parent.context, theme, layout).also { made ->
             side?.let { parent.removeView(it) }
             keyboards.attachSide(made)
-            // under the board: columns' middle is the board's, which takes the touches there
-            parent.addView(made, 0, LayoutParams(0, 0).apply { topToBottom = bar.id })
+            // under the board (columns' middle is the board's, which takes the touches there), over the backgrounds
+            parent.addView(made, parent.indexOfChild(board), LayoutParams(0, 0).apply { topToBottom = bar.id })
             side = made
         }
         shown.visibility = View.VISIBLE

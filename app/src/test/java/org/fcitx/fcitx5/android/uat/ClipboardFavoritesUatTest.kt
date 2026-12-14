@@ -218,7 +218,10 @@ class ClipboardFavoritesUatTest {
         h.menuPick(s(R.string.clipboard_favorite))
         said(R.string.clipboard_favorited_sensitive)
         open(R.string.clipboard_favorites)
-        h.waitFor("the favourites listed") { h.entry("甲") != null }
+        // 甲 was listed before the dotted one came in: the list's reload after that favourite is Room's, on its own thread
+        h.waitFor("the favourites listed") {
+            h.entry("甲") != null && KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription == s(R.string.a11y_sensitive_hidden) }
+        }
         val first = menuItems(h.described(s(R.string.a11y_sensitive_hidden)))
         val notFirst = menuItems(h.entry("甲")!!)
         menu("甲", R.string.clipboard_move_first)

@@ -4,11 +4,17 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.content.res.Configuration
 import android.graphics.Rect
+import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
@@ -24,6 +30,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -70,6 +77,7 @@ class FoldableUatTest {
         val b = board()
         val p = h.box(pad)
         assertTrue("$p $b", p.left <= 2 && p.right < b.left)
+        assertTrue("level with the keys, not at the window's top: $p $b", Math.abs(p.top - b.top) <= 2 && Math.abs(p.bottom - b.bottom) <= 2)
         val a = h.box(arrow()!!)
         assertTrue("$a $p $b", a.left >= p.right && a.right <= b.left)
         h.tap(sideKey("7"))
@@ -102,7 +110,7 @@ class FoldableUatTest {
         assertEquals(WideSideKeyboard.COLUMNS, c.layout)
         val b = board()
         val r = h.box(c)
-        assertTrue("$r $b", r.left < b.left && r.right > b.right)
+        assertTrue("$r $b", r.left < b.left && r.right > b.right && Math.abs(r.top - b.top) <= 2)
         assertTrue("$b", Math.abs((b.left + b.right) / 2 - width / 2) < width / 20)
         assertNull(arrow())
         val comma = h.keys(c).first { it.label == "，" || it.label == "," }
@@ -173,5 +181,91 @@ class FoldableUatTest {
         val pad = side() ?: error("no side area")
         assertTrue("${h.box(pad)} ${board()}", h.box(pad).right < board().left)
         h.captureBoard("FoldableUatTest/tablet_pad", pad)
+    }
+
+
+    private fun typed(code: String, vararg words: String) {
+        val panel = HostEvent.InputPanel(FormattedText(arrayOf(code), intArrayOf(0), code.length), FormattedText.Empty, FormattedText.Empty, code = true)
+        h.api.inputPanelCached = panel
+        h.emit(panel)
+        h.api.candidates = Array(words.size) { CandidateWord("", words[it], "") }
+        h.api.candidatesCached = HostEvent.Candidates(words.size, h.api.candidates.toList())
+        h.emit(h.api.candidatesCached)
+    }
+
+    private fun shownTexts(): List<String> =
+        KeyboardHarness.all(h.service.window.window!!.decorView).filter { h.shown(it) && it is TextView }.map { (it as TextView).text.toString() }.toList()
+
+    /** Folded or unfolded as the system tells the service: the configuration's size changes, nothing else. */
+    private fun resizedTo(qualifiers: String) {
+        RuntimeEnvironment.setQualifiers(qualifiers)
+        h.service.onConfigurationChanged(Configuration(h.service.resources.configuration))
+        h.idle()
+        h.relayout()
+    }
+
+    @Test
+    @Uat("LS-61")
+    fun halfTypedPinyinStaysThroughAFoldAndAnUnfold() {
+        prefs.set(ThemeManager.prefs.splitDock, SplitDock.Right)
+        h.start()
+        typed("ni h", "你好", "你会", "你还")
+        val calls = h.api.calls.size
+        resizedTo("w337dp-h841dp-port-420dpi")
+        val folded = shownTexts()
+        val sideFolded = side()
+        resizedTo("w673dp-h841dp-port-420dpi")
+        val unfolded = shownTexts()
+        val since = h.api.calls.drop(calls)
+        h.tap(h.entry("你好") ?: error("no 你好 to pick in $unfolded"))
+        val picked = h.api.calls.drop(calls).filter { it.startsWith("select(") }
+        h.emit(HostEvent.Commit("你好", -1))
+        assertRows(
+            "folded: the code and the candidates" to { assertTrue(folded.toString(), "ni h" in folded && "你好" in folded) },
+            "folded: no side area" to { assertNull(sideFolded) },
+            "unfolded: the code, the candidates and the side area" to {
+                assertTrue(unfolded.toString(), "ni h" in unfolded && "你好" in unfolded)
+                assertNotNull(side())
+            },
+            "nothing told to the engine: no focus out, no reset" to { assertTrue(since.toString(), since.none { it.startsWith("focus") || it.startsWith("reset") }) },
+            "你好 picked from the kept page" to { assertEquals(listOf("select(0)"), picked.map { it.substringBefore(",").removeSuffix(")") + ")" }) },
+            "and typed" to { assertEquals("你好", h.field.text.toString()) },
+        )
+    }
+
+    @Test
+    @Uat("LS-62")
+    fun aKeyHeldThroughAFoldTypesNothing() {
+        prefs.set(ThemeManager.prefs.splitDock, SplitDock.Right)
+        h.start()
+        val calls = h.api.calls.size
+        h.press(h.key("6"))
+        resizedTo("w337dp-h841dp-port-420dpi")
+        h.after(1500)
+        h.release()
+        h.after(500)
+        val sent = h.api.calls.drop(calls).filter { it.startsWith("sendKey") || it.startsWith("select") }
+        assertTrue(sent.toString(), sent.isEmpty())
+        assertEquals("", h.field.text.toString())
+    }
+
+    @Test
+    @Uat("LS-61")
+    fun anAppRemadeForTheFoldKeepsTheCodeForItsSameField() {
+        prefs.set(ThemeManager.prefs.splitDock, SplitDock.Right)
+        h.start(fieldId = 7)
+        typed("ni h", "你好", "你会")
+        val calls = h.api.calls.size
+        resizedTo("w337dp-h841dp-port-420dpi")
+        h.recreate()
+        val shown = shownTexts()
+        val kept = h.api.calls.drop(calls)
+        h.another()
+        val left = h.api.calls.drop(calls).drop(kept.size)
+        assertRows(
+            "the same field remade: code and candidates still up" to { assertTrue(shown.toString(), "ni h" in shown && "你好" in shown) },
+            "the engine kept its code: no focus out" to { assertTrue(kept.toString(), kept.none { it == "focus(false)" || it == "focusOutIn()" }) },
+            "another field next: the code goes as at any finish" to { assertTrue(left.toString(), left.any { it == "focus(false)" || it == "focusOutIn()" }) },
+        )
     }
 }

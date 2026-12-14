@@ -108,7 +108,7 @@ English's word committed, what is written over the keys put in; user, 2026-10-27
 14 keys reaches the full keyboard's session and no code row is left over an empty bar; then it tells
 the engine its context again, as the field stays and no input restarts to. `onConfigurationChanged`
 ends it the same way, so of dark mode's two (it and the theme's rebuild, in either order) the last
-tell follows the last end. A 键盘样式 changed so the views are made anew (`STYLE`: floating or split into or
+tell follows the last end. Not a change of size alone (`Resized.only`: folded, unfolded, turned, and the field holding no composing text of its own): the views are made anew for the new size (`RESIZED`, keeping the code as `board::resized` says, the old views' touches cancelled and menus closed as they detach) and super, whose `resetStateForNewConfiguration` restarts input, is not called. An app that remakes its screen for the size finishes the input and starts its same field again within some 300 ms (measured on an API 36 emulator); `Resized.Kept` leaves out the engine's focus out for 2 s after the resize, so the same field (package, field id, input type) picks the code up again and another field drops it then. A 键盘样式 changed so the views are made anew (`STYLE`: floating or split into or
 out of, from wherever; the service's own listener on the two style keys, against the shape and style the views
 were made for), the system's `onCreateInputView` and a language picked anew keep it.
 

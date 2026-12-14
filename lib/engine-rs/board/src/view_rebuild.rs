@@ -18,14 +18,18 @@ pub enum ViewRebuild {
     System,
     /// Seen as a field starts: the field before already took what was typed.
     Language,
+    /// The window folded, unfolded or turned: the code goes on as [`crate::resized`] says, the old views' touches and menus go
+    /// with them.
+    Resized,
 }
 
 impl ViewRebuild {
-    pub const ALL: [Self; 5] = [Self::Setting, Self::Style, Self::Reading, Self::System, Self::Language];
+    pub const ALL: [Self; 6] = [Self::Setting, Self::Style, Self::Reading, Self::System, Self::Language, Self::Resized];
 
     /// As leaving the field: the code dropped, the field's text committed.
     pub fn ends_composition(self) -> bool {
         self == Self::Setting
+            || (self == Self::Resized && crate::resized::Part::Code.fate() != crate::resized::Fate::Kept)
     }
 }
 

@@ -199,11 +199,17 @@ class StuckBarUatTest {
 
     @Test
     @Uat("LC-01")
-    fun theScreenTurnedMidPinyinLeavesNothing() {
+    fun theScreenTurnedMidPinyinKeepsIt() {
         start()
         ni()
         engine.events.clear()
-        h.inLandscape(relayout = true) { nothingLeft() }
-        haoFollows()
+        h.inLandscape(relayout = true) {
+            until("ni kept turned", ::state) { shown("ni") != null && shown("你好") != null }
+            assertEquals(state(), "ni", fcitx.inputPanelCached.preedit.toString())
+            assertEquals(state(), "", h.field.text.toString())
+        }
+        assertTrue("no reset: ${engine.events}", EngineEvent.RESET !in engine.events)
+        h.tap(h.entry("你好") ?: error("no 你好 to pick: ${state()}"))
+        until("你好 picked", ::state) { h.field.text.toString() == "你好" }
     }
 }
