@@ -1,6 +1,7 @@
 // A field the keyboard types into in place of IME Kit's InputClient: its text, cursor and selection, the preview it
-// shows, and the calls made of it. What the system tells back of an edit (selectionChange) is queued, as the system
-// tells it after the call returns, and sent by the harness's settle().
+// shows, and the calls made of it. What the system tells back of an edit is as ClientCases measured it: one
+// selectionChange of where the edit left the cursor, queued, as the system tells it after the call returns, and sent by
+// the harness's settle().
 import { inputMethodEngine } from '@kit.IMEKit';
 import { Field } from '../../../main/ets/ime/Field';
 
@@ -42,10 +43,11 @@ export class FakeField implements Field {
     this.replace(text);
   }
 
+  // IME Kit's forward is toward the text's start: the text before the cursor (measured: ⌫ calls deleteForwardSync)
   deleteForwardSync(length: number): void {
     this.calls.push(`deleteForward ${length}`);
     if (this.start === this.end) {
-      this.end = Math.min(this.text.length, this.end + length);
+      this.start = Math.max(0, this.start - length);
     }
     this.replace('');
   }
@@ -53,17 +55,17 @@ export class FakeField implements Field {
   deleteBackwardSync(length: number): void {
     this.calls.push(`deleteBackward ${length}`);
     if (this.start === this.end) {
-      this.start = Math.max(0, this.start - length);
+      this.end = Math.min(this.text.length, this.end + length);
     }
     this.replace('');
   }
 
   getForwardSync(length: number): string {
-    return this.text.substring(this.end, this.end + length);
+    return this.text.substring(Math.max(0, this.start - length), this.start);
   }
 
   getBackwardSync(length: number): string {
-    return this.text.substring(Math.max(0, this.start - length), this.start);
+    return this.text.substring(this.end, this.end + length);
   }
 
   getTextIndexAtCursorSync(): number {

@@ -12,6 +12,7 @@ import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { FakeField } from './FakeField';
 import { MemoryPrefs } from './MemoryPrefs';
+import { FIELD_START } from './ClientCases';
 import { SeenFiles, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 import { present } from './Strict';
@@ -174,8 +175,7 @@ export class KeyboardHarness {
       new SeenFiles(own)));
     const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
     h.follow();
-    h.field = field;
-    ImeEvents.inputStart(field);
+    h.switchField(field);
     await h.until(() => Typing.shown.opens > 0 && Typing.shown.gate === undefined, OPEN_MS);
     h.settle();
     return h;
@@ -195,6 +195,21 @@ export class KeyboardHarness {
     UIUtils.addMonitor(shown, ['plain', 'tables', 'opens', 'flips', 'writing'], followRebuild, { isSynchronous: true });
     UIUtils.addMonitor(shown, 'layouts', followLayouts, { isSynchronous: true });
     UIUtils.addMonitor(shown, ['fieldStops', 'hides'], followStop, { isSynchronous: true });
+  }
+
+  /** [field] focused, as ClientCases measured IME Kit telling it. */
+  switchField(field: FakeField): void {
+    this.field = field;
+    FIELD_START.forEach((event: string) => {
+      if (event === 'editorAttributeChanged') {
+        ImeEvents.attributeChanged(field.getEditorAttributeSync());
+      } else if (event === 'inputStart') {
+        ImeEvents.inputStart(field);
+      } else {
+        ImeEvents.selectionChanged(field.start, field.end);
+      }
+    });
+    this.settle();
   }
 
   /** What the system tells back of the field's edits, told until there is no more; the timers due now run. */
