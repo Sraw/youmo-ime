@@ -620,6 +620,10 @@ object InputMethodSettings {
         open: (SettingsRoute) -> Unit,
     ): PreferenceScreen = manager.createPreferenceScreen(manager.context).also { addTo(it, items, options, save, act, confirm, open) }
 
+    // shown now, and the refresh that shows it again as the options change
+    private fun shownBy(p: Preference, shown: (Map<String, String>) -> Boolean, options: Map<String, String>): () -> Unit =
+        { p.isVisible = shown(options) }.also { it() }
+
     fun addTo(
         group: PreferenceGroup,
         items: List<Item>,
@@ -640,9 +644,7 @@ object InputMethodSettings {
                         setTitle(item.title)
                         isIconSpaceReserved = false
                     }
-                    val refresh = { category.isVisible = item.shown(options) }
-                    refresh()
-                    refreshers += refresh
+                    refreshers += shownBy(category, item.shown, options)
                     into(category)
                     item.items.forEach { add(it, category::addPreference) }
                 }
@@ -650,9 +652,7 @@ object InputMethodSettings {
                 is Choice -> {
                     val slot = slotOf(item.key)
                     into(ListPreference(context).apply {
-                        val refresh = { isVisible = item.shown(options) }
-                        refresh()
-                        refreshers += refresh
+                        refreshers += shownBy(this, item.shown, options)
                         // its dialog finds it by key; never stored
                         key = item.key
                         isPersistent = false
@@ -674,17 +674,9 @@ object InputMethodSettings {
                 is Flags -> into(flagsPreference(context, item, item.flags.map { slotOf("${item.path}/${it.first}") }, save))
                 is AppChoice<*> -> into(appChoice(context, item, options, refreshers, ::changed))
                 is TableKeyboard -> into(tableKeyboard(context, item, refreshers))
-                is Page -> into(page(context, item, open).also { p ->
-                    val refresh = { p.isVisible = item.shown(options) }
-                    refresh()
-                    refreshers += refresh
-                })
+                is Page -> into(page(context, item, open).also { refreshers += shownBy(it, item.shown, options) })
                 is Action -> into(action(context, item, act, confirm))
-                is AppToggle -> into(appToggle(context, item).also { p ->
-                    val refresh = { p.isVisible = item.shown(options) }
-                    refresh()
-                    refreshers += refresh
-                })
+                is AppToggle -> into(appToggle(context, item).also { refreshers += shownBy(it, item.shown, options) })
             }
         }
         items.forEach { add(it, group::addPreference) }
