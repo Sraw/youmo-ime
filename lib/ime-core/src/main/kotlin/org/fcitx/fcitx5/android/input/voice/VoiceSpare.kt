@@ -54,6 +54,16 @@ class VoiceSpare<T : Any>(private val release: (T) -> Unit) {
     /** Null if none. */
     fun take(): T? = spare.getAndSet(null)
 
+    /** The spare if it [fits], else null: one made for another setting is let go. */
+    fun take(fits: (T) -> Boolean): T? = take()?.let { if (fits(it)) it else null.also { _ -> release(it) } }
+
+    /** The spare kept only if it [fits]: one made for another setting is let go now, not at the next take. */
+    fun keepIf(fits: (T) -> Boolean) {
+        val before = clears
+        val kept = take() ?: return
+        if (fits(kept)) offer(kept, clearsBefore = before) else release(kept)
+    }
+
     /** Read before deciding an [offer]'s `wanted`, and given to it. */
     val clears: Int get() = cleared.get()
 

@@ -45,3 +45,20 @@ fn the_users_writing_keeps_its_marks() {
     talk.heard(&heard("发到我的邮箱，笑脸。", 0), true);
     assert_eq!("发到me@a.cn ：）", lossy(&talk.rest_now().unwrap()));
 }
+
+#[test]
+fn a_thousands_mark_cut_between_pieces_stays() {
+    let mut talk = VoiceTalk::new(true, VoiceWriting::none()).spaced(true);
+    let step = talk.heard(&heard("我有1,000元", 4), true);
+    assert_eq!("我有1", lossy(&step.typed));
+    let rest = talk.rest(Some(&u16s("我有1,000元。")), false).unwrap();
+    assert_eq!("我有1,000元", lossy(&step.typed) + &lossy(&rest));
+}
+
+#[test]
+fn the_raw_texts_rest_is_spaced_after_what_was_typed() {
+    let mut talk = VoiceTalk::new(true, VoiceWriting::none()).spaced(true);
+    talk.heard(&heard("你好，世界", 3), true);
+    // the polish gone: the rest found after the typed part in the raw text
+    assert_eq!(" 世界明天", lossy(&talk.rest(Some(&u16s("你好，世界明天")), true).unwrap()));
+}

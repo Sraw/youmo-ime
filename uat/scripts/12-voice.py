@@ -1271,7 +1271,12 @@ def vo85(d):
     soft, rows = probe(d, "zouba-q44")
     # a higher sensitivity hears whatever a lower one does
     check(all(not soft[i] or soft[i + 1] for i in range(2)), f"小声说时三档：{rows}")
-    d.back(1.0)
+    # sent home with the dialog up: the page's stop lets the microphone go, no dismiss needed
+    d.sh("logcat -c")
+    d.sh("input keyevent 3")
+    d.wait(lambda s: d.sh("logcat -d | grep -c 'voice probe ended'").strip() not in ("", "0") or None, timeout=10, step=0.5,
+           what="试一试在回桌面后放开麦克风（voice probe ended）")
+    home(d, "语音输入")
     loud, rows = probe(d, "nihao")
     check(all(loud), f"正常说「你好」后三档都要听到了：{rows}")
     d.tap_text("很高：", where="all", contains=True, scroll=False, after=0.5)
@@ -1279,7 +1284,7 @@ def vo85(d):
     d.wait(lambda s: any(t.startswith("很高：") for t in s.texts()) or None, timeout=5, step=0.3, what="灵敏度一行写很高")
     choose(d, "灵敏度", "标准")
     heard = "".join("是" if h else "否" for h in soft)
-    return f"小声：标准/高/很高听到 {heard}；正常：都听到；点很高后一行写很高"
+    return f"小声：标准/高/很高听到 {heard}；回桌面后放开麦克风；正常：都听到；点很高后一行写很高"
 
 
 @case("VO-86", base="B0-设置", mutates=True, needs=EV_EITHER)
@@ -1294,6 +1299,7 @@ def vo86(d):
     check(held == "今天天气很好", f"开着标点换成空格按住说「今天天气很好」，框里「{held}」（要没有句号）")
     # the basic pack settles a part's marks only once 16 characters follow it: four sentences
     _, tap = tapped(d, ["nihao", 1500, "zouba", 1500, "shifen", 1500, "jintian"], "天气很好")
+    check(not re.search(r"\d \d", tap), f"点麦克风说的，框里「{tap}」：数字被空格拆开了")
     check(not re.search(r"[，。、；：？！,.;:?!]", re.sub(r"(?<=\d)[.:,](?=\d)", "", tap)) and " " in tap and tap == tap.strip(),
           f"点麦克风说两句，框里「{tap}」：要空格隔开、没有标点、末尾没有空格")
     d.hide_keyboard()

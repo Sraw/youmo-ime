@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.engine.rs.RsHint
 import org.fcitx.fcitx5.android.engine.rs.RsMessage
 import org.fcitx.fcitx5.android.engine.rs.RsPolishFailure
 import org.fcitx.fcitx5.android.engine.rs.RsRunConfig
+import org.fcitx.fcitx5.android.engine.rs.RsSensitivity
 import org.fcitx.fcitx5.android.engine.rs.RsTaken
 import org.fcitx.fcitx5.android.engine.rs.RsVoiceEvent
 import org.fcitx.fcitx5.android.engine.rs.RsVoiceField
@@ -116,15 +117,18 @@ class VoiceSession(
         val prefs = AppPrefs.getInstance()
         val audio = service.audioManager.takeIf { prefs.keyboard.voicePausePlayback.getValue() }
         val language = VoiceRunLanguage(VoiceEngine.language(fcitx) { service.voiceKeepsStretches })
-        val models = models?.invoke(language, audio) ?: DeviceVoiceModels(
+        // read once: the platform's detector and the run's cuts at the same threshold
+        val sensitivity = prefs.keyboard.voiceSensitivity.getValue().rs
+        val threshold = RustVoiceRun.vadThreshold(sensitivity)
+        val models = models?.invoke(language, audio, threshold) ?: DeviceVoiceModels(
             fcitx, language,
             habits = prefs.internal.useHabits.getValue(),
             // a setting, not a habit: written so with 不用我的输入习惯 too
             units = prefs.keyboard.voiceUnitSymbols.getValue(),
             audio = audio,
-            threshold = RustVoiceRun.vadThreshold(prefs.keyboard.voiceSensitivity.getValue().rs),
+            threshold = threshold,
         )
-        val run = RustVoiceRun(config(models.enhanced), language, jni = RustEngineSetup.jni)
+        val run = RustVoiceRun(config(models.enhanced, sensitivity), language, jni = RustEngineSetup.jni)
         val out = object : VoiceListener.Out {
             override fun apply(op: RsVoiceOp) = this@VoiceSession.apply(op)
 
@@ -140,7 +144,7 @@ class VoiceSession(
         main.postDelayed(tick, TICK_MS)
     }
 
-    private fun config(enhanced: Boolean): RsRunConfig {
+    private fun config(enhanced: Boolean, sensitivity: RsSensitivity): RsRunConfig {
         val prefs = AppPrefs.getInstance().keyboard
         val traits = field?.toEditorTraits(service.packageName)
         return RsRunConfig(
@@ -157,7 +161,7 @@ class VoiceSession(
             },
             polishHinted = polishHinted.map { if (it == PolishFailure.LOAD) RsPolishFailure.LOAD else RsPolishFailure.RUN },
             enhanced = enhanced,
-            sensitivity = prefs.voiceSensitivity.getValue().rs,
+            sensitivity = sensitivity,
             marksAsSpaces = prefs.voiceMarksAsSpaces.getValue(),
         )
     }
@@ -372,7 +376,7 @@ class VoiceSession(
          * 说话时暂停播放 off): the talk's decisions after them are the app's own, in Rust.
          */
         @VisibleForTesting
-        internal var models: ((VoiceRunLanguage, AudioManager?) -> VoiceModels)? = null
+        internal var models: ((VoiceRunLanguage, AudioManager?, Float) -> VoiceModels)? = null
 
         /** The JVM tests' microphone is told what the user and the field did, after the talk. */
         @VisibleForTesting

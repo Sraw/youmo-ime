@@ -20,7 +20,7 @@ use youmo_voice::run::{Engine as VoiceEngine, Failure, RunConfig, Taken};
 use crate::ohos::{Engine, borrowed, failed, hilog};
 use crate::packs::{Stopped, Watch};
 use crate::voice::{self, Answer, Ask, Calibrations, Press, Start, Turn, pack, writing_page};
-use crate::voice_models::{PackLoader, Silero};
+use crate::voice_models::{PackLoader, SileroOdds};
 
 /// The voice pack installed under the data group's [root]: `engine` base or fun, its version, the models' directory.
 #[napi(object)]
@@ -451,27 +451,46 @@ pub struct VoiceProbeState {
 }
 
 /// The microphone as a talk reads it, silero from [silero] (the HAP's) scoring each window (`youmo_voice::probe`).
+/// One a page, [VoiceProbe::restart] at each 开始 and [VoiceProbe::close] when the page goes: silero's native memory
+/// is not the collector's to see.
 #[napi]
 pub struct VoiceProbe {
-    probe: youmo_voice::probe::VoiceProbe,
-    silero: Silero,
+    open: Option<(youmo_voice::probe::VoiceProbe, SileroOdds)>,
 }
 
 #[napi]
 impl VoiceProbe {
     #[napi(constructor, catch_unwind)]
     pub fn new(silero: ArrayBuffer) -> Result<Self> {
-        let silero = Silero::new(&silero, Sensitivity::Normal.threshold()).map_err(failed)?;
-        Ok(VoiceProbe { probe: youmo_voice::probe::VoiceProbe::new(), silero })
+        let silero = SileroOdds::new(&silero).map_err(failed)?;
+        Ok(VoiceProbe { open: Some((youmo_voice::probe::VoiceProbe::new(), silero)) })
+    }
+
+    /// Nothing heard yet, for another try.
+    #[napi(catch_unwind)]
+    pub fn restart(&mut self) {
+        if let Some((probe, silero)) = &mut self.open {
+            *probe = youmo_voice::probe::VoiceProbe::new();
+            silero.reset();
+        }
+    }
+
+    /// silero let go; [VoiceProbe::pcm] hears nothing after.
+    #[napi(catch_unwind)]
+    pub fn close(&mut self) {
+        self.open = None;
     }
 
     /// The microphone's samples as read: 16-bit little-endian mono at 16 kHz.
     #[napi(catch_unwind)]
     pub fn pcm(&mut self, samples: ArrayBuffer) -> VoiceProbeState {
+        let Some((probe, silero)) = &mut self.open else {
+            return VoiceProbeState { level: 0.0, speaking: vec![false; 3], heard: vec![false; 3] };
+        };
         let s: Vec<f32> =
             samples.as_chunks::<2>().0.iter().map(|b| f32::from(i16::from_le_bytes(*b)) / 32768.0).collect();
-        let odds: Vec<f32> = self.probe.pcm(&s).iter().map(|w| self.silero.odds(w)).collect();
-        let state = self.probe.scored(&odds);
+        let odds: Vec<f32> = probe.pcm(&s).iter().map(|w| silero.odds(w)).collect();
+        let state = probe.scored(&odds);
         VoiceProbeState {
             level: f64::from(state.level),
             speaking: state.speaking.to_vec(),

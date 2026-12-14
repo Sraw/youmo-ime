@@ -338,6 +338,19 @@ impl Drop for Silero {
 
 impl Silero {
     pub(crate) fn new(model: &[u8], threshold: f32) -> Result<Silero, String> {
+        let (door, flag) = Silero::new_one(model, threshold)?;
+        let (_, odds) = match Silero::new_one(model, threshold) {
+            Ok(made) => made,
+            Err(e) => {
+                // SAFETY: made just now, dropped once
+                unsafe { (door.destroy_vad)(flag) };
+                return Err(e);
+            }
+        };
+        Ok(Silero { door, flag, odds, threshold })
+    }
+
+    fn new_one(model: &[u8], threshold: f32) -> Result<(&'static Door, P), String> {
         let door = door()?;
         let config = VadConfig {
             model: c"silero_vad.ort".as_ptr(),
@@ -350,23 +363,47 @@ impl Silero {
             num_threads: 1,
         };
         // SAFETY: the config's strings live through the call, which copies the bytes
-        let make = || unsafe { (door.create_vad_from_bytes)(&config, model.as_ptr().cast(), model.len(), 60.0) };
-        let flag = make();
-        if flag.is_null() {
+        let made = unsafe { (door.create_vad_from_bytes)(&config, model.as_ptr().cast(), model.len(), 60.0) };
+        if made.is_null() {
             return Err(text(unsafe { (door.sherpa_last_error)() }));
         }
-        let odds = make();
-        if odds.is_null() {
-            unsafe { (door.destroy_vad)(flag) };
-            return Err(text(unsafe { (door.sherpa_last_error)() }));
-        }
-        Ok(Silero { door, flag, odds, threshold })
+        Ok((door, made))
+    }
+}
+
+/// silero's odds alone, one instance: 试一试灵敏度 needs no flag of its own.
+pub(crate) struct SileroOdds {
+    door: &'static Door,
+    odds: P,
+}
+
+// SAFETY: used by one thread at a time, the page's
+unsafe impl Send for SileroOdds {}
+
+impl Drop for SileroOdds {
+    fn drop(&mut self) {
+        // SAFETY: made here, dropped once
+        unsafe { (self.door.destroy_vad)(self.odds) }
+    }
+}
+
+impl SileroOdds {
+    pub(crate) fn new(model: &[u8]) -> Result<SileroOdds, String> {
+        let silero = Silero::new_one(model, youmo_voice::quiet::THRESHOLD)?;
+        Ok(SileroOdds { door: silero.0, odds: silero.1 })
     }
 
     /// silero's odds of speech for a [youmo_voice::sound::VoiceOddsInput]'s window; below 0 when it failed.
     pub(crate) fn odds(&mut self, window: &[f32]) -> f32 {
         // SAFETY: the instance alive; the window as long as said
         unsafe { (self.door.vad_compute)(self.odds, window.as_ptr(), window.len() as i32) }
+    }
+
+    pub(crate) fn reset(&mut self) {
+        // SAFETY: as [SileroOdds::odds]'
+        unsafe {
+            (self.door.vad_reset)(self.odds);
+        }
     }
 }
 

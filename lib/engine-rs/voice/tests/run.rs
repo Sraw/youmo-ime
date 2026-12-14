@@ -153,7 +153,9 @@ impl Executor {
                     }
                     VoiceOp::DecodeFun(call) => {
                         self.fun_calls.push(call.kind.clone());
-                        let result = FunResult { text: t("你好世界"), ms: 50, hit_cap: false };
+                        let text =
+                            if self.finish_with.is_empty() { t("你好世界") } else { self.finish_with.clone() };
+                        let result = FunResult { text, ms: 50, hit_cap: false };
                         self.now += 50;
                         queue.insert(0, VoiceEvent::FunText { result: Some(result), paced: false, now: self.now });
                     }
@@ -658,6 +660,23 @@ fn marks_as_spaces_types_spaces_and_no_end_mark_whatever_the_end_setting() {
         x.till_over();
         assert_eq!(vec![t("你好 世界 今天3.5度")], x.committed(), "{field:?}");
     }
+}
+
+#[test]
+fn marks_as_spaces_on_the_enhanced_voice_too() {
+    let mut x = executor(Field::Other);
+    x.run = run_with(Field::Other, true, true, false, Sensitivity::Normal, true);
+    x.push(loaded(Engine::Fun));
+    x.finish_with = t("你好，世界。");
+    x.talk(40);
+    x.speaking = false;
+    x.talk(10);
+    let now = x.now;
+    x.push(VoiceEvent::UserStop { now });
+    x.till_over();
+    let typed = youmo_voice::jtext::lossy(&x.committed().concat());
+    assert!(typed.starts_with("你好 世界"), "{typed:?}");
+    assert!(!typed.contains(['，', '。']) && !typed.ends_with(' '), "{typed:?}");
 }
 
 // odds of 0.2 while speaking: under 标准's 0.35, over 很高's 0.15

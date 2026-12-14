@@ -514,15 +514,15 @@
 
 ### VO-85 [P1] 灵敏度：三档，试一试灵敏度
 - **前提**：B0-语音（两种语音包都一样）。
-- **操作**：打开 **设置 → 语音输入**，看 **灵敏度** 和 **试一试灵敏度**；点 **试一试灵敏度**，对着手机正常说「你好」，再很小声地说「我们走吧」，看框里三档；点「很高」，关掉框；回到「普通文本」框很小声地按住空格说「我们走吧」。最后把 **灵敏度** 改回「标准」。
-- **预期**：**灵敏度** 默认「标准」，三档是「标准」「高：小声说话也能听到」「很高：很小声时用，适合安静的地方」；**试一试灵敏度** 在 **说话** 一组、灵敏度下面。框里一条音量跟着声音动，正常说话后三档都写「听到了」；小声说话时，标准档听到的，高和很高也一定听到（灵敏度越高听到的越多）。点「很高」后关掉框，**灵敏度** 一行写「很高…」，说话时按很高的门槛判断。语音包用不了时这两行和别的行一起灰掉。真机上：轻声说话在标准档常没反应的人，调到高或很高后能打出字；吵的地方很高档可能把杂音当成说话。
-- **JVM**：youmo-voice `quiet::Sensitivity`（`tests/run.rs` `the_sensitivity_sets_the_enhanced_voices_cut`：概率 0.2 时只有很高档切段打字）、`probe::tests`（每档连续 0.16 s 过门槛才算听到）、ffi `voice_door::tests::the_settings_reach_the_run_and_the_platforms_detector`/`the_probe_hears_at_each_sensitivity`、ffi-ohos `silero_is_kept_for_the_next_talk_at_the_same_sensitivity_only`；app `VoiceSettingsFragmentTest.theSensitivityIsStandardAtFirstAndEachLevelSaysWhenItHeard`、`.inChineseTheRowsAndGroupsInOrder`。模拟器上片段麦克风放 `nihao`、`zouba-q44` 给试一试框。
+- **操作**：打开 **设置 → 语音输入**，看 **灵敏度** 和 **试一试灵敏度**；点 **试一试灵敏度**，对着手机正常说「你好」，再很小声地说「我们走吧」，看框里三档；点「很高」，关掉框；再打开试一试，框开着时回桌面，回来再旋转屏幕；回到「普通文本」框很小声地按住空格说「我们走吧」。最后把 **灵敏度** 改回「标准」。
+- **预期**：**灵敏度** 默认「标准」，三档是「标准」「高：小声说话也能听到」「很高：很小声时用，适合安静的地方」；**试一试灵敏度** 在 **说话** 一组、灵敏度下面。框里一条音量跟着声音动，正常说话后三档都写「听到了」；小声说话时，标准档听到的，高和很高也一定听到（灵敏度越高听到的越多）。点「很高」后关掉框，**灵敏度** 一行写「很高…」，说话时按很高的门槛判断。框开着时回桌面或旋转屏幕，框关掉、麦克风指示灯熄灭（试一试不在后台一直听）；麦克风自己停了时框里写「麦克风停了：关掉再试一次」。语音包用不了时这两行和别的行一起灰掉。真机上：轻声说话在标准档常没反应的人，调到高或很高后能打出字；吵的地方很高档可能把杂音当成说话。
+- **JVM**：youmo-voice `quiet::Sensitivity`（`tests/run.rs` `the_sensitivity_sets_the_enhanced_voices_cut`：概率 0.2 时只有很高档切段打字）、`probe::tests`（每档连续 0.16 s 过门槛才算听到）、ffi `voice_door::tests::the_settings_reach_the_run_and_the_platforms_detector`/`the_probe_hears_at_each_sensitivity`、ffi-ohos `silero_is_kept_for_the_next_talk_at_the_same_sensitivity_only`；app `VoiceSettingsFragmentTest.theSensitivityIsStandardAtFirstAndEachLevelSaysWhenItHeard`、`.theTestSaysWhichLevelsHeardPicksOneAndLetsTheMicrophoneGoWithThePage`（假的概率源：高和很高写听到了、点一档就用它、页面停下时放开麦克风）、`.aMicrophoneThatStopsBySelfIsSaid`、`VoiceSettingsUatTest.theVoiceSettingsReachTheDetectorAndTheRun`、ime-core `VoiceSpareTest.oneThatDoesNotFitIsLetGoAtTheTakeOrBefore`、`.inChineseTheRowsAndGroupsInOrder`。模拟器上片段麦克风放 `nihao`、`zouba-q44` 给试一试框。
 
 ### VO-86 [P1] 标点换成空格
 - **前提**：B0-语音（两种语音包都一样）。
 - **操作**：**设置 → 语音输入** 打开 **标点换成空格**，看 **句末句号** 一行；在「普通文本」框按住空格说「今天天气很好」；删光，点工具栏的麦克风连着说「你好」「我们走吧」「现在是十点十分」「今天天气很好」，每句中间停一下，说完点盖层。最后关掉开关。
-- **预期**：开关默认关；打开后 **句末句号** 灰掉，写「开着「标点换成空格」时句末什么都不加」，关掉后恢复。按住说的是「今天天气很好」（没有句号）；点麦克风说的句子之间（整理模型加了标点的地方）是一个空格、没有逗号句号，末尾没有空格也没有标点。
-- **JVM**：youmo-voice `spaces::tests`（哪些换、连着的合成一个、引号括号、3.5/10:30/1,000/网址不动、标点挨着右引号直接去掉）、`tests/spaces.rs`（边说边上屏的一段把空格留给下一段、卡片和点一下结束不补「。」、语音写法写进去的标点不动）、`tests/run.rs` `marks_as_spaces_types_spaces_and_no_end_mark_whatever_the_end_setting`；app `VoiceSettingsFragmentTest.punctuationAsSpacesGreysTheEndMarkAndSaysWhy`。模拟器上跑。
+- **预期**：开关默认关；打开后 **句末句号** 灰掉，写「开着「标点换成空格」时句末什么都不加」，关掉后恢复。按住说的是「今天天气很好」（没有句号）；点麦克风说的句子之间（整理模型加了标点的地方）是一个空格、没有逗号句号，末尾没有空格也没有标点；数字中间不会被空格拆开。
+- **JVM**：youmo-voice `spaces::tests`（哪些换、连着的合成一个、引号括号、3.5/10:30/1,000/网址不动、标点挨着右引号直接去掉）、`tests/spaces.rs`（边说边上屏的一段把空格留给下一段、卡片和点一下结束不补「。」、语音写法写进去的标点不动）、`tests/run.rs` `marks_as_spaces_types_spaces_and_no_end_mark_whatever_the_end_setting`、`marks_as_spaces_on_the_enhanced_voice_too`、`tests/spaces.rs` `a_thousands_mark_cut_between_pieces_stays`、`the_raw_texts_rest_is_spaced_after_what_was_typed`；app `VoiceSettingsFragmentTest.punctuationAsSpacesGreysTheEndMarkAndSaysWhy`、`VoiceSettingsUatTest.theVoiceSettingsReachTheDetectorAndTheRun`。模拟器上跑。
 
 ### VO-87 [P1] 基础语音包：生僻字屏蔽读到识别器的字
 - **前提**：B0-语音，基础语音包（v4 的 `tokens.txt` 里汉字都带 ▁）。

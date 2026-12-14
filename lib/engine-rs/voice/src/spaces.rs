@@ -17,15 +17,19 @@ fn ascii_word(c: Option<&u16>) -> bool {
 // a mark before these goes with no space: 「好的。”」 is 「好的”」
 const CLOSING: &str = "”’」』）》〉】)]";
 
-fn separator_at(text: &[u16], i: usize) -> bool {
-    let c = text[i];
-    if among(c, JOINERS) {
-        let flanked = i > 0 && ascii_word(text.get(i - 1)) && ascii_word(text.get(i + 1));
-        // an address's scheme: https://
-        let scheme = c == u16::from(b':') && text.get(i + 1) == Some(&u16::from(b'/'));
-        return !flanked && !scheme;
+// [prev]: the character before text[i], the text given out before it at i = 0
+fn separator_at(text: &[u16], i: usize, prev: Option<&u16>) -> bool {
+    if among(text[i], JOINERS) { joiner_apart(text[i], prev, text.get(i + 1)) } else { among(text[i], SEPARATORS) }
+}
+
+fn joiner_apart(c: u16, prev: Option<&u16>, next: Option<&u16>) -> bool {
+    if !among(c, JOINERS) {
+        return false;
     }
-    among(c, SEPARATORS)
+    let flanked = ascii_word(prev) && ascii_word(next);
+    // an address's scheme: https://
+    let scheme = c == u16::from(b':') && next == Some(&u16::from(b'/'));
+    !flanked && !scheme
 }
 
 /// Whether [c] ends a piece apart from the next: a separator or a space, given out as the next piece's leading space.
@@ -39,8 +43,17 @@ pub fn ends_apart(c: u16) -> bool {
 pub fn spaced(text: &[u16], before: &[u16]) -> Text {
     let mut out = Text::with_capacity(text.len() + 1);
     let mut gap = before.last().is_some_and(|&c| ends_apart(c));
+    // a piece cut right after 1, of 1,000 held the mark back as a gap: it goes in after all
+    if let [.., p, j] = before
+        && !joiner_apart(*j, Some(p), text.first())
+        && among(*j, JOINERS)
+    {
+        out.push(*j);
+        gap = false;
+    }
     for (i, &c) in text.iter().enumerate() {
-        if is_ws(c) || separator_at(text, i) {
+        let prev = if i == 0 { before.last() } else { text.get(i - 1) };
+        if is_ws(c) || separator_at(text, i, prev) {
             gap = true;
             continue;
         }
@@ -78,6 +91,12 @@ mod tests {
         assert_eq!(s("3.5公斤，10:30到，1,000元", ""), "3.5公斤 10:30到 1,000元");
         assert_eq!(s("发到example.com。", ""), "发到example.com");
         assert_eq!(s("打开https://a.cn/x", ""), "打开https://a.cn/x");
+        // cut at the mark as a talk typed as it goes is: the next piece puts it back
+        assert_eq!(s("我有1,", ""), "我有1");
+        assert_eq!(s("000元", "我有1,"), ",000元");
+        assert_eq!(s(",000元", "我有1"), ",000元");
+        assert_eq!(s("//a.cn", "打开https:"), "://a.cn");
+        assert_eq!(s("好的", "我有1,"), " 好的");
         assert_eq!(s("50%的人～", ""), "50%的人～");
     }
 

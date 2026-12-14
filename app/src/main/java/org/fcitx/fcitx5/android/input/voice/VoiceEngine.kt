@@ -324,12 +324,7 @@ object VoiceEngine {
     /** The base detector, its threshold fixed when made: one kept at another 灵敏度 is let go. */
     class FlagVad(val vad: Vad, val threshold: Float)
 
-    fun takeVad(threshold: Float): FlagVad {
-        val kept = spareVad.take()
-        if (kept != null && kept.threshold == threshold) return kept
-        kept?.vad?.release()
-        return FlagVad(vad(threshold), threshold)
-    }
+    fun takeVad(threshold: Float): FlagVad = spareVad.take { it.threshold == threshold } ?: FlagVad(vad(threshold), threshold)
 
     // a detector's threshold does not matter for its odds
     fun takeOddsVad(): Vad = spareOdds.take() ?: vad(VoiceQuiet.THRESHOLD)
@@ -367,7 +362,7 @@ object VoiceEngine {
     /** Off the main thread. A failure, an Error too, is [failed]'s. [odds]: the enhanced pack's second one too. */
     fun prepareVad(odds: Boolean, threshold: Float, failed: (Throwable) -> Unit) {
         // one kept at another 灵敏度 would only be let go at the press
-        spareVad.take()?.let { if (it.threshold == threshold) spareVad.offer(it) else it.vad.release() }
+        spareVad.keepIf { it.threshold == threshold }
         spareVad.tryBuild({ FlagVad(vad(threshold), threshold) }, failed)
         if (odds) spareOdds.tryBuild({ vad(VoiceQuiet.THRESHOLD) }, failed)
     }
