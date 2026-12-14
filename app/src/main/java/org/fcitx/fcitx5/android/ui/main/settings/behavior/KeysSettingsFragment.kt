@@ -21,6 +21,10 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
         link(screen, R.string.long_press_characters, R.string.long_press_characters_summary, SettingsRoute.PopupOverrides)
         link(screen, R.string.toolbar_buttons, R.string.toolbar_buttons_summary, SettingsRoute.ToolbarButtons)
         build(screen)
+        screen.findPreference<Preference>(AppPrefs.SWIPE_MARK_PLACES)?.setOnPreferenceClickListener {
+            navigateWithAnim(SettingsRoute.SwipeMarkPlaces)
+            true
+        }
     }
 
     private fun link(screen: PreferenceScreen, @StringRes title: Int, @StringRes summary: Int, route: SettingsRoute) {

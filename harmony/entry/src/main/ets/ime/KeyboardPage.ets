@@ -6,7 +6,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyTouches, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer,
   ScenePickerLook, SceneSize, SceneTheme, SceneWritten, TouchAct, TouchLive, TouchPoint, symbolPopup, syllableKey,
-  scrollRestItem, filterBarHeight } from 'libyoumo_ohos.so';
+  scrollRestItem, filterBarHeight, SwipeAction } from 'libyoumo_ohos.so';
 import { CandidateCard } from './CandidateCard';
 import { ClipboardBar, ClipboardPanel } from './ClipboardPanel';
 import { KeyFeedback } from './KeyFeedback';
@@ -22,7 +22,7 @@ import { ThemeFiles } from './scene/ThemeFiles';
 import { nameOf } from '../common/InputMethods';
 import { cellSaid } from './KeyRules';
 import { RECENT, RECENT_CATEGORY, SYMBOLS, SymbolCategory, SymbolPanel, SymbolStore, prefsOf } from './Symbols';
-import { SpokenKey, SpokenKeys, TouchGuide, spoken } from './Speech';
+import { SpokenAction, SpokenKey, SpokenKeys, TouchGuide, spoken } from './Speech';
 import { Clock, KeyFingers, TouchDoors } from './Touches';
 import { DrawnTheme } from '../common/DrawnTheme';
 import { KEYBOARD_PICKER, KeyboardPickerState, KeyboardPickerView } from './KeyboardPicker';
@@ -510,8 +510,13 @@ struct KeyboardPage {
     };
     const filters = side ? this.filterScene : undefined;
     try {
+      // a side's keys have no swipes of their own
+      const actions = (key: KeyNode): SpokenAction[] => side ? [] : (this.acts.fingers?.actions(key) ?? []).map((a: SwipeAction) => {
+        const action: SpokenAction = { words: a.words, run: () => this.acts.fingers?.runAction(key, a.way) };
+        return action;
+      });
       const keys = spoken(this.spokenKeys, scene.keys, this.acts.shownBoard() === 'Number',
-        side ? this.acts.pxWidth - this.sidePxWidth : 0, this.barPxHeight, click);
+        side ? this.acts.pxWidth - this.sidePxWidth : 0, this.barPxHeight, click, actions);
       this.spokenKeys = filters === undefined || this.filters === 0 ? keys : keys.concat(spoken(this.spokenKeys, filters.keys,
         false, 0, this.barPxHeight + this.sidePxHeight, (key: KeyNode): void => {
           const b = key.bounds;

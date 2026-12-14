@@ -11,15 +11,17 @@ use crate::board_touch::{self, BoardTouch, Cell, Ink, Out as Route, Pointer};
 use crate::finger_menu;
 use crate::glide::{DOWN, NINE_KEYS_DOWN, Ways};
 use crate::key_gesture::{Action, Event, GestureType, Key, KeyGesture};
-use crate::key_slots::{now_of, resolve};
-use crate::key_swipe::{Preview, has_down_command, own_ways, unguarded_ways};
-use crate::key_swipe_touch::{Bubble, FirstKind, HeldKey, KeyRef, KeySwipeTouch, Port, SwipeKey, Target, Thresholds};
+use crate::key_slots::{now_of, resolve_way};
+use crate::key_swipe::{Preview, has_stroke_command, own_ways, unguarded_ways};
+use crate::key_swipe_touch::{
+    self, Bubble, FirstKind, HeldKey, KeyRef, KeySwipeTouch, Port, SwipeKey, Target, Thresholds,
+};
 use crate::posted::NEVER;
 use crate::shortcut::{KeyCommand, KeyShortcut, typed};
 use crate::space_cursor::{Line, vertical};
 use crate::stroke_lift::StrokeLift;
 use crate::stroke_shape;
-use crate::swipe_slots::SwipeSlots;
+use crate::swipe_slots::{SwipeSlot, SwipeSlots, Way};
 use crate::typing::TypingClock;
 use youmo_engine::phrase::Now;
 use youmo_scene::keys::KeyId;
@@ -82,9 +84,14 @@ pub struct Live {
     pub long_press_ms: i64,
     pub up: bool,
     pub down: bool,
+    /// 左滑, 右滑: a character key's.
+    pub left: bool,
+    pub right: bool,
     pub space_moves: bool,
     /// 滑行输入, in a field and an input method that read one.
     pub glide: bool,
+    /// 按键绘制 is 滑行输入, whatever this keyboard reads: no left nor right swipe on any.
+    pub glide_setting: bool,
     /// 笔画筛选 in a field and an input method that filter, typed or not: [Touches::typed] tells when it is drawn.
     pub strokes: bool,
     /// 笔画筛选灵敏度.
@@ -115,8 +122,11 @@ impl Default for Live {
             long_press_ms: 300,
             up: true,
             down: true,
+            left: false,
+            right: false,
             space_moves: true,
             glide: false,
+            glide_setting: false,
             strokes: false,
             stroke_lift: StrokeLift::Medium,
             plain_keys: false,
@@ -129,6 +139,13 @@ impl Default for Live {
             multi_line: false,
             password: false,
         }
+    }
+}
+
+impl Live {
+    /// The ways on, as every key's swipe reads them.
+    pub fn ways(&self) -> Ways {
+        Ways::effective(self.up, self.down, self.left, self.right, self.glide_setting)
     }
 }
 
@@ -206,10 +223,10 @@ pub fn edit_cells(done: &[KeyCommand]) -> impl Iterator<Item = KeyCommand> {
 
 fn empty_lacking(set: &mut Arc<SwipeSlots>, name: &str, done: &[KeyCommand]) {
     let id = KeyId::of(name);
-    for up in [true, false] {
-        let slot = resolve(set, id.name(), up, done);
-        if slot != set.resolve(id.name(), up) {
-            Arc::make_mut(set).set(id.name(), up, slot);
+    for way in Way::ALL {
+        let slot = resolve_way(set, id.name(), way, done);
+        if slot != set.resolve_way(id.name(), way) {
+            Arc::make_mut(set).set_way(id.name(), way, slot);
         }
     }
 }
@@ -391,6 +408,27 @@ impl Touches {
             long: false,
             bubble: None,
         }
+    }
+
+    /// A screen reader's actions on the key [Touches::keys] numbered `key` ([key_swipe_touch::actions]).
+    pub fn actions(&self, key: u32, live: &Live) -> Vec<(Way, SwipeSlot)> {
+        let Some(slot) = self.slots.iter().find(|s| s.here && s.number == key) else { return Vec::new() };
+        let mut acts = Vec::new();
+        let out =
+            Out { number: slot.number, origin: (0.0, 0.0), set: &self.set, live, guarded: false, acts: &mut acts };
+        key_swipe_touch::actions(&out, &slot.swipe)
+    }
+
+    /// One of [Touches::actions] picked: what its swipe's lift does.
+    pub fn run_action(&mut self, key: u32, way: Way, live: &Live) -> Vec<(u32, Act)> {
+        let Some(slot) = self.slots.iter().find(|s| s.here && s.number == key) else { return Vec::new() };
+        let mut acts = Vec::new();
+        let mut out =
+            Out { number: slot.number, origin: (0.0, 0.0), set: &self.set, live, guarded: false, acts: &mut acts };
+        if let Some((_, picked)) = key_swipe_touch::actions(&out, &slot.swipe).into_iter().find(|(w, _)| *w == way) {
+            out.run_shortcut(&mut self.swipes, &picked.shortcut(), way);
+        }
+        acts
     }
 
     /// `down`: every finger down now, this one too; one not among them lifted unseen.
@@ -710,7 +748,7 @@ impl board_touch::Port for Letters<'_> {
     fn key_only(&mut self, x: f32, y: f32) -> bool {
         let name = slot_at(self.slots, x, y).and_then(|s| s.spec.shortcut.as_deref());
         self.live.plain_keys
-            && name.is_some_and(|name| has_down_command(self.set, KeyId::of(name).name(), self.live.down))
+            && name.is_some_and(|name| has_stroke_command(self.set, KeyId::of(name).name(), self.live.ways()))
     }
     fn key_at(&self, x: f32, y: f32) -> Option<u32> {
         slot_at(self.slots, x, y).map(|s| s.number)
@@ -725,7 +763,7 @@ impl board_touch::Port for Letters<'_> {
     }
     fn own_ways(&mut self, x: f32, y: f32) -> Ways {
         let name = slot_at(self.slots, x, y).and_then(|s| s.spec.shortcut.as_deref());
-        let ways = Ways { up: self.live.up, down: self.live.down };
+        let ways = self.live.ways();
         name.map_or_else(Ways::default, |name| {
             let key = KeyId::of(name);
             let ways = if self.typing { unguarded_ways(self.set, key.name(), ways) } else { ways };
@@ -797,7 +835,7 @@ impl Port for Out<'_> {
         self.set.clone()
     }
     fn ways(&self) -> Ways {
-        Ways { up: self.live.up, down: self.live.down }
+        self.live.ways()
     }
     fn lines(&self, steps: i32) -> Vec<Line> {
         vertical(steps, self.live.multi_line, self.live.composing && !self.live.in_field)
@@ -817,7 +855,7 @@ impl Port for Out<'_> {
     fn end_swipe_select(&mut self, _: &mut KeySwipeTouch) {
         self.act(Act::SelectEnd);
     }
-    fn run_shortcut(&mut self, _: &mut KeySwipeTouch, shortcut: &KeyShortcut, _up: bool) {
+    fn run_shortcut(&mut self, _: &mut KeySwipeTouch, shortcut: &KeyShortcut, _: Way) {
         match shortcut {
             KeyShortcut::Command(command) => self.act(Act::Command(command.key())),
             KeyShortcut::Text { text, variables } => self.act(Act::Text(typed(text, *variables, &self.now()))),
@@ -935,18 +973,20 @@ impl Held<'_> {
     fn preview(&mut self, e: &Event) {
         match e.kind {
             GestureType::Down => self.show(Some(Act::Bubble)),
-            GestureType::Move => match self.swiped(|s, port, key| s.bubble(port, key, e.total_y, e.tap_gone, false)) {
-                Bubble::StaysGone => {}
-                Bubble::Dismiss => self.show(None),
-                Bubble::Shows(preview) => self.show(Some(match preview {
-                    Preview::Own | Preview::Shortcut(KeyShortcut::None) => Act::Bubble,
-                    Preview::Symbol => Act::BubbleFirst,
-                    Preview::Shortcut(KeyShortcut::Command(command)) => Act::BubbleCommand(command.key()),
-                    Preview::Shortcut(KeyShortcut::Text { text, variables }) => {
-                        Act::BubbleText(typed(&text, variables, &self.out.now()))
-                    }
-                })),
-            },
+            GestureType::Move => {
+                match self.swiped(|s, port, key| s.bubble(port, key, (e.total_x, e.total_y), e.tap_gone, false)) {
+                    Bubble::StaysGone => {}
+                    Bubble::Dismiss => self.show(None),
+                    Bubble::Shows(preview) => self.show(Some(match preview {
+                        Preview::Own | Preview::Shortcut(KeyShortcut::None) => Act::Bubble,
+                        Preview::Symbol => Act::BubbleFirst,
+                        Preview::Shortcut(KeyShortcut::Command(command)) => Act::BubbleCommand(command.key()),
+                        Preview::Shortcut(KeyShortcut::Text { text, variables }) => {
+                            Act::BubbleText(typed(&text, variables, &self.out.now()))
+                        }
+                    })),
+                }
+            }
             GestureType::Up if e.last_finger => self.show(None),
             GestureType::Up => {}
         }
@@ -1038,7 +1078,13 @@ impl Key for Held<'_> {
         !self.long_elsewhere
     }
     fn swipes_off(&self) -> bool {
-        self.out.ways().all_off()
+        KeySwipeTouch::swipes_off(self.swipe, self.out.ways())
+    }
+    fn swipe_across(&self) -> Option<f32> {
+        if self.spec.kind != Kind::Plain {
+            return None;
+        }
+        self.swipes.across(self.swipe, self.out.ways())
     }
     fn hold_began(&mut self, gesture: &mut KeyGesture) {
         gesture.hold().press(self.typed());

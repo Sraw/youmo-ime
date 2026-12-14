@@ -74,6 +74,8 @@ class KeyGesture(private val key: Key, private val platform: Platform, touchSlop
         val tapGone: Boolean = false,
         /** An Up's: no other finger down on the key, whose pressed look and bubble stay for it */
         val lastFinger: Boolean = true,
+        /** As [swipedY] across */
+        val swipedX: Boolean = false,
     )
 
     private val recognizer = KeyGestureRecognizer().also { it.touchSlop = touchSlop }
@@ -406,7 +408,7 @@ class KeyGesture(private val key: Key, private val platform: Platform, touchSlop
         val event = Event(
             type, recognizer.gestureConsumed, x, y,
             countX, countY, recognizer.swipeTotalX, recognizer.swipeTotalY, cancelled, recognizer.swipedY, countCrossY,
-            tapGone, lastFinger,
+            tapGone, lastFinger, recognizer.swipedX,
         )
         val consumed = key.onGesture(event) ?: return
         if (consumed) {

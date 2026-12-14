@@ -45,10 +45,20 @@ object RustKeySettings {
         flag(upgraded).text(shortcuts).number(symbolAt.ordinal).number(shortcutAt.ordinal)
     }?.run { Swipes(text()!!, flag(), flag(), KeyMarks.At.entries[number()], KeyMarks.At.entries[number()]) }
 
+    /**
+     * 滑动图标位置's nine places, by the scene crate's key_marks::mark_places: each with the way of the four ([on], [at]: up,
+     * down, left, right) on there, by index, the first where two are; null at 不显示 and a place none on has.
+     */
+    fun markPlaces(on: List<Boolean>, at: List<KeyMarks.At>): List<Pair<KeyMarks.At, Int?>>? = KeyPolicyDoor.ask(MARK_PLACES) {
+        on.forEach { flag(it) }
+        at.forEach { number(it.ordinal) }
+    }?.run { all { KeyMarks.At.entries[number()] to number().takeIf { it >= 0 } } }
+
     private const val LISTS = 20
     private const val RENAMED_LISTS = 21
     private const val RENAMED_SWIPES = 22
     private const val SWIPES = 23
+    private const val MARK_PLACES = 32
 }
 
 private fun Packed.item(item: ScrollItem) = when (item) {

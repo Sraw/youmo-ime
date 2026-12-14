@@ -156,7 +156,7 @@ class SwipeTextsDrawnTest {
         boards.flatMap { board -> forms.map { (form, env) -> Triple(board, form, Forms.env(board, env)) } }
             .flatMap { (board, form, env) ->
                 val keys = names(Forms.scene(board, env)).map { it.second }.toSet()
-                val ways = (KeyMarks.At.entries - KeyMarks.At.None).flatMap { at -> listOf(true, false).map { at to it } }
+                val ways = (KeyMarks.At.entries - KeyMarks.At.None - KeyMarks.At.Left - KeyMarks.At.Right).flatMap { at -> listOf(true, false).map { at to it } }
                 (1..LONGEST).filter { n -> ways.any { (at, up) -> !allDrawn(board, env, keys, Way(at, up, otherOn), n) } }
                     .map { "$board $form ${if (it > 2) "long" else it}" }
             }.distinct().sorted()

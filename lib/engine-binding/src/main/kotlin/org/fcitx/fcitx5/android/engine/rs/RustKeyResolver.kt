@@ -104,8 +104,9 @@ class RustKeyResolver(
         call(STATE) {
             flag(now.caps).flag(now.roots != null)
             now.roots?.let { roots -> pairs(rootKeys.mapNotNull { c -> roots(c)?.let { "$c" to it } }.toMap()) }
-            pairs(now.punctuation).flag(now.letterCorners).flag(now.ways.up).flag(now.ways.down)
-            number(now.spots.symbol.ordinal).number(now.spots.shortcut.ordinal).number(now.minute)
+            pairs(now.punctuation).flag(now.letterCorners).flag(now.ways.up).flag(now.ways.down).flag(now.ways.left).flag(now.ways.right)
+            number(now.spots.symbol.ordinal).number(now.spots.shortcut.ordinal).number(now.leftAt.ordinal).number(now.rightAt.ordinal)
+            number(now.minute)
             pairs(now.commandTexts.mapKeys { it.key.key })
         }
     }
@@ -171,6 +172,10 @@ class RustKeyResolver(
                 charShortcuts = state.roots == null,
                 upOn = state.ways.up,
                 downOn = state.ways.down,
+                leftAt = state.leftAt,
+                rightAt = state.rightAt,
+                leftOn = state.ways.left,
+                rightOn = state.ways.right,
                 firstUp = r?.flag() != false,
                 user = r?.run { List(number()) { text()!! } }.orEmpty().toSet(),
                 shortcuts = r?.all { text()!! to mark() }.orEmpty().toMap(),

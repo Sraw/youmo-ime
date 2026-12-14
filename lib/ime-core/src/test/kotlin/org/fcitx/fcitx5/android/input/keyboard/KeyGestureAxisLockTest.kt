@@ -69,4 +69,18 @@ class KeyGestureAxisLockTest {
         r.resetForNextTouch()
         assertFalse(r.swipedY)
     }
+
+    @Test
+    fun aSwipeAcrossAndBackIsSwipedXThoughAtZero() {
+        val r = locked(lock = false)
+        r.onDown(200f, 50f)
+        r.move(222f, 50f)
+        r.move(200f, 50f)
+        assertEquals(0, r.swipeTotalX)
+        assertTrue(r.swipedX)
+        assertFalse(r.swipedY)
+        r.onUp(0L, longPressTriggered = false, repeatStarted = false)
+        r.resetForNextTouch()
+        assertFalse(r.swipedX)
+    }
 }

@@ -3,6 +3,7 @@ use crate::board_touch::Pointer;
 use crate::posted::NEVER;
 use crate::shortcut::KeyCommand;
 use crate::stroke_lift::StrokeLift;
+use crate::swipe_slots::Way;
 
 // as a platform that undoes nothing
 const DONE: [KeyCommand; 11] = [
@@ -1283,4 +1284,130 @@ fn a_held_stroke_whose_next_touch_is_down_is_tapped_as_the_keyboard_changes() {
     b.live.nine = !b.live.nine;
     b.down_xy(1, 150.0, 255.0, &[1]);
     assert!(b.typed_now().starts_with('2'));
+}
+
+fn sideways(right: bool) -> Board {
+    let mut b = Board::new(&["a", "b"]);
+    b.touches.set_swipes("@1\tfirst-up\nfull/a.right\ttext:hi");
+    b.live.right = right;
+    // the taps between would guard the text's swipe
+    b.live.guard = false;
+    b
+}
+
+// 95 px across at 2.5 px a dp: past the 36 dp step, short of a key's width
+fn swipe(b: &mut Board, to: (f32, f32)) -> String {
+    b.down(0, 0.5, &[0]);
+    b.moved(0, to.0, to.1);
+    b.up(0, to.0, to.1);
+    b.took()
+}
+
+#[test]
+fn a_right_swipe_types_its_text_while_right_is_on() {
+    let mut b = sideways(true);
+    assert_eq!(swipe(&mut b, (1.45, 75.0)), "a BubbleText(\"hi\"); a Text(\"hi\")");
+    // left is off: the key's tap
+    b.live.left = false;
+    assert_eq!(swipe(&mut b, (-0.45, 75.0)), "a");
+    // turned off with no new keys: read at the next down
+    b.live.right = false;
+    assert_eq!(swipe(&mut b, (1.45, 75.0)), "a");
+    b.live.right = true;
+    assert_eq!(swipe(&mut b, (1.45, 75.0)), "a BubbleText(\"hi\"); a Text(\"hi\")");
+}
+
+#[test]
+fn with_glide_typing_set_a_right_swipe_is_the_keys_tap() {
+    let mut b = sideways(true);
+    b.live.glide_setting = true;
+    assert_eq!(swipe(&mut b, (1.45, 75.0)), "a");
+}
+
+#[test]
+fn up_with_as_much_drift_across_stays_up() {
+    let mut b = sideways(true);
+    // 40 dp up, 37 dp across: a step each, a tie, so up
+    assert_eq!(swipe(&mut b, (1.425, -25.0)), "a BubbleFirst; a First");
+}
+
+#[test]
+fn swiped_right_and_back_is_cancelled() {
+    let mut b = sideways(true);
+    b.down(0, 0.5, &[0]);
+    b.moved(0, 1.45, 75.0);
+    b.moved(0, 0.5, 75.0);
+    b.up(0, 0.5, 75.0);
+    assert_eq!(b.took(), "a BubbleText(\"hi\")");
+}
+
+#[test]
+fn a_drifting_tap_types_once_with_right_on() {
+    let mut b = sideways(true);
+    assert_eq!(swipe(&mut b, (0.8, 80.0)), "a");
+    // the slot empty: swiped across, the key's own tap
+    b.touches.set_swipes("");
+    assert_eq!(swipe(&mut b, (1.45, 75.0)), "a");
+}
+
+#[test]
+fn across_under_a_long_press_popup_is_the_popups() {
+    let mut b = sideways(true);
+    b.down(0, 0.5, &[0]);
+    b.pass(300);
+    b.moved(0, 1.45, 75.0);
+    b.up(0, 1.45, 75.0);
+    assert_eq!(b.took(), "a Long; a PopupMove(145.0, 75.0); a PopupUp { cancelled: false }");
+}
+
+#[test]
+fn right_alone_on_keeps_the_bubble_past_a_keys_width() {
+    let mut b = sideways(true);
+    (b.live.up, b.live.down) = (false, false);
+    b.down(0, 0.5, &[0]);
+    // 1.2 keys across: past the tap's reach, the swipe still there to type
+    let acts = b.touches.moved(&[Pointer { id: 0, x: 1.7 * W, y: 75.0 }], &[], b.live.now, &b.live);
+    assert!(!acts.iter().any(|(_, a)| matches!(a, Act::BubbleGone | Act::Pressed(false))), "{acts:?}");
+    b.told(acts);
+    b.up(0, 1.7, 75.0);
+    assert_eq!(b.took(), "a BubbleText(\"hi\"); a Text(\"hi\")");
+}
+
+#[test]
+fn the_comma_swiped_across_is_as_with_left_and_right_off() {
+    let across = |on: bool, to: f32| {
+        let mut b = Board::new(&["comma", "a", "b"]);
+        (b.live.left, b.live.right) = (on, on);
+        swipe(&mut b, (to, 75.0))
+    };
+    for to in [1.2, 1.7, -0.7] {
+        assert_eq!(across(true, to), across(false, to), "to {to}");
+    }
+    // past the tap's reach: no comma
+    assert_eq!(across(true, 1.7), "");
+}
+
+// a screen reader's actions: each way on whose swipe runs something, the long press's first and empty ways not
+#[test]
+fn a_keys_actions_are_its_swipes_that_run_something() {
+    let mut b = sideways(true);
+    let said = |b: &Board, key: u32| -> Vec<String> {
+        b.touches.actions(key, &b.live).iter().map(|(w, s)| crate::a11y_words::swipe_action(*w, s)).collect()
+    };
+    // a's down is 全选 by the preset, up the long press's first
+    assert_eq!(said(&b, 1), ["下滑：全选", "右滑：hi"]);
+    b.live.right = false;
+    assert_eq!(said(&b, 1), ["下滑：全选"]);
+    b.live.glide_setting = true;
+    b.live.right = true;
+    assert_eq!(said(&b, 1), ["下滑：全选"]);
+    b.live.glide_setting = false;
+    // picked: what the swipe's lift does, the key's number on it
+    let acts = b.touches.run_action(1, Way::Right, &b.live);
+    assert_eq!(acts, [(1, Act::Text("hi".into()))]);
+    assert!(b.touches.run_action(1, Way::Left, &b.live).is_empty());
+    // a password field: a command reading the field is none
+    b.touches.set_swipes("@1\tfirst-up\nfull/a.right\tcopy");
+    b.live.password = true;
+    assert_eq!(said(&b, 1), ["下滑：全选"]);
 }

@@ -35,6 +35,9 @@ data class KeyState(
     val letterCorners: Boolean = false,
     val ways: KeySwipe.Ways = KeySwipe.Ways.Both,
     val spots: KeyMarks.Spots = KeyMarks.Spots(KeyMarks.At.SymbolDefault, KeyMarks.At.ShortcutDefault),
+    /** A character key's left and right swipes' places, drawn by the Rust scene with [ways]' left and right on. */
+    val leftAt: KeyMarks.At = KeyMarks.At.Left,
+    val rightAt: KeyMarks.At = KeyMarks.At.Right,
     /** The minute where the user's lists or slots fill in variables ([KeyResolver.fillsIn]), else 0: a new minute is a new state. */
     val minute: Long = 0,
     /** A command's short name by the app's language, for a slot drawn as text ([SwipeSlot.Command.asText]); one map kept, compared at once. */
@@ -197,6 +200,10 @@ class KeyResolver(
             firstUp = slots.orientation == SwipeOrientation.FirstUp,
             shortcuts = marks,
             user = user,
+            leftAt = state.leftAt,
+            rightAt = state.rightAt,
+            leftOn = state.ways.left,
+            rightOn = state.ways.right,
         ).also {
             marksFor = state
             marksMade = it

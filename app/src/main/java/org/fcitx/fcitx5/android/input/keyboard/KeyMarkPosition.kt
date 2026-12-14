@@ -19,6 +19,10 @@ enum class KeyMarkPosition(override val stringRes: Int, val at: KeyMarks.At) : M
     BottomLeft(R.string.mark_at_bottom_left, KeyMarks.At.BottomLeft),
     Top(R.string.mark_at_top, KeyMarks.At.Top),
     Bottom(R.string.mark_at_bottom, KeyMarks.At.Bottom),
+
+    /** The middle of the key's left, right edge: drawn by the Rust scene alone (the Kotlin one draws it as [None]). */
+    Left(R.string.mark_at_left, KeyMarks.At.Left),
+    Right(R.string.mark_at_right, KeyMarks.At.Right),
     None(R.string.mark_at_none, KeyMarks.At.None);
 
     companion object {
@@ -26,9 +30,12 @@ enum class KeyMarkPosition(override val stringRes: Int, val at: KeyMarks.At) : M
     }
 }
 
+/** As the keys work them: 滑行输入 picked in 在键上划, no left nor right swipe (the setting, not whether this keyboard glides). */
 internal fun swipeWays(): KeySwipe.Ways {
     val k = AppPrefs.getInstance().keyboard
-    return KeySwipe.Ways(k.swipeUp.getValue(), k.swipeDown.getValue())
+    return KeySwipe.Ways.effective(
+        k.swipeUp.getValue(), k.swipeDown.getValue(), k.swipeLeft.getValue(), k.swipeRight.getValue(), k.keyDrawing.getValue() == KeyDrawing.Glide,
+    )
 }
 
 /** Apart: the up one moved off the down one's. */
@@ -36,6 +43,10 @@ internal fun swipeSpots(): KeyMarks.Spots {
     val k = AppPrefs.getInstance().keyboard
     return KeyMarks.settled(k.swipeUpPosition.getValue().at, k.swipeDownPosition.getValue().at)
 }
+
+internal fun swipeLeftAt(): KeyMarks.At = AppPrefs.getInstance().keyboard.swipeLeftPosition.getValue().at
+
+internal fun swipeRightAt(): KeyMarks.At = AppPrefs.getInstance().keyboard.swipeRightPosition.getValue().at
 
 /** A way on, its place not 无, the first there. */
 internal fun firstShown(): Boolean {

@@ -4,7 +4,9 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.UNICODE
@@ -24,6 +26,8 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
+import org.fcitx.fcitx5.android.scene.Op
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -76,6 +80,116 @@ class SwipeSlotsUatTest {
         h.swipe(q, 0f, -q.height * 1.3f)
         h.idle()
         assertTrue(h.sent().toString(), "key=q," in h.sent().last())
+    }
+
+    private val keyboard get() = AppPrefs.getInstance().keyboard
+
+    // a narrow letter: on a phone a wide one leaves no room at its side, and the mark is let go (key_mark_yield)
+    private val rightText = SwipeSlots.Default.with("full/i", SwipeWay.Right, SwipeSlot.Text("右")).serialize()
+
+    // where "右" is drawn on i, from its centre, by the key's width and height
+    private fun KeyboardHarness.sideMark(): Pair<Double, Double>? {
+        val i = key("i") as SceneShownKey
+        val face = i.node.shape.bounds
+        val op = i.node.ops(false).filterIsInstance<Op.Text>().firstOrNull { it.text == "右" } ?: return null
+        val x = op.x + op.size * op.scaleX / 2
+        val y = op.baseline - op.size * 0.75 / 2
+        return (x - face.centerX) / face.width to (y - face.centerY) / face.height
+    }
+
+    private fun KeyboardHarness.swipeSideways(label: String, right: Boolean) {
+        val k = key(label)
+        swipe(k, (if (right) 1.3f else -1.3f) * k.height, 0f)
+        idle()
+    }
+
+    @Test
+    @Uat("KB-373")
+    fun aRightSwipeOnTypesItsTextItsMarkAtTheRightSide() {
+        prefs.set(internal.keySwipes, rightText)
+        prefs.set(keyboard.swipeRight, true)
+        val h = harness()
+        val (x, y) = h.sideMark()!!
+        assertTrue("$x $y", x > 0.2 && kotlin.math.abs(y) < 0.2)
+        h.swipeSideways("i", right = true)
+        assertEquals("右", h.field.text.toString())
+        // left off: the same move that way is a tap
+        h.swipeSideways("i", right = false)
+        assertTrue(h.sent().toString(), "key=i," in h.sent().last())
+    }
+
+    @Test
+    @Uat("KB-373")
+    fun sidesOffNoMarkAndTheMoveAsBefore() {
+        prefs.set(internal.keySwipes, rightText)
+        val h = harness()
+        assertEquals(null, h.sideMark())
+        // as before left and right: off the key sideways, the tap is let go
+        h.swipeSideways("i", right = true)
+        assertEquals("", h.field.text.toString())
+        assertTrue(h.sent().toString(), h.sent().none { "key=i," in it })
+    }
+
+    // a screen reader cannot swipe: each way that runs something is an action on the key, done as the lift does it
+    @Test
+    fun aKeysSwipesAreItsScreenReaderActions() {
+        prefs.set(internal.keySwipes, rightText)
+        prefs.set(keyboard.swipeRight, true)
+        val h = harness()
+        val canvas = KeyboardHarness.boardCanvas(h.inputView)!!
+        val provider = canvas.accessibilityNodeProvider!!
+        fun node(id: String): Pair<Int, AccessibilityNodeInfoCompat> {
+            val n = canvas.scene!!.keys.indexOf(canvas.keyAt(id, 0))
+            return n to AccessibilityNodeInfoCompat.wrap(provider.createAccessibilityNodeInfo(n)!!)
+        }
+        val (i, info) = node("i")
+        val right = info.actionList.single { it.label?.endsWith("右") == true }
+        assertEquals(R.id.key_swipe_right, right.id)
+        // a's swipe down selects all, as built in; left is off
+        val ways = node("a").second.actionList.filter { it.id in swipeIds }.map { it.id }
+        assertEquals(listOf(R.id.key_swipe_down), ways)
+        assertTrue(provider.performAction(i, right.id, null))
+        h.idle()
+        assertEquals("右", h.field.text.toString())
+    }
+
+    private val swipeIds = listOf(R.id.key_swipe_up, R.id.key_swipe_down, R.id.key_swipe_left, R.id.key_swipe_right)
+
+    // up and down off, right on: a character key's swipe right is still one past the tap's reach, shown pressed throughout
+    @Test
+    @Uat("KB-375")
+    fun rightAloneOnASwipeRightPastAKeysWidthStaysAndTypes() {
+        prefs.set(internal.keySwipes, rightText)
+        prefs.set(keyboard.swipeUp, false)
+        prefs.set(keyboard.swipeDown, false)
+        prefs.set(keyboard.swipeRight, true)
+        val h = harness()
+        val i = h.key("i")
+        val f = h.finger(i, h.at(i))
+        val y = i.height / 2f
+        for (step in 1..8) f.move(KeyboardHarness.Touch(i.width / 2f + step * 0.2f * i.width, y))
+        assertTrue("i let go past a key's width", KeyboardHarness.boardCanvas(h.inputView)!!.shownPressed("i"))
+        f.up(KeyboardHarness.Touch(i.width / 2f + 1.6f * i.width, y))
+        h.idle()
+        assertEquals("右", h.field.text.toString())
+    }
+
+    @Test
+    @Uat("KB-374")
+    fun withGlideTypingPickedNoRightSwipeNorMarkTillItIsOff() {
+        prefs.set(internal.keySwipes, rightText)
+        prefs.set(keyboard.swipeRight, true)
+        prefs.set(keyboard.keyDrawing, KeyDrawing.Glide)
+        val h = harness()
+        assertEquals(null, h.sideMark())
+        h.swipeSideways("i", right = true)
+        assertEquals("", h.field.text.toString())
+        // the keyboard has them back at once, not remade
+        prefs.set(keyboard.keyDrawing, KeyDrawing.Off)
+        h.idle()
+        assertTrue(h.sideMark() != null)
+        h.swipeSideways("i", right = true)
+        assertEquals("右", h.field.text.toString())
     }
 
     // a stroke set on a key's swipe: its icon drawn, swiped up the engine's stroke key sent, nothing committed first;
@@ -143,6 +257,28 @@ class SwipeSlotsUatTest {
         assertEquals("q down: its own 横, no 竖 drawn", listOf(stroke('h')), swiped("q", 1.3f))
         assertEquals("w down, nothing set: 竖 drawn", listOf(stroke('s')), swiped("w", 1.3f))
         assertEquals("q up, nothing set that way: a stroke drawn up, none", emptyList<String>(), swiped("q", -1.3f))
+        assertEquals("", h.field.text.toString())
+    }
+
+    // 右滑 on, i's set to 笔画：竖: across on i is its own way, across on o (none set) still draws 横
+    @Test
+    @Uat("KB-376")
+    fun underStrokeFilterAKeysOwnRightSwipeWinsAndOtherKeysStillDrawAcross() {
+        fun stroke(c: Char) = "sym=${UNICODE + Keyboard.strokeKey(c)},"
+        prefs.set(internal.keySwipes, SwipeSlots.Default.with("full/i", SwipeWay.Right, SwipeSlot.Command(KeyCommand.StrokeShu)).serialize())
+        prefs.set(keyboard.swipeRight, true)
+        prefs.set(keyboard.keyDrawing, KeyDrawing.StrokeFilter)
+        val h = harness(ImKeyboard.FULL)
+        h.typed("wo")
+        fun swiped(label: String, dx: Float): List<String> {
+            h.api.calls.clear()
+            val key = h.key(label)
+            h.swipe(key, key.height * dx, 0f)
+            h.idle()
+            return h.sent().mapNotNull { Regex("sym=\\d+,").find(it)?.value }
+        }
+        assertEquals("i right: its own 竖, no 横 drawn", listOf(stroke('s')), swiped("i", 1.3f))
+        assertEquals("o right, nothing set: 横 drawn", listOf(stroke('h')), swiped("o", 1.3f))
         assertEquals("", h.field.text.toString())
     }
 

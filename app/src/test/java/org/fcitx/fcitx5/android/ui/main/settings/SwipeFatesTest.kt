@@ -33,14 +33,17 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
 import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.MarkFate
 import org.fcitx.fcitx5.android.scene.engine.FixedMeasurer
 import org.fcitx.fcitx5.android.scene.engine.MarkContent
 import org.fcitx.fcitx5.android.scene.keys.KeyId
+import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -101,6 +104,27 @@ class SwipeFatesTest {
             val note = SwipeFates.note(h.service, seen, "backspace", up = false)
             assertNotNull(note)
             assertEquals(note, SwipeFates.note(h.service, seen, "fn/backspace", up = false))
+        }
+    }
+
+    // the scene a note is read off draws the sides too, where chosen: they take room from up's and down's marks
+    @Test
+    fun theJobsMarksCarryTheSidesWhileOn() {
+        val k = AppPrefs.getInstance().keyboard
+        val slots = SwipeSlots.Default.with("full/i", SwipeWay.Right, SwipeSlot.Text("右"))
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, slots.serialize())
+        fun marks(h: KeyboardHarness) = SwipeFates.Page(h.service, listOf(KeyboardHarness.PINYIN), emptyMap()).jobs(slots).first().env.marks
+        KeyboardHarness(TestThemes.PixelLight).start().use { h ->
+            val off = marks(h)
+            assertFalse(off.rightOn)
+            assertTrue(off.shortcuts.keys.none { it.endsWith(":right") })
+            prefs.set(k.swipeRight, true)
+            prefs.set(k.swipeRightPosition, KeyMarkPosition.TopLeft)
+            val on = marks(h)
+            assertTrue(on.rightOn)
+            assertEquals(KeyMarks.At.TopLeft, on.rightAt)
+            assertEquals("右", (on.shortcuts["full/i:right"] as MarkContent.Text).text)
+            assertTrue("full/i:right" in on.user)
         }
     }
 

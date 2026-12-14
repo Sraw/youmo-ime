@@ -11,7 +11,10 @@ package org.fcitx.fcitx5.android.scene.rules
 object KeyMarks {
 
     enum class At(val corner: Slot?) {
-        TopRight(Slot.TopRight), BottomRight(Slot.BottomRight), TopLeft(Slot.TopLeft), BottomLeft(Slot.BottomLeft), Top(null), Bottom(null), None(null);
+        TopRight(Slot.TopRight), BottomRight(Slot.BottomRight), TopLeft(Slot.TopLeft), BottomLeft(Slot.BottomLeft), Top(null), Bottom(null), None(null),
+
+        /** A character key's left and right swipes' (after [None], the Rust scene's order): drawn by the Rust scene alone, here as [None]. */
+        Left(null), Right(null);
 
         val yielded: At
             get() = when (this) {
@@ -20,7 +23,7 @@ object KeyMarks {
                 TopLeft -> BottomLeft
                 BottomLeft -> TopLeft
                 Top, Bottom -> TopRight
-                None -> None
+                None, Left, Right -> this
             }
 
         val middle: Boolean get() = this == Top || this == Bottom

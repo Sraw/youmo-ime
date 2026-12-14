@@ -225,7 +225,7 @@ class RustBoardTouch<P>(
     }
 
     private fun at(what: Int, x: Float, y: Float): Int = when (what) {
-        AT_OWN_WAYS -> port.ownWays(x, y).let { (if (it.up) 1 else 0) or (if (it.down) 2 else 0) }
+        AT_OWN_WAYS -> port.ownWays(x, y).let { (if (it.up) 1 else 0) or (if (it.down) 2 else 0) or (if (it.left) 4 else 0) or (if (it.right) 8 else 0) }
         AT_KEY_ONLY -> if (port.keyOnly(x, y)) 1 else 0
         else -> if (port.writingArea(x, y)) 1 else 0
     }

@@ -27,8 +27,8 @@ import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
  * `{"width", "height", "density", "landscape", "compact", "floating": text scale or null, "split",
  * "oneHanded"/"dock": "left"|"right"|"full", "dark", "flat", "shift": "none"|"once"|"lock", "board", "base",
  * "typed": [scene, …] or null, "states": {id or role: ["on", …]}, "input": {…Input's},
- * "texts": {…Texts', "letterCase": "lower"|"shift"|"upper"}, "marks": {…MarkSettings', "upAt" and
- * "downAt": "top-right"|"bottom-right"|"top-left"|"bottom-left"|"top"|"bottom"|"none", "shortcuts":
+ * "texts": {…Texts', "letterCase": "lower"|"shift"|"upper"}, "marks": {…MarkSettings', "upAt",
+ * "downAt", "leftAt" and "rightAt": "top-right"|"bottom-right"|"top-left"|"bottom-left"|"top"|"bottom"|"left"|"right"|"none", "shortcuts":
  * {"name:up"|"name:down": {"icon": name} or {"text": text} or {"symbol": text} or {}}, "user": ["name:up", …]}, "scrollItems": {category:
  * [{"text": text, "asIs": true|false} or {"command": key}, …]} or null, "keyStyle": {"across"/"upDown": {"portrait": dp,
  * "landscape": dp} or null, "radiusDp": number or null, "flat"} or null}`: the members are the classes' own names.
@@ -54,7 +54,8 @@ object EnvJson {
     /** [KeyMarks.At] by its JSON name. */
     val AT: Map<String, KeyMarks.At> = mapOf(
         "top-right" to KeyMarks.At.TopRight, "bottom-right" to KeyMarks.At.BottomRight, "top-left" to KeyMarks.At.TopLeft,
-        "bottom-left" to KeyMarks.At.BottomLeft, "top" to KeyMarks.At.Top, "bottom" to KeyMarks.At.Bottom, "none" to KeyMarks.At.None,
+        "bottom-left" to KeyMarks.At.BottomLeft, "top" to KeyMarks.At.Top, "bottom" to KeyMarks.At.Bottom, "left" to KeyMarks.At.Left,
+        "right" to KeyMarks.At.Right, "none" to KeyMarks.At.None,
     )
 
     private fun env(m: Members): Env {
@@ -144,6 +145,10 @@ object EnvJson {
             upOn = m.bool("upOn", d.upOn),
             downOn = m.bool("downOn", d.downOn),
             firstUp = m.bool("firstUp", d.firstUp),
+            leftAt = m.choice("leftAt", AT, d.leftAt),
+            rightAt = m.choice("rightAt", AT, d.rightAt),
+            leftOn = m.bool("leftOn", d.leftOn),
+            rightOn = m.bool("rightOn", d.rightOn),
             // a function key's bare name (`space:up`, before 060-keys-unify) read as its one name, `fn/space:up`
             shortcuts = m.obj("shortcuts")?.let { s -> s.all { name, v -> markName(name) to mark(Members(v)) } } ?: d.shortcuts,
             user = m.nullableStrings("user", null)?.toSet() ?: d.user,

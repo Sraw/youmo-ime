@@ -144,7 +144,7 @@ class ZhuyinShortcutsUatTest {
         val texts = st.texts()
         for (g in listOf("ㄅㄉㄚ", "ㄓㄗㄢㄦ", "ㄖㄥㄩ")) assertTrue("$g in $texts", g in texts)
         assertTrue(texts.toString(), st.s(R.string.swipe_presets) in texts && st.s(R.string.swipe_flip_all) in texts)
-        assertTrue(texts.toString(), st.s(R.string.swipe_slots_hint_page) in texts)
+        assertTrue(texts.toString(), st.s(R.string.swipe_slots_hint_page, st.s(R.string.swipe_up) + st.s(R.string.list_separator) + st.s(R.string.swipe_down)) in texts)
         st.capture("ZhuyinShortcutsUatTest/page_zy9")
     }
 

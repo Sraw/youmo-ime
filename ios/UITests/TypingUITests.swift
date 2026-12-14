@@ -223,13 +223,18 @@ final class TypingUITests: XCTestCase {
     /// The row or link [id] tapped, scrolled to first (the keyboard may be over it).
     func open(_ id: String) {
         let link = app.descendants(matching: .any)[id].firstMatch
-        // not swipeUp: it starts on the keyboard, where there is one, and scrolls nothing
-        for _ in 0..<12 where !(link.waitForExistence(timeout: 1) && link.isHittable) {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
-        }
+        reveal(link)
         XCTAssertTrue(link.exists, "no \(id)\n\(app.debugDescription)")
         link.tap()
+    }
+
+    /// The page scrolled till [e] is there and on screen: a List makes rows below the screen only once scrolled to.
+    func reveal(_ e: XCUIElement, up: Bool = false) {
+        // not swipeUp: it starts on the keyboard, where there is one, and scrolls nothing
+        for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.3 : 0.5))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.6 : 0.2)))
+        }
     }
 
     /// The word page, once its listing is read (读取中… until then); 莫猴's row on it.

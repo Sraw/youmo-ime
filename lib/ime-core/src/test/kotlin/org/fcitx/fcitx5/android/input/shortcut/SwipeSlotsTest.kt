@@ -320,4 +320,37 @@ class SwipeSlotsTest {
         assertEquals(KeyShortcut.MAX_TEXT, SwipeSlot.labelOf(long)?.length)
         assertEquals(null, SwipeSlot.labelOf(" \n "))
     }
+
+    @Test
+    fun leftAndRightAreEmptyTillSetAndTheirOwnLines() {
+        val a = "full/a"
+        assertEquals(Empty, SwipeSlots.Default.resolve(a, SwipeWay.Left))
+        val s = SwipeSlots.Default.with(a, SwipeWay.Right, Text("x")).with(a, SwipeWay.Left, copy)
+        assertEquals("@1\tfirst-up\nfull/a.right\ttext:x\nfull/a.left\tcopy", s.serialize())
+        assertEquals(s, SwipeSlots.parse(s.serialize()))
+        assertTrue(s.isSet(a))
+        assertFalse(s.isSet(a, up = true))
+        assertEquals("their preset, none, not kept", SwipeSlots.Default, s.with(a, SwipeWay.Right, Empty).with(a, SwipeWay.Left, Empty))
+    }
+
+    @Test
+    fun flippingLeavesLeftAndRight() {
+        val s = SwipeSlots.Default.with("full/a", SwipeWay.Left, copy).with("full/a", true, Text("u"))
+        val all = s.flippedAll(emptyList())
+        assertEquals(copy, all.resolve("full/a", SwipeWay.Left))
+        assertEquals(Text("u"), all.resolve("full/a", up = false))
+        assertEquals(copy, s.flipped(listOf("full/a")).resolve("full/a", SwipeWay.Left))
+    }
+
+    @Test
+    fun aFunctionKeyHasNoLeftNorRight() {
+        val read = SwipeSlots.parse("@1\tfirst-up\nfn/space.left\tcopy")
+        assertEquals("a backup's line read, never reached", Empty, read.resolve(space, SwipeWay.Left))
+        assertEquals("nor written back", SwipeSlots.Default, read)
+        val all = SwipeSlots.Default.withAll(listOf(space, "full/a"), null as SwipeWay?, Text("x"))
+        assertFalse(all.isSet(space, SwipeWay.Left))
+        assertTrue(all.isSet(space, up = true))
+        assertTrue(SwipeWay.entries.all { all.isSet("full/a", it) })
+        assertEquals("恢复默认 all four", SwipeSlots.Default, all.without(listOf(space, "full/a")))
+    }
 }

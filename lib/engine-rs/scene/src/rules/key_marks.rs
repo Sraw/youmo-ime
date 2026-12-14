@@ -10,6 +10,10 @@ pub enum At {
     Top,
     Bottom,
     None,
+    /// The middle of the key's left or right edge: a character key's left and right swipes' by default. After None:
+    /// the doors pass a place by its index.
+    Left,
+    Right,
 }
 
 impl At {
@@ -26,6 +30,14 @@ impl At {
         }
     }
 
+    pub fn side(self) -> Option<Slot> {
+        match self {
+            At::Left => Some(Slot::Left),
+            At::Right => Some(Slot::Right),
+            _ => None,
+        }
+    }
+
     pub fn yielded(self) -> At {
         match self {
             At::TopRight => At::BottomRight,
@@ -33,13 +45,52 @@ impl At {
             At::TopLeft => At::BottomLeft,
             At::BottomLeft => At::TopLeft,
             At::Top | At::Bottom => At::TopRight,
-            At::None => At::None,
+            // left and right never move for up and down
+            At::Left | At::Right | At::None => self,
         }
     }
 
     pub fn middle(self) -> bool {
         matches!(self, At::Top | At::Bottom)
     }
+}
+
+/// The places as the settings store them (`swipe_up_position` and the others), in the pickers' order.
+pub const STORED: [(At, &str); 9] = [
+    (At::TopRight, "TopRight"),
+    (At::BottomRight, "BottomRight"),
+    (At::TopLeft, "TopLeft"),
+    (At::BottomLeft, "BottomLeft"),
+    (At::Top, "Top"),
+    (At::Bottom, "Bottom"),
+    (At::Left, "Left"),
+    (At::Right, "Right"),
+    (At::None, "None"),
+];
+
+pub fn stored_at(name: &str) -> Option<At> {
+    STORED.iter().find(|p| p.1 == name).map(|p| p.0)
+}
+
+pub fn stored_name(at: At) -> &'static str {
+    STORED.iter().find(|p| p.0 == at).map_or("None", |p| p.1)
+}
+
+/// Up's, down's, left's and right's places before the user picks any.
+pub const PLACES_DEFAULT: [At; 4] = [At::SYMBOL_DEFAULT, At::SHORTCUT_DEFAULT, At::Left, At::Right];
+
+/// [mark_places] of the stored names, each of `names` not read its way's default; by stored name, the way's index or -1.
+pub fn mark_places_stored(on: &[bool], names: &[String]) -> Vec<(&'static str, i32)> {
+    let on: [bool; 4] = std::array::from_fn(|w| on.get(w).copied().unwrap_or(false));
+    let at = std::array::from_fn(|w| names.get(w).and_then(|n| stored_at(n)).unwrap_or(PLACES_DEFAULT[w]));
+    mark_places(on, at).into_iter().map(|(place, way)| (stored_name(place), way.map_or(-1, |w| w as i32))).collect()
+}
+
+/// For the 滑动图标位置 picker: each of the nine places and which of the four ways (up, down, left, right by index), of
+/// those `on`, has it, the first of them in that order where two do; 不显示 none's.
+pub fn mark_places(on: [bool; 4], at: [At; 4]) -> Vec<(At, Option<usize>)> {
+    let taken = |place: At| (place != At::None).then(|| (0..4).find(|&w| on[w] && at[w] == place)).flatten();
+    STORED.iter().map(|&(place, _)| (place, taken(place))).collect()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -88,7 +139,7 @@ pub fn shortcut_slot(at: At) -> Option<Slot> {
     match at {
         At::Top => Some(Slot::Top),
         At::Bottom => Some(Slot::Bottom),
-        _ => at.corner(),
+        _ => at.corner().or(at.side()),
     }
 }
 
@@ -96,7 +147,7 @@ pub fn symbol_slot(symbol_at: At, shortcut_at: At, landscape: bool, compact: boo
     match on_keys(symbol_at, shortcut_at, landscape, compact).symbol {
         At::Top => Some(Slot::Top),
         At::Bottom => Some(Slot::Below),
-        s => s.corner(),
+        s => s.corner().or(s.side()),
     }
 }
 
@@ -109,14 +160,20 @@ pub enum Slot {
     Top,
     Bottom,
     Below,
+    /// The middle of the key's left or right edge.
+    Left,
+    Right,
 }
 
 impl Slot {
     pub fn left(self) -> bool {
-        matches!(self, Slot::TopLeft | Slot::BottomLeft)
+        matches!(self, Slot::TopLeft | Slot::BottomLeft | Slot::Left)
     }
     pub fn right(self) -> bool {
-        matches!(self, Slot::TopRight | Slot::BottomRight)
+        matches!(self, Slot::TopRight | Slot::BottomRight | Slot::Right)
+    }
+    pub fn side(self) -> bool {
+        matches!(self, Slot::Left | Slot::Right)
     }
     pub fn bottom(self) -> bool {
         matches!(self, Slot::BottomLeft | Slot::BottomRight | Slot::Bottom | Slot::Below)
@@ -129,11 +186,23 @@ impl Slot {
             Slot::BottomRight => Slot::TopRight,
             Slot::Top => Slot::Bottom,
             Slot::Bottom | Slot::Below => Slot::Top,
+            Slot::Left | Slot::Right => self,
         }
     }
     pub fn centred(self) -> bool {
         !self.left() && !self.right()
     }
+}
+
+/// Where a mark goes on a landscape or compact key, too short for one at the middle of a side or edge: the first of
+/// its corners not in `used`, none where both are.
+pub fn cornered(slot: Slot, used: &[Slot]) -> Option<Slot> {
+    let corners: &[Slot] = match slot {
+        Slot::Left => &[Slot::TopLeft, Slot::BottomLeft],
+        Slot::Right => &[Slot::TopRight, Slot::BottomRight],
+        _ => return (!used.contains(&slot)).then_some(slot),
+    };
+    corners.iter().copied().find(|c| !used.contains(c))
 }
 
 /// Kotlin `Placed`: slots in the order put.
@@ -198,4 +267,22 @@ pub fn place_function<T>(
         put(&mut out, sl, d);
     }
     Placed { at: out }
+}
+
+#[cfg(test)]
+mod places_tests {
+    use super::*;
+
+    #[test]
+    fn each_place_names_the_first_way_on_there() {
+        let names = |v: [&str; 4]| v.map(String::from).to_vec();
+        let places = mark_places_stored(&[true, true, true, false], &names(["Left", "TopLeft", "Left", "Left"]));
+        assert_eq!(places.len(), 9);
+        let way = |p: &str| places.iter().find(|(n, _)| *n == p).unwrap().1;
+        assert_eq!((way("Left"), way("TopLeft"), way("TopRight"), way("Right"), way("None")), (0, 1, -1, -1, -1));
+        // right off takes no place; the defaults where none is stored
+        let places = mark_places_stored(&[true, true, false, false], &[]);
+        assert_eq!(places.iter().filter(|(_, w)| *w >= 0).count(), 2);
+        assert_eq!(At::Left.yielded(), At::Left, "up and down never move to or from the sides");
+    }
 }

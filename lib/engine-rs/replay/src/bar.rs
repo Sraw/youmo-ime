@@ -148,6 +148,7 @@ fn hide_swipe(lines: &[&str]) -> Vec<String> {
             total_y: total[1] as i32,
             cancelled: flag(0),
             swiped_y: false,
+            swiped_x: false,
             count_cross_y: 0,
             tap_gone: false,
             last_finger: true,

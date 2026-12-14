@@ -12,7 +12,7 @@ use crate::keys::KeyId;
 use crate::kt::{OMap, oget, same};
 use crate::layout::model::Text;
 use crate::rules::key_mark_yield::{self as yield_, Edge};
-use crate::rules::key_marks::{self, Placed, Slot};
+use crate::rules::key_marks::{self, At, Placed, Slot};
 use crate::rules::key_names::PANEL_LOCK;
 use crate::rules::screen_shape;
 use crate::scene::{KeyState, MarkFate};
@@ -23,8 +23,14 @@ use crate::theme::values::{self, Shown};
 #[derive(Clone, Debug)]
 pub struct UserWay {
     pub up: bool,
+    /// Left or right: not told among the fates, which are up's and down's.
+    pub side: bool,
     pub fate: MarkFate,
 }
+
+/// In a key's `short`: its left (1) and right (2) marks moved off the middle of their side to a free corner of it,
+/// the middle having no room for them even at their least.
+pub const CORNER_SIDES: i32 = -1;
 
 #[derive(Clone, Debug)]
 pub struct MarkDrawn {
@@ -291,9 +297,31 @@ struct Placing<'l> {
     ink_name: Option<String>,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Dir {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+impl Dir {
+    fn side(self) -> bool {
+        matches!(self, Dir::Left | Dir::Right)
+    }
+    fn key(self) -> &'static str {
+        match self {
+            Dir::Up => "up",
+            Dir::Down => "down",
+            Dir::Left => "left",
+            Dir::Right => "right",
+        }
+    }
+}
+
 #[derive(Clone)]
 struct Way {
-    up: bool,
+    dir: Dir,
     symbol: Option<String>,
     shortcut: Option<MarkContent>,
     user: bool,
@@ -677,9 +705,10 @@ impl<'a> Content<'a> {
             return Vec::new();
         }
         let ways = self.ways(name, char, looks, hidden);
-        let slots = if char { self.char_slots(&ways) } else { self.function_slots(&ways) };
+        let corner = oget(short, &CORNER_SIDES).copied().unwrap_or(0);
+        let slots = if char { self.char_slots(&ways, corner) } else { self.function_slots(&ways) };
         let mut sorted: Vec<(Slot, Way)> = slots;
-        sorted.sort_by_key(|(_, w)| (w.symbol.is_some(), !w.up));
+        sorted.sort_by_key(|(_, w)| (w.dir.side(), w.symbol.is_some(), w.dir));
         let steps_of: Vec<i32> =
             sorted.iter().enumerate().map(|(i, (_, w))| steps(w, oget(short, &(i as i32)).copied())).collect();
         let first_shortcut = steps_of.iter().position(|s| *s >= 0);
@@ -705,9 +734,15 @@ impl<'a> Content<'a> {
                 }
                 self.shortcut_mark(&shown, slot, drop, cell, content, looks, snap)
             };
+            let m = match w.dir {
+                Dir::Left => MarkDrawn { drop: yield_::DROP_LEFT, ..m },
+                Dir::Right => MarkDrawn { drop: yield_::DROP_RIGHT, ..m },
+                _ => m,
+            };
             let text = matches!(w.shortcut, Some(MarkContent::Text { .. }));
             if w.user {
-                MarkDrawn { way: Some(UserWay { up: w.up, fate: fate.unwrap_or(MarkFate::AsSet) }), text, ..m }
+                let way = UserWay { up: w.dir == Dir::Up, side: w.dir.side(), fate: fate.unwrap_or(MarkFate::AsSet) };
+                MarkDrawn { way: Some(way), text, ..m }
             } else if text {
                 MarkDrawn { text: true, ..m }
             } else {
@@ -754,7 +789,7 @@ impl<'a> Content<'a> {
     fn between(&self, slot: Slot, corners: &[MarkDrawn], content: &Rect) -> f64 {
         let half = corners
             .iter()
-            .filter(|c| c.slot.bottom() == slot.bottom())
+            .filter(|c| !c.slot.side() && c.slot.bottom() == slot.bottom())
             .map(|c| {
                 if c.slot.left() {
                     content.center_x() - c.drawn.ink.right
@@ -786,19 +821,20 @@ impl<'a> Content<'a> {
         let m = &self.env.marks;
         let symbols_shown = m.symbols && !hidden && !looks.mark().hidden();
         let shortcuts_shown = !char || (m.char_shortcuts && !looks.shortcut().hidden());
-        [true, false]
+        // a function key's own left and right (the cursor, deleting) are not the ways set here
+        [(Dir::Up, m.up_on), (Dir::Down, m.down_on), (Dir::Left, char && m.left_on), (Dir::Right, char && m.right_on)]
             .into_iter()
-            .filter_map(|up| {
-                if !(if up { m.up_on } else { m.down_on }) {
+            .filter_map(|(dir, on)| {
+                if !on {
                     return None;
                 }
-                let user = m.is_user(name, up);
-                match m.of(name, up) {
+                let user = m.is_user_way(name, dir.key());
+                match m.of_way(name, dir.key()) {
                     MarkContent::Symbol(t) => {
-                        (symbols_shown && !t.is_empty()).then_some(Way { up, symbol: Some(t), shortcut: None, user })
+                        (symbols_shown && !t.is_empty()).then_some(Way { dir, symbol: Some(t), shortcut: None, user })
                     }
                     c @ (MarkContent::Icon(_) | MarkContent::Text { .. }) => {
-                        shortcuts_shown.then_some(Way { up, symbol: None, shortcut: Some(c), user })
+                        shortcuts_shown.then_some(Way { dir, symbol: None, shortcut: Some(c), user })
                     }
                     MarkContent::Empty => None,
                 }
@@ -809,8 +845,8 @@ impl<'a> Content<'a> {
     fn function_slots(&self, ways: &[Way]) -> Vec<(Slot, Way)> {
         let m = &self.env.marks;
         let p: Placed<Way> = key_marks::place_function(
-            ways.iter().find(|w| w.up).cloned(),
-            ways.iter().find(|w| !w.up).cloned(),
+            ways.iter().find(|w| w.dir == Dir::Up).cloned(),
+            ways.iter().find(|w| w.dir == Dir::Down).cloned(),
             true,
             true,
             m.up_at,
@@ -818,17 +854,19 @@ impl<'a> Content<'a> {
             self.env.landscape,
             self.env.compact,
         );
-        p.at
+        self.sides_settled(p.at)
     }
 
-    fn char_slots(&self, ways: &[Way]) -> Vec<(Slot, Way)> {
+    /// [corner]: as [CORNER_SIDES] has it.
+    fn char_slots(&self, ways: &[Way], corner: i32) -> Vec<(Slot, Way)> {
         let m = &self.env.marks;
         let mut slots: Vec<(Slot, Way)> = Vec::new();
         let mut order: Vec<&Way> = ways.iter().collect();
         order.sort_by_key(|w| if w.symbol.is_some() { 0 } else { 1 });
-        for w in order {
-            let at = if w.up { m.up_at } else { m.down_at };
-            let other = if w.up { m.down_at } else { m.up_at };
+        for w in order.into_iter().filter(|w| !w.dir.side()) {
+            let up = w.dir == Dir::Up;
+            let at = if up { m.up_at } else { m.down_at };
+            let other = if up { m.down_at } else { m.up_at };
             let slot = if w.symbol.is_some() {
                 key_marks::symbol_slot(at, other, self.env.landscape, self.env.compact)
             } else {
@@ -840,7 +878,44 @@ impl<'a> Content<'a> {
                 slots.push((s, w.clone()));
             }
         }
+        let mut slots = self.sides_settled(slots);
+        let short = self.env.landscape || self.env.compact;
+        for w in ways.iter().filter(|w| w.dir.side()) {
+            let at = if w.dir == Dir::Left { m.left_at } else { m.right_at };
+            // a symbol below the label is where a mark at the bottom would be
+            let used: Vec<Slot> =
+                slots.iter().map(|(s, _)| if *s == Slot::Below { Slot::Bottom } else { *s }).collect();
+            let slot = match key_marks::shortcut_slot(at) {
+                Some(_) if short && at.middle() => {
+                    key_marks::low_order(at).into_iter().filter_map(At::corner).find(|c| !used.contains(c))
+                }
+                Some(s) if short || corner & if w.dir == Dir::Left { 1 } else { 2 } != 0 => {
+                    key_marks::cornered(s, &used)
+                }
+                s => s.filter(|s| !used.contains(s)),
+            };
+            if let Some(s) = slot {
+                slots.push((s, w.clone()));
+            }
+        }
         slots
+    }
+
+    /// Up's and down's marks put at the middle of a side: on a landscape or compact key moved to a free corner of that
+    /// side, none where neither is.
+    fn sides_settled(&self, slots: Vec<(Slot, Way)>) -> Vec<(Slot, Way)> {
+        if !self.env.landscape && !self.env.compact || !slots.iter().any(|(s, _)| s.side()) {
+            return slots;
+        }
+        let mut used: Vec<Slot> = slots.iter().map(|(s, _)| *s).filter(|s| !s.side()).collect();
+        let mut out = Vec::new();
+        for (s, w) in slots {
+            if let Some(s) = if s.side() { key_marks::cornered(s, &used) } else { Some(s) } {
+                used.push(s);
+                out.push((s, w));
+            }
+        }
+        out
     }
 
     fn symbol_mark(&self, text: &str, slot: Slot, content: &Rect, looks: &Looks<'_>) -> MarkDrawn {
@@ -1013,6 +1088,12 @@ fn slot_box(slot: Slot, w: f64, h: f64, content: &Rect, h_pad: f64, v_pad: f64) 
     } else {
         content.center_x() - w / 2.0
     };
-    let y = if slot.bottom() { content.bottom - v_pad - h } else { content.top + v_pad };
+    let y = if slot.bottom() {
+        content.bottom - v_pad - h
+    } else if slot.side() {
+        content.center_y() - h / 2.0
+    } else {
+        content.top + v_pad
+    };
     Rect::new(x, y, x + w, y + h)
 }

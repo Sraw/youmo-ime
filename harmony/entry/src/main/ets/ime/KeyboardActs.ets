@@ -27,7 +27,7 @@ import { EMOJI_PANEL } from './EmojiPanel';
 import { LetterKeys } from './LetterKeys';
 import { Ink } from './Ink';
 import { Shown, Typing } from './Typing';
-import { Settings } from '../common/Settings';
+import { DRAWS_GLIDE, Settings } from '../common/Settings';
 import { CANCEL_SHARE, VOICE } from './Voice';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
@@ -455,6 +455,7 @@ export class KeyboardActs {
     return {
       now: nowMs(), clock: clockOf(new Date()), longPressMs: keys.longPressMs, up: keys.swipeUp, down: keys.swipeDown, spaceMoves: keys.spaceMoves,
       glide: this.glides, strokeLift: this.strokeLift, plainKeys: keys.strokePlainKeys, guard: keys.swipeGuardTyping,
+      left: keys.swipeLeft, right: keys.swipeRight, glideSetting: keys.drawing === DRAWS_GLIDE,
       nine: NINES.includes(this.shownBoard()),
       writes: this.shown.writing, written: Typing.ink?.written() ?? false,
       composing: Typing.composing(), inField: Typing.wordInField(),

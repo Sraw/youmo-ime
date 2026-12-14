@@ -128,12 +128,12 @@ mod tests {
     fn a_key_is_read_with_what_its_swipe_types() {
         let layout = |id: &str| LayoutText::new(youmo_scene::built_in::layout(id).unwrap().into(), HashMap::new());
         let read = |id: &str, letters, ways| readings(&layout(id), HashMap::new(), "", false, letters, ways);
-        let up = Ways { up: true, down: false };
+        let up = Ways::vertical(true, false);
         let of = |r: HashMap<String, String>, name: &str| r.get(name).cloned().unwrap_or_default();
         assert_eq!(of(read("qwerty", false, up), "full/q"), "1");
         assert_eq!(of(read("qwerty", true, up), "full/q"), "q");
         assert_eq!(of(read("nine", false, Ways::BOTH), "t9/2"), "2");
-        assert!(read("qwerty", false, Ways { up: false, down: true }).is_empty());
+        assert!(read("qwerty", false, Ways::vertical(false, true)).is_empty());
         let own = readings(&layout("qwerty"), HashMap::new(), "@1\tfirst-up\nfull/q.up\tnone", false, false, up);
         assert_eq!((of(own.clone(), "full/q"), of(own, "full/w")), (String::new(), "2".into()));
     }

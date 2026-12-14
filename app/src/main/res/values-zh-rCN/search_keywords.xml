@@ -247,4 +247,14 @@
         <item>听不到</item>
         <item>声音小</item>
     </string-array>
+    <string-array name="kw_swipe_ways">
+        <item>上滑</item>
+        <item>下滑</item>
+        <item>左滑</item>
+        <item>右滑</item>
+    </string-array>
+    <string-array name="kw_old_swipe_places">
+        <item>上滑图标位置</item>
+        <item>下滑图标位置</item>
+    </string-array>
 </resources>

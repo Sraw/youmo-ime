@@ -591,7 +591,7 @@ abstract class BaseKeyboard(
         check(canvas == null) { "drawKeysWithScene called twice" }
         val board = SceneBoard(context, theme, layout) { look, read, width, height -> sharedEnv(sceneEnv(look, read, width, height)).also { sceneInput = it.input } }
         sceneBoard = board
-        val view = board.view(keyImages(theme, themeBoard, layout), ::sceneString, { node -> sceneKey(node) }) { onSceneBuilt(it) }
+        val view = board.view(keyImages(theme, themeBoard, layout), ::sceneString, { node -> sceneKey(node) }, { node -> sceneKey(node)?.let { swipes.actions(it.def) }.orEmpty() }) { onSceneBuilt(it) }
         releaseAllTouchTargets()
         spaceKeys.removeAll { it is SceneKey }
         view.drawsBase = sceneDrawsBase
@@ -830,7 +830,7 @@ abstract class BaseKeyboard(
         private set
 
     protected open fun keyState(): KeyState =
-        KeyState(punctuation = keysPunctuation, ways = swipeWays(), spots = swipeSpots(), minute = minuteOfVariables(), commandTexts = KeyShortcutLooks.markTexts(context))
+        KeyState(punctuation = keysPunctuation, ways = swipeWays(), spots = swipeSpots(), leftAt = swipeLeftAt(), rightAt = swipeRightAt(), minute = minuteOfVariables(), commandTexts = KeyShortcutLooks.markTexts(context))
 
     // lists filling in variables are made anew each minute; with none, one state for good
     private fun minuteOfVariables(): Long = if (resolving.resolver()?.fillsIn == true) KeyClock.now() / MINUTE_MS else 0

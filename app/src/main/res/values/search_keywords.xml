@@ -224,4 +224,14 @@
         <item>quiet speech</item>
         <item>VAD</item>
     </string-array>
+    <string-array name="kw_swipe_ways">
+        <item>Swipe up</item>
+        <item>Swipe down</item>
+        <item>Swipe left</item>
+        <item>Swipe right</item>
+    </string-array>
+    <string-array name="kw_old_swipe_places">
+        <item>Swipe up mark position</item>
+        <item>Swipe down mark position</item>
+    </string-array>
 </resources>

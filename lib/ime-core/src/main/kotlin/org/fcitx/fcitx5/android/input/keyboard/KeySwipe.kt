@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import java.util.Calendar
 import kotlin.math.abs
 
@@ -35,15 +36,39 @@ object KeySwipe {
         }
     }
 
-    data class Ways(val up: Boolean, val down: Boolean) {
+    /** [left], [right]: a character key's alone (a function key's sideways swipes are its own: the cursor, 选字删除). */
+    data class Ways(val up: Boolean, val down: Boolean, val left: Boolean = false, val right: Boolean = false) {
+        /** Up and down off: 0.5's 禁用, a function key's tap kept. */
         val allOff: Boolean get() = !up && !down
 
-        /** A move by [dx], [dy] (y down) nearer up or down than across, a way of these. */
-        fun along(dx: Float, dy: Float): Boolean = abs(dy) >= abs(dx) && if (dy < 0f) up else dy > 0f && down
+        /** Off for a character key, all four. */
+        val charsOff: Boolean get() = allOff && !sideways
+
+        val sideways: Boolean get() = left || right
+
+        fun on(way: SwipeWay): Boolean = when (way) {
+            SwipeWay.Up -> up
+            SwipeWay.Down -> down
+            SwipeWay.Left -> left
+            SwipeWay.Right -> right
+        }
+
+        /** A move by [dx], [dy] (y down) along its longer axis, a tie vertical, and that way one of these. */
+        fun along(dx: Float, dy: Float): Boolean = when {
+            abs(dy) >= abs(dx) -> if (dy < 0f) up else dy > 0f && down
+            dx < 0f -> left
+            else -> right
+        }
+
+        // the board crate's replay text: left and right said only once on, so the golden text from before them stays
+        override fun toString(): String = "Ways(up=$up, down=$down${if (sideways) ", left=$left, right=$right" else ""})"
 
         companion object {
             val Both = Ways(up = true, down = true)
             val None = Ways(up = false, down = false)
+
+            /** As the settings have them: 滑行输入 ([glide], the setting) takes every sideways move first, so no left nor right swipe with it on. */
+            fun effective(up: Boolean, down: Boolean, left: Boolean, right: Boolean, glide: Boolean) = Ways(up, down, left && !glide, right && !glide)
         }
     }
 
@@ -52,8 +77,8 @@ object KeySwipe {
      * 笔画筛选's stroke. Presets (长按首选, the key's shortcut) and empty slots leave the stroke drawn.
      */
     fun ownWays(slots: SwipeSlots, key: String, ways: Ways): Ways {
-        fun own(up: Boolean) = slots.isSet(key, up) && slots.resolve(key, up).let { it is SwipeSlot.Text || it is SwipeSlot.Command }
-        return Ways(ways.up && own(true), ways.down && own(false))
+        fun own(way: SwipeWay) = ways.on(way) && slots.isSet(key, way) && slots.resolve(key, way).let { it is SwipeSlot.Text || it is SwipeSlot.Command }
+        return Ways(own(SwipeWay.Up), own(SwipeWay.Down), own(SwipeWay.Left), own(SwipeWay.Right))
     }
 
     sealed interface Outcome {

@@ -259,14 +259,14 @@ HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用
 用例默认只在 Android 上跑；`platforms="android,ios,harmony"` 标的也在另两个平台跑（不在这台设备的平台上的，记"在别处跑"）。
 标了的用例只能用上面那些步骤：不写 `needs=`，基线是 B0 或选了某个输入法、某种键盘的 B0-…，函数里的 `d` 只用来调
 `DRIVER_STEPS`，不交给别的函数（帮手函数可能做了接口以外的事）。`uat.py counts`（CI 跑）把不合这条的标记报成问题；
-`uat.py platforms` 列出还没标、照现在的写法就能标的用例（P0 在前），逐区扩大时从这里挑。现在标了的是 EN-02、EN-27、PY-01、PY-114、PY-137、QU-01、SP-93、T9-02、T9-70、TBL-01、TBL-90（条数在下面「现在共」那一行）。
+`uat.py platforms` 列出还没标、照现在的写法就能标的用例（P0 在前），逐区扩大时从这里挑。现在标了的是 EN-02、EN-27、KB-373、KB-375、PY-01、PY-114、PY-137、QU-01、SP-93、T9-02、T9-70、TBL-01、TBL-90（条数在下面「现在共」那一行）。
 
 三个平台的结果合成一张表：`uat.py matrix [<run> …]`（run 名字或目录，每个平台最多一个；不写就取每个平台最新的那个），
 从各 run 的 `results.json` 读，写 `runs/<日期>-matrix-<git describe>.md`（标了不止 Android 的用例 × Android/iOS/鸿蒙，
 格子里是结果，没通过的带原因；「—」是没标这个平台，「没跑」是没有这个平台的 run 或那次 run 里没有它）和
 `dev/uat-out/<同名>/matrix.tsv`（每个用例 × 平台一行：`id platform state seen`）。run 的平台看名字：`-ios-`、`-harmony-`，其余是 Android。
 
-现在共 1705 条（P0 186、P1 1316、P2 203）：模拟器上跑 344 条（其中 279 条在 JVM 上也断言，设备上留作冒烟或照跑；11 条标了三个平台都跑），在别处跑 1361 条（JVM 961、发版时 28、真机或手工 169、语音 28、增强语音 7、没有语音包 2、鸿蒙 129、iOS 的 XCUITest 25、iOS 的 harness 8、鸿蒙的 harness 4）。
+现在共 1711 条（P0 186、P1 1322、P2 203）：模拟器上跑 348 条（其中 283 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1363 条（JVM 963、发版时 28、真机或手工 169、语音 28、增强语音 7、没有语音包 2、鸿蒙 129、iOS 的 XCUITest 25、iOS 的 harness 8、鸿蒙的 harness 4）。
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 

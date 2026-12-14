@@ -12,7 +12,7 @@ use youmo_scene::rules::key_marks::{At, settled};
 use youmo_scene::skin::text::lines;
 
 use crate::shortcut::{
-    DOWN, KeyCommand, KeyShortcut, KeyShortcuts, MAX_TEXT, NONE, TEXT, UP, before_dot, clip, escape, form_of, preset,
+    KeyCommand, KeyShortcut, KeyShortcuts, MAX_TEXT, NONE, TEXT, UP, before_dot, clip, escape, form_of, preset,
     text_of, unescape,
 };
 
@@ -92,12 +92,68 @@ impl SwipeOrientation {
     }
 }
 
-/// The slot before the user sets any; keys named as the layout's `shortcut=` names them (`full/a`, `t9/2`, `fn/<name>`).
-pub fn slot_preset(key: &str, up: bool, orientation: SwipeOrientation) -> SwipeSlot {
-    if is_function(key) {
-        return preset(&way_name(key, up)).into();
+/// A way a key is swiped.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Way {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+impl Way {
+    pub const ALL: [Self; 4] = [Self::Up, Self::Down, Self::Left, Self::Right];
+
+    pub fn of_up(up: bool) -> Self {
+        if up { Self::Up } else { Self::Down }
     }
-    if up == (orientation == SwipeOrientation::FirstUp) { SwipeSlot::First } else { preset(key).into() }
+
+    /// Up and down's slots flip with the orientation; left and right have no preset to flip.
+    pub fn vertical(self) -> bool {
+        matches!(self, Self::Up | Self::Down)
+    }
+
+    /// The stored name's end, and the marks' (`name:up`).
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Up => "up",
+            Self::Down => "down",
+            Self::Left => "left",
+            Self::Right => "right",
+        }
+    }
+
+    pub fn of_key(key: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|w| w.key() == key)
+    }
+
+    /// 0 to 3 in [Way::ALL]'s order, as the doors pass it.
+    pub fn index(self) -> i32 {
+        self as i32
+    }
+
+    pub fn of_index(i: i32) -> Option<Self> {
+        usize::try_from(i).ok().and_then(|i| Self::ALL.get(i).copied())
+    }
+
+    fn of_name(name: &str) -> Option<Self> {
+        name.rsplit_once('.').and_then(|(_, end)| Self::of_key(end))
+    }
+}
+
+/// The slot before the user sets any; keys named as the layout's `shortcut=` names them (`full/a`, `t9/2`, `fn/<name>`).
+/// Left and right have none: a character key's types it, a function key has no such swipe.
+pub fn slot_preset(key: &str, up: bool, orientation: SwipeOrientation) -> SwipeSlot {
+    preset_of(key, Way::of_up(up), orientation)
+}
+
+pub fn preset_of(key: &str, way: Way, orientation: SwipeOrientation) -> SwipeSlot {
+    match way {
+        Way::Left | Way::Right => SwipeSlot::Empty,
+        _ if is_function(key) => preset(&way_name(key, way)).into(),
+        _ if (way == Way::Up) == (orientation == SwipeOrientation::FirstUp) => SwipeSlot::First,
+        _ => preset(key).into(),
+    }
 }
 
 pub fn is_function(key: &str) -> bool {
@@ -110,8 +166,8 @@ pub fn types_a_char(key: &str) -> bool {
     (!is_function(key) && key != "stroke/0") || key == "fn/comma" || key == "fn/period"
 }
 
-fn way_name(key: &str, up: bool) -> String {
-    format!("{key}{}", if up { UP } else { DOWN })
+fn way_name(key: &str, way: Way) -> String {
+    format!("{key}.{}", way.key())
 }
 
 const VERSION: char = '@';
@@ -132,7 +188,7 @@ pub(crate) fn sorted<'a>(marks: impl IntoIterator<Item = &'a String>) -> Vec<&'a
     sorted
 }
 
-/// The user's slots over [slot_preset]'s. Stored as text: `@1<TAB>orientation`, then `key.up|down<TAB>value` (`first`,
+/// The user's slots over [slot_preset]'s. Stored as text: `@1<TAB>orientation`, then `key.up|down|left|right<TAB>value` (`first`,
 /// `none`, `text:`…, `vtext:`…, or a command's key), a command drawn as text followed by `key.up|down.look<TAB>text`,
 /// and a text or such a command with its own label by `key.up|down.label<TAB>`…. A slot at its preset is not stored; a
 /// line that does not parse is skipped.
@@ -167,12 +223,24 @@ impl SwipeSlots {
     }
 
     pub fn resolve(&self, key: &str, up: bool) -> SwipeSlot {
-        let set = oget(&self.table, way_name(key, up).as_str());
-        set.cloned().unwrap_or_else(|| slot_preset(key, up, self.orientation))
+        self.resolve_way(key, Way::of_up(up))
+    }
+
+    /// A function key's left and right are none, whatever a backup says.
+    pub fn resolve_way(&self, key: &str, way: Way) -> SwipeSlot {
+        if !way.vertical() && is_function(key) {
+            return SwipeSlot::Empty;
+        }
+        let set = oget(&self.table, way_name(key, way).as_str());
+        set.cloned().unwrap_or_else(|| preset_of(key, way, self.orientation))
     }
 
     pub fn is_set(&self, key: &str, up: bool) -> bool {
-        oget(&self.table, way_name(key, up).as_str()).is_some()
+        self.is_set_way(key, Way::of_up(up))
+    }
+
+    pub fn is_set_way(&self, key: &str, way: Way) -> bool {
+        oget(&self.table, way_name(key, way).as_str()).is_some()
     }
 
     /// Then its marks are drawn anew each minute.
@@ -193,8 +261,12 @@ impl SwipeSlots {
 
     /// The preset is no setting of the user's, so not kept.
     pub fn set(&mut self, key: &str, up: bool, slot: SwipeSlot) {
-        let name = way_name(key, up);
-        if slot == slot_preset(key, up, self.orientation) {
+        self.set_way(key, Way::of_up(up), slot);
+    }
+
+    pub fn set_way(&mut self, key: &str, way: Way, slot: SwipeSlot) {
+        let name = way_name(key, way);
+        if slot == preset_of(key, way, self.orientation) {
             self.table.retain(|(n, _)| *n != name);
         } else {
             oput(&mut self.table, name, slot);
@@ -203,16 +275,21 @@ impl SwipeSlots {
 
     /// 恢复默认.
     pub fn reset(&mut self, keys: &[&str]) {
-        let names: HashSet<String> = keys.iter().flat_map(|k| [way_name(k, true), way_name(k, false)]).collect();
+        let names: HashSet<String> = keys.iter().flat_map(|k| Way::ALL.map(|w| way_name(k, w))).collect();
         self.table.retain(|(name, _)| !names.contains(name));
     }
 
-    /// `up` None both: 设为长按首选、设为空.
+    /// `up` None all four, as ime-core's `withAll`: 设为长按首选、设为空.
     pub fn set_all(&mut self, keys: &[&str], up: Option<bool>, slot: &SwipeSlot) {
+        self.set_all_ways(keys, up.map(Way::of_up), slot);
+    }
+
+    /// `way` None all four; a function key's left and right left alone (it has none).
+    pub fn set_all_ways(&mut self, keys: &[&str], way: Option<Way>, slot: &SwipeSlot) {
         for key in keys {
-            for way in [true, false] {
-                if up.is_none_or(|up| up == way) {
-                    self.set(key, way, slot.clone());
+            for w in Way::ALL {
+                if way.is_none_or(|way| way == w) && (w.vertical() || !is_function(key)) {
+                    self.set_way(key, w, slot.clone());
                 }
             }
         }
@@ -241,7 +318,12 @@ impl SwipeSlots {
         self.orientation = self.orientation.flipped();
         self.table.retain(|(name, _)| !is_function(before_dot(name)));
         for (name, _) in &mut self.table {
-            *name = way_name(before_dot(name), !name.ends_with(UP));
+            let flipped = match Way::of_name(name) {
+                Some(Way::Up) => Way::Down,
+                Some(Way::Down) => Way::Up,
+                _ => continue,
+            };
+            *name = way_name(before_dot(name), flipped);
         }
         for (key, up, down) in functions {
             self.set(&key, true, down);
@@ -304,7 +386,7 @@ impl SwipeSlots {
                 return Self::default();
             } else if !name.contains('/') {
                 continue;
-            } else if name.ends_with(UP) || name.ends_with(DOWN) {
+            } else if Way::of_name(name).is_some() {
                 if let Some(slot) = parse_value(value) {
                     table.put(name.to_string(), slot);
                 }
@@ -331,8 +413,13 @@ impl SwipeSlots {
                 _ => {}
             }
         }
-        // a line at its preset (a backup edited by hand) is no setting
-        table.retain(|(name, slot)| *slot != slot_preset(before_dot(name), name.ends_with(UP), orientation));
+        // a line at its preset (a backup edited by hand) is no setting, nor a function key's left or right: it has none
+        table.retain(|(name, slot)| {
+            Way::of_name(name).is_some_and(|way| {
+                *slot != preset_of(before_dot(name), way, orientation)
+                    && (way.vertical() || !is_function(before_dot(name)))
+            })
+        });
         Self { orientation, table, copied }
     }
 }

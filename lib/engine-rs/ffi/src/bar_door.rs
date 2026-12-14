@@ -87,6 +87,7 @@ fn gesture(i: &mut In) -> Event {
         y: i.float(),
         total_x: i.number() as i32,
         total_y: i.number() as i32,
+        swiped_x: false,
         consumed: false,
         count_x: 0,
         count_y: 0,

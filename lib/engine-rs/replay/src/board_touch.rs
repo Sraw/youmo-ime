@@ -101,7 +101,7 @@ impl Port for Board {
 
     fn own_ways(&mut self, x: f32, y: f32) -> Ways {
         self.say("ways", &[x, y]);
-        Ways { up: self.on(6), down: self.on(7) }
+        Ways::vertical(self.on(6), self.on(7))
     }
 
     // a 10th field: the scripts written before it have none

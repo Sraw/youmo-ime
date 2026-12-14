@@ -10,6 +10,10 @@ fn stored() -> SwipeStored {
         down_at: "TopLeft".into(),
         scroll: String::new(),
         pet: String::new(),
+        left: None,
+        right: None,
+        left_at: None,
+        right_at: None,
     }
 }
 
@@ -57,6 +61,7 @@ fn the_undo_step_outlives_the_page_unless_the_settings_changed_since() {
     let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
     assert!(!door.can_undo());
     assert!(door.apply_preset(false));
+    assert!(!door.too_long(), "a preset is far below what a backup restores");
     let (after, step) = (door.stored(), door.step());
     let mut again = SwipeDoor::open(&after, step.clone(), HashMap::new(), Vec::new());
     assert!(again.can_undo());
@@ -77,7 +82,7 @@ fn a_key_dialog_saves_its_slots_and_leaves_the_lists_unstored_while_its_long_pre
     assert_eq!(opened.list, "edit");
     assert_eq!(opened.up.kind, "first");
     assert!(!opened.can_reset);
-    assert!(door.save_key("full/q", &text("uat"), &kind("empty")));
+    assert!(door.save_key("full/q", &text("uat"), &kind("empty"), None, None));
     assert_eq!(door.stored().lists, None);
     let tabs = door.tabs();
     let q = key(&tabs, "full", "full/q");
@@ -85,7 +90,7 @@ fn a_key_dialog_saves_its_slots_and_leaves_the_lists_unstored_while_its_long_pre
     assert_eq!((q.label.as_str(), q.up.text.as_str(), q.down.kind.as_str()), ("q", "uat", "empty"));
     assert_eq!(tabs.iter().find(|t| t.form == "full").unwrap().edited, 1);
     assert!(door.open_key("full/q", "full/q", "qwerty").can_reset);
-    assert!(!door.save_key("full/q", &text(""), &kind("empty")), "an empty text is no slot");
+    assert!(!door.save_key("full/q", &text(""), &kind("empty"), None, None), "an empty text is no slot");
 }
 
 #[test]
@@ -109,7 +114,7 @@ fn the_long_press_editor_adds_refuses_key_codes_and_is_saved_with_the_key() {
     let moved = door.editor_state().unwrap();
     assert_eq!(moved.items[moved.items.len() - 2].text, "☆");
     assert_eq!(moved.first, moved.items.len() as i32 - 2);
-    assert!(door.save_key("full/q", &kind("first"), &kind("first")));
+    assert!(door.save_key("full/q", &kind("first"), &kind("first"), None, None));
     assert!(door.stored().lists.unwrap().contains('☆'));
     let tabs = door.tabs();
     let q = key(&tabs, "full", "full/q");
@@ -266,7 +271,7 @@ fn a_boards_marks_are_the_users_lists_and_swipes_as_the_scene_reads_them() {
     door.editor_tap(at as u32);
     door.editor_make_first();
     let year = SwipeSlotData { variables: true, ..text("$year") };
-    assert!(door.save_key(&q.slot_key, &year, &kind("first")));
+    assert!(door.save_key(&q.slot_key, &year, &kind("first"), None, None));
     let marks = door.marks("qwerty", 20261209103000).unwrap();
     for drawn in [
         r#""full/q:down": {"symbol": "★"}"#,
@@ -294,4 +299,61 @@ fn the_marks_tried_are_the_dialogs_ways_before_they_are_saved() {
     }
     assert!(!door.marks("qwerty", 0).unwrap().contains("现在"));
     assert!(door.marks_trying("qwerty", 0, "full/j", &kind("first"), &kind("nonsense")).is_none());
+}
+
+#[test]
+fn the_places_page_greys_the_ones_another_way_on_has() {
+    let positions: Vec<String> = ["TopRight", "TopLeft", "TopRight", "Right"].map(String::from).into();
+    let places = crate::swipe_page::mark_places(&[true, true, true, true], &positions);
+    let way = |p: &str| places.iter().find(|m| m.position == p).unwrap().way;
+    assert_eq!((way("TopRight"), way("TopLeft"), way("Right"), way("Left")), (0, 1, 3, -1));
+}
+
+#[test]
+fn a_character_keys_sides_are_saved_and_marked_a_function_key_has_none() {
+    let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    let open = door.open_key("full/q", "full/q", "qwerty");
+    assert!(open.sideways && open.left.kind == "empty");
+    assert!(!door.open_key("fn/space", "", "qwerty").sideways);
+    let left = text("左");
+    assert!(door.save_key("full/q", &open.up, &open.down, Some(&left), None));
+    assert!(door.stored().swipes.contains("full/q.left"));
+    assert!(door.open_key("full/q", "full/q", "qwerty").can_reset);
+    assert!(!door.save_key("full/q", &open.up, &open.down, Some(&text("")), None), "an empty text is no slot");
+    assert!(door.set_all(&["full/q".to_string()], -1, false));
+    assert_eq!(door.open_key("full/q", "full/q", "qwerty").left.kind, "empty");
+}
+
+#[test]
+fn a_saved_side_is_taken_back_and_a_right_alone_is_counted_and_reset() {
+    let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    let open = door.open_key("full/q", "full/q", "qwerty");
+    let edited = |door: &SwipeDoor| door.tabs().iter().find(|t| t.form == "full").unwrap().edited;
+    assert!(door.save_key("full/q", &open.up, &open.down, Some(&text("左")), None));
+    assert!(door.undo());
+    assert_eq!(door.open_key("full/q", "full/q", "qwerty").left.kind, "empty", "撤销 takes the left back");
+    assert!(door.save_key("full/q", &open.up, &open.down, None, Some(&text("右"))));
+    assert_eq!(edited(&door), 1);
+    assert!(door.open_key("full/q", "full/q", "qwerty").can_reset);
+    assert!(door.reset_key("full/q", "full/q"));
+    let q = door.open_key("full/q", "full/q", "qwerty");
+    assert_eq!((q.right.kind.as_str(), q.can_reset, edited(&door)), ("empty", false, 0));
+}
+
+// the keycaps the page draws, as the keyboard's: left and right with their places, as Android's KeyCaps
+#[test]
+fn the_keys_drawn_have_their_left_and_right_marks() {
+    let mut s = stored();
+    s.swipes = "@1\tfirst-up\nfull/i.right\ttext:右".into();
+    let off = SwipeDoor::open(&s, None, layouts(), Vec::new()).marks("qwerty", 20261214120000).unwrap();
+    assert!(off.contains("\"rightOn\": false"), "{off}");
+    (s.right, s.right_at) = (Some(true), Some("TopLeft".into()));
+    let door = SwipeDoor::open(&s, None, layouts(), Vec::new());
+    let on = door.marks("qwerty", 20261214120000).unwrap();
+    assert!(
+        on.contains("\"rightOn\": true") && on.contains("\"rightAt\": \"top-left\"") && on.contains("\"text\": \"右\""),
+        "{on}"
+    );
+    // handed back as given: nothing to write
+    assert_eq!(door.stored(), s);
 }

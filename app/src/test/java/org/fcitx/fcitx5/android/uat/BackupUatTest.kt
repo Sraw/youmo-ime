@@ -223,6 +223,40 @@ class BackupUatTest {
         }
     }
 
+    // 0.7.2's backup has no left nor right: restored, they are off as they were then, up and down as backed up
+    @Test
+    @Uat("ST-355")
+    fun aBackupBringsTheFourWaysAnOlderOneLeavesTheSidesOff() {
+        val k = AppPrefs.getInstance().keyboard
+        fun prefs(dirs: UserDataManager.Dirs, values: Map<String, Any>) = File(dirs.sharedPrefs.apply { mkdirs() }, "${appContext.packageName}_preferences.xml").apply {
+            val rows = values.entries.joinToString("\n") { (key, v) ->
+                if (v is Boolean) "    <boolean name=\"$key\" value=\"$v\" />" else "    <string name=\"$key\">$v</string>"
+            }
+            writeText("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n$rows\n</map>\n")
+        }
+        fun read(file: File): Map<String, String> = Regex("""<(?:boolean|string) name="([a-z_]+)"(?: value="([a-z]+)" />|>([^<]*)</string>)""")
+            .findAll(file.readText()).associate { it.groupValues[1] to it.groupValues[2].ifEmpty { it.groupValues[3] } }
+        val ways = mapOf(k.swipeUp.key to false, k.swipeDown.key to true, k.swipeUpPosition.key to "TopLeft", k.swipeDownPosition.key to "Bottom")
+        val sides = mapOf(k.swipeLeft.key to true, k.swipeRight.key to true, k.swipeLeftPosition.key to "Top", k.swipeRightPosition.key to "BottomRight")
+        val old = install("old")
+        prefs(old, ways)
+        eachBackup(old) { phone, restore ->
+            val file = prefs(phone, sides)
+            restore()
+            val read = read(file)
+            ways.forEach { (key, v) -> assertEquals(key, v.toString(), read[key]) }
+            sides.keys.forEach { assertFalse("$it: $read", it in read) }
+        }
+        val new = install("new")
+        prefs(new, ways + sides)
+        eachBackup(new) { phone, restore ->
+            val file = prefs(phone, emptyMap())
+            restore()
+            val read = read(file)
+            (ways + sides).forEach { (key, v) -> assertEquals(key, v.toString(), read[key]) }
+        }
+    }
+
     @Test
     @Uat("PR-10", "PR-62")
     fun aBackupRestoredReplacesSettingsAndPhrasesItsPunctuationTableDropped() {

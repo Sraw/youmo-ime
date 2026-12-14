@@ -1,10 +1,13 @@
 import SwiftUI
 
 /// 按键字符和快捷键: Android's PopupOverridesFragment over the shared page (`SwipeEditor`): a tab per keyboard, each
-/// key's long press and two swipes, presets, 翻转, 多选, and the scroll lists; one action is one 撤销, kept past the page.
+/// key's long press and swipes (left and right a character key's, while on), presets, 翻转, 多选, and the scroll lists; one action is one 撤销, kept past the page.
 struct SwipeKeysView: View {
     /// The step 撤销 takes back, kept while the app runs: the user leaves to try the keys and comes back to undo.
     private static var kept: SwipeUndo?
+
+    /// A key's 确定 refused ([SwipeEditor.tooLong]), as Android and HarmonyOS say it.
+    static let tooLongSaid = "所有键设的滑动加起来太长，备份后恢复不了，这次没有保存。删短一些文字再试。"
 
     @State private var editor = SwipeEditor(now: Self.read(), undo: Self.kept)
     @State private var tabs: [SwipeTab] = []
@@ -59,7 +62,7 @@ struct SwipeKeysView: View {
                             titleVisibility: .visible, presenting: way) { w in
             Button("上滑") { w.run(true) }
             Button("下滑") { w.run(false) }
-            if w.both { Button("两个都") { w.run(nil) } }
+            if w.both { Button("全部") { w.run(nil) } }
         }
         .confirmationDialog("预设", isPresented: $presets, titleVisibility: .visible) {
             Button("上滑长按首选，下滑快捷键") { later { preset = true } }
@@ -120,9 +123,21 @@ struct SwipeKeysView: View {
         if now.pet != was.pet { s.set(now.pet, forKey: "pet_actions") }
     }
 
-    static func ways() -> (up: Bool, down: Bool) {
-        let on = { (k: String) in Shared.settings?.object(forKey: k) as? Bool ?? true }
-        return (on("swipe_up"), on("swipe_down"))
+    static func ways() -> Ways {
+        let s = Shared.settings
+        let on = { (k: String, none: Bool) in s?.object(forKey: k) as? Bool ?? none }
+        return Ways(up: on("swipe_up", true), down: on("swipe_down", true), left: on("swipe_left", false),
+                    right: on("swipe_right", false), glide: s?.string(forKey: "key_drawing") == "Glide")
+    }
+
+    /// The four switches; `glide`: 按键绘制 is 滑行输入, which takes left and right.
+    struct Ways {
+        let up, down, left, right, glide: Bool
+
+        /// The ways a key's dialog and card show: a character key's left and right while switched on.
+        func shown(sideways: Bool) -> [(name: String, id: String, on: Bool)] {
+            [("上滑", "up", up), ("下滑", "down", down)] + (sideways ? [("左滑", "left", left), ("右滑", "right", right)].filter(\.2) : [])
+        }
     }
 
     private func reload() {
@@ -197,8 +212,9 @@ struct SwipeKeysView: View {
     @ViewBuilder
     private func keyCard(_ t: SwipeTab) -> some View {
         Section {
-            Text(t.form == "full" ? "点一个键，改它长按弹出的字符，和上滑、下滑做什么。" :
-                t.form == "fn" ? "点一个键，改它上滑、下滑做什么。" : "点一个键，改它上滑、下滑做什么，和长按弹出的字符。")
+            let named = Self.ways().shown(sideways: t.form != "fn").map(\.name).joined(separator: "、")
+            Text(t.form == "full" ? "点一个键，改它长按弹出的字符，和\(named)做什么。" :
+                t.form == "fn" ? "点一个键，改它\(named)做什么。" : "点一个键，改它\(named)做什么，和长按弹出的字符。")
                 .font(.footnote)
             if editor.listsNewer() { Text("长按字符是新版本的应用设置的：原样保留，这里不能改。").font(.footnote) }
             VStack(spacing: 6) {
@@ -251,9 +267,12 @@ struct SwipeKeysView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// e.g. 上滑 长按首选，下滑 全选.
+    /// e.g. 上滑 长按首选，下滑 全选; a side 滑行输入 takes left unsaid, as the key draws no mark for it.
     static func said(_ cap: SwipeCap) -> String? {
-        let ways = [("上滑", cap.up), ("下滑", cap.down)].compactMap { name, w in short(w).map { "\(name) \($0)" } }
+        let slots = ["up": cap.up, "down": cap.down, "left": cap.left, "right": cap.right]
+        let on = ways()
+        let ways = on.shown(sideways: cap.sideways).filter { !(on.glide && ["left", "right"].contains($0.id)) }
+            .compactMap { w in slots[w.id].flatMap(short).map { "\(w.name) \($0)" } }
         return ways.isEmpty ? nil : ways.joined(separator: "，")
     }
 
@@ -391,12 +410,15 @@ private struct ItemsEditor: View {
 private struct KeyDialog: View {
     let editor: SwipeEditor
     let cap: SwipeCap
-    let ways: (up: Bool, down: Bool)
+    let ways: SwipeKeysView.Ways
     let done: (Bool) -> Void
     @State private var up: SwipeWay
     @State private var down: SwipeWay
+    @State private var left: SwipeWay
+    @State private var right: SwipeWay
     @State private var list: ListEditor?
     @State private var version = 0
+    @State private var tooLong = false
     @Environment(\.dismiss) private var dismiss
 
     private static func plainKeys() -> Bool {
@@ -404,18 +426,21 @@ private struct KeyDialog: View {
         return s?.string(forKey: "key_drawing") == "StrokeFilter" && s?.object(forKey: "stroke_plain_keys") as? Bool == true
     }
 
-    init(editor: SwipeEditor, cap: SwipeCap, ways: (up: Bool, down: Bool), done: @escaping (Bool) -> Void) {
+    init(editor: SwipeEditor, cap: SwipeCap, ways: SwipeKeysView.Ways, done: @escaping (Bool) -> Void) {
         (self.editor, self.cap, self.ways, self.done) = (editor, cap, ways, done)
         _up = State(initialValue: cap.up)
         _down = State(initialValue: cap.down)
+        _left = State(initialValue: cap.left)
+        _right = State(initialValue: cap.right)
         _list = State(initialValue: editor.keyEditor(slotKey: cap.slotKey))
     }
 
     var body: some View {
         Pages {
             Form {
-                wayEditor("上滑", $up, on: ways.up, id: "up")
-                wayEditor("下滑", $down, on: ways.down, id: "down")
+                ForEach(ways.shown(sideways: cap.sideways), id: \.id) { w in
+                    wayEditor(w.name, slot(w.id), on: w.on && !(ways.glide && ["left", "right"].contains(w.id)), id: w.id)
+                }
                 if let list {
                     Section {
                         if list.off() { Text("这个键的长按已关。添加字符就重新打开。").font(.footnote) }
@@ -443,13 +468,34 @@ private struct KeyDialog: View {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss(); done(false) } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("确定") {
-                        let did = editor.saveKey(slotKey: cap.slotKey, up: up, down: down, editor: list)
+                        let shown = Set(ways.shown(sideways: cap.sideways).map(\.id))
+                        let did = editor.saveKey(slotKey: cap.slotKey, up: up, down: down, left: shown.contains("left") ? left : nil,
+                                                 right: shown.contains("right") ? right : nil, editor: list)
+                        // the dialog stays open on what was typed
+                        if editor.tooLong() {
+                            tooLong = true
+                            return
+                        }
                         dismiss()
                         done(did)
                     }
                     .accessibilityIdentifier("keyOK")
                 }
             }
+            .alert("没有保存", isPresented: $tooLong) {
+                Button("好", role: .cancel) {}
+            } message: {
+                Text(SwipeKeysView.tooLongSaid)
+            }
+        }
+    }
+
+    private func slot(_ id: String) -> Binding<SwipeWay> {
+        switch id {
+        case "down": return $down
+        case "left": return $left
+        case "right": return $right
+        default: return $up
         }
     }
 
@@ -480,9 +526,11 @@ private struct KeyDialog: View {
         } header: {
             Text(on ? name : "\(name)（已关闭）")
         } footer: {
-            if !on { Text("这个方向现在关着，在键盘设置里打开。") }
-            // 只从没有下滑命令的键起笔
-            else if id == "down", ["text", "command"].contains(w.wrappedValue.kind), Self.plainKeys() {
+            if !on {
+                Text(ways.glide && ["left", "right"].contains(id) ? "在键上划选了滑行输入时不能左右滑" : "这个方向现在关着，在键盘设置里打开。")
+            }
+            // 只从没有下滑命令的键起笔: left and right count too, shown only while on
+            else if id != "up", ["text", "command"].contains(w.wrappedValue.kind), Self.plainKeys() {
                 Text("这个键以后不能起笔画")
             }
         }

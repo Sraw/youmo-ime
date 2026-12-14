@@ -73,7 +73,7 @@ fn variant(board: &str) -> KeyboardVariant {
 }
 
 fn ways(bits: i32) -> Ways {
-    Ways { up: bits & 1 != 0, down: bits & 2 != 0 }
+    Ways::vertical(bits & 1 != 0, bits & 2 != 0)
 }
 
 fn state(f: &[i32]) -> KeyState {
@@ -91,6 +91,7 @@ fn state(f: &[i32]) -> KeyState {
         letter_corners: f[3] == 1,
         ways: ways(f[4]),
         spots: Spots { symbol: at(f[5]), shortcut: at(f[6]) },
+        side_spots: (At::Left, At::Right),
         minute: f[7].into(),
         command_texts: if f[9] == 1 { Arc::new(texts.map(|(c, t)| (c, t.into())).into()) } else { Arc::default() },
     }
@@ -281,16 +282,25 @@ fn key_swipe_as_kotlin() {
             SwipedKey::unnamed(slots.orientation(), b[4])
         } else {
             let (up, down) = (slots.resolve(id, true), slots.resolve(id, false));
-            SwipedKey { char: types_a_char(id), up, down, has_first: b[4] }
+            let (left, right) = (SwipeSlot::Empty, SwipeSlot::Empty);
+            SwipedKey {
+                char: types_a_char(id),
+                sideways: youmo_board::swipe_editor::sideways(id),
+                up,
+                down,
+                left,
+                right,
+                has_first: b[4],
+            }
         };
         let ways = ways(f[2].parse().unwrap());
         let total_y = f[3].parse().unwrap();
-        let lift = Lift { total_y, swiped: b[0], consumed: b[1], cancelled: b[2] };
+        let lift = Lift { total_y, swiped: b[0], consumed: b[1], cancelled: b[2], ..Lift::default() };
         let outcome = match key_swipe::decide(&key, ways, lift, b[3], &|| now(5)) {
             Outcome::Shortcut(s) => shortcut(&s),
             other => format!("{other:?}"),
         };
-        let preview = match key_swipe::preview(&key, ways, total_y, b[3], &|| now(5)) {
+        let preview = match key_swipe::preview(&key, ways, (0, total_y), b[3], &|| now(5)) {
             Preview::Shortcut(s) => shortcut(&s),
             other => format!("{other:?}"),
         };

@@ -73,6 +73,8 @@ export default function keySwipesTest() {
     it('says a key\'s ways and a slot as Android\'s cards do', 0, () => {
       expect(waysSaid(slot('command', '', 'select_all'), slot('first', '', ''))).assertEqual('上滑 全选，下滑 长按首选');
       expect(waysSaid(slot('empty', '', ''), slot('text', 'uat', ''))).assertEqual('下滑 uat');
+      expect(waysSaid(slot('empty', '', ''), slot('first', '', ''), slot('text', '左', ''), slot('empty', '', '')))
+        .assertEqual('下滑 长按首选，左滑 左');
       expect(slotSummary(slot('first', '', ''), '1')).assertEqual('长按首选 1');
       const labelled = slot('command', '', 'copy');
       labelled.asText = true;

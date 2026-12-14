@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.input.keyboard.SwipeKey
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import java.util.Calendar
 import kotlin.math.abs
 
@@ -44,8 +45,8 @@ class RustKeySwipes<F : SwipeFirst>(
     private class Key<F>(val number: Int) {
         var def: SwipeKey? = null
         var first: F? = null
-        var up: KeyShortcut? = null
-        var down: KeyShortcut? = null
+        // by way: up, down, left, right
+        val shortcuts = arrayOfNulls<KeyShortcut>(WAYS)
     }
 
     private val keys = HashMap<KeyRef, Key<F>>()
@@ -84,8 +85,6 @@ class RustKeySwipes<F : SwipeFirst>(
         return flags
     }
 
-    private fun bits(ways: KeySwipe.Ways) = (if (ways.up) 1 else 0) or (if (ways.down) 2 else 0)
-
     fun began(ref: KeyRef) {
         if (ready() && began(handle, keyOf(ref).number) == REFUSED) calls.later { began(ref) }
     }
@@ -96,14 +95,14 @@ class RustKeySwipes<F : SwipeFirst>(
         val key = keyOf(target.ref)
         var flags = flagsOf(key, target.key, event, longPopup) or (bits(port.ways) shl WAYS_SHIFT)
         if (port.inPasswordField) flags = flags or PASSWORD
-        val answer = calls.entered { bubble(handle, target, key.number, flags, event.totalY) }
+        val answer = calls.entered { bubble(handle, target, key.number, flags, event.totalX, event.totalY) }
         if (answer == REFUSED) return calls.later { bubble(target, event, alternative, content, longPopup) }
         if (answer and SHOWN_AGAIN != 0) target.showBubble(content)
         when (answer and SHOWS) {
             DISMISS -> port.dismiss(target.ref)
             SHOWS_OWN -> port.previewUpdate(target.ref, content)
             SHOWS_FIRST -> key.first?.let { port.previewUpdate(target.ref, it.preview(alternative), shown = it.kind == SwipeFirst.Kind.Output) }
-            SHOWS_SHORTCUT -> port.previewUpdate(target.ref, label(shortcut(key, up = event.totalY < 0)), words = true)
+            SHOWS_SHORTCUT -> port.previewUpdate(target.ref, label(shortcut(key, answer shr SHOWS_WAY_SHIFT)), words = true)
             SHOWS_SELECT -> port.previewUpdate(target.ref, port.commandLabel(KeyCommand.SwipeSelect), words = true)
         }
     }
@@ -120,8 +119,9 @@ class RustKeySwipes<F : SwipeFirst>(
         KeyShortcut.None -> ""
     }
 
-    private fun shortcut(key: Key<F>, up: Boolean): KeyShortcut =
-        (if (up) key.up else key.down) ?: read(slot(handle, key.number, up)).also { if (up) key.up = it else key.down = it }
+    /** [way]: 0 up, 1 down, 2 left, 3 right. */
+    private fun shortcut(key: Key<F>, way: Int): KeyShortcut =
+        key.shortcuts[way] ?: read(slot(handle, key.number, way)).also { key.shortcuts[way] = it }
 
     // a command this build lacks (a newer settings side, a backup edited by hand) is no shortcut, not a throw each move
     private fun read(slot: String?): KeyShortcut = when (slot?.firstOrNull()) {
@@ -135,22 +135,43 @@ class RustKeySwipes<F : SwipeFirst>(
         val name = def?.shortcut
         if (name == null || !ready()) return KeySwipe.Ways.None
         val own = ownWays(handle, name, bits(port.ways) or (if (guarded(def)) WAYS_GUARDED else 0))
-        return KeySwipe.Ways(own and 1 != 0, own and 2 != 0)
+        return KeySwipe.Ways(own and UP != 0, own and DOWN != 0, own and LEFT != 0, own and RIGHT != 0)
     }
 
-    /** [def]'s key's swipe down is a command or text, 下滑 on (只从没有下滑命令的键起笔). */
+    /** [def]'s key's swipe down, left or right is a command or text, that way on (只从没有下滑命令的键起笔). */
     fun hasDownCommand(def: SwipeKey?): Boolean {
         val name = def?.shortcut
         if (name == null || !ready()) return false
         return ownWays(handle, name, bits(port.ways) or WAYS_DOWN_COMMAND) != 0
     }
 
+    /** A screen reader's action on a key: its swipe [way], what the key shows of it ([label], 显示为) and what it runs. */
+    data class Action(val way: SwipeWay, val label: String?, val shortcut: KeyShortcut)
+
+    /** A screen reader's actions on [def]'s key: each way whose swipe runs something now, as its lift would. */
+    fun actions(def: SwipeKey): List<Action> {
+        if (!ready()) return emptyList()
+        val on = bits(port.ways) or if (port.inPasswordField) ACTIONS_PASSWORD else 0
+        val said = actions(handle, def.shortcut, def.ownSwipe, def.bothWays, on) ?: return emptyList()
+        return said.split(RECORD).filter { it.isNotEmpty() }.mapNotNull { action ->
+            val (way, label, code) = action.split(FIELD, limit = 3).takeIf { it.size == 3 } ?: return@mapNotNull null
+            val shortcut = read(code).takeIf { it != KeyShortcut.None } ?: return@mapNotNull null
+            SwipeWay.entries.getOrNull(way.toIntOrNull() ?: -1)?.let { Action(it, label.ifEmpty { null }, shortcut) }
+        }
+    }
+
+    /** One of [actions] picked: run as the swipe's lift runs it. */
+    fun run(action: Action) = port.runShortcut(action.shortcut)
+
     /** [KeySwipeTouch.attach]. */
     fun attach(gesture: KeySwipeTouch.Gesture, def: SwipeKey): Boolean {
         gesture.swipesOff = { port.ways.allOff }
+        if (gesture is RustKeyGesture) gesture.across = across(gesture, def)
         if (!ready()) return false
-        val settings = floatArrayOf(0f, gesture.swipeThresholdX, gesture.swipeThresholdY, if (gesture.axisLock) 1f else 0f)
-        val taken = attach(handle, def.shortcut, def.ownSwipe, def.bothWays, settings)
+        val settings = floatArrayOf(0f, gesture.swipeThresholdX, gesture.swipeThresholdY, if (gesture.axisLock) 1f else 0f, 0f)
+        val taken = attach(handle, def.shortcut, def.ownSwipe, def.bothWays, bits(port.ways), settings)
+        // a character key's swipes are off with all four ways (a function key's with up and down, its tap kept)
+        if (settings[4] != 0f) gesture.swipesOff = { port.ways.charsOff }
         gesture.cancelDistanceKeys = settings[0]
         if (!taken) return false
         gesture.swipeEnabled = true
@@ -158,6 +179,28 @@ class RustKeySwipes<F : SwipeFirst>(
         gesture.swipeThresholdY = settings[2]
         gesture.axisLock = settings[3] != 0f
         return true
+    }
+
+    /**
+     * [def]'s threshold across as the ways now on have it (左滑 and 右滑 change while the keyboard shows); NaN for a key
+     * whose own swipe goes across. Asked of the crate again only where the ways changed.
+     */
+    private fun across(gesture: KeySwipeTouch.Gesture, def: SwipeKey): () -> Float {
+        var asked = -1
+        var across = Float.NaN
+        return {
+            val ways = bits(port.ways)
+            if (def.bothWays || !ready()) {
+                Float.NaN
+            } else {
+                if (ways != asked) {
+                    val settings = floatArrayOf(0f, gesture.swipeThresholdX, gesture.swipeThresholdY, if (gesture.axisLock) 1f else 0f, 0f)
+                    across = if (attach(handle, def.shortcut, def.ownSwipe, def.bothWays, ways, settings)) settings[1] else Float.NaN
+                    asked = ways
+                }
+                across
+            }
+        }
     }
 
     /** Some key's swipe holds its touch (滑选, a menu it opened) till the lift. */
@@ -171,7 +214,10 @@ class RustKeySwipes<F : SwipeFirst>(
         if (event.consumed) flags = flags or CONSUMED
         if (event.cancelled) flags = flags or CANCELLED
         if (event.swipedY) flags = flags or SWIPED
-        val answer = calls.entered { touched(handle, target, key.number, held.number, flags, event.x, event.y, event.countY, event.totalY) }
+        if (event.swipedX) flags = flags or SWIPED_X
+        val answer = calls.entered {
+            touched(handle, target, key.number, held.number, flags, event.x, event.y, event.countX, event.countY, event.totalX, event.totalY)
+        }
         if (answer == REFUSED) calls.later { touched(target, event, held, longPopup) }
         if (event.type == GestureType.Down) longPopup.shown = false
         return answer == 1
@@ -194,8 +240,7 @@ class RustKeySwipes<F : SwipeFirst>(
             val first = target.first()
             key.def = target.key
             key.first = first
-            key.up = null
-            key.down = null
+            key.shortcuts.fill(null)
             first.kind.ordinal
         }
     }
@@ -213,17 +258,17 @@ class RustKeySwipes<F : SwipeFirst>(
     private fun select(steps: Int, lines: Int) =
         port.swipeSelect(steps, List(abs(lines)) { if (lines < 0) SpaceCursor.Line.Up else SpaceCursor.Line.Down })
 
-    /** [on]: up (a shortcut's), down (a menu's) or cancelled (its lift's). */
-    private fun act(what: Int, of: Any, on: Boolean, password: Boolean): Boolean {
+    /** [on]: up or left (a shortcut's), down (a menu's) or cancelled (its lift's); [also]: across (a shortcut's) or the password field (the edit menu's). */
+    private fun act(what: Int, of: Any, on: Boolean, also: Boolean): Boolean {
         val target = own(of)
         when (what) {
             ACT_CLICK -> target.click()
             ACT_TYPE_FIRST -> keyOf(target.ref).first?.let(target::typeFirst)
-            ACT_EDIT_MENU -> return target.showEditMenu(password, down = on)
+            ACT_EDIT_MENU -> return target.showEditMenu(also, down = on)
             ACT_INPUT_METHOD_MENU -> return target.showInputMethodMenu(down = on)
             ACT_BEGIN_SELECT -> port.beginSwipeSelect()
             ACT_END_SELECT -> port.endSwipeSelect()
-            ACT_RUN -> port.runShortcut(shortcut(keyOf(target.ref), up = on))
+            ACT_RUN -> port.runShortcut(shortcut(keyOf(target.ref), (if (on) 0 else 1) + (if (also) 2 else 0)))
             ACT_SWALLOWED -> swallowed()
             else -> return port.popupTrigger(target.ref, cancelled = on)
         }
@@ -241,18 +286,32 @@ class RustKeySwipes<F : SwipeFirst>(
 
     // on the object, which each keeps reachable while it runs
     private external fun began(handle: Long, key: Int): Int
-    private external fun bubble(handle: Long, target: Any, key: Int, flags: Int, totalY: Int): Int
+    @Suppress("LongParameterList")
+    private external fun bubble(handle: Long, target: Any, key: Int, flags: Int, totalX: Int, totalY: Int): Int
 
     @Suppress("LongParameterList")
     private external fun touched(
-        handle: Long, target: Any, key: Int, held: Int, flags: Int, x: Float, y: Float, countY: Int, totalY: Int,
+        handle: Long, target: Any, key: Int, held: Int, flags: Int, x: Float, y: Float,
+        countX: Int, countY: Int, totalX: Int, totalY: Int,
     ): Int
-    private external fun slot(handle: Long, key: Int, up: Boolean): String?
+    private external fun slot(handle: Long, key: Int, way: Int): String?
     private external fun holds(handle: Long): Boolean
     private external fun ownWays(handle: Long, name: String, ways: Int): Int
-    private external fun attach(handle: Long, name: String?, ownSwipe: Boolean, bothWays: Boolean, settings: FloatArray): Boolean
+    @Suppress("LongParameterList")
+    private external fun attach(handle: Long, name: String?, ownSwipe: Boolean, bothWays: Boolean, ways: Int, settings: FloatArray): Boolean
+    private external fun actions(handle: Long, name: String?, ownSwipe: Boolean, bothWays: Boolean, ways: Int): String?
 
-    private companion object {
+    internal companion object {
+        /** swipe_door.rs' ways: up, down, left, right from the lowest bit. */
+        fun bits(ways: KeySwipe.Ways) =
+            (if (ways.up) UP else 0) or (if (ways.down) DOWN else 0) or (if (ways.left) LEFT else 0) or (if (ways.right) RIGHT else 0)
+
+        const val UP = 1
+        const val DOWN = 2
+        const val LEFT = 4
+        const val RIGHT = 8
+        const val WAYS = 4
+
         // swipe_door.rs's codes
         const val REFUSED = -1
         const val SAME_KEY = 1 shl 2
@@ -263,9 +322,13 @@ class RustKeySwipes<F : SwipeFirst>(
         const val SWIPED = 1 shl 7
         const val TAP_GONE = 1 shl 8
         const val WAYS_SHIFT = 9
-        const val PASSWORD = 1 shl 11
-        const val WAYS_GUARDED = 4
-        const val WAYS_DOWN_COMMAND = 8
+        const val PASSWORD = 1 shl 13
+        const val SWIPED_X = 1 shl 14
+        const val WAYS_GUARDED = 16
+        const val WAYS_DOWN_COMMAND = 32
+        const val ACTIONS_PASSWORD = 16
+        const val FIELD = '\u001E'
+        const val RECORD = '\u001F'
         const val ASK_WAYS = 0
         const val ASK_PASSWORD = 1
         const val ASK_PLACED = 2
@@ -287,6 +350,7 @@ class RustKeySwipes<F : SwipeFirst>(
         const val SHOWS_SHORTCUT = 4
         const val SHOWS_SELECT = 5
         const val SHOWN_AGAIN = 1 shl 3
+        const val SHOWS_WAY_SHIFT = 4
 
         @JvmStatic external fun make(threshold: Float, disabledThreshold: Float, selectThreshold: Float, lineStep: Float): Long
         @JvmStatic external fun release(handle: Long)

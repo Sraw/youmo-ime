@@ -368,7 +368,8 @@ final class SceneView: UIView {
                       "comma": punctuation[","] ?? ",", "period": punctuation["."] ?? ".", "punctuation": punctuation],
         ]
         if let text = layout.marks(punctuation: punctuation, swipes: keys.keySwipes, lists: keys.keyLists, clock: clockNow(),
-                                up: keys.up, down: keys.down)?.data(using: .utf8) {
+                                on: [keys.up, keys.down, keys.left && !keys.glide, keys.right && !keys.glide],
+                                positions: keys.places)?.data(using: .utf8) {
             let marks = try? JSONSerialization.jsonObject(with: text)
             env["marks"] = labelled ? Self.labelled(marks, all: table?.roots.isEmpty == false) : marks
         }
@@ -824,8 +825,18 @@ final class SceneView: UIView {
         let words = keysSpeech(keys: scene.keys.map {
             KeySaid(id: $0.id, role: $0.role, label: $0.label, a11y: $0.a11y, states: Data($0.states), longPress: $0.actions["long-press"])
         })
-        accessibilityElements = zip(scene.keys, words).map { k, said in
-            let e = UIAccessibilityElement(accessibilityContainer: self)
+        accessibilityElements = zip(scene.keys.indices, zip(scene.keys, words)).map { i, key in
+            let (k, said) = key
+            let e = KeyElement(accessibilityContainer: self)
+            // asked as VoiceOver reads the key: the swipes and the field are as they are now
+            e.actions = { [weak self] in
+                self?.touches.actions(key: i).map { a in
+                    UIAccessibilityCustomAction(name: a.words) { [weak self] _ in
+                        self?.touches.runAction(key: i, way: a.way)
+                        return self != nil
+                    }
+                } ?? []
+            }
             let b = k.bounds
             e.accessibilityFrameInContainerSpace = CGRect(x: b.left / s, y: b.top / s, width: b.width / s, height: b.height / s)
             e.accessibilityLabel = said.label.isEmpty ? k.id : said.label
@@ -846,6 +857,16 @@ final class SceneView: UIView {
             #endif
             return e
         } + slotViews + hands.shown
+    }
+}
+
+/// A key's element: its swipes that run something are its custom actions (右滑：粘贴), read when VoiceOver asks.
+private final class KeyElement: UIAccessibilityElement {
+    var actions: () -> [UIAccessibilityCustomAction] = { [] }
+
+    override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
+        get { actions() }
+        set {}
     }
 }
 

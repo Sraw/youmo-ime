@@ -2277,7 +2277,14 @@ impl SceneLayout {
         up: bool,
         down: bool,
     ) -> HashMap<String, String> {
-        crate::speech::readings(&self.0, punctuation, &swipes, caps, letters, youmo_board::glide::Ways { up, down })
+        crate::speech::readings(
+            &self.0,
+            punctuation,
+            &swipes,
+            caps,
+            letters,
+            youmo_board::glide::Ways::vertical(up, down),
+        )
     }
 }
 

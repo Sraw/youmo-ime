@@ -15,7 +15,7 @@ extension SettingTexts {
                             summary: "键盘上方的按钮：排顺序、选显示哪些。菜单键一直在；分隔线上面的当时一个都显示不了时，菜单键就是 ⋯，点了直接开菜单",
                             look: .link { AnyView(ToolbarButtonsView()) }),
                 SettingItem(id: "key_swipes", title: "按键字符和快捷键",
-                            summary: "长按弹出的字符，上滑和下滑做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字",
+                            summary: "长按弹出的字符，各方向滑动做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字",
                             look: .link { AnyView(SwipeKeysView()) }),
             ]),
             SettingSection(title: "键面", items: [
@@ -25,8 +25,11 @@ extension SettingTexts {
             ]),
             SettingSection(title: "长按和滑动", items: [
                 SettingItem(id: "keyboard_long_press_delay_level", title: "长按延迟", look: .level(["短", "中", "长"])),
-                SettingItem(id: "swipe_up", title: "上滑"),
-                SettingItem(id: "swipe_down", title: "下滑"),
+                SettingItem(id: "swipe_ways", title: "滑动方向", look: .flags(none: "都关着", [
+                    ("swipe_up", "上滑"), ("swipe_down", "下滑"), ("swipe_left", "左滑"), ("swipe_right", "右滑"),
+                ]), held: (["swipe_left", "swipe_right"], "key_drawing", "Glide", "在键上划选了滑行输入时不能左右滑")),
+                SettingItem(id: "swipe_places", title: "滑动图标位置", summary: "每个方向的小图标画在键的哪里",
+                            look: .link { AnyView(SwipePlacesView()) }),
                 SettingItem(id: "swipe_guard_typing", title: "打字时不触发编辑类滑动",
                             summary: "有拼音时，以及刚上屏、刚删空后不到一秒，字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常"),
             ]),

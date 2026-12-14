@@ -1902,6 +1902,7 @@ class IosDriver(Driver):
         self.udid, self.run, self.loop = udid, run, loop
         self.port = f"ios-{udid[:8]}"
         self._step = None
+        self._args = IOS_BASES["B0"]
 
     def _do(self, what, op, **args):
         if not self.loop:
@@ -2003,7 +2004,26 @@ class IosDriver(Driver):
             raise Blocked(f"iOS 的测试 App 只有一个框，没有「{page}」")
         self._do("重开 App", "terminate")
         self.forget_learned()
-        self._do("重开 App", "launch", args=IOS_BASES[base], timeout=240)
+        self._args = IOS_BASES[base]
+        self._do("重开 App", "launch", args=self._args, timeout=240)
+
+    def settings(self, **values):
+        """the keyboard's settings by their keys, the app relaunched with them as -engineOptions (which clears the
+        rest of those it names first)"""
+        said = {k: ("true" if v else "false") if isinstance(v, bool) else str(v).replace("\n", "\\n")
+                for k, v in values.items()}
+        # the app splits the argument at commas
+        if any("," in v for v in said.values()):
+            raise Blocked(f"iOS 的启动参数写不了带逗号的设置：{said}")
+        args = list(self._args)
+        args[args.index("-engineOptions") + 1] = ",".join(f"{k}={v}" for k, v in said.items())
+        self._do("重开 App", "terminate")
+        self._do("重开 App", "launch", args=args, timeout=240)
+
+    def slide(self, key, across, down=0):
+        """a finger down on the key, moved so many letter widths across and down, lifted"""
+        self._do(f"在 {key} 键上滑", "drag", id=f"key-{IOS_KEYS.get(key, key)}", x=across, y=down)
+        time.sleep(0.6)
 
     def long_pick(self, which):
         c = self._bar()
@@ -3361,6 +3381,14 @@ def home(d, *path):
         d.goto(*path)
 
 
+def mark_place(d, way, place):
+    """按键's 滑动图标位置 page: [way]'s (上滑, 下滑, 左滑, 右滑; on) mark put at [place], then back"""
+    d.tap_text("滑动图标位置", after=1.0)
+    d.tap_text(way, after=0.6)
+    d.tap_text(place, after=0.6)
+    d.back(0.8)
+
+
 def choose(d, title, option):
     """a list preference: its row, then the option whose text starts with option (确定 if any)"""
     # the last page's 已修改 撤销 bar stays up over this one's bottom rows and takes a tap meant for them
@@ -3502,6 +3530,27 @@ def keys_at(d, keys, at, after=0.6):
         fx, fy = place
         pts.append((int(n.b[0] + (n.b[2] - n.b[0]) * fx), int(n.b[1] + (n.b[3] - n.b[1]) * fy)))
     d.taps(pts, gap=0.3, after=after)
+
+
+def swipe_settings(d, **values):
+    """the keyboard's settings (bool or str) set, the test page's field up again and empty: Android's preferences
+    file, iOS's launch arguments, HarmonyOS's uat build"""
+    if d.platform == "android":
+        app_prefs(d, values)
+        d.open_page("text")
+        d.clear()
+    else:
+        d.settings(**values)
+
+
+def swipe_key(d, key, across, down=0, ms=200):
+    """a finger down on key, moved so many letter widths across and down in ms, lifted"""
+    if d.platform != "android":
+        d.slide(key, across, down)
+        return
+    k = d.keys(refresh=True)
+    (x, y), width = k[key], k["w"][0] - k["q"][0]
+    d.swipe((x, y), (x + round(across * width), y + round(down * width)), ms, after=0.8)
 
 
 def grouped_keys(d, groups, *, after=0.6, at=None, drift=None):
@@ -5285,7 +5334,8 @@ def not_neutral(c):
 
 
 # helpers that take the driver and go by d.platform themselves, each platform's steps in its own branch
-NEUTRAL_HELPERS = {"t9", "latin_mix", "block_candidate", "keys_at", "quick", "bar_label", "words_ready", "stroke_keys"}
+NEUTRAL_HELPERS = {"t9", "latin_mix", "block_candidate", "keys_at", "quick", "bar_label", "words_ready", "stroke_keys",
+                   "swipe_settings", "swipe_key"}
 
 
 def platform_problems(cases):

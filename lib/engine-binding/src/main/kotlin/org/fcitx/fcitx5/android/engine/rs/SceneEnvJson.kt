@@ -125,6 +125,13 @@ internal object SceneEnvJson {
         bool("upOn", m.upOn)
         bool("downOn", m.downOn)
         bool("firstUp", m.firstUp)
+        // only when on: with both off the env is byte for byte the one before the sides
+        if (m.leftOn || m.rightOn) {
+            str("leftAt", AT.getValue(m.leftAt))
+            str("rightAt", AT.getValue(m.rightAt))
+            bool("leftOn", m.leftOn)
+            bool("rightOn", m.rightOn)
+        }
         member("shortcuts") {
             obj {
                 m.shortcuts.forEach { (name, c) ->

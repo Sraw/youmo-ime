@@ -50,6 +50,9 @@ impl Board {
             glide,
             stroke_lift: None,
             plain_keys: false,
+            left: false,
+            right: false,
+            glide_setting: glide,
             guard: true,
             nine: false,
             composing: false,
@@ -278,4 +281,20 @@ fn the_users_swipes_open_the_input_methods_and_select_nothing() {
     let menu = TouchAct::Menu { command: "choose_input_method".into(), disabled: Vec::new(), down: false };
     assert_eq!(swiped(50.0), [menu]);
     assert_eq!(swiped(150.0), []);
+}
+
+// VoiceOver's actions on a key: its swipes that run something, picked as a swipe's lift
+#[test]
+fn a_keys_swipes_that_run_something_are_its_actions() {
+    let b = Board::new(&["a", "b"], false);
+    b.touches.set_swipes("@1\tfirst-up\nfull/b.up\ttext:hi".into());
+    let said = |key| b.touches.actions(key).into_iter().map(|a| format!("{} {}", a.way, a.words)).collect::<Vec<_>>();
+    // a's 全选 is no command a proxy does: none
+    assert!(said(1).is_empty());
+    assert_eq!(said(2), ["0 上滑：hi"]);
+    assert_eq!(b.touches.run_action(2, 0, 5), ACTS);
+    let acts = b.touches.acts().acts;
+    assert!(matches!(&acts[..], [Touched { key: 2, act: TouchAct::Text { text } }] if text == "hi"));
+    // a way it does not have: nothing
+    assert_eq!(b.touches.run_action(2, 2, 5), -1);
 }

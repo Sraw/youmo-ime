@@ -23,12 +23,14 @@ use youmo_scene::keys::key_defaults::NodeFacts;
 use youmo_scene::keys::scroll_defaults::ScrollItem;
 use youmo_scene::keys::{Commit, Form, Item, KeyId, KeyboardVariant};
 use youmo_scene::layout::model::Popup;
-use youmo_scene::rules::key_marks::{At, Spots};
+use youmo_scene::rules::key_marks::{self, At, Spots};
 
 use crate::policy_door::{In, Out};
 use crate::swipe_door::now_of;
 
-const AT: [At; 7] = [At::TopRight, At::BottomRight, At::TopLeft, At::BottomLeft, At::Top, At::Bottom, At::None];
+/// KeyMarks.At's ordinals.
+const AT: [At; 9] =
+    [At::TopRight, At::BottomRight, At::TopLeft, At::BottomLeft, At::Top, At::Bottom, At::None, At::Left, At::Right];
 
 impl In<'_> {
     fn at(&mut self) -> At {
@@ -64,8 +66,9 @@ impl In<'_> {
             roots: self.flag().then(|| Arc::new(self.letters())),
             punctuation: Arc::new(self.many(|i| (i.text(), i.text()))),
             letter_corners: self.flag(),
-            ways: Ways { up: self.flag(), down: self.flag() },
+            ways: Ways { up: self.flag(), down: self.flag(), left: self.flag(), right: self.flag() },
             spots: Spots { symbol: self.at(), shortcut: self.at() },
+            side_spots: (self.at(), self.at()),
             minute: self.number(),
             // a key Kotlin names that Rust does not is left out, not every key's state with it
             command_texts: Arc::new(
@@ -197,6 +200,14 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         31 => {
             let (code, asked) = (english_field::is_code(i.number()), i.number() as i32);
             o.number(caps_bits(english_field::caps_mode(code, caps_of(asked))))
+        }
+        // 滑动图标位置: the four ways on and their places in; each of the nine places and its way, or -1, out
+        32 => {
+            let on: [bool; 4] = std::array::from_fn(|_| i.flag());
+            let at: [At; 4] = std::array::from_fn(|_| i.at());
+            o.all(key_marks::mark_places(on, at), |o, (place, way)| {
+                o.number(place as i32).number(way.map_or(-1, |w| w as i32))
+            })
         }
         _ => unreachable!("KeyPolicyDoor's op {op}"),
     }
@@ -346,10 +357,31 @@ mod tests {
     #[test]
     fn a_command_key_rust_does_not_know_is_left_out_not_the_whole_state() {
         let known = KeyCommand::ALL[0];
-        // caps, no roots, no punctuation, corners, ways, the two spots, the minute, then two command keys
-        let units = packed(&["1", "0", "0", "0", "0", "0", "0", "6", "0", "2", "no such key", "?", known.1, "shown"]);
-        let state = In(&units).state();
+        // caps, no roots, no punctuation, corners, four ways, the two spots and the two sides', the minute, then two
+        // command keys
+        let units = [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "6",
+            "8",
+            "7",
+            "0",
+            "2",
+            "no such key",
+            "?",
+            known.1,
+            "shown",
+        ];
+        let state = In(&packed(&units)).state();
         assert!(state.caps);
+        assert_eq!((state.ways.right, state.ways.left, state.side_spots), (true, false, (At::Right, At::Left)));
         assert_eq!(*state.command_texts, vec![(known.0, "shown".to_string())]);
     }
 }

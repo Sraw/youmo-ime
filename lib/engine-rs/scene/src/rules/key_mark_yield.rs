@@ -67,6 +67,8 @@ pub trait Grows {
 pub const DROP_SYMBOL: i32 = 1;
 pub const DROP_SHORTCUT: i32 = 2;
 pub const DROP_DOWN_SHORTCUT: i32 = 3;
+pub const DROP_LEFT: i32 = 4;
+pub const DROP_RIGHT: i32 = 5;
 const BUILT_IN: i32 = 10;
 pub const MAX_CLASS_SHRINK: f64 = 0.06;
 pub const MIN_MARK_SCALE: f64 = 0.875;
@@ -84,11 +86,14 @@ pub struct Mark<'a> {
     pub drop: i32,
     pub grows: Option<Rc<dyn Grows + 'a>>,
     pub user: bool,
+    /// The size it is drawn at, and its ink at size 1: a mark at the middle of a side shrinks from there on its own.
+    pub scale: f64,
+    pub unscaled: Ink,
 }
 
 impl<'a> Mark<'a> {
     pub fn new(ink: Ink, slot: Slot) -> Mark<'a> {
-        Mark { ink, slot, drop: DROP_SHORTCUT, grows: None, user: false }
+        Mark { ink, slot, drop: DROP_SHORTCUT, grows: None, user: false, scale: 1.0, unscaled: ink }
     }
 
     pub fn expendable(&self) -> i32 {
@@ -109,7 +114,24 @@ impl<'a> Mark<'a> {
         }
         let f = self.ink.in_frame(self.slot);
         let x = if self.slot.centred() { (f.left + f.right) / 2.0 } else { f.right };
-        self.with_ink(f.scaled(t, x, f.top).in_frame(self.slot).grown(self.grows.as_ref(), t))
+        // a mark at the middle of a side stays there, as far down as up
+        let y = if self.slot.side() { (f.top + f.bottom) / 2.0 } else { f.top };
+        let ink = f.scaled(t, x, y).in_frame(self.slot).grown(self.grows.as_ref(), t);
+        Mark { ink, scale: t, unscaled: self.ink, ..self.clone() }
+    }
+
+    /// A mark at the middle of a side meeting the glyph, which it cannot move off: at the largest size it clears it
+    /// and the other marks at, as a mark in a corner gets smaller before it goes; none where even the least does not.
+    fn side_shrunk(&self, glyph: &Ink, others: &[&Mark<'a>], edge: &Edge, gap: f64) -> Option<Mark<'a>> {
+        let whole =
+            if self.scale == 1.0 { self.clone() } else { Mark { ink: self.unscaled, scale: 1.0, ..self.clone() } };
+        let at = |t: f64| whole.scaled(t).within(edge);
+        let clears = |t: f64| {
+            let m = at(t);
+            !m.ink.meets(glyph, gap) && !others.iter().any(|o| o.ink.meets(&m.ink, 0.0))
+        };
+        let floor = MIN_MARK_SCALE - HOPELESS_BAND;
+        clears(floor).then(|| at(largest(floor, clears)))
     }
 
     fn within(&self, edge: &Edge) -> Mark<'a> {
@@ -305,7 +327,10 @@ pub fn board(drawn: Vec<Member<'_>>, gap: f64, min_mark: f64) -> Board {
         kept_apart(&ms, &keys[k].edge)
     };
     let fit = |k: usize, g: &Ink, marks: &[Option<Mark<'_>>]| {
-        marks.iter().all(Option::is_some) && place(g, &kept_some(marks), &keys[k], gap).is_some()
+        marks.iter().all(Option::is_some)
+            && (place(g, &kept_some(marks), &keys[k], gap).is_some()
+                || sides_shrunk(&keys[k], g, marks, gap)
+                    .is_some_and(|m| place(g, &kept_some(&m), &keys[k], gap).is_some()))
     };
     let floor = if min_mark >= 1.0 { min_mark } else { hopeless };
     let asks = |k: usize, only: bool| {
@@ -546,6 +571,10 @@ fn settle<'a>(
                 marks: kept.iter().map(|m| m.as_ref().and_then(|_| each.next().flatten())).collect(),
             };
         }
+        if let Some(smaller) = sides_shrunk(key, glyph, &kept, gap) {
+            kept = smaller;
+            continue;
+        }
         let far = kmax(key.edge.face.width(), key.edge.face.height());
         let out: Vec<Ink> = live.iter().map(|m| out_of(glyph, m, &key.room, &key.edge, gap, 1.0, far)).collect();
         let clash: Vec<usize> = (0..out.len())
@@ -557,6 +586,40 @@ fn settle<'a>(
         let worst = first_max_by(pool, |&i| live[i].expendable()).expect("a mark to drop");
         kept[at[worst]] = None;
     }
+}
+
+/// The marks at the middle of a side that meet the glyph, each at the size it clears it at; none where there are none
+/// of those or one does not clear it at the least.
+fn sides_shrunk<'a>(
+    key: &Member<'a>,
+    glyph: &Ink,
+    marks: &[Option<Mark<'a>>],
+    gap: f64,
+) -> Option<Vec<Option<Mark<'a>>>> {
+    let gap = slack(gap);
+    let meeting: Vec<usize> = (0..marks.len())
+        .filter(|&i| marks[i].as_ref().is_some_and(|m| m.slot.side() && m.ink.meets(glyph, gap)))
+        .collect();
+    if meeting.is_empty() {
+        return None;
+    }
+    let mut out = marks.to_vec();
+    for &i in &meeting {
+        let others: Vec<&Mark<'a>> = (0..marks.len()).filter(|&j| j != i).filter_map(|j| out[j].as_ref()).collect();
+        let m = marks[i].as_ref().expect("meeting").side_shrunk(glyph, &others, &key.edge, gap)?;
+        out[i] = Some(m);
+    }
+    Some(out)
+}
+
+/// The size a settled mark is drawn at: the board's for it, or smaller for one at the middle of a side shrunk on its
+/// own to clear the glyph.
+pub fn drawn_scale(m: &Mark<'_>, ink: &Ink, board: f64) -> f64 {
+    let tall = |t: f64| m.scaled(t).ink.height() <= ink.height() + 1e-9;
+    if !m.slot.side() || tall(board) {
+        return board;
+    }
+    kmin(board, largest(MIN_MARK_SCALE - HOPELESS_BAND, tall))
 }
 
 fn corners_in(i: &Ink, edge: &Edge) -> bool {
@@ -701,6 +764,10 @@ fn outwards<'a>(marks: &[Mark<'a>], meeting: &[usize], edge: &Edge) -> Option<Ve
 }
 
 fn up_room(m: &Ink, slot: Slot, edge: &Edge) -> f64 {
+    // a mark at the middle of a side has no edge to move along: it shrinks, then goes
+    if slot.side() {
+        return 0.0;
+    }
     let e = edge.face.in_frame(slot);
     let mut least = kmax(edge.floor, arc_least(e.right - m.right, edge.radius(slot, true), edge.line));
     if slot.centred() {
@@ -710,7 +777,7 @@ fn up_room(m: &Ink, slot: Slot, edge: &Edge) -> f64 {
 }
 
 fn side_room(m: &Ink, slot: Slot, edge: &Edge) -> f64 {
-    if slot.centred() {
+    if slot.centred() || slot.side() {
         return 0.0;
     }
     let e = edge.face.in_frame(slot);
@@ -793,7 +860,7 @@ fn clear_of(glyph: &Ink, marks: &[Ink], slots: &[Slot], room: &Ink, gap: f64) ->
 }
 
 fn out_of(glyph: &Ink, mark: &Mark<'_>, room: &Ink, edge: &Edge, gap: f64, share: f64, inward: f64) -> Ink {
-    if !mark.ink.meets(glyph, gap) {
+    if !mark.ink.meets(glyph, gap) || mark.slot.side() {
         return mark.ink;
     }
     let s = mark.slot;

@@ -1,7 +1,7 @@
 // Android's KeyResolving and ScrollColumns for the keyboard: the keys' long presses, swipe firsts and corners from the
 // user's 按键字符和快捷键 settings, and the scroll columns' items from theirs; the rules are Rust's.
 import { fillIn, KeyList, KeyResolving, keyResolving, KeysState, SceneLayout, ScrollCell, scrollCells } from 'libyoumo_ohos.so';
-import { Settings } from '../common/Settings';
+import { DRAWS_GLIDE, Settings } from '../common/Settings';
 import { clockOf } from './KeyRules';
 
 /** One resolver while the layout, key_lists, key_swipes and 双拼's `;` stay: it keeps what it made for each state. */
@@ -36,6 +36,11 @@ export function keysState(s: Settings, caps: boolean, punctuation: Record<string
     down: s.swipeDown,
     upAt: s.swipeUpAt,
     downAt: s.swipeDownAt,
+    // 滑行输入 takes every sideways move (youmo-board's Ways.effective)
+    left: s.swipeLeft && s.drawing !== DRAWS_GLIDE,
+    right: s.swipeRight && s.drawing !== DRAWS_GLIDE,
+    leftAt: s.swipeLeftAt,
+    rightAt: s.swipeRightAt,
     clock: clockOf(new Date())
   };
 }

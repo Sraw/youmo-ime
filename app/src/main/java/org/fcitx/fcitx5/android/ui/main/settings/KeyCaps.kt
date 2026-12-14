@@ -30,6 +30,8 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.keyboard.firstShown
+import org.fcitx.fcitx5.android.input.keyboard.swipeLeftAt
+import org.fcitx.fcitx5.android.input.keyboard.swipeRightAt
 import org.fcitx.fcitx5.android.input.keyboard.swipeSpots
 import org.fcitx.fcitx5.android.input.keyboard.swipeWays
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
@@ -122,7 +124,8 @@ object KeyCaps {
         }
     }
 
-    private fun keysState(ctx: Context) = KeysState(ways = swipeWays(), spots = swipeSpots(), commandTexts = KeyShortcutLooks.markTexts(ctx))
+    private fun keysState(ctx: Context) =
+        KeysState(ways = swipeWays(), spots = swipeSpots(), leftAt = swipeLeftAt(), rightAt = swipeRightAt(), commandTexts = KeyShortcutLooks.markTexts(ctx))
 
     /** With the user's 按键字母 and 18 键's L with its `:` (the item every other keyboard skips). */
     fun resolver(ctx: Context, layout: String): RustKeyResolver? = SceneLayouts.board(ctx, layout)?.let {

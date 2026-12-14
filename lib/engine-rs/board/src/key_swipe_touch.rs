@@ -17,7 +17,8 @@ use crate::recognizer::Settings;
 use crate::shortcut::{KeyCommand, KeyShortcut};
 use crate::space_cursor::Line;
 use crate::steps::{CrossSteps, SwipeSteps};
-use crate::swipe_slots::{SwipeSlot, SwipeSlots, types_a_char};
+use crate::swipe_editor;
+use crate::swipe_slots::{SwipeSlot, SwipeSlots, Way, types_a_char};
 
 /// A key of the scene drawn, across its remakes, by the number the platform gave it (a split row's second G has its own).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -69,8 +70,8 @@ pub trait Port {
     fn begin_swipe_select(&mut self, touch: &mut KeySwipeTouch);
     fn end_swipe_select(&mut self, touch: &mut KeySwipeTouch);
 
-    /// `up`: the way it was swiped.
-    fn run_shortcut(&mut self, touch: &mut KeySwipeTouch, shortcut: &KeyShortcut, up: bool);
+    /// `way`: the way it was swiped.
+    fn run_shortcut(&mut self, touch: &mut KeySwipeTouch, shortcut: &KeyShortcut, way: Way);
 
     fn dismiss(&mut self, key: KeyRef);
     fn popup_change_focus(&mut self, key: KeyRef, x: f32, y: f32);
@@ -180,7 +181,7 @@ impl KeySwipeTouch {
         &mut self,
         port: &dyn Port,
         key: &mut dyn Target,
-        total_y: i32,
+        total: (i32, i32),
         tap_gone: bool,
         long_popup: bool,
     ) -> Bubble {
@@ -200,19 +201,19 @@ impl KeySwipeTouch {
         Bubble::Shows(if self.selecting == Some(key_ref) {
             Preview::Shortcut(KeyShortcut::Command(KeyCommand::SwipeSelect))
         } else {
-            self.reached(port, key, total_y)
+            self.reached(port, key, total)
         })
     }
 
-    /// `key`'s swipe up or down as this touch has it; none before anything asked what it reaches.
-    pub fn slot(&self, key: KeyRef, up: bool) -> Option<&SwipeSlot> {
-        self.reaches.get(&key).map(|r| if up { &r.key.up } else { &r.key.down })
+    /// `key`'s swipe `way` as this touch has it; none before anything asked what it reaches.
+    pub fn slot(&self, key: KeyRef, way: Way) -> Option<&SwipeSlot> {
+        self.reaches.get(&key).map(|r| r.key.slot(way))
     }
 
-    fn reached(&mut self, port: &dyn Port, key: &mut dyn Target, total_y: i32) -> Preview {
+    fn reached(&mut self, port: &dyn Port, key: &mut dyn Target, total: (i32, i32)) -> Preview {
         let guarded = self.guarded.contains(&key.key_ref());
         let swiped = &self.reach(port, key).key;
-        let preview = key_swipe::preview(swiped, port.ways(), total_y, port.in_password_field(), &|| port.now());
+        let preview = key_swipe::preview(swiped, port.ways(), total, port.in_password_field(), &|| port.now());
         key_swipe::guard_preview(preview, guarded)
     }
 
@@ -226,8 +227,8 @@ impl KeySwipeTouch {
     }
 
     /// Sets `settings`, a key's gesture's, up for `def`'s swipes; whether it has any to take its touch
-    /// ([KeySwipeTouch::touched]). Its [swipes_off](crate::key_gesture::Key::swipes_off) is [Port::ways]' all off, with
-    /// or without them.
+    /// ([KeySwipeTouch::touched]). Its [swipes_off](crate::key_gesture::Key::swipes_off) is [KeySwipeTouch::swipes_off],
+    /// with or without them.
     pub fn attach(&self, settings: &mut Settings, def: &SwipeKey) -> bool {
         // with or without its swipes: a tap rolled off toward the next key still types
         let types = def.shortcut.as_ref().is_some_and(|name| types_a_char(KeyId::of(name).name()));
@@ -242,6 +243,26 @@ impl KeySwipeTouch {
         }
         settings.axis_lock = def.both_ways;
         true
+    }
+
+    /// An attached key's threshold across while `ways` are on, set at each down ([crate::key_gesture::Key::swipe_across]):
+    /// a character key's swipe step where left or right is on, else none; None for a key whose own swipe goes across.
+    pub fn across(&self, def: &SwipeKey, ways: Ways) -> Option<f32> {
+        if def.both_ways || !def.own_swipe && def.shortcut.is_none() {
+            return None;
+        }
+        Some(if Self::sideways(def) && ways.sideways() { self.thresholds.swipe } else { self.thresholds.disabled })
+    }
+
+    /// Whether `def`'s key has a left and a right swipe ([swipe_editor::sideways]).
+    pub fn sideways(def: &SwipeKey) -> bool {
+        def.shortcut.as_ref().is_some_and(|name| swipe_editor::sideways(KeyId::of(name).name()))
+    }
+
+    /// Whether `def`'s key has no swipe with `ways` on ([crate::key_gesture::Key::swipes_off]): a character key's are
+    /// off with all four, a function key's (0.5's 禁用, its tap kept) with up and down.
+    pub fn swipes_off(def: &SwipeKey, ways: Ways) -> bool {
+        if Self::sideways(def) { ways.chars_off() } else { ways.all_off() }
     }
 
     /// An attached key's gesture; true where the swipe took it. None after its long press showed a popup (`long_popup`,
@@ -276,7 +297,14 @@ impl KeySwipeTouch {
                 true
             }
             (GestureType::Move, None) => {
-                let first_step = event.count_y != 0 && event.total_y == event.count_y;
+                // the first step of the axis the finger is furthest along, a step that way: drifting across while going
+                // up opens no left's menu
+                let across = !key.key().both_ways && event.total_x.abs() > event.total_y.abs();
+                let first_step = if across {
+                    event.count_x != 0 && event.total_x == event.count_x
+                } else {
+                    event.count_y != 0 && event.total_y == event.count_y
+                };
                 !*long_popup && first_step && self.swipe_reached(port, key, event)
             }
             (GestureType::Up, Some(Held::Menu)) => {
@@ -314,7 +342,7 @@ impl KeySwipeTouch {
 
     // a buzz where it reaches anything
     fn swipe_reached(&mut self, port: &mut dyn Port, key: &mut dyn Target, event: &Event) -> bool {
-        let preview = self.reached(port, key, event.total_y);
+        let preview = self.reached(port, key, (event.total_x, event.total_y));
         if preview == Preview::Own {
             return false;
         }
@@ -335,7 +363,8 @@ impl KeySwipeTouch {
         if !key.placed() {
             return false;
         }
-        let down = event.total_y > 0;
+        // one opened by a swipe across is placed as one opened up
+        let down = event.total_y > 0 && event.total_y.abs() >= event.total_x.abs();
         let shown = if edit {
             key.show_edit_menu(self, port.in_password_field(), down)
         } else {
@@ -357,14 +386,18 @@ impl KeySwipeTouch {
 
     fn lifted(&mut self, port: &mut dyn Port, key: &mut dyn Target, event: &Event, long_popup: bool) -> bool {
         let lift = Lift {
+            total_x: event.total_x,
             total_y: event.total_y,
             swiped: event.swiped_y,
+            swiped_x: event.swiped_x,
             consumed: event.consumed || long_popup,
             cancelled: event.cancelled,
         };
         let guarded = self.guarded.contains(&key.key_ref());
         let reach = self.reach(port, key);
-        let outcome = key_swipe::decide(&reach.key, port.ways(), lift, port.in_password_field(), &|| port.now());
+        let ways = port.ways();
+        let outcome = key_swipe::decide(&reach.key, ways, lift, port.in_password_field(), &|| port.now());
+        let way = lift.way(reach.key.char && ways.sideways()).0.unwrap_or(Way::Down);
         match key_swipe::guard(outcome, guarded) {
             // consumed when it types nothing too, or a swipe that stayed on the key would type it as a tap
             Outcome::Symbol => key.type_first(self),
@@ -372,7 +405,7 @@ impl KeySwipeTouch {
             Outcome::Tap => key.click(self),
             Outcome::Cancel => {}
             Outcome::Swallowed => port.swallowed(),
-            Outcome::Shortcut(shortcut) => port.run_shortcut(self, &shortcut, event.total_y < 0),
+            Outcome::Shortcut(shortcut) => port.run_shortcut(self, &shortcut, way),
             Outcome::None => return false,
         }
         true
@@ -390,6 +423,25 @@ pub fn own_ways(port: &dyn Port, def: Option<&SwipeKey>, guarded: bool) -> Ways 
     })
 }
 
+/// What a screen reader offers on `def`'s key besides its tap: each way whose swipe would now run a command or type a
+/// text, in [Way::ALL]'s order, with that way's slot. 长按首选 is the long press's own; [Port::guarded] is not asked:
+/// an action is picked on purpose, never drawn by a slip.
+pub fn actions(port: &dyn Port, def: &SwipeKey) -> Vec<(Way, SwipeSlot)> {
+    let key = swiped_key(&port.slots(), def, FirstKind::None);
+    let (ways, password) = (port.ways(), port.in_password_field());
+    let runs = |way: Way| {
+        let (total_x, total_y) = match way {
+            Way::Up => (0, -1),
+            Way::Down => (0, 1),
+            Way::Left => (-1, 0),
+            Way::Right => (1, 0),
+        };
+        let lift = Lift { total_x, total_y, swiped: total_y != 0, swiped_x: total_x != 0, ..Lift::default() };
+        matches!(key_swipe::decide(&key, ways, lift, password, &|| port.now()), Outcome::Shortcut(_))
+    };
+    Way::ALL.into_iter().filter(|&way| runs(way)).map(|way| (way, key.slot(way).clone())).collect()
+}
+
 /// A key of no name (注音九键's ˉ): its built-in swipe the way the slots' orientation puts a long press's first.
 fn swiped_key(slots: &SwipeSlots, def: &SwipeKey, first: FirstKind) -> SwipedKey {
     let has_first = match first {
@@ -403,8 +455,11 @@ fn swiped_key(slots: &SwipeSlots, def: &SwipeKey, first: FirstKind) -> SwipedKey
     SwipedKey {
         // one that types a character, ，。 too, on every keyboard
         char: types_a_char(key),
+        sideways: swipe_editor::sideways(key),
         up: slots.resolve(key, true),
         down: slots.resolve(key, false),
+        left: slots.resolve_way(key, Way::Left),
+        right: slots.resolve_way(key, Way::Right),
         has_first,
     }
 }

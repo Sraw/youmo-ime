@@ -5,6 +5,7 @@
 //! is 滑行输入 or a 笔画筛选 stroke instead of a key's, which finger glides, which events are the glide's.
 
 use crate::recognizer::distance;
+use crate::swipe_slots::Way;
 
 pub const NO_POINTER: i32 = -1;
 
@@ -105,23 +106,64 @@ impl GlideGesture {
     }
 }
 
-/// Which ways a key's own swipe goes.
+/// Which ways a key's own swipe goes; left and right a character key's alone.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Ways {
     pub up: bool,
     pub down: bool,
+    pub left: bool,
+    pub right: bool,
 }
 
 impl Ways {
-    pub const BOTH: Self = Self { up: true, down: true };
+    pub const BOTH: Self = Self { up: true, down: true, left: false, right: false };
 
+    pub const fn vertical(up: bool, down: bool) -> Self {
+        Self { up, down, left: false, right: false }
+    }
+
+    /// As the settings have them: 滑行输入 takes every sideways move first, so no left nor right swipe with it on.
+    pub fn effective(up: bool, down: bool, left: bool, right: bool, glide: bool) -> Self {
+        Self { up, down, left: left && !glide, right: right && !glide }
+    }
+
+    /// Up and down off: 0.5's 禁用, a function key's tap kept.
     pub fn all_off(self) -> bool {
         !self.up && !self.down
     }
 
-    /// More down or up than across, and that way one of them.
+    /// Off for a character key, all four.
+    pub fn chars_off(self) -> bool {
+        self.all_off() && !self.sideways()
+    }
+
+    pub fn sideways(self) -> bool {
+        self.left || self.right
+    }
+
+    /// Up and down alone: a function key's.
+    pub fn upright(self) -> Self {
+        Self::vertical(self.up, self.down)
+    }
+
+    pub fn on(self, way: Way) -> bool {
+        match way {
+            Way::Up => self.up,
+            Way::Down => self.down,
+            Way::Left => self.left,
+            Way::Right => self.right,
+        }
+    }
+
+    /// A move by `dx`, `dy` (y down) along its longer axis, a tie vertical, and that way one of them.
     pub fn along(self, dx: f32, dy: f32) -> bool {
-        dy.abs() >= dx.abs() && if dy < 0.0 { self.up } else { dy > 0.0 && self.down }
+        if dy.abs() >= dx.abs() {
+            if dy < 0.0 { self.up } else { dy > 0.0 && self.down }
+        } else if dx < 0.0 {
+            self.left
+        } else {
+            self.right
+        }
     }
 }
 

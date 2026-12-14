@@ -391,6 +391,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         prefs.keyboard.numberKeyboardLayout,
         prefs.keyboard.swipeUpPosition,
         prefs.keyboard.swipeDownPosition,
+        prefs.keyboard.swipeLeftPosition,
+        prefs.keyboard.swipeRightPosition,
         prefs.keyboard.letterCase,
     )
 

@@ -2,10 +2,12 @@
 
 use crate::scene::DONE;
 use napi_derive_ohos::napi;
+use youmo_board::a11y_words;
 use youmo_board::board_touch::{Ink, Pointer};
 use youmo_board::key_touches::{Act, KeySpec, Kind, Live, Touches};
 use youmo_board::posted::NEVER;
 use youmo_board::stroke_lift::StrokeLift;
+use youmo_board::swipe_slots::Way;
 
 #[napi(object)]
 pub struct TouchKey {
@@ -41,6 +43,11 @@ pub struct TouchLive {
     pub down: bool,
     pub space_moves: bool,
     pub glide: bool,
+    /// 左滑, 右滑; none: off.
+    pub left: Option<bool>,
+    pub right: Option<bool>,
+    /// 按键绘制 is 滑行输入, whatever this keyboard reads: no left nor right swipe; none: not.
+    pub glide_setting: Option<bool>,
     /// 笔画筛选灵敏度 as stored (High, Medium, Low); none: no strokes in this field and input method, typed or not
     /// ([KeyTouches::typed] tells when).
     pub stroke_lift: Option<String>,
@@ -67,6 +74,9 @@ impl From<TouchLive> for Live {
             down: l.down,
             space_moves: l.space_moves,
             glide: l.glide,
+            left: l.left.unwrap_or(false),
+            right: l.right.unwrap_or(false),
+            glide_setting: l.glide_setting.unwrap_or(false),
             strokes: l.stroke_lift.is_some(),
             stroke_lift: StrokeLift::of(l.stroke_lift.as_deref().unwrap_or_default()),
             plain_keys: l.plain_keys.unwrap_or(false),
@@ -94,6 +104,13 @@ pub struct TouchAct {
     pub path: Option<Vec<f64>>,
     pub centres: Option<Vec<f64>>,
     pub disabled: Option<Vec<i32>>,
+}
+
+/// A screen reader's action on a key: its swipe `way` (0 up, 1 down, 2 left, 3 right) and the words it is offered by.
+#[napi(object)]
+pub struct SwipeAction {
+    pub way: u32,
+    pub words: String,
 }
 
 #[napi(object)]
@@ -248,6 +265,24 @@ impl KeyTouches {
     #[napi(catch_unwind)]
     pub fn wake(&mut self, live: TouchLive) -> TouchActs {
         let acts = self.0.wake(&live.into());
+        self.told(acts)
+    }
+
+    /// A screen reader's actions on `key` (a number [KeyTouches::keys] gave): each way whose swipe runs something now.
+    #[napi(catch_unwind)]
+    pub fn actions(&self, key: u32, live: TouchLive) -> Vec<SwipeAction> {
+        let action =
+            |(way, slot)| SwipeAction { way: Way::index(way) as u32, words: a11y_words::swipe_action(way, &slot) };
+        self.0.actions(key, &live.into()).into_iter().map(action).collect()
+    }
+
+    /// One of [KeyTouches::actions] picked: done as the swipe's lift would.
+    #[napi(catch_unwind)]
+    pub fn run_action(&mut self, key: u32, way: u32, live: TouchLive) -> TouchActs {
+        let acts = match Way::of_index(way as i32) {
+            Some(way) => self.0.run_action(key, way, &live.into()),
+            None => Vec::new(),
+        };
         self.told(acts)
     }
 }

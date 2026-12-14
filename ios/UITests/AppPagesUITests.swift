@@ -155,7 +155,7 @@ extension TypingUITests {
         app.buttons["swipeKey-full/s"].tap()
         waitLabel(app.staticTexts["swipeSelected"], "已选 2 个", 5)
         app.buttons["设为空"].tap()
-        app.buttons["两个都"].tap()
+        app.buttons["全部"].tap()
         app.buttons["swipeDone"].tap()
         let a = app.buttons["swipeKey-full/a"]
         XCTAssertTrue((a.value as? String ?? "").contains("已编辑"), "\(a.value ?? "")")

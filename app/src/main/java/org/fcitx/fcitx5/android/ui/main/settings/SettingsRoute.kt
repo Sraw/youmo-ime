@@ -27,6 +27,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.behavior.PacksFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.HardwareKeyboardFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.ClipboardSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.KeysSettingsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipeMarkPlacesFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SoundSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodConfigFragment
@@ -152,6 +153,9 @@ sealed class SettingsRoute : Parcelable {
     data object ToolbarButtons : SettingsRoute()
 
     @Serializable
+    data object SwipeMarkPlaces : SettingsRoute()
+
+    @Serializable
     data object VoiceWriting : SettingsRoute()
 
     @Serializable
@@ -228,6 +232,9 @@ sealed class SettingsRoute : Parcelable {
             }
             fragment<ToolbarButtonsFragment, ToolbarButtons> {
                 label = ctx.getString(R.string.toolbar_buttons)
+            }
+            fragment<SwipeMarkPlacesFragment, SwipeMarkPlaces> {
+                label = ctx.getString(R.string.swipe_mark_places)
             }
             fragment<VoiceWritingFragment, VoiceWriting> {
                 label = ctx.getString(R.string.voice_writing)

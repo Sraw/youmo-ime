@@ -167,7 +167,8 @@ fn save_five(p: &mut SwipePage, edit: impl FnOnce(&mut PopupEditor)) {
     let default = five_default();
     let lp = LongPress { id: KeyId::of("t9/5"), start: &start, editor: &e, default: Some(&default) };
     let slots = p.slots();
-    p.save_key("t9/5", slots.resolve("t9/5", true), slots.resolve("t9/5", false), Some(lp));
+    let ways = vec![(Way::Up, slots.resolve("t9/5", true)), (Way::Down, slots.resolve("t9/5", false))];
+    p.save_key("t9/5", ways, Some(lp));
 }
 
 #[test]
@@ -212,9 +213,35 @@ fn a_slot_alone_changed_writes_no_list() {
     let start = five_start(&p);
     let e = editor(&start);
     let lp = LongPress { id: KeyId::of("t9/5"), start: &start, editor: &e, default: Some(&five_default()) };
-    assert!(p.save_key("t9/5", SwipeSlot::Empty, SwipeSlot::Empty, Some(lp)));
+    assert!(p.save_key("t9/5", vec![(Way::Up, SwipeSlot::Empty), (Way::Down, SwipeSlot::Empty)], Some(lp)));
     assert_eq!(None, p.stored().lists);
     assert_eq!(SwipeSlot::Empty, p.slots().resolve("t9/5", true));
+}
+
+#[test]
+fn a_saved_left_is_taken_back_and_a_function_key_keeps_no_side() {
+    let mut p = page(fresh());
+    let left = SwipeSlot::text("左".into(), false, None);
+    let mut ways = vec![(Way::Up, SwipeSlot::First), (Way::Down, p.slots().resolve("full/q", false))];
+    ways.push((Way::Left, left.clone()));
+    assert!(p.save_key("full/q", ways, None));
+    assert_eq!(left, p.slots().resolve_way("full/q", Way::Left));
+    assert!(p.undo());
+    assert_eq!(fresh(), *p.stored());
+    p.save_key("fn/comma", vec![(Way::Right, left)], None);
+    assert!(!p.slots().is_set_way("fn/comma", Way::Right), "a function key has no sides");
+}
+
+#[test]
+fn a_key_with_its_right_alone_set_is_reset() {
+    let right = SwipeSlot::text("右".into(), false, None);
+    let mut slots = SwipeSlots::default();
+    slots.set_way("full/q", Way::Right, right);
+    let mut p = page(Stored { swipes: slots.serialize(), ..fresh() });
+    assert!(p.can_reset_key("full/q", None));
+    assert!(p.reset_key("full/q", None));
+    assert!(!p.slots().is_set_way("full/q", Way::Right));
+    assert!(!p.can_reset_key("full/q", None));
 }
 
 #[test]
@@ -376,4 +403,29 @@ fn the_pets_card_sets_a_gesture_with_no_step_and_never_over_a_newer_one() {
     let mut p = page(Stored { pet: "@2\ntap\tx".into(), ..fresh() });
     assert!(!p.set_pet(Gesture::Tap, Some(KeyCommand::Copy)));
     assert_eq!("@2\ntap\tx", p.stored().pet);
+}
+
+#[test]
+fn a_save_past_what_a_backup_restores_is_refused_and_said() {
+    let mut p = page(fresh());
+    let long = SwipeSlot::Text { text: "长".repeat(crate::shortcut::MAX_TEXT), variables: false, label: None };
+    let ways = || Way::ALL.into_iter().map(|w| (w, long.clone())).collect::<Vec<_>>();
+    let keys: Vec<String> = ('a'..='z').map(|c| format!("full/{c}")).collect();
+    let mut saved = 0;
+    for key in &keys {
+        let before = p.stored().clone();
+        if !p.save_key(key, ways(), None) {
+            assert!(p.too_long(), "{key}");
+            assert_eq!(&before, p.stored());
+            break;
+        }
+        assert!(!p.too_long());
+        saved += 1;
+    }
+    assert!((1..keys.len()).contains(&saved), "{saved}");
+    assert!(p.stored().swipes.len() <= LONG_TEXT_MAX);
+    // the step before the refused one is still there to take back; the flag is the last action's
+    assert!(p.can_undo());
+    assert!(p.save_key("full/a", vec![(Way::Up, SwipeSlot::Empty)], None));
+    assert!(!p.too_long());
 }

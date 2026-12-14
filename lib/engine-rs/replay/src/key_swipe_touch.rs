@@ -13,7 +13,7 @@ use youmo_board::key_swipe_touch::{
 };
 use youmo_board::shortcut::{KeyShortcut, typed};
 use youmo_board::space_cursor::{Line, vertical};
-use youmo_board::swipe_slots::SwipeSlots;
+use youmo_board::swipe_slots::{SwipeSlots, Way};
 use youmo_engine::phrase::Now;
 
 use crate::golden::fields;
@@ -23,7 +23,7 @@ fn now(minute: i32) -> Now {
 }
 
 fn ways(bits: i32) -> Ways {
-    Ways { up: bits & 1 != 0, down: bits & 2 != 0 }
+    Ways { up: bits & 1 != 0, down: bits & 2 != 0, left: bits & 4 != 0, right: bits & 8 != 0 }
 }
 
 fn shortcut(s: &KeyShortcut) -> String {
@@ -83,8 +83,8 @@ impl Port for Board {
         self.tell("end".into());
     }
 
-    fn run_shortcut(&mut self, touch: &mut KeySwipeTouch, s: &KeyShortcut, up: bool) {
-        let slot = (0..6).any(|k| touch.slot(KeyRef(k), up).is_some_and(|slot| slot.shortcut() == *s));
+    fn run_shortcut(&mut self, touch: &mut KeySwipeTouch, s: &KeyShortcut, way: Way) {
+        let slot = (0..6).any(|k| touch.slot(KeyRef(k), way).is_some_and(|slot| slot.shortcut() == *s));
         assert!(slot, "a slot's of its touch");
         self.tell(format!("run {}", shortcut(s)));
     }
@@ -233,7 +233,16 @@ pub(crate) fn key_swipe_touch(lines: &[&str]) -> Vec<String> {
                     "long" => *popup = true,
                     "ways" => {
                         let ways = [Some(&*key.key), None].map(|k| key_swipe_touch::own_ways(&board, k, false));
-                        key.tell(ways.map(|w| format!("Ways(up={}, down={})", w.up, w.down)).join(" "));
+                        // left and right said only once on: the golden text from before them stays
+                        let said = |w: Ways| {
+                            let side = if w.sideways() {
+                                format!(", left={}, right={}", w.left, w.right)
+                            } else {
+                                String::new()
+                            };
+                            format!("Ways(up={}, down={}{side})", w.up, w.down)
+                        };
+                        key.tell(ways.map(said).join(" "));
                     }
                     "attach" => {
                         let mut g = KeyGesture::new(20.0);
@@ -270,6 +279,7 @@ pub(crate) fn key_swipe_touch(lines: &[&str]) -> Vec<String> {
                             total_y: n[3],
                             cancelled: n[5] == 1,
                             swiped_y: n[4] == 1,
+                            swiped_x: false,
                             count_cross_y: 0,
                             tap_gone: n[6] == 1,
                             last_finger: n[7] == 1,
@@ -279,7 +289,7 @@ pub(crate) fn key_swipe_touch(lines: &[&str]) -> Vec<String> {
                         match event.kind {
                             GestureType::Down => {}
                             GestureType::Move => {
-                                match touch.bubble(&board, key, event.total_y, event.tap_gone, *popup) {
+                                match touch.bubble(&board, key, (0, event.total_y), event.tap_gone, *popup) {
                                     Bubble::StaysGone => {}
                                     Bubble::Dismiss => board.dismiss(key.key_ref),
                                     Bubble::Shows(shows) => key.preview(&shows),

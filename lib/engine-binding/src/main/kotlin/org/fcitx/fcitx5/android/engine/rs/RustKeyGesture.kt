@@ -136,6 +136,9 @@ class RustKeyGesture(
 
     override var swipesOff: () -> Boolean = { false }
 
+    /** The threshold across, asked at each down where it follows a live setting (左滑, 右滑); NaN where it does not. */
+    var across: () -> Float = { Float.NaN }
+
     var holdBegan: ((RustBackspaceHold) -> Unit)? = null
 
     private var began: RustBackspaceHold? = null
@@ -249,6 +252,8 @@ class RustKeyGesture(
         else -> swipesOff()
     }
 
+    private fun swipeAcross(): Float = across()
+
     private fun uptime(): Long = platform.uptimeMs
 
     private fun wakeAt(atMs: Long) = platform.wakeAt(atMs)
@@ -283,6 +288,7 @@ class RustKeyGesture(
             countCrossY = countCrossY,
             tapGone = flags and (1 shl 5) != 0,
             lastFinger = flags and (1 shl 6) != 0,
+            swipedX = flags and (1 shl 7) != 0,
         ),
     ) ?: false
 

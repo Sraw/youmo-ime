@@ -13,13 +13,15 @@ use crate::scene::{KeyState, States};
 
 type R<T> = Result<T, (i32, String)>;
 
-pub const AT: [(&str, At); 7] = [
+pub const AT: [(&str, At); 9] = [
     ("top-right", At::TopRight),
     ("bottom-right", At::BottomRight),
     ("top-left", At::TopLeft),
     ("bottom-left", At::BottomLeft),
     ("top", At::Top),
     ("bottom", At::Bottom),
+    ("left", At::Left),
+    ("right", At::Right),
     ("none", At::None),
 ];
 const SHIFTS: [(&str, Shift); 3] = [("none", Shift::None), ("once", Shift::Once), ("lock", Shift::Lock)];
@@ -176,6 +178,10 @@ fn marks(mut m: Members) -> R<MarkSettings> {
     let up_on = m.bool("upOn", d.up_on)?;
     let down_on = m.bool("downOn", d.down_on)?;
     let first_up = m.bool("firstUp", d.first_up)?;
+    let left_at = m.choice("leftAt", &AT, d.left_at)?;
+    let right_at = m.choice("rightAt", &AT, d.right_at)?;
+    let left_on = m.bool("leftOn", d.left_on)?;
+    let right_on = m.bool("rightOn", d.right_on)?;
     let shortcuts = match m.obj("shortcuts")? {
         Some(mut s) => {
             let mut out = Vec::new();
@@ -193,7 +199,21 @@ fn marks(mut m: Members) -> R<MarkSettings> {
             user.push(x);
         }
     }
-    let r = MarkSettings { up_at, down_at, symbols, char_shortcuts, up_on, down_on, first_up, shortcuts, user };
+    let r = MarkSettings {
+        up_at,
+        down_at,
+        symbols,
+        char_shortcuts,
+        up_on,
+        down_on,
+        first_up,
+        shortcuts,
+        user,
+        left_at,
+        right_at,
+        left_on,
+        right_on,
+    };
     m.done()?;
     Ok(r)
 }

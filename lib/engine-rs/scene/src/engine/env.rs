@@ -324,6 +324,11 @@ pub struct MarkSettings {
     pub first_up: bool,
     pub shortcuts: OMap<String, MarkContent>,
     pub user: Vec<String>,
+    /// A character key's left and right swipes: off unless the user turned them on.
+    pub left_at: At,
+    pub right_at: At,
+    pub left_on: bool,
+    pub right_on: bool,
 }
 
 impl Default for MarkSettings {
@@ -338,21 +343,34 @@ impl Default for MarkSettings {
             first_up: true,
             shortcuts: Vec::new(),
             user: Vec::new(),
+            left_at: At::Left,
+            right_at: At::Right,
+            left_on: false,
+            right_on: false,
         }
     }
 }
 
-fn mark_key(name: &str, up: bool) -> String {
-    format!("{name}:{}", if up { "up" } else { "down" })
+fn way_of(up: bool) -> &'static str {
+    if up { "up" } else { "down" }
 }
 
 impl MarkSettings {
     pub fn is_user(&self, name: Option<&str>, up: bool) -> bool {
-        name.is_some_and(|n| self.user.contains(&mark_key(n, up)))
+        self.is_user_way(name, way_of(up))
     }
 
     pub fn of(&self, name: Option<&str>, up: bool) -> MarkContent {
-        name.and_then(|n| oget(&self.shortcuts, mark_key(n, up).as_str()).cloned()).unwrap_or(MarkContent::Empty)
+        self.of_way(name, way_of(up))
+    }
+
+    /// By the way's name in the marks' keys: up, down, left or right.
+    pub fn is_user_way(&self, name: Option<&str>, way: &str) -> bool {
+        name.is_some_and(|n| self.user.contains(&format!("{n}:{way}")))
+    }
+
+    pub fn of_way(&self, name: Option<&str>, way: &str) -> MarkContent {
+        name.and_then(|n| oget(&self.shortcuts, format!("{n}:{way}").as_str()).cloned()).unwrap_or(MarkContent::Empty)
     }
 }
 

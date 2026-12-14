@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeMigration
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.fcitx.fcitx5.android.scene.keys.DefaultList
 import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
 import org.fcitx.fcitx5.android.scene.keys.KeyId
@@ -46,6 +47,8 @@ class KeySettingsParityTest : KeyParity(SEED) {
         check("scroll-lists", { listOf(scrollText(), scrollChange()) }, ::scroll)
         check("renamed-keys", { listOf(listText(), slotText()) }, ::renamed)
         check("mark-text", { listOf(List(random.nextInt(1, 6)) { pick(SHOWN) }.joinToString(""), "${random.nextInt(8)}") }, ::markText)
+        // last: the shared random stream of the checks above stays as it was
+        check("swipe-slots-ways", { listOf(waysText(), waysChange()) }, ::ways)
     }
 
     private fun command() = if (random.nextInt(8) == 0) "unheard_of" else pick(KeyCommand.entries).key
@@ -110,7 +113,8 @@ class KeySettingsParityTest : KeyParity(SEED) {
 
     private fun migrationCase() = listOf(
         "${random.nextInt(SwipeLayers.entries.size + 1)}", "${random.nextBoolean()}", if (random.nextInt(3) == 0) "" else shortcutText(),
-        pick(KeyMarks.At.entries).name, pick(KeyMarks.At.entries).name, pick(listOf("Up", "Down", "Disabled", "")),
+        // the places before left and right: what the older settings migrated from had
+        pick(KeyMarks.At.entries.take(7)).name, pick(KeyMarks.At.entries.take(7)).name, pick(listOf("Up", "Down", "Disabled", "")),
     )
 
     private fun migration(f: List<String>): List<Any?> {
@@ -222,6 +226,38 @@ class KeySettingsParityTest : KeyParity(SEED) {
         val renames = mapOf("full/a" to "own/a", "t9/2" to "full/q", "full/q" to "own/q", "fn/space" to "fn/comma")
         return listOf(RenamedKeys.luan17(f[0], f[1]), RenamedKeys.stroke(f[0], f[1]), RenamedKeys.strokeZero(f[0], f[1])).flatMap { it.toList() } +
             RenamedKeys.keyLists(f[0], renames) + RenamedKeys.keySwipes(f[1], renames)
+    }
+
+    private fun waysText() = stored(listOf("@1\tfirst-up", "@1\tfirst-down", "")) {
+        val name = "${pick(KEYS)}.${pick(SwipeWay.entries).key}"
+        val value = pick(listOf("none", "first", command(), "text:${pick(TEXTS)}"))
+        when (random.nextInt(6)) {
+            0 -> "$name\t$value\n$name.look\ttext\n$name.label\t${pick(TEXTS)}"
+            1 -> "$name\t$value\n$name.label\t${pick(TEXTS)}"
+            else -> "$name\t$value"
+        }
+    }
+
+    private fun waysChange() = when (random.nextInt(6)) {
+        0 -> "reset ${keys()}"
+        1 -> "flip ${keys()}"
+        2 -> "flipall ${keys()}"
+        3 -> "all ${pick(SwipeWay.entries.map { it.key } + "four")} ${random.nextInt(SLOTS.size)} ${keys()}"
+        else -> "set ${pick(SwipeWay.entries).key} ${random.nextInt(SLOTS.size)} ${pick(KEYS)}"
+    }
+
+    private fun ways(f: List<String>): List<Any?> {
+        val s = SwipeSlots.parse(f[0])
+        val op = f[1].split(' ')
+        val changed = when (op[0]) {
+            "reset" -> s.without(op.drop(1))
+            "flip" -> s.flipped(op.drop(1))
+            "flipall" -> s.flippedAll(op.drop(1))
+            "all" -> s.withAll(op.drop(3), SwipeWay.ofKey(op[1]), SLOTS[op[2].toInt()])
+            else -> s.with(op[3], SwipeWay.ofKey(op[1])!!, SLOTS[op[2].toInt()])
+        }
+        val key = op.last()
+        return listOf(s.serialize(), changed.serialize(), changed == s, changed.isSet(key)) + SwipeWay.entries.map { said(changed.resolve(key, it)) }
     }
 
     private fun markText(f: List<String>): List<Any?> {

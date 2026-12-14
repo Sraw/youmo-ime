@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.input.shortcut
 import org.fcitx.fcitx5.android.engine.phrase.TextVariables
 import java.text.BreakIterator
 
-/** What one way of a key's swipe reaches: every key has an up and a down slot. */
+/** What one way of a key's swipe reaches: every key has an up and a down slot, a character key a left and a right one too. */
 sealed interface SwipeSlot {
 
     /** 长按首选: the key's long-press first (its corner); nothing where that is off. */
@@ -58,6 +58,26 @@ sealed interface SwipeSlot {
     }
 }
 
+/** A way a key is swiped; the board crate's `Way`, in its order (the doors pass [ordinal]). */
+enum class SwipeWay(val key: String) {
+    Up("up"),
+    Down("down"),
+    Left("left"),
+    Right("right");
+
+    /** Up and down's slots flip with the orientation; left and right have no preset to flip. */
+    val vertical: Boolean get() = this == Up || this == Down
+
+    companion object {
+        fun of(up: Boolean) = if (up) Up else Down
+
+        fun ofKey(key: String): SwipeWay? = entries.firstOrNull { it.key == key }
+
+        /** Of a stored name (`full/a.left`). */
+        fun ofName(name: String): SwipeWay? = ofKey(name.substringAfterLast('.', ""))
+    }
+}
+
 /** Which way a character key's preset reaches its long-press first; function keys' presets follow neither. */
 enum class SwipeOrientation(val key: String) {
     FirstUp("first-up"),
@@ -72,15 +92,19 @@ enum class SwipeOrientation(val key: String) {
 
 /** The slots before the user sets any; keys named as the layout's `shortcut=` names them (`full/a`, `t9/2`, `fn/<name>`). */
 object SwipeSlotPreset {
-    fun of(key: String, up: Boolean, orientation: SwipeOrientation): SwipeSlot {
-        if (SwipeSlots.isFunction(key)) return SwipeSlot.of(KeyShortcutPreset.of(SwipeSlots.wayName(key, up)))
-        val firstHere = up == (orientation == SwipeOrientation.FirstUp)
+    fun of(key: String, up: Boolean, orientation: SwipeOrientation): SwipeSlot = of(key, SwipeWay.of(up), orientation)
+
+    /** Left and right have none: a character key's types it, a function key has no such swipe. */
+    fun of(key: String, way: SwipeWay, orientation: SwipeOrientation): SwipeSlot {
+        if (!way.vertical) return SwipeSlot.Empty
+        if (SwipeSlots.isFunction(key)) return SwipeSlot.of(KeyShortcutPreset.of(SwipeSlots.wayName(key, way)))
+        val firstHere = (way == SwipeWay.Up) == (orientation == SwipeOrientation.FirstUp)
         return if (firstHere) SwipeSlot.First else SwipeSlot.of(KeyShortcutPreset.of(key))
     }
 }
 
 /**
- * The user's slots over [SwipeSlotPreset]'s. Stored as text: `@1<TAB>orientation`, then `key.up|down<TAB>value`
+ * The user's slots over [SwipeSlotPreset]'s. Stored as text: `@1<TAB>orientation`, then `key.up|down|left|right<TAB>value`
  * (`first`, `none`, `text:`…, `vtext:`…, or a command's key), a command drawn as text followed by
  * `key.up|down.look<TAB>text`, and a text or such a command with its own label by `key.up|down.label<TAB>`…. A slot at its preset is not stored; a line that does not parse is skipped, never a crash.
  */
@@ -91,12 +115,20 @@ class SwipeSlots private constructor(
     val copied: Set<String> = emptySet(),
 ) {
 
-    fun resolve(key: String, up: Boolean): SwipeSlot = table[wayName(key, up)] ?: SwipeSlotPreset.of(key, up, orientation)
+    fun resolve(key: String, up: Boolean): SwipeSlot = resolve(key, SwipeWay.of(up))
 
-    fun isSet(key: String, up: Boolean): Boolean = wayName(key, up) in table
+    /** A function key's left and right are none, whatever a backup says. */
+    fun resolve(key: String, way: SwipeWay): SwipeSlot {
+        if (!way.vertical && isFunction(key)) return SwipeSlot.Empty
+        return table[wayName(key, way)] ?: SwipeSlotPreset.of(key, way, orientation)
+    }
+
+    fun isSet(key: String, up: Boolean): Boolean = isSet(key, SwipeWay.of(up))
+
+    fun isSet(key: String, way: SwipeWay): Boolean = wayName(key, way) in table
 
     /** Outlined on the settings page. */
-    fun isSet(key: String): Boolean = wayName(key, true) in table || wayName(key, false) in table
+    fun isSet(key: String): Boolean = SwipeWay.entries.any { wayName(key, it) in table }
 
     /** Then its marks are drawn anew each minute (KeyState.minute). */
     val fillsIn: Boolean get() = table.values.any { it is SwipeSlot.Text && it.variables }
@@ -107,22 +139,27 @@ class SwipeSlots private constructor(
     val keys: Set<String> get() = table.keys.mapTo(LinkedHashSet()) { it.substringBeforeLast('.') }
 
     /** The preset is no setting of the user's, so not kept. */
-    fun with(key: String, up: Boolean, slot: SwipeSlot): SwipeSlots {
+    fun with(key: String, up: Boolean, slot: SwipeSlot): SwipeSlots = with(key, SwipeWay.of(up), slot)
+
+    fun with(key: String, way: SwipeWay, slot: SwipeSlot): SwipeSlots {
         val t = LinkedHashMap(table)
-        if (slot == SwipeSlotPreset.of(key, up, orientation)) t.remove(wayName(key, up)) else t[wayName(key, up)] = slot
+        if (slot == SwipeSlotPreset.of(key, way, orientation)) t.remove(wayName(key, way)) else t[wayName(key, way)] = slot
         return SwipeSlots(orientation, t, copied)
     }
 
     /** 恢复默认. */
     fun without(keys: Collection<String>): SwipeSlots {
-        val names = keys.flatMap { listOf(wayName(it, true), wayName(it, false)) }.toSet()
+        val names = keys.flatMap { k -> SwipeWay.entries.map { wayName(k, it) } }.toSet()
         return SwipeSlots(orientation, table.filterKeys { it !in names }, copied)
     }
 
-    /** [up] null both: 设为长按首选、设为空. */
-    fun withAll(keys: Collection<String>, up: Boolean?, slot: SwipeSlot): SwipeSlots =
+    /** [up] null all four, as the board crate's `set_all`: 设为长按首选、设为空. */
+    fun withAll(keys: Collection<String>, up: Boolean?, slot: SwipeSlot): SwipeSlots = withAll(keys, up?.let(SwipeWay::of), slot)
+
+    /** [way] null all four; a function key's left and right left alone (it has none). */
+    fun withAll(keys: Collection<String>, way: SwipeWay?, slot: SwipeSlot): SwipeSlots =
         keys.fold(this) { s, k ->
-            listOfNotNull(true.takeIf { up != false }, false.takeIf { up != true }).fold(s) { t, way -> t.with(k, way, slot) }
+            SwipeWay.entries.filter { (way == null || it == way) && (it.vertical || !isFunction(k)) }.fold(s) { t, w -> t.with(k, w, slot) }
         }
 
     fun flipped(keys: Collection<String>): SwipeSlots =
@@ -139,7 +176,13 @@ class SwipeSlots private constructor(
         val swapped = LinkedHashMap<String, SwipeSlot>()
         table.forEach { (name, slot) ->
             val key = name.substringBeforeLast('.')
-            if (!isFunction(key)) swapped[wayName(key, !name.endsWith(UP))] = slot
+            if (isFunction(key)) return@forEach
+            // left and right have no preset to flip with the orientation
+            swapped[when (SwipeWay.ofName(name)) {
+                SwipeWay.Up -> wayName(key, SwipeWay.Down)
+                SwipeWay.Down -> wayName(key, SwipeWay.Up)
+                else -> name
+            }] = slot
         }
         return now.entries.fold(SwipeSlots(orientation.flipped, swapped, copied)) { s, (k, ways) ->
             s.with(k, true, ways.second).with(k, false, ways.first)
@@ -203,6 +246,8 @@ class SwipeSlots private constructor(
 
         fun wayName(key: String, up: Boolean) = key + if (up) UP else DOWN
 
+        fun wayName(key: String, way: SwipeWay) = "$key.${way.key}"
+
         private fun valueOf(slot: SwipeSlot): String = when (slot) {
             SwipeSlot.First -> FIRST
             SwipeSlot.Empty -> NONE
@@ -250,16 +295,18 @@ class SwipeSlots private constructor(
                     name == HEADER -> SwipeOrientation.ofKey(value)?.let { orientation = it }
                     name == COPIED && value.isNotEmpty() -> copied += value
                     name.startsWith(VERSION) -> return Default
-                    '/' in name && (name.endsWith(UP) || name.endsWith(DOWN)) -> parseValue(value)?.let { table[name] = it }
+                    '/' in name && SwipeWay.ofName(name) != null -> parseValue(value)?.let { table[name] = it }
                     '/' in name && name.endsWith(LOOK) && value == AS_TEXT -> asText += name.removeSuffix(LOOK)
                     '/' in name && name.endsWith(LABEL) -> SwipeSlot.labelOf(KeyShortcuts.unescape(value))?.let { labels[name.removeSuffix(LABEL)] = it }
                 }
             }
             // before the preset is dropped: a preset's command drawn as text is a setting
             applyLooksAndLabels(table, asText, labels)
-            // a line at its preset (a backup edited by hand) is no setting
+            // a line at its preset (a backup edited by hand) is no setting, nor a function key's left or right: it has none
             val clean = table.filter { (name, slot) ->
-                slot != SwipeSlotPreset.of(name.substringBeforeLast('.'), name.endsWith(UP), orientation)
+                val key = name.substringBeforeLast('.')
+                val way = SwipeWay.ofName(name)!!
+                slot != SwipeSlotPreset.of(key, way, orientation) && (way.vertical || !isFunction(key))
             }
             return SwipeSlots(orientation, clean, copied)
         }

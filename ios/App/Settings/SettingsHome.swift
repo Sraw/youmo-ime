@@ -62,6 +62,8 @@ struct SettingItem: Identifiable {
     var look = Look.plain(names: [])
     /// Asked before this choice is taken: its value and what is said.
     var confirm: (value: String, title: String, text: String)?
+    /// A [Look.flags]' switches greyed while setting [key] is [value], [note] said under them.
+    var held: (flags: [String], key: String, value: String, note: String)?
 }
 
 struct SettingSection: Identifiable {
@@ -80,7 +82,7 @@ enum SettingTexts {
                         summary: "手指划多远才算笔画、不算点按这个键，按按下的那个键的高度算。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项",
                         look: .plain(names: [("High", "高（0.32 个键高）"), ("Medium", "中（0.48 个键高）"), ("Low", "低（0.8 个键高）")])),
             SettingItem(id: "stroke_plain_keys", title: "只从没有下滑命令的键起笔",
-                        summary: "开了以后，a、c、x、v、z、y 这类设了下滑命令的键上不画笔画，只用它的命令；从其他键起笔"),
+                        summary: "开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔"),
             SettingItem(id: "StrokeSingles", title: "首页至少几个单字", summary: "画笔画或打辅助码后，紧跟在第一个候选后面放几个单字",
                         look: .levels([(0, "关")] + (1...5).map { (Int64($0), "\($0)") })),
             SettingItem(id: "StrokeMode", title: "笔画筛选方式", summary: "画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔",
@@ -231,10 +233,13 @@ struct SettingsPage: View {
 
     private func flagRows(_ item: SettingItem, _ none: String, _ flags: [(key: String, name: String)]) -> some View {
         let on = flags.filter { rows[$0.key]?.value == .bool(on: true) }.map(\.name)
+        let held = item.held.flatMap { h in text(h.key) == h.value ? h : nil }
         return DisclosureGroup {
             ForEach(flags, id: \.key) { f in
                 Toggle(f.name, isOn: flag(f.key)).accessibilityIdentifier("setting-\(f.key)")
+                    .disabled(held?.flags.contains(f.key) == true)
             }
+            if let held { Text(held.note).font(.footnote).foregroundStyle(.secondary) }
         } label: {
             SettingLabel(title: item.title, summary: on.isEmpty ? none : on.joined(separator: "，"))
                 .accessibilityElement(children: .combine)

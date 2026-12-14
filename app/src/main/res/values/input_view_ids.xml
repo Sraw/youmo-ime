@@ -6,6 +6,11 @@
     <item name="aux_code_btn" type="id" />
     <item name="candidate_handwriting_btn" type="id" />
     <item name="keyboard_view" type="id" />
+    <!-- a drawn key's swipes as a screen reader's actions (KeyboardCanvasView) -->
+    <item name="key_swipe_up" type="id" />
+    <item name="key_swipe_down" type="id" />
+    <item name="key_swipe_left" type="id" />
+    <item name="key_swipe_right" type="id" />
     <item name="expanded_candidate_view" type="id" />
     <item name="input_window" type="id" />
     <item name="button_panel_lock" type="id"/>

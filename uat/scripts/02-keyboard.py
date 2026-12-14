@@ -4,7 +4,7 @@ import re
 import time
 
 import uat
-from uat import REPO, Blocked, case, check, choose, has, home, open_url, script
+from uat import REPO, Blocked, app_prefs, case, check, choose, has, home, mark_place, open_url, script, swipe_key, swipe_settings
 
 
 @case("KB-01")
@@ -391,7 +391,7 @@ def kb72(d):
     typed = d.field_text()
     d.clear()
     home(d, "按键")
-    choose(d, "下滑图标位置", "底部")
+    mark_place(d, "下滑", "底部")
     d.open_page("text")
     d.shot("kb", "下滑图标在底部：j、k")
     st.appearance_tab(d, "大小与样式")
@@ -413,7 +413,7 @@ def kb72(d):
     st.dialog_text(d, "下滑", "nihao", "你好")
     st.dialog_ok(d)
     home(d, "按键")
-    choose(d, "上滑图标位置", "左下")
+    mark_place(d, "上滑", "左下")
     d.open_page("text")
     tb.floating(d)
     d.clear()
@@ -2002,3 +2002,115 @@ def kb344(d):
     check(back, "收起候选后左边那一列没回来")
     return "⋯ 的面板和展开的候选上没有左边那一列，收起后回来"
 case("KB-347", platforms="ios", needs="manual:iOS Safari 地址栏当网址框；.webSearch 算网址由 FieldTests testAFieldIsAsItSays 断言")(lambda d: None)
+
+
+def sideways(d, prefs):
+    """[prefs] written (the app stopped first), the test page's keyboard up; (the keys, a key's width)"""
+    app_prefs(d, prefs)
+    d.open_page("text")
+    d.clear()
+    k = d.keys(refresh=True)
+    return k, k["w"][0] - k["q"][0]
+
+
+def swipe_across(d, xy, width, right=True):
+    d.swipe(xy, (xy[0] + round((1.3 if right else -1.3) * width), xy[1]), 200, after=0.8)
+
+
+RIGHT_TEXT = "@1\tfirst-up\nfull/i.right\ttext:右"
+
+
+@case("KB-373", mutates=True, visual=True, platforms="android,ios,harmony")
+def kb373(d):
+    swipe_settings(d, swipe_right=True, key_swipes=RIGHT_TEXT)
+    d.shot("kb", "右滑开着：i 的右边中间画「右」，小字照旧在右上")
+    swipe_key(d, "i", 1.3)
+    right = d.field_text()
+    check(right == "右", f"i 右滑后框里「{right}」")
+    d.clear()
+    swipe_key(d, "i", -1.3)
+    left = d.preedit().replace(" ", "")
+    check(left == "i", f"i 左滑（左关着）后拼音行「{left}」")
+    d.clear()
+    swipe_settings(d, swipe_right=False, key_swipes=RIGHT_TEXT)
+    d.shot("kb", "右滑关着：i 上不画「右」")
+    swipe_key(d, "i", 1.3)
+    off = (d.field_text(), d.preedit())
+    check(off == ("", ""), f"右关着时往右滑出 i：框里「{off[0]}」拼音行「{off[1]}」")
+    return f"右滑「{right}」，左滑拼音行「{left}」，右关着滑出什么也不打"
+
+
+@case("KB-374", mutates=True, visual=True)
+def kb374(d):
+    k, w = sideways(d, {"swipe_right": True, "key_drawing": "Glide", "key_swipes": RIGHT_TEXT})
+    d.shot("kb", "滑行输入开着：i 上不画「右」")
+    swipe_across(d, k["i"], w)
+    typed = (d.field_text(), d.preedit())
+    check("右" not in typed[0], f"滑行输入时 i 右滑打出了「{typed[0]}」")
+    d.clear()
+    d.hide_keyboard()
+    d.open_settings()
+    home(d, "按键")
+    said = d.summary("滑动方向") or ""
+    d.shot("app", "按键：滑动方向写上滑、下滑、右滑和不能左右滑")
+    check("右滑" in said and "滑行输入时不能左右滑" in said, f"滑动方向的摘要「{said}」")
+    d.tap_text("滑动方向", after=1.0)
+    d.shot("app", "滑动方向的对话框：左、右灰掉，右勾着")
+    s = d.screen()
+    boxes = {n.text: n for n in s.app() if n.text in ("上滑", "下滑", "左滑", "右滑")}
+    check(set(boxes) == {"上滑", "下滑", "左滑", "右滑"}, f"对话框里的方向 {sorted(boxes)}")
+    check(not boxes["右滑"].enabled and not boxes["左滑"].enabled and boxes["右滑"].checked,
+          f"右滑 enabled={boxes['右滑'].enabled} checked={boxes['右滑'].checked}，左滑 enabled={boxes['左滑'].enabled}")
+    d.back(0.8)
+    return f"右滑后「{typed[0]}」「{typed[1]}」；摘要「{said}」"
+
+
+@case("KB-375", mutates=True, platforms="android,ios,harmony")
+def kb375(d):
+    swipe_settings(d, swipe_up=False, swipe_down=False, swipe_right=True, key_swipes=RIGHT_TEXT)
+    d.type("nihao ")
+    d.type("women ")
+    was = d.field_text()
+    check(was == "你好我们", f"上屏后框里「{was}」")
+    # ⌫ first: the space slide leaves the cursor near the start, where ⌫'s swipe has little before it
+    swipe_key(d, "backspace", -4, ms=500)
+    swept = d.field_text()
+    check(len(swept) < len(was), f"⌫ 左滑后「{swept}」（之前「{was}」）")
+    d.clear()
+    # a character key's right swipe with up and down off: past a key's width it still types its text. Before any pinyin:
+    # a text's swipe right after the pinyin is deleted is the typing guard's
+    swipe_key(d, "i", 1.6)
+    right = d.field_text()
+    check(right == "右", f"上下关着时 i 右滑一个半键宽后框里「{right}」")
+    d.clear()
+    swipe_key(d, "q", 0, -1.3)
+    up = d.preedit().replace(" ", "")
+    check(up == "q", f"q 上滑（上关着）后拼音行「{up}」")
+    d.clear()
+    # last: the cursor it leaves mid-text is one a clear by ⌫ cannot empty the field from
+    d.type("nihao ")
+    d.type("women ")
+    # a short slide, as KB-70's 25 dp
+    swipe_key(d, "space", -0.65)
+    d.bksp()
+    moved = d.field_text()
+    check(len(moved) == 3 and moved != "你好我", f"空格左滑后点 ⌫：「{moved}」")
+    return f"「{was}」⌫ 左滑「{swept}」；i 右滑「{right}」；q 上滑打 q；空格左滑后 ⌫「{moved}」"
+
+
+@case("KB-376", mutates=True)
+def kb376(d):
+    k, w = sideways(d, {"swipe_right": True, "key_drawing": "StrokeFilter",
+                        "key_swipes": "@1\tfirst-up\nfull/i.right\tstroke_s"})
+    d.type("shi")
+    was = d.cands()
+    swipe_across(d, k["o"], w)
+    heng = d.cands()
+    p = d.preedit()
+    check("十" in heng[:6] and heng != was, f"o 横划前 {was[:5]}，后 {heng[:5]}")
+    d.bksp()
+    swipe_across(d, k["i"], w)
+    shu = d.cands()
+    check(shu != heng and "十" not in shu[:6], f"i 右滑（竖）后 {shu[:5]}，横的是 {heng[:5]}")
+    check("o" not in p and "i" not in d.preedit().replace("shi", ""), f"拼音行「{p}」「{d.preedit()}」打进了字母")
+    return f"{was[:3]} → 横 {heng[:3]}；i 右滑竖 {shu[:3]}"

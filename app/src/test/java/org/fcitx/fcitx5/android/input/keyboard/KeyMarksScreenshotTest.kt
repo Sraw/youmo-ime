@@ -40,8 +40,10 @@ class KeyMarksScreenshotTest {
     )
 
     // the pairs the settings allow: each place with the other mark in a corner it does not take
-    private val pairs = KeyMarkPosition.entries.map { (if (it == KeyMarkPosition.TopRight) KeyMarkPosition.BottomRight else KeyMarkPosition.TopRight) to it } +
-        KeyMarkPosition.entries.filter { it != KeyMarkPosition.TopRight }
+    private val places = KeyMarkPosition.entries
+
+    private val pairs = places.map { (if (it == KeyMarkPosition.TopRight) KeyMarkPosition.BottomRight else KeyMarkPosition.TopRight) to it } +
+        places.filter { it != KeyMarkPosition.TopRight }
             .map { it to (if (it == KeyMarkPosition.TopLeft) KeyMarkPosition.BottomRight else KeyMarkPosition.TopLeft) }
 
     private fun shoot(

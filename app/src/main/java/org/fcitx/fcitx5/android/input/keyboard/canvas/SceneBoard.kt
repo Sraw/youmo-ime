@@ -57,12 +57,14 @@ class SceneBoard(
         images: BoardImages,
         string: (String) -> String? = { null },
         key: (KeyNode) -> SceneKey?,
+        actions: (KeyNode) -> List<KeyboardCanvasView.Action> = { emptyList() },
         built: (Scene?) -> Unit = {},
     ): KeyboardCanvasView {
         val look = ThemeManager.shownLook(theme)
         return KeyboardCanvasView(context, images, object : KeyboardCanvasView.Host {
             override fun scene(width: Int, height: Int) = drawn(look, width, height)
             override fun key(node: KeyNode) = key(node)
+            override fun actions(node: KeyNode) = actions(node)
             override val board get() = layout?.id
             override fun built(scene: Scene?) = built(scene)
             override fun string(name: String) = string(name)

@@ -221,39 +221,14 @@ abstract class ManagedPreferenceUi<T : Preference>(
         @StringRes
         val entryLabels: List<Int>,
         enableUiOn: (() -> Boolean)? = null,
-        val apart: Apart<T>? = null,
         val confirm: Confirm<T>? = null,
     ) : ManagedPreferenceUi<ListPreference>(key, enableUiOn) {
-        override fun createUi(context: Context): ListPreference = object : ListPreference(context), TakenEntry {
+        override fun createUi(context: Context): ListPreference = object : ListPreference(context) {
             // a stored value the list does not offer shows as the default
             override fun getPersistedString(defaultReturnValue: String?): String? {
                 val stored = super.getPersistedString(defaultReturnValue)
                 if (stored == null) return null
-                if (findIndexOfValue(stored) < 0) return codec.encode(this@StringList.defaultValue)
-                val read = apart ?: return stored
-                return codec.decode(stored)?.let { codec.encode(read.read(it)) } ?: stored
-            }
-
-            override val takenIndex: Int
-                get() = apart?.taken?.invoke()?.let { findIndexOfValue(codec.encode(it)) } ?: -1
-
-            override val takenNote: Int get() = apart?.note ?: 0
-
-            // stored as reread, as the keyboard reads them stored. Held here: the preferences hold it weakly
-            private val otherChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
-                if (changed == key) return@OnSharedPreferenceChangeListener
-                val now = getPersistedString(null) ?: return@OnSharedPreferenceChangeListener
-                if (now != value) value = now
-            }
-
-            override fun onAttached() {
-                super.onAttached()
-                if (apart != null) sharedPreferences?.registerOnSharedPreferenceChangeListener(otherChanged)
-            }
-
-            override fun onDetached() {
-                sharedPreferences?.unregisterOnSharedPreferenceChangeListener(otherChanged)
-                super.onDetached()
+                return if (findIndexOfValue(stored) < 0) codec.encode(this@StringList.defaultValue) else stored
             }
 
             // setValue sees no change on picking the default, and persistString would see it stored
@@ -285,16 +260,7 @@ abstract class ManagedPreferenceUi<T : Preference>(
         }
     }
 
-    /** [read] maps a stored value while both share one place (an import) till [AppPrefs.dropRetired] stores it. */
-    class Apart<T>(val taken: () -> T?, @StringRes val note: Int, val read: (T) -> T = { it })
-
     class Confirm<T>(val value: T, @StringRes val title: Int, @StringRes val message: Int)
-
-    interface TakenEntry {
-        val takenIndex: Int
-        @get:StringRes
-        val takenNote: Int
-    }
 
     class EditTextInt(
         @StringRes

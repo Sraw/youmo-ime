@@ -43,6 +43,12 @@ impl SwipePageDoor {
 
 #[napi]
 impl SwipePageDoor {
+    /// 滑动图标位置's nine places and which way on has each ([crate::swipe_page::mark_places]).
+    #[napi(catch_unwind)]
+    pub fn mark_places(&self, on: Vec<bool>, positions: Vec<String>) -> Vec<crate::swipe_page::MarkPlace> {
+        crate::swipe_page::mark_places(&on, &positions)
+    }
+
     /// `layouts`: each board's scene file by its name, `fragments` what they include; `tabs`: the layouts given a tab of
     /// their own, in order.
     #[napi(constructor, catch_unwind)]
@@ -163,8 +169,15 @@ impl SwipePageDoor {
     }
 
     #[napi(catch_unwind)]
-    pub fn save_key(&mut self, slot_key: String, up: SwipeSlotData, down: SwipeSlotData) -> bool {
-        let changed = self.0.save_key(&slot_key, &up, &down);
+    pub fn save_key(
+        &mut self,
+        slot_key: String,
+        up: SwipeSlotData,
+        down: SwipeSlotData,
+        left: Option<SwipeSlotData>,
+        right: Option<SwipeSlotData>,
+    ) -> bool {
+        let changed = self.0.save_key(&slot_key, &up, &down, left.as_ref(), right.as_ref());
         self.did(changed)
     }
 
@@ -196,6 +209,11 @@ impl SwipePageDoor {
     #[napi(catch_unwind)]
     pub fn can_undo(&self) -> bool {
         self.0.can_undo()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn too_long(&self) -> bool {
+        self.0.too_long()
     }
 
     #[napi(catch_unwind)]

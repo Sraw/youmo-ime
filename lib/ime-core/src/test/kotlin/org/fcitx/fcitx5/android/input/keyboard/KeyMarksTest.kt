@@ -17,6 +17,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KeyMarksTest {
+    // left and right: a character key's side swipes, drawn by the Rust scene alone
+    private val upDown = At.entries - At.Left - At.Right
+
 
     private val bools = listOf(false, true)
 
@@ -127,7 +130,7 @@ class KeyMarksTest {
     // slot, the symbol in its own, never two in one place or the bottom edge's middle under the letter
     @Test
     fun everyCombinationOneMarkASlot() {
-        val cases = At.entries.flatMap { symbolAt -> At.entries.map { symbolAt to it } }
+        val cases = upDown.flatMap { symbolAt -> upDown.map { symbolAt to it } }
             .flatMap { (symbolAt, shortcutAt) -> bools.flatMap { landscape -> bools.map { Case(symbolAt, shortcutAt, landscape, it, null, null) } } }
             .flatMap { c -> listOf("，", null).flatMap { symbol -> listOf("全选", null).map { c.copy(symbol = symbol, shortcut = it) } } }
         cases.forEach(::check)
@@ -167,7 +170,7 @@ class KeyMarksTest {
             At.Bottom -> Slot.Bottom
             else -> at.corner
         }
-        for (upAt in At.entries) for (downAt in At.entries) {
+        for (upAt in upDown) for (downAt in upDown) {
             if (upAt == downAt && upAt != At.None) continue // the settings page keeps them apart
             val both = KeyMarks.placeFunction("清除", "恢复", true, true, upAt, downAt, false, false)
             val want = listOfNotNull(slot(upAt)?.let { it to "清除" }, slot(downAt)?.let { it to "恢复" })
@@ -203,6 +206,7 @@ class KeyMarksTest {
             if (s != Slot.Below) assertEquals(s, s.mirrored.mirrored)
         }
         assertTrue(Slot.Bottom.centred && Slot.Top.centred && !Slot.TopLeft.centred)
-        for (a in At.entries) if (a != At.None) assertNotEquals(a, a.yielded)
+        for (a in upDown) if (a != At.None) assertNotEquals(a, a.yielded)
+        assertEquals(At.Left, At.Left.yielded)
     }
 }

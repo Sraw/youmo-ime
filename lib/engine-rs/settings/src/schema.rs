@@ -37,6 +37,8 @@ pub enum Kind {
 pub enum TextRule {
     /// Any text up to [TEXT_MAX] bytes.
     Free,
+    /// Any text up to [LONG_TEXT_MAX] bytes; exported as [TextRule::Free], the platforms' readers knowing no other.
+    Long,
     /// Only what the check takes.
     Checked(Check),
 }
@@ -70,6 +72,9 @@ pub fn theme_version(s: &str) -> (&str, &str) {
 
 /// The longest [TextRule::Free] value a backup carries, in bytes.
 pub const TEXT_MAX: usize = 4096;
+
+/// [TextRule::Long]'s: every key's swipes, four ways each.
+pub const LONG_TEXT_MAX: usize = 16384;
 
 /// The version of a backup's settings.json: up by one when a setting's written form changes, with a step in [MIGRATIONS].
 pub const SETTINGS_V: u32 = 1;
@@ -173,6 +178,7 @@ impl Kind {
             }
             (Kind::Text(rule), Value::Text(s)) => match rule {
                 TextRule::Free => s.len() <= TEXT_MAX,
+                TextRule::Long => s.len() <= LONG_TEXT_MAX,
                 TextRule::Checked(check) => check.takes(s),
             },
             (Kind::Choice(names), Value::Text(s)) => names.contains(&s.as_str()),
@@ -338,7 +344,7 @@ fn setting(out: &mut String, def: &SettingDef) {
         }
         Kind::Text(rule) => {
             let rule = match rule {
-                TextRule::Free => "free",
+                TextRule::Free | TextRule::Long => "free",
                 TextRule::Checked(_) => "checked",
             };
             let _ = write!(out, ",\"type\":\"text\",\"text\":\"{rule}\"");

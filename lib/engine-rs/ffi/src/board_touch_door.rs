@@ -162,7 +162,7 @@ impl Port for Caller<'_> {
 
     fn own_ways(&mut self, x: f32, y: f32) -> Ways {
         let ways = self.at(AT_OWN_WAYS, x, y);
-        Ways { up: ways & 1 != 0, down: ways & 2 != 0 }
+        Ways { up: ways & 1 != 0, down: ways & 2 != 0, left: ways & 4 != 0, right: ways & 8 != 0 }
     }
 
     fn key_holds(&self) -> bool {

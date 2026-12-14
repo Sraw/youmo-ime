@@ -10,7 +10,7 @@ use crate::key_lists::KeyLists;
 use crate::key_resolver::{KeyResolver, KeyState, ResolvedKey};
 use crate::shortcut::KeyCommand;
 use crate::slot_marks;
-use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots};
+use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way as SlotWay};
 use youmo_engine::phrase::Now;
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::keys::KeyId;
@@ -58,7 +58,11 @@ pub fn now_of(clock: i64) -> Now {
 
 /// What `key`'s swipe does, nothing where that is a command not `done`.
 pub fn resolve(slots: &SwipeSlots, key: &str, up: bool, done: &[KeyCommand]) -> SwipeSlot {
-    match slots.resolve(key, up) {
+    resolve_way(slots, key, SlotWay::of_up(up), done)
+}
+
+pub fn resolve_way(slots: &SwipeSlots, key: &str, way: SlotWay, done: &[KeyCommand]) -> SwipeSlot {
+    match slots.resolve_way(key, way) {
         SwipeSlot::Command { command, .. } if !done.contains(&command) => SwipeSlot::Empty,
         slot => slot,
     }

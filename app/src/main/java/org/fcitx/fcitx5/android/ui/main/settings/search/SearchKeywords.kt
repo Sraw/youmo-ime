@@ -60,6 +60,7 @@ object SearchKeywords {
         listOf("pref:hardware_switch_shortcuts") to R.array.kw_hardware_shortcuts,
         listOf("page:Intros") to R.array.kw_version_intros,
         listOf("pref:voice_sensitivity", "pref:voice_sensitivity_test") to R.array.kw_voice_sensitivity,
+        listOf("pref:swipe_ways") to R.array.kw_swipe_ways,
         // renamed rows found by their former names, an array each
         listOf("pref:letter_case") to R.array.kw_old_letter_case,
         listOf("pref:space_long_press_behavior") to R.array.kw_old_space_long_press,
@@ -68,6 +69,7 @@ object SearchKeywords {
         listOf("pref:voice_pause_playback") to R.array.kw_old_voice_pause,
         listOf("pref:voice_engine") to R.array.kw_old_voice_engine,
         listOf("pref:learning_voice_ask") to R.array.kw_old_voice_ask,
+        listOf("pref:swipe_mark_places") to R.array.kw_old_swipe_places,
     )
 
     fun of(context: Context): Map<String, List<String>> = buildMap<String, List<String>> {
