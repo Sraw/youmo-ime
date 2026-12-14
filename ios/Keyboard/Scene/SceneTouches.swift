@@ -102,7 +102,7 @@ final class SceneTouches {
 
     /// The engine's report, now: something in the code area or not.
     func typed(_ composing: Bool) {
-        fingers?.rules.typed(composing: composing, at: ms(ProcessInfo.processInfo.systemUptime))
+        fingers?.rules.typed(composing: composing, at: KeyClock.now())
     }
 
     func resetTyping() {

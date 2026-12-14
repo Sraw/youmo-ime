@@ -85,7 +85,10 @@ class HarnessCase: XCTestCase {
             case "-testSwitchKey": s.set(v == "YES", forKey: Shared.testSwitchKey)
             case "-text": break
             case "-fieldKeyboard": h.proxy.keyboardType = v == "email" ? .emailAddress : .default
-            case "-fieldCaps": h.proxy.autocapitalizationType = v == "never" ? .none : .sentences
+            case "-fieldCaps":
+                h.proxy.autocapitalizationType = v == "never" ? .none : .sentences
+                // as the app's: the field's capitals no longer turn 句首自动大写 off
+                if v == "never" { s.set(false, forKey: Shared.englishAutoCapsKey) }
             case "-submitLabel":
                 h.proxy.returnKeyType = ["go": .go, "search": .search, "send": .send, "next": .next, "done": .done][v] ?? .default
             case "-testTheme":
