@@ -9,6 +9,9 @@
 # PASTEBOARD=1: a debug HAP declaring READ_PASTEBOARD, for one signed with a profile that allows it (an AGC debug profile
 # with its ACL); a release always declares it. Without it the keyboard reads the pasteboard at the paste button alone.
 # YOUMO_OHOS_FEATURES as for build-so.sh: a test build's, never a release's.
+# YOUMO_OHOS_PROFILE=agc-debug: sign with the signing file (YOUMO_OHOS_SIGNING, else ~/.ohos/config/youmo-signing.json) but
+# the AGC debug profile ~/.ohos/config/youmo-agc-debug.p7b, whose data group lets the app import packs and hand the
+# keyboard its settings (uat.py's settings cases); a debug HAP's, never a release's.
 # Needs the onnxruntime of handwriting and voice, built once by build-ort.sh (YOUMO_ORT_DIR as there).
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -33,6 +36,32 @@ fi
 deveco="${DEVECO:-/Applications/DevEco-Studio.app/Contents}"
 export DEVECO_SDK_HOME="$deveco/sdk"
 export PATH="$deveco/tools/node/bin:$deveco/tools/ohpm/bin:$PATH"
+case "${YOUMO_OHOS_PROFILE:-}" in
+  '') ;;
+  agc-debug)
+    [ "${BUILD_MODE:-debug}" != release ] || { echo "YOUMO_OHOS_PROFILE=agc-debug is a debug HAP's (unset it)" >&2; exit 1; }
+    base="${YOUMO_OHOS_SIGNING:-$HOME/.ohos/config/youmo-signing.json}"
+    agc="$HOME/.ohos/config/youmo-agc-debug.p7b"
+    [ -f "$base" ] && [ -f "$agc" ] || { echo "YOUMO_OHOS_PROFILE=agc-debug: no signing file or AGC debug profile" >&2; exit 1; }
+    # the derived file holds the passwords: never printed, gone when the build ends whichever way
+    derived="$(umask 077 && mktemp "${TMPDIR:-/tmp}/youmo-signing.XXXXXX")"
+    trap 'rm -f "$derived"' EXIT
+    trap 'exit 1' INT TERM HUP
+    # node's own errors would quote the JSON, which holds the passwords: a fixed message instead
+    node -e '
+      const fs = require("fs");
+      try {
+        const s = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+        s.material.profile = process.argv[2];
+        fs.writeFileSync(process.argv[3], JSON.stringify(s), { mode: 0o600 });
+      } catch (e) {
+        process.stderr.write("the signing file is not the expected JSON\n");
+        process.exit(1);
+      }' "$base" "$agc" "$derived" >/dev/null
+    export YOUMO_OHOS_SIGNING="$derived"
+    ;;
+  *) echo "YOUMO_OHOS_PROFILE: agc-debug or unset" >&2; exit 1 ;;
+esac
 # first, as it is quick and says so when there is no onnxruntime
 "$here/build-ink.sh"
 "$here/build-voice.sh"
