@@ -15,8 +15,11 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.core.FcitxKeyMapping
+import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardSearchUi
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
@@ -141,12 +144,20 @@ class ClipboardSearchUatTest {
 
     @Test
     @Uat("TB-352")
-    fun aFieldOfOneLineHasNoEnterKey() {
-        h.start()
+    fun aFieldOfOneLinesEnterKeyIsReturn() {
+        h.start(inputType = InputType.TYPE_CLASS_TEXT, imeOptions = EditorInfo.IME_ACTION_SEARCH)
+        val done = mutableListOf<Int>()
+        h.field.setOnEditorActionListener { _, action, _ -> done += action; true }
         h.copied("甲")
         h.clipboard("甲")
         h.tap(lock)
-        assertFalse("none in a field of one line", enterShown())
+        assertTrue("locked, in every field", enterShown())
+        h.tap(h.described(s(R.string.clipboard_new_line)))
+        // long-press Return's 换行 there: Return, which the engine gives back and the service runs as the field's search
+        assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("sendKey") && "sym=${FcitxKeyMapping.FcitxKey_Return}," in it })
+        h.emit(HostEvent.Key(FcitxKeyMapping.FcitxKey_Return, KeyStates.Virtual.states.toInt(), 0, false, 0))
+        assertEquals(listOf(EditorInfo.IME_ACTION_SEARCH), done)
+        assertFalse(h.field.text.contains("\n"))
     }
 
     @Test

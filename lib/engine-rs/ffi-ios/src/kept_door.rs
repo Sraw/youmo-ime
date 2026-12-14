@@ -289,10 +289,10 @@ pub fn clip_page_shows(favorites: bool, listening: bool, empty: bool) -> String 
     format!("{:?}", pages::shows(page(favorites), listening, empty))
 }
 
-/// Whether the panel's ⏎ shows: a paste stays (`locked`, or `returns` off) in a field that takes lines.
+/// Whether the panel's ⏎ shows: a paste stays (`locked`, or `returns` off), in any field.
 #[uniffi::export]
-pub fn clip_shows_enter(locked: bool, returns: bool, takes_lines: bool) -> bool {
-    pages::shows_enter(locked, returns, takes_lines)
+pub fn clip_shows_enter(locked: bool, returns: bool) -> bool {
+    pages::shows_enter(locked, returns)
 }
 
 /// Whether 快速输入's list opens: the list chosen, 快速输入 just `entered`, nothing typed.

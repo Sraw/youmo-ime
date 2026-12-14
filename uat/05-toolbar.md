@@ -497,17 +497,17 @@
 - **预期**：栏最右边是开着的锁，锁上后图标变成锁上的；锁着时点两条都粘贴（框里「散步公园」），面板一直开着；解锁后点「公园」粘贴（框里「散步公园公园」）并回到键盘。锁和栏上别的按钮一样随主题（主题换了 `lock`、`lock-open` 时画主题的图）；锁着时切词的 上屏 输入后留在切词面板（所选清空；切词这一步只在 JVM 上断言，设备冒烟只跑到解锁后粘贴）。
 - **JVM**：`ClipboardSearchUatTest.lockedSeveralPasteInARowUnlockedATapGoesBack`（图 `unlocked`、`locked`）、`ClipboardPagesTest.aLockedPanelStaysAfterAPasteUnlockedTheSettingSays`（ime-core）、`BarIconsThemeTest.theClipboardBarsLockAndMagnifierAreTheThemes`（主题写了 `lock` 就画主题的锁）、`ClipboardSplitUatTest.lockedTheSplitsCommitStaysOnItsPieces`；设备上冒烟。
 
-### TB-352 [P1] 剪贴板锁着时有 ⏎：连着贴的几条各占一行，不照框的回车
-<!-- dev/design/073-pending-decisions.md CB1 -->
+### TB-352 [P1] 剪贴板锁着时有 ⏎：连着贴的几条各占一行，点它和长按回车的「换行」一样
+<!-- dev/design/073-pending-decisions.md CB1；12-13 用户定：剪贴板 ⏎ 锁了一直有 -->
 - **前提**：B0，从「长文本」框复制「公园」，再复制「散步」。
-- **操作**：在「聊天」框（回车是发送）打开剪贴板面板，看栏（截图）；点锁，看栏（截图）；点「散步」，点栏上的 ⏎，点「公园」；点锁解开，看栏。再到「普通文本」框打开面板点锁，看栏。
-- **预期**：没锁时栏上没有 ⏎；锁上后放大镜左边出现 ⏎（读「换行」），放大镜、垃圾桶、锁和两个标签都不挪位置；框里是「散步」换行「公园」两行，没有发出去（聊天记录里没有）；解锁后 ⏎ 不见。「普通文本」框只有一行，锁着也没有 ⏎。"粘贴后回到键盘"关掉时（没有锁，贴完本来就留着）能写几行的框里也有 ⏎。
-- **JVM**：`ClipboardSearchUatTest.lockedTheEnterKeyPutsPastesOnLinesOfTheirOwn`（图 `enter`；框的回车是发送，⏎ 照样换行）、`ClipboardSearchUatTest.aFieldOfOneLineHasNoEnterKey`、`ClipboardUiTest.theEnterKeyMovesNoOtherButton`（出现时别的按钮不挪）、`RustPanelsTest.theEnterKeyAndTheQuickListAreRusts` 和 `clipboard_pages` 的 `the_enter_key_shows_while_a_paste_stays_in_a_field_of_lines`（Rust）；设备上冒烟。
-- **iOS**：`PanelsUITests.testClipboard` 末尾（锁上后有「换行」`clip-enter`，点了换行；解锁后没有；回车是「搜索」的框里锁着也没有）。iOS 只在回车是换行（`returnKeyType` 为 default）的框里放：聊天框的回车是发送，键盘送的换行符会被当成回车发出去。
-- **鸿蒙**：手工照做（`clip-enter` 在剪贴板面板自己那一排「收藏」和「搜索」之间，写着「换行」）：在回车是换行的框和回车是发送的聊天框里打开面板，没有「换行」；点「停留」后出现，点了换行（和长按回车的「换行」一样；回车是换行的框发回车键：ArkWeb 会丢掉插入的换行符）；再点「停留」后不见。回车是发送的聊天框、只有一行的框里锁着也没有。浏览器里的网页 textarea 和网页聊天框（`enterkeyhint=send`）也要各试一次。
-- **真机（手工，和 KB-370 一起跑）**：安卓发的是 Shift+回车。在微信、QQ、Telegram 的聊天框，以及 Chrome 里的 Colab（Shift+回车是「运行这一格」）锁上剪贴板，贴一条、点 ⏎、再贴一条：预期两条各占一行、没有发出去或运行。哪个 App 把 Shift+回车当发送或别的动作，记下来，和 KB-370（E1 长按回车换行）一起决定怎么退回。iOS 在微信、QQ 聊天框里锁上剪贴板：没有「换行」。
+- **操作**：在「聊天」框（回车是发送）打开剪贴板面板，看栏（截图）；点锁，看栏（截图）；点「散步」，点栏上的 ⏎，点「公园」；点锁解开，看栏。再到「搜索」框（只有一行，回车是搜索）打开面板点锁，看栏，点 ⏎。
+- **预期**：没锁时栏上没有 ⏎；锁上后放大镜左边出现 ⏎（读「换行」），放大镜、垃圾桶、锁和两个标签都不挪位置；聊天框里是「散步」换行「公园」两行，没有发出去（聊天记录里没有）；解锁后 ⏎ 不见。「搜索」框锁着也有 ⏎，点了和点回车一样执行搜索。"粘贴后回到键盘"关掉时（没有锁，贴完本来就留着）也有 ⏎。
+- **JVM**：`ClipboardSearchUatTest.lockedTheEnterKeyPutsPastesOnLinesOfTheirOwn`（图 `enter`；框的回车是发送，⏎ 照样换行）、`ClipboardSearchUatTest.aFieldOfOneLinesEnterKeyIsReturn`（搜索框锁着有 ⏎，点了是搜索）、`ClipboardUiTest.theEnterKeyMovesNoOtherButton`（出现时别的按钮不挪）、`RustPanelsTest.theEnterKeyAndTheQuickListAreRusts`。
+- **iOS**：`PanelsUITests.testClipboard` 末尾（锁上后有「换行」`clip-enter`，点了换行；解锁后没有；回车是「搜索」的框里锁着也有）。iOS 系统只有一种回车：点它送一个换行符，回车会发送或搜索的框里会发送或搜索（和长按回车的「换行」一样）。
+- **鸿蒙**：手工照做（`clip-enter` 在剪贴板面板自己那一排「收藏」和「搜索」之间，写着「换行」）：打开面板没有「换行」；点「停留」后出现，哪种框里都有；点了和长按回车的「换行」一样：回车是换行的框发回车键（ArkWeb 会丢掉插入的换行符），回车是「发送」的框插入换行、不发送，回车是搜索、完成这类的框和点回车一样；再点「停留」后不见。浏览器里的网页 textarea 和网页聊天框（`enterkeyhint=send`）也要各试一次。
+- **真机（手工，和 KB-370 一起跑）**：安卓发的是 Shift+回车。在微信、QQ、Telegram 的聊天框，以及 Chrome 里的 Colab（Shift+回车是「运行这一格」）锁上剪贴板，贴一条、点 ⏎、再贴一条：预期两条各占一行、没有发出去或运行。哪个 App 把 Shift+回车当发送或别的动作，记下来，和 KB-370（E1 长按回车换行）一起决定怎么退回。iOS 在微信、QQ 聊天框里锁上剪贴板：有「换行」，点了会发送（iOS 只有一种回车，和长按回车的「换行」一样）。
 - **2026-12-13 鸿蒙模拟器（Pura 90，dev/0.7.3 @ 2497432ec 的 UAT 调试 HAP；截图 dev/uat-out/20261213-hm-emu/，不入库）**：剪贴板面板点 **停留** 后，多行框（回车换行）的栏上出现「换行」（文字，不是 ⏎ 图标），点了框里多一个 `\n`，搜索、清空、停留基本没挪；邮箱框（单行）和 ArkUI 的发送框（多行、回车是发送）锁着都没有「换行」。鸿蒙只认回车是换行的框，所以发送框没有，和安卓这条（聊天框也有 ⏎）不一样。
-- **2026-12-13 鸿蒙模拟器（Pura 90，feat/073-hm-fix 的 UAT 调试 HAP，首页的「聊天：回车发送」框 `uat-chat`、「一行：回车发送」框 `uat-send-line` 和「UAT 清空」按钮只在 UAT 调试 HAP 里有；截图 dev/uat-out/20261213-hm-fix/，不入库）**：鸿蒙改成和安卓一样聊天框里也有「换行」：发送框里点 **停留** 后栏上有「换行」，点两下框里是 `\n\n`、没有发送；邮箱框锁着没有。鸿蒙分不出一行和几行的文字框，所以只有邮箱、网址、数字这类框里没有。
+- **2026-12-13 鸿蒙模拟器（Pura 90，feat/073-hm-fix 的 UAT 调试 HAP，首页的「聊天：回车发送」框 `uat-chat`、「一行：回车发送」框 `uat-send-line` 和「UAT 清空」按钮只在 UAT 调试 HAP 里有；截图 dev/uat-out/20261213-hm-fix/，不入库）**：锁着时哪种框里都有「换行」（12-13 用户定），没锁时没有：发送框里点 **停留** 后点两下「换行」框里是 `\n\n`、没有发送；「搜索：回车搜索」框 `uat-search` 里点了和点回车一样执行搜索（`uat search SEARCHED`）；邮箱框（回车是完成）里点了照回车收起，框里没有换行；多行框里点了是 `\n`。
 
 ### TB-355 [P1] 工具栏的 ← →：点一下光标移一个字，按住一直移，默认不在栏上
 <!-- dev/design/073-pending-decisions.md TB1 -->

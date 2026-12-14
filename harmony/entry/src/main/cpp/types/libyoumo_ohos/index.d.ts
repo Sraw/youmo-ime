@@ -2071,7 +2071,7 @@ export function plainClipSearch(): ClipSearch;
 export function clipActions(favorites: boolean, first: boolean): string[];
 /** 'List', 'Empty' or 'EnableListening'. */
 export function clipPageShows(favorites: boolean, listening: boolean, empty: boolean): string;
-export function clipShowsEnter(locked: boolean, returns: boolean, takesLines: boolean): boolean;
+export function clipShowsEnter(locked: boolean, returns: boolean): boolean;
 export function quickListOpens(list: boolean, entered: boolean, typedEmpty: boolean): boolean;
 export function quickListCloses(quick: boolean, typedEmpty: boolean): boolean;
 /** 'LongPressARecent', 'TurnOnHistory' or 'LimitIsZero'. */
@@ -2348,12 +2348,10 @@ export function doubleSpaceSecond(composing: boolean, before: number): string;
 /** The text of the setting double_space's choice, half-width without chineseMarks (英文标点); '' for off. */
 export function doubleSpaceText(choice: string, chineseMarks: boolean): string;
 
-/** Whether a field of IME Kit's inputPattern may hold lines: any of text (ArkUI's TextArea and TextInput both tell NONE). */
-export function fieldTakesLines(pattern: number): boolean;
-
-/** Long-press Return's 换行 in a field of pattern whose Return is a new line or not: 'key' Return's key, 'text' '\n'
- *  typed (a chat's 发送 never run), each after what is typed is committed; 'return' Return's own, in a field of one line. */
-export function newlineBy(pattern: number, returnIsNewline: boolean): string;
+/** Long-press Return's 换行 and the clipboard's ⏎ in a field of pattern whose Return is a new line, or sends: 'key'
+ *  Return's key, 'text' '\n' typed (a chat's 发送 never run), each after what is typed is committed; 'return' Return's
+ *  own (search, done, go, a field of code). */
+export function newlineBy(pattern: number, returnIsNewline: boolean, sends: boolean): string;
 
 /** The action a function key's long press runs (unicode, quickphrase, ime-picker…), as every keyboard's on Android;
  *  '' for a key of none. */

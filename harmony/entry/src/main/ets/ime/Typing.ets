@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, feedbackFlipped, feedbackOn, fieldTakesLines, newlineBy } from 'libyoumo_ohos.so';
+  doubleSpaceText, feedbackFlipped, feedbackOn, newlineBy } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -1946,9 +1946,10 @@ export class Typing {
     Typing.useMethod();
   }
 
-  /** Long-press Return's 换行 and the clipboard's ⏎, as Rust's newlineBy: a line break, never the field's action. */
+  /** Long-press Return's 换行 and the clipboard's ⏎, as Rust's newlineBy: a chat's line break, never its send. */
   static newline(): void {
-    const by = newlineBy(Typing.attribute?.inputPattern ?? -1, Typing.multiLine());
+    const by = newlineBy(Typing.attribute?.inputPattern ?? -1, Typing.multiLine(),
+      Typing.enterKeyType === inputMethodEngine.ENTER_KEY_TYPE_SEND);
     if (by === 'text') {
       // the first candidate in first: Typing.text's
       Typing.text('\n');
@@ -1959,11 +1960,6 @@ export class Typing {
       Typing.commitFirst();
     }
     Typing.key('enter');
-  }
-
-  /** A field that may hold lines (Rust's fieldTakesLines), its Return a new line or not: a chat's box too. */
-  static takesLines(): boolean {
-    return Typing.multiLine() || fieldTakesLines(Typing.attribute?.inputPattern ?? -1);
   }
 
   /** SpaceCursor's field: one whose Return is a new line. */

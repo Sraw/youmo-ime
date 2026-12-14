@@ -193,11 +193,9 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     }
 
     private fun showLock() {
-        // where long-press Return breaks the line, as ⏎ does it
-        val lines = service.newlineCommits()
-        val enter = RustClipboardPages.showsEnter(locked, clipboardReturnAfterPaste, lines)
+        val enter = RustClipboardPages.showsEnter(locked, clipboardReturnAfterPaste)
         // locked or not, so the lock moves nothing
-        ui.showLock(clipboardReturnAfterPaste, locked, enter, RustClipboardPages.showsEnter(true, clipboardReturnAfterPaste, lines))
+        ui.showLock(clipboardReturnAfterPaste, locked, enter, RustClipboardPages.showsEnter(true, clipboardReturnAfterPaste))
     }
 
     private val query = RustSearchQuery()
@@ -348,8 +346,10 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
                 locked = !locked
                 showLock()
             }
-            // a new line, not the field's action: in a chat that would send each paste alone
-            enterButton.setOnClickListener { service.newLineOverEngine() }
+            // long-press Return's 换行: a chat's line break, never its send; Return's own in a field of one line
+            enterButton.setOnClickListener {
+                commonKeyActionListener.listener.onKeyAction(KeyAction.NewlineAction, KeyActionListener.Source.Keyboard)
+            }
         }
     }
 
