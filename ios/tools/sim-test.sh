@@ -11,7 +11,7 @@
 #     unit: YoumoTests, YoumoKeyboardTests and YoumoHarnessTests (the keyboard in the test's own process, minutes);
 #     smoke: SMOKE's UI tests, the harness's fakes held to the real proxy and what only a real host shows; full (all, the
 #     default): every test; both on several simulators by sim-test-par.sh (SERIAL=1: on this one); test,…: TypingUITests' (its extensions' too) by
-#     name, the harness's as a class or Class/testName (TypingHarnessTests/testFilterBar, ToolbarExtrasHarnessTests/testCursorArrows;
+#     name, a unit or harness class as a class or Class/testName (TypingHarnessTests/testFilterBar, ToolbarExtrasHarnessTests/testCursorArrows;
 #     harness: all of them), units for the unit tests in the same boot. Under this script a harness test without the pack
 #     or an engine file fails rather than skips (YOUMO_HARNESS_STRICT).
 # SIM_NAME: the simulator, made if missing (default youmo-ios-test); another name for a run beside another worktree's.
@@ -204,7 +204,14 @@ run_tests() {
     done
     sleep 0.3
   done
-  wait "$tests"
+  local code=0
+  wait "$tests" || code=$?
+  # a name routed wrong runs nothing and passes: none run is a failure
+  local ran
+  ran=$(xcrun xcresulttool get test-results summary --path "$OUT_DIR/tests-$RUNS.xcresult" 2>/dev/null |
+    python3 -c 'import json, sys; print(json.load(sys.stdin).get("totalTestCount", 0))' 2>/dev/null || echo 0)
+  if [ "$ran" = 0 ]; then echo "no test ran for: $*" | tee -a "$LOG" >&2; return 1; fi
+  return $code
 }
 
 status=0
@@ -223,9 +230,13 @@ if [ "$TEST" != testNoFullAccess ]; then
       unit|testNoFullAccess) ;;
       units) only+=(-only-testing:YoumoTests -only-testing:YoumoKeyboardTests -only-testing:YoumoHarnessTests) ;;
       harness) only+=(-only-testing:YoumoHarnessTests) ;;
-      # the harness's by class, or one by Class/testName
-      *Harness*Tests|*Harness*Tests/*) only+=("-only-testing:YoumoHarnessTests/$t") ;;
-      *) only+=("-only-testing:$T/$t") ;;
+      # a unit or harness class, or one test of it by Class/testName (the class is its file's name); else TypingUITests'
+      *)
+        c=${t%%/*}
+        if [ -f "$IOS/Tests/$c.swift" ]; then only+=("-only-testing:YoumoTests/$t")
+        elif [ -f "$IOS/UnitTests/$c.swift" ]; then only+=("-only-testing:YoumoKeyboardTests/$t")
+        elif [ -f "$IOS/HarnessTests/$c.swift" ]; then only+=("-only-testing:YoumoHarnessTests/$t")
+        else only+=("-only-testing:$T/$t"); fi ;;
     esac
   done
   [ "$TEST" = all ] && only=(-only-testing:$T -skip-testing:$T/testNoFullAccess)
