@@ -270,7 +270,7 @@ class Elsewhere(Exception):
 # kinds that name where a case runs instead, in place()'s order; unmet, tally and counts_line read it
 ELSEWHERE = {"jvm": "JVM", "release": "发版时", "manual": "真机或手工", "voice": "语音", "voicefun": "增强语音",
              "novoice": "没有语音包", "harmony": "鸿蒙",
-             "ios": "iOS 的 XCUITest", "iosunit": "iOS 的 harness"}
+             "ios": "iOS 的 XCUITest", "iosunit": "iOS 的 harness", "harmonyunit": "鸿蒙的 harness"}
 # an ELSEWHERE kind that runs on this device after all; release,scripted only when UAT_BUILD=release
 # voice,either: the enhanced pack's run (--voice-fun) runs it too
 RUNS_HERE = {"harmony": lambda d, kinds: getattr(d, "platform", "android") == "harmony",
@@ -287,6 +287,8 @@ NO_SCRIPT = "block:没有脚本"
 NO_UAT_TEST = "jvm:没有 @Uat 测试"
 # what tally reports a case with iosunit among its kinds as when no Swift test carries its // @Uat
 NO_IOS_TEST = "iosunit:没有 @Uat 测试"
+# the same for harmonyunit and the harness's .ets tests
+NO_HARMONY_TEST = "harmonyunit:没有 @Uat 测试"
 # a **JVM** line saying there is no JVM test: 「暂无」「没有」「无」 as a word of its own (「无障碍…」 names tests)
 NO_JVM = re.compile(r"(暂无|没有|无)([（(。；;，,：:\s]|$)")
 
@@ -5057,7 +5059,7 @@ def jvm_record(found, results, expected=()):
                 seen.append(f"{short} 没有结果")
             else:
                 states.append(r[0])
-                seen.append(f"{short} {r[1]:.1f} s" + (f"：{r[2]}" if r[2] else ""))
+                seen.append(short + (f" {r[1]:.1f} s" if r[1] is not None else "") + (f"：{r[2]}" if r[2] else ""))
         state = next((s for s in WORSE if s in states), "通过")
         rec[cid] = (state, "；".join(seen))
     return dict(sorted(rec.items()))
@@ -5086,6 +5088,66 @@ def cmd_jvm(a):
     write_atomic(path, "\n".join(lines) + "\n")
     print(f"{len(rec)} cases: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f"; {os.path.relpath(path, REPO)}")
     return 0 if all(st == "通过" for st, _ in rec.values()) and not problems else 1
+
+
+# the .ets test sources `uat.py harmony-unit` and counts read // @Uat from
+HARMONY_UAT_ROOTS = [os.path.join(REPO, "harmony", "entry", "src", "ohosTest", "ets")]
+# a harness case starts it('<case>', …, harnessCase('<Class>/<case>', …) on its line or the next
+HARMONY_UAT_RE = re.compile(r"^[ \t]*// @Uat\(([^)]*)\)[ \t]*\n(?:[ \t]*//[^\n]*\n)*[ \t]*it\('\w+'[^\n]*\n?[^\n]*?"
+                            r"harnessCase\('(\w+)/(\w+)'", re.M)
+# harness.sh's results file: where it writes each case's outcome
+HARMONY_RESULTS = os.path.join(REPO, "harmony", "entry", "build", "harness-results.tsv")
+
+
+def harmony_uat_tests(roots):
+    """{case id: [(class, case)]} from // @Uat("…") above the harness's it(…) cases under [roots], as harnessCase
+    names them"""
+    found = {}
+    for root in roots:
+        for dirpath, _, files in os.walk(root):
+            for name in sorted(files):
+                if not name.endswith(".ets"):
+                    continue
+                text = open(os.path.join(dirpath, name), encoding="utf-8").read()
+                matched = HARMONY_UAT_RE.findall(text)
+                if len(matched) != text.count("// @Uat("):
+                    print(f"warning: {name}: {text.count('// @Uat(')} @Uat, {len(matched)} read", file=sys.stderr)
+                for ids, cls, method in matched:
+                    for cid in re.findall(r'"([^"]+)"', ids):
+                        found.setdefault(cid, []).append((cls, method))
+    return found
+
+
+def harmony_results(path):
+    """{(class, case): (state, None, message)} from harness.sh's results file (<Class>/<case>, 通过/失败/阻塞, why)"""
+    results = {}
+    for line in open(path, encoding="utf-8"):
+        parts = line.rstrip("\n").split("\t")
+        if len(parts) >= 2 and "/" in parts[0]:
+            cls, method = parts[0].split("/", 1)
+            results[(cls, method)] = (parts[1], None, parts[2] if len(parts) > 2 else "")
+    return results
+
+
+def cmd_harmony_unit(a):
+    """the cases the HarmonyOS harness asserts by // @Uat, from harness.sh's results, recorded as a run of their own"""
+    load_scripts()
+    expected = [c.id for c in CASES.values() if "harmonyunit" in kinds_of(c.needs)]
+    found = harmony_uat_tests(HARMONY_UAT_ROOTS)
+    rec = jvm_record({c: found[c] for c in expected if c in found}, harmony_results(a.results), expected)
+    ver = subprocess.run(["git", "-C", REPO, "describe", "--tags"], capture_output=True, text=True).stdout.strip() or "unknown"
+    name = f"{datetime.date.today().isoformat()}-harmonyunit-{ver}"
+    counts = {}
+    for st, _ in rec.values():
+        counts[st] = counts.get(st, 0) + 1
+    lines = [f"# {name}", "", f"- 跑法：`harmony/tools/harness.sh`，`uat/tools/uat.py harmony-unit`（{a.results}）；"
+             f"共 {len(rec)} 条：" + "，".join(f"{k} {v}" for k, v in counts.items()), "",
+             "| 编号 | 结果 | 测试 |", "|---|---|---|"]
+    lines += [f"| {cid} | {st} | {seen.replace('|', '/').replace(chr(10), ' ')} |" for cid, (st, seen) in rec.items()]
+    path = os.path.join(REPO, "uat", "runs", name + ".md")
+    write_atomic(path, "\n".join(lines) + "\n")
+    print(f"{len(rec)} cases: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f"; {os.path.relpath(path, REPO)}")
+    return 0 if all(st == "通过" for st, _ in rec.values()) else 1
 
 
 def cmd_ios_unit(a):
@@ -5191,12 +5253,13 @@ def neutral_candidates(cases, priority):
     return sorted((priority.get(c.id, "P?"), c.id) for c in cases if c.platforms == ("android",) and not not_neutral(c))
 
 
-def tally(cases, priority, jvm_line, everywhere=(), ios_found=None):
+def tally(cases, priority, jvm_line, everywhere=(), ios_found=None, harmony_found=None):
     """(counts, problems) for the README: cases {id: needs}, priority {id: "P0"…}, jvm_line {ids with a
     **JVM** line in their .md}. smoke = still on the device but asserted on the JVM too. A needs=jvm case
     without the .md line, a case missing from the .md, one in the .md with no script (NO_SCRIPT) or one
     whose **JVM** line no @Uat test backs (NO_UAT_TEST) is a problem: the two would tell different stories. So is one
-    with iosunit among its kinds that no Swift test's // @Uat in [ios_found] backs (NO_IOS_TEST), wherever it is placed"""
+    with iosunit among its kinds that no Swift test's // @Uat in [ios_found] backs (NO_IOS_TEST), wherever it is placed;
+    the same for harmonyunit and [harmony_found] (NO_HARMONY_TEST)"""
     n = {k: 0 for k in ("device", *ELSEWHERE, "smoke", "everywhere")}
     prios, problems = {}, []
     for cid, needs in sorted(cases.items()):
@@ -5214,6 +5277,8 @@ def tally(cases, priority, jvm_line, everywhere=(), ios_found=None):
             problems.append(f"{cid}: a **JVM** line but no test carries its @Uat (tag one, or a script)")
         if ios_found is not None and "iosunit" in kinds_of(needs) and cid not in ios_found:
             problems.append(f"{cid}: {NO_IOS_TEST} (tag one with // @Uat(\"{cid}\"))")
+        if harmony_found is not None and "harmonyunit" in kinds_of(needs) and cid not in harmony_found:
+            problems.append(f"{cid}: {NO_HARMONY_TEST} (tag one with // @Uat(\"{cid}\"))")
         if cid not in priority:
             problems.append(f"{cid}: has a script but no case in the .md")
         else:
@@ -5288,7 +5353,7 @@ def cmd_counts(a):
     priority, lines = md_index()
     everywhere = {c.id for c in CASES.values() if set(c.platforms) == set(PLATFORMS)}
     n, problems = tally({c.id: c.needs for c in CASES.values()}, priority, set(lines), everywhere,
-                        ios_uat_tests(IOS_UAT_ROOTS))
+                        ios_uat_tests(IOS_UAT_ROOTS), harmony_uat_tests(HARMONY_UAT_ROOTS))
     problems += jvm_name_problems(lines, test_functions(REPO))
     problems += platform_problems(CASES.values())
     line = counts_line(n)
@@ -5356,6 +5421,8 @@ def main():
     j.add_argument("--results", default="app/build/test-results/testDebugUnitTest,app/build/test-results/testDebugUnitTestAt29,"
                                          "lib/ime-core/build/test-results/test,"
                                          "lib/ime-eval/build/test-results/uatTest,lib/keyboard-scene/build/test-results/jvmTest")
+    hu = sub.add_parser("harmony-unit", help="the cases the HarmonyOS harness asserts by // @Uat, from harness.sh's results")
+    hu.add_argument("results", nargs="?", default=HARMONY_RESULTS)
     iu = sub.add_parser("ios-unit", help="the cases iOS's tests assert by // @Uat, from sim-test.sh's xcresult")
     iu.add_argument("xcresult", nargs="+")
     sub.add_parser("counts")
@@ -5391,6 +5458,8 @@ def main():
         flakes(a.runs)
     elif a.cmd == "jvm":
         sys.exit(cmd_jvm(a))
+    elif a.cmd == "harmony-unit":
+        sys.exit(cmd_harmony_unit(a))
     elif a.cmd == "ios-unit":
         sys.exit(cmd_ios_unit(a))
     elif a.cmd == "counts":

@@ -40,8 +40,7 @@ export struct OverApp {
 
   // English's word is in the field
   private code(): string {
-    return this.shown.status.length > 0 ? this.shown.status : this.shown.im === ENGLISH && !this.shown.quick ? this.shown.aux :
-      this.shown.aux + this.shown.code;
+    return codeLine(this.shown);
   }
 
   private told(): boolean {
@@ -206,4 +205,9 @@ export struct TitleRow {
     .width('100%')
     .height('100%')
   }
+}
+
+/** The code line over the bar as shown: the pack's status, English's aux, else the aux and the code with its cursor. */
+export function codeLine(shown: Shown): string {
+  return shown.status.length > 0 ? shown.status : shown.im === ENGLISH && !shown.quick ? shown.aux : shown.aux + shown.code;
 }

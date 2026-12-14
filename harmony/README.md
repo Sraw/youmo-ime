@@ -119,6 +119,17 @@ The ArkTS unit tests (`entry/src/test`, on this machine, no device): after `ohpm
 `$D/tools/hvigor/bin/hvigorw test -p module=entry@default -p product=default --no-daemon`; the counts are in
 `entry/.test/default/intermediates/test/coverage_data/test_result.txt` (`Tests run: …`).
 
+The keyboard's test harness (`entry/src/ohosTest/ets/harness`, on an emulator): hypium drives the keyboard's own code
+(`Typing`, `KeyboardActs`, `Touches`) with no page on screen, a `FakeField` for the field, the real Rust engine and text
+pack, and a virtual clock, so a case types, taps, slides and holds keys in milliseconds and reads the field's text.
+`harmony/tools/harness.sh [unit|<Class>/<case>]` builds both HAPs, runs every harness case strictly (one that does not
+reach its end fails; none run fails) and writes each one's outcome to `entry/build/harness-results.tsv`;
+`uat/tools/uat.py harmony-unit` records the uat cases they assert by `// @Uat` (their `needs=harmonyunit`). A tap lands
+on the key the scene drawn for the page has there (the harness builds that scene itself; `sceneIsThePages` holds it to
+the page's boxes). What IME Kit tells the keyboard after each edit, field switch and input method switch is measured,
+not guessed: `harmony/tools/measure-field.py` on an emulator with a debug UAT HAP, kept in `harness/ClientCases.ets`,
+which `FakeField` and the harness follow. Before merging a branch that changes `harmony/` or `ffi-ohos`; not in CI.
+
 ## Signing
 
 The emulator installs the unsigned HAP; a phone needs a signed one (error 9568320 otherwise). The signing material

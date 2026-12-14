@@ -1477,38 +1477,10 @@ def kb141(d):
     return "键盘一张、两个气泡，看图"
 
 
-@case("KB-146", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
-def kb146(d):
-    d.type("nihao women ")
-    d.slide("space", -1.5)
-    d.type("zhong ")
-    t = d.field_text()
-    check(t.replace("中", "", 1) == "你好我们" and not t.endswith("中") and " " not in t, f"左滑后打「中」，框里是「{t}」")
-    d.slide("space", 4)
-    # slanted: the injection draws one straight line
-    d.slide("space", -4, -6)
-    d.type("hao ")
-    left = d.field_text()
-    check(left == "好", f"全选后打「好」，框里是「{left}」")
-    return f"「{t}」，全选后「{left}」"
+case("KB-146", platforms="harmony", needs="harmonyunit:SwipesHarness 的 spaceSlideMovesTheCursorAndSelects")(lambda d: None)
 
 
-@case("KB-147", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
-def kb147(d):
-    d.type("nihao women ")
-    d.bksp()
-    one = d.field_text()
-    check(one == "你好我", f"点一下后「{one}」")
-    d.slide("backspace", -1)
-    some = d.field_text()
-    check(len(some) < 2 and one.startswith(some), f"左滑后「{some}」")
-    d.type("nihao")
-    d.slide("backspace", -1)
-    check(d.field_text() == some and not d.preedit(), f"打字时左滑后「{d.field_text()}」，拼音行「{d.preedit()}」")
-    d.type("nihao women ")
-    d.keep("backspace", 1200)
-    check(d.field_text() == "", f"按住后「{d.field_text()}」")
-    return f"「{one}」→「{some}」→ 空"
+case("KB-147", platforms="harmony", needs="harmonyunit:SwipesHarness 的 backspaceTapSlideAndHold")(lambda d: None)
 
 
 @case("KB-346", mutates="learn", platforms="harmony", needs="harmony:UAT 包的网页框")
@@ -1557,37 +1529,10 @@ def kb148(d):
     return f"「{d.field_text()}」，拼音行「{p}」，两指后「{q}」"
 
 
-@case("KB-150", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
-def kb150(d):
-    d.type("nihao women ")
-    d.slide("backspace", 0, -1.5)
-    check(d.field_text() == "", f"上滑后「{d.field_text()}」")
-    d.slide("backspace", 0, 1.5)
-    check(d.field_text() == "你好我们", f"下滑后「{d.field_text()}」")
-    d.bksp()
-    d.bksp()
-    two = d.field_text()
-    d.slide("backspace", 0, 1.5)
-    check(two == "你好" and d.field_text() == "你好我们", f"删两个「{two}」，下滑后「{d.field_text()}」")
-    d.type("zhong")
-    d.slide("backspace", 0, -1.5)
-    check(not d.preedit() and d.field_text() == "你好我们", f"打字时上滑后「{d.field_text()}」，拼音行「{d.preedit()}」")
-    d.slide("backspace", 0, 1.5)
-    p = d.preedit()
-    check(p.replace(" ", "") == "zhong" and d.field_text() == "你好我们", f"再下滑后拼音行「{p}」，框里「{d.field_text()}」")
-    return f"「{two}」→「{d.field_text()}」，拼音行「{p}」"
+case("KB-150", platforms="harmony", needs="harmonyunit:SwipesHarness 的 backspaceUpClearsDownRestores")(lambda d: None)
 
 
-@case("KB-151", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
-def kb151(d):
-    d.type("niao")
-    d.slide("space", -0.8)
-    p = d.preedit()
-    check("|" in p and p.replace("|", "").replace(" ", "") == "niao", f"左滑后拼音行「{p}」")
-    d.slide("space", -4)
-    d.slide("space", 4)
-    check(d.preedit().replace(" ", "") == "niao" and d.field_text() == "", f"滑到头再滑回来「{d.preedit()}」「{d.field_text()}」")
-    return f"拼音行「{p}」"
+case("KB-151", platforms="harmony", needs="harmonyunit:SwipesHarness 的 spaceSlideMovesInThePreedit")(lambda d: None)
 
 
 @case("KB-160", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")

@@ -4,7 +4,8 @@
 # HARNESS-DONE (hypium has no "skipped": a case returning early passes). No case run is a failure.
 # harness.sh [unit|<Class>/<case>]: all the harness's cases, or one, which must be among them.
 # HDC_SERIAL: the device (default hdc's only one); HARNESS_NO_BUILD=1 installs the HAPs as last built; the rest as for
-# build-hap.sh (TEXT_PACK, YOUMO_ORT_DIR).
+# build-hap.sh (TEXT_PACK, YOUMO_ORT_DIR). Each case's outcome goes to entry/build/harness-results.tsv, which
+# uat.py harmony-unit records against the cases' // @Uat.
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 deveco="${DEVECO:-/Applications/DevEco-Studio.app/Contents}"
@@ -51,9 +52,20 @@ ran="$(echo "$log" | sed -n 's/^HARNESS-RAN //p' | sort)"
 done_="$(echo "$log" | sed -n 's/^HARNESS-DONE //p' | sort)"
 count="$(echo "$expected" | wc -l | tr -d ' ')"
 fail=0
+# each case's outcome for uat.py harmony-unit: <Class>/<case>, 通过/失败/阻塞, why
+results="$here/../entry/build/harness-results.tsv"
+: > "$results"
 for c in $expected; do
-  echo "$ran" | grep -qx "$c" || { echo "harness: $c did not run" >&2; fail=1; continue; }
-  echo "$done_" | grep -qx "$c" || { echo "harness: $c ran but did not reach its end" >&2; fail=1; }
+  echo "$ran" | grep -qx "$c" || { echo "harness: $c did not run" >&2; fail=1; printf '%s\t阻塞\t没有跑\n' "$c" >> "$results"; continue; }
+  why="$(echo "$report" | grep -o "stream=[A-Za-z]* in ${c#*/},.*" | head -1 | sed 's/^stream=//' | tr '\t' ' ' || true)"
+  if ! echo "$done_" | grep -qx "$c"; then
+    echo "harness: $c ran but did not reach its end" >&2; fail=1
+    printf '%s\t失败\t%s\n' "$c" "${why:-没有跑到底}" >> "$results"
+  elif [ -n "$why" ]; then
+    fail=1; printf '%s\t失败\t%s\n' "$c" "$why" >> "$results"
+  else
+    printf '%s\t通过\t\n' "$c" >> "$results"
+  fi
 done
 echo "$report" | grep -q "Tests run: $count, Failure: 0, Error: 0, Pass: $count" ||
   { echo "harness: hypium did not pass all $count" >&2; fail=1; }

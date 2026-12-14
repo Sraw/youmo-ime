@@ -10,6 +10,7 @@ import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
 import { Clock, KeyClock } from '../../../main/ets/ime/Touches';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { codeLine } from '../../../main/ets/ime/OverApp';
 import { FakeField } from './FakeField';
 import { MemoryPrefs } from './MemoryPrefs';
 import { FIELD_START } from './ClientCases';
@@ -231,6 +232,40 @@ export class KeyboardHarness {
       this.clock.advance(REAL_STEP_MS);
       this.settle();
     }
+  }
+
+  /**
+   * A finger down on the key, moved [across] and [down] key widths (q to w) over 300 ms in 15 steps, as uat.py's
+   * slide draws it, then lifted; what the field tells back, told.
+   */
+  swipe(id: string, across: number, down: number = 0): void {
+    const b = this.key(id).hit.bounds;
+    const x = (b.left + b.right) / 2;
+    const y = (b.top + b.bottom) / 2;
+    const width = this.key('w').hit.bounds.left - this.key('q').hit.bounds.left;
+    const fingers = present(this.acts.fingers, 'fingers');
+    const f = ++this.finger;
+    this.acts.beforeDown(0);
+    fingers.down({ id: f, x: x, y: y }, Clock.now(), [f]);
+    const steps = 15;
+    for (let i = 1; i <= steps; i++) {
+      this.clock.advance(300 / steps);
+      fingers.moved([{ id: f, x: x + across * width * i / steps, y: y + down * width * i / steps }], [], Clock.now());
+      this.settle();
+    }
+    fingers.up({ id: f, x: x + across * width, y: y + down * width }, Clock.now());
+    this.settle();
+  }
+
+  /** The key held [ms] where it is, then lifted. */
+  hold(id: string, ms: number): void {
+    this.tap(id, ms);
+    this.settle();
+  }
+
+  /** The code line over the bar, as uat.py's preedit() reads it: its cursor a |, empty where nothing is typed. */
+  preedit(): string {
+    return codeLine(Typing.shown);
   }
 
   /** Each letter's key tapped, the field's answers told after each. */
