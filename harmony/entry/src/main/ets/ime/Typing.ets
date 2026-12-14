@@ -1,7 +1,7 @@
 // The keyboard's side of typing: keys to the Rust engine (libyoumo_ohos.so), its reply applied to the field. The
 // engine is made on this thread at the first key and used on it alone (the binding refuses other threads).
 import BuildProfile from 'BuildProfile';
-import { pasteboard, systemDateTime } from '@kit.BasicServicesKit';
+import { pasteboard } from '@kit.BasicServicesKit';
 import { inputMethod, InputMethodExtensionContext, inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -29,6 +29,7 @@ import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../common/
 import { KeptList, KeptRestored } from '../common/KeptBackups';
 import { Exported, ImportCounts, Imports } from '../common/WordFiles';
 import { EnglishRow, ImportBatch, ItemRow, WordPut, WordRow } from '../common/Words';
+import { Field, RealField } from './Field';
 import { KeyFeedback } from './KeyFeedback';
 import { PANEL_ROOM } from './PanelRoom';
 import { applied, beforeCommand, beforeGlide, beforeMove, dropTyped, fieldAmong, FieldRead, FieldSides, GestureDoors, mayChange, ReplyWrites,
@@ -39,7 +40,7 @@ import { InkSwitch, WrittenFor } from './InkRules';
 import { noEngineSaid, PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolStore } from './Symbols';
 import { swipeGuardHintDue } from './SwipeGuardHint';
-import { SystemTimers } from './Touches';
+import { Clock } from './Touches';
 import { TouchGuide } from './Speech';
 import { Offered, WordOffers } from './WordOffers';
 import { BAR_FOLD, SUMS } from './SumOffer';
@@ -258,7 +259,7 @@ const EXTEND: Map<string, inputMethodEngine.ExtendAction> = new Map([
 export class Typing {
   static readonly shown: Shown = new Shown();
   private static engine: Engine | undefined = undefined;
-  private static client: inputMethodEngine.InputClient | undefined = undefined;
+  private static client: Field | undefined = undefined;
   // selection changes told
   private static heard: number = 0;
   private static filesDir: string = '';
@@ -289,7 +290,7 @@ export class Typing {
   // what 撤销 does instead, after the clipboard's panel said something
   private static undoes: (() => void) | undefined = undefined;
   private static phrases: QuickPhrases | undefined = undefined;
-  private static readonly offers: WordOffers = new WordOffers(new SystemTimers(), {
+  private static readonly offers: WordOffers = new WordOffers(Clock.current, {
     // none while touches explore, as Android's
     before: () => Typing.client === undefined || Typing.composing() || TouchGuide.on() ? null : Typing.before(Typing.client, FIELD_READ),
     show: (words: Offered[]) => {
@@ -461,9 +462,9 @@ export class Typing {
   }
 
   private static makeInk(engine: Engine): Ink {
-    const ink = new Ink((notice: () => void) => new Handwriting(notice), new SystemTimers(), {
+    const ink = new Ink((notice: () => void) => new Handwriting(notice), Clock.current, {
       engine: () => Typing.passwordField ? undefined : Typing.engine,
-      now: () => systemDateTime.getUptime(systemDateTime.TimeType.ACTIVE),
+      now: () => Clock.now(),
       pauseMs: () => Number(PAUSES[Typing.settings.pause][2]),
       deliver: () => Typing.deliverInk(),
       unloadable: () => {
@@ -510,7 +511,7 @@ export class Typing {
   }
 
   static closeInk(): void {
-    clearTimeout(Typing.inkRest);
+    Clock.stop(Typing.inkRest);
     Typing.inkDrawn = () => {};
     Typing.ink?.close();
     Typing.ink = undefined;
@@ -528,11 +529,11 @@ export class Typing {
   private static setHandwriting(on: boolean): void {
     Typing.settings.handwriting = on;
     Typing.inkSwitch.turn(on);
-    clearTimeout(Typing.inkRest);
+    Clock.stop(Typing.inkRest);
     if (!on) {
       // the character being written is done as it is
       Typing.ink?.wipe();
-      Typing.inkRest = setTimeout(() => Typing.restInk(), INK_REST_MS);
+      Typing.inkRest = Clock.later(() => Typing.restInk(), INK_REST_MS);
     } else if (Typing.client !== undefined && Typing.writtenInto()) {
       // an address opened none
       Typing.opened();
@@ -604,6 +605,11 @@ export class Typing {
   private static controller: inputMethodEngine.KeyboardController | undefined = undefined;
 
   static attach(client: inputMethodEngine.InputClient, controller?: inputMethodEngine.KeyboardController): void {
+    Typing.attachField(new RealField(client), controller);
+  }
+
+  /** As attach, the field already one (a test's stands in for the system's). */
+  static attachField(client: Field, controller?: inputMethodEngine.KeyboardController): void {
     Typing.client = client;
     Typing.shown.clipboard = false;
     Typing.controller = controller;
@@ -799,7 +805,7 @@ export class Typing {
     Typing.shown.undoable = undo !== 0;
     Typing.shown.act = '撤销';
     Typing.shown.said = said;
-    Typing.saying = setTimeout(() => Typing.hush(), TouchGuide.stays(ms));
+    Typing.saying = Clock.later(() => Typing.hush(), TouchGuide.stays(ms));
     TouchGuide.announce(said);
   }
 
@@ -819,13 +825,13 @@ export class Typing {
   }
 
   private static hush(): void {
-    clearTimeout(Typing.saying);
+    Clock.stop(Typing.saying);
     Typing.undoes = undefined;
     Typing.shown.said = '';
   }
 
   private static forgetRemembered(): void {
-    clearTimeout(Typing.undo);
+    Clock.stop(Typing.undo);
     Typing.shown.remembered = undefined;
   }
 
@@ -958,7 +964,7 @@ export class Typing {
 
   // a field can come before the data directory is found: the process just started, or the app's settings not there to
   // read (SettingsStore.read finds it only then). Before the first unlock it is not found here; the next field asks again
-  private static startAddressesOnceFound(client: inputMethodEngine.InputClient): void {
+  private static startAddressesOnceFound(client: Field): void {
     Typing.store?.migrate().then(() => {
       if (Typing.client === client && Typing.addresses === undefined && Typing.store?.dataReady === true) {
         Typing.startAddresses();
@@ -996,7 +1002,7 @@ export class Typing {
   }
 
   // undefined where the field gave nothing (a page's timeout), not an empty field
-  private static around(client: inputMethodEngine.InputClient, collapsed: boolean): AddressRead | undefined {
+  private static around(client: Field, collapsed: boolean): AddressRead | undefined {
     if (!collapsed) {
       return undefined;
     }
@@ -1135,7 +1141,7 @@ export class Typing {
       open: (pack: OpenPack) => Typing.open(pack),
       idle: () => Typing.idle(),
       later: (f: () => void, ms: number) => {
-        setTimeout(f, ms);
+        Clock.later(f, ms);
       },
       close: () => Typing.dropEngine(),
       learningFree: () => learningFree(Typing.learning),
@@ -1205,7 +1211,7 @@ export class Typing {
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'engine: %{public}s', messageOf(e));
     }
-    setTimeout(() => Typing.tellRestore(), RESTORE_READ_MS);
+    Clock.later(() => Typing.tellRestore(), RESTORE_READ_MS);
     Typing.tellWriting();
     return true;
   }
@@ -1218,7 +1224,7 @@ export class Typing {
     }
     // any other key between two spaces makes them no pair
     const spaceBefore = Typing.lastSpace;
-    Typing.lastSpace = name === 'space' ? Date.now() : -1;
+    Typing.lastSpace = name === 'space' ? Clock.now() : -1;
     if (name === 'space' && Typing.secondSpace(spaceBefore)) {
       Typing.lastSpace = -1;
       return;
@@ -1329,7 +1335,7 @@ export class Typing {
     const client = Typing.client;
     const address = Typing.shown.field !== 'text';
     if (text === '' || client === undefined ||
-      !doubleSpaceTwice(first < 0 ? -1 : Date.now() - first, Typing.english(), address)) {
+      !doubleSpaceTwice(first < 0 ? -1 : Clock.now() - first, Typing.english(), address)) {
       return false;
     }
     const before = Typing.before(client, 1);
@@ -1446,17 +1452,17 @@ export class Typing {
       Typing.forgetRemembered();
       Typing.shown.remembered = word;
       Typing.shown.rememberedSaid = rememberedText(Typing.methods.current(), word.text, word.code);
-      Typing.undo = setTimeout(() => Typing.forgetRemembered(), TouchGuide.stays(UNDO_MS));
+      Typing.undo = Clock.later(() => Typing.forgetRemembered(), TouchGuide.stays(UNDO_MS));
       TouchGuide.announce(Typing.shown.rememberedSaid);
     }
     return true;
   }
 
-  private static read(client: inputMethodEngine.InputClient): FieldRead {
+  private static read(client: Field): FieldRead {
     return { before: Typing.before(client, FIELD_READ), cursor: Typing.cursor(client) };
   }
 
-  private static cursor(client: inputMethodEngine.InputClient): number | null {
+  private static cursor(client: Field): number | null {
     let at: number | null = null;
     Typing.edit(() => {
       at = Typing.editing.placeWithoutCode(client.getTextIndexAtCursorSync());
@@ -1502,10 +1508,10 @@ export class Typing {
     Typing.shown.singlesOnly = reply !== undefined && reply.singlesOnly;
     const lead = reply?.lead ?? -1;
     const leadIn = reply?.leadIn ?? 0;
-    clearTimeout(Typing.leading);
+    Clock.stop(Typing.leading);
     Typing.shown.lead = leadIn > 0 ? -1 : lead;
     if (leadIn > 0) {
-      Typing.leading = setTimeout(() => Typing.shown.lead = lead, leadIn);
+      Typing.leading = Clock.later(() => Typing.shown.lead = lead, leadIn);
     }
     Typing.shown.syllables = reply === undefined ? [] : reply.syllables;
     Typing.shown.syllablesId = reply === undefined ? 0 : reply.syllablesId;
@@ -1557,7 +1563,7 @@ export class Typing {
   }
 
   // finishing alone would leave the code in the field as text
-  private static endPreview(client: inputMethodEngine.InputClient): void {
+  private static endPreview(client: Field): void {
     try {
       client.setPreviewTextSync('', { start: -1, end: -1 });
       client.finishTextPreviewSync();
@@ -1599,7 +1605,7 @@ export class Typing {
 
   // the time since boot: the wall clock set by the network between two presses would end their run
   private static nowMs(): number {
-    return systemDateTime.getUptime(systemDateTime.TimeType.STARTUP);
+    return Clock.now();
   }
 
   /** Those the picker offers, the enabled ones by Android's names. */
@@ -1787,7 +1793,7 @@ export class Typing {
   }
 
   // the selection's news of the preview, decided by Rust's PreviewWatch: the field read for whether it is empty
-  private static voiceMoved(client: inputMethodEngine.InputClient, begin: number, end: number, talk: VoiceHooks): void {
+  private static voiceMoved(client: Field, begin: number, end: number, talk: VoiceHooks): void {
     let empty = false;
     Typing.edit(() => {
       empty = client.getForwardSync(1).length === 0 && client.getBackwardSync(1).length === 0;
@@ -1828,14 +1834,14 @@ export class Typing {
   }
 
   // the cursor the keyboard's own write left, whose selection change comes back later
-  private static voiceWrote(client: inputMethodEngine.InputClient): void {
+  private static voiceWrote(client: Field): void {
     Typing.edit(() => {
       const cursor = client.getTextIndexAtCursorSync();
       Typing.voiceWatch?.wrote(Typing.voicePreviewAt, Typing.voicePreviewed ? Typing.voicePreviewText.length : 0, cursor);
     });
   }
 
-  private static voicePreview(client: inputMethodEngine.InputClient, text: string): void {
+  private static voicePreview(client: Field, text: string): void {
     if (text.length === 0) {
       if (Typing.voicePreviewed) {
         Typing.voicePreviewed = false;
@@ -2021,12 +2027,12 @@ export class Typing {
   private static checkLater(): void {
     const wait = Typing.editing.swipeUnchecked();
     if (wait >= 0) {
-      setTimeout(() => Typing.checkSwipe(), wait);
+      Clock.later(() => Typing.checkSwipe(), wait);
     }
   }
 
   // asked only where the field has not told what the swipe selected; as much as was read when it began, to compare
-  private static swipeRead(client: inputMethodEngine.InputClient, units: number): FieldRead {
+  private static swipeRead(client: Field, units: number): FieldRead {
     return Typing.editing.swipeTold() ? { before: null, cursor: null } :
       { before: Typing.sides(client, units, 1).before, cursor: Typing.cursor(client) };
   }
@@ -2059,10 +2065,10 @@ export class Typing {
 
   // what was typed just before may not be in the field yet; at a step, read again only where the cursor moved or a
   // while went by: a slow app is made slower by each read, and a selection read is selected again
-  private static beginWaiting(client: inputMethodEngine.InputClient, step: boolean = false): void {
+  private static beginWaiting(client: Field, step: boolean = false): void {
     if (Typing.editing.swipeWaits()) {
       const at = Typing.cursor(client);
-      const now = Date.now();
+      const now = Clock.now();
       if (step && at === Typing.waited.at && now - Typing.waited.time < WAIT_READ_MS) {
         return;
       }
@@ -2218,7 +2224,7 @@ export class Typing {
   }
 
   // read off the field, however its digits got there; not in a password field
-  private static offerSum(client: inputMethodEngine.InputClient, at: number): void {
+  private static offerSum(client: Field, at: number): void {
     if (Typing.passwordField) {
       return;
     }
@@ -2251,9 +2257,9 @@ export class Typing {
 
   // a field may take a paste from the system's PasteButton only, and says nothing: asked, as a slow app or a page that
   // tells no change looks the same
-  private static askPasted(client: inputMethodEngine.InputClient): void {
+  private static askPasted(client: Field): void {
     const heard = Typing.heard;
-    setTimeout(() => {
+    Clock.later(() => {
       if (Typing.client === client && Typing.heard === heard && Typing.clipHas()) {
         Typing.tell('没贴上？用剪贴板面板里的「粘贴」按钮', () => Typing.openClipboard(), '打开');
       }
@@ -2279,7 +2285,7 @@ export class Typing {
     }
   }
 
-  private static gestures(client: inputMethodEngine.InputClient): GestureDoors {
+  private static gestures(client: Field): GestureDoors {
     return {
       english: () => Typing.wordInField(),
       composing: () => Typing.composing(),
@@ -2341,7 +2347,7 @@ export class Typing {
 
   // IME Kit gives no selected text: the cursor put at the selection's end has it before it, then it is selected again
   // nothing is selected anew where the cursor is at neither end: the user moved it, not told yet
-  private static selectedText(client: inputMethodEngine.InputClient, cursor: number | null): string {
+  private static selectedText(client: Field, cursor: number | null): string {
     const at = Typing.passwordField ? null : Typing.editing.selected();
     let text = '';
     if (at !== null && cursor !== null && at.includes(cursor)) {
@@ -2358,7 +2364,7 @@ export class Typing {
     return text;
   }
 
-  private static sides(client: inputMethodEngine.InputClient, before: number, after: number): FieldSides {
+  private static sides(client: Field, before: number, after: number): FieldSides {
     const sides: FieldSides = { before: null, after: null };
     if (!Typing.passwordField) {
       Typing.edit(() => {
@@ -2570,7 +2576,7 @@ export class Typing {
   }
 
   // [paired]: false for a paste, which goes in as it is
-  private static typeText(client: inputMethodEngine.InputClient, text: string, paired: boolean = true): Wrote {
+  private static typeText(client: Field, text: string, paired: boolean = true): Wrote {
     const pairs = paired && Typing.pairing();
     const field = Typing.asked(client, Typing.editing.answerAsks(text, 0, '', '', pairs));
     return Typing.write(client, () => Typing.editing.answer(text, 0, '', '', text, pairs, field.before, field.cursor, field.after));
@@ -2581,7 +2587,7 @@ export class Typing {
     return Typing.settings.autoPairs && !Typing.passwordField && Typing.attribute?.inputPattern !== inputMethodEngine.PATTERN_PHONE;
   }
 
-  private static after(client: inputMethodEngine.InputClient): string | null {
+  private static after(client: Field): string | null {
     let text: string | null = null;
     Typing.edit(() => {
       text = client.getBackwardSync(2);
@@ -2589,7 +2595,7 @@ export class Typing {
     return text;
   }
 
-  private static asked(client: inputMethodEngine.InputClient, asks: Asks, read?: FieldRead): FieldAround {
+  private static asked(client: Field, asks: Asks, read?: FieldRead): FieldAround {
     const field = asks.before ? read ?? Typing.read(client) : undefined;
     return { before: field?.before ?? null, cursor: field?.cursor ?? null, after: asks.after ? Typing.after(client) : null };
   }
@@ -2605,9 +2611,9 @@ export class Typing {
   }
 
   private static askAgain(): void {
-    clearTimeout(Typing.asking);
+    Clock.stop(Typing.asking);
     if (Typing.client !== undefined && Typing.editing.owes()) {
-      Typing.asking = setTimeout(() => Typing.stepIn(false), OWED_MS);
+      Typing.asking = Clock.later(() => Typing.stepIn(false), OWED_MS);
     }
   }
 
@@ -2768,7 +2774,7 @@ export class Typing {
 
   // IME Kit's "forward" is before the cursor (deleteBackward deletes what follows it); asked for generously, whatever
   // unit getForwardSync counts in, so a sequence the deletion ends in is seen whole. A password is not read
-  private static before(client: inputMethodEngine.InputClient, codePoints: number): string | null {
+  private static before(client: Field, codePoints: number): string | null {
     if (Typing.passwordField) {
       return null;
     }
@@ -2794,7 +2800,7 @@ export class Typing {
   }
 
   // the writes [made] gives, made in order, until one breaks off
-  private static write(client: inputMethodEngine.InputClient, made: () => FieldEdit[]): Wrote {
+  private static write(client: Field, made: () => FieldEdit[]): Wrote {
     Typing.changes++;
     Typing.edit(() => {
       if (!Typing.editing.placed()) {

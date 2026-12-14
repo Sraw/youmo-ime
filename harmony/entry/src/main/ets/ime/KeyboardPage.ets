@@ -2,7 +2,6 @@
 // 26-key, symbol or number layout in the built-in theme, drawn on a canvas. A tap goes to the key whose box it lands in, and on to Typing.
 import { FrameCallback, LengthMetricsUnit, display } from '@kit.ArkUI';
 import { util } from '@kit.ArkTS';
-import { systemDateTime } from '@kit.BasicServicesKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -32,7 +31,7 @@ import {
 } from './KeyRules';
 import { RECENT, RECENT_CATEGORY, SYMBOLS, SymbolCategory, SymbolPanel, SymbolStore, prefsOf } from './Symbols';
 import { SpokenKey, SpokenKeys, TouchGuide, spoken } from './Speech';
-import { KeyFingers, SystemTimers, TouchDoors } from './Touches';
+import { Clock, KeyFingers, TouchDoors } from './Touches';
 import { DrawnTheme } from '../common/DrawnTheme';
 import { LayoutEntry } from '../common/Layouts';
 import { KEYBOARD_PICKER, KeyboardPickerState, KeyboardPickerView } from './KeyboardPicker';
@@ -670,8 +669,8 @@ struct KeyboardPage {
         done: () => this.drawSide()
       };
       this.touches = new KeyTouches(density);
-      this.fingers = new KeyFingers<KeyNode>(this.touches, new SystemTimers(), keys);
-      this.sideFingers = new KeyFingers<KeyNode>(new KeyTouches(density), new SystemTimers(), side);
+      this.fingers = new KeyFingers<KeyNode>(this.touches, Clock.current, keys);
+      this.sideFingers = new KeyFingers<KeyNode>(new KeyTouches(density), Clock.current, side);
       const filters: TouchDoors<KeyNode> = {
         live: live,
         act: (key: KeyNode, act: TouchAct) => this.filterAct(key, act),
@@ -680,7 +679,7 @@ struct KeyboardPage {
         failed: failed,
         done: () => this.drawFilters()
       };
-      this.filterFingers = new KeyFingers<KeyNode>(new KeyTouches(density), new SystemTimers(), filters);
+      this.filterFingers = new KeyFingers<KeyNode>(new KeyTouches(density), Clock.current, filters);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'scene: %{public}s %{public}s', (e as Error).message, (e as Error).stack);
     }
@@ -2899,7 +2898,7 @@ function downAgeOf(ago: number): number {
 }
 
 function nowMs(): number {
-  return systemDateTime.getUptime(systemDateTime.TimeType.STARTUP, true) / 1e6;
+  return Clock.now();
 }
 
 function textOf(res: resourceManager.ResourceManager, path: string): string {

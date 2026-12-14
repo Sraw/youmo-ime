@@ -3,8 +3,10 @@ import { InputMethodExtensionAbility, inputMethodEngine } from '@kit.IMEKit';
 import { AbilityConstant, Configuration, ConfigurationConstant, Want } from '@kit.AbilityKit';
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { clipWatchField, clipWatchHidden, clipWatchShown } from './ClipWatch';
+import { clipWatchHidden, clipWatchShown } from './ClipWatch';
+import { RealField } from './Field';
 import { HARDWARE } from './Hardware';
+import { ImeEvents } from './ImeEvents';
 import { STYLE } from './KeyboardStyle';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
@@ -41,27 +43,15 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     });
     const ability = inputMethodEngine.getInputMethodAbility();
     ability.on('inputStart', (keyboard: inputMethodEngine.KeyboardController,
-      client: inputMethodEngine.InputClient) => {
-      // before the keys are made again for the field; again after, the data group found by then at the first field
-      VOICE.fieldStarted();
-      Typing.attach(client, keyboard);
-      VOICE.fieldStarted();
-      clipWatchField();
-    });
-    ability.on('inputStop', () => {
-      VOICE.inputEnded();
-      Typing.detach();
-      HARDWARE.fieldStopped();
-    });
+      client: inputMethodEngine.InputClient) => ImeEvents.inputStart(new RealField(client), keyboard));
+    ability.on('inputStop', () => ImeEvents.inputStop());
     HARDWARE.listen();
     const delegate = inputMethodEngine.getKeyboardDelegate();
-    delegate.on('editorAttributeChanged', (attribute: inputMethodEngine.EditorAttribute) => {
-      Typing.attributesChanged(attribute);
-    });
+    delegate.on('editorAttributeChanged',
+      (attribute: inputMethodEngine.EditorAttribute) => ImeEvents.attributeChanged(attribute));
     delegate.on('cursorContextChange', (x: number, y: number, height: number) => PET.cursorAt(x, y, height));
-    delegate.on('selectionChange', (oldBegin: number, oldEnd: number, newBegin: number, newEnd: number) => {
-      Typing.selectionChanged(newBegin, newEnd);
-    });
+    delegate.on('selectionChange', (oldBegin: number, oldEnd: number, newBegin: number, newEnd: number) =>
+      ImeEvents.selectionChanged(newBegin, newEnd));
     this.makePanel(ability);
     try {
       display.on('change', this.displayChanged);
