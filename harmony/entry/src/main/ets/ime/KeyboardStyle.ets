@@ -114,7 +114,7 @@ export class KeyboardStyle {
   }
 
   // the screen in vp
-  private screenVp(): number[] {
+  protected screenVp(): number[] {
     const s = this.screen();
     return [Math.floor(s.width / s.densityPixels + 1e-6), Math.floor(s.height / s.densityPixels + 1e-6)];
   }
@@ -123,6 +123,12 @@ export class KeyboardStyle {
   private landscape(): boolean {
     const vp = this.screenVp();
     return screenLandscape(vp[0], vp[1]);
+  }
+
+  /** Floating: the keys its width, x and y are kept by, for the screen's shape as the style's (Android's FloatingStore). */
+  floatKeys(): string[] {
+    const landscape = this.landscape();
+    return [widthKey(landscape)].concat(spotKeys(landscape));
   }
 
   private stored(landscape: boolean): StoredStyle {
@@ -294,14 +300,13 @@ export class KeyboardStyle {
       return;
     }
     const screen = this.screen();
-    const landscape = screen.width > screen.height;
+    const keys = this.floatKeys();
     const kept = Typing.styleSettings();
-    const size = this.sizeOf(screen, kept.number(widthKey(landscape)));
+    const size = this.sizeOf(screen, kept.number(keys[0]));
     const w = Math.round(size.widthDp * screen.densityPixels);
     const h = this.heightOf(screen, size);
     const old = kept.oldSpot();
-    const keys = spotKeys(landscape);
-    const spot = floatingKeptSpot(kept.number(keys[0]), kept.number(keys[1]), { x: old[0], y: old[1] });
+    const spot = floatingKeptSpot(kept.number(keys[1]), kept.number(keys[2]), { x: old[0], y: old[1] });
     const room = this.room(screen);
     const grabbed = this.grabbed;
     this.grabbed = [];
@@ -311,8 +316,8 @@ export class KeyboardStyle {
       room[1]);
     const at = floatingPlace(under ?? spot, w, h, screen.width, room[1]);
     if (under !== undefined) {
-      Typing.putStyle(keys[0], under.x);
-      Typing.putStyle(keys[1], under.y);
+      Typing.putStyle(keys[1], under.x);
+      Typing.putStyle(keys[2], under.y);
       if (this.grabHeld) {
         this.dragFrom = [grabbed[0], grabbed[1]];
         this.moving = true;
@@ -582,9 +587,9 @@ export class KeyboardStyle {
     const screen = this.screen();
     const room = this.room(screen);
     const spot: FloatSpot = floatingSpot(this.at[0], this.at[1] - room[0], this.size[0], this.size[1], screen.width, room[1]);
-    const keys = spotKeys(screen.width > screen.height);
-    Typing.putStyle(keys[0], spot.x);
-    Typing.putStyle(keys[1], spot.y);
+    const keys = this.floatKeys();
+    Typing.putStyle(keys[1], spot.x);
+    Typing.putStyle(keys[2], spot.y);
   }
 
   /** A finger down on the strip's left button: a resize, its right corner staying. */
@@ -593,8 +598,7 @@ export class KeyboardStyle {
       return;
     }
     const screen = this.screen();
-    const landscape = screen.width > screen.height;
-    const size = this.sizeOf(screen, Typing.styleSettings().number(widthKey(landscape)));
+    const size = this.sizeOf(screen, Typing.styleSettings().number(this.floatKeys()[0]));
     const room = this.room(screen);
     const w = this.size[0];
     const h = this.size[1];
@@ -641,7 +645,7 @@ export class KeyboardStyle {
     }
     this.resizing = undefined;
     this.moving = false;
-    Typing.putStyle(widthKey(this.landscape()), this.resizedDp);
+    Typing.putStyle(this.floatKeys()[0], this.resizedDp);
     this.keepSpot();
     this.showGrowth();
   }
