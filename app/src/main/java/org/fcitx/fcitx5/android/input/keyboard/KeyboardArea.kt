@@ -74,7 +74,7 @@ object KeyboardArea {
     ) {
         fun dp(value: Double): Int = (value.toFloat() * density).toInt()
 
-        val large: Boolean get() = shortSideDp >= KeyboardHeightLevels.LARGE_SHORT_SIDE_DP
+        val large: Boolean get() = shortSideDp >= ScreenShape.LARGE_SHORT_SIDE_DP
     }
 
     fun screen(ctx: Context): Screen {

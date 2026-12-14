@@ -1262,6 +1262,10 @@
     <string name="split_dock_full">鋪滿</string>
     <string name="split_dock_move_left">移到左邊</string>
     <string name="split_dock_move_right">移到右邊</string>
+    <string name="wide_side">寬屏時窄鍵盤旁邊</string>
+    <string name="wide_side_pad">數字側區</string>
+    <string name="wide_side_columns">兩側符號欄（鍵盤居中）</string>
+    <string name="wide_side_none">空著</string>
     <string name="one_handed">單手模式</string>
     <string name="one_handed_exit">退出單手模式</string>
     <string name="floating_keyboard">懸浮鍵盤</string>

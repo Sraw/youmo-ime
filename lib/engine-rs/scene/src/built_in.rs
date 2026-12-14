@@ -1,7 +1,7 @@
 //! The built-in layouts and themes, the files themselves (as the app's and the page's are).
 
 /// By file name without `.xml`.
-pub const LAYOUTS: [(&str, &str); 17] = [
+pub const LAYOUTS: [(&str, &str); 19] = [
     ("emoji-search", include_str!("../../../keyboard-scene/src/commonMain/layouts/emoji-search.xml")),
     ("emoji", include_str!("../../../keyboard-scene/src/commonMain/layouts/emoji.xml")),
     ("emoticon", include_str!("../../../keyboard-scene/src/commonMain/layouts/emoticon.xml")),
@@ -17,6 +17,8 @@ pub const LAYOUTS: [(&str, &str); 17] = [
     ("qwerty", include_str!("../../../keyboard-scene/src/commonMain/layouts/qwerty.xml")),
     ("stroke", include_str!("../../../keyboard-scene/src/commonMain/layouts/stroke.xml")),
     ("symbols", include_str!("../../../keyboard-scene/src/commonMain/layouts/symbols.xml")),
+    ("wide-columns", include_str!("../../../keyboard-scene/src/commonMain/layouts/wide-columns.xml")),
+    ("wide-pad", include_str!("../../../keyboard-scene/src/commonMain/layouts/wide-pad.xml")),
     ("zhuyin-nine", include_str!("../../../keyboard-scene/src/commonMain/layouts/zhuyin-nine.xml")),
     ("zhuyin", include_str!("../../../keyboard-scene/src/commonMain/layouts/zhuyin.xml")),
 ];

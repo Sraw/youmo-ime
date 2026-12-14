@@ -73,6 +73,8 @@ class BuiltInLayouts(private val context: Context) : LayoutSource {
             "expanded-side" to R.raw.scene_layout_expanded_side,
             "expanded-bottom" to R.raw.scene_layout_expanded_bottom,
             "number-row" to R.raw.scene_layout_number_row,
+            "wide-pad" to R.raw.scene_layout_wide_pad,
+            "wide-columns" to R.raw.scene_layout_wide_columns,
         )
     }
 }

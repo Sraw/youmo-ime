@@ -32,6 +32,8 @@ internal object BuiltInKeyData {
             "qwerty" to qwerty(),
             "stroke" to stroke(),
             "symbols" to symbols(),
+            "wide-columns" to wideColumns(),
+            "wide-pad" to widePad(),
             "zhuyin" to zhuyin(),
             "zhuyin-nine" to zhuyinNine(),
         )
@@ -399,6 +401,44 @@ internal object BuiltInKeyData {
         unnamed = mapOf(
             "back" to NONE,
             "lock" to NONE,
+        ),
+    )
+
+    private fun wideColumns() = Board(
+        popups = false,
+        named = mapOf(
+            "fn/numbers" to NONE,
+            "fn/symbols" to NONE,
+        ),
+        unnamed = mapOf(
+            "backslash" to NONE,
+            "colon" to NONE,
+            "comma" to NONE,
+            "ellipsis" to NONE,
+            "exclam" to NONE,
+            "period" to NONE,
+            "question" to NONE,
+            "semicolon" to NONE,
+        ),
+    )
+
+    private fun widePad() = Board(
+        popups = false,
+        named = mapOf(
+            "fn/symbols" to NONE,
+            "num/0" to NONE,
+            "num/1" to NONE,
+            "num/2" to NONE,
+            "num/3" to NONE,
+            "num/4" to NONE,
+            "num/5" to NONE,
+            "num/6" to NONE,
+            "num/7" to NONE,
+            "num/8" to NONE,
+            "num/9" to NONE,
+        ),
+        unnamed = mapOf(
+            "." to NONE,
         ),
     )
 

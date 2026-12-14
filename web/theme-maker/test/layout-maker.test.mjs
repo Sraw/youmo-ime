@@ -874,7 +874,7 @@ test('滑动列: added where it can go, its options written, saved with min-app 
   // the families the reader refuses one on, and a row split in halves
   for (const family of ['symbols', 'emoji-search']) assert.ok(LE.addScroll(xml, at, family, FORMAT).error, family);
   assert.match(LE.scrollProblem(xml, 'letters', { row: 0, index: 0 }, FORMAT), /两半/);
-  assert.deepEqual(FORMAT.scroll.families, ['letters', 'grouped', 'nine', 'number']);
+  assert.deepEqual(FORMAT.scroll.families, ['letters', 'grouped', 'nine', 'number', 'wide']);
   // on the number pad across the rows under it, three at most as the app's: four items a column not under 20 dp
   const pad = fresh('number');
   const added = (xml, row, family = 'number') => LE.scrolls(LE.parse(LE.addScroll(xml, { row, index: 1 }, family, FORMAT).xml)).find((s) => s.a.id === 'scroll').a.rows;

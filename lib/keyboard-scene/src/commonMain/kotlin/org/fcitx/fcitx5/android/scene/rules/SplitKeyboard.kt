@@ -47,6 +47,46 @@ object SplitKeyboard {
             .takeIf { widthDp - it >= ONE_HANDED_MIN_FREE_DP }?.let { Placement(oneHanded, it) }
     }
 
+    /** `wide_side`: what sits beside a docked narrow keyboard on a large screen. */
+    enum class WideSide { PAD, COLUMNS, NONE }
+
+    /** The swap button between a docked keyboard and its pad, as wide as the side buttons. */
+    const val SWAP_DP = ONE_HANDED_MIN_FREE_DP
+
+    /** A side column is this share of the narrow keyboard (its layout is 1 : 5 : 1). */
+    const val COLUMN_SHARE = 0.2
+
+    enum class AreaKind { PAD, COLUMNS }
+
+    /** Dp from the screen's left. Columns' area spans both columns and the keyboard between them, drawn under it. */
+    data class Area(val kind: AreaKind, val xDp: Int, val widthDp: Int)
+
+    data class Wide(val boardXDp: Int, val area: Area?)
+
+    /**
+     * Only for a split's dock (a [placement] with splitting on: never one-handed nor floating) on a large screen; null
+     * keeps the dock as it is. Panels ([narrow] false) keep their side under a pad and sit centred under columns.
+     */
+    fun wide(large: Boolean, side: WideSide, dock: Placement?, narrow: Boolean, widthDp: Int): Wide? {
+        val p = dock?.takeIf { large } ?: return null
+        val k = p.widthDp
+        return when (side) {
+            WideSide.NONE -> null
+            WideSide.PAD -> {
+                val pad = minOf(k, widthDp - k - SWAP_DP)
+                if (!narrow || pad < DOCK_MIN_FREE_DP) return null
+                val left = p.side == Dock.LEFT
+                Wide(if (left) 0 else widthDp - k, Area(AreaKind.PAD, if (left) widthDp - pad else 0, pad))
+            }
+            WideSide.COLUMNS -> {
+                val column = (k * COLUMN_SHARE).toInt()
+                val whole = k + 2 * column
+                val area = Area(AreaKind.COLUMNS, (widthDp - whole) / 2, whole).takeIf { narrow && whole <= widthDp }
+                Wide(area?.let { it.xDp + column } ?: ((widthDp - k) / 2), area)
+            }
+        }
+    }
+
     enum class Window { LETTERS, OTHER_LAYOUT, PICKER, CLIPBOARD, EXPANDED_CANDIDATES, OTHER }
 
     /** The expanded candidates go as the board they are opened from, so they neither widen nor narrow it. */

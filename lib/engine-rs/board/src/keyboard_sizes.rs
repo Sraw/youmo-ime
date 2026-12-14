@@ -97,8 +97,7 @@ pub const LEVELS: [[i32; 2]; 5] = [[20, 34], [26, 42], [30, 49], [34, 55], [38, 
 
 pub const COMPACT: usize = 0;
 
-/// A display short side this wide or more (a foldable's inner screen, a tablet) takes the large rows turned.
-pub const LARGE_SHORT_SIDE_DP: i32 = 600;
+pub use youmo_scene::rules::screen_shape::LARGE_SHORT_SIDE_DP;
 
 // 横屏's row at each level, dp: 标准 48 on a phone (as 搜狗, 讯飞), 56 on a large screen (as Gboard)
 const PHONE_ROW_DP: [f64; 5] = [34.0, 41.0, 48.0, 54.0, 59.0];

@@ -1295,6 +1295,10 @@
     <string name="split_dock_full">Full width</string>
     <string name="split_dock_move_left">Move to the left</string>
     <string name="split_dock_move_right">Move to the right</string>
+    <string name="wide_side">Beside a narrow keyboard on a wide screen</string>
+    <string name="wide_side_pad">Number pad</string>
+    <string name="wide_side_columns">Symbol columns, keyboard centred</string>
+    <string name="wide_side_none">Nothing</string>
     <string name="one_handed">One-handed mode</string>
     <string name="one_handed_exit">Exit one-handed mode</string>
     <string name="floating_keyboard">Floating keyboard</string>

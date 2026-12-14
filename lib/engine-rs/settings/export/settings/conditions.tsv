@@ -176,6 +176,14 @@ clipboard_clear_urls	enabled	clipboard_enable=b:false		false
 clipboard_clear_urls	enabled	clipboard_enable=-		false
 split_dock	enabled			false
 split_dock	enabled		split_dock_offered	true
+wide_side	enabled	split_dock=t:Full		false
+wide_side	enabled	split_dock=t:Right		false
+wide_side	enabled	split_dock=t:Left		false
+wide_side	enabled	split_dock=-		false
+wide_side	enabled	split_dock=t:Full	split_dock_offered	false
+wide_side	enabled	split_dock=t:Right	split_dock_offered	true
+wide_side	enabled	split_dock=t:Left	split_dock_offered	true
+wide_side	enabled	split_dock=-	split_dock_offered	true
 light_mode_theme	enabled	follow_system_dark_mode=b:true		true
 light_mode_theme	enabled	follow_system_dark_mode=b:false		false
 light_mode_theme	enabled	follow_system_dark_mode=-		false

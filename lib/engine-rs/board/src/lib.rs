@@ -108,6 +108,7 @@ pub mod quick_list;
 pub mod quick_switch;
 pub mod recognizer;
 pub mod renamed_keys;
+pub mod resized;
 pub mod scene_behavior;
 pub mod scene_groups;
 pub mod scene_typing;

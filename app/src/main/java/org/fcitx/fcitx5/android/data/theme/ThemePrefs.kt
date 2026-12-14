@@ -25,6 +25,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyleMigration
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.SplitDock
+import org.fcitx.fcitx5.android.input.keyboard.WideSide
 import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.fcitx.fcitx5.android.input.theme.KeyStyleChoice
 
@@ -193,6 +194,9 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
 
     // read by the input view as it changes, not remade
     val splitDock = enumList(R.string.split_dock, "split_dock", SplitDock.Right, enableUiOn = SettingConditions.enabled(::ownValue, "split_dock"))
+
+    // read by the input view as it changes, like the dock
+    val wideSide = enumList(R.string.wide_side, "wide_side", WideSide.Pad, enableUiOn = SettingConditions.enabled(::ownValue, "wide_side"))
 
     // app state, not a setting: no UI, and not `hidden`, which a backup import resets
     val oneHandedSide = ManagedPreference.PStringLike(

@@ -63,6 +63,18 @@ interface over the service, injecting `AppPrefs` everywhere, a DI framework.
 `ime-core` is checked against Android's API 29 surface by animal-sniffer (it runs on the phone),
 and held to Kover floors: 90% line coverage overall, 60% per package.
 
+### Screen class: phone, phone turned, large
+
+One rule on every platform decides how wide screens are laid out: `screen_class(width_dp, height_dp, caps)` (Rust
+`scene::rules::screen_shape`, Kotlin `ScreenShape.screenClass` in keyboard-scene, held to the same answers by
+`scene/tests/wide_side.rs` and `WideSideTest`). Large is a short side of 600 dp or more *and* a platform that can split or
+draw a side area (`caps`): Android and HarmonyOS pass both, iOS none, so an iPad stays a phone's layout. It goes by size,
+never by fold state (a window's size is known everywhere, a fold's is not). The rows' large heights go by the short side
+alone (`large_short_side`), caps or not. On a large screen a split docked to a side puts the `wide_side` area beside a
+narrow keyboard (`SplitKeyboard.wide`: the `wide-pad` or `wide-columns` board, ordinary keys); Android places it in
+`InputView` (`placeWide`, `placeSide`, a `WideSideKeyboard`), HarmonyOS gets the same answers through ffi-ohos
+(`screen_class`, `wide_side_place`, the touches' `resized`). What a size change keeps and ends is `board::resized`.
+
 ## Processes and threads
 
 One process. Inside it:

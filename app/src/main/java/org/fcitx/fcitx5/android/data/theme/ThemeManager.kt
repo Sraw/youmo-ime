@@ -425,7 +425,7 @@ object ThemeManager {
         when (key) {
             in prefs.dayNightModePrefNames -> activeTheme = evaluateActiveTheme()
             // InputView moves the board itself; a float/split change remakes views keeping the text (ViewRebuild.STYLE)
-            prefs.splitDock.key, prefs.oneHandedSide.key, in keyboardStyleKeys -> Unit
+            prefs.splitDock.key, prefs.wideSide.key, prefs.oneHandedSide.key, in keyboardStyleKeys -> Unit
             in keyStyleKeys -> {
                 keyStyle = prefs.keyStyleChoice()
                 fireChange()

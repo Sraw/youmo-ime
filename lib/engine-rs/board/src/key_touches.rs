@@ -579,6 +579,11 @@ impl Touches {
         self.out(live.now)
     }
 
+    /// The window changed size under the fingers ([crate::resized]): every touch ends as the system's cancel does.
+    pub fn resized(&mut self, live: &Live) -> Vec<(u32, Act)> {
+        self.cancel(live)
+    }
+
     /// One finger the system took, the others still down: nothing typed by it. A glide goes only with its own finger.
     pub fn lost(&mut self, id: i32, live: &Live) -> Vec<(u32, Act)> {
         if (self.trail && self.board.traced() == id) || self.pointers.iter().all(|p| p.id == id) {

@@ -21,4 +21,27 @@ object ScreenShape {
 
     /** A window [widthDp] wide, [turned] (held sideways, the configuration's orientation). */
     fun landscape(turned: Boolean, widthDp: Int): Boolean = turned || widthDp >= WIDE_DP
+
+    /** A display short side this wide or more (a foldable's inner screen, a tablet) is a large screen. */
+    const val LARGE_SHORT_SIDE_DP = 600
+
+    /** What a platform's keyboard can do on a large screen; iOS passes neither and stays a phone's. */
+    data class Caps(val splits: Boolean, val sideZone: Boolean) {
+        companion object {
+            val NONE = Caps(splits = false, sideZone = false)
+            val ALL = Caps(splits = true, sideZone = true)
+        }
+    }
+
+    enum class ScreenClass { PHONE, PHONE_TURNED, LARGE }
+
+    /** By size alone: a fold's state is not known on every platform, a window's size is. */
+    fun screenClass(widthDp: Int, heightDp: Int, caps: Caps): ScreenClass = when {
+        (caps.splits || caps.sideZone) && largeShortSide(widthDp, heightDp) -> ScreenClass.LARGE
+        widthDp >= heightDp -> ScreenClass.PHONE_TURNED
+        else -> ScreenClass.PHONE
+    }
+
+    /** The rows' large sizes go by the short side alone, for platforms that pass no caps too. */
+    fun largeShortSide(widthDp: Int, heightDp: Int): Boolean = minOf(widthDp, heightDp) >= LARGE_SHORT_SIDE_DP
 }

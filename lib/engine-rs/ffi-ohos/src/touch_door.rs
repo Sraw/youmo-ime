@@ -250,6 +250,13 @@ impl KeyTouches {
         self.told(acts)
     }
 
+    /// The window folded, unfolded or turned under the fingers: every touch ends, the code stays (board's `resized`).
+    #[napi(catch_unwind)]
+    pub fn resized(&mut self, live: TouchLive) -> TouchActs {
+        let acts = self.0.resized(&live.into());
+        self.told(acts)
+    }
+
     /// The engine's report: something in the code area or not, `at` in the touches' clock.
     #[napi(catch_unwind)]
     pub fn typed(&mut self, composing: bool, at: f64) {
