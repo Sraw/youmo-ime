@@ -400,17 +400,15 @@ struct KeyboardPage {
   }
 
 
-  private letGoAll(): void {
-    this.acts.fingers?.cancel();
+  // the page's own part of letting go: KeyboardActs lets go of the keys' fingers and popup
+  private letGoPage(): void {
     this.sideFingers?.cancel();
     this.filterFingers?.cancel();
-    this.acts.closePopup();
     this.expanded = false;
     this.picker = [];
     KEYBOARD_PICKER.close();
     this.closeMenu();
     this.columnMenu.close();
-    Typing.touched(false);
     this.draw();
   }
 
@@ -704,6 +702,7 @@ struct KeyboardPage {
   }
 
   private sized(): void {
+    this.acts.densityIs(this.getUIContext().vp2px(1));
     this.acts.pxWidth = Math.round(this.getUIContext().vp2px(this.areaVp[0]));
     this.acts.pxHeight = Math.round(this.getUIContext().vp2px(this.areaVp[1]));
     this.layOutBar();
@@ -940,11 +939,9 @@ struct KeyboardPage {
     }
   }
 
-  @Monitor('shown.writing')
-  writingChanged(): void {
-    this.acts.closePopup();
-    // Shift and 分词 change places too
-    this.acts.rebuild();
+  @Monitor('shown.writing', 'shown.plain', 'shown.tables')
+  shapeChanged(): void {
+    this.acts.shapeChanged();
   }
 
   // the scene's columns are part of its keys, as Android's ScrollColumn is of the keyboard view: a panel over the keys
@@ -1032,24 +1029,9 @@ struct KeyboardPage {
   }
 
   // the settings' pinyin keyboard, read as a field starts
-  // an email's or a URL's field types its marks as they are, and so shows them
-  // and where keys type themselves the letters are the 26 (shownBoard)
-  @Monitor('shown.plain')
-  plainChanged(): void {
-    this.acts.closePopup();
-    this.acts.rebuild();
-  }
-
-  @Monitor('shown.tables')
-  tableChanged(): void {
-    this.acts.closePopup();
-    this.acts.rebuild();
-  }
-
-  // the engine's marks on the keys once it opens (it may open after the field's first build) and as 中英文标点 flips
   @Monitor('shown.opens', 'shown.flips')
   engineOpened(): void {
-    this.acts.rebuild();
+    this.acts.engineOpened();
   }
 
   @Monitor('shown.letters', 'shown.scheme')
@@ -1063,7 +1045,7 @@ struct KeyboardPage {
   // a field's start or end lets go of what a finger held
   @Monitor('shown.fieldStarts')
   fieldStarted(): void {
-    this.letGoAll();
+    this.letGoPage();
     this.acts.fieldStarted();
     // here, not in Toolbar: it is not there while the bar shows words
     this.barState.fold.fieldStarted();
@@ -1078,7 +1060,8 @@ struct KeyboardPage {
 
   @Monitor('shown.fieldStops', 'shown.hides')
   fieldStopped(): void {
-    this.letGoAll();
+    this.letGoPage();
+    this.acts.fieldStopped();
   }
 
   @Monitor('shown.hides')

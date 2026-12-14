@@ -58,5 +58,19 @@ export default function keyboardActsTest() {
       expect(h.view.builds).assertEqual(builds + 1);
       expect(wide > narrow).assertTrue();
     }));
+    // a fold changes the screen's density and leaves the keys' size in vp: the scene is built at the new one
+    it('densityChangeBuildsAnew', 0, async () => harnessCase('KeyboardActs/densityChangeBuildsAnew', () => {
+      const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      const builds = h.view.builds;
+      const face = h.key('q').shape.bounds;
+      const was = face.right - face.left;
+      h.resize(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY * 2);
+      const now = h.key('q').shape.bounds;
+      h.tap('q');
+      h.close();
+      expect(h.view.builds).assertEqual(builds + 1);
+      expect(h.acts.px(10)).assertEqual(Math.floor(10 * PAGE_DENSITY * 2));
+      expect(now.right - now.left < was).assertTrue();
+    }));
   });
 }

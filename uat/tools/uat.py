@@ -5119,22 +5119,34 @@ def harmony_uat_tests(roots):
 
 
 def harmony_results(path):
-    """{(class, case): (state, None, message)} from harness.sh's results file (<Class>/<case>, 通过/失败/阻塞, why)"""
-    results = {}
+    """({(class, case): (state, None, message)}, the commit) from harness.sh's results file: a # line with the commit
+    run, then <Class>/<case>, 通过/失败/阻塞, why"""
+    results, head = {}, None
     for line in open(path, encoding="utf-8"):
+        if line.startswith("# "):
+            head = line[2:].strip()
+            continue
         parts = line.rstrip("\n").split("\t")
         if len(parts) >= 2 and "/" in parts[0]:
             cls, method = parts[0].split("/", 1)
             results[(cls, method)] = (parts[1], None, parts[2] if len(parts) > 2 else "")
-    return results
+    return results, head
 
 
 def cmd_harmony_unit(a):
     """the cases the HarmonyOS harness asserts by // @Uat, from harness.sh's results, recorded as a run of their own"""
     load_scripts()
     expected = [c.id for c in CASES.values() if "harmonyunit" in kinds_of(c.needs)]
+    if not expected:
+        print("no case says needs=harmonyunit", file=sys.stderr)
+        return 1
     found = harmony_uat_tests(HARMONY_UAT_ROOTS)
-    rec = jvm_record({c: found[c] for c in expected if c in found}, harmony_results(a.results), expected)
+    results, head = harmony_results(a.results)
+    now = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if head != now:
+        print(f"{a.results} is of {head or 'no commit'}, not of HEAD {now}: run harness.sh again", file=sys.stderr)
+        return 1
+    rec = jvm_record({c: found[c] for c in expected if c in found}, results, expected)
     ver = subprocess.run(["git", "-C", REPO, "describe", "--tags"], capture_output=True, text=True).stdout.strip() or "unknown"
     name = f"{datetime.date.today().isoformat()}-harmonyunit-{ver}"
     counts = {}

@@ -3,8 +3,12 @@ import { KeyTouches, TouchAct, TouchKey, TouchLive } from 'libyoumo_ohos.so';
 import { Clock, KeyClock, KeyFingers, TouchDoors } from '../../../main/ets/ime/Touches';
 import { harnessCase, present } from './Strict';
 import { VirtualClock } from './VirtualClock';
+import { KeyboardHarness } from './KeyboardHarness';
+import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 
 const LONG_MS = 300;
+// a case inside a case, not one harness.sh expects (it finds cases by a harnessCase('…') literal)
+const INNER = ['HarnessSelf', 'inner'].join('/');
 
 class Pad {
   readonly id: string;
@@ -119,5 +123,24 @@ export default function harnessSelfTest() {
       expect(ran.join()).assertEqual('a10,b20,c25');
       expect(c.now()).assertEqual(30);
     }));
+    // a case that throws puts the clock and Typing's monitors back, or every case after it runs on a dead clock
+    it('aCaseThatThrowsPutsTheClockBack', 0, async () => harnessCase('HarnessSelf/aCaseThatThrowsPutsTheClockBack',
+      async () => {
+        const before = Clock.current;
+        let inside: KeyClock | undefined = undefined;
+        let threw = false;
+        try {
+          await harnessCase(INNER, () => {
+            KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+            inside = Clock.current;
+            throw new Error('on purpose');
+          });
+        } catch (e) {
+          threw = true;
+        }
+        expect(threw).assertTrue();
+        expect(inside !== undefined && inside !== before).assertTrue();
+        expect(Clock.current === before).assertTrue();
+      }));
   });
 }

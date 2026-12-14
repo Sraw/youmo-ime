@@ -16,10 +16,23 @@ export function strict(): boolean {
 // set by need() going without, so the case is not counted as done
 let without: boolean = false;
 
+// what a case changed of the process's (the clock, Typing's monitors), put back however it ends: a case that threw
+// must not leave its clock to the next one's
+const undo: (() => void)[] = [];
+
+/** [f] run when the case ends, passed or not. */
+export function afterCase(f: () => void): void {
+  undo.push(f);
+}
+
 export async function harnessCase(name: string, body: () => Promise<void> | void): Promise<void> {
   without = false;
   hilog.info(DOMAIN, TAG, 'HARNESS-RAN %{public}s', name);
-  await body();
+  try {
+    await body();
+  } finally {
+    undo.splice(0, undo.length).reverse().forEach((f: () => void) => f());
+  }
   hilog.info(DOMAIN, TAG, without ? 'HARNESS-WITHOUT %{public}s' : 'HARNESS-DONE %{public}s', name);
 }
 

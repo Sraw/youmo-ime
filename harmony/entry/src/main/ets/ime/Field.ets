@@ -20,15 +20,16 @@ export interface Field {
   sendKeyFunction(action: number): Promise<boolean>;
 }
 
-// ArkTS has no structural typing: the system's client goes in by this
-// a debug build's record of the calls, beside ImeEvents' of what the system tells back: the harness's tables of both are
-// measured from them (harmony/tools/measure-field.py)
+// a debug build's record of the calls, beside ImeEvents' of what the system tells back, which measure-field.py reads:
+// text only by its length, as a password's is typed in a debug build too
 function called(name: string, ...args: Object[]): void {
   if (BuildProfile.DEBUG) {
-    hilog.info(0x5970, 'youmo', 'field-call %{public}s %{public}s', name, JSON.stringify(args));
+    const shown = args.map((a: Object) => typeof a === 'string' ? `${(a as string).length} chars` : a);
+    hilog.info(0x5970, 'youmo', 'field-call %{public}s %{public}s', name, JSON.stringify(shown));
   }
 }
 
+// ArkTS has no structural typing: the system's client goes in by this
 export class RealField implements Field {
   readonly client: inputMethodEngine.InputClient;
 

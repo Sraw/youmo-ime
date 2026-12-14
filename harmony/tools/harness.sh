@@ -18,6 +18,9 @@ sources="$(ls "$tests"/harness/*.test.ets "$tests"/test/*Harness.test.ets 2>/dev
 # harnessCase('<Class>/<case>', ...) is how every harness case starts
 expected="$(cat $sources | grep -o "harnessCase('[A-Za-z0-9]*/[A-Za-z0-9]*'" | sed "s/harnessCase('//; s/'//" | sort)"
 [ -n "$expected" ] || { echo "harness: no case found in $tests" >&2; exit 1; }
+# hypium's failure lines name the case without its class: a name twice would be read against the wrong one
+twice="$(echo "$expected" | sed 's#.*/##' | sort | uniq -d)"
+[ -z "$twice" ] || { echo "harness: case names used twice: $twice" >&2; exit 1; }
 case "${1:-unit}" in
   unit)
     classes="$(echo "$expected" | cut -d/ -f1 | sort -u | paste -sd, -)" ;;
@@ -54,7 +57,8 @@ count="$(echo "$expected" | wc -l | tr -d ' ')"
 fail=0
 # each case's outcome for uat.py harmony-unit: <Class>/<case>, 通过/失败/阻塞, why
 results="$here/../entry/build/harness-results.tsv"
-: > "$results"
+# the commit the outcomes are of, which uat.py harmony-unit holds to the one it records
+echo "# $(git -C "$here" rev-parse HEAD)" > "$results"
 for c in $expected; do
   echo "$ran" | grep -qx "$c" || { echo "harness: $c did not run" >&2; fail=1; printf '%s\t阻塞\t没有跑\n' "$c" >> "$results"; continue; }
   why="$(echo "$report" | grep -o "stream=[A-Za-z]* in ${c#*/},.*" | head -1 | sed 's/^stream=//' | tr '\t' ' ' || true)"
