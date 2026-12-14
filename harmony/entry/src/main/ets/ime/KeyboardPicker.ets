@@ -3,7 +3,8 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { readLayout } from 'libyoumo_ohos.so';
 import { keyboardOf, keyboardsOf, slotOf } from '../common/KeyboardChoices';
-import { keyboardPuts, LayoutEntry, layoutsIn } from '../common/Layouts';
+import { keyboardPicked, LayoutEntry, layoutsIn } from '../common/Layouts';
+import { Settings } from '../common/Settings';
 import { Typing } from './Typing';
 
 const DOMAIN = 0x5970;
@@ -15,6 +16,8 @@ export class KeyboardPickerState {
   @Trace rows: string[][] = [];
   @Trace current: string = '';
   slot: string = '';
+  // as opened
+  private s: Settings = new Settings();
 
   // null where the input method has no choice
   open(): void {
@@ -31,6 +34,7 @@ export class KeyboardPickerState {
       hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
     }
     this.slot = slot;
+    this.s = s;
     this.current = keyboardOf(s, slot, layouts)[0];
     this.rows = keyboardsOf(s, slot, layouts);
   }
@@ -41,11 +45,10 @@ export class KeyboardPickerState {
 
   pick(value: string): void {
     this.close();
-    if (value === this.current) {
-      return;
+    const puts = keyboardPicked(this.s, this.slot, this.current, value);
+    if (puts.length > 0) {
+      Typing.pickKeyboard(puts);
     }
-    const picked = value.split(' ');
-    Typing.pickKeyboard(keyboardPuts(this.slot, picked[0], picked[1] ?? ''));
   }
 }
 

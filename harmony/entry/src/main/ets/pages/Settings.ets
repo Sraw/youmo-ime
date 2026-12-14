@@ -14,7 +14,7 @@ import { rareCharsOf, withEngine } from '../common/AppEngine';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { APP_IMPORTS } from '../common/PackImports';
 import { keyboardOf, keyboardsOf } from '../common/KeyboardChoices';
-import { afterScheme, CUSTOM, keyboardPuts, LayoutEntry, layoutsIn, LayoutWrite } from '../common/Layouts';
+import { afterScheme, CUSTOM, keyboardPicked, keyboardPuts, LayoutEntry, layoutsIn, LayoutWrite } from '../common/Layouts';
 import {
   ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_MODES, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
@@ -352,12 +352,8 @@ struct SettingsPage {
       .selected(Math.max(0, this.keyboardsOf(slot).findIndex((k: string[]) => k[0] === this.keyboardOf(slot)[0])))
       .value(this.keyboardOf(slot)[1])
       .onSelect((i: number) => {
-        // the one shown picked again changes nothing: under 乱序17 its own stands for one of the app's kept for the other schemes
-        if (this.keyboardsOf(slot)[i][0] === this.keyboardOf(slot)[0]) {
-          return;
-        }
-        const picked = this.keyboardsOf(slot)[i][0].split(' ');
-        keyboardPuts(slot, picked[0], picked[1] ?? '').forEach((w: LayoutWrite) => this.put(w[0], w[1]));
+        keyboardPicked(this.s, slot, this.keyboardOf(slot)[0], this.keyboardsOf(slot)[i][0])
+          .forEach((w: LayoutWrite) => this.put(w[0], w[1]));
       })
       .id(`settings-${slot}-keyboard`)
   }

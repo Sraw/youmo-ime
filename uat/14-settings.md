@@ -1021,8 +1021,8 @@
 ### ST-164 [P1] 正在用的布局文件不见了：画底稿，设置写「读不出」
 - **前提**：B0-设置；导入 `uat-qwerty-1.0.layout` 时用在了拼音上；debug 构建（`run-as` 删文件）。
 - **操作**：确认拼音的 a 打出「哈哈」；`adb shell run-as <包名> rm files/layouts/uat-qwerty.xml`；到测试页用拼音点 a；看 **输入法 → 拼音 → 键盘**。
-- **预期**：文件删掉后拼音画全键盘（a 打 a），不崩；拼音的 **键盘** 写「uat-qwerty（读不出，暂用 全键盘）」，选择没被改掉（文件放回来就又用它）。
-- **JVM**：`CustomKeyboardTest.theKeyboardsListAndTheSettingsOfferItAndSayWhereItIsGone`、`CustomKeyboardTest.oneRefusedAsItIsReadDrawsItsBaseTheChoiceKept`（按这一版规则不合格的：字母键上放了底稿没有的命令，也画底稿）。
+- **预期**：文件删掉后拼音画全键盘（a 打 a），不崩；拼音的 **键盘** 写「uat-qwerty（读不出，暂用 全键盘）」，选择没被改掉（文件放回来就又用它）。（在 **键盘** 或 ⋯ 里选「全键盘」就存下全键盘，⋯ 里勾着的正是全键盘也一样；三个平台一样：JVM 测。）
+- **JVM**：`CustomKeyboardTest.theKeyboardsListAndTheSettingsOfferItAndSayWhereItIsGone`（含选全键盘存下）、Rust `layout_page::the_full_keyboard_picked_over_a_layout_whose_file_is_gone_is_stored`（iOS 用它）、鸿蒙 `Layouts.test.ets` 的 `theFullKeyboardPickedOverALayoutWhoseFileIsGoneIsStored`、`CustomKeyboardTest.oneRefusedAsItIsReadDrawsItsBaseTheChoiceKept`（按这一版规则不合格的：字母键上放了底稿没有的命令，也画底稿）。
 
 ### ST-191 [P1] 选着的布局读得出、这个输入法用不了：设置写「这里用不了」
 - **前提**：B0-设置；英文的 **键盘** 选着自己的布局「我的」，这个布局读得出、画得出，但它是分组的（18 键改的），英文用不了。手机上走到这一步的路：英文用着一个 26 键的「我的」，后来导入了同一个 id 的分组布局把它替换了；或者恢复的备份里英文选着它。（双拼换成微软时，选着的 14 键布局不走这条：设置直接换成 18 键，见 `ImKeyboardsTest`。）

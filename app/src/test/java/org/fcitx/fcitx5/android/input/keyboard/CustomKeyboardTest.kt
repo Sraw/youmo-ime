@@ -345,6 +345,38 @@ class CustomKeyboardTest {
         val after = pinyinList()
         assertEquals("Custom:my-k18", after.value)
         assertTrue(after.entries.last().toString(), after.entries.size == after.entryValues.size)
+        // 全键盘 picked over it is stored: in the settings, and in ⋯ where 全键盘 is ticked in its place
+        assertTrue(after.callChangeListener(PinyinKeyboard.Full.name))
+        assertEquals(ImKeyboard.FULL, prefs.imKeyboards().of(InputMethodCatalog.PINYIN))
+        prefs.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, mine.id)
+        val picker = KeyboardPicker(context) { InputMethodCatalog.PINYIN }
+        val ticked = picker.offered()!!.second
+        assertEquals(KeyboardPicker.Offered(ImKeyboard.FULL), ticked)
+        picker.pick(ticked, ticked)
+        assertEquals(ImKeyboard.FULL, prefs.imKeyboards().of(InputMethodCatalog.PINYIN))
+    }
+
+    // 双拼 under 乱序17 with a layout chosen under another scheme: ⋯ ticks 乱序17's own, and picking it keeps the layout
+    @Test
+    @Uat("SP-94")
+    fun underLuan17ALayoutWaitingForAnotherSchemeIsKeptWhenLuan17IsPicked() {
+        File(dir, "uat-luan17.xml").writeText(fixture("layouts/uat-luan17-1.0.layout").readText())
+        CustomKeyboards.forget("uat-luan17")
+        val luan17 = CustomKeyboards.choice("uat-luan17")!!
+        val mine = own("my-qwerty")!!
+        prefs.setImKeyboard(InputMethodCatalog.SHUANGPIN, ImKeyboard.CUSTOM, mine.id)
+        prefs.keyboardLayoutsOffered.setValue("@1\nshuangpin my-qwerty uat-luan17")
+        EngineState.shuangpinScheme = ShuangpinScheme.LUAN17
+        val picker = KeyboardPicker(context) { InputMethodCatalog.SHUANGPIN }
+        val (offered, current) = picker.offered()!!
+        assertEquals(listOf(KeyboardPicker.Offered(ImKeyboard.FULL), KeyboardPicker.Offered(ImKeyboard.CUSTOM, luan17)), offered)
+        assertEquals(KeyboardPicker.Offered(ImKeyboard.FULL), current)
+        picker.pick(current, current)
+        assertEquals(mine.id, prefs.imKeyboards().layoutOf(InputMethodCatalog.SHUANGPIN))
+        // the user's 乱序17 picked, then 乱序17's own: that is stored over it
+        picker.pick(offered[1], current)
+        picker.pick(offered[0], picker.offered()!!.second)
+        assertEquals(ImKeyboard.FULL, prefs.imKeyboards().of(InputMethodCatalog.SHUANGPIN))
     }
 
     @Test

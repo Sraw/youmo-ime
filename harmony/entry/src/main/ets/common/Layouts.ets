@@ -352,6 +352,18 @@ export function keyboardPuts(slot: string, keyboard: string, id: string): Layout
   return layout.concat([[keys[1], keyboard]]);
 }
 
+// what picking [value] among [slot]'s keyboards stores, [shown] the one marked: nothing where it is the one stored, nor
+// for 乱序17's own marked under 乱序17, which stands for what is kept for the other schemes (one of the app's keyboards, or a
+// layout waiting); a keyboard marked in place of a layout whose file is gone is stored
+export function keyboardPicked(c: LayoutChoice, slot: string, shown: string, value: string): LayoutWrite[] {
+  const id = layoutOf(c, slot);
+  if (value === (id.length > 0 ? `${CUSTOM} ${id}` : keyboardOf(c, slot)) || (waits(c, slot) && value === shown)) {
+    return [];
+  }
+  const picked = value.split(' ');
+  return keyboardPuts(slot, picked[0], picked[1] ?? '');
+}
+
 // the input methods on layout [id] that go back to a keyboard of the app's: all once it is deleted ([by] undefined), or
 // those that cannot type on [by] replacing it
 export function goingBack(c: LayoutChoice, id: string, by: UserLayout | undefined): string[] {

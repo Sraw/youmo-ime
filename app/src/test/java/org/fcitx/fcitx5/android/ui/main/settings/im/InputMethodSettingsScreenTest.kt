@@ -535,6 +535,39 @@ class InputMethodSettingsScreenTest {
         }
     }
 
+    // a layout chosen under another scheme waits under 乱序17: not listed beside a 乱序17 one, and 乱序17 picked keeps it
+    @Test
+    @Uat("SP-94")
+    fun aLayoutWaitingForAnotherSchemeIsNotListedUnderLuan17AndLuan17PickedKeepsIt() {
+        val keyboard = AppPrefs.getInstance().keyboard
+        val dirWas = CustomKeyboards.dir
+        val dir = Files.createTempDirectory("layouts").toFile()
+        try {
+            CustomKeyboards.dir = { dir }
+            CustomLayouts.save("uat-luan17", fixture("layouts/uat-luan17-1.0.layout").readText(), dir)
+            val qwerty = BuiltInLayouts(appContext).text("qwerty")!!
+            CustomLayouts.save("mine", qwerty.replaceFirst("id=\"qwerty\"", "id=\"mine\" based-on=\"qwerty\""), dir)
+            keyboard.setImKeyboard(InputMethodCatalog.SHUANGPIN, ImKeyboard.CUSTOM, "mine")
+            keyboard.keyboardLayoutsOffered.setValue("@1\nshuangpin mine uat-luan17")
+            val page = screen(InputMethodCatalog.SHUANGPIN, mutableMapOf(EngineSettings.SHUANGPIN_PROFILE to EngineSettings.LUAN17))
+            val row = page.findPreference<ListPreference>(AppPrefs.SHUANGPIN_KEYBOARD)!!
+            assertEquals(listOf(ShuangpinKeyboard.Full.name, "Custom:uat-luan17"), row.entryValues.map { it.toString() })
+            assertEquals(ShuangpinKeyboard.Full.name, row.value)
+            assertTrue(row.callChangeListener(ShuangpinKeyboard.Full.name))
+            assertEquals("mine", keyboard.imKeyboards().layoutOf(InputMethodCatalog.SHUANGPIN))
+            // back under 小鹤 it is the keyboard again
+            assertTrue(page.findPreference<ListPreference>(EngineSettings.SHUANGPIN_PROFILE)!!.callChangeListener(EngineSettings.XIAOHE))
+            assertEquals("Custom:mine", row.value)
+        } finally {
+            keyboard.setImKeyboard(InputMethodCatalog.SHUANGPIN, ImKeyboard.FULL)
+            keyboard.shuangpinKeyboardLayout.setValue(keyboard.shuangpinKeyboardLayout.defaultValue)
+            keyboard.keyboardLayoutsOffered.setValue("")
+            forgetTheTestsLayouts(dirWas)
+            CustomLayouts.forgetAll()
+            dir.deleteRecursively()
+        }
+    }
+
     // a readable user layout chosen for an input method it does not fit now: said unusable here, not unreadable
     @Test
     @Uat("ST-191")

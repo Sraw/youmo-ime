@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { LayoutUse, UserLayout } from 'libyoumo_ohos.so';
 import {
-  afterScheme, ChosenLayouts, CUSTOM, drawnSaid, FULL, keyboardPuts, LAYOUTS_GEN, LayoutEntry, layoutFile, LayoutFiles, layoutsIn,
+  afterScheme, ChosenLayouts, CUSTOM, drawnSaid, FULL, keyboardPicked, keyboardPuts, LAYOUTS_GEN, LayoutEntry, layoutFile, LayoutFiles, layoutsIn,
   LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, sweepLayouts
 } from '../main/ets/common/Layouts';
 import { Settings } from '../main/ets/common/Settings';
@@ -210,6 +210,36 @@ export default function layoutsTest() {
       expect(listedFor(s, 'english', [a, n]).length).assertEqual(0);
       // an input method this keyboard does not have is written back as it was
       expect(Offered.of(s).without('a')).assertEqual('@1\ntable t');
+    });
+
+    it('under乱序17ALayoutWaitingForAnotherSchemeIsNotListedAnd乱序17PickedKeepsIt', 0, () => {
+      const a = entry('a', 'letters');
+      const m = entry('m', 'luan17');
+      const s = new Settings();
+      put(s, keyboardPuts('shuangpin', CUSTOM, 'a'));
+      s.layoutsOffered = '@1\nshuangpin a m';
+      s.options = [['ShuangpinProfile', 'Luan17']];
+      expect(listedFor(s, 'shuangpin', [a, m]).map((e: LayoutEntry) => e.id).join()).assertEqual('m');
+      // 乱序17's own is marked in its place: picked, nothing is stored
+      expect(keyboardPicked(s, 'shuangpin', FULL, FULL).length).assertEqual(0);
+      // the user's 乱序17 marked: 乱序17's own picked is stored
+      put(s, keyboardPicked(s, 'shuangpin', FULL, `${CUSTOM} m`));
+      put(s, keyboardPicked(s, 'shuangpin', `${CUSTOM} m`, FULL));
+      expect(s.shuangpinKeyboard).assertEqual(FULL);
+      // one of the app's kept for the other schemes
+      put(s, keyboardPuts('shuangpin', 'Keys18', ''));
+      expect(keyboardPicked(s, 'shuangpin', FULL, FULL).length).assertEqual(0);
+    });
+
+    it('theFullKeyboardPickedOverALayoutWhoseFileIsGoneIsStored', 0, () => {
+      const s = new Settings();
+      put(s, keyboardPuts('pinyin', CUSTOM, 'gone'));
+      // marked in its place, the file gone
+      expect(listedFor(s, 'pinyin', []).length).assertEqual(0);
+      put(s, keyboardPicked(s, 'pinyin', FULL, FULL));
+      expect(`${s.pinyinKeyboard}`).assertEqual(FULL);
+      // the one stored picked again stores nothing
+      expect(keyboardPicked(s, 'pinyin', FULL, FULL).length).assertEqual(0);
     });
 
     it('drawnSaidTellsWhereTheAppsKeyboardIsDrawnInPlaceOfTheChosenLayout', 0, () => {
