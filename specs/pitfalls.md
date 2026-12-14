@@ -332,6 +332,12 @@ foreground app. What the keyboard says goes in its notice instead, `FcitxInputMe
 - `isReturnDefaultValues = false`: reaching an android.jar stub throws. Use Robolectric for that test.
 - `FakeHostApi` simulates no input; a test that needs the engine to type belongs in ime-core
   against `Engines` / a `Session`, or in the instrumented tests.
+- What a Rust binding hands back is a new object each call (a pack's status, a map of readings): never tell "the same"
+  by `===` (nor `==` on a class without `equals`, `PackStatus` and `PackManifest` among them) between two reads.
+  0.7.2's voice hung at the first talk on one (`VoiceEngine.onePack`; `PackManifest.sameAs` now), and the clipboard's
+  search spelled every reading anew at each open on another (`RustEngines.charSyllables`, one map an engine now).
+  ime-core's Kotlin oracles hand back one object and hide it: a test of such a read goes through the Rust one
+  (`TestShelves` does for packs).
 
 ## Shell on the dev machine
 

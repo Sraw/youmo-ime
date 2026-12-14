@@ -540,7 +540,11 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun pinyinsOf(texts: Collection<String>): Map<String, String?> = door { rust.pinyinsOf(texts.toList()) }.associate { it.text to it.value }
 
-    override fun charSyllables(): Map<Int, IntArray> = charSyllablesOf(door { rust.charSyllables() })
+    // one map an engine, as Engines keeps it: the clipboard's search keeps its matcher by the map's identity, which a
+    // new map each ask missed every time (all the readings across and the matcher made anew at each search opened)
+    private val charReadings by lazy { charSyllablesOf(door { rust.charSyllables() }) }
+
+    override fun charSyllables(): Map<Int, IntArray> = charReadings
 
     override fun card(im: String, index: Int, text: String, paged: Boolean, shown: (String) -> String): CandidateCard? {
         var thrown: Exception? = null
