@@ -162,7 +162,8 @@ def ls59(d):
 
 
 case("LS-73", platforms="harmony",
-     needs="harmonyunit:TypingHarness 的 foldKeepsTheCodeForTheSameField、foldThenAnotherFieldDropsTheCode")(lambda d: None)
+     needs="harmonyunit:TypingHarness 的 foldKeepsTheCodeForTheSameField、foldThenAnotherFieldDropsTheCode、aFoldsLaterEventKeepsTheCode")(lambda d: None)
 case("LS-74", platforms="harmony", needs="harmonyunit:KeyboardActs 的 foldLetsGoOfTheFinger")(lambda d: None)
-case("LS-75", platforms="harmony", needs="harmonyunit:KeyboardActs 的 densityChangeMakesTheTouchesAnew")(lambda d: None)
+case("LS-75", platforms="harmony", needs="harmonyunit:KeyboardActs 的 densityChangeMakesTheTouchesAnew、densityChangeBuildsAnew")(lambda d: None)
 case("LS-76", platforms="harmony", needs="manual:鸿蒙 Mate X7 模拟器展开后的数字侧区、两侧符号栏、换边箭头")(lambda d: None)
+case("LS-77", platforms="harmony", needs="harmonyunit:KeyboardActs 的 floatingKeysAreTheStylesShape")(lambda d: None)

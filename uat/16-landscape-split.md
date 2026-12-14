@@ -415,8 +415,8 @@
 ### LS-73 [P0] 鸿蒙：打拼音打到一半折叠、展开，编码还在
 - **前提**：鸿蒙，B0，折叠屏模拟器（Mate X7）。
 - **操作**：打 nihao 不选；折叠；再展开；按空格。
-- **预期**：同 LS-61：编码和候选都还在，「你好」上屏。应用为新尺寸结束再开始同一个框时也在（2 秒内，按应用、输入类型、回车键类型、提示文字认框：鸿蒙没有框的 id、名字）；换了别的框编码清掉，不上屏；隔得久的结束照常清掉。
-- **鸿蒙**：`harmony/tools/harness.sh` 的 TypingHarness.foldKeepsTheCodeForTheSameField、TypingHarness.foldThenAnotherFieldDropsTheCode（另有 aFinishLongAfterTheFoldDropsTheCode）；设备上手动折叠一次。
+- **预期**：同 LS-61：编码和候选都还在，「你好」上屏。应用为新尺寸结束再开始同一个框时也在（2 秒内，按应用、Ability、输入类型、回车键类型、大写方式、提示文字认框：鸿蒙没有框的 id、名字）；结束之后同一次折叠再来的事件不把编码丢掉；换了别的框编码清掉，不上屏；隔得久的结束照常清掉。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 TypingHarness.foldKeepsTheCodeForTheSameField、TypingHarness.foldThenAnotherFieldDropsTheCode、TypingHarness.aFoldsLaterEventKeepsTheCode（另有 aFinishLongAfterTheFoldDropsTheCode）。设备上不单列：模拟器上 App 自己的页面折叠时不重开输入，走不到结束再开始；会重建页面的应用要真机看事件顺序。
 
 ### LS-74 [P0] 鸿蒙：按住一个键时折叠，不上屏
 - **前提**：鸿蒙，B0，折叠屏模拟器。
@@ -428,10 +428,16 @@
 - **前提**：鸿蒙，B0，内外屏密度不同的折叠屏。
 - **操作**：折叠或展开后点键、上滑、长按。
 - **预期**：点哪个键上哪个键；滑动、长按的距离和时间按新屏的 vp 算（以前只在键盘第一次出现时读一次密度，换屏后滑动判定偏大或偏小）。
-- **鸿蒙**：`harmony/tools/harness.sh` 的 KeyboardActs.densityChangeMakesTheTouchesAnew、KeyboardActs.densityChangeBuildsAnew。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 KeyboardActs.densityChangeMakesTheTouchesAnew、KeyboardActs.densityChangeBuildsAnew。侧区、筛选栏、展开候选旁那列在密度变化后重算像素、重设键（页面不在 harness 里），没在密度不同的设备上验。
 
 ### LS-76 [P1] 鸿蒙：展开后九键旁边的数字侧区、两侧符号栏、换边箭头
 - **前提**：鸿蒙，B0-九键，Mate X7 模拟器展开；**分体时其他面板** 靠右，**宽屏时窄键盘旁边** 数字侧区。
 - **操作**：点侧区的 7；点换边箭头；设置里改成两侧符号栏，点左列的「，」；改成空着。
 - **预期**：同 LS-60、LS-63、LS-64、LS-65：侧区贴屏边，7 上屏；箭头把九键和侧区一起换边，设置页显示靠左；两侧符号栏时九键居中、没有箭头；空着时只有箭头。设置里这两项在用不到分体的屏上灰掉。
-- **设备**：手动（Mate X7 模拟器，截图见 dev/design/073-hm-foldable-report.md）。
+- **设备**：手动（Mate X7 模拟器，截图见 dev/design/073-hm-foldable-report.md）。未验：设置页显示靠左、两项灰掉、两侧符号栏和空着（模拟器包没有数据组，App 的设置传不到键盘）。
+
+### LS-77 [P1] 鸿蒙：展开竖拿时调悬浮键盘的宽度，松手后不弹回
+- **前提**：鸿蒙，B0，Mate X7 模拟器展开竖拿（673×841 vp）；**横屏键盘样式** 选"悬浮"。
+- **操作**：按住悬浮键盘底条左边的按钮往左拖，调宽一些，松手；收起键盘再点框。
+- **预期**：松手后宽度就是刚调的（同安卓：展开竖拿的宽度、位置记在横屏那份里，读写同一份）；再弹出还是这个宽度。折起来（外屏）用竖屏那份。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 KeyboardActs.floatingKeysAreTheStylesShape（673×841 选横屏那份，337×841 选竖屏那份）；设备上手动一次（截图见 dev/design/073-hm-foldable-report.md）。
