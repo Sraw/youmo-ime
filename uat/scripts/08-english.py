@@ -27,14 +27,7 @@ def en02(d):
     return f"候选 {c[:3]}，框里「{t}」"
 
 
-@case("EN-37", base="B0-英文", mutates="learn", platforms="harmony", needs="harmony:看 App 的 onChange")
-def en37(d):
-    d.type("ok", after=0.5)
-    t, told = d.field_text(), d.told()
-    check(t == "ok" and told == "ok", f"框里「{t}」，App 收到「{told}」")
-    d.space()
-    d.expect_field("ok ")
-    return f"App 收到「{told}」"
+case("EN-37", base="B0-英文", platforms="harmony", needs="harmonyunit:BoardsHarness 的 englishWordInTheFieldWhileTyped")(lambda d: None)
 
 
 def harmony_web(d, key="4"):

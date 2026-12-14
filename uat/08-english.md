@@ -192,6 +192,7 @@
 - **前提**：B0-英文，鸿蒙。
 - **操作**：在 App 页的「多行」框点 o k，不按空格，看框下面的「App 收到：」；再按空格。
 - **预期**：不按空格时就是「App 收到：ok」（App 的「发送」不会少最后一个词）；按空格后框里是「ok 」。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness.englishWordInTheFieldWhileTyped。
 
 ### EN-39 [P1] 鸿蒙：网页框里九键英文快打，词不散
 - **前提**：B0-英文，鸿蒙，UAT 包（`--ps uat web` 打开一个只有普通网页输入框的页）。

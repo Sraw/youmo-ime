@@ -76,10 +76,31 @@ export class FakeField implements Field {
     return this.attribute;
   }
 
+  // up or down a line at the same column, at most its end; past the first or last line, the text's start or end (as a
+  // plain TextArea; not measured)
+  private line(at: number, down: boolean): number {
+    const from = this.text.lastIndexOf('\n', at - 1) + 1;
+    if (down) {
+      const next = this.text.indexOf('\n', at);
+      if (next < 0) {
+        return this.text.length;
+      }
+      const end = this.text.indexOf('\n', next + 1);
+      return Math.min(next + 1 + at - from, end < 0 ? this.text.length : end);
+    }
+    if (from === 0) {
+      return 0;
+    }
+    const before = this.text.lastIndexOf('\n', from - 2) + 1;
+    return Math.min(before + at - from, from - 1);
+  }
+
   moveCursorSync(direction: number): void {
     this.calls.push(`moveCursor ${direction}`);
     const at = direction === inputMethodEngine.Direction.CURSOR_LEFT ? Math.max(0, this.start - 1) :
-      direction === inputMethodEngine.Direction.CURSOR_RIGHT ? Math.min(this.text.length, this.end + 1) : this.start;
+      direction === inputMethodEngine.Direction.CURSOR_RIGHT ? Math.min(this.text.length, this.end + 1) :
+        direction === inputMethodEngine.Direction.CURSOR_UP ? this.line(this.start, false) :
+          direction === inputMethodEngine.Direction.CURSOR_DOWN ? this.line(this.end, true) : this.start;
     this.moved(at, at);
   }
 
@@ -89,6 +110,10 @@ export class FakeField implements Field {
       this.moved(Math.max(0, this.start - 1), this.end);
     } else if (movement.direction === inputMethodEngine.Direction.CURSOR_RIGHT) {
       this.moved(this.start, Math.min(this.text.length, this.end + 1));
+    } else if (movement.direction === inputMethodEngine.Direction.CURSOR_UP) {
+      this.moved(this.line(this.start, false), this.end);
+    } else if (movement.direction === inputMethodEngine.Direction.CURSOR_DOWN) {
+      this.moved(this.start, this.line(this.end, true));
     }
   }
 
