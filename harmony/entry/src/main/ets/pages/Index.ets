@@ -1,6 +1,5 @@
 // The app's home page: the text pack, the voice pack, how to turn the input method on, and fields to try it in.
 import { common } from '@kit.AbilityKit';
-import BuildProfile from 'BuildProfile';
 import { fileIo, picker, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
@@ -356,10 +355,6 @@ struct Index {
         TextInput({ placeholder: '邮箱：字母和 . 原样' }).type(InputType.Email).id('try-email')
         TextInput({ placeholder: '网址' }).type(InputType.URL).id('try-url')
         TextInput({ placeholder: '数字' }).type(InputType.Number).id('try-number')
-        // a UAT build's alone: fields no one above is, for KB-370, TB-352 and VO-82
-        if (BuildProfile.DEBUG && BuildProfile.UAT) {
-          UatFields()
-        }
       }
       .padding(24)
       .width('100%')
@@ -370,48 +365,5 @@ struct Index {
     .align(Alignment.Top)
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
-  }
-}
-
-/** A UAT build's chat box (several lines, Return sends), one line that sends, one that searches, and the app emptying
- *  the chat box during a talk, with what each field reports in hilog. */
-@ComponentV2
-struct UatFields {
-  @Local chat: string = '';
-  private chatController: TextAreaController = new TextAreaController();
-
-  build() {
-    Column({ space: 8 }) {
-      // above the chat box: the keyboard leaves it in sight
-      Button('UAT 清空').focusable(false).id('uat-clear').onClick(() => {
-        hilog.info(0x5970, 'youmo', 'uat clear');
-        // a text set while the keyboard's preview shows is not taken: the controller's delete is, as an app's send
-        this.chatController.deleteText();
-        this.chat = '';
-      })
-      TextArea({ placeholder: '聊天：回车发送', text: this.chat, controller: this.chatController }).height(72)
-        .enterKeyType(EnterKeyType.Send)
-        .id('uat-chat')
-        .onChange((value: string) => {
-          this.chat = value;
-          hilog.info(0x5970, 'youmo', 'uat chat: %{public}s', JSON.stringify(value));
-        })
-        .onTextSelectionChange((start: number, end: number) => {
-          hilog.info(0x5970, 'youmo', 'uat chat sel %{public}d-%{public}d', start, end);
-        })
-        .onSubmit(() => {
-          hilog.info(0x5970, 'youmo', 'uat chat SENT');
-        })
-      TextInput({ placeholder: '一行：回车发送' }).enterKeyType(EnterKeyType.Send).id('uat-send-line')
-        .onSubmit(() => {
-          hilog.info(0x5970, 'youmo', 'uat line SENT');
-        })
-      TextInput({ placeholder: '搜索：回车搜索' }).enterKeyType(EnterKeyType.Search).id('uat-search')
-        .onSubmit(() => {
-          hilog.info(0x5970, 'youmo', 'uat search SEARCHED');
-        })
-    }
-    .width('100%')
-    .alignItems(HorizontalAlign.Start)
   }
 }
