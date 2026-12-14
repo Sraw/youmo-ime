@@ -1,0 +1,27 @@
+# 2026-12-14-harmonyunit-v0.7.2-150-ge25fdfe88
+
+- 跑法：`harmony/tools/harness.sh`，`uat/tools/uat.py harmony-unit`（/Users/sraw/workspace/youmo-ime-073-hm-foldable/harmony/entry/build/harness-results.tsv）；共 21 条：通过 21
+
+| 编号 | 结果 | 测试 |
+|---|---|---|
+| EN-37 | 通过 | BoardsHarness.englishWordInTheFieldWhileTyped |
+| KB-146 | 通过 | SwipesHarness.spaceSlideMovesTheCursorAndSelects |
+| KB-147 | 通过 | SwipesHarness.backspaceTapSlideAndHold |
+| KB-148 | 通过 | KeySwipesHarness.letterSwipesHoldAndQuickTaps |
+| KB-150 | 通过 | SwipesHarness.backspaceUpClearsDownRestores |
+| KB-151 | 通过 | SwipesHarness.spaceSlideMovesInThePreedit |
+| KB-161 | 通过 | KeySwipesHarness.strokeFilterOnTheLetters |
+| KB-162 | 通过 | KeySwipesHarness.hiddenWhileBackspaceHeldStopsDeleting |
+| KB-163 | 通过 | KeySwipesHarness.swipeSelectUpALine |
+| KB-169 | 通过 | BoardsHarness.pinyinOnFourteenEighteenAndZhuyinNine |
+| KB-170 | 通过 | BoardsHarness.englishNinePredicts |
+| KB-171 | 通过 | KeySwipesHarness.bracketsInPairs |
+| KB-173 | 通过 | BoardsHarness.zhuyinFullThenNineMultiTap |
+| KB-174 | 通过 | BoardsHarness.englishNineMultiTap |
+| KB-301 | 通过 | KeySwipesHarness.swipeCommandsToTheEnds |
+| KB-317 | 通过 | BoardsHarness.nineLettersOfAKey |
+| LS-68 | 通过 | KeyboardActs.splitLettersInHalvesOthersDock |
+| LS-73 | 通过 | TypingHarness.foldKeepsTheCodeForTheSameField；TypingHarness.aFoldsLaterEventKeepsTheCode；TypingHarness.foldThenAnotherFieldDropsTheCode |
+| LS-74 | 通过 | KeyboardActs.foldLetsGoOfTheFinger |
+| LS-75 | 通过 | KeyboardActs.densityChangeBuildsAnew；KeyboardActs.densityChangeMakesTheTouchesAnew |
+| LS-77 | 通过 | KeyboardActs.floatingKeysAreTheStylesShape |
