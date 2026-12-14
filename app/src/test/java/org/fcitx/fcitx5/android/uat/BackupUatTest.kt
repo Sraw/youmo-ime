@@ -550,7 +550,7 @@ class BackupUatTest {
     fun aRestoreLeavesTheResourcePacksAsTheyWere() {
         phoneStorage()
         val root = File(appContext.createDeviceProtectedStorageContext().filesDir, "packs").apply { deleteRecursively() }
-        val shelf = PackShelf(root, listOf(TestShelves.packs.publicKey), TestShelves.requirements).apply { load() }
+        val shelf = TestShelves.rustShelf(root).apply { load() }
         for (kind in listOf(PackKind.TEXT, PackKind.VOICE)) {
             assertTrue("$kind", shelf.import(TestShelves.pack(kind).inputStream()) is ImportResult.Imported)
         }
@@ -568,7 +568,7 @@ class BackupUatTest {
         val after = contents()
         assertEquals(before.keys, after.keys)
         for ((path, bytes) in before) assertArrayEquals(path, bytes, after.getValue(path))
-        val reopened = PackShelf(root, listOf(TestShelves.packs.publicKey), TestShelves.requirements).apply { load() }
+        val reopened = TestShelves.rustShelf(root).apply { load() }
         for (kind in listOf(PackKind.TEXT, PackKind.VOICE)) {
             assertEquals("$kind", shelf.dir(kind), reopened.dir(kind))
             assertEquals("$kind", shelf.installed(kind)!!.version, reopened.installed(kind)?.version)

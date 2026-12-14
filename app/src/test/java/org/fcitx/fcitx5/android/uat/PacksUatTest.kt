@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.pack.PackRequirement
 import org.fcitx.fcitx5.android.pack.PackShelf
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
+import org.fcitx.fcitx5.android.pack.Shelf
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.PacksFragment
@@ -129,12 +130,11 @@ class PacksUatTest {
     fun aTextPackTooOldSaysWhichVersionIsNeeded() {
         val root = Files.createTempDirectory("packs").toFile()
         try {
-            val shelf = PackShelf(root, listOf(TestShelves.packs.publicKey), TestShelves.requirements)
+            val shelf = TestShelves.rustShelf(root)
             shelf.load()
             assertTrue(shelf.import(TestShelves.pack(PackKind.TEXT, version = 1).inputStream()) is ImportResult.Imported)
-            val strict = PackShelf(
+            val strict = TestShelves.rustShelf(
                 root,
-                listOf(TestShelves.packs.publicKey),
                 TestShelves.requirements + (PackKind.TEXT to PackRequirement.of(PackKind.TEXT, format = 1, minVersion = 2)),
             )
             strict.load()
@@ -185,10 +185,10 @@ class PacksUatTest {
     fun aVoicePackOlderThanTheAppTakesAsksForTheNewOneAndVoiceStaysOff() {
         val dir = Files.createTempDirectory("packs").toFile()
         val app = TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_MIN_VERSION))
-        val old = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements).apply { load() }
+        val old = TestShelves.rustShelf(dir).apply { load() }
         assertTrue(old.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
         assertTrue(old.import(TestShelves.pack(PackKind.VOICE, version = 1, format = BuildConfig.PACK_VOICE_FORMAT).inputStream()) is ImportResult.Imported)
-        val shelf = PackShelf(dir, listOf(TestShelves.packs.publicKey), app).apply { load() }
+        val shelf = TestShelves.rustShelf(dir, app).apply { load() }
         try {
             KeyboardHarness().use { h ->
                 h.start()
@@ -249,11 +249,11 @@ class PacksUatTest {
     @Test
     fun aVoicePackForANewerAppAsksForTheAppsUpdate() {
         val dir = Files.createTempDirectory("packs").toFile()
-        val newer = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format = 2, minVersion = 1)))
+        val newer = TestShelves.rustShelf(dir, TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format = 2, minVersion = 1)))
         newer.load()
         assertTrue(newer.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
         assertTrue(newer.import(TestShelves.pack(PackKind.VOICE, version = 5, format = 2).inputStream()) is ImportResult.Imported)
-        val shelf = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements).apply { load() }
+        val shelf = TestShelves.rustShelf(dir).apply { load() }
         assertTrue(shelf.status(PackKind.VOICE) is PackStatus.NeedsNewerApp)
         try {
             KeyboardHarness().use { h ->
@@ -406,10 +406,10 @@ class PacksUatTest {
     }
 
     private fun shelfAt(root: File, now: () -> Long = System::currentTimeMillis) =
-        PackShelf(root, listOf(TestShelves.packs.publicKey), TestShelves.requirements, clock = now).apply { load() }
+        TestShelves.rustShelf(root, clock = now).apply { load() }
 
     // a byte changed, its size not: what a start does not see
-    private fun damage(shelf: PackShelf, kind: PackKind) {
+    private fun damage(shelf: Shelf, kind: PackKind) {
         val path = if (kind == PackKind.TEXT) "handwriting/test.txt" else "voice/test.txt"
         val file = File(shelf.dir(kind)!!, path)
         file.writeBytes(file.readBytes().also { it[0] = (it[0].toInt() xor 1).toByte() })
@@ -487,17 +487,16 @@ class PacksUatTest {
         val restartedOn = java.util.concurrent.LinkedBlockingQueue<Thread>()
         PackStore.restartHost = { restartedOn.add(Thread.currentThread()); true }
         try {
-            // its files not readable at first (no descriptor left): read, nothing found nor marked
-            var unreadable = true
-            val shelf = PackShelf(root, listOf(TestShelves.packs.publicKey), TestShelves.requirements, openFile = { file ->
-                if (unreadable) throw java.io.IOException("EMFILE") else file.inputStream()
-            }).apply { load() }
+            // its file not readable at first (there but not opened, as with no descriptor left): read, nothing found nor marked
+            val shelf = TestShelves.rustShelf(root).apply { load() }
             assertTrue(shelf.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
+            val file = File(shelf.dir(PackKind.TEXT)!!, "handwriting/test.txt")
+            assertTrue(file.setReadable(false))
             PackStore.useShelf(shelf)
             val failure = java.io.IOException("Map failed")
             assertFalse(PackStore.verifyAfterFailure(PackKind.TEXT, failure))
             assertNull(shelf.verifiedAt(PackKind.TEXT))
-            unreadable = false
+            assertTrue(file.setReadable(true))
             damage(shelf, PackKind.TEXT)
             assertFalse(PackStore.verifyAfterFailure(PackKind.TEXT, failure))
             assertTrue(PackStore.ready(PackKind.TEXT))

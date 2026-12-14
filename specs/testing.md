@@ -292,7 +292,10 @@ voice hint: since 0.6.0 there is one build, and voice is everyone's default (the
 is a notice, not a hidden button).
 
 The resource packs in JVM tests: `TestShelves` (app test sources) makes tiny packs signed with the
-committed test key (`TestPacks`, ime-core testFixtures) and installs them through `PackStore.useShelf`;
+committed test key (`TestPacks`, ime-core testFixtures) and installs them through `PackStore.useShelf`,
+on the app's own shelf (`RustPackShelf` over the host's build of the library; `TestShelves.rustShelf` for a test's own
+root): it makes a new status object each read, as on a device, so a `===` between two reads fails here too (0.7.2's
+voice hung on one that ime-core's `PackShelf`, holding one object till the next load, let pass; `VoiceModelsOutdatedTest`);
 `KeyboardHarness` installs both, so a keyboard test sees the keyboard, not the gate. The text pack has the engine
 data the test tasks declare linked in (`compileEngineData`'s pinyin, `compileEngineTables`' tables and strokes; no
 English, no sentence models), which a Rust engine opened through `RustEngineFiles` maps as from an imported pack;

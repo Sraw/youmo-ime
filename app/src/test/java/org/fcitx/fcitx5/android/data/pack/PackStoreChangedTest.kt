@@ -15,7 +15,6 @@ import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackRequirement
-import org.fcitx.fcitx5.android.pack.PackShelf
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.pack.Replacing
@@ -45,7 +44,7 @@ class PackStoreChangedTest {
         val countedAtRestart = mutableListOf<Int>()
         PackStore.restartHost = { countedAtRestart.add(PackStore.state.value.generation); true }
         try {
-            val shelf = PackShelf(root, listOf(TestShelves.packs.publicKey), TestShelves.requirements).apply { load() }
+            val shelf = TestShelves.rustShelf(root).apply { load() }
             for (kind in PackKind.entries) assertTrue(shelf.import(TestShelves.pack(kind).inputStream()) is ImportResult.Imported)
             PackStore.useShelf(shelf)
             for (kind in listOf(PackKind.VOICE, PackKind.TEXT)) {
@@ -86,7 +85,7 @@ class PackStoreChangedTest {
     private fun importWithRestart(restart: () -> Boolean) {
         val root = Files.createTempDirectory("packs").toFile()
         try {
-            val shelf = PackShelf(root, listOf(TestShelves.packs.publicKey), TestShelves.requirements).apply { load() }
+            val shelf = TestShelves.rustShelf(root).apply { load() }
             assertTrue(shelf.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
             PackStore.useShelf(shelf)
             PackStore.restartHost = restart
@@ -111,7 +110,7 @@ class PackStoreChangedTest {
         val restart = PackStore.restartHost
         PackStore.restartHost = { true }
         try {
-            val shelf = PackShelf(root, listOf(TestShelves.packs.publicKey), TestShelves.requirements).apply { load() }
+            val shelf = TestShelves.rustShelf(root).apply { load() }
             assertTrue(shelf.import(TestShelves.pack(PackKind.TEXT, version = 2).inputStream()) is ImportResult.Imported)
             PackStore.useShelf(shelf)
             val file = File(root, "old.youmopack").apply { writeBytes(TestShelves.pack(PackKind.TEXT)) }
@@ -130,7 +129,7 @@ class PackStoreChangedTest {
             assertEquals(listOf(1 to 2, 1 to 2), asked)
             val newer = File(root, "new.youmopack").apply { writeBytes(TestShelves.pack(PackKind.TEXT, version = 3)) }
             assertTrue(runBlocking { PackStore.import(resolver, Uri.fromFile(newer)) { _, _ -> error("asked") } } is ImportResult.Imported)
-            PackStore.useShelf(PackShelf(File(root, "empty"), listOf(TestShelves.packs.publicKey), TestShelves.requirements).apply { load() })
+            PackStore.useShelf(TestShelves.rustShelf(File(root, "empty")).apply { load() })
             // a provider that gives its stream only once must still be read
             val oneShot = Uri.parse("content://packs.test/old.youmopack")
             var opened = 0
@@ -170,8 +169,8 @@ class PackStoreChangedTest {
         try {
             var runs = true
             val two = PackRequirement(1..2, mapOf(PackKind.VOICE.engine to 1, EngineSupport.FUN to 1))
-            val shelf = PackShelf(
-                root, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.VOICE to two),
+            val shelf = TestShelves.rustShelf(
+                root, TestShelves.requirements + (PackKind.VOICE to two),
                 support = { engine -> Refusal.Unsupported.Reason.CPU.takeIf { engine == EngineSupport.FUN && !runs } },
             ).apply { load() }
             assertTrue(shelf.import(TestShelves.pack(PackKind.VOICE, version = 2).inputStream()) is ImportResult.Imported)
@@ -209,7 +208,7 @@ class PackStoreChangedTest {
         PackStore.restartHost = { true }
         try {
             val needed = PackRequirement.of(PackKind.TEXT, format = 1, minVersion = 2)
-            val shelf = PackShelf(root, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.TEXT to needed)).apply { load() }
+            val shelf = TestShelves.rustShelf(root, TestShelves.requirements + (PackKind.TEXT to needed)).apply { load() }
             assertTrue(shelf.import(TestShelves.pack(PackKind.TEXT, version = 3).inputStream()) is ImportResult.Imported)
             PackStore.useShelf(shelf)
             val resolver = RuntimeEnvironment.getApplication().contentResolver
@@ -242,10 +241,10 @@ class PackStoreChangedTest {
         val dir = Files.createTempDirectory("packs").toFile()
         val format = BuildConfig.PACK_VOICE_FORMAT
         val app = TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format, BuildConfig.PACK_VOICE_MIN_VERSION))
-        val beta = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format, 3))).apply { load() }
+        val beta = TestShelves.rustShelf(dir, TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format, 3))).apply { load() }
         assertTrue(beta.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
         assertTrue(beta.import(TestShelves.pack(PackKind.VOICE, version = 3, format = format).inputStream()) is ImportResult.Imported)
-        val shelf = PackShelf(dir, listOf(TestShelves.packs.publicKey), app).apply { load() }
+        val shelf = TestShelves.rustShelf(dir, app).apply { load() }
         val restart = PackStore.restartHost
         PackStore.restartHost = { true }
         try {

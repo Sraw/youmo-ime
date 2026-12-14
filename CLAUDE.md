@@ -23,7 +23,7 @@ any change to behaviour or settings.
   Ed25519-signed; `youmo-pack`'s shelf (`lib/engine-rs/pack`, through engine-binding's `RustPackShelf`; ime-core's `PackShelf` is its oracle in tests) checks and installs them, `PackStore`/`AppData` (app
   `data/pack/`) read them. Without the text pack the keyboard is `PackGateView`; without the voice pack
   the microphone says so. `RECORD_AUDIO` is asked for on first voice use. JVM tests get packs from
-  `TestShelves` (KeyboardHarness installs both); devices through the debug build's `PackImportProvider`.
+  `TestShelves` (KeyboardHarness installs both; the app's Rust shelf, a new status object each read); devices through the debug build's `PackImportProvider`.
 - `lib/engine-rs` — the engine's port to Rust, for other platforms (specs/rust-engine.md): a Cargo
   workspace outside Gradle, part by part, held to the Kotlin engine's answers bit for bit. Every build runs the
   Rust engine and only it (`RustEngineSetup`); Kotlin's (ime-core `engine/`) stays only in tests: the parity oracle
