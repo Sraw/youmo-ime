@@ -2167,6 +2167,8 @@ class HarmonyDriver(Driver):
         self.field = HARMONY_FIELDS["text"]
         self._keys = None
         self._step = None
+        # whether the build has the data group the keyboard reads settings from; told by the first reset
+        self.grouped = True
 
     def _need(self, what):
         if not self.hdc:
@@ -2337,7 +2339,11 @@ class HarmonyDriver(Driver):
         added = HARMONY_BASES[base][0]
         self._set_methods(["engine-pinyin", "keyboard-us"] + ([added] if added else []))
         # as Android's and iOS's baselines: a case that wants 句首自动大写 opens it, the others type lowercase as they did
-        self.settings(english_auto_caps=False)
+        # (where the keyboard reads only its own sandbox, nothing can reach it: the field focused all the same)
+        if self.grouped:
+            self.settings(english_auto_caps=False)
+        else:
+            self._come_up()
         self.press("lang", HARMONY_BASES[base][1], after=0.5)
         if base in HARMONY_PINYIN_KEYBOARDS:
             self.choose_keyboard("pinyin", HARMONY_PINYIN_KEYBOARDS[base])
@@ -2365,6 +2371,9 @@ class HarmonyDriver(Driver):
     def settings(self, **values):
         """text settings no page writes, put there by the app's uat build; the keyboard started anew with them"""
         self._need("写设置")
+        # the app writes into its own sandbox then, which the keyboard never reads: the case would fail on defaults
+        if not self.grouped:
+            raise Blocked("这个鸿蒙包没有应用数据组，键盘收不到设置")
         for key, value in values.items():
             self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; hilog -r")
             typed = " --ps type bool" if isinstance(value, bool) else " --ps type int" if isinstance(value, int) else ""
@@ -2395,7 +2404,8 @@ class HarmonyDriver(Driver):
             self.hdc.sh("hilog -r")
             return self._reset_group(again=False)
         # a build without the group has nothing there
-        if said[-1] != "reset" and "no data group" not in said[-1]:
+        self.grouped = "no data group" not in said[-1]
+        if said[-1] != "reset" and self.grouped:
             raise Blocked(f"鸿蒙的 App 没清掉数据组：{said[-1]}")
 
     def hold(self, i):

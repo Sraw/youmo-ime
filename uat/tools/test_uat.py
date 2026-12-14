@@ -2227,6 +2227,22 @@ class HarmonyDriverTest(unittest.TestCase):
         d._reset_group()
         self.assertEqual("aa force-stop io.github.sraw.youmo", hdc.ran[-1])
 
+    def test_a_build_without_the_data_group_blocks_a_setting_the_keyboard_would_never_read(self):
+        no_group = _HARMONY_KEYS_LOG + "x E A05970/youmo: uat: not reset: no data group: 12300002\nx I A05970/youmo: uat: set\n"
+        d, hdc = self.driver(log=no_group)
+        with mock.patch.object(uat.time, "sleep"):
+            d.reach("B0", None)
+            self.assertNotIn("--ps uat set", " | ".join(hdc.ran))
+            self.assertIn((660, 1235), hdc.clicks())
+            with self.assertRaises(uat.Blocked) as e:
+                d.settings(key_drawing="Glide")
+        self.assertIn("数据组", str(e.exception))
+        d, hdc = self.driver()
+        with mock.patch.object(uat.time, "sleep"):
+            d.reach("B0", None)
+            d.settings(key_drawing="Glide")
+        self.assertIn("--ps key key_drawing", " | ".join(hdc.ran))
+
     def test_deleting_the_pack_confirms_in_the_dialog_not_on_the_page(self):
         page = _node("", "[0,0][9,9]", children=[
             _node("pack-import", "[0,0][10,10]", "导入文字包"), _node("pack-delete", "[0,20][10,30]", "删除"),
