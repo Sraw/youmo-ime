@@ -1,5 +1,6 @@
 // The app's home page: the text pack, the voice pack, how to turn the input method on, and fields to try it in.
 import { common } from '@kit.AbilityKit';
+import BuildProfile from 'BuildProfile';
 import { fileIo, picker, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
@@ -51,6 +52,8 @@ class VoiceLibraryRun implements VoiceRun {
 @ComponentV2
 struct Index {
   @Local told: string = '';
+  @Local chat: string = '';
+  private chatController: TextAreaController = new TextAreaController();
   @Local imports: PackImports = APP_IMPORTS;
   @Local state: string = '';
   // a file is there, of use or not
@@ -347,6 +350,15 @@ struct Index {
           Text('App 收到：').fontSize(14).fontColor(GREY)
           Text(this.told).fontSize(14).fontColor(GREY).id('try-told')
         }
+        // the app emptying the chat box during a talk (VO-82), above the fields where the keyboard leaves it in sight
+        if (BuildProfile.DEBUG && BuildProfile.UAT) {
+          Button('UAT 清空').focusable(false).id('uat-clear').onClick(() => {
+            hilog.info(0x5970, 'youmo', 'uat clear');
+            // a text set while the keyboard's preview shows is not taken: the controller's delete is, as an app's send
+            this.chatController.deleteText();
+            this.chat = '';
+          })
+        }
         // one field of each kind the keyboard treats apart: several lines, and those whose keys type themselves
         TextArea({ placeholder: '多行：打字，回车换行' }).height(96).id('try-lines')
           .onChange((value: string) => {
@@ -355,6 +367,26 @@ struct Index {
         TextInput({ placeholder: '邮箱：字母和 . 原样' }).type(InputType.Email).id('try-email')
         TextInput({ placeholder: '网址' }).type(InputType.URL).id('try-url')
         TextInput({ placeholder: '数字' }).type(InputType.Number).id('try-number')
+        // a UAT build's alone: a chat's box (several lines, Return sends) and one line that sends, with what the field
+        // reports in hilog, for KB-370, TB-352 and VO-82, which no field above is
+        if (BuildProfile.DEBUG && BuildProfile.UAT) {
+          TextArea({ placeholder: '聊天：回车发送', text: this.chat, controller: this.chatController }).height(72).enterKeyType(EnterKeyType.Send)
+            .id('uat-chat')
+            .onChange((value: string) => {
+              this.chat = value;
+              hilog.info(0x5970, 'youmo', 'uat chat: %{public}s', JSON.stringify(value));
+            })
+            .onTextSelectionChange((start: number, end: number) => {
+              hilog.info(0x5970, 'youmo', 'uat chat sel %{public}d-%{public}d', start, end);
+            })
+            .onSubmit(() => {
+              hilog.info(0x5970, 'youmo', 'uat chat SENT');
+            })
+          TextInput({ placeholder: '一行：回车发送' }).enterKeyType(EnterKeyType.Send).id('uat-send-line')
+            .onSubmit(() => {
+              hilog.info(0x5970, 'youmo', 'uat line SENT');
+            })
+        }
       }
       .padding(24)
       .width('100%')
