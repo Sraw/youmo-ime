@@ -43,7 +43,7 @@ object TestShelves {
         Runtime.getRuntime().addShutdownHook(Thread { dir.deleteRecursively() })
         val shelf = rustShelf(dir)
         shelf.load()
-        for (kind in kinds) check(shelf.import(pack(kind).inputStream()) is ImportResult.Imported) { "$kind not imported" }
+        for (kind in kinds) shelf.import(pack(kind).inputStream()).let { r -> check(r is ImportResult.Imported) { "$kind not imported: ${(r as? ImportResult.Refused)?.why?.let { "${it.javaClass.simpleName} $it" } ?: r}" } }
         if (PackKind.TEXT in kinds) linkEngineData(shelf.dir(PackKind.TEXT)!!)
         return shelf
     }
