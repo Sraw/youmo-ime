@@ -2163,6 +2163,19 @@ class HarmonyDriverTest(unittest.TestCase):
         d, _ = self.driver([_harmony_layout(cands=("你", "拟", "尼"))])
         self.assertEqual(["你", "拟", "尼"], d.cands())
 
+    def test_a_candidate_drawn_under_its_readings_reads_whole_though_a_character_overhangs_by_a_pixel(self):
+        # as the Mate X7 unfolded lays 「你好」 out under 拼音 readings: 好's cell ends a pixel past the candidate's
+        def text(t, b):
+            return {"attributes": {"type": "Text", "text": t, "bounds": b}}
+
+        def stack(b, *kids):
+            return {"attributes": {"type": "Stack", "bounds": b}, "children": list(kids)}
+        cand = {"attributes": {"id": "cand-0", "bounds": "[29,1454][154,1527]"}, "children": [
+            {"attributes": {"type": "Row", "bounds": "[29,1454][154,1527]"}, "children": [
+                stack("[29,1454][92,1527]", text("你", "[29,1454][92,1527]"), text("nǐ", "[47,1417][73,1454]")),
+                stack("[92,1454][155,1527]", text("好", "[92,1454][155,1527]"), text("hǎo", "[96,1417][150,1454]"))]}]}
+        self.assertEqual("你好", uat._layout_nodes({"children": [cand]}, "cand-")["cand-0"]["text"])
+
     def test_reading_candidates_waits_for_the_bar_to_show(self):
         d, _ = self.driver([_harmony_layout(), _harmony_layout(cands=("你好",))])
         with mock.patch.object(uat.time, "sleep"):
