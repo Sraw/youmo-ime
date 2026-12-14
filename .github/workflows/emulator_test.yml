@@ -112,35 +112,58 @@ jobs:
         id: voice-pack
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          jq -r '.app as $app | .packs[] | select(.pack == "voice") | "tag=v\($app)\nfile=\(.file)\nsha256=\(.sha256)"' app/packs-released.json >> "$GITHUB_OUTPUT"
-          grep -q '^sha256=' "$GITHUB_OUTPUT" || { echo "::error::no voice pack in app/packs-released.json"; exit 1; }
+          voice() { jq -r "([.packs[]? | select(.pack == \"voice\")][0] // {}).$1 // \"\"" app/packs-released.json; }
+          app=$(jq -r '.app // ""' app/packs-released.json) file=$(voice file) sha256=$(voice sha256)
+          if [ -z "$app" ] || ! [[ "$file" =~ ^[A-Za-z0-9._-]+\.youmopack$ ]] || ! [[ "$sha256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::app/packs-released.json: the voice pack needs the app's version, a .youmopack file and a 64-hex sha256 (app='$app' file='$file' sha256='$sha256')"
+            exit 1
+          fi
+          printf 'tag=v%s\nfile=%s\nsha256=%s\n' "$app" "$file" "$sha256" >> "$GITHUB_OUTPUT"
 
-      - name: Cache the voice pack
+      - name: Restore the voice pack
         id: voice-pack-cache
         if: ${{ !cancelled() && steps.voice-pack.outcome == 'success' }}
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: .gradle/ci-voice-pack
           key: voice-pack-${{ steps.voice-pack.outputs.sha256 }}
 
+      # a cached file that fails the checksum is fetched once more (its key cannot be saved again, so it is not)
       - name: Download the voice pack
+        id: voice-pack-download
         if: ${{ !cancelled() && steps.voice-pack.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          HIT: ${{ steps.voice-pack-cache.outputs.cache-hit }}
           TAG: ${{ steps.voice-pack.outputs.tag }}
           FILE: ${{ steps.voice-pack.outputs.file }}
           SHA256: ${{ steps.voice-pack.outputs.sha256 }}
         run: |
-          if [ "${{ steps.voice-pack-cache.outputs.cache-hit }}" != true ]; then
-            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$FILE" --dir .gradle/ci-voice-pack --clobber
+          check() { echo "$SHA256  .gradle/ci-voice-pack/$FILE" | sha256sum -c -; }
+          if [ "$HIT" = true ]; then
+            check && exit 0
+            echo "::warning::the cached $FILE failed its checksum: downloading it again"
           fi
-          echo "$SHA256  .gradle/ci-voice-pack/$FILE" | sha256sum -c -
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$FILE" --dir .gradle/ci-voice-pack --clobber
+          check
+
+      - name: Save the voice pack
+        if: ${{ !cancelled() && steps.voice-pack-download.outcome == 'success' && steps.voice-pack-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: .gradle/ci-voice-pack
+          key: voice-pack-${{ steps.voice-pack.outputs.sha256 }}
+
+      # uploaded above already: the voice run's report is to hold its own results alone
+      - name: Clear the first run's reports
+        if: ${{ !cancelled() && steps.voice-pack-download.outcome == 'success' }}
+        run: rm -rf app/build/reports/androidTests app/build/outputs/androidTest-results
 
       # a fresh emulator (the runner makes the AVD again): installDebug, the voice pack alone, the one class. RAM
       # for the recognizer's models (some 750 MB of native heap at the peak); a timeout of its own: a voice run that never
       # ends must not hold the job to its 60 minutes
       - name: Run the voice engine test
-        if: ${{ !cancelled() && steps.voice-pack.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.voice-pack-download.outcome == 'success' }}
         timeout-minutes: 20
         env:
           VOICE_PACK: ${{ steps.voice-pack.outputs.file }}
@@ -158,9 +181,8 @@ jobs:
             adb shell content call --uri content://io.github.sraw.youmo.debug.uat.packs --method state | grep -Eq 'voice=v[0-9]+([^0-9:]|$)'
             ./gradlew --build-cache :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.fcitx.fcitx5.android.input.voice.VoiceEngineTest
 
-      # the reports above were uploaded before this run wrote over them
       - name: Upload voice test report
-        if: ${{ always() && steps.voice-pack.outcome == 'success' }}
+        if: ${{ always() && steps.voice-pack-download.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: emulator-voice-test-report-${{ matrix.api }}
