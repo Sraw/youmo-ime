@@ -6,8 +6,8 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Instant;
 use youmo_board::forward_clock::ForwardClock;
 
-/// Swift's clock, read on the thread that calls into Rust (the main thread), within a door's call: it must not call
-/// back into Rust.
+/// Swift's clock, read on the thread that calls into Rust (the main thread), within a door's call and outside the clock's
+/// lock: it may call back into Rust, but not into the field's doors, whose field is borrowed while it reads.
 #[uniffi::export(with_foreign)]
 pub trait KeyClockPort: Send + Sync {
     /// The uptime in ms, as touches' timestamps count it.
@@ -19,9 +19,14 @@ struct Clock {
     // which port: a reading of one set since is not the clock's
     given: u64,
     forward: ForwardClock,
+    // the readings' order, as taken before reading: one overtaken by a later is not a step back
+    taken: u64,
+    applied: u64,
+    last: i64,
 }
 
-static CLOCK: Mutex<Clock> = Mutex::new(Clock { port: None, given: 0, forward: ForwardClock::new() });
+static CLOCK: Mutex<Clock> =
+    Mutex::new(Clock { port: None, given: 0, forward: ForwardClock::new(), taken: 0, applied: 0, last: 0 });
 
 /// The clock Rust's windows read from now on, for the process.
 #[uniffi::export]
@@ -30,9 +35,13 @@ pub fn key_clock(port: Arc<dyn KeyClockPort>) {
 }
 
 fn give(port: Option<Arc<dyn KeyClockPort>>) {
-    let mut c = CLOCK.lock().unwrap_or_else(PoisonError::into_inner);
-    c.port = port;
-    c.given += 1;
+    let old = {
+        let mut c = lock();
+        c.given += 1;
+        std::mem::replace(&mut c.port, port)
+    };
+    // let go after the lock: a port whose end calls back into Rust would otherwise deadlock
+    drop(old);
 }
 
 fn lock() -> MutexGuard<'static, Clock> {
@@ -42,9 +51,10 @@ fn lock() -> MutexGuard<'static, Clock> {
 /// The port's time in ms, never going back; before one is given, the process's own.
 pub(crate) fn now_ms() -> i64 {
     loop {
-        let (port, given) = {
-            let c = lock();
-            (c.port.clone(), c.given)
+        let (port, given, ticket) = {
+            let mut c = lock();
+            c.taken += 1;
+            (c.port.clone(), c.given, c.taken)
         };
         // read outside the lock: a port that calls back into Rust would otherwise deadlock
         let raw = match port {
@@ -56,7 +66,13 @@ pub(crate) fn now_ms() -> i64 {
         };
         let mut c = lock();
         if c.given == given {
-            return c.forward.read(raw);
+            // read before a reading already applied: no later than it, and no step back
+            if c.applied > ticket {
+                return c.last;
+            }
+            c.applied = ticket;
+            c.last = c.forward.read(raw);
+            return c.last;
         }
     }
 }
@@ -75,6 +91,8 @@ mod tests {
     use crate::field_door::{Around, field_end, field_now, field_start};
     use crate::methods_door::{OfferedWord, WordOffer, WordOffers};
     use std::sync::atomic::{AtomicI64, Ordering};
+    use std::sync::mpsc::{Receiver, Sender, channel};
+    use std::thread;
     use youmo_board::context::Context;
 
     // the virtual port's time, while this test holds the clock
@@ -90,6 +108,15 @@ mod tests {
 
     fn advance(ms: i64) {
         AT.fetch_add(ms, Ordering::SeqCst);
+    }
+
+    // the process's own clock again after a test, also where an assertion fails
+    struct Back;
+
+    impl Drop for Back {
+        fn drop(&mut self) {
+            give(None);
+        }
     }
 
     fn at(before: &str, after: &str) -> Context {
@@ -117,13 +144,6 @@ mod tests {
     fn the_windows_go_by_the_port() {
         let _clock = tests_on_the_clock();
         key_clock(Arc::new(Virtual));
-        // the process's own again after, also where an assertion fails
-        struct Back;
-        impl Drop for Back {
-            fn drop(&mut self) {
-                give(None);
-            }
-        }
         let _back = Back;
         // each window's time read off the port, as the harness moves it
         let mut e = Editing::default();
@@ -159,5 +179,41 @@ mod tests {
         assert_eq!(offers.seen(), None);
         advance(1);
         assert_eq!(offers.seen(), Some(7));
+    }
+    // a port whose reading on the thread named `late` waits, once read, until the test lets it go on
+    struct Held {
+        at: AtomicI64,
+        read: Mutex<Sender<()>>,
+        go: Mutex<Receiver<()>>,
+    }
+
+    impl KeyClockPort for Held {
+        fn now_ms(&self) -> i64 {
+            let raw = self.at.load(Ordering::SeqCst);
+            if thread::current().name() == Some("late") {
+                self.read.lock().unwrap().send(()).unwrap();
+                self.go.lock().unwrap().recv().unwrap();
+            }
+            raw
+        }
+    }
+
+    #[test]
+    fn a_reading_overtaken_is_no_step_back() {
+        let _clock = tests_on_the_clock();
+        let ((read, was_read), (go, gone)) = (channel(), channel());
+        let port = Arc::new(Held { at: AtomicI64::new(10_000_000), read: Mutex::new(read), go: Mutex::new(gone) });
+        key_clock(port.clone());
+        let _back = Back;
+        let late = thread::Builder::new().name("late".into()).spawn(now_ms).unwrap();
+        // the late reading has read 10,000,000 and waits; another reads after the clock moved on, and is applied first
+        was_read.recv().unwrap();
+        port.at.fetch_add(50, Ordering::SeqCst);
+        let first = now_ms();
+        go.send(()).unwrap();
+        assert_eq!(late.join().unwrap(), first);
+        // the clock on as it goes, not 50 ahead for good
+        port.at.fetch_add(25, Ordering::SeqCst);
+        assert_eq!(now_ms() - first, 25);
     }
 }

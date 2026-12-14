@@ -9,9 +9,8 @@ pub(super) fn at(before: &str, selected: &str, after: &str) -> Context {
 /// The field started at [seen] a while ago, and its clock.
 pub(super) fn field(seen: &Context) -> (Editing, Rc<Cell<i64>>) {
     let t = Rc::new(Cell::new(0));
-    let mut e = Editing::default();
     let clock = t.clone();
-    e.session.clock = Box::new(move || clock.get());
+    let mut e = Editing::clocked(Box::new(move || clock.get()));
     e.start(seen);
     t.set(1000);
     (e, t)
