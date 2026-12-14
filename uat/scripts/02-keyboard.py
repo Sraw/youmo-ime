@@ -1508,11 +1508,15 @@ def kb346(d):
 def kb148(d):
     d.type("nihao")
     d.slide("a", 0, 1.5)
-    check(d.field_text() == "你好" and not d.preedit(), f"打字时 a 下滑后「{d.field_text()}」")
+    # 打字时不触发编辑类滑动, on by default: the select-all swipe does nothing while pinyin is typed (KB-350)
+    p = d.preedit()
+    check(d.field_text() == "" and p.replace(" ", "") == "nihao", f"打字时 a 下滑后「{d.field_text()}」，拼音行「{p}」")
     d.keep("backspace", 600)
     d.slide("e", 0, -1.5)
     check(d.field_text() == "3", f"e 上滑后「{d.field_text()}」")
     d.type("nihao ")
+    # past the guard's 0.7 s after a pick
+    time.sleep(1.2)
     d.slide("a", 0, 1.5)
     d.type("women ")
     check(d.field_text() == "我们", f"a 下滑后打「我们」，框里是「{d.field_text()}」")
@@ -1537,7 +1541,9 @@ case("KB-151", platforms="harmony", needs="harmonyunit:SwipesHarness 的 spaceSl
 
 @case("KB-160", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
 def kb160(d):
-    d.settings(key_swipes="@1\tfirst-up\nfull/g.down\tswipe_select\nfull/s.down\tchoose_input_method\nfull/d.up\ttext:好的\nfull/h.up\tclipboard")
+    # its swipes come right after a pick, which the typing guard (on by default) swallows (KB-350)
+    d.settings(key_swipes="@1\tfirst-up\nfull/g.down\tswipe_select\nfull/s.down\tchoose_input_method\nfull/d.up\ttext:好的\nfull/h.up\tclipboard",
+               swipe_guard_typing=False)
     d.type("nihao women ")
     d.slide("g", -4, 1.5)
     kept = d.field_text()
@@ -1590,7 +1596,7 @@ def kb162(d):
 
 @case("KB-163", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
 def kb163(d):
-    d.settings(key_swipes="@1\tfirst-up\nfull/g.up\tswipe_select")
+    d.settings(key_swipes="@1\tfirst-up\nfull/g.up\tswipe_select", swipe_guard_typing=False)
     d.type("nihao ")
     d.press("enter")
     d.type("women ")
@@ -1734,7 +1740,7 @@ def kb175(d):
 @case("KB-301", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
 def kb301(d):
     d.settings(key_swipes="@1\tfirst-up\nfull/d.up\ttext:好\nfull/f.down\tfield_start\nfull/g.down\tfield_end\n"
-               "full/j.down\tselect_to_end\nfull/k.down\tselect_to_start")
+               "full/j.down\tselect_to_end\nfull/k.down\tselect_to_start", swipe_guard_typing=False)
     d.type("nihao women ")
     d.slide("f", 0, 1.5)
     d.slide("d", 0, -1.5)
