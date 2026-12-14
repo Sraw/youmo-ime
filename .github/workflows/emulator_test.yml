@@ -3,10 +3,13 @@ name: Emulator Tests
 # Instrumented tests on an emulator: HostTest (the Kotlin host and engine on the device) and SoftKeyboardTest
 # (typing on the real keyboard into a real EditText). The app carries no dictionaries or models: the
 # text pack (test-key signed, which debug builds trust) is imported through the debug build's shell-only
-# provider first, as uat/tools/uat.py's `packs --no-voice` does. The voice pack needs the local voice
-# model directory (youmo.voiceModelDir), which CI does not have till the streaming model is released, so
-# the voice cases (VoiceEngineTest, VoicePolisherTest: package input.voice) run locally only: before a release and after
-# changing the voice models, with the voice pack imported (the only checks on the real models). They need an APK and a device, so they take
+# provider first, as uat/tools/uat.py's `packs --no-voice` does. CI cannot build the voice pack (its models come
+# from the local youmo.voiceModelDir), so VoiceEngineTest runs on its own emulator after the others, on the basic
+# voice pack of the last release (app/packs-released.json; release-key signed, which debug builds trust too),
+# downloaded once and cached by its SHA-256: a failure in one run does not hide the other's result, and the
+# others run without the voice pack as before. VoicePolisherTest stays local for now (it could join that run), and a
+# voice pack not yet released is tested locally only: before a release and after changing the voice models. They need
+# an APK and a device, so they take
 # far longer than the JVM unit tests and do not gate every push: they run weekly, on demand,
 # and on pull requests labelled `emulator`.
 
@@ -65,6 +68,7 @@ jobs:
           rust: android
 
       - name: Build the app and its tests
+        id: build
         run: ./gradlew --build-cache :app:assembleDebug :app:assembleDebugAndroidTest :app:packTextPack
 
       - name: Enable KVM
@@ -96,6 +100,70 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: emulator-test-report-${{ matrix.api }}
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+          retention-days: 14
+
+      # the released basic voice pack, for VoiceEngineTest: its listing names the release (v<app>), the file and the
+      # SHA-256 (the cache key, and checked on a hit too). After the tests above, so a download that fails cannot
+      # stop them
+      - name: Find the released voice pack
+        id: voice-pack
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          jq -r '.app as $app | .packs[] | select(.pack == "voice") | "tag=v\($app)\nfile=\(.file)\nsha256=\(.sha256)"' app/packs-released.json >> "$GITHUB_OUTPUT"
+          grep -q '^sha256=' "$GITHUB_OUTPUT" || { echo "::error::no voice pack in app/packs-released.json"; exit 1; }
+
+      - name: Cache the voice pack
+        id: voice-pack-cache
+        if: ${{ !cancelled() && steps.voice-pack.outcome == 'success' }}
+        uses: actions/cache@v6
+        with:
+          path: .gradle/ci-voice-pack
+          key: voice-pack-${{ steps.voice-pack.outputs.sha256 }}
+
+      - name: Download the voice pack
+        if: ${{ !cancelled() && steps.voice-pack.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.voice-pack.outputs.tag }}
+          FILE: ${{ steps.voice-pack.outputs.file }}
+          SHA256: ${{ steps.voice-pack.outputs.sha256 }}
+        run: |
+          if [ "${{ steps.voice-pack-cache.outputs.cache-hit }}" != true ]; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$FILE" --dir .gradle/ci-voice-pack --clobber
+          fi
+          echo "$SHA256  .gradle/ci-voice-pack/$FILE" | sha256sum -c -
+
+      # a fresh emulator (the runner makes the AVD again): installDebug, the voice pack alone, the one class. RAM
+      # for the recognizer's models (some 750 MB of native heap at the peak); a timeout of its own: a voice run that never
+      # ends must not hold the job to its 60 minutes
+      - name: Run the voice engine test
+        if: ${{ !cancelled() && steps.voice-pack.outcome == 'success' }}
+        timeout-minutes: 20
+        env:
+          VOICE_PACK: ${{ steps.voice-pack.outputs.file }}
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            ./gradlew --build-cache :app:installDebug
+            adb shell content write --uri content://io.github.sraw.youmo.debug.uat.packs/$VOICE_PACK < .gradle/ci-voice-pack/$VOICE_PACK && adb shell content call --uri content://io.github.sraw.youmo.debug.uat.packs --method import --arg $VOICE_PACK | grep -Eq 'result=(imported|already):'
+            adb shell content call --uri content://io.github.sraw.youmo.debug.uat.packs --method state | grep -Eq 'voice=v[0-9]+([^0-9:]|$)'
+            ./gradlew --build-cache :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.fcitx.fcitx5.android.input.voice.VoiceEngineTest
+
+      # the reports above were uploaded before this run wrote over them
+      - name: Upload voice test report
+        if: ${{ always() && steps.voice-pack.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulator-voice-test-report-${{ matrix.api }}
           path: |
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
