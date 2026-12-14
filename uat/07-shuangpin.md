@@ -539,3 +539,9 @@
 - **前提**：B0-双拼（默认的小鹤）。
 - **操作**：打 n i h c，按空格。
 - **预期**：首选「你好」，空格后框里是「你好」（安卓、iOS、鸿蒙一样：同一个 Rust 引擎和同一份双拼方案）。
+
+### SP-100 [P1] 九键双拼左列逐个定字母：abd 上屏 abd
+- **前提**：B0-九键双拼（小鹤）。
+- **操作**：依次点 a、b、d 所在的键，左列依次点 **A**、**B**、**D**，看候选栏第一个，按空格；再点 h e l l o 所在的键，左列点 **H**，看左列。
+- **预期**：左列最后是这个键上的字母（大写）；定完 A B D 候选第一个是 `abd`，空格上屏 abd；hello 定了 H 后左列接着列 e 那个键的字母（有 **E**）。
+- **JVM**：ime-core `PinyinSessionColumnLettersTest.shuangpinsNineKeysTakeLettersToo`、ime-eval `ColumnLettersUatTest.shuangpinsNineKeysTakeLettersOneByOne`；设备上留作冒烟（看左列的样子）。

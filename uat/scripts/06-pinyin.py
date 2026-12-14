@@ -691,7 +691,7 @@ def py167(d):
     code, bar = strip_of(d, "zx ui as bn", "14 键 xian：音节条 xian 在最左")
     d.clear()
     check(code == "xian", f"编码行「{code}」")
-    check(bar == ["xian", "xuan", "zuan", "xia", "zi", "xu", "xi", "zu", "z", "x"], f"音节条 {bar}")
+    check(bar == ["xian", "xuan", "zuan", "xia", "zi", "xu", "xi", "zu", "z", "x", "Z", "X"], f"音节条 {bar}")
     return f"「{code}」{bar}"
 
 
@@ -700,7 +700,7 @@ def py168(d):
     code, bar = strip_of(d, "xc io a bn", "18 键 xian：音节条 xian 在最左")
     d.clear()
     check(code == "xian", f"编码行「{code}」")
-    check(bar == ["xian", "xia", "ci", "xi", "x", "c"], f"音节条 {bar}")
+    check(bar == ["xian", "xia", "ci", "xi", "x", "c", "X", "C"], f"音节条 {bar}")
     return f"「{code}」{bar}"
 
 

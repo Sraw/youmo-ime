@@ -73,8 +73,8 @@ class PinyinSessionT9Test {
         val s = session().type("64426")
         assertEquals("你好", s.candidates[0])
         assertEquals("ni hao", s.preedit)
-        // the first digits' syllables, the best reading's first, the letters of 6 last
-        assertEquals(listOf("ni", "mi", "o", "m", "n"), s.syllables)
+        // the first digits' syllables, the best reading's first, the initials of 6, then its letters
+        assertEquals(listOf("ni", "mi", "o", "m", "n", "M", "N", "O"), s.syllables)
     }
 
     @Test
@@ -135,7 +135,7 @@ class PinyinSessionT9Test {
         assertTrue("gao" in taken.syllables && "hao" in taken.syllables)
         val back = session.apply(Backspace)
         assertEquals("你好", back.candidates[0])
-        assertEquals(listOf("ni", "mi", "o", "m", "n"), back.syllables)
+        assertEquals(listOf("ni", "mi", "o", "m", "n", "M", "N", "O"), back.syllables)
         assertEquals("ni ha", session.apply(Backspace).preedit)
     }
 
@@ -372,7 +372,7 @@ class PinyinSessionT9Test {
         assertEquals("ni'", session.apply(Backspace).preedit)
         // all typed after it gone: backspace gives the syllable back, the separator typed stays
         val back = session.apply(Backspace)
-        assertEquals(listOf("ni", "mi", "o", "m", "n"), back.syllables)
+        assertEquals(listOf("ni", "mi", "o", "m", "n", "M", "N", "O"), back.syllables)
         assertEquals("ni'", back.preedit)
     }
 
@@ -394,7 +394,7 @@ class PinyinSessionT9Test {
         assertEquals("ni'", session.type("1").preedit)
         // the syllable given back, the separator pressed for stays as a typed one does
         val back = session.apply(Backspace)
-        assertEquals(listOf("ni", "mi", "o", "m", "n"), back.syllables)
+        assertEquals(listOf("ni", "mi", "o", "m", "n", "M", "N", "O"), back.syllables)
         assertEquals("ni'", back.preedit)
     }
 

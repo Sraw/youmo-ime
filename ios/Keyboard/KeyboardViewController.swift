@@ -867,7 +867,7 @@ final class KeyboardViewController: UIInputViewController {
         panels.quickReplied(r, wasQuick: wasQuick)
         bar.status = Typing.shared.problem
         keys.composing = !r.preedit.isEmpty
-        keys.syllables = (r.syllables, r.syllablesId)
+        keys.syllables = (r.syllables, r.syllablesId, r.syllablesSaid)
         // the engine may open at a key, after the field's first build
         keys.punctuation = Typing.shared.punctuation()
         notices.told(r)

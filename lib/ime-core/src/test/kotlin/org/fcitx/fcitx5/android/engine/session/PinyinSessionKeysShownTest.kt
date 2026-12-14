@@ -92,6 +92,9 @@ class PinyinSessionKeysShownTest {
         },
     )
 
+    // a key's letter is said as one, the rest as shown
+    private fun saidOf(s: Snapshot) = s.syllables.map { if (NineKeys.isLetter(it)) NineKeys.LETTER_SAID + it else it }
+
     // the bar as the code: each offered one as it shows once taken, its pinyin for TalkBack; taking one reads as with the switch off
     @Test
     @Uat("SP-65")
@@ -101,17 +104,17 @@ class PinyinSessionKeysShownTest {
             listOf(
                 "$name 自然码 uani: sha ua, sh u" to {
                     val s = bar(ZIRANMA, "uani")
-                    assertEquals(bar(ZIRANMA, "uani", keysShown = false).syllables, s.syllablesSaid)
+                    assertEquals(saidOf(bar(ZIRANMA, "uani", keysShown = false)), s.syllablesSaid)
                     assertEquals(listOf("ua", "u"), listOf("sha", "sh").map { s.syllables[s.syllablesSaid.indexOf(it)] })
                 },
                 "$name 小鹤 xkni: xing xk, x x" to {
                     val s = bar(XIAOHE, "xkni")
                     assertEquals(listOf("xk", "x"), listOf("xing", "x").map { s.syllables[s.syllablesSaid.indexOf(it)] })
                 },
-                "$name off: pinyin, nothing said apart" to {
+                "$name off: pinyin, said apart only for the key's letters" to {
                     val s = bar(ZIRANMA, "uani", keysShown = false)
                     assertTrue(s.syllables.toString(), "sha" in s.syllables && "sh" in s.syllables)
-                    assertEquals(emptyList<String>(), s.syllablesSaid)
+                    assertEquals(saidOf(s), s.syllablesSaid)
                 },
                 "$name ua taken: as sha taken with the switch off, the code its keys" to {
                     val on = grouped(letters)
@@ -121,8 +124,8 @@ class PinyinSessionKeysShownTest {
                     assertEquals(offTook.candidates, took.candidates)
                     assertEquals("杀你", took.candidates[0])
                     assertTrue(took.preedit, took.preedit.startsWith("ua"))
-                    assertEquals(emptyList<String>(), offTook.syllablesSaid)
-                    assertEquals(offTook.syllables, took.syllablesSaid)
+                    assertEquals(saidOf(offTook).takeIf { offTook.syllables.any(NineKeys::isLetter) }.orEmpty(), offTook.syllablesSaid)
+                    assertEquals(saidOf(offTook), took.syllablesSaid)
                 },
             )
         }.toTypedArray(),

@@ -725,13 +725,13 @@
 ### PY-167 [P1] 14 键音节条编码行读出的在第一，其余长的在前
 - **前提**：B0-14键。
 - **操作**：点 ZX UI AS BN（xian），看编码行和编码行右边的音节条（左右滑看完）。
-- **预期**：编码行是 `xian`；音节条从左到右是 xian（编码行读出的）、xuan、zuan（四个键的），xia（三个键的），zi、xu、xi、zu（两个键的），最后是声母 z、x。
+- **预期**：编码行是 `xian`；音节条从左到右是 xian（编码行读出的）、xuan、zuan（四个键的），xia（三个键的），zi、xu、xi、zu（两个键的），然后是声母 z、x，最后是 ZX 键的字母 Z、X（PY-313）。
 - **JVM**：`SyllableOrderUatTest.theBarListsTheCodeLinesThenTheLongerOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上照跑。
 
 ### PY-168 [P1] 拼音 18 键音节条编码行读出的在第一，其余长的在前
 - **前提**：B0-拼音18键。
 - **操作**：点 XC IO A BN（xian），看编码行和音节条。
-- **预期**：编码行是 `xian`；音节条从左到右是 xian（编码行读出的）、xia、ci、xi、x、c。
+- **预期**：编码行是 `xian`；音节条从左到右是 xian（编码行读出的）、xia、ci、xi、x、c，最后是 XC 键的字母 X、C（PY-313）。
 - **JVM**：`SyllableOrderUatTest.theBarListsTheCodeLinesThenTheLongerOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上照跑。
 
 ## 笔画筛选
@@ -1047,3 +1047,9 @@
 - **预期**：九键上没有 **形**。18 键上有；点 jk 那个键，候选里留下第一个字码头是 j 或 k 的，编码行 `zhen ·j`（显示键上第一个字母）。双拼选乱序17 时也没有 **形**。
 - **Rust**：`a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none`（九键）、`an_aux_code_typed_on_the_18_keys_takes_any_letter_of_a_key`（18 键上打拼音和辅码，xc 的 c、bn 的 b 都算）、`aux_codes_are_typed_on_the_26_14_and_18_keys_but_not_the_nine_nor_luan17`、`an_aux_codes_letters_are_a_key_s_own_or_a_grouped_keys_all`（cargo test）。
 - **设备**：脚本（九键、18 键）。
+
+### PY-313 [P2] 拼音 14 键：UI 键的音节条列出 U I，逐个定字母打出 ing
+- **前提**：B0，拼音的 **键盘** 选「14 键」。
+- **操作**：点 UI，看编码行上面的音节条；点条上的 **I**；再点 BN、GH，条上依次点 **N**、**G**；看候选。
+- **预期**：点 UI 后音节条最后是 **U I**（以前 UI 一项都不列）；定完 I N G 候选第一个是 `ing`。18 键一样。
+- **JVM**：ime-core `PinyinSessionColumnLettersTest.theFourteenKeysUiOffersItsLetters`。

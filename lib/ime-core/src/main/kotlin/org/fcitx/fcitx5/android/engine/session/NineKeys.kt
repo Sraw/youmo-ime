@@ -32,8 +32,8 @@ internal class NineKeys(
     private val bar: (digits: String) -> Map<String, Int> = { emptyMap() },
 ) {
 
-    /** A syllable taken at [at] for keys [was], [put] in their place (its [spelling], or the key of an initial), a separator [added] after; [then] the input after; [runs] what [pressed] had. */
-    private class Taken(val at: Int, val was: String, val spelling: String, val put: String, var added: Boolean, val then: String, val runs: List<PressedKeys.Run>) {
+    /** A syllable taken at [at] for keys [was], [put] in their place (its [spelling], or the key of an initial), a separator [added] after; [then] the input after; [runs] what [pressed] had; [letter], a key's letter rather than a syllable. */
+    private class Taken(val at: Int, val was: String, val spelling: String, val put: String, var added: Boolean, val then: String, val runs: List<PressedKeys.Run>, val letter: Boolean = false) {
         val length get() = put.length
     }
 
@@ -83,7 +83,8 @@ internal class NineKeys(
 
     /** Offers what the first digits after [from] may be per [graph]: the best reading's syllable, then longer first (more of the digits read), of a length the most taken, then those no tap clearly contradicts, then commoner; then initials of the first digit for 简拼. Nothing when all is taken. */
     fun offer(input: CharSequence, from: Int, graph: SyllableGraph) {
-        val key = (from until input.length).firstOrNull { isKey(input[it]) }
+        // a letter taken off the bar is a fixed letter as 连按's is, but done with
+        val key = (from until input.length).firstOrNull { isKey(input[it]) && !pressed.column(it) }
         if (key == null) {
             show(emptyList(), -1)
             return
@@ -110,7 +111,9 @@ internal class NineKeys(
         for ((s, length) in found) presses[Syllables.spelling(s)] = length
         // an initial taken as a key that alone reads a same-looking syllable (zhuyin ㄓ for zhi and zh): the initial only
         val keyed = initials.filter { keyOf(it) != null }.mapTo(HashSet(), shown)
-        val offered = (order.map { Syllables.spelling(it) }.filterNot { shown(it) in keyed } + initials).take(Action.Syllable.MAX)
+        // the key's own letters last, in capitals (a is 啊, A the letter): abd, ing typed a letter at a time
+        val own = if (at == key && input[key] !in 'A'..'Z') letters.letters(input[key]).filter { it in 'a'..'z' }.map { it.uppercaseChar().toString() } else emptyList()
+        val offered = (order.map { Syllables.spelling(it) }.filterNot { shown(it) in keyed } + initials).take(Action.Syllable.MAX - own.size) + own
         show(offered, at, offered.map { s -> presses[s] ?: 1 })
     }
 
@@ -157,6 +160,12 @@ internal class NineKeys(
         val was = input.substring(at, at + offeredPresses[index])
         val lengthBefore = input.length
         val runs = pressed.runs(at, at + was.length)
+        if (isLetter(spelling)) {
+            input.setCharAt(at, spelling[0])
+            pressed.setColumn(at, spelling.lowercase())
+            taken += Taken(at, was, spelling, spelling, false, input.toString(), runs, letter = true)
+            return cursor
+        }
         // an initial taken as a key goes on into the next, no separator (no syllable is spelt as an initial)
         val key = keyOf(spelling)
         val put = key?.toString() ?: spelling
@@ -207,7 +216,7 @@ internal class NineKeys(
     }
 
     /** The syllables taken and kept, for their digits, under [layout]. */
-    fun takes(layout: String): List<Take> = taken.map { Take(layout, it.runs.joinToString("") { r -> r.keys }, it.spelling) }
+    fun takes(layout: String): List<Take> = taken.filterNot { it.letter }.map { Take(layout, it.runs.joinToString("") { r -> r.keys }, it.spelling) }
 
     /** Whether the separator at [at] is one a syllable taken put after itself, not one typed. */
     fun addedAt(at: Int) = taken.any { it.added && it.at + it.put.length == at }
@@ -220,7 +229,22 @@ internal class NineKeys(
     }
 
     /** Whether a syllable is taken: a pick then is 'H', weighed against the first shown before it was. */
-    val anyTaken get() = taken.isNotEmpty()
+    val anyTaken get() = taken.any { !it.letter }
+
+    /** What is left of [input] from [from], lower case, where it is all fixed letters and some taken off the bar; else null. */
+    fun spelt(input: CharSequence, from: Int): String? {
+        if (from >= input.length || !pressed.anyColumn(from, input.length)) return null
+        val rest = input.subSequence(from, input.length)
+        if (!rest.all { it in 'A'..'Z' || SyllableGraph.isSeparator(it) }) return null
+        return rest.filter { it in 'A'..'Z' }.toString().lowercase()
+    }
+
+    /** [offered] for a screen reader: a key's letter said as one (it says the syllable a and the letter A alike), the rest as [keys] show them or as shown. */
+    fun said(keys: Boolean): List<String> = when {
+        offered.any(::isLetter) -> offered.map { if (isLetter(it)) "$LETTER_SAID$it" else if (keys) it else shown(it) }
+        keys -> offered
+        else -> emptyList()
+    }
 
     // each syllable's commonest character's score; for the order offered only
     private val weights: FloatArray by lazy {
@@ -235,8 +259,14 @@ internal class NineKeys(
         }
     }
 
-    private companion object {
+    companion object {
         // how far past the middle a tap must go to count against a letter (the other letter's centre)
         private const val OBJECTION = 0.5f
+
+        /** An offered key's letter: a capital, as no syllable or initial is spelt. */
+        fun isLetter(offered: String) = offered.length == 1 && offered[0] in 'A'..'Z'
+
+        /** Before a key's letter on the bar, as a screen reader says it. */
+        const val LETTER_SAID = "字母 "
     }
 }

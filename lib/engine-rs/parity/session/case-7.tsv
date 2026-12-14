@@ -8787,36 +8787,43 @@ c	业	亴乲乾	东	丙亀举不	么
 >key	9
 =		y	0	0	1	1	0	45	0	1		1	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	583901
 >key	4
 =		yi	0	0	1	1	0	28	0	1		2	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	584151
 >key	2
 =		xia	0	0	1	1	0	26	0	1		3	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	584595
 >key	6
 =		xian	0	0	1	1	0	25	0	1		4	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	584676
 >key	4
 =		xiang	0	0	1	1	0	25	0	1		5	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xiang o	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	亸乵	丐乸	丐乷	丐乵	亷乩
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	585531
 >key	8
 =		zhang ou	0	0	1	1	0	29	0	1		6	0	-1	0	0	-1	0	0
 c	丐乷	丐乸	亸乴	亸乸	丐乴
-y	zhang	xiang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	zhang	xiang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	zhang	xiang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	585872
 >select	0
 =	丐乷		0	0	0	1	0	0	0	0		7	0	-1	0	0	-1	0	0
@@ -8828,7 +8835,8 @@ y	zhang	xiang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 >key	9
 =		y	0	0	1	1	0	45	0	1		8	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	586326
 >bs
 =			0	0	0	1	0	0	0	0		9	0	-1	0	0	-1	0	0
@@ -8836,59 +8844,72 @@ y	w	x	y	z
 >key	9
 =		y	0	0	1	1	0	45	0	1		10	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	7
 =		yi s	0	0	1	1	0	30	0	1		11	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi sh	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		yi sha	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shan	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	586968
 >key	4
 =		yi shang	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	仇亃	𠜎亃
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >syllable	2	1
 =		yi shang	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	仇亃	𠜎亃
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	587801
 >key	9
 =		yi shang y	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅亸	丑丅仈	丑丅亶
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	588545
 >key	4
 =		yi shang yi	0	0	1	1	0	29	0	1		11	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑亃丑	丑丅𠜎	丑亅丑
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	589130
 >key	6
 =		yi shang zho	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅亳乩	丑丅仈	丑丅丑乵	丑丅仆
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shang zhon	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang zhong	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	0
 =	丑丅仇		0	0	0	1	1	1	0	1		12	0	-1	0	0	-1	0	0
 c	乲乢乄
@@ -8901,24 +8922,29 @@ c	一专乼井
 >key	2
 =		a	0	0	1	1	0	37	0	1		13	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >key	8
 =		bu	0	0	1	1	0	10	0	1		14	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 @uptime	589549
 >syllable	0	3
 =		bu	0	0	1	1	0	10	0	1		14	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 >forget	0
 =		bu	0	0	1	1	0	10	0	1		14	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 ?reread
 =		bu	0	0	1	1	0	10	0	1		14	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 ?why	0
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	28		0	0
 @uptime	589707
@@ -8937,50 +8963,60 @@ Q	一交
 >key	9
 =		y	0	0	1	1	0	45	0	1		16	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	591785
 >key	4
 =		yi	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >bs
 =		y	0	0	1	1	0	45	0	1		18	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	592431
 >key	4
 =		yi	0	0	1	1	0	28	0	1		19	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	592719
 >key	2
 =		xia	0	0	1	1	0	26	0	1		20	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	593376
 >key	6
 =		xian	0	0	1	1	0	25	0	1		21	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	593703
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		21	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	丑下世
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	593835
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		21	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	丑下乓	亵乓	丑下乑
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	594102
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		21	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xian jie o	0	0	1	1	0	23	0	1		21	0	-1	0	0	-1	0	0
 c	亶乖乵	亶乖乸	亶乖乴	亶乖乭	亶乖下
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	0
 =	亶乖乵		0	0	0	1	1	3	0	1		22	0	-1	0	0	-1	0	0
 c	亴乲乾	丙亀举不	么
@@ -8994,48 +9030,58 @@ c	乞亼
 >key	5
 =		l	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	594858
 >key	8
 =		lv	0	0	1	1	0	7	0	1		24	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙	不
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	595151
 >key	2
 =		ju a	0	0	1	1	0	6	0	1		25	0	-1	0	0	-1	0	0
 c	乗一	乗七	乗世	乗丑	乗丅
-y	ju	kua	ku	lu	lv	j	k	l
+y	ju	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		ju an	0	0	1	1	0	6	0	1		26	0	-1	0	0	-1	0	0
 c	乗下	乗丌	乗丑	乗三	乗一乯
-y	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	595335
 >key	4
 =		ju ang	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
 c	乗丑	乗丐	乗丏	乗上	乗与
-y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		ju ang o	0	0	1	1	0	7	0	1		27	0	-1	0	0	-1	0	0
 c	乗丐乵	乗丑下	乗丐下	乗丑乵	乗丐乴
-y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		ju ang ma	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
 c	乗丑下	乗丐下	乗丐书	乗丐乬丄	乗丐乵丌
-y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >pin	1
 =		ju ang ma	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
 c	乗丐下	乗丑下	乗丐书	乗丐乬丄	乗丐乵丌
-y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 ?why	0
 Q	PINNED	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5826462		0	0
 ?reread
 =		ju ang ma	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
 c	乗丐下	乗丑下	乗丐书	乗丐乬丄	乗丐乵丌
-y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >pin	2
 =		ju ang ma	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
 c	乗丐书	乗丑下	乗丐下	乗丐乬丄	乗丐乵丌
-y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 ?why	0
 Q	PINNED	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5826462		0	0
 ?cand	0	6
@@ -9048,7 +9094,8 @@ Q	乗
 ?reread
 =		ju ang ma	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
 c	乗丐书	乗丑下	乗丐下	乗丐乬丄	乗丐乵丌
-y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	595975
 ?offers	0
 Q	UNPIN,BLOCK
@@ -9064,11 +9111,13 @@ c	不乕乳
 >key	2
 =		a	0	0	1	1	0	37	0	1		29	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >key	8
 =		bu	0	0	1	1	0	10	0	1		30	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 >select	0
 =	丙		0	0	0	1	0	0	0	0		31	0	-1	0	0	-1	0	0
 @uptime	596551
@@ -9079,73 +9128,89 @@ y	bu	cu	a	b	c
 >key	9
 =		y	0	0	1	1	0	45	0	1		32	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	596868
 >key	4
 =		yi	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	7
 =		yi s	0	0	1	1	0	30	0	1		33	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi sh	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		yi sha	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shan	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	597372
 >key	4
 =		yi shang	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	仇亃	𠜎亃
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >bs
 =		yi shan	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	597605
 >key	4
 =		yi shang	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	仇亃	𠜎亃
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	9
 =		yi shang y	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅亸	丑丅仈	丑丅亶
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	598376
 >key	4
 =		yi shang yi	0	0	1	1	0	29	0	1		33	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑亃丑	丑丅𠜎	丑丅亰
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	598514
 >key	6
 =		yi shang zho	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅亳乩	丑丅仈	丑丅丑乵	丑丅仆
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shang zhon	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang zhong	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑丅丗
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >bs
 =		yi shang zhon	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	599100
 >key	4
 =		yi shang zhong	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑丅丗
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	0
 =	丑丅仇		0	0	0	1	1	1	0	1		34	0	-1	0	0	-1	0	0
 c	乲乢乄
@@ -9159,51 +9224,62 @@ c	一专乼井
 >key	5
 =		l	0	0	1	1	0	28	0	1		35	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		la	0	0	0	1	0	5	0	1		36	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	600640
 >key	4
 =		lai	0	0	0	1	0	5	0	1		37	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	601127
 >key	5
 =		lai l	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	601673
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	乛习	丏习	乛乗丯	乛乡	乛乗丰
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		lai ju da	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	乛乗丘	乛习一	乛习七	丏习一	乛乗严
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai lve ai	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	丏习丅	乛习丈	乛乡丅
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	602543
 >bs
 =		lai ju da	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	乛乗丘	乛习一	乛习七	丏习一	乛乗严
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai lve ai	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	丏习丅	乛习丈	乛乡丅
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai jue a ge	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	乛乙一乀	乛乗丘丿	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	603113
 >select	0
 =	乛乙一乀		0	0	0	1	0	0	0	0		38	0	-1	0	0	-1	0	0
@@ -9217,34 +9293,41 @@ y	lai	kai	ka	la	j	k	l
 >key	9
 =		y	0	0	1	1	0	45	0	1		39	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		40	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	604224
 >key	2
 =		xia	0	0	1	1	0	26	0	1		41	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	604803
 >key	6
 =		xian	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	605721
 >key	4
 =		xiang	0	0	1	1	0	25	0	1		43	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xiang o	0	0	1	1	0	31	0	1		43	0	-1	0	0	-1	0	0
 c	亸乵	丐乸	丐乷	丐乵	亷乩
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	8
 =		xiang nv	0	0	1	1	0	29	0	1		43	0	-1	0	0	-1	0	0
 c	亸乴	丐乷	丐乸	亸乸	丐乴
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	605894
 ?why	0
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	9426468		0	0
@@ -9262,67 +9345,81 @@ c	乌乿丞丅
 >key	7
 =		s	0	0	1	1	0	50	0	1		45	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	607106
 >key	4
 =		sh	0	0	1	1	0	41	0	1		46	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	pi	qi	ri	si	p	q	r	s
+y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	607848
 >bs
 =		s	0	0	1	1	0	50	0	1		47	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		sh	0	0	1	1	0	41	0	1		48	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	pi	qi	ri	si	p	q	r	s
+y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	607958
 >key	4
 =		shi	0	0	1	1	0	26	0	1		49	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	608547
 >key	4
 =		shi h	0	0	1	1	0	31	0	1		49	0	-1	0	0	-1	0	0
 c	二义	二乂	二之	些义	于义
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	2
 =		shi ha	0	0	1	1	0	31	0	1		49	0	-1	0	0	-1	0	0
 c	二义	些义	于义	一义	二乇
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	609286
 >key	6
 =		shi hao	0	0	1	1	0	31	0	1		49	0	-1	0	0	-1	0	0
 c	二义	些义	于义	一义	二乇
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	5
 =		shi hao l	0	0	1	1	0	31	0	1		49	0	-1	0	0	-1	0	0
 c	二义世	二义乓	二义乑	二义丒	些义世
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	8
 =		shi hao ju	0	0	1	1	0	31	0	1		49	0	-1	0	0	-1	0	0
 c	二义乗	些义乗	于义乗	一义乗	亍义乗
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	609997
 >syllable	0	3
 =		shi hao ju	0	0	1	1	0	31	0	1		49	0	-1	0	0	-1	0	0
 c	二义乗	些义乗	于义乗	一义乗	亍义乗
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	1
 =		shi hao ju'	0	0	1	1	0	31	0	1		49	0	-1	0	0	-1	0	0
 c	二义乗	些义乗	于义乗	一义乗	亍义乗
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	610420
 >key	4
 =		shi hao ju'h	0	0	1	1	0	33	0	1		49	0	-1	0	0	-1	0	0
 c	二义乗义	些义乗丿	一义乗丿	二义乗丿	二义乗乂
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	610806
 >key	3
 =		shi hao ju'ge	0	0	1	1	0	31	0	1		49	0	-1	0	0	-1	0	0
 c	二义乗丿	些义乗丿	一义乗丿	于义乗丿	二义乗之
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >select	0
 =	二义乗丿		0	0	0	1	0	0	0	0		50	0	-1	0	0	-1	0	0
 @uptime	611475
@@ -9334,48 +9431,59 @@ y	shi	pi	qi	ri	si	p	q	r	s
 >key	5
 =		l	0	0	1	1	0	28	0	1		51	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		la	0	0	0	1	0	5	0	1		52	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai	0	0	0	1	0	5	0	1		53	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	5
 =		lai l	0	0	1	1	0	11	0	1		53	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	乛乛
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	612698
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		53	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >bs
 =		lai l	0	0	1	1	0	11	0	1		53	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	乛乛
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		53	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		53	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	乛乡	乛乗丰	乛乙
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		lai ju da	0	0	1	1	0	10	0	1		53	0	-1	0	0	-1	0	0
 c	乛乗丘	乛习一	乛习七	乛乗严	乛乗两
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai lve ai	0	0	1	1	0	10	0	1		53	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	乛习丈	乛乡丅	乛习万
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai jue a ge	0	0	1	1	0	10	0	1		53	0	-1	0	0	-1	0	0
 c	乛乙一乀	乛乗丘丿	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	612972
 >select	1
 =	乛乗丘丿		0	0	0	1	0	0	0	0		54	0	-1	0	0	-1	0	0
@@ -9387,34 +9495,41 @@ y	lai	kai	ka	la	j	k	l
 >key	5
 =		l	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		le	0	0	0	1	0	4	0	1		56	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	613646
 >key	9
 =		le y	0	0	1	1	0	9	0	1		56	0	-1	0	0	-1	0	0
 c	世丑	乞亼	世亸	世仇	世仈
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	614483
 >key	4
 =		le yi	0	0	1	1	0	9	0	1		56	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		le yi h	0	0	1	1	0	11	0	1		56	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世丑义	乞亼乂	乞亼之
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	614595
 >key	2
 =		le yi ha	0	0	1	1	0	10	0	1		56	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世丑义	世丑乇	世𠜎义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		le yi hao	0	0	1	1	0	10	0	1		56	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世丑义	丒丑义	世丑乇
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >select	0
 =	乞亼义		0	0	0	1	1	1	0	1		57	0	-1	0	0	-1	0	0
 c	什
@@ -9428,16 +9543,19 @@ c	乱丌
 >key	2
 =		a	0	0	1	1	0	37	0	1		58	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >key	8
 =		bu	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	一交	丘
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 @uptime	615033
 >bs
 =		a	0	0	1	1	0	37	0	1		60	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	615552
 >bs
 =			0	0	0	1	0	0	0	0		61	0	-1	0	0	-1	0	0
@@ -9471,40 +9589,49 @@ y	a	b	c
 >key	9
 =		y	0	0	1	1	0	45	0	1		62	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	619171
 >key	4
 =		yi	0	0	1	1	0	28	0	1		63	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	26	0	1		64	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xian	0	0	1	1	0	25	0	1		65	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		65	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	亵世
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		65	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	亵乓	丑下乓	亵乑
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		65	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >syllable	2	-1
 =		zhan'jie	0	0	0	1	0	1	0	1		66	0	-1	0	0	-1	0	0
 c	zhan乖
-y	jie	lie	ji	li	j	k	l
+y	jie	lie	ji	li	j	k	l	J	K	L
+ys	jie	lie	ji	li	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		zhan'jie o	0	0	0	1	0	5	0	1		66	0	-1	0	0	-1	0	0
 c	zhan乖乵	zhan乖乴	zhan乖乭	zhan乖下	zhan乖乨
-y	jie	lie	ji	li	j	k	l
+y	jie	lie	ji	li	j	k	l	J	K	L
+ys	jie	lie	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	619400
 >select	0
 =	zhan乖乵		0	0	0	1	1	1	0	1		67	0	-1	0	0	-1	0	0
@@ -9527,23 +9654,27 @@ Q			-
 >key	5
 =		l	0	0	1	1	0	28	0	1		68	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		le	0	0	0	1	0	4	0	1		69	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >syllable	0	-1
 =		le	0	0	0	1	0	4	0	1		70	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 >key	9
 =		le'y	0	0	1	1	0	9	0	1		71	0	-1	0	0	-1	0	0
 c	世丑	乞亼	世亸	世仇	世仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	621362
 >key	4
 =		le'yi	0	0	1	1	0	9	0	1		72	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >syllable	2	-1
 =		le'xi	0	0	1	1	0	9	0	1		73	0	-1	0	0	-1	0	0
 c	世亰	世亳	世亱	丒亰	丒亳
@@ -9554,17 +9685,20 @@ c	世亰	世亳	世亱	丒亰	丒亳
 >key	4
 =		le'xi'h	0	0	1	1	0	9	0	1		74	0	-1	0	0	-1	0	0
 c	世亰义	世亰乂	世亰之	世亰丿	世亳义
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 @uptime	622262
 >key	2
 =		le'xi'ha	0	0	1	1	0	9	0	1		75	0	-1	0	0	-1	0	0
 c	世亰义	世亳义	世亱义	世亰乇	丒亰义
-y	ga	ha	g	h
+y	ga	ha	g	h	G	H	I
+ys	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	622293
 >key	6
 =		le'xi'hao	0	0	1	1	0	9	0	1		76	0	-1	0	0	-1	0	0
 c	世亰义	世亰乇	世亳义	世亱义	世亳乇
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 ?cand	0	5
 Q	世亰义		
 Q	世亰乇		
@@ -9581,33 +9715,40 @@ c	乗	什
 >key	5
 =		l	0	0	1	1	0	28	0	1		78	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	622977
 >key	8
 =		lv	0	0	1	1	0	7	0	1		79	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙	不
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		ju a	0	0	1	1	0	6	0	1		80	0	-1	0	0	-1	0	0
 c	乗一	乗七	乗世	乗丑	乗丅
-y	ju	kua	ku	lu	lv	j	k	l
+y	ju	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		ju an	0	0	1	1	0	6	0	1		81	0	-1	0	0	-1	0	0
 c	乗下	乗丌	乗丑	乗三	乗一乯
-y	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		ju ang	0	0	1	1	0	6	0	1		82	0	-1	0	0	-1	0	0
 c	乗丑	乗丐	乗丏	乗上	乗与
-y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		ju ang o	0	0	1	1	0	7	0	1		82	0	-1	0	0	-1	0	0
 c	乗丐乵	乗丑下	乗丐下	乗丑乵	乗丐乴
-y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	623363
 >key	2
 =		ju ang ma	0	0	1	1	0	6	0	1		82	0	-1	0	0	-1	0	0
 c	乗丐书	乗丑下	乗丐下	乗丑书	乗丐乬丄
-y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >select	0
 =	乗丐书		0	0	0	1	1	1	0	1		83	0	-1	0	0	-1	0	0
 c	不乕乳
@@ -9621,53 +9762,64 @@ c	不乕乳
 >key	5
 =		l	0	0	1	1	0	28	0	1		84	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	625440
 >key	2
 =		la	0	0	0	1	0	5	0	1		85	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai	0	0	0	1	0	5	0	1		86	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	1
 =		lai'	0	0	0	1	0	5	0	1		86	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	625533
 >key	5
 =		lai'l	0	0	1	1	0	10	0	1		86	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	626410
 >key	8
 =		lai'ju	0	0	1	1	0	10	0	1		86	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	626877
 >key	3
 =		lai'lve	0	0	1	1	0	10	0	1		86	0	-1	0	0	-1	0	0
 c	乛习	丏习	乛乗丯	乛乡	乛乗丰
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	626990
 >key	2
 =		lai'ju da	0	0	1	1	0	10	0	1		86	0	-1	0	0	-1	0	0
 c	乛乗丘	乛习一	乛习七	乛乗严	乛乗两
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	1
 =		lai'ju da'	0	0	1	1	0	10	0	1		86	0	-1	0	0	-1	0	0
 c	乛乗丘	乛习一	乛习七	乛乗严	乛乗两
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	627844
 >key	4
 =		lai'jue a'g	0	0	1	1	0	10	0	1		86	0	-1	0	0	-1	0	0
 c	乛乙一乀	乛乗丘义	乛乗丘乂	乛乗丘之	乛习东乊
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai'jue a'ge	0	0	1	1	0	10	0	1		86	0	-1	0	0	-1	0	0
 c	乛乙一乀	乛乗丘丿	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	628580
 >select	0
 =	乛乙一乀		0	0	0	1	0	0	0	0		87	0	-1	0	0	-1	0	0
@@ -9680,50 +9832,60 @@ y	lai	kai	ka	la	j	k	l
 >key	7
 =		s	0	0	1	1	0	50	0	1		88	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	630498
 >key	4
 =		sh	0	0	1	1	0	41	0	1		89	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	pi	qi	ri	si	p	q	r	s
+y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	630635
 >key	4
 =		shi	0	0	1	1	0	26	0	1		90	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi h	0	0	1	1	0	31	0	1		90	0	-1	0	0	-1	0	0
 c	二义	二乂	些义	二之	于义
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	630915
 >key	2
 =		shi ha	0	0	1	1	0	31	0	1		90	0	-1	0	0	-1	0	0
 c	二义	些义	于义	一义	二乇
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	631332
 >key	6
 =		shi hao	0	0	1	1	0	31	0	1		90	0	-1	0	0	-1	0	0
 c	二义	些义	于义	一义	二乇
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	632191
 >key	5
 =		shi hao l	0	0	1	1	0	31	0	1		90	0	-1	0	0	-1	0	0
 c	二义世	二义乓	二义乑	二义丒	些义世
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	8
 =		shi hao ju	0	0	1	1	0	31	0	1		90	0	-1	0	0	-1	0	0
 c	二义乗	些义乗	于义乗	一义乗	亍义乗
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	632448
 >key	4
 =		shi hao ju h	0	0	1	1	0	33	0	1		90	0	-1	0	0	-1	0	0
 c	二义乗义	些义乗丿	一义乗丿	二义乗丿	二义乗乂
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	632681
 >key	3
 =		shi hao ju ge	0	0	1	1	0	31	0	1		90	0	-1	0	0	-1	0	0
 c	二义乗丿	些义乗丿	一义乗丿	于义乗丿	二义乗之
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	632711
 >select	0
 =	二义乗丿		0	0	0	1	0	0	0	0		91	0	-1	0	0	-1	0	0
@@ -9736,49 +9898,60 @@ y	shi	pi	qi	ri	si	p	q	r	s
 >key	5
 =		l	0	0	1	1	0	28	0	1		92	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		la	0	0	0	1	0	5	0	1		93	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	634125
 >key	4
 =		lai	0	0	0	1	0	5	0	1		94	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	5
 =		lai l	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	乛乛
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		94	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >bs
 =		lai l	0	0	1	1	0	11	0	1		94	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	乛乛
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		94	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		94	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	乛乡	乛乗丰	乛乙
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		lai ju da	0	0	1	1	0	10	0	1		94	0	-1	0	0	-1	0	0
 c	乛乗丘	乛习一	乛习七	乛乗严	乛乗两
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	634746
 >key	4
 =		lai lve ai	0	0	1	1	0	10	0	1		94	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	乛习丈	乛乡丅	乛习万
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai jue a ge	0	0	1	1	0	10	0	1		94	0	-1	0	0	-1	0	0
 c	乛乙一乀	乛乗丘丿	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	635414
 ?why	0
 Q	USED	2	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	524583243		0	0
@@ -9793,16 +9966,19 @@ Q	乛乗丘乂
 >next
 =		lai jue a ge	1	1	0	1	0	10	5	1		94	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >next
 =		lai jue a ge	1	1	0	1	0	10	5	1		94	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	636865
 >prev
 =		lai jue a ge	0	0	1	1	0	10	0	1		94	0	-1	0	0	-1	0	0
 c	乛乙一乀	乛乗丘丿	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >select	0
 =	乛乙一乀		0	0	0	1	0	0	0	0		95	0	-1	0	0	-1	0	0
 >select	2
@@ -9811,38 +9987,46 @@ y	lai	kai	ka	la	j	k	l
 >key	9
 =		y	0	0	1	1	0	45	0	1		96	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	638180
 >key	4
 =		yi	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	26	0	1		1	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	638775
 >key	6
 =		xian	0	0	1	1	0	25	0	1		2	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	638977
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		2	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	亵世
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		2	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	亵乓	丑下乓	亵乑
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		2	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xian jie o	0	0	1	1	0	23	0	1		2	0	-1	0	0	-1	0	0
 c	亶乖乵	亶乖乸	亶乖乴	亶乖乭	亶乖下
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	639361
 >select	0
 =	亶乖乵		0	0	0	1	1	3	0	1		3	0	-1	0	0	-1	0	0
@@ -9858,48 +10042,58 @@ c	乗	乞亼
 >key	7
 =		s	0	0	1	1	0	50	0	1		4	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	641171
 >key	4
 =		sh	0	0	1	1	0	41	0	1		5	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	pi	qi	ri	si	p	q	r	s
+y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	641302
 >key	4
 =		shi	0	0	1	1	0	26	0	1		6	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	641446
 >key	4
 =		shi h	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义	一义	二乂	些义	二之
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	2
 =		shi ha	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义	一义	些义	于义	二乇
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	6
 =		shi hao	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义	一义	些义	于义	二乇
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	5
 =		shi hao l	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义世	二义乓	二义乑	二义丒	一义世
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	641941
 >key	8
 =		shi hao ju	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义乗	一义乗	些义乗	于义乗	亍义乗
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi hao ju h	0	0	1	1	0	34	0	1		6	0	-1	0	0	-1	0	0
 c	二义乗义	些义乗丿	二义乗丿	一义乗丿	二义乗乂
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	642370
 >key	3
 =		shi hao ju ge	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义乗丿	些义乗丿	一义乗丿	于义乗丿	二义乗之
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	642950
 >select	0
 =	二义乗丿		0	0	0	1	0	0	0	0		7	0	-1	0	0	-1	0	0
@@ -9916,34 +10110,41 @@ y	shi	pi	qi	ri	si	p	q	r	s
 >key	2
 =		a	0	0	1	1	0	37	0	1		8	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >key	4
 =		ai	0	0	1	1	0	22	0	1		9	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	644025
 >key	9
 =		ai y	0	0	1	1	0	25	0	1		9	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	4
 =		ai yi	0	0	1	1	0	25	0	1		9	0	-1	0	0	-1	0	0
 c	丅丑	丈丑	丅𠜎	丈今	丅亰
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	644569
 >key	2
 =		ai xia	0	0	1	1	0	25	0	1		9	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丈亸	丅亳丄	丈亶
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	644782
 >key	6
 =		ai xian	0	0	1	1	0	25	0	1		9	0	-1	0	0	-1	0	0
 c	丅亶	丈亶	丅丑下	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		ai xian o	0	0	1	1	0	25	0	1		9	0	-1	0	0	-1	0	0
 c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	645545
 ?handback
 Q		2494266	-
@@ -9953,54 +10154,66 @@ Q		2494266	-
 >key	9
 =		y	0	0	1	1	0	45	0	1		11	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		12	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	646689
 >key	2
 =		xia	0	0	1	1	0	26	0	1		13	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >bs
 =		yi	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	26	0	1		15	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	647258
 >key	6
 =		xian	0	0	1	1	0	25	0	1		16	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		16	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	丑下世
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		16	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	丑下乓	亵乓	丑下乑
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	647404
 >bs
 =		xian l	0	0	1	1	0	22	0	1		16	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	丑下世
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		16	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	丑下乓	亵乓	丑下乑
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		16	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xian jie o	0	0	1	1	0	23	0	1		16	0	-1	0	0	-1	0	0
 c	亶乖乵	亶乖乸	亶乖乴	亶乖乭	亶乖下
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	647946
 >select	0
 =	亶乖乵		0	0	0	1	1	3	0	1		17	0	-1	0	0	-1	0	0
@@ -10015,42 +10228,51 @@ c	乗	乞亼
 >key	9
 =		y	0	0	1	1	0	45	0	1		18	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	648684
 >key	4
 =		yi	0	0	1	1	0	28	0	1		19	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >bs
 =		y	0	0	1	1	0	45	0	1		20	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		21	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	26	0	1		22	0	-1	0	0	-1	0	0
 c	亸	亶	丑一	亳丄	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xian	0	0	1	1	0	26	0	1		23	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xiang	0	0	1	1	0	25	0	1		24	0	-1	0	0	-1	0	0
 c	亸	丐	亹	丑丑	仅
-y	xiang	zhang	zhan	xian	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	zhan	xian	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	zhan	xian	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	649020
 >key	6
 =		zhang o	0	0	1	1	0	31	0	1		25	0	-1	0	0	-1	0	0
 c	丐乵	丐乸	丐乷	亸乵	丐乴
-y	zhang	xiang	zhan	xian	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	zhang	xiang	zhan	xian	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	zhang	xiang	zhan	xian	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	649525
 >key	8
 =		zhang ou	0	0	1	1	0	29	0	1		25	0	-1	0	0	-1	0	0
 c	丐乷	亸乴	丐乸	丐乴	亸乸
-y	zhang	xiang	zhan	xian	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	zhang	xiang	zhan	xian	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	zhang	xiang	zhan	xian	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	1
 =	亸乴		0	0	0	1	1	1	0	1		26	0	-1	0	0	-1	0	0
 c	乌乿丞丅
@@ -10065,31 +10287,37 @@ c	个	丗亰	九乵为乼	乧乖両亨	亴乲乾
 >key	6
 =		o	0	0	1	1	0	25	0	1		27	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	650143
 >key	2
 =		ma	0	0	1	1	0	17	0	1		28	0	-1	0	0	-1	0	0
 c	下	书	乵业	乵东	乬丄
-y	ma	na	o	m	n
+y	ma	na	o	m	n	M	N	O
+ys	ma	na	o	m	n	字母 M	字母 N	字母 O
 >key	4
 =		ma g	0	0	1	1	0	20	0	1		29	0	-1	0	0	-1	0	0
 c	乥久	乵业	乵东	乵丅	乵丈
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	650616
 >key	2
 =		ma ha	0	0	1	1	0	20	0	1		29	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	书义
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	650745
 >key	6
 =		ma hao	0	0	1	1	0	20	0	1		29	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	书义	下乇
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	651060
 >key	4
 =		o chang	0	0	1	1	0	18	0	1		30	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
-y	o	mai	nai	ma	na	m	n
+y	o	mai	nai	ma	na	m	n	M	N	O
+ys	o	mai	nai	ma	na	m	n	字母 M	字母 N	字母 O
 @uptime	651894
 >select	0
 =	乵东		0	0	0	1	1	2	0	1		31	0	-1	0	0	-1	0	0
@@ -10104,45 +10332,55 @@ c	专
 >key	9
 =		y	0	0	1	1	0	45	0	1		32	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	26	0	1		34	0	-1	0	0	-1	0	0
 c	亸	亶	丑一	亳丄	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xian	0	0	1	1	0	26	0	1		35	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	652658
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		35	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	亶乛
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		35	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	丑下乓	丑下乑	亵乓
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		35	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	652831
 >key	6
 =		xian jie o	0	0	1	1	0	23	0	1		35	0	-1	0	0	-1	0	0
 c	亶乖乵	亶乖乸	亶乖乴	亶乖乭	亶乖下
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >forget	0
 =		xian jie o	0	0	1	1	0	23	0	1		35	0	-1	0	0	-1	0	0
 c	亶乖乵	亶乖乸	丑下乖乵	亵乖乵	亶乖乴
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?reread
 =		xian jie o	0	0	1	1	0	23	0	1		35	0	-1	0	0	-1	0	0
 c	亶乖乵	亶乖乸	丑下乖乵	亵乖乵	亶乖乴
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?why	0
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94265436		0	0
 ?cand	0	5
@@ -10159,29 +10397,35 @@ c	亴乲乾	丙亀举不	么
 >key	6
 =		o	0	0	1	1	0	25	0	1		37	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 >key	2
 =		ma	0	0	1	1	0	17	0	1		38	0	-1	0	0	-1	0	0
 c	下	书	乵业	乵东	乬丄
-y	ma	na	o	m	n
+y	ma	na	o	m	n	M	N	O
+ys	ma	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	653702
 >key	4
 =		ma g	0	0	1	1	0	20	0	1		39	0	-1	0	0	-1	0	0
 c	乥久	乵业	乵东	乵丅	下义
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 >key	2
 =		ma ha	0	0	1	1	0	20	0	1		39	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	乵丅七
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 >key	6
 =		ma hao	0	0	1	1	0	20	0	1		39	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	下乇	乬丄义
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	654445
 >key	4
 =		o chang	0	0	1	1	0	18	0	1		40	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
-y	o	mai	nai	ma	na	m	n
+y	o	mai	nai	ma	na	m	n	M	N	O
+ys	o	mai	nai	ma	na	m	n	字母 M	字母 N	字母 O
 @uptime	655229
 >select	0
 =	乵东		0	0	0	1	1	2	0	1		41	0	-1	0	0	-1	0	0
@@ -10198,62 +10442,75 @@ c	专
 >key	7
 =		s	0	0	1	1	0	50	0	1		42	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		sh	0	0	1	1	0	41	0	1		43	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	pi	qi	ri	si	p	q	r	s
+y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi	0	0	1	1	0	26	0	1		44	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	pi	qi	ri	si	p	q	r	s
+y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	657921
 >syllable	2	-1
 =		qi'h	0	0	0	1	0	5	0	1		45	0	-1	0	0	-1	0	0
 c	qi义	qi乂	qi之	qi丿	qi乀
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 @uptime	658671
 >key	1
 =		qi'h'	0	0	0	1	0	5	0	1		45	0	-1	0	0	-1	0	0
 c	qi义	qi乂	qi之	qi丿	qi乀
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 >key	4
 =		qi'h'h	0	0	0	1	0	5	0	1		45	0	-1	0	0	-1	0	0
 c	qi义义	qi义乂	qi义之	qi义丿	qi义乀
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 @uptime	658870
 >key	2
 =		qi'h'ha	0	0	0	1	0	5	0	1		45	0	-1	0	0	-1	0	0
 c	qi义义	qi乀义	qi义乇	qi丿义	qi乇义
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 @uptime	659545
 >key	6
 =		qi'h'hao	0	0	0	1	0	5	0	1		45	0	-1	0	0	-1	0	0
 c	qi义义	qi义乇	qi乀义	qi丿义	qi之义
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 @uptime	659990
 >syllable	1	1
 =		qi'h'hao	0	0	0	1	0	5	0	1		45	0	-1	0	0	-1	0	0
 c	qi义义	qi义乇	qi乀义	qi丿义	qi之义
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 @uptime	660487
 >key	5
 =		qi'h'hao l	0	0	0	1	0	5	0	1		45	0	-1	0	0	-1	0	0
 c	qi义义世	qi义义乓	qi义义乑	qi义义丒	qi义义乛
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 @uptime	661089
 >key	8
 =		qi'h'hao ju	0	0	0	1	0	5	0	1		45	0	-1	0	0	-1	0	0
 c	qi义义乗	qi乀义乗	qi丿义乗	qi之义乗	qi乇义乗
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 >key	4
 =		qi'h'hao ju h	0	0	0	1	0	5	0	1		45	0	-1	0	0	-1	0	0
 c	qi义义乗义	qi义义乗乂	qi义义乗之	qi义义乗丿	qi义义乗乀
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 >key	3
 =		qi'h'hao ju ge	0	0	0	1	0	5	0	1		45	0	-1	0	0	-1	0	0
 c	qi义义乗丿	qi乀义乗丿	qi丿义乗丿	qi之义乗丿	qi义义乗之
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 >select	0
 =	qi义义乗丿		0	0	0	1	0	0	0	0		46	0	-1	0	0	-1	0	0
 @uptime	661341
@@ -10265,56 +10522,68 @@ y	g	h
 >key	9
 =		y	0	0	1	1	0	45	0	1		47	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	7
 =		yi s	0	0	1	1	0	30	0	1		48	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	661846
 >key	4
 =		yi sh	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	662721
 >key	2
 =		yi sha	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shan	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	仇亃	𠜎亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	9
 =		yi shang y	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅亸	丑丅仈	丑丅亶
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	663247
 >key	4
 =		yi shang yi	0	0	1	1	0	29	0	1		48	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅𠜎	丑亃丑	丑丅亰
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	663310
 >key	6
 =		yi shang zho	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅亳乩	丑丅仈	丑丅丑乵	丑丅仆
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	663795
 >key	6
 =		yi shang zhon	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang zhong	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	仈丅仇
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	663868
 >select	0
 =	丑丅仇		0	0	0	1	1	1	0	1		49	0	-1	0	0	-1	0	0
@@ -10329,70 +10598,85 @@ c	一专乼井
 >key	7
 =		s	0	0	1	1	0	50	0	1		50	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		sh	0	0	1	1	0	41	0	1		51	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	qi	pi	ri	si	p	q	r	s
+y	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	664654
 >key	4
 =		shi	0	0	1	1	0	26	0	1		52	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi h	0	0	1	1	0	31	0	1		52	0	-1	0	0	-1	0	0
 c	二义	二乂	二之	些义	于义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	2
 =		shi ha	0	0	1	1	0	31	0	1		52	0	-1	0	0	-1	0	0
 c	二义	些义	于义	一义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	665035
 >key	6
 =		shi hao	0	0	1	1	0	31	0	1		52	0	-1	0	0	-1	0	0
 c	二义	些义	一义	于义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	5
 =		shi hao l	0	0	1	1	0	31	0	1		52	0	-1	0	0	-1	0	0
 c	二义世	二义乓	二义乑	二义丒	些义世
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	665770
 >key	8
 =		shi hao ju	0	0	1	1	0	31	0	1		52	0	-1	0	0	-1	0	0
 c	二义乗	些义乗	一义乗	于义乗	亍义乗
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi hao ju h	0	0	1	1	0	33	0	1		52	0	-1	0	0	-1	0	0
 c	二义乗义	些义乗丿	二义乗丿	一义乗丿	二义乗乂
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	666124
 >key	3
 =		shi hao ju ge	0	0	1	1	0	31	0	1		52	0	-1	0	0	-1	0	0
 c	二义乗丿	些义乗丿	一义乗丿	于义乗丿	二义乗之
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >syllable	0	-1
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		53	0	-1	0	0	-1	0	0
 c	二义乗丿	些义乗丿	一义乗丿	于义乗丿	二义乗之
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 >step	-1
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		53	0	12	0	0	-1	0	0
 c	二义乗丿	些义乗丿	一义乗丿	于义乗丿	二义乗之
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	666737
 >cursor	2
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		53	0	2	0	0	-1	0	0
 c	二义乗丿	些义乗丿	一义乗丿	于义乗丿	二义乗之
-y	hao	gan	gao	han	ga	ha	g	h
+y	hao	gan	gao	han	ga	ha	g	h	G	H	I
+ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	667154
 >key	2
 =		s h b i'hao ju ge	0	0	0	1	0	5	0	1		54	0	5	0	0	-1	0	0
 c	s义世i义乗丿	s义一i义乗丿	s义丒i义乗丿	s义七i义乗丿	s之一i义乗丿
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	667684
 >step	max
 =		s h b i'hao ju ge	0	0	0	1	0	5	0	1		54	0	-1	0	0	-1	0	0
 c	s义世i义乗丿	s义一i义乗丿	s义丒i义乗丿	s义七i义乗丿	s之一i义乗丿
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >select	0
 =	s义世i义乗丿		0	0	0	1	0	0	0	0		55	0	-1	0	0	-1	0	0
 @uptime	668546
@@ -10401,25 +10685,30 @@ y	a	b	c
 >key	5
 =		l	0	0	1	1	0	28	0	1		56	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lv	0	0	1	1	0	7	0	1		57	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙	不
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		ju a	0	0	1	1	0	6	0	1		58	0	-1	0	0	-1	0	0
 c	乗一	乗七	乗世	乗丑	乗丅
-y	ju	kua	ku	lu	lv	j	k	l
+y	ju	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	669272
 >key	6
 =		ju an	0	0	1	1	0	6	0	1		59	0	-1	0	0	-1	0	0
 c	乗下	乗丌	乗丑	乗三	乗一乯
-y	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	669472
 >key	4
 =		ju ang	0	0	1	1	0	6	0	1		60	0	-1	0	0	-1	0	0
 c	乗丑	乗丐	乗丏	乗上	乗与
-y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
+y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	J	K	L
+ys	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	670274
 >syllable	1	-1
 =		kuang	0	0	0	1	0	1	0	1		61	0	-1	0	0	-1	0	0
@@ -10427,11 +10716,13 @@ c	kuang
 >key	6
 =		kuang'o	0	0	0	1	0	5	0	1		62	0	-1	0	0	-1	0	0
 c	kuang乵	kuang乴	kuang乭	kuang下	kuang乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 >key	2
 =		kuang'ma	0	0	0	1	0	5	0	1		63	0	-1	0	0	-1	0	0
 c	kuang下	kuang书	kuang乬丄	kuang乵丌	kuang乧
-y	ma	na	o	m	n
+y	ma	na	o	m	n	M	N	O
+ys	ma	na	o	m	n	字母 M	字母 N	字母 O
 >select	0
 =	kuang下		0	0	0	1	0	0	0	0		64	0	-1	0	0	-1	0	0
 @uptime	670663
@@ -10442,55 +10733,66 @@ y	ma	na	o	m	n
 >key	5
 =		l	0	0	1	1	0	28	0	1		65	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	671025
 >key	2
 =		la	0	0	0	1	0	5	0	1		66	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	671739
 >key	4
 =		lai	0	0	0	1	0	5	0	1		67	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	5
 =		lai l	0	0	1	1	0	10	0	1		67	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	672451
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		67	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		67	0	-1	0	0	-1	0	0
 c	乛习	丏习	乛乗丯	乛乡	乛乗丰
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	673027
 >syllable	1	-1
 =		kai'lve	0	0	0	1	0	5	0	1		68	0	-1	0	0	-1	0	0
 c	kai习	kai乡	kai乙	kai不	kai乢
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	673711
 >key	1
 =		kai'lve'	0	0	0	1	0	5	0	1		68	0	-1	0	0	-1	0	0
 c	kai习	kai乡	kai乙	kai不	kai乢
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	673922
 >key	2
 =		kai'lve'a	0	0	0	1	0	5	0	1		68	0	-1	0	0	-1	0	0
 c	kai习一	kai习七	kai习世	kai习丑	kai乡一
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	674062
 >key	4
 =		kai'lve'ai	0	0	0	1	0	5	0	1		68	0	-1	0	0	-1	0	0
 c	kai习丅	kai习丈	kai乡丅	kai习万	kai乙丅
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	674804
 >key	3
 =		kai'lve'a ge	0	0	0	1	0	5	0	1		68	0	-1	0	0	-1	0	0
 c	kai习一丿	kai习一之	kai习一乀	kai习丅丯	kai习丅丰
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	675116
 >select	0
 =	kai习一丿		0	0	0	1	0	0	0	0		69	0	-1	0	0	-1	0	0
@@ -10503,46 +10805,56 @@ y	lve	jue	ju	ku	lu	lv	j	k	l
 >key	7
 =		s	0	0	1	1	0	50	0	1		70	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	677405
 >key	4
 =		sh	0	0	1	1	0	41	0	1		71	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	qi	pi	ri	si	p	q	r	s
+y	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	678021
 >key	4
 =		shi	0	0	1	1	0	26	0	1		72	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi h	0	0	1	1	0	31	0	1		72	0	-1	0	0	-1	0	0
 c	些义	一义	些乂	一乂	些之
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	2
 =		shi ha	0	0	1	1	0	31	0	1		72	0	-1	0	0	-1	0	0
 c	些义	一义	二义	些乇	一乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	678690
 >key	6
 =		shi hao	0	0	1	1	0	31	0	1		72	0	-1	0	0	-1	0	0
 c	些义	一义	二义	些乇	一乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	5
 =		shi hao l	0	0	1	1	0	31	0	1		72	0	-1	0	0	-1	0	0
 c	些义世	些义乓	一义世	些义乑	一义乓
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	8
 =		shi hao ju	0	0	1	1	0	31	0	1		72	0	-1	0	0	-1	0	0
 c	些义乗	一义乗	二义乗	于义乗	亍义乗
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi hao ju h	0	0	1	1	0	34	0	1		72	0	-1	0	0	-1	0	0
 c	些义乗义	些义乗丿	二义乗丿	一义乗丿	一义乗义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	3
 =		shi hao ju ge	0	0	1	1	0	31	0	1		72	0	-1	0	0	-1	0	0
 c	些义乗丿	二义乗丿	一义乗丿	些义乗之	些义乗乀
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >select	0
 =	些义乗丿		0	0	0	1	0	0	0	0		73	0	-1	0	0	-1	0	0
 >select	0
@@ -10552,59 +10864,71 @@ y	shi	qi	pi	ri	si	p	q	r	s
 >key	7
 =		s	0	0	1	1	0	50	0	1		74	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	679071
 >key	4
 =		sh	0	0	1	1	0	41	0	1		75	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	qi	pi	ri	si	p	q	r	s
+y	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	679432
 >key	4
 =		shi	0	0	1	1	0	26	0	1		76	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	679717
 >key	4
 =		shi h	0	0	1	1	0	31	0	1		76	0	-1	0	0	-1	0	0
 c	些义	一义	些乂	些之	一乂
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	679819
 >key	2
 =		shi ha	0	0	1	1	0	31	0	1		76	0	-1	0	0	-1	0	0
 c	些义	一义	二义	些乇	一乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	6
 =		shi hao	0	0	1	1	0	31	0	1		76	0	-1	0	0	-1	0	0
 c	些义	一义	二义	些乇	一乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	680629
 >key	5
 =		shi hao l	0	0	1	1	0	31	0	1		76	0	-1	0	0	-1	0	0
 c	些义世	些义乓	些义乑	一义世	些义丒
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	681378
 >key	8
 =		shi hao ju	0	0	1	1	0	31	0	1		76	0	-1	0	0	-1	0	0
 c	些义乗	一义乗	二义乗	于义乗	亍义乗
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	681761
 >key	4
 =		shi hao ju h	0	0	1	1	0	34	0	1		76	0	-1	0	0	-1	0	0
 c	些义乗义	些义乗丿	二义乗丿	一义乗丿	一义乗义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	3
 =		shi hao ju ge	0	0	1	1	0	31	0	1		76	0	-1	0	0	-1	0	0
 c	些义乗丿	二义乗丿	一义乗丿	些义乗之	些义乗乀
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	681897
 >forget	0
 =		shi hao ju ge	0	0	1	1	0	31	0	1		76	0	-1	0	0	-1	0	0
 c	一义乗丿	二义乗丿	二义乗之	二义乗乀	于义乗丿
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 ?reread
 =		shi hao ju ge	0	0	1	1	0	31	0	1		76	0	-1	0	0	-1	0	0
 c	一义乗丿	二义乗丿	二义乗之	二义乗乀	于义乗丿
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	682401
 ?why	0
 Q	MINE	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	7444265843		0	0
@@ -10624,16 +10948,19 @@ Q	于义乗丿
 >key	5
 =		l	0	0	1	1	0	28	0	1		78	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		la	0	0	0	1	0	5	0	1		79	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	683631
 >key	4
 =		lai	0	0	0	1	0	5	0	1		80	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >syllable	1	-1
 =		kai	0	0	0	1	0	1	0	1		81	0	-1	0	0	-1	0	0
 c	kai
@@ -10644,40 +10971,49 @@ c	kai
 >key	5
 =		kai'l	0	0	0	1	0	5	0	1		82	0	-1	0	0	-1	0	0
 c	kai世	kai乓	kai乑	kai丒	kai乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	684087
 >key	8
 =		kai'ju	0	0	0	1	0	5	0	1		83	0	-1	0	0	-1	0	0
 c	kai乗	kai习	kai乡	kai乙	kai不
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		kai'lve	0	0	0	1	0	5	0	1		84	0	-1	0	0	-1	0	0
 c	kai习	kai乡	kai乙	kai不	kai乢
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		kai'lve a	0	0	0	1	0	5	0	1		84	0	-1	0	0	-1	0	0
 c	kai习一	kai习七	kai乗丘	kai习世	kai习丑
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >bs
 =		kai'lve	0	0	0	1	0	5	0	1		84	0	-1	0	0	-1	0	0
 c	kai习	kai乡	kai乙	kai不	kai乢
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		kai'lve a	0	0	0	1	0	5	0	1		84	0	-1	0	0	-1	0	0
 c	kai习一	kai习七	kai乗丘	kai习世	kai习丑
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	1
 =		kai'lve a'	0	0	0	1	0	5	0	1		84	0	-1	0	0	-1	0	0
 c	kai习一	kai习七	kai乗丘	kai习世	kai习丑
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		kai'lve c'h	0	0	0	1	0	5	0	1		84	0	-1	0	0	-1	0	0
 c	kai习东乊	kai习一义	kai习一乂	kai习一之	kai习一丿
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		kai'lve a'ge	0	0	0	1	0	5	0	1		84	0	-1	0	0	-1	0	0
 c	kai习一丿	kai习一之	kai习一乀	kai习七丿	kai习一乂
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >select	1
 =	kai习一之		0	0	0	1	0	0	0	0		85	0	-1	0	0	-1	0	0
 >select	0
@@ -10687,42 +11023,51 @@ y	lve	jue	ju	ku	lu	lv	j	k	l
 >key	9
 =		y	0	0	1	1	0	45	0	1		86	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	684510
 >key	4
 =		yi	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	685302
 >key	2
 =		xia	0	0	1	1	0	26	0	1		88	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	685751
 >key	6
 =		xian	0	0	1	1	0	25	0	1		89	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		89	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	亶乛
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		89	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	丑下乓	亵乓	丑下乑
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		89	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >syllable	0	-1
 =		xian'jie	0	0	1	1	0	6	0	1		90	0	-1	0	0	-1	0	0
 c	亶乖	亵乖	亴乖	亶	亵
-y	jie	lie	ji	li	j	k	l
+y	jie	lie	ji	li	j	k	l	J	K	L
+ys	jie	lie	ji	li	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		xian'jie o	0	0	1	1	0	8	0	1		90	0	-1	0	0	-1	0	0
 c	亶乖乵	亶乖乸	亵乖乵	亴乖乵	亶乖乴
-y	jie	lie	ji	li	j	k	l
+y	jie	lie	ji	li	j	k	l	J	K	L
+ys	jie	lie	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	685813
 >select	0
 =	亶乖乵		0	0	0	1	1	1	0	1		91	0	-1	0	0	-1	0	0
@@ -10737,39 +11082,47 @@ c	乗	乞亼
 >key	9
 =		y	0	0	1	1	0	45	0	1		92	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	686923
 >key	4
 =		yi	0	0	1	1	0	28	0	1		93	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	26	0	1		94	0	-1	0	0	-1	0	0
 c	亸	亶	丑一	亳丄	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xian	0	0	1	1	0	26	0	1		95	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	687766
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		95	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	亶乛
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		95	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	丑下乓	丑下乑	亶乎
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	687794
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		95	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	688248
 >key	6
 =		xian jie o	0	0	1	1	0	23	0	1		95	0	-1	0	0	-1	0	0
 c	亶乖乵	亶乖乸	丑下乖乵	亵乖乵	丑丌乖乵
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	1
 =	亶乖乸		0	0	0	1	1	2	0	1		96	0	-1	0	0	-1	0	0
 c	仁亲	丛亲
@@ -10782,67 +11135,82 @@ c	乡
 >key	7
 =		s	0	0	1	1	0	50	0	1		0	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		sh	0	0	1	1	0	41	0	1		1	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	qi	pi	ri	si	p	q	r	s
+y	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi	0	0	1	1	0	26	0	1		2	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	689022
 >key	1
 =		shi'	0	0	1	1	0	26	0	1		2	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi'h	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	二义	一义	二乂	些义	二之
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	689318
 >key	2
 =		shi'ha	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	二义	一义	些义	于义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >bs
 =		shi'h	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	二义	一义	二乂	些义	二之
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	2
 =		shi'ha	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	二义	一义	些义	于义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	6
 =		shi'hao	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	二义	一义	些义	于义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	5
 =		shi'hao l	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	二义世	二义乓	二义乑	二义丒	一义世
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	8
 =		shi'hao ju	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	二义乗	一义乗	些义乗	于义乗	二乇乗
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	689631
 >key	4
 =		shi'hao ju h	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	二义乗义	一义乗丿	二义乗丿	二义乗乂	一义乗义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	3
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	一义乗丿	二义乗丿	二义乗之	二义乗乀	一义乗之
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >forget	0
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	二义乗丿	二义乗之	二义乗乀	一义乗丿	些义乗丿
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	690373
 ?reread
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	二义乗丿	二义乗之	二义乗乀	一义乗丿	些义乗丿
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	691143
 ?why	0
 Q	USED	3	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	7444265843		0	0
@@ -10862,46 +11230,56 @@ Q	些义乗丿
 >key	7
 =		s	0	0	1	1	0	50	0	1		4	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		sh	0	0	1	1	0	41	0	1		5	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	qi	pi	ri	si	p	q	r	s
+y	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	692277
 >key	4
 =		shi	0	0	1	1	0	26	0	1		6	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	692331
 >key	4
 =		shi h	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义	二乂	二之	些义	于义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	2
 =		shi ha	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义	些义	于义	一义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	6
 =		shi hao	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义	于义	些义	一义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	692748
 >key	5
 =		shi hao l	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义世	二义乓	二义乑	二义丒	二义乛
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	8
 =		shi hao ju	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义乗	于义乗	些义乗	一义乗	二乇乗
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi hao ju h	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义乗义	二义乗丿	二义乗乂	二义乗之	于义乗义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	3
 =		shi hao ju ge	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
 c	二义乗丿	二义乗之	二义乗乀	于义乗丿	些义乗丿
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >select	0
 =	二义乗丿		0	0	0	1	0	0	0	0		7	0	-1	0	0	-1	0	0
 >select	0
@@ -10912,33 +11290,40 @@ y	shi	qi	pi	ri	si	p	q	r	s
 >key	9
 =		y	0	0	1	1	0	45	0	1		8	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		9	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	26	0	1		10	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	693803
 >key	6
 =		xian	0	0	1	1	0	25	0	1		11	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	694719
 >key	4
 =		xiang	0	0	1	1	0	25	0	1		12	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xiang o	0	0	1	1	0	32	0	1		12	0	-1	0	0	-1	0	0
 c	亸乵	丐乸	亸乴	丐乷	丐乵
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	8
 =		xiang nv	0	0	1	1	0	29	0	1		12	0	-1	0	0	-1	0	0
 c	亸乴	丐乷	丐乸	亸乸	丐乴
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	0
 =	亸乴		0	0	0	1	1	1	0	1		13	0	-1	0	0	-1	0	0
 c	乌乿丞丅
@@ -10952,7 +11337,8 @@ c	个	丗亰	九乵为乼	乧乖両亨	亴乲乾
 >key	9
 =		y	0	0	1	1	0	45	0	1		14	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	695579
 >bs
 =			0	0	0	1	0	0	0	0		15	0	-1	0	0	-1	0	0
@@ -10960,39 +11346,47 @@ y	w	x	y	z
 >key	9
 =		y	0	0	1	1	0	45	0	1		16	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	26	0	1		18	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	696488
 >key	6
 =		xian	0	0	1	1	0	26	0	1		19	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	696805
 >key	4
 =		xiang	0	0	1	1	0	25	0	1		20	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	1
 =		xiang'	0	0	1	1	0	25	0	1		20	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	696828
 >key	6
 =		zhang'o	0	0	1	1	0	32	0	1		21	0	-1	0	0	-1	0	0
 c	丐乵	丐乸	亸乴	丐乷	亸乵
-y	zhang	xiang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	zhang	xiang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	zhang	xiang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	696979
 >key	8
 =		zhang'ou	0	0	1	1	0	29	0	1		21	0	-1	0	0	-1	0	0
 c	丐乷	亸乴	丐乸	丐乴	亸乸
-y	zhang	xiang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	zhang	xiang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	zhang	xiang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	1
 =	亸乴		0	0	0	1	1	1	0	1		22	0	-1	0	0	-1	0	0
 c	乌乿丞丅
@@ -11006,35 +11400,42 @@ c	个	丗亰	九乵为乼	乧乖両亨	亴乲乾
 >key	5
 =		l	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		le	0	0	0	1	0	4	0	1		24	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	697666
 >key	9
 =		le y	0	0	1	1	0	9	0	1		24	0	-1	0	0	-1	0	0
 c	世丑	世亸	乞亼	世仇	世仈
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	698464
 >key	4
 =		le yi	0	0	1	1	0	9	0	1		24	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		le yi h	0	0	1	1	0	12	0	1		24	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世丑义	乞亼乂	乞亼之
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	698531
 >key	2
 =		le yi ha	0	0	1	1	0	10	0	1		24	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世丑义	世丑乇	世𠜎义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	699412
 >key	6
 =		le yi hao	0	0	1	1	0	11	0	1		24	0	-1	0	0	-1	0	0
 c	乞亼义	世亰义	乞亼乇	世丑义	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	700162
 ?offers	1
 Q	FORGET,PIN,BLOCK,DEMOTE
@@ -11045,12 +11446,14 @@ Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5394426		0	0
 >pin	1
 =		le xi hao	0	0	1	1	0	11	0	1		24	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	乞亼乇	世丑义	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	702570
 ?reread
 =		le xi hao	0	0	1	1	0	11	0	1		24	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	乞亼乇	世丑义	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	702978
 ?cand	0	8
 Q	世亰义		
@@ -11070,74 +11473,90 @@ c	什
 >key	9
 =		y	0	0	1	1	0	45	0	1		26	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	703553
 >key	4
 =		yi	0	0	1	1	0	28	0	1		27	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	1
 =		yi'	0	0	1	1	0	28	0	1		27	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	703635
 >key	7
 =		yi's	0	0	1	1	0	36	0	1		27	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi'sh	0	0	1	1	0	34	0	1		27	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	704289
 >key	2
 =		yi'sha	0	0	1	1	0	34	0	1		27	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	丑亅	𠜎亃	丑亄
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >bs
 =		yi'sh	0	0	1	1	0	34	0	1		27	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		yi'sha	0	0	1	1	0	34	0	1		27	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	丑亅	𠜎亃	丑亄
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi'shan	0	0	1	1	0	34	0	1		27	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	丑亅	𠜎亃	丑亄
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	704736
 >key	4
 =		yi'shang	0	0	1	1	0	34	0	1		27	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	丑亅	𠜎亃	丑丈
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	1
 =		yi'shang'	0	0	1	1	0	34	0	1		27	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	丑亅	𠜎亃	丑丈
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	705035
 >key	9
 =		yi'shang'y	0	0	1	1	0	34	0	1		27	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅亸	丑丅仈	丑丅亶
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	705760
 >key	4
 =		yi'shang'yi	0	0	1	1	0	35	0	1		27	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅𠜎	丑亃丑	丑丅亰
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi'shang'zho	0	0	1	1	0	34	0	1		27	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅亳乩	丑丅仈	丑丅丑乵	丑丅仆
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	705889
 >key	6
 =		yi'shang'zhon	0	0	1	1	0	34	0	1		27	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi'shang'zhong	0	0	1	1	0	34	0	1		27	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	丑亃仇
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	0
 =	丑丅仇		0	0	0	1	1	1	0	1		28	0	-1	0	0	-1	0	0
 c	乲乢乄
@@ -11151,35 +11570,42 @@ c	一专乼井
 >key	6
 =		o	0	0	1	1	0	25	0	1		29	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	706333
 >key	1
 =		o'	0	0	1	1	0	25	0	1		29	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 >key	2
 =		n'a	0	0	1	1	0	34	0	1		29	0	-1	0	0	-1	0	0
 c	乬丄	乵业	乵东	乵丌	乵一
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	706720
 >key	4
 =		o'ai	0	0	1	1	0	34	0	1		29	0	-1	0	0	-1	0	0
 c	乵丅	乵业	乵东	乵丈	乵万
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	706970
 >key	2
 =		o'ai a	0	0	1	1	0	33	0	1		29	0	-1	0	0	-1	0	0
 c	乵丅一	乵业	乵东	乵丅七	乬丄义
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	707022
 >key	6
 =		n'a hao	0	0	1	1	0	33	0	1		29	0	-1	0	0	-1	0	0
 c	乬丄义	乵业	乵东	乵丅下	乵一义
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 >key	4
 =		o'chang	0	0	1	1	0	31	0	1		29	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 >select	0
 =	乵东		0	0	0	1	1	2	0	1		30	0	-1	0	0	-1	0	0
 c	亗	乡仆仈
@@ -11208,32 +11634,39 @@ Q	-
 >key	2
 =		a	0	0	1	1	0	37	0	1		31	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >key	4
 =		ai	0	0	1	1	0	21	0	1		32	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	9
 =		ai y	0	0	1	1	0	25	0	1		32	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	4
 =		ai yi	0	0	1	1	0	25	0	1		32	0	-1	0	0	-1	0	0
 c	丅丑	丈丑	丅𠜎	丅亰	丈今
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	707807
 >key	2
 =		ai xia	0	0	1	1	0	25	0	1		32	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丅亳丄	丈亸	丅丑一
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		ai xian	0	0	1	1	0	25	0	1		32	0	-1	0	0	-1	0	0
 c	丅亶	丈亶	丅丑下	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		ai xian o	0	0	1	1	0	26	0	1		32	0	-1	0	0	-1	0	0
 c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	708074
 ?cand	0	8
 Q	丅亶乵		
@@ -11248,7 +11681,8 @@ Q	丈
 ?reread
 =		ai xian o	0	0	1	1	0	26	0	1		32	0	-1	0	0	-1	0	0
 c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 ?why	0
 Q	MINE	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	2494266		0	0
 >select	0
@@ -11257,44 +11691,53 @@ c	亴乲乾	丙亀举不	么
 >key	2
 =		a	0	0	1	1	0	37	0	1		34	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	709324
 >key	4
 =		ai	0	0	1	1	0	21	0	1		35	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	709848
 >key	9
 =		ai y	0	0	1	1	0	25	0	1		35	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	710617
 >key	4
 =		ai yi	0	0	1	1	0	25	0	1		35	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丈丑	丅亰	丢丑
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	2
 =		ai xia	0	0	1	1	0	25	0	1		35	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丅亳丄	丅丑一	丅丐
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		ai xian	0	0	1	1	0	25	0	1		35	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	711479
 >key	1
 =		ai xian'	0	0	1	1	0	25	0	1		35	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	711712
 >key	6
 =		ai xian'o	0	0	1	1	0	26	0	1		35	0	-1	0	0	-1	0	0
 c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >syllable	0	2
 =		ai xian'o	0	0	1	1	0	26	0	1		35	0	-1	0	0	-1	0	0
 c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	712199
 >select	0
 =	丅亶乵		0	0	0	1	1	3	0	1		36	0	-1	0	0	-1	0	0
@@ -11310,11 +11753,13 @@ c	乗	乞亼
 >key	2
 =		a	0	0	1	1	0	37	0	1		37	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >key	8
 =		bu	0	0	1	1	0	10	0	1		38	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	一交	丘
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 >select	0
 =	丙		0	0	0	1	0	0	0	0		39	0	-1	0	0	-1	0	0
 >select	0
@@ -11325,39 +11770,47 @@ y	bu	cu	a	b	c
 >key	9
 =		y	0	0	1	1	0	45	0	1		40	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		41	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	27	0	1		42	0	-1	0	0	-1	0	0
 c	亸	亶	丑一	亳丄	丑七
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	714852
 >key	6
 =		yi an	0	0	1	1	0	26	0	1		43	0	-1	0	0	-1	0	0
 c	丑下	亶	亵	亸	丑丌
-y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	715042
 >key	4
 =		xiang	0	0	1	1	0	25	0	1		44	0	-1	0	0	-1	0	0
 c	亸	丐	丑丑	亹	仅
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	715479
 >key	1
 =		xiang'	0	0	1	1	0	25	0	1		44	0	-1	0	0	-1	0	0
 c	亸	丐	丑丑	亹	仅
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xiang'o	0	0	1	1	0	32	0	1		44	0	-1	0	0	-1	0	0
 c	亸乵	丐乸	亸乴	丐乷	丐乵
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	716141
 >key	8
 =		xiang'nv	0	0	1	1	0	29	0	1		44	0	-1	0	0	-1	0	0
 c	亸乴	丐乷	丐乸	丐乴	亸乸
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	0
 =	亸乴		0	0	0	1	1	1	0	1		45	0	-1	0	0	-1	0	0
 c	乌乿丞丅
@@ -11371,63 +11824,76 @@ c	个	丗亰	九乵为乼	乧乖両亨	亴乲乾
 >key	9
 =		y	0	0	1	1	0	45	0	1		46	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	716261
 >key	4
 =		yi	0	0	1	1	0	28	0	1		47	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	26	0	1		48	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	716920
 >key	6
 =		xian	0	0	1	1	0	26	0	1		49	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >bs
 =		xia	0	0	1	1	0	26	0	1		50	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	717786
 >key	6
 =		xian	0	0	1	1	0	26	0	1		51	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		51	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	亶乛
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	718097
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		51	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	丑下乓	亵乓	丑下乑
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		51	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	718966
 >key	6
 =		xian jie o	0	0	1	1	0	23	0	1		51	0	-1	0	0	-1	0	0
 c	亶乖乵	亶乖乸	丑下乖乵	亵乖乵	丑丌乖乵
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >pin	1
 =		xian jie o	0	0	1	1	0	23	0	1		51	0	-1	0	0	-1	0	0
 c	亶乖乸	亶乖乵	丑下乖乵	亵乖乵	丑丌乖乵
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?why	0
 Q	PINNED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94265436		0	0
 ?reread
 =		xian jie o	0	0	1	1	0	23	0	1		51	0	-1	0	0	-1	0	0
 c	亶乖乸	亶乖乵	丑下乖乵	亵乖乵	丑丌乖乵
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	719411
 >pin	2
 =		yi an jie o	0	0	1	1	0	23	0	1		52	0	-1	0	0	-1	0	0
 c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	丑丌乖乵
-y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?why	0
 Q	PINNED	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94265436		0	0
 @uptime	719696
@@ -11442,7 +11908,8 @@ Q	丑
 ?reread
 =		yi an jie o	0	0	1	1	0	23	0	1		52	0	-1	0	0	-1	0	0
 c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	丑丌乖乵
-y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	720388
 ?offers	0
 Q	UNPIN,BLOCK
@@ -11459,57 +11926,69 @@ c	丙亀举不	么
 >key	9
 =		y	0	0	1	1	0	45	0	1		54	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	721361
 >key	4
 =		yi	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	721592
 >key	7
 =		yi s	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	721612
 >key	4
 =		yi sh	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		yi sha	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shan	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	仇亃	𠜎亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	722016
 >key	9
 =		yi shang y	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅亸	丑丅仈	丑丅亶
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	722047
 >key	4
 =		yi shang yi	0	0	1	1	0	29	0	1		55	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑亃丑	丑丅𠜎	丑丅亰
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shang zho	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅亳乩	丑丅仈	丑丅丑乵	丑丅仆
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	722614
 >key	6
 =		yi shang zhon	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang zhong	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	仈丅仇	丑亃仇
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	0
 =	丑丅仇		0	0	0	1	1	1	0	1		56	0	-1	0	0	-1	0	0
 c	乲乢乄
@@ -11524,60 +12003,73 @@ c	一专乼井
 >key	5
 =		l	0	0	1	1	0	28	0	1		57	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	724806
 >key	2
 =		la	0	0	0	1	0	5	0	1		58	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai	0	0	0	1	0	5	0	1		59	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	5
 =		lai l	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >bs
 =		lai	0	0	0	1	0	5	0	1		59	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	725064
 >key	5
 =		lai l	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛习	丏习	乛乗丯	乛乡	乛乗丰
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	725812
 >key	2
 =		lai ju da	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛乗丘	乛习一	乛习七	丏习一	乛乗严
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai lve ai	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	丏习丅	乛习丈	乛乡丅
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai jue a ge	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛乙一乀	乛乗丘丿	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	726614
 >bs
 =		lai lve ai	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	丏习丅	乛习丈	乛乡丅
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	727468
 >key	3
 =		lai jue a ge	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛乙一乀	乛乗丘丿	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >select	1
 =	乛乗丘丿		0	0	0	1	1	1	0	1		60	0	-1	0	0	-1	0	0
 c	些
@@ -11599,30 +12091,36 @@ Q			-
 >key	6
 =		o	0	0	1	1	0	25	0	1		61	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 >key	2
 =		ma	0	0	1	1	0	17	0	1		62	0	-1	0	0	-1	0	0
 c	下	书	乵东	乵业	乬丄
-y	ma	na	o	m	n
+y	ma	na	o	m	n	M	N	O
+ys	ma	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	729207
 >key	4
 =		ma g	0	0	1	1	0	20	0	1		63	0	-1	0	0	-1	0	0
 c	乥久	乵业	乵东	乵丅	下义
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 >key	2
 =		ma ha	0	0	1	1	0	20	0	1		63	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	书义
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	730073
 >key	6
 =		ma hao	0	0	1	1	0	20	0	1		63	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	书义	下乇
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	730608
 >key	4
 =		o chang	0	0	1	1	0	18	0	1		64	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
-y	o	mai	nai	ma	na	m	n
+y	o	mai	nai	ma	na	m	n	M	N	O
+ys	o	mai	nai	ma	na	m	n	字母 M	字母 N	字母 O
 @uptime	731467
 ?cand	0	5
 Q	乵东		
@@ -11639,11 +12137,13 @@ c	亗	乡仆仈
 >key	2
 =		a	0	0	1	1	0	37	0	1		66	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >key	8
 =		bu	0	0	1	1	0	10	0	1		67	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 @uptime	733044
 >select	0
 =	丙		0	0	0	1	0	0	0	0		68	0	-1	0	0	-1	0	0
@@ -11661,104 +12161,126 @@ y	bu	cu	a	b	c
 >key	2
 =		a	0	0	1	1	0	37	0	1		69	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	733900
 >key	4
 =		ai	0	0	1	1	0	21	0	1		70	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	734428
 >key	9
 =		ai y	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	4
 =		ai yi	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丈丑	丅亰	丢丑
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >bs
 =		ai y	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	4
 =		ai yi	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丈丑	丅亰	丢丑
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	2
 =		ai xia	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丅亳丄	丅丑一	丅丐
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	734835
 >key	6
 =		ai xian	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	734885
 >key	1
 =		ai xian'	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		ai xian'o	0	0	1	1	0	26	0	1		70	0	-1	0	0	-1	0	0
 c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >bs
 =		ai xian'	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		ai xian'o	0	0	1	1	0	26	0	1		70	0	-1	0	0	-1	0	0
 c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	735472
 >next
 =		ai xian'o	1	1	1	1	0	26	5	1		70	0	-1	0	0	-1	0	0
 c	丅	一	七	丈	万
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	736133
 >select	1
 =		一h xian'o	0	0	1	1	0	23	0	1		71	0	-1	0	0	-1	0	0
 c	义亶乵	乀亶乵	义丑下乵	之亶乵	丿亶乵
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 >select	1
 =	一乀亶乵		0	0	0	1	1	4	0	1		72	0	-1	0	0	-1	0	0
 c	东	业	丙亀举不	么
 >key	5
 =		l	0	0	1	1	0	28	0	1		73	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lv	0	0	1	1	0	7	0	1		74	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙	不
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	736994
 >key	1
 =		lv'	0	0	1	1	0	7	0	1		74	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙	不
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	737081
 >key	2
 =		ju'a	0	0	1	1	0	12	0	1		74	0	-1	0	0	-1	0	0
 c	乗一	乗七	乗世	乗丑	乗丅
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		ju'an	0	0	1	1	0	12	0	1		74	0	-1	0	0	-1	0	0
 c	乗下	乗丌	乗丑	乗三	习下
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	737242
 >key	4
 =		ju'ang	0	0	1	1	0	12	0	1		74	0	-1	0	0	-1	0	0
 c	乗丑	乗丐	习丑	乗丏	习丐
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		ju'ang o	0	0	1	1	0	14	0	1		74	0	-1	0	0	-1	0	0
 c	乗丐乵	乗丑下	乗丐书	乗丐下	乗丑乵
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	737295
 >key	2
 =		ju'ang ma	0	0	1	1	0	12	0	1		74	0	-1	0	0	-1	0	0
 c	乗丐书	乗丑下	乗丐下	乗丑书	习丑下
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	737815
 >select	0
 =	乗丐书		0	0	0	1	1	1	0	1		75	0	-1	0	0	-1	0	0
@@ -11772,18 +12294,21 @@ c	不乕乳
 >key	2
 =		a	0	0	1	1	0	37	0	1		76	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >bs
 =			0	0	0	1	0	0	0	0		77	0	-1	0	0	-1	0	0
 >key	2
 =		a	0	0	1	1	0	37	0	1		78	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	739106
 >key	8
 =		bu	0	0	1	1	0	10	0	1		79	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 @uptime	739490
 >select	1
 =	丗		0	0	0	1	0	0	0	0		80	0	-1	0	0	-1	0	0
@@ -11803,62 +12328,75 @@ Q			-
 >key	5
 =		l	0	0	1	1	0	28	0	1		81	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	740670
 >key	2
 =		la	0	0	0	1	0	5	0	1		82	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai	0	0	0	1	0	5	0	1		83	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	740742
 >key	5
 =		lai l	0	0	1	1	0	11	0	1		83	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	乛乛
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	741232
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	丏习	乛乡	乛乗丰
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	741988
 >bs
 =		lai ju	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	丏习	乛乡	乛乗丰
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	742412
 >syllable	1	1
 =		lai lve	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	丏习	乛乡	乛乗丰
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		lai ju da	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛乗丘	乛习一	九乗丘	丏乗丘	乚乗丘
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	1
 =		lai ju da'	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛乗丘	乛习一	九乗丘	丏乗丘	乚乗丘
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	743143
 >key	4
 =		lai ju da'h	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛乗丘义	乛乙一乀	乛乗丘乂	乛乗丘之	乛乗丘丿
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	743604
 >key	3
 =		lai ju da'ge	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 ?cand	0	5
 Q	乛乗丘丿		
 Q	乛乙一乀		
@@ -11872,49 +12410,59 @@ Q	乛乗丘乂
 >key	2
 =		a	0	0	1	1	0	37	0	1		85	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	743752
 >key	4
 =		ai	0	0	1	1	0	23	0	1		86	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	一义
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	744383
 >key	1
 =		ai'	0	0	1	1	0	23	0	1		86	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	一义
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	9
 =		ai'y	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	744498
 >key	4
 =		ai'yi	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丅亰	丅人	丈丑
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	744629
 >key	2
 =		ai'xia	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >bs
 =		ai'yi	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丅亰	丅人	丈丑
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	744724
 >key	2
 =		ai'xia	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		ai'xian	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	745384
 >key	6
 =		ai'xian o	0	0	1	1	0	26	0	1		86	0	-1	0	0	-1	0	0
 c	丅亶乵	一乀亶乵	丅亵乵	丅丑下乵	丈亶乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >select	1
 =	一乀亶乵		0	0	0	1	1	2	0	1		87	0	-1	0	0	-1	0	0
 c	丙亀举不	么
@@ -11928,45 +12476,54 @@ c	仄
 >key	9
 =		z	0	0	1	1	0	45	0	1		88	0	-1	0	0	-1	0	0
 c	仄	丑	亸	仇	仈
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	746547
 >key	4
 =		yi	0	0	1	1	0	28	0	1		89	0	-1	0	0	-1	0	0
 c	丑	亰	仄	𠜎	人
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	747092
 >key	2
 =		zha	0	0	1	1	0	26	0	1		90	0	-1	0	0	-1	0	0
 c	仄	亸	亶	丑一	亳丄
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		zhan	0	0	1	1	0	25	0	1		91	0	-1	0	0	-1	0	0
 c	仄	亶	丑下	亵	亸
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	747886
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		91	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	亶乛
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		91	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	丑下乓	丑下乑	亶乎
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	748469
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		91	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	748822
 >key	1
 =		xian jie'	0	0	1	1	0	22	0	1		91	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	749634
 >key	6
 =		yi an jie'o	0	0	1	1	0	23	0	1		92	0	-1	0	0	-1	0	0
 c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	𠜎下乖乵
-y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	750215
 >select	1
 =	亶乖乵		0	0	0	1	0	0	0	0		93	0	-1	0	0	-1	0	0
@@ -11979,44 +12536,53 @@ y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
 >key	9
 =		y	0	0	1	1	0	45	0	1		94	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		95	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	751635
 >key	2
 =		xia	0	0	1	1	0	26	0	1		96	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	752539
 >key	6
 =		xian	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	1
 =		xian'	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	752750
 >key	5
 =		xian'l	0	0	1	1	0	29	0	1		0	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	丑下世	亶丒
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	753585
 >key	4
 =		xian'ji	0	0	1	1	0	29	0	1		0	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	丑下乓	丑下乑	亵乓
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	3
 =		xian'jie	0	0	1	1	0	29	0	1		0	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	亸乖	丑丌乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	753751
 >key	6
 =		yi an'jie o	0	0	1	1	0	30	0	1		1	0	-1	0	0	-1	0	0
 c	丑下乖乵	亶乖乵	亶乖乸	亹乖乵	亵乖乵
-y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	0
 =	丑下乖乵		0	0	0	1	0	0	0	0		2	0	-1	0	0	-1	0	0
 @uptime	754669
@@ -12026,65 +12592,79 @@ y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
 >key	7
 =		s	0	0	1	1	0	50	0	1		3	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		sh	0	0	1	1	0	41	0	1		4	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	qi	pi	ri	si	p	q	r	s
+y	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	756002
 >key	4
 =		shi	0	0	1	1	0	26	0	1		5	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	756506
 >key	4
 =		shi h	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	二义	二乂	二之	些义	于义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >bs
 =		shi	0	0	1	1	0	26	0	1		5	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	757363
 >key	4
 =		shi h	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	二义	二乂	二之	些义	于义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	2
 =		shi ha	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	二义	些义	于义	一义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	6
 =		shi hao	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	二义	于义	些义	一义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	758195
 >key	5
 =		shi hao l	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	二义世	二义乓	二义乑	二义丒	二义乛
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	8
 =		shi hao ju	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	二义乗	于义乗	些义乗	一义乗	二乇乗
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >syllable	0	1
 =		shi hao ju	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	二义乗	于义乗	些义乗	一义乗	二乇乗
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	758359
 >key	4
 =		shi hao ju g	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	二义乗丿	二义乗义	二义乗乂	二义乗之	于义乗义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	3
 =		shi hao ju ge	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	二义乗丿	二义乗之	二义乗乀	于义乗丿	些义乗丿
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	759246
 >syllable	1	-1
 =		qi'h hao ju ge	0	0	0	1	0	5	0	1		6	0	-1	0	0	-1	0	0
 c	qi义义乗丿	qi义义乗之	qi义义乗乀	qi义乇乗丿	qi乀义乗丿
-y	g	h
+y	g	h	G	H	I
+ys	g	h	字母 G	字母 H	字母 I
 @uptime	759765
 >select	1
 =	qi义义乗之		0	0	0	1	0	0	0	0		7	0	-1	0	0	-1	0	0
@@ -12102,34 +12682,41 @@ y	g	h
 >key	5
 =		l	0	0	1	1	0	28	0	1		8	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	761681
 >key	3
 =		le	0	0	0	1	0	4	0	1		9	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	9
 =		le y	0	0	1	1	0	9	0	1		9	0	-1	0	0	-1	0	0
 c	世丑	乞亼	世亸	世仇	世仈
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	761749
 >key	4
 =		le yi	0	0	1	1	0	9	0	1		9	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		le yi h	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	762547
 >key	2
 =		le yi ha	0	0	1	1	0	11	0	1		9	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		le xi hao	0	0	1	1	0	11	0	1		9	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	乞亼乇	世丑义	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	762880
 >select	3
 =	世丑义		0	0	0	1	1	1	0	1		10	0	-1	0	0	-1	0	0
@@ -12137,32 +12724,38 @@ c	什
 >key	6
 =		o	0	0	1	1	0	25	0	1		11	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	763527
 >key	2
 =		ma	0	0	1	1	0	17	0	1		12	0	-1	0	0	-1	0	0
 c	下	书	乵东	乵业	乬丄
-y	ma	na	o	m	n
+y	ma	na	o	m	n	M	N	O
+ys	ma	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	763570
 >key	4
 =		ma g	0	0	1	1	0	20	0	1		13	0	-1	0	0	-1	0	0
 c	乥久	乵业	乵东	乵丅	下义
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	763622
 >key	2
 =		ma ha	0	0	1	1	0	20	0	1		13	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	乵丅七
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	764185
 >key	6
 =		ma hao	0	0	1	1	0	20	0	1		13	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	下乇	乬丄义
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	764791
 >key	4
 =		o chang	0	0	1	1	0	18	0	1		14	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
-y	o	mai	nai	ma	na	m	n
+y	o	mai	nai	ma	na	m	n	M	N	O
+ys	o	mai	nai	ma	na	m	n	字母 M	字母 N	字母 O
 >select	0
 =	乵东		0	0	0	1	1	2	0	1		15	0	-1	0	0	-1	0	0
 c	亗	乡仆仈
@@ -12176,65 +12769,79 @@ c	专
 >key	9
 =		y	0	0	1	1	0	45	0	1		16	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	766549
 >key	7
 =		yi s	0	0	1	1	0	30	0	1		17	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	767008
 >key	4
 =		yi sh	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		yi sha	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	丑亅	仇亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	767199
 >key	6
 =		yi shan	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	丑亅	仇亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	767594
 >key	4
 =		yi shang	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	丑亅	仇亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	9
 =		yi shang y	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅亸	丑丅仈	丑丅亶
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >bs
 =		yi shang	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	丑亅	仇亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	9
 =		yi shang y	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅亸	丑丅仈	丑丅亶
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang yi	0	0	1	1	0	29	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅𠜎	丑亃丑	丑丅亰
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shang zho	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅亳乩	丑丅仈	丑丅丑乵	丑丅仆
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	768259
 >key	6
 =		yi shang zhon	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	768726
 >key	4
 =		yi shang zhong	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	丑亃仇
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	1
 =	丑丅仈		0	0	0	1	0	0	0	0		18	0	-1	0	0	-1	0	0
 @uptime	769047
@@ -12245,35 +12852,42 @@ y	yi	xi	zi	w	x	y	z
 >key	6
 =		o	0	0	1	1	0	25	0	1		19	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	769821
 >key	2
 =		ma	0	0	1	1	0	17	0	1		20	0	-1	0	0	-1	0	0
 c	下	书	乵东	乵业	乬丄
-y	ma	na	o	m	n
+y	ma	na	o	m	n	M	N	O
+ys	ma	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	770322
 >key	4
 =		ma g	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	乥久	乵业	乵东	乵丅	下义
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	770793
 >key	2
 =		ma ha	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	乵丅七
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	770844
 >key	6
 =		ma hao	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	下乇	书义
-y	ma	mai	nai	na	o	m	n
+y	ma	mai	nai	na	o	m	n	M	N	O
+ys	ma	mai	nai	na	o	m	n	字母 M	字母 N	字母 O
 >key	4
 =		o chang	0	0	1	1	0	18	0	1		22	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
-y	o	mai	nai	ma	na	m	n
+y	o	mai	nai	ma	na	m	n	M	N	O
+ys	o	mai	nai	ma	na	m	n	字母 M	字母 N	字母 O
 >syllable	2	-1
 =		nai'ang	0	0	0	1	0	5	0	1		23	0	-1	0	0	-1	0	0
 c	nai丑	nai丐	nai丏	nai上	nai与
-y	ang	an	ao	bo	a	b	c
+y	ang	an	ao	bo	a	b	c	A	B	C
+ys	ang	an	ao	bo	a	b	c	字母 A	字母 B	字母 C
 @uptime	770964
 >select	0
 =	nai丑		0	0	1	1	1	7	0	1		24	0	-1	0	0	-1	0	0
@@ -12289,56 +12903,68 @@ c	丨	专亃乨仉
 >key	9
 =		y	0	0	1	1	0	45	0	1		25	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	772644
 >key	7
 =		yi s	0	0	1	1	0	30	0	1		26	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi sh	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		yi sha	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shan	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	772968
 >key	4
 =		yi shang	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	仇亃	𠜎亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	773549
 >key	9
 =		yi shang y	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅亸	丑丅亶
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	774418
 >key	4
 =		yi shang yi	0	0	1	1	0	30	0	1		26	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅𠜎	丑亃丑
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shang zho	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅亳乩	丑丅丑乵	丑丅仆
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	774928
 >key	6
 =		yi shang zhon	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang zhong	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	丑亃仇
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?why	0
 Q	USED	5	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	947426494664		0	0
 @uptime	775658
@@ -12356,53 +12982,64 @@ Q	000001610100000000000001cd01c191cb0000000d00004fec00000403002474393a6162632c64
 >key	9
 =		y	0	0	1	1	0	45	0	1		28	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	775924
 >key	4
 =		yi	0	0	1	1	0	28	0	1		29	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	776533
 >key	2
 =		xia	0	0	1	1	0	26	0	1		30	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	776683
 >bs
 =		yi	0	0	1	1	0	28	0	1		31	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	26	0	1		32	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xian	0	0	1	1	0	25	0	1		33	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	777000
 >syllable	1	0
 =		xian	0	0	1	1	0	25	0	1		33	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	777366
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		33	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	丑下世
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		33	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	丑下乓	亵乓	丑下乑
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		33	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	777846
 >key	6
 =		yi an jie o	0	0	1	1	0	23	0	1		34	0	-1	0	0	-1	0	0
 c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	𠜎下乖乵
-y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	778650
 >select	0
 =	丑下乖乵		0	0	0	1	0	0	0	0		35	0	-1	0	0	-1	0	0
@@ -12413,20 +13050,24 @@ y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
 >key	2
 =		a	0	0	1	1	0	37	0	1		36	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	779045
 >key	8
 =		bu	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 >forget	0
 =		bu	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 ?reread
 =		bu	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 @uptime	779545
 ?why	0
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	28		0	0
@@ -12447,44 +13088,54 @@ Q	一交
 >key	5
 =		l	0	0	1	1	0	28	0	1		39	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		la	0	0	0	1	0	5	0	1		40	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai	0	0	0	1	0	5	0	1		41	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	5
 =		lai l	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
 c	乛习	丏习	乛乗丯	乛乡	乛乗丰
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		lai ju da	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
 c	乛乗丘	九乗丘	丏乗丘	乚乗丘	乛习一
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	1
 =		lai ju da'	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
 c	乛乗丘	九乗丘	丏乗丘	乚乗丘	乛习一
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai ju da'h	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
 c	乛乗丘义	乛乙一乀	乛乗丘丿	乛乗丘乂	乛乗丘之
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	781829
 >key	3
 =		lai ju da'ge	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	782337
 >select	0
 =	乛乗丘丿		0	0	0	1	0	0	0	0		42	0	-1	0	0	-1	0	0
@@ -12513,37 +13164,45 @@ Q	-
 >key	5
 =		l	0	0	1	1	0	28	0	1		43	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		le	0	0	0	1	0	4	0	1		44	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	785698
 >key	1
 =		le'	0	0	0	1	0	4	0	1		44	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	9
 =		le'y	0	0	1	1	0	9	0	1		44	0	-1	0	0	-1	0	0
 c	世丑	乞亼	世亸	世仇	世仈
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		le'yi	0	0	1	1	0	9	0	1		44	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	786436
 >key	4
 =		le'yi h	0	0	1	1	0	12	0	1		44	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		le'yi ha	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		le'xi hao	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	787022
 ?cand	0	8
 Q	世亰义		
@@ -12558,7 +13217,8 @@ Q	乞亼
 ?reread
 =		le'xi hao	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 ?why	0
 Q	PINNED	2	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5394426		0	0
 @uptime	788308
@@ -12571,11 +13231,13 @@ c	什
 >key	2
 =		a	0	0	1	1	0	37	0	1		46	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >key	8
 =		bu	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 >select	0
 =	丙		0	0	0	1	0	0	0	0		48	0	-1	0	0	-1	0	0
 @uptime	788506
@@ -12587,47 +13249,57 @@ y	bu	cu	a	b	c
 >key	5
 =		l	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		la	0	0	0	1	0	5	0	1		50	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	788957
 >key	4
 =		lai	0	0	0	1	0	5	0	1		51	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	5
 =		lai l	0	0	1	1	0	10	0	1		51	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		51	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	788996
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		51	0	-1	0	0	-1	0	0
 c	乛习	丏习	乛乗丯	乛乡	乛乗丰
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >syllable	1	-1
 =		kai'lve	0	0	0	1	0	5	0	1		52	0	-1	0	0	-1	0	0
 c	kai习	kai乡	kai乙	kai不	kai乢
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		kai'ju da	0	0	0	1	0	5	0	1		53	0	-1	0	0	-1	0	0
 c	kai乗丘	kai习一	kai习七	kai习世	kai习丑
-y	ju	lve	jue	ku	lu	lv	j	k	l
+y	ju	lve	jue	ku	lu	lv	j	k	l	J	K	L
+ys	ju	lve	jue	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	789219
 >key	4
 =		kai'lve ai	0	0	0	1	0	5	0	1		54	0	-1	0	0	-1	0	0
 c	kai习丅	kai习丈	kai乡丅	kai习万	kai乙丅
-y	lve	jue	ju	ku	lu	lv	j	k	l
+y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
+ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	789513
 >key	3
 =		kai'ju da ge	0	0	0	1	0	5	0	1		55	0	-1	0	0	-1	0	0
 c	kai乗丘丿	kai习一丿	kai乗丘之	kai乗丘乀	kai乗丘乂
-y	ju	lve	jue	ku	lu	lv	j	k	l
+y	ju	lve	jue	ku	lu	lv	j	k	l	J	K	L
+ys	ju	lve	jue	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	789548
 >select	0
 =	kai乗丘丿		0	0	0	1	1	1	0	1		56	0	-1	0	0	-1	0	0
@@ -12645,46 +13317,55 @@ c	些
 >key	2
 =		a	0	0	1	1	0	37	0	1		57	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	791319
 >key	4
 =		ai	0	0	1	1	0	23	0	1		58	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	一义
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	792128
 >key	9
 =		ai y	0	0	1	1	0	25	0	1		58	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	792178
 >key	4
 =		ai yi	0	0	1	1	0	25	0	1		58	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丅亰	丅人	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	2
 =		ai xia	0	0	1	1	0	25	0	1		58	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	793009
 >key	6
 =		ai xian	0	0	1	1	0	25	0	1		58	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	793808
 >key	1
 =		ai xian'	0	0	1	1	0	25	0	1		58	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	794163
 >key	6
 =		ai xian'o	0	0	1	1	0	26	0	1		58	0	-1	0	0	-1	0	0
 c	丅亶乵	一乀亶乵	丅亵乵	丅丑下乵	丈亶乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	794783
 >syllable	0	-1
 =		ai'xian'o	0	0	1	1	0	9	0	1		59	0	-1	0	0	-1	0	0
 c	丅亶乵	丅亵乵	丅丑下乵	丈亶乵	丅亶乴
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?why	0
 Q	USED	2	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	2494266		0	0
 @uptime	794958
@@ -12697,38 +13378,46 @@ Q	丅亶乴
 >bs
 =		ai xian'o	0	0	1	1	0	26	0	1		60	0	-1	0	0	-1	0	0
 c	丅亶乵	一乀亶乵	丅亵乵	丅丑下乵	丈亶乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >bs
 =		ai xian'	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >bs
 =		ai xian	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	795616
 >bs
 =		ai xia	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >bs
 =		ai yi	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丅亰	丅人	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	796350
 >bs
 =		ai y	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	796989
 >bs
 =		ai	0	0	1	1	0	23	0	1		60	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	一义
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >bs
 =		a	0	0	1	1	0	37	0	1		61	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	797596
 >bs
 =			0	0	0	1	0	0	0	0		62	0	-1	0	0	-1	0	0
@@ -12746,41 +13435,49 @@ y	a	b	c
 >key	5
 =		l	0	0	1	1	0	28	0	1		63	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	799816
 >key	3
 =		le	0	0	0	1	0	4	0	1		64	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	800588
 >key	9
 =		le y	0	0	1	1	0	9	0	1		64	0	-1	0	0	-1	0	0
 c	世丑	乞亼	世亸	世仇	世仈
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		le yi	0	0	1	1	0	9	0	1		64	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	800878
 >key	4
 =		le yi h	0	0	1	1	0	12	0	1		64	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	801598
 >key	2
 =		le yi ha	0	0	1	1	0	11	0	1		64	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	802284
 >key	6
 =		le xi hao	0	0	1	1	0	11	0	1		64	0	-1	0	0	-1	0	0
 c	世亰义	世丑义	乞亼义	乞亼乇	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	802896
 >syllable	0	-1
 =		le'xi hao	0	0	1	1	0	11	0	1		65	0	-1	0	0	-1	0	0
 c	世亰义	世丑义	乞亼义	乞亼乇	丒丑义
-y	xi	zhi	yi	zi	w	x	y	z
+y	xi	zhi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xi	zhi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	803719
 >select	0
 =	世亰义		0	0	0	1	1	1	0	1		66	0	-1	0	0	-1	0	0
@@ -12796,42 +13493,51 @@ c	乱丌
 >key	5
 =		l	0	0	1	1	0	28	0	1		67	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	804864
 >key	2
 =		la	0	0	0	1	0	5	0	1		68	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	804956
 >key	4
 =		lai	0	0	0	1	0	5	0	1		69	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	5
 =		lai l	0	0	1	1	0	11	0	1		69	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	乛乛
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		69	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		69	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	乛乡	乛乗丰	丏习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		lai ju da	0	0	1	1	0	10	0	1		69	0	-1	0	0	-1	0	0
 c	乛乗丘	九乗丘	乛习一	丏乗丘	乚乗丘
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai lve ai	0	0	1	1	0	12	0	1		69	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	乛乗丘丿	乛乗丘义	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	805133
 >key	3
 =		lai ju da ge	0	0	1	1	0	10	0	1		69	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	805559
 >select	0
 =	乛乗丘丿		0	0	0	1	0	0	0	0		70	0	-1	0	0	-1	0	0
@@ -12842,37 +13548,45 @@ y	lai	kai	ka	la	j	k	l
 >key	9
 =		y	0	0	1	1	0	45	0	1		71	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	806055
 >key	4
 =		yi	0	0	1	1	0	28	0	1		72	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	27	0	1		73	0	-1	0	0	-1	0	0
 c	亸	亶	丑一	亳丄	丑七
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	806921
 >key	6
 =		xian	0	0	1	1	0	26	0	1		74	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		74	0	-1	0	0	-1	0	0
 c	亶世	亶乓	丑下世	丑下乓	亶乑
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		74	0	-1	0	0	-1	0	0
 c	亶乓	丑下乓	亶乑	丑下乑	亵乓
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		74	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi an jie o	0	0	1	1	0	23	0	1		75	0	-1	0	0	-1	0	0
 c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	𠜎下乖乵
-y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	1
 =	亶乖乵		0	0	0	1	0	0	0	0		76	0	-1	0	0	-1	0	0
 >select	0
@@ -12884,40 +13598,48 @@ y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
 >key	5
 =		l	0	0	1	1	0	28	0	1		77	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		le	0	0	0	1	0	4	0	1		78	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	9
 =		le y	0	0	1	1	0	9	0	1		78	0	-1	0	0	-1	0	0
 c	世丑	乞亼	世亸	世仇	世仈
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	807733
 >key	4
 =		le yi	0	0	1	1	0	9	0	1		78	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	807807
 >key	1
 =		le yi'	0	0	1	1	0	9	0	1		78	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	807955
 >key	4
 =		le yi'h	0	0	1	1	0	12	0	1		78	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	808609
 >key	2
 =		le yi'ha	0	0	1	1	0	11	0	1		78	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	808652
 >key	6
 =		le xi'hao	0	0	1	1	0	11	0	1		78	0	-1	0	0	-1	0	0
 c	世亰义	世丑义	乞亼义	乞亼乇	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	809165
 ?why	0
 Q	PINNED	4	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5394426		0	0
@@ -12935,45 +13657,54 @@ c	什
 >key	5
 =		l	0	0	1	1	0	28	0	1		80	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	809802
 >key	2
 =		la	0	0	0	1	0	5	0	1		81	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai	0	0	0	1	0	5	0	1		82	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	809885
 >key	5
 =		lai l	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	九也	丏世
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	810457
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乜乗
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	811014
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛习	丏习	九习	乚习	乛乗丯
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	811442
 >key	2
 =		lai ju da	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛乗丘	九乗丘	丏乗丘	乚乗丘	乛习一
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai lve ai	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	乛乗丘丿	丏习丅	乛乗丘义
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	812041
 >key	3
 =		lai ju da ge	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >select	0
 =	乛乗丘丿		0	0	0	1	0	0	0	0		83	0	-1	0	0	-1	0	0
 @uptime	812728
@@ -12985,45 +13716,54 @@ y	lai	kai	ka	la	j	k	l
 >key	2
 =		a	0	0	1	1	0	37	0	1		84	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	813588
 >key	4
 =		ai	0	0	1	1	0	23	0	1		85	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	一义
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	813774
 >key	9
 =		ai y	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	813986
 >key	4
 =		ai yi	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丅亰	丅人	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	814569
 >key	2
 =		ai xia	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	814943
 >key	6
 =		ai xian	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	1
 =		ai xian'	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		ai xian'o	0	0	1	1	0	26	0	1		85	0	-1	0	0	-1	0	0
 c	丅亶乵	一乀亶乵	丅亵乵	丅丑下乵	丈亶乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	815025
 >syllable	1	-1
 =		bi'xian'o	0	0	0	1	0	5	0	1		86	0	-1	0	0	-1	0	0
 c	bi亶乵	bi丑下乵	bi亵乵	bi亸乵	bi亶乴
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	0
 =	bi亶乵		0	0	0	1	1	4	0	1		87	0	-1	0	0	-1	0	0
 c	东	业	丙亀举不	么
@@ -13039,32 +13779,39 @@ c	亾两业仆	丒
 >key	5
 =		l	0	0	1	1	0	28	0	1		88	0	-1	0	0	-1	0	0
 c	丒	世	乓	乑	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		le	0	0	0	1	0	4	0	1		89	0	-1	0	0	-1	0	0
 c	丒	世	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	9
 =		le y	0	0	1	1	0	10	0	1		89	0	-1	0	0	-1	0	0
 c	丒丑	世丑	丒亸	世亸	丒仇
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		le yi	0	0	1	1	0	9	0	1		89	0	-1	0	0	-1	0	0
 c	世丑	丒丑	乞亼	丒人	丒𠜎
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		le yi h	0	0	1	1	0	13	0	1		89	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		le yi ha	0	0	1	1	0	11	0	1		89	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	816741
 >key	6
 =		le xi hao	0	0	1	1	0	11	0	1		89	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 ?why	0
 Q	PINNED	5	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5394426		0	0
 @uptime	817609
@@ -13089,39 +13836,47 @@ c	乱丌
 >key	9
 =		y	0	0	1	1	0	45	0	1		91	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		92	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	818820
 >key	2
 =		xia	0	0	1	1	0	26	0	1		93	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xian	0	0	1	1	0	26	0	1		94	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	5
 =		xian l	0	0	1	1	0	22	0	1		94	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	亶乛
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	819362
 >key	4
 =		xian ji	0	0	1	1	0	22	0	1		94	0	-1	0	0	-1	0	0
 c	亶乓	亶乑	丑下乓	丑下乑	亵乓
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	820032
 >key	3
 =		xian jie	0	0	1	1	0	22	0	1		94	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	820154
 >key	6
 =		yi an jie o	0	0	1	1	0	23	0	1		95	0	-1	0	0	-1	0	0
 c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	𠜎下乖乵
-y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	0
 =	丑下乖乵		0	0	0	1	0	0	0	0		96	0	-1	0	0	-1	0	0
 >select	0
@@ -13131,36 +13886,43 @@ y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
 >key	9
 =		y	0	0	1	1	0	45	0	1		0	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	820906
 >key	4
 =		yi	0	0	1	1	0	28	0	1		1	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	821483
 >key	2
 =		xia	0	0	1	1	0	26	0	1		2	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	822047
 >key	6
 =		xian	0	0	1	1	0	26	0	1		3	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xiang	0	0	1	1	0	25	0	1		4	0	-1	0	0	-1	0	0
 c	亸	丐	亹	丑丑	仅
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	822120
 >key	6
 =		xiang o	0	0	1	1	0	32	0	1		4	0	-1	0	0	-1	0	0
 c	亸乵	丐乸	亸乴	丐乷	丐乵
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	822710
 >key	8
 =		xiang nv	0	0	1	1	0	29	0	1		4	0	-1	0	0	-1	0	0
 c	亸乴	丐乷	丐乸	丐乴	亸乸
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	1
 =	丐乷		0	0	0	1	0	0	0	0		5	0	-1	0	0	-1	0	0
 @uptime	822868
@@ -13172,12 +13934,14 @@ y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	2
 =		a	0	0	1	1	0	37	0	1		6	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	823990
 >key	8
 =		bu	0	0	1	1	0	10	0	1		7	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 >select	1
 =	丗		0	0	0	1	0	0	0	0		8	0	-1	0	0	-1	0	0
 >select	0
@@ -13189,71 +13953,86 @@ y	bu	cu	a	b	c
 >key	9
 =		y	0	0	1	1	0	45	0	1		9	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	824870
 >key	7
 =		yi s	0	0	1	1	0	30	0	1		10	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	825044
 >key	4
 =		yi sh	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		yi sha	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	丑亅	仈亃	仇亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	825413
 >key	6
 =		yi shan	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	丑亅	仈亃	仇亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	丑亅	仈亃	仇亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	825652
 >key	1
 =		yi shang'	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	丑亅	仈亃	仇亃
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	826255
 >key	9
 =		yi shang'y	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅亸	丑丅亶
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang'yi	0	0	1	1	0	30	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅𠜎	丑亃丑
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >bs
 =		yi shang'y	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅亸	丑丅亶
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	826686
 >key	4
 =		yi shang'yi	0	0	1	1	0	30	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅𠜎	丑亃丑
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	827366
 >key	6
 =		yi shang'zho	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅亳乩	丑丅丑乵	丑丅仆
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shang'zhon	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	827869
 >key	4
 =		yi shang'zhong	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	丑亃仇
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	828481
 >raw
 =	yishangzhong		0	0	0	1	0	0	0	0		11	0	-1	0	0	-1	0	0
@@ -13263,44 +14042,53 @@ y	yi	xi	zi	w	x	y	z
 >key	6
 =		o	0	0	1	1	0	25	0	1		12	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	829103
 >key	1
 =		o'	0	0	1	1	0	25	0	1		12	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 >key	2
 =		n'a	0	0	1	1	0	34	0	1		12	0	-1	0	0	-1	0	0
 c	乬丄	乵业	乵东	乵丌	乵一
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 >key	4
 =		o'ai	0	0	1	1	0	34	0	1		12	0	-1	0	0	-1	0	0
 c	乵丅	乵业	乵东	乵丈	乴丅
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	830013
 >key	2
 =		o'ai a	0	0	1	1	0	33	0	1		12	0	-1	0	0	-1	0	0
 c	乵丅一	乵业	乵东	乵丅七	乬丄义
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 >key	6
 =		n'a hao	0	0	1	1	0	33	0	1		12	0	-1	0	0	-1	0	0
 c	乬丄义	乵业	乵东	乵丅下	乵一义
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	830271
 >key	4
 =		o'chang	0	0	1	1	0	31	0	1		12	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	830327
 >bs
 =		n'a hao	0	0	1	1	0	33	0	1		12	0	-1	0	0	-1	0	0
 c	乬丄义	乵业	乵东	乵丅下	乵一义
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	830493
 >key	4
 =		o'chang	0	0	1	1	0	31	0	1		12	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	830950
 >select	0
 =	乵东		0	0	0	1	1	2	0	1		13	0	-1	0	0	-1	0	0
@@ -13316,38 +14104,46 @@ c	专
 >key	5
 =		l	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	832292
 >key	3
 =		le	0	0	0	1	0	4	0	1		15	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	1
 =		le'	0	0	0	1	0	4	0	1		15	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	832811
 >key	9
 =		le'y	0	0	1	1	0	9	0	1		15	0	-1	0	0	-1	0	0
 c	世丑	世亸	乞亼	世仇	世仈
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	833451
 >key	4
 =		le'yi	0	0	1	1	0	9	0	1		15	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		le'yi h	0	0	1	1	0	13	0	1		15	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		le'yi ha	0	0	1	1	0	11	0	1		15	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		le'xi hao	0	0	1	1	0	11	0	1		15	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	833777
 >select	0
 =	世亰义		0	0	0	1	1	1	0	1		16	0	-1	0	0	-1	0	0
@@ -13362,47 +14158,57 @@ c	乱丌
 >key	6
 =		o	0	0	1	1	0	25	0	1		17	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	834573
 >key	2
 =		ma	0	0	1	1	0	17	0	1		18	0	-1	0	0	-1	0	0
 c	下	书	乵东	乵业	乬丄
-y	ma	na	o	m	n
+y	ma	na	o	m	n	M	N	O
+ys	ma	na	o	m	n	字母 M	字母 N	字母 O
 >bs
 =		o	0	0	1	1	0	25	0	1		19	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
-y	o	m	n
+y	o	m	n	M	N	O
+ys	o	m	n	字母 M	字母 N	字母 O
 @uptime	834722
 >key	2
 =		ma	0	0	1	1	0	17	0	1		20	0	-1	0	0	-1	0	0
 c	下	书	乵东	乵业	乬丄
-y	ma	na	o	m	n
+y	ma	na	o	m	n	M	N	O
+ys	ma	na	o	m	n	字母 M	字母 N	字母 O
 >key	4
 =		ma g	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	乥久	乵业	乵东	乵丅	下义
-y	ma	nai	mai	na	o	m	n
+y	ma	nai	mai	na	o	m	n	M	N	O
+ys	ma	nai	mai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	835028
 >key	2
 =		ma ha	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	书义
-y	ma	nai	mai	na	o	m	n
+y	ma	nai	mai	na	o	m	n	M	N	O
+ys	ma	nai	mai	na	o	m	n	字母 M	字母 N	字母 O
 >key	6
 =		ma hao	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	书义	下乇
-y	ma	nai	mai	na	o	m	n
+y	ma	nai	mai	na	o	m	n	M	N	O
+ys	ma	nai	mai	na	o	m	n	字母 M	字母 N	字母 O
 >bs
 =		ma ha	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	书义
-y	ma	nai	mai	na	o	m	n
+y	ma	nai	mai	na	o	m	n	M	N	O
+ys	ma	nai	mai	na	o	m	n	字母 M	字母 N	字母 O
 @uptime	835152
 >key	6
 =		ma hao	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	书义	下乇
-y	ma	nai	mai	na	o	m	n
+y	ma	nai	mai	na	o	m	n	M	N	O
+ys	ma	nai	mai	na	o	m	n	字母 M	字母 N	字母 O
 >key	4
 =		o chang	0	0	1	1	0	18	0	1		22	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
-y	o	nai	mai	ma	na	m	n
+y	o	nai	mai	ma	na	m	n	M	N	O
+ys	o	nai	mai	ma	na	m	n	字母 M	字母 N	字母 O
 >select	0
 =	乵东		0	0	0	1	1	2	0	1		23	0	-1	0	0	-1	0	0
 c	亗	乡仆仈
@@ -13421,47 +14227,57 @@ c	专
 >key	7
 =		s	0	0	1	1	0	50	0	1		24	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	836095
 >key	4
 =		sh	0	0	1	1	0	41	0	1		25	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	qi	pi	ri	si	p	q	r	s
+y	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi	0	0	1	1	0	26	0	1		26	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi h	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
 c	二义	二乂	二之	些义	于义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	837000
 >key	2
 =		shi ha	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
 c	二义	些义	于义	一义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	6
 =		shi hao	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
 c	二义	于义	些义	一义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	837626
 >key	5
 =		shi hao l	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
 c	二义世	二义乓	二义乑	二义丒	二义乛
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	838308
 >key	8
 =		shi hao ju	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
 c	二义乗	于义乗	些义乗	一义乗	二乇乗
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi hao ju g	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
 c	二义乗丿	二义乗义	二义乗乂	二义乗之	于义乗义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	3
 =		shi hao ju ge	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
 c	二义乗丿	二义乗之	二义乗乀	于义乗丿	些义乗丿
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	838620
 >key	 
 =	二义乗丿		0	0	0	0	0	0	0	0		27	0	-1	0	0	-1	0	0
@@ -13471,34 +14287,41 @@ y	shi	qi	pi	ri	si	p	q	r	s
 >key	2
 =		a	0	0	1	1	0	37	0	1		28	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >key	4
 =		ai	0	0	1	1	0	21	0	1		29	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	839894
 >key	9
 =		ai y	0	0	1	1	0	25	0	1		29	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	840582
 >key	4
 =		ai yi	0	0	1	1	0	25	0	1		29	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丈丑	丅亰	丢丑
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	2
 =		ai xia	0	0	1	1	0	25	0	1		29	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	840691
 >key	6
 =		ai xian	0	0	1	1	0	25	0	1		29	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		ai xian o	0	0	1	1	0	27	0	1		29	0	-1	0	0	-1	0	0
 c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丅丑下乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	840948
 >select	0
 =	丅亶乵		0	0	0	1	1	2	0	1		30	0	-1	0	0	-1	0	0
@@ -13514,51 +14337,61 @@ c	仄
 >key	5
 =		l	0	0	1	1	0	28	0	1		31	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	842400
 >key	2
 =		la	0	0	0	1	0	5	0	1		32	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		lai	0	0	0	1	0	5	0	1		33	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	842981
 >key	5
 =		lai l	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	乛乛
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	843431
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	843847
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	乛乡	乛乗丰	乛乙
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	844146
 >key	2
 =		lai ju da	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
 c	乛乗丘	九乗丘	乛习一	丏乗丘	乚乗丘
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	844749
 >key	4
 =		lai lve ai	0	0	1	1	0	12	0	1		33	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	乛乗丘丿	乛乗丘义	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	845137
 >key	3
 =		lai ju da ge	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	845491
 >syllable	1	2
 =		lai ju da ge	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	845816
 >select	0
 =	乛乗丘丿		0	0	0	1	0	0	0	0		34	0	-1	0	0	-1	0	0
@@ -13571,37 +14404,45 @@ y	lai	kai	ka	la	j	k	l
 >key	5
 =		l	0	0	1	1	0	28	0	1		35	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	3
 =		le	0	0	0	1	0	4	0	1		36	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	1
 =		le'	0	0	0	1	0	4	0	1		36	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	9
 =		le'y	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
 c	世丑	乞亼	世亸	世仇	世仈
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		le'yi	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		le'yi h	0	0	1	1	0	12	0	1		36	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	846665
 >key	2
 =		le'yi ha	0	0	1	1	0	11	0	1		36	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	847314
 >key	6
 =		le'xi hao	0	0	1	1	0	11	0	1		36	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
-y	le	ke	j	k	l
+y	le	ke	j	k	l	J	K	L
+ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >select	0
 =	世亰义		0	0	0	1	1	1	0	1		37	0	-1	0	0	-1	0	0
 c	什
@@ -13640,16 +14481,19 @@ Q	-
 >key	2
 =		a	0	0	1	1	0	37	0	1		38	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >key	8
 =		bu	0	0	1	1	0	10	0	1		39	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 @uptime	851165
 >syllable	2	2
 =		bu	0	0	1	1	0	10	0	1		39	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 ?cand	0	8
 Q	丙		
 Q	丗		
@@ -13662,7 +14506,8 @@ Q	丂
 ?reread
 =		bu	0	0	1	1	0	10	0	1		39	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 @uptime	851730
 ?why	0
 Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	28		0	0
@@ -13676,50 +14521,60 @@ Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	28		0	0
 >key	2
 =		a	0	0	1	1	0	37	0	1		41	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 >key	4
 =		ai	0	0	1	1	0	21	0	1		42	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	853800
 >key	9
 =		ai y	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	854433
 >key	4
 =		ai yi	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	丅丑	丈丑	丅𠜎	丅亰	丈今
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	855119
 >key	2
 =		ai xia	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丈亸	丅亳丄	丅丐
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 >key	6
 =		ai xian	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	丅亶	丈亶	丅丑下	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	855448
 >key	1
 =		ai xian'	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	丅亶	丈亶	丅丑下	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	856227
 >key	6
 =		ai xian'o	0	0	1	1	0	26	0	1		42	0	-1	0	0	-1	0	0
 c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丅丑下乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	857133
 >bs
 =		ai xian'	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	丅亶	丈亶	丅丑下	丅亵	丅亸
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	857868
 >key	6
 =		ai xian'o	0	0	1	1	0	26	0	1		42	0	-1	0	0	-1	0	0
 c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丅丑下乵
-y	ai	bi	ci	a	b	c
+y	ai	bi	ci	a	b	c	A	B	C
+ys	ai	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	858592
 >select	0
 =	丅亶乵		0	0	0	1	1	2	0	1		43	0	-1	0	0	-1	0	0
@@ -13734,12 +14589,14 @@ c	仄
 >key	2
 =		a	0	0	1	1	0	37	0	1		44	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
-y	a	b	c
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	859953
 >key	8
 =		bu	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	一交	丘
-y	bu	cu	a	b	c
+y	bu	cu	a	b	c	A	B	C
+ys	bu	cu	a	b	c	字母 A	字母 B	字母 C
 >select	0
 =	丙		0	0	0	1	0	0	0	0		46	0	-1	0	0	-1	0	0
 >select	0
@@ -13750,33 +14607,40 @@ y	bu	cu	a	b	c
 >key	9
 =		y	0	0	1	1	0	45	0	1		47	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	860970
 >key	4
 =		yi	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
 =		xia	0	0	1	1	0	26	0	1		49	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
+y	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xian	0	0	1	1	0	25	0	1		50	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		xiang	0	0	1	1	0	25	0	1		51	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		xiang o	0	0	1	1	0	32	0	1		51	0	-1	0	0	-1	0	0
 c	亸乵	丐乸	丐乷	亸乴	丐乵
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	861348
 >key	8
 =		xiang nv	0	0	1	1	0	29	0	1		51	0	-1	0	0	-1	0	0
 c	亸乴	丐乷	丐乸	丐乴	亸乸
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >select	0
 =	亸乴		0	0	0	1	1	1	0	1		52	0	-1	0	0	-1	0	0
 c	乌乿丞丅
@@ -13791,57 +14655,69 @@ c	个	丗亰	九乵为乼	乧乖両亨
 >key	9
 =		y	0	0	1	1	0	45	0	1		53	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	862536
 >key	4
 =		yi	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	863187
 >key	7
 =		yi s	0	0	1	1	0	30	0	1		54	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi sh	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	863293
 >key	2
 =		yi sha	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	丑亅
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shan	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	丑亅
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	仇亃	丑亅
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	864079
 >key	9
 =		yi shang y	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅亸	丑丅亶
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	864435
 >key	4
 =		yi shang yi	0	0	1	1	0	30	0	1		54	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅𠜎	丑亃丑
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	865019
 >key	6
 =		yi shang zho	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅亳乩	丑丅丑乵	丑丅仆
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
 =		yi shang zhon	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
 =		yi shang zhong	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	丑亃仇
-y	yi	xi	zi	w	x	y	z
+y	yi	xi	zi	w	x	y	z	W	X	Y	Z
+ys	yi	xi	zi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?why	0
 Q	USED	6	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	947426494664		0	0
 ?cand	0	5
@@ -13854,50 +14730,61 @@ Q	丑亃仇
 >pick	5
 =		丑shang zhong	0	0	1	1	0	11	0	1		55	0	-1	0	0	-1	0	0
 c	丅仇	丅仈	丅仆	丅丗	亃仇
-y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	qi	pi	ri	si	p	q	r	s
+y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >pick	2
 =	丑丅仆		0	0	0	1	0	0	0	0		56	0	-1	0	0	-1	0	0
 >key	5
 =		l	0	0	1	1	0	28	0	1		57	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lv	0	0	1	1	0	7	0	1		58	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙	不
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	1
 =		lv'	0	0	1	1	0	7	0	1		58	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙	不
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	865961
 >key	2
 =		ju'a	0	0	1	1	0	12	0	1		58	0	-1	0	0	-1	0	0
 c	乗一	乗七	乗世	乗丑	乗丅
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		ju'an	0	0	1	1	0	12	0	1		58	0	-1	0	0	-1	0	0
 c	乗下	乗丌	乗丑	乗三	乗一乯
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	4
 =		ju'ang	0	0	1	1	0	12	0	1		58	0	-1	0	0	-1	0	0
 c	乗丑	乗丐	乗丏	习丑	习丐
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	6
 =		ju'ang o	0	0	1	1	0	14	0	1		58	0	-1	0	0	-1	0	0
 c	乗丐乵	乗丑下	乗丐书	乗丐下	乗丑乵
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		ju'ang ma	0	0	1	1	0	12	0	1		58	0	-1	0	0	-1	0	0
 c	乗丐书	乗丑下	乗丐下	乗丑书	乗丐乬丄
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >bs
 =		ju'ang o	0	0	1	1	0	14	0	1		58	0	-1	0	0	-1	0	0
 c	乗丐乵	乗丑下	乗丐书	乗丐下	乗丑乵
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		ju'ang ma	0	0	1	1	0	12	0	1		58	0	-1	0	0	-1	0	0
 c	乗丐书	乗丑下	乗丐下	乗丑书	乗丐乬丄
-y	ju	ku	lu	lv	j	k	l
+y	ju	ku	lu	lv	j	k	l	J	K	L
+ys	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	866390
 >select	0
 =	乗丐书		0	0	0	1	1	1	0	1		59	0	-1	0	0	-1	0	0
@@ -13909,48 +14796,58 @@ c	不乕乳
 >key	7
 =		s	0	0	1	1	0	50	0	1		60	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	867134
 >key	4
 =		sh	0	0	1	1	0	41	0	1		61	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
-y	qi	pi	ri	si	p	q	r	s
+y	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi	0	0	1	1	0	26	0	1		62	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi h	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
 c	二义	二乂	二之	些义	一义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	867390
 >key	2
 =		shi ha	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
 c	二义	些义	一义	于义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	867830
 >key	6
 =		shi hao	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
 c	二义	些义	于义	一义	二乇
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	868644
 >key	5
 =		shi hao l	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
 c	二义世	二义乓	二义乑	二义丒	二义乛
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	8
 =		shi hao ju	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
 c	二义乗	些义乗	于义乗	一义乗	二乇乗
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 >key	4
 =		shi hao ju g	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
 c	二义乗丿	二义乗义	二义乗乂	二义乗之	些义乗义
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	869479
 >key	3
 =		shi hao ju ge	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
 c	二义乗丿	二义乗之	二义乗乀	些义乗丿	于义乗丿
-y	shi	qi	pi	ri	si	p	q	r	s
+y	shi	qi	pi	ri	si	p	q	r	s	P	Q	R	S
+ys	shi	qi	pi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	869618
 >select	0
 =	二义乗丿		0	0	0	1	0	0	0	0		63	0	-1	0	0	-1	0	0
@@ -13970,62 +14867,75 @@ Q	-
 >key	5
 =		l	0	0	1	1	0	28	0	1		64	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	871074
 >key	2
 =		la	0	0	0	1	0	5	0	1		65	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	871954
 >bs
 =		l	0	0	1	1	0	28	0	1		66	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
-y	j	k	l
+y	j	k	l	J	K	L
+ys	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		la	0	0	0	1	0	5	0	1		67	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
+y	ka	la	j	k	l	J	K	L
+ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	872478
 >key	4
 =		lai	0	0	0	1	0	5	0	1		68	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	5
 =		lai l	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	873319
 >bs
 =		lai l	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	8
 =		lai ju	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	873496
 >key	3
 =		lai lve	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛习	丏习	九习	乛乗丯	乚习
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 >key	2
 =		lai ju da	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛乗丘	九乗丘	丏乗丘	乚乗丘	乛习一
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	873957
 >key	4
 =		lai lve ai	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	乛乗丘丿	乛乗丘义	丏习丅
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	874291
 >key	3
 =		lai ju da ge	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	875112
 ?cand	0	8
 Q	乛乗丘丿		
@@ -14040,7 +14950,8 @@ Q	丏
 ?reread
 =		lai ju da ge	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
+y	lai	kai	ka	la	j	k	l	J	K	L
+ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	875706
 ?why	0
 Q	USED	5	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	524583243		0	0

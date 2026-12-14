@@ -242,23 +242,28 @@ c	丳于
 e	engine-t9	0	57	1
 =		y	0	0	1	1	0	45	0	1		1	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶	亳	亭
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		yi	0	0	1	1	0	28	0	1		2	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸	仇	仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
 =		xia	0	0	1	1	0	25	0	1		3	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丐	亹	丑	𠜎
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
 =		xian	0	0	1	1	0	25	0	1		4	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下	丐	丑	𠜎
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		xiang	0	0	1	1	0	25	0	1		5	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑	丑	亶
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?cand	engine-t9	0	6
 Q	亸		
 Q	丐		
@@ -271,15 +276,18 @@ e	engine-t9	6	0	1
 e	engine-t9	0	55	1
 =		s	0	0	1	1	0	50	0	1		7	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亟	些	亅
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
 =		sh	0	0	1	1	0	41	0	1		8	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亟	些	亅
-y	pi	qi	ri	si	p	q	r	s
+y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	1
 =		sha	0	0	0	1	0	6	0	1		9	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄	丈	亂
-y	qia	sha	pi	qi	ri	si	p	q	r	s
+y	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 ?cand	engine-t9	0	6
 Q	亃		
 Q	丅		
@@ -469,23 +477,28 @@ c	丳于
 e	engine-t9	0	57	1
 =		y	0	0	1	1	0	45	0	1		1	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶	亳	亭
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		yi	0	0	1	1	0	28	0	1		2	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸	仇	仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
 =		xia	0	0	1	1	0	25	0	1		3	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丐	亹	丑	𠜎
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
 =		xian	0	0	1	1	0	25	0	1		4	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下	丐	丑	𠜎
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		xiang	0	0	1	1	0	25	0	1		5	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑	丑	亶
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?cand	engine-t9	0	6
 Q	亸		
 Q	丐		
@@ -498,15 +511,18 @@ e	engine-t9	6	0	1
 e	engine-t9	0	55	1
 =		s	0	0	1	1	0	50	0	1		7	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亟	些	亅
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
 =		sh	0	0	1	1	0	41	0	1		8	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亟	些	亅
-y	pi	qi	ri	si	p	q	r	s
+y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	1
 =		sha	0	0	0	1	0	6	0	1		9	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄	丈	亂
-y	qia	sha	pi	qi	ri	si	p	q	r	s
+y	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 ?cand	engine-t9	0	6
 Q	亃		
 Q	丅		
@@ -696,23 +712,28 @@ c	丳于
 e	engine-t9	0	57	1
 =		y	0	0	1	1	0	45	0	1		1	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶	亳	亭
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		yi	0	0	1	1	0	28	0	1		2	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸	仇	仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
 =		xia	0	0	1	1	0	25	0	1		3	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丐	亹	丑	𠜎
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
 =		xian	0	0	1	1	0	25	0	1		4	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下	丐	丑	𠜎
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		xiang	0	0	1	1	0	25	0	1		5	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑	丑	亶
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?cand	engine-t9	0	6
 Q	亸		
 Q	丐		
@@ -725,15 +746,18 @@ e	engine-t9	6	0	1
 e	engine-t9	0	55	1
 =		s	0	0	1	1	0	50	0	1		7	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟	些	亅
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
 =		sh	0	0	1	1	0	41	0	1		8	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟	些	亅
-y	pi	qi	ri	si	p	q	r	s
+y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	1
 =		sha	0	0	0	1	0	6	0	1		9	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄	丈	亂
-y	qia	sha	pi	qi	ri	si	p	q	r	s
+y	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 ?cand	engine-t9	0	6
 Q	亃		
 Q	丅		
@@ -923,23 +947,28 @@ c	丳于
 e	engine-t9	0	57	1
 =		y	0	0	1	1	0	45	0	1		1	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶	亳	亭
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		yi	0	0	1	1	0	28	0	1		2	0	-1	0	0	-1	0	0
 c	丑	𠜎	亰	人	亸	仇	仈
-y	yi	zi	xi	w	x	y	z
+y	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
 =		xia	0	0	1	1	0	25	0	1		3	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丐	亹	丑	𠜎
-y	xia	zha	yi	zi	xi	w	x	y	z
+y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
 =		xian	0	0	1	1	0	25	0	1		4	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下	丐	丑	𠜎
-y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		xiang	0	0	1	1	0	25	0	1		5	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑	丑	亶
-y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
+ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?cand	engine-t9	0	6
 Q	亸		
 Q	丐		
@@ -953,15 +982,18 @@ c	亃
 e	engine-t9	0	55	1
 =		s	0	0	1	1	0	50	0	1		7	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亟	些	亅
-y	p	q	r	s
+y	p	q	r	s	P	Q	R	S
+ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
 =		sh	0	0	1	1	0	41	0	1		8	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亟	些	亅
-y	pi	qi	ri	si	p	q	r	s
+y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	1
 =		sha	0	0	0	1	0	6	0	1		9	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄	丈	亂
-y	qia	sha	pi	qi	ri	si	p	q	r	s
+y	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
+ys	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 ?cand	engine-t9	0	6
 Q	亃		
 Q	丅		

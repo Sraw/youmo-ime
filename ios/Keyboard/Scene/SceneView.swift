@@ -66,7 +66,7 @@ final class SceneView: UIView {
         }
     }
     /// The nine keys' syllables for what is typed and their list's id: their side column, the marks when none.
-    var syllables: (items: [String], id: Int32) = ([], 0) {
+    var syllables: (items: [String], id: Int32, said: [String]) = ([], 0, []) {
         didSet { if syllables != oldValue { showNineSide() } }
     }
     /// The board by Android's KeyboardWindow names: `Text` (the letters), `Symbol`, `Number`.
@@ -763,9 +763,11 @@ final class SceneView: UIView {
 
     private func showNineSide() {
         guard lettersAreCodes, let list = nineSide else { return }
-        let marks = composing && !syllables.items.isEmpty ? [:] : punctuation
+        let typing = composing && !syllables.items.isEmpty
+        let marks = typing ? [:] : punctuation
         list.show(nineSideItems.enumerated().map { i, t in
-            SlotList.Item(text: marks[t] ?? t, id: "nine-side-\(i)", size: Self.scrollSize, color: color("keyText"))
+            let said = typing && syllables.said.indices.contains(i) ? syllables.said[i] : nil
+            return SlotList.Item(text: marks[t] ?? t, id: "nine-side-\(i)", size: Self.scrollSize, color: color("keyText"), said: said)
         })
     }
 

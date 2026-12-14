@@ -10,6 +10,8 @@ final class SlotList: UIScrollView {
         var bold = false
         var color: UIColor
         var background: UIColor = .clear
+        /// What VoiceOver says where it is not the text.
+        var said: String?
     }
 
     var picked: (Int) -> Void = { _ in }
@@ -128,6 +130,7 @@ final class SlotList: UIScrollView {
         b.isHighlighted = false
         b.tag = i
         b.accessibilityIdentifier = item.id
+        b.accessibilityLabel = item.said
     }
 
     @objc private func tap(_ b: UIButton) { picked(b.tag) }

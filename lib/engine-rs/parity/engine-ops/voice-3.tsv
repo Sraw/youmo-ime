@@ -7,27 +7,33 @@ e	engine-pinyin	1	0	1
 e	engine-t9	0	57	1
 =		w	0	0	1	1	0	56	0	1		1	0	-1	0	0	-1	0	0
 c	伟	我	新	行	徐	一	英
-y	w	x	y	z
+y	w	x	y	z	W	X	Y	Z
+ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	56	1
 =		xu	0	0	1	1	0	12	0	1		2	0	-1	0	0	-1	0	0
 c	徐	雨	许	宇	须	语	序
-y	xu	yu	wu	zu	w	x	y	z
+y	xu	yu	wu	zu	w	x	y	z	W	X	Y	Z
+ys	xu	yu	wu	zu	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	53	1
 =		xu j	0	0	1	1	0	18	0	1		2	0	-1	0	0	-1	0	0
 c	徐家	雨家	徐见	雨见	徐静	徐	雨
-y	xu	yu	wu	zu	w	x	y	z
+y	xu	yu	wu	zu	w	x	y	z	W	X	Y	Z
+ys	xu	yu	wu	zu	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		xu li	0	0	1	1	0	19	0	1		2	0	-1	0	0	-1	0	0
 c	徐李	雨李	许李	宇李	徐理	徐	雨
-y	xu	yu	wu	zu	w	x	y	z
+y	xu	yu	wu	zu	w	x	y	z	W	X	Y	Z
+ys	xu	yu	wu	zu	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
 =		xu jin	0	0	1	1	0	18	0	1		2	0	-1	0	0	-1	0	0
 c	徐静	雨静	许静	宇静	徐敬	徐	雨
-y	xu	yu	wu	zu	w	x	y	z
+y	xu	yu	wu	zu	w	x	y	z	W	X	Y	Z
+ys	xu	yu	wu	zu	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
 =		xu jing	0	0	1	1	0	18	0	1		2	0	-1	0	0	-1	0	0
 c	徐静	雨静	许静	宇静	徐敬	徐	雨
-y	xu	yu	wu	zu	w	x	y	z
+y	xu	yu	wu	zu	w	x	y	z	W	X	Y	Z
+ys	xu	yu	wu	zu	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	6	0	1
 =	徐静		0	0	0	1	0	0	0	0		3	0	-1	0	0	-1	0	0
 ?voiceputin	^

@@ -286,6 +286,9 @@ final class TypingHarnessTests: HarnessCase {
         type("64")
         let ni = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'nine-side-' AND label == 'ni'")).firstMatch
         XCTAssertTrue(ni.waitForExistence(timeout: 5), app.debugDescription)
+        // the key's letters after its syllables, said apart from a syllable spelt alike
+        let m = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'nine-side-' AND label == '字母 M'")).firstMatch
+        XCTAssertTrue(m.exists, app.debugDescription)
         ni.tap()
         XCTAssertTrue(preedit.hasPrefix("ni"), preedit)
         type("426")

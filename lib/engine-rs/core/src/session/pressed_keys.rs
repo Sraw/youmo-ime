@@ -17,11 +17,13 @@ pub struct Run {
     pub multi_tap: bool,
     pub at: f32,
     pub touch: Option<Touch>,
+    /// A letter taken off the bar.
+    pub column: bool,
 }
 
 impl Run {
     fn new(length: usize, keys: Text, glided: bool, multi_tap: bool) -> Self {
-        Run { length, keys, glided, multi_tap, at: f32::NAN, touch: None }
+        Run { length, keys, glided, multi_tap, at: f32::NAN, touch: None, column: false }
     }
 }
 
@@ -97,6 +99,24 @@ impl PressedKeys {
         let Some((i, _)) = self.run_at(at) else { return };
         let glided = self.runs[i].glided;
         self.runs[i] = Run::new(1, keys, glided, multi_tap);
+    }
+
+    /// `setColumn`: place [at] made the letter [keys] taken off the bar.
+    pub fn set_column(&mut self, at: usize, keys: Text) {
+        let Some((i, _)) = self.run_at(at) else { return };
+        let glided = self.runs[i].glided;
+        self.runs[i] = Run { column: true, ..Run::new(1, keys, glided, false) };
+    }
+
+    /// `column`: whether place [at] is a letter taken off the bar.
+    pub fn column(&self, at: usize) -> bool {
+        self.run_at(at).is_some_and(|(i, _)| self.runs[i].column)
+    }
+
+    /// `anyColumn`.
+    pub fn any_column(&self, from: usize, to: usize) -> bool {
+        let (i, j) = self.indices(from, to);
+        self.runs[i..j].iter().any(|r| r.column)
     }
 
     pub fn replace(&mut self, from: usize, to: usize, length: usize, keys: Text, added: usize) {

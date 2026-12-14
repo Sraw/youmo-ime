@@ -83,8 +83,10 @@ class NineKeysTest {
     @Test
     fun theFirstKeysInitialsComeLast() {
         val bar = bar("94664", emptyMap(), data = zhong)
-        val initials = bar.dropWhile { it.length > 1 }
+        val initials = bar.dropWhile { it.length > 1 }.filter { it[0].isLowerCase() }
         assertTrue(bar.toString(), initials.isNotEmpty() && initials.all { it.length == 1 && it[0] in "wxyz" })
+        // the key's own letters after them, in capitals
+        assertEquals(listOf("W", "X", "Y", "Z"), bar.takeLast(4))
     }
 
     // the 14 keys: their codes found as the keys, through the segmenter's isKey
@@ -101,7 +103,7 @@ class NineKeysTest {
         // BN UI BN is nin or bin, not min (M is a key of its own); 您 the commoner
         assertEquals("nin", keys.offered.first())
         assertTrue(keys.offered.toString(), "bin" in keys.offered && "min" !in keys.offered)
-        assertEquals(listOf("b", "n"), keys.offered.takeLast(2))
+        assertEquals(listOf("b", "n", "B", "N"), keys.offered.takeLast(4))
         val at = keys.take(input, keys.offered.indexOf("nin"), keys.id, cursor = input.length)
         assertEquals("nin'", input.toString())
         assertEquals(input.length, at)

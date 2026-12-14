@@ -305,6 +305,21 @@ impl<'d> PinyinSession<'d> {
         Now::new(y, mo, d, h, mi, s)
     }
 
+    // what is left to read, lower case, where it is all fixed letters and some taken off the bar
+    fn column_letters(&self) -> Option<String> {
+        let from = self.read_from();
+        let len = self.input.len();
+        if self.nine_keys.is_none() || from >= len || !self.recorder.pressed.any_column(from, len) {
+            return None;
+        }
+        let rest = &self.input[from..];
+        let upper = |c: u16| (b'A' as u16..=b'Z' as u16).contains(&c);
+        if !rest.iter().all(|&c| upper(c) || crate::pinyin::is_separator(c)) {
+            return None;
+        }
+        Some(rest.iter().filter(|&&c| upper(c)).map(|&c| char::from((c + 32) as u8)).collect())
+    }
+
     fn place(&mut self, decoded: Rc<Decoded>, time: Option<Now>) {
         let from = self.read_from();
         let rest = self.input.len() - from;
@@ -412,11 +427,19 @@ impl<'d> PinyinSession<'d> {
         let same = with_aside.aside.is_empty();
         let listed = if same { read_placed } else { with_phrases(&with_aside.candidates) };
         let held = if same { read_held } else { coarse.held(&listed, page, &kept) };
-        let aside: HashMap<String, String> = with_aside.aside.into_iter().collect();
+        let mut aside: HashMap<String, String> = with_aside.aside.into_iter().collect();
         // the common words' replacements first, a pin after them
         let ordered_list = coarse.order(&listed, page, &held);
         let (common, shown_common) = self.common_first(&graph, &key, ordered_list, as_text);
-        let (shown_order, demoted) = self.place_demoted(common, &graph, &placed);
+        let (placed_order, demoted) = self.place_demoted(common, &graph, &placed);
+        // letters taken off the bar and every key fixed: the letters themselves first, no word to learn
+        let spelt = self.column_letters();
+        let shown_order: Vec<Cand> = match &spelt {
+            None => placed_order.clone(),
+            Some(t) => {
+                std::iter::once(as_text(t)).chain(placed_order.iter().filter(|c| c.text != *t).cloned()).collect()
+            }
+        };
         // the first reading of all the input shown: preedit, offered syllables and Enter's text go by it; one not
         // demoted if there is
         let fits = |c: &&Cand| c.end == rest && !holds(&held, c);
@@ -427,7 +450,7 @@ impl<'d> PinyinSession<'d> {
             .or_else(|| ordered.list.iter().find(fits))
             .cloned()
             .or_else(|| {
-                shown_order
+                placed_order
                     .iter()
                     .find(|c| !shown_common.contains_key(&c.text))
                     .filter(|_| !decoded.sentences.is_empty())
@@ -448,7 +471,10 @@ impl<'d> PinyinSession<'d> {
         preedit.extend_from_slice(&rest_shown);
         // a coarse candidate held, or a demoted one, past a first page the list does not fill yet: it reads on
         let unsettled = !held.is_empty() && listed.len() - held.len() < page
-            || !demoted.is_empty() && shown_order.len() - demoted.len() < page;
+            || !demoted.is_empty() && placed_order.len() - demoted.len() < page;
+        if let Some(t) = spelt {
+            aside.insert(t, String::new());
+        }
         self.last_read = Read {
             candidates: shown_order,
             decoded: Some(decoded),

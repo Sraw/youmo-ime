@@ -75,6 +75,8 @@ pub struct KeyReply {
     /// The nine keys' syllables offered for what is typed, and the list's id their picks name ([syllable_key]).
     pub syllables: Vec<String>,
     pub syllables_id: i32,
+    /// [syllables] as VoiceOver says them where that is not as shown (a key's letter as 字母 A); empty: as shown.
+    pub syllables_said: Vec<String>,
     pub hints: Vec<String>,
     /// Each candidate's readings, one a code point; none at all where none has.
     pub readings: Vec<Vec<String>>,
@@ -108,6 +110,7 @@ impl From<Reply> for KeyReply {
             handed_back: r.handed_back,
             syllables: r.syllables,
             syllables_id: r.syllables_id,
+            syllables_said: r.syllables_said,
             hints: r.hints,
             readings: r.readings,
             word_offer: r.word_offer.map(Into::into),

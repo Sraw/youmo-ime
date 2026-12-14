@@ -14,8 +14,8 @@ import org.fcitx.fcitx5.android.engine.pinyin.Touch
  */
 internal class PressedKeys {
 
-    /** [length] places typed as [keys]; [multiTap], a letter 连按 chose; [at] and [touch], where on its key a single key was tapped (none for a run of several). */
-    class Run(val length: Int, val keys: String, val glided: Boolean = false, val multiTap: Boolean = false, val at: Float = Float.NaN, val touch: Touch? = null)
+    /** [length] places typed as [keys]; [multiTap], a letter 连按 chose; [column], a letter taken off the bar; [at] and [touch], where on its key a single key was tapped (none for a run of several). */
+    class Run(val length: Int, val keys: String, val glided: Boolean = false, val multiTap: Boolean = false, val at: Float = Float.NaN, val touch: Touch? = null, val column: Boolean = false)
 
     private val runs = ArrayList<Run>()
 
@@ -57,6 +57,20 @@ internal class PressedKeys {
     fun set(at: Int, keys: String, multiTap: Boolean) {
         val (i, _) = runAt(at) ?: return
         runs[i] = Run(1, keys, runs[i].glided, multiTap, at = Float.NaN)
+    }
+
+    /** Place [at] made the letter [keys] taken off the bar. */
+    fun setColumn(at: Int, keys: String) {
+        val (i, _) = runAt(at) ?: return
+        runs[i] = Run(1, keys, runs[i].glided, at = Float.NaN, column = true)
+    }
+
+    /** Whether place [at] is a letter taken off the bar. */
+    fun column(at: Int): Boolean = runAt(at)?.let { (i, _) -> runs[i].column } == true
+
+    fun anyColumn(from: Int, to: Int): Boolean {
+        val (i, j) = indices(from, to)
+        return runs.subList(i, j).any { it.column }
     }
 
     fun replace(from: Int, to: Int, length: Int, keys: String, added: Int = 0) {

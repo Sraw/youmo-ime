@@ -193,6 +193,11 @@ export function listShown(items: string[]): string[] {
   return items.slice(0, MOST_ITEMS);
 }
 
+// the screen reader cannot tell the syllable a from the key's letter A: the engine's said for the syllables, else as shown
+export function cellSaid(how: string, label: string, said: string[], i: number): string {
+  return how === 'syllable' ? said[i] ?? label : label;
+}
+
 export class ReturnFace {
   readonly icon: string;
   readonly label: string;
