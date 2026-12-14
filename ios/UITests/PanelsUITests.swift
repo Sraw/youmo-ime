@@ -118,14 +118,14 @@ extension TypingUITests {
         wait(first + "我在北京 hello我在北京再来\n我在北京 hello")
         app.buttons["clip-lock"].tap()
         XCTAssertFalse(app.buttons["clip-enter"].waitForExistence(timeout: 1), "gone once unlocked")
-        // a field whose Return acts (搜索, a chat's 发送) takes a "\n" as the key: no ⏎ there, locked or not
+        // a field whose Return acts (搜索) has it too: it does what long-press 换行 does there
         app.buttons["clip-back"].tap()
         let search = app.textFields["searchField"]
         for _ in 0..<4 where !search.isHittable { app.swipeUp() }
         search.tap()
         panel("clipboard")
         app.buttons["clip-lock"].tap()
-        XCTAssertFalse(app.buttons["clip-enter"].waitForExistence(timeout: 1), "none where Return is 搜索")
+        XCTAssertTrue(app.buttons["clip-enter"].waitForExistence(timeout: 3), "locked, there in every field")
         app.buttons["clip-lock"].tap()
     }
 

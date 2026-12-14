@@ -86,6 +86,8 @@ mod layout_page;
 #[cfg(target_env = "ohos")]
 mod layout_page_door;
 pub mod layouts;
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod newline;
 #[cfg(target_env = "ohos")]
 mod ohos;
 pub mod packs;

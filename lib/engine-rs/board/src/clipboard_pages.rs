@@ -95,10 +95,10 @@ pub fn returns_after_paste(locked: bool, return_after_paste: bool) -> bool {
     return_after_paste && !locked
 }
 
-/// The panel's ⏎, for pastes on lines of their own: only while a paste stays, and only in a field that takes lines. It
-/// types a new line, never the field's action, which in a chat would send each paste alone.
-pub fn shows_enter(locked: bool, return_after_paste: bool, takes_lines: bool) -> bool {
-    takes_lines && !returns_after_paste(locked, return_after_paste)
+/// The panel's ⏎, for pastes on lines of their own: while a paste stays, in every field. It does what long-press
+/// Return's 换行 does there: a line break in a chat, never its 发送; Return's own in a field of one line.
+pub fn shows_enter(locked: bool, return_after_paste: bool) -> bool {
+    !returns_after_paste(locked, return_after_paste)
 }
 
 /// What a search looks through: the page it was opened on first; 最近 only while the history is on, as its page shows; each
@@ -181,12 +181,11 @@ mod tests {
     }
 
     #[test]
-    fn the_enter_key_shows_while_a_paste_stays_in_a_field_of_lines() {
-        assert!(shows_enter(true, true, true));
+    fn the_enter_key_shows_while_a_paste_stays() {
+        assert!(shows_enter(true, true));
         // no lock offered: a paste stays anyway
-        assert!(shows_enter(false, false, true));
-        assert!(!shows_enter(false, true, true));
-        assert!(!shows_enter(true, true, false));
-        assert!(!shows_enter(true, false, false));
+        assert!(shows_enter(false, false));
+        assert!(shows_enter(true, false));
+        assert!(!shows_enter(false, true));
     }
 }
