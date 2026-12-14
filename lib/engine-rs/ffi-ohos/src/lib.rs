@@ -115,6 +115,8 @@ mod floating_moves;
 mod nine_letters_door;
 #[cfg(any(target_env = "ohos", test))]
 mod pet_actions_door;
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod resized_door;
 #[cfg(any(target_env = "ohos", test))]
 mod scroll_menu;
 #[cfg(any(target_env = "ohos", test))]

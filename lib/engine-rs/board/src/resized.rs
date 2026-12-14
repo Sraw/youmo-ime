@@ -52,6 +52,58 @@ impl Part {
     }
 }
 
+/// Kotlin `Resized.Kept`: an app that remakes its screen for the new size finishes the input and starts its same field
+/// anew; another restarts the field in place. The engine's code is kept through it for `within_ms` after the resize, and
+/// taken away where another field starts.
+#[derive(Clone, Debug)]
+pub struct Kept {
+    within_ms: i64,
+    field: Option<String>,
+    until: i64,
+    held: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Start {
+    None,
+    Keep,
+    Drop,
+}
+
+impl Kept {
+    pub fn new(within_ms: i64) -> Self {
+        Kept { within_ms, field: None, until: 0, held: false }
+    }
+
+    /// The window resized in [field] (`memory::ContextMemory::field`'s key); [composing]: the engine holds code for it.
+    pub fn resized(&mut self, field: Option<String>, composing: bool, now: i64) {
+        self.field = field.filter(|_| composing);
+        self.until = now + self.within_ms;
+    }
+
+    fn armed(&self, now: i64) -> bool {
+        self.field.is_some() && now <= self.until
+    }
+
+    /// At a finish: true where the engine keeps its code (its focus out left out).
+    pub fn finishing(&mut self, now: i64) -> bool {
+        self.held = self.armed(now);
+        self.held
+    }
+
+    /// At a start: the kept code stays for the same field, or goes now where a finish kept it.
+    pub fn started(&mut self, field: Option<&str>, now: i64) -> Start {
+        if self.armed(now) && field.is_some() && field == self.field.as_deref() {
+            self.held = false;
+            return Start::Keep;
+        }
+        let drop = self.held;
+        self.field = None;
+        self.held = false;
+        if drop { Start::Drop } else { Start::None }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -74,5 +126,52 @@ mod tests {
             assert_eq!(f, p.fate(), "{p:?}");
         }
         assert_eq!(11, Part::ALL.len());
+    }
+
+    // ime-core ResizedTest's theSameFieldStartedSoonAfterKeepsItsCodeAnotherDropsIt, step for step
+    #[test]
+    fn the_same_field_started_soon_after_keeps_its_code_another_drops_it() {
+        let a = Some("a".to_string());
+        let mut kept = Kept::new(1000);
+        kept.resized(a.clone(), true, 0);
+        assert!(kept.finishing(300), "the view's finish");
+        assert!(kept.finishing(310), "the input's finish");
+        assert_eq!(Start::Keep, kept.started(Some("a"), 320));
+        assert!(kept.finishing(400), "the keyboard hidden and shown again as the screen settles");
+        assert_eq!(Start::Keep, kept.started(Some("a"), 410));
+        assert_eq!(Start::None, kept.started(Some("a"), 1001), "past the time");
+        kept.resized(a.clone(), true, 0);
+        assert!(kept.finishing(300));
+        assert_eq!(Start::Drop, kept.started(Some("b"), 320), "another field: the focus out left out done now");
+        assert_eq!(Start::None, kept.started(Some("a"), 330));
+        kept.resized(a.clone(), true, 0);
+        assert!(!kept.finishing(1001), "too late: an ordinary finish");
+        assert_eq!(Start::None, kept.started(Some("a"), 1002));
+        kept.resized(a.clone(), true, 0);
+        assert_eq!(Start::Keep, kept.started(Some("a"), 200), "restarted in place, no finish");
+        assert_eq!(Start::None, kept.started(Some("b"), 300), "another field restarted: nothing was left out");
+        kept.resized(a.clone(), true, 0);
+        assert!(kept.finishing(300));
+        assert_eq!(Start::Drop, kept.started(Some("b"), 5000), "kept past the time, then another field: still dropped");
+        kept.resized(a, false, 0);
+        assert!(!kept.finishing(10), "nothing typed: nothing kept");
+    }
+
+    // ResizedTest's aFieldOfTheSamePageIsAnotherField: a page's fields told apart by name and hint
+    #[test]
+    fn a_field_of_the_same_page_is_another_field() {
+        use crate::memory::ContextMemory;
+        let search = ContextMemory::field(Some("com.android.chrome"), 7, 1, None, Some("搜索"));
+        let name = ContextMemory::field(Some("com.android.chrome"), 7, 1, None, Some("姓名"));
+        let named = ContextMemory::field(Some("com.android.chrome"), 7, 1, Some("q"), Some("搜索"));
+        let mut kept = Kept::new(2000);
+        for other in [&name, &named] {
+            kept.resized(Some(search.clone()), true, 0);
+            assert!(kept.finishing(300));
+            assert_eq!(Start::Drop, kept.started(Some(other), 320), "not carried over to {other}");
+        }
+        kept.resized(Some(search), true, 0);
+        let same = ContextMemory::field(Some("com.android.chrome"), 7, 1, None, Some("搜索"));
+        assert_eq!(Start::Keep, kept.started(Some(&same), 320));
     }
 }

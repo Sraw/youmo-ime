@@ -1,11 +1,12 @@
-//! 悬浮键盘 and 单手模式 for HarmonyOS: board's `keyboard_style` over the settings Android stores it in
-//! (`keyboard_style_portrait`/`_landscape` and `_under`, `one_handed_side`), the one-handed keys' side and width
-//! (`split_keyboard`, as the scene places them), and the floating keyboard's size and place (`floating`). HarmonyOS
-//! does not split: a split kept from Android's backup shows as 普通 and is written back as it was.
+//! 分体、悬浮键盘 and 单手模式 for HarmonyOS: board's `keyboard_style` over the settings Android stores it in
+//! (`keyboard_style_portrait`/`_landscape` and `_under`, `one_handed_side`, `split_dock`, `wide_side`), the docked or
+//! one-handed keys' side and width and a large screen's side area (`split_keyboard`, as Android's InputView places them),
+//! and the floating keyboard's size and place (`floating`).
 #[cfg(target_env = "ohos")]
 use napi_derive_ohos::napi;
 use youmo_board::floating::{self, Bounds, Size, Spot};
-use youmo_board::keyboard_style::{KeyboardStyle, StyleState, Under};
+use youmo_board::keyboard_style::{KeyboardStyle, StyleState, Under, default_splits};
+use youmo_scene::rules::screen_shape::{Caps, ScreenClass, screen_class};
 use youmo_scene::rules::split_keyboard::{self, Dock};
 
 // Kotlin's enum names, as stored
@@ -22,27 +23,26 @@ const UNDERS: [(&str, Under); 4] = [
     ("ONE_HANDED_OVER_SPLIT", Under::OneHandedOverSplit),
 ];
 
-fn state(style: &str, under: &str) -> StyleState {
+// [landscape] as screen_shape::landscape has it, [width_dp] the screen's: a wide one splits where nothing is stored
+fn state(style: &str, under: &str, landscape: bool, width_dp: i32) -> StyleState {
     let style = STYLES.iter().find(|(n, _)| *n == style).map(|(_, s)| *s);
     let under = UNDERS.iter().find(|(n, _)| *n == under).map(|(_, u)| *u);
-    StyleState::of(style, under, false)
+    StyleState::of(style, under, default_splits(landscape, width_dp))
 }
 
 fn name<T: PartialEq>(all: &[(&str, T)], of: T) -> String {
     all.iter().find(|(_, v)| *v == of).map_or("", |(n, _)| *n).to_string()
 }
 
-/// What [style] over [under] shows here ("" for none stored): split, which HarmonyOS has not, as normal.
-pub fn shown(style: &str, under: &str) -> KeyboardStyle {
-    match state(style, under).style() {
-        KeyboardStyle::Split => KeyboardStyle::Normal,
-        s => s,
-    }
+/// What [style] over [under] shows ("" for none stored) on a screen [width_dp] wide, [landscape] as
+/// `screen_shape::landscape` says (an unfolded foldable upright is).
+pub fn shown(style: &str, under: &str, landscape: bool, width_dp: i32) -> KeyboardStyle {
+    state(style, under, landscape, width_dp).style()
 }
 
 /// The toolbar's or ⋯'s 悬浮键盘 or 单手模式 ([to]): on, or back to what was under it; stored style and under.
-pub fn toggled(style: &str, under: &str, to: KeyboardStyle) -> (String, String) {
-    let s = state(style, under);
+pub fn toggled(style: &str, under: &str, landscape: bool, width_dp: i32, to: KeyboardStyle) -> (String, String) {
+    let s = state(style, under, landscape, width_dp);
     let s = match to {
         KeyboardStyle::Floating if s.style() == to => s.floating_off(),
         KeyboardStyle::OneHanded if s.style() == to => s.one_handed_off(),
@@ -82,18 +82,48 @@ object! {
 }
 
 object! {
-    /// Beside a split's docked narrow keyboard on a large screen, in vp from the left: `kind` `Pad` or `Columns`, none when
-    /// `area_width` is 0.
-    pub struct WidePlace {
+    /// A split keyboard's keys docked at a side (Android's InputView with its WideSidePlacing), in vp from the left: the
+    /// keys' place; a large screen's side area (`area_kind` `Pad` or `Columns`, none where `area_width` is 0); the room
+    /// the swap button is centred in (none where `swap_width` is 0).
+    pub struct SplitPlace {
         pub board_x: i32,
-        pub kind: String,
+        pub board_width: i32,
+        pub area_kind: String,
         pub area_x: i32,
         pub area_width: i32,
+        pub swap_x: i32,
+        pub swap_width: i32,
     }
 }
 
-/// [side] `Pad`/`Columns`/`None`, [dock] `Right`/`Left`/`Full` as stored; the large screen is [screen_class]'s.
-pub fn wide_place(large: bool, side: &str, dock: &str, narrow: bool, width_dp: i32) -> Option<WidePlace> {
+// split_keyboard's names for what shows (SplitKeyboard.Window)
+fn window_of(name: &str) -> split_keyboard::Window {
+    use split_keyboard::Window;
+    match name {
+        "Letters" => Window::Letters,
+        "OtherLayout" => Window::OtherLayout,
+        "Picker" => Window::Picker,
+        "Clipboard" => Window::Clipboard,
+        "ExpandedCandidates" => Window::ExpandedCandidates,
+        _ => Window::Other,
+    }
+}
+
+/// Split ([dock] `Right`/`Left`/`Full`, [side] `Pad`/`Columns`/`None` as stored), [window] shown (`Letters`, `OtherLayout`,
+/// `Picker`, `Clipboard`, `ExpandedCandidates`; [letters_last] the letters under the expanded candidates) on a keyboard
+/// [width_dp] wide on a screen [screen_w_dp] by [screen_h_dp]; [narrow]: a narrow keyboard of keys shows (not the
+/// number pad, not a panel). None: the keys take the whole width (the letters split in halves by the scene itself).
+#[allow(clippy::too_many_arguments)]
+pub fn split_place(
+    dock: &str,
+    side: &str,
+    window: &str,
+    letters_last: bool,
+    narrow: bool,
+    width_dp: i32,
+    screen_w_dp: i32,
+    screen_h_dp: i32,
+) -> Option<SplitPlace> {
     use split_keyboard::{AreaKind, WideSide};
     let side = match side {
         "Columns" => WideSide::Columns,
@@ -105,24 +135,56 @@ pub fn wide_place(large: bool, side: &str, dock: &str, narrow: bool, width_dp: i
         "Full" => Dock::Full,
         _ => Dock::Right,
     };
-    let placed = split_keyboard::placement(Dock::Full, dock, true, false, width_dp);
-    split_keyboard::wide(large, side, placed, narrow, width_dp).map(|w| WidePlace {
-        board_x: w.board_x_dp,
-        kind: match w.area.map(|a| a.kind) {
+    let docks = split_keyboard::docks(window_of(window), letters_last);
+    let p = split_keyboard::placement(Dock::Full, dock, true, !docks, width_dp)?;
+    let large = screen_class(screen_w_dp, screen_h_dp, Caps::ALL) == ScreenClass::Large;
+    let k = p.width_dp;
+    let left = p.side == Dock::Left;
+    let wide = split_keyboard::wide(large, side, Some(p), narrow, width_dp);
+    let area = wide.and_then(|w| w.area);
+    let board_x = wide.map_or(if left { 0 } else { width_dp - k }, |w| w.board_x_dp);
+    // the swap button between the keys and a pad, or in the whole room the keys leave; columns have none
+    let (swap_x, swap_width) = match area {
+        Some(a) if a.kind == AreaKind::Columns => (0, 0),
+        None if wide.is_some() => (0, 0),
+        Some(a) if left => (k, a.x_dp - k),
+        Some(a) => (a.width_dp, board_x - a.width_dp),
+        None if left => (k, width_dp - k),
+        None => (0, width_dp - k),
+    };
+    Some(SplitPlace {
+        board_x,
+        board_width: k,
+        area_kind: match area.map(|a| a.kind) {
             Some(AreaKind::Pad) => "Pad",
             Some(AreaKind::Columns) => "Columns",
             None => "",
         }
         .into(),
-        area_x: w.area.map_or(0, |a| a.x_dp),
-        area_width: w.area.map_or(0, |a| a.width_dp),
+        area_x: area.map_or(0, |a| a.x_dp),
+        area_width: area.map_or(0, |a| a.width_dp),
+        swap_x,
+        swap_width,
+    })
+}
+
+/// Android's KeyboardStyles.splitDockOffered: either shape of the screen, [short_dp] by [long_dp], splits by its stored
+/// style ([portrait] then [turned]: style and under), so 键盘停靠 means something.
+pub fn split_dock_offered(portrait: (&str, &str), turned: (&str, &str), short_dp: i32, long_dp: i32) -> bool {
+    use youmo_scene::rules::screen_shape::landscape;
+    // a tablet is 横屏 both ways: 竖屏's then by the upright one
+    let upright = (landscape(false, short_dp), short_dp);
+    let other = (landscape(true, long_dp), long_dp);
+    [false, true].into_iter().any(|wanted| {
+        let (shape, width) = [upright, other].into_iter().find(|s| s.0 == wanted).unwrap_or(upright);
+        let (style, under) = if wanted { turned } else { portrait };
+        state(style, under, shape, width).offers_split_dock()
     })
 }
 
 /// `Phone`, `PhoneTurned` or `Large`; HarmonyOS draws both the split and the side area.
 pub fn screen_class_name(width_dp: i32, height_dp: i32) -> &'static str {
-    use youmo_scene::rules::screen_shape::{self as shape, Caps, ScreenClass};
-    match shape::screen_class(width_dp, height_dp, Caps::ALL) {
+    match screen_class(width_dp, height_dp, Caps::ALL) {
         ScreenClass::Phone => "Phone",
         ScreenClass::PhoneTurned => "PhoneTurned",
         ScreenClass::Large => "Large",
@@ -130,15 +192,38 @@ pub fn screen_class_name(width_dp: i32, height_dp: i32) -> &'static str {
 }
 
 #[cfg(target_env = "ohos")]
-#[napi(catch_unwind)]
-pub fn screen_class(width_dp: i32, height_dp: i32) -> String {
+#[napi(js_name = "screenClass", catch_unwind)]
+pub fn screen_class_napi(width_dp: i32, height_dp: i32) -> String {
     screen_class_name(width_dp, height_dp).into()
 }
 
+/// `screen_shape::landscape`: turned, or wide enough to be laid out as turned (an unfolded foldable upright).
 #[cfg(target_env = "ohos")]
 #[napi(catch_unwind)]
-pub fn wide_side_place(large: bool, side: String, dock: String, narrow: bool, width_dp: i32) -> Option<WidePlace> {
-    wide_place(large, &side, &dock, narrow, width_dp)
+pub fn screen_landscape(width_dp: i32, height_dp: i32) -> bool {
+    youmo_scene::rules::screen_shape::landscape(width_dp > height_dp, width_dp)
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(js_name = "splitPlace", catch_unwind)]
+#[allow(clippy::too_many_arguments)]
+pub fn split_place_napi(
+    dock: String,
+    side: String,
+    window: String,
+    letters_last: bool,
+    narrow: bool,
+    width_dp: i32,
+    screen_w_dp: i32,
+    screen_h_dp: i32,
+) -> Option<SplitPlace> {
+    split_place(&dock, &side, &window, letters_last, narrow, width_dp, screen_w_dp, screen_h_dp)
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(js_name = "splitDockOffered", catch_unwind)]
+pub fn split_dock_offered_napi(portrait: StoredStyle, turned: StoredStyle, short_dp: i32, long_dp: i32) -> bool {
+    split_dock_offered((&portrait.style, &portrait.under), (&turned.style, &turned.under), short_dp, long_dp)
 }
 
 object! {
@@ -177,17 +262,17 @@ fn spot_of(s: Spot) -> FloatSpot {
 
 #[cfg(target_env = "ohos")]
 #[napi(catch_unwind)]
-pub fn keyboard_style_shown(style: String, under: String) -> String {
-    name(&STYLES, shown(&style, &under))
+pub fn keyboard_style_shown(style: String, under: String, landscape: bool, width_dp: i32) -> String {
+    name(&STYLES, shown(&style, &under, landscape, width_dp))
 }
 
 /// [to]: `FLOATING` or `ONE_HANDED`.
 #[cfg(target_env = "ohos")]
 #[napi(catch_unwind)]
-pub fn keyboard_style_toggled(style: String, under: String, to: String) -> StoredStyle {
+pub fn keyboard_style_toggled(style: String, under: String, landscape: bool, width_dp: i32, to: String) -> StoredStyle {
     // a name it does not know leaves the stored style as it is
     let Some(to) = STYLES.iter().find(|(n, _)| *n == to).map(|(_, s)| *s) else { return StoredStyle { style, under } };
-    let (style, under) = toggled(&style, &under, to);
+    let (style, under) = toggled(&style, &under, landscape, width_dp, to);
     StoredStyle { style, under }
 }
 
@@ -316,44 +401,83 @@ impl FloatingResize {
 mod tests {
     use super::*;
 
+    // an unfolded Mate X7 (673 by 841 dp), the nine keys docked right: the pad at the far left, the swap button between
     #[test]
     fn an_unfolded_screen_is_large_and_its_pad_goes_beside_the_nine_keys() {
         assert_eq!("Large", screen_class_name(673, 841));
         assert_eq!("Phone", screen_class_name(337, 841));
         assert_eq!("PhoneTurned", screen_class_name(851, 393));
-        let p = wide_place(true, "Pad", "Right", true, 673).unwrap();
-        assert_eq!(("Pad", 0), (p.kind.as_str(), p.area_x));
-        assert!(p.board_x > p.area_width);
-        let c = wide_place(true, "Columns", "Left", true, 673).unwrap();
-        assert_eq!("Columns", c.kind);
-        assert!(wide_place(true, "None", "Right", true, 673).is_none());
-        assert!(wide_place(false, "Pad", "Right", true, 851).is_none());
+        let p = split_place("Right", "Pad", "OtherLayout", false, true, 673, 673, 841).unwrap();
+        assert_eq!(("Pad", 0), (p.area_kind.as_str(), p.area_x));
+        assert_eq!((p.board_x, p.board_width), (673 - 320, 320));
+        assert_eq!((p.swap_x, p.swap_x + p.swap_width), (p.area_width, p.board_x), "between the pad and the keys");
+        let l = split_place("Left", "Pad", "OtherLayout", false, true, 673, 673, 841).unwrap();
+        assert_eq!((l.board_x, l.area_x + l.area_width), (0, 673));
+        assert_eq!((l.swap_x, l.swap_x + l.swap_width), (320, l.area_x));
+        let c = split_place("Left", "Columns", "OtherLayout", false, true, 673, 673, 841).unwrap();
+        assert_eq!("Columns", c.area_kind);
+        assert_eq!(c.board_x, c.area_x + c.area_width / 7, "centred between the columns");
+        assert_eq!(0, c.swap_width, "columns have no swap button");
+        let none = split_place("Right", "None", "OtherLayout", false, true, 673, 673, 841).unwrap();
+        assert_eq!(
+            ("", 673 - 320, 0, 673 - 320),
+            (none.area_kind.as_str(), none.board_x, none.swap_x, none.swap_width)
+        );
+    }
+
+    // Android's InputView: the letters split in halves where they are; the panels dock without a pad, centre under columns
+    #[test]
+    fn what_shows_decides_the_dock() {
+        assert!(split_place("Right", "Pad", "Letters", false, false, 851, 851, 393).is_none());
+        assert!(split_place("Full", "Pad", "OtherLayout", false, true, 851, 851, 393).is_none());
+        let turned = split_place("Right", "Pad", "OtherLayout", false, true, 851, 851, 393).unwrap();
+        assert_eq!(("", 851 - 357), (turned.area_kind.as_str(), turned.board_x), "a phone on its side: no side area");
+        let picker = split_place("Left", "Pad", "Picker", false, false, 673, 673, 841).unwrap();
+        assert_eq!(("", 0, 320), (picker.area_kind.as_str(), picker.board_x, picker.swap_x));
+        let centred = split_place("Left", "Columns", "Clipboard", false, false, 673, 673, 841).unwrap();
+        assert_eq!(("", (673 - 320) / 2, 0), (centred.area_kind.as_str(), centred.board_x, centred.swap_width));
+        assert!(split_place("Right", "Pad", "ExpandedCandidates", true, false, 673, 673, 841).is_none());
+        assert!(split_place("Right", "Pad", "ExpandedCandidates", false, false, 673, 673, 841).is_some());
+    }
+
+    #[test]
+    fn a_wide_screen_splits_where_nothing_is_stored_and_dock_is_offered() {
+        assert_eq!(shown("", "", true, 673), KeyboardStyle::Split, "unfolded upright is laid out turned");
+        assert_eq!(shown("", "", false, 393), KeyboardStyle::Normal);
+        assert_eq!(shown("", "", true, 599), KeyboardStyle::Normal);
+        assert!(split_dock_offered(("", ""), ("", ""), 393, 851), "a phone on its side splits");
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 393, 851));
+        assert!(split_dock_offered(("", ""), ("FLOATING", "SPLIT"), 393, 851), "floating over split");
+        assert!(!split_dock_offered(("", ""), ("", ""), 320, 560), "too narrow either way");
     }
 
     #[test]
     fn the_toolbar_turns_one_handed_on_and_back() {
-        assert_eq!(shown("", ""), KeyboardStyle::Normal, "none stored: 普通");
-        let (s, u) = toggled("", "", KeyboardStyle::OneHanded);
+        assert_eq!(shown("", "", false, 393), KeyboardStyle::Normal, "none stored: 普通");
+        let (s, u) = toggled("", "", false, 393, KeyboardStyle::OneHanded);
         assert_eq!((s.as_str(), u.as_str()), ("ONE_HANDED", "NORMAL"));
-        assert_eq!(shown(&s, &u), KeyboardStyle::OneHanded);
-        assert_eq!(toggled(&s, &u, KeyboardStyle::OneHanded), ("NORMAL".into(), "NORMAL".into()));
+        assert_eq!(shown(&s, &u, false, 393), KeyboardStyle::OneHanded);
+        assert_eq!(toggled(&s, &u, false, 393, KeyboardStyle::OneHanded), ("NORMAL".into(), "NORMAL".into()));
     }
 
     #[test]
     fn floating_over_one_handed_comes_back_one_handed() {
-        let (s, u) = toggled("ONE_HANDED", "NORMAL", KeyboardStyle::Floating);
+        let (s, u) = toggled("ONE_HANDED", "NORMAL", false, 393, KeyboardStyle::Floating);
         assert_eq!((s.as_str(), u.as_str()), ("FLOATING", "ONE_HANDED_OVER_NORMAL"));
-        assert_eq!(shown(&s, &u), KeyboardStyle::Floating);
-        assert_eq!(toggled(&s, &u, KeyboardStyle::Floating), ("ONE_HANDED".into(), "NORMAL".into()));
+        assert_eq!(shown(&s, &u, false, 393), KeyboardStyle::Floating);
+        assert_eq!(toggled(&s, &u, false, 393, KeyboardStyle::Floating), ("ONE_HANDED".into(), "NORMAL".into()));
         // one-handed while floating ends the floating
-        assert_eq!(toggled("FLOATING", "NORMAL", KeyboardStyle::OneHanded), ("ONE_HANDED".into(), "NORMAL".into()));
+        assert_eq!(
+            toggled("FLOATING", "NORMAL", false, 393, KeyboardStyle::OneHanded),
+            ("ONE_HANDED".into(), "NORMAL".into())
+        );
     }
 
     #[test]
-    fn a_split_from_android_shows_normal_and_is_kept() {
-        assert_eq!(shown("SPLIT", "SPLIT"), KeyboardStyle::Normal);
-        let (s, u) = toggled("SPLIT", "SPLIT", KeyboardStyle::Floating);
-        assert_eq!(toggled(&s, &u, KeyboardStyle::Floating), ("SPLIT".into(), "SPLIT".into()));
+    fn a_split_from_android_splits_and_floating_goes_back_to_it() {
+        assert_eq!(shown("SPLIT", "SPLIT", false, 393), KeyboardStyle::Split);
+        let (s, u) = toggled("SPLIT", "SPLIT", false, 393, KeyboardStyle::Floating);
+        assert_eq!(toggled(&s, &u, false, 393, KeyboardStyle::Floating), ("SPLIT".into(), "SPLIT".into()));
     }
 
     #[test]

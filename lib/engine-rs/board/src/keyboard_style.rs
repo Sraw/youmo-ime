@@ -72,6 +72,12 @@ impl StyleState {
         self.under
     }
 
+    /// Split now, or what floating or one-handed goes back to (Android's KeyboardStyles.offersSplitDock): where 键盘停靠
+    /// means something.
+    pub fn offers_split_dock(&self) -> bool {
+        self.style == KeyboardStyle::Split || self.under.splits()
+    }
+
     fn two_handed(splits: bool) -> Self {
         Self { style: if splits { KeyboardStyle::Split } else { KeyboardStyle::Normal }, under: Under::of(splits) }
     }
