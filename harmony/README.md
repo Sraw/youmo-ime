@@ -125,7 +125,10 @@ pack, and a virtual clock, so a case types, taps, slides and holds keys in milli
 Rust's own windows (the field's `Editing`: swipe selection's wait, owed words, pairs, field code) read the same clock:
 `VirtualClock` gives each time it moves through `keyClockAt` (`ffi-ohos` `clock_door`, per thread, never going back),
 the app gives none and they read the process's own. A case's settings go in as the UAT build's `set` writes them
-(`KeyboardHarness.typing(field, settings)`), before the keyboard reads any.
+(`KeyboardHarness.typing(field, settings)`), before the keyboard reads any, over uat.py's HarmonyOS baseline (its one
+change: `english_auto_caps` off). KeyboardPage's `@Monitor`s on `Typing.shown` are V2's and run once the code that changed
+a field has ended; the harness hears the same fields and runs what the page's would at the same point (in `settle()` and
+between the virtual clock's timers), once each, and not for a field back as it was.
 `harmony/tools/harness.sh [unit|<Class>/<case>]` builds both HAPs, runs every harness case strictly (one that does not
 reach its end fails; none run fails) and writes each one's outcome to `entry/build/harness-results.tsv`;
 `uat/tools/uat.py harmony-unit` records the uat cases they assert by `// @Uat` (their `needs=harmonyunit`). A tap lands

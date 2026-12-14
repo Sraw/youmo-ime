@@ -61,9 +61,10 @@ report="$($hdc shell aa test -b $bundle -m entry_test -s unittest OpenHarmonyTes
 # the pack is 300 MB of the device's
 $hdc shell rm -rf /data/app/el2/100/base/$bundle/files/ink /data/app/el2/100/base/$bundle/files/voice
 echo "$report" | grep -E 'stream=Error|Tests run' || true
-# every it( of the test HAP runs here (the harness's too): the count is theirs, never a number kept by hand
+# every it( of the test HAP runs here (the harness's too), none in a /* */: the count is theirs, never a number kept by
+# hand
 tests="$here/../entry/src/ohosTest/ets"
-count="$(cat "$tests"/test/*.test.ets "$tests"/harness/*.test.ets | grep -cE '^[[:space:]]*it\(')"
+count="$(cat "$tests"/test/*.test.ets "$tests"/harness/*.test.ets | perl -0pe 's{/\*.*?\*/}{}gs' | grep -cE '^[[:space:]]*it\(')"
 echo "$report" | grep -q "Tests run: $count, Failure: 0, Error: 0, Pass: $count" ||
   { echo "replay: hypium did not pass all $count" >&2; exit 1; }
 # what the test passed without: the doors of youmo_replay::doors this keyboard lacks, as it asserts them

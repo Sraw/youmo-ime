@@ -32,12 +32,10 @@ class Board {
   readonly clock: VirtualClock = new VirtualClock();
   readonly acts: string[] = [];
   readonly fingers: KeyFingers<Pad>;
-  private readonly before: KeyClock;
   private readonly pads: Pad[];
 
   constructor(pads: Pad[], long: boolean) {
-    this.before = Clock.current;
-    Clock.current = this.clock;
+    this.clock.install();
     this.pads = pads;
     const doors: TouchDoors<Pad> = {
       live: (): TouchLive => ({
@@ -69,7 +67,7 @@ class Board {
 
   close(): void {
     this.fingers.cancel();
-    Clock.current = this.before;
+    this.clock.uninstall();
   }
 
   said(kind: string): string[] {

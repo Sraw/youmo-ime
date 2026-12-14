@@ -1587,21 +1587,7 @@ def kb172(d):
     return "；".join(said)
 
 
-@case("KB-173", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
-def kb173(d):
-    d.choose_keyboard("pinyin", "注音全键盘")
-    d.type("su3cl3")
-    c = d.cands()
-    check("你好" in c[:3], f"注音的候选 {c[:5]}")
-    d.pick("你好")
-    check(d.field_text() == "你好", f"框里是「{d.field_text()}」")
-    d.keep("backspace", 800)
-    d.choose_keyboard("pinyin", "九键")
-    d.choose_option("t9_multi_tap", "慢（0.9 秒）")
-    d.burst("6644")
-    p = d.preedit().replace(" ", "").replace("'", "")
-    check(p == "nh", f"66 44 连按后拼音行「{p}」")
-    return f"注音 {c[:2]}，连按「{p}」"
+case("KB-173", platforms="harmony", needs="harmonyunit:BoardsHarness 的 zhuyinFullThenNineMultiTap")(lambda d: None)
 
 
 case("KB-174", base="B0-英文", platforms="harmony", needs="harmonyunit:BoardsHarness 的 englishNineMultiTap")(lambda d: None)
