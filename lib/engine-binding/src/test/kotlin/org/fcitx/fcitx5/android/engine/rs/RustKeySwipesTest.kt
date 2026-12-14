@@ -25,6 +25,24 @@ import kotlin.random.Random
 
 /** [RustKeySwipes] beside Kotlin's [KeySwipeTouch], the oracle: the same touches tell the keyboard the same, in the same order. */
 class RustKeySwipesTest {
+    @Test
+    fun theFlagsAreSwipeDoorsOwn() {
+        val door = java.io.File("../engine-rs/ffi/src/swipe_door.rs").readText()
+        val rust = Regex("""const (\w+): \w+ = (\d+)(?: << (\d+))?;""").findAll(door).associate { m ->
+            val (name, n, shift) = m.destructured
+            name to (n.toInt() shl (shift.toIntOrNull() ?: 0))
+        }
+        val kotlin = with(RustKeySwipes) {
+            mapOf(
+                "WAYS_SHIFT" to WAYS_SHIFT, "PASSWORD" to PASSWORD, "SWIPED_X" to SWIPED_X, "TAP_GONE" to TAP_GONE,
+                "WAYS_GUARDED" to WAYS_GUARDED, "WAYS_DOWN_COMMAND" to WAYS_DOWN_COMMAND, "SHOWS_WAY_SHIFT" to SHOWS_WAY_SHIFT,
+            )
+        }
+        kotlin.forEach { (name, value) -> assertEquals(name, rust[name], value) }
+        // four ways from the shift, below the password's bit
+        assertEquals(RustKeySwipes.PASSWORD, 1 shl (RustKeySwipes.WAYS_SHIFT + RustKeySwipes.WAYS))
+    }
+
 
     private class First(override val kind: SwipeFirst.Kind, val name: String) : SwipeFirst {
         override fun preview(alternative: String) = "$name $alternative"
@@ -224,6 +242,24 @@ class RustKeySwipesTest {
         assertTrue(swipes.hasDownCommand(SwipeKey("space", ownSwipe = false, bothWays = true)))
         board.ways = KeySwipe.Ways(up = true, down = false)
         assertEquals(false, swipes.hasDownCommand(a))
+    }
+
+    @Test
+    fun `a character key's left and right are its own ways once on, its threshold across set at each down`() {
+        val board = Board(Random(1))
+        board.slotsText = "@1\tfirst-up\nfull/a.right\ttext:hi\nfn/space.left\ttext:no"
+        val swipes = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board, guarded = { false })
+        val (a, space) = DEFS[0] to DEFS[1]
+        val gesture = Gesture()
+        swipes.attach(gesture, a)
+        assertEquals(KeySwipe.Ways.None, swipes.ownWays(a))
+        assertEquals("left and right off: no swipe across", 800f, gesture.swipeThresholdX)
+        board.ways = KeySwipe.Ways(up = true, down = true, right = true)
+        assertEquals(KeySwipe.Ways(up = false, down = false, right = true), swipes.ownWays(a))
+        assertTrue("the right counts as a swipe down does (只从没有下滑命令的键起笔)", swipes.hasDownCommand(a))
+        assertEquals("a function key has none", KeySwipe.Ways.None, swipes.ownWays(space))
+        swipes.attach(gesture, a)
+        assertEquals(24f, gesture.swipeThresholdX)
     }
 
     private companion object {

@@ -43,6 +43,8 @@ pub struct Event {
     pub cancelled: bool,
     /// Reached a step at some point this touch, though `total_y` may be back at 0.
     pub swiped_y: bool,
+    /// The same across.
+    pub swiped_x: bool,
     /// Finger up negative.
     pub count_cross_y: i32,
     /// [KeyGestureRecognizer::tap_gone]: the lift types nothing.
@@ -85,6 +87,10 @@ pub trait Key {
     /// [Settings::swipes_off], asked at each down: the setting is live.
     fn swipes_off(&self) -> bool {
         false
+    }
+    /// [Settings::swipe_threshold_x] where the key's sideways swipe follows a live setting, asked at each down.
+    fn swipe_across(&self) -> Option<f32> {
+        None
     }
     /// [KeyGesture::hold] is the new one.
     fn hold_began(&mut self, _gesture: &mut KeyGesture) {}
@@ -288,6 +294,11 @@ impl KeyGesture {
         self.clock.down(key.uptime_ms(), long_press_delay, long_press, repeat);
         self.rewake(key);
         self.recognizer.live.swipes_off = key.swipes_off();
+        let across = key.swipe_across();
+        if let Some(threshold) = across {
+            self.recognizer.live.swipe_threshold_x = threshold;
+        }
+        self.recognizer.live.across_types = across.is_some();
         self.recognizer.on_down(x, y, pointer_id);
     }
 
@@ -386,6 +397,7 @@ impl KeyGesture {
             total_y: r.swipe_total_y(),
             cancelled: false,
             swiped_y: r.swiped_y(),
+            swiped_x: r.swiped_x(),
             count_cross_y: 0,
             tap_gone: false,
             last_finger: true,

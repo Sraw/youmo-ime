@@ -7,7 +7,7 @@ import type {
 import { SHUANGPIN, STROKE } from './InputMethods';
 import { LayoutEntry } from './Layouts';
 import { PET_ACTIONS } from './FxSettings';
-import { KEY_LISTS, KEY_SWIPES, SCROLL_LISTS, Settings, SWIPE_DOWN, SWIPE_DOWN_AT, SWIPE_UP, SWIPE_UP_AT } from './Settings';
+import { DRAWS_GLIDE, KEY_LISTS, KEY_SWIPES, SCROLL_LISTS, Settings, SWIPE_DOWN, SWIPE_DOWN_AT, SWIPE_UP, SWIPE_UP_AT } from './Settings';
 
 // KeyShortcutLooks' names and short marks, by KeyCommand's keys in its order
 export const COMMANDS: string[][] = [
@@ -67,17 +67,16 @@ export function slotShort(slot: SwipeSlotData): string | undefined {
   }
 }
 
-/** A key's two ways as a cap says them: 「上滑 全选，下滑 长按首选」. */
-export function waysSaid(up: SwipeSlotData, down: SwipeSlotData): string {
+/** A key's ways as a cap says them: 「上滑 全选，下滑 长按首选」; [left], [right] a character key's while on. */
+export function waysSaid(up: SwipeSlotData, down: SwipeSlotData, left?: SwipeSlotData, right?: SwipeSlotData): string {
   const ways: string[] = [];
-  const u = slotShort(up);
-  const d = slotShort(down);
-  if (u !== undefined) {
-    ways.push(`上滑 ${u}`);
-  }
-  if (d !== undefined) {
-    ways.push(`下滑 ${d}`);
-  }
+  const said: [string, SwipeSlotData | undefined][] = [['上滑', up], ['下滑', down], ['左滑', left], ['右滑', right]];
+  said.forEach((w: [string, SwipeSlotData | undefined]) => {
+    const short = w[1] === undefined ? undefined : slotShort(w[1]);
+    if (short !== undefined) {
+      ways.push(`${w[0]} ${short}`);
+    }
+  });
   return ways.join('，');
 }
 
@@ -202,7 +201,10 @@ export function variablesSaid(v: SwipeVariables): string[] {
 export function storedOf(s: Settings): SwipeStored {
   return {
     swipes: s.keySwipes, lists: s.keyLists, up: s.swipeUp, down: s.swipeDown, upAt: s.swipeUpAt, downAt: s.swipeDownAt,
-    scroll: s.scrollLists, pet: s.petActions
+    scroll: s.scrollLists, pet: s.petActions,
+    // 滑行输入 takes every sideways move (youmo-board's Ways.effective), as the keyboard's keysState
+    left: s.swipeLeft && s.drawing !== DRAWS_GLIDE, right: s.swipeRight && s.drawing !== DRAWS_GLIDE,
+    leftAt: s.swipeLeftAt, rightAt: s.swipeRightAt
   };
 }
 

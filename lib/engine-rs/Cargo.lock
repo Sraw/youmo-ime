@@ -1293,6 +1293,7 @@ dependencies = [
  "unicode-segmentation",
  "youmo-engine",
  "youmo-scene",
+ "youmo-settings",
 ]
 
 [[package]]

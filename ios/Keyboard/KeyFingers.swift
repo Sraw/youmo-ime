@@ -115,12 +115,27 @@ final class KeyFingers<Rules: TouchRules> {
         held.first { $0.touch == touch }?.id
     }
 
-    private func call(_ f: (Rules, Int64) -> Int64) {
+    /// [f] asked of the rules with the settings told, no finger in it: a screen reader's actions.
+    func asked<T>(_ f: (Rules) -> T) -> T {
+        tell()
+        return f(rules)
+    }
+
+    /// [f] done as a finger's call is, what it answers acted on: a screen reader's action picked.
+    func run(_ f: (Rules, Int64) -> Int64) {
+        call(f)
+    }
+
+    private func tell() {
         let live = live()
         if live != told {
             rules.setLive(live: live)
             told = live
         }
+    }
+
+    private func call(_ f: (Rules, Int64) -> Int64) {
+        tell()
         let now = now()
         let answer = f(rules, now)
         if answer >= -1 {

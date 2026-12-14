@@ -13,14 +13,14 @@ use youmo_board::popup_editor::{self, PopupEditor};
 use youmo_board::scroll_list_store;
 use youmo_board::shortcut::{KeyCommand, MAX_TEXT, clip};
 use youmo_board::shortcut_pages::{self, Page};
-use youmo_board::swipe_editor::{LongPress, ResetAllSays, Step, Stored, SwipePage, function_key};
-use youmo_board::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, label_of};
+use youmo_board::swipe_editor::{self, LongPress, ResetAllSays, Step, Stored, SwipePage, function_key};
+use youmo_board::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way, label_of};
 use youmo_engine::phrase::{Now, TextVariables};
 use youmo_scene::json::env_json::AT;
 use youmo_scene::keys::default_marks;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
 use youmo_scene::keys::{DefaultList, FUNCTION, KeyId, key_defaults};
-use youmo_scene::rules::key_marks::{At, settled};
+use youmo_scene::rules::key_marks::{self, At, settled};
 use youmo_scene::wire::{LayoutText, layout_nodes, with_layout};
 
 /// The settings the page edits, as stored: `lists` None where `key_lists` is not; `up_at`/`down_at` by
@@ -36,6 +36,12 @@ pub struct SwipeStored {
     pub down_at: String,
     pub scroll: String,
     pub pet: String,
+    /// 左滑, 右滑 as they take effect (`Ways::effective`) and their marks' places, for the keys drawn: read, handed back
+    /// as given. None: off, `Left`, `Right`.
+    pub left: Option<bool>,
+    pub right: Option<bool>,
+    pub left_at: Option<String>,
+    pub right_at: Option<String>,
 }
 
 /// One way's slot: `kind` first, text, command or empty; `label` blank for none; `command` a `KeyCommand` key.
@@ -67,6 +73,10 @@ pub struct SwipeKey {
     pub hint: String,
     pub up: SwipeSlotData,
     pub down: SwipeSlotData,
+    /// A character key's left and right (empty for another key); `sideways` whether it has them.
+    pub left: SwipeSlotData,
+    pub right: SwipeSlotData,
+    pub sideways: bool,
     pub shared: String,
 }
 
@@ -89,6 +99,10 @@ pub struct SwipeTab {
 pub struct SwipeKeyOpen {
     pub up: SwipeSlotData,
     pub down: SwipeSlotData,
+    /// A character key's left and right (empty for another key); `sideways` whether it has them.
+    pub left: SwipeSlotData,
+    pub right: SwipeSlotData,
+    pub sideways: bool,
     pub list: String,
     pub off: bool,
     pub can_reset: bool,
@@ -165,22 +179,26 @@ pub fn variables_now(text: &str, clock: i64, item: bool) -> SwipeVariables {
     }
 }
 
-const POSITIONS: [(At, &str); 7] = [
-    (At::TopRight, "TopRight"),
-    (At::BottomRight, "BottomRight"),
-    (At::TopLeft, "TopLeft"),
-    (At::BottomLeft, "BottomLeft"),
-    (At::Top, "Top"),
-    (At::Bottom, "Bottom"),
-    (At::None, "None"),
-];
+/// One of 滑动图标位置's nine places: `way` the index (up, down, left, right) of the way on that has it, -1 for none.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct MarkPlace {
+    pub position: String,
+    pub way: i32,
+}
+
+/// `on`: up, down, left, right on; `positions`: their `swipe_*_position` values, in that order.
+pub fn mark_places(on: &[bool], positions: &[String]) -> Vec<MarkPlace> {
+    let places = key_marks::mark_places_stored(on, positions);
+    places.into_iter().map(|(position, way)| MarkPlace { position: position.into(), way }).collect()
+}
 
 pub(crate) fn at_of(name: &str, default: At) -> At {
-    POSITIONS.iter().find(|p| p.1 == name).map_or(default, |p| p.0)
+    key_marks::stored_at(name).unwrap_or(default)
 }
 
 fn name_of(at: At) -> String {
-    POSITIONS.iter().find(|p| p.0 == at).map_or("None", |p| p.1).into()
+    key_marks::stored_name(at).into()
 }
 
 impl SwipeStored {
@@ -198,7 +216,7 @@ impl SwipeStored {
         }
     }
 
-    fn of(s: &Stored) -> Self {
+    fn of(s: &Stored, sides: &Sides) -> Self {
         SwipeStored {
             swipes: s.swipes.clone(),
             lists: s.lists.clone(),
@@ -208,6 +226,10 @@ impl SwipeStored {
             down_at: name_of(s.down_at),
             scroll: s.scroll.clone(),
             pet: s.pet.clone(),
+            left: sides.left,
+            right: sides.right,
+            left_at: sides.left_at.clone(),
+            right_at: sides.right_at.clone(),
         }
     }
 }
@@ -294,8 +316,18 @@ struct Editing {
     scroll: Option<String>,
 }
 
+/// [SwipeStored]'s left and right, as given.
+#[derive(Clone, Debug, Default)]
+struct Sides {
+    left: Option<bool>,
+    right: Option<bool>,
+    left_at: Option<String>,
+    right_at: Option<String>,
+}
+
 pub struct SwipeDoor {
     page: SwipePage,
+    sides: Sides,
     /// The app's boards by scene file name, and each layout tab's by its form.
     layouts: HashMap<String, LayoutText>,
     /// A tab of each layout given that has character keys (乱序17's, 笔画's, the user's in use).
@@ -320,7 +352,13 @@ impl SwipeDoor {
                 own.push(page);
             }
         }
-        SwipeDoor { page: SwipePage::open(stored.board(), step), layouts, own, editing: None }
+        let sides = Sides {
+            left: stored.left,
+            right: stored.right,
+            left_at: stored.left_at.clone(),
+            right_at: stored.right_at.clone(),
+        };
+        SwipeDoor { page: SwipePage::open(stored.board(), step), sides, layouts, own, editing: None }
     }
 
     pub fn step(&self) -> Option<Step> {
@@ -328,7 +366,7 @@ impl SwipeDoor {
     }
 
     pub fn stored(&self) -> SwipeStored {
-        SwipeStored::of(self.page.stored())
+        SwipeStored::of(self.page.stored(), &self.sides)
     }
 
     // board's KeyCaps.resolver: the user's lists and slots over the board's keys, 双拼's `;` on the 18 keys' L
@@ -369,9 +407,19 @@ impl SwipeDoor {
     fn marks_of(&self, board: &str, clock: i64, slots: SwipeSlots) -> Option<String> {
         let mut r = self.resolver_at(board, Box::new(move || now_of(clock)), slots)?;
         let s = self.page.stored();
+        let sides = &self.sides;
         let state = KeyState {
-            ways: Ways { up: s.up, down: s.down },
+            ways: Ways {
+                up: s.up,
+                down: s.down,
+                left: sides.left.unwrap_or(false),
+                right: sides.right.unwrap_or(false),
+            },
             spots: settled(s.up_at, s.down_at),
+            side_spots: (
+                at_of(sides.left_at.as_deref().unwrap_or_default(), At::Left),
+                at_of(sides.right_at.as_deref().unwrap_or_default(), At::Right),
+            ),
             command_texts: std::sync::Arc::new(key_slots::NAMES.map(|(c, name)| (c, name.into())).into()),
             ..KeyState::default()
         };
@@ -380,12 +428,16 @@ impl SwipeDoor {
         let shortcuts = default_marks::json(&m.shortcuts);
         let user: Vec<String> = m.user.iter().map(|n| default_marks::quote(n)).collect();
         Some(format!(
-            "{}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"upOn\": {}, \"downOn\": {}, \"firstUp\": {}, \"charShortcuts\": {}, \"user\": [{}]}}",
+            "{}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"charShortcuts\": {}, \"user\": [{}]}}",
             shortcuts.trim_end().strip_suffix('}')?,
             at(m.up_at),
             at(m.down_at),
+            at(m.left_at),
+            at(m.right_at),
             m.up_on,
             m.down_on,
+            m.left_on,
+            m.right_on,
             m.first_up,
             m.char_shortcuts,
             user.join(", ")
@@ -462,11 +514,14 @@ impl SwipeDoor {
         SwipeKey {
             label: label.clone(),
             name: key.name.clone(),
-            marked: !elsewhere && (slots.is_set(&slot_key, true) || slots.is_set(&slot_key, false) || set.is_some()),
+            marked: !elsewhere && (Way::ALL.into_iter().any(|w| slots.is_set_way(&slot_key, w)) || set.is_some()),
             off: set.is_some_and(|l| l.off),
             hint: first.filter(|f| *f != label).unwrap_or_default(),
             up: SwipeSlotData::of(&slots.resolve(&slot_key, true)),
             down: SwipeSlotData::of(&slots.resolve(&slot_key, false)),
+            left: SwipeSlotData::of(&slots.resolve_way(&slot_key, Way::Left)),
+            right: SwipeSlotData::of(&slots.resolve_way(&slot_key, Way::Right)),
+            sideways: !elsewhere && swipe_editor::sideways(&slot_key),
             long_press: long_press.map(|id| id.0).unwrap_or_default(),
             board,
             elsewhere,
@@ -498,6 +553,9 @@ impl SwipeDoor {
         SwipeKeyOpen {
             up: SwipeSlotData::of(&slots.resolve(slot_key, true)),
             down: SwipeSlotData::of(&slots.resolve(slot_key, false)),
+            left: SwipeSlotData::of(&slots.resolve_way(slot_key, Way::Left)),
+            right: SwipeSlotData::of(&slots.resolve_way(slot_key, Way::Right)),
+            sideways: swipe_editor::sideways(slot_key),
             list: list.into(),
             off,
             can_reset: self.page.can_reset_key(slot_key, id.as_ref()),
@@ -603,9 +661,19 @@ impl SwipeDoor {
         self.editor().is_none_or(|e| e.add(&item, None, &HashSet::new()))
     }
 
-    /// The key dialog's OK: false where nothing changed or a slot is no slot.
-    pub fn save_key(&mut self, slot_key: &str, up: &SwipeSlotData, down: &SwipeSlotData) -> bool {
+    /// The key dialog's OK: false where nothing changed or a slot is no slot; `left`, `right` none where the dialog
+    /// does not show them.
+    pub fn save_key(
+        &mut self,
+        slot_key: &str,
+        up: &SwipeSlotData,
+        down: &SwipeSlotData,
+        left: Option<&SwipeSlotData>,
+        right: Option<&SwipeSlotData>,
+    ) -> bool {
         let (Some(up), Some(down)) = (up.slot(), down.slot()) else { return false };
+        let side = |s: Option<&SwipeSlotData>| s.map(|d| d.slot().ok_or(())).transpose();
+        let (Ok(left), Ok(right)) = (side(left), side(right)) else { return false };
         let editing = self.editing.take();
         let long_press = editing.as_ref().and_then(|e| {
             e.key.as_ref().map(|(id, start, default)| LongPress {
@@ -615,7 +683,8 @@ impl SwipeDoor {
                 default: default.as_ref(),
             })
         });
-        self.page.save_key(slot_key, up, down, long_press)
+        let ways = [(Way::Up, Some(up)), (Way::Down, Some(down)), (Way::Left, left), (Way::Right, right)];
+        self.page.save_key(slot_key, ways.into_iter().filter_map(|(w, s)| Some((w, s?))).collect(), long_press)
     }
 
     /// The scroll list editor's OK: false where the list is empty (OK is not offered) or a later version's.
@@ -665,6 +734,11 @@ impl SwipeDoor {
         self.page.can_undo()
     }
 
+    /// The last action was refused: `key_swipes` would have gone past what a backup restores.
+    pub fn too_long(&self) -> bool {
+        self.page.too_long()
+    }
+
     pub fn undo(&mut self) -> bool {
         self.page.undo()
     }
@@ -682,7 +756,7 @@ impl SwipeDoor {
         self.page.flip(&refs(keys))
     }
 
-    /// 设为长按首选 (`first`) or 设为空; `way` 1 上滑, 0 下滑, else both.
+    /// 设为长按首选 (`first`) or 设为空; `way` 1 上滑, 0 下滑, else all four.
     pub fn set_all(&mut self, keys: &[String], way: i32, first: bool) -> bool {
         let up = match way {
             1 => Some(true),

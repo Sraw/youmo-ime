@@ -1,8 +1,8 @@
 //! Kotlin KeyMarkYieldTest: a mark gives way in its own corner only, never smaller; a class of glyphs one size; what
 //! still meets left out.
 use youmo_scene::rules::key_mark_yield::{
-    self as kmy, DROP_DOWN_SHORTCUT, DROP_SHORTCUT, DROP_SYMBOL, Edge, FIT_SLACK, Group, HOPELESS_BAND, Ink,
-    MAX_CLASS_SHRINK, MIN_MARK_SCALE, Mark, Member, Settled,
+    self as kmy, DROP_DOWN_SHORTCUT, DROP_LEFT, DROP_RIGHT, DROP_SHORTCUT, DROP_SYMBOL, Edge, FIT_SLACK, Group,
+    HOPELESS_BAND, Ink, MAX_CLASS_SHRINK, MIN_MARK_SCALE, Mark, Member, Settled,
 };
 use youmo_scene::rules::key_marks::Slot;
 
@@ -700,4 +700,56 @@ fn a_symbol_let_go_comes_back_when_a_moved_glyph_leaves_the_mark_out() {
     let moved = kmy::again(&key, Ink::new(10.0, 10.0, 30.0, 30.0), &b, &b.keys[0], 1.0);
     assert!(moved.marks[0].is_some(), "the symbol it let go comes back");
     assert!(moved.marks[1].is_none(), "the name meets the moved glyph");
+}
+
+#[test]
+fn a_mark_at_a_sides_middle_never_moves_and_right_goes_before_left() {
+    let d = 2.75;
+    let side = |k: &Key, slot: Slot, drop: i32| {
+        let x = if slot == Slot::Left { 2.0 * d } else { k.w - 2.0 * d - k.size };
+        let y = (k.h - k.size) / 2.0;
+        Mark { drop, ..Mark::new(Ink::new(x, y, x + k.size, y + k.size), slot) }
+    };
+    // a glyph across the middle: the sides are not moved up or in, only kept where they are or left out
+    let k = Key::new(54.0 * d, 54.0 * d, d);
+    let marks = vec![k.mark(Slot::TopLeft), side(&k, Slot::Left, DROP_LEFT), side(&k, Slot::Right, DROP_RIGHT)];
+    let s = key(k.glyph(k.w - 12.0 * d, k.size), marks.clone(), &k, d);
+    assert!(s.marks[0].is_some(), "{s:?}");
+    for (i, m) in s.marks.iter().enumerate().skip(1) {
+        assert!(m.is_none_or(|m| m == marks[i].ink), "{i}: {m:?}");
+    }
+    // a key too narrow for both: right left out, left kept
+    let k = Key::new(18.0 * d, 54.0 * d, d);
+    let tiny = Ink::new(k.w / 2.0 - 0.5, 0.5, k.w / 2.0 + 0.5, 1.5);
+    let s = key(tiny, vec![side(&k, Slot::Left, DROP_LEFT), side(&k, Slot::Right, DROP_RIGHT)], &k, d);
+    assert!(s.marks[0].is_some() && s.marks[1].is_none(), "{s:?}");
+}
+
+#[test]
+fn a_mark_at_a_sides_middle_meeting_the_label_shrinks_at_its_side_before_it_goes() {
+    let d = 2.75;
+    let k = Key::new(54.0 * d, 54.0 * d, d);
+    let (x, y) = (k.w - 2.0 * d - k.size, (k.h - k.size) / 2.0);
+    let right = Mark::new(Ink::new(x, y, x + k.size, y + k.size), Slot::Right);
+    // the label reaches a tenth into the mark: smaller, it clears it
+    let reach = |into: f64| {
+        let right_edge = x + into * k.size;
+        Ink::new(k.w - right_edge, (k.h - k.size) / 2.0, right_edge, (k.h + k.size) / 2.0)
+    };
+    let glyph = reach(0.1);
+    let b = board(vec![k.letter(glyph, vec![right.clone()])], d);
+    assert_eq!(b.shortcut, 1.0, "the board's marks keep their size");
+    let m = b.keys[0].marks[0].expect("shrunk, not left out");
+    assert!(m.height() < right.ink.height() && m.height() >= right.ink.height() * (MIN_MARK_SCALE - HOPELESS_BAND));
+    assert!(!m.meets(&b.keys[0].glyph, d - FIT_SLACK), "{m:?} clear of {glyph:?}");
+    assert!((m.right - right.ink.right).abs() < 1e-6, "at its side: {m:?}");
+    assert!(((m.top + m.bottom) - (right.ink.top + right.ink.bottom)).abs() < 1e-6, "as far down as up: {m:?}");
+    assert!((kmy::drawn_scale(&right, &m, 1.0) * right.ink.height() - m.height()).abs() < 0.01 * k.size);
+    // past its least: left out
+    let b = board(vec![k.letter(reach(0.5), vec![right.clone()])], d);
+    assert!(b.keys[0].marks[0].is_none(), "{:?}", b.keys[0]);
+    // clear of the label: as it is, drawn at the board's size
+    let b = board(vec![k.letter(reach(-0.5), vec![right.clone()])], d);
+    assert_eq!(b.keys[0].marks[0], Some(right.ink));
+    assert_eq!(kmy::drawn_scale(&right, &right.ink, 1.0), 1.0);
 }

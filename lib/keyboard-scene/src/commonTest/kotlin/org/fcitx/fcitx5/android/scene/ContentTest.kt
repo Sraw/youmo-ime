@@ -99,7 +99,7 @@ class ContentTest {
     @Test
     fun aFunctionKeysMarksEachWhereItsWaysSettingSays() {
         // a released build drew ⌫'s marks swapped: every 上滑 × 下滑, tall and low keys, flipped or not, the marks stay
-        val places = KeyMarks.At.entries.filter { it != KeyMarks.At.None }
+        val places = KeyMarks.At.entries - KeyMarks.At.None - KeyMarks.At.Left - KeyMarks.At.Right
         val seen = mutableSetOf<Triple<String, Boolean, KeyMarks.At>>()
         val forms = listOf("tall" to Fixtures.portrait, "landscape" to Fixtures.landscape, "compact" to Fixtures.compact)
         val combos = (places + KeyMarks.At.None).flatMap { up -> (places + KeyMarks.At.None).map { up to it } }.filter { it.first != it.second }

@@ -25,9 +25,9 @@ import {
 import { rareHeld } from '../common/RareChars';
 import { Restores } from '../common/Restores';
 import {
-  clearAsk, clearMessage, clearNotes, clearStatus, DRAWS_STROKES, EMOJI_TONE, EMOJI_TONES, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY,
+  clearAsk, clearMessage, clearNotes, clearStatus, DRAWS_GLIDE, DRAWS_STROKES, EMOJI_TONE, EMOJI_TONES, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY,
   FUZZY_PAIRS, fuzzyToggled, HANDWRITING_PAUSE, HAPTIC, KEY_DRAWING, KEY_DRAWINGS, LONG_PRESS_DELAY, LONG_PRESS_LEVELS, PAUSES,
-  Settings, SettingsStore, ThemeChoice, SOUND, SPACE_MOVES, STROKE_LIFT, STROKE_LIFTS, STROKE_PLAIN_KEYS, SWIPE_DOWN, SWIPE_GUARD_TYPING, SWIPE_UP, USE_HABITS,
+  Settings, SettingsStore, ThemeChoice, SOUND, SPACE_MOVES, STROKE_LIFT, STROKE_LIFTS, STROKE_PLAIN_KEYS, SWIPE_GUARD_TYPING, SWIPE_WAYS, USE_HABITS,
   MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS, DOUBLE_SPACE, DOUBLE_SPACES,
   LETTER_CASE, LETTER_CASES, POPUP_ON_KEY_PRESS,
   Writer, DISABLED
@@ -494,6 +494,32 @@ struct SettingsPage {
     .padding({ top: 8, bottom: 8 })
   }
 
+  // 滑动方向: the four switches as one row, left and right greyed while 滑行输入 takes them
+  @Builder
+  waysRow() {
+    Column({ space: 4 }) {
+      this.row({ title: '滑动方向', summary: this.s.drawing === DRAWS_GLIDE ? '在键上划选了滑行输入时不能左右滑' : '' })
+      Row({ space: 16 }) {
+        ForEach(SWIPE_WAYS, (w: [string, string, string, string], i: number) => {
+          Row() {
+            Checkbox({ name: w[0] })
+              .select([this.s.swipeUp, this.s.swipeDown, this.s.swipeLeft, this.s.swipeRight][i])
+              .enabled(i < 2 || this.s.drawing !== DRAWS_GLIDE)
+              .onChange((on: boolean) => this.put(w[0], on))
+              // the box is named by its way, not left to the text beside it
+              .accessibilityText(w[1])
+              .id(`settings-${w[0]}`)
+            Text(w[1]).fontColor(i < 2 || this.s.drawing !== DRAWS_GLIDE ? undefined : GREY)
+              .accessibilityLevel('no')
+          }
+        }, (w: [string, string, string, string]) => w[0])
+      }
+    }
+    .alignItems(HorizontalAlign.Start)
+    .width('100%')
+    .padding({ top: 8, bottom: 8 })
+  }
+
   // a choice of the app's, each of [choices] its value and text
   @Builder
   choiceRow(r: RowText, key: string, choices: string[][], value: string) {
@@ -811,7 +837,7 @@ struct SettingsPage {
           }
           .width('100%')
           .padding({ top: 8, bottom: 8 })
-          this.switchRow('只从没有下滑命令的键起笔', '开了以后，a、c、x、v、z、y 这类设了下滑命令的键上不画笔画，只用它的命令；从其他键起笔',
+          this.switchRow('只从没有下滑命令的键起笔', '开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔',
             STROKE_PLAIN_KEYS, this.s.strokePlainKeys, true, false)
         }
 
@@ -969,14 +995,20 @@ struct SettingsPage {
         }
         .width('100%')
         .padding({ top: 8, bottom: 8 })
-        this.switchRow('上滑', '', SWIPE_UP, this.s.swipeUp, true, false)
-        this.switchRow('下滑', '', SWIPE_DOWN, this.s.swipeDown, true, false)
+        this.waysRow()
+        Row() {
+          this.row({ title: '滑动图标位置', summary: '每个方向的小图标画在键的哪里' })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/SwipeMarkPlaces' }))
+        .id('settings-swipe-places')
         this.switchRow('打字时不触发编辑类滑动',
           '有拼音时，以及刚上屏、刚删空后不到一秒，字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常',
           SWIPE_GUARD_TYPING, this.s.swipeGuardTyping, true, false)
         this.switchRow('滑动空格移动光标', '', SPACE_MOVES, this.s.spaceMoves, true, false)
         Row() {
-          this.row({ title: '按键字符和快捷键', summary: '长按弹出的字符，上滑和下滑做什么：长按首选、快捷键（全选、复制、粘贴）、一段文字' })
+          this.row({ title: '按键字符和快捷键', summary: '长按弹出的字符，各方向滑动做什么：长按首选、快捷键（全选、复制、粘贴）、一段文字' })
         }
         .width('100%')
         .padding({ top: 8, bottom: 8 })

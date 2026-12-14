@@ -40,6 +40,12 @@ pub struct KeysState {
     pub up_at: String,
     pub down_at: String,
     pub clock: f64,
+    /// 左滑, 右滑 as they take effect (`Ways::effective`); none: off.
+    pub left: Option<bool>,
+    pub right: Option<bool>,
+    /// As `up_at`; none: `Left`, `Right`.
+    pub left_at: Option<String>,
+    pub right_at: Option<String>,
 }
 
 /// One key's resolver over a layout, its state the last one told.
@@ -96,7 +102,11 @@ impl Keys {
             roots,
             punctuation: Arc::new(punctuation),
             letter_corners: s.letter_corners,
-            ways: Ways { up: s.up, down: s.down },
+            ways: Ways { up: s.up, down: s.down, left: s.left.unwrap_or(false), right: s.right.unwrap_or(false) },
+            side_spots: (
+                at_of(s.left_at.as_deref().unwrap_or_default(), At::Left),
+                at_of(s.right_at.as_deref().unwrap_or_default(), At::Right),
+            ),
             spots: Spots {
                 symbol: at_of(&s.up_at, At::SYMBOL_DEFAULT),
                 shortcut: at_of(&s.down_at, At::SHORTCUT_DEFAULT),
@@ -182,12 +192,16 @@ fn marks_json(m: &MarkSettings) -> String {
     let shortcuts = shortcuts.trim_end().strip_suffix('}').unwrap_or("{");
     let user: Vec<String> = m.user.iter().map(|u| default_marks::quote(u)).collect();
     format!(
-        "{shortcuts}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"charShortcuts\": {}, \"upOn\": {}, \"downOn\": {}, \"firstUp\": {}, \"user\": [{}]}}",
+        "{shortcuts}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"charShortcuts\": {}, \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"user\": [{}]}}",
         at_name(m.up_at),
         at_name(m.down_at),
+        at_name(m.left_at),
+        at_name(m.right_at),
         m.char_shortcuts,
         m.up_on,
         m.down_on,
+        m.left_on,
+        m.right_on,
         m.first_up,
         user.join(", ")
     )
@@ -302,6 +316,15 @@ mod tests {
         let marks = keys.marks();
         assert!(marks.contains(r#""upAt": "bottom", "downAt": "top-left""#), "{marks}");
         assert!(marks.contains(r#""upOn": true, "downOn": false"#), "{marks}");
+        assert!(marks.contains(r#""leftAt": "left", "rightAt": "right""#) && !marks.contains(":left"), "{marks}");
+        let s = KeysState { left: Some(true), right_at: Some("Top".into()), ..state() };
+        keys.set_state(s);
+        let marks = keys.marks();
+        assert!(
+            marks.contains(r#""rightAt": "top""#) && marks.contains(r#""leftOn": true, "rightOn": false"#),
+            "{marks}"
+        );
+        assert!(marks.contains(r#""full/q:left": {}"#) && !marks.contains("fn/space:left"), "{marks}");
     }
 
     #[test]

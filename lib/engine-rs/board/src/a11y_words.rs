@@ -3,6 +3,9 @@
 
 //! The Chinese words of the drawn keys for a platform without Android's resources: what [crate::a11y_tree]'s `string` answers.
 
+use crate::key_slots::NAMES;
+use crate::swipe_slots::{SwipeSlot, Way};
+
 /// By the name a layout gives (`a11y_…`), with the app's string of the same words (values-zh-rCN).
 const WORDS: [(&str, &str, &str); 33] = [
     ("a11y_key_shift", "a11y_key_shift", "大小写"),
@@ -64,9 +67,40 @@ pub fn popup_said(label: Option<&str>, picks: bool) -> String {
     }
 }
 
+/// A key's swipe as a screen reader's action names it ([crate::key_swipe_touch::actions]): 右滑：粘贴. A text by what the
+/// key shows of it (显示为), a command by its short name.
+pub fn swipe_action(way: Way, slot: &SwipeSlot) -> String {
+    let way = match way {
+        Way::Up => "上滑",
+        Way::Down => "下滑",
+        Way::Left => "左滑",
+        Way::Right => "右滑",
+    };
+    let what = match slot {
+        SwipeSlot::Text { label: Some(label), .. } | SwipeSlot::Command { label: Some(label), .. } => label.clone(),
+        SwipeSlot::Text { text, .. } => text.clone(),
+        SwipeSlot::Command { command, .. } => {
+            NAMES.iter().find(|(c, _)| c == command).map_or_else(|| command.key().into(), |(_, name)| (*name).into())
+        }
+        SwipeSlot::First | SwipeSlot::Empty => String::new(),
+    };
+    format!("{way}：{what}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::shortcut::KeyCommand;
+
+    #[test]
+    fn a_swipes_action_is_its_way_and_what_it_does() {
+        let paste = SwipeSlot::Command { command: KeyCommand::Paste, as_text: false, label: None };
+        assert_eq!(swipe_action(Way::Right, &paste), "右滑：粘贴");
+        let text = SwipeSlot::Text { text: "${hour}点".into(), variables: true, label: Some("几点".into()) };
+        assert_eq!(swipe_action(Way::Up, &text), "上滑：几点");
+        let plain = SwipeSlot::Text { text: "你好".into(), variables: false, label: None };
+        assert_eq!(swipe_action(Way::Left, &plain), "左滑：你好");
+    }
 
     #[test]
     fn the_words_are_the_apps() {

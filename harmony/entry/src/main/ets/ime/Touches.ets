@@ -1,6 +1,6 @@
 // A canvas's keys under its fingers: ArkUI's touch events handed to the Rust rules, what those answer done, their timer.
 import { systemDateTime } from '@kit.BasicServicesKit';
-import type { TouchAct, TouchActs, TouchKey, TouchLive, TouchPoint, TouchRules } from 'libyoumo_ohos.so';
+import type { SwipeAction, TouchAct, TouchActs, TouchKey, TouchLive, TouchPoint, TouchRules } from 'libyoumo_ohos.so';
 
 /** The timers a touch's holds and the offers run on: the system's, or a test's. */
 export interface Timers {
@@ -114,6 +114,35 @@ export class KeyFingers<K> {
   cancel(): void {
     this.held.clear();
     this.told((live: TouchLive) => this.touches.cancel(live), true);
+  }
+
+  /** A screen reader's actions on [key]: each way whose swipe runs something now. */
+  actions(key: K): SwipeAction[] {
+    const n = this.numberOf(key);
+    try {
+      return n === undefined ? [] : this.touches.actions(n, this.doors.live());
+    } catch (e) {
+      this.doors.failed(e);
+      return [];
+    }
+  }
+
+  /** One of [actions] picked: done as the swipe's lift would. */
+  runAction(key: K, way: number): void {
+    const n = this.numberOf(key);
+    if (n !== undefined) {
+      this.told((live: TouchLive) => this.touches.runAction(n, way, live));
+    }
+  }
+
+  private numberOf(key: K): number | undefined {
+    let found: number | undefined = undefined;
+    this.keysOf.forEach((k: K, n: number) => {
+      if (k === key) {
+        found = n;
+      }
+    });
+    return found;
   }
 
   // nothing thrown leaves here: it would end the keyboard

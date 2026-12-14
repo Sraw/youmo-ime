@@ -27,9 +27,11 @@ struct YoumoApp: App {
         }
         // all the engine's settings but the level, and 滑行输入, by the schema's keys (`-engineOptions ShuangpinProfile=MS,Wubi/KeyLabels=Roots`)
         if let options = UserDefaults.standard.string(forKey: "engineOptions") {
+            // a run's 滑动方向 gone with it: the next starts on the defaults
+            let swipeWays = ["swipe_up", "swipe_down", "swipe_left", "swipe_right"]
             let keyboards = ["shuangpin_keyboard", "english_keyboard", "t9_multi_tap", "t9_english_typing", "toolbar_buttons"]
                 + SizeKeys.all
-            for k in settingKeys(engine: true) + ["key_drawing", "key_swipes", "key_lists", "scroll_lists"] + keyboards where k != Shared.modelLevelKey {
+            for k in settingKeys(engine: true) + ["key_drawing", "key_swipes", "key_lists", "scroll_lists"] + keyboards + swipeWays where k != Shared.modelLevelKey {
                 Shared.settings?.removeObject(forKey: k)
             }
             for o in options.split(separator: ",") {

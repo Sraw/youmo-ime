@@ -219,6 +219,11 @@ data class MarkSettings(
     val shortcuts: Map<String, MarkContent> = emptyMap(),
     /** Their marks are kept over the built-in ones where two meet. */
     val user: Set<String> = emptySet(),
+    /** A character key's left and right swipes, off unless the user turned them on; drawn by the Rust scene alone. */
+    val leftAt: KeyMarks.At = KeyMarks.At.Left,
+    val rightAt: KeyMarks.At = KeyMarks.At.Right,
+    val leftOn: Boolean = false,
+    val rightOn: Boolean = false,
 ) {
     fun isUser(name: String?, up: Boolean): Boolean = name != null && "$name:${if (up) "up" else "down"}" in user
 

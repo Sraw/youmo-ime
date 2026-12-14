@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeySwipeTouch
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -225,6 +226,35 @@ class RustKeyGestureTest {
             gesture!!.onTouch(KeyGesture.ACTION_UP, 5f, 5f, 0, 10)
         }
         assertEquals(200, clicks)
+    }
+
+    @Test
+    fun `the threshold across asked at each down counts a swipe across, one there and back told swiped`() {
+        val platform = Key(1)
+        val events = mutableListOf<KeyGesture.Event>()
+        val key = object : KeyGesture.Key by platform {
+            override fun onGesture(event: KeyGesture.Event): Boolean? = null.also { events += event }
+        }
+        val gesture = RustKeyGesture(key, platform, SLOP)
+        platform.gesture = Driven(gesture::onTouch, gesture::tap, gesture::cancelGestures, gesture::wake, { emptyList() }, gesture)
+        gesture.swipeEnabled = true
+        gesture.swipeThresholdX = 800f
+        var across = Float.NaN
+        gesture.across = { across }
+        fun there(back: Boolean): KeyGesture.Event {
+            events.clear()
+            gesture.onTouch(KeyGesture.ACTION_DOWN, 20f, 60f, 0, 0)
+            gesture.onTouch(KeyGesture.ACTION_MOVE, 70f, 60f, 0, 5)
+            if (back) gesture.onTouch(KeyGesture.ACTION_MOVE, 20f, 60f, 0, 8)
+            gesture.onTouch(KeyGesture.ACTION_UP, if (back) 20f else 70f, 60f, 0, 10)
+            return events.last()
+        }
+        assertEquals("none: the threshold set stands", 0, there(back = false).totalX)
+        across = 24f
+        assertEquals(2, there(back = false).totalX)
+        val back = there(back = true)
+        assertEquals(0 to true, back.totalX to back.swipedX)
+        assertFalse(back.swipedY)
     }
 
     private companion object {

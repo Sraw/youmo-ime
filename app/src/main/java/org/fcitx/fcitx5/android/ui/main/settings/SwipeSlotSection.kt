@@ -15,6 +15,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -38,7 +39,7 @@ import splitties.views.dsl.core.wrapContent
 import java.util.Calendar
 
 /** The text field sits under the last choice so the others never move. [off]: the way is switched off, its choice kept. */
-class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlot) {
+class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlot, @StringRes offNote: Int = R.string.slot_card_off_note) {
 
     private var command = (initial as? SwipeSlot.Command)?.command ?: KeyCommand.SelectAll
 
@@ -118,7 +119,7 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
     }
 
     val view: LinearLayout = ctx.verticalLayout {
-        if (off) add(small().apply { setText(R.string.slot_card_off_note) }, lParams(matchParent) { bottomMargin = ctx.dp(4) })
+        if (off) add(small().apply { setText(offNote) }, lParams(matchParent) { bottomMargin = ctx.dp(4) })
         add(first, lParams(matchParent))
         add(ctx.horizontalLayout {
             gravity = Gravity.CENTER_VERTICAL

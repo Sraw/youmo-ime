@@ -160,19 +160,22 @@ impl SceneLayout {
     }
 
     /// Its keys' corners as the env's `marks` with the user's `key_swipes` and `key_lists` ([lists]) at [clock]
-    /// (yyyyMMddHHmmss), [punctuation] mapping those typed as keys, none for a way switched off ([up], [down]); none for
-    /// a layout not read.
+    /// (yyyyMMddHHmmss), [punctuation] mapping those typed as keys; [on]: up, down, left, right as they take effect
+    /// (none drawn for a way off), [positions] their `swipe_*_position` values in that order; none for a layout not read.
     pub fn marks(
         &self,
         punctuation: HashMap<String, String>,
         swipes: String,
         lists: String,
         clock: i64,
-        up: bool,
-        down: bool,
+        on: Vec<bool>,
+        positions: Vec<String>,
     ) -> Option<String> {
         let done = &crate::touch_door::DONE;
-        youmo_board::key_slots::marks_listed(&self.0, punctuation, &swipes, &lists, clock, (up, down), done)
+        let is = |w: usize| on.get(w).copied().unwrap_or(false);
+        let listed =
+            youmo_board::key_slots::marks_listed(&self.0, punctuation, &swipes, &lists, clock, (is(0), is(1)), done)?;
+        Some(with_sides(&self.0, &listed, &swipes, clock, [is(0), is(1), is(2), is(3)], &positions))
     }
 
     /// Its named keys' built-in long-press lists, the letters' as [caps] has them; none for a layout not read.
@@ -193,6 +196,68 @@ impl SceneLayout {
             })
             .collect()
     }
+}
+
+// marks_listed has up and down only: a character key's left and right marks, and where each way's go, laid over it
+fn with_sides(
+    layout: &LayoutText,
+    listed: &str,
+    swipes: &str,
+    clock: i64,
+    on: [bool; 4],
+    positions: &[String],
+) -> String {
+    use youmo_board::swipe_slots::{self, SwipeSlots, Way};
+    use youmo_scene::json::env_json::AT;
+    use youmo_scene::keys::default_marks;
+    use youmo_scene::rules::key_marks::{self, PLACES_DEFAULT};
+    let slots = SwipeSlots::parse(swipes);
+    let texts: youmo_scene::kt::OMap<_, _> =
+        youmo_board::key_slots::NAMES.map(|(c, name)| (c, name.to_string())).into();
+    let now = || youmo_board::key_slots::now_of(clock);
+    let mut sides = youmo_scene::kt::OMap::new();
+    let mut user = Vec::new();
+    let nodes = wire::layout_nodes(layout).map(|(_, n)| n).unwrap_or_default();
+    for (name, _) in nodes.iter().filter(|(n, _)| swipe_slots::types_a_char(n) && !swipe_slots::is_function(n)) {
+        for (way, _) in [(Way::Left, 2), (Way::Right, 3)].into_iter().filter(|&(_, w)| on[w]) {
+            let named = format!("{name}:{}", way.key());
+            if slots.is_set_way(name, way) {
+                user.push(default_marks::quote(&named));
+            }
+            let slot = youmo_board::key_slots::resolve_way(&slots, name, way, &crate::touch_door::DONE);
+            sides.push((named, youmo_board::slot_marks::of(&slot, &texts, &now)));
+        }
+    }
+    let at = |w: usize| {
+        let at = positions.get(w).and_then(|p| key_marks::stored_at(p)).unwrap_or(PLACES_DEFAULT[w]);
+        AT.iter().find(|(_, a)| *a == at).map_or("none", |(name, _)| name)
+    };
+    // marks_listed's text: {"shortcuts": {\n<lines>\n}, "firstUp": …, "user": […]}
+    let lines = |j: &str| {
+        j.split_once("{\n").and_then(|(_, r)| r.split_once("\n}")).map(|(l, r)| (l.to_string(), r.to_string()))
+    };
+    let (Some((shown, tail)), Some((added, _))) = (lines(listed), lines(&default_marks::json(&sides))) else {
+        return listed.to_string();
+    };
+    let shortcuts: Vec<&str> = [shown.as_str(), added.as_str()].into_iter().filter(|l| !l.trim().is_empty()).collect();
+    let tail = tail.trim_end().strip_suffix("]}").unwrap_or(&tail);
+    let users = if user.is_empty() {
+        String::new()
+    } else {
+        format!("{}{}", if tail.ends_with('[') { "" } else { ", " }, user.join(", "))
+    };
+    format!(
+        "{{\"shortcuts\": {{\n{}\n}}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}{tail}{users}]}}",
+        shortcuts.join(",\n"),
+        at(0),
+        at(1),
+        at(2),
+        at(3),
+        on[0],
+        on[1],
+        on[2],
+        on[3]
+    )
 }
 
 /// A named key's long-press list: its items and how each commits (`key`, `as-is`, `keypad:<d>`, `action:<a>`), the
@@ -411,12 +476,37 @@ mod tests {
         let q = lists.iter().find(|k| k.name == "full/q").expect("q's list");
         assert!(!q.items.is_empty());
         assert_eq!(q.items.len(), q.commits.len());
-        let marks = l.marks(HashMap::new(), String::new(), String::new(), 0, true, true).unwrap();
+        let two = || vec![true, true, false, false];
+        let marks = l.marks(HashMap::new(), String::new(), String::new(), 0, two(), vec![]).unwrap();
         assert!(marks.contains("\"full/q:up\": {\"symbol\": \"1\"}"), "{marks}");
         let chinese = l
-            .marks(HashMap::from([("?".to_string(), "？".to_string())]), String::new(), String::new(), 0, true, true)
+            .marks(HashMap::from([("?".to_string(), "？".to_string())]), String::new(), String::new(), 0, two(), vec![])
             .unwrap();
         assert!(chinese.contains("\"full/v:up\": {\"symbol\": \"？\"}"), "{chinese}");
+        assert!(!marks.contains(":left") && marks.contains("\"leftOn\": false"), "{marks}");
+    }
+
+    #[test]
+    fn a_character_keys_sides_are_marked_where_on_and_read_by_the_env() {
+        let l = SceneLayout::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
+        use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots, Way};
+        let mut slots = SwipeSlots::parse("");
+        slots.set_way("full/q", Way::Left, SwipeSlot::text("左".into(), false, None));
+        let swipes = slots.serialize();
+        let at = vec!["TopLeft".to_string(), "Left".to_string(), "Right".to_string(), "Top".to_string()];
+        let marks = l.marks(HashMap::new(), swipes, String::new(), 0, vec![true, false, true, true], at).unwrap();
+        assert!(marks.contains("\"full/q:left\": {\"text\": \"左\""), "{marks}");
+        assert!(marks.contains("\"full/q:right\": {}") && !marks.contains("fn/space:left"), "{marks}");
+        assert!(marks.contains("\"user\": [\"full/q:left\"]"), "{marks}");
+        let env = format!("{{\"width\": 400, \"height\": 300, \"density\": 2, \"marks\": {marks}}}");
+        let value = match youmo_scene::json::env_json::read(&env) {
+            youmo_scene::parsed::Parsed::Ok { value, .. } => value,
+            youmo_scene::parsed::Parsed::Failed(p) => panic!("{p:?}"),
+        };
+        let m = &value.marks;
+        assert_eq!((m.left_on, m.right_on, m.down_on), (true, true, false));
+        use youmo_scene::rules::key_marks::At;
+        assert_eq!((m.up_at, m.left_at, m.right_at), (At::TopLeft, At::Right, At::Top));
     }
 
     #[test]

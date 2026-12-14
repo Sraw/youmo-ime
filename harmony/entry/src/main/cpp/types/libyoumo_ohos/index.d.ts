@@ -271,6 +271,11 @@ export interface TouchLive {
   down: boolean;
   spaceMoves: boolean;
   glide: boolean;
+  /** 左滑, 右滑; none: off. */
+  left?: boolean;
+  right?: boolean;
+  /** 按键绘制 is 滑行输入, whatever this keyboard reads: no left nor right swipe. */
+  glideSetting?: boolean;
   /** 笔画筛选灵敏度 as stored (High, Medium, Low) where strokes may be drawn in this field and input method; typed() tells when. */
   strokeLift?: string;
   /** 只从没有下滑命令的键起笔. */
@@ -331,6 +336,16 @@ export interface TouchRules {
   /** Every finger let go, nothing typed. */
   cancel(live: TouchLive): TouchActs;
   wake(live: TouchLive): TouchActs;
+  /** A screen reader's actions on key (a number keys gave): each way whose swipe runs something now. */
+  actions(key: number, live: TouchLive): SwipeAction[];
+  /** One of actions picked: done as the swipe's lift would. */
+  runAction(key: number, way: number, live: TouchLive): TouchActs;
+}
+
+/** A screen reader's action on a key: its swipe way (0 up, 1 down, 2 left, 3 right) and the words it is offered by. */
+export interface SwipeAction {
+  way: number;
+  words: string;
 }
 
 export class KeyTouches implements TouchRules {
@@ -343,6 +358,8 @@ export class KeyTouches implements TouchRules {
   up(id: number, x: number, y: number, time: number, live: TouchLive): TouchActs;
   cancel(live: TouchLive): TouchActs;
   wake(live: TouchLive): TouchActs;
+  actions(key: number, live: TouchLive): SwipeAction[];
+  runAction(key: number, way: number, live: TouchLive): TouchActs;
   /** The engine's report: something in the code area or not, at [at] in TouchLive.now's clock. */
   typed(composing: boolean, at: number): void;
   resetTyping(): void;
@@ -1295,6 +1312,12 @@ export interface KeysState {
   upAt: string;
   downAt: string;
   clock: number;
+  /** 左滑, 右滑 as they take effect; none: off. */
+  left?: boolean;
+  right?: boolean;
+  /** As upAt; none: Left, Right. */
+  leftAt?: string;
+  rightAt?: string;
 }
 
 /** A layout's keys with the user's key_lists and key_swipes (board's KeyResolver): long presses, swipe firsts, corners. */
@@ -2507,6 +2530,11 @@ export interface SwipeStored {
   downAt: string;
   scroll: string;
   pet: string;
+  /** 左滑, 右滑 as they take effect and their marks' places, for the keys drawn: read, handed back as given. */
+  left?: boolean;
+  right?: boolean;
+  leftAt?: string;
+  rightAt?: string;
 }
 
 /** One way's slot: kind first, text, command or empty; label '' for none; command a KeyCommand key. */
@@ -2532,6 +2560,10 @@ export interface SwipeKey {
   hint: string;
   up: SwipeSlotData;
   down: SwipeSlotData;
+  /** A character key's left and right (empty for another key); sideways: whether it has them. */
+  left: SwipeSlotData;
+  right: SwipeSlotData;
+  sideways: boolean;
   /** A layout's tab: the form of another tab with the same key ('' for none). */
   shared: string;
 }
@@ -2549,6 +2581,10 @@ export interface SwipeTab {
 export interface SwipeKeyOpen {
   up: SwipeSlotData;
   down: SwipeSlotData;
+  /** A character key's left and right (empty for another key); sideways: whether it has them. */
+  left: SwipeSlotData;
+  right: SwipeSlotData;
+  sideways: boolean;
   list: string;
   off: boolean;
   canReset: boolean;
@@ -2597,8 +2633,16 @@ export interface SwipeLayoutTab {
 
 /** board's SwipePage: each action true where it changed something (write stored() back then); the undo step is kept
  *  between pages. layouts: each board's scene file by name ('qwerty', 'nine', ...), fragments what they include. */
+/** One of 滑动图标位置's nine places (a swipe_*_position value). */
+export interface MarkPlace {
+  position: string;
+  way: number;
+}
+
 export class SwipePageDoor {
   constructor(stored: SwipeStored, layouts: Record<string, string>, fragments: Record<string, string>, tabs?: SwipeLayoutTab[]);
+  /** 滑动图标位置's nine places; on and positions: up, down, left, right. way: the index of the way on there, -1 none. */
+  markPlaces(on: boolean[], positions: string[]): MarkPlace[];
   stored(): SwipeStored;
   tabs(): SwipeTab[];
   /** The env's marks for a board's scene (board as a key's): the page's lists and swipes, variables at clock. */
@@ -2619,13 +2663,16 @@ export class SwipePageDoor {
   editorToggle(mark: string): void;
   editorAdd(text: string, mark: string): SwipeAdded;
   editorAddCommand(command: string): boolean;
-  saveKey(slotKey: string, up: SwipeSlotData, down: SwipeSlotData): boolean;
+  /** left, right: none where the dialog does not show them. */
+  saveKey(slotKey: string, up: SwipeSlotData, down: SwipeSlotData, left?: SwipeSlotData | null, right?: SwipeSlotData | null): boolean;
   saveScroll(): boolean;
   resetScroll(id: string): boolean;
   scrollNewer(): boolean;
   scrollRows(): SwipeScrollRow[];
   scrollCommands(): string[];
   canUndo(): boolean;
+  /** The last action was refused: key_swipes would have gone past what a backup restores. */
+  tooLong(): boolean;
   undo(): boolean;
   applyPreset(firstUp: boolean): boolean;
   flipAll(): boolean;

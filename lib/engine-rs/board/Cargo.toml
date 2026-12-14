@@ -15,6 +15,7 @@ unicode-properties = { version = "0.1", default-features = false, features = ["e
 unicode-segmentation = "1.13"
 youmo-engine = { path = "../core" }
 youmo-scene = { path = "../scene" }
+youmo-settings = { path = "../settings" }
 
 [lints]
 workspace = true

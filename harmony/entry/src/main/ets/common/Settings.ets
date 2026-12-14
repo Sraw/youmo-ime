@@ -66,6 +66,8 @@ export const LONG_PRESS_DELAY = 'keyboard_long_press_delay';
 export const LONG_PRESS_LEVELS: [number, string][] = [[200, '短'], [300, '中'], [450, '长']];
 export const SWIPE_UP = 'swipe_up';
 export const SWIPE_DOWN = 'swipe_down';
+export const SWIPE_LEFT = 'swipe_left';
+export const SWIPE_RIGHT = 'swipe_right';
 export const SPACE_MOVES = 'space_swipe_move_cursor';
 export const QUICK_SWITCH = 'quick_switch_input_methods';
 // the keyboard's: the input method in use before the current one, for 🌐 to go back to after a restart
@@ -83,6 +85,12 @@ export const KEY_LISTS = 'key_lists';
 export const SCROLL_LISTS = 'scroll_lists';
 export const SWIPE_UP_AT = 'swipe_up_position';
 export const SWIPE_DOWN_AT = 'swipe_down_position';
+export const SWIPE_LEFT_AT = 'swipe_left_position';
+export const SWIPE_RIGHT_AT = 'swipe_right_position';
+/** 滑动方向's four, in mark_places' order: key, name, where its mark goes, that place before the user picks one. */
+export const SWIPE_WAYS: [string, string, string, string][] = [
+  [SWIPE_UP, '上滑', SWIPE_UP_AT, 'TopRight'], [SWIPE_DOWN, '下滑', SWIPE_DOWN_AT, 'TopLeft'],
+  [SWIPE_LEFT, '左滑', SWIPE_LEFT_AT, 'Left'], [SWIPE_RIGHT, '右滑', SWIPE_RIGHT_AT, 'Right']];
 export const DRAWS_GLIDE = 'Glide';
 export const DRAWS_STROKES = 'StrokeFilter';
 export const DRAWS_NOTHING = 'Off';
@@ -305,6 +313,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   longPressMs: number = 300;
   swipeUp: boolean = true;
   swipeDown: boolean = true;
+  /** A character key's swipes left and right, as set: 滑行输入 takes them (glides). */
+  swipeLeft: boolean = false;
+  swipeRight: boolean = false;
   spaceMoves: boolean = true;
   popupOnKeyPress: boolean = true;
   // 大小与样式
@@ -328,6 +339,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   petSpots: string = '';
   swipeUpAt: string = '';
   swipeDownAt: string = '';
+  swipeLeftAt: string = '';
+  swipeRightAt: string = '';
   followDark: boolean = true;
   pinyinKeyboard: string = FULL;
   // the user's layouts (Layouts.ets)
@@ -478,6 +491,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.longPressMs = typeof delay === 'number' && delay >= 100 && delay <= 700 ? delay : 300;
     s.swipeUp = app(SWIPE_UP, true) !== false;
     s.swipeDown = app(SWIPE_DOWN, true) !== false;
+    s.swipeLeft = app(SWIPE_LEFT, false) === true;
+    s.swipeRight = app(SWIPE_RIGHT, false) === true;
     s.spaceMoves = app(SPACE_MOVES, true) !== false;
     s.popupOnKeyPress = app(POPUP_ON_KEY_PRESS, true) !== false;
     s.size = SizeStyle.from(app);
@@ -506,6 +521,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.petSpots = text(app, PET_SPOTS);
     s.swipeUpAt = text(app, SWIPE_UP_AT);
     s.swipeDownAt = text(app, SWIPE_DOWN_AT);
+    s.swipeLeftAt = text(app, SWIPE_LEFT_AT);
+    s.swipeRightAt = text(app, SWIPE_RIGHT_AT);
     s.followDark = app(FOLLOW_DARK, true) !== false;
     // the keyboard's 选键盘 over the app's
     const keys = chosen(app, ime);

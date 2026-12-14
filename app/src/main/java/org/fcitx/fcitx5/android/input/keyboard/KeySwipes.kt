@@ -8,11 +8,14 @@ import android.view.View
 import androidx.annotation.Keep
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.rs.RustKeySwipes
+import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 
 /** Apart from [BaseKeyboard], which makes the keys and has the rest of their touch; the decisions are [RustKeySwipes]'. */
 internal class KeySwipes(
@@ -68,14 +71,18 @@ internal class KeySwipes(
     private val waysListener = ManagedPreference.OnChangeListener<Boolean> { _, _ -> showMarks() }
     @Keep
     private val markPositionListener = ManagedPreference.OnChangeListener<KeyMarkPosition> { _, _ -> showMarks() }
+    // 滑行输入 takes left and right away
+    @Keep
+    private val drawingListener = ManagedPreference.OnChangeListener<KeyDrawing> { _, _ -> showMarks() }
 
     init {
-        // the keys of no name have marks too (their built-in swipe), placed by the same two settings
-        prefs.keyboard.swipeUpPosition.registerOnChangeListener(markPositionListener)
-        prefs.keyboard.swipeDownPosition.registerOnChangeListener(markPositionListener)
+        // the keys of no name have marks too (their built-in swipe), placed by the same settings
+        with(prefs.keyboard) {
+            listOf(swipeUpPosition, swipeDownPosition, swipeLeftPosition, swipeRightPosition).forEach { it.registerOnChangeListener(markPositionListener) }
+            listOf(swipeUp, swipeDown, swipeLeft, swipeRight).forEach { it.registerOnChangeListener(waysListener) }
+            keyDrawing.registerOnChangeListener(drawingListener)
+        }
         prefs.internal.keySwipes.registerOnChangeListener(slotsListener)
-        prefs.keyboard.swipeUp.registerOnChangeListener(waysListener)
-        prefs.keyboard.swipeDown.registerOnChangeListener(waysListener)
     }
 
     private inner class Target(private val handle: KeyHandle, private val def: KeyDef) : KeySwipeTouch.Target<BaseKeyboard.SwipeChoice> {
@@ -125,6 +132,25 @@ internal class KeySwipes(
 
     /** [KeySwipe.ownWays] of [def]'s key: the ways a stroke drawn on it gives way to. */
     fun ownWays(def: KeyDef?): KeySwipe.Ways = touch.ownWays(def?.swipeKey)
+
+    /** A screen reader's actions on [def]'s key: each swipe that runs something now, as 右滑：粘贴. */
+    fun actions(def: KeyDef): List<KeyboardCanvasView.Action> = touch.actions(def.swipeKey).map { action ->
+        val ctx = board.context
+        val way = ctx.getString(
+            when (action.way) {
+                SwipeWay.Up -> R.string.swipe_up
+                SwipeWay.Down -> R.string.swipe_down
+                SwipeWay.Left -> R.string.swipe_left
+                SwipeWay.Right -> R.string.swipe_right
+            },
+        )
+        val what = action.label ?: when (val s = action.shortcut) {
+            is KeyShortcut.Text -> s.text
+            is KeyShortcut.Command -> ctx.getString(KeyShortcutLooks.of(s.command).label)
+            KeyShortcut.None -> ""
+        }
+        KeyboardCanvasView.Action(action.way.ordinal, ctx.getString(R.string.a11y_swipe_action, way, what)) { touch.run(action) }
+    }
 
     /** [def]'s key's swipe down is a command or text (只从没有下滑命令的键起笔). */
     fun hasDownCommand(def: KeyDef?): Boolean = touch.hasDownCommand(def?.swipeKey)

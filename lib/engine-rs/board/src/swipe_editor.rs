@@ -10,6 +10,7 @@
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
 use youmo_scene::keys::{DefaultList, FUNCTION, KeyId};
 use youmo_scene::rules::key_marks::At;
+use youmo_settings::schema::LONG_TEXT_MAX;
 
 use crate::key_lists::{First, KeyLists, UserList};
 use crate::key_resolver::KeyEdit;
@@ -17,7 +18,7 @@ use crate::pet_stores::PetActions;
 use crate::popup_editor::PopupEditor;
 use crate::scroll_list_store::{self, ScrollListStore};
 use crate::shortcut_pages::FUNCTION_KEYS;
-use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots};
+use crate::swipe_slots::{self, SwipeOrientation, SwipeSlot, SwipeSlots, Way};
 
 /// The settings the page edits, as stored (Android's `Snapshot`): `swipes` is `key_swipes` (empty for none), `lists`
 /// `key_lists` (None where not stored), `up`/`down` the two ways' switches, `up_at`/`down_at` where their marks go,
@@ -97,13 +98,20 @@ pub enum ResetAllSays {
 pub struct SwipePage {
     now: Stored,
     undo: Option<Step>,
+    too_long: bool,
 }
 
 impl SwipePage {
     /// `undo`: the step kept from an earlier visit, dropped where something else changed since.
     pub fn open(now: Stored, undo: Option<Step>) -> Self {
         let undo = undo.filter(|s| s.holds(&now));
-        Self { now, undo }
+        Self { now, undo, too_long: false }
+    }
+
+    /// The last action was refused: `key_swipes` would have gone past what a backup restores ([LONG_TEXT_MAX]), so
+    /// nothing changed and the page says so.
+    pub fn too_long(&self) -> bool {
+        self.too_long
     }
 
     /// What to write back after each action.
@@ -182,7 +190,7 @@ impl SwipePage {
 
     /// 多选's 设为长按首选 (`slot` First, one way) and 设为空 (Empty, `up` None for both).
     pub fn set_all(&mut self, keys: &[&str], up: Option<bool>, slot: &SwipeSlot) -> bool {
-        self.change_slots(|s| s.set_all(keys, up, slot))
+        self.change_slots(|s| s.set_all_ways(keys, up.map(Way::of_up), slot))
     }
 
     /// 多选's 恢复默认.
@@ -194,7 +202,7 @@ impl SwipePage {
     pub fn can_reset_key(&self, slot_key: &str, long_press: Option<&KeyId>) -> bool {
         let slots = self.slots();
         let listed = !self.lists_read_only() && long_press.is_some_and(|id| self.lists().get(id).is_some());
-        listed || slots.is_set(slot_key, true) || slots.is_set(slot_key, false)
+        listed || Way::ALL.into_iter().any(|w| slots.is_set_way(slot_key, w))
     }
 
     pub fn reset_key(&mut self, slot_key: &str, long_press: Option<&KeyId>) -> bool {
@@ -210,16 +218,20 @@ impl SwipePage {
         })
     }
 
-    /// A key's dialog's OK: its two ways' slots and, where the key has one, its long press. The list is untouched while
-    /// the editor holds what it started with, and none is kept where it equals the key's default.
-    pub fn save_key(&mut self, slot_key: &str, up: SwipeSlot, down: SwipeSlot, long_press: Option<LongPress>) -> bool {
+    /// A key's dialog's OK: the slots of the ways it shows (left and right taken only where [sideways]) and, where the
+    /// key has one, its long press. The list is untouched while the editor holds what it started with, and none is kept
+    /// where it equals the key's default.
+    pub fn save_key(&mut self, slot_key: &str, ways: Vec<(Way, SwipeSlot)>, long_press: Option<LongPress>) -> bool {
         self.change(false, |p| {
             if let Some(lp) = long_press {
                 p.save_list(&lp);
             }
             let mut slots = p.slots();
-            slots.set(slot_key, true, up);
-            slots.set(slot_key, false, down);
+            for (way, slot) in ways {
+                if way.vertical() || sideways(slot_key) {
+                    slots.set_way(slot_key, way, slot);
+                }
+            }
             p.now.swipes = slots.serialize();
         })
     }
@@ -360,12 +372,22 @@ impl SwipePage {
     fn change(&mut self, cards: bool, edit: impl FnOnce(&mut Self)) -> bool {
         let before = self.now.clone();
         edit(self);
+        self.too_long = self.now.swipes.len() > LONG_TEXT_MAX && self.now.swipes.len() > before.swipes.len();
+        if self.too_long {
+            self.now = before;
+            return false;
+        }
         if before.same(&self.now, cards) {
             return false;
         }
         self.undo = Some(Step { before, after: self.now.clone(), cards });
         true
     }
+}
+
+/// Whether a key has a left and a right swipe: it types a character and is no function key (not the comma or stop).
+pub fn sideways(slot_key: &str) -> bool {
+    swipe_slots::types_a_char(slot_key) && !swipe_slots::is_function(slot_key)
 }
 
 /// A function key's slot key, as the page's 功能键 tab names it (`SwipeSlots.functionKey`).

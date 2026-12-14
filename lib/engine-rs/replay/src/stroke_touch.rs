@@ -75,7 +75,7 @@ pub(crate) fn glide_touch(lines: &[&str]) -> Vec<String> {
             }
             "move" => word(touch.moved(n(1), n(2), now, || {
                 asked += 1;
-                Ways { up: on(3), down: on(4) }
+                Ways::vertical(on(3), on(4))
             })),
             _ => panic!("{f:?}"),
         };

@@ -124,7 +124,8 @@ final class SceneTouches {
     private var live: TouchLive {
         TouchLive(clock: clock, longPressMs: settings.longPressMs, up: settings.up, down: settings.down, spaceMoves: settings.spaceMoves,
                   glide: glides && settings.glide && ["Text", "Nine"].contains(view.shownBoard),
-                  strokeLift: strokeLift, plainKeys: settings.plainKeys, guard: settings.guardTyping, nine: view.shownBoard == "Nine",
+                  strokeLift: strokeLift, plainKeys: settings.plainKeys, left: settings.left, right: settings.right,
+                  glideSetting: settings.glide, guard: settings.guardTyping, nine: view.shownBoard == "Nine",
                   composing: view.composing, password: password)
     }
 
@@ -190,6 +191,22 @@ final class SceneTouches {
         quietly {
             view.popLayer.sublayers = nil
         }
+    }
+
+    // MARK: a screen reader's actions
+
+    /// The scene's key [i]'s swipes that run something now, as a screen reader's actions.
+    func actions(key i: Int) -> [KeyAction] {
+        guard let fingers, let n = places.first(where: { $0.value == i })?.key else { return [] }
+        clock = clockNow()
+        return fingers.asked { $0.actions(key: n) }
+    }
+
+    /// One of [actions] picked: done as the swipe's lift would.
+    func runAction(key i: Int, way: UInt8) {
+        guard let fingers, let n = places.first(where: { $0.value == i })?.key else { return }
+        clock = clockNow()
+        fingers.run { $0.runAction(key: n, way: way, now: $1) }
     }
 
     // MARK: the keys

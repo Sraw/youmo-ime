@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import type { TouchAct, TouchActs, TouchKey, TouchLive, TouchPoint, TouchRules } from 'libyoumo_ohos.so';
+import type { SwipeAction, TouchAct, TouchActs, TouchKey, TouchLive, TouchPoint, TouchRules } from 'libyoumo_ohos.so';
 import { KeyFingers, Timers } from '../main/ets/ime/Touches';
 
 // what the rules were asked, and what they answer next
@@ -34,6 +34,15 @@ class FakeRules implements TouchRules {
 
   wake(live: TouchLive): TouchActs {
     return this.told('wake');
+  }
+
+  actions(key: number, live: TouchLive): SwipeAction[] {
+    this.asked.push(`actions ${key}`);
+    return [{ way: 3, words: '右滑：粘贴' }];
+  }
+
+  runAction(key: number, way: number, live: TouchLive): TouchActs {
+    return this.told(`run ${key} ${way}`);
   }
 
   took(): string {
@@ -131,6 +140,18 @@ class Hand {
 
 export default function touchesTest() {
   describe('touches', () => {
+    // a screen reader's actions asked and picked by the key drawn, the rules' number for it
+    it('aKeysActionsAreAskedAndRunByItsNumber', 0, () => {
+      const h = new Hand();
+      h.drawn(['a', 'b'], [4, 7]);
+      expect(h.fingers.actions('b').map((a: SwipeAction) => a.words).join()).assertEqual('右滑：粘贴');
+      expect(h.fingers.actions('gone').length).assertEqual(0);
+      h.rules.acts = [act(7, 'command')];
+      h.fingers.runAction('b', 3);
+      expect(h.rules.took()).assertEqual('actions 7; run 7 3');
+      expect(h.took()).assertEqual('b command; drawn');
+    });
+
     it('keepsAKeyTheFingerIsOn', 0, () => {
       const h = new Hand();
       h.drawn(['shift'], [1]);

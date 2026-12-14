@@ -138,6 +138,10 @@ class KeyGestureRecognizer {
     var swipedY: Boolean = false
         private set
 
+    /** As [swipedY] across: a character key's left and right swipes taken back. */
+    var swipedX: Boolean = false
+        private set
+
     private enum class Axis { Undecided, X, Y }
 
     private var lockedAxis = Axis.Undecided
@@ -277,6 +281,7 @@ class KeyGestureRecognizer {
         if (held) return 0
         val steps = if (lockedAxis == Axis.Y) 0 else swipeX.consume(x, settings.swipeThresholdX)
         swipeX.last = x
+        if (swipeX.total != 0) swipedX = true
         return steps
     }
 
@@ -334,6 +339,7 @@ class KeyGestureRecognizer {
         if (held.any { it }) return
         frozen = null
         swipedY = false
+        swipedX = false
         lockedAxis = Axis.Undecided
         crossY.reset()
         if (settings.swipe) {

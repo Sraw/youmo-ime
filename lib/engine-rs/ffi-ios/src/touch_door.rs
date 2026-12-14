@@ -3,6 +3,7 @@
 
 use crate::{KeyReply, Keyboard, TypingError, failed};
 use std::sync::{Arc, Mutex, MutexGuard};
+use youmo_board::a11y_words;
 use youmo_board::board_touch::Pointer;
 use youmo_board::finger_menu;
 use youmo_board::key_touches::{Act, KeySpec, Kind, Live, Touches, edit_cells};
@@ -13,6 +14,7 @@ use youmo_board::posted::NEVER;
 use youmo_board::scroll_column::rest_item;
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::stroke_lift::StrokeLift;
+use youmo_board::swipe_slots::Way;
 
 #[cfg(test)]
 mod tests;
@@ -133,6 +135,14 @@ pub struct TouchLive {
     pub stroke_lift: Option<String>,
     /// 只从没有下滑命令的键起笔.
     pub plain_keys: bool,
+    /// 左滑, 右滑: a character key's.
+    #[uniffi(default = false)]
+    pub left: bool,
+    #[uniffi(default = false)]
+    pub right: bool,
+    /// 按键绘制 is 滑行输入 (the setting, whatever this keyboard reads): no left nor right swipe.
+    #[uniffi(default = false)]
+    pub glide_setting: bool,
     /// 打字时不触发编辑类滑动.
     pub guard: bool,
     pub nine: bool,
@@ -232,6 +242,13 @@ pub enum TouchAct {
 pub struct Touched {
     pub key: u32,
     pub act: TouchAct,
+}
+
+/// A screen reader's action on a key: its swipe [way] (0 up, 1 down, 2 left, 3 right) and the words it is offered by.
+#[derive(uniffi::Record)]
+pub struct KeyAction {
+    pub way: u8,
+    pub words: String,
 }
 
 /// [wake_at]: uptime ms to call [KeyTouches::wake] at, -1 for none.
@@ -341,8 +358,11 @@ impl KeyTouches {
             long_press_ms: live.long_press_ms,
             up: live.up,
             down: live.down,
+            left: live.left,
+            right: live.right,
             space_moves: live.space_moves,
             glide: live.glide,
+            glide_setting: live.glide_setting,
             strokes: live.stroke_lift.is_some(),
             stroke_lift: StrokeLift::of(live.stroke_lift.as_deref().unwrap_or_default()),
             plain_keys: live.plain_keys,
@@ -401,6 +421,21 @@ impl KeyTouches {
 
     pub fn wake(&self, now: i64) -> i64 {
         lock(&self.0).told(now, Touches::wake)
+    }
+
+    /// A screen reader's actions on [key] (a number [KeyTouches::keys] gave): each way whose swipe runs something now.
+    pub fn actions(&self, key: u32) -> Vec<KeyAction> {
+        let inner = lock(&self.0);
+        let actions = inner.touches.actions(key, &inner.live);
+        let action =
+            |(way, slot)| KeyAction { way: Way::index(way) as u8, words: a11y_words::swipe_action(way, &slot) };
+        actions.into_iter().map(action).collect()
+    }
+
+    /// One of [KeyTouches::actions] picked.
+    pub fn run_action(&self, key: u32, way: u8, now: i64) -> i64 {
+        let Some(way) = Way::of_index(way.into()) else { return -1 };
+        lock(&self.0).told(now, |t, live| t.run_action(key, way, live))
     }
 
     /// What the calls since the last of these left to do, in order.

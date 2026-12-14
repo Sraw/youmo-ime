@@ -11,6 +11,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.BoardImages
 import org.fcitx.fcitx5.android.data.theme.TestThemes
@@ -206,6 +207,33 @@ class SceneTouchTest {
         assertTrue(cleared.toString(), "clearTyped()" in cleared.first)
         assertEquals(" world", cleared.second)
         assertEquals("hello world", restored)
+    }
+
+    // 右滑 alone on: the space's and ⌫'s own swipes and the function keys' taps are theirs as ever
+    @Test
+    @Uat("KB-375")
+    fun onlyRightOnTheSpaceAndBackspaceSwipesAndTapsAsEver() {
+        val k = AppPrefs.getInstance().keyboard
+        prefs.set(k.swipeUp, false)
+        prefs.set(k.swipeDown, false)
+        prefs.set(k.swipeRight, true)
+        val (moved, deleted) = gesture { h ->
+            val space = h.keyView("space")
+            h.swipe(space, -h.box(space).width() / 2f, 0f)
+            val moved = h.typed()
+            h.field.setSelection(5)
+            h.idle()
+            val b = h.keyView("backspace")
+            h.swipe(b, -h.box(b).width() * 3f, 0f)
+            val swiped = h.field.text.toString()
+            h.api.calls.clear()
+            h.touchTap(b)
+            moved to (swiped to h.typed())
+        }
+        assertTrue(moved.toString(), moved.size > 1 && moved.distinct().size == 1)
+        assertTrue(deleted.first, deleted.first.length < "hello world".length && deleted.first.endsWith(" world"))
+        // a tap goes to the engine (FakeHostApi deletes nothing itself)
+        assertEquals(deleted.second.toString(), 1, deleted.second.size)
     }
 
     @Test

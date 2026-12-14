@@ -7,7 +7,7 @@ use youmo_board::glide::Ways;
 use youmo_board::key_gesture::{Action, Event, GestureType, Key, KeyGesture};
 use youmo_board::key_swipe::{Lift, Outcome, SwipedKey, decide};
 use youmo_board::posted::NEVER;
-use youmo_board::swipe_slots::SwipeSlots;
+use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots};
 use youmo_engine::phrase::Now;
 
 struct Board {
@@ -154,11 +154,17 @@ impl Key for Board {
             (GestureType::Up, name) if name.len() == 1 => {
                 let (id, slots) = (format!("full/{name}"), SwipeSlots::default());
                 let (up, down) = (slots.resolve(&id, true), slots.resolve(&id, false));
-                let key = SwipedKey { char: true, up, down, has_first: true };
-                let lift =
-                    Lift { total_y: e.total_y, swiped: e.swiped_y, consumed: e.consumed, cancelled: e.cancelled };
+                let (left, right) = (SwipeSlot::Empty, SwipeSlot::Empty);
+                let key = SwipedKey { char: true, sideways: true, up, down, left, right, has_first: true };
+                let lift = Lift {
+                    total_y: e.total_y,
+                    swiped: e.swiped_y,
+                    consumed: e.consumed,
+                    cancelled: e.cancelled,
+                    ..Lift::default()
+                };
                 let now = || Now::new(2026, 12, 8, 9, 0, 0);
-                match decide(&key, Ways { up: true, down: true }, lift, false, &now) {
+                match decide(&key, Ways::BOTH, lift, false, &now) {
                     Outcome::Symbol => self.does("other"),
                     Outcome::Tap => self.does("click"),
                     _ => return false,

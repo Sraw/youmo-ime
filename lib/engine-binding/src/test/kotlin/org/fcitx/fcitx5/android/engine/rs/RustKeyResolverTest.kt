@@ -129,6 +129,21 @@ class RustKeyResolverTest {
     }
 
     @Test
+    fun markPlacesCrossTheDoor() {
+        val at = listOf(KeyMarks.At.Left, KeyMarks.At.TopLeft, KeyMarks.At.Left, KeyMarks.At.Right)
+        val places = RustKeySettings.markPlaces(listOf(true, true, true, false), at)!!
+        assertEquals(
+            listOf(
+                KeyMarks.At.TopRight, KeyMarks.At.BottomRight, KeyMarks.At.TopLeft, KeyMarks.At.BottomLeft, KeyMarks.At.Top,
+                KeyMarks.At.Bottom, KeyMarks.At.Left, KeyMarks.At.Right, KeyMarks.At.None,
+            ),
+            places.map { it.first },
+        )
+        // up before left at 左侧; right off holds no place; 不显示 no one's
+        assertEquals(listOf(null, null, 1, null, null, null, 0, null, null), places.map { it.second })
+    }
+
+    @Test
     fun aScrollColumnsMenuIsKotlins() = repeat(RUNS) {
         val store = ScrollListStore.parse(listOf("", "@1", "@1\nnine\tt|a\tr|b\tc|copy\tc|no_such", "@1\nnine\tt|a", "@2\nlater").random(random))
         val list = listOf("nine", "number", "none").random(random)

@@ -6,7 +6,10 @@ package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.DialogInterface
 import androidx.appcompat.app.AlertDialog
-import androidx.preference.ListPreference
+import android.view.View
+import android.widget.CheckBox
+import android.widget.RadioButton
+import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -15,17 +18,19 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.SceneShownKey
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
+import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
-import org.fcitx.fcitx5.android.input.keyboard.swipeSpots
+import org.fcitx.fcitx5.android.input.keyboard.swipeWays
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.SettingsHarness
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipeMarkPlacesFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipePlacesView
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -36,7 +41,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 
-/** 标点位置 and 快捷键图标位置 never share a place but 无: the other's place greyed out; both stored in one (an import) read moved. */
+/** 滑动方向's four in one dialog; 滑动图标位置's page: a place another way on has greyed and saying which; the marks where placed. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = FcitxApplication::class, qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi")
@@ -59,98 +64,135 @@ class KeyMarkPositionSettingsTest {
 
     private val keyboard get() = AppPrefs.getInstance().keyboard
 
-    private val places = listOf("右上", "右下", "左上", "左下", "顶部", "底部", "无")
+    private fun views(root: View) = KeyboardHarness.all(root)
 
-    // its rows' texts, which can be picked
-    private fun dialog(title: Int): AlertDialog {
-        st.pref(title).performClick()
+    private fun waysDialog(): AlertDialog {
+        st.open(SettingsRoute.Keys)
+        st.pref(R.string.swipe_ways).performClick()
         st.idle()
         return ShadowDialog.getLatestDialog() as AlertDialog
     }
 
-    private fun rows(d: AlertDialog) = (0 until d.listView.adapter.count).map { d.listView.adapter.getItem(it).toString() to d.listView.adapter.isEnabled(it) }
+    private fun boxes(d: AlertDialog) = views(d.window!!.decorView).filterIsInstance<CheckBox>().toList()
 
-    @Test
-    @Uat("KB-66")
-    fun theTwoTogetherTheOthersPlaceGreyedOut() {
-        st.open(SettingsRoute.Keys)
-        val titles = st.titles()
-        val symbol = titles.indexOf(st.s(R.string.swipe_up_position))
-        assertEquals("下滑 and 下滑图标位置 right after 上滑图标位置", listOf(symbol + 1, symbol + 2), listOf(titles.indexOf(st.s(R.string.swipe_down)), titles.indexOf(st.s(R.string.swipe_down_position))))
-        assertEquals(places, (st.pref(R.string.swipe_up_position) as ListPreference).entries.map { it.toString() })
-        assertEquals(places, (st.pref(R.string.swipe_down_position) as ListPreference).entries.map { it.toString() })
-        assertEquals("右上", st.pref(R.string.swipe_up_position).summary)
-        assertEquals("左上", st.pref(R.string.swipe_down_position).summary)
-
-        val d = dialog(R.string.swipe_up_position)
-        val r = rows(d)
-        assertEquals("左上（下滑图标在这里）" to false, r[2])
-        assertTrue(r.filterIndexed { i, _ -> i != 2 }.all { it.second })
-        // the greyed one not picked, another is
-        d.listView.performItemClick(null, 2, 2)
+    private fun ok(d: AlertDialog) {
+        d.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
         st.idle()
-        assertEquals(KeyMarkPosition.TopRight, keyboard.swipeUpPosition.getValue())
-        d.listView.performItemClick(null, 3, 3)
-        st.idle()
-        assertEquals(KeyMarkPosition.BottomLeft, keyboard.swipeUpPosition.getValue())
-        assertFalse(d.isShowing)
-
-        val s = dialog(R.string.swipe_down_position)
-        assertEquals("左下（上滑图标在这里）" to false, rows(s)[3])
-        // the default 左上 free: 默认 offered
-        assertTrue(s.getButton(DialogInterface.BUTTON_NEUTRAL).isShown)
-        s.listView.performItemClick(null, 0, 0)
-        st.idle()
-        assertEquals(KeyMarkPosition.TopRight, keyboard.swipeDownPosition.getValue())
     }
 
     @Test
-    fun noneInBothAndNothingGreyedOut() {
-        prefs.set(keyboard.swipeUpPosition, KeyMarkPosition.None)
+    @Uat("KB-66")
+    fun theWaysInOneDialogStoredAtOk() {
+        val d = waysDialog()
+        val b = boxes(d)
+        assertEquals(listOf("上滑", "下滑", "左滑", "右滑"), b.map { it.text.toString() })
+        assertEquals(listOf(true, true, false, false), b.map { it.isChecked })
+        assertTrue(b.all { it.isEnabled })
+        b[3].performClick()
+        b[1].performClick()
+        // nothing stored before OK
+        assertFalse(keyboard.swipeRight.getValue())
+        ok(d)
+        assertEquals(listOf(true, false, false, true), listOf(keyboard.swipeUp, keyboard.swipeDown, keyboard.swipeLeft, keyboard.swipeRight).map { it.getValue() })
+        assertEquals("上滑、右滑", st.pref(R.string.swipe_ways).summary)
+    }
+
+    @Test
+    fun cancelStoresNothingAndAllOffSaysSo() {
+        prefs.setWays(up = false, down = false)
         st.open(SettingsRoute.Keys)
-        val d = dialog(R.string.swipe_down_position)
-        assertTrue(rows(d).all { it.second })
-        d.listView.performItemClick(null, places.indexOf("无"), places.indexOf("无").toLong())
+        assertEquals("都关着", st.pref(R.string.swipe_ways).summary)
+        val d = waysDialog()
+        boxes(d)[2].performClick()
+        d.getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
+        st.idle()
+        assertFalse(keyboard.swipeLeft.getValue())
+    }
+
+    @Test
+    @Uat("KB-66")
+    fun withGlideLeftAndRightGreyedAndKept() {
+        prefs.set(keyboard.keyDrawing, KeyDrawing.Glide)
+        prefs.set(keyboard.swipeLeft, true)
+        val d = waysDialog()
+        val b = boxes(d)
+        assertEquals(listOf(true, true, false, false), b.map { it.isEnabled })
+        assertTrue(st.s(R.string.swipe_sides_glide) in views(d.window!!.decorView).filterIsInstance<TextView>().map { it.text.toString() }.toList())
+        b[0].performClick()
+        ok(d)
+        assertFalse(keyboard.swipeUp.getValue())
+        // stored, not in effect
+        assertTrue(keyboard.swipeLeft.getValue())
+        assertFalse(swipeWays().left)
+        assertEquals("下滑、左滑\n在键上划选了滑行输入时不能左右滑", st.pref(R.string.swipe_ways).summary.toString())
+        prefs.set(keyboard.keyDrawing, KeyDrawing.Off)
+        assertTrue(swipeWays().left)
+    }
+
+    private fun placesPage(): SwipePlacesView {
+        st.open(SettingsRoute.Keys)
+        st.pref(R.string.swipe_mark_places).performClick()
+        st.idle()
+        assertTrue(st.page is SwipeMarkPlacesFragment)
+        return diagram()
+    }
+
+    private fun diagram() = views(st.activity.window.decorView).filterIsInstance<SwipePlacesView>().single()
+
+    private fun wayButtons() = views(st.activity.window.decorView).filterIsInstance<RadioButton>().toList()
+
+    private fun SwipePlacesView.said(at: KeyMarks.At) = places.getValue(at).let { it.text.toString() to it.isEnabled }
+
+    @Test
+    @Uat("KB-66")
+    fun aPlaceAnotherWayOnHasIsGreyedAndSaysWhich() {
+        val v = placesPage()
+        assertEquals(listOf("上滑", "下滑"), wayButtons().map { it.text.toString() })
+        assertTrue(wayButtons()[0].isChecked)
+        assertEquals("左上\n下滑在这里" to false, v.said(KeyMarks.At.TopLeft))
+        assertEquals("右上" to true, v.said(KeyMarks.At.TopRight))
+        assertTrue(v.places.getValue(KeyMarks.At.TopRight).isSelected)
+        assertEquals(
+            listOf("右上", "右下", "左上", "左下", "顶部", "底部", "左侧", "右侧", "不显示"),
+            KeyMarkPosition.entries.map { st.s(it.stringRes) },
+        )
+        assertEquals(9, v.places.size)
+        // the greyed one not picked, another is
+        v.places.getValue(KeyMarks.At.TopLeft).performClick()
+        assertEquals(KeyMarkPosition.TopRight, keyboard.swipeUpPosition.getValue())
+        v.places.getValue(KeyMarks.At.Left).performClick()
+        st.idle()
+        assertEquals(KeyMarkPosition.Left, keyboard.swipeUpPosition.getValue())
+        st.capture("SwipeMarkPlaces/up_at_left")
+        wayButtons()[1].performClick()
+        st.idle()
+        val down = diagram()
+        assertEquals("左侧\n上滑在这里" to false, down.said(KeyMarks.At.Left))
+        assertEquals("右上" to true, down.said(KeyMarks.At.TopRight))
+        assertTrue(down.places.getValue(KeyMarks.At.TopLeft).isSelected)
+        down.places.getValue(KeyMarks.At.None).performClick()
         st.idle()
         assertEquals(KeyMarkPosition.None, keyboard.swipeDownPosition.getValue())
-        assertTrue(rows(dialog(R.string.swipe_up_position)).all { it.second })
+        // 不显示 is no one's
+        assertEquals("不显示" to true, diagram().said(KeyMarks.At.None))
     }
 
     @Test
-    fun theDefaultTakenNoDefaultButton() {
-        // 快捷键图标位置 右上: 标点位置's default is where it is
-        prefs.set(keyboard.swipeUpPosition, KeyMarkPosition.BottomRight)
-        prefs.set(keyboard.swipeDownPosition, KeyMarkPosition.TopRight)
-        st.open(SettingsRoute.Keys)
-        val d = dialog(R.string.swipe_up_position)
-        assertEquals("右上（下滑图标在这里）" to false, rows(d)[0])
-        assertNull(d.getButton(DialogInterface.BUTTON_NEUTRAL)?.takeIf { it.isShown })
+    fun aWayOffHoldsNoPlaceNorIsOffered() {
+        prefs.set(keyboard.swipeLeft, true)
+        prefs.set(keyboard.swipeRight, false)
+        val v = placesPage()
+        assertEquals(listOf("上滑", "下滑", "左滑"), wayButtons().map { it.text.toString() })
+        assertEquals("左侧\n左滑在这里" to false, v.said(KeyMarks.At.Left))
+        assertEquals("右侧" to true, v.said(KeyMarks.At.Right))
     }
 
     @Test
-    fun onePlaceStoredInBothReadsAsTheSymbolMoved() {
-        prefs.set(keyboard.swipeUpPosition, KeyMarkPosition.TopLeft)
-        prefs.set(keyboard.swipeDownPosition, KeyMarkPosition.TopLeft)
-        st.open(SettingsRoute.Keys)
-        assertEquals("左下", st.pref(R.string.swipe_up_position).summary)
-        assertEquals("左上", st.pref(R.string.swipe_down_position).summary)
-        assertEquals("左下（上滑图标在这里）" to false, rows(dialog(R.string.swipe_down_position))[3])
-    }
-
-    // both in one place (a backup, not yet split at a start), then the other changed: the summary says where it draws
-    @Test
-    @Uat("KB-66")
-    fun onePlaceStoredInBothThenTheOtherChangedTheSummaryIsTheKeyboards() {
-        prefs.set(keyboard.swipeUpPosition, KeyMarkPosition.TopLeft)
-        prefs.set(keyboard.swipeDownPosition, KeyMarkPosition.TopLeft)
-        st.open(SettingsRoute.Keys)
-        assertEquals("左下", st.pref(R.string.swipe_up_position).summary)
-        dialog(R.string.swipe_down_position).listView.performItemClick(null, 0, 0)
-        st.idle()
-        assertEquals(KeyMarkPosition.TopRight, keyboard.swipeDownPosition.getValue())
-        assertEquals(KeyMarks.At.TopLeft, swipeSpots().symbol)
-        assertEquals("左上", st.pref(R.string.swipe_up_position).summary)
-        assertEquals(KeyMarkPosition.TopLeft, keyboard.swipeUpPosition.getValue())
+    fun allOffThePageSaysSo() {
+        prefs.setWays(up = false, down = false)
+        st.open(SettingsRoute.SwipeMarkPlaces)
+        assertTrue(st.s(R.string.swipe_mark_places_none_on) in st.texts())
+        assertTrue(views(st.activity.window.decorView).none { it is SwipePlacesView })
     }
 
     // the marks floating, split or one-handed: z's 撤销 and symbol, ⌫'s 清空 and 恢复, one left out where the key has no room

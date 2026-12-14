@@ -9,6 +9,12 @@ struct KeySettings: Equatable {
     var longPressMs: Int64 = 300
     var up = true
     var down = true
+    /// A character key's swipes left and right, as set: 滑行输入 takes them (youmo-board's Ways.effective).
+    var left = false
+    var right = false
+    /// swipe_up_position and the others' as stored, up, down, left, right; youmo-scene reads one it does not know as
+    /// its way's default.
+    var places = ["TopRight", "TopLeft", "Left", "Right"]
     var spaceMoves = true
     var glide = false
     /// 笔画筛选灵敏度 as stored (High, Medium, Low) while 笔画筛选 is chosen; nil: not on.
@@ -45,6 +51,9 @@ struct KeySettings: Equatable {
         longPressMs = Int64(number("keyboard_long_press_delay", 100...700, 300))
         up = on("swipe_up")
         down = on("swipe_down")
+        left = store?.object(forKey: "swipe_left") as? Bool ?? false
+        right = store?.object(forKey: "swipe_right") as? Bool ?? false
+        places = zip(["up", "down", "left", "right"], places).map { way, none in store?.string(forKey: "swipe_\(way)_position") ?? none }
         spaceMoves = on("space_swipe_move_cursor")
         let drawing = store?.string(forKey: "key_drawing")
         glide = drawing == "Glide"

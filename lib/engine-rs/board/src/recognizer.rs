@@ -31,6 +31,8 @@ pub struct Settings {
     pub cancel_distance_keys: f32,
     /// Both swipe directions off: with `cancel_distance_keys`, no step reached keeps the press a tap's.
     pub swipes_off: bool,
+    /// A step across is a swipe to type in the tap's place too: a character key's while left or right is on.
+    pub across_types: bool,
 }
 
 impl Default for Settings {
@@ -48,6 +50,7 @@ impl Default for Settings {
             double_tap_timeout_ms: 0,
             cancel_distance_keys: 0.0,
             swipes_off: false,
+            across_types: false,
         }
     }
 }
@@ -109,6 +112,7 @@ pub struct KeyGestureRecognizer {
     // `cross_step_y`'s, started at the first sideways step
     cross_y: CrossSteps,
     swiped_y: bool,
+    swiped_x: bool,
     locked_axis: Option<Axis>,
     maybe_double_tap: bool,
     // for a drag past the slop on a key whose swipe repeats
@@ -154,7 +158,8 @@ impl KeyGestureRecognizer {
         settings.cancel_distance_keys > 0.0
             && self.went_far()
             && !self.gesture_consumed
-            && (settings.swipes_off || self.swipe_y.total() == 0)
+            && (settings.swipes_off
+                || self.swipe_y.total() == 0 && (!settings.across_types || self.swipe_x.total() == 0))
     }
 
     pub fn gesture_consumed(&self) -> bool {
@@ -172,6 +177,11 @@ impl KeyGestureRecognizer {
     /// Reached a step at some point, though maybe back at 0: swiped and taken back.
     pub fn swiped_y(&self) -> bool {
         self.swiped_y
+    }
+
+    /// The same across.
+    pub fn swiped_x(&self) -> bool {
+        self.swiped_x
     }
 
     /// Expanded by `touch_slop` on every side, matching the view.
@@ -303,6 +313,7 @@ impl KeyGestureRecognizer {
     fn steps_x(&mut self, x: f32, threshold: f32) -> i32 {
         let steps = if self.locked_axis == Some(Axis::Y) { 0 } else { self.swipe_x.consume(x, threshold) };
         self.swipe_x.last = x;
+        self.swiped_x |= self.swipe_x.total() != 0;
         steps
     }
 
@@ -367,6 +378,7 @@ impl KeyGestureRecognizer {
         }
         self.frozen = None;
         self.swiped_y = false;
+        self.swiped_x = false;
         self.locked_axis = None;
         self.cross_y.reset();
         if settings.swipe {

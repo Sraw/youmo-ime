@@ -304,8 +304,12 @@ class SettingsIndexTest {
         for (term in listOf("快捷键", "全选", "复制", "粘贴")) {
             assertTrue("$term: ${found(term)}", SettingsIndex.Target(SettingsRoute.PopupOverrides, null) in found(term))
         }
-        assertTrue(found("上滑").toString(), found("上滑").any { it.route == SettingsRoute.Keys && it.key == AppPrefs.SWIPE_UP })
-        assertTrue(found("下滑").toString(), found("下滑").any { it.route == SettingsRoute.Keys && it.key == AppPrefs.SWIPE_DOWN })
+        // the four rows before 滑动方向 and 滑动图标位置 found by their names
+        for (term in listOf("上滑", "下滑")) assertTrue(found(term).toString(), found(term).any { it.route == SettingsRoute.Keys && it.key == AppPrefs.SWIPE_WAYS })
+        for (term in listOf("上滑图标位置", "下滑图标位置", "左滑")) {
+            val key = if (term == "左滑") AppPrefs.SWIPE_WAYS else AppPrefs.SWIPE_MARK_PLACES
+            assertTrue(found(term).toString(), found(term).any { it.route == SettingsRoute.Keys && it.key == key })
+        }
         // 编码行显示双拼按键 by the words people say for it
         for (term in listOf("拼音行", "按键显示")) {
             assertTrue("$term: ${found(term)}", found(term).any { it.key == EngineSettings.SHUANGPIN_KEYS_SHOWN })

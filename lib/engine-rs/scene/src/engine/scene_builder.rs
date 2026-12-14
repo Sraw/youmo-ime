@@ -1,5 +1,5 @@
 //! Kotlin `SceneBuilder`: a layout, a theme and an environment made one `Scene` (the board's; popups are Popups').
-use super::content::{Content, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
+use super::content::{CORNER_SIDES, Content, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
 use super::drawn::{Drawn, Part, PlacedIcon, to_box};
 use super::env::{Env, Shift};
 use super::expand::{self, ExpandedKey, ExpandedRow, Item};
@@ -262,6 +262,16 @@ impl<'a> SceneBuilder<'a> {
         };
         let mut loose: Vec<KeyContent> = (0..keyed.len()).map(|i| loose_of(&keys, i, &Vec::new())).collect();
         let mut short: OMap<usize, OMap<i32, i32>> = Vec::new();
+        // a side's mark with no room at the middle of it even at its least tries a free corner of that side before it goes
+        for i in 0..keyed.len() {
+            let sides = self.sides_dropped(i, &loose[i]);
+            if sides != 0 {
+                let s = vec![(CORNER_SIDES, sides)];
+                keys[i] = self.prepare(keyed[i].0, keyed[i].1, &styled[i], &shaped[i], None, &s);
+                loose[i] = loose_of(&keys, i, &s);
+                crate::kt::oput(&mut short, i, s);
+            }
+        }
         for _ in 1..=LADDER_STEPS {
             let empty = Vec::new();
             let more: Vec<(usize, Vec<i32>)> = (0..keyed.len())
@@ -287,7 +297,8 @@ impl<'a> SceneBuilder<'a> {
                 loose[*i] = loose_of(&keys, *i, oget(&short, i).expect("just put"));
             }
         }
-        let shortened: Vec<usize> = short.iter().map(|(i, _)| *i).collect();
+        let shortened: Vec<usize> =
+            short.iter().filter(|(_, s)| s.iter().any(|(j, _)| *j >= 0)).map(|(i, _)| *i).collect();
         let settled = self.settle(&keys, &loose, &shortened);
         let nodes: Vec<KeyNode> =
             keys.iter().enumerate().map(|(i, k)| self.node(keyed[i].1, k, &styled[i], &settled[i])).collect();
@@ -747,6 +758,23 @@ impl<'a> SceneBuilder<'a> {
         texts.iter().filter(|&&j| crowded.contains(&j) && b.mark_scale(&m.marks[j]) < 1.0).map(|&j| j as i32).collect()
     }
 
+    /// [CORNER_SIDES] of the left and right marks at the middle of their side that key [i] alone drops.
+    fn sides_dropped(&self, i: usize, c: &KeyContent) -> i32 {
+        let sides: Vec<usize> = (0..c.marks.len())
+            .filter(|&j| c.marks[j].slot.side() && [yield_::DROP_LEFT, yield_::DROP_RIGHT].contains(&c.marks[j].drop))
+            .collect();
+        let gap = GAP_DP * self.env.density;
+        let m = self.member(c, i, false);
+        if sides.is_empty() || yield_::fits_whole(&m, gap) {
+            return 0;
+        }
+        let b = yield_::board(vec![m], gap, yield_::MIN_MARK_SCALE);
+        sides
+            .iter()
+            .filter(|&&j| b.keys[0].marks[j].is_none())
+            .fold(0, |all, &j| all | if c.marks[j].drop == yield_::DROP_LEFT { 1 } else { 2 })
+    }
+
     fn settle(&self, keys: &[Prepared], loose: &[KeyContent], shortened: &[usize]) -> Vec<Settled> {
         let gap = GAP_DP * self.env.density;
         let members: Vec<usize> = (0..keys.len())
@@ -805,9 +833,10 @@ impl<'a> SceneBuilder<'a> {
                 .map(|(j, m)| {
                     s.marks[j].map(|at| {
                         let grows = m.drawn.grows(self.measurer);
+                        let mark = self.mark(m);
                         m.drawn.mark_at(
                             to_box(&at),
-                            board.mark_scale(&self.mark(m)),
+                            yield_::drawn_scale(&mark, &at, board.mark_scale(&mark)),
                             grows.as_ref().map(|x| x as &dyn yield_::Grows),
                         )
                     })
@@ -927,11 +956,10 @@ impl<'a> SceneBuilder<'a> {
     fn mark<'m>(&'m self, m: &'m MarkDrawn) -> yield_::Mark<'m> {
         let i = m.drawn.ink;
         yield_::Mark {
-            ink: yield_::Ink::new(i.left, i.top, i.right, i.bottom),
-            slot: m.slot,
             drop: m.drop,
             grows: m.drawn.grows(self.measurer).map(|x| Rc::new(x) as Rc<dyn yield_::Grows + 'm>),
             user: m.user(),
+            ..yield_::Mark::new(yield_::Ink::new(i.left, i.top, i.right, i.bottom), m.slot)
         }
     }
 
@@ -1014,7 +1042,8 @@ impl<'a> SceneBuilder<'a> {
         );
         let mut fates: Vec<(bool, MarkFate)> = Vec::new();
         for (m, d) in k.content.marks.iter().zip(&s.marks) {
-            if let Some(w) = &m.way {
+            // fates are told by up or down only: a sideways mark's is not
+            if let Some(w) = m.way.as_ref().filter(|w| !w.side) {
                 let f = if d.is_none() { MarkFate::Dropped } else { w.fate.clone() };
                 match fates.iter_mut().find(|(u, _)| *u == w.up) {
                     Some(e) => e.1 = f,

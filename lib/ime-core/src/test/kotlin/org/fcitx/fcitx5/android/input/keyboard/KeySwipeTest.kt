@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -174,5 +175,39 @@ class KeySwipeTest {
         assertTrue(Ways(up = true, down = false).along(3f, -10f))
         assertFalse("not moved", Ways.Both.along(0f, 0f))
         assertFalse(Ways.None.along(0f, 10f))
+    }
+
+    @Test
+    fun leftAndRightAreACharacterKeysAndOffByDefault() {
+        assertFalse(Ways.Both.sideways)
+        val right = Ways(up = false, down = false, right = true)
+        assertTrue("0.5's 禁用 is up and down alone", right.allOff)
+        assertFalse(right.charsOff)
+        assertTrue(Ways.None.charsOff)
+        assertEquals("滑行输入 takes the sideways moves", Ways.Both, Ways.effective(up = true, down = true, left = true, right = true, glide = true))
+        assertEquals(Ways(up = true, down = false, left = true, right = false), Ways.effective(up = true, down = false, left = true, right = false, glide = false))
+    }
+
+    @Test
+    fun aMoveIsAlongItsLongerAxisATieUpright() {
+        val left = Ways(up = false, down = true, left = true)
+        assertTrue(left.along(-5f, 2f))
+        assertFalse("right off", left.along(5f, 2f))
+        assertFalse("a tie is up, off", left.along(-3f, -3f))
+        assertTrue(left.along(3f, 3f))
+    }
+
+    @Test
+    fun theWaysAreSaidAsBeforeWithLeftAndRightOff() {
+        assertEquals("Ways(up=true, down=false)", Ways(up = true, down = false).toString())
+        assertEquals("Ways(up=true, down=false, left=false, right=true)", Ways(up = true, down = false, right = true).toString())
+    }
+
+    @Test
+    fun aKeysOwnWaysAreTheSetOnesOn() {
+        val slots = SwipeSlots.Default.with("full/a", SwipeWay.Right, SwipeSlot.Text("x")).with("full/a", SwipeWay.Left, SwipeSlot.Empty)
+        val four = Ways(up = true, down = true, left = true, right = true)
+        assertEquals("an empty slot is no own way", Ways(up = false, down = false, right = true), KeySwipe.ownWays(slots, "full/a", four))
+        assertEquals(Ways.None, KeySwipe.ownWays(slots, "full/a", Ways.Both))
     }
 }

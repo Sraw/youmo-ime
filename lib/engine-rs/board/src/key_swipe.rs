@@ -10,14 +10,18 @@ use youmo_engine::phrase::{Now, TextVariables};
 
 use crate::glide::Ways;
 use crate::shortcut::{KeyCommand, KeyShortcut};
-use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots};
+use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way};
 
 /// A key as its swipes see it. `has_first`: its long press has a first ([SwipeSlot::First]'s).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SwipedKey {
     pub char: bool,
+    /// It has a left and a right swipe: a character key, not ，。 ([crate::swipe_editor::sideways]).
+    pub sideways: bool,
     pub up: SwipeSlot,
     pub down: SwipeSlot,
+    pub left: SwipeSlot,
+    pub right: SwipeSlot,
     pub has_first: bool,
 }
 
@@ -29,17 +33,33 @@ impl SwipedKey {
             SwipeOrientation::FirstUp => (SwipeSlot::First, SwipeSlot::Empty),
             SwipeOrientation::FirstDown => (SwipeSlot::Empty, SwipeSlot::First),
         };
-        Self { char: true, up, down, has_first }
+        Self { char: true, sideways: true, up, down, left: SwipeSlot::Empty, right: SwipeSlot::Empty, has_first }
+    }
+
+    pub fn slot(&self, way: Way) -> &SwipeSlot {
+        match way {
+            Way::Up => &self.up,
+            Way::Down => &self.down,
+            Way::Left => &self.left,
+            Way::Right => &self.right,
+        }
+    }
+
+    /// The ways it is swiped by: a function key's (，。 too) never left nor right.
+    pub fn ways(&self, ways: Ways) -> Ways {
+        if self.sideways { ways } else { ways.upright() }
     }
 }
 
 /// The ways of `key` the user set to a text or a command, of `ways` on: swiped so, the key's own wins over 笔画筛选's
 /// stroke. Presets (长按首选, the key's shortcut) and empty slots leave the stroke drawn.
 pub fn own_ways(slots: &SwipeSlots, key: &str, ways: Ways) -> Ways {
-    let own = |up| {
-        slots.is_set(key, up) && matches!(slots.resolve(key, up), SwipeSlot::Text { .. } | SwipeSlot::Command { .. })
+    let own = |way| {
+        ways.on(way)
+            && slots.is_set_way(key, way)
+            && matches!(slots.resolve_way(key, way), SwipeSlot::Text { .. } | SwipeSlot::Command { .. })
     };
-    Ways { up: ways.up && own(true), down: ways.down && own(false) }
+    Ways { up: own(Way::Up), down: own(Way::Down), left: own(Way::Left), right: own(Way::Right) }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -70,24 +90,49 @@ impl Preview {
 }
 
 /// A lift, as its touch's event has it.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Lift {
+    pub total_x: i32,
     pub total_y: i32,
     pub swiped: bool,
+    /// Reached a step across at some point.
+    pub swiped_x: bool,
     pub consumed: bool,
     pub cancelled: bool,
 }
 
+impl Lift {
+    /// Across where `sideways` and further across than down, a tie down; then the way, None back at 0 (or never
+    /// moved), and whether it ever stepped that axis.
+    pub fn way(&self, sideways: bool) -> (Option<Way>, bool) {
+        if sideways && self.total_x.abs() > self.total_y.abs() {
+            (Some(if self.total_x < 0 { Way::Left } else { Way::Right }), true)
+        } else if sideways && self.total_y == 0 && !self.swiped {
+            // swiped across and back: cancelled as one up and back is
+            (None, self.swiped_x)
+        } else {
+            let way = match self.total_y {
+                0 => None,
+                ..0 => Some(Way::Up),
+                _ => Some(Way::Down),
+            };
+            (way, self.swiped)
+        }
+    }
+}
+
 /// In a `password` field a command reading the field is not run; a variables text that fills nothing is an empty slot.
 pub fn decide(key: &SwipedKey, ways: Ways, lift: Lift, password: bool, now: &dyn Fn() -> Now) -> Outcome {
-    // both off is 0.5.0's 禁用: no swipe on any key, a function key's tap kept as a character key's is
-    if lift.consumed || lift.cancelled || ways.all_off() || (!lift.swiped && lift.total_y == 0) {
+    let ways = key.ways(ways);
+    // up and down off is 0.5.0's 禁用: no swipe on a function key, its tap kept as a character key's is
+    let off = if key.char { ways.chars_off() } else { ways.all_off() };
+    if lift.consumed || lift.cancelled || off {
         return Outcome::None;
     }
-    let (slot, on) = match lift.total_y {
-        0 => return Outcome::Cancel,
-        ..0 => (&key.up, ways.up),
-        _ => (&key.down, ways.down),
+    let (slot, on) = match lift.way(ways.sideways()) {
+        (Some(way), _) => (key.slot(way), ways.on(way)),
+        (None, true) => return Outcome::Cancel,
+        (None, false) => return Outcome::None,
     };
     // a slot with nothing: a character key's tap, a function key as it was
     let nothing = if key.char { Outcome::Tap } else { Outcome::None };
@@ -101,9 +146,15 @@ pub fn decide(key: &SwipedKey, ways: Ways, lift: Lift, password: bool, now: &dyn
     }
 }
 
-/// What its lift would do.
-pub fn preview(key: &SwipedKey, ways: Ways, total_y: i32, password: bool, now: &dyn Fn() -> Now) -> Preview {
-    let lift = Lift { total_y, swiped: true, consumed: false, cancelled: false };
+/// What its lift would do, the finger `total_x` across and `total_y` down now.
+pub fn preview(
+    key: &SwipedKey,
+    ways: Ways,
+    (total_x, total_y): (i32, i32),
+    password: bool,
+    now: &dyn Fn() -> Now,
+) -> Preview {
+    let lift = Lift { total_x, total_y, swiped: true, swiped_x: true, ..Lift::default() };
     match decide(key, ways, lift, password, now) {
         Outcome::Symbol => Preview::Symbol,
         Outcome::Shortcut(shortcut) => Preview::Shortcut(shortcut),
@@ -141,12 +192,15 @@ pub fn guard_preview(preview: Preview, guarded: bool) -> Preview {
 
 /// Of `ways`, those of `key` that no [guard] takes: what a stroke gives way to while guarded.
 pub fn unguarded_ways(slots: &SwipeSlots, key: &str, ways: Ways) -> Ways {
-    let free = |up| !edits(&slots.resolve(key, up));
-    Ways { up: ways.up && free(true), down: ways.down && free(false) }
+    let free = |way| ways.on(way) && !edits(&slots.resolve_way(key, way));
+    Ways { up: free(Way::Up), down: free(Way::Down), left: free(Way::Left), right: free(Way::Right) }
 }
 
-/// Whether `key`'s swipe down, `down` on, does a command or types a text, presets too (a/c/x/v/z/y's): with
-/// 只从没有下滑命令的键起笔 no stroke starts on it. 长按首选 and an empty slot are none.
-pub fn has_down_command(slots: &SwipeSlots, key: &str, down: bool) -> bool {
-    down && matches!(slots.resolve(key, false), SwipeSlot::Text { .. } | SwipeSlot::Command { .. })
+/// Whether `key`'s swipe down, left or right, of `ways` on, does a command or types a text, presets too
+/// (a/c/x/v/z/y's): with 只从没有下滑命令的键起笔 no stroke starts on it, 横 being a swipe across. 长按首选 and an empty
+/// slot are none.
+pub fn has_stroke_command(slots: &SwipeSlots, key: &str, ways: Ways) -> bool {
+    [Way::Down, Way::Left, Way::Right].into_iter().any(|way| {
+        ways.on(way) && matches!(slots.resolve_way(key, way), SwipeSlot::Text { .. } | SwipeSlot::Command { .. })
+    })
 }

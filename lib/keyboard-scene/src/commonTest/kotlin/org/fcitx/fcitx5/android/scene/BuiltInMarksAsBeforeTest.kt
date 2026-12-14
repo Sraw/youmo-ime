@@ -18,7 +18,9 @@ class BuiltInMarksAsBeforeTest {
 
     private val boards = listOf("qwerty", "nine", "k14", "k18", "zhuyin", "zhuyin-nine", "number", "symbols")
 
-    private val places = KeyMarks.At.entries.flatMap { up -> KeyMarks.At.entries.filter { it != up || it == KeyMarks.At.None }.map { up to it } }
+    // left and right: drawn by the Rust scene alone
+    private val upDown = KeyMarks.At.entries - KeyMarks.At.Left - KeyMarks.At.Right
+    private val places = upDown.flatMap { up -> upDown.filter { it != up || it == KeyMarks.At.None }.map { up to it } }
 
     private fun line(board: String, form: String): String {
         val env = Forms.env(board, Forms.all.getValue(form))

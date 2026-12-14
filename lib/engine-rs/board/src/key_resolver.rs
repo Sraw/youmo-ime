@@ -23,7 +23,8 @@ use crate::key_output::KeyOutput;
 use crate::key_swipe::SwipedKey;
 use crate::shortcut::KeyCommand;
 use crate::slot_marks;
-use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, types_a_char};
+use crate::swipe_editor;
+use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way, types_a_char};
 
 /// What a key's long press, swipes and marks depend on that changes while a keyboard shows. Compared at each call: its
 /// maps are kept and shared, so the same one is equal at once.
@@ -38,6 +39,8 @@ pub struct KeyState {
     pub letter_corners: bool,
     pub ways: Ways,
     pub spots: Spots,
+    /// Where left's and right's marks go.
+    pub side_spots: (At, At),
     /// The minute where the user's lists or slots fill in variables ([KeyResolver::fills_in]), else 0: a new minute is a
     /// new state.
     pub minute: i64,
@@ -54,6 +57,7 @@ impl Default for KeyState {
             letter_corners: false,
             ways: Ways::BOTH,
             spots: Spots { symbol: At::SYMBOL_DEFAULT, shortcut: At::SHORTCUT_DEFAULT },
+            side_spots: (At::Left, At::Right),
             minute: 0,
             command_texts: Arc::default(),
         }
@@ -222,8 +226,11 @@ impl KeyResolver {
         };
         let swipe = SwipedKey {
             char: types_a_char(id.name()),
+            sideways: swipe_editor::sideways(id.name()),
             up: self.slots.resolve(id.name(), true),
             down: self.slots.resolve(id.name(), false),
+            left: self.slots.resolve_way(id.name(), Way::Left),
+            right: self.slots.resolve_way(id.name(), Way::Right),
             has_first: first.is_some(),
         };
         // looking up roots, the corner is the letter the roots are of
@@ -278,6 +285,14 @@ impl KeyResolver {
                 }
                 shortcuts.push((way, mark.clone()));
             }
+            // a character key's sideways marks only while that way is on: off, the env is as before them
+            for way in [Way::Left, Way::Right].into_iter().filter(|&w| r.swipe.char && state.ways.on(w)) {
+                let named = format!("{name}:{}", way.key());
+                if self.slots.is_set_way(name, way) {
+                    user.push(named.clone());
+                }
+                shortcuts.push((named, slot_marks::of(r.swipe.slot(way), &state.command_texts, &*self.clock)));
+            }
         }
         let marks = MarkSettings {
             up_at: state.spots.symbol,
@@ -286,6 +301,10 @@ impl KeyResolver {
             char_shortcuts: state.roots.is_none(),
             up_on: state.ways.up,
             down_on: state.ways.down,
+            left_on: state.ways.left,
+            right_on: state.ways.right,
+            left_at: state.side_spots.0,
+            right_at: state.side_spots.1,
             first_up: self.slots.orientation() == SwipeOrientation::FirstUp,
             shortcuts,
             user,

@@ -54,6 +54,8 @@ import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.popup.EmojiModifier
 import org.fcitx.fcitx5.android.input.shortcut.SwipeMigration
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipePlacesRow
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipeWaysRow
 import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
 
@@ -306,34 +308,28 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             )
         }
         /** 上滑 on every key (060-swipe-slots): off, a swipe up is a character key's tap, a function key as it was. */
-        val swipeUp = switch(R.string.swipe_up, SWIPE_UP, true)
-        /**
-         * Where every key draws what its swipe up reaches ([KeyMarkPosition]); never where
-         * [swipeDownPosition] is (greyed out there), but 无. 0.5's 标点位置 or 快捷键图标位置 move here.
-         */
-        val swipeUpPosition: ManagedPreference.PStringLike<KeyMarkPosition> = enumList(
-            R.string.swipe_up_position,
-            SWIPE_UP_POSITION,
-            // small in the corner, as Sogou's: under the letter, it crowded the key
-            KeyMarkPosition.TopRight,
-            apart = ManagedPreferenceUi.Apart(
-                taken = { swipeDownPosition.getValue().takeIf { it != KeyMarkPosition.None } },
-                note = R.string.mark_at_taken_by_down,
-                read = { settledUp(it, swipeDownPosition.getValue()) },
-            )
-        )
+        val swipeUp = hidden { switch(R.string.swipe_up, SWIPE_UP, true) }
         /** 下滑 on every key. */
-        val swipeDown = switch(R.string.swipe_down, SWIPE_DOWN, true)
-        /** Where every key draws what its swipe down reaches; apart from [swipeUpPosition]. */
-        val swipeDownPosition: ManagedPreference.PStringLike<KeyMarkPosition> = enumList(
-            R.string.swipe_down_position,
-            SWIPE_DOWN_POSITION,
-            KeyMarkPosition.TopLeft,
-            apart = ManagedPreferenceUi.Apart(
-                taken = { settledUp(swipeUpPosition.getValue(), swipeDownPosition.getValue()).takeIf { it != KeyMarkPosition.None } },
-                note = R.string.mark_at_taken_by_up,
-            )
-        )
+        val swipeDown = hidden { switch(R.string.swipe_down, SWIPE_DOWN, true) }
+        /** 左滑, 右滑 on the character keys alone (a function key's sideways swipes are its own); 滑行输入 on, neither works. */
+        val swipeLeft = hidden { switch(R.string.swipe_left, SWIPE_LEFT, false) }
+        val swipeRight = hidden { switch(R.string.swipe_right, SWIPE_RIGHT, false) }
+        /**
+         * Where every key draws what its swipe up reaches ([KeyMarkPosition]). Picked on 滑动图标位置's page, never where
+         * another way on is but 不显示; one stored where 下滑 is (an import) is moved off at a start ([settleMarkPositions]).
+         */
+        // small in the corner, as Sogou's: under the letter, it crowded the key
+        val swipeUpPosition = hidden { enumList(R.string.swipe_up_position, SWIPE_UP_POSITION, KeyMarkPosition.TopRight) }
+        val swipeDownPosition = hidden { enumList(R.string.swipe_down_position, SWIPE_DOWN_POSITION, KeyMarkPosition.TopLeft) }
+        val swipeLeftPosition = hidden { enumList(R.string.swipe_mark_places, SWIPE_LEFT_POSITION, KeyMarkPosition.Left) }
+        val swipeRightPosition = hidden { enumList(R.string.swipe_mark_places, SWIPE_RIGHT_POSITION, KeyMarkPosition.Right) }
+
+        init {
+            // the eight above shown as two rows: the ways in one dialog, the places on a page of their own
+            SwipeWaysRow(SWIPE_WAYS).registerUi()
+            SwipePlacesRow(SWIPE_MARK_PLACES).registerUi()
+        }
+
         /**
          * While something is typed, or just was (TypingClock), the swipes that edit on the keys a stroke starts on do
          * nothing; 笔画筛选 on, the stroke is drawn instead (key_swipe::guard).
@@ -987,9 +983,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
     /**
      * 上滑图标位置 stored in 下滑图标位置's place, which the settings page never stores (an import, a
-     * backup), stored as it reads ([KeyMarks.settled]). Read so only ([ManagedPreferenceUi.Apart.read]),
-     * it was not what the page's list held: 下滑图标位置 moved away, the keyboard drew the up mark where
-     * it was stored and the page's summary said where it had read.
+     * backup), stored as the keyboard reads it ([KeyMarks.settled]): 滑动图标位置's page shows where it is drawn.
      */
     private fun settleMarkPositions() {
         val up = keyboard.swipeUpPosition.getValue()
@@ -1170,6 +1164,14 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         const val SWIPE_GUARD_TYPING = "swipe_guard_typing"
         const val SWIPE_UP_POSITION = "swipe_up_position"
         const val SWIPE_DOWN_POSITION = "swipe_down_position"
+        const val SWIPE_LEFT = "swipe_left"
+        const val SWIPE_RIGHT = "swipe_right"
+        const val SWIPE_LEFT_POSITION = "swipe_left_position"
+        const val SWIPE_RIGHT_POSITION = "swipe_right_position"
+
+        // rows of the eight above, stored nowhere themselves
+        const val SWIPE_WAYS = "swipe_ways"
+        const val SWIPE_MARK_PLACES = "swipe_mark_places"
         private const val KEY_SHORTCUTS = "key_shortcuts"
         private const val PUNCTUATION_POSITION = "punctuation_position"
         private const val SHORTCUT_MARK_POSITION = "shortcut_mark_position"

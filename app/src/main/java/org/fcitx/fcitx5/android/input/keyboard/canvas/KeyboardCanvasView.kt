@@ -74,10 +74,16 @@ class KeyboardCanvasView(
         val icons: PackIcons = PackIcons.EMPTY,
     )
 
+    /** A key's swipe as a screen reader's action: [way] its SwipeWay's ordinal, [words] what it is offered by. */
+    class Action(val way: Int, val words: String, val run: () -> Unit)
+
     interface Host {
         fun scene(width: Int, height: Int): Drawn?
 
         fun key(node: KeyNode): SceneKey?
+
+        /** [node]'s swipes that run something now, as a screen reader's actions. */
+        fun actions(node: KeyNode): List<Action> = emptyList()
 
         val board: String? get() = null
 
@@ -759,6 +765,7 @@ class KeyboardCanvasView(
                         ?: AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
                 )
             }
+            host.actions(k).forEach { node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(SWIPE_ACTIONS[it.way], it.words)) }
             reading.node(virtualViewId, said.description, node)
         }
 
@@ -775,7 +782,7 @@ class KeyboardCanvasView(
             return when (action) {
                 AccessibilityNodeInfoCompat.ACTION_CLICK -> drawn.clicks.also { if (it) host.key(k)?.click(KeyRef.scene(k.id, k.copy)) }
                 AccessibilityNodeInfoCompat.ACTION_LONG_CLICK -> drawn.longClicks.also { if (it) host.key(k)?.longClick(KeyRef.scene(k.id, k.copy)) }
-                else -> false
+                else -> host.actions(k).firstOrNull { SWIPE_ACTIONS[it.way] == action }?.run?.invoke() != null
             }
         }
     }
@@ -788,6 +795,12 @@ class KeyboardCanvasView(
 
     private companion object {
         const val NANOS_A_MS = 1e6
+
+        // a key's swipe up, down, left, right as a screen reader's action
+        val SWIPE_ACTIONS = intArrayOf(
+            org.fcitx.fcitx5.android.R.id.key_swipe_up, org.fcitx.fcitx5.android.R.id.key_swipe_down,
+            org.fcitx.fcitx5.android.R.id.key_swipe_left, org.fcitx.fcitx5.android.R.id.key_swipe_right,
+        )
 
         // a node's room past what it draws, for its edges' anti-aliasing
         const val EDGE_PX = 2.0

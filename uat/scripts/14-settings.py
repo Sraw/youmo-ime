@@ -9,7 +9,7 @@ import tempfile
 import time
 import zipfile
 
-from uat import (HARMONY_BUNDLE, PKG, Blocked, Fail, _layout_nodes, _layout_text, _layout_texts, _middle, case, check, choose, ensure_ime, first, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
+from uat import (HARMONY_BUNDLE, PKG, Blocked, Fail, _layout_nodes, _layout_text, _layout_texts, _middle, case, check, choose, ensure_ime, first, mark_place, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
 
 
 def debuggable(d, what):
@@ -1862,7 +1862,7 @@ def st106(d):
     d.sh("wm density 480")
     time.sleep(1.5)
     home(d, "按键")
-    choose(d, "下滑图标位置", "底部")
+    mark_place(d, "下滑", "底部")
     appearance_tab(d, "大小与样式")
     choose(d, "键盘高度", "紧凑")
     d.open_page("text")
@@ -2397,7 +2397,7 @@ def st169(d):
 
 KEYS_PAGE = [("按键字符和快捷键", False), ("工具栏按钮", False),
              ("键面", True), ("按键时弹出显示字符", False), ("中文键盘字母大小写", False),
-             ("长按和滑动", True), ("长按延迟", False), ("上滑", False), ("上滑图标位置", False), ("下滑", False), ("下滑图标位置", False),
+             ("长按和滑动", True), ("长按延迟", False), ("滑动方向", False), ("滑动图标位置", False), ("打字时不触发编辑类滑动", False),
              ("空格和语言键", True), ("长按空格", False), ("滑动空格移动光标", False), ("显示语言切换键", False)]
 
 

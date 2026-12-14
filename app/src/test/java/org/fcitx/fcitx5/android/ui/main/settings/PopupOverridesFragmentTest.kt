@@ -36,6 +36,7 @@ import org.fcitx.fcitx5.android.input.keys.UserList
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem
+import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
@@ -46,6 +47,7 @@ import org.fcitx.fcitx5.android.input.pet.PetSpotStore
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.fcitx.fcitx5.android.scene.MarkFate
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.SettingsHarness
@@ -90,6 +92,19 @@ class PopupOverridesFragmentTest {
         assertEquals("U+F8DB", shownCode(g14("bn")))
         assertEquals("⒜", shownCode("⒜"))
         assertEquals("U+F0200", shownCode(String(Character.toChars(0xF0200))))
+    }
+
+    // a backup restores key_swipes up to 16384 bytes: a save that grows it past is refused, one that shrinks it is not
+    @Test
+    fun aSaveGrowingTheSwipesPastWhatABackupRestoresIsRefused() {
+        val long = SwipeSlot.Text("长".repeat(200))
+        val full = ('a'..'z').fold(SwipeSlots.Default) { s, c ->
+            SwipeWay.entries.fold(s) { t, way -> t.with("full/$c", way, long) }
+        }
+        assertTrue(full.serialize().toByteArray().size > KEY_SWIPES_MAX)
+        assertTrue(swipesTooLong(SwipeSlots.Default, full))
+        assertFalse(swipesTooLong(full, full.with("full/a", SwipeWay.Up, SwipeSlot.Empty)))
+        assertFalse(swipesTooLong(SwipeSlots.Default, SwipeSlots.Default.with("full/a", SwipeWay.Right, long)))
     }
 
     @RunWith(RobolectricTestRunner::class)
@@ -230,14 +245,6 @@ class PopupOverridesFragmentTest {
             }
         }
 
-        // made on another thread and posted
-        private fun awaitNotes(done: () -> Boolean) {
-            repeat(100) {
-                org.robolectric.shadows.ShadowLooper.idleMainLooper(20, java.util.concurrent.TimeUnit.MILLISECONDS)
-                if (done()) return
-                Thread.sleep(20)
-            }
-        }
 
         @Test
         fun theNoteNamesTheKeyboardThatDrawsTheWayWorst() {
@@ -714,6 +721,150 @@ class PopupOverridesFragmentTest {
             d.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             st.idle()
             assertEquals("½", KeyListsCache.user.current[KeyId("num/5")]!!.items.last())
+        }
+    }
+
+    // the left and right swipes' cards, on while their switch is
+    @RunWith(RobolectricTestRunner::class)
+    @Config(application = FcitxApplication::class)
+    class Sides : EditorDialog() {
+
+        private val slotsPref get() = AppPrefs.getInstance().internal.keySwipes
+        private fun slots() = slotsPref.getValue().let { if (it.isEmpty()) SwipeSlots.Default else SwipeSlots.parse(it) }
+
+        private fun open() {
+            prefs.set(AppPrefs.getInstance().internal.keyLists, KeyLists.HEADER)
+            st.activity
+            st.open(SettingsRoute.PopupOverrides)
+        }
+
+        private fun pick(index: Int) {
+            (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, index, 0)
+            st.idle()
+        }
+
+        // 右滑 on: a character key's dialog has its card after 下滑, saved with the rest; a function key's has none
+        @Test
+        @Uat("ST-354")
+        fun aCharacterKeysRightSwipeIsACardWhileOn() {
+            prefs.set(AppPrefs.getInstance().keyboard.swipeRight, true)
+            open()
+            val named = listOf(R.string.swipe_up, R.string.swipe_down, R.string.swipe_right).joinToString(st.s(R.string.list_separator)) { st.s(it) }
+            assertTrue(st.texts().toString(), st.s(R.string.swipe_slots_hint, named) in st.texts())
+            keyCalled("q").performClick()
+            st.idle()
+            val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+            val views = KeyboardHarness.all(dialog.window!!.decorView).toList()
+            assertTrue(views.filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.swipe_right) })
+            assertFalse(views.filterIsInstance<TextView>().any { it.text.toString().startsWith(st.s(R.string.swipe_left)) })
+            // 上滑, 下滑, 右滑: the long press's first, a command, nothing, a text each
+            val radios = views.filterIsInstance<RadioButton>()
+            assertEquals(12, radios.size)
+            assertTrue("右滑 empty as preset", radios[10].isChecked)
+            radios[11].performClick()
+            views.filterIsInstance<EditText>().last { it.id != R.id.swipe_slot_label && it.id != R.id.swipe_slot_text_label }.setText("你好")
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            st.idle()
+            assertEquals(SwipeSlot.Text("你好"), slots().resolve("full/q", SwipeWay.Right))
+            assertEquals(SwipeSlots.Default.resolve("full/q", up = true), slots().resolve("full/q", up = true))
+            assertTrue(keyCalled("q").contentDescription.toString(), st.s(R.string.swipe_way_said, st.s(R.string.swipe_right), "你好") in keyCalled("q").contentDescription)
+            undo()
+            assertEquals(SwipeSlots.Default, slots())
+            clickText(R.string.shortcut_page_function)
+            assertEquals(8, KeyboardHarness.all(dialogOf(st.s(R.string.fn_key_space)).window!!.decorView).filterIsInstance<RadioButton>().count())
+        }
+
+        // 滑行输入 takes left and right: their cards say so, what they hold kept; switched off, none
+        @Test
+        @Uat("ST-354")
+        fun underGlideTheSidesCardsSayWhyTheyAreOff() {
+            val k = AppPrefs.getInstance().keyboard
+            prefs.set(k.swipeLeft, true)
+            prefs.set(k.keyDrawing, KeyDrawing.Glide)
+            prefs.set(slotsPref, SwipeSlots.Default.with("full/q", SwipeWay.Left, SwipeSlot.Text("左")).serialize())
+            open()
+            dialogOf("q").apply {
+                val texts = KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().map { it.text.toString() }.toList()
+                assertTrue(texts.toString(), st.s(R.string.slot_card_off, st.s(R.string.swipe_left)) in texts)
+                assertTrue(texts.toString(), st.s(R.string.swipe_sides_glide) in texts)
+                ok()
+            }
+            assertEquals(SwipeSlot.Text("左"), slots().resolve("full/q", SwipeWay.Left))
+            prefs.set(k.swipeLeft, false)
+            st.open(SettingsRoute.PopupOverrides)
+            assertEquals(8, KeyboardHarness.all(dialogOf("q").window!!.decorView).filterIsInstance<RadioButton>().count())
+            // its text said nowhere while off, kept
+            assertFalse(keyCalled("q").contentDescription.toString(), "左" in keyCalled("q").contentDescription)
+        }
+
+        // 设为空's 全部 takes the four ways, 设为长按首选 is up's or down's alone
+        @Test
+        @Uat("ST-354")
+        fun settingAllEmptyTakesTheSidesToo() {
+            prefs.set(AppPrefs.getInstance().keyboard.swipeRight, true)
+            prefs.set(slotsPref, SwipeSlots.Default.with("full/q", SwipeWay.Right, SwipeSlot.Text("右")).serialize())
+            open()
+            clickText(R.string.swipe_multi_select)
+            keyCalled("q").performClick()
+            st.idle()
+            clickText(R.string.swipe_set_first)
+            assertEquals(2, (ShadowDialog.getLatestDialog() as AlertDialog).listView.adapter.count)
+            (ShadowDialog.getLatestDialog() as AlertDialog).dismiss()
+            clickText(R.string.swipe_set_empty)
+            assertEquals(st.s(R.string.swipe_all_ways), (ShadowDialog.getLatestDialog() as AlertDialog).listView.adapter.getItem(2).toString())
+            pick(2)
+            for (way in SwipeWay.entries) assertEquals(way.name, SwipeSlot.Empty, slots().resolve("full/q", way))
+        }
+
+        // as on iOS and HarmonyOS: a batch button growing key_swipes past what a backup restores keeps nothing
+        @Test
+        fun aBatchPastWhatABackupRestoresIsRefused() {
+            fun SwipeSlots.size() = serialize().toByteArray().size
+            // a text is read back cut at 200: filled key by key to a few bytes short, q left for the batch
+            var stored = SwipeSlots.Default
+            for (c in ('a'..'z') - 'q') for (way in SwipeWay.entries) {
+                val room = KEY_SWIPES_MAX - 4 - stored.size()
+                val overhead = stored.with("full/$c", way, SwipeSlot.Text("x")).size() - stored.size() - 1
+                if (room - overhead < 1) break
+                stored = stored.with("full/$c", way, SwipeSlot.Text("x".repeat(minOf(200, room - overhead))))
+            }
+            assertEquals(KEY_SWIPES_MAX - 4, stored.size())
+            prefs.set(slotsPref, stored.serialize())
+            open()
+            clickText(R.string.swipe_multi_select)
+            keyCalled("q").performClick()
+            st.idle()
+            clickText(R.string.swipe_set_empty)
+            pick(2)
+            assertEquals(stored, slots())
+            val said = ShadowDialog.getLatestDialog() as AlertDialog
+            assertTrue(KeyboardHarness.all(said.window!!.decorView).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.swipes_too_long) })
+            assertFalse("nothing to take back", menuItem(R.string.undo).isEnabled)
+        }
+
+        // 只从没有下滑命令的键起笔: a right swipe's command keeps strokes off the key as a down one's does
+        @Test
+        @Uat("KB-376")
+        fun aRightCommandUnderPlainKeysSaysTheKeyStartsNoStroke() {
+            val k = AppPrefs.getInstance().keyboard
+            prefs.set(k.swipeRight, true)
+            prefs.set(k.keyDrawing, KeyDrawing.StrokeFilter)
+            prefs.set(k.strokePlainKeys, true)
+            prefs.set(slotsPref, SwipeSlots.Default.with("full/q", SwipeWay.Right, SwipeSlot.Command(KeyCommand.Paste)).serialize())
+            open()
+            val dialog = dialogOf("q")
+            fun notes() = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<TextView>()
+                .filter { it.id == R.id.swipe_slot_note && it.text.isNotEmpty() }.map { it.text.toString() }.toList()
+            awaitNotes { st.s(R.string.stroke_plain_keys_note) in notes() }
+            assertTrue(notes().toString(), st.s(R.string.stroke_plain_keys_note) in notes())
+            dialog.dismiss()
+            st.idle()
+            // right off: no longer counted
+            prefs.set(k.swipeRight, false)
+            st.open(SettingsRoute.PopupOverrides)
+            val off = dialogOf("q")
+            awaitNotes { false }
+            assertTrue(KeyboardHarness.all(off.window!!.decorView).filterIsInstance<TextView>().none { it.id == R.id.swipe_slot_note && it.text.toString() == st.s(R.string.stroke_plain_keys_note) })
         }
     }
 
@@ -1613,6 +1764,15 @@ class PopupOverridesFragmentTest {
     abstract class EditorDialog {
 
         protected val st = SettingsHarness()
+
+        // made on another thread and posted
+        protected fun awaitNotes(done: () -> Boolean) {
+            repeat(100) {
+                org.robolectric.shadows.ShadowLooper.idleMainLooper(20, java.util.concurrent.TimeUnit.MILLISECONDS)
+                if (done()) return
+                Thread.sleep(20)
+            }
+        }
 
         @get:Rule
         val prefs = PrefsRule()

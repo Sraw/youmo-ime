@@ -18,6 +18,9 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.SwipeLayersChoice
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.fcitx.fcitx5.android.uat.PrefsRule
@@ -200,6 +203,30 @@ class KeyCapsTest {
         private const val H = 160
         // about 56dp at 440dpi
         const val SIZE = 154
+    }
+
+    // the page's cap draws a character key's right swipe where 右滑's place is, while on
+    @Test
+    @Uat("ST-354")
+    fun aCapDrawsItsRightSwipeAtItsPlaceWhileOn() {
+        val slots = SwipeSlots.Default.with("full/i", SwipeWay.Right, SwipeSlot.Text("右"))
+        fun cell(): SceneKeyCell = KeyCaps.key(ctx, "i", "8", marked = true, dimmed = false, shortcut = KeyCaps.Shortcut("full/i", slots)).let { f ->
+            f.measure(View.MeasureSpec.makeMeasureSpec(SIZE, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(SIZE, View.MeasureSpec.EXACTLY))
+            f.layout(0, 0, SIZE, SIZE)
+            (0 until f.childCount).map(f::getChildAt).filterIsInstance<SceneKeyCell>().single()
+        }
+        fun mark(c: SceneKeyCell) = c.keyNode!!.ops(false).filterIsInstance<Op.Text>().firstOrNull { it.text == "右" }
+        assertEquals(null, mark(cell()))
+        val k = AppPrefs.getInstance().keyboard
+        prefs.set(k.swipeRight, true)
+        val right = cell()
+        assertEquals(KeyMarkPosition.Right.at, right.marks.rightAt)
+        val letter = right.keyNode!!.ops(false).filterIsInstance<Op.Text>().first { it.text == "i" }
+        assertTrue("right of the letter", mark(right)!!.x > letter.x)
+        prefs.set(k.swipeRightPosition, KeyMarkPosition.Left)
+        val left = cell()
+        assertEquals(KeyMarkPosition.Left.at, left.marks.rightAt)
+        assertTrue("left of the letter", mark(left)!!.x < letter.x)
     }
 
     @Test

@@ -1,6 +1,7 @@
 // The drawn keys for the screen reader: a node a key, laid over the canvas only while touches explore. They take no
 // touch themselves: what the reader lets through (a double tap held) is the canvas's, as any finger's.
 import { accessibility } from '@kit.AccessibilityKit';
+import { deviceInfo } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { DrawnKey, KeySaid, keysSaid } from 'libyoumo_ohos.so';
 import BuildProfile from 'BuildProfile';
@@ -75,6 +76,12 @@ export class TouchGuide {
   }
 }
 
+/** A key's swipe that runs something, as the reader offers it (右滑：粘贴). */
+export interface SpokenAction {
+  words: string;
+  run: () => void;
+}
+
 /** A node: where it is in px, what it says and does. */
 @ObservedV2
 export class SpokenKey {
@@ -83,6 +90,7 @@ export class SpokenKey {
   @Trace state: string = '';
   @Trace box: Box = new Box(0, 0, 0, 0);
   @Trace clicks: boolean = false;
+  @Trace actions: SpokenAction[] = [];
   click: () => void = () => {};
 
   constructor(id: string) {
@@ -92,7 +100,7 @@ export class SpokenKey {
 
 /** A key drawn again keeps its node, and with it the reader's focus. */
 export function spoken(was: SpokenKey[], keys: KeyNode[], numberPad: boolean, left: number, top: number,
-  click: (key: KeyNode) => void): SpokenKey[] {
+  click: (key: KeyNode) => void, actions: (key: KeyNode) => SpokenAction[] = () => []): SpokenKey[] {
   const drawn = keys.map((k: KeyNode): DrawnKey => {
     const b = k.bounds;
     return {
@@ -111,8 +119,27 @@ export function spoken(was: SpokenKey[], keys: KeyNode[], numberPad: boolean, le
     node.box = new Box(b[0] + left, b[1] + top, b[2] + left, b[3] + top);
     node.clicks = said.clicks;
     node.click = () => click(key);
+    node.actions = actions(key);
     return node;
   });
+}
+
+// a key's swipes as the reader's custom actions: those are HarmonyOS 6.1's (API 26), so set only there
+class KeyActions implements AttributeModifier<TextAttribute> {
+  private readonly actions: SpokenAction[];
+
+  constructor(actions: SpokenAction[]) {
+    this.actions = actions;
+  }
+
+  applyNormalAttribute(instance: TextAttribute): void {
+    if (deviceInfo.sdkApiVersion >= 26) {
+      instance.accessibilityCustomActions(this.actions.map((a: SpokenAction) => {
+        const action: AccessibilityCustomAction = { name: a.words, onAction: a.run };
+        return action;
+      }));
+    }
+  }
 }
 
 @ComponentV2
@@ -138,6 +165,7 @@ export struct SpokenKeys {
           .accessibilityLevel('yes')
           .enabled(k.clicks)
           .onClick(() => k.click())
+          .attributeModifier(new KeyActions(k.actions))
       }, (k: SpokenKey) => k.id)
     }
     .width('100%')

@@ -17,7 +17,7 @@ import { CapBoard, capBoard, KeyCap } from './SwipeCaps';
 import { ChosenLayouts } from '../common/Layouts';
 import { CANDIDATE_READING, ENGLISH, nameOf, optionIn, PINYIN, SHUANGPIN, TABLE_SETTINGS, TableSettings } from '../common/InputMethods';
 import { shownBoard } from '../ime/KeyRules';
-import { DRAWS_STROKES, Settings, SettingsStore, Writer } from '../common/Settings';
+import { DRAWS_GLIDE, DRAWS_STROKES, Settings, SettingsStore, Writer } from '../common/Settings';
 import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
 import {
@@ -37,6 +37,8 @@ const PICKED = '#DDF4FF';
 const BOARDS: string[] = ['qwerty', 'nine', 'k14', 'k18', 'zhuyin-nine', 'zhuyin', 'number'];
 const FRAGMENTS: string[] = ['grouped-bottom'];
 const SNACK_MS = 4000;
+// a key's 确定 refused (SwipePageDoor.tooLong), as Android and iOS say it
+const TOO_LONG = '所有键设的滑动加起来太长，备份后恢复不了，这次没有保存。删短一些文字再试。';
 // IME Kit cannot undo or redo: the keyboard draws no mark for them, a swipe is a tap
 const INERT: string[] = ['undo', 'redo'];
 const ROW_ITEMS = 6;
@@ -87,6 +89,8 @@ const PET_GESTURES: string[] = ['轻点', '双击', '划一下'];
 const VARIABLE_WORDS: string[] = ['年', '两位年', '月', '两位月', '日', '两位日', '星期（数字，周日是 0）', '24 小时制的时', '12 小时制的时',
   '上午还是下午（AM/PM）', '上午还是下午', '分', '秒', '中文年', '中文两位年', '中文月', '中文日', '中文星期', '中文时（24 小时制）',
   '中文时（12 小时制）', '中文分', '中文秒'];
+
+const WAY_NAMES: Record<string, string> = { 'up': '上滑', 'down': '下滑', 'left': '左滑', 'right': '右滑' };
 
 /** One way's choices as the dialog holds them: a command's label and a text's kept apart, as Android's fields are. */
 @ObservedV2
@@ -151,18 +155,21 @@ struct KeySwipesPage {
   @Local pet: PetActionsRead = { commands: ['', '', ''], newer: false };
   @Local petOn: boolean = false;
   @Local petMoved: boolean = false;
-  // 'page', 'key', 'scroll', or a command chooser: 'command-up', 'command-down', 'command-scroll'
+  // 'page', 'key', 'scroll', or a command chooser: 'command-' and a way (up, down, left, right) or scroll
   @Local mode: string = 'page';
   @Local picked: SwipeKey | undefined = undefined;
   @Local opened: SwipeKeyOpen | undefined = undefined;
   @Local up: WayEdit = new WayEdit();
   @Local down: WayEdit = new WayEdit();
+  // a character key's, shown while switched on
+  @Local left: WayEdit = new WayEdit();
+  @Local right: WayEdit = new WayEdit();
   @Local ed: SwipeEditorState | undefined = undefined;
   @Local field: string = '';
   @Local addMark: string = '';
   @Local fieldError: string = '';
   @Local scrollId: string = '';
-  // the dialog's one open card (Accordion): 'press', 'up', 'down' or '' for none
+  // the dialog's one open card (Accordion): 'press', a way ('up', 'down', 'left', 'right') or '' for none
   @Local openCard: string = '';
   // the item a drag started on, -1 for none
   private dragFrom: number = -1;
@@ -184,6 +191,8 @@ struct KeySwipesPage {
   // the key dialog's 上滑, 下滑 drawn as it holds them (PopupOverridesFragment.notes)
   @Local upNote: string = '';
   @Local downNote: string = '';
+  @Local leftNote: string = '';
+  @Local rightNote: string = '';
   private noteTimer: number = -1;
   @Local capsWidth: number = 0;
 
@@ -602,9 +611,9 @@ struct KeySwipesPage {
     });
   }
 
-  // 1 上滑, 0 下滑, -1 both; undefined where closed
+  // 1 上滑, 0 下滑, -1 all four; undefined where closed
   private async askWay(both: boolean): Promise<number | undefined> {
-    const i = await this.menu('设哪个？', both ? ['上滑', '下滑', '两个都'] : ['上滑', '下滑']);
+    const i = await this.menu('设哪个？', both ? ['上滑', '下滑', '全部'] : ['上滑', '下滑']);
     return i < 0 ? undefined : [1, 0, -1][i];
   }
 
@@ -647,8 +656,12 @@ struct KeySwipesPage {
     this.opened = o;
     this.up = WayEdit.of(o.up);
     this.down = WayEdit.of(o.down);
+    this.left = WayEdit.of(o.left);
+    this.right = WayEdit.of(o.right);
     this.upNote = '';
     this.downNote = '';
+    this.leftNote = '';
+    this.rightNote = '';
     this.openEditor();
     this.openCard = o.list.length > 0 ? 'press' : 'up';
     this.mode = 'key';
@@ -692,7 +705,8 @@ struct KeySwipesPage {
   }
 
   @Monitor('up.kind', 'up.text', 'up.variables', 'up.textLabel', 'up.command', 'up.asText', 'up.commandLabel',
-    'down.kind', 'down.text', 'down.variables', 'down.textLabel', 'down.command', 'down.asText', 'down.commandLabel')
+    'down.kind', 'down.text', 'down.variables', 'down.textLabel', 'down.command', 'down.asText', 'down.commandLabel',
+    'left.kind', 'right.kind')
   wayChanged(): void {
     clearTimeout(this.noteTimer);
     this.noteTimer = setTimeout(() => this.tryNotes(), NOTE_DELAY_MS);
@@ -717,6 +731,11 @@ struct KeySwipesPage {
       (down.kind === 'text' || down.kind === 'command')) {
       this.downNote = this.downNote.length > 0 ? `${this.downNote}\n这个键以后不能起笔画` : '这个键以后不能起笔画';
     }
+    // left and right on count too: a sideways stroke is theirs
+    const plain = this.s.drawing === DRAWS_STROKES && this.s.strokePlainKeys;
+    const commands = (w: WayEdit): boolean => plain && (w.kind === 'text' || w.kind === 'command');
+    this.leftNote = this.sides().includes('left') && commands(this.left) ? '这个键以后不能起笔画' : '';
+    this.rightNote = this.sides().includes('right') && commands(this.right) ? '这个键以后不能起笔画' : '';
   }
 
   private saveKey(): void {
@@ -727,15 +746,24 @@ struct KeySwipesPage {
     }
     this.up.error = this.up.kind === 'text' && this.up.text.length === 0;
     this.down.error = this.down.kind === 'text' && this.down.text.length === 0;
-    if (this.up.error || this.down.error) {
-      this.openCard = this.up.error ? 'up' : 'down';
+    const sides = this.sides();
+    sides.forEach((w: string) => this.wayEdit(w).error = this.wayEdit(w).kind === 'text' && this.wayEdit(w).text.length === 0);
+    const wrong = ['up', 'down'].concat(sides).find((w: string) => this.wayEdit(w).error);
+    if (wrong !== undefined) {
+      this.openCard = wrong;
       return;
     }
     if (!this.addTyped()) {
       this.openCard = 'press';
       return;
     }
-    const changed = door.saveKey(k.slotKey, this.up.data(), this.down.data());
+    const changed = door.saveKey(k.slotKey, this.up.data(), this.down.data(),
+      sides.includes('left') ? this.left.data() : undefined, sides.includes('right') ? this.right.data() : undefined);
+    // the dialog stays open on what was typed
+    if (door.tooLong()) {
+      this.getUIContext().showAlertDialog({ title: '没有保存', message: TOO_LONG, confirm: { value: '好', action: () => {} } });
+      return;
+    }
     this.ed = undefined;
     this.mode = 'page';
     this.acted(changed);
@@ -886,7 +914,8 @@ struct KeySwipesPage {
   }
 
   private capSaid(k: SwipeKey): string {
-    return [k.label, k.marked ? `改过 ${k.label}` : '', k.off ? '长按不弹出' : '', k.hint, waysSaid(k.up, k.down)]
+    return [k.label, k.marked ? `改过 ${k.label}` : '', k.off ? '长按不弹出' : '', k.hint,
+      waysSaid(k.up, k.down, k.sideways && this.wayOn('left') ? k.left : undefined, k.sideways && this.wayOn('right') ? k.right : undefined)]
       .filter((t: string) => t.length > 0).join('，');
   }
 
@@ -902,6 +931,12 @@ struct KeySwipesPage {
       }
       if (this.s.swipeDown && slotShort(k.down) !== undefined && k.down.kind !== 'first') {
         Text(this.markOf(k.down)).fontSize(9).fontColor(GREY).maxLines(1).position({ left: 3, top: 1 })
+      }
+      if (k.sideways && this.wayOn('left') && slotShort(k.left) !== undefined) {
+        Text(this.markOf(k.left)).fontSize(9).fontColor(GREY).maxLines(1).position({ left: 1, top: '40%' })
+      }
+      if (k.sideways && this.wayOn('right') && slotShort(k.right) !== undefined) {
+        Text(this.markOf(k.right)).fontSize(9).fontColor(GREY).maxLines(1).position({ right: 1, top: '40%' })
       }
     }
     .width('100%')
@@ -929,8 +964,8 @@ struct KeySwipesPage {
   keyCard() {
     Column() {
       Text(titleOf(this.tab(), this.form)).fontSize(14).fontColor(BLUE)
-      this.small(this.tabNow().form === 'full' ? '点一个键，改它长按弹出的字符，和上滑、下滑做什么。' :
-        this.tabNow().form === FUNCTION_FORM ? '点一个键，改它上滑、下滑做什么。' : '点一个键，改它上滑、下滑做什么，和长按弹出的字符。')
+      this.small(this.tabNow().form === 'full' ? `点一个键，改它长按弹出的字符，和${this.waysNamed(false)}做什么。` :
+        this.tabNow().form === FUNCTION_FORM ? '点一个键，改它上滑、下滑做什么。' : `点一个键，改它${this.waysNamed(false)}做什么，和长按弹出的字符。`)
       if (this.listsNewer) {
         this.small('长按字符是新版本的应用设置的：原样保留，这里不能改。', RED)
       }
@@ -957,7 +992,7 @@ struct KeySwipesPage {
               .position({ x: this.capLeft(k) })
               .width(this.capW(k))
               .padding({ left: 2, right: 2 })
-            }, (k: SwipeKey) => `${k.slotKey}|${k.marked}|${k.off}|${k.hint}|${JSON.stringify(k.up)}|${JSON.stringify(k.down)}|${this.selected.includes(k.slotKey)}`)
+            }, (k: SwipeKey) => `${k.slotKey}|${k.marked}|${k.off}|${k.hint}|${JSON.stringify(k.up)}|${JSON.stringify(k.down)}|${JSON.stringify(k.left)}|${JSON.stringify(k.right)}|${this.selected.includes(k.slotKey)}`)
           }
           .width('100%')
           .height(Math.max(...r.map((k: SwipeKey) => this.capHeight(k))))
@@ -972,7 +1007,7 @@ struct KeySwipesPage {
               }
               .width(`${100 / this.columns(this.tabNow())}%`)
               .padding(2)
-            }, (k: SwipeKey) => `${k.slotKey}|${k.marked}|${k.off}|${k.hint}|${JSON.stringify(k.up)}|${JSON.stringify(k.down)}|${this.selected.includes(k.slotKey)}`)
+            }, (k: SwipeKey) => `${k.slotKey}|${k.marked}|${k.off}|${k.hint}|${JSON.stringify(k.up)}|${JSON.stringify(k.down)}|${JSON.stringify(k.left)}|${JSON.stringify(k.right)}|${this.selected.includes(k.slotKey)}`)
           }
           .width('100%')
           .justifyContent(this.tabNow().leftAligned ? FlexAlign.Start : FlexAlign.Center)
@@ -1293,51 +1328,52 @@ struct KeySwipesPage {
 
   // SwipeSlotSection: the text field under the last choice so the others never move
   @Builder
-  waySection(w: WayEdit, up: boolean) {
+  waySection(w: WayEdit, way: string) {
     Column({ space: 4 }) {
-      if (!(up ? this.s.swipeUp : this.s.swipeDown)) {
-        this.small('这个方向现在关着，在键盘设置里打开。')
+      if (!this.wayOn(way)) {
+        this.small(this.s.drawing === DRAWS_GLIDE && (way === 'left' || way === 'right') ? '在键上划选了滑行输入时不能左右滑' :
+          '这个方向现在关着，在键盘设置里打开。')
       }
-      this.radio(w, 'first', () => this.firstNow() === undefined ? '长按首选' : `长按首选 ${this.firstNow()}`, up ? 'swipes-up' : 'swipes-down')
+      this.radio(w, 'first', () => this.firstNow() === undefined ? '长按首选' : `长按首选 ${this.firstNow()}`, `swipes-${way}`)
       Row() {
-        this.radio(w, 'command', () => `命令：${commandName(w.command)}`, up ? 'swipes-up' : 'swipes-down')
-        Text('换').fontSize(15).fontColor(BLUE).padding(8).onClick(() => this.mode = up ? 'command-up' : 'command-down')
-          .id(up ? 'swipes-up-change' : 'swipes-down-change')
+        this.radio(w, 'command', () => `命令：${commandName(w.command)}`, `swipes-${way}`)
+        Text('换').fontSize(15).fontColor(BLUE).padding(8).onClick(() => this.mode = `command-${way}`)
+          .id(`swipes-${way}-change`)
       }
       .width('100%')
       Row({ space: 8 }) {
-        Checkbox({ name: up ? 'up-as-text' : 'down-as-text' }).select(w.asText).enabled(w.kind === 'command' &&
+        Checkbox({ name: `${way}-as-text` }).select(w.asText).enabled(w.kind === 'command' &&
           commandMark(w.command).length > 0).onChange((on: boolean) => w.asText = on)
         Text('显示成文字').fontSize(14).fontColor(w.kind === 'command' ? '#1F2328' : '#8C959F')
       }
       .padding({ left: 32 })
       this.labelRow('显示为', w.commandLabel, commandMark(w.command), () => w.kind === 'command' && w.asText,
-        (s: string) => w.commandLabel = s, up ? 'swipes-up-command-label' : 'swipes-down-command-label')
-      this.radio(w, 'empty', () => '空', up ? 'swipes-up' : 'swipes-down')
-      this.radio(w, 'text', () => '文字', up ? 'swipes-up' : 'swipes-down')
+        (s: string) => w.commandLabel = s, `swipes-${way}-command-label`)
+      this.radio(w, 'empty', () => '空', `swipes-${way}`)
+      this.radio(w, 'text', () => '文字', `swipes-${way}`)
       if (w.kind === 'text') {
         TextInput({ text: w.text }).maxLength(200).margin({ left: 32 }).onChange((s: string) => {
           w.text = s;
           w.error = false;
-        }).id(up ? 'swipes-up-text-field' : 'swipes-down-text-field')
+        }).id(`swipes-${way}-text-field`)
         if (w.error) {
           Text('无效的值').fontSize(13).fontColor(RED).margin({ left: 32 })
         }
         this.labelRow('显示为', w.textLabel, '', () => true, (s: string) => w.textLabel = s,
-          up ? 'swipes-up-text-label' : 'swipes-down-text-label')
+          `swipes-${way}-text-label`)
         Row({ space: 8 }) {
-          Checkbox({ name: up ? 'up-variables' : 'down-variables' }).select(w.variables)
+          Checkbox({ name: `${way}-variables` }).select(w.variables)
             .onChange((on: boolean) => w.variables = on)
-            .id(up ? 'swipes-up-variables' : 'swipes-down-variables')
+            .id(`swipes-${way}-variables`)
           Text('使用变量').fontSize(14)
         }
         .padding({ left: 32 })
         if (w.variables) {
-          this.variablesHelp(w.text, false, up ? 'swipes-up-variables-now' : 'swipes-down-variables-now')
+          this.variablesHelp(w.text, false, `swipes-${way}-variables-now`)
         }
       }
-      if ((up ? this.upNote : this.downNote).length > 0) {
-        Text(up ? this.upNote : this.downNote).fontSize(13).fontColor(GREY).id(up ? 'swipes-up-fate' : 'swipes-down-fate')
+      if (this.noteOf(way).length > 0) {
+        Text(this.noteOf(way)).fontSize(13).fontColor(GREY).id(`swipes-${way}-fate`)
       }
     }
     .alignItems(HorizontalAlign.Start)
@@ -1378,24 +1414,54 @@ struct KeySwipesPage {
   }
 
   @Builder
-  wayCard(w: WayEdit, up: boolean) {
+  wayCard(w: WayEdit, way: string) {
     Column() {
-      this.foldHead(up ? 'up' : 'down', () => this.wayTitle(up), () => slotSummary(w.data(), this.firstNow()))
-      if (this.openCard === (up ? 'up' : 'down')) {
-        this.waySection(w, up)
+      this.foldHead(`${way}`, () => this.wayTitle(way), () => slotSummary(w.data(), this.firstNow()))
+      if (this.openCard === (`${way}`)) {
+        this.waySection(w, way)
       }
     }
     .alignItems(HorizontalAlign.Start)
     .width('100%')
-    .padding({ left: 12, right: 12, bottom: this.openCard === (up ? 'up' : 'down') ? 12 : 0 })
+    .padding({ left: 12, right: 12, bottom: this.openCard === (`${way}`) ? 12 : 0 })
     .borderRadius(12)
     .borderWidth(w.error ? 2 : 1)
     .borderColor(w.error ? RED : LINE)
   }
 
-  private wayTitle(up: boolean): string {
-    const name = up ? '上滑' : '下滑';
-    return (up ? this.s.swipeUp : this.s.swipeDown) ? name : `${name}（已关闭）`;
+  private wayTitle(way: string): string {
+    const name = WAY_NAMES[way] ?? way;
+    return this.wayOn(way) ? name : `${name}（已关闭）`;
+  }
+
+  // 'up', 'down', 'left', 'right': the dialog's edit of it
+  private wayEdit(way: string): WayEdit {
+    return way === 'down' ? this.down : way === 'left' ? this.left : way === 'right' ? this.right : this.up;
+  }
+
+  private noteOf(way: string): string {
+    return way === 'down' ? this.downNote : way === 'left' ? this.leftNote : way === 'right' ? this.rightNote : this.upNote;
+  }
+
+  // as it takes effect: 滑行输入 takes left and right (youmo-board's Ways.effective)
+  private wayOn(way: string): boolean {
+    const glide = this.s.drawing === DRAWS_GLIDE;
+    return way === 'down' ? this.s.swipeDown : way === 'left' ? this.s.swipeLeft && !glide :
+      way === 'right' ? this.s.swipeRight && !glide : this.s.swipeUp;
+  }
+
+  // the open key's left and right cards: a character key's, while switched on
+  private sides(): string[] {
+    if (this.opened?.sideways !== true) {
+      return [];
+    }
+    return ['left', 'right'].filter((w: string) => w === 'left' ? this.s.swipeLeft : this.s.swipeRight);
+  }
+
+  // e.g. 上滑、下滑、右滑: a character key's ways, left and right while switched on
+  private waysNamed(fn: boolean): string {
+    const sides = fn ? [] : ['left', 'right'].filter((w: string) => w === 'left' ? this.s.swipeLeft : this.s.swipeRight);
+    return ['up', 'down'].concat(sides).map((w: string) => WAY_NAMES[w]).join('、');
   }
 
   private firstNow(): string | undefined {
@@ -1571,8 +1637,14 @@ struct KeySwipesPage {
         .borderWidth(this.fieldError.length > 0 ? 2 : 1)
         .borderColor(this.fieldError.length > 0 ? RED : LINE)
       }
-      this.wayCard(this.up, true)
-      this.wayCard(this.down, false)
+      this.wayCard(this.up, 'up')
+      this.wayCard(this.down, 'down')
+      if (this.sides().includes('left')) {
+        this.wayCard(this.left, 'left')
+      }
+      if (this.sides().includes('right')) {
+        this.wayCard(this.right, 'right')
+      }
     }
     .alignItems(HorizontalAlign.Start)
     .padding(24)
@@ -1629,7 +1701,7 @@ struct KeySwipesPage {
             .alignItems(HorizontalAlign.Start)
             .layoutWeight(1)
             if (this.petGesture() >= 0 ? this.pet.commands[this.petGesture()] === command : this.mode !== 'command-scroll' &&
-              (this.mode === 'command-up' ? this.up : this.down).command === command) {
+              this.wayEdit(this.mode.substring('command-'.length)).command === command) {
               Text('✓').fontColor(BLUE)
             }
           }
@@ -1672,7 +1744,7 @@ struct KeySwipesPage {
     if (id === 'swipes-add-variables-now') {
       this.field = this.field + written;
     } else {
-      const w = id === 'swipes-up-variables-now' ? this.up : this.down;
+      const w = this.wayEdit(id.split('-')[1]);
       w.text = w.text + written;
       w.error = false;
     }
@@ -1699,7 +1771,7 @@ struct KeySwipesPage {
       this.mode = 'scroll';
       return;
     }
-    const w = this.mode === 'command-up' ? this.up : this.down;
+    const w = this.wayEdit(this.mode.substring('command-'.length));
     w.command = command;
     w.kind = 'command';
     this.mode = 'key';

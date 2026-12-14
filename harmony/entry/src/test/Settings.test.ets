@@ -11,7 +11,7 @@ import { FULL, NINE_KEYS, PINYIN_KEYBOARD } from '../main/ets/common/Layouts';
 import {
   CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearRequest, clearsAll, clearStatus,
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME,
-  NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_UP, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
+  NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT, SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
   USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
   VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES
 } from '../main/ets/common/Settings';
@@ -335,6 +335,12 @@ export default function settingsTest() {
       expect(`${keys.longPressMs} ${keys.swipeUp} ${keys.swipeDown} ${keys.spaceMoves}`).assertEqual('450 false false false');
       values.set(LONG_PRESS_DELAY, 9);
       expect(settingsOf(values).longPressMs).assertEqual(300);
+      // left and right off where never set; their places read as stored, mark_places' order kept
+      expect(`${s.swipeLeft} ${s.swipeRight} ${s.swipeLeftAt}`).assertEqual('false false ');
+      values.set(SWIPE_LEFT, true);
+      values.set(SWIPE_LEFT_AT, 'TopRight');
+      expect(`${settingsOf(values).swipeLeft} ${settingsOf(values).swipeLeftAt}`).assertEqual('true TopRight');
+      expect(SWIPE_WAYS.map((w: [string, string, string, string]) => w[3]).join()).assertEqual('TopRight,TopLeft,Left,Right');
       expect(ThemeChoice.of('pixel', new ThemeChoice('material', false)).value()).assertEqual('material#light');
     });
 

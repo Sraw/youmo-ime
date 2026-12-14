@@ -67,6 +67,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
+import org.fcitx.fcitx5.android.input.keyboard.swipeWays
 import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.input.keys.KeyEdit
 import org.fcitx.fcitx5.android.input.keys.KeyLists
@@ -83,6 +84,7 @@ import org.fcitx.fcitx5.android.input.shortcut.PageRowPlaces
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.keys.DefaultList
 import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
@@ -182,6 +184,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         // null where not yet migrated (an old backup imported, migrated at the next start)
         val swipes: String, val lists: String?,
         val up: Boolean, val down: Boolean, val upAt: KeyMarkPosition, val downAt: KeyMarkPosition,
+        val left: Boolean, val right: Boolean, val leftAt: KeyMarkPosition, val rightAt: KeyMarkPosition,
         // only a step that reset them holds the scroll lists and the pet's gestures: an edit of one takes no undo step
         val scroll: String? = null,
         val pet: String? = null,
@@ -221,6 +224,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         Snapshot(
             internal.keySwipes.getValue(), storedKeyLists(),
             keyboard.swipeUp.getValue(), keyboard.swipeDown.getValue(), keyboard.swipeUpPosition.getValue(), keyboard.swipeDownPosition.getValue(),
+            keyboard.swipeLeft.getValue(), keyboard.swipeRight.getValue(), keyboard.swipeLeftPosition.getValue(), keyboard.swipeRightPosition.getValue(),
             internal.scrollLists.getValue().takeIf { cards },
             internal.petActions.getValue().takeIf { cards },
         )
@@ -236,6 +240,10 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             keyboard.swipeDown.setValue(s.down)
             keyboard.swipeUpPosition.setValue(s.upAt)
             keyboard.swipeDownPosition.setValue(s.downAt)
+            keyboard.swipeLeft.setValue(s.left)
+            keyboard.swipeRight.setValue(s.right)
+            keyboard.swipeLeftPosition.setValue(s.leftAt)
+            keyboard.swipeRightPosition.setValue(s.rightAt)
         }
         setStoredKeyLists(s.lists)
         s.scroll?.let(internal.scrollLists::setValue)
@@ -244,7 +252,10 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private fun change(cards: Boolean = false, block: () -> Unit) {
         val before = snapshot(cards)
+        val was = slots
         block()
+        // the batch buttons too, as iOS's and HarmonyOS's shared page refuses any change past it
+        if (swipesTooLong(was, slots)) { restore(before); tooLong(); return }
         val after = snapshot(cards)
         if (after != before) {
             undo = Step(before, after)
@@ -252,6 +263,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         }
         rebuild()
     }
+
+    private fun tooLong() = context?.let { AlertDialog.Builder(it).setMessage(R.string.swipes_too_long).setPositiveButton(android.R.string.ok, null).owned() }
 
     internal fun undoLast() {
         val step = undo ?: return
@@ -369,12 +382,13 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
                 textSize = 14f
                 setTextColor(ctx.styledColor(android.R.attr.colorPrimary))
             }, lParams(matchParent))
+            val named = shownWays(page.names.first()).joinToString(getString(R.string.list_separator)) { wayName(requireContext(), it) }
             val hint = when {
-                page === KeyShortcutPages.Full -> R.string.swipe_slots_hint
-                page.form == KeyShortcuts.FUNCTION -> R.string.swipe_slots_hint_function
-                else -> R.string.swipe_slots_hint_page
+                page === KeyShortcutPages.Full -> getString(R.string.swipe_slots_hint, named)
+                page.form == KeyShortcuts.FUNCTION -> getString(R.string.swipe_slots_hint_function)
+                else -> getString(R.string.swipe_slots_hint_page, named)
             }
-            add(text(ctx, getString(hint), body = true), lParams(matchParent) { topMargin = ctx.dp(4) })
+            add(text(ctx, hint, body = true), lParams(matchParent) { topMargin = ctx.dp(4) })
             val readOnly = if (unloaded) R.string.engine_unavailable_here else R.string.long_press_newer
             if (listsReadOnly) add(text(ctx, getString(readOnly), body = true), lParams(matchParent) { topMargin = ctx.dp(8) })
         }
@@ -420,17 +434,18 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             add(bar(ctx, listOf(
                 button(ctx, R.string.select_all) { selected.addAll(slotKeys(page)); rebuild() },
                 button(ctx, R.string.swipe_flip, any) { change { slots = slots.flipped(keys) } },
-                button(ctx, R.string.swipe_set_first, any) { askWay(both = false) { up -> change { slots = slots.withAll(keys, up, SwipeSlot.First) } } },
-                button(ctx, R.string.swipe_set_empty, any) { askWay(both = true) { up -> change { slots = slots.withAll(keys, up, SwipeSlot.Empty) } } },
+                button(ctx, R.string.swipe_set_first, any) { askWay(all = false) { way -> change { slots = slots.withAll(keys, way, SwipeSlot.First) } } },
+                button(ctx, R.string.swipe_set_empty, any) { askWay(all = true) { way -> change { slots = slots.withAll(keys, way, SwipeSlot.Empty) } } },
                 button(ctx, R.string.swipe_reset, any) { change { slots = slots.without(keys) } },
                 button(ctx, R.string.done) { selecting = false; selected.clear(); rebuild() },
             )), lParams(matchParent))
         }
     }
 
-    private fun askWay(both: Boolean, then: (Boolean?) -> Unit) {
-        val ways: List<Boolean?> = if (both) listOf(true, false, null) else listOf(true, false)
-        val names = listOfNotNull(getString(R.string.swipe_up), getString(R.string.swipe_down), getString(R.string.swipe_both_ways).takeIf { both })
+    /** [all]: also 全部, null, the four ways (a function key's two); 长按首选 is up's or down's alone. */
+    private fun askWay(all: Boolean, then: (SwipeWay?) -> Unit) {
+        val ways: List<SwipeWay?> = if (all) listOf(SwipeWay.Up, SwipeWay.Down, null) else listOf(SwipeWay.Up, SwipeWay.Down)
+        val names = ways.map { it?.let { w -> wayName(requireContext(), w) } ?: getString(R.string.swipe_all_ways) }
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.swipe_which_way)
             .setItems(names.toTypedArray()) { _, i -> then(ways[i]) }
@@ -543,16 +558,10 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         }
     }
 
-    private fun said(slotKey: String, s: SwipeSlots): String? {
-        val ways = listOf(true, false).mapNotNull { up ->
-            SwipeSlotSection.shortLabel(requireContext(), s.resolve(slotKey, up))?.let { getString(R.string.swipe_way_said, getString(if (up) R.string.swipe_up else R.string.swipe_down), it) }
-        }
-        return when (ways.size) {
-            0 -> null
-            1 -> ways[0]
-            else -> getString(R.string.swipe_ways_said, ways[0], ways[1])
-        }
-    }
+    // a side 滑行输入 takes is left unsaid, as the key draws no mark for it
+    private fun said(slotKey: String, s: SwipeSlots): String? = shownWays(slotKey).filter { it.vertical || swipeWays().on(it) }.mapNotNull { way ->
+        SwipeSlotSection.shortLabel(requireContext(), s.resolve(slotKey, way))?.let { getString(R.string.swipe_way_said, wayName(requireContext(), way), it) }
+    }.reduceOrNull { a, b -> getString(R.string.swipe_ways_said, a, b) }
 
     // an unnamed function key shows its raw name, not a crash
     private fun functionLabel(name: String) = FunctionLabels[name]?.let(::getString) ?: name
@@ -714,16 +723,20 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     }
 
     // none once [open] says the dialog is gone
-    private fun notes(slotKey: String, sections: List<SwipeSlotSection>, open: () -> Boolean): Runnable {
+    private fun notes(slotKey: String, ways: List<SwipeWay>, sections: List<SwipeSlotSection>, open: () -> Boolean): Runnable {
         var asked = 0
         val compute = Runnable {
             var s = slots
-            sections.forEachIndexed { i, section -> section.peek()?.let { s = s.with(slotKey, i == 0, it) } }
+            sections.forEachIndexed { i, section -> section.peek()?.let { s = s.with(slotKey, ways[i], it) } }
             val n = ++asked
             fates.request(ASK_EDITOR, s, { open() && n == asked }) { seen ->
                 val ctx = context ?: return@request
-                // the engine gives a fate to set ways only
-                sections.forEachIndexed { i, section -> section.note(plainNoted(ctx, SwipeFates.note(ctx, seen, slotKey, i == 0).takeIf { s.isSet(slotKey, i == 0) }, i == 1 && startsNoStroke(s.resolve(slotKey, false)))) }
+                sections.forEachIndexed { i, section ->
+                    val way = ways[i]
+                    // the engine gives a fate to set ways only, and none to a side's mark
+                    val fate = SwipeFates.note(ctx, seen, slotKey, way == SwipeWay.Up).takeIf { way.vertical && s.isSet(slotKey, way) }
+                    section.note(plainNoted(ctx, fate, startsNoStroke(way, s.resolve(slotKey, way))))
+                }
             }
         }
         sections.forEach { section ->
@@ -738,11 +751,6 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         return compute
     }
 
-    private fun wayOn(up: Boolean) = if (up) prefs.keyboard.swipeUp.getValue() else prefs.keyboard.swipeDown.getValue()
-
-    private fun wayTitle(up: Boolean): String =
-        getString(if (up) R.string.swipe_up else R.string.swipe_down).let { if (wayOn(up)) it else getString(R.string.slot_card_off, it) }
-
     private fun resetButton(builder: AlertDialog.Builder, slotKey: String, longPress: LongPress?, stored: SwipeSlots) {
         val edited = !listsReadOnly && longPress?.let { lists[it.id] } != null
         if (!edited && !stored.isSet(slotKey)) return
@@ -753,10 +761,6 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             }
         }
     }
-
-    private fun section(ctx: Context, slotKey: String, up: Boolean): SwipeSlotSection =
-        SwipeSlotSection(ctx, !wayOn(up), slots.resolve(slotKey, up))
-
 
     private fun longPressViews(
         ctx: Context,
@@ -796,21 +800,22 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             imeOptions = EditorInfo.IME_ACTION_DONE
             isSingleLine = true
         }
-        val sections = listOf(section(ctx, slotKey, up = true), section(ctx, slotKey, up = false))
+        val ways = shownWays(slotKey)
+        val sections = ways.map { section(ctx, slots, slotKey, it) }
         var open = true
         var addTyped: () -> Boolean = { true }
         val cards = EditorCards(
             ctx,
             press = longPress != null,
             hint = getString(R.string.long_press_editor_hint).takeIf { editor != null },
-            ways = listOf(wayTitle(up = true), wayTitle(up = false)),
+            ways = ways.map { wayTitle(ctx, it) },
             sections = sections,
             first = { editor?.first },
             pressSummary = { longPressSummary(editor) },
         )
         if (longPress != null) cards.fill(longPressViews(ctx, start, editor, field, cards::changed) { addTyped = it })
         cards.changed()
-        val compute = notes(slotKey, sections) { open }
+        val compute = notes(slotKey, ways, sections) { open }
         val builder = AlertDialog.Builder(ctx)
             .setTitle(title)
             .setMessage(shared)
@@ -819,18 +824,17 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             .setNegativeButton(android.R.string.cancel, null)
         val stored = slots
         resetButton(builder, slotKey, longPress, stored)
-        builder.setOnDismissListener {
-            open = false
-            mainHandler.removeCallbacks(compute)
-        }
+        builder.setOnDismissListener { open = false; mainHandler.removeCallbacks(compute) }
         builder.owned().apply { setCanceledOnTouchOutside(false); window?.let(::aboveTheKeyboard) }
             // a word left typed counts as added; an error keeps the dialog open on its card
             .onPositiveButtonClick onClick@{
                 val chosen = sections.mapIndexed { i, section -> section.chosen() ?: return@onClick false.also { cards.showError(way = i) } }
                 if (editor != null && !addTyped()) return@onClick false.also { cards.showError(way = null) }
+                val next = ways.zip(chosen).fold(stored) { s, (way, slot) -> s.with(slotKey, way, slot) }
+                if (swipesTooLong(stored, next)) return@onClick false.also { tooLong() }
                 change {
                     if (longPress != null && start != null) editor?.let { save(longPress, it, start, default) }
-                    slots = stored.with(slotKey, true, chosen[0]).with(slotKey, false, chosen[1])
+                    slots = next
                 }
                 true
             }
@@ -961,12 +965,39 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     }
 }
 
-// 只从没有下滑命令的键起笔: a swipe down of a command or text keeps strokes off the key
-private fun startsNoStroke(down: SwipeSlot): Boolean {
-    val keyboard = AppPrefs.getInstance().keyboard
-    return keyboard.strokePlainKeys.getValue() && keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&
-        keyboard.swipeDown.getValue() && (down is SwipeSlot.Command || down is SwipeSlot.Text)
+// 只从没有下滑命令的键起笔: a swipe down, left or right on of a command or text keeps strokes off the key (Rust has_stroke_command)
+private fun wayName(ctx: Context, way: SwipeWay): String = ctx.getString(
+    when (way) {
+        SwipeWay.Up -> R.string.swipe_up
+        SwipeWay.Down -> R.string.swipe_down
+        SwipeWay.Left -> R.string.swipe_left
+        SwipeWay.Right -> R.string.swipe_right
+    },
+)
+
+/** The ways a key's dialog has cards for: a character key's left and right while switched on, though 滑行输入 takes them. */
+private fun shownWays(slotKey: String): List<SwipeWay> = with(AppPrefs.getInstance().keyboard) {
+    listOf(SwipeWay.Up, SwipeWay.Down) + if (!sideways(slotKey)) emptyList() else
+        listOfNotNull(SwipeWay.Left.takeIf { swipeLeft.getValue() }, SwipeWay.Right.takeIf { swipeRight.getValue() })
 }
+
+private fun wayTitle(ctx: Context, way: SwipeWay): String =
+    wayName(ctx, way).let { if (swipeWays().on(way)) it else ctx.getString(R.string.slot_card_off, it) }
+
+private fun section(ctx: Context, slots: SwipeSlots, slotKey: String, way: SwipeWay): SwipeSlotSection {
+    // a side switched on yet off: 滑行输入 takes it
+    val offNote = if (way.vertical) R.string.slot_card_off_note else R.string.swipe_sides_glide
+    return SwipeSlotSection(ctx, !swipeWays().on(way), slots.resolve(slotKey, way), offNote)
+}
+
+private fun startsNoStroke(way: SwipeWay, slot: SwipeSlot): Boolean {
+    val keyboard = AppPrefs.getInstance().keyboard
+    return way != SwipeWay.Up && keyboard.strokePlainKeys.getValue() && keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&
+        swipeWays().on(way) && (slot is SwipeSlot.Command || slot is SwipeSlot.Text)
+}
+
+// a key typing a character, no function key (nor the comma or stop): Rust swipe_editor::sideways
+private fun sideways(slotKey: String) = SwipeSlots.typesAChar(slotKey) && !SwipeSlots.isFunction(slotKey)
 
 private fun plainNoted(ctx: Context, fate: String?, plain: Boolean) =
     listOfNotNull(fate, ctx.getString(R.string.stroke_plain_keys_note).takeIf { plain }).joinToString("\n").ifEmpty { null }
@@ -1404,4 +1435,13 @@ private class EditorCards(
 
     fun FoldCard.summarize(section: SwipeSlotSection) =
         summary(section.summary(), section.summaryIcon?.let { ContextCompat.getDrawable(view.context, it)?.mutate() })
+}
+
+/** What a backup restores of `key_swipes` (the settings schema's LONG_TEXT_MAX, in bytes), as the shared page's `too_long`. */
+internal const val KEY_SWIPES_MAX = 16384
+
+/** Grown past [KEY_SWIPES_MAX]: a key's 确定 is refused, the dialog left open. */
+internal fun swipesTooLong(was: SwipeSlots, next: SwipeSlots): Boolean {
+    val size = next.serialize().toByteArray().size
+    return size > KEY_SWIPES_MAX && size > was.serialize().toByteArray().size
 }

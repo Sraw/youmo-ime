@@ -11,7 +11,7 @@ use youmo_board::renamed_keys::{self, KeyCopy};
 use youmo_board::scroll_list_store::ScrollListStore;
 use youmo_board::shortcut::{KeyCommand, KeyShortcuts, clip, typed};
 use youmo_board::swipe_slots::{
-    Layer, Migrated, SwipeLayers, SwipeOrientation, SwipeSlot, SwipeSlots, label_of, types_a_char,
+    Layer, Migrated, SwipeLayers, SwipeOrientation, SwipeSlot, SwipeSlots, Way, label_of, types_a_char,
 };
 use youmo_engine::phrase::Now;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
@@ -92,6 +92,31 @@ fn swipe_slots_as_kotlin() {
             said_slot(&changed.resolve(key, false)),
             types_a_char(key),
         ]
+    });
+}
+
+#[test]
+fn swipe_slots_four_ways_as_kotlin() {
+    same("swipe-slots-ways", |f| {
+        let s = SwipeSlots::parse(f[0]);
+        let op: Vec<&str> = f[1].split(' ').collect();
+        let mut changed = s.clone();
+        match op[0] {
+            "reset" => changed.reset(&op[1..]),
+            "flip" => changed.flip(&op[1..]),
+            "flipall" => changed.flip_all(&op[1..]),
+            "all" => changed.set_all_ways(&op[3..], Way::of_key(op[1]), &slot(op[2])),
+            _ => changed.set_way(op[3], Way::of_key(op[1]).unwrap(), slot(op[2])),
+        }
+        let key = op[op.len() - 1];
+        let mut out = said![
+            s.serialize(),
+            changed.serialize(),
+            changed == s,
+            Way::ALL.iter().any(|&w| changed.is_set_way(key, w)),
+        ];
+        out.extend(Way::ALL.map(|w| said_slot(&changed.resolve_way(key, w))));
+        out
     });
 }
 

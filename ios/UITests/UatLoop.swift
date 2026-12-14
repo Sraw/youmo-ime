@@ -74,6 +74,16 @@ final class UatLoop: XCTestCase {
             guard e.waitForExistence(timeout: c["wait"] as? Double ?? 3) else { throw Failed(description: "no element \(id)") }
             e.coordinate(withNormalizedOffset: CGVector(dx: c["x"] as? Double ?? 0.5, dy: c["y"] as? Double ?? 0.5)).tap()
             return true
+        case "drag":
+            // so many letter widths across and down, quick as a swipe: a slow drag is a hold first
+            let e = element(id)
+            guard e.waitForExistence(timeout: c["wait"] as? Double ?? 3) else { throw Failed(description: "no element \(id)") }
+            let q = element("key-q")
+            let unit = q.exists ? q.frame.width : e.frame.width
+            let from = e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let to = from.withOffset(CGVector(dx: (c["x"] as? Double ?? 0) * unit, dy: (c["y"] as? Double ?? 0) * unit))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: XCUIGestureVelocity(600), thenHoldForDuration: 0)
+            return true
         case "list":
             let prefix = c["prefix"] as? String ?? ""
             return app.descendants(matching: .any)

@@ -157,6 +157,7 @@ ids! {
     act: c"act", c"(I)Z";
     gesture: c"gesture", c"(IFFIIIII)Z";
     hold: c"holdBegan", c"(J)V";
+    across: c"swipeAcross", c"()F";
 }
 
 static IDS: OnceLock<Ids> = OnceLock::new();
@@ -282,7 +283,7 @@ impl Key for Caller<'_> {
             GestureType::Move => 1,
             GestureType::Up => 2,
         };
-        let flags = [e.consumed, e.cancelled, e.swiped_y, e.tap_gone, e.last_finger];
+        let flags = [e.consumed, e.cancelled, e.swiped_y, e.tap_gone, e.last_finger, e.swiped_x];
         let flags = flags.iter().enumerate().fold(kind, |f, (i, on)| f | (*on as i32) << (i + 2));
         let args = [
             int(flags),
@@ -303,6 +304,19 @@ impl Key for Caller<'_> {
 
     fn swipes_off(&self) -> bool {
         self.ask(ASK_SWIPES_OFF)
+    }
+
+    /// NaN from Kotlin: none.
+    fn swipe_across(&self) -> Option<f32> {
+        // SAFETY: as [Caller::boolean]
+        let across = unsafe {
+            if thrown(self.env) {
+                return None;
+            }
+            ((**self.env).CallFloatMethodA.unwrap())(self.env, self.this, self.ids.across, [].as_ptr())
+        };
+        // SAFETY: as above
+        (!unsafe { thrown(self.env) } && !across.is_nan()).then_some(across)
     }
 
     fn hold_began(&mut self, gesture: &mut KeyGesture) {

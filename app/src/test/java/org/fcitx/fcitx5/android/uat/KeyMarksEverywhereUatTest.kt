@@ -284,8 +284,10 @@ class KeyMarksEverywhereUatTest {
         }
     }
 
-    private val legal = KeyMarkPosition.entries.flatMap { symbol ->
-        KeyMarkPosition.entries.filter { it != symbol || it == KeyMarkPosition.None }.map { symbol to it }
+    private val places = KeyMarkPosition.entries
+
+    private val legal = places.flatMap { symbol ->
+        places.filter { it != symbol || it == KeyMarkPosition.None }.map { symbol to it }
     }
 
     // The two settings make the keyboard anew; under Robolectric each old one (3 MB) stays, its scrollbar fade waiting in
@@ -320,7 +322,10 @@ class KeyMarksEverywhereUatTest {
             val shortcutOn = KeyMarks.onKeys(at, KeyMarks.At.valueOf(shortcutAt.name), landscape, compact).shortcut
             val slot = KeyMarks.symbolSlot(at, KeyMarks.At.valueOf(shortcutAt.name), landscape, compact)
             val before = dropped.size
-            for (k in shown) checkKey(case, k, symbolAt != KeyMarkPosition.None, symbol, slot, shortcutOn, compact)
+            // 左侧 and 右侧 are the Rust scene's alone, the Kotlin rules measuring by have them as none: a symbol there is held
+            // to not meeting what else the key draws, not to how much it was short
+            val corner = symbolAt != KeyMarkPosition.None && symbolAt != KeyMarkPosition.Left && symbolAt != KeyMarkPosition.Right
+            for (k in shown) checkKey(case, k, corner, symbol, slot, shortcutOn, compact)
             if (dropped.size > before) println("KeyMarksEverywhere $case: ${dropped.size - before} left out")
             keys += shown.size
         }

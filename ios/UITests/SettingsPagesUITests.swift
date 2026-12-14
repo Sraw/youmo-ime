@@ -43,14 +43,18 @@ extension TypingUITests {
     func testToolbarPage() {
         launch()
         open("settings-keys")
-        for id in ["popup_on_key_press", "letter_case", "keyboard_long_press_delay_level", "swipe_up", "swipe_down", "space_swipe_move_cursor"] {
+        for id in ["popup_on_key_press", "letter_case", "keyboard_long_press_delay_level", "swipe_ways"] {
             XCTAssertTrue(row(id).waitForExistence(timeout: 5), id)
         }
         choose("keyboard_long_press_delay_level", "长")
         open("setting-toolbar_buttons")
-        XCTAssertTrue(app.staticTexts["以下一直显示在栏的右边"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.switches["toolbar-shown-quick_input"].waitForExistence(timeout: 5), app.debugDescription)
         turn("toolbar-shown-quick_input", true)
         step("91-toolbar-page")
+        // under the switches, made once scrolled to
+        let apart = app.staticTexts["以下一直显示在栏的右边"]
+        reveal(apart)
+        XCTAssertTrue(apart.exists, app.debugDescription)
         back()
         back()
         typeAgain()
@@ -60,9 +64,31 @@ extension TypingUITests {
         open("settings-keys")
         open("setting-toolbar_buttons")
         open("toolbar-default")
+        // 恢复默认 is under the list: the switch is made again once scrolled back up
+        reveal(app.switches["toolbar-shown-quick_input"], up: true)
         XCTAssertEqual(app.switches["toolbar-shown-quick_input"].value as? String, "0")
         back()
+        reveal(row("keyboard_long_press_delay_level"), up: true)
         choose("keyboard_long_press_delay_level", "中")
+        back()
+    }
+
+    /// 滑动图标位置 greys the place another way on has, and says which.
+    func testSwipePlacesPage() {
+        launch()
+        open("settings-keys")
+        // further down, drawn once on screen
+        open("setting-swipe_places")
+        let held = app.descendants(matching: .any)["place-TopLeft"].firstMatch
+        XCTAssertTrue(held.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(held.value as? String, "下滑在这里")
+        XCTAssertFalse(held.isEnabled, "down's place is not up's to take")
+        XCTAssertEqual(app.descendants(matching: .any)["place-TopRight"].firstMatch.value as? String, "已选")
+        step("92-swipe-places")
+        back()
+        // the page's last row, made once scrolled to
+        reveal(row("space_swipe_move_cursor"))
+        XCTAssertTrue(row("space_swipe_move_cursor").exists)
         back()
     }
 

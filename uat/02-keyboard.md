@@ -502,17 +502,17 @@
 - **预期**：小框里是「全选」「快速输入」「恢复刚删除的」「我的邮箱是 s…」，字比键上的字母小一号，和底排「符」「123」差不多；框最宽约五个字，没有横跨半个键盘、也不盖住工具栏；紧凑、悬浮时字跟着键上的字缩小。14 键上小框里的字照设的写（「someone@…」不变成大写）；字母键自己的小框照键面的大小写（ZX 键上是 X）。
 - **JVM**：`SwipePopupScreenshotTest.theBubbleSaysTheShortcutFitted`（三个键的框里的字）；`GroupedKeyboardTest.aSwipesShortcutShowsAsItIsNamedNotInTheLettersCase`（14/18 键上快捷键的字不随字母大小写变，字母键的小框照键面的大小写）；规则见 ime-core `PreviewLabelTest`；样子见 `SwipePopupScreenshotTest` 的 `select_all_*`、`quick_input_*`、`restore_*`、`text_*`、`trad_simp_en` 金样。
 
-### KB-66 [P1] 标点和快捷键图标各在自己选的位置，两项不能选同一处，第一次打开和改过设置后一样
-- **前提**：新装（B0），第一次打开键盘，上滑、下滑、上滑图标位置、下滑图标位置都是默认。
-- **操作**：看 a、z、s 和退格的键角；打开 **按键**，看 **上滑图标位置** 和 **下滑图标位置** 两项；**下滑图标位置** 依次选左下、右下、底部、无，每次回来看；**上滑图标位置** 选左上、左下、底部、无，每次回来看；在 **上滑图标位置** 的列表里看快捷键占着的那一项，点它；**按键字符和快捷键** 点 **翻转上下滑** 再看；都改回默认；给 s 设一个文字快捷键再清掉；给 q 设一个文字快捷键，在 **按键字符和快捷键** 页清掉 q 的长按，回测试页看 q，再恢复 q 的长按回来看，每次收起键盘再打开对比；收起键盘再打开。键盘高度选 **紧凑**，上滑图标位置选底部再看，下滑图标位置选右上再看；下滑图标位置改回左上、上滑图标位置改回右上，再把下滑图标位置选底部看；上滑图标位置再选左上看。**按键字符和快捷键** 页每选一个位置也看一遍。
-- **预期**：两项挨着，选项都是"右上 / 右下 / 左上 / 左下 / 顶部 / 底部 / 无"，默认上滑图标位置右上、下滑图标位置左上。默认：a、z 的快捷键图标在左上角，@、「，」在右上角；s 只有右上角的 *；退格上滑的清除在右上、下滑的恢复在左上，空格的编辑菜单图标在右上。下滑图标位置选左下：快捷键都在左下，退格的清除在右上、恢复在左下；选右下：快捷键在右下，退格清除右上、恢复右下；选底部：快捷键在键下边中间，退格的清除在右上、恢复在下边中间；选无：快捷键都不画，下滑照样执行。上滑图标位置选左上、左下：小字和退格的清除在那个角；选底部：在字母下面；选无：不画，上滑照样打出。一项的列表里，另一项占着的位置是灰的，后面注「下滑图标在这里」/「上滑图标在这里」，点了没反应；两项都能选无。点 **翻转上下滑** 后小字和快捷键都不动（两个图标位置跟着一起交换）。数字键盘和符号面板的字符格子不画键角标记；面板上的 ⌫、空格、，。照常画（PAN-25）。每次改完，和改成这个设置后重新打开键盘一模一样；改回默认后和第一次打开时一样。设了快捷键的 s 多一个标记。q 关掉、恢复长按时，键盘不收起看到的 q 键角和收起再打开后一样。上滑图标位置选底部：小字在字母下面，退格的清除在下边中间、恢复照下滑图标位置。紧凑时「底部」画在角上，按右上、右下、左上、左下取第一个另一个方向没占着的：上滑图标底部、下滑图标左上 → 小字和退格的清除右上；下滑图标改右上 → 小字和清除右下；下滑图标底部、上滑图标右上 → 快捷键和退格的恢复右下，上滑图标左上 → 快捷键和恢复右上；标记小一号，都画出来。设置页的键跟着一起变。
-- **JVM**：`KeyMarksUatTest`（`eachWhereItsSettingSays`、`onePlaceStoredInBothTheSymbolYields`、`theFirstOpenIsAsAfterAnySettingChanges`、`eitherChangedTheKeyboardIsMadeAnew`（改两项都重建键盘）、`aLongPressTurnedOffPlacesTheMarksAsAKeyboardMadeWithIt`（键盘开着时关掉 q 的长按，标记和重开键盘后一样）、`turnedTheSymbolWhereTheNewOrientationPutsIt`、`theSwipesTurnedTheMarksStay`（翻转上下滑后小字和快捷键不动））；`KeyMarkPositionSettingsTest.theTwoTogetherTheOthersPlaceGreyedOut`（两项挨着、同一组选项、另一项的位置置灰并注明、点不了）、`onePlaceStoredInBothThenTheOtherChangedTheSummaryIsTheKeyboards`（备份里两项同位置，改另一项后摘要和键盘一致）；`AppPrefsTest.theSymbolStoredInTheShortcutsPlaceStoredWhereItReads`（这种备份下次启动时存成纠正后的位置）；ime-core `KeyMarksTest`（两个设置 7×7 × 横屏 × 紧凑 × 有无小字和快捷键的全部组合；读出时同一位置的纠正）；`KeyMarksScreenshotTest`（全键盘、九键、大千每个位置的截图，全键盘紧凑）；`KeyShortcutsPageScreenshotTest.theMarksWhereTheirSettingsSay`（设置页每个位置）；设备上新装后看一遍，再切几个位置看。
+### KB-66 [P1] 每个方向的图标各在自己选的位置，开着的方向不能选同一处，第一次打开和改过设置后一样
+- **前提**：新装（B0），第一次打开键盘，**滑动方向**、**滑动图标位置** 都是默认（上、下开，左、右关；上滑右上、下滑左上、左滑左侧、右滑右侧）。
+- **操作**：看 a、z、s 和退格的键角；打开 **按键**，看 **滑动方向** 和 **滑动图标位置** 两行；点开 **滑动图标位置**，选 **下滑**，依次点左下、右下、底部、不显示，每次回来看；选 **上滑**，点左上、左下、底部、不显示，每次回来看；在上滑的放大键上看下滑占着的那一处，点它；**按键字符和快捷键** 点 **翻转上下滑** 再看；都改回默认；给 s 设一个文字快捷键再清掉；给 q 设一个文字快捷键，在 **按键字符和快捷键** 页清掉 q 的长按，回测试页看 q，再恢复 q 的长按回来看，每次收起键盘再打开对比；收起键盘再打开。键盘高度选 **紧凑**，上滑选底部再看，下滑选右上再看；下滑改回左上、上滑改回右上，再把下滑选底部看；上滑再选左上看。**滑动方向** 勾上 **右**，给 i 设右滑文字「右」，**滑动图标位置** 选 **上滑** 点 **右侧**，再选 **右滑** 看；上滑改回右上，回测试页看 i；关掉 **右** 再看 **滑动图标位置** 页。**按键字符和快捷键** 页每选一个位置也看一遍。
+- **预期**：**滑动方向** 行下面写「上滑、下滑」；**滑动图标位置** 页上面只列开着的方向，下面一个放大的键，位置是「右上 / 右下 / 左上 / 左下 / 顶部 / 底部 / 左侧 / 右侧 / 不显示」，选中的描主题色。默认：a、z 的快捷键图标在左上角，@、「，」在右上角；s 只有右上角的 *；退格上滑的清除在右上、下滑的恢复在左上，空格的编辑菜单图标在右上。下滑选左下：快捷键都在左下，退格的清除在右上、恢复在左下；选右下：快捷键在右下，退格清除右上、恢复右下；选底部：快捷键在键下边中间，退格的清除在右上、恢复在下边中间；选不显示：快捷键都不画，下滑照样执行。上滑选左上、左下：小字和退格的清除在那个角；选底部：在字母下面；选不显示：不画，上滑照样打出。一个方向的键上，别的开着的方向占着的位置是灰的，写着「下滑在这里」/「上滑在这里」，点了没反应；都能选不显示。点 **翻转上下滑** 后小字和快捷键都不动（两个图标位置跟着一起交换）。数字键盘和符号面板的字符格子不画键角标记；面板上的 ⌫、空格、，。照常画（PAN-25）。每次改完，和改成这个设置后重新打开键盘一模一样；改回默认后和第一次打开时一样。设了快捷键的 s 多一个标记。q 关掉、恢复长按时，键盘不收起看到的 q 键角和收起再打开后一样。上滑选底部：小字在字母下面，退格的清除在下边中间、恢复照下滑的位置。紧凑时「底部」画在角上，按右上、右下、左上、左下取第一个另一个方向没占着的：上滑底部、下滑左上 → 小字和退格的清除右上；下滑改右上 → 小字和清除右下；下滑底部、上滑右上 → 快捷键和退格的恢复右下，上滑左上 → 快捷键和恢复右上；标记小一号，都画出来。右滑开着时上滑放到 **右侧** 后，右滑的键上 **右侧** 灰着写「上滑在这里」；上滑改回右上后 i 的右边中间画「右」，i 的小字照旧在右上；关掉 **右** 后页上只有上滑、下滑，i 上不画「右」。设置页的键跟着一起变。
+- **JVM**：`KeyMarksUatTest`（`eachWhereItsSettingSays`、`onePlaceStoredInBothTheSymbolYields`、`theFirstOpenIsAsAfterAnySettingChanges`、`eitherChangedTheKeyboardIsMadeAnew`（改两项都重建键盘）、`aLongPressTurnedOffPlacesTheMarksAsAKeyboardMadeWithIt`（键盘开着时关掉 q 的长按，标记和重开键盘后一样）、`turnedTheSymbolWhereTheNewOrientationPutsIt`、`theSwipesTurnedTheMarksStay`（翻转上下滑后小字和快捷键不动））；`KeyMarkPositionSettingsTest.theWaysInOneDialogStoredAtOk`（滑动方向一个对话框、点确定才存）、`KeyMarkPositionSettingsTest.aPlaceAnotherWayOnHasIsGreyedAndSaysWhich`（放大的键、别的开着的方向的位置灰掉并写是谁的、点了存）；`AppPrefsTest.theSymbolStoredInTheShortcutsPlaceStoredWhereItReads`（这种备份下次启动时存成纠正后的位置）；ime-core `KeyMarksTest`（两个设置 7×7 × 横屏 × 紧凑 × 有无小字和快捷键的全部组合；读出时同一位置的纠正）；Rust scene `side_marks`、`key_mark_yield`（左侧右侧的画法、撞位置不画、先缩再丢）；`KeyMarksScreenshotTest`（全键盘、九键、大千每个位置的截图，全键盘紧凑）；`KeyShortcutsPageScreenshotTest.theMarksWhereTheirSettingsSay`（设置页每个位置）；设备上新装后看一遍，开右滑、把上滑放右侧再看一遍（截图）。
 
 ### KB-89 [P2] 图标位置选「顶部」：键的上边中间
 - **前提**：B0-设置，上滑、下滑、两个图标位置都是默认。
-- **操作**：**按键 → 下滑图标位置** 选「顶部」，回测试页看 z 和退格；再把 **下滑图标位置** 选「底部」、**上滑图标位置** 选「顶部」，看 z、q 和退格；键盘高度选矮，在数字框里看数字键盘的退格；横屏再看一次；都改回默认。
+- **操作**：**按键 → 滑动图标位置** 的下滑选「顶部」，回测试页看 z 和退格；再把下滑选「底部」、上滑选「顶部」，看 z、q 和退格；键盘高度选矮，在数字框里看数字键盘的退格；横屏再看一次；都改回默认。
 - **预期**：下滑图标位置「顶部」：z 的撤销图标在键的上边中间，「，」还在右上；退格的恢复在上边中间、清除在右上。上滑「顶部」、下滑「底部」：z 的「，」在上边中间、字母 z 位置不变（不像「底部」那样把字母往上挪），撤销在下边中间；q 的 1 在上边中间；退格的清除在上边中间、恢复在下边中间。键盘高度矮时数字键盘的退格清除在上、恢复在下，两个都画，退格图标仍在键的正中，不被挤到一边，三个不叠。横屏键太矮：顶部的改到右上、底部的改到右下：「，」在右上，撤销在右下；退格的清除在右上、恢复在右下。再把两项对调（上滑「底部」、下滑「顶部」），横屏看 z：撤销在右上、「，」在右下，按各自的边放（和退格的规则一样）。最后上滑改回右上、下滑仍是「顶部」，横屏看 z 和退格：撤销在左上（右上有「，」，顶部按右上、左上、右下、左下挑第一个空角），退格的清除在右上、恢复在左上。没有两个标记叠在一起。
-- **JVM**：`KeyMarksUatTest.theTopIsTheTopEdgesMiddle`（六行：下滑顶部、上滑顶部、一顶一底、横屏、横屏对调、横屏单独顶部）；`KeyMarkPositionSettingsTest.theTwoTogetherTheOthersPlaceGreyedOut`（选项列表有「顶部」）；keyboard-scene `BackspaceMarksTest.backspacesIconStaysWhereItIsBetweenMarksOnOppositeSides`（各键盘、各形态、矮的数字键盘：标记在上下或对角两边时退格图标不挪，按图标画出来的线条量不叠；矮的数字键盘一顶一底两个都画）；`SceneIconsTest.eachIconsInkIsItsDrawablesPaths`（每个图标的线条范围和 App 的图标文件一致）；画法见 `KeyMarksTopTest.aSymbolAtTheTopIsTheTopEdgesMiddleTheLabelWhereItWas`、`KeyMarksTopTest.aTextAtTheTopIsKeptBetweenTheCornersOnItsEdge`（顶部的文字不碰右上的小字）、`KeyMarksTest.theTopIsTheTopEdgesMiddleForEitherWay`（含矮键上一顶一底：字母键和功能键一样各按自己的边放）。
+- **JVM**：`KeyMarksUatTest.theTopIsTheTopEdgesMiddle`（六行：下滑顶部、上滑顶部、一顶一底、横屏、横屏对调、横屏单独顶部）；`KeyMarkPositionSettingsTest.aPlaceAnotherWayOnHasIsGreyedAndSaysWhich`（放大的键上有「顶部」）；keyboard-scene `BackspaceMarksTest.backspacesIconStaysWhereItIsBetweenMarksOnOppositeSides`（各键盘、各形态、矮的数字键盘：标记在上下或对角两边时退格图标不挪，按图标画出来的线条量不叠；矮的数字键盘一顶一底两个都画）；`SceneIconsTest.eachIconsInkIsItsDrawablesPaths`（每个图标的线条范围和 App 的图标文件一致）；画法见 `KeyMarksTopTest.aSymbolAtTheTopIsTheTopEdgesMiddleTheLabelWhereItWas`、`KeyMarksTopTest.aTextAtTheTopIsKeptBetweenTheCornersOnItsEdge`（顶部的文字不碰右上的小字）、`KeyMarksTest.theTopIsTheTopEdgesMiddleForEitherWay`（含矮键上一顶一底：字母键和功能键一样各按自己的边放）。
 
 ### KB-67 [P1] 什么设置下键上的字、小字、快捷键图标都不叠在一起
 - **前提**：任意。
@@ -1129,3 +1129,29 @@
 - **操作**：回到键盘看 q、j、k 的键角；在 k 上下滑；把键盘高度改成紧凑再看 j。
 - **预期**：q 上画「你好」整个两个字（以前也是两个字）；j 上整段画出「现在怎么样了」，放不下时先压窄，压到不到 65% 才画「现在…」，再放不下画「现…」（和 0.7.2 一样），最后才画图标（窄屏、紧凑、横屏时）；k 上画现在的时间（如「09:05」），过一分钟跟着变，滑出打出「早上好」；按键字符和快捷键页 k 的卡片收起时写「文字：早上好（显示为「${fullhour}:${minute}」）」。鸿蒙版、iPhone 版的键角一样（同一套画法）。
 - **JVM**：`SwipeSlotVariablesTest.aLabelOfVariablesIsDrawnFilledIn`、`SwipeSlotVariablesTest.typedAndDrawnFilledIn`、`PopupOverridesFragmentTest$Dialog.eachWaysNoteIsWhatTheKeyboardMakesOfIt`；Rust `slot_marks::tests`；设备上截图看一遍。
+
+### KB-373 [P1] 开右滑：给 i 设的右滑文字右滑打出，左滑（关着）打 i
+- **前提**：B0，拼音全键盘；**按键 → 滑动方向** 勾上 **右**；**按键字符和快捷键** 里 i 的 **右滑** 设成文字「右」。
+- **操作**：回测试页看 i；在 i 上往右滑一个多键宽，松手；再往左滑一个多键宽；把 **右** 关掉回来再往右滑。
+- **预期**：i 右边中间画着「右」（右滑默认右侧），小字照旧在右上。右滑打出「右」；左滑（左关着）当点了 i，拼音行出现 i；右关掉后键上不画「右」，往右滑出键是取消（和以前一样）。
+- **JVM**：`SwipeSlotsUatTest.aRightSwipeOnTypesItsTextItsMarkAtTheRightSide`、`SwipeSlotsUatTest.sidesOffNoMarkAndTheMoveAsBefore`；Rust `key_touches`（左滑打文字、横竖占优、滑回取消）；设备上跑一遍截图。
+- **三个平台**：安卓、iOS、鸿蒙都跑（同一份 Rust 触摸规则）：设置在 iOS 经 App 的 `-engineOptions`，在鸿蒙经 UAT 包的 `uat set`；滑动在 iOS 是 XCUITest 的拖动，在鸿蒙是 `uinput`。
+
+### KB-374 [P1] 在键上划选了滑行输入：左右滑灰掉，右滑不打设的文字
+- **前提**：同 KB-373（右开、i 右滑「右」）；**通用输入 → 在键上划** 选 **滑行输入**。
+- **操作**：打开 **按键**，看 **滑动方向** 行，点开看；回测试页看 i，在 i 上往右滑一个多键宽；**在键上划** 改回 **关**，再看 i、再往右滑。
+- **预期**：**滑动方向** 行下面写「上滑、下滑、右滑」和「在键上划选了滑行输入时不能左右滑」，对话框里左、右灰掉，右仍勾着；i 上不画「右」，右滑不打「右」（是滑行或点键）；改回关后不用重开键盘，i 上画「右」，右滑打出「右」。
+- **JVM**：`SwipeSlotsUatTest.withGlideTypingPickedNoRightSwipeNorMarkTillItIsOff`、`KeyMarkPositionSettingsTest.withGlideLeftAndRightGreyedAndKept`；设备上跑一遍：设备脚本只做到在 i 上往右滑和看 **滑动方向** 行与对话框，「改回关后不用重开键盘」只在 JVM 上断言。
+
+### KB-375 [P1] 只开右滑、关掉上下：空格移光标、退格左滑删除、功能键点按照旧，字符键右滑照打
+- **前提**：B0，拼音全键盘；**滑动方向** 只勾 **右**；i 的 **右滑** 设成文字「右」。
+- **操作**：在框里打 nihao 上屏「你好」，再打 women 上屏；按 ⌫ 往左滑一段松手；清空，在 i 上往右滑一个半键宽；清空，在 q 上往上滑；清空，再打「你好我们」，在空格上往左滑一小段，点 ⌫。
+- **预期**：⌫ 左滑选中光标前的字，松手删掉；q 上滑当点了 q（上关着）；i 右滑滑出键宽也一直有气泡，松手打出「右」（上下关着不等于这个键没有滑动）；空格左滑光标往左走，点 ⌫ 删掉光标前的一个字（不是最后一个字）。
+- **JVM**：`SceneTouchTest.onlyRightOnTheSpaceAndBackspaceSwipesAndTapsAsEver`、`SwipeSlotsUatTest.rightAloneOnASwipeRightPastAKeysWidthStaysAndTypes`；Rust `key_touches::tests::right_alone_on_keeps_the_bubble_past_a_keys_width`；设备上跑一遍。
+- **三个平台**：安卓、iOS、鸿蒙都跑，做法同 KB-373。
+
+### KB-376 [P1] 笔画筛选：设了右滑命令的键右滑走命令，没设的横划是「横」；只从没有下滑命令的键起笔也算右滑
+- **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；**滑动方向** 勾上 **右**；i 的右滑设成命令 **笔画：竖**。
+- **操作**：打 shi，在 o 上往右划一笔；再在 i 上往右划；打开 **只从没有下滑命令的键起笔**，在 **按键字符和快捷键** 里点 i 看右滑卡片；关掉 **右** 再看。
+- **预期**：o 上横划筛「横」（o 的右滑是空的）；i 上右划是它自己的命令，筛「竖」，不是「横」；没打出字母。**只从没有下滑命令的键起笔** 开着时，i 的右滑卡片底下写「这个键以后不能起笔画」，右关掉后不写；设置说明写「设了下滑、左滑或右滑命令的键」。
+- **JVM**：`SwipeSlotsUatTest.underStrokeFilterAKeysOwnRightSwipeWinsAndOtherKeysStillDrawAcross`、`PopupOverridesFragmentTest$Dialog.aRightCommandUnderPlainKeysSaysTheKeyStartsNoStroke`；Rust `has_stroke_command`、`own_ways`；设备上跑一遍：设备脚本只做打 shi、o 横划、i 右划这几步，「只从没有下滑命令的键起笔」的卡片说明只在 JVM 上断言。

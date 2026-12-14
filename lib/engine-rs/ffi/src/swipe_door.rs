@@ -13,13 +13,13 @@ use std::ffi::c_void;
 use std::sync::{Arc, OnceLock};
 use youmo_board::glide::Ways;
 use youmo_board::key_gesture::{Event, GestureType, KeyGesture};
-use youmo_board::key_swipe::{self, Preview};
+use youmo_board::key_swipe::{self, Lift, Preview};
 use youmo_board::key_swipe_touch::{
-    Bubble, FirstKind, HeldKey, KeyRef, KeySwipeTouch, Port, SwipeKey, Target, Thresholds, own_ways,
+    self, Bubble, FirstKind, HeldKey, KeyRef, KeySwipeTouch, Port, SwipeKey, Target, Thresholds, own_ways,
 };
 use youmo_board::shortcut::{KeyCommand, KeyShortcut};
 use youmo_board::space_cursor::Line;
-use youmo_board::swipe_slots::SwipeSlots;
+use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots, Way};
 use youmo_engine::phrase::Now;
 use youmo_scene::keys::KeyId;
 
@@ -40,8 +40,10 @@ const CONSUMED: jint = 1 << 5;
 const CANCELLED: jint = 1 << 6;
 const SWIPED: jint = 1 << 7;
 const TAP_GONE: jint = 1 << 8;
+// up, down, left, right from the lowest: bits 9 to 12
 const WAYS_SHIFT: i32 = 9;
-const PASSWORD: jint = 1 << 11;
+const PASSWORD: jint = 1 << 13;
+const SWIPED_X: jint = 1 << 14;
 
 const ASK_WAYS: i32 = 0;
 const ASK_PASSWORD: i32 = 1;
@@ -58,10 +60,10 @@ const ACT_END_SELECT: i32 = 5;
 const ACT_RUN: i32 = 6;
 const ACT_TRIGGER: i32 = 7;
 const ACT_SWALLOWED: i32 = 8;
-// [ways_of]'s `on`: the key guarded, its swipes that edit given no way
-const WAYS_GUARDED: jint = 4;
-// [ways_of]'s `on`: asks instead whether the key's swipe down is a command or text (只从没有下滑命令的键起笔)
-const WAYS_DOWN_COMMAND: jint = 8;
+// [ways_of]'s `on`, the four ways under it: the key guarded, its swipes that edit given no way
+const WAYS_GUARDED: jint = 16;
+// [ways_of]'s `on`: asks instead whether the key's swipe down, left or right is a command or text (只从没有下滑命令的键起笔)
+const WAYS_DOWN_COMMAND: jint = 32;
 
 const FEEL_BUZZ: i32 = 0;
 const FEEL_DISMISS: i32 = 1;
@@ -75,6 +77,8 @@ const SHOWS_FIRST: jint = 3;
 const SHOWS_SHORTCUT: jint = 4;
 const SHOWS_SELECT: jint = 5;
 const SHOWN_AGAIN: jint = 1 << 3;
+// a shortcut's way ([Way::index]) above the answer
+const SHOWS_WAY_SHIFT: i32 = 4;
 
 ids! {
     ask: c"ask", c"(ILjava/lang/Object;)I";
@@ -122,7 +126,11 @@ pub(crate) fn boolean(on: bool) -> jvalue {
 }
 
 fn ways(bits: i32) -> Ways {
-    Ways { up: bits & 1 != 0, down: bits & 2 != 0 }
+    Ways { up: bits & 1 != 0, down: bits & 2 != 0, left: bits & 4 != 0, right: bits & 8 != 0 }
+}
+
+fn bits(ways: Ways) -> jint {
+    ways.up as jint | (ways.down as jint) << 1 | (ways.left as jint) << 2 | (ways.right as jint) << 3
 }
 
 /// Kotlin's `clockNumber`: yyyyMMddHHmmss.
@@ -237,8 +245,9 @@ impl Port for &Caller<'_> {
         self.act(touch, ACT_END_SELECT, false, false);
     }
 
-    fn run_shortcut(&mut self, touch: &mut KeySwipeTouch, _: &KeyShortcut, up: bool) {
-        self.act(touch, ACT_RUN, up, false);
+    // up or left, then across: up and down as before left and right came
+    fn run_shortcut(&mut self, touch: &mut KeySwipeTouch, _: &KeyShortcut, way: Way) {
+        self.act(touch, ACT_RUN, matches!(way, Way::Up | Way::Left), !way.vertical());
     }
 
     fn dismiss(&mut self, _: KeyRef) {
@@ -363,6 +372,7 @@ unsafe extern "system" fn bubble(
     target: jobject,
     key: jint,
     flags: jint,
+    total_x: jint,
     total_y: jint,
 ) -> jint {
     let Some(ids) = IDS.get() else { return STAYS_GONE };
@@ -372,14 +382,17 @@ unsafe extern "system" fn bubble(
     let caller =
         Caller { env, this, ids, swipes, target, key: key as u32, held: 0, flags, told: true, def, shown_again };
     let shown = |t: &mut KeySwipeTouch| {
-        let shows = t.bubble(&&caller, &mut &caller, total_y, flags & TAP_GONE != 0, flags & LONG_POPUP != 0);
+        let total = (total_x, total_y);
+        let shows = t.bubble(&&caller, &mut &caller, total, flags & TAP_GONE != 0, flags & LONG_POPUP != 0);
+        let lift = Lift { total_x, total_y, swiped: true, swiped_x: true, ..Lift::default() };
+        let way = lift.way(Port::ways(&&caller).sideways()).0.unwrap_or(Way::Down).index() << SHOWS_WAY_SHIFT;
         let shows = match shows {
             Bubble::StaysGone => STAYS_GONE,
             Bubble::Dismiss => DISMISS,
             Bubble::Shows(Preview::Own) => SHOWS_OWN,
             Bubble::Shows(Preview::Symbol) => SHOWS_FIRST,
             Bubble::Shows(Preview::Shortcut(KeyShortcut::Command(KeyCommand::SwipeSelect))) => SHOWS_SELECT,
-            Bubble::Shows(Preview::Shortcut(_)) => SHOWS_SHORTCUT,
+            Bubble::Shows(Preview::Shortcut(_)) => SHOWS_SHORTCUT | way,
         };
         if caller.shown_again.get() { shows | SHOWN_AGAIN } else { shows }
     };
@@ -400,7 +413,9 @@ unsafe extern "system" fn touched(
     flags: jint,
     x: jfloat,
     y: jfloat,
+    count_x: jint,
     count_y: jint,
+    total_x: jint,
     total_y: jint,
 ) -> jint {
     let Some(ids) = IDS.get() else { return 0 };
@@ -417,12 +432,13 @@ unsafe extern "system" fn touched(
         consumed: flags & CONSUMED != 0,
         x,
         y,
-        count_x: 0,
+        count_x,
         count_y,
-        total_x: 0,
+        total_x,
         total_y,
         cancelled: flags & CANCELLED != 0,
         swiped_y: flags & SWIPED != 0,
+        swiped_x: flags & SWIPED_X != 0,
         count_cross_y: 0,
         tap_gone: flags & TAP_GONE != 0,
         last_finger: false,
@@ -444,17 +460,64 @@ unsafe extern "system" fn holds(env: *mut JNIEnv, _: jobject, handle: jlong) -> 
     if held { JNI_TRUE } else { JNI_FALSE }
 }
 
-/// What [key]'s swipe up or down runs, as its touch has it: `c` and a command's name, `t` and a text, or `v` and one
-/// with variables; null for neither.
+fn code(shortcut: &KeyShortcut) -> Option<String> {
+    match shortcut {
+        KeyShortcut::Command(command) => Some(format!("c{}", command.key())),
+        KeyShortcut::Text { text, variables } => Some(format!("{}{text}", if *variables { 'v' } else { 't' })),
+        KeyShortcut::None => None,
+    }
+}
+
+// [actions]' `on`, the four ways under it
+const ACTIONS_PASSWORD: jint = 16;
+// between an action's fields, and between actions: neither in a slot's text
+const FIELD: char = '\u{1E}';
+const RECORD: char = '\u{1F}';
+
+/// A screen reader's actions on the key of [name] ([key_swipe_touch::actions]): each as its way ([Way::index]), what the
+/// key shows of it (显示为, else empty) and what it runs as [slot] writes it, the fields apart by U+1E, the actions by
+/// U+1F; [on] the ways that are, with [ACTIONS_PASSWORD] in a password field.
+///
+/// # Safety
+/// As [swipes]; [name] a live String or null.
+unsafe extern "system" fn actions(
+    env: *mut JNIEnv,
+    this: jobject,
+    handle: jlong,
+    name: jstring,
+    own_swipe: jboolean,
+    both_ways: jboolean,
+    on: jint,
+) -> jstring {
+    let Some(ids) = IDS.get() else { return std::ptr::null_mut() };
+    // SAFETY: as above
+    let (swipes, shortcut) =
+        unsafe { (swipes(handle), (!name.is_null()).then(|| String::from_utf16_lossy(&units(env, name)))) };
+    let flags = (on & 15) << WAYS_SHIFT | if on & ACTIONS_PASSWORD != 0 { PASSWORD } else { 0 };
+    let (target, def, shown_again) = (std::ptr::null_mut(), RefCell::default(), Cell::default());
+    let caller = Caller { env, this, ids, swipes, target, key: 0, held: 0, flags, told: true, def, shown_again };
+    let key = SwipeKey { shortcut, own_swipe: own_swipe != JNI_FALSE, both_ways: both_ways != JNI_FALSE };
+    let said = |(way, slot): (Way, SwipeSlot)| {
+        let label = slot.label().unwrap_or_default().to_string();
+        Some(format!("{}{FIELD}{label}{FIELD}{}", way.index(), code(&slot.shortcut())?))
+    };
+    // SAFETY: the calling thread's env
+    unsafe {
+        guarded(env, std::ptr::null_mut(), || {
+            let all: Vec<String> = key_swipe_touch::actions(&&caller, &key).into_iter().filter_map(said).collect();
+            let text: Vec<u16> = all.join(&RECORD.to_string()).encode_utf16().collect();
+            string(env, Some(&text))
+        })
+    }
+}
+
+/// What [key]'s swipe [way] ([Way::index]) runs, as its touch has it: `c` and a command's name, `t` and a text, or `v`
+/// and one with variables; null for neither.
 ///
 /// # Safety
 /// As [swipes].
-unsafe extern "system" fn slot(env: *mut JNIEnv, _: jobject, handle: jlong, key: jint, up: jboolean) -> jstring {
-    let shortcut = |t: &mut KeySwipeTouch| match t.slot(KeyRef(key as u32), up != JNI_FALSE)?.shortcut() {
-        KeyShortcut::Command(command) => Some(format!("c{}", command.key())),
-        KeyShortcut::Text { text, variables } => Some(format!("{}{text}", if variables { 'v' } else { 't' })),
-        KeyShortcut::None => None,
-    };
+unsafe extern "system" fn slot(env: *mut JNIEnv, _: jobject, handle: jlong, key: jint, way: jint) -> jstring {
+    let shortcut = |t: &mut KeySwipeTouch| code(&t.slot(KeyRef(key as u32), Way::of_index(way)?)?.shortcut());
     // SAFETY: as above
     unsafe {
         guarded(env, std::ptr::null_mut(), || {
@@ -465,8 +528,9 @@ unsafe extern "system" fn slot(env: *mut JNIEnv, _: jobject, handle: jlong, key:
     }
 }
 
-/// The ways a stroke drawn on the key of [name] gives way to, up then down from the lowest bit; [on] the ways that are.
-/// With [WAYS_DOWN_COMMAND] in [on], 1 where its swipe down is a command or text ([key_swipe::has_down_command]).
+/// The ways a stroke drawn on the key of [name] gives way to, up, down, left, right from the lowest bit; [on] the ways
+/// that are. With [WAYS_DOWN_COMMAND] in [on], 1 where its swipe down, left or right is a command or text
+/// ([key_swipe::has_stroke_command]).
 ///
 /// # Safety
 /// As [swipes]; [name] a live String.
@@ -475,7 +539,7 @@ unsafe extern "system" fn ways_of(env: *mut JNIEnv, this: jobject, handle: jlong
     // SAFETY: as above
     let (swipes, name) = unsafe { (swipes(handle), String::from_utf16_lossy(&units(env, name))) };
     let (target, flags, def, shown_again) =
-        (std::ptr::null_mut(), (on & 3) << WAYS_SHIFT, RefCell::default(), Cell::default());
+        (std::ptr::null_mut(), (on & 15) << WAYS_SHIFT, RefCell::default(), Cell::default());
     let caller = Caller { env, this, ids, swipes, target, key: 0, held: 0, flags, told: true, def, shown_again };
     let key = SwipeKey { shortcut: Some(name), own_swipe: false, both_ways: false };
     // SAFETY: the calling thread's env
@@ -483,19 +547,19 @@ unsafe extern "system" fn ways_of(env: *mut JNIEnv, this: jobject, handle: jlong
         guarded(env, 0, || {
             if on & WAYS_DOWN_COMMAND != 0 {
                 let id = KeyId::of(key.shortcut.as_deref().unwrap_or_default());
-                return key_swipe::has_down_command(&Port::slots(&&caller), id.name(), on & 2 != 0) as jint;
+                return key_swipe::has_stroke_command(&Port::slots(&&caller), id.name(), ways(on)) as jint;
             }
-            let own = own_ways(&&caller, Some(&key), on & WAYS_GUARDED != 0);
-            own.up as jint | (own.down as jint) << 1
+            bits(own_ways(&&caller, Some(&key), on & WAYS_GUARDED != 0))
         })
     }
 }
 
 /// `settings`: the tap's reach, the thresholds across and down and the axis lock of a key's gesture, set up for its
-/// swipes; whether it has any.
+/// swipes with [ways] on, then 1 where the key has a left and a right swipe ([KeySwipeTouch::sideways]); whether it has
+/// any. Called again where the ways change: a character key's threshold across follows 左滑 and 右滑.
 ///
 /// # Safety
-/// As [swipes]; [name] a live String or null, [settings] a float[] of 4.
+/// As [swipes]; [name] a live String or null, [settings] a float[] of 5.
 unsafe extern "system" fn attach(
     env: *mut JNIEnv,
     _: jobject,
@@ -503,26 +567,43 @@ unsafe extern "system" fn attach(
     name: jstring,
     own_swipe: jboolean,
     both_ways: jboolean,
+    on: jint,
     settings: jfloatArray,
 ) -> jboolean {
     // SAFETY: as above
     unsafe {
         let shortcut = (!name.is_null()).then(|| String::from_utf16_lossy(&units(env, name)));
         let key = SwipeKey { shortcut, own_swipe: own_swipe != JNI_FALSE, both_ways: both_ways != JNI_FALSE };
-        let mut f = [0f32; 4];
-        ((**env).GetFloatArrayRegion.unwrap())(env, settings, 0, 4, f.as_mut_ptr());
+        let mut f = [0f32; 5];
+        ((**env).GetFloatArrayRegion.unwrap())(env, settings, 0, 5, f.as_mut_ptr());
         let taken = guarded(env, false, || {
             let mut gesture = KeyGesture::new(0.0);
             let s = gesture.settings();
             (s.swipe_threshold_x, s.swipe_threshold_y, s.axis_lock) = (f[1], f[2], f[3] != 0.0);
-            let taken = swipes(handle).touch.with(|t| t.attach(s, &key)).unwrap_or(false);
-            f = [s.cancel_distance_keys, s.swipe_threshold_x, s.swipe_threshold_y, s.axis_lock as u8 as f32];
+            let taken = swipes(handle)
+                .touch
+                .with(|t| {
+                    let taken = t.attach(s, &key);
+                    if let Some(across) = t.across(&key, ways(on)) {
+                        s.swipe_threshold_x = across;
+                    }
+                    taken
+                })
+                .unwrap_or(false);
+            let sideways = KeySwipeTouch::sideways(&key);
+            f = [
+                s.cancel_distance_keys,
+                s.swipe_threshold_x,
+                s.swipe_threshold_y,
+                s.axis_lock as u8 as f32,
+                sideways as u8 as f32,
+            ];
             taken
         });
         if thrown(env) {
             return JNI_FALSE;
         }
-        ((**env).SetFloatArrayRegion.unwrap())(env, settings, 0, 4, f.as_ptr());
+        ((**env).SetFloatArrayRegion.unwrap())(env, settings, 0, 5, f.as_ptr());
         if taken { JNI_TRUE } else { JNI_FALSE }
     }
 }
@@ -534,12 +615,13 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         method(b"make\0", b"(FFFF)J\0", make as *mut c_void),
         method(b"release\0", b"(J)V\0", release::<Swipes> as *mut c_void),
         method(b"began\0", b"(JI)I\0", began as *mut c_void),
-        method(b"bubble\0", b"(JLjava/lang/Object;III)I\0", bubble as *mut c_void),
-        method(b"touched\0", b"(JLjava/lang/Object;IIIFFII)I\0", touched as *mut c_void),
-        method(b"slot\0", b"(JIZ)Ljava/lang/String;\0", slot as *mut c_void),
+        method(b"bubble\0", b"(JLjava/lang/Object;IIII)I\0", bubble as *mut c_void),
+        method(b"touched\0", b"(JLjava/lang/Object;IIIFFIIII)I\0", touched as *mut c_void),
+        method(b"slot\0", b"(JII)Ljava/lang/String;\0", slot as *mut c_void),
         method(b"holds\0", b"(J)Z\0", holds as *mut c_void),
         method(b"ownWays\0", b"(JLjava/lang/String;I)I\0", ways_of as *mut c_void),
-        method(b"attach\0", b"(JLjava/lang/String;ZZ[F)Z\0", attach as *mut c_void),
+        method(b"attach\0", b"(JLjava/lang/String;ZZI[F)Z\0", attach as *mut c_void),
+        method(b"actions\0", b"(JLjava/lang/String;ZZI)Ljava/lang/String;\0", actions as *mut c_void),
     ];
     // SAFETY: as above
     unsafe {

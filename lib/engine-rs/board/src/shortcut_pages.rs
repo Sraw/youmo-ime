@@ -15,7 +15,7 @@ use youmo_scene::layout::model::{Cell, Fragment, KeyAttrs, Layout, Text, text};
 
 use crate::key_lists::KeyLists;
 use crate::shortcut::{DOWN, UP};
-use crate::swipe_slots::SwipeSlots;
+use crate::swipe_slots::{SwipeSlots, Way};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Key {
@@ -197,9 +197,9 @@ pub fn shared_with<'a>(page: &Page, name: &str, pages: &'a [Page]) -> Option<&'a
     pages.iter().find(|p| p.form != page.form && p.form != FUNCTION && p.names().any(|n| n == name))
 }
 
-/// Keys its tab outlines: a slot set or a user long press; a function key counts once for its two ways.
+/// Keys its tab outlines: a slot set or a user long press; a key counts once however many of its ways are set.
 pub fn edited(page: &Page, slots: &SwipeSlots, lists: &KeyLists) -> usize {
-    let set = |key: &str| slots.is_set(key, true) || slots.is_set(key, false);
+    let set = |key: &str| Way::ALL.into_iter().any(|w| slots.is_set_way(key, w));
     if page.form != FUNCTION {
         return page.names().filter(|n| set(n) || lists.get(&KeyId::of(n)).is_some()).count();
     }

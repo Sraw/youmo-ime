@@ -1824,6 +1824,22 @@ class IosDriverTest(unittest.TestCase):
         d.clear()
         self.assertEqual(["key-backspace"] * 3, loop.taps())
 
+    def test_settings_relaunch_the_app_with_them_as_its_engine_options(self):
+        d, loop = self.driver()
+        d.settings(swipe_right=True, key_swipes="@1\tfirst-up\nfull/i.right\ttext:右")
+        op, args = loop.calls[-1]
+        self.assertEqual("launch", op)
+        options = args["args"][args["args"].index("-engineOptions") + 1]
+        self.assertEqual("swipe_right=true,key_swipes=@1\tfirst-up\\nfull/i.right\ttext:右", options)
+        with self.assertRaises(uat.Blocked):
+            d.settings(key_swipes="a,b")
+
+    def test_a_slide_drags_the_key_so_many_letter_widths(self):
+        d, loop = self.driver()
+        with mock.patch.object(uat.time, "sleep"):
+            d.slide(" ", -0.5, 1)
+        self.assertEqual(("drag", {"id": "key-space", "x": -0.5, "y": 1}), loop.calls[-1])
+
     def test_a_baseline_the_keyboard_has_not_got_blocks_naming_ios(self):
         d, loop = self.driver()
         with self.assertRaises(uat.Blocked) as e:
