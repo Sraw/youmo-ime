@@ -147,6 +147,8 @@ struct KeyboardPage {
   private sidePressed: KeyNode | undefined = undefined;
   private sidePxWidth: number = 0;
   private sidePxHeight: number = 0;
+  // in vp as laid out: a density's change alone, which no area change tells, makes their px anew
+  private sideVp: number[] = [0, 0];
   private gridPages: boolean[] = [false, false];
 
   private toggleGrid(): void {
@@ -176,6 +178,7 @@ struct KeyboardPage {
   private filterFingers: KeyFingers<KeyNode> | undefined = undefined;
   private filterPxWidth: number = 0;
   private filterPxHeight: number = 0;
+  private filterVp: number[] = [0, 0];
 
   private tonesShown(): boolean {
     const context = Typing.contextOf();
@@ -345,8 +348,8 @@ struct KeyboardPage {
           .height(`${filterBarHeight(CANDIDATES.row?.height ?? 0)}px`)
           .onReady(() => this.buildFilters())
           .onAreaChange((_old: Area, now: Area) => {
-            this.filterPxWidth = Math.round(this.getUIContext().vp2px(now.width as number));
-            this.filterPxHeight = Math.round(this.getUIContext().vp2px(now.height as number));
+            this.filterVp = [now.width as number, now.height as number];
+            this.filtersSized();
             this.buildFilters();
           })
           .onTouch((event: TouchEvent) => this.touched(event, this.filterFingers))
@@ -380,8 +383,8 @@ struct KeyboardPage {
         .height('100%')
         .onReady(() => this.buildSide())
         .onAreaChange((_old: Area, now: Area) => {
-          this.sidePxWidth = Math.round(this.getUIContext().vp2px(now.width as number));
-          this.sidePxHeight = Math.round(this.getUIContext().vp2px(now.height as number));
+          this.sideVp = [now.width as number, now.height as number];
+          this.sideSized();
           this.buildSide();
         })
         .onTouch((event: TouchEvent) => this.touched(event, this.sideFingers))
@@ -414,6 +417,7 @@ struct KeyboardPage {
   private readonly wideResolvings: KeyResolvings = new KeyResolvings();
   private widePressed: KeyNode | undefined = undefined;
   private widePx: number[] = [0, 0];
+  private wideVp: number[] = [0, 0];
   @Local wideColumns: ScrollSide[] = [];
 
   // what shows decides where the keys go (InputView.placement): the window, the letters last, a narrow keyboard
@@ -876,7 +880,8 @@ struct KeyboardPage {
 
   private sized(): void {
     const density = this.getUIContext().vp2px(1);
-    if (density !== this.acts.density && this.painter !== undefined) {
+    const anew = density !== this.acts.density && this.painter !== undefined;
+    if (anew) {
       this.paintersAt(density);
       this.fingersAt(density);
     }
@@ -885,6 +890,32 @@ struct KeyboardPage {
     this.acts.pxHeight = Math.round(this.getUIContext().vp2px(this.areaVp[1]));
     this.layOutBar();
     this.acts.rebuild();
+    // the other boards' new fingers have no keys until built, and their canvases' px are the old density's
+    if (anew) {
+      this.sideSized();
+      this.filtersSized();
+      this.widePx = this.pxOf(this.wideVp);
+      this.buildSide();
+      this.buildFilters();
+      this.buildWide();
+    }
+  }
+
+  private pxOf(vp: number[]): number[] {
+    const ui = this.getUIContext();
+    return [Math.round(ui.vp2px(vp[0])), Math.round(ui.vp2px(vp[1]))];
+  }
+
+  private sideSized(): void {
+    const px = this.pxOf(this.sideVp);
+    this.sidePxWidth = px[0];
+    this.sidePxHeight = px[1];
+  }
+
+  private filtersSized(): void {
+    const px = this.pxOf(this.filterVp);
+    this.filterPxWidth = px[0];
+    this.filterPxHeight = px[1];
   }
 
   @Monitor('style.floating', 'style.textScale', 'style.resize', 'style.splits')
@@ -1932,8 +1963,8 @@ struct KeyboardPage {
           .width('100%')
           .height('100%')
           .onAreaChange((_old: Area, now: Area) => {
-            const ui = this.getUIContext();
-            this.widePx = [Math.round(ui.vp2px(now.width as number)), Math.round(ui.vp2px(now.height as number))];
+            this.wideVp = [now.width as number, now.height as number];
+            this.widePx = this.pxOf(this.wideVp);
             this.buildWide();
           })
           .onTouch((event: TouchEvent) => this.touched(event, this.wideFingers))
