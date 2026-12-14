@@ -1076,15 +1076,20 @@ export class Typing {
 
   /** Folded, unfolded or turned: the engine's code held a while for the field, should its app start it again. */
   static resized(): void {
+    // no field: a stop already held the code for its field, which a fold's later event would take away
+    if (Typing.client === undefined) {
+      return;
+    }
     Typing.kept ??= new ResizeKept();
     // code written into the field stays there as text when an app remakes its screen (Android's): that one ends as before
-    Typing.kept.resized(Typing.client === undefined ? undefined : Typing.resizedField(Typing.attribute),
-      Typing.composing() && !Typing.editing.codeInField(), Clock.now());
+    Typing.kept.resized(Typing.resizedField(Typing.attribute), Typing.composing() && !Typing.editing.codeInField(), Clock.now());
   }
 
-  // IME Kit has no field id nor name: the app, the pattern, Return's kind and the placeholder tell fields apart
+  // IME Kit has no field id nor name: the app, its ability, the pattern, Return's kind, the capitalize mode and the
+  // placeholder tell fields apart
   private static resizedField(a: inputMethodEngine.EditorAttribute | undefined): string | undefined {
-    return a === undefined ? undefined : resizeField(a.bundleName ?? '', a.inputPattern, a.enterKeyType, a.placeholder ?? '');
+    return a === undefined ? undefined : resizeField(a.bundleName ?? '', a.inputPattern, a.enterKeyType, a.placeholder ?? '',
+      a.abilityName ?? '', a.capitalizeMode ?? -1);
   }
 
   // the field went away: as on a cursor move; one a fold finishes keeps its code for its return

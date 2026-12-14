@@ -2965,8 +2965,6 @@ export const keyboardStyleShown: (style: string, under: string, landscape: boole
 export const keyboardStyleToggled: (style: string, under: string, landscape: boolean, widthDp: number, to: string) => StoredStyle;
 /** Turned, or wide enough to be laid out as turned (an unfolded foldable upright): screen_shape::landscape. */
 export const screenLandscape: (widthDp: number, heightDp: number) => boolean;
-/** Phone, PhoneTurned or Large (screen_shape::screen_class with every cap). */
-export const screenClass: (widthDp: number, heightDp: number) => string;
 
 /**
  * A split keyboard's keys docked at a side, in vp from the left (Android's InputView and WideSidePlacing): the keys'
@@ -2996,15 +2994,16 @@ export const splitDockOffered: (portrait: StoredStyle, turned: StoredStyle, shor
 /** A fold, an unfold or a turn: the code kept through an app's stop and start of its same field (board's resized::Kept). */
 export class ResizeKept {
   constructor();
-  /** Resized in field (resizeField's; null: none) at now ms; composing: the engine holds code for it. */
-  resized(field: string | null, composing: boolean, now: number): void;
+  /** Resized in field (resizeField's; none: no field) at now ms; composing: the engine holds code for it. */
+  resized(field: string | null | undefined, composing: boolean, now: number): void;
   /** At inputStop: true where the code is kept. */
   finishing(now: number): boolean;
   /** At inputStart: keep (the same field), drop (another: what a stop left out is done now) or "". */
-  started(field: string | null, now: number): string;
+  started(field: string | null | undefined, now: number): string;
 }
-/** A field as resizeKept tells them apart: its app, pattern, Return's kind and placeholder. */
-export const resizeField: (app: string, pattern: number, enter: number, placeholder: string) => string;
+/** A field as resizeKept tells them apart: its app, pattern, Return's kind, placeholder, ability and capitalize mode. */
+export const resizeField: (app: string, pattern: number, enter: number, placeholder: string, ability: string,
+  capitalize: number) => string;
 /** side Left or Right; null where too narrow to leave room beside. */
 export const oneHandedPlace: (side: string, widthDp: number) => HandPlace | null;
 export const floatingSize: (keptWidthDp: number, screenWidthDp: number, dockedWidthDp: number, dockedKeysPx: number,
