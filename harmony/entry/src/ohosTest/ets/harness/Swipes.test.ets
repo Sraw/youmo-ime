@@ -15,7 +15,7 @@ function typed(h: KeyboardHarness, words: string): void {
 export default function swipesHarnessTest() {
   describe('SwipesHarness', () => {
     // @Uat("KB-146")
-    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb146; Rust times by its own clock here, rerun once it takes the harness's
+    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb146
     it('spaceSlideMovesTheCursorAndSelects', 0, async () => harnessCase('SwipesHarness/spaceSlideMovesTheCursorAndSelects',
       async () => {
         const field = new FakeField();
@@ -33,7 +33,7 @@ export default function swipesHarnessTest() {
         expect(left).assertEqual('好');
       }));
     // @Uat("KB-147")
-    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb147; Rust times by its own clock here, rerun once it takes the harness's
+    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb147
     it('backspaceTapSlideAndHold', 0, async () => harnessCase('SwipesHarness/backspaceTapSlideAndHold', async () => {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field);
@@ -58,7 +58,7 @@ export default function swipesHarnessTest() {
       expect(held).assertEqual('');
     }));
     // @Uat("KB-150")
-    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb150; Rust times by its own clock here, rerun once it takes the harness's
+    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb150
     it('backspaceUpClearsDownRestores', 0, async () => harnessCase('SwipesHarness/backspaceUpClearsDownRestores',
       async () => {
         const field = new FakeField();
@@ -93,7 +93,7 @@ export default function swipesHarnessTest() {
         expect(back).assertEqual('你好我们|zhong');
       }));
     // @Uat("KB-151")
-    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb151; Rust times by its own clock here, rerun once it takes the harness's
+    // @From 31d8e44ac:uat/scripts/02-keyboard.py kb151
     it('spaceSlideMovesInThePreedit', 0, async () => harnessCase('SwipesHarness/spaceSlideMovesInThePreedit', async () => {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field);

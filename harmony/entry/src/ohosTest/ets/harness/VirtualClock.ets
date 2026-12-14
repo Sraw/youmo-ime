@@ -1,5 +1,7 @@
-// The keyboard's clock in a test: time moves only when the test says, its timers run in the order they fall due.
-import { KeyClock } from '../../../main/ets/ime/Touches';
+// The keyboard's clock in a test: time moves only when the test says, its timers run in the order they fall due; Rust's
+// windows (the field's, swipe selection's) read it too while it is the keyboard's.
+import { keyClockAt } from 'libyoumo_ohos.so';
+import { Clock, KeyClock } from '../../../main/ets/ime/Touches';
 
 class Due {
   readonly id: number;
@@ -46,9 +48,18 @@ export class VirtualClock implements KeyClock {
       }
       this.stop(due.id);
       this.time = Math.max(this.time, due.at);
+      this.tellRust();
       due.f();
     }
     this.time = end;
+    this.tellRust();
+  }
+
+  /** Rust's windows on this clock's time, if it is the keyboard's. */
+  tellRust(): void {
+    if (Clock.current === this) {
+      keyClockAt(this.time);
+    }
   }
 
   pending(): number {
