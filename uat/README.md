@@ -233,6 +233,8 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 | `release,scripted:…` | 发版时用发布包脚本跑（`UAT_BUILD=release` 时脚本照跑，平时不跑；要雾凇拼音，一条三四分钟） | WD-14d、WD-14h、TBL-12c |
 | `manual:…` | 真机或手工 | HK-03a、HK-03b、HK-30、HK-33、MN-13、SET-11、ST-56、ST-57、ST-58、QU-24、ST-68、ST-69、ST-70、ST-73、ST-74、TB-53、VO-37、ST-75、ST-76、ST-77、ST-78、ST-79、ST-80、ST-81、TB-46a、PR-51、ST-83、ST-84、ST-86、ST-87、ST-88、ST-89、ST-91、ST-92、ST-93、ST-94、ST-102、ST-103、KB-84、ST-111、WD-49、PR-52a、ST-116、KB-88、VO-40、PY-121a、LC-33、ST-131、ST-141、ST-189、ST-190、PY-156、ST-224、ST-246、ST-247、ST-249、TB-90、ST-252、ST-262、ST-263、KB-142、TB-88、TB-89、ST-25、MN-42、TBL-81、PR-05、TB-92、PR-79、PR-81、PR-82、PR-83、PR-86、PR-89、SP-90、SP-91、SP-92、PY-183、TBL-88、PAN-44、ST-261、ST-265、ST-266、LC-40、HK-54、TB-324 |
 | `ios:…` | iOS 的 XCUITest 和单测（`ios/tools/sim-test.sh`，.md 的 **iOS** 行写是哪几个）：用 `IosDriver` 的步骤做不到的 iOS 自己的用例，`platforms="ios"` | PAN-60、PY-200、TB-110 |
+| `harmony:…` | 鸿蒙模拟器上手工或别的工具（写着缺什么：App 的设置页、主题页、备份页、真的网页框、屏幕朗读、截屏赶动画……），外壳还做不到 | KB-302、ST-318、PR-90 |
+| `harmonyunit:<类> 的 <用例>` | 鸿蒙的键盘外壳（`harmony/tools/harness.sh`，.md 的 **鸿蒙** 行写是哪个），`uat.py harmony-unit` 按 `// @Uat` 记录；键盘自己的逻辑、真引擎和文字包、虚拟时钟（Rust 的时间窗也走它），设置按 UAT 包的 `set` 写进去 | KB-146、KB-162、KB-169、EN-37 |
 | `jvm:<测试>` | JVM 上的测试（.md 有 **JVM** 行、脚本里没有这条的，`uat.py` 自动按 jvm 算，测试名从 `@Uat` 读；`:app:testDebugUnitTest`、`:app:testDebugUnitTestAt29` 的 Robolectric，`:lib:ime-eval:uatTest` 的引擎回放，`:lib:ime-core:test`，`:lib:keyboard-scene:jvmTest`），`uat.py jvm` 记录 | T9-01、PAN-09、ST-01、MN-20 |
 
 `skip:…`／`block:…` 只留给别的原因，记"跳过"／"阻塞"。

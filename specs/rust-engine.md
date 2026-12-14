@@ -300,8 +300,9 @@ What stays on each platform:
   the space's slide, ⌫'s swipes and the commands do through a document proxy; `ffi-ios/clears.rs` keeps 清除's text for
   恢复. Rust's own time windows on iOS (the field's `editing.rs` windows, `WordOffers`) read the clock the keyboard gives
   `clock_door::key_clock` (`KeyClock.now`, a test's virtual one in the harness), through board's `ForwardClock` so a
-  test's clock starting again never stops them; HarmonyOS's doors are to pass their `now` in instead, into the same
-  `EditingSession.clock`.
+  test's clock starting again never stops them. HarmonyOS's field (`ffi-ohos` `Editing`) reads its own
+  `clock_door::now_ms`, the same way through `ForwardClock`: the process's clock, or the time ArkTS gives through
+  `keyClockAt` (per thread; only the harness's `VirtualClock` gives one, N-API having no call back into ArkTS there).
 - `ffi-ohos` (`youmo-engine-ohos`, `libyoumo_ohos.so`): the same for HarmonyOS through N-API (`Opener`, `Engine`),
   conversions and the hilog `Sink` only, compiled for the ohos target alone; `packs` imports the text pack into the data
   group and tells the keyboard whether the one there works (`packState`).
