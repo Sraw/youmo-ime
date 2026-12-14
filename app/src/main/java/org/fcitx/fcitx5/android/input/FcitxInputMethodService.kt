@@ -1171,7 +1171,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     // the system's finish then start of a remade screen comes within some 300 ms of the resize (emulator, API 36)
     private val resizeKept = Resized.Kept(withinMs = 2000)
 
-    private fun resizedField(info: EditorInfo) = Triple(info.packageName, info.fieldId, info.inputType)
+    // a browser's fields share its view's id and often the type: the name and hint tell them apart
+    private fun resizedField(info: EditorInfo) =
+        ContextMemory.field(info.packageName, info.fieldId, info.inputType, info.fieldName, info.hintText)
 
     // null while the service is constructed, should the framework read its resources that early
     private val localeResources: ServiceLocaleResources? = ServiceLocaleResources(this)
@@ -1862,8 +1864,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
         // ActivityInfo.CONFIG_WINDOW_CONFIGURATION, hidden: every resize of the window carries it
         private const val CONFIG_WINDOW_CONFIGURATION = 0x20000000
+        // the density too: a foldable's two screens may differ in dpi, and the views made anew read the new one
         private const val RESIZE_CHANGES = ActivityInfo.CONFIG_SCREEN_SIZE or ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE or
-            ActivityInfo.CONFIG_SCREEN_LAYOUT or ActivityInfo.CONFIG_ORIENTATION or CONFIG_WINDOW_CONFIGURATION
+            ActivityInfo.CONFIG_SCREEN_LAYOUT or ActivityInfo.CONFIG_ORIENTATION or CONFIG_WINDOW_CONFIGURATION or
+            ActivityInfo.CONFIG_DENSITY
 
         const val DefaultHighlightColor = 0x008577  // material_deep_teal_500
         const val ContextChars = Action.Context.HOST_CHARS

@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import android.content.res.Configuration
 import android.graphics.Rect
+import android.view.View
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -13,16 +14,26 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.core.FormattedText
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
+import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
+import org.fcitx.fcitx5.android.engine.learn.control.MenuItem
+import org.fcitx.fcitx5.android.engine.learn.control.WordKind
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.candidates.expanded.ExpandedCandidateLayout
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.SplitDock
 import org.fcitx.fcitx5.android.input.keyboard.WideSide
 import org.fcitx.fcitx5.android.input.keyboard.WideSideKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupSceneView
+import org.fcitx.fcitx5.android.input.picker.PickerGridView
+import org.fcitx.fcitx5.android.input.picker.PickerLayout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -266,6 +277,118 @@ class FoldableUatTest {
             "the same field remade: code and candidates still up" to { assertTrue(shown.toString(), "ni h" in shown && "你好" in shown) },
             "the engine kept its code: no focus out" to { assertTrue(kept.toString(), kept.none { it == "focus(false)" || it == "focusOutIn()" }) },
             "another field next: the code goes as at any finish" to { assertTrue(left.toString(), left.any { it == "focus(false)" || it == "focusOutIn()" }) },
+        )
+    }
+
+    private fun committed(since: Int) = h.api.calls.drop(since).filter { it.startsWith("sendKey") || it.startsWith("select") }
+
+    private fun popupUp() = KeyboardHarness.all(h.inputView).any { it is PopupSceneView && h.shown(it) }
+
+    @Test
+    @Uat("LS-62")
+    fun aLongPressPopupUpThroughAFoldIsCancelled() {
+        harness = KeyboardHarness()
+        h.start()
+        val calls = h.api.calls.size
+        h.press(h.key("a"))
+        h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
+        val before = h.popupChoices().map { it.text }
+        resizedTo("w337dp-h841dp-port-420dpi")
+        val after = popupUp()
+        h.release()
+        h.after(500)
+        assertRows(
+            "the popup was up" to { assertTrue(before.toString(), before.isNotEmpty()) },
+            "folded: no popup" to { assertFalse(after) },
+            "nothing typed" to { assertTrue(committed(calls).toString(), committed(calls).isEmpty()) },
+            "the field empty" to { assertEquals("", h.field.text.toString()) },
+        )
+    }
+
+    @Test
+    @Uat("LS-62")
+    fun anEmojiTonePickerUpThroughAFoldIsCancelled() {
+        harness = KeyboardHarness()
+        h.start()
+        h.tap(h.described(h.service.getString(R.string.a11y_key_emoji)))
+        h.tap(KeyboardHarness.find<PickerLayout>(h.inputView)!!.tabsUi.root.getChildAt(2))
+        val grid = KeyboardHarness.find<PickerGridView>(h.inputView)!!
+        var thumb: View? = null
+        repeat(30) {
+            thumb = thumb ?: KeyboardHarness.cells(grid).firstOrNull { KeyboardHarness.cellText(it) == "👍" }
+            if (thumb == null) grid.scrollBy(0, grid.height / 3).also { h.relayout() }
+        }
+        val calls = h.api.calls.size
+        h.press(thumb ?: error("no 👍 in the grid"))
+        h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
+        val tones = h.popupChoices().map { it.text }
+        resizedTo("w337dp-h841dp-port-420dpi")
+        val after = popupUp()
+        h.release()
+        h.after(500)
+        assertRows(
+            "the tones were up" to { assertTrue(tones.toString(), tones.any { it.startsWith("👍") && it != "👍" }) },
+            "folded: no tones" to { assertFalse(after) },
+            "nothing typed" to { assertTrue(committed(calls).toString(), committed(calls).isEmpty()) },
+            "the field empty" to { assertEquals("", h.field.text.toString()) },
+        )
+    }
+
+    @Test
+    @Uat("LS-62")
+    fun theCandidateMenuUpThroughAFoldCloses() {
+        h.api.learned = { LearningResult.Menu("你好", WordKind.DICTIONARY, listOf(MenuItem.BLOCK, MenuItem.PIN), null, BlockScope.EVERYWHERE) }
+        h.start()
+        typed("ni h", "你好", "你会")
+        val calls = h.api.calls.size
+        val word = KeyboardHarness.all(h.inputView).filterIsInstance<TextView>().first { h.shown(it) && it.text.toString() == "你好" }
+        generateSequence(word as View) { it.parent as? View }.first { it.isLongClickable }.performLongClick()
+        h.idle()
+        val menu = h.inputView.candidateActionMenu
+        val wasUp = menu?.isShowing == true
+        resizedTo("w337dp-h841dp-port-420dpi")
+        val shown = shownTexts()
+        assertRows(
+            "the menu was up" to { assertTrue(wasUp) },
+            "folded: the menu closed" to { assertFalse(menu?.isShowing == true || h.inputView.candidateActionMenu?.isShowing == true) },
+            "the code kept" to { assertTrue(shown.toString(), "ni h" in shown && "你好" in shown) },
+            "nothing typed" to { assertTrue(committed(calls).toString(), committed(calls).isEmpty()) },
+            "the field empty" to { assertEquals("", h.field.text.toString()) },
+        )
+    }
+
+    @Test
+    @Uat("LS-62")
+    fun expandedCandidatesThroughAFoldClose() {
+        harness = KeyboardHarness()
+        h.start()
+        typed("ni h", *Array(80) { "字$it" })
+        val calls = h.api.calls.size
+        h.tap(h.described(h.service.getString(R.string.expand_candidates_list)))
+        val wasUp = KeyboardHarness.find<ExpandedCandidateLayout.Keyboard>(h.inputView)?.let(h::shown) == true
+        resizedTo("w337dp-h841dp-port-420dpi")
+        val shown = shownTexts()
+        assertRows(
+            "expanded" to { assertTrue(wasUp) },
+            "folded: back on the keyboard" to { assertFalse(KeyboardHarness.find<ExpandedCandidateLayout.Keyboard>(h.inputView)?.let(h::shown) == true) },
+            "the code kept" to { assertTrue(shown.toString(), "ni h" in shown && "字0" in shown) },
+            "nothing typed" to { assertTrue(committed(calls).toString(), committed(calls).isEmpty()) },
+            "the field empty" to { assertEquals("", h.field.text.toString()) },
+        )
+    }
+
+    @Test
+    @Uat("LS-61")
+    fun aFoldToAScreenOfAnotherDensityKeepsTheCode() {
+        h.start()
+        typed("ni h", "你好", "你会")
+        val calls = h.api.calls.size
+        resizedTo("w337dp-h841dp-port-480dpi")
+        val shown = shownTexts()
+        val since = h.api.calls.drop(calls)
+        assertRows(
+            "the code and the candidates" to { assertTrue(shown.toString(), "ni h" in shown && "你好" in shown) },
+            "nothing told to the engine" to { assertTrue(since.toString(), since.none { it.startsWith("focus") || it.startsWith("reset") }) },
         )
     }
 }

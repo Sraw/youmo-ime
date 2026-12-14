@@ -121,8 +121,8 @@ pub fn wide_place(large: bool, side: &str, dock: &str, narrow: bool, width_dp: i
 
 /// `Phone`, `PhoneTurned` or `Large`; HarmonyOS draws both the split and the side area.
 pub fn screen_class_name(width_dp: i32, height_dp: i32) -> &'static str {
-    use youmo_scene::rules::screen_shape::{Caps, ScreenClass, screen_class};
-    match screen_class(width_dp, height_dp, Caps::ALL) {
+    use youmo_scene::rules::screen_shape::{self as shape, Caps, ScreenClass};
+    match shape::screen_class(width_dp, height_dp, Caps::ALL) {
         ScreenClass::Phone => "Phone",
         ScreenClass::PhoneTurned => "PhoneTurned",
         ScreenClass::Large => "Large",
