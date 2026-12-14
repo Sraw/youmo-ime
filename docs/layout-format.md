@@ -37,8 +37,8 @@
 | `xmlns` | 是 | `https://youmo-ime/layout/1`。不认识的命名空间提示「这个布局是更新的格式」 |
 | `id` | 是 | 布局的身份：`[a-z0-9]+(-[a-z0-9]+)*`，最多 32 个字符。不能和 App 自带的键盘、片段同名（`qwerty`、`k18`、`number`、`grouped-bottom`……），也不能是按键名的前缀 `full`、`luan17`、`g14`、`g18`、`t9`、`zy9`、`zyfull`、`num`、`stroke`、`fn`。同 id 再导入是更新 |
 | `name` | 是 | 显示的名字，1–24 个字符。App 里显示「名字（自定义）」 |
-| `family` | 是 | 什么键盘：`letters`（26 个字母各一个键）、`grouped`（一个键几个字母，14/18/17 键这样的）、`nine`（九键）、`zhuyin`（注音全键盘，大千排列）、`zhuyin-nine`（注音九键）、`number`（数字键盘）、`symbols`（符号面板）。两种注音的只给拼音用（见下面「注音布局」） |
-| `based-on` | 是 | 从哪块 App 自带的键盘改来：`qwerty`、`k14`、`k18`、`nine`、`zhuyin`、`zhuyin-nine`、`number`、`symbols`。主题样式和默认快捷键跟它走。底稿是别族的键盘时（比如 `family="grouped"` 却基于 `qwerty`），缺键时提醒对照的、画不出时换回的是本族的键盘（分组 → 18 键）；分组键跟键形有关的默认（14/18 键的键角、18 键 L 的 `:`）也按本族的键盘（分组 → 18 键） |
+| `family` | 是 | 什么键盘：`letters`（26 个字母各一个键）、`grouped`（一个键几个字母，14/18/17 键这样的）、`nine`（九键）、`luan17`（乱序17）、`zhuyin`（注音全键盘，大千排列）、`zhuyin-nine`（注音九键）、`number`（数字键盘）、`symbols`（符号面板）。两种注音的只给拼音用（见下面「注音布局」），乱序17 的只给双拼方案是乱序17 时用（见下面「乱序17 布局」） |
+| `based-on` | 是 | 从哪块 App 自带的键盘改来：`qwerty`、`k14`、`k18`、`nine`、`luan17`、`zhuyin`、`zhuyin-nine`、`number`、`symbols`。主题样式和默认快捷键跟它走。底稿是别族的键盘时（比如 `family="grouped"` 却基于 `qwerty`），缺键时提醒对照的、画不出时换回的是本族的键盘（分组 → 18 键）；分组键跟键形有关的默认（14/18 键的键角、18 键 L 的 `:`）也按本族的键盘（分组 → 18 键） |
 | `columns` | 否 | 一行多少个单位宽（默认 10，最多 100）；键的 `width=` 按这个单位算。写 `100` 就是按百分比 |
 | `on-split` | 否 | 横屏分体时：`split`（行按 `split="halves"` 分成两半）、`side`（默认，整块放在一边）、`none`（不分） |
 | `preview` | 否 | `off`：按下时不弹气泡 |
@@ -48,7 +48,7 @@
 
 ## 元素
 
-- **`<meta>`**（可选，写就写在最前面）：`author`、`version`、`license`、`description`（各 1–64 个字符，说明最多 200）和 `min-app`（需要的最低 App 版本，如 `0.6.1`；比手机上的 App 新时拒绝导入）。键盘布局页保存时自动算 `min-app`：用了 `<meta>`、`based-on`、`pads`、行中间的跨行键，或同一个 id 写了几处、只靠所在行的 `when=` 区分的，是 0.6.1；`based-on` 是必需的，所以存下来的文件至少是 0.6.1。缺了 App 那块键盘有的键（见下面「缺键的警告」），或有键在某种情况下什么都不显示的，是 0.6.3（0.6.3 以前的 App 不收）；条件里用了 `table-lookup` 的也是 0.6.3（以前的 App 不认这个开关，整块读不了），照 App 的全键盘做的都会用到它；动作里用了 `shortcut:switch_input_method`、`shortcut:choose_input_method`、`shortcut:select_to_start` 或 `shortcut:select_to_end` 的也是 0.6.3（以前的 App 不认这几个命令，键点了没反应）；有滑动列（`<slot kind="scroll">`）的，和数字键盘上有键做 `panel-lock`（点或长按，比如长按返回）的，也是 0.6.3。展开候选右边一列（主题包的 `expanded-side.xml`）条件里用了 `backspace-top` 的是 0.7.0（以前的 App 不认这个开关，整块读不了；主题包的 `min-app` 跟着变成 0.7.0，以前的 App 不收这个包）；别的键盘布局写了它一直不成立，只给警告，`min-app` 也是 0.7.0（以前的 App 一样读不了）。`family` 是 `zhuyin`、`zhuyin-nine` 的是 0.7.3（以前的 App 不认这两种，不收）。展开候选底栏（主题包的 `expanded-bottom.xml`）是 0.7.3；它的开关 `filter-tones`、`filter-kinds`、`filter-singles` 和动作 `action:filter-singles`、`action:filter-kind`、`action:filter-clear` 写在别的键盘布局里不起作用，保存时给警告。
+- **`<meta>`**（可选，写就写在最前面）：`author`、`version`、`license`、`description`（各 1–64 个字符，说明最多 200）和 `min-app`（需要的最低 App 版本，如 `0.6.1`；比手机上的 App 新时拒绝导入）。键盘布局页保存时自动算 `min-app`：用了 `<meta>`、`based-on`、`pads`、行中间的跨行键，或同一个 id 写了几处、只靠所在行的 `when=` 区分的，是 0.6.1；`based-on` 是必需的，所以存下来的文件至少是 0.6.1。缺了 App 那块键盘有的键（见下面「缺键的警告」），或有键在某种情况下什么都不显示的，是 0.6.3（0.6.3 以前的 App 不收）；条件里用了 `table-lookup` 的也是 0.6.3（以前的 App 不认这个开关，整块读不了），照 App 的全键盘做的都会用到它；动作里用了 `shortcut:switch_input_method`、`shortcut:choose_input_method`、`shortcut:select_to_start` 或 `shortcut:select_to_end` 的也是 0.6.3（以前的 App 不认这几个命令，键点了没反应）；有滑动列（`<slot kind="scroll">`）的，和数字键盘上有键做 `panel-lock`（点或长按，比如长按返回）的，也是 0.6.3。展开候选右边一列（主题包的 `expanded-side.xml`）条件里用了 `backspace-top` 的是 0.7.0（以前的 App 不认这个开关，整块读不了；主题包的 `min-app` 跟着变成 0.7.0，以前的 App 不收这个包）；别的键盘布局写了它一直不成立，只给警告，`min-app` 也是 0.7.0（以前的 App 一样读不了）。`family` 是 `zhuyin`、`zhuyin-nine`、`luan17` 的是 0.7.3（以前的 App 不认这几种，不收）。展开候选底栏（主题包的 `expanded-bottom.xml`）是 0.7.3；它的开关 `filter-tones`、`filter-kinds`、`filter-singles` 和动作 `action:filter-singles`、`action:filter-kind`、`action:filter-clear` 写在别的键盘布局里不起作用，保存时给警告。
 - **`<defaults>`**（可选，`<meta>` 之后第一个）：整块键的默认属性，写法同 `<key>` 的外观和动作属性。行里也可以有自己的 `<defaults>`。
 - **`<row>`**：一行。`height`（行高，相对值，默认 1）、`indent`、`end-indent`（两头留空，单位同宽度）、`when=`（满足时才有这一行）、`split="halves"`（分体时分成两半：这一行要有 9 或 10 个键，`split="after"` 的键和空位不算，否则按比例缩小，检查会给警告；分成两半时每个键都按一个字母宽排，不看 `width=`，9 个键时中间那个两边各放一个）或 `split="scale"`（默认：分体时整行按比例缩小）。里面是 `<key>`、`<gap>`、`<slot>`。
 - **`<key>`**：一个键，属性见下。里面可以有 `<variant when="…">`（满足条件时换掉几个属性，键不挪位置）、`<popup>`（长按列表：`<popup from="list">` 里放 `<item text="…"/>`，可选 `send=`）、`<menu>`（长按菜单：里面放 `<item label="…" do="动作"/>`）。
@@ -58,6 +58,7 @@
 - **数字键盘的锁**：App 的数字键盘是长按返回锁（返回键写 `long-press="panel-lock"`；锁上后在同一个 App 里换框、收起再弹出都保持数字键盘，邮箱、网址、密码框除外，详见[键盘](keyboard.md#数字键盘)）。长按做 `panel-lock` 的键，锁着时自动画一把小锁：画在右上角，右上角已经有别的角标（比如上滑的快捷图标）时画在左上角，两个上角都有角标时锁画在左上角、那个角标不画，读屏说「已锁定」；`based-on="number"` 里 id 是 `back` 的返回键不写也带这个长按。也可以照旧写一个单独的锁键：`role="lock"`、`send="panel-lock"`，图标写 `{lock-icon}`（随锁换开、关）；没写 `role="lock"` 的点了照样锁，但图标和读屏不跟着变，所以要带上。没有锁的数字键盘照样能用，不算缺键。
 - **`<include src="grouped-bottom"/>`**：App 的 14/18 键底行。只能引用 App 自带的片段；App 以后改底行，这里跟着变。
 - **注音布局**（`family="zhuyin"`、`"zhuyin-nine"`，0.7.3 起）：从 App 的注音全键盘、注音九键改来，只给拼音用（拼音的 **键盘** 选它时按注音打）。注音键写 `send="action:zhuyin"`，打出键上写的那个注音符号（`label=` 就是这个符号，比如 `ㄅ`）；注音九键的组键打键上写的那一组，`label=` 要和 App 的 11 组之一一模一样（比如 `ㄅㄉㄚ`），分组不能改，只能挪位置、改大小、加别的键；声调写 `send="action:tone-1"` 到 `tone-5`（ˉ ˊ ˇ ˋ ˙）；注音九键第 4 行那个打字时是「分词」的键写 `send="action:zhuyin-slot"`。别的键（⌫、回车、地球键、符号键、写死的文字……）和别的布局一样写。
+- **乱序17 布局**（`family="luan17"`、`based-on="luan17"`，0.7.3 起）：从 App 的乱序17 改来，只在双拼方案是乱序17 时给双拼用（别的方案下双拼画全键盘，选择留着）。17 个键各发一个字母（`send="h"`，`id` 就写这个字母，键名 `shortcut="luan17/h"` 和 App 的乱序17 同名，长按、滑动、角标在 **按键字符和快捷键** 的乱序17 页一起改），引擎照全键盘双拼读这些字母，所以哪个键是哪些声母、韵母不能改，只能挪位置、改大小、加别的键。App 自带的乱序17 文件自己写的是 `family="letters"`（主题包替换它时也是 `letters`）；`letters` 一族、`based-on="luan17"` 的导入布局照旧是字母键盘（拼音、英文、码表用）。
 
 ## `<key>` 的属性
 
@@ -151,6 +152,7 @@
 | 数字键（`nine` 的 0–9，按 id 比） | 这块键盘上打不出 |
 | 数字键盘的 0–9（按键打出的字比，id 随便） | 数字输入框里键盘直接是这块，打不出 |
 | 字母（`letters` 的 a–z 按 id 比；`grouped` 是没在任何键上的字母，ü 用 v） | 那几个字母打不出（密码框里也用这块键盘）；分组键盘照样用自己的分组 |
+| 乱序17 的字母（`luan17`：h s z b x m l d y w j n c q g f t 按 id 比） | 那几个键上的音打不出 |
 | 注音（`zhuyin`、`zhuyin-nine`：按键打出的注音符号和声调比，长按列表里的也算，id 随便；注音九键的一组算一项。注音全键盘不查数字键，它的数字行是注音和声调） | 那几个注音、声调打不出 |
 | 位置 `nine-side`、`symbol-categories`、`symbol-grid` | 九键左列不显示；符号面板没有分类，或者没有符号可选 |
 

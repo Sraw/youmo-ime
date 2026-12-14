@@ -424,7 +424,9 @@ class LayoutListFragment : Fragment() {
         val usable = RustImKeyboards.usableBy(layout, scheme)
         val slots = if (ask) usable - on.toSet() else usable
         if (slots.isEmpty()) {
-            if (usable.isEmpty() && !ask) ctx.toast(ctx.getString(R.string.layout_use_none, layout.name))
+            // 乱序17's waits for the scheme: said so, at an import too
+            if (usable.isEmpty() && layout.family == "luan17") ctx.toast(ctx.getString(R.string.layout_use_luan17, layout.name))
+            else if (usable.isEmpty() && !ask) ctx.toast(ctx.getString(R.string.layout_use_none, layout.name))
             return
         }
         val names = slots.map { imName(ctx, it) }
@@ -675,8 +677,8 @@ class LayoutListFragment : Fragment() {
         // not application/xml: the system file saver would add .xml to the name
         const val MIME = "application/octet-stream"
 
-        val LETTERS = listOf("qwerty", "k18", "k14", "nine", "zhuyin", "zhuyin-nine")
-        val LETTER_FAMILIES = setOf("letters", "grouped", "nine", "zhuyin", "zhuyin-nine")
+        val LETTERS = listOf("qwerty", "k18", "k14", "nine", "luan17", "zhuyin", "zhuyin-nine")
+        val LETTER_FAMILIES = setOf("letters", "grouped", "nine", "luan17", "zhuyin", "zhuyin-nine")
 
         // as a theme's card
         const val CARD_WIDTH_DP = 128

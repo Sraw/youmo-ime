@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  UAT 乱序17（ST-360）：从 App 的乱序17（based-on="luan17"）改来，只把第一行头两个键对调：最左是 Sh（发 s），第二个是 HP（发 h）。
+-->
+<keyboard xmlns="https://youmo-ime/layout/1" id="uat-luan17" name="UAT 乱序17" family="luan17" based-on="luan17" columns="100">
+  <meta author="UAT" version="1.0" license="CC0" description="验收测试用" min-app="0.7.3"/>
+  <defaults kind="letter" text-size="20" width="fill"/>
+  <row>
+    <key id="s" label="Sh" send="s" a11y="s" shortcut="luan17/s"/>
+    <key id="h" label="HP" send="h" a11y="h" shortcut="luan17/h"/>
+    <key id="z" label="Zh" send="z" a11y="z" shortcut="luan17/z"/>
+    <key id="b" label="B" send="b" a11y="b" shortcut="luan17/b"/>
+    <key id="x" label="X" send="x" a11y="x" shortcut="luan17/x"/>
+    <key id="m" label="MS" send="m" a11y="m" shortcut="luan17/m"/>
+  </row>
+  <row>
+    <key id="l" label="L" send="l" a11y="l" shortcut="luan17/l"/>
+    <key id="d" label="D" send="d" a11y="d" shortcut="luan17/d">
+      <popup from="list">
+        <item text="+"/>
+        <item text="D"/>
+        <item text="ð"/>
+        <item text="U"/>
+      </popup>
+    </key>
+    <key id="y" label="Y" send="y" a11y="y" shortcut="luan17/y"/>
+    <key id="w" label="WZ" send="w" a11y="w" shortcut="luan17/w"/>
+    <key id="j" label="JK" send="j" a11y="j" shortcut="luan17/j"/>
+    <key id="n" label="NR" send="n" a11y="n" shortcut="luan17/n"/>
+  </row>
+  <row>
+    <key id="c" label="Ch" send="c" a11y="c" shortcut="luan17/c"/>
+    <key id="q" label="Q" send="q" a11y="q" shortcut="luan17/q"/>
+    <key id="g" label="G" send="g" a11y="g" shortcut="luan17/g"/>
+    <key id="f" label="CF" send="f" a11y="f" shortcut="luan17/f"/>
+    <key id="t" label="T" send="t" a11y="t" shortcut="luan17/t"/>
+    <key id="backspace" role="backspace" kind="function" icon="backspace" a11y="a11y_key_backspace"
+         sound="delete" send="sym:BackSpace" repeat="true" swipe-axis="both" shortcut="backspace"/>
+  </row>
+  <include src="grouped-bottom"/>
+</keyboard>

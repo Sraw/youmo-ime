@@ -121,21 +121,28 @@ impl Sources {
     }
 }
 
-pub const FAMILIES: [&str; 7] = ["letters", "grouped", "nine", "zhuyin", "zhuyin-nine", "number", "symbols"];
+pub const FAMILIES: [&str; 8] = ["letters", "grouped", "nine", "luan17", "zhuyin", "zhuyin-nine", "number", "symbols"];
 
 /// The app's boards a user's layout may start from: the boards a .theme's layouts convert from (`key_data::LISTED`), and
-/// the two 注音 ones, which a .theme's own still stand in for.
-pub const BASES: [&str; 8] = ["qwerty", "k14", "k18", "nine", "zhuyin", "zhuyin-nine", "number", "symbols"];
+/// 乱序17's and the two 注音 ones, which a .theme's own still stand in for.
+pub const BASES: [&str; 9] = ["qwerty", "k14", "k18", "nine", "luan17", "zhuyin", "zhuyin-nine", "number", "symbols"];
 
-pub const FAMILY_BASE: [(&str, &str); 7] = [
+pub const FAMILY_BASE: [(&str, &str); 8] = [
     ("letters", "qwerty"),
     ("grouped", "k18"),
     ("nine", "nine"),
+    ("luan17", "luan17"),
     ("zhuyin", "zhuyin"),
     ("zhuyin-nine", "zhuyin-nine"),
     ("number", "number"),
     ("symbols", "symbols"),
 ];
+
+/// 乱序17's keys, each a letter the engine reads as the full keyboard's 双拼: 双拼's alone, under 乱序17.
+pub const LUAN17: &str = "luan17";
+
+/// The letters 乱序17's keys send, by key id.
+pub const LUAN17_LETTERS: &str = "hszbxmldywjncqgft";
 
 /// The families typed in 注音: pinyin's alone.
 pub const ZHUYIN_FAMILIES: [&str; 2] = ["zhuyin", "zhuyin-nine"];
@@ -148,7 +155,7 @@ pub const LAYOUT_TARGETS: [&str; 3] = ["Text", "Number", "Symbol"];
 pub const BASE_VERSION: &str = "0.6.0";
 
 /// Features newer than [BASE_VERSION] and the first app reading each: the maker writes the newest used as `min-app`.
-pub const FEATURES: [(&str, &str); 13] = [
+pub const FEATURES: [(&str, &str); 14] = [
     ("meta", "0.6.1"),
     ("based-on", "0.6.1"),
     ("pads", "0.6.1"),
@@ -164,6 +171,7 @@ pub const FEATURES: [(&str, &str); 13] = [
     ("backspace-top", "0.7.0"),
     // an older app refuses the family
     ("zhuyin", "0.7.3"),
+    ("luan17", "0.7.3"),
     // the bar's flags and actions: an older app reads neither the board nor them
     ("expanded-bottom", "0.7.3"),
 ];
@@ -525,6 +533,9 @@ pub fn features(layout: &Layout) -> Vec<&'static str> {
     // a user's (a .theme's own stand in for the app's, which any app reads)
     if ZHUYIN_FAMILIES.contains(&layout.family.as_str()) && layout.based_on.is_some() {
         out.push("zhuyin");
+    }
+    if layout.family == LUAN17 {
+        out.push(LUAN17);
     }
     if layout.family == EXPANDED_BOTTOM || uses_bar(layout) {
         out.push(EXPANDED_BOTTOM);
@@ -1166,6 +1177,7 @@ fn ims(layout: &Layout, sources: &Sources) -> Vec<String> {
             if app.contains(&mine) { list(&["pinyin", "shuangpin"]) } else { list(&["pinyin"]) }
         }
         f if ZHUYIN_FAMILIES.contains(&f) => list(&["pinyin"]),
+        LUAN17 => list(&["shuangpin"]),
         _ => Vec::new(),
     }
 }

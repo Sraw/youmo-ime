@@ -804,15 +804,17 @@ object InputMethodSettings {
             dialogTitle = title
             val im = item.customIm
             fun refresh() {
-                val offered = item.offered(options).filter { it.name != CUSTOM }
-                // 乱序17 offers none: its keyboard is its own
+                val customs = im?.let { customEntries(context, it, schemeOf(options)) }
+                // 乱序17 offers none of the app's but its own, listed only beside a user's made from it
+                val own17 = im == InputMethodCatalog.SHUANGPIN && RustImKeyboards.ownKeyboard(schemeOf(options))
+                val offered = if (own17 && customs?.usable == true) listOf(item.values.first()) else item.offered(options).filter { it.name != CUSTOM }
                 if (offered.isEmpty()) {
                     isVisible = false
                     return
                 }
                 val set = pref.getValue()
-                val customs = im?.let { customEntries(context, it, schemeOf(options)) }
-                entries = (offered.map { keyboardLabel(context, it) } + customs?.entries.orEmpty().map { it.second }).toTypedArray()
+                val labels = if (own17) listOf(context.getString(R.string.shuangpin_luan17)) else offered.map { keyboardLabel(context, it) }
+                entries = (labels + customs?.entries.orEmpty().map { it.second }).toTypedArray()
                 entryValues = (offered.map { it.name } + customs?.entries.orEmpty().map { it.first }).toTypedArray()
                 // one set but not offered now shows as the one the keyboard types
                 value = customs?.chosen?.takeIf { set.name == CUSTOM }
@@ -827,7 +829,8 @@ object InputMethodSettings {
                 val id = (value as String).removePrefix(CUSTOM_VALUE).takeIf { im != null && value.startsWith(CUSTOM_VALUE) }
                 if (id != null) {
                     AppPrefs.getInstance().keyboard.setImKeyboard(im!!, ImKeyboard.CUSTOM, id)
-                } else {
+                } else if (!(im == InputMethodCatalog.SHUANGPIN && RustImKeyboards.ownKeyboard(schemeOf(options)) && pref.getValue().name != CUSTOM)) {
+                    // 乱序17's own over one of the app's keyboards changes nothing: that one stays for the other schemes
                     pref.setValue(item.values.first { it.name == value })
                 }
                 changed()
@@ -869,7 +872,8 @@ object InputMethodSettings {
             }
         }
 
-    private class CustomEntries(val entries: List<Pair<String, String>>, val chosen: String?)
+    /** [usable]: some of [entries] may be typed on now. */
+    private class CustomEntries(val entries: List<Pair<String, String>>, val chosen: String?, val usable: Boolean)
 
     /** Those turned on for [im] (用在…), and the chosen one where not among them, said with what is drawn instead: 「17 键（读不出，暂用 18 键）」. */
     private fun customEntries(context: Context, im: String, scheme: ShuangpinScheme): CustomEntries {
@@ -877,12 +881,12 @@ object InputMethodSettings {
         val chosen = prefs.imKeyboards()
         val usable = RustImKeyboards.customs(im, scheme, prefs.offeredLayouts(chosen).listed(im, chosen, CustomKeyboards.all()))
         val entries = usable.map { CUSTOM_VALUE + it.id to KeyboardLabels.custom(context, it) }.toMutableList()
-        val id = chosen.layoutOf(im) ?: return CustomEntries(entries, null)
+        val id = chosen.layoutOf(im) ?: return CustomEntries(entries, null, usable.isNotEmpty())
         if (usable.none { it.id == id }) {
             val layout = chosen.customOf(im)
             val base = RustImKeyboards.effective(im, ImKeyboard.CUSTOM, scheme, layout)
             val name = layout ?: CustomChoice(id, id, "", null, drawn = false)
-            val instead = KeyboardLabels.builtInName(context, im, base)
+            val instead = if (im == InputMethodCatalog.SHUANGPIN && RustImKeyboards.ownKeyboard(scheme)) context.getString(R.string.shuangpin_luan17) else KeyboardLabels.builtInName(context, im, base)
             // not of this input method now (its file replaced by another of the same id): said so, not unreadable
             entries += CUSTOM_VALUE + id to if (layout?.drawn == true) {
                 context.getString(R.string.keyboard_custom_unusable, KeyboardLabels.shortName(layout.name), instead)
@@ -890,7 +894,7 @@ object InputMethodSettings {
                 KeyboardLabels.custom(context, name.copy(drawn = false), instead)
             }
         }
-        return CustomEntries(entries, CUSTOM_VALUE + id)
+        return CustomEntries(entries, CUSTOM_VALUE + id, usable.isNotEmpty())
     }
 
     private fun keyboardLabel(context: Context, choice: ManagedPreferenceEnum): String {

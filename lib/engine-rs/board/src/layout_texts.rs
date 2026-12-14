@@ -18,8 +18,8 @@ const FINDINGS: [(&str, &str, &str); 34] = [
     ("id-built-in", "", "id「%1」和 App 自带的键盘或片段重名，换一个"),
     ("id-prefix", "", "id「%1」是 App 按键名的前缀，换一个"),
     ("name-length", "", "名字（name）要 1–%2 个字符"),
-    ("family", "", "family「%1」不认：只能是 letters、grouped、nine、zhuyin、zhuyin-nine、number、symbols"),
-    ("based-on", "", "based-on「%1」不认：只能是 qwerty、k14、k18、nine、zhuyin、zhuyin-nine、number、symbols"),
+    ("family", "", "family「%1」不认：只能是 letters、grouped、nine、luan17、zhuyin、zhuyin-nine、number、symbols"),
+    ("based-on", "", "based-on「%1」不认：只能是 qwerty、k14、k18、nine、luan17、zhuyin、zhuyin-nine、number、symbols"),
     ("too-big", "", "文件 %1 字节，超过 %2 KB"),
     ("too-many-keys", "", "键太多：%1 个，最多 %2"),
     ("commit-long", "", "点按打出的文字太长：一个最多 %1 个字符"),
@@ -59,7 +59,7 @@ const MORE_FINDINGS: [(&str, &str, &str); 6] = [
 
 const NO_BASE: &str = "缺 based-on：从哪块内置键盘改来";
 
-const LACKS: [(&str, &str); 15] = [
+const LACKS: [(&str, &str); 16] = [
     ("backspace", "没有 ⌫：删不了字，打拼音时打错的字母去不掉（不在打字时可以用工具栏的文本编辑面板删）"),
     ("enter", "没有回车：换不了行，也按不了发送、搜索"),
     ("back", "没有返回键：回字母键盘要收起键盘再点输入框；数字输入框里一直是这块"),
@@ -71,6 +71,7 @@ const LACKS: [(&str, &str); 15] = [
     ("digits", "没有数字键 %1"),
     ("pad-digits", "数字输入框里键盘直接是这块，打不出 %1"),
     ("letters", "没有字母 %1（密码框里也用这块键盘）"),
+    ("luan17", "没有发 %1 的键：这些键上的音打不出来"),
     ("zhuyin", "没有注音 %1：打不出来"),
     ("nine-side", "没有九键左列的位置：左列不显示"),
     ("symbol-categories", "没有符号分类的位置：分类不显示"),

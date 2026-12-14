@@ -20,8 +20,9 @@ const MAX_DESCRIPTION: usize = 200;
 const LETTERS_MAX: usize = 5;
 const ON_OFF: [&str; 2] = ["on", "off"];
 const POPUP_FROM: [&str; 5] = ["preset", "list", "none", "nine", "group"];
-pub const FAMILIES: [&str; 13] = [
+pub const FAMILIES: [&str; 14] = [
     "letters",
+    "luan17",
     "zhuyin",
     "nine",
     "zhuyin-nine",

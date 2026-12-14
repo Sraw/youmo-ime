@@ -33,6 +33,8 @@ const OFFERED_HEADER = '@1';
 export const SLOTS: string[] = ['pinyin', 'shuangpin', 'english'];
 // 双拼's scheme with a keyboard of its own: a layout chosen for 双拼 waits for another
 const OWN_KEYBOARD = 'Luan17';
+// the family of a layout made from 乱序17
+const LUAN17 = 'luan17';
 // the panels by family
 export const PANELS: string[] = ['number', 'symbols'];
 
@@ -156,6 +158,11 @@ function waits(c: LayoutChoice, slot: string): boolean {
   return slot === 'shuangpin' && c.scheme === OWN_KEYBOARD;
 }
 
+// 乱序17's, chosen for 双拼 under another scheme, waits for 乱序17
+function waitsFor17(slot: string, l: UserLayout | undefined): boolean {
+  return slot === 'shuangpin' && l !== undefined && l.family === LUAN17 && l.problems.length === 0;
+}
+
 // as the engine's library judged it (ImKeyboards), for 双拼's scheme
 function useOf(c: LayoutChoice, slot: string, l: UserLayout | undefined): LayoutUse | undefined {
   const uses = (l?.uses ?? []).filter((u: LayoutUse) => u.slot === slot);
@@ -272,7 +279,7 @@ export class ChosenLayouts {
       return this.symbols;
     }
     const letters = slot === 'english' ? this.english : slot === 'shuangpin' ? this.shuangpin : slot === 'pinyin' ? this.pinyin : undefined;
-    const family = board === 'Text' ? 'letters' : board === 'ZhuyinFull' ? 'zhuyin' : board === 'ZhuyinNine' ? 'zhuyin-nine' :
+    const family = board === 'Text' ? 'letters' : board === 'Luan17' ? 'luan17' : board === 'ZhuyinFull' ? 'zhuyin' : board === 'ZhuyinNine' ? 'zhuyin-nine' :
       board.endsWith('Nine') ? 'nine' : /^(Pinyin|Shuangpin)1[48]$/.test(board) ? 'grouped' : '';
     return family !== '' && letters?.layout?.family === family ? letters : undefined;
   }
@@ -333,8 +340,8 @@ export class Offered {
 // the layouts [slot]'s keyboard choice lists: turned on for it, or its current one
 export function listedFor(c: LayoutChoice, slot: string, all: LayoutEntry[]): LayoutEntry[] {
   const on = Offered.of(c).ids(slot);
-  return waits(c, slot) ? [] :
-    all.filter((e: LayoutEntry) => e.id === layoutOf(c, slot) || (on.includes(e.id) && usable(c, slot, e.layout)));
+  // under 乱序17 only those made from it
+  return all.filter((e: LayoutEntry) => (e.id === layoutOf(c, slot) && !waits(c, slot)) || ((on.includes(e.id) || e.id === layoutOf(c, slot)) && usable(c, slot, e.layout)));
 }
 
 export function keyboardPuts(slot: string, keyboard: string, id: string): LayoutWrite[] {
@@ -348,7 +355,7 @@ export function keyboardPuts(slot: string, keyboard: string, id: string): Layout
 // the input methods on layout [id] that go back to a keyboard of the app's: all once it is deleted ([by] undefined), or
 // those that cannot type on [by] replacing it
 export function goingBack(c: LayoutChoice, id: string, by: UserLayout | undefined): string[] {
-  return SLOTS.filter((s: string) => layoutOf(c, s) === id && !usable(c, s, by) && (by === undefined || !waits(c, s)));
+  return SLOTS.filter((s: string) => layoutOf(c, s) === id && !usable(c, s, by) && (by === undefined || (!waits(c, s) && !waitsFor17(s, by))));
 }
 
 // 双拼's scheme chosen, [c] with it: a layout it cannot type on goes back to its base, stored so that it stays there after
@@ -361,6 +368,9 @@ export function afterScheme(c: LayoutChoice, all: LayoutEntry[]): LayoutWrite[] 
 
 /** Said after a layout one of [slots] chose that is not drawn: the app's keyboard is, in its place. */
 export function drawnSaid(c: LayoutChoice, slots: string[], e: LayoutEntry): string {
-  return slots.some((s: string) => layoutOf(c, s) === e.id && !usable(c, s, e.layout) && !waits(c, s)) ?
+  if (slots.some((s: string) => layoutOf(c, s) === e.id && !usable(c, s, e.layout) && !waits(c, s) && waitsFor17(s, e.layout))) {
+    return '（这里用不了，暂用内置的）';
+  }
+  return slots.some((s: string) => layoutOf(c, s) === e.id && !usable(c, s, e.layout) && !waits(c, s) && !waitsFor17(s, e.layout)) ?
     `（${e.waits ? '暂时读不出' : '这个版本读不了'}，暂用内置的）` : '';
 }

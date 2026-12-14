@@ -10,9 +10,9 @@
   const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
   const BASE_LABEL = {
-    qwerty: '26 键', k14: '14 键', k18: '18 键', nine: '九键', zhuyin: '注音全键盘', 'zhuyin-nine': '注音九键', number: '数字键盘', symbols: '符号面板',
+    qwerty: '26 键', k14: '14 键', k18: '18 键', nine: '九键', luan17: '乱序17', zhuyin: '注音全键盘', 'zhuyin-nine': '注音九键', number: '数字键盘', symbols: '符号面板',
   };
-  const FAMILY_LABEL = { letters: '字母', grouped: '字母分组', nine: '九键', zhuyin: '注音全键盘', 'zhuyin-nine': '注音九键', number: '数字', symbols: '符号' };
+  const FAMILY_LABEL = { letters: '字母', grouped: '字母分组', nine: '九键', luan17: '乱序17', zhuyin: '注音全键盘', 'zhuyin-nine': '注音九键', number: '数字', symbols: '符号' };
   const PAD_LABEL = { full: '123' };
   const ROLE_LABEL = { symbols: '符', back: '返回', numbers: '123' };
   const SLOT_LABEL = {
@@ -56,6 +56,7 @@
     return what === 'digits' ? '没有数字键 ' + items
       : what === 'letters' ? '没有字母 ' + items + '（密码框里也用这块键盘）'
         : what === 'zhuyin' ? '没有注音 ' + items + '：打不出来'
+        : what === 'luan17' ? '没有发 ' + items + ' 的键：这些键上的音打不出来'
         : LACKS[what] || '少了键：' + [what, items].filter(Boolean).join(' ');
   }
 
@@ -66,8 +67,8 @@
     'id-built-in': ([id]) => 'id' + q(id) + '和 App 自带的键盘或片段重名，换一个',
     'id-prefix': ([id]) => 'id' + q(id) + '是 App 按键名的前缀，换一个',
     'name-length': ([, max]) => '名字（name）要 1–' + max + ' 个字符',
-    family: ([v]) => 'family' + q(v) + '不认：只能是 letters、grouped、nine、zhuyin、zhuyin-nine、number、symbols',
-    'based-on': ([v]) => (v ? 'based-on' + q(v) + '不认：只能是 qwerty、k14、k18、nine、zhuyin、zhuyin-nine、number、symbols' : '缺 based-on：从哪块内置键盘改来'),
+    family: ([v]) => 'family' + q(v) + '不认：只能是 letters、grouped、nine、luan17、zhuyin、zhuyin-nine、number、symbols',
+    'based-on': ([v]) => (v ? 'based-on' + q(v) + '不认：只能是 qwerty、k14、k18、nine、luan17、zhuyin、zhuyin-nine、number、symbols' : '缺 based-on：从哪块内置键盘改来'),
     'too-big': ([bytes, max]) => '文件 ' + bytes + ' 字节，超过 ' + Math.round(max / 1024) + ' KB',
     'too-many-keys': ([n, max]) => '键太多：' + n + ' 个，最多 ' + max,
     'commit-long': ([max]) => '点按打出的文字太长：一个最多 ' + max + ' 个字符',
@@ -215,6 +216,8 @@
     xml = setKeyboard(xml, 'id', id);
     xml = setKeyboard(xml, 'name', name.trim());
     xml = setKeyboard(xml, 'based-on', base);
+    // the app's 乱序17 is a letters board; one made from it is of its own family, 双拼's under 乱序17
+    if (base === 'luan17') xml = setKeyboard(xml, 'family', 'luan17');
     return xml;
   }
 

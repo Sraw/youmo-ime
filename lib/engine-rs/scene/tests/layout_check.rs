@@ -16,7 +16,7 @@ fn test_data(name: &str) -> String {
     panic!("no {name}")
 }
 
-const BOARDS: [&str; 14] = [
+const BOARDS: [&str; 15] = [
     "emoji-search",
     "emoji",
     "emoticon",
@@ -24,6 +24,7 @@ const BOARDS: [&str; 14] = [
     "expanded-side",
     "k14",
     "k18",
+    "luan17",
     "nine",
     "number-row",
     "number",
@@ -244,6 +245,31 @@ fn its_id_name_family_and_base_are_its_own() {
         Some("zhuyin".into()),
         check::base_id(&reader::layout(&zhuyin_on_qwerty).or_null().unwrap(), &sources())
     );
+}
+
+// the app's 乱序17 is a letters board; a user's made from it is of its own family
+fn own_luan17() -> String {
+    own("luan17").replacen("family=\"letters\"", "family=\"luan17\"", 1)
+}
+
+#[test]
+fn a_luan17_board_is_typed_by_shuangpin_and_lacks_its_keys() {
+    let r = check(&own_luan17());
+    assert!(r.errors.is_empty(), "{:?}", r.errors);
+    assert_eq!(vec!["shuangpin"], r.ims);
+    assert!(args_of(&r.warnings, "lacks").is_empty(), "{:?}", r.warnings);
+    assert_eq!("0.7.3", r.min_app);
+    // its keys keep the app's names: no name problem
+    assert!(!keys(&r.warnings).contains(&"name-prefix".to_string()), "{:?}", r.warnings);
+    // HP and CF gone: told by the letters they send
+    let lacking = replace_key(&replace_key(&own_luan17(), "h", ""), "f", "");
+    assert_eq!(vec![vec!["luan17", "f h"]], args_of(&check(&lacking).warnings, "lacks"));
+    // a key moved and made wider: nothing lacked
+    let moved = own_luan17().replace("label=\"HP\"", "label=\"HP\" width=\"30\"");
+    assert!(args_of(&check(&moved).warnings, "lacks").is_empty());
+    // on another base, held to 乱序17's
+    let on_qwerty = own_luan17().replace("based-on=\"luan17\"", "based-on=\"qwerty\"");
+    assert_eq!(Some("luan17".into()), check::base_id(&reader::layout(&on_qwerty).or_null().unwrap(), &sources()));
 }
 
 #[test]
@@ -515,6 +541,7 @@ fn the_features_table_is_the_readers() {
         ("backspace-top", test_data("expanded-side.xml")),
         ("zhuyin", own("zhuyin")),
         ("zhuyin nine", own("zhuyin-nine")),
+        ("luan17", own_luan17()),
         ("expanded-bottom", test_data("expanded-bottom.xml")),
         ("expanded-bottom action", with_row("<key id=\"fc\" kind=\"function\" label=\"×\" send=\"action:filter-clear\"/>", &q)),
     ];

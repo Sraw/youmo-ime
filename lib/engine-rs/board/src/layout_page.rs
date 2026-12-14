@@ -33,6 +33,7 @@ pub const KEYS: [&str; 10] = [
     "symbols_panel_layout",
 ];
 const OFFERED: &str = "keyboard_layouts_offered";
+const LUAN17: &str = "luan17";
 
 pub type Settings = BTreeMap<String, String>;
 /// To be stored, in order.
@@ -307,7 +308,11 @@ impl<'a> Page<'a> {
             ImKeyboard::ZhuyinFull => "注音全键盘",
             ImKeyboard::Full | ImKeyboard::Custom => "全键盘",
         };
-        if (self.here.has)(slot, k) { name } else { "全键盘" }
+        match () {
+            () if slot == im::SHUANGPIN && im_keyboards::own_keyboard(&self.scheme) => "乱序17",
+            () if (self.here.has)(slot, k) => name,
+            () => "全键盘",
+        }
     }
 
     /// `panel`'s app board's, or the user's layout's.
@@ -522,6 +527,9 @@ impl<'a> Page<'a> {
         let (can, on) = (self.can(c), self.used_by(id, Some(c)));
         let slots: Vec<_> = can.iter().copied().filter(|s| !imported || !on.contains(s)).collect();
         match slots[..] {
+            [] if c.family == LUAN17 && can.is_empty() => {
+                Ask::Nothing(format!("双拼方案是乱序17 时才能用「{}」", c.name))
+            }
             [] if imported => Ask::Nothing(String::new()),
             [] => Ask::Nothing(format!("没有输入法能用「{}」", c.name)),
             [slot] if imported => Ask::One { slot, said: format!("现在就用在 {} 上吗？", slot_name(slot)) },
@@ -628,7 +636,9 @@ impl<'a> Page<'a> {
     pub fn keyboards(&self, im: &str) -> Option<(Vec<(String, String)>, String)> {
         let slot = slot(im);
         let own = im_keyboards::choices(im, &self.scheme);
-        if own.is_empty() && !im::is_table(im) {
+        // 乱序17's own keyboard, then the user's made from it
+        let own_17 = im == im::SHUANGPIN && im_keyboards::own_keyboard(&self.scheme);
+        if own.is_empty() && !im::is_table(im) && !own_17 {
             return None;
         }
         let mut out: Vec<(String, String)> = KEYBOARDS
@@ -640,6 +650,10 @@ impl<'a> Page<'a> {
         let typed = |c: &&CustomChoice| self.here.types(slot, c, &self.scheme);
         let listed: Vec<&CustomChoice> =
             self.offered.listed(im, &self.chosen, &all).into_iter().filter(typed).collect();
+        // 乱序17's own keyboard alone is no choice, a layout waiting for another scheme kept as it is
+        if own_17 && listed.is_empty() {
+            return None;
+        }
         out.extend(listed.iter().map(|c| (format!("{CUSTOM}{}", c.id), format!("{}（自定义）", short(&c.name)))));
         let effective = im_keyboards::effective(im, self.chosen.of(im), &self.scheme, self.chosen.custom_of(im));
         let Some(id) = self.chosen.layout_of(im) else {
@@ -669,6 +683,11 @@ impl<'a> Page<'a> {
             puts.push((OFFERED, offered.serialize()));
             put_keyboard(slot, ImKeyboard::Custom, id, &mut puts);
         } else if let Some((k, _)) = KEYBOARDS.iter().find(|(k, n)| *n == value && *k != ImKeyboard::Custom) {
+            // 乱序17's own over one of the app's keyboards changes nothing: that one stays for the other schemes
+            let own_17 = im == im::SHUANGPIN && im_keyboards::own_keyboard(&self.scheme);
+            if own_17 && self.chosen.of(im) != ImKeyboard::Custom {
+                return puts;
+            }
             // where none is stored yet, the one it replaces stays listed
             if self.set.get(OFFERED).is_none_or(String::is_empty) {
                 puts.push((OFFERED, self.offered.serialize()));

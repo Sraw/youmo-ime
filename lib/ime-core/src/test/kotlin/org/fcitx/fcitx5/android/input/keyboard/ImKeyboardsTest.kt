@@ -85,6 +85,26 @@ class ImKeyboardsTest {
     }
 
     @Test
+    @Uat("ST-360")
+    fun aLuan17LayoutIsShuangpinsUnderLuan17AloneAndWaitsUnderAnother() {
+        val luan17 = ShuangpinScheme.LUAN17
+        val xiaohe = ShuangpinScheme.XIAOHE
+        val mine = CustomChoice("my-17", "乱序17", "luan17", "luan17")
+        assertEquals(listOf(SHUANGPIN), ImKeyboards.usableBy(mine, luan17))
+        assertEquals(emptyList<String>(), ImKeyboards.usableBy(mine, xiaohe))
+        assertEquals(listOf(mine), ImKeyboards.customs(SHUANGPIN, luan17, listOf(mine, letters)))
+        assertTrue(ImKeyboards.offers(SHUANGPIN, luan17, listOf(mine)))
+        val chosen = chosen(SHUANGPIN, mine)
+        assertEquals(ImKeyboards.Shown(Layout.SHUANGPIN17, mine), ImKeyboards.shown(SHUANGPIN, chosen, luan17))
+        // under another scheme the full keyboard, the choice kept for 乱序17
+        assertEquals(ImKeyboards.Shown(Layout.TEXT), ImKeyboards.shown(SHUANGPIN, chosen, xiaohe))
+        assertNull(ImKeyboards.fallback(SHUANGPIN, CUSTOM, xiaohe, mine))
+        assertEquals(emptyMap<String, ImKeyboard>(), ImKeyboards.afterReplace(chosen, mine.id, mine, xiaohe))
+        // not drawn: the app's 乱序17
+        assertEquals(ImKeyboards.Shown(Layout.SHUANGPIN17), ImKeyboards.shown(SHUANGPIN, chosen(SHUANGPIN, mine.copy(drawn = false)), luan17))
+    }
+
+    @Test
     fun eachInputMethodShowsItsOwnChoice() {
         val chosen = Chosen(pinyin = NINE_KEYS, shuangpin = KEYS18, english = NINE_KEYS)
         assertEquals(Layout.PINYIN_NINE, ImKeyboards.layoutOf(PINYIN, chosen, ziranma))

@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 // one check for the app's import and the layout maker's page, run alike on the JVM and JS (the reports' snapshot below)
 class LayoutCheckTest {
     private val boards = listOf(
-        "emoji-search", "emoji", "emoticon", "expanded-bottom", "expanded-side", "k14", "k18", "nine", "number-row", "number",
+        "emoji-search", "emoji", "emoticon", "expanded-bottom", "expanded-side", "k14", "k18", "luan17", "nine", "number-row", "number",
         "qwerty", "symbols", "zhuyin-nine", "zhuyin",
     )
     private val sources = LayoutCheck.Sources(boards.associateWith { testData("$it.xml") }, mapOf("grouped-bottom" to testData("grouped-bottom.xml")))
@@ -312,6 +312,7 @@ class LayoutCheckTest {
             // a user's 注音 board; a .theme's own (no based-on) any app reads
             "zhuyin" to own("zhuyin"),
             "zhuyin nine" to own("zhuyin-nine"),
+            "luan17" to own("luan17").replaceFirst("family=\"letters\"", "family=\"luan17\""),
             "expanded-bottom" to testData("expanded-bottom.xml"),
             "expanded-bottom action" to withRow("<key id=\"fc\" kind=\"function\" label=\"×\" send=\"action:filter-clear\"/>"),
         )

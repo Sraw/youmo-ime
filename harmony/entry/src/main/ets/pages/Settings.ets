@@ -352,6 +352,10 @@ struct SettingsPage {
       .selected(Math.max(0, this.keyboardsOf(slot).findIndex((k: string[]) => k[0] === this.keyboardOf(slot)[0])))
       .value(this.keyboardOf(slot)[1])
       .onSelect((i: number) => {
+        // the one shown picked again changes nothing: under 乱序17 its own stands for one of the app's kept for the other schemes
+        if (this.keyboardsOf(slot)[i][0] === this.keyboardOf(slot)[0]) {
+          return;
+        }
         const picked = this.keyboardsOf(slot)[i][0].split(' ');
         keyboardPuts(slot, picked[0], picked[1] ?? '').forEach((w: LayoutWrite) => this.put(w[0], w[1]));
       })
