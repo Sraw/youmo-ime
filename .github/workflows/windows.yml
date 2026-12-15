@@ -1,0 +1,151 @@
+name: Windows
+
+# The Windows port's groundwork (dev/design/080-windows.md, S0): the Rust engine's tests on Windows x64 and ARM64,
+# the scalar kernel's speed there, and two probes the design waits on: what rename and delete do to a file that is
+# mapped or open (win/probe), and whether the hosted runner has a desktop session that takes SendInput and lets a
+# process change the foreground window (win/winprobe, the VM's test agent). The probes report; only the tests fail
+# the run.
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+    paths:
+      - "lib/engine-rs/**"
+      - "win/**"
+      - ".github/workflows/windows.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "lib/engine-rs/**"
+      - "win/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            arch: x86_64
+          - name: Windows ARM64
+            os: windows-11-arm
+            arch: aarch64
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      # rustup for the runner's own architecture where the image has none (an x64 rustup on ARM64 would build x64),
+      # then rust-toolchain.toml's Rust
+      - name: Set up Rust
+        run: |
+          if (-not (Get-Command rustup -ErrorAction SilentlyContinue)) {
+            $init = "$env:RUNNER_TEMP\rustup-init.exe"
+            Invoke-WebRequest "https://static.rust-lang.org/rustup/dist/${{ matrix.arch }}-pc-windows-msvc/rustup-init.exe" -OutFile $init
+            & $init -y --profile minimal --default-toolchain none
+            "$env:USERPROFILE\.cargo\bin" >> $env:GITHUB_PATH
+            $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+          }
+          $rust = (Select-String -Path lib/engine-rs/rust-toolchain.toml -Pattern '^channel *= *"([^"]*)"').Matches[0].Groups[1].Value
+          rustup toolchain install $rust --profile minimal
+          rustup default $rust
+          rustc -vV
+          "CARGO_INCREMENTAL=0" >> $env:GITHUB_ENV
+
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            lib/engine-rs
+            win
+
+      # The HarmonyOS and iOS bindings build only for their own platforms
+      - name: Run the Rust engine's tests
+        working-directory: lib/engine-rs
+        run: cargo test --locked --workspace --exclude youmo-engine-ohos --exclude youmo-voice-ohos --exclude youmo-engine-ios
+
+      # The products the sentence models run, scalar against this CPU's SIMD loops, µs per call; whole scores need the
+      # text pack's models, which this job does not download
+      - name: Time the kernels
+        working-directory: lib/engine-rs
+        run: |
+          cargo bench --locked -p youmo-engine-kernel | Tee-Object -Variable out
+          "### Kernels on ${{ matrix.name }}`n``````n$($out -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Build the probes
+        working-directory: win
+        run: cargo build --locked --release
+
+      - name: Probe file semantics
+        working-directory: win
+        run: |
+          target/release/youmo-fileprobe.exe "$env:RUNNER_TEMP" | Tee-Object -Variable out
+          "### File semantics on ${{ matrix.name }}`n``````n$($out -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
+
+      # Is there an interactive desktop: which session the job runs in, whether SendInput reaches Notepad and comes back
+      # through WM_GETTEXT, and whether a background process may bring a window to the front
+      - name: Probe the desktop session
+        continue-on-error: true
+        working-directory: win
+        run: |
+          $A = 'http://127.0.0.1:47800'
+          $utf8 = 'text/plain; charset=utf-8'
+          function Call($method, $path, $body) {
+            try { Invoke-RestMethod -Method $method -Uri "$A$path" -Body $body -ContentType $utf8 -TimeoutSec 30 }
+            catch { "ERR $($_.Exception.Message)" }
+          }
+          Start-Process target/release/youmo-winprobe.exe
+          $ping = 'ERR the agent did not answer in 30 s'
+          foreach ($i in 1..30) {
+            try { $ping = Invoke-RestMethod "$A/ping"; break } catch { Start-Sleep 1 }
+          }
+          $want = "hello youmo 你好"
+          $r = [ordered]@{}
+          $r.ping = $ping
+          $r.run = Call Post /run 'notepad.exe'
+          Start-Sleep 3
+          $r.activate_notepad = Call Post '/activate?title=Notepad'
+          $r.keys = Call Post /keys $want
+          Start-Sleep 1
+          $r.text = Call Get /text
+          $r.text_matches = [bool]("$($r.text)".Contains($want))
+          $r.run_second = Call Post /run 'cmd.exe'
+          Start-Sleep 2
+          $r.foreground_after_second = Call Get /ping
+          $r.activate_back = Call Post '/activate?title=Notepad'
+          $r.foreground_after_switch = Call Get /ping
+          try { Invoke-WebRequest "$A/screenshot" -OutFile "$env:RUNNER_TEMP/desktop.png" -TimeoutSec 30; $r.screenshot = 'ok' } catch { $r.screenshot = "ERR $($_.Exception.Message)" }
+          $lines = $r.GetEnumerator() | ForEach-Object { "$($_.Key): $($_.Value)" }
+          $lines
+          "### Desktop session on ${{ matrix.name }}`n``````n$($lines -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
+          if (Test-Path C:\youmo\winprobe.log) { Get-Content C:\youmo\winprobe.log }
+
+      - name: Upload the desktop screenshot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-desktop-${{ matrix.arch }}
+          path: ${{ runner.temp }}/desktop.png
+          if-no-files-found: ignore
+          retention-days: 14
