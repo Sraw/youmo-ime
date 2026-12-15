@@ -4,7 +4,8 @@ use std::cell::RefCell;
 use std::fmt;
 use youmo_engine::runtime::LoadError;
 
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Error)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Error))]
 pub enum EngineError {
     /// Called off the thread that made the engine.
     OffThread,
