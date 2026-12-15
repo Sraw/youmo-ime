@@ -1280,6 +1280,7 @@ dependencies = [
  "tempfile",
  "unicode-normalization",
  "youmo-engine",
+ "youmo-os-file",
  "youmo-scene",
  "youmo-settings",
  "youmo-zip",
@@ -1322,6 +1323,7 @@ dependencies = [
  "youmo-engine",
  "youmo-engine-kernel",
  "youmo-host",
+ "youmo-os-file",
  "youmo-pack",
  "youmo-replay",
  "youmo-scene",
@@ -1412,7 +1414,16 @@ dependencies = [
  "tempfile",
  "youmo-board",
  "youmo-host",
+ "youmo-os-file",
  "youmo-typist",
+]
+
+[[package]]
+name = "youmo-os-file"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "windows-sys",
 ]
 
 [[package]]
@@ -1466,6 +1477,7 @@ dependencies = [
  "youmo-engine",
  "youmo-engine-ffi",
  "youmo-host",
+ "youmo-os-file",
  "youmo-pack",
  "youmo-settings",
 ]

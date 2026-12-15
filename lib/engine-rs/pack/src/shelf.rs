@@ -190,7 +190,6 @@ impl Checker {
     /// An installed pack's own manifest, its signature checked again by this build's keys: what a pack written
     /// by an earlier build (one trusting another key) says, before the engine maps it.
     pub fn installed(&self, path: &Path) -> Result<Manifest, Refusal> {
-        use std::os::unix::fs::FileExt;
         let unreadable = |e: io::Error| Refusal::Unreadable(e.to_string());
         let source = crate::DataSource::open(path).map_err(unreadable)?;
         let entry = |name: &str, max: usize| -> Result<Vec<u8>, Refusal> {
@@ -199,7 +198,9 @@ impl Checker {
                 return Err(Refusal::NotAPack(format!("{name} too large")));
             }
             let mut out = vec![0u8; r.length as usize];
-            File::open(&r.file).and_then(|f| f.read_exact_at(&mut out, r.offset)).map_err(unreadable)?;
+            File::open(&r.file)
+                .and_then(|f| crate::source::read_exact_at(&f, &mut out, r.offset))
+                .map_err(unreadable)?;
             Ok(out)
         };
         let bytes = entry(manifest::NAME, manifest::MAX_BYTES)?;

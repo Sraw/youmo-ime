@@ -21,6 +21,7 @@ youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
 youmo-engine-kernel = { path = "../kernel" }
 youmo-host = { path = "../host" }
+youmo-os-file = { path = "../os-file" }
 youmo-pack = { path = "../pack" }
 youmo-scene = { path = "../scene" }
 youmo-settings = { path = "../settings" }

@@ -1,0 +1,134 @@
+//! What a file is to the system beyond std's portable part. [FileId] tells a file from another made under the same
+//! name since (a rename over it, a directory put in another's place); a descriptor is how a binding hands a file
+//! across as a number.
+
+use std::fs::File;
+use std::io;
+use std::path::Path;
+
+/// The file itself, not its name: Unix's (device, inode), Windows' (volume serial, 128-bit file ID).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct FileId {
+    volume: u64,
+    file: u128,
+}
+
+#[cfg(unix)]
+impl FileId {
+    pub fn of(file: &File) -> io::Result<FileId> {
+        Ok(Self::from(&file.metadata()?))
+    }
+
+    /// The file at [path], a link followed.
+    pub fn at(path: &Path) -> io::Result<FileId> {
+        Ok(Self::from(&std::fs::metadata(path)?))
+    }
+
+    fn from(m: &std::fs::Metadata) -> FileId {
+        use std::os::unix::fs::MetadataExt;
+        FileId { volume: m.dev(), file: m.ino().into() }
+    }
+}
+
+#[cfg(windows)]
+impl FileId {
+    pub fn of(file: &File) -> io::Result<FileId> {
+        use std::os::windows::io::AsRawHandle;
+        use windows_sys::Win32::Storage::FileSystem::{FILE_ID_INFO, FileIdInfo, GetFileInformationByHandleEx};
+        let mut info = std::mem::MaybeUninit::<FILE_ID_INFO>::zeroed();
+        // SAFETY: the handle is open as long as [file]; the buffer is a FILE_ID_INFO of the size given
+        let ok = unsafe {
+            GetFileInformationByHandleEx(
+                file.as_raw_handle(),
+                FileIdInfo,
+                info.as_mut_ptr().cast(),
+                size_of::<FILE_ID_INFO>() as u32,
+            )
+        };
+        if ok == 0 {
+            return Err(io::Error::last_os_error());
+        }
+        // SAFETY: the call succeeded, so it filled the buffer
+        let info = unsafe { info.assume_init() };
+        Ok(FileId { volume: info.VolumeSerialNumber, file: u128::from_le_bytes(info.FileId.Identifier) })
+    }
+
+    /// The file at [path], a link followed; a directory too, which only backup semantics opens.
+    pub fn at(path: &Path) -> io::Result<FileId> {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_BACKUP_SEMANTICS;
+        // no access asked: the ID needs none, and a file another process opened without sharing reading still opens
+        let file = File::options().access_mode(0).custom_flags(FILE_FLAG_BACKUP_SEMANTICS).open(path)?;
+        Self::of(&file)
+    }
+}
+
+/// [file] as the number a binding's listener hands over, which owns it from then: Unix's descriptor; Windows'
+/// handle, of which only the low 32 bits are significant (as between 32- and 64-bit processes), so it fits.
+#[cfg(unix)]
+pub fn into_descriptor(file: File) -> i32 {
+    use std::os::fd::IntoRawFd;
+    file.into_raw_fd()
+}
+
+#[cfg(windows)]
+pub fn into_descriptor(file: File) -> i32 {
+    use std::os::windows::io::IntoRawHandle;
+    file.into_raw_handle() as isize as i32
+}
+
+/// The file [into_descriptor] handed over.
+///
+/// # Safety
+/// [descriptor] is an open descriptor (handle) nothing else owns, closes or uses.
+#[cfg(unix)]
+pub unsafe fn from_descriptor(descriptor: i32) -> File {
+    use std::os::fd::{FromRawFd, OwnedFd};
+    // SAFETY: as the caller promised
+    File::from(unsafe { OwnedFd::from_raw_fd(descriptor) })
+}
+
+/// The file [into_descriptor] handed over, its handle sign-extended back.
+///
+/// # Safety
+/// [descriptor] is an open handle nothing else owns, closes or uses.
+#[cfg(windows)]
+pub unsafe fn from_descriptor(descriptor: i32) -> File {
+    use std::os::windows::io::{FromRawHandle, OwnedHandle, RawHandle};
+    // SAFETY: as the caller promised
+    File::from(unsafe { OwnedHandle::from_raw_handle(descriptor as isize as RawHandle) })
+}
+
+#[cfg(feature = "testing")]
+pub mod testing;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn a_file_renamed_over_another_is_another() {
+        let dir = tempfile::tempdir().unwrap();
+        let (a, b) = (dir.path().join("a"), dir.path().join("b"));
+        fs::write(&a, "1").unwrap();
+        fs::write(&b, "1").unwrap();
+        let first = FileId::at(&a).unwrap();
+        assert_eq!(FileId::of(&File::open(&a).unwrap()).unwrap(), first);
+        assert_eq!(FileId::at(dir.path()).unwrap(), FileId::at(dir.path()).unwrap(), "a directory has one too");
+        fs::rename(&b, &a).unwrap();
+        assert_ne!(FileId::at(&a).unwrap(), first);
+    }
+
+    #[test]
+    fn a_descriptor_hands_the_file_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("a");
+        fs::write(&p, "abc").unwrap();
+        let id = FileId::at(&p).unwrap();
+        // SAFETY: the descriptor was just handed over and nothing else holds it
+        let back = unsafe { from_descriptor(into_descriptor(File::open(&p).unwrap())) };
+        assert_eq!(FileId::of(&back).unwrap(), id);
+        assert_eq!(io::read_to_string(back).unwrap(), "abc");
+    }
+}

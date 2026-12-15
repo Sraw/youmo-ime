@@ -934,7 +934,7 @@ fn a_symlink_in_a_data_root_is_not_followed() {
     fs::create_dir_all(&away).unwrap();
     let pinyin = ph.dir.path().join("ext/data/pinyin");
     fs::remove_dir_all(&pinyin).unwrap();
-    std::os::unix::fs::symlink(&away, &pinyin).unwrap();
+    youmo_os_file::testing::link_dir(&away, &pinyin).unwrap();
     let zip = written(
         "android",
         &[],
@@ -942,19 +942,23 @@ fn a_symlink_in_a_data_root_is_not_followed() {
         &[("data/pinyin/customphrase", b"x")],
     );
     assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath);
-    std::os::unix::fs::symlink(&away, files(ph.dir.path()).join(RESTORE_DIR)).unwrap();
+    youmo_os_file::testing::link_dir(&away, &files(ph.dir.path()).join(RESTORE_DIR)).unwrap();
     // what a cleaning through it would take for a staging no one owns
     fs::create_dir_all(away.join("photos/2026")).unwrap();
     assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath, "the restores' own directory");
-    fs::remove_file(files(ph.dir.path()).join(RESTORE_DIR)).unwrap();
+    youmo_os_file::testing::unlink(&files(ph.dir.path()).join(RESTORE_DIR)).unwrap();
     let theme = ph.dir.path().join("ext/theme/v4/mine");
     fs::remove_dir_all(&theme).unwrap();
-    std::os::unix::fs::symlink(&away, &theme).unwrap();
+    youmo_os_file::testing::link_dir(&away, &theme).unwrap();
     let zip = written("android", &[], vec![it("theme", "themes/mine/")], &[("themes/mine/theme.xml", theme_xml())]);
     assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath);
     let prefs = ph.dir.path().join("shared_prefs/p.xml");
     fs::remove_file(&prefs).unwrap();
-    std::os::unix::fs::symlink(away.join("p.xml"), &prefs).unwrap();
+    if let Err(e) = youmo_os_file::testing::link_file(&away.join("p.xml"), &prefs) {
+        assert!(youmo_os_file::testing::no_privilege(&e), "{e}");
+        eprintln!("skipped the file link: Windows makes a symlink only with the privilege (Developer Mode)");
+        return;
+    }
     let zip = written("android", &[], vec![it("android", "android/")], &[("android/shared_prefs/p.xml", b"x")]);
     assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath);
 }
@@ -1137,7 +1141,7 @@ fn a_card_whose_undo_does_not_read_does_not_stop_a_restore() {
     let ph = phone();
     // a name under it does not stat: a link to itself
     let undo = ext(ph.dir.path()).join(crate::snapshot::UNDO_DIR);
-    std::os::unix::fs::symlink(&undo, &undo).unwrap();
+    youmo_os_file::testing::link_dir(&undo, &undo).unwrap();
     let zip = written("android", &[], vec![it("settings", "settings.json")], &[("settings.json", b"{}")]);
     inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
     discard(&ph.roots, &token());

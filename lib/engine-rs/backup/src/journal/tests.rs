@@ -1240,8 +1240,7 @@ fn a_card_not_read_is_no_snapshot_damaged() {
     assert!(matches!(undo(&ph.roots, &tok("u"), &launch(), &local("")), Err(Refusal::Unavailable { .. })));
     fs::rename(p.join("aside"), p.join("ext/.youmo-undo")).unwrap();
     // one whose files are not read
-    use std::os::unix::fs::PermissionsExt;
-    let mode = |m| fs::set_permissions(p.join("ext/.youmo-undo/a"), fs::Permissions::from_mode(m)).unwrap();
+    let mode = |m| youmo_os_file::testing::set_mode(&p.join("ext/.youmo-undo/a"), m);
     mode(0o000);
     recover(&ph.roots, &Role::Keyboard);
     mode(0o755);
@@ -1557,12 +1556,11 @@ fn the_settings_from_before_lost_do_not_hold_up_a_giving_up() {
 
 #[test]
 fn a_card_that_does_not_answer_is_not_out() {
-    use std::os::unix::fs::PermissionsExt;
     let ph = start();
     let before = own(&ph);
     ready(&ph, "a").unwrap();
     let dir = ph.dir.path().join("ext/.youmo-restore/a");
-    let mode = |m| fs::set_permissions(&dir, fs::Permissions::from_mode(m)).unwrap();
+    let mode = |m| youmo_os_file::testing::set_mode(&dir, m);
     hooked(stuck(io::ErrorKind::NotFound), || {
         platform(&ph.roots, commit(&ph.roots, &tok("a")).unwrap());
         three_starts(&ph.roots);
