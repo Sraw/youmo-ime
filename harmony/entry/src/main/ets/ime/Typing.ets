@@ -271,7 +271,7 @@ export class Typing {
   private static resources: resourceManager.ResourceManager | undefined = undefined;
   // the field's as last told
   private static attribute: inputMethodEngine.EditorAttribute | undefined = undefined;
-  // a fold's finish and start again of the same field keep its code (Android's Resized.Kept); made at the first resize
+  // a fold's finish and start again of the same field keep its code (board::resized::Kept, shared with Android); made at the first resize
   private static kept: ResizeKept | undefined = undefined;
   // the field's, safe until it says otherwise
   private static plainField: boolean = true;

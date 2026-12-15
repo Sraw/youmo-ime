@@ -89,6 +89,11 @@ mod tests {
         kept.resized(Some(search), true, 5000);
         assert!(kept.finishing(5300));
         assert_eq!("drop", start_name(kept.started(Some(&field(9, "搜索")), 5320)));
+        // only Return's kind differs
+        kept.resized(Some(field(0, "搜索")), true, 9000);
+        assert!(kept.finishing(9300));
+        let other_enter = field_key("com.example.browser", 0, 9, "搜索", "EntryAbility", 0);
+        assert_eq!("drop", start_name(kept.started(Some(&other_enter), 9320)));
         assert_ne!(field_key("", 0, 0, "", "", 0), field_key("a", 0, 0, "", "", 0));
     }
 
