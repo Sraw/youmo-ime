@@ -696,6 +696,10 @@ final class SceneView: UIView {
         func frame(_ slot: SlotNode?) -> CGRect? {
             slot.map { CGRect(x: $0.bounds.left / s, y: $0.bounds.top / s, width: $0.bounds.width / s, height: $0.bounds.height / s) }
         }
+        func face(_ slot: SlotNode) -> CGRect {
+            let b = slot.face(keys: scene.keys)
+            return CGRect(x: b.left / s, y: b.top / s, width: b.width / s, height: b.height / s)
+        }
         // a panel's board (emoji, the whole list) has the symbol grid's slot for its own view
         let panel = frame(scene.slots.first { $0.kind == "symbol-grid" })
             .flatMap { panels?.view(board, $0, colors: slotColors, landscape: landscape) }
@@ -732,7 +736,8 @@ final class SceneView: UIView {
             guard let at = frame(slot), !items.isEmpty else { continue }
             // on the letters a mark goes through the engine, as the nine keys' column's
             let raw = ["Number", "Symbol"].contains(board)
-            let column = SlotList(frame: at, lanes: 1, rowHeight: at.height / CGFloat(max(1, slot.show)))
+            let inside = face(slot)
+            let column = SlotList(frame: inside, lanes: 1, rowHeight: inside.height / CGFloat(max(1, slot.show)), slot: at)
             column.resting = Int(max(1, slot.show))
             column.pressed = color("keyPressHighlight")
             column.show(items.map { SlotList.Item(text: raw ? $0 : punctuation[$0] ?? $0, id: "scroll-\($0)", size: Self.scrollSize, color: color("altKeyText")) })
@@ -742,7 +747,8 @@ final class SceneView: UIView {
             slotViews.append(column)
         }
         if let slot = scene.slots.first(where: { $0.kind == "nine-side" }), let at = frame(slot) {
-            let column = SlotList(frame: at, lanes: 1, rowHeight: at.height / CGFloat(Self.nineShow))
+            let inside = face(slot)
+            let column = SlotList(frame: inside, lanes: 1, rowHeight: inside.height / CGFloat(Self.nineShow), slot: at)
             column.resting = Int(Self.nineShow)
             column.pressed = color("keyPressHighlight")
             column.picked = { [weak self] j in self?.nineSidePicked(j) }

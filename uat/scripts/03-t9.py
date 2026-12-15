@@ -670,6 +670,7 @@ def t9_96(d):
     check(not any(t.startswith("不在任何键上") for t in reset) and "全部恢复默认" not in reset, f"恢复后：{reset}")
     return "7 改成 prs 后说 Q 不在任何键上，全部恢复默认后没了"
 
+case("T9-116", platforms="ios", needs="iosunit:harness 的 NineColumnHarnessTests.testNineColumnInItsFace，SceneBytesTests.testASlotsFaceIsItsFillsNotItsShadowNorItsText")(lambda d: None)
 case("T9-95", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testNineKeyLetters")(lambda d: None)
 
 case("T9-97", platforms="ios", needs="manual:iOS 按键字母填大写和重复后九键打字；归一由 typist 的 the_nine_keys_spell_by_the_users_letters 断言")(lambda d: None)

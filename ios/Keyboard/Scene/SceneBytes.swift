@@ -135,6 +135,45 @@ struct SlotNode {
     // a scroll slot's list and how many of its items are in view at once
     var list: String?
     var show: Int
+
+    /// Where a list over it shows its items, not in the keys' gap around it, as Android's ScrollColumn padded by the
+    /// gap: its fills (the look's face and depth), else its border line, else the slot inset by the gap [keys] are
+    /// inset by (a borderless theme fills nothing). HarmonyOS's SlotNode.face.
+    func face(keys: [KeyNode] = []) -> Box {
+        let o = bounds
+        if let drawn = spanned(o, filled: true) ?? spanned(o, filled: false) { return drawn }
+        var h = Double.infinity, v = Double.infinity
+        for k in keys {
+            let f = k.shape.bounds
+            if f.width > 0, f.height > 0, f.left >= k.bounds.left, f.top >= k.bounds.top {
+                h = min(h, f.left - k.bounds.left)
+                v = min(v, f.top - k.bounds.top)
+            }
+        }
+        h = h.isFinite ? h : 0
+        v = v.isFinite ? v : 0
+        let g = Box(left: o.left + h, top: o.top + v, right: o.right - h, bottom: o.bottom - v)
+        return g.width > 0 && g.height > 0 ? g : o
+    }
+
+    // the union of its fills' shapes (or its strokes'), within [o]; nil where there is none
+    private func spanned(_ o: Box, filled: Bool) -> Box? {
+        var u = Box(left: .infinity, top: .infinity, right: -.infinity, bottom: -.infinity)
+        for op in ops {
+            let shape: Shape
+            switch op {
+            case let .fill(s, _, _) where filled, let .gradient(s, _, _) where filled,
+                 let .nineSlice(s, _, _, _, _) where filled, let .picture(s, _, _, _) where filled,
+                 let .stroke(s, _, _) where !filled:
+                shape = s
+            default: continue
+            }
+            let b = shape.bounds
+            u = Box(left: min(u.left, b.left), top: min(u.top, b.top), right: max(u.right, b.right), bottom: max(u.bottom, b.bottom))
+        }
+        let f = Box(left: max(u.left, o.left), top: max(u.top, o.top), right: min(u.right, o.right), bottom: min(u.bottom, o.bottom))
+        return f.width > 0 && f.height > 0 ? f : nil
+    }
 }
 
 struct Scene {

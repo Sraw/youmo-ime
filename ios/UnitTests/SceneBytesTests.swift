@@ -103,4 +103,46 @@ final class SceneBytesTests: XCTestCase {
         XCTAssertEqual(asked, 2)
         XCTAssertEqual(told, ["q"])
     }
+    private func rect(_ l: Double, _ t: Double, _ r: Double, _ b: Double) -> Shape {
+        .rect(Box(left: l, top: t, right: r, bottom: b), [])
+    }
+
+    private func at(_ b: Box) -> String { "\(Int(b.left)),\(Int(b.top)),\(Int(b.right)),\(Int(b.bottom))" }
+
+    private func slot(_ ops: [Op]) -> SlotNode {
+        SlotNode(kind: "nine-side", id: nil, bounds: Box(left: 0, top: 100, right: 60, bottom: 400), ops: ops, list: nil, show: 4)
+    }
+
+    private let label = Op.text(TextOp(text: "，", x: 30, baseline: 200, font: "", weight: 400, size: 20, color: 1, scaleX: 1,
+                                        rotation: 0, letterSpacing: 0, stroke: nil, shadow: nil))
+
+    // a list over a slot shows its items in the face the slot draws, not in the keys' gap around it
+    func testASlotsFaceIsItsFillsNotItsShadowNorItsText() {
+        // the shadow wider, the depth's fill under the face's, a label
+        let shadow = Op.shadow(rect(-4, 96, 64, 410), blur: 4, 0)
+        let ops = [shadow, Op.fill(rect(5, 110, 55, 395), 1, less: rect(5, 110, 55, 390)), Op.fill(rect(5, 110, 55, 390), 2, less: nil), label]
+        XCTAssertEqual(at(slot(ops).face()), "5,110,55,395")
+        XCTAssertEqual(at(slot([shadow]).face()), "0,100,60,400")
+    }
+
+    func testASlotsFaceIsAnyKindOfFillCutToTheSlot() {
+        XCTAssertEqual(at(slot([.gradient(rect(5, 110, 55, 395), angle: 0, stops: [(1, 0), (2, 1)])]).face()), "5,110,55,395")
+        XCTAssertEqual(at(slot([.nineSlice(rect(4, 108, 56, 396), file: "key.9.png", insets: [1, 1, 1, 1], pxPerDp: 3, fallback: nil)]).face()),
+                       "4,108,56,396")
+        // a picture past the slot's edge: the slot's edge
+        XCTAssertEqual(at(slot([.picture(rect(-10, 90, 50, 390), blurDp: nil, brightness: nil, over: nil)]).face()), "0,100,50,390")
+    }
+
+    // a borderless theme fills nothing: its border line, else the keys' gap
+    func testASlotWithNoFillHasItsBorderOrTheKeysGapForItsFace() {
+        XCTAssertEqual(at(slot([.stroke(rect(6, 111, 54, 394), width: 2, 1), label]).face()), "6,111,54,394")
+        func key(_ l: Double, _ t: Double, _ r: Double, _ b: Double, _ face: Shape) -> KeyNode {
+            KeyNode(id: "k", kind: "key", role: nil, shape: face, bounds: Box(left: l, top: t, right: r, bottom: b), hit: face,
+                    states: [], faces: [:], a11y: "", actions: [:], label: nil)
+        }
+        // a letter inset 4 by 5 (its depth below), the space bar further in
+        let keys = [key(60, 100, 160, 200, rect(64, 105, 156, 193)), key(60, 200, 260, 300, rect(90, 220, 230, 280))]
+        XCTAssertEqual(at(slot([label]).face(keys: keys)), "4,105,56,395")
+        XCTAssertEqual(at(slot([label]).face()), "0,100,60,400")
+    }
 }
