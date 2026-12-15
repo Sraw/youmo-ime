@@ -39,7 +39,7 @@ pub use limits::{
     ROOM_MARGIN, SMALL_BYTES, TOTAL_BYTES, entry_cap, fits,
 };
 pub use manifest::{AppInfo, FORMAT, Item, Line, MANIFEST, Manifest, digest, sha256};
-pub use paths::{Names, check_name, to_id, to_nfc, valid_id, valid_name};
+pub use paths::{Names, check_name, fits_here, to_id, to_nfc, valid_id, valid_name, windows_keeps};
 pub use slot::{KEPT_DIR, Place, UNDO, begin, discard, drop_kept, heartbeat, kept_aside};
 pub use snapshot::{LearningUndo, UNDO_DIR, UNDO_MILLIS, UndoInfo, drop_undo, undo, undo_info};
 pub use zip::{Discard, Entry, Sink, Source, read, write};
