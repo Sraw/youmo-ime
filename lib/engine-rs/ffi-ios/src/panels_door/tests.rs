@@ -148,3 +148,9 @@ fn the_expanded_page_has_the_bar_under_the_list_and_its_keys() {
         4
     );
 }
+
+#[test]
+fn a_bar_whose_row_tag_never_closes_is_none() {
+    assert_eq!(bar_row("<keyboard columns=\"10\"><row</row>>"), None);
+    assert!(bar_row("<keyboard columns=\"10\"><row><key width=\"2\"/></row></keyboard>").is_some());
+}

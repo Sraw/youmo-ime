@@ -236,7 +236,10 @@ fn with_sides(
     let lines = |j: &str| {
         j.split_once("{\n").and_then(|(_, r)| r.split_once("\n}")).map(|(l, r)| (l.to_string(), r.to_string()))
     };
-    let (Some((shown, tail)), Some((added, _))) = (lines(listed), lines(&default_marks::json(&sides))) else {
+    let parts = (lines(listed), lines(&default_marks::json(&sides)));
+    // a change of either text's shape would drop the sides and the places unseen
+    debug_assert!(parts.0.is_some() && parts.1.is_some(), "marks' text not as with_sides reads it: {listed}");
+    let (Some((shown, tail)), Some((added, _))) = parts else {
         return listed.to_string();
     };
     let shortcuts: Vec<&str> = [shown.as_str(), added.as_str()].into_iter().filter(|l| !l.trim().is_empty()).collect();

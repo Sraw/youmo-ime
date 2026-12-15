@@ -137,6 +137,9 @@
       return Object.assign(ops.set(r, select, 'content', 'icon(' + name + ')'), { name });
     },
 
+    /** Whether [select] (F.selector's) names keys of [board] one by one, not the board's or a group's every key (`/*`). */
+    pickedKeys: (select, board) => !!select && select.includes(board + '/') && !select.includes('/*'),
+
     /** The theme's own icons: `{name: src}`. */
     icons: (xml) => Object.fromEntries(F.elements(xml, 'icon').map((e) => Object.fromEntries(e.attrs)).map((a) => [a.name, a.src])),
     /** The names of raster icons drawn in the icon colour (tint="true"). */
@@ -193,7 +196,7 @@
       const choices = [['', '不设（App 本来画的）']].concat(names.map((n) => ['icon(' + n + ')', n + (own[n] ? '（主题的）' : '')]));
       if (content && !choices.some(([v]) => v === content)) choices.push([content, content]);
       // one key's own picture: on a whole range it would be every key's face
-      const one = api.picked() && sel.split(', ').every((x) => x.includes(api.picked().board + '/'));
+      const one = api.picked() && ops.pickedKeys(sel, api.picked().board);
       el.append(row('画的图标', select(choices, content || '', (v) => set('content')(v || null)),
         ...(one ? [h('button', { type: 'button', textContent: '选一张图…', on: { click: async () => {
           const f = await api.pickFile('image/svg+xml,.svg,image/png,.png,image/webp,.webp');

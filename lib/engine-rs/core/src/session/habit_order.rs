@@ -500,15 +500,24 @@ impl HabitOrder {
             return (sentences.to_vec(), 0);
         }
         let prev = prev.unwrap_or(&[]);
+        let first = sentences.first();
+        let holds = first
+            .is_some_and(|s| enforced::holding(s, &items, prev, text, graph.start).is_some_and(|p| p.words == s.words));
+        let placed = |it: &Enforce| first.is_some_and(|s| enforced::in_place(s, it, text, graph.start));
         // the decoder reads the user's words first itself: the list is already theirs
-        if let Some(s) = sentences.first()
-            && enforced::holding(s, &items, prev, text, graph.start).is_some_and(|p| p.words == s.words)
-        {
+        if holds && items.iter().all(placed) {
             return (sentences.to_vec(), 0);
         }
         // as many as there were, from the decoder's more, so ones made equal leave none fewer
         let more: Vec<Cand> = decoder.more_sentences(graph, DEFAULT_BEAM).into_iter().map(std::rc::Rc::new).collect();
         let more = if more.is_empty() { sentences.to_vec() } else { more };
+        // so too if the words not in its first go in none of its sentences; one that does is held to the first two
+        if let Some(s) = first
+            && holds
+            && !enforced::others_go_in(s, &more, &items, prev, text, graph.start)
+        {
+            return (sentences.to_vec(), 0);
+        }
         // a reading split otherwise than the decoder's first (guo xi an where it reads guo xian) is no reason to go
         // ahead of it
         let mut ends: HashMap<(Vec<i32>, Vec<usize>), Vec<usize>> = HashMap::new();

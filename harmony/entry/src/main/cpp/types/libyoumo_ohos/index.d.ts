@@ -420,7 +420,7 @@ export class ShiftRules {
   changed(): void;
 }
 
-/** Whether a field of IME Kit's capitalizeMode wants a capital after before. */
+/** Whether a field of capitalizeMode (numbered as ArkUI's AutoCapitalizationMode) wants a capital after before. */
 export function capsWanted(mode: number, before: string): boolean;
 
 export interface FieldCleared {
@@ -1203,7 +1203,7 @@ export class CandidateGrid {
 export const gridWidth: (page: number) => number;
 /** The expanded page's bar under the list and keys, the list's rows row px high. */
 export const filterBarHeight: (row: number) => number;
-/** What that bar filters im's candidates by: 0 none (no bar), 1 strokes, 2 tones and strokes. */
+/** What that bar filters im's candidates by: 0 none (no bar), 1 strokes, 2 tones and strokes, 3 lone characters alone. */
 export const filterBar: (im: string) => number;
 
 /** Which face the bar has (idle, candidate, title) and what its ⌄ does (opens, closes, hidden). */
@@ -2369,8 +2369,8 @@ export interface CarriedSetting {
 export function carriedSettings(): CarriedSetting[];
 
 /** 连按两下空格: whether a space tapped sinceLastMs after the last one (negative: none, or another key between) is a
- *  pair's second. */
-export function doubleSpaceTwice(sinceLastMs: number, english: boolean, address: boolean): boolean;
+ *  pair's second; rawKeys: a field whose keys type themselves (a plain field). */
+export function doubleSpaceTwice(sinceLastMs: number, english: boolean, rawKeys: boolean, address: boolean): boolean;
 
 /** Once the first space's commit landed (before: the UTF-16 unit before the cursor, negative for none): 'space',
  *  'replace' (the first's space taken back, the text in its place) or 'type' (the text instead of a space). */
@@ -2637,18 +2637,22 @@ export interface SwipeLayoutTab {
   user: boolean;
 }
 
-/** board's SwipePage: each action true where it changed something (write stored() back then); the undo step is kept
- *  between pages. layouts: each board's scene file by name ('qwerty', 'nine', ...), fragments what they include. */
 /** One of 滑动图标位置's nine places (a swipe_*_position value). */
 export interface MarkPlace {
   position: string;
   way: number;
 }
 
+/** 滑动图标位置's nine places; on and positions: up, down, left, right. way: the index of the way on there, -1 none. */
+export function markPlaces(on: boolean[], positions: string[]): MarkPlace[];
+
+/** Whether a key's swipe is set to a stroke (key_swipes as stored): the settings' swipe_strokes fact. */
+export function swipeStrokes(swipes: string): boolean;
+
+/** board's SwipePage: each action true where it changed something (write stored() back then); the undo step is kept
+ *  between pages. layouts: each board's scene file by name ('qwerty', 'nine', ...), fragments what they include. */
 export class SwipePageDoor {
   constructor(stored: SwipeStored, layouts: Record<string, string>, fragments: Record<string, string>, tabs?: SwipeLayoutTab[]);
-  /** 滑动图标位置's nine places; on and positions: up, down, left, right. way: the index of the way on there, -1 none. */
-  markPlaces(on: boolean[], positions: string[]): MarkPlace[];
   stored(): SwipeStored;
   tabs(): SwipeTab[];
   /** The env's marks for a board's scene (board as a key's): the page's lists and swipes, variables at clock. */
@@ -3232,7 +3236,6 @@ export interface VoiceTurn {
   level: number;
 }
 
-/** One keyboard's voice input, every call on the engine's thread. */
 /** 灵敏度's 试一试: per sensitivity (Normal, High, Higher) whether it hears speech now, and whether it did since
  *  the probe opened; level the talk's meter's, 0 to 1. */
 export interface VoiceProbeState {
@@ -3253,6 +3256,7 @@ export class VoiceProbe {
   pcm(samples: ArrayBuffer): VoiceProbeState;
 }
 
+/** One keyboard's voice input, every call on the engine's thread. */
 export class Voice {
   /** silero: the HAP's VAD model; notice: turn may have something, on this thread; Fun-ASR's calibration kept at the
    *  path calibration for device. */

@@ -155,6 +155,7 @@ final class Typing {
     /// had again at a key with nothing on the bar, or at a reset (the main thread is not held up while the app
     /// lists or deletes). Not tried in the first second after the app asked: the app is to have it first.
     private var retryStore = false
+    // long past, and half of min so that now - wantedAt cannot overflow
     private var wantedAt = Int64.min / 2
     /// Something on the bar (pinyin, candidates or predictions): a reopen would lose it, and the tap meant for it.
     private var composing = false

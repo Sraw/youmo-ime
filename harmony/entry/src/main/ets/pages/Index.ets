@@ -122,6 +122,9 @@ struct Index {
       this.voiceThere = s.state !== 'missing';
       this.voiceReady = s.state === 'ready';
     } catch (e) {
+      // not read: no button may act on what was there before
+      this.voiceThere = false;
+      this.voiceReady = false;
       this.voiceLine = `语音包现在读不了：${(e as Error).message}`;
     }
   }
@@ -155,6 +158,8 @@ struct Index {
       if (root === undefined) {
         return;
       }
+      // read before the file is open: a throw past the confirmation would leave it open
+      const free = statfs.getFreeSizeSync(root);
       const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
       let go = false;
       try {
@@ -168,7 +173,7 @@ struct Index {
       if (!go) {
         return;
       }
-      await this.voices.start(new VoiceLibraryRun(), file.fd, () => fileIo.closeSync(file), root, statfs.getFreeSizeSync(root));
+      await this.voices.start(new VoiceLibraryRun(), file.fd, () => fileIo.closeSync(file), root, free);
     } catch (e) {
       this.voices.said = `导入失败：${(e as Error).message}`;
     }

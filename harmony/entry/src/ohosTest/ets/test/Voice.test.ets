@@ -7,6 +7,7 @@ import {
   Voice, voiceDelete, VoiceImport, voiceImport, voicePack, voicePackState, voiceReplacing, VoiceField, voiceStamp, voiceStartLine,
   VoiceTalk, VoiceTurn, voiceWritingEdited, voiceWritingFormat, voiceWritingImported, voiceWritingRead
 } from 'libyoumo_ohos.so';
+import { need } from '../harness/Strict';
 
 const FIELD: VoiceField = {
   search: false, uri: false, email: false, sends: false, shortMessage: false, multiLine: true, package: ''
@@ -87,8 +88,9 @@ export default function voiceTest() {
     // pack unpacked, the four models loaded through libyoumo_voice.so, and the recording's text typed
     it('a_recording_through_the_pack_is_typed', TestType.FUNCTION, async () => {
       const files = context().getApplicationContext().filesDir + '/voice';
-      if (!fileIo.accessSync(`${files}/voice.youmopack`) || !fileIo.accessSync(`${files}/clip.wav`)) {
-        hilog.info(0x5970, 'youmo', 'voice test: no voice.youmopack and clip.wav in files, not run');
+      // a strict run fails without them; any other says so in the log, as hypium passes a case that returns
+      if (!need(fileIo.accessSync(`${files}/voice.youmopack`) && fileIo.accessSync(`${files}/clip.wav`),
+        'voice.youmopack and clip.wav in files: the real models not run')) {
         return;
       }
       const root = emptyDir('voice-real');

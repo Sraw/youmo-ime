@@ -99,6 +99,8 @@ class VoiceListener(
             val before = synchronized(uiLock) { ui.toList().also { ui.clear() } }
             if (closed) return before
             val ops = pushed(RsVoiceEvent.Leaving)
+            // handed back to be done now: showUi, posted by pushed(), must not do them again
+            synchronized(uiLock) { ui.clear() }
             serial { for (op in ops) runOp(op, ArrayDeque()) }
             return before + ops.filter(::forMain)
         } finally {
@@ -151,12 +153,12 @@ class VoiceListener(
                 val task = tasks.poll() ?: break
                 try {
                     task()
-                } catch (e: Exception) {
-                    // the executor's own bug: the talk ends saying so, not the keyboard
+                } catch (e: Throwable) {
+                    // the executor's own bug, or an Error a model threw: the talk ends saying so, not the keyboard's process
                     Timber.w(e, "voice")
                     try {
                         pushNow(RsVoiceEvent.Failed(RsFailure.RECOGNITION))
-                    } catch (again: Exception) {
+                    } catch (again: Throwable) {
                         Timber.w(again, "voice")
                     }
                 }
@@ -188,7 +190,8 @@ class VoiceListener(
             panicked = true
             // what was heard typed as leaving would have, not erased with what composed
             val kept = synchronized(uiLock) { leaving.also { leaving = null } }
-            listOfNotNull(RsVoiceOp.StopMic, kept?.let { RsVoiceOp.Commit(it) }, RsVoiceOp.Stop(RsMessage.RecognitionFailed))
+            // a Fun call under way would hold the models' release till it returned on its own
+            listOfNotNull(RsVoiceOp.StopMic, RsVoiceOp.AbortFun, kept?.let { RsVoiceOp.Commit(it) }, RsVoiceOp.Stop(RsMessage.RecognitionFailed))
         }
         val shown = ops.filter(::forMain)
         // the sound's pushes change what leaving would type only through what they answer; the app taking the text
@@ -227,8 +230,8 @@ class VoiceListener(
     private fun runOp(op: RsVoiceOp, pending: ArrayDeque<RsVoiceEvent>) {
         try {
             if (!modelOp(op, pending)) noteOp(op)
-        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-            // a model's native error is the talk's to show, not the keyboard's to crash on
+        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+            // a model's native error (an Error too: out of memory, a link failing) is the talk's to show, not the keyboard's to crash on
             Timber.w(e, "voice model")
             pending.clear()
             pending += RsVoiceEvent.Failed(RsFailure.RECOGNITION)
@@ -250,8 +253,9 @@ class VoiceListener(
                 stats.tailDecodedAt = clock()
             }
             is RsVoiceOp.DecodeFun -> {
-                funCalls++
                 models.decodeFun(op.call, this)
+                // counted once dispatched: a call that threw is never answered, and would keep the models from closing
+                funCalls++
             }
             is RsVoiceOp.AbortFun -> models.abortFun()
             is RsVoiceOp.RunTagger -> pending += RsVoiceEvent.Tagged(models.tag(op.text.toIntArray()))
@@ -301,9 +305,10 @@ class VoiceListener(
         val first = pushLock.withLock { (!closed).also { closed = true } }
         if (!first) return
         if (timed) Timber.d(stats.pushLine())
+        // an Error too: thrown on, it would leave the models unclosed
         val calibration = try {
             run.calibrationAfter()
-        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
             Timber.w(e, "voice calibration")
             null
         }

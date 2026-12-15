@@ -217,6 +217,20 @@ def over_the_keys(d, r):
     return {k: a["text"] for k, a in keys.items()}
 
 
+@case("AX-26", base="B0", mutates=True)
+def ax26(d):
+    from uat import swipe_settings
+    swipe_settings(d, key_swipes="@1\tfirst-up\nfull/q.up\tswipe_select\nfull/a.down\tvtext:早上好\n"
+                                 "full/a.down.label\t${fullhour}:${minute}")
+    q, a = d.key_node("q"), d.key_node("a")
+    if not q or not a:
+        raise Blocked("节点树里找不到 q 或 a 键")
+    check(not any("滑选" in x for x in q.actions), f"q 的动作 {q.actions}")
+    down = [x for x in a.actions if x.startswith("下滑")]
+    check(down and re.search(r"\d{1,2}:\d{2}", down[0]) and "$" not in down[0], f"a 的动作 {a.actions}")
+    return f"q 的动作 {q.actions}；a 的 {down}（选动作、听读屏手工做）"
+
+
 @case("AX-25", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的屏幕朗读")
 def ax25(d):
     from harmony_reader import Reader

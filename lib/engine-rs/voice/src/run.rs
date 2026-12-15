@@ -329,7 +329,8 @@ pub struct VoiceRun {
     capture_end: VoiceCaptureEnd,
     quiet: VoiceQuiet,
     carry: Vec<f32>,
-    asked_vad: VecDeque<(Vec<f32>, Vec<f32>, bool)>,
+    // each window asked of silero: as read, for the recognizer, scored, and its read's time
+    asked_vad: VecDeque<(Vec<f32>, Vec<f32>, bool, i64)>,
     windows: u32,
     vad_windows: i32,
     lift: Option<i64>,
@@ -346,6 +347,8 @@ pub struct VoiceRun {
     finish_queued: bool,
     drained: bool,
     restarting: Option<(i32, Option<Mark>)>,
+    // the enhanced talk's blocks, wholes and part ends once its timing is out, for the talk line
+    fun_counts: Option<(i32, i32, i32)>,
     live_utterance: i32,
     polish_failure: Option<PolishFailure>,
     said: Option<(Text, bool)>,
@@ -398,6 +401,7 @@ impl VoiceRun {
             finish_queued: false,
             drained: false,
             restarting: None,
+            fun_counts: None,
             live_utterance: 0,
             polish_failure: None,
             said: None,
@@ -491,7 +495,7 @@ impl VoiceRun {
             }
             VoiceEvent::UserStop { now } => self.finish(now),
             VoiceEvent::UserTypeShown { now } => self.type_shown(now),
-            VoiceEvent::UserCancel => self.end(None),
+            VoiceEvent::UserCancel => self.end_as(None, "cancelled"),
             VoiceEvent::Interrupted { now } => self.stop_now(now),
             VoiceEvent::Leaving => self.type_now(),
             VoiceEvent::FieldInfo { same_field, password, owns_composing } => {
@@ -582,7 +586,7 @@ impl VoiceRun {
             let odds = self.odds.input(&read.for_silero);
             let scored = odds.is_some();
             asks.push(VadAsk { for_silero: read.for_silero, odds });
-            self.asked_vad.push_back((raw, read.samples, scored));
+            self.asked_vad.push_back((raw, read.samples, scored, now));
             if over {
                 self.capture_over();
             }
@@ -604,12 +608,12 @@ impl VoiceRun {
         let (end, gain) = (&self.capture_end, &self.read.gain);
         let opt = |v: Option<i64>| v.map_or("null".to_string(), |v| v.to_string());
         let line = format!(
-            "voice capture: liftFrame={} stopAt={} read={} envPeak={} peakGainDb={:.1} vadWindows={}",
+            "voice capture: liftFrame={} stopAt={} read={} envPeak={} peakGainDb={} vadWindows={}",
             opt(end.lift_frame),
             opt(end.stop_at),
             end.read,
-            gain.env_peak.map_or("null".to_string(), |p| format!("{p:.1}")),
-            20.0 * crate::fdlibm::log10(gain.peak_gain),
+            gain.env_peak.map_or("null".to_string(), |p| crate::jtext::format_fixed(p, 1)),
+            crate::jtext::format_fixed(20.0 * crate::fdlibm::log10(gain.peak_gain), 1),
             self.vad_windows,
         );
         self.op(VoiceOp::Log(line));
@@ -624,7 +628,7 @@ impl VoiceRun {
 
     fn vad(&mut self, answers: &[VadAnswer]) {
         for a in answers {
-            let Some((raw, samples, scored)) = self.asked_vad.pop_front() else { break };
+            let Some((raw, samples, scored, at)) = self.asked_vad.pop_front() else { break };
             if a.speech.is_some() {
                 self.vad_windows += 1;
             }
@@ -638,7 +642,8 @@ impl VoiceRun {
                 let level = level(&samples);
                 self.op(VoiceOp::Level(level));
             }
-            self.fed.push_back(Fed::Window(samples, odds, self.now));
+            // timed as read: a tick between the read and silero's answer would make the enhanced voice's gaps late
+            self.fed.push_back(Fed::Window(samples, odds, at));
         }
         self.drain_if_heard();
     }
@@ -692,8 +697,8 @@ impl VoiceRun {
     fn endpoint(&mut self, result: &SegmentResult, heard: &choice::Heard, last: bool) {
         let Some(m) = self.models.as_mut() else { return };
         let language = self.language.as_mut();
-        let held = m.held.clone();
-        let holds = move |t: &[u16]| !held.is_empty() && held.iter().any(|h| crate::jtext::contains(t, h));
+        let held = &m.held;
+        let holds = |t: &[u16]| !held.is_empty() && held.iter().any(|h| crate::jtext::contains(t, h));
         let (talk, blocked) = (&mut m.talk, &m.blocked);
         let choose = || {
             let chosen = choice::choose(heard, blocked, language, &holds, || heard.clone());
@@ -824,6 +829,7 @@ impl VoiceRun {
                 self.op(VoiceOp::Hint(Hint::Notice(n)));
             }
             FunOut::Timing(t) => {
+                self.fun_counts = Some((t.blocks, t.wholes, t.part_ends));
                 let line = t.line();
                 self.op(VoiceOp::Log(line));
             }
@@ -917,7 +923,10 @@ impl VoiceRun {
         let m = self.models.as_ref().expect("loaded");
         let engine = match &m.fun {
             None => session::talk_line_base(m.segments.kept, m.segments.dropped),
-            Some(f) => session::talk_line_enhanced(self.odds.speech, f.blocks_so_far() as i32, -1, -1, None),
+            Some(f) => {
+                let (blocks, wholes, part_ends) = self.fun_counts.unwrap_or((f.blocks_so_far() as i32, -1, -1));
+                session::talk_line_enhanced(self.odds.speech, blocks, wholes, part_ends, None)
+            }
         };
         let gain = &self.read.gain;
         let capture =
@@ -1018,7 +1027,16 @@ impl VoiceRun {
     }
 
     fn tick(&mut self, now: i64) {
-        // a read that never comes leaves the tail unheard: the capture's own give-up then
+        // a read that never comes leaves the tail unheard: the capture's own give-up then, from the lift itself where no
+        // read came after it (the stop is set by a read's window)
+        if self.capturing
+            && let Some(lift) = self.lift
+            && self.capture_end.stop_at.is_none()
+            && now.wrapping_sub(lift) >= VoiceCaptureEnd::GIVE_UP_MS
+        {
+            let read = self.capture_end.read;
+            self.capture_end.lift(None, read, lift, read);
+        }
         if self.capturing && self.lift.is_some() && self.capture_end.over(self.capture_end.read, now) {
             self.capture_over();
             self.drain_if_heard();
@@ -1097,6 +1115,11 @@ impl VoiceRun {
     }
 
     fn end(&mut self, message: Option<Message>) {
+        self.end_as(message, "closed");
+    }
+
+    // [how]: the talk line's end for a talk not failed
+    fn end_as(&mut self, message: Option<Message>, how: &str) {
         if self.over {
             return;
         }
@@ -1108,7 +1131,7 @@ impl VoiceRun {
                 Some(Message::NoModel | Message::NoMicrophone | Message::RecognitionFailed | Message::FunUnavailable)
             );
             let typed = self.put_any || self.talk.typed_any;
-            let line = self.talk_line(if failed { "failed" } else { "closed" }, typed);
+            let line = self.talk_line(if failed { "failed" } else { how }, typed);
             self.op(VoiceOp::Log(line));
         }
         // what composed goes, in the field it composed in only

@@ -131,6 +131,30 @@ class FoldableUatTest {
         h.captureBoard("FoldableUatTest/columns", c)
     }
 
+    // a cutout's strip is padded like the side margins: the side area's places start after either
+    @Test
+    @Uat("LS-60", "LS-64", "LS-78")
+    fun theSideAreaStartsAfterTheSideMargin() {
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardSidePaddingFollowTheme, false)
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardSidePadding, 24)
+        // a screen this wide counts as turned (ScreenShape.landscape), so its padding is the landscape one
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardSidePaddingLandscape, 24)
+        val margin = (24 * h.service.resources.displayMetrics.density).toInt()
+        prefs.set(ThemeManager.prefs.wideSide, WideSide.Columns)
+        h.start()
+        val r = h.box(side() ?: error("no columns"))
+        assertTrue("$r in $width", Math.abs(r.left - (width - r.right)) <= 2 && r.left >= margin - 2)
+        val b = board()
+        assertTrue("$b", Math.abs((b.left + b.right) / 2 - width / 2) <= 2)
+        harness?.close()
+        harness = null
+        prefs.set(ThemeManager.prefs.wideSide, WideSide.Pad)
+        prefs.set(ThemeManager.prefs.splitDock, SplitDock.Right)
+        h.start()
+        val p = h.box(side() ?: error("no pad"))
+        assertTrue("$p", Math.abs(p.left - margin) <= 2 && p.right < board().left)
+    }
+
     @Test
     @Uat("LS-65", "LS-66")
     fun noneAndFullLeaveNoSideArea() {
@@ -241,6 +265,41 @@ class FoldableUatTest {
             "nothing told to the engine: no focus out, no reset" to { assertTrue(since.toString(), since.none { it.startsWith("focus") || it.startsWith("reset") }) },
             "你好 picked from the kept page" to { assertEquals(listOf("select(0)"), picked.map { it.substringBefore(",").removeSuffix(")") + ")" }) },
             "and typed" to { assertEquals("你好", h.field.text.toString()) },
+        )
+    }
+
+    /** Turned by 180°: no size changes, only the window's hidden configuration (its rotation, or its bounds below Android 11). */
+    private fun turnedOver() {
+        val c = Configuration(h.service.resources.configuration)
+        val window = Configuration::class.java.getField("windowConfiguration").get(c)!!
+        val int = Int::class.javaPrimitiveType
+        val rotation = runCatching { window.javaClass.getMethod("setRotation", int) }.getOrNull()
+        if (rotation != null) {
+            rotation.invoke(window, (window.javaClass.getMethod("getRotation").invoke(window) as Int + 2) % 4)
+        } else {
+            window.javaClass.getMethod("setAppBounds", int, int, int, int).invoke(window, 0, 0, 1, 1)
+        }
+        assertEquals("only the hidden bit", 0x20000000, h.service.resources.configuration.diff(c))
+        h.service.onConfigurationChanged(c)
+        h.idle()
+        h.relayout()
+    }
+
+    @Test
+    @Uat("LC-47")
+    fun turnedOverTheKeyboardAndTheCodeStay() {
+        h.start()
+        typed("ni h", "你好", "你会")
+        val view = h.inputView
+        val calls = h.api.calls.size
+        turnedOver()
+        val shown = shownTexts()
+        val since = h.api.calls.drop(calls)
+        assertRows(
+            "not made anew" to { assertTrue(view === h.inputView) },
+            "the code and the candidates" to { assertTrue(shown.toString(), "ni h" in shown && "你好" in shown) },
+            "nothing told to the engine: no focus out, no reset" to { assertTrue(since.toString(), since.none { it.startsWith("focus") || it.startsWith("reset") }) },
+            "nothing typed" to { assertEquals("", h.field.text.toString()) },
         )
     }
 

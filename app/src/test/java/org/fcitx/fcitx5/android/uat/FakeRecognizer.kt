@@ -58,6 +58,9 @@ class FakeRecognizer : VoiceModels {
 
     /** the enhanced voice's call still running as the native one does when aborted: answered only by [answerHeld] */
     var slowFun = false
+
+    /** the enhanced voice's call throwing as it is made, a native error never answered */
+    var funThrows = false
     var aborts = 0
     val funHeld get() = heldCall != null
 
@@ -293,6 +296,7 @@ class FakeRecognizer : VoiceModels {
     }
 
     override fun decodeFun(call: RsFunCall, sink: VoiceSink) {
+        if (funThrows) error("fun call failed")
         if (stuck || slowFun) {
             heldCall = call to sink
             return

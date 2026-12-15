@@ -297,8 +297,7 @@ impl<'a> SceneBuilder<'a> {
                 loose[*i] = loose_of(&keys, *i, oget(&short, i).expect("just put"));
             }
         }
-        let shortened: Vec<usize> =
-            short.iter().filter(|(_, s)| s.iter().any(|(j, _)| *j >= 0)).map(|(i, _)| *i).collect();
+        let shortened: Vec<usize> = short.iter().filter(|(_, s)| shortened_by(s)).map(|(i, _)| *i).collect();
         let settled = self.settle(&keys, &loose, &shortened);
         let nodes: Vec<KeyNode> =
             keys.iter().enumerate().map(|(i, k)| self.node(keyed[i].1, k, &styled[i], &settled[i])).collect();
@@ -745,7 +744,7 @@ impl<'a> SceneBuilder<'a> {
             return Vec::new();
         }
         let gap = GAP_DP * self.env.density;
-        let m = self.member(c, i, !at.is_empty());
+        let m = self.member(c, i, shortened_by(at));
         if yield_::fits_whole(&m, gap) {
             return Vec::new();
         }
@@ -1122,6 +1121,12 @@ fn clone_geometry(g: &FaceGeometry) -> FaceGeometry {
     }
 }
 
+// whether [short] stepped a text down, as [SceneBuilder::settle] and [SceneBuilder::roomless] both read it: sides
+// moved to the corners shortened no text
+fn shortened_by(short: &OMap<i32, i32>) -> bool {
+    short.iter().any(|(j, _)| *j >= 0)
+}
+
 fn padless(layout: &Layout, env: &Env) -> bool {
     layout.family == "number" && env.input.pad.is_none()
 }
@@ -1184,4 +1189,17 @@ pub fn scroll_category(env: &Env, kind: &str, list: Option<&str>) -> Option<Stri
 /// Kotlin `Env.scrollList`.
 pub fn scroll_list(env: &Env, id: &str) -> Vec<ScrollItem> {
     env.scroll_items.as_ref().and_then(|m| oget(m, id).cloned()).or_else(|| scroll_defaults::of(id)).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_text_stepped_down_is_shortened() {
+        assert!(!shortened_by(&vec![(CORNER_SIDES, 2)]), "sides to the corners: no text shorter");
+        assert!(shortened_by(&vec![(CORNER_SIDES, 2), (0, 1)]), "a mark stepped down as well");
+        assert!(shortened_by(&vec![(1, 1)]), "the label stepped down");
+        assert!(!shortened_by(&Vec::new()), "nothing stepped down");
+    }
 }

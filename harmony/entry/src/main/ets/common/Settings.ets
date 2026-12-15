@@ -1300,7 +1300,10 @@ export class SettingsStore {
   // the file of [key], PHRASES, COMMON_WORDS, RARE_CHARS or VOICE_WRITING, written anew, empty, where it is gone: refused
   // where it is there, or does not read for another reason, so nothing of the user's is written over
   restartText(key: string): Promise<void> {
-    const file = [PHRASES_FILE, COMMON_FILE, RARE_FILE, VOICE_FILE].find((f: TextFile) => f.key === key) ?? RARE_FILE;
+    const file = [PHRASES_FILE, COMMON_FILE, RARE_FILE, VOICE_FILE].find((f: TextFile) => f.key === key);
+    if (file === undefined) {
+      return Promise.reject(new Error(`${key} is no text file`));
+    }
     if (!this.gone(file)) {
       return Promise.reject(new Error('the file is there'));
     }

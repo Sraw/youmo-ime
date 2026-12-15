@@ -164,6 +164,12 @@ run_tests() {
   # its own bundle: another simulator's run may end in the same second
   RUNS=$((RUNS + 1))
   rm -rf "$OUT_DIR/tests-$RUNS.xcresult"
+  # the commit this run is of, beside its bundle, for uat.py ios-unit: with uncommitted changes (new files too) it is
+  # none, and -dirty makes it refuse the run, as harness.sh's
+  { git -C "$IOS" rev-parse HEAD | tr -d '\n'
+    { git -C "$IOS" diff --quiet HEAD && [ -z "$(git -C "$IOS" ls-files --others --exclude-standard -- :/ios :/lib)" ]; } ||
+      printf -- -dirty
+    echo; } >"$OUT_DIR/tests-$RUNS.commit"
   TEST_RUNNER_SHOTS_DIR="$STEPS" TEST_RUNNER_THEMES_DIR="$GROUP/test-themes" TEST_RUNNER_PACK_PATH="$pack_path" \
     TEST_RUNNER_YOUMO_GROUP="$GROUP" TEST_RUNNER_YOUMO_TEST_PACK="$PACK" TEST_RUNNER_YOUMO_HARNESS_STRICT=1 TEST_RUNNER_YOUMO_THEMES="$GROUP/test-themes" \
     TEST_RUNNER_ENGINE_FILES="$(ls "$APP/PlugIns/YoumoKeyboard.appex/engine" | tr '\n' ' ')" xcodebuild test-without-building \

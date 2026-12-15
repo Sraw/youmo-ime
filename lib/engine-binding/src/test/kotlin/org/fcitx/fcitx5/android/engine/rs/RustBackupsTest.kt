@@ -62,7 +62,6 @@ class RustBackupsTest {
         val restores = BackupKind.entries.filter {
             when (it) {
                 BackupKind.FAVORITES, BackupKind.ANDROID -> android
-                BackupKind.VOICE_WRITING -> platform != BackupPlatform.OHOS
                 else -> true
             }
         }

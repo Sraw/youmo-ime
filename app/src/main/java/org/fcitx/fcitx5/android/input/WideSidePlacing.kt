@@ -52,8 +52,11 @@ internal class WideSidePlacing(
 
     private var decided: SplitKeyboard.Wide? = null
 
-    /** A pad leaves the swap button's room between it and the board; columns centre the board, no button. */
-    fun place(placement: SplitKeyboard.Placement?, widthDp: Int, boardHeight: Int, theme: Theme, hideButtons: () -> Unit) {
+    /**
+     * A pad leaves the swap button's room between it and the board; columns centre the board, no button. [edges]: the
+     * pixels left and right of the keys' [widthDp] (side padding, a cutout), which the side area's places start after.
+     */
+    fun place(placement: SplitKeyboard.Placement?, widthDp: Int, edges: Pair<Int, Int>, boardHeight: Int, theme: Theme, hideButtons: () -> Unit) {
         val wide = decided
         // the dock's own placing sets no margins: those of a side area before go first
         for (v in listOf(leftPadding, rightPadding, board)) {
@@ -62,26 +65,28 @@ internal class WideSidePlacing(
                 rightMargin = 0
             }
         }
-        if (wide != null && placement != null) dock(wide, placement, widthDp, hideButtons)
-        show(wide?.area, boardHeight, theme)
+        if (wide != null && placement != null) dock(wide, placement, widthDp, edges, hideButtons)
+        show(wide?.area, edges.first, boardHeight, theme)
     }
 
-    private fun dock(wide: SplitKeyboard.Wide, placement: SplitKeyboard.Placement, widthDp: Int, hideButtons: () -> Unit) {
+    private fun dock(wide: SplitKeyboard.Wide, placement: SplitKeyboard.Placement, widthDp: Int, edges: Pair<Int, Int>, hideButtons: () -> Unit) {
         val area = wide.area
+        val (edgeLeft, edgeRight) = edges
         if (area?.kind == SplitKeyboard.AreaKind.PAD) {
             val far = if (placement.side == SplitKeyboard.Dock.LEFT) rightPadding else leftPadding
             far.updateLayoutParams<LayoutParams> {
-                if (far === leftPadding) leftMargin = parent.dp(area.widthDp) else rightMargin = parent.dp(area.widthDp)
+                if (far === leftPadding) leftMargin = parent.dp(area.widthDp) + edgeLeft else rightMargin = parent.dp(area.widthDp) + edgeRight
             }
             return
         }
         hideButtons()
         val left = area?.xDp ?: wide.boardXDp
         val right = widthDp - (area?.let { it.xDp + it.widthDp } ?: (wide.boardXDp + placement.widthDp))
-        listOf(leftPadding to left, rightPadding to right).forEach { (it, w) ->
-            it.visibility = if (w <= 0) View.GONE else View.VISIBLE
+        listOf(Triple(leftPadding, left, edgeLeft), Triple(rightPadding, right, edgeRight)).forEach { (it, w, edge) ->
+            val px = (if (w > 0) parent.dp(w) else 0) + edge
+            it.visibility = if (px <= 0) View.GONE else View.VISIBLE
             it.updateLayoutParams<LayoutParams> {
-                width = parent.dp(w)
+                width = px
                 leftToRight = unset
                 rightToLeft = unset
             }
@@ -91,11 +96,11 @@ internal class WideSidePlacing(
             rightToLeft = unset
             rightToRight = unset
             leftToLeft = LayoutParams.PARENT_ID
-            leftMargin = parent.dp(wide.boardXDp)
+            leftMargin = parent.dp(wide.boardXDp) + edgeLeft
         }
     }
 
-    private fun show(area: SplitKeyboard.Area?, boardHeight: Int, theme: Theme) {
+    private fun show(area: SplitKeyboard.Area?, edgeLeft: Int, boardHeight: Int, theme: Theme) {
         if (area == null) {
             side?.visibility = View.GONE
             return
@@ -113,7 +118,7 @@ internal class WideSidePlacing(
             width = parent.dp(area.widthDp)
             height = boardHeight
             leftToLeft = LayoutParams.PARENT_ID
-            leftMargin = parent.dp(area.xDp)
+            leftMargin = parent.dp(area.xDp) + edgeLeft
         }
     }
 }

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 //! A platform's clock as the editing session's time windows read it: never going back. A test's virtual clock starts
 //! again at each test, and the system's uptime read between two tests is far from it; a window timed from a reading
 //! later than the clock's next would never pass.

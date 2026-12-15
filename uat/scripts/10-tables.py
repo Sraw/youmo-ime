@@ -697,6 +697,7 @@ def tbl71(d):
 
 case("TBL-81", needs="manual:要文字包 v1 和 v2、一份选着 98 版的备份；在真机或手工换包跑")(lambda d: None)
 case("TBL-88", needs="manual:编码栏上按偏改读的键淡一些，要人眼看颜色；规则由 TableSlipTest、EnginesTableSlipTest 查")(lambda d: None)
+case("TBL-97", needs="manual:五笔的「打满码只有一个字时直接上屏」关、「再按接不上的键时顶第一个上屏」开要在设置里手工改，驱动还没有这一步；规则由 typist 的 a_tables_filtered_top_is_top_on_nexts_alone 断言")(lambda d: None)
 
 
 @case("TBL-89", base="B0-设置", mutates=True)

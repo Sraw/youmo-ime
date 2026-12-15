@@ -168,7 +168,7 @@ struct SettingsPage: View {
             ForEach(sections) { s in
                 Section {
                     ForEach(s.items) { item in
-                        if (rows[item.id]?.shown ?? true) && imports(item) { row(item).disabled(rows[item.id]?.enabled == false) }
+                        if (rows[item.id]?.shown ?? true) && appShows(item) { row(item).disabled(rows[item.id]?.enabled == false) }
                     }
                 } header: {
                     if !s.title.isEmpty { Text(s.title) }
@@ -189,7 +189,7 @@ struct SettingsPage: View {
     }
 
     // the import row is the app's, not the schema's: shown while the imported table is the one used, as on Android
-    private func imports(_ item: SettingItem) -> Bool {
+    private func appShows(_ item: SettingItem) -> Bool {
         item.id != "aux_code_import" || rows["AuxCode"]?.value == .text(text: "Imported")
     }
 

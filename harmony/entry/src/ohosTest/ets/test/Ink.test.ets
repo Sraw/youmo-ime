@@ -17,7 +17,7 @@ interface Replayed {
 // on its own thread and noticed back, as Android read it
 export default function inkTest() {
   describe('Ink', () => {
-    it('reads_the_480_inks_as_android', TestType.FUNCTION, async () => {
+    it('reads_the_inks_as_android', TestType.FUNCTION, async () => {
       const root = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().getApplicationContext().filesDir + '/ink';
       const lines = (name: string): string[] => fileIo.readTextSync(`${root}/${name}`).trimEnd().split('\n');
       const golden = lines('golden.tsv').filter((l: string) => !l.startsWith('# '));

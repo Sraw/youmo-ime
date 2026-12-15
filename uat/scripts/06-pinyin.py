@@ -1130,3 +1130,105 @@ def py341(d):
     check(p.endswith("·j"), f"18 键点 jk 后编码行「{p}」")
     check("真" in was and "真" not in jk and "镇" in jk, f"18 键点 jk 前 {was[:6]}，后 {jk[:6]}")
     return f"九键 {c[:3]}，没有「形」；18 键 jk {jk[:3]}，编码行「{p}」"
+
+
+def _words(c):
+    return [x.split(" ")[0] for x in c]
+
+
+@case("PY-343", mutates="learn")
+def py343(d):
+    # an emoji among the sentences (🙋 for 我) is one code point but no 单字
+    def single(c):
+        return next((i for i, t in enumerate(c) if len(t) == 1 and "一" <= t <= "鿿"), len(c))
+    d.type("wozhidao")
+    before = _words(d.all_cands())
+    # only the pinyin: a commit taken back by ⌫ would not be learned
+    d.bksp(8)
+    for _ in range(2):
+        d.type("wo")
+        d.pick("我")
+        d.type("zhidao")
+        d.pick("指导")
+        d.type(".")
+    d.type("wozhidao")
+    after = _words(d.all_cands())
+    check(after[:1] == ["我指导"] and "我知道" in after, f"两次「指导」后 wozhidao：{after[:8]}")
+    check(single(after) - single(before) <= 2, f"第一个单字从第 {single(before) + 1} 个到第 {single(after) + 1} 个：{after[:10]}")
+    y = next((t for t in _words(d.cands()) if len(t) >= 3 and "指导" not in t), None)
+    if y is None:
+        raise Blocked(f"候选栏上没有不带「指导」的整句：{d.cands()}")
+    d.long_pick(y)
+    d.tap_text("固定首位", where="all", scroll=False, after=0.8)
+    d.bksp(8)
+    d.type("wozhidao")
+    pinned = _words(d.cands())
+    check(pinned[:2] == [y, "我指导"], f"固定「{y}」后 wozhidao：{pinned[:6]}")
+    return f"wozhidao {before[:3]} → {after[:3]}；固定「{y}」后 {pinned[:3]}"
+
+
+@case("PY-344", mutates="learn")
+def py344(d):
+    d.type("guoxian")
+    before = _words(d.cands())
+    d.bksp(7)
+    # read guo xi, not the front of guo xian: also offered on guo'xi', where the last syllable is whole
+    d.type("guo")
+    d.cands()
+    sep = d.keys(refresh=True).get("分词")
+    if sep is None:
+        raise Blocked("打 guo 后 ⇧ 的位置没有分词")
+    d.tap(sep, after=0.5)
+    d.type("xi")
+    d.tap(sep, after=0.5)
+    whole = set(_words(d.cands()))
+    d.clear()
+    d.type("guoxi")
+    x = next((t for t in _words(d.cands())[1:] if len(t) == 2 and t in whole), None)
+    if x is None:
+        raise Blocked(f"guoxi 的候选栏上第一个以外没有读 guo xi 的两字词：{d.cands()}（guo'xi' 上有 {sorted(whole)[:8]}）")
+    d.long_pick(x)
+    d.tap_text("固定首位", where="all", scroll=False, after=0.8)
+    d.bksp(5)
+    d.type("guoxian")
+    after = _words(d.cands())
+    check(after[:1] == before[:1], f"固定「{x}」后 guoxian 第一个 {after[:3]}，之前 {before[:3]}")
+    d.bksp(7)
+    d.type("guo")
+    d.cands()
+    d.tap(sep, after=0.5)
+    d.type("xi")
+    d.tap(sep, after=0.5)
+    d.type("an")
+    split = _words(d.cands())
+    check(split[:1] and split[0].startswith(x), f"固定「{x}」后 guo'xi'an：{split[:4]}（预编辑「{d.preedit()}」）")
+    return f"「{x}」固定：guoxian {after[:2]}，guo'xi'an {split[:2]}"
+
+
+@case("PY-345", base="B0-设置", mutates=True)
+def py345(d):
+    words = script("13-words")
+    words.add_word(d, "油墨后")
+    # a hand-added word with homophones (幽默, 油墨 on youmo) is not kept; pinned, it is
+    words.add_word(d, "有膜")
+    d.open_page("text")
+    d.type("youmo")
+    if "有膜" not in _words(d.cands()):
+        raise Blocked(f"加了「有膜」后 youmo 的候选栏上没有它：{d.cands()}")
+    d.long_pick("有膜")
+    d.tap_text("固定首位", where="all", scroll=False, after=0.8)
+    d.bksp(5)
+    d.type("youmo")
+    pinned = _words(d.cands())
+    d.bksp(5)
+    d.type("youmohou")
+    c = _words(d.cands())
+    d.clear()
+    check(c[:1] == ["油墨后"] and pinned[:1] == ["有膜"], f"加了「油墨后」、固定「有膜」后 youmo {pinned[:3]}，youmohou {c[:4]}")
+    if len(c) < 2 or not c[1].startswith("有膜"):
+        # 油墨后 over the whole input overlaps the pin, and each sentence read you mo|hou
+        # settles to it (有膜 gives way), so no sentence with 有膜 is put in; pins whose words are not over the whole
+        # input (老师 + 过人 on laoshizhongguoren, 老师 + 到了 on laoshizhidaole) leave the list as read: the beam holds
+        # no sentence split as the second needs. The rule is asserted on fixture data (see the .md)
+        raise Blocked(f"真实数据造不出两个不重叠、本来第一只带一个的照用词：youmohou {c[:4]}")
+    return f"youmohou {c[:3]}"

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 //! 快速输入's list: the phrases one to a row in place of the keys, as the clipboard's panel lists its entries.
 
 /// Opens as 快速输入 is entered with nothing typed, the list chosen; once gone back to the keys for a keyword it stays

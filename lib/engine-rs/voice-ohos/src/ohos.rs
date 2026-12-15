@@ -35,9 +35,9 @@ fn text(p: *const c_char) -> String {
 #[napi]
 pub fn voice_libraries() -> String {
     let mut cpu = [0 as c_char; 256];
-    // SAFETY: plain calls into the linked libraries; fa_cpu_info writes at most cap bytes with the NUL
+    // SAFETY: plain calls into the linked libraries; fa_cpu_info writes at most cap bytes and no NUL, the last zero kept
     let (sherpa, ort, missing) = unsafe {
-        fa_cpu_info(cpu.as_mut_ptr(), cpu.len() as i32);
+        fa_cpu_info(cpu.as_mut_ptr(), cpu.len() as i32 - 1);
         (text(SherpaOnnxGetVersionStr()), text(((*OrtGetApiBase()).get_version_string)()), fa_cpu_missing())
     };
     format!("sherpa-onnx {sherpa}, onnxruntime {ort}, ggml CPU: {} (missing {missing:#x})", text(cpu.as_ptr()))

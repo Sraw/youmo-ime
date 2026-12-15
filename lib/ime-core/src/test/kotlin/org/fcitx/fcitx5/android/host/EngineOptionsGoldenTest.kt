@@ -11,7 +11,8 @@ import org.junit.Test
  * [EngineOptions] and [IniFile] against goldens `tools/fcitx-ini/gen.py` made from fcitx-config over
  * `options.inc`: a found file (`in.ini`), the pages saved on top (`steps.tsv`), fcitx's result
  * (`fcitx.ini` with comments, `saved.ini` without, which gen.py checked fcitx reads back alike).
- * contract: goldens generated from fcitx-config, which mutation cannot see. *
+ * contract: goldens generated from fcitx-config, which mutation cannot see.
+ *
  * Two kinds of lines are not fcitx's. Options added after gen.py last ran over the whole set (StrokeSingles,
  * Abbreviations, OfferWords and the like) were written into in.ini, saved.ini and pages.ini by hand; running gen.py
  * now would drop them, as options.inc does not have them. And `pages/fcitx.ini` keeps `TopOnNext=True` written out

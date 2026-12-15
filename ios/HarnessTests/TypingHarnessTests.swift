@@ -517,6 +517,66 @@ final class TypingHarnessTests: HarnessCase {
         }
     }
 
+    // Space tapped [n] times 0.1 s apart on the keyboard's own clock
+    private func spaces(_ n: Int) {
+        let space = at("space")
+        h.touches((0..<n).map { i -> KeyboardHarness.TimedFinger in
+            let t = 0.1 * Double(i)
+            return [(space.x, space.y, t), (space.x, space.y, t + 0.05)]
+        })
+    }
+
+    /// 连按两下空格打出: a second space within 0.3 s takes the first's place; a third is a space, the pair used up.
+    func testDoubleSpace() throws {
+        try launch(options: "double_space=FullStop")
+        spaces(3)
+        wait("。 ", "a quick pair, then a space")
+    }
+
+    /// The pair after a candidate the first put in: the mark follows it.
+    func testDoubleSpaceAfterACandidate() throws {
+        try launch(options: "double_space=FullStop")
+        type("nihao")
+        waitFirst("你好")
+        spaces(2)
+        wait("你好。")
+    }
+
+    /// Too far apart: two spaces.
+    func testDoubleSpaceSlow() throws {
+        try launch(options: "double_space=FullStop")
+        app.buttons["key-space"].tap()
+        h.advance(0.5)
+        app.buttons["key-space"].tap()
+        wait("  ")
+    }
+
+    /// The first picked a part, the rest still typed: the second goes to the engine, and uses the pair up all the same.
+    func testDoubleSpaceStillTypingAfterTheFirst() throws {
+        try launch(options: "double_space=FullStop")
+        type("nihao")
+        waitFirst("你好")
+        // a page that starts with a single character: Space picks it, hao left typed
+        for _ in 0..<30 where app.buttons["cand-0"].label.count != 1 { app.buttons["page-down"].tap() }
+        let part = app.buttons["cand-0"].label
+        XCTAssertEqual(part.count, 1, part)
+        spaces(3)
+        XCTAssertTrue(h.until { fieldText().hasSuffix(" ") }, fieldText())
+        XCTAssertTrue(fieldText().hasPrefix(part), fieldText())
+        XCTAssertFalse(fieldText().contains("。"), fieldText())
+    }
+
+    /// A password's two quick spaces stay two, Chinese chosen there or not.
+    func testDoubleSpaceInAPassword() throws {
+        try launch(options: "double_space=FullStop")
+        h.otherField { $0.isSecureTextEntry = true }
+        // a password starts in English, whose own pair is no mark: the first 🌐 back to pinyin
+        app.buttons["key-lang"].tap()
+        XCTAssertEqual(method, "拼音")
+        spaces(2)
+        wait("  ")
+    }
+
     /// 滑行输入: a line over the letters of nihao is read as it.
     // @From("testGlide")
     func testGlide() throws {

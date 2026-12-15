@@ -86,10 +86,10 @@ internal class VoiceRunLanguage(private val language: VoiceChoice.Language) : Vo
 
     override fun alike(text: String): List<String> = asked("voice alike", emptyList()) { language.alike(text) }
 
-    // nothing thrown back into Rust: a callback's throw would panic the run
+    // nothing thrown back into Rust, an Error neither: a callback's throw would panic the run
     private fun <T> asked(tag: String, fallback: T, block: suspend () -> T): T = try {
         runBlocking { block() }
-    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
         Timber.w(e, tag)
         fallback
     }
@@ -334,12 +334,12 @@ internal class DeviceVoiceModels(
             }
         }
         focus?.giveBack()
-        letGoVads()
     }
 
+    // silero kept past the stop: the run asks for the last windows' scores in the push that stops the microphone
     override fun vad(asks: List<RsVadAsk>): List<RsVadAnswer> = asks.map { ask ->
         RsVadAnswer(ask.forSilero.let(::speech), ask.odds?.let(::odds))
-    }
+    }.also { if (micStopped) letGoVads() }
 
     // a detector failing on a window is dropped from there (all kept), logged
     private fun speech(window: FloatArray): Boolean? {
@@ -475,6 +475,7 @@ internal class DeviceVoiceModels(
             models
         }
         stopMicrophone()
+        letGoVads()
         sink = null
         heatWatch?.close()
         stream?.stream?.release()

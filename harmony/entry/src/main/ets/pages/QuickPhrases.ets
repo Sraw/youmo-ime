@@ -524,7 +524,11 @@ struct QuickPhrasesPage {
               Toggle({ type: ToggleType.Switch, isOn: this.listShown })
                 .onChange((on: boolean) => {
                   this.listShown = on;
-                  this.store?.put(QUICK_PHRASE_LIST, on).catch((e: Error) => this.failed(e));
+                  // a put refused (settings unread) leaves the switch as stored
+                  this.store?.put(QUICK_PHRASE_LIST, on).catch((e: Error) => {
+                    this.listShown = !on;
+                    this.failed(e);
+                  });
                 })
                 .id('quick-list-shown')
             }

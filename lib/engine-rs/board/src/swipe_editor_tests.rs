@@ -428,4 +428,6 @@ fn a_save_past_what_a_backup_restores_is_refused_and_said() {
     assert!(p.can_undo());
     assert!(p.save_key("full/a", vec![(Way::Up, SwipeSlot::Empty)], None));
     assert!(!p.too_long());
+    assert!(!p.save_key(&keys[saved], ways(), None) && p.too_long(), "refused again");
+    assert!(p.undo() && !p.too_long(), "an undo is an action too");
 }

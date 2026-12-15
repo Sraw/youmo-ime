@@ -1212,91 +1212,51 @@ fn a_slow_start_while_typing_is_the_keys_long_press() {
     assert_eq!(b.trail, 0);
 }
 
-#[test]
-fn a_held_stroke_whose_next_touch_lifted_unseen_is_tapped_at_the_next_down() {
-    let mut b = column();
-    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
-    b.lift(0, 150.0, 85.0 + 40.0 * DP);
-    b.live.now += 40;
-    // 8 down in time, its lift never told
-    b.down_xy(0, 150.0, 425.0, &[0]);
-    b.live.now += 300;
-    b.down_xy(1, 150.0, 255.0, &[1]);
-    b.lift(1, 150.0, 255.0);
-    b.pass(1000);
-    assert_eq!(b.typed_now(), "2; 5");
-    assert_eq!(b.touches.wake_at(), NEVER);
-}
-
-#[test]
-fn a_held_stroke_whose_next_touch_lifted_unseen_taps_no_other_key_the_keys_now_have_there() {
-    let mut b = column();
-    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
-    b.lift(0, 150.0, 85.0 + 40.0 * DP);
-    b.live.now += 40;
-    // 8 down in time, its lift never told; then the same kind of keyboard with 5 where 2 was
-    b.down_xy(0, 150.0, 425.0, &[0]);
-    b.live.now += 300;
+// [column]'s 2 with 5 where it was, as another keyboard's keys or the same kind's re-laid
+fn relaid(b: &mut Board) {
     let at = |def, row: f32, letters: &str| {
         let cell = [0.0, row * 170.0, 300.0, (row + 1.0) * 170.0];
         KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
     };
     b.touches.keys(vec![at("5", 0.0, "jkl"), at("2", 1.0, "abc"), at("8", 2.0, "tuv")]);
-    b.down_xy(1, 150.0, 255.0, &[1]);
-    b.lift(1, 150.0, 255.0);
-    b.pass(1000);
-    assert_eq!(b.typed_now(), "stroke s; 2");
-    assert_eq!(b.touches.wake_at(), NEVER);
 }
 
+// a quick stroke held on 2, then 8 down in time, its lift never told: the held tap is 2's only where 2 still is
 #[test]
-fn a_held_stroke_is_not_a_tap_of_another_key_the_new_keyboard_has_there() {
-    let mut b = column();
-    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
-    b.lift(0, 150.0, 85.0 + 40.0 * DP);
-    b.live.now += 40;
-    b.down_xy(0, 150.0, 425.0, &[0]);
-    b.live.now += 300;
-    // 2 and 5 change places, as another keyboard's keys would
-    let at = |def, row: f32, letters: &str| {
-        let cell = [0.0, row * 170.0, 300.0, (row + 1.0) * 170.0];
-        KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
-    };
-    b.touches.keys(vec![at("5", 0.0, "jkl"), at("2", 1.0, "abc"), at("8", 2.0, "tuv")]);
-    b.live.nine = !b.live.nine;
-    b.down_xy(1, 150.0, 255.0, &[1]);
-    assert_eq!(b.typed_now(), "stroke s");
-}
-
-#[test]
-fn a_held_stroke_is_not_a_tap_of_another_key_the_same_kind_of_keyboard_has_there() {
-    let mut b = column();
-    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
-    b.lift(0, 150.0, 85.0 + 40.0 * DP);
-    b.live.now += 40;
-    b.down_xy(0, 150.0, 425.0, &[0]);
-    b.live.now += 60;
-    // the same kind of keyboard, other keys: no flush, the next touch tells
-    let at = |def, row: f32, letters: &str| {
-        let cell = [0.0, row * 170.0, 300.0, (row + 1.0) * 170.0];
-        KeySpec { hit: cell, cell, letters: letters.into(), ..key(def, 0) }
-    };
-    b.touches.keys(vec![at("5", 0.0, "jkl"), at("2", 1.0, "abc"), at("8", 2.0, "tuv")]);
-    b.lift(0, 150.0, 425.0);
-    assert_eq!(b.typed_now(), "stroke s; 8");
-}
-
-#[test]
-fn a_held_stroke_whose_next_touch_is_down_is_tapped_as_the_keyboard_changes() {
-    let mut b = column();
-    b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
-    b.lift(0, 150.0, 85.0 + 40.0 * DP);
-    b.live.now += 40;
-    b.down_xy(0, 150.0, 425.0, &[0]);
-    b.live.now += 300;
-    b.live.nine = !b.live.nine;
-    b.down_xy(1, 150.0, 255.0, &[1]);
-    assert!(b.typed_now().starts_with('2'));
+fn a_held_stroke_taps_only_the_key_it_went_down_on() {
+    // why, ms to the next touch, the keys re-laid, another kind of keyboard (no flush where not), the next touch: 5
+    // down and up, 5 down, or 8's lift at last; what is typed
+    let rows = [
+        ("tapped at the next down", 300, false, false, "5", "2; 5"),
+        ("the same kind of keyboard, 5 where 2 was: no tap of 5", 300, true, false, "5", "stroke s; 2"),
+        ("another keyboard with another key there", 300, true, true, "5 down", "stroke s"),
+        ("the same kind, other keys, no flush: 8's lift tells", 60, true, false, "8 up", "stroke s; 8"),
+        ("another keyboard, 2 where it was", 300, false, true, "5 down", "2"),
+    ];
+    for (why, ms, relays, flips, next, typed) in rows {
+        let mut b = column();
+        b.drift(0, 150.0, 85.0, 40.0 * DP, 100);
+        b.lift(0, 150.0, 85.0 + 40.0 * DP);
+        b.live.now += 40;
+        b.down_xy(0, 150.0, 425.0, &[0]);
+        b.live.now += ms;
+        if relays {
+            relaid(&mut b);
+        }
+        if flips {
+            b.live.nine = !b.live.nine;
+        }
+        match next {
+            "8 up" => b.lift(0, 150.0, 425.0),
+            _ => b.down_xy(1, 150.0, 255.0, &[1]),
+        }
+        if next == "5" {
+            b.lift(1, 150.0, 255.0);
+            b.pass(1000);
+            assert_eq!(b.touches.wake_at(), NEVER, "{why}");
+        }
+        assert_eq!(b.typed_now(), typed, "{why}");
+    }
 }
 
 fn sideways(right: bool) -> Board {
@@ -1423,4 +1383,11 @@ fn a_keys_actions_are_its_swipes_that_run_something() {
     b.touches.set_swipes("@1\tfirst-up\nfull/a.right\tcopy");
     b.live.password = true;
     assert_eq!(said(&b, 1), ["下滑：全选"]);
+    // 滑选 is a drag's alone, no action; a text's variables said filled in, as the key draws them
+    b.live.password = false;
+    b.touches.set_swipes("@1\tfirst-up\nfull/a.right\tswipe_select\nfull/a.down\tvtext:$$1");
+    assert_eq!(said(&b, 1), ["下滑：$1"]);
+    b.touches.set_swipes("@1\tfirst-up\nfull/a.down\tvtext:$$1\nfull/a.down.label\t$$元");
+    assert_eq!(said(&b, 1), ["下滑：$元"]);
+    assert_eq!(b.touches.run_action(1, Way::Down, &b.live), [(1, Act::Text("$1".into()))]);
 }

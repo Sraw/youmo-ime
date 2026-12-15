@@ -924,10 +924,9 @@ def vo28(d):
 
 
 case("VO-39", needs="jvm:VoiceFailureUatTest.eachFailureSaysItsOwnMessageAndWhatWasHeardIsTyped、"
-     "VoiceListenerMicrophoneTest.aReadThrowingIsTheMicrophonesFailure、"
-     "VoiceListenerMicrophoneTest.aReadThrowingOnceLiftedIsNoFailure")(lambda d: None)
+     "DeviceVoiceModelsMicrophoneTest.aReadThrowingIsTheMicrophoneLost")(lambda d: None)
 case("VO-40", needs="manual:系统的麦克风使用指示要在 Android 12 起的设备上看（root 杀进程：root 过的真机或 API 31 起的模拟器）；"
-     "关麦克风本身由 JVM 的 VoiceListenerMicrophoneTest.closedWhileTheModelsLoadTheMicrophoneIsStopped 断言")(lambda d: None)
+     "关麦克风本身由 JVM 的 DeviceVoiceModelsMicrophoneTest.closedWhileTheModelsLoadTheMicrophoneIsStopped 断言")(lambda d: None)
 
 
 def focus_ours(d):
@@ -1165,7 +1164,7 @@ def fun_heard(d):
 
 # test 3's deaf enhanced voice: v5 given the window without the 64 samples before it heard no soft speech
 def closed_talk(d, clip):
-    """hold space, say the clip, hide the keyboard before the lift: the talk's line says end=closed with what was heard"""
+    """hold space, say the clip, hide the keyboard before the lift: the talk's line says end=closed or cancelled with what was heard"""
     d.open_page("text")
     d.clear()
     d.sh("logcat -c")
@@ -1178,7 +1177,7 @@ def closed_talk(d, clip):
     v = d.wait(lambda s: fun_talk(d), timeout=10, step=0.5, what="voice talk: 一行")
     odds, blocks = int(v.get("oddsSpeech", -1)), int(v.get("blocks", -1))
     check(v.get("end") in ("closed", "cancelled") and odds > 0 and blocks >= 1,
-          f"说着收起键盘：end={v.get('end')} oddsSpeech={odds} blocks={blocks}，要 closed、都大于 0")
+          f"说着收起键盘：end={v.get('end')} oddsSpeech={odds} blocks={blocks}，要 closed 或 cancelled、都大于 0")
     return f"说着收起键盘 end={v.get('end')} oddsSpeech={odds} blocks={blocks}"
 
 
@@ -1321,5 +1320,5 @@ def vo87(d):
 
 # HarmonyOS's voice: no driver says a clip there, and the app's import and settings need the data group a phone has
 HARMONY_VOICE = "manual:鸿蒙的语音手工照做（模拟器的安装没有数据组：导入、设置、写法、备份在真机上）"
-for _id in ("VO-79", "VO-80", "VO-81", "VO-82", "VO-83", "VO-84", "VO-88"):
+for _id in ("VO-79", "VO-80", "VO-81", "VO-82", "VO-83", "VO-84", "VO-88", "VO-89"):
     case(_id, platforms="harmony", needs=HARMONY_VOICE)(lambda d: None)

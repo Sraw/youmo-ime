@@ -15,11 +15,20 @@ export function micGranted(): boolean {
   }
 }
 
-// whether it was granted
+// whether it was granted; every caller is a tap of the user's
 export async function askMicrophone(context: common.UIAbilityContext): Promise<boolean> {
   try {
-    const r = await abilityAccessCtrl.createAtManager().requestPermissionsFromUser(context, [MICROPHONE]);
-    return r.authResults[0] === 0;
+    const at = abilityAccessCtrl.createAtManager();
+    const r = await at.requestPermissionsFromUser(context, [MICROPHONE]);
+    if (r.authResults[0] === 0) {
+      return true;
+    }
+    // once refused the system shows its dialog no more: its settings' own dialog instead
+    if (r.dialogShownResults?.[0] === true) {
+      return false;
+    }
+    const set = await at.requestPermissionOnSetting(context, [MICROPHONE]);
+    return set[0] === abilityAccessCtrl.GrantStatus.PERMISSION_GRANTED;
   } catch (e) {
     hilog.warn(0x5970, 'youmo', 'microphone: %{public}s', JSON.stringify(e));
     return false;

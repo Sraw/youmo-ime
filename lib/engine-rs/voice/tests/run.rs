@@ -113,6 +113,7 @@ struct Executor {
     // the platform's call under way never coming back
     fun_silent: bool,
     tagger_silent: bool,
+    vad_silent: bool,
     // silero's odds while speaking
     odds: f32,
 }
@@ -123,6 +124,7 @@ impl Executor {
         while let Some(e) = queue.pop() {
             for op in self.run.push(e) {
                 match &op {
+                    VoiceOp::RunVad(_) if self.vad_silent => {}
                     VoiceOp::RunVad(asks) => queue.insert(
                         0,
                         VoiceEvent::Vad(
@@ -232,6 +234,7 @@ fn executor(field: Field) -> Executor {
         at: None,
         fun_silent: false,
         tagger_silent: false,
+        vad_silent: false,
         odds: 0.9,
     }
 }
@@ -279,6 +282,56 @@ fn nothing_heard_types_nothing_and_says_so() {
     x.push(VoiceEvent::UserStop { now });
     x.till_over();
     assert!(x.committed().is_empty());
+    assert_eq!(Some(&VoiceOp::Stop(Some(Message::Nothing))), x.log.last());
+}
+
+#[test]
+fn no_read_after_the_lift_closes_the_microphone_a_second_after_it() {
+    let mut x = executor(Field::Other);
+    x.push(loaded(Engine::Base));
+    x.talk(10);
+    x.finish_with = t("你好");
+    let lift = x.now;
+    x.push(VoiceEvent::UserStop { now: lift });
+    x.tick(lift + 999);
+    assert!(!x.log.contains(&VoiceOp::StopMic));
+    x.tick(lift + 1000);
+    assert!(x.log.contains(&VoiceOp::StopMic));
+    assert!(x.log.iter().any(|o| matches!(o, VoiceOp::FinishStream { .. })));
+    assert!(x.run.over());
+    assert_eq!(vec![t("你好")], x.committed());
+    assert!(!x.log.contains(&VoiceOp::Stop(Some(Message::CutShort))));
+}
+
+// contract: uat/scripts/12-voice.py's capture-line parser reads these keys; the two levels' one decimal is for the
+// logs people read (the script takes any float)
+#[test]
+fn the_capture_line_reads_as_the_script_takes_it() {
+    let mut x = executor(Field::Other);
+    x.push(loaded(Engine::Base));
+    x.talk(10);
+    let lift = x.now;
+    x.push(VoiceEvent::UserStop { now: lift });
+    x.tick(lift + 1000);
+    let line = x
+        .log
+        .iter()
+        .find_map(|o| match o {
+            VoiceOp::Log(l) if l.starts_with("voice capture:") => Some(l.as_str()),
+            _ => None,
+        })
+        .expect("a capture line");
+    let fields: Vec<(&str, &str)> =
+        line.trim_start_matches("voice capture: ").split(' ').map(|f| f.split_once('=').expect("key=value")).collect();
+    let keys: Vec<&str> = fields.iter().map(|(k, _)| *k).collect();
+    assert_eq!(
+        vec!["liftFrame", "stopAt", "read", "envPeak", "peakGainDb", "vadWindows"],
+        keys,
+        "the keys the script reads, in: {line}"
+    );
+    for (k, v) in &fields[3..5] {
+        assert!(v.split_once('.').is_some_and(|(_, d)| d.len() == 1), "{k}={v}: one decimal, as the log is read");
+    }
 }
 
 #[test]
@@ -335,6 +388,8 @@ fn the_enhanced_voice_ticks_while_spoken_to_then_types_its_blocks() {
     x.till_over();
     assert_eq!(vec![t("你好世界")], x.committed());
     assert!(x.log.iter().any(|o| matches!(o, VoiceOp::Log(l) if l.starts_with("voice timing: engine=fun"))));
+    // the talk line counts as the timing does
+    assert!(x.talk_line().contains(" blocks=1 wholes=0 partEnds=1 "), "{}", x.talk_line());
     assert!(x.run.calibration_after().is_some_and(|c| c.samples == 1));
 }
 
@@ -539,7 +594,7 @@ fn the_enhanced_voice_gives_up_by_its_release_and_its_clock() {
     }
     let rows = [
         Row {
-            why: "not released: the base's give-up, what was heard typed",
+            why: "not released (the tail's read never through the VAD): the base's give-up, what was heard typed",
             tail: false,
             done: false,
             ticks: &[(14_999, false), (15_000, true)],
@@ -577,6 +632,9 @@ fn the_enhanced_voice_gives_up_by_its_release_and_its_clock() {
         if row.tail {
             x.tail();
             assert!(x.now - stop < 1_000, "{}: the tail ran to {}", row.why, x.now - stop);
+        } else {
+            x.vad_silent = true;
+            x.talk(1);
         }
         for &(after, over) in row.ticks {
             x.tick(stop + after);
@@ -629,7 +687,7 @@ fn the_enhanced_voice_stopping_itself_says_so_after_recognizing() {
 fn the_talk_line_of_a_talk_cut_short_says_whether_it_typed() {
     let cases = [
         (VoiceEvent::Leaving, true, "end=closed", 1),
-        (VoiceEvent::UserCancel, true, "end=closed", 0),
+        (VoiceEvent::UserCancel, true, "end=cancelled", 0),
         (VoiceEvent::Failed(Failure::Recognition), true, "end=failed", 1),
         (VoiceEvent::Failed(Failure::Recognition), false, "end=failed", 0),
     ];

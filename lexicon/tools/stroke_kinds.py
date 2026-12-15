@@ -148,16 +148,19 @@ class Derive:
             return list(self.placed[(p, i, n)].most_common(1)[0][0])
         return self._known(p)
 
+    # the orders [way]'s parts are written in, as their places in [way]
     def _arrangements(self, way):
-        yield list(way)
+        order = list(range(len(way)))
+        yield order
         if way[0] in LAST:
-            yield way[1:] + way[:1]
+            yield order[1:] + order[:1]
 
     def composed_shapes(self, c):
         out = []
         for way in self.chaizi.get(c, []):
-            for arrangement in self._arrangements(way):
-                parts = [self._part_shapes(p, way.index(p), len(way)) for p in arrangement]
+            for order in self._arrangements(way):
+                # each by its own place: a doubled part's (木 木) second is not the first
+                parts = [self._part_shapes(way[i], i, len(way)) for i in order]
                 if all(parts):
                     out.append([s for part in parts for s in part])
         return out
@@ -180,7 +183,8 @@ class Derive:
         every = self.every(c)
         if depth > 0:
             for way in self.chaizi.get(c, []):
-                for arrangement in self._arrangements(way):
+                for order in self._arrangements(way):
+                    arrangement = [way[i] for i in order]
                     ks = [self.kinds_of(p, depth - 1) for p in arrangement]
                     if any(k is None for k in ks):
                         continue

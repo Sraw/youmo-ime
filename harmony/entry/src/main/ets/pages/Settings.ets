@@ -124,6 +124,11 @@ struct SettingsPage {
       toast('没有导入：数据目录还没准备好，稍后再试');
       return;
     }
+    // the app's own directory then, which the keyboard never reads
+    if (this.store?.shared !== true) {
+      toast('这个安装包没有应用数据组，导入不了辅助码');
+      return;
+    }
     try {
       const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
       const uris = await new picker.DocumentViewPicker(context).select({ maxSelectNumber: 1 });
@@ -871,11 +876,9 @@ struct SettingsPage {
             STROKE_PLAIN_KEYS, this.s.strokePlainKeys, true, false)
         }
 
-        // 辅助码 puts lone characters after the first kept too
-        if (this.s.drawing === DRAWS_STROKES || AUX_CODE.values.slice(1).includes(optionIn(this.s.options, AUX_CODE))) {
-          this.optionRow({ title: '首页至少几个单字', summary: '画笔画或打辅助码后，紧跟在第一个候选后面放几个单字' }, STROKE_SINGLES,
-            STROKE_SINGLE_COUNTS, optionIn(this.s.options, STROKE_SINGLES))
-        }
+        // always shown: 展开候选's bar's stroke filter orders by it too, as the schema has it
+        this.optionRow({ title: '首页至少几个单字', summary: '画笔画或打辅助码后，紧跟在第一个候选后面放几个单字' }, STROKE_SINGLES,
+          STROKE_SINGLE_COUNTS, optionIn(this.s.options, STROKE_SINGLES))
         // always shown: 展开候选's bar filters by strokes with no 笔画筛选 chosen
         this.optionRow({ title: '笔画筛选方式', summary: '画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔' }, STROKE_MODE, STROKE_MODES,
           optionIn(this.s.options, STROKE_MODE))

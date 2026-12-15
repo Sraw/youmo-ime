@@ -194,7 +194,7 @@
 - **JVM**：`WideScreenUatTest.theSettingsPreviewInHalfASplitScreenIsTheDisplays`（展开竖拿、设置页窗口只有 336 dp 宽时，预览里的键按显示屏画：横屏、分体，候选栏是横屏的高度，宽是显示屏的）；屏的一对由 `KeyboardScreensTest.eachScreenIsLandscapeAsWideAsItIs` 钉住。设备上用 `wm size` 看一次。
 
 ### LS-38 [P2] 展开竖拿：键角和字卡和手机横拿一样
-- **前提**：B0，展开竖拿；**上滑图标位置** 选「底部」。
+- **前提**：B0，展开竖拿；**滑动图标位置** 的上滑选「底部」。
 - **操作**：看字母键；打 `unvzi`（拼音 u 拆字：女子），长按候选「好」看字卡。
 - **预期**：上滑的小字画在角上（右上），不画在字母下面；字卡分两栏（读音、例词在左，部首、拆字、笔顺在右），读音显示 3 行后可以滚动。
 - **JVM**：`WideScreenUatTest.theLowKeysMarksAndTheCardAsTurned`（673 dp 竖拿时场景是横屏，「底部」改到右上；字卡两栏、读音 3 行）；设备上不跑。
@@ -203,7 +203,7 @@
 - **前提**：B0，九键；折叠屏展开（673×841 dp）或 Resizable 模拟器的折叠屏尺寸；**分体时其他面板** 靠右，**宽屏时窄键盘旁边** 数字侧区（默认）。
 - **操作**：点「普通文本」框；点侧区的 7；点 123 再点 7；返回。
 - **预期**：九键靠右，左边贴屏边是数字侧区（左列符号、1–9、符、0、.），两块中间一个换边箭头；两次都上屏 7。点 123 后数字面板照旧靠右、左边空着（面板不出侧区）。
-- **JVM**：`FoldableUatTest.aPadBesideTheNineKeysTypesAsTheNumberPad`、`FoldableUatTest.panelsStayDockedWithoutAPad`；设备上照跑截图。
+- **JVM**：`FoldableUatTest.aPadBesideTheNineKeysTypesAsTheNumberPad`、`FoldableUatTest.panelsStayDockedWithoutAPad`、`FoldableUatTest.theSideAreaStartsAfterTheSideMargin`；设备上照跑截图。
 
 ### LS-61 [P0] 打拼音打到一半折叠、展开，编码还在
 - **前提**：同 LS-60。
@@ -229,7 +229,7 @@
 - **前提**：同 LS-60，**宽屏时窄键盘旁边** 选两侧符号栏。
 - **操作**：点左列的「，」。
 - **预期**：九键居中，左列 ，。？！符，右列 、：；…123，没有换边箭头；上屏「，」。
-- **JVM**：`FoldableUatTest.columnsCentreTheNineKeys`。
+- **JVM**：`FoldableUatTest.columnsCentreTheNineKeys`、`FoldableUatTest.theSideAreaStartsAfterTheSideMargin`。
 
 ### LS-65 [P1] 选「空着」：和 0.7.2 一样
 - **前提**：同 LS-60，**宽屏时窄键盘旁边** 选空着。
@@ -441,3 +441,15 @@
 - **操作**：按住悬浮键盘底条左边的按钮往左拖，调宽一些，松手；收起键盘再点框。
 - **预期**：松手后宽度就是刚调的（同安卓：展开竖拿的宽度、位置记在横屏那份里，读写同一份）；再弹出还是这个宽度。折起来（外屏）用竖屏那份。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeyboardActs.floatingKeysAreTheStylesShape（673×841 选横屏那份，337×841 选竖屏那份）；设备上手动一次（截图见 dev/design/073-hm-foldable-report.md）。
+
+### LS-78 [P1] 展开横放、左边有刘海：数字侧区和九键从刘海右边量起
+- **前提**：B0，左侧有挖孔的折叠屏或平板（或模拟器开 Display cutout「左侧」），**横屏时铺到刘海下面** 关着，拼音九键。
+- **操作**：展开后横放，挖孔在左；点「普通文本」框；再把 **宽屏时窄键盘旁边** 换成「两侧符号栏（键盘居中）」看一次。
+- **预期**：数字侧区（或左边那列符号）从刘海条的右边开始，不伸到刘海下面；右边不多出一条同宽的空；两侧符号栏时九键在刘海右边的区域里居中。
+- **JVM**：`FoldableUatTest.theSideAreaStartsAfterTheSideMargin`（用侧边距走同一条路：Robolectric 没有刘海）；设备上照跑。
+
+### LS-79 [P1] 鸿蒙：宽屏侧区滑动列的长按菜单、停在整项、点列边缘
+- **前提**：鸿蒙，B0-九键，Mate X7 模拟器展开；**宽屏时窄键盘旁边** 选数字侧区，侧区里有符号滑动列。
+- **操作**：长按侧区左列的「，」→ 移到最前；再长按它 → 撤销（或把它挪回原位）。拖动这一列停在两项之间松手。长按一项把菜单打开，菜单开着时点换边箭头。点这一列最上一项上方、最下一项下方的缝（键面外、槽位内）。侧区里有项数比格子少的列时，再点它最下一项下面的空白（没有这样的列就跳过这一句；这条预期另由鸿蒙单元测试 `ColumnGap.test.ets` 的 `aTapPicksTheItemInSight` 断言）。
+- **预期**：菜单出在侧区里那一项旁边；顺序改了又恢复；松手后滚到整项，不露出半项，项画在键面里、不画出灰色键面；换边时菜单关掉；点缝时上屏挨着它、看得见的那一项（列滚过以后也是，不是滚出去看不见的那项；同 iOS），不是没反应；列里的项比格子少时，点最下一项下面的空白什么也不上屏。
+- **设备**：手动（Mate X7 模拟器）；页面不在 harness 里。

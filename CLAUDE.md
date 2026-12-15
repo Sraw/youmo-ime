@@ -16,7 +16,7 @@ any change to behaviour or settings.
 - `app` — Android glue: Views, the `InputMethodService`, preferences, file-backed managers,
   `core/` (`KotlinHost`, which runs the Rust host (`lib/engine-rs/host`, through `HostSeam`/`RustHostDoor`) on one thread; ime-core's `host/`, the fcitx host ported to Kotlin, stays as its oracle in tests). The service's editing session is Rust's too (`lib/engine-rs/board` through `RustEditing`; ime-core's `EditingSession` and its kin are the tests' oracle). Keep it thin: read prefs / Android state, pass *values* into ime-core
   classes, apply the returned decision.
-- One APK, no dictionaries or models in it (only the silero VAD both voices use): they are the two **resource packs** the user imports
+- One APK, no dictionaries or models in it (only the silero VAD both voices use and the built-in 自然码 aux-code table, `auxcode.data`): they are the two **resource packs** the user imports
   (`dev/design/060-asset-packs.md`; specs/data-and-build.md). The 文字包 (pinyin, English, 形码,
   strokes, sentence models, handwriting) and the optional 语音包 (sherpa-onnx streaming, X-ASR
   fine-tuned, the polish tagger; `VoiceDataPlugin`; or the enhanced one, Fun-ASR-Nano on `lib/funasr`, `engine: fun`) are made by `AssetPacksPlugin` (`:app:packs`),

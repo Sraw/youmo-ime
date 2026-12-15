@@ -278,17 +278,23 @@ export class KeyFeedback {
       }
     }
     const asked = presetIds(level).filter((id: string) => !KeyFeedback.has.has(id));
-    const ask = (id: string): Promise<boolean> => {
+    // undefined: the question refused (the service busy, restarting), not a no: asked again at the next call
+    const ask = (id: string): Promise<boolean | undefined> => {
       try {
-        return vibrator.isSupportEffect(id).catch(() => false);
+        return vibrator.isSupportEffect(id).catch((): undefined => undefined);
       } catch (e) {
-        return Promise.resolve(false);
+        return Promise.resolve(undefined);
       }
     };
     Promise.all(asked.map(ask))
-      .then((answers: boolean[]) => {
+      .then((answers: (boolean | undefined)[]) => {
         asked.forEach((id: string, i: number) => {
-          KeyFeedback.has.set(id, answers[i]);
+          const answer = answers[i];
+          if (answer === undefined) {
+            KeyFeedback.levelSet = false;
+          } else {
+            KeyFeedback.has.set(id, answer);
+          }
         });
         hilog.info(DOMAIN, TAG, 'buzz level %{public}d hd %{public}s has %{public}s', level, `${KeyFeedback.hd}`,
           asked.map((id: string, i: number) => `${id}=${answers[i]}`).join(' '));
@@ -322,7 +328,7 @@ export class KeyFeedback {
     return mode === ENABLED ? audio.StreamUsage.STREAM_USAGE_GAME : audio.StreamUsage.STREAM_USAGE_NOTIFICATION;
   }
 
-  /** A long press's keys opening (true), or a lesser mark: a slide reaching its place. */
+  /** A long press's keys opening (true), or a key's press (false). */
   static buzz(longPress: boolean): void {
     KeyFeedback.buzzOf(longPress ? LONG_PRESS : PRESS);
   }

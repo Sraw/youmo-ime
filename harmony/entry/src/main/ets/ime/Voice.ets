@@ -27,7 +27,8 @@ const CALIBRATION = 'voice-calibration.txt';
 const UNREADABLE = '语音写法读取失败：这次说话没用上你定的写法，文件原样留着';
 const NO_PERMISSION = '先在幽默输入法 App 里允许麦克风';
 const BASIC_MODE = '基础模式下系统不让输入法录音，要用语音请在系统设置里把幽默输入法切到完整模式';
-const NO_MICROPHONE = '无法使用麦克风';
+// the voice's own side did not start (silero, the native library): not the microphone's fault
+const NO_ENGINE = '语音模型载入失败';
 const HINT = '点这里或麦克风 结束';
 const HOLD_HINT = '松开 上屏 · 上滑 取消';
 const HOLD_CANCEL = '松开手指，取消输入';
@@ -52,6 +53,9 @@ class VoiceInput {
   private voice: Voice | undefined = undefined;
   private capturer: audio.AudioCapturer | undefined = undefined;
   private session: audio.AudioSessionManager | undefined = undefined;
+  // the session's activations and deactivations one after another, in the order asked: a deactivation run before its
+  // activation ends would leave other apps paused
+  private sessionCalls: Promise<void> = Promise.resolve();
   // a talk's microphone being opened: a stop meanwhile closes it once open
   private opening: number = 0;
   // the voice pack's stamp as last looked at, and whether it was ready then
@@ -245,7 +249,7 @@ class VoiceInput {
     }
     const voice = this.made();
     if (voice === undefined) {
-      Typing.tell(NO_MICROPHONE);
+      Typing.tell(NO_ENGINE);
       return;
     }
     const settings = Typing.voiceSettings();
@@ -265,6 +269,7 @@ class VoiceInput {
       }
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'voice begin: %{public}s', (e as Error).message);
+      Typing.tell(NO_ENGINE);
       return;
     }
     const hooks: VoiceHooks = {
@@ -400,8 +405,10 @@ class VoiceInput {
   // Android's 说话时暂停播放: other apps' playback paused while the talk listens
   private pausePlayback(): void {
     try {
-      this.session = audio.getAudioManager().getSessionManager();
-      this.session.activateAudioSession({ concurrencyMode: audio.AudioConcurrencyMode.CONCURRENCY_PAUSE_OTHERS })
+      const session = audio.getAudioManager().getSessionManager();
+      this.session = session;
+      this.sessionCalls = this.sessionCalls
+        .then(() => session.activateAudioSession({ concurrencyMode: audio.AudioConcurrencyMode.CONCURRENCY_PAUSE_OTHERS }))
         .catch((e: Error) => hilog.warn(DOMAIN, TAG, 'voice session: %{public}s', JSON.stringify(e)));
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'voice session: %{public}s', JSON.stringify(e));
@@ -419,7 +426,9 @@ class VoiceInput {
     }
     const session = this.session;
     this.session = undefined;
-    session?.deactivateAudioSession().catch(() => {});
+    if (session !== undefined) {
+      this.sessionCalls = this.sessionCalls.then(() => session.deactivateAudioSession()).catch(() => {});
+    }
   }
 
   private turns(): void {

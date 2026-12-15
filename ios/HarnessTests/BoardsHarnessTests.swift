@@ -131,13 +131,13 @@ final class BoardsHarnessTests: HarnessCase {
         until(field, "value ENDSWITH '，'")
     }
 
-    /// A key's swipes set to 光标到开头, 光标到结尾, 切键盘 and 表情; the typing guard off, which would take 光标到结尾 while
-    /// x is still in the code.
+    /// A key's swipes set to 光标到开头, 光标到结尾, 切键盘 and 表情, the typing guard on: English's x still in the code is
+    /// no typing to it, as on Android, so 光标到结尾 runs at once.
     // @From("testSwipeCommands")
     // @Uat("KB-177")
     func testSwipeCommands() throws {
         try launch(methods: "keyboard-us,engine-pinyin",
-               options: "key_swipes=full/a.up\tfield_start\\nfull/s.up\tfield_end\\nfull/d.up\tchoose_keyboard\\nfull/f.up\temoji,swipe_guard_typing=false")
+               options: "key_swipes=full/a.up\tfield_start\\nfull/s.up\tfield_end\\nfull/d.up\tchoose_keyboard\\nfull/f.up\temoji")
         type("ok")
         app.buttons["key-space"].tap()
         swipe("a")
@@ -154,6 +154,24 @@ final class BoardsHarnessTests: HarnessCase {
         until(app.buttons["keyboard-cancel"], "exists == false")
         swipe("f")
         XCTAssertTrue(app.cells["emoji-1-0"].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// 打字时不触发编辑类滑动, on as installed: typing pinyin, G's down swipe does nothing and the code stays; a second
+    /// after Space it runs.
+    func testAnEditingSwipeWhileTypingDoesNothing() throws {
+        try launch(["-text", "ok"], options: "key_swipes=full/g.down\tfield_start")
+        type("hao")
+        swipe("g", up: false)
+        // the guard's notice takes the bar's place: the code kept shows by its candidates
+        XCTAssertEqual(app.buttons["cand-0"].label, "好")
+        XCTAssertEqual(fieldText(), "ok")
+        XCTAssertEqual(h.proxy.selection.location, 2)
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(preedit, "")
+        XCTAssertGreaterThan(h.proxy.selection.location, 2, fieldText())
+        h.advance(1.1)
+        swipe("g", up: false)
+        XCTAssertEqual(h.proxy.selection.location, 0, fieldText())
     }
 
     /// 按键字符和快捷键's lists: Q's swipe types its first, ★; W's switched off has no first, its swipe a tap.

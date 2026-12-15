@@ -1357,7 +1357,7 @@ impl Session for TableSession<'_> {
         !self.looking_up()
             && !(self.has_entry() && self.options.selection_keys.contains(&c))
             && self.is_code(c)
-            && self.options.auto_select
+            && self.options.top_on_next
             && self.typing_at_end()
             && self.ends_code(c)
     }

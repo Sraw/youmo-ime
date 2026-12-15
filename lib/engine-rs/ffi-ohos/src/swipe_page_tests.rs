@@ -127,6 +127,23 @@ fn the_long_press_editor_adds_refuses_key_codes_and_is_saved_with_the_key() {
 }
 
 #[test]
+fn a_key_refused_as_too_long_keeps_its_long_press_edits_for_the_next_ok() {
+    let mut door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
+    let long = text(&"长".repeat(youmo_board::shortcut::MAX_TEXT));
+    let refused = ('a'..='z').map(|c| format!("full/{c}")).find(|k| {
+        door.open_key(k, k, "qwerty");
+        door.editor_add("★", "");
+        !door.save_key(k, &long, &long, Some(&long), Some(&long))
+    });
+    let k = refused.expect("key_swipes reached what a backup restores");
+    assert!(door.too_long());
+    assert!(door.editor_state().unwrap().items.iter().any(|i| i.text == "★"), "the dialog's edits are still there");
+    assert!(door.save_key(&k, &kind("first"), &kind("first"), None, None));
+    door.open_key(&k, &k, "qwerty");
+    assert!(door.editor_state().unwrap().items.iter().any(|i| i.text == "★"), "saved with its long press");
+}
+
+#[test]
 fn a_full_editor_says_so_and_variables_are_one_item() {
     let mut door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
     door.open_key("fn/comma", "fn/comma", "qwerty");

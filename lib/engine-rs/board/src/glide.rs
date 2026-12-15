@@ -24,8 +24,8 @@ pub const NINE_KEYS_DOWN: f32 = 0.8;
 
 /// A stroke lifted sooner than this (ms from its down) and shorter (in key heights) may be a fast tap that drifted
 /// toward the next key: 25–30dp on a nine-key row of ~65dp.
-/// Under 低 (0.8 of the key) the band between the lift and this is empty on purpose: such a drift is a tap already,
-/// and a hold would only delay real strokes.
+/// Under 低 (0.8 of the key) the band between the lift and this is empty on purpose on keys up to ~85dp tall (past
+/// that the lift stops at 64dp): such a drift is a tap already, and a hold would only delay real strokes.
 const QUICK_MS: i64 = 200;
 const QUICK_KEYS: f32 = 0.75;
 

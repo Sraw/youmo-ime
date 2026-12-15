@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import android.graphics.Rect
 import android.text.InputType
+import android.view.KeyEvent
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -189,12 +190,20 @@ class T9UatTest {
     @Test
     @Uat("T9-103")
     fun startOverOnAnEmptyFieldTypesNothing() {
-        val h = harness().start()
+        val keys = mutableListOf<String>()
+        val h = harness().start { f ->
+            f.setOnKeyListener { _, code, e ->
+                keys += "${if (e.action == KeyEvent.ACTION_DOWN) "v" else "^"}$code"
+                false
+            }
+        }
         h.tap(h.key("重输"))
         // the screen's Clear, which the host gives the input method as its Escape and never the app
         assertEquals(listOf("sendKey(sym=${KeySyms.CLEAR}, states=536870912, code=0, up=false)"), h.sentKeys())
+        assertEquals(emptyList<String>(), keys)
         // a layout's Escape left unhandled comes back with its U+001B: the app's Esc key, never the character typed
         h.emit(HostEvent.Key(FcitxKeyMapping.FcitxKey_Escape, KeyStates.Virtual.states.toInt(), 0x1B, false, 0))
+        assertEquals(listOf("v${KeyEvent.KEYCODE_ESCAPE}", "^${KeyEvent.KEYCODE_ESCAPE}"), keys)
         assertEquals("", h.field.text.toString())
     }
 

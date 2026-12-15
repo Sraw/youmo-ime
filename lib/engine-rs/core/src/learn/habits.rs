@@ -549,16 +549,16 @@ impl Habits for LogHabits {
             let fresh = c.whole.as_ref().is_some_and(|(id, v, day, _)| (*id, *v, *day) == (s.id, s.version, s.day));
             if !fresh {
                 let from = s.day.wrapping_sub(WINDOW).wrapping_add(1);
-                // by characters, not UTF-16 units, a segment being a character; the stroke table holds the BMP's alone,
-                // so a word with an extension-area character is still not matched by strokes
+                // by characters, not UTF-16 units, a segment being a character; 分词 matches a word a UTF-16 unit a
+                // part, so one with a character past the BMP is still not matched by strokes
                 let mut counted: Vec<(&Text, i32, usize)> = s
                     .word_uses
                     .iter()
-                    .map(|(text, readings)| (text, readings, char::decode_utf16(text.iter().copied()).count()))
-                    .filter(|(_, _, chars)| *chars > 1)
-                    .filter_map(|(text, readings, chars)| {
+                    .filter(|(text, _)| text.len() > 1)
+                    .filter_map(|(text, readings)| {
                         let n = readings.get(&[][..]).map_or(0, |u| u.sum_from(from));
-                        (n > 0).then_some((text, n, chars))
+                        let chars = || char::decode_utf16(text.iter().copied()).count();
+                        (n > 0).then(chars).filter(|&chars| chars > 1).map(|chars| (text, n, chars))
                     })
                     .collect();
                 counted.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(b.0)));

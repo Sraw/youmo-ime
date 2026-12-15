@@ -88,10 +88,11 @@ object VoiceHotwords {
     fun ofUser(words: List<UserWord>, held: Set<String> = emptySet(), chars: Collection<String> = emptyList()): Words {
         val kept = unheld(words, held)
         fun spell(kinds: (UserWord.Kind) -> Boolean) = kept.asSequence()
+            // added first whatever the caller's order: a word also learned keeps the added score
+            .sortedBy { it.kind != UserWord.Kind.ADDED }
             // a table's remembered words are the table's: voice does not listen for them
             .filter { kinds(it.kind) && it.table.isEmpty() }
             .mapNotNull { word -> HotwordSpelling.spelled(word.text)?.let { it to word.kind } }
-            // added and learned both: added, which comes first
             .distinctBy { it.first }
             .take(MAX_USER)
             // sherpa-onnx's own bonus for one hotword, after its tokens

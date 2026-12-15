@@ -111,10 +111,13 @@ class KeySettingsParityTest : KeyParity(SEED) {
         is SwipeSlot.Command -> "command ${slot.asText} ${slot.label} ${slot.command.key} ${slot.command.group} ${slot.command.stroke} ${slot.command.readsField}"
     }
 
+    // the same list as the entries before Left and Right, in their order: the seeded picks, so the golden file, stay
+    private val beforeSides = KeyMarks.At.entries - setOf(KeyMarks.At.Left, KeyMarks.At.Right)
+
     private fun migrationCase() = listOf(
         "${random.nextInt(SwipeLayers.entries.size + 1)}", "${random.nextBoolean()}", if (random.nextInt(3) == 0) "" else shortcutText(),
         // the places before left and right: what the older settings migrated from had
-        pick(KeyMarks.At.entries.take(7)).name, pick(KeyMarks.At.entries.take(7)).name, pick(listOf("Up", "Down", "Disabled", "")),
+        pick(beforeSides).name, pick(beforeSides).name, pick(listOf("Up", "Down", "Disabled", "")),
     )
 
     private fun migration(f: List<String>): List<Any?> {

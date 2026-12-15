@@ -1067,13 +1067,16 @@ private fun checkCover(cover: String, options: Options, info: CharInfo, out: App
         out.appendLine("  of ${File(cover).name}'s ${chars.size}: $what ${chars.size - missing.size} (${"%.1f".format(Locale.ROOT, share * 100)}%)")
         val floor = FLOORS[what] ?: 1.0
         val most = MOST_MISSING[what] ?: Int.MAX_VALUE
-        if (share < floor || missing.size > most) {
+        if (coverFails(missing.size, chars.size, floor, most)) {
             val some = missing.take(MISSING_SHOWN).joinToString("") { String(Character.toChars(it)) }
             throw SourceException(cover, 0, "${missing.size} characters without $what, below ${floor * 100}% or over $most: $some")
         }
     }
     checkTable(cover, options, chars, out)
 }
+
+// below the floor's share, or more missing than [most]
+internal fun coverFails(missing: Int, total: Int, floor: Double, most: Int) = 1 - missing.toDouble() / total < floor || missing > most
 
 // handwriting reads every character of the 通用规范汉字表, as stroke input and the stroke filter do
 private fun checkTable(cover: String, options: Options, chars: IntArray, out: Appendable) {

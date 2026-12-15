@@ -889,7 +889,7 @@ impl<'a> Content<'a> {
                 Some(_) if short && at.middle() => {
                     key_marks::low_order(at).into_iter().filter_map(At::corner).find(|c| !used.contains(c))
                 }
-                Some(s) if short || corner & if w.dir == Dir::Left { 1 } else { 2 } != 0 => {
+                Some(s) if short || (corner & if w.dir == Dir::Left { 1 } else { 2 }) != 0 => {
                     key_marks::cornered(s, &used)
                 }
                 s => s.filter(|s| !used.contains(s)),

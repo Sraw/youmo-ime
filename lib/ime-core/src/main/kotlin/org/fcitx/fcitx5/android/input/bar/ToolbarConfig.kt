@@ -49,6 +49,7 @@ enum class ToolbarButton(val key: String) {
     /** One character, held to repeat, as the editing panel's arrows. */
     CursorLeft("cursor_left"),
     CursorRight("cursor_right"),
+
     /** 按键音 and 振动: the settings page's switches (sound_on_keypress, haptic_on_keypress), lit unless 禁用. */
     KeySound("key_sound"),
     Vibration("vibration");

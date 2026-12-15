@@ -35,7 +35,14 @@ use youmo_voice::writing::{Rule, VoiceWriting};
 pub struct Samples(pub Vec<f32>);
 
 uniffi::custom_type!(Samples, Vec<u8>, {
-    lower: |s| s.0.iter().flat_map(|f| f.to_le_bytes()).collect(),
+    // sized up front: a flat_map's size hint is 0, so collecting it regrows the buffer
+    lower: |s| {
+        let mut b = Vec::with_capacity(s.0.len() * 4);
+        for f in &s.0 {
+            b.extend_from_slice(&f.to_le_bytes());
+        }
+        b
+    },
     try_lift: |b| {
         if !b.len().is_multiple_of(4) {
             return Err(uniffi::deps::anyhow::anyhow!("samples of {} bytes", b.len()));
@@ -517,8 +524,8 @@ impl RsVoiceProbe {
     }
 
     /// silero's inputs, each to be scored in order.
-    pub fn pcm(&self, samples: Vec<f32>) -> Vec<Vec<f32>> {
-        self.0.lock().map_or_else(|_| Vec::new(), |mut p| p.pcm(&samples))
+    pub fn pcm(&self, samples: Samples) -> Vec<Samples> {
+        self.0.lock().map_or_else(|_| Vec::new(), |mut p| p.pcm(&samples.0).into_iter().map(Samples).collect())
     }
 
     pub fn scored(&self, odds: Vec<f32>) -> RsProbeState {
@@ -834,7 +841,7 @@ mod tests {
     #[test]
     fn the_probe_hears_at_each_sensitivity() {
         let p = RsVoiceProbe::new();
-        assert_eq!(2, p.pcm(vec![0.01; 1100]).len());
+        assert_eq!(2, p.pcm(Samples(vec![0.01; 1100])).len());
         let s = p.scored(vec![0.3; 5]);
         assert_eq!((vec![false, true, true], vec![false, true, true]), (s.speaking, s.heard));
     }

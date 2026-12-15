@@ -286,7 +286,7 @@ impl KeyResolver {
                 shortcuts.push((way, mark.clone()));
             }
             // a character key's sideways marks only while that way is on: off, the env is as before them
-            for way in [Way::Left, Way::Right].into_iter().filter(|&w| r.swipe.char && state.ways.on(w)) {
+            for way in [Way::Left, Way::Right].into_iter().filter(|&w| r.swipe.sideways && state.ways.on(w)) {
                 let named = format!("{name}:{}", way.key());
                 if self.slots.is_set_way(name, way) {
                     user.push(named.clone());

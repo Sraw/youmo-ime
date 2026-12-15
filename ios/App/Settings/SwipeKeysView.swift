@@ -212,7 +212,8 @@ struct SwipeKeysView: View {
     @ViewBuilder
     private func keyCard(_ t: SwipeTab) -> some View {
         Section {
-            let named = Self.ways().shown(sideways: t.form != "fn").map(\.name).joined(separator: "、")
+            let ways = Self.ways()
+            let named = ways.shown(sideways: t.form != "fn").map(\.name).joined(separator: "、")
             Text(t.form == "full" ? "点一个键，改它长按弹出的字符，和\(named)做什么。" :
                 t.form == "fn" ? "点一个键，改它\(named)做什么。" : "点一个键，改它\(named)做什么，和长按弹出的字符。")
                 .font(.footnote)
@@ -220,7 +221,7 @@ struct SwipeKeysView: View {
             VStack(spacing: 6) {
                 ForEach(Array(t.rows.enumerated()), id: \.offset) { _, row in
                     HStack(spacing: 4) {
-                        ForEach(row, id: \.slotKey) { cap in keyButton(cap, function: t.form == "fn") }
+                        ForEach(row, id: \.slotKey) { cap in keyButton(cap, function: t.form == "fn", ways: ways) }
                         if t.leftAligned { Spacer(minLength: 0) }
                     }
                 }
@@ -239,7 +240,7 @@ struct SwipeKeysView: View {
         "separator": "分词（14/18/26 键）",
     ]
 
-    private func keyButton(_ cap: SwipeCap, function: Bool) -> some View {
+    private func keyButton(_ cap: SwipeCap, function: Bool, ways: Ways) -> some View {
         let label = function ? Self.functionNames[cap.label] ?? cap.label : cap.label
         let on = selected.contains(cap.slotKey)
         return Button {
@@ -263,14 +264,13 @@ struct SwipeKeysView: View {
         .accessibilityIdentifier("swipeKey-\(cap.slotKey)")
         .accessibilityLabel(label)
         .accessibilityValue([cap.marked ? "已编辑 \(label)" : nil, cap.longOff ? "长按这个键不弹出字符。" : nil,
-                             Self.said(cap), cap.elsewhere ? "在功能键页改 \(cap.label)" : nil].compactMap { $0 }.joined(separator: " "))
+                             Self.said(cap, ways), cap.elsewhere ? "在功能键页改 \(cap.label)" : nil].compactMap { $0 }.joined(separator: " "))
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     /// e.g. 上滑 长按首选，下滑 全选; a side 滑行输入 takes left unsaid, as the key draws no mark for it.
-    static func said(_ cap: SwipeCap) -> String? {
+    static func said(_ cap: SwipeCap, _ on: Ways) -> String? {
         let slots = ["up": cap.up, "down": cap.down, "left": cap.left, "right": cap.right]
-        let on = ways()
         let ways = on.shown(sideways: cap.sideways).filter { !(on.glide && ["left", "right"].contains($0.id)) }
             .compactMap { w in slots[w.id].flatMap(short).map { "\(w.name) \($0)" } }
         return ways.isEmpty ? nil : ways.joined(separator: "，")

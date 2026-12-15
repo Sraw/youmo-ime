@@ -361,7 +361,7 @@ class StrokeSession(
             addedAt = added.changes()
             ownBy.fill(null)
         }
-        // strokes are of the BMP's characters alone: a word of another plane is none here
+        // a word's parts are one UTF-16 unit each (StrokeWords matches by length): a word with another plane's character is none here
         fun fits(text: String) = text.length == n && text.none(Char::isSurrogate)
         return ownBy[n] ?: (
             user.ownWords().filter { (e, _) -> fits(e.text) }.sortedByDescending { it.second }.map { it.first.text } +

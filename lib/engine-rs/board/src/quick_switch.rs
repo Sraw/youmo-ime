@@ -18,6 +18,8 @@ pub struct QuickSwitch {
     /// In use as last seen.
     pub current: Option<String>,
     pub burst: Option<Burst>,
+    /// Put up by a field, not chosen ([QuickSwitch::field_put]): told again it is still not counted.
+    pub held: Option<String>,
 }
 
 /// Presses close together: the last one's time, the one in use when the first came and the previous then.
@@ -51,6 +53,10 @@ impl QuickSwitch {
                 return;
             }
         }
+        if self.held.as_deref() == Some(im) {
+            return;
+        }
+        self.held = None;
         if self.current.as_deref() == Some(im) {
             return;
         }
@@ -59,6 +65,12 @@ impl QuickSwitch {
         }
         // a switch of another kind between two presses: the next press starts afresh
         self.burst = None;
+    }
+
+    /// A field put `im` up itself (a password's English): no one's choice, so not counted, nor when told again as the
+    /// field is left (Android's host re-tells it under the next field's flags before switching back).
+    pub fn field_put(&mut self, im: &str) {
+        self.held = Some(im.into());
     }
 
     /// Where a press at `now_ms` would go, nothing changed: 选输入法 puts the finger there.
@@ -70,6 +82,7 @@ impl QuickSwitch {
     /// Where a press at `now_ms` goes, `quick` the setting; None: nowhere (one input method). The ones a burst passes
     /// through are not counted as used: after it, the previous is where it began.
     pub fn press<'a>(&mut self, current: &str, enabled: &'a [String], now_ms: i64, quick: bool) -> Option<&'a str> {
+        self.held = None;
         let going_on = self.burst.as_ref().filter(|b| (0..BURST_MS).contains(&(now_ms - b.at_ms))).cloned();
         // within a burst the platform's current may still be one the burst left, its change not through yet
         if going_on.is_none() {
@@ -118,7 +131,7 @@ impl QuickSwitch {
     /// The whole state as one text, for a platform that keeps it between calls ([QuickSwitch::decode]).
     pub fn encode(&self) -> String {
         let o = |v: &Option<String>| v.clone().unwrap_or_default();
-        let mut f = vec![o(&self.previous), o(&self.current)];
+        let mut f = vec![o(&self.previous), o(&self.current), o(&self.held)];
         if let Some(b) = &self.burst {
             f.extend([b.at_ms.to_string(), b.origin.clone(), o(&b.before), b.walked.clone(), o(&b.skip)]);
             f.extend(b.pending.iter().cloned());
@@ -130,15 +143,15 @@ impl QuickSwitch {
     pub fn decode(text: &str) -> Self {
         let f: Vec<&str> = text.split(SEP).collect();
         let o = |i: usize| f.get(i).filter(|v| !v.is_empty()).map(|v| v.to_string());
-        let burst = f.get(2).and_then(|at| at.parse().ok()).filter(|_| f.len() >= 7).map(|at_ms| Burst {
+        let burst = f.get(3).and_then(|at| at.parse().ok()).filter(|_| f.len() >= 8).map(|at_ms| Burst {
             at_ms,
-            origin: f[3].into(),
-            before: o(4),
-            walked: f[5].into(),
-            skip: o(6),
-            pending: f[7..].iter().map(|p| p.to_string()).collect(),
+            origin: f[4].into(),
+            before: o(5),
+            walked: f[6].into(),
+            skip: o(7),
+            pending: f[8..].iter().map(|p| p.to_string()).collect(),
         });
-        Self { previous: o(0), current: o(1), burst }
+        Self { previous: o(0), current: o(1), burst, held: o(2) }
     }
 }
 
@@ -223,7 +236,38 @@ mod tests {
         q.press("wubi", &all, 300, true);
         assert_eq!(QuickSwitch::decode(&q.encode()), q);
         assert_eq!(QuickSwitch::decode(""), QuickSwitch::default());
-        assert_eq!(QuickSwitch::decode("x\u{1f}y\u{1f}nope"), seen("y", Some("x")));
+        assert_eq!(QuickSwitch::decode("x\u{1f}y\u{1f}\u{1f}nope"), seen("y", Some("x")));
+        q.field_put("english");
+        assert_eq!(QuickSwitch::decode(&q.encode()), q);
+    }
+
+    #[test]
+    fn a_fields_own_is_not_counted_though_told_again_as_it_is_left() {
+        let all = list(&["pinyin", "english", "wubi"]);
+        let mut q = seen("pinyin", None);
+        q.press("pinyin", &all, 0, true);
+        q.press("english", &all, 300, true);
+        q.changed("english");
+        q.changed("wubi");
+        // a password field's English, told again under the next field's flags, then the switch back
+        q.field_put("english");
+        q.changed("english");
+        q.changed("wubi");
+        assert_eq!(q.previous.as_deref(), Some("pinyin"));
+        assert_eq!(q.press("wubi", &all, 5_000, true), Some("pinyin"));
+        // once another came it is a choice again
+        let mut t = seen("wubi", Some("pinyin"));
+        t.field_put("english");
+        t.changed("wubi");
+        t.changed("english");
+        assert_eq!(t.previous.as_deref(), Some("wubi"));
+        // nor after a press, a choice
+        let mut p = seen("wubi", Some("pinyin"));
+        p.field_put("english");
+        assert_eq!(p.press("wubi", &all, 0, true), Some("pinyin"));
+        p.changed("pinyin");
+        p.changed("english");
+        assert_eq!(p.previous.as_deref(), Some("pinyin"));
     }
 
     #[test]

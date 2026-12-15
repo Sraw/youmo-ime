@@ -19,8 +19,8 @@ pub enum DoubleSpace {
 }
 
 /// Whether a space tapped `since_last_ms` after the last one (negative: none, or another key between) is the second of a
-/// pair; never in English, a terminal's raw keys, an address's field (a URL's or a mail's, where Chinese stays on), or
-/// with the setting off.
+/// pair; never in English, a field typed as it is (`raw_keys`: a terminal's, a password's, a number's or a phone's), an
+/// address's field (a URL's or a mail's, where Chinese stays on), or with the setting off.
 pub fn twice(since_last_ms: i64, on: bool, english: bool, raw_keys: bool, address: bool) -> bool {
     on && !english && !raw_keys && !address && (0..WINDOW_MS).contains(&since_last_ms)
 }

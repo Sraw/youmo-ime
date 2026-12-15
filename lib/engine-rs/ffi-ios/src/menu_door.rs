@@ -87,7 +87,7 @@ pub fn filter_bar_height(row: i32) -> i32 {
     expanded_layout::filter_bar_height(row)
 }
 
-/// What that bar filters [im]'s candidates by: 0 none (no bar), 1 strokes, 2 tones and strokes.
+/// What that bar filters [im]'s candidates by: 0 none (no bar), 1 strokes, 2 tones and strokes, 3 lone characters alone.
 #[uniffi::export]
 pub fn filter_bar(im: String) -> i32 {
     expanded_layout::FilterBar::of(&im).code()

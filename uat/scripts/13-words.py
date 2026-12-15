@@ -46,6 +46,8 @@ PIECES = {"蓝鲸花园": [("lanjinghuayuan", "蓝鲸花园")], "幽默": [("you
           "徐竫": [("xu", "徐"), ("jing", "竫")],
           # WD-78: added by hand over the whole of youmohou
           "油墨后": [("youmo", "油墨"), ("hou", "后")],
+          # PY-345 (06-pinyin.py): added by hand, then pinned on youmo
+          "有膜": [("you", "有"), ("mo", "膜")],
           "你好": [("nihao", "你好")], "您好呀": [("ninhao", "您好"), ("ya", "呀")],
           # VO-56 (12-voice.py) adds it through add_word, which types it by these pieces
           "酒店式公寓": [("jiudian", "酒店"), ("shi", "式"), ("gongyu", "公寓")],

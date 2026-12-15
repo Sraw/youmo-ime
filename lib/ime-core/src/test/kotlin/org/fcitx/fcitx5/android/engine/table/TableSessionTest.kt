@@ -84,10 +84,7 @@ class TableSessionTest {
     }
 
     @Test
-    fun withAutoSelectAndTopOnNextOffNoKeyCommits() {
-        val t = session(TableOptions.WUBI.copy(autoSelect = false, topOnNext = false))
-        assertEquals("", t.type("trnt").first)
-        assertEquals("", t.type("a").first)
+    fun withTopOnNextOffALoneFullCodeStillCommitsButNoKeyTops() {
         val alone = session(TableOptions.WUBI.copy(topOnNext = false))
         assertEquals("我", alone.type("trnt").first)
         assertEquals("", alone.type("kkkka").first)

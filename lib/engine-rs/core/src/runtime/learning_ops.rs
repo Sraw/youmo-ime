@@ -734,8 +734,7 @@ mod tests {
             assert!(sentences.len() >= 2 && !before.contains(&"乭乇".to_string()), "{before:?}");
             assert!(e.add_word("乭乇", "ni'hao"));
             let after = shown_for(e, "nihao");
-            // the added word first, the decoder's first after it: as many of its own as there were sentences with
-            // the word put in, one
+            // the decoder reads the added word first itself, its own sentences after
             assert_eq!(after[..2], ["乭乇", sentences[0].as_str()], "{before:?} -> {after:?}");
         });
     }
@@ -777,31 +776,6 @@ mod tests {
     fn with_ahead(shown: &[String], with: impl Fn(&str) -> bool, n: usize) {
         let sentences: Vec<&String> = shown.iter().filter(|t| t.chars().count() >= 3).collect();
         assert!(sentences.len() >= n && sentences[..n].iter().all(|t| with(t)), "{shown:?}");
-    }
-
-    // youmohoule: 油墨后 added over part of the keys left only sentences with it
-    #[test]
-    fn a_word_added_over_part_of_the_input_goes_first_the_decoders_sentences_after() {
-        fixture(|e| {
-            assert_eq!(shown_for(e, "nihaoma")[0], "乲义下");
-            assert!(e.add_word("乭乇", "ni'hao"));
-            let after = shown_for(e, "nihaoma");
-            assert_eq!(after[0], "乭乇下", "{after:?}");
-            assert!(after.contains(&"乲义下".to_string()), "{after:?}");
-        });
-    }
-
-    // the decoder reads 乭乇乧 itself, the word already in: one with it, in its own place ahead of 乲义下, not where
-    // 乲义乧 put in would go
-    #[test]
-    fn a_sentence_the_decoder_reads_with_the_word_already_goes_with_them() {
-        fixture(|e| {
-            assert!(e.add_word("乭乇", "ni'hao"));
-            let after = shown_for(e, "nihaoma");
-            with_ahead(&after, |t| t.starts_with("乭乇"), PUT_FIRST);
-            let at = |t: &str| after.iter().position(|s| s == t).expect("shown");
-            assert!(at("乭乇乧") < at("乲义下"), "{after:?}");
-        });
     }
 
     // 乲义书 used under nihaoma goes up after the first, as habits rank: among the decoder's own, not over the two with
@@ -894,22 +868,28 @@ mod tests {
         });
     }
 
-    // 亰丌 pinned reads xian as xi an, its ends on the decoder's first 亶下's: put in, it still goes after that one
+    // 亰丌 pinned reads xian as xi an, its ends on the decoder's first 亶下's: put in, it still goes after that one;
+    // over the whole of xian it is first, split otherwise than the decoder's 亶 or not
     #[test]
     fn a_sentence_put_in_split_otherwise_goes_after_the_one_it_was_made_of() {
         fixture(|e| {
             let shown = shown_for(e, "xian");
+            assert_eq!(shown[0], "亶", "the decoder's first");
             let i = shown.iter().position(|t| t == "亰丌").expect("shown");
             e.on_event(im::PINYIN, event::PIN, i as i32, true, None);
+            let whole = shown_for(e, "xian");
+            assert_eq!(whole[0], "亰丌", "{whole:?}");
             let after = shown_for(e, "xianma");
             assert_eq!(after[0], "亶下", "{after:?}");
         });
     }
 
-    // the decoder reads the added 乭乇 first itself: the lists are its own, as without the word kept
+    // the decoder reads the added 乭乇 first itself: the lists are its own, as without the word kept. youmohoule: 油墨后
+    // added over part of the keys left only sentences with it; 乲义下, the first without the word, stays
     #[test]
     fn where_the_decoder_reads_the_word_first_nothing_is_put_in() {
         fixture(|e| {
+            assert_eq!(shown_for(e, "nihaoma")[0], "乲义下");
             assert!(e.add_word("乭乇", "ni'hao"));
             let sentences =
                 |shown: Vec<String>, n: usize| shown.into_iter().filter(|t| t.chars().count() == n).collect::<Vec<_>>();

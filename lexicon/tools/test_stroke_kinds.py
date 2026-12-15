@@ -69,6 +69,12 @@ class StrokeKindsTest(unittest.TestCase):
         # no parts: the mainland list's one order of its count
         self.assertEqual((None, 'pn', 'rime-mainland'), derive(levels={'乂'}, total={'乂': 2}).standard('乂'))
 
+    def test_a_doubled_part_takes_the_shapes_learned_at_its_own_place(self):
+        d = stroke_kinds.Derive(
+            stroke_kinds.read_rime(RIME.splitlines(True)), stroke_kinds.read_tsv((TSV + "林\tH S P D H S P N\n").splitlines(True)),
+            stroke_kinds.read_chaizi(CHAIZI.splitlines(True)), {}, set(), {})
+        self.assertEqual([['H', 'S', 'P', 'D', 'H', 'S', 'P', 'N']], d.composed_shapes('林'))
+
     def test_every_character_but_the_tsvs_is_written_from_the_bmp_and_the_8105(self):
         with tempfile.TemporaryDirectory() as tmp:
             def write(name, text):

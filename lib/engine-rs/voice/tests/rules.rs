@@ -189,6 +189,33 @@ fn a_word_with_no_answer_is_asked_again_once_as_a_timed_out_answer_is_empty_too(
     assert_eq!(vec![t("坏词"), t("坏词")], *l.asked.borrow());
 }
 
+// the platform's answer one score short: the first way, as with no answer, not a panic
+struct Short(Alike);
+
+impl Language for Short {
+    fn boundaries(&mut self, texts: &[Text]) -> HashMap<Text, Vec<i32>> {
+        self.0.boundaries(texts)
+    }
+
+    fn log_probs(&mut self, texts: &[Text]) -> Option<Vec<f32>> {
+        self.0.log_probs(texts).map(|mut s| {
+            s.pop();
+            s
+        })
+    }
+
+    fn alike(&mut self, text: &[u16]) -> Vec<Text> {
+        self.0.alike(text)
+    }
+}
+
+#[test]
+fn scores_not_one_a_way_are_taken_as_none() {
+    let mut l = Short(alike(&[("龘", &["达", "大"]), ("坏词", &["坏瓷", "怀瓷"])]));
+    assert_eq!(t("你好达"), clean(blocking(&[], &["龘"]).fix(&t("你好龘"), &mut l)));
+    assert_eq!(t("坏瓷啊"), clean(blocking(&["坏词"], &[]).fix(&t("坏词啊"), &mut l)));
+}
+
 #[test]
 fn the_same_texts_held_characters_are_not_scored_again() {
     let mut l = standard();
@@ -403,4 +430,13 @@ fn closed_with_the_model_both_go_and_none_is_made_again() {
     assert_eq!("close", log(&p, 1).last().unwrap());
     assert!(!call(&mut h, FunPace::Draft, 800, 300));
     assert_eq!(2, sessions(&p));
+}
+
+#[test]
+fn dropped_without_a_close_both_go_all_the_same() {
+    let (p, mut h) = phone(31, true);
+    call(&mut h, FunPace::Draft, 800, 300);
+    drop(h);
+    assert_eq!("close", log(&p, 0).last().unwrap());
+    assert_eq!("close", log(&p, 1).last().unwrap());
 }

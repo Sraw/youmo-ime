@@ -17,6 +17,7 @@ import kotlin.math.abs
  * The lift after a vertical swipe on a key: each key has an up and a down slot, 上滑 and 下滑 each on or off. A
  * character key swiped a way that is off or to an empty slot types itself here (a touch that left its key is no
  * tap); both ways off, a swipe off is how a press is taken back. A function key is left as it was. Swiped and back is cancelled.
+ * Up and down alone: left and right are the Rust board's only, held by its own tests, not by parity with this oracle.
  */
 object KeySwipe {
 

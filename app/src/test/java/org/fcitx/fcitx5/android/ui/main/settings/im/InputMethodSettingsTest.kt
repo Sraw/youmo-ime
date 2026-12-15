@@ -170,6 +170,11 @@ class InputMethodSettingsTest {
         assertEquals(emptyList<String>(), notFor(EngineSettings.BUILT_IN_PHRASES))
         assertEquals(emptyList<String>(), notFor(EngineSettings.MODEL_LEVEL))
         assertEquals(emptyList<String>(), notFor("${EngineSettings.FUZZY}/${EngineSettings.TYPOS}"))
+        // the nine keys and 九键双拼 have no letter a key to type a code by, 注音 none at all
+        assertEquals(
+            listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE, InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN),
+            notFor(EngineSettings.AUX_CODE),
+        )
         // u and v are both on 8: only that pair is no use to the nine keys
         val fuzzy = rows.filterIsInstance<Flags>().single()
         assertEquals(mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE)), fuzzy.notFor)

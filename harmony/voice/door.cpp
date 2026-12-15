@@ -85,6 +85,61 @@ bool guarded(char *why, size_t size, F f) {
     return false;
 }
 
+// fa.cpp lets C++ exceptions out (an allocation for the 700 MB pack's weights, the tokenizer's): through the table
+// they would reach Rust and abort the process, so each becomes the call's own failure
+template<typename F>
+int32_t fa_guarded(F f) {
+    try {
+        return f();
+    } catch (...) {
+        return FA_ERROR;
+    }
+}
+
+int32_t fa_cpu_info_guarded(char *out, int32_t out_cap) {
+    try {
+        return fa_cpu_info(out, out_cap);
+    } catch (...) {
+        return 0;
+    }
+}
+
+fa_ctx *fa_open_guarded(const char *backend_dir, const char *enc_gguf, const char *llm_gguf, int32_t n_threads,
+                        uint64_t cpumask, uint32_t flags, char *err, size_t err_cap) {
+    fa_ctx *ctx = nullptr;
+    guarded(err, err_cap, [&] { ctx = fa_open(backend_dir, enc_gguf, llm_gguf, n_threads, cpumask, flags, err, err_cap); });
+    return ctx;
+}
+
+int32_t fa_tick_guarded(fa_ctx *ctx, const float *pcm, int32_t n, int32_t keep, int32_t max_tokens, int32_t final_,
+                        char *out, int32_t out_cap, fa_stats *st) {
+    return fa_guarded([&] { return fa_tick(ctx, pcm, n, keep, max_tokens, final_, out, out_cap, st); });
+}
+
+void fa_part_end_guarded(fa_ctx *ctx) {
+    try {
+        fa_part_end(ctx);
+    } catch (...) {
+    }
+}
+
+int32_t fa_decode_whole_guarded(fa_ctx *ctx, const float *pcm, int32_t n, const char *draft, const char *const *banned,
+                                int32_t n_banned, const char *const *hotwords, int32_t n_hotwords, int32_t max_tokens,
+                                char *out, int32_t out_cap, fa_stats *st) {
+    return fa_guarded([&] {
+        return fa_decode_whole(ctx, pcm, n, draft, banned, n_banned, hotwords, n_hotwords, max_tokens, out, out_cap, st);
+    });
+}
+
+int32_t fa_decode_seam_guarded(fa_ctx *ctx, const float *pcm, int32_t n, const char *prefix, const char *draft,
+                               const char *const *banned, int32_t n_banned, const char *const *hotwords,
+                               int32_t n_hotwords, int32_t max_tokens, char *out, int32_t out_cap, fa_stats *st) {
+    return fa_guarded([&] {
+        return fa_decode_seam(ctx, pcm, n, prefix, draft, banned, n_banned, hotwords, n_hotwords, max_tokens, out,
+                              out_cap, st);
+    });
+}
+
 } // namespace
 
 struct youmo_voice_tagger {
@@ -175,13 +230,13 @@ const youmo_voice_door *youmo_voice_door_table(void) {
         YoumoSherpaVadClear,
         YoumoSherpaVadReset,
         fa_cpu_missing,
-        fa_cpu_info,
-        fa_open,
+        fa_cpu_info_guarded,
+        fa_open_guarded,
         fa_close,
-        fa_tick,
-        fa_part_end,
-        fa_decode_whole,
-        fa_decode_seam,
+        fa_tick_guarded,
+        fa_part_end_guarded,
+        fa_decode_whole_guarded,
+        fa_decode_seam_guarded,
         fa_abort,
         fa_reset_abort,
         youmo_voice_tagger_open,

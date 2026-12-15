@@ -267,7 +267,7 @@
 - **前提**：无（JVM；真机上造不出这三种错）。
 - **操作**：按住空格说话，分别遇到：语音模型载入失败（还没听到什么）；说了「今天天气」后麦克风出错；说了「今天天气」后识别出错。每次出错后再松开手指。
 - **预期**：卡片上分别提示「语音模型载入失败」「无法使用麦克风」「语音识别出错」，「松开上屏」的提示收起；框里是出错前已经听到的（第一种是空的，后两种是「今天天气」），松开后不再上屏一遍。松开手指以后（收尾时）麦克风才出错的，不算出错：不提示，麦克风照常关掉，听到的照常上屏。
-- **JVM**：`VoiceFailureUatTest.eachFailureSaysItsOwnMessageAndWhatWasHeardIsTyped`（一张表三行，即上面三种错：假识别器 `FakeRecognizer.fail` 报出错，其后是真的 VoiceSession 和卡片）、`DeviceVoiceModelsMicrophoneTest.aReadThrowingIsTheMicrophoneLost`（真的 DeviceVoiceModels，读麦克风时抛异常报的是麦克风丢了，不是识别出错），在 `:app:testDebugUnitTest`；youmo-voice `voice/tests/run.rs` 的 the_microphone_lost_while_spoken_into_ends_the_talk_saying_so（说话中丢了报「无法使用麦克风」）和 the_microphone_lost_in_the_tail_ends_the_capture_and_still_types（松开手指以后才丢：不报失败，照样上屏）；设备上不跑。
+- **JVM**：`VoiceFailureUatTest.eachFailureSaysItsOwnMessageAndWhatWasHeardIsTyped`（一张表三行，即上面三种错：假识别器 `FakeRecognizer.fail` 报出错，其后是真的 VoiceSession 和卡片）、`DeviceVoiceModelsMicrophoneTest.aReadThrowingIsTheMicrophoneLost`（真的 DeviceVoiceModels，读麦克风时抛异常报的是麦克风丢了，不是识别出错），在 `:app:testDebugUnitTest`；youmo-voice `voice/tests/run.rs` 的 the_microphone_lost_while_spoken_into_ends_the_talk_saying_so（说话中丢了报「无法使用麦克风」）和 the_microphone_lost_in_the_tail_ends_the_capture_and_still_types（松开手指以后才丢：不报失败，照样上屏）、`VoiceTapUatTest.aTalkThatCannotBeMadeSaysSoAndTheNextTapTalks`（Rust 库载入失败：卡片说语音识别出错，键盘还在，再点能说）、`VoiceTapUatTest.aFunCallThatThrowsEndsTheTalkAndTheModelsClose`（增强语音的调用抛异常：说出错，模型照样关掉）；设备上不跑。
 
 ### VO-40 [P1] 模型还在载入时结束说话，麦克风随即关掉
 <!-- R25r2 F7829 (voice-7)：载入模型时关掉，麦克风一直开着 -->
@@ -543,8 +543,8 @@
 
 ### VO-80 [P0] 鸿蒙：在 App 里允许麦克风，键盘里没允许时去 App
 - **前提**：鸿蒙，有语音包（模拟器用 `VOICE_PACK` 的调试 HAP），没允许过麦克风。
-- **操作**：在框里点工具栏 🎤；点提示条的 **去允许**；在首页点 **允许使用麦克风**，系统框点允许；回到框里再点 🎤。
-- **预期**：第一次提示「先在幽默输入法 App 里允许麦克风」，**去允许** 打开 App 首页；允许后首页那一行不见了；再点 🎤 显示「准备中…」/「正在听…」，不再提示。
+- **操作**：在框里点工具栏 🎤；点提示条的 **去允许**；在首页点 **允许使用麦克风**，系统框点允许；回到框里再点 🎤。另做一遍：系统框点拒绝，再点 **允许使用麦克风**。
+- **预期**：第一次提示「先在幽默输入法 App 里允许麦克风」，**去允许** 打开 App 首页；允许后首页那一行不见了；再点 🎤 显示「准备中…」/「正在听…」，不再提示。拒绝过以后再点 **允许使用麦克风** 弹出系统设置的权限框（系统框不再弹），在那里允许后那一行不见了；**设置 → 语音输入** 的同一行和 **试一试** 的开始也一样。
 - **模拟器**：照做（V6 在 Pura 90 模拟器上跑过）。
 - **2026-12-13 鸿蒙模拟器（Pura 90，环境见本节开头）**：通过。HAP 里没打录音、也关了组里的录音（`--ps uat voice-clip-off`）时，点 🎤 提示「先在幽默输入法 App 里允许麦克风」和 **去允许**；首页 **允许使用麦克风** 弹系统框，Allow 后那一行不见了；再点 🎤 是「准备中…」（模拟器的麦克风读得到、但没有声音，一直停在「准备中…」）。基础访问模式的提示没法在模拟器上看：`ime -e io.github.sraw.youmo -b` 后键盘面板建不出来（hilog `panel create: {"code":1,…}`），框里没有键盘，点不到 🎤；要真机看基础模式下面板是否能出来。另：有录音（HAP 的 `VOICE_CLIP` 或组里的）时，基础模式和麦克风权限两个检查都跳过，所以测这两样的 HAP 不能打 `VOICE_CLIP`。
 
@@ -577,7 +577,13 @@
 - **2026-12-13 鸿蒙模拟器（Pura 90，环境见本节开头）**：鸿蒙这半通过。**备份全部** 的文件里有 `data/voice/writing.txt`；删掉那条后 **从备份恢复**，确认框写「会换成备份里的：设置、语音写法…」，恢复后语音写法里「微信 → WeChat」回来。安卓上恢复同一个文件这次没跑（要另起安卓模拟器，不要真机）。
 
 ### VO-88 [P1] 鸿蒙：灵敏度、试一试、标点换成空格
-- **前提**：鸿蒙，有语音包、允许了麦克风。
-- **操作**：**设置 → 语音输入** 看 **灵敏度**、**试一试灵敏度**、**标点换成空格**；点试一试的 **开始**，正常说一句、再很小声说一句，点「很高」，点 **停止**；打开 **标点换成空格**；点 🎤 说「我在用微信，走了3公里。」
-- **预期**：灵敏度默认「标准」；开始后这一行下面一条音量、三档各一行，说话后听到的档写「听到了」，点一档就选它（加粗），停止或离开这一页就不听了；没允许麦克风时提示先允许。打开标点换成空格后 **句末句号** 灰掉、写「开着「标点换成空格」时句末什么都不加」；说出来是「我在用微信 走了3公里」。
+- **前提**：鸿蒙，有语音包、允许了麦克风；**语音写法** 里没有自己加的写法、**单位写成符号** 关着（默认；VO-83 改过的要先改回）。
+- **操作**：**设置 → 语音输入** 看 **灵敏度**、**试一试灵敏度**、**标点换成空格**；点试一试的 **开始**，正常说一句、再很小声说一句，点「很高」，点 **停止**；打开 **标点换成空格**；点 🎤 说「我在用微信，走了3公里。」试一试开着时让别的应用占用麦克风（来电，或模拟器上另开一个录音的应用）。
+- **预期**：灵敏度默认「标准」；开始后这一行下面一条音量、三档各一行，说话后听到的档写「听到了」，点一档就选它（加粗），停止或离开这一页就不听了；没允许麦克风时提示先允许。打开标点换成空格后 **句末句号** 灰掉、写「开着「标点换成空格」时句末什么都不加」；说出来是「我在用微信 走了3公里」。麦克风被占用时试一试停下，按钮回到「开始」，提示「麦克风停了：点开始再试一次」。
 - **自动**：youmo-engine-ohos `voice::tests::silero_is_kept_for_the_next_talk_at_the_same_sensitivity_only`；`entry/src/test/Settings.test.ets` 的 `voice_settings_read_as_androids_and_the_writing_has_a_file_of_its_own`（两个键的默认值和读写）；规则同 VO-85、VO-86 的 youmo-voice 测试。
+
+### VO-89 [P1] 鸿蒙：加载中停下再点、增强语音连着说两次
+- **前提**：鸿蒙，增强语音包，允许了麦克风；键盘刚起来（模型还没加载过，或上次说话已过 1 分钟以上）。
+- **操作**：点 🎤，「加载中…」时点盖层结束，马上再点 🎤，说「今天天气很好」，点盖层；不到一分钟再点 🎤 说「我们走吧」，点盖层。
+- **预期**：第二次点 🎤 后「加载中…」接着变「正在听…」，模型不从头再加载一遍（hilog 里这一段 `voice load:` 只有一行）；两句都完整上屏，第二句开头不丢。
+- **自动**：youmo-engine-ohos `voice::tests::a_talk_begun_while_an_ended_one_loads_takes_its_models_and_loads_none`、`the_enhanced_voice_decodes_on_its_thread_and_types_its_text`（同一个 Fun 线程上连说两次）、`an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls`。

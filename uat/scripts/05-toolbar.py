@@ -226,12 +226,23 @@ def tb352(d):
     ime(d, desc="粘贴后回到键盘", after=0.6)
     check(not enter(), "解锁后还有 ⏎")
     back_to_keys(d)
-    d.open_page("text")
+    d.open_page("search")
     clip_panel(d)
+    check(not enter(), "搜索框里没锁时栏上有 ⏎")
     ime(d, desc="粘贴后停留", after=0.6)
-    check(not enter(), "只有一行的框里锁着有 ⏎")
-    ime(d, desc="粘贴后回到键盘", after=0.6)
-    return f"锁着时有 ⏎，框里「{t!r}」没发出去；解锁、只有一行的框里没有"
+    check(enter(), "搜索框（只有一行）里锁着没有 ⏎")
+    d.tap(clip_item(d, "公园").c, 0.8)
+    ime(d, desc="换行", after=1.0)
+    # the page's form shows 搜索：<text> once submitted, and lets the field go
+    searched = next((w for w in d.screen().texts("all") if w.startswith("搜索：")), "")
+    check(searched == "搜索：公园", f"搜索框里点 ⏎ 后：「{searched}」")
+    app_prefs(d, {"clipboard_return_after_paste": False})
+    d.open_page("chat")
+    clip_panel(d)
+    check(lock_desc(d) is None, f"粘贴后回到键盘关掉时栏上有锁：{lock_desc(d)}")
+    check(enter(), "粘贴后回到键盘关掉时栏上没有 ⏎")
+    d.shot(bar, "粘贴后回到键盘关掉：没有锁，有 ⏎")
+    return f"锁着时有 ⏎，框里「{t!r}」没发出去，解锁后没有；搜索框里锁着有，点了是{searched}；粘贴后回到键盘关掉时也有"
 
 
 @case("TB-355", mutates=True, visual=True)
@@ -1732,6 +1743,7 @@ def tb343(d):
     check(kept is not None and kept.get("checked") == "true", "回到这一页键盘的开关又关了")
     check(pinned is not None, "栏右边没有键盘按钮")
     return "滑得到分隔线下面；键盘挪到右边、打开后栏上有它，回来开关照旧"
+case("TB-371", needs="manual:横屏悬浮键盘在手势、三键导航下各拖到底边一次看停在哪、落点框在哪；落点框不在无障碍树里，脚本读不到；JVM 两条自己设 inset")(lambda d: None)
 case("TB-344", platforms="harmony", needs="manual:鸿蒙关着记录剪贴板历史时复制、打开后不补记；脚本待加，判断由 ClipRead.test.ets 断言")(lambda d: None)
 case("TB-347", platforms="harmony", needs="manual:鸿蒙；剪贴板搜索快打、删字，结果跟着搜索框里最后那串")(lambda d: None)
 case("TB-348", platforms="harmony", needs="manual:鸿蒙栏上的清掉最近按钮")(lambda d: None)

@@ -874,7 +874,7 @@ class KeyboardHarness(
         activities.clear()
         keyboardsWere?.let(::setKeyboards)
         codeRowWas?.let(ThemeManager.prefs.codeRow::setValue)
-            autoCapsWas?.let(AppPrefs.getInstance().keyboard.englishAutoCaps::setValue)
+        autoCapsWas?.let(AppPrefs.getInstance().keyboard.englishAutoCaps::setValue)
         HostDaemon.testConnection = null
         scope.cancel()
         // both kept: the destroy's failure not lost behind the idle's

@@ -35,7 +35,7 @@ func roots(_ phone: URL) throws -> BackupRoots {
 func caps(_ platform: BackupPlatform, _ phone: URL) -> BackupCaps {
     let android = platform == .android
     let owns: [BackupKind] = [.customPhrase, .commonWords, .rareChars, .voiceWriting, .quickPhrase, .fcitxConfig]
-    var restores = owns.filter { $0 != .voiceWriting || platform != .ohos }
+    var restores = owns
     restores += [.settings, .inputMethods, .learning, .englishBlocked, .dictionary, .theme, .layout]
     if android { restores += [.favorites, .android] }
     func builtIn(_ id: String, light: Bool = true) -> BackupBuiltIn {

@@ -1,8 +1,7 @@
 // 滑动图标位置: a way picked (those on), then one of nine places on a big key; a place another way on has is greyed and
-// says which (SwipePageDoor.markPlaces, scene's rule, as Android and iOS have it).
+// says which (markPlaces, scene's rule, as Android and iOS have it).
 import { common } from '@kit.AbilityKit';
-import { MarkPlace, SwipePageDoor } from 'libyoumo_ohos.so';
-import { storedOf } from '../common/KeySwipes';
+import { MarkPlace, markPlaces } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, SWIPE_WAYS, Writer } from '../common/Settings';
 
 const GREY = '#57606A';
@@ -49,7 +48,7 @@ struct SwipeMarkPlacesPage {
   }
 
   private places(): MarkPlace[] {
-    return new SwipePageDoor(storedOf(this.s), {}, {}).markPlaces(this.on(), this.at());
+    return markPlaces(this.on(), this.at());
   }
 
   private pick(position: string): void {

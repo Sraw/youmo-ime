@@ -3,7 +3,7 @@
 
 //! 笔画: characters and words by their strokes, `engine/stroke` of the Kotlin engine. [`Strokes`] reads
 //! `stroke.data` (each character's one order by its strokes' kinds `h s p n z`, the mainland's way); [`StrokeIndex`]
-//! finds a pattern's characters (`*` one stroke of any kind); [`StrokeWords`] finds words of 2 to 4
+//! finds a pattern's characters (`*` one stroke of any kind); [`StrokeWords`] finds words of 2 to 12
 //! by a pattern a character each (分词); [`StrokeFinder`] ranks them as the 笔画 session lists them;
 //! [`StrokeFilter`] keeps another input method's candidates by strokes drawn (笔画筛选) and [`lookup_found`] is
 //! pinyin's lookup by strokes (笔画查字). Text is UTF-16, as the Kotlin engine's `Char`s.

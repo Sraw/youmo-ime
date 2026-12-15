@@ -239,6 +239,20 @@ class PortableRestoreTest {
     }
 
     @Test
+    @Uat("PR-104")
+    fun aTablesAutoSelectFromBeforeTopOnNextTopsAsItDid() {
+        val phone = inUse()
+        val conf = File(phone.config, EngineOptions.PATH)
+        conf.parentFile!!.mkdirs()
+        conf.writeText(EngineOptions().apply { set("Wubi/AutoSelect", EngineOptions.TRUE); set("Wubi/TopOnNext", EngineOptions.TRUE) }.text())
+        // this app's exports carry every engine key, so an older backup's settings, as a restore hands them over, go in here
+        PhoneSettings(rawPrefs(), phone.config).writeSettings("""{"v":1,"values":{"Wubi/AutoSelect":false,"Erbi/AutoSelect":false,"Erbi/TopOnNext":true}}""")
+        val options = EngineOptions().apply { load(conf.readText()) }
+        assertEquals("False" to "False", options["Wubi/AutoSelect"] to options["Wubi/TopOnNext"])
+        assertEquals("a backup of 0.7.3 has both", "False" to "True", options["Erbi/AutoSelect"] to options["Erbi/TopOnNext"])
+    }
+
+    @Test
     fun settingsNotWrittenAreWrittenAtTheNextStart() {
         val phone = inUse()
         val conf = File(phone.config, EngineOptions.PATH)

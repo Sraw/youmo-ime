@@ -238,9 +238,10 @@ pub enum Ask {
     Show(Text),
 }
 
-/// [pick] for what shows while a stretch is said, never waited for: each place a word may go is answered once for the
-/// same few characters around it and the word, in a talk; the engine is asked on the side, one ask at a time, the
-/// latest text only, and its answer shown if that text is still what shows. Once the engine could not say, none asked.
+/// [pick] for what shows while a stretch is said, shown before the engine answers: each place a word may go is answered
+/// once for the same few characters around it and the word, in a talk; the engine is asked after (the owner's
+/// [Live::ask_step], which waits for it), one ask at a time, the latest text only, and its answer shown if that text is
+/// still what shows. Once the engine could not say, none asked.
 pub struct Live {
     homophones: Arc<VoiceHomophones>,
     blocked: Vec<Text>,
@@ -341,17 +342,12 @@ impl Live {
                 self.last_at.insert((span.from(), word), put);
             }
         }
-        let is_current = self.current.as_ref().is_some_and(|(t, b)| *t == text && *b == before);
         if !self.stopped && is_current {
-            put_in_words(&self.homophones, &text, &said, put_in);
+            self::put_in(&self.homophones, &text, &said, put_in);
             return Ask::Show(said);
         }
         Ask::Asked
     }
-}
-
-fn put_in_words(homophones: &VoiceHomophones, text: &[u16], said: &[u16], into: &mut Vec<Text>) {
-    put_in(homophones, text, said, into);
 }
 
 // the word model reads a place by what is around it: the same characters about it, the same answer

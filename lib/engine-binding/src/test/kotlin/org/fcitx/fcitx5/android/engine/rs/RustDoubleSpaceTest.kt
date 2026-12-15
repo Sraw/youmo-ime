@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** keys_door.rs's op 29 through the binding: each sub-op's arguments read in the order Kotlin packs them. */
+/** keys_door.rs's op 30 through the binding: each sub-op's arguments read in the order Kotlin packs them. */
 class RustDoubleSpaceTest {
     @Test
     fun aQuickPairInChineseIsOneAndTheRestAreNot() {

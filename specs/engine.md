@@ -413,8 +413,9 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   of those that hold one and those that do not show one follow as one, in the beam's order, each text once
   (the one holding the words where both read the same), as many as there were texts with every sentence put
   in, at most as many as the decoder gave: the first word or character moves down by the two put first, no
-  more. Where the decoder's first sentence holds them as it reads, with the same words, `enforce` changes
-  nothing (the user's 「如果解码器本身就会把它排到第一个，那我们为什么还需要加额外的步骤？」). `enforce` returns how
+  more. Where the decoder's first sentence holds them as it reads, with the same words, and no kept word
+  missing from it goes into another of its sentences (`Enforced.othersGoIn`), `enforce` changes nothing
+  (the user's 「如果解码器本身就会把它排到第一个，那我们为什么还需要加额外的步骤？」). `enforce` returns how
   many go first. A kept word is the user's choice, no ban on its keys' other readings (「油墨后」 added by hand
   once left 「幽默后」 nowhere on youmohou, nor 「幽默后了」 on youmohoule). The two stay ahead of every other
   sentence: the sentence model picks once over the decoder's order and its pick goes first of its block

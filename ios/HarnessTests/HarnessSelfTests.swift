@@ -4,6 +4,8 @@ import XCTest
 /// and the gate the keyboard shows without what it needs.
 final class HarnessSelfTests: HarnessCase {
     func testProxyCases() {
+        // as testProxySmoke: a wrong case not hiding the rest
+        continueAfterFailure = true
         for c in ProxyCases.all {
             let p = FakeProxy(kind: .swiftui)
             for op in c.ops {

@@ -70,7 +70,8 @@ ls -l "$out/libyoumo_voice.so"
 
 # silero, pinned as Android's (VoiceDataPlugin's APK_VAD_URL), converted by the same onnxruntime's Python tools in a
 # venv of DevEco's Python with hashed wheels. The conversion is not byte for byte the same each time, so what is
-# checked is that it needs no operator ort/operators.config leaves out.
+# checked is that it needs no operator, nor type of one, ort/operators.config leaves out: the library is built with
+# its types reduced, and a model needing another fails only when the phone opens it.
 vad_url=https://raw.githubusercontent.com/snakers4/silero-vad/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01/src/silero_vad/data/silero_vad.onnx
 vad_sha256=f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31
 if [ ! -f "$work/silero_vad.ort" ]; then
@@ -95,12 +96,15 @@ EOF
     "$work/venv/bin/python" -m pip install -q --disable-pip-version-check --only-binary :all: --require-hashes \
       -r "$work/requirements.txt" || { rm -rf "$work/venv"; exit 1; }
   fi
+  # --enable_type_reduction changes only the config written beside the model
   "$work/venv/bin/python" -I -m onnxruntime.tools.convert_onnx_models_to_ort --optimization_style Fixed \
-    --target_platform arm "$work/silero" >"$work/silero/convert.log" 2>&1
-  "$work/venv/bin/python" -I - "$work"/silero/*required_operators.config "$here/../ort/operators.config" <<'EOF'
+    --target_platform arm --enable_type_reduction "$work/silero" >"$work/silero/convert.log" 2>&1
+  "$work/venv/bin/python" -I - "$work"/silero/*required_operators_and_types.config "$here/../ort/operators.config" <<'EOF'
+import json
 import sys
 def ops(path):
-    found = set()
+    """{(domain, opset, name): {(inputs|outputs, index): types}, or None where the operator keeps every type}"""
+    found = {}
     for line in open(path):
         if line.strip() and not line.startswith("#"):
             domain, opset, names = line.strip().split(";", 2)
@@ -108,14 +112,22 @@ def ops(path):
             for ch in names + ",":
                 depth += (ch == "{") - (ch == "}")
                 if ch == "," and depth == 0:
-                    found.add((domain, opset, name.split("{")[0]))
+                    op, _, spec = name.partition("{")
+                    found[(domain, opset, op)] = None if not spec else {
+                        (io, i): set(types) for io, args in json.loads("{" + spec).items() for i, types in args.items()}
                     name = ""
                 else:
                     name += ch
     return found
-missing = ops(sys.argv[1]) - ops(sys.argv[2])
+need, have = ops(sys.argv[1]), ops(sys.argv[2])
+missing = sorted(k for k in need if k not in have)
 if missing:
-    sys.exit(f"silero needs operators ort/operators.config does not have: {sorted(missing)}")
+    sys.exit(f"silero needs operators ort/operators.config does not have: {missing}")
+# an argument the library lists keeps only those types; one it does not list keeps every type
+types = sorted((k, arg, sorted(t - have[k][arg])) for k, spec in need.items() if spec and have[k]
+               for arg, t in spec.items() if arg in have[k] and t - have[k][arg])
+if types:
+    sys.exit(f"silero needs types ort/operators.config does not have: {types}")
 EOF
   mv "$work/silero/silero_vad.ort" "$work/silero_vad.ort"
 fi

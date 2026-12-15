@@ -211,17 +211,8 @@ fn conditioned() -> Vec<SettingDef> {
             strokes(),
             "key_drawing",
         ),
-        shown(
-            def("StrokeSingles", Store::Engine, int(0, 5), Value::Int(2), SHARED, "shared_section_all"),
-            // a page reading no AuxCode (no engine options yet) is off, not on
-            Cond::Any(vec![
-                strokes(),
-                Cond::Fact("swipe_strokes"),
-                is("AuxCode", "Ziranma"),
-                is("AuxCode", "Imported"),
-            ]),
-            "key_drawing",
-        ),
+        // always shown: 展开候选's bar's stroke filter orders by it too, with no 笔画筛选 chosen
+        def("StrokeSingles", Store::Engine, int(0, 5), Value::Int(2), SHARED, "shared_section_all"),
         // always shown: 展开候选's bar filters by strokes with no 笔画筛选 chosen
         def(
             "StrokeMode",

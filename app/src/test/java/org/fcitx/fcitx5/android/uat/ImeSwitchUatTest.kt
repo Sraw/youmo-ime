@@ -9,6 +9,7 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.os.Looper
 import android.os.PersistableBundle
+import android.text.InputType
 import android.view.View
 import android.widget.CheckBox
 import android.widget.CompoundButton
@@ -52,13 +53,20 @@ class ImeSwitchUatTest {
     @get:Rule
     val prefs = PrefsRule()
 
-    private val h = KeyboardHarness().apply {
-        api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH)
-        api.enabledIme = api.availableIme
+    // made in the test, after PrefsRule's reset: the service makes the shared quick switch, which takes the previous
+    // input method from the prefs an earlier test in this JVM left, and writes only when it differs from that
+    private val harness = lazy {
+        KeyboardHarness().apply {
+            api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH)
+            api.enabledIme = api.availableIme
+        }
     }
+    private val h by harness
 
     @After
-    fun close() = h.close()
+    fun close() {
+        if (harness.isInitialized()) h.close()
+    }
 
     private fun told() = h.emit(HostEvent.InputMethodChanged(h.api.inputMethodEntryCached))
 
@@ -203,6 +211,24 @@ class ImeSwitchUatTest {
         // off: the list's order every time
         prefs.set(AppPrefs.getInstance().internal.quickSwitchInputMethods, false)
         assertEquals(listOf(english, five), listOf(globe(2000), globe(2000)))
+    }
+
+    @Test
+    @Uat("SET-26")
+    fun aPasswordFieldsEnglishIsNotTheOneGoneBackTo() {
+        h.api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH, wubi)
+        h.api.enabledIme = h.api.availableIme
+        h.start()
+        val (pinyin, five) = listOf(KeyboardHarness.PINYIN, wubi).map { it.uniqueName }
+        assertEquals(five, listOf(globe(100), globe(300)).last())
+        // the host's English in a password field, told again under the next field's flags as it is left, then 五笔
+        h.start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        h.emit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH))
+        h.start()
+        h.emit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH))
+        h.emit(HostEvent.InputMethodChanged(wubi))
+        assertEquals(pinyin, AppPrefs.getInstance().internal.lastOtherInputMethod.getValue())
+        assertEquals(pinyin, globe(2000))
     }
 
     @Test

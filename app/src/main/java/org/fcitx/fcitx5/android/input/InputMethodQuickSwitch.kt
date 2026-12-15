@@ -28,6 +28,11 @@ class InputMethodQuickSwitch(
         keepPrevious()
     }
 
+    fun fieldPut(im: String) {
+        rust.fieldPut(im)
+        keepPrevious()
+    }
+
     /** Null: nowhere to go. */
     fun press(current: String, enabled: List<String>): String? = rust.press(current, enabled, clock(), quick()).also { keepPrevious() }
 

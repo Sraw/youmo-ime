@@ -42,7 +42,8 @@ import { PET, PetHost, PetLayer } from './Pet';
 import { KeyboardStyle, STYLE } from './KeyboardStyle';
 import { DockMark, FloatingStrip, OneHandedSide } from './StyleViews';
 import { TextWidths } from './TextWidths';
-import { DrawnPop, Env, KeyboardActs, minuteNow, OpenPopup, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
+import { gapItem as columnGapItem } from './ColumnGap';
+import { DrawnPop, Env, KeyboardActs, minuteNow, nowMs, OpenPopup, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
 import { Settings } from '../common/Settings';
 import { SYMBOL_KEY, SideCategory, SymbolBoard } from './SymbolBoard';
 
@@ -53,6 +54,8 @@ const NINE_SIDE_SHOW = 4;
 const COLUMN_REST_MS = 120;
 // the column menu's side for the nine keys' column
 const NINE_COLUMN = -1;
+// the wide side area's columns are the menu's sides from here
+const WIDE_COLUMN = 1000;
 const THEME_FRAME_MS = 100;
 // past a key's bounds: its shadow's blur, as far as a moving key's frame is drawn again
 const MOTION_REACH = 24;
@@ -435,6 +438,9 @@ struct KeyboardPage {
   @Monitor('style.split')
   splitPlaced(): void {
     this.wideFingers?.cancel();
+    if (this.columnMenu.side >= WIDE_COLUMN) {
+      this.columnMenu.close();
+    }
     this.buildWide();
     this.layOutBar();
     this.drawBar();
@@ -502,7 +508,9 @@ struct KeyboardPage {
     switch (act.kind) {
       case 'pressed':
         this.widePressed = act.n === 1 ? key : undefined;
-        Typing.touched(act.n === 1);
+        this.acts.wideDown = act.n === 1;
+        // a finger still on the main keys keeps it touched
+        Typing.touched(act.n === 1 || this.acts.pressed.size > 0);
         break;
       case 'feel':
         if (act.n === 1) {
@@ -604,6 +612,7 @@ struct KeyboardPage {
   @Local scrollColumns: ScrollSide[] = [];
   @Local columnMenu: ColumnMenu = new ColumnMenu();
   private readonly columnScrollers: Scroller[] = [];
+  private readonly wideScrollers: Scroller[] = [];
   // the side's categories, the recently used first (SymbolPanel.RECENT); the one shown and its symbols, the recently
   // used as they were when it was shown, so a pick does not move them under the finger
   private readonly categories: SymbolCategory[] = [RECENT_CATEGORY, ...SYMBOLS];
@@ -655,15 +664,15 @@ struct KeyboardPage {
           const b = key.bounds;
           KeyFeedback.press(key.sound, key.kind);
           this.filterAct(key, { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' });
-        }));
+        }, () => [], 'filter:'));
       const wide = this.wideScene;
       const area = this.style.split;
       this.spokenKeys = side || wide === undefined || area === undefined ? filtered : filtered.concat(spoken(this.spokenKeys,
-        wide.keys, false, vp2px(area.areaX), this.barPxHeight, (key: KeyNode): void => {
+        wide.keys, false, this.getUIContext().vp2px(area.areaX), this.barPxHeight, (key: KeyNode): void => {
           const b = key.bounds;
           KeyFeedback.press(key.sound, key.kind);
           this.wideAct(key, { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' });
-        }, () => []));
+        }, () => [], 'wide:'));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'speech: %{public}s', (e as Error).message);
     }
@@ -1063,7 +1072,6 @@ struct KeyboardPage {
     return this.acts.pxWidth + this.style.splitLeft() + this.style.splitRight();
   }
 
-  // the keys' places for the UAT driver (uat.py's HarmonyDriver): the canvas has no node a key apart
   // what the scene leaves to the page: its slots in vp, the screen reader's keys, the keys and the bar drawn
   private built(scene: Scene, settings: Settings, ime: string, punctuation: Record<string, string>): void {
     // a debug build's alone: a release says nothing in the system log of when a layout (a password's, numbers) shows
@@ -1113,6 +1121,7 @@ struct KeyboardPage {
     c.restore();
   }
 
+  // the keys' places for the UAT driver (uat.py's HarmonyDriver): the canvas has no node a key apart
   private logKeys(scene: Scene): void {
     const line = scene.keys.map((k) => {
       const b = k.hit.bounds;
@@ -1249,7 +1258,6 @@ struct KeyboardPage {
     return CANDIDATES.face === 'idle' && !this.expanded && !this.shown.quick && !this.shown.clipboard;
   }
 
-  // the settings' pinyin keyboard, read as a field starts
   @Monitor('shown.opens', 'shown.flips')
   engineOpened(): void {
     this.acts.engineOpened();
@@ -1277,6 +1285,7 @@ struct KeyboardPage {
     // Android's ScrollColumns.toStart: a new field's columns from their first item, its marks the same list or not
     this.nineShows = '';
     this.columnScrollers.forEach((c: Scroller): void => c.scrollTo({ xOffset: 0, yOffset: 0 }));
+    this.wideScrollers.forEach((c: Scroller): void => c.scrollTo({ xOffset: 0, yOffset: 0 }));
     // told again: the driver clears the log, and this process may be from before
     this.loggedKeys = '';
     this.acts.rebuild();
@@ -1379,6 +1388,13 @@ struct KeyboardPage {
     .clipContent(ContentClipMode.CONTENT_ONLY)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
+    .onClick((e: ClickEvent) => {
+      const items = this.nineSideItems();
+      const i = this.gapItem(NINE_COLUMN, items.length, NINE_SIDE_SHOW, e.y);
+      if (i >= 0) {
+        this.nineSidePicked(i, items[i]);
+      }
+    })
     .onScrollStop(() => this.columnRested(NINE_COLUMN, this.nineSideItems().length, NINE_SIDE_SHOW))
     .id('nine-side')
   }
@@ -1402,10 +1418,6 @@ struct KeyboardPage {
   @Monitor('menu', 'card')
   menuChanged(): void {
     Typing.menuOpen = this.menu.length > 0 || this.card !== undefined;
-  }
-
-  private pickerRows(): string[] {
-    return Typing.enabledMethods();
   }
 
   // Android's InputMethodPickerDialog, and AddMoreInputMethodsPrompt where there is one to switch to: none
@@ -1672,7 +1684,7 @@ struct KeyboardPage {
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
             })
-            .onClick(() => cell.how === 'keypad' ? Typing.keypad(cell.text) : this.acts.typeItem(cell.text, cellCommit(cell)))
+            .onClick(() => this.columnPicked(cell))
             .gesture(LongPressGesture().onAction(() => this.columnHeld(at, i, cell)))
             .id(`side-${cell.label}`)
         }
@@ -1685,6 +1697,12 @@ struct KeyboardPage {
     .clipContent(ContentClipMode.CONTENT_ONLY)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
+    .onClick((e: ClickEvent) => {
+      const i = this.gapItem(at, side.cells.length, Math.max(1, side.show), e.y);
+      if (i >= 0) {
+        this.columnPicked(side.cells[i]);
+      }
+    })
     .onScrollStop(() => this.columnRested(at, side.cells.length, Math.max(1, side.show)))
   }
 
@@ -1703,25 +1721,52 @@ struct KeyboardPage {
     }
   }
 
-  // the nine keys' side column is NINE_COLUMN, the scene's scroll columns from 0
-  private columnScroller(side: number): Scroller {
-    while (this.columnScrollers.length <= side + 1) {
-      this.columnScrollers.push(new Scroller());
+  // a scroll column's item tapped: typed as it is
+  private columnPicked(cell: ScrollCell): void {
+    if (cell.how === 'keypad') {
+      Typing.keypad(cell.text);
+    } else {
+      this.acts.typeItem(cell.text, cellCommit(cell));
     }
-    return this.columnScrollers[side + 1];
+  }
+
+  // the item a tap at [y] (from the list's top) in a column's gap picks: ColumnGap's gapItem; -1 for none
+  private gapItem(side: number, count: number, show: number, y: number): number {
+    const face = this.columnFace(side);
+    const at = this.columnAt(side);
+    if (face === undefined || at === undefined) {
+      return -1;
+    }
+    const off = this.columnScroller(side).currentOffset().yOffset;
+    return columnGapItem(y, at.top, face.top, face.bottom - face.top, off, show, count);
+  }
+
+  // the nine keys' side column is NINE_COLUMN, the scene's scroll columns from 0, the wide area's from WIDE_COLUMN
+  private columnScroller(side: number): Scroller {
+    const wide = side >= WIDE_COLUMN;
+    const scrollers = wide ? this.wideScrollers : this.columnScrollers;
+    const at = wide ? side - WIDE_COLUMN : side + 1;
+    while (scrollers.length <= at) {
+      scrollers.push(new Scroller());
+    }
+    return scrollers[at];
+  }
+
+  private columnOf(side: number): ScrollSide | undefined {
+    return side >= WIDE_COLUMN ? this.wideColumns[side - WIDE_COLUMN] : this.scrollColumns[side];
   }
 
   private columnAt(side: number): Box | undefined {
-    return side === NINE_COLUMN ? this.nineSlot : this.scrollColumns[side]?.at;
+    return side === NINE_COLUMN ? this.nineSlot : this.columnOf(side)?.at;
   }
 
   private columnFace(side: number): Box | undefined {
-    return side === NINE_COLUMN ? this.nineFace ?? this.nineSlot : this.scrollColumns[side]?.face;
+    return side === NINE_COLUMN ? this.nineFace ?? this.nineSlot : this.columnOf(side)?.face;
   }
 
   // the list a column shows now: a menu's pick on another's does nothing
   private columnShows(side: number): string | undefined {
-    return side === NINE_COLUMN ? this.nineSideItems()[0]?.list : this.scrollColumns[side]?.cells[0]?.list;
+    return side === NINE_COLUMN ? this.nineSideItems()[0]?.list : this.columnOf(side)?.cells[0]?.list;
   }
 
   // ScrollColumn's long press: the menu beside the item, where it is in view
@@ -1730,7 +1775,7 @@ struct KeyboardPage {
     if (at === undefined) {
       return;
     }
-    const h = (at.bottom - at.top) / (side === NINE_COLUMN ? NINE_SIDE_SHOW : Math.max(1, this.scrollColumns[side]?.show ?? 1));
+    const h = (at.bottom - at.top) / (side === NINE_COLUMN ? NINE_SIDE_SHOW : Math.max(1, this.columnOf(side)?.show ?? 1));
     const top = at.top + i * h - this.columnScroller(side).currentOffset().yOffset;
     if (this.columnMenu.open(cell, side, Math.min(Math.max(top, at.top), at.bottom - h))) {
       KeyFeedback.buzz(true);
@@ -1877,7 +1922,8 @@ struct KeyboardPage {
           ForEach(this.scrollColumns, (side: ScrollSide, i: number) => {
             this.scrollColumn(side, i)
           }, (side: ScrollSide, i: number) => `${i}:${JSON.stringify(side)}`)
-          if (this.columnMenu.cell !== undefined && this.columnAt(this.columnMenu.side) !== undefined) {
+          if (this.columnMenu.cell !== undefined && this.columnMenu.side < WIDE_COLUMN &&
+            this.columnAt(this.columnMenu.side) !== undefined) {
             ColumnMenuView({
               menu: this.columnMenu, at: this.columnAt(this.columnMenu.side), colors: this.colors,
               pick: (op: string) => runColumnMenu(this.columnMenu, op, this.columnShows(this.columnMenu.side), () => this.acts.rebuild())
@@ -2001,6 +2047,17 @@ struct KeyboardPage {
         ForEach(this.wideColumns, (side: ScrollSide, i: number) => {
           this.wideColumn(side, i)
         }, (side: ScrollSide, i: number) => `${i}:${JSON.stringify(side)}`)
+        // the area's own coordinates: the menu beside its column there
+        if (this.columnMenu.cell !== undefined && this.columnMenu.side >= WIDE_COLUMN &&
+          this.columnAt(this.columnMenu.side) !== undefined) {
+          ColumnMenuView({
+            menu: this.columnMenu, at: this.columnAt(this.columnMenu.side), colors: this.colors,
+            pick: (op: string) => runColumnMenu(this.columnMenu, op, this.columnShows(this.columnMenu.side), () => {
+              this.acts.rebuild();
+              this.buildWide();
+            })
+          })
+        }
       }
       .width(this.place().areaWidth)
       .height('100%')
@@ -2027,10 +2084,10 @@ struct KeyboardPage {
     }
   }
 
-  // the pad's side column (number pad's): a tap types an item as it is
+  // the pad's side column (number pad's): a tap types an item as it is, as the scene's scroll columns
   @Builder
   wideColumn(side: ScrollSide, at: number) {
-    List() {
+    List({ scroller: this.columnScroller(WIDE_COLUMN + at) }) {
       ForEach(side.cells, (cell: ScrollCell, i: number) => {
         ListItem() {
           Text(cell.label)
@@ -2044,7 +2101,8 @@ struct KeyboardPage {
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
             })
-            .onClick(() => cell.how === 'keypad' ? Typing.keypad(cell.text) : this.acts.typeItem(cell.text, cellCommit(cell)))
+            .onClick(() => this.columnPicked(cell))
+            .gesture(LongPressGesture().onAction(() => this.columnHeld(WIDE_COLUMN + at, i, cell)))
             .id(`wide-${cell.label}`)
         }
       }, (cell: ScrollCell, i: number) => `${at}:${i}:${cell.label}:${cell.how}`)
@@ -2056,6 +2114,13 @@ struct KeyboardPage {
     .clipContent(ContentClipMode.CONTENT_ONLY)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
+    .onClick((e: ClickEvent) => {
+      const i = this.gapItem(WIDE_COLUMN + at, side.cells.length, Math.max(1, side.show), e.y);
+      if (i >= 0) {
+        this.columnPicked(side.cells[i]);
+      }
+    })
+    .onScrollStop(() => this.columnRested(WIDE_COLUMN + at, side.cells.length, Math.max(1, side.show)))
   }
 }
 interface BarIconsFile {
@@ -2095,8 +2160,4 @@ class AfterFrame extends FrameCallback {
   onFrame(_time: number): void {
     this.then();
   }
-}
-
-function nowMs(): number {
-  return Clock.now();
 }

@@ -252,6 +252,9 @@ class ScreenTest(unittest.TestCase):
         self.assertEqual(["false"], [e.get("value") for e in root.findall("boolean[@name='guide_pending']")])
         self.assertEqual('a&b<"c>', root.find("string[@name='intro_seen']").text)
         self.assertEqual("1", uat.ET.fromstring(uat.prefs_xml("", {"k": "1"})).find("string[@name='k']").text)
+        # an int setting (putInt's) as an <int>, which getInt reads; a string there would throw in the app
+        counted = uat.ET.fromstring(uat.prefs_xml('<map><int name="n" value="3" /></map>', {"n": 0}))
+        self.assertEqual(["0"], [e.get("value") for e in counted.findall("int[@name='n']")])
         with self.assertRaises(uat.Blocked):
             uat.prefs_xml("<map><string name=", {"k": "1"})
 
@@ -732,6 +735,40 @@ class JvmTest(unittest.TestCase):
         self.assertEqual({"KB-150": ("通过", "SwipesHarness.backspaceUp"),
                           "KB-151": ("失败", "SwipesHarness.space：Error in space, expect 1"),
                           "KB-152": ("阻塞", "没有 @Uat 测试")}, rec)
+
+    # what records a run as passed: a missing, dirty or stale result is refused with a word, never a traceback
+    def test_unit_runs_refuse_results_missing_dirty_or_of_another_commit(self):
+        now = uat.subprocess.run(["git", "-C", uat.REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        harmony = {"KB-150": SimpleNamespace(id="KB-150", needs="harmonyunit:x", platforms=("harmony",))}
+        ios = {"KB-176": SimpleNamespace(id="KB-176", needs="iosunit:x", platforms=("ios",))}
+        results = os.path.join(self.tmp.name, "harness-results.tsv")
+        bundle = os.path.join(self.tmp.name, "unit.xcresult")
+        for why, head, said in (("missing", None, "run harmony/tools/harness.sh first"),
+                                ("no commit line", "", "is of no commit"),
+                                ("dirty", f"{now}-dirty", "uncommitted changes"),
+                                ("stale", "abc123", "not of HEAD")):
+            with self.subTest(f"harmony {why}"):
+                if os.path.exists(results):
+                    os.remove(results)
+                if head is not None:
+                    self.write("harness-results.tsv", (f"# {head}\n" if head else "") + "SwipesHarness/space\t通过\t\n")
+                err = io.StringIO()
+                with mock.patch.object(uat, "load_scripts", lambda *a, **k: None), mock.patch.dict(uat.CASES, harmony, clear=True), \
+                        mock.patch.object(uat, "harmony_uat_tests", lambda roots: {}), contextlib.redirect_stderr(err):
+                    self.assertEqual(1, uat.cmd_harmony_unit(SimpleNamespace(results=results)))
+                self.assertIn(said, err.getvalue())
+        for why, note, said in (("missing", None, "run ios/tools/sim-test.sh"),
+                                ("dirty", f"{now}-dirty", "uncommitted changes"),
+                                ("stale", "abc123", "not of HEAD")):
+            with self.subTest(f"ios {why}"):
+                if note is not None:
+                    os.makedirs(bundle, exist_ok=True)
+                    self.write("unit.commit", note + "\n")
+                err = io.StringIO()
+                with mock.patch.object(uat, "load_scripts", lambda *a, **k: None), mock.patch.dict(uat.CASES, ios, clear=True), \
+                        mock.patch.object(uat, "ios_uat_tests", lambda roots: {}), contextlib.redirect_stderr(err):
+                    self.assertEqual(1, uat.cmd_ios_unit(SimpleNamespace(xcresult=[bundle])))
+                self.assertIn(said, err.getvalue())
 
     def test_xcresults_tests_are_read_by_suite_and_method(self):
         doc = {"testNodes": [{"nodeType": "Test Plan", "name": "Youmo", "children": [

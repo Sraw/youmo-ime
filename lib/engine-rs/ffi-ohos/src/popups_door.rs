@@ -162,8 +162,9 @@ impl ShiftRules {
     }
 }
 
-/// Whether a field of IME Kit's capitalizeMode [mode] wants a capital after [before] under 句首自动大写: one asking
-/// none starts sentences too (the board's `english_field`); ArkTS keeps code fields (password, email, URI) out.
+/// Whether a field of capitalizeMode [mode] (numbered as ArkUI's AutoCapitalizationMode, [crate::caps]) wants a capital
+/// after [before] under 句首自动大写: one asking none starts sentences too (the board's `english_field`); ArkTS keeps
+/// code fields (password, email, URI) out.
 #[napi(catch_unwind)]
 pub fn caps_wanted(mode: i32, before: String) -> bool {
     crate::caps::wanted_at(mode, &before)

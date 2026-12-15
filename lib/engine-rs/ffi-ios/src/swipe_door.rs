@@ -164,7 +164,6 @@ fn slot(w: &SwipeWay) -> SwipeSlot {
     }
 }
 
-/// Every command a way can run, stored key and group (edit, panel, switch, stroke), in the order offered.
 /// One of 滑动图标位置's nine places: `way` the index (up, down, left, right) of the way on that has it, -1 for none.
 #[derive(uniffi::Record)]
 pub struct MarkPlace {
@@ -179,6 +178,7 @@ pub fn mark_places(on: Vec<bool>, positions: Vec<String>) -> Vec<MarkPlace> {
     places.into_iter().map(|(position, way)| MarkPlace { position: position.into(), way }).collect()
 }
 
+/// Every command a way can run, by its stored key, in the order offered.
 #[uniffi::export]
 pub fn swipe_commands() -> Vec<String> {
     KeyCommand::ALL.iter().map(|(_, key, _)| key.to_string()).collect()
@@ -735,6 +735,18 @@ mod tests {
         assert!(e.reset_key("full/q".into()));
         assert_eq!((e.tabs()[0].rows[0][0].right.kind.as_str(), e.tabs()[0].edited), ("empty", 0));
         assert!(!e.can_reset_key("full/q".into()));
+    }
+
+    #[test]
+    fn a_dialog_without_the_sides_keeps_them() {
+        // 左滑/右滑 off: the dialog shows neither and saves none
+        let e = SwipeEditor::new(fresh(), None);
+        let q = e.tabs()[0].rows[0][0].clone();
+        let text = |t: &str| SwipeWay { kind: "text".into(), text: t.into(), ..way(&SwipeSlot::Empty) };
+        assert!(e.save_key("full/q".into(), q.up.clone(), q.down.clone(), Some(text("左")), Some(text("右")), None));
+        assert!(e.save_key("full/q".into(), text("上"), q.down.clone(), None, None, None));
+        let q = &e.tabs()[0].rows[0][0];
+        assert_eq!((q.up.clone(), q.left.clone(), q.right.clone()), (text("上"), text("左"), text("右")));
     }
 
     #[test]

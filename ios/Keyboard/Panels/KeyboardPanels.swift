@@ -244,6 +244,7 @@ final class KeyboardPanels {
     // MARK: the expanded page's bar
 
     private static let tone = "action:tone-", stroke = "action:stroke-"
+    // in the extension's own defaults: a local setting on every platform, never backed up (youmo-settings' LOCAL)
     private static let filterKind = "expanded_filter_kind", toneKind = "Tone", strokeKind = "Stroke"
 
     private var bars: Int32 { filterBar(im: Typing.shared.engineIm) }

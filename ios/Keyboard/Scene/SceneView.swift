@@ -58,8 +58,9 @@ final class SceneView: UIView {
     /// Something typed: 分词 in Shift's place or on the nine keys' 1, a table's 确定, Return's own face.
     var composing = false {
         didSet {
-            // each report, the same or not: a letter tapped counts as typing till its report comes
-            touches.typed(composing)
+            // each report, the same or not: a letter tapped counts as typing till its report comes. English's word is
+            // preedit here but no code area on Android, whose guard leaves English alone: so the guard's here too
+            touches.typed(composing && !Typing.shared.english)
             guard composing != oldValue else { return }
             looked = nil
             rebuild()
@@ -831,8 +832,8 @@ final class SceneView: UIView {
         let words = keysSpeech(keys: scene.keys.map {
             KeySaid(id: $0.id, role: $0.role, label: $0.label, a11y: $0.a11y, states: Data($0.states), longPress: $0.actions["long-press"])
         })
-        accessibilityElements = zip(scene.keys.indices, zip(scene.keys, words)).map { i, key in
-            let (k, said) = key
+        accessibilityElements = zip(scene.keys, words).enumerated().map { i, pair in
+            let (k, said) = pair
             let e = KeyElement(accessibilityContainer: self)
             // asked as VoiceOver reads the key: the swipes and the field are as they are now
             e.actions = { [weak self] in

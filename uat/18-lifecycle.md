@@ -268,3 +268,9 @@
 - **操作**：同 LC-44。
 - **预期**：第一帧就是五笔的键盘，空格上写「五笔」，不先出拼音或占位的 26 键；引擎报了五笔以后键盘不变。
 - **JVM**：`StartInputMethodUatTest.aTablesKeysAreDrawnFromTheFirstFrame`；设备上不跑。
+
+### LC-47 [P2] 键盘开着把手机倒过来转 180°：键盘不重建，打了一半的拼音还在
+- **前提**：B0，系统开着自动旋转（含倒转），拼音 26 键。
+- **操作**：先把手机转成横屏，重新点「普通文本」框；点 n i h，再把手机从横屏这一边直接转到另一边（180°）。
+- **预期**：键盘不闪、不重新出来，栏上还是 ni h 和候选；logcat 里没有 `onConfigurationChanged diff=…: resized`。
+- **JVM**：`FoldableUatTest.turnedOverTheKeyboardAndTheCodeStay`（反射设 `Configuration.windowConfiguration` 的旋转，只有隐藏的窗口配置位变化：视图不重建、栏上还是 ni h、引擎没收到 focus/reset）；设备上照跑，看键盘不闪。

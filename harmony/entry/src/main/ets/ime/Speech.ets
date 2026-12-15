@@ -98,9 +98,9 @@ export class SpokenKey {
   }
 }
 
-/** A key drawn again keeps its node, and with it the reader's focus. */
+/** A key drawn again keeps its node, and with it the reader's focus; [prefix] keeps another board's same key ids apart. */
 export function spoken(was: SpokenKey[], keys: KeyNode[], numberPad: boolean, left: number, top: number,
-  click: (key: KeyNode) => void, actions: (key: KeyNode) => SpokenAction[] = () => []): SpokenKey[] {
+  click: (key: KeyNode) => void, actions: (key: KeyNode) => SpokenAction[] = () => [], prefix: string = ''): SpokenKey[] {
   const drawn = keys.map((k: KeyNode): DrawnKey => {
     const b = k.bounds;
     return {
@@ -111,7 +111,7 @@ export function spoken(was: SpokenKey[], keys: KeyNode[], numberPad: boolean, le
   return keysSaid(drawn, numberPad).map((said: KeySaid, i: number) => {
     const key = keys[i];
     // a split keyboard has Space twice
-    const id = key.copy === 0 ? key.id : `${key.id}#${key.copy}`;
+    const id = prefix + (key.copy === 0 ? key.id : `${key.id}#${key.copy}`);
     const node = was.find((w: SpokenKey) => w.id === id) ?? new SpokenKey(id);
     const b = said.bounds;
     node.words = said.words;

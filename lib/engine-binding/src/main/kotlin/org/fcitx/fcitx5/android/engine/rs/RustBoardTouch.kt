@@ -163,7 +163,11 @@ class RustBoardTouch<P>(
     fun wake(now: Long) {
         if (handle == 0L || !ready()) return
         val n = wake(handle, now)
-        if (n > 0) act(n, now)
+        when {
+            n > 0 -> act(n, now)
+            // refused (lent, a panic): a held stroke then waits for the next touch
+            n < 0 -> CoreLog.e("a held stroke's wake was refused")
+        }
     }
 
     /** A held stroke dropped: its field ended. */

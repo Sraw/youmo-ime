@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.input.editing.EditorTraits
 import org.fcitx.fcitx5.android.input.editing.FakeEditor
 import org.fcitx.fcitx5.android.input.editing.InputEditor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -537,6 +538,15 @@ class RustEditingTest {
         assertEquals(true, r.policy.focusAnother("f", password = true, sensitive = false))
         assertEquals(listOf(true, true), listOf(r.policy.password, r.policy.sensitive))
         assertEquals(null, r.policy.told(0, { error("read") }, { error("read") }))
+    }
+
+    // field.rs' newline_commits through the door: the traits packed in the order board_door.rs reads them
+    @Test
+    fun long_press_returns_newline_breaks_the_line_only_in_a_field_of_lines() {
+        assertTrue(RustEditing.newlineCommits(EditorTraits(isMultiLine = true)))
+        assertFalse("a terminal takes Return as its key", RustEditing.newlineCommits(EditorTraits(isMultiLine = true, isRawKeyInput = true)))
+        assertFalse("the next bit, not the multi-line one", RustEditing.newlineCommits(EditorTraits(showsLines = true)))
+        assertFalse(RustEditing.newlineCommits(EditorTraits()))
     }
 
     @Test

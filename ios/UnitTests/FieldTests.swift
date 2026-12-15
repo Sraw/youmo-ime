@@ -34,6 +34,25 @@ final class FieldTests: XCTestCase {
         XCTAssertEqual(FieldTraits(f).kind, "url", "Safari's address bar, as a browser's on Android")
     }
 
+    func testAPasswordANumberOrAPhoneIsTypedAsIs() {
+        let f = UITextField()
+        XCTAssertFalse(FieldTraits(f).typedAsIs)
+        for k in [UIKeyboardType.numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad] {
+            f.keyboardType = k
+            XCTAssertTrue(FieldTraits(f).typedAsIs, "\(k.rawValue)")
+        }
+        f.keyboardType = .numbersAndPunctuation
+        XCTAssertFalse(FieldTraits(f).typedAsIs, "a full keyboard's field, Chinese typed in it")
+        f.keyboardType = .emailAddress
+        XCTAssertFalse(FieldTraits(f).typedAsIs, "an address's own rule leaves it alone")
+        f.keyboardType = .default
+        f.isSecureTextEntry = true
+        XCTAssertTrue(FieldTraits(f).typedAsIs)
+        f.isSecureTextEntry = false
+        f.textContentType = .newPassword
+        XCTAssertTrue(FieldTraits(f).typedAsIs)
+    }
+
     func testOnlyAPasswordAUrlOrAnEmailIsCode() {
         let f = UITextField()
         f.autocorrectionType = .no

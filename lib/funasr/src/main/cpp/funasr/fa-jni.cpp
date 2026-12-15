@@ -4,6 +4,8 @@
  */
 #include <jni.h>
 
+#include <cstdio>
+#include <exception>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -78,6 +80,29 @@ std::vector<std::string> strings(JNIEnv *env, jobjectArray a) {
 
 fa_ctx *ctx(jlong p) { return reinterpret_cast<fa_ctx *>(p); }
 
+// fa.cpp lets C++ exceptions out (an allocation for the pack's weights, the tokenizer's): one crossing JNI ends the
+// process, so each becomes the call's own failure, FA_ERROR as HarmonyOS's door has it
+template<typename F>
+int32_t fa_guarded(F f) {
+    try {
+        return f();
+    } catch (...) {
+        return FA_ERROR;
+    }
+}
+
+// the vectors and strings built around a call can throw too (std::bad_alloc): thrown to Kotlin as the call's failure,
+// not let out across JNI
+template<typename R, typename F>
+R jni_guarded(JNIEnv *env, F f) {
+    try {
+        return f();
+    } catch (...) {
+        if (!env->ExceptionCheck()) env->ThrowNew(env->FindClass("java/lang/IllegalStateException"), "Fun-ASR: native exception");
+        return R{};
+    }
+}
+
 }  // namespace
 
 extern "C" {
@@ -88,7 +113,11 @@ JNIEXPORT jint JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeCpuMiss
 
 JNIEXPORT jstring JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeCpuInfo(JNIEnv *env, jclass) {
     char buf[1024];
-    const int32_t n = fa_cpu_info(buf, (int32_t)sizeof buf - 1);
+    int32_t n = 0;
+    try {
+        n = fa_cpu_info(buf, (int32_t)sizeof buf - 1);
+    } catch (...) {
+    }
     buf[n > 0 ? n : 0] = 0;
     return env->NewStringUTF(buf);
 }
@@ -98,7 +127,14 @@ JNIEXPORT jlong JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeOpen(
     std::string dir = to_utf8(env, backend_dir), enc = to_utf8(env, encoder), lm = to_utf8(env, llm);
     if (env->ExceptionCheck()) return 0;
     char err[512] = {0};
-    fa_ctx *c = fa_open(dir.c_str(), enc.c_str(), lm.c_str(), threads, (uint64_t)cpu_mask, (uint32_t)flags, err, sizeof err);
+    fa_ctx *c = nullptr;
+    try {
+        c = fa_open(dir.c_str(), enc.c_str(), lm.c_str(), threads, (uint64_t)cpu_mask, (uint32_t)flags, err, sizeof err);
+    } catch (const std::exception &e) {
+        snprintf(err, sizeof err, "%s", e.what());
+    } catch (...) {
+        snprintf(err, sizeof err, "unknown error");
+    }
     if (!c) env->ThrowNew(env->FindClass("java/lang/IllegalStateException"), err[0] ? err : "fa_open failed");
     return reinterpret_cast<jlong>(c);
 }
@@ -107,59 +143,74 @@ JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeClose(J
 
 JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeTick(
     JNIEnv *env, jclass, jlong p, jfloatArray pcm, jint offset, jint n, jint keep, jint max_tokens, jboolean final_) {
-    std::vector<float> a = samples(env, pcm, offset, n);
-    if (env->ExceptionCheck()) return nullptr;
-    std::vector<char> out(kOut);
-    fa_stats st{};
-    int32_t r = fa_tick(ctx(p), a.data(), n, keep, max_tokens, final_ ? 1 : 0, out.data(), kOut, &st);
-    return result(env, out.data(), r, st);
+    return jni_guarded<jobject>(env, [&]() -> jobject {
+        std::vector<float> a = samples(env, pcm, offset, n);
+        if (env->ExceptionCheck()) return nullptr;
+        std::vector<char> out(kOut);
+        fa_stats st{};
+        int32_t r = fa_guarded([&] { return fa_tick(ctx(p), a.data(), n, keep, max_tokens, final_ ? 1 : 0, out.data(), kOut, &st); });
+        return result(env, out.data(), r, st);
+    });
 }
 
 JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativePartEnd(JNIEnv *, jclass, jlong p) {
-    fa_part_end(ctx(p));
+    try {
+        fa_part_end(ctx(p));
+    } catch (...) {
+    }
 }
 
 JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeDecodeWhole(
     JNIEnv *env, jclass, jlong p, jfloatArray pcm, jint offset, jint n, jstring draft, jobjectArray banned,
     jobjectArray hotwords, jint max_tokens) {
-    std::vector<float> a = samples(env, pcm, offset, n);
-    std::string d = draft ? to_utf8(env, draft) : std::string();
-    std::vector<std::string> bs = strings(env, banned), hs = strings(env, hotwords);
-    if (env->ExceptionCheck()) return nullptr;
-    std::vector<const char *> bp, hp;
-    for (auto &s : bs) bp.push_back(s.c_str());
-    for (auto &s : hs) hp.push_back(s.c_str());
-    std::vector<char> out(kOut);
-    fa_stats st{};
-    int32_t r = fa_decode_whole(ctx(p), a.data(), n, draft ? d.c_str() : nullptr, bp.data(), (int32_t)bp.size(),
-                                hp.data(), (int32_t)hp.size(), max_tokens, out.data(), kOut, &st);
-    return result(env, out.data(), r, st);
+    return jni_guarded<jobject>(env, [&]() -> jobject {
+        std::vector<float> a = samples(env, pcm, offset, n);
+        std::string d = draft ? to_utf8(env, draft) : std::string();
+        std::vector<std::string> bs = strings(env, banned), hs = strings(env, hotwords);
+        if (env->ExceptionCheck()) return nullptr;
+        std::vector<const char *> bp, hp;
+        for (auto &s : bs) bp.push_back(s.c_str());
+        for (auto &s : hs) hp.push_back(s.c_str());
+        std::vector<char> out(kOut);
+        fa_stats st{};
+        int32_t r = fa_guarded([&] {
+            return fa_decode_whole(ctx(p), a.data(), n, draft ? d.c_str() : nullptr, bp.data(), (int32_t)bp.size(),
+                                   hp.data(), (int32_t)hp.size(), max_tokens, out.data(), kOut, &st);
+        });
+        return result(env, out.data(), r, st);
+    });
 }
 
 JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeDecodeSeam(
     JNIEnv *env, jclass, jlong p, jfloatArray pcm, jint offset, jint n, jstring prefix, jstring draft,
     jobjectArray banned, jobjectArray hotwords, jint max_tokens) {
-    std::vector<float> a = samples(env, pcm, offset, n);
-    std::string f = prefix ? to_utf8(env, prefix) : std::string();
-    std::string d = draft ? to_utf8(env, draft) : std::string();
-    std::vector<std::string> bs = strings(env, banned), hs = strings(env, hotwords);
-    if (env->ExceptionCheck()) return nullptr;
-    std::vector<const char *> bp, hp;
-    for (auto &s : bs) bp.push_back(s.c_str());
-    for (auto &s : hs) hp.push_back(s.c_str());
-    std::vector<char> out(kOut);
-    fa_stats st{};
-    int32_t r = fa_decode_seam(ctx(p), a.data(), n, f.c_str(), draft ? d.c_str() : nullptr, bp.data(),
-                               (int32_t)bp.size(), hp.data(), (int32_t)hp.size(), max_tokens, out.data(), kOut, &st);
-    return result(env, out.data(), r, st);
+    return jni_guarded<jobject>(env, [&]() -> jobject {
+        std::vector<float> a = samples(env, pcm, offset, n);
+        std::string f = prefix ? to_utf8(env, prefix) : std::string();
+        std::string d = draft ? to_utf8(env, draft) : std::string();
+        std::vector<std::string> bs = strings(env, banned), hs = strings(env, hotwords);
+        if (env->ExceptionCheck()) return nullptr;
+        std::vector<const char *> bp, hp;
+        for (auto &s : bs) bp.push_back(s.c_str());
+        for (auto &s : hs) hp.push_back(s.c_str());
+        std::vector<char> out(kOut);
+        fa_stats st{};
+        int32_t r = fa_guarded([&] {
+            return fa_decode_seam(ctx(p), a.data(), n, f.c_str(), draft ? d.c_str() : nullptr, bp.data(),
+                                  (int32_t)bp.size(), hp.data(), (int32_t)hp.size(), max_tokens, out.data(), kOut, &st);
+        });
+        return result(env, out.data(), r, st);
+    });
 }
 
 JNIEXPORT jintArray JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeThreads(JNIEnv *env, jclass, jlong p) {
-    int32_t tids[64];
-    const int32_t n = fa_threads(ctx(p), tids, 64);
-    jintArray a = env->NewIntArray(n);
-    if (a) env->SetIntArrayRegion(a, 0, n, reinterpret_cast<const jint *>(tids));
-    return a;
+    return jni_guarded<jintArray>(env, [&]() -> jintArray {
+        int32_t tids[64];
+        const int32_t n = fa_threads(ctx(p), tids, 64);
+        jintArray a = env->NewIntArray(n);
+        if (a) env->SetIntArrayRegion(a, 0, n, reinterpret_cast<const jint *>(tids));
+        return a;
+    });
 }
 
 JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeAbort(JNIEnv *, jclass, jlong p) { fa_abort(ctx(p)); }

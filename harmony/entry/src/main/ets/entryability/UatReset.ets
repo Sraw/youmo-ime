@@ -127,7 +127,10 @@ async function uatVoice(context: common.Context, what: string): Promise<string> 
   // where hdc file send -b puts them: the application's files, not the module's
   const files = context.getApplicationContext().filesDir;
   if (what === 'voice-clip-off') {
-    fs.unlinkSync(clip);
+    // none there (never sent, or off already) is off too
+    if (fs.accessSync(clip)) {
+      fs.unlinkSync(clip);
+    }
     return what;
   }
   if (what === 'voice-clip') {

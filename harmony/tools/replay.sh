@@ -2,12 +2,14 @@
 # youmo-replay's cases through the N-API binding on a HarmonyOS device or emulator: the library built with its
 # `replay` feature, the app's HAP and the test HAP (entry/src/ohosTest) installed, youmo_replay::FILES pushed under
 # the app's files/replay as the repository lays them out, then Replay.test.ets run. Fails unless every case answers
-# as `cargo test` does, the 480 inks are read as on Android, and the doors connected as Android (those not yet are named). Not in CI (no N-API off a device): a gate run here before merging.
+# as `cargo test` does, ink/check's inks are read as on Android, and the doors connected as Android (those not yet are named). Not in CI (no N-API off a device): a gate run here before merging.
 # HDC_SERIAL: the device (default hdc's only one); HARMONY_TEXT_PACK the inks' text pack; HARMONY_VOICE_PACK and
 # HARMONY_VOICE_CLIP (16 kHz mono WAV) for Voice.test.ets's run of the real models, which is skipped without them; TEXT_PACK and the rest as for build-hap.sh. Ends by building the
 # library again without the feature (on any exit), so entry/libs holds the app's; the device keeps the test build.
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
+# the test HAP is signed by the default profile: an app HAP signed by another would not install beside it
+[ -z "${YOUMO_OHOS_PROFILE:-}" ] || { echo "YOUMO_OHOS_PROFILE is build-hap.sh's alone, not replay.sh's (unset it)" >&2; exit 1; }
 repo="$here/../.."
 deveco="${DEVECO:-/Applications/DevEco-Studio.app/Contents}"
 hdc="$deveco/sdk/default/openharmony/toolchains/hdc${HDC_SERIAL:+ -t $HDC_SERIAL}"
@@ -69,3 +71,6 @@ echo "$report" | grep -q "Tests run: $count, Failure: 0, Error: 0, Pass: $count"
   { echo "replay: hypium did not pass all $count" >&2; exit 1; }
 # what the test passed without: the doors of youmo_replay::doors this keyboard lacks, as it asserts them
 grep -o "not connected: [a-z ]*" "$here/../entry/src/ohosTest/ets/test/Replay.test.ets" || true
+# and the real models' run Voice.test.ets passes over without them
+[ -n "${HARMONY_VOICE_PACK:-}" ] && [ -n "${HARMONY_VOICE_CLIP:-}" ] ||
+  echo "not run: Voice.test.ets a_recording_through_the_pack_is_typed (set HARMONY_VOICE_PACK and HARMONY_VOICE_CLIP)"

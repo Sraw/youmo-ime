@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,24 +26,27 @@ import kotlin.random.Random
 
 /** [RustKeySwipes] beside Kotlin's [KeySwipeTouch], the oracle: the same touches tell the keyboard the same, in the same order. */
 class RustKeySwipesTest {
+    /** contract: swipe_door.rs' constants, by name, which mutation of this code does not see. */
     @Test
     fun theFlagsAreSwipeDoorsOwn() {
         val door = java.io.File("../engine-rs/ffi/src/swipe_door.rs").readText()
-        val rust = Regex("""const (\w+): \w+ = (\d+)(?: << (\d+))?;""").findAll(door).associate { m ->
+        val numbers = Regex("""const (\w+): \w+ = (-?\d+)(?: << (\d+))?;""").findAll(door).associate { m ->
             val (name, n, shift) = m.destructured
             name to (n.toInt() shl (shift.toIntOrNull() ?: 0))
         }
-        val kotlin = with(RustKeySwipes) {
-            mapOf(
-                "WAYS_SHIFT" to WAYS_SHIFT, "PASSWORD" to PASSWORD, "SWIPED_X" to SWIPED_X, "TAP_GONE" to TAP_GONE,
-                "WAYS_GUARDED" to WAYS_GUARDED, "WAYS_DOWN_COMMAND" to WAYS_DOWN_COMMAND, "SHOWS_WAY_SHIFT" to SHOWS_WAY_SHIFT,
-            )
+        val chars = Regex("""const (\w+): char = '\\u\{(\w+)\}';""").findAll(door).associate { m ->
+            m.groupValues[1] to m.groupValues[2].toInt(16)
         }
-        kotlin.forEach { (name, value) -> assertEquals(name, rust[name], value) }
+        val rust = numbers + chars
+        val kotlin = RustKeySwipes::class.java.declaredFields
+            .filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.name.all { c -> c.isUpperCase() || c.isDigit() || c == '_' } }
+            .mapNotNull { f -> f.isAccessible = true; f.get(null).let { if (it is Char) it.code else it as? Int }?.let { f.name to it } }.toMap()
+        val shared = kotlin.keys intersect rust.keys
+        assertTrue(shared.toString(), shared.containsAll(listOf("WAYS_SHIFT", "PASSWORD", "TAP_GONE", "ACT_SWALLOWED", "SHOWS_WAY_SHIFT", "FIELD", "RECORD")))
+        shared.forEach { name -> assertEquals(name, rust[name], kotlin[name]) }
         // four ways from the shift, below the password's bit
         assertEquals(RustKeySwipes.PASSWORD, 1 shl (RustKeySwipes.WAYS_SHIFT + RustKeySwipes.WAYS))
     }
-
 
     private class First(override val kind: SwipeFirst.Kind, val name: String) : SwipeFirst {
         override fun preview(alternative: String) = "$name $alternative"
@@ -260,6 +264,15 @@ class RustKeySwipesTest {
         assertEquals("a function key has none", KeySwipe.Ways.None, swipes.ownWays(space))
         swipes.attach(gesture, a)
         assertEquals(24f, gesture.swipeThresholdX)
+    }
+
+    // a label holding the door's own separators would cut its action short: they are taken out, the action read whole
+    @Test
+    fun `a label with the door's separators is told whole, those taken out`() {
+        val board = Board(Random(1))
+        board.slotsText = "@1\tfirst-up\nfull/a.up\ttext:hi\nfull/a.up.label\ta\u001Eb\u001Fc"
+        val swipes = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board, guarded = { false })
+        assertEquals("abc", swipes.actions(DEFS[0]).single { it.way == SwipeWay.Up }.label)
     }
 
     private companion object {

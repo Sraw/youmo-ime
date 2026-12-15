@@ -90,7 +90,7 @@ private val auxCode = InputMethodSettings.Choice(
     EngineSettings.AUX_CODE, R.string.aux_code, AUX_CODES.keys.toList(), R.string.aux_code_summary,
     label = { ctx, v -> ctx.getString(AUX_CODES[v] ?: R.string.aux_code_off) },
     nearest = { v -> if (v in AUX_CODES) v else EngineSettings.AUX_OFF },
-    notFor = listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN),
+    notFor = listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE, InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN),
 )
 
 private val auxCodeImport = FileImport(
@@ -302,8 +302,6 @@ object InputMethodSettings {
                     EngineSettings.STROKE_SINGLES, R.string.stroke_singles, STROKE_SINGLES, R.string.stroke_singles_summary,
                     label = { ctx, v -> if (v == "0") ctx.getString(R.string.swipe_off) else v },
                     nearest = numbers(StrokeFilter.SINGLES_RANGE),
-                    shown = SettingConditions.shown(EngineSettings.STROKE_SINGLES),
-                    via = AppPrefs.KEY_DRAWING,
                 ),
                 Choice(
                     EngineSettings.STROKE_MODE, R.string.stroke_mode, STROKE_MODES.keys.toList(), R.string.stroke_mode_summary,

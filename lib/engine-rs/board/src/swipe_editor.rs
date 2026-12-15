@@ -148,6 +148,7 @@ impl SwipePage {
 
     /// False where there was nothing to take back.
     pub fn undo(&mut self) -> bool {
+        self.too_long = false;
         let Some(step) = self.undo.take() else { return false };
         match step.undone(&self.now) {
             Some(back) => {

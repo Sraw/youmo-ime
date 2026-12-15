@@ -43,12 +43,6 @@ impl SwipePageDoor {
 
 #[napi]
 impl SwipePageDoor {
-    /// 滑动图标位置's nine places and which way on has each ([crate::swipe_page::mark_places]).
-    #[napi(catch_unwind)]
-    pub fn mark_places(&self, on: Vec<bool>, positions: Vec<String>) -> Vec<crate::swipe_page::MarkPlace> {
-        crate::swipe_page::mark_places(&on, &positions)
-    }
-
     /// `layouts`: each board's scene file by its name, `fragments` what they include; `tabs`: the layouts given a tab of
     /// their own, in order.
     #[napi(constructor, catch_unwind)]
@@ -279,4 +273,16 @@ impl SwipePageDoor {
 #[napi(catch_unwind)]
 pub fn swipe_variables_now(text: String, clock: f64, item: bool) -> SwipeVariables {
     crate::swipe_page::variables_now(&text, clock as i64, item)
+}
+
+/// 滑动图标位置's nine places and which way on has each; free, as making a door would overwrite the kept undo step.
+#[napi(catch_unwind)]
+pub fn mark_places(on: Vec<bool>, positions: Vec<String>) -> Vec<crate::swipe_page::MarkPlace> {
+    crate::swipe_page::mark_places(&on, &positions)
+}
+
+/// Whether a key's swipe is set to a stroke (`key_swipes` as stored): the settings' swipe_strokes fact.
+#[napi(catch_unwind)]
+pub fn swipe_strokes(swipes: String) -> bool {
+    youmo_board::swipe_slots::SwipeSlots::parse(&swipes).strokes()
 }
