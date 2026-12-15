@@ -454,7 +454,7 @@ pub fn export(roots: &Roots, caps: &Caps, own: Own, out: &Path) -> Result<Summar
     part.push(".part");
     let part = Part(PathBuf::from(part));
     let summary = whole(roots).and_then(|()| collect(roots, caps, own)).and_then(|c| write_out(roots, c, &part.0))?;
-    fs::rename(&part.0, out)?;
+    youmo_os_file::rename(&part.0, out)?;
     Ok(summary)
 }
 

@@ -53,6 +53,8 @@ fn measured(zip: &[u8]) -> (String, u64) {
     let number = |l: &str| l.split_whitespace().find_map(|w| w.parse::<u64>().ok()).unwrap();
     let mb = if cfg!(target_os = "macos") {
         number(line("maximum resident set size")) >> 20
+    } else if cfg!(windows) {
+        number(line("peak working set")) >> 20
     } else {
         number(line("VmHWM")) >> 10
     };
@@ -66,6 +68,9 @@ fn measured_process() {
     println!("\ninspected: {r:?}");
     if let Ok(s) = std::fs::read_to_string("/proc/self/status") {
         println!("{s}");
+    }
+    if let Some(bytes) = youmo_os_file::testing::peak_memory() {
+        println!("peak working set: {bytes}");
     }
 }
 

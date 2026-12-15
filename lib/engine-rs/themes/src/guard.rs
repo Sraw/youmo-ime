@@ -55,7 +55,7 @@ fn write(file: &Path, lines: &[String]) -> io::Result<()> {
     }
     let new = file.with_extension(format!("new-{}", std::process::id()));
     fs::write(&new, lines.join("\n"))?;
-    fs::rename(new, file)
+    youmo_os_file::rename(new, file)
 }
 
 /// Of the process that draws. A mark not written only leaves a theme unguarded: no error is told.
@@ -124,7 +124,7 @@ impl Guard {
         }
         // whole or not at all: iOS may kill the keyboard mid-write, and a torn line would count an end to another key
         let new = self.mark.with_extension(format!("new-{}", std::process::id()));
-        if fs::write(&new, out).and_then(|()| fs::rename(&new, &self.mark)).is_err() {
+        if fs::write(&new, out).and_then(|()| youmo_os_file::rename(&new, &self.mark)).is_err() {
             _ = fs::remove_file(&new);
         }
     }

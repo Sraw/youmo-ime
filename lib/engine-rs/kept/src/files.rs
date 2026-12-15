@@ -97,7 +97,7 @@ impl Kept {
         let mut file = File::create(&new)?;
         file.write_all(bytes)?;
         written(&file)?;
-        fs::rename(new, to)
+        youmo_os_file::rename(new, to)
     }
 }
 
@@ -142,7 +142,16 @@ mod tests {
             (FileId::of(&lock).unwrap(), FileId::at(&waiting.path(".lock")).unwrap())
         });
         sleep(Duration::from_millis(30));
-        fs::rename(dir.path().join("q"), dir.path().join("old")).unwrap();
+        let moved = fs::rename(dir.path().join("q"), dir.path().join("old"));
+        // Windows moves no directory with a file open in it: there a restore waits for the lock to go
+        if cfg!(windows) {
+            assert_eq!(moved.unwrap_err().kind(), ErrorKind::PermissionDenied);
+            drop(held);
+            let (ours, there) = waiter.join().unwrap();
+            assert_eq!(ours, there);
+            return;
+        }
+        moved.unwrap();
         drop(held);
         let (ours, there) = waiter.join().unwrap();
         assert_eq!(ours, there);

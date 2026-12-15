@@ -539,10 +539,13 @@ fn an_open_that_fails_after_taking_the_lock_lets_go_of_it() {
 
 #[test]
 fn a_user_directory_that_cannot_be_made_learns_in_memory() {
-    let t = Typist::open(&pack("nodir"), Some(Path::new("/nonexistent/youmo/engine")), ZONE, NOW).unwrap();
+    // under a file: no system makes a directory there, whoever asks (Windows lets anyone make one at the drive's root)
+    let file = scratch("nodir-user").join("file");
+    std::fs::write(&file, "").unwrap();
+    let t = Typist::open(&pack("nodir"), Some(&file.join("youmo/engine")), ZONE, NOW).unwrap();
     assert!(!t.keeps() && !t.user_dir_ready());
     assert!(t.take_logs().iter().any(|l| l.starts_with("learning in memory")));
-    assert!(!Path::new("/nonexistent/youmo/engine.lock").exists());
+    assert!(!file.join("youmo/engine.lock").exists());
 }
 
 fn listing(d: &Path) -> Vec<(String, u64)> {

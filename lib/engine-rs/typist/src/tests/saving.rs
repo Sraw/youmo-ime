@@ -304,6 +304,11 @@ fn a_list_that_did_not_read_is_neither_backed_up_nor_gone_back_to_as_empty() {
 
 /// [test] again, alone in a process whose files may grow no longer than the record is, and a little.
 fn on_a_full_disk(test: &str, p: &Path, user: &Path) {
+    // Windows limits no process's file sizes; a full disk there is a small volume only an administrator makes
+    if cfg!(windows) {
+        eprintln!("skipped {test} on a full disk: Windows has no `ulimit -f`");
+        return;
+    }
     let blocks = fs::metadata(user.join("learn.log")).unwrap().len() / 512 + 2;
     let run = "trap '' XFSZ; ulimit -f \"$0\"; exec \"$@\"";
     let out = Command::new("/bin/sh")

@@ -248,7 +248,7 @@ fn again(platform: Platform, backup: &Path, dir: &Path, out: &Path) -> Res<()> {
                 if Some(f.file_name().as_os_str()) == Path::new(LEARNING).file_name() {
                     own.learning = Some(fs::read(f.path())?);
                 } else {
-                    fs::rename(f.path(), engine.join(f.file_name()))?;
+                    youmo_os_file::rename(f.path(), engine.join(f.file_name()))?;
                 }
             }
         }

@@ -10,7 +10,13 @@ pub fn link_dir(target: &Path, at: &Path) -> io::Result<()> {
     return std::os::unix::fs::symlink(target, at);
     #[cfg(windows)]
     {
-        let made = std::process::Command::new("cmd").arg("/c").arg("mklink").arg("/J").arg(at).arg(target).output()?;
+        // cmd takes `\` alone between names
+        let native = |p: &Path| p.components().collect::<std::path::PathBuf>();
+        let made = std::process::Command::new("cmd")
+            .args(["/c", "mklink", "/J"])
+            .arg(native(at))
+            .arg(native(target))
+            .output()?;
         if made.status.success() { Ok(()) } else { Err(io::Error::other(String::from_utf8_lossy(&made.stderr))) }
     }
 }
@@ -59,11 +65,31 @@ pub fn set_mode(p: &Path, mode: u32) {
             denied.push("R");
         }
         if mode & 0o200 == 0 {
-            denied.extend(["W", "DC"]);
+            // the rights themselves: generic W carries SYNCHRONIZE, without which nothing opens it at all
+            denied.extend(["WD", "AD", "WEA", "WA", "DC"]);
         }
         let inherited = if p.is_dir() && mode & 0o100 == 0 { "(OI)(CI)" } else { "" };
         if !denied.is_empty() {
             icacls(&["/deny", &format!("*S-1-1-0:{inherited}({})", denied.join(","))]);
         }
     }
+}
+
+/// This process's peak working set in bytes, as Windows counts it: what Linux's VmHWM and macOS's maximum resident
+/// set size say elsewhere. None off Windows, or where the system does not say.
+pub fn peak_memory() -> Option<u64> {
+    #[cfg(windows)]
+    let peak = {
+        use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
+        use windows_sys::Win32::System::Threading::GetCurrentProcess;
+        let mut c = std::mem::MaybeUninit::<PROCESS_MEMORY_COUNTERS>::zeroed();
+        let size = size_of::<PROCESS_MEMORY_COUNTERS>() as u32;
+        // SAFETY: the current process's pseudo handle needs no closing; the buffer is the size given
+        let ok = unsafe { K32GetProcessMemoryInfo(GetCurrentProcess(), c.as_mut_ptr(), size) };
+        // SAFETY: the call succeeded, so it filled the buffer
+        (ok != 0).then(|| unsafe { c.assume_init() }.PeakWorkingSetSize as u64)
+    };
+    #[cfg(not(windows))]
+    let peak = None;
+    peak
 }

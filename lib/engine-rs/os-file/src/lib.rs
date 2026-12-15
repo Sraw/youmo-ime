@@ -63,6 +63,46 @@ impl FileId {
     }
 }
 
+/// [from] renamed to [to]. On Windows a scanner (Defender, the indexer) briefly opens a file just written without
+/// letting it be moved, which fails the rename of it or of its directory: tried again for a few seconds, as
+/// rustup and npm do. Elsewhere `fs::rename` alone.
+pub fn rename(from: impl AsRef<Path>, to: impl AsRef<Path>) -> io::Result<()> {
+    let (from, to) = (from.as_ref(), to.as_ref());
+    #[cfg(windows)]
+    {
+        let mut wait = std::time::Duration::from_millis(5);
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(3);
+        loop {
+            match std::fs::rename(from, to) {
+                // ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION
+                Err(e) if matches!(e.raw_os_error(), Some(5 | 32)) && std::time::Instant::now() < until => {
+                    std::thread::sleep(wait);
+                    wait = (wait * 2).min(std::time::Duration::from_millis(200));
+                }
+                r => return r,
+            }
+        }
+    }
+    #[cfg(not(windows))]
+    std::fs::rename(from, to)
+}
+
+/// [path], a file or a directory, opened so that `sync_all` may flush it. Windows flushes only a handle that may
+/// write, and opens a directory only with backup semantics (its flush then fails, as some Unix file systems' does).
+pub fn open_to_sync(path: &Path) -> io::Result<File> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_BACKUP_SEMANTICS;
+        if std::fs::metadata(path)?.is_dir() {
+            return File::options().read(true).custom_flags(FILE_FLAG_BACKUP_SEMANTICS).open(path);
+        }
+        File::options().read(true).write(true).open(path)
+    }
+    #[cfg(not(windows))]
+    File::open(path)
+}
+
 /// [file] as the number a binding's listener hands over, which owns it from then: Unix's descriptor; Windows'
 /// handle, of which only the low 32 bits are significant (as between 32- and 64-bit processes), so it fits.
 #[cfg(unix)]

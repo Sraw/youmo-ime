@@ -26,7 +26,9 @@ fn given(dir: &std::path::Path) -> HashMap<String, Vec<u8>> {
             if p.is_dir() {
                 walk(root, &p, out);
             } else {
-                let name = p.strip_prefix(root).unwrap().to_string_lossy().into_owned();
+                // the names as the app hands them over: `/` between, whatever the system's separator
+                let parts: Vec<_> = p.strip_prefix(root).unwrap().iter().map(|c| c.to_string_lossy()).collect();
+                let name = parts.join("/");
                 out.insert(name, std::fs::read(&p).unwrap());
             }
         }

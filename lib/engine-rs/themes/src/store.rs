@@ -143,7 +143,7 @@ fn staged_in(themes: &Path, staged: &Path) -> bool {
 fn rename(from: &Path, to: &Path) -> io::Result<()> {
     #[cfg(test)]
     tests::asked(from, to)?;
-    fs::rename(from, to)
+    youmo_os_file::rename(from, to)
 }
 
 fn cleared(dir: &Path) -> io::Result<()> {
@@ -190,7 +190,7 @@ pub fn place(
     // a skin's: its layouts go with the theme.xml whose min-app counts them, or neither does
     let with = staged.join(WITH_LAYOUTS);
     if with.is_file() && boards.is_some() {
-        fs::rename(with, staged.join(THEME_XML))?;
+        youmo_os_file::rename(with, staged.join(THEME_XML))?;
     } else if with.is_file() {
         cleared(&staged.join(PACK_LAYOUTS))?;
         fs::remove_file(with)?;
@@ -219,9 +219,9 @@ pub fn place(
 fn synced(dir: &Path) -> io::Result<()> {
     for f in fs::read_dir(dir)? {
         let f = f?;
-        if f.file_type()?.is_dir() { synced(&f.path())? } else { File::open(f.path())?.sync_all()? }
+        if f.file_type()?.is_dir() { synced(&f.path())? } else { youmo_os_file::open_to_sync(&f.path())?.sync_all()? }
     }
-    _ = File::open(dir).and_then(|d| d.sync_all());
+    _ = youmo_os_file::open_to_sync(dir).and_then(|d| d.sync_all());
     Ok(())
 }
 

@@ -1397,6 +1397,7 @@ dependencies = [
 name = "youmo-host"
 version = "0.1.0"
 dependencies = [
+ "miniz_oxide",
  "sha2",
  "youmo-engine",
 ]
@@ -1434,6 +1435,7 @@ dependencies = [
  "miniz_oxide",
  "serde_json",
  "sha2",
+ "youmo-os-file",
  "youmo-zip",
 ]
 
@@ -1463,6 +1465,7 @@ dependencies = [
  "tempfile",
  "youmo-backup",
  "youmo-engine",
+ "youmo-os-file",
  "youmo-scene",
  "youmo-zip",
 ]
