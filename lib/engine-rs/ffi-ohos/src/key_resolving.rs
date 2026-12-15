@@ -12,7 +12,7 @@ use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
 use youmo_board::key_slots::{self, NAMES};
 use youmo_board::scroll_list_store::ScrollListStore;
 use youmo_board::shortcut::KeyCommand;
-use youmo_board::swipe_slots::SwipeSlots;
+use youmo_board::swipe_slots::{SwipeSlots, Way};
 use youmo_engine::phrase::TextVariables;
 use youmo_scene::engine::env::MarkSettings;
 use youmo_scene::json::env_json::AT;
@@ -73,10 +73,10 @@ impl Keys {
         let names: Vec<String> = nodes.iter().map(|(name, _)| name.clone()).collect();
         for name in &names {
             let key = KeyId::of(name);
-            for up in [true, false] {
-                let slot = key_slots::resolve(&slots, key.name(), up, done);
-                if slot != slots.resolve(key.name(), up) {
-                    slots.set(key.name(), up, slot);
+            for way in Way::ALL {
+                let slot = key_slots::resolve_way(&slots, key.name(), way, done);
+                if slot != slots.resolve_way(key.name(), way) {
+                    slots.set_way(key.name(), way, slot);
                 }
             }
         }
@@ -329,11 +329,12 @@ mod tests {
 
     #[test]
     fn a_swipe_of_a_command_not_done_draws_nothing() {
-        let own = "@1\tfirst-up\nfull/d.down\tundo\nfull/f.down\tcopy";
+        let own = "@1\tfirst-up\nfull/d.down\tundo\nfull/f.down\tcopy\nfull/g.left\tredo";
         let mut keys = Keys::new(&layout("qwerty"), None, own, false, &crate::scene::DONE).unwrap();
-        keys.set_state(state());
+        keys.set_state(KeysState { left: Some(true), ..state() });
         let marks = keys.marks();
         assert!(marks.contains(r#""full/d:down": {}"#), "{marks}");
+        assert!(marks.contains(r#""full/g:left": {}"#), "{marks}");
         assert!(
             marks.contains(r#""full/f:down": {"text": "复制""#) || marks.contains(r#""full/f:down": {"icon""#),
             "{marks}"

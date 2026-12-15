@@ -684,7 +684,13 @@ impl SwipeDoor {
             })
         });
         let ways = [(Way::Up, Some(up)), (Way::Down, Some(down)), (Way::Left, left), (Way::Right, right)];
-        self.page.save_key(slot_key, ways.into_iter().filter_map(|(w, s)| Some((w, s?))).collect(), long_press)
+        let saved =
+            self.page.save_key(slot_key, ways.into_iter().filter_map(|(w, s)| Some((w, s?))).collect(), long_press);
+        // refused as too long, the dialog stays open: its long-press edits stay with it for the next OK
+        if self.page.too_long() {
+            self.editing = editing;
+        }
+        saved
     }
 
     /// The scroll list editor's OK: false where the list is empty (OK is not offered) or a later version's.

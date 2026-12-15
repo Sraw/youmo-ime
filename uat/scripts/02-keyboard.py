@@ -105,13 +105,13 @@ def kb104(d):
     dp = d.dpx()
     d.type("hao", after=0.6)
     q = d.keys(refresh=True)["q"]
-    # 15dp sideways in 150ms: short of 笔画筛选灵敏度 (中, a key's height, never under 16dp), the q key's tap
+    # 15dp sideways in 150ms: short of 笔画筛选灵敏度 (中, 0.48 of a key's height, never under 16dp), the q key's tap
     d.swipe(q, (q[0] + int(15 * dp), q[1]), 150, after=0.8)
     short = d.preedit()
     d.clear()
     d.type("hao", after=0.6)
     q = d.keys(refresh=True)["q"]
-    # 80dp: past it at any key height (中 is a key's height, held to 64dp), a 横
+    # 80dp: past it at any key height (held to 64dp), a 横
     d.swipe(q, (q[0] + int(80 * dp), q[1]), 150, after=0.8)
     long = d.preedit()
     d.clear()
@@ -120,19 +120,58 @@ def kb104(d):
     return f"15dp：「{short}」；80dp：「{long}」"
 
 
-@case("KB-351")
+@case("KB-351", mutates=True)
 def kb351(d):
+    # the notice is said 3 times an install: a guard set off by an earlier case on this device would leave none here
+    app_prefs(d, {"swipe_guard_hint_shown": 0})
     d.open_page("text")
     d.clear()
     dp = d.dpx()
-    d.type("hao", after=0.6)
-    a = d.keys(refresh=True)["a"]
-    # a's 全选 while typing, no 笔画筛选: nothing, not the first candidate committed and all selected
-    d.swipe(a, (a[0], a[1] + int(60 * dp)), 150, after=0.8)
-    pre, text = d.preedit(), d.field_text()
+
+    def down(key, after=0.3):
+        k = d.keys(refresh=True)[key]
+        d.swipe(k, (k[0], k[1] + int(60 * dp)), 150, after=after)
+
+    # 前提's clipboard: 你好 typed, then a's 全选 and c's 复制 once the guard's second is over
+    d.type("nihao", after=0.6)
+    d.space()
+    time.sleep(1.2)
+    down("a", 0.6)
+    down("c", 0.6)
     d.clear()
-    check(pre.replace(" ", "").replace("'", "") == "hao" and not text, f"打着 hao 在 a 上下划，编码行「{pre}」、输入框「{text}」，应该不变")
-    return f"编码行「{pre}」，输入框「{text}」"
+    d.type("hao", after=0.6)
+
+    # the notice is up a second, less than a screen read takes: counted by the line each notice logs and the
+    # guard's own count of its notice, seen in the shot
+    def says():
+        return int(d.sh("logcat -d | grep -cE 'BaseInputView: say *$'").strip() or 0)
+
+    def hints():
+        m = re.search(r'"swipe_guard_hint_shown" value="(\d+)"', d.sh(f"run-as {uat.PKG} cat /data/user/0/{uat.PKG}/shared_prefs/{uat.PKG}_preferences.xml"))
+        return int(m.group(1)) if m else 0
+    # from none: a count before would be off by the lines the ring buffer drops meanwhile
+    d.sh("logcat -c")
+    # v's 粘贴 while typing, no 笔画筛选: nothing, not the first candidate committed and pasted
+    down("v", 0.1)
+    d.shot("field", "打着 hao 下划 v：键盘上方的提示条说打字时这个滑动不触发")
+    said, hinted = says(), hints()
+    pre, text = d.preedit(), d.field_text()
+    check(pre.replace(" ", "").replace("'", "") == "hao" and not text, f"打着 hao 在 v 上下划，编码行「{pre}」、输入框「{text}」，应该不变")
+    check(said == 1 and hinted == 1, f"打着 hao 在 v 上下划，提示条说了 {said} 次，这条提示记了 {hinted} 次（应各 1 次）")
+    d.space()
+    first = d.field_text()
+    time.sleep(1.2)
+    down("v", 0.8)
+    pasted = d.field_text()
+    check(pasted == first + "你好", f"上屏「{first}」停 1 秒后下划 v，框里「{pasted}」")
+    app_prefs(d, {"swipe_guard_typing": False})
+    d.open_page("text")
+    d.clear()
+    d.type("hao", after=0.6)
+    down("v", 0.8)
+    off, off_pre = d.field_text(), d.preedit()
+    check(not off_pre and off.endswith("你好") and len(off) > 2, f"开关关掉后打着 hao 下划 v，编码行「{off_pre}」、框里「{off}」，应先上屏首选再粘贴")
+    return f"打着 hao：编码行「{pre}」；上屏停一下后「{pasted}」；开关关掉「{off}」"
 
 
 case("KB-105", needs="jvm:SwipePopupScreenshotTest.uprightOnTheCanvas、SwipePopupScreenshotTest.compactOnTheCanvas、SwipePopupScreenshotTest.floatingOnTheCanvas、"
@@ -1852,6 +1891,9 @@ def swipe_across(d, xy, width, right=True):
 RIGHT_TEXT = "@1\tfirst-up\nfull/i.right\ttext:右"
 
 
+case("KB-371", needs="manual:两下空格要在 0.3 秒内，adb 每次点按起一个进程，不一定赶得上；规则由 DoubleSpaceUatTest、DoubleSpacePinyinUatTest 断言")(lambda d: None)
+
+
 @case("KB-373", mutates=True, visual=True, platforms="android,ios,harmony")
 def kb373(d):
     swipe_settings(d, swipe_right=True, key_swipes=RIGHT_TEXT)
@@ -1946,3 +1988,4 @@ def kb376(d):
     check(shu != heng and "十" not in shu[:6], f"i 右滑（竖）后 {shu[:5]}，横的是 {heng[:5]}")
     check("o" not in p and "i" not in d.preedit().replace("shi", ""), f"拼音行「{p}」「{d.preedit()}」打进了字母")
     return f"{was[:3]} → 横 {heng[:3]}；i 右滑竖 {shu[:3]}"
+case("KB-377", platforms="harmony", needs="manual:鸿蒙报多行（MULTILINE）、回车是完成的框，ArkUI 的 TextArea、TextInput 都报 -1，做不出来；规则由 youmo-engine-ohos newline 的测试断言")(lambda d: None)

@@ -251,7 +251,7 @@ class SettingsIndexTest {
         }
     }
 
-    // hidden unless strokes are drawn: found, they name 在键上划, always shown, to point at instead
+    // the lift row is hidden unless strokes are drawn: found, it names 在键上划, always shown, to point at instead
     @Test
     fun theStrokeSettingsFoundNameTheKeyDrawingRowThatShowsThem() {
         val ctx = context()
@@ -259,12 +259,14 @@ class SettingsIndexTest {
         val screen = InputMethodSettings.create(PreferenceManager(ctx), InputMethodSettings.SHARED, mutableMapOf(), save = {}, open = {})
         val row = screen.findPreference<Preference>(AppPrefs.KEY_DRAWING)
         assertTrue(row != null && generateSequence(row) { it.parent }.all { it.isVisible })
-        for (key in listOf(AppPrefs.STROKE_LIFT, EngineSettings.STROKE_SINGLES)) {
-            val entry = shared.single { it.target.key == key && it.isRow }
-            assertEquals("$entry", SettingsRoute.SharedInput, entry.target.route)
-            assertEquals("$entry", AppPrefs.KEY_DRAWING, entry.target.via)
-            assertFalse("$entry", screen.findPreference<Preference>(key)!!.isVisible)
-        }
+        val lift = shared.single { it.target.key == AppPrefs.STROKE_LIFT && it.isRow }
+        assertEquals("$lift", SettingsRoute.SharedInput, lift.target.route)
+        assertEquals("$lift", AppPrefs.KEY_DRAWING, lift.target.via)
+        assertFalse("$lift", screen.findPreference<Preference>(AppPrefs.STROKE_LIFT)!!.isVisible)
+        // 首页至少几个单字 is always shown, so it is found as itself
+        val singles = shared.single { it.target.key == EngineSettings.STROKE_SINGLES && it.isRow }
+        assertEquals("$singles", null, singles.target.via)
+        assertTrue("$singles", screen.findPreference<Preference>(EngineSettings.STROKE_SINGLES)!!.isVisible)
     }
 
     @Test
@@ -428,7 +430,7 @@ class SettingsIndexTest {
         assertTrue(found.map { it.target }.toString(), found.any { it.target.key == EngineSettings.MODEL_LEVEL })
     }
 
-    private fun strokeFilterFindsFive(ctx: Context, query: String) {
+    private fun strokeFilterFindsSix(ctx: Context, query: String) {
         val found = SettingsSearch(SettingsIndex.build(ctx)).find(query)
         assertEquals(
             found.map { it.entry.id }.toString(),
@@ -443,11 +445,11 @@ class SettingsIndexTest {
 
     @Test
     @Uat("ST-156", "ST-159")
-    fun strokeFilterFindsFiveInEachLanguage() {
+    fun strokeFilterFindsSixInEachLanguage() {
         assertRows(
-            "zh-CN: 笔画筛选" to { strokeFilterFindsFive(inLanguage("zh-CN"), "笔画筛选") },
-            "zh-TW: 筆畫篩選" to { strokeFilterFindsFive(inLanguage("zh-TW"), "筆畫篩選") },
-            "en: stroke filter" to { strokeFilterFindsFive(inLanguage("en"), "stroke filter") },
+            "zh-CN: 笔画筛选" to { strokeFilterFindsSix(inLanguage("zh-CN"), "笔画筛选") },
+            "zh-TW: 筆畫篩選" to { strokeFilterFindsSix(inLanguage("zh-TW"), "筆畫篩選") },
+            "en: stroke filter" to { strokeFilterFindsSix(inLanguage("en"), "stroke filter") },
         )
     }
 

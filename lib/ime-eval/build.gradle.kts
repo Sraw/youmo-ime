@@ -135,6 +135,10 @@ tasks.test {
     systemProperty("parity.dir", parity.absolutePath)
     systemProperty("parity.record", providers.gradleProperty("parity.record").getOrElse("false"))
     inputs.dir(parity).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("parity")
+    // the polish golden VoiceParityTest reads from ime-core: by path, not the working directory; an edit to it runs it again
+    val polishGolden = rootProject.file("lib/ime-core/src/test/resources/voice/polish-golden.tsv")
+    systemProperty("voice.polishGolden", polishGolden.absolutePath)
+    inputs.file(polishGolden).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("polishGolden")
     // the OpenCC dictionaries, read from disk (ChineseConverterGoldenTest): an edit to them alone runs it again
     inputs.dir(rootProject.file("lib/ime-dict-tool/opencc")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("opencc")
     // what the parity tests read from the repository besides parity/, as the Rust tests do: user-imports' fixtures and

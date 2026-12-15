@@ -17,7 +17,8 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.voiceVadThreshold
 
 /**
  * One talk's decisions, `youmo-voice`'s [RsVoiceRun]: [push] what happened, do the ops it answers in order. [jni]: the
- * pushes through [VoiceDoor] (the app's), else JNA (Robolectric's, whose sandboxes each load the library anew).
+ * pushes through [VoiceDoor] (the app's), else JNA (Robolectric's: plain JNI there binds a copy of the library a
+ * sandbox, not the run's).
  */
 class RustVoiceRun(config: RsRunConfig, language: VoiceLanguage, jni: Boolean) : AutoCloseable {
     private val run: RsVoiceRun
@@ -29,14 +30,20 @@ class RustVoiceRun(config: RsRunConfig, language: VoiceLanguage, jni: Boolean) :
         door = if (jni) VoiceDoor(run) else null
     }
 
-    /** Throws [EngineException] once the run panicked (in this push or one before); after [close], IllegalStateException. */
+    /**
+     * Throws [EngineException] once the run panicked (in this push or one before); after [close], IllegalStateException
+     * through JNA, [EngineException.Panic] through the door.
+     */
     fun push(event: RsVoiceEvent): List<RsVoiceOp> = door?.push(event) ?: run.push(event)
 
     val over: Boolean get() = run.over()
 
     fun calibrationAfter(): RsCalibration? = run.calibrationAfter()
 
-    /** What leaving the field now would type, null once over; asks nothing of [VoiceLanguage], so never waits on it. */
+    /**
+     * What leaving the field now would type, null once over. Asks nothing of [VoiceLanguage], but waits out a push under
+     * way, which holds the run while it asks: for the pushing thread.
+     */
     fun leavingText(): String? = run.leavingText()
 
     override fun close() {

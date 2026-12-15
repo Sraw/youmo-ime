@@ -106,6 +106,28 @@ export default function keySwipesHarnessTest() {
       expect(was).assertEqual('你好\n我们');
       expect(left.length < 3).assertTrue();
     }));
+    it('anEditingSwipeWhileTypingDoesNothing', 0, async () => harnessCase('KeySwipesHarness/anEditingSwipeWhileTypingDoesNothing',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings(['key_swipes', '@1\tfirst-up\nfull/g.down\tfield_start']));
+        typed(h, 'nihao');
+        h.type('hao');
+        h.swipe('g', 0, DOWN);
+        h.settle();
+        const typing = `${field.text}|${field.start}|${h.preedit().replace(/ /g, '')}`;
+        h.tap('space');
+        h.settle();
+        const committed = field.start;
+        h.clock.advance(1100);
+        h.settle();
+        h.swipe('g', 0, DOWN);
+        h.settle();
+        const ran = field.start;
+        h.close();
+        expect(typing).assertEqual('你好|2|hao');
+        expect(committed > 2).assertTrue();
+        expect(ran).assertEqual(0);
+      }));
     // @Uat("KB-171")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb171
     it('bracketsInPairs', 0, async () => harnessCase('KeySwipesHarness/bracketsInPairs', async () => {

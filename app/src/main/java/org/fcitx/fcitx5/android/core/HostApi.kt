@@ -200,7 +200,7 @@ interface LexiconApi {
     suspend fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String
 
     /**
-     * [homophones] as the voice talk takes them; null where no Rust engine is (a test's), the talk then putting none in.
+     * [homophones] as the voice talk takes them; null where the engine is not Rust's (the library did not load: its stand-in; a test's fake), the talk then putting none in.
      * No default body: a delegating class an incremental build left unrecompiled then fails with
      * `AbstractMethodError` instead of silently answering the default null.
      */

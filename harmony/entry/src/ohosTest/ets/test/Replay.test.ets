@@ -13,7 +13,7 @@ export default function replayTest() {
       const report = replayCheck(root).trimEnd().split('\n');
       // a door this keyboard lacks is named in the last line: one connected (ffi-ohos/src/replay_doors.rs) leaves it
       const notOk = report.filter((line) => !line.endsWith('\tok') && !line.includes('\tNOT CONNECTED'));
-      // replay/src/lib.rs CASES' 159 and doors.rs's 4: a case added to either changes it
+      // replay/src/lib.rs CASES and doors.rs's together: a case added to either changes it
       expect(notOk.join('\n')).assertEqual('replay 167 cases, 0 failed');
     });
   });

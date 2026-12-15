@@ -111,7 +111,8 @@ pub fn fix(text: &[u16], blocked: &[Text], language: &mut dyn Language) -> Fix {
             })
             .collect();
         let bares: Vec<Text> = texts.iter().map(|t| bare(t)).collect();
-        let best = match language.log_probs(&bares) {
+        // an answer not one score a text is none, as the rerank takes it, not a panic across the door
+        let best = match language.log_probs(&bares).filter(|s| s.len() == texts.len()) {
             Some(s) => max_by_index(texts.len(), |i| s[i]),
             None => 0,
         };
@@ -196,7 +197,7 @@ pub fn unheld(text: &[u16], held: &std::collections::HashSet<Text>, language: &m
             if !ways.is_empty() {
                 let texts: Vec<Text> = ways.iter().map(|w| [&out[..i], &w[..], &out[i + n..]].concat()).collect();
                 let bares: Vec<Text> = texts.iter().map(|t| bare(t)).collect();
-                let best = match language.log_probs(&bares) {
+                let best = match language.log_probs(&bares).filter(|s| s.len() == ways.len()) {
                     Some(s) => max_by_index(ways.len(), |k| s[k]),
                     None => 0,
                 };

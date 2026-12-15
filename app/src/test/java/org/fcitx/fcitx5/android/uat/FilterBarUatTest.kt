@@ -27,6 +27,7 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.candidates.expanded.ExpandedCandidateLayout
+import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -227,15 +228,19 @@ class FilterBarUatTest {
     @Test
     @Uat("PY-146")
     fun aDragTurnsTheListATapPicksAndALongPressOpensTheMenu() {
+        // the page once took a drag for a stroke under 笔画筛选: the list's touches hold there too
+        prefs.set(AppPrefs.getInstance().keyboard.keyDrawing, KeyDrawing.StrokeFilter)
         start()
         page()
         val rv = layout()!!.recyclerView
         fun first() = (0 until rv.childCount).map(rv::getChildAt).filter { it.top >= 0 }.minOf(rv::getChildAdapterPosition)
         val b = h.box(rv)
+        h.api.calls.clear()
         h.drag(b, b.exactCenterX(), b.exactCenterY() - 200 * h.service.resources.displayMetrics.density, steps = 16)
         h.after(500)
         h.relayout()
         assertTrue("dragged down the list", first() > 0)
+        assertTrue("no stroke sent: ${h.api.calls}", h.api.calls.none { it.startsWith("sendKey") })
         h.api.calls.clear()
         h.tap(cell(rv, word(rv, first())))
         assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("select(") })

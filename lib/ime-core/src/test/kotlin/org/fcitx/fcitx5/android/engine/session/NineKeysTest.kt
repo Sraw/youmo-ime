@@ -81,7 +81,7 @@ class NineKeysTest {
     }
 
     @Test
-    fun theFirstKeysInitialsComeLast() {
+    fun theFirstKeysInitialsThenItsLettersComeLast() {
         val bar = bar("94664", emptyMap(), data = zhong)
         val initials = bar.dropWhile { it.length > 1 }.filter { it[0].isLowerCase() }
         assertTrue(bar.toString(), initials.isNotEmpty() && initials.all { it.length == 1 && it[0] in "wxyz" })

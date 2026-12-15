@@ -910,7 +910,7 @@ impl StrokeUser for Learned<'_, '_> {
         if let Some(words) = own.by.get(n).and_then(Option::as_ref) {
             return words.clone();
         }
-        // strokes are of the BMP's characters alone: a word of another plane is none here
+        // 分词 matches a word a UTF-16 unit a part: one with a character past the BMP is none here
         let fits = |t: &Text| t.len() == n && !t.iter().any(|&c| (0xD800..0xE000).contains(&c));
         let mut words: Vec<(Entry, f32)> = user.own_words().into_iter().filter(|(e, _)| fits(&e.text)).collect();
         words.sort_by(|a, b| java_compare(b.1, a.1));

@@ -33,7 +33,7 @@ fn an_older_builds_places_do_not_take_the_new_ones() {
 }
 
 #[test]
-fn every_keys_swipes_four_ways_each_fit() {
+fn key_swipes_takes_up_to_16384_bytes() {
     let defs = youmo_settings::schema();
     let kind = &find(&defs, "key_swipes").unwrap().kind;
     assert!(kind.accept(&text(&"a".repeat(16384))).is_some());

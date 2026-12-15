@@ -19,7 +19,7 @@ import { ChosenLayouts, LayoutWrite } from '../common/Layouts';
 import { APP_ASSETS, OpenPack, PackGate, SystemPacks } from '../common/Packs';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import {
-  DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, Settings, settingsAfter, SettingsStore, STROKE_LIFTS, Writer,
+  DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, Settings, settingsAfter, SettingsStore, Writer,
   MULTI_TAPS, USE_HABITS, HAPTIC, SOUND
 } from '../common/Settings';
 import { HardSettings } from '../common/HardwareSettings';
@@ -340,10 +340,10 @@ export class Typing {
     Typing.useStore(context, SettingsStore.of(context, Writer.KEYBOARD));
   }
 
-  /** [store] for the settings and data, the system's feedback switches unread: the test harness's. */
   // what the store began with it (its migration, the recovery at open), which the harness's next store waits for
   private static storeWork: Promise<void> = Promise.resolve();
 
+  /** [store] for the settings and data, the system's feedback switches unread: the test harness's. */
   static useStore(context: common.Context, store: SettingsStore): void {
     Typing.context = context;
     Typing.store = store;
@@ -1361,11 +1361,19 @@ export class Typing {
 
   // 连按两下空格打出: a pair's second space types the chosen text, the first's space taken back where it typed one
   private static secondSpace(first: number): boolean {
-    const text = doubleSpaceText(Typing.settings.doubleSpace, Object.keys(Typing.punctuation()).length > 0);
     const client = Typing.client;
     const address = Typing.shown.field !== 'text';
-    if (text === '' || client === undefined ||
-      !doubleSpaceTwice(first < 0 ? -1 : Clock.now() - first, Typing.english(), address)) {
+    // a plain field's keys type themselves, as a terminal's on Android: its spaces stay spaces
+    if (client === undefined ||
+      !doubleSpaceTwice(first < 0 ? -1 : Clock.now() - first, Typing.english(), Typing.plainField, address)) {
+      return false;
+    }
+    // the pair is used up whatever the second does: a third space is a space
+    Typing.lastSpace = -1;
+    // marks not known before the engine opens count as Chinese, as Android's
+    const text = doubleSpaceText(Typing.settings.doubleSpace,
+      Typing.engine === undefined || Object.keys(Typing.punctuation()).length > 0);
+    if (text === '') {
       return false;
     }
     const before = Typing.before(client, 1);
@@ -1797,7 +1805,7 @@ export class Typing {
       const owns = Typing.voiceOwns();
       Typing.voicePreview(client, '');
       if (types && owns) {
-        Typing.text(text);
+        Typing.text(text, '', false);
       }
     }
     Typing.voiceTalk = undefined;
@@ -1849,7 +1857,8 @@ export class Typing {
     }
   }
 
-  /** A talk's text: [typed] goes in as typed, then [composing] shows in the field's preview after it. */
+  /** A talk's text: [typed] goes in as typed, never paired as keys are (Android's voice text), then [composing] shows
+   *  in the field's preview after it. */
   static voiceCompose(typed: string, composing: string): void {
     const client = Typing.client;
     if (client === undefined || !Typing.voiceOwns()) {
@@ -1859,7 +1868,7 @@ export class Typing {
       const at = Typing.voicePreviewed ? Typing.voicePreviewAt : -1;
       // the preview's text would otherwise stay in the field beside what is typed in its place
       Typing.voicePreview(client, '');
-      Typing.voiceTyped(client, Typing.text(typed) === 'all' ? at : -1, typed.length);
+      Typing.voiceTyped(client, Typing.text(typed, '', false) === 'all' ? at : -1, typed.length);
       Typing.voiceWrote(client);
     }
     Typing.voicePreview(client, composing);
@@ -1874,7 +1883,7 @@ export class Typing {
     const at = Typing.voicePreviewed ? Typing.voicePreviewAt : -1;
     Typing.voicePreview(client, '');
     if (text.length > 0 && Typing.voiceOwns()) {
-      Typing.voiceTyped(client, Typing.text(text) === 'all' ? at : -1, text.length);
+      Typing.voiceTyped(client, Typing.text(text, '', false) === 'all' ? at : -1, text.length);
       Typing.voiceWrote(client);
     }
   }
@@ -2089,7 +2098,7 @@ export class Typing {
   /** A swipe the typing guard took: said the first few times only, after that it is known. */
   static swipeGuarded(): void {
     if (Typing.context !== undefined && swipeGuardHintDue(Typing.context)) {
-      Typing.say('打字时这个滑动不触发；先上屏或停一下再划（可在 按键 → 滑动 里关掉）', 0);
+      Typing.say('打字时这个滑动不触发；先上屏或停一下再划（可在 设置 → 外观 里关掉）', 0);
     }
   }
 

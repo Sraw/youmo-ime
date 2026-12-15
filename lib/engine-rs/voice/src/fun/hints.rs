@@ -197,3 +197,10 @@ impl<S: HintSystem> FunHints<S> {
         }
     }
 }
+
+// one dropped without [FunHints::close] would leave its sessions holding the clocks up as long as the system keeps them
+impl<S: HintSystem> Drop for FunHints<S> {
+    fn drop(&mut self) {
+        self.close_sessions();
+    }
+}

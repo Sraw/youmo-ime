@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceEvent
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceOp
 import org.fcitx.fcitx5.android.engine.rs.ffi.VoiceLanguage
 import org.fcitx.fcitx5.android.engine.rs.ffi.use
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -51,7 +52,10 @@ class RustVoiceRunTest {
 
     private fun tone(loud: Boolean) = FloatArray(1600) { if (loud) 0.1f * sin(it * 0.3f) else 0f }
 
-    /** Runs ops as the app's executor would, the models made up; the ops in order with the samples' sizes. */
+    // its size and its floats' bits: a door reading the bytes in another order or from another offset answers otherwise
+    private fun FloatArray.said() = "$size/${contentHashCode()}"
+
+    /** Runs ops as the app's executor would, the models made up; the ops in order with the samples they carry. */
     private fun talk(jni: Boolean, language: Language = Language()): List<String> {
         val log = mutableListOf<String>()
         RustVoiceRun(config, language, jni).use { run ->
@@ -61,8 +65,8 @@ class RustVoiceRunTest {
                 while (queue.isNotEmpty()) {
                     for (op in run.push(queue.removeFirst())) {
                         log += when (op) {
-                            is RsVoiceOp.RunVad -> "RunVad ${op.asks.map { it.forSilero.size }}"
-                            is RsVoiceOp.FeedStream -> "FeedStream ${op.samples.size}"
+                            is RsVoiceOp.RunVad -> "RunVad ${op.asks.map { it.forSilero.said() }}"
+                            is RsVoiceOp.FeedStream -> "FeedStream ${op.samples.said()}"
                             else -> op.toString()
                         }
                         when (op) {
@@ -82,7 +86,9 @@ class RustVoiceRunTest {
             }
             push(RsVoiceEvent.Partial("你好"))
             push(RsVoiceEvent.UserStop(now))
+            var tail = 0
             while (!run.over) {
+                assertTrue("the talk ends within its tail: $log", ++tail <= TAIL_PUSHES)
                 now += 100
                 push(RsVoiceEvent.Pcm(tone(false), now, 0, 0))
             }
@@ -117,5 +123,18 @@ class RustVoiceRunTest {
         assertEquals(listOf("的", "貘", "你"), RustVoiceRun.recognizerChars(enhanced = false, tokens))
         // Fun-ASR writes any: every character of the two blocks
         assertEquals((0x4DBF - 0x3400 + 1) + (0x9FFF - 0x4E00 + 1), RustVoiceRun.recognizerChars(enhanced = true, "").size)
+    }
+
+    @Test
+    fun samplesCrossAsLittleEndianFloats() {
+        // as youmo-voice reads them (voice_door.rs, samples_cross_as_little_endian_floats); both doors share these
+        assertEquals(listOf<Byte>(0, 0, 0x80.toByte(), 0x3f), samplesBytes(floatArrayOf(1f)).toList())
+        val samples = floatArrayOf(1f, -0.5f, Float.MIN_VALUE)
+        assertArrayEquals(samples, samplesOf(samplesBytes(samples)), 0f)
+    }
+
+    private companion object {
+        // 30 s of silence, past every give-up the run has
+        const val TAIL_PUSHES = 300
     }
 }

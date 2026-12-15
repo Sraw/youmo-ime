@@ -817,6 +817,8 @@ def record_back(d, seconds=8):
     if d.sh(f"pidof {PKG}").strip():
         raise Blocked("幽默的进程没结束")
     d.sh("logcat -c")
+    if not shutil.which("ffmpeg"):
+        raise Blocked("这台电脑没有 ffmpeg，拆不了录屏")
     tmp = tempfile.mkdtemp(prefix="uat-rec-")
     try:
         rec = subprocess.Popen(["adb", "-s", d.serial, "shell", "screenrecord", "--time-limit", str(seconds), "/sdcard/uat-rec.mp4"])
@@ -861,8 +863,8 @@ def lc44(d):
     shown = record_back(d)
     log = d.sh("logcat -d | grep -E 'onStartInputView|input method now'")
     if not shown:
-        raise Blocked(f"录屏里只有 {len(shown)} 帧有键盘")
-    # the other input method's last frames before ours: from the first that changed on
+        raise Blocked("录屏里没有我们键盘的帧")
+    # record_back dropped the frames before ours
     ours = shown
     fw, fh = ours[0].size
     strip = Image.new("RGB", (fw * 3, fh * 2), "white")
@@ -874,7 +876,13 @@ def lc44(d):
     d._keys = None
     keys = d.keys(refresh=True)
     check("hp" in keys and "sh" in keys, f"切回来以后键盘是 {sorted(keys)}")
+    # past the window's slide-in (0.3 s at 10 fps) every frame is the settled keyboard: the 26 keys drawn till the engine
+    # reported, some 0.5 s, would differ
+    from PIL import ImageChops, ImageStat
+    last = ours[-1]
+    moved = [i for i, f in enumerate(ours[3:], 3) if ImageStat.Stat(ImageChops.difference(f, last).convert("L")).mean[0] >= 8]
+    check(not moved, f"键盘出来后第 {moved} 帧和最后的样子不同（{len(ours)} 帧）：先画了别的键盘再换")
     view = log.find("onStartInputView")
     now = log.find("input method now")
     return f"键盘出来 {'在' if 0 <= view < now else '不在'}引擎报输入法之前；头几帧拼在截图里"
-
+case("LC-47", needs="manual:真机开着自动旋转（含倒转）转 180° 看键盘不闪、拼音还在；规则由 FoldableUatTest.turnedOverTheKeyboardAndTheCodeStay 断言")(lambda d: None)

@@ -51,9 +51,10 @@ class VoiceListenerTest {
         override fun alike(text: String): List<String> = emptyList()
     }
 
-    private class Models(val closeFails: Boolean = false) : VoiceModels {
+    private class Models(val closeFails: Boolean = false, val vadThrows: Throwable? = null) : VoiceModels {
         var micStops = 0
         var closes = 0
+        var aborts = 0
         override val enhanced = false
         override fun load(sink: VoiceSink) = Unit
         override fun startMicrophone(sink: VoiceSink) = Unit
@@ -63,6 +64,7 @@ class VoiceListenerTest {
         // what the recognizer decodes next, on the next sound fed
         val decoded = ArrayDeque<RsVoiceEvent>()
         override fun vad(asks: List<RsVadAsk>) = asks.map { ask ->
+            vadThrows?.let { throw it }
             val loud = ask.forSilero.any { it != 0f }
             RsVadAnswer(loud, ask.odds?.let { if (loud) SPEECH_ODDS else 0f })
         }
@@ -70,7 +72,9 @@ class VoiceListenerTest {
         override fun finish(padding: Int) = emptyList<RsVoiceEvent>()
         override fun tag(text: IntArray): RsLabels? = null
         override fun decodeFun(call: RsFunCall, sink: VoiceSink) = Unit
-        override fun abortFun() = Unit
+        override fun abortFun() {
+            aborts++
+        }
         override fun close(calibration: RsCalibration?) {
             closes++
             if (closeFails) error("the calibration's file not written")
@@ -157,9 +161,36 @@ class VoiceListenerTest {
         assertEquals("the microphone stopped", 1, models.micStops)
         assertEquals(listOf<RsVoiceOp>(RsVoiceOp.Stop(RsMessage.RecognitionFailed)), shown)
         assertEquals(1, models.closes)
+        assertEquals("a Fun call under way told to stop", 1, models.aborts)
         val before = drains
         listener.push(RsVoiceEvent.Tick(2))
         assertEquals("later pushes still drained", before + 1, drains)
+    }
+
+    @Test
+    fun aModelThrowingAnErrorEndsTheTalkNotTheProcess() {
+        val models = Models(vadThrows = OutOfMemoryError("silero"))
+        val listener = listener(models)
+        listener.push(RsVoiceEvent.Loaded(baseLoaded))
+        listener.pcm(FloatArray(BLOCK) { SPEECH * sin(it * WAVE) }, 0L, 0L, 0L)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(RsVoiceOp.Stop(RsMessage.RecognitionFailed), shown.last())
+        assertEquals(1, models.closes)
+    }
+
+    @Test
+    fun whatLeavingAnswersIsHandedBackNotShownAgain() {
+        val models = Models()
+        val listener = listener(models)
+        listener.push(RsVoiceEvent.FieldInfo(sameField = true, password = false, ownsComposing = true))
+        listener.push(RsVoiceEvent.Loaded(baseLoaded))
+        heard(models, listener, RsVoiceEvent.Partial("明天下午"))
+        shadowOf(Looper.getMainLooper()).idle()
+        val before = shown.toList()
+        val ops = listener.leave()
+        assertTrue("the talk ends: $ops", ops.any { it is RsVoiceOp.Stop })
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("done by the caller only", before, shown)
     }
 
     @Test

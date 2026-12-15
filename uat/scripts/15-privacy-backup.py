@@ -661,3 +661,4 @@ case("PR-100", platforms="harmony", needs="manual:鸿蒙连着恢复两次再备
 case("PR-101", needs="manual:中断的恢复留下旧文件后导出成 zip；写失败、离开这一页由 BackupPageUatTest 的两条断言")(lambda d: None)
 case("PR-102", platforms="harmony", needs="manual:鸿蒙用 hdc aa start 带参数打开 App，只到首页")(lambda d: None)
 case("PR-103", platforms="ios,harmony", needs="manual:鸿蒙、iOS 恢复前把 clipboard/clips.json 写坏，看拒绝的提示，全部清空后再恢复")(lambda d: None)
+case("PR-104", needs="manual:恢复 fixtures/upgrade/v0.7.2-portable 的备份后看五笔的两项、打 ftjb w；规则由 PortableRestoreTest 断言")(lambda d: None)

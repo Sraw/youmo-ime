@@ -965,7 +965,6 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     }
 }
 
-// 只从没有下滑命令的键起笔: a swipe down, left or right on of a command or text keeps strokes off the key (Rust has_stroke_command)
 private fun wayName(ctx: Context, way: SwipeWay): String = ctx.getString(
     when (way) {
         SwipeWay.Up -> R.string.swipe_up
@@ -990,6 +989,7 @@ private fun section(ctx: Context, slots: SwipeSlots, slotKey: String, way: Swipe
     return SwipeSlotSection(ctx, !swipeWays().on(way), slots.resolve(slotKey, way), offNote)
 }
 
+// 只从没有下滑命令的键起笔: a command or text on a key's swipe down, left or right keeps strokes off it (Rust has_stroke_command)
 private fun startsNoStroke(way: SwipeWay, slot: SwipeSlot): Boolean {
     val keyboard = AppPrefs.getInstance().keyboard
     return way != SwipeWay.Up && keyboard.strokePlainKeys.getValue() && keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&

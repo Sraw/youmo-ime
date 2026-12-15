@@ -30,8 +30,16 @@ internal object Enforced {
     fun holding(s: Candidate, items: List<Item>, prev: String, text: (Int) -> String, start: Int = 0): Candidate? {
         val applying = applying(s, items, prev, text, start)
         val c = applying.fold(s) { c, item -> put(c, item, text, start) }
-        return c.takeIf { applying.any { item -> span(c, item, text, start)?.let { (i, j) -> c.words.copyOfRange(i, j + 1).contentEquals(item.words) } == true } }
+        return c.takeIf { applying.any { item -> inPlace(c, item, text, start) } }
     }
+
+    /** Whether [c] has [item]'s words over its stretch. */
+    fun inPlace(c: Candidate, item: Item, text: (Int) -> String, start: Int = 0): Boolean =
+        span(c, item, text, start)?.let { (i, j) -> c.words.copyOfRange(i, j + 1).contentEquals(item.words) } == true
+
+    /** Whether of [more] one takes in an item not in place in the decoder's [first]: one there already leaves the list as read only if none would go in elsewhere. */
+    fun othersGoIn(first: Candidate, more: List<Candidate>, items: List<Item>, prev: String, text: (Int) -> String, start: Int = 0): Boolean =
+        more.any { m -> applying(m, items, prev, text, start).any { !inPlace(first, it, text, start) } }
 
     /** [list] with those of [with] texts ahead of those of [without] texts, each in its own order, in the places the two held; the rest stay where they are. */
     fun inBlocks(list: List<Candidate>, with: Set<String>, without: Set<String>): List<Candidate> {

@@ -109,6 +109,11 @@ pub fn run(path: &str, out: &mut impl Write) -> Result<(), Box<dyn std::error::E
                 })
                 .collect::<Result<HashSet<(u32, u32)>, Box<dyn std::error::Error>>>()?;
             let labels = Labels { op: ints(&f[3])?, after: ints(&f[4])?, num: ints(&f[5])? };
+            let n = f[2].chars().count();
+            // a label a character, else a window's slice would panic the whole run
+            if [&labels.op, &labels.after, &labels.num].iter().any(|l| l.len() != n) {
+                return Err(format!("clip {}: labels not one a character of {n}", i + 1).into());
+            }
             Some(Replay { text: f[2].chars().map(u32::from).collect(), labels, swaps, from: 0, misses: 0 })
         } else {
             None

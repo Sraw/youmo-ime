@@ -98,7 +98,6 @@ class VoiceLeaveUatTest : VoiceTapUat() {
     @Test
     @Uat("VO-63")
     fun aFunCallRunningWhenTheTalkEndsHoldsTheModelsTillItReturns() {
-        VoiceSession.thread = null
         voice.install()
         voice.enhanced = true
         voice.slowFun = true

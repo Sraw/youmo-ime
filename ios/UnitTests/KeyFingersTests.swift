@@ -134,6 +134,26 @@ final class KeyFingersTests: XCTestCase {
         XCTAssertEqual(done, ["stroke"])
     }
 
+    /// A screen reader's actions: asked with the settings told first and no finger in it; the one picked run as a
+    /// finger's call is, what the rules answer acted on.
+    func testAScreenReadersActionsAreAskedThenRun() {
+        live = 3
+        XCTAssertEqual(fingers.asked { r -> String in
+            r.calls.append("actions")
+            return "listed"
+        }, "listed")
+        XCTAssertEqual(rules.took(), "live 3; actions")
+        rules.acts = ["command"]
+        fingers.run { r, now in
+            r.calls.append("run at \(now)")
+            return -2
+        }
+        XCTAssertEqual(rules.took(), "run at 1000")
+        XCTAssertEqual(done, ["command"])
+        XCTAssertEqual(touching, [])
+        XCTAssertNil(timer)
+    }
+
     /// A key that changes the board lets every finger go in the middle of the acts: no timer of before is left.
     func testLetGoInAnAct() {
         rules.acts = ["board", "after"]

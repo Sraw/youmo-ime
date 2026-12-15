@@ -26,7 +26,8 @@ struct FieldTraits: Equatable {
     }
 
     /// A password, a URL or an email: English suggests, corrects and capitalises nothing there (the board's
-    /// `english_field`); every other field goes by the user's settings.
+    /// `english_field`); every other field goes by the user's settings. A username's or a code's is not one, though iOS
+    /// tells a field that says nothing `.sentences`: one rule on every platform.
     var code: Bool { password || kind != "text" }
 
     /// The scene's and the engine's name for it.
@@ -40,4 +41,7 @@ struct FieldTraits: Equatable {
     }
 
     var number: Bool { [.numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad].contains(keyboard) }
+
+    /// A password's, a number's or a phone's: typed as it is, so two quick spaces stay two, as on Android and HarmonyOS.
+    var typedAsIs: Bool { password || number }
 }

@@ -225,10 +225,16 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
         }
         val mic = probeMic({ state ->
             level.progress = (state.level * PROBE_LEVEL_MAX).toInt()
-            buttons.forEachIndexed { i, b -> b.text = probeLine(ctx, VoiceSensitivity.entries[i], state.heard.getOrElse(i) { false }) }
+            buttons.forEachIndexed { i, b ->
+                // each window, 30 a second: set only when it changes, each set asking for a layout
+                val line = probeLine(ctx, VoiceSensitivity.entries[i], state.heard.getOrElse(i) { false })
+                if (b.text.toString() != line) b.text = line
+            }
         }, { hint.setText(R.string.voice_probe_ended) })
         probing?.stop()
         probing = mic
+        // shown again before the last went (a double tap, the permission's answer): the last one's level would stand still
+        probeDialog?.dismiss()
         probeDialog = AlertDialog.Builder(ctx)
             .setTitle(R.string.voice_sensitivity_test)
             .setView(layout)

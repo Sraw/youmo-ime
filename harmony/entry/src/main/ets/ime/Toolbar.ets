@@ -1,11 +1,11 @@
 // The bar with nothing typed: Android's IdleUi, the menu key first, the toolbar's buttons while it is open, those the user
 // keeps at the right always; and ⋯'s panel over the keys. Which, where and how wide is the board crate's.
+import { inputMethodEngine } from '@kit.IMEKit';
 import { AddressOffer, barIcon, BarButton, BarFold, BarItem, BarSlots, BarToggle, menuIcon, SceneBarLook, toolbarItems, toolbarSlots } from 'libyoumo_ohos.so';
 import { BAR_NAMES, BAR_WORKS } from '../common/BarButtons';
 import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
 import { EDITING, REPEAT_AFTER_MS, REPEAT_MS } from './TextEditPanel';
-import { inputMethodEngine } from '@kit.IMEKit';
 import { KEYBOARD_PICKER, keyboardsOffered } from './KeyboardPicker';
 import { IconData, css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
@@ -16,6 +16,7 @@ import { PANEL_ROOM } from './PanelRoom';
 import { PET, PetHost } from './Pet';
 import { barNow, CLIP_HINT, splitClipHint, takeClipHint, timeClipHint } from './ClipWatch';
 import { VOICE } from './Voice';
+import { Clock } from './Touches';
 import { clipPreview } from 'libyoumo_ohos.so';
 
 // KawaiiBarComponent.MIN_TOUCH_DP
@@ -206,8 +207,10 @@ export struct Toolbar {
   private petRoom: number[] = [0, 0];
   // a button's width, as row() last laid the bar out: slots() is two calls into the engine's library
   private cell: number = 0;
-  // an arrow's timer while it is held; its touch stepped already, so the click after it does not
+  // an arrow's timer while it is held, on the keyboard's clock so a harness steps it; its touch stepped already, so the
+  // click after it does not
   private repeat: number = -1;
+  private heldArrow: string = '';
   private arrowTouched: boolean = false;
 
   private held(key: string, e: TouchEvent): void {
@@ -217,23 +220,38 @@ export struct Toolbar {
     if (e.type === TouchType.Down) {
       this.stopArrow();
       this.arrowTouched = true;
+      this.heldArrow = key;
       act(key, this.openPanel);
-      this.repeat = setTimeout(() => {
-        this.repeat = setInterval(() => act(key, this.openPanel), REPEAT_MS);
-      }, REPEAT_AFTER_MS);
+      this.repeat = Clock.later(() => this.repeatArrow(key), REPEAT_AFTER_MS);
     } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
       this.stopArrow();
       // after the click this touch makes, if any: a finger slid off makes none, and a screen reader's next one has no touch
-      setTimeout(() => {
+      Clock.later(() => {
         this.arrowTouched = false;
       }, 0);
     }
   }
 
+  private repeatArrow(key: string): void {
+    act(key, this.openPanel);
+    this.repeat = Clock.later(() => this.repeatArrow(key), REPEAT_MS);
+  }
+
   private stopArrow(): void {
-    clearTimeout(this.repeat);
-    clearInterval(this.repeat);
+    if (this.repeat >= 0) {
+      Clock.stop(this.repeat);
+    }
     this.repeat = -1;
+    this.heldArrow = '';
+  }
+
+  // the held arrow's button made anew under the finger (the bar laid out again) may get no touch's end, nor a click to
+  // swallow: a screen reader's next one would be
+  private arrowGone(key: string): void {
+    if (key === this.heldArrow) {
+      this.stopArrow();
+      this.arrowTouched = false;
+    }
   }
 
   aboutToDisappear(): void {
@@ -394,6 +412,7 @@ export struct Toolbar {
             said(b.key, this.shown) ?? (b.key === MORE ? '更多' : '状态区域'))
           .onClick(() => this.tap(b))
           .onTouch((e: TouchEvent) => this.held(b.key, e))
+          .onDisAppear(() => this.arrowGone(b.key))
           .id(`bar-${b.key}`)
         }
       }, (b: BarButton) => `${b.key}:${b.icon}:${this.wide}:${this.cell}:${b.key === ADDRESS ? JSON.stringify(this.addresses.offers) : ''}`)

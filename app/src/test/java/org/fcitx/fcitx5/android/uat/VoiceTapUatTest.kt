@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.input.voice.VoicePolishStream
 import org.fcitx.fcitx5.android.input.voice.VoicePolishTags
+import org.fcitx.fcitx5.android.input.voice.VoiceSession
 import org.fcitx.fcitx5.android.input.voice.VoiceTap
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting
 import org.junit.Assert.assertEquals
@@ -314,7 +315,10 @@ class VoiceTapUatTest : VoiceTapUat() {
         assertEquals(1, voice.closes)
     }
 
-    /** The recognizer told of the send late: what it heard before is not shown as the last utterance's, nor lost. */
+    /**
+     * The send reaches what was heard only at its next segment (the run restarts it there; the recognizer is never told):
+     * that segment is the new utterance's, not lost. Not a race here: each push's ops are done before the next event.
+     */
     @Test
     @Uat("VO-29")
     fun afterTheAppSentWhatTheRecognizerHeardBeforeItKnewIsNotLost() {
@@ -336,7 +340,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         assertEquals(1, voice.closes)
     }
 
-    /** All recognized before the recognizer was told of the send: what comes back is what went, nothing typed. */
+    /** All recognized before the send, nothing heard after: what comes back at the end is what went, nothing typed. */
     @Test
     @Uat("VO-29")
     fun afterTheAppSentTheLastUtterancesTextAtTheEndTypesNothing() {
@@ -576,6 +580,43 @@ class VoiceTapUatTest : VoiceTapUat() {
         voice.silent()
         h.advance(16)
         assertTrue(shown().toString(), string(R.string.voice_fun_hot) in shown())
+    }
+
+    // the Rust library not loading throws an Error as the talk is made: said on the card, the keyboard on, the next tap talks
+    @Test
+    @Uat("VO-39")
+    fun aTalkThatCannotBeMadeSaysSoAndTheNextTapTalks() {
+        allowMicrophone()
+        h.start()
+        VoiceSession.models = { _, _, _ -> throw UnsatisfiedLinkError("libyoumo_ffi.so") }
+        tapMic()
+        assertFalse(talking)
+        assertTrue(shown().toString(), string(R.string.voice_recognition_failed) in shown())
+        assertTrue(h.keys().any { it.id == "space" })
+        voice.install()
+        h.advance(1000)
+        tapMic()
+        assertTrue(talking)
+        voice.hearing("你好")
+        tapMic()
+        assertEquals("你好", text())
+        assertEquals(1, voice.closes)
+    }
+
+    // a Fun call that threw is never answered: counted as under way, it would keep the models open for good
+    @Test
+    @Uat("VO-39")
+    fun aFunCallThatThrowsEndsTheTalkAndTheModelsClose() {
+        voice.enhanced = true
+        voice.funThrows = true
+        allowMicrophone()
+        h.start()
+        tapMic()
+        voice.heard("你好")
+        h.advance(100)
+        assertFalse(talking)
+        assertTrue(shown().toString(), string(R.string.voice_recognition_failed) in shown())
+        assertEquals(1, voice.closes)
     }
 
     // 语音写法's rules as the listener hands them over with the models, read off the main thread there

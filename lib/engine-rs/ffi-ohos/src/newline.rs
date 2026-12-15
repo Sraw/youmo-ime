@@ -2,12 +2,14 @@
 /// line, or sends: [newline_commits](youmo_board::field::newline_commits)'s line break, never the field's action, what is
 /// typed committed first. IME Kit tells no more than the pattern and Return (ArkUI's chat TextArea and one-line TextInput
 /// both tell NONE), so a chat is a field of text whose Return sends. `key`: Return's key, where Return is the new line
-/// (ArkWeb drops an inserted '\n' and takes the key); `text`: '\n' typed, in a chat; `return`: Return's own (search,
-/// done, go, a field of code), the clipboard's ⏎ too. HarmonyOS tells a keyboard of no terminal's raw keys.
+/// (ArkWeb drops an inserted '\n' and takes the key); `text`: '\n' typed, in a chat or a MULTILINE field whatever its
+/// Return; `return`: Return's own (search, done, go, a field of code), the clipboard's ⏎ too. HarmonyOS tells a
+/// keyboard of no terminal's raw keys.
 pub fn by(pattern: i32, return_is_newline: bool, sends: bool) -> &'static str {
     // NONE, TEXT, MULTILINE: not number, phone, email, URL, password, name
     let text = matches!(pattern, -1..=1);
-    let lines = return_is_newline || sends && text;
+    // MULTILINE says it takes lines whatever its Return, as Android's multi-line flag
+    let lines = return_is_newline || pattern == 1 || sends && text;
     let commits = youmo_board::field::newline_commits(&youmo_board::field::EditorTraits {
         is_multi_line: lines,
         ..Default::default()
@@ -35,6 +37,8 @@ mod tests {
         // search, done, go, next: Return's own, as a field of code that sends
         assert_eq!("return", by(-1, false, false));
         assert_eq!("return", by(0, false, false));
+        // MULTILINE whose Return is done or go: still a field of lines
+        assert_eq!("text", by(1, false, false));
         for code in [2, 3, 5, 6, 7, 8, 10, 13] {
             assert_eq!("return", by(code, false, true));
             assert_eq!("return", by(code, false, false));

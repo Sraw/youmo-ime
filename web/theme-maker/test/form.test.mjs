@@ -309,6 +309,12 @@ test('字和图标: one key\'s own picture kept to an input method, a fresh name
   const digit = t.keyIcon({ xml: nord, files: {}, layouts: {} }, L, app, 'number/1 icon', 'key-1', png(8, 8));
   assert.equal(digit.name, 'key-1-icon');
   assert.equal(t.keyIcon(digit, L, app, 'number/1 icon', 'key-1', png(8, 8)).name, 'key-1-icon-2', 'not key-2, key 2\'s look');
+  // 选一张图… only for keys picked one by one: on a board or a group every key would draw that picture
+  const range = (r) => F.selector({ range: r, board: 'qwerty', key: 'lang', keys: ['lang', '*'], group: 'initial', part: 'icon', im: 'pinyin' });
+  assert.ok(t.pickedKeys(range('picked'), 'qwerty'), range('picked'));
+  assert.ok(!t.pickedKeys(range('picked'), 'zhuyin'), 'keys of another board');
+  for (const r of ['board', 'class', 'all', 'letter', 'function']) assert.ok(!t.pickedKeys(range(r), 'qwerty'), r + ': ' + range(r));
+  assert.ok(!t.pickedKeys(null, 'qwerty'));
 });
 
 test('字和图标: a raster icon its file\'s type, tint= on and off, a name of the theme\'s own drawn by content= on a key\'s state', () => {

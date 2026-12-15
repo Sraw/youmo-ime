@@ -228,15 +228,34 @@ class ToolButton(context: Context) : CustomGestureView(context) {
             canvas.drawText(text, b.exactCenterX(), b.exactCenterY() - (paint.descent() + paint.ascent()) / 2, paint)
         }
 
+        private var tint: ColorStateList? = null
+        private var drawnAlpha = OPAQUE
+
+        // the tint's colour for the button's state, its alpha times the drawable's: a colour set alone would reset it
+        private fun paintColor(): Boolean {
+            val was = paint.color
+            val color = tint?.let { it.getColorForState(state, it.defaultColor) } ?: Color.BLACK
+            paint.color = color
+            paint.alpha = Color.alpha(color) * drawnAlpha / OPAQUE
+            return paint.color != was
+        }
+
         // ImageView's tint reaches a drawable only through this
         override fun setTintList(tint: ColorStateList?) {
-            paint.color = tint?.getColorForState(state, tint.defaultColor) ?: Color.BLACK
+            this.tint = tint
+            paintColor()
             invalidateSelf()
         }
 
         override fun setAlpha(alpha: Int) {
-            paint.alpha = alpha
+            drawnAlpha = alpha
+            paintColor()
+            invalidateSelf()
         }
+
+        override fun isStateful() = tint?.isStateful == true
+
+        override fun onStateChange(state: IntArray) = paintColor()
 
         override fun setColorFilter(colorFilter: ColorFilter?) {
             paint.colorFilter = colorFilter
@@ -296,6 +315,7 @@ class ToolButton(context: Context) : CustomGestureView(context) {
 
         // a CJK character's ink fills about this much of its em, as an icon fills its box
         private const val GLYPH_SCALE = 0.85f
+        private const val OPAQUE = 255
 
         /** Material's disabled content */
         const val UNAVAILABLE_ALPHA = 0.38f

@@ -35,8 +35,8 @@ final class ExtrasHarnessTests: HarnessCase {
         if menu.waitForExistence(timeout: 5), menu.label == "隐藏工具栏" { menu.tap() }
         let first = app.buttons["address-0"]
         XCTAssertTrue(first.waitForExistence(timeout: 5), app.debugDescription)
-        // the defaults' order; an earlier run on this simulator counted @gmail.com, which then comes first
-        XCTAssertTrue(["@qq.com", "@gmail.com"].contains(first.label), first.label)
+        // the defaults' order: each test's book is new
+        XCTAssertEqual(first.label, "@qq.com")
         step("addresses")
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'address-' AND label == '@gmail.com'")).firstMatch.tap()
         let typed = { self.fieldText() }
@@ -57,8 +57,7 @@ final class ExtrasHarnessTests: HarnessCase {
         line.append((keys[4].midX, keys[4].midY, Double(line.count) * 0.016))
         h.touches([line])
         sleep(1)
-        // no glide in an email field: the line is h's swipe up, its first (/), at the cursor, as on Android; the address
-        // learned as the field is left is the field's, so the book has zhang/@gmail.com after this test
+        // no glide in an email field: the line is h's swipe up, its first (/), at the cursor, as on Android
         XCTAssertEqual(typed(), "zhang/@gmail.com", "no glide in an email field")
     }
 

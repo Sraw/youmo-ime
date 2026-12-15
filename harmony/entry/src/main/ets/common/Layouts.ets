@@ -32,7 +32,7 @@ const OFFERED_HEADER = '@1';
 // the input methods the HarmonyOS keyboard has that choose a keyboard, as OfferedLayouts stores them
 export const SLOTS: string[] = ['pinyin', 'shuangpin', 'english'];
 // 双拼's scheme with a keyboard of its own: a layout chosen for 双拼 waits for another
-const OWN_KEYBOARD = 'Luan17';
+export const OWN_KEYBOARD = 'Luan17';
 // the family of a layout made from 乱序17
 const LUAN17 = 'luan17';
 // the panels by family
@@ -380,9 +380,9 @@ export function afterScheme(c: LayoutChoice, all: LayoutEntry[]): LayoutWrite[] 
 
 /** Said after a layout one of [slots] chose that is not drawn: the app's keyboard is, in its place. */
 export function drawnSaid(c: LayoutChoice, slots: string[], e: LayoutEntry): string {
-  if (slots.some((s: string) => layoutOf(c, s) === e.id && !usable(c, s, e.layout) && !waits(c, s) && waitsFor17(s, e.layout))) {
+  const off = slots.filter((s: string) => layoutOf(c, s) === e.id && !usable(c, s, e.layout) && !waits(c, s));
+  if (off.some((s: string) => waitsFor17(s, e.layout))) {
     return '（这里用不了，暂用内置的）';
   }
-  return slots.some((s: string) => layoutOf(c, s) === e.id && !usable(c, s, e.layout) && !waits(c, s) && !waitsFor17(s, e.layout)) ?
-    `（${e.waits ? '暂时读不出' : '这个版本读不了'}，暂用内置的）` : '';
+  return off.length > 0 ? `（${e.waits ? '暂时读不出' : '这个版本读不了'}，暂用内置的）` : '';
 }

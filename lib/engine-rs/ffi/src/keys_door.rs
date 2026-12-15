@@ -225,6 +225,10 @@ fn quick_switch(i: &mut In) -> Out {
             None
         }
         1 => q.press(&im, &enabled, now, quick).map(str::to_owned),
+        3 => {
+            q.field_put(&im);
+            None
+        }
         _ => q.target(&im, &enabled, now, quick).map(str::to_owned),
     };
     Out::default().maybe(to.as_deref()).maybe(q.previous.as_deref()).text(&q.encode())

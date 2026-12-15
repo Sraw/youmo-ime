@@ -344,3 +344,34 @@ fn talks_as_kotlin_has_them() {
     }
     assert_eq!(input.lines().count(), expected.lines().count());
 }
+
+// on a hot phone a whole block has all the room there is: one that fails rather than being cut waits for the release
+// as one aborted twice does, not asked again at once
+#[test]
+fn a_whole_block_failing_is_not_asked_again_and_again() {
+    // the part's end its own call, so each whole call is the block's
+    let config = FunConfig { whole_at_part_end: false, ..FunConfig::default() };
+    let n = (i64::from(config.sample_rate) * WINDOW_MS / 1000) as usize;
+    let mut talk = FunTalk::new(config, CalibrationState::NONE);
+    talk.heat(Tier::PartByPart);
+    let mut quiet = VoiceQuiet::new();
+    let mut words = Words { blocked: Text::new(), hotwords: false };
+    let (mut now, mut wholes) = (0, 0);
+    // 3 s said, then 5 s of pause
+    for i in 0..250 {
+        now += WINDOW_MS;
+        talk.heard(&vec![0.1; n], if i < 94 { 0.9 } else { 0.05 }, now);
+        for _ in 0..10 {
+            let mut ctx = FunCtx { now, quiet: &mut quiet, words: &mut words };
+            let FunStep::Call(call) = talk.step(&mut ctx) else { break };
+            let result = if call.kind == FunCallKind::Whole {
+                wholes += 1;
+                None
+            } else {
+                Some(FunResult { text: t("你好"), ms: 10, hit_cap: false })
+            };
+            talk.result(result, false, &mut ctx);
+        }
+    }
+    assert!((1..=2).contains(&wholes), "{wholes} whole calls");
+}

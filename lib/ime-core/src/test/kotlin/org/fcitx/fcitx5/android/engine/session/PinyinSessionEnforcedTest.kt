@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.PinyinSegmenter
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.rerank.SentencePicker
 import org.fcitx.fcitx5.android.engine.session.Action.Context
+import org.fcitx.fcitx5.android.engine.session.Action.Demote
 import org.fcitx.fcitx5.android.engine.session.Action.Key
 import org.fcitx.fcitx5.android.engine.session.Action.Pin
 import org.fcitx.fcitx5.android.engine.session.Action.Reset
@@ -199,9 +200,9 @@ class PinyinSessionEnforcedTest {
         Triple("了", "le", -1.5f), Triple("乐", "le", -3f), Triple("勒", "le", -3.5f),
     )
 
-    private fun withLeSession(added: () -> Set<String>, reranker: SentencePicker? = null, model: UserModel = UserModel(withLe.dictionary, withLe.vocabulary, index = withLe.wordIndex)): PinyinSession {
+    private fun withLeSession(added: () -> Set<String>, reranker: SentencePicker? = null, model: UserModel = UserModel(withLe.dictionary, withLe.vocabulary, index = withLe.wordIndex), pageSize: Int = 20): PinyinSession {
         model.listByHand(UserModel.Entry("汪小明", intArrayOf(Syllables.id("wang"), Syllables.id("xiao"), Syllables.id("ming"))))
-        return PinyinSession(withLe, PinyinSegmenter(), pageSize = 20, prediction = false, user = model, learnTo = Learner(withLe).learnTo(), addedWords = added, reranker = reranker)
+        return PinyinSession(withLe, PinyinSegmenter(), pageSize = pageSize, prediction = false, user = model, learnTo = Learner(withLe).learnTo(), addedWords = added, reranker = reranker)
     }
 
     // the first [n] sentences of [shown] ([chars] long) all [with]
@@ -242,6 +243,44 @@ class PinyinSessionEnforcedTest {
         assertEquals(shown.toString(), listOf("汪小明乐", "汪小明了", "王小明了"), shown.take(3))
     }
 
+    // a model picking 王小明了 of the decoder's own puts it first of them, never over the two with the word
+    @Test
+    fun aModelsPickWithoutTheWordGoesAfterTheTwo() {
+        val picker = SentencePicker { _, readings, _ -> readings.indexOf("王小明了").coerceAtLeast(0) }
+        val shown = withLeSession({ setOf("汪小明") }, picker).type("wangxiaomingle").candidates
+        assertWithAhead(shown, 4, 2) { it.startsWith("汪小明") }
+        assertEquals(shown.toString(), "王小明了", shown.filter { it.length == 4 }[2])
+    }
+
+    // the blocks go back in place before a demotion, not after it: the first with the word demoted leaves the page
+    @Test
+    fun aSentenceWithTheWordDemotedLeavesTheFirstPage() {
+        val s = withLeSession({ setOf("汪小明") }, pageSize = 3)
+        val shown = s.type("wangxiaomingle").candidates
+        assertTrue(shown.toString(), Offer.DEMOTE in s.offers(0))
+        val moved = s.apply(Demote(0)).candidates
+        assertTrue(moved.toString(), shown.first() !in moved.take(3))
+    }
+
+    // 老师 pinned is in the decoder's 老师|知道了, 指导 pinned is not: a sentence with it, split 知道|乐, is still one of
+    // the two, not past the decoder's own
+    @Test
+    fun aPinTheDecodersFirstLacksGoesFirstThoughAnotherIsInIt() {
+        val data = pinyinDataOf(
+            Triple("老师", "lao shi", -2f), Triple("知道", "zhi dao", -1.5f), Triple("指导", "zhi dao", -3f), Triple("知道了", "zhi dao le", -2.5f),
+            Triple("了", "le", -1.5f), Triple("乐", "le", -2f), Triple("勒", "le", -2.2f),
+        )
+        val learner = Learner(data)
+        val s = PinyinSession(data, PinyinSegmenter(), pageSize = 20, prediction = false, user = learner.model, learnTo = learner.learnTo())
+        s.apply(Pin(s.type("laoshi").candidates.indexOf("老师")))
+        s.apply(Reset)
+        s.apply(Pin(s.type("zhidao").candidates.indexOf("指导")))
+        s.apply(Reset)
+        val shown = s.type("laoshizhidaole").candidates
+        assertEquals(shown.toString(), "老师知道了", shown.first())
+        assertTrue(shown.toString(), shown.take(HabitOrder.PUT_FIRST).any { "指导" in it })
+    }
+
     // 往小明了 pinned over the whole of wangxiaomingle, 汪小明 added: the pin is one of the two, 汪小明了 the other
     @Test
     fun aPinOverTheWholeInputIsOneOfTheTwo() {
@@ -275,6 +314,4 @@ class PinyinSessionEnforcedTest {
         val shown = session.type("wangxiaomingchifan").candidates
         assertTrue(shown.toString(), shown.indexOf("汪") in 0 until shown.indexOf("往"))
     }
-
-
 }

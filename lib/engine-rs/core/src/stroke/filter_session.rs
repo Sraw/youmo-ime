@@ -37,7 +37,7 @@ pub enum FilterAct {
 /// `StrokeFilter`, the session: while [session] shows something typed, each stroke drawn ([Action::Stroke]) keeps
 /// its candidates as [StrokeFilter] lists them. Backspace takes the last stroke back; a pick, or a key ending the
 /// input, goes to [session] with the strokes' first candidate; any other action drops the strokes and is
-/// [session]'s. [filter] None (no strokes' data): a stroke does nothing.
+/// [session]'s. [filter] None: nothing filters; without strokes' data a stroke does nothing, tones and 单 still filter.
 pub struct StrokeFilterSession<'s, 'a, S: Session> {
     pub session: S,
     filter: Option<StrokeFilter<'s, 'a>>,
@@ -110,7 +110,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         self
     }
 
-    /// 展开候选's bar: nothing while nothing is typed, nor without a filter (no strokes' data).
+    /// 展开候选's bar: nothing while nothing is typed, nor without a filter.
     pub fn filter_act(&mut self, act: FilterAct) -> Snapshot {
         let s = self.filtered_by(act);
         self.told(s)
@@ -176,7 +176,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         self.filter.as_ref().is_some_and(|f| f.singles_only())
     }
 
-    /// `filtering`: strokes are drawn.
+    /// `filtering`: strokes drawn, a tone, 单 or an aux code typed.
     pub fn filtering(&self) -> bool {
         self.filter.as_ref().is_some_and(|f| f.filtering())
     }

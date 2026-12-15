@@ -285,12 +285,12 @@ def fast_touch(d, steps):
         if kind == "m":
             return at + ev(0, 0, 0)
         return ev(3, 57, -1) + ev(1, 330, 0) + ev(0, 0, 0)
-    tmp = tempfile.mkdtemp()
-    for i, st in enumerate(steps):
-        with open(os.path.join(tmp, f"f{i}"), "wb") as f:
-            f.write(frame(*st))
-    d.adb("shell", "rm -rf /data/local/tmp/uat-touch")
-    d.adb("push", tmp + "/.", "/data/local/tmp/uat-touch/", check=True)
+    with tempfile.TemporaryDirectory(prefix="uat-touch-") as tmp:
+        for i, st in enumerate(steps):
+            with open(os.path.join(tmp, f"f{i}"), "wb") as f:
+                f.write(frame(*st))
+        d.adb("shell", "rm -rf /data/local/tmp/uat-touch")
+        d.adb("push", tmp + "/.", "/data/local/tmp/uat-touch/", check=True)
     d.sh("cd /data/local/tmp/uat-touch; " + "; ".join(f"cat f{i} > {dev}" for i in range(len(steps))))
 
 
@@ -374,18 +374,28 @@ def t9_115(d):
     t9(d, "6")
     col, items = _nine_column(d)
     d.shot("kb", "426：左列从 hao 开始，字都在灰色底里")
-    whole = [i for i in items if i[2][3] - i[2][1] >= (items[0][2][3] - items[0][2][1]) - 2]
-    pad = items[0][2][1] - col[1]
     check(items and items[0][0] == 0, f"甩过再点 6，左列最上面是 {items[:1]}，不是第一个音节")
+    check(len(items) >= 2, f"左列只有 {items}")
+    h = items[0][2][3] - items[0][2][1]
+    whole = [i for i in items if i[2][3] - i[2][1] >= h - 2]
+    pad = items[0][2][1] - col[1]
     check(pad > 0, f"第一项 {items[0][2]} 顶着列的上边 {col}，没留出键之间的空隙")
-    check(len(whole) == 4 and whole[-1][2][3] <= col[3] - pad + 2, f"整项 {whole}（列 {col}）")
+    # as many as fit above the bottom padding, whatever the screen and the keyboard's height
+    pitch = items[1][2][1] - items[0][2][1]
+    fit = (col[3] - pad - items[0][2][1] + pitch - h) // pitch
+    check(len(whole) == fit and whole[-1][2][3] <= col[3] - pad + 2, f"整项 {whole}，放得下 {fit} 项（列 {col}）")
     d.hdc.sh(f"uitest uiInput fling {x} {bottom - 40} {x} {top + 40} 8000")
     time.sleep(2)
     col, flung = _nine_column(d)
     d.shot("kb", "往上甩停稳：上下两头都不露出灰色底")
     rest = [i for i in flung if i[2][1] >= col[1] + pad - 2]
     check(rest and abs(rest[0][2][1] - (col[1] + pad)) <= 2, f"甩停后整项从 {rest[:1]} 起，不在列的底色上边 {col[1] + pad}")
-    return f"426 最上面 {items[0][1]}，离列顶 {pad} px；甩停后从 {rest[0][1]} 起"
+    # the top gap, above the face: the item in sight beside it, not the one scrolled out of sight there
+    d.hdc.sh(f"uitest uiInput click {x} {col[1] + pad // 2}")
+    time.sleep(0.5)
+    code = d.preedit()
+    check(rest[0][1] in code, f"甩停后点列上边的空隙，码行「{code}」，不是看得见的最上面一项 {rest[0][1]}")
+    return f"426 最上面 {items[0][1]}，离列顶 {pad} px；甩停后从 {rest[0][1]} 起，点上边空隙选中它"
 
 
 @case("T9-102", base="B0-九键", visual=True)

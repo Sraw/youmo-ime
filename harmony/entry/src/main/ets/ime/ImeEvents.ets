@@ -21,10 +21,14 @@ export class ImeEvents {
 
   static inputStart(client: Field, keyboard?: inputMethodEngine.KeyboardController): void {
     ImeEvents.told('inputStart');
-    // before the keys are made again for the field; again after, the data group found by then at the first field
+    // before the keys are made again for the field; again after only where the data group was found by then (the
+    // first field)
+    const found = Typing.voiceRoot() !== undefined;
     VOICE.fieldStarted();
     Typing.attachField(client, keyboard);
-    VOICE.fieldStarted();
+    if (!found) {
+      VOICE.fieldStarted();
+    }
     clipWatchField();
   }
 

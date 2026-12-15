@@ -52,6 +52,9 @@ class VoiceHotwordsTest {
         // habits off: nothing of theirs listened for, the blocked never heard; so too words read before it went off
         assertEquals(VoiceHotwords.Words("", "尬 聊/内 卷"), VoiceHotwords.ofUser(words).withHabits(false))
         assertEquals(VoiceHotwords.ofUser(words), VoiceHotwords.ofUser(words).withHabits(true))
+        // learned listed first: the added one's score still, as the Rust twin
+        val learnedFirst = listOf(UserWord("幽默", "you mo", Kind.LEARNED), UserWord("佛系", "fo xi", Kind.LEARNED), UserWord("幽默", "you mo", Kind.ADDED))
+        assertEquals("幽 默 :5.0/佛 系", VoiceHotwords.ofUser(learnedFirst).hotwords)
     }
 
     // 记住 in a table keeps the word to the table: the code is no reading, and voice uses none of them

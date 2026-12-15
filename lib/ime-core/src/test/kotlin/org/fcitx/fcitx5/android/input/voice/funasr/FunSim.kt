@@ -59,6 +59,9 @@ internal class FunSim(
     /** On each call over time after the release, as the app's 15 s timer. */
     var watchGiveUp = false
 
+    /** Whole calls fail outright, no cut: the runtime's error. */
+    var wholeFails = false
+
     val calls = ArrayList<Call>()
     val lives = ArrayList<String>()
     val closed = ArrayList<String>()
@@ -165,7 +168,7 @@ internal class FunSim(
         val at = inTalk(audio, from, n)
         val ms = wholeCost(n.toDouble() / config.sampleRate)
         val call = Call('W', now, at, n, ms, banned = banned, draft = draft, hotwords = hotwords).let(::record)
-        if (!spend(ms)) return null
+        if (!spend(ms) || wholeFails) return null
         call.done = true
         return FunResult(say('W', at, n, banned), ms, false)
     }

@@ -135,6 +135,8 @@ export class KeyboardActs {
   scene: Scene | undefined = undefined;
   // by TouchAct.key: a split keyboard's two G's have one id
   readonly pressed: Map<number, KeyNode> = new Map();
+  // a finger on the wide side area's keys (KeyboardPage's own fingers): the keyboard is still touched while it stays
+  wideDown: boolean = false;
   // the keys' looks changed since they were drawn
   stale: boolean = false;
   // whether the touch may glide, asked as it comes down
@@ -218,10 +220,6 @@ export class KeyboardActs {
     }
   }
 
-  /**
-   * NumberPad.of: a number's field opens on the pad, any other on the letters; not remembered as the user's choice. A
-   * new field's kind and Return are its own, and a Shift tapped once in the last one is not carried over (a lock is).
-   */
   /** What a finger held let go of, as a field starts or stops or the keyboard hides. */
   letGo(): void {
     this.fingers?.cancel();
@@ -229,6 +227,10 @@ export class KeyboardActs {
     Typing.touched(false);
   }
 
+  /**
+   * NumberPad.of: a number's field opens on the pad, any other on the letters; not remembered as the user's choice. A
+   * new field's kind and Return are its own, and a Shift tapped once in the last one is not carried over (a lock is).
+   */
   fieldStarted(): void {
     this.letGo();
     this.holdAt = -1;
@@ -627,7 +629,7 @@ export class KeyboardActs {
           this.pressed.delete(act.key);
         }
         this.stale = true;
-        Typing.touched(this.pressed.size > 0);
+        Typing.touched(this.pressed.size > 0 || this.wideDown);
         break;
       case 'feel':
         if (act.n === 1) {
@@ -814,10 +816,10 @@ export class KeyboardActs {
 
   heldLong(at: number, key: KeyNode): void {
     if (key.actions.get('send') === 'sym:space') {
+      // the long press's own feel has buzzed already
       if (VOICE.spaceTalks() && VOICE.hold(this.pxHeight * CANCEL_SHARE)) {
         this.holdAt = at;
         this.holdY = undefined;
-        KeyFeedback.buzz(true);
       }
       return;
     }

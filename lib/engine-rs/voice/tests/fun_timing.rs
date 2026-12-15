@@ -189,4 +189,6 @@ fn the_fastest_allowed_cores_ties_to_the_higher_number() {
     assert_eq!(0, pick_cores(&freqs, 0, 3));
     assert_eq!(0, pick_cores(&[0; 8], 0xFF, 3));
     assert_eq!(0, pick_cores(&[], -1, 3));
+    // an offline core read as 0 between: the big ones past it still picked, every core allowed
+    assert_eq!(0b1100, pick_cores(&[1_800_000, 0, 3_000_000, 3_000_000], -1, 2));
 }

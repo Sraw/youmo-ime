@@ -1033,6 +1033,9 @@ impl FunTalk {
             if matches!(job.cut, Some(Cut::TickDue) | Some(Cut::PartEnded)) {
                 self.cutter.blocks[b].aborts += 1;
                 self.wholes_aborted += 1;
+            } else if job.cut.is_none() {
+                // failed, not cut: counted too, else a hot phone's unbounded room asks the same block again at once
+                self.cutter.blocks[b].aborts += 1;
             }
             return;
         };

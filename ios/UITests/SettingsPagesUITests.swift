@@ -114,6 +114,7 @@ extension TypingUITests {
         open("settings-shared")
         XCTAssertFalse(row("stroke_lift").exists, "hidden but for 笔画筛选")
         XCTAssertTrue(row("StrokeMode").waitForExistence(timeout: 5), "always: 展开候选's bar filters by strokes too")
+        XCTAssertTrue(row("StrokeSingles").exists, "always: 展开候选's bar orders by it too")
         choose("key_drawing", "笔画筛选")
         XCTAssertTrue(row("stroke_lift").waitForExistence(timeout: 5))
         XCTAssertTrue(row("StrokeSingles").exists)

@@ -964,8 +964,8 @@ struct KeySwipesPage {
   keyCard() {
     Column() {
       Text(titleOf(this.tab(), this.form)).fontSize(14).fontColor(BLUE)
-      this.small(this.tabNow().form === 'full' ? `点一个键，改它长按弹出的字符，和${this.waysNamed(false)}做什么。` :
-        this.tabNow().form === FUNCTION_FORM ? '点一个键，改它上滑、下滑做什么。' : `点一个键，改它${this.waysNamed(false)}做什么，和长按弹出的字符。`)
+      this.small(this.tabNow().form === 'full' ? `点一个键，改它长按弹出的字符，和${this.waysNamed()}做什么。` :
+        this.tabNow().form === FUNCTION_FORM ? '点一个键，改它上滑、下滑做什么。' : `点一个键，改它${this.waysNamed()}做什么，和长按弹出的字符。`)
       if (this.listsNewer) {
         this.small('长按字符是新版本的应用设置的：原样保留，这里不能改。', RED)
       }
@@ -1452,16 +1452,17 @@ struct KeySwipesPage {
 
   // the open key's left and right cards: a character key's, while switched on
   private sides(): string[] {
-    if (this.opened?.sideways !== true) {
-      return [];
-    }
+    return this.opened?.sideways !== true ? [] : this.sidesOn();
+  }
+
+  // left and right, those switched on
+  private sidesOn(): string[] {
     return ['left', 'right'].filter((w: string) => w === 'left' ? this.s.swipeLeft : this.s.swipeRight);
   }
 
   // e.g. 上滑、下滑、右滑: a character key's ways, left and right while switched on
-  private waysNamed(fn: boolean): string {
-    const sides = fn ? [] : ['left', 'right'].filter((w: string) => w === 'left' ? this.s.swipeLeft : this.s.swipeRight);
-    return ['up', 'down'].concat(sides).map((w: string) => WAY_NAMES[w]).join('、');
+  private waysNamed(): string {
+    return ['up', 'down'].concat(this.sidesOn()).map((w: string) => WAY_NAMES[w]).join('、');
   }
 
   private firstNow(): string | undefined {

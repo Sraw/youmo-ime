@@ -38,6 +38,7 @@ final class KeyboardHarness {
         suite = "harness.\(UUID().uuidString)"
         settings = try XCTUnwrap(UserDefaults(suiteName: suite))
         proxy = FakeProxy(kind: field, text: text)
+        if pack { try putPack() }
         Shared.testContainer = home
         Shared.testSettings = settings
         Shared.testResources = Bundle(for: KeyboardHarness.self)
@@ -47,7 +48,6 @@ final class KeyboardHarness {
         UIView.setAnimationsEnabled(false)
         // the keyboard's keys in the process's own defaults, not in the settings' suite
         for key in ["expanded_filter_kind", "swipe_guard_hint_shown"] { UserDefaults.standard.removeObject(forKey: key) }
-        if pack { try putPack() }
         resetProcess()
     }
 

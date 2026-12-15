@@ -663,6 +663,9 @@ class FunTalk(
             if (job.cut == Cut.TICK_DUE || job.cut == Cut.PART_ENDED) {
                 b.aborts++
                 wholesAborted++
+            } else if (job.cut == null) {
+                // a call that failed uncut counts too: after MAX_ABORTS it waits for the release, not asked again at once
+                b.aborts++
             }
             return
         }

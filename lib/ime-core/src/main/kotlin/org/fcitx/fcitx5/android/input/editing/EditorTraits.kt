@@ -33,7 +33,11 @@ data class EditorTraits(
     val isShortMessage: Boolean = false,
     /** A text field not asking for an address's, a mail's or a password's letters: the number keyboard opened before may stay. */
     val isPlainText: Boolean = false,
-)
+) {
+    /** A terminal's, a password's, a number's, a phone's or a date's: typed as it is, so two quick spaces stay two, as
+     *  on iOS and HarmonyOS. */
+    val typedAsIs: Boolean get() = isRawKeyInput || isPassword || isNumber
+}
 
 /** Not whether a number is signed or decimal, nor a PIN: what a field declares is often not what it takes. */
 enum class NumberKind {

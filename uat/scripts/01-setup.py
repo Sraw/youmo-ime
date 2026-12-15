@@ -3,7 +3,7 @@ import os
 import tempfile
 import time
 
-from uat import IME, PKG, Blocked, add_im, case, check, import_packs, in_picker, install
+from uat import IME, PKG, Blocked, add_im, case, check, import_packs, in_picker, install, open_url
 
 
 @case("SET-01", base="B0", mutates=True)
@@ -133,6 +133,16 @@ def set26(d):
     d.tap(g, 1.0)
     run = d.im_label()
     check("五笔" in run, f"连点两下后空格键上是「{run}」（应是五笔，经过英文）")
+    # the password field's own English must not become the one gone back to
+    open_url(d, "password")
+    time.sleep(0.6)
+    d._keys = None
+    pw = d.im_label()
+    check("英文" in pw, f"「密码」框里空格键上是「{pw}」")
+    d.open_page("text")
+    back = d.im_label()
+    check("五笔" in back, f"回到「普通文本」空格键上是「{back}」（应是五笔）")
+    g = d.keys(refresh=True)["globe"]
     said = []
     for _ in range(3):
         time.sleep(2.0)
@@ -146,7 +156,7 @@ def set26(d):
     d.tap(g, 1.0)
     on = d.im_label()
     check("英文" in on, f"隔一会儿再连点两下后空格键上是「{on}」（应是英文：五笔之后接着从拼音往下数）")
-    return f"连点两下到「{run}」，隔一会儿的三下 {said}，再连点两下到「{on}」"
+    return f"连点两下到「{run}」，进出密码框「{pw}」→「{back}」，隔一会儿的三下 {said}，再连点两下到「{on}」"
 
 
 case("SET-11", needs="manual:要上游 Fcitx5 for Android 导出的备份")(lambda d: None)

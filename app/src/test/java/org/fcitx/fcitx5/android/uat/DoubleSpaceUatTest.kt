@@ -4,12 +4,14 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.text.InputType
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.core.ScriptedEngine
 import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.DoubleSpaceText
 import org.fcitx.fcitx5.android.until as waitUntil
@@ -54,14 +56,14 @@ class DoubleSpaceUatTest {
         h.idle()
     }
 
-    private fun started(choice: DoubleSpaceText, spacePicksPart: Boolean = false): KeyboardHarness {
+    private fun started(choice: DoubleSpaceText, spacePicksPart: Boolean = false, inputType: Int = InputType.TYPE_CLASS_TEXT): KeyboardHarness {
         AppPrefs.getInstance().keyboard.doubleSpace.setValue(choice)
         // unit tests have no assets: Chinese punctuation's marks as the user's table
         File(home, "data/punctuation/punc.mb.zh_CN").apply { parentFile!!.mkdirs() }.writeText(". 。\n, ，\n")
         fcitx = startedHost(ScriptedEngine(home, spacePicksPart))
         h = KeyboardHarness(host = fcitx)
         h.service.postFcitxJob { activate(1, "org.example.app") }
-        return h.start(prefill = { it.setText("你好"); it.setSelection(2) })
+        return h.start(inputType, prefill = { it.setText("你好"); it.setSelection(2) })
     }
 
     private fun space(after: Long) {
@@ -113,5 +115,26 @@ class DoubleSpaceUatTest {
         space(500)
         space(0)
         until("two spaces, the second late") { h.field.text.toString() == "你好  " }
+    }
+
+    // typed as it is there, as on iOS and HarmonyOS: a password's or a phone number's two quick spaces stay two (a number
+    // field's own key listener takes no space at all)
+    @Test
+    @Uat("KB-371")
+    fun inAPasswordOrPhoneFieldTwoQuickSpacesStayTwo() = assertRows(
+        listOf(
+            "a password" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD),
+            "a phone" to InputType.TYPE_CLASS_PHONE,
+        ),
+        { it.first },
+    ) { (_, type) ->
+        if (::h.isInitialized) h.close()
+        if (::fcitx.isInitialized) fcitx.stop()
+        home.deleteRecursively()
+        started(DoubleSpaceText.FullStop, inputType = type)
+        space(100)
+        space(0)
+        synced()
+        until("two spaces: ${h.field.text}") { h.field.text.toString() == "你好  " }
     }
 }

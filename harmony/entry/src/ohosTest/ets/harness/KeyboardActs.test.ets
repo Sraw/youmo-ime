@@ -79,8 +79,13 @@ export default function keyboardActsTest() {
     // @Uat("LS-77")
     it('floatingKeysAreTheStylesShape', 0, async () => harnessCase('KeyboardActs/floatingKeysAreTheStylesShape', () => {
       const refloat = PANEL_ROOM.refloat;
-      const keys = [[673, 841], [337, 841], [851, 393]].map((vp: number[]) => new ScreenAt(vp).floatKeys().join(' '));
-      PANEL_ROOM.refloat = refloat;
+      let keys: string[] = [];
+      // put back whatever happens: a later case reads it
+      try {
+        keys = [[673, 841], [337, 841], [851, 393]].map((vp: number[]) => new ScreenAt(vp).floatKeys().join(' '));
+      } finally {
+        PANEL_ROOM.refloat = refloat;
+      }
       expect(keys[0]).assertEqual('floating_landscape_width_dp floating_landscape_x floating_landscape_y');
       expect(keys[1]).assertEqual('floating_portrait_width_dp floating_portrait_x floating_portrait_y');
       expect(keys[2]).assertEqual(keys[0]);

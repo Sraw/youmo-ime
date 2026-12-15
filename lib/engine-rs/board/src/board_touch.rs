@@ -223,6 +223,13 @@ struct Held {
     next: bool,
 }
 
+/// A [Port::key_at] for a port whose keys have no number: the first letter under the place, its case aside (Shift
+/// changes no key), none off the letters. Another keyboard's key there has other letters.
+pub fn letter_at(letters: &[(u16, Cell)], x: f32, y: f32) -> Option<u32> {
+    let lower = |l: u16| if u8::try_from(l).is_ok_and(|b| b.is_ascii_uppercase()) { l + 32 } else { l };
+    letters.iter().find(|l| l.1.contains(x, y)).map(|l| u32::from(lower(l.0)))
+}
+
 // a held stroke made its key's tap; the keys may have changed since, another key there: the stroke drawn then
 fn tap_held(held: &Held, port: &mut impl Port) {
     if port.key_at(held.x, held.y) == held.key {
@@ -619,4 +626,19 @@ fn in_gap(letters: &[(u16, Cell)], x: f32, y: f32) -> bool {
     let boxes: Vec<[f32; 4]> =
         letters.iter().map(|&(_, c)| [c.left as f32, c.top as f32, c.right as f32, c.bottom as f32]).collect();
     in_split_gap(&boxes, x, y, first.width())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_letter_at_a_place_is_its_keys_whatever_its_case() {
+        let cell = |left| Cell { left, top: 0, right: left + 10, bottom: 10 };
+        let letters = [(u16::from(b'A'), cell(0)), (u16::from(b'b'), cell(0)), (u16::from(b'c'), cell(10))];
+        assert_eq!(
+            [letter_at(&letters, 5.0, 5.0), letter_at(&letters, 15.5, 9.9), letter_at(&letters, 20.0, 5.0)],
+            [Some(u32::from(b'a')), Some(u32::from(b'c')), None]
+        );
+    }
 }

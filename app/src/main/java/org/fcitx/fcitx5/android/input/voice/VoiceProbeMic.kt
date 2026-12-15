@@ -67,9 +67,9 @@ internal class VoiceProbeMic(
                     main.post { if (!stopped) ended() }
                     break
                 }
-                val asks = probe.pcm(buffer.copyOf(n).toList())
+                val asks = probe.pcm(buffer.copyOf(n))
                 // no model: nothing heard at any sensitivity, the level still shown
-                val scores = asks.map { vad?.score?.invoke(it.toFloatArray()) ?: -1f }
+                val scores = asks.map { vad?.score?.invoke(it) ?: -1f }
                 val state = probe.scored(scores)
                 if (!stopped) main.post { if (!stopped) shown(state) }
             }

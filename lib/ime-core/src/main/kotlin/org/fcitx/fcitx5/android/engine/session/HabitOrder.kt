@@ -366,13 +366,15 @@ internal class HabitOrder(
     fun enforce(graph: SyllableGraph, from: Int, prev: String?, sentences: List<Candidate>): Pair<List<Candidate>, Int> {
         val items = enforced(graph, from, prev, sentences)
         if (items.isEmpty()) return sentences to 0
-        // the decoder reads the user's words first itself: the list is already theirs
         val decoderFirst = sentences.firstOrNull()
-        if (decoderFirst != null && Enforced.holding(decoderFirst, items, prev.orEmpty(), ::text, graph.start)?.words?.contentEquals(decoderFirst.words) == true) {
-            return sentences to 0
-        }
+        val holds = decoderFirst != null && Enforced.holding(decoderFirst, items, prev.orEmpty(), ::text, graph.start)?.words?.contentEquals(decoderFirst.words) == true
+        val placed = { item: Enforced.Item -> decoderFirst != null && Enforced.inPlace(decoderFirst, item, ::text, graph.start) }
+        // the decoder reads the user's words first itself: the list is already theirs
+        if (holds && items.all(placed)) return sentences to 0
         // as many as there were, from the decoder's more, so ones made equal leave none fewer
         val more = decoder.moreSentences(graph).ifEmpty { sentences }
+        // so too if the words not in its first go in none of its sentences; one that does is held to the first two
+        if (holds && decoderFirst != null && !Enforced.othersGoIn(decoderFirst, more, items, prev.orEmpty(), ::text, graph.start)) return sentences to 0
         // a reading split otherwise than the decoder's first (guo xi an where it reads guo xian) is no reason to go ahead of it
         val ends = HashMap<Pair<List<Int>, List<Int>>, List<Int>>()
         val endsOf = { c: Candidate -> ends.getOrPut(c.words.asList() to c.ends.asList()) { syllableEnds(graph.start, c) { f, t, w -> spelt(graph, f, t, w) } } }

@@ -49,13 +49,15 @@ fn cp_in(c: u32, set: &str) -> bool {
     set.chars().any(|s| s as u32 == c)
 }
 
-fn idiom_codes() -> Vec<Vec<u32>> {
-    IDIOMS.split(' ').map(|w| w.chars().map(|c| c as u32).collect()).collect()
-}
+static IDIOM_CODES: std::sync::LazyLock<Vec<Vec<u32>>> =
+    std::sync::LazyLock::new(|| IDIOMS.split(' ').map(|w| w.chars().map(|c| c as u32).collect()).collect());
+
+static IDIOM_LONGEST: std::sync::LazyLock<usize> =
+    std::sync::LazyLock::new(|| IDIOM_CODES.iter().map(Vec::len).max().unwrap_or(0));
 
 /// How far back of a stream window idioms are looked for.
 pub fn idiom_longest() -> usize {
-    idiom_codes().iter().map(Vec::len).max().unwrap_or(0)
+    *IDIOM_LONGEST
 }
 
 fn is_ascii_word(c: u32) -> bool {
@@ -252,9 +254,7 @@ impl VoicePolishTags {
         keep_repeats_apart(text, op, lead, ends);
         let Some(num) = num else { return };
         let all: Vec<u32> = [lead, text].concat();
-        let mut idioms = idiom_codes();
-        idioms.extend(words.iter().cloned());
-        for (from, to) in find_idioms(&all, &idioms) {
+        for (from, to) in find_idioms(&all, &IDIOM_CODES).into_iter().chain(find_idioms(&all, words)) {
             for i in from..to {
                 if i >= lead.len() {
                     num[i - lead.len()] = 0;

@@ -269,7 +269,7 @@ class SettingsMenuUatTest {
         }
     }
 
-    private fun strokeFilterFindsFive(query: String, alias: String) {
+    private fun strokeFilterFindsSix(query: String, alias: String) {
         val found = results(query)
         assertEquals(
             found.toString(),
@@ -288,7 +288,7 @@ class SettingsMenuUatTest {
     @Test
     @Uat("ST-156")
     fun searchingAChoiceOpensItsSetting() {
-        strokeFilterFindsFive("笔画筛选", "笔画筛选")
+        strokeFilterFindsSix("笔画筛选", "笔画筛选")
         val (key, via) = searchAndOpen(st.s(R.string.stroke_filter)) { st.s(R.string.search_is_choice) in it }
         assertTrue(route, "SharedInput" in route)
         assertEquals("pref:" + AppPrefs.KEY_DRAWING to null, key to via)
@@ -344,12 +344,12 @@ class SettingsMenuUatTest {
     @Test
     @Uat("ST-159")
     @Config(qualifiers = "zh-rTW-w393dp-h851dp-port-440dpi")
-    fun strokeFilterFindsTheSameFiveInTraditionalChinese() = strokeFilterFindsFive("筆畫篩選", "筆畫篩選")
+    fun strokeFilterFindsTheSameSixInTraditionalChinese() = strokeFilterFindsSix("筆畫篩選", "筆畫篩選")
 
     @Test
     @Uat("ST-159")
     @Config(qualifiers = "en-w393dp-h851dp-port-440dpi")
-    fun strokeFilterFindsTheSameFiveInEnglish() = strokeFilterFindsFive("stroke filter", "stroke filter")
+    fun strokeFilterFindsTheSameSixInEnglish() = strokeFilterFindsSix("stroke filter", "stroke filter")
 
     private fun flashedFor(query: String, title: String = query, under: (String) -> Boolean): View? {
         SearchHighlight.Hooks.flashed = null

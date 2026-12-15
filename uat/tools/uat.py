@@ -3200,7 +3200,7 @@ def engine_check(d):
 
 
 def app_prefs(d, values):
-    """the app's preferences file with [values] (bool or str) in place of those keys, the app stopped first
+    """the app's preferences file with [values] (bool, int or str) in place of those keys, the app stopped first
     (a running one writes back what it holds); pushed, as run-as reads /data/local/tmp"""
     prefs = f"/data/user/0/{PKG}/shared_prefs/{PKG}_preferences.xml"
     d.sh(f"am force-stop {PKG}")
@@ -3218,7 +3218,7 @@ def app_prefs(d, values):
 
 
 def prefs_xml(old, values):
-    """the SharedPreferences file [old] (no <map>: none yet) with [values] (bool or str) in place of those keys"""
+    """the SharedPreferences file [old] (no <map>: none yet) with [values] (bool, int or str) in place of those keys"""
     try:
         root = ET.fromstring(old) if "<map" in old else ET.Element("map")
     except ET.ParseError as e:
@@ -3229,6 +3229,8 @@ def prefs_xml(old, values):
     for k, v in values.items():
         if isinstance(v, bool):
             ET.SubElement(root, "boolean", name=k, value=str(v).lower())
+        elif isinstance(v, int):
+            ET.SubElement(root, "int", name=k, value=str(v))
         else:
             ET.SubElement(root, "string", name=k).text = v
     return "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n" + ET.tostring(root, encoding="unicode") + "\n"
@@ -5227,8 +5229,14 @@ def cmd_harmony_unit(a):
         print("no case says needs=harmonyunit", file=sys.stderr)
         return 1
     found = harmony_uat_tests(HARMONY_UAT_ROOTS)
+    if not os.path.exists(a.results):
+        print(f"no {a.results}: run harmony/tools/harness.sh first", file=sys.stderr)
+        return 1
     results, head = harmony_results(a.results)
     now = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if (head or "").endswith("-dirty"):
+        print(f"{a.results} was run on uncommitted changes: commit, then run harness.sh again", file=sys.stderr)
+        return 1
     if head != now:
         print(f"{a.results} is of {head or 'no commit'}, not of HEAD {now}: run harness.sh again", file=sys.stderr)
         return 1
@@ -5253,7 +5261,27 @@ def cmd_ios_unit(a):
     not part of matrix(), which reads the platforms' device runs"""
     load_scripts()
     expected = [c.id for c in CASES.values() if "iosunit" in kinds_of(c.needs)]
+    if not expected:
+        print("no case says needs=iosunit", file=sys.stderr)
+        return 1
     found = ios_uat_tests(IOS_UAT_ROOTS)
+    now = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    for path in a.xcresult:
+        if not os.path.isdir(path):
+            print(f"no {path}: run ios/tools/sim-test.sh <text pack> unit first", file=sys.stderr)
+            return 1
+        # sim-test.sh's note of the commit it built, beside the bundle; an older run without one is taken on trust
+        note = re.sub(r"\.xcresult/?$", "", path) + ".commit"
+        if os.path.exists(note):
+            head = open(note, encoding="utf-8").read().strip()
+            if head.endswith("-dirty"):
+                print(f"{path} was run on uncommitted changes: commit, then run sim-test.sh again", file=sys.stderr)
+                return 1
+            if head != now:
+                print(f"{path} is of {head}, not of HEAD {now}: run sim-test.sh again", file=sys.stderr)
+                return 1
+        else:
+            print(f"warning: {path} says no commit; recorded under HEAD {now}", file=sys.stderr)
     results = {}
     for path in a.xcresult:
         for k, v in xcresult_results(path).items():

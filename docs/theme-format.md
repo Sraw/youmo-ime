@@ -13,7 +13,7 @@
 |---|---|
 | `theme.xml` | 主题本身，必须在 zip 的最上层（整个文件夹打包进去的会被拒，提示要放到最上层） |
 | 最上层的其它文件 | `theme.xml` 用文件名提到的图片、字体、图标、按键音、预览图。没被提到的文件不会保存（导入时直接丢掉） |
-| `layouts/*.xml` | 主题自带的键盘布局，按布局的 id 起名（`zhuyin.xml` 替换注音大千，`stroke.xml` 替换笔画键盘，`luan17.xml` 替换乱序17 键盘，0.7.3 起 `wide-pad.xml`、`wide-columns.xml` 替换展开的折叠屏、平板上九键旁边的数字侧区、两侧符号栏，样式按 `wide-pad/<键>`、`wide-columns/<键>` 选；旧版 App 不认这两个名字，读不到也不影响别的，不用提高 `min-app`）。只能放文件名普通的 `.xml`，不能再有文件夹，否则整个包被拒；用不上的布局会在导入确认里列出来。0.6.1 起 26 键（`qwerty.xml`）、14 键、18 键（`k14.xml`、`k18.xml`）、九键（`nine.xml`）、数字键盘（`number.xml`）、符号面板（`symbols.xml`）不再替换 App 自带的：导入时勾着 **一起导入**，它们变成 **外观 → 布局** 里的布局（名字是「主题名 · 布局名」，见下面[主题带的键盘布局](#主题带的键盘布局)）；其余的（注音、表情面板等）照旧替换。替换展开候选右边一列（`expanded-side.xml`）时按它自己的写法排；想让 ⌫ 跟着键盘走（九键时在最上），照 App 自带的那块写 `<row when="backspace-top">` 和 `<row when="!backspace-top">` 两行 ⌫（0.7.0 起认，见[布局格式](layout-format.md)）。展开候选下面的底栏（`expanded-bottom.xml`，0.7.3 起）也一样替换：键的 `id` 照 App 自带的写（`singles`、`kind`、`tone-1`…`tone-4`、`stroke-h`…`stroke-z`、`clear`），用 `filter-tones`、`filter-kinds`、`filter-singles` 三个开关分出声调和笔画、**单** 的样子 |
+| `layouts/*.xml` | 主题自带的键盘布局，按布局的 id 起名（`zhuyin.xml` 替换注音大千，`stroke.xml` 替换笔画键盘，`luan17.xml` 替换乱序17 键盘，0.7.3 起 `wide-pad.xml`、`wide-columns.xml` 替换展开的折叠屏、平板上九键旁边的数字侧区、两侧符号栏，样式按 `wide-pad/<键>`、`wide-columns/<键>` 选；旧版 App 不认这两个名字，读不到也不影响别的，不用提高 `min-app`）。只能放文件名普通的 `.xml`，不能再有文件夹，否则整个包被拒；用不上的布局会在导入确认里列出来。0.6.1 起 26 键（`qwerty.xml`）、14 键、18 键（`k14.xml`、`k18.xml`）、九键（`nine.xml`）、数字键盘（`number.xml`）、符号面板（`symbols.xml`）不再替换 App 自带的：导入时勾着 **一起导入**，它们变成 **外观 → 布局** 里的布局（名字是「主题名 · 布局名」，见下面[主题带的键盘布局](#主题带的键盘布局)）；其余的（注音、表情面板等）照旧替换。替换展开候选右边一列（`expanded-side.xml`）时按它自己的写法排；想让 ⌫ 跟着键盘走（九键时在最上），照 App 自带的那块写 `<row when="backspace-top">` 和 `<row when="!backspace-top">` 两行 ⌫（0.7.0 起认，见[布局格式](layout-format.md)）。展开候选下面的底栏（`expanded-bottom.xml`，0.7.3 起）也一样替换：键的 `id` 照 App 自带的写（`singles`、`kind`、`tone-1`…`tone-4`、`stroke-h`…`stroke-z`、`clear`），用 `filter-tones`、`filter-kinds`、`filter-strokes`、`filter-singles` 四个开关分出声调和笔画、有没有 **调/笔** 和笔画键（码表没有 **调/笔**，笔画输入法没有笔画键）、**单** 的样子，用 `composing` 分出正在打字（联想时底栏是空的）；照 App 自带的那块写，不然笔画输入法和没在打字时也会画出声调、笔画键 |
 
 除 `layouts/` 以外的文件夹（Mac 打包带的 `__MACOSX/` 除外，会被忽略）都会让整个包被拒。
 
@@ -181,7 +181,7 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
   | 状态面板 | `keyboard-settings`（虚拟键盘）、`app-settings`（右上角的齿轮）；输入法的开关各两个状态：`punctuation`、`punctuation-off`（中文标点）、`full-width`、`full-width-off`（全角）、`prediction`、`prediction-off`（联想）；中文标点、全角放到工具栏上时栏上的按钮也用这两对名字 |
 
   菜单键：主题两个都没写时，自带的 ⌄ 像以前一样转着变；写了其中一个，就不转，两个状态之间淡入淡出（150 ms，「禁用动画」开着时直接换），没写的那个状态画自带的 ⌄（收着时朝右，展开时朝左；从右往左排的语言反过来）。图标画在各处自带图标的位置和大小上，着色用那里的颜色：工具栏按钮开着时用 `toolbar:selected` 的 `icon-color`。没有意义名字的不换：状态面板里别的输入法自带的开关（比如 unikey 的）、编辑面板的方向键和单手、分体时旁边空白里左右挪键盘的箭头（指方向，不是一件事的图标）、标题栏的返回、剪贴板的全部删除。栏和状态面板的名字在键上也能用（主题自带布局的 `icon=`、`icon(名字)`），没换时画的是它在栏上自带的图。
-- `cursor-left`、`cursor-right`、`key-sound`、`key-sound-off`、`vibration`、`vibration-off` 是 0.7.3 加的名字，更早的版本导入时警告「不会画」（那时工具栏没有这两个按钮）。
+- `cursor-left`、`cursor-right`、`key-sound`、`key-sound-off`、`vibration`、`vibration-off` 是 0.7.3 加的名字，更早的版本导入时警告「不会画」（那时工具栏没有这几个按钮）。
 - `number-row` 是 0.7.1 加的名字，更早的版本导入时警告「不会画」（那时密码框里没有这个按钮）。
 - `clipboard-search`、`word-hint`、`word-hint-off` 是 0.7.0 加的名字，更早的版本导入时警告「不会画」（剪贴板条照旧画自带的放大镜）；0.7.0 以前换了 `lock`、`lock-open` 的主题，升级后剪贴板条的锁也换成主题的图。
 - 用了栏和状态面板这些新名字的主题，0.6.0 也能导入，但不认识这些名字：导入时警告「不会画」，栏上照旧画自带的图。

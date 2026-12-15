@@ -10,6 +10,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.input.bar.Calculation
 import org.fcitx.fcitx5.android.input.bar.CalculationOffer
@@ -48,6 +49,16 @@ class RustBarTest {
     private val random = Random(9)
 
     private fun one() = random.nextBoolean()
+
+    // expanded_layout.rs' FilterBar codes and the bar's height through the door
+    @Test
+    fun theFilterBarByInputMethodAndItsHeight() {
+        assertEquals(
+            listOf(RustBar.FILTER_TONES, RustBar.FILTER_STROKES, RustBar.FILTER_SINGLES, RustBar.FILTER_NONE),
+            listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI, InputMethodCatalog.STROKE, InputMethodCatalog.ENGLISH).map(RustBar::filterBar),
+        )
+        assertEquals(80, RustBar.filterBarHeight(100))
+    }
 
     @Test
     fun theBarsMeasuresAreKotlins() {

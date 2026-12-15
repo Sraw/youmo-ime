@@ -385,7 +385,7 @@ unsafe extern "system" fn bubble(
         let total = (total_x, total_y);
         let shows = t.bubble(&&caller, &mut &caller, total, flags & TAP_GONE != 0, flags & LONG_POPUP != 0);
         let lift = Lift { total_x, total_y, swiped: true, swiped_x: true, ..Lift::default() };
-        let way = lift.way(Port::ways(&&caller).sideways()).0.unwrap_or(Way::Down).index() << SHOWS_WAY_SHIFT;
+        let way = t.way(KeyRef(key as u32), Port::ways(&&caller), lift).index() << SHOWS_WAY_SHIFT;
         let shows = match shows {
             Bubble::StaysGone => STAYS_GONE,
             Bubble::Dismiss => DISMISS,
@@ -470,7 +470,7 @@ fn code(shortcut: &KeyShortcut) -> Option<String> {
 
 // [actions]' `on`, the four ways under it
 const ACTIONS_PASSWORD: jint = 16;
-// between an action's fields, and between actions: neither in a slot's text
+// between an action's fields, and between actions: taken out of a label, an action whose text has one not offered
 const FIELD: char = '\u{1E}';
 const RECORD: char = '\u{1F}';
 
@@ -498,8 +498,9 @@ unsafe extern "system" fn actions(
     let caller = Caller { env, this, ids, swipes, target, key: 0, held: 0, flags, told: true, def, shown_again };
     let key = SwipeKey { shortcut, own_swipe: own_swipe != JNI_FALSE, both_ways: both_ways != JNI_FALSE };
     let said = |(way, slot): (Way, SwipeSlot)| {
-        let label = slot.label().unwrap_or_default().to_string();
-        Some(format!("{}{FIELD}{label}{FIELD}{}", way.index(), code(&slot.shortcut())?))
+        let label: String = slot.label().unwrap_or_default().chars().filter(|c| ![FIELD, RECORD].contains(c)).collect();
+        let code = code(&slot.shortcut()).filter(|c| !c.contains([FIELD, RECORD]))?;
+        Some(format!("{}{FIELD}{label}{FIELD}{code}", way.index()))
     };
     // SAFETY: the calling thread's env
     unsafe {

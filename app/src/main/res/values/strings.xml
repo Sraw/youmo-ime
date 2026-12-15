@@ -1525,7 +1525,7 @@
     <string name="swipe_down">Swipe down</string>
     <string name="swipe_guard_typing">No editing swipes while typing</string>
     <string name="swipe_guard_typing_summary">While pinyin is typed, and for under a second after a pick or after deleting it all, the letter keys\' and the nine keys\' digits\' swipes that select all, copy, cut, paste, undo, redo, delete, move the cursor, open the edit menu, or type text or a phrase do nothing; with the stroke filter on, that swipe draws a stroke. Switching input methods, hiding the keyboard, opening panels and the long press\'s first work as before</string>
-    <string name="swipe_guard_hint">A swipe while typing does not run; pick first or pause before swiping (Keys → Swipes can turn this off)</string>
+    <string name="swipe_guard_hint">A swipe while typing does not run; pick first or pause before swiping (Keys → Long press and swipes can turn this off)</string>
     <string name="swipe_up_position">Swipe up mark position</string>
     <string name="swipe_down_position">Swipe down mark position</string>
     <string name="swipe_left">Swipe left</string>

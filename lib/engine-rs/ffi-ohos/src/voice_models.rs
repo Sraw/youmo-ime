@@ -246,13 +246,21 @@ impl Drop for SherpaStream {
 }
 
 impl SherpaStream {
+    // the door's -1 (an exception caught): sherpa's message, read on the thread it was set on
+    fn why(&self) -> String {
+        text(unsafe { (self.r.door.sherpa_last_error)() })
+    }
+
+    fn ok(&self, said: i32) -> Result<(), String> {
+        if said < 0 { Err(self.why()) } else { Ok(()) }
+    }
+
     // SAFETY of each call: the stream and its recognizer are alive, used on this thread alone
-    fn result(&self) -> (SegmentResult, Heard) {
+    fn result(&self) -> Result<(SegmentResult, Heard), String> {
         let d = self.r.door;
         let got = unsafe { (d.get_result)(self.r.r, self.s) };
         if got.is_null() {
-            let none = Heard { nbest: Vec::new(), scores: Vec::new(), text: Text::new() };
-            return (SegmentResult { text: Text::new(), first_time: None }, none);
+            return Err(self.why());
         }
         let g = unsafe { &*got };
         let list = |p: *const *const c_char, n: i32| -> Vec<Text> {
@@ -273,47 +281,59 @@ impl SherpaStream {
             text: said.clone(),
         };
         unsafe { (d.destroy_result)(got) };
-        (SegmentResult { text: said, first_time }, heard)
+        Ok((SegmentResult { text: said, first_time }, heard))
     }
 
-    // VoiceSegments' loop: each decode a partial, or an endpoint and the stream reset
-    fn decode(&mut self, said: &mut Vec<youmo_voice::run::VoiceEvent>) {
+    // VoiceSegments' loop: each decode a partial, or an endpoint and the stream reset. A failed decode leaves the
+    // stream ready: it ends the loop rather than spinning on it
+    fn decode(&mut self, said: &mut Vec<youmo_voice::run::VoiceEvent>) -> Result<(), String> {
         use youmo_voice::run::VoiceEvent;
         let d = self.r.door;
-        while unsafe { (d.is_ready)(self.r.r, self.s) } == 1 {
-            unsafe { (d.decode)(self.r.r, self.s) };
-            if unsafe { (d.is_endpoint)(self.r.r, self.s) } == 1 {
-                let (result, heard) = self.result();
-                unsafe { (d.reset)(self.r.r, self.s) };
-                said.push(VoiceEvent::Endpoint { result, heard });
-            } else {
-                said.push(VoiceEvent::Partial(self.result().0.text));
+        loop {
+            match unsafe { (d.is_ready)(self.r.r, self.s) } {
+                1 => {}
+                r => return self.ok(r),
+            }
+            self.ok(unsafe { (d.decode)(self.r.r, self.s) })?;
+            match unsafe { (d.is_endpoint)(self.r.r, self.s) } {
+                1 => {
+                    let (result, heard) = self.result()?;
+                    self.ok(unsafe { (d.reset)(self.r.r, self.s) })?;
+                    said.push(VoiceEvent::Endpoint { result, heard });
+                }
+                r => {
+                    self.ok(r)?;
+                    said.push(VoiceEvent::Partial(self.result()?.0.text));
+                }
             }
         }
     }
 }
 
 impl Stream for SherpaStream {
-    fn feed(&mut self, samples: &[f32], said: &mut Vec<youmo_voice::run::VoiceEvent>) {
+    fn feed(&mut self, samples: &[f32], said: &mut Vec<youmo_voice::run::VoiceEvent>) -> Result<(), String> {
         let d = self.r.door;
         // SAFETY: as [SherpaStream::result]'s; [samples] as long as said
-        unsafe { (d.accept_waveform)(self.s, SAMPLE_RATE, samples.as_ptr(), samples.len() as i32) };
-        self.decode(said);
+        self.ok(unsafe { (d.accept_waveform)(self.s, SAMPLE_RATE, samples.as_ptr(), samples.len() as i32) })?;
+        self.decode(said)
     }
 
-    fn finish(&mut self, padding: usize, said: &mut Vec<youmo_voice::run::VoiceEvent>) {
+    fn finish(&mut self, padding: usize, said: &mut Vec<youmo_voice::run::VoiceEvent>) -> Result<(), String> {
         let d = self.r.door;
         let zeros = vec![0f32; padding];
         // SAFETY: as [SherpaStream::feed]'s
-        unsafe {
-            (d.accept_waveform)(self.s, SAMPLE_RATE, zeros.as_ptr(), zeros.len() as i32);
-            (d.input_finished)(self.s);
-        }
-        self.decode(said);
-        let (result, heard) = self.result();
+        self.ok(unsafe { (d.accept_waveform)(self.s, SAMPLE_RATE, zeros.as_ptr(), zeros.len() as i32) })?;
+        self.ok(unsafe { (d.input_finished)(self.s) })?;
+        self.decode(said)?;
+        let (result, heard) = self.result()?;
         said.push(youmo_voice::run::VoiceEvent::Final { result, heard });
+        Ok(())
     }
 }
+
+// Android's VoiceEngine leaves these at sherpa's Kotlin defaults; 0 here would be the C API's 0.5 s and 20 s
+const MIN_SILENCE_S: f32 = 0.25;
+const MAX_SPEECH_S: f32 = 5.0;
 
 /// silero, two instances: the base detector's flag of each window, and the cut odds' (Android's `Odds`).
 pub(crate) struct Silero {
@@ -321,6 +341,8 @@ pub(crate) struct Silero {
     flag: P,
     odds: P,
     threshold: f32,
+    // the flag's instance failed: no flag from it again, as Android drops its detector
+    failed: bool,
 }
 
 // SAFETY: used by the talk's thread alone
@@ -347,7 +369,7 @@ impl Silero {
                 return Err(e);
             }
         };
-        Ok(Silero { door, flag, odds, threshold })
+        Ok(Silero { door, flag, odds, threshold, failed: false })
     }
 
     fn new_one(model: &[u8], threshold: f32) -> Result<(&'static Door, P), String> {
@@ -355,10 +377,10 @@ impl Silero {
         let config = VadConfig {
             model: c"silero_vad.ort".as_ptr(),
             threshold,
-            min_silence_duration: 0.0,
+            min_silence_duration: MIN_SILENCE_S,
             min_speech_duration: youmo_voice::quiet::MIN_SPEECH_S,
             window_size: WINDOW as i32,
-            max_speech_duration: 0.0,
+            max_speech_duration: MAX_SPEECH_S,
             sample_rate: SAMPLE_RATE,
             num_threads: 1,
         };
@@ -413,15 +435,24 @@ impl Vad for Silero {
         asks.iter()
             .map(|a| {
                 // SAFETY: both instances alive; each window as long as said
-                let speech = unsafe {
-                    (d.vad_accept_waveform)(self.flag, a.for_silero.as_ptr(), a.for_silero.len() as i32);
-                    if (d.vad_empty)(self.flag) == 0 {
+                let speech = (!self.failed).then(|| unsafe {
+                    let fed = (d.vad_accept_waveform)(self.flag, a.for_silero.as_ptr(), a.for_silero.len() as i32);
+                    if fed == 0 && (d.vad_empty)(self.flag) == 0 {
                         (d.vad_clear)(self.flag);
                     }
-                    (d.vad_detected)(self.flag) == 1
+                    if fed == 0 { (d.vad_detected)(self.flag) } else { -1 }
+                });
+                // -1: it threw; none rather than silence, so what was said is not dropped as quiet
+                let speech = match speech {
+                    Some(-1) => {
+                        self.failed = true;
+                        crate::voice_log(&format!("vad: {}", text(unsafe { (d.sherpa_last_error)() })));
+                        None
+                    }
+                    s => s.map(|s| s == 1),
                 };
                 let odds = a.odds.as_ref().map(|w| unsafe { (d.vad_compute)(self.odds, w.as_ptr(), w.len() as i32) });
-                VadAnswer { speech: Some(speech), odds }
+                VadAnswer { speech, odds }
             })
             .collect()
     }
@@ -436,6 +467,10 @@ impl Vad for Silero {
 
     fn threshold(&self) -> f32 {
         self.threshold
+    }
+
+    fn failed(&self) -> bool {
+        self.failed
     }
 }
 
@@ -479,6 +514,11 @@ impl Fun for FunModel {
             (banned.iter().map(|s| s.as_ptr()).collect(), hotwords.iter().map(|s| s.as_ptr()).collect());
         let draft = call.draft.as_ref().map(|t| c(&String::from_utf16_lossy(t))).transpose()?;
         let draft = draft.as_ref().map_or(std::ptr::null(), |s| s.as_ptr());
+        // made before the part is ended: a prefix that does not convert fails the call with the part as it was
+        let prefix = match &call.kind {
+            FunCallKind::Seam { prefix } => Some(c(&String::from_utf16_lossy(prefix))?),
+            _ => None,
+        };
         let (pcm, n) = (call.samples.as_ptr(), call.samples.len() as i32);
         let most = max_tokens(call.samples.len());
         let mut out = vec![0u8; OUT_CAP];
@@ -486,10 +526,10 @@ impl Fun for FunModel {
         let o = out.as_mut_ptr().cast::<c_char>();
         let at = Instant::now();
         // SAFETY: the context is alive and called on this thread alone; every buffer as long as said
+        if call.part_end_first {
+            self.part_end();
+        }
         let wrote = unsafe {
-            if call.part_end_first {
-                (d.fa_part_end)(ctx);
-            }
             match &call.kind {
                 FunCallKind::Tick { is_final } => {
                     (d.fa_tick)(ctx, pcm, n, KEEP, most, i32::from(*is_final), o, OUT_CAP as i32, &mut st)
@@ -508,24 +548,21 @@ impl Fun for FunModel {
                     OUT_CAP as i32,
                     &mut st,
                 ),
-                FunCallKind::Seam { prefix } => {
-                    let prefix = c(&String::from_utf16_lossy(prefix))?;
-                    (d.fa_decode_seam)(
-                        ctx,
-                        pcm,
-                        n,
-                        prefix.as_ptr(),
-                        draft,
-                        b.as_ptr(),
-                        b.len() as i32,
-                        h.as_ptr(),
-                        h.len() as i32,
-                        most,
-                        o,
-                        OUT_CAP as i32,
-                        &mut st,
-                    )
-                }
+                FunCallKind::Seam { .. } => (d.fa_decode_seam)(
+                    ctx,
+                    pcm,
+                    n,
+                    prefix.as_ref().map_or(std::ptr::null(), |p| p.as_ptr()),
+                    draft,
+                    b.as_ptr(),
+                    b.len() as i32,
+                    h.as_ptr(),
+                    h.len() as i32,
+                    most,
+                    o,
+                    OUT_CAP as i32,
+                    &mut st,
+                ),
             }
         };
         let ms = at.elapsed().as_millis() as i64;
@@ -537,6 +574,11 @@ impl Fun for FunModel {
                 Ok(Some(FunResult { text: utf16(&said), ms, hit_cap: st.hit_cap != 0 }))
             }
         }
+    }
+
+    fn part_end(&mut self) {
+        // SAFETY: on the calls' thread, between calls
+        unsafe { (self.0.door.fa_part_end)(self.0.ctx) }
     }
 
     fn aborter(&self) -> Arc<dyn Fn() + Send + Sync> {
@@ -602,14 +644,18 @@ fn fun_threads() -> i32 {
     THREADS.min(cpus - 1).max(1)
 }
 
-// the fastest cores by their top clock: a little core holds every tick back
+// the fastest cores by their top clock: a little core holds every tick back. Every CPU read, one unreadable (offline,
+// none there) as 0 as Android's FunEngine has it, so the big cores past an offline one are still offered
 fn cores(n: usize) -> u64 {
     let freqs: Vec<i64> = (0..64)
-        .map_while(|i| std::fs::read_to_string(format!("/sys/devices/system/cpu/cpu{i}/cpufreq/cpuinfo_max_freq")).ok())
-        .map(|f| f.trim().parse().unwrap_or(0))
+        .map(|i| {
+            std::fs::read_to_string(format!("/sys/devices/system/cpu/cpu{i}/cpufreq/cpuinfo_max_freq"))
+                .ok()
+                .and_then(|f| f.trim().parse().ok())
+                .unwrap_or(0)
+        })
         .collect();
-    let allowed = if freqs.len() >= 64 { -1 } else { (1i64 << freqs.len()) - 1 };
-    youmo_voice::fun::timing::pick_cores(&freqs, allowed, n) as u64
+    youmo_voice::fun::timing::pick_cores(&freqs, -1, n) as u64
 }
 
 /// The installed pack's models as their engine says, silero from the HAP.

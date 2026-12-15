@@ -41,7 +41,7 @@ object RustEngineSetup {
 
     private const val ROBOLECTRIC = "robolectric"
 
-    /** Pushes through plain JNI (the app's), not JNA (Robolectric's, whose sandboxes each load the library anew). */
+    /** Pushes through plain JNI (the app's), not JNA (Robolectric's: plain JNI there binds a copy of the library a sandbox, not JNA's). */
     internal val jni = Build.FINGERPRINT != ROBOLECTRIC
 
     init {

@@ -46,9 +46,13 @@ final class KeyboardViewController: UIInputViewController {
     #if DEBUG
     private let lifeNumber = DebugLife.number()
     private lazy var debugProxy = DebugProxy(self, news: { [weak self] in self?.newsProbe.counts ?? [] })
-
-    private func life(_ call: String) { DebugLife.note(lifeNumber, call) }
     #endif
+
+    private func life(_ call: String) {
+        #if DEBUG
+        DebugLife.note(lifeNumber, call)
+        #endif
+    }
 
     #if DEBUG
     /// The harness's field and system in place of UIKit's (a controller made outside an extension has neither).
@@ -102,9 +106,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         _ = RustClock.given
-        #if DEBUG
         life("viewDidLoad")
-        #endif
         let rows = UIStackView()
         rows.axis = .vertical
         rows.spacing = 0
@@ -214,9 +216,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @objc private func hostLeaves(_ note: Notification) {
-        #if DEBUG
         life(note.name == .NSExtensionHostDidEnterBackground ? "hostDidEnterBackground" : "hostWillResignActive")
-        #endif
         panels.hostLeaves(background: note.name == .NSExtensionHostDidEnterBackground)
         // a held Backspace would go on past the closed engine, deleting as a keyboard without one
         keys.leaves()
@@ -235,9 +235,7 @@ final class KeyboardViewController: UIInputViewController {
 
     // back from 控制中心 or an alert with the keyboard still up: viewWillAppear need not come to start the field again
     @objc private func hostBack(_ note: Notification) {
-        #if DEBUG
         life("hostDidBecomeActive")
-        #endif
         guard fieldLeft, view.window != nil else { return }
         turn.run { [weak self] in
             guard let self, self.fieldLeft else { return }
@@ -308,9 +306,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        #if DEBUG
         life("viewDidDisappear")
-        #endif
         // a start would take the field from the controller showing now
         turn.drop([.upkeep, .key, .backspace])
         askingAt = nil
@@ -325,18 +321,14 @@ final class KeyboardViewController: UIInputViewController {
 
     override func textWillChange(_ textInput: UITextInput?) {
         super.textWillChange(textInput)
-        #if DEBUG
         life("textWillChange")
-        #endif
         newsProbe.count(.will)
         turn.willChange()
     }
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
-        #if DEBUG
         life("textDidChange")
-        #endif
         newsProbe.count(.did)
         turn.didChange()
         textChanged()
@@ -360,9 +352,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func selectionDidChange(_ textInput: UITextInput?) {
         super.selectionDidChange(textInput)
-        #if DEBUG
         life("selectionDidChange")
-        #endif
         newsProbe.count(.selection)
         turn.run { [weak self] in self?.told(.selection) }
     }
@@ -515,7 +505,8 @@ final class KeyboardViewController: UIInputViewController {
             turn: { [weak c] f in c?.turn.run(.upkeep, f) },
             password: { [weak c] in c?.traits.password ?? true },
             learned: { [weak c] in c?.learning ?? false },
-            newline: { [weak c] in c?.newline() },
+            // in the keys' turn, as long-press Return's: not while the app still tells of the paste before it
+            newline: { [weak c] in c?.turn.run(.key) { c?.newline() } },
             engine: { [weak c] in
                 Typing.shared.engineNow { c?.turn.run { c?.tell(started: false) } }
             })
@@ -690,7 +681,7 @@ final class KeyboardViewController: UIInputViewController {
     func keyTapped(_ name: String, _ touch: KeyTouch?) {
         // any other key between two spaces makes them no pair
         let spaceBefore = lastSpace
-        lastSpace = nil
+        lastSpace = name == "space" ? KeyClock.now() : nil
         switch name {
         case "space" where secondSpace(spaceBefore): return
         case "lang": if !switchMethod(goesOn: true, Typing.shared.nextMethod) { showPicker() }
@@ -707,7 +698,6 @@ final class KeyboardViewController: UIInputViewController {
         case _ where name.count > 1 && name.contains(":"): NSLog("youmo scene: the key %@ does nothing yet", name)
         default: press(KeyPress(name: name, plain: name), touch)
         }
-        if name == "space" { lastSpace = KeyClock.now() }
     }
 
     private var lastSpace: Int64?
@@ -718,11 +708,13 @@ final class KeyboardViewController: UIInputViewController {
         guard let text = doubleSpaceText(choice: keys.touches.settings.doubleSpace, chineseMarks: marks) else { return false }
         let since = first.map { KeyClock.now() - $0 } ?? -1
         let address = traits.kind != "text"
-        guard doubleSpaceTwice(sinceLastMs: since, english: Typing.shared.english, address: address) else { return false }
-        let before = textDocumentProxy.documentContextBeforeInput?.utf16.last.map(Int32.init) ?? -1
+        guard !traits.typedAsIs, doubleSpaceTwice(sinceLastMs: since, english: Typing.shared.english, address: address) else { return false }
+        // the pair is used up whatever the second does: a third space is a space
+        lastSpace = nil
+        let before = proxy.documentContextBeforeInput?.utf16.last.map(Int32.init) ?? -1
         switch doubleSpaceSecond(composing: keys.composing, before: before) {
         case .space: return false
-        case .replace: textDocumentProxy.deleteBackward()
+        case .replace: write([.delete])
         case .type: break
         }
         typeText(text)

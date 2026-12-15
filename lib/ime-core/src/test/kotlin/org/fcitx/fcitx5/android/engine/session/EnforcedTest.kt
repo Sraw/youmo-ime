@@ -129,4 +129,28 @@ class EnforcedTest {
         assertEquals(listOf(pin), Enforced.settle(listOf(added, first, pin)))
         assertEquals(listOf(first), Enforced.settle(listOf(added, first)))
     }
+
+    // 我 pinned is in the decoder's 我|知道了, 指导 pinned is not: it goes first only where another sentence takes it in
+    @Test
+    fun anItemNotInTheFirstGoesInWhereAnotherSentenceTakesIt() {
+        val first = sentence("我" to 2, "知道了" to 10)
+        val items = listOf(item("我", 0, 2, null, Enforced.Kind.PIN), item("指导", 2, 8, null, Enforced.Kind.PIN))
+        assertRows(
+            // 我|知道|了 has a boundary at 8: 指导 goes in there
+            "one split at its end takes it in" to { assertEquals(true, Enforced.othersGoIn(first, listOf(first, sentence("我" to 2, "知道" to 8, "了" to 10)), items, "", text)) },
+            // every sentence reads 知道了 whole: 指导 goes nowhere, the list stands
+            "none split there leaves the list" to { assertEquals(false, Enforced.othersGoIn(first, listOf(first, sentence("喔" to 2, "知道了" to 10)), items, "", text)) },
+            // 我 in place in the first is no reason to change it, wherever else it goes
+            "one in place in the first is none" to { assertEquals(false, Enforced.othersGoIn(first, listOf(first, sentence("我" to 2, "知道了" to 10)), items.take(1), "", text)) },
+        )
+    }
+
+    // with the user's words ahead of without, each in its own order, in the places the two held: what is neither
+    // (a word or emoji between) stays put
+    @Test
+    fun inBlocksPutsThoseWithAheadInTheirPlaces() {
+        val list = listOf("a", "x", "b", "c", "y", "d").map { sentence(it to 1) }
+        val out = Enforced.inBlocks(list, with = setOf("c", "d"), without = setOf("a", "b"))
+        assertEquals(listOf("c", "x", "d", "a", "y", "b"), out.map { it.text })
+    }
 }

@@ -45,18 +45,20 @@ class StrokeRun(
     }
 
     fun type(sample: Sample): Outcome? {
-        val c = sample.expected.firstOrNull() ?: return null
-        val order = strokes.ordersOf(c.code).firstOrNull() ?: return null
+        // by code point: the table has characters past the BMP too
+        val c = sample.expected.takeIf { it.isNotEmpty() }?.codePointAt(0) ?: return null
+        val order = strokes.ordersOf(c).firstOrNull() ?: return null
+        fun first(text: String?) = text?.takeIf { it.isNotEmpty() }?.codePointAt(0)
         filter.apply(Action.Reset)
         sample.input.forEach { filter.apply(Action.Key(it)) }
-        var firstAfter = if (filter.candidates(0, 1).firstOrNull()?.text?.firstOrNull() == c) 0 else -1
+        var firstAfter = if (first(filter.candidates(0, 1).firstOrNull()?.text) == c) 0 else -1
         val times = ArrayList<Long>()
         var scan = 0L
         for ((k, s) in order.take(MAX_STROKES).withIndex()) {
             val start = System.nanoTime()
             val shown = filter.apply(Action.Stroke(s))
             times += (System.nanoTime() - start) / NANOS_PER_MICRO
-            if (firstAfter < 0 && shown.candidates.firstOrNull()?.firstOrNull() == c) firstAfter = k + 1
+            if (firstAfter < 0 && first(shown.candidates.firstOrNull()) == c) firstAfter = k + 1
             // after the first, the most left to look through: those kept of all to the end
             if (k == 0) {
                 val from = System.nanoTime()

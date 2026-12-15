@@ -244,7 +244,7 @@ class CommonKeyActionListener :
         val text = (if (space) RustDoubleSpace.text(kbdPrefs.doubleSpace.getValue().name, chineseMarks = punctuation.enabled || !punctuation.known) else null) ?: return false
         val since = if (first < 0) -1L else lastSpace - first
         val english = imName == InputMethodCatalog.ENGLISH
-        if (!RustDoubleSpace.twice(since, on = true, english = english, rawKeys = rawKeys(), address = service.inAddressField)) return false
+        if (!RustDoubleSpace.twice(since, on = true, english = english, rawKeys = typedAsIs(), address = service.inAddressField)) return false
         lastSpace = -1L
         val sym = action as SymAction
         val commit = service.overEngine(text, typed = true)
@@ -261,8 +261,7 @@ class CommonKeyActionListener :
         return true
     }
 
-    // a terminal's space is its key, taken as it is
-    private fun rawKeys() = service.currentInputEditorInfo?.toEditorTraits()?.isRawKeyInput == true
+    private fun typedAsIs() = service.currentInputEditorInfo?.toEditorTraits()?.typedAsIs == true
 
     // after the key's own job on the host's thread: a key typed as is (English) or committed straight reports nothing
     private fun tellTyped() = service.postFcitxJob {

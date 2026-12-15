@@ -1025,6 +1025,7 @@ export default function settingsTest() {
       const failed = new SettingsStore(kb, Writer.KEYBOARD, kb, unseen()).read();
       expect(failed.voiceWritingOk).assertFalse();
       expect(settingsAfter(read, failed).voiceWriting).assertEqual('微信\tWeChat\n');
+      // contract: the key both processes' stores and an older version's keep the file's generation under
       expect(VOICE_WRITING_GEN).assertEqual('voice_writing_gen');
     });
   });

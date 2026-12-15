@@ -119,16 +119,24 @@ class VoiceSession(
         val language = VoiceRunLanguage(VoiceEngine.language(fcitx) { service.voiceKeepsStretches })
         // read once: the platform's detector and the run's cuts at the same threshold
         val sensitivity = prefs.keyboard.voiceSensitivity.getValue().rs
-        val threshold = RustVoiceRun.vadThreshold(sensitivity)
-        val models = models?.invoke(language, audio, threshold) ?: DeviceVoiceModels(
-            fcitx, language,
-            habits = prefs.internal.useHabits.getValue(),
-            // a setting, not a habit: written so with 不用我的输入习惯 too
-            units = prefs.keyboard.voiceUnitSymbols.getValue(),
-            audio = audio,
-            threshold = threshold,
-        )
-        val run = RustVoiceRun(config(models.enhanced, sensitivity), language, jni = RustEngineSetup.jni)
+        val made = try {
+            val threshold = RustVoiceRun.vadThreshold(sensitivity)
+            val models = VoiceSession.models?.invoke(language, audio, threshold) ?: DeviceVoiceModels(
+                fcitx, language,
+                habits = prefs.internal.useHabits.getValue(),
+                // a setting, not a habit: written so with 不用我的输入习惯 too
+                units = prefs.keyboard.voiceUnitSymbols.getValue(),
+                audio = audio,
+                threshold = threshold,
+            )
+            models to RustVoiceRun(config(models.enhanced, sensitivity), language, jni = RustEngineSetup.jni)
+        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+            // the Rust library not loading: said on the card, not a crash of the keyboard
+            Timber.w(e, "voice run")
+            end(R.string.voice_recognition_failed)
+            return
+        }
+        val (models, run) = made
         val out = object : VoiceListener.Out {
             override fun apply(op: RsVoiceOp) = this@VoiceSession.apply(op)
 
@@ -211,6 +219,8 @@ class VoiceSession(
     fun finish(at: Long) {
         if (over || stopped) return
         stopped = true
+        // at the lift, not after the run's Hint behind the decoding queued on its thread
+        ui.recognizing()
         tellField()
         tell(RsVoiceEvent.UserStop(at))
     }

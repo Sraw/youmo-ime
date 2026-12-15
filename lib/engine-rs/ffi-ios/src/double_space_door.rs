@@ -13,7 +13,8 @@ pub enum SecondSpace {
 }
 
 /// Whether a space tapped [since_last_ms] after the last one (negative: none, or another key between) is a pair's second;
-/// [address] a URL's or a mail's field. iOS gives a keyboard no terminal's raw keys.
+/// [address] a URL's or a mail's field. A field typed as it is (FieldTraits.typedAsIs) never asks: iOS gives a keyboard
+/// no terminal's raw keys.
 #[uniffi::export]
 pub fn double_space_twice(since_last_ms: i64, english: bool, address: bool) -> bool {
     double_space::twice(since_last_ms, true, english, false, address)

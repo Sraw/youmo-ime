@@ -145,7 +145,7 @@ class RareCharContractTest : EnginesFixture() {
 
     private fun some(held: String, of: List<String>) = assertTrue("$held not in $of", of.any { held in it })
 
-    // the strokes' table has only BMP characters, so [strokes] is null for 𤝰
+    // [strokes]: [held]'s stroke order, null where the case types it by no strokes
     private fun Engines.offersNone(held: String, pinyin: String, strokes: String?, parts: String, code: String) {
         none(held, typed(PINYIN, pinyin))
         none(held, typed(SHUANGPIN, pinyin))

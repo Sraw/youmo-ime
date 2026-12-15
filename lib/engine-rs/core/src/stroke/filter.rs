@@ -453,7 +453,6 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         if text.is_empty() {
             return None;
         }
-        let chars = code_points(text);
         if self.singles_only && !alone(text) {
             return None;
         }
@@ -461,13 +460,15 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         if mark(text) {
             return if self.tones.is_empty() { self.last_kept } else { None };
         }
+        let chars = code_points(text);
         if !self.drawn.is_empty() && !self.strokes_fit(&chars) {
             return None;
         }
-        if !self.tones.is_empty() && !self.tones_fit(&chars, source.reading_of(at)?) {
+        // the aux code's look-up before a tone's, which reads the candidate's readings
+        if !self.aux_typed.is_empty() && !self.aux.as_ref().is_some_and(|t| t.fits(chars[0] as u32, &self.aux_typed)) {
             return None;
         }
-        if !self.aux_typed.is_empty() && !self.aux.as_ref().is_some_and(|t| t.fits(chars[0] as u32, &self.aux_typed)) {
+        if !self.tones.is_empty() && !self.tones_fit(&chars, source.reading_of(at)?) {
             return None;
         }
         Some(if chars.len() < self.per_char() { Tier::Short } else { Tier::Whole })

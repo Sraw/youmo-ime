@@ -9,7 +9,7 @@ use jni_sys::{
 };
 use std::ffi::c_void;
 use std::sync::OnceLock;
-use youmo_board::board_touch::{Action, BoardTouch, Cell, Event, Ink, Out, Pointer, Port, Trace};
+use youmo_board::board_touch::{Action, BoardTouch, Cell, Event, Ink, Out, Pointer, Port, Trace, letter_at};
 use youmo_board::glide::Ways;
 use youmo_board::posted::NEVER;
 use youmo_board::scroll_column::{ScrollColumnTouch, item_at, rest_item};
@@ -154,6 +154,10 @@ impl Port for Caller<'_> {
 
     fn tap_key(&mut self, x: f32, y: f32) {
         self.acts.extend([TAP_KEY, x, y]);
+    }
+
+    fn key_at(&self, x: f32, y: f32) -> Option<u32> {
+        letter_at(&self.letters(), x, y)
     }
 
     fn stroke_keys(&self) -> Vec<Cell> {

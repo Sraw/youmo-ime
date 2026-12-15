@@ -107,7 +107,7 @@ mod popups_door;
 pub mod replay_doors;
 pub mod scene;
 pub use youmo_kept::{clips, files as kept, phrases};
-#[cfg(target_env = "ohos")]
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod double_space_door;
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod floating_moves;

@@ -214,7 +214,8 @@ mod tests {
                 FilterBar::None
             ]
         );
-        assert_eq!([FilterBar::None, FilterBar::Strokes, FilterBar::Tones].map(FilterBar::code), [0, 1, 2]);
+        let all = [FilterBar::None, FilterBar::Strokes, FilterBar::Tones, FilterBar::Singles];
+        assert_eq!(all.map(FilterBar::code), [0, 1, 2, 3]);
         assert_eq!(filter_bar_height(45), 36);
     }
 }

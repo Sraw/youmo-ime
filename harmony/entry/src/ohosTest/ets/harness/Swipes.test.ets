@@ -3,6 +3,9 @@ import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { swipeGuardHintDue } from '../../../main/ets/ime/SwipeGuardHint';
+import { abilityDelegatorRegistry } from '@kit.TestKit';
+import { preferences } from '@kit.ArkData';
 
 function typed(h: KeyboardHarness, words: string): void {
   for (const w of words.split(' ')) {
@@ -14,6 +17,18 @@ function typed(h: KeyboardHarness, words: string): void {
 
 export default function swipesHarnessTest() {
   describe('SwipesHarness', () => {
+    // the guard's notice the first three times on this device, then no more (KB-350's count)
+    it('theGuardsNoticeIsSaidThreeTimes', 0, async () => harnessCase('SwipesHarness/theGuardsNoticeIsSaidThreeTimes',
+      async () => {
+        // the application's context: preferences take the test HAP's own as invalid
+        const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().getApplicationContext();
+        const kept = preferences.getPreferencesSync(context, { name: 'swipe_guard' });
+        kept.clearSync();
+        const due = [1, 2, 3, 4].map(() => swipeGuardHintDue(context));
+        kept.clearSync();
+        await kept.flush();
+        expect(due.join(',')).assertEqual('true,true,true,false');
+      }));
     // @Uat("KB-146")
     // @From 31d8e44ac:uat/scripts/02-keyboard.py kb146
     it('spaceSlideMovesTheCursorAndSelects', 0, async () => harnessCase('SwipesHarness/spaceSlideMovesTheCursorAndSelects',

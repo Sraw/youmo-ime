@@ -343,7 +343,7 @@ export struct CandidateBar {
           .position({ x: `${this.s.row.words}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText(this.shown.auxCodeOn ? '辅助码，已开' : '辅助码')
-          .onClick(() => Typing.key('filter:aux', ''))
+          .onClick(() => Typing.inTurn('engine', () => Typing.key('filter:aux', '')))
           .id('aux-code')
         }
         if (writes(this.shown)) {

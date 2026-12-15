@@ -76,9 +76,10 @@ impl Kept {
     }
 
     /// The window resized in [field] (`memory::ContextMemory::field`'s key); [composing]: the engine holds code for it.
-    /// Another while a finish holds the code (a fold told twice, the field gone meanwhile) waits on for the same field.
+    /// Another while a finish holds the code (a fold told twice, the field gone meanwhile, another field's told first)
+    /// waits on for the same field.
     pub fn resized(&mut self, field: Option<String>, composing: bool, now: i64) {
-        if !self.held || field.is_some() {
+        if !self.held || (field.is_some() && field == self.field) {
             self.field = field.filter(|_| composing);
         }
         self.until = now + self.within_ms;
@@ -174,6 +175,11 @@ mod tests {
         assert_eq!(Start::Drop, kept.started(Some("b"), 5500), "another field: still dropped");
         kept.resized(None, true, 9000);
         assert!(!kept.finishing(9100), "no field, nothing held: nothing kept");
+        // the next field's told before it starts: the code is still the first one's
+        kept.resized(Some("a".into()), true, 10000);
+        assert!(kept.finishing(10300));
+        kept.resized(Some("b".into()), true, 10400);
+        assert_eq!(Start::Drop, kept.started(Some("b"), 10500), "not carried over to b");
     }
 
     // RustResizedTest's aFieldOfTheSamePageIsAnotherField: a page's fields told apart by name and hint

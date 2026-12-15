@@ -8,6 +8,8 @@
 # uat.py harmony-unit records against the cases' // @Uat.
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
+# the test HAP is signed by the default profile: an app HAP signed by another would not install beside it
+[ -z "${YOUMO_OHOS_PROFILE:-}" ] || { echo "YOUMO_OHOS_PROFILE is build-hap.sh's alone, not harness.sh's (unset it)" >&2; exit 1; }
 deveco="${DEVECO:-/Applications/DevEco-Studio.app/Contents}"
 hdc="$deveco/sdk/default/openharmony/toolchains/hdc${HDC_SERIAL:+ -t $HDC_SERIAL}"
 bundle=io.github.sraw.youmo
@@ -57,8 +59,12 @@ count="$(echo "$expected" | wc -l | tr -d ' ')"
 fail=0
 # each case's outcome for uat.py harmony-unit: <Class>/<case>, 通过/失败/阻塞, why
 results="$here/../entry/build/harness-results.tsv"
-# the commit the outcomes are of, which uat.py harmony-unit holds to the one it records
-echo "# $(git -C "$here" rev-parse HEAD)" > "$results"
+# the commit the outcomes are of, which uat.py harmony-unit holds to the one it records: built from uncommitted
+# changes, new files among them, they are no commit's, and -dirty makes it refuse them
+dirty=""
+{ git -C "$here" diff --quiet HEAD && [ -z "$(git -C "$here" ls-files --others --exclude-standard -- :/harmony :/lib)" ]; } ||
+  dirty="-dirty"
+echo "# $(git -C "$here" rev-parse HEAD)$dirty" > "$results"
 for c in $expected; do
   echo "$ran" | grep -qx "$c" || { echo "harness: $c did not run" >&2; fail=1; printf '%s\t阻塞\t没有跑\n' "$c" >> "$results"; continue; }
   why="$(echo "$report" | grep -o "stream=[A-Za-z]* in ${c#*/},.*" | head -1 | sed 's/^stream=//' | tr '\t' ' ' || true)"

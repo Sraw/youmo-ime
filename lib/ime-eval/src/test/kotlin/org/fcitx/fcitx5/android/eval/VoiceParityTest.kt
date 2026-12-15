@@ -317,8 +317,8 @@ class VoiceParityTest : KeyParity(73, "voice") {
     }, cases = 400)
 
     /**
-     * VoiceEngine.recognizerChars is the app's and private: its filter copied here, line for line. The second column is
-     * youmo-voice's on purpose: a token after the word-start mark ▁ is the same character, so it is held back too.
+     * The streaming voice's filter, the oracle the app's call into Rust (RustVoiceRun.recognizerChars) is held to. The
+     * second column is youmo-voice's on purpose: a token after the word-start mark ▁ is the same character, so it is held back too.
      */
     @Test
     fun theCharactersTheStreamingVoiceWrites() = check("chars", {
@@ -436,7 +436,7 @@ class VoiceParityTest : KeyParity(73, "voice") {
         const val RATE = 16_000
 
         val tags: VoicePolishTags by lazy {
-            val rows = File("../ime-core/src/test/resources/voice/polish-golden.tsv").readLines().map { it.split('\t') }
+            val rows = File(System.getProperty("voice.polishGolden") ?: "../ime-core/src/test/resources/voice/polish-golden.tsv").readLines().map { it.split('\t') }
             fun row(k: String) = rows.first { it[0] == k }.drop(1)
             VoicePolishTags(row("ops"), row("afters"), listOf("none"))
         }

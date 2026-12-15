@@ -152,6 +152,8 @@ names this machine's key files and holds their passwords, so it never goes into 
    `YOUMO_OHOS_PROFILE=agc-debug UAT=1 tools/build-hap.sh` signs with that file but the AGC debug profile
    `~/.ohos/config/youmo-agc-debug.p7b`, which carries the group; the script writes the combination to a mode-600 temporary
    file in `~/.ohos/config` it deletes on exit. Such a HAP imports only release-signed text packs (`HARMONY_TEXT_PACK` = a release's).
+   `tools/harness.sh` and `tools/replay.sh` refuse it (their test HAP is signed with the default profile). harness.sh run on a
+   worktree with uncommitted changes records its results as `<HEAD>-dirty`, which `uat.py harmony-unit` refuses.
 3. In case DevEco writes the entry again: `git update-index --skip-worktree harmony/build-profile.json5` in each
    worktree keeps `git add -A`/`commit -a` from taking it.
 

@@ -63,9 +63,11 @@ class RustBoardTouchTest {
         override val strokeLift = 60f
         // the crate's medium, a key's height (175) held to 64dp: the oracle's 60 px
         override val density = 60f / 64f
-        private val ways = KeySwipe.Ways(random.nextBoolean(), random.nextBoolean(), random.nextBoolean(), random.nextBoolean())
+        val ways = KeySwipe.Ways(random.nextBoolean(), random.nextBoolean(), random.nextBoolean(), random.nextBoolean())
         override val keyHolds = random.nextInt(4) == 0
-        override fun letters() = List(20) { 'a' + it to it }
+        // another keyboard's letters on the same keys
+        var shift = 0
+        override fun letters() = List(20) { 'a' + (it + shift) % 20 to it }
         override fun strokeKeys() = listOf(20)
         override fun place(key: Int, out: GlideInputTouch.Box) =
             out.set(key % 10 * 108 + if (key % 10 > 4) 200 else 0, key / 10 * 175, (key % 10 + 1) * 108 + if (key % 10 > 4) 200 else 0, (key / 10 + 1) * 175)
@@ -154,6 +156,26 @@ class RustBoardTouchTest {
             board.told += "${event.action} ${touch.dispatch(event)} ${touch.state()} ${touch.inGap(event.x(0), event.y(0))}"
         }
         return board.told
+    }
+
+    // a quick short stroke on a held for the next touch, the keys changed meanwhile: the door tells another letter there,
+    // so it goes as drawn, not as a tap of what is there now
+    @Test
+    fun `a held stroke whose key changed under it goes as drawn`() {
+        for (changed in listOf(false, true)) {
+            val board = generateSequence(0) { it + 1 }.map { Board(Random(it)) }
+                .first { it.enabled && it.strokes && !it.writes && !it.keyHolds && it.ways == KeySwipe.Ways.None }
+            val touch = rusts(board, null)
+            fun at(action: Action, time: Long, id: Int, x: Float, y: Float) = touch.dispatch(Event(action, 0, time, listOf(floatArrayOf(id.toFloat(), x, y))))
+            at(Action.DOWN, 1000, 0, 54f, 40f)
+            at(Action.MOVE, 1040, 0, 54f, 130f)
+            at(Action.UP, 1080, 0, 54f, 130f)
+            at(Action.DOWN, 1100, 1, 270f, 87f)
+            if (changed) board.shift = 1
+            at(Action.UP, 1150, 1, 270f, 87f)
+            assertEquals(board.told.toString(), changed, board.told.any { it.startsWith("stroked") })
+            assertEquals(board.told.toString(), !changed, "tap 54.0 40.0" in board.told)
+        }
     }
 
     @Test

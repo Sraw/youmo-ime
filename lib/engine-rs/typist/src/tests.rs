@@ -1824,7 +1824,11 @@ fn the_bar_lists_lone_characters_and_tones_till_the_input_ends() {
     t.key(Key::Filter(FilterAct::Singles(true)), true).unwrap();
     // picks till the input ends (unlearned, so the order stays): the next starts with every candidate
     let mut picked = t.pick_nth(0, false).unwrap();
-    while !picked.preedit.is_empty() {
+    for n in 0.. {
+        if picked.preedit.is_empty() {
+            break;
+        }
+        assert!(n < 32, "a pick that leaves the input as it was: {picked:?}");
         // the fixture's lone characters may read less than a syllable, leaving none for the rest
         if picked.candidates.is_empty() {
             t.key(Key::Filter(FilterAct::Singles(false)), true).unwrap();
@@ -1920,6 +1924,34 @@ fn a_tables_top_commits_the_first_lone_character_and_the_next_code_lists_all() {
         (topped.commit, topped.preedit, topped.candidates, topped.singles_only),
         (first, alone.preedit, alone.candidates, false)
     );
+}
+
+// the bar's top follows 顶字, not 直接上屏: 五码顶字 tops the lone character shown, 顶字 off takes the key into the code
+#[test]
+fn a_tables_filtered_top_is_top_on_nexts_alone() {
+    let rows = [
+        // 顶字 on, 直接上屏 off: the filtered lone character goes up, k starts anew
+        ("False", "True", "topped"),
+        // 直接上屏 on, 顶字 off: nothing goes up, k is the code's third key
+        ("True", "False", "into the code"),
+    ];
+    for (auto, top, why) in rows {
+        let mut t = Typist::open(&full_pack(&format!("filter-top-{auto}"), false), None, ZONE, NOW).unwrap();
+        t.set_method(im::WUBI, true).unwrap();
+        t.set_options("HIGH", &options(&[("Wubi/AutoSelect", auto), ("Wubi/TopOnNext", top)])).unwrap();
+        let alone = typed(&mut t, "k");
+        t.reset().unwrap();
+        let longer = typed(&mut t, "jkk");
+        t.reset().unwrap();
+        typed(&mut t, "jk");
+        let first = filter(&mut t, FilterAct::Singles(true)).candidates[0].clone();
+        let next = t.key(Key::Char('k'), true).unwrap();
+        if top == "True" {
+            assert_eq!((&next.commit, &next.preedit), (&first, &alone.preedit), "{why}: {next:?}");
+        } else {
+            assert_eq!((next.commit.as_str(), &next.preedit), ("", &longer.preedit), "{why}: {next:?}");
+        }
+    }
 }
 
 // a pack with an aux code table giving `hao`'s second, third and fourth lone characters codes the first has not

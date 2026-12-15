@@ -559,7 +559,7 @@ class InputView(
         bottomPaddingSpace.updateLayoutParams { height = bottomPadding }
         val (cutLeft, cutRight) = if (floating) 0 to 0 else cutouts
         placeBoard(placement, sidePadding + cutLeft, sidePadding + cutRight)
-        widePlacing.place(placement, TextKeyboard.widthDp(context), boardHeight, theme) { showSideButtons(null) }
+        widePlacing.place(placement, TextKeyboard.widthDp(context), sidePadding + cutLeft to sidePadding + cutRight, boardHeight, theme) { showSideButtons(null) }
         BoardFollowers.place(boardFollowers, windowManager.view, placement?.side, sidePadding, cutLeft, cutRight)
     }
 

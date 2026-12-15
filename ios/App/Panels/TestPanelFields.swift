@@ -53,7 +53,7 @@ struct TestPanelFields: View {
             UIPasteboard.general.items = [["public.file-url": URL(fileURLWithPath: "/tmp/a.png")]]
         }
         .accessibilityIdentifier("copyFile")
-        // Return is 搜索 here: a "\n" would search, the clipboard's ⏎ stays out. Only when asked (`-searchField YES`):
+        // Return is 搜索 here: a "\n" searches, the clipboard's ⏎'s too. Only when asked (`-searchField YES`):
         // a row more moves where the other tests scroll the page to
         if UserDefaults.standard.bool(forKey: "searchField") {
             TextField("搜索框", text: $search)

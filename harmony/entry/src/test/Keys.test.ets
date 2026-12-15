@@ -174,7 +174,8 @@ export default function keysTest() {
       expect(menu.items.join(',')).assertEqual('换行,表情');
       expect(menu.commits.join(',')).assertEqual('command:newline,command:emoji');
     });
-
+  });
+  describe('cellSaid', () => {
     it('a_keys_letter_on_the_column_is_said_apart_from_the_syllable', 0, () => {
       const said = ['a', '字母 A'];
       expect(cellSaid('syllable', 'A', said, 1)).assertEqual('字母 A');

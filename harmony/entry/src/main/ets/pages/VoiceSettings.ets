@@ -112,8 +112,21 @@ struct VoiceSettingsPage {
           return;
         }
         const state = live.pcm(buffer);
-        this.probeLevel = state.level;
-        this.probeHeard = state.heard;
+        // assigned only when changed: each assignment renders the rows again, ten times a second
+        if (state.level !== this.probeLevel) {
+          this.probeLevel = state.level;
+        }
+        if (state.heard.some((h: boolean, i: number) => h !== this.probeHeard[i])) {
+          this.probeHeard = state.heard;
+        }
+      });
+      // a call taking the microphone: stopped and said, not left showing 停止 with the level frozen (Android's too)
+      capturer.on('audioInterrupt', (e: audio.InterruptEvent) => {
+        if (run === this.probeRun &&
+          (e.hintType === audio.InterruptHint.INTERRUPT_HINT_PAUSE || e.hintType === audio.InterruptHint.INTERRUPT_HINT_STOP)) {
+          this.stopProbe();
+          this.getUIContext().getPromptAction().showToast({ message: '麦克风停了：点开始再试一次' });
+        }
       });
       await capturer.start();
     } catch (e) {
@@ -130,6 +143,7 @@ struct VoiceSettingsPage {
     this.capturer = undefined;
     if (capturer !== undefined) {
       capturer.off('readData');
+      capturer.off('audioInterrupt');
       capturer.stop().catch(() => {}).finally(() => capturer.release().catch(() => {}));
     }
   }

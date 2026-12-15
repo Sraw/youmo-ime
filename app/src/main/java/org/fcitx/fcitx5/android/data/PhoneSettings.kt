@@ -5,6 +5,7 @@ package org.fcitx.fcitx5.android.data
 
 import android.content.SharedPreferences
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
@@ -23,6 +24,7 @@ import kotlinx.serialization.json.putJsonObject
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLocal
+import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.Profile
 import org.fcitx.fcitx5.android.utils.appContext
@@ -101,7 +103,7 @@ internal class PhoneSettings(private val prefs: SharedPreferences, private val c
         root[UNSET]?.jsonArray?.forEach { editor.remove(it.jsonPrimitive.content) }
         if (!editor.commit()) throw IOException("settings not written")
         if (FILE in root) return putBack(engineConf, root)
-        val engine = values.filterKeys { it in SCHEMA.engine }
+        val engine = toppedAsBefore(values.filterKeys { it in SCHEMA.engine })
         if (engine.isEmpty()) return
         val options = EngineOptions().apply { load(textOf(engineConf).orEmpty()) }
         for ((key, value) in engine) {
@@ -109,6 +111,14 @@ internal class PhoneSettings(private val prefs: SharedPreferences, private val c
             options.set(key, if (SCHEMA.engine[key] == "bool") (if (text == "true") EngineOptions.TRUE else EngineOptions.FALSE) else text)
         }
         write(engineConf, options.text())
+    }
+
+    // a table's AutoSelect without its TopOnNext is from before there was one (an older backup): 顶字 as AutoSelect had it, as
+    // typist's topped_as_before and EngineOptions.load
+    private fun toppedAsBefore(engine: Map<String, JsonElement>): Map<String, JsonElement> = engine + engine.mapNotNull { (key, value) ->
+        val group = key.removeSuffix("/${TableSettings.AUTO_SELECT}").takeIf { it != key } ?: return@mapNotNull null
+        val top = "$group/${TableSettings.TOP_ON_NEXT}"
+        (top to value).takeIf { top in SCHEMA.engine && top !in engine }
     }
 
     private fun put(editor: SharedPreferences.Editor, key: String, type: String, value: JsonPrimitive) {

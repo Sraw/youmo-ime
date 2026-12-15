@@ -79,6 +79,7 @@ object BarIcons {
     val CURSOR_LEFT = Icon("cursor-left", Fallback.CursorLeft)
 
     val CURSOR_RIGHT = Icon("cursor-right", Fallback.CursorRight)
+
     /** 按键音, on (跟随系统 or 启用). */
     val KEY_SOUND = Icon("key-sound", Fallback.VolumeUp)
     val KEY_SOUND_OFF = Icon("key-sound-off", Fallback.VolumeOff)

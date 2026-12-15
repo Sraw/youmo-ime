@@ -83,6 +83,18 @@ class FunTalkTest {
         assertTrue(sim.closed.drop(1).all { it.startsWith("片") })
     }
 
+    // as a_whole_block_failing_is_not_asked_again_and_again: an uncut failure counts as an abort, else it is asked again
+    // every step of the pause
+    @Test
+    fun `a whole block failing is not asked again and again`() {
+        val sim = FunSim(FunConfig(seamPauseMs = 0, wholeAtPartEnd = false), wholeCost = { 10 }).apply { wholeFails = true }
+        sim.talk.heat(Tier.PART_BY_PART)
+        sim.speech(3.0).silence(5.0).run()
+        // before the release, which has the block's last try
+        val wholes = sim.kinds('W').count { it.at < sim.releaseAt }
+        assertTrue("$wholes whole calls", wholes in 1..2)
+    }
+
     @Test
     fun `a tick is aborted when its part ends, and the release aborts the one under way`() {
         val ended = FunSim(tickCost = { _, final -> if (final) 100 else 1500 }, wholeCost = { 50 }).speech(2.5).silence(2.0).run()

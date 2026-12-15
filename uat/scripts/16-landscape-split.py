@@ -56,13 +56,13 @@ def size(box):
 case("LS-33", needs="jvm:WideScreenUatTest.anUnfoldedFoldableUprightIsLaidOutTurned、WideScreenUatTest.theUnfoldedFoldableTurnedIsAsHigh、"
      "WideScreenUatTest.theExpandedCandidatesTakeTheTurnedColumnsUpright")(lambda d: None)
 case("LS-35", needs="manual:wm size 在外屏和内屏尺寸之间换（无窗口模拟器上 adb emu fold 不换尺寸）时键盘马上重排、编码还在；没写成脚本")(lambda d: None)
-case("LS-60", needs="jvm:FoldableUatTest.aPadBesideTheNineKeysTypesAsTheNumberPad、FoldableUatTest.panelsStayDockedWithoutAPad")(lambda d: None)
+case("LS-60", needs="jvm:FoldableUatTest.aPadBesideTheNineKeysTypesAsTheNumberPad、FoldableUatTest.panelsStayDockedWithoutAPad、FoldableUatTest.theSideAreaStartsAfterTheSideMargin")(lambda d: None)
 case("LS-61", needs="jvm:FoldableUatTest.halfTypedPinyinStaysThroughAFoldAndAnUnfold、FoldableUatTest.anAppRemadeForTheFoldKeepsTheCodeForItsSameField、FoldableUatTest.aFoldToAScreenOfAnotherDensityKeepsTheCode")(lambda d: None)
 case("LS-62", needs="jvm:FoldableUatTest.aKeyHeldThroughAFoldTypesNothing、FoldableUatTest.aLongPressPopupUpThroughAFoldIsCancelled、"
      "FoldableUatTest.anEmojiTonePickerUpThroughAFoldIsCancelled、FoldableUatTest.theCandidateMenuUpThroughAFoldCloses、"
      "FoldableUatTest.expandedCandidatesThroughAFoldClose")(lambda d: None)
 case("LS-63", needs="jvm:FoldableUatTest.theSwapButtonMovesTheKeysAndThePadTogether")(lambda d: None)
-case("LS-64", needs="jvm:FoldableUatTest.columnsCentreTheNineKeys")(lambda d: None)
+case("LS-64", needs="jvm:FoldableUatTest.columnsCentreTheNineKeys、FoldableUatTest.theSideAreaStartsAfterTheSideMargin")(lambda d: None)
 case("LS-65", needs="jvm:FoldableUatTest.noneAndFullLeaveNoSideArea")(lambda d: None)
 case("LS-66", needs="jvm:FoldableUatTest.noneAndFullLeaveNoSideArea")(lambda d: None)
 case("LS-67", needs="jvm:FoldableUatTest.oneHandedOrFloatingHasNoSideArea")(lambda d: None)
@@ -167,3 +167,4 @@ case("LS-74", platforms="harmony", needs="harmonyunit:KeyboardActs 的 foldLetsG
 case("LS-75", platforms="harmony", needs="harmonyunit:KeyboardActs 的 densityChangeMakesTheTouchesAnew、densityChangeBuildsAnew")(lambda d: None)
 case("LS-76", platforms="harmony", needs="manual:鸿蒙 Mate X7 模拟器展开后的数字侧区、两侧符号栏、换边箭头")(lambda d: None)
 case("LS-77", platforms="harmony", needs="harmonyunit:KeyboardActs 的 floatingKeysAreTheStylesShape")(lambda d: None)
+case("LS-79", platforms="harmony", needs="manual:鸿蒙 Mate X7 模拟器展开后宽屏侧区滑动列的长按菜单、停在整项、换边关菜单、点列边缘的缝；页面不在 harness 里")(lambda d: None)

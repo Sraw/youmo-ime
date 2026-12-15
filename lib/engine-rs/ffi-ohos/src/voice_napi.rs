@@ -681,7 +681,8 @@ impl Voice {
         let t = match how.as_str() {
             "away" => Taken::Away,
             "left" => Taken::Left,
-            _ => Taken::Gone,
+            "gone" => Taken::Gone,
+            _ => return hilog(Level::Warn, "voice", &format!("no such taken: {how}")),
         };
         self.inner.taken(t);
     }

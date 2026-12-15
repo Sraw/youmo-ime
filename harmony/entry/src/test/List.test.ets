@@ -25,6 +25,7 @@ import settingsTest from './Settings.test';
 import settleTest from './Settle.test';
 import fxSettingsTest from './FxSettings.test';
 import keyPressMotionTest from './KeyPressMotion.test';
+import columnGapTest from './ColumnGap.test';
 import sizeStyleTest from './SizeStyle.test';
 import symbolsTest from './Symbols.test';
 import textWidthsTest from './TextWidths.test';
@@ -45,6 +46,7 @@ export default function testsuite() {
   baseDictionariesTest();
   fxSettingsTest();
   keyPressMotionTest();
+  columnGapTest();
   sizeStyleTest();
   keySwipesTest();
   keysTest();

@@ -172,8 +172,9 @@ export class KeyboardStyle {
    * candidates, [narrow] a narrow keyboard of keys), as Android's InputView.placement and WideSidePlacing; none else.
    */
   placeSplit(window: string, lettersLast: boolean, narrow: boolean): void {
-    const vp = this.screenVp();
-    const p = !this.splits || this.floating || this.wide <= 0 ? undefined :
+    // the display read only where the keys split: most never do, and this runs at every scene's build
+    const vp = !this.splits || this.floating || this.wide <= 0 ? undefined : this.screenVp();
+    const p = vp === undefined ? undefined :
       splitPlace(Typing.styleSettings().dock(), Typing.styleSettings().wideSide, window, lettersLast, narrow,
         Math.floor(this.wide + 1e-6), vp[0], vp[1]) ?? undefined;
     const was = this.split;

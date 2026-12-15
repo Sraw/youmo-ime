@@ -729,7 +729,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             is HostEvent.InputMethodChanged -> {
                 val im = event.im
                 hardwareKeyboard.inputMethodChanged(im)
-                quickSwitch.changed(im)
+                // a password field's English is the host's, not a choice: 🌐's way back stays the user's own
+                if (capabilityFlags.has(CapabilityFlag.Password)) quickSwitch.fieldPut(im) else quickSwitch.changed(im)
                 // the new session knows nothing of the field: told after fcitx's reset of it (Policy.inputMethodChanged). Not when
                 // the same one is refocused (screen turn)
                 if (fieldPolicy.inputMethodChanged(im)) {
@@ -1183,10 +1184,15 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         val diff = lastKnownConfig.diff(newConfig)
+        // turned by 180°: nothing laid out anew, so the code and a held voice stay
+        if (diff == CONFIG_WINDOW_CONFIGURATION) {
+            lastKnownConfig = newConfig
+            return
+        }
         // folded, unfolded or turned: the views made anew for the new size and nothing restarted, so the code stays.
         // super's resetStateForNewConfiguration would restart input, and the restart drops it. Not what the field itself
         // holds as composing text: an app's remade screen keeps that as plain text, so it is ended as before
-        if (inputView != null && !editingSession.hasComposingText && Resized.only(diff, RESIZE_CHANGES, IGNORED_CHANGES)) {
+        if (inputView != null && !editingSession.hasComposingText && Resized.only(diff, RESIZE_CHANGES, IGNORED_CHANGES or CONFIG_WINDOW_CONFIGURATION)) {
             val composing = fcitx.runImmediately { composingCached }
             Timber.d("onConfigurationChanged diff=$diff: resized, composing=$composing")
             resizeKept.resized(startedWith?.let(::resizedField), composing, SystemClock.uptimeMillis())
@@ -1863,12 +1869,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
         private const val IGNORED_CHANGES = ActivityInfo.CONFIG_KEYBOARD or ActivityInfo.CONFIG_KEYBOARD_HIDDEN or ActivityInfo.CONFIG_UI_MODE
 
-        // ActivityInfo.CONFIG_WINDOW_CONFIGURATION, hidden: every resize of the window carries it
+        // ActivityInfo.CONFIG_WINDOW_CONFIGURATION, hidden: every resize of the window carries it, and alone (a turn by
+        // 180°) it resizes nothing, as super's diffPublicOnly has it
         private const val CONFIG_WINDOW_CONFIGURATION = 0x20000000
         // the density too: a foldable's two screens may differ in dpi, and the views made anew read the new one
         private const val RESIZE_CHANGES = ActivityInfo.CONFIG_SCREEN_SIZE or ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE or
-            ActivityInfo.CONFIG_SCREEN_LAYOUT or ActivityInfo.CONFIG_ORIENTATION or CONFIG_WINDOW_CONFIGURATION or
-            ActivityInfo.CONFIG_DENSITY
+            ActivityInfo.CONFIG_SCREEN_LAYOUT or ActivityInfo.CONFIG_ORIENTATION or ActivityInfo.CONFIG_DENSITY
 
         const val DefaultHighlightColor = 0x008577  // material_deep_teal_500
         const val ContextChars = Action.Context.HOST_CHARS

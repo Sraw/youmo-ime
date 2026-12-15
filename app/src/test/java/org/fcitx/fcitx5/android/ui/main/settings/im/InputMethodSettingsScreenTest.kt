@@ -251,8 +251,8 @@ class InputMethodSettingsScreenTest {
         }
     }
 
-    // 笔画筛选灵敏度 shows while 笔画筛选 is chosen, 首页单字 then or while a swipe is a stroke, toggled as 在键上划 changes;
-    // 笔画筛选方式 always, for 展开候选's bar
+    // 笔画筛选灵敏度 shows while 笔画筛选 is chosen, toggled as 在键上划 changes; 首页单字 and 笔画筛选方式 always, for
+    // 展开候选's bar
     @Test
     @Uat("ST-135", "ST-352")
     fun theStrokeRowsAreThereWhileStrokesAreDrawn() {
@@ -266,8 +266,7 @@ class InputMethodSettingsScreenTest {
             val singles = page.findPreference<ListPreference>(EngineSettings.STROKE_SINGLES)!!
             val mode = page.findPreference<ListPreference>(EngineSettings.STROKE_MODE)!!
             assertFalse(lift.isVisible)
-            assertFalse(singles.isVisible)
-            assertTrue(mode.isVisible)
+            assertTrue(singles.isVisible && mode.isVisible)
             assertTrue(drawing.callChangeListener(KeyDrawing.StrokeFilter.name))
             assertTrue(lift.isVisible)
             assertTrue(singles.isVisible && mode.isVisible)
@@ -278,9 +277,8 @@ class InputMethodSettingsScreenTest {
             assertEquals("2", singles.value)
             assertTrue(drawing.callChangeListener(KeyDrawing.Off.name))
             assertFalse(lift.isVisible)
-            assertFalse(singles.isVisible)
-            assertTrue(mode.isVisible)
-            // a key's swipe set to a stroke: 首页单字 reorders what it filters too
+            assertTrue(singles.isVisible && mode.isVisible)
+            // a key's swipe set to a stroke
             swipes.setValue(SwipeSlots.Default.with("full/a", up = false, SwipeSlot.Command(KeyCommand.StrokeShu)).serialize())
             val again = create(InputMethodSettings.SHARED, mutableMapOf(EngineSettings.STROKE_SINGLES to "2"))
             assertFalse(again.findPreference<ListPreference>(AppPrefs.STROKE_LIFT)!!.isVisible)
@@ -293,13 +291,14 @@ class InputMethodSettingsScreenTest {
     }
 
     @Test
-    fun theAuxCodeImportShowsForAnImportedTableAndItsLoneCharactersRowWhileOneIsUsed() {
+    fun theAuxCodeImportShowsForAnImportedTable() {
         val page = create(InputMethodSettings.SHARED, mutableMapOf(EngineSettings.AUX_CODE to EngineSettings.AUX_OFF, EngineSettings.STROKE_SINGLES to "2"))
         val aux = page.findPreference<ListPreference>(EngineSettings.AUX_CODE)!!
         val import = page.findPreference<Preference>(AUX_CODE_IMPORT)!!
         val singles = page.findPreference<ListPreference>(EngineSettings.STROKE_SINGLES)!!
         assertEquals(listOf(EngineSettings.AUX_OFF, EngineSettings.AUX_ZIRANMA, EngineSettings.AUX_IMPORTED), aux.entryValues.map { it.toString() })
-        assertFalse(import.isVisible || singles.isVisible)
+        assertFalse(import.isVisible)
+        assertTrue(singles.isVisible)
         assertTrue(aux.callChangeListener(EngineSettings.AUX_ZIRANMA))
         assertFalse(import.isVisible)
         assertTrue(singles.isVisible)

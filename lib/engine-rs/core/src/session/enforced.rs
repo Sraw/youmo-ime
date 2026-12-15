@@ -59,10 +59,18 @@ pub fn holding(s: &Cand, items: &[Item], prev: &[u16], text: TextOf, start: usiz
     for item in &applying {
         c = put(&c, item, text, start);
     }
-    applying
-        .iter()
-        .any(|it| span(&c, it, text, start).is_some_and(|(i, j)| c.words[i..=j] == it.words[..]))
-        .then_some(c)
+    applying.iter().any(|it| in_place(&c, it, text, start)).then_some(c)
+}
+
+/// `inPlace`: whether [c] has [item]'s words over its stretch.
+pub fn in_place(c: &Cand, item: &Item, text: TextOf, start: usize) -> bool {
+    span(c, item, text, start).is_some_and(|(i, j)| c.words[i..=j] == item.words[..])
+}
+
+/// `othersGoIn`: whether of [more] one takes in an item not in place in the decoder's [first]: one there already
+/// leaves the list as read only if none would go in elsewhere.
+pub fn others_go_in(first: &Cand, more: &[Cand], items: &[Item], prev: &[u16], text: TextOf, start: usize) -> bool {
+    more.iter().any(|m| applying(m, items, prev, text, start).iter().any(|it| !in_place(first, it, text, start)))
 }
 
 /// `inBlocks`: [list] with those of [with] texts ahead of those of [without] texts, each in its own order, in the
@@ -190,4 +198,59 @@ fn from_end(c: &Cand, ctext: &[u16], k: usize, text: TextOf) -> Option<usize> {
         after += word_text(c.words[w], text)?.len();
     }
     Some(ctext.len() - after)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // word ids by text, as EnforcedTest's; wozhidaole is wo(0..2) zhi dao(2..8) le(8..10)
+    const WORDS: [&str; 7] = ["我", "知道", "指导", "了", "知道了", "老师", "喔"];
+
+    fn id(t: &str) -> i32 {
+        WORDS.iter().position(|w| *w == t).map_or(NO_WORD, |i| i as i32)
+    }
+
+    fn text(w: i32) -> Text {
+        u16s(WORDS[w as usize])
+    }
+
+    fn sentence(parts: &[(&str, usize)]) -> Cand {
+        let t: String = parts.iter().map(|p| p.0).collect();
+        cand(
+            t,
+            parts.last().expect("a part").1,
+            -1.0,
+            parts.iter().map(|p| id(p.0)).collect(),
+            parts.iter().map(|p| p.1).collect(),
+        )
+    }
+
+    fn pin(t: &str, from: usize, to: usize) -> Item {
+        Item { from, to, words: vec![id(t)], ends: vec![to], text: u16s(t), prev: None, kind: Kind::Pin }
+    }
+
+    // 我 pinned is in the decoder's 我|知道了, 指导 pinned is not: it goes first only where another sentence takes it in
+    #[test]
+    fn an_item_not_in_the_first_goes_in_where_another_sentence_takes_it() {
+        let first = sentence(&[("我", 2), ("知道了", 10)]);
+        let items = [pin("我", 0, 2), pin("指导", 2, 8)];
+        let goes = |more: &[Cand], items: &[Item]| others_go_in(&first, more, items, &[], &text, 0);
+        // 我|知道|了 has a boundary at 8: 指导 goes in there
+        assert!(goes(&[first.clone(), sentence(&[("我", 2), ("知道", 8), ("了", 10)])], &items));
+        // every sentence reads 知道了 whole: 指导 goes nowhere, the list stands
+        assert!(!goes(&[first.clone(), sentence(&[("喔", 2), ("知道了", 10)])], &items));
+        // 我 in place in the first is no reason to change it, wherever else it goes
+        assert!(!goes(&[first.clone(), sentence(&[("我", 2), ("知道了", 10)])], &items[..1]));
+    }
+
+    // with the user's words ahead of without, each in its own order, in the places the two held: what is neither (a
+    // word or emoji between) stays put
+    #[test]
+    fn in_blocks_puts_those_with_ahead_in_their_places() {
+        let mut list: Vec<Cand> = ["a", "x", "b", "c", "y", "d"].iter().map(|t| sentence(&[(t, 1)])).collect();
+        let set = |ts: &[&str]| ts.iter().map(|t| t.to_string()).collect::<HashSet<String>>();
+        in_blocks(&mut list, &set(&["c", "d"]), &set(&["a", "b"]));
+        assert_eq!(["c", "x", "d", "a", "y", "b"], list.iter().map(|c| c.text.as_str()).collect::<Vec<_>>()[..]);
+    }
 }

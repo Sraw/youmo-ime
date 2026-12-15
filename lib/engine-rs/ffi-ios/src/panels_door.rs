@@ -270,7 +270,8 @@ fn bar_row(bar: &str) -> Option<String> {
     let defaults = bar.find("<defaults").map(|i| &bar[i..i + bar[i..].find('>').unwrap_or(0)]);
     let width = defaults.and_then(|d| attr(d, "width")).unwrap_or_else(|| "1".into());
     let from = bar.find("<row")?;
-    let inner = &bar[from + bar[from..].find('>')? + 1..from + bar[from..].find("</row>")?];
+    // a malformed tag's '>' past "</row>" gives none, not a slice's panic
+    let inner = bar.get(from + bar[from..].find('>')? + 1..from + bar[from..].find("</row>")?)?;
     let scale = |w: &str| match w.parse::<f64>() {
         Ok(n) => format!("{}", n * 20.0 / columns),
         Err(_) => w.to_string(),

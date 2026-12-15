@@ -115,6 +115,17 @@ class CharInfoCommandTest {
     }
 
     @Test
+    fun aCoverFailsBelowItsShareOrOverItsMostMissing() {
+        assertEquals("within both", false, coverFails(400, 8397, 0.94, 470))
+        // a share of 8,397 passes 500 missing: the count catches the older characters' few points
+        assertEquals("the share kept, too many missing", true, coverFails(500, 8397, 0.94, 470))
+        assertEquals("below the share", true, coverFails(6, 100, 0.95, 470))
+        assertEquals("no most: the share alone", false, coverFails(500, 8397, 0.94, Int.MAX_VALUE))
+        assertEquals("exactly the most missing passes", false, coverFails(470, 8397, 0.94, 470))
+        assertEquals("exactly the share passes", false, coverFails(25, 100, 0.75, 470))
+    }
+
+    @Test
     fun aCoverWithNoCharactersFailsTheBuild() {
         // every share 0/0, NaN, passed every floor
         val output = tmp.root.resolve("charinfo.data")

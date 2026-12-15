@@ -7,14 +7,14 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use youmo_engine::phrase::Now;
+use youmo_engine::phrase::{Now, TextVariables};
 use youmo_scene::keys::KeyId;
 
 use crate::glide::Ways;
 use crate::key_gesture::{Event, GestureType};
 use crate::key_swipe::{self, Lift, Outcome, Preview, SwipedKey};
 use crate::recognizer::Settings;
-use crate::shortcut::{KeyCommand, KeyShortcut};
+use crate::shortcut::{KeyCommand, KeyShortcut, typed};
 use crate::space_cursor::Line;
 use crate::steps::{CrossSteps, SwipeSteps};
 use crate::swipe_editor;
@@ -203,6 +203,13 @@ impl KeySwipeTouch {
         } else {
             self.reached(port, key, total)
         })
+    }
+
+    /// The way [key_swipe::decide] read `key`'s `lift` by, down where none: the slot a shortcut run or shown is of.
+    pub fn way(&self, key: KeyRef, ways: Ways, lift: Lift) -> Way {
+        self.reaches
+            .get(&key)
+            .map_or_else(|| lift.way(ways.sideways()).0.unwrap_or(Way::Down), |r| lift_way(&r.key, ways, lift))
     }
 
     /// `key`'s swipe `way` as this touch has it; none before anything asked what it reaches.
@@ -397,7 +404,7 @@ impl KeySwipeTouch {
         let reach = self.reach(port, key);
         let ways = port.ways();
         let outcome = key_swipe::decide(&reach.key, ways, lift, port.in_password_field(), &|| port.now());
-        let way = lift.way(reach.key.char && ways.sideways()).0.unwrap_or(Way::Down);
+        let way = lift_way(&reach.key, ways, lift);
         match key_swipe::guard(outcome, guarded) {
             // consumed when it types nothing too, or a swipe that stayed on the key would type it as a tap
             Outcome::Symbol => key.type_first(self),
@@ -424,7 +431,7 @@ pub fn own_ways(port: &dyn Port, def: Option<&SwipeKey>, guarded: bool) -> Ways 
 }
 
 /// What a screen reader offers on `def`'s key besides its tap: each way whose swipe would now run a command or type a
-/// text, in [Way::ALL]'s order, with that way's slot. 长按首选 is the long press's own; [Port::guarded] is not asked:
+/// text, in [Way::ALL]'s order, with that way's slot (its label as the key shows it). 长按首选 is the long press's own; [Port::guarded] is not asked:
 /// an action is picked on purpose, never drawn by a slip.
 pub fn actions(port: &dyn Port, def: &SwipeKey) -> Vec<(Way, SwipeSlot)> {
     let key = swiped_key(&port.slots(), def, FirstKind::None);
@@ -439,7 +446,28 @@ pub fn actions(port: &dyn Port, def: &SwipeKey) -> Vec<(Way, SwipeSlot)> {
         let lift = Lift { total_x, total_y, swiped: total_y != 0, swiped_x: total_x != 0, ..Lift::default() };
         matches!(key_swipe::decide(&key, ways, lift, password, &|| port.now()), Outcome::Shortcut(_))
     };
-    Way::ALL.into_iter().filter(|&way| runs(way)).map(|way| (way, key.slot(way).clone())).collect()
+    // 滑选 is a drag's alone: picked as an action it would do nothing
+    let selects = |way| matches!(key.slot(way), SwipeSlot::Command { command: KeyCommand::SwipeSelect, .. });
+    Way::ALL.into_iter().filter(|&way| runs(way) && !selects(way)).map(|way| (way, said(key.slot(way), port))).collect()
+}
+
+// a text's variables filled in where the key draws them so (slot_marks::of), its shown words the label; what it runs is
+// left as it is, filled when run
+fn said(slot: &SwipeSlot, port: &dyn Port) -> SwipeSlot {
+    match slot {
+        SwipeSlot::Text { text, variables: true, label } => {
+            let shown = label.as_deref().unwrap_or(text);
+            let label =
+                TextVariables::fills_in(shown).then(|| typed(shown, true, &port.now())).or_else(|| label.clone());
+            SwipeSlot::Text { text: text.clone(), variables: true, label }
+        }
+        _ => slot.clone(),
+    }
+}
+
+// as [key_swipe::decide] reads a lift: a key with no left nor right (，。, a function key's) is never swiped across
+fn lift_way(key: &SwipedKey, ways: Ways, lift: Lift) -> Way {
+    lift.way(key.ways(ways).sideways()).0.unwrap_or(Way::Down)
 }
 
 /// A key of no name (注音九键's ˉ): its built-in swipe the way the slots' orientation puts a long press's first.
@@ -461,5 +489,22 @@ fn swiped_key(slots: &SwipeSlots, def: &SwipeKey, first: FirstKind) -> SwipedKey
         left: slots.resolve_way(key, Way::Left),
         right: slots.resolve_way(key, Way::Right),
         has_first,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::swipe_slots::SwipeOrientation;
+
+    // ，。: a character key with no left nor right, read up or down as decide reads it whatever the ways on
+    #[test]
+    fn a_lift_across_a_key_with_no_sides_is_up_or_down() {
+        let comma = SwipedKey { sideways: false, ..SwipedKey::unnamed(SwipeOrientation::FirstUp, true) };
+        let ways = Ways { up: true, down: true, left: true, right: true };
+        let lift = Lift { total_x: 30, total_y: -10, swiped: true, swiped_x: true, ..Lift::default() };
+        assert_eq!(lift_way(&comma, ways, lift), Way::Up);
+        let letter = SwipedKey { sideways: true, ..comma };
+        assert_eq!(lift_way(&letter, ways, lift), Way::Right);
     }
 }

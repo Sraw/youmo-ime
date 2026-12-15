@@ -74,8 +74,12 @@ pub fn unheld(words: Vec<RsUserWord>, held: &HashSet<Text>) -> Vec<RsUserWord> {
 pub fn of_user(words: &[RsUserWord], held: &HashSet<Text>, chars: &[Text]) -> VoiceWords {
     let spell = |mine: bool| {
         let mut seen = HashSet::new();
+        // added first whatever the caller's order: a word also learned keeps the added score
+        let added = |w: &&RsUserWord| w.kind == RsUserWordKind::Added;
         words
             .iter()
+            .filter(added)
+            .chain(words.iter().filter(|w| !added(w)))
             // a table's remembered words are the table's: voice does not listen for them
             .filter(|w| (w.kind == RsUserWordKind::Blocked) != mine && w.table.0.is_empty())
             .filter_map(|w| spelled(&w.text.0).map(|s| (s, w.kind)))
@@ -215,6 +219,8 @@ mod tests {
         assert_eq!(vec![t("尬聊"), t("内卷")], got.blocked_words());
         let off = got.with_habits(false);
         assert_eq!(("", "尬 聊/内 卷"), (off.hotwords.as_str(), off.blocked.as_str()));
+        let learned_first = [word("幽默", Learned, ""), word("佛系", Learned, ""), word("幽默", Added, "")];
+        assert_eq!("幽 默 :5.0/佛 系", of_user(&learned_first, &HashSet::new(), &[]).hotwords);
     }
 
     #[test]

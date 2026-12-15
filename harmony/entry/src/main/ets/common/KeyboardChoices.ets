@@ -2,10 +2,9 @@
 // layouts turned on for it; each its value (a layout's id after CUSTOM) and name.
 import { boardChoices } from 'libyoumo_ohos.so';
 import { ENGLISH, optionIn, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME } from './InputMethods';
-import { CUSTOM, drawnSaid, FULL, LayoutEntry, layoutOf, listedFor } from './Layouts';
+import { CUSTOM, drawnSaid, FULL, LayoutEntry, layoutOf, listedFor, OWN_KEYBOARD } from './Layouts';
 import { KEYBOARDS, Settings } from './Settings';
 
-const OWN_17 = 'Luan17';
 const LUAN17_NAME = '乱序17';
 
 // the input method's slot among the layouts' (SLOTS); undefined for one with no choice here
@@ -15,7 +14,7 @@ export function slotOf(im: string): string | undefined {
 
 // 双拼 under 乱序17: no keyboard of the app's to choose but its own
 function own17(s: Settings, slot: string): boolean {
-  return slot === 'shuangpin' && optionIn(s.options, SHUANGPIN_SCHEME) === OWN_17;
+  return slot === 'shuangpin' && optionIn(s.options, SHUANGPIN_SCHEME) === OWN_KEYBOARD;
 }
 
 export function keyboardsOf(s: Settings, slot: string, layouts: LayoutEntry[]): string[][] {

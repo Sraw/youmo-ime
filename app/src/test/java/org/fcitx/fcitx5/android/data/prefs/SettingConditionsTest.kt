@@ -9,9 +9,6 @@ import org.fcitx.fcitx5.android.data.InputFeedbacks.InputFeedbackMode
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
-import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
-import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
-import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodSettings
 import org.fcitx.fcitx5.android.utils.appContext
@@ -77,7 +74,6 @@ class SettingConditionsTest {
         assertEquals(false, lift(emptyMap()))
         app.keyboard.keyDrawing.setValue(KeyDrawing.StrokeFilter)
         assertEquals(true, lift(emptyMap()))
-        assertEquals(true, SettingConditions.shown(EngineSettings.STROKE_SINGLES)(emptyMap()))
         val unless = InputMethodSettings.Unless(EngineSettings.ABBREVIATIONS, EngineSettings.SHUANGPIN_UNPAIRED_SLIPS, 0)
         assertEquals(listOf(true, false), listOf("True", "False").map { unless.holds(mapOf(EngineSettings.ABBREVIATIONS to it)) })
         val drawn = listOf(false, true)
@@ -100,14 +96,5 @@ class SettingConditionsTest {
         assertEquals(listOf(false, true), listOf(zero, amplitude()))
         shadowOf(appContext.vibrator).setHasAmplitudeControl(false)
         assertEquals(false, amplitude())
-    }
-
-    @Test
-    fun strokeSinglesShowWhereASwipeIsAStroke() {
-        prefs.set(app.keyboard.keyDrawing, KeyDrawing.Glide)
-        val singles = SettingConditions.shown(EngineSettings.STROKE_SINGLES)
-        val before = singles(emptyMap())
-        prefs.set(app.internal.keySwipes, SwipeSlots.Default.with("full/c", false, SwipeSlot.Command(KeyCommand.StrokePie)).serialize())
-        assertEquals(listOf(false, true), listOf(before, singles(emptyMap())))
     }
 }

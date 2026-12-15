@@ -106,7 +106,7 @@ object SwipeSlotPreset {
 /**
  * The user's slots over [SwipeSlotPreset]'s. Stored as text: `@1<TAB>orientation`, then `key.up|down|left|right<TAB>value`
  * (`first`, `none`, `text:`…, `vtext:`…, or a command's key), a command drawn as text followed by
- * `key.up|down.look<TAB>text`, and a text or such a command with its own label by `key.up|down.label<TAB>`…. A slot at its preset is not stored; a line that does not parse is skipped, never a crash.
+ * `key.<way>.look<TAB>text`, and a text or such a command with its own label by `key.<way>.label<TAB>`…. A slot at its preset is not stored; a line that does not parse is skipped, never a crash.
  */
 class SwipeSlots private constructor(
     val orientation: SwipeOrientation,

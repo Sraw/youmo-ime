@@ -31,14 +31,16 @@ class StrokeRunTest {
             .unigram("号", -2f, 0f)
             .unigram("好", -2.5f, 0f)
             .unigram("灏", -5f, 0f)
+            .unigram("𠀀", -6f, 0f)
             .entry("号", intArrayOf(Syllables.id("hao")))
             .entry("好", intArrayOf(Syllables.id("hao")))
             .entry("灏", intArrayOf(Syllables.id("hao")))
+            .entry("𠀀", intArrayOf(Syllables.id("hao")))
             .build().toByteArray()
 
     private val data = PinyinData.load(ByteBuffer.wrap(pinyinBytes))
 
-    private val strokeBytes = Strokes.read("...\n号\tszhhz\n好\tzphzsh\n灏\tnnhszhh\n".reader().buffered(), "stroke").build().toByteArray()
+    private val strokeBytes = Strokes.read("...\n号\tszhhz\n好\tzphzsh\n灏\tnnhszhh\n𠀀\thszh\n".reader().buffered(), "stroke").build().toByteArray()
 
     private val strokes = Strokes(CodeTable.load(ByteBuffer.wrap(strokeBytes))) { 0f }
 
@@ -53,6 +55,8 @@ class StrokeRunTest {
         assertEquals(0, r.type(Sample("hao", "号", "t"))!!.firstAfter)
         // 好 is 2nd until its first stroke, 乛, which 号 does not start with
         assertEquals(1, r.type(Sample("hao", "好", "t"))!!.firstAfter)
+        // past the BMP, by code point: its first stroke, 一, is no other's
+        assertEquals(1, r.type(Sample("hao", "𠀀", "t"))?.firstAfter)
     }
 
     @Test
