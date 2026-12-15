@@ -470,8 +470,8 @@ struct KeyboardPage {
       const ui = this.getUIContext();
       const vp = (b: Box): Box => new Box(ui.px2vp(b.left), ui.px2vp(b.top), ui.px2vp(b.right), ui.px2vp(b.bottom));
       this.wideColumns = (built.scene?.slots ?? []).filter((s) => s.kind === 'scroll')
-        .map((s) => new ScrollSide(vp(s.bounds), scrollShown(settings, 'scroll', s.list, this.shown.field, '', false,
-          punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
+        .map((s) => new ScrollSide(vp(s.bounds), vp(s.face(nodes)), scrollShown(settings, 'scroll', s.list,
+          this.shown.field, '', false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'wide: %{public}s', (e as Error).message);
     }
@@ -577,6 +577,9 @@ struct KeyboardPage {
   private themeKey: string = '';
   // the nine keys' side column in vp, its face the scene's
   @Local nineSlot: Box | undefined = undefined;
+  @Local nineFace: Box | undefined = undefined;
+  // what the nine keys' column shows (the syllables, or which list): another starts it from its first item
+  private nineShows: string = '';
   private painter: ScenePainter | undefined = undefined;
   private themeAssets: ThemeFiles | undefined = undefined;
   private loggedKeys: string = '';
@@ -1073,13 +1076,15 @@ struct KeyboardPage {
       const s = scene.slots.find((s) => s.kind === kind);
       return s === undefined ? undefined : vp(s.bounds);
     };
+    const nine = scene.slots.find((s) => s.kind === 'nine-side');
     this.categoriesSlot = slot('symbol-categories');
     this.nineSlot = slot('nine-side');
+    this.nineFace = nine === undefined ? undefined : vp(nine.face(scene.keys));
     this.gridSlot = slot('symbol-grid');
     CANDIDATES.panel(this.gridSlot !== undefined);
     this.scrollColumns = scene.slots.filter((s) => s.kind === 'scroll')
-      .map((s) => new ScrollSide(vp(s.bounds), scrollShown(settings, 'scroll', s.list, this.shown.field, ime,
-        false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
+      .map((s) => new ScrollSide(vp(s.bounds), vp(s.face(scene.keys)), scrollShown(settings, 'scroll', s.list,
+        this.shown.field, ime, false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
     this.placeSplit();
     this.speak();
     this.draw();
@@ -1269,6 +1274,9 @@ struct KeyboardPage {
     this.barState.more = false;
     this.barState.turns++;
     this.widths.clear();
+    // Android's ScrollColumns.toStart: a new field's columns from their first item, its marks the same list or not
+    this.nineShows = '';
+    this.columnScrollers.forEach((c: Scroller): void => c.scrollTo({ xOffset: 0, yOffset: 0 }));
     // told again: the driver clears the log, and this process may be from before
     this.loggedKeys = '';
     this.acts.rebuild();
@@ -1328,8 +1336,21 @@ struct KeyboardPage {
     this.acts.inTurn(cell.how === 'key' ? 'engine' : 'other', () => this.acts.typeItem(cell.text, cellCommit(cell)));
   }
 
+  // Android's ScrollRefresh.toStart: another list, or other syllables, from the first item; a list edited keeps its
+  // place
+  @Monitor('shown.syllables', 'shown.preedit', 'shown.field', 'shown.im')
+  nineSideChanged(): void {
+    const cells = this.nineSideItems();
+    const syllables = this.shown.preedit.length > 0 && this.shown.syllables.length > 0;
+    const shows = syllables ? `s:${cells.map((c: ScrollCell) => c.label).join('\n')}` : `l:${cells[0]?.list ?? ''}`;
+    if (shows !== this.nineShows) {
+      this.nineShows = shows;
+      this.columnScroller(NINE_COLUMN).scrollTo({ xOffset: 0, yOffset: 0 });
+    }
+  }
+
   @Builder
-  nineSide(at: Box) {
+  nineSide(at: Box, face: Box) {
     List({ scroller: this.columnScroller(NINE_COLUMN) }) {
       ForEach(this.nineSideItems(), (cell: ScrollCell, i: number) => {
         ListItem() {
@@ -1339,7 +1360,7 @@ struct KeyboardPage {
             .textAlign(TextAlign.Center)
             .maxLines(1)
             .width('100%')
-            .height((at.bottom - at.top) / NINE_SIDE_SHOW)
+            .height((face.bottom - face.top) / NINE_SIDE_SHOW)
             .stateStyles({
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
@@ -1347,12 +1368,15 @@ struct KeyboardPage {
             .accessibilityText(cellSaid(cell.how, cell.label, this.shown.syllablesSaid, i))
             .onClick(() => this.nineSidePicked(i, cell))
             .gesture(LongPressGesture().onAction(() => this.columnHeld(NINE_COLUMN, i, cell)))
+            .id(`nine-side-${i}`)
         }
       }, (cell: ScrollCell, i: number) => `${this.shown.syllablesId}:${i}:${cell.label}:${cell.how}`)
     }
     .position({ x: at.left, y: at.top })
     .width(at.right - at.left)
     .height(at.bottom - at.top)
+    .padding(faceInside(at, face))
+    .clipContent(ContentClipMode.CONTENT_ONLY)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
     .onScrollStop(() => this.columnRested(NINE_COLUMN, this.nineSideItems().length, NINE_SIDE_SHOW))
@@ -1643,7 +1667,7 @@ struct KeyboardPage {
             .textAlign(TextAlign.Center)
             .maxLines(1)
             .width('100%')
-            .height((side.at.bottom - side.at.top) / side.show)
+            .height((side.face.bottom - side.face.top) / side.show)
             .stateStyles({
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
@@ -1657,6 +1681,8 @@ struct KeyboardPage {
     .position({ x: side.at.left, y: side.at.top })
     .width(side.at.right - side.at.left)
     .height(side.at.bottom - side.at.top)
+    .padding(faceInside(side.at, side.face))
+    .clipContent(ContentClipMode.CONTENT_ONLY)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
     .onScrollStop(() => this.columnRested(at, side.cells.length, Math.max(1, side.show)))
@@ -1664,7 +1690,7 @@ struct KeyboardPage {
 
   // stopped between two items, an end showed half of one: on to the nearest whole one
   private columnRested(side: number, count: number, show: number): void {
-    const at = this.columnAt(side);
+    const at = this.columnFace(side);
     if (at === undefined) {
       return;
     }
@@ -1689,6 +1715,10 @@ struct KeyboardPage {
     return side === NINE_COLUMN ? this.nineSlot : this.scrollColumns[side]?.at;
   }
 
+  private columnFace(side: number): Box | undefined {
+    return side === NINE_COLUMN ? this.nineFace ?? this.nineSlot : this.scrollColumns[side]?.face;
+  }
+
   // the list a column shows now: a menu's pick on another's does nothing
   private columnShows(side: number): string | undefined {
     return side === NINE_COLUMN ? this.nineSideItems()[0]?.list : this.scrollColumns[side]?.cells[0]?.list;
@@ -1696,7 +1726,7 @@ struct KeyboardPage {
 
   // ScrollColumn's long press: the menu beside the item, where it is in view
   private columnHeld(side: number, i: number, cell: ScrollCell): void {
-    const at = this.columnAt(side);
+    const at = this.columnFace(side);
     if (at === undefined) {
       return;
     }
@@ -1855,8 +1885,8 @@ struct KeyboardPage {
           }
           // a builder keeps the values it was first given: made anew where the slot moves (a fold, a turn)
           ForEach(this.nineSlot === undefined ? [] : [this.nineSlot], (at: Box) => {
-            this.nineSide(at)
-          }, (at: Box) => `${at.left}:${at.top}:${at.right}:${at.bottom}`)
+            this.nineSide(at, this.nineFace ?? at)
+          }, (at: Box) => `${at.left}:${at.top}:${at.right}:${at.bottom}:${JSON.stringify(this.nineFace)}`)
         }
         if (this.shown.clipboard) {
           ClipboardPanel({ colors: this.colors })
@@ -2009,7 +2039,7 @@ struct KeyboardPage {
             .textAlign(TextAlign.Center)
             .maxLines(1)
             .width('100%')
-            .height((side.at.bottom - side.at.top) / side.show)
+            .height((side.face.bottom - side.face.top) / side.show)
             .stateStyles({
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
@@ -2022,6 +2052,8 @@ struct KeyboardPage {
     .position({ x: side.at.left, y: side.at.top })
     .width(side.at.right - side.at.left)
     .height(side.at.bottom - side.at.top)
+    .padding(faceInside(side.at, side.face))
+    .clipContent(ContentClipMode.CONTENT_ONLY)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
   }
@@ -2032,14 +2064,24 @@ interface BarIconsFile {
 
 class ScrollSide {
   readonly at: Box;
+  // its slot's face, where its items are
+  readonly face: Box;
   readonly cells: ScrollCell[];
   readonly show: number;
 
-  constructor(at: Box, cells: ScrollCell[], show: number) {
+  constructor(at: Box, face: Box, cells: ScrollCell[], show: number) {
     this.at = at;
+    this.face = face;
     this.cells = cells;
     this.show = show;
   }
+}
+
+// a list's items within its slot's face, not in the keys' gap around it
+function faceInside(at: Box, face: Box): Padding {
+  return {
+    left: face.left - at.left, top: face.top - at.top, right: at.right - face.right, bottom: at.bottom - face.bottom
+  };
 }
 
 class AfterFrame extends FrameCallback {
