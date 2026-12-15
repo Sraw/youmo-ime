@@ -1068,7 +1068,7 @@ fn the_phones_own_failures_are_not_the_backups() {
         (std::io::ErrorKind::NotFound, Refusal::Io),
     ] {
         crate::disk::hook::HOOK.set(Some(Box::new(move |op, p, _| {
-            let staging = op == crate::disk::hook::Op::Make && p.to_string_lossy().contains("data/quickphrase.d");
+            let staging = op == crate::disk::hook::Op::Make && p.ancestors().any(|a| a.ends_with("data/quickphrase.d"));
             if staging { Err(kind.into()) } else { Ok(()) }
         })));
         // the staging gone too

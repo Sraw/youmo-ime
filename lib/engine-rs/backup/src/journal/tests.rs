@@ -128,11 +128,20 @@ fn ready(ph: &Phone, mark: &str) -> Result<(), Refusal> {
 /// The platform's steps done and told, until none is left; what it was last given to write.
 fn platform(roots: &Roots, mut p: Pending) -> (Pending, Option<String>) {
     let mut wrote = None;
-    while let Some(s) = p.steps.first().cloned() {
+    // a step told done that comes back would turn this into a loop no kill ends
+    for _ in 0..1000 {
+        let Some(s) = p.steps.first().cloned() else { return (p, wrote) };
         wrote = p.settings_json.clone().or(wrote);
         p = platform_step_done(roots, &p.turn, &s).unwrap();
     }
-    (p, wrote)
+    panic!("steps never done: {p:?}")
+}
+
+/// Whether [p] is [dir] (`/` between names) or under it, somewhere along it, whatever the system's separator.
+fn is_under(p: &Path, dir: &str) -> bool {
+    let want: Vec<&str> = dir.split('/').collect();
+    let names: Vec<_> = p.components().map(|c| c.as_os_str().to_string_lossy()).collect();
+    names.windows(want.len()).any(|w| w.iter().zip(&want).all(|(a, b)| a == b))
 }
 
 fn restore(ph: &Phone, mark: &str) -> Option<String> {
@@ -537,7 +546,7 @@ fn a_staging_let_go_of_as_it_is_read_is_not_made_again() {
         let left = std::rc::Rc::new(std::cell::Cell::new(Some(n)));
         let count = left.clone();
         let cancel = move |_: Op, a: &Path, b: &Path| {
-            let read = |p: &Path| p.to_string_lossy().contains("/a/staging") || p.ends_with("a/inspected.json");
+            let read = |p: &Path| is_under(p, "a/staging") || p.ends_with("a/inspected.json");
             if let Some(i) = count.get().filter(|_| read(a) || read(b)) {
                 count.set(i.checked_sub(1));
                 if i == 0 {
@@ -1627,7 +1636,7 @@ fn all_a_stage_rests_on_is_synced_before_it() {
         },
         || {
             ready(&ph, "a").unwrap();
-            staged = left(&ph).into_iter().filter(|f| f.to_string_lossy().contains("/a/staging/")).collect();
+            staged = left(&ph).into_iter().filter(|f| is_under(f, "a/staging") && !f.ends_with("a/staging")).collect();
             platform(&ph.roots, commit(&ph.roots, &tok("a")).unwrap());
         },
     );
