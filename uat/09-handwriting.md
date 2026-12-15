@@ -255,6 +255,11 @@
 - **预期**：两次都是两笔都写上、候选里有「十」；拇指那里没有笔迹，不打出 m、也不打空格；拇指抬起不算一笔，写到一半拇指先抬起也一样；写着一笔时又一根手指落下再抬起，不算一笔。（拇指先搁在字母区上时，那一下本身就是一笔，另一根手指不算：和 0.6.0 的书写板一样。按住 ⌫ 到开始连删后再写，已删的不恢复。）
 - **JVM**：`KeyHandwritingUatTest.aFingerRestingThroughSeveralStrokesIsNoInk`、`KeyHandwritingUatTest.aThumbHoldingSpaceLetsTheLettersBeWrittenOn`、`KeyHandwritingUatTest.theThumbLiftedMidStrokeLeavesTheStrokeAlone`、`KeyHandwritingUatTest.aFingerDownAndUpWhileWritingIsNotHeard`、`GlideTouchTest.handwritingWithAThumbRestingEachDownOnTheLettersWritesAgain`（ime-core）；设备上不跑（模拟器打不出多指）。
 
+### HW-59 [P1] 写《通用规范汉字表》里以前写不出的字
+- **前提**：B0-手写，新文字包（手写模型 handwriting-models-20261214）。
+- **操作**：写「氿」（氵加九），停笔。
+- **预期**：候选栏里有「氿」（0.7.2 的手写只认约 7,000 个字，写不出它；现在规范字表的 8,105 个字都认）。
+
 ## 鸿蒙
 
 ### HW-54 [P0] 鸿蒙：工具栏的手写开关，在键上写字，空格上屏

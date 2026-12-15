@@ -1,6 +1,6 @@
 #!/bin/sh
 # The handwriting models on a HarmonyOS device or emulator against Android's reading of the same ink (ink/check): the
-# same first character for each of 480, and its 20 scores within 0.05. A program in /data/local/tmp, not the app: what
+# same first character for each of 520, and its 20 scores within 0.05. A program in /data/local/tmp, not the app: what
 # is installed is left alone. Not in CI (no device there): run for a change to ink/, the models or onnxruntime.
 # HDC_SERIAL: the device (default hdc's only one); TEXT_PACK as for build-hap.sh; CARGO, YOUMO_ORT_DIR as elsewhere.
 set -e

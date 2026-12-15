@@ -93,3 +93,34 @@ fn a_model_that_fails_fails_that_character_alone_and_says_why() {
     }
     assert_eq!(read("").unwrap().texts.concat(), "天地".encode_utf16().collect::<Vec<_>>());
 }
+
+/// Scores a class above the rest, and keeps how many classes it was asked for.
+struct Favouring(usize, Vec<usize>);
+
+impl Favouring {
+    fn run(&mut self, classes: usize) -> Result<Vec<f32>, String> {
+        self.1.push(classes);
+        Ok((0..classes).map(|i| if i == self.0 { 5.0 } else { 0.0 }).collect())
+    }
+}
+
+impl InkNets for &mut Favouring {
+    fn image(&mut self, _x: &[f32], _shape: [i64; 4], classes: usize) -> Result<Vec<f32>, String> {
+        self.run(classes)
+    }
+    fn path(&mut self, _x: &[f32], _shape: [i64; 3], classes: usize) -> Result<Vec<f32>, String> {
+        self.run(classes)
+    }
+}
+
+#[test]
+fn a_class_beyond_the_basic_plane_is_one_class_and_reads_as_its_two_units() {
+    // 𬌗 of the 通用规范汉字表 is two UTF-16 units: a class each code point, not each unit
+    let mut nets = Favouring(1, vec![]);
+    let reading = InkRecognizer::new(&mut nets, "天𬌗人\n", vec![0.0; 3]).unwrap().character(&[[1.0, 2.0]], 3).unwrap();
+    assert_eq!(nets.1, [3, 3]);
+    assert_eq!(reading.texts[0], "𬌗".encode_utf16().collect::<Vec<_>>());
+    assert_eq!(reading.texts[0].len(), 2);
+    assert_eq!(String::from_utf16(&reading.texts[0]).unwrap(), "𬌗");
+    assert_eq!(reading.texts[1..].concat(), "天人".encode_utf16().collect::<Vec<_>>());
+}

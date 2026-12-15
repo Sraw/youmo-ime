@@ -13,7 +13,7 @@ interface Replayed {
   given(): string[];
 }
 
-// the app's files/ink (tools/replay.sh): each of ink/check's 480 inks written through the N-API Handwriting, the recognizer
+// the app's files/ink (tools/replay.sh): each of ink/check's 520 inks written through the N-API Handwriting, the recognizer
 // on its own thread and noticed back, as Android read it
 export default function inkTest() {
   describe('Ink', () => {
@@ -74,8 +74,8 @@ export default function inkTest() {
       }
       pad.close();
       console.info(`youmo ink: ${inks.length} read, scores at most ${worst.toFixed(4)} apart`);
-      expect(inks.length).assertEqual(480);
-      expect(golden.length).assertEqual(480);
+      expect(inks.length).assertEqual(520);
+      expect(golden.length).assertEqual(520);
       expect(off.join('\n')).assertEqual('');
     });
   });

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The 480 characters the handwriting models are compared on, one a line: the character, a tab, its strokes as
-`x,y,x,y…;…` (specs/rust-engine.md's `~ink`). hw_strokes.py's shapes, each 40 times with more and more jitter."""
+"""The 520 inks the handwriting models are compared on, one a line: the character, a tab, its strokes as
+`x,y,x,y…;…` (specs/rust-engine.md's `~ink`). hw_strokes.py's 13 shapes, each 40 times with more and more jitter."""
 import random
 import sys
 from pathlib import Path

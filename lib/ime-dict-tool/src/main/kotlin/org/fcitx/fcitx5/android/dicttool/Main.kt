@@ -1066,20 +1066,52 @@ private fun checkCover(cover: String, options: Options, info: CharInfo, out: App
         val share = 1 - missing.size.toDouble() / chars.size
         out.appendLine("  of ${File(cover).name}'s ${chars.size}: $what ${chars.size - missing.size} (${"%.1f".format(Locale.ROOT, share * 100)}%)")
         val floor = FLOORS[what] ?: 1.0
-        if (share < floor) {
+        val most = MOST_MISSING[what] ?: Int.MAX_VALUE
+        if (share < floor || missing.size > most) {
             val some = missing.take(MISSING_SHOWN).joinToString("") { String(Character.toChars(it)) }
-            throw SourceException(cover, 0, "${missing.size} characters without $what, below ${floor * 100}%: $some")
+            throw SourceException(cover, 0, "${missing.size} characters without $what, below ${floor * 100}% or over $most: $some")
         }
     }
+    checkTable(cover, options, chars, out)
 }
+
+// handwriting reads every character of the 通用规范汉字表, as stroke input and the stroke filter do
+private fun checkTable(cover: String, options: Options, chars: IntArray, out: Appendable) {
+    val table = tghTable(options)
+    // a short table would pass every handwriting that has what is left
+    if (table.size != tableSize) throw SourceException(options.unihan!!, 0, "kTGH has ${table.size} characters, not $tableSize")
+    val known = chars.toHashSet()
+    val absent = table.filterNot { it in known }
+    out.appendLine("  of the 通用规范汉字表's ${table.size}: ${table.size - absent.size} in ${File(cover).name}")
+    if (absent.isNotEmpty()) {
+        val some = absent.take(MISSING_SHOWN).joinToString("") { String(Character.toChars(it)) }
+        throw SourceException(cover, 0, "${absent.size} characters of the 通用规范汉字表 (Unihan kTGH) missing: $some")
+    }
+}
+
+private fun tghTable(options: Options): List<Int> = ZipFile(options.unihan!!).use { zip ->
+    val entry = zip.getEntry(UNIHAN_OTHER) ?: throw FileNotFoundException("${options.unihan}: no $UNIHAN_OTHER")
+    zip.getInputStream(entry).bufferedReader().useLines { lines ->
+        lines.map { it.split('\t') }.filter { it.size >= 3 && it[1] == "kTGH" }.map { it[0].removePrefix("U+").toInt(HEX_RADIX) }.toList()
+    }
+}
+
+private const val HEX_RADIX = 16
+
+// the 通用规范汉字表's size; tests give a table of a few
+internal var tableSize = CharLevelsBuilder.TABLE
 
 private const val UNIHAN_RS = "Unihan_IRGSources.txt"
 private const val UNIHAN_OTHER = "Unihan_OtherMappings.txt"
 
-// of the characters handwriting knows, at least this share must be taken apart and have the mainland's order
+// of the characters handwriting knows, at least this share must be taken apart and have the mainland's order: a little
+// under what they have, since chaizi lacks the parts and stroke-order.tsv the orders of some 三级 characters
 private const val PARTS = "parts"
 private const val MAINLAND_ORDER = "the mainland's stroke order"
-private val FLOORS = mapOf(PARTS to 0.97, MAINLAND_ORDER to 0.94)
+private val FLOORS = mapOf(PARTS to 0.94, MAINLAND_ORDER to 0.92)
+
+// and at most this many without: a share of 8,397 would let a few points of the older characters slip unseen
+private val MOST_MISSING = mapOf(PARTS to 470, MAINLAND_ORDER to 650)
 private const val MISSING_SHOWN = 20
 
 private fun strokes(output: String, orders: String, kinds: String, out: Appendable) {
