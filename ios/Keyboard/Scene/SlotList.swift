@@ -24,9 +24,16 @@ final class SlotList: UIScrollView {
     private var shown: [Int: ItemButton] = [:]
     private var placed = 0..<0
 
-    init(frame: CGRect, lanes: Int, rowHeight: CGFloat) {
+    // how far past its frame its slot goes: the keys' gap around the face it shows its items in, still its to touch
+    private let reach: UIEdgeInsets
+
+    /// [frame]: where it shows its items; [slot]: where a touch is its (none: the frame).
+    init(frame: CGRect, lanes: Int, rowHeight: CGFloat, slot: CGRect? = nil) {
         self.lanes = lanes
         self.rowHeight = rowHeight
+        let o = slot ?? frame
+        reach = UIEdgeInsets(top: o.minY - frame.minY, left: o.minX - frame.minX, bottom: frame.maxY - o.maxY,
+                             right: frame.maxX - o.maxX)
         super.init(frame: frame)
         showsVerticalScrollIndicator = false
         showsHorizontalScrollIndicator = false
@@ -37,6 +44,18 @@ final class SlotList: UIScrollView {
             // the system's scroll edge shade, made for content under bars, darkened the scene's face after a tap
             for edge in [topEdgeEffect, bottomEdgeEffect, leftEdgeEffect, rightEdgeEffect] { edge.isHidden = true }
         }
+    }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        bounds.inset(by: reach).contains(point)
+    }
+
+    // a touch in the gap is the item in sight beside it, not one scrolled out of sight there
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard self.point(inside: point, with: event) else { return nil }
+        let b = bounds
+        return super.hitTest(CGPoint(x: min(max(point.x, b.minX), b.maxX - 1), y: min(max(point.y, b.minY), b.maxY - 1)),
+                             with: event)
     }
 
     // a drag begun on a button scrolls: a scroll view leaves a control its touch, and the grid is all buttons
