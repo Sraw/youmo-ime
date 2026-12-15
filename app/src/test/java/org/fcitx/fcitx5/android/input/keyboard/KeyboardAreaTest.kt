@@ -6,10 +6,14 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import android.graphics.Point
 import android.os.Build
+import android.provider.Settings
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
+import org.fcitx.fcitx5.android.scene.theme.KeyboardSizes as ThemeSizes
 import org.fcitx.fcitx5.android.scene.theme.Twin
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.After
@@ -24,7 +28,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import splitties.dimensions.dp
-import org.fcitx.fcitx5.android.scene.theme.KeyboardSizes as ThemeSizes
 
 /** A theme's size followed by default, a level picked over it, the cap ([KeyboardHeightCap]) last either way. */
 @RunWith(RobolectricTestRunner::class)
@@ -54,6 +57,25 @@ class KeyboardAreaTest {
 
     private fun theme(sizes: ThemeSizes) {
         KeyboardArea.themeSizes = { sizes }
+    }
+
+    @Test
+    fun gestureNavigationIsReadOffTheBottomBarsInsetsBeforeTheSetting() {
+        // the emulator's IME window (API 36): gestures 66 under a 132 tappable frame, three buttons 132 and 132
+        assertEquals(true, KeyboardArea.gestureBar(66, 132))
+        assertEquals(false, KeyboardArea.gestureBar(132, 132))
+        // a ROM drawing no switcher frame: nothing tappable over the gesture strip
+        assertEquals(true, KeyboardArea.gestureBar(48, 0))
+        assertEquals(null, KeyboardArea.gestureBar(0, 0))
+        Settings.Secure.putInt(ctx.contentResolver, "navigation_mode", 0)
+        val gestures = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, 66))
+            .setInsets(WindowInsetsCompat.Type.tappableElement(), Insets.of(0, 0, 0, 132))
+            .build()
+        assertTrue("the insets outrank a setting left unwritten", KeyboardArea.gestureNavigation(ctx, gestures))
+        assertFalse(KeyboardArea.gestureNavigation(ctx))
+        Settings.Secure.putInt(ctx.contentResolver, "navigation_mode", 2)
+        assertTrue("no bar at the bottom: the setting", KeyboardArea.gestureNavigation(ctx, WindowInsetsCompat.Builder().build()))
     }
 
     @Test

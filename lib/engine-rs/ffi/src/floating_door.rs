@@ -171,6 +171,8 @@ pub(crate) fn worked(op: jint, f: &mut Figures) -> [f64; 6] {
         }
         24 => flag(pet::covers(&f.frame(), f.float(), f.float(), f.float())),
         25 => flag(touch::takes(WHERES[f.int() as usize], f.flag(), f.flag(), f.flag())),
+        26 => one(floating::room(f.float(), f.float(), f.float(), f.float(), f.flag())),
+        27 => six([floating::mark_margin(f.int(), f.int(), f.flag()).into()]),
         30 => {
             let s = floating::size(f.float(), f.int(), f.int(), f.bounds());
             six([s.width_dp.into(), s.keys_height_px.into(), s.text_scale.into(), s.resize.into()])
@@ -210,11 +212,16 @@ pub(crate) fn worked(op: jint, f: &mut Figures) -> [f64; 6] {
         45 => one(button::to_left(f.float(), f.float(), f.float(), f.flag())),
         46 => one(button::to_translation(f.float(), f.float(), f.float(), f.flag())),
         47 => flag(button::is_scroll(f.int(), f.int(), f.int(), f.int(), f.flag())),
-        _ => {
+        48 => {
             let motion = [Motion::Short, Motion::Medium, Motion::Long][f.int() as usize];
             let settings = Settings { system_scale: f.float(), disabled: f.flag() };
             let ms = [motion.enter(&settings) as f64, motion.exit(&settings) as f64];
             six([ms[0], ms[1], settings.animates().into()])
+        }
+        // a number no arm takes: whatever sent it would read figures meant for another
+        _ => {
+            debug_assert!(false, "figure op {op}");
+            [0.0; 6]
         }
     }
 }

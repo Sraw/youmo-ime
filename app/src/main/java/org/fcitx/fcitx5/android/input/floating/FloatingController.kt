@@ -131,11 +131,14 @@ class FloatingController(
         if (floating) FloatingCorners.keepAbove(layer, keyboard)
     }
 
-    fun insets(bottom: Int, top: Int) {
+    fun insets(bottom: Int, top: Int, gestures: Boolean) {
         val placer = placer ?: return
         placer.bottomInset = bottom
         placer.topInset = top
-        dockMark?.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = bottom }
+        placer.markOverBar = gestures
+        dockMark?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            bottomMargin = RustFloating.markMargin(bottom, context.dp(FloatingPlacer.DOCK_MARK_DP), gestures)
+        }
     }
 
     /** All of it that takes touches; false docked. */

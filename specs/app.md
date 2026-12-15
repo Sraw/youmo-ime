@@ -665,11 +665,13 @@ system's, a theme's ignored; the system scales its alpha by its own shadow alpha
 ~19% spot, so a theme's shadow colour shows faintly). The frame is worked out once a screen (and `@compact`), its corner
 once a size too (`FloatingController.frame`, `cornerPx`), as the outline and the border ask for it as they
 draw. A look that made no theme (`SceneThemes` refused it) has the window of its keys as before:
-`FloatingKeyboard.cornerDp`, the handle's shade of the bar (`SceneWindow`). As Gboard's, it never
-goes into a strip of `FloatingPlacer.DOCK_MARK_DP` above the bottom (the IME's own nav bar, gesture
-navigation's switch/collapse row, counted by `BaseInputView.floatingBottomInset`); dragged down to that
-it is in the docking zone (`FloatingDrag` in ime-core; where a drag began at the bottom, it first
-floats there, only a push of `DOCK_SLOP_DP` on down): the strip shows the mark (accent, opening up from
+`FloatingKeyboard.cornerDp`, the handle's shade of the bar (`SceneWindow`). As Gboard's, its lowest
+place leaves room at the bottom for the system's bar (`BaseInputView.floatingBottomInset`: under gestures the IME's own
+switch/collapse row, its frame) and the mark's `FloatingPlacer.DOCK_MARK_DP`: under gesture navigation the two share
+it, `max(inset, mark)`, the mark drawn at the band's top over the row (bare between its end buttons); above a button
+bar, whose contrast scrim would hide the mark, they stack, `inset + mark` (`floating::room`/`mark_margin` in
+`lib/engine-rs/board`, HarmonyOS's system row taken as the gesture case); dragged down to that it is in the docking zone (`FloatingDrag` in ime-core; where a drag began at the bottom, it first
+floats there, only a push of `DOCK_SLOP_DP` on down): the mark shows under it (accent, opening up from
 the bottom), a buzz under 按键振动, and let go there it docks: only a real lift docks (a cancel or a second finger never does), and docking keeps the last floating place. It is moved by translation
 (`FloatingPlacer`) to a spot kept as shares of the room it moves in, 竖屏 and 横屏 each their own
 (`FloatingStore`: `AppPrefs.internal.floatingPortraitX/Y`, `floatingLandscapeX/Y`; -1 never kept, then the one place

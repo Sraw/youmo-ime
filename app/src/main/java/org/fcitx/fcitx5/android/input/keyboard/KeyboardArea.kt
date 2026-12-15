@@ -135,7 +135,7 @@ object KeyboardArea {
     private fun imeNav(ctx: Context, shortSidePx: Int, density: Float): (Boolean) -> Int {
         val res = Resources.getSystem()
         val shown = res.getIdentifier("config_showNavigationBar", "bool", "android").takeIf { it != 0 }?.let(res::getBoolean) != false
-        val gestures = Settings.Secure.getInt(ctx.contentResolver, NAVIGATION_MODE, 0) == GESTURES
+        val gestures = gestureNavigation(ctx)
         val buttons = { landscape: Boolean -> NavBar.of(landscape, shortSidePx, density).bottom }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return guessOf(shown, gestures, 0, ctx::navbarFrameHeight, buttons)
         val m = ctx.windowManager.maximumWindowMetrics
@@ -204,7 +204,7 @@ object KeyboardArea {
         val shown = res.getIdentifier("config_showNavigationBar", "bool", "android").takeIf { it != 0 }?.let(res::getBoolean) != false
         val nowLandscape = real.x > real.y
         // Q's navigation_mode 2: the strip is at the bottom either way, never a side bar
-        val gestures = Settings.Secure.getInt(ctx.contentResolver, NAVIGATION_MODE, 0) == GESTURES
+        val gestures = gestureNavigation(ctx)
         fun bar(landscape: Boolean) = if (shown) NavBar.of(landscape && !gestures, minOf(real.x, real.y), density) else NavBar.NONE
         val bars = display(ctx)
         return screensOf(
@@ -312,6 +312,21 @@ object KeyboardArea {
         }
     }
 
+    /**
+     * By the bottom bar's insets where there is one, which every ROM fills (some leave navigation_mode unwritten):
+     * three buttons are tappable all over, a gesture bar is not ([gestureBar]); else by the setting.
+     */
+    fun gestureNavigation(ctx: Context, insets: WindowInsetsCompat? = null): Boolean =
+        insets?.let {
+            gestureBar(it.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom, it.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom)
+        } ?: (Settings.Secure.getInt(ctx.contentResolver, NAVIGATION_MODE, 0) == GESTURES)
+
+    /** Null with no bar at the bottom; the IME's switcher frame over a gesture bar is taller than it, a hidden one's none. */
+    @VisibleForTesting
+    internal fun gestureBar(navigationBars: Int, tappable: Int): Boolean? =
+        if (navigationBars <= 0) null else abs(tappable - navigationBars) > 1
+
+
     // Settings.Secure.NAVIGATION_MODE, hidden: 0 three buttons, 1 two, 2 gestures
     private const val NAVIGATION_MODE = "navigation_mode"
     @VisibleForTesting
@@ -405,7 +420,9 @@ object KeyboardArea {
     fun floatingBounds(s: Screen): FloatingKeyboard.Bounds {
         val codeRow = if (KawaiiBarComponent.codeRowFloats()) 0 else CodeRowHeight.STRIP_DP
         val bars = s.dp((barDp(s) + FloatingHandle.HEIGHT_DP + codeRow).toDouble())
-        val room = s.realHeightPx - s.statusBarPx - s.imeNavPx - s.dp(FloatingPlacer.DOCK_MARK_DP.toDouble())
+        val mark = s.dp(FloatingPlacer.DOCK_MARK_DP.toDouble()).toFloat()
+        // the navigation mode is not in Screen: the stacked room is the smaller, so a width that fits it fits either
+        val room = RustFloating.room(s.realHeightPx.toFloat(), s.statusBarPx.toFloat(), s.imeNavPx.toFloat(), mark, overBar = false).toInt()
         return RustFloating.bounds(s.widthDp, widthDp(s, floating = false), floatingBase(s), bars, room)
     }
 

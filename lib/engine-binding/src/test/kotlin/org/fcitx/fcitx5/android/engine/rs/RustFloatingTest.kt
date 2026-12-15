@@ -314,6 +314,21 @@ class RustFloatingTest {
     }
 
     @Test
+    fun theRoomAndTheMarksMarginComeThroughTheirDoors() {
+        // the fallbacks give the same answers: without the library this would pass on them
+        assertTrue(TouchLibrary.loaded)
+        repeat(RUNS) {
+            val (height, top) = random.nextInt(400, 2400) to random.nextInt(0, 120)
+            val (bottom, mark) = random.nextInt(0, 200) to random.nextInt(0, 120)
+            for (over in listOf(true, false)) {
+                val room = height - top - if (over) maxOf(bottom, mark) else bottom + mark
+                assertEquals(room.toFloat(), RustFloating.room(height.toFloat(), top.toFloat(), bottom.toFloat(), mark.toFloat(), over))
+                assertEquals(if (over) maxOf(bottom - mark, 0) else bottom, RustFloating.markMargin(bottom, mark, over))
+            }
+        }
+    }
+
+    @Test
     fun theMotionAndTheSoundAreKotlins() {
         for (scale in listOf(0f, 0.5f, 1f)) for (off in listOf(true, false)) for (m in Motion.entries) {
             val s = Motion.Settings(scale, off)

@@ -6,7 +6,7 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { curves, display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { DragStep, FloatingDragDoor, FloatingResize, FloatSize, FloatSpot, floatingGrowsDown, floatingKeptSpot, floatingPlace,
-  floatingShrink, floatingSize, floatingSpot, floatingUnderFinger, HandPlace, keyboardStyleShown, keyboardStyleToggled, oneHandedPlace, SceneTheme,
+  floatingRoom, floatingShrink, floatingSize, floatingSpot, floatingUnderFinger, HandPlace, keyboardStyleShown, keyboardStyleToggled, oneHandedPlace, SceneTheme,
   screenLandscape, SplitPlace, splitPlace, StoredStyle, WindowLook } from 'libyoumo_ohos.so';
 import { ONE_HANDED_SIDE, SPLIT_DOCK, spotKeys, styleKey, underKey, widthKey } from '../common/StyleSettings';
 import { KeyFeedback } from './KeyFeedback';
@@ -277,7 +277,8 @@ export class KeyboardStyle {
   // its top and height in px
   private room(screen: display.Display): number[] {
     const top = Math.max(Math.round(STATUS_DP * screen.densityPixels), PANEL_ROOM.above);
-    return [top, screen.height - top - PANEL_ROOM.system - this.markPx(screen)];
+    // the system row is the input method's own (hide and switch at its ends), as Android's under gestures: the mark goes over it
+    return [top, floatingRoom(screen.height, top, PANEL_ROOM.system, this.markPx(screen), true)];
   }
 
   private markPx(screen: display.Display): number {
@@ -476,7 +477,8 @@ export class KeyboardStyle {
     const room = this.room(screen);
     const to = floatingPlace({ x: 0.5, y: 1 }, this.size[0], this.size[1], screen.width, room[1]);
     const from = [this.at[0], this.at[1]];
-    const end = [to.x, room[0] + to.y + this.markPx(screen)];
+    // its bottom on the system bar, where the docked keyboard's is
+    const end = [to.x, screen.height - PANEL_ROOM.system - this.size[1]];
     this.tween((t: number) => this.show(this.size[0], this.size[1], from[0] + (end[0] - from[0]) * t, from[1] + (end[1] - from[1]) * t),
       then);
     return true;

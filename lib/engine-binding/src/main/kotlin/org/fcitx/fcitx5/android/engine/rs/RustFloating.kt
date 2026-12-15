@@ -55,6 +55,16 @@ object RustFloating {
     fun place(spot: Spot, w: Float, h: Float, parentW: Float, parentH: Float): Pair<Float, Float> =
         worked(34, spot.x, spot.y, w, h, parentW, parentH)?.let { it[0].toFloat() to it[1].toFloat() } ?: (0f to 0f)
 
+    /** The height it moves in, px below [topInset]; [overBar]: the docking zone's mark over the system bar, not above it. */
+    fun room(windowHeight: Float, topInset: Float, bottomInset: Float, mark: Float, overBar: Boolean): Float =
+        worked(26, windowHeight, topInset, bottomInset, mark, flag(overBar))?.get(0)?.toFloat()
+            ?: (windowHeight - topInset - if (overBar) maxOf(bottomInset, mark) else bottomInset + mark)
+
+    /** The docking zone mark's margin above the window's bottom: right under the keyboard's lowest place. */
+    fun markMargin(bottomInset: Int, mark: Int, overBar: Boolean): Int =
+        worked(27, bottomInset.toFloat(), mark.toFloat(), flag(overBar))?.get(0)?.toInt()
+            ?: if (overBar) maxOf(bottomInset - mark, 0) else bottomInset
+
     /** [FloatingKeyboard.spot]. */
     fun spot(left: Float, top: Float, w: Float, h: Float, parentW: Float, parentH: Float): Spot =
         worked(35, left, top, w, h, parentW, parentH)?.spot() ?: FloatingKeyboard.DEFAULT
