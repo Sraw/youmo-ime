@@ -3,14 +3,19 @@
 //! `push` through plain JNI in the app (`VoiceDoor`, JNA's crossing being most of a push's budget), through JNA under
 //! Robolectric. What it asks of the engine (the user's words, the blocked phrases) it asks of [VoiceLanguage].
 
+#[cfg(feature = "binding")]
+use crate::UniFfiTag;
 use crate::text::{Utf16, units};
-use crate::{EngineError, RsVoiceSet, UniFfiTag};
+use crate::{EngineError, RsVoiceSet};
+#[cfg(feature = "binding")]
 use jni_sys::{JNIEnv, JNINativeMethod, jbyteArray, jclass, jint, jlong};
 use std::collections::{HashMap, HashSet};
+#[cfg(feature = "binding")]
 use std::ffi::c_void;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+#[cfg(feature = "binding")]
 use uniffi::{Lift, Lower};
 use youmo_engine::voice::homophones::VoiceHomophones;
 use youmo_voice::choice::{self, Language};
@@ -34,6 +39,7 @@ use youmo_voice::writing::{Rule, VoiceWriting};
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Samples(pub Vec<f32>);
 
+#[cfg(feature = "binding")]
 uniffi::custom_type!(Samples, Vec<u8>, {
     // sized up front: a flat_map's size hint is 0, so collecting it regrows the buffer
     lower: |s| {
@@ -52,7 +58,7 @@ uniffi::custom_type!(Samples, Vec<u8>, {
 });
 
 /// What the talk asks of the engine, each answered in time or not at all.
-#[uniffi::export(with_foreign)]
+#[cfg_attr(feature = "binding", uniffi::export(with_foreign))]
 pub trait VoiceLanguage: Send + Sync {
     fn boundaries(&self, texts: Vec<Utf16>) -> HashMap<Utf16, Vec<i32>>;
     fn log_probs(&self, texts: Vec<Utf16>) -> Option<Vec<f32>>;
@@ -88,7 +94,8 @@ impl Language for Lang {
     }
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsEndMark {
     Auto,
     Keep,
@@ -96,7 +103,8 @@ pub enum RsEndMark {
 }
 
 /// The field's traits the end reads, and its app.
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsVoiceField {
     pub is_search: bool,
     pub is_uri: bool,
@@ -107,14 +115,16 @@ pub struct RsVoiceField {
     pub package: Option<String>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsPolishFailure {
     Load,
     Run,
 }
 
 /// 灵敏度.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsSensitivity {
     Normal,
     High,
@@ -129,7 +139,8 @@ fn sensitivity(s: RsSensitivity) -> Sensitivity {
     }
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsRunConfig {
     pub as_it_goes: bool,
     pub composes: bool,
@@ -144,13 +155,15 @@ pub struct RsRunConfig {
     pub marks_as_spaces: bool,
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsVoiceEngine {
     Base,
     Fun,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsPolishTags {
     pub ops: Vec<String>,
     pub afters: Vec<String>,
@@ -158,14 +171,16 @@ pub struct RsPolishTags {
     pub guard: bool,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsWritingRule {
     pub said: Utf16,
     pub written: Utf16,
     pub after_number: bool,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsCalibration {
     pub tick_ms0: f64,
     pub tick_ms_per_s: f64,
@@ -173,7 +188,8 @@ pub struct RsCalibration {
     pub samples: i32,
 }
 
-#[derive(Clone, uniffi::Record)]
+#[derive(Clone)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsLoaded {
     pub engine: RsVoiceEngine,
     /// None: the tagger did not load.
@@ -188,47 +204,54 @@ pub struct RsLoaded {
     pub calibration: RsCalibration,
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Record)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsVadAnswer {
     pub speech: Option<bool>,
     pub odds: Option<f32>,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsSegment {
     pub text: Utf16,
     pub first_time: Option<f32>,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsHeard {
     pub nbest: Vec<Utf16>,
     pub scores: Vec<f32>,
     pub text: Utf16,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsFunResult {
     pub text: Utf16,
     pub ms: i64,
     pub hit_cap: bool,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsLabels {
     pub op: Vec<i32>,
     pub after: Vec<i32>,
     pub num: Vec<i32>,
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsTaken {
     Away,
     Left,
     Gone,
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsFailure {
     NoModel,
     NoMicrophone,
@@ -237,13 +260,15 @@ pub enum RsFailure {
     FunUnavailable,
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsTier {
     Stream,
     PartByPart,
 }
 
-#[derive(Clone, uniffi::Enum)]
+#[derive(Clone)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsVoiceEvent {
     Loading,
     Loaded {
@@ -308,27 +333,31 @@ pub enum RsVoiceEvent {
     },
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsVadAsk {
     pub for_silero: Samples,
     pub odds: Option<Samples>,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsFunCallKind {
     Tick { is_final: bool },
     Whole,
     Seam { prefix: Utf16 },
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsFunPace {
     None,
     Draft,
     Fast,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsFunCall {
     pub kind: RsFunCallKind,
     pub samples: Samples,
@@ -340,7 +369,8 @@ pub struct RsFunCall {
     pub target_ms: i64,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsHint {
     Loading,
     Loaded,
@@ -352,7 +382,8 @@ pub enum RsHint {
     Stopped,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsMessage {
     Nothing,
     CutShort,
@@ -363,7 +394,8 @@ pub enum RsMessage {
     FunUnavailable,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsVoiceOp {
     RunVad {
         asks: Vec<RsVadAsk>,
@@ -408,16 +440,16 @@ pub enum RsVoiceOp {
 }
 
 /// One talk.
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct RsVoiceRun {
     run: Mutex<VoiceRun>,
     // a panic past the run's lock leaves it half done as surely as one inside it
     broken: AtomicBool,
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 impl RsVoiceRun {
-    #[uniffi::constructor]
+    #[cfg_attr(feature = "binding", uniffi::constructor)]
     pub fn new(config: RsRunConfig, language: Arc<dyn VoiceLanguage>) -> Arc<Self> {
         let run = Mutex::new(VoiceRun::new(run_config(config), Box::new(Lang(language))));
         Arc::new(RsVoiceRun { run, broken: AtomicBool::new(false) })
@@ -465,7 +497,7 @@ impl RsVoiceRun {
 }
 
 /// The characters the recognizer writes as tokens of their own: the held ones are kept from its search.
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn voice_recognizer_chars(fun: bool, tokens: Utf16) -> Vec<Utf16> {
     youmo_voice::post::recognizer_chars(fun, &tokens.0).into_iter().map(Utf16).collect()
 }
@@ -499,13 +531,14 @@ fn run_config(c: RsRunConfig) -> RunConfig {
 }
 
 /// silero's threshold for the base voice's detector, which the platform makes.
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn voice_vad_threshold(s: RsSensitivity) -> f32 {
     sensitivity(s).threshold()
 }
 
 /// 试一试's state: per [RsSensitivity] in order, whether it hears speech now and whether it did since the probe opened.
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsProbeState {
     pub level: f32,
     pub speaking: Vec<bool>,
@@ -513,12 +546,12 @@ pub struct RsProbeState {
 }
 
 /// 灵敏度's 试一试 (`youmo_voice::probe`): the platform scores each window [RsVoiceProbe::pcm] gives with silero.
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct RsVoiceProbe(Mutex<VoiceProbe>);
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 impl RsVoiceProbe {
-    #[uniffi::constructor]
+    #[cfg_attr(feature = "binding", uniffi::constructor)]
     pub fn new() -> Arc<Self> {
         Arc::new(RsVoiceProbe(Mutex::new(VoiceProbe::new())))
     }
@@ -712,8 +745,10 @@ fn voice_op(o: VoiceOp) -> RsVoiceOp {
     }
 }
 
+#[cfg(feature = "binding")]
 pub(crate) const CLASS: &[u8] = b"org/fcitx/fcitx5/android/engine/rs/VoiceDoor\0";
 
+#[cfg(feature = "binding")]
 /// # Safety
 /// [handle] is `RsVoiceRun.uniffiCloneHandle()`'s, not yet released.
 unsafe fn run<'a>(handle: jlong) -> &'a RsVoiceRun {
@@ -721,6 +756,7 @@ unsafe fn run<'a>(handle: jlong) -> &'a RsVoiceRun {
     unsafe { &*(handle as u64 as usize as *const RsVoiceRun) }
 }
 
+#[cfg(feature = "binding")]
 // the answer as JniDoor reads it: 0 then the ops, or 1 then the error; nothing unwinds across `extern "system"`
 fn pushed(r: &RsVoiceRun, bytes: Option<Vec<u8>>) -> Vec<u8> {
     let answer = catch_unwind(AssertUnwindSafe(|| {
@@ -743,6 +779,7 @@ fn pushed(r: &RsVoiceRun, bytes: Option<Vec<u8>>) -> Vec<u8> {
     buf
 }
 
+#[cfg(feature = "binding")]
 unsafe extern "system" fn push(env: *mut JNIEnv, _: jclass, handle: jlong, event: jbyteArray) -> jbyteArray {
     // SAFETY: the caller's env and handle
     unsafe {
@@ -751,17 +788,20 @@ unsafe extern "system" fn push(env: *mut JNIEnv, _: jclass, handle: jlong, event
     }
 }
 
+#[cfg(feature = "binding")]
 unsafe extern "system" fn release(_: *mut JNIEnv, _: jclass, handle: jlong) {
     // SAFETY: the count VoiceDoor held, given back once
     let r = unsafe { Arc::from_raw(handle as u64 as usize as *const RsVoiceRun) };
     let _ = catch_unwind(AssertUnwindSafe(|| drop(r)));
 }
 
+#[cfg(feature = "binding")]
 pub(crate) fn methods() -> [JNINativeMethod; 2] {
     use crate::jni_door::method;
     [method(b"push\0", b"(J[B)[B\0", push as *mut c_void), method(b"release\0", b"(J)V\0", release as *mut c_void)]
 }
 
+#[cfg(feature = "binding")]
 /// # Safety
 /// [env] is JNI_OnLoad's.
 pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
@@ -774,7 +814,7 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "binding"))]
 mod tests {
     use super::*;
 

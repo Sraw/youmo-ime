@@ -13,7 +13,8 @@ name = "youmo_typist"
 [dependencies]
 youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
-youmo-engine-ffi = { path = "../ffi" }
+# the engine over mapped files, without Android's UniFFI exports and JNI doors
+youmo-engine-ffi = { path = "../ffi", default-features = false }
 youmo-host = { path = "../host" }
 youmo-os-file = { path = "../os-file" }
 youmo-pack = { path = "../pack" }
