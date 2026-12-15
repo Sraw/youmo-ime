@@ -4,7 +4,6 @@
 use crate::typist::{CONTEXT, Level, OfferedWord, PackListener, Reply, WordOffer, offered};
 use std::collections::HashMap;
 use std::io::ErrorKind;
-use std::os::unix::fs::FileExt;
 use std::sync::Arc;
 use youmo_engine_ffi::{
     EngineError, RsCandidateEntry, RsFormattedText, RsHostEvent, RsHostOut, RsHostSetup, RsHostStrings, RsLayoutHint,
@@ -15,6 +14,7 @@ use youmo_host::host_core::HostSetup;
 use youmo_host::key::KeySyms;
 use youmo_host::module_configs::{self, CHTTRANS, PUNCTUATION};
 use youmo_host::quickphrase_book::{DIR, MINE, QuickPhraseEntry, USED, files};
+use youmo_pack::source::read_exact_at;
 
 /// 繁體's OpenCC data and Unicode input's names, by their names in the data: none, no such conversion or input.
 pub const OPENCC: &str = "engine/opencc-s2tw.data";
@@ -81,7 +81,7 @@ impl ModuleData {
     fn read(&self, name: &str) -> Option<Vec<u8>> {
         let read = self.0.source.open_region(name).and_then(|(f, r)| {
             let mut out = vec![0; r.length as usize];
-            f.read_exact_at(&mut out, r.offset)?;
+            read_exact_at(&f, &mut out, r.offset)?;
             Ok(out)
         });
         let level = |e: &std::io::Error| if e.kind() == ErrorKind::NotFound { Level::Info } else { Level::Warn };

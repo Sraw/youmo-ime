@@ -15,11 +15,13 @@ youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
 youmo-engine-ffi = { path = "../ffi" }
 youmo-host = { path = "../host" }
+youmo-os-file = { path = "../os-file" }
 youmo-pack = { path = "../pack" }
 miniz_oxide = "0.8"
 sha2 = { version = "0.10", default-features = false }
 
 [dev-dependencies]
+youmo-os-file = { path = "../os-file", features = ["testing"] }
 youmo-settings = { path = "../settings" }
 
 [lints]

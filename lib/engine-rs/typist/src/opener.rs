@@ -3,32 +3,31 @@
 //! the pack, so the engine opens on memory alone and says it does not keep what it learns.
 
 use crate::typist::{Level, OpenError, Typist};
-use std::fs::{File, Metadata};
-use std::os::unix::fs::MetadataExt;
+use std::fs::File;
 use std::path::Path;
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
+use youmo_os_file::FileId;
 use youmo_pack::DataSource;
 
 /// A pack file as it is now: an import renames another file over it, which changes these.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Stamp {
-    dev: u64,
-    ino: u64,
+    id: FileId,
     size: u64,
-    modified_ns: i64,
+    modified: Option<SystemTime>,
     base: u64,
 }
 
 impl Stamp {
-    pub(crate) fn of(m: &Metadata, base: u64) -> Stamp {
-        Stamp {
-            dev: m.dev(),
-            ino: m.ino(),
-            size: m.size(),
-            modified_ns: m.mtime().saturating_mul(1_000_000_000).saturating_add(m.mtime_nsec()),
-            base,
-        }
+    pub(crate) fn of(file: &File, base: u64) -> std::io::Result<Stamp> {
+        let m = file.metadata()?;
+        Ok(Stamp { id: FileId::of(file)?, size: m.len(), modified: m.modified().ok(), base })
+    }
+
+    fn at(path: &Path) -> std::io::Result<Stamp> {
+        let m = std::fs::metadata(path)?;
+        Ok(Stamp { id: FileId::at(path)?, size: m.len(), modified: m.modified().ok(), base: 0 })
     }
 }
 
@@ -51,8 +50,7 @@ impl Opener {
         offset_ms: i32,
         wait: Duration,
     ) -> Result<Option<Typist>, String> {
-        let stamp =
-            std::fs::metadata(data).map(|m| Stamp::of(&m, 0)).map_err(|e| format!("{}: {e}", data.display()))?;
+        let stamp = Stamp::at(data).map_err(|e| format!("{}: {e}", data.display()))?;
         self.attempt(stamp, || DataSource::open(data), user_dir, offset_ms, wait, &data.display().to_string())
     }
 
@@ -69,7 +67,7 @@ impl Opener {
         offset_ms: i32,
         wait: Duration,
     ) -> Result<Option<Typist>, String> {
-        let stamp = file.metadata().map(|m| Stamp::of(&m, base)).map_err(|e| format!("{name}: {e}"))?;
+        let stamp = Stamp::of(&file, base).map_err(|e| format!("{name}: {e}"))?;
         let source = || {
             let pack = DataSource::open_within(file, base, size, name)?;
             lent.into_iter().try_fold(pack, |s, (n, f, o, l)| s.lend(&n, f, o, l))

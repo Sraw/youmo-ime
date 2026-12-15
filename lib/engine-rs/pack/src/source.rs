@@ -5,7 +5,6 @@
 use std::collections::HashMap;
 use std::fs::File;
 use std::io;
-use std::os::unix::fs::FileExt;
 use std::path::{Path, PathBuf};
 
 /// A file's place: the file holding it, and where in it.
@@ -155,6 +154,30 @@ fn u32_at(b: &[u8], at: usize) -> u32 {
     u32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
 }
 
+/// Reads [buf] from [f] at [offset], leaving any shared position alone where the system can: Windows' positional
+/// read moves the handle's position, which no reader here relies on.
+#[cfg(unix)]
+pub fn read_exact_at(f: &File, buf: &mut [u8], offset: u64) -> io::Result<()> {
+    std::os::unix::fs::FileExt::read_exact_at(f, buf, offset)
+}
+
+#[cfg(windows)]
+pub fn read_exact_at(f: &File, mut buf: &mut [u8], mut offset: u64) -> io::Result<()> {
+    use std::os::windows::fs::FileExt;
+    while !buf.is_empty() {
+        match f.seek_read(buf, offset) {
+            Ok(0) => return Err(io::ErrorKind::UnexpectedEof.into()),
+            Ok(n) => {
+                buf = &mut buf[n..];
+                offset += n as u64;
+            }
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(())
+}
+
 /// Each STORED entry's data as (offset in [f], length) by its name, the zip lying in [f] from [base] for [size]
 /// bytes; a compressed entry, zip64 or a region past the zip's end is refused, since the engine maps the bytes as
 /// they lie. Read at offsets: [f] may share its position with a descriptor it was duplicated from.
@@ -164,7 +187,7 @@ pub fn stored_entries(f: &File, base: u64, size: u64) -> io::Result<HashMap<Stri
     }
     let tail_len = size.min(END_LEN + MAX_COMMENT);
     let mut tail = vec![0u8; tail_len as usize];
-    f.read_exact_at(&mut tail, base + size - tail_len)?;
+    read_exact_at(f, &mut tail, base + size - tail_len)?;
     let end = (0..=tail.len() - END_LEN as usize)
         .rev()
         .find(|&i| u32_at(&tail, i) == END)
@@ -176,7 +199,7 @@ pub fn stored_entries(f: &File, base: u64, size: u64) -> io::Result<HashMap<Stri
         return Err(bad("zip64 or a directory past the end"));
     }
     let mut dir = vec![0u8; dir_len as usize];
-    f.read_exact_at(&mut dir, base + dir_at)?;
+    read_exact_at(f, &mut dir, base + dir_at)?;
     let mut entries = HashMap::with_capacity(count);
     let mut spans = Vec::with_capacity(count);
     let mut at = 0usize;
@@ -207,10 +230,10 @@ pub fn stored_entries(f: &File, base: u64, size: u64) -> io::Result<HashMap<Stri
         // the data follows the local header, whose extra field may differ in length from the directory's; the
         // header must say what the directory says, so the bytes mapped are the bytes a check read through
         let mut local = [0u8; 30];
-        f.read_exact_at(&mut local, base + local_at)?;
+        read_exact_at(f, &mut local, base + local_at)?;
         let local_name_len = u16_at(&local, 26) as usize;
         let mut local_name = vec![0u8; local_name_len];
-        f.read_exact_at(&mut local_name, base + local_at + 30)?;
+        read_exact_at(f, &mut local_name, base + local_at + 30)?;
         if u32_at(&local, 0) != LOCAL
             || local_name != dir[at_name..name_end]
             || u16_at(&local, 8) != STORED
@@ -256,7 +279,6 @@ mod tests {
 
     #[test]
     fn a_pack_renamed_over_after_the_open_is_not_read_at_the_old_offsets() {
-        use std::os::unix::fs::FileExt;
         let d = scratch("renamed");
         let p = d.join("t.youmopack");
         std::fs::write(&p, stored_zip(&[("engine/a.data", b"abcdef")])).unwrap();
@@ -267,7 +289,7 @@ mod tests {
         std::fs::rename(&part, &p).unwrap();
         let (f, r) = src.open_region("engine/a.data").unwrap();
         let mut got = vec![0u8; r.length as usize];
-        f.read_exact_at(&mut got, r.offset).unwrap();
+        read_exact_at(&f, &mut got, r.offset).unwrap();
         assert_eq!(got, b"abcdef");
     }
 
@@ -289,25 +311,25 @@ mod tests {
         assert_eq!(hap_fd.stream_position().unwrap(), 3);
         let (f, r) = src.open_region("engine/a.data").unwrap();
         let mut got = vec![0u8; r.length as usize];
-        f.read_exact_at(&mut got, r.offset).unwrap();
+        read_exact_at(&f, &mut got, r.offset).unwrap();
         assert_eq!(got, b"abcdef");
         assert!(DataSource::open_within(File::open(&p).unwrap(), base, hap.len() as u64, "rawfile").is_err());
         // a file the pack lacks, lent from the HAP's header; the pack's own still read from the pack
         let lent = src.lend("engine/b.data", File::open(&p).unwrap(), 2, 6).unwrap().try_clone().unwrap();
         let (f, r) = lent.open_region("engine/b.data").unwrap();
         let mut got = vec![0u8; r.length as usize];
-        f.read_exact_at(&mut got, r.offset).unwrap();
+        read_exact_at(&f, &mut got, r.offset).unwrap();
         assert_eq!(got, b"header");
         let (f, r) = lent.open_region("engine/a.data").unwrap();
         let mut got = vec![0u8; r.length as usize];
-        f.read_exact_at(&mut got, r.offset).unwrap();
+        read_exact_at(&f, &mut got, r.offset).unwrap();
         assert_eq!(got, b"abcdef");
         assert!(lent.open_region("engine/c.data").is_err());
         // a file the pack has: the pack's, not the lent one
         let both = lent.lend("engine/a.data", File::open(&p).unwrap(), 2, 6).unwrap();
         let (f, r) = both.open_region("engine/a.data").unwrap();
         let mut got = vec![0u8; r.length as usize];
-        f.read_exact_at(&mut got, r.offset).unwrap();
+        read_exact_at(&f, &mut got, r.offset).unwrap();
         assert_eq!(got, b"abcdef");
         assert_eq!(both.find("engine/a.data").unwrap().length, 6);
         assert_ne!(both.find("engine/a.data").unwrap().file, Path::new("lent/engine/a.data"));

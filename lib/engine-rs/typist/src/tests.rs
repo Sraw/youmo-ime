@@ -11,8 +11,7 @@ use crate::typist::{
 use crate::word_files::{
     BatchRow, ImportDone, MAX_LEARNED, MAX_LINES, MAX_TEXT, MAX_WORDS, Prepared, Refusal, charset_shown, prepare,
 };
-use std::fs::{File, Permissions};
-use std::os::unix::fs::PermissionsExt;
+use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -517,8 +516,9 @@ fn an_open_engine_keeps_its_store_through_a_let_go() {
 #[test]
 fn a_lock_that_cannot_be_made_for_another_reason_fails_the_open() {
     let root = scratch("nolock-root");
-    // a lock whose file cannot be made (here: a link into a directory that is not there), its directory writable
-    std::os::unix::fs::symlink("/nonexistent/youmo/engine.lock", root.join("engine.lock")).unwrap();
+    // a lock whose file cannot be made (here: a link, a junction on Windows, into a directory that is not there),
+    // its directory writable
+    youmo_os_file::testing::link_dir(Path::new("/nonexistent/youmo/engine.lock"), &root.join("engine.lock")).unwrap();
     let e = Typist::open(&pack("nolock"), Some(&root.join("engine")), ZONE, NOW).err();
     assert!(matches!(e, Some(OpenError::Failed(_))), "{e:?}");
 }
@@ -559,7 +559,7 @@ fn listing(d: &Path) -> Vec<(String, u64)> {
 
 fn set_mode(paths: &[&Path], mode: u32) {
     for p in paths {
-        std::fs::set_permissions(p, Permissions::from_mode(mode)).unwrap();
+        youmo_os_file::testing::set_mode(p, mode);
     }
 }
 

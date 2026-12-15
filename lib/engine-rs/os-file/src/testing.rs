@@ -1,0 +1,69 @@
+//! Links and modes for tests, each the system's own: Unix's symlinks and modes; Windows' junctions, symlinks (which
+//! need the privilege Developer Mode gives) and deny entries for everyone, which bind an administrator too.
+
+use std::io;
+use std::path::Path;
+
+/// [at] a link to the directory [target], absolute: a symlink, on Windows a junction (no privilege needed).
+pub fn link_dir(target: &Path, at: &Path) -> io::Result<()> {
+    #[cfg(unix)]
+    return std::os::unix::fs::symlink(target, at);
+    #[cfg(windows)]
+    {
+        let made = std::process::Command::new("cmd").arg("/c").arg("mklink").arg("/J").arg(at).arg(target).output()?;
+        if made.status.success() { Ok(()) } else { Err(io::Error::other(String::from_utf8_lossy(&made.stderr))) }
+    }
+}
+
+/// [at] a link to the file [target]. Windows refuses one without the privilege: [no_privilege] says so.
+pub fn link_file(target: &Path, at: &Path) -> io::Result<()> {
+    #[cfg(unix)]
+    return std::os::unix::fs::symlink(target, at);
+    #[cfg(windows)]
+    return std::os::windows::fs::symlink_file(target, at);
+}
+
+/// Whether [e] is Windows' refusal of a symlink to a user without the privilege (ERROR_PRIVILEGE_NOT_HELD).
+pub fn no_privilege(e: &io::Error) -> bool {
+    cfg!(windows) && e.raw_os_error() == Some(1314)
+}
+
+/// The link [at] removed, not what it leads to; a junction is a directory to Windows.
+pub fn unlink(at: &Path) -> io::Result<()> {
+    if cfg!(windows) && std::fs::symlink_metadata(at)?.is_dir() {
+        std::fs::remove_dir(at)
+    } else {
+        std::fs::remove_file(at)
+    }
+}
+
+/// [p]'s Unix mode. On Windows the owner's bits alone count: no read denies reading (a directory's listing), no
+/// write denies writing, appending and, in a directory, adding and deleting; a directory not to be searched passes
+/// its denial to what is in it, as Windows lets anyone through to a name it knows; a mode with all lifts it.
+pub fn set_mode(p: &Path, mode: u32) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(p, std::fs::Permissions::from_mode(mode)).unwrap();
+    }
+    #[cfg(windows)]
+    {
+        let icacls = |args: &[&str]| {
+            let done = std::process::Command::new("icacls").arg(p).args(args).output().unwrap();
+            assert!(done.status.success(), "icacls {}: {}", p.display(), String::from_utf8_lossy(&done.stdout));
+        };
+        // everyone, by SID: the group's name differs by the system's language
+        icacls(&["/remove:d", "*S-1-1-0"]);
+        let mut denied = Vec::new();
+        if mode & 0o400 == 0 {
+            denied.push("R");
+        }
+        if mode & 0o200 == 0 {
+            denied.extend(["W", "DC"]);
+        }
+        let inherited = if p.is_dir() && mode & 0o100 == 0 { "(OI)(CI)" } else { "" };
+        if !denied.is_empty() {
+            icacls(&["/deny", &format!("*S-1-1-0:{inherited}({})", denied.join(","))]);
+        }
+    }
+}

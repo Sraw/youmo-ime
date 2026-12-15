@@ -346,7 +346,11 @@ fn what_a_restore_will_lack_is_told() {
     put(p, "files/layouts/My Own.xml", layout_xml("x"));
     put(p, "f", "x");
     put(p, "pack/theme.xml", theme_named("mint"));
-    std::os::unix::fs::symlink(p.join("f"), p.join("ext/data/pinyin/commonwords.txt")).unwrap();
+    if let Err(e) = youmo_os_file::testing::link_file(&p.join("f"), &p.join("ext/data/pinyin/commonwords.txt")) {
+        assert!(youmo_os_file::testing::no_privilege(&e), "{e}");
+        eprintln!("skipped: Windows makes a symlink only with the privilege (Developer Mode)");
+        return;
+    }
     let android = vec![("shared_prefs/A.xml".into(), p.join("f")), ("shared_prefs/a.xml".into(), p.join("f"))];
     let custom_themes = vec![CustomTheme { name: "mint".into(), pack: p.join("pack") }];
     let settings = json!({"auto_pairs": "埋下的词", "light_mode_theme": "没有的", "dark_mode_theme": "later#dark",
@@ -412,8 +416,7 @@ fn no_backup_of_a_phone_half_there() {
     let android = || Own { android: vec![("shared_prefs/large".into(), large.clone())], ..own(json!({})) };
     export(&ph.roots, &ph.caps, android(), &out).unwrap();
     assert!(out.exists() && !part.exists());
-    use std::os::unix::fs::PermissionsExt;
-    fs::set_permissions(&large, fs::Permissions::from_mode(0o000)).unwrap();
+    youmo_os_file::testing::set_mode(&large, 0o000);
     // root opens it all the same
     if fs::File::open(&large).is_err() {
         assert!(export(&ph.roots, &ph.caps, android(), &out).is_err());
@@ -421,7 +424,7 @@ fn no_backup_of_a_phone_half_there() {
     } else {
         eprintln!("skipped: a file that does not open, as root");
     }
-    fs::set_permissions(&large, fs::Permissions::from_mode(0o644)).unwrap();
+    youmo_os_file::testing::set_mode(&large, 0o644);
 
     let ph = full(b"d");
     let mut begun = collect(&ph.roots, &ph.caps, own(json!({}))).unwrap();
