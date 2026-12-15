@@ -1,0 +1,8 @@
+# Windows-only S0 tools, cross-built on the Mac with `cargo xwin build --release --target x86_64-pc-windows-msvc`.
+# Kept out of lib/engine-rs: they need unsafe Win32 calls and nothing here ships.
+[workspace]
+resolver = "2"
+members = ["devtip", "probe", "winprobe"]
+
+[profile.release]
+panic = "abort"
