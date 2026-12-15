@@ -274,6 +274,14 @@ pub fn floating_kept_spot(x: f64, y: f64, old: FloatSpot) -> FloatSpot {
     spot_of(floating::kept_spot(x as f32, y as f32, Spot { x: old.x as f32, y: old.y as f32 }))
 }
 
+/// The height the floating keyboard moves in, px below [top_inset]; [over_bar]: the docking zone's mark over the system
+/// row, not above it.
+#[cfg(target_env = "ohos")]
+#[napi(catch_unwind)]
+pub fn floating_room(window_height: f64, top_inset: f64, bottom_inset: f64, mark: f64, over_bar: bool) -> f64 {
+    f64::from(floating::room(window_height as f32, top_inset as f32, bottom_inset as f32, mark as f32, over_bar))
+}
+
 /// Where a keyboard [w] by [h] at [spot] goes in a room [room_w] by [room_h], in px from its corner.
 #[cfg(target_env = "ohos")]
 #[napi(catch_unwind)]

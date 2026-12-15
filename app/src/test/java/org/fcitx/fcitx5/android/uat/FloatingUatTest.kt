@@ -9,10 +9,13 @@ import android.graphics.Canvas
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.os.Vibrator
+import android.provider.Settings
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -39,6 +42,7 @@ import org.fcitx.fcitx5.android.scene.Shape
 import org.fcitx.fcitx5.android.scene.layout.KeyAttrs
 import org.fcitx.fcitx5.android.scene.layout.Text
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.utils.navbarFrameHeight
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -211,6 +215,51 @@ class FloatingUatTest {
         h.relayout()
         assertTrue(floatingNow())
         assertTrue("back at $at: ${keys()}", abs(keys().left - at.left) <= 2 && abs(keys().top - at.top) <= 2)
+    }
+
+    @Test
+    @Uat("TB-371")
+    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
+    fun turnedItGoesDownToTheGestureBarsFrameAndTheMarkGoesOverTheFrame() {
+        val frame = RuntimeEnvironment.getApplication().navbarFrameHeight()
+        // gesture navigation as the emulator has it: the bar 24 dp, its frame (switcher and hide buttons) 48 dp
+        val (lowest, mark) = lowestWith(bar = (24 * dp).roundToInt(), frame = frame)
+        assertEquals("on the frame: $lowest of $screenH", (screenH - frame).toFloat(), lowest.toFloat(), 2f)
+        assertEquals("the mark right under it, within the frame: $mark", lowest.toFloat(), mark.top.toFloat(), 2f)
+        assertTrue("$mark", mark.bottom <= screenH)
+    }
+
+    @Test
+    @Uat("TB-34")
+    fun aboveAButtonBarTheMarkKeepsABandOfItsOwn() {
+        // three buttons: the bar's scrim would hide the mark
+        val bar = RuntimeEnvironment.getApplication().navbarFrameHeight()
+        val (lowest, mark) = lowestWith(bar = bar, frame = bar)
+        val markPx = mark.height()
+        assertEquals("above the bar and the mark: $lowest of $screenH", (screenH - bar - markPx).toFloat(), lowest.toFloat(), 2f)
+        assertEquals("the mark right under it, on the bar: $mark", lowest.toFloat(), mark.top.toFloat(), 2f)
+        assertEquals("the bar under it", (screenH - bar).toFloat(), mark.bottom.toFloat(), 2f)
+    }
+
+    /** Dragged down into the docking zone under these insets: its lowest bottom and the mark, the finger then lifted halfway up. */
+    private fun lowestWith(bar: Int, frame: Int): Pair<Int, android.graphics.Rect> {
+        // the setting left unwritten, as some ROMs do: the insets tell gestures (a tappable frame over a thinner bar)
+        Settings.Secure.putInt(RuntimeEnvironment.getApplication().contentResolver, "navigation_mode", 0)
+        prefs.setStyle(KeyboardStyle.FLOATING)
+        h.start()
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, bar))
+            .setInsets(WindowInsetsCompat.Type.systemGestures(), Insets.of(0, 0, 0, frame))
+            .setInsets(WindowInsetsCompat.Type.tappableElement(), Insets.of(0, 0, 0, frame))
+            .build().toWindowInsets()!!
+        h.inputView.onApplyWindowInsets(insets)
+        h.relayout()
+        h.drag(grip(), screenW / 2f, screenH.toFloat(), lift = false)
+        val mark = h.box(checkNotNull(dockMark()) { "the mark at the bottom" })
+        val lowest = maxOf(keys().bottom, h.box(grip()).bottom)
+        h.move(screenW / 2f, screenH / 2f, lift = true)
+        assertTrue(floating)
+        return lowest to mark
     }
 
     @Test

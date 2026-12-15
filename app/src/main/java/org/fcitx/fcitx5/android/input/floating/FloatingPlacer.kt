@@ -40,6 +40,13 @@ class FloatingPlacer(private val parent: View, private val view: View, private v
             if (view.isLaidOut) place()
         }
 
+    /** Gesture navigation: the docking zone's mark goes over the bar, not above it. */
+    var markOverBar = false
+        set(value) {
+            field = value
+            if (view.isLaidOut) place()
+        }
+
     private var moved = false
 
     val dragging get() = moved
@@ -56,8 +63,8 @@ class FloatingPlacer(private val parent: View, private val view: View, private v
 
     private val location = IntArray(2)
 
-    /** Px, from [topInset] down. */
-    val room get() = (parent.height - bottomInset - topInset - markHeight).toFloat()
+    /** Px, from [topInset] down; the docking zone's mark under it. */
+    val room get() = RustFloating.room(parent.height.toFloat(), topInset.toFloat(), bottomInset.toFloat(), markHeight.toFloat(), markOverBar)
 
     fun place() {
         val (left, top) = RustFloating.place(spot, view.width.toFloat(), view.height.toFloat(), parent.width.toFloat(), room)

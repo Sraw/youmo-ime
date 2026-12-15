@@ -665,7 +665,7 @@ class InputView(
         val compat = WindowInsetsCompat.toWindowInsetsCompat(insets)
         roomInset = compat.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()).top
         val cutoutsMoved = cutouts != KeyboardArea.cutoutsBeside(context, compat).also { cutouts = it }
-        if (floating) floatingController.insets(floatingBottomInset(insets), roomInset)
+        if (floating) floatingController.insets(floatingBottomInset(insets), roomInset, KeyboardArea.gestureNavigation(context, compat))
         bottomPaddingSpace.updateLayoutParams<LayoutParams> {
             // 贴底: no room for the bar, for ROMs whose hidden gesture line still takes it
             bottomMargin = if (floating || KeyboardArea.bottomFlush()) 0 else navBar

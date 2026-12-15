@@ -3010,6 +3010,7 @@ export const floatingSize: (keptWidthDp: number, screenWidthDp: number, dockedWi
   barsPx: number, roomPx: number) => FloatSize;
 export const floatingKeptSpot: (x: number, y: number, old: FloatSpot) => FloatSpot;
 export const floatingPlace: (spot: FloatSpot, w: number, h: number, roomW: number, roomH: number) => FloatSpot;
+export const floatingRoom: (windowHeight: number, topInset: number, bottomInset: number, mark: number, overBar: boolean) => number;
 export const floatingSpot: (left: number, top: number, w: number, h: number, roomW: number, roomH: number) => FloatSpot;
 export const floatingGrowsDown: (handleBottom: boolean, top: number, bottom: number, roomTop: number, roomBottom: number) => boolean;
 

@@ -190,6 +190,18 @@ impl Resize {
     }
 }
 
+/// The height it moves in, px from `top_inset` down. `over_bar`: the mark may go over the system bar, which takes no
+/// touch of ours and, a gesture bar's, is bare between its end buttons; a button bar's scrim hides it, so there it
+/// goes above.
+pub fn room(window_height: f32, top_inset: f32, bottom_inset: f32, mark: f32, over_bar: bool) -> f32 {
+    window_height - top_inset - if over_bar { bottom_inset.max(mark) } else { bottom_inset + mark }
+}
+
+/// The mark's margin above the window's bottom: right under the keyboard's lowest place ([room]).
+pub fn mark_margin(bottom_inset: i32, mark: i32, over_bar: bool) -> i32 {
+    if over_bar { (bottom_inset - mark).max(0) } else { bottom_inset }
+}
+
 pub fn place(spot: Spot, (w, h): (f32, f32), (parent_w, parent_h): (f32, f32)) -> (f32, f32) {
     let at = |share: f32, room: f32| share.clamp(0.0, 1.0) * at_least(room, 0.0);
     (at(spot.x, parent_w - w), at(spot.y, parent_h - h))
