@@ -22,7 +22,8 @@ fn a_script_replays_alone_as_in_the_check() {
 #[test]
 fn a_missing_file_is_a_line_not_a_panic() {
     let got = youmo_replay::replay("host", "> activate 1", Path::new("/nonexistent"));
-    assert!(got.starts_with("! panic: /nonexistent/"), "{got}");
+    let under = Path::new("/nonexistent").join("");
+    assert!(got.starts_with(&format!("! panic: {}", under.display())), "{got}");
 }
 
 #[test]

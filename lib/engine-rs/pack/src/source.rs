@@ -308,6 +308,9 @@ mod tests {
         let mut hap_fd = File::open(&p).unwrap();
         hap_fd.seek(SeekFrom::Start(3)).unwrap();
         let src = DataSource::open_within(hap_fd.try_clone().unwrap(), base, pack.len() as u64, "rawfile").unwrap();
+        // HarmonyOS's HAP descriptor is the one shared: Windows' positional read moves a position, and no Windows
+        // caller shares one
+        #[cfg(unix)]
         assert_eq!(hap_fd.stream_position().unwrap(), 3);
         let (f, r) = src.open_region("engine/a.data").unwrap();
         let mut got = vec![0u8; r.length as usize];

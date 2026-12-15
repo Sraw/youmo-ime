@@ -487,7 +487,7 @@ impl Dictionaries {
             let temp = self.path(&format!("{}{TMP}", now_name(&name, true)));
             write_synced(&temp, &gzip(&bytes))?;
             File::options().write(true).open(&temp)?.set_modified(fs::metadata(&from)?.modified()?)?;
-            fs::rename(&temp, &dest)?;
+            youmo_os_file::rename(&temp, &dest)?;
             fs::remove_file(&from)?;
         }
         Ok(())
@@ -563,7 +563,7 @@ impl Dictionaries {
             if self.has(name) {
                 return Err(io::Error::new(io::ErrorKind::AlreadyExists, "taken"));
             }
-            fs::rename(&temp, self.path(&now_name(name, true)))
+            youmo_os_file::rename(&temp, self.path(&now_name(name, true)))
         });
         let _ = fs::remove_file(&temp);
         match made {
@@ -587,7 +587,7 @@ impl Dictionaries {
         for (from, to) in [(text_name(name, !on), text_name(name, on)), (now_name(name, !on), now_name(name, on))] {
             let from = self.path(&from);
             if from.exists() {
-                fs::rename(from, self.path(&to))?;
+                youmo_os_file::rename(from, self.path(&to))?;
             }
         }
         Ok(true)
@@ -676,7 +676,7 @@ impl Dictionaries {
         let compiled = dictionary_compiler::compile(&lines, &stamp, fingerprint, in_base, &names)
             .map_err(|e| format!("{FILE}: {e}"))?;
         let temp = self.path(&format!("{FILE}{TMP}"));
-        write_synced(&temp, &compiled.bytes).and_then(|_| fs::rename(&temp, &dest)).map_err(|e| {
+        write_synced(&temp, &compiled.bytes).and_then(|_| youmo_os_file::rename(&temp, &dest)).map_err(|e| {
             let _ = fs::remove_file(&temp);
             at(e)
         })?;

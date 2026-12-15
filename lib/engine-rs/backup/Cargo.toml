@@ -16,6 +16,7 @@ path = "src/main.rs"
 
 [dependencies]
 youmo-engine = { path = "../core" }
+youmo-os-file = { path = "../os-file" }
 youmo-scene = { path = "../scene" }
 youmo-settings = { path = "../settings" }
 youmo-zip = { path = "../zip" }
