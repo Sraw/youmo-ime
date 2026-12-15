@@ -80,10 +80,13 @@ jobs:
             lib/engine-rs
             win
 
-      # The HarmonyOS and iOS bindings build only for their own platforms
+      # The crates a Windows engine is made of: the bindings for other platforms, the web build and the CLI are not
       - name: Run the Rust engine's tests
         working-directory: lib/engine-rs
-        run: cargo test --locked --workspace --exclude youmo-engine-ohos --exclude youmo-voice-ohos --exclude youmo-engine-ios
+        run: >-
+          cargo test --locked -p youmo-engine -p youmo-engine-kernel -p youmo-host -p youmo-board -p youmo-typist
+          -p youmo-settings -p youmo-pack -p youmo-backup -p youmo-kept -p youmo-themes -p youmo-zip -p youmo-scene
+          -p youmo-replay -p youmo-voice -p youmo-os-file
 
       # The products the sentence models run, scalar against this CPU's SIMD loops, µs per call; whole scores need the
       # text pack's models, which this job does not download
