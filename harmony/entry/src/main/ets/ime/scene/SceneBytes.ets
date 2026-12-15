@@ -337,6 +337,66 @@ export class SlotNode {
   // a scroll slot's list and how many of its items are in view at once
   list: string | undefined = undefined;
   show: number = 0;
+
+  // a list over it shows its items here, not in the keys' gap around it, as Android's ScrollColumn padded by the gap:
+  // its fills (the look's face and depth), else its border line, else the slot inset by the gap [keys] are inset by
+  // (a borderless theme fills nothing)
+  face(keys: KeyNode[] = []): Box {
+    const o = this.bounds;
+    const drawn = spanned(o, this.ops, filled) ?? spanned(o, this.ops, stroked);
+    if (drawn !== undefined) {
+      return drawn;
+    }
+    let h = Infinity;
+    let v = Infinity;
+    for (const k of keys) {
+      const f = k.shape.bounds;
+      if (f.width > 0 && f.height > 0 && f.left >= k.bounds.left && f.top >= k.bounds.top) {
+        h = Math.min(h, f.left - k.bounds.left);
+        v = Math.min(v, f.top - k.bounds.top);
+      }
+    }
+    h = h === Infinity ? 0 : h;
+    v = v === Infinity ? 0 : v;
+    const g = new Box(o.left + h, o.top + v, o.right - h, o.bottom - v);
+    return g.width > 0 && g.height > 0 ? g : o;
+  }
+}
+
+// the union of the shapes [of] picks among [ops], within [o]; undefined where there is none
+function spanned(o: Box, ops: Op[], of: (op: Op) => Shape | undefined): Box | undefined {
+  let l = Infinity;
+  let t = Infinity;
+  let r = -Infinity;
+  let b = -Infinity;
+  for (const op of ops) {
+    const s = of(op);
+    if (s !== undefined) {
+      l = Math.min(l, s.bounds.left);
+      t = Math.min(t, s.bounds.top);
+      r = Math.max(r, s.bounds.right);
+      b = Math.max(b, s.bounds.bottom);
+    }
+  }
+  const f = new Box(Math.max(l, o.left), Math.max(t, o.top), Math.min(r, o.right), Math.min(b, o.bottom));
+  return f.width > 0 && f.height > 0 ? f : undefined;
+}
+
+function filled(op: Op): Shape | undefined {
+  if (op instanceof FillOp) {
+    return op.shape;
+  }
+  if (op instanceof GradientOp) {
+    return op.shape;
+  }
+  if (op instanceof NineSliceOp) {
+    return op.shape;
+  }
+  return op instanceof PictureOp ? op.shape : undefined;
+}
+
+function stroked(op: Op): Shape | undefined {
+  return op instanceof StrokeOp ? op.shape : undefined;
 }
 
 export class Problem {

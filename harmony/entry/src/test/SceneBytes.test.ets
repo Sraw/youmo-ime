@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { SceneSize } from 'libyoumo_ohos.so';
-import { Lacking, MAX_ROUNDS, Op, PopupAnswer, SceneBytes, TextOp, untilSized } from '../main/ets/ime/scene/SceneBytes';
+import { Box, FillOp, GradientOp, KeyNode, Lacking, MAX_ROUNDS, NineSliceOp, Op, PictureOp, PopupAnswer, SceneBytes,
+  ShadowOp, Shape, SlotNode, StrokeOp, TextOp, untilSized } from '../main/ets/ime/scene/SceneBytes';
 
 // contract: youmo-scene's wire::popup for a preview of "q" over a 100 px key in the pixel theme (env 1080 by 720 at
 // 2.625), as ffi-ohos answers it: first the texts it lacks, then, told their sizes (FixedMeasurer), the scene. Copied
@@ -57,6 +58,14 @@ function sizeOf(t: Lacking): SceneSize {
     inkLeft: 0, inkTop: -8, inkRight: 10, inkBottom: 0, top: -10, bottom: 3
   };
   return s;
+}
+
+function rect(l: number, t: number, r: number, b: number): Shape {
+  return new Shape(new Box(l, t, r, b), [0, 0, 0, 0], undefined);
+}
+
+function at(b: Box): string {
+  return `${b.left},${b.top},${b.right},${b.bottom}`;
 }
 
 function thrown(f: () => void): string {
@@ -126,6 +135,50 @@ export default function sceneBytesTest() {
       expect(a?.scene !== undefined).assertTrue();
       expect(asked).assertEqual(2);
       expect(told.join(',')).assertEqual('q');
+    });
+
+    // the nine keys' column drew its syllables in the keys' gap around its face (T9-115)
+    it('a_slots_face_is_its_fills_not_its_shadow_nor_its_text', 0, () => {
+      const slot = new SlotNode();
+      slot.bounds = new Box(0, 100, 60, 400);
+      // the shadow wider, the depth's fill under the face's, a label
+      slot.ops = [new ShadowOp(rect(-4, 96, 64, 410), 4, 0),
+        new FillOp(rect(5, 110, 55, 395), 1, rect(5, 110, 55, 390)), new FillOp(rect(5, 110, 55, 390), 2, undefined),
+        new TextOp()];
+      expect(at(slot.face())).assertEqual('5,110,55,395');
+      slot.ops = [new ShadowOp(rect(-4, 96, 64, 410), 4, 0)];
+      expect(at(slot.face())).assertEqual('0,100,60,400');
+    });
+
+    it('a_slots_face_is_any_kind_of_fill_cut_to_the_slot', 0, () => {
+      const slot = new SlotNode();
+      slot.bounds = new Box(0, 100, 60, 400);
+      slot.ops = [new GradientOp(rect(5, 110, 55, 395), 0, [1, 2], [0, 1])];
+      expect(at(slot.face())).assertEqual('5,110,55,395');
+      slot.ops = [new NineSliceOp(rect(4, 108, 56, 396), 'key.9.png', [1, 1, 1, 1], 3, undefined)];
+      expect(at(slot.face())).assertEqual('4,108,56,396');
+      // a picture past the slot's edge: the slot's edge
+      slot.ops = [new PictureOp(rect(-10, 90, 50, 390), undefined, undefined, undefined)];
+      expect(at(slot.face())).assertEqual('0,100,50,390');
+    });
+
+    // a borderless theme fills nothing: its border line, else the keys' gap
+    it('a_slot_with_no_fill_has_its_border_or_the_keys_gap_for_its_face', 0, () => {
+      const slot = new SlotNode();
+      slot.bounds = new Box(0, 100, 60, 400);
+      slot.ops = [new StrokeOp(rect(6, 111, 54, 394), 2, 1), new TextOp()];
+      expect(at(slot.face())).assertEqual('6,111,54,394');
+      const key = (l: number, t: number, r: number, b: number, face: Shape): KeyNode => {
+        const k = new KeyNode();
+        k.bounds = new Box(l, t, r, b);
+        k.shape = face;
+        return k;
+      };
+      // a letter inset 4 by 5 (its depth below), the space bar further in
+      const keys = [key(60, 100, 160, 200, rect(64, 105, 156, 193)), key(60, 200, 260, 300, rect(90, 220, 230, 280))];
+      slot.ops = [new TextOp()];
+      expect(at(slot.face(keys))).assertEqual('4,105,56,395');
+      expect(at(slot.face())).assertEqual('0,100,60,400');
     });
 
     it('an_answer_that_never_comes_gives_up_after_its_rounds', 0, () => {

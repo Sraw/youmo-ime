@@ -350,6 +350,44 @@ def t9112(d):
     return f"左列末尾 {letters[-3:]}，A 读作「{said}」；候选 {c[:2]}，框里「{got}」"
 
 
+def _nine_column(d):
+    """the nine keys' column (List nine-side) and its items in view, [(index, text, (l, t, r, b))] top down: the layout
+    gives an item's bounds cut at the list's, the face's padding included"""
+    from uat import _layout_nodes
+    import re
+    nodes = _layout_nodes(d.hdc.layout(), "nine-side")
+    box = lambda n: tuple(int(v) for v in re.findall(r"-?\d+", n["bounds"]))
+    if "nine-side" not in nodes:
+        raise Blocked("鸿蒙的键盘上没有九键左列")
+    items = sorted(((int(k.rsplit("-", 1)[1]), n.get("text", ""), box(n)) for k, n in nodes.items() if k != "nine-side"),
+                   key=lambda i: i[2][1])
+    return box(nodes["nine-side"]), items
+
+
+@case("T9-115", base="B0-九键", visual=True, platforms="harmony")
+def t9_115(d):
+    t9(d, "42")
+    col, _ = _nine_column(d)
+    x, top, bottom = (col[0] + col[2]) // 2, col[1], col[3]
+    d.hdc.sh(f"uitest uiInput fling {x} {bottom - 40} {x} {top + 40} 8000")
+    time.sleep(2)
+    t9(d, "6")
+    col, items = _nine_column(d)
+    d.shot("kb", "426：左列从 hao 开始，字都在灰色底里")
+    whole = [i for i in items if i[2][3] - i[2][1] >= (items[0][2][3] - items[0][2][1]) - 2]
+    pad = items[0][2][1] - col[1]
+    check(items and items[0][0] == 0, f"甩过再点 6，左列最上面是 {items[:1]}，不是第一个音节")
+    check(pad > 0, f"第一项 {items[0][2]} 顶着列的上边 {col}，没留出键之间的空隙")
+    check(len(whole) == 4 and whole[-1][2][3] <= col[3] - pad + 2, f"整项 {whole}（列 {col}）")
+    d.hdc.sh(f"uitest uiInput fling {x} {bottom - 40} {x} {top + 40} 8000")
+    time.sleep(2)
+    col, flung = _nine_column(d)
+    d.shot("kb", "往上甩停稳：上下两头都不露出灰色底")
+    rest = [i for i in flung if i[2][1] >= col[1] + pad - 2]
+    check(rest and abs(rest[0][2][1] - (col[1] + pad)) <= 2, f"甩停后整项从 {rest[:1]} 起，不在列的底色上边 {col[1] + pad}")
+    return f"426 最上面 {items[0][1]}，离列顶 {pad} px；甩停后从 {rest[0][1]} 起"
+
+
 @case("T9-102", base="B0-九键", visual=True)
 def t9102(d):
     p = script("04-panels")
