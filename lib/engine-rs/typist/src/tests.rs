@@ -516,9 +516,18 @@ fn an_open_engine_keeps_its_store_through_a_let_go() {
 #[test]
 fn a_lock_that_cannot_be_made_for_another_reason_fails_the_open() {
     let root = scratch("nolock-root");
-    // a lock whose file cannot be made (here: a link, a junction on Windows, into a directory that is not there),
-    // its directory writable
-    youmo_os_file::testing::link_dir(Path::new("/nonexistent/youmo/engine.lock"), &root.join("engine.lock")).unwrap();
+    // a lock whose file cannot be made (here: a link into a directory that is not there), its directory writable;
+    // a file link on Windows, which refuses a junction (a directory) as denied, the read-only container's error
+    let (gone, lock) = (Path::new("/nonexistent/youmo/engine.lock"), root.join("engine.lock"));
+    if cfg!(windows) {
+        if let Err(e) = youmo_os_file::testing::link_file(gone, &lock) {
+            assert!(youmo_os_file::testing::no_privilege(&e), "{e}");
+            eprintln!("skipped: Windows makes a symlink only with the privilege (Developer Mode)");
+            return;
+        }
+    } else {
+        youmo_os_file::testing::link_dir(gone, &lock).unwrap();
+    }
     let e = Typist::open(&pack("nolock"), Some(&root.join("engine")), ZONE, NOW).err();
     assert!(matches!(e, Some(OpenError::Failed(_))), "{e:?}");
 }
