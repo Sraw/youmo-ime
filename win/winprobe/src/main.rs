@@ -51,7 +51,8 @@ mod win {
     const ADDR: &str = "127.0.0.1:47800";
 
     fn log(msg: &str) {
-        let line = format!("{:?} {msg}\n", std::time::SystemTime::now());
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+        let line = format!("{}.{:03} {msg}\n", now.as_secs(), now.subsec_millis());
         if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(r"C:\youmo\winprobe.log") {
             let _ = f.write_all(line.as_bytes());
         }
