@@ -111,8 +111,8 @@ youmo-replay's cases through the N-API binding (every layer's answers byte for b
 keyboard's own doors as Android's)
 run on a device or emulator only: `harmony/tools/replay.sh` (the library with its `replay` feature, both HAPs, the files
 pushed into the app's sandbox, `entry/src/ohosTest` run by `aa test`); not in CI, a gate before merging. With them the
-480 inks below, written through `Handwriting` (the text pack: `HARMONY_TEXT_PACK`).
-The handwriting models against Android's readings of 480 inks: `harmony/tools/ink-check.sh`, also on a device only, for
+520 inks below, written through `Handwriting` (the text pack: `HARMONY_TEXT_PACK`).
+The handwriting models against Android's readings of 520 inks: `harmony/tools/ink-check.sh`, also on a device only, for
 a change to `ink/`, the models or onnxruntime (`ink/check/record.sh` makes Android's again).
 
 The ArkTS unit tests (`entry/src/test`, on this machine, no device): after `ohpm install`,

@@ -967,7 +967,11 @@
     <string name="im_shuangpin_unpaired_slips_off">先在 通用输入 → 拼音 里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读</string>
     <string name="engine_data_libime">拼音词典和语言模型：libime</string>
     <string name="engine_data_fineweb">语言模型、英文词表、手写的字频统计和语音整理的合成口语用的网页文本：FineWeb-2</string>
-    <string name="engine_data_handwriting">手写识别模型：本项目用 Make Me a Hanzi 的笔画（来自文鼎字体）和开源手写字体训练</string>
+    <string name="engine_data_handwriting">手写识别模型：本项目用 Make Me a Hanzi 的笔画（来自文鼎字体）和开源字体训练</string>
+    <string name="engine_data_handwriting_animcjk">手写识别模型：Make Me a Hanzi 没有的字用 AnimCJK 的笔画（来自文鼎字体）</string>
+    <string name="engine_data_handwriting_font_twkai">手写识别模型训练用的字体：全字库正楷体（数位发展部 CNS11643 中文标准交换码全字库）</string>
+    <string name="engine_data_handwriting_font_lxgw">手写识别模型训练用的字体：霞鹜臻楷 Slab GB（LXGW）</string>
+    <string name="engine_data_handwriting_font_zhuque">手写识别模型训练用的字体：朱雀仿宋（JadeFoci）</string>
     <string name="engine_data_stroke">笔画表（每字一种大陆笔顺）：本项目的 lexicon/stroke-order.tsv 和 stroke-kinds.tsv，后者由 rime-stroke 的笔画推出，另用 chaizi 的拆分、Unihan 的笔画数，整张表按 LGPL-3.0 发布</string>
     <string name="engine_data_wubi98">五笔 98 码表：98wubi-tables</string>
     <string name="engine_data_emoji">表情列表和关键词：Unicode 的 emoji-test.txt 和 CLDR</string>

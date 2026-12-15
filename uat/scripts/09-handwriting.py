@@ -57,6 +57,14 @@ def hw03(d):
     return f"「{t}」"
 
 
+@case("HW-59", base="B0-手写")
+def hw59(d):
+    write(d, "氿")
+    c = d.cands()
+    check("氿" in c, f"候选 {c[:10]}")
+    return f"候选 {''.join(c[:5])}"
+
+
 case("HW-25", needs="jvm:HostCasesUatTest.aTapInTheFieldPutsTheWrittenInAsItIs、"
               "HostCasesUatTest.aTapElsewhereInTheFieldPutsTheWrittenInAtTheNewCursor")(lambda d: None)
 

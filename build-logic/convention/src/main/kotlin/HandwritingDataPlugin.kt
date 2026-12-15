@@ -14,9 +14,9 @@ class HandwritingDataPlugin : Plugin<Project> {
 
     companion object {
         const val EXTRACT_TASK = "extractHandwritingModels"
-        private const val RELEASE = "handwriting-models-20261015b"
+        private const val RELEASE = "handwriting-models-20261214"
         private const val URL = "https://github.com/Sraw/youmo-ime/releases/download/$RELEASE/handwriting-models.tar.zst"
-        private const val SHA256 = "940e746a2a68822b87aa683e3832541f38e7c36202602dd8445b4b72d26689b9"
+        private const val SHA256 = "7fe76857fd34514d292e61c5a149d2367d927760aa24d8434a2d0a22089adb3e"
         private val FILES = listOf("char_image.ort", "char_path.ort", "chars.txt", "prior.data")
     }
 

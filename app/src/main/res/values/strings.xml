@@ -995,7 +995,11 @@
     <string name="im_shuangpin_unpaired_slips_off">Turn off Initials alone first (Shared typing, Pinyin): with it on, two such keys are read as two initials</string>
     <string name="engine_data_libime">Pinyin dictionary and language model: libime</string>
     <string name="engine_data_fineweb">Web text the language model, the English words and handwriting\'s character frequencies are counted from, and the voice polish\'s speech-like text made of: FineWeb-2</string>
-    <string name="engine_data_handwriting">Handwriting recognizers: trained by this project on Make Me a Hanzi\'s strokes (from Arphic\'s fonts) and open handwriting fonts</string>
+    <string name="engine_data_handwriting">Handwriting recognizers: trained by this project on Make Me a Hanzi\'s strokes (from Arphic\'s fonts) and open fonts</string>
+    <string name="engine_data_handwriting_animcjk">Handwriting recognizers: the strokes of AnimCJK (from Arphic\'s fonts) for characters Make Me a Hanzi lacks</string>
+    <string name="engine_data_handwriting_font_twkai">A font the handwriting recognizers were trained on: TW-Kai (Ministry of Digital Affairs, CNS11643)</string>
+    <string name="engine_data_handwriting_font_lxgw">A font the handwriting recognizers were trained on: LXGW ZhenKai Slab GB (LXGW)</string>
+    <string name="engine_data_handwriting_font_zhuque">A font the handwriting recognizers were trained on: Zhuque Fangsong (JadeFoci)</string>
     <string name="engine_data_stroke">Stroke table (one mainland order a character): this project\'s lexicon/stroke-order.tsv and stroke-kinds.tsv, the latter derived from rime-stroke\'s strokes with chaizi\'s splits and Unihan\'s stroke counts; the table as a whole under LGPL-3.0</string>
     <string name="engine_data_wubi98">Wubi 98 table: 98wubi-tables</string>
     <string name="engine_data_emoji">Emoji list and keywords: Unicode\'s emoji-test.txt and CLDR</string>
