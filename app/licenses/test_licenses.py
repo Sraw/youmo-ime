@@ -43,7 +43,9 @@ class LicensesTest(unittest.TestCase):
     def test_ios(self):
         rows = self.rows("ios")
         self.assertNamed(rows, *DATA["emoji"], *DATA["chaizi"], *DATA["auxcode"], "fcitx/libime:", "Sraw/youmo-ime/sentence-models:", "uniffi:", "unicode-segmentation:")
-        self.assertFalse([n for n in rows if "onnxruntime" in n or "cnchar" in n])
+        # stroke input there reads the text pack's stroke orders, cnchar's at first
+        self.assertTrue([n for n in rows if "cnchar" in n])
+        self.assertFalse([n for n in rows if "onnxruntime" in n])
 
 
 if __name__ == "__main__":
