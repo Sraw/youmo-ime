@@ -7,7 +7,7 @@ use crate::inspect::{Caps, Platform, Roots, SkipReason};
 use crate::items::{AUX_CODE, Dst, How, ItemKind, RootId, classify, entry_fits, never_restored, replaced};
 use crate::limits::{LEARNING, item_cap};
 use crate::manifest::{AppInfo, FORMAT, Item, Manifest, sha256};
-use crate::paths::{ID_BYTES, Names, to_id, to_nfc, valid_id};
+use crate::paths::{ID_BYTES, Names, place, to_id, to_nfc, valid_id};
 use crate::slot::committed;
 use crate::zip::{Entry, Source, write};
 use crate::{BackupError, KNOWN_V, Refusal};
@@ -138,7 +138,7 @@ impl Writer {
             if let Source::File(p) = &source
                 && !matches!(kind, ItemKind::Theme | ItemKind::Android)
             {
-                self.places.add(&to_nfc(&p.to_string_lossy()));
+                self.places.add(&to_nfc(&place(p)));
                 self.shared.insert(p.clone());
             }
             match self.names.take(&name) {
@@ -395,7 +395,7 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
             files.push((format!("{name}/"), Source::Dir));
         } else if !w.shared.contains(&at) {
             let name = to_nfc(&name);
-            let free = roots.android(&name).is_none_or(|(r, rel)| w.places.add(&r.path.join(rel).to_string_lossy()));
+            let free = roots.android(&name).is_none_or(|(r, rel)| w.places.add(&place(&r.path.join(rel))));
             if free {
                 files.push((name, Source::File(at)));
             } else {

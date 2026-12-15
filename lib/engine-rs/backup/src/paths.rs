@@ -6,6 +6,7 @@ use crate::Refusal;
 use crate::limits::{ENTRIES, NAMES_BYTES};
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
+use std::path::Path;
 use unicode_normalization::{UnicodeNormalization, is_nfc};
 
 pub const SEGMENT_BYTES: usize = 255;
@@ -14,6 +15,12 @@ pub const PATH_BYTES: usize = 512;
 /// a backup's deepest is six
 pub const SEGMENTS: usize = 16;
 pub const ID_BYTES: usize = 64;
+
+/// A file's place as `Names` reads it, `/` between names: Windows writes `\` where a joined name wrote `/`.
+pub(crate) fn place(p: &Path) -> String {
+    let s = p.to_string_lossy();
+    if cfg!(windows) { s.replace('\\', "/") } else { s.into_owned() }
+}
 
 /// A segment as a file system that folds case compares it (ext4's and f2fs's way): characters nobody sees dropped,
 /// case folded in full (`ß` is `ss`), in one form.
