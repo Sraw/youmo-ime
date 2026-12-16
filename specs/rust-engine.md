@@ -695,6 +695,11 @@ per line.
   (`Typist::would_take`), then gives the key (`Key`) or, where the answer was no, tells of it (`Seen`), so the shortcuts and
   the host still note what went by. The answer is yes too for a key the program keeps but that first commits or puts away
   what is shown; its tests walk `parity/keys/hardware-keys-in.txt` and random typing against `hardware_key` alone.
+- `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
+  loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
+  behind a named pipe, started by a scheduled task and never by a program it types for. The text service talks to a pipe
+  only if its owner is the user and its label no lower than an ordinary program's, and where it may look, if the server's
+  exe is of a build beside its own. `win/tools/stage-dev.sh` builds both; `install-dev.ps1` registers them.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
   `ios/project.yml`). Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs

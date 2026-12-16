@@ -1,28 +1,63 @@
 # Installs one dev build in the test VM from its own folder, C:\youmo\dev\<build>\ (vm.sh push copies it there).
 # A DLL that a running program has loaded cannot be overwritten or deleted, so every build gets a new folder:
-# the new DLL is registered, the old one unregistered, the test agent restarted from the new folder, and old folders
-# that are still in use are deleted at the next boot (MoveFileEx DELAY_UNTIL_REBOOT).
+# the new DLL is registered, the old one unregistered, the engine and the test agent restarted from the new folder, and
+# old folders that are still in use are deleted at the next boot (MoveFileEx DELAY_UNTIL_REBOOT).
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $new = $PSScriptRoot
 $root = Split-Path $new
-$clsid = 'HKLM:\SOFTWARE\Classes\CLSID\{79E73465-BBDA-4D2B-A6D1-CE7433C3FEA2}\InprocServer32'
+# the stand-in DLL of the DLL swap's first tries, and the text service; a build has either
+$servers = @{
+    'youmo_devtip.dll' = '{79E73465-BBDA-4D2B-A6D1-CE7433C3FEA2}'
+    'youmo_tip.dll'    = '{DECA756F-3FFD-487C-A899-AE4C713EC80E}'
+}
 
 function Regsvr32([string[]] $argv) {
     # regsvr32 is a GUI program: PowerShell would not wait for it or see its exit code.
     (Start-Process regsvr32.exe -ArgumentList $argv -Wait -PassThru -WindowStyle Hidden).ExitCode
 }
 
-$old = (Get-ItemProperty $clsid -ErrorAction SilentlyContinue).'(default)'
-$dll = Join-Path $new 'youmo_devtip.dll'
-$rc = Regsvr32 @('/s', "`"$dll`"")
-if ($rc -ne 0) { throw "regsvr32 $dll exited $rc" }
-# The old DLL leaves the key alone now that it points at the new one, so the CLSID is never missing in between.
-if ($old -and $old -ne $dll -and (Test-Path $old)) {
-    $rc = Regsvr32 @('/u', '/s', "`"$old`"")
-    "unregistered old: $old (rc $rc)"
+# As under Program Files: programs in an app container may load from here.
+icacls.exe $new /grant '*S-1-15-2-1:(OI)(CI)(RX)' /q | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "icacls $new exited $LASTEXITCODE" }
+
+foreach ($name in $servers.Keys) {
+    $clsid = "HKLM:\SOFTWARE\Classes\CLSID\$($servers[$name])\InprocServer32"
+    $old = (Get-ItemProperty $clsid -ErrorAction SilentlyContinue).'(default)'
+    $dll = Join-Path $new $name
+    if (Test-Path $dll) {
+        $rc = Regsvr32 @('/s', "`"$dll`"")
+        if ($rc -ne 0) { throw "regsvr32 $dll exited $rc" }
+    }
+    # The old DLL leaves the key alone now that it points at the new one, so the CLSID is never missing in between.
+    if ($old -and $old -ne $dll -and (Test-Path $old)) {
+        $rc = Regsvr32 @('/u', '/s', "`"$old`"")
+        "unregistered old: $old (rc $rc)"
+    }
+    "registered: $name -> $((Get-ItemProperty $clsid -ErrorAction SilentlyContinue).'(default)')"
 }
-"registered: $((Get-ItemProperty $clsid).'(default)')"
+
+# The engine: started at logon, and by the text service through this same task when there is none. With the user's
+# ordinary rights, and not at a task's default priority, which is below the programs'.
+$engine = Join-Path $new 'youmo-engine.exe'
+if (Test-Path $engine) {
+    $data = Join-Path $env:LOCALAPPDATA 'Youmo'
+    New-Item -ItemType Directory -Force (Join-Path $data 'packs'), (Join-Path $data 'logs') | Out-Null
+    $me = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+    $task = @{ TaskPath = '\Youmo\'; TaskName = "Engine-$($me.User.Value)" }
+    Stop-ScheduledTask @task -ErrorAction SilentlyContinue
+    Get-Process youmo-engine -ErrorAction SilentlyContinue | Stop-Process -Force
+    $log = Join-Path $data 'logs\engine.log'
+    Register-ScheduledTask @task -Force `
+        -Action (New-ScheduledTaskAction -Execute $engine -Argument "--log `"$log`"") `
+        -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $me.Name) `
+        -Principal (New-ScheduledTaskPrincipal -UserId $me.Name -LogonType Interactive -RunLevel Limited) `
+        -Settings (New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -Priority 4) | Out-Null
+    Start-ScheduledTask @task
+    "engine: task -> $engine"
+    $pack = Join-Path $data 'packs\text.youmopack'
+    if (-not (Test-Path $pack)) { "no text pack yet: copy one to $pack, then start the task" }
+}
 
 # The agent runs in the desktop session of the auto-logged-on account, not in this ssh session.
 $agent = Join-Path $new 'youmo-winprobe.exe'
