@@ -545,8 +545,8 @@ e	engine-pinyin	6	0	1
 c	仄	乆久丅乎
 @uptime	34983
 e	engine-pinyin	0	97	0
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	35601
 e	engine-pinyin	0	110	0
 =		an	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
@@ -663,8 +663,8 @@ c	仄	乆久丅乎
 @at	1765097260000
 @uptime	42768
 e	engine-pinyin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	43437
 e	engine-pinyin	0	110	1
 =		an	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
@@ -2371,8 +2371,8 @@ e	engine-pinyin	6	0	1
 e	engine-pinyin	6	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	139748
 e	engine-pinyin	0	110	1
 =		an	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
@@ -3099,8 +3099,8 @@ c	丼亦丌亟	丼亦丌亢	丼亦丌丙	丼亦丌亣	主亦丌亟	丼	丽
 e	engine-shuangpin	7	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	0	104	1
 =		ang	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	丑	丐	丏	上	与	下	丌
@@ -3595,8 +3595,8 @@ e	engine-shuangpin	0	118	1
 c	仇	仈	仆	丐	仅	仄	丗
 @uptime	211923
 e	engine-shuangpin	0	115	1
-=		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁	丐
+=		zhong	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗	丁	丐
 @uptime	212100
 e	engine-shuangpin	0	85	1
 =	仇		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3953,8 +3953,8 @@ e	engine-shuangpin	0	118	1
 c	仇	仈	仆	丐	仅	仄	丗
 @uptime	234266
 e	engine-shuangpin	0	115	1
-=		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁	丐
+=		zhong	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗	丁	丐
 e	engine-shuangpin	0	85	1
 =	仇		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	235060
@@ -4017,8 +4017,8 @@ e	engine-shuangpin	0	118	1
 c	仇	仈	仆	丐	仅	仄	丗
 @uptime	238738
 e	engine-shuangpin	0	115	1
-=		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁	丐
+=		zhong	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗	丁	丐
 e	engine-shuangpin	6	0	1
 =	仇		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乲乢乄

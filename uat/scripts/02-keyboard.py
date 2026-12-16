@@ -122,8 +122,6 @@ def kb104(d):
 
 @case("KB-351", mutates=True)
 def kb351(d):
-    # the notice is said 3 times an install: a guard set off by an earlier case on this device would leave none here
-    app_prefs(d, {"swipe_guard_hint_shown": 0})
     d.open_page("text")
     d.clear()
     dp = d.dpx()
@@ -132,38 +130,31 @@ def kb351(d):
         k = d.keys(refresh=True)[key]
         d.swipe(k, (k[0], k[1] + int(60 * dp)), 150, after=after)
 
-    # 前提's clipboard: 你好 typed, then a's 全选 and c's 复制 once the guard's second is over
+    # 前提's clipboard: 你好 typed, then a's 全选 and c's 复制 straight after the pick
     d.type("nihao", after=0.6)
     d.space()
-    time.sleep(1.2)
     down("a", 0.6)
     down("c", 0.6)
     d.clear()
     d.type("hao", after=0.6)
 
-    # the notice is up a second, less than a screen read takes: counted by the line each notice logs and the
-    # guard's own count of its notice, seen in the shot
+    # no notice: counted by the line each notice logs, from none (a count before would be off by the lines the ring
+    # buffer drops meanwhile)
     def says():
         return int(d.sh("logcat -d | grep -cE 'BaseInputView: say *$'").strip() or 0)
-
-    def hints():
-        m = re.search(r'"swipe_guard_hint_shown" value="(\d+)"', d.sh(f"run-as {uat.PKG} cat /data/user/0/{uat.PKG}/shared_prefs/{uat.PKG}_preferences.xml"))
-        return int(m.group(1)) if m else 0
-    # from none: a count before would be off by the lines the ring buffer drops meanwhile
     d.sh("logcat -c")
     # v's 粘贴 while typing, no 笔画筛选: nothing, not the first candidate committed and pasted
     down("v", 0.1)
-    d.shot("field", "打着 hao 下划 v：键盘上方的提示条说打字时这个滑动不触发")
-    said, hinted = says(), hints()
+    d.shot("field", "打着 hao 下划 v：什么也不出，没有提示")
+    said = says()
     pre, text = d.preedit(), d.field_text()
     check(pre.replace(" ", "").replace("'", "") == "hao" and not text, f"打着 hao 在 v 上下划，编码行「{pre}」、输入框「{text}」，应该不变")
-    check(said == 1 and hinted == 1, f"打着 hao 在 v 上下划，提示条说了 {said} 次，这条提示记了 {hinted} 次（应各 1 次）")
+    check(said == 0, f"打着 hao 在 v 上下划，提示条说了 {said} 次（应不说）")
     d.space()
     first = d.field_text()
-    time.sleep(1.2)
     down("v", 0.8)
     pasted = d.field_text()
-    check(pasted == first + "你好", f"上屏「{first}」停 1 秒后下划 v，框里「{pasted}」")
+    check(pasted == first + "你好", f"上屏「{first}」后马上下划 v，框里「{pasted}」")
     app_prefs(d, {"swipe_guard_typing": False})
     d.open_page("text")
     d.clear()
@@ -171,7 +162,7 @@ def kb351(d):
     down("v", 0.8)
     off, off_pre = d.field_text(), d.preedit()
     check(not off_pre and off.endswith("你好") and len(off) > 2, f"开关关掉后打着 hao 下划 v，编码行「{off_pre}」、框里「{off}」，应先上屏首选再粘贴")
-    return f"打着 hao：编码行「{pre}」；上屏停一下后「{pasted}」；开关关掉「{off}」"
+    return f"打着 hao：编码行「{pre}」；上屏后马上「{pasted}」；开关关掉「{off}」"
 
 
 case("KB-105", needs="jvm:SwipePopupScreenshotTest.uprightOnTheCanvas、SwipePopupScreenshotTest.compactOnTheCanvas、SwipePopupScreenshotTest.floatingOnTheCanvas、"
@@ -1236,6 +1227,7 @@ def kb137(d):
     bk = keys.get("backspace")
     if not bk:
         raise Blocked("笔画键盘上没有 ⌫")
+    d.shot("kb", "笔画键盘：乛 丶 在键的上下正中")
     for f in "丨乛一":
         d.press(f)
     script("05-toolbar").ime(d, desc="展开候选词列表")
@@ -1554,7 +1546,7 @@ case("KB-151", platforms="harmony", needs="harmonyunit:SwipesHarness 的 spaceSl
 
 @case("KB-160", mutates="learn", platforms="harmony", needs="harmony:画的键盘上滑动")
 def kb160(d):
-    # its swipes come right after a pick, which the typing guard (on by default) swallows (KB-350)
+    # the typing guard off, as the case's 前提 says
     d.settings(key_swipes="@1\tfirst-up\nfull/g.down\tswipe_select\nfull/s.down\tchoose_input_method\nfull/d.up\ttext:好的\nfull/h.up\tclipboard",
                swipe_guard_typing=False)
     d.type("nihao women ")
@@ -1988,4 +1980,36 @@ def kb376(d):
     check(shu != heng and "十" not in shu[:6], f"i 右滑（竖）后 {shu[:5]}，横的是 {heng[:5]}")
     check("o" not in p and "i" not in d.preedit().replace("shi", ""), f"拼音行「{p}」「{d.preedit()}」打进了字母")
     return f"{was[:3]} → 横 {heng[:3]}；i 右滑竖 {shu[:3]}"
+
+
 case("KB-377", platforms="harmony", needs="manual:鸿蒙报多行（MULTILINE）、回车是完成的框，ArkUI 的 TextArea、TextInput 都报 -1，做不出来；规则由 youmo-engine-ohos newline 的测试断言")(lambda d: None)
+
+
+@case("KB-378", mutates=True)
+def kb378(d):
+    # the keyboard made anew; n tapped before typing, i h a o while typing: the guard looks over every key shown
+    swipe_settings(d, key_swipes="@1\tfirst-up\nfull/j.down\ttext:好的", swipe_guard_typing=True)
+    d.type("nihao ")
+    swipe_key(d, "j", 0, 1.5)
+    typed = d.field_text()
+    check(typed == "你好好的", f"j 下滑后「{typed}」")
+    swipe_key(d, "a", 0, 1.5)
+    swipe_key(d, "x", 0, 1.5)
+    cut = d.field_text()
+    swipe_key(d, "v", 0, 1.5)
+    check(cut == "" and d.field_text() == typed, f"a、x 下滑后「{cut}」，v 下滑后「{d.field_text()}」")
+    return f"「{d.field_text()}」"
+
+
+@case("KB-379", mutates=True, visual=True)
+def kb379(d):
+    from uat import pinyin_keyboard
+    pinyin_keyboard(d, "九键")
+    swipe_settings(d, swipe_left=True, swipe_down_position="Bottom",
+                   key_swipes="@1\tfirst-up\nt9/9.down\ttext:10时01分\nt9/9.left\ttext:可以左右滑")
+    d.switch_im("拼音")
+    d.shot("kb", "9 键：「可…」或「可」在左边中间，不在左上角，不压着 WXYZ、右上的 9 和底部的「10时01分」")
+    return "看图"
+
+
+case("KB-380", needs="manual:新开的键盘打 han 后在没碰过的 v 上下划，录屏逐帧看气泡不闪「粘贴」；规则由 RustKeySwipesTest 的气泡测试断言")(lambda d: None)

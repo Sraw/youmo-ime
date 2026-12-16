@@ -69,7 +69,7 @@ impl Keys {
 
     fn composing(&mut self, on: bool) {
         self.touches.set_live(live(on));
-        self.touches.typed(on, self.now);
+        self.touches.typed(on);
     }
 
     fn pass(&mut self, to: i64) {

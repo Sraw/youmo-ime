@@ -13,7 +13,6 @@ class StrokeDrawsTest {
     private class Draws {
         var chosen = true
         var password = false
-        var address = false
         var composing = true
         var tempMode = false
         var im = InputMethodCatalog.PINYIN
@@ -34,7 +33,6 @@ class StrokeDrawsTest {
                 Row("a keyboard drawing none (注音's)", false) { filters = false },
                 Row("在键上划 not 笔画筛选", false) { chosen = false },
                 Row("a password's field", false) { password = true },
-                Row("an address's field", false) { address = true },
                 Row("nothing typed (联想 shown)", false) { composing = false },
                 Row("快速输入", false) { tempMode = true },
                 Row("English", false) { im = InputMethodCatalog.ENGLISH },
@@ -43,7 +41,7 @@ class StrokeDrawsTest {
             { it.why },
         ) { row ->
             val d = Draws().apply(row.set)
-            assertEquals(row.keys, StrokeDraws.keys(d.chosen, d.password, d.address, d.composing, d.tempMode, d.im, d.filters))
+            assertEquals(row.keys, StrokeDraws.keys(d.chosen, d.password, d.composing, d.tempMode, d.im, d.filters))
         }
     }
 }

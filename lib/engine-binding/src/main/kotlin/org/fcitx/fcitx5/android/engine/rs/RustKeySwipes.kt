@@ -38,8 +38,6 @@ class RustKeySwipes<F : SwipeFirst>(
     private val port: KeySwipeTouch.Port,
     // the key is one a stroke starts on and typing goes on, the guard on: its swipes that edit do nothing
     private val guarded: (SwipeKey) -> Boolean = { false },
-    // a swipe the guard took
-    private val swallowed: () -> Unit = {},
 ) {
     /** A key by its number, and what its touch's swipe was worked out from. */
     private class Key<F>(val number: Int) {
@@ -269,7 +267,6 @@ class RustKeySwipes<F : SwipeFirst>(
             ACT_BEGIN_SELECT -> port.beginSwipeSelect()
             ACT_END_SELECT -> port.endSwipeSelect()
             ACT_RUN -> port.runShortcut(shortcut(keyOf(target.ref), (if (on) 0 else 1) + (if (also) 2 else 0)))
-            ACT_SWALLOWED -> swallowed()
             else -> return port.popupTrigger(target.ref, cancelled = on)
         }
         return true
@@ -340,7 +337,6 @@ class RustKeySwipes<F : SwipeFirst>(
         const val ACT_BEGIN_SELECT = 4
         const val ACT_END_SELECT = 5
         const val ACT_RUN = 6
-        const val ACT_SWALLOWED = 8
         const val FEEL_BUZZ = 0
         const val FEEL_DISMISS = 1
         const val SHOWS = 7

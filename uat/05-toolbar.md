@@ -506,9 +506,9 @@
 ### TB-352 [P1] 剪贴板锁着时有 ⏎：连着贴的几条各占一行，点它和长按回车的「换行」一样
 <!-- dev/design/073-pending-decisions.md CB1；12-13 用户定：剪贴板 ⏎ 锁了一直有 -->
 - **前提**：B0，从「长文本」框复制「公园」，再复制「散步」。
-- **操作**：在「聊天」框（回车是发送）打开剪贴板面板，看栏（截图）；点锁，看栏（截图）；点「散步」，点栏上的 ⏎，点「公园」；点锁解开，看栏。再到「搜索」框（只有一行，回车是搜索）打开面板点锁，看栏，点「公园」，点 ⏎，看页面。最后到设置的 **剪贴板与表情** 里关掉 **粘贴后回到键盘**，回「聊天」框打开剪贴板面板，看栏。
-- **预期**：没锁时栏上没有 ⏎；锁上后放大镜左边出现 ⏎（读「换行」），放大镜、垃圾桶、锁和两个标签都不挪位置；聊天框里是「散步」换行「公园」两行，没有发出去（聊天记录里没有）；解锁后 ⏎ 不见。「搜索」框锁着也有 ⏎，点了和点回车一样执行搜索（页面上出现「搜索：公园」）。"粘贴后回到键盘"关掉时栏上没有锁（贴完本来就留着），也有 ⏎。
-- **JVM**：`ClipboardSearchUatTest.lockedTheEnterKeyPutsPastesOnLinesOfTheirOwn`（图 `enter`；框的回车是发送，⏎ 照样换行）、`ClipboardSearchUatTest.aFieldOfOneLinesEnterKeyIsReturn`（搜索框锁着有 ⏎，点了是搜索）、`ClipboardUiTest.theEnterKeyMovesNoOtherButton`（出现时别的按钮不挪）、`RustPanelsTest.theEnterKeyAndTheQuickListAreRusts`。
+- **操作**：在「聊天」框（回车是发送）打开剪贴板面板，看栏（截图）；点锁，看栏（截图）；点「散步」，点栏上的 ⏎，点「公园」；点锁解开，看栏。再到「搜索」框（只有一行，回车是搜索）打开面板点锁，看栏，点「公园」，点 ⏎，看页面。再到测试台 `ime` 页的「回车是 send」框 `ime_send`（只报一行、回车是发送，和开着「回车发送」的 QQ 聊天框一样）打开面板点锁，点「公园」，点 ⏎，再点「散步」，看框和事件记录（这一步脚本不跑，手工照做）。最后到设置的 **剪贴板与表情** 里关掉 **粘贴后回到键盘**，回「聊天」框打开剪贴板面板，看栏。
+- **预期**：没锁时栏上没有 ⏎；锁上后放大镜左边出现 ⏎（读「换行」），放大镜、垃圾桶、锁和两个标签都不挪位置；聊天框里是「散步」换行「公园」两行，没有发出去（聊天记录里没有）；解锁后 ⏎ 不见。「搜索」框锁着也有 ⏎，点了和点回车一样执行搜索（页面上出现「搜索：公园」）。`ime_send` 框锁着也有 ⏎，点了是换行（「公园」换行「散步」），事件记录里没有 send，和长按回车一样（KB-370）。"粘贴后回到键盘"关掉时栏上没有锁（贴完本来就留着），也有 ⏎。
+- **JVM**：`ClipboardSearchUatTest.lockedTheEnterKeyPutsPastesOnLinesOfTheirOwn`（图 `enter`；框的回车是发送，⏎ 照样换行）、Rust `board/src/field.rs` 里 `newline_commits` 的测试（只报一行、回车是发送的普通文字框也算聊天框，⏎ 和长按回车同一条规则）、`ClipboardSearchUatTest.aFieldOfOneLinesEnterKeyIsReturn`（搜索框锁着有 ⏎，点了是搜索）、`ClipboardUiTest.theEnterKeyMovesNoOtherButton`（出现时别的按钮不挪）、`RustPanelsTest.theEnterKeyAndTheQuickListAreRusts`。
 - **iOS**：`PanelsUITests.testClipboard` 末尾（锁上后有「换行」`clip-enter`，点了换行；解锁后没有；回车是「搜索」的框里锁着也有）。iOS 系统只有一种回车：点它送一个换行符，回车会发送或搜索的框里会发送或搜索（和长按回车的「换行」一样）。
 - **鸿蒙**：手工照做，在 UAT 包 `aa start … --ps uat fields` 打开的页（聊天框 `uat-chat`、搜索框 `uat-search`、多行框 `uat-lines`、邮箱框 `uat-email`；`clip-enter` 在剪贴板面板自己那一排「收藏」和「搜索」之间，写着「换行」）：打开面板没有「换行」；点「停留」后出现，哪种框里都有；点了和长按回车的「换行」一样：回车是换行的框发回车键（ArkWeb 会丢掉插入的换行符），回车是「发送」的框插入换行、不发送，回车是搜索、完成这类的框和点回车一样；再点「停留」后不见。浏览器里的网页 textarea 和网页聊天框（`enterkeyhint=send`）也要各试一次。
 - **真机（手工，和 KB-370 一起跑）**：安卓发的是 Shift+回车。在微信、QQ、Telegram 的聊天框，以及 Chrome 里的 Colab（Shift+回车是「运行这一格」）锁上剪贴板，贴一条、点 ⏎、再贴一条：预期两条各占一行、没有发出去或运行。哪个 App 把 Shift+回车当发送或别的动作，记下来，和 KB-370（E1 长按回车换行）一起决定怎么退回。iOS 在微信、QQ 聊天框里锁上剪贴板：有「换行」，点了会发送（iOS 只有一种回车，和长按回车的「换行」一样）。

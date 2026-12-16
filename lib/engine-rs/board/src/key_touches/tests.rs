@@ -350,7 +350,7 @@ fn strokes_drawn_while_typing() {
     let mut b = Board::new(&["a", "s", "d", "space"]);
     b.touches.set_swipes("@1\tfirst-up\nfull/d.down\tselect_all");
     b.live = Live { strokes: true, stroke_lift: StrokeLift::High, guard: false, ..b.live };
-    b.touches.typed(true, 0);
+    b.touches.typed(true);
     let mut draw = |from: f32, to: f32, y: f32| {
         b.down(0, from, &[0]);
         for i in 1..=8 {
@@ -622,7 +622,7 @@ fn a_stroke_starts_12_dp_on_whatever_the_keys_width() {
         |def, at: f32| KeySpec { hit: [at, 0.0, at + 300.0, 150.0], cell: [at, 0.0, at + 300.0, 150.0], ..key(def, 0) };
     b.touches.keys(vec![wide("a", 0.0), wide("s", 300.0)]);
     b.live = Live { strokes: true, stroke_lift: StrokeLift::High, ..b.live };
-    b.touches.typed(true, 0);
+    b.touches.typed(true);
     b.down(0, 1.0, &[0]);
     for i in 1..=5 {
         b.live.now += 10;
@@ -647,7 +647,7 @@ fn column() -> Board {
     let back = KeySpec { hit: [300.0, 0.0, 450.0, 170.0], cell: [300.0, 0.0, 450.0, 170.0], ..key("backspace", 3) };
     b.touches.keys(vec![at("2", 0.0, "abc"), at("5", 1.0, "jkl"), at("8", 2.0, "tuv"), back]);
     b.live = Live { strokes: true, stroke_lift: StrokeLift::Medium, ..b.live };
-    b.touches.typed(true, 0);
+    b.touches.typed(true);
     b
 }
 
@@ -918,7 +918,7 @@ fn a_fast_short_stroke_from_the_split_gap_is_sent_though_a_letter_follows() {
     };
     b.touches.keys(vec![at("2", 0.0, "abc"), at("3", 450.0, "def")]);
     b.live = Live { strokes: true, stroke_lift: StrokeLift::Medium, ..b.live };
-    b.touches.typed(true, 0);
+    b.touches.typed(true);
     b.drift(0, 375.0, 85.0, 40.0 * DP, 100);
     b.lift(0, 375.0, 185.0);
     b.live.now += 50;
@@ -1052,11 +1052,11 @@ const GUARDED_SWIPES: &str = "@1\tfirst-up\nfull/a.down\tselect_all\nfull/s.down
 fn a_swipe_that_edits_does_nothing_while_typing() {
     let mut b = Board::new(&["a", "s", "d", "space"]);
     b.touches.set_swipes(GUARDED_SWIPES);
-    b.touches.typed(true, b.live.now);
-    // no stroke filter: nothing at all, the code left as it is
-    assert_eq!(b.swipe_down(0.5), "a Swallowed");
+    b.touches.typed(true);
+    // guarded: nothing said or done, the code left as it is
+    assert_eq!(b.swipe_down(0.5), "");
     // 编辑菜单 on a letter is guarded, 切换输入法 is not
-    assert_eq!(b.swipe_down(1.5), "s Swallowed");
+    assert_eq!(b.swipe_down(1.5), "");
     assert_eq!(b.swipe_down(2.5), "d Command(\"switch_input_method\")");
     // the guard off: as before
     b.live.guard = false;
@@ -1067,7 +1067,7 @@ fn a_swipe_that_edits_does_nothing_while_typing() {
 fn space_keeps_its_swipes_while_typing() {
     let mut b = Board::new(&["a", "s", "d", "space"]);
     b.touches.set_swipes(GUARDED_SWIPES);
-    b.touches.typed(true, b.live.now);
+    b.touches.typed(true);
     b.down(0, 3.5, &[0]);
     b.pass(10);
     b.moved(0, 3.5, -30.0);
@@ -1075,15 +1075,12 @@ fn space_keeps_its_swipes_while_typing() {
 }
 
 #[test]
-fn a_pick_guards_for_700_ms() {
+fn right_after_a_pick_a_swipe_runs() {
     let mut b = Board::new(&["a", "s", "d", "space"]);
     b.touches.set_swipes(GUARDED_SWIPES);
-    b.touches.typed(true, b.live.now);
-    b.touches.typed(false, b.live.now + 100);
-    b.live.now += 400;
-    assert_eq!(b.swipe_down(0.5), "a Swallowed");
-    // 520 ms in at the lift; then past 700
-    b.live.now += 200;
+    b.touches.typed(true);
+    assert_eq!(b.swipe_down(0.5), "");
+    b.touches.typed(false);
     assert_eq!(b.swipe_down(0.5), "a Command(\"select_all\")");
 }
 
@@ -1095,9 +1092,9 @@ fn a_letter_typed_counts_before_its_report() {
     b.up(0, 1.5, 75.0);
     assert_eq!(b.took(), "s");
     b.live.now += 30;
-    assert_eq!(b.swipe_down(0.5), "a Swallowed");
+    assert_eq!(b.swipe_down(0.5), "");
     // English: the report says nothing is in a code area
-    b.touches.typed(false, b.live.now);
+    b.touches.typed(false);
     assert_eq!(b.swipe_down(0.5), "a Command(\"select_all\")");
 }
 
@@ -1114,21 +1111,21 @@ fn a_letter_never_reported_guards_only_a_while() {
 }
 
 #[test]
-fn a_swipe_down_in_the_grace_stays_guarded_to_its_lift() {
+fn a_swipe_down_in_a_letters_wait_stays_guarded_to_its_lift() {
     let mut b = Board::new(&["a", "s", "d", "space"]);
     b.touches.set_swipes(GUARDED_SWIPES);
-    b.touches.typed(true, b.live.now);
-    b.touches.typed(false, b.live.now);
-    b.live.now += 550;
+    b.down(0, 1.5, &[0]);
+    b.up(0, 1.5, 75.0);
+    assert_eq!(b.took(), "s");
+    b.live.now += 350;
     b.down(0, 0.5, &[0]);
     b.pass(10);
     b.moved(0, 0.5, 180.0);
-    // past the grace by the lift
+    // past the letter's wait by the lift
     b.live.now += 200;
     b.moved(0, 0.5, 190.0);
     b.up(0, 0.5, 190.0);
     let took = b.took();
-    assert!(took.ends_with("a Swallowed"), "{took}");
     assert!(!took.contains("select_all"), "{took}");
 }
 
@@ -1137,7 +1134,7 @@ fn with_strokes_a_guarded_swipe_is_a_stroke() {
     let mut b = Board::new(&["a", "s", "d", "space"]);
     b.touches.set_swipes(GUARDED_SWIPES);
     b.live = Live { strokes: true, stroke_lift: StrokeLift::High, ..b.live };
-    b.touches.typed(true, b.live.now);
+    b.touches.typed(true);
     let stroke = |b: &mut Board, at: f32| {
         b.down(0, at, &[0]);
         for i in 1..=8 {
@@ -1152,10 +1149,9 @@ fn with_strokes_a_guarded_swipe_is_a_stroke() {
     // the user's own 全选 gives way while typing, 切换输入法 does not
     assert_eq!(stroke(&mut b, 0.5), "stroke s");
     assert_eq!(stroke(&mut b, 2.5), "d Command(\"switch_input_method\")");
-    // just picked: no stroke (nothing typed), and no 全选
-    b.touches.typed(false, b.live.now);
-    b.live.now += 100;
-    assert_eq!(b.swipe_down(0.5), "a Swallowed");
+    // just picked: nothing typed, the key's own swipe at once
+    b.touches.typed(false);
+    assert_eq!(b.swipe_down(0.5), "a Command(\"select_all\")");
 }
 
 #[test]
@@ -1163,9 +1159,10 @@ fn plain_keys_start_no_stroke_on_a_key_with_a_swipe_down() {
     let mut b = Board::new(&["a", "s", "d", "f"]);
     b.touches.set_swipes("@1\tfirst-up\nfull/a.down\tselect_all\nfull/d.down\tswitch_input_method");
     b.live = Live { strokes: true, stroke_lift: StrokeLift::High, plain_keys: true, ..b.live };
-    b.touches.typed(true, b.live.now);
+    b.touches.typed(true);
     // 全选's key: its own swipe, guarded while typing; 切换输入法's runs; f has none and strokes
-    assert_eq!(b.swipe_down(0.5), "a Swallowed");
+    // guarded: nothing said or done, not even a stroke
+    assert_eq!(b.swipe_down(0.5), "");
     assert_eq!(b.swipe_down(2.5), "d Command(\"switch_input_method\")");
     b.down(0, 3.5, &[0]);
     b.pass(10);
@@ -1192,7 +1189,7 @@ fn a_nine_key_drift_toward_the_next_is_a_tap_at_every_lift() {
         };
         b.touches.keys(vec![at("2", 0.0, "abc"), at("5", 1.0, "jkl"), at("8", 2.0, "tuv")]);
         b.live = Live { strokes: true, stroke_lift: lift, ..b.live };
-        b.touches.typed(true, 0);
+        b.touches.typed(true);
         b.drift(0, 150.0, 85.0, 20.0 * DP, 300);
         b.lift(0, 150.0, 85.0 + 20.0 * DP);
         b.pass(1000);
@@ -1204,7 +1201,7 @@ fn a_nine_key_drift_toward_the_next_is_a_tap_at_every_lift() {
 fn a_slow_start_while_typing_is_the_keys_long_press() {
     let mut b = Board::new(&["a", "s"]);
     b.live = Live { strokes: true, stroke_lift: StrokeLift::High, ..b.live };
-    b.touches.typed(true, 0);
+    b.touches.typed(true);
     b.down(0, 0.5, &[0]);
     b.pass(350);
     b.moved(0, 0.5, -100.0);

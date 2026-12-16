@@ -574,14 +574,14 @@ e	key	49	0	49	0	-1
 = 0
 > type w
 e	panel	w:0@1	@-1	@-1	0	1
-e	paged	0	0	0	NotSet
+e	paged	0	0	1	NotSet
 c	1	亭		
 c	2	京		
-c	3	七		
-c	4	享		
-c	5	亪		
-c	6	亮		
-c	7	亯		
+c	3	🔥		
+c	4	七		
+c	5	享		
+c	6	亪		
+c	7	亮		
 = 1
 > type gz
 e	panel	w g:0@3	@-1	@-1	0	1
@@ -734,14 +734,14 @@ e	paged	-1	0	0	NotSet
 = 1
 > type w
 e	panel	w:0@1	@-1	@-1	0	1
-e	paged	0	0	0	NotSet
+e	paged	0	0	1	NotSet
 c	1	亭		
 c	2	京		
-c	3	七		
-c	4	享		
-c	5	亪		
-c	6	亮		
-c	7	亯		
+c	3	🔥		
+c	4	七		
+c	5	享		
+c	6	亪		
+c	7	亮		
 = 1
 > type d
 e	panel	w d:0@3	@-1	@-1	0	1

@@ -239,7 +239,7 @@ export class KeyboardActs {
       const keys = this.scene.keys;
       this.fingers?.keys(keys, keys.map((k: KeyNode) => this.touchKeyOf(k)));
     }
-    // another field: nothing typed there, no grace from this one
+    // another field: nothing typed there
     this.touches?.resetTyping();
     const board = this.shown.numberField ? 'Number' : 'Text';
     if (board !== this.board) {
@@ -306,7 +306,7 @@ export class KeyboardActs {
 
   // what the scene drew is as typing was then: 分词 in Shift's place (the nine keys' 1) and Return's face follow it
   preeditChanged(): void {
-    this.touches?.typed(Typing.composing(), nowMs());
+    this.touches?.typed(Typing.composing());
     if ((this.shown.preedit.length > 0) !== this.builtComposing) {
       if (this.builtComposing) {
         this.letterKeys.ended();
@@ -339,6 +339,21 @@ export class KeyboardActs {
   lettersChanged(): void {
     this.fingers?.cancel();
     this.closePopup();
+    this.rebuild();
+  }
+
+  /**
+   * KeyboardWindow.lettersForQuickInput: 快速输入's keywords are letters, so opened over the number pad, the symbols or a
+   * panel it shows the letters, as their back key would; only on the way in, so 123 within it still types digits.
+   */
+  quickChanged(): void {
+    if (!this.shown.quick || this.board === 'Text') {
+      return;
+    }
+    this.fingers?.cancel();
+    this.closePopup();
+    this.board = 'Text';
+    this.shift = 'none';
     this.rebuild();
   }
 
@@ -688,9 +703,6 @@ export class KeyboardActs {
       case 'command':
         this.inTurn('other', () => this.command(act.text));
         break;
-      case 'swallowed':
-        Typing.swipeGuarded();
-        break;
       case 'text':
         this.itemInTurn(act.text, 'as-is');
         break;
@@ -785,7 +797,7 @@ export class KeyboardActs {
 
   acted(): void {
     // the engine answers in turn: what a touch typed is reported before the next touch
-    this.touches?.typed(Typing.composing(), nowMs());
+    this.touches?.typed(Typing.composing());
     if (this.stale) {
       this.view.draw();
     }

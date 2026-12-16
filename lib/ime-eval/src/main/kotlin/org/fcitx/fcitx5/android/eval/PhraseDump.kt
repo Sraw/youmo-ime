@@ -296,7 +296,7 @@ internal class PhraseVerbs(private val d: PhraseDump) {
             "E" -> d.list(out, "E", emoji.of(f[1]))
             "P" -> {
                 val read = cands(f.getOrElse(1) { "" })
-                val (list, added) = EmojiCandidates.placed(read, read.firstOrNull(), emoji::of, { it.text }, { it.whole }, ::builtIns, { it.lifted }, ::made)
+                val (list, added) = EmojiCandidates.placed(read, read, emoji::of, { it.text }, { it.whole }, ::builtIns, { it.lifted }, ::made)
                 placed(out, "P", list)
                 out.append("D\t${added.joinToString(" ")}\n")
             }

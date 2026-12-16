@@ -1,10 +1,10 @@
 // 关于: the version, the app's licence, and the way to 开源软件许可 (Licenses.ets).
 import { bundleManager } from '@kit.AbilityKit';
+import { privacyManager } from '@kit.AppGalleryKit';
+import { PrivacyEntry, privacyUrl } from '../common/PrivacyLink';
 import { openWeb } from '../common/WebLinks';
 
 const GREY = '#57606A';
-// the address given as the store's privacy policy, which reviewers hold the app's own link to
-const PRIVACY = 'https://github.com/Sraw/youmo-ime/blob/main/PRIVACY.md';
 
 function versionOf(): string {
   try {
@@ -25,14 +25,18 @@ struct About {
   }
 
   private openPrivacy(): void {
-    openWeb(this.getUIContext(), PRIVACY);
+    openWeb(this.getUIContext(), privacyUrl(() => privacyManager.getAppPrivacyMgmtInfo().privacyInfo
+      .map((l: privacyManager.AppPrivacyLink) => {
+        const e: PrivacyEntry = { statement: l.type === privacyManager.AppPrivacyLinkType.PRIVACY_STATEMENT_LINK, url: l.url };
+        return e;
+      })));
   }
 
   build() {
     Scroll() {
       Column({ space: 8 }) {
         Text('关于').fontSize(28).fontWeight(FontWeight.Bold)
-        Text(`幽默输入法 鸿蒙测试版 ${this.version}`).fontSize(16).id('about-version')
+        Text(`幽默输入法 ${this.version}`).fontSize(16).id('about-version')
         Text('隐私政策')
           .fontSize(16)
           .width('100%')

@@ -968,8 +968,8 @@ c	亃	于	二	丅	予
 y	a	s	A	S
 ys	a	s	字母 A	字母 S
 >key	
-=		shi	0	0	1	1	0	38	0	1		49	0	-1	0	0	-1	0	0
-c	于	二	些	一	亚
+=		shi	0	0	1	1	0	40	0	1		49	0	-1	0	0	-1	0	0
+c	于	二	😀	😁	些
 y	shi	shu	a	s	A	S
 ys	shi	shu	a	s	字母 A	字母 S
 >key	
@@ -4373,8 +4373,8 @@ c	丣	乌乿丞丅
 ?last
 Q	000001a901000000000000004401c0e27a0000000200004fcd0000040b002a716b3a71772c65722c74792c75692c6f702c61732c64662c67682c6a6b2c6c2c7a782c63762c626e2c6d0024efa39aefa3a0efa39aefa39befa3a0efa3a6efa39eefa39befa3b3efa3aeefa39aefa39b0009e4b885e4b98ce4b98900030003e4ba8300057368616e670003e4b9a800036d656e0003e4bab600047869616e42030009e4b885e4b9a8e4bab60c002a716b3a71772c65722c74792c75692c6f702c61732c64662c67682c6a6b2c6c2c7a782c63762c626e2c6d000fefa39aefa3a0efa39aefa39befa3a00009e4b885e4b98ce4b98900010003e4ba8300057368616e6742000003e4b88504002a716b3a71772c65722c74792c75692c6f702c61732c64662c67682c6a6b2c6c2c7a782c63762c626e2c6d0009efa3a6efa39eefa39b0003e4ba8300010003e4b9a800036d656e42000003e4b9a804002a716b3a71772c65722c74792c75692c6f702c61732c64662c67682c6a6b2c6c2c7a782c63762c626e2c6d000cefa3b3efa3aeefa39aefa39b0003e4b9a800010003e4bab600047869616e42000003e4bab6004706b56d
 >key		0	0.9
-=		s	0	0	1	1	0	54	0	1		55	0	-1	0	0	-1	0	0
-c	亃	一	于	二	丅
+=		s	0	0	1	1	0	56	0	1		55	0	-1	0	0	-1	0	0
+c	亃	一	😀	😁	于
 y	a	s	A	S
 ys	a	s	字母 A	字母 S
 @uptime	199970
@@ -9920,8 +9920,8 @@ ys	o	字母 I	字母 O
 =	乯乷		0	0	0	1	0	0	0	0		37	0	-1	0	0	-1	0	0
 @uptime	466519
 >key	
-=		e	0	0	1	1	0	13	0	1		38	0	-1	0	0	-1	0	0
-c	丼	亭	京	七	丽
+=		e	0	0	1	1	0	14	0	1		38	0	-1	0	0	-1	0	0
+c	丼	亭	🔥	京	七
 y	e	w	W	E
 ys	e	w	字母 W	字母 E
 >key	
@@ -12396,8 +12396,8 @@ Q	乁
 =			0	0	0	0	0	0	0	0		80	0	-1	0	0	-1	0	0
 @uptime	576148
 >key	
-=		e	0	0	1	1	0	15	0	1		81	0	-1	0	0	-1	0	0
-c	丼	乼	亭	京	七
+=		e	0	0	1	1	0	16	0	1		81	0	-1	0	0	-1	0	0
+c	丼	乼	🔥	亭	京
 y	e	q	w	Q	W	E
 ys	e	q	w	字母 Q	字母 W	字母 E
 @uptime	576956
@@ -12689,8 +12689,8 @@ c	亃	于	二	丅	予
 y	a	s	d	A	S	D
 ys	a	s	d	字母 A	字母 S	字母 D
 >key		0	0.25
-=		shi	0	0	1	1	0	38	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	些	一	亚
+=		shi	0	0	1	1	0	40	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	😀	😁	些
 y	shi	shu	a	s	d	A	S	D
 ys	shi	shu	a	s	d	字母 A	字母 S	字母 D
 >bs
@@ -12700,8 +12700,8 @@ y	a	s	d	A	S	D
 ys	a	s	d	字母 A	字母 S	字母 D
 @uptime	588307
 >key		0	0.25
-=		shi	0	0	1	1	0	38	0	1		2	0	-1	0	0	-1	0	0
-c	于	二	些	一	亚
+=		shi	0	0	1	1	0	40	0	1		2	0	-1	0	0	-1	0	0
+c	于	二	😀	😁	些
 y	shi	shu	a	s	d	A	S	D
 ys	shi	shu	a	s	d	字母 A	字母 S	字母 D
 >key	
@@ -13022,8 +13022,8 @@ c	亄	亃	于	二	丅
 y	a	s	d	A	S	D
 ys	a	s	d	字母 A	字母 S	字母 D
 >key	
-=		shi	0	0	1	1	0	38	0	1		18	0	-1	0	0	-1	0	0
-c	于	二	些	一	亚
+=		shi	0	0	1	1	0	40	0	1		18	0	-1	0	0	-1	0	0
+c	于	二	😀	😁	些
 y	shi	shu	a	s	d	A	S	D
 ys	shi	shu	a	s	d	字母 A	字母 S	字母 D
 >key	
@@ -13257,13 +13257,13 @@ ys	ge	he	f	g	h	字母 F	字母 G	字母 H
 c	下丈	乱丛三亽
 @uptime	613354
 >key	
-=		e	0	0	1	1	0	15	0	1		35	0	-1	0	0	-1	0	0
-c	丼	乼	亭	京	七
+=		e	0	0	1	1	0	16	0	1		35	0	-1	0	0	-1	0	0
+c	丼	乼	🔥	亭	京
 y	e	q	w	Q	W	E
 ys	e	q	w	字母 Q	字母 W	字母 E
 >key		0	0.9
-=		wo	0	0	1	1	0	11	0	1		36	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	12	0	1		36	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	qu	ei	qi	wu	e	q	w	Q	W	E
 ys	wo	qu	ei	qi	wu	e	q	w	字母 Q	字母 W	字母 E
 @uptime	613440
@@ -13340,13 +13340,13 @@ c	乼乚	享乡	亭世	亭乓	亭乑
 y	qu	wo	ei	qi	wu	e	q	w	Q	W	E
 ys	qu	wo	ei	qi	wu	e	q	w	字母 Q	字母 W	字母 E
 >bs
-=		wo	0	0	1	1	0	11	0	1		40	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	12	0	1		40	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	qu	ei	qi	wu	e	q	w	Q	W	E
 ys	wo	qu	ei	qi	wu	e	q	w	字母 Q	字母 W	字母 E
 >bs
-=		e	0	0	1	1	0	15	0	1		41	0	-1	0	0	-1	0	0
-c	丼	乼	亭	京	七
+=		e	0	0	1	1	0	16	0	1		41	0	-1	0	0	-1	0	0
+c	丼	乼	🔥	亭	京
 y	e	q	w	Q	W	E
 ys	e	q	w	字母 Q	字母 W	字母 E
 >bs
@@ -13724,8 +13724,8 @@ ys	jian	jiang	kuang	liang	juan	kuan	lian	luan	jia	kua	lia	li	lo	lu	ju	ji	ku	j	k	
 >select	1
 =			0	0	0	0	0	0	0	0		58	0	-1	0	0	-1	0	0
 >key	
-=		e	0	0	1	1	0	15	0	1		59	0	-1	0	0	-1	0	0
-c	丼	乼	亭	京	七
+=		e	0	0	1	1	0	16	0	1		59	0	-1	0	0	-1	0	0
+c	丼	乼	🔥	亭	京
 y	e	q	w	Q	W	E
 ys	e	q	w	字母 Q	字母 W	字母 E
 @uptime	634435
@@ -15320,8 +15320,8 @@ c	丐丆乓乄	中
 =	丐丆乓乄		0	0	0	1	1	2	0	1		45	0	-1	0	0	-1	0	0
 c	乑	仄
 >key	
-=		a	0	0	1	1	0	18	0	1		46	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏
+=		a	0	0	1	1	0	20	0	1		46	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅
 y	a	A
 ys	a	字母 A
 @uptime	713391
@@ -16128,8 +16128,8 @@ Q	乀:65:ge	京:173:wo	之:76:he	𠜎:202:zi
 >ink	0
 =			0	0	0	1	0	0	0	0		3	0	-1	0	0	-1	0	0
 >key	
-=		e	0	0	1	1	0	13	0	1		4	0	-1	0	0	-1	0	0
-c	丼	亭	京	七	享
+=		e	0	0	1	1	0	14	0	1		4	0	-1	0	0	-1	0	0
+c	丼	亭	🔥	京	七
 y	e	w	W	E
 ys	e	w	字母 W	字母 E
 >key	
@@ -16647,8 +16647,8 @@ c	乛乵严亀	亽乣亣丹
 c	亅
 @at	1767080860000
 >key		0	0.9
-=		a	0	0	1	1	0	18	0	1		35	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏
+=		a	0	0	1	1	0	20	0	1		35	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅
 y	a	A
 ys	a	字母 A
 >key		0	0.25
@@ -18234,8 +18234,8 @@ Q	于
 ?passedon
 @uptime	851571
 >key	
-=		b	0	0	1	1	0	26	0	1		29	0	-1	0	0	-1	0	0
-c	世	丑	一	丅	丒
+=		b	0	0	1	1	0	28	0	1		29	0	-1	0	0	-1	0	0
+c	世	丑	😀	😁	一
 y	aa	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 >key	
@@ -19224,13 +19224,13 @@ ys	ou	nv	nve	mu	nu	m	n	字母 M	字母 N	字母 O
 =			0	0	0	1	0	0	0	0		14	0	-1	0	0	-1	0	0
 @uptime	898873
 >key	
-=		b	0	0	1	1	0	26	0	1		15	0	-1	0	0	-1	0	0
-c	世	丑	一	丅	丒
+=		b	0	0	1	1	0	28	0	1		15	0	-1	0	0	-1	0	0
+c	世	丑	😀	😁	一
 y	aa	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 >key		0	0.1
-=		ba	0	0	1	1	0	19	0	1		16	0	-1	0	0	-1	0	0
-c	世	一	丒	七	专
+=		ba	0	0	1	1	0	21	0	1		16	0	-1	0	0	-1	0	0
+c	世	一	😀	😁	丒
 y	ba	aa	ao	bc	bb	ca	cc	b	c	A	B	C
 ys	ba	a	ao	bao	bin	ca	cao	b	c	字母 A	字母 B	字母 C
 @uptime	899732
@@ -19442,8 +19442,8 @@ ys	ta	sha	shao	tao	zha	zhao	t	sh	zh	字母 T	字母 U	字母 V
 >key	 
 =	乳亦丑		0	0	0	0	0	0	0	0		27	0	-1	0	0	-1	0	0
 >key	
-=		b	0	0	1	1	0	26	0	1		28	0	-1	0	0	-1	0	0
-c	世	丑	一	丅	丒
+=		b	0	0	1	1	0	28	0	1		28	0	-1	0	0	-1	0	0
+c	世	丑	😀	😁	一
 y	aa	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 >key		0	0.5
@@ -19811,8 +19811,8 @@ ys	ta	sha	shao	zha	zhao	tao	t	sh	zh	字母 T	字母 U	字母 V
 c	乌	乌义	亃	乗	乸
 @uptime	926556
 >key	
-=		b	0	0	1	1	0	26	0	1		53	0	-1	0	0	-1	0	0
-c	世	丑	一	丅	丒
+=		b	0	0	1	1	0	28	0	1		53	0	-1	0	0	-1	0	0
+c	世	丑	😀	😁	一
 y	aa	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 >key	
@@ -20289,8 +20289,8 @@ ys	ou	nv	nve	mu	nu	m	n	字母 M	字母 N	字母 O
 c	仁亲	丛亲
 @uptime	948544
 ?typeall	
-=		ba	0	0	1	1	0	19	0	1		86	0	-1	0	0	-1	0	0
-c	世	一	丒	七	专
+=		ba	0	0	1	1	0	21	0	1		86	0	-1	0	0	-1	0	0
+c	世	一	😀	😁	丒
 y	ba	aa	ao	bc	bb	ca	cc	b	c	A	B	C
 ys	ba	a	ao	bao	bin	ca	cao	b	c	字母 A	字母 B	字母 C
 >key	
@@ -20507,8 +20507,8 @@ c	丑	亸	亶	亳	亭
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key		0	0.9
-=		xm	0	0	1	1	0	19	0	1		6	0	-1	0	0	-1	0	0
-c	丈	三	亶	亳乲	亭
+=		xm	0	0	1	1	0	20	0	1		6	0	-1	0	0	-1	0	0
+c	丈	三	亶	亳乲	🔥
 y	xm	wo	xn	yo	zo	w	x	y	z	W	X	Y	Z
 ys	xian	wo	xiao	yo	zuo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	954974
@@ -20851,8 +20851,8 @@ Q
 =			0	0	0	1	0	0	0	0		25	0	-1	0	0	-1	0	0
 @uptime	971102
 >key		0	0.25
-=		b	0	0	1	1	0	26	0	1		26	0	-1	0	0	-1	0	0
-c	世	丑	一	丅	丒
+=		b	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
+c	世	丑	😀	😁	一
 y	aa	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 >key	
@@ -20964,13 +20964,13 @@ c	乓乀乓	乕乓	乓	乥	乕
 >context	! 亳	hsny	乶b亏
 =			0	0	0	1	0	0	0	0		34	0	-1	0	0	-1	0	0
 >key	
-=		a	0	0	1	1	0	26	0	1		35	0	-1	0	0	-1	0	0
-c	丄	世	丑	一	丅
+=		a	0	0	1	1	0	28	0	1		35	0	-1	0	0	-1	0	0
+c	丄	世	😀	😁	丑
 y	aa	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 >key	
-=		aa	0	0	1	1	0	19	0	1		36	0	-1	0	0	-1	0	0
-c	丄	一	世	丒	七
+=		aa	0	0	1	1	0	21	0	1		36	0	-1	0	0	-1	0	0
+c	丄	一	😀	😁	世
 y	aa	ba	ao	bc	bb	ca	cc	b	c	A	B	C
 ys	a	ba	ao	bao	bin	ca	cao	b	c	字母 A	字母 B	字母 C
 >key		0	0.1
@@ -21165,8 +21165,8 @@ c	丑	亸	亶	亳	亭
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key		0	0.5
-=		xm	0	0	1	1	0	19	0	1		53	0	-1	0	0	-1	0	0
-c	丈	三	亶	亳乲	亭
+=		xm	0	0	1	1	0	20	0	1		53	0	-1	0	0	-1	0	0
+c	丈	三	亶	亳乲	🔥
 y	xm	wo	xn	yo	zo	w	x	y	z	W	X	Y	Z
 ys	xian	wo	xiao	yo	zuo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	986861

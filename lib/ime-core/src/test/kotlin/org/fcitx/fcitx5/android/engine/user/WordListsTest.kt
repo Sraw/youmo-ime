@@ -348,6 +348,20 @@ class WordListsTest {
         assertEquals(text, WordLists.decode(text.toByteArray(charset("GB18030"))))
     }
 
+    /** The import pickers offer every file: a text one of any name is read, one with a NUL (a picture, a pack) is not text. */
+    @Test
+    @Uat("WD-80")
+    fun aFileWithANulIsNoText() {
+        val text = "dz,1=北京市海淀区\n"
+        assertEquals(text, WordLists.decodeText(text.toByteArray(Charsets.UTF_8)))
+        assertEquals(text, WordLists.decodeText(byteArrayOf(0xFF.toByte(), 0xFE.toByte()) + text.toByteArray(Charsets.UTF_16LE)))
+        assertEquals(text, WordLists.decodeText(text.toByteArray(charset("GB18030"))))
+        assertEquals("", WordLists.decodeText(ByteArray(0)))
+        // a PNG's header, a zip's: GB18030 decodes either, the NUL tells them
+        assertNull(WordLists.decodeText(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D)))
+        assertNull(WordLists.decodeText(byteArrayOf(0x50, 0x4B, 0x03, 0x04, 0x14, 0, 0, 0)))
+    }
+
     @Test
     fun aLetterIsASyllableAsSpelledAndReadsBackSo() {
         val stock = WordLists.entry("A股", "A'gu")!!

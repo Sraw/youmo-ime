@@ -121,9 +121,11 @@ s	1	punctuation	fcitx-punc-active	Full width punctuation	1
 s	2	fullwidth	fcitx-fullwidth-active	Full width Character	1
 > type ab12
 e	panel	a:0@1	@-1	@-1	0	1
-e	candidates	18	0	0	0
+e	candidates	20	0	0	0
 c		醜		
 c		一		
+c		😀		
+c		😁		
 c		丅		
 c		下		
 c		丏		
@@ -136,8 +138,6 @@ c		三
 c		丆		
 c		與		
 c		上		
-c		不		
-c		丂		
 e	panel	ab:0@2	@-1	@-1	0	1
 e	candidates	21	0	0	0
 c		ＡＢ		

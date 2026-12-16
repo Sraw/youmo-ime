@@ -72,3 +72,21 @@ fn a_symbol_named_is_offered_never_learned_and_blockable() {
     let off = run(&format!("@new\n{ta}"));
     assert_eq!(answers(&off, "c\t")[1], "亦\t交\t亨\t亩\t亥");
 }
+
+/// Rust's alone: a name among the first five shown brings its symbols too, by rank, at most three in all.
+#[test]
+fn a_symbol_name_among_the_first_five_is_offered_by_rank() {
+    let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
+    let data = PinyinData::open(&buf, true).expect("the fixture opens");
+    let list = |symbols: &str| {
+        let mut out = String::new();
+        dump::run_in(&data, &format!("{symbols}@new\nkey\tt\nkey\ta\n"), &parity(""), &mut out);
+        out.lines().filter(|l| l.starts_with("c\t")).map(|l| l[2..].to_string()).nth(1).expect("ta's list")
+    };
+    // 亦 交 亨 亩 亥 without any; a name past the first two still puts its symbol third
+    assert_eq!(list("@symbols\t亨=＞\n"), "亦\t交\t＞\t亨\t亩");
+    // the fifth, the last that counts
+    assert_eq!(list("@symbols\t亥=＞\n"), "亦\t交\t＞\t亨\t亩");
+    // two names: by rank, the first's before the fourth's
+    assert_eq!(list("@symbols\t亨=≥,＞;亦=+,＋\n"), "亦\t交\t+\t＋\t≥");
+}

@@ -200,6 +200,8 @@ def set18(d):
     time.sleep(1.5)
     state = d.pack_state()
     check(state == "还没有文字包，导入后才能打字", f"首页「{state}」")
+    # the browser and 123's page are looked at by hand (the emulator may have no network)
+    check(d._node("pack-download"), "首页没有文字包的下载说明")
     if not d.gate():
         d._refocus()
     d._tap_node("gate-switch")

@@ -456,10 +456,12 @@ class Content(
         val text: String, val m: TextMetrics, val size: Double, val font: String, val weight: Int, val scaleX: Double = 1.0,
         val spacing: Double = 0.0, val runs: List<Run> = listOf(Run(text, font, 0.0)),
     ) {
-        val box: Box = if (codePoints(text) == 1) {
-            Box(m.ink.left * scaleX, m.top, m.ink.right * scaleX, m.bottom)
-        } else {
-            Box(0.0, m.top, ceil(m.advance) * scaleX, m.bottom)
+        val box: Box = when {
+            codePoints(text) != 1 -> Box(0.0, m.top, ceil(m.advance) * scaleX, m.bottom)
+            // fonts set a tone mark (ˉ ˊ ˇ ˋ ˙) high, over a letter, and a stroke where it falls in a character: alone, centred by its
+            // ink; none measured (a font without the glyph) keeps the font's extent, as any character's
+            (text[0] in MODIFIERS || text[0] in STROKES) && m.ink.bottom > m.ink.top -> Box(m.ink.left * scaleX, m.ink.top, m.ink.right * scaleX, m.ink.bottom)
+            else -> Box(m.ink.left * scaleX, m.top, m.ink.right * scaleX, m.bottom)
         }
 
         fun squeezed(max: Double): Measured =
@@ -518,6 +520,12 @@ class Content(
         private const val LOCK = "lock"
 
         const val RETURN_TEXT_DP = 16.0
+
+        /** Unicode's Spacing Modifier Letters, the tone marks among them. */
+        private val MODIFIERS = '\u02B0'..'\u02FF'
+
+        /** The five strokes as the stroke keys write them. */
+        private const val STROKES = "一丨丿丶乛"
 
         private val RETURN_ACTION = mapOf(
             "enter" to "newline", "send" to "send", "search" to "search", "go" to "go", "next" to "next", "done" to "done",

@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import android.content.Context
-import android.os.SystemClock
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -166,11 +165,11 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     override fun onPreeditEmptyStateUpdate(empty: Boolean) {
         composing = !empty
         keyboards[currentKeyboardName]?.imTyping = composing && !tempMode
-        typingClock.typed(composing && !tempMode, SystemClock.uptimeMillis())
+        typingClock.typed(composing && !tempMode)
     }
 
     /** What the host holds once it took a key, said whether it changed or not. */
-    fun hostTook(typing: Boolean) = typingClock.typed(typing, SystemClock.uptimeMillis())
+    fun hostTook(typing: Boolean) = typingClock.typed(typing)
 
     private var standingInFor: String? = null
     private var lettersWhenStoodIn = ""
@@ -180,13 +179,14 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     override fun onInputPanelUpdate(data: HostEvent.InputPanel) {
         val entered = data.quickPhrase && !quickPhrase
         quickPhrase = data.quickPhrase
+        if (entered) lettersForQuickInput()
         // only on the way in: the setting read and Rust asked once, not on every key
         if (entered && windowManager.isAttached(this) && RustQuickList.opens(AppPrefs.getInstance().internal.quickPhraseList.getValue(), true, !composing)) {
             windowManager.attachWindow(QuickPhraseListWindow())
         }
         tempMode = data.auxUp.isNotEmpty()
         keyboards[currentKeyboardName]?.imTyping = composing && !tempMode
-        typingClock.typed(composing && !tempMode, SystemClock.uptimeMillis())
+        typingClock.typed(composing && !tempMode)
         keyboards[currentKeyboardName]?.tempMode = tempMode
         val standIn = quickInputStandIn(currentKeyboardName)
         if (data.quickPhrase && standIn != null) {
@@ -199,6 +199,16 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             val back = afterQuickInput(was, lettersWhenStoodIn, lettersLayout.letters)
             if (currentKeyboardName == TextKeyboard.Name && back != TextKeyboard.Name) showLayout(back)
         }
+    }
+
+    // its keywords are letters: over the number keyboard or a panel the input method's letters show, as their back key
+    // would, and stay once it ends. Only on the way in, so 123 within it still types digits into the keyword
+    private fun lettersForQuickInput() {
+        if (windowManager.currentWindow is PickerWindow) windowManager.attachWindow(KeyboardWindow)
+        if (NumberPad.shownBy(currentKeyboardName) == null) return
+        showLayout(lettersLayout.letters)
+        sticky.shown(false, byUser = true)
+        syncLock()
     }
 
     // a user's layout is remade where its file has a new stamp, the older stamp's dropped
@@ -291,7 +301,6 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.keyActionListener = keyActionListener
             it.popupActionListener = popupActionListener
             it.say = { message, undo -> service.say(message, undo) }
-            it.typingTouches.tell = { message -> service.say(message) }
             it.typingTouches.clock = typingClock
             it.inPasswordField = service.inPasswordField
             it.address = address
@@ -328,7 +337,6 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         keyboard.keyActionListener = keyActionListener
         keyboard.popupActionListener = popupActionListener
         keyboard.say = { message, undo -> service.say(message, undo) }
-        keyboard.typingTouches.tell = { message -> service.say(message) }
         keyboard.typingTouches.clock = typingClock
     }
 

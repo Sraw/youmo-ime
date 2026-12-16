@@ -27,6 +27,8 @@
     <string name="dict_already_exists">Dictionary already exists</string>
     <string name="invalid_dict">Invalid dictionary type</string>
     <string name="whether_import_dict">Would you like to import this dictionary?</string>
+    <string name="opened_file_not_importable">Not a file that can be imported</string>
+    <string name="whether_import_pack">Would you like to import this resource pack?</string>
     <string name="loading">Loading</string>
     <string name="clipboard_listening">Clipboard listening</string>
     <string name="clipboard_limit">Clipboard history limit</string>
@@ -1068,6 +1070,7 @@
     <string name="aux_code_import_too_large">Not imported: the file is too large</string>
     <string name="aux_code_import_empty">Not imported: no line reads as 字=码</string>
     <string name="aux_code_import_not_text">Not imported: not a UTF-8 text file</string>
+    <string name="import_not_text">Not imported: this is not a text file</string>
     <string name="aux_code_import_failed">Not imported: it could not be saved</string>
     <string name="aux_code_button">Auxiliary code</string>
     <string name="aux_code_glyph" translatable="false">形</string>
@@ -1524,8 +1527,7 @@
     <string name="swipe_up">Swipe up</string>
     <string name="swipe_down">Swipe down</string>
     <string name="swipe_guard_typing">No editing swipes while typing</string>
-    <string name="swipe_guard_typing_summary">While pinyin is typed, and for under a second after a pick or after deleting it all, the letter keys\' and the nine keys\' digits\' swipes that select all, copy, cut, paste, undo, redo, delete, move the cursor, open the edit menu, or type text or a phrase do nothing; with the stroke filter on, that swipe draws a stroke. Switching input methods, hiding the keyboard, opening panels and the long press\'s first work as before</string>
-    <string name="swipe_guard_hint">A swipe while typing does not run; pick first or pause before swiping (Keys → Long press and swipes can turn this off)</string>
+    <string name="swipe_guard_typing_summary">While pinyin is typed, the letter keys\' and the nine keys\' digits\' swipes that select all, copy, cut, paste, undo, redo, delete, move the cursor, open the edit menu, or type text or a phrase do nothing; with the stroke filter on, that swipe draws a stroke. Switching input methods, hiding the keyboard, opening panels and the long press\'s first work as before</string>
     <string name="swipe_up_position">Swipe up mark position</string>
     <string name="swipe_down_position">Swipe down mark position</string>
     <string name="swipe_left">Swipe left</string>

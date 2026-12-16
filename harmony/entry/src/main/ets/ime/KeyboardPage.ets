@@ -1263,6 +1263,11 @@ struct KeyboardPage {
     this.acts.engineOpened();
   }
 
+  @Monitor('shown.quick')
+  quickChanged(): void {
+    this.acts.quickChanged();
+  }
+
   @Monitor('shown.letters', 'shown.scheme')
   nineChanged(): void {
     if (this.acts.board === 'Text') {
@@ -1595,7 +1600,8 @@ struct KeyboardPage {
         TitleRow({ title: '符号', colors: this.colors, back: () => this.closeSymbols() })
       } else if (CANDIDATES.face === 'candidate' && !this.shown.clipboard) {
         CandidateBar({
-          accent: this.color('accentKey'), icons: this.barIcons, family: this.family, toggle: () => this.toggleGrid(),
+          accent: this.color('accentKey'), accentText: this.color('accentKeyText'), alt: [this.color('altKey'), this.color('altKeyText')],
+          icons: this.barIcons, family: this.family, toggle: () => this.toggleGrid(),
           held: (index: number, text: string) => this.held(index, text, false)
         })
       }

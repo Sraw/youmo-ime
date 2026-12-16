@@ -134,7 +134,7 @@ object SettingsPages {
             SettingsRoute.HardwareKeyboard, R.string.hardware_keyboard, { HardwareKeyboardFragment.build(it) },
             more = { ctx, path, into -> SettingsIndex.hardwareItems(ctx, path, into) },
         ),
-        SettingsRoute.Backup::class.java to Source.Hand(SettingsRoute.Backup, R.string.user_data, BackupFragment),
+        SettingsRoute.Backup::class.java to Source.Hand(SettingsRoute.Backup(), R.string.user_data, BackupFragment),
         SettingsRoute.Packs::class.java to Source.Hand(SettingsRoute.Packs, R.string.packs, PacksFragment),
         SettingsRoute.Index::class.java to Source.Index,
         SettingsRoute.Developer::class.java to Source.Hand(SettingsRoute.Developer, R.string.developer, DeveloperFragment, demoted = true),

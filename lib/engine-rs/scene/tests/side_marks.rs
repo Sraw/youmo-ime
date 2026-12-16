@@ -63,22 +63,22 @@ fn a_side_taken_by_up_draws_no_left() {
 }
 
 #[test]
-fn landscape_and_compact_move_the_sides_to_a_free_corner_of_theirs() {
+fn landscape_and_compact_keep_the_sides_at_their_middles() {
     for env in [landscape(), compact()] {
         let mut e = sideways(env, "q");
         let down = format!("{}:down", name_of(&light(&e), "q"));
         oput(&mut e.marks.shortcuts, down, MarkContent::text("下", None, None));
-        let s = light(&e);
-        let f = key_face(&s, "q");
-        // up's symbol at the top right, down's text at the top left: both sides to the bottom corners
-        let (l, r) = (drawn(&s, "q", "左").expect("left"), drawn(&s, "q", "右").expect("right"));
-        assert!(l.x < f.center_x() && r.x > f.center_x());
-        assert!(l.baseline > f.center_y() && r.baseline > f.center_y(), "at the bottom: {l:?} {r:?} in {f:?}");
-        // both of a side's corners taken: not drawn
         e.marks.up_at = At::BottomRight;
         e.marks.down_at = At::TopRight;
         let s = light(&e);
-        assert!(drawn(&s, "q", "右").is_none() && drawn(&s, "q", "左").is_some());
+        let f = key_face(&s, "q");
+        // both of the right side's corners taken: it stays at the middle all the same
+        let (l, r) = (drawn(&s, "q", "左").expect("left"), drawn(&s, "q", "右").expect("right"));
+        assert!(l.x < f.center_x() && r.x > f.center_x());
+        for t in [&l, &r] {
+            let mid = t.baseline - t.size * 0.4;
+            assert!((mid - f.center_y()).abs() < t.size, "{} at its side's middle: {t:?} in {f:?}", t.text);
+        }
     }
 }
 
@@ -164,8 +164,8 @@ fn a_wide_letters_right_swipe_mark_is_drawn_clear_of_its_label() {
 }
 
 #[test]
-fn a_side_mark_with_no_room_at_its_middle_goes_to_a_free_corner_of_its_side() {
-    // 393 dp: the middle of the right side holds no icon beside these labels even at the least size
+fn a_side_mark_with_no_room_at_its_middle_shrinks_there() {
+    // 393 dp: the middle of the right side holds no icon beside these labels even at a corner mark's least size
     let mut e = portrait();
     e.width = 393.0 * DENSITY;
     e.marks.right_on = true;
@@ -173,19 +173,69 @@ fn a_side_mark_with_no_room_at_its_middle_goes_to_a_free_corner_of_its_side() {
         let n = name_of(&light(&e), id);
         e.marks.shortcuts.push((format!("{n}:right"), MarkContent::Icon("content-copy".into())));
     }
+    let corner = icon_of(&light(&portrait()), "z").expect("a shortcut in the corner");
     let s = light(&e);
     for id in ["q", "w", "e", "m"] {
         let f = key_face(&s, id);
         let m = icon_of(&s, id).unwrap_or_else(|| panic!("{id}: its right swipe's mark left out"));
-        // up's symbol has the top right: the bottom right is the free one
-        assert!(m.left > f.center_x() && m.top > f.center_y(), "{id}: {m:?} at the bottom right of {f:?}");
+        assert!(m.left > f.center_x(), "{id}: {m:?} at the right of {f:?}");
+        assert!((m.center_y() - f.center_y()).abs() < m.height() / 2.0, "{id}: {m:?} at its side's middle in {f:?}");
+        assert!(m.width() < corner.width() * 0.8, "{id}: {m:?} smaller than {corner:?}");
         assert!(apart(&m, &label_ink(&s, id)), "{id}: {m:?} over its label");
     }
-    // both of the side's corners taken: then it goes
-    e.marks.up_at = At::BottomRight;
-    e.marks.down_at = At::TopRight;
-    let n = name_of(&light(&e), "w");
-    oput(&mut e.marks.shortcuts, format!("{n}:down"), MarkContent::text("下", None, None));
-    let s = light(&e);
-    assert!(icon_of(&s, "w").is_none(), "w: no corner of its right side free");
+}
+
+fn text_ink(t: &TextOp) -> Rect {
+    let m = FixedMeasurer.measure(&t.text, &t.font, t.weight, t.size).ink;
+    Rect::new(t.x + m.left * t.scale_x, t.baseline + m.top, t.x + m.right * t.scale_x, t.baseline + m.bottom)
+}
+
+#[test]
+fn a_long_left_text_on_a_narrow_nine_key_stays_at_the_left_middle_cut_short() {
+    let named = |t: &str, two: &str, one: &str| MarkContent::Text {
+        text: t.into(),
+        shorter: Some(two.into()),
+        shortest: Some(one.into()),
+        sign: "short-text".into(),
+        named: true,
+    };
+    for form in ["block", "compact", "floating", "landscape"] {
+        let mut e = forms::env("nine", &forms::form(form));
+        e.marks.left_on = true;
+        e.marks.down_at = At::Bottom;
+        for k in ["t9/9", "t9/1"] {
+            oput(&mut e.marks.shortcuts, format!("{k}:down"), named("10时01分", "10…", "1…"));
+            oput(&mut e.marks.shortcuts, format!("{k}:left"), named("可以左右滑", "可以…", "可…"));
+            e.marks.user.extend([format!("{k}:down"), format!("{k}:left")]);
+        }
+        let s = forms::scene("nine", &e);
+        for id in ["9", "1"] {
+            let f = key_face(&s, id);
+            let all = texts(&s, id);
+            // 1's label, as wide as its face when floating, leaves its side no room even for one character at its least
+            let Some(left) = all.iter().find(|t| t.text.starts_with('可')) else {
+                assert!(id == "1" && form == "floating", "{form} {id}: the left text left out: {all:?}");
+                continue;
+            };
+            if form != "landscape" {
+                assert!(["可…", "可"].contains(&left.text.as_str()), "{form} {id}: cut short, not {:?}", left.text);
+            }
+            let li = text_ink(left);
+            assert!(li.right < f.center_x(), "{form} {id}: at the left: {li:?} in {f:?}");
+            assert!((li.center_y() - f.center_y()).abs() < li.height(), "{form} {id}: at the middle: {li:?} in {f:?}");
+            for t in all.iter().filter(|t| t.text != left.text) {
+                assert!(
+                    apart(&li, &text_ink(t)),
+                    "{form} {id}: {:?} {li:?} over {:?} {:?}",
+                    left.text,
+                    t.text,
+                    text_ink(t)
+                );
+            }
+            for (n, b) in icon_boxes(&s, id) {
+                let i = ink(&n, &b);
+                assert!(apart(&li, &i), "{form} {id}: {:?} over {n}", left.text);
+            }
+        }
+    }
 }

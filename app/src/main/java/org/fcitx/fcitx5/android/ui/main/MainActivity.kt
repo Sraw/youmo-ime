@@ -27,11 +27,14 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.fragment.NavHostFragment
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.ThisDevice
+import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.databinding.ActivityMainBinding
 import org.fcitx.fcitx5.android.engine.rs.RustGuide
@@ -39,15 +42,20 @@ import org.fcitx.fcitx5.android.engine.rs.RustGuideOpening
 import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.fcitx.fcitx5.android.guide.Intro
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
+import org.fcitx.fcitx5.android.pack.OpenedFile
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
 import org.fcitx.fcitx5.android.ui.main.settings.QuickPhraseFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.ui.main.settings.mergesIntoBase
 import org.fcitx.fcitx5.android.ui.setup.SetupActivity
 import org.fcitx.fcitx5.android.ui.setup.imsNow
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
 import org.fcitx.fcitx5.android.utils.navigateWithAnim
 import org.fcitx.fcitx5.android.utils.parcelable
+import org.fcitx.fcitx5.android.utils.queryFileName
+import org.fcitx.fcitx5.android.utils.toast
+import org.fcitx.fcitx5.android.utils.withLowercaseExtension
 import splitties.views.topPadding
 import timber.log.Timber
 import java.io.File
@@ -223,18 +231,18 @@ class MainActivity : AppCompatActivity() {
         if (intent?.getBooleanExtra(EXTRA_HOME, false) == true) navController.popBackStack(SettingsRoute.Index, false)
         val action = intent?.action ?: return GuidePolicy.Entry.LAUNCHER
         when (action) {
-            // a dictionary to import: nothing else shown over its question; one not opened asks nothing, as the launcher
+            // a file to import: nothing else shown over its question; one not opened asks nothing, as the launcher
             Intent.ACTION_VIEW -> {
                 val uri = intent.data?.takeIf { importable(this, it) } ?: return GuidePolicy.Entry.LAUNCHER
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.pinyin_dict)
-                    .setMessage(R.string.whether_import_dict)
-                    .setNegativeButton(android.R.string.cancel) { _, _ -> }
-                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                        navController.popBackStack(SettingsRoute.Index, false)
-                        navController.navigateWithAnim(SettingsRoute.PinyinDict(uri))
+                lifecycleScope.launch {
+                    val (kind, name) = withContext(Dispatchers.IO) {
+                        val name = runCatching { contentResolver.queryFileName(uri) }.getOrNull()
+                        val kind = runCatching { contentResolver.openInputStream(uri)?.let { OpenedFile.of(it, name) } }.getOrNull()
+                        (kind ?: OpenedFile.OTHER) to name
                     }
-                    .show()
+                    // application/octet-stream's filter offers the app for every file of no known type: no question for those
+                    if (kind == OpenedFile.OTHER && !namedAsDictionary(name)) toast(R.string.opened_file_not_importable) else askImport(uri, kind)
+                }
                 return GuidePolicy.Entry.KEYBOARD_ROUTE
             }
             Intent.ACTION_RUN -> {
@@ -269,6 +277,31 @@ class MainActivity : AppCompatActivity() {
             }
         }
         return GuidePolicy.Entry.LAUNCHER
+    }
+
+    private fun askImport(uri: Uri, kind: OpenedFile) {
+        if (kind == OpenedFile.BACKUP) {
+            // the backup page asks with what the backup holds
+            navController.popBackStack(SettingsRoute.Index, false)
+            navController.navigateWithAnim(SettingsRoute.Backup(uri))
+            return
+        }
+        val pack = kind == OpenedFile.PACK
+        AlertDialog.Builder(this)
+            .setTitle(if (pack) R.string.packs else R.string.pinyin_dict)
+            .setMessage(if (pack) R.string.whether_import_pack else R.string.whether_import_dict)
+            .setNegativeButton(android.R.string.cancel) { _, _ -> }
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                navController.popBackStack(SettingsRoute.Index, false)
+                if (pack) {
+                    // the packs page shows its progress and results
+                    if (!PackImports.start(this, listOf(uri))) toast(R.string.pack_import_busy)
+                    navController.navigateWithAnim(SettingsRoute.Packs)
+                } else {
+                    navController.navigateWithAnim(SettingsRoute.PinyinDict(uri))
+                }
+            }
+            .show()
     }
 
     override fun onStop() {
@@ -311,6 +344,10 @@ class MainActivity : AppCompatActivity() {
             }
             else -> false
         }.also { if (!it) Timber.w("Not opened: ${uri.scheme} ${uri.path}") }
+
+        /** A name the dictionary import takes (its own export `.fxlb` too); a file named otherwise, or not at all, is none. */
+        internal fun namedAsDictionary(name: String?): Boolean =
+            name != null && (mergesIntoBase(name) || withLowercaseExtension(name).endsWith(".fxlb"))
     }
 
 }

@@ -632,7 +632,9 @@ form (`SceneWindow.scenes` is never floating, split or one-handed), so a bar wid
 out once for the bar's buttons): nothing set, the press highlight's circle and `toolbarIcon`, on `accentKey`,
 as before; a state with a fill or a radius is a shape (`SceneBar.shape`; no radius: a circle in the button's
 middle, `ToolButton.Circle`) with the overlay over it pressed, a state with neither the press highlight as
-ever (`toolbar:selected fill` alone leaves every button off as it was; `ToolButton.setOn`). `preedit` (color, cursor-color,
+ever (`toolbar:selected fill` alone leaves every button off as it was; `ToolButton.setOn`). The candidate bar's 形 (辅助码) is a function key's block
+(`ToolButton.setChip`: a 30×28 dp rounded block of `altKey`, its glyph `altKeyText`; lit, `accentKey` and `accentKeyText`), so it
+is not read as one more candidate, unless the theme's `toolbar` sets a fill or corners; iOS's and HarmonyOS's bars, which read no `toolbar` style, always draw it. `preedit` (color, cursor-color,
 underline) is the code row's, the floating strip's and the hardware keyboard window's code (`PreeditUi`)
 and the syllables' text colour: nothing set, `keyText` and fcitx's `UnderlineSpan`; an `underline` of the
 theme is drawn by `PreeditUi.PreeditTextView` under each span fcitx underlines (a `TextFormatFlag.Corrected` piece,
@@ -757,9 +759,9 @@ start (`AppPrefs.migrateKeyDrawing`, a backup's at the start after its import): 
 else strokes if they were, else off (both on, which only a backup or a hand edit holds, is glide),
 the two old keys dropped. The page's row is an `AppChoice` whose summary is the choice alone.
 `GlideInput` decides at the finger's down (`strokes`): the switch, a word field, pinyin typed (the board crate's `TypingClock`,
-`RustTypingClock`, one per `KeyboardWindow`, told each preedit report in uptime ms (`typed`, not in a temporary mode: its panel alone
+`RustTypingClock`, one per `KeyboardWindow`, told each preedit report (`typed`, not in a temporary mode: its panel alone
 has an aux line above) and after every key the host took (`KeyboardWindow.hostTook`, posted by `CommonKeyActionListener`: English typed as is
-reports nothing else), a letter tapped before its report (`letter`, from `BaseKeyboard.onAction`; 500ms at most), reset at a new field; `strokes_ok`) and a keyboard whose input method filters (`BaseKeyboard.drawsStrokes`:
+reports nothing else), a letter tapped before its report (`letter`, from `BaseKeyboard.onAction`, in uptime ms; 500ms at most), reset at a new field; `typing`) and a keyboard whose input method filters (`BaseKeyboard.drawsStrokes`:
 the board crate's `Draws::keys` through `RustTypingClock.draws` (ime-core's `StrokeDraws.keys` only the tests' oracle), with `keysIm`, the one shown, and `strokesDrawn`, on `TextKeyboard`, `T9Keyboard` and
 `GroupedKeyboard`, the 14 and 18 keys, which have no glide). `GlideGesture` starts it far sooner than
 a glide (`strokeDistance`, 12dp in any direction, `GlideInput.STROKE_START_DP`, before the long press): a
@@ -806,10 +808,9 @@ page stays, saying 「没有符合的候选」, while the preedit is not empty a
 the column's ⌫ takes the filter back. iOS and HarmonyOS read the same from the engine's reply (`singlesOnly`).
 
 打字时不触发编辑类滑动 (`swipe_guard_typing`, on): on a key a stroke starts on (a letter, 九键's digits and 1, 14/18 键's letters;
-`BaseKeyboard.startsStroke`), while `TypingClock::guarded` (typing, a letter's report to come, or the code emptied under 700ms ago),
-`key_swipe::guard` turns a swipe of a text slot or a `KeyCommand::edits` command into `Outcome::Swallowed`: nothing is run, the
-platform says why the first 3 times (`swipe_guard_hint_shown`, internal, not backed up). `RustKeySwipes` tells it per key
-(`GUARDED`, `ASK_GUARDED`, `ACT_SWALLOWED`); with 笔画筛选 the same slots are no own way while guarded, so the swipe is a stroke.
+`BaseKeyboard.startsStroke`), while `TypingClock::typing` (something in the code area, or a letter's report to come; none the moment it empties),
+`key_swipe::guard` turns a swipe of a text slot or a `KeyCommand::edits` command into `Outcome::Swallowed`: nothing is run and
+nothing said. `RustKeySwipes` asks it per key (`GUARDED`, `ASK_GUARDED`); with 笔画筛选 the same slots are no own way while guarded, so the swipe is a stroke.
 
 Writing on the keys (the toolbar's 手写; designs 060-kbd-handwriting, 061-handwriting-toolbar) is `BaseKeyboard`'s,
 with the glide's touch (`GlideInput`): while `HandwritingMode.writes` (the toggle on, an input method that writes, not a
@@ -1707,7 +1708,14 @@ the launcher opens the settings' home, which says the engine failed.
   0.6.x one has none, so the restart judges it an upgrade. A learning-only restore touches no prefs.
 - **Entry**, set once by `MainActivity`: `LAUNCHER` (the guide, else the intros due), `PACK_GATE` (the keyboard's
   「需要导入文字包」: the guide's pack page even after a back this process), `KEYBOARD_ROUTE` (a page opened from the keyboard,
-  or a dictionary to import's question: nothing pops; a file not opened is the launcher's). It is decided at an opening and at
+  or a file opened to import: nothing pops; a file not opened is the launcher's). A file opened (`ACTION_VIEW`: the dictionary
+  extensions, `.youmopack`, `.youmobackup`, or any `content:` URI of `application/octet-stream`, as file managers send one without
+  its name) is told by its first zip entry, then its name's `.youmopack`/`.youmobackup` (ime-core `OpenedFile`): a pack is asked
+  about and goes to `PackImports` on the packs page, a backup to `SettingsRoute.Backup(uri)` (with a restore pending, the page
+  alone: no restart from another app's intent), anything else to the dictionary's question when its name is a dictionary's
+  (`namedAsDictionary`: the base's extensions, Rime's, `.fxlb`), else 「不是能导入的文件」 (octet-stream offers the app for every
+  file of no known type). The import pickers ask for `*/*`
+  and read the content (a text one refuses a NUL, `WordLists.decodeText`). The entry is decided at an opening and at
   a return after the user left the app (`onUserLeaveHint` not from a page `MainActivity` opened, followed by a stop; a rotation
   keeps what was due), never back from a picker, a permission's dialog or the system's settings opened from a page (`RustGuideOpening`,
   `youmo-settings`' `RsGuideOpening`, holds when, told the activity's lifecycle; ime-core's `GuideOpening` is its oracle in tests). The intros wait for the engine's read of the input methods in use without a

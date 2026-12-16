@@ -1042,7 +1042,7 @@ struct SettingsPage {
         .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/SwipeMarkPlaces' }))
         .id('settings-swipe-places')
         this.switchRow('打字时不触发编辑类滑动',
-          '有拼音时，以及刚上屏、刚删空后不到一秒，字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常',
+          '有拼音时，字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常',
           SWIPE_GUARD_TYPING, this.s.swipeGuardTyping, true, false)
         this.switchRow('滑动空格移动光标', '', SPACE_MOVES, this.s.spaceMoves, true, false)
         Row() {

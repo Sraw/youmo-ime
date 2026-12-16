@@ -59,7 +59,6 @@ const ACT_BEGIN_SELECT: i32 = 4;
 const ACT_END_SELECT: i32 = 5;
 const ACT_RUN: i32 = 6;
 const ACT_TRIGGER: i32 = 7;
-const ACT_SWALLOWED: i32 = 8;
 // [ways_of]'s `on`, the four ways under it: the key guarded, its swipes that edit given no way
 const WAYS_GUARDED: jint = 16;
 // [ways_of]'s `on`: asks instead whether the key's swipe down, left or right is a command or text (只从没有下滑命令的键起笔)
@@ -95,6 +94,9 @@ static IDS: OnceLock<Ids> = OnceLock::new();
 
 struct Swipes {
     touch: Lent<KeySwipeTouch>,
+    // the touch's, for [attach], which a key made inside a call to it needs (the touch busy then)
+    // a copy that must stay equal to the touch's: neither is changed after new
+    thresholds: Thresholds,
     // as Kotlin last sent them
     slots: RefCell<Arc<SwipeSlots>>,
     // the keys the touches' swipes were worked out for
@@ -111,7 +113,7 @@ struct Caller<'a> {
     key: u32,
     held: u32,
     flags: jint,
-    /// The flags have the ways and the password field.
+    /// The flags have the ways and the password field. Not the guard: [Port::guarded] asks Kotlin whatever this is.
     told: bool,
     def: RefCell<Option<Arc<SwipeKey>>>,
     shown_again: Cell<bool>,
@@ -262,19 +264,9 @@ impl Port for &Caller<'_> {
         self.act(touch, ACT_TRIGGER, cancelled, false)
     }
 
-    // asked at a key's down only, which is never told
+    // once a touch of the key: at its down, or a bubble's move where the down never came here
     fn guarded(&self) -> bool {
-        !self.told && self.ask(ASK_GUARDED) != 0
-    }
-
-    fn swallowed(&mut self) {
-        let args = [int(ACT_SWALLOWED), self.target(), boolean(false), boolean(false)];
-        // SAFETY: as [number]; nothing it runs reaches the touch
-        unsafe {
-            if !thrown(self.env) {
-                ((**self.env).CallBooleanMethodA.unwrap())(self.env, self.this, self.ids.act, args.as_ptr());
-            }
-        }
+        self.ask(ASK_GUARDED) != 0
     }
 }
 
@@ -352,8 +344,9 @@ unsafe extern "system" fn make(
     line: jfloat,
 ) -> jlong {
     crate::error::hook_panics();
-    let touch = Lent::new(KeySwipeTouch::new(Thresholds { swipe, disabled, select, line }));
-    boxed(Swipes { touch, slots: RefCell::default(), keys: RefCell::default() })
+    let thresholds = Thresholds { swipe, disabled, select, line };
+    let touch = Lent::new(KeySwipeTouch::new(thresholds));
+    boxed(Swipes { touch, thresholds, slots: RefCell::default(), keys: RefCell::default() })
 }
 
 /// # Safety
@@ -581,16 +574,11 @@ unsafe extern "system" fn attach(
             let mut gesture = KeyGesture::new(0.0);
             let s = gesture.settings();
             (s.swipe_threshold_x, s.swipe_threshold_y, s.axis_lock) = (f[1], f[2], f[3] != 0.0);
-            let taken = swipes(handle)
-                .touch
-                .with(|t| {
-                    let taken = t.attach(s, &key);
-                    if let Some(across) = t.across(&key, ways(on)) {
-                        s.swipe_threshold_x = across;
-                    }
-                    taken
-                })
-                .unwrap_or(false);
+            let thresholds = &swipes(handle).thresholds;
+            let taken = thresholds.attach(s, &key);
+            if let Some(across) = thresholds.across(&key, ways(on)) {
+                s.swipe_threshold_x = across;
+            }
             let sideways = KeySwipeTouch::sideways(&key);
             f = [
                 s.cancel_distance_keys,

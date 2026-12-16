@@ -38,7 +38,6 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pinyin.CustomPhraseManager
 import org.fcitx.fcitx5.android.data.pinyin.customphrase.PinyinCustomPhrase
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
-import org.fcitx.fcitx5.android.engine.user.WordLists
 import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
 import org.fcitx.fcitx5.android.ui.common.OnItemChangedListener
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
@@ -254,7 +253,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
         viewModel.toolbarButton.value = ButtonMode.NONE
         addEditDeleteMenu(viewModel.toolbarButton, ui)
         addOverflowMenu(
-            R.string.import_file to { importLauncher.launch("text/*") },
+            R.string.import_file to { importLauncher.launch("*/*") },
             R.string.export_file to { exportLauncher.launch("youmo-phrases.txt") },
             enabled = { readable },
         )
@@ -268,13 +267,13 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
             // the read failed and the page is left, or its view went with the read
             if (!readable) return@launch
             ctx.showingFileErrors("custom phrases import") {
-                val bytes = withContext(Dispatchers.IO) {
-                    ctx.contentResolver.openInputStreamOrThrow(uri).use { it.readImported() }
+                val text = withContext(Dispatchers.IO) {
+                    importedText(ctx, ctx.contentResolver.openInputStreamOrThrow(uri).use { it.readImported() })
                 }
                 val have = ui.entries.mapTo(HashSet()) { it.serialize() }
                 // thousands of phrases would hold the main thread for seconds
                 val phrases = withContext(Dispatchers.Default) {
-                    CustomPhraseManager.items(CustomPhrases.parse(WordLists.decode(bytes))).filter { have.add(it.serialize()) }
+                    CustomPhraseManager.items(CustomPhrases.parse(text)).filter { have.add(it.serialize()) }
                 }
                 // the whole list is written at each save and read by the engine at each start
                 val kept = phrases.take((MAX_PHRASES - ui.entries.size).coerceAtLeast(0))

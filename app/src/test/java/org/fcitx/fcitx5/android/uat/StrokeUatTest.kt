@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.graphics.Rect
+import android.text.InputType
 import android.view.MotionEvent
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
@@ -67,9 +68,14 @@ class StrokeUatTest {
 
     private val shuangpin = InputMethodEntry(InputMethodCatalog.SHUANGPIN, "双拼", "", "双", "zh_CN")
 
-    private fun harness(im: InputMethodEntry, glide: Boolean = false, keyboards: ImKeyboards.Chosen? = null): KeyboardHarness {
+    private fun harness(
+        im: InputMethodEntry,
+        glide: Boolean = false,
+        keyboards: ImKeyboards.Chosen? = null,
+        inputType: Int = InputType.TYPE_CLASS_TEXT,
+    ): KeyboardHarness {
         prefs.set(keyDrawing, if (glide) KeyDrawing.Glide else KeyDrawing.StrokeFilter)
-        return KeyboardHarness(TestThemes.PixelLight, im, keyboards = keyboards).also { open = it }.start()
+        return KeyboardHarness(TestThemes.PixelLight, im, keyboards = keyboards).also { open = it }.start(inputType)
     }
 
     private fun typed(pinyin: String, aux: String = "") {
@@ -674,6 +680,29 @@ class StrokeUatTest {
         draw(h.key("w"), across = 3f, down = 0f)
         assertEquals(emptyList<String>(), strokesSent())
         assertTrue(h.api.calls.toString(), h.api.calls.none { it.startsWith("offerGlide") })
+    }
+
+    @Test
+    @Uat("KB-42", "KB-43")
+    fun anAddresssFieldDrawsStrokesAPasswordsNone() {
+        val text = InputType.TYPE_CLASS_TEXT
+        class Row(val why: String, val type: Int, val strokes: List<String>)
+        assertRows(
+            listOf(
+                Row("网址", text or InputType.TYPE_TEXT_VARIATION_URI, listOf(stroke('h'))),
+                Row("邮箱", text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, listOf(stroke('h'))),
+                Row("密码", text or InputType.TYPE_TEXT_VARIATION_PASSWORD, emptyList()),
+                Row("看得见的密码", text or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, emptyList()),
+            ),
+            { it.why },
+        ) { row ->
+            close()
+            harness(KeyboardHarness.PINYIN, inputType = row.type)
+            typed("hao")
+            h.api.calls.clear()
+            draw(h.key("w"), across = 3f, down = 0f)
+            assertEquals(downs().toString(), row.strokes, strokesSent().map { call -> row.strokes.first { it in call } })
+        }
     }
 
     companion object {

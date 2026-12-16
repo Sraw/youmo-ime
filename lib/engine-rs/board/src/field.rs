@@ -95,9 +95,10 @@ pub fn on_return(traits: &EditorTraits) -> ReturnAction {
 
 /// Long-press Return's 换行: a line break of the keyboard's own where the field takes lines (Android sends Shift+Enter,
 /// which Chrome does not take for a web chat's Send as it does a committed '\n'), so a chat's Send is not run; elsewhere
-/// (a single line, a terminal) [on_return]'s, as tapping Return.
+/// (a single line, a terminal) [on_return]'s, as tapping Return. A text field whose Return sends is a chat too: QQ with
+/// 回车发送 on drops the multi-line flag from its chat box, which takes Shift+Enter as a line break all the same.
 pub fn newline_commits(traits: &EditorTraits) -> bool {
-    traits.is_multi_line && !traits.is_raw_key_input
+    (traits.is_multi_line || traits.sends && traits.is_plain_text) && !traits.is_raw_key_input
 }
 
 /// An arrow moves a collapsed cursor one code point, never splitting a surrogate pair; on a selection it collapses to
@@ -157,10 +158,29 @@ mod tests {
 
     #[test]
     fn newline_is_text_only_where_the_field_takes_lines() {
+        let plain = EditorTraits { is_plain_text: true, ..Default::default() };
         let chat = EditorTraits { is_multi_line: true, ime_action: Some(4), ..Default::default() };
-        assert!(newline_commits(&chat));
+        // QQ's chat box with 回车发送 on: inputType 0x80001 (no multi-line flag), imeOptions 0x4000004 (Send)
+        let qq = EditorTraits { sends: true, ime_action: Some(4), ..plain.clone() };
+        let rows = [
+            ("multi-line chat", chat.clone(), true),
+            ("one-line chat that sends", qq.clone(), true),
+            ("one-line search", EditorTraits { ime_action: Some(3), is_search: true, ..plain.clone() }, false),
+            ("one-line done", EditorTraits { ime_action: Some(6), ..plain.clone() }, false),
+            // a mail's or an address's letters are not plain text even where Return sends
+            ("email that sends", EditorTraits { sends: true, is_email: true, ..Default::default() }, false),
+            ("terminal that sends", EditorTraits { sends: true, is_raw_key_input: true, ..plain.clone() }, false),
+            (
+                "multi-line terminal",
+                EditorTraits { is_multi_line: true, is_raw_key_input: true, ..Default::default() },
+                false,
+            ),
+        ];
+        for (name, traits, newline) in rows {
+            assert_eq!(newline_commits(&traits), newline, "{name}");
+        }
+        // a tap on Return still sends where holding it breaks the line
         assert_eq!(on_return(&chat), ReturnAction::PerformEditorAction(4));
-        assert!(!newline_commits(&EditorTraits { ime_action: Some(3), ..Default::default() }));
-        assert!(!newline_commits(&EditorTraits { is_multi_line: true, is_raw_key_input: true, ..Default::default() }));
+        assert_eq!(on_return(&qq), ReturnAction::PerformEditorAction(4));
     }
 }

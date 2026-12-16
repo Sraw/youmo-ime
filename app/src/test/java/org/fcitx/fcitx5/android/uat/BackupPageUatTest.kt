@@ -49,7 +49,7 @@ class BackupPageUatTest : SettingsPageUat() {
     @Test
     @Uat("PR-82")
     fun anEmptyFileIsRefusedBeforeTheConfirmation() {
-        open(SettingsRoute.Backup)
+        open(SettingsRoute.Backup())
         assertEquals(s(R.string.exception_user_data_not_a_backup), said("empty") { ByteArray(0).inputStream() })
         assertEquals(s(R.string.confirm_import_user_data), said("old") { backupZip() })
     }
@@ -68,7 +68,7 @@ class BackupPageUatTest : SettingsPageUat() {
     @Test
     @Uat("PR-82")
     fun aPickedFileMaybeDamagedIsToldInADialog() {
-        open(SettingsRoute.Backup)
+        open(SettingsRoute.Backup())
         exportRefused()
         fun message() = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.findViewById<TextView>(android.R.id.message)?.text?.toString()
         until("told: ${message()}") { message() == "$REFUSED\n${s(R.string.backup_left_damaged)}" }
@@ -78,7 +78,7 @@ class BackupPageUatTest : SettingsPageUat() {
     @Test
     @Uat("PR-82")
     fun withThePageAwayItIsFirstInTheToast() {
-        open(SettingsRoute.Backup)
+        open(SettingsRoute.Backup())
         (page as BackupFragment).parentFragmentManager.beginTransaction().setMaxLifecycle(page, Lifecycle.State.CREATED).commitNow()
         exportRefused()
         until("told: ${ShadowToast.getTextOfLatestToast()}") { ShadowToast.getTextOfLatestToast() == "${s(R.string.backup_left_damaged)}\n$REFUSED" }
@@ -88,7 +88,7 @@ class BackupPageUatTest : SettingsPageUat() {
     @Test
     @Uat("PR-101")
     fun theOldFilesCutShortAreToldInADialogUnderTheirTitle() {
-        open(SettingsRoute.Backup)
+        open(SettingsRoute.Backup())
         exportRefused(BackupFragment::exportKept)
         fun dialog() = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }
         fun message() = dialog()?.findViewById<TextView>(android.R.id.message)?.text?.toString()
@@ -100,7 +100,7 @@ class BackupPageUatTest : SettingsPageUat() {
     @Test
     @Uat("PR-101")
     fun theOldFilesAreWrittenWholeWithThePageAway() {
-        open(SettingsRoute.Backup)
+        open(SettingsRoute.Backup())
         File(activity.filesDir, ".youmo-kept/t/undo").apply { mkdirs() }.resolve("0").writeText("the user's")
         val kept = Uri.parse("content://backups.test/kept.zip")
         val zip = ByteArrayOutputStream()

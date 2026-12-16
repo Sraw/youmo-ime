@@ -241,3 +241,20 @@ def qu32(d):
         d.bksp()
         seen.append(f"{rid} 栏上 {[x for x in lab if 'Unicode' in x][:1]}、候选 {len(c)} 个")
     return "；".join(seen)
+
+
+@case("QU-33", mutates=True)
+def qu33(d):
+    d.open_page("text")
+    d.tap(d.key_node("123").c, 0.6)
+    check(d.key_node("=") and not d.key_node("q"), "点 123 后不是数字键盘")
+    quick(d)
+    lab = bar_label(d)
+    check(any("快速输入" in x for x in lab), f"栏上 {lab}")
+    check(d.key_node("q") and not d.key_node("="), "数字键盘上进快速输入后不是字母键盘")
+    d.shot("kb", "从数字键盘进快速输入：字母键盘")
+    d.bksp()
+    lab = bar_label(d)
+    check(not any("快速输入" in x for x in lab), f"退格后栏上 {lab}")
+    check(d.key_node("q"), "退出快速输入后不在字母键盘")
+    return "数字键盘上长按「符」进快速输入换到字母键盘，退出后留在字母键盘"

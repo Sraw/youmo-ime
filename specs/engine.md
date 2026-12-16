@@ -605,6 +605,12 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   zhuyin style, drawn to the right, adds no line, and a character left without one is on the same baseline. Engines adds them for every input method but English; pinyin's and 双拼's
   hints (all readings) go while it is on. The host keeps them only while the shown text (traditional)
   has a code point for each; the bar is taller for pinyin (`CandidateBarHeight.dp(textSp, style)`).
+  A word's pinyin is one line over it (ime-core's `ReadingLine.place`, copied by iOS's `ReadingLine.swift` and
+  HarmonyOS's `ReadingLine.ets`): the characters edge to edge as the font sets them, the syllables one gap apart
+  (at least `GAP` of the readings' size), the gap fitted by least squares so each syllable stands as near its
+  character's middle as one gap allows; a line wider than the characters widens the word evenly on both sides and
+  stands centred. `ReadingSpan` puts a span on every code point of a read word, sharing one layout, so the padding
+  is at the word's ends and a cut word's prefix is laid out again.
   While it is off, those hints become `readings` instead (`CandidateReadings.ofHint`: a misreading's
   toned syllables as they are, a part's or stroke lookup's toneless one toned by the character's table;
   a polyphone's several, `xing/hang`, as one: `ordered(cp, Session.lookedUp)`'s first, A5; on or off alike),

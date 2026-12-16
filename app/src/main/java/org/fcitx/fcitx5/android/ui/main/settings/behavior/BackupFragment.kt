@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.ui.main.settings.behavior
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -41,6 +42,7 @@ import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.settings.PickedSave
+import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
@@ -50,6 +52,7 @@ import org.fcitx.fcitx5.android.utils.errorRuntime
 import org.fcitx.fcitx5.android.utils.formatDateTime
 import org.fcitx.fcitx5.android.utils.importErrorDialog
 import org.fcitx.fcitx5.android.utils.iso8601UTCDateTime
+import org.fcitx.fcitx5.android.utils.lazyRoute
 import org.fcitx.fcitx5.android.utils.queryFileName
 import org.fcitx.fcitx5.android.utils.setup
 import org.fcitx.fcitx5.android.utils.toast
@@ -74,6 +77,10 @@ class BackupFragment : PaddingPreferenceFragment() {
     private lateinit var keptRow: Preference
 
     private var undo: BackupUndoInfo? = null
+
+    private val args by lazyRoute<SettingsRoute.Backup>()
+
+    private var asked = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -301,6 +308,14 @@ class BackupFragment : PaddingPreferenceFragment() {
             setup(ctx.getString(R.string.restore_kept), ctx.getString(R.string.restore_kept_summary)) { askAboutKept() }
         }
         listOf(importRow, undoRow, abandonRow, keptRow).forEach(screen::addPreference)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        // once: the view made anew from a page above has no saved state; taken as the import row's pick. With a restore
+        // pending the page alone opens: any app can open a file with the exported activity, and only the user restarts
+        if (savedInstanceState == null && !asked && RestoreAtStart.pending == null) args.uri?.let { picked(Uri.parse(it)) }
+        asked = true
     }
 
     override fun onStart() {

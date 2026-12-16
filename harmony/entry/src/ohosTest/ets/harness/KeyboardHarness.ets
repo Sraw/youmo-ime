@@ -70,12 +70,16 @@ function followStop(): void {
   following?.fieldStopped();
 }
 
+function followQuick(): void {
+  following?.quickChanged();
+}
+
 // each of Typing.shown's fields KeyboardPage's @Monitors follow, with what its monitor does
 const FOLLOWS: Map<string, () => void> = new Map<string, () => void>([
   ['fieldStarts', followFieldStart], ['preedit', followPreedit], ['capsTold', followCaps], ['im', followMethod],
   ['letters', followLetters], ['scheme', followLetters], ['opens', followOpens], ['flips', followOpens],
   ['writing', followShape], ['plain', followShape], ['tables', followShape], ['layouts', followLayouts],
-  ['fieldStops', followStop], ['hides', followStop]]);
+  ['fieldStops', followStop], ['hides', followStop], ['quick', followQuick]]);
 const FOLLOWED: string[] = Array.from(FOLLOWS.keys());
 
 class Change {

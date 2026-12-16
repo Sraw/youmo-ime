@@ -109,6 +109,90 @@ class QuickPhraseKeyboardUatTest {
 
     private fun zhuyinShown() = h.texts().any { it.contains('ㄅ') }
 
+    private fun numbersShown() = "=" in h.texts() && "%" in h.texts()
+
+    private fun nineShown() = "GHI" in h.texts()
+
+    // its keywords are letters: from the number keyboard it shows the input method's letters (九键's, a zhuyin keyboard's
+    // stand-in) and they stay once it ends, as from the letters; 123 within it is the number keyboard again
+    @Test
+    @Uat("QU-33")
+    fun fromTheNumberKeyboardQuickInputShowsTheLetters() {
+        val told = AppPrefs.getInstance().internal.zhuyinTraditionalTold
+        val wasTold = told.getValue()
+        told.setValue(true)
+        try {
+            val shown = mapOf<ImKeyboard, () -> Boolean>(
+                ImKeyboard.FULL to ::lettersShown,
+                ImKeyboard.NINE_KEYS to ::nineShown,
+                ImKeyboard.ZHUYIN_NINE to ::zhuyinShown,
+            )
+            for ((keyboard, letters) in shown) {
+                h.close()
+                h = KeyboardHarness(keyboards = ImKeyboards.Chosen(pinyin = keyboard))
+                h.start()
+                h.tap(h.key("123"))
+                assertTrue("$keyboard: ${h.texts()}", numbersShown())
+                quickInput(true)
+                val typed = if (keyboard == ImKeyboard.ZHUYIN_NINE) ::lettersShown else letters
+                assertTrue("$keyboard: ${h.texts()}", typed() && !numbersShown())
+                h.tap(h.key("123"))
+                quickInput(true)
+                assertTrue("$keyboard, 123 within it: ${h.texts()}", numbersShown())
+                quickInput(false)
+                assertTrue("$keyboard, after it: ${h.texts()}", numbersShown())
+                h.tap(h.key(s(R.string.picker_back)))
+                quickInput(true)
+                quickInput(false)
+                assertTrue("$keyboard, ended: ${h.texts()}", letters() && !numbersShown())
+            }
+        } finally {
+            told.setValue(wasTold)
+        }
+    }
+
+    // from the symbols or the emoji panel too: the panel gives way to the letters, which stay once it ends
+    @Test
+    @Uat("QU-33")
+    fun fromAPanelQuickInputShowsTheLetters() {
+        val panels = mapOf<String, () -> Unit>(
+            "symbols" to { h.tap(h.key("符")) },
+            "emoji" to { h.tap(h.described(s(R.string.a11y_key_emoji))) },
+        )
+        for ((panel, open) in panels) {
+            h.close()
+            h = KeyboardHarness()
+            h.start()
+            open()
+            assertFalse("$panel: ${h.texts()}", lettersShown())
+            quickInput(true)
+            assertTrue("$panel: ${h.texts()}", lettersShown())
+            quickInput(false)
+            assertTrue("$panel, ended: ${h.texts()}", lettersShown())
+        }
+    }
+
+    // shown as a list, its ← goes back to the letters, not the number keyboard it was opened over
+    @Test
+    @Uat("QU-33")
+    fun fromTheNumberKeyboardTheListGoesBackToTheLetters() {
+        val list = AppPrefs.getInstance().internal.quickPhraseList
+        list.setValue(true)
+        try {
+            h.start()
+            h.tap(h.key("123"))
+            h.api.candidates = arrayOf(CandidateWord("", "👻", "ghost"))
+            quickInput(true)
+            h.emit(HostEvent.Candidates(1, h.api.candidates.toList()))
+            h.waitFor("the list") { shownText("ghost") != null }
+            h.tap(h.described(s(R.string.back_to_keyboard)))
+            h.waitFor("the keys") { lettersShown() }
+            assertFalse(h.texts().toString(), numbersShown())
+        } finally {
+            list.setValue(false)
+        }
+    }
+
     private fun candidates(vararg words: String) {
         h.api.candidates = Array(words.size) { CandidateWord(if (it == 0) "addr" else "", words[it], "") }
         h.emit(HostEvent.Candidates(words.size, h.api.candidates.toList()))

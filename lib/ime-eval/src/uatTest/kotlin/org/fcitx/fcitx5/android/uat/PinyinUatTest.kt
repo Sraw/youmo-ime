@@ -247,7 +247,7 @@ class PinyinUatTest {
         assertEquals("shouj $shown", listOf("手机", "收集", "售价", "📱"), shown.take(4))
     }
 
-    // a pin in front, the rest a place down: the lifted word fourth
+    // a pin in front, the rest a place down: the lifted word fourth (the pin the first word after it, its names' emoji skipped)
     @Test
     @Uat("PY-09c")
     fun aPinGoesFirstAndTheLiftedWordAPlaceDown() = with(EngineReplay()) {
@@ -257,8 +257,8 @@ class PinyinUatTest {
         type("fh")
         val before = candidates
         assertEquals("fh $before", 2, before.indexOf("奉化"))
-        val c = before[4]
-        learn(LearningOp.Pin(4, c))
+        val c = before.drop(3).first { w -> w.all { it in '\u4e00'..'\u9fff' } }
+        learn(LearningOp.Pin(before.indexOf(c), c))
         backspace(2)
         focus("")
         commit("。")

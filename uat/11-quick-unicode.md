@@ -199,3 +199,11 @@
 - **操作**：打开输入测试台 `types` 页，分别点普通框 `text`、密码框 `pw_text`、无痕框 `no_learning`，每个框里长按 **123** 打开 Unicode 输入，看栏上和候选区，再点 ⌫ 退出。
 - **预期**：三种框里栏上都是「Unicode：(输入编码或者描述来搜索 Unicode 字符)」，候选区是空的，看不到「公」「园」（0.7.2 安卓上会把剪贴板里的字逐个列出来，密码框、无痕框也列）。
 - **JVM**：`UnicodeInputTest.searchOpensWithNothingListed`（ime-core）、Rust host 的 `search_opens_with_nothing_listed`、ffi 的 `unicode_input_opens_with_nothing_listed_then_finds_what_is_typed`、typist 的 `unicode_input_finds_a_character_by_its_code_where_there_is_the_data`（iOS、鸿蒙）；剪贴板这条线（`RsModuleInputs.clipboard`、`set_clipboard`、`KotlinHost` 的剪贴板监听）已整条删掉，没有东西能把剪贴板交给 Unicode；设备上照跑。
+
+### QU-33 [P1] 从数字键盘、符号面板进快速输入：换到字母键盘打关键词
+- **前提**：同 QU-10（有 `gh`）；26 键用 B0，九键用 B0-九键，注音九键用 B0-注音九键；工具栏上勾上「快速输入」按钮。
+- **操作**：在「普通文本」框点 **123**，长按数字键盘的 **符**（或点工具栏的「快速输入」），看键盘，打 g h；点 **123**，点 **1**；退格删到头退出快速输入，看键盘；点 **返回**，再长按 **符** 进快速输入、退格退出。再点 **123**，长按 **符** 进快速输入，这次不点 123，打 g h 后退格删到头退出，看键盘。从符号面板点工具栏的「快速输入」再做一次。注音九键上只做第一步、点 **返回** 那一步和不点 123 那一步。另在快速输入页打开「列表」，从数字键盘进快速输入，点栏左边的 **←**。
+- **预期**：进快速输入后键盘换成当前输入法的字母键盘（26 键是全键盘，九键是九键，注音九键是全键盘），打 g h 找到 gh 的网址；快速输入里点 123 换回数字键盘，点 1 进关键词（栏上 gh1）；退出后键盘不动（还是数字键盘）。从字母键盘进的退出后留在字母键盘（注音九键回到注音九键）。从数字键盘进、没点 123 就退出的，留在进来时换上的字母键盘，不回数字键盘（注音九键回到注音九键）；从符号面板进的一样。列表打开时点 ← 回到字母键盘，不是数字键盘。
+- **JVM**：`QuickPhraseKeyboardUatTest.fromTheNumberKeyboardQuickInputShowsTheLetters`（26 键、九键、注音九键）、`fromTheNumberKeyboardTheListGoesBackToTheLetters`、`fromAPanelQuickInputShowsTheLetters`（符号面板、表情面板）；设备上冒烟。
+- **iOS**：本来就是这样（进快速输入时键盘回到字母）；手工照做。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness.quickInputOverThePadShowsTheLetters（数字键盘、符号面板、九键的数字键盘）。

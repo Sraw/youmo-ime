@@ -1,6 +1,8 @@
-// 候选词注音 on a candidate, as Android's ReadingSpan: pinyin centred above each character, widened where the pinyin is
-// wider; zhuyin upright to its right, ˊˇˋ beside the last symbol and ˙ over the first. With it off, a hint's reading (a
-// rare character's) small above the character within the bar's height.
+// 候选词注音 on a candidate, as Android's ReadingSpan: a word's pinyin above it as one line (ReadingLine.ets), the
+// characters never parted; zhuyin upright to its right, ˊˇˋ beside the last symbol and ˙ over the first. With it off, a
+// hint's reading (a rare character's) small above the character within the bar's height.
+
+import { placeReadings, READING_GAP } from './ReadingLine';
 
 // bar_layout's; ffi-ohos/src/bar.rs checks them
 export const READING_SCALE = 0.5;
@@ -21,17 +23,25 @@ const NEUTRAL = '˙';
 const SEPARATOR = '/';
 const MORE = '…';
 const VERTICAL_MORE = '⋮';
+// px over a reading's measured width, so its Text never wraps
+const READ_SLACK = 2;
 
 /** px of text at a size in px, in the candidate's own font. */
 export type Width = (text: string, px: number) => number;
 
-/** A character and its reading as drawn: px wide, the reading's size and how far above the character's top it stands. */
+/**
+ * A character and its reading as drawn: its cell px wide, where in it the character and the reading start, the reading's
+ * width, its size and how far above the character's top it stands.
+ */
 export interface ReadPiece {
   ch: string;
   reading: string;
   // UTF-16 units of the word up to this one's end
   end: number;
   width: number;
+  charX: number;
+  readX: number;
+  readWidth: number;
   size: number;
   rise: number;
   // zhuyin's columns, each its symbols top down and its tone mark
@@ -102,13 +112,32 @@ export class ReadingRoom {
       const reading = readings[i++] ?? '';
       out.push(this.piece(ch, reading, end, width));
     }
+    if (out.length === 0 || out.some((p: ReadPiece) => p.columns.length > 0)) {
+      return out;
+    }
+    // pinyin: the word's one line; each cell its character's advance, the word's padding in its first and last
+    const advances = out.map((p: ReadPiece) => width(p.ch, this.px));
+    const widths = out.map((p: ReadPiece) => p.reading.length === 0 ? 0 : width(p.reading, p.size));
+    const placed = placeReadings(advances, widths, READING_GAP * (this.style === 'Off' ? this.hint : this.px * READING_SCALE));
+    let x = placed.textLeft;
+    out.forEach((p: ReadPiece, k: number) => {
+      const cellLeft = k === 0 ? 0 : x;
+      const cellRight = k === out.length - 1 ? placed.width : x + advances[k];
+      p.width = cellRight - cellLeft;
+      p.charX = x - cellLeft;
+      p.readWidth = widths[k];
+      p.readX = placed.lefts[k] === undefined ? 0 : placed.lefts[k]! - cellLeft;
+      x += advances[k];
+    });
     return out;
   }
 
   private piece(ch: string, reading: string, end: number, width: Width): ReadPiece {
     const w = width(ch, this.px);
     const half = this.px * READING_SCALE;
-    const piece: ReadPiece = { ch: ch, reading: reading, end: end, width: w, size: half, rise: 0, columns: [], more: false };
+    const piece: ReadPiece = {
+      ch: ch, reading: reading, end: end, width: w, charX: 0, readX: 0, readWidth: 0, size: half, rise: 0, columns: [], more: false
+    };
     if (reading.length === 0) {
       return piece;
     }
@@ -185,36 +214,50 @@ export struct ReadWord {
           }
           .width(`${p.width * this.shrink}px`)
         } else {
-          Stack({ alignContent: Alignment.Top }) {
-            this.ch(p)
+          Stack({ alignContent: Alignment.TopStart }) {
+            this.ch(p, p.charX)
             if (p.reading.length > 0) {
-              this.small(p.reading, p.size, p.rise)
+              this.over(p)
             }
           }
           .width(`${p.width * this.shrink}px`)
         }
-      }, (p: ReadPiece) => `${p.end}${p.ch}${p.reading}`)
+      // where it stands too: one character's place is its word's
+      }, (p: ReadPiece) => `${p.end}${p.ch}${p.reading}@${p.width},${p.charX},${p.readX}`)
     }
     .flexShrink(0)
   }
 
   @Builder
-  ch(p: ReadPiece) {
+  ch(p: ReadPiece, x: number = 0) {
     Text(p.ch)
       .fontSize(`${this.px * this.shrink}px`)
       .fontColor(this.color)
       .fontFamily(this.family)
       .fontWeight(this.weight)
       .maxLines(1)
+      .offset({ x: `${x * this.shrink}px`, y: 0 })
   }
 
   @Builder
-  small(text: string, size: number, rise: number = 0) {
+  small(text: string, size: number) {
     Text(text)
       .fontSize(`${size * this.shrink}px`)
       .fontColor(this.readingColor)
       .fontFamily(this.family)
       .maxLines(1)
-      .offset({ x: 0, y: `${-rise * this.shrink}px` })
+  }
+
+  // its own width, centred: where the line is wider than a character it stands out of the cell, not wrapped in it
+  @Builder
+  over(p: ReadPiece) {
+    Text(p.reading)
+      .fontSize(`${p.size * this.shrink}px`)
+      .fontColor(this.readingColor)
+      .fontFamily(this.family)
+      .maxLines(1)
+      .textAlign(TextAlign.Center)
+      .width(`${(p.readWidth + READ_SLACK) * this.shrink}px`)
+      .offset({ x: `${(p.readX - READ_SLACK / 2) * this.shrink}px`, y: `${-p.rise * this.shrink}px` })
   }
 }

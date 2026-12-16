@@ -27,6 +27,8 @@
     <string name="dict_already_exists">詞庫已存在</string>
     <string name="invalid_dict">字典類型無效</string>
     <string name="whether_import_dict">您想要匯入此詞庫嗎？</string>
+    <string name="opened_file_not_importable">不是能匯入的檔案</string>
+    <string name="whether_import_pack">您想要匯入此資源包嗎？</string>
     <string name="loading">正在載入</string>
     <string name="clipboard_listening">監聽剪貼簿</string>
     <string name="clipboard_limit">剪貼簿歷史紀錄限制</string>
@@ -1040,6 +1042,7 @@
     <string name="aux_code_import_too_large">沒有匯入：檔案太大</string>
     <string name="aux_code_import_empty">沒有匯入：沒有一行是「字=碼」</string>
     <string name="aux_code_import_not_text">沒有匯入：不是 UTF-8 文字檔</string>
+    <string name="import_not_text">沒有匯入：這不是文字檔</string>
     <string name="aux_code_import_failed">沒有匯入：存不下</string>
     <string name="aux_code_button">輔助碼</string>
     <string name="stroke_mode_head">首字筆順</string>
@@ -1488,8 +1491,7 @@
     <string name="swipe_up">上滑</string>
     <string name="swipe_down">下滑</string>
     <string name="swipe_guard_typing">打字時不觸發編輯類滑動</string>
-    <string name="swipe_guard_typing_summary">有拼音時，以及剛上屏、剛刪空後不到一秒，字母鍵和九鍵數字鍵上的全選、複製、剪下、貼上、復原、重做、刪除、移游標、編輯選單和打字、短語這類滑動不觸發；開了筆畫篩選時這一劃當筆畫。切換輸入法、收鍵盤、打開面板、長按首選照常</string>
-    <string name="swipe_guard_hint">打字時這個滑動不觸發；先上屏或停一下再劃（可在 按鍵 → 長按和滑動 裡關掉）</string>
+    <string name="swipe_guard_typing_summary">有拼音時，字母鍵和九鍵數字鍵上的全選、複製、剪下、貼上、復原、重做、刪除、移游標、編輯選單和打字、短語這類滑動不觸發；開了筆畫篩選時這一劃當筆畫。切換輸入法、收鍵盤、打開面板、長按首選照常</string>
     <string name="swipe_up_position">上滑圖示位置</string>
     <string name="swipe_down_position">下滑圖示位置</string>
     <string name="swipe_left">左滑</string>

@@ -58,8 +58,8 @@ e	engine-shuangpin	6	4	1
 =	且		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	乾乗乷	乪严亣今
 e	engine-shuangpin	17	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	17	104	1
 =		ang	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	丑	丐	丏	上	与
@@ -158,8 +158,8 @@ e	engine-shuangpin	6	0	1
 c	乌乿丞丅
 @uptime	11590
 e	engine-shuangpin	17	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	12202
 e	engine-shuangpin	17	104	1
 =		ang	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
@@ -195,8 +195,8 @@ e	engine-shuangpin	6	2	1
 =	丑丅丐乴		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乌乿丞丅
 e	engine-shuangpin	17	97	0
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	13393
 e	engine-shuangpin	17	110	0
 =		an	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
@@ -401,8 +401,8 @@ e	engine-shuangpin	6	0	1
 @at	1765003660000
 @uptime	30628
 e	engine-shuangpin	17	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	30779
 e	engine-shuangpin	17	110	1
 =		an	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
@@ -619,8 +619,8 @@ e	engine-shuangpin	6	0	1
 c	京	亾两业仆	乗乛乲
 @uptime	45817
 e	engine-shuangpin	17	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	17	104	1
 =		ang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	丑	丐	丏	上	与	丌
@@ -649,8 +649,8 @@ c	丑之世乕	丑之丒乕	丑之世丂	丐之世乕	丑之丒丂	丑	丐
 e	engine-shuangpin	7	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	17	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	48166
 e	engine-shuangpin	17	110	1
 =		an	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
@@ -820,8 +820,8 @@ e	engine-shuangpin	6	0	1
 =	亶丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	57692
 e	engine-shuangpin	17	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	17	110	1
 =		an	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	下	丌	三	上	不
@@ -887,8 +887,8 @@ c	乙亭丗	乙京丗	乙亭丘	乙亭丙	乙京丘	乙	乘
 e	engine-shuangpin	6	0	1
 =	乙亭丗		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	17	97	0
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	17	104	0
 =		ang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	丑	丐	丏	上	与	丌
@@ -993,11 +993,11 @@ e	engine-shuangpin	6	0	1
 =	丐世		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乥
 e	engine-shuangpin	17	119	1
-=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	亭	京	七	享	亪	亮	亯
+=		w	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	🔥	七	享	亪	亮
 e	engine-shuangpin	17	111	1
-=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	亭	京	七	亪	享	亮	亯
+=		wo	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	🔥	七	亪	享	亮
 e	engine-shuangpin	17	98	1
 =		wo b	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	亭世	亭丒	亭丘	京世	京丒	亭	京
@@ -1073,8 +1073,8 @@ e	engine-shuangpin	6	2	1
 =	亱		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	77593
 e	engine-shuangpin	17	97	0
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	17	104	0
 =		ang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	丑	丐	丏	上	与	丌
@@ -1279,8 +1279,8 @@ e	engine-shuangpin	3	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	93205
 e	engine-shuangpin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	93263
 e	engine-shuangpin	0	110	1
 =		an	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
@@ -1434,8 +1434,8 @@ c	乙亭丗	乙京丗	乙亭丘	乙亭丙	乙京丘	乙	乘
 e	engine-shuangpin	7	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	99639
 e	engine-shuangpin	0	110	1
 =		an	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
@@ -1604,8 +1604,8 @@ e	engine-shuangpin	2	0	1
 =	bazihe		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @at	1765097320000
 e	engine-shuangpin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	0	104	1
 =		ang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	丑	丐	丏	上	与	丌
@@ -1844,8 +1844,8 @@ ys	zi	zuo	z	字母 Z
 e	engine-shuangpin	6	3	1
 =	𠜎亦乛乀		0	0	0	1	0	0	0	0		9	0	-1	0	0	-1	0	0
 e	engine-shuangpin	0	63680	1
-=		a	0	0	1	1	0	18	0	1		10	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		10	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 y	a	A
 ys	a	字母 A
 @uptime	127463
@@ -2216,8 +2216,8 @@ e	engine-shuangpin	1	0	1
 Q	0
 @uptime	151226
 e	engine-shuangpin	0	63680	1
-=		a	0	0	1	1	0	18	0	1		38	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		38	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 y	a	A
 ys	a	字母 A
 @uptime	151669
@@ -2293,8 +2293,8 @@ y	ang	A
 ys	ang	字母 A
 @uptime	154353
 e	engine-shuangpin	1	0	1
-=		a	0	0	1	1	0	18	0	1		40	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		40	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 y	a	A
 ys	a	字母 A
 @uptime	154718
@@ -2349,8 +2349,8 @@ e	engine-shuangpin	6	0	1
 =	乙亭丗		0	0	0	1	0	0	0	0		44	0	-1	0	0	-1	0	0
 @uptime	157548
 e	engine-shuangpin	0	63680	1
-=		a	0	0	1	1	0	18	0	1		45	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		45	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 y	a	A
 ys	a	字母 A
 e	engine-shuangpin	0	63687	1
@@ -2422,8 +2422,8 @@ e	engine-shuangpin	6	1	1
 =			0	0	0	0	0	0	0	0		50	0	-1	0	0	-1	0	0
 @uptime	160123
 e	engine-shuangpin	0	63680	1
-=		a	0	0	1	1	0	18	0	1		51	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		51	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 y	a	A
 ys	a	字母 A
 e	engine-shuangpin	0	63681	1
@@ -2479,8 +2479,8 @@ e	engine-shuangpin	6	2	1
 =	下乧亶世		0	0	0	1	1	4	0	1		53	0	-1	0	0	-1	0	0
 c	𠜎之	𠜎	乕	乥
 e	engine-shuangpin	0	63702	1
-=		e	0	0	1	1	0	13	0	1		54	0	-1	0	0	-1	0	0
-c	丼	亭	京	七	享	丽	丸
+=		e	0	0	1	1	0	14	0	1		54	0	-1	0	0	-1	0	0
+c	丼	亭	🔥	京	七	享	丽
 y	e	w	W	E
 ys	e	w	字母 W	字母 E
 e	engine-shuangpin	0	63697	1
@@ -2578,8 +2578,8 @@ e	engine-shuangpin	6	0	1
 =	丰于		0	0	0	1	1	1	0	1		62	0	-1	0	0	-1	0	0
 c	丳于
 e	engine-shuangpin	0	63680	1
-=		a	0	0	1	1	0	18	0	1		63	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		63	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 y	a	A
 ys	a	字母 A
 @uptime	165256
@@ -2699,8 +2699,8 @@ e	engine-shuangpin	6	0	1
 e	engine-shuangpin	18	0	1
 =			0	0	0	0	0	0	0	0		69	0	-1	0	0	-1	0	0
 e	engine-shuangpin	0	63680	1
-=		a	0	0	1	1	0	18	0	1		70	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		70	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 y	a	A
 ys	a	字母 A
 @uptime	169390
@@ -5715,8 +5715,8 @@ e	engine-shuangpin	6	0	1
 @keysshown	on
 @settings
 e	engine-shuangpin	17	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	328885
 e	engine-shuangpin	17	110	1
 =		an	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -6052,14 +6052,14 @@ e	engine-shuangpin	6	2	1
 =			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	什
 e	engine-shuangpin	17	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	17	110	1
 =		an	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	下	丌	三	上	不	丑	丅
 e	engine-shuangpin	1	0	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	17	110	1
 =		an	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	下	丌	三	上	不	丑	丅
@@ -6148,8 +6148,8 @@ c	亽之丅	亽之万	亽之丈	丆之丅	亽之丆	亽	丆
 e	engine-shuangpin	6	3	1
 =	丆之丅		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	17	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	352274
 e	engine-shuangpin	17	104	1
 =		ah	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -6403,8 +6403,8 @@ e	engine-shuangpin	6	0	1
 L	Unavailable
 @uptime	370125
 e	engine-shuangpin	17	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	17	110	1
 =		an	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	下	丌	三	上	不	丑	丅
@@ -6993,15 +6993,15 @@ e	engine-shuangpin	18	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	406502
 e	engine-shuangpin	17	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	406598
 e	engine-shuangpin	17	110	1
 =		an	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	下	丌	三	上	不	丑	丅
 e	engine-shuangpin	1	0	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	17	110	1
 =		an	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	下	丌	三	上	不	丑	丅
@@ -7030,8 +7030,8 @@ e	engine-shuangpin	6	0	1
 =	下乧亶世		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乥
 e	engine-shuangpin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	408789
 e	engine-shuangpin	0	104	1
 =		ah	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -7169,8 +7169,8 @@ e	engine-shuangpin	0	32	1
 =	人业亟义		0	0	0	1	1	1	0	1		0	0	-1	0	1	-1	0	0
 c	什
 e	engine-shuangpin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	416977
 e	engine-shuangpin	0	110	1
 =		an	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -7258,8 +7258,8 @@ Q	业义	chang hao	0	20433	0	12
 e	engine-shuangpin	6	0	1
 =	亶丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	424111
 e	engine-shuangpin	0	110	1
 =		an	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -7488,8 +7488,8 @@ e	engine-shuangpin	0	117	1
 c	亃	于	二	丅	予	亟	些
 @uptime	438749
 e	engine-shuangpin	0	105	1
-=		ui	0	0	1	1	0	29	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	些	一	亚	亏	五
+=		ui	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	😀	😁	些	一	亚
 ?counts
 Q	0	13	4
 @uptime	439432
@@ -8072,8 +8072,8 @@ e	engine-shuangpin	6	2	1
 c	亟	丑乸亿乔
 @uptime	466524
 e	engine-shuangpin	0	63680	1
-=		a	0	0	1	1	0	18	0	1		44	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		44	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 y	aa	A
 ys	a	字母 A
 @uptime	466869
@@ -8083,8 +8083,8 @@ c	下	丌	ＡＢ	三	上	丑	丅
 y	an	A
 ys	an	字母 A
 e	engine-shuangpin	1	0	1
-=		a	0	0	1	1	0	18	0	1		46	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		46	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 y	aa	A
 ys	a	字母 A
 e	engine-shuangpin	0	63681	1
@@ -8212,8 +8212,8 @@ e	engine-shuangpin	6	0	1
 =	乕乕下		0	0	0	1	1	2	0	1		55	0	-1	0	0	-1	0	0
 c	乧亶世	乧亶
 e	engine-shuangpin	0	63680	1
-=		a	0	0	1	1	0	18	0	1		56	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		56	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 y	aa	A
 ys	a	字母 A
 @uptime	471972
@@ -8418,14 +8418,14 @@ c	丄	乬丄
 Q	0
 @uptime	480624
 e	engine-shuangpin	0	63680	1
-=		a	0	0	1	1	0	18	0	1		74	0	-1	0	0	-1	0	0
-c	丄	丑	一	丅	下	丏	七
+=		a	0	0	1	1	0	20	0	1		74	0	-1	0	0	-1	0	0
+c	丄	丑	😀	😁	一	丅	下
 y	aa	A
 ys	a	字母 A
 @uptime	481455
 e	engine-shuangpin	0	63680	1
-=		aa	0	0	1	1	0	10	0	1		75	0	-1	0	0	-1	0	0
-c	丄	一	七	丂	丁	丑	丅
+=		aa	0	0	1	1	0	12	0	1		75	0	-1	0	0	-1	0	0
+c	丄	一	😀	😁	七	丂	丁
 y	aa	A
 ys	a	字母 A
 @uptime	482028

@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
+import { inputMethodEngine } from '@kit.IMEKit';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
@@ -35,8 +36,6 @@ export default function keySwipesHarnessTest() {
       h.swipe('e', 0, UP);
       const up = field.text;
       typed(h, 'nihao');
-      h.clock.advance(1200);
-      h.settle();
       h.swipe('a', 0, DOWN);
       typed(h, 'women');
       const down = field.text;
@@ -118,8 +117,6 @@ export default function keySwipesHarnessTest() {
         h.tap('space');
         h.settle();
         const committed = field.start;
-        h.clock.advance(1100);
-        h.settle();
         h.swipe('g', 0, DOWN);
         h.settle();
         const ran = field.start;
@@ -215,5 +212,20 @@ export default function keySwipesHarnessTest() {
       expect(back.includes('是')).assertTrue();
       expect(p).assertEqual('shif');
     }));
+    // only a password field draws no strokes: an address's or a mail's field draws them as a text field does
+    it('strokesDrawInAnyFieldButAPasswords', 0, async () => harnessCase('KeySwipesHarness/strokesDrawInAnyFieldButAPasswords',
+      async () => {
+        // the engine opens in a field that types Chinese, as the others are reached
+        const h = await KeyboardHarness.typing(new FakeField(), settings(['key_drawing', 'StrokeFilter']));
+        const seen: string[] = [`${Typing.strokeLift()}`];
+        const patterns: number[] = [inputMethodEngine.PATTERN_URI, inputMethodEngine.PATTERN_EMAIL,
+          inputMethodEngine.PATTERN_PASSWORD];
+        for (const pattern of patterns) {
+          h.switchField(new FakeField(pattern));
+          seen.push(`${Typing.strokeLift()}`);
+        }
+        h.close();
+        expect(seen.join(' ')).assertEqual('Medium Medium Medium undefined');
+      }));
   });
 }

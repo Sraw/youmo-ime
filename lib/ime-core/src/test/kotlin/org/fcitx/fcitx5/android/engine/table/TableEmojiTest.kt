@@ -6,7 +6,11 @@ package org.fcitx.fcitx5.android.engine.table
 
 import org.fcitx.fcitx5.android.engine.handwriting.handwritingData
 import org.fcitx.fcitx5.android.engine.lattice.TextWords
+import org.fcitx.fcitx5.android.engine.learn.Code
+import org.fcitx.fcitx5.android.engine.learn.Kinds
+import org.fcitx.fcitx5.android.engine.learn.Learner
 import org.fcitx.fcitx5.android.engine.session.Action
+import org.fcitx.fcitx5.android.engine.session.Action.Demote
 import org.fcitx.fcitx5.android.engine.session.Action.NextPage
 import org.fcitx.fcitx5.android.engine.session.Action.Select
 import org.junit.Assert.assertEquals
@@ -36,6 +40,32 @@ class TableEmojiTest {
         assertFalse("⚒️" in s.candidates)
         assertEquals(1, session().type("a").second.candidates.count { it == "🔧" })
         assertEquals(listOf("工", "戈", "式", "🔧"), session(emptyMap()).type("a").second.candidates)
+    }
+
+    @Test
+    fun aNameNotFirstStillBringsItsEmojiAfterTheFirstsByRank() {
+        assertEquals(listOf("工", "戈", "🗡️", "式", "🔧"), session(mapOf("戈" to listOf("🗡️"))).type("a").second.candidates)
+        // 式 comes from a longer code, read ahead of the emoji's place
+        assertEquals(listOf("工", "戈", "🔧", "🔨", "式"), session(mapOf("工" to listOf("🔧"), "式" to listOf("🔨", "🧪"))).type("a").second.candidates)
+    }
+
+    @Test
+    fun aNameReadAheadThatTheFirstPageWillNotShowBringsNone() {
+        val learner = Learner(handwritingData)
+        fun session(blockedUnder: (Code) -> Set<String> = learner.habits::blockedUnder) = TableSession(
+            table, TableOptions.WUBI,
+            language = TableLanguage(
+                TextWords(handwritingData.model, handwritingData.wordIndex), learner.model, habits = learner.habits, kind = Kinds.table("wubi"),
+                blockedUnder = blockedUnder, emoji = { if (it == "式") listOf("🔨") else emptyList() },
+            ),
+        )
+        assertEquals(listOf("工", "戈", "🔧"), session { setOf("式") }.type("a").second.candidates)
+        val t = session()
+        assertEquals(listOf("工", "戈", "🔨", "式", "🔧"), t.type("a").second.candidates)
+        t.apply(Demote(3))
+        t.apply(Action.Reset)
+        // past the first page's words, though the page has room
+        assertEquals(listOf("工", "戈", "🔧", "式"), t.type("a").second.candidates)
     }
 
     @Test

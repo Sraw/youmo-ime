@@ -597,3 +597,10 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：**词库与短语 → 用户词库** → **手动添加的词** → +，加「油墨后」，拼音空着；回测试页「普通文本」框打 `youmohoule`。
 - **预期**：第一个是「油墨后了」，不带「油墨后」的整句（「有膜厚了」「幽默吼了」等）还在候选里（以前只剩带「油墨后」的整句）。
 - **iOS、鸿蒙**：手工照做；排序在共用的 Rust 引擎里，和 WD-78 同一条规则（`learning_ops.rs` 的 `two_with_the_word_go_first_the_rest_with_the_decoders_own` 断言）。
+
+### WD-80 [P1] 导入短语、常用词、语音写法时文件叫什么都能选，不是文本的被拒
+- **前提**：B0-设置；`uat/fixtures/phrases.txt` 推到「下载」，改名成不带 `.txt` 的 `phrases-wd80`；再放一张图片 `shot.png`（`adb shell screencap -p /sdcard/Download/shot.png`）。
+- **操作**：**词库与短语 → 自定义短语** ⋮ → **导入**，在下载里选 `phrases-wd80`；再 ⋮ → **导入** 选 `shot.png`。
+- **预期**：选择器里 `phrases-wd80` 和 `shot.png` 都能选（不灰）；`phrases-wd80` 照常导入，页底提示条「导入了 N 条短语」，列表里有 sh →「上海」；`shot.png` 提示「没有导入：这不是文本文件」，列表不变。**常用词**、**语音输入 → 语音写法** 的 ⋮ → **导入** 和 **通用输入 → 导入辅助码码表** 的选择器也一样什么文件都能选（三星的「我的文件」以前把不是 `.txt` 的文件灰掉）。
+- **JVM**：`OpenedFilesUatTest.theTextImportsPickAnyFile`（三页的选择器要的是 `*/*`）、`OpenedFilesUatTest.aPhraseFileOfAnyNameImportsAndOneThatIsNoTextIsRefused`；ime-core `WordListsTest.aFileWithANulIsNoText`。
+- **设备**：脚本（只跑 `phrases-wd80` 的导入）。

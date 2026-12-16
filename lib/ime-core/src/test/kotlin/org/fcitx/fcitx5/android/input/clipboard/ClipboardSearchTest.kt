@@ -127,6 +127,12 @@ class ClipboardSearchTest {
     }
 
     @Test
+    fun aReadingOffTheSyllableTableIsLeftOut() {
+        val of = ClipboardSearch.of(mapOf('公'.code to intArrayOf(Int.MAX_VALUE, -1, Syllables.id("gong"))))
+        assertEquals(0..0, of.find("公园", "gong"))
+    }
+
+    @Test
     fun anExcerptStartsShortlyBeforeTheMatchOnOneLine() = assertRows(
         "at the start: whole" to { assertEquals("公园\n散步".replace('\n', ' ') to (0 until 2), ClipboardSearch.excerpt("公园\n散步", 0..1)) },
         "far in: cut, marked" to {

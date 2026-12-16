@@ -63,7 +63,7 @@ internal class KeySwipes(
         override fun dismiss(key: KeyRef) = keyboard.onPopupAction(PopupAction.DismissAction(key))
         override fun popupChangeFocus(key: KeyRef, x: Float, y: Float) = keyboard.onPopupChangeFocus(key, x, y)
         override fun popupTrigger(key: KeyRef, cancelled: Boolean) = keyboard.onPopupTrigger(key, cancelled)
-    }, { typing?.guarded(it) == true }, { typing?.swallowed() })
+    }, { typing?.guarded(it) == true })
 
     @Keep
     private val slotsListener = ManagedPreference.OnChangeListener<String> { _, _ -> showMarks() }

@@ -42,10 +42,31 @@ class RustKeySwipesTest {
             .filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.name.all { c -> c.isUpperCase() || c.isDigit() || c == '_' } }
             .mapNotNull { f -> f.isAccessible = true; f.get(null).let { if (it is Char) it.code else it as? Int }?.let { f.name to it } }.toMap()
         val shared = kotlin.keys intersect rust.keys
-        assertTrue(shared.toString(), shared.containsAll(listOf("WAYS_SHIFT", "PASSWORD", "TAP_GONE", "ACT_SWALLOWED", "SHOWS_WAY_SHIFT", "FIELD", "RECORD")))
+        assertTrue(shared.toString(), shared.containsAll(listOf("WAYS_SHIFT", "PASSWORD", "TAP_GONE", "ACT_RUN", "SHOWS_WAY_SHIFT", "FIELD", "RECORD")))
         shared.forEach { name -> assertEquals(name, rust[name], kotlin[name]) }
         // four ways from the shift, below the password's bit
         assertEquals(RustKeySwipes.PASSWORD, 1 shl (RustKeySwipes.WAYS_SHIFT + RustKeySwipes.WAYS))
+    }
+
+    /**
+     * A key made while a touch is inside the door still takes its swipes: the typing guard, asked at a down, looks over
+     * the keys shown, and a scene makes a key's handle as it is first asked for. Refused, the key kept no swipe at all.
+     */
+    @Test
+    fun aKeyAttachedInsideATouchTakesItsSwipes() {
+        val board = Board(Random(1))
+        lateinit var swipes: RustKeySwipes<First>
+        val inside = Gesture()
+        var taken: Boolean? = null
+        swipes = RustKeySwipes(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board, guarded = {
+            if (taken == null) taken = swipes.attach(inside, DEFS[0])
+            false
+        })
+        assertTrue(swipes.attach(Gesture(), DEFS[0]))
+        swipes.touched(board.keys[0], KeyGesture.Event(GestureType.Down, false, 10f, 10f, 0, 0, 0, 0), swipes.Held(), board.keys[0].popup)
+        val outside = Gesture().also { swipes.attach(it, DEFS[0]) }
+        assertEquals(true, taken)
+        assertEquals(outside.toString(), inside.toString())
     }
 
     private class First(override val kind: SwipeFirst.Kind, val name: String) : SwipeFirst {
@@ -230,6 +251,37 @@ class RustKeySwipesTest {
             assertTrue(what, told.any { it.startsWith(what) })
         }
         assertTrue(told.any { it.startsWith("preview") && "2026" in it })
+    }
+
+    /**
+     * A key's down that never reached the swipes (the key not attached yet at it) leaves the guard unasked: its first
+     * move asks it, once for the touch, so the bubble shows no command the guard keeps the lift from running and the lift
+     * reads the same answer though the guard has turned since.
+     */
+    @Test
+    fun `a move whose down never came asks the guard, the bubble showing no command it blocks`() {
+        val board = Board(Random(1))
+        board.slotsText = "@1\tfirst-up\nfull/a.down\tpaste"
+        var asked = 0
+        // guarded at the first ask only: a second would let the lift paste
+        val swipes = RustKeySwipes<First>(
+            24f, 800f, 10f, 28f, ::calendar, board::slotsText, board, guarded = { asked++ == 0 },
+        )
+        val a = board.keys[0]
+        swipes.began(a.ref)
+        repeat(2) { swipes.bubble(a, KeyGesture.Event(GestureType.Move, false, 10f, 60f, 0, 1, 0, 1), "alt", "own", a.popup) }
+        swipes.touched(a, KeyGesture.Event(GestureType.Up, false, 10f, 60f, 0, 1, 0, 1, swipedY = true), swipes.Held(), a.popup)
+        assertEquals("while typing: the key itself", List(2) { "preview ${a.ref} own false false" }, board.told.filter { it.startsWith("preview") })
+        assertEquals("the guard asked once", 1, asked)
+        assertTrue("no paste: ${board.told}", board.told.none { it.startsWith("run") })
+
+        val free = Board(Random(1))
+        free.slotsText = board.slotsText
+        val unguarded = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, free::slotsText, free, guarded = { false })
+        val b = free.keys[0]
+        unguarded.began(b.ref)
+        unguarded.bubble(b, KeyGesture.Event(GestureType.Move, false, 10f, 60f, 0, 1, 0, 1), "alt", "own", b.popup)
+        assertEquals("not typing: what the lift pastes", listOf("preview ${b.ref} <paste> true false"), free.told.filter { it.startsWith("preview") })
     }
 
     @Test

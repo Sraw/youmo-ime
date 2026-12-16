@@ -256,9 +256,11 @@ e	candidates	0	0	0	0
 > focus 1
 > type aha
 e	panel	a:0@1	@-1	@-1	0	1
-e	candidates	18	0	0	0
+e	candidates	20	0	0	0
 c		醜		
 c		一		
+c		😀		
+c		😁		
 c		丅		
 c		下		
 c		丏		
@@ -271,8 +273,6 @@ c		三
 c		丆		
 c		與		
 c		上		
-c		不		
-c		丂		
 e	panel	a h:0@3	@-1	@-1	0	1
 e	candidates	23	0	0	0
 c		一義		

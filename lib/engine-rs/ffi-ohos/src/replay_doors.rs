@@ -325,7 +325,7 @@ fn touched(script: &str) -> String {
             ["key", name, ..] => specs.push(key(name, [n(2), n(3), n(4), n(5)])),
             [_, "composing", on] => {
                 keys.live.composing = on == "1";
-                keys.touches.typed(on == "1", keys.live.now);
+                keys.touches.typed(on == "1");
             }
             [_, action, ..] => {
                 out += &keys.answers(lifted);

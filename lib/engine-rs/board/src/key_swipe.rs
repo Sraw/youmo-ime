@@ -171,8 +171,8 @@ pub fn edits(slot: &SwipeSlot) -> bool {
     }
 }
 
-/// `guarded`: something is typed (or just was) and the key is one a stroke starts on. A swipe that would edit does
-/// nothing then: a stroke drawn a moment after a pick went to 全选 or 粘贴.
+/// `guarded`: something is typed and the key is one a stroke starts on. A swipe that would edit does nothing then: a
+/// stroke drawn while typing went to 全选 or 粘贴.
 pub fn guard(outcome: Outcome, guarded: bool) -> Outcome {
     match outcome {
         Outcome::Shortcut(KeyShortcut::Text { .. }) if guarded => Outcome::Swallowed,

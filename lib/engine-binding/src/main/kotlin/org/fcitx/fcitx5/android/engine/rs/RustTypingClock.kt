@@ -11,9 +11,9 @@ package org.fcitx.fcitx5.android.engine.rs
 class RustTypingClock {
     private val kept = KeyPolicyDoor.Kept(9)
 
-    /** The engine's report: something in the code area or not, at [at]. */
-    fun typed(composing: Boolean, at: Long) {
-        kept.call(0) { flag(composing).number(at) }
+    /** The engine's report: something in the code area or not. */
+    fun typed(composing: Boolean) {
+        kept.call(0) { flag(composing) }
     }
 
     /** A key a stroke starts on tapped at [at], its report to come. */
@@ -21,17 +21,16 @@ class RustTypingClock {
         kept.call(1) { number(at) }
     }
 
-    /** Another field: nothing typed, no grace. */
+    /** Another field: nothing typed. */
     fun reset() {
         kept.call(2)
     }
 
     /** 笔画筛选 draws on the keys now (youmo-board's `Draws::keys`): something typed, or its letter's report to come. */
     @Suppress("LongParameterList")
-    fun draws(now: Long, chosen: Boolean, password: Boolean, address: Boolean, tempMode: Boolean, im: String, filters: Boolean): Boolean =
-        kept.call(4) { number(now).flag(chosen).flag(password).flag(address).flag(tempMode).text(im).flag(filters) }?.flag() == true
+    fun draws(now: Long, chosen: Boolean, password: Boolean, tempMode: Boolean, im: String, filters: Boolean): Boolean =
+        kept.call(4) { number(now).flag(chosen).flag(password).flag(tempMode).text(im).flag(filters) }?.flag() == true
 
-    /** The swipes that edit do nothing now; and whether a stroke may be drawn. */
-    fun read(now: Long): Pair<Boolean, Boolean> =
-        kept.call(3) { number(now) }?.let { it.flag() to it.flag() } ?: (false to false)
+    /** Something typed, or its letter's report to come: the swipes that edit do nothing, a stroke may be drawn. */
+    fun read(now: Long): Boolean = kept.call(3) { number(now) }?.flag() == true
 }

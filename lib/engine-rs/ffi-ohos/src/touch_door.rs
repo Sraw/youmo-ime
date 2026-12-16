@@ -158,7 +158,6 @@ fn told((key, act): (u32, Act)) -> TouchAct {
         Act::DeleteMove(steps) => n("delete-move", steps),
         Act::DeleteEnd => n("delete-end", 0),
         Act::Reset => n("reset", 0),
-        Act::Swallowed => n("swallowed", 0),
         Act::Stroke(stroke) => TouchAct { path: Some(Vec::new()), ..text("stroke", stroke.into()) },
         Act::Trail(line) => TouchAct { path: Some(wide(line)), ..n("trail", 0) },
         Act::Ink(Ink::Down(x, y)) => at("ink-down", x, y),
@@ -257,13 +256,13 @@ impl KeyTouches {
         self.told(acts)
     }
 
-    /// The engine's report: something in the code area or not, `at` in the touches' clock.
+    /// The engine's report: something in the code area or not.
     #[napi(catch_unwind)]
-    pub fn typed(&mut self, composing: bool, at: f64) {
-        self.0.typed(composing, at as i64);
+    pub fn typed(&mut self, composing: bool) {
+        self.0.typed(composing);
     }
 
-    /// Another field: nothing typed, no grace.
+    /// Another field: nothing typed.
     #[napi(catch_unwind)]
     pub fn reset_typing(&mut self) {
         self.0.reset_typing();

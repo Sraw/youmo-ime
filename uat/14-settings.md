@@ -84,7 +84,7 @@
 ### ST-353 [P1] 只从没有下滑命令的键起笔、打字时不触发编辑类滑动：在哪、默认、备份
 - **前提**：B0-设置。
 - **操作**：打开 **通用输入**，看 **在键上划** 下面；改成 **笔画筛选** 再看；改成 **滑行输入** 再看。打开 **按键**，看 **长按和滑动** 那一组。把 **只从没有下滑命令的键起笔** 打开、**打字时不触发编辑类滑动** 关掉，**笔画筛选灵敏度** 设成「低」，备份；恢复默认后再从备份恢复，回去看三项。
-- **预期**：选了 **笔画筛选** 才出现 **只从没有下滑命令的键起笔**（默认关），紧跟在 **笔画筛选灵敏度** 后面，说明写着 a、c、x、v、z、y 这类设了下滑命令的键上不画笔画；「关」和滑行输入时没有。**按键 → 长按和滑动** 里 **滑动图标位置** 下面一直有 **打字时不触发编辑类滑动**（默认开），说明写着有拼音和刚上屏、刚删空后不到一秒哪些滑动不触发，开了笔画筛选时当笔画。恢复备份后三项都回到备份时的值（低、开、关）。
+- **预期**：选了 **笔画筛选** 才出现 **只从没有下滑命令的键起笔**（默认关），紧跟在 **笔画筛选灵敏度** 后面，说明写着 a、c、x、v、z、y 这类设了下滑命令的键上不画笔画；「关」和滑行输入时没有。**按键 → 长按和滑动** 里 **滑动图标位置** 下面一直有 **打字时不触发编辑类滑动**（默认开），说明写着有拼音时哪些滑动不触发，开了笔画筛选时当笔画。恢复备份后三项都回到备份时的值（低、开、关）。
 - **JVM**：`InputMethodSettingsTest.theSharedOptionsAreOnTheSharedPageAlone`（只从没有下滑命令的键起笔紧跟灵敏度）；按键页的组见 `KeysSettingsGroupsTest`，备份带上见 Rust `settings` 的 schema（`carried`）；设备上跑一遍看位置。
 - **iOS、鸿蒙**：手工照做（各自 App 的设置页；鸿蒙的 **打字时不触发编辑类滑动** 在 **外观** 里）。
 
@@ -1645,7 +1645,8 @@
 ### ST-336 [P1] 鸿蒙：关于页的隐私政策
 - **前提**：B0，鸿蒙。
 - **操作**：**设置 → 关于**，点 **隐私政策**；返回。
-- **预期**：关于页最上面一行链接是「隐私政策」（和 Android 关于页一样排第一）；点它离开本应用，系统打开隐私政策的网址（https://github.com/Sraw/youmo-ime/blob/main/PRIVACY.md，和应用市场里填的同一个）；返回回到关于页。打不开时提示网址，不闪退。
+- **预期**：关于页最上面一行链接是「隐私政策」（和 Android 关于页一样排第一）；点它离开本应用，系统浏览器打开隐私政策：应用市场上架的包打开 AppGallery 托管的隐私声明（AppGallery Kit `privacyManager.getAppPrivacyMgmtInfo()` 给的链接）；查不到时（模拟器、没上架的包，隐私托管不支持模拟器）打开 https://github.com/Sraw/youmo-ime/blob/main/PRIVACY.md；返回回到关于页。打不开时提示网址，不闪退。关于页的版本一行是「幽默输入法 <版本>」，不写「测试版」。
+- **鸿蒙**：单测 `harmony/entry/src/test/PrivacyLink.test.ets` 的 `theHostedStatementElseGitHubs`（托管的隐私声明；调用出错、没有托管、只有用户协议、链接为空时退回 GitHub）；托管链接只能在真机上的上架包里看。
 
 
 ### ST-337 [P1] 鸿蒙：功能键的上滑、下滑能改，不闪退
@@ -1912,3 +1913,10 @@
 - **操作**：导入一个辅助码码表后 **备份全部**；手机上再导入另一个，从刚才的备份恢复，再 **撤销上次恢复**；换一个没导入过码表的手机做的备份恢复。
 - **预期**：恢复的确认框里有「辅助码码表」一行；恢复后用的是备份里的码表，撤销后回到恢复前手机上的；备份里没有码表（0.7.3 以前的，或做备份的手机没导入过）时手机上的码表不动；恢复前手机上没有码表的，撤销后码表也没了。安卓自己的备份里码表只带一份。
 - **JVM**：`PortableRestoreTest.theAuxCodeTableGoesOnceAsItsOwnItemAndABackupWithoutOneLeavesThePhones`（安卓的备份里只带一份、恢复换上、撤销换回、没有码表的备份不动手机上的）；Rust `backup` 的 `the_aux_code_table_replaces_the_phones_and_the_undo_brings_it_back`、`a_backup_without_the_aux_code_table_leaves_the_phones`、`an_aux_code_table_put_on_a_phone_without_one_goes_with_the_undo`、`a_file_is_in_the_backup_once`；设备上不跑。
+
+### ST-372 [P1] 在文件管理器里用幽默输入法打开资源包、备份：按内容认，名字和类型不管
+- **前提**：B0-设置（debug 包）。往「下载」推：这一版的文字包（`.youmopack`）、它的一份不带扩展名的副本 `youmo-text-noext`、`uat/fixtures/userwords.txt`、一个写了几行字的 `notes.md`；在 **备份与恢复** 点 **备份全部**，存到「下载」。推完的每个文件让 MediaStore 收进去：`adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/<文件名>`（B、E 查不到 id 时重启模拟器再查）。
+- **操作**：A：在文件管理器（模拟器上是「文件」，三星是「我的文件」）里点 `.youmopack`，选 **幽默输入法** 打开，点 **确定**。B：同一个文件用不带名字的 MediaStore 地址、`application/octet-stream` 类型打开：`adb shell content query --uri content://media/external/file --projection _id --where "_display_name=\'youmo-text-noext\'"` 查出 id，`adb shell am start -a android.intent.action.VIEW -d content://media/external/file/<id> -t application/octet-stream --grant-read-uri-permission -p <包名>`，点 **确定**。C：在文件管理器里点刚才备份的 `.youmobackup`，选幽默输入法打开，看确认框后点 **取消**。D：在文件管理器里点 `userwords.txt`，选幽默输入法打开，看完点取消。E：照 B 的命令查出 `notes.md` 的 id，用同样的 `am start`（`application/octet-stream`）打开。
+- **预期**：A、B：都弹「您想导入这个资源包吗？」，确定后打开 **资源包** 页，那一行显示正在导入和进度，结束后结果框说「…vN 已经导入过，没有变化」（或「已导入 vN」）。C：打开 **备份与恢复** 页，弹出和「从备份恢复」选了它一样的确认框。D：照旧问「您想导入这个词库吗？」。E：提示「不是能导入的文件」，什么都不问。设备上不做、只在 JVM 上断言的：地址里没有名字、内容也不是资源包或备份的同样提示「不是能导入的文件」；第一个条目不对的 `.youmopack`、`.youmobackup` 按名字交给资源包、备份的导入，由它说哪里不对；上次恢复还没做完时打开备份，只打开 **备份与恢复** 页，不重启。
+- **JVM**：`DictionaryIntentFilterTest.aNamelessContentUriOfNoKnownTypeIsOpenedToo`（没有名字、`application/octet-stream` 的 `content:` 地址也给应用）、`OpenedFilesUatTest.aPackOpenedFromAFileManagerIsAskedAboutAndImportedOnThePacksPage`、`OpenedFilesUatTest.aBackupOpenedFromAFileManagerOpensTheBackupPageWithIt`、`OpenedFilesUatTest.aWordListOpenedIsStillAskedAboutAsADictionary`、`OpenedFilesUatTest.aFileOfNoImportsNameIsSaidNotToBeImportable`、`OpenedFilesUatTest.aBackupOpenedWhileARestoreIsPendingOnlyOpensTheBackupPage`；ime-core `OpenedFileTest.aFileIsToldByItsFirstEntryThenItsName`（第一个条目是 `manifest.json` 的是资源包，`youmo-backup.json` 的是备份；都不是时再看名字的 `.youmopack`、`.youmobackup`）。
+- **设备**：模拟器上手工跑（A、C、D 要点文件管理器，B、E 照上面的命令）。

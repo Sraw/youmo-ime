@@ -13,6 +13,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.Spanned
 import android.text.style.UnderlineSpan
+import android.view.View
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -29,6 +30,7 @@ import org.fcitx.fcitx5.android.utils.circlePressHighlightDrawable
 import org.fcitx.fcitx5.android.utils.motionSettings
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.bar.ui.CandidateUi
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
@@ -169,6 +171,27 @@ class BarToolbarThemeTest {
         val none = PreeditUi(ctx, ThemeManager.activeTheme).also { it.update(panel()) }
         val t = text(none).text as Spanned
         assertTrue(t.getSpans(0, t.length, UnderlineSpan::class.java).isEmpty() && t.getSpans(0, t.length, PreeditUi.ThemedUnderline::class.java).isEmpty())
+    }
+
+    // 形 at the words' end: a function key's block, so it is not read as one more word; a theme's own toolbar fill wins
+    @Test
+    fun theAuxCodesButtonIsAFunctionKeysBlockUnlessTheToolbarHasAFill() {
+        fun blocks(button: ToolButton): List<List<Int>> = states(button).map { d ->
+            fun flat(d: Drawable): List<Drawable> = if (d is LayerDrawable) (0 until d.numberOfLayers).flatMap { flat(d.getDrawable(it)) } else listOf(d)
+            flat(d).map { (it as GradientDrawable).color!!.defaultColor }
+        }
+        val theme = ThemeManager.activeTheme
+        val press = theme.keyPressHighlightColor
+        val aux = CandidateUi(ctx, theme, View(ctx)).auxCodeButton
+        assertEquals(listOf(listOf(theme.altKeyBackgroundColor, press), listOf(theme.altKeyBackgroundColor)), blocks(aux))
+        assertEquals(theme.altKeyTextColor, aux.iconTint)
+        aux.setOn(true)
+        assertEquals(listOf(listOf(theme.accentKeyBackgroundColor, press), listOf(theme.accentKeyBackgroundColor)), blocks(aux))
+        assertEquals(theme.accentKeyTextColor, aux.iconTint)
+        themes.styled("<style select=\"toolbar\" fill=\"#ffeeeeee\" radius=\"8dp\" icon-color=\"#ff445566\"/>")
+        val styled = CandidateUi(ctx, ThemeManager.activeTheme, View(ctx)).auxCodeButton
+        assertEquals(0xFF445566.toInt(), styled.iconTint)
+        assertEquals(listOf(listOf(0xFFEEEEEE.toInt(), press), listOf(0xFFEEEEEE.toInt())), fills(styled))
     }
 
     @Test

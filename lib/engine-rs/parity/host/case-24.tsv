@@ -206,9 +206,10 @@ c		乲乢乄
 = 0
 > type w
 e	panel	w:0@1	@-1	@-1	0	1
-e	candidates	7	0	0	0
+e	candidates	8	0	0	0
 c		亭		
 c		京		
+c		🔥		
 c		七		
 c		享		
 c		亪		
@@ -231,9 +232,11 @@ c		享
 c		亮		
 c		亯		
 e	panel	shi:512@3	@-1	@-1	0	1
-e	candidates	33	0	0	0
+e	candidates	35	0	0	0
 c		於		
 c		二		
+c		😀		
+c		😁		
 c		些		
 c		一		
 c		亞		
@@ -246,8 +249,6 @@ c		萬
 c		事		
 c		亜		
 c		雲		
-c		爭		
-c		予		
 = 1
 > type igs
 e	panel	shi:512; i:0@5	@-1	@-1	0	1
@@ -829,9 +830,11 @@ s	1	punctuation	fcitx-punc-active	Full width punctuation	1
 s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 > type a
 e	panel	a:0@1	@-1	@-1	0	1
-e	candidates	18	0	0	0
+e	candidates	20	0	0	0
 c		丑		
 c		一		
+c		😀		
+c		😁		
 c		丅		
 c		下		
 c		丏		
@@ -844,8 +847,6 @@ c		三
 c		丆		
 c		与		
 c		上		
-c		不		
-c		丂		
 = 1
 > select 0
 e	astyped	

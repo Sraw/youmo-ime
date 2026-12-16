@@ -9,11 +9,14 @@ import { askMicrophone, micGranted } from '../common/Microphone';
 import { APP_IMPORTS, PackImports, PackRun } from '../common/PackImports';
 import { VOICE_IMPORTS, VoiceImports, VoiceRun } from '../common/VoiceImports';
 import { settleStopped, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
+import { openWeb } from '../common/WebLinks';
 import { lookForPack, PACK_NAME, PackFound, PackGate, SystemPacks } from '../common/Packs';
 import { SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 
 const GREY = '#57606A';
 const RED = '#CF222E';
+// the 123 share every release's packs are put in (the app is offline: the browser downloads them)
+const PACKS_DOWNLOAD = 'https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#';
 
 class LibraryRun implements PackRun {
   private readonly made: PackImport = new PackImport();
@@ -305,6 +308,15 @@ struct Index {
     if (this.imports.said.length > 0) {
       Text(this.imports.said).fontSize(14).fontColor(GREY).id('pack-said')
     }
+    Text() {
+      Span('文字包在 123 云盘下载（应用不联网，用浏览器打开）：').fontColor(GREY)
+      Span('去下载')
+        .fontColor($r('sys.color.font_emphasize'))
+        .decoration({ type: TextDecorationType.Underline, color: $r('sys.color.font_emphasize') })
+        .onClick(() => openWeb(this.getUIContext(), PACKS_DOWNLOAD))
+    }
+    .fontSize(14)
+    .id('pack-download')
   }
 
   @Builder
@@ -336,7 +348,7 @@ struct Index {
     Scroll() {
       Column({ space: 16 }) {
         Text('幽默输入法').fontSize(28).fontWeight(FontWeight.Bold)
-        Text('鸿蒙测试版：拼音、双拼、五笔等码表、笔画、英文和语音输入。').fontSize(16)
+        Text('拼音、双拼、五笔等码表、笔画、英文和语音输入。').fontSize(16)
         this.pack()
         this.voice()
         Text('到「设置 → 系统 → 输入法」里打开幽默输入法，选「完整体验模式」，再选作当前输入法。')

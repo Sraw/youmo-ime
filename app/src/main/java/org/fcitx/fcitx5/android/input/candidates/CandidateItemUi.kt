@@ -105,14 +105,20 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
         val style = EngineState.candidateReading.value
         val hint = style == ReadingStyle.OFF
         text.setPadding(0, if (style == ReadingStyle.PINYIN) (text.textSize * CandidateBarHeight.READING_LINE).roundToInt() else 0, 0, 0)
-        fun annotated(builder: SpannableStringBuilder) {
-            if (hint && readings.isNotEmpty()) {
-                val fm = text.paint.fontMetrics
-                val baseline = (ctx.dp(RustBar.heightDp(textSp, ReadingStyle.OFF, bar.heightPercent)) - (fm.bottom - fm.top)) / 2 - fm.top
-                val size = ReadingSpan.hintSize(text.paint, baseline, floor)
-                ReadingSpan.annotate(builder, shownText, readings, altFg, size, baseline)
+        // worked out here, not in the cut's measuring: cutAt is called back from inside the library, which a call
+        // into it (the bar's height) must not re-enter
+        val hintAt = if (hint && readings.isNotEmpty()) {
+            val fm = text.paint.fontMetrics
+            val baseline = (ctx.dp(RustBar.heightDp(textSp, ReadingStyle.OFF, bar.heightPercent)) - (fm.bottom - fm.top)) / 2 - fm.top
+            ReadingSpan.hintSize(text.paint, baseline, floor) to baseline
+        } else {
+            null
+        }
+        fun annotated(builder: SpannableStringBuilder, shown: String = shownText, read: List<String> = readings) {
+            if (hintAt != null) {
+                ReadingSpan.annotate(builder, shown, read, altFg, hintAt.first, hintAt.second)
             } else {
-                ReadingSpan.annotate(builder, shownText, readings, altFg, floor = floor)
+                ReadingSpan.annotate(builder, shown, read, altFg, floor = floor)
             }
         }
         // the bar's first by place too: with none lit (快速输入 with nothing typed) cutting it would show nothing more
@@ -120,10 +126,16 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
         measuredOn = if (width > 0) width else -1
         // measured and not cut: drawn as measured
         val asIs = if (width <= 0) null else {
-            val drawn = SpannableStringBuilder().also(::annotated)
+            val drawn = SpannableStringBuilder().also { annotated(it) }
             // the label and the comment are in the same view: the half is theirs too
             val aside = SpannableStringBuilder(label).apply { appendComment(candidate, altFg) }
-            starts.drawn = drawn
+            // a start as it is drawn cut: laid out alone, its pinyin's line over it and not the whole word's
+            val starts = object : RustBar.Word() {
+                override fun start(end: Int): Float = if (end < 0) text.paint.measureText("…") else Layout.getDesiredWidth(
+                    SpannableStringBuilder().also { annotated(it, whole.substring(0, end), readings.take(whole.codePointCount(0, end))) },
+                    text.paint,
+                )
+            }
             cut = RustBar.cut(starts, whole, width, Layout.getDesiredWidth(drawn, text.paint), Layout.getDesiredWidth(aside, text.paint))
             if (cut < 0) drawn else {
                 shownText = whole.substring(0, cut) + "…"
@@ -142,13 +154,6 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
             label.isEmpty() -> null
             else -> text.text.subSequence(label.length, text.text.length)
         }
-    }
-
-    private val starts = object : RustBar.Word() {
-        var drawn: CharSequence = ""
-
-        override fun start(end: Int): Float =
-            if (end < 0) text.paint.measureText("…") else Layout.getDesiredWidth(drawn, 0, end, text.paint)
     }
 
     /** The shown text and what is read out, for tests. */

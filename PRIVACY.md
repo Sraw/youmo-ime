@@ -22,9 +22,10 @@
 
 ### 鸿蒙（HarmonyOS）
 
-不申请网络权限，完全离线。申请两个权限：
+不申请网络权限，完全离线。申请三个权限：
 
 - **振动**（ohos.permission.VIBRATE）：用于按键振动。
+- **麦克风**（ohos.permission.MICROPHONE）：导入语音包后，你在应用首页点「允许使用麦克风」时由系统询问，启动时不问；只在语音输入进行时录音，语音在手机上识别，录音不保存、不发送。
 - **读取剪贴板**（ohos.permission.READ_PASTEBOARD）：只在「记录剪贴板历史」开着、而且你允许了这个权限时才读；只在键盘弹出、你正在输入时读，键盘收起时不读。刚复制的文字在候选栏上提示、点一下就能输入，并记进本机的剪贴板历史。在密码框里读到的当作密码：不记，提示显示成圆点。这个权限只在你打开剪贴板设置页（「记录剪贴板历史」开着时第一次）、打开「记录剪贴板历史」或点页面上的提示时由系统询问，启动时不问；不允许的话，仍能用系统的「粘贴」手动粘贴。
 
 另外：
@@ -63,7 +64,7 @@
 - **带走你的数据**：用「备份与恢复 → 备份全部」（三个平台一样）或词库、短语、主题的导出，存成文件。
 - **撤回授权**：
   - Android：系统设置 → 应用 → 幽默输入法 → 权限，关掉「麦克风」。
-  - 鸿蒙：系统设置 → 应用和元服务 → 幽默输入法 → 权限，关掉「读取剪贴板」；或在应用里关掉「记录剪贴板历史」。
+  - 鸿蒙：系统设置 → 应用和元服务 → 幽默输入法 → 权限，关掉「麦克风」「读取剪贴板」；或在应用里关掉「记录剪贴板历史」。
   - iOS：系统设置 → 通用 → 键盘 → 键盘 → 幽默输入法，关掉「允许完全访问」（关掉后键盘不能打字）；或在应用里关掉「记录剪贴板历史」。
 - **删除全部数据**：卸载应用。
 
@@ -92,9 +93,10 @@ Also:
 
 ### HarmonyOS
 
-It asks for no network permission and works fully offline. It asks for two permissions:
+It asks for no network permission and works fully offline. It asks for three permissions:
 
 - **Vibrate** (ohos.permission.VIBRATE): for key feedback.
+- **Microphone** (ohos.permission.MICROPHONE): asked for by the system when, after importing the voice pack, you tap “允许使用麦克风” on the app's home page, never at start; used only while voice input runs; speech is recognized on the phone, and recordings are neither kept nor sent.
 - **Read pasteboard** (ohos.permission.READ_PASTEBOARD): read only while “Record clipboard history” is on and you have granted it, and only while the keyboard is up and you are typing; never while the keyboard is hidden. What you just copied is offered on the candidate bar, typed with a tap, and kept in the clipboard history on the phone. What is read in a password field is treated as a password: not kept, and shown as dots. The system asks for it only when you open the clipboard settings page (the first time, with “Record clipboard history” on), turn “Record clipboard history” on, or tap the notice on that page; never at startup. Without it you can still paste with the system's “Paste”.
 
 Also:
@@ -133,7 +135,7 @@ All Youmo IME keeps on your phone is: the settings; the words, frequencies and w
 - **Take your data along**: “Backup and restore → Back up everything” (the same on all three platforms) or the export of your word list, phrases or themes saves it to a file.
 - **Withdraw a permission**:
   - Android: system Settings → Apps → Youmo IME → Permissions, turn off “Microphone”.
-  - HarmonyOS: system Settings → Apps & services → Youmo IME → Permissions, turn off “Read pasteboard”; or turn off “Record clipboard history” in the app.
+  - HarmonyOS: system Settings → Apps & services → Youmo IME → Permissions, turn off “Microphone” or “Read pasteboard”; or turn off “Record clipboard history” in the app.
   - iOS: system Settings → General → Keyboard → Keyboards → Youmo IME, turn off “Allow Full Access” (the keyboard cannot type then); or turn off “Record clipboard history” in the app.
 - **Delete all of your data**: uninstall the app.
 

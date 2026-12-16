@@ -160,8 +160,8 @@ e	engine-pinyin	6	0	1
 c	乥
 @uptime	11035
 e	engine-pinyin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-pinyin	0	106	1
 =		ai	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
 c	丅	下	丌	一乓	一乑	万	丈
@@ -645,8 +645,8 @@ k	乙	jue		-	-	jue:?	乙，jue
 e	engine-pinyin	7	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 @uptime	40283
 e	engine-pinyin	0	111	1
 =		a o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -710,8 +710,8 @@ e	engine-pinyin	1	0	1
 c	一乵	一乸	七乵	一乷	七乸	一	七
 @uptime	44617
 e	engine-pinyin	1	0	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 !nopredict	engine-pinyin	3	*
 L	Unavailable
 @uptime	45097
@@ -2999,8 +2999,8 @@ r
 r
 @uptime	102899
 e	engine-pinyin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 r
 r
 r
@@ -4755,12 +4755,12 @@ c	乥
 L	Unavailable
 @uptime	147879
 e	engine-pinyin#zhuyin9	0	984152	0
-=		ㄕ	0	0	1	1	0	53	0	1		20	0	-1	0	0	-1	0	0
-c	于	丑	二	些	一	亚	亏
+=		ㄕ	0	0	1	1	0	55	0	1		20	0	-1	0	0	-1	0	0
+c	于	丑	😀	😁	二	些	一
 y	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984147	0
-=		ㄨㄛ	0	0	1	1	0	40	0	1		21	0	-1	0	0	-1	0	0
-c	亭	京	七	一乵	二乵	于	丑
+=		ㄨㄛ	0	0	1	1	0	41	0	1		21	0	-1	0	0	-1	0	0
+c	亭	京	🔥	七	一乵	二乵	于
 y	ㄨㄛ	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984149	0
 =		ㄨㄛ ㄧ	0	0	1	1	0	43	0	1		21	0	-1	0	0	-1	0	0
@@ -5258,8 +5258,8 @@ e	engine-shuangpin	0	118	1
 c	仇	仈	仆	丐	仅	仄	丗
 @uptime	166353
 e	engine-shuangpin	0	115	1
-=		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁	丐
+=		zhong	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗	丁	丐
 @uptime	166905
 e	engine-shuangpin	0	108	1
 =		zhong l	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -5373,8 +5373,8 @@ c	仇乣产乁	丯	亄	乫	丙亴亞
 e	engine-shuangpin	18	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-shuangpin	0	105	1
 =		ai	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
 c	丅	万	丈	丆	丑东	丑	一

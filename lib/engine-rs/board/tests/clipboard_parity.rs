@@ -148,6 +148,13 @@ fn a_stale_search_stops() {
 }
 
 #[test]
+fn a_reading_off_the_syllable_table_is_left_out() {
+    let gong = syllables().id("gong");
+    let search = ClipboardSearch::of(&[('公' as u32, vec![i32::MAX, -1, gong])].into());
+    assert_eq!(search.find(&utf16("公园"), "gong"), Some(0..1));
+}
+
+#[test]
 fn sweeps_as_kotlin() {
     same("panels/swipe-pick", |f| {
         let pick = SwipePick::new(f[0].parse().unwrap(), numbers(f[1]), f[2].parse().unwrap());

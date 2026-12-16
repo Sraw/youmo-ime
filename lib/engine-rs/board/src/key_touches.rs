@@ -201,8 +201,6 @@ pub enum Act {
     DeleteEnd,
     /// What is typed dropped.
     Reset,
-    /// A swipe that would edit, done nothing while typing: the platform may say why.
-    Swallowed,
     /// 笔画筛选's, one of `hspnz`; no key's.
     Stroke(char),
     /// A glide's or a stroke's line so far, x and y in turn; empty once it is over. No key's, as [Act::Glided].
@@ -313,12 +311,12 @@ impl Touches {
         }
     }
 
-    /// The engine's report: something in the code area or not, `at` in the touches' clock.
-    pub fn typed(&mut self, composing: bool, at: i64) {
-        self.typing.typed(composing, at);
+    /// The engine's report: something in the code area or not.
+    pub fn typed(&mut self, composing: bool) {
+        self.typing.typed(composing);
     }
 
-    /// No field, or another: nothing typed, no grace.
+    /// No field, or another: nothing typed.
     pub fn reset_typing(&mut self) {
         self.typing.reset();
     }
@@ -440,7 +438,7 @@ impl Touches {
         self.pointers.push(Pointer { id, x, y });
         let first = self.pointers.len() == 1;
         if first {
-            self.typing_down = live.guard && self.typing.guarded(live.now);
+            self.typing_down = live.guard && self.typing.typing(live.now);
         }
         if first && self.nine != live.nine {
             self.nine = live.nine;
@@ -693,7 +691,7 @@ struct Letters<'a> {
     live: &'a Live,
     // a key's swipe holds its touch: read before the event
     holds: bool,
-    // the guard on and something typed or just so: a stroke gives way to no swipe that edits
+    // the guard on and something typed: a stroke gives way to no swipe that edits
     typing: bool,
     // 笔画筛选 here and now
     strokes: bool,
@@ -708,7 +706,7 @@ fn letters_of<'a>(
     (clock, typing): (&TypingClock, bool),
     live: &'a Live,
 ) -> Letters<'a> {
-    let (holds, strokes) = (swipes.holds(), live.strokes && clock.strokes_ok(live.now));
+    let (holds, strokes) = (swipes.holds(), live.strokes && clock.typing(live.now));
     Letters { slots, set, density, live, holds, typing, strokes, acts: Vec::new() }
 }
 
@@ -877,9 +875,6 @@ impl Port for Out<'_> {
     }
     fn guarded(&self) -> bool {
         self.guarded
-    }
-    fn swallowed(&mut self) {
-        self.act(Act::Swallowed);
     }
 }
 

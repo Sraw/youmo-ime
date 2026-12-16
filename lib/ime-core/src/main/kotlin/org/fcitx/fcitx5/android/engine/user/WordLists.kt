@@ -228,6 +228,9 @@ class WordLists(private val dir: UserFiles?, private val onError: (IOException) 
             }
         }
 
+        /** [decode], or null for a file with a NUL: a picture or a pack picked by mistake decodes as GB18030 all the same. */
+        fun decodeText(bytes: ByteArray): String? = decode(bytes).takeIf { '\u0000' !in it }
+
         internal fun bomCharset(head: ByteArray, size: Int): Charset? {
             fun bom(a: Int, b: Int) = size >= 2 && head[0] == a.toByte() && head[1] == b.toByte()
             return when {

@@ -556,12 +556,12 @@ Q	-
 =	丁		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	14887
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丏	七	丑
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丏
 r	ai
 r	a
-r	ang
-r	a
+r
+r
 r	ang
 >key	b
 =		a b	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
@@ -743,12 +743,12 @@ Q	DICTIONARY	0	qp	shide		0	0
 >select	0
 =	丅		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丏	七	丑
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丏
 r	ai
 r	a
-r	ang
-r	a
+r
+r
 r	ang
 >key	i
 =		ai	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
@@ -2412,12 +2412,12 @@ r	o	he	lüe	xian	er	zi
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	76268
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丏	七	丑
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丏
 r	ai
 r	a
-r	ang
-r	a
+r
+r
 r	ang
 @uptime	76707
 >key	n
@@ -2589,11 +2589,11 @@ r	zhong
 r	zhong	o
 r	zhang	o
 >key	n
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗
 r	zhong
 r	zhong
-r	zhong
+r
 r	zhong
 r	zhong
 pm	0-3
@@ -3793,11 +3793,11 @@ r	zhong
 r	zhong	o
 r	zhang	o
 >key	n
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗
 r	zhong
 r	zhong
-r	zhong
+r
 r	zhong
 r	zhong
 pm	0-3
@@ -4468,13 +4468,13 @@ Q	-
 =	丁		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	147482
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丑	丏	七
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丑
 r	ai
 r	a
+r
+r
 r	ang
-r	ang
-r	a
 @uptime	147718
 >key	b
 =		a b	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
@@ -5168,11 +5168,11 @@ r	zhong	o
 r	zhang	o
 @uptime	173034
 >key	n
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗
 r	zhong
 r	zhong
-r	zhong
+r
 r	zhong
 r	zhong
 pm	0-3
@@ -5787,11 +5787,11 @@ r	zhong
 r	zhong	o
 r	zhang	o
 >key	n
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗
 r	zhong
 r	zhong
-r	zhong
+r
 r	zhong
 r	zhong
 pm	0-3
@@ -6533,13 +6533,13 @@ r	chang	xi
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	211682
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丑	丏	七
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丑
 r	ai
 r	a
+r
+r
 r	ang
-r	ang
-r	a
 @uptime	212277
 >key	n
 =		an	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
@@ -6726,21 +6726,21 @@ r	an
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	219398
 >key	w
-=		w	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	京	七	亭	享	亯
+=		w	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	京	七	🔥	亭	享
 r	wo
 r	wo
-r	wo
+r
 r	wo
 r	wo
 >key	o
-=		wo	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丈	三	京	七	亭
+=		wo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丈	三	京	七	🔥
 r	ai
 r	an
 r	wo
 r	wo
-r	wo
+r
 @uptime	219609
 >key	j
 =		wo j	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
@@ -6983,12 +6983,12 @@ r	xi	da
 >key	 
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丑	七	丏
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丑
 r	ai
 r	a
-r	ang
-r	a
+r
+r
 r	ang
 @uptime	225320
 >key	n
@@ -7007,12 +7007,12 @@ r	ba	chang	chang	chu
 >context		cxy	-
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丑	七	丏
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丑
 r	ai
 r	a
-r	ang
-r	a
+r
+r
 r	ang
 @uptime	226049
 >key	n
@@ -7875,8 +7875,8 @@ Q	-
 =	一		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	252049
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丑	七	丐
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丑
 r
 r
 r
@@ -8072,8 +8072,8 @@ r
 r
 r
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丑	七	丐
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丑
 r
 r
 r
@@ -9056,8 +9056,8 @@ r
 r
 @uptime	293571
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丑	七	丐
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丑
 r
 r
 r
@@ -9344,8 +9344,8 @@ r
 r
 @uptime	300389
 >key	n
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗
 r
 r
 r
@@ -10562,8 +10562,8 @@ Q	-
 >select	0
 =	一		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丑	七	丐
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丑
 r
 r
 r
@@ -10756,8 +10756,8 @@ Q	USED	2	qp	shide		0	0
 >select	0
 =	丅		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丑	七	丐
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丑
 r
 r
 r
@@ -11134,8 +11134,8 @@ c	上
 r
 @uptime	360072
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	上	一	丑	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	上	一	😀	😁	丑
 r
 r
 r
@@ -11184,8 +11184,8 @@ r
 r
 r
 >key	n
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗
 r
 r
 r
@@ -11469,8 +11469,8 @@ r
 r
 r
 >key	n
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗
 r
 r
 r
@@ -11835,8 +11835,8 @@ r
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	385992
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	万	一	丑	七	丐
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	万	一	😀	😁	丑
 r
 r
 r
@@ -12456,8 +12456,8 @@ r
 r
 r
 >key	n
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗
 r
 r
 r
@@ -12828,8 +12828,8 @@ Q	-
 >pick	1
 =	丁		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	七	丅	下
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	七
 >key	b
 =		a b	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
 c	乙	二	一丒	丅世	一世
@@ -12954,8 +12954,8 @@ Q	DICTIONARY	0	qp	shide		0	0
 =	二丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	427261
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	七	丅	下
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	七
 >key	i
 =		ai	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
@@ -13332,8 +13332,8 @@ c	乣丑	之乘
 =	乣丑		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	乕	乳
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	下	一	丑	七	丅
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	下	一	😀	😁	丑
 @uptime	454876
 >key	i
 =		ai	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
@@ -13349,8 +13349,8 @@ c	丅乼	丈乼	万乼	丆乼	丅乻
 =		ai qu a	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	丅乼丑	丅乼丅	丅乼下	丅乼一	丅乼丏
 >pick	6
-=		丅乼a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	下	一	丑	七	丅
+=		丅乼a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	下	一	😀	😁	丑
 @uptime	455444
 >key	 
 =	丅乼下		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -13427,8 +13427,8 @@ c	亴乲乾	丙亀举不	么
 c	亝	丿乓亖	乃	七乂亶丂
 @uptime	459425
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	下	一	丑	七	丅
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	下	一	😀	😁	丑
 >key	x
 =		a x	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
 c	丏亷	丅亸	丅亶	一亸	一亶
@@ -13742,8 +13742,8 @@ Q	-
 =	一		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	476970
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	七	下	丅
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	七
 >key	b
 =		a b	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
 c	乙	二	一丒	丅世	一世
@@ -13868,8 +13868,8 @@ Q	USED	1	qp	shide		0	0
 >pick	1
 =	二丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	七	下	丅
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	七
 @uptime	484580
 >key	i
 =		ai	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
@@ -14025,8 +14025,8 @@ c	世	乞	也	丒
 Q		le	-
 ?passedon
 >key	a
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	七	下	丅
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	七
 >key	i
 =		ai	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
@@ -15294,13 +15294,13 @@ r	zhong
 r	zhong
 r	yi	o	o
 >key	4
-=		zhong	0	0	1	1	0	19	0	1		26	0	-1	0	0	-1	0	0
-c	仈	仇	仆	丗	丁
+=		zhong	0	0	1	1	0	20	0	1		26	0	-1	0	0	-1	0	0
+c	仈	仇	👍	仆	丗
 y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
-r	zhong
+r
 r	zhong
 r	zhong
 @uptime	547914
@@ -15903,13 +15903,13 @@ r	zhong
 r	yi	o	o
 @uptime	563731
 >key	4
-=		zhong	0	0	1	1	0	19	0	1		50	0	-1	0	0	-1	0	0
-c	仈	仇	仆	丗	丁
+=		zhong	0	0	1	1	0	20	0	1		50	0	-1	0	0	-1	0	0
+c	仈	仇	👍	仆	丗
 y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
-r	zhong
+r
 r	zhong
 r	zhong
 >key	9
@@ -16055,13 +16055,13 @@ r	zhong
 r	yi	o	o
 @uptime	567188
 >key	4
-=		zhong	0	0	1	1	0	19	0	1		57	0	-1	0	0	-1	0	0
-c	仈	仇	仆	丗	丁
+=		zhong	0	0	1	1	0	20	0	1		57	0	-1	0	0	-1	0	0
+c	仈	仇	👍	仆	丗
 y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
-r	zhong
+r
 r	zhong
 r	zhong
 @uptime	568056
@@ -16568,13 +16568,13 @@ r	zhong
 r	yi	o	o
 @uptime	582070
 >key	4
-=		zhong	0	0	1	1	0	19	0	1		78	0	-1	0	0	-1	0	0
-c	仈	仇	仆	丗	丁
+=		zhong	0	0	1	1	0	20	0	1		78	0	-1	0	0	-1	0	0
+c	仈	仇	👍	仆	丗
 y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	zhong
 r	zhong
-r	zhong
+r
 r	zhong
 r	zhong
 >key	9
@@ -16664,15 +16664,15 @@ r	xiang
 r	xian
 r	zhong
 >key	6
-=		wo	0	0	1	1	0	13	0	1		81	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	yo	w	x	y	z	W	X	Y	Z
 ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
 r	wo
-r	wo
+r
 @uptime	583502
 >key	8
 =		you	0	0	1	1	0	13	0	1		82	0	-1	0	0	-1	0	0
@@ -16782,15 +16782,15 @@ r	er
 Q	000000460100000000000000be01c1313b0000000400004fdb000001030004707265640006e4b98ee4bb820006e4b98ee4bb8200010006e4b9b1e4b989000044000006e4b9b1e4b989001db672e7
 @uptime	588715
 >key	2
-=		b	0	0	1	1	0	35	0	1		84	0	-1	0	0	-1	0	0
-c	世	一	七	丑	丅
+=		b	0	0	1	1	0	37	0	1		84	0	-1	0	0	-1	0	0
+c	世	一	😀	😁	七
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
+r
+r
 r	a
-r	ang
-r	ai
 >key	6
 =		an	0	0	1	1	0	17	0	1		85	0	-1	0	0	-1	0	0
 c	下	丌	一乵	丑	三
@@ -18172,15 +18172,15 @@ r	lüe	zhong	zhong
 =	乡仆仈		0	0	0	1	0	0	0	0		31	0	-1	0	0	-1	0	0
 @uptime	623608
 >key	2
-=		b	0	0	1	1	0	35	0	1		32	0	-1	0	0	-1	0	0
-c	世	一	七	丑	丅
+=		b	0	0	1	1	0	37	0	1		32	0	-1	0	0	-1	0	0
+c	世	一	😀	😁	七
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
+r
+r
 r	a
-r	ang
-r	ai
 >key	6
 =		an	0	0	1	1	0	17	0	1		33	0	-1	0	0	-1	0	0
 c	下	一乵	丌	丑	三
@@ -18514,15 +18514,15 @@ r	xiang
 r	xian
 r	zhong
 >key	6
-=		wo	0	0	1	1	0	13	0	1		46	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	14	0	1		46	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	yo	w	x	y	z	W	X	Y	Z
 ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
 r	wo
-r	wo
+r
 >key	3
 =		wo d	0	0	1	1	0	12	0	1		46	0	-1	0	0	-1	0	0
 c	亭丯	亭丰	亭丬	京丯	亭丶
@@ -18587,15 +18587,15 @@ r	xiang
 r	xian
 r	zhong
 >key	6
-=		wo	0	0	1	1	0	13	0	1		49	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	14	0	1		49	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	yo	w	x	y	z	W	X	Y	Z
 ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
 r	wo
-r	wo
+r
 @uptime	639586
 >key	8
 =		you	0	0	1	1	0	14	0	1		50	0	-1	0	0	-1	0	0
@@ -18715,15 +18715,15 @@ r	xian
 r	zhong
 @uptime	642094
 >key	6
-=		wo	0	0	1	1	0	13	0	1		53	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	14	0	1		53	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	yo	w	x	y	z	W	X	Y	Z
 ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
 r	wo
-r	wo
+r
 >bs
 =		y	0	0	1	1	0	45	0	1		54	0	-1	0	0	-1	0	0
 c	丑	仈	亸	亶	仇
@@ -18736,15 +18736,15 @@ r	xian
 r	zhong
 @uptime	642957
 >key	6
-=		wo	0	0	1	1	0	13	0	1		55	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	14	0	1		55	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	yo	w	x	y	z	W	X	Y	Z
 ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
 r	wo
-r	wo
+r
 >key	8
 =		you	0	0	1	1	0	14	0	1		56	0	-1	0	0	-1	0	0
 c	亽	东	京亦	京交	丆
@@ -18815,15 +18815,15 @@ r	jia	zai
 =			0	0	0	1	0	0	0	0		57	0	-1	0	0	-1	0	0
 @uptime	644560
 >key	2
-=		b	0	0	1	1	0	35	0	1		58	0	-1	0	0	-1	0	0
-c	世	一	七	丑	丅
+=		b	0	0	1	1	0	37	0	1		58	0	-1	0	0	-1	0	0
+c	世	一	😀	😁	七
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
+r
+r
 r	a
-r	ang
-r	ai
 >key	2
 =		ba	0	0	1	1	0	12	0	1		59	0	-1	0	0	-1	0	0
 c	世	丒	专	一一	一七
@@ -18835,15 +18835,15 @@ r	ba
 r	a	a
 r	a	a
 >bs
-=		b	0	0	1	1	0	35	0	1		60	0	-1	0	0	-1	0	0
-c	世	一	七	丑	丅
+=		b	0	0	1	1	0	37	0	1		60	0	-1	0	0	-1	0	0
+c	世	一	😀	😁	七
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
+r
+r
 r	a
-r	ang
-r	ai
 @uptime	644862
 >key	2
 =		ba	0	0	1	1	0	12	0	1		61	0	-1	0	0	-1	0	0
@@ -18985,15 +18985,15 @@ r	lüe
 =	习		0	0	0	1	0	0	0	0		62	0	-1	0	0	-1	0	0
 @uptime	650390
 >key	2
-=		b	0	0	1	1	0	35	0	1		63	0	-1	0	0	-1	0	0
-c	世	一	七	丑	丅
+=		b	0	0	1	1	0	37	0	1		63	0	-1	0	0	-1	0	0
+c	世	一	😀	😁	七
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
+r
+r
 r	a
-r	ang
-r	ai
 @uptime	650784
 >key	4
 =		ai	0	0	1	1	0	23	0	1		64	0	-1	0	0	-1	0	0
@@ -19100,15 +19100,15 @@ r	qu
 r	lüe	zhong	zhong
 @uptime	653747
 >key	2
-=		b	0	0	1	1	0	35	0	1		71	0	-1	0	0	-1	0	0
-c	世	一	七	丑	丅
+=		b	0	0	1	1	0	37	0	1		71	0	-1	0	0	-1	0	0
+c	世	一	😀	😁	七
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 r	ba
 r	a
+r
+r
 r	a
-r	ang
-r	ai
 @uptime	654390
 >key	6
 =		an	0	0	1	1	0	16	0	1		72	0	-1	0	0	-1	0	0
@@ -19932,15 +19932,15 @@ r	xian
 r	zhong
 @uptime	674805
 >key	6
-=		wo	0	0	1	1	0	13	0	1		3	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	14	0	1		3	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	yo	w	x	y	z	W	X	Y	Z
 ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
 r	wo
-r	wo
+r
 @uptime	675549
 >key	8
 =		you	0	0	1	1	0	13	0	1		4	0	-1	0	0	-1	0	0
@@ -20073,15 +20073,15 @@ r	xian
 r	zhong
 @uptime	678911
 >key	6
-=		wo	0	0	1	1	0	13	0	1		7	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	14	0	1		7	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	yo	w	x	y	z	W	X	Y	Z
 ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 r	ai
 r	an
 r	wo
 r	wo
-r	wo
+r
 >key	8
 =		you	0	0	1	1	0	13	0	1		8	0	-1	0	0	-1	0	0
 c	亽	东	丆	亭亦	亭交
@@ -20977,8 +20977,8 @@ r
 >select	0
 =	亽乀丐		0	0	0	1	0	0	0	0		20	0	-1	0	0	-1	0	0
 >key	
-=		e	0	0	1	1	0	13	0	1		21	0	-1	0	0	-1	0	0
-c	丼	亭	京	七	享
+=		e	0	0	1	1	0	14	0	1		21	0	-1	0	0	-1	0	0
+c	丼	亭	🔥	京	七
 y	e	w	W	E
 ys	e	w	字母 W	字母 E
 r
@@ -21134,8 +21134,8 @@ r
 ?last
 Q	000000a20100000000000000e401c1313b0000000400004fdb0000010f003873706b3a5a4952414e4d413a712c77652c72742c792c752c696f2c702c612c73642c66672c682c6a6b2c6c3b2c7a2c78632c762c626e2c6d0018efa388efa388efa387efa396efa38befa391efa397efa38c0003e4bab20001000ce4b9b5e4b98be4b9a0e4bab5000d6f206865206c7665207869616e4203000ce4b9b5e4b98be4b9a0e4bab6002f1ef76c
 >key	
-=		a	0	0	1	1	0	18	0	1		27	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏
+=		a	0	0	1	1	0	20	0	1		27	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅
 y	a	A
 ys	a	字母 A
 r
@@ -21334,8 +21334,8 @@ r
 r
 @uptime	707151
 >key	
-=		zhong	0	0	1	1	0	6	0	1		37	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhong	0	0	1	1	0	7	0	1		37	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗
 y	zhong	zhuang	zh	V
 ys	zhong	zhuang	zh	字母 V
 r
@@ -22504,8 +22504,8 @@ r
 >drop
 =			0	0	0	1	0	0	0	0		74	0	-1	0	0	-1	0	0
 >key	
-=		a	0	0	1	1	0	18	0	1		75	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏
+=		a	0	0	1	1	0	20	0	1		75	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅
 y	a	A
 ys	a	字母 A
 r
@@ -22607,8 +22607,8 @@ r
 r
 @uptime	741129
 >key	
-=		zhong	0	0	1	1	0	6	0	1		81	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhong	0	0	1	1	0	7	0	1		81	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗
 y	zhong	zhuang	zh	V
 ys	zhong	zhuang	zh	字母 V
 r
@@ -22711,8 +22711,8 @@ r
 =			0	0	0	0	0	0	0	0		82	0	-1	0	0	-1	0	0
 @uptime	744933
 >key	
-=		a	0	0	1	1	0	18	0	1		83	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏
+=		a	0	0	1	1	0	20	0	1		83	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅
 y	a	A
 ys	a	字母 A
 r

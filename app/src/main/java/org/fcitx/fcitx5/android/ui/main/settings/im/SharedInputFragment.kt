@@ -44,7 +44,7 @@ class SharedInputFragment : HostPreferenceFragment() {
     override fun getPageTitle(): String = getString(R.string.shared_input)
 
     override fun createScreen(options: MutableMap<String, String>, save: () -> Unit): PreferenceScreen =
-        InputMethodSettings.create(preferenceManager, InputMethodSettings.SHARED, options, save, pick = { auxCodeLauncher.launch("text/*") }) { route ->
+        InputMethodSettings.create(preferenceManager, InputMethodSettings.SHARED, options, save, pick = { auxCodeLauncher.launch("*/*") }) { route ->
             navigateWithAnim(route)
         }.also { sayAuxCode() }
 

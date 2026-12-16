@@ -57,9 +57,9 @@
 
 ### PY-09c [P1] 有固定的词时，提上来的词往后挪一位
 <!-- learning: U-20 D32 -->
-- **前提**：B0。打「他」，点 f e n g h u a 选「奉化」，点 **。**；再做一次；打「他」，点 f h，看「奉化」在第三，记下第一个 A、第二个 B、第五个 C。
-- **操作**：长按第五个候选 C，选 **固定首位**；点 ⌫ 删光；打「他」，点 f h。
-- **预期**：前四个依次是 C、A、B、「奉化」：固定的排第一，其余各往后一位，「奉化」第四。
+- **前提**：B0。打「他」，点 f e n g h u a 选「奉化」，点 **。**；再做一次；打「他」，点 f h，看「奉化」在第三，记下第一个 A、第二个 B，「奉化」后面第一个词 C（跳过表情：前五个候选里的名称会带出表情）。
+- **操作**：长按 C，选 **固定首位**；点 ⌫ 删光；打「他」，点 f h。
+- **预期**：不算表情，前四个词依次是 C、A、B、「奉化」：固定的排第一，其余各往后一位，「奉化」第四。
 - **JVM**：`PinyinUatTest.aPinGoesFirstAndTheLiftedWordAPlaceDown`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-09d [P1] 「为什么排在这」写出完整拼音和简拼互相带的原因
@@ -467,8 +467,8 @@
 ### PY-46 [P1] 表情候选
 - **前提**：B0。
 - **操作**：点 d i a n z a n，看候选；点「👍」。
-- **预期**：第三个候选起有「👍」（第一个是文字）；点后框里是「👍」；再打 dianzan，👍 没有被学成排在第一。
-- **JVM**：`PinyinUatTest.anEmojiCandidateIsNotLearnedFirst`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **预期**：第三个候选起有「👍」（第一个是文字）；点后框里是「👍」；再打 dianzan，👍 没有被学成排在第一。表情名字不是第一个候选、但在前五个里时也给出（`mao` 第一个是「毛」时也出 🐈）。
+- **JVM**：`PinyinUatTest.anEmojiCandidateIsNotLearnedFirst`（:lib:ime-eval:uatTest，真数据）；`AsideNamesUatTest.anEmojiNameNotFirstStillBringsIt`（app，经 Rust 宿主的小数据：毛第一、猫第二，出 🐈）；ime-core `EmojiCandidatesTest`（前五个、按排位、合起来至多两个、第六个不算、只读了一部分的不算）、`PinyinSessionEmojiTest.aNameNotFirstStillBringsItsEmoji`、`TableEmojiTest.aNameNotFirstStillBringsItsEmojiAfterTheFirstsByRank`；设备上不跑。
 
 ### PY-48 [P1] 自带的日期、时间、星期
 - **前提**：B0。
@@ -789,10 +789,10 @@
 ### PY-145 [P1] 展开候选底栏：全/单、调/笔、声调、笔画、×
 - **前提**：B0（**在键上划** 关也行）。
 - **操作**：打 shi，点 ⌄ 展开候选，看表格下面那一排；点 ˋ；点 **调** 换成 **笔**，点 丿；点 **全**；点 ×；收起再展开；按 ⌫ 到拼音删完，再打 shi 展开。
-- **预期**：底栏从左到右 全、调、ˉ ˊ ˇ ˋ、×，比候选的一行矮一点，横跨整页（右边一列上面）。点 ˋ 编码行成 `shi ˋ`，只留四声的（是、事、市…），这一页留着；换 **笔** 后同一处是 一丨丿丶乛，下次展开还是笔；点 丿 再筛（`shi ˋ丿`）。点 **全** 变 **单**（画成回车键的颜色），只列单字；× 清掉声调和笔画、**单** 还在；收起再展开 **单** 还在；拼音删完再打，又是 **全**。候选区上下拖翻页，点候选上屏，长按弹菜单。
+- **预期**：底栏从左到右 全、调、ˉ ˊ ˇ ˋ、×，比候选的一行矮一点，横跨整页（右边一列上面）。全、调（和 单、笔）的字比候选的字小（14dp），不撑满键；ˉ ˊ ˇ ˋ 和换 **笔** 后的 一丨丿丶乛 按画出来的样子在键的上下正中，不偏在键的上半截（鸿蒙版、iPhone 版同一套画法）。点 ˋ 编码行成 `shi ˋ`，只留四声的（是、事、市…），这一页留着；换 **笔** 后同一处是 一丨丿丶乛，下次展开还是笔；点 丿 再筛（`shi ˋ丿`）。点 **全** 变 **单**（画成回车键的颜色），只列单字；× 清掉声调和笔画、**单** 还在；收起再展开 **单** 还在；拼音删完再打，又是 **全**。候选区上下拖翻页，点候选上屏，长按弹菜单。
 - **再试**：打 changcheng 点 **单**：只列 chang 的字（长、常、场…）。打 chang 点 ˇ：「长」留着；点 × 再点 ˊ：「长」也留着（单字照所有声调）。打 yinhang 点 ˊ ˊ：「银行」在。打 de 点 ˉ：「的」留着（轻声哪个调都留）。设置 **笔画筛选方式** 选「逐字」，打 zhongguo 点 **笔**、丨 丨：「中国」在。
-- **JVM**：`FilterBarUatTest.theBarsKeysFilterByToneStrokeAndLoneCharactersThePageStaying`、`loneCharactersLastTillWhatIsTypedEndsTheKindChosenAfterIt`、`aTableHasStrokesAloneStrokeNoneAndEnglishNoBar`；筛的结果 typist `the_bar_lists_lone_characters_and_tones_till_the_input_ends` 等和 core `stroke/filter` 的测试（真数据的读音和笔顺）。
-- **设备**：`uat/tools/uat.py` 跑 shi ˋ、单、× 那几步。
+- **JVM**：`FilterBarUatTest.theBarsKeysFilterByToneStrokeAndLoneCharactersThePageStaying`、`loneCharactersLastTillWhatIsTypedEndsTheKindChosenAfterIt`、`aTableHasStrokesAloneStrokeNoneAndEnglishNoBar`；筛的结果 typist `the_bar_lists_lone_characters_and_tones_till_the_input_ends` 等和 core `stroke/filter` 的测试（真数据的读音和笔顺）；底栏的字号和居中：场景快照 `expanded-bottom-tones`、`expanded-bottom-table` 和 `LoneMarkInkTest.aLoneToneMarkOrStrokeIsCentredByItsInk`（单个声调符号、笔画按墨迹居中，三个平台共用）。
+- **设备**：`uat/tools/uat.py` 跑 shi ˋ、单、× 那几步，展开后截底栏的图看字号和声调居中（笔画那一排手工看）。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testFilterBar（四声筛、× 后单只列单字、点照旧选）；`ffi-ios` 的 `the_expanded_page_has_the_bar_under_the_list_and_its_keys`。
 
 ### PY-146 [P1] 展开候选上：拖着翻页、点照旧选、长按照旧弹菜单
@@ -864,7 +864,7 @@
 ### PY-109 [P1] 注音全键盘（大千）：打声调，空格当一声，回车上屏注音
 - **前提**：B0-注音全键盘。
 - **操作**：看键盘；点 ㄋ ㄧ ˇ ㄏ ㄠ ˇ，看码行和候选，点「你好」；点 ㄇ ㄚ，按空格，看码行和候选，再按空格；点 ㄉ ㄜ ˙，看候选，按空格；点 ㄅ ˇ，按回车。
-- **预期**：大千排列，第一行是 ㄅ ㄉ ˇ ˋ ㄓ ˊ ˙ ㄚ ㄞ ㄢ ㄦ；码行 `ㄋㄧˇ ㄏㄠˇ`，首选「你好」；ㄇㄚ 后按空格码行是 `ㄇㄚˉ`、首选「妈」，再按空格上屏「妈」；ㄉㄜ˙ 首选「的」；回车上屏 `ㄅˇ`。框里最后是「你好妈的ㄅˇ」。
+- **预期**：大千排列，第一行是 ㄅ ㄉ ˇ ˋ ㄓ ˊ ˙ ㄚ ㄞ ㄢ ㄦ，ˇ ˋ ˊ ˙ 按画出来的样子在键的上下正中（不偏在键的上半截）；码行 `ㄋㄧˇ ㄏㄠˇ`，首选「你好」；ㄇㄚ 后按空格码行是 `ㄇㄚˉ`、首选「妈」，再按空格上屏「妈」；ㄉㄜ˙ 首选「的」；回车上屏 `ㄅˇ`。框里最后是「你好妈的ㄅˇ」。
 - **JVM**：`ZhuyinSceneGesturesTest`（`everyKeyGestures`、`dachenOnTheKeysAsShown`）、`PinyinSessionZhuyinTest`（`dachenTypesAWordByItsSymbolsShownInZhuyin`、`dachensSpaceIsTheFirstToneThenThePick`、`enterCommitsTheZhuyinShown`）、`PinyinUatTest.aNeutralToneTypedOrNotPutsTheWordFirst`（真数据：ㄓㄨㄛㄗ、ㄉㄨㄥㄒㄧ 打 ˙、打本调、不打声调，「桌子」「东西」都排第一，大千和注音九键都是）；设备上照跑。
 
 ### PY-161 [P1] 注音键盘：打不打声调学的是同一份
@@ -878,6 +878,14 @@
 - **操作**：打 zhuozi，看「桌子」上方；清空，打 dongxi，看「东西」上方；清空，打 women，看「我们」上方。把 **候选词注音** 换成「注音」，再打一遍。
 - **预期**：拼音是 zhuō zǐ、dōng xī、wǒ men；注音是 ㄓㄨㄛ ㄗˇ、ㄉㄨㄥ ㄒㄧ、ㄨㄛˇ ˙ㄇㄣ。轻声的字按它的本调标（子 zǐ、西 xī），只有本身只读轻声的字（的 了 吗 呢 们 么）标轻声（用户 2026-11-02 定）。注音键盘上照台湾习惯打 ˙（ㄗ˙、ㄒㄧ˙）不算错，「桌子」「东西」照样排第一，见注音键盘那条线的 PY-109。
 - **JVM**：`PinyinUatTest.aReadingIsInItsCharactersOwnTones`（真数据，拼音和注音两种）、`ToneTableTest.aWordsNeutralToneIsItsCharactersOwn`（ime-core：读音本调，输入时 ˙ 和本调都不罚分）、`CandidateReadingsUatTest.portrait`/`landscape`（拼音和注音、20 和 28sp 的图，东西 标 dōng xī）；设备上不跑。
+
+### PY-346 [P1] 候选词注音：一个词的拼音连成一行，字不被拉开
+- **前提**：B0，**候选词注音** 选「拼音」。
+- **操作**：打 houxuanci，看「候选词」上方；清空，打 houxuancheng，看候选里的三字词（如「后宣称」）；清空，打 xuanci，看「选词」；清空，打 chuang，看「床」「窗」。把 **候选字号** 调到最大，再打 houxuanci 看一次；字号调回默认，打 womenjintianxiawuquyinhang，看第一页里有没有被截成「…」的长候选。
+- **预期**：词里的字和不开注音时一样一个挨一个，不因为哪个音节长就在字中间空出一截（不是「后宣 称」）；拼音在字的上方连成一行，音节之间空得一样宽、互不相碰（不是 hòuxuǎn 挤在一起），每个音节尽量在自己那个字的正上方。拼音比字宽时（chuāng 比「床」宽），整个候选左右两边一样加宽，拼音在字的正上方居中，和旁边的候选不重叠。字号最大时一样。被截成「…」的候选，拼音只标在留下的字上方，「…」上不标（第一页没有截短的候选时这一步不算）。
+- **JVM**：`ReadingSpanTest.aWordsCharactersStayEdgeToEdgeUnderWiderPinyin`（后宣称 的字一个挨一个）、`ReadingSpanTest.aWordsSyllablesAreOneGapApart`（候选词、后宣称 的音节间隔一样，不小于读音字号的 0.3）、`ReadingSpanTest.aCutWordsSpansStopBeforeItsEllipsisAndTheirCellsAreItsLine`（截短的词）；排法 ime-core `ReadingLineTest`（比字窄、比字宽时居中、只有一个读音、有的字没读音）。
+- **设备**：`uat/tools/uat.py` 跑 houxuanci、xuanci、chuang 三张图；houxuancheng、字号最大、截短的手工看。
+- **iOS、鸿蒙**：同一套排法（iOS `ReadingLine.swift` 的 `ReadingLineTests`，鸿蒙 `ReadingLine.ets` 的 `ReadingLine.test.ets`），照上面的操作手工截图看。
 
 ### PY-111 [P1] 读音提示标在字上方，候选栏不变高
 - **前提**：B0，**候选词注音** 是「关闭」。
@@ -1048,9 +1056,9 @@
 
 ### PY-311 [P1] 符号候选：打符号的名称出符号
 - **前提**：B0；另外在 **通用输入** 里打开 **符号候选**（默认关）。
-- **操作**：打 s h e s h i d u，看候选；点「℃」。再打 b u d e n g y u，看候选。最后把 **符号候选** 关掉，再打 sheshidu。
-- **预期**：sheshidu 的第一个是「摄氏度」，第三个候选起有「℃」（还有「°C」），点了框里是「℃」；budengyu 第一个是「不等于」，第三个起有「≠」；一个名称最多三个符号，排在这个词的表情前面。第一个候选不是符号的名称时不出（比如 jiahao 第一个是「加好」时没有 +）。关掉后 sheshidu 不再有「℃」。
-- **JVM**：暂无（Kotlin 的引擎没有符号候选，只在 Rust 里，JVM 回放不跑）；Rust `phrase::symbols` 的测试（表的格式、加号给 + ＋、摄氏度给 ℃ °C）、`phrase::aside` 的测试（符号在表情前、最多三个、不重复、已在候选里的不再给）、`phrase::symbols::no_symbol_is_letters_one_types_anyway`（不收 km、USD 这样的字母组合）；会话：`session_parity.rs` 的 `a_symbol_named_is_offered_never_learned_and_blockable`（拼音：排在第三个起、只能屏蔽、选了不学、屏蔽后不再给）、`table_session_parity.rs` 的 `a_symbol_named_follows_its_word_and_after_a_word_put_in_alone_leads_the_predictions`（五笔：候选里和自己上屏后的联想里都有，点了替换刚上屏的字）；设备上照跑。
+- **操作**：打 s h e s h i d u，看候选；点「℃」。再打 b u d e n g y u，看候选；清空，打 d a y u，看候选。最后把 **符号候选** 关掉，再打 sheshidu。
+- **预期**：sheshidu 的第一个是「摄氏度」，第三个候选起有「℃」（还有「°C」），点了框里是「℃」；budengyu 第一个是「不等于」，第三个起有「≠」；一个名称最多三个符号，排在这个词的表情前面。名称不用是第一个候选，在前五个里就出：dayu 第一个是「大雨」、「大于」在前五个里时也有「＞」；几个名称都有符号时按候选的排位给，合起来最多三个。关掉后 sheshidu 不再有「℃」。
+- **JVM**：`AsideNamesUatTest.aSymbolNameNotFirstStillBringsIt`（app，经 Rust 宿主的小数据：大雨第一、大于第二，出 ＞；关掉不出）；Kotlin 的引擎没有符号候选，JVM 回放不跑；Rust `phrase::symbols` 的测试（表的格式、加号给 + ＋、摄氏度给 ℃ °C）、`phrase::aside` 的测试（符号在表情前、最多三个、不重复、已在候选里的不再给；前五个候选的名称按排位给、第六个不算、只读了一部分的不算）、`phrase::symbols::no_symbol_is_letters_one_types_anyway`（不收 km、USD 这样的字母组合）；会话：`session_parity.rs` 的 `a_symbol_named_is_offered_never_learned_and_blockable`（拼音：排在第三个起、只能屏蔽、选了不学、屏蔽后不再给）和 `a_symbol_name_among_the_first_five_is_offered_by_rank`（第三、第五个候选的名称也给，几个名称按排位、合起来最多三个）、`table_session_parity.rs` 的 `a_symbol_named_follows_its_word_and_after_a_word_put_in_alone_leads_the_predictions`（五笔：候选里和自己上屏后的联想里都有，点了替换刚上屏的字）；设备上照跑。
 
 ### PY-312 [P1] 鸿蒙：符号候选
 - **前提**：B0，鸿蒙；另外在设置 → 通用输入 · 中文输入法里打开 **符号候选**（默认关）。
@@ -1062,10 +1070,11 @@
 ### PY-340 [P1] 自然码辅助码：zhen 点 形 打 j v，「镇」第一；⌫ 先删字母再退出
 - **前提**：B0；**通用输入 → 拼音 → 辅助码** 选「自然码」。
 - **操作**：打 zhen，看候选栏 ⌄ 左边；点 **形**；打 j；再打 v；按 ⌫ 三下；再点 **形**、打 j、按空格。
-- **预期**：打 zhen 后 ⌄ 左边有 **形**（没开辅助码时没有）。点了 形 它点亮，编码行 `zhen ·`，候选上方小字是每个字的码（「镇」上 `jv`）。打 j 只留第一个字码头是 j 的（「镇」「针」在，「真」uj、「侦」rv 没了），编码行 `zhen ·j`；打 v 后「镇」第一，`zhen ·jv`。⌫ 一下回到 `zhen ·j`，两下 `zhen ·`（候选回到原样，形 还亮），三下 形 熄了、编码行 `zhen`，拼音还在。最后空格上屏的是 j 留下的第一个（「镇」或「针」），不是原来的首选「真」。
-- **JVM**：`FilterBarUatTest.theAuxCodeButtonIsShownAndLitAsTheEngineSaysAndATapIsTheHostsKey`（形 照引擎的回答出现、点亮，点了发 `FILTER_AUX`）。
+- **预期**：打 zhen 后 ⌄ 左边有 **形**（没开辅助码时没有）：一块圆角小方块，底色和字色与 分词、⌫ 一样，字比候选小，不像又一个候选。点了 形 它点亮（换成回车键的颜色），编码行 `zhen ·`，候选上方小字是每个字的码（「镇」上 `jv`）。打 j 只留第一个字码头是 j 的（「镇」「针」在，「真」uj、「侦」rv 没了），编码行 `zhen ·j`；打 v 后「镇」第一，`zhen ·jv`。⌫ 一下回到 `zhen ·j`，两下 `zhen ·`（候选回到原样，形 还亮），三下 形 熄了、编码行 `zhen`，拼音还在。最后空格上屏的是 j 留下的第一个（「镇」或「针」），不是原来的首选「真」。
+- **JVM**：`FilterBarUatTest.theAuxCodeButtonIsShownAndLitAsTheEngineSaysAndATapIsTheHostsKey`（形 照引擎的回答出现、点亮，点了发 `FILTER_AUX`）、`BarToolbarThemeTest.theAuxCodesButtonIsAFunctionKeysBlockUnlessTheToolbarHasAFill`（底和字是 ⌫ 键的颜色，点亮是回车键的；主题给工具栏按钮设了底色或圆角时照主题画，和别的工具栏按钮一样）。
 - **Rust**：`typist` 的 `an_aux_code_keeps_the_candidates_whose_first_character_fits_and_space_picks_the_first_kept`（fixture 数据，cargo test）；码表的读法 `stroke::aux_code`，筛法 `stroke::filter` 的 aux 测试。
-- **设备**：脚本。
+- **设备**：脚本（点 形 前后各截一张图看它的样子）。
+- **iOS、鸿蒙**：形 的样子手工看，同上（iOS `CandidateBar.swift`、鸿蒙 `CandidateBar.ets` 同一套颜色）。
 
 ### PY-341 [P2] 九键、乱序17 没有 形；18 键上键上哪个字母都算
 - **前提**：B0；辅助码选「自然码」。
