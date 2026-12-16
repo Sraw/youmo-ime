@@ -30,7 +30,7 @@ inputs:
     description: >-
       The Rust engine (lib/engine-rs), which every build has: "host" for the JVM tests' build of its binding and cargo's
       own checks (lib/engine-rs/rust-toolchain.toml's Rust), "android" also cargo-ndk and the Android targets for an
-      APK's .so; either with cargo's cache. Empty: none
+      APK's .so. Empty: none
     default: ""
   wasm:
     description: "With `rust`, the target of the theme maker's engine too (:lib:keyboard-scene:youmoEngine, which verifyCore runs)"
@@ -118,9 +118,8 @@ runs:
         key: handwriting-downloads-${{ hashFiles('build-logic/convention/src/main/kotlin/HandwritingDataPlugin.kt', 'lib/handwriting/build.gradle.kts') }}
         lookup-only: ${{ inputs.lookup-only }}
 
-    # cargo's downloads and lib/engine-rs/target, a cache a job (each builds other profiles and crates: a shared key is
-    # saved by the first to finish, and an exact hit is never saved again), keyed on the lock and the toolchain; cargo-ndk's
-    # binary with them. A miss builds from scratch, minutes, not a failure
+    # cargo's downloads, and cargo-ndk's binary where an APK is built. Not lib/engine-rs/target: 1 to 5 GB a job, of which
+    # only the dependencies (a seventh of a build from scratch) would be used again, and the caches share 10 GB
     - name: Cache cargo
       if: inputs.rust != ''
       uses: actions/cache@v6
@@ -130,14 +129,13 @@ runs:
           ~/.cargo/registry/cache
           ~/.cargo/git/db
           ~/.cargo/bin/cargo-ndk
-          lib/engine-rs/target
-        key: cargo-${{ inputs.rust }}-${{ github.job }}-${{ runner.os }}-${{ hashFiles('lib/engine-rs/Cargo.lock', 'lib/engine-rs/rust-toolchain.toml') }}
-        restore-keys: cargo-${{ inputs.rust }}-${{ github.job }}-${{ runner.os }}-
+        key: cargo-${{ inputs.rust }}-${{ runner.os }}-${{ hashFiles('lib/engine-rs/Cargo.lock', 'lib/engine-rs/rust-toolchain.toml') }}
+        restore-keys: cargo-${{ inputs.rust }}-${{ runner.os }}-
 
     # rust-toolchain.toml's Rust (rustfmt and clippy for the core job's checks), the default too so that cargo-ndk's
     # install uses it; for an APK the Android targets of both ABIs a build may name (BUILD_ABI: arm64-v8a by default,
     # x86_64 for the emulator jobs) and cargo-ndk, the version the build is made with locally. The NDK is the one AGP
-    # installs for the app's own native libraries. No incremental builds: never reused here, and they swell the cache
+    # installs for the app's own native libraries. No incremental builds: never reused here
     - name: Set up Rust
       if: inputs.rust != ''
       shell: bash

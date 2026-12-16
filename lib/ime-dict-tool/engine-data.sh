@@ -4,11 +4,12 @@
 # has that the dictionaries lack, as a word pack. A release-time job, run on a rented machine or
 # at home, never in an app build: it downloads some 100 GB and wants 16 GB of memory.
 #
-#   TOOL=<ime-dict-tool launcher> [EVAL=<ime-eval launcher> SETS=<dir>] [LEXICON=<add.tsv>] [WORDS=<pack.words>]
+#   TOOL=<ime-dict-tool launcher> DICT=<youmo-dict> [EVAL=<youmo-eval> SETS=<dir>] [LEXICON=<add.tsv>] [WORDS=<pack.words>]
 #     [REMOVE=<remove.tsv>] [READINGS=<readings.tsv>] [MISREADINGS=<misreadings.tsv>] [LATIN=<latin.words>]
 #     engine-data.sh <work dir>
 #
-# The launchers are `installDist`'s (`./gradlew :lib:ime-dict-tool:installDist :lib:ime-eval:installDist`);
+# TOOL is `installDist`'s (`./gradlew :lib:ime-dict-tool:installDist`), DICT and EVAL cargo's (in lib/engine-rs,
+# `cargo build --release --locked -p youmo-dict -p youmo-eval`: target/release/);
 # SETS holds the evaluation sets: lib/ime-eval/data/pinyin-new.tsv and the held-out ones of the
 # training data (pinyin, pinyin-context, pinyin-chat, pinyin-dialog, small).
 # LEXICON is the curated list, lexicon/add.tsv; WORDS the last words-* release's pack of it: its
@@ -29,10 +30,10 @@
 #   manifest.txt    what went in, the SHA-256 of what came out
 # Each step leaves done/<step> and is skipped when run again, so a run stopped halfway goes on where
 # it was; data and every step after it are made again when the corrections or LATIN change, and clean
-# and mix too when the tool does (crawl keeps the shards it fetched, and the manifest names the jars
+# and mix too when TOOL does (crawl keeps the shards it fetched, and the manifest names the jars
 # that fetched them).
 # done/ is beside out/, not in it, as most steps' work is too, so out/ copied onto another
-# machine does not pass for the work there. Needs java 21, curl, zstd, sha256sum.
+# machine does not pass for the work there. Needs java 21, cargo, curl, zstd, sha256sum.
 #
 # What goes in is what was measured: CC-MAIN-2026-39's and CC-MAIN-2026-34's WET files
 # 10 to 1509, mixed at 0.6 beside FineWeb-2's two shards (0.4 and 0.8 did no better); candidates seen
@@ -41,7 +42,7 @@
 # Since then WebText, CommonCrawl (MIN_HAN) and PageCleaner count Extension A as Han too (TextChars), as NewWords did.
 set -o pipefail
 WORK=${1:?usage: engine-data.sh <work dir>}
-: "${TOOL:?TOOL: the ime-dict-tool launcher}"
+: "${TOOL:?TOOL: the ime-dict-tool launcher}" "${DICT:?DICT: youmo-dict}"
 [ -z "$EVAL" ] || : "${SETS:?SETS: the evaluation sets, with EVAL}"
 CRAWL=${CRAWL:-CC-MAIN-2026-39 CC-MAIN-2026-34}
 FROM=${FROM:-10}
@@ -50,11 +51,11 @@ WEIGHT=${WEIGHT:-0.6}
 # mix held 7 GB and words 6 GB over these inputs, as measured, words before it gathered every run of two
 # and each run's rare occurrences (NewWords): give it more (the job gives 40 GB)
 export JAVA_OPTS=${JAVA_OPTS:--Xmx12g}
-# the paths from where it was started, as it works in <work dir>; a launcher by its name alone is
+# the paths from where it was started, as it works in <work dir>; a program by its name alone is
 # looked up on the PATH here, as the stamp and the manifest find its jars beside it
 abs() { case $1 in "" | /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
 for v in WORDS LEXICON REMOVE READINGS MISREADINGS LATIN SETS; do printf -v "$v" %s "$(abs "${!v}")"; done
-for v in TOOL EVAL; do
+for v in TOOL DICT EVAL; do
   case ${!v} in
     */*) printf -v "$v" %s "$(abs "${!v}")" ;;
     ?*) found=$(command -v "${!v}") || { echo "$v: ${!v} not on the PATH"; exit 2; }; printf -v "$v" %s "$(abs "$found")" ;;
@@ -73,10 +74,11 @@ params="$CRAWL $FROM $FILES $WEIGHT${WORDS:+ $(sha256sum "$WORDS" | cut -c1-16)}
 [ -f params ] || echo "$params" > params
 [ "$(cat params)" = "$params" ] || { echo "$WORK was made with $(cat params), not $params: use another"; exit 2; }
 # what made the steps past crawl (params holds the crawl, the weight and WORDS): the tool's jars made
-# clean, mix and every step after them, the corrections and LATIN data and every step after it; when
+# clean, mix and every step after them, DICT, the corrections and LATIN data and every step after it; when
 # one changes, those steps again, or the manifest would name inputs they were not made of
 stamp() {
   local f
+  echo "dict $(sha256sum < "$DICT" | cut -c1-16)"
   for f in "remove:$REMOVE" "readings:$READINGS" "misreadings:$MISREADINGS" "latin:$LATIN"; do
     [ -z "${f#*:}" ] || echo "${f%%:*} $(sha256sum < "${f#*:}" | cut -c1-16)"
   done
@@ -99,7 +101,7 @@ if [ "$(cat tool.stamp 2> /dev/null)" != "$tool_stamp" ]; then
   echo "$tool_stamp" > tool.stamp
 fi
 if [ "$(cat data.stamp 2> /dev/null)" != "$data_stamp" ]; then
-  [ ! -f done/data ] || echo "$(now) the corrections or LATIN are not the ones data.stamp records: data and every step after it again"
+  [ ! -f done/data ] || echo "$(now) DICT, the corrections or LATIN are not the ones data.stamp records: data and every step after it again"
   redo_data
   echo "$data_stamp" > data.stamp
 fi
@@ -139,8 +141,8 @@ CORRECT=()
 [ -z "$READINGS" ] || CORRECT+=(--readings "$READINGS")
 [ -z "$MISREADINGS" ] || CORRECT+=(--misreadings "$MISREADINGS")
 
-# the tool's jars by name and SHA-256, as the manifest names what ran
-tool_jars() { sha256sum "$TOOL_LIB"/ime-*.jar | awk '{ n = split($2, p, "/"); print "tool", p[n], $1 }'; }
+# the tools by name and SHA-256, as the manifest names what ran
+tool_jars() { sha256sum "$TOOL_LIB"/ime-*.jar "$DICT" | awk '{ n = split($2, p, "/"); print "tool", p[n], $1 }'; }
 # a shard is named by its crawl, so several crawls' lie side by side. Which pages it holds is the
 # tool's (CommonCrawl's MIN_HAN, by TextChars), yet it is kept when the tool changes, as fetching it
 # again is the 100 GB: tool.txt beside the shards keeps every jar crawl ran with, for the manifest
@@ -162,15 +164,19 @@ mix() { "$TOOL" mix -o lm.arpa --weight "$WEIGHT" --lm src/lm_sc.arpa ${WORDS:+"
 # the base layer, and the probe sees what a user would
 # shellcheck disable=SC2086
 data() {
-  "$TOOL" pinyin -o pinyin.data --lm lm.arpa $DICTS "${CORRECT[@]}" ${WORDS:+"$WORDS"} ${LATIN:+"$LATIN"} > data.log || return 1
+  "$DICT" pinyin -o pinyin.data --lm lm.arpa $DICTS "${CORRECT[@]}" ${WORDS:+"$WORDS"} ${LATIN:+"$LATIN"} > data.log || return 1
   grep -v '^wrote\|^trie' data.log
   return 0
 }
-words() { "$TOOL" words -o candidates.tsv --data pinyin.data --min-count 15 cc/clean/*.parquet; }
-pack() {
-  "$TOOL" pack -o out/pack.words --data pinyin.data --layer new --min-count 15 --min-pmi 1 --min-entropy 1 candidates.tsv
+words() {
+  "$DICT" known -o known.txt pinyin.data &&
+    "$TOOL" words -o runs.tsv --known known.txt --min-count 15 cc/clean/*.parquet &&
+    "$DICT" surprise -o candidates.tsv --data pinyin.data runs.tsv && rm -f known.txt runs.tsv
 }
-curated() { "$TOOL" pack -o out/new.words --data pinyin.data --layer new --min-count 15 --lexicon "$LEXICON" candidates.tsv; }
+pack() {
+  "$DICT" pack -o out/pack.words --data pinyin.data --layer new --min-count 15 --min-pmi 1 --min-entropy 1 candidates.tsv
+}
+curated() { "$DICT" pack -o out/new.words --data pinyin.data --layer new --min-count 15 --lexicon "$LEXICON" candidates.tsv; }
 examples() { "$TOOL" examples -o examples.tsv --only out/pack.words cc/clean/*.parquet; }
 probe() {
   awk -F'\t' 'NR > 2 { p = $2; gsub("\x27", "", p); print p "\t" $1 "\tpack" }' out/pack.words > probe-set.tsv &&
@@ -184,7 +190,6 @@ compress() {
 }
 
 # evaluate <pack|->: the top choice right, a column a set, then the score weighted by each set's weight below;
-# ime-eval's threads are as many as the JVM sees, the container's quota and not the host's cores
 # DATA and TAG for a model other than pinyin.data, REPORT for another file than report.txt.
 # Full pinyin is read with neighbouring keys, as the app reads it by default and release-report.sh does
 evaluate() {
@@ -222,7 +227,7 @@ report() {
 weight() {
   local w=$1
   mkdir -p evals && "$TOOL" mix -o lm-$w.arpa --weight "$w" --lm src/lm_sc.arpa ${WORDS:+"$WORDS"} src/000_0000?.parquet cc/clean/*.parquet &&
-    "$TOOL" pinyin -o pinyin-$w.data --lm lm-$w.arpa $DICTS "${CORRECT[@]}" ${WORDS:+"$WORDS"} ${LATIN:+"$LATIN"} > data-$w.log &&
+    "$DICT" pinyin -o pinyin-$w.data --lm lm-$w.arpa $DICTS "${CORRECT[@]}" ${WORDS:+"$WORDS"} ${LATIN:+"$LATIN"} > data-$w.log &&
     DATA=pinyin-$w.data TAG=weight-$w REPORT=out/weights.txt evaluate - && rm -f lm-$w.arpa pinyin-$w.data
 }
 manifest() {

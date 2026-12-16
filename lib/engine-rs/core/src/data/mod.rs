@@ -24,12 +24,14 @@ mod word_index;
 
 pub use bits::{BitPacked, EliasFano};
 pub use bytes::Bytes;
-pub use char_info::{CharEntry, CharInfo};
+pub use char_info::{CharEntry, CharInfo, section as char_info_sections};
 pub use char_levels::{CharLevels, Level};
-pub use code_table::{CodeTable, StringTable, Units};
+pub use code_table::{CodeTable, StringTable, Units, section as code_table_sections};
 pub use file::DataFile;
-pub use ngram::{ModelScorer, NgramModel, Trigrams, java_max, java_min0};
-pub use pinyin_data::{Misreading, PinyinData, PinyinDictionary, Vocabulary, WordLayers, decode_table};
+pub use ngram::{ModelScorer, NgramModel, Trigrams, java_max, java_min0, section as ngram_sections};
+pub use pinyin_data::{
+    Misreading, PinyinData, PinyinDictionary, Vocabulary, WordLayers, decode_table, section as pinyin_sections,
+};
 pub use tone_table::ToneTable;
 pub use word_index::{WordIndex, WordSlots};
 
@@ -77,7 +79,7 @@ pub(crate) fn rdf32(b: &[u8], at: usize) -> f32 {
 }
 
 /// CRC-32 (IEEE), java.util.zip.CRC32's: the sections' checksums and the syllable table's.
-pub(crate) fn crc32(bytes: &[u8]) -> u32 {
+pub fn crc32(bytes: &[u8]) -> u32 {
     crc32_on(0, bytes)
 }
 
