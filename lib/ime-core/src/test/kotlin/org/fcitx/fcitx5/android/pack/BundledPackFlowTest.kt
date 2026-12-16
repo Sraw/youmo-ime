@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.pack.BundledPack.Standing.CURRENT
 import org.fcitx.fcitx5.android.pack.BundledPack.Standing.NONE
 import org.fcitx.fcitx5.android.pack.BundledPack.Standing.OLDER
 import org.fcitx.fcitx5.android.pack.BundledPackFlow.Action
+import org.fcitx.fcitx5.android.pack.BundledPackFlow.Came
 import org.fcitx.fcitx5.android.pack.BundledPackFlow.Delivery
 import org.fcitx.fcitx5.android.pack.BundledPackFlow.Memory
 import org.fcitx.fcitx5.android.pack.BundledPackFlow.Problem
@@ -35,7 +36,9 @@ class BundledPackFlowTest {
 
     private fun start(pack: Standing = NONE, downloaded: Boolean = false, memory: Memory = Memory()) = flow.started(pack, downloaded, memory)
 
-    private fun resume(pack: Standing = NONE, downloaded: Boolean = false, tapped: Boolean = false) = flow.resumed(pack, downloaded, tapped)
+    // the tap there is with [pack]: the gate's with none, else the 资源包 page's row
+    private fun resume(pack: Standing = NONE, downloaded: Boolean = false, tapped: Boolean = false) =
+        flow.resumed(pack, downloaded, if (!tapped) Came.OPENED else if (pack == NONE) Came.GATE else Came.ROW)
 
     private fun refused(why: Refusal) = ImportResult.Refused(why)
 
@@ -219,14 +222,14 @@ class BundledPackFlowTest {
             assertEquals(name, Action.REMOVE, flow.imported(refused(why), pack = NONE))
             assertEquals(name, Shown.Failed(Problem.DAMAGED), flow.shown)
             assertEquals(name, 1, flow.memory.refusals)
-            assertEquals(name, Action.REFETCH, flow.resumed(pack = NONE, downloaded = false, tapped = false))
-            assertEquals(name, Action.NOTHING, flow.resumed(pack = NONE, downloaded = false, tapped = false))
+            assertEquals(name, Action.REFETCH, flow.resumed(pack = NONE, downloaded = false, came = Came.OPENED))
+            assertEquals(name, Action.NOTHING, flow.resumed(pack = NONE, downloaded = false, came = Came.OPENED))
             flow.removed()
             flow.delivery(Delivery.COMPLETED, 0, 0, 0, pack = NONE, foreground = false, answer = false)
             assertEquals(name, Action.REMOVE, flow.imported(refused(why), pack = NONE))
             assertEquals(name, Shown.Failed(Problem.BROKEN), flow.shown)
             assertEquals(name, 2, flow.memory.refusals)
-            assertEquals(name, Action.NOTHING, flow.resumed(pack = NONE, downloaded = false, tapped = true))
+            assertEquals(name, Action.NOTHING, flow.resumed(pack = NONE, downloaded = false, came = Came.GATE))
         }
     }
 
@@ -278,7 +281,7 @@ class BundledPackFlowTest {
         val next = BundledPackFlow()
         assertEquals(Action.NOTHING, next.started(pack = NONE, downloaded = false, memory = flow.memory))
         assertEquals(Shown.Failed(Problem.OTHER), next.shown)
-        assertEquals(Action.FETCH_TOLD, next.resumed(pack = NONE, downloaded = false, tapped = false))
+        assertEquals(Action.FETCH_TOLD, next.resumed(pack = NONE, downloaded = false, came = Came.OPENED))
     }
 
     @Test
@@ -306,7 +309,7 @@ class BundledPackFlowTest {
         val again = BundledPackFlow()
         assertEquals(Action.NOTHING, again.started(pack = NONE, downloaded = false, memory = Memory(fetched = true, refusals = 2)))
         assertEquals(Shown.Failed(Problem.BROKEN), again.shown)
-        assertEquals(Action.NOTHING, again.resumed(pack = NONE, downloaded = false, tapped = true))
+        assertEquals(Action.NOTHING, again.resumed(pack = NONE, downloaded = false, came = Came.GATE))
     }
 
     @Test
@@ -355,7 +358,7 @@ class BundledPackFlowTest {
         for (wait in listOf(Delivery.WAITING_FOR_WIFI, Delivery.REQUIRES_USER_CONFIRMATION)) {
             val flow = BundledPackFlow()
             flow.started(OLDER, downloaded = false, memory = Memory())
-            flow.resumed(OLDER, downloaded = false, tapped = false)
+            flow.resumed(OLDER, downloaded = false, came = Came.OPENED)
             assertEquals(Action.CONFIRM, flow.delivery(wait, 0, 0, 0, OLDER, foreground = true, answer = true))
         }
     }
@@ -369,13 +372,13 @@ class BundledPackFlowTest {
         assertEquals(Action.NOTHING, resume(OLDER))
         val (later, atStart) = next()
         assertEquals(Action.NOTHING, atStart)
-        assertEquals(Action.NOTHING, later.resumed(OLDER, downloaded = false, tapped = false))
+        assertEquals(Action.NOTHING, later.resumed(OLDER, downloaded = false, came = Came.OPENED))
         assertEquals(Action.NOTHING, later.delivery(Delivery.WAITING_FOR_WIFI, 0, 0, 0, OLDER, foreground = true, answer = false))
         assertEquals(Shown.WaitingForWifi, later.shown)
-        assertEquals(Action.CONFIRM, later.resumed(OLDER, downloaded = false, tapped = true))
+        assertEquals(Action.CONFIRM, later.resumed(OLDER, downloaded = false, came = Came.ROW))
         assertEquals(false, later.memory.declined)
         // with nothing under way the tap downloads
-        assertEquals(Action.FETCH_TOLD, next().first.resumed(OLDER, downloaded = false, tapped = true))
+        assertEquals(Action.FETCH_TOLD, next().first.resumed(OLDER, downloaded = false, came = Came.ROW))
     }
 
     @Test
@@ -392,7 +395,7 @@ class BundledPackFlowTest {
         assertEquals(Shown.Failed(Problem.NETWORK), flow.shown)
         assertEquals(Action.NOTHING, resume(OLDER))
         assertEquals(Action.FETCH_TOLD, resume(OLDER, tapped = true))
-        assertEquals(Action.FETCH_TOLD, next().first.resumed(OLDER, downloaded = false, tapped = false))
+        assertEquals(Action.FETCH_TOLD, next().first.resumed(OLDER, downloaded = false, came = Came.OPENED))
     }
 
     @Test
@@ -413,7 +416,9 @@ class BundledPackFlowTest {
     fun `no room for a download over an older pack asks nothing of Play, and goes on once there is`() {
         start(OLDER)
         assertEquals(Action.FETCH_TOLD, resume(OLDER))
-        flow.noRoom()
+        assertEquals(Action.REFETCH, flow.noRoom(OLDER, downloaded = false, Delivery.NOT_INSTALLED))
+        flow.removed()
+        assertEquals(Action.NOTHING, flow.noRoom(OLDER, downloaded = false, Delivery.NOT_INSTALLED))
         assertEquals(Shown.Failed(Problem.NO_SPACE), flow.shown)
         assertEquals(Action.FETCH_TOLD, resume(OLDER))
         play(Delivery.PENDING, pack = OLDER, answer = true)
@@ -438,8 +443,8 @@ class BundledPackFlowTest {
         assertEquals(Action.IMPORT, atStart)
         assertEquals(Action.REMOVE, later.imported(noSpace, OLDER))
         assertEquals(Shown.Failed(Problem.NO_SPACE), later.shown)
-        assertEquals(Action.NOTHING, later.resumed(OLDER, downloaded = false, tapped = false))
-        assertEquals(Action.FETCH_TOLD, later.resumed(OLDER, downloaded = false, tapped = true))
+        assertEquals(Action.NOTHING, later.resumed(OLDER, downloaded = false, came = Came.OPENED))
+        assertEquals(Action.FETCH_TOLD, later.resumed(OLDER, downloaded = false, came = Came.ROW))
         later.delivery(Delivery.COMPLETED, 0, 0, 0, OLDER, foreground = true, answer = false)
         // the user asked for this one: it has this process to fit in
         assertEquals(Action.NOTHING, later.imported(noSpace, OLDER))
@@ -451,7 +456,7 @@ class BundledPackFlowTest {
         assertEquals(Action.REMOVE, flow.imported(damaged, OLDER))
         assertEquals(Shown.Failed(Problem.DAMAGED), flow.shown)
         assertEquals(Action.NOTHING, resume(OLDER))
-        assertEquals(Action.NOTHING, next().first.resumed(OLDER, downloaded = false, tapped = false))
+        assertEquals(Action.NOTHING, next().first.resumed(OLDER, downloaded = false, came = Came.OPENED))
         assertEquals(Action.REFETCH, resume(OLDER, tapped = true))
         flow.removed()
         play(Delivery.COMPLETED, pack = OLDER)
@@ -467,7 +472,119 @@ class BundledPackFlowTest {
         flow.imported(ImportResult.Imported(manifest, null), CURRENT)
         val (later, atStart) = next()
         assertEquals(Action.NOTHING, atStart)
-        assertEquals(Action.NOTHING, later.resumed(OLDER, downloaded = false, tapped = false))
-        assertEquals(Action.FETCH_TOLD, later.resumed(OLDER, downloaded = false, tapped = true))
+        assertEquals(Action.NOTHING, later.resumed(OLDER, downloaded = false, came = Came.OPENED))
+        assertEquals(Action.FETCH_TOLD, later.resumed(OLDER, downloaded = false, came = Came.ROW))
+    }
+
+    @Test
+    fun `without room what an earlier app version left goes first, once a process, then the download is tried again`() {
+        start(OLDER)
+        assertEquals(Action.FETCH_TOLD, resume(OLDER))
+        assertEquals(Action.REFETCH, flow.noRoom(OLDER, downloaded = false, Delivery.NOT_INSTALLED))
+        // while it is removed nothing else starts, and its report is no failure
+        assertEquals(Action.NOTHING, resume(OLDER, tapped = true))
+        assertEquals(Action.NOTHING, play(Delivery.NOT_INSTALLED, pack = OLDER))
+        assertEquals(Shown.Idle, flow.shown)
+        flow.removed()
+        play(Delivery.PENDING, pack = OLDER, answer = true)
+        play(Delivery.FAILED, errorCode = -6, pack = OLDER)
+        assertEquals(Action.FETCH_TOLD, resume(OLDER, tapped = true))
+        assertEquals("removed once", Action.SAY_NO_ROOM, flow.noRoom(OLDER, downloaded = false, Delivery.FAILED))
+        assertEquals(Memory(), flow.memory)
+    }
+
+    @Test
+    fun `without room nothing is removed while Play writes the pack, nor once it is there`() {
+        for (writing in listOf(Delivery.PENDING, Delivery.DOWNLOADING, Delivery.TRANSFERRING)) {
+            val flow = BundledPackFlow()
+            flow.started(OLDER, downloaded = false, memory = Memory())
+            flow.resumed(OLDER, downloaded = false, came = Came.OPENED)
+            assertEquals("$writing", Action.FETCH_ANYWAY, flow.noRoom(OLDER, downloaded = false, writing))
+        }
+        start(OLDER)
+        resume(OLDER)
+        assertEquals("Play did not answer: it may be writing", Action.NOTHING, flow.noRoom(OLDER, downloaded = false, null))
+        assertEquals(Shown.Failed(Problem.NO_SPACE), flow.shown)
+        resume(OLDER)
+        assertEquals("asked again once it does", Action.REFETCH, flow.noRoom(OLDER, downloaded = false, Delivery.UNKNOWN))
+        start(OLDER)
+        assertEquals(Action.IMPORT, flow.noRoom(OLDER, downloaded = true, Delivery.NOT_INSTALLED))
+    }
+
+    @Test
+    fun `without room and without a usable pack the download is left to Play's answer`() {
+        start(memory = Memory(fetched = true))
+        assertEquals(Action.FETCH_TOLD, resume())
+        assertEquals(Action.REFETCH, flow.noRoom(NONE, downloaded = false, Delivery.NOT_INSTALLED))
+        flow.removed()
+        assertEquals(Action.FETCH_ANYWAY, flow.noRoom(NONE, downloaded = false, Delivery.NOT_INSTALLED))
+    }
+
+    @Test
+    fun `the missing room is said for a tap alone, and not while the download or the import it asked for is under way`() {
+        start(OLDER)
+        assertEquals(Action.FETCH_TOLD, resume(OLDER, tapped = true))
+        assertEquals(Action.REFETCH, flow.noRoom(OLDER, downloaded = false, Delivery.NOT_INSTALLED))
+        play(Delivery.NOT_INSTALLED, pack = OLDER)
+        flow.removed()
+        assertEquals(Action.SAY_NO_ROOM, flow.noRoom(OLDER, downloaded = false, Delivery.NOT_INSTALLED))
+        resume(OLDER)
+        assertEquals("opened, not tapped", Action.NOTHING, flow.noRoom(OLDER, downloaded = false, Delivery.NOT_INSTALLED))
+
+        assertEquals(Action.FETCH_TOLD, resume(OLDER, tapped = true))
+        play(Delivery.DOWNLOADING, pack = OLDER, done = 1, total = 2)
+        assertEquals(Action.SHOW_PROGRESS, resume(OLDER, tapped = true))
+        assertEquals(Action.IMPORT, play(Delivery.COMPLETED, pack = OLDER))
+        assertEquals(Action.SHOW_PROGRESS, resume(OLDER, downloaded = true, tapped = true))
+        assertEquals("long after the tap", Action.NOTHING, flow.imported(noSpace, OLDER))
+        assertEquals(Action.IMPORT, resume(OLDER, downloaded = true, tapped = true))
+        assertEquals(Action.SAY_NO_ROOM, flow.imported(noSpace, OLDER))
+    }
+
+    @Test
+    fun `an old gate intent is no tap once a pack types`() {
+        // declined, then the activity remade with the gate's intent
+        val kept = Memory(fetched = true, declined = true)
+        start(OLDER, memory = kept)
+        assertEquals(Action.NOTHING, flow.resumed(OLDER, downloaded = false, came = Came.GATE))
+        assertEquals(kept, flow.memory)
+        // a pack the user put back
+        val back = BundledPackFlow()
+        back.started(OLDER, downloaded = false, memory = Memory(fetched = true))
+        assertEquals(Action.NOTHING, back.resumed(OLDER, downloaded = false, came = Came.GATE))
+        assertEquals(Action.FETCH_TOLD, back.resumed(OLDER, downloaded = false, came = Came.ROW))
+    }
+
+    @Test
+    fun `a download canceled over an older pack is a no, without one a failure`() {
+        start(OLDER)
+        resume(OLDER)
+        play(Delivery.DOWNLOADING, pack = OLDER, done = 1, total = 4)
+        play(Delivery.CANCELED, pack = OLDER)
+        assertEquals(Shown.Idle, flow.shown)
+        assertEquals(true, flow.memory.declined)
+        assertEquals(Action.NOTHING, next().first.resumed(OLDER, downloaded = false, came = Came.OPENED))
+        assertEquals(Action.FETCH_TOLD, resume(OLDER, tapped = true))
+
+        val none = BundledPackFlow()
+        none.started(NONE, downloaded = false, memory = Memory())
+        none.delivery(Delivery.CANCELED, 0, 0, 0, NONE, foreground = false, answer = false)
+        assertEquals(Shown.Failed(Problem.OTHER), none.shown)
+        assertEquals(false, none.memory.declined)
+    }
+
+    @Test
+    fun `storage filled up during the import is no damaged copy`() {
+        val unread = refused(Refusal.Unreadable("No space left on device"))
+        for (pack in listOf(NONE, OLDER)) {
+            val flow = BundledPackFlow()
+            flow.started(pack, downloaded = true, memory = Memory())
+            assertEquals("$pack", Action.NOTHING, flow.imported(unread, pack, short = true))
+            assertEquals("$pack", Shown.Failed(Problem.NO_SPACE), flow.shown)
+            assertEquals("$pack", 0, flow.memory.refusals)
+        }
+        start(OLDER, downloaded = true)
+        assertEquals("with room it is", Action.REMOVE, flow.imported(unread, OLDER, short = false))
+        assertEquals(1, flow.memory.refusals)
     }
 }

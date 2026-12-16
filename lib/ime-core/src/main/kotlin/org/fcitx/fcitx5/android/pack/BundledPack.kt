@@ -17,6 +17,13 @@ object BundledPack {
     private const val BUFFER = 8192
     private const val PERCENT = 100
 
+    // the import's own (shelf.rs DEFAULT_MARGIN)
+    private const val MARGIN = 32L shl 20
+
+    // the shelf's directories; an import under way writes in ".staging-…"
+    private val GENERATION = Regex("g\\d+-\\d+")
+    private const val STAGING = ".staging-"
+
     /** Whether [bundled] goes in over what is there: nothing, one damaged or this app cannot use, or an older one; a user's newer one stays. */
     fun installs(installed: PackStatus, bundled: PackManifest): Boolean = when (installed) {
         PackStatus.Missing, is PackStatus.Damaged, is PackStatus.NeedsUpdate, is PackStatus.NeedsNewerApp -> true
@@ -38,6 +45,39 @@ object BundledPack {
         installed !is PackStatus.Ready -> Standing.NONE
         installed.manifest.version < shipped -> Standing.OLDER
         else -> Standing.CURRENT
+    }
+
+    /**
+     * Bytes to free before the [shipped] pack (its size) goes in beside the one in use, 0 with room: Play's copy, less what is
+     * downloaded ([done]) or nothing once it is there ([copied]), and the import's.
+     */
+    fun roomShort(shipped: Long, copied: Boolean, done: Long, free: Long): Long {
+        val copy = if (copied) 0 else (shipped - done).coerceIn(0, shipped)
+        return (copy + shipped + MARGIN - free).coerceAtLeast(0)
+    }
+
+    enum class Tidy {
+        WAIT,
+
+        /** No host runs: nothing reads them. */
+        DELETE,
+
+        /** The host may read them still: restarted, then deleted. */
+        RESTART,
+    }
+
+    /** The packs no longer used among [names], the shelf's directory of the kind whose pack in use is [used]. */
+    fun replaced(names: Collection<String>, used: String): Set<String> = names.filterTo(HashSet()) { it != used && GENERATION.matches(it) }
+
+    /**
+     * What to do about the replaced packs an import left because the host did not restart in time. Only about those also
+     * there at the look before ([seen]): an import just done still deletes its own. Not while another import writes (it
+     * restarts the host itself), nor over a word being typed.
+     */
+    fun tidy(seen: Set<String>, names: Collection<String>, used: String, running: Boolean, composing: Boolean): Tidy = when {
+        replaced(names, used).none { it in seen } || names.any { it.startsWith(STAGING) } || composing -> Tidy.WAIT
+        running -> Tidy.RESTART
+        else -> Tidy.DELETE
     }
 
     /** The download's percent, null while its size is not known. */

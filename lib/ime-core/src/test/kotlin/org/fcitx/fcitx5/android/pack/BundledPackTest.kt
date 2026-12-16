@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.pack
 
 import org.fcitx.fcitx5.android.pack.BundledPack.Standing
+import org.fcitx.fcitx5.android.pack.BundledPack.Tidy
 import org.fcitx.fcitx5.android.pack.TestPacks.Companion.TEXT_FILES
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -167,5 +168,43 @@ class BundledPackTest {
         assertEquals(0, BundledPack.percent(0, 330))
         assertEquals(50, BundledPack.percent(165, 330))
         assertEquals(100, BundledPack.percent(400, 330))
+    }
+
+    @Test
+    fun `the room needed is the shipped pack's twice, the older one's size nothing to it`() {
+        val v3 = 330_241_865L
+        val margin = 32L shl 20
+        val needed = 2 * v3 + margin
+        assertEquals(0, BundledPack.roomShort(v3, copied = false, done = 0, free = needed))
+        // enough for twice v1's 311 MB, not for v3: 253 MB downloaded for nothing
+        assertEquals(needed - 670_000_000, BundledPack.roomShort(v3, copied = false, done = 0, free = 670_000_000))
+        assertEquals("what is downloaded counts", 0, BundledPack.roomShort(v3, copied = false, done = needed - 670_000_000, free = 670_000_000))
+        assertEquals("the import's alone", 0, BundledPack.roomShort(v3, copied = true, done = 0, free = v3 + margin))
+        assertEquals(1, BundledPack.roomShort(v3, copied = true, done = v3, free = v3 + margin - 1))
+    }
+
+    @Test
+    fun `the shelf's replaced packs are told from the one in use and an import's staging`() {
+        shelf.import(ByteArrayInputStream(text(version = 3)))
+        val old = shelf.dir(PackKind.TEXT)!!
+        shelf.import(ByteArrayInputStream(text(version = 4)))
+        val used = shelf.dir(PackKind.TEXT)!!
+        val names = used.parentFile.list()!!.toList()
+        assertEquals(setOf(old.name), BundledPack.replaced(names, used.name))
+        assertEquals(emptySet<String>(), BundledPack.replaced(listOf("current", "current.tmp", ".staging-17", used.name), used.name))
+    }
+
+    @Test
+    fun `a replaced pack is deleted once it stayed for a look, the host restarted before if one runs`() {
+        fun tidy(seen: Set<String>, names: List<String>, running: Boolean = true, composing: Boolean = false) =
+            BundledPack.tidy(seen, names, used = "g3-0", running, composing)
+        val left = listOf("current", "g2-0", "g3-0")
+        assertEquals("its own import may still delete it", Tidy.WAIT, tidy(emptySet(), left))
+        assertEquals(Tidy.RESTART, tidy(setOf("g2-0"), left))
+        assertEquals(Tidy.DELETE, tidy(setOf("g2-0"), left, running = false))
+        assertEquals("a word being typed", Tidy.WAIT, tidy(setOf("g2-0"), left, composing = true))
+        assertEquals("another import writes", Tidy.WAIT, tidy(setOf("g2-0"), left + ".staging-17"))
+        assertEquals("gone meanwhile, another just replaced", Tidy.WAIT, tidy(setOf("g1-0"), left))
+        assertEquals("gone", Tidy.WAIT, tidy(setOf("g2-0"), listOf("current", "g3-0")))
     }
 }

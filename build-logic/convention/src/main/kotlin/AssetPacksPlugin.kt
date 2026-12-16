@@ -81,6 +81,8 @@ class AssetPacksPlugin : Plugin<Project> {
         private val FILE_NAMES = mapOf("voice" to "voice-basic", "voice-fun" to "voice-enhanced")
 
         /** `youmo-voice-basic-v`: [id]'s files start so, then the version; not a prefix of another id's. */
+        fun packFile(dir: File, id: String, version: Int) = dir.resolve("${filePrefix(id)}$version.youmopack")
+
         fun filePrefix(id: String) = "youmo-${FILE_NAMES[id] ?: id}-v"
 
         /** The prefix [id]'s files had before [FILE_NAMES] (0.7.0's build): `youmo-voice-v` is not a prefix of `youmo-voice-fun-v`. */
@@ -330,7 +332,13 @@ class AssetPacksPlugin : Plugin<Project> {
             if (textMinFormat > prop("text.format")) throw GradleException("text.minFormat $textMinFormat above text.format: the app would refuse its own pack")
             fields.put("PACK_TEXT_MIN_FORMAT", BuildConfigField("int", textMinFormat.toString(), "the oldest text pack format this build reads"))
             // Google Play's build ships the pack itself: an older one installed is replaced by it
-            if (variant.buildType == "play") fields.put("PACK_TEXT_VERSION", BuildConfigField("int", prop("text.version").toString(), "the text pack in the AAB"))
+            if (variant.buildType == "play") {
+                val textVersion = prop("text.version")
+                fields.put("PACK_TEXT_VERSION", BuildConfigField("int", textVersion.toString(), "the text pack in the AAB"))
+                // from the pack made: the room its download and import need
+                val bytes = packs.getValue("text").flatMap { it.outputDir }.map { packFile(it.asFile, "text", textVersion).length() }
+                fields.put("PACK_TEXT_BYTES", bytes.map { BuildConfigField("long", "${it}L", "its size") })
+            }
             if (variant.buildType !in TEST_KEY_BUILDS && release.isEmpty()) {
                 // a release that trusted no key would take no pack, and one that trusted the test key anyone's
                 val check = target.tasks.register("checkPackKeys${variant.name.replaceFirstChar(Char::uppercase)}") {
@@ -460,7 +468,7 @@ class AssetPacksPlugin : Plugin<Project> {
             val name = "${filePrefix(id)}${version.get()}"
             // `youmo-voice-` would take the voice-fun pack's files with it; an old-named leftover would be found beside the new
             out.listFiles()?.filter { it.name.startsWith(filePrefix(id)) || it.name.startsWith(oldFilePrefix(id)) }?.forEach { it.delete() }
-            val pack = out.resolve("$name.youmopack")
+            val pack = packFile(out, id, version.get())
             ZipOutputStream(pack.outputStream().buffered(1 shl 16)).use { zip ->
                 storedBytes(zip, "manifest.json", manifest)
                 storedBytes(zip, "manifest.sig", signature)
