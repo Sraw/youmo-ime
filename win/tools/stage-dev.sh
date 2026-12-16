@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
-# Builds the text service, the engine and the test agent for x64 into a folder of their own and prints it:
+# Builds the text service, the engine and the test programs for x64, and what a 32-bit program needs, into a folder of
+# their own and prints it:
 #   win/tools/vm.sh push "$(win/tools/stage-dev.sh)"
 set -euo pipefail
 win=$(cd "$(dirname "$0")/.." && pwd)
 dir=$win/target/dev/$(date +%Y%m%d-%H%M%S)-$(git -C "$win" rev-parse --short HEAD)
-target=x86_64-pc-windows-msvc
-(cd "$win" && CARGO_INCREMENTAL=0 PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH" \
-    cargo xwin build -q --locked --release --target $target -p youmo-tip -p youmo-engine-win -p youmo-winprobe \
-    --features youmo-engine-win/log) >&2
+build() {
+    (cd "$win" && CARGO_INCREMENTAL=0 PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH" \
+        cargo xwin build -q --locked --release "$@") >&2
+}
+build --target x86_64-pc-windows-msvc -p youmo-tip -p youmo-engine-win -p youmo-winprobe --features youmo-engine-win/log
+# cargo-xwin fetches no 32-bit libraries by itself, and would fetch the others anew with them
+XWIN_ARCH=x86 XWIN_CACHE_DIR=${XWIN_CACHE_DIR:-$HOME/Library/Caches/cargo-xwin}-x86 \
+    build --target i686-pc-windows-msvc -p youmo-tip -p youmo-winprobe --bin youmo-field --lib
 mkdir -p "$dir"
-cp "$win/target/$target/release/"{youmo_tip.dll,youmo-engine.exe,youmo-winprobe.exe,youmo-attack.exe} "$win/tools/"{install-dev,enable-dev}.ps1 "$dir/"
+x64=$win/target/x86_64-pc-windows-msvc/release x86=$win/target/i686-pc-windows-msvc/release
+cp "$x64/"{youmo_tip.dll,youmo-engine.exe,youmo-winprobe.exe,youmo-attack.exe,youmo-field.exe} "$win/tools/"{install-dev,enable-dev}.ps1 "$dir/"
+cp "$x86/youmo_tip.dll" "$dir/youmo_tip_x86.dll"
+cp "$x86/youmo-field.exe" "$dir/youmo-field-x86.exe"
 echo "$dir"

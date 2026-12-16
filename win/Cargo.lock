@@ -706,6 +706,7 @@ version = "0.1.0"
 dependencies = [
  "png",
  "windows",
+ "windows-core",
  "windows-sys",
  "youmo-win-common",
  "youmo-wire",

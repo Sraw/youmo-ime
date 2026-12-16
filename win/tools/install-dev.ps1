@@ -11,14 +11,18 @@ if (-not $vm -and $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'not the 
 $new = $PSScriptRoot
 $root = Split-Path $new
 # the stand-in DLL of the DLL swap's first tries, and the text service; a build has either
-$servers = @{
-    'youmo_devtip.dll' = '{79E73465-BBDA-4D2B-A6D1-CE7433C3FEA2}'
-    'youmo_tip.dll'    = '{DECA756F-3FFD-487C-A899-AE4C713EC80E}'
+# 32-bit first: what both write last is then the 64-bit one's
+$servers = [ordered]@{
+    'youmo_devtip.dll'  = '{79E73465-BBDA-4D2B-A6D1-CE7433C3FEA2}'
+    'youmo_tip_x86.dll' = '{DECA756F-3FFD-487C-A899-AE4C713EC80E}'
+    'youmo_tip.dll'     = '{DECA756F-3FFD-487C-A899-AE4C713EC80E}'
 }
 
-function Regsvr32([string[]] $argv) {
-    # regsvr32 is a GUI program: PowerShell would not wait for it or see its exit code.
-    (Start-Process regsvr32.exe -ArgumentList $argv -Wait -PassThru -WindowStyle Hidden).ExitCode
+function Regsvr32([string[]] $argv, [bool] $x86) {
+    # regsvr32 is a GUI program: PowerShell would not wait for it or see its exit code. It loads the DLL, so each kind of
+    # DLL has its own.
+    $exe = Join-Path $env:SystemRoot $(if ($x86) { 'SysWOW64\regsvr32.exe' } else { 'System32\regsvr32.exe' })
+    (Start-Process $exe -ArgumentList $argv -Wait -PassThru -WindowStyle Hidden).ExitCode
 }
 
 # As under Program Files: only administrators and the system write here, as elevated programs load from it too, and
@@ -34,16 +38,18 @@ foreach ($a in @(
 }
 
 foreach ($name in $servers.Keys) {
-    $clsid = "HKLM:\SOFTWARE\Classes\CLSID\$($servers[$name])\InprocServer32"
+    $x86 = $name -like '*_x86.dll'
+    $classes = if ($x86) { 'HKLM:\SOFTWARE\WOW6432Node\Classes' } else { 'HKLM:\SOFTWARE\Classes' }
+    $clsid = "$classes\CLSID\$($servers[$name])\InprocServer32"
     $old = (Get-ItemProperty $clsid -ErrorAction SilentlyContinue).'(default)'
     $dll = Join-Path $new $name
     if (Test-Path $dll) {
-        $rc = Regsvr32 @('/s', "`"$dll`"")
+        $rc = Regsvr32 @('/s', "`"$dll`"") $x86
         if ($rc -ne 0) { throw "regsvr32 $dll exited $rc" }
     }
     # The old DLL leaves the key alone now that it points at the new one, so the CLSID is never missing in between.
     if ($old -and $old -ne $dll -and (Test-Path $old)) {
-        $rc = Regsvr32 @('/u', '/s', "`"$old`"")
+        $rc = Regsvr32 @('/u', '/s', "`"$old`"") $x86
         "unregistered old: $old (rc $rc)"
     }
     "registered: $name -> $((Get-ItemProperty $clsid -ErrorAction SilentlyContinue).'(default)')"

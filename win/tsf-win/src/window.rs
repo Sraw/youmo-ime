@@ -409,7 +409,7 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
     unsafe {
         if message == WM_NCCREATE {
             let create = l.0 as *const CREATESTRUCTW;
-            SetWindowLongPtrW(hwnd, GWLP_USERDATA, (*create).lpCreateParams as isize);
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, (*create).lpCreateParams as _);
             return DefWindowProcW(hwnd, message, w, l);
         }
         let state = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const State;
