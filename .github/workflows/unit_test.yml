@@ -9,7 +9,7 @@ name: Unit Tests
 #   - single OS
 # so it gates every push.
 # Five jobs side by side, each on a runner of its own (one in a row took 30 minutes): the plain JVM
-# modules and the tools, the app's tests at SDK 35, the same at 29, the UAT cases through the Rust engine, and the Rust
+# modules and the tools, the app's tests at SDK 35, the same at 29, the UAT cases on the app's data, and the Rust
 # engine's arm64 code on an arm64 runner. The app's
 # KeyMarksEverywhereUatTest (half an app run's time) is left out of the app jobs (-PskipExhaustive)
 # and run by key_marks.yml, when the keys' code changes and weekly.
@@ -70,7 +70,7 @@ jobs:
       # provide for a JVM module) and the coverage floors (Kover). :lib:ime-dict-tool, the host tool
       # that builds the engine's data, is plain JVM too; its tests are what covers the mix and the
       # crawl, whose output builds download. Its coverage is reported, with no floor.
-      # :lib:ime-eval, the evaluation harness, is a third: its tests drive ime-core's engine API and
+      # :lib:ime-eval, the evaluation harness, is a third: its tests score the engine's answers and
       # fail while the sets made from data/pinyin.tsv have not been remade after it changed. Its uatTest
       # source set (the UAT cases replayed on the JVM) is only compiled: running it needs the app's data.
       # :build-logic:convention's tests are the build plugins' own (the data's fingerprints and
@@ -100,8 +100,7 @@ jobs:
         run: lib/funasr/host-test.sh
 
       # lib/engine-rs, the engine's port to Rust (specs/rust-engine.md), with rust-toolchain.toml's Rust: its
-      # tests, among them the Rust decoder held to the golden files that :lib:ime-eval's RustParityTest
-      # (in verifyCore above) holds the Kotlin one to; rustfmt and clippy
+      # tests, among them its answers held to the golden files of parity/; rustfmt and clippy
       - name: Run the Rust engine's tests
         if: success() || failure()
         working-directory: lib/engine-rs
@@ -226,14 +225,12 @@ jobs:
             **/build/reports/detekt/
           retention-days: 14
 
-  # The Rust engine held to the Kotlin one over the UAT cases (specs/rust-engine.md): :lib:ime-eval:uatTest replays
-  # uat/'s cases through the Kotlin Engines on the app's data, writing each case's calls as EngineDump's script;
-  # uatRust runs every script through both engines (youmo-engine built here) and fails on
-  # the first line the Rust one answers otherwise. CMake and the downloads: the app's engine data is built from them.
-  uat-rust:
-    name: UAT cases through the Rust engine
+  # uat/'s cases through the Rust engine and host on the app's data (:lib:ime-eval:uatTest). CMake and the downloads: the
+  # app's engine data is built from them.
+  uat:
+    name: UAT cases on the engine
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 40
     steps:
       - name: Fetch source code
         uses: actions/checkout@v7
@@ -248,22 +245,19 @@ jobs:
           downloads: restore
           rust: host
 
-      - name: Run the UAT cases through both engines
-        run: ./gradlew --build-cache :lib:ime-eval:uatRust
+      - name: Run the UAT cases
+        run: ./gradlew --build-cache :lib:ime-eval:uatTest
 
       - name: Annotate test failures
         if: failure()
         run: python3 .github/scripts/annotate_test_failures.py
 
-      # report.tsv: each case's script, whether it stopped short, Kotlin's replay against what the case saw and Rust's
-      # against Kotlin's; the scripts and both engines' lines to read a mismatch by
-      - name: Upload the replay's report
+      - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: uat-rust-report
+          name: unit-test-report-uat
           path: |
-            lib/ime-eval/build/uat-rust/
             lib/ime-eval/build/reports/tests/uatTest/
             lib/ime-eval/build/test-results/uatTest/
           retention-days: 14
