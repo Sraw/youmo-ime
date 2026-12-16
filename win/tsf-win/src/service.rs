@@ -404,9 +404,15 @@ impl TextService_Impl {
         if let Some(field) = &field {
             field.kind.set(scope::read(&field.text.context, self.client()).or(field.kind.get()));
         }
-        let request =
-            field.map_or(Request::Focus { context: None, field: message::Field::default() }, |field| field.told());
-        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(request) {
+        self.told_of(
+            field.map_or(Request::Focus { context: None, field: message::Field::default() }, |field| field.told()),
+        );
+    }
+
+    // `focus`: of the field typed in now
+    fn told_of(&self, focus: Request) {
+        self.note(|| format!("{} {focus:?}", program()));
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(focus) {
             self.mode(shown.chinese);
         }
     }
@@ -421,10 +427,8 @@ impl TextService_Impl {
         let field = self.field()?;
         if !up && !field.text.composing() {
             let kind = scope::read(context, self.client()).or(field.kind.get());
-            if kind != field.kind.replace(kind)
-                && let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(field.told())
-            {
-                self.mode(shown.chinese);
+            if kind != field.kind.replace(kind) {
+                self.told_of(field.told());
             }
         }
         (!field.secret()).then_some(field)
