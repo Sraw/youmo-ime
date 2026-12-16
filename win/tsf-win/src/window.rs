@@ -34,8 +34,8 @@ use windows_numerics::Vector2;
 use youmo_wire::message::Shown;
 
 const CLASS: PCWSTR = w!("YoumoCandidates");
-// held while the class is registered and a window made of it, which another thread's last window would take away
-static CLASS_IN_USE: Mutex<()> = Mutex::new(());
+// how many of them there are, on all of the program's threads
+static WINDOWS: Mutex<usize> = Mutex::new(0);
 const FONT: PCWSTR = w!("Microsoft YaHei UI");
 
 // all in pixels at 96 dpi
@@ -69,6 +69,46 @@ pub struct Window {
     hwnd: HWND,
     owner: Option<HWND>,
     state: Rc<State>,
+    _class: Class,
+}
+
+// The window class, while any window of this DLL is there or being made: its procedure would stay behind when the DLL goes.
+// The lock is let go before a window is made or ended, as either runs the program's hooks, which may come back here.
+struct Class;
+
+impl Class {
+    fn new(instance: HINSTANCE) -> Result<Class> {
+        let mut windows = WINDOWS.lock().unwrap_or_else(PoisonError::into_inner);
+        if *windows == 0 {
+            // SAFETY: the class is taken back before its procedure can go (Drop).
+            unsafe {
+                RegisterClassExW(&WNDCLASSEXW {
+                    cbSize: size_of::<WNDCLASSEXW>() as u32,
+                    style: CS_IME,
+                    lpfnWndProc: Some(procedure),
+                    hInstance: instance,
+                    hCursor: LoadCursorW(None, IDC_ARROW)?,
+                    lpszClassName: CLASS,
+                    ..Default::default()
+                });
+            }
+        }
+        *windows += 1;
+        Ok(Class)
+    }
+}
+
+impl Drop for Class {
+    fn drop(&mut self) {
+        let mut windows = WINDOWS.lock().unwrap_or_else(PoisonError::into_inner);
+        *windows = windows.saturating_sub(1);
+        if *windows == 0
+            && let Ok(module) = module::handle()
+        {
+            // SAFETY: no window of it is left.
+            let _ = unsafe { UnregisterClassW(CLASS, Some(module.into())) };
+        }
+    }
 }
 
 struct State {
@@ -129,20 +169,9 @@ impl Window {
             painted: Cell::new(false),
         });
         let instance = HINSTANCE::from(module::handle()?);
-        let _class = CLASS_IN_USE.lock().unwrap_or_else(PoisonError::into_inner);
+        let class = Class::new(instance)?;
         // SAFETY: the state outlives the window, which is destroyed first (Drop).
         let hwnd = unsafe {
-            let class = WNDCLASSEXW {
-                cbSize: size_of::<WNDCLASSEXW>() as u32,
-                style: CS_IME,
-                lpfnWndProc: Some(procedure),
-                hInstance: instance,
-                hCursor: LoadCursorW(None, IDC_ARROW)?,
-                lpszClassName: CLASS,
-                ..Default::default()
-            };
-            // another thread of the program may have it registered
-            RegisterClassExW(&class);
             CreateWindowExW(
                 WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WINDOW_EX_STYLE(0),
                 CLASS,
@@ -158,7 +187,7 @@ impl Window {
                 Some(Rc::as_ptr(&state).cast()),
             )?
         };
-        Ok(Window { hwnd, owner, state })
+        Ok(Window { hwnd, owner, state, _class: class })
     }
 
     pub fn owner(&self) -> Option<HWND> {
@@ -219,14 +248,10 @@ impl Window {
 
 impl Drop for Window {
     fn drop(&mut self) {
-        // SAFETY: our own window, on its thread. The class goes too: its procedure would stay behind when this DLL goes.
+        // SAFETY: our own window, on its thread.
         unsafe {
             SetWindowLongPtrW(self.hwnd, GWLP_USERDATA, 0);
             let _ = DestroyWindow(self.hwnd);
-            let _class = CLASS_IN_USE.lock().unwrap_or_else(PoisonError::into_inner);
-            if let Ok(module) = module::handle() {
-                let _ = UnregisterClassW(CLASS, Some(module.into()));
-            }
         }
     }
 }

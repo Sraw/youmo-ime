@@ -2,11 +2,15 @@
 //! for since, so each one puts in all that is due by then and an older one finds nothing left to do.
 
 use crate::edit::put_cursor;
+use crate::spaces::{letters, own};
 use std::cell::{Cell, RefCell};
+use std::mem::ManuallyDrop;
+use std::ops::Range;
 use windows::Win32::Foundation::E_FAIL;
 use windows::Win32::UI::TextServices::{
     INSERT_TEXT_AT_SELECTION_FLAGS, ITfComposition, ITfCompositionSink, ITfContext, ITfContextComposition,
-    ITfInsertAtSelection, ITfRange, TF_IAS_QUERYONLY, TF_TF_MOVESTART,
+    ITfInsertAtSelection, ITfRange, TF_ANCHOR_START, TF_DEFAULT_SELECTION, TF_IAS_QUERYONLY, TF_SELECTION,
+    TF_TF_MOVESTART,
 };
 use windows::core::{IUnknown, Interface, Result};
 use youmo_wire::message::Shown;
@@ -87,7 +91,7 @@ impl Text {
         if in_field {
             due.leave = !preedit.is_empty();
         } else if !preedit.is_empty() {
-            due.commit.extend(preedit.chars().filter(|c| *c != ' '));
+            due.commit.push_str(&letters(&preedit));
             due.back = 0;
         }
     }
@@ -97,19 +101,60 @@ impl Text {
         self.due.take();
     }
 
-    /// The program ended the composition `ended`; whether it was this field's. Its letters stay.
+    /// The program ended the composition `ended`; whether it was this field's. Its letters stay, or what was still to
+    /// take their place does: an edit that comes later would put that in a second time.
     pub fn ended(&self, ended: Option<&ITfComposition>, cookie: u32) -> bool {
         let same = |c: &ITfComposition| {
             let id = |c: &ITfComposition| c.cast::<IUnknown>().ok();
             ended.is_some_and(|e| id(e) == id(c))
         };
         let Some(composition) = self.composition().filter(same) else { return false };
+        let settled = self.settled();
         self.composition.take();
-        self.written.take();
-        self.due.borrow_mut().preedit = Default::default();
+        let (written, due) = (self.written.take(), self.due.take());
+        let instead = (!settled).then(|| {
+            let left = if due.leave { letters(&written.0) } else { String::new() };
+            left + &due.commit + &letters(&due.preedit.0)
+        });
         // SAFETY: TSF's cookie for this.
-        let _ = unsafe { unspace(&composition, cookie) };
+        let _ = unsafe { self.put_right(&composition, cookie, &written, instead.as_deref()) };
         true
+    }
+
+    // What was `written` in a composition that is over made what stays there: `instead`, or the same without the spaces the
+    // engine put between syllables. What the program put in among it, and the cursor wherever it is, stay.
+    //
+    // SAFETY: for the caller: in the write session `cookie` is of.
+    unsafe fn put_right(
+        &self,
+        composition: &ITfComposition,
+        cookie: u32,
+        written: &(String, u32),
+        instead: Option<&str>,
+    ) -> Result<()> {
+        // SAFETY: the caller's session; the selection's range is released here.
+        unsafe {
+            let range = composition.GetRange()?;
+            let now = read(&range, cookie)?;
+            let Some((before, after)) = own(&written.0, written.1, &now) else { return Ok(()) };
+            let unspaced =
+                |part: &[u16]| part.iter().copied().filter(|c| !matches!(c, 0x20 | 0xa0)).collect::<Vec<_>>();
+            let (first, last) = match instead {
+                Some(text) => (text.encode_utf16().collect(), Vec::new()),
+                None => (unspaced(&now[before.clone()]), unspaced(&now[after.clone()])),
+            };
+            if first == now[before.clone()] && last == now[after.clone()] {
+                return Ok(());
+            }
+            let (mut selection, mut there) = ([TF_SELECTION::default()], 0);
+            let selected = self.context.GetSelection(cookie, TF_DEFAULT_SELECTION, &mut selection, &mut there);
+            let put = set(&range, cookie, after, &last).and_then(|()| set(&range, cookie, before, &first));
+            if selected.is_ok() && there > 0 {
+                let _ = self.context.SetSelection(cookie, &selection);
+            }
+            ManuallyDrop::drop(&mut selection[0].range);
+            put
+        }
     }
 
     /// Puts in what is due.
@@ -124,8 +169,8 @@ impl Text {
         // SAFETY: the caller's session.
         unsafe {
             if leave && let Some(composition) = self.composition.take() {
-                self.written.take();
-                let _ = unspace(&composition, cookie);
+                let written = self.written.take();
+                let _ = self.put_right(&composition, cookie, &written, None);
                 composition.EndComposition(cookie)?;
             }
             if !commit.is_empty() {
@@ -141,13 +186,21 @@ impl Text {
         let text: Vec<u16> = commit.encode_utf16().collect();
         let back = commit.chars().rev().take(back as usize).map(char::len_utf16).sum::<usize>();
         let composition = self.composition.take();
-        self.written.take();
+        let (written, at) = self.written.take();
         // SAFETY: the caller's session.
         unsafe {
             let put = || -> Result<()> {
                 let range = match &composition {
                     Some(c) => {
                         let range = c.GetRange()?;
+                        let now = read(&range, cookie).unwrap_or_default();
+                        // what the program put in there stays, after it
+                        if let Some((before, after)) = own(&written, at, &now).filter(|(b, a)| b.end < a.start) {
+                            let end = text.len() + after.start - before.end;
+                            set(&range, cookie, after, &[])?;
+                            set(&range, cookie, before, &text)?;
+                            return put_cursor(&self.context, cookie, &range, end as i32);
+                        }
                         range.SetText(cookie, 0, &text)?;
                         range
                     }
@@ -215,29 +268,36 @@ impl Text {
     }
 }
 
-// What is typed, without the spaces the engine puts between syllables. Read from the field, as the program may have put
-// the key that found the engine gone in already.
-//
-// SAFETY: for the caller: in the write session `cookie` is of.
-unsafe fn unspace(composition: &ITfComposition, cookie: u32) -> Result<()> {
+unsafe fn read(range: &ITfRange, cookie: u32) -> Result<Vec<u16>> {
+    let mut text = Vec::new();
     // SAFETY: the caller's session; a buffer with its length.
     unsafe {
-        let range = composition.GetRange()?;
-        let mut text = Vec::new();
         let rest = range.Clone()?;
         loop {
             let (mut part, mut length) = ([0_u16; 256], 0);
             rest.GetText(cookie, TF_TF_MOVESTART, &mut part, &mut length)?;
             text.extend_from_slice(part.get(..length as usize).unwrap_or(&part));
             if length == 0 {
-                break;
+                return Ok(text);
             }
         }
-        let letters: Vec<u16> = text.iter().copied().filter(|c| *c != u16::from(b' ')).collect();
-        if letters.len() < text.len() {
-            range.SetText(cookie, 0, &letters)?;
-            put_cursor(&range.GetContext()?, cookie, &range, letters.len() as i32)?;
-        }
     }
-    Ok(())
+}
+
+// `text` in place of the part `at` of `range`
+//
+// SAFETY: for the caller: in the write session `cookie` is of.
+unsafe fn set(range: &ITfRange, cookie: u32, at: Range<usize>, text: &[u16]) -> Result<()> {
+    if at.is_empty() && text.is_empty() {
+        return Ok(());
+    }
+    let mut moved = 0;
+    // SAFETY: the caller's session.
+    unsafe {
+        let part = range.Clone()?;
+        part.Collapse(cookie, TF_ANCHOR_START)?;
+        part.ShiftEnd(cookie, at.end as i32, &mut moved, std::ptr::null())?;
+        part.ShiftStart(cookie, at.start as i32, &mut moved, std::ptr::null())?;
+        part.SetText(cookie, 0, text)
+    }
 }

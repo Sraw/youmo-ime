@@ -6,6 +6,7 @@
 
 mod keys;
 mod reply;
+mod spaces;
 
 #[cfg(windows)]
 mod class;

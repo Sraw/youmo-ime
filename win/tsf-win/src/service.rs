@@ -248,11 +248,22 @@ impl State {
     // Puts what is due into the field; false: it never goes in.
     fn put(&self, text: &Rc<Text>) -> bool {
         let Some(sink) = self.on.borrow().as_ref().map(|on| on.service.clone()) else { return false };
+        let late = Rc::new(Cell::new(false));
         let change = || {
-            let (sink, text) = (sink.clone(), text.clone());
+            let (sink, text, late) = (sink.clone(), text.clone(), late.clone());
             move |cookie| {
                 // SAFETY: in the edit session.
-                unsafe { text.write(cookie, &sink.to_interface())? };
+                let put = unsafe { text.write(cookie, &sink.to_interface()) };
+                if put.is_err() && late.get() && text.refuses() {
+                    // the keys were taken long since: their letters go in as they are
+                    text.leave();
+                    // SAFETY: as above.
+                    let _ = unsafe { text.write(cookie, &sink.to_interface()) };
+                    if let Some(field) = sink.field().filter(|f| Rc::ptr_eq(&f.text, &text)) {
+                        sink.abandon(&field);
+                    }
+                }
+                put?;
                 sink.show(&text, cookie);
                 Ok(())
             }
@@ -263,7 +274,11 @@ impl State {
             edited => edited,
         };
         match edited {
-            Edited::Now(Ok(())) | Edited::Later => true,
+            Edited::Now(Ok(())) => true,
+            Edited::Later => {
+                late.set(true);
+                true
+            }
             Edited::Now(Err(_)) => {
                 self.hide();
                 !text.refuses()
@@ -513,7 +528,11 @@ impl TextService_Impl {
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
                 let taken = shown.taken;
-                return Ok(self.apply(shown) && taken);
+                let taken = self.apply(shown) && taken;
+                if !taken && !up && keys::acts(key.sym) {
+                    self.give_up();
+                }
+                return Ok(taken);
             }
             // The engine went between the question, which said yes, and this. Not every program types a key it was told
             // is taken, so its character goes in here.

@@ -36,6 +36,8 @@ struct Model {
     code: String,
     cursor: usize,
     english: bool,
+    // a key it says yes to and then leaves to the program
+    leaves: Option<i32>,
     heard: Vec<Request>,
     // answers so many more requests, then is gone
     ends_after: Option<usize>,
@@ -71,10 +73,10 @@ impl Model {
                 self.clear();
                 Answer::Welcome { proto: 1, version: "t".into(), chinese: !self.english, notes: false }
             }
-            Request::WouldTake { key, .. } => Answer::Would(self.would(key)),
+            Request::WouldTake { key, .. } => Answer::Would(self.would(key) || Some(key.sym) == self.leaves),
             Request::Key { key, .. } => {
                 let mut commit = String::new();
-                let taken = self.would(key);
+                let taken = self.would(key) && Some(key.sym) != self.leaves;
                 match key.sym {
                     _ if !taken => {}
                     0x20 => {
@@ -506,6 +508,13 @@ impl Program {
         });
     }
 
+    // as the program does for a click elsewhere
+    fn ends_the_code(&self) {
+        let ends: ITfContextOwnerCompositionServices = self.context.cast().unwrap();
+        // SAFETY: all of them.
+        unsafe { ends.TerminateComposition(None).unwrap() };
+    }
+
     fn window(&self) -> Option<Rc<Window>> {
         self.service.window().filter(|w| w.visible())
     }
@@ -628,6 +637,77 @@ fn what_the_program_puts_in_itself_is_not_overwritten() {
 }
 
 #[test]
+fn a_key_left_to_the_program_after_all_ends_the_code() {
+    let p = Program::new();
+    p.engine.model().leaves = Some(b'v'.into());
+    p.types("nih");
+    assert!(!p.press(key('v')));
+    assert_eq!(p.engine.model().code, "");
+    p.types("a ");
+    assert_eq!(p.field.text(), "nihvA");
+}
+
+#[test]
+fn what_the_program_puts_in_keeps_its_own_spaces() {
+    let p = Program::new();
+    // the program puts the end of the code off, and its own text goes into it first
+    p.types("niha");
+    p.field.puts_off.set(true);
+    p.service.give_up();
+    p.field.types("a b c");
+    assert_eq!(p.field.text(), "ni haa b c");
+    p.field.lets_in();
+    assert_eq!(p.field.text(), "nihaa b c");
+    assert_eq!(p.field.selection.get(), (9, 9));
+    // what was still to come is the code's as well
+    p.types("ni");
+    p.field.puts_off.set(true);
+    p.types("h");
+    p.service.give_up();
+    p.field.types("d e");
+    p.field.lets_in();
+    assert_eq!(p.field.text(), "nihaa b cnihd e");
+    // in the middle of it
+    p.types("niha");
+    p.press(LEFT);
+    p.field.types("f g");
+    p.ends_the_code();
+    assert_eq!(p.field.text(), "nihaa b cnihd enihf ga");
+}
+
+#[test]
+fn what_is_still_to_go_in_when_the_program_ends_the_code_goes_in_once() {
+    for (due, text) in [(" ", "NI"), ("h", "nih"), (" a", "NIa"), ("\u{1b}", "")] {
+        let p = Program::new();
+        p.types("ni");
+        p.field.puts_off.set(true);
+        due.chars().for_each(|c| {
+            p.press(key(c));
+        });
+        assert_eq!(p.field.text(), "ni");
+        p.field.puts_off.set(false);
+        p.ends_the_code();
+        assert_eq!(p.field.text(), text, "{due:?}");
+        p.field.lets_in();
+        assert_eq!(p.field.text(), text, "{due:?}");
+        p.types("a ");
+        assert_eq!(p.field.text(), format!("{text}A"));
+    }
+}
+
+#[test]
+fn letters_put_off_by_a_program_that_then_allows_no_composition_are_not_lost() {
+    let p = Program::new();
+    p.field.no_composition.set(true);
+    p.field.puts_off.set(true);
+    p.types("nih");
+    assert_eq!(p.field.text(), "");
+    p.field.lets_in();
+    assert_eq!(p.field.text(), "nih");
+    assert_eq!(p.engine.model().code, "");
+}
+
+#[test]
 fn a_shift_alone_does_not_end_the_code() {
     let p = Program::new();
     p.types("ni");
@@ -701,9 +781,7 @@ fn the_program_may_end_the_code_itself() {
     p.types(&"ni".repeat(200));
     assert!(p.field.text().len() > 512);
     let resets = p.engine.resets();
-    let ends: ITfContextOwnerCompositionServices = p.context.cast().unwrap();
-    // SAFETY: all of them.
-    unsafe { ends.TerminateComposition(None).unwrap() };
+    p.ends_the_code();
     assert_eq!(p.field.text(), "ni".repeat(200));
     assert_eq!(p.engine.resets(), resets + 1);
     assert!(p.window().is_none());
