@@ -716,7 +716,8 @@ per line.
   what is shown, and then `desk` puts the key's character in itself and calls it taken, as not every program types a key it
   was told is taken. Its tests walk `parity/keys/hardware-keys-in.txt` and random typing against `hardware_key` alone, in
   every input method, with the toggles, the keypad, quick input and settings changed in the middle. A program that is not
-  in front cannot take the field from the one that is, and a code stops at 256 characters.
+  in front cannot take the field from the one that is, and a code stops at 256 characters. `Focus` tells what a field is
+  (`Field`: a password's or private), and `Mode` sets 中 or 英 from outside the keys.
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
   behind a named pipe, started by a scheduled task and never by a program it types for. The pipe's name is made up at
@@ -726,7 +727,20 @@ per line.
   its owner is the user and its label no lower than an ordinary program's, and where it may look, if that process's exe is
   the engine of a build beside its own. What goes into a field goes through one `Text` a field: an edit session puts in all
   that is due by then, as the program may put it off (`text.rs`). `win/tools/stage-dev.sh` builds both, with the engine's
-  `log` feature; `install-dev.ps1` registers them, in the test VM alone.
+  `log` feature; `install-dev.ps1` registers them, in the test VM alone, and the engine's task looks every minute whether
+  it still runs, as a sandboxed or elevated program may not start it (the task's own restart on failure does nothing for a
+  killed process).
+- What the text service asks Windows and its programs for (`win/tsf-win`): what a field is by its input scopes, read anew
+  before each key that may start a code, as a browser has one context for many fields (`scope.rs`: a password's keys never
+  leave the program; Chromium marks a private window's fields `IS_PRIVATE`). The system's open and close switch, which
+  Ctrl+Space turns, is 中 and 英, the icon by the clock the same, and each is set from the engine's answer (`open.rs`,
+  `mode.rs`). Typing keys are read by the keyboard's layout (`ToUnicodeEx`), the others by their virtual key (`keys.rs`).
+  The candidates are told to the program first, and the window is there only where it does not show them itself, as a game
+  does (`list.rs`). What a program ends stays as letters without the engine's spaces (`spaces.rs`), but not in Chromium,
+  which has put them into the page before it says so.
+- Kinds of DLL: x64, 32-bit (`i686`, with a registration of its own) and ARM64. Windows on ARM has one registration for
+  ARM64 and x64 programs, so there `win/tools/arm64x.py` makes the registered file, an ARM64X one with no code that passes
+  on to `youmo_tip_arm64.dll` or `youmo_tip_x64.dll` beside it. The icon is in each DLL, put there by its `build.rs`.
   **Not built: its 性能档位.** The
   other platforms choose 自动 by the CPU's name or facts (`settings`' `device::Profile`: MIDR, i8mm, dotprod) or fix it (iOS:
   `HIGH`); for x86-64 `Profile` knows only `MEDIUM`, unread, so Windows must not ask it. Windows is to start at `HIGH` (the
