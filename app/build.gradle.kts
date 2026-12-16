@@ -115,6 +115,8 @@ android {
         buildConfigField("String", "APPLICATION_ID_ROOT", "\"$applicationId\"")
         // where 这一版已超过半年 sends the user for a newer one: Play's build links to no download outside Play
         buildConfigField("String", "UPDATES_URL", "\"https://github.com/Sraw/youmo-ime/releases\"")
+        // Google Play's build (src/play, PlayHooks); a constant, so the other builds compile its branches away
+        buildConfigField("boolean", "PLAY", "false")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["profileableShell"] = buildProfileable.toString()
     }
@@ -148,12 +150,13 @@ android {
             resValue("string", "app_name", "@string/app_name_bench")
             proguardFile("benchmark-rules.pro")
         }
-        // Google Play's: the release with the text pack as an install-time asset pack (:textpack), an AAB of every ABI
-        // (bundlePlay -PbuildABI=...), installed on first start by src/play's BundledPackProvider
+        // Google Play's: the release with the text pack as a fast-follow asset pack (:textpack), arm64's AAB (bundlePlay),
+        // imported once Play has downloaded it by src/play's BundledPackProvider
         create("play") {
             initWith(getByName("release"))
             matchingFallbacks += listOf("release")
             buildConfigField("String", "UPDATES_URL", "\"https://play.google.com/store/apps/details?id=io.github.sraw.youmo\"")
+            buildConfigField("boolean", "PLAY", "true")
         }
     }
     assetPacks += ":textpack"
@@ -299,6 +302,7 @@ ksp {
 }
 
 dependencies {
+    "playImplementation"(libs.play.assetDelivery)
     implementation(project(":lib:ime-core"))
     implementation(project(":lib:funasr"))
     ksp(project(":codegen"))

@@ -8,18 +8,28 @@ import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipInputStream
 
-/** A pack the app was installed with (Google Play's install-time asset pack), put on the shelf by the same import as a picked file's. */
+/** A pack that comes with the app (Google Play's fast-follow asset pack), put on the shelf by the same import as a picked file's. */
 object BundledPack {
 
     // a manifest lists a few hundred files: far below this
     private const val MAX_MANIFEST = 1 shl 20
     private const val BUFFER = 8192
+    private const val PERCENT = 100
 
     /** Whether [bundled] goes in over what is there: nothing, one damaged or this app cannot use, or an older one; a user's newer one stays. */
     fun installs(installed: PackStatus, bundled: PackManifest): Boolean = when (installed) {
         PackStatus.Missing, is PackStatus.Damaged, is PackStatus.NeedsUpdate, is PackStatus.NeedsNewerApp -> true
         is PackStatus.Ready -> installed.manifest.engine != bundled.engine || installed.manifest.version < bundled.version
     }
+
+    /** Whether to ask Play for the pack: none usable is there. A usable one stays till an update of the app brings a newer pack. */
+    fun fetches(installed: PackStatus): Boolean = installed !is PackStatus.Ready
+
+    /** Whether Play's copy can go once [result] is in: imported, or not needed; one refused stays, for the next start's try without a download. */
+    fun removes(result: ImportResult?): Boolean = result !is ImportResult.Refused
+
+    /** The download's percent, null while its size is not known. */
+    fun percent(done: Long, total: Long): Int? = if (total <= 0) null else (done.coerceIn(0, total) * PERCENT / total).toInt()
 
     /** The manifest at the head of [input] (not closed), unchecked: the import checks it; null if it is no pack. */
     fun manifestOf(input: InputStream): PackManifest? = try {

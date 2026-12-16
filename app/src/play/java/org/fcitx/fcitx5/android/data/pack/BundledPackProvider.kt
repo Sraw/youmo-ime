@@ -9,42 +9,28 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
 import android.os.SystemClock
-import kotlinx.coroutines.runBlocking
+import android.os.UserManager
 import org.fcitx.fcitx5.android.FcitxApplication
-import org.fcitx.fcitx5.android.pack.BundledPack
 import timber.log.Timber
-import java.io.FileNotFoundException
 import kotlin.concurrent.thread
 
-/** The text pack of the install-time asset pack (:textpack) onto the shelf, through the import a picked file takes. */
+/** Starts [PlayTextPack] with the process: the keyboard may be the first to run after the install. */
 class BundledPackProvider : ContentProvider() {
 
     override fun onCreate(): Boolean {
-        val assets = requireNotNull(context).assets
         // a provider is made before Application.onCreate, which PackStore needs
-        thread(name = "bundled-pack", priority = Thread.MIN_PRIORITY) {
+        thread(name = "play-text-pack", priority = Thread.MIN_PRIORITY) {
             val until = SystemClock.uptimeMillis() + APP_WAIT_MS
             while (runCatching { FcitxApplication.getInstance() }.isFailure) {
-                if (SystemClock.uptimeMillis() > until) return@thread Timber.w("bundled pack: the app was not created in %d ms", APP_WAIT_MS)
+                if (SystemClock.uptimeMillis() > until) return@thread Timber.w("text pack: the app was not created in %d ms", APP_WAIT_MS)
                 Thread.sleep(POLL_MS)
             }
-            if (PackStore.unloaded) return@thread
-            val started = SystemClock.uptimeMillis()
+            // before the first unlock Play's files cannot be read: the next start after it goes on
+            if (PackStore.unloaded || context?.getSystemService(UserManager::class.java)?.isUserUnlocked != true) return@thread
             try {
-                val result = BundledPack.install(
-                    open = {
-                        try {
-                            assets.open(ASSET)
-                        } catch (_: FileNotFoundException) {
-                            null
-                        }
-                    },
-                    status = PackStore::status,
-                    import = { runBlocking { PackStore.import(it) } },
-                )
-                Timber.i("bundled pack: %s in %d ms", result ?: "nothing to do", SystemClock.uptimeMillis() - started)
+                PlayTextPack.start(FcitxApplication.getInstance())
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                Timber.e(e, "bundled pack not installed")
+                Timber.e(e, "text pack: Play's delivery not started")
             }
         }
         return true
@@ -61,7 +47,6 @@ class BundledPackProvider : ContentProvider() {
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?) = 0
 
     private companion object {
-        const val ASSET = "youmo-text.youmopack"
         const val APP_WAIT_MS = 30_000L
         const val POLL_MS = 50L
     }

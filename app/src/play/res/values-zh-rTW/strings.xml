@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Google Play's build: no pointer to downloads outside Play (the text pack comes with the install) -->
+<!-- Google Play's build: the text pack downloaded by Play; no download outside Play but the voice packs' page -->
 <resources>
     <string name="data_outdated_summary">新詞隨新版本發佈，點此去 Google Play 更新</string>
-    <string name="voice_card_missing_detail">語音包是選用的，匯入後即可語音輸入</string>
-    <string name="guide_pack_body">%1$s\n從 Google Play 安裝時已隨應用程式附帶，首次啟動自動裝好；這裡可以匯入別的版本。有語音包的話可以一起選。</string>
+    <string name="voice_card_missing_detail">語音包是選用的，資源包頁有語音包下載頁的連結</string>
+    <string name="guide_pack_body">%1$s\nGoogle Play 安裝完會接著下載文字包並自動裝好；這裡可以匯入別的版本。有語音包的話可以一起選。</string>
+    <string name="play_pack_downloading">文字包下載中…</string>
+    <string name="play_pack_downloading_percent">文字包下載中… %1$d%%</string>
+    <string name="play_pack_downloading_hint">下載完自動裝好，不用手動匯入</string>
+    <string name="play_pack_wifi">文字包在等 Wi-Fi 下載</string>
+    <string name="play_pack_wifi_hint">點此開啟應用程式，可以改用行動網路下載</string>
+    <string name="play_pack_failed">文字包沒下載下來</string>
+    <string name="play_pack_no_space">手機空間不夠，文字包沒下載下來</string>
+    <string name="play_pack_failed_hint">點此開啟應用程式重試（需要連網）</string>
+    <string name="play_pack_installing">正在裝文字包…</string>
+    <string name="play_pack_retrying">正在重新下載文字包</string>
+    <string name="play_voice_packs">下載語音包</string>
+    <string name="play_voice_packs_summary">語音包是選用的資料檔：開啟語音包下載頁，下載後在上面匯入</string>
 </resources>

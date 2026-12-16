@@ -5,8 +5,8 @@
 import java.util.Base64
 import java.util.zip.ZipFile
 
-// Google Play's text pack: the signed .youmopack as it is, an install-time asset pack of the play build's AAB only
-// (an APK takes no asset pack). The app copies it onto the shelf on first start (app/src/play, BundledPack).
+// Google Play's text pack: the signed .youmopack as it is, a fast-follow asset pack of the play build's AAB only
+// (an APK takes no asset pack). Play downloads it after the install; the app imports it, then removes it (app/src/play).
 plugins {
     id("com.android.asset-pack")
 }
@@ -14,7 +14,7 @@ plugins {
 assetPack {
     packName = "textpack"
     dynamicDelivery {
-        deliveryType = "install-time"
+        deliveryType = "fast-follow"
     }
 }
 

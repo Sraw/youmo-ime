@@ -106,4 +106,31 @@ class BundledPackTest {
         assertTrue(BundledPack.installs(ready, PackManifest.parse(voice)))
         assertTrue(BundledPack.installs(PackStatus.NeedsNewerApp(PackManifest.parse(voice), needs.getValue(PackKind.VOICE)), PackManifest.parse(voice)))
     }
+
+    @Test
+    fun `Play is asked for the pack only while none usable is there`() {
+        assertTrue(BundledPack.fetches(PackStatus.Missing))
+        install(text())
+        assertTrue(!BundledPack.fetches(shelf.status(PackKind.TEXT)))
+        val file = File(shelf.dir(PackKind.TEXT), "engine/pinyin.data")
+        file.writeBytes(file.readBytes().also { it[0] = (it[0].toInt() xor 1).toByte() })
+        shelf.verify(PackKind.TEXT)
+        assertTrue(BundledPack.fetches(shelf.status(PackKind.TEXT)))
+    }
+
+    @Test
+    fun `Play's copy goes once imported or not needed, stays after a refusal`() {
+        val imported = install(text())
+        assertTrue(BundledPack.removes(imported))
+        assertTrue(BundledPack.removes(install(text())))
+        assertTrue(!BundledPack.removes(ImportResult.Refused(Refusal.Unreadable("disk full"))))
+    }
+
+    @Test
+    fun `the percent is null till the size is known and stays within 0 to 100`() {
+        assertNull(BundledPack.percent(5, 0))
+        assertEquals(0, BundledPack.percent(0, 330))
+        assertEquals(50, BundledPack.percent(165, 330))
+        assertEquals(100, BundledPack.percent(400, 330))
+    }
 }

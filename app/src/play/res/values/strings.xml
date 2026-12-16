@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Google Play's build: no pointer to downloads outside Play (the text pack comes with the install) -->
+<!-- Google Play's build: the text pack downloaded by Play; no download outside Play but the voice packs' page -->
 <resources>
     <string name="data_outdated_summary">New words come with new versions: tap to update on Google Play</string>
-    <string name="voice_card_missing_detail">It is optional: import one to type by voice</string>
-    <string name="guide_pack_body">%1$s\nIt comes with the app from Google Play and is set up on first start; this page imports another. Pick the voice pack too if you have one.</string>
+    <string name="voice_card_missing_detail">It is optional: the Resource packs page links to the voice packs page</string>
+    <string name="guide_pack_body">%1$s\nGoogle Play downloads it right after the install and it is set up by itself; this page imports another. Pick the voice pack too if you have one.</string>
+    <string name="play_pack_downloading">Downloading the text pack…</string>
+    <string name="play_pack_downloading_percent">Downloading the text pack… %1$d%%</string>
+    <string name="play_pack_downloading_hint">It is set up by itself when done, no import needed</string>
+    <string name="play_pack_wifi">The text pack is waiting for Wi-Fi</string>
+    <string name="play_pack_wifi_hint">Tap to open the app and download over mobile data</string>
+    <string name="play_pack_failed">The text pack did not download</string>
+    <string name="play_pack_no_space">Not enough space for the text pack</string>
+    <string name="play_pack_failed_hint">Tap to open the app and try again (needs a connection)</string>
+    <string name="play_pack_installing">Setting up the text pack…</string>
+    <string name="play_pack_retrying">Downloading the text pack again</string>
+    <string name="play_voice_packs">Download a voice pack</string>
+    <string name="play_voice_packs_summary">Voice packs are optional data files: open the voice packs page, download one, then import it above</string>
 </resources>
