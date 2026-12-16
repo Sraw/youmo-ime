@@ -4,10 +4,12 @@ import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { describe, it, expect, TestType } from '@ohos/hypium';
 import { voiceLibraries } from 'libyoumo_voice.so';
 import {
-  Voice, voiceDelete, VoiceImport, voiceImport, voicePack, voicePackState, voiceReplacing, VoiceField, voiceStamp, voiceStartLine,
+  Voice, voiceCpu, voiceDelete, VoiceImport, voiceImport, voicePack, voicePackState, voiceReplacing, VoiceField, voiceStamp,
+  voiceStartLine,
   VoiceTalk, VoiceTurn, voiceWritingEdited, voiceWritingFormat, voiceWritingImported, voiceWritingRead
 } from 'libyoumo_ohos.so';
 import { need } from '../harness/Strict';
+import { HeldShown, VoiceHeld } from '../../../main/ets/common/VoiceHeld';
 
 const FIELD: VoiceField = {
   search: false, uri: false, email: false, sends: false, shortMessage: false, multiLine: true, package: ''
@@ -160,13 +162,14 @@ export default function voiceTest() {
       voiceDelete(root);
       expect(voicePackState(root).state).assertEqual('missing');
     });
-    // the space held over a recording (the enhanced pack where tools put one, fun.youmopack), read on as the microphone
-    // is till the talk stops it, then let go: 识别中… at once and the text soon after, not a wait the layer sits through
+    // the space held over a recording with the enhanced pack (fun.youmopack, as the phone that waited had), read on as
+    // the microphone is till the talk stops it, then let go: the layer says 识别中… at once though the talk is still held,
+    // and the text comes soon after, not a wait the layer sits through
     it('a_held_talk_types_soon_after_the_lift', TestType.FUNCTION, async () => {
       const files = context().getApplicationContext().filesDir + '/voice';
-      const packFile = fileIo.accessSync(`${files}/fun.youmopack`) ? `${files}/fun.youmopack` : `${files}/voice.youmopack`;
+      const packFile = `${files}/fun.youmopack`;
       if (!need(fileIo.accessSync(packFile) && fileIo.accessSync(`${files}/clip.wav`),
-        'a voice pack and clip.wav in files: the real models not run')) {
+        'fun.youmopack and clip.wav in files: the held talk on the enhanced models not run')) {
         return;
       }
       const root = emptyDir('voice-held');
@@ -174,6 +177,7 @@ export default function voiceTest() {
       try {
         const done = await new VoiceImport().run(pack.fd, 0, -1, root, 8 * 2 ** 30);
         expect(done.outcome).assertEqual('imported');
+        expect(done.engine).assertEqual('fun');
       } finally {
         fileIo.closeSync(pack);
       }
@@ -183,6 +187,10 @@ export default function voiceTest() {
       // the models' first load, then kept for the next talk
       for (let talk = 0; talk < 2; talk++) {
         const turns: VoiceTurn[] = [];
+        // the keyboard's layer as Voice.ets keeps it: what it showed just after the lift, the talk still held
+        const shown: HeldShown = { status: '', level: 0, cancelling: false };
+        const layer = new VoiceHeld();
+        let afterLift = '';
         let mic = true;
         let liftAt = 0;
         let recognizingAt = 0;
@@ -192,6 +200,11 @@ export default function voiceTest() {
           onTurns = () => {
             for (const t of v.turn(null)) {
               turns.push(t);
+              if (t.kind === 'status') {
+                layer.status(shown, t.text);
+              } else if (t.kind === 'level') {
+                layer.level(shown, t.level);
+              }
               if (t.kind === 'status' && t.text === '识别中…' && recognizingAt === 0) {
                 recognizingAt = Date.now();
               } else if (t.kind === 'stopMic') {
@@ -209,6 +222,7 @@ export default function voiceTest() {
           endMark: 'Auto', sensitivity: 'Normal', marksAsSpaces: false, unitSymbols: false, writing: '', habits: true, hold: 300
         };
         expect(v.begin(null, root, FIELD, true, held)).assertTrue();
+        layer.began(true);
         expect(v.holding()).assertTrue();
         const start = Date.now();
         const silence = new ArrayBuffer(BLOCK);
@@ -225,19 +239,29 @@ export default function voiceTest() {
           if (liftAt === 0) {
             liftAt = Date.now();
             v.press('lift');
+            layer.lift(shown);
+            // the old layer hid every line while holding(), which stays true till the talk ends
+            if (v.holding()) {
+              afterLift = shown.status;
+            }
           }
           v.pcm(silence);
         }
         await ended;
         const typed = turns.filter((t: VoiceTurn) => t.kind === 'commit').map((t: VoiceTurn) => t.text).join('');
-        hilog.info(0x5970, 'youmo', 'voice test held: the lift to 识别中… %{public}d ms, to the end %{public}d ms, %{public}d typed',
-          recognizingAt - liftAt, endAt - liftAt, typed.length);
+        hilog.info(0x5970, 'youmo',
+          'voice test held: pack %{public}s, the lift to 识别中… %{public}d ms, to the end %{public}d ms, %{public}d typed',
+          packFile, recognizingAt - liftAt, endAt - liftAt, typed.length);
         // a talk ended before its lift fails saying what ended it
         expect(`${talk} ${liftAt > 0} ${said}`).assertEqual(`${talk} true `);
         expect(typed.length > 0).assertTrue();
+        expect(afterLift).assertEqual('识别中…');
+        expect(recognizingAt > 0).assertTrue();
         expect(recognizingAt - liftAt < 200).assertTrue();
         // the capture's 0.3 s tail and the last part's recognizing: 0.3 s measured here
         expect(endAt - liftAt < 3000).assertTrue();
+        // where the models were loaded to run, for the settings page's last talk
+        expect(voiceCpu()?.threads ?? 0).assertLarger(0);
       }
       v.letGo();
       voiceDelete(root);

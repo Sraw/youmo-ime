@@ -248,7 +248,8 @@ pub enum VoiceOp {
     StopMic,
     /// The talk is over; the models are let go.
     Stop(Option<Message>),
-    /// The `voice talk:` line, numbers only.
+    /// A line of numbers alone (`voice talk:`, `voice timing:`, `voice capture:`, `voice segments:`): HarmonyOS logs it
+    /// public, as Android's `voice talk:` is in every build, so nothing said, nor any word of the user's, goes in it.
     Log(String),
 }
 

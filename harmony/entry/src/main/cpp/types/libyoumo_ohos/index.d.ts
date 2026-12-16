@@ -3100,6 +3100,18 @@ export function voicePackState(root: string): VoicePackState;
 /** Changes whenever another voice pack, or none, is put in place. */
 export function voiceStamp(root: string): string;
 
+/** Where the last talk's models were loaded to run: allowed the cores ("0-15"), mhz their top clocks fastest first
+ *  ("3100×1 2700×2", empty where unreadable), qos the voice threads' level (-1 unknown). */
+export interface VoiceCpu {
+  threads: number;
+  allowed: string;
+  mhz: string;
+  qos: number;
+}
+
+/** null before a talk loaded its models in this process. */
+export function voiceCpu(): VoiceCpu | null;
+
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
 

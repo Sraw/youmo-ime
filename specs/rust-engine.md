@@ -46,7 +46,7 @@ What stays on each platform:
   `FunHeat`); HarmonyOS uses `pick_cores` alone (ffi-ohos `voice_models`), with no hint session nor heat tier, and
   asks for QoS `USER_INITIATED` on the talk's, the load's (whose thread makes Fun-ASR's workers) and Fun's threads
   instead. Its talk's numbers (`voice talk:`, `voice timing:`, `voice capture:`, `voice load:`, `fun cpu:`,
-  `fun threads:`: the cores given and allowed, their clocks, the QoS a thread got and one it made inherited) are
+  `voice threads:`: the cores given and allowed, their clocks, the QoS a thread got and one it made inherited) are
   public in hilog, as Android's `voice talk:` is in every build; a held talk's lift to its end is ArkTS's
   `voice: the lift to the end`.
 
