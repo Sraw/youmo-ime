@@ -13,7 +13,7 @@ import {
 } from 'libyoumo_ohos.so';
 import { HOME_PAGE } from '../common/InputMethods';
 import { micGranted } from '../common/Microphone';
-import { VoiceHeld } from '../common/VoiceHeld';
+import { HeldShown, VoiceHeld } from '../common/VoiceHeld';
 import { VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
 import { Typing, VoiceHooks } from './Typing';
 
@@ -41,7 +41,7 @@ export const CANCEL_SHARE = 0.25;
 
 /** The layer over the keys while a talk is on. */
 @ObservedV2
-export class VoiceShown {
+export class VoiceShown implements HeldShown {
   @Trace on: boolean = false;
   @Trace status: string = '';
   @Trace heard: string = '';
