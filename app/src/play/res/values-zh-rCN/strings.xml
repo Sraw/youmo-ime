@@ -16,4 +16,5 @@
     <string name="play_pack_retrying">正在重新下载文字包</string>
     <string name="play_voice_packs">下载语音包</string>
     <string name="play_voice_packs_summary">语音包是可选的数据文件：打开语音包下载页，下载后在上面导入</string>
+    <string name="pack_about">文字包由 Google Play 随应用下载并自动装好，应用更新带来新文字包时也会自动更新。语音包是可选的：从下面的语音包下载页下载后导入。</string>
 </resources>

@@ -16,4 +16,5 @@
     <string name="play_pack_retrying">Downloading the text pack again</string>
     <string name="play_voice_packs">Download a voice pack</string>
     <string name="play_voice_packs_summary">Voice packs are optional data files: open the voice packs page, download one, then import it above</string>
+    <string name="pack_about">Google Play downloads the text pack with the app and sets it up by itself, and again when an update brings a new one. The voice packs are optional: download one from the voice packs page below, then import it.</string>
 </resources>
