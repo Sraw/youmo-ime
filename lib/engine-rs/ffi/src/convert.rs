@@ -1349,7 +1349,7 @@ pub struct RsVoiceWord {
 }
 
 /// `VoiceHomophones` as a value: [words] in order, the first [added] the user's added ones, [own] every word of the
-/// user's. The characters' readings cross apart, once an engine (`voice_chars`).
+/// user's. The characters' readings stay the engine's.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct RsHomophones {
     pub words: Vec<RsVoiceWord>,

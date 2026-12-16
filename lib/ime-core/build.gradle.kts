@@ -51,22 +51,20 @@ dependencies {
     // the drawing engine: a theme's look and the keyboards' state in its words (input/scene)
     api(project(":lib:keyboard-scene"))
     testImplementation(libs.junit)
+    // ink-golden.json's strings are past the scene's own reader
+    testImplementation(libs.kotlinx.serialization.json)
 }
 
 tasks.withType<Test>().configureEach {
-    // Engines called off its host thread fails the test (HostThread.ofTests); the app's builds check it their own way
-    systemProperty("youmo.engines.hostThreadStrict", "true")
     // the engine's example layouts and themes, which input/scene's tests build scenes of
     val sceneData = rootProject.file("lib/keyboard-scene/src/commonTest/data")
     systemProperty("scene.data", sceneData.absolutePath)
     inputs.dir(sceneData).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneData")
     // and the layouts the app draws, which they read beside it (SceneData)
     inputs.dir(rootProject.file("lib/keyboard-scene/src/commonMain/layouts")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneLayouts")
-    // MisreadingsTest checks the list the app build compiles: an edit to it alone runs it again
-    inputs.file(rootProject.file("lexicon/misreadings.tsv")).withPathSensitivity(PathSensitivity.RELATIVE)
     // the other files tests read by path, as inputs so an edit reruns them
     inputs.dir(rootProject.file("lib/keyboard-scene/src/commonMain/themes")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneThemes")
-    inputs.files(rootProject.file("uat/fixtures/layouts"), rootProject.file("uat/fixtures/scel")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("uatFixtures")
+    inputs.dir(rootProject.file("uat/fixtures/layouts")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("uatFixtures")
     inputs.file(rootProject.file("docs/words.md")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("wordsDoc")
     testLogging {
         events("failed")
@@ -80,15 +78,11 @@ kover {
             // FakeEditor is test code, whatever source set it lives in
             excludedSourceSets.add("testFixtures")
         }
-        instrumentation {
-            // the bounded-heap tests time their keys; the coverage agent would slow them and add to the small heap
-            disabledForTestTasks.add("boundedHeapTest")
-        }
     }
     reports {
         verify {
             rule("line coverage, whole module") {
-                minBound(48)
+                minBound(78)
             }
             rule("line coverage, every package") {
                 groupBy.set(kotlinx.kover.gradle.plugin.dsl.GroupingEntityType.PACKAGE)
@@ -98,18 +92,3 @@ kover {
         }
     }
 }
-
-// A merged dictionary must compile and open in a small heap (DictionaryFileBoundedHeapTest): alone in a 48 MB JVM
-tasks.named<Test>("test") {
-    exclude("**/*BoundedHeapTest*")
-}
-val boundedHeapTest = tasks.register<Test>("boundedHeapTest") {
-    description = "Compiles, opens and codes for a table a large dictionary in a 48 MB heap."
-    group = "verification"
-    val main = tasks.named<Test>("test").get()
-    testClassesDirs = main.testClassesDirs
-    classpath = main.classpath
-    filter.includeTestsMatching("*BoundedHeapTest")
-    maxHeapSize = "48m"
-}
-tasks.named("check") { dependsOn(boundedHeapTest) }

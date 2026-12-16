@@ -1097,12 +1097,12 @@ fn the_kernel_is_sdot_where_the_profiles_self_test_ran_it() {
 #[test]
 fn closing_lets_the_voices_characters_go() {
     let e = engine(Arc::new(Files::default()));
-    e.voice_chars().unwrap();
+    e.chars().unwrap();
     assert!(e.inner.get().unwrap().voice_chars.borrow().is_some());
     e.close_engine().unwrap();
     // a handle dropped off the engine's thread leaks what is left
     assert!(e.inner.get().unwrap().voice_chars.borrow().is_none());
-    assert_eq!(e.voice_chars(), Err(EngineError::Closed));
+    assert!(matches!(e.chars(), Err(EngineError::Closed)));
 }
 
 #[test]

@@ -5,8 +5,6 @@
 package org.fcitx.fcitx5.android.engine.pinyin
 
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.math.E
-import kotlin.math.log10
 
 /** Where a key was tapped: [dx], [dy] from its centre in key widths/heights (±0.5 its edges), its size in dp, and its neighbours [near]; each key carries its own, so any layout reads alike. */
 data class Touch(val dx: Float, val dy: Float, val widthDp: Float, val heightDp: Float, val near: List<Near> = emptyList()) {
@@ -36,41 +34,6 @@ data class Touch(val dx: Float, val dy: Float, val widthDp: Float, val heightDp:
 
 /** A neighbouring key: what it types, its centre and size in the tapped key's units. [stacked]: a layout puts its letters one over another, so places along them run down (not in [Touch.text]). */
 data class Near(val char: Char, val nx: Float, val ny: Float, val nw: Float = 1f, val nh: Float = 1f, val stacked: Boolean = false)
-
-/**
- * The log10 cost of reading a tap as a neighbour: how much likelier the tap is aimed at the neighbour than at
- * the key hit, under a round Gaussian of [sigmaDp]; never above 0, [legal] more where the keys as typed read
- * too, none below [floor]. [fixed]: for a key without a place (hardware), slips read only where keys spell nothing.
- */
-data class SlipCost(
-    val sigmaDp: Float = 10f,
-    val floor: Float = -4f,
-    val legal: Float = -2f,
-    val fixed: Float = -2f,
-) {
-    init {
-        // T9Segmenter.passing drops a neighbour that fails the floor as illegal, for the legal case too
-        require(legal <= 0f) { "a legal slip never costs less than an illegal one" }
-    }
-
-    /** NaN where below [floor]. */
-    fun of(touch: Touch, near: Near, legal: Boolean): Float {
-        val sx = sigmaDp / touch.widthDp
-        val sy = sigmaDp / touch.heightDp
-        val ex = touch.dx - near.nx
-        val ey = touch.dy - near.ny
-        val raw = -HALF_LOG10_E * ((ex * ex - touch.dx * touch.dx) / (sx * sx) + (ey * ey - touch.dy * touch.dy) / (sy * sy))
-        val cost = minOf(0f, raw) + if (legal) this.legal else 0f
-        return if (cost >= floor) cost else Float.NaN
-    }
-
-    /** A legal slip's cost from its [illegal] cost (NaN already below [floor]). */
-    fun legal(illegal: Float): Float = (illegal + legal).let { if (it >= floor) it else Float.NaN }
-
-    private companion object {
-        val HALF_LOG10_E = (0.5 * log10(E)).toFloat()
-    }
-}
 
 /** A keyboard's keys as dp boxes by what they type, giving a tap's [Touch] with neighbours by geometry (row either side, overlapping keys above and below), so any layout reads alike. */
 class KeyBoxes(private val keys: Map<Char, Box>) {

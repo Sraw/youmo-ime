@@ -55,11 +55,7 @@ object EngineEvent {
     /** A keypad character (KP_2): argument the code point; never a session key (on nine keys 2 is abc, KP_2 is 2). */
     const val KEYPAD = 16
 
-    /** A hardware non-letter sent to 双拼 alone (KeyRouter): a key the scheme may type (微软's ;), where the screen's same char marks grouped typing. Taken as [CHAR]. */
-    const val HARD_CHAR = 17
 
-    /** The bar's ×: 联想 put away ([Action.DropPredictions]), the commit still the context; Escape would reset the session. */
-    const val DROP_PREDICTIONS = 18
 
     /** Argument: index among all candidates. */
     const val DEMOTE = 19

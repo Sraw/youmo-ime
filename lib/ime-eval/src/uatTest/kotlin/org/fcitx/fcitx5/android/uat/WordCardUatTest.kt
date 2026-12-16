@@ -109,7 +109,7 @@ class WordCardUatTest {
             is CandidateCard.Word -> if (style == ReadingStyle.ZHUYIN) card.card.zhuyin else card.card.pinyin
             is CandidateCard.Char -> listOf(card.line.substringBefore(" / ").removeSuffix("…"))
             is CandidateCard.Line -> return if (card.line == WordCard.line(text, bar)) "" else "$style $keys $text: ${card.line} ≠ $bar"
-            else -> return if (WordCard.hanCount(text) > 0) "$style $keys $text: no card" else null
+            else -> return if (text.codePoints().anyMatch(Character::isIdeographic)) "$style $keys $text: no card" else null
         }
         val expected = if (bar.isEmpty()) List(shown.size) { "" } else bar
         return if (shown == expected) "" else "$style $keys $text: $shown ≠ $bar"
