@@ -7,11 +7,13 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError, channel};
 use std::time::{Duration, Instant};
 use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
+use youmo_desk::home::Home;
+use youmo_desk::pace::{Pace, Timing};
 use youmo_desk::{Desk, Shortcuts};
-use youmo_typist::typist::Typist;
+use youmo_pack::built;
 use youmo_win_common::now_ms;
 use youmo_win_common::place::Place;
 use youmo_wire::message::{Answer, Envelope, Reply, Request};
@@ -19,11 +21,17 @@ use youmo_zip::ZipStream;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-// what a page of the candidate window holds; with no word after the last one, a digit or a space typed next is itself
-const OPTIONS: [(&str, &str); 2] = [("PageSize", "5"), ("Prediction", "False")];
-
-const DICTIONARY: &str = "engine/pinyin.data";
+// the pack's files the keys need
+const READ_AHEAD: [&str; 3] =
+    ["engine/pinyin.data", "engine/sentence-model.safetensors", "engine/sentence-model-large.safetensors"];
 const WARM_MOST: Duration = Duration::from_secs(2);
+
+// for the learning, which an engine just told to end may still have
+const LEARNING_WAIT: Duration = Duration::from_secs(3);
+// between looks at the settings, and for what is waited for with no key coming
+const LOOK: Duration = Duration::from_secs(1);
+// without a key before the engine is opened anew, which takes longer than a key waits
+const QUIET: Duration = Duration::from_secs(2);
 
 const ZONE_AGAIN: Duration = Duration::from_secs(60);
 // between looks at whether this is still the engine told of
@@ -44,7 +52,7 @@ pub enum Heard {
 }
 
 /// Serves until the engine fails, the process then ending with it; returns where there is nothing to serve.
-pub fn run(pack: &Path, log: Option<PathBuf>) -> i32 {
+pub fn run(data: &Path, log: Option<PathBuf>) -> i32 {
     if Place::read().is_some_and(|p| p.lives()) {
         return 0;
     }
@@ -55,9 +63,7 @@ pub fn run(pack: &Path, log: Option<PathBuf>) -> i32 {
         return 1;
     }
     let (to_engine, heard) = channel();
-    let (pack, log) = (pack.to_owned(), log.and_then(Log::open));
-    let dictionary = pack.clone();
-    std::thread::spawn(move || fetch(&dictionary));
+    let (data, log) = (data.to_owned(), log.and_then(Log::open));
     std::thread::spawn(move || {
         loop {
             std::thread::sleep(SETTLE);
@@ -70,7 +76,7 @@ pub fn run(pack: &Path, log: Option<PathBuf>) -> i32 {
         }
     });
     std::thread::spawn(move || {
-        let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| serve(&pack, log, &heard)));
+        let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| serve(&data, log, &heard)));
         // a dead process is started again; a live one with no engine would hold the pipe for nothing
         std::process::exit(i32::from(!matches!(served, Ok(Ok(())))));
     });
@@ -101,7 +107,134 @@ impl Log {
     }
 }
 
-fn serve(pack: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(), String> {
+type Note<'a> = dyn FnMut(String) + 'a;
+
+// the engine with where it keeps things, and what is still to do for it between keys
+struct Work {
+    home: Home,
+    desk: Desk,
+    timing: Option<Timing>,
+    timed: bool,
+    // a pack being checked, or checked and waiting for a quiet moment
+    checking: Option<Receiver<Result<PathBuf, String>>>,
+    arrived: Option<PathBuf>,
+    looked: Instant,
+}
+
+impl Work {
+    fn new(data: &Path, notes: bool, note: &mut Note) -> Result<Work, String> {
+        let app = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_owned())).unwrap_or_default();
+        let mut home = Home::new(data, &app, built::checker()).map_err(|e| format!("{}: {e}", data.display()))?;
+        let pack = home.pack()?;
+        let ahead = pack.clone();
+        std::thread::spawn(move || fetch(&ahead));
+        let typist = home.open(&pack, offset_ms(), LEARNING_WAIT)?;
+        let desk = Desk::new(typist, VERSION, notes, Shortcuts::Shift)?;
+        let mut work = Work {
+            home,
+            desk,
+            timing: Some(Timing::default()),
+            timed: false,
+            checking: None,
+            arrived: None,
+            looked: Instant::now(),
+        };
+        work.settings(note);
+        work.opened(note)?;
+        Ok(work)
+    }
+
+    fn opened(&mut self, note: &mut Note) -> Result<(), String> {
+        let typist = self.desk.typist();
+        typist.take_logs().into_iter().for_each(&mut *note);
+        if !typist.keeps() {
+            note("the learning is another process's: learning in memory".into());
+        }
+        if let Err(e) = self.home.guide(&typist.methods()) {
+            note(format!("{e}"));
+        }
+        self.desk.warm(WARM_MOST)
+    }
+
+    fn settings(&mut self, note: &mut Note) {
+        match self.home.settings() {
+            Some(Ok(settings)) => {
+                settings.wrong.iter().cloned().for_each(&mut *note);
+                // once a run, and not where the user chose the level
+                self.timing = (settings.times_level() && !self.timed).then(Timing::default);
+                match self.desk.set(settings) {
+                    Ok(wrong) => wrong.into_iter().for_each(note),
+                    Err(e) => note(format!("settings: {e}")),
+                }
+            }
+            Some(Err(e)) => note(e),
+            None => {}
+        }
+    }
+
+    // one pass, the keys that came meanwhile answered before the next
+    fn time(&mut self, note: &mut Note) -> Result<(), String> {
+        let took = self.desk.typist().time_models()?;
+        let (Some(timing), Some(took)) = (&mut self.timing, took) else {
+            self.timing = None;
+            return Ok(());
+        };
+        let pace = timing.passed(took);
+        note(format!("sentence models: {} ms, {pace:?}", took.as_millis()));
+        if pace != Pace::Again {
+            (self.timing, self.timed) = (None, true);
+        }
+        if pace == Pace::Medium {
+            self.desk.set_level("MEDIUM")?;
+        }
+        Ok(())
+    }
+
+    // Whether something is waited for that comes with no key.
+    fn waits(&self) -> bool {
+        self.checking.is_some() || self.arrived.is_some() || !self.desk.typist().keeps()
+    }
+
+    // what the user put in or changed, with nothing typed; `quiet`: since the last key
+    fn look(&mut self, quiet: Duration, note: &mut Note) -> Result<(), String> {
+        if self.looked.elapsed() < LOOK || !self.desk.rests() {
+            return Ok(());
+        }
+        self.looked = Instant::now();
+        self.settings(note);
+        if self.checking.is_none()
+            && let Some(check) = self.home.dropped()
+        {
+            let (to, from) = channel();
+            std::thread::spawn(move || to.send(check()));
+            self.checking = Some(from);
+        }
+        if let Some(Ok(checked)) = self.checking.as_ref().map(Receiver::try_recv) {
+            self.checking = None;
+            match checked {
+                Ok(pack) => self.arrived = Some(pack),
+                Err(e) => note(format!("the pack put in is not taken: {e}")),
+            }
+        }
+        if quiet < QUIET {
+            return Ok(());
+        }
+        let store = !self.desk.typist().keeps() && self.home.learning_free();
+        let Some(pack) = self.arrived.take().or_else(|| store.then(|| self.home.pack().ok())?) else { return Ok(()) };
+        let start = Instant::now();
+        let Work { home, desk, .. } = self;
+        if let Err(e) = desk.reopen(|| home.open(&pack, offset_ms(), LEARNING_WAIT)) {
+            note(format!("the pack put in does not open: {e}"));
+            let before = home.pack()?;
+            desk.reopen(|| home.open(&before, offset_ms(), LEARNING_WAIT))?;
+        }
+        self.opened(note)?;
+        note(format!("opened again in {} ms", start.elapsed().as_millis()));
+        Ok(())
+    }
+}
+
+fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(), String> {
     let notes = log.is_some();
     let mut note = |line: String| {
         if let Some(log) = &mut log {
@@ -109,19 +242,33 @@ fn serve(pack: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
         }
     };
     let start = Instant::now();
-    // in memory alone, as nothing typed is learned yet
-    let opened =
-        Typist::open(pack, None, offset_ms(), Duration::ZERO).map_err(|e| format!("{e:?}")).and_then(|mut t| {
-            let options = OPTIONS.map(|(k, v)| (k.to_owned(), v.to_owned()));
-            t.set_options("LOW", &options)?;
-            warm(&mut t)?;
-            Desk::new(t, VERSION, notes, Shortcuts::Shift)
-        });
-    let mut desk = opened.inspect_err(|e| note(format!("not opened: {e}")))?;
+    let mut work = Work::new(data, notes, &mut note).inspect_err(|e| note(format!("not opened: {e}")))?;
     note(format!("opened in {} ms", start.elapsed().as_millis()));
     let mut zone = Instant::now();
+    let mut key = Instant::now();
     let mut processes = HashMap::new();
-    while let Ok(said) = heard.recv() {
+    loop {
+        let next = if work.timing.is_some() {
+            match heard.try_recv() {
+                Err(TryRecvError::Empty) => {
+                    work.time(&mut note)?;
+                    continue;
+                }
+                next => next.ok(),
+            }
+        } else if work.waits() {
+            match heard.recv_timeout(LOOK) {
+                Err(RecvTimeoutError::Timeout) => {
+                    work.look(key.elapsed(), &mut note)?;
+                    continue;
+                }
+                next => next.ok(),
+            }
+        } else {
+            heard.recv().ok()
+        };
+        let Some(said) = next else { break };
+        let desk = &mut work.desk;
         let (connection, process, envelope, reply) = match said {
             Heard::Said { connection, process, envelope, reply } => (connection, process, envelope, reply),
             Heard::Gone(connection) => {
@@ -153,32 +300,29 @@ fn serve(pack: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
                 note(format!("{connection} hello"));
             }
         }
+        if let Err(e) = work.home.keep(work.desk.typist()) {
+            note(format!("a setting was not kept: {e}"));
+        }
+        work.look(key.elapsed(), &mut note)?;
+        key = Instant::now();
     }
-    desk.close();
+    work.desk.close();
     Ok(())
 }
 
-// After the machine starts the dictionary is still on the disk, and a key would wait for each part it needs, some longer
-// than its program waits for them. Read once here, the engine's mapping finds it in memory.
+// After the machine starts the pack is still on the disk, and a key would wait for each part it needs, some longer than
+// its program waits for them. Read once here, the engine's mapping finds it in memory.
 fn fetch(pack: &Path) -> Option<()> {
     let mut zip = ZipStream::new(File::open(pack).ok()?);
-    while zip.next_entry().ok()??.name != DICTIONARY {}
     let mut buffer = vec![0; 1 << 20];
-    while zip.read(&mut buffer).ok()? > 0 {}
-    Some(())
-}
-
-// Each letter typed to nobody, for what the engine makes on first use.
-fn warm(typist: &mut Typist) -> Result<(), String> {
-    let start = Instant::now();
-    for letter in b'a'..=b'z' {
-        typist.hardware_key(letter.into(), 0, false, false)?;
-        typist.reset()?;
-        if start.elapsed() > WARM_MOST {
-            break;
+    let mut left = READ_AHEAD.len();
+    while left > 0 {
+        if READ_AHEAD.contains(&zip.next_entry().ok()??.name.as_str()) {
+            left -= 1;
+            while zip.read(&mut buffer).ok()? > 0 {}
         }
     }
-    Ok(())
+    Some(())
 }
 
 fn offset_ms() -> i32 {

@@ -12,10 +12,12 @@ path = "src/main.rs"
 [features]
 # `--log`, which also has the text services tell how long each key took
 log = []
+# takes a text pack signed with the repository's test key: never a release
+test-key = ["youmo-pack/test-key"]
 
 [dependencies]
 youmo-desk = { path = "../../lib/engine-rs/desk" }
-youmo-typist = { path = "../../lib/engine-rs/typist" }
+youmo-pack = { path = "../../lib/engine-rs/pack" }
 youmo-win-common = { path = "../common" }
 youmo-wire = { path = "../../lib/engine-rs/wire" }
 youmo-zip = { path = "../../lib/engine-rs/zip" }

@@ -3,6 +3,7 @@
 //! clean. What each request means is in [youmo_wire::message].
 
 pub mod home;
+pub mod pace;
 pub mod packs;
 pub mod settings;
 
