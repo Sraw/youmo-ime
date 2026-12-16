@@ -47,8 +47,9 @@ class StrokeWordOfferUatTest {
     fun theOfferGoesUpOverTheStrokeKeysWithoutACode() {
         h.emit(HostEvent.WordOffer(WordOffer(3, listOf(OfferedWord("日王", "ri'wang")))))
         h.advance(WordOfferGate.PAUSE_MS)
-        assertEquals(listOf(h.service.getString(R.string.word_offer), "日王"), h.noticeTexts())
-        h.tap(h.notice()!!.contentView.find("日王")!!)
+        val keep = h.service.getString(R.string.voice_ask_remember_action)
+        assertEquals(listOf(h.service.getString(R.string.word_offer_mine, "日王"), keep), h.noticeTexts())
+        h.tap(h.notice()!!.contentView.find(keep)!!)
         assertTrue(h.api.calls.toString(), "rememberWord(3, 0, 日王)" in h.api.calls)
         h.emit(HostEvent.WordRemembered(OfferedWord("日王", "ri'wang")))
         val said = h.noticeTexts()

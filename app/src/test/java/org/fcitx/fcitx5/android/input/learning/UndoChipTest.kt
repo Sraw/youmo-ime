@@ -137,32 +137,62 @@ class UndoChipTest {
         assertEquals(listOf("undo 删"), r.calls)
     }
 
-    // a table's offered words: each its own button of at least 48 dp, the one tapped picked, the notice going; no time of
+    // a table's two offered words: each its own button of at least 48 dp, the one tapped picked, the notice going; no time of
     // its own: it stays till a key or the keyboard puts it away
     @Test
-    fun anOffersWordsAreEachAButtonOfTheirOwn() {
+    fun twoOfferedWordsAreEachAButtonOfTheirOwn() {
         val chip = chip()
         val picked = mutableListOf<String>()
         val choices = listOf("汪小明 iije", "小明 ihje").map { UndoChip.Choice(it, "said $it") { picked += it } }
-        chip.show("记住：", aboveKeys = true, ms = NoticeState.STAYS, choices = choices)
+        chip.show("记住哪个？", aboveKeys = true, ms = NoticeState.STAYS, choices = choices)
         val window = windows().single()
-        assertEquals(listOf("记住：", "汪小明 iije", "小明 ihje"), window.texts())
+        assertEquals(listOf("记住哪个？", "汪小明 iije", "小明 ihje"), window.texts())
         val second = window.find("小明 ihje")!!
+        val row = second.parent as ViewGroup
+        assertEquals("a line before each, the first too", listOf(0, 2, 4), (0 until row.childCount).filter { row.getChildAt(it) is TextView })
         second.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         assertTrue(second.measuredWidth >= activity.dp(UndoChip.TOUCH_DP) && second.measuredHeight >= activity.dp(UndoChip.TOUCH_DP))
         assertEquals("said 小明 ihje", second.contentDescription)
         // no area beyond the buttons takes a word: a tap off them puts the notice away
-        assertNull((window.find("记住：")!!.parent as View).touchDelegate)
+        assertNull((window.find("记住哪个？")!!.parent as View).touchDelegate)
         second.performClick()
         assertEquals(listOf("小明 ihje"), picked)
         assertFalse(chip.showing)
         // once only
         second.performClick()
         assertEquals(listOf("小明 ihje"), picked)
-        chip.show("记住：", aboveKeys = true, ms = NoticeState.STAYS, choices = choices)
+        chip.show("记住哪个？", aboveKeys = true, ms = NoticeState.STAYS, choices = choices)
         idle(60_000)
         assertTrue(chip.showing)
         chip.typed()
+        assertFalse(chip.showing)
+    }
+
+    // the one word is asked about as 撤销 is offered: its near misses are 记住's, off them nothing is kept
+    @Test
+    fun oneOfferedWordIsAskedAboutWithOneButton() {
+        val chip = chip()
+        val picked = mutableListOf<String>()
+        fun ask() {
+            val keep = UndoChip.Undo({ picked += "昌九" }, action = R.string.voice_ask_remember_action, said = "said 昌九")
+            chip.show("要记住『昌九』吗？编码 jjvt", keep, aboveKeys = true, ms = NoticeState.STAYS)
+            idle(60_000)
+        }
+        val label = placeholder(R.string.voice_ask_remember_action)
+        ask()
+        assertTrue("no time of its own", chip.showing)
+        val window = windows().single()
+        assertEquals(listOf("要记住『昌九』吗？编码 jjvt", label), window.texts())
+        val button = window.find(label)!!
+        assertEquals("said 昌九", button.contentDescription)
+        val words = window.find("要记住『昌九』吗？编码 jjvt")!!
+        tap(words, words.width / 3f, words.height / 2f)
+        assertEquals("a tap on the words keeps nothing", emptyList<String>(), picked)
+        assertFalse(chip.showing)
+        ask()
+        val line = shownRow("要记住『昌九』吗？编码 jjvt").getChildAt(1)
+        tap(line, 0.5f, line.height / 2f)
+        assertEquals(listOf("昌九"), picked)
         assertFalse(chip.showing)
     }
 
@@ -170,7 +200,7 @@ class UndoChipTest {
     fun anOfferReplacedTakesNoTapOnItsFadingWords() {
         val chip = chip(Motion.Settings.DEFAULT)
         val picked = mutableListOf<String>()
-        chip.show("记住：", choices = listOf(UndoChip.Choice("汪小明 iije", "") { picked += "汪小明" }))
+        chip.show("记住哪个？", choices = listOf(UndoChip.Choice("汪小明 iije", "") { picked += "汪小明" }))
         idle(settled)
         val old = windows().single().find("汪小明 iije")!!
         chip.show("已复制")

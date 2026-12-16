@@ -1992,7 +1992,9 @@
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 自带的一样）</string>
     <string name="layout_finding_split_scaled">分体时这一行在「%2$s」有 %1$s 个键，不是 9 或 10 个，分不成左右两半，只能整行缩小</string>
     <string name="layout_finding_scroll_tight">滑动列太挤：一项不到 20 dp，减少 show= 或加宽</string>
-    <string name="word_offer">记住：</string>
+    <string name="word_offer">要记住『%1$s』吗？编码 %2$s</string>
+    <string name="word_offer_mine">要记住『%1$s』吗？</string>
+    <string name="word_offer_which">记住哪个？</string>
     <string name="word_offer_said">可以记住：%1$s，%2$s编码 %3$s</string>
     <string name="word_remembered">记住了『%1$s』：%2$s %3$s</string>
     <string name="word_offer_said_mine">可以记住：%1$s，记成你的词</string>

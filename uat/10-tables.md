@@ -71,8 +71,8 @@
 ### TBL-11 [P0] 逐字打出后停一下，点提示条记住
 <!-- learning: U-28 C46 -->
 - **前提**：B0-五笔。空框。
-- **操作**：点 i g 空格、i h 空格、j e 空格（汪、小、明），手离开键等 1 秒，看键盘上方（截图）；点提示条上的「汪小明 iije」，看提示条；点 `，`，再点 i i j e，看候选。
-- **预期**：等 1 秒后提示条是「记住：汪小明 iije」（「小明」句子模型看是半个词，不给），候选栏照旧是联想。点了以后框里仍是「汪小明」，提示条变成「记住了『汪小明』：五笔 iije」，带 **撤销**。提示条不按时间收起（停着不动它一直在）。iije 的候选里有「汪小明」。
+- **操作**：点 i g 空格、i h 空格、j e 空格（汪、小、明），手离开键等 1 秒，看键盘上方（截图）；点提示条上的 **记住**，看提示条；点 `，`，再点 i i j e，看候选。
+- **预期**：等 1 秒后提示条问「要记住『汪小明』吗？编码 iije」，右边隔一道竖线是按钮 **记住**，和撤销一个样子（「小明」句子模型看是半个词，不给；给两个词时是「记住哪个？」，每个词带编码各是一个按钮，前面都有竖线）；360 dp 宽的手机上四个字的词也不换行，候选栏照旧是联想。点了以后框里仍是「汪小明」，提示条变成「记住了『汪小明』：五笔 iije」，带 **撤销**。提示条不按时间收起（停着不动它一直在）。iije 的候选里有「汪小明」。
 - **JVM**：`TablesUatTest.aCharacterAtATimeIsOfferedAndKeptOnATap`（:lib:ime-eval:uatTest，真数据，整个宿主）+ `TableWordOfferUatTest.anOfferGoesUpAfterThePauseAndATapRemembersIt`（0.8 秒前不出、出来是两个按钮、出来满 1 秒才告诉引擎看到了、点了发出记住、记住了的提示条撤销）+ app `UndoChipTest`、`NoticeStateTest`（不按时间收起）+ ime-core `TableWordLearningTest`（`aLoneCodeTakesTheRememberedWordAndNothingElse`：记住的词在 iije 下排第 2）、`WordOfferGateTest`；设备上跑（看提示条和点它）。
 
 ### TBL-11a [P1] 不点就什么都不存
@@ -85,7 +85,7 @@
 ### TBL-11b [P1] 不给出的
 <!-- learning: U-28 -->
 - **前提**：B0-五笔。
-- **操作**：分别逐字打：「汪小明」打到「明」后直接打 `，`（顶字）；「我找张伟」；「吃了吗」；码表里已有的词；给出后等 2 秒再点提示条空白处收起，再逐字打一遍同样的字停一下。另一个空框里逐字打 i g 空格、i h 空格，停到提示条「记住：汪小 igih」刚出来就接着点 j e 空格，点 `，`，再逐字打 i g 空格、i h 空格停一下。
+- **操作**：分别逐字打：「汪小明」打到「明」后直接打 `，`（顶字）；「我找张伟」；「吃了吗」；码表里已有的词；给出后等 2 秒再点提示条空白处收起，再逐字打一遍同样的字停一下。另一个空框里逐字打 i g 空格、i h 空格，停到提示条「要记住『汪小』吗？编码 igih」刚出来就接着点 j e 空格，点 `，`，再逐字打 i g 空格、i h 空格停一下。
 - **预期**：都不给出（打 `，`、虚词、码表已有（包括更短编码下已有的）、更短的编码自己先上屏的、提示条上露出 1 秒以上没点的同一个输入框里不再给）。只闪了一下（露出不到 1 秒就被接着的按键、框里的字或光标变了、别的提示条、点空白处、切到符号收掉）的不算看过：最后一次停下来照样给「汪小」；还没露出来就收掉的也一样。
 - **JVM**：ime-core `TableWordLearningTest`（每种不给的一行，`anOfferNeverShownIsOfferedAgain`、`aWordTheTableHasUnderAShorterCodeIsNotOffered`、`aWordALoneShorterCodeCommitsFirstIsNotOffered`、`anOfferGoneWithinASecondIsOfferedAgainInTheField`：300 ms 被按键、光标移动、别的提示条收掉的再给，满 1 秒的不再给，换框的都再给）、`WordOfferGateTest`（`anOfferIsSeenOnlyOnceUpASecond`、`seenFromASecondUpAndToldOnce`）+ `TableWordOfferUatTest.noOfferWhileAFingerIsDownOverAnotherNoticeOrOnceWithdrawn`、`anOfferGoneWithinASecondIsNotToldSeen`（露出满 1 秒才告诉引擎看到了，300 ms 时被收掉的不告诉）；设备上不跑。
 
@@ -107,21 +107,21 @@
 <!-- learning: U-28 -->
 - **前提**：B0-五笔拼音。空框。
 - **操作**：点 q g y i 选「鲸」，点 y u a n 选「园」，手离开键等 1 秒，看提示条（截图）。
-- **预期**：提示条「记住：鲸园 qglf」。
+- **预期**：提示条「要记住『鲸园』吗？编码 qglf」和按钮 **记住**。
 - **JVM**：`TablesUatTest.wubiPinyinsPinyinCharactersCountToo`（真数据）；设备上跑。
 
 ### TBL-11f [P1] 二笔：按二笔的组词规则
 <!-- learning: U-28 -->
 - **前提**：B0-二笔。空框。
 - **操作**：点 w c h 空格、x d 空格、m s 空格（汪、小、明），手离开键等 1 秒，看提示条（截图）。
-- **预期**：提示条「记住：汪小明 wcxm」。
+- **预期**：提示条「要记住『汪小明』吗？编码 wcxm」和按钮 **记住**。
 - **JVM**：`TablesUatTest.erbiOffersByItsRules`（真数据）+ ime-core `TableWordLearningTest.erbisSemicolonInACodeEndsNoRun`（`;` 编码键不打断）、`aTableWithNoRulesOffersNone`（仓颉不给）；设备上跑。
 
 ### TBL-11g [P1] 打得长、删回去：只给知道开头的那一段
 <!-- learning: U-28 -->
 - **前提**：B0-五笔。空框。
 - **操作**：逐字连着打三遍「汪小明」（i g 空格、i h 空格、j e 空格，共九个字），不停，接着点 ⌫ 7 次，再点 j e 空格，手离开键等 2 秒，看框和键盘上方；清空框，再逐字打三遍「汪小明」，手离开键等 1 秒，看提示条（截图）。
-- **预期**：删回去以后框里是「汪小明」（不丢字、不多字，没有出错的提示），提示条不给「汪小明」：删掉的字越过了这一段记下的开头，只知道最后打的「小」「明」。打满九个字停下时提示条给「记住：汪小明 iije」，只给最后一段，不给九个字的整串，也不给四个字以上的。滑行输入开着时，从下一个字的首键滑出的一笔顶上前面点出的码，那个字照样算进这一段，⌫ 删掉滑出的那个字后接着打的仍接得上；滑出来的字结束这一段（只在 JVM 上断言）。
+- **预期**：删回去以后框里是「汪小明」（不丢字、不多字，没有出错的提示），提示条不给「汪小明」：删掉的字越过了这一段记下的开头，只知道最后打的「小」「明」。打满九个字停下时提示条问「要记住『汪小明』吗？编码 iije」，只给最后一段，不给九个字的整串，也不给四个字以上的。滑行输入开着时，从下一个字的首键滑出的一笔顶上前面点出的码，那个字照样算进这一段，⌫ 删掉滑出的那个字后接着打的仍接得上；滑出来的字结束这一段（只在 JVM 上断言）。
 - **JVM**：ime-core `TableWordLearningTest.aLongRunAndOneDeletedBackPastWhatIsKeptOfferTheirEnd`（四个字整段给、五个字超过整段上限不给、九个字给最后三个和两个、删回到两个字再打「明」只给知道的末尾两个）、`TableWordLearningTest.aGlidedCodeEndsTheRunATappedOneToppedByAGlideGoesOn`（滑行首键顶上的点按码算进这一段，滑出来的码结束这一段）、`TableWordLearningTest.aDeletedCharacterRetypedGoesOnTheRun`；设备上跑（打、删、看提示条）。
 
 ### TBL-11h [P1] 记住后切到别的输入法再点撤销
@@ -337,8 +337,8 @@
 ### TBL-59 [P1] 前缀接不下去的词也给出，记住后打满码直接上屏
 <!-- learning: U-28 -->
 - **前提**：B0-五笔。空框。
-- **操作**：逐字打「李明」（s b 空格、j e 空格），停一下；点提示条上的「李明 sbje」；接着点 `，`，再点 s b j e。
-- **预期**：停一下后提示条「记住：李明 sbje」；点了以后框里还是「李明」；s b j e 打满四码直接上屏「李明」（码表里这个码只有它），框里「李明，李明」。
+- **操作**：逐字打「李明」（s b 空格、j e 空格），停一下；点提示条上的 **记住**；接着点 `，`，再点 s b j e。
+- **预期**：停一下后提示条「要记住『李明』吗？编码 sbje」和按钮 **记住**；点了以后框里还是「李明」；s b j e 打满四码直接上屏「李明」（码表里这个码只有它），框里「李明，李明」。
 - **JVM**：`TablesUatTest.aWordWhosePrefixLeadsNowhereIsOfferedAndThenCommitsItself`（真数据）+ ime-core `TableWordLearningTest`（李明那一行）。
 
 ### TBL-60 [P2] 调频开：前几码时选过的更长编码的词一起排
@@ -378,8 +378,8 @@
 
 ### TBL-66 [P1] 逐字打出的词记成你的词，拼音里也能打
 - **前提**：B0-笔画。空框。
-- **操作**：逐字打「日」（丨 乛 一 一，点候选「日」）、「王」（一 一 丨 一，点「王」），停一下；点提示条上的「日王」；然后切到拼音打 r i w a n g。
-- **预期**：停一下后提示条「记住：日王」（不写编码）；点了以后提示「记住了『日王』，成了你的词」，带撤销；拼音里打 riwang 第一页有「日王」。
+- **操作**：逐字打「日」（丨 乛 一 一，点候选「日」）、「王」（一 一 丨 一，点「王」），停一下；点提示条上的 **记住**；然后切到拼音打 r i w a n g。
+- **预期**：停一下后提示条「要记住『日王』吗？」和按钮 **记住**（不写编码）；点了以后提示「记住了『日王』，成了你的词」，带撤销；拼音里打 riwang 第一页有「日王」。
 - **JVM**：`StrokeInputUatTest.aWordTypedACharacterAtATimeIsRememberedAndPinyinTypesIt`（:lib:ime-eval:uatTest，真数据）+ ime-core `EnginesStrokeInputTest`（存成你的词、换了输入法后撤销）；设备上照跑。
 
 ### TBL-67 [P1] 笔画调频：选一次排到没用过的前面，连选两次排第一；关掉调频回到原来的顺序
@@ -438,7 +438,7 @@
 
 ### TBL-84 [P1] 98 版里记住的词只在 98 版打得出，用户词库写「五笔98」
 - **前提**：B0-五笔，文字包 v2，**版本** 选 98 版。
-- **操作**：逐字打出「汪小明」（98 版 i g g ␣ 汪、i h ␣ 小、j e ␣ 明），停一下，点提示条的「记住：汪小明」；看提示条写的编码；打这个编码；换 86 版再打这个编码；到用户词库的「自动学到的词」看这一条。
+- **操作**：逐字打出「汪小明」（98 版 i g g ␣ 汪、i h ␣ 小、j e ␣ 明），停一下，看提示条写的编码，点 **记住**；打这个编码；换 86 版再打这个编码；到用户词库的「自动学到的词」看这一条。
 - **预期**：编码按 98 版各字的码组出；98 版打这个编码出「汪小明」，86 版打不出；词库里写「五笔98 · 编码」。长按 98 版里的「汪小明」，菜单把它当你的词（有 **删除**）。
 - **JVM**：ime-core `EnginesWubi98Test.aRememberedWordIsItsVersions`（记住的词按版本分、菜单是你的词）、`Wubi98Test.convertedThenCompiledItTypesBy98sCodesAndCodesWordsByTheRules`（98 版的组词规则）+ app `InputMethodNamesTest.everyInputMethodOfTheAppHasANameOfItsOwn`（「五笔98」有名字）。
 
