@@ -4,6 +4,9 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings
 
+import android.content.Context
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.engine.user.WordLists
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -25,6 +28,10 @@ internal fun InputStream.readAtMost(max: Int): ByteArray {
 /** Past [max] an IOException: a file picked by mistake would run the app, and the keyboard in its process, out of memory. */
 internal fun InputStream.readImported(max: Int = MAX_IMPORTED): ByteArray =
     readAtMost(max + 1).also { if (it.size > max) throw IOException("larger than ${max shr 20} MB") }
+
+/** The picker offers every file: one that is no text (a picture, a pack) an IOException saying so, which [showingFileErrors] shows. */
+internal fun importedText(ctx: Context, bytes: ByteArray): String =
+    WordLists.decodeText(bytes) ?: throw IOException(ctx.getString(R.string.import_not_text))
 
 /** Null where its first [head] bytes are not what [accepts] takes (never read further) or it is over [max]. */
 internal fun InputStream.readPicked(head: Int, max: Int, accepts: (ByteArray) -> Boolean): ByteArray? {

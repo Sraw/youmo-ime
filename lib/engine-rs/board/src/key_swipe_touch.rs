@@ -77,15 +77,13 @@ pub trait Port {
     fn popup_change_focus(&mut self, key: KeyRef, x: f32, y: f32);
     fn popup_trigger(&mut self, touch: &mut KeySwipeTouch, key: KeyRef, cancelled: bool) -> bool;
 
-    /// The key is one a stroke starts on and something is typed or just was ([crate::typing::TypingClock::guarded]),
-    /// the guard on: its swipes that edit do nothing ([key_swipe::guard]). Asked at the key's down only, and kept to
-    /// its lift: a grace that ends mid-swipe would let the lift edit after all.
+    /// The key is one a stroke starts on and something is typed ([crate::typing::TypingClock::typing]), the guard on:
+    /// its swipes that edit do nothing ([key_swipe::guard]). Asked once a touch of the key, at its down, or at its first
+    /// move where its down never came here; kept to its lift: a letter's wait that ends mid-swipe would let the lift edit
+    /// after all.
     fn guarded(&self) -> bool {
         false
     }
-
-    /// A swipe the guard took: the platform may say why.
-    fn swallowed(&mut self) {}
 }
 
 /// The key's side; `touch` as [Port]'s.
@@ -124,6 +122,37 @@ pub struct Thresholds {
     pub line: f32,
 }
 
+impl Thresholds {
+    /// Sets `settings`, a key's gesture's, up for `def`'s swipes; whether it has any to take its touch
+    /// ([KeySwipeTouch::touched]). Its [swipes_off](crate::key_gesture::Key::swipes_off) is [KeySwipeTouch::swipes_off],
+    /// with or without them. The thresholds alone: a key made while a touch is inside a platform's door (its typing
+    /// guard looks over the keys shown) is attached as any other.
+    pub fn attach(&self, settings: &mut Settings, def: &SwipeKey) -> bool {
+        // with or without its swipes: a tap rolled off toward the next key still types
+        let types = def.shortcut.as_ref().is_some_and(|name| types_a_char(KeyId::of(name).name()));
+        settings.cancel_distance_keys = if types { TAP_REACH_KEYS } else { 0.0 };
+        if !def.own_swipe && def.shortcut.is_none() {
+            return false;
+        }
+        settings.swipe = true;
+        settings.swipe_threshold_y = self.swipe;
+        if !def.both_ways {
+            settings.swipe_threshold_x = self.disabled;
+        }
+        settings.axis_lock = def.both_ways;
+        true
+    }
+
+    /// An attached key's threshold across while `ways` are on, set at each down ([crate::key_gesture::Key::swipe_across]):
+    /// a character key's swipe step where left or right is on, else none; None for a key whose own swipe goes across.
+    pub fn across(&self, def: &SwipeKey, ways: Ways) -> Option<f32> {
+        if def.both_ways || !def.own_swipe && def.shortcut.is_none() {
+            return None;
+        }
+        Some(if KeySwipeTouch::sideways(def) && ways.sideways() { self.swipe } else { self.disabled })
+    }
+}
+
 /// What a swipe holds from its first step to the lift.
 enum Held {
     Menu,
@@ -145,8 +174,8 @@ pub struct KeySwipeTouch {
     /// The keys whose bubble went with their tap ([Event::tap_gone]): a finger on each.
     bubble_gone: HashSet<KeyRef>,
     held: HashMap<HeldKey, Held>,
-    /// The keys whose touch came down guarded ([Port::guarded]).
-    guarded: HashSet<KeyRef>,
+    /// Each key's [Port::guarded] for its touch now: what its bubble shows and its lift runs both read it.
+    guarded: HashMap<KeyRef, bool>,
 }
 
 // a key away: taps rolled toward the next key were logged at 0.72 at most
@@ -160,7 +189,7 @@ impl KeySwipeTouch {
             reaches: HashMap::new(),
             bubble_gone: HashSet::new(),
             held: HashMap::new(),
-            guarded: HashSet::new(),
+            guarded: HashMap::new(),
         }
     }
 
@@ -172,6 +201,7 @@ impl KeySwipeTouch {
     pub fn began(&mut self, key: KeyRef) {
         self.reaches.remove(&key);
         self.bubble_gone.remove(&key);
+        self.guarded.remove(&key);
     }
 
     /// A move's, for the bubble over `key`: gone while its lift would type nothing, back with a swipe step reached after.
@@ -218,10 +248,15 @@ impl KeySwipeTouch {
     }
 
     fn reached(&mut self, port: &dyn Port, key: &mut dyn Target, total: (i32, i32)) -> Preview {
-        let guarded = self.guarded.contains(&key.key_ref());
+        let guarded = self.guarded(port, key.key_ref());
         let swiped = &self.reach(port, key).key;
         let preview = key_swipe::preview(swiped, port.ways(), total, port.in_password_field(), &|| port.now());
         key_swipe::guard_preview(preview, guarded)
+    }
+
+    // a move whose down this touch never saw (a key not yet attached at it) asks now: never a preview the lift would not run
+    fn guarded(&mut self, port: &dyn Port, key: KeyRef) -> bool {
+        *self.guarded.entry(key).or_insert_with(|| port.guarded())
     }
 
     fn reach(&mut self, port: &dyn Port, key: &mut dyn Target) -> &Reach {
@@ -233,32 +268,14 @@ impl KeySwipeTouch {
         &self.reaches[&key_ref]
     }
 
-    /// Sets `settings`, a key's gesture's, up for `def`'s swipes; whether it has any to take its touch
-    /// ([KeySwipeTouch::touched]). Its [swipes_off](crate::key_gesture::Key::swipes_off) is [KeySwipeTouch::swipes_off],
-    /// with or without them.
+    /// [Thresholds::attach] with this touch's.
     pub fn attach(&self, settings: &mut Settings, def: &SwipeKey) -> bool {
-        // with or without its swipes: a tap rolled off toward the next key still types
-        let types = def.shortcut.as_ref().is_some_and(|name| types_a_char(KeyId::of(name).name()));
-        settings.cancel_distance_keys = if types { TAP_REACH_KEYS } else { 0.0 };
-        if !def.own_swipe && def.shortcut.is_none() {
-            return false;
-        }
-        settings.swipe = true;
-        settings.swipe_threshold_y = self.thresholds.swipe;
-        if !def.both_ways {
-            settings.swipe_threshold_x = self.thresholds.disabled;
-        }
-        settings.axis_lock = def.both_ways;
-        true
+        self.thresholds.attach(settings, def)
     }
 
-    /// An attached key's threshold across while `ways` are on, set at each down ([crate::key_gesture::Key::swipe_across]):
-    /// a character key's swipe step where left or right is on, else none; None for a key whose own swipe goes across.
+    /// [Thresholds::across] with this touch's.
     pub fn across(&self, def: &SwipeKey, ways: Ways) -> Option<f32> {
-        if def.both_ways || !def.own_swipe && def.shortcut.is_none() {
-            return None;
-        }
-        Some(if Self::sideways(def) && ways.sideways() { self.thresholds.swipe } else { self.thresholds.disabled })
+        self.thresholds.across(def, ways)
     }
 
     /// Whether `def`'s key has a left and a right swipe ([swipe_editor::sideways]).
@@ -279,11 +296,7 @@ impl KeySwipeTouch {
         match (event.kind, self.held.get_mut(&held)) {
             (GestureType::Down, _) => {
                 self.began(key_ref);
-                if port.guarded() {
-                    self.guarded.insert(key_ref);
-                } else {
-                    self.guarded.remove(&key_ref);
-                }
+                self.guarded(port, key_ref);
                 // a touch taken without an Up (the keyboard's cancel) may have left 滑选 on
                 self.select_lifted(port, key_ref, held);
                 *long_popup = false;
@@ -400,7 +413,7 @@ impl KeySwipeTouch {
             consumed: event.consumed || long_popup,
             cancelled: event.cancelled,
         };
-        let guarded = self.guarded.contains(&key.key_ref());
+        let guarded = self.guarded(port, key.key_ref());
         let reach = self.reach(port, key);
         let ways = port.ways();
         let outcome = key_swipe::decide(&reach.key, ways, lift, port.in_password_field(), &|| port.now());
@@ -410,8 +423,8 @@ impl KeySwipeTouch {
             Outcome::Symbol => key.type_first(self),
             // one that left the key is no click to its touch; consumed, so one on it clicks once
             Outcome::Tap => key.click(self),
-            Outcome::Cancel => {}
-            Outcome::Swallowed => port.swallowed(),
+            // the guard's: nothing, said or done
+            Outcome::Cancel | Outcome::Swallowed => {}
             Outcome::Shortcut(shortcut) => port.run_shortcut(self, &shortcut, way),
             Outcome::None => return false,
         }
@@ -506,5 +519,117 @@ mod tests {
         assert_eq!(lift_way(&comma, ways, lift), Way::Up);
         let letter = SwipedKey { sideways: true, ..comma };
         assert_eq!(lift_way(&letter, ways, lift), Way::Right);
+    }
+
+    // the guard flips after its first answer: asked once a touch, the bubble and the lift both read that one
+    struct Guarding {
+        slots: Arc<SwipeSlots>,
+        asked: std::cell::Cell<u32>,
+        ran: Vec<KeyShortcut>,
+    }
+
+    impl Port for Guarding {
+        fn now(&self) -> Now {
+            Now::new(2026, 12, 15, 9, 0, 0)
+        }
+        fn in_password_field(&self) -> bool {
+            false
+        }
+        fn slots(&self) -> Arc<SwipeSlots> {
+            self.slots.clone()
+        }
+        fn ways(&self) -> Ways {
+            Ways { up: true, down: true, left: true, right: true }
+        }
+        fn lines(&self, _: i32) -> Vec<Line> {
+            Vec::new()
+        }
+        fn swipe_select(&mut self, _: &mut KeySwipeTouch, _: i32, _: &[Line]) {}
+        fn begin_swipe_select(&mut self, _: &mut KeySwipeTouch) {}
+        fn end_swipe_select(&mut self, _: &mut KeySwipeTouch) {}
+        fn run_shortcut(&mut self, _: &mut KeySwipeTouch, shortcut: &KeyShortcut, _: Way) {
+            self.ran.push(shortcut.clone());
+        }
+        fn dismiss(&mut self, _: KeyRef) {}
+        fn popup_change_focus(&mut self, _: KeyRef, _: f32, _: f32) {}
+        fn popup_trigger(&mut self, _: &mut KeySwipeTouch, _: KeyRef, _: bool) -> bool {
+            false
+        }
+        fn guarded(&self) -> bool {
+            self.asked.set(self.asked.get() + 1);
+            self.asked.get() == 1
+        }
+    }
+
+    struct V(Arc<SwipeKey>);
+
+    impl Target for V {
+        fn key_ref(&self) -> KeyRef {
+            KeyRef(1)
+        }
+        fn held(&self) -> HeldKey {
+            HeldKey(1)
+        }
+        fn key(&self) -> Arc<SwipeKey> {
+            self.0.clone()
+        }
+        fn first(&mut self) -> FirstKind {
+            FirstKind::Output
+        }
+        fn buzz(&mut self) {}
+        fn click(&mut self, _: &mut KeySwipeTouch) {}
+        fn show_bubble(&mut self) {}
+        fn show_edit_menu(&mut self, _: &mut KeySwipeTouch, _: bool, _: bool) -> bool {
+            false
+        }
+        fn show_input_method_menu(&mut self, _: &mut KeySwipeTouch, _: bool) -> bool {
+            false
+        }
+        fn placed(&self) -> bool {
+            false
+        }
+        fn type_first(&mut self, _: &mut KeySwipeTouch) {}
+    }
+
+    // a key made while the touch was in the door: its down never came, the bubbles ask first
+    #[test]
+    fn a_touch_whose_down_never_came_asks_the_guard_once_for_its_bubbles_and_lift() {
+        let mut slots = SwipeSlots::default();
+        slots.set_way("full/v", Way::Down, SwipeSlot::from(KeyShortcut::Command(KeyCommand::Paste)));
+        let mut port = Guarding { slots: Arc::new(slots), asked: Default::default(), ran: Vec::new() };
+        let mut v = V(Arc::new(SwipeKey { shortcut: Some("full/v".into()), own_swipe: false, both_ways: false }));
+        let mut touch = KeySwipeTouch::new(Thresholds { swipe: 24.0, disabled: 800.0, select: 10.0, line: 28.0 });
+        touch.began(KeyRef(1));
+        for _ in 0..2 {
+            assert_eq!(
+                touch.bubble(&port, &mut v, (0, 1), false, false),
+                Bubble::Shows(Preview::Own),
+                "guarded: v, no 粘贴"
+            );
+        }
+        let up = Event {
+            kind: GestureType::Up,
+            consumed: false,
+            x: 0.0,
+            y: 60.0,
+            count_x: 0,
+            count_y: 1,
+            total_x: 0,
+            total_y: 1,
+            cancelled: false,
+            swiped_y: true,
+            swiped_x: false,
+            count_cross_y: 0,
+            tap_gone: false,
+            last_finger: true,
+        };
+        assert!(touch.touched(&mut port, &mut v, &up, &mut false));
+        assert_eq!(port.asked.get(), 1, "the guard asked once");
+        assert!(port.ran.is_empty(), "no paste: {:?}", port.ran);
+        // the next touch asks anew, unguarded now: the same move shows the paste, so the one above was the guard's
+        touch.began(KeyRef(1));
+        let paste = Preview::Shortcut(KeyShortcut::Command(KeyCommand::Paste));
+        assert_eq!(touch.bubble(&port, &mut v, (0, 1), false, false), Bubble::Shows(paste));
+        assert_eq!(port.asked.get(), 2);
     }
 }

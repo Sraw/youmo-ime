@@ -4,7 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.phrase
 
-/** What pinyin lists beside the input's readings: the first reading's emoji, and after [PartsLookup.key] the characters spelled by their parts. */
+/** What pinyin lists beside the input's readings: the first readings' emoji, and after [PartsLookup.key] the characters spelled by their parts. */
 object AsideCandidates {
 
     private const val VOWELS = "aeiou"
@@ -12,7 +12,7 @@ object AsideCandidates {
     /** [aside]: the set-aside candidates by text, each with its hint (a character's reading). */
     class Placed<T>(val candidates: List<T>, val aside: Map<String, String>)
 
-    /** [read] with emoji (of [first], after a word [lifted]) and part-spelled characters placed among them; [chaizi] null where none is looked up. With nothing placed the result is [read] itself, which PinyinSession.place relies on. */
+    /** [read] with emoji (of the first [shown], after a word [lifted]) and part-spelled characters placed among them; [chaizi] null where none is looked up. With nothing placed the result is [read] itself, which PinyinSession.place relies on. */
     fun <T> place(
         read: List<T>,
         key: String,
@@ -22,13 +22,13 @@ object AsideCandidates {
         whole: (T) -> Boolean,
         make: (String) -> T,
         phrases: (String) -> List<String> = { emptyList() },
-        first: () -> T? = { read.firstOrNull() },
+        shown: () -> List<T> = { read },
         lifted: (T) -> Boolean = { false },
     ): Placed<T> {
         // ; is 微软双拼's ing
         val parts = if (chaizi == null || key.firstOrNull() != chaizi.key) emptyList() else chaizi.of(chaizi.read(key.substring(1)))
         if (parts.isEmpty()) {
-            val (withEmoji, added) = EmojiCandidates.placed(read, first(), emoji, text, whole, phrases, lifted, make)
+            val (withEmoji, added) = EmojiCandidates.placed(read, shown(), emoji, text, whole, phrases, lifted, make)
             return Placed(withEmoji, added.associateWith { "" })
         }
         // no emoji for u… readings (slips); but u before a vowel may be a slip for y (uao): reading first, then characters

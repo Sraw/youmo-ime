@@ -66,13 +66,14 @@ def t960b(d):
     return f"{face}: {row}"
 
 
-@case("T9-60", base="B0-注音九键", mutates="learn")
+@case("T9-60", base="B0-注音九键", mutates="learn", visual=True)
 def t960(d):
     k = d.keys(refresh=True)
     s = d.screen()
     kb = d.need_keyboard()
     tones = sorted((n for n in kb.walk() if n.clickable and n.texts() and n.texts()[0] in "ˉˊˇˋ"), key=lambda n: n.c[1])
     check([n.texts()[0] for n in tones] == list("ˉˊˇˋ"), f"左列 {[n.texts() for n in tones]}")
+    d.shot("kb", "注音九键：左列 ˉ ˊ ˇ ˋ 在键的上下正中")
     slot = k.get("，")
     # the right column found by its scene ids
     if not any(n.key for n in kb.walk()):

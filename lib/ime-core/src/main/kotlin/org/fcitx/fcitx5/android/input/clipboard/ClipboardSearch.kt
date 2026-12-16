@@ -104,7 +104,9 @@ class ClipboardSearch(private val readingsOf: (codePoint: Int) -> Array<String>)
         fun of(charSyllables: Map<Int, IntArray>): ClipboardSearch {
             val chars = charSyllables.keys.toIntArray().apply { sort() }
             val spelled = Array(chars.size) { k ->
-                val readings = charSyllables.getValue(chars[k]).map(Syllables::spelling).filter { it.first().isLowerCase() }
+                // an id off the table (data built for another one) is one reading lost, not every character's
+                val readings = charSyllables.getValue(chars[k]).filter { it in 0 until Syllables.count }.map(Syllables::spelling)
+                    .filter { it.first().isLowerCase() }
                 (readings + readings.mapNotNull(U_AS_TYPED::get)).distinct().toTypedArray()
             }
             // a binary search, not a map: no boxed key per character looked at

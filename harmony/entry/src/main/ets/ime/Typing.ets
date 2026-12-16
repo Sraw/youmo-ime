@@ -39,7 +39,6 @@ import { keypadKey, oneCharacter } from './KeyRules';
 import { InkSwitch, WrittenFor } from './InkRules';
 import { noEngineSaid, PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolStore } from './Symbols';
-import { swipeGuardHintDue } from './SwipeGuardHint';
 import { Clock } from './Touches';
 import { TouchGuide } from './Speech';
 import { Offered, WordOffers } from './WordOffers';
@@ -2095,13 +2094,6 @@ export class Typing {
       { before: Typing.sides(client, units, 1).before, cursor: Typing.cursor(client) };
   }
 
-  /** A swipe the typing guard took: said the first few times only, after that it is known. */
-  static swipeGuarded(): void {
-    if (Typing.context !== undefined && swipeGuardHintDue(Typing.context)) {
-      Typing.say('打字时这个滑动不触发；先上屏或停一下再划（可在 设置 → 外观 里关掉）', 0);
-    }
-  }
-
   private static sayRefused(): void {
     if (Typing.editing.refused()) {
       Typing.say('这个页面不能滑动选字', 0);
@@ -2211,7 +2203,7 @@ export class Typing {
    */
   static strokeLift(): string | undefined {
     const s = Typing.settings;
-    const on = s.drawing === DRAWS_STROKES && !Typing.plainField && !Typing.passwordField &&
+    const on = s.drawing === DRAWS_STROKES && !Typing.passwordField &&
       (Typing.engine?.filtersByStrokes() ?? false);
     return on ? s.strokeLift : undefined;
   }

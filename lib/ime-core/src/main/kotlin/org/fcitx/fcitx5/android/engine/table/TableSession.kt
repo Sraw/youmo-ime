@@ -146,7 +146,7 @@ class TableSession(
     private var selfCommitted = ""
 
     private fun offerEmojiOf(word: String) {
-        selfEmoji = EmojiCandidates.pick(word, emojiOf, phrasesOf) { false }
+        selfEmoji = EmojiCandidates.pick(listOf(word), emojiOf, phrasesOf) { false }
         selfCommitted = word
     }
 
@@ -977,7 +977,7 @@ class TableSession(
 
     /**
      * Ranked candidates made lazily, each text once at its shortest code (unsorted, the first stays; no preset is
-     * unsorted), [blocked] ones out, [emoji] after the first [EmojiCandidates.AFTER], custom phrases at their order
+     * unsorted), [blocked] ones out, [emoji] of the first [EmojiCandidates.NAMES] after the first [EmojiCandidates.AFTER], custom phrases at their order
      * but never first (CustomPhrases.place), [demoted] ones read before the first [page] is full put after it.
      */
     private class Ranking(
@@ -1002,6 +1002,8 @@ class TableSession(
         private var lastCustom = -1
         // demoted ones held till the first page is full: placed as read, so nothing handed out moves
         private val later = ArrayDeque<Item>()
+        // read from the source for the emoji of entries not listed yet, listed from here first
+        private val ahead = ArrayDeque<Item>()
 
         operator fun get(i: Int): Item? {
             while (items.size <= i && !done) step()
@@ -1018,7 +1020,7 @@ class TableSession(
                 add(later.removeFirst())
                 return
             }
-            val item = source(next++)
+            val item = ahead.removeFirstOrNull() ?: source(next++)
             if (item == null) {
                 done = true
                 while (later.isNotEmpty()) add(later.removeFirst())
@@ -1053,12 +1055,25 @@ class TableSession(
 
         private fun placeEmoji() {
             emojiPlaced = true
-            val first = items.firstOrNull { it.phrase == null } ?: return
-            EmojiCandidates.pick(first.text, emoji, phrases) { it in seen }
+            // the table's own entries alone: custom phrases name none and go in at their own order
+            val names = items.filter { it.phrase == null }.mapTo(ArrayList()) { it.text }
+            var i = 0
+            while (!done && names.size < EmojiCandidates.NAMES) {
+                val item = ahead.getOrNull(i++) ?: source(next++)?.also { ahead += it } ?: break
+                if (listedAhead(item, names)) names += item.text
+            }
+            if (names.isEmpty()) return
+            EmojiCandidates.pick(names, emoji, phrases) { it in seen }
                 .forEach {
                     seen += it
                     aside += Item("", it, emoji = true)
                 }
+        }
+
+        private fun listedAhead(item: Item, names: List<String>): Boolean {
+            if (blocked(item) || item.text in seen || item.text in names) return false
+            // as step lists it: a demoted one goes past the first page
+            return !(items.size < page && demoted(item))
         }
 
         fun only(): Item? {

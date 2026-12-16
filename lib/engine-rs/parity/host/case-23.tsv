@@ -84,9 +84,10 @@ c		主
 c		為		
 c		丹		
 e	panel	wo:512@2	@-1	@-1	0	1
-e	candidates	15	0	0	0
+e	candidates	16	0	0	0
 c		亭		
 c		京		
+c		🔥		
 c		七		
 c		丼乵		
 c		主乵		
@@ -1010,9 +1011,10 @@ c		乿
 = 1
 > type ws
 e	panel	w:0@1	@-1	@-1	0	1
-e	candidates	7	0	0	0
+e	candidates	8	0	0	0
 c		亭		
 c		京		
+c		🔥		
 c		七		
 c		享		
 c		亪		

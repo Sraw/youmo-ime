@@ -177,9 +177,11 @@ e	candidates	0	0	0	0
 = 0
 > type a
 e	panel	a:0@1	@-1	@-1	0	1
-e	candidates	18	0	0	0
+e	candidates	20	0	0	0
 c		醜		
 c		一		
+c		😀		
+c		😁		
 c		丅		
 c		下		
 c		丏		
@@ -192,14 +194,13 @@ c		三
 c		丆		
 c		與		
 c		上		
-c		不		
-c		丂		
 = 1
 > act 1 13
 e	panel	a:0@1	@-1	@-1	0	1
-e	candidates	17	0	0	0
+e	candidates	18	0	0	0
 c		醜		
 c		丅		
+c		🔥		
 c		下		
 c		丏		
 c		七		
@@ -213,7 +214,6 @@ c		與
 c		上		
 c		不		
 c		丂		
-c		丄		
 = 1
 > type awz
 e	panel	a a:0@3	@-1	@-1	0	1
@@ -378,9 +378,10 @@ e	candidates	0	0	0	0
 = 1
 > type wu
 e	panel	w:0@1	@-1	@-1	0	1
-e	candidates	7	0	0	0
+e	candidates	8	0	0	0
 c		亭		
 c		京		
+c		🔥		
 c		七		
 c		享		
 c		亪		

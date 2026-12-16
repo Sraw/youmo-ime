@@ -9,6 +9,9 @@ import { Shown, Typing } from './Typing';
 // 候选字号's default, in vp: the bar does not grow with the system's font
 export const CANDIDATE_TEXT = 20;
 export const ICON = 20;
+// 形's block, vp: width, height, corners; its glyph a little under the icons
+const AUX_CHIP: number[] = [30, 28, 6];
+const AUX_GLYPH = 15;
 export const DIVIDER_INSET = 8;
 // px either side of a candidate's text: a Text a fraction short of room drops its last character
 const SLACK = 8;
@@ -120,14 +123,15 @@ export class CandidateState {
       if (r.px !== px || r.style !== this.text.reading || r.barPx !== PANEL_ROOM.bar || r.density !== PANEL_ROOM.density) {
         this.readings = new ReadingRoom(px, this.text.reading, PANEL_ROOM.bar, PANEL_ROOM.density);
       }
-      const pieces: ReadPiece[][] = words.map((w: string, i: number): ReadPiece[] => {
+      const lay = (i: number, w: string): ReadPiece[] => {
         const own = i === shown.lead ? look.first : look.plain;
         return (readings[i] ?? []).every((r: string) => r.length === 0) ? [] :
           this.readings.pieces(w, readings[i], (t: string, at: number) => measure(t, at, own.weight, own.font));
-      });
-      // the word up to end, read or not
-      const start = (i: number, end: number): number =>
-        pieces[i].length > 0 ? piecesWidth(pieces[i], end) : width(i, words[i].substring(0, end));
+      };
+      const pieces: ReadPiece[][] = words.map((w: string, i: number): ReadPiece[] => lay(i, w));
+      // the word up to end, read or not; a start as it is drawn cut, laid out alone with its pinyin's line over it
+      const start = (i: number, end: number): number => pieces[i].length === 0 ? width(i, words[i].substring(0, end)) :
+        end >= words[i].length ? piecesWidth(pieces[i], end) : piecesWidth(lay(i, words[i].substring(0, end)), end);
       const hint = (i: number): string => shown.hints[i] ?? '';
       const aside = (i: number): number => width(i, look.labels[i]) + (hint(i).length === 0 ? 0 : width(i, ` ${hint(i)}`));
       // 形 stands where × does: 联想 has nothing typed to give a code to
@@ -153,7 +157,8 @@ export class CandidateState {
         this.slots[i].word = {
           index: i, text: words[i], drawn: cell.cut < 0 ? words[i] : `${words[i].substring(0, cell.cut)}…`,
           hint: hint(i), label: look.labels[i], cell: cell,
-          pieces: cell.cut < 0 ? pieces[i] : pieces[i].filter((p: ReadPiece) => p.end <= cell.cut)
+          // a cut word's characters laid out again: its line over what is left of it
+          pieces: cell.cut < 0 || pieces[i].length === 0 ? pieces[i] : lay(i, words[i].substring(0, cell.cut))
         };
       });
       this.slots.slice(row.cells.length).forEach((s: Slot) => s.word = undefined);
@@ -288,6 +293,9 @@ export struct CandidateCell {
 @ComponentV2
 export struct CandidateBar {
   @Param accent: string = '';
+  @Param accentText: string = '';
+  // the function keys' fill and text
+  @Param alt: string[] = ['', ''];
   @Param icons: Map<string, IconData> = new Map();
   @Param family: (font?: string) => string = () => '';
   @Param toggle: () => void = () => {};
@@ -333,10 +341,16 @@ export struct CandidateBar {
           .id('drop-predictions')
         }
         if (this.shown.auxCodeOffered) {
+          // a function key's block, as 分词 and ⌫ (Android's ToolButton chip): a bare 形 at the words' end read as a word
           Stack() {
             Text('形')
-              .fontSize(ICON)
-              .fontColor(this.shown.auxCodeOn ? this.accent : css(this.s.look?.icon ?? 0))
+              .fontSize(AUX_GLYPH)
+              .fontColor(this.shown.auxCodeOn ? this.accentText : this.alt[1])
+              .textAlign(TextAlign.Center)
+              .width(AUX_CHIP[0])
+              .height(AUX_CHIP[1])
+              .borderRadius(AUX_CHIP[2])
+              .backgroundColor(this.shown.auxCodeOn ? this.accent : this.alt[0])
           }
           .width(`${this.s.row.button}px`)
           .height('100%')

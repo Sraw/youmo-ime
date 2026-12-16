@@ -1,5 +1,5 @@
 //! Kotlin `SceneBuilder`: a layout, a theme and an environment made one `Scene` (the board's; popups are Popups').
-use super::content::{CORNER_SIDES, Content, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
+use super::content::{Content, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
 use super::drawn::{Drawn, Part, PlacedIcon, to_box};
 use super::env::{Env, Shift};
 use super::expand::{self, ExpandedKey, ExpandedRow, Item};
@@ -262,16 +262,6 @@ impl<'a> SceneBuilder<'a> {
         };
         let mut loose: Vec<KeyContent> = (0..keyed.len()).map(|i| loose_of(&keys, i, &Vec::new())).collect();
         let mut short: OMap<usize, OMap<i32, i32>> = Vec::new();
-        // a side's mark with no room at the middle of it even at its least tries a free corner of that side before it goes
-        for i in 0..keyed.len() {
-            let sides = self.sides_dropped(i, &loose[i]);
-            if sides != 0 {
-                let s = vec![(CORNER_SIDES, sides)];
-                keys[i] = self.prepare(keyed[i].0, keyed[i].1, &styled[i], &shaped[i], None, &s);
-                loose[i] = loose_of(&keys, i, &s);
-                crate::kt::oput(&mut short, i, s);
-            }
-        }
         for _ in 1..=LADDER_STEPS {
             let empty = Vec::new();
             let more: Vec<(usize, Vec<i32>)> = (0..keyed.len())
@@ -297,7 +287,7 @@ impl<'a> SceneBuilder<'a> {
                 loose[*i] = loose_of(&keys, *i, oget(&short, i).expect("just put"));
             }
         }
-        let shortened: Vec<usize> = short.iter().filter(|(_, s)| shortened_by(s)).map(|(i, _)| *i).collect();
+        let shortened: Vec<usize> = short.iter().filter(|(_, s)| !s.is_empty()).map(|(i, _)| *i).collect();
         let settled = self.settle(&keys, &loose, &shortened);
         let nodes: Vec<KeyNode> =
             keys.iter().enumerate().map(|(i, k)| self.node(keyed[i].1, k, &styled[i], &settled[i])).collect();
@@ -744,7 +734,7 @@ impl<'a> SceneBuilder<'a> {
             return Vec::new();
         }
         let gap = GAP_DP * self.env.density;
-        let m = self.member(c, i, shortened_by(at));
+        let m = self.member(c, i, !at.is_empty());
         if yield_::fits_whole(&m, gap) {
             return Vec::new();
         }
@@ -755,23 +745,6 @@ impl<'a> SceneBuilder<'a> {
         }
         let crowded = yield_::crowded(&m, gap);
         texts.iter().filter(|&&j| crowded.contains(&j) && b.mark_scale(&m.marks[j]) < 1.0).map(|&j| j as i32).collect()
-    }
-
-    /// [CORNER_SIDES] of the left and right marks at the middle of their side that key [i] alone drops.
-    fn sides_dropped(&self, i: usize, c: &KeyContent) -> i32 {
-        let sides: Vec<usize> = (0..c.marks.len())
-            .filter(|&j| c.marks[j].slot.side() && [yield_::DROP_LEFT, yield_::DROP_RIGHT].contains(&c.marks[j].drop))
-            .collect();
-        let gap = GAP_DP * self.env.density;
-        let m = self.member(c, i, false);
-        if sides.is_empty() || yield_::fits_whole(&m, gap) {
-            return 0;
-        }
-        let b = yield_::board(vec![m], gap, yield_::MIN_MARK_SCALE);
-        sides
-            .iter()
-            .filter(|&&j| b.keys[0].marks[j].is_none())
-            .fold(0, |all, &j| all | if c.marks[j].drop == yield_::DROP_LEFT { 1 } else { 2 })
     }
 
     fn settle(&self, keys: &[Prepared], loose: &[KeyContent], shortened: &[usize]) -> Vec<Settled> {
@@ -958,6 +931,11 @@ impl<'a> SceneBuilder<'a> {
             drop: m.drop,
             grows: m.drawn.grows(self.measurer).map(|x| Rc::new(x) as Rc<dyn yield_::Grows + 'm>),
             user: m.user(),
+            least: if m.last && m.slot.side() {
+                yield_::SIDE_LAST_SCALE
+            } else {
+                yield_::MIN_MARK_SCALE - yield_::HOPELESS_BAND
+            },
             ..yield_::Mark::new(yield_::Ink::new(i.left, i.top, i.right, i.bottom), m.slot)
         }
     }
@@ -1121,12 +1099,6 @@ fn clone_geometry(g: &FaceGeometry) -> FaceGeometry {
     }
 }
 
-// whether [short] stepped a text down, as [SceneBuilder::settle] and [SceneBuilder::roomless] both read it: sides
-// moved to the corners shortened no text
-fn shortened_by(short: &OMap<i32, i32>) -> bool {
-    short.iter().any(|(j, _)| *j >= 0)
-}
-
 fn padless(layout: &Layout, env: &Env) -> bool {
     layout.family == "number" && env.input.pad.is_none()
 }
@@ -1189,17 +1161,4 @@ pub fn scroll_category(env: &Env, kind: &str, list: Option<&str>) -> Option<Stri
 /// Kotlin `Env.scrollList`.
 pub fn scroll_list(env: &Env, id: &str) -> Vec<ScrollItem> {
     env.scroll_items.as_ref().and_then(|m| oget(m, id).cloned()).or_else(|| scroll_defaults::of(id)).unwrap_or_default()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_a_text_stepped_down_is_shortened() {
-        assert!(!shortened_by(&vec![(CORNER_SIDES, 2)]), "sides to the corners: no text shorter");
-        assert!(shortened_by(&vec![(CORNER_SIDES, 2), (0, 1)]), "a mark stepped down as well");
-        assert!(shortened_by(&vec![(1, 1)]), "the label stepped down");
-        assert!(!shortened_by(&Vec::new()), "nothing stepped down");
-    }
 }

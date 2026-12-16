@@ -173,9 +173,6 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** 展开候选's bar: tones ([FILTER_TONE]) or strokes ([FILTER_STROKE]) beside its 调/笔 key, as last chosen. */
         val expandedFilterKind = string("expanded_filter_kind", FILTER_TONE)
 
-        /** How often a swipe the typing guard took said why (打字时不触发编辑类滑动). */
-        val swipeGuardHintShown = int("swipe_guard_hint_shown", 0)
-
         /** Whether 0.6.0's 键盘手写 (在键上划, now 关) is still to be told it is the toolbar's 手写 ([migrateKeyHandwriting]). */
         val keyHandwritingUnseen = bool("key_handwriting_unseen", false)
 
@@ -331,7 +328,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         }
 
         /**
-         * While something is typed, or just was (TypingClock), the swipes that edit on the keys a stroke starts on do
+         * While something is typed (TypingClock), the swipes that edit on the keys a stroke starts on do
          * nothing; 笔画筛选 on, the stroke is drawn instead (key_swipe::guard).
          */
         val swipeGuardTyping = switch(R.string.swipe_guard_typing, SWIPE_GUARD_TYPING, true, R.string.swipe_guard_typing_summary)
@@ -1150,7 +1147,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         private const val ENGLISH_ON_NINE_KEYS = "english_on_nine_keys"
         private val RETIRED = listOf(
             ENGLISH_ON_NINE_KEYS, "canvas_keyboard", "vivo_keypress_workaround", "expand_keypress_area", "voice_polish", "last_candidate_reading",
-            "rust_engine", "rust_engine_off_by_panics", "stroke_page_hint_shown",
+            "rust_engine", "rust_engine_off_by_panics", "stroke_page_hint_shown", "swipe_guard_hint_shown",
         )
 
         // 0.5's swipe setting, and 0.5.1's that took its place

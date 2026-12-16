@@ -239,6 +239,8 @@ targets:
         group: UnitTests
       - path: Keyboard/Panels/PlacedLayout.swift
         group: UnitTests
+      - path: Keyboard/ReadingLine.swift
+        group: UnitTests
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.unittests
       GENERATE_INFOPLIST_FILE: YES

@@ -80,7 +80,8 @@ class ZhuyinShortcutsUatTest {
         val symbols = h.keys().filter { k -> k.label.singleOrNull()?.let { it in ZhuyinKeys.SYMBOLS || it in ZhuyinKeys.MARKS } == true }
         val size = symbols.map { it.textSize(it.label) }.toSet()
         assertEquals(size.toString(), 1, size.size)
-        val moved = symbols.groupBy { it.bounds.top }.values.flatMap { row ->
+        // a tone mark is centred by its own ink, so on a baseline of its own
+        val moved = symbols.filter { it.label.single() !in ZhuyinKeys.MARKS }.groupBy { it.bounds.top }.values.flatMap { row ->
             val top = row.minOf { it.drawn(it.label)!!.top }
             row.map { it to it.drawn(it.label)!!.top - top }.filter { it.second > 0.5f }
         }

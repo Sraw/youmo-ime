@@ -11,7 +11,7 @@ key singles kind=enter a11y="a11y_filter_singles_on"
   normal
     shadow rect(7.88,18.38,127.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(7.88,18.38,127.13,683.63 r=10.5,10.5,10.5,10.5) #ff5cb5ab
-    text "单" 37.31,373.64 system 400 60.38 #ffffffff
+    text "单" 49.13,364.78 system 400 36.75 #ffffffff
   pressed
     +2 fill rect(7.88,18.38,127.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key clear kind=function a11y="a11y_filter_clear"

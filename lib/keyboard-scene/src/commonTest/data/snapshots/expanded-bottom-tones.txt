@@ -11,7 +11,7 @@ key singles kind=function a11y="a11y_filter_singles_off"
   normal
     shadow rect(7.88,18.38,127.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(7.88,18.38,127.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "全" 37.31,373.64 system 400 60.38 #ff7a858a
+    text "全" 49.13,364.78 system 400 36.75 #ff7a858a
   pressed
     +2 fill rect(7.88,18.38,127.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key kind kind=function a11y="a11y_filter_tones"
@@ -24,7 +24,7 @@ key kind kind=function a11y="a11y_filter_tones"
   normal
     shadow rect(142.88,18.38,262.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(142.88,18.38,262.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "调" 172.31,373.64 system 400 60.38 #ff7a858a
+    text "调" 184.13,364.78 system 400 36.75 #ff7a858a
   pressed
     +2 fill rect(142.88,18.38,262.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key tone-1 kind=function a11y="a11y_filter_tone_1"
@@ -37,7 +37,7 @@ key tone-1 kind=function a11y="a11y_filter_tone_1"
   normal
     shadow rect(277.88,18.38,431.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(277.88,18.38,431.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "ˉ" 336.39,373.64 system 400 60.38 #ff7a858a
+    text "ˉ" 336.39,372.13 system 400 60.38 #ff7a858a
   pressed
     +2 fill rect(277.88,18.38,431.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key tone-2 kind=function a11y="a11y_filter_tone_2"
@@ -50,7 +50,7 @@ key tone-2 kind=function a11y="a11y_filter_tone_2"
   normal
     shadow rect(446.88,18.38,600.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(446.88,18.38,600.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "ˊ" 505.39,373.64 system 400 60.38 #ff7a858a
+    text "ˊ" 505.39,372.13 system 400 60.38 #ff7a858a
   pressed
     +2 fill rect(446.88,18.38,600.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key tone-3 kind=function a11y="a11y_filter_tone_3"
@@ -63,7 +63,7 @@ key tone-3 kind=function a11y="a11y_filter_tone_3"
   normal
     shadow rect(615.88,18.38,768.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(615.88,18.38,768.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "ˇ" 673.89,373.64 system 400 60.38 #ff7a858a
+    text "ˇ" 673.89,372.13 system 400 60.38 #ff7a858a
   pressed
     +2 fill rect(615.88,18.38,768.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key tone-4 kind=function a11y="a11y_filter_tone_4"
@@ -76,7 +76,7 @@ key tone-4 kind=function a11y="a11y_filter_tone_4"
   normal
     shadow rect(783.88,18.38,937.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(783.88,18.38,937.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "ˋ" 842.39,373.64 system 400 60.38 #ff7a858a
+    text "ˋ" 842.39,372.13 system 400 60.38 #ff7a858a
   pressed
     +2 fill rect(783.88,18.38,937.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key clear kind=function a11y="a11y_filter_clear"

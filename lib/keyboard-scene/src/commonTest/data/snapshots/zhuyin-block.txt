@@ -40,7 +40,7 @@ key 3 kind=letter a11y="ˇ"
   normal
     shadow rect(203.88,18.38,287.13,124.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(203.88,18.38,287.13,121.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "ˇ" 229.75,89.69 system 400 52.5 #ff37474f
+    text "ˇ" 229.75,88.38 system 400 52.5 #ff37474f
   pressed
     +2 fill rect(203.88,18.38,287.13,121.63 r=10.5,10.5,10.5,10.5) #1f000000
 key 4 kind=letter a11y="ˋ"
@@ -54,7 +54,7 @@ key 4 kind=letter a11y="ˋ"
   normal
     shadow rect(302.88,18.38,385.13,124.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(302.88,18.38,385.13,121.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "ˋ" 328.25,89.69 system 400 52.5 #ff37474f
+    text "ˋ" 328.25,88.38 system 400 52.5 #ff37474f
   pressed
     +2 fill rect(302.88,18.38,385.13,121.63 r=10.5,10.5,10.5,10.5) #1f000000
 key 5 kind=letter a11y="ㄓ"
@@ -82,7 +82,7 @@ key 6 kind=letter a11y="ˊ"
   normal
     shadow rect(498.88,18.38,581.13,124.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(498.88,18.38,581.13,121.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "ˊ" 524.25,89.69 system 400 52.5 #ff37474f
+    text "ˊ" 524.25,88.38 system 400 52.5 #ff37474f
   pressed
     +2 fill rect(498.88,18.38,581.13,121.63 r=10.5,10.5,10.5,10.5) #1f000000
 key 7 kind=letter a11y="˙"
@@ -96,7 +96,7 @@ key 7 kind=letter a11y="˙"
   normal
     shadow rect(596.88,18.38,679.13,124.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(596.88,18.38,679.13,121.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "˙" 622.25,89.69 system 400 52.5 #ff37474f
+    text "˙" 622.25,88.38 system 400 52.5 #ff37474f
   pressed
     +2 fill rect(596.88,18.38,679.13,121.63 r=10.5,10.5,10.5,10.5) #1f000000
 key 8 kind=letter a11y="ㄚ"

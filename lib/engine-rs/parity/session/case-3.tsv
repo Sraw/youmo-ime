@@ -4593,8 +4593,8 @@ c	丑	亸	仇	仈	亶
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
-=		wo	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	yo	w	x	y	z	W	X	Y	Z
 ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	2
@@ -7089,8 +7089,8 @@ c	丑	亸	仇	仈	亶
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
-=		wo	0	0	1	1	0	13	0	1		81	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	yo	w	x	y	z	W	X	Y	Z
 ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	318888
@@ -14896,14 +14896,14 @@ c	丑	亸	仇	仈	亶
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
-=		wo	0	0	1	1	0	13	0	1		79	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	14	0	1		79	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	yo	w	x	y	z	W	X	Y	Z
 ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	672461
 >syllable	0	-1
-=		wo	0	0	1	1	0	9	0	1		80	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	10	0	1		80	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 @uptime	673002
 >key	5
 =		wo'l	0	0	1	1	0	12	0	1		81	0	-1	0	0	-1	0	0
@@ -15296,8 +15296,8 @@ c	丑	亸	仇	仈	亶
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	6
-=		wo	0	0	1	1	0	13	0	1		15	0	-1	0	0	-1	0	0
-c	丈	三	亭	京	七
+=		wo	0	0	1	1	0	14	0	1		15	0	-1	0	0	-1	0	0
+c	丈	三	亭	京	🔥
 y	wo	yo	w	x	y	z	W	X	Y	Z
 ys	wo	yo	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	689500

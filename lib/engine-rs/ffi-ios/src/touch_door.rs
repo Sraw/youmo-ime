@@ -219,8 +219,6 @@ pub enum TouchAct {
     },
     DeleteEnd,
     Reset,
-    /// A swipe that would edit, done nothing while typing: say why (the first few times).
-    Swallowed,
     /// 笔画筛选's, one of `hspnz`.
     Stroke {
         stroke: String,
@@ -308,7 +306,6 @@ impl Inner {
             Act::DeleteMove(steps) => TouchAct::DeleteMove { steps },
             Act::DeleteEnd => TouchAct::DeleteEnd,
             Act::Reset => TouchAct::Reset,
-            Act::Swallowed => TouchAct::Swallowed,
             Act::Stroke(stroke) => TouchAct::Stroke { stroke: stroke.into() },
             Act::Trail(line) if line.is_empty() => {
                 self.trail = 0;
@@ -377,12 +374,12 @@ impl KeyTouches {
         };
     }
 
-    /// The engine's report: something in the code area or not, [at] in the touches' clock (systemUptime ms).
-    pub fn typed(&self, composing: bool, at: i64) {
-        lock(&self.0).touches.typed(composing, at);
+    /// The engine's report: something in the code area or not.
+    pub fn typed(&self, composing: bool) {
+        lock(&self.0).touches.typed(composing);
     }
 
-    /// Another field: nothing typed, no grace.
+    /// Another field: nothing typed.
     pub fn reset_typing(&self) {
         lock(&self.0).touches.reset_typing();
     }

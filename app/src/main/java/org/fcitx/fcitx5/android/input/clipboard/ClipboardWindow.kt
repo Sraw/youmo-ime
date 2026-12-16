@@ -263,7 +263,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     }
 
     private suspend fun readSearched(from: ClipboardPage, listening: Boolean): Searched {
-        // no readings (the engine failed, or one the matcher cannot spell): Latin letters still match
+        // no readings (the engine failed): Latin letters still match
         val matcher = try {
             matcherOf(fcitx.runOnReady { charSyllables() })
         } catch (e: CancellationException) {

@@ -56,9 +56,11 @@ c		五
 c		亍		
 c		亓		
 e	panel	shi:0@3	@-1	@-1	0	1
-e	candidates	26	0	0	0
+e	candidates	28	0	0	0
 c		於		
 c		二		
+c		😀		
+c		😁		
 c		些		
 c		一		
 c		亞		
@@ -71,8 +73,6 @@ c		萬
 c		事		
 c		亜		
 c		雲		
-c		爭		
-c		予		
 = 1
 > key 44 0
 e	commit	於	-1
@@ -145,9 +145,11 @@ c		五
 c		亍		
 c		亓		
 e	panel	shi:0@3	@-1	@-1	0	1
-e	candidates	26	0	0	0
+e	candidates	28	0	0	0
 c		於		
 c		二		
+c		😀		
+c		😁		
 c		些		
 c		一		
 c		亞		
@@ -160,8 +162,6 @@ c		萬
 c		事		
 c		亜		
 c		雲		
-c		爭		
-c		予		
 e	panel	shi d:0@5	@-1	@-1	0	1
 e	candidates	31	0	0	0
 c		二丯		
@@ -293,9 +293,11 @@ c		五
 c		亍		
 c		亓		
 e	panel	shi:0@3	@-1	@-1	0	1
-e	candidates	26	0	0	0
+e	candidates	28	0	0	0
 c		于		
 c		二		
+c		😀		
+c		😁		
 c		些		
 c		一		
 c		亚		
@@ -308,8 +310,6 @@ c		万
 c		事		
 c		亜		
 c		云		
-c		争		
-c		予		
 = 1
 > key 32 0
 e	commit	于	-1

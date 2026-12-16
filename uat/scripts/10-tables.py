@@ -64,12 +64,13 @@ def tbl93(d):
     return f"全 {typed[0]}，单 {lone[0]} → a 上屏「{t}」"
 
 
-@case("TBL-94", base="B0-五笔", mutates="learn")
+@case("TBL-94", base="B0-五笔", mutates="learn", visual=True)
 def tbl94(d):
     """a table's bar: 全, the five strokes, ×; no 调/笔"""
     d.type("wqv")
     d.cands()
     expand(d)
+    d.shot("kb", "五笔展开候选底栏：全 的字比候选小，五个笔画在键的上下正中")
     s = d.screen()
     has = [desc for desc in ("只列单字：关", "横", "折", "清空声调和笔画") if s.find(desc=desc, where="ime")]
     tones = [desc for desc in ("按声调筛选，点按改按笔画", "按笔画筛选，点按改按声调", "一声") if s.find(desc=desc, where="ime")]

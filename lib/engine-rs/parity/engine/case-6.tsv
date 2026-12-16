@@ -2737,8 +2737,8 @@ e	engine-pinyin	6	2	1
 =	亼乼		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丛丄乇
 e	engine-pinyin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁
 e	engine-pinyin	0	120	1
 =		a x	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
 c	丏亷	一亸	丅亸	一亶
@@ -3041,8 +3041,8 @@ e	engine-pinyin	0	111	1
 c	仇	仈	仆	丗
 @uptime	235831
 e	engine-pinyin	0	110	1
-=		zhon	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗
+=		zhon	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆
 pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -3181,8 +3181,8 @@ e	engine-pinyin	0	104	1
 =		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
 c	亃	于	二	丅
 e	engine-pinyin	0	105	1
-=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	些	一
+=		shi	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	😀	😁
 @uptime	243404
 e	engine-pinyin	0	108	1
 =		shi l	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
@@ -3506,8 +3506,8 @@ Q	0	0	0
 e	engine-pinyin	2	0	1
 =	shangangzhongqu		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁
 @uptime	262214
 e	engine-pinyin	0	105	1
 =		ai	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -3925,8 +3925,8 @@ e	engine-pinyin	6	2	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	290203
 e	engine-pinyin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁
 @uptime	290497
 e	engine-pinyin	0	105	1
 =		ai	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -3994,8 +3994,8 @@ e	engine-pinyin	0	104	1
 c	亃	于	二	丅
 @uptime	298310
 e	engine-pinyin	0	105	1
-=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
-c	于	些	二	一
+=		shi	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
+c	于	些	😀	😁
 @uptime	299129
 e	engine-pinyin	0	108	1
 =		shi l	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
@@ -4195,8 +4195,8 @@ e	engine-pinyin	0	111	1
 c	仇	仈	仆	丗
 @uptime	312973
 e	engine-pinyin	0	110	1
-=		zhon	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗
+=		zhon	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆
 pm	0-3
 @uptime	313302
 e	engine-pinyin	0	103	1
@@ -4817,14 +4817,14 @@ y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	341254
 e	engine-t9	0	52	0
-=		shi	0	0	1	1	0	26	0	1		40	0	-1	0	0	-1	0	0
-c	于	二	些	一
+=		shi	0	0	1	1	0	28	0	1		40	0	-1	0	0	-1	0	0
+c	于	二	😀	😁
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	341980
 e	engine-t9	0	983312	0
-=		shi 一	0	0	1	1	0	19	0	1		40	0	-1	0	0	-1	0	0
-c	二	些	亚	亏
+=		shi 一	0	0	1	1	0	21	0	1		40	0	-1	0	0	-1	0	0
+c	二	😀	😁	些
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	983315	0
@@ -5428,8 +5428,8 @@ c	亃	于	二	丅
 y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	0
-=		shi	0	0	1	1	0	26	0	1		76	0	-1	0	0	-1	0	0
-c	于	些	二	一
+=		shi	0	0	1	1	0	28	0	1		76	0	-1	0	0	-1	0	0
+c	于	些	😀	😁
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	361900
@@ -6786,8 +6786,8 @@ c	东	並	个	丷
 h				
 e	engine-wubi	0	118	0
 =		ov	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	仇乻亭	亿	一	丁
-h		l	dc	dc
+c	仇乻亭	亿	😀	😁
+h		l		
 e	engine-wubi	0	111	0
 =		ovo	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	亄乓亢	一乯	仅严义乣	一乤

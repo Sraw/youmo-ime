@@ -101,11 +101,33 @@
                 <data android:pathPattern=".*\\..*\\.fxlb" />
                 <data android:pathPattern=".*\\..*\\..*\\.fxlb" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.fxlb" />
+                <!-- a resource pack, a backup: told apart by content (MainActivity) -->
+                <data android:pathPattern=".*\\.youmopack" />
+                <data android:pathPattern=".*\\..*\\.youmopack" />
+                <data android:pathPattern=".*\\..*\\..*\\.youmopack" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.youmopack" />
+                <data android:pathPattern=".*\\.youmobackup" />
+                <data android:pathPattern=".*\\..*\\.youmobackup" />
+                <data android:pathPattern=".*\\..*\\..*\\.youmobackup" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.youmobackup" />
                 <!-- pathSuffix works on API 31+ -->
                 <data android:pathSuffix=".dict" />
                 <data android:pathSuffix=".scel" />
                 <data android:pathSuffix=".txt" />
                 <data android:pathSuffix=".fxlb" />
+                <data android:pathSuffix=".youmopack" />
+                <data android:pathSuffix=".youmobackup" />
+            </intent-filter>
+            <!--
+              a file manager's URI without the name (content://media/…/123) and of no type it knows: what it is, MainActivity reads
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="content" />
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
 

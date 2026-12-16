@@ -368,7 +368,7 @@ class BoardTouchParityTest {
     private fun draws(line: String): String {
         val f = line.split(' ')
         val b = f.map { it == "1" }
-        val keys = StrokeDraws.keys(b[0], b[1], b[2], b[3], b[4], f[11], b[5])
+        val keys = StrokeDraws.keys(b[0], b[1], b[3], b[4], f[11], b[5])
         val writes = HandwritingMode.writes(b[8], f[11], b[1], b[4], b[7], b[9])
         return "$keys ${HandwritingMode.offered(f[11], b[1])} $writes"
     }

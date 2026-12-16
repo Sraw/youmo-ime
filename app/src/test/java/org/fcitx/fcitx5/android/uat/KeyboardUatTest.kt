@@ -499,15 +499,38 @@ class KeyboardUatTest {
 
     @Test
     @Uat("KB-370")
-    fun holdingReturnInAFieldOfOneLineIsReturn() {
-        val one = harness().start(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_SEARCH)
-        val searched = actions(one)
-        one.press(one.describedKey(s(R.string.a11y_key_action_search)))
-        one.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
-        one.release()
-        returnLetThrough(one)
-        assertEquals("a field of one line: Return's own", listOf(EditorInfo.IME_ACTION_SEARCH), searched)
-        assertFalse(one.field.text.contains("\n"))
+    fun holdingReturnInAFieldOfOneLine() {
+        fun hold(inputType: Int, action: Int, described: Int, breaks: Boolean) {
+            val h = harness().start(inputType, action)
+            try {
+                val done = actions(h)
+                h.press(h.describedKey(s(described)))
+                h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
+                h.release()
+                if (breaks) {
+                    h.after(100)
+                    assertEquals("\n", h.field.text.toString())
+                    assertEquals(emptyList<Int>(), done)
+                } else {
+                    returnLetThrough(h)
+                    assertEquals(listOf(action), done)
+                    assertFalse(h.field.text.contains("\n"))
+                }
+            } finally {
+                h.close()
+                this.h = null
+            }
+        }
+        assertRows(
+            // QQ's chat box with 回车发送 on reports no multi-line flag
+            "a chat box of one line whose Return sends: 换行" to {
+                val qq = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                hold(qq, EditorInfo.IME_ACTION_SEND, R.string.a11y_key_action_send, breaks = true)
+            },
+            "a search field of one line: Return's own" to {
+                hold(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_SEARCH, R.string.a11y_key_action_search, breaks = false)
+            },
+        )
     }
 
     @Test

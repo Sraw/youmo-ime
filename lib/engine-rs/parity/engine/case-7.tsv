@@ -2864,7 +2864,7 @@ e	engine-erbi	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	乤	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 e	engine-erbi	0	46	1
 =		x.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	与	亢	乞亼	京书丝乷	亩亯乳丢	亸乗为丱	些
@@ -2877,7 +2877,7 @@ e	engine-erbi	0	106	1
 @uptime	166052
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	乤	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 e	engine-erbi	0	97	1
 =		xa	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	仅	乖乧且
@@ -2945,15 +2945,15 @@ e	engine-erbi	0	110	1
 =		.yxn	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	乤	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 ?offers	engine-erbi	1
 Q	PIN,BLOCK,DEMOTE
 e	engine-erbi	5	0	1
 =		x	1	1	1	1	0	-1	7	1		0	0	-1	0	0	-1	0	0
-c	亀亥丌丌亽	乫乩乴	亾丼互	不	乑	与	仅
+c	乊	亀亥丌丌亽	乫乩乴	亾丼互	不	乑	与
 @uptime	171767
 e	engine-erbi	6	2	1
-=	乤		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	🔥		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	172157
 e	engine-erbi	0	110	1
 =		n	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -3023,10 +3023,10 @@ e	engine-erbi	0	110	1
 @uptime	177707
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 !menu	engine-erbi	2	*
-L	Menu	七	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	UNDER_CODE
-W	DICTIONARY	0	tb:engine-erbi	x		0	0
+L	Menu	🔥	DICTIONARY		UNDER_CODE
+W	-
 @uptime	178208
 e	engine-erbi	6	0	1
 =	些		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3109,14 +3109,14 @@ e	engine-erbi	0	110	1
 @uptime	185294
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 ?cand	engine-erbi	0	6
 Q	些		
-Q	乤		
 Q	七		
+Q	🔥		
+Q	乤		
 Q	乘		
 Q	乫		
-Q	龚		
 @uptime	185611
 e	engine-erbi	7	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3138,7 +3138,7 @@ e	engine-erbi	0	113	1
 @uptime	187131
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 ?counts
 Q	0	3	0
 e	engine-erbi	1	0	1
@@ -3183,11 +3183,11 @@ e	engine-erbi	6	0	1
 @uptime	189485
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 @uptime	189892
 e	engine-erbi	0	118	1
 =		xv	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	亻	乘	一乯	乧乣	七	丌	业
+c	亻	乘	🔥	一乯	乧乣	七	丌
 @uptime	190113
 e	engine-erbi	0	121	1
 =		xvy	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3230,7 +3230,7 @@ e	engine-erbi	0	122	1
 @uptime	192982
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 e	engine-erbi	0	120	1
 =		xx	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	不	丒业东両	亂	龥	乧京乥	乣乣亹乆	仃于乑
@@ -3242,7 +3242,7 @@ e	engine-erbi	0	99	1
 =		xxhc	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 e	engine-erbi	0	120	1
 =		xx	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	不	丒业东両	亂	龥	乧京乥	乣乣亹乆	仃于乑
@@ -3321,7 +3321,7 @@ c	乀乻乘丗	乑五乗丞
 @uptime	199201
 e	engine-erbi	0	120	0
 =	乀乻乘丗	x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 e	engine-erbi	0	104	0
 =		xh	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	临丕义享	亶世亵乲	乂	乣乳亚乻	乓乢丽	乭人	乮
@@ -3457,7 +3457,7 @@ e	engine-erbi	0	107	1
 c	不乻
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 @uptime	210935
 e	engine-erbi	0	120	1
 =		xx	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -3472,7 +3472,7 @@ e	engine-erbi	0	110	1
 c	亖
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 e	engine-erbi	0	100	1
 =		xd	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	乷丯
@@ -3540,7 +3540,7 @@ c	仄	乆久丅乎
 @uptime	217050
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 @uptime	217107
 e	engine-erbi	0	117	1
 =		xu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
@@ -3593,7 +3593,7 @@ e	engine-erbi	0	122	1
 @uptime	219276
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 @uptime	219635
 e	engine-erbi	0	120	1
 =		xx	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -3606,7 +3606,7 @@ e	engine-erbi	0	99	1
 =		xxhc	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	乤	七	乘	乫	龚	乊
+c	些	七	🔥	乤	乘	乫	龚
 @uptime	220392
 e	engine-erbi	0	120	1
 =		xx	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -4113,8 +4113,8 @@ h						a	j
 @uptime	251835
 e	engine-wubipinyin	0	118	1
 =		ov	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	仇乻亭	亿	一	丁	七	丅	丷
-h		l	dc	dc	dc	dc	dc
+c	仇乻亭	亿	😀	😁	一	丁	七
+h		l			dc	dc	dc
 @uptime	252668
 e	engine-wubipinyin	0	108	1
 =		ovl	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
@@ -4415,8 +4415,8 @@ h			b	d	o	q	t
 @uptime	270271
 e	engine-wubipinyin	0	105	1
 =		ji	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乭	七	丆	书	乭人	丶	龘
-h	mc	ovdc	kgdd	ngmo	no	ur	vu
+c	乭	七	🔥	丆	书	乭人	丶
+h	mc	ovdc		kgdd	ngmo	no	ur
 @uptime	271102
 e	engine-wubipinyin	0	110	1
 =		jin	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -4550,8 +4550,8 @@ c	东	並	个	丷	乌	仃于乑	于
 h						a	j
 e	engine-wubipinyin	0	118	1
 =		ov	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	仇乻亭	亿	一	丁	七	丅	丷
-h		l	dc	dc	dc	dc	dc
+c	仇乻亭	亿	😀	😁	一	丁	七
+h		l			dc	dc	dc
 @uptime	281223
 e	engine-wubipinyin	0	49	1
 =	仇乻亭		0	0	0	1	1	1	0	1		0	0	-1	0	1	-1	0	0
@@ -4582,8 +4582,8 @@ h						a	j
 @uptime	282094
 e	engine-wubipinyin	0	118	1
 =		ov	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	仇乻亭	亿	一	丁	七	丅	丷
-h		l	dc	dc	dc	dc	dc
+c	仇乻亭	亿	😀	😁	一	丁	七
+h		l			dc	dc	dc
 @uptime	282135
 e	engine-wubipinyin	0	108	1
 =		ovl	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
@@ -5248,8 +5248,8 @@ e	engine-cangjie	0	112	1
 c	乓	龏	龤	龥	万亾	交今	乵乶丗
 @uptime	331369
 e	engine-cangjie	0	121	1
-=		心卜	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乱乧	丁	亱乔亡	亸亀亼	乵亵	争
+=		心卜	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	乱乧	丁	👍	亱乔亡	亸亀亼	乵亵	争
 e	engine-cangjie	6	0	1
 =	乱乧		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	乞亼	亠丗乽乜
@@ -5258,7 +5258,7 @@ e	engine-cangjie	18	0	1
 @uptime	331757
 e	engine-cangjie	0	101	1
 =		水	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丧	一	乂	丷	乐	乳	京
+c	丧	一	😀	😁	乂	丷	乐
 e	engine-cangjie	0	105	1
 =		水戈	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	亻丸为	乣乎	乂	丄乧丑乵	龞	丹乛	乗亼
@@ -5418,7 +5418,7 @@ e	engine-cangjie	0	114	1
 @uptime	348277
 e	engine-cangjie	0	101	1
 =		水	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丧	一	乂	丷	乐	乳	京
+c	丧	一	😀	😁	乂	丷	乐
 e	engine-cangjie	0	122	1
 =		水重	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	乾乎乜	乤	丛丄乇
@@ -5431,8 +5431,8 @@ e	engine-cangjie	0	112	1
 =		心	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	乓	龏	龤	龥	万亾	交今	乵乶丗
 e	engine-cangjie	0	121	1
-=		心卜	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乱乧	丁	亱乔亡	亸亀亼	乵亵	争
+=		心卜	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	乱乧	丁	👍	亱乔亡	亸亀亼	乵亵	争
 e	engine-cangjie	0	117	1
 =		心卜山	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	争

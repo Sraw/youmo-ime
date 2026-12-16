@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -300,22 +302,17 @@ class SwipeSlotsUatTest {
 
     @Test
     @Uat("KB-350")
-    fun aSwipeThatEditsJustAfterAPickDoesNothingAMomentLaterItRuns() {
+    fun aSwipeThatEditsRightAfterAPickRunsAtOnce() {
         val h = harness()
         h.field.setText("hello")
         h.field.setSelection(5)
         h.idle()
-        repeat(4) { i ->
-            h.typed("hao")
-            h.typed("")
-            h.advance(300)
-            h.swipeDown("a")
-            assertEquals("$i: 全选 not run 300 ms after a pick", 5 to 5, h.selection())
-        }
-        assertEquals("said the first 3 times", 3, internal.swipeGuardHintShown.getValue())
-        h.advance(900)
+        h.typed("hao")
         h.swipeDown("a")
-        assertEquals("全选 a moment later", 0 to 5, h.selection())
+        assertEquals("全选 not run while typing", 5 to 5, h.selection())
+        h.typed("")
+        h.swipeDown("a")
+        assertEquals("全选 straight after the pick", 0 to 5, h.selection())
     }
 
     @Test
@@ -387,37 +384,34 @@ class SwipeSlotsUatTest {
         val h = english()
         // the key's job held on the host's thread, and the word after it with it
         h.api.keyDelay = { 5000L }
+        h.service.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, "好"))
         h.tapAt("h")
-        h.swipeDown("a")
-        assertEquals("said why", 1, internal.swipeGuardHintShown.getValue())
+        h.swipeDown("v")
         h.advance(500)
         h.swipeDown("a")
         h.advance(5000)
         assertEquals("全选 half a second on, though no report came", 0 to h.field.length(), h.selection())
-        assertEquals("the first swipe ran nothing", 1, internal.swipeGuardHintShown.getValue())
+        assertFalse("the first swipe pasted nothing: ${h.field.text}", h.field.text.contains("好"))
     }
 
     @Test
-    @Uat("KB-350")
-    fun aSwipeDownInTheGraceIsGuardedToItsLiftThoughTheGraceEnds() {
-        val h = harness()
-        h.field.setText("hello")
-        h.field.setSelection(5)
-        h.idle()
-        h.typed("hao")
-        h.typed("")
-        h.advance(550)
+    @Uat("KB-352")
+    fun aSwipeDownInALettersWaitIsGuardedToItsLiftThoughTheWaitEnds() {
+        val h = english()
+        h.api.keyDelay = { 5000L }
+        h.tapAt("h")
+        h.advance(350)
         val a = h.key("a")
         val f = h.finger(a, h.at(a))
         h.after(16)
         f.move(h.at(a, 0f, a.height * 0.6f))
         h.after(16)
         f.move(h.at(a, 0f, a.height * 1.3f))
-        // past the 700 ms grace by the lift
+        // past the letter's 500 ms by the lift
         h.after(250)
         f.up(h.at(a, 0f, a.height * 1.3f))
-        h.idle()
-        assertEquals("全选 not run", 5 to 5, h.selection())
+        h.advance(5000)
+        assertTrue("全选 not run: ${h.selection()}", h.selection().let { it.first == it.second })
     }
 
     @Test

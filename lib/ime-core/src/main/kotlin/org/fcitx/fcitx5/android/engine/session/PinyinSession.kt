@@ -773,9 +773,9 @@ class PinyinSession(
         val kept = { c: Candidate -> ordered.tier(c).let { it != null && it <= Tier.MINE } }
         val readPlaced by lazy { withPhrases(read) }
         val readHeld by lazy { coarseCandidates.held(readPlaced, pageSize, kept) }
-        // the emoji go with the reading shown first; built-ins of a word only where the input is not their key
+        // the emoji go with the readings shown first, never a coarse one held back; built-ins of a word only where the input is not their key
         val wordPhrases = { word: String -> if (builtInPhrases && placed.isEmpty()) phraseBook.builtInsOf(word) { time ?: now() } else emptyList() }
-        val withAside = AsideCandidates.place(read, key, AsideBlocks.emoji(emoji, user, read, { it.text }) { entries(it, decoded.graph) }, chaizi, { it.text }, { it.end == rest }, asText, wordPhrases, first = { inBlocks(coarseCandidates.order(readPlaced, pageSize, readHeld)).firstOrNull() }) { ordered.tier(it) == Tier.LIFTED }
+        val withAside = AsideCandidates.place(read, key, AsideBlocks.emoji(emoji, user, read, { it.text }) { entries(it, decoded.graph) }, chaizi, { it.text }, { it.end == rest }, asText, wordPhrases, shown = { inBlocks(coarseCandidates.order(readPlaced, pageSize, readHeld)).filter { it !in readHeld } }) { ordered.tier(it) == Tier.LIFTED }
         val listed = if (withAside.candidates === read) readPlaced else withPhrases(withAside.candidates)
         val held = if (withAside.candidates === read) readHeld else coarseCandidates.held(listed, pageSize, kept)
         // the common words' replacements first, a pin after them

@@ -151,7 +151,13 @@ class CandidateFramesParityTest {
         val lines = words.take(BULK).mapIndexed { i, w ->
             // as the bar's own, uncut
             val ui = CandidateItemUi(rv.context, theme, look).apply { updateCandidate(w, i, lit = i == lead) }
-            Line(w, SceneBar.label(look.labelStyle, i).length, (ui.root as ViewGroup).getChildAt(0) as TextView)
+            // cut, as the bar draws it: its start laid out alone, its readings' line over the start and not the whole word's
+            val cut = CandidateItemUi(rv.context, theme, look)
+            Line(w, SceneBar.label(look.labelStyle, i).length, (ui.root as ViewGroup).getChildAt(0) as TextView) { e ->
+                val start = w.text.substring(0, e)
+                cut.updateCandidate(w.copy(text = "$start…", readings = w.readings.take(start.codePointCount(0, e))), i, lit = i == lead)
+                cut.drawnText
+            }
         }
         lines.forEach { out += it.measured() }
         out += line("=row", (0 until rv.childCount).joinToString(" ") { i ->
@@ -209,7 +215,7 @@ class CandidateFramesParityTest {
         ) { "${rv.getChildAdapterPosition(it)},${it.left},${it.top},${it.right},${it.bottom}" }
 
     /** A candidate's whole line as [view] has it: its label, word and comment. */
-    private class Line(val word: CandidateWord, label: Int, val view: TextView) {
+    private class Line(val word: CandidateWord, label: Int, val view: TextView, val cutAt: (Int) -> CharSequence) {
         private val whole = view.text as Spanned
         private val label = whole.subSequence(0, label)
         private val drawn = whole.subSequence(label, label + word.text.length)
@@ -226,8 +232,8 @@ class CandidateFramesParityTest {
             return line(
                 "word", text, width(whole), width(TextUtils.concat(label, comment)), width(drawn),
                 ends.joinToString(" ") { e ->
-                    val start = drawn.subSequence(0, e)
-                    "$e:${width(start)}:${width(TextUtils.concat(label, start, "…", comment))}"
+                    val shown = cutAt(e)
+                    "$e:${width(shown.subSequence(label.length, label.length + e))}:${width(shown)}"
                 },
             )
         }

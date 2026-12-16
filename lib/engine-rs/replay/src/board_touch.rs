@@ -351,7 +351,7 @@ pub(crate) fn draws(lines: &[&str]) -> Vec<String> {
             touch_exploring: on(9),
         };
         let writing = writes.on();
-        let draws = Draws { chosen: on(0), address: on(2), composing: on(3), filters: on(5), writes };
+        let draws = Draws { chosen: on(0), composing: on(3), filters: on(5), writes };
         format!("{} {} {writing}", draws.keys(), offered(f[11], on(1)))
     })
 }

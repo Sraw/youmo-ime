@@ -363,8 +363,8 @@ export class KeyTouches implements TouchRules {
   wake(live: TouchLive): TouchActs;
   actions(key: number, live: TouchLive): SwipeAction[];
   runAction(key: number, way: number, live: TouchLive): TouchActs;
-  /** The engine's report: something in the code area or not, at [at] in TouchLive.now's clock. */
-  typed(composing: boolean, at: number): void;
+  /** The engine's report: something in the code area or not. */
+  typed(composing: boolean): void;
   resetTyping(): void;
 }
 

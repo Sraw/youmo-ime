@@ -11,7 +11,7 @@ key singles kind=enter a11y="a11y_filter_singles_on"
   normal
     shadow rect(7.88,18.38,127.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(7.88,18.38,127.13,683.63 r=10.5,10.5,10.5,10.5) #ff5cb5ab
-    text "单" 37.31,373.64 system 400 60.38 #ffffffff
+    text "单" 49.13,364.78 system 400 36.75 #ffffffff
   pressed
     +2 fill rect(7.88,18.38,127.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key kind kind=function a11y="a11y_filter_strokes"
@@ -24,7 +24,7 @@ key kind kind=function a11y="a11y_filter_strokes"
   normal
     shadow rect(142.88,18.38,262.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(142.88,18.38,262.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "笔" 172.31,373.64 system 400 60.38 #ff7a858a
+    text "笔" 184.13,364.78 system 400 36.75 #ff7a858a
   pressed
     +2 fill rect(142.88,18.38,262.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key stroke-h kind=function a11y="a11y_key_stroke_h"
@@ -37,7 +37,7 @@ key stroke-h kind=function a11y="a11y_key_stroke_h"
   normal
     shadow rect(277.88,18.38,397.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(277.88,18.38,397.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "一" 307.31,373.64 system 400 60.38 #ff7a858a
+    text "一" 319.13,363.86 system 400 36.75 #ff7a858a
   pressed
     +2 fill rect(277.88,18.38,397.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key stroke-s kind=function a11y="a11y_key_stroke_s"
@@ -50,7 +50,7 @@ key stroke-s kind=function a11y="a11y_key_stroke_s"
   normal
     shadow rect(412.88,18.38,532.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(412.88,18.38,532.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "丨" 442.31,373.64 system 400 60.38 #ff7a858a
+    text "丨" 454.13,363.86 system 400 36.75 #ff7a858a
   pressed
     +2 fill rect(412.88,18.38,532.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key stroke-p kind=function a11y="a11y_key_stroke_p"
@@ -63,7 +63,7 @@ key stroke-p kind=function a11y="a11y_key_stroke_p"
   normal
     shadow rect(547.88,18.38,667.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(547.88,18.38,667.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "丿" 577.31,373.64 system 400 60.38 #ff7a858a
+    text "丿" 589.13,363.86 system 400 36.75 #ff7a858a
   pressed
     +2 fill rect(547.88,18.38,667.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key stroke-n kind=function a11y="a11y_key_stroke_n"
@@ -76,7 +76,7 @@ key stroke-n kind=function a11y="a11y_key_stroke_n"
   normal
     shadow rect(682.88,18.38,802.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(682.88,18.38,802.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "丶" 712.31,373.64 system 400 60.38 #ff7a858a
+    text "丶" 724.13,363.86 system 400 36.75 #ff7a858a
   pressed
     +2 fill rect(682.88,18.38,802.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key stroke-z kind=function a11y="a11y_key_stroke_z"
@@ -89,7 +89,7 @@ key stroke-z kind=function a11y="a11y_key_stroke_z"
   normal
     shadow rect(817.88,18.38,937.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(817.88,18.38,937.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    text "乛" 847.31,373.64 system 400 60.38 #ff7a858a
+    text "乛" 859.13,363.86 system 400 36.75 #ff7a858a
   pressed
     +2 fill rect(817.88,18.38,937.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key clear kind=function a11y="a11y_filter_clear"

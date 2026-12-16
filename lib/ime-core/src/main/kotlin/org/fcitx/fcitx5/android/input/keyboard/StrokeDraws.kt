@@ -9,10 +9,10 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 /** Whether 笔画筛选's strokes are drawn on the keys now. */
 object StrokeDraws {
     /**
-     * 笔画筛选 [chosen], a field where words are typed (no password or address), pinyin composing (no temp mode), an input
-     * method and keyboard that filter.
+     * 笔画筛选 [chosen], no password's field (an address's draws: a file name may be one), pinyin composing (no temp mode),
+     * an input method and keyboard that filter.
      */
     @Suppress("LongParameterList")
-    fun keys(chosen: Boolean, password: Boolean, address: Boolean, composing: Boolean, tempMode: Boolean, im: String, filters: Boolean): Boolean =
-        chosen && !password && !address && composing && !tempMode && InputMethodCatalog.filtersByStrokes(im) && filters
+    fun keys(chosen: Boolean, password: Boolean, composing: Boolean, tempMode: Boolean, im: String, filters: Boolean): Boolean =
+        chosen && !password && composing && !tempMode && InputMethodCatalog.filtersByStrokes(im) && filters
 }

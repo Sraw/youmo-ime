@@ -18,8 +18,6 @@ enum KeyGesture {
     case deleteBegin, deleteMove(Int), deleteEnd
     /// What is typed dropped.
     case reset
-    /// A swipe the typing guard took (打字时不触发编辑类滑动).
-    case swallowed
     case command(String)
     /// 笔画筛选's, one of `hspnz`.
     case stroke(String)
@@ -100,9 +98,9 @@ final class SceneTouches {
         trail.opacity = Self.trailAlpha
     }
 
-    /// The engine's report, now: something in the code area or not.
+    /// The engine's report: something in the code area or not.
     func typed(_ composing: Bool) {
-        fingers?.rules.typed(composing: composing, at: KeyClock.now())
+        fingers?.rules.typed(composing: composing)
     }
 
     func resetTyping() {
@@ -289,7 +287,6 @@ final class SceneTouches {
         case let .deleteMove(steps): view.gesture(.deleteMove(Int(steps)))
         case .deleteEnd: view.gesture(.deleteEnd)
         case .reset: view.gesture(.reset)
-        case .swallowed: view.gesture(.swallowed)
         case .stroke, .trail, .trailGone, .glided: break
         }
     }

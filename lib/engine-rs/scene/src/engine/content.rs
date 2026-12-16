@@ -28,10 +28,6 @@ pub struct UserWay {
     pub fate: MarkFate,
 }
 
-/// In a key's `short`: its left (1) and right (2) marks moved off the middle of their side to a free corner of it,
-/// the middle having no room for them even at their least.
-pub const CORNER_SIDES: i32 = -1;
-
 #[derive(Clone, Debug)]
 pub struct MarkDrawn {
     pub drawn: Drawn,
@@ -40,6 +36,8 @@ pub struct MarkDrawn {
     pub top: f64,
     pub way: Option<UserWay>,
     pub text: bool,
+    /// A left or right mark with nothing shorter to step down to: it shrinks further at its side instead.
+    pub last: bool,
 }
 
 impl MarkDrawn {
@@ -95,6 +93,15 @@ impl<'a> Looks<'a> {
 }
 
 pub const DEFAULT_TEXT_DP: f64 = 23.0;
+
+const SIDE_ELLIPSIS: &str = "…";
+
+/// Unicode's Spacing Modifier Letters, the tone marks among them.
+const MODIFIERS: std::ops::RangeInclusive<char> = '\u{02B0}'..='\u{02FF}';
+
+/// The five strokes as the stroke keys write them.
+const STROKES: &str = "一丨丿丶乛";
+
 pub const BOLD: i32 = 700;
 pub const ICON_WITH_LABEL_DP: f64 = 13.0;
 pub const BADGE_DP: f64 = 15.0;
@@ -178,10 +185,15 @@ impl Measured {
         spacing: f64,
         runs: Option<Vec<Run>>,
     ) -> Measured {
-        let bx = if text.chars().count() == 1 {
-            Rect::new(m.ink.left * scale_x, m.top, m.ink.right * scale_x, m.bottom)
-        } else {
-            Rect::new(0.0, m.top, m.advance.ceil() * scale_x, m.bottom)
+        let mut chars = text.chars();
+        let bx = match (chars.next(), chars.next()) {
+            // fonts set a tone mark (ˉ ˊ ˇ ˋ ˙) high, over a letter, and a stroke where it falls in a character: alone, centred by its
+            // ink; none measured (a font without the glyph) keeps the font's extent, as any character's
+            (Some(c), None) if (MODIFIERS.contains(&c) || STROKES.contains(c)) && m.ink.bottom > m.ink.top => {
+                Rect::new(m.ink.left * scale_x, m.ink.top, m.ink.right * scale_x, m.ink.bottom)
+            }
+            (Some(_), None) => Rect::new(m.ink.left * scale_x, m.top, m.ink.right * scale_x, m.bottom),
+            _ => Rect::new(0.0, m.top, m.advance.ceil() * scale_x, m.bottom),
         };
         let runs = runs.unwrap_or_else(|| vec![Run { text: text.into(), font: font.into(), offset: 0.0 }]);
         Measured { text: text.into(), m, size, font: font.into(), weight, scale_x, spacing, runs, bx }
@@ -705,8 +717,7 @@ impl<'a> Content<'a> {
             return Vec::new();
         }
         let ways = self.ways(name, char, looks, hidden);
-        let corner = oget(short, &CORNER_SIDES).copied().unwrap_or(0);
-        let slots = if char { self.char_slots(&ways, corner) } else { self.function_slots(&ways) };
+        let slots = if char { self.char_slots(&ways) } else { self.function_slots(&ways) };
         let mut sorted: Vec<(Slot, Way)> = slots;
         sorted.sort_by_key(|(_, w)| (w.dir.side(), w.symbol.is_some(), w.dir));
         let steps_of: Vec<i32> =
@@ -715,6 +726,9 @@ impl<'a> Content<'a> {
         let mark_at = |i: usize, slot: Slot, w: &Way, room: f64| -> MarkDrawn {
             let mut fate: Option<MarkFate> = None;
             let st = steps_of[i];
+            // a left or right mark at its side's middle: one at a corner steps down as up's and down's do
+            let side = w.dir.side() && slot.side();
+            let mut last = side;
             let m = if st < 0 {
                 let t = w.symbol.clone().unwrap_or_else(|| match &w.shortcut {
                     Some(MarkContent::Text { text, .. }) => text.clone(),
@@ -725,7 +739,9 @@ impl<'a> Content<'a> {
                 let drop = if Some(i) == first_shortcut { yield_::DROP_SHORTCUT } else { yield_::DROP_DOWN_SHORTCUT };
                 let s = w.shortcut.as_ref().expect("a shortcut");
                 let shown = if matches!(s, MarkContent::Text { .. }) {
-                    self.stepped(s, st, room, cell, looks)
+                    let shown = self.stepped(s, st, room, cell, looks, side);
+                    last &= shown == self.rung(s, ladder(s, true).len() as i32, looks, true);
+                    shown
                 } else {
                     s.clone()
                 };
@@ -735,8 +751,8 @@ impl<'a> Content<'a> {
                 self.shortcut_mark(&shown, slot, drop, cell, content, looks, snap)
             };
             let m = match w.dir {
-                Dir::Left => MarkDrawn { drop: yield_::DROP_LEFT, ..m },
-                Dir::Right => MarkDrawn { drop: yield_::DROP_RIGHT, ..m },
+                Dir::Left => MarkDrawn { drop: yield_::DROP_LEFT, last, ..m },
+                Dir::Right => MarkDrawn { drop: yield_::DROP_RIGHT, last, ..m },
                 _ => m,
             };
             let text = matches!(w.shortcut, Some(MarkContent::Text { .. }));
@@ -764,19 +780,27 @@ impl<'a> Content<'a> {
             .collect()
     }
 
-    fn stepped(&self, s: &MarkContent, from: i32, room: f64, cell: &Rect, looks: &Looks<'_>) -> MarkContent {
+    fn stepped(
+        &self,
+        s: &MarkContent,
+        from: i32,
+        room: f64,
+        cell: &Rect,
+        looks: &Looks<'_>,
+        side: bool,
+    ) -> MarkContent {
         let MarkContent::Text { named, .. } = s else { return s.clone() };
         if room == f64::INFINITY && !named {
-            return self.rung(s, from, looks);
+            return self.rung(s, from, looks, side);
         }
         let short =
             |r: &MarkContent| self.text_width(r, cell, looks) > room || *named && self.squeezed_past(r, cell, looks);
         let mut steps = from;
-        let ladder = s.ladder().len() as i32;
-        while steps < ladder && short(&self.rung(s, steps, looks)) {
+        let ladder = ladder(s, side).len() as i32;
+        while steps < ladder && short(&self.rung(s, steps, looks, side)) {
             steps += 1;
         }
-        self.rung(s, steps, looks)
+        self.rung(s, steps, looks, side)
     }
 
     fn squeezed_past(&self, mark: &MarkContent, cell: &Rect, looks: &Looks<'_>) -> bool {
@@ -857,8 +881,7 @@ impl<'a> Content<'a> {
         self.sides_settled(p.at)
     }
 
-    /// [corner]: as [CORNER_SIDES] has it.
-    fn char_slots(&self, ways: &[Way], corner: i32) -> Vec<(Slot, Way)> {
+    fn char_slots(&self, ways: &[Way]) -> Vec<(Slot, Way)> {
         let m = &self.env.marks;
         let mut slots: Vec<(Slot, Way)> = Vec::new();
         let mut order: Vec<&Way> = ways.iter().collect();
@@ -888,9 +911,6 @@ impl<'a> Content<'a> {
             let slot = match key_marks::shortcut_slot(at) {
                 Some(_) if short && at.middle() => {
                     key_marks::low_order(at).into_iter().filter_map(At::corner).find(|c| !used.contains(c))
-                }
-                Some(s) if short || (corner & if w.dir == Dir::Left { 1 } else { 2 }) != 0 => {
-                    key_marks::cornered(s, &used)
                 }
                 s => s.filter(|s| !used.contains(s)),
             };
@@ -931,15 +951,16 @@ impl<'a> Content<'a> {
             top: bx.top,
             way: None,
             text: false,
+            last: false,
         }
     }
 
-    fn rung(&self, s: &MarkContent, steps: i32, looks: &Looks<'_>) -> MarkContent {
+    fn rung(&self, s: &MarkContent, steps: i32, looks: &Looks<'_>, side: bool) -> MarkContent {
         let MarkContent::Text { text, .. } = s else { return s.clone() };
         let sl = looks.shortcut();
         let width = |t: &str| self.measure(t, &sl, sl.weight(), self.shortcut_size()).bx.width();
         let mut now = MarkContent::text(text.clone(), None, None);
-        for t in s.ladder().into_iter().take(steps.max(0) as usize) {
+        for t in ladder(s, side).into_iter().take(steps.max(0) as usize) {
             let take = match (&t, &now) {
                 (MarkContent::Text { text: tt, .. }, MarkContent::Text { text: nt, .. }) => width(tt) < width(nt),
                 (MarkContent::Text { .. }, _) => false,
@@ -987,7 +1008,7 @@ impl<'a> Content<'a> {
             other => panic!("not a shortcut's mark: {other:?}"),
         };
         let top = drawn.ink.top;
-        MarkDrawn { drawn, slot, drop, top, way: None, text: false }
+        MarkDrawn { drawn, slot, drop, top, way: None, text: false, last: false }
     }
 
     fn with_lock(&self, key: &ExpandedKey, marks: Vec<MarkDrawn>, content: &Rect, snap: bool) -> Vec<MarkDrawn> {
@@ -1020,7 +1041,7 @@ impl<'a> Content<'a> {
             Some("lock"),
         );
         let top = drawn.ink.top;
-        MarkDrawn { drawn, slot, drop: yield_::DROP_SHORTCUT, top, way: None, text: false }
+        MarkDrawn { drawn, slot, drop: yield_::DROP_SHORTCUT, top, way: None, text: false, last: false }
     }
 }
 
@@ -1056,6 +1077,21 @@ fn steps(w: &Way, short: Option<i32>) -> i32 {
         (None, Some(MarkContent::Text { text, .. })) if cluster_ends(text).len() == 1 => short.unwrap_or(0) - 1,
         _ => short.unwrap_or(0),
     }
+}
+
+/// A text's steps where it has no room: up's and down's [MarkContent::ladder]; a left or right one, which stays at its
+/// side's middle with no corner to take more room in, one character and 「…」, then the character alone, never the sign.
+fn ladder(s: &MarkContent, side: bool) -> Vec<MarkContent> {
+    if !side {
+        return s.ladder();
+    }
+    let MarkContent::Text { text, sign, named, .. } = s else { return Vec::new() };
+    let one = &text[..cluster_ends(text).first().copied().unwrap_or(0)];
+    [format!("{one}{SIDE_ELLIPSIS}"), one.to_string()]
+        .into_iter()
+        .filter(|t| !one.is_empty() && t != text)
+        .map(|t| MarkContent::Text { text: t, shorter: None, shortest: None, sign: sign.clone(), named: *named })
+        .collect()
 }
 
 fn fate_of(s: &MarkContent, shown: &MarkContent) -> MarkFate {
@@ -1096,4 +1132,22 @@ fn slot_box(slot: Slot, w: f64, h: f64, content: &Rect, h_pad: f64, v_pad: f64) 
         content.top + v_pad
     };
     Rect::new(x, y, x + w, y + h)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Kotlin's LoneMarkInkTest: a lone mark is centred by its ink, and by the font's extent where it has none
+    #[test]
+    fn a_lone_mark_is_boxed_by_its_ink_or_the_fonts_extent_without_one() {
+        let inked = TextMetrics { advance: 10.0, ink: Rect::new(1.0, -18.0, 9.0, -14.0), top: -20.0, bottom: 5.0 };
+        let empty = TextMetrics { advance: 10.0, ink: Rect::new(0.0, 0.0, 0.0, 0.0), top: -20.0, bottom: 5.0 };
+        for mark in ["ˇ", "乛"] {
+            let b = Measured::new(mark, inked, 23.0, "sans", 400, 1.0, 0.0, None).bx;
+            assert_eq!((b.left, b.top, b.right, b.bottom), (1.0, -18.0, 9.0, -14.0), "{mark}");
+            let b = Measured::new(mark, empty, 23.0, "sans", 400, 1.0, 0.0, None).bx;
+            assert_eq!((b.left, b.top, b.right, b.bottom), (0.0, -20.0, 0.0, 5.0), "{mark}");
+        }
+    }
 }

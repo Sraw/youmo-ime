@@ -45,8 +45,10 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
         visibility = View.GONE
         contentDescription = ctx.getString(R.string.aux_code_button)
         setGlyph(ctx.getString(R.string.aux_code_glyph))
+        // a function key's colours, as 分词 and ⌫: a bare glyph at the words' end was read as one more word
+        setChip(theme.altKeyBackgroundColor, theme.altKeyTextColor, theme.accentKeyBackgroundColor, theme.accentKeyTextColor)
         setOn(false)
-        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        fixIconSize(ctx.dp(AUX_GLYPH_DP))
     }
 
     // turned off from here as a character is written
@@ -98,5 +100,10 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
         if (endPx > 0 && petRoom.layoutParams.width != endPx) petRoom.updateLayoutParams { width = endPx }
         val words = horizontalView.layoutParams as ViewGroup.MarginLayoutParams
         if (words.marginStart != startPx) horizontalView.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginStart = startPx }
+    }
+
+    private companion object {
+        // a little under the icons' 20 dp, inside its block
+        const val AUX_GLYPH_DP = 17
     }
 }

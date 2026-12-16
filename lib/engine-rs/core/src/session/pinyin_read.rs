@@ -17,7 +17,7 @@ use crate::data::{NO_WORD, PinyinData};
 use crate::lattice::{Candidate, DEFAULT_WORDS, UserWords};
 use crate::learn::habit_ranker::Tier;
 use crate::phrase::PartsLookup;
-use crate::phrase::{AsideCandidates, CommonWordBook, Found, Now, Phrase};
+use crate::phrase::{AsideCandidates, CommonWordBook, EmojiCandidates, Found, Now, Phrase};
 use crate::pinyin::{CHAIZI, Keyed, Kind, NineKeyLetters, SEPARATOR, SyllableGraph, ZhuyinKeys, syllables};
 use crate::text::{Text, code_point_count, code_points, is_ideographic, lossy, u16s};
 use crate::user::UserModel;
@@ -417,7 +417,7 @@ impl<'d> PinyinSession<'d> {
         let page = self.p.page_size;
         let read_placed = with_phrases(&read);
         let read_held = coarse.held(&read_placed, page, &kept);
-        // the emoji go with the reading shown first; built-ins of a word only where the input is not their key
+        // the emoji go with the readings shown first, never a coarse one held back; built-ins of a word only where the input is not their key
         let now = || time.unwrap_or_else(|| self.now());
         let word_phrases = |word: &str| {
             if self.p.built_in_phrases && placed.is_empty() {
@@ -438,10 +438,12 @@ impl<'d> PinyinSession<'d> {
                 read.iter().find(|c| c.text == word).and_then(|c| self.entries(c, Some(&graph)))
             })
         };
-        let first_shown = {
+        let shown_first = {
             let mut shown = coarse.order(&read_placed, page, &read_held);
             in_blocks(&mut shown);
-            shown.first().cloned()
+            shown.retain(|c| !holds(&read_held, c));
+            shown.truncate(EmojiCandidates::NAMES);
+            shown
         };
         let with_aside = AsideCandidates::place(
             &read,
@@ -453,7 +455,7 @@ impl<'d> PinyinSession<'d> {
             |c: &Cand| c.end == rest,
             as_text,
             &word_phrases,
-            Some(first_shown.as_ref()),
+            Some(&shown_first),
             |c: &Cand| ordered.tier(c) == Some(Tier::Lifted),
         );
         let same = with_aside.aside.is_empty();

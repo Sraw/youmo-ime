@@ -29,7 +29,10 @@ impl ClipboardSearch {
     /// "syllables" are Latin letters, never typed ([letters]); ü's lve and nve are also lue and nue, as often typed.
     pub fn of(char_syllables: &HashMap<u32, Vec<i32>>) -> Self {
         let spelled = |ids: &Vec<i32>| {
-            let mut out: Vec<_> = ids.iter().map(|&id| syllables().spelling(id)).collect();
+            // an id off the table (data built for another one) is one reading lost, not every character's
+            let known = 0..syllables().count() as i32;
+            let mut out: Vec<_> =
+                ids.iter().filter(|id| known.contains(id)).map(|&id| syllables().spelling(id)).collect();
             for (spelling, typed) in [("lve", "lue"), ("nve", "nue")] {
                 if out.contains(&spelling) {
                     out.push(typed);

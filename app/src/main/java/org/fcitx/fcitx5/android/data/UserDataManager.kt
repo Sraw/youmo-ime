@@ -46,6 +46,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.BackupRoom
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.utils.ZipEnd
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
+import org.fcitx.fcitx5.android.pack.OpenedFile
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.errorRuntime
 import org.fcitx.fcitx5.android.utils.extract
@@ -297,7 +298,7 @@ object UserDataManager {
             if (it is IOException && it !is ZipException && it !is EOFException) throw it
             null
         }
-        (first ?: errorRuntime(R.string.exception_user_data_not_a_backup)).name == "youmo-backup.json"
+        (first ?: errorRuntime(R.string.exception_user_data_not_a_backup)).name == OpenedFile.BACKUP_MANIFEST
     }
 
     /** A new backup checked, nothing of the phone's touched. */

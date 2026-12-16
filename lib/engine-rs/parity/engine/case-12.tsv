@@ -93,8 +93,8 @@ c	亰	亸	亳	亶	亱	亹	亵
 e	engine-pinyin	0	12290	1
 =	亰		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-pinyin	0	110	1
 =		an	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	下	丌	丑	三	一乯	上	丐
@@ -346,8 +346,8 @@ e	engine-pinyin	0	111	1
 c	仇	仈	仆	丗	仈乵	丁	丐
 @uptime	26008
 e	engine-pinyin	0	110	1
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗	丁
 pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -571,8 +571,8 @@ e	engine-pinyin	0	111	1
 c	仇	仈	仆	丗	仈乵	丁	丐
 @uptime	42403
 e	engine-pinyin	0	110	1
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗	丁
 pm	0-3
 @uptime	43233
 e	engine-pinyin	0	103	1
@@ -625,8 +625,8 @@ e	engine-pinyin	0	111	1
 c	仇	仈	仆	丗	仈乵	丁	丐
 @uptime	46926
 e	engine-pinyin	0	110	1
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗	丁
 pm	0-3
 @uptime	47099
 e	engine-pinyin	0	103	1
@@ -641,8 +641,8 @@ e	engine-pinyin	6	0	1
 c	乲乢乄
 @uptime	48552
 e	engine-pinyin	0	97	1
-=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	丅	下	丏	七	万
+=		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	😀	😁	丅	下	丏
 e	engine-pinyin	0	110	1
 =		an	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	下	一乯	丌	丑	三	上	丐
@@ -757,8 +757,8 @@ e	engine-pinyin	0	111	1
 =		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乵	丁	丐
 e	engine-pinyin	0	110	1
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗	丁
 pm	0-3
 @uptime	57085
 e	engine-pinyin	0	103	1
@@ -1243,16 +1243,16 @@ e	engine-pinyin	0	104	1
 c	亃	于	二	丅	予	亟	些
 @uptime	96574
 e	engine-pinyin	0	105	1
-=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	些	一	亚	亏	五
+=		shi	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	😀	😁	些	一	亚
 @uptime	96828
 e	engine-pinyin	0	116	1
 =		shi t	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
 c	二亦	二交	些亦	于亦	一亦	于	二
 @uptime	97481
 e	engine-pinyin	1	0	1
-=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	些	一	亚	亏	五
+=		shi	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	😀	😁	些	一	亚
 @uptime	97576
 e	engine-pinyin	0	116	1
 =		shi t	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
@@ -1532,8 +1532,8 @@ e	engine-pinyin	0	111	1
 =		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乵	丁	丐
 e	engine-pinyin	0	110	1
-=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁
+=		zhon	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗	丁
 pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -2241,16 +2241,16 @@ h						a	j
 @uptime	153963
 e	engine-wubi	0	118	1
 =		ov	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	仇乻亭	亿	一	丁	七	丅	丷
-h		l	dc	dc	dc	dc	dc
+c	仇乻亭	亿	😀	😁	一	丁	七
+h		l			dc	dc	dc
 e	engine-wubi	0	121	1
 =		ovy	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	七乂亶丂
 h	j
 e	engine-wubi	1	0	1
 =		ov	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	仇乻亭	亿	一	丁	七	丅	丷
-h		l	dc	dc	dc	dc	dc
+c	仇乻亭	亿	😀	😁	一	丁	七
+h		l			dc	dc	dc
 e	engine-wubi	0	121	1
 =		ovy	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	七乂亶丂
@@ -2820,16 +2820,16 @@ h			b	d	o	q	t
 @uptime	180713
 e	engine-wubi	0	105	1
 =		ji	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乭	七	丆	书	乭人	丶	龘
-h	mc	ovdc	kgdd	ngmo	no	ur	vu
+c	乭	七	🔥	丆	书	乭人	丶
+h	mc	ovdc		kgdd	ngmo	no	ur
 e	engine-wubi	0	106	1
 =		jij	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	龘龜
 h	t
 e	engine-wubi	1	0	1
 =		ji	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乭	七	丆	书	乭人	丶	龘
-h	mc	ovdc	kgdd	ngmo	no	ur	vu
+c	乭	七	🔥	丆	书	乭人	丶
+h	mc	ovdc		kgdd	ngmo	no	ur
 @uptime	180786
 e	engine-wubi	0	106	1
 =		jij	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -2874,8 +2874,8 @@ c	东	並	个	丷	乌	仃于乑	于
 h						a	j
 e	engine-wubi	0	118	1
 =		ov	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	仇乻亭	亿	一	丁	七	丅	丷
-h		l	dc	dc	dc	dc	dc
+c	仇乻亭	亿	😀	😁	一	丁	七
+h		l			dc	dc	dc
 @uptime	181512
 e	engine-wubi	1	0	1
 =		o	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -2883,8 +2883,8 @@ c	东	並	个	丷	乌	仃于乑	于
 h						a	j
 e	engine-wubi	0	118	1
 =		ov	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	仇乻亭	亿	一	丁	七	丅	丷
-h		l	dc	dc	dc	dc	dc
+c	仇乻亭	亿	😀	😁	一	丁	七
+h		l			dc	dc	dc
 e	engine-wubi	0	121	1
 =		ovy	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	七乂亶丂
@@ -3359,8 +3359,8 @@ h						a	j
 @uptime	208638
 e	engine-wubi	0	118	1
 =		ov	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	仇乻亭	亿	一	丁	七	丅	丷
-h		l	dc	dc	dc	dc	dc
+c	仇乻亭	亿	😀	😁	一	丁	七
+h		l			dc	dc	dc
 e	engine-wubi	0	121	1
 =		ovy	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	七乂亶丂
@@ -3681,8 +3681,8 @@ c	东	並	个	丷	乌	仃于乑	于
 h						a	j
 e	engine-wubi	0	118	1
 =		ov	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	仇乻亭	亿	一	丁	七	丅	丷
-h		l	dc	dc	dc	dc	dc
+c	仇乻亭	亿	😀	😁	一	丁	七
+h		l			dc	dc	dc
 @uptime	225644
 e	engine-wubi	0	121	1
 =		ovy	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -3716,8 +3716,8 @@ c	东	並	个	丷	乌	仃于乑	于
 h						a	j
 e	engine-wubi	0	118	1
 =		ov	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	仇乻亭	亿	一	丁	七	丅	丷
-h		l	dc	dc	dc	dc	dc
+c	仇乻亭	亿	😀	😁	一	丁	七
+h		l			dc	dc	dc
 e	engine-wubi	0	121	1
 =		ovy	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	七乂亶丂

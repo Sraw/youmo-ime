@@ -547,6 +547,7 @@ class RustEditingTest {
         assertFalse("a terminal takes Return as its key", RustEditing.newlineCommits(EditorTraits(isMultiLine = true, isRawKeyInput = true)))
         assertFalse("the next bit, not the multi-line one", RustEditing.newlineCommits(EditorTraits(showsLines = true)))
         assertFalse(RustEditing.newlineCommits(EditorTraits()))
+        assertTrue("a chat box of one line whose Return sends", RustEditing.newlineCommits(EditorTraits(sends = true, isPlainText = true)))
     }
 
     @Test

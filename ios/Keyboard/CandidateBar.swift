@@ -15,6 +15,7 @@ final class CandidateBar: UIView {
     /// 形: an aux code after the pinyin, or none again.
     var auxCode: (() -> Void)?
     private let auxKey = UIButton(type: .system)
+    private let auxChip = UILabel()
     /// ⌄ held: the keyboard hidden.
     var expandHeld: (() -> Void)?
     var expanded = false {
@@ -187,9 +188,22 @@ final class CandidateBar: UIView {
         dropKey.widthAnchor.constraint(equalToConstant: 36).isActive = true
         dropKey.addAction(UIAction { [weak self] _ in self?.dropPredictions?() }, for: .touchUpInside)
         auxKey.accessibilityIdentifier = "aux-code"
-        auxKey.setTitle("形", for: .normal)
-        auxKey.titleLabel?.font = .systemFont(ofSize: 18)
-        auxKey.widthAnchor.constraint(equalToConstant: 36).isActive = true
+        // a function key's block, as 分词 and ⌫ (Android's ToolButton chip): a bare 形 at the words' end read as a word
+        auxChip.text = "形"
+        auxChip.font = .systemFont(ofSize: 15)
+        auxChip.textAlignment = .center
+        auxChip.layer.cornerRadius = 6
+        auxChip.layer.masksToBounds = true
+        auxChip.isUserInteractionEnabled = false
+        auxChip.translatesAutoresizingMaskIntoConstraints = false
+        auxKey.addSubview(auxChip)
+        NSLayoutConstraint.activate([
+            auxKey.widthAnchor.constraint(equalToConstant: 36),
+            auxChip.centerXAnchor.constraint(equalTo: auxKey.centerXAnchor),
+            auxChip.centerYAnchor.constraint(equalTo: auxKey.centerYAnchor),
+            auxChip.widthAnchor.constraint(equalToConstant: 30),
+            auxChip.heightAnchor.constraint(equalToConstant: 28),
+        ])
         auxKey.addAction(UIAction { [weak self] _ in self?.auxCode?() }, for: .touchUpInside)
         expandKey.accessibilityIdentifier = "expand"
         // the idle bar's 隐藏键盘, in the same place
@@ -339,7 +353,8 @@ final class CandidateBar: UIView {
         nextPage.isHidden = !shown.hasNextPage || expanded
         dropKey.isHidden = !shown.predicting || shown.candidates.isEmpty || expanded
         auxKey.isHidden = !shown.auxCodeOffered || expanded
-        auxKey.setTitleColor((shown.auxCodeOn ? color("accentKey") ?? .systemBlue : color("candidateText")) ?? tintColor, for: .normal)
+        auxChip.backgroundColor = shown.auxCodeOn ? color("accentKey") ?? .systemBlue : color("altKey") ?? .systemGray4
+        auxChip.textColor = shown.auxCodeOn ? color("accentKeyText") ?? .white : color("altKeyText") ?? .label
         auxKey.accessibilityLabel = shown.auxCodeOn ? "辅助码，已开" : "辅助码"
         expandKey.isHidden = shown.candidates.isEmpty
         // its place kept with one page, so × and it do not move

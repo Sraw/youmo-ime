@@ -323,7 +323,7 @@ impl Kept {
             Self::Track(t) => o.flag(t.started(i.field(), i.flag(), i.flag())),
             Self::Typing(t) => match op {
                 0 => {
-                    t.typed(i.flag(), i.number());
+                    t.typed(i.flag());
                     o
                 }
                 1 => {
@@ -336,16 +336,13 @@ impl Kept {
                 }
                 // the keys draw strokes now: the field, input method and keyboard's say, typed or its letter's report to come
                 4 => {
-                    let composing = t.strokes_ok(i.number());
-                    let (chosen, password, address, temp_mode) = (i.flag(), i.flag(), i.flag(), i.flag());
+                    let composing = t.typing(i.number());
+                    let (chosen, password, temp_mode) = (i.flag(), i.flag(), i.flag());
                     let (im, filters) = (i.text(), i.flag());
                     let writes = Writes { im: &im, password, temp_mode, ..Writes::default() };
-                    o.flag(Draws { chosen, address, composing, filters, writes }.keys())
+                    o.flag(Draws { chosen, composing, filters, writes }.keys())
                 }
-                _ => {
-                    let now = i.number();
-                    o.flag(t.guarded(now)).flag(t.strokes_ok(now))
-                }
+                _ => o.flag(t.typing(i.number())),
             },
             Self::Taps(t) => {
                 if op == 2 {

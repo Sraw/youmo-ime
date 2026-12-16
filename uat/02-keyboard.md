@@ -267,9 +267,9 @@
 
 ### KB-42 [P1] 打着拼音时在键上画一笔：发出这一笔，不打字母
 - **前提**：笔画开。
-- **操作**：打 hao；从 w 往右划过三个键抬起（横）；从 t 往下划两行（竖）；从 o 往左下划（撇）；从 e 往右下划（点）；从 e 往右划再往下拐（折）；再从 x 往上划两行；接着从 x（最下一行）往下划一个多键高、在 e 上往右下划一个多键高、在 a 上往右划一个多键高（都要超过 **笔画筛选灵敏度** 的距离，默认「中」是 0.48 个键高，约 4mm）；再点一下 q。然后在 **输入法 → 拼音** 里把 **键盘** 选成「14 键」，打 hao，从 GH 往下划两行；再把键盘选成「九键」，点 9 2 6 4，从 2 往右下划。最后键盘换回全键盘，横过手机（分体），打 hao，从 T 和 Y 中间的空白处往下划两行，再在空白处点一下。
-- **预期**：划的时候画出手指走过的线，抬手后编码行末尾依次多出 一 丨 丿 丶 乛，候选跟着筛，没有打出字母，也没有滑行出词。往上划不算一笔，编码行不变。短的那三下也各是一笔（竖、点、横），不打出角标（短过灵敏度的距离是点按，见 KB-101）；点一下 q 照常打出 q。14 键、九键上一样能画（14 键上竖、九键上点）。分体时从中间空白处起笔也是一笔（竖），点一下空白处什么也不发生。
-- **JVM**：`StrokeUatTest.aStrokeDrawnWhilePinyinIsTypedIsSentAsOneTheKeysNone`（26 键短的、长的五种笔画都只发笔画键，没有滑行，向上不发，点按照旧；门槛见 `GlideGestureTest`）、`StrokeUatTest.theNineAndFourteenKeysSendAStrokeToo`（拼音九键、14 键、18 键和双拼九键各发一笔，不发别的键）、`StrokeUatTest.aStrokeStartsInTheSplitGapTooATapOrAGlideThereDoNothing`（横屏分体，从中间空白起笔发一笔，点空白不发键，开滑行输入时从空白划不滑行；空白怎么认见 `SplitGapTest`）、`aSecondFingerOnALetterWhileOneRestsInTheGapTypesIt`（一指停在空白、另一指点字母照常打字母）、`aStrokeFromTheGapCancelledSendsNothingAndLeavesNoTrail`（划到一半被取消不发、线消失）、`noOtherLayoutHasAGap` 和 `theSweepFindsTheSplitGap`（不分体的全键盘、单手、14 键、18 键、九键、注音都没有空白，分体的有）；筛候选见 `StrokeFilterUatTest`；设备上不跑。
+- **操作**：打 hao；从 w 往右划过三个键抬起（横）；从 t 往下划两行（竖）；从 o 往左下划（撇）；从 e 往右下划（点）；从 e 往右划再往下拐（折）；再从 x 往上划两行；接着从 x（最下一行）往下划一个多键高、在 e 上往右下划一个多键高、在 a 上往右划一个多键高（都要超过 **笔画筛选灵敏度** 的距离，默认「中」是 0.48 个键高，约 4mm）；再点一下 q。然后在 **输入法 → 拼音** 里把 **键盘** 选成「14 键」，打 hao，从 GH 往下划两行；再把键盘选成「九键」，点 9 2 6 4，从 2 往右下划。最后键盘换回全键盘，横过手机（分体），打 hao，从 T 和 Y 中间的空白处往下划两行，再在空白处点一下。最后到测试页「网址」框（`url`），切到拼音打 hao，从 w 往右划过三个键。
+- **预期**：划的时候画出手指走过的线，抬手后编码行末尾依次多出 一 丨 丿 丶 乛，候选跟着筛，没有打出字母，也没有滑行出词。往上划不算一笔，编码行不变。短的那三下也各是一笔（竖、点、横），不打出角标（短过灵敏度的距离是点按，见 KB-101）；点一下 q 照常打出 q。14 键、九键上一样能画（14 键上竖、九键上点）。分体时从中间空白处起笔也是一笔（竖），点一下空白处什么也不发生。网址框里也一样是一笔横（0.7.3 起只有密码框不画，见 KB-43）。
+- **JVM**：`StrokeUatTest.aStrokeDrawnWhilePinyinIsTypedIsSentAsOneTheKeysNone`（26 键短的、长的五种笔画都只发笔画键，没有滑行，向上不发，点按照旧；门槛见 `GlideGestureTest`）、`StrokeUatTest.theNineAndFourteenKeysSendAStrokeToo`（拼音九键、14 键、18 键和双拼九键各发一笔，不发别的键）、`StrokeUatTest.aStrokeStartsInTheSplitGapTooATapOrAGlideThereDoNothing`（横屏分体，从中间空白起笔发一笔，点空白不发键，开滑行输入时从空白划不滑行；空白怎么认见 `SplitGapTest`）、`aSecondFingerOnALetterWhileOneRestsInTheGapTypesIt`（一指停在空白、另一指点字母照常打字母）、`aStrokeFromTheGapCancelledSendsNothingAndLeavesNoTrail`（划到一半被取消不发、线消失）、`noOtherLayoutHasAGap` 和 `theSweepFindsTheSplitGap`（不分体的全键盘、单手、14 键、18 键、九键、注音都没有空白，分体的有）、`StrokeUatTest.anAddresssFieldDrawsStrokesAPasswordsNone`（网址、邮箱框发笔画，密码、看得见的密码框不发）；筛候选见 `StrokeFilterUatTest`；设备上不跑。
 
 ### KB-144 [P1] 笔画筛选开着，键上自己设了下滑「笔画：横」：打着拼音往下滑发横，不画竖（GitHub #14）
 - **前提**：B0；**通用输入** 的 **在键上划** 选「笔画筛选」；**按键 → 按键字符和快捷键 → 全键盘**，点 q，**下滑** 选命令「笔画：横」，确定（q 的上滑不动）。
@@ -277,19 +277,19 @@
 - **预期**：q 下滑后编码行末尾多一个 一（横），不是 丨（竖），候选按横筛；w 下滑（没设）多一个 丨（竖）；q 上滑（没设，默认长按首选）照样当成画笔画，往上划不算一笔，编码行不变；q 往右划是画出的横。都不打出 q、w 的字母或角标。把 **在键上划** 改回「关」后 q 下滑照样发横（ST-120）。
 - **JVM**：`SwipeSlotsUatTest.underStrokeFilterAKeysOwnWayWinsItsOtherWaysAndOtherKeysStillDraw`（全键盘：q 下滑发横、w 下滑画竖、q 上滑不发）、ime-core `GlideTouchTest.aStrokeAlongAWayTheKeySetIsTheKeysOtherWaysStillDrawn`（偏上下才归键，偏横、没设的方向照样是笔画）、`KeySwipeTest.theWaysAKeysOwnSwipeWinsAreTheOnesTheUserSetToATextOrACommand`（只算用户设的命令和文字，长按首选、空、预设和关掉的方向不算）；设备上不跑。
 
-### KB-350 [P1] 刚上屏、刚删空马上下划：不全选、不剪切，停一下再划照常
+### KB-350 [P1] 刚上屏、刚删空马上下划：照常全选、剪切
 - **前提**：笔画开；**按键 → 长按和滑动** 的 **打字时不触发编辑类滑动** 开着（默认）。测试页「普通文本」框先打几个字。
-- **操作**：打 hao，点空格上屏，马上（不到半秒）在 a 上往下划一行；停 1 秒以上再在 a 上往下划一行；打 hao，按退格删空，马上在 x 上往下划一行。
-- **预期**：上屏后马上那一划什么也不做：没有全选、没有打出 a、编码行空着，键盘上方提示条说「打字时这个滑动不触发；先上屏或停一下再划（可在 按键 → 长按和滑动 里关掉）」（头 3 次才说）。停 1 秒后再划是全选。删空后马上在 x 上划不剪切、什么也不出。
-- **JVM**：`SwipeSlotsUatTest.aSwipeThatEditsJustAfterAPickDoesNothingAMomentLaterItRuns`（a 下滑：上屏后 300 ms 不全选、900 ms 全选；提示只出 3 次）；Rust `key_touches/tests.rs` 的 700 ms 宽限、`typing.rs` 的 `a_pick_guards_for_a_moment`。
-- **iOS、鸿蒙**：打字时划了不触发由 KB-351 的 harness 测试查（iOS testAnEditingSwipeWhileTypingDoesNothing，鸿蒙 KeySwipesHarness/anEditingSwipeWhileTypingDoesNothing）；鸿蒙提示只说 3 次由 `harmony/tools/harness.sh` 的 SwipesHarness/theGuardsNoticeIsSaidThreeTimes 查；刚上屏、刚删空马上划和停 1 秒后再划手工照做（规则在共用的 Rust 触摸里）。鸿蒙的 **打字时不触发编辑类滑动** 在设置页的 **外观** 里，提示条括号里写「设置 → 外观」。
+- **操作**：打 hao，在 a 上往下划一行；点空格上屏，马上（不到半秒）在 a 上往下划一行；点框里字的末尾取消全选，打 hao，按退格删空拼音，马上在 x 上往下划一行。
+- **预期**：打着拼音那一划什么也不做（笔画开时是一笔竖），键盘上方不出提示。上屏后马上那一划就是全选，不用停；删空后马上在 x 上划就是剪切：没选中字，整框剪掉，框里空了（被挡时框里的字原样留着）。只在编码区有字（或刚点了第一个字母、拼音还没显示出来）时才挡。
+- **JVM**：`SwipeSlotsUatTest.aSwipeThatEditsRightAfterAPickRunsAtOnce`（a 下滑：打着拼音不全选，上屏后马上全选）；Rust `key_touches/tests.rs` 的 `right_after_a_pick_a_swipe_runs`、`typing.rs` 的 `a_pick_ends_it_at_once`。
+- **iOS、鸿蒙**：harness 测试查打着拼音划了不触发、上屏后马上划就运行（iOS testAnEditingSwipeWhileTypingDoesNothing，鸿蒙 KeySwipesHarness/anEditingSwipeWhileTypingDoesNothing）；删空后马上划手工照做（规则在共用的 Rust 触摸里）。鸿蒙的 **打字时不触发编辑类滑动** 在设置页的 **外观** 里。
 
 ### KB-351 [P1] 没开笔画筛选、打着拼音下划 v：什么也不出，开关关掉照旧粘贴
-- **前提**：B0（**在键上划** 是「关」）；剪贴板里有一段字；装上以后这条提示还没出过 3 次（只在前 3 次出，出满了就清掉应用数据重来）。
-- **操作**：打 hao，在 v 上往下划一行；点空格上屏，停 1 秒后在 v 上往下划一行；在 **按键 → 长按和滑动** 关掉 **打字时不触发编辑类滑动**，回来打 hao，在 v 上往下划一行。
-- **预期**：打着拼音那一划什么也不出：不粘贴、不打 v，编码行还是 hao，提示条说一次（见 KB-350）。上屏停 1 秒后划是粘贴。关掉开关后，打着拼音下划 v 先上屏首选再粘贴（0.7.2 的做法）。
-- **JVM**：`SwipeSlotsUatTest.withoutTheStrokeFilterAnEditingSwipeWhileTypingDoesNothingTheSwitchOffRunsIt`；设备上跑一遍看提示条。
-- **iOS、鸿蒙**：harness 测试到「停 1 秒后划」为止（键是 g，命令是光标到开头）：iOS `ios/tools/sim-test.sh unit` 的 testAnEditingSwipeWhileTypingDoesNothing，鸿蒙 `harmony/tools/harness.sh` 的 KeySwipesHarness/anEditingSwipeWhileTypingDoesNothing；关掉开关那步和提示条手工照做（鸿蒙的开关在设置页 **外观** 里）。
+- **前提**：B0（**在键上划** 是「关」）；剪贴板里有一段字。
+- **操作**：打 hao，在 v 上往下划一行；点空格上屏，马上在 v 上往下划一行；在 **按键 → 长按和滑动** 关掉 **打字时不触发编辑类滑动**，回来打 hao，在 v 上往下划一行。
+- **预期**：打着拼音那一划什么也不出：不粘贴、不打 v，编码行还是 hao，不出提示（见 KB-350）。上屏后马上划就是粘贴。关掉开关后，打着拼音下划 v 先上屏首选再粘贴（0.7.2 的做法）。
+- **JVM**：`SwipeSlotsUatTest.withoutTheStrokeFilterAnEditingSwipeWhileTypingDoesNothingTheSwitchOffRunsIt`；设备上跑一遍看不出提示。
+- **iOS、鸿蒙**：harness 测试到「上屏后马上划」为止（键是 g，命令是光标到开头）：iOS `ios/tools/sim-test.sh unit` 的 testAnEditingSwipeWhileTypingDoesNothing，鸿蒙 `harmony/tools/harness.sh` 的 KeySwipesHarness/anEditingSwipeWhileTypingDoesNothing；关掉开关那步手工照做（鸿蒙的开关在设置页 **外观** 里）。
 
 ### KB-352 [P1] 打字时照常的滑动：上滑「？」、空格的编辑菜单、切换输入法、英文
 - **前提**：B0；**按键 → 按键字符和快捷键 → 全键盘**：q 的下滑设命令「编辑菜单」，w 的下滑设命令「光标到开头」，e 的下滑设命令「切输入法」。
@@ -307,9 +307,9 @@
 
 ### KB-43 [P1] 没打字、选了滑行输入、快速输入、英文和码表里划，都不是笔画
 - **前提**：笔画开。
-- **操作**：什么都没打时从 w 往右划过三个键；在 **通用输入** 的 **在键上划** 里选 **滑行输入**，打 hao 后同样划一次；再改选 **笔画筛选**，长按「符」进快速输入打 ab 后划一次；换到英文打 hel 后划一次；换到五笔打 wq 后划一次。
-- **预期**：没打字时划了不发笔画（按键照常）。选了滑行输入时这一划是滑行，不是笔画。快速输入里打的不是拼音，划了不发笔画。选了笔画筛选时英文、五笔里既不滑行也不发笔画（英文、码表没有笔画筛选，滑行要选滑行输入）。
-- **JVM**：`StrokeUatTest.withNothingTypedGlideChosenOrEnglishNoStrokeIsSent`；设备上不跑。
+- **操作**：什么都没打时从 w 往右划过三个键；在 **通用输入** 的 **在键上划** 里选 **滑行输入**，打 hao 后同样划一次；再改选 **笔画筛选**，长按「符」进快速输入打 ab 后划一次；换到英文打 hel 后划一次；换到五笔打 wq 后划一次。密码框、看得见的密码框（测试台 `types` 页的 `pw_text`、`pw_visible`）里放拼音键盘打 hao，从 w 往右划过三个键：设备上密码框自动换成英文（PR-03），这一步只在 JVM 上做。
+- **预期**：没打字时划了不发笔画（按键照常）。选了滑行输入时这一划是滑行，不是笔画。快速输入里打的不是拼音，划了不发笔画。选了笔画筛选时英文、五笔里既不滑行也不发笔画（英文、码表没有笔画筛选，滑行要选滑行输入）。密码框（含看得见的密码）里打着拼音划也不发笔画。
+- **JVM**：`StrokeUatTest.withNothingTypedGlideChosenOrEnglishNoStrokeIsSent`、`StrokeUatTest.anAddresssFieldDrawsStrokesAPasswordsNone`（密码框）；设备上不跑。
 
 ### KB-101 [P1] 打着拼音点键时手指滑了一点：还是点按这个键
 - **前提**：笔画开，**笔画筛选灵敏度** 是「中」（默认）。
@@ -813,7 +813,7 @@
 ### KB-137 [P1] 笔画键盘展开候选的 ⌫ 在右上
 - **前提**：B0-笔画（见 10-tables.md 的笔画一节）。
 - **操作**：点 丨 乛 一，点候选栏右边的 ⌄ 展开候选，截图。
-- **预期**：右边一列从上到下是 ⌫、↑（上页）、↓（下页）、⏎，⌫ 和笔画键盘上的 ⌫ 在同一边（笔画键盘的 ⌫ 在最上一行，和九键一样）。
+- **预期**：右边一列从上到下是 ⌫、↑（上页）、↓（下页）、⏎，⌫ 和笔画键盘上的 ⌫ 在同一边（笔画键盘的 ⌫ 在最上一行，和九键一样）。展开前的笔画键盘上，乛 丶 和 一 丨 丿 一样在键的上下正中（不偏在键的上半截）。
 - **JVM**：`BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm`（笔画在 ⌫ 在最上的键盘里）；设备上看真窗口里的样子。
 
 ## 首选加底色
@@ -941,8 +941,8 @@
 
 ### KB-148 [P1] 鸿蒙：字母键上滑、下滑、长按，一串快按不丢键
 - **前提**：B0，鸿蒙。
-- **操作**：打 nihao 不按空格，a 下滑，删空；e 上滑；打「你好」，停 1 秒后 a 下滑，再打「我们」；按住 q 约 0.6 秒松手；一次注入里连着点 nihaonihao；两根手指同时按 n 和 a，三次。
-- **预期**：打字时 a 下滑什么也不做，拼音行还是 nihao（**打字时不触发编辑类滑动** 默认开，见 KB-350）；e 上滑打出 3；上屏停 1 秒后 a 下滑全选，「我们」换掉整段；q 长按打出 1；快按的十个键都在拼音行里；两指按的六个字母也都在。
+- **操作**：打 nihao 不按空格，a 下滑，删空；e 上滑；打「你好」，上屏后马上 a 下滑，再打「我们」；按住 q 约 0.6 秒松手；一次注入里连着点 nihaonihao；两根手指同时按 n 和 a，三次。
+- **预期**：打字时 a 下滑什么也不做，拼音行还是 nihao（**打字时不触发编辑类滑动** 默认开，见 KB-350）；e 上滑打出 3；上屏后马上 a 下滑全选，「我们」换掉整段；q 长按打出 1；快按的十个键都在拼音行里；两指按的六个字母也都在。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeySwipesHarness.letterSwipesHoldAndQuickTaps。
 
 ### KB-149 [P1] 鸿蒙：滑行输入默认关，打开后划出词
@@ -963,7 +963,7 @@
 - **鸿蒙**：`harmony/tools/harness.sh` 的 SwipesHarness.spaceSlideMovesInThePreedit。
 
 ### KB-160 [P1] 鸿蒙：备份带来的自定义滑动：滑选、手指选输入法、文字
-- **前提**：B0，鸿蒙；`key_swipes` 把 g 下滑设成滑选、s 下滑设成选输入法、d 上滑设成「好的」、h 上滑设成剪贴板；设置页 **外观** 里关掉 **打字时不触发编辑类滑动**（开着时刚上屏马上划的那几下什么也不做，见 KB-350）。
+- **前提**：B0，鸿蒙；`key_swipes` 把 g 下滑设成滑选、s 下滑设成选输入法、d 上滑设成「好的」、h 上滑设成剪贴板；设置页 **外观** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音划的那几下什么也不做，见 KB-350）。
 - **操作**：打「你好我们」，g 下滑约一个键高再往左滑，松手，点 ⌫（开始往左拉以后别再往下带：往左拉起来之后每往下约 28dp，选区的活动端就挪一行，只有一行字时它跳到末尾，选区就没了；往下滑出滑选的那一段不算）；d 上滑；s 下滑后直接松手，打 ok；h 上滑。
 - **预期**：滑的时候选区跟着手指变长，⌫ 删掉选中的四个字；d 打出「好的」；s 下滑出一排输入法，松手换到英文，打出 ok；h 打开剪贴板。
 
@@ -980,7 +980,7 @@
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeySwipesHarness.hiddenWhileBackspaceHeldStopsDeleting。
 
 ### KB-163 [P1] 鸿蒙：滑选往上选一行
-- **前提**：B0，鸿蒙；`key_swipes` 把 g 上滑设成滑选；设置页 **外观** 里关掉 **打字时不触发编辑类滑动**（开着时刚上屏马上划的那几下什么也不做，见 KB-350）。
+- **前提**：B0，鸿蒙；`key_swipes` 把 g 上滑设成滑选；设置页 **外观** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音划的那几下什么也不做，见 KB-350）。
 - **操作**：打「你好」，回车，打「我们」；g 往上滑三个键宽、同时往左一个键宽，松手，点 ⌫。
 - **预期**：选区从光标往上伸到第一行，⌫ 删掉选中的，换行也删掉。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeySwipesHarness.swipeSelectUpALine。
@@ -1026,7 +1026,7 @@
 - **预期**：确认页写着能用在拼音的键盘；键盘是导入的 17 键，前五个候选里有「你好」，点了上屏。
 
 ### KB-301 [P1] 鸿蒙：滑动命令光标到开头/结尾、选中至文首/文尾
-- **前提**：B0，鸿蒙；`key_swipes` 把 d 上滑设成「好」、f 下滑设成光标到开头、g 下滑设成光标到结尾、j 下滑设成选中至文尾、k 下滑设成选中至文首；设置页 **外观** 里关掉 **打字时不触发编辑类滑动**（开着时刚上屏马上划的那几下什么也不做，见 KB-350）。
+- **前提**：B0，鸿蒙；`key_swipes` 把 d 上滑设成「好」、f 下滑设成光标到开头、g 下滑设成光标到结尾、j 下滑设成选中至文尾、k 下滑设成选中至文首；设置页 **外观** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音划的那几下什么也不做，见 KB-350）。
 - **操作**：打「你好我们」；f 下滑、d 上滑；g 下滑、d 上滑；f 下滑、d 上滑、j 下滑、点 ⌫；打「你好」，k 下滑、点 ⌫。
 - **预期**：「好」先加在最前，再加在最后，再加在最前（「好好你好我们好」）；选中至文尾后 ⌫ 只剩「好」；末尾打「你好」后选中至文首，⌫ 删光。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeySwipesHarness.swipeCommandsToTheEnds。
@@ -1049,7 +1049,7 @@
 ### KB-312 [P1] 鸿蒙：候选词注音（拼音、注音符号）
 - **前提**：B0，鸿蒙。
 - **操作**：候选词注音设「拼音」（`engine/CandidateReading` Pinyin），打「nihao」，截候选栏；再设「注音符号」，打「nihao」，截候选栏。
-- **预期**：拼音时每个字上方标出带声调的读音（「你好」上是 nǐ hǎo），候选栏变高；注音符号时读音竖排在每个字右边，候选栏不变高；两种都照常能点选「你好」。
+- **预期**：拼音时每个字上方标出带声调的读音（「你好」上是 nǐ hǎo），候选栏变高，一个词的拼音连成一行、音节间隔一样，字一个挨一个、不被拼音拉开（见 PY-346）；注音符号时读音竖排在每个字右边，候选栏不变高；两种都照常能点选「你好」。
 
 ### KB-313 [P2] 鸿蒙：首选词加底色
 - **前提**：B0，鸿蒙，像素主题（第一个候选没有底色）。
@@ -1109,7 +1109,7 @@
 ### KB-341 [P1] iOS：候选字号、候选词注音、首选加底色、编码行嵌入、按键样式
 - **前提**：B0，iOS。
 - **操作**：候选字号设 28、候选词注音选 **拼音**，打 nihao；再改成候选词注音 **注音**、打开 **首选加底色**、编码行选 **嵌在键盘里**、按键边框 **无边框**、横向间距 **宽松**、圆角 **大圆角**，打 nihao，选「你好」。
-- **预期**：拼音时候选栏变高，每个字上面一行小字拼音（nǐ hǎo）；注音时注音竖排在每个字右边，栏不变高；首选「你好」下面一块底色；编码行单独一行在候选上面（选 **浮在键盘上方** 时 iOS 没法画到 App 上，编码在候选栏上沿那一小行）；键没有边框、键之间更宽、圆角更大。「你好」上屏。
+- **预期**：拼音时候选栏变高，每个字上面一行小字拼音（nǐ hǎo），一个词的拼音连成一行、音节间隔一样，字一个挨一个、不被拼音拉开（见 PY-346）；注音时注音竖排在每个字右边，栏不变高；首选「你好」下面一块底色；编码行单独一行在候选上面（选 **浮在键盘上方** 时 iOS 没法画到 App 上，编码在候选栏上沿那一小行）；键没有边框、键之间更宽、圆角更大。「你好」上屏。
 - **iOS**：`ios/tools/sim-test.sh` 的 testCandidateLooks。
 
 ### KB-342 [P1] iOS：单手模式
@@ -1124,12 +1124,14 @@
 - **预期**：60 ms 时每键一下明显更长的振动（Core Haptics 连续振动，强度按振动强度）；0 时是系统的轻触；关掉后不振。启用时长按候选振一下，和长按键一样；关掉后长按候选也不振。模拟器没有振动，读设置的部分见单测 BuzzLengthTests。
 
 ### KB-370 [P1] 长按回车换行，不发送
-- **前提**：B0；用调试包的测试宿主 `TypingHostActivity` 的多行「聊天」框（回车是「发送」），或测试页的「聊天」框。鸿蒙用 UAT 包 `aa start … --ps uat fields` 打开的页（「聊天：回车发送」`uat-chat`、「一行：回车发送」`uat-send-line`、「搜索：回车搜索」`uat-search`、多行框 `uat-lines`、邮箱框 `uat-email`，发送和搜索记在 hilog）。
-- **操作**：打几个字，长按回车键，看弹出的格子，不挪手指松开；再长按回车，滑到左边一格松开；回到 B0 点「搜索」框，长按回车不挪松开；打 ni 不上屏，长按回车不挪松开。浏览器（Chrome）打开一个有多行文本框（textarea）的网页和一个回车发送、Shift+回车换行的网页聊天框，各打一个字后长按回车不挪松开，再打 ni 不上屏长按回车不挪松开。
-- **预期**：弹出两格，换行（回车箭头）在手指上面，表情在它左边；第一次松开框里多一个换行，没有发送；第二次打开表情面板；「搜索」框（只能写一行）里长按松开和点回车一样，执行了搜索；打着 ni 时在多行框里先上屏「你」再换行，在「搜索」框里和点回车一样把 ni 原样上屏。网页的多行框里多一个换行；网页聊天框里也只换行、不发送（安卓发的是 Shift+回车；打着 ni 时先上屏「你」再换行）。鸿蒙版、iPhone 版弹出「换行」「表情」两格文字，松开换行（iPhone 上回车会发送的框里也会发送；鸿蒙上回车是「发送」的框插入 `\n`、不发送，一行的发送框也一样（鸿蒙分不出一行和几行，框里留着换行符），打着 ni 时先上屏「你」再换行；报多行（MULTILINE）的框里回车是完成、前往时也换行（见 KB-377）；「搜索」框和回车是完成、前往这类的别的框（邮箱、网址、数字）里和点回车一样，打着 ni 时 ni 原样上屏；回车本来就换行的框照回车换行；网页里回车是「发送」的多行框收不到插入的换行）。
+- **前提**：B0；用调试包的测试宿主 `TypingHostActivity` 的多行「聊天」框（回车是「发送」），或测试页的「聊天」框；还有测试台 `ime` 页的「回车是 send」框 `ime_send`（只报一行、回车是发送，和开着「回车发送」的 QQ 聊天框报的一样）。鸿蒙用 UAT 包 `aa start … --ps uat fields` 打开的页（「聊天：回车发送」`uat-chat`、「一行：回车发送」`uat-send-line`、「搜索：回车搜索」`uat-search`、多行框 `uat-lines`、邮箱框 `uat-email`，发送和搜索记在 hilog）。
+- **操作**：打几个字，长按回车键，看弹出的格子，不挪手指松开；再长按回车，滑到左边一格松开；在 `ime_send` 框打几个字，长按回车不挪松开，再点一下回车；回到 B0 点「搜索」框，长按回车不挪松开；打 ni 不上屏，长按回车不挪松开。浏览器（Chrome）打开一个有多行文本框（textarea）的网页和一个回车发送、Shift+回车换行的网页聊天框，各打一个字后长按回车不挪松开，再打 ni 不上屏长按回车不挪松开。
+- **预期**：弹出两格，换行（回车箭头）在手指上面，表情在它左边；第一次松开框里多一个换行，没有发送；第二次打开表情面板；`ime_send` 框里长按也多一个换行、没有发送（事件记录里没有 send），点回车照样发送；「搜索」框（只能写一行）里长按松开和点回车一样，执行了搜索；打着 ni 时在多行框里先上屏「你」再换行，在「搜索」框里和点回车一样把 ni 原样上屏。网页的多行框里多一个换行；网页聊天框里也只换行、不发送（安卓发的是 Shift+回车；打着 ni 时先上屏「你」再换行）。鸿蒙版、iPhone 版弹出「换行」「表情」两格文字，松开换行（iPhone 上回车会发送的框里也会发送；鸿蒙上回车是「发送」的框插入 `\n`、不发送，一行的发送框也一样（鸿蒙分不出一行和几行，框里留着换行符），打着 ni 时先上屏「你」再换行；报多行（MULTILINE）的框里回车是完成、前往时也换行（见 KB-377）；「搜索」框和回车是完成、前往这类的别的框（邮箱、网址、数字）里和点回车一样，打着 ni 时 ni 原样上屏；回车本来就换行的框照回车换行；网页里回车是「发送」的多行框收不到插入的换行）。
 - **真机才能测**：微信、QQ、Telegram 的聊天框（模拟器上没装，也装不上它们的账号）：长按回车松开只换行、不发送。2026-12-13 在模拟器（Android 16）上测过：Chrome 的 textarea、contenteditable、回车发送的网页聊天框，Google 信息的输入框，原生多行框，都只换行；这三个应用还没测。
   - 2026-12-13 6T（a57144e22 arm64 调试包，全新数据、导入文字包 v2；截图 dev/uat-out/20261213-keys-6t/，不入库）：Chrome 本地测试页（回车发送、Shift+回车换行）的 textarea 和 contenteditable：空框长按回车、打着拼音长按回车（先上屏首选再换行）、剪贴板锁定后点 ⏎ 两下，都只换行、没有发送（页面收到的都是 Shift+Enter，发送计数 0）。微信、QQ 已退出登录（要用户重新登录），Telegram 没装，三个仍没测。之前记的「Chrome 里长按回车只有表情一格」不是这个包的问题：当时默认输入法是正式版 0.6.3（io.github.sraw.youmo），调试包没启用过（数据目录是空的）。
-- **JVM**：`KeyboardUatTest.holdingReturnBreaksTheLineWithoutSending`、`KeyboardUatTest.holdingReturnInAFieldOfOneLineIsReturn`；设备上看一遍弹窗（冒烟）。
+  - 2026-12-15 6T（fix/073-enter-newline 的 arm64 调试包；QQ 开着「回车发送」）：QQ 聊天框报 inputType=0x80001（没有多行标志）、imeOptions=0x4000004（发送），修之前（0.7.2-83 调试包）长按回车松开走了回车自己的「发送」，打的字直接发出去了。修好后：长按回车松开框里是「测试换行\n」、没有发送；接着打「第二行」点一下回车，发出一条两行的消息；打 ni 不上屏长按松开是「你\n」。另试过 Shift+回车和直接上屏 `\n` 在这个框里都只换行。
+  - 2026-12-15 模拟器（youmo29，Android 10，同一个调试包，测试台）：`ime_send`、`short_message` 长按松开是「啊\n」、没有动作，点回车是发送（actionId 4）；`multiline` 长按、点回车都换行；`ime_search` 长按和点回车一样搜索（actionId 3）、没有换行；`text`（回车是下一项）长按和点回车一样。
+- **JVM**：`KeyboardUatTest.holdingReturnBreaksTheLineWithoutSending`、`KeyboardUatTest.holdingReturnInAFieldOfOneLine`（只报一行的框：回车是发送的换行，搜索、完成这些照回车）、youmo-board `field::tests::newline_is_text_only_where_the_field_takes_lines`；设备上看一遍弹窗（冒烟）。
   - 2026-12-13 鸿蒙模拟器（Pura 90，dev/0.7.3 @ 2497432ec 的 UAT 调试 HAP；截图 dev/uat-out/20261213-hm-emu/，不入库）：多行框（回车换行）空框长按 ⏎ 弹「换行」「表情」，松开框里是 `\n`；打 ni 长按松开是「你\n」：通过。**ArkUI 的发送框（TextArea，enterKeyType Send，测试页临时加的）不通过**：空框长按选「换行」直接发送了（onSubmit 触发）；打着 ni 长按选「换行」框里是「ni」，没有换行、没上屏「你」。原因：TextArea 报的 inputPattern 是 -1（不是 MULTILINE），回车类型是发送时 `Typing.multiLine()` 也是假，`newline()` 走了 `Typing.key('enter')`。浏览器里的网页聊天框没测成：模拟器的浏览器页面一片白（页面取到了，没画出来）。
   - 2026-12-13 鸿蒙模拟器（Pura 90，feat/073-hm-fix 的 UAT 调试 HAP，首页的「聊天：回车发送」框 `uat-chat`、「一行：回车发送」框 `uat-send-line` 和「UAT 清空」按钮只在 UAT 调试 HAP 里有；截图 dev/uat-out/20261213-hm-fix/，不入库）：修好后再跑：发送框（TextArea，回车是发送）空框长按松开框里是 `\n`、没有发送（`uat chat SENT` 没出现）；打 ni 长按松开是「你\n」；多行框照旧 `\n`、「你\n」。鸿蒙给键盘的输入属性分不出一行和几行（TextArea 和 TextInput 都报 inputPattern -1），所以一行的发送框（TextInput）里长按「换行」也插 `\n`、不发送（框里留着换行符）；邮箱、网址、数字框照点回车。回车是搜索的框（`uat-search`，TextInput，enterKeyType Search）长按松开和点回车一样执行搜索（`uat search SEARCHED`），框里没有换行；打着 ni 时 ni 原样上屏。只在回车是「发送」的框插换行（12-13 用户定），搜索、完成、前往这类框照回车自己的动作。**自动**：youmo-engine-ohos `newline::tests::a_chat_box_breaks_the_line_and_never_sends`。
 
@@ -1177,3 +1179,23 @@
 - **预期**：框里多一个换行，键盘不收起、不执行「完成」；打着 ni 时先上屏「你」再换行。
 - **鸿蒙**：youmo-engine-ohos `newline` 的测试（`by(1, false, false) == "text"`）；设备上没有能照做的框之前，只靠这个测试。
 
+### KB-378 [P0] 打字时点过字母后，还没碰过的键照样能滑
+- **前提**：B0，拼音全键盘；**打字时不触发编辑类滑动** 开着（默认）；**按键 → 按键字符和快捷键 → 全键盘**：j 的下滑设文字「好的」。键盘重新打开（切走输入法再切回，或重开应用）。
+- **操作**：打 nihao 空格（上屏「你好」），马上在 j 上往下划；在 a 上往下划（全选）、在 x 上往下划（剪切）；在 v 上往下划（粘贴）。
+- **预期**：j 下划打出「好的」；全选、剪切后框是空的；粘贴后又是「你好好的」。打字时点字母，键盘会看一遍所有的键，这时第一次用到的键也要接上滑动，不能从此一滑就没反应（上滑首选、下滑、左右滑、空格和 ⌫ 的滑动都一样）。
+- **JVM**：`SwipesAfterTypingUatTest.everySwipeRunsOnKeysFirstAskedForWhileTyping`（从 0.7.2 带过来的设置：翻转上下滑、复制的布局、自定下滑；每种滑动打字前后各跑一遍，上屏后不停马上划）；`RustKeySwipesTest.aKeyAttachedInsideATouchTakesItsSwipes`；设备上脚本跑。
+- **iOS、鸿蒙**：不涉及：键的滑动在 Rust 的 `KeyTouches` 里一次做好，没有安卓这种用到才做键、在滑动的调用里接上的路子。
+
+### KB-379 [P1] 左滑文字太长：留在键左边中间，截成一个字，不挪到角上
+- **前提**：B0，拼音九键；**按键 → 滑动方向** 勾上 **左**；**滑动图标位置** 里下滑选 **底部**；**按键字符和快捷键 → 九键** 里 9（WXYZ）的 **下滑** 设成文字「10时01分」，**左滑** 设成文字「可以左右滑」。
+- **操作**：回测试页看 9 键；键盘高度改成紧凑、悬浮、横屏各看一次。
+- **预期**：「可以左右滑」放不下时画在 9 键左边的中间，先压窄，再画「可…」，再只画「可」，最后这一个字再缩小；不画在左上角，不竖着排，不换成图标，不压着 WXYZ、右上的 9 和底部的「10时01分」。横屏键宽时整段画出，也在左边中间。图标的左右滑（如右滑设成粘贴）放不下时只缩小，留在那一边的中间。鸿蒙版、iPhone 版一样（同一套画法；手工看）。
+- **JVM**：Rust `side_marks`（`a_long_left_text_on_a_narrow_nine_key_stays_at_the_left_middle_cut_short`、`a_side_mark_with_no_room_at_its_middle_shrinks_there`、`landscape_and_compact_keep_the_sides_at_their_middles`）；设备脚本只截默认高度竖屏那一张，紧凑、悬浮、横屏手工看。
+
+### KB-380 [P1] 新开的键盘打着拼音在没碰过的 v 上下划：气泡不闪「粘贴」
+- **前提**：笔画开；**打字时不触发编辑类滑动** 开着（默认）；剪贴板里有一段字；**按键** 里的 **按键时弹出显示字符** 开着（默认）。切到别的输入法再切回来（键盘重新做一遍），切回后不碰 v。
+- **操作**：打 han 不上屏，马上在 v 上慢慢往下划一行，划的时候看 v 上方的气泡（录屏逐帧看），抬手。
+- **预期**：气泡先显示 v，过了起笔的距离后变成笔画（丨），从头到尾不出现「粘贴」，一帧也没有；抬手后编码行是 `han丨`，候选按竖筛，框里没粘贴进东西。（0.7.3 测试包在 6T 上这一下会先闪两帧「粘贴」：键是在打 n 时才做出来的，按下那一刻没问过「打字时不触发」。）
+- **JVM**：`RustKeySwipesTest` 的 `a move whose down never came asks the guard, the bubble showing no command it blocks`（键在别的触摸里做出来、按下没传到时，第一次气泡自己去问，气泡和抬手答得一样）。
+- **设备**：手工（闪只有两帧，要录屏看）。
+- **iOS、鸿蒙**：不涉及（同 KB-378：键的滑动在 `KeyTouches` 里一次做好，按下总会传到）。

@@ -483,6 +483,11 @@ class TablesUatTest {
         expectFirst("哈哈")
         assertTrue("kwkw $page", page.indexOf("😃") >= 2)
         backspace(4)
+        // 老虎 second: an emoji name among the first five brings its own, not the first alone
+        type("ftha")
+        expectFirst("考虑")
+        assertTrue("ftha $page", page.indexOf("🐅") >= 2)
+        backspace(4)
         type("hktf")
         expectFirst("点赞")
         assertTrue("hktf $page", page.indexOf("👍") >= 2)

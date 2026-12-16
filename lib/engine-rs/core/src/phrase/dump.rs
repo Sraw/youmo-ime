@@ -428,7 +428,7 @@ impl<'a> PhraseDump<'a> {
                 let read = cands(arg(1));
                 let (list, added) = EmojiCandidates::placed(
                     &read,
-                    read.first(),
+                    &read,
                     &emoji,
                     |c: &Cand| c.text.as_str(),
                     |c| c.whole,

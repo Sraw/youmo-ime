@@ -50,7 +50,8 @@ impl Source<'_> {
 }
 
 /// Ranked candidates made lazily (`TableSession.Ranking`): each text once at its shortest code, [blocked_here] and
-/// held ones out, emoji after the first [EmojiCandidates::AFTER], custom phrases at their order but never first.
+/// held ones out, emoji of the first [EmojiCandidates::NAMES] after the first [EmojiCandidates::AFTER], custom phrases
+/// at their order but never first.
 pub(crate) struct Ranking<'d> {
     source: Option<Source<'d>>,
     blocked_here: HashSet<Text>,
@@ -72,6 +73,8 @@ pub(crate) struct Ranking<'d> {
     page: usize,
     // demoted ones held till the first page is full: placed as read, so nothing handed out moves
     later: VecDeque<Item>,
+    // read from the source for the emoji of entries not listed yet, listed from here first
+    ahead: VecDeque<Item>,
 }
 
 impl<'d> Ranking<'d> {
@@ -98,6 +101,7 @@ impl<'d> Ranking<'d> {
             pinned: None,
             page: 0,
             later: VecDeque::new(),
+            ahead: VecDeque::new(),
         }
     }
 
@@ -149,7 +153,11 @@ impl<'d> Ranking<'d> {
             self.add(item);
             return;
         }
-        match self.source.as_mut().and_then(|s| s.next_item(env.table)) {
+        let next = match self.ahead.pop_front() {
+            Some(item) => Some(item),
+            None => self.source.as_mut().and_then(|s| s.next_item(env.table)),
+        };
+        match next {
             None => {
                 self.done = true;
                 while let Some(item) = self.later.pop_front() {
@@ -199,12 +207,38 @@ impl<'d> Ranking<'d> {
 
     fn place_emoji(&mut self, env: &Env) {
         self.emoji_placed = true;
-        let Some(first) = self.items.iter().find(|i| i.phrase.is_none()) else { return };
         let Some(l) = env.language else { return };
+        // the table's own entries alone: custom phrases name none and go in at their own order
+        let mut names: Vec<Text> = self.items.iter().filter(|i| i.phrase.is_none()).map(|i| i.text.clone()).collect();
+        let mut i = 0;
+        while !self.done && names.len() < EmojiCandidates::NAMES {
+            let item = match self.ahead.get(i) {
+                Some(item) => item.clone(),
+                None => match self.source.as_mut().and_then(|s| s.next_item(env.table)) {
+                    Some(item) => {
+                        self.ahead.push_back(item.clone());
+                        item
+                    }
+                    None => break,
+                },
+            };
+            i += 1;
+            // as step lists it: a demoted one goes past the first page
+            if !self.blocked(&item, env)
+                && !self.seen.contains(&item.text)
+                && !names.contains(&item.text)
+                && !(self.items.len() < self.page && self.demoted(&item, env))
+            {
+                names.push(item.text);
+            }
+        }
+        if names.is_empty() {
+            return;
+        }
+        let names: Vec<String> = names.iter().map(|t| lossy(t)).collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let seen = &self.seen;
-        let picked = EmojiCandidates::pick(&lossy(&first.text), &*l.emoji, &*l.phrases, &*l.symbols, |t| {
-            seen.contains(&u16s(t))
-        });
+        let picked = EmojiCandidates::pick(&names, &*l.emoji, &*l.phrases, &*l.symbols, |t| seen.contains(&u16s(t)));
         for e in picked {
             let text = u16s(&e);
             self.seen.insert(text.clone());

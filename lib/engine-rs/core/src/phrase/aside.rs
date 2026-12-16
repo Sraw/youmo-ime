@@ -4,16 +4,19 @@
 use super::{Chaizi, PartsLookup};
 use crate::util::LinkedMap;
 
-/// Where emoji go among pinyin and table candidates (`EmojiCandidates.kt`): the first candidate's
-/// ([`EmojiData::of`](super::EmojiData::of)), at most [MAX](Self::MAX), after the first [AFTER](Self::AFTER); never
-/// learned.
+/// Where emoji go among pinyin and table candidates (`EmojiCandidates.kt`): the first [NAMES](Self::NAMES)
+/// candidates' ([`EmojiData::of`](super::EmojiData::of)), at most [MAX](Self::MAX), after the first
+/// [AFTER](Self::AFTER); never learned.
 pub struct EmojiCandidates;
 
 impl EmojiCandidates {
     pub const AFTER: usize = 2;
     pub const MAX: usize = 2;
+    /// The candidates whose emoji and symbols are offered: about what the bar shows before scrolling.
+    pub const NAMES: usize = 5;
 
-    /// `place`: none if the first is not [whole] (a word from the input's start) or all are listed already.
+    /// `place`: none if none of the first [NAMES](Self::NAMES) is [whole] (a word from the input's start) or all are
+    /// listed already.
     pub fn place<T: Clone>(
         candidates: &[T],
         emoji: &dyn Fn(&str) -> Vec<String>,
@@ -22,15 +25,16 @@ impl EmojiCandidates {
         make: impl Fn(&str) -> T,
     ) -> Vec<T> {
         let none = |_: &str| Vec::new();
-        Self::placed(candidates, candidates.first(), emoji, text, whole, &none, &none, |_| false, make).0
+        Self::placed(candidates, candidates, emoji, text, whole, &none, &none, |_| false, make).0
     }
 
-    /// `placed`: [candidates] with [of]'s emoji after the first [AFTER](Self::AFTER), plus the emoji added. A word
-    /// [lifted] to the emoji's place keeps it, the emoji right after: the user's habit beats an aside.
+    /// `placed`: [candidates] with the emoji of [shown]'s first [NAMES](Self::NAMES) after the first
+    /// [AFTER](Self::AFTER), plus the emoji added. A word [lifted] to the emoji's place keeps it, the emoji right
+    /// after: the user's habit beats an aside.
     #[allow(clippy::too_many_arguments)]
     pub fn placed<T: Clone>(
         candidates: &[T],
-        of: Option<&T>,
+        shown: &[T],
         emoji: &dyn Fn(&str) -> Vec<String>,
         text: impl Fn(&T) -> &str,
         whole: impl Fn(&T) -> bool,
@@ -39,8 +43,15 @@ impl EmojiCandidates {
         lifted: impl Fn(&T) -> bool,
         make: impl Fn(&str) -> T,
     ) -> (Vec<T>, Vec<String>) {
-        let Some(first) = of.filter(|f| whole(f)) else { return (candidates.to_vec(), Vec::new()) };
-        let added = Self::pick(text(first), emoji, phrases, symbols, |e| candidates.iter().any(|c| text(c) == e));
+        let top = &shown[..shown.len().min(Self::NAMES)];
+        let names: Vec<&str> = top.iter().filter(|c| whole(c)).map(&text).collect();
+        if names.is_empty() {
+            return (candidates.to_vec(), Vec::new());
+        }
+        // the built-ins stay the first candidate's alone
+        let none = |_: &str| Vec::new();
+        let first_phrases: &dyn Fn(&str) -> Vec<String> = if whole(&top[0]) { phrases } else { &none };
+        let added = Self::pick(&names, emoji, first_phrases, symbols, |e| candidates.iter().any(|c| text(c) == e));
         if added.is_empty() {
             return (candidates.to_vec(), added);
         }
@@ -58,27 +69,43 @@ impl EmojiCandidates {
         (out, added)
     }
 
-    /// `pick`: [word]'s emoji to list (at most [MAX](Self::MAX), none [listed] already), preceded by the built-in
-    /// phrases it stands for (日期's dates), so methods without `rq` get them too, then by the [symbols] it names.
+    /// `pick`: [words]' emoji in their order to list (at most [MAX](Self::MAX) in all, none [listed] already nor
+    /// twice), preceded by the built-in phrases the first stands for (日期's dates), so methods without `rq` get them
+    /// too, then by the [symbols] they name (at most [`Symbols::MAX`](super::Symbols::MAX) in all).
     pub fn pick(
-        word: &str,
+        words: &[&str],
         emoji: &dyn Fn(&str) -> Vec<String>,
         phrases: &dyn Fn(&str) -> Vec<String>,
         symbols: &dyn Fn(&str) -> Vec<String>,
         listed: impl Fn(&str) -> bool,
     ) -> Vec<String> {
-        let mut out: Vec<String> = phrases(word).into_iter().filter(|p| !listed(p)).collect();
+        let mut out: Vec<String> =
+            words.first().map_or_else(Vec::new, |w| phrases(w)).into_iter().filter(|p| !listed(p)).collect();
         let phrased = out.len();
-        for s in symbols(word).into_iter().take(super::Symbols::MAX) {
-            if !listed(&s) && !out.contains(&s) {
-                out.push(s);
+        for w in words {
+            if out.len() - phrased == super::Symbols::MAX {
+                break;
+            }
+            for s in symbols(w).into_iter().take(super::Symbols::MAX) {
+                if out.len() - phrased < super::Symbols::MAX && !listed(&s) && !out.contains(&s) {
+                    out.push(s);
+                }
             }
         }
-        let mut emoji: Vec<String> =
-            emoji(word).into_iter().take(Self::MAX + Self::AFTER).filter(|e| !listed(e)).collect();
-        // against the symbols only: with them off the list is the Kotlin engine's, which keeps an emoji a phrase repeats
-        emoji.retain(|e| !out[phrased..].contains(e));
-        out.extend(emoji.into_iter().take(Self::MAX));
+        let mut picked: Vec<String> = Vec::new();
+        for w in words {
+            if picked.len() == Self::MAX {
+                break;
+            }
+            for e in emoji(w).into_iter().take(Self::MAX + Self::AFTER) {
+                // against the symbols only: with them off the list is the Kotlin engine's, which keeps an emoji a
+                // phrase repeats
+                if picked.len() < Self::MAX && !listed(&e) && !out[phrased..].contains(&e) && !picked.contains(&e) {
+                    picked.push(e);
+                }
+            }
+        }
+        out.extend(picked);
         out
     }
 }
@@ -89,14 +116,14 @@ pub struct Placed<T> {
     pub aside: Vec<(String, String)>,
 }
 
-/// What pinyin lists beside the input's readings (`AsideCandidates.kt`): the first reading's emoji, and after
+/// What pinyin lists beside the input's readings (`AsideCandidates.kt`): the first readings' emoji, and after
 /// [`PartsLookup::key`] the characters spelled by their parts.
 pub struct AsideCandidates;
 
 const VOWELS: &str = "aeiou";
 
 impl AsideCandidates {
-    /// `place`: [read] with emoji and symbols (of [first], read's own first if None, after a word [lifted]) and
+    /// `place`: [read] with emoji and symbols (of the first [shown], read's own if None, after a word [lifted]) and
     /// part-spelled characters placed among them; [chaizi] None where none is looked up.
     #[allow(clippy::too_many_arguments)]
     pub fn place<T: Clone>(
@@ -109,7 +136,7 @@ impl AsideCandidates {
         whole: impl Fn(&T) -> bool,
         make: impl Fn(&str) -> T,
         phrases: &dyn Fn(&str) -> Vec<String>,
-        first: Option<Option<&T>>,
+        shown: Option<&[T]>,
         lifted: impl Fn(&T) -> bool,
     ) -> Placed<T> {
         let mut key16 = key.encode_utf16();
@@ -121,9 +148,17 @@ impl AsideCandidates {
             _ => Vec::new(),
         };
         if parts.is_empty() {
-            let of = first.unwrap_or_else(|| read.first());
-            let (with_emoji, added) =
-                EmojiCandidates::placed(read, of, emoji, text, whole, phrases, symbols, lifted, make);
+            let (with_emoji, added) = EmojiCandidates::placed(
+                read,
+                shown.unwrap_or(read),
+                emoji,
+                text,
+                whole,
+                phrases,
+                symbols,
+                lifted,
+                make,
+            );
             return Placed { candidates: with_emoji, aside: added.into_iter().map(|a| (a, String::new())).collect() };
         }
         // no emoji for u… readings (slips); but u before a vowel may be a slip for y (uao): reading first, then characters
@@ -161,10 +196,62 @@ mod tests {
         let emoji = of(&[("加号", &["➕", "+", "🙂"])]);
         let symbols = of(&[("加号", &["+", "＋", "∔", "⊕"])]);
         let phrases = of(&[("加号", &["加號"])]);
-        let picked = EmojiCandidates::pick("加号", &emoji, &phrases, &symbols, |t| t == "∔");
+        let picked = EmojiCandidates::pick(&["加号"], &emoji, &phrases, &symbols, |t| t == "∔");
         assert_eq!(picked, ["加號", "+", "＋", "➕", "🙂"]);
         let none = |_: &str| Vec::new();
-        assert_eq!(EmojiCandidates::pick("加号", &emoji, &none, &none, |_| false), ["➕", "+"]);
+        assert_eq!(EmojiCandidates::pick(&["加号"], &emoji, &none, &none, |_| false), ["➕", "+"]);
+    }
+
+    #[test]
+    fn the_first_five_names_give_theirs_by_rank_symbols_first_at_most_three_and_two() {
+        let emoji = of(&[("大雨", &["🌧️"]), ("大于", &["🌧️", "🙂"])]);
+        let symbols = of(&[("大于", &["＞", ">"]), ("大于号", &[">", "＞", "≥"]), ("小于", &["＜", "<"])]);
+        let none = |_: &str| Vec::new();
+        assert_eq!(
+            EmojiCandidates::pick(&["大雨", "大于"], &emoji, &none, &symbols, |_| false),
+            ["＞", ">", "🌧️", "🙂"]
+        );
+        assert_eq!(EmojiCandidates::pick(&["大于", "大于号"], &none, &none, &symbols, |_| false), ["＞", ">", "≥"]);
+        // four between two names: the cap of three cuts the second's
+        assert_eq!(EmojiCandidates::pick(&["大于", "小于"], &none, &none, &symbols, |_| false), ["＞", ">", "＜"]);
+        let words = ["大雨", "达育", "打鱼", "大鱼", "大于", "大禹"];
+        fn make(t: &str) -> &'static str {
+            ["＞", ">"].into_iter().find(|s| *s == t).unwrap_or("?")
+        }
+        let (list, _) =
+            EmojiCandidates::placed(&words, &words, &none, |w: &&str| *w, |_| true, &none, &symbols, |_| false, make);
+        assert_eq!(list, ["大雨", "达育", "＞", ">", "打鱼", "大鱼", "大于", "大禹"]);
+        let sixth = ["大雨", "达育", "打鱼", "大鱼", "大禹", "大于"];
+        let (list, added) =
+            EmojiCandidates::placed(&sixth, &sixth, &none, |w: &&str| *w, |_| true, &none, &symbols, |_| false, make);
+        assert_eq!((list.as_slice(), added.len()), (sixth.as_slice(), 0));
+        // a name read from part of the input gives none
+        let (_, added) = EmojiCandidates::placed(
+            &words,
+            &words,
+            &none,
+            |w: &&str| *w,
+            |w| *w != "大于",
+            &none,
+            &symbols,
+            |_| false,
+            make,
+        );
+        assert!(added.is_empty());
+        // the built-ins are the first's alone: with the first a part of the input, a later name's give none
+        let phrases = of(&[("达育", &["12月15日"])]);
+        let (_, added) = EmojiCandidates::placed(
+            &words,
+            &words,
+            &none,
+            |w: &&str| *w,
+            |w| *w != "大雨",
+            &phrases,
+            &symbols,
+            |_| false,
+            make,
+        );
+        assert_eq!(added, ["＞", ">"]);
     }
 
     #[test]
@@ -174,7 +261,7 @@ mod tests {
         let none = |_: &str| Vec::new();
         let (list, added) = EmojiCandidates::placed(
             &words,
-            words.first(),
+            &words,
             &none,
             |w: &&str| *w,
             |_| true,

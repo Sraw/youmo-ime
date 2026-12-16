@@ -18,6 +18,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.StateListDrawable
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.ViewPropertyAnimator
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
@@ -104,8 +105,33 @@ class ToolButton(context: Context) : CustomGestureView(context) {
         this.on = on
         this.checkable = checkable
         val look = toolbar ?: return
-        setIconTint((if (on) look.onIcon else look.icon).value)
-        if (look.fill != look.onFill) background = background(look, on)
+        val chip = chip
+        setIconTint(if (chip != null) (if (on) chip.onText else chip.text) else (if (on) look.onIcon else look.icon).value)
+        if (look.fill != look.onFill || chip != null) background = background(look, on)
+    }
+
+    private class Chip(@ColorInt val fill: Int, @ColorInt val text: Int, @ColorInt val onFill: Int, @ColorInt val onText: Int)
+
+    private var chip: Chip? = null
+
+    /**
+     * Drawn as a key, a rounded block of [fill] (lit: [onFill]) behind its glyph, so it is not taken for a word; not
+     * where the theme's `toolbar` gives the buttons a fill or corners of its own.
+     */
+    fun setChip(@ColorInt fill: Int, @ColorInt text: Int, @ColorInt onFill: Int, @ColorInt onText: Int) {
+        val look = toolbar ?: return
+        if (look.fill != null || look.onFill != null || look.radius != null) return
+        chip = Chip(fill, text, onFill, onText)
+        setOn(on ?: false, checkable)
+    }
+
+    private fun chipShape(@ColorInt color: Int): Drawable = LayerDrawable(arrayOf(GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(CHIP_RADIUS_DP).toFloat()
+    })).apply {
+        // the button's whole cell is its touch target; the block stays one size whatever the bar's height
+        setLayerGravity(0, Gravity.CENTER)
+        setLayerSize(0, dp(CHIP_WIDTH_DP), dp(CHIP_HEIGHT_DP))
     }
 
     /** Drawn once, in the state's colour. */
@@ -127,6 +153,13 @@ class ToolButton(context: Context) : CustomGestureView(context) {
     // no fill nor radius in this state: the ripple as ever, so a theme's `toolbar:selected fill` alone leaves
     // every button off as it was
     private fun background(look: ToolbarLook, on: Boolean): Drawable {
+        chip?.let { c ->
+            val fill = if (on) c.onFill else c.fill
+            return StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_pressed), LayerDrawable(arrayOf(chipShape(fill), chipShape(look.pressed.value))))
+                addState(intArrayOf(), chipShape(fill))
+            }
+        }
         val fill = if (on) look.onFill else look.fill
         if (look.radius == null && fill == null) return pressHighlight(look.pressed.value)
         fun shape(color: Argb): Drawable = look.radius?.let { SceneBar.shape(context, it, color) } ?: Circle(color.value)
@@ -312,6 +345,9 @@ class ToolButton(context: Context) : CustomGestureView(context) {
 
     companion object {
         private const val DEFAULT_ICON_DP = 24
+        private const val CHIP_WIDTH_DP = 30
+        private const val CHIP_HEIGHT_DP = 28
+        private const val CHIP_RADIUS_DP = 6
 
         // a CJK character's ink fills about this much of its em, as an icon fills its box
         private const val GLYPH_SCALE = 0.85f

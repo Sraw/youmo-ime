@@ -590,6 +590,21 @@ def dz(d):
 
 
 
+@case("WD-80", base="B0-设置", mutates=True)
+def wd80(d):
+    d.step("前提")
+    # no .txt: the picker asked for text/* greyed it out
+    d.adb("push", os.path.join(FIXTURES, "phrases.txt"), f"{DOWNLOAD}/phrases-wd80")
+    d.step("导入")
+    phrase_menu(d, "导入")
+    pick_in_download(d, "phrases-wd80", after=0.1)
+    bar = d.wait(lambda x: x if x.find(contains="条短语") else None, timeout=5, step=0.2, what="提示条「导入了 N 条短语」")
+    shown = bar.texts()
+    check(any("导入了" in t for t in shown), f"导入了：{shown}")
+    check(any("上海" in t for t in shown), f"列表里有 sh →「上海」：{shown}")
+    d.shot("full", "不带 .txt 的短语文件导入后")
+
+
 def phrase_menu(d, item):
     """自定义短语 → ⋮ → item (导入 or 导出): the file picker, once the page has read its file"""
     d.hide_keyboard()

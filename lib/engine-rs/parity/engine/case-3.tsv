@@ -613,8 +613,8 @@ y	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	24183
 e	engine-t9	0	52	1
-=		zhong	0	0	1	1	0	19	0	1		39	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	丁	丑	𠜎
+=		zhong	0	0	1	1	0	20	0	1		39	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆	丗	丁	丑
 y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	24309
@@ -4311,8 +4311,8 @@ e	engine-pinyin#zhuyin9	6	0	1
 =	亊		0	0	0	1	1	4	0	1		31	0	-1	0	0	-1	0	0
 c	乎仂	乱乵乱	书	乍乤乣
 e	engine-pinyin#zhuyin9	0	984152	1
-=		ㄕ	0	0	1	1	0	53	0	1		32	0	-1	0	0	-1	0	0
-c	于	丑	二	些	一	亚	亏
+=		ㄕ	0	0	1	1	0	55	0	1		32	0	-1	0	0	-1	0	0
+c	于	丑	😀	😁	二	些	一
 y	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄕㄤ	0	0	1	1	0	47	0	1		33	0	-1	0	0	-1	0	0
@@ -5345,8 +5345,8 @@ e	engine-pinyin#zhuyin9	0	32	1
 e	engine-pinyin#zhuyin9	18	0	1
 =			0	0	0	0	0	0	0	0		50	0	-1	0	1	-1	0	0
 e	engine-pinyin#zhuyin9	0	984152	1
-=		ㄕ	0	0	1	1	0	53	0	1		51	0	-1	0	0	-1	0	0
-c	于	二	丑	些	一	亚	亏
+=		ㄕ	0	0	1	1	0	55	0	1		51	0	-1	0	0	-1	0	0
+c	于	二	😀	😁	丑	些	一
 y	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄕㄤ	0	0	1	1	0	47	0	1		52	0	-1	0	0	-1	0	0

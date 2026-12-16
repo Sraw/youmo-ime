@@ -4,7 +4,10 @@
  */
 package org.fcitx.fcitx5.android.input.candidates
 
+import android.text.Layout
 import android.text.Spanned
+import android.view.ViewGroup
+import android.widget.TextView
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.core.CandidateWord
@@ -12,6 +15,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -99,6 +103,35 @@ class CandidateViewHolderTest {
                 assertEquals("$style", listOf(0, 1, 2, 3, 4), spans.map(drawn::getSpanStart).sorted())
                 assertTrue("$style: none on the …", spans.none { drawn.getSpanEnd(it) > drawn.indexOf('…') })
             }
+        } finally {
+            EngineState.candidateReadingState.value = ReadingStyle.OFF
+        }
+    }
+
+    // its start measured as drawn, laid out alone: a whole word's line, wider than its characters, put its start's
+    // cells at the characters' width alone, and a start cut by them was drawn past the half of the bar
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aCutPinyinWordTakesNoMoreThanItsHalfOfTheBar() {
+        val long = "装装装装装装今天晚上我们一起去海边看星星"
+        val read = long.map { "zhuāng" }
+        try {
+            EngineState.candidateReadingState.value = ReadingStyle.PINYIN
+            val ui = CandidateItemUi(RuntimeEnvironment.getApplication(), TestThemes.PixelDark)
+            val holder = CandidateViewHolder(ui)
+            val paint = ((ui.root as ViewGroup).getChildAt(0) as TextView).paint
+            var beyond = 0
+            for (bar in 200..1600 step 20) {
+                ui.barWidth = { bar }
+                holder.update(1, CandidateWord("", long, "", readings = read))
+                val shown = ui.drawnText.toString()
+                // never fewer than five characters, however wide
+                if (!shown.endsWith("…") || shown.length - 1 == RustBar.NEVER_CUT) continue
+                beyond++
+                val drawn = Layout.getDesiredWidth(ui.drawnText, paint)
+                assertTrue("$bar: $shown $drawn", drawn <= bar / 2f + 1f)
+            }
+            assertTrue("$beyond", beyond > 10)
         } finally {
             EngineState.candidateReadingState.value = ReadingStyle.OFF
         }

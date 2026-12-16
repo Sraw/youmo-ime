@@ -174,5 +174,42 @@ export default function boardsHarnessTest() {
         expect(typing).assertEqual('ok');
         expect(after).assertEqual('ok ');
       }));
+    // 快速输入's keywords are letters: opened over the number pad or the symbols it shows the letters (九键's), which stay
+    // once it ends; 123 within it is the pad again, kept as it ends
+    // @Uat("QU-33")
+    it('quickInputOverThePadShowsTheLetters', 0, async () => harnessCase('BoardsHarness/quickInputOverThePadShowsTheLetters',
+      async () => {
+        const seen: string[] = [];
+        const boards: string[][] = [['QwertyKeys', 'numbers'], ['QwertyKeys', 'symbols'], ['NineKeys', 'numbers']];
+        for (const b of boards) {
+          const h = await KeyboardHarness.typing(new FakeField(),
+            b[0] === 'NineKeys' ? settings(['pinyin_keyboard', 'NineKeys']) : settings());
+          const shown = (): string => `${h.acts.shownBoard()}${Typing.shown.quick ? '+quick' : ''}`;
+          const line: string[] = [];
+          h.tap(b[1]);
+          h.settle();
+          line.push(shown());
+          Typing.quickPhrase();
+          h.settle();
+          line.push(shown());
+          h.tap('numbers');
+          h.settle();
+          line.push(shown());
+          h.tap('backspace');
+          h.settle();
+          line.push(shown());
+          h.tap('back');
+          h.settle();
+          Typing.quickPhrase();
+          h.settle();
+          h.tap('backspace');
+          h.settle();
+          line.push(shown());
+          h.close();
+          seen.push(line.join(' '));
+        }
+        expect(seen.join(' | ')).assertEqual('Number Text+quick Number+quick Number Text | ' +
+          'Symbol Text+quick Number+quick Number Text | Number Nine+quick Number+quick Number Nine');
+      }));
   });
 }

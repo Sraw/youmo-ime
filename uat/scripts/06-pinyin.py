@@ -241,13 +241,14 @@ def py96(d):
     return "QW、分词、ni 的说明都对"
 
 
-@case("PY-109", base="B0-注音全键盘", mutates="learn")
+@case("PY-109", base="B0-注音全键盘", mutates="learn", visual=True)
 def py109(d):
     k = d.keys(refresh=True)
     kb = d.need_keyboard()
     top = sorted((n for n in kb.walk() if n.clickable and n.texts() and n.c[1] < min(m.c[1] for m in kb.walk() if m.clickable) + 20), key=lambda n: n.c[0])
     row = "".join(n.texts()[0] for n in top)
     check(row == "ㄅㄉˇˋㄓˊ˙ㄚㄞㄢㄦ", f"第一行 {row}")
+    d.shot("kb", "大千：ˇ ˋ ˊ ˙ 在键的上下正中")
     d.taps([k[x] for x in "ㄋㄧˇㄏㄠˇ"], gap=0.3, after=0.6)
     c = d.cands()
     code = d.preedit()
@@ -294,6 +295,23 @@ def py118(d):
     check("行" in c, f"选了银以后候选里没有「行」：{c[:8]}")
     d.shot("kb", "银 之后的 行 上方 háng")
     return "、".join(seen) + "、银+行 都在候选里，读音看图"
+
+
+@case("PY-346", base="B0-设置", mutates=True, visual=True)
+def py346(d):
+    """a word's pinyin is drawn as one line over it: the machine checks the words are there, the shots show the line"""
+    d.goto("通用输入")
+    choose(d, "候选词注音", "拼音")
+    d.open_page("text")
+    for keys, word, note in (("houxuanci", "候选词", "候选词：字一个挨一个，hòu xuǎn cí 间隔一样、不相碰"),
+                             ("xuanci", "选词", "选词：xuǎn cí 各在字上方，字不拉开"),
+                             ("chuang", "床", "床、窗：拼音比字宽，候选两边一样加宽，拼音在字上方居中")):
+        d.type(keys)
+        c = d.cands(want=word)
+        check(word in c, f"{keys}：候选里没有「{word}」：{c[:8]}")
+        d.shot("kb", note)
+        d.clear()
+    return "看图"
 
 
 @case("PY-114", mutates=True, platforms="android,ios,harmony")   # a word blocked stays blocked: the next case needs a reset
@@ -900,13 +918,14 @@ case("PY-183", needs="manual:编码行上纠过的音节淡一些，要人眼看
 case("PY-200", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testCandidateMenu、testMenuGoes、testExpanded、testExpandedBlocked，harness 的 TypingHarnessTests.testExpandedPredicting；长按 ⌄ 手工看")(lambda d: None)
 
 
-@case("PY-145", mutates="learn")
+@case("PY-145", mutates="learn", visual=True)
 def py145(d):
     """the expanded page's bar: ˋ keeps shì's (是, not 十), 单 lists lone characters, × takes the tone back"""
     d.type("shi")
     was = d.cands()
     d.tap(d.screen().find(desc="展开候选词列表", where="ime").c)
     time.sleep(0.8)
+    d.shot("kb", "展开候选底栏：全、调 比候选的字小，ˉ ˊ ˇ ˋ 在键的上下正中")
 
     def key(desc):
         n = d.screen().find(desc=desc, where="ime")
@@ -1036,11 +1055,18 @@ def symbol_candidates(d, symbols):
     s = d.cands(want="≠")
     check(first(s) == "不等于" and "≠" in s[2:8], f"budengyu 的候选 {s[:8]}")
     d.clear()
+    # 大于 need not be first: among the first five is enough
+    d.type("dayu")
+    g = d.cands(want="＞")
+    # 大于 first shows nothing of the first-five rule; the rest of the case still runs
+    dayu = "（大于第一，看不出前五个的规则）" if first(g) == "大于" else ""
+    check("＞" in g[2:8], f"dayu 的候选 {g[:8]}")
+    d.clear()
     symbols(False)
     d.type("sheshidu")
     off = d.cands()
     check("℃" not in off[:10], f"关掉后 sheshidu 的候选 {off[:8]}")
-    return f"sheshidu {c[:5]}；budengyu {s[:5]}；关掉后 {off[:4]}"
+    return f"sheshidu {c[:5]}；budengyu {s[:5]}；dayu {g[:6]}{dayu}；关掉后 {off[:4]}"
 
 
 @case("PY-311", mutates=True)
@@ -1069,7 +1095,7 @@ def aux_button(d):
     return d.screen().find(desc="辅助码", where="ime")
 
 
-@case("PY-340", mutates=True)
+@case("PY-340", mutates=True, visual=True)
 def py340(d):
     """自然码's 镇 jv: 形 lit, the letters filter by the first character, ⌫ takes a letter then the code"""
     d.type("zhen")
@@ -1081,8 +1107,10 @@ def py340(d):
     n = aux_button(d)
     if n is None:
         raise Blocked("开了辅助码，打 zhen 后候选栏没有「形」")
+    d.shot("kb", "形：和 分词、⌫ 同色的圆角小块，字比候选小")
     d.tap(n.c, 0.8)
     p0 = d.preedit()
+    d.shot("kb", "点了 形：换成回车键的颜色")
     d.type("j")
     j, pj = d.cands(), d.preedit()
     d.type("v")

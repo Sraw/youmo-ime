@@ -73,6 +73,8 @@ const BUILT_IN: i32 = 10;
 pub const MAX_CLASS_SHRINK: f64 = 0.06;
 pub const MIN_MARK_SCALE: f64 = 0.875;
 pub const HOPELESS_BAND: f64 = 0.15;
+/// The least a mark at the middle of a side is drawn at with nothing shorter left to show: it has no corner to go to.
+pub const SIDE_LAST_SCALE: f64 = 0.55;
 pub const FIT_SLACK: f64 = 0.5;
 const SCALE_STEP: f64 = 0.001;
 const OUT_PX: f64 = 0.001;
@@ -89,11 +91,22 @@ pub struct Mark<'a> {
     /// The size it is drawn at, and its ink at size 1: a mark at the middle of a side shrinks from there on its own.
     pub scale: f64,
     pub unscaled: Ink,
+    /// The least a mark at the middle of a side shrinks to on its own.
+    pub least: f64,
 }
 
 impl<'a> Mark<'a> {
     pub fn new(ink: Ink, slot: Slot) -> Mark<'a> {
-        Mark { ink, slot, drop: DROP_SHORTCUT, grows: None, user: false, scale: 1.0, unscaled: ink }
+        Mark {
+            ink,
+            slot,
+            drop: DROP_SHORTCUT,
+            grows: None,
+            user: false,
+            scale: 1.0,
+            unscaled: ink,
+            least: MIN_MARK_SCALE - HOPELESS_BAND,
+        }
     }
 
     pub fn expendable(&self) -> i32 {
@@ -130,8 +143,7 @@ impl<'a> Mark<'a> {
             let m = at(t);
             !m.ink.meets(glyph, gap) && !others.iter().any(|o| o.ink.meets(&m.ink, 0.0))
         };
-        let floor = MIN_MARK_SCALE - HOPELESS_BAND;
-        clears(floor).then(|| at(largest(floor, clears)))
+        clears(self.least).then(|| at(largest(self.least, clears)))
     }
 
     fn within(&self, edge: &Edge) -> Mark<'a> {
@@ -619,7 +631,7 @@ pub fn drawn_scale(m: &Mark<'_>, ink: &Ink, board: f64) -> f64 {
     if !m.slot.side() || tall(board) {
         return board;
     }
-    kmin(board, largest(MIN_MARK_SCALE - HOPELESS_BAND, tall))
+    kmin(board, largest(m.least, tall))
 }
 
 fn corners_in(i: &Ink, edge: &Edge) -> bool {

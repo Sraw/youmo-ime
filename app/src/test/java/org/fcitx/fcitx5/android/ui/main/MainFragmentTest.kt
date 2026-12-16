@@ -30,7 +30,7 @@ class MainFragmentTest {
             listOf(
                 SettingsRoute.InputMethodList, SettingsRoute.SharedInput, SettingsRoute.PinyinDict(""), SettingsRoute.Theme,
                 SettingsRoute.Keys, SettingsRoute.Voice, SettingsRoute.SoundAndVibration, SettingsRoute.Clipboard,
-                SettingsRoute.HardwareKeyboard, SettingsRoute.Backup, SettingsRoute.Packs,
+                SettingsRoute.HardwareKeyboard, SettingsRoute.Backup(), SettingsRoute.Packs,
             ),
             MainFragment.HOME.map { it.route },
         )

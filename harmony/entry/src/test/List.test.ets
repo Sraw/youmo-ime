@@ -37,6 +37,8 @@ import hardwareSettingsTest from './HardwareSettings.test';
 import hardwareTest from './Hardware.test';
 import styleSettingsTest from './StyleSettings.test';
 import voiceTest from './Voice.test';
+import readingLineTest from './ReadingLine.test';
+import privacyLinkTest from './PrivacyLink.test';
 
 export default function testsuite() {
   settingsTest();
@@ -47,6 +49,8 @@ export default function testsuite() {
   fxSettingsTest();
   keyPressMotionTest();
   columnGapTest();
+  readingLineTest();
+  privacyLinkTest();
   sizeStyleTest();
   keySwipesTest();
   keysTest();

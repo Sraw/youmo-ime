@@ -1,7 +1,7 @@
 import UIKit
 
-/// A candidate as the bar draws it, Android's CandidateItemUi and ReadingSpan: its characters at 候选字号, each one's
-/// reading over it (拼音, the bar a line taller) or upright beside it (注音, ˊˇˋ by the last symbol, ˙ over the
+/// A candidate as the bar draws it, Android's CandidateItemUi and ReadingSpan: its characters at 候选字号, the word's
+/// pinyin over them as one line (ReadingLine; 拼音, the bar a line taller) or upright beside it (注音, ˊˇˋ by the last symbol, ˙ over the
 /// first); with 候选词注音 off a rare character's reading is small over it, in the bar's height; the first on its block.
 final class CandidateFace: UIButton {
     struct Look: Equatable {
@@ -58,13 +58,27 @@ final class CandidateFace: UIButton {
     }
 
     override var intrinsicContentSize: CGSize {
-        CGSize(width: cells.reduce(0) { $0 + width($1.char, $1.reading) } + 2 * padding, height: UIView.noIntrinsicMetric)
+        let words = over ? pinyinLine(look.size * Self.readingScale).width : cells.reduce(0) { $0 + width($1.char, $1.reading) }
+        return CGSize(width: words + 2 * padding, height: UIView.noIntrinsicMetric)
+    }
+
+    /// The word laid out under its pinyin at [size] (ReadingLine): its width, each character's left and each reading's.
+    private func pinyinLine(_ size: CGFloat) -> (width: CGFloat, chars: [CGFloat], readings: [CGFloat?]) {
+        let f = font, p = UIFont.systemFont(ofSize: size)
+        let advances = cells.map { ($0.char as NSString).size(withAttributes: [.font: f]).width }
+        let widths = cells.map { $0.reading.isEmpty ? 0 : ($0.reading as NSString).size(withAttributes: [.font: p]).width }
+        let placed = ReadingLine.place(advances, widths, gap: ReadingLine.gap * size)
+        var x = placed.textLeft
+        let chars = advances.map { a -> CGFloat in
+            defer { x += a }
+            return x
+        }
+        return (placed.width, chars, placed.lefts)
     }
 
     private func width(_ char: String, _ reading: String) -> CGFloat {
         let w = (char as NSString).size(withAttributes: [.font: font]).width
         if reading.isEmpty { return w }
-        if !zhuyin { return max(w, (reading as NSString).size(withAttributes: [.font: small]).width) }
         let (columns, more) = Self.columns(reading)
         let column = columnWidth
         return w + column * CGFloat(columns.count) + column * Self.columnGap * CGFloat(columns.count - 1)
@@ -96,31 +110,32 @@ final class CandidateFace: UIButton {
         let line = look.reading == "Pinyin" ? (look.size * Self.readingLine).rounded() : 0
         let baseline = line + (bounds.height - line - f.lineHeight) / 2 + f.ascender
         let plain: [NSAttributedString.Key: Any] = [.font: f, .foregroundColor: look.color]
+        let charTop = baseline - f.ascender
+        if over {
+            // a hint as large as the room over the characters takes, its floor at least
+            let hint = line == 0
+            let size = hint ? min(max(charTop / Self.readingLine, Self.hintFloor), look.size * Self.readingScale)
+                : look.size * Self.readingScale
+            let laid = pinyinLine(size)
+            let left = padding + max(0, (bounds.width - 2 * padding - laid.width) / 2)
+            let p = UIFont.systemFont(ofSize: size)
+            // in the line over the characters, or what room a hint has
+            let top = hint ? max(charTop - p.lineHeight, 0) : charTop - p.lineHeight
+            for (i, (char, reading)) in cells.enumerated() {
+                (char as NSString).draw(at: CGPoint(x: left + laid.chars[i], y: charTop), withAttributes: plain)
+                if let r = laid.readings[i] {
+                    (reading as NSString).draw(at: CGPoint(x: left + r, y: top), withAttributes: [.font: p, .foregroundColor: look.readingColor])
+                }
+            }
+            return
+        }
         var x = padding
         for (char, reading) in cells {
             let w = (char as NSString).size(withAttributes: [.font: f]).width
-            let cell = width(char, reading)
-            if zhuyin, !reading.isEmpty {
-                (char as NSString).draw(at: CGPoint(x: x, y: baseline - f.ascender), withAttributes: plain)
-                drawColumns(reading, left: x + w, faceTop: baseline - f.ascender, faceHeight: f.lineHeight)
-            } else {
-                (char as NSString).draw(at: CGPoint(x: x + (cell - w) / 2, y: baseline - f.ascender), withAttributes: plain)
-                if !reading.isEmpty { drawOver(reading, center: x + cell / 2, charTop: baseline - f.ascender, hint: line == 0) }
-            }
-            x += cell
+            (char as NSString).draw(at: CGPoint(x: x, y: charTop), withAttributes: plain)
+            if zhuyin, !reading.isEmpty { drawColumns(reading, left: x + w, faceTop: charTop, faceHeight: f.lineHeight) }
+            x += width(char, reading)
         }
-    }
-
-    private func drawOver(_ reading: String, center: CGFloat, charTop: CGFloat, hint: Bool) {
-        // a hint as large as the room over the characters takes, its floor at least
-        let size = hint ? min(max(charTop / Self.readingLine, Self.hintFloor), look.size * Self.readingScale)
-            : look.size * Self.readingScale
-        let p = UIFont.systemFont(ofSize: size)
-        let w = (reading as NSString).size(withAttributes: [.font: p]).width
-        // in the line over the characters, or what room a hint has
-        let top = charTop - p.lineHeight
-        (reading as NSString).draw(at: CGPoint(x: center - w / 2, y: hint ? max(top, 0) : top),
-                                   withAttributes: [.font: p, .foregroundColor: look.readingColor])
     }
 
     private func drawColumns(_ reading: String, left: CGFloat, faceTop: CGFloat, faceHeight: CGFloat) {

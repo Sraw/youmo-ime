@@ -37,7 +37,6 @@ import org.fcitx.fcitx5.android.data.pinyin.CommonWordsManager
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords.Problem
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
-import org.fcitx.fcitx5.android.engine.user.WordLists
 import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
 import org.fcitx.fcitx5.android.ui.common.OnItemChangedListener
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
@@ -261,7 +260,7 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
         viewModel.toolbarButton.value = ButtonMode.NONE
         addEditDeleteMenu(viewModel.toolbarButton, ui)
         addOverflowMenu(
-            R.string.import_file to { importLauncher.launch("text/*") },
+            R.string.import_file to { importLauncher.launch("*/*") },
             R.string.export_file to { exportLauncher.launch("youmo-common-words-${LocalDate.now()}.txt") },
             R.string.delete_all to { deleteAll() },
             enabled = { readable },
@@ -286,7 +285,7 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
             if (!readable) return@launch
             ctx.showingFileErrors("common words import") {
                 val text = withContext(Dispatchers.IO) {
-                    WordLists.decode(ctx.contentResolver.openInputStreamOrThrow(uri).use { it.readImported() })
+                    importedText(ctx, ctx.contentResolver.openInputStreamOrThrow(uri).use { it.readImported() })
                 }
                 val asked = ArrayList<String>()
                 withContext(Dispatchers.Default) { CommonWords.parse(text) { asked += it; emptyMap() } }

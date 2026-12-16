@@ -353,18 +353,21 @@ class ClipboardSearchUatTest {
         }
     }
 
-    // a reading the matcher cannot spell: Latin letters still found, the IME not taken down by the failure
+    // a reading the matcher cannot spell: left out, the character's other readings and Latin letters still found
     @Test
     @Uat("TB-80")
     fun readingsThatCannotBeSpelledLeaveTheLatinLettersToFind() {
         h.start()
-        h.api.charSyllables = mapOf('公'.code to intArrayOf(Int.MAX_VALUE))
+        h.api.charSyllables = mapOf('公'.code to intArrayOf(Int.MAX_VALUE, Syllables.id("gong")), '园'.code to intArrayOf(Syllables.id("yuan")))
         h.copied("公园")
         h.copied("my Gmail")
         h.clipboard("my Gmail")
         openSearch()
         type("gmail")
         found("Latin letters as written", listOf("my Gmail"))
+        repeat(5) { h.tap(h.keyNamed("backspace")) }
+        type("gy")
+        found("the other readings", listOf("公园"))
     }
 
     // each of [view]'s parents up to the input view holds it whole: nothing of it drawn past an edge

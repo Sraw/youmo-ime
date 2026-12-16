@@ -51,12 +51,19 @@ class PinyinSessionEmojiTest {
     }
 
     @Test
-    fun theEmojiAreThoseOfTheCandidateShownFirst() {
+    fun theEmojiOfTheCandidatesShownFirstGoByTheirPlace() {
         val book = PhraseBook(CustomPhrases.parse("nihao,1=嗨"))
         val more = emoji + ("嗨" to listOf("🙌"))
         val s = PinyinSession(data, PinyinSegmenter(), pageSize = 20, phraseBook = book, emoji = { more[it].orEmpty() }).type("nihao")
         assertEquals("嗨", s.candidates[0])
-        assertEquals("🙌", s.candidates[3])
-        assertFalse("👋" in s.candidates)
+        assertEquals(listOf("🙌", "👋"), s.candidates.subList(3, 5))
+        assertFalse("🙋" in s.candidates)
+    }
+
+    @Test
+    fun aNameNotFirstStillBringsItsEmoji() {
+        val s = PinyinSession(data, PinyinSegmenter(), pageSize = 20, emoji = { if (it == "拟") listOf("🤖") else emptyList() }).type("ni")
+        assertEquals("你", s.candidates[0])
+        assertEquals(2, s.candidates.indexOf("🤖"))
     }
 }

@@ -31,7 +31,6 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
-import org.fcitx.fcitx5.android.engine.user.WordLists
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting.Problem
 import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
@@ -261,7 +260,7 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
         viewModel.toolbarButton.value = ButtonMode.NONE
         addEditDeleteMenu(viewModel.toolbarButton, ui)
         addOverflowMenu(
-            R.string.import_file to { importLauncher.launch("text/*") },
+            R.string.import_file to { importLauncher.launch("*/*") },
             R.string.export_file to { exportLauncher.launch("youmo-voice-writing-${LocalDate.now()}.txt") },
             R.string.delete_all to { deleteAll() },
             enabled = { readable },
@@ -304,7 +303,7 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
             if (!readable) return@launch
             ctx.showingFileErrors("voice writing import") {
                 val text = withContext(Dispatchers.IO) {
-                    WordLists.decode(ctx.contentResolver.openInputStreamOrThrow(uri).use { it.readImported() })
+                    importedText(ctx, ctx.contentResolver.openInputStreamOrThrow(uri).use { it.readImported() })
                 }
                 val parsed = withContext(Dispatchers.Default) { VoiceWriting.parse(text) }
                 confirmImport(parsed, VoiceWriting.importing(ui.entries.toList(), parsed.rules))

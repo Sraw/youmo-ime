@@ -168,7 +168,7 @@ abstract class BaseKeyboard(
     /** A temporary mode's typing (快速输入) does not count. A stroke drawn then filters candidates (笔画筛选). */
     var imTyping = false
 
-    internal val typingTouches = KeyboardTyping(context, { imTyping }) { def -> canvas?.shownKeys.orEmpty().any { n -> n.role != SHIFT_ROLE && sceneKeys.of(n)?.def?.swipeKey === def && letterArea?.has(canvas, n) == true } }
+    internal val typingTouches = KeyboardTyping({ imTyping }) { def -> canvas?.shownKeys.orEmpty().any { n -> n.role != SHIFT_ROLE && sceneKeys.of(n)?.def?.swipeKey === def && letterArea?.has(canvas, n) == true } }
 
     var inMultiLineField = false
     private val longPressDelay by prefs.keyboard.longPressDelay
@@ -196,7 +196,7 @@ abstract class BaseKeyboard(
 
     val backspaceOnTop: Boolean get() = canvas?.shownScene?.backspaceOnTop == true
 
-    fun drawsStrokes() = typingTouches.draws(keyDrawing.getValue() == KeyDrawing.StrokeFilter, inPasswordField, address != AddressKeys.NONE, tempMode, keysIm, strokesDrawn)
+    fun drawsStrokes() = typingTouches.draws(keyDrawing.getValue() == KeyDrawing.StrokeFilter, inPasswordField, tempMode, keysIm, strokesDrawn)
 
     internal val keyInkForTest: KeyInk? get() = keyInk
 
@@ -209,7 +209,7 @@ abstract class BaseKeyboard(
     open val ownsSyllables: Boolean get() = false
 
     /**
-     * Not in a password's or an address's field. A stroke read as none is dropped. Also makes the toolbar's 手写:
+     * Glides not in a password's or an address's field, strokes ([drawsStrokes]) not in a password's. A stroke read as none is dropped. Also makes the toolbar's 手写:
      * a keyboard that never calls this writes nothing on its keys.
      */
     protected fun glideInput(

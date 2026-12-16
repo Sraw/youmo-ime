@@ -73,8 +73,11 @@ sealed class SettingsRoute : Parcelable {
     @Serializable
     data object Clipboard : SettingsRoute()
 
+    /** [uri]: a backup opened from another app, asked about on arrival. */
     @Serializable
-    data object Backup : SettingsRoute()
+    data class Backup(val uri: String? = null) : SettingsRoute() {
+        constructor(uri: Uri) : this(uri.toString())
+    }
 
     @Serializable
     data object Packs : SettingsRoute()

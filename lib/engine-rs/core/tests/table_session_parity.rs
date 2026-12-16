@@ -102,3 +102,25 @@ fn a_symbol_named_follows_its_word_and_after_a_word_put_in_alone_leads_the_predi
     assert!(on_commits[1].starts_with("=\t+\t"), "{on}");
     assert_eq!(on_commits[1].replacen('+', "😀", 1), off_commits[1]);
 }
+
+/// Rust's alone, no golden: an entry read ahead for its emoji names none when the first page will not show it.
+#[test]
+fn a_name_read_ahead_blocked_or_demoted_brings_no_emoji() {
+    let pinyin = std::fs::read(parity("fixture.data")).expect("parity/fixture.data");
+    let data = PinyinData::open(&pinyin, true).expect("the fixture opens");
+    let buf = std::fs::read(parity("table/wubi.data")).expect("wubi");
+    let table =
+        std::rc::Rc::new(TableDictionary::new(CodeTable::open(&buf, true).expect("the table opens")).expect("wubi"));
+    // k typed again after the action: 事, third, is read ahead of the emoji's place
+    let again = |action: &str| -> String {
+        let script = format!(
+            "@preset\tWUBI\n@im\twubi\n@opt\tpinyinKey=z\n@slips\toff\n@emoji\t事=😀\n@new\nkey\tk\n{action}reset\nkey\tk\n"
+        );
+        let mut out = String::new();
+        table_session_dump::run(table.clone(), &data, &script, &mut out);
+        out.lines().filter(|l| l.starts_with("c\t")).map(|l| l[2..].to_string()).next_back().expect("k's list")
+    };
+    assert_eq!(again(""), "丈\t丟\t😀\t事\t龃");
+    assert_eq!(again("block\t3\n"), "丈\t丟\t龃\t乧乧\t乗乩乞两");
+    assert_eq!(again("demote\t3\n"), "丈\t丟\t龃\t乧乧\t乗乩乞两");
+}
