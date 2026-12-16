@@ -15,10 +15,12 @@ use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
+use youmo_engine::runtime::assets::files;
 use youmo_kept::confs::Confs;
 use youmo_kept::phrases::Phrases;
 use youmo_os_file::rename;
 use youmo_pack::shelf::Checker;
+use youmo_typist::host::{CHAR_SELECT, OPENCC};
 use youmo_typist::opener::Opener;
 use youmo_typist::typist::{Typist, lock_user_dir};
 
@@ -26,7 +28,15 @@ const SETTINGS: &str = "settings.json";
 const GUIDE: &str = "settings-keys.txt";
 
 /// What the app has and the pack lacks, by its name in a pack; each a file of its last part's name in the app's folder.
-pub const LENT: [&str; 3] = ["engine/opencc-s2tw.data", "engine/auxcode.data", "unicode/charselectdata"];
+pub const LENT: [&str; 7] = [
+    files::EMOJI_DATA,
+    files::CHAIZI_DATA,
+    files::CHAR_INFO_DATA,
+    files::CHAR_LEVELS_DATA,
+    files::AUX_CODE_DATA,
+    OPENCC,
+    CHAR_SELECT,
+];
 
 // a file as last looked at
 type Seen = Option<(SystemTime, u64)>;

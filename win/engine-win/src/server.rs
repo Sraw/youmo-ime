@@ -150,7 +150,7 @@ impl Work {
         if !typist.keeps() {
             note("the learning is another process's: learning in memory".into());
         }
-        if let Err(e) = self.home.guide(&typist.methods()) {
+        if let Err(e) = self.home.guide(&self.desk.all_methods()) {
             note(format!("{e}"));
         }
         self.desk.warm(WARM_MOST)

@@ -101,9 +101,8 @@ impl Desk {
     pub fn set(&mut self, settings: Settings) -> Result<Vec<String>, String> {
         self.typist.set_options(&self.level, &settings.options)?;
         self.typist.set_use_habits(settings.use_habits)?;
-        let there = self.typist.methods();
-        let have = |m: &String| there.contains(m) && !TOUCH.contains(&m.as_str());
-        let (mut methods, not): (Vec<_>, Vec<_>) = settings.methods.iter().cloned().partition(have);
+        let there = self.all_methods();
+        let (mut methods, not): (Vec<_>, Vec<_>) = settings.methods.iter().cloned().partition(|m| there.contains(m));
         let mut wrong: Vec<_> = not.iter().map(|m| format!("{}: no {m} here", settings::METHODS)).collect();
         if settings.options.iter().any(|(k, v)| k == "WubiVersion" && v == "98") && !self.typist.has_wubi98() {
             wrong.push("WubiVersion: the pack has no 98".into());
@@ -119,6 +118,13 @@ impl Desk {
         self.switching.input_method_changed(now, now, &self.methods);
         self.settings = settings;
         Ok(wrong)
+    }
+
+    /// Those a desktop may enable.
+    pub fn all_methods(&self) -> Vec<String> {
+        let mut all = self.typist.methods();
+        all.retain(|m| !TOUCH.contains(&m.as_str()));
+        all
     }
 
     /// What `ModelLevel`'s `Auto` is on this machine: `HIGH`, `MEDIUM` or `LOW`.
