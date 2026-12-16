@@ -2,12 +2,14 @@
 //!
 //! TSF calls back in while one of its own calls is out, so nothing here is held borrowed over one.
 
+use crate::attribute;
 use crate::edit::{Edited, edit};
 use crate::engine::Dialer;
 use crate::guard;
 use crate::keys::{self, Held};
 use crate::mode::Mode;
 use crate::module::{Alive, Here};
+use crate::open::Open;
 use crate::reply::fit;
 use crate::scope;
 use crate::text::Text;
@@ -18,11 +20,13 @@ use std::rc::Rc;
 use std::time::Instant;
 use windows::Win32::Foundation::{E_INVALIDARG, HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetFocus, GetKeyState, VK_CAPITAL, VK_CONTROL, VK_LWIN, VK_MENU, VK_PACKET, VK_RWIN, VK_SHIFT,
+    GetFocus, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_LWIN, VK_MENU, VK_PACKET,
+    VK_RMENU, VK_RWIN, VK_SHIFT,
 };
 use windows::Win32::UI::TextServices::{
-    GUID_COMPARTMENT_EMPTYCONTEXT, GUID_COMPARTMENT_KEYBOARD_DISABLED, ITfCompartmentMgr, ITfComposition,
-    ITfCompositionSink, ITfCompositionSink_Impl, ITfContext, ITfContextView, ITfDocumentMgr, ITfKeyEventSink,
+    GUID_COMPARTMENT_EMPTYCONTEXT, GUID_COMPARTMENT_KEYBOARD_DISABLED, IEnumTfDisplayAttributeInfo, ITfCompartmentMgr,
+    ITfComposition, ITfCompositionSink, ITfCompositionSink_Impl, ITfContext, ITfContextView, ITfDisplayAttributeInfo,
+    ITfDisplayAttributeProvider, ITfDisplayAttributeProvider_Impl, ITfDocumentMgr, ITfKeyEventSink,
     ITfKeyEventSink_Impl, ITfKeystrokeMgr, ITfLangBarItemButton, ITfLangBarItemMgr, ITfSource,
     ITfTextInputProcessor_Impl, ITfTextInputProcessorEx, ITfTextInputProcessorEx_Impl, ITfTextLayoutSink,
     ITfTextLayoutSink_Impl, ITfThreadFocusSink, ITfThreadFocusSink_Impl, ITfThreadMgr, ITfThreadMgrEventSink,
@@ -53,6 +57,7 @@ pub mod tests;
     ITfKeyEventSink,
     ITfCompositionSink,
     ITfTextLayoutSink,
+    ITfDisplayAttributeProvider,
     Agile = false
 )]
 pub struct TextService {
@@ -93,6 +98,7 @@ struct On {
     client: u32,
     sinks: Vec<u32>,
     mode: ComObject<Mode>,
+    open: Option<Open>,
     // let go in Deactivate, as it holds this
     service: ComObject<TextService>,
 }
@@ -144,11 +150,14 @@ impl State {
         self.field.borrow().clone()
     }
 
-    // the mode by the clock
+    // the mode by the clock, and the system's word for it
     fn mode(&self, chinese: bool) {
-        let mode = self.on.borrow().as_ref().map(|on| on.mode.clone());
-        if let Some(mode) = mode {
+        let on = self.on.borrow().as_ref().map(|on| (on.mode.clone(), on.open.clone()));
+        if let Some((mode, open)) = on {
             mode.set(chinese);
+            if let Some(open) = open {
+                open.set(chinese);
+            }
         }
     }
 
@@ -325,16 +334,38 @@ fn program() -> String {
 fn key_of(w: WPARAM, l: LPARAM, up: bool, time_ms: i64) -> Option<Key> {
     // SAFETY: the thread's own keyboard state, as of the message it is handling.
     let held = |key: u16| unsafe { GetKeyState(key.into()) } < 0;
-    let state = Held {
-        shift: held(VK_SHIFT.0),
-        ctrl: held(VK_CONTROL.0),
-        alt: held(VK_MENU.0),
-        windows: held(VK_LWIN.0) || held(VK_RWIN.0),
-        // SAFETY: as above; the lock is the lowest bit.
-        caps_lock: unsafe { GetKeyState(VK_CAPITAL.0.into()) } & 1 != 0,
-    };
-    let (sym, states) = keys::read(w.0 as u16, l.0 & 1 << 24 != 0, up, state)?;
+    let (key, (shift, ctrl, alt)) = (w.0 as u16, (held(VK_SHIFT.0), held(VK_CONTROL.0), held(VK_MENU.0)));
+    let mut state = Held { shift, ctrl, alt, windows: held(VK_LWIN.0) || held(VK_RWIN.0) };
+    let mut typed = None;
+    if keys::is_typing(key) {
+        let scan = (l.0 >> 16 & 0xff) as u32;
+        // the right Alt of some layouts, which is Ctrl and Alt together, is for more characters
+        let third = (ctrl && held(VK_RMENU.0)).then(|| on_layout(key, scan, shift, true)).flatten();
+        if third.is_some() {
+            (state.ctrl, state.alt) = (false, false);
+        }
+        typed = third.or_else(|| on_layout(key, scan, shift, false));
+    }
+    let (sym, states) = keys::read(key, l.0 & 1 << 24 != 0, up, state, typed)?;
     Some(Key { sym, states, up, repeat: !up && l.0 & 1 << 30 != 0, time_ms })
+}
+
+// The character the keyboard's layout has on `key`.
+fn on_layout(key: u16, scan: u32, shift: bool, third: bool) -> Option<char> {
+    const CHANGES_NOTHING: u32 = 1 << 2;
+    let (mut state, mut typed) = ([0; 256], [0; 8]);
+    for held in [(shift, VK_SHIFT), (third, VK_CONTROL), (third, VK_MENU)].into_iter().filter(|h| h.0) {
+        state[usize::from(held.1.0)] = 0x80;
+    }
+    // SAFETY: the thread's own keyboard; buffers with their lengths. The lock is the lowest bit.
+    let length = unsafe {
+        state[usize::from(VK_CAPITAL.0)] = (GetKeyState(VK_CAPITAL.0.into()) & 1) as u8;
+        ToUnicodeEx(key.into(), scan, &state, &mut typed, CHANGES_NOTHING, Some(GetKeyboardLayout(0)))
+    };
+    // fewer than none: an accent
+    let typed = String::from_utf16(typed.get(..usize::try_from(length).ok()?)?).ok()?;
+    let mut typed = typed.chars().filter(|c| !c.is_control());
+    typed.next().filter(|_| typed.next().is_none())
 }
 
 impl TextService_Impl {
@@ -520,6 +551,30 @@ impl TextService_Impl {
         }
     }
 
+    // the mode by the clock was clicked
+    fn toggle(&self) {
+        let chinese = self.on.borrow().as_ref().is_some_and(|on| on.mode.chinese());
+        self.turn(!chinese);
+    }
+
+    // the system's switch was turned, here or by a program
+    fn turned(&self) {
+        let Some((open, shown)) = self.on.borrow().as_ref().and_then(|on| Some((on.open.clone()?, on.mode.chinese())))
+        else {
+            return;
+        };
+        if let Some(chinese) = open.is().filter(|c| *c != shown) {
+            self.turn(chinese);
+        }
+    }
+
+    fn turn(&self, chinese: bool) {
+        let context = self.field().filter(|f| !f.secret()).map(|f| f.number);
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Mode { context, chinese }) {
+            self.apply(shown);
+        }
+    }
+
     // A key the program gets may change its text, where the next letter would overwrite the composition and all in it.
     fn give_up(&self) {
         if let Some(field) = self.field().filter(|f| f.text.composing()) {
@@ -588,9 +643,22 @@ impl TextService_Impl {
     fn turn_on(&self, manager: &ITfThreadMgr, client: u32) -> Result<()> {
         self.elevated.set(Token::own().and_then(|t| t.elevated()).unwrap_or(true));
         let mode = ComObject::new(Mode::new());
-        let on =
-            On { manager: manager.clone(), client, sinks: Vec::new(), mode: mode.clone(), service: self.to_object() };
+        let on = On {
+            manager: manager.clone(),
+            client,
+            sinks: Vec::new(),
+            mode: mode.clone(),
+            open: None,
+            service: self.to_object(),
+        };
         self.on.replace(Some(on));
+        // both let go in `turn_off`, as they hold this
+        let (clicked, turned) = (self.to_object(), self.to_object());
+        mode.on_click(Some(Rc::new(move || clicked.toggle())));
+        let open = Open::new(manager, client, move || turned.turned()).ok();
+        if let Some(on) = self.on.borrow_mut().as_mut() {
+            on.open = open;
+        }
         let advised = |cookie: u32| {
             if let Some(on) = self.on.borrow_mut().as_mut() {
                 on.sinks.push(cookie);
@@ -634,6 +702,10 @@ impl TextService_Impl {
         let window = self.window.take();
         drop(window);
         let Some(on) = self.on.take() else { return };
+        on.mode.on_click(None);
+        if let Some(open) = &on.open {
+            open.close();
+        }
         // SAFETY: what `turn_on` made.
         unsafe {
             if let Ok(bar) = on.manager.cast::<ITfLangBarItemMgr>() {
@@ -761,6 +833,17 @@ impl ITfThreadFocusSink_Impl for TextService_Impl {
             self.focus(None, false);
             Ok(())
         })
+    }
+}
+
+impl ITfDisplayAttributeProvider_Impl for TextService_Impl {
+    fn EnumDisplayAttributeInfo(&self) -> Result<IEnumTfDisplayAttributeInfo> {
+        guard(|| Ok(attribute::all()))
+    }
+
+    fn GetDisplayAttributeInfo(&self, id: *const GUID) -> Result<ITfDisplayAttributeInfo> {
+        // SAFETY: null is refused.
+        guard(|| attribute::info(unsafe { id.as_ref() }.ok_or(E_INVALIDARG)?))
     }
 }
 

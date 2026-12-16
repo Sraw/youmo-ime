@@ -4,6 +4,7 @@ use crate::guard;
 use crate::module::{Alive, Here};
 use crate::register::SERVICE;
 use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 use windows::Win32::Foundation::{COLORREF, E_INVALIDARG, POINT, RECT, SIZE};
 use windows::Win32::Graphics::Gdi::{
     ANTIALIASED_QUALITY, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CLIP_DEFAULT_PRECIS, CreateBitmap, CreateCompatibleDC,
@@ -15,8 +16,8 @@ use windows::Win32::System::Ole::CONNECT_E_ADVISELIMIT;
 use windows::Win32::System::Ole::CONNECT_E_NOCONNECTION;
 use windows::Win32::UI::TextServices::{
     GUID_LBI_INPUTMODE, ITfLangBarItem, ITfLangBarItem_Impl, ITfLangBarItemButton, ITfLangBarItemButton_Impl,
-    ITfLangBarItemSink, ITfMenu, ITfSource, ITfSource_Impl, TF_LANGBARITEMINFO, TF_LBI_ICON, TF_LBI_STYLE_BTN_BUTTON,
-    TF_LBI_STYLE_SHOWNINTRAY, TF_LBI_STYLE_TEXTCOLORICON, TF_LBI_TOOLTIP, TfLBIClick,
+    ITfLangBarItemSink, ITfMenu, ITfSource, ITfSource_Impl, TF_LANGBARITEMINFO, TF_LBI_CLK_LEFT, TF_LBI_ICON,
+    TF_LBI_STYLE_BTN_BUTTON, TF_LBI_STYLE_SHOWNINTRAY, TF_LBI_STYLE_TEXTCOLORICON, TF_LBI_TOOLTIP, TfLBIClick,
 };
 use windows::Win32::UI::WindowsAndMessaging::{CreateIconIndirect, GetSystemMetrics, HICON, ICONINFO, SM_CXSMICON};
 use windows::core::{BOOL, BSTR, GUID, IUnknown, Interface, Ref, Result, implement, w};
@@ -24,16 +25,34 @@ use windows::core::{BOOL, BSTR, GUID, IUnknown, Interface, Ref, Result, implemen
 // the one connection there can be
 const COOKIE: u32 = 1;
 
+type Click = Rc<dyn Fn()>;
+
 #[implement(ITfLangBarItemButton, ITfLangBarItem, ITfSource, Agile = false)]
 pub struct Mode {
     chinese: Here<Cell<bool>>,
     sink: Here<RefCell<Option<ITfLangBarItemSink>>>,
+    clicked: Here<RefCell<Option<Click>>>,
     _alive: Alive,
 }
 
 impl Mode {
     pub fn new() -> Mode {
-        Mode { chinese: Here::new(Cell::new(true)), sink: Here::new(RefCell::default()), _alive: Alive::new() }
+        Mode {
+            chinese: Here::new(Cell::new(true)),
+            sink: Here::new(RefCell::default()),
+            clicked: Here::new(RefCell::default()),
+            _alive: Alive::new(),
+        }
+    }
+
+    /// What a click does; None: nothing any more.
+    pub fn on_click(&self, does: Option<Click>) {
+        let before = self.clicked.replace(does);
+        drop(before);
+    }
+
+    pub fn chinese(&self) -> bool {
+        self.chinese.get()
     }
 
     pub fn set(&self, chinese: bool) {
@@ -85,8 +104,14 @@ impl ITfLangBarItem_Impl for Mode_Impl {
 }
 
 impl ITfLangBarItemButton_Impl for Mode_Impl {
-    fn OnClick(&self, _: TfLBIClick, _: &POINT, _: *const RECT) -> Result<()> {
-        Ok(())
+    fn OnClick(&self, button: TfLBIClick, _: &POINT, _: *const RECT) -> Result<()> {
+        guard(|| {
+            let does = self.clicked.borrow().clone();
+            if let Some(does) = does.filter(|_| button == TF_LBI_CLK_LEFT) {
+                does();
+            }
+            Ok(())
+        })
     }
 
     fn InitMenu(&self, _: Ref<ITfMenu>) -> Result<()> {

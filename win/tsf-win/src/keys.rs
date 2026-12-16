@@ -1,4 +1,4 @@
-//! Windows' virtual keys as fcitx's keysyms, on a US layout.
+//! Windows' virtual keys as fcitx's keysyms.
 
 const SHIFT: i32 = 1;
 const CTRL: i32 = 1 << 2;
@@ -16,12 +16,12 @@ pub struct Held {
     pub ctrl: bool,
     pub alt: bool,
     pub windows: bool,
-    pub caps_lock: bool,
 }
 
-/// The keysym and X11 states of `key`, `extended` as its message says, its own release where `up`. None: no key at all.
-pub fn read(key: u16, extended: bool, up: bool, held: Held) -> Option<(i32, i32)> {
-    let sym = sym(key, extended, held)?;
+/// The keysym and X11 states of `key`, `extended` as its message says, its own release where `up`; `typed` is the
+/// character the keyboard's layout has on it ([is_typing]). None: no key at all.
+pub fn read(key: u16, extended: bool, up: bool, held: Held, typed: Option<char>) -> Option<(i32, i32)> {
+    let sym = sym(key, extended, typed)?;
     // X11 tells the states before the key: its own is not among them going down, and is coming up
     let state = |on: bool, bit: i32, own: &[i32]| if if own.contains(&sym) { up } else { on } { bit } else { 0 };
     let states = state(held.shift, SHIFT, &[0xffe1, 0xffe2])
@@ -43,24 +43,21 @@ pub fn acts(sym: i32) -> bool {
     !matches!(sym, 0xffe1..=0xffee | OTHER)
 }
 
-fn sym(key: u16, extended: bool, held: Held) -> Option<i32> {
-    let pair = |plain: u8, shifted: u8| i32::from(if held.shift { shifted } else { plain });
+/// Whether the key types a character that its layout says.
+pub fn is_typing(key: u16) -> bool {
+    matches!(key, 0x30..=0x39 | 0x41..=0x5a | 0xba..=0xc2 | 0xdb..=0xdf | 0xe2)
+}
+
+fn sym(key: u16, extended: bool, typed: Option<char>) -> Option<i32> {
     Some(match key {
         0 | PACKET => return None,
-        0x41..=0x5a => i32::from(key) + if held.shift == held.caps_lock { 0x20 } else { 0 },
-        0x30..=0x39 => pair(key as u8, b")!@#$%^&*("[usize::from(key - 0x30)]),
+        _ if is_typing(key) => match typed.map(u32::from) {
+            Some(c @ (0x20..=0x7e | 0xa0..=0xff)) => c as i32,
+            Some(c) => 0x100_0000 | c as i32,
+            // an accent waiting for its letter
+            None => OTHER,
+        },
         0x20 => b' '.into(),
-        0xba => pair(b';', b':'),
-        0xbb => pair(b'=', b'+'),
-        0xbc => pair(b',', b'<'),
-        0xbd => pair(b'-', b'_'),
-        0xbe => pair(b'.', b'>'),
-        0xbf => pair(b'/', b'?'),
-        0xc0 => pair(b'`', b'~'),
-        0xdb => pair(b'[', b'{'),
-        0xdc => pair(b'\\', b'|'),
-        0xdd => pair(b']', b'}'),
-        0xde => pair(b'\'', b'"'),
         0x08 => 0xff08,
         0x09 => 0xff09,
         0x0d if extended => 0xff8d,
@@ -95,24 +92,20 @@ fn sym(key: u16, extended: bool, held: Held) -> Option<i32> {
 mod tests {
     use super::*;
 
-    const NONE: Held = Held { shift: false, ctrl: false, alt: false, windows: false, caps_lock: false };
+    const NONE: Held = Held { shift: false, ctrl: false, alt: false, windows: false };
 
-    fn sym_of(key: u16, held: Held) -> i32 {
-        read(key, false, false, held).unwrap().0
+    fn sym_of(key: u16, typed: Option<char>) -> i32 {
+        read(key, false, false, NONE, typed).unwrap().0
     }
 
     #[test]
-    fn letters_digits_and_marks_are_their_characters() {
-        let shift = Held { shift: true, ..NONE };
-        let caps = Held { caps_lock: true, ..NONE };
-        let typed = |keys: &[u16], held| keys.iter().map(|k| sym_of(*k, held) as u8 as char).collect::<String>();
-        let marks = [0x31, 0x30, 0xba, 0xbb, 0xbc, 0xbd, 0xbe, 0xbf, 0xc0, 0xdb, 0xdc, 0xdd, 0xde];
-        assert_eq!(typed(&[0x4e, 0x49, 0x20], NONE), "ni ");
-        assert_eq!(typed(&[0x4e, 0x49], shift), "NI");
-        assert_eq!(typed(&[0x4e, 0x31], caps), "N1");
-        assert_eq!(typed(&[0x4e], Held { shift: true, ..caps }), "n");
-        assert_eq!(typed(&marks, NONE), "10;=,-./`[\\]'");
-        assert_eq!(typed(&marks, shift), "!):+<_>?~{|}\"");
+    fn a_typing_key_is_what_its_layout_has_on_it() {
+        assert_eq!(sym_of(0x4e, Some('n')), 'n' as i32);
+        assert_eq!(sym_of(0x31, Some('&')), '&' as i32);
+        assert_eq!(sym_of(0xbf, Some('é')), 0xe9);
+        assert_eq!(sym_of(0x41, Some('ф')), 0x100_0444);
+        assert_eq!(sym_of(0xdd, None), OTHER);
+        assert_eq!(sym_of(0x20, None), ' ' as i32);
     }
 
     #[test]
@@ -131,19 +124,19 @@ mod tests {
             (0x70, false, 0xffbe),
             (0x2e, true, 0xffff),
         ] {
-            assert_eq!(read(key, extended, false, NONE), Some((sym, 0)), "{key:#x}");
+            assert_eq!(read(key, extended, false, NONE, None), Some((sym, 0)), "{key:#x}");
         }
-        assert_eq!(read(0xe7, false, false, NONE), None);
-        assert_eq!(read(0xad, false, false, NONE).unwrap().0, OTHER);
+        assert_eq!(read(0xe7, false, false, NONE, None), None);
+        assert_eq!(sym_of(0xad, None), OTHER);
     }
 
     #[test]
     fn a_modifiers_own_state_is_off_going_down_and_on_coming_up() {
         let shift = Held { shift: true, ..NONE };
-        assert_eq!(read(0x10, false, false, shift), Some((0xffe1, 0)));
-        assert_eq!(read(0x10, false, true, NONE), Some((0xffe1, SHIFT)));
-        assert_eq!(read(0x11, false, false, Held { ctrl: true, ..shift }), Some((0xffe3, SHIFT)));
-        assert_eq!(read(0x43, false, false, Held { ctrl: true, ..NONE }), Some((b'c'.into(), CTRL)));
+        assert_eq!(read(0x10, false, false, shift, None), Some((0xffe1, 0)));
+        assert_eq!(read(0x10, false, true, NONE, None), Some((0xffe1, SHIFT)));
+        assert_eq!(read(0x11, false, false, Held { ctrl: true, ..shift }, None), Some((0xffe3, SHIFT)));
+        assert_eq!(read(0x43, false, false, Held { ctrl: true, ..NONE }, Some('c')), Some((b'c'.into(), CTRL)));
     }
 
     #[test]
@@ -152,8 +145,8 @@ mod tests {
         assert_eq!(types('A' as i32, SHIFT), Some('A'));
         assert_eq!(types('a' as i32, CTRL), None);
         assert_eq!(types(0xff08, 0), None);
-        let keypad: String = (0x60..=0x6f).filter_map(|k| types(sym_of(k, NONE), 0)).collect();
+        let keypad: String = (0x60..=0x6f).filter_map(|k| types(sym_of(k, None), 0)).collect();
         assert_eq!(keypad, "0123456789*+,-./");
-        assert!(acts('v' as i32) && acts(0xff08) && !acts(0xffe3) && !acts(sym_of(0xad, NONE)));
+        assert!(acts('v' as i32) && acts(0xff08) && !acts(0xffe3) && !acts(sym_of(0xad, None)));
     }
 }

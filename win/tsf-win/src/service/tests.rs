@@ -671,8 +671,8 @@ fn a_read_only_field_gets_no_key_taken() {
 
 #[test]
 fn a_passwords_keys_are_the_programs_and_the_engine_hears_none() {
-    let p = Program::new();
     for scope in [IS_PASSWORD, IS_NUMERIC_PIN] {
+        let p = Program::new();
         *p.field.scopes.borrow_mut() = vec![IS_DEFAULT, scope];
         p.types("ni ");
         let heard = std::mem::take(&mut p.engine.model().heard);
@@ -682,8 +682,8 @@ fn a_passwords_keys_are_the_programs_and_the_engine_hears_none() {
         assert!(matches!(heard.last(), Some(Request::Focus { field: message::Field { secret: true, .. }, .. })));
         p.field.scopes.borrow_mut().clear();
         p.types("a ");
+        assert_eq!(p.field.text(), "ni A");
     }
-    assert_eq!(p.field.text(), "ni Ani A");
 }
 
 #[test]
@@ -859,6 +859,71 @@ fn the_mode_is_the_engines_whenever_the_program_comes_back() {
     // SAFETY: as above.
     unsafe { focus.OnSetThreadFocus().unwrap() };
     assert_eq!(p.mode(), "中", "even where it was not told it left");
+}
+
+#[test]
+fn a_click_on_the_mode_and_the_systems_switch_turn_it_once_each() {
+    let p = Program::new();
+    let mode = p.service.on.borrow().as_ref().unwrap().mode.to_interface::<ITfLangBarItemButton>();
+    // SAFETY: on the service's thread.
+    let open = unsafe {
+        let all: ITfCompartmentMgr = p.manager.cast().unwrap();
+        all.GetCompartment(&GUID_COMPARTMENT_KEYBOARD_OPENCLOSE).unwrap()
+    };
+    // SAFETY: as above.
+    let is = || unsafe { i32::try_from(&open.GetValue().unwrap()).unwrap() };
+    let turns = || p.engine.model().heard.iter().filter(|r| matches!(r, Request::Mode { .. })).count();
+    assert_eq!((is(), turns()), (1, 0));
+    p.types("ni");
+    let at = POINT::default();
+    // SAFETY: as above.
+    unsafe { mode.OnClick(TF_LBI_CLK_LEFT, at, std::ptr::null()).unwrap() };
+    assert_eq!((p.mode().as_str(), is(), turns(), p.field.text().as_str()), ("英", 0, 1, "ni"));
+    // SAFETY: as above.
+    unsafe { open.SetValue(p.client, &VARIANT::from(1)).unwrap() };
+    assert_eq!((p.mode().as_str(), is(), turns()), ("中", 1, 2));
+    p.types("ha");
+    // SAFETY: as above.
+    unsafe { open.SetValue(p.client, &VARIANT::from(0)).unwrap() };
+    assert_eq!((p.mode().as_str(), is(), turns(), p.field.text().as_str()), ("英", 0, 3, "niha"));
+    // SAFETY: as above.
+    unsafe { mode.OnClick(TF_LBI_CLK_RIGHT, at, std::ptr::null()).unwrap() };
+    assert_eq!(turns(), 3);
+}
+
+#[test]
+fn a_code_is_underlined_while_it_is_typed() {
+    let p = Program::new();
+    let marked = |p: &Program| {
+        let found = Rc::new(Cell::new(None));
+        let (context, into) = (p.context.clone(), found.clone());
+        edit(&p.context, p.client, TF_ES_READ | TF_ES_SYNC, move |cookie| {
+            // SAFETY: in the session.
+            unsafe {
+                let start = context.GetStart(cookie)?;
+                let mut moved = 0;
+                start.ShiftEnd(cookie, 1, &mut moved, std::ptr::null())?;
+                let value = context.GetProperty(&GUID_PROP_ATTRIBUTE)?.GetValue(cookie, &start)?;
+                into.set(i32::try_from(&value).ok().filter(|_| !value.is_empty()));
+            }
+            Ok(())
+        });
+        found.get()
+    };
+    p.types("ni");
+    let number = marked(&p).expect("marked");
+    // SAFETY: on this thread; the number is one registered.
+    let info = unsafe {
+        let names: ITfCategoryMgr = CoCreateInstance(&CLSID_TF_CategoryMgr, None, CLSCTX_INPROC_SERVER).unwrap();
+        let id = names.GetGUID(number as u32).unwrap();
+        let all: ITfDisplayAttributeProvider = p.service.to_interface();
+        let mut look = TF_DISPLAYATTRIBUTE::default();
+        all.GetDisplayAttributeInfo(&id).unwrap().GetAttributeInfo(&mut look).unwrap();
+        look
+    };
+    assert_eq!(info.lsStyle, TF_LS_SOLID);
+    p.types(" ");
+    assert_eq!((marked(&p), p.field.text().as_str()), (None, "NI"));
 }
 
 #[test]

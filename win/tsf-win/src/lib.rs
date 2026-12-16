@@ -9,6 +9,8 @@ mod reply;
 mod spaces;
 
 #[cfg(windows)]
+mod attribute;
+#[cfg(windows)]
 mod class;
 #[cfg(windows)]
 mod edit;
@@ -18,6 +20,8 @@ mod engine;
 mod mode;
 #[cfg(windows)]
 mod module;
+#[cfg(windows)]
+mod open;
 #[cfg(windows)]
 mod register;
 #[cfg(windows)]

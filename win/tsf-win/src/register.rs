@@ -9,8 +9,10 @@ use windows::Win32::System::Registry::{
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
-    CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, GUID_TFCAT_TIP_KEYBOARD, GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
-    GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT, ITfCategoryMgr, ITfInputProcessorProfileMgr,
+    CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
+    GUID_TFCAT_TIP_KEYBOARD, GUID_TFCAT_TIPCAP_COMLESS, GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
+    GUID_TFCAT_TIPCAP_INPUTMODECOMPARTMENT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT, ITfCategoryMgr,
+    ITfInputProcessorProfileMgr,
 };
 use windows::core::{GUID, HRESULT, PCWSTR, Result};
 use youmo_win_common::wide;
@@ -22,9 +24,16 @@ const PROFILE: GUID = GUID::from_u128(0x359cd322_05a0_4db9_886a_707ead5d9d76);
 const CHINESE: u16 = 0x0804;
 const NAME: &str = "幽默输入法";
 
-// what a program may see of it: a keyboard, in the sandboxed ones too, with a mode by the clock
-const CATEGORIES: [GUID; 3] =
-    [GUID_TFCAT_TIP_KEYBOARD, GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT];
+// What a program may see of it: a keyboard, in the sandboxed ones and those without COM too, with a mode by the clock that
+// the system's switch turns, and text that looks typed.
+const CATEGORIES: [GUID; 6] = [
+    GUID_TFCAT_TIP_KEYBOARD,
+    GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
+    GUID_TFCAT_TIPCAP_COMLESS,
+    GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
+    GUID_TFCAT_TIPCAP_INPUTMODECOMPARTMENT,
+    GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT,
+];
 
 fn class() -> String {
     format!(r"Software\Classes\CLSID\{{{SERVICE:?}}}")
@@ -62,12 +71,12 @@ fn register() -> Result<()> {
     set(&class(), None, NAME)?;
     set(&server, None, path)?;
     set(&server, Some("ThreadingModel"), "Apartment")?;
-    let name: Vec<u16> = NAME.encode_utf16().collect();
+    let (name, icon): (Vec<u16>, Vec<u16>) = (NAME.encode_utf16().collect(), path.encode_utf16().collect());
     // SAFETY: regsvr32 has COM ready.
     unsafe {
         let profiles: ITfInputProcessorProfileMgr =
             CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER)?;
-        profiles.RegisterProfile(&SERVICE, CHINESE, &PROFILE, &name, &[], 0, HKL::default(), 0, true, 0)?;
+        profiles.RegisterProfile(&SERVICE, CHINESE, &PROFILE, &name, &icon, 0, HKL::default(), 0, true, 0)?;
         let categories: ITfCategoryMgr = CoCreateInstance(&CLSID_TF_CategoryMgr, None, CLSCTX_INPROC_SERVER)?;
         CATEGORIES.iter().try_for_each(|c| categories.RegisterCategory(&SERVICE, c, &SERVICE))
     }

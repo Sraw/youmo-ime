@@ -1,6 +1,7 @@
 //! One field's text: what is still to go into it, and the composition. An edit session can come late, after others asked
 //! for since, so each one puts in all that is due by then and an older one finds nothing left to do.
 
+use crate::attribute;
 use crate::edit::put_cursor;
 use crate::spaces::{letters, own};
 use std::cell::{Cell, RefCell};
@@ -135,6 +136,7 @@ impl Text {
         // SAFETY: the caller's session; the selection's range is released here.
         unsafe {
             let range = composition.GetRange()?;
+            let _ = attribute::unmark(&self.context, cookie, &range);
             let now = read(&range, cookie)?;
             let Some((before, after)) = own(&written.0, written.1, &now) else { return Ok(()) };
             let unspaced =
@@ -193,6 +195,7 @@ impl Text {
                 let range = match &composition {
                     Some(c) => {
                         let range = c.GetRange()?;
+                        let _ = attribute::unmark(&self.context, cookie, &range);
                         let now = read(&range, cookie).unwrap_or_default();
                         // what the program put in there stays, after it
                         if let Some((before, after)) = own(&written, at, &now).filter(|(b, a)| b.end < a.start) {
@@ -244,6 +247,7 @@ impl Text {
             if self.written.borrow().0 != preedit {
                 let text: Vec<u16> = preedit.encode_utf16().collect();
                 range.SetText(cookie, 0, &text)?;
+                let _ = attribute::mark(&self.context, cookie, &range);
             }
             put_cursor(&self.context, cookie, &range, cursor as i32)?;
         }
