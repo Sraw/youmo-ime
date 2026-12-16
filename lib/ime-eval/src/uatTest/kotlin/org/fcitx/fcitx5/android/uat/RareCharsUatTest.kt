@@ -274,21 +274,7 @@ class RareCharsUatTest {
         assertEquals("held characters offered", emptyMap<String, List<String>>(), found)
     }
 
-    @Test
-    fun theRealLevelsTableHasTheEdgesTheDesignNames() = assertRows(
-        "the table's groups' sizes" to {
-            val counts = Level.entries.associateWith { l -> (0 until MAX).count { levels.of(it) == l } }
-            assertEquals(mapOf(Level.L1 to 3500, Level.L2 to 3000, Level.L3 to 1605, Level.TRAD to 2947), counts.filterKeys { it !in setOf(Level.OUT, Level.EXT) })
-        },
-        "U+3447 (扩展 A) is 三级, not 其它表外字" to { assertEquals(Level.L3, levels.of(0x3447)) },
-        "a U+2xxxx 三级字 is 三级, not 扩展区" to { assertEquals(Level.L3, levels.of(0x20164)) },
-        "扩展 A unlisted is 其它表外字" to { assertEquals(Level.OUT, levels.of(0x3400)) },
-        "扩展 B unlisted is 扩展区" to { assertEquals(Level.EXT, levels.of(0x24770)) },
-        "〇 is no group's" to { assertEquals(null, levels.of('〇'.code)) },
-    )
-
     private companion object {
-        const val MAX = 0x40000
         val HELD_ALL = UatEngines.BASELINE.copy(builtInPhrases = false, emoji = false)
     }
 }

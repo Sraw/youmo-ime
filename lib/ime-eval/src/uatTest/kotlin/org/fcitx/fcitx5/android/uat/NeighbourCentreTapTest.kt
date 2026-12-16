@@ -10,7 +10,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.eval.TouchSim
+import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -21,8 +21,8 @@ class NeighbourCentreTapTest {
         .map { it.split('\t')[0] }.filter { it.length in 8..30 && it.all { c -> c in 'a'..'z' } }.take(n)
 
     // [code]: a letter's key as its keyboard sends it
-    private fun same(im: String, board: String, inputs: List<String>, scheme: String = EngineSettings.ZIRANMA, code: (Char) -> Int = Char::code) {
-        val boxes = TouchSim.board(board).boxes
+    private fun same(im: String, board: Map<Char, KeyBoxes.Box>, inputs: List<String>, scheme: String = EngineSettings.ZIRANMA, code: (Char) -> Int = Char::code) {
+        val boxes = KeyBoxes(board)
         with(EngineReplay(im = im)) {
             engines.settings = engines.settings.copy(shuangpin = scheme)
             fun first(keys: String, touched: Boolean): String? {
@@ -39,18 +39,18 @@ class NeighbourCentreTapTest {
 
     @Test
     fun fullPinyinTappedInTheMiddleReadsAsWithNoPlace() =
-        same(InputMethodCatalog.PINYIN, "qwerty", listOf("nikanwanle") + lines("data/pinyin-chat.tsv", 12))
+        same(InputMethodCatalog.PINYIN, Boards.QWERTY, listOf("nikanwanle") + lines("data/pinyin-chat.tsv", 12))
 
     @Test
     fun shuangpinTappedInTheMiddleReadsAsWithNoPlace() {
         // 自然码 nikwl: n's upper neighbour j reads ji kua le (击垮了) only from a tap keys above n
-        same(InputMethodCatalog.SHUANGPIN, "qwerty", listOf("nikwl", "nikjwjle"))
-        same(InputMethodCatalog.SHUANGPIN, "qwerty", lines("data/shuangpin-xiaohe.tsv", 12), scheme = "Xiaohe")
+        same(InputMethodCatalog.SHUANGPIN, Boards.QWERTY, listOf("nikwl", "nikjwjle"))
+        same(InputMethodCatalog.SHUANGPIN, Boards.QWERTY, lines("data/shuangpin-xiaohe.tsv", 12), scheme = "Xiaohe")
     }
 
     @Test
     fun theNineKeysTappedInTheMiddleReadAsWithNoPlace() {
         val digits = (listOf("nikanwanle") + lines("data/pinyin-chat.tsv", 12)).map { line -> line.map { NineKeyLetters.STANDARD.key(it) }.joinToString("") }
-        same(InputMethodCatalog.PINYIN, "nine", digits) { Keyboard.pinyinNineKey(it) }
+        same(InputMethodCatalog.PINYIN, Boards.NINE, digits) { Keyboard.pinyinNineKey(it) }
     }
 }

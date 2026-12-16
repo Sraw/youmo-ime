@@ -2,7 +2,7 @@
 # The release report (dev/TRAINING-PLAN.md 13.4): the engine's data judged layer by layer, and,
 # against an earlier report's results, sample by sample.
 #
-#   EVAL=<ime-eval launcher> DATA=<pinyin.data> MODELS=<dir> [PACK=<pack.words>] [SMALL=<small.tsv>]
+#   EVAL=<youmo-eval> DATA=<pinyin.data> MODELS=<dir> [PACK=<pack.words>] [SMALL=<small.tsv>]
 #     [BASE=<an earlier report's dir>] release-report.sh <out dir>
 #
 # MODELS holds sentence-model.safetensors and sentence-model-large.safetensors (the app's, as
@@ -34,7 +34,7 @@
 # and chat in 小鹤双拼 on the 18 keys, the 14 keys and the nine keys (sp18-chat, sp14-chat, spnine-chat).
 set -o pipefail
 OUT=${1:?usage: release-report.sh <out dir>}
-: "${EVAL:?EVAL: the ime-eval launcher}" "${DATA:?DATA: the pinyin data}" "${MODELS:?MODELS: the sentence models dir}"
+: "${EVAL:?EVAL: youmo-eval (cargo build --release -p youmo-eval)}" "${DATA:?DATA: the pinyin data}" "${MODELS:?MODELS: the sentence models dir}"
 SETS=$(cd "$(dirname "$0")/data" && pwd)
 mkdir -p "$OUT" || exit 1
 REPORT=$OUT/report.txt

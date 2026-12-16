@@ -440,7 +440,7 @@
 - **前提**：B0-五笔，文字包 v2，**版本** 选 98 版。
 - **操作**：逐字打出「汪小明」（98 版 i g g ␣ 汪、i h ␣ 小、j e ␣ 明），停一下，点提示条的「记住：汪小明」；看提示条写的编码；打这个编码；换 86 版再打这个编码；到用户词库的「自动学到的词」看这一条。
 - **预期**：编码按 98 版各字的码组出；98 版打这个编码出「汪小明」，86 版打不出；词库里写「五笔98 · 编码」。长按 98 版里的「汪小明」，菜单把它当你的词（有 **删除**）。
-- **JVM**：`Wubi98Test.convertedThenCompiledItTypesBy98sCodesAndCodesWordsByTheRules`（98 版的组词规则）+ app `InputMethodNamesTest.everyInputMethodOfTheAppHasANameOfItsOwn`（「五笔98」有名字）。
+- **JVM**：`EngineCasesUatTest.aWordRememberedIn98IsItsAlone`（98 版的组词规则）+ app `InputMethodNamesTest.everyInputMethodOfTheAppHasANameOfItsOwn`（「五笔98」有名字）。
 
 ### TBL-85 [P1] 五笔拼音跟着选 98 版
 - **前提**：B0-五笔拼音，文字包 v2。五笔拼音设置的 **版本** 选 98 版。

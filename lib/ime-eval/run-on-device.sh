@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 # Runs an evaluation set through the engine the debug APK ships (the own engine, since libime
 # left the app) on a connected emulator, via EngineEvalRunner, and pulls the result, ready for
-#   ./gradlew :lib:ime-eval:run --args="score data/<set>.tsv <result.tsv> [baseline/<...>.tsv]"
+#   youmo-eval score lib/ime-eval/data/<set>.tsv <result.tsv> [<baseline.tsv>]
 # Needs an emulator (uat.py up; uat.py packs installs the debug APK and imports the text pack); INSTALL=0 runs
 # on the APKs installed by a run before, for several sets in a row.
 #   lib/ime-eval/run-on-device.sh [set=pinyin] [ime=engine-pinyin] [out-dir=build/eval]
-# A set tapped with a place (ime-eval's pinyin --touch … --touched lib/ime-eval/data/<name>.tsv, not committed) types
+# A set tapped with a place (youmo-eval's pinyin --touch … --touched lib/ime-eval/data/<name>.tsv, not committed) types
 # each key with its touch, as a finger's tap carries it (061-neighbour-correction), and with GROUPED=14 or 18 each key's
-# place across it where the set has one (a sixth column), as those keys send it (061-neighbour-18key). NINE=1 types a set of digits (ime-eval's
+# place across it where the set has one (a sixth column), as those keys send it (061-neighbour-18key). NINE=1 types a set of digits (youmo-eval's
 # nine-key sets) as pinyin's nine keys send them, codes of their own, with ime=engine-pinyin (with ime=keyboard-us, as
 # English's nine keys send them); GROUPED=14 or 18 a set of
 # pinyin's 14 or 18 keys' codes (--scheme g14/g18) as those keys send them; sp18, sp14 or sp9 双拼's 18, 14 or nine
 # keys' (shuangpin --keys 18|14|nine, ime=engine-shuangpin), zy9 or zy 注音九键's or 大千's (zhuyin --keys nine|full,
 # ime=engine-pinyin, which hands them on), each as its keyboard sends them. HISTORY=<words.txt> types on that history,
-# words typed before the run as ime-eval's --history reads them (`ime-eval history <pinyin.data> <n> <words.txt>` makes
+# words typed before the run as youmo-eval's --history reads them (`youmo-eval history <pinyin.data> <n> <words.txt>` makes
 # one of the dictionary's likeliest n): pushed to the app's eval dir, it replaces the app's learning record (EngineEvalRunner).
 # LEVEL=low|medium|high types at that 性能档位 with no emoji (the app's put back after it) into <set>-<ime>-<level>.tsv. A set given as a
-# path to a .tsv (one ime-eval made, as tier-guard.sh --device does) is pushed to the eval dir and typed from there.
+# path to a .tsv (one youmo-eval made, as tier-guard.sh --device does) is pushed to the eval dir and typed from there.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"

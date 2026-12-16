@@ -28,7 +28,7 @@ fn data() -> Vec<u8> {
 fn golden_lines() -> Vec<Vec<u8>> {
     let out = Command::new("gzip")
         .arg("-dc")
-        .arg(repo("lib/ime-eval/src/test/resources/opencc/golden.tsv.gz"))
+        .arg(repo("lib/engine-rs/host/tests/opencc/golden.tsv.gz"))
         .output()
         .expect("gzip");
     assert!(out.status.success());
@@ -66,11 +66,11 @@ fn decode(bytes: &[u8]) -> Text {
     out
 }
 
-// the Kotlin writer (ime-dict-tool, the app's file) is held to the same digest by ChineseConverterGoldenTest
+// the file the build writes (youmo-dict) is held to the digest it always had
 #[test]
 fn the_written_file_is_the_one_kotlin_writes() {
     use sha2::{Digest, Sha256};
-    let want = std::fs::read_to_string(repo("lib/ime-eval/src/test/resources/opencc/s2tw-data.sha256")).unwrap();
+    let want = std::fs::read_to_string(repo("lib/engine-rs/host/tests/opencc/s2tw-data.sha256")).unwrap();
     let got: String = Sha256::digest(data()).iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!(got, want.trim());
 }

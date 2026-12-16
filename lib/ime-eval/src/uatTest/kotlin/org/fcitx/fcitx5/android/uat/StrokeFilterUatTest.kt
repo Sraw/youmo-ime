@@ -7,13 +7,8 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.CharLevels
-import org.fcitx.fcitx5.android.engine.data.CodeTable
-import org.fcitx.fcitx5.android.engine.phrase.CharInfo
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.stroke.StrokeIndex
 import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
-import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -50,9 +45,8 @@ class StrokeFilterUatTest {
         expectNotAmong("艳", "王", "养")
         assertTrue("腰 (丿㇆…) not kept: $candidates", "腰" in candidates)
         // the first characters of all kept start with 丿 as the mainland writes them
-        val mainland = CharInfo.load(UatEngines.data(InputMethodCatalog.CHAR_INFO_DATA).duplicate(), verify = false)
         for (c in candidates.take(60)) {
-            val order = mainland.of(c.codePointAt(0))?.order ?: continue
+            val order = engines.charCardOf(c, null)?.strokeOrder ?: continue
             assertEquals("$c ${StrokeShape.shown(order)}", 3, order.first().kind)
         }
     }
@@ -71,44 +65,6 @@ class StrokeFilterUatTest {
             stroke("s")
             expectNotAmong("出")
         }
-        val strokes = Strokes(CodeTable.load(UatEngines.data(InputMethodCatalog.STROKE_DATA).duplicate(), verify = false)) { 0f }
-        val card = CharInfo.load(UatEngines.data(InputMethodCatalog.CHAR_INFO_DATA).duplicate(), verify = false)
-        // one order a character, the card's where it has one: the filter, 笔画 and the card agree
-        var compared = 0
-        for (cp in strokes.codePoints().toSet()) {
-            val orders = strokes.ordersOf(cp)
-            assertEquals(Character.toString(cp), 1, orders.size)
-            val shapes = card.of(cp)?.order ?: continue
-            assertEquals(Character.toString(cp), StrokeShape.keys(shapes), orders.single())
-            compared++
-        }
-        assertTrue("$compared compared", compared > 7_800)
-    }
-
-    // every one of the 8,105 at every prefix of its order, and every stroke off it: what the filter keeps a character by
-    // (StrokeFilter.keeps: the table's startsWith) is what 笔画's index lists for those strokes
-    @Test
-    @Uat("PY-342")
-    fun theFilterKeepsWhatStrokeInputListsAtEveryPrefixOfThe8105() {
-        val strokes = Strokes(CodeTable.load(UatEngines.data(InputMethodCatalog.STROKE_DATA).duplicate(), verify = false)) { 0f }
-        val index = StrokeIndex(strokes)
-        val levels = CharLevels.load(UatEngines.data(InputMethodCatalog.CHAR_LEVELS_DATA).duplicate(), verify = false)
-        val all = (0 until levels.size).filter { levels.levelAt(it) <= CharLevels.Level.L3 }.map { levels.codePointAt(it) }
-        assertEquals(8_105, all.size)
-        val listed = HashMap<String, Set<Int>>()
-        fun listedAt(p: String) = listed.getOrPut(p) { index.chars(p).map { it.codePointAt(0) }.toSet() }
-        var checked = 0
-        for (c in all) {
-            val order = strokes.ordersOf(c).single()
-            for (i in 1..order.length) {
-                for (k in Strokes.KEYS) {
-                    val p = order.substring(0, i - 1) + k
-                    assertEquals("${Character.toString(c)} $p", strokes.startsWith(c, p), c in listedAt(p))
-                    checked++
-                }
-            }
-        }
-        assertTrue("$checked checked", checked > 400_000)
     }
 
     @Test

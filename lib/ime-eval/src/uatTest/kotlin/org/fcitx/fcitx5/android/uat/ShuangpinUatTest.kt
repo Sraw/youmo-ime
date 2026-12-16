@@ -4,23 +4,21 @@
  */
 package org.fcitx.fcitx5.android.uat
 
-import java.io.File
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
+import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.eval.EvalSet
-import org.fcitx.fcitx5.android.eval.ShuangpinSet
-import org.fcitx.fcitx5.android.eval.TouchSim
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -173,9 +171,10 @@ class ShuangpinUatTest {
         val engines = UatEngines.fresh()
         val base = engines.settings.copy(modelLevel = ModelLevel.LOW)
         val im = InputMethodCatalog.SHUANGPIN
-        val chat = File("data/pinyin-chat.tsv").useLines { EvalSet.parse(it) }
-        // a sample: every sentence of a set of 1500 on each keyboard takes a quarter of an hour
-        val some = chat.filterIndexed { i, _ -> i % (chat.size / SENTENCES) == 0 }.take(SENTENCES)
+        fun typed(scheme: ShuangpinScheme, letters: NineKeyLetters?) = CHAT.map { (syllables, context) ->
+            val keys = syllables.split(' ').joinToString("") { checkNotNull(scheme.encode(Syllables.id(it))) }
+            (letters?.let { l -> keys.map(l::key).joinToString("") } ?: keys) to context
+        }
         fun keys(keys: String) = keys.codePoints().toArray().map { engines.onEvent(im, EngineEvent.CHAR, it) }.last()
         fun first(input: String, context: String): String? {
             engines.context(im, context, started = true)
@@ -184,23 +183,23 @@ class ShuangpinUatTest {
         }
         // a key alone reads only words typed before: the sample's own, typed whole
         engines.settings = base.copy(shuangpin = "Ziranma")
-        for (s in ShuangpinSet.convert(some, ShuangpinSet.SCHEMES.values.first(), null)) {
-            engines.context(im, s.context, started = true)
-            keys(s.input)
+        for ((input, context) in typed(ShuangpinScheme.ZIRANMA, null)) {
+            engines.context(im, context, started = true)
+            keys(input)
             while (engines.onEvent(im, EngineEvent.PICK, 0).preedit.isNotEmpty()) Unit
         }
         val changed = LinkedHashMap<String, List<String>>()
-        for ((name, scheme) in ShuangpinSet.SCHEMES) {
-            val keyboards = listOf<NineKeyLetters?>(null) + ShuangpinSet.KEYS.values.filter { it != NineKeyLetters.G14 || ImKeyboards.has14(scheme) }
+        for (scheme in listOf(ShuangpinScheme.ZIRANMA, ShuangpinScheme.MICROSOFT, ShuangpinScheme.XIAOHE, ShuangpinScheme.SHOUDAO, ShuangpinScheme.LUAN17)) {
+            val name = EngineSettings.SCHEMES.entries.first { it.value == scheme }.key
+            val keyboards = listOf<NineKeyLetters?>(null) + GROUPED.filter { it != NineKeyLetters.G14 || ImKeyboards.has14(scheme) }
             for (letters in keyboards) {
                 val codes = (0 until Syllables.count).mapNotNull { scheme.encode(it) }.distinct()
                     .map { code -> letters?.let { l -> code.map(l::key).joinToString("") } ?: code }.distinct()
                 // 双拼's 14 keys have codes of their own
                 fun sent(input: String) = if (letters == NineKeyLetters.G14) String(IntArray(input.length) { Keyboard.shuangpin14Key(input[it]) }, 0, input.length) else input
-                val inputs = codes.filterIndexed { i, _ -> i % EVERY == 0 }.map { it to "" } +
-                    ShuangpinSet.convert(some, scheme, letters).map { it.input to it.context }
+                val inputs = codes.filterIndexed { i, _ -> i % EVERY == 0 }.map { it to "" } + typed(scheme, letters)
                 fun firsts(abbreviations: Boolean): List<String?> {
-                    engines.settings = base.copy(shuangpin = EngineSettings.SCHEMES.entries.first { it.value == scheme }.key, abbreviations = abbreviations)
+                    engines.settings = base.copy(shuangpin = name, abbreviations = abbreviations)
                     return inputs.map { (input, context) -> first(sent(input), context) }
                 }
                 val (was, now) = firsts(false) to firsts(true)
@@ -337,7 +336,7 @@ class ShuangpinUatTest {
     @Test
     @Uat("SP-41")
     fun initialsInTheMiddleReadTheWordsTypedWhereverTapped() = with(EngineReplay(im = InputMethodCatalog.SHUANGPIN)) {
-        val board = TouchSim.board("qwerty").boxes
+        val board = KeyBoxes(Boards.QWERTY)
         fun tapped(dx: Float): List<String> {
             focus("")
             for (c in "ufmuh") key(EngineReplay.symOf(c.code), payload = Action.Key(c, touch = board.touch(c, 0f, 0f)!!.copy(dx = if (c == 'm') dx else 0f, dy = 0f)))
@@ -599,8 +598,23 @@ class ShuangpinUatTest {
         // the single characters compared: full pinyin's jing puts 金 15th
         const val FIRST = 30
 
-        // the chat sentences and every which syllable's keys [wholeSyllablesReadAsBeforeTheAbbreviations] types
-        const val SENTENCES = 12
+        // sentences of data/pinyin-chat.tsv, each with the text before it
+        val CHAT = listOf(
+            "ou yu wo da gui mi" to "好好好，",
+            "wo men zai wei shi liao guo ma" to "能否告知我你是谁？",
+            "wo ting ni ke qu le" to "光荣啊……谢老师啦……",
+            "ming tian shi shi" to "可以吗？",
+            "zhe ge bao tai hao kan le hao ba" to "",
+            "wo shuo za na me liang kuai o" to "我现在才晓得，",
+            "xian zai bu yong tian tian shi qin le" to "哈哈哈贵公公好滋润！",
+            "zhe wei xuan shou qing bu yao jia zhuang zai hui da" to "一楼已回答正确，",
+            "wo chi chou dou fu hai chi pa le ne" to "",
+            "na ni ying gai guo de bu cuo" to "哦哦。。",
+            "xiao yuan li yi yan jiu de za yang le" to "",
+            "zhi you tan qin neng jiu ni" to "",
+        )
+
+        // of every so many syllables' keys [wholeSyllablesReadAsBeforeTheAbbreviations] types one
         const val EVERY = 12
 
         val GROUPED = listOf(NineKeyLetters.G18, NineKeyLetters.G14, NineKeyLetters.NINE_SP)

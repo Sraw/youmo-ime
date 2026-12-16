@@ -1,7 +1,7 @@
 #!/bin/bash
 # The 性能档位 guard: five sets typed at each tier, held row for row to lib/ime-eval/data/tier-baseline.tsv.
 #
-#   EVAL=<ime-eval launcher> DATA=<pinyin.data> MODELS=<dir> tier-guard.sh [--rebaseline] [--device] [<work dir>]
+#   EVAL=<youmo-eval> DATA=<pinyin.data> MODELS=<dir> tier-guard.sh [--rebaseline] [--device] [<work dir>]
 #
 # MODELS holds sentence-model.safetensors and sentence-model-large.safetensors (as
 # app/build/generated/engine-models/engine has them). Sets: full pinyin (pinyin-chat.tsv), the nine keys
@@ -15,9 +15,9 @@
 #
 # --device also types every set at each tier on the connected device (run-on-device.sh, its INSTALL for the
 # first run; the debug APK's data and models must be these) and holds its input and first five candidates,
-# row for row, to the JVM's: <work dir>/<set>-<tier>.shown.tsv and .device.tsv, with no timing. Where the device
+# row for row, to youmo-eval's: <work dir>/<set>-<tier>.shown.tsv and .device.tsv, with no timing. Where the device
 # row has more of the built-in date, time and weekday phrases the app puts after a first candidate (rq, sj, xq:
-# 2026年11月22日, 15:06, 周日, …; ime-eval has none), both rows are taken less them, the JVM's first cut by as
+# 2026年11月22日, 15:06, 周日, …; youmo-eval has none), both rows are taken less them, youmo-eval's first cut by as
 # many as the app added; other rows are held whole. Exits 4 where one differs, before the verdict.
 #
 # --rebaseline writes the baseline anew, only where the gate does what it was measured to: escalating
@@ -33,7 +33,7 @@ while [ "${1#--}" != "$1" ]; do
   esac
   shift
 done
-: "${EVAL:?EVAL: the ime-eval launcher}" "${DATA:?DATA: the pinyin data}" "${MODELS:?MODELS: the sentence models dir}"
+: "${EVAL:?EVAL: youmo-eval (cargo build --release -p youmo-eval)}" "${DATA:?DATA: the pinyin data}" "${MODELS:?MODELS: the sentence models dir}"
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 SETS=$HERE/data
 BASELINE=$SETS/tier-baseline.tsv
@@ -99,11 +99,11 @@ cat "$NOW"
 
 # input and the first five candidates: the device runner lists five
 shown() { cut -f1,3-7 "$1"; }
-# <jvm shown> <device shown> <jvm out> <device out>: a row whose device side has more of the built-in date, time and
-# weekday phrases (CustomPhrases.BUILT_IN, of the clock, which ime-eval does not add) is taken less them on both sides,
-# the JVM's first cut by as many as the app added; other rows, a word of that shape both list among them, are held whole
+# <eval shown> <device shown> <eval out> <device out>: a row whose device side has more of the built-in date, time and
+# weekday phrases (CustomPhrases.BUILT_IN, of the clock, which youmo-eval does not add) is taken less them on both sides,
+# youmo-eval's first cut by as many as the app added; other rows, a word of that shape both list among them, are held whole
 unclocked() {
-  awk -F'\t' -v jf="$1" -v jvm="$3" -v dev="$4" '
+  awk -F'\t' -v jf="$1" -v ev="$3" -v dev="$4" '
     function clock(c, d, n) {
       d = "(〇|零|一|二|三|四|五|六|七|八|九|十)+"; n = "(日|一|二|三|四|五|六)"
       return c ~ /^[0-9]+:[0-9][0-9]$/ || c ~ /^[0-9]+时[0-9][0-9]分$/ || c ~ /^[0-9]+年[0-9]+月[0-9]+日$/ ||
@@ -116,15 +116,15 @@ unclocked() {
       return k
     }
     function row(out, n,   s, i) { s = out[0]; for (i = 1; i <= n; i++) s = s "\t" out[i]; return s }
-    BEGIN { while ((getline l < jf) > 0) j[++rows] = l; printf "" > jvm; printf "" > dev }
+    BEGIN { while ((getline l < jf) > 0) j[++rows] = l; printf "" > ev; printf "" > dev }
     NR > rows { print > dev; next }
     {
       b = kept($0, D, 5); added = clocked; kept(j[NR], J, 5); added -= clocked
-      if (added <= 0) { print j[NR] > jvm; print > dev; next }
-      # the device lists five: what the app added pushed as many of the JVM candidates off its end
-      print row(J, kept(j[NR], J, 5 - added)) > jvm; print row(D, b) > dev
+      if (added <= 0) { print j[NR] > ev; print > dev; next }
+      # the device lists five: what the app added pushed as many candidates off its end
+      print row(J, kept(j[NR], J, 5 - added)) > ev; print row(D, b) > dev
     }
-    END { for (r = NR + 1; r <= rows; r++) print j[r] > jvm }' "$2"
+    END { for (r = NR + 1; r <= rows; r++) print j[r] > ev }' "$2"
 }
 if [ "$DEVICE" = 1 ]; then
   install=${INSTALL:-1} differs=0
@@ -135,17 +135,17 @@ if [ "$DEVICE" = 1 ]; then
       # shellcheck disable=SC2086
       got=$(env INSTALL="$install" LEVEL="$tier" $vars "$HERE/run-on-device.sh" "$set" "$ime" "$WORK/device" | tail -n 1) || { echo "$name $tier: the device run failed" >&2; exit 2; }
       install=0
-      shown "$WORK/$name-$tier.tsv" > "$WORK/$name-$tier.jvm.tsv"
+      shown "$WORK/$name-$tier.tsv" > "$WORK/$name-$tier.eval.tsv"
       shown "$got" > "$WORK/$name-$tier.got.tsv"
-      unclocked "$WORK/$name-$tier.jvm.tsv" "$WORK/$name-$tier.got.tsv" "$WORK/$name-$tier.shown.tsv" "$WORK/$name-$tier.device.tsv" || exit 2
+      unclocked "$WORK/$name-$tier.eval.tsv" "$WORK/$name-$tier.got.tsv" "$WORK/$name-$tier.shown.tsv" "$WORK/$name-$tier.device.tsv" || exit 2
       if ! diff "$WORK/$name-$tier.shown.tsv" "$WORK/$name-$tier.device.tsv" > "$WORK/$name-$tier.diff"; then
-        echo "$name $tier: the device shows $(grep -c '^>' "$WORK/$name-$tier.diff") rows otherwise than the JVM ($WORK/$name-$tier.diff)" >&2
+        echo "$name $tier: the device shows $(grep -c '^>' "$WORK/$name-$tier.diff") rows otherwise than youmo-eval ($WORK/$name-$tier.diff)" >&2
         differs=1
       fi
     done
   done
   [ "$differs" = 0 ] || exit 4
-  echo "the device as the JVM"
+  echo "the device as youmo-eval"
 fi
 
 if [ "$REBASE" = 0 ]; then

@@ -3,28 +3,13 @@
  * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
  */
 
-// Measures input engines against the evaluation sets in data/; a host-side tool. `./gradlew :lib:ime-eval:run` lists the commands.
+// The evaluation sets, and the uat/ cases replayed through the engine on the app's data. What measures an engine against the sets is lib/engine-rs/eval (youmo-eval).
 plugins {
-    application
     alias(libs.plugins.kotlin.jvm)
 }
 
-application {
-    mainClass.set("org.fcitx.fcitx5.android.eval.MainKt")
-}
-
-tasks.named<JavaExec>("run") {
-    // relative paths in --args resolve against this module, where data/ lives
-    workingDir = projectDir
-}
-
 // uatTest: uat/ cases replayed on the app's own data; not in `test` or `check`, as it reads the large data :app compiles.
-val uatTestSources = sourceSets.create("uatTest") {
-    compileClasspath += sourceSets["main"].output
-    runtimeClasspath += sourceSets["main"].output
-}
-// the cases read ime-eval's internals, as its tests do
-kotlin.target.compilations.getByName("uatTest").associateWith(kotlin.target.compilations.getByName("main"))
+val uatTestSources = sourceSets.create("uatTest")
 configurations["uatTestImplementation"].extendsFrom(configurations.implementation.get())
 configurations["uatTestRuntimeOnly"].extendsFrom(configurations.runtimeOnly.get())
 
@@ -64,47 +49,50 @@ val uatTest = tasks.register<Test>("uatTest") {
     testClassesDirs = uatTestSources.output.classesDirs
     classpath = uatTestSources.runtimeClasspath
     appData()
-    // as :lib:ime-core's tests: an engines' call off the thread that made it fails the case
-    systemProperty("youmo.engines.hostThreadStrict", "true")
 }
 
-// the Rust engine's command line, which voice-post runs (`-Pcargo=<path>` where cargo is not on the PATH)
+// the app's data and the work a key does, checked by youmo-eval (`-Pcargo=<path>` where cargo is not on the PATH)
 val engineRs = rootProject.layout.projectDirectory.dir("lib/engine-rs")
-val cargoEngine = tasks.register<Exec>("cargoEngine") {
-    description = "The Rust engine's command line (youmo-engine), built for release."
+val cargoEval = tasks.register<Exec>("cargoEval") {
+    description = "The measuring tool (youmo-eval), in the profile the bindings' host library is built in."
     workingDir = engineRs.asFile
     val cargo = providers.gradleProperty("cargo").getOrElse("cargo")
-    commandLine(cargo, "build", "--release", "--locked", "-p", "youmo-engine-cli")
+    commandLine(cargo, "build", "--profile", "android-dev", "--locked", "-p", "youmo-eval")
     // a toolchain's cargo given by path finds its rustc beside it
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
-    inputs.property("rustc", rustcVersion(cargo, engineRs.asFile))
-    inputs.files(
-        fileTree(engineRs) { include("Cargo.*", "core/Cargo.toml", "core/src/**", "voice/Cargo.toml", "voice/src/**", "cli/Cargo.toml", "cli/src/**") },
-        // what core reads with include_str!
-        fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
-    )
-        .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
-    outputs.file(engineRs.file("target/release/youmo-engine"))
+    // cargo's target directory is one build's at a time
+    mustRunAfter(":lib:engine-binding:cargoHostFfi")
 }
 
-tasks.test {
-    systemProperty("youmo.engines.hostThreadStrict", "true")
-    // voice-post --engine rust held to the Kotlin run (VoicePostRunTest)
-    dependsOn(cargoEngine)
-    systemProperty("youmo.engine.cli", engineRs.file("target/release/youmo-engine").asFile.absolutePath)
-    // the OpenCC dictionaries, read from disk (ChineseConverterGoldenTest): an edit to them alone runs it again
-    inputs.dir(rootProject.file("lib/ime-dict-tool/opencc")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("opencc")
+val dataCheck = tasks.register<Exec>("dataCheck") {
+    description = "What the app's compiled data must hold (youmo-eval data-check)."
+    group = "verification"
+    val eval = engineRs.file("target/android-dev/youmo-eval").asFile
+    val data = appData.get()
+    inputs.files(data).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("data")
+    dependsOn(cargoEval)
+    doFirst { commandLine(listOf(eval.absolutePath, "data-check") + data.files.map { it.absolutePath }) }
 }
+
+val keyWork = tasks.register<Exec>("keyWork") {
+    description = "The work a key does with neighbours read and on 双拼's keyboards, under its ceilings (youmo-eval key-work)."
+    group = "verification"
+    val eval = engineRs.file("target/android-dev/youmo-eval").asFile
+    val data = appData.get()
+    inputs.files(data).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("data")
+    val sets = layout.projectDirectory.dir("data")
+    dependsOn(cargoEval)
+    doFirst { commandLine(eval.absolutePath, "key-work", data.files.first { File(it, "engine/pinyin.data").isFile }.path + "/engine/pinyin.data", sets.asFile.path) }
+}
+
+uatTest.configure { dependsOn(dataCheck, keyWork) }
 
 dependencies {
-    implementation(project(":lib:ime-core"))
-    implementation(libs.kotlinx.serialization.json)
+    "uatTestImplementation"(project(":lib:ime-core"))
+    "uatTestImplementation"(libs.kotlinx.serialization.json)
     "uatTestImplementation"(libs.junit)
     // @Uat, which uat.py jvm reads
     "uatTestImplementation"(testFixtures(project(":lib:ime-core")))
-    testImplementation(libs.junit)
-    // the engine's handwriting test data, rather than a copy to drift
-    testImplementation(testFixtures(project(":lib:ime-core")))
 }
 
 // the uat cases through the engine's bindings (a block: hostLib is this task's alone)

@@ -70,9 +70,8 @@ jobs:
       # provide for a JVM module) and the coverage floors (Kover). :lib:ime-dict-tool, the host tool
       # that builds the engine's data, is plain JVM too; its tests are what covers the mix and the
       # crawl, whose output builds download. Its coverage is reported, with no floor.
-      # :lib:ime-eval, the evaluation harness, is a third: its tests score the engine's answers and
-      # fail while the sets made from data/pinyin.tsv have not been remade after it changed. Its uatTest
-      # source set (the UAT cases replayed on the JVM) is only compiled: running it needs the app's data.
+      # :lib:ime-eval's uatTest source set (the UAT cases replayed on the JVM) is only compiled: running it needs the
+      # app's data (the uat job).
       # :build-logic:convention's tests are the build plugins' own (the data's fingerprints and
       # hashes, detekt's sources).
       # :lib:keyboard-scene, the keyboard's drawing engine (Kotlin Multiplatform): `check` runs its
@@ -218,14 +217,13 @@ jobs:
             lib/ime-dict-tool/build/reports/tests/
             lib/ime-dict-tool/build/reports/kover/
             lib/ime-dict-tool/build/test-results/
-            lib/ime-eval/build/reports/tests/
-            lib/ime-eval/build/test-results/
             build-logic/convention/build/reports/tests/
             build-logic/convention/build/test-results/
             **/build/reports/detekt/
           retention-days: 14
 
-  # uat/'s cases through the Rust engine and host on the app's data (:lib:ime-eval:uatTest). CMake and the downloads: the
+  # uat/'s cases through the Rust engine and host on the app's data (:lib:ime-eval:uatTest), with what that data must hold
+  # and the work a key does (youmo-eval's data-check and key-work). CMake and the downloads: the
   # app's engine data is built from them.
   uat:
     name: UAT cases on the engine

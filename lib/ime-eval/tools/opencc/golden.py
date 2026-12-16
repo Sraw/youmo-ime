@@ -4,7 +4,7 @@
   lib/ime-eval/tools/opencc/build.sh <work>
   python3 -I lib/ime-eval/tools/opencc/golden.py <work>
 
-Writes lib/ime-eval/src/test/resources/opencc/golden.tsv.gz: a header line "#input\t<config>..."
+Writes lib/engine-rs/host/tests/opencc/golden.tsv.gz: a header line "#input\t<config>..."
 then one case per line, the input followed by `opencc -c <config>.json` of it for each config, an
 empty column where the output equals the input. Inputs are UTF-8; a few deliberately hold a NUL or a
 CESU-8 lone surrogate (see MIXED). One file, line by line, so gzip finds the near-identical
@@ -25,7 +25,7 @@ import sys
 import tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../.."))
-OUT = os.path.join(ROOT, "lib/ime-eval/src/test/resources/opencc")
+OUT = os.path.join(ROOT, "lib/engine-rs/host/tests/opencc")
 CONFIGS = ["s2t", "s2tw", "s2twp", "s2hk", "t2s", "tw2s", "tw2sp", "hk2s", "t2tw", "t2hk", "tw2t", "hk2t",
            "t2jp", "jp2t"]
 HAN = re.compile(r"[㐀-鿿\U00020000-\U0003ffff]")

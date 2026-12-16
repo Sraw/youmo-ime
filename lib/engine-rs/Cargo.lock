@@ -1314,15 +1314,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "youmo-engine-cli"
-version = "0.1.0"
-dependencies = [
- "memmap2",
- "youmo-engine",
- "youmo-voice",
-]
-
-[[package]]
 name = "youmo-engine-ffi"
 version = "0.1.0"
 dependencies = [
@@ -1402,6 +1393,19 @@ name = "youmo-engine-web"
 version = "0.1.0"
 dependencies = [
  "youmo-scene",
+]
+
+[[package]]
+name = "youmo-eval"
+version = "0.1.0"
+dependencies = [
+ "memmap2",
+ "serde_json",
+ "youmo-board",
+ "youmo-engine",
+ "youmo-engine-kernel",
+ "youmo-voice",
+ "youmo-zip",
 ]
 
 [[package]]
