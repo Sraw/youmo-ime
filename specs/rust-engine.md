@@ -43,7 +43,12 @@ What stays on each platform:
   words or the model asks `Engines` (`voiceHomophones`, `voicePick`, `voiceAlike`, `logProbs`), through the
   crate's `Language` trait. `fun`'s `FunHints` (ADPF), `heat_tier` and `pick_cores` are ported and held to Kotlin by
   tests, but Android still runs the Kotlin ones (the app's `FunHints` and `FunEngine`'s cores, ime-core's
-  `FunHeat`); HarmonyOS uses `pick_cores` alone (ffi-ohos `voice_models`), with no hint session nor heat tier.
+  `FunHeat`); HarmonyOS uses `pick_cores` alone (ffi-ohos `voice_models`), with no hint session nor heat tier, and
+  asks for QoS `USER_INITIATED` on the talk's, the load's (whose thread makes Fun-ASR's workers) and Fun's threads
+  instead. Its talk's numbers (`voice talk:`, `voice timing:`, `voice capture:`, `voice load:`, `fun cpu:`,
+  `voice threads:`: the cores given and allowed, their clocks, the QoS a thread got and one it made inherited) are
+  public in hilog, as Android's `voice talk:` is in every build; a held talk's lift to its end is ArkTS's
+  `voice: the lift to the end`.
 
 ## The boundary
 

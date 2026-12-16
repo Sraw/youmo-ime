@@ -47,6 +47,16 @@ const LOG_APP: c_int = 0;
 
 // the class is public; the message private, since an engine's message can quote what was typed
 pub(crate) fn hilog(level: Level, class: &str, message: &str) {
+    print(level, class, message, c"%{public}s: %{private}s");
+}
+
+/// A line of numbers alone (a talk's timings, the cores it ran on): public, so a phone's log shows it, as Android's
+/// `voice talk:` is in every build's.
+pub(crate) fn hilog_numbers(class: &str, message: &str) {
+    print(Level::Info, class, message, c"%{public}s: %{public}s");
+}
+
+fn print(level: Level, class: &str, message: &str, format: &std::ffi::CStr) {
     let level = match level {
         Level::Debug => 3,
         Level::Info => 4,
@@ -55,17 +65,9 @@ pub(crate) fn hilog(level: Level, class: &str, message: &str) {
     };
     let text = |s: &str| CString::new(s.replace('\0', " ")).unwrap_or_default();
     let (class, message) = (text(class), text(message));
-    // SAFETY: NUL-terminated strings that outlive the call, two `%s` for two of them
+    // SAFETY: NUL-terminated strings that outlive the call, [format]'s two `%s` for two of them
     unsafe {
-        OH_LOG_Print(
-            LOG_APP,
-            level,
-            DOMAIN,
-            c"youmo".as_ptr(),
-            c"%{public}s: %{private}s".as_ptr(),
-            class.as_ptr(),
-            message.as_ptr(),
-        );
+        OH_LOG_Print(LOG_APP, level, DOMAIN, c"youmo".as_ptr(), format.as_ptr(), class.as_ptr(), message.as_ptr());
     }
 }
 

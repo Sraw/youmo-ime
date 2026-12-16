@@ -1,5 +1,8 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { VoiceDone, voiceDoneSaid, VoiceImports, VoiceRun } from '../main/ets/common/VoiceImports';
+import type { VoiceCpu } from 'libyoumo_ohos.so';
+import { HeldShown, RECOGNIZING, VoiceHeld } from '../main/ets/common/VoiceHeld';
+import { voiceLastLine } from '../main/ets/common/VoiceLast';
 import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
 
 class Run implements VoiceRun {
@@ -29,6 +32,61 @@ function done(outcome: string, engine: string, version: number, said: string = '
 
 export default function voiceTest() {
   describe('Voice', () => {
+    // Android's VoiceSession.finish: at the lift 识别中… at once, not the hold's hint till the text is in
+    it('a_held_talk_says_it_is_recognizing_from_the_lift', 0, () => {
+      const shown: HeldShown = { status: '', level: 0, cancelling: false };
+      const held = new VoiceHeld();
+      held.began(true);
+      held.status(shown, '正在听…');
+      expect(shown.status).assertEqual('');
+      held.level(shown, 0.6);
+      expect(shown.level).assertEqual(0.6);
+      shown.cancelling = true;
+      // let go, the talk still held (Voice.holding()) till it ends: the layer says so at once
+      held.lift(shown);
+      expect(shown.status).assertEqual(RECOGNIZING);
+      expect(shown.level).assertEqual(0);
+      expect(shown.cancelling).assertFalse();
+      held.level(shown, 0.6);
+      expect(shown.level).assertEqual(0);
+      // the run's own recognizing, and a notice of Fun-ASR's
+      held.status(shown, RECOGNIZING);
+      expect(shown.status).assertEqual(RECOGNIZING);
+      held.status(shown, '识别跟不上，说完会慢一些');
+      expect(shown.status).assertEqual('识别跟不上，说完会慢一些');
+      // the next talk, tapped: its lines and its wave as they come
+      held.began(false);
+      held.status(shown, '正在听…');
+      expect(shown.status).assertEqual('正在听…');
+      held.level(shown, 0.3);
+      expect(shown.level).assertEqual(0.3);
+    });
+
+    it('a_line_of_the_listening_dequeued_after_the_lift_does_not_cover_recognizing', 0, () => {
+      const shown: HeldShown = { status: '', level: 0, cancelling: false };
+      const held = new VoiceHeld();
+      for (const line of ['正在听…', '准备中…', '加载中…', '麦克风没有声音']) {
+        held.began(true);
+        held.lift(shown);
+        held.status(shown, line);
+        expect(`${line} ${shown.status}`).assertEqual(`${line} ${RECOGNIZING}`);
+      }
+      // a tapped talk's are its own
+      held.began(false);
+      held.status(shown, '麦克风没有声音');
+      expect(shown.status).assertEqual('麦克风没有声音');
+    });
+
+    it('the_last_talk_is_a_line_to_screenshot', 0, () => {
+      const cpu: VoiceCpu = { threads: 3, allowed: '0-15', mhz: '3100×1 2700×2 2200×4 1750×2', qos: 3 };
+      expect(voiceLastLine(4230, 12040, true, cpu)).assertEqual(
+        '说话 4.2 s · 松手到出字 12.0 s · 线程 3 · 允许的核 0-15（最高 3100×1 2700×2 2200×4 1750×2 MHz） · qos 3');
+      const unread: VoiceCpu = { threads: 3, allowed: '0-3', mhz: '', qos: -1 };
+      expect(voiceLastLine(900, -1, false, unread)).assertEqual(
+        '说话 0.9 s · 点停到出字 没出字 · 线程 3 · 允许的核 0-3（主频读不到） · qos 读不到');
+      expect(voiceLastLine(900, 350, true, null)).assertEqual('说话 0.9 s · 松手到出字 0.3 s · 线程和核没读到');
+    });
+
     it('an_import_ends_saying_what_came_of_it', 0, () => {
       expect(voiceDoneSaid(done('imported', 'fun', 2))).assertEqual('已导入增强语音包 v2');
       expect(voiceDoneSaid(done('already', 'base', 4))).assertEqual('基础语音包 v4 已经导入过了');

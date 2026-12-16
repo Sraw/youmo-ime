@@ -2,6 +2,7 @@
 // greyed while the pack cannot run, a card saying why. The keyboard reads them at the next field it opens on.
 import { common } from '@kit.AbilityKit';
 import { audio } from '@kit.AudioKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router } from '@kit.ArkUI';
@@ -13,6 +14,7 @@ import {
   VOICE_PAUSE, VOICE_SENSITIVITIES, VOICE_SENSITIVITY, Writer
 } from '../common/Settings';
 import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
+import { VOICE_LAST } from '../common/VoiceLast';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -27,6 +29,14 @@ interface Titled {
 // the space's long press as this page offers it: the rest of Android's choices do nothing here
 const HOLD_CHOICES: string[][] = [[HOLD_TALKS, '长按空格说话'], ['None', '长按空格不说话']];
 
+function lastTalk(root: string): string {
+  try {
+    return fs.readTextSync(`${root}/${VOICE_LAST}`);
+  } catch (e) {
+    return '';
+  }
+}
+
 @Entry
 @ComponentV2
 struct VoiceSettingsPage {
@@ -37,6 +47,8 @@ struct VoiceSettingsPage {
   // why the pack cannot run, empty when it can
   @Local card: string = '';
   @Local granted: boolean = false;
+  // the keyboard's last talk in numbers (VoiceLast), empty before one
+  @Local lastTalk: string = '';
   // 试一试: listening while on; the level and, per sensitivity, whether it heard speech since it began
   @Local probing: boolean = false;
   @Local probeLevel: number = 0;
@@ -168,6 +180,7 @@ struct VoiceSettingsPage {
       this.card = this.packLine;
       return;
     }
+    this.lastTalk = lastTalk(store.dataFiles.path('.'));
     try {
       const p = voicePackState(store.dataFiles.path('.'));
       this.packLine = p.line;
@@ -235,6 +248,16 @@ struct VoiceSettingsPage {
         .padding({ top: 10, bottom: 10 })
         .onClick(() => this.home())
         .id('voice-engine')
+        Row() {
+          this.titled({
+            title: '上次识别',
+            summary: this.lastTalk.length > 0 ? this.lastTalk : '还没在键盘上说过话；说一次再回来看（语音慢时截这一行给我们）'
+          })
+        }
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .onClick(() => this.load())
+        .id('voice-last')
         Row() {
           this.titled({ title: '允许使用麦克风', summary: this.granted ? '已允许' : '键盘里的语音输入要用；只在 App 里能允许' })
         }

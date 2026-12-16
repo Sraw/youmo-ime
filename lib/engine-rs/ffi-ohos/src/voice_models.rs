@@ -644,18 +644,83 @@ fn fun_threads() -> i32 {
     THREADS.min(cpus - 1).max(1)
 }
 
-// the fastest cores by their top clock: a little core holds every tick back. Every CPU read, one unreadable (offline,
-// none there) as 0 as Android's FunEngine has it, so the big cores past an offline one are still offered
-fn cores(n: usize) -> u64 {
-    let freqs: Vec<i64> = (0..64)
+// Every CPU's top clock: one unreadable (offline, none there) as 0 as Android's FunEngine has it, so the big cores past
+// an offline one are still offered
+fn max_freqs() -> Vec<i64> {
+    (0..64)
         .map(|i| {
             std::fs::read_to_string(format!("/sys/devices/system/cpu/cpu{i}/cpufreq/cpuinfo_max_freq"))
                 .ok()
                 .and_then(|f| f.trim().parse().ok())
                 .unwrap_or(0)
         })
-        .collect();
-    youmo_voice::fun::timing::pick_cores(&freqs, -1, n) as u64
+        .collect()
+}
+
+// the fastest cores by their top clock: a little core holds every tick back
+fn cores(freqs: &[i64], n: usize) -> u64 {
+    youmo_voice::fun::timing::pick_cores(freqs, -1, n) as u64
+}
+
+/// Where a talk's models were loaded to run: what a phone's slow voice needs told (the voice settings page's last
+/// talk, the log's `voice threads:`), numbers only.
+#[derive(Clone, Debug, Default)]
+pub struct CpuSeen {
+    pub threads: i32,
+    /// The cores asked for (Fun-ASR's), 0 for any.
+    pub cores: u64,
+    /// The loading thread's own, which Fun-ASR's workers start with: a cpuset confining the keyboard shows here.
+    pub allowed: String,
+    /// The allowed cores' top clocks, fastest first, as "3100×1 2700×2"; empty where none could be read.
+    pub mhz: String,
+    pub qos: i32,
+}
+
+static LAST_CPU: std::sync::Mutex<Option<CpuSeen>> = std::sync::Mutex::new(None);
+
+/// The last load's, none before one.
+pub fn last_cpu() -> Option<CpuSeen> {
+    LAST_CPU.lock().unwrap_or_else(|p| p.into_inner()).clone()
+}
+
+fn proc_field(file: &str, key: &str) -> Option<String> {
+    std::fs::read_to_string(file).ok()?.lines().find_map(|l| l.strip_prefix(key).map(|v| v.trim().to_string()))
+}
+
+// Read on the loading thread: its cores and QoS are those Fun-ASR's workers start with; logged with the process's
+// cores, cgroups, every core's clock and a new thread's QoS (whether the workers inherit it)
+fn seen(engine: Engine, threads: i32, cores: u64, freqs: &[i64]) -> CpuSeen {
+    let allowed = proc_field("/proc/thread-self/status", "Cpus_allowed_list:").unwrap_or_else(|| "?".into());
+    let process = proc_field("/proc/self/status", "Cpus_allowed_list:").unwrap_or_else(|| "?".into());
+    let cgroup = std::fs::read_to_string("/proc/self/cgroup")
+        .map(|c| c.lines().collect::<Vec<_>>().join(";"))
+        .unwrap_or_else(|_| "?".into());
+    let all: Vec<String> =
+        freqs.iter().enumerate().filter(|(_, f)| **f > 0).map(|(i, f)| format!("{i}:{}", f / 1000)).collect();
+    let child = std::thread::Builder::new()
+        .name("voice-qos".into())
+        .spawn(crate::voice_qos)
+        .ok()
+        .and_then(|t| t.join().ok())
+        .unwrap_or(-1);
+    let s = CpuSeen {
+        threads,
+        cores,
+        mhz: crate::voice::clocks(&crate::voice::cpu_list(&allowed), freqs),
+        allowed,
+        qos: crate::voice_qos(),
+    };
+    crate::voice_numbers(&format!(
+        "voice threads: engine={engine:?} threads={} cores={:#x} allowed={} processAllowed={process} maxMHz=[{}] \
+cgroup={cgroup} qos={} qosChild={child}",
+        s.threads,
+        s.cores,
+        s.allowed,
+        all.join(","),
+        s.qos
+    ));
+    *LAST_CPU.lock().unwrap_or_else(|p| p.into_inner()) = Some(s.clone());
+    s
 }
 
 /// The installed pack's models as their engine says, silero from the HAP.
@@ -714,6 +779,8 @@ impl PackLoader {
         let f = |name: &str| c(&dir.join(name).to_string_lossy()).map_err(|_| Failure::NoModel);
         let (enc, llm) = (f(ENCODER)?, f(LLM)?);
         let threads = fun_threads();
+        let freqs = max_freqs();
+        let mask = seen(Engine::Fun, threads, cores(&freqs, threads as usize), &freqs).cores;
         let mut err = [0 as c_char; 256];
         // SAFETY: the paths live through the call; [err] as long as said
         let ctx = unsafe {
@@ -722,7 +789,7 @@ impl PackLoader {
                 enc.as_ptr(),
                 llm.as_ptr(),
                 threads,
-                cores(threads as usize),
+                mask,
                 FA_REPACK,
                 err.as_mut_ptr(),
                 err.len(),
@@ -735,7 +802,7 @@ impl PackLoader {
         let mut info = [0 as c_char; 512];
         // SAFETY: as long as said; the bytes written then a NUL kept by the zeroes
         unsafe { (door.fa_cpu_info)(info.as_mut_ptr(), info.len() as i32 - 1) };
-        crate::voice_log(&format!("fun cpu: {}", said(&info)));
+        crate::voice_numbers(&format!("fun cpu: {}", said(&info)));
         Ok(Box::new(FunModel(Arc::new(FunAsr { door, ctx }))))
     }
 
@@ -759,6 +826,7 @@ impl Loader for PackLoader {
         let at = Instant::now();
         let (recognizer, fun) = match pack.engine {
             Engine::Base => {
+                seen(Engine::Base, THREADS, 0, &max_freqs());
                 let r = Self::base(&dir).map_err(|e| {
                     crate::voice_log(&format!("recognizer: {e}"));
                     Failure::NoModel
@@ -770,7 +838,7 @@ impl Loader for PackLoader {
         // voice input without the polish rather than none
         let polish = Self::polish(&dir).inspect_err(|e| crate::voice_log(&format!("polish: {e}"))).ok();
         let models = Models { pack: pack.clone(), recognizer, fun, polish };
-        crate::voice_log(&format!("voice load: engine={:?} ms={}", pack.engine, at.elapsed().as_millis()));
+        crate::voice_numbers(&format!("voice load: engine={:?} ms={}", pack.engine, at.elapsed().as_millis()));
         Ok(models)
     }
 

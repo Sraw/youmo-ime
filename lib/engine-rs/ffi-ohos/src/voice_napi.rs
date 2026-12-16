@@ -74,6 +74,24 @@ pub fn voice_pack_state(root: String) -> VoicePackState {
     }
 }
 
+/// Where the last talk's models were loaded to run, for the voice settings page's line of the last talk.
+#[napi(object)]
+pub struct VoiceCpu {
+    pub threads: i32,
+    /// The cores the voice's threads may run on, as "0-15".
+    pub allowed: String,
+    /// Those cores' top clocks, fastest first, as "3100×1 2700×2"; empty where unreadable.
+    pub mhz: String,
+    /// The voice threads' QoS level, -1 unknown.
+    pub qos: i32,
+}
+
+/// None before a talk loaded its models in this process.
+#[napi(catch_unwind)]
+pub fn voice_cpu() -> Option<VoiceCpu> {
+    crate::voice_models::last_cpu().map(|c| VoiceCpu { threads: c.threads, allowed: c.allowed, mhz: c.mhz, qos: c.qos })
+}
+
 /// Changes whenever another pack, or none, is put in place: a keyboard holding models compares it at each field.
 #[napi(catch_unwind)]
 pub fn voice_stamp(root: String) -> String {
@@ -585,7 +603,7 @@ impl Voice {
             None => youmo_typist::voice::VoiceWords::none(),
         };
         // on the keyboard's thread, before the microphone opens: watched for how long it holds both up
-        crate::voice_log(&format!("voice words: ms={}", at.elapsed().as_millis()));
+        crate::voice_numbers(&format!("voice words: ms={}", at.elapsed().as_millis()));
         let traits = FieldTraits {
             is_search: field.search,
             is_uri: field.uri,

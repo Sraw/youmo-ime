@@ -791,6 +791,7 @@ impl FunThread {
         let abort = fun.aborter();
         let g = gate.clone();
         std::thread::Builder::new().name("voice-fun".into()).spawn(move || {
+            crate::voice_user_waits();
             for (n, call, back) in called {
                 {
                     let mut g = g.lock().unwrap_or_else(|p| p.into_inner());
@@ -912,6 +913,8 @@ impl Talk {
                 self.push(VoiceEvent::Loading);
                 let (loader, me, pack) = (self.loader.clone(), self.me.clone(), self.pack.clone());
                 let spawned = std::thread::Builder::new().name("voice-load".into()).spawn(move || {
+                    // Fun-ASR's workers are made here, as their pool opens
+                    crate::voice_user_waits();
                     let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| loader.load(&pack)));
                     let _ = me.send(In::Loaded(made.unwrap_or(Err(Failure::NoModel))));
                 });
@@ -1106,7 +1109,7 @@ impl Talk {
                     (self.notify)();
                 }
             }
-            VoiceOp::Log(line) => crate::voice_log(&line),
+            VoiceOp::Log(line) => crate::voice_numbers(&line),
         }
     }
 
@@ -1296,6 +1299,8 @@ impl Voice {
         };
         let (loader, notify, kept, me) = (self.loader.clone(), self.notify.clone(), self.shelf.clone(), to.clone());
         let spawned = std::thread::Builder::new().name("voice".into()).spawn(move || {
+            // silero, the base stream and the polish run here
+            crate::voice_user_waits();
             let vad =
                 vad.or_else(|| loader.vad(threshold).inspect_err(|e| crate::voice_log(&format!("silero: {e}"))).ok());
             let (end, told, shelf) = (out.clone(), notify.clone(), kept.clone());
@@ -1956,6 +1961,36 @@ pub fn wav(bytes: &[u8]) -> Result<Vec<i16>, String> {
         at += 8 + len + (len & 1);
     }
     Err("no data chunk".into())
+}
+
+// "0-3,8" as its cores, for voice_models' line of where a talk's models run (ohos alone)
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+pub(crate) fn cpu_list(list: &str) -> Vec<usize> {
+    list.split(',')
+        .filter_map(|r| match r.split_once('-') {
+            Some((a, b)) => Some((a.trim().parse().ok()?..=b.trim().parse().ok()?).collect::<Vec<usize>>()),
+            None => r.trim().parse().ok().map(|c| vec![c]),
+        })
+        .flatten()
+        .collect()
+}
+
+// the allowed cores by top clock: "3100×1 2700×2", fastest first
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+pub(crate) fn clocks(allowed: &[usize], freqs: &[i64]) -> String {
+    let mut by: Vec<(i64, usize)> = Vec::new();
+    for &c in allowed {
+        let mhz = freqs.get(c).copied().unwrap_or(0) / 1000;
+        if mhz <= 0 {
+            continue;
+        }
+        match by.iter_mut().find(|(m, _)| *m == mhz) {
+            Some((_, n)) => *n += 1,
+            None => by.push((mhz, 1)),
+        }
+    }
+    by.sort_by_key(|b| std::cmp::Reverse(b.0));
+    by.iter().map(|(m, n)| format!("{m}×{n}")).collect::<Vec<_>>().join(" ")
 }
 
 #[cfg(test)]
@@ -3152,5 +3187,28 @@ mod tests {
         assert_eq!(None, file.load(Engine::Base, 2));
         let other = Calibrations { path: dir.join("calibration"), device: "phone B".into() };
         assert_eq!(None, other.load(Engine::Fun, 2));
+    }
+}
+
+#[cfg(test)]
+mod cpu_tests {
+    use super::*;
+
+    #[test]
+    fn a_cpu_list_is_its_cores() {
+        assert_eq!(vec![0, 1, 2, 3, 8], cpu_list("0-3,8"));
+        assert_eq!(vec![5], cpu_list("5\n"));
+        assert!(cpu_list("?").is_empty());
+    }
+
+    #[test]
+    fn the_allowed_cores_clocks_fastest_first() {
+        // a Kirin 9050 Pro's: two little cores, four middle, two big, one prime
+        let freqs = [1_750_000, 1_750_000, 2_200_000, 2_200_000, 2_200_000, 2_200_000, 2_700_000, 2_700_000, 3_100_000];
+        assert_eq!("3100×1 2700×2 2200×4 1750×2", clocks(&cpu_list("0-8"), &freqs));
+        assert_eq!("1750×2", clocks(&cpu_list("0-1"), &freqs));
+        // unreadable, or past the cores read
+        assert_eq!("", clocks(&cpu_list("0-3"), &[0, 0, 0, 0]));
+        assert_eq!("", clocks(&[20], &freqs));
     }
 }

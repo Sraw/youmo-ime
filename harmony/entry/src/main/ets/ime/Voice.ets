@@ -8,9 +8,13 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
-import { Voice, voiceImport, VoiceImported, voicePackState, voiceStamp, voiceSweep, VoiceTalk, VoiceTurn } from 'libyoumo_ohos.so';
+import {
+  Voice, voiceCpu, voiceImport, VoiceImported, voicePackState, voiceStamp, voiceSweep, VoiceTalk, VoiceTurn
+} from 'libyoumo_ohos.so';
 import { HOME_PAGE } from '../common/InputMethods';
 import { micGranted } from '../common/Microphone';
+import { HeldShown, VoiceHeld } from '../common/VoiceHeld';
+import { VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
 import { Typing, VoiceHooks } from './Typing';
 
 const DOMAIN = 0x5970;
@@ -37,7 +41,7 @@ export const CANCEL_SHARE = 0.25;
 
 /** The layer over the keys while a talk is on. */
 @ObservedV2
-export class VoiceShown {
+export class VoiceShown implements HeldShown {
   @Trace on: boolean = false;
   @Trace status: string = '';
   @Trace heard: string = '';
@@ -63,10 +67,18 @@ class VoiceInput {
   private ready: boolean = false;
   // 语音写法's generation whose failure to read was told
   private unreadTold: number = -1;
+  private held: VoiceHeld = new VoiceHeld();
+  // the talk's times for the last talk's numbers (VoiceLast): its start, the lift or the tap ending it, the first text
+  // typed after; 0 for none
+  private beganAt: number = 0;
+  private stoppedAt: number = 0;
+  private typedAt: number = 0;
+  private holdTalk: boolean = false;
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
   tap(): void {
     if (this.voice?.talking()) {
+      this.stopping();
       this.voice.press('mic');
       return;
     }
@@ -75,7 +87,15 @@ class VoiceInput {
 
   /** The layer over the keys tapped; once a held space is let go, a press that cuts the tail short. */
   mask(): void {
+    this.stopping();
     this.voice?.press(this.voice.holding() ? 'again' : 'mask');
+  }
+
+  // a tapped talk ended by a tap: from here what follows is counted
+  private stopping(): void {
+    if (this.stoppedAt === 0 && !(this.voice?.holding() ?? false)) {
+      this.stoppedAt = Date.now();
+    }
   }
 
   /** At a field's start: another pack, or none, in place lets go of the models kept for the old one (PackWatch). */
@@ -135,6 +155,11 @@ class VoiceInput {
     this.voice?.press(cancelled ? 'dropped' : 'lift');
     if (!(this.voice?.talking() ?? false)) {
       this.ended('');
+      return;
+    }
+    if (!cancelled) {
+      this.stoppedAt = Date.now();
+      this.held.lift(VOICE_SHOWN);
     }
   }
 
@@ -278,6 +303,11 @@ class VoiceInput {
       taken: (gone: boolean) => this.taken(gone)
     };
     Typing.voiceBegan(hooks);
+    this.held.began(hold > 0);
+    this.holdTalk = hold > 0;
+    this.beganAt = Date.now();
+    this.stoppedAt = 0;
+    this.typedAt = 0;
     const note = voice.note();
     if (!settings.voiceWritingOk && settings.voiceWritingGen !== this.unreadTold) {
       this.unreadTold = settings.voiceWritingGen;
@@ -443,6 +473,7 @@ class VoiceInput {
 
   // the layer gone and the microphone closed, [said] on the notice bar
   private ended(said: string): void {
+    this.tellLast();
     this.closeMicrophone();
     VOICE_SHOWN.on = false;
     VOICE_SHOWN.hold = false;
@@ -454,20 +485,46 @@ class VoiceInput {
     }
   }
 
+  // the talk ended: its numbers to the log and, for the voice settings page, the data group
+  private tellLast(): void {
+    const stopped = this.stoppedAt;
+    this.stoppedAt = 0;
+    if (stopped === 0) {
+      return;
+    }
+    const toText = this.typedAt > 0 ? this.typedAt - stopped : -1;
+    hilog.info(DOMAIN, TAG, 'voice: spoke %{public}d ms, the stop to the text %{public}d ms', stopped - this.beganAt, toText);
+    const root = Typing.voiceRoot();
+    if (root === undefined) {
+      return;
+    }
+    try {
+      const line = voiceLastLine(stopped - this.beganAt, toText, this.holdTalk, voiceCpu());
+      const f = fs.openSync(`${root}/${VOICE_LAST}`, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
+      try {
+        fs.writeSync(f.fd, line);
+      } finally {
+        fs.closeSync(f);
+      }
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'voice last: %{public}s', (e as Error).message);
+    }
+  }
+
   private apply(t: VoiceTurn): void {
     if (t.kind === 'status') {
-      // the held talk's hint stays till the lift
-      if (!(this.voice?.holding() ?? false)) {
-        VOICE_SHOWN.status = t.text;
-      }
+      this.held.status(VOICE_SHOWN, t.text);
     } else if (t.kind === 'show') {
       VOICE_SHOWN.heard = t.text;
     } else if (t.kind === 'level') {
-      VOICE_SHOWN.level = t.level;
+      this.held.level(VOICE_SHOWN, t.level);
     } else if (t.kind === 'compose') {
       Typing.voiceCompose(t.text, t.composing);
     } else if (t.kind === 'commit') {
       hilog.info(DOMAIN, TAG, 'voice committed %{public}d characters', t.text.length);
+      if (this.stoppedAt > 0 && this.typedAt === 0 && t.text.length > 0) {
+        this.typedAt = Date.now();
+      }
       Typing.voiceCommit(t.text);
     } else if (t.kind === 'stopMic') {
       this.closeMicrophone();
