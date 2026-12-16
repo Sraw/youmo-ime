@@ -2,6 +2,8 @@
 
 use crate::{guard, module};
 use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::sync::{Mutex, PoisonError};
 use std::time::Instant;
 use windows::Win32::Foundation::{D2DERR_RECREATE_TARGET, HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Direct2D::Common::{D2D_RECT_F, D2D1_ALPHA_MODE_IGNORE, D2D1_COLOR_F, D2D1_PIXEL_FORMAT};
@@ -17,20 +19,23 @@ use windows::Win32::Graphics::DirectWrite::{
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::Graphics::Gdi::{
     BeginPaint, EndPaint, GetMonitorInfoW, HDC, InvalidateRect, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromRect,
-    PAINTSTRUCT,
+    MonitorFromWindow, PAINTSTRUCT,
 };
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::WindowsAndMessaging::{
     CREATESTRUCTW, CS_IME, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GetWindowLongPtrW,
-    HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE, RegisterClassExW, SW_HIDE, SWP_NOACTIVATE, SWP_SHOWWINDOW,
-    SetWindowLongPtrW, SetWindowPos, ShowWindow, UnregisterClassW, WINDOW_EX_STYLE, WM_LBUTTONUP, WM_MOUSEACTIVATE,
-    WM_NCCREATE, WM_PAINT, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+    HWND_TOPMOST, IDC_ARROW, IsWindowVisible, LoadCursorW, MA_NOACTIVATE, RegisterClassExW, SW_HIDE, SWP_NOACTIVATE,
+    SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW, SetWindowLongPtrW, SetWindowPos, ShowWindow, UnregisterClassW,
+    WINDOW_EX_STYLE, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_NCCREATE, WM_PAINT, WNDCLASSEXW, WS_EX_NOACTIVATE,
+    WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 use windows::core::{PCWSTR, Result, w};
 use windows_numerics::Vector2;
 use youmo_wire::message::Shown;
 
 const CLASS: PCWSTR = w!("YoumoCandidates");
+// held while the class is registered and a window made of it, which another thread's last window would take away
+static CLASS_IN_USE: Mutex<()> = Mutex::new(());
 const FONT: PCWSTR = w!("Microsoft YaHei UI");
 
 // all in pixels at 96 dpi
@@ -63,7 +68,7 @@ pub struct FirstUse {
 pub struct Window {
     hwnd: HWND,
     owner: Option<HWND>,
-    state: Box<State>,
+    state: Rc<State>,
 }
 
 struct State {
@@ -115,7 +120,7 @@ impl Window {
         let start = Instant::now();
         let tools = Tools::new()?;
         let factories = start.elapsed().as_micros();
-        let state = Box::new(State {
+        let state = Rc::new(State {
             pick: Box::new(pick),
             row: RefCell::default(),
             tools,
@@ -124,6 +129,7 @@ impl Window {
             painted: Cell::new(false),
         });
         let instance = HINSTANCE::from(module::handle()?);
+        let _class = CLASS_IN_USE.lock().unwrap_or_else(PoisonError::into_inner);
         // SAFETY: the state outlives the window, which is destroyed first (Drop).
         let hwnd = unsafe {
             let class = WNDCLASSEXW {
@@ -149,7 +155,7 @@ impl Window {
                 owner,
                 None,
                 Some(instance),
-                Some((&raw const *state).cast()),
+                Some(Rc::as_ptr(&state).cast()),
             )?
         };
         Ok(Window { hwnd, owner, state })
@@ -163,6 +169,12 @@ impl Window {
     pub fn show(&self, shown: &Shown, at: &RECT) -> Result<()> {
         // SAFETY: our own window; the monitor's structure carries its size.
         unsafe {
+            let on = MonitorFromRect(at, MONITOR_DEFAULTTONEAREST);
+            if on != MonitorFromWindow(self.hwnd, MONITOR_DEFAULTTONEAREST) {
+                // its dpi is the one of the monitor it is on
+                let how = SWP_NOACTIVATE | SWP_NOSIZE | SWP_NOZORDER;
+                SetWindowPos(self.hwnd, None, at.left, at.top, 0, 0, how)?;
+            }
             let dpi = GetDpiForWindow(self.hwnd).max(96) as f32;
             let start = Instant::now();
             let row = self.state.tools.lay_out(shown)?;
@@ -173,7 +185,7 @@ impl Window {
             let (width, height) = (pixels(row.width), pixels(row.height));
             self.state.row.replace(row);
             let mut monitor = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
-            let _ = GetMonitorInfoW(MonitorFromRect(at, MONITOR_DEFAULTTONEAREST), &mut monitor);
+            let _ = GetMonitorInfoW(on, &mut monitor);
             let work = monitor.rcWork;
             let x = at.left.min(work.right - width).max(work.left);
             let below = at.bottom + APART;
@@ -189,6 +201,16 @@ impl Window {
         let _ = unsafe { ShowWindow(self.hwnd, SW_HIDE) };
     }
 
+    #[cfg(test)]
+    pub fn hwnd(&self) -> HWND {
+        self.hwnd
+    }
+
+    pub fn visible(&self) -> bool {
+        // SAFETY: our own window.
+        unsafe { IsWindowVisible(self.hwnd) }.as_bool()
+    }
+
     /// The first drawing's cost once it is known, told once.
     pub fn first_use(&self) -> Option<FirstUse> {
         if self.state.painted.get() { self.state.first.take() } else { None }
@@ -201,6 +223,7 @@ impl Drop for Window {
         unsafe {
             SetWindowLongPtrW(self.hwnd, GWLP_USERDATA, 0);
             let _ = DestroyWindow(self.hwnd);
+            let _class = CLASS_IN_USE.lock().unwrap_or_else(PoisonError::into_inner);
             if let Ok(module) = module::handle() {
                 let _ = UnregisterClassW(CLASS, Some(module.into()));
             }
@@ -356,15 +379,19 @@ impl Target {
 }
 
 unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPARAM) -> LRESULT {
-    // SAFETY: the pointer is the window's state from its making to just before its end; the rest are the window's own
-    // messages with their arguments.
+    // SAFETY: the pointer is the window's state from its making to just before its end, and counted here, as a click can
+    // end the window while it is handled; the rest are the window's own messages with their arguments.
     unsafe {
         if message == WM_NCCREATE {
             let create = l.0 as *const CREATESTRUCTW;
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, (*create).lpCreateParams as isize);
             return DefWindowProcW(hwnd, message, w, l);
         }
-        let state = (GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const State).as_ref();
+        let state = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const State;
+        let state = (!state.is_null()).then(|| {
+            Rc::increment_strong_count(state);
+            Rc::from_raw(state)
+        });
         match (message, state) {
             (WM_PAINT, Some(state)) => {
                 let mut paint = PAINTSTRUCT::default();

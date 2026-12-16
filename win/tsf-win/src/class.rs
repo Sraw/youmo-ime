@@ -52,6 +52,7 @@ unsafe extern "system" fn DllGetClassObject(class: *const GUID, id: *const GUID,
                 return Err(E_POINTER.into());
             }
             *out = std::ptr::null_mut();
+            crate::tell_of_panics();
             if *class != SERVICE {
                 return Err(CLASS_E_CLASSNOTAVAILABLE.into());
             }

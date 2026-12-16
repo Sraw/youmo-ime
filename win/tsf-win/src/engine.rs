@@ -84,6 +84,10 @@ impl Ports for Dialer {
 // The engine's pipe, started if there is none. The start is the task scheduler's: a process made here would take after
 // the program it was made in, its sandbox or its rights.
 fn connect() -> Result<End> {
+    #[cfg(test)]
+    if let Some(name) = crate::service::tests::engine() {
+        return pipe::open(&name);
+    }
     let token = Token::own()?;
     let user = token.user()?;
     let sandboxed = token.sandboxed()?;

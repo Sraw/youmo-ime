@@ -8,7 +8,8 @@ use windows::Win32::Foundation::{COLORREF, E_INVALIDARG, POINT, RECT, SIZE};
 use windows::Win32::Graphics::Gdi::{
     ANTIALIASED_QUALITY, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CLIP_DEFAULT_PRECIS, CreateBitmap, CreateCompatibleDC,
     CreateDIBSection, CreateFontW, DEFAULT_CHARSET, DEFAULT_PITCH, DIB_RGB_COLORS, DeleteDC, DeleteObject, FW_NORMAL,
-    GetTextExtentPoint32W, HDC, OUT_DEFAULT_PRECIS, SelectObject, SetBkMode, SetTextColor, TRANSPARENT, TextOutW,
+    GdiFlush, GetTextExtentPoint32W, HDC, OUT_DEFAULT_PRECIS, SelectObject, SetBkMode, SetTextColor, TRANSPARENT,
+    TextOutW,
 };
 use windows::Win32::System::Ole::CONNECT_E_ADVISELIMIT;
 use windows::Win32::System::Ole::CONNECT_E_NOCONNECTION;
@@ -120,7 +121,8 @@ impl ITfSource_Impl for Mode_Impl {
 
     fn UnadviseSink(&self, cookie: u32) -> Result<()> {
         guard(|| {
-            let sink = self.sink.borrow_mut().take().filter(|_| cookie == COOKIE);
+            // taken out of the borrow before it is let go
+            let sink = if cookie == COOKIE { self.sink.take() } else { None };
             sink.map(|_| ()).ok_or(CONNECT_E_NOCONNECTION.into())
         })
     }
@@ -170,6 +172,8 @@ fn draw(text: &str, size: i32) -> Result<HICON> {
         let mut taken = SIZE::default();
         let _ = GetTextExtentPoint32W(screen, &text, &mut taken);
         let _ = TextOutW(screen, (size - taken.cx) / 2, (size - taken.cy) / 2, &text);
+        // the text may still wait to be drawn
+        let _ = GdiFlush();
         for pixel in std::slice::from_raw_parts_mut(pixels.cast::<u32>(), (size * size) as usize) {
             *pixel = (*pixel & 0xff) << 24;
         }

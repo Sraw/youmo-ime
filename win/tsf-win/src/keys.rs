@@ -31,10 +31,16 @@ pub fn read(key: u16, extended: bool, up: bool, held: Held) -> Option<(i32, i32)
     Some((sym, states))
 }
 
-/// The character `sym` types by itself where nothing else is held but Shift.
+/// The character `sym` types by itself, the keypad's too, where nothing else is held but Shift.
 pub fn types(sym: i32, states: i32) -> Option<char> {
+    let sym = if matches!(sym, 0xffaa..=0xffb9 | 0xffbd) { sym - 0xff80 } else { sym };
     let c = u8::try_from(sym).ok().filter(|c| (b' '..=b'~').contains(c))?;
     (states & !SHIFT == 0).then_some(c.into())
+}
+
+/// Whether the key may do something to a program's text: not one that only goes with others, nor one of no name.
+pub fn acts(sym: i32) -> bool {
+    !matches!(sym, 0xffe1..=0xffee | OTHER)
 }
 
 fn sym(key: u16, extended: bool, held: Held) -> Option<i32> {
@@ -146,5 +152,8 @@ mod tests {
         assert_eq!(types('A' as i32, SHIFT), Some('A'));
         assert_eq!(types('a' as i32, CTRL), None);
         assert_eq!(types(0xff08, 0), None);
+        let keypad: String = (0x60..=0x6f).filter_map(|k| types(sym_of(k, NONE), 0)).collect();
+        assert_eq!(keypad, "0123456789*+,-./");
+        assert!(acts('v' as i32) && acts(0xff08) && !acts(0xffe3) && !acts(sym_of(0xad, NONE)));
     }
 }

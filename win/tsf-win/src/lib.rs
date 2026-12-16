@@ -1,10 +1,11 @@
 //! The text service Windows' text framework (TSF) loads into every program that takes text. It is kept thin: each key
 //! goes to the engine's process and back, what comes back goes into the field and the candidate window, and where no
 //! engine answers the keys are the program's. A panic stops at the COM method it came in by ([guard]).
-// on the Mac only the key table is tested
+// on the Mac only what needs no Windows is tested
 #![cfg_attr(not(windows), allow(dead_code))]
 
 mod keys;
+mod reply;
 
 #[cfg(windows)]
 mod class;
@@ -21,6 +22,8 @@ mod register;
 #[cfg(windows)]
 mod service;
 #[cfg(windows)]
+mod text;
+#[cfg(windows)]
 mod window;
 
 #[cfg(windows)]
@@ -30,4 +33,21 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 #[cfg(windows)]
 fn guard<T>(f: impl FnOnce() -> windows::core::Result<T>) -> windows::core::Result<T> {
     catch_unwind(AssertUnwindSafe(f)).unwrap_or_else(|_| Err(windows::Win32::Foundation::E_FAIL.into()))
+}
+
+/// Where a panic was, to a debugger. Not its message, which can have what was typed in it, and not to the program's own
+/// error output, where it would go by itself.
+#[cfg(windows)]
+fn tell_of_panics() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        std::panic::set_hook(Box::new(|panic| {
+            let at = panic.location().map(ToString::to_string).unwrap_or_default();
+            let text = youmo_win_common::wide(&format!("youmo_tip: panic at {at}\n"));
+            // SAFETY: a NUL-terminated string.
+            unsafe {
+                windows::Win32::System::Diagnostics::Debug::OutputDebugStringW(windows::core::PCWSTR(text.as_ptr()))
+            };
+        }));
+    });
 }

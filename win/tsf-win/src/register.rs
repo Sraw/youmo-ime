@@ -2,7 +2,7 @@
 
 use crate::{guard, module};
 use std::ffi::c_void;
-use windows::Win32::Foundation::{E_FAIL, ERROR_SUCCESS};
+use windows::Win32::Foundation::{E_FAIL, ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::System::Registry::{
     HKEY_LOCAL_MACHINE, REG_SZ, RRF_RT_REG_SZ, RegDeleteTreeW, RegGetValueW, RegSetKeyValueW,
@@ -51,8 +51,8 @@ fn registered() -> Option<String> {
         let key = PCWSTR(key.as_ptr());
         RegGetValueW(HKEY_LOCAL_MACHINE, key, PCWSTR::null(), RRF_RT_REG_SZ, None, into, Some(&mut bytes))
     };
-    let text = String::from_utf16_lossy(&buffer[..bytes as usize / 2]);
-    (read == ERROR_SUCCESS).then(|| text.trim_end_matches('\0').to_owned())
+    let text = buffer.get(..bytes as usize / 2).filter(|_| read == ERROR_SUCCESS)?;
+    Some(String::from_utf16_lossy(text).trim_end_matches('\0').to_owned())
 }
 
 fn register() -> Result<()> {
@@ -96,7 +96,10 @@ fn unregister() -> Result<()> {
             let _ = profiles.UnregisterProfile(&SERVICE, CHINESE, &PROFILE, 0);
         }
         let key = wide(&class());
-        RegDeleteTreeW(HKEY_LOCAL_MACHINE, PCWSTR(key.as_ptr())).ok()
+        match RegDeleteTreeW(HKEY_LOCAL_MACHINE, PCWSTR(key.as_ptr())) {
+            ERROR_FILE_NOT_FOUND => Ok(()),
+            deleted => deleted.ok(),
+        }
     }
 }
 
