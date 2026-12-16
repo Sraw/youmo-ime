@@ -113,6 +113,8 @@ android {
         applicationId = "io.github.sraw.youmo"
         // the id without the build type's suffix (.debug): UserDataOrigin's root, for importing backups
         buildConfigField("String", "APPLICATION_ID_ROOT", "\"$applicationId\"")
+        // where 这一版已超过半年 sends the user for a newer one: Play's build links to no download outside Play
+        buildConfigField("String", "UPDATES_URL", "\"https://github.com/Sraw/youmo-ime/releases\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["profileableShell"] = buildProfileable.toString()
     }
@@ -146,7 +148,15 @@ android {
             resValue("string", "app_name", "@string/app_name_bench")
             proguardFile("benchmark-rules.pro")
         }
+        // Google Play's: the release with the text pack as an install-time asset pack (:textpack), an AAB of every ABI
+        // (bundlePlay -PbuildABI=...), installed on first start by src/play's BundledPackProvider
+        create("play") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            buildConfigField("String", "UPDATES_URL", "\"https://play.google.com/store/apps/details?id=io.github.sraw.youmo\"")
+        }
     }
+    assetPacks += ":textpack"
     testBuildType = providers.gradleProperty("youmo.testBuildType").getOrElse("debug")
 
     // No network permission at all. The big data is in the resource packs the user imports (AssetPacksPlugin).
@@ -265,6 +275,15 @@ val sceneLayouts = tasks.register<SceneLayoutsTask>("copySceneLayouts") {
 androidComponents {
     // the benchmark build is timed on a device only: its unit tests would be release's again
     beforeVariants(selector().withBuildType("benchmark")) { variant ->
+        variant.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = false
+    }
+    // the asset pack's src/main/assets is read with no task behind it (textpack/build.gradle.kts)
+    onVariants(selector().withBuildType("play")) { variant ->
+        tasks.matching { it.name.contains("AssetPack", ignoreCase = true) || it.name == "bundle${variant.name.replaceFirstChar(Char::uppercase)}" }
+            .configureEach { dependsOn(":textpack:syncTextPack") }
+    }
+    // release's code: its unit tests would be release's again
+    beforeVariants(selector().withBuildType("play")) { variant ->
         variant.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = false
     }
     onVariants { variant ->
@@ -466,13 +485,13 @@ abstract class CheckEngineLibsTask : DefaultTask() {
 // release's from cargo's release profile without the test seams
 run {
     val engineRs = rootProject.layout.projectDirectory.dir("lib/engine-rs")
-    val cargoNdk = mapOf("debug" to "android-dev", "benchmark" to "android-bench", "release" to "release").mapValues { (buildType, cargoProfile) ->
+    val cargoNdk = mapOf("debug" to "android-dev", "benchmark" to "android-bench", "release" to "release", "play" to "release").mapValues { (buildType, cargoProfile) ->
         tasks.register<CargoNdkTask>("cargoNdk" + buildType.replaceFirstChar { it.uppercase() }) {
             description = "The Rust engine's binding for the $buildType build, cargo profile $cargoProfile."
             cargo.set(providers.gradleProperty("cargo").orElse("cargo"))
             rustc.set(rustcVersion(providers.gradleProperty("cargo").getOrElse("cargo"), engineRs.asFile))
             profile.set(cargoProfile)
-            seams.set(buildType != "release")
+            seams.set(buildType != "release" && buildType != "play")
             abis.set(Versions.buildABIs(buildAbiOverride).toList())
             ndk.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path })
             sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "host/src/**", "board/src/**", "scene/src/**", "settings/src/**",

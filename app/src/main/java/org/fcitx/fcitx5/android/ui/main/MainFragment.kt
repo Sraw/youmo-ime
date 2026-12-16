@@ -81,7 +81,7 @@ class MainFragment : PaddingPreferenceFragment() {
             val dataMade = dataDay(BuildConfig.ENGINE_DATA, BuildConfig.ENGINE_WORDS) ?: BuildConfig.BUILD_TIME
             if (DataAge.isStale(dataMade, System.currentTimeMillis())) {
                 addPreference(R.string.data_outdated, R.string.data_outdated_summary) {
-                    requireContext().openUrl(Const.releasesUrl)
+                    requireContext().openUrl(BuildConfig.UPDATES_URL)
                 }
             }
             HOME.forEach { row ->

@@ -1,0 +1,55 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.pack
+
+import java.io.IOException
+import java.io.InputStream
+import java.util.zip.ZipInputStream
+
+/** A pack the app was installed with (Google Play's install-time asset pack), put on the shelf by the same import as a picked file's. */
+object BundledPack {
+
+    // a manifest lists a few hundred files: far below this
+    private const val MAX_MANIFEST = 1 shl 20
+    private const val BUFFER = 8192
+
+    /** Whether [bundled] goes in over what is there: nothing, one damaged or this app cannot use, or an older one; a user's newer one stays. */
+    fun installs(installed: PackStatus, bundled: PackManifest): Boolean = when (installed) {
+        PackStatus.Missing, is PackStatus.Damaged, is PackStatus.NeedsUpdate, is PackStatus.NeedsNewerApp -> true
+        is PackStatus.Ready -> installed.manifest.engine != bundled.engine || installed.manifest.version < bundled.version
+    }
+
+    /** The manifest at the head of [input] (not closed), unchecked: the import checks it; null if it is no pack. */
+    fun manifestOf(input: InputStream): PackManifest? = try {
+        val zip = ZipInputStream(input)
+        if (zip.nextEntry?.name != PackManifest.NAME) {
+            null
+        } else {
+            // not readNBytes: Android 10 has none
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(BUFFER)
+            while (out.size() <= MAX_MANIFEST) {
+                val n = zip.read(buf)
+                if (n < 0) break
+                out.write(buf, 0, n)
+            }
+            if (out.size() > MAX_MANIFEST) null else PackManifest.parse(out.toByteArray())
+        }
+    } catch (_: IOException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+    /**
+     * Imports the bundled pack [open] gives when [installs] says so; null when there is none (a build without it) or nothing is
+     * to do. [open] is called again for the import, the first stream only read for its head.
+     */
+    fun install(open: () -> InputStream?, status: (PackKind) -> PackStatus, import: (InputStream) -> ImportResult): ImportResult? {
+        val manifest = open()?.use(::manifestOf) ?: return null
+        if (!installs(status(manifest.kind), manifest)) return null
+        return open()?.use(import)
+    }
+}

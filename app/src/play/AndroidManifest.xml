@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!--
+            Google Play's build: puts the text pack its install-time asset pack carries on the shelf
+            at the process's start (BundledPack). Not exported; direct-boot aware like the keyboard,
+            whose first start may be before the first unlock.
+        -->
+        <provider
+            android:name="org.fcitx.fcitx5.android.data.pack.BundledPackProvider"
+            android:authorities="${applicationId}.bundledpack"
+            android:directBootAware="true"
+            android:exported="false" />
+    </application>
+</manifest>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play's build: no pointer to downloads outside Play (the text pack comes with the install) -->
+<resources>
+    <string name="data_outdated_summary">新詞隨新版本發佈，點此去 Google Play 更新</string>
+    <string name="voice_card_missing_detail">語音包是選用的，匯入後即可語音輸入</string>
+    <string name="guide_pack_body">%1$s\n從 Google Play 安裝時已隨應用程式附帶，首次啟動自動裝好；這裡可以匯入別的版本。有語音包的話可以一起選。</string>
+</resources>
