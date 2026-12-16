@@ -350,8 +350,8 @@ impl State {
     }
 }
 
-// Whether the field takes text from a keyboard at all. Not asked whether the keyboard is open: Windows
-// 11's Notepad has it closed once its field gets the focus, with no one having closed it.
+// Whether the field takes text from a keyboard at all. Not asked whether the keyboard is open: closed is 英, whose keys
+// the engine has to hear too.
 fn takes_keys(context: &ITfContext) -> bool {
     // SAFETY: a plain read.
     let read_only = unsafe { context.GetStatus() }.is_ok_and(|s| s.dwDynamicFlags & TF_SD_READONLY != 0);
