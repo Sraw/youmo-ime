@@ -590,6 +590,26 @@ impl<'e> HostCore<'e> {
         e.accepted()
     }
 
+    /// Whether [`send_key`](Self::send_key) has anything to do with this hardware key: it takes it, or puts in or away
+    /// what is shown before the app gets it. Changes nothing. With quick input or Unicode input open it is yes to every
+    /// press, theirs to decide. `reads`: whether the input method's session reads the character with nothing typed.
+    pub fn would_take(&self, key: Key, release: bool, reads: impl FnOnce(&str, u16) -> bool) -> bool {
+        let Some(ic) = self.focused_active().and_then(|u| self.contexts.get(u)) else { return false };
+        let modules = self.s.modules.as_ref();
+        if release {
+            return false;
+        }
+        if modules.is_some_and(|m| m.quick_phrase.is_active(ic) || m.unicode.is_active(ic)) {
+            return true;
+        }
+        let im = self.contexts.input_method_of(ic.uid);
+        let key = key.normalize();
+        let shows = !ic.panel.is_empty(self.list_size(ic));
+        KeyRouter::would_take(ic, &im, key, shows, reads, |c| {
+            modules.is_some_and(|m| m.punctuation.pushes(ic.uid, c as u32))
+        }) || modules.is_some_and(|m| m.would_take(ic.uid, current_im(&im), key))
+    }
+
     /// `selectCandidate`: `index` picked if it still shows `text` (empty: not checked).
     pub fn select(&mut self, index: i32, text: &str) -> bool {
         self.event(|h| {

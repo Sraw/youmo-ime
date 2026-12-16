@@ -236,6 +236,12 @@ impl<'d> Engines<'d> {
         }
     }
 
+    /// Whether [im]'s session as made reads [c] into its input now: what a key would do, asked before it is pressed.
+    pub fn reads(&self, im: &str, c: u16) -> bool {
+        let name = self.pair(im).map_or(im, |p| p.session_of(im));
+        self.desk.sessions.get(name).is_some_and(|s| s.reads(c) || s.takes_every_character())
+    }
+
     /// `pairs.shownSession`: a pair's keyed session where it took the last key.
     pub fn shown_session(&self, im: &str) -> String {
         self.pair(im).map_or(im, |p| p.session_of(im)).to_string()

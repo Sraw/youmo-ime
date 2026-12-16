@@ -653,6 +653,32 @@ impl KeyRouter {
         }
     }
 
+    /// Whether [`key_event`](Self::key_event) has anything to do with the press of a hardware `key`, normalized: takes
+    /// it, or ends what is shown. `reads` as [`HostCore::would_take`](crate::host_core::HostCore::would_take)'s;
+    /// `marks`: whether the character types a Chinese mark.
+    pub fn would_take(
+        ic: &InputContext,
+        im_name: &str,
+        key: Key,
+        shows: bool,
+        reads: impl FnOnce(&str, u16) -> bool,
+        marks: impl FnOnce(i32) -> bool,
+    ) -> bool {
+        if key.is_modifier() {
+            return false;
+        }
+        if key.states & SHORTCUT != 0 {
+            return ic.panel.candidate_list == Some(PanelList::Temp(TempOwner::Punctuation));
+        }
+        if shows || !is_chinese(im_name) {
+            return shows;
+        }
+        match event_of(key) {
+            (event::CHAR, c) => u16::try_from(c).is_ok_and(|c| reads(im_name, c)) || marks(c),
+            _ => false,
+        }
+    }
+
     /// English without suggestions: the keys type themselves, what was typed going in first.
     fn as_is(&mut self, ic: &mut InputContext, im_name: &str, e: &mut KeyEvent, sv: &mut dyn RouterHost) {
         let key = e.key();

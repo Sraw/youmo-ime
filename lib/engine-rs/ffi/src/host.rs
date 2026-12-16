@@ -1049,6 +1049,11 @@ impl RustHost {
         std::cell::RefMut::filter_map(s, Option::as_mut).map_err(|_| EngineError::Closed)
     }
 
+    /// Whether a hardware key would do anything here ([HostCore::would_take]), [engine] the host's; changes nothing.
+    pub fn would_take(&self, engine: &RustEngine, sym: i32, states: i32, release: bool) -> Result<bool, EngineError> {
+        self.ask(|c| c.would_take(Key::new(sym, states), release, |im, ch| engine.reads(im, ch).unwrap_or(false)))
+    }
+
     // [f] at [time], with the events it made (the timers' due by then first)
     fn run(&self, time: Time, f: impl FnOnce(&mut HostCore<'static>) -> bool) -> Result<RsHostOut, EngineError> {
         let mut s = self.state()?;

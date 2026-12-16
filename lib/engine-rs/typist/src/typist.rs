@@ -806,7 +806,8 @@ impl Typist {
         self.did([self.host.commit_code(t), self.host.reset(t, false)])
     }
 
-    pub(crate) fn shown_now(&self) -> Reply {
+    /// The last reply's panel, with nothing that went into the field.
+    pub fn shown_now(&self) -> Reply {
         self.shown.lock().unwrap_or_else(|p| p.into_inner()).still_shown()
     }
 

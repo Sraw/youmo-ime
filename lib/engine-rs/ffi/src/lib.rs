@@ -300,6 +300,11 @@ impl RustEngine {
         inner.clock.now.set(wall_time(t.now + i64::from(t.offset)));
     }
 
+    /// Whether [im]'s session reads [c] now ([Engines::reads]).
+    pub(crate) fn reads(&self, im: &str, c: u16) -> Result<bool, EngineError> {
+        self.call(None, |e, _| e.reads(im, c))
+    }
+
     /// [f] through the door: on the engine's thread, the time set, a panic caught; what the engine told handed to
     /// the listener once the outermost call ends.
     fn call<R>(

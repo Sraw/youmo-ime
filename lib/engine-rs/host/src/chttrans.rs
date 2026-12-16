@@ -167,6 +167,11 @@ impl Chttrans {
         r
     }
 
+    /// Whether a press of `key` is [`hotkey`](Self::hotkey)'s.
+    pub fn toggled_by<C: Copy + Eq + Hash>(&self, area: &StatusArea<C>, ic: C, im: CurrentIm, key: Key) -> bool {
+        key == HOTKEY && area.contains(ic, self.action) && Self::is_simplified_im(im)
+    }
+
     /// `hotkey`: Ctrl+Shift+F on a zh_CN input method in the white list toggles it and says so; true when it takes
     /// the key (filter and accept).
     pub fn hotkey<C: Copy + Eq + Hash>(
@@ -178,10 +183,7 @@ impl Chttrans {
         release: bool,
         out: &mut Vec<ModuleEvent<C>>,
     ) -> bool {
-        if release || key != HOTKEY {
-            return false;
-        }
-        if !area.contains(ic, self.action) || !Self::is_simplified_im(im) {
+        if release || !self.toggled_by(area, ic, im, key) {
             return false;
         }
         // what it was before the toggle decides the tip

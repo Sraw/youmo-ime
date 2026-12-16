@@ -390,6 +390,11 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
         }
     }
 
+    /// Whether a press of `key` is [`hotkey`](Self::hotkey)'s.
+    pub fn toggled_by(&self, area: &StatusArea<C>, ic: C, key: Key) -> bool {
+        key == HOTKEY && self.in_white_list(area, ic)
+    }
+
     /// `hotkey`: Ctrl+. at PostInputMethod toggles and says so; true when it takes the key (filter and accept).
     /// Presses only, in the white list only; `key` as `Key::normalize` leaves it.
     pub fn hotkey(
@@ -400,7 +405,7 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
         release: bool,
         out: &mut Vec<ModuleEvent<C>>,
     ) -> bool {
-        if release || !self.in_white_list(area, ic) || key != HOTKEY {
+        if release || !self.toggled_by(area, ic, key) {
             return false;
         }
         self.set_enabled(!self.enabled(), ic, out);
@@ -416,6 +421,11 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
     /// `getPunctuationCandidates`.
     pub fn get_punctuation_candidates(&self, unicode: u32) -> Vec<Text> {
         if self.enabled() { self.profile.punctuations(unicode) } else { Vec::new() }
+    }
+
+    /// Whether a key typed now is a mark ([`push_punctuation_v2`](Self::push_punctuation_v2) would give one).
+    pub fn pushes(&self, ic: C, unicode: u32) -> bool {
+        !self.types_as_itself(ic, unicode) && !self.get_punctuation(unicode).0.is_empty()
     }
 
     /// `pushPunctuationV2`: a pair's halves in turn, or both with "type paired together".

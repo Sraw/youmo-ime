@@ -17,7 +17,7 @@ type Seen = Arc<Mutex<Option<(String, Vec<String>)>>>;
 
 /// The main thread's. `applies`, read each key: the shortcuts are on, and the field is not one of raw keys (a game's or
 /// a terminal), where every key is the app's, Ctrl+Space too.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct HardwareKeys {
     shortcuts: HardwareShortcuts,
     seen: Seen,

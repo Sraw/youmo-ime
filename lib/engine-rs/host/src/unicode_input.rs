@@ -368,6 +368,11 @@ impl TempMode for UnicodeInput {
         ic.property_if_made::<State>().is_some_and(|s| s.active)
     }
 
+    // without its data it opens nothing
+    fn triggered_by(&self, key: Key) -> bool {
+        [SEARCH_KEY, DIRECT_KEY].iter().any(|&t| temp_keys::check(key, t)) && self.data().is_some()
+    }
+
     /// `triggerTempMode`.
     fn trigger(&mut self, ic: &mut InputContext, e: &KeyEvent, out: &mut Vec<TempEvent>) -> bool {
         if e.release {

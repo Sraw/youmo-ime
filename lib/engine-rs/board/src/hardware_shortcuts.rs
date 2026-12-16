@@ -55,7 +55,7 @@ enum Pending {
     Held,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct HardwareShortcuts {
     pending: Pending,
     since: i64,
