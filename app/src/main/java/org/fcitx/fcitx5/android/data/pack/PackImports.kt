@@ -122,11 +122,12 @@ object PackImports {
         done.value = outcomes
     }
 
-    /** Nothing left running or asked for the next tests ([start] clears its own). */
+    /** Nothing left running, asked or to be told for the next tests ([start] clears its own). */
     @VisibleForTesting
     internal fun reset() {
         runningNow.value = null
         replaceQuestionNow.value = null
+        done.value = null
     }
 
     fun seen() {
