@@ -50,13 +50,6 @@ fn record(hex: &str) -> LearnRecord {
     Reader::new().decode(bytes[4] as i8, &bytes[5..bytes.len() - 4]).unwrap()
 }
 
-fn same(expected: &str, actual: &str, name: &str) {
-    for (at, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "{name} line {}", at + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "{name}: lines");
-}
-
 // --- the menus
 
 fn tier(name: &str) -> Option<Tier> {
@@ -190,9 +183,8 @@ fn menus(script: &[&str]) -> String {
 #[test]
 fn menus_as_kotlin() {
     let script = std::fs::read_to_string(parity("menu.txt")).expect("parity/learn-backup menu");
-    let expected = std::fs::read_to_string(parity("menu.tsv")).expect("parity/learn-backup menu tsv");
     let lines: Vec<&str> = script.lines().filter(|l| !l.is_empty()).collect();
-    same(&expected, &menus(&lines), "menu");
+    youmo_golden::hold(parity("menu.tsv"), &menus(&lines));
 }
 
 // --- the sessions
@@ -861,14 +853,13 @@ fn plus(a: &[u16], b: &[u16]) -> Text {
 fn backs_up_its_learning_as_kotlin() {
     for n in 0..3 {
         let script = std::fs::read_to_string(parity(&format!("session-{n}.txt"))).expect("parity/learn-backup script");
-        let expected = std::fs::read_to_string(parity(&format!("session-{n}.tsv"))).expect("parity/learn-backup tsv");
         let dir = std::env::temp_dir().join(format!("youmo-learn-backup-parity-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let lines: Vec<&str> = script.lines().filter(|l| !l.is_empty()).collect();
         let actual = Runner::new(dir.clone(), n).run(&lines);
         let _ = std::fs::remove_dir_all(&dir);
-        same(&expected, &actual, &format!("session-{n}"));
+        youmo_golden::hold(parity(&format!("session-{n}.tsv")), &actual);
     }
 }
 

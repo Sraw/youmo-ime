@@ -78,7 +78,6 @@ fn rust_reads_word_text_as_kotlin_does() {
     let data = PinyinData::open(&buf, true).expect("the fixture opens");
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let input = std::fs::read_to_string(parity("user/text-in.txt")).expect("parity/user/text-in.txt");
-    let expected = std::fs::read_to_string(parity("user/text.tsv")).expect("parity/user/text.tsv");
     let mut actual = String::new();
     for line in input.lines() {
         let (kind, rest) = line.split_once('\t').unwrap_or((line, ""));
@@ -90,8 +89,5 @@ fn rust_reads_word_text_as_kotlin_does() {
             _ => {}
         }
     }
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "text.tsv line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "text.tsv: lines");
+    youmo_golden::hold(parity("user/text.tsv"), &actual);
 }

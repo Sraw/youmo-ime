@@ -51,18 +51,15 @@ fn shown(r: &InkReading) -> String {
 #[test]
 fn characters_as_kotlin() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/handwriting");
-    let input = std::fs::read_to_string(format!("{dir}/recognizer-in.txt")).unwrap();
-    let expected = std::fs::read_to_string(format!("{dir}/recognizer.tsv")).unwrap();
-    assert_eq!(input.lines().count(), expected.lines().count());
-    for (i, (line, expected)) in input.lines().zip(expected.lines()).enumerate() {
+    youmo_golden::hold_lines(format!("{dir}/recognizer-in.txt"), format!("{dir}/recognizer.tsv"), |line| {
         let f: Vec<&str> = line.split('\t').collect();
         let mut nets = Nets { runs: vec![], image: floats(f[5]), path: floats(f[6]) };
         let chars = f[3].to_string() + &f[2].replace('r', "\r").replace('n', "\n");
         let read = InkRecognizer::new(&mut nets, &chars, floats(f[4]))
             .and_then(|mut r| r.character(&strokes(f[1]), f[0].parse().unwrap()));
         let read = read.map_or_else(|e| format!("! {e}"), |r| shown(&r));
-        assert_eq!(format!("{}\t{read}", nets.runs.join("; ")), expected, "recognizer.tsv line {}", i + 1);
-    }
+        format!("{}\t{read}", nets.runs.join("; "))
+    });
 }
 
 /// Knows how many scores are asked for, and fails one of its models.

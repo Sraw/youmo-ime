@@ -1,0 +1,11 @@
+[package]
+name = "youmo-golden"
+description = "The golden files under parity/ the engine's tests are held to, and their recording anew"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

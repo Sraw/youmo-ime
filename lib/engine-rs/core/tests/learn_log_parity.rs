@@ -285,7 +285,6 @@ impl Runner {
 fn keeps_its_log_as_kotlin() {
     for n in 0..4 {
         let script = std::fs::read_to_string(parity(&format!("session-{n}.txt"))).expect("parity/learn-log script");
-        let expected = std::fs::read_to_string(parity(&format!("session-{n}.tsv"))).expect("parity/learn-log tsv");
         let dir = std::env::temp_dir().join(format!("youmo-learn-log-parity-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
@@ -295,9 +294,6 @@ fn keeps_its_log_as_kotlin() {
         }
         let actual = runner.finish();
         let _ = std::fs::remove_dir_all(&dir);
-        for (at, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-            assert_eq!(e, a, "session-{n} line {}", at + 1);
-        }
-        assert_eq!(expected.lines().count(), actual.lines().count(), "session-{n}: lines");
+        youmo_golden::hold(parity(&format!("session-{n}.tsv")), &actual);
     }
 }

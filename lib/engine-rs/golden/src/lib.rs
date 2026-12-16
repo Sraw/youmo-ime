@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! The golden files under `parity/`: what the engine answered when they were recorded, which its tests hold it to.
+//! After a deliberate change, `PARITY_RECORD=1 cargo test` writes the answers anew; read `git diff` before committing.
+
+use std::path::Path;
+
+/// Whether the tests write the golden files rather than compare with them.
+pub fn recording() -> bool {
+    std::env::var_os("PARITY_RECORD").is_some_and(|v| v == "1")
+}
+
+/// Holds `actual` to the golden file at `path`, line by line; the first line that differs is told, not the whole file.
+#[track_caller]
+pub fn hold(path: impl AsRef<Path>, actual: &str) {
+    let path = path.as_ref();
+    let said = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    if recording() {
+        // the file's own end, so that answers unchanged leave it as it is
+        let body = actual.strip_suffix('\n').unwrap_or(actual);
+        let end = if said.is_empty() || said.ends_with('\n') { "\n" } else { "" };
+        return write(path, format!("{body}{end}").as_bytes());
+    }
+    for (i, (e, a)) in said.lines().zip(actual.lines()).enumerate() {
+        assert_eq!(e, a, "{} line {}", path.display(), i + 1);
+    }
+    assert_eq!(said.lines().count(), actual.lines().count(), "{}: lines", path.display());
+}
+
+/// Holds bytes to the golden file at `path`.
+#[track_caller]
+pub fn hold_bytes(path: impl AsRef<Path>, actual: &[u8]) {
+    let path = path.as_ref();
+    if recording() {
+        return write(path, actual);
+    }
+    let said = std::fs::read(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    assert!(said == actual, "{}: other bytes", path.display());
+}
+
+/// Holds `each`'s answer to every line of `input` to the same line of `golden`.
+#[track_caller]
+pub fn hold_lines(input: impl AsRef<Path>, golden: impl AsRef<Path>, each: impl FnMut(&str) -> String) {
+    let input = input.as_ref();
+    let script = std::fs::read_to_string(input).unwrap_or_else(|e| panic!("{}: {e}", input.display()));
+    let made: Vec<String> = script.split_terminator('\n').map(each).collect();
+    hold(golden, &(made.join("\n") + "\n"));
+}
+
+/// [`hold_lines`] of `<dir>/<name>-in.txt` and `<dir>/<name>.tsv`, whose fields are apart by tabs, escaped.
+#[track_caller]
+pub fn hold_fields(dir: &str, name: &str, mut run: impl FnMut(&[&str]) -> Vec<String>) {
+    hold_lines(format!("{dir}/{name}-in.txt"), format!("{dir}/{name}.tsv"), |line| {
+        let fields: Vec<String> = line.split('\t').map(unescape).collect();
+        let made = run(&fields.iter().map(String::as_str).collect::<Vec<_>>());
+        made.iter().map(|s| escape(s)).collect::<Vec<_>>().join("\t")
+    });
+}
+
+/// A tab, line break or backslash in a field, escaped.
+pub fn escape(s: &str) -> String {
+    s.replace('\\', "\\\\").replace('\t', "\\t").replace('\n', "\\n").replace('\r', "\\r")
+}
+
+pub fn unescape(s: &str) -> String {
+    let mut chars = s.chars();
+    let mut out = String::new();
+    while let Some(c) = chars.next() {
+        out.push(match c {
+            '\\' => match chars.next().expect("an escape has a letter") {
+                't' => '\t',
+                'n' => '\n',
+                'r' => '\r',
+                other => other,
+            },
+            _ => c,
+        });
+    }
+    out
+}
+
+fn write(path: &Path, bytes: &[u8]) {
+    std::fs::write(path, bytes).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+}

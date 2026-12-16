@@ -22,9 +22,6 @@ fn script_of(dump: &str) -> String {
     lines.join("\n")
 }
 
-/// Lines known to differ, by case: listed so any other difference fails, and a fixed one too.
-const KNOWN: &[(usize, &[usize])] = &[];
-
 #[test]
 fn engines_answer_as_kotlin() {
     let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
@@ -35,17 +32,7 @@ fn engines_answer_as_kotlin() {
         let Ok(expected) = std::fs::read_to_string(parity(&format!("engine/case-{n}.tsv"))) else { break };
         let mut actual = String::new();
         dump::run(&data, &blobs, &script_of(&expected), &mut actual);
-        let known: &[usize] = KNOWN.iter().find(|k| k.0 == n).map_or(&[], |k| k.1);
-        let mut differing = Vec::new();
-        for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-            if e != a {
-                // the first unknown line that differs, not the whole file
-                assert!(known.contains(&(i + 1)), "case-{n} line {}:\n  kotlin: {e}\n  rust:   {a}", i + 1);
-                differing.push(i + 1);
-            }
-        }
-        assert_eq!(expected.lines().count(), actual.lines().count(), "case-{n}: lines");
-        assert_eq!(differing, known, "case-{n}: the known differences");
+        youmo_golden::hold(parity(&format!("engine/case-{n}.tsv")), &actual);
         cases += 1;
     }
     assert_eq!(cases, 13, "the engine cases: a case-n.tsv missing ends the run early");

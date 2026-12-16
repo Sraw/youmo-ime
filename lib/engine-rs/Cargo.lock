@@ -1292,6 +1292,7 @@ dependencies = [
  "unicode-properties",
  "unicode-segmentation",
  "youmo-engine",
+ "youmo-golden",
  "youmo-scene",
  "youmo-settings",
 ]
@@ -1299,6 +1300,9 @@ dependencies = [
 [[package]]
 name = "youmo-engine"
 version = "0.1.0"
+dependencies = [
+ "youmo-golden",
+]
 
 [[package]]
 name = "youmo-engine-cli"
@@ -1392,6 +1396,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-golden"
+version = "0.1.0"
+
+[[package]]
 name = "youmo-host"
 version = "0.1.0"
 dependencies = [
@@ -1432,6 +1440,7 @@ version = "0.1.0"
 dependencies = [
  "youmo-board",
  "youmo-engine",
+ "youmo-golden",
  "youmo-host",
  "youmo-scene",
 ]
@@ -1439,10 +1448,16 @@ dependencies = [
 [[package]]
 name = "youmo-scene"
 version = "0.1.0"
+dependencies = [
+ "youmo-golden",
+]
 
 [[package]]
 name = "youmo-settings"
 version = "0.1.0"
+dependencies = [
+ "youmo-golden",
+]
 
 [[package]]
 name = "youmo-themes"
@@ -1465,6 +1480,7 @@ dependencies = [
  "youmo-board",
  "youmo-engine",
  "youmo-engine-ffi",
+ "youmo-golden",
  "youmo-host",
  "youmo-pack",
  "youmo-settings",
@@ -1482,6 +1498,7 @@ name = "youmo-voice"
 version = "0.1.0"
 dependencies = [
  "youmo-engine",
+ "youmo-golden",
 ]
 
 [[package]]

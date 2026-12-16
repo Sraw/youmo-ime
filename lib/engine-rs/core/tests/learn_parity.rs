@@ -125,13 +125,8 @@ fn replay(log: &[u8]) -> String {
 fn learns_as_kotlin() {
     for n in 0..8 {
         let log = std::fs::read(parity(&format!("log-{n}.fxlr"))).expect("parity/learn log");
-        let expected = std::fs::read_to_string(parity(&format!("log-{n}.tsv"))).expect("parity/learn tsv");
         let actual = replay(&log);
-        // the first line that differs, not the whole file
-        for (at, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-            assert_eq!(e, a, "log-{n} line {}", at + 1);
-        }
-        assert_eq!(expected.lines().count(), actual.lines().count(), "log-{n}: lines");
-        assert!(expected.lines().count() > 200, "log-{n}: too few records to say much");
+        youmo_golden::hold(parity(&format!("log-{n}.tsv")), &actual);
+        assert!(actual.lines().count() > 200, "log-{n}: too few records to say much");
     }
 }

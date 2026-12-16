@@ -182,7 +182,6 @@ fn rust_holds_rare_characters_as_kotlin_does() {
     let level_bytes = std::fs::read(parity("rare-levels.data")).expect("parity/user/rare-levels.data");
     let levels = CharLevels::open(&level_bytes, true).expect("the levels open");
     let input = std::fs::read_to_string(parity("rare-in.txt")).expect("parity/user/rare-in.txt");
-    let expected = std::fs::read_to_string(parity("rare.tsv")).expect("parity/user/rare.tsv");
     let mut actual = String::new();
     for line in input.lines() {
         let f: Vec<&str> = line.split('\t').collect();
@@ -198,10 +197,7 @@ fn rust_holds_rare_characters_as_kotlin_does() {
             _ => {}
         }
     }
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "rare.tsv line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "rare.tsv: lines");
+    youmo_golden::hold(parity("rare.tsv"), &actual);
 }
 
 // a save over a later version's file fails with nothing changed: the steps still to save and to take back
