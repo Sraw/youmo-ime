@@ -2,7 +2,6 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
  */
-import java.util.Base64
 import java.util.zip.ZipFile
 
 // Google Play's text pack: the signed .youmopack as it is, a fast-follow asset pack of the play build's AAB only
@@ -32,12 +31,13 @@ val syncTextPack = tasks.register<Sync>("syncTextPack") {
     doLast {
         val packs = destinationDir.listFiles().orEmpty().filter { it.isFile }
         check(packs.size == 1) { "one text pack expected in $destinationDir, found ${packs.map { it.name }}" }
-        val key = ZipFile(packs.single()).use { zip -> zip.getInputStream(zip.getEntry("manifest.json")).reader().readText() }
-            .let { Regex("\"key\"\\s*:\\s*\"([0-9a-f]+)\"").find(it)?.groupValues?.get(1) }
-        val released = releaseKeys.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.map { line ->
-            val raw = Base64.getDecoder().decode(line)
-            java.security.MessageDigest.getInstance("SHA-256").digest(raw).joinToString("") { "%02x".format(it) }.take(16)
+        val (manifest, signature) = ZipFile(packs.single()).use { zip ->
+            fun bytes(name: String) = zip.getEntry(name)?.let { e -> zip.getInputStream(e).use { it.readBytes() } } ?: error("${packs.single()}: no $name")
+            bytes("manifest.json") to bytes("manifest.sig")
         }
-        check(key in released) { "the text pack is signed with key $key, not the release key ($released): set youmo.packKey in local.properties" }
+        val released = AssetPacksPlugin.readKeys(releaseKeys)
+        check(released.any { AssetPacksPlugin.verifies(it, manifest, signature) }) {
+            "the text pack is not signed with the release key (${released.map(AssetPacksPlugin::keyName)}): set youmo.packKey in local.properties"
+        }
     }
 }

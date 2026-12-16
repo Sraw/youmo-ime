@@ -10,11 +10,19 @@
     <string name="play_pack_wifi">文字包在等 Wi-Fi 下载</string>
     <string name="play_pack_wifi_hint">点此打开应用，可以改用移动网络下载</string>
     <string name="play_pack_failed">文字包没下载下来</string>
-    <string name="play_pack_no_space">手机空间不够，文字包没下载下来</string>
+    <string name="play_pack_no_space">手机空间不够，文字包没装上</string>
     <string name="play_pack_failed_hint">点此打开应用重试（需要联网）</string>
     <string name="play_pack_installing">正在装文字包…</string>
     <string name="play_pack_retrying">正在重新下载文字包</string>
     <string name="play_voice_packs">下载语音包</string>
     <string name="play_voice_packs_summary">语音包是可选的数据文件：打开语音包下载页，下载后在上面导入</string>
     <string name="pack_about">文字包由 Google Play 随应用下载并自动装好，应用更新带来新文字包时也会自动更新。语音包是可选的：从下面的语音包下载页下载后导入。</string>
+    <string name="play_pack_no_space_hint">清出一些空间后，点此重试</string>
+    <string name="play_pack_network">没有网络，文字包没下载下来</string>
+    <string name="play_pack_failed_hint_size">点此打开应用重新下载（约 %1$s，需要联网）</string>
+    <string name="play_pack_retrying_size">正在重新下载文字包（约 %1$s）</string>
+    <string name="play_pack_broken">Google Play 下载的文字包不能用</string>
+    <string name="play_pack_broken_hint">请在 Google Play 更新应用，或点此导入文字包</string>
+    <string name="play_pack_confirm">Google Play 要先确认才能下载文字包</string>
+    <string name="play_pack_confirm_hint">点此打开应用确认</string>
 </resources>

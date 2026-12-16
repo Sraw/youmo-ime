@@ -32,7 +32,7 @@ class BundledPackTest {
     private fun install(bundled: ByteArray?): ImportResult? = BundledPack.install(
         open = { bundled?.let { opened++; ByteArrayInputStream(it) } },
         status = shelf::status,
-        import = { shelf.import(it) },
+        import = { input, still -> if (still()) shelf.import(input) else null },
     )
 
     private fun installed() = (shelf.status(PackKind.TEXT) as PackStatus.Ready).manifest.version
@@ -119,11 +119,19 @@ class BundledPackTest {
     }
 
     @Test
-    fun `Play's copy goes once imported or not needed, stays after a refusal`() {
-        val imported = install(text())
-        assertTrue(BundledPack.removes(imported))
-        assertTrue(BundledPack.removes(install(text())))
-        assertTrue(!BundledPack.removes(ImportResult.Refused(Refusal.Unreadable("disk full"))))
+    fun `a newer pack the user imported while the bundled one was read is kept`() {
+        val bundled = text(version = 3)
+        val result = BundledPack.install(
+            open = { ByteArrayInputStream(bundled) },
+            status = shelf::status,
+            import = { input, still ->
+                // the user's import lands between the head read and the bundled pack's import
+                shelf.import(ByteArrayInputStream(text(version = 4)))
+                if (still()) shelf.import(input) else null
+            },
+        )
+        assertNull(result)
+        assertEquals(4, installed())
     }
 
     @Test

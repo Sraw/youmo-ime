@@ -25,9 +25,6 @@ object BundledPack {
     /** Whether to ask Play for the pack: none usable is there. A usable one stays till an update of the app brings a newer pack. */
     fun fetches(installed: PackStatus): Boolean = installed !is PackStatus.Ready
 
-    /** Whether Play's copy can go once [result] is in: imported, or not needed; one refused stays, for the next start's try without a download. */
-    fun removes(result: ImportResult?): Boolean = result !is ImportResult.Refused
-
     /** The download's percent, null while its size is not known. */
     fun percent(done: Long, total: Long): Int? = if (total <= 0) null else (done.coerceIn(0, total) * PERCENT / total).toInt()
 
@@ -55,11 +52,17 @@ object BundledPack {
 
     /**
      * Imports the bundled pack [open] gives when [installs] says so; null when there is none (a build without it) or nothing is
-     * to do. [open] is called again for the import, the first stream only read for its head.
+     * to do. [open] is called again for the import, the first stream only read for its head. [import] asks its second argument
+     * again under the import lock, and imports nothing (null) if it no longer holds: a pack the user picked meanwhile stays.
      */
-    fun install(open: () -> InputStream?, status: (PackKind) -> PackStatus, import: (InputStream) -> ImportResult): ImportResult? {
+    fun install(
+        open: () -> InputStream?,
+        status: (PackKind) -> PackStatus,
+        import: (InputStream, still: () -> Boolean) -> ImportResult?,
+    ): ImportResult? {
         val manifest = open()?.use(::manifestOf) ?: return null
-        if (!installs(status(manifest.kind), manifest)) return null
-        return open()?.use(import)
+        val still = { installs(status(manifest.kind), manifest) }
+        if (!still()) return null
+        return open()?.use { import(it, still) }
     }
 }

@@ -282,7 +282,8 @@ androidComponents {
     }
     // the asset pack's src/main/assets is read with no task behind it (textpack/build.gradle.kts)
     onVariants(selector().withBuildType("play")) { variant ->
-        tasks.matching { it.name.contains("AssetPack", ignoreCase = true) || it.name == "bundle${variant.name.replaceFirstChar(Char::uppercase)}" }
+        val name = variant.name.replaceFirstChar(Char::uppercase)
+        tasks.matching { (it.name.contains("AssetPack", ignoreCase = true) && it.name.contains(name)) || it.name == "bundle$name" }
             .configureEach { dependsOn(":textpack:syncTextPack") }
     }
     // release's code: its unit tests would be release's again

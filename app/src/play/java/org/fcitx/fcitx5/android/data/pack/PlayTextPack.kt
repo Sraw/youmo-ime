@@ -6,16 +6,23 @@ package org.fcitx.fcitx5.android.data.pack
 
 import android.app.Activity
 import android.app.Application
+import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.format.Formatter
 import android.view.View
 import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
+import com.google.android.play.core.assetpacks.AssetPackException
 import com.google.android.play.core.assetpacks.AssetPackManager
 import com.google.android.play.core.assetpacks.AssetPackManagerFactory
 import com.google.android.play.core.assetpacks.AssetPackState
-import com.google.android.play.core.assetpacks.model.AssetPackErrorCode
-import com.google.android.play.core.assetpacks.model.AssetPackStatus
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,108 +30,168 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.pack.BundledPack
+import org.fcitx.fcitx5.android.pack.BundledPackFlow
+import org.fcitx.fcitx5.android.pack.BundledPackFlow.Action
+import org.fcitx.fcitx5.android.pack.BundledPackFlow.Delivery
+import org.fcitx.fcitx5.android.pack.BundledPackFlow.Problem
+import org.fcitx.fcitx5.android.pack.BundledPackFlow.Shown
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
+import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.utils.openUrl
 import org.fcitx.fcitx5.android.utils.toast
 import timber.log.Timber
 import java.io.File
+import java.lang.ref.WeakReference
 import kotlin.concurrent.thread
 
 /**
- * The text pack Play downloads after the install (the fast-follow asset pack `textpack`): imported through [PackStore.import],
- * then removed, so one copy stays. The gate says how the download goes; opening the app asks for mobile data or tries again.
+ * The text pack Play downloads after the install (the fast-follow asset pack `textpack`): imported through [PackStore.importIf],
+ * then removed, so one copy stays. [BundledPackFlow] decides; this wires it to Play, the gate's text and the app's activities.
  */
 object PlayTextPack {
-
-    sealed interface State {
-        data object Idle : State
-
-        class Downloading(val percent: Int?) : State
-
-        data object WaitingForWifi : State
-
-        class Failed(val noSpace: Boolean) : State
-
-        data object Installing : State
-    }
 
     private const val PACK = "textpack"
     private const val ASSET = "youmo-text.youmopack"
     private const val VOICE_PACKS_URL = "https://github.com/Sraw/youmo-ime/blob/main/docs/voice-packs.md"
+    private const val CONFIRM_KEY = "play-text-pack-confirm"
 
-    val state = MutableStateFlow<State>(State.Idle)
+    val state = MutableStateFlow<Shown>(Shown.Idle)
 
-    private lateinit var manager: AssetPackManager
-
+    private val flow = BundledPackFlow()
+    private val main = Handler(Looper.getMainLooper())
     private val importing = Any()
 
-    /** On a thread of its own, the app created. */
-    fun start(app: Application) {
-        manager = AssetPackManagerFactory.getInstance(app)
+    private lateinit var app: Application
+    private lateinit var manager: AssetPackManager
+
+    // the resumed activity, for Play's dialog
+    @Volatile
+    private var front: WeakReference<ComponentActivity>? = null
+
+    // the gate's intent already counted: Play's dialog closing resumes the same activity with it
+    private var gateIntent: WeakReference<Intent>? = null
+
+    /** At once: the gate and the packs page are the Play build's before [start] has run. */
+    fun hook() {
         PlayHooks.gate = ::bindGate
         PlayHooks.packsPage = ::addVoicePacks
+    }
+
+    /** On a thread of its own, the app created and the user unlocked (Play's files are in credential storage). */
+    fun start(app: Application) {
+        this.app = app
+        manager = AssetPackManagerFactory.getInstance(app)
         manager.registerListener(::onUpdate)
         app.registerActivityLifecycleCallbacks(Resumed)
-        if (!importDownloaded() && BundledPack.fetches(PackStore.status(PackKind.TEXT))) fetch()
+        val downloaded = manager.getPackLocation(PACK) != null
+        act { started(usable(), downloaded) }
+    }
+
+    private fun usable() = !BundledPack.fetches(PackStore.status(PackKind.TEXT))
+
+    private fun act(step: BundledPackFlow.() -> Action) {
+        val action = synchronized(flow) { flow.step().also { state.value = flow.shown } }
+        when (action) {
+            Action.NOTHING -> Unit
+            Action.IMPORT -> thread(name = "text-pack-import") { importDownloaded() }
+            Action.FETCH -> fetch()
+            Action.RETRY -> thread(name = "text-pack-retry") {
+                if (manager.getPackLocation(PACK) != null) importDownloaded() else main.post { retryFetch() }
+            }
+            Action.REMOVE -> remove()
+            Action.REMOVE_AND_FETCH -> {
+                remove()
+                fetch()
+            }
+            Action.CONFIRM -> main.post(::confirm)
+            Action.SHOW_PROGRESS -> main.post {
+                (flow.shown as? Shown.Downloading)?.percent?.let { app.toast(app.getString(R.string.play_pack_downloading_percent, it)) }
+            }
+        }
     }
 
     private fun fetch() {
-        state.value = State.Downloading(null)
-        manager.fetch(listOf(PACK)).addOnFailureListener { e ->
-            Timber.w(e, "text pack: fetch failed")
-            state.value = State.Failed(noSpace = false)
-        }
+        // a fetch of a pack Play already handles answers with its state, maybe with no listener update (waiting for Wi-Fi)
+        manager.fetch(listOf(PACK))
+            .addOnSuccessListener { it.packStates()[PACK]?.let(::onUpdate) }
+            .addOnFailureListener { e ->
+                Timber.w(e, "text pack: fetch failed")
+                act {
+                    fetchFailed((e as? AssetPackException)?.errorCode ?: 0)
+                    Action.NOTHING
+                }
+            }
+    }
+
+    // the app asks for the download itself: its size is said first
+    private fun retryFetch() {
+        val size = synchronized(flow) { flow.size }
+        app.toast(if (size > 0) app.getString(R.string.play_pack_retrying_size, Formatter.formatShortFileSize(app, size)) else app.getString(R.string.play_pack_retrying))
+        fetch()
+    }
+
+    private fun remove() {
+        manager.removePack(PACK).addOnFailureListener { Timber.w(it, "text pack: Play's copy not removed") }
     }
 
     private fun onUpdate(s: AssetPackState) {
         if (s.name() != PACK) return
-        state.value = when (s.status()) {
-            AssetPackStatus.PENDING, AssetPackStatus.DOWNLOADING -> State.Downloading(BundledPack.percent(s.bytesDownloaded(), s.totalBytesToDownload()))
-            AssetPackStatus.TRANSFERRING -> State.Installing
-            AssetPackStatus.COMPLETED -> State.Installing.also { thread(name = "text-pack-import") { importDownloaded() } }
-            AssetPackStatus.WAITING_FOR_WIFI, AssetPackStatus.REQUIRES_USER_CONFIRMATION -> State.WaitingForWifi
-            AssetPackStatus.FAILED, AssetPackStatus.CANCELED -> State.Failed(s.errorCode() == AssetPackErrorCode.INSUFFICIENT_STORAGE)
-            else -> return
-        }
         Timber.i("text pack: Play says %d (%d of %d bytes, error %d)", s.status(), s.bytesDownloaded(), s.totalBytesToDownload(), s.errorCode())
+        val usable = usable()
+        val foreground = front?.get() != null
+        act { delivery(Delivery.of(s.status()), s.bytesDownloaded(), s.totalBytesToDownload(), s.errorCode(), usable, foreground) }
     }
 
-    /** False if Play has none downloaded. */
-    private fun importDownloaded(): Boolean = synchronized(importing) {
-        val location = manager.getPackLocation(PACK) ?: return false
-        state.value = State.Installing
+    private fun importDownloaded() = synchronized(importing) {
+        val location = manager.getPackLocation(PACK)
+        if (location == null) {
+            act {
+                missing()
+                Action.NOTHING
+            }
+            return@synchronized
+        }
         val file = File(location.assetsPath(), ASSET)
         val started = System.currentTimeMillis()
         val result = try {
             BundledPack.install(
                 open = { file.takeIf { it.isFile }?.inputStream() },
                 status = PackStore::status,
-                import = { runBlocking { PackStore.import(it) } },
+                import = { input, still -> runBlocking { PackStore.importIf(still, input) } },
             )
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             Timber.e(e, "text pack not imported")
             ImportResult.Refused(Refusal.Unreadable(e.message ?: e.javaClass.simpleName))
         }
         Timber.i("text pack: %s in %d ms", result ?: "nothing to do", System.currentTimeMillis() - started)
-        if (BundledPack.removes(result)) {
-            manager.removePack(PACK)
-            state.value = State.Idle
-        } else {
-            state.value = State.Failed(noSpace = false)
+        val usable = usable()
+        act { imported(result, usable) }
+    }
+
+    private fun confirm() {
+        val activity = front?.get() ?: return
+        var launcher: ActivityResultLauncher<IntentSenderRequest>? = null
+        launcher = activity.activityResultRegistry.register(CONFIRM_KEY, ActivityResultContracts.StartIntentSenderForResult()) { r ->
+            launcher?.unregister()
+            act {
+                confirmed(r.resultCode == Activity.RESULT_OK)
+                Action.NOTHING
+            }
         }
-        true
+        if (!manager.showConfirmationDialog(launcher)) launcher.unregister()
     }
 
     private fun bindGate(status: PackStatus, title: TextView, hint: TextView) {
         if (status is PackStatus.Ready) return
+        val plain = title.text to hint.text
         title.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             private var job: Job? = null
 
             override fun onViewAttachedToWindow(v: View) {
-                job = MainScope().launch { state.collect { show(it, title, hint) } }
+                job = MainScope().launch { state.collect { show(it, title, hint, plain) } }
             }
 
             override fun onViewDetachedFromWindow(v: View) {
@@ -133,15 +200,23 @@ object PlayTextPack {
         })
     }
 
-    private fun show(s: State, title: TextView, hint: TextView) {
+    private fun show(s: Shown, title: TextView, hint: TextView, plain: Pair<CharSequence, CharSequence>) {
         val ctx = title.context
+        val size = synchronized(flow) { flow.size }.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(ctx, it) }
+        val failedHint = size?.let { ctx.getString(R.string.play_pack_failed_hint_size, it) } ?: ctx.getString(R.string.play_pack_failed_hint)
         val (t, h) = when (s) {
-            State.Idle -> return
-            is State.Downloading -> (s.percent?.let { ctx.getString(R.string.play_pack_downloading_percent, it) } ?: ctx.getString(R.string.play_pack_downloading)) to
+            Shown.Idle -> plain
+            is Shown.Downloading -> (s.percent?.let { ctx.getString(R.string.play_pack_downloading_percent, it) } ?: ctx.getString(R.string.play_pack_downloading)) to
                 ctx.getString(R.string.play_pack_downloading_hint)
-            State.WaitingForWifi -> ctx.getString(R.string.play_pack_wifi) to ctx.getString(R.string.play_pack_wifi_hint)
-            is State.Failed -> ctx.getString(if (s.noSpace) R.string.play_pack_no_space else R.string.play_pack_failed) to ctx.getString(R.string.play_pack_failed_hint)
-            State.Installing -> ctx.getString(R.string.play_pack_installing) to ctx.getString(R.string.play_pack_downloading_hint)
+            Shown.WaitingForWifi -> ctx.getString(R.string.play_pack_wifi) to ctx.getString(R.string.play_pack_wifi_hint)
+            Shown.NeedsConfirmation -> ctx.getString(R.string.play_pack_confirm) to ctx.getString(R.string.play_pack_confirm_hint)
+            Shown.Installing -> ctx.getString(R.string.play_pack_installing) to ctx.getString(R.string.play_pack_downloading_hint)
+            is Shown.Failed -> when (s.problem) {
+                Problem.NO_SPACE -> ctx.getString(R.string.play_pack_no_space) to ctx.getString(R.string.play_pack_no_space_hint)
+                Problem.NETWORK -> ctx.getString(R.string.play_pack_network) to failedHint
+                Problem.BROKEN -> ctx.getString(R.string.play_pack_broken) to ctx.getString(R.string.play_pack_broken_hint)
+                Problem.OTHER -> ctx.getString(R.string.play_pack_failed) to failedHint
+            }
         }
         title.text = t
         hint.text = h
@@ -161,25 +236,23 @@ object PlayTextPack {
         })
     }
 
-    // the gate's tap opens the app: there Play may ask for mobile data, or a failed download is tried again
     private object Resumed : Application.ActivityLifecycleCallbacks {
         override fun onActivityResumed(activity: Activity) {
-            when (val s = state.value) {
-                State.WaitingForWifi -> @Suppress("DEPRECATION") manager.showConfirmationDialog(activity)
-                is State.Failed -> {
-                    activity.toast(R.string.play_pack_retrying)
-                    thread(name = "text-pack-retry") { if (!importDownloaded()) fetch() }
-                }
-                is State.Downloading -> s.percent?.let { activity.toast(activity.getString(R.string.play_pack_downloading_percent, it)) }
-                else -> Unit
-            }
+            front = (activity as? ComponentActivity)?.let(::WeakReference)
+            val intent = activity.intent
+            val fromGate = intent?.getBooleanExtra(MainActivity.EXTRA_PACK_GATE, false) == true && gateIntent?.get() !== intent
+            if (fromGate) gateIntent = WeakReference(intent)
+            val usable = usable()
+            act { resumed(usable, fromGate) }
+        }
+
+        override fun onActivityPaused(activity: Activity) {
+            if (front?.get() === activity) front = null
         }
 
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
 
         override fun onActivityStarted(activity: Activity) = Unit
-
-        override fun onActivityPaused(activity: Activity) = Unit
 
         override fun onActivityStopped(activity: Activity) = Unit
 

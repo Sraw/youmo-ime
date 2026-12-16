@@ -17,4 +17,12 @@
     <string name="play_voice_packs">Download a voice pack</string>
     <string name="play_voice_packs_summary">Voice packs are optional data files: open the voice packs page, download one, then import it above</string>
     <string name="pack_about">Google Play downloads the text pack with the app and sets it up by itself, and again when an update brings a new one. The voice packs are optional: download one from the voice packs page below, then import it.</string>
+    <string name="play_pack_no_space_hint">Free some space, then tap here to try again</string>
+    <string name="play_pack_network">No connection: the text pack did not download</string>
+    <string name="play_pack_failed_hint_size">Tap to open the app and download it again (about %1$s, needs a connection)</string>
+    <string name="play_pack_retrying_size">Downloading the text pack again (about %1$s)</string>
+    <string name="play_pack_broken">The text pack Google Play brought does not work</string>
+    <string name="play_pack_broken_hint">Update the app in Google Play, or tap here to import a text pack</string>
+    <string name="play_pack_confirm">Google Play needs a confirmation to download the text pack</string>
+    <string name="play_pack_confirm_hint">Tap to open the app and confirm</string>
 </resources>
