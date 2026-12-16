@@ -15,16 +15,21 @@ import java.io.File
 class TestFiles(private val parity: File = File(System.getProperty("parity.dir") ?: "../engine-rs/parity")) {
     fun open(path: String): Opened {
         val file = if (path == InputMethodCatalog.PINYIN_DATA) File(parity, "fixture.data") else File(parity, "engine/files/$path")
-        val fd = if (file.isFile) libc.open(file.path, 0) else -1
-        return if (fd < 0) Opened.Missing("no $path") else Opened.Region(fd, 0u, file.length().toULong())
+        return if (file.isFile) region(file) else Opened.Missing("no $path")
     }
 
     private interface LibC : Library {
         fun open(path: String, flags: Int): Int
     }
 
-    private companion object {
-        val libc: LibC by lazy { Native.load("c", LibC::class.java) }
+    companion object {
+        private val libc: LibC by lazy { Native.load("c", LibC::class.java) }
+
+        /** [file] as the engine maps it, opened by the C library: no Android under a plain JVM test. */
+        fun region(file: File): Opened {
+            val fd = libc.open(file.path, 0)
+            return if (fd < 0) Opened.Missing("no $file") else Opened.Region(fd, 0u, file.length().toULong())
+        }
     }
 }
 

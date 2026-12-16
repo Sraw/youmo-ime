@@ -6,10 +6,8 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.phrase.KeyedParts
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.junit.Assert.assertTrue
@@ -23,7 +21,7 @@ class ChaiziAllKeyboardsUatTest {
     private fun code(c: Int) = String(Character.toChars(c))
 
     // 双拼's taught keys of [spelling], whole syllables longest first
-    private fun sp(scheme: ShuangpinScheme, spelling: String) = cut(spelling)?.joinToString("") { checkNotNull(scheme.encode(Syllables.id(it))) }
+    private fun sp(scheme: ShuangpinScheme, spelling: String) = ShuangpinKeys.cut(spelling)?.joinToString("") { ShuangpinKeys.of(scheme, it) }
 
     private val boards = listOf(
         Board("九键", InputMethodCatalog.PINYIN, EngineSettings.ZIRANMA, InputMethodCatalog.T9) { s -> NineKeyLetters.STANDARD.typings(s).first().map(Keyboard::pinyinNineKey).joinToString("", transform = ::code) },
@@ -100,8 +98,5 @@ class ChaiziAllKeyboardsUatTest {
 
         // what a key may cost more in milliseconds on this machine; a phone is several times slower
         const val MOST_MORE_A_KEY = 0.05
-
-        // the engine's first cut: whole syllables longest first (xian, not xi an), two to four; null if the spelling does not cut so
-        fun cut(spelling: String): List<String>? = KeyedParts.cuts(spelling).firstOrNull()
     }
 }

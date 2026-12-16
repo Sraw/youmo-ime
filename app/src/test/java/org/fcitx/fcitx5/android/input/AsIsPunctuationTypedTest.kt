@@ -13,10 +13,7 @@ import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.english.EnglishDataBuilder
-import org.fcitx.fcitx5.android.engine.english.EnglishText
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
 import org.fcitx.fcitx5.android.input.keys.First
 import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.input.keys.UserList
@@ -53,19 +50,9 @@ class AsIsPunctuationTypedTest {
     private var listsWere = ""
     private var swipesWere = ""
 
-    private val pinyin = PinyinDataBuilder()
-        .unigram("<unk>", -7f, 0f)
-        .unigram("你", -2f, 0f)
-        .entry("你", intArrayOf(Syllables.id("ni")))
-        .build()
-        .toByteArray()
+    private val pinyin = EngineTestData.bytes(EngineTestData.WORDS)
 
-    private val english = EnglishDataBuilder()
-        .unigram("<unk>", -7f, 0f)
-        .unigram(EnglishText.START, -9f, -0.5f)
-        .unigram("hello", -1.3f, 0f)
-        .build()
-        .toByteArray()
+    private val english = EngineTestData.bytes(EngineTestData.ENGLISH)
 
     private fun side(home: File) = TinyEngine(home, { path ->
         when (path) {

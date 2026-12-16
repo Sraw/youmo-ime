@@ -6,14 +6,14 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import com.sun.jna.Library
 import com.sun.jna.Native
+import org.fcitx.fcitx5.android.device.CorePin
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
-import org.fcitx.fcitx5.android.device.CorePin
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
+import org.fcitx.fcitx5.android.engine.learn.KeptAside
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
-import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -42,14 +42,12 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RustEngineInterface
 import org.fcitx.fcitx5.android.engine.rs.ffi.TextShown
 import org.fcitx.fcitx5.android.engine.rs.ffi.Time
 import org.fcitx.fcitx5.android.engine.rs.ffi.Utf16
+import org.fcitx.fcitx5.android.engine.runtime.EngineAdditions
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineRemaking
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.table.TableOptions
-import org.fcitx.fcitx5.android.engine.store.RecordStore
 import org.fcitx.fcitx5.android.engine.store.Unsaved
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import org.junit.Assert.assertEquals
@@ -111,7 +109,7 @@ class RustEnginesTest {
         assertSame("another answer, the same keyboard: the one held", first, engines.tableKeyboard(wubi))
         engines.settings = engines.settings.copy(wubi98 = true)
         val of98 = engines.tableKeyboard(wubi)!!
-        assertSame("98's roots", TableOptions.WUBI98.roots, of98.roots)
+        assertSame("98's roots", RustTables.roots(wubi, wubi98 = true), of98.roots)
         assertFalse(of98 === first)
         answer = answer.copy(lookingUp = false)
         assertFalse(engines.tableKeyboard(wubi)!!.lookingUp)
@@ -208,7 +206,7 @@ class RustEnginesTest {
         assertEquals(LearningResult.Done(), broken.learning(null, LearningOp.UseHabits(false)))
         assertFalse(broken.useHabits)
         assertEquals(LearningResult.Unavailable, broken.learning(null, LearningOp.Overview))
-        assertEquals(HandwritingSession.NO_PIECE, broken.inkEnded)
+        assertEquals(Action.Ink.NO_PIECE, broken.inkEnded)
         assertEquals(emptySet<Char>(), broken.tableKeys(PINYIN))
         assertEquals("told once, not at each door", listOf(1), panicked)
     }
@@ -271,7 +269,7 @@ class RustEnginesTest {
         val saved = ArrayList<String>()
         var refuse = false
         val errors = ArrayList<IOException>()
-        val additions = Engines.Additions(
+        val additions = EngineAdditions(
             phrases = "", dictionaries = "", dictionary = { null },
             savePhrases = { p -> if (refuse) throw IOException("not read") else saved += CustomPhrases.format(p.all) },
             saveCommonWords = { w -> saved += w.format() },
@@ -290,7 +288,7 @@ class RustEnginesTest {
         l.onError(ErrorKind.UNSAVED, "b")
         l.onError(ErrorKind.DATA, "c")
         l.onError(ErrorKind.RESTORE_UNREADABLE, "d")
-        assertTrue(errors[0] is RecordStore.KeptAside)
+        assertTrue(errors[0] is KeptAside)
         assertTrue(errors[1] is Unsaved)
         assertEquals(IOException::class.java, errors[2].javaClass)
         assertTrue(errors[3] is RestoreStash.Unreadable)
@@ -310,7 +308,7 @@ class RustEnginesTest {
         assertTrue(starts.single().additions!!.unread)
         assertEquals(1, errors.size)
         starts = ArrayList()
-        val noFile = Engines.Additions(phrases = "p", dictionaries = "d", dictionary = { null }, commonWords = "c", rareChars = "r", dictionaryStale = true)
+        val noFile = EngineAdditions(phrases = "p", dictionaries = "d", dictionary = { null }, commonWords = "c", rareChars = "r", dictionaryStale = true)
         RustEngines(parts(additions = { RustEngines.Added(noFile, File("/m"), File("/i")) }), open)
         assertEquals(RsAdditions("p", "d", "c", "r", null, "/i", true, false), starts.single().additions)
     }
@@ -324,7 +322,7 @@ class RustEnginesTest {
         val open: (EngineListener, RsStart) -> RustEngineInterface = { l, s -> starts += s; fake.open(l, s) }
         val errors = ArrayList<IOException>()
         var names = "d"
-        val additions = { Engines.Additions(phrases = "", dictionaries = names, dictionary = { throw IOException("cut short") }) }
+        val additions = { EngineAdditions(phrases = "", dictionaries = names, dictionary = { throw IOException("cut short") }) }
         val engines = RustEngines(parts(onError = { errors += it }, additions = { RustEngines.Added(additions(), File("/m"), null) }), open)
         assertTrue(starts.single().additions!!.unread)
         engines.reload()
@@ -394,8 +392,8 @@ class RustEnginesTest {
         val picked = ArrayList<RsVoiceSet>()
         val fake = Fake(mutableMapOf("voiceSet" to { _ -> sets++; RsVoiceSet(NoHandle) }, "voicePickIn" to { a -> picked += a[0] as RsVoiceSet; a[1] }))
         val engines = RustEngines(parts(), fake.open)
-        val one = VoiceHomophones.of(listOf(VoiceHomophones.Word("你好", listOf(intArrayOf(1, 2)), 0f)), emptySet(), { null }, 0)
-        val other = VoiceHomophones.of(emptyList(), setOf("你好"), { null }, 0)
+        val one = VoiceHomophones(listOf(VoiceHomophones.Word("你好", listOf(intArrayOf(1, 2)), 0f)), emptySet(), 0)
+        val other = VoiceHomophones(emptyList(), setOf("你好"), 0)
         assertEquals("你", engines.voicePick(one, "你", "", emptyList()))
         engines.voicePick(one, "好", "", emptyList())
         assertEquals("one set for a talk", 1, sets)

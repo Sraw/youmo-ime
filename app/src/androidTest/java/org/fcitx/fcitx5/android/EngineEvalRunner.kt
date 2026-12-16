@@ -21,21 +21,13 @@ import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.core.ThisDevice
 import org.fcitx.fcitx5.android.core.UNICODE
-import org.fcitx.fcitx5.android.data.pack.AppData
 import org.fcitx.fcitx5.android.device.BigCorePin
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.PinyinData
-import org.fcitx.fcitx5.android.engine.learn.LearnLog
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord
-import org.fcitx.fcitx5.android.engine.learn.backup.BackupMerge
+import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
-import org.fcitx.fcitx5.android.engine.store.RecordFormat
-import org.fcitx.fcitx5.android.engine.user.HistoryLines
-import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.ModelChoice
@@ -43,6 +35,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
+import java.nio.ByteBuffer
 import kotlin.reflect.KProperty1
 
 /**
@@ -50,7 +43,7 @@ import kotlin.reflect.KProperty1
  * to score; driven by lib/ime-eval/run-on-device.sh, skipped unless asked for.
  *
  * Scores compare only on an app with no data of its own, so it stops where the app has learned words or logs
- * unless `-e evalLearned true`. `-e evalHistory <name>` replaces the learning record with that history first.
+ * unless `-e evalLearned true`. `-e evalHistory <name>` replaces the learning record with that history (`youmo-eval history-log`'s) first.
  * `-e evalLevel low|medium|high` types at that 性能档位 with no emoji, as ime-eval lists none, refuses other settings than the defaults, and writes
  * `eval/<evalSet>-<evalIme>-<level>.tsv` (tier-guard.sh --device); a set pushed to `eval/<evalSet>.tsv` is read before the test assets.
  * `-e pin off` (unpinned, to measure what the big cores bring) adds `-unpinned` to that name.
@@ -87,9 +80,10 @@ class EngineEvalRunner {
         val samples = samples(File(dir, "$set.tsv").takeIf { it.isFile }?.bufferedReader() ?: testContext.assets.open("$set.tsv").bufferedReader())
         val out = File(dir, "$set-$ime${level?.let { "-${it.key.lowercase()}" } ?: ""}${if (unpinned) "-unpinned" else ""}.tsv")
         history?.let { name ->
-            val lines = historyLines(dir, testContext, name)
-            val counted = writeHistory(File(context.filesDir, ENGINE_USER_DIR), lines)
-            android.util.Log.i("EngineEvalRunner", "history $name: $counted words of ${lines.count { it.isNotBlank() }} lines")
+            val from = File(dir, "$name.log")
+            require(from.isFile) { "evalHistory $name: no $from (run-on-device.sh HISTORY=<file.txt> makes and pushes one)" }
+            from.copyTo(File(File(context.filesDir, ENGINE_USER_DIR).apply { mkdirs() }, LearningFiles.LOG), overwrite = true)
+            android.util.Log.i("EngineEvalRunner", "history $name: ${from.length()} bytes")
         }
         val pinBefore = BigCorePin.enabled
         BigCorePin.enabled = !unpinned
@@ -107,7 +101,7 @@ class EngineEvalRunner {
                 }
                 val ownWords = fcitx.userWordCounts().filterValues { it > 0 }
                 // read after userWordCounts, which opens pinyin's log and fills a new one from libime's
-                val logs = learnedLogs(File(context.filesDir, ENGINE_USER_DIR)).filter { history == null || it.name != LearnLog.FILE }
+                val logs = learnedLogs(File(context.filesDir, ENGINE_USER_DIR)).filter { history == null || it.name != LearningFiles.LOG }
                 val learned = ownWords.isNotEmpty() || logs.isNotEmpty()
                 check(!learned || args.getString("evalLearned") == "true") {
                     "the app has learned (words $ownWords, logs ${logs.map { it.name }}): clear its data (adb shell pm clear), " +
@@ -198,27 +192,6 @@ class EngineEvalRunner {
         }.toList()
     }
 
-    private fun historyLines(dir: File, testContext: android.content.Context, name: String): List<String> {
-        val pushed = File(dir, "$name.txt")
-        if (pushed.isFile) return pushed.readLines()
-        val asset = runCatching { testContext.assets.open("$name.txt") }.getOrNull()
-        return requireNotNull(asset) { "evalHistory $name: no $name.txt in ${dir.path} nor in lib/ime-eval/data (run-on-device.sh HISTORY=<file.txt> pushes one)" }
-            .bufferedReader().use { it.readLines() }
-    }
-
-    /** Replaces the learning record in [dir] with [lines], counted as `ime-eval --history` counts them; returns how many. */
-    private fun writeHistory(dir: File, lines: List<String>): Int {
-        val data = PinyinData.load(AppData.map(InputMethodCatalog.PINYIN_DATA), verify = false)
-        val rows = HistoryLines.rows(UserModel(data.dictionary, data.vocabulary, index = data.wordIndex), data, lines)
-        dir.mkdirs()
-        File(dir, LearnLog.FILE).delete()
-        LearnLog(JvmFiles(dir).file(LearnLog.FILE)).use { log ->
-            log.open()
-            rows.forEach { log.record(listOf(it)) }
-        }
-        return rows.size
-    }
-
     /** Same layout as `RunResultFormat` in :lib:ime-eval, which this APK cannot depend on. */
     private fun tsvLine(input: String, latencies: List<Long>, candidates: List<String>) =
         (listOf(input, latencies.joinToString(",")) + candidates.map { it.replace(SEPARATORS, " ") })
@@ -228,10 +201,20 @@ class EngineEvalRunner {
     private fun learnedLogs(dir: File): List<File> = dir.walkTopDown().filter {
         it.isFile && when {
             // the install's backup origin, which a fresh app writes before anything is learned
-            it.name == LearnLog.FILE -> !LearnLog.replay(it.readBytes()).apply { kept.removeAll { r -> r is LearnRecord.Unknown && r.type == BackupMerge.ORIGIN } }.isEmpty()
-            else -> it.name.endsWith(LOG_SUFFIX) && it.length() > RecordFormat.HEADER_SIZE
+            it.name == LearningFiles.LOG -> recordTypes(it.readBytes()).any { type -> type != ORIGIN }
+            else -> it.name.endsWith(LOG_SUFFIX) && it.length() > HEADER_SIZE
         }
     }.toList()
+
+    // a log's records after its header: length, then type and fields, then a checksum (RecordFormat of the engine's store)
+    private fun recordTypes(log: ByteArray): Sequence<Int> = sequence {
+        val bytes = ByteBuffer.wrap(log)
+        var at = HEADER_SIZE
+        while (at + Int.SIZE_BYTES < log.size) {
+            yield(log[at + Int.SIZE_BYTES].toInt())
+            at += bytes.getInt(at) + 2 * Int.SIZE_BYTES
+        }
+    }
 
     // what grouped keyboard [board] sends for code [c] tapped [at] across its key (NaN: no place), as GroupedKeyboard.tapped
     private fun wired(board: String, c: Char, at: Float): Int = when (board) {
@@ -255,6 +238,10 @@ class EngineEvalRunner {
         /** Must match EngineBridge's user data dir. */
         const val ENGINE_USER_DIR = "engine"
         const val LOG_SUFFIX = ".user"
+        const val HEADER_SIZE = 8
+
+        /** The install's backup origin's record type. */
+        const val ORIGIN = 73
         val SEPARATORS = Regex("[\t\r\n]")
 
         val GROUPED = setOf("14", "18", "sp18", "sp14", "sp9", "zy9", "zy")

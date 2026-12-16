@@ -9,7 +9,6 @@ import com.sun.jna.Native
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
-import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -59,7 +58,7 @@ class NoDataDoorsTest {
     private val ink = Action.Ink(0)
     private val glide = Glide(floatArrayOf(0f, 0f), GlideLayout(listOf('n' to (0f to 0f))))
     private val ask = VoiceEdits.Ask("你好", "ni hao", "泥好", null, hint = false)
-    private val homophones = homophonesOf(RsHomophones(emptyList(), emptyList(), 0u), emptyMap())
+    private val homophones = homophonesOf(RsHomophones(emptyList(), emptyList(), 0u))
     private val word = UserWord("你好", "ni hao", UserWord.Kind.ADDED)
 
     // by name and arity, as the JVM sees the interface: settings and useHabits as their getter and setter
@@ -82,7 +81,7 @@ class NoDataDoorsTest {
             )
         },
         "context/8" to answers(false) { context(PINYIN, "你好") },
-        "getInkEnded/0" to answers(HandwritingSession.NO_PIECE) { inkEnded },
+        "getInkEnded/0" to answers(Action.Ink.NO_PIECE) { inkEnded },
         "tableKeyboard/1" to answers(null) { tableKeyboard(PINYIN) },
         "tableKeys/1" to answers(emptySet<Char>()) { tableKeys(PINYIN) },
         "withheld/1" to answers(false) { withheld("臺") },

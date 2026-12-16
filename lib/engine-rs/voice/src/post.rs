@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What is typed from recorded stretches, for `ime-eval voice-post` (`VoicePost`), and the characters a recognizer
+//! What is typed from recorded stretches, for `youmo-eval voice-post` (`VoicePost`), and the characters a recognizer
 //! can write, for 生僻字屏蔽 (`VoiceEngine.recognizerChars`).
 
 use crate::jtext::{Text, code_point_at, lines};

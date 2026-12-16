@@ -32,11 +32,10 @@ import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
 import org.fcitx.fcitx5.android.engine.rs.RustAddressBook
 import org.fcitx.fcitx5.android.engine.rs.RustAddressLists
 import org.fcitx.fcitx5.android.engine.rs.RustEngines
-import org.fcitx.fcitx5.android.engine.user.DictionaryFile
+import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.input.address.AddressStore
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
 import org.fcitx.fcitx5.android.pack.ImportResult
@@ -124,7 +123,7 @@ class BackupUatTest {
         MergedDictionary.refresh(dir)?.get(1, TimeUnit.MINUTES)
     }
 
-    private fun typed(dir: File, text: String) = DictionaryFile.open(JvmFile(File(dir, MergedDictionary.FILE))).hasText(text)
+    private fun typed(dir: File, text: String) = DictionaryCompiler.scores(File(dir, MergedDictionary.FILE), text).isNotEmpty()
 
     private fun files(dir: File) = dir.list()!!.filter { !it.startsWith(".") && !MergedDictionary.isCompiled(File(dir, it)) }.sorted()
 

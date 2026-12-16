@@ -8,11 +8,10 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
-import org.fcitx.fcitx5.android.engine.stroke.Strokes
-import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 
 /** uat/10-tables.md's 笔画 cases: the 笔画 keyboard's keys (h s p n z, `*` 通配, `'` 分词) through the host on the app's data. */
 class StrokeInputUatTest {
@@ -22,7 +21,7 @@ class StrokeInputUatTest {
             val c = when (k) {
                 StrokeKeys.WILDCARD -> StrokeKeys.ANY
                 StrokeKeys.SEPARATOR -> StrokeKeys.SPLIT
-                else -> StrokeKeys.CHARS[Strokes.KEYS.indexOf(k)]
+                else -> StrokeKeys.CHARS[StrokeKeys.STROKES.indexOf(k)]
             }
             key(EngineReplay.symOf(Keyboard.strokeInputKey(c)), HostKeyStates.VIRTUAL)
         }

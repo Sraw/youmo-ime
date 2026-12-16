@@ -21,11 +21,11 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsTextPair
 import org.fcitx.fcitx5.android.engine.rs.ffi.RustHost
 import org.fcitx.fcitx5.android.engine.rs.ffi.Time
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
-import org.fcitx.fcitx5.android.host.ChineseConverter
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.KeySyms
-import org.fcitx.fcitx5.android.host.OpenCCData
 import org.fcitx.fcitx5.android.host.StatusEntry
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 import java.io.File
 
 /**
@@ -317,8 +317,26 @@ internal object HostData {
         override fun charSelectData() = charSelect
     }
 
+    /** `engine/opencc-s2tw.data` as youmo-dict's `opencc` writes it. */
     fun converter(repo: File): ByteArray {
         val opencc = File(repo, "lib/ime-dict-tool/opencc")
-        return OpenCCData.write(ChineseConverter.S2TW.map { OpenCCData.parse(File(opencc, "$it.txt").readText()) })
+        val dicts = listOf("STPhrases", "STCharacters", "TWVariants").map { name ->
+            File(opencc, "$name.txt").readLines().filter { !it.startsWith("#") && '\t' in it }
+                .map { l -> l.substringBefore('\t') to l.substringAfter('\t').trim().substringBefore(' ') }.sortedBy { it.first }
+        }
+        val bytes = ByteArrayOutputStream()
+        DataOutputStream(bytes).apply {
+            writeBytes("OCS2TW01")
+            writeInt(dicts.size)
+            for (d in dicts) {
+                val sides = listOf(d.map { it.first }, d.map { it.second })
+                writeInt(d.size)
+                writeInt(d.maxOf { it.first.length })
+                sides.forEach { side -> writeInt(side.sumOf { it.length }) }
+                sides.forEach { side -> side.runningFold(0) { at, t -> at + t.length }.forEach(::writeInt) }
+                sides.forEach { side -> side.forEach(::writeChars) }
+            }
+        }
+        return bytes.toByteArray()
     }
 }

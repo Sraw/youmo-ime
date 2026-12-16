@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main.settings
 
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.engine.learn.backup.LearnBackup
+import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.utils.formatDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -41,6 +41,6 @@ class LearningBackupsFragmentTest {
         assertEquals(R.string.learning_save_copy_warning, asked)
         assertTrue(saved.isEmpty())
         accept()
-        assertTrue(saved.single().let { it.startsWith("youmo-words-") && it.endsWith(LearnBackup.EXTENSION) })
+        assertTrue(saved.single().let { it.startsWith("youmo-words-") && it.endsWith(LearningFiles.BACKUP_EXTENSION) })
     }
 }

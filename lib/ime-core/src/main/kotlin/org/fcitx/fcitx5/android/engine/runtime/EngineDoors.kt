@@ -21,9 +21,8 @@ import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import java.io.Closeable
 
 /**
- * All of an engine the app reaches, wider than the typing door ([org.fcitx.fcitx5.android.host.EngineHost]): what
- * [Engines] and the Rust engine's binding both answer, documented on [Engines]. Every call on the fcitx thread; the
- * values handed back ([VoiceHomophones], [RareGrid]) are read on any.
+ * All of an engine the app reaches, wider than the typing door ([org.fcitx.fcitx5.android.host.EngineHost]). Every call
+ * on the fcitx thread; the values handed back ([VoiceHomophones], [RareGrid]) are read on any.
  */
 interface EngineDoors : Closeable {
     /** It broke opening: every door fails after, so the host makes another. Read on any thread. */
@@ -138,7 +137,7 @@ interface EngineDoors : Closeable {
     /** 恢复纠正 of English words the user kept from correction: corrected again, counts kept. */
     fun restoreEnglishCorrection(texts: Collection<String>)
 
-    fun importWords(lines: Sequence<String>, file: String = ""): Engines.Imported
+    fun importWords(lines: Sequence<String>, file: String = ""): ImportLayer.Imported
 
     fun importBatches(): List<ImportLayer.Batch>
 

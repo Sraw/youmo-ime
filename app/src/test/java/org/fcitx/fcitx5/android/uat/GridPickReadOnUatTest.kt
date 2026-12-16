@@ -14,8 +14,7 @@ import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.core.keyboardOn
 import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
@@ -42,9 +41,7 @@ class GridPickReadOnUatTest {
     // a hundred characters of xi, the likeliest first
     private fun characters(path: String): ByteBuffer {
         if (path != InputMethodCatalog.PINYIN_DATA) throw FileNotFoundException(path)
-        val data = PinyinDataBuilder().unigram("<unk>", -9f, 0f)
-        for (n in 0 until 100) data.unigram(character(n), -2f - n / 20f, 0f).entry(character(n), intArrayOf(Syllables.id("xi")))
-        return ByteBuffer.wrap(data.build().toByteArray())
+        return ByteBuffer.wrap(EngineTestData.bytes(EngineTestData.XI))
     }
 
     private fun character(n: Int) = ('一' + n).toString()

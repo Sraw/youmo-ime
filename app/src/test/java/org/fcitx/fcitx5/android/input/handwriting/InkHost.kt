@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.input.handwriting
 
 import org.fcitx.fcitx5.android.debug.TestRustDoors
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.platform.Blobs
+import org.fcitx.fcitx5.android.debug.Blobs
 import org.fcitx.fcitx5.android.engine.rs.HostOut
 import org.fcitx.fcitx5.android.engine.rs.HostTold
 import org.fcitx.fcitx5.android.engine.rs.RustEngines

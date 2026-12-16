@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.input.voice
 
 /** What a talk asks of the pinyin engine to choose among what was heard alike. */
 object VoiceChoice {
-
     /** Asked of the pinyin engine on its thread (VoiceEngine.language). */
     interface Language {
         /** Engines.wordBoundaries; none for some if it cannot say. */
@@ -23,14 +22,5 @@ object VoiceChoice {
 
         /** Engines.voiceAlike: other writings that sound as [text] does; none if it cannot say. */
         suspend fun alike(text: String): List<String> = emptyList()
-    }
-
-    /** Into [into], the words of [homophones] [said] has where [text] has what voice heard. */
-    fun putIn(homophones: VoiceHomophones, text: String, said: String, into: MutableSet<String>) {
-        if (said == text) return
-        for (span in homophones.candidates(text)) {
-            val word = span.word.text
-            if (said.regionMatches(span.from, word, 0, word.length) && !text.regionMatches(span.from, word, 0, word.length)) into += word
-        }
     }
 }

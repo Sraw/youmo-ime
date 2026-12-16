@@ -3,13 +3,8 @@
  */
 package org.fcitx.fcitx5.android.backup
 
-import org.fcitx.fcitx5.android.engine.english.EnglishBlocks
-import org.fcitx.fcitx5.android.engine.learn.LearnLog
-import org.fcitx.fcitx5.android.engine.learn.backup.Backups
+import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
-import org.fcitx.fcitx5.android.engine.runtime.Engines
-import org.fcitx.fcitx5.android.engine.store.RecordStore
-import org.fcitx.fcitx5.android.engine.user.WordLists
 
 /**
  * What a restore by Android's rules, 0.7.1's, does to the phone's files, as steps for youmo-backup's journal. Paths are
@@ -117,22 +112,22 @@ class RestorePlan(private val clipboard: String, private val followed: List<Stri
         fun isOldLog(path: String) = '/' !in path && (path.endsWith(".user") || path.endsWith(".user.told"))
 
         /** .unreadable, .unreadable.1... (the engine's rule). */
-        fun isKeptAside(path: String) = '/' !in path && RecordStore.isAside(LearnLog.FILE, path)
+        fun isKeptAside(path: String) = '/' !in path && LearningFiles.isAside(LearningFiles.LOG, path)
 
         const val OLD_MARKER = "learn.converted"
         const val OLD_PINS_MOVED = "learn.pins-moved"
 
         // kept over a backup's, which is merged into them
         private val PHONES = setOf(
-            LearnLog.FILE, OLD_MARKER, "$OLD_MARKER.new",
-            OLD_PINS_MOVED, WordLists.ADDED, WordLists.BLOCKED, WordLists.ALWAYS, EnglishBlocks.FILE, "pinyin.user", Engines.TABLE_LOGS_READ,
+            LearningFiles.LOG, OLD_MARKER, "$OLD_MARKER.new",
+            OLD_PINS_MOVED, LearningFiles.ADDED, LearningFiles.BLOCKED, LearningFiles.VOICE_ALWAYS, LearningFiles.ENGLISH_BLOCKED, "pinyin.user", LearningFiles.TABLE_LOGS_READ,
         )
 
         // with the mark that its old logs are read
-        private val STASHED = setOf(LearnLog.FILE, WordLists.ADDED, WordLists.BLOCKED, WordLists.ALWAYS, EnglishBlocks.FILE, Engines.TABLE_LOGS_READ)
+        private val STASHED = setOf(LearningFiles.LOG, LearningFiles.ADDED, LearningFiles.BLOCKED, LearningFiles.VOICE_ALWAYS, LearningFiles.ENGLISH_BLOCKED, LearningFiles.TABLE_LOGS_READ)
 
         /** The phone's alone, neither exported nor restored. */
-        val OWN_DIRS = setOf(Backups.DIR, RestoreStash.DIR, RestoreStash.UNREADABLE)
+        val OWN_DIRS = setOf(LearningFiles.BACKUPS, RestoreStash.DIR, RestoreStash.UNREADABLE)
 
         private fun isStashed(path: String) = path in STASHED || isOldLog(path)
 

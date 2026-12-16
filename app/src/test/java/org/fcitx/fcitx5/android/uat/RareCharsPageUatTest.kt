@@ -21,8 +21,6 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.textfield.TextInputLayout
-import java.io.File
-import java.time.Duration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -35,8 +33,9 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
-import org.fcitx.fcitx5.android.engine.data.CharLevels.Level
+import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.engine.data.TestCharLevels
+import org.fcitx.fcitx5.android.engine.data.levels
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.user.RareChoice.Change
 import org.fcitx.fcitx5.android.host.ConfigHome
@@ -61,6 +60,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import splitties.dimensions.dp
+import java.io.File
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -351,7 +352,7 @@ class RareCharsPageUatTest : RarePageUat() {
             leave()
             val saved = file()
             assertTrue(saved.on)
-            assertEquals(setOf(Level.EXT), saved.groups)
+            assertEquals(setOf(CharLevel.EXT), saved.groups)
             assertEquals(emptySet<Int>(), saved.allow + saved.block)
         }
     }

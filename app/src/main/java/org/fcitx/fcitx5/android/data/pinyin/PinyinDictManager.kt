@@ -13,8 +13,7 @@ import org.fcitx.fcitx5.android.data.pinyin.dict.SourceNames
 import org.fcitx.fcitx5.android.data.pinyin.dict.TextDictionary
 import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.engine.user.DictionaryFormat
-import org.fcitx.fcitx5.android.engine.user.ImportFiles
-import org.fcitx.fcitx5.android.engine.user.WordListFiles
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.ui.main.settings.readAtMost
 import org.fcitx.fcitx5.android.utils.appContext
@@ -117,9 +116,7 @@ object PinyinDictManager {
             } else {
                 // written as the base keeps them while analysed: no further pass to import (85 MB took 29 s in three)
                 val out = File.createTempFile("import", ".lines", appContext.cacheDir).also { lines = it }
-                val analysis = out.bufferedWriter().use { w ->
-                    DictionaryFormat.analyse({ text.inputStream() }, text.length(), { w.write(it); w.write('\n'.code) }, knows(), guess) { progress(COPY_SHARE + (1 - COPY_SHARE) * it) }
-                }
+                val analysis = DictionaryFormat.analyse(text, out, MergedDictionary.base()?.words?.invoke(), guess) { progress(COPY_SHARE + (1 - COPY_SHARE) * it) }
                 Prepared(text, analysis, out)
             }
             done = true
@@ -158,18 +155,13 @@ object PinyinDictManager {
         appContext.cacheDir.listFiles { f -> f.name.startsWith("import") && f.lastModified() < old }?.forEach { it.delete() }
     }
 
-    // none in a test (no assets)
-    private fun knows(): ((String, IntArray) -> Boolean)? = MergedDictionary.base()?.has?.invoke()
-
-    private fun isOwnExport(text: File) = text.inputStream().use { WordListFiles.isOwnExport(it.readAtMost(EXPORT_PEEK)) }
+    private fun isOwnExport(text: File) = text.inputStream().use { ImportedText.isOwnExport(it.readAtMost(EXPORT_PEEK)) }
 
     private fun ownExportAsText(export: File): File {
         val text = File.createTempFile("import", ".${PinyinDictionary.Type.Text.ext}", appContext.cacheDir)
         var done = false
         try {
-            export.useLines(WordListFiles.charset { export.inputStream() }) { lines ->
-                text.bufferedWriter().use { out -> WordListFiles.baseLines(lines).forEach { out.write(it); out.write('\n'.code) } }
-            }
+            ImportedText.exportAsDictionary(export, text)
             done = true
         } finally {
             export.delete()
@@ -366,12 +358,11 @@ object PinyinDictManager {
         return 0
     }
 
-    /** scel2org5's output, read in Kotlin. */
+    /** scel2org5's output. */
     @Throws(IOException::class)
     fun sougouDictConv(src: File, dest: File) {
-        // streamed out: a million words in a String is tens of MB in the keyboard's process
         try {
-            dest.bufferedWriter().use { ImportFiles.Scel.writeTextDictionary(src.readBytes(), it) }
+            ImportedText.scelAsDictionary(src, dest)
         } catch (e: IOException) {
             dest.delete()
             throw e

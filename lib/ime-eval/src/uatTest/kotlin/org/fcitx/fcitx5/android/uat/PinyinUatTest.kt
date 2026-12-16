@@ -5,20 +5,20 @@
 package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
-import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.Keyboard
-import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker
+import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
+import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
-import org.junit.Test
 import org.junit.Assume
+import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -275,13 +275,13 @@ class PinyinUatTest {
         type("ta")
         pick("他")
         type("fh")
-        assertEquals(HabitRanker.Tier.LIFTED, why("奉化"))
-        assertNotEquals(HabitRanker.Tier.LIFTED, why(candidates.first()))
+        assertEquals(Tier.LIFTED, why("奉化"))
+        assertNotEquals(Tier.LIFTED, why(candidates.first()))
         backspace(2)
         focus("")
         afterTa("dl", "点了")
         type("dianl")
-        assertEquals(HabitRanker.Tier.FLOORED, why("点了"))
+        assertEquals(Tier.FLOORED, why("点了"))
     }
 
     // 滑行 is full pinyin's full spelling (CommitRecorder.code)

@@ -6,35 +6,26 @@ package org.fcitx.fcitx5.android.uat
 
 import com.sun.jna.Library
 import com.sun.jna.Native
-import java.io.File
-import java.io.FileNotFoundException
-import java.io.IOException
-import java.io.RandomAccessFile
-import java.nio.ByteBuffer
-import java.nio.channels.FileChannel
-import java.nio.file.Files
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
-import org.fcitx.fcitx5.android.engine.learn.LearnClock
-import org.fcitx.fcitx5.android.engine.learn.LearnLog
+import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
-import org.fcitx.fcitx5.android.engine.platform.Clock as EngineClock
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
 import org.fcitx.fcitx5.android.engine.rs.RustEngines
 import org.fcitx.fcitx5.android.engine.rs.RustHostDoor
 import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
-import org.fcitx.fcitx5.android.engine.user.DictionaryFile
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
+import org.fcitx.fcitx5.android.engine.runtime.EngineAdditions
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.session.Action
+import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.host.EngineOptions
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import org.fcitx.fcitx5.android.engine.platform.Clock as EngineClock
 
 /** One [EngineDoors] over the app's own data (`uat.assets`), shared by every case: read once, each case starting from [fresh] as from `pm clear`. */
 object UatEngines {
@@ -60,7 +51,7 @@ object UatEngines {
         }
 
         fun days(n: Int) {
-            shift += n * LearnClock.DAY
+            shift += n * DAY_MS
         }
 
         fun reset() {
@@ -76,15 +67,6 @@ object UatEngines {
         val given = checkNotNull(System.getProperty("uat.assets")) { "no uat.assets given: run by Gradle (:lib:ime-eval:uatTest)" }
         given.split(File.pathSeparator).map(::File)
     }
-
-    // a data file by its path in the assets, mapped as the app's openFd maps it
-    private fun load(path: String): ByteBuffer {
-        val file = roots.map { File(it, path) }.firstOrNull { it.isFile } ?: throw FileNotFoundException(path)
-        return RandomAccessFile(file, "r").use { it.channel.map(FileChannel.MapMode.READ_ONLY, 0, it.length()) }
-    }
-
-    /** The app's pinyin data, for what a case reads off it directly (a character's tones). */
-    val pinyinData: PinyinData by lazy { PinyinData.load(data(InputMethodCatalog.PINYIN_DATA)) }
 
     fun fixture(name: String): File =
         File(checkNotNull(System.getProperty("uat.fixtures")) { "no uat.fixtures given: run by Gradle (:lib:ime-eval:uatTest)" }, name)
@@ -111,13 +93,6 @@ object UatEngines {
     /** The merged dictionary's file (the app's merged.ymd), null for none: read at [EngineDoors.reload]. */
     var dictionaryFile: File? = null
 
-    // each data file mapped once, as the app maps it once: a new Engines reads the same buffers
-    private val mapped = HashMap<String, ByteBuffer>()
-
-    private fun mappedOnce(path: String): ByteBuffer = synchronized(mapped) { mapped.getOrPut(path) { load(path) } }.duplicate()
-
-    fun data(path: String): ByteBuffer = mappedOnce(path)
-
     // the install id beside the user directory, kept over a restart; removed whole at exit, as deleteOnExit skips a non-empty directory
     private val installFile: File = File(tempDir("uat-install"), "install-id")
 
@@ -125,13 +100,12 @@ object UatEngines {
         Runtime.getRuntime().addShutdownHook(Thread { dir.deleteRecursively() })
     }
 
-    private fun additions() = Engines.Additions(
+    private fun additions() = EngineAdditions(
         phrases = phrases,
         // the engine reads a merged file again only where this text changed
         dictionaries = dictionaryFile?.name.orEmpty(),
         savePhrases = { phrases = CustomPhrases.format(it.all) },
-        dictionary = { dictionaryFile?.let { DictionaryFile.open(JvmFile(it)) } },
-        indexes = indexes?.let(::JvmFiles),
+        dictionary = { dictionaryFile?.let { DictionaryCompiler.open(it) } },
         commonWords = commonWords,
         saveCommonWords = { commonWords = it.format() },
         rareChars = rareChars,
@@ -166,10 +140,11 @@ object UatEngines {
     }
 
     private const val LOG_WARNING = 2
+    private const val DAY_MS = 24L * 60 * 60 * 1000
     private val libc: LibC = Native.load("c", LibC::class.java)
 
     // an asset by its path under the data roots, or a file by its absolute path; the descriptor the engine's own
-    private fun opened(path: String): Opened {
+    internal fun opened(path: String): Opened {
         val file = File(path).takeIf { it.isAbsolute && it.isFile } ?: roots.map { File(it, path) }.firstOrNull { it.isFile }
             ?: return Opened.Missing("no $path")
         val fd = libc.open(file.path, 0)
@@ -244,10 +219,10 @@ object UatEngines {
         return Action.Ink(piece, InkReading(readings, DoubleArray(readings.size) { -it.toDouble() })).also { engines.ink(it, shown = true, im = im) }
     }
 
-    /** The learning record ([LearnLog.FILE]) after background work; empty for none yet. */
+    /** The learning record ([LearningFiles.LOG]) after background work; empty for none yet. */
     fun learningRecord(): ByteArray {
         settle()
-        return File(userDir, LearnLog.FILE).takeIf { it.isFile }?.readBytes() ?: ByteArray(0)
+        return File(userDir, LearningFiles.LOG).takeIf { it.isFile }?.readBytes() ?: ByteArray(0)
     }
 
     fun settle() {

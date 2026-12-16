@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
-import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -119,7 +118,7 @@ class VoiceRememberUatTest {
     private companion object {
         const val CANDIDATES = 200
 
-        // a learned word takes part in voice once typed more than LEARNED_MIN times
-        const val LEARNED_TAKES = VoiceHomophones.LEARNED_MIN + 1
+        // a learned word takes part in voice once typed more than three times
+        const val LEARNED_TAKES = 4f
     }
 }

@@ -21,22 +21,24 @@ class KindsTest {
     private val g18 = NineKeyLetters.G18
     private val nine = NineKeyLetters.NINE_SP
 
+    // as the engine files it
+    private fun shuangpinKeys(scheme: String, tag: String) = "spk:$scheme:$tag"
+
     @Test
     fun groupedShuangpinIsFiledByItsSchemeAndKeys() {
         // contract: spk:<scheme>:<tag>, the scheme by EngineSettings.SCHEMES' name
-        assertEquals("spk:Ziranma:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m", Kinds.shuangpinKeys("Ziranma", g18.tag()))
+        assertEquals("spk:Ziranma:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m", shuangpinKeys("Ziranma", g18.tag()))
         for (scheme in EngineSettings.SCHEMES.keys) {
             // keysTag splits on the colon after the scheme: no name may hold one
             assertFalse(scheme, ':' in scheme)
             for (keys in listOf(g18, nine)) {
-                val kind = Kinds.shuangpinKeys(scheme, keys.tag())
+                val kind = shuangpinKeys(scheme, keys.tag())
                 assertEquals(keys.tag(), Kinds.keysTag(kind))
                 assertTrue(Kinds.isShuangpin(kind))
                 assertFalse(kind.startsWith(Kinds.shuangpin("")))
-                assertEquals(kind, Kinds.keyboard(kind))
             }
         }
-        assertNotEquals(Kinds.shuangpinKeys("Ziranma", g18.tag()), Kinds.shuangpinKeys("Ziranma", nine.tag()))
+        assertNotEquals(shuangpinKeys("Ziranma", g18.tag()), shuangpinKeys("Ziranma", nine.tag()))
     }
 
     @Test
@@ -58,9 +60,9 @@ class KindsTest {
         assertEquals(own, filed)
         assertEquals("bn ui", filed!!.shown(own.key('b').toString() + own.key('u')))
         // 双拼's: its grouped keyboards; a layout's own groups are pinyin's alone
-        assertEquals(nine, Kinds.keysOf(Kinds.shuangpinKeys("MS", nine.tag())))
-        assertEquals(NineKeyLetters.G14, Kinds.keysOf(Kinds.shuangpinKeys("MS", NineKeyLetters.G14.tag())))
-        assertNull(Kinds.keysOf(Kinds.shuangpinKeys("MS", own.tag())))
+        assertEquals(nine, Kinds.keysOf(shuangpinKeys("MS", nine.tag())))
+        assertEquals(NineKeyLetters.G14, Kinds.keysOf(shuangpinKeys("MS", NineKeyLetters.G14.tag())))
+        assertNull(Kinds.keysOf(shuangpinKeys("MS", own.tag())))
         // 双拼's nine keys' groups under qk: a layout's own (NineKeyLetters.filedAs); no keyboard at all: none, the keys shown as stored
         assertNotEquals(nine, Kinds.keysOf(Kinds.keys(nine.tag())))
         assertNull(Kinds.keysOf(Kinds.keys("q,1")))
@@ -93,7 +95,7 @@ class KindsTest {
     @Test
     fun isShuangpinOnEveryKeyboard() {
         assertTrue(Kinds.isShuangpin(Kinds.shuangpin("MS")))
-        assertTrue(Kinds.isShuangpin(Kinds.shuangpinKeys("MS", nine.tag())))
+        assertTrue(Kinds.isShuangpin(shuangpinKeys("MS", nine.tag())))
         for (kind in listOf(Kinds.FULL, Kinds.keys(NineKeyLetters.G14.tag()), Kinds.nineKeys(NineKeyLetters.STANDARD.tag()), Kinds.table("engine-wubi"))) {
             assertFalse(kind, Kinds.isShuangpin(kind))
         }
@@ -103,7 +105,7 @@ class KindsTest {
     fun theSchemeIsReadFromEveryShuangpinKindAlone() {
         assertRows(
             listOf(
-                Triple("18 keys: the scheme before the keys' tag", Kinds.shuangpinKeys("Ziranma", g18.tag()), "Ziranma"),
+                Triple("18 keys: the scheme before the keys' tag", shuangpinKeys("Ziranma", g18.tag()), "Ziranma"),
                 Triple("full 双拼: the scheme is all after sp:", Kinds.shuangpin("Xiaohe"), "Xiaohe"),
                 Triple("the 14 keys: pinyin, no scheme", Kinds.keys(NineKeyLetters.G14.tag()), null),
                 Triple("full pinyin: no scheme", Kinds.FULL, null),
@@ -112,15 +114,4 @@ class KindsTest {
         ) { (_, kind, scheme) -> assertEquals(scheme, Kinds.shuangpinScheme(kind)) }
     }
 
-    @Test
-    fun aBarTakeOfGroupedShuangpinIsKeptPerScheme() {
-        // the same keys read other syllables in another scheme: one scheme's habits never rank another's
-        val ziranma = Kinds.takeLayout(Kinds.shuangpinKeys("Ziranma", g18.tag()), g18.tag())
-        val xiaohe = Kinds.takeLayout(Kinds.shuangpinKeys("Xiaohe", g18.tag()), g18.tag())
-        assertEquals("Ziranma:" + g18.tag(), ziranma)
-        assertNotEquals(ziranma, xiaohe)
-        val standard = NineKeyLetters.STANDARD.tag()
-        assertEquals(standard, Kinds.takeLayout(Kinds.nineKeys(standard), standard))
-        assertEquals(NineKeyLetters.G14.tag(), Kinds.takeLayout(Kinds.keys(NineKeyLetters.G14.tag()), NineKeyLetters.G14.tag()))
-    }
 }

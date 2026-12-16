@@ -4,7 +4,7 @@
 //! The dictionaries the user merged, compiled into one [DictionaryFile](super::DictionaryFile)'s bytes
 //! (`DictionaryCompiler`). Words come out in the trie's breadth-first order, a node's words by score; those the base
 //! dictionary has (`in_base`) are kept past the trie's words, found by text only, so a second arc cannot bring back
-//! one the user blocked. Kotlin sorts on disk to bound a phone's heap; this sorts in memory, to the same bytes.
+//! one the user blocked. It sorts in memory, a word its characters and syllables in one buffer and 16 bytes beside.
 
 use super::dictionary_file::{self as file, CODE_MASK, KIND_USER_DICTIONARY, SCORES_BOOK, SCORES_LINEAR, VERSION};
 use super::imports::word_text;
@@ -12,7 +12,6 @@ use super::source_text::{is_blank, java_float, split_values};
 use crate::data::{DataFile, PinyinData, PinyinDictionary, crc32};
 use crate::english::chars::is_digit;
 use crate::pinyin::syllables;
-use crate::text::Text;
 use std::cmp::Ordering;
 use std::collections::HashSet;
 use std::fmt;
@@ -26,6 +25,8 @@ pub const MAX_PER_READING: usize = 16_384;
 const SOURCES: &str = "sources";
 const MAX_CODES: usize = 1 << 16;
 const NODE_INTS: usize = 3;
+// how many words are merged between two tellings of the share
+const WORDS_A_TELL: usize = 1 << 14;
 const MAX_META_BYTES: usize = 64 * 1024;
 
 /// What a compile made: the file's bytes, its words, those apart from the trie (the base has them), and the lines
@@ -117,54 +118,97 @@ pub fn compile(
     in_base: &dyn Fn(&[u16], &[i32]) -> bool,
     names: &[&str],
 ) -> Result<Compiled> {
-    let mut words = Vec::new();
-    let mut kinds = Vec::with_capacity(sources.len());
-    let mut counts = vec![0; sources.len()];
-    let mut unread = 0;
+    let mut c = Compiler::new(names);
     for (i, source) in sources.iter().enumerate() {
-        let mut kind = Kind::default();
-        for line in source.iter() {
-            if is_blank(line) || line.starts_with('#') {
-                continue;
-            }
-            if add_line(line, i, &mut kind, &mut words)? {
-                counts[i] += 1;
-            } else {
-                unread += 1;
-            }
-        }
-        kinds.push(kind);
+        source.iter().try_for_each(|line| c.line(i, line))?;
     }
-    words.sort_by(Word::compare);
-    // a word no weight ranks gets the least any source ranks: below every weighted word, whatever the source
-    let floor = kinds.iter().map(Kind::worst).fold(None, |m: Option<f32>, w| Some(m.map_or(w, |m| java_min(m, w))));
-    let floor = floor.filter(|f| f.is_finite()).unwrap_or(0.0);
-    let score = |w: &Word| {
-        let s = kinds[w.source].score(w.weight);
-        if s.is_nan() { floor } else { s }
-    };
-    let mut out = Output::new(in_base);
-    let mut at = 0;
-    while at < words.len() {
-        let mut best = score(&words[at]);
-        let mut next = at + 1;
-        while next < words.len() && words[next].compare(&words[at]) == Ordering::Equal {
-            let s = score(&words[next]);
-            if s > best {
-                best = s;
-            }
-            next += 1;
-        }
-        out.add(&words[at], best)?;
-        at = next;
-    }
-    out.finish()?;
-    unread += out.dropped;
-    let sources: Vec<(&str, i32)> = names.iter().copied().zip(counts).collect();
-    let bytes = out.write(stamp, base, &sources)?;
-    let size = out.trie_words + out.base.size;
-    Ok(Compiled { bytes, words: size as i32, in_base: out.base.size as i32, unread })
+    c.finish(stamp, base, in_base, &mut |_| true)
 }
+
+/// [compile] a line at a time, so its sources are never held whole.
+pub struct Compiler {
+    names: Vec<String>,
+    words: Words,
+    kinds: Vec<Kind>,
+    counts: Vec<i32>,
+    unread: i32,
+}
+
+impl Compiler {
+    pub fn new(names: &[&str]) -> Self {
+        let kinds = names.iter().map(|_| Kind::default()).collect();
+        let names: Vec<String> = names.iter().map(|n| n.to_string()).collect();
+        Compiler { counts: vec![0; names.len()], names, words: Words::default(), kinds, unread: 0 }
+    }
+
+    /// A line of the source of that place among the names.
+    pub fn line(&mut self, source: usize, line: &str) -> Result<()> {
+        if is_blank(line) || line.starts_with('#') {
+            return Ok(());
+        }
+        if self.words.read(line, source, &mut self.kinds[source])? {
+            self.counts[source] += 1;
+        } else {
+            self.unread += 1;
+        }
+        Ok(())
+    }
+
+    /// The file; [went] is told the share of the words merged, 1 once they are
+    /// to be written, and cancels with false.
+    pub fn finish(
+        self,
+        stamp: &str,
+        base: &str,
+        in_base: &dyn Fn(&[u16], &[i32]) -> bool,
+        went: &mut dyn FnMut(f32) -> bool,
+    ) -> Result<Compiled> {
+        let Compiler { names, mut words, kinds, counts, mut unread } = self;
+        words.sort();
+        // a word no weight ranks gets the least any source ranks: below every weighted word, whatever the source
+        let floor = kinds.iter().map(Kind::worst).fold(None, |m: Option<f32>, w| Some(m.map_or(w, |m| java_min(m, w))));
+        let floor = floor.filter(|f| f.is_finite()).unwrap_or(0.0);
+        let score = |w: &Word| {
+            let s = kinds[w.source as usize].score(w.weight);
+            if s.is_nan() { floor } else { s }
+        };
+        let all = &words.words;
+        let mut out = Output::new(&words, in_base);
+        let mut at = 0;
+        let mut told = 0;
+        while at < all.len() {
+            let mut best = score(&all[at]);
+            let mut next = at + 1;
+            while next < all.len() && words.compare(&all[next], &all[at]) == Ordering::Equal {
+                let s = score(&all[next]);
+                if s > best {
+                    best = s;
+                }
+                next += 1;
+            }
+            out.add(all[at], best)?;
+            at = next;
+            if at >= told {
+                told = at + WORDS_A_TELL;
+                if !went(at as f32 / all.len() as f32) {
+                    return Err(CompileError(CANCELLED.into()));
+                }
+            }
+        }
+        out.finish()?;
+        unread += out.dropped;
+        if !went(1.0) {
+            return Err(CompileError(CANCELLED.into()));
+        }
+        let sources: Vec<(&str, i32)> = names.iter().map(String::as_str).zip(counts).collect();
+        let bytes = out.write(stamp, base, &sources)?;
+        let size = out.trie_words + out.base.size;
+        Ok(Compiled { bytes, words: size as i32, in_base: out.base.size as i32, unread })
+    }
+}
+
+/// A [CompileError] of one stopped by what it tells.
+pub const CANCELLED: &str = "cancelled";
 
 // Math.min: -0 below 0
 fn java_min(a: f32, b: f32) -> f32 {
@@ -177,23 +221,63 @@ fn java_min(a: f32, b: f32) -> f32 {
     }
 }
 
-fn add_line(line: &str, source: usize, kind: &mut Kind, words: &mut Vec<Word>) -> Result<bool> {
-    let fields = split_values(line);
-    if !(2..=3).contains(&fields.len()) {
-        return Ok(false);
+/// Every word read: its syllables, then its text, in [units].
+#[derive(Default)]
+struct Words {
+    units: Vec<u16>,
+    words: Vec<Word>,
+}
+
+#[derive(Clone, Copy)]
+struct Word {
+    at: u32,
+    syllables: u8,
+    text: u8,
+    source: u16,
+    weight: f32,
+}
+
+impl Words {
+    fn read(&mut self, line: &str, source: usize, kind: &mut Kind) -> Result<bool> {
+        let fields = split_values(line);
+        if !(2..=3).contains(&fields.len()) {
+            return Ok(false);
+        }
+        let Some(entry) = word_text::entry(&fields[0], &fields[1]) else { return Ok(false) };
+        let weight = if fields.len() == 3 { java_float(&fields[2]) } else { Some(0.0) };
+        let Some(weight) = weight.filter(|w| w.is_finite()) else { return Ok(false) };
+        if entry.syllables.len() > MAX_SYLLABLES || entry.text.len() > MAX_SYLLABLES * 2 {
+            return Ok(false);
+        }
+        if self.words.len() + 1 > MAX_LINES {
+            return Err(CompileError(format!("more than {MAX_LINES} lines")));
+        }
+        kind.see(weight);
+        let (at, syllables, text) = (self.units.len() as u32, entry.syllables.len() as u8, entry.text.len() as u8);
+        self.words.push(Word { at, syllables, text, source: source as u16, weight });
+        self.units.extend(entry.syllables.iter().map(|&s| s as u16));
+        self.units.extend_from_slice(&entry.text);
+        Ok(true)
     }
-    let Some(entry) = word_text::entry(&fields[0], &fields[1]) else { return Ok(false) };
-    let weight = if fields.len() == 3 { java_float(&fields[2]) } else { Some(0.0) };
-    let Some(weight) = weight.filter(|w| w.is_finite()) else { return Ok(false) };
-    if entry.syllables.len() > MAX_SYLLABLES || entry.text.len() > MAX_SYLLABLES * 2 {
-        return Ok(false);
+
+    fn syllables(&self, w: &Word) -> &[u16] {
+        &self.units[w.at as usize..][..w.syllables as usize]
     }
-    if words.len() + 1 > MAX_LINES {
-        return Err(CompileError(format!("more than {MAX_LINES} lines")));
+
+    fn text(&self, w: &Word) -> &[u16] {
+        &self.units[w.at as usize + w.syllables as usize..][..w.text as usize]
     }
-    kind.see(weight);
-    words.push(Word { syllables: entry.syllables, text: entry.text, weight, source });
-    Ok(true)
+
+    fn sort(&mut self) {
+        let mut words = std::mem::take(&mut self.words);
+        words.sort_by(|a, b| self.compare(a, b));
+        self.words = words;
+    }
+
+    // syllables, then their count, then the text by UTF-16 units
+    fn compare(&self, a: &Word, b: &Word) -> Ordering {
+        self.syllables(a).cmp(self.syllables(b)).then_with(|| self.text(a).cmp(self.text(b)))
+    }
 }
 
 struct Kind {
@@ -247,24 +331,6 @@ impl Kind {
     }
 }
 
-struct Word {
-    syllables: Vec<i32>,
-    text: Text,
-    weight: f32,
-    source: usize,
-}
-
-impl Word {
-    // syllables, then their count, then the text by UTF-16 units
-    fn compare(&self, other: &Word) -> Ordering {
-        let n = self.syllables.len().min(other.syllables.len());
-        self.syllables[..n]
-            .cmp(&other.syllables[..n])
-            .then(self.syllables.len().cmp(&other.syllables.len()))
-            .then_with(|| self.text.cmp(&other.text))
-    }
-}
-
 // a part's words place by place: text length, characters, score; the base's syllables too
 #[derive(Default)]
 struct Part {
@@ -272,19 +338,15 @@ struct Part {
     chars: Vec<u16>,
     scores: Vec<f32>,
     syl_lengths: Vec<u16>,
-    syls: Vec<i32>,
+    syls: Vec<u16>,
     size: usize,
 }
 
 impl Part {
-    fn add(&mut self, w: &Word, score: f32, with_syllables: bool) {
+    fn add(&mut self, text: &[u16], score: f32) {
         self.size += 1;
-        self.chars.extend_from_slice(&w.text);
-        self.lengths.push(w.text.len() as u16);
-        if with_syllables {
-            self.syl_lengths.push(w.syllables.len() as u16);
-            self.syls.extend_from_slice(&w.syllables);
-        }
+        self.chars.extend_from_slice(text);
+        self.lengths.push(text.len() as u16);
         self.scores.push(score);
     }
 }
@@ -319,6 +381,7 @@ impl ScoreSet {
 }
 
 struct Output<'w> {
+    words: &'w Words,
     in_base: &'w dyn Fn(&[u16], &[i32]) -> bool,
     depth_words: Vec<Part>,
     base: Part,
@@ -326,7 +389,7 @@ struct Output<'w> {
     trie_words: usize,
     // a reading's words, and java.util.PriorityQueue's heap of them (index, score) as its array: base words are kept
     // in the array's order
-    group: Vec<(Word, f32)>,
+    group: Vec<Word>,
     heap: Vec<(usize, f32)>,
     dropped: i32,
     path_syl: [i32; MAX_SYLLABLES + 1],
@@ -338,8 +401,9 @@ struct Output<'w> {
 }
 
 impl<'w> Output<'w> {
-    fn new(in_base: &'w dyn Fn(&[u16], &[i32]) -> bool) -> Self {
+    fn new(words: &'w Words, in_base: &'w dyn Fn(&[u16], &[i32]) -> bool) -> Self {
         Output {
+            words,
             in_base,
             depth_words: Vec::new(),
             base: Part::default(),
@@ -358,13 +422,13 @@ impl<'w> Output<'w> {
     }
 
     // by score, then text descending: the head is the least ranked
-    fn order(group: &[(Word, f32)], a: &(usize, f32), b: &(usize, f32)) -> Ordering {
-        a.1.total_cmp(&b.1).then_with(|| group[b.0].0.text.cmp(&group[a.0].0.text))
+    fn order(words: &Words, group: &[Word], a: &(usize, f32), b: &(usize, f32)) -> Ordering {
+        a.1.total_cmp(&b.1).then_with(|| words.text(&group[b.0]).cmp(words.text(&group[a.0])))
     }
 
     fn heap_offer(&mut self, at: usize, score: f32) {
-        let (group, q) = (&self.group, &mut self.heap);
-        let cmp = |a: &(usize, f32), b: &(usize, f32)| Self::order(group, a, b);
+        let (words, group, q) = (self.words, &self.group, &mut self.heap);
+        let cmp = |a: &(usize, f32), b: &(usize, f32)| Self::order(words, group, a, b);
         q.push((at, score));
         let mut k = q.len() - 1;
         while k > 0 {
@@ -378,8 +442,8 @@ impl<'w> Output<'w> {
     }
 
     fn heap_poll(&mut self) {
-        let (group, q) = (&self.group, &mut self.heap);
-        let cmp = |a: &(usize, f32), b: &(usize, f32)| Self::order(group, a, b);
+        let (words, group, q) = (self.words, &self.group, &mut self.heap);
+        let cmp = |a: &(usize, f32), b: &(usize, f32)| Self::order(words, group, a, b);
         let last = q.len() - 1;
         q.swap(0, last);
         q.pop();
@@ -398,18 +462,15 @@ impl<'w> Output<'w> {
         }
     }
 
-    fn add(&mut self, w: &Word, score: f32) -> Result<()> {
-        if let Some(&(head, _)) = self.heap.first() {
-            if self.group[head].0.syllables != w.syllables {
-                self.flush_group()?;
-            }
+    fn add(&mut self, w: Word, score: f32) -> Result<()> {
+        if let Some(&(head, _)) = self.heap.first()
+            && self.words.syllables(&self.group[head]) != self.words.syllables(&w)
+        {
+            self.flush_group()?;
         }
         // -0 as 0: one code for both
         let score = score + 0.0;
-        self.group.push((
-            Word { syllables: w.syllables.clone(), text: w.text.clone(), weight: w.weight, source: w.source },
-            score,
-        ));
+        self.group.push(w);
         self.heap_offer(self.group.len() - 1, score);
         // past the cap the least ranked goes, not the latest
         if self.heap.len() > MAX_PER_READING {
@@ -420,12 +481,16 @@ impl<'w> Output<'w> {
     }
 
     fn flush_group(&mut self) -> Result<()> {
-        let reading = self.group[self.heap[0].0].0.syllables.clone();
+        let words = self.words;
+        let spelled = words.syllables(&self.group[self.heap[0].0]);
+        let reading: Vec<i32> = spelled.iter().map(|&s| s as i32).collect();
         let mut mine: Vec<(usize, f32)> = Vec::with_capacity(self.heap.len());
         for &(at, score) in &self.heap {
-            let word = &self.group[at].0;
-            if (self.in_base)(&word.text, &reading) {
-                self.base.add(word, score, true);
+            let text = words.text(&self.group[at]);
+            if (self.in_base)(text, &reading) {
+                self.base.add(text, score);
+                self.base.syl_lengths.push(spelled.len() as u16);
+                self.base.syls.extend_from_slice(spelled);
                 self.score_set.add(score);
             } else {
                 mine.push((at, score));
@@ -438,13 +503,13 @@ impl<'w> Output<'w> {
             return Ok(());
         }
         // best first; then by text, so a compile is deterministic
-        mine.sort_by(|a, b| (-a.1).total_cmp(&-b.1).then_with(|| group[a.0].0.text.cmp(&group[b.0].0.text)));
+        mine.sort_by(|a, b| (-a.1).total_cmp(&-b.1).then_with(|| words.text(&group[a.0]).cmp(words.text(&group[b.0]))));
         self.enter(&reading, mine.len() as i32);
         while self.depth_words.len() <= reading.len() {
             self.depth_words.push(Part::default());
         }
         for &(at, score) in &mine {
-            self.depth_words[reading.len()].add(&group[at].0, score, false);
+            self.depth_words[reading.len()].add(words.text(&group[at]), score);
             self.score_set.add(score);
         }
         self.trie_words += mine.len();
@@ -517,7 +582,7 @@ impl<'w> Output<'w> {
         sections.push((file::CHARS, self.parts().flat_map(|p| p.chars.iter().flat_map(|c| c.to_le_bytes())).collect()));
         let base_syls = self.base.syls.len();
         sections.push((file::SYL_START, starts(base_syls, self.base.size, self.base.syl_lengths.iter().copied())));
-        sections.push((file::SYLLABLES, self.base.syls.iter().flat_map(|&s| (s as u16).to_le_bytes()).collect()));
+        sections.push((file::SYLLABLES, self.base.syls.iter().flat_map(|&s| s.to_le_bytes()).collect()));
         sections.push((file::SCORE_BOOK, book.iter().flat_map(|f| f.to_bits().to_le_bytes()).collect()));
         let mut scores = Vec::with_capacity(size * 2);
         for s in self.parts().flat_map(|p| p.scores.iter()) {

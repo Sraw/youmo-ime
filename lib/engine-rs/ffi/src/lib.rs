@@ -15,6 +15,7 @@ mod board_touch_door;
 mod bound;
 mod cards;
 mod convert;
+mod dictionary_door;
 mod edit_door;
 mod error;
 mod floating_door;
@@ -39,6 +40,7 @@ mod swipe_door;
 mod text;
 mod touch_door;
 mod voice_door;
+mod words_door;
 
 #[cfg(test)]
 mod tests;

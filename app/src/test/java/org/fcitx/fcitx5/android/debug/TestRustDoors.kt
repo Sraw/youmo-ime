@@ -6,18 +6,23 @@ package org.fcitx.fcitx5.android.debug
 
 import com.sun.jna.Library
 import com.sun.jna.Native
-import org.fcitx.fcitx5.android.engine.platform.Blobs
-import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.engine.rs.RustEngines
+import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import java.io.File
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Proxy
+import java.nio.ByteBuffer
 import java.nio.file.Files
 import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
+
+/** An engine data file by its path; a FileNotFoundException for one there is not. */
+fun interface Blobs {
+    fun load(path: String): ByteBuffer
+}
 
 /** The Rust engine in the app's JVM tests, its data in memory or in files. */
 object TestRustDoors {

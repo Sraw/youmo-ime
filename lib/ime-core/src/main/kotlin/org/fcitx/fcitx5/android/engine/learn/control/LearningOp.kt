@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.engine.learn.control
 
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.learn.Code
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker
+import org.fcitx.fcitx5.android.engine.learn.Tier
 
 /** What the user asks of the learning, through one call (`HostApi.learning`) so the API and its fakes stay small. */
 sealed class LearningOp {
@@ -173,7 +173,7 @@ enum class BlockScope {
  * [demoted] put past the first page there by the user (往后排).
  */
 data class Why(
-    val tier: HabitRanker.Tier?,
+    val tier: Tier?,
     val uses: Int = 0,
     val code: Code? = null,
     val whole: String = "",

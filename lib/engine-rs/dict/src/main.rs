@@ -8,6 +8,8 @@ mod chars;
 mod container;
 mod emoji;
 mod english;
+#[cfg(test)]
+mod kotlin_fixtures;
 mod lists;
 mod ngram;
 mod pinyin;

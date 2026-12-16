@@ -41,7 +41,7 @@ class PrivacyUatTest {
             val parts = line.split(" ")
             "${parts[0]} ${parts.drop(1).joinToString("'")} 0.0"
         }
-        DictionaryCompiler.compile(listOf(lines.asSequence()), merged, names = listOf("dict-words"))
+        DictionaryCompiler.compile(listOf("dict-words" to lines.asSequence()), merged, stamp = "uat", base = null, fingerprint = "") { _, _ -> }
         UatEngines.dictionaryFile = merged
         UatEngines.indexes = UatEngines.tempDir("uat-indexes")
         engines.reload()

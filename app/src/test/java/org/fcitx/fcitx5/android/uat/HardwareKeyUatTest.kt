@@ -23,6 +23,7 @@ import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.cardReading
 import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
@@ -455,7 +456,7 @@ class HardwareKeyUatTest {
         h.api.learned = ::learned
         val yinhang = WordCard(
             "银行", listOf("yín", "háng"), listOf("ㄧㄣˊ", "ㄏㄤˊ"),
-            listOf(WordCard.Row("银", "yín", "ㄧㄣˊ", "钅", 11, null), WordCard.Row("行", "háng", "ㄏㄤˊ", "行", 6, WordCard.readingOf("háng", "ㄏㄤˊ"))),
+            listOf(WordCard.Row("银", "yín", "ㄧㄣˊ", "钅", 11, null), WordCard.Row("行", "háng", "ㄏㄤˊ", "行", 6, cardReading("hang", 2))),
         )
         h.api.candidateCards["银行"] = CandidateCard.Word("yín háng", yinhang)
         h.api.charCards["行"] = CharCard("行", listOf(CharCard.Row("háng", "ㄏㄤˊ", listOf("银行"), inWord = true)), "行", 6, null, null)

@@ -5,7 +5,7 @@ use super::UserModel;
 use crate::data::{NgramModel, Trigrams, java_min0};
 use crate::lattice::WordScorer;
 
-// the best of 0.03, 0.1 and 0.3 under `ime-eval learn` on held-out text, near the best on retyped text
+// the best of 0.03, 0.1 and 0.3 under `youmo-eval learn` on held-out text, near the best on retyped text
 pub const DEFAULT_WEIGHT: f32 = 0.1;
 
 // how much of a merged dictionary's log10 spread a score keeps: rime-frost's rarest go 1.5 below the unknown word

@@ -33,7 +33,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.R as MaterialR
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
@@ -54,8 +53,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.learn.control.LexiconView
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
-import org.fcitx.fcitx5.android.engine.user.CharGate
-import org.fcitx.fcitx5.android.engine.user.WordLists
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.utils.item
@@ -86,6 +84,7 @@ import splitties.views.setPaddingDp
 import timber.log.Timber
 import java.io.IOException
 import kotlin.math.roundToInt
+import com.google.android.material.R as MaterialR
 
 /** Thousands of rows: a search shows the list whole again rather than diffing (a search changes most of it). */
 class UserWordListFragment : Fragment() {
@@ -105,7 +104,7 @@ class UserWordListFragment : Fragment() {
     // why the words did not load (no engine, no text pack): the count line says it, a search too, not "no words"
     @StringRes
     private var missing: Int? = null
-    private var rare = CharGate.NONE
+    private var rare = RareCharsManager.NO_MARKS
     private val marksRare get() = (source as? PinyinWords)?.kind?.let { it != UserWord.Kind.BLOCKED } == true
     // a word's 「二笔：打不出，前面几码就上屏了 X」 lines, per table that cannot type it
     private var sameCode = emptyMap<String, String>()
@@ -260,7 +259,7 @@ class UserWordListFragment : Fragment() {
             }
             missing = null
             // off the main thread (runOnReady runs on the caller's)
-            if (marksRare) rare = withContext(Dispatchers.IO) { RareCharsManager.gate() }
+            if (marksRare) rare = withContext(Dispatchers.IO) { RareCharsManager.marks() }
             // by word and reading: a learned word's count may have changed since it was picked
             val picked = selected.mapTo(HashSet()) { it.text to it.pinyin }
             selected.clear()
@@ -429,7 +428,7 @@ class UserWordListFragment : Fragment() {
     }
 
     private fun act(word: UserWord) {
-        val held = rare.heldIn(word.text)
+        val held = rare(word.text)
         val actions = wordActions(source, word, held)
         AlertDialog.Builder(requireContext())
             .setTitle("${word.text}  ${word.pinyin}".trim())
@@ -457,7 +456,7 @@ class UserWordListFragment : Fragment() {
                 return@launch
             }
             onFcitx("Reloading the engine failed") { reloadEngine() }
-            rare = withContext(Dispatchers.IO) { RareCharsManager.gate() }
+            rare = withContext(Dispatchers.IO) { RareCharsManager.marks() }
             then()
         }
     }
@@ -521,7 +520,7 @@ class UserWordListFragment : Fragment() {
         // a held character said at once, with a button to let it through; saving not stopped
         val allow = MaterialButton(ctx, null, MaterialR.attr.materialButtonOutlinedStyle).apply { visibility = View.GONE }
         fun sayRare() {
-            val held = rare.heldIn(textField.str)
+            val held = rare(textField.str)
             textLayout.helperText = held.takeIf { it.isNotEmpty() }?.let { getString(R.string.rare_add_hint, it.joinToString("、")) }
             allow.visibility = if (held.isEmpty()) View.GONE else View.VISIBLE
             allow.setText(if (held.size > 1) R.string.rare_allow_these else R.string.rare_allow_this)
@@ -566,12 +565,12 @@ class UserWordListFragment : Fragment() {
                     }
                     return@onClick false
                 }
-                val entry = WordLists.entry(text, pinyin)
-                if (entry == null) {
+                val read = ImportedText.typedPinyin(text, pinyin)
+                if (read == null) {
                     pinyinField.error = getString(R.string.word_pinyin_invalid)
                     return@onClick false
                 }
-                if (word != null && WordLists.entry(word.text, word.pinyin) == entry) return@onClick true
+                if (word != null && word.text.trim() == text && ImportedText.typedPinyin(word.text, word.pinyin) == read) return@onClick true
                 lifecycleScope.launch {
                     val saved = onFcitx(SAVING_FAILED) { save(text, pinyin) }.getOrElse { return@launch }
                     if (saved) {
@@ -617,7 +616,7 @@ class UserWordListFragment : Fragment() {
         override fun onBindViewHolder(holder: WordHolder, position: Int) {
             val word = shown[position]
             holder.text.text = word.text
-            val held = rare.heldIn(word.text)
+            val held = rare(word.text)
             holder.detail.text = listOfNotNull(
                 source.detail(resources, word),
                 sameCode[word.text],

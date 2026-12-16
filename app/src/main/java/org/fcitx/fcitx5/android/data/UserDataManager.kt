@@ -34,7 +34,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
 import org.fcitx.fcitx5.android.data.theme.ThemeSeparators
 import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
-import org.fcitx.fcitx5.android.engine.learn.LearnLog
+import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupBuiltIn
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupCaps
@@ -44,9 +44,9 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPlatform
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPreview
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupRoom
 import org.fcitx.fcitx5.android.host.ConfigHome
-import org.fcitx.fcitx5.android.utils.ZipEnd
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.pack.OpenedFile
+import org.fcitx.fcitx5.android.utils.ZipEnd
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.errorRuntime
 import org.fcitx.fcitx5.android.utils.extract
@@ -455,7 +455,7 @@ object UserDataManager {
     // 0.3.0 or before: learning in old logs alone, which only 0.4 converted
     private fun isBeforeTheRecord(zip: File): Boolean {
         val engine = File(zip, "engine")
-        if (File(zip, RestoreStash.BACKUP).isFile || File(engine, LearnLog.FILE).isFile) return false
+        if (File(zip, RestoreStash.BACKUP).isFile || File(engine, LearningFiles.LOG).isFile) return false
         return engine.list().orEmpty().any(RestorePlan::isOldLog)
     }
 

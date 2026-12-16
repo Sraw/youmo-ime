@@ -12,11 +12,10 @@ import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.Theme
-import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustTables
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
-import org.fcitx.fcitx5.android.engine.table.TableRoots
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.TestStyles
@@ -62,8 +61,8 @@ class CompactKeyboardScreenshotTest {
         Board("shuangpin_18", shuangpin, ImKeyboards.Chosen(shuangpin = ImKeyboard.KEYS18)),
         Board("shuangpin_nine", shuangpin, ImKeyboards.Chosen(shuangpin = ImKeyboard.NINE_KEYS)),
         Board("english_nine", KeyboardHarness.ENGLISH, ImKeyboards.Chosen(english = ImKeyboard.NINE_KEYS)),
-        Board("wubi_names", entry(InputMethodCatalog.WUBI, "五笔"), table = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, TableRoots.WUBI86)),
-        Board("wubi_roots", entry(InputMethodCatalog.WUBI, "五笔"), table = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.ROOTS, TableRoots.WUBI86)),
+        Board("wubi_names", entry(InputMethodCatalog.WUBI, "五笔"), table = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.WUBI))),
+        Board("wubi_roots", entry(InputMethodCatalog.WUBI, "五笔"), table = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.ROOTS, RustTables.roots(InputMethodCatalog.WUBI))),
         Board("number", inputType = InputType.TYPE_CLASS_NUMBER),
     ) + zhuyin
 

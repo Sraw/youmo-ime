@@ -7,8 +7,8 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.engine.data.CharLevels
-import org.fcitx.fcitx5.android.engine.data.CharLevels.Level
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
@@ -21,7 +21,7 @@ import org.junit.Test
 /** uat/13-words.md WD-50–WD-54: 生僻字屏蔽 over the app's data, [UatEngines.rareChars] standing for the page's file. */
 class RareCharsUatTest {
 
-    private val levels: CharLevels by lazy { CharLevels.load(UatEngines.data(InputMethodCatalog.CHAR_LEVELS_DATA), verify = true) }
+    private val levels: CharLevels by lazy { CharLevels.load(UatEngines.opened(InputMethodCatalog.CHAR_LEVELS_DATA)) }
 
     // the page's file: on, [groups] held, [allow] let through
     private fun EngineReplay.choose(on: Boolean = true, groups: String = "EXT", allow: String = "") {
@@ -38,13 +38,13 @@ class RareCharsUatTest {
 
     // the characters of [texts] in a group 生僻字屏蔽 holds: what an all-groups choice must never show
     private fun rareIn(texts: List<String>): List<String> =
-        texts.filter { t -> t.codePoints().anyMatch { levels.of(it) in Level.GRID } }
+        texts.filter { t -> t.codePoints().anyMatch { levels.of(it) in CharLevel.GRID } }
 
     @Test
     @Uat("WD-50", "WD-55")
     fun turnedOnExtensionBIsGoneTheRestStaysTurnedOffItIsBack() = with(EngineReplay()) {
         // 𤝰 (U+24770) reads da, as 龘 does: the one 扩展 B, the other 其它表外字
-        assertEquals(Level.EXT, levels.of(0x24770))
+        assertEquals(CharLevel.EXT, levels.of(0x24770))
         expectNothingMissing("before", typedAfresh("da"), "𤝰", "龘", "大", "打")
         choose(on = true)
         val on = typedAfresh("da")
@@ -97,7 +97,7 @@ class RareCharsUatTest {
     fun wubiAutoCommitsTheOneLeftAndAgainChoosesOnceLetThrough() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
         // 期 and 朞 share adwe: 朞 held, the code has one character left, put in at once
         engines.settings = engines.settings.copy(tables = engines.settings.tables + ("Wubi" to TableSettings(autoSelect = true)))
-        assertEquals(Level.OUT, levels.of('朞'.code))
+        assertEquals(CharLevel.OUT, levels.of('朞'.code))
         type("adwe")
         expectStart("期", "朞")
         focus("")
@@ -174,7 +174,7 @@ class RareCharsUatTest {
         rareIn(listOf(text)).takeIf { it.isNotEmpty() }?.let { found["$what (text)"] = it }
     }
 
-    private fun outOrExt(text: String) = text.codePoints().anyMatch { levels.of(it) == Level.OUT || levels.of(it) == Level.EXT }
+    private fun outOrExt(text: String) = text.codePoints().anyMatch { levels.of(it) == CharLevel.OUT || levels.of(it) == CharLevel.EXT }
 
     /** Every Chinese input method and keyboard with every group held: no candidate, prediction or text has their characters. */
     @Test

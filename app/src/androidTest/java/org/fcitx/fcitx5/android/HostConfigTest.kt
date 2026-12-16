@@ -9,7 +9,6 @@ import org.fcitx.fcitx5.android.core.HostInstance
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
-import org.fcitx.fcitx5.android.engine.table.TableOptions
 import org.junit.After
 import org.junit.AfterClass
 import org.junit.Assert
@@ -58,7 +57,7 @@ class HostConfigTest {
         val autoSelect = wubi(TableSettings.AUTO_SELECT)
         // not the defaults, so a full load (which resets what it is not given) would show
         val chaiziSet = if (EngineSettings().chaizi) "False" else "True"
-        val autoSelectSet = if (TableOptions.WUBI.autoSelect) "False" else "True"
+        val autoSelectSet = if (autoSelect == "True") "False" else "True"
         val first = if (pageSize == "4") "6" else "4"
         fun pageSizeAlone(v: String) = mapOf(EngineSettings.PAGE_SIZE to v)
         try {
