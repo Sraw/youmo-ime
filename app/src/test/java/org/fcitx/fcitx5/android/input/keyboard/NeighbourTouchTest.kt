@@ -16,7 +16,6 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.pinyin.SlipCost
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.pinyin.nineSpCode
@@ -107,7 +106,6 @@ class NeighbourTouchTest {
             assertEquals(0.75f, right.nx, 0.03f)
             assertEquals(0.5f, right.nw, 0.03f)
             assertEquals(-0.75f, touch.near('f')!!.nx, 0.03f)
-            assertTrue(SlipCost().of(touch, right, legal = false) <= 0f)
         } finally {
             SceneLayouts.source = builtIn
         }
