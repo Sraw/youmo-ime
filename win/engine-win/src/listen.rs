@@ -268,7 +268,7 @@ mod tests {
     use super::*;
     use std::sync::mpsc::Receiver;
     use std::time::{Duration, Instant};
-    use youmo_wire::message::{Key, Reply};
+    use youmo_wire::message::{Field, Key, Reply};
 
     // an engine that answers what is to be answered after `slow`, and counts what it is told
     fn engine(name: &str, slow: Duration) -> Receiver<u64> {
@@ -317,7 +317,7 @@ mod tests {
         let mut held: Vec<End> = (0..LIMITS.of_one).map(|_| greet(name).expect("within its share")).collect();
         std::thread::sleep(Duration::from_millis(100));
         let talks = |end: &mut End, seq| {
-            say(end, seq, Request::Focus { context: None })?;
+            say(end, seq, Request::Focus { context: None, field: Field::default() })?;
             end.receive(1_000)
         };
         for (i, end) in held.iter_mut().enumerate().filter(|(i, _)| *i != 2) {

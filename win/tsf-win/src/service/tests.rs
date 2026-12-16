@@ -8,14 +8,16 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use windows::Win32::Foundation::{E_INVALIDARG, E_NOTIMPL, POINT, S_OK};
 use windows::Win32::System::Com::{
-    CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, FORMATETC, IDataObject,
+    CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemAlloc, FORMATETC,
+    IDataObject,
 };
+use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Input::KeyboardAndMouse::SetKeyboardState;
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, SendMessageW, WINDOW_EX_STYLE, WM_LBUTTONUP, WS_POPUP,
 };
-use windows::core::{HRESULT, IUnknown, PCWSTR, PWSTR, w};
+use windows::core::{BSTR, HRESULT, IUnknown, PCWSTR, PWSTR, w};
 use youmo_win_common::descriptor;
 use youmo_win_common::pipe::{self, End, FOREVER};
 use youmo_wire::link::Pipe;
@@ -144,6 +146,12 @@ impl Engine {
         self.0.lock().unwrap()
     }
 
+    fn fields(&self) -> Vec<(Option<u32>, message::Field)> {
+        let told =
+            |r: &Request| if let Request::Focus { context, field } = r { Some((*context, *field)) } else { None };
+        self.model().heard.iter().filter_map(told).collect()
+    }
+
     fn resets(&self) -> usize {
         self.model().heard.iter().filter(|r| matches!(r, Request::Reset { .. })).count()
     }
@@ -170,12 +178,40 @@ struct Page {
     no_composition: Cell<bool>,
     layout: Cell<Layout>,
     window: Cell<HWND>,
+    scopes: RefCell<Vec<InputScope>>,
     // run at the next text put in, as a program does what it likes then
     on_text: RefCell<Option<Box<dyn FnOnce()>>>,
 }
 
 #[implement(ITextStoreACP, ITfContextOwnerCompositionSink, Agile = false)]
 struct Store(Here<Rc<Page>>);
+
+#[implement(ITfInputScope, Agile = false)]
+struct Scopes(Vec<InputScope>);
+
+impl ITfInputScope_Impl for Scopes_Impl {
+    fn GetInputScopes(&self, list: *mut *mut InputScope, length: *mut u32) -> Result<()> {
+        // SAFETY: room for as many as are written; the caller frees it.
+        unsafe {
+            *list = CoTaskMemAlloc(size_of_val(&self.0[..])).cast();
+            (*list).copy_from_nonoverlapping(self.0.as_ptr(), self.0.len());
+            *length = self.0.len() as u32;
+        }
+        Ok(())
+    }
+    fn GetPhrase(&self, _: *mut *mut BSTR, _: *mut u32) -> Result<()> {
+        Err(E_NOTIMPL.into())
+    }
+    fn GetRegularExpression(&self) -> Result<BSTR> {
+        Err(E_NOTIMPL.into())
+    }
+    fn GetSRGS(&self) -> Result<BSTR> {
+        Err(E_NOTIMPL.into())
+    }
+    fn GetXML(&self) -> Result<BSTR> {
+        Err(E_NOTIMPL.into())
+    }
+}
 
 impl Page {
     fn put(&self, start: i32, end: i32, text: &[u16]) -> TS_TEXTCHANGE {
@@ -377,9 +413,17 @@ impl ITextStoreACP_Impl for Store_Impl {
         unsafe { (*next, *found, *offset) = (halt, false.into(), 0) };
         Ok(())
     }
-    fn RetrieveRequestedAttrs(&self, _: u32, _: *mut TS_ATTRVAL, fetched: *mut u32) -> Result<()> {
-        // SAFETY: as above.
-        unsafe { *fetched = 0 };
+    fn RetrieveRequestedAttrs(&self, _: u32, to: *mut TS_ATTRVAL, fetched: *mut u32) -> Result<()> {
+        let scopes = self.0.scopes.borrow().clone();
+        // SAFETY: as above, with room for one.
+        unsafe {
+            *fetched = (!scopes.is_empty()).into();
+            if !scopes.is_empty() {
+                let scope: ITfInputScope = Scopes(scopes).into();
+                let value = VARIANT::from(scope.cast::<IUnknown>()?);
+                to.write(TS_ATTRVAL { idAttr: GUID_PROP_INPUTSCOPE, dwOverlapId: 0, varValue: value });
+            }
+        }
         Ok(())
     }
     fn GetEndACP(&self) -> Result<i32> {
@@ -432,6 +476,8 @@ impl ITfContextOwnerCompositionSink_Impl for Store_Impl {
 struct Program {
     field: Rc<Page>,
     context: ITfContext,
+    document: ITfDocumentMgr,
+    client: u32,
     manager: ITfThreadMgr,
     service: ComObject<TextService>,
     engine: Engine,
@@ -450,7 +496,7 @@ impl Program {
         let engine = Engine::start();
         let field = Rc::new(Page::default());
         // SAFETY: this test's own thread, and objects used on it alone.
-        let (context, manager, client) = unsafe {
+        let (context, document, manager, client) = unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
             let window =
                 CreateWindowExW(WINDOW_EX_STYLE(0), w!("STATIC"), w!(""), WS_POPUP, 0, 0, 9, 9, None, None, None, None);
@@ -460,21 +506,29 @@ impl Program {
             let mut program = 0;
             manager.cast::<ITfThreadMgrEx>().unwrap().ActivateEx(&mut program, TF_TMAE_NOACTIVATETIP).unwrap();
             let document = manager.CreateDocumentMgr().unwrap();
-            let (mut context, mut cookie) = (None, 0);
-            let store: ITextStoreACP = Store(Here::new(field.clone())).into();
-            document.CreateContext(program, 0, &store, &mut context, &mut cookie).unwrap();
-            let context = context.unwrap();
-            document.Push(&context).unwrap();
+            let context = Program::push(&document, program, &field);
             manager.SetFocus(&document).unwrap();
-            (context, manager, program)
+            (context, document, manager, program)
         };
         let service = ComObject::new(TextService::new());
         service.to_interface::<ITfTextInputProcessorEx>();
         service.turn_on(&manager, client).unwrap();
         service.elevated.set(false);
-        let program = Program { field, context, manager, service, engine, _one: one };
+        let program = Program { field, context, document, client, manager, service, engine, _one: one };
         program.connect();
         program
+    }
+
+    // another field over those of the document
+    fn push(document: &ITfDocumentMgr, client: u32, field: &Rc<Page>) -> ITfContext {
+        let (mut context, mut cookie) = (None, 0);
+        let store: ITextStoreACP = Store(Here::new(field.clone())).into();
+        // SAFETY: on the document's thread; out parameters.
+        unsafe { document.CreateContext(client, 0, &store, &mut context, &mut cookie).unwrap() };
+        let context = context.unwrap();
+        // SAFETY: as above.
+        unsafe { document.Push(&context).unwrap() };
+        context
     }
 
     fn connect(&self) {
@@ -605,6 +659,72 @@ fn a_read_only_field_gets_no_key_taken() {
     p.field.read_only.set(false);
     p.types("a ");
     assert!(p.field.text().ends_with('A') && !p.field.text().contains('N'), "{}", p.field.text());
+}
+
+#[test]
+fn a_passwords_keys_are_the_programs_and_the_engine_hears_none() {
+    let p = Program::new();
+    for scope in [IS_PASSWORD, IS_NUMERIC_PIN] {
+        *p.field.scopes.borrow_mut() = vec![IS_DEFAULT, scope];
+        p.types("ni ");
+        let heard = std::mem::take(&mut p.engine.model().heard);
+        assert!(
+            !heard.iter().any(|r| matches!(r, Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. }))
+        );
+        assert!(matches!(heard.last(), Some(Request::Focus { field: message::Field { secret: true, .. }, .. })));
+        p.field.scopes.borrow_mut().clear();
+        p.types("a ");
+    }
+    assert_eq!(p.field.text(), "ni Ani A");
+}
+
+#[test]
+fn the_engine_is_told_what_a_field_is_and_when_it_turns_into_another() {
+    let p = Program::new();
+    let kind = |p: &Program| p.engine.fields().last().unwrap().1;
+    assert_eq!(kind(&p), message::Field::default());
+    *p.field.scopes.borrow_mut() = vec![IS_PRIVATE];
+    p.types("ni");
+    assert_eq!((kind(&p), p.field.text().as_str()), (message::Field { secret: false, private: true }, "ni"));
+    // a code begun in it ends in it
+    p.field.scopes.borrow_mut().clear();
+    let told = p.engine.fields().len();
+    p.types("h ");
+    assert_eq!(p.engine.fields().len(), told);
+    p.types("a ");
+    assert_eq!((kind(&p), p.engine.fields().len()), (message::Field::default(), told + 1));
+    assert_eq!(p.field.text(), "NIHA");
+}
+
+#[test]
+fn what_a_field_is_is_not_learned_while_the_program_keeps_it() {
+    let p = Program::new();
+    p.service.focus(None, false);
+    p.field.puts_off.set(true);
+    p.service.focus(Some(&p.context), false);
+    assert_eq!(p.engine.fields().last().unwrap().1, UNTOLD);
+    p.field.lets_in();
+    p.types("a ");
+    assert_eq!(p.engine.fields().last().unwrap().1, message::Field::default());
+}
+
+#[test]
+fn a_field_put_over_another_is_its_own_and_the_one_under_it_comes_back() {
+    let p = Program::new();
+    p.types("nih");
+    let over = Rc::new(Page::default());
+    over.window.set(p.field.window.get());
+    let context = Program::push(&p.document, p.client, &over);
+    assert_eq!(p.field.text(), "nih");
+    assert!(p.window().is_none());
+    let first = p.engine.fields()[0].0;
+    let second = p.engine.fields().last().unwrap().0;
+    assert!(second.is_some() && second != first);
+    assert!(p.service.field().is_some_and(|f| f.text.context == context));
+    // SAFETY: on the document's thread.
+    unsafe { p.document.Pop(0).unwrap() };
+    p.types("a ");
+    assert_eq!((p.field.text().as_str(), over.text().as_str()), ("nihA", ""));
 }
 
 #[test]

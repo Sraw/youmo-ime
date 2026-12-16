@@ -21,6 +21,8 @@ mod module;
 #[cfg(windows)]
 mod register;
 #[cfg(windows)]
+mod scope;
+#[cfg(windows)]
 mod service;
 #[cfg(windows)]
 mod text;

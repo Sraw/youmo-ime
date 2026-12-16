@@ -9,6 +9,7 @@ use crate::keys::{self, Held};
 use crate::mode::Mode;
 use crate::module::{Alive, Here};
 use crate::reply::fit;
+use crate::scope;
 use crate::text::Text;
 use crate::window::Window;
 use std::cell::{Cell, RefCell};
@@ -39,7 +40,7 @@ type Pressed = (WPARAM, LPARAM, bool);
 
 const SAME_KEY_MS: i64 = 100;
 
-// what a field is is not asked here yet, so nothing is learned in any
+// of a field that does not say what it is yet
 const UNTOLD: message::Field = message::Field { secret: false, private: true };
 
 #[cfg(test)]
@@ -96,10 +97,22 @@ struct On {
     service: ComObject<TextService>,
 }
 
+impl Field {
+    fn secret(&self) -> bool {
+        self.kind.get().is_some_and(|k| k.secret)
+    }
+
+    fn told(&self) -> Request {
+        Request::Focus { context: Some(self.number), field: self.kind.get().unwrap_or(UNTOLD) }
+    }
+}
+
 #[derive(Clone)]
 struct Field {
     text: Rc<Text>,
     number: u32,
+    // None: not known yet
+    kind: Rc<Cell<Option<message::Field>>>,
     // hears where its text went on the screen
     layout: Option<u32>,
 }
@@ -183,7 +196,7 @@ impl State {
             self.note(|| format!("hello from {}", program()));
             // it may have greeted long ago, and the mode changed since in another program
             if let (Some(field), false) = (self.field(), matches!(request, Request::Focus { .. })) {
-                self.focused(Some(field.number));
+                self.focused(&field);
             }
         }
         self.call(request)
@@ -210,8 +223,8 @@ impl State {
         reply
     }
 
-    fn focused(&self, context: Option<u32>) {
-        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.call(Request::Focus { context, field: UNTOLD }) {
+    fn focused(&self, field: &Field) {
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.call(field.told()) {
             self.mode(shown.chinese);
         }
     }
@@ -325,13 +338,11 @@ fn key_of(w: WPARAM, l: LPARAM, up: bool, time_ms: i64) -> Option<Key> {
 }
 
 impl TextService_Impl {
-    // The field's number for the engine, entered if it was another's.
-    fn enter(&self, context: Option<&ITfContext>) -> Option<u32> {
+    // The field of `context`, entered if it was another, and whether it was.
+    fn enter(&self, context: Option<&ITfContext>) -> (Option<Field>, bool) {
         let before = self.field();
-        if let Some(f) = &before
-            && Some(&f.text.context) == context
-        {
-            return Some(f.number);
+        if before.as_ref().map(|f| &f.text.context) == context {
+            return (before, false);
         }
         if let Some(f) = before {
             self.leave(&f.text);
@@ -347,23 +358,45 @@ impl TextService_Impl {
             // SAFETY: the sink is let go when the field is left.
             let layout =
                 context.cast::<ITfSource>().and_then(|s| unsafe { s.AdviseSink(&ITfTextLayoutSink::IID, &sink) }).ok();
-            Field { text: Rc::new(Text::new(context.clone())), number, layout }
+            Field { text: Rc::new(Text::new(context.clone())), number, kind: Rc::default(), layout }
         });
-        let entered = field.is_some();
-        self.field.replace(field);
-        entered.then_some(number)
+        self.field.replace(field.clone());
+        (field, true)
     }
 
     // `again`: the engine is told of the field, and tells the mode, even where it was this one before.
     fn focus(&self, context: Option<&ITfContext>, again: bool) {
-        let before = self.field().map(|f| f.number);
-        let context = self.enter(context);
-        if (context != before || again)
-            && let Some(Reply { answer: Answer::Shown(shown), .. }) =
-                self.ask(Request::Focus { context, field: UNTOLD })
-        {
+        let (field, entered) = self.enter(context);
+        if !entered && !again {
+            return;
+        }
+        if let Some(field) = &field {
+            field.kind.set(scope::read(&field.text.context, self.client()).or(field.kind.get()));
+        }
+        let request =
+            field.map_or(Request::Focus { context: None, field: message::Field::default() }, |field| field.told());
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(request) {
             self.mode(shown.chinese);
         }
+    }
+
+    // The field a key is for, the engine told of it first. None: one whose keys are the program's. What it is is read
+    // before each key that may start a code: a browser has one context for many fields, private windows' among them.
+    fn typed_in(&self, context: &ITfContext, up: bool) -> Option<Field> {
+        if !takes_keys(context) {
+            return None;
+        }
+        self.focus(Some(context), false);
+        let field = self.field()?;
+        if !up && !field.text.composing() {
+            let kind = scope::read(context, self.client()).or(field.kind.get());
+            if kind != field.kind.replace(kind)
+                && let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(field.told())
+            {
+                self.mode(shown.chinese);
+            }
+        }
+        (!field.secret()).then_some(field)
     }
 
     // An answer put into the field, and the window under it. False: the field lets nothing in, and the engine has
@@ -502,10 +535,8 @@ impl TextService_Impl {
             if w.0 == usize::from(VK_PACKET.0) && !up {
                 self.give_up();
             }
-            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).filter(|_| takes_keys(field)) else {
-                return Ok(false);
-            };
-            let Some(context) = self.enter(Some(field)) else { return Ok(false) };
+            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))) else { return Ok(false) };
+            let Some(Field { number: context, .. }) = self.typed_in(field, up) else { return Ok(false) };
             let would = match self.ask(Request::WouldTake { context, key }) {
                 Some(Reply { answer: Answer::Would(would), .. }) => would,
                 _ => return Ok(false),
@@ -525,10 +556,8 @@ impl TextService_Impl {
     fn key(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM, up: bool) -> Result<BOOL> {
         let key = || {
             let field = context.ok()?;
-            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).filter(|_| takes_keys(field)) else {
-                return Ok(false);
-            };
-            let Some(context) = self.enter(Some(field)) else { return Ok(false) };
+            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))) else { return Ok(false) };
+            let Some(Field { number: context, .. }) = self.typed_in(field, up) else { return Ok(false) };
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
                 let taken = shown.taken;
@@ -580,7 +609,7 @@ impl TextService_Impl {
             }
         }
         self.link.replace(Some(Link::new(Dialer::new())));
-        self.enter(self.focused_context().as_ref());
+        self.focus(self.focused_context().as_ref(), false);
         Ok(())
     }
 
@@ -677,8 +706,15 @@ impl ITfThreadMgrEventSink_Impl for TextService_Impl {
         Ok(())
     }
 
-    fn OnUninitDocumentMgr(&self, _: Ref<ITfDocumentMgr>) -> Result<()> {
-        Ok(())
+    fn OnUninitDocumentMgr(&self, document: Ref<ITfDocumentMgr>) -> Result<()> {
+        guard(|| {
+            // SAFETY: a plain question.
+            let of = |f: &Field| unsafe { f.text.context.GetDocumentMgr() }.ok();
+            if self.field().is_some_and(|f| of(&f).as_ref() == document.as_ref()) {
+                self.focus(None, false);
+            }
+            Ok(())
+        })
     }
 
     fn OnSetFocus(&self, document: Ref<ITfDocumentMgr>, _: Ref<ITfDocumentMgr>) -> Result<()> {
@@ -690,12 +726,21 @@ impl ITfThreadMgrEventSink_Impl for TextService_Impl {
         })
     }
 
+    // a program may put a field of its own over another in the one document
     fn OnPushContext(&self, _: Ref<ITfContext>) -> Result<()> {
-        Ok(())
+        guard(|| {
+            self.focus(self.focused_context().as_ref(), false);
+            Ok(())
+        })
     }
 
-    fn OnPopContext(&self, _: Ref<ITfContext>) -> Result<()> {
-        Ok(())
+    fn OnPopContext(&self, gone: Ref<ITfContext>) -> Result<()> {
+        guard(|| {
+            // it may be the top one still
+            let top = self.focused_context().filter(|top| Some(top) != gone.as_ref());
+            self.focus(top.as_ref(), false);
+            Ok(())
+        })
     }
 }
 
