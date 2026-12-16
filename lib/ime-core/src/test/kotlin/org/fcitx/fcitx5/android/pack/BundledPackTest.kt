@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.pack
 
+import org.fcitx.fcitx5.android.pack.BundledPack.Standing
 import org.fcitx.fcitx5.android.pack.TestPacks.Companion.TEXT_FILES
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -23,6 +24,9 @@ class BundledPackTest {
     private val needs = mapOf(PackKind.TEXT to PackRequirement.of(PackKind.TEXT, 2, 3), PackKind.VOICE to PackRequirement.of(PackKind.VOICE, 1, 1))
     private val root by lazy { tmp.newFolder("packs") }
     private val shelf by lazy { PackShelf(root, listOf(packs.publicKey), needs, 0).apply { load() } }
+
+    // the app types with any version from 1 on
+    private val takesOld = needs + (PackKind.TEXT to PackRequirement.of(PackKind.TEXT, 2, 1))
 
     private fun text(version: Int = 3, files: Map<String, ByteArray> = TEXT_FILES) = packs.pack(PackKind.TEXT, files, version, 2)
 
@@ -108,14 +112,37 @@ class BundledPackTest {
     }
 
     @Test
-    fun `Play is asked for the pack only while none usable is there`() {
-        assertTrue(BundledPack.fetches(PackStatus.Missing))
-        install(text())
-        assertTrue(!BundledPack.fetches(shelf.status(PackKind.TEXT)))
+    fun `a pack stands as none, older or current beside the version the app ships`() {
+        val shelf = PackShelf(root, listOf(packs.publicKey), takesOld, 0).apply { load() }
+        assertEquals(Standing.NONE, BundledPack.standing(PackStatus.Missing, 3))
+        for (old in 1..2) {
+            shelf.import(ByteArrayInputStream(text(old)))
+            assertEquals("v$old", Standing.OLDER, BundledPack.standing(shelf.status(PackKind.TEXT), 3))
+        }
+        shelf.import(ByteArrayInputStream(text(3)))
+        assertEquals(Standing.CURRENT, BundledPack.standing(shelf.status(PackKind.TEXT), 3))
+        assertEquals("the user's newer one", Standing.CURRENT, BundledPack.standing(shelf.status(PackKind.TEXT), 2))
         val file = File(shelf.dir(PackKind.TEXT), "engine/pinyin.data")
         file.writeBytes(file.readBytes().also { it[0] = (it[0].toInt() xor 1).toByte() })
         shelf.verify(PackKind.TEXT)
-        assertTrue(BundledPack.fetches(shelf.status(PackKind.TEXT)))
+        assertEquals(Standing.NONE, BundledPack.standing(shelf.status(PackKind.TEXT), 3))
+    }
+
+    @Test
+    fun `v1 and v2 become v3, the replaced pack's files gone after the sweep or the next start's tidy`() {
+        for (old in 1..2) {
+            val root = tmp.newFolder("from-v$old")
+            fun open() = PackShelf(root, listOf(packs.publicKey), takesOld, 0).apply { load(tidy = false) }
+            fun generations() = File(root, PackKind.TEXT.id).listFiles().orEmpty().filter { it.isDirectory }
+            val used = open()
+            used.import(ByteArrayInputStream(text(old)))
+            val result = BundledPack.install({ ByteArrayInputStream(text(3)) }, used::status) { used.import(it) }
+            assertTrue("$result", result is ImportResult.Imported)
+            assertEquals("the host may still read the old one", 2, generations().size)
+            if (old == 1) used.sweep() else open().tidy()
+            assertEquals(listOf(used.dir(PackKind.TEXT)), generations())
+            assertEquals(3, (open().status(PackKind.TEXT) as PackStatus.Ready).manifest.version)
+        }
     }
 
     @Test

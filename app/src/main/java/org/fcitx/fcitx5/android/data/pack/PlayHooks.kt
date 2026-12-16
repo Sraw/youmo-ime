@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.data.pack
 import android.widget.TextView
 import androidx.preference.PreferenceScreen
 import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.pack.Shelf
 
 /**
  * What Google Play's build (src/play) adds where the text pack is asked for: its download told on the gate, the voice
@@ -19,4 +20,8 @@ object PlayHooks {
 
     @Volatile
     var packsPage: ((PreferenceScreen) -> Unit)? = null
+
+    /** [PackStore]'s, whose replaced packs Play's build deletes itself when the import could not. */
+    @Volatile
+    var shelf: Shelf? = null
 }

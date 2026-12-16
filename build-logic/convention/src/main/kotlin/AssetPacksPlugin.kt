@@ -329,6 +329,8 @@ class AssetPacksPlugin : Plugin<Project> {
             val textMinFormat = prop("text.minFormat")
             if (textMinFormat > prop("text.format")) throw GradleException("text.minFormat $textMinFormat above text.format: the app would refuse its own pack")
             fields.put("PACK_TEXT_MIN_FORMAT", BuildConfigField("int", textMinFormat.toString(), "the oldest text pack format this build reads"))
+            // Google Play's build ships the pack itself: an older one installed is replaced by it
+            if (variant.buildType == "play") fields.put("PACK_TEXT_VERSION", BuildConfigField("int", prop("text.version").toString(), "the text pack in the AAB"))
             if (variant.buildType !in TEST_KEY_BUILDS && release.isEmpty()) {
                 // a release that trusted no key would take no pack, and one that trusted the test key anyone's
                 val check = target.tasks.register("checkPackKeys${variant.name.replaceFirstChar(Char::uppercase)}") {

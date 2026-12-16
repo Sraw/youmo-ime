@@ -4,11 +4,15 @@
  */
 package org.fcitx.fcitx5.android.pack
 
+import org.fcitx.fcitx5.android.pack.BundledPack.Standing
+
 /**
  * The Play build's text pack (Google Play's fast-follow asset pack) as a state machine: Play's reports, the import's result
  * and the app coming to the front go in; what the keyboard's gate shows and what the app does next come out.
- * [usable]: a text pack the keyboard types with is on the shelf; [downloaded]: Play has a copy to import.
- * Only the first download is the app's own; any other waits for the user to open the app and is told its size first.
+ * [Standing]: the pack on the shelf beside the one the app ships; [downloaded]: Play has a copy to import.
+ * Only the first download with no usable pack is the app's own; any other waits for the user to open the app and is told
+ * its size first. Over an older pack that types, it is asked for once a process, and after a no, a refused copy or one that
+ * did not fit only from the 资源包 page.
  * Not thread-safe: the caller holds one lock around it.
  */
 class BundledPackFlow {
@@ -86,13 +90,14 @@ class BundledPackFlow {
 
     /**
      * What a process leaves the next of this app version: whether Play's copy was ever imported or downloaded (the app's own
-     * download is the first only), and how many copies the import refused (one more download is offered, then none).
+     * download is the first only), how many copies the import refused (one more download is offered, then none), whether
+     * the user said no to Play's dialog for a newer pack, and whether Play's copy did not fit beside the pack in use.
      */
-    data class Memory(val fetched: Boolean = false, val refusals: Int = 0) {
+    data class Memory(val fetched: Boolean = false, val refusals: Int = 0, val declined: Boolean = false, val noRoom: Boolean = false) {
         companion object {
-            /** The stored memory, if it is this [version]'s: an update starts afresh, its pack being another. */
-            fun of(storedVersion: Int, version: Int, fetched: Boolean, refusals: Int) =
-                if (storedVersion == version) Memory(fetched, refusals.coerceAtLeast(0)) else Memory()
+            /** The [stored] memory, if it is this [version]'s: an update starts afresh, its pack being another. */
+            fun of(storedVersion: Int, version: Int, stored: Memory) =
+                if (storedVersion == version) stored.copy(refusals = stored.refusals.coerceAtLeast(0)) else Memory()
         }
     }
 
@@ -109,10 +114,16 @@ class BundledPackFlow {
 
     private var started = false
 
+    // the older pack's replacement was asked for in this process
+    private var tried = false
+
+    // Play's copy did not fit in an earlier process either: it goes if it does not fit now
+    private var lastChance = false
+
     // Play's dialog was shown for this wait; cleared when the wait ends or the user comes from the gate
     private var asked = false
 
-    // the user said no to it: not asked again till they tap the gate
+    // the user said no to it: not asked again till they tap the gate or the 资源包 page's row
     private var declined = false
 
     // one download, one removal and one import at a time
@@ -126,13 +137,16 @@ class BundledPackFlow {
     private var removalUnheard = false
     private var importing = false
 
-    fun started(usable: Boolean, downloaded: Boolean, memory: Memory): Action {
+    fun started(pack: Standing, downloaded: Boolean, memory: Memory): Action {
         started = true
         this.memory = memory
+        declined = memory.declined && pack == Standing.OLDER
+        lastChance = memory.noRoom
         return when {
             downloaded -> import()
-            usable -> Action.NOTHING
+            pack == Standing.CURRENT -> Action.NOTHING
             memory.refusals > 0 -> show(Shown.Failed(refused()))
+            pack == Standing.OLDER -> Action.NOTHING
             // a pack that went bad after its import, or a download lost: the user is asked, as for any later download
             memory.fetched -> show(Shown.Failed(Problem.OTHER))
             else -> {
@@ -148,7 +162,7 @@ class BundledPackFlow {
      * Play's report: from its listener, or [answer] to a fetch (a pack Play takes nothing on is said only there; the listener
      * says NOT_INSTALLED after a removal too). [foreground]: an activity of the app is resumed to show a dialog on.
      */
-    fun delivery(status: Delivery, done: Long, total: Long, errorCode: Int, usable: Boolean, foreground: Boolean, answer: Boolean): Action {
+    fun delivery(status: Delivery, done: Long, total: Long, errorCode: Int, pack: Standing, foreground: Boolean, answer: Boolean): Action {
         sized(total)
         if (status != Delivery.WAITING_FOR_WIFI && status != Delivery.REQUIRES_USER_CONFIRMATION) asked = false
         return when (status) {
@@ -161,8 +175,8 @@ class BundledPackFlow {
             Delivery.TRANSFERRING -> show(Shown.Installing)
             // the listener and a fetch's answer may both say it: one import
             Delivery.COMPLETED -> if (importing) Action.NOTHING else import()
-            Delivery.WAITING_FOR_WIFI -> show(Shown.WaitingForWifi).let { confirm(usable, foreground) }
-            Delivery.REQUIRES_USER_CONFIRMATION -> show(Shown.NeedsConfirmation).let { confirm(usable, foreground) }
+            Delivery.WAITING_FOR_WIFI -> show(Shown.WaitingForWifi).let { confirm(pack, foreground) }
+            Delivery.REQUIRES_USER_CONFIRMATION -> show(Shown.NeedsConfirmation).let { confirm(pack, foreground) }
             Delivery.FAILED, Delivery.CANCELED -> failed(Problem.of(errorCode))
             Delivery.NOT_INSTALLED, Delivery.UNKNOWN -> when {
                 answer -> failed(Problem.OTHER)
@@ -187,6 +201,12 @@ class BundledPackFlow {
         failed(Problem.of(errorCode))
     }
 
+    /** Too little room for a download and its import beside the older pack: nothing asked of Play, looked at again each time the app opens. */
+    fun noRoom() {
+        tried = false
+        failed(Problem.NO_SPACE)
+    }
+
     /** Play said it had the pack, but has no copy now (removed after an import): nothing to import. */
     fun missing() {
         importing = false
@@ -194,16 +214,20 @@ class BundledPackFlow {
     }
 
     /** After an import of Play's copy: [result] null when there was nothing to do or no pack in it. */
-    fun imported(result: ImportResult?, usable: Boolean): Action {
+    fun imported(result: ImportResult?, pack: Standing): Action {
         importing = false
-        val refusal = (result as? ImportResult.Refused)?.why
+        val noSpace = (result as? ImportResult.Refused)?.why is Refusal.NoSpace
         return when {
-            // checked before any copying: trying again when the app is opened costs nothing. With a usable pack Play's copy
-            // stays till the next start's import, which may find room
-            refusal is Refusal.NoSpace -> show(Shown.Failed(Problem.NO_SPACE))
-            usable -> {
-                if (result !is ImportResult.Refused) memory = memory.copy(refusals = 0)
+            pack == Standing.CURRENT -> {
+                if (result !is ImportResult.Refused) memory = memory.copy(refusals = 0, noRoom = false)
                 show(Shown.Idle).let { Action.REMOVE }
+            }
+            // checked before any copying: trying again when the app is opened costs nothing
+            noSpace && pack == Standing.NONE -> show(Shown.Failed(Problem.NO_SPACE))
+            // the keyboard types without it: Play's copy is not kept past the next start's try
+            noSpace -> {
+                memory = memory.copy(noRoom = true)
+                show(Shown.Failed(Problem.NO_SPACE)).let { if (lastChance) Action.REMOVE else it }
             }
             else -> {
                 memory = memory.copy(refusals = memory.refusals + 1)
@@ -219,19 +243,28 @@ class BundledPackFlow {
         underway = false
     }
 
-    /** An activity of the app came to the front; [fromGate]: opened by a tap on the keyboard's gate. */
-    fun resumed(usable: Boolean, downloaded: Boolean, fromGate: Boolean): Action {
-        if (fromGate) {
+    /** An activity of the app came to the front; [tapped]: by a tap on the keyboard's gate, or the 资源包 page's row was tapped. */
+    fun resumed(pack: Standing, downloaded: Boolean, tapped: Boolean): Action {
+        if (tapped) {
             declined = false
             asked = false
+            lastChance = false
+            if (memory.declined) memory = memory.copy(declined = false)
         }
-        if (!started || usable) return Action.NOTHING
+        if (!started || pack == Standing.CURRENT) return Action.NOTHING
         return when (val s = shown) {
-            Shown.WaitingForWifi, Shown.NeedsConfirmation -> confirm(usable, foreground = true)
-            is Shown.Downloading, Shown.Installing -> if (fromGate) Action.SHOW_PROGRESS else Action.NOTHING
-            Shown.Idle, is Shown.Failed -> if (fetching || removing || importing) Action.NOTHING else again(s, downloaded)
+            Shown.WaitingForWifi, Shown.NeedsConfirmation -> confirm(pack, foreground = true)
+            is Shown.Downloading, Shown.Installing -> if (tapped) Action.SHOW_PROGRESS else Action.NOTHING
+            Shown.Idle, is Shown.Failed -> when {
+                fetching || removing || importing -> Action.NOTHING
+                pack == Standing.NONE || tapped || downloaded || newerWanted() -> again(s, downloaded)
+                else -> Action.NOTHING
+            }
         }
     }
+
+    // over a pack that types: once a process, and not after a no or a whole download that came to nothing
+    private fun newerWanted() = !tried && !declined && !memory.fetched && memory.refusals == 0
 
     private fun again(s: Shown, downloaded: Boolean): Action {
         val problem = (s as? Shown.Failed)?.problem
@@ -249,7 +282,9 @@ class BundledPackFlow {
 
     /** Play's dialog closed: [accepted] or not. */
     fun confirmed(accepted: Boolean) {
-        if (!accepted) declined = true
+        if (accepted) return
+        declined = true
+        memory = memory.copy(declined = true)
     }
 
     /** A [Action.CONFIRM] was not shown (no activity left, or Play had nothing to ask): asked at the next chance. */
@@ -270,8 +305,8 @@ class BundledPackFlow {
         return show(Shown.Failed(problem))
     }
 
-    private fun confirm(usable: Boolean, foreground: Boolean): Action {
-        val wanted = !usable && foreground
+    private fun confirm(pack: Standing, foreground: Boolean): Action {
+        val wanted = pack != Standing.CURRENT && foreground
         if (!wanted || asked || declined) return Action.NOTHING
         asked = true
         return Action.CONFIRM
@@ -287,6 +322,7 @@ class BundledPackFlow {
     }
 
     private fun fetchTold(): Action {
+        tried = true
         fetching = true
         underway = false
         return Action.FETCH_TOLD

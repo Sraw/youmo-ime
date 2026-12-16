@@ -23,8 +23,22 @@ object BundledPack {
         is PackStatus.Ready -> installed.manifest.engine != bundled.engine || installed.manifest.version < bundled.version
     }
 
-    /** Whether to ask Play for the pack: none usable is there. A usable one stays till an update of the app brings a newer pack. */
-    fun fetches(installed: PackStatus): Boolean = installed !is PackStatus.Ready
+    /** The pack on the shelf beside the one the app ships. */
+    enum class Standing {
+        /** None the keyboard types with. */
+        NONE,
+
+        /** One it types with, older than the app's: to be replaced, while typing goes on. */
+        OLDER,
+        CURRENT,
+    }
+
+    /** [installed] beside the [shipped] version, known without Play's copy. */
+    fun standing(installed: PackStatus, shipped: Int): Standing = when {
+        installed !is PackStatus.Ready -> Standing.NONE
+        installed.manifest.version < shipped -> Standing.OLDER
+        else -> Standing.CURRENT
+    }
 
     /** The download's percent, null while its size is not known. */
     fun percent(done: Long, total: Long): Int? = if (total <= 0) null else (done.coerceIn(0, total) * PERCENT / total).toInt()

@@ -32,6 +32,8 @@ class BundledPackProvider : ContentProvider() {
 
     private fun begin() {
         val app = FcitxApplication.getInstance()
+        // before any activity resumes: the one in front when the start is done is asked then
+        PlayTextPack.watch(app)
         val begun = AtomicBoolean(false)
         // registered before the check: an unlock between the two is not missed, and go() runs once
         val unlocked = object : BroadcastReceiver() {

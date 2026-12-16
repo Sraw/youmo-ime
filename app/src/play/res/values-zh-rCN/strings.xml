@@ -27,4 +27,19 @@
     <string name="play_pack_confirm_hint">点此打开应用确认</string>
     <string name="play_pack_damaged">Google Play 下载的文字包坏了</string>
     <string name="pack_text_needed_short">文字包还没装好：设置 → 资源包</string>
+    <string name="play_pack_newer">新版文字包 v%1$d</string>
+    <string name="play_pack_newer_size">（约 %1$s）</string>
+    <string name="play_pack_newer_offer">点此下载%1$s，下载时照常打字</string>
+    <string name="play_pack_newer_started">正在下载新版文字包，下载时照常打字</string>
+    <string name="play_pack_newer_started_size">正在下载新版文字包（约 %1$s），下载时照常打字</string>
+    <string name="play_pack_newer_downloading">下载中… %1$d%%，下载完自动换上，这时照常打字</string>
+    <string name="play_pack_newer_installing">正在安装…</string>
+    <string name="play_pack_newer_wifi">在等 Wi-Fi 下载，点此可以改用移动网络</string>
+    <string name="play_pack_newer_confirm">Google Play 要先确认才能下载，点此确认</string>
+    <string name="play_pack_newer_no_space">手机空间不够，再清出约 %1$s 后点此重试</string>
+    <string name="play_pack_newer_no_space_before">刚才手机空间不够，点此重试%1$s</string>
+    <string name="play_pack_newer_network">没有网络，没下载下来，点此重试%1$s</string>
+    <string name="play_pack_newer_failed">没下载下来，点此重试%1$s</string>
+    <string name="play_pack_newer_damaged">下载的文件坏了，点此重新下载%1$s</string>
+    <string name="play_pack_newer_broken">Google Play 下载的不能用，请在 Google Play 更新应用</string>
 </resources>

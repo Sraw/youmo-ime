@@ -27,4 +27,19 @@
     <string name="play_pack_confirm_hint">Tap to open the app and confirm</string>
     <string name="play_pack_damaged">The text pack Google Play brought was damaged</string>
     <string name="pack_text_needed_short">The text pack is not set up yet: Settings → Resource packs</string>
+    <string name="play_pack_newer">Newer text pack v%1$d</string>
+    <string name="play_pack_newer_size">" (about %1$s)"</string>
+    <string name="play_pack_newer_offer">Tap to download%1$s; typing goes on meanwhile</string>
+    <string name="play_pack_newer_started">Downloading a newer text pack; typing goes on meanwhile</string>
+    <string name="play_pack_newer_started_size">Downloading a newer text pack (about %1$s); typing goes on meanwhile</string>
+    <string name="play_pack_newer_downloading">Downloading… %1$d%%. It replaces the one in use by itself; typing goes on meanwhile</string>
+    <string name="play_pack_newer_installing">Setting it up…</string>
+    <string name="play_pack_newer_wifi">Waiting for Wi-Fi. Tap to download over mobile data</string>
+    <string name="play_pack_newer_confirm">Google Play needs a confirmation to download it: tap to confirm</string>
+    <string name="play_pack_newer_no_space">Not enough space: free about %1$s more, then tap to try again</string>
+    <string name="play_pack_newer_no_space_before">There was not enough space. Tap to try again%1$s</string>
+    <string name="play_pack_newer_network">No connection: not downloaded. Tap to try again%1$s</string>
+    <string name="play_pack_newer_failed">Not downloaded. Tap to try again%1$s</string>
+    <string name="play_pack_newer_damaged">The download was damaged. Tap to download it again%1$s</string>
+    <string name="play_pack_newer_broken">What Google Play brought does not work: update the app in Google Play</string>
 </resources>

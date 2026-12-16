@@ -27,11 +27,14 @@ import com.google.android.play.core.assetpacks.AssetPackState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.pack.BundledPack
+import org.fcitx.fcitx5.android.pack.BundledPack.Standing
 import org.fcitx.fcitx5.android.pack.BundledPackFlow
 import org.fcitx.fcitx5.android.pack.BundledPackFlow.Action
 import org.fcitx.fcitx5.android.pack.BundledPackFlow.Delivery
@@ -47,6 +50,7 @@ import org.fcitx.fcitx5.android.utils.toast
 import timber.log.Timber
 import java.io.File
 import java.lang.ref.WeakReference
+import java.util.Date
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
@@ -64,6 +68,14 @@ object PlayTextPack {
     private const val PREF_VERSION = "version"
     private const val PREF_FETCHED = "fetched"
     private const val PREF_REFUSALS = "refusals"
+    private const val PREF_DECLINED = "declined"
+    private const val PREF_NO_ROOM = "no_room"
+    private const val PREF_LAST = "last_delivery"
+
+    // the import's own (shelf.rs DEFAULT_MARGIN)
+    private const val MARGIN = 32L shl 20
+    private const val TIDY_TRIES = 10
+    private const val TIDY_WAIT_MS = 30_000L
 
     /** What the gate shows, with the download's size (0: not known). */
     val state = MutableStateFlow<Pair<Shown, Long>>(Shown.Idle to 0L)
@@ -76,6 +88,10 @@ object PlayTextPack {
     private lateinit var app: Application
     private lateinit var manager: AssetPackManager
 
+    // on the main thread: the activities' resumes count from then on
+    @Volatile
+    private var ready = false
+
     // the resumed activity, for Play's dialog
     @Volatile
     private var front: WeakReference<ComponentActivity>? = null
@@ -86,25 +102,50 @@ object PlayTextPack {
     /** At once: the gate and the packs page are the Play build's before [start] has run. */
     fun hook() {
         PlayHooks.gate = ::bindGate
-        PlayHooks.packsPage = ::addVoicePacks
+        PlayHooks.packsPage = ::addRows
     }
+
+    fun watch(app: Application) = app.registerActivityLifecycleCallbacks(Resumed)
 
     /** On a thread of its own, the app created and the user unlocked (Play's files are in credential storage). */
     fun start(app: Application) {
         this.app = app
         manager = AssetPackManagerFactory.getInstance(app)
         manager.registerListener(::onUpdate)
-        app.registerActivityLifecycleCallbacks(Resumed)
-        val downloaded = manager.getPackLocation(PACK) != null
+        val copy = copy()
         // kept across processes: only the very first download is the app's own
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val memory = BundledPackFlow.Memory.of(
-            prefs.getInt(PREF_VERSION, 0), BuildConfig.VERSION_CODE, prefs.getBoolean(PREF_FETCHED, false), prefs.getInt(PREF_REFUSALS, 0),
+            prefs.getInt(PREF_VERSION, 0), BuildConfig.VERSION_CODE,
+            BundledPackFlow.Memory(
+                prefs.getBoolean(PREF_FETCHED, false), prefs.getInt(PREF_REFUSALS, 0), prefs.getBoolean(PREF_DECLINED, false), prefs.getBoolean(PREF_NO_ROOM, false),
+            ),
         )
-        act { started(usable(), downloaded, memory) }
+        // in the exported log: whether an update of the app brought the unchanged pack again
+        Timber.i(
+            "text pack: app %d ships v%d, %s there; Play's copy: %d bytes; last delivery: %s", BuildConfig.VERSION_CODE, BuildConfig.PACK_TEXT_VERSION,
+            installed()?.let { "v${it.version}" } ?: "none", copy?.length() ?: 0, prefs.getString(PREF_LAST, null) ?: "none",
+        )
+        // what an import cut short left takes the room this start's import needs
+        PlayHooks.shelf?.let { PackStore.tidyAtStart(it) }
+        act { started(standing(), copy != null, memory) }
+        main.post {
+            ready = true
+            front?.get()?.let(::resumed)
+        }
     }
 
-    private fun usable() = !BundledPack.fetches(PackStore.status(PackKind.TEXT))
+    private fun standing() = BundledPack.standing(PackStore.status(PackKind.TEXT), BuildConfig.PACK_TEXT_VERSION)
+
+    private fun installed() = (PackStore.status(PackKind.TEXT) as? PackStatus.Ready)?.manifest
+
+    private fun copy(): File? = manager.getPackLocation(PACK)?.let { File(it.assetsPath(), ASSET) }
+
+    /** Bytes to free before the app's pack fits beside the older one in use (Play's copy and the import's), 0 with room. */
+    private fun roomShort(): Long {
+        val old = installed()?.takeIf { standing() == Standing.OLDER } ?: return 0
+        return ((copy()?.length() ?: (2 * old.size)) + MARGIN - app.createDeviceProtectedStorageContext().filesDir.usableSpace).coerceAtLeast(0)
+    }
 
     private fun act(step: BundledPackFlow.() -> Action) {
         var memory: BundledPackFlow.Memory? = null
@@ -121,13 +162,17 @@ object PlayTextPack {
         // committed before the removal that follows: a process killed between the two must not find no copy and no memory
         memory?.let { m ->
             app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putInt(PREF_VERSION, BuildConfig.VERSION_CODE).putBoolean(PREF_FETCHED, m.fetched).putInt(PREF_REFUSALS, m.refusals).commit()
+                .putInt(PREF_VERSION, BuildConfig.VERSION_CODE).putBoolean(PREF_FETCHED, m.fetched).putInt(PREF_REFUSALS, m.refusals)
+                .putBoolean(PREF_DECLINED, m.declined).putBoolean(PREF_NO_ROOM, m.noRoom).commit()
         }
         // the gate offers the download again with its size; asked once, as Play's answer comes back through here
         if (sizeWanted && sizeAsked.compareAndSet(false, true)) packSize { }
         when (action) {
             Action.NOTHING -> Unit
-            Action.IMPORT -> thread(name = "text-pack-import") { importDownloaded() }
+            Action.IMPORT -> thread(name = "text-pack-import") {
+                importDownloaded()
+                tidy()
+            }
             Action.FETCH -> fetch()
             Action.FETCH_TOLD -> main.post(::fetchTold)
             Action.REMOVE -> remove()
@@ -160,9 +205,23 @@ object PlayTextPack {
     }
 
     // the user opened the app for it (on the main thread, an activity in front): its size is said first
-    private fun fetchTold() = packSize { size ->
-        app.toast(if (size > 0) app.getString(R.string.play_pack_retrying_size, Formatter.formatShortFileSize(app, size)) else app.getString(R.string.play_pack_retrying))
-        fetch()
+    private fun fetchTold() {
+        if (roomShort() > 0) {
+            return act {
+                noRoom()
+                Action.NOTHING
+            }
+        }
+        val newer = standing() == Standing.OLDER
+        packSize { size ->
+            val told = if (size > 0) {
+                app.getString(if (newer) R.string.play_pack_newer_started_size else R.string.play_pack_retrying_size, Formatter.formatShortFileSize(app, size))
+            } else {
+                app.getString(if (newer) R.string.play_pack_newer_started else R.string.play_pack_retrying)
+            }
+            app.toast(told)
+            fetch()
+        }
     }
 
     /** The download's size, 0 if Play does not say; asked of Play when not known yet. On the main thread. */
@@ -191,21 +250,21 @@ object PlayTextPack {
     private fun onUpdate(s: AssetPackState, answer: Boolean) {
         if (s.name() != PACK) return
         Timber.i("text pack: Play says %d (%d of %d bytes, error %d)", s.status(), s.bytesDownloaded(), s.totalBytesToDownload(), s.errorCode())
-        val usable = usable()
+        val pack = standing()
         val foreground = front?.get() != null
-        act { delivery(Delivery.of(s.status()), s.bytesDownloaded(), s.totalBytesToDownload(), s.errorCode(), usable, foreground, answer) }
+        act { delivery(Delivery.of(s.status()), s.bytesDownloaded(), s.totalBytesToDownload(), s.errorCode(), pack, foreground, answer) }
     }
 
     private fun importDownloaded() = synchronized(importing) {
-        val location = manager.getPackLocation(PACK)
-        if (location == null) {
+        val file = copy()
+        if (file == null) {
             act {
                 missing()
                 Action.NOTHING
             }
             return@synchronized
         }
-        val file = File(location.assetsPath(), ASSET)
+        val before = installed()?.version
         val started = System.currentTimeMillis()
         val result = try {
             BundledPack.install(
@@ -218,8 +277,20 @@ object PlayTextPack {
             ImportResult.Refused(Refusal.Unreadable(e.message ?: e.javaClass.simpleName))
         }
         Timber.i("text pack: %s in %d ms", result ?: "nothing to do", System.currentTimeMillis() - started)
-        val usable = usable()
-        act { imported(result, usable) }
+        val pack = standing()
+        val last = "app ${BuildConfig.VERSION_CODE}, ${file.length()} bytes over ${before?.let { "v$it" } ?: "none"}, v${installed()?.version} since, ${Date(started)}"
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PREF_LAST, last).apply()
+        act { imported(result, pack) }
+    }
+
+    /** The replaced pack, kept while the host that reads it did not restart: the restart tried again; past the tries the next start deletes it. */
+    private fun tidy() {
+        repeat(TIDY_TRIES) {
+            val used = PackStore.dir(PackKind.TEXT) ?: return
+            if (used.parentFile?.listFiles().orEmpty().none { it.isDirectory && it != used }) return
+            Thread.sleep(TIDY_WAIT_MS)
+            if (HostDaemon.restartIfRunning()) PlayHooks.shelf?.let { PackStore.tidyAtStart(it) { false } }
+        }
     }
 
     private fun confirm() {
@@ -285,9 +356,13 @@ object PlayTextPack {
         (title.parent as? View)?.contentDescription = t
     }
 
-    private fun addVoicePacks(screen: PreferenceScreen) {
+    private fun addRows(screen: PreferenceScreen) {
         val ctx = screen.context
+        // the newer pack right under the text pack, the screen's first row
+        for (i in 0 until screen.preferenceCount) screen.getPreference(i).order = 2 * i
+        screen.addPreference(NewerPack(ctx).apply { order = 1 })
         screen.addPreference(Preference(ctx).apply {
+            order = 2 * screen.preferenceCount
             isIconSpaceReserved = false
             title = ctx.getString(R.string.play_voice_packs)
             summary = ctx.getString(R.string.play_voice_packs_summary)
@@ -298,15 +373,79 @@ object PlayTextPack {
         })
     }
 
+    /** The app's own pack while an older one is in use: how its download goes, a tap asks for it (again). */
+    private class NewerPack(ctx: Context) : Preference(ctx) {
+        private var job: Job? = null
+
+        init {
+            isIconSpaceReserved = false
+            isVisible = false
+            title = ctx.getString(R.string.play_pack_newer, BuildConfig.PACK_TEXT_VERSION)
+            setOnPreferenceClickListener {
+                if (ready) tapped()
+                true
+            }
+        }
+
+        private fun tapped() {
+            val pack = standing()
+            val downloaded = copy() != null
+            act { resumed(pack, downloaded, tapped = true) }
+            if (roomShort() > 0) app.toast(describe(Shown.Failed(Problem.NO_SPACE), 0))
+        }
+
+        override fun onAttached() {
+            super.onAttached()
+            job?.cancel()
+            job = MainScope().launch {
+                combine(state, PackStore.state) { s, _ -> s }.collect { (s, size) ->
+                    isVisible = ready && standing() == Standing.OLDER
+                    if (isVisible) summary = describe(s, size)
+                    if (isVisible && size == 0L && sizeAsked.compareAndSet(false, true)) packSize { }
+                }
+            }
+        }
+
+        override fun onDetached() {
+            super.onDetached()
+            job?.cancel()
+        }
+
+        private fun describe(s: Shown, bytes: Long): String {
+            val ctx = context
+            val size = bytes.takeIf { it > 0 }?.let { ctx.getString(R.string.play_pack_newer_size, Formatter.formatShortFileSize(ctx, it)) }.orEmpty()
+            return when (s) {
+                Shown.Idle -> ctx.getString(R.string.play_pack_newer_offer, size)
+                is Shown.Downloading -> ctx.getString(R.string.play_pack_newer_downloading, s.percent ?: 0)
+                Shown.WaitingForWifi -> ctx.getString(R.string.play_pack_newer_wifi)
+                Shown.NeedsConfirmation -> ctx.getString(R.string.play_pack_newer_confirm)
+                Shown.Installing -> ctx.getString(R.string.play_pack_newer_installing)
+                is Shown.Failed -> when (s.problem) {
+                    Problem.NO_SPACE -> roomShort().let { short ->
+                        if (short > 0) ctx.getString(R.string.play_pack_newer_no_space, Formatter.formatShortFileSize(ctx, short)) else ctx.getString(R.string.play_pack_newer_no_space_before, size)
+                    }
+                    Problem.NETWORK -> ctx.getString(R.string.play_pack_newer_network, size)
+                    Problem.DAMAGED -> ctx.getString(R.string.play_pack_newer_damaged, size)
+                    Problem.BROKEN -> ctx.getString(R.string.play_pack_newer_broken)
+                    Problem.OTHER -> ctx.getString(R.string.play_pack_newer_failed, size)
+                }
+            }
+        }
+    }
+
+    private fun resumed(activity: Activity) {
+        val intent = activity.intent
+        val fromGate = intent?.getBooleanExtra(MainActivity.EXTRA_PACK_GATE, false) == true && gateIntent?.get() !== intent
+        if (fromGate) gateIntent = WeakReference(intent)
+        val pack = standing()
+        val downloaded = copy() != null
+        act { resumed(pack, downloaded, fromGate) }
+    }
+
     private object Resumed : Application.ActivityLifecycleCallbacks {
         override fun onActivityResumed(activity: Activity) {
             front = (activity as? ComponentActivity)?.let(::WeakReference)
-            val intent = activity.intent
-            val fromGate = intent?.getBooleanExtra(MainActivity.EXTRA_PACK_GATE, false) == true && gateIntent?.get() !== intent
-            if (fromGate) gateIntent = WeakReference(intent)
-            val usable = usable()
-            val downloaded = manager.getPackLocation(PACK) != null
-            act { resumed(usable, downloaded, fromGate) }
+            if (ready) resumed(activity)
         }
 
         override fun onActivityPaused(activity: Activity) {
