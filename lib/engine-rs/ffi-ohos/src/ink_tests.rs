@@ -282,8 +282,9 @@ fn a_run_outlasting_its_field_types_nothing_in_the_next() {
     // a reading taken but not yet delivered is the old field's too
     d.ink.down(Some(&d.typist), 0.0, 0.0);
     d.ink.up(0);
-    open.send(()).unwrap();
+    // the turn sends the run, held at the gate: nothing to do till its notice
     assert_eq!(d.ink.turn(), None);
+    open.send(()).unwrap();
     d.noticed.recv_timeout(Duration::from_secs(10)).unwrap();
     assert_eq!(d.ink.turn(), Some(Turn::Reading));
     d.ink.restart();
