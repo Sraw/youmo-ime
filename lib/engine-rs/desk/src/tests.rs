@@ -487,6 +487,9 @@ fn a_code_stops_at_a_length_and_can_still_be_picked() {
     assert!((CODE_MOST..CODE_MOST + 8).contains(&long.preedit.chars().count()), "{}", long.preedit.len());
     let more = r.press(1, 'a' as i32, 0, false);
     assert!(more.taken && more.preedit == long.preedit);
+    let mark = r.press(1, ',' as i32, 0, false);
+    assert!(mark.commit.ends_with('，') && mark.commit.chars().count() > 1 && mark.preedit.is_empty(), "{mark:?}");
+    let long = r.typed(1, &"shi".repeat(200));
     assert!(r.tap(1, KeySyms::BACKSPACE).preedit.len() < long.preedit.len());
     assert!(!r.tap(1, KeySyms::SPACE).commit.is_empty() || r.desk.now().preedit != long.preedit);
 }

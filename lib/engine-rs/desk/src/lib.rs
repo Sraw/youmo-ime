@@ -229,11 +229,16 @@ impl Desk {
         Ok(if would { typed_after(out, key) } else { out })
     }
 
-    // whether the key would make a code as long as it gets longer
+    // Whether the key would make a code as long as it gets longer. A mark ends one in pinyin, and may be part of a table's.
     fn full(&self, key: &Key) -> bool {
         let now = self.typist.shown_now();
-        let text = key.states & COMMANDS == 0
-            && typed(key.sym).is_some_and(|c| !" 0123456789-=".contains(c) || !now.aux.is_empty());
+        let codes = |c: char| {
+            c.is_ascii_alphabetic()
+                || c == '\''
+                || im::is_table(self.typist.method()) && !" 0123456789-=".contains(c)
+                || !now.aux.is_empty()
+        };
+        let text = key.states & COMMANDS == 0 && typed(key.sym).is_some_and(codes);
         !key.up && text && now.preedit.chars().count() >= CODE_MOST
     }
 
