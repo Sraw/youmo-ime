@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.pack
 
+import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipInputStream
@@ -52,17 +53,42 @@ object BundledPack {
 
     /**
      * Imports the bundled pack [open] gives when [installs] says so; null when there is none (a build without it) or nothing is
-     * to do. [open] is called again for the import, the first stream only read for its head. [import] asks its second argument
-     * again under the import lock, and imports nothing (null) if it no longer holds: a pack the user picked meanwhile stays.
+     * to do. [open] is called again for the import, the first stream only read for its head. The import's first read asks
+     * [installs] again: the app's import reads only under its lock, so a pack the user picked meanwhile stays (null).
      */
-    fun install(
-        open: () -> InputStream?,
-        status: (PackKind) -> PackStatus,
-        import: (InputStream, still: () -> Boolean) -> ImportResult?,
-    ): ImportResult? {
+    fun install(open: () -> InputStream?, status: (PackKind) -> PackStatus, import: (InputStream) -> ImportResult): ImportResult? {
         val manifest = open()?.use(::manifestOf) ?: return null
         val still = { installs(status(manifest.kind), manifest) }
         if (!still()) return null
-        return open()?.use { import(it, still) }
+        return open()?.use {
+            val checked = Checked(it, still)
+            val result = import(checked)
+            if (checked.dropped) null else result
+        }
+    }
+
+    private class Checked(input: InputStream, private val still: () -> Boolean) : FilterInputStream(input) {
+        var dropped = false
+            private set
+        private var asked = false
+
+        private fun ask() {
+            if (asked) return
+            asked = true
+            if (!still()) {
+                dropped = true
+                throw IOException("no longer needed")
+            }
+        }
+
+        override fun read(): Int {
+            ask()
+            return super.read()
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            ask()
+            return super.read(b, off, len)
+        }
     }
 }

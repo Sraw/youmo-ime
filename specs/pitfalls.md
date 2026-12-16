@@ -33,14 +33,15 @@ process. If memory looks high, `pgrep -fa KotlinCompileDaemon`.
 ### The Play build's hooks in main code
 
 The GitHub APK must stay byte for byte what it was without the Play build. `BuildConfig.PLAY` is a
-compile-time `false` there, so R8 drops every `if (BuildConfig.PLAY) …` and `PlayHooks`; but a line added
-to or removed from a main source file moves the line numbers R8 maps, and the dex's `r8-map-id` changes
-with them. So each hook in main code (`PackGateView`, `PacksFragment`, `MainFragment`, `AboutFragment`)
-sits on an existing line, names written in full, and `PackStore.importIf` is the last member of its object.
-Check: `assembleRelease` with a fixed `-PbuildTimestamp` with and without the change at the same HEAD,
-then every entry's CRC and size the same (`unzip -lv`). Run `bundlePlay` on its own: when a `bundle*`
-task is on the command line the ABI splits are off for the whole run, the GitHub APKs too
-(`NativeAppConventionPlugin`).
+compile-time `false` there, so R8 drops every `if (BuildConfig.PLAY) …` and `PlayHooks`; but R8's mapping,
+whose hash is the dex's `r8-map-id`, holds line numbers, and a Kotlin file's inlined code is numbered past its
+last line. So a main source file the Play build touches keeps its number of lines: each hook (`PackGateView`,
+`PacksFragment`, `MainFragment`, `AboutFragment`) sits on an existing line, names written in full, and nothing
+is added to `PackStore` (one member appended at its end changed the map id). Check: `assembleRelease` with a
+fixed `-PbuildTimestamp` before and after at the same HEAD (`git restore --source=<branch> --worktree -- .`
+over a detached base keeps `git describe`), then every entry's CRC and size the same (`unzip -lv`). Run
+`bundlePlay` on its own: when a `bundle*` task is on the command line the ABI splits are off for the whole
+run, the GitHub APKs too (`NativeAppConventionPlugin`).
 
 ### detekt sees syntax only
 

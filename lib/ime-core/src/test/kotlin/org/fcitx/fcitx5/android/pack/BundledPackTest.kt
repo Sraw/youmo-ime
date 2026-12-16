@@ -32,7 +32,7 @@ class BundledPackTest {
     private fun install(bundled: ByteArray?): ImportResult? = BundledPack.install(
         open = { bundled?.let { opened++; ByteArrayInputStream(it) } },
         status = shelf::status,
-        import = { input, still -> if (still()) shelf.import(input) else null },
+        import = { shelf.import(it) },
     )
 
     private fun installed() = (shelf.status(PackKind.TEXT) as PackStatus.Ready).manifest.version
@@ -124,10 +124,10 @@ class BundledPackTest {
         val result = BundledPack.install(
             open = { ByteArrayInputStream(bundled) },
             status = shelf::status,
-            import = { input, still ->
-                // the user's import lands between the head read and the bundled pack's import
+            import = { input ->
+                // the user's import lands between the head read and the bundled pack's import, which reads under the same lock
                 shelf.import(ByteArrayInputStream(text(version = 4)))
-                if (still()) shelf.import(input) else null
+                shelf.import(input)
             },
         )
         assertNull(result)

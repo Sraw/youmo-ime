@@ -334,23 +334,4 @@ object PackStore {
     private const val VERIFY_AFTER_MS = 30_000L
     private const val CHARGING_POLL_MS = 15L * 60 * 1000
     private const val RECENTLY_MS = 10L * 60 * 1000
-
-    // below the rest, and only the Play build calls it: a line moved above would change the GitHub APK's R8 mapping
-    /** [import], only while [still] holds under the import lock: the Play build's pack never replaces one the user imported meanwhile. */
-    suspend fun importIf(still: () -> Boolean, input: InputStream): ImportResult? = importing.withLock {
-        if (!still()) return@withLock null
-        withContext(Dispatchers.IO) {
-            imported = true
-            val result = shelf.import(input.buffered(BUFFER)) { _, _ -> }
-            Timber.i("pack import: %s", describe(result))
-            if (result is ImportResult.Imported) {
-                try {
-                    changed(listOf(result.manifest.kind))
-                } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
-                    Timber.e(e, "after a pack import")
-                }
-            }
-            result
-        }
-    }
 }

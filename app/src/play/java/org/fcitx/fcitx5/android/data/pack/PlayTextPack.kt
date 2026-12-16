@@ -48,7 +48,7 @@ import java.lang.ref.WeakReference
 import kotlin.concurrent.thread
 
 /**
- * The text pack Play downloads after the install (the fast-follow asset pack `textpack`): imported through [PackStore.importIf],
+ * The text pack Play downloads after the install (the fast-follow asset pack `textpack`): imported through [PackStore.import],
  * then removed, so one copy stays. [BundledPackFlow] decides; this wires it to Play, the gate's text and the app's activities.
  */
 object PlayTextPack {
@@ -160,7 +160,7 @@ object PlayTextPack {
             BundledPack.install(
                 open = { file.takeIf { it.isFile }?.inputStream() },
                 status = PackStore::status,
-                import = { input, still -> runBlocking { PackStore.importIf(still, input) } },
+                import = { runBlocking { PackStore.import(it) } },
             )
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             Timber.e(e, "text pack not imported")
