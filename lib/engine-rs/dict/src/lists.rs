@@ -1,0 +1,268 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! What `pinyin` reads beside the model: dictionaries, curated lists (lexicon/) and tones.
+
+use crate::pinyin::PinyinBuilder;
+use crate::text::{Ordered, Result, before, each_line, ensure, hex};
+use std::collections::{BTreeMap, HashSet};
+use youmo_engine::data::{Misreading, ToneTable};
+use youmo_engine::pinyin::syllables;
+use youmo_engine::reading::ToneMark;
+use youmo_engine::user::source_text::{fields, is_blank, java_float, trim};
+
+/// A list's words, the first field of each line.
+pub fn words(text: &str) -> HashSet<String> {
+    text.lines()
+        .map(|l| trim(before(l, '\t')))
+        .filter(|w| !w.is_empty() && !w.starts_with('#'))
+        .map(Into::into)
+        .collect()
+}
+
+/// `pin'yin` as syllable ids, None for one the engine does not know.
+pub fn syllable_ids(pinyin: &str) -> Option<Vec<i32>> {
+    pinyin.split('\'').map(|s| Some(syllables().id(s)).filter(|&id| id >= 0)).collect()
+}
+
+/// A curated list, `word<TAB>pin'yin[<TAB>...]` a line, `#` comments: each word's readings, in order.
+pub fn curated(text: &str, source: &str) -> Result<Ordered<String, Vec<String>>> {
+    let mut out = Ordered::new();
+    each_line(text, source, |line, _| {
+        if is_blank(line) || line.starts_with('#') {
+            return Ok(());
+        }
+        let mut f = line.split('\t').map(trim);
+        let (word, reading) = (f.next().unwrap_or_default(), f.next().unwrap_or_default());
+        ensure!(
+            syllable_ids(reading).is_some_and(|s| s.len() == word.chars().count()),
+            "\"{reading}\" is no reading of {word}"
+        );
+        out.entry(word.to_string(), Vec::new).push(reading.to_string());
+        Ok(())
+    })?;
+    Ok(out)
+}
+
+/// Words often misread (般若 bō rě, not ban ruo) from `lexicon/misreadings.tsv`, each with its true reading as typed:
+/// the dictionary has both readings, the misread ones lower, so the candidate shows the right one.
+pub fn misreadings(text: &str, source: &str) -> Result<Vec<(Misreading, String)>> {
+    let mut out = Vec::new();
+    each_line(text, source, |line, _| {
+        if is_blank(line) || line.starts_with('#') {
+            return Ok(());
+        }
+        let f: Vec<&str> = line.split('\t').map(trim).collect();
+        ensure!(f.len() >= 3 && f.iter().all(|f| !f.is_empty()), "expected \"word<TAB>reading<TAB>misreadings\"");
+        let (word, reading) = (f[0], f[1]);
+        let spelt = reading.split(' ').filter(|s| !s.is_empty()).map(|s| ToneMark::parse(s).map(|r| r.0));
+        let typed = spelt.collect::<Option<Vec<_>>>().map(|s| s.join("'")).unwrap_or_default();
+        let misread: Vec<String> = f[2].split(',').map(Into::into).collect();
+        for r in std::iter::once(&typed).chain(&misread) {
+            let ids = syllable_ids(r).ok_or_else(|| format!("\"{r}\" is no reading of {word}"))?;
+            ensure!(ids.len() == word.chars().count(), "not a syllable a character: {line}");
+        }
+        ensure!(!misread.contains(&typed), "a misreading is the reading: {line}");
+        out.push((Misreading { word: word.into(), reading: reading.into(), misread }, typed));
+        Ok(())
+    })?;
+    Ok(out)
+}
+
+/// Reads libime's dictionary text with `lexicon/`'s corrections; an unknown syllable is skipped and counted.
+pub struct Dictionary {
+    pub removed: HashSet<String>,
+    pub readings: Ordered<String, Vec<String>>,
+    /// Each with its reading as typed first, then the misread ones.
+    pub misread: Ordered<String, Vec<String>>,
+    pub entries: usize,
+    /// Readings of the dictionaries left out or replaced.
+    pub corrections: usize,
+    /// Unknown syllable to how many readings it made us skip.
+    pub unknown: BTreeMap<String, usize>,
+    pub skipped: usize,
+}
+
+// a misread reading's log10 beside the right one's
+const MISREAD_WEIGHT: f32 = -1.0;
+
+impl Dictionary {
+    pub fn read(&mut self, text: &str, source: &str, into: &mut PinyinBuilder) -> Result<()> {
+        each_line(text, source, |line, _| {
+            let f = fields(line);
+            if f.is_empty() {
+                return Ok(());
+            }
+            ensure!((2..=3).contains(&f.len()), "expected \"word pinyin [weight]\", got \"{line}\"");
+            let weight = match f.get(2) {
+                Some(w) => java_float(w).ok_or_else(|| format!("bad weight \"{w}\""))?,
+                None => 0.0,
+            };
+            let word = f[0].to_string();
+            if self.removed.contains(&word) || self.readings.get(&word).is_some() || self.misread.get(&word).is_some() {
+                self.corrections += 1;
+                return Ok(());
+            }
+            self.add(&word, f[1], weight, into)
+        })
+    }
+
+    /// The words of the corrections, each under the readings listed: after every dictionary is read.
+    pub fn corrected(&mut self, into: &mut PinyinBuilder) -> Result<()> {
+        let mut all = Vec::new();
+        for (word, list) in &self.readings.entries {
+            if self.misread.get(word).is_none() {
+                all.extend(list.iter().map(|r| (word.clone(), r.clone(), 0.0)));
+            }
+        }
+        for (word, list) in &self.misread.entries {
+            let weight = |i| if i == 0 { 0.0 } else { MISREAD_WEIGHT };
+            all.extend(list.iter().enumerate().map(|(i, r)| (word.clone(), r.clone(), weight(i))));
+        }
+        for (word, reading, weight) in all {
+            if !self.removed.contains(&word) {
+                self.add(&word, &reading, weight, into)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn add(&mut self, word: &str, pinyin: &str, weight: f32, into: &mut PinyinBuilder) -> Result<()> {
+        if let Some(ids) = syllable_ids(pinyin) {
+            into.entry(word, ids, weight, 0)?;
+            self.entries += 1;
+            return Ok(());
+        }
+        let unknown: HashSet<&str> = pinyin.split('\'').filter(|s| syllables().id(s) < 0).collect();
+        for s in unknown {
+            *self.unknown.entry(s.into()).or_default() += 1;
+        }
+        self.skipped += 1;
+        Ok(())
+    }
+}
+
+fn syllable(marked: &str) -> Option<(i32, i32)> {
+    let (spelling, tone) = ToneMark::parse(marked)?;
+    Some((syllables().id(&spelling), tone)).filter(|s| s.0 >= 0)
+}
+
+/// pinyin-data's `U+597D: hǎo,hào` lines: character, syllable, tone; an untypable syllable (ê̄) is skipped.
+pub fn char_tones(text: &str, source: &str, mut add: impl FnMut(i32, i32, i32) -> Result<()>) -> Result<()> {
+    each_line(text, source, |line, _| {
+        let body = trim(before(line, '#'));
+        if body.is_empty() {
+            return Ok(());
+        }
+        let (cp, readings) = body
+            .strip_prefix("U+")
+            .and_then(|b| b.split_once(':'))
+            .and_then(|(cp, r)| Some((hex(cp)?, r)))
+            .ok_or("expected \"U+XXXX: reading,reading\"")?;
+        if cp < ToneTable::MAX_CODE_POINT {
+            for (s, t) in readings.split([',', ' ']).filter_map(syllable) {
+                add(cp, s, t)?;
+            }
+        }
+        Ok(())
+    })
+}
+
+/// A toned reading (`ài hào`) of [word]; None without one syllable a character.
+pub fn toned(word: &str, reading: &str) -> Option<(Vec<i32>, Vec<i32>)> {
+    let read: Vec<(i32, i32)> =
+        trim(reading).split(' ').filter(|s| !s.is_empty()).map(syllable).collect::<Option<_>>()?;
+    (!read.is_empty() && read.len() == word.chars().count()).then(|| read.into_iter().unzip())
+}
+
+/// phrase-pinyin-data's `爱好: ài hào` lines; a word without one syllable a character is skipped.
+pub fn phrase_tones(text: &str, source: &str, into: &mut PinyinBuilder) -> Result<()> {
+    each_line(text, source, |line, _| {
+        let body = trim(before(line, '#'));
+        if body.is_empty() {
+            return Ok(());
+        }
+        let (word, reading) =
+            body.split_once(':').filter(|(w, _)| !w.is_empty()).ok_or("expected \"word: reading\"")?;
+        let word = trim(word);
+        toned(word, reading).map_or(Ok(()), |(s, t)| into.word_tones(word, s, t))
+    })
+}
+
+/// `lexicon/tones.tsv`'s lines: unlike a downloaded list's, one without one syllable a character is an error.
+pub fn curated_tones(text: &str, source: &str, into: &mut PinyinBuilder) -> Result<()> {
+    each_line(text, source, |line, _| {
+        if is_blank(line) || line.starts_with('#') {
+            return Ok(());
+        }
+        let f: Vec<&str> = line.split('\t').map(trim).collect();
+        ensure!(f.len() >= 2 && !f[0].is_empty(), "expected \"word<TAB>reading<TAB>date<TAB>note\"");
+        let (s, t) =
+            toned(f[0], f[1]).ok_or_else(|| format!("\"{}\" is not a syllable a character of {}", f[1], f[0]))?;
+        into.word_tones(f[0], s, t)
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pinyin::tests::ids;
+
+    #[test]
+    fn a_curated_list_is_refused_at_a_reading_the_engine_does_not_know() {
+        let list = curated("# a list\n行 行\n", "l").err().unwrap();
+        assert_eq!(list.0, "l:2: \"\" is no reading of 行 行");
+        let list = curated("行\txing\t2026\n行\thang\n\u{20BB7}野\tji'ye\n", "l").unwrap();
+        assert_eq!(list.entries[0], ("行".into(), vec!["xing".into(), "hang".into()]));
+        assert_eq!(list.entries.len(), 2);
+    }
+
+    #[test]
+    fn a_misread_word_has_its_reading_typed_and_the_misread_ones() {
+        let read = misreadings("般若\tbō rě\tban'ruo,bo'ruo\tnote\n律\tlǜ\tlu\n", "m").unwrap();
+        assert_eq!((read[0].1.as_str(), read[0].0.misread.len(), read[1].1.as_str()), ("bo're", 2, "lv"));
+        for (line, wrong) in [
+            ("般若\tbō rě", "expected \"word<TAB>reading<TAB>misreadings\""),
+            ("般若\tbō rě\tban", "not a syllable a character: 般若\tbō rě\tban"),
+            ("般若\tbō rě\tbo're", "a misreading is the reading: 般若\tbō rě\tbo're"),
+            ("般若\tbō rě\tban'xx", "\"ban'xx\" is no reading of 般若"),
+        ] {
+            assert_eq!(misreadings(line, "m").unwrap_err().0, format!("m:1: {wrong}"));
+        }
+    }
+
+    #[test]
+    fn a_dictionary_is_corrected_by_the_lists() {
+        let mut into = PinyinBuilder::new(&["base".into()]).unwrap();
+        let mut d = Dictionary {
+            removed: words("坏词\tnote\n# x\n"),
+            readings: curated("行\txing", "r").unwrap(),
+            misread: Ordered::new(),
+            entries: 0,
+            corrections: 0,
+            unknown: BTreeMap::new(),
+            skipped: 0,
+        };
+        d.misread.put("般若".into(), vec!["bo're".into(), "ban'ruo".into()]);
+        d.read("坏词 huai'ci\n行 hang 0.5\n好 hao -0.5\n诶 ei'xx\n般若 ban'ruo\n", "t", &mut into).unwrap();
+        d.corrected(&mut into).unwrap();
+        assert_eq!((d.entries, d.corrections, d.skipped), (4, 3, 1));
+        assert_eq!(d.unknown.keys().collect::<Vec<_>>(), ["xx"]);
+        assert_eq!(d.read("好", "t", &mut into).unwrap_err().0, "t:1: expected \"word pinyin [weight]\", got \"好\"");
+    }
+
+    #[test]
+    fn tones_are_read_by_their_marks() {
+        let mut got = Vec::new();
+        char_tones("# x\nU+597D: hǎo,hào  # 好\nU+8BF6: ê̄ ei1\n", "c", |c, s, t| {
+            got.push((c, s, t));
+            Ok(())
+        })
+        .unwrap();
+        let hao = syllables().id("hao");
+        assert_eq!(got, [(0x597D, hao, 3), (0x597D, hao, 4), (0x8BF6, syllables().id("ei"), 1)]);
+        assert!(char_tones("597D: hǎo", "c", |_, _, _| Ok(())).is_err());
+        assert_eq!(toned("爱好", "ài hào"), Some((ids("ai hao"), vec![4, 4])));
+        assert_eq!(toned("爱好", "ài"), None);
+    }
+}

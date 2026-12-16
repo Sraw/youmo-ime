@@ -4,49 +4,13 @@
  */
 package org.fcitx.fcitx5.android.dicttool
 
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.CharLevels
-import org.fcitx.fcitx5.android.engine.data.CharLevelsBuilder
-import org.fcitx.fcitx5.android.engine.data.CodeTableReader
-import org.fcitx.fcitx5.android.engine.data.DataFile
-import org.fcitx.fcitx5.android.engine.data.DataFormatException
-import org.fcitx.fcitx5.android.engine.data.Misreadings
-import org.fcitx.fcitx5.android.engine.data.PinyinData
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.data.ReadingSource
-import org.fcitx.fcitx5.android.engine.data.SourceException
-import org.fcitx.fcitx5.android.engine.data.ToneSources
-import org.fcitx.fcitx5.android.engine.data.WordIndex
-import org.fcitx.fcitx5.android.engine.data.WordLayers
-import org.fcitx.fcitx5.android.engine.data.forEachNumberedLine
-import org.fcitx.fcitx5.android.engine.english.EnglishDataBuilder
-import org.fcitx.fcitx5.android.engine.english.EnglishText
-import org.fcitx.fcitx5.android.engine.runtime.Engines
-import org.fcitx.fcitx5.android.engine.phrase.Chaizi
-import org.fcitx.fcitx5.android.engine.phrase.CharInfo
-import org.fcitx.fcitx5.android.engine.phrase.CharInfoBuilder
-import org.fcitx.fcitx5.android.engine.phrase.EmojiData
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
-import org.fcitx.fcitx5.android.engine.stroke.Strokes
-import org.fcitx.fcitx5.android.engine.table.TableText
-import org.fcitx.fcitx5.android.engine.user.WordPack
-import org.fcitx.fcitx5.android.host.ChineseConverter
-import org.fcitx.fcitx5.android.host.OpenCCData
-import org.fcitx.fcitx5.android.input.voice.HotwordSpelling
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.FileNotFoundException
 import java.io.IOException
-import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.nio.channels.FileChannel
 import java.util.Formatter
-import java.util.Locale
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
-import java.util.zip.ZipFile
-import kotlin.math.abs
 import kotlin.system.exitProcess
 
 /** A command as [runCli] knows it: its [synopsis] lists the flags it takes (bracketed: optional; each takes a value). */
@@ -60,121 +24,6 @@ private class Command(val synopsis: String, about: String, val inputs: IntRange 
 
 private val COMMANDS = listOf(
     Command(
-        "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
-        """
-            compile a pinyin dictionary and model, from
-            libime's text and word packs (.words), each
-            pack a layer of its own; the text's words
-            corrected by lexicon/'s lists; the tones of
-            Unihan's readings (likeliest list first), of
-            phrase-pinyin-data's words and tones.tsv's
-        """,
-        action = ::pinyin,
-    ),
-    Command(
-        "table -o <out> [--words <pack.words>] [--pinyin <pinyin.data>] <table.txt>",
-        """
-            compile a code table, with the words of a
-            word pack and of compiled pinyin data its
-            组词规则 can code, the commonest first
-        """,
-        inputs = 1..1,
-    ) { options, out -> table(options.output!!, options.inputs.single(), options.words, options.pinyin, out) },
-    Command(
-        "wubi98 -o <out.txt> <98五笔含词表.txt> [<wbpy.txt>]",
-        """
-            98wubi-tables' table as the text table
-            `table` compiles; with libime's wbpy.txt,
-            its pinyin entries too (98 五笔拼音)
-        """,
-        inputs = 1..2,
-    ) { options, out ->
-        val source = options.inputs[0]
-        val pinyin = options.inputs.getOrNull(1)
-        val entries = File(options.output!!).bufferedWriter().use { writer ->
-            if (pinyin == null) {
-                Wubi98.convert(File(source).readBytes(), source, null, writer)
-            } else {
-                File(pinyin).useLines { Wubi98.convert(File(source).readBytes(), source, it, writer) }
-            }
-        }
-        out.appendLine("wrote ${options.output}: $entries entries${if (pinyin != null) " and $pinyin's pinyin entries" else ""}")
-    },
-    Command(
-        "opencc -o <out> <STPhrases.txt> <STCharacters.txt> <TWVariants.txt>",
-        """
-            OpenCC 1.2.0's s2tw dictionaries as the
-            data ChineseConverter maps (OpenCCData)
-        """,
-        inputs = 3..3,
-    ) { options, out ->
-        // by position: another order (STCharacters first) would convert character by character and still compile
-        val names = options.inputs.map { File(it).nameWithoutExtension }
-        require(names == ChineseConverter.S2TW) { "expected ${ChineseConverter.S2TW.joinToString(" ") { "$it.txt" }} in that order, got ${names.joinToString(" ")}" }
-        val bytes = OpenCCData.write(options.inputs.map { OpenCCData.parse(File(it).readText()) })
-        File(options.output!!).writeBytes(bytes)
-        out.appendLine("wrote ${options.output}: ${bytes.size} bytes")
-    },
-    Command("strokes -o <out> <stroke-order.tsv> <stroke-kinds.tsv>", "compile each character's one stroke order: the shapes, then the kinds of the rest", 2..2) { options, out ->
-        strokes(options.output!!, options.inputs[0], options.inputs[1], out)
-    },
-    Command(
-        "emoji -o <out> --test <emoji-test.txt> [--lexicon <emoji.tsv>] [--pinyin <pinyin.data>] <annotations/zh.xml>",
-        """
-            the emoji panel's groups and the Chinese
-            words emoji stand for, from Unicode's
-            emoji-test.txt, CLDR's annotations and
-            lexicon/emoji.tsv's edits (EmojiAnnotations),
-            each word's pinyin as the data reads it
-        """,
-        inputs = 1..1,
-    ) { options, out -> emoji(options, out) },
-    Command(
-        "chaizi -o <out> --pinyin <pinyin.data> <chaizi-jt.txt>",
-        """
-            characters by the pinyin of their parts,
-            from the open 汉语拆字字典 (kfcd/chaizi)
-        """,
-        inputs = 1..1,
-    ) { options, out -> chaizi(options, out) },
-    Command(
-        "charinfo -o <out> --unihan <Unihan.zip> --radicals <CJKRadicals.txt> --chaizi <chaizi-jt.txt> --strokes <stroke.dict.yaml> --orders <stroke-order.tsv> --pinyin <pinyin.data> [--cover <chars.txt>]",
-        """
-            each character's radical, strokes, parts and
-            stroke order, for its card: Unihan's kRSUnicode
-            and kTotalStrokes, CJKRadicals, kfcd/chaizi,
-            rime-stroke's orders where Unihan counts none,
-            the mainland's orders, each stroke's shape
-            (lexicon/stroke-order.tsv; one unlike Unihan's
-            count or, in the five kinds, rime-stroke's
-            orders with no note why, or noted with
-            nothing to excuse, fails);
-            how many of the characters handwriting knows
-            (--cover) have each, and readings, checked
-        """,
-        inputs = 0..0,
-    ) { options, out -> charInfo(options, out) },
-    Command(
-        "charlevels -o <out> --unihan <Unihan.zip> <TSCharacters.txt>",
-        """
-            each listed character's group for 生僻字屏蔽:
-            the 通用规范汉字表's three levels (Unihan's
-            kTGH; not its 8,105 characters ranked 1 to
-            8,105 once each fails), and the traditional
-            characters OpenCC's TSCharacters.txt makes
-            one of them
-        """,
-        inputs = 1..1,
-    ) { options, out -> charLevels(options, out) },
-    Command(
-        "hotwords -o <out> <pack.words>",
-        """
-            a word pack's words as the voice recognizer's
-            hotwords (HotwordSpelling.spelled)
-        """,
-        inputs = 1..1,
-    ) { options, _ -> File(options.output!!).writeText(hotwords(File(options.inputs.single()).readLines())) },
-    Command(
         "mix -o <out.arpa> --lm <lm.arpa> [--weight <w>] [--cutoffs <bigram>,<trigram>] <corpus>...",
         """
             mix a model with n-grams counted in chat:
@@ -185,27 +34,16 @@ private val COMMANDS = listOf(
         """,
         action = ::mix,
     ),
-    Command("check <pinyin data> <lm.arpa>", "compare compiled scores with the model", 2..2) { options, out ->
-        check(options.inputs[0], options.inputs[1], out)
-    },
     Command(
-        "words -o <out.tsv> --data <pinyin.data> [--min-count <n>] [--sketch-bits <n>] <shard.parquet>...",
+        "words -o <runs.tsv> --known <known.txt> [--min-count <n>] [--sketch-bits <n>] <shard.parquet>...",
         """
-            the words the pages use that the data lacks
-            (NewWords); --sketch-bits as clean's, though
+            the runs the pages use, those of <known.txt>
+            (youmo-dict's `known`) marked: its `surprise`
+            fills in the last column (NewWords); --sketch-bits as clean's, though
             it keeps a sketch for each length, 2 to 4:
             three times the memory, up to 12 GB at 30
         """,
         action = ::words,
-    ),
-    Command(
-        "pack -o <out.words> --data <pinyin.data> --layer <name> [--min-count <n>] [--min-pmi <x>] [--min-entropy <x>] [--min-surprise <x>] [--only <words.txt>] [--lexicon <add.tsv>] <candidates.tsv>",
-        """
-            a word pack (WordPack) of the candidates that pass,
-            or of the words a curated list takes (lexicon/)
-        """,
-        inputs = 1..1,
-        action = ::pack,
     ),
     Command(
         "cc -o <out dir> --crawl <CC-MAIN-...> [--from <n>] --files <n> [--base <url>]",
@@ -239,7 +77,6 @@ private val COMMANDS = listOf(
         """,
         action = ::englishLm,
     ),
-    Command("english -o <out> --lm <english.arpa>", "compile the English words and model (EnglishData)", 0..0, ::english),
     Command(
         "prune -o <out.arpa> --lm <lm.arpa> --threshold <t> [--start-prob <p>]",
         """
@@ -289,9 +126,6 @@ fun runCli(args: Array<String>, out: Appendable, err: Appendable): Int {
     } catch (e: SourceException) {
         err.appendLine(e.message)
         1
-    } catch (e: DataFormatException) {
-        err.appendLine(e.message)
-        1
     } catch (e: IOException) {
         err.appendLine(e.toString())
         1
@@ -308,45 +142,16 @@ private class Options(
     val inputs: List<String>,
     val weight: Double,
     val cutoffs: Pair<Int, Int>,
-    /** `words`, `pack`: the pinyin data whose words are known. */
-    val data: String?,
-    /** `words`: how often a run must occur to be a candidate; `pack`: to go in. */
+    /** `words`: how often a run must occur to be written. */
     val minCount: Int,
-    /** `pack`: the layer the words are of, and the least pmi, entropy (either side) and surprise a candidate needs. */
-    val layer: String?,
-    val minPmi: Double,
-    val minEntropy: Double,
-    val minSurprise: Double,
-    /** `pack`: a file of the only words that may go in (the first field of each line), if any; `examples`: the words. */
+    /** `examples`: a file of the words (the first field of each line). */
     val only: String?,
     val perWord: Int,
-    /** `pack`: a curated list, `word<TAB>reading...` (lexicon/add.tsv): its words and no other; `emoji`: lexicon/emoji.tsv. */
-    val lexicon: String?,
     /** `clean`: the line sketch's width; `words`: the widest of its run sketches. */
     val sketchBits: Int,
-    /** `pinyin`: lexicon/remove.tsv, words the dictionaries have wrongly, and lexicon/readings.tsv, readings put right. */
-    val remove: String?,
-    val readings: String?,
-    val misreadings: String?,
-    /** `pinyin`: Unihan's readings as mozillazg/pinyin-data lists them, `,` between the files; its phrase list; lexicon/tones.tsv. */
-    val charTones: String?,
-    val phraseTones: String?,
-    val tones: String?,
-    /** `table`: a word pack whose words go in, coded by the table's rules. */
-    val words: String?,
-    /** `table`: compiled pinyin data whose words go in too; `emoji`: that reads the words. */
-    val pinyin: String?,
-    val test: String?,
-    /** `charinfo`: Unicode's Unihan.zip and CJKRadicals.txt, kfcd/chaizi's chaizi-jt.txt, rime-stroke's dictionary, and the characters handwriting knows. */
-    val unihan: String?,
-    val radicals: String?,
-    val chaizi: String?,
-    val strokes: String?,
-    val orders: String?,
-    val cover: String?,
     val vocabulary: Int,
     val tokens: Long,
-    /** `english-lm`: a spell dictionary (fcitx's .fscd) whose words are none of the pages' slips. */
+    /** `words`: the words the data has; `english-lm`: a spell dictionary (fcitx's .fscd) whose words are none of the pages' slips. */
     val known: String?,
     /** `prune`: the least relative entropy an n-gram must be worth to stay. */
     val threshold: Double,
@@ -370,11 +175,6 @@ private class Options(
         const val WEIGHT = 0.6
         val CUTOFFS = 2 to 2
         const val MIN_COUNT = 50
-        // a run ten times as frequent as its parts predict, with a handful of different neighbours
-        const val MIN_PMI = 1.0
-        const val MIN_ENTROPY = 1.5
-        // no least surprise by default: on FineWeb-2 it told the model's domain apart more than phrases from words
-        val MIN_SURPRISE = Double.NEGATIVE_INFINITY
 
         const val MAX_SKETCH_BITS = 30
 
@@ -429,33 +229,12 @@ private class Options(
                 inputs = inputs,
                 weight = values.read("--weight", WEIGHT) { it.toDoubleOrNull()?.takeIf { w -> w in 0.0..1.0 } } ?: return null,
                 cutoffs = values.read("--cutoffs", CUTOFFS, ::cutoffsOf) ?: return null,
-                data = values["--data"],
                 minCount = values.count("--min-count", MIN_COUNT, 1..Int.MAX_VALUE) ?: return null,
-                layer = values["--layer"]?.let { it.takeIf(WordPack::validLayer) ?: return null },
-                minPmi = values.read("--min-pmi", MIN_PMI) { it.toDoubleOrNull()?.takeIf(Double::isFinite) } ?: return null,
-                minEntropy = values.read("--min-entropy", MIN_ENTROPY) { it.toDoubleOrNull()?.takeIf(Double::isFinite) } ?: return null,
-                minSurprise = values.read("--min-surprise", MIN_SURPRISE) { it.toDoubleOrNull()?.takeIf(Double::isFinite) } ?: return null,
                 only = values["--only"],
                 perWord = values.count("--per-word", Examples.PER_WORD, 1..Int.MAX_VALUE) ?: return null,
                 crawl = Crawl.parse(values) ?: return null,
-                lexicon = values["--lexicon"],
                 // past 30 the cells would not fit an array
                 sketchBits = values.count("--sketch-bits", NewWords.SKETCH_BITS, NewWords.MIN_SKETCH_BITS..MAX_SKETCH_BITS) ?: return null,
-                remove = values["--remove"],
-                readings = values["--readings"],
-                misreadings = values["--misreadings"],
-                charTones = values["--char-tones"],
-                phraseTones = values["--phrase-tones"],
-                tones = values["--tones"],
-                words = values["--words"],
-                pinyin = values["--pinyin"],
-                test = values["--test"],
-                unihan = values["--unihan"],
-                radicals = values["--radicals"],
-                chaizi = values["--chaizi"],
-                strokes = values["--strokes"],
-                orders = values["--orders"],
-                cover = values["--cover"],
                 // the start's id must fit an n-gram key too (EnglishCounts)
                 vocabulary = values.count("--vocabulary", VOCABULARY, 1 until NgramKey.MAX_WORDS - 2) ?: return null,
                 tokens = values.read("--tokens", Long.MAX_VALUE) { it.toLongOrNull()?.takeIf { n -> n >= 1 } } ?: return null,
@@ -470,58 +249,6 @@ private class Options(
 
 private fun wordList(file: File): LinkedHashSet<String> = file.useLines { lines ->
     lines.map { it.substringBefore('\t').trim() }.filter { it.isNotEmpty() && !it.startsWith('#') }.toCollection(LinkedHashSet())
-}
-
-/** Whether a candidate passes the thresholds; an unmeasured entropy (NaN) fails it only when the pmi asked for is lower. */
-private fun Options.passes(c: CandidateRow): Boolean {
-    if (c.known || c.count < minCount || c.surprise < minSurprise) return false
-    val entropy = minOf(c.leftEntropy, c.rightEntropy)
-    return when {
-        entropy.isNaN() -> c.pmi >= minPmi
-        c.text.length == 2 -> entropy >= minEntropy
-        else -> c.pmi >= minPmi && entropy >= minEntropy
-    }
-}
-
-/** Whether a character of [text] is one the model all but never saw (a traditional one, a typo). */
-private fun rare(data: PinyinData, text: String): Boolean =
-    text.indices.any { i -> data.wordIndex.find(text, i, i + 1).let { it < 0 || data.model.score(it) < RARE_CHAR } }
-
-/** A curated list, `word<TAB>pin'yin[<TAB>...]` a line, `#` comments; @throws SourceException on a bad reading. */
-private fun curated(file: File, each: (text: String, reading: String) -> Unit) = file.bufferedReader().use { reader ->
-    reader.forEachNumberedLine(file.path) { line, n ->
-        if (line.isBlank() || line.startsWith('#')) return@forEachNumberedLine
-        val f = line.split('\t')
-        val text = f[0].trim()
-        val reading = f.getOrNull(1)?.trim().orEmpty()
-        val syllables = reading.split('\'')
-        // by code point, as the dictionaries and misreadings.tsv count: a character past U+FFFF is two chars and a syllable
-        if (syllables.size != text.codePointCount(0, text.length) || syllables.any { Syllables.id(it) < 0 }) {
-            throw SourceException(file.path, n, "\"$reading\" is no reading of $text")
-        }
-        each(text, reading)
-    }
-}
-
-private fun lexicon(file: File): Map<String, String> = LinkedHashMap<String, String>().apply {
-    curated(file) { text, reading -> this[text] = reading }
-}
-
-private fun curatedReadings(file: File): Map<String, List<String>> = LinkedHashMap<String, MutableList<String>>().apply {
-    curated(file) { text, reading -> getOrPut(text) { ArrayList() } += reading }
-}
-
-/** @throws SourceException for a line that is no entry, or a syllable the engine does not know */
-private fun misreadings(file: File): List<Misreadings> {
-    val lines = file.readLines()
-    val entries = Misreadings.parse(lines.asSequence(), file.path)
-    // parse keeps no line numbers: each line parsed again alone for its entry's
-    lines.forEachIndexed { i, line ->
-        val entry = Misreadings.parse(sequenceOf(line), file.path).singleOrNull() ?: return@forEachIndexed
-        val bad = (listOf(entry.typed) + entry.misread).firstOrNull { r -> r.split('\'').any { Syllables.id(it) < 0 } } ?: return@forEachIndexed
-        throw SourceException(file.path, i + 1, "\"$bad\" is no reading of ${entry.word}")
-    }
-    return entries
 }
 
 /** Each chat-like page's texts as a JSON array of strings, a line a page, gzipped (for the eval-set tools). */
@@ -580,12 +307,9 @@ private fun clean(options: Options, out: Appendable) {
     out.appendLine("clean: $kept of $pages pages kept, $han Han characters")
 }
 
-/** The runs of Han characters the pages use that the data's base layer lacks, a [CandidateRow] line each. */
+/** The runs of Han characters the pages use, a [CandidateRow] line each, their surprise left for youmo-dict. */
 private fun words(options: Options, out: Appendable) {
-    val data = PinyinData.load(map(options.data!!))
-    // the base layer's words: the others are a pack's, the kind a pack is for
-    val known = HashSet<String>(data.vocabulary.size * 2)
-    for (id in 0 until data.vocabulary.size) if (data.layers.layer(id) == 0) known += data.vocabulary.word(id)
+    val known = File(options.known!!).readLines().toHashSet()
     val finder = NewWords(known, options.minCount, sketchBits = options.sketchBits)
     val shards = options.inputs.map(::File)
     var pages = 0
@@ -601,7 +325,6 @@ private fun words(options: Options, out: Appendable) {
         out.appendLine("pass ${finder.pass}: $pages pages")
         finder.nextPass()
     }
-    val surprise = Surprise(data)
     var all = 0
     var unknown = 0
     File(options.output!!).bufferedWriter().use { w ->
@@ -609,8 +332,7 @@ private fun words(options: Options, out: Appendable) {
             w.write(CandidateRow.HEADER + "\n")
             w.write("# chars\t${finder.chars}\n")
             finder.candidates { c ->
-                val s = surprise.of(c.text, c.count, finder.chars)
-                CandidateRow(c.text, c.count, c.year, c.pmi, c.leftEntropy, c.rightEntropy, s, c.known).writeTo(formatter)
+                CandidateRow(c.text, c.count, c.year, c.pmi, c.leftEntropy, c.rightEntropy, surprise = 0.0, c.known).writeTo(formatter)
                 all++
                 if (!c.known) unknown++
             }
@@ -619,7 +341,7 @@ private fun words(options: Options, out: Appendable) {
     out.appendLine("words: $all runs of at least ${options.minCount}, $unknown of them not in the data")
 }
 
-/** A line of `words`'s output; lexicon/tools/batches.py reads it by [HEADER]'s names too, so a column moved misleads neither. */
+/** A line of `words`'s output, as youmo-dict's `surprise` and `pack` read it; lexicon/tools/batches.py reads it by [HEADER]'s names too, so a column moved misleads neither. */
 private class CandidateRow(
     val text: String,
     val count: Int,
@@ -636,101 +358,8 @@ private class CandidateRow(
 
     companion object {
         const val HEADER = "# text\tcount\tyear\tpmi\tleft_entropy\tright_entropy\tsurprise\tknown"
-        private val FIELDS = HEADER.removePrefix("# ").split('\t').size
-
-        fun parse(line: String): CandidateRow {
-            val f = line.split('\t')
-            require(f.size == FIELDS && (f[7] == "0" || f[7] == "1")) { "expected \"${HEADER.removePrefix("# ")}\", got \"$line\"" }
-            return CandidateRow(f[0], f[1].toInt(), f[2].toInt(), f[3].toDouble(), f[4].toDouble(), f[5].toDouble(), f[6].toDouble(), f[7] == "1")
-        }
     }
 }
-
-/** @throws SourceException for a file of another kind or layout, or a line that is no candidate */
-private fun File.forEachCandidate(row: (CandidateRow) -> Unit) = bufferedReader().use { reader ->
-    reader.forEachNumberedLine(path) { line, n ->
-        if (n == 1 && line != CandidateRow.HEADER) throw SourceException(path, n, "not the output of words: expected \"${CandidateRow.HEADER}\"")
-        if (line.isNotBlank() && !line.startsWith('#')) row(CandidateRow.parse(line))
-    }
-}
-
-/** The candidates of `words` that pass, as a word pack scored on the model's unigram scale by count ([CountFit]). */
-private fun pack(options: Options, out: Appendable) {
-    val data = PinyinData.load(map(options.data!!))
-    val input = File(options.inputs.single())
-    // what a curator took, as it reads it: no threshold or guess of ours second-guesses that
-    val lexicon = options.lexicon?.let { lexicon(File(it)) }
-    // a list that says which runs are words: pmi and entropy only guess, and most of what they pass is not
-    val only = options.only?.let { wordList(File(it)) }
-    // two reads of the candidates rather than all in memory: there are millions
-    val known = ArrayList<Pair<Long, Float>>()
-    val dictionary = WordIndex(data.vocabulary, data.vocabulary.size)
-    val phrases = Phrases { text, from, to -> dictionary.find(text, from, to) >= 0 }
-    input.forEachCandidate { c ->
-        val id = data.wordIndex.find(c.text, 0, c.text.length)
-        // the base layer's alone: a curated word the model has took its score from an earlier fit
-        if (id >= 0 && id < data.model.vocabularySize && data.layers.layer(id) == 0) known += c.count.toLong() to data.model.score(id)
-        phrases.saw(c.text, c.count)
-    }
-    // the slope fitted too, not held at 1: the pages are not the model's kind of text
-    val fit = CountFit.of(known)
-    out.appendLine("fit: log10 P = %.3f + %.3f log10(count + 1), over ${known.size} words the model has".format(Locale.ROOT, fit.a, fit.b))
-    File(options.output!!).bufferedWriter().use { w ->
-        formatting(w) { formatter ->
-            w.write("${WordPack.HEADER}\n# layer: ${options.layer}\n")
-            if (lexicon != null) formatter.packCurated(lexicon, input, fit, options.minCount, out) else formatter.packPassing(options, data, phrases, only, input, fit, out)
-        }
-    }
-}
-
-/** A curated list's words: those among the candidates scored by count in their order, the rest after. */
-private fun Formatter.packCurated(lexicon: Map<String, String>, input: File, fit: CountFit, minCount: Int, out: Appendable) {
-    val unseen = lexicon.keys.toMutableSet()
-    var words = 0
-    input.forEachCandidate { c ->
-        if (unseen.remove(c.text)) {
-            packLine(c.text, lexicon.getValue(c.text), fit, c.count.toLong())
-            words++
-        }
-    }
-    // words from elsewhere (a reported missing word): scored as the least a candidate is counted
-    unseen.forEach { text ->
-        packLine(text, lexicon.getValue(text), fit, minCount.toLong())
-        words++
-    }
-    out.appendLine("pack: ${unseen.size} of the list's words not among the candidates, scored as seen $minCount times")
-    out.appendLine("pack: $words words")
-}
-
-private fun Formatter.packPassing(options: Options, data: PinyinData, phrases: Phrases, only: Set<String>?, input: File, fit: CountFit, out: Appendable) {
-    val readings = Readings(data)
-    var words = 0
-    var unread = 0
-    var rare = 0
-    input.forEachCandidate { c ->
-        val listed = only == null || c.text in only
-        if (!listed || !options.passes(c) || phrases.isPhrase(c.text, c.count)) return@forEachCandidate
-        if (rare(data, c.text)) {
-            rare++
-            return@forEachCandidate
-        }
-        val pinyin = readings.of(c.text)
-        if (pinyin == null) {
-            unread++
-            return@forEachCandidate
-        }
-        packLine(c.text, pinyin, fit, c.count.toLong())
-        words++
-    }
-    out.appendLine("pack: $words words, $rare left out for a character the model hardly has, $unread for want of a reading")
-}
-
-private fun Formatter.packLine(text: String, reading: String, fit: CountFit, count: Long) {
-    format("%s\t%s\t%.3f\n", text, reading, minOf(0f, fit.prob(count)))
-}
-
-// log10: a character under this in the model is as good as absent
-private const val RARE_CHAR = -6.5f
 
 private fun mix(options: Options, out: Appendable) {
     val lm = options.lm!!
@@ -740,7 +369,7 @@ private fun mix(options: Options, out: Appendable) {
     val (packFiles, corpora) = options.inputs.partition { it.endsWith(PACK_SUFFIX) }
     if (packFiles.isNotEmpty()) {
         val words = packFiles.flatMap { path ->
-            File(path).useLines { WordPack.parse(it, path) }.words.map { it.entry.text to it.score.toDouble() }
+            File(path).useLines { packWords(it, path) }
         }
         val before = base.size
         base = base.withUnigrams(words)
@@ -774,6 +403,21 @@ private fun mix(options: Options, out: Appendable) {
 }
 
 private const val PACK_SUFFIX = ".words"
+
+/** The words of a pack youmo-dict's `pack` made, with their log10 probabilities. */
+internal fun packWords(lines: Sequence<String>, source: String): List<Pair<String, Double>> {
+    val words = ArrayList<Pair<String, Double>>()
+    lines.forEachIndexed { i, line ->
+        if (i == 0 && line.trimEnd() != PACK_HEADER) throw SourceException(source, 1, "not a word pack: expected \"$PACK_HEADER\"")
+        if (line.isBlank() || line.startsWith('#')) return@forEachIndexed
+        val f = line.fields()
+        val score = f.getOrNull(2)?.toFloatOrNull()?.takeIf { f.size == 3 && it <= 0f } ?: throw SourceException(source, i + 1, "expected \"word pin'yin log10P\"")
+        words += f[0] to score.toDouble()
+    }
+    return words
+}
+
+private const val PACK_HEADER = "# youmo words 1"
 
 /** The words of fcitx's spell dictionary (`en_dict.fscd`): `FSCD0000`, the count, then per word a little-endian 16-bit weight and the word, 0-ended. */
 internal fun spellWords(bytes: ByteArray): List<String> {
@@ -841,297 +485,6 @@ private fun readEnglish(shards: List<File>, tokens: Long, run: (List<String>, Bo
 
 private class Enough : RuntimeException(null, null, false, false)
 
-private fun pinyin(options: Options, out: Appendable) {
-    val output = options.output!!
-    val lm = options.lm!!
-    val dicts = options.inputs
-    val builder = PinyinDataBuilder()
-    val counts = File(lm).bufferedReader().use { r ->
-        ArpaReader.read(r, lm) { words, prob, backoff ->
-            when (words.size) {
-                1 -> builder.unigram(words[0], prob, backoff)
-                2 -> builder.bigram(words[0], words[1], prob, backoff)
-                else -> builder.trigram(words[0], words[1], words[2], prob)
-            }
-        }
-    }
-    out.appendLine("model: ${counts.joinToString(" / ")} n-grams")
-    // readings.tsv checked as add.tsv is: an untypeable reading would take its word out of the data
-    val removed = options.remove?.let { wordList(File(it)) }.orEmpty()
-    val readings = options.readings?.let { curatedReadings(File(it)) }.orEmpty()
-    val misread = options.misreadings?.let { misreadings(File(it)) }.orEmpty()
-    val reader = PinyinDictReader(builder, removed, readings, misread.associate { it.word to (listOf(it.typed) + it.misread) })
-    val (packFiles, texts) = dicts.partition { it.endsWith(PACK_SUFFIX) }
-    val packs = packFiles.map { path -> File(path).useLines { WordPack.parse(it, path) } }
-    val layers = (listOf(WordLayers.BASE) + packs.map { it.layer }).distinct()
-    builder.layers(layers)
-    texts.forEach { path -> File(path).bufferedReader().use { reader.read(it, path) } }
-    reader.corrected()
-    if (reader.corrections > 0) out.appendLine("corrected: ${reader.corrections} readings of the dictionaries left out or replaced")
-    // scored as a user's pack, but a word the dictionary has stays in its layer; the first pack to list a word holds it
-    for ((path, pack) in packFiles.zip(packs)) {
-        val layer = layers.indexOf(pack.layer)
-        var scored = 0
-        for (word in pack.words) {
-            builder.entry(word.entry.text, word.entry.syllables, 0f, layer)
-            if (builder.unigramOf(word.entry.text) == null) {
-                builder.unigram(word.entry.text, word.score, 0f)
-                scored++
-            }
-        }
-        out.appendLine("${File(path).name}: ${pack.words.size} words in layer ${pack.layer}, $scored of them scored as the pack says")
-    }
-    out.appendLine("dictionary: ${reader.entries} readings")
-    if (reader.skipped > 0) {
-        out.appendLine("skipped ${reader.skipped} readings with unknown syllables: " +
-            reader.unknownSyllables.entries.joinToString(" ") { "${it.key}×${it.value}" })
-    }
-    if (misread.isNotEmpty()) out.appendLine("misread: ${misread.size} words, typed by their misreadings too")
-    // least trusted first: a later source's reading replaces an earlier one's; File.pathSeparator, as a path may hold a comma
-    options.charTones?.split(File.pathSeparator)?.forEach { charTones(it, builder) }
-    options.phraseTones?.let { path -> File(path).useLines { ToneSources.phrases(it, path, builder::wordTones) } }
-    val curated = { w: String, s: IntArray, t: ByteArray -> builder.wordTones(w, s, t, curated = true); Unit }
-    options.tones?.let { path -> File(path).useLines { ToneSources.curated(it, path, curated) } }
-    misread.forEach { ToneSources.word(it.word, it.reading, curated) }
-    val meta = mapOf("source" to (listOf(lm) + dicts).joinToString(",") { File(it).name }) +
-        misread.associate { Misreadings.META_PREFIX + it.word to Misreadings.meta(it) }
-    write(output, builder.build(meta), out)
-    val data = PinyinData.load(map(output))
-    out.appendLine("vocabulary: ${data.vocabulary.size} words, ${data.model.vocabularySize} of them in the model")
-    out.appendLine("trie: ${data.dictionary.nodeCount} nodes")
-    out.appendLine("tones: ${data.tones.characters} characters' readings, ${data.tones.exceptions} words' own")
-    out.appendLine("readings: ${data.charReadings.characters} characters' in order")
-}
-
-// each file's field lists readings a character's card shows, in order
-private fun charTones(path: String, builder: PinyinDataBuilder) {
-    val source = ReadingSource.of(File(path).name)
-    File(path).useLines {
-        ToneSources.chars(it, path) { cp, s, t ->
-            builder.charTone(cp, s, t)
-            source?.let { f -> builder.charReading(f, cp, s, t) }
-        }
-    }
-}
-
-private fun table(output: String, input: String, words: String?, pinyin: String?, out: Appendable) {
-    val reader = CodeTableReader()
-    File(input).bufferedReader().use { reader.read(it, input) }
-    val uncoded = TableText.codePhrases(reader)
-    out.appendLine("table: ${reader.entries} entries, ${reader.phrases.size - uncoded} phrases coded by the rules")
-    if (uncoded > 0) out.appendLine("$uncoded phrases the rules cannot code, left out")
-    if (words != null || pinyin != null) {
-        val pack = words?.let { path -> File(path).useLines { WordPack.parse(it, path) } }
-        val data = pinyin?.let { PinyinData.load(map(it), verify = false) }
-        val packed = pack?.words.orEmpty().map { it.entry.text to it.score }
-        val all = wordsByUse(packed, data)
-        val packScore = HashMap<String, Float>().apply { packed.forEach { (text, s) -> merge(text, s, ::maxOf) } }
-        val index = data?.wordIndex
-        fun score(text: String): Float {
-            val id = index?.find(text) ?: -1
-            val model = if (id < 0) Float.NEGATIVE_INFINITY else data!!.model.score(id)
-            return maxOf(model, packScore[text] ?: Float.NEGATIVE_INFINITY)
-        }
-        val added = TableText.addWords(reader, all, ::score) { it in packScore }
-        out.appendLine("words: ${added.fresh} new words and ${added.others} others of ${all.size} added, " +
-            "${added.dropped} of them left out as rare beside their code's commonest")
-    }
-    if (reader.strayCodes.isNotEmpty()) {
-        out.appendLine("${reader.strayCodes.size} entries use characters outside 键码, e.g. " +
-            reader.strayCodes.take(STRAY_EXAMPLES).joinToString(" | "))
-    }
-    write(output, reader.builder.build(), out)
-}
-
-/** Words of two or more Han characters, commonest first by the model's unigram score, then the dictionary's unscored. */
-internal fun wordsByUse(pack: List<Pair<String, Float>>, data: PinyinData?): List<String> {
-    fun han(text: String) = text.length >= 2 && text.all { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN }
-    val score = HashMap<String, Float>()
-    for ((text, s) in pack) if (han(text)) score.merge(text, s, ::maxOf)
-    val unscored = LinkedHashSet<String>()
-    if (data != null) {
-        for (id in 0 until data.vocabulary.size) {
-            val text = data.vocabulary.word(id)
-            if (!han(text)) continue
-            if (id < data.model.vocabularySize) score.merge(text, data.model.score(id), ::maxOf) else unscored += text
-        }
-    }
-    return score.entries.sortedByDescending { it.value }.map { it.key } + unscored.filter { it !in score }
-}
-
-private fun emoji(options: Options, out: Appendable) {
-    val input = options.inputs.single()
-    val emoji = EmojiAnnotations.emoji(File(options.test!!).readText())
-    val annotations = EmojiAnnotations.read(File(input).readText(), emoji)
-    var stale = 0
-    val words = EmojiAnnotations.words(annotations, options.lexicon?.let { File(it).readLines() }.orEmpty(), emoji) { stale++ }
-    // read as the settings read a word the user adds (Engines.pinyinOf), for the panel's search by pinyin
-    val engines = options.pinyin?.let(::pinyinEngines)
-    val pinyin = engines?.pinyinsOf(words.keys).orEmpty()
-    // the commoner word first, as the panel's search lists words alike (笑 before 孝); by word without the data
-    val sorted = words.keys.sorted()
-    val order = engines?.logProbs(sorted)?.let { p -> sorted.indices.sortedByDescending { p[it] }.map(sorted::get) } ?: sorted
-    val output = File(options.output!!)
-    output.writeText(EmojiData.format(emoji.groups, order.associateWith(words::getValue), EMOJI_HEADER, pinyin))
-    val unread = words.keys.count { pinyin[it] == null }
-    if (options.pinyin != null && unread > 0) out.appendLine("emoji: $unread words the pinyin data does not read: not found by search")
-    if (stale > 0) out.appendLine("emoji: $stale of the edits take out what is not there: CLDR has changed under them")
-    out.appendLine("emoji: ${emoji.groups.sumOf { it.second.size }} in the panel, ${annotations.size} annotated, ${words.size} words")
-    out.appendLine("wrote $output: ${output.length()} bytes")
-}
-
-private fun pinyinEngines(data: String) =
-    Engines({ path -> if (path == InputMethodCatalog.PINYIN_DATA) map(data) else throw FileNotFoundException(path) }, null)
-
-private val EMOJI_HEADER = """
-    emoji.data, ime-dict-tool's emoji: the panel's groups (@), then the Chinese words emoji stand for
-    from Unicode's emoji-test.txt and CLDR's annotations (Unicode-3.0, https://www.unicode.org/license.txt)
-""".trimIndent()
-
-private fun chaizi(options: Options, out: Appendable) {
-    val engines = pinyinEngines(options.pinyin!!)
-    val lines = File(options.inputs.single()).readLines()
-    val chars = lines.map { it.substringBefore('\t').trim() }.filter { it.codePointCount(0, it.length) == 1 }.distinct()
-    val p = engines.logProbs(chars)
-    val order = chars.indices.sortedByDescending { p[it] }.map(chars::get)
-    val spellings = ChaiziTable.spellings(lines.asSequence(), engines::charReading)
-    val found = ChaiziTable.bySpelling(spellings, order)
-    val output = File(options.output!!)
-    output.writeText(Chaizi.format(found, CHAIZI_HEADER))
-    out.appendLine("chaizi: ${chars.size} characters, ${spellings.size} of them by their parts, ${found.size} spellings")
-    out.appendLine("wrote $output: ${output.length()} bytes")
-}
-
-private val CHAIZI_HEADER = """
-    chaizi.data, ime-dict-tool's chaizi: characters by the pinyin of their parts, from the open
-    汉语拆字字典 (https://github.com/kfcd/chaizi, CC BY 3.0, https://creativecommons.org/licenses/by/3.0/)
-""".trimIndent()
-
-private fun charInfo(options: Options, out: Appendable) {
-    val builder = CharInfoBuilder()
-    ZipFile(options.unihan!!).use { zip ->
-        val entry = zip.getEntry(UNIHAN_RS) ?: throw FileNotFoundException("${options.unihan}: no $UNIHAN_RS")
-        zip.getInputStream(entry).bufferedReader().useLines { builder.unihan(it, UNIHAN_RS) }
-    }
-    File(options.radicals!!).useLines { builder.radicals(it, options.radicals) }
-    File(options.chaizi!!).useLines { builder.chaizi(it) }
-    File(options.strokes!!).useLines { lines ->
-        lines.dropWhile { it != "..." }.forEach { line ->
-            val f = line.split('\t')
-            if (f.size >= 2 && f[0].codePointCount(0, f[0].length) == 1 && f[1].all { it in Strokes.KEYS }) builder.strokes(f[0].codePointAt(0), f[1])
-        }
-    }
-    File(options.orders!!).useLines { builder.orders(it, options.orders) }
-    val output = File(options.output!!)
-    // written last: a failed check leaves the last file
-    val bytes = ByteArrayOutputStream().also { builder.build().writeTo(it) }.toByteArray()
-    val info = CharInfo.load(ByteBuffer.wrap(bytes))
-    out.appendLine("charinfo: ${info.size} characters, ${info.taken} of them taken apart")
-    options.cover?.let { checkCover(it, options, info, out) }
-    output.writeBytes(bytes)
-    out.appendLine("wrote $output: ${output.length()} bytes")
-}
-
-private fun charLevels(options: Options, out: Appendable) {
-    val builder = CharLevelsBuilder()
-    ZipFile(options.unihan!!).use { zip ->
-        val entry = zip.getEntry(UNIHAN_OTHER) ?: throw FileNotFoundException("${options.unihan}: no $UNIHAN_OTHER")
-        zip.getInputStream(entry).bufferedReader().useLines { builder.tgh(it, UNIHAN_OTHER) }
-    }
-    File(options.inputs.single()).useLines { builder.traditional(it) }
-    val bytes = ByteArrayOutputStream().also { builder.build().writeTo(it) }.toByteArray()
-    val levels = CharLevels.load(ByteBuffer.wrap(bytes))
-    val counts = (0 until levels.size).groupingBy { levels.levelAt(it) }.eachCount()
-    out.appendLine("charlevels: " + CharLevels.Level.entries.mapNotNull { l -> counts[l]?.let { "$l $it" } }.joinToString(", "))
-    val output = File(options.output!!)
-    output.writeBytes(bytes)
-    out.appendLine("wrote $output: ${output.length()} bytes")
-}
-
-// of the characters in [cover], the share having each part of the record; below its floor fails
-private fun checkCover(cover: String, options: Options, info: CharInfo, out: Appendable) {
-    val readings = PinyinData.load(map(options.pinyin!!)).charReadings
-    val chars = File(cover).readText().codePoints().filter { Character.UnicodeScript.of(it) == Character.UnicodeScript.HAN }.distinct().toArray()
-    // no characters to cover: every share would be 0/0, NaN, and pass
-    if (chars.isEmpty()) throw SourceException(cover, 0, "no Han characters to check")
-    val has = listOf<Pair<String, (Int) -> Boolean>>(
-        "readings" to { cp -> readings.of(cp).isNotEmpty() },
-        "radical" to { cp -> info.of(cp) != null },
-        "strokes" to { cp -> (info.of(cp)?.strokes ?: 0) > 0 },
-        PARTS to { cp -> info.of(cp)?.parts != null },
-        MAINLAND_ORDER to { cp -> info.of(cp)?.order != null },
-    )
-    for ((what, test) in has) {
-        val missing = chars.filterNot(test)
-        val share = 1 - missing.size.toDouble() / chars.size
-        out.appendLine("  of ${File(cover).name}'s ${chars.size}: $what ${chars.size - missing.size} (${"%.1f".format(Locale.ROOT, share * 100)}%)")
-        val floor = FLOORS[what] ?: 1.0
-        val most = MOST_MISSING[what] ?: Int.MAX_VALUE
-        if (coverFails(missing.size, chars.size, floor, most)) {
-            val some = missing.take(MISSING_SHOWN).joinToString("") { String(Character.toChars(it)) }
-            throw SourceException(cover, 0, "${missing.size} characters without $what, below ${floor * 100}% or over $most: $some")
-        }
-    }
-    checkTable(cover, options, chars, out)
-}
-
-// below the floor's share, or more missing than [most]
-internal fun coverFails(missing: Int, total: Int, floor: Double, most: Int) = 1 - missing.toDouble() / total < floor || missing > most
-
-// handwriting reads every character of the 通用规范汉字表, as stroke input and the stroke filter do
-private fun checkTable(cover: String, options: Options, chars: IntArray, out: Appendable) {
-    val table = tghTable(options)
-    // a short table would pass every handwriting that has what is left
-    if (table.size != tableSize) throw SourceException(options.unihan!!, 0, "kTGH has ${table.size} characters, not $tableSize")
-    val known = chars.toHashSet()
-    val absent = table.filterNot { it in known }
-    out.appendLine("  of the 通用规范汉字表's ${table.size}: ${table.size - absent.size} in ${File(cover).name}")
-    if (absent.isNotEmpty()) {
-        val some = absent.take(MISSING_SHOWN).joinToString("") { String(Character.toChars(it)) }
-        throw SourceException(cover, 0, "${absent.size} characters of the 通用规范汉字表 (Unihan kTGH) missing: $some")
-    }
-}
-
-private fun tghTable(options: Options): List<Int> = ZipFile(options.unihan!!).use { zip ->
-    val entry = zip.getEntry(UNIHAN_OTHER) ?: throw FileNotFoundException("${options.unihan}: no $UNIHAN_OTHER")
-    zip.getInputStream(entry).bufferedReader().useLines { lines ->
-        lines.map { it.split('\t') }.filter { it.size >= 3 && it[1] == "kTGH" }.map { it[0].removePrefix("U+").toInt(HEX_RADIX) }.toList()
-    }
-}
-
-private const val HEX_RADIX = 16
-
-// the 通用规范汉字表's size; tests give a table of a few
-internal var tableSize = CharLevelsBuilder.TABLE
-
-private const val UNIHAN_RS = "Unihan_IRGSources.txt"
-private const val UNIHAN_OTHER = "Unihan_OtherMappings.txt"
-
-// of the characters handwriting knows, at least this share must be taken apart and have the mainland's order: a little
-// under what they have, since chaizi lacks the parts and stroke-order.tsv the orders of some 三级 characters
-private const val PARTS = "parts"
-private const val MAINLAND_ORDER = "the mainland's stroke order"
-private val FLOORS = mapOf(PARTS to 0.94, MAINLAND_ORDER to 0.92)
-
-// and at most this many without: a share of 8,397 would let a few points of the older characters slip unseen
-private val MOST_MISSING = mapOf(PARTS to 470, MAINLAND_ORDER to 650)
-private const val MISSING_SHOWN = 20
-
-private fun strokes(output: String, orders: String, kinds: String, out: Appendable) {
-    val builder = File(orders).bufferedReader().use { o -> File(kinds).bufferedReader().use { k -> Strokes.readOrders(o, orders, k, kinds) } }
-    val writer = builder.build()
-    out.appendLine("strokes: read $orders and $kinds")
-    write(output, writer, out)
-}
-
-/** The words of a word pack's [lines] the voice recognizer takes as hotwords, spelled as the app spells the user's ([HotwordSpelling.spelled]). */
-internal fun hotwords(lines: List<String>): String = lines.asSequence()
-    .filterNot { it.startsWith("#") }
-    .map { it.substringBefore('\t') }
-    .mapNotNull(HotwordSpelling::spelled)
-    .distinct()
-    .joinToString("") { "$it\n" }
-
 private fun prune(options: Options, out: Appendable) {
     val lm = options.lm!!
     val model = File(lm).bufferedReader().use { ArpaModel.read(it, lm) }
@@ -1143,76 +496,3 @@ private fun prune(options: Options, out: Appendable) {
     File(options.output!!).bufferedWriter().use { pruned.write(it) }
     out.appendLine("wrote ${options.output}: ${File(options.output).length()} bytes")
 }
-
-private fun english(options: Options, out: Appendable) {
-    val lm = options.lm!!
-    val builder = EnglishDataBuilder()
-    val counts = File(lm).bufferedReader().use { r ->
-        ArpaReader.read(r, lm) { words, prob, backoff ->
-            when (words.size) {
-                1 -> builder.unigram(words[0], prob, backoff)
-                2 -> builder.bigram(words[0], words[1], prob, backoff)
-                else -> builder.trigram(words[0], words[1], words[2], prob)
-            }
-        }
-    }
-    out.appendLine("model: ${counts.joinToString(" / ")} n-grams")
-    write(options.output!!, builder.build(), out)
-}
-
-private fun write(output: String, writer: DataFile.Writer, out: Appendable) {
-    File(output).outputStream().buffered().use { writer.writeTo(it) }
-    out.appendLine("wrote $output: ${File(output).length()} bytes")
-}
-
-/** Mapped, as the engine does, rather than read into the heap. */
-private fun map(path: String): ByteBuffer =
-    RandomAccessFile(path, "r").use { it.channel.map(FileChannel.MapMode.READ_ONLY, 0, it.length()) }
-
-/** Scores every n-gram of [lm] through the compiled model and reports each order's deviation; unigrams must match exactly, the rest within quantisation error. */
-private fun check(dataPath: String, lm: String, out: Appendable) {
-    val data = PinyinData.load(map(dataPath))
-    val ids = HashMap<String, Int>(data.vocabulary.size * 2)
-    for (id in 0 until data.vocabulary.size) ids[data.vocabulary.word(id)] = id
-    val prob = ErrorStats()
-    val backoff = ErrorStats()
-    val counts = File(lm).bufferedReader().use { r ->
-        ArpaReader.read(r, lm) { words, p, bo ->
-            val w = words.map { requireNotNull(ids[it]) { "\"$it\" is not in the compiled vocabulary" } }
-            val m = data.model
-            when (w.size) {
-                1 -> {
-                    prob.add(1, m.score(w[0]), p)
-                    backoff.add(1, m.backoff(w[0]), bo)
-                }
-                2 -> {
-                    prob.add(2, m.score(w[0], w[1]), p)
-                    backoff.add(2, m.backoff(w[0], w[1]), bo)
-                }
-                else -> prob.add(3, m.score(w[0], w[1], w[2]), p)
-            }
-        }
-    }
-    counts.indices.forEach { i ->
-        out.appendLine("${i + 1}-grams: ${counts[i]}, probability ${prob.describe(i + 1)}" +
-            if (i + 1 < counts.size) ", backoff ${backoff.describe(i + 1)}" else "")
-    }
-}
-
-private class ErrorStats {
-    private val worst = FloatArray(ArpaReader.MAX_ORDER + 1)
-    private val total = DoubleArray(ArpaReader.MAX_ORDER + 1)
-    private val count = IntArray(ArpaReader.MAX_ORDER + 1)
-
-    fun add(order: Int, got: Float, expected: Float) {
-        val error = abs(got - expected)
-        worst[order] = maxOf(worst[order], error)
-        total[order] += error
-        count[order]++
-    }
-
-    fun describe(order: Int) =
-        if (count[order] == 0) "-" else "max error ${"%.4f".format(Locale.ROOT, worst[order])}, mean ${"%.5f".format(Locale.ROOT, total[order] / count[order])}"
-}
-
-private const val STRAY_EXAMPLES = 5

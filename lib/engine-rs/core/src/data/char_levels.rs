@@ -55,6 +55,10 @@ impl<'a> CharLevels<'a> {
     /// `CharLevels.VERSION`: bumped on any layout change.
     pub const VERSION: u32 = 1;
 
+    // its sections: the characters, and each one's level
+    pub const CHARS: i32 = 1;
+    pub const LEVELS: i32 = 2;
+
     /// `OUT_RANGES`, inclusive.
     pub const OUT_RANGES: [(u32, u32); 3] = [(0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF)];
     /// `EXT_RANGE`, inclusive.
@@ -63,8 +67,8 @@ impl<'a> CharLevels<'a> {
     /// `CharLevels.load`, its constructor's checks included.
     pub fn open(buf: &'a [u8], verify: bool) -> Result<Self> {
         let file = DataFile::open(buf, Self::KIND, Self::VERSION, verify)?;
-        let chars = file.bit_packed(1)?;
-        let levels = file.bit_packed(2)?;
+        let chars = file.bit_packed(Self::CHARS)?;
+        let levels = file.bit_packed(Self::LEVELS)?;
         ensure!(levels.size == chars.size, "character levels disagree with their characters");
         levels.check_below("character levels", Level::Out as i32)?;
         Ok(CharLevels { chars, levels })
@@ -73,7 +77,7 @@ impl<'a> CharLevels<'a> {
     /// [open] again over bytes it already took, without walking every level: a voice ask opens it per word.
     pub fn reopen(buf: &'a [u8]) -> Result<Self> {
         let file = DataFile::open(buf, Self::KIND, Self::VERSION, false)?;
-        let (chars, levels) = (file.bit_packed(1)?, file.bit_packed(2)?);
+        let (chars, levels) = (file.bit_packed(Self::CHARS)?, file.bit_packed(Self::LEVELS)?);
         ensure!(levels.size == chars.size, "character levels disagree with their characters");
         Ok(CharLevels { chars, levels })
     }

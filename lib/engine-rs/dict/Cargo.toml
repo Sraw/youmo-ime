@@ -1,0 +1,20 @@
+[package]
+name = "youmo-dict"
+description = "Compiles the engine's data files from their text sources, on the build host"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "youmo-dict"
+path = "src/main.rs"
+
+[dependencies]
+youmo-engine = { path = "../core" }
+youmo-host = { path = "../host" }
+youmo-zip = { path = "../zip" }
+
+[lints]
+workspace = true

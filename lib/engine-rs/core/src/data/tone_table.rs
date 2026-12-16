@@ -5,7 +5,7 @@ use super::{BitPacked, Result, ensure};
 use crate::pinyin::syllables;
 use crate::reading::{MAINLAND, ReadingTable, ToneMark};
 
-/// Tones per character and syllable (key code point * [KEY_SPAN] + syllable, sorted), and per word where they
+/// Tones per character and syllable (key code point * [KEY_SPAN](Self::KEY_SPAN) + syllable, sorted), and per word where they
 /// differ from the characters' usual ones (爱好 ài hào): `ToneTable.kt`.
 pub struct ToneTable<'a> {
     char_keys: BitPacked<'a>,
@@ -16,12 +16,14 @@ pub struct ToneTable<'a> {
     tones: &'a [u8],
 }
 
-// above every syllable id; code points up to CJK Extension H times this still fit an i32
-const KEY_SPAN: i32 = 512;
-const MAX_CODE_POINT: i32 = 0x40000;
-// a character's byte: usual tone in the low three bits, then one bit per tone 1-5
-const USUAL_MASK: i32 = 7;
-const MASK_SHIFT: i32 = 3;
+impl ToneTable<'_> {
+    /// Above every syllable id; code points up to CJK Extension H times this still fit an i32.
+    pub const KEY_SPAN: i32 = 512;
+    pub const MAX_CODE_POINT: i32 = 0x40000;
+    /// A character's byte: usual tone in the low three bits, then one bit per tone 1-5.
+    pub const USUAL_MASK: i32 = 7;
+    pub const MASK_SHIFT: i32 = 3;
+}
 
 impl<'a> ToneTable<'a> {
     pub fn new(
@@ -44,16 +46,16 @@ impl<'a> ToneTable<'a> {
     }
 
     fn packed(&self, code_point: i32, syllable: i32) -> i32 {
-        if !(0..MAX_CODE_POINT).contains(&code_point) || !(0..KEY_SPAN).contains(&syllable) {
+        if !(0..Self::MAX_CODE_POINT).contains(&code_point) || !(0..Self::KEY_SPAN).contains(&syllable) {
             return 0;
         }
-        let key = code_point * KEY_SPAN + syllable;
+        let key = code_point * Self::KEY_SPAN + syllable;
         let at = self.char_keys.lower_bound(0, self.char_keys.size, key);
         if at < self.char_keys.size && self.char_keys.get(at) == key { self.char_tones[at] as i32 } else { 0 }
     }
 
     pub fn usual(&self, code_point: i32, syllable: i32) -> i32 {
-        self.packed(code_point, syllable) & USUAL_MASK
+        self.packed(code_point, syllable) & Self::USUAL_MASK
     }
 
     fn exception(&self, word: i32, reading: &[i32]) -> Option<Vec<i32>> {
@@ -97,6 +99,6 @@ impl ReadingTable for ToneTable<'_> {
 
     fn allows(&self, code_point: i32, syllable: i32, tone: i32) -> bool {
         let p = self.packed(code_point, syllable);
-        p == 0 || (1..=ToneMark::NEUTRAL).contains(&tone) && p & (1 << (tone - 1 + MASK_SHIFT)) != 0
+        p == 0 || (1..=ToneMark::NEUTRAL).contains(&tone) && p & (1 << (tone - 1 + Self::MASK_SHIFT)) != 0
     }
 }

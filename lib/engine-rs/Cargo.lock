@@ -1298,6 +1298,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-dict"
+version = "0.1.0"
+dependencies = [
+ "youmo-engine",
+ "youmo-host",
+ "youmo-zip",
+]
+
+[[package]]
 name = "youmo-engine"
 version = "0.1.0"
 dependencies = [
