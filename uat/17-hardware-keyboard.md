@@ -388,3 +388,75 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：没打字时和以前一样，候选栏给 `` 「`」「·」 `` 两个标点可选。打着 zhen 按 `` ` `` 等于点 **形**：编码行 `zhen ·`，打 j v 后「镇」第一；再按 `` ` `` 退出辅码，候选回到原样，编码行 `zhen`。
 - **Rust**：`a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none`（cargo test）。
 - **设备**：脚本。
+
+## Windows
+
+用开发版在测试虚拟机里跑（specs/rust-engine.md 的 `win/`）：`win/tools/stage-dev.sh` 编出引擎、两种位数的文字服务和试用的小程序 `youmo-field`，`install-dev.ps1` 装上。键用 `youmo-winprobe` 的 `/vk` 发，和真键盘一样带按下、松开；看截图。
+
+### HK-W01 [P0] Windows：记事本和 Edge 里打拼音，编码带下划线，候选在下面，空格上屏
+- **前提**：记事本、Edge 网页的文本框。
+- **操作**：各按 n i h a o，看一眼，按空格；再按 s h i，按 3；按 = 再按 -；按 Esc。
+- **预期**：编码「ni hao」在框里、有一条下划线，候选窗贴在它下面；空格上屏「你好」，3 上屏 shi 的第 3 个；= - 翻页；Esc 什么也不留。上屏的字没有下划线。
+- **Rust**：youmo-tip 的 `service::tests::a_code_is_underlined_while_it_is_typed`（在 Windows 上 `cargo test`）。
+
+### HK-W02 [P0] Windows：密码框里打的是字母，没有候选，也不给引擎
+- **前提**：Edge 网页的密码框；`youmo-field edit` 的第二个框（系统自己的密码框）。
+- **操作**：按 n i 空格。
+- **预期**：框里多三个点（就是「ni 」），没有候选窗，没有下划线；回到普通框照常打中文。
+- **Rust**：youmo-tip 的 `service::tests::a_passwords_keys_are_the_programs_and_the_engine_hears_none`（在 Windows 上 `cargo test`）。
+
+### HK-W03 [P0] Windows：Edge 的 InPrivate 窗口里能打字，但不学
+- **前提**：开发版（引擎带日志）；Edge 一个普通窗口、一个 InPrivate 窗口。
+- **操作**：在 InPrivate 的文本框、多行框和地址栏各打一次；回普通窗口再打。
+- **预期**：InPrivate 里照常出中文；日志里这些框都是 `private: true`，普通窗口的是 `false`，回到普通窗口后又是 `false`。
+- **Rust**：youmo-tip 的 `service::tests::the_engine_is_told_what_a_field_is_and_when_it_turns_into_another`（在 Windows 上 `cargo test`）。
+
+### HK-W04 [P0] Windows：Ctrl+空格和点托盘的「中」都切中英，两边一致
+- **前提**：记事本，中文状态。
+- **操作**：按 Ctrl+空格，打 n i 空格；再按 Ctrl+空格，打 n i 空格；点一下托盘的「中」，再点一下。
+- **预期**：第一次后托盘是「英」，打出「ni 」；第二次后是「中」，打出「你」；每点一下图标换一次。一次只换一下，不会换过去又换回来。
+- **Rust**：youmo-tip 的 `service::tests::a_click_on_the_mode_and_the_systems_switch_turn_it_once_each`（在 Windows 上 `cargo test`）。
+
+### HK-W05 [P1] Windows：输入法列表里是自己的名字和图标
+- **前提**：装好并重新登录过。
+- **操作**：点托盘的输入法图标（或按 Win+空格）。
+- **预期**：列表里是「幽默输入法」和戴墨镜的猴子，托盘上也是这个图标，不是「简体」两个字。
+
+### HK-W06 [P1] Windows：打到一半点别处，留下的是字母，没有空格
+- **前提**：记事本；Edge 网页。
+- **操作**：按 n i h a o s h i j i e，不上屏，用鼠标点框里别处（Edge：点另一个框）。
+- **预期**：记事本里留下「nihaoshijie」，候选窗收起。Edge 里留下「ni hao shi jie」，带空格：Chromium 先把字写进网页才告诉输入法，改不了（微软拼音同样留下「ni'hao」）。
+- **Rust**：youmo-tip 的 `service::tests::what_the_program_puts_in_keeps_its_own_spaces`（在 Windows 上 `cargo test`）。
+
+### HK-W07 [P1] Windows：全屏游戏自己画候选，我们的候选窗不出现
+- **前提**：`youmo-field game`。
+- **操作**：按 n i h a o，按 =，按 2，按空格；再打 n i 按 Esc。
+- **预期**：屏幕左上角是游戏画的编码和五个候选，没有我们的窗口；= 后换成下一页；数字选中；Esc 后候选没了。
+- **Rust**：youmo-tip 的 `service::tests::a_program_that_shows_the_candidates_itself_gets_them_and_there_is_no_window`（在 Windows 上 `cargo test`）。
+
+### HK-W08 [P1] Windows：32 位程序里照常打中文
+- **前提**：`youmo-field-x86 edit` 和 `youmo-field-x86 game`。
+- **操作**：同 HK-W01、HK-W02、HK-W07。
+- **预期**：和 64 位程序一样。
+
+### HK-W09 [P1] Windows：键盘布局不是美式时按布局打
+- **前提**：测试机里把「简体中文」的键盘布局文件换成法语（`Keyboard Layouts\00000804` 的 Layout File = KBDFR.DLL，重启；做完换回 KBDUS.DLL）。
+- **操作**：打 n i，按 Shift+1；没在打字时按 1、2，按 ^ 再按 e，按 AltGr+0。
+- **预期**：Shift+1（法语键盘的「1」）选第 1 个候选；后面依次是「&é」「ê」「@」。
+- **Rust**：youmo-tip 的 `keys::tests::a_typing_key_is_what_its_layout_has_on_it`。
+
+### HK-W10 [P0] Windows：引擎被结束或卡住时一个键也不丢
+- **前提**：记事本，开发版。
+- **操作**：打 n i h 时结束 `youmo-engine.exe`，接着打 a o 空格；等 3 秒再打 nihao 空格。再来一次，这次让引擎挂起不动，接着连打两遍 nihao 空格，然后恢复。
+- **预期**：断开时打的都以字母留在框里，一个不少，也不卡顿；引擎自己回来后又能打中文。
+- **Rust**：youmo-tip 的 `service::tests::an_engine_gone_leaves_the_letters_and_the_next_one_starts_anew`（在 Windows 上 `cargo test`）。
+
+### HK-W11 [P1] Windows：终端、控制台、搜索框、VS Code
+- **前提**：Windows Terminal；`conhost.exe cmd.exe` 开的旧控制台；开始菜单的搜索框（沙盒程序）；VS Code。
+- **操作**：各打 nihao 空格。
+- **预期**：都出「你好」，候选窗挨着编码；搜索框在屏幕最下面，候选窗在它上面。
+
+### HK-W12 [P2] Windows：只在管理员窗口里打字时引擎没了，一分钟内自己回来
+- **前提**：用管理员身份开的记事本，开发版。
+- **操作**：结束 `youmo-engine.exe`，别碰其他程序，等一分钟，打 nihao 空格。
+- **预期**：等之前打的是字母；一分钟内引擎回来，出「你好」。
