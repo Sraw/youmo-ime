@@ -194,7 +194,7 @@ class FoldableUatTest {
 
     @Test
     @Config(qualifiers = "w337dp-h841dp-port-420dpi")
-    @Uat("LS-34")
+    @Uat("LS-34", "LS-72")
     fun theOuterScreenHasNoSideArea() {
         h.start()
         assertNull(side())
@@ -202,7 +202,7 @@ class FoldableUatTest {
 
     @Test
     @Config(qualifiers = "w851dp-h393dp-land-440dpi")
-    @Uat("LS-34")
+    @Uat("LS-34", "LS-72")
     fun aPhoneOnItsSideSplitsWithoutASideArea() {
         h.start()
         assertNull(side())
