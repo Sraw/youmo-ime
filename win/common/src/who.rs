@@ -1,0 +1,110 @@
+//! Who runs: the user, the session, and how far this process is trusted.
+
+use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+use windows::Win32::Foundation::{HANDLE, HLOCAL, LocalFree};
+use windows::Win32::Security::Authorization::ConvertSidToStringSidW;
+use windows::Win32::Security::{
+    GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, PSID, TOKEN_ELEVATION, TOKEN_INFORMATION_CLASS,
+    TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TOKEN_USER, TokenElevation, TokenIntegrityLevel, TokenIsAppContainer,
+    TokenUser,
+};
+use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+use windows::Win32::System::SystemServices::SECURITY_MANDATORY_MEDIUM_RID;
+use windows::Win32::System::Threading::{GetCurrentProcess, GetCurrentProcessId, OpenProcessToken};
+use windows::core::{PWSTR, Result};
+
+pub const MEDIUM: u32 = SECURITY_MANDATORY_MEDIUM_RID as u32;
+
+/// A process's token, to ask.
+pub struct Token(OwnedHandle);
+
+impl Token {
+    pub fn own() -> Result<Token> {
+        // SAFETY: the pseudo handle of this process is always valid.
+        Token::of(unsafe { GetCurrentProcess() })
+    }
+
+    pub fn of(process: HANDLE) -> Result<Token> {
+        let mut token = HANDLE::default();
+        // SAFETY: an out parameter; what it gives is owned from here.
+        unsafe {
+            OpenProcessToken(process, TOKEN_QUERY, &mut token)?;
+            Ok(Token(OwnedHandle::from_raw_handle(token.0)))
+        }
+    }
+
+    fn read(&self, class: TOKEN_INFORMATION_CLASS) -> Result<Vec<u64>> {
+        let token = HANDLE(self.0.as_raw_handle());
+        let mut size = 0;
+        // SAFETY: the first call only asks the size; the second writes that much, no more being allowed for some classes,
+        // into a buffer aligned for any of the structures.
+        unsafe {
+            let _ = GetTokenInformation(token, class, None, 0, &mut size);
+            let mut buffer = vec![0_u64; (size as usize).div_ceil(8).max(1)];
+            GetTokenInformation(token, class, Some(buffer.as_mut_ptr().cast()), size, &mut size)?;
+            Ok(buffer)
+        }
+    }
+
+    /// The user's SID as `S-1-…`.
+    pub fn user(&self) -> Result<String> {
+        let buffer = self.read(TokenUser)?;
+        // SAFETY: a TOKEN_USER, its SID inside the same buffer.
+        unsafe { sid_text((*buffer.as_ptr().cast::<TOKEN_USER>()).User.Sid) }
+    }
+
+    /// The integrity level's number ([MEDIUM] for an ordinary program).
+    pub fn integrity(&self) -> Result<u32> {
+        let buffer = self.read(TokenIntegrityLevel)?;
+        // SAFETY: a TOKEN_MANDATORY_LABEL, its SID inside the same buffer.
+        Ok(unsafe { level((*buffer.as_ptr().cast::<TOKEN_MANDATORY_LABEL>()).Label.Sid) })
+    }
+
+    pub fn sandboxed(&self) -> Result<bool> {
+        Ok(self.read(TokenIsAppContainer)?[0] as u32 != 0)
+    }
+
+    pub fn elevated(&self) -> Result<bool> {
+        let buffer = self.read(TokenElevation)?;
+        // SAFETY: a TOKEN_ELEVATION.
+        Ok(unsafe { (*buffer.as_ptr().cast::<TOKEN_ELEVATION>()).TokenIsElevated != 0 })
+    }
+}
+
+/// # Safety
+/// `sid` is a valid SID.
+pub unsafe fn sid_text(sid: PSID) -> Result<String> {
+    let mut text = PWSTR::null();
+    // SAFETY: the string is the system's to free once copied.
+    unsafe {
+        ConvertSidToStringSidW(sid, &mut text)?;
+        let out = text.to_string();
+        LocalFree(Some(HLOCAL(text.0.cast())));
+        out.map_err(Into::into)
+    }
+}
+
+/// The level a mandatory label's SID names.
+///
+/// # Safety
+/// `sid` is a valid SID.
+pub unsafe fn level(sid: PSID) -> u32 {
+    // SAFETY: both point into the SID.
+    unsafe {
+        let last = (*GetSidSubAuthorityCount(sid)).saturating_sub(1);
+        *GetSidSubAuthority(sid, last.into())
+    }
+}
+
+/// The typing pipe of this user in this session: one engine each.
+pub fn pipe_name(user: &str) -> Result<String> {
+    let mut session = 0;
+    // SAFETY: an out parameter.
+    unsafe { ProcessIdToSessionId(GetCurrentProcessId(), &mut session)? };
+    Ok(format!(r"\\.\pipe\youmo-{session}-{user}-typing"))
+}
+
+/// The scheduled task that starts this user's engine, made when the port is installed.
+pub fn engine_task(user: &str) -> String {
+    format!(r"\Youmo\Engine-{user}")
+}

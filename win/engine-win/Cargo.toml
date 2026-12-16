@@ -1,0 +1,25 @@
+[package]
+name = "youmo-engine-win"
+description = "The engine's process on Windows: one a user and session, typing for every program over the typing pipe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "youmo-engine"
+path = "src/main.rs"
+
+[dependencies]
+youmo-desk = { path = "../../lib/engine-rs/desk" }
+youmo-typist = { path = "../../lib/engine-rs/typist" }
+youmo-win-common = { path = "../common" }
+youmo-wire = { path = "../../lib/engine-rs/wire" }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.101", features = [
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_Time",
+] }

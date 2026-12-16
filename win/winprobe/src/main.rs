@@ -6,6 +6,9 @@
 //!   GET  /screenshot           the whole virtual screen as PNG
 //!   POST /run                  body: program, then one argument per line; answers the pid
 //!   POST /keys                 body: UTF-8 text typed with SendInput (`\n` is Enter)
+//!   POST /vk                   body: keys as a keyboard has them, by virtual-key code in hex, apart by blanks: `4E`
+//!                              pressed and let go, `+10` down, `-10` up, `~50` a wait in ms, `@40,30` a click
+//!   GET  /who                  the foreground program, and every program with the text service loaded
 //!   GET  /text                 WM_GETTEXT of the focused control of the foreground window
 //!   POST /activate?title=<s>   bring the first visible top-level window whose title contains <s> to the front
 #![cfg_attr(windows, windows_subsystem = "windows")]
@@ -28,25 +31,38 @@ mod win {
     use std::process::Command;
     use std::time::Duration;
 
-    use windows_sys::Win32::Foundation::{HWND, LPARAM, WPARAM};
+    use windows_sys::Win32::Foundation::{CloseHandle, HWND, INVALID_HANDLE_VALUE, LPARAM, WPARAM};
     use windows_sys::Win32::Graphics::Gdi::{
         BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BitBlt, CAPTUREBLT, CreateCompatibleBitmap, CreateCompatibleDC,
         DIB_RGB_COLORS, DeleteDC, DeleteObject, GetDC, GetDIBits, ReleaseDC, SRCCOPY, SelectObject,
+    };
+    use windows_sys::Win32::System::Diagnostics::ToolHelp::{
+        CreateToolhelp32Snapshot, MODULEENTRY32W, Module32FirstW, Module32NextW, PROCESSENTRY32W, Process32FirstW,
+        Process32NextW, TH32CS_SNAPMODULE, TH32CS_SNAPPROCESS,
     };
     use windows_sys::Win32::System::RemoteDesktop::ProcessIdToSessionId;
     use windows_sys::Win32::System::StationsAndDesktops::{
         CloseDesktop, DESKTOP_READOBJECTS, GetUserObjectInformationW, OpenInputDesktop, UOI_NAME,
     };
-    use windows_sys::Win32::System::Threading::GetCurrentProcessId;
+    use windows_sys::Win32::System::SystemInformation::{
+        IMAGE_FILE_MACHINE_AMD64, IMAGE_FILE_MACHINE_ARM64, IMAGE_FILE_MACHINE_I386, IMAGE_FILE_MACHINE_UNKNOWN,
+    };
+    use windows_sys::Win32::System::Threading::{
+        GetCurrentProcessId, IsWow64Process2, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
     use windows_sys::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetProcessDpiAwarenessContext};
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-        INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, SendInput, VK_MENU, VK_RETURN,
+        INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP,
+        KEYEVENTF_UNICODE, MAPVK_VK_TO_VSC, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEINPUT, MapVirtualKeyW,
+        SendInput, VK_MENU, VK_RETURN,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         EnumWindows, GUITHREADINFO, GetForegroundWindow, GetGUIThreadInfo, GetSystemMetrics, GetWindowTextW,
         GetWindowThreadProcessId, IsWindowVisible, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN,
-        SM_YVIRTUALSCREEN, SMTO_ABORTIFHUNG, SendMessageTimeoutW, SetForegroundWindow, WM_GETTEXT, WM_GETTEXTLENGTH,
+        SM_YVIRTUALSCREEN, SMTO_ABORTIFHUNG, SendMessageTimeoutW, SetCursorPos, SetForegroundWindow, WM_GETTEXT,
+        WM_GETTEXTLENGTH,
     };
+    use youmo_win_common::who::Token;
 
     const ADDR: &str = "127.0.0.1:47800";
 
@@ -61,7 +77,10 @@ mod win {
     pub fn main() {
         // SAFETY: called once before any window or DC exists; physical pixels make screenshots whole at any scale.
         unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
-        let listener = match TcpListener::bind(ADDR) {
+        // the one this takes over from may still be going
+        let bound = (0..20)
+            .find_map(|_| TcpListener::bind(ADDR).map_err(|_| std::thread::sleep(Duration::from_millis(250))).ok());
+        let listener = match bound.map_or_else(|| TcpListener::bind(ADDR), Ok) {
             Ok(l) => l,
             Err(e) => {
                 log(&format!("bind {ADDR}: {e}"));
@@ -131,6 +150,8 @@ mod win {
             }
             ("POST", "/run") => text(run(&String::from_utf8_lossy(&req.body))),
             ("POST", "/keys") => text(keys(&String::from_utf8_lossy(&req.body))),
+            ("POST", "/vk") => text(strokes(&String::from_utf8_lossy(&req.body))),
+            ("GET", "/who") => text(who()),
             ("GET", "/text") => text(focused_text()),
             ("POST", "/activate") => text(activate(&query_value(&req.query, "title"))),
             _ => ("404 Not Found", "no such endpoint".to_string()),
@@ -275,6 +296,134 @@ mod win {
             format!("sent={sent}")
         } else {
             format!("ERR sent {sent} of {} events: {}", inputs.len(), std::io::Error::last_os_error())
+        }
+    }
+
+    fn strokes(text: &str) -> String {
+        let code = |t: &str| u16::from_str_radix(t, 16).ok().filter(|c| (1..0xff).contains(c));
+        let stroke = |vk: u16, up: bool| {
+            // the keys a keyboard sends with the E0 prefix: the arrows, the block over them, the right Ctrl and Alt
+            let extended = matches!(vk, 0x21..=0x28 | 0x2d | 0x2e | 0x5b | 0x5c | 0xa3 | 0xa5);
+            // SAFETY: a table look-up.
+            let scan = unsafe { MapVirtualKeyW(vk.into(), MAPVK_VK_TO_VSC) } as u16;
+            let flags = if extended { KEYEVENTF_EXTENDEDKEY } else { 0 } | if up { KEYEVENTF_KEYUP } else { 0 };
+            send(&[key(vk, scan, flags)])
+        };
+        let start = std::time::Instant::now();
+        let mut sent = 0;
+        for token in text.split_whitespace() {
+            let done = match token.split_at(1) {
+                ("~", ms) => ms.parse().ok().map(|ms| {
+                    std::thread::sleep(Duration::from_millis(ms));
+                    0
+                }),
+                ("@", at) => at.split_once(',').and_then(|(x, y)| Some(click(x.parse().ok()?, y.parse().ok()?))),
+                ("+", vk) => code(vk).map(|vk| stroke(vk, false)),
+                ("-", vk) => code(vk).map(|vk| stroke(vk, true)),
+                _ => code(token).map(|vk| {
+                    let down = stroke(vk, false);
+                    std::thread::sleep(Duration::from_millis(10));
+                    down + stroke(vk, true)
+                }),
+            };
+            match done {
+                Some(n) => sent += n,
+                None => return format!("ERR {token}: sent {sent} before it"),
+            }
+        }
+        format!("sent={sent} in {} ms", start.elapsed().as_millis())
+    }
+
+    fn click(x: i32, y: i32) -> u32 {
+        let button = |flags: u32| INPUT {
+            r#type: INPUT_MOUSE,
+            Anonymous: INPUT_0 {
+                mi: MOUSEINPUT { dx: 0, dy: 0, mouseData: 0, dwFlags: flags, time: 0, dwExtraInfo: 0 },
+            },
+        };
+        // SAFETY: no pointers.
+        unsafe { SetCursorPos(x, y) };
+        std::thread::sleep(Duration::from_millis(50));
+        send(&[button(MOUSEEVENTF_LEFTDOWN), button(MOUSEEVENTF_LEFTUP)])
+    }
+
+    fn who() -> String {
+        // SAFETY: no arguments; an out parameter.
+        let front = unsafe {
+            let mut pid = 0;
+            GetWindowThreadProcessId(GetForegroundWindow(), &mut pid);
+            pid
+        };
+        let mut out = vec![format!("foreground {}", describe(front))];
+        for (pid, _) in entries(TH32CS_SNAPPROCESS, 0) {
+            let of =
+                |flags| entries(flags, pid).into_iter().any(|(_, name)| name.eq_ignore_ascii_case("youmo_tip.dll"));
+            if pid != 0 && of(TH32CS_SNAPMODULE) {
+                out.push(format!("has it {}", describe(pid)));
+            }
+        }
+        out.join("\n")
+    }
+
+    // the processes, or one's modules, by name
+    fn entries(what: u32, pid: u32) -> Vec<(u32, String)> {
+        let name = |s: &[u16]| String::from_utf16_lossy(&s[..s.iter().position(|&c| c == 0).unwrap_or(s.len())]);
+        let mut out = Vec::new();
+        // SAFETY: each structure carries its size; the snapshot is closed below.
+        unsafe {
+            let snapshot = CreateToolhelp32Snapshot(what, pid);
+            if snapshot == INVALID_HANDLE_VALUE {
+                return out;
+            }
+            if what == TH32CS_SNAPPROCESS {
+                let mut e: PROCESSENTRY32W = std::mem::zeroed();
+                e.dwSize = size_of::<PROCESSENTRY32W>() as u32;
+                let mut more = Process32FirstW(snapshot, &mut e);
+                while more != 0 {
+                    out.push((e.th32ProcessID, name(&e.szExeFile)));
+                    more = Process32NextW(snapshot, &mut e);
+                }
+            } else {
+                let mut e: MODULEENTRY32W = std::mem::zeroed();
+                e.dwSize = size_of::<MODULEENTRY32W>() as u32;
+                let mut more = Module32FirstW(snapshot, &mut e);
+                while more != 0 {
+                    out.push((pid, name(&e.szModule)));
+                    more = Module32NextW(snapshot, &mut e);
+                }
+            }
+            CloseHandle(snapshot);
+        }
+        out
+    }
+
+    fn describe(pid: u32) -> String {
+        let name = entries(TH32CS_SNAPPROCESS, 0).into_iter().find(|e| e.0 == pid).map(|e| e.1).unwrap_or_default();
+        // SAFETY: the process handle is closed below.
+        unsafe {
+            let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if process.is_null() {
+                return format!("{name} pid={pid}");
+            }
+            let (mut runs_as, mut machine) = (0, 0);
+            IsWow64Process2(process, &mut runs_as, &mut machine);
+            // not under WOW: the machine's own
+            let machine = if runs_as == IMAGE_FILE_MACHINE_UNKNOWN { machine } else { runs_as };
+            let arch = match machine {
+                IMAGE_FILE_MACHINE_AMD64 => "x64",
+                IMAGE_FILE_MACHINE_I386 => "x86",
+                IMAGE_FILE_MACHINE_ARM64 => "arm64",
+                _ => "?",
+            };
+            let token = Token::of(windows::Win32::Foundation::HANDLE(process));
+            let trust = token.and_then(|t| Ok((t.integrity()?, t.sandboxed()?)));
+            CloseHandle(process);
+            match trust {
+                Ok((level, sandboxed)) => {
+                    format!("{name} pid={pid} {arch} integrity={level:#x} appcontainer={sandboxed}")
+                }
+                Err(e) => format!("{name} pid={pid} {arch} {e}"),
+            }
         }
     }
 
