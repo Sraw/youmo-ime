@@ -11,7 +11,6 @@ use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::ErrorKind as IoKind;
-use std::os::fd::IntoRawFd;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -104,7 +103,7 @@ impl PackListener {
 impl EngineListener for PackListener {
     fn open(&self, path: String) -> Opened {
         match self.source.open_region(&path) {
-            Ok((f, r)) => Opened::Region { fd: f.into_raw_fd(), offset: r.offset, length: r.length },
+            Ok((f, r)) => Opened::Region { fd: youmo_os_file::into_descriptor(f), offset: r.offset, length: r.length },
             Err(e) => Opened::Missing { message: e.to_string() },
         }
     }
@@ -1006,7 +1005,7 @@ impl Typist {
     /// The text pack's files and which pack it is, for the handwriting models the platform runs.
     pub fn data(&self) -> std::io::Result<(Stamp, DataSource)> {
         let (file, region) = self.listener.source.open_region(PINYIN_DATA)?;
-        Ok((Stamp::of(&file.metadata()?, region.offset), self.listener.source.try_clone()?))
+        Ok((Stamp::of(&file, region.offset)?, self.listener.source.try_clone()?))
     }
 
     /// The latest piece the engine ended, whose ink the pad wipes; -1 for none.

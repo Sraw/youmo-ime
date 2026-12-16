@@ -117,7 +117,7 @@ fn plain(from: &Path, to: &Path) -> io::Result<()> {
     if hook::ONE_PARENT.get() && from.parent() != to.parent() && from.is_dir() {
         return Err(ErrorKind::PermissionDenied.into());
     }
-    fs::rename(from, to)
+    youmo_os_file::rename(from, to)
 }
 
 fn one_parent() -> bool {
@@ -306,7 +306,7 @@ fn sync(f: &File, _p: &Path) -> io::Result<()> {
 /// A directory's names on disk, where its file system can say so.
 pub(crate) fn sync_dir(dir: Option<&Path>) {
     if let Some(d) = dir
-        && let Ok(f) = File::open(d)
+        && let Ok(f) = youmo_os_file::open_to_sync(d)
     {
         let _ = sync(&f, d);
     }
@@ -340,7 +340,7 @@ pub(crate) fn sync_all(paths: &BTreeSet<PathBuf>) -> io::Result<()> {
         return Ok(());
     }
     let one = |p: &PathBuf| {
-        let f = File::open(p)?;
+        let f = youmo_os_file::open_to_sync(p)?;
         match f.sync_all() {
             // not every file system syncs one
             Err(_) if f.metadata()?.is_dir() => Ok(()),

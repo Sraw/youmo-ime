@@ -6,7 +6,6 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::process::Command;
 use youmo_engine::text::{Text, lossy};
 use youmo_host::chinese_converter::{ChineseConverter, OpenCcData};
 
@@ -24,15 +23,25 @@ fn data() -> Vec<u8> {
     OpenCcData::write(&dicts).unwrap()
 }
 
-// no gzip reader in the workspace: the system's gzip
+// the gzip's one member inflated here: Windows has no gzip to run
 fn golden_lines() -> Vec<Vec<u8>> {
-    let out = Command::new("gzip")
-        .arg("-dc")
-        .arg(repo("lib/ime-eval/src/test/resources/opencc/golden.tsv.gz"))
-        .output()
-        .expect("gzip");
-    assert!(out.status.success());
-    out.stdout.split(|&b| b == b'\n').map(<[u8]>::to_vec).collect()
+    let gz = std::fs::read(repo("lib/ime-eval/src/test/resources/opencc/golden.tsv.gz")).unwrap();
+    assert_eq!(gz[..3], [0x1f, 0x8b, 8], "gzip, deflated");
+    let flags = gz[3];
+    let mut at = 10;
+    if flags & 4 != 0 {
+        at += 2 + usize::from(u16::from_le_bytes([gz[at], gz[at + 1]]));
+    }
+    for field in [8, 16] {
+        if flags & field != 0 {
+            at += gz[at..].iter().position(|&b| b == 0).unwrap() + 1;
+        }
+    }
+    if flags & 2 != 0 {
+        at += 2;
+    }
+    let out = miniz_oxide::inflate::decompress_to_vec(&gz[at..]).expect("inflated");
+    out.split(|&b| b == b'\n').map(<[u8]>::to_vec).collect()
 }
 
 /// UTF-8 with a lone surrogate read as CESU-8, as JNI hands it over.

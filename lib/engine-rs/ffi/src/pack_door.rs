@@ -8,14 +8,16 @@ use youmo_pack::guide_page;
 use youmo_pack::manifest::{Entry, Manifest, PackKind, Requirement};
 use youmo_pack::shelf::{Checker, ImportResult, Ports, Reason, Refusal, Shelf, Status, VerifyDue};
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsPackEntry {
     pub path: String,
     pub size: u64,
     pub sha256: String,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsPackManifest {
     /// `PackKind.id`.
     pub kind: String,
@@ -26,7 +28,8 @@ pub struct RsPackManifest {
     pub engine: String,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsPackRequirement {
     pub kind: String,
     pub first_format: i32,
@@ -37,7 +40,8 @@ pub struct RsPackRequirement {
     pub engine_formats: HashMap<String, Vec<i32>>,
 }
 
-#[derive(Clone, Debug, uniffi::Enum)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsPackStatus {
     Missing,
     Ready { manifest: RsPackManifest },
@@ -46,7 +50,8 @@ pub enum RsPackStatus {
     Damaged { manifest: RsPackManifest },
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsVerifyDue {
     None,
     Unverified,
@@ -54,7 +59,8 @@ pub enum RsVerifyDue {
 }
 
 /// `Refusal.Unsupported.Reason`'s names: CPU, MEMORY, RUNTIME.
-#[derive(Clone, Debug, uniffi::Enum)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsRefusal {
     NotAPack { detail: String },
     BadSignature { key: String },
@@ -65,14 +71,16 @@ pub enum RsRefusal {
     Unsupported { manifest: RsPackManifest, reason: String },
 }
 
-#[derive(Clone, Debug, uniffi::Enum)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsImportResult {
     Imported { manifest: RsPackManifest, replaced: Option<RsPackManifest> },
     AlreadyThere { manifest: RsPackManifest },
     Refused { why: RsRefusal },
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsReplacing {
     pub installed: RsPackManifest,
     pub cross_engine: bool,
@@ -80,7 +88,7 @@ pub struct RsReplacing {
 }
 
 /// What the app answers the shelf.
-#[uniffi::export(with_foreign)]
+#[cfg_attr(feature = "binding", uniffi::export(with_foreign))]
 pub trait PackPorts: Send + Sync {
     fn now_ms(&self) -> i64;
     fn free_space(&self, dir: String) -> u64;
@@ -89,18 +97,19 @@ pub trait PackPorts: Send + Sync {
 }
 
 /// A read of the import's stream: up to [max] bytes, none at its end; [error] where it failed (said as Unreadable).
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsChunk {
     pub bytes: Vec<u8>,
     pub error: Option<String>,
 }
 
-#[uniffi::export(with_foreign)]
+#[cfg_attr(feature = "binding", uniffi::export(with_foreign))]
 pub trait PackInput: Send + Sync {
     fn read(&self, max: u32) -> RsChunk;
 }
 
-#[uniffi::export(with_foreign)]
+#[cfg_attr(feature = "binding", uniffi::export(with_foreign))]
 pub trait PackProgress: Send + Sync {
     fn progress(&self, done: u64, total: u64);
 }
@@ -145,7 +154,8 @@ fn kind_of(id: &str) -> Result<PackKind, PackError> {
     PackKind::by_id(id).ok_or_else(|| PackError::Bad { detail: format!("no pack {id}") })
 }
 
-#[derive(Debug, uniffi::Error)]
+#[derive(Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Error))]
 pub enum PackError {
     Bad { detail: String },
 }
@@ -206,14 +216,14 @@ fn status_of(s: &RsPackStatus) -> Result<Status, PackError> {
 }
 
 /// The guide's 导入文字包 page: whether it adds the skip note under the text pack's `status`.
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn guide_pack_warns(status: RsPackStatus) -> Result<bool, PackError> {
     Ok(guide_page::warns(&status_of(&status)?))
 }
 
 /// Whether a pack `imported` over `replaced` goes unsaid there, the text pack's status line saying it; any other
 /// result is said, as `guide_page::restates` has it.
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn guide_pack_restates(
     imported: RsPackManifest,
     replaced: Option<RsPackManifest>,
@@ -247,14 +257,14 @@ fn refusal(r: Refusal) -> RsRefusal {
 }
 
 /// The packs under a root, checked and installed as `PackShelf` does.
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct RsPackShelf {
     shelf: Shelf,
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 impl RsPackShelf {
-    #[uniffi::constructor]
+    #[cfg_attr(feature = "binding", uniffi::constructor)]
     pub fn new(
         root: String,
         trusted: Vec<Vec<u8>>,

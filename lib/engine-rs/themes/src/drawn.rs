@@ -152,7 +152,7 @@ pub fn ready(dir: &Path, d: &Drawn) -> io::Result<()> {
     let dir = dir.join(DRAWN);
     fs::create_dir_all(&dir)?;
     fs::write(dir.join("ready.new"), out)?;
-    fs::rename(dir.join("ready.new"), dir.join(READY))
+    youmo_os_file::rename(dir.join("ready.new"), dir.join(READY))
 }
 
 /// None: no copies, or ones to be made anew.

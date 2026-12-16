@@ -1,0 +1,4 @@
+# A clean Windows 11 has no VC++ redistributable (vcruntime140.dll): link the CRT statically.
+# LNK4099: the static CRT's .pdb files are not part of what xwin downloads.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/ignore:4099"]

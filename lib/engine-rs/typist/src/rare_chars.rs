@@ -2,12 +2,12 @@
 //! their cells, a search, the steps and the last one taken back, and the changes laid over the file.
 
 use crate::typist::Typist;
-use std::os::unix::fs::FileExt;
 use youmo_engine::data::CharLevels;
 pub use youmo_engine::data::Level;
 use youmo_engine::user::rare_choice::Change;
 use youmo_engine::user::rare_edits::{Found, Undo};
 use youmo_engine::user::{RareChoice, RareEdits, RareGrid};
+use youmo_pack::source::read_exact_at;
 
 const LEVELS: &str = "engine/charlevels.data";
 /// `RareLayout.ORDER`: held by default first (扩展区), so the page turned on shows held characters at its top.
@@ -78,7 +78,7 @@ impl Typist {
         let Some(grid) = self.engine.rare_cells().map_err(|e| e.to_string())? else { return Ok(None) };
         let (f, r) = self.listener.source.open_region(LEVELS).map_err(|e| e.to_string())?;
         let mut levels = vec![0; r.length as usize];
-        f.read_exact_at(&mut levels, r.offset).map_err(|e| e.to_string())?;
+        read_exact_at(&f, &mut levels, r.offset).map_err(|e| e.to_string())?;
         RarePage::new(grid, levels, file).map(Some)
     }
 }

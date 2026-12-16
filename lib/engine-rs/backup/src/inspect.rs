@@ -9,7 +9,7 @@ use crate::items::{Dst, How, ItemKind, KNOWN_V, RootId, classify, entry_fits, ne
 use crate::journal::{INPUT_METHODS, KEYBOARD_WAIT, SETTINGS, Step};
 use crate::limits::{BLOCK, LEARNING, fits, item_cap};
 use crate::manifest::Manifest;
-use crate::paths::{Names, ignorable, valid_id};
+use crate::paths::{Names, ignorable, place, valid_id};
 use crate::slot::{self, Place, token_dir, way};
 use crate::zip::{Sink, read};
 use crate::{BackupError, Refusal};
@@ -516,9 +516,7 @@ impl Staging<'_> {
         // in an item replaced whole, what its files are over goes with it
         let whole = matches!(dst, Dst::Root { rel, .. } if rel.ends_with('/'));
         let file = !name.ends_with('/');
-        if way(&r.path, &rel).is_none()
-            || (file && ((!whole && to.is_dir()) || !self.places.add(&to.to_string_lossy())))
-        {
+        if way(&r.path, &rel).is_none() || (file && ((!whole && to.is_dir()) || !self.places.add(&place(&to)))) {
             return Err(Refusal::BadPath);
         }
         Ok(volume)

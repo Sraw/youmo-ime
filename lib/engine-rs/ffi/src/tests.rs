@@ -4,7 +4,6 @@
 use super::*;
 use std::collections::HashMap;
 use std::fs::File;
-use std::os::fd::IntoRawFd;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
@@ -87,11 +86,15 @@ impl EngineListener for Files {
             all.extend_from_slice(&bytes);
             std::fs::write(&packed, all).unwrap();
             let f = File::open(packed).unwrap();
-            return Opened::Region { fd: f.into_raw_fd(), offset: self.prefix as u64, length: bytes.len() as u64 };
+            return Opened::Region {
+                fd: youmo_os_file::into_descriptor(f),
+                offset: self.prefix as u64,
+                length: bytes.len() as u64,
+            };
         }
         let f = File::open(file).unwrap();
         let length = if self.overlong { bytes.len() as u64 + 65536 } else { bytes.len() as u64 };
-        Opened::Region { fd: f.into_raw_fd(), offset: 0, length }
+        Opened::Region { fd: youmo_os_file::into_descriptor(f), offset: 0, length }
     }
 
     fn on_error(&self, kind: ErrorKind, message: String) {

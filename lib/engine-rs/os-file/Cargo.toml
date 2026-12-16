@@ -1,0 +1,29 @@
+[package]
+name = "youmo-os-file"
+description = "What a file is to the system beyond std's portable part: its identity and the descriptor handed across a binding"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "youmo_os_file"
+
+[features]
+# the tests' links and modes, as each system makes them
+testing = []
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_ProcessStatus", "Win32_System_Threading"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+# Windows' file ID is had only through the system's call; every other crate stays without
+unsafe_code = "allow"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+too_many_arguments = "allow"

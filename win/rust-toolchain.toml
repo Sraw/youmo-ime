@@ -1,0 +1,5 @@
+# Same compiler as lib/engine-rs, with the Windows targets these tools are cross-built for.
+[toolchain]
+channel = "1.99.1"
+profile = "minimal"
+targets = ["x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"]

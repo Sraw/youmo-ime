@@ -5,17 +5,17 @@
 
 use crate::error::{EngineError, Unavailable, io_error};
 use crate::listener::{EngineListener, Opened as Answer};
-use memmap2::{Mmap, MmapOptions, UncheckedAdvice};
+use memmap2::{Mmap, MmapOptions};
 use self_cell::self_cell;
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 use std::fs::File;
 use std::io;
-use std::os::fd::{FromRawFd, OwnedFd};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Weak};
 use std::thread::JoinHandle;
+use std::time::SystemTime;
 use youmo_engine::PinyinData;
 use youmo_engine::data::{Bytes, CharInfo, CodeTable, WordIndex};
 use youmo_engine::english::EnglishData;
@@ -36,6 +36,7 @@ use youmo_engine::session::Clock;
 use youmo_engine::session::predictions::ModelWords;
 use youmo_engine::stroke::Strokes;
 use youmo_engine::stroke::char_score;
+use youmo_os_file::FileId;
 
 /// [path] through the listener, mapped: the descriptor is owned from the first step, so it closes however this ends.
 pub fn map(listener: &dyn EngineListener, path: &str) -> io::Result<Bytes> {
@@ -62,7 +63,7 @@ fn open_region(listener: &dyn EngineListener, path: &str) -> io::Result<Region> 
                 return Err(io::Error::new(io::ErrorKind::NotFound, format!("{path}: no descriptor")));
             }
             // SAFETY: the listener hands the descriptor over; nothing else closes or uses it
-            let file = File::from(unsafe { OwnedFd::from_raw_fd(fd) });
+            let file = unsafe { youmo_os_file::from_descriptor(fd) };
             Ok(Region { file, offset, length })
         }
         Answer::Missing { message } => Err(io::Error::new(io::ErrorKind::NotFound, format!("{path}: {message}"))),
@@ -98,13 +99,12 @@ impl Region {
 
     // the file and the region of it: equal only for the same file, unchanged, the same part of it
     fn identity(&self) -> io::Result<Identity> {
-        use std::os::unix::fs::MetadataExt;
         let m = self.file.metadata()?;
-        Ok((m.dev(), m.ino(), m.size(), m.mtime(), m.mtime_nsec(), self.offset, self.length))
+        Ok((FileId::of(&self.file)?, m.len(), m.modified().ok(), self.offset, self.length))
     }
 }
 
-type Identity = (u64, u64, u64, i64, i64, u64, u64);
+type Identity = (FileId, u64, Option<SystemTime>, u64, u64);
 
 type Shared = dyn AsRef<[u8]> + Send + Sync;
 
@@ -188,7 +188,11 @@ impl MergedFiles for Merged {
         {
             // SAFETY: a read-only shared mapping of a file never written in place: a page dropped is read from the
             // file again at its next touch, so the bytes a reader holds do not change
-            let _ = unsafe { old.unchecked_advise(UncheckedAdvice::DontNeed) };
+            #[cfg(unix)]
+            let _ = unsafe { old.unchecked_advise(memmap2::UncheckedAdvice::DontNeed) };
+            // Windows has no such advice for a file's pages: they go with the old mapping's last reader
+            #[cfg(not(unix))]
+            drop(old);
             self.released.set(self.released.get() + 1);
         }
         Ok(bytes)

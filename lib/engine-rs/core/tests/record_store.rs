@@ -660,7 +660,12 @@ fn counts_written_in_the_background_but_gone_when_put_in_place_are_said_so_and_t
 fn a_file_whose_write_fails_is_not_left_behind() {
     let tmp = Tmp::new("dev-full");
     let next = tmp.beside(".compacting");
-    if !Path::new("/dev/full").exists() || std::os::unix::fs::symlink("/dev/full", &next).is_err() {
+    // Linux alone has a device whose writes fail
+    #[cfg(unix)]
+    let linked = Path::new("/dev/full").exists() && std::os::unix::fs::symlink("/dev/full", &next).is_ok();
+    #[cfg(not(unix))]
+    let linked = false;
+    if !linked {
         return;
     }
     let later = Arc::new(Later::default());

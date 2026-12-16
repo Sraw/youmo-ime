@@ -19,7 +19,7 @@ static SLOWED_MS: AtomicU64 = AtomicU64::new(0);
 
 /// Answers at once: loading the library and checking its binding ahead of the first engine, off the thread that
 /// makes it.
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn library_ready() -> bool {
     true
 }
@@ -27,7 +27,7 @@ pub fn library_ready() -> bool {
 /// A debug build's test seam, process-wide: every engine's writes (compactions, backups, tables' indexes) wait [ms]
 /// before they start, so a switch lands while they are still to do; 0 for none. Exported in every build, as the
 /// bindings name it, but does nothing without the `debug-seams` feature (a release's binding).
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn slow_engine_writes(ms: u64) {
     #[cfg(feature = "debug-seams")]
     SLOWED_MS.store(ms, Ordering::SeqCst);

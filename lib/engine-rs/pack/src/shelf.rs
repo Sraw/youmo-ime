@@ -190,7 +190,6 @@ impl Checker {
     /// An installed pack's own manifest, its signature checked again by this build's keys: what a pack written
     /// by an earlier build (one trusting another key) says, before the engine maps it.
     pub fn installed(&self, path: &Path) -> Result<Manifest, Refusal> {
-        use std::os::unix::fs::FileExt;
         let unreadable = |e: io::Error| Refusal::Unreadable(e.to_string());
         let source = crate::DataSource::open(path).map_err(unreadable)?;
         let entry = |name: &str, max: usize| -> Result<Vec<u8>, Refusal> {
@@ -199,7 +198,9 @@ impl Checker {
                 return Err(Refusal::NotAPack(format!("{name} too large")));
             }
             let mut out = vec![0u8; r.length as usize];
-            File::open(&r.file).and_then(|f| f.read_exact_at(&mut out, r.offset)).map_err(unreadable)?;
+            File::open(&r.file)
+                .and_then(|f| crate::source::read_exact_at(&f, &mut out, r.offset))
+                .map_err(unreadable)?;
             Ok(out)
         };
         let bytes = entry(manifest::NAME, manifest::MAX_BYTES)?;
@@ -767,7 +768,7 @@ impl Shelf {
             let generation = fresh_generation(&dir, ms, nanos() % 1_000_000);
             #[cfg(test)]
             BEFORE_RENAME.with_borrow(|hook| hook.as_ref().map(|h| h(&generation)));
-            fs::rename(&staging, &generation).map_err(io)?;
+            youmo_os_file::rename(&staging, &generation).map_err(io)?;
             // only now ours: a failed rename leaves whatever took the name, maybe the pack in use
             unused = Some(generation.clone());
             // or a power cut could leave `current` naming a generation whose rename was lost
@@ -775,7 +776,7 @@ impl Shelf {
             let pointer = dir.join(format!("{CURRENT}.tmp"));
             write_synced(&pointer, generation.file_name().unwrap_or_default().as_encoded_bytes()).map_err(io)?;
             // the one step that changes which pack is used
-            fs::rename(&pointer, dir.join(CURRENT)).map_err(io)?;
+            youmo_os_file::rename(&pointer, dir.join(CURRENT)).map_err(io)?;
             unused = None;
             sync_directory(&dir);
             // not marked verified: read through at the next start; the old generation kept till [sweep]

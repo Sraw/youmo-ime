@@ -3,10 +3,10 @@
 
 use std::fs::{self, File, TryLockError};
 use std::io::{self, ErrorKind, Write};
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
+use youmo_os_file::FileId;
 
 // the main thread waits: a process the system froze holding the lock must not hang the keyboard
 const WAIT: Duration = Duration::from_millis(300);
@@ -59,9 +59,9 @@ impl Kept {
             };
             match lock.try_lock() {
                 Ok(()) => {
-                    let ours = lock.metadata()?;
-                    match fs::metadata(self.path(".lock")) {
-                        Ok(there) if (there.dev(), there.ino()) == (ours.dev(), ours.ino()) => return Ok(lock),
+                    let ours = FileId::of(&lock)?;
+                    match FileId::at(&self.path(".lock")) {
+                        Ok(there) if there == ours => return Ok(lock),
                         Err(e) if e.kind() != ErrorKind::NotFound => return Err(e),
                         _ => {}
                     }
@@ -97,7 +97,7 @@ impl Kept {
         let mut file = File::create(&new)?;
         file.write_all(bytes)?;
         written(&file)?;
-        fs::rename(new, to)
+        youmo_os_file::rename(new, to)
     }
 }
 
@@ -139,10 +139,19 @@ mod tests {
         let waiting = kept.clone();
         let waiter = std::thread::spawn(move || {
             let lock = waiting.hold().unwrap();
-            (lock.metadata().unwrap().ino(), fs::metadata(waiting.path(".lock")).unwrap().ino())
+            (FileId::of(&lock).unwrap(), FileId::at(&waiting.path(".lock")).unwrap())
         });
         sleep(Duration::from_millis(30));
-        fs::rename(dir.path().join("q"), dir.path().join("old")).unwrap();
+        let moved = fs::rename(dir.path().join("q"), dir.path().join("old"));
+        // Windows moves no directory with a file open in it: there a restore waits for the lock to go
+        if cfg!(windows) {
+            assert_eq!(moved.unwrap_err().kind(), ErrorKind::PermissionDenied);
+            drop(held);
+            let (ours, there) = waiter.join().unwrap();
+            assert_eq!(ours, there);
+            return;
+        }
+        moved.unwrap();
         drop(held);
         let (ours, there) = waiter.join().unwrap();
         assert_eq!(ours, there);

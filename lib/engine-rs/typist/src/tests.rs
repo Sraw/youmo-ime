@@ -11,8 +11,7 @@ use crate::typist::{
 use crate::word_files::{
     BatchRow, ImportDone, MAX_LEARNED, MAX_LINES, MAX_TEXT, MAX_WORDS, Prepared, Refusal, charset_shown, prepare,
 };
-use std::fs::{File, Permissions};
-use std::os::unix::fs::PermissionsExt;
+use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -517,8 +516,18 @@ fn an_open_engine_keeps_its_store_through_a_let_go() {
 #[test]
 fn a_lock_that_cannot_be_made_for_another_reason_fails_the_open() {
     let root = scratch("nolock-root");
-    // a lock whose file cannot be made (here: a link into a directory that is not there), its directory writable
-    std::os::unix::fs::symlink("/nonexistent/youmo/engine.lock", root.join("engine.lock")).unwrap();
+    // a lock whose file cannot be made (here: a link into a directory that is not there), its directory writable;
+    // a file link on Windows, which refuses a junction (a directory) as denied, the read-only container's error
+    let (gone, lock) = (Path::new("/nonexistent/youmo/engine.lock"), root.join("engine.lock"));
+    if cfg!(windows) {
+        if let Err(e) = youmo_os_file::testing::link_file(gone, &lock) {
+            assert!(youmo_os_file::testing::no_privilege(&e), "{e}");
+            eprintln!("skipped: Windows makes a symlink only with the privilege (Developer Mode)");
+            return;
+        }
+    } else {
+        youmo_os_file::testing::link_dir(gone, &lock).unwrap();
+    }
     let e = Typist::open(&pack("nolock"), Some(&root.join("engine")), ZONE, NOW).err();
     assert!(matches!(e, Some(OpenError::Failed(_))), "{e:?}");
 }
@@ -539,10 +548,13 @@ fn an_open_that_fails_after_taking_the_lock_lets_go_of_it() {
 
 #[test]
 fn a_user_directory_that_cannot_be_made_learns_in_memory() {
-    let t = Typist::open(&pack("nodir"), Some(Path::new("/nonexistent/youmo/engine")), ZONE, NOW).unwrap();
+    // under a file: no system makes a directory there, whoever asks (Windows lets anyone make one at the drive's root)
+    let file = scratch("nodir-user").join("file");
+    std::fs::write(&file, "").unwrap();
+    let t = Typist::open(&pack("nodir"), Some(&file.join("youmo/engine")), ZONE, NOW).unwrap();
     assert!(!t.keeps() && !t.user_dir_ready());
     assert!(t.take_logs().iter().any(|l| l.starts_with("learning in memory")));
-    assert!(!Path::new("/nonexistent/youmo/engine.lock").exists());
+    assert!(!file.join("youmo/engine.lock").exists());
 }
 
 fn listing(d: &Path) -> Vec<(String, u64)> {
@@ -559,7 +571,7 @@ fn listing(d: &Path) -> Vec<(String, u64)> {
 
 fn set_mode(paths: &[&Path], mode: u32) {
     for p in paths {
-        std::fs::set_permissions(p, Permissions::from_mode(mode)).unwrap();
+        youmo_os_file::testing::set_mode(p, mode);
     }
 }
 

@@ -16,6 +16,7 @@ path = "src/main.rs"
 
 [dependencies]
 youmo-engine = { path = "../core" }
+youmo-os-file = { path = "../os-file" }
 youmo-scene = { path = "../scene" }
 youmo-settings = { path = "../settings" }
 youmo-zip = { path = "../zip" }
@@ -25,6 +26,7 @@ sha2 = { version = "0.10", default-features = false }
 unicode-normalization = "0.1"
 
 [dev-dependencies]
+youmo-os-file = { path = "../os-file", features = ["testing"] }
 tempfile = "3"
 
 [lints]
