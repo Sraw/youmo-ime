@@ -1,27 +1,31 @@
 //! The typing pipe. All the connections there can be are made at once and used again, none ever closed: a program that
 //! makes another of the same name would be given some of the callers.
 
+use crate::front;
 use crate::server::Heard;
+use std::cell::OnceCell;
 use std::collections::HashMap;
+use std::ffi::c_void;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Sender, channel};
 use windows::Win32::Foundation::{ERROR_IO_INCOMPLETE, ERROR_IO_PENDING, HANDLE};
 use windows::Win32::System::IO::{GetOverlappedResult, OVERLAPPED};
-use windows::Win32::System::Pipes::{ConnectNamedPipe, GetNamedPipeClientProcessId};
+use windows::Win32::System::Pipes::{ConnectNamedPipe, DisconnectNamedPipe, GetNamedPipeClientProcessId};
 use windows::Win32::System::Threading::{CreateEventW, INFINITE, SetEvent, WaitForSingleObject};
 use windows::core::{PCWSTR, Result};
 use youmo_win_common::pipe::{self, End, FOREVER};
 use youmo_win_common::who::{self, Token};
 use youmo_win_common::{descriptor, now_ms};
 use youmo_wire::link::Pipe;
-use youmo_wire::message::{Envelope, Request};
+use youmo_wire::message::{Answer, Envelope, Request};
 
 // The most a pipe can have: each thread of a program that takes text has one.
 const MOST: usize = 254;
-// of them, one process's, and all the sandboxed programs' together, so that none can keep the others out
-const OF_ONE: usize = 64;
-const SANDBOXED: usize = 160;
+// Of them, all that are talked over at once, one process's, and all the sandboxed programs' together. Past any of these the
+// one that said nothing for longest makes room, so that callers who only hold on keep nobody out.
+const LIMITS: Limits = Limits { all: MOST - 8, of_one: 64, sandboxed: 160 };
 
 // for the greeting, which a caller sends at once, and for an answer to be read
 const GREETING_MS: u64 = 5_000;
@@ -54,11 +58,46 @@ impl Caller {
         let level = Token::of(HANDLE(handle.as_raw_handle())).and_then(|t| t.integrity());
         Ok(Caller { process, sandboxed: level.is_ok_and(|l| l < who::MEDIUM) })
     }
+}
 
-    fn fits(self, there: &HashMap<u32, Caller>) -> bool {
-        there.values().filter(|c| c.process == self.process).count() < OF_ONE
-            && (!self.sandboxed || there.values().filter(|c| c.sandboxed).count() < SANDBOXED)
+#[derive(Clone, Copy)]
+struct Limits {
+    all: usize,
+    of_one: usize,
+    sandboxed: usize,
+}
+
+impl Limits {
+    /// Who makes room for `new` among those `there`; None: there is room already. Err: nobody can, all of them being of
+    /// programs the user is in.
+    fn room(
+        self,
+        new: Caller,
+        there: &HashMap<u32, There>,
+        in_front: impl Fn(u32) -> bool,
+    ) -> std::result::Result<Option<u32>, ()> {
+        let limits: [(usize, &dyn Fn(Caller) -> bool); 3] = [
+            (self.of_one, &|c| c.process == new.process),
+            (self.sandboxed, &|c| c.sandboxed && new.sandboxed),
+            (self.all, &|_| true),
+        ];
+        let full = |(most, counts): &&(usize, &dyn Fn(Caller) -> bool)| {
+            there.values().filter(|t| !t.let_go && counts(t.caller)).count() >= *most
+        };
+        let Some((_, counts)) = limits.iter().find(full) else { return Ok(None) };
+        let idle = there.iter().filter(|(_, t)| !t.let_go && counts(t.caller) && !in_front(t.caller.process));
+        idle.min_by_key(|(_, t)| t.heard.load(Ordering::Relaxed)).map(|(&c, _)| Some(c)).ok_or(())
     }
+}
+
+// a caller's connection, while a thread talks to it
+struct There {
+    caller: Caller,
+    // an end's handle, good for as long as this process lives
+    end: isize,
+    // when it last said something
+    heard: Arc<AtomicU64>,
+    let_go: bool,
 }
 
 // Waits for callers on every free end at once, all told by the one event.
@@ -120,19 +159,21 @@ pub fn listen(ends: Vec<End>, to_engine: &Sender<Heard>) -> ! {
         for end in called {
             done = false;
             connection += 1;
-            let caller = Caller::of(&end).ok().filter(|c| c.fits(&there));
+            let caller = Caller::of(&end).ok().filter(|c| make_room(*c, &mut there));
             let refused = match caller {
                 Some(caller) => {
+                    let (handle, heard) = (end.handle().0 as isize, Arc::new(AtomicU64::new(now_ms())));
                     let talks = Talks {
                         connection,
                         process: caller.process,
+                        heard: heard.clone(),
                         to_engine: to_engine.clone(),
                         back: back.clone(),
                         event: waiting.event.clone(),
                     };
                     let refused = talks.start(end);
                     if refused.is_none() {
-                        there.insert(connection, caller);
+                        there.insert(connection, There { caller, end: handle, heard, let_go: false });
                     }
                     refused
                 }
@@ -157,9 +198,23 @@ pub fn listen(ends: Vec<End>, to_engine: &Sender<Heard>) -> ! {
     }
 }
 
+// False: there is no room for `new`.
+fn make_room(new: Caller, there: &mut HashMap<u32, There>) -> bool {
+    let front = OnceCell::new();
+    let in_front = |p: u32| front.get_or_init(front::processes).contains(&p);
+    let Ok(goes) = LIMITS.room(new, there, in_front) else { return false };
+    if let Some(t) = goes.and_then(|c| there.get_mut(&c)) {
+        t.let_go = true;
+        // SAFETY: an end of ours, none of which is ever closed. Its thread gives it back once its read has failed.
+        let _ = unsafe { DisconnectNamedPipe(HANDLE(t.end as *mut c_void)) };
+    }
+    true
+}
+
 struct Talks {
     connection: u32,
     process: u32,
+    heard: Arc<AtomicU64>,
     to_engine: Sender<Heard>,
     back: Sender<(u32, End)>,
     event: Arc<OwnedHandle>,
@@ -171,7 +226,7 @@ impl Talks {
         let (give, given) = channel::<End>();
         let thread = std::thread::Builder::new().stack_size(STACK).spawn(move || {
             let Ok(mut end) = given.recv() else { return };
-            talk(&mut end, self.connection, self.process, &self.to_engine);
+            self.talk(&mut end);
             let _ = self.to_engine.send(Heard::Gone(self.connection));
             let _ = self.back.send((self.connection, end));
             // SAFETY: the listener's own event, held here.
@@ -182,23 +237,28 @@ impl Talks {
             Err(_) => Some(end),
         }
     }
-}
 
-// Each message is dealt with before the next is read, answered or not, so a caller has no more than one waiting.
-fn talk(end: &mut End, connection: u32, process: u32, to_engine: &Sender<Heard>) -> Option<()> {
-    let until = now_ms() + GREETING_MS;
-    let mut greeted = false;
-    loop {
-        let wait = if greeted { FOREVER } else { until.checked_sub(now_ms())? };
-        let envelope = Envelope::read(&end.receive(wait)?)?;
-        if matches!(envelope.request, Request::Hello { .. }) == greeted {
-            return None;
-        }
-        let (reply, answered) = channel();
-        to_engine.send(Heard::Said { connection, process, envelope, reply }).ok()?;
-        if let Ok(reply) = answered.recv() {
-            greeted = true;
-            end.send(&reply.frame(), ANSWER_MS)?;
+    // Each message is dealt with before the next is read, answered or not, so a caller has no more than one waiting.
+    fn talk(&self, end: &mut End) -> Option<()> {
+        let (connection, process) = (self.connection, self.process);
+        let until = now_ms() + GREETING_MS;
+        let mut greeted = false;
+        loop {
+            let wait = if greeted { FOREVER } else { until.checked_sub(now_ms())? };
+            let envelope = Envelope::read(&end.receive(wait)?)?;
+            self.heard.store(now_ms(), Ordering::Relaxed);
+            if matches!(envelope.request, Request::Hello { .. }) == greeted {
+                return None;
+            }
+            let (reply, answered) = channel();
+            self.to_engine.send(Heard::Said { connection, process, envelope, reply }).ok()?;
+            if let Ok(reply) = answered.recv() {
+                greeted = true;
+                end.send(&reply.frame(), ANSWER_MS)?;
+                if matches!(reply.answer, Answer::Refused { .. }) {
+                    return None;
+                }
+            }
         }
     }
 }
@@ -208,7 +268,7 @@ mod tests {
     use super::*;
     use std::sync::mpsc::Receiver;
     use std::time::{Duration, Instant};
-    use youmo_wire::message::{Answer, Key, Reply};
+    use youmo_wire::message::{Key, Reply};
 
     // an engine that answers what is to be answered after `slow`, and counts what it is told
     fn engine(name: &str, slow: Duration) -> Receiver<u64> {
@@ -249,20 +309,72 @@ mod tests {
     }
 
     #[test]
-    fn nobody_adds_an_end_and_one_process_has_no_more_than_its_share() {
+    fn nobody_adds_an_end_and_past_its_share_a_process_loses_its_idlest() {
         let name = r"\\.\pipe\youmo-test-share";
         let _counted = engine(name, Duration::ZERO);
         let access = descriptor("D:(A;;GA;;;WD)").unwrap();
         assert!(pipe::make(name, access, MOST as u32, false).is_err());
-        let mut held: Vec<End> = (0..OF_ONE).map(|_| greet(name).expect("within its share")).collect();
-        assert!(greet(name).is_none());
-        held.truncate(OF_ONE / 2);
-        let again = (0..100).find_map(|_| {
-            std::thread::sleep(Duration::from_millis(10));
-            greet(name)
-        });
-        assert!(again.is_some(), "an end given back is used again");
+        let mut held: Vec<End> = (0..LIMITS.of_one).map(|_| greet(name).expect("within its share")).collect();
+        std::thread::sleep(Duration::from_millis(100));
+        let talks = |end: &mut End, seq| {
+            say(end, seq, Request::Focus { context: None })?;
+            end.receive(1_000)
+        };
+        for (i, end) in held.iter_mut().enumerate().filter(|(i, _)| *i != 2) {
+            assert!(talks(end, 2).is_some(), "{i}");
+        }
+        assert!(greet(name).is_some(), "one more is let in");
+        for (i, end) in held.iter_mut().enumerate() {
+            assert_eq!(talks(end, 3).is_some(), i != 2, "{i}");
+        }
+        drop(held);
+        for _ in 0..LIMITS.of_one * 5 {
+            assert!(greet(name).is_some(), "an end given back is used again");
+        }
         assert!(pipe::make(name, access, MOST as u32, false).is_err(), "none was ever closed");
+    }
+
+    #[test]
+    fn the_idlest_not_in_front_makes_room_and_only_once_there_is_none() {
+        let one = |process, sandboxed, heard: u64, let_go| There {
+            caller: Caller { process, sandboxed },
+            end: 0,
+            heard: Arc::new(heard.into()),
+            let_go,
+        };
+        let limits = Limits { all: 4, of_one: 2, sandboxed: 2 };
+        let new = |process, sandboxed| Caller { process, sandboxed };
+        let mut there: HashMap<u32, There> =
+            [(1, one(10, true, 50, false)), (2, one(11, true, 40, false)), (3, one(12, false, 1, false))].into();
+        assert_eq!(limits.room(new(13, false), &there, |_| false), Ok(None));
+        assert_eq!(limits.room(new(13, true), &there, |_| false), Ok(Some(2)), "a sandboxed one for a sandboxed one");
+        assert_eq!(limits.room(new(13, true), &there, |p| p == 11), Ok(Some(1)));
+        assert_eq!(limits.room(new(13, true), &there, |p| p != 12), Err(()));
+        there.insert(4, one(12, false, 90, false));
+        assert_eq!(limits.room(new(12, false), &there, |_| false), Ok(Some(3)), "its own");
+        assert_eq!(limits.room(new(13, false), &there, |p| p == 12), Ok(Some(2)));
+        there.insert(2, one(11, true, 40, true));
+        assert_eq!(limits.room(new(13, true), &there, |_| false), Ok(None), "its place is free already");
+    }
+
+    #[test]
+    fn a_caller_refused_is_let_go() {
+        let name = r"\\.\pipe\youmo-test-refused";
+        let ends = ends(name).unwrap();
+        let (to_engine, heard) = channel();
+        std::thread::spawn(move || listen(ends, &to_engine));
+        std::thread::spawn(move || {
+            while let Ok(said) = heard.recv() {
+                let Heard::Said { envelope, reply, .. } = said else { continue };
+                let answer = Answer::Refused { proto: 9 };
+                let _ = reply.send(Reply { seq: envelope.seq, engine_us: 0, answer });
+            }
+        });
+        let mut end = pipe::open(name).unwrap();
+        say(&mut end, 1, hello()).unwrap();
+        assert!(end.receive(1_000).is_some());
+        assert!(end.receive(2_000).is_none());
+        assert!(say(&mut end, 2, seen()).is_none(), "nobody at the other end");
     }
 
     #[test]
