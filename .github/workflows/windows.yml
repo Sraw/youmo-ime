@@ -4,7 +4,7 @@ name: Windows
 # the scalar kernel's speed there, and two probes the design waits on: what rename and delete do to a file that is
 # mapped or open (win/probe), and whether the hosted runner has a desktop session that takes SendInput and lets a
 # process change the foreground window (win/winprobe, the VM's test agent). The probes report; only the tests fail
-# the run.
+# the run, and they run whether or not the tests passed.
 
 on:
   pull_request:
@@ -79,28 +79,32 @@ jobs:
           workspaces: |
             lib/engine-rs
             win
+          cache-on-failure: true
 
       # The crates a Windows engine is made of: the bindings for other platforms, the web build and the CLI are not
       - name: Run the Rust engine's tests
         working-directory: lib/engine-rs
         run: >-
-          cargo test --locked -p youmo-engine -p youmo-engine-kernel -p youmo-host -p youmo-board -p youmo-typist
+          cargo test --locked --no-fail-fast -p youmo-engine -p youmo-engine-kernel -p youmo-host -p youmo-board -p youmo-typist
           -p youmo-settings -p youmo-pack -p youmo-backup -p youmo-kept -p youmo-themes -p youmo-zip -p youmo-scene
           -p youmo-replay -p youmo-voice -p youmo-os-file
 
       # The products the sentence models run, scalar against this CPU's SIMD loops, µs per call; whole scores need the
       # text pack's models, which this job does not download
       - name: Time the kernels
+        if: ${{ !cancelled() }}
         working-directory: lib/engine-rs
         run: |
           cargo bench --locked -p youmo-engine-kernel | Tee-Object -Variable out
           "### Kernels on ${{ matrix.name }}`n``````n$($out -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Build the probes
+        if: ${{ !cancelled() }}
         working-directory: win
         run: cargo build --locked --release
 
       - name: Probe file semantics
+        if: ${{ !cancelled() }}
         working-directory: win
         run: |
           target/release/youmo-fileprobe.exe "$env:RUNNER_TEMP" | Tee-Object -Variable out
@@ -109,6 +113,7 @@ jobs:
       # Is there an interactive desktop: which session the job runs in, whether SendInput reaches Notepad and comes back
       # through WM_GETTEXT, and whether a background process may bring a window to the front
       - name: Probe the desktop session
+        if: ${{ !cancelled() }}
         continue-on-error: true
         working-directory: win
         run: |
