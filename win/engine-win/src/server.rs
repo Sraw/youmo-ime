@@ -1,28 +1,19 @@
-//! The typing pipe's server.
+//! The engine, and what its callers say to it one at a time.
 
+use crate::front;
+use crate::listen;
+use std::cell::OnceCell;
+use std::collections::HashMap;
 use std::fs::File;
 use std::io::Write;
-use std::os::windows::io::{FromRawHandle, OwnedHandle};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant};
-use windows::Win32::Security::Authorization::{ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1};
-use windows::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
-use windows::Win32::Storage::FileSystem::{
-    FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED, FILE_FLAGS_AND_ATTRIBUTES, PIPE_ACCESS_DUPLEX,
-};
-use windows::Win32::System::Pipes::{
-    ConnectNamedPipe, CreateNamedPipeW, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE,
-    PIPE_UNLIMITED_INSTANCES, PIPE_WAIT,
-};
 use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
-use windows::core::{Error, PCWSTR, Result};
 use youmo_desk::{Desk, Shortcuts};
 use youmo_typist::typist::Typist;
-use youmo_win_common::pipe::{End, FOREVER};
-use youmo_win_common::who::{Token, pipe_name};
-use youmo_win_common::{now_ms, wide};
-use youmo_wire::link::Pipe;
+use youmo_win_common::now_ms;
+use youmo_win_common::place::Place;
 use youmo_wire::message::{Answer, Envelope, Reply, Request};
 use youmo_zip::ZipStream;
 
@@ -34,111 +25,87 @@ const OPTIONS: [(&str, &str); 2] = [("PageSize", "5"), ("Prediction", "False")];
 const DICTIONARY: &str = "engine/pinyin.data";
 const WARM_MOST: Duration = Duration::from_secs(2);
 
-enum Heard {
-    Said(u32, Envelope, Sender<Reply>),
+const ZONE_AGAIN: Duration = Duration::from_secs(60);
+// between looks at whether this is still the engine told of
+const SETTLE: Duration = Duration::from_secs(5);
+
+const LOG_MOST: u64 = 4 << 20;
+const NOTE_MOST: usize = 256;
+
+pub enum Heard {
+    /// By a connection, of a process. The sender is let go once it was dealt with, answered or not.
+    Said {
+        connection: u32,
+        process: u32,
+        envelope: Envelope,
+        reply: Sender<Reply>,
+    },
     Gone(u32),
 }
 
 /// Serves until the engine fails, the process then ending with it; returns where there is nothing to serve.
 pub fn run(pack: &Path, log: Option<PathBuf>) -> i32 {
-    let (name, descriptor) = match Token::own().and_then(|t| t.user()).and_then(|u| Ok((pipe_name(&u)?, access(&u)?))) {
-        Ok(v) => v,
-        Err(_) => return 1,
-    };
-    // taken before the engine opens, so a caller finds it and waits; held by another engine: nothing to do here
-    let Ok(first) = instance(&name, descriptor, FILE_FLAG_FIRST_PIPE_INSTANCE) else { return 0 };
+    if Place::read().is_some_and(|p| p.lives()) {
+        return 0;
+    }
+    // told before the engine opens, so a caller finds it and waits; every pipe there can be of the name is made by then
+    let Ok(place) = Place::new() else { return 1 };
+    let Ok(ends) = listen::ends(&place.pipe) else { return 1 };
+    if place.write().is_err() {
+        return 1;
+    }
     let (to_engine, heard) = channel();
-    let (pack, log) = (pack.to_owned(), log.and_then(|p| File::options().create(true).append(true).open(p).ok()));
+    let (pack, log) = (pack.to_owned(), log.and_then(Log::open));
     let dictionary = pack.clone();
     std::thread::spawn(move || fetch(&dictionary));
+    std::thread::spawn(move || {
+        loop {
+            std::thread::sleep(SETTLE);
+            match Place::read() {
+                Some(p) if p == place => {}
+                // two started together, and the other told of itself last
+                Some(p) if p.lives() => std::process::exit(0),
+                _ => drop(place.write()),
+            }
+        }
+    });
     std::thread::spawn(move || {
         let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| serve(&pack, log, &heard)));
         // a dead process is started again; a live one with no engine would hold the pipe for nothing
         std::process::exit(i32::from(!matches!(served, Ok(Ok(())))));
     });
-    listen(&name, descriptor, first, &to_engine)
+    listen::listen(ends, &to_engine)
 }
 
-// Programs in an app container and ones of low integrity may read and write, not make an instance of the pipe (0x4). The
-// label stays medium, its policy only no-execute-up, so a caller can tell this pipe from one a low process made.
-fn access(user: &str) -> Result<PSECURITY_DESCRIPTOR> {
-    let sddl = wide(&format!("O:{user}G:{user}D:(A;;0x12019f;;;{user})(A;;0x12019b;;;AC)S:(ML;;NX;;;ME)"));
-    let mut out = PSECURITY_DESCRIPTOR::default();
-    // SAFETY: a NUL-terminated string and an out parameter; kept for the life of the process.
-    unsafe {
-        ConvertStringSecurityDescriptorToSecurityDescriptorW(PCWSTR(sddl.as_ptr()), SDDL_REVISION_1, &mut out, None)?
-    };
-    Ok(out)
+struct Log {
+    file: File,
+    written: u64,
 }
 
-fn instance(name: &str, descriptor: PSECURITY_DESCRIPTOR, first: FILE_FLAGS_AND_ATTRIBUTES) -> Result<End> {
-    let name = wide(name);
-    let attributes = SECURITY_ATTRIBUTES {
-        nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
-        lpSecurityDescriptor: descriptor.0,
-        bInheritHandle: false.into(),
-    };
-    let mode = PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS;
-    // SAFETY: the name and the attributes outlive the call; the handle is owned from here.
-    let pipe = unsafe {
-        let open = PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | first;
-        let h = CreateNamedPipeW(
-            PCWSTR(name.as_ptr()),
-            open,
-            mode,
-            PIPE_UNLIMITED_INSTANCES,
-            8192,
-            8192,
-            0,
-            Some(&attributes),
-        );
-        if h.is_invalid() {
-            return Err(Error::from_thread());
-        }
-        OwnedHandle::from_raw_handle(h.0)
-    };
-    End::new(pipe)
-}
-
-fn listen(name: &str, descriptor: PSECURITY_DESCRIPTOR, first: End, to_engine: &Sender<Heard>) -> ! {
-    let mut waiting = Some(first);
-    let mut connection = 0;
-    loop {
-        connection += 1;
-        let Some(end) = waiting.take().or_else(|| instance(name, descriptor, FILE_FLAGS_AND_ATTRIBUTES(0)).ok()) else {
-            std::thread::sleep(Duration::from_millis(100));
-            continue;
-        };
-        // None: a caller was there before the wait, or it failed, as the first read tells
-        // SAFETY: `run` keeps the OVERLAPPED until a caller connects.
-        let _ = end.run(FOREVER, |pipe, o| unsafe { ConnectNamedPipe(pipe, Some(o)) });
-        // the next is there before this one is served, or a caller in between finds no pipe
-        waiting = instance(name, descriptor, FILE_FLAGS_AND_ATTRIBUTES(0)).ok();
-        let to_engine = to_engine.clone();
-        std::thread::spawn(move || {
-            talk(end, connection, &to_engine);
-            let _ = to_engine.send(Heard::Gone(connection));
-        });
+impl Log {
+    fn open(path: PathBuf) -> Option<Log> {
+        let file = File::options().create(true).append(true).open(path).ok()?;
+        let written = file.metadata().ok()?.len();
+        Some(Log { file, written })
     }
-}
 
-fn talk(mut end: End, connection: u32, to_engine: &Sender<Heard>) -> Option<()> {
-    loop {
-        let envelope = Envelope::read(&end.receive(FOREVER)?)?;
-        let (reply, answered) = channel();
-        let waits = envelope.request.answered();
-        to_engine.send(Heard::Said(connection, envelope, reply)).ok()?;
-        if waits && let Ok(reply) = answered.recv() {
-            end.send(&reply.frame(), 1_000)?;
+    // started over where it got long
+    fn line(&mut self, line: &str) {
+        let line = format!("{} {line}\n", now_ms());
+        if self.written + line.len() as u64 > LOG_MOST && self.file.set_len(0).is_ok() {
+            self.written = 0;
+        }
+        if self.written + line.len() as u64 <= LOG_MOST && self.file.write_all(line.as_bytes()).is_ok() {
+            self.written += line.len() as u64;
         }
     }
 }
 
-fn serve(pack: &Path, mut log: Option<File>, heard: &Receiver<Heard>) -> std::result::Result<(), String> {
+fn serve(pack: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(), String> {
     let notes = log.is_some();
     let mut note = |line: String| {
-        if let Some(f) = &mut log {
-            let _ = writeln!(f, "{} {line}", now_ms());
+        if let Some(log) = &mut log {
+            log.line(&line);
         }
     };
     let start = Instant::now();
@@ -152,20 +119,32 @@ fn serve(pack: &Path, mut log: Option<File>, heard: &Receiver<Heard>) -> std::re
         });
     let mut desk = opened.inspect_err(|e| note(format!("not opened: {e}")))?;
     note(format!("opened in {} ms", start.elapsed().as_millis()));
+    let mut zone = Instant::now();
+    let mut processes = HashMap::new();
     while let Ok(said) = heard.recv() {
-        let (connection, envelope, reply) = match said {
-            Heard::Said(connection, envelope, reply) => (connection, envelope, reply),
+        let (connection, process, envelope, reply) = match said {
+            Heard::Said { connection, process, envelope, reply } => (connection, process, envelope, reply),
             Heard::Gone(connection) => {
                 desk.gone(connection);
+                processes.remove(&connection);
                 continue;
             }
         };
         if let Request::Note(text) = &envelope.request {
-            note(format!("{connection} {}", text.escape_debug()));
+            if desk.knows(connection) && text.len() <= NOTE_MOST {
+                note(format!("{connection} {}", text.escape_debug()));
+            }
             continue;
         }
+        if zone.elapsed() > ZONE_AGAIN {
+            zone = Instant::now();
+            desk.set_offset(offset_ms());
+        }
+        processes.insert(connection, process);
+        let front = OnceCell::new();
+        let in_front = |c: u32| processes.get(&c).is_some_and(|p| front.get_or_init(front::processes).contains(p));
         let start = Instant::now();
-        let answer = desk.hear(connection, &envelope, now_ms());
+        let answer = desk.hear(connection, &envelope, now_ms(), in_front);
         let engine_us = u32::try_from(start.elapsed().as_micros()).unwrap_or(u32::MAX);
         if let Some(answer) = answer {
             let hello = matches!(answer, Answer::Welcome { .. });
@@ -190,7 +169,7 @@ fn fetch(pack: &Path) -> Option<()> {
 }
 
 // Each letter typed to nobody, for what the engine makes on first use.
-fn warm(typist: &mut Typist) -> std::result::Result<(), String> {
+fn warm(typist: &mut Typist) -> Result<(), String> {
     let start = Instant::now();
     for letter in b'a'..=b'z' {
         typist.hardware_key(letter.into(), 0, false, false)?;
@@ -207,4 +186,21 @@ fn offset_ms() -> i32 {
     // SAFETY: an out parameter; 2 is daylight time.
     let daylight = unsafe { GetTimeZoneInformation(&mut zone) } == 2;
     -(zone.Bias + if daylight { zone.DaylightBias } else { zone.StandardBias }) * 60_000
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_log_starts_over_before_it_gets_too_long() {
+        let path = std::env::temp_dir().join(format!("youmo-log-{}", std::process::id()));
+        let mut log = Log::open(path.clone()).unwrap();
+        let line = "x".repeat(1 << 20);
+        (0..9).for_each(|_| log.line(&line));
+        let length = path.metadata().unwrap().len();
+        assert!(length <= LOG_MOST && length > 1 << 20, "{length}");
+        drop(log);
+        let _ = std::fs::remove_file(path);
+    }
 }

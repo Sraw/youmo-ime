@@ -26,6 +26,9 @@ pub enum Shortcuts {
     Shift,
 }
 
+// as long as a code gets: each letter past it costs every program more time
+const CODE_MOST: usize = 256;
+
 /// A program's field: its text service's number and the field's own there.
 type Field = (u64, u32);
 
@@ -64,8 +67,15 @@ impl Desk {
     }
 
     /// The answer to `e`, where it has one. None too for what comes too late or twice, or before a greeting: nobody
-    /// waits for that, and the key in it was the program's.
-    pub fn hear(&mut self, connection: u32, e: &Envelope, now_ms: u64) -> Option<Answer> {
+    /// waits for that, and the key in it was the program's. `in_front`: whether a connection's program is the one the
+    /// user is in, which another cannot take the field from.
+    pub fn hear(
+        &mut self,
+        connection: u32,
+        e: &Envelope,
+        now_ms: u64,
+        in_front: impl Fn(u32) -> bool,
+    ) -> Option<Answer> {
         if let Request::Hello { proto, client, .. } = e.request {
             if !speaks(proto) {
                 return Some(Answer::Refused { proto: PROTO });
@@ -80,17 +90,25 @@ impl Desk {
         }
         client.last = e.seq;
         let id = client.id;
+        if let Request::WouldTake { context, .. }
+        | Request::Key { context, .. }
+        | Request::Seen { context, .. }
+        | Request::Focus { context: Some(context) } = e.request
+        {
+            let field = (id, context);
+            if self.focus.is_none_or(|f| f.0 != id) && !self.yields(connection, in_front) {
+                return match e.request {
+                    Request::WouldTake { .. } => Some(Answer::Would(false)),
+                    Request::Seen { .. } => None,
+                    _ => Some(Answer::Shown(Shown { chinese: self.chinese(), ..Shown::default() })),
+                };
+            }
+            self.take_focus(field);
+        }
         let shown = match &e.request {
-            Request::WouldTake { context, key } => {
-                self.take_focus((id, *context));
-                return Some(Answer::Would(self.would_take(key)));
-            }
-            Request::Key { context, key } => {
-                self.take_focus((id, *context));
-                self.key(key)
-            }
-            Request::Seen { context, key } => {
-                self.take_focus((id, *context));
+            Request::WouldTake { key, .. } => return Some(Answer::Would(self.would_take(key))),
+            Request::Key { key, .. } => self.key(key),
+            Request::Seen { key, .. } => {
                 self.note(key);
                 return None;
             }
@@ -98,10 +116,7 @@ impl Desk {
                 let index = i32::try_from(*index).unwrap_or(i32::MAX);
                 self.typist.pick(index, text, LEARNS).map(|r| shown(r, true))
             }
-            Request::Focus { context: Some(context) } => {
-                self.take_focus((id, *context));
-                Ok(self.now())
-            }
+            Request::Focus { context: Some(_) } => Ok(self.now()),
             Request::Focus { context: None } if self.focus.is_some_and(|f| f.0 == id) => {
                 self.leave();
                 Ok(Shown::default())
@@ -134,6 +149,16 @@ impl Desk {
         self.typist.method() != im::ENGLISH
     }
 
+    /// Whether the connection has greeted.
+    pub fn knows(&self, connection: u32) -> bool {
+        self.clients.contains_key(&connection)
+    }
+
+    /// The time zone's offset now, for the words of dates.
+    pub fn set_offset(&self, offset_ms: i32) {
+        self.typist.set_offset(offset_ms);
+    }
+
     /// Lets the engine go.
     pub fn close(mut self) {
         let _ = self.typist.close(1_000);
@@ -146,6 +171,12 @@ impl Desk {
         if self.focus.is_some_and(|f| f.0 == id) {
             self.leave();
         }
+    }
+
+    // Whether the field typed in now goes to `to`, another program: not while its own is in front and `to` is behind.
+    fn yields(&self, to: u32, in_front: impl Fn(u32) -> bool) -> bool {
+        let held = self.focus.and_then(|f| self.clients.iter().find(|(_, c)| c.id == f.0));
+        held.is_none_or(|(&holder, _)| in_front(to) || !in_front(holder))
     }
 
     fn take_focus(&mut self, field: Field) {
@@ -174,8 +205,13 @@ impl Desk {
     // past the program already: only the taps and the engine's own note of what went by
     fn note(&mut self, key: &Key) {
         if self.seen != Some(*key) {
-            let _ = self.press(key);
+            let did = self.press(key);
             self.seen = Some(*key);
+            if did.is_ok_and(|s| s.taken || !s.commit.is_empty()) {
+                // the answer was wrong: the program has the key, so nothing of it may stay here to be typed again
+                to_sink(Level::Error, "desk", "a key it was told is its own was taken");
+                let _ = self.typist.reset();
+            }
         }
     }
 
@@ -185,7 +221,20 @@ impl Desk {
             return Ok(self.now());
         }
         self.seen = None;
-        self.press(key)
+        if self.full(key) {
+            return Ok(Shown { taken: true, ..self.now() });
+        }
+        let would = self.would_take(key);
+        let out = self.press(key)?;
+        Ok(if would { typed_after(out, key) } else { out })
+    }
+
+    // whether the key would make a code as long as it gets longer
+    fn full(&self, key: &Key) -> bool {
+        let now = self.typist.shown_now();
+        let text = key.states & COMMANDS == 0
+            && typed(key.sym).is_some_and(|c| !" 0123456789-=".contains(c) || !now.aux.is_empty());
+        !key.up && text && now.preedit.chars().count() >= CODE_MOST
     }
 
     fn press(&mut self, key: &Key) -> Result<Shown, String> {
@@ -193,17 +242,15 @@ impl Desk {
         let decision = self.decide(&mut keys, key);
         self.keys = keys;
         let switched = decision.action.map_or(Ok(None), |a| self.switch(a))?;
-        let out = if decision.consumed {
-            Shown { taken: true, ..switched.map_or_else(|| self.now(), |r| shown(r, true)) }
-        } else {
-            let (reply, taken) = self.typist.hardware_key(key.sym, key.states, key.up, LEARNS)?;
-            let mut out = shown(reply, taken);
-            if let Some(before) = switched {
-                out.commit.insert_str(0, &before.commit);
-            }
-            out
-        };
-        Ok(typed_after(out, key))
+        if decision.consumed {
+            return Ok(Shown { taken: true, ..switched.map_or_else(|| self.now(), |r| shown(r, true)) });
+        }
+        let (reply, taken) = self.typist.hardware_key(key.sym, key.states, key.up, LEARNS)?;
+        let mut out = shown(reply, taken);
+        if let Some(before) = switched {
+            out.commit.insert_str(0, &before.commit);
+        }
+        Ok(out)
     }
 
     fn now(&self) -> Shown {
@@ -238,6 +285,9 @@ impl Desk {
     }
 }
 
+// what makes a key a command and not a character
+const COMMANDS: i32 = KeyStates::CTRL | KeyStates::ALT | KeyStates::SUPER | KeyStates::SUPER2;
+
 const NO_PRESS: Press =
     Press { key: shortcuts::Key::Other, ctrl: false, shift: false, others: false, repeat: false, time_ms: 0 };
 
@@ -261,20 +311,23 @@ fn shown(r: Reply, taken: bool) -> Shown {
     }
 }
 
-// What the engine put in because of a key it leaves to the program has to come before that key's own character; not
-// every program keeps the two in order, so the character goes in with it.
+// A key the program was told is taken, but that the engine leaves it. Not every program types it then, nor after what
+// the engine put in because of it, so its character goes in here.
 fn typed_after(mut out: Shown, key: &Key) -> Shown {
-    let plain = key.states & (KeyStates::CTRL | KeyStates::ALT | KeyStates::SUPER | KeyStates::SUPER2) == 0;
     if !out.taken
-        && !out.commit.is_empty()
         && !key.up
-        && plain
-        && let Some(c) = u8::try_from(key.sym).ok().filter(|c| (b' '..=b'~').contains(c))
+        && key.states & COMMANDS == 0
+        && let Some(c) = typed(key.sym)
     {
-        out.commit.push(c.into());
+        out.commit.push(c);
         out.taken = true;
     }
     out
+}
+
+// the character a key types, the keypad's too
+fn typed(sym: i32) -> Option<char> {
+    u8::try_from(KeySyms::to_unicode(sym)).ok().filter(|c| (b' '..=b'~').contains(c)).map(char::from)
 }
 
 #[cfg(test)]

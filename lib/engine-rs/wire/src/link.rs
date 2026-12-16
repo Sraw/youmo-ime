@@ -12,6 +12,8 @@ pub const HELLO_MS: u64 = 5_000;
 // between dials that failed; only a key or a focus change starts one
 const REDIAL_MS: u64 = 500;
 const REDIAL_MOST_MS: u64 = 30_000;
+// answers in time that show an engine keeps up again
+const STEADY: u32 = 8;
 
 /// An open connection. A failure or a timeout is None, and the connection is then dropped.
 pub trait Pipe {
@@ -61,6 +63,9 @@ pub struct Link<P: Ports> {
     state: State<P::Pipe>,
     seq: u64,
     failed: u32,
+    // calls given up since it last kept up, and the answers in time after the last of them
+    given_up: u32,
+    answered: u32,
     redial_at: u64,
     welcome: Option<Welcome>,
 }
@@ -68,7 +73,16 @@ pub struct Link<P: Ports> {
 impl<P: Ports> Link<P> {
     /// Dials at once.
     pub fn new(ports: P) -> Link<P> {
-        let mut link = Link { ports, state: State::Down, seq: 0, failed: 0, redial_at: 0, welcome: None };
+        let mut link = Link {
+            ports,
+            state: State::Down,
+            seq: 0,
+            failed: 0,
+            given_up: 0,
+            answered: 0,
+            redial_at: 0,
+            welcome: None,
+        };
         link.settle();
         link
     }
@@ -86,10 +100,8 @@ impl<P: Ports> Link<P> {
                     self.welcome = Some(welcome);
                 }
                 None => {
-                    self.state = State::Down;
-                    let wait = REDIAL_MS.saturating_mul(1 << self.failed.min(16)).min(REDIAL_MOST_MS);
+                    self.wait(self.failed);
                     self.failed += 1;
-                    self.redial_at = self.ports.now_ms() + wait;
                 }
             }
         }
@@ -113,6 +125,11 @@ impl<P: Ports> Link<P> {
         let answer = exchange(pipe, &self.ports, Envelope { seq: self.seq, expires_ms: until, request });
         if answer.is_none() {
             self.trip();
+        } else if self.given_up > 0 {
+            self.answered += 1;
+            if self.answered >= STEADY {
+                self.given_up = 0;
+            }
         }
         answer
     }
@@ -127,10 +144,21 @@ impl<P: Ports> Link<P> {
         }
     }
 
-    // the pipe goes with it, so an answer still on its way has nowhere to arrive
+    // The pipe goes with it, so an answer still on its way has nowhere to arrive. An engine that greets at once and then
+    // keeps no deadline would hold up a key with every dial, so only the first of a run is dialled again at once.
     fn trip(&mut self) {
+        self.answered = 0;
+        match self.given_up {
+            0 => self.dial(),
+            n => self.wait(n - 1),
+        }
+        self.given_up = self.given_up.saturating_add(1);
+    }
+
+    fn wait(&mut self, times: u32) {
         self.state = State::Down;
-        self.dial();
+        let wait = REDIAL_MS.saturating_mul(1 << times.min(16)).min(REDIAL_MOST_MS);
+        self.redial_at = self.ports.now_ms() + wait;
     }
 
     fn dial(&mut self) {
@@ -323,11 +351,41 @@ mod tests {
     #[test]
     fn an_answer_in_time_is_taken_and_one_past_it_is_not() {
         let (w, mut link) = up();
-        w.borrow_mut().script.extend([Act::Late(CALL_MS - 1), Act::Late(CALL_MS)]);
+        w.borrow_mut().script.extend([Act::Late(CALL_MS - 1), Act::Late(CALL_MS + 1)]);
         assert!(link.call(would(1)).is_some());
-        assert!(link.call(would(2)).is_some() || !link.is_up());
+        assert!(link.call(would(2)).is_none() && !link.is_up());
         let e = w.borrow().sent[0].clone();
         assert_eq!(e.expires_ms, CALL_MS, "the engine is told when the key is given up");
+    }
+
+    #[test]
+    fn an_engine_that_greets_but_never_answers_in_time_holds_up_fewer_and_fewer_keys() {
+        let (w, mut link) = up();
+        let mut held_up = Vec::new();
+        // a key every 100 ms for two minutes, each dial greeted at once
+        for sym in 0..1_200 {
+            w.borrow_mut().dialled = VecDeque::from([true]);
+            w.borrow_mut().script = VecDeque::from([Act::Never]);
+            link.settle();
+            let before = w.borrow().now;
+            assert!(link.call(would(sym)).is_none());
+            if w.borrow().now > before {
+                held_up.push(before);
+            }
+            w.borrow_mut().now += 100;
+        }
+        assert!(held_up.len() <= 10, "{held_up:?}");
+
+        w.borrow_mut().now += REDIAL_MOST_MS;
+        w.borrow_mut().script.clear();
+        link.settle();
+        w.borrow_mut().dialled = VecDeque::from([true]);
+        assert!(link.settle().is_some());
+        assert!((0..STEADY as i32).all(|sym| link.call(would(sym)).is_some()));
+        let dials = w.borrow().dials.len();
+        w.borrow_mut().script.push_back(Act::Never);
+        link.call(would(1));
+        assert_eq!(w.borrow().dials.len(), dials + 1, "kept up for a while, so dialled again at once");
     }
 
     #[test]

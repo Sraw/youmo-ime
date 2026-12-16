@@ -2,7 +2,7 @@
 
 use crate::module;
 use std::hash::{BuildHasher, RandomState};
-use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+use std::os::windows::io::AsRawHandle;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -12,27 +12,22 @@ use windows::Win32::Security::{
     ACL, GetAce, LABEL_SECURITY_INFORMATION, OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PSID,
     SYSTEM_MANDATORY_LABEL_ACE,
 };
-use windows::Win32::Storage::FileSystem::{
-    CreateFileW, FILE_FLAG_OVERLAPPED, FILE_SHARE_MODE, OPEN_EXISTING, SECURITY_ANONYMOUS, SECURITY_SQOS_PRESENT,
-};
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
 };
 use windows::Win32::System::Pipes::GetNamedPipeServerProcessId;
 use windows::Win32::System::SystemServices::SYSTEM_MANDATORY_LABEL_ACE_TYPE;
 use windows::Win32::System::TaskScheduler::{ITaskService, TaskScheduler};
-use windows::Win32::System::Threading::{
-    OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
-};
+use windows::Win32::System::Threading::{PROCESS_NAME_WIN32, QueryFullProcessImageNameW};
 use windows::Win32::System::Variant::VARIANT;
-use windows::core::{BSTR, PCWSTR, PWSTR, Result};
-use youmo_win_common::pipe::End;
+use windows::core::{BSTR, PWSTR, Result};
+use youmo_win_common::now_ms;
+use youmo_win_common::pipe::{self, End};
+use youmo_win_common::place::Place;
 use youmo_win_common::who::{self, Token};
-use youmo_win_common::{now_ms, wide};
 use youmo_wire::link::{Ports, Welcome, hello};
 
-// what the pipe lets a program in an app container have: to read, write, and see whose it is
-const ACCESS: u32 = 0x12019b;
+const ENGINE: &str = "youmo-engine.exe";
 // from the task's start to the engine's pipe, the process loaded cold
 const START_MS: u64 = 5_000;
 // a start just after the engine's end does nothing, the scheduler still taking it for running
@@ -86,52 +81,48 @@ impl Ports for Dialer {
     }
 }
 
-// The engine's pipe, started if nothing has it. The start is the task scheduler's: a process made here would take after
-// the program it was made in, its sandbox or its rights. A program with less or more than a user's own leaves it to the
-// next one.
+// The engine's pipe, started if there is none. The start is the task scheduler's: a process made here would take after
+// the program it was made in, its sandbox or its rights.
 fn connect() -> Result<End> {
     let token = Token::own()?;
     let user = token.user()?;
-    let name = who::pipe_name(&user)?;
     let sandboxed = token.sandboxed()?;
     let may_start = !sandboxed && token.integrity()? == who::MEDIUM && !token.elevated()?;
     let until = now_ms() + START_MS;
     let mut start_at = 0;
     loop {
-        match open(&name) {
-            Ok(end) => return whose(&end, &user, sandboxed).map(|()| end),
-            Err(e) if e.code() == ERROR_PIPE_BUSY.to_hresult() && now_ms() < until => {}
-            Err(e) if e.code() == ERROR_FILE_NOT_FOUND.to_hresult() && may_start && now_ms() < until => {
+        // read anew each time: another engine has another name
+        let place = Place::read();
+        let opened = place.as_ref().map_or(Err(ERROR_FILE_NOT_FOUND.into()), |p| pipe::open(&p.pipe));
+        match (opened, place) {
+            (Ok(end), Some(place)) => return whose(&end, &place, &user, sandboxed).map(|()| end),
+            (Err(e), _) if e.code() == ERROR_PIPE_BUSY.to_hresult() && now_ms() < until => {}
+            (Err(e), _) if e.code() == ERROR_FILE_NOT_FOUND.to_hresult() && may_start && now_ms() < until => {
                 if now_ms() >= start_at {
                     start(&user)?;
                     start_at = now_ms() + RESTART_MS;
                 }
             }
-            Err(e) => return Err(e),
+            (Err(e), _) => return Err(e),
+            (Ok(_), None) => return Err(refused()),
         }
         std::thread::sleep(Duration::from_millis(30));
     }
-}
-
-fn open(name: &str) -> Result<End> {
-    let name = wide(name);
-    // whoever answers may not act as this program
-    let flags = FILE_FLAG_OVERLAPPED | SECURITY_SQOS_PRESENT | SECURITY_ANONYMOUS;
-    // SAFETY: the name outlives the call; the handle is owned from here.
-    let pipe = unsafe {
-        let h = CreateFileW(PCWSTR(name.as_ptr()), ACCESS, FILE_SHARE_MODE(0), None, OPEN_EXISTING, flags, None)?;
-        OwnedHandle::from_raw_handle(h.0)
-    };
-    End::new(pipe)
 }
 
 fn refused() -> windows::core::Error {
     windows::Win32::Foundation::E_ACCESSDENIED.into()
 }
 
-// Any program may make a pipe of this name first. The engine's is this user's, made by a process no less trusted than an
-// ordinary one, and where this process may look, from a build that lies beside this DLL's.
-fn whose(end: &End, user: &str, sandboxed: bool) -> Result<()> {
+// The process at the other end is the one the registry names, the pipe this user's and made by one no less trusted than an
+// ordinary program; where this process may look, that is the engine of a build beside this DLL's.
+fn whose(end: &End, place: &Place, user: &str, sandboxed: bool) -> Result<()> {
+    let mut process = 0;
+    // SAFETY: an out parameter.
+    unsafe { GetNamedPipeServerProcessId(end.handle(), &mut process)? };
+    if process != place.process {
+        return Err(refused());
+    }
     let (mut owner, mut labels) = (PSID::default(), std::ptr::null_mut::<ACL>());
     let mut descriptor = PSECURITY_DESCRIPTOR::default();
     // SAFETY: out parameters; what they point to lives in the descriptor, freed once read.
@@ -155,7 +146,7 @@ fn whose(end: &End, user: &str, sandboxed: bool) -> Result<()> {
     if !owned || !trusted {
         return Err(refused());
     }
-    if sandboxed { Ok(()) } else { server(end) }
+    if sandboxed { Ok(()) } else { server(place) }
 }
 
 // SAFETY: for the caller: `labels` is null or a valid list.
@@ -175,30 +166,28 @@ unsafe fn label(labels: *const ACL) -> Option<u32> {
     }
 }
 
-fn server(end: &End) -> Result<()> {
-    let mut id = 0;
+fn server(place: &Place) -> Result<()> {
+    let process = who::process(place.process)?;
     let mut buffer = [0_u16; 1024];
     let mut length = buffer.len() as u32;
-    // SAFETY: out parameters and a buffer with its length.
-    let process = unsafe {
-        GetNamedPipeServerProcessId(end.handle(), &mut id)?;
-        let process = OwnedHandle::from_raw_handle(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id)?.0);
+    // SAFETY: a buffer with its length.
+    unsafe {
         let to = PWSTR(buffer.as_mut_ptr());
         QueryFullProcessImageNameW(HANDLE(process.as_raw_handle()), PROCESS_NAME_WIN32, to, &mut length)?;
-        process
-    };
-    if Token::of(HANDLE(process.as_raw_handle()))?.integrity()? < who::MEDIUM {
+    }
+    if !place.is(&process) || Token::of(HANDLE(process.as_raw_handle()))?.integrity()? < who::MEDIUM {
         return Err(refused());
     }
     let engine = PathBuf::from(String::from_utf16_lossy(&buffer[..length as usize]));
     if beside(&engine, &module::path()?) { Ok(()) } else { Err(refused()) }
 }
 
-// …\<a build>\engine.exe and …\<a build>\tip.dll: the two need not be of one build, as a program keeps the DLL it has
-// loaded over an update
+// …\<a build>\youmo-engine.exe and …\<a build>\tip.dll: the two need not be of one build, as a program keeps the DLL it
+// has loaded over an update
 fn beside(engine: &Path, dll: &Path) -> bool {
     let builds = |file: &Path| file.parent()?.parent().map(|p| p.as_os_str().to_ascii_lowercase());
-    builds(engine).is_some_and(|b| builds(dll) == Some(b))
+    engine.file_name().is_some_and(|n| n.eq_ignore_ascii_case(ENGINE))
+        && builds(engine).is_some_and(|b| builds(dll) == Some(b))
 }
 
 fn start(user: &str) -> Result<()> {
@@ -215,5 +204,21 @@ fn start(user: &str) -> Result<()> {
         let ran = run();
         CoUninitialize();
         ran
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_engine_of_a_build_beside_this_one_is_it() {
+        let dll = Path::new(r"C:\Program Files\Youmo\2\youmo_tip.dll");
+        let is = |engine: &str| beside(Path::new(engine), dll);
+        assert!(is(r"C:\Program Files\Youmo\1\youmo-engine.exe"));
+        assert!(is(r"c:\program files\youmo\2\YOUMO-ENGINE.EXE"));
+        assert!(!is(r"C:\Program Files\Youmo\1\other.exe"));
+        assert!(!is(r"C:\Program Files\Other\1\youmo-engine.exe"));
+        assert!(!is("youmo-engine.exe"));
     }
 }

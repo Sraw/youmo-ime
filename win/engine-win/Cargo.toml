@@ -9,6 +9,10 @@ publish = false
 name = "youmo-engine"
 path = "src/main.rs"
 
+[features]
+# `--log`, which also has the text services tell how long each key took
+log = []
+
 [dependencies]
 youmo-desk = { path = "../../lib/engine-rs/desk" }
 youmo-typist = { path = "../../lib/engine-rs/typist" }
@@ -18,9 +22,11 @@ youmo-zip = { path = "../../lib/engine-rs/zip" }
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.101", features = [
-    "Win32_Security_Authorization",
-    "Win32_Storage_FileSystem",
+    "Win32_Security",
     "Win32_System_IO",
     "Win32_System_Pipes",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
     "Win32_System_Time",
+    "Win32_UI_WindowsAndMessaging",
 ] }

@@ -2,7 +2,7 @@
 //! Each connection has a thread that reads and writes; one thread has the engine.
 //!
 //! `youmo-engine [--pack <file>] [--log <file>]`: the text pack, else `%LOCALAPPDATA%\Youmo\packs\text.youmopack`;
-//! the log takes times only, never what is typed.
+//! the log, which only a build with the feature `log` keeps, takes times only, never what is typed.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 #[cfg(not(windows))]
@@ -11,6 +11,10 @@ fn main() {
     std::process::exit(2);
 }
 
+#[cfg(windows)]
+mod front;
+#[cfg(windows)]
+mod listen;
 #[cfg(windows)]
 mod server;
 
@@ -21,7 +25,7 @@ fn main() {
     while let Some(name) = arguments.next() {
         match name.to_str() {
             Some("--pack") => pack = arguments.next(),
-            Some("--log") => log = arguments.next(),
+            Some("--log") if cfg!(feature = "log") => log = arguments.next(),
             _ => std::process::exit(2),
         }
     }

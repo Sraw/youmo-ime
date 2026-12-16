@@ -1,16 +1,67 @@
 //! One end of the typing pipe: whole frames, each read or write with its own time limit.
 
+use crate::wide;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use windows::Win32::Foundation::{ERROR_IO_PENDING, HANDLE, WAIT_OBJECT_0};
-use windows::Win32::Storage::FileSystem::{ReadFile, WriteFile};
+use windows::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
+use windows::Win32::Storage::FileSystem::{
+    CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED, FILE_SHARE_MODE, OPEN_EXISTING,
+    PIPE_ACCESS_DUPLEX, ReadFile, SECURITY_ANONYMOUS, SECURITY_SQOS_PRESENT, WriteFile,
+};
 use windows::Win32::System::IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED};
+use windows::Win32::System::Pipes::{
+    CreateNamedPipeW, DisconnectNamedPipe, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT,
+};
 use windows::Win32::System::Threading::{CreateEventW, INFINITE, ResetEvent, WaitForSingleObject};
-use windows::core::{PCWSTR, Result};
+use windows::core::{Error, PCWSTR, Result};
 use youmo_wire::link::Pipe;
 use youmo_wire::message::frame_length;
 
 /// Waits as long as it takes.
 pub const FOREVER: u64 = u64::MAX;
+
+/// What the pipe lets a program in an app container have: to read, write, and see whose it is.
+pub const ACCESS: u32 = 0x12019b;
+
+// either way, a page of candidates several times over
+const BUFFER: u32 = 8192;
+
+/// The engine's end of one connection: one of `most` there can be of `name`, the `first` one failing where any is there.
+pub fn make(name: &str, access: PSECURITY_DESCRIPTOR, most: u32, first: bool) -> Result<End> {
+    let name = wide(name);
+    let attributes = SECURITY_ATTRIBUTES {
+        nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
+        lpSecurityDescriptor: access.0,
+        bInheritHandle: false.into(),
+    };
+    let mut open = PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED;
+    if first {
+        open |= FILE_FLAG_FIRST_PIPE_INSTANCE;
+    }
+    let mode = PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS;
+    // SAFETY: the name and the attributes outlive the call; the handle is owned from here.
+    let pipe = unsafe {
+        let h = CreateNamedPipeW(PCWSTR(name.as_ptr()), open, mode, most, BUFFER, BUFFER, 0, Some(&attributes));
+        if h.is_invalid() {
+            return Err(Error::from_thread());
+        }
+        OwnedHandle::from_raw_handle(h.0)
+    };
+    End::new(pipe)
+}
+
+/// The other end, for a program.
+pub fn open(name: &str) -> Result<End> {
+    let name = wide(name);
+    // whoever answers may not act as this program
+    let flags = FILE_FLAG_OVERLAPPED | SECURITY_SQOS_PRESENT | SECURITY_ANONYMOUS;
+    // SAFETY: the name outlives the call; the handle is owned from here.
+    let pipe = unsafe {
+        let h = CreateFileW(PCWSTR(name.as_ptr()), ACCESS, FILE_SHARE_MODE(0), None, OPEN_EXISTING, flags, None)?;
+        OwnedHandle::from_raw_handle(h.0)
+    };
+    End::new(pipe)
+}
 
 pub struct End {
     pipe: OwnedHandle,
@@ -31,9 +82,16 @@ impl End {
         HANDLE(self.pipe.as_raw_handle())
     }
 
-    /// Runs one overlapped operation to its end or the time limit; the bytes it moved. What it reads or writes must
-    /// outlive the call, which is done with it on return.
-    pub fn run(&self, wait_ms: u64, start: impl FnOnce(HANDLE, *mut OVERLAPPED) -> Result<()>) -> Option<u32> {
+    /// The engine's end let go by its caller, to wait for another.
+    pub fn disconnect(&mut self) {
+        self.read.clear();
+        // SAFETY: our own end. One nobody was at is as free.
+        let _ = unsafe { DisconnectNamedPipe(self.handle()) };
+    }
+
+    // Runs one overlapped operation to its end or the time limit; the bytes it moved. What it reads or writes must
+    // outlive the call, which is done with it on return.
+    fn run(&self, wait_ms: u64, start: impl FnOnce(HANDLE, *mut OVERLAPPED) -> Result<()>) -> Option<u32> {
         let (pipe, event) = (self.handle(), HANDLE(self.event.as_raw_handle()));
         let mut overlapped = OVERLAPPED { hEvent: event, ..Default::default() };
         let mut moved = 0;
@@ -95,5 +153,79 @@ impl Pipe for End {
             };
             self.read.extend(buffer.get(..read as usize).filter(|b| !b.is_empty())?);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::descriptor;
+    use std::time::{Duration, Instant};
+
+    fn ends(name: &str) -> (End, End) {
+        let name = format!(r"\\.\pipe\youmo-test-{name}-{}", std::process::id());
+        let access = descriptor("D:(A;;GA;;;WD)").unwrap();
+        let engine = make(&name, access, 1, true).unwrap();
+        assert!(make(&name, access, 1, true).is_err(), "there already");
+        let program = open(&name).unwrap();
+        (engine, program)
+    }
+
+    fn frame(bytes: &[u8]) -> Vec<u8> {
+        [&(bytes.len() as u32).to_le_bytes()[..], bytes].concat()
+    }
+
+    #[test]
+    fn two_frames_come_out_of_one_read_and_one_out_of_several() {
+        let (mut engine, mut program) = ends("frames");
+        program.send(&[frame(b"one"), frame(b"two")].concat(), 1_000).unwrap();
+        assert_eq!(engine.receive(1_000).unwrap(), b"one");
+        assert_eq!(engine.receive(0).unwrap(), b"two", "read along with the first");
+        let long = vec![7; 20_000];
+        let (head, rest) = (frame(&long)[..10_000].to_vec(), frame(&long)[10_000..].to_vec());
+        let sends = std::thread::spawn(move || {
+            program.send(&head, 1_000).unwrap();
+            std::thread::sleep(Duration::from_millis(50));
+            program.send(&rest, 1_000).unwrap();
+            program
+        });
+        assert_eq!(engine.receive(1_000).unwrap(), long);
+        sends.join().unwrap();
+    }
+
+    #[test]
+    fn a_wait_ends_at_its_limit_and_what_comes_later_is_whole() {
+        let (mut engine, mut program) = ends("limit");
+        let half = frame(b"late");
+        program.send(&half[..6], 1_000).unwrap();
+        let start = Instant::now();
+        assert!(engine.receive(100).is_none());
+        let took = start.elapsed();
+        assert!((80..1_000).contains(&took.as_millis()), "{took:?}");
+        program.send(&half[6..], 1_000).unwrap();
+        assert_eq!(engine.receive(1_000).unwrap(), b"late");
+        // nobody reads it: the write waits no longer than it may
+        assert!(program.send(&vec![0; 1 << 20], 100).is_none());
+    }
+
+    #[test]
+    fn an_end_whose_other_is_gone_says_so_at_once_and_is_used_again() {
+        let (mut engine, mut program) = ends("gone");
+        program.send(&frame(b"half")[..5], 1_000).unwrap();
+        drop(program);
+        assert!(engine.receive(FOREVER).is_none());
+        assert!(engine.send(&frame(b"x"), FOREVER).is_none());
+        engine.disconnect();
+        assert!(engine.read.is_empty());
+        let (engine, mut program) = ends("engine-gone");
+        drop(engine);
+        assert!(program.receive(FOREVER).is_none());
+    }
+
+    #[test]
+    fn a_frame_longer_than_any_message_ends_it() {
+        let (mut engine, mut program) = ends("long");
+        program.send(&u32::MAX.to_le_bytes(), 1_000).unwrap();
+        assert!(engine.receive(1_000).is_none());
     }
 }

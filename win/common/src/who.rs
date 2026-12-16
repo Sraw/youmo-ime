@@ -1,7 +1,7 @@
 //! Who runs: the user, the session, and how far this process is trusted.
 
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
-use windows::Win32::Foundation::{HANDLE, HLOCAL, LocalFree};
+use windows::Win32::Foundation::{FILETIME, HANDLE, HLOCAL, LocalFree, STILL_ACTIVE};
 use windows::Win32::Security::Authorization::ConvertSidToStringSidW;
 use windows::Win32::Security::{
     GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, PSID, TOKEN_ELEVATION, TOKEN_INFORMATION_CLASS,
@@ -10,7 +10,10 @@ use windows::Win32::Security::{
 };
 use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
 use windows::Win32::System::SystemServices::SECURITY_MANDATORY_MEDIUM_RID;
-use windows::Win32::System::Threading::{GetCurrentProcess, GetCurrentProcessId, OpenProcessToken};
+use windows::Win32::System::Threading::{
+    GetCurrentProcess, GetCurrentProcessId, GetExitCodeProcess, GetProcessTimes, OpenProcess, OpenProcessToken,
+    PROCESS_QUERY_LIMITED_INFORMATION,
+};
 use windows::core::{PWSTR, Result};
 
 pub const MEDIUM: u32 = SECURITY_MANDATORY_MEDIUM_RID as u32;
@@ -96,12 +99,34 @@ pub unsafe fn level(sid: PSID) -> u32 {
     }
 }
 
-/// The typing pipe of this user in this session: one engine each.
-pub fn pipe_name(user: &str) -> Result<String> {
+/// This process's session.
+pub fn session() -> Result<u32> {
     let mut session = 0;
     // SAFETY: an out parameter.
     unsafe { ProcessIdToSessionId(GetCurrentProcessId(), &mut session)? };
-    Ok(format!(r"\\.\pipe\youmo-{session}-{user}-typing"))
+    Ok(session)
+}
+
+/// A process, for what any other of the user's may ask of it.
+pub fn process(id: u32) -> Result<OwnedHandle> {
+    // SAFETY: what it gives is owned from here.
+    unsafe { Ok(OwnedHandle::from_raw_handle(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id)?.0)) }
+}
+
+pub fn runs(process: &OwnedHandle) -> bool {
+    let mut code = 0;
+    // SAFETY: an out parameter.
+    let read = unsafe { GetExitCodeProcess(HANDLE(process.as_raw_handle()), &mut code) };
+    read.is_ok() && code == STILL_ACTIVE.0 as u32
+}
+
+/// When a process started: with its number, that process alone.
+pub fn created(process: &OwnedHandle) -> Result<u64> {
+    let [mut created, mut exited, mut kernel, mut user] = [FILETIME::default(); 4];
+    let handle = HANDLE(process.as_raw_handle());
+    // SAFETY: out parameters.
+    unsafe { GetProcessTimes(handle, &mut created, &mut exited, &mut kernel, &mut user)? };
+    Ok(u64::from(created.dwHighDateTime) << 32 | u64::from(created.dwLowDateTime))
 }
 
 /// The scheduled task that starts this user's engine, made when the port is installed.

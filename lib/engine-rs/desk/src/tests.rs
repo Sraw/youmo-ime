@@ -5,11 +5,25 @@ use youmo_pack::testing::{scratch, stored_zip};
 
 const NOW: u64 = 1_000;
 
+const CODED: [&str; 6] = [
+    "engine/stroke.data",
+    "engine/table/wbx.data",
+    "engine/table/wbpy.data",
+    "engine/table/cj.data",
+    "engine/table/erbi.data",
+    "engine/table/zrm.data",
+];
+
 fn typist(name: &str) -> Typist {
     let p = scratch(name).join("text.youmopack");
-    let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data");
-    let data = std::fs::read(fixture).unwrap();
-    std::fs::write(&p, stored_zip(&[("manifest.json", b"{}"), ("engine/pinyin.data", &data)])).unwrap();
+    let parity = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
+    let mut files = vec![("manifest.json", b"{}".to_vec())];
+    files.push(("engine/pinyin.data", std::fs::read(parity.join("fixture.data")).unwrap()));
+    for name in CODED {
+        files.push((name, std::fs::read(parity.join("engine/files").join(name)).unwrap()));
+    }
+    let files: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (*n, b.as_slice())).collect();
+    std::fs::write(&p, stored_zip(&files)).unwrap();
     let t = Typist::open(&p, None, 8 * 3_600_000, Duration::ZERO).unwrap();
     t.set_options("LOW", &[("PageSize".into(), "5".into())]).unwrap();
     t
@@ -20,12 +34,14 @@ struct Room {
     desk: Desk,
     seq: u64,
     time: i64,
+    // the connection whose program the user is in; None: any may be
+    front: Option<u32>,
 }
 
 impl Room {
     fn new(name: &str) -> Room {
         let desk = Desk::new(typist(name), "0.8.0", false, Shortcuts::Shift).unwrap();
-        let mut room = Room { desk, seq: 0, time: 0 };
+        let mut room = Room { desk, seq: 0, time: 0, front: None };
         room.hello(1, 11);
         room
     }
@@ -37,7 +53,9 @@ impl Room {
 
     fn say(&mut self, connection: u32, request: Request) -> Option<Answer> {
         self.seq += 1;
-        self.desk.hear(connection, &Envelope { seq: self.seq, expires_ms: NOW, request }, NOW)
+        self.desk.hear(connection, &Envelope { seq: self.seq, expires_ms: NOW, request }, NOW, |c| {
+            self.front.is_none_or(|f| f == c)
+        })
     }
 
     fn shown(&mut self, connection: u32, request: Request) -> Shown {
@@ -129,7 +147,7 @@ impl Android {
         };
         out.commit.insert_str(0, &commit);
         out.chinese = self.typist.method() != im::ENGLISH;
-        typed_after(out, key)
+        out
     }
 }
 
@@ -139,15 +157,24 @@ struct Walk {
     room: Room,
     android: Android,
     before: Shown,
+    // quick input was left: a code may still be typed with nothing of it shown, which the next key may end unseen
+    left: bool,
     taken: usize,
-    left: usize,
+    passed: usize,
 }
 
 impl Walk {
     fn new(name: &str) -> Walk {
         let mut room = Room::new(&format!("{name}-desk"));
         room.desk.which = Shortcuts::All;
-        Walk { room, android: Android::new(&format!("{name}-android")), before: Shown::default(), taken: 0, left: 0 }
+        Walk {
+            room,
+            android: Android::new(&format!("{name}-android")),
+            before: Shown::default(),
+            left: false,
+            taken: 0,
+            passed: 0,
+        }
     }
 
     fn step(&mut self, which: shortcuts::Key, key: Key) {
@@ -162,8 +189,15 @@ impl Walk {
             || android.chinese != was_chinese
             || panel(&android) != panel(&self.before);
         // quick input and Unicode input decide on every press as it comes: yes is safe, no would lose one
-        let temporary = !self.before.aux.is_empty() && !key.up;
-        assert_eq!(would, changes || temporary, "{key:?}\nbefore {:?}\nafter {android:?}", self.before);
+        let temporary = |s: &Shown| !["", youmo_host::key_router::LOOKING_UP].contains(&s.aux.as_str());
+        let open = temporary(&self.before) && !key.up;
+        assert!(
+            would == (changes || open) || would && self.left,
+            "{key:?}: {would}\nbefore {:?}\nafter {android:?}",
+            self.before
+        );
+        self.left = !would && self.left || temporary(&self.before) && panel(&android) == Shown::default();
+        let android = if would { typed_after(android, &key) } else { android };
         if would {
             assert_eq!(self.room.shown(1, Request::Key { context: 7, key }), android, "{key:?}");
             self.taken += 1;
@@ -172,7 +206,7 @@ impl Walk {
             for _ in 0..2 {
                 assert_eq!(self.room.say(1, Request::Seen { context: 7, key }), None);
             }
-            self.left += 1;
+            self.passed += 1;
         }
         self.before = android;
     }
@@ -233,7 +267,7 @@ fn it_would_take_what_it_takes_as_androids_hardware_keys_go() {
         walk.step(which, Key { sym, states, up, repeat: !up && f[5] == "1", time_ms: now });
         steps += 1;
     }
-    assert!(steps > 8_000 && walk.taken > 500 && walk.left > 2_000, "{steps} {} {}", walk.taken, walk.left);
+    assert!(steps > 8_000 && walk.taken > 500 && walk.passed > 2_000, "{steps} {} {}", walk.taken, walk.passed);
 }
 
 // the script's keys are mostly shortcuts; typing proper, in no order
@@ -241,13 +275,7 @@ fn it_would_take_what_it_takes_as_androids_hardware_keys_go() {
 fn it_would_take_what_it_takes_whatever_is_typed() {
     let mut walk = Walk::new("typing");
     let others = others();
-    let (mut random, mut now) = (0x2545_f491_u32, 0);
-    let mut next = move |below: usize| {
-        random ^= random << 13;
-        random ^= random >> 17;
-        random ^= random << 5;
-        random as usize % below
-    };
+    let (mut next, mut now) = (random(0), 0);
     for _ in 0..6_000 {
         let sym = if next(3) == 0 { others[next(others.len())] } else { "nihaosgue".as_bytes()[next(9)].into() };
         let states = match next(40) {
@@ -270,7 +298,7 @@ fn it_would_take_what_it_takes_whatever_is_typed() {
             }
         }
     }
-    assert!(walk.taken > 2_000 && walk.left > 2_000, "{} {}", walk.taken, walk.left);
+    assert!(walk.taken > 2_000 && walk.passed > 2_000, "{} {}", walk.taken, walk.passed);
 }
 
 #[test]
@@ -355,10 +383,10 @@ fn a_key_too_late_or_heard_before_is_not_typed() {
     r.typed(1, "ni");
     let key = Request::Key { context: 1, key: Key { sym: 'h' as i32, ..Key::default() } };
     let late = Envelope { seq: 1_000, expires_ms: NOW - 1, request: key.clone() };
-    assert_eq!(r.desk.hear(1, &late, NOW), None);
+    assert_eq!(r.desk.hear(1, &late, NOW, |_| true), None);
     let again = Envelope { seq: r.seq, expires_ms: NOW, request: key.clone() };
-    assert_eq!(r.desk.hear(1, &again, NOW), None);
-    assert_eq!(r.desk.hear(9, &Envelope { seq: 5_000, ..again }, NOW), None, "no greeting");
+    assert_eq!(r.desk.hear(1, &again, NOW, |_| true), None);
+    assert_eq!(r.desk.hear(9, &Envelope { seq: 5_000, ..again }, NOW, |_| true), None, "no greeting");
     assert_eq!(r.typed(1, "a").preedit, "ni a");
 }
 
@@ -370,7 +398,8 @@ fn a_client_back_after_a_break_starts_clean_and_its_old_connection_is_heard_no_m
     let key = Key { sym: 'a' as i32, ..Key::default() };
     let old = r.seq + 1;
     assert_eq!(
-        r.desk.hear(1, &Envelope { seq: old, expires_ms: NOW, request: Request::Key { context: 1, key } }, NOW),
+        r.desk
+            .hear(1, &Envelope { seq: old, expires_ms: NOW, request: Request::Key { context: 1, key } }, NOW, |_| true),
         None
     );
     r.desk.gone(1);
@@ -383,4 +412,109 @@ fn a_caller_of_a_version_not_spoken_is_told_so() {
     let hello = Request::Hello { proto: PROTO + 1, client: 5, version: String::new() };
     assert_eq!(r.say(4, hello), Some(Answer::Refused { proto: PROTO }));
     assert_eq!(r.say(4, Request::Focus { context: None }), None);
+}
+
+// every input method with its tables, the toggles each on and off, quick input and Unicode input opened and left over
+// what is typed, the keypad, and settings changed in the middle, which makes the sessions anew
+#[test]
+fn it_would_take_what_it_takes_in_every_input_method() {
+    let methods = typist("every-list").methods();
+    assert!(methods.len() > 9, "{methods:?}");
+    let schemes = ["Xiaohe", "MS"].map(|s| ("ShuangpinProfile".to_owned(), s.to_owned()));
+    for (n, (method, toggled)) in
+        methods.iter().flat_map(|m| [vec![], vec![0], vec![1], vec![2], vec![0, 1, 2]].map(|t| (m, t))).enumerate()
+    {
+        let mut walk = Walk::new(&format!("every-{n}"));
+        let list = vec![method.to_owned(), im::ENGLISH.to_owned()];
+        for t in [&mut walk.room.desk.typist, &mut walk.android.typist] {
+            t.set_method(method, LEARNS).unwrap();
+            t.field("", false, LEARNS).unwrap();
+            let all = t.toggles().unwrap();
+            for toggle in toggled.iter().filter_map(|&i| all.get(i)) {
+                t.toggle(toggle.id).unwrap();
+            }
+        }
+        (walk.room.desk.methods, walk.android.methods) = (list.clone(), list);
+        let mut next = random(n as u32);
+        let mut now = 0;
+        for _ in 0..1_500 {
+            let mark = |next: &mut dyn FnMut(usize) -> usize| {
+                let marks = others();
+                match next(3) {
+                    0 => 0xffaa + next(16) as i32,
+                    1 => [0xffbd, KeySyms::KP_ENTER, KeySyms::ESCAPE, KeySyms::BACKSPACE][next(4)],
+                    _ => marks[next(marks.len())],
+                }
+            };
+            let (sym, states) = match next(60) {
+                0 | 1 => ([';', '`'][next(2)] as i32, KeyStates::SUPER),
+                2 => ('u' as i32, KeyStates::CTRL | KeyStates::SHIFT),
+                3 => (mark(&mut next), [KeyStates::CTRL, KeyStates::ALT, KeyStates::SUPER][next(3)]),
+                4..=20 => (mark(&mut next), if next(8) == 0 { KeyStates::SHIFT } else { 0 }),
+                _ => ((b'a' + next(26) as u8).into(), if next(20) == 0 { KeyStates::SHIFT } else { 0 }),
+            };
+            for up in [false, true] {
+                now += 30;
+                let which = if sym == KeySyms::SPACE { shortcuts::Key::Space } else { shortcuts::Key::Other };
+                walk.step(which, Key { sym, states, up, repeat: false, time_ms: now });
+            }
+            if next(200) == 0 {
+                let options = [("PageSize".to_owned(), "5".to_owned()), schemes[next(2)].clone()];
+                for t in [&walk.room.desk.typist, &walk.android.typist] {
+                    t.set_options("LOW", &options).unwrap();
+                }
+                walk.before = panel(&shown(walk.android.typist.shown_now(), false));
+            }
+        }
+    }
+}
+
+// numbers below what is asked for, the same each run
+fn random(seed: u32) -> impl FnMut(usize) -> usize {
+    let mut random = 0x2545_f491_u32 ^ seed.wrapping_mul(0x9e37_79b9);
+    move |below| {
+        random ^= random << 13;
+        random ^= random >> 17;
+        random ^= random << 5;
+        random as usize % below
+    }
+}
+
+#[test]
+fn a_code_stops_at_a_length_and_can_still_be_picked() {
+    let mut r = Room::new("length");
+    let long = r.typed(1, &"shi".repeat(200));
+    assert!((CODE_MOST..CODE_MOST + 8).contains(&long.preedit.chars().count()), "{}", long.preedit.len());
+    let more = r.press(1, 'a' as i32, 0, false);
+    assert!(more.taken && more.preedit == long.preedit);
+    assert!(r.tap(1, KeySyms::BACKSPACE).preedit.len() < long.preedit.len());
+    assert!(!r.tap(1, KeySyms::SPACE).commit.is_empty() || r.desk.now().preedit != long.preedit);
+}
+
+#[test]
+fn a_keypad_mark_goes_in_after_the_word_before_it() {
+    let mut r = Room::new("keypad");
+    r.typed(1, "ni");
+    let s = r.press(1, 0xffab, 0, false);
+    assert!(s.taken && s.commit.ends_with('+') && s.commit.chars().count() > 1, "{s:?}");
+}
+
+#[test]
+fn a_program_behind_takes_no_field_from_the_one_in_front() {
+    let mut r = Room::new("front");
+    r.hello(2, 22);
+    r.front = Some(1);
+    r.typed(1, "ni");
+    let key = Key { sym: 'x' as i32, ..Key::default() };
+    assert_eq!(r.shown(2, Request::Focus { context: Some(9) }).preedit, "");
+    assert_eq!(r.say(2, Request::WouldTake { context: 9, key }), Some(Answer::Would(false)));
+    assert!(!r.shown(2, Request::Key { context: 9, key }).taken);
+    for (up, states) in [(false, 0), (true, KeyStates::SHIFT)] {
+        let key = Key { sym: SHIFTS[0], states, up, ..Key::default() };
+        assert_eq!(r.say(2, Request::Seen { context: 9, key }), None);
+    }
+    assert_eq!(r.typed(1, "h").preedit, "ni h");
+    r.front = Some(2);
+    assert_eq!(r.typed(1, "a").preedit, "ni ha", "still its own");
+    assert_eq!(r.shown(2, Request::Key { context: 9, key }).preedit, "x");
 }
