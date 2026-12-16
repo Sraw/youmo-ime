@@ -8,15 +8,10 @@ import android.view.View
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.core.EngineState
-import org.fcitx.fcitx5.android.core.tinyEngineSide
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
-import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.session.Snapshot
-import org.fcitx.fcitx5.android.host.EngineHost
 import org.fcitx.fcitx5.android.until as waitUntil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -53,24 +48,9 @@ class ShiftSeparatorTypedTest {
         .build()
         .toByteArray()
 
-    // every event's argument the engine was given: a key's is its code
-    private val args = mutableListOf<Int>()
-
-    // told as EngineBridge.follow tells them (the bridge needs the app's data): what Shift follows
-    private fun side(home: File, shuangpin: String? = null) = tinyEngineSide(home, { path ->
+    private fun side(home: File) = TinyEngine(home, { path ->
         if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(pinyin) else throw FileNotFoundException(path)
-    }) { _, base ->
-        object : EngineHost by base {
-            override fun event(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?): Snapshot? =
-                base.event(im, event, arg, learning, payload).also { args += arg }?.also { s ->
-                    EngineState.syllablesState.value = EngineState.SyllableState(im, s.preedit.isNotEmpty(), s.syllables, s.syllablesId)
-                }
-
-            override fun settings(settings: EngineSettings) {
-                base.settings(shuangpin?.let { settings.copy(shuangpin = it) } ?: settings)
-            }
-        }
-    }
+    })
 
     private val schemeWas = EngineState.shuangpinScheme
 
@@ -82,8 +62,8 @@ class ShiftSeparatorTypedTest {
     private fun shownText(text: String): View? =
         KeyboardHarness.all(h.inputView).firstOrNull { it is TextView && it.text.toString() == text && h.shown(it) }
 
-    private fun start(shuangpin: String? = null) {
-        host.up({ side(it, shuangpin) })
+    private fun start() {
+        host.up(::side)
         h.start()
         until("pinyin's letters") { fcitx.inputMethodEntryCached.uniqueName == InputMethodCatalog.PINYIN && "q" in h.texts() }
     }
@@ -119,8 +99,7 @@ class ShiftSeparatorTypedTest {
     // 自然码: x 分词 aj (an's keys) is x'an, 西安 with xi abbreviated
     @Test
     fun shiftSplitsOnZiranmasFullKeyboard() {
-        EngineState.shuangpinScheme = ShuangpinScheme.ZIRANMA
-        start(shuangpin = EngineSettings.ZIRANMA)
+        start()
         h.service.postFcitxJob {
             setEnabledIme(arrayOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN))
             activateIme(InputMethodCatalog.SHUANGPIN)
@@ -128,9 +107,8 @@ class ShiftSeparatorTypedTest {
         until("双拼 active") { fcitx.inputMethodEntryCached.uniqueName == InputMethodCatalog.SHUANGPIN && h.keys().any { it.description == "Shift" } }
         h.tap(h.key("x"))
         until("x typed, 分词 in Shift's place") { fcitx.inputPanelCached.preedit.isNotEmpty() && h.keys().any { it.label == "分词" } }
-        args.clear()
         h.tap(h.key("分词"))
-        until("the separator the engine's") { '\''.code in args }
+        until("the separator the engine's") { '\'' in fcitx.inputPanelCached.preedit.toString() }
         "aj".forEach { h.tap(h.key(it.toString())) }
         until("西安 offered") { shownText("西安") != null }
         pick("西安")

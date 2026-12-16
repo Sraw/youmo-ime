@@ -25,7 +25,6 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
-import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.rs.HostOut
 import org.fcitx.fcitx5.android.engine.rs.HostTold
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostSetup
@@ -47,35 +46,23 @@ import org.fcitx.fcitx5.android.engine.runtime.OwnKeysTurn
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.Cancellable
-import org.fcitx.fcitx5.android.host.ChineseConverter
-import org.fcitx.fcitx5.android.host.ChineseModules
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.host.ConfigTree
 import org.fcitx.fcitx5.android.host.ConfigWriter
-import org.fcitx.fcitx5.android.host.EngineHost
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.FilePkgDataDir
 import org.fcitx.fcitx5.android.host.HandwritingRetire
 import org.fcitx.fcitx5.android.host.HostCore
 import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.host.HostEvents
 import org.fcitx.fcitx5.android.host.InputMethodEntries
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.host.ModuleConfigs
-import org.fcitx.fcitx5.android.host.ModuleInputs
-import org.fcitx.fcitx5.android.host.OpenCCData
-import org.fcitx.fcitx5.android.host.Persist
 import org.fcitx.fcitx5.android.host.PkgDataDir
 import org.fcitx.fcitx5.android.host.Profile
-import org.fcitx.fcitx5.android.host.Punctuation
-import org.fcitx.fcitx5.android.host.PunctuationConfig
-import org.fcitx.fcitx5.android.host.PunctuationEntry
-import org.fcitx.fcitx5.android.host.PunctuationProfile
 import org.fcitx.fcitx5.android.host.PunctuationTable
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.host.QuickPhraseFiles
-import org.fcitx.fcitx5.android.host.QuickPhraseHooks
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.voice.VoiceEdits
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
@@ -85,7 +72,6 @@ import timber.log.Timber
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executor
-import java.util.concurrent.FutureTask
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -94,13 +80,13 @@ import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 
 /**
  * The host behind [HostApi], on one thread ([HostDispatcher]): the Rust host ([RustHostDoor]) over its [EngineBridge]'s
- * engines; Kotlin's [HostCore] only over a test's scripted engine ([EngineSide.doors] null). fcitx's files at the same
- * paths and INI semantics ([ConfigWriter]). Its event flow keeps every event (no 15-event buffer dropping the oldest).
+ * engines. fcitx's files at the same paths and INI semantics ([ConfigWriter]). Its event flow keeps every event (no
+ * 15-event buffer dropping the oldest).
  */
 @Suppress("TooManyFunctions", "LargeClass")
 class KotlinHost(
     private val context: Context,
-    /** Null for this host's [bridge]; a test's scripted engine on the JVM. */
+    /** Null for this host's [bridge]; a test's own engine on the JVM. */
     engine: EngineSide? = null,
 ) : HostInstance {
 
@@ -115,7 +101,6 @@ class KotlinHost(
 
     /** Each called once a start, on the host thread. */
     interface EngineSide {
-        val host: EngineHost
         fun data(): HostConfig
         fun config(): HostConfig
         fun start()
@@ -123,17 +108,15 @@ class KotlinHost(
         /** [waits] false: the caller is the main thread, which must not wait for the engine's writes. */
         fun close(waits: Boolean)
 
-        /** After [start]: Rust's engines the Rust host types into; another kind, none loaded; null, Kotlin's host over [host] (a scripted engine's tests). */
-        fun doors(): EngineDoors? = null
+        /** After [start]: Rust's engines, which the Rust host types into; another kind, none loaded. */
+        fun doors(): EngineDoors
 
         /** An event for [im], not the one shown, at any time: nothing it answers is shown. */
         fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) {
-            host.event(im, event, arg, learning, payload)
+            doors().onEvent(im, event, arg, learning, payload)
         }
 
         class App(private val bridge: EngineBridge) : EngineSide {
-            override val host: EngineHost get() = bridge.host
-
             override fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) =
                 bridge.aside(im) { bridge.engines.onEvent(im, event, arg, learning, payload) }
 
@@ -214,7 +197,6 @@ class KotlinHost(
     // the clipboard's listener reads it on its own thread
     @Volatile
     private var core: HostSeam? = null
-    private var modules: ChineseModules? = null
     private val options = EngineOptions()
     private var writer: ConfigWriter? = null
 
@@ -492,7 +474,6 @@ class KotlinHost(
                 // the host holds the engine: let go first; its close throwing (the Rust host's door refusing) closes the engine all the same
                 runCatching { core?.close() }.onFailure { Timber.e(it, "the host did not close") }
                 core = null
-                modules = null
                 engine.close(waits)
             }.let { if (it.isNotEmpty()) Timber.w("${it.size} job(s) didn't get a chance to run!") }
         } finally {
@@ -568,7 +549,6 @@ class KotlinHost(
         step("strings, profile, confs")
         val wasFirstRun = firstRun
         val made = when (val doors = engine.doors()) {
-            null -> kotlinCore(strings, retired.profile, wasFirstRun).also { step("ChineseModules, HostCore") }
             is RustEngines -> rustHost(doors, strings, retired.profile, wasFirstRun)?.also { step("Rust host") } ?: noHost(tell = true)
             // being remade (a restart queued): said only if that fails too
             else -> noHost(tell = doors is EngineUnavailable)
@@ -585,19 +565,6 @@ class KotlinHost(
         punctuationCached = made.punctuationKeys()
         made.keepStartKeys()
         emit(HostEvent.Ready)
-    }
-
-    /** Kotlin's host, over a scripted engine in tests. */
-    private fun kotlinCore(strings: AppHostStrings, profile: Profile, firstRun: Boolean): HostSeam {
-        val chinese = ChineseModules(moduleInputs(punctuationProfile(), quickPhrasesLater()), strings)
-        modules = chinese
-        // no profile: the engine's library did not load (or the decision failed), so nothing ranks and the level is a stand-in
-        val made = HostCore(
-            engine.host, dispatcher, profile, available, strings, firstRun = firstRun,
-            autoLevel = ThisDevice.profile?.autoLevel ?: ModelLevel.MEDIUM, showInputMethodInformation = showInputMethodInformation, persist = ::persist, modules = chinese::build,
-        )
-        made.events += HostEvents(::forward)
-        return HostSeam.Core(made, chinese)
     }
 
     /**
@@ -635,10 +602,8 @@ class KotlinHost(
     }
 
     // fcitx's reloadConfig, as one event: the status sent once at the end
-    private fun HostSeam.readModuleFiles() = when (this) {
-        is HostSeam.Core -> core.batch { readModuleFilesNow(core) }
-        is HostSeam.Rust -> readModuleFilesNow(this)
-        else -> Unit
+    private fun HostSeam.readModuleFiles() {
+        if (this is HostSeam.Rust) readModuleFilesNow(this)
     }
 
     // the Rust host makes its modules again from what is read; what the app shows of them is asked again after
@@ -652,28 +617,6 @@ class KotlinHost(
         readConfig(EngineOptions.PATH).onSuccess { loadOptions(it, directBoot) }
         if (!directBoot) tellUnseen()
         rust.configure(options)
-    }
-
-    private fun readModuleFilesNow(core: HostCore) {
-        val seam = host
-        // one that cannot be read now keeps what was read before
-        for (path in CONF_FILES) readConfig(path).onSuccess { confTexts[path] = it }
-        modules?.punctuation?.let {
-            it.setProfile(punctuationProfile())
-            // read, not changed: not written back
-            it.setConfigQuietly(ModuleConfigs.punctuation(confTexts[ModuleConfigs.PUNCTUATION]))
-            punctuationCached = core.punctuationKeys()
-            seam.keepStartKeys()
-        }
-        modules?.chttrans?.reload(ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS]))
-        publishTraditional()
-        core.contexts.active?.let(core::updateStatusArea)
-        modules?.quickPhrase?.reload(quickPhrasesLater())
-        // open now (an entry deleted from its card): its list from the files as they are
-        core.refreshQuickPhrase()
-        readConfig(EngineOptions.PATH).onSuccess { loadOptions(it, directBoot) }
-        if (!directBoot) tellUnseen()
-        core.configure(options)
     }
 
     /** What the module files say, for the Rust host: quick input's directories as bytes, the user's (only what hides a built-in table) first. */
@@ -750,8 +693,8 @@ class KotlinHost(
         for (t in out.told) {
             when (t) {
                 is HostTold.Event -> forward(t.event)
-                is HostTold.QuickPhraseUsed -> quickPhraseHooks.used(t.entry, t.at)
-                HostTold.QuickPhraseAdd -> quickPhraseHooks.add()
+                is HostTold.QuickPhraseUsed -> quickPhraseUsed(t.entry, t.at)
+                HostTold.QuickPhraseAdd -> ContextCompat.getMainExecutor(context).execute { AppUtil.launchQuickPhraseEditor(context) }
                 is HostTold.ProfileChanged -> persistProfile(t.text)
                 is HostTold.ConfChanged -> persistConf(t.path)
             }
@@ -815,98 +758,25 @@ class KotlinHost(
         EngineNotices.failedUntilSeen(R.string.config_unreadable)
     }
 
-    private fun Punctuation.setConfigQuietly(config: PunctuationConfig) {
-        if (config != this.config) setConfig(config)
-    }
-
-    private fun moduleInputs(punctuationProfile: PunctuationProfile, quickPhrases: () -> QuickPhraseBook) = ModuleInputs(
-        punctuationProfile = punctuationProfile,
-        punctuationConfig = ModuleConfigs.punctuation(confTexts[ModuleConfigs.PUNCTUATION]),
-        chttransEnabled = ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS]),
-        converter = ::converter,
-        withheld = bridge::withheld,
-        withheldOf = bridge::withheldOf,
-        quickPhrases = quickPhrases,
-        quickPhraseHooks = quickPhraseHooks,
-        charSelectData = ::charSelectData,
-    )
-
-    private fun punctuationProfile(): PunctuationProfile =
-        PunctuationProfile.fromEntries(punctuationMaps.load(ZH_CN).map { PunctuationEntry(it.key, it.mapping, it.altMapping) })
-
-    // 0.4 s on a debug build, so off the host thread; a lookup before they are read waits for them
-    private fun quickPhrasesLater(): () -> QuickPhraseBook {
-        val table = FutureTask { quickPhrases() }
-        Thread(table, "host-quickphrase").start()
-        return table::get
-    }
-
-    // the user's unreadable: the built-in ones still, the user told
-    private fun quickPhrases(): QuickPhraseBook {
-        val builtIn = AssetPkgDataDir(context.assets, BUILT_IN)
-        val user = dataHome?.let(::FilePkgDataDir)
-        if (user != null) {
+    private fun quickPhraseUsed(entry: QuickPhraseEntry, at: Long) {
+        // on the writer's thread: a key is never held on a file
+        configThread.execute {
             try {
-                return QuickPhraseBook.load(user, builtIn)
+                QuickPhraseManager.markUsed(entry, at)
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                // any slip, not only IOException: never a key's lookup failing in the FutureTask
-                Timber.e(e, "quick phrases: the built-in ones only")
-                dataUnreadable()
+                // a bad file costs the use counts, never the process
+                Timber.w(e, "quick phrase use")
             }
-        }
-        return try {
-            QuickPhraseBook.load(null, builtIn)
-        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-            Timber.w(e, "quick phrases")
-            QuickPhraseBook.EMPTY
         }
     }
 
-    private val quickPhraseHooks = object : QuickPhraseHooks {
-        // read at every key: parsed again only when the setting's text changed
-        private var nineKeysRead: Pair<String, NineKeyLetters>? = null
-
-        override val nineKeys: NineKeyLetters
-            get() {
-                val raw = AppPrefs.getInstance().keyboard.t9Letters.getValue()
-                nineKeysRead?.let { (seen, letters) -> if (seen == raw) return letters }
-                return NineKeyLetters.parse(raw).also { nineKeysRead = raw to it }
-            }
-
-        override val withMine: Boolean get() = AppPrefs.getInstance().internal.useHabits.getValue()
-
-        override fun used(entry: QuickPhraseEntry, at: Long) {
-            // on the writer's thread: a key is never held on a file
-            configThread.execute {
-                try {
-                    QuickPhraseManager.markUsed(entry, at)
-                } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                    // a bad file costs the use counts, never the process
-                    Timber.w(e, "quick phrase use")
-                }
-            }
-        }
-
-        override fun add() {
-            ContextCompat.getMainExecutor(context).execute { AppUtil.launchQuickPhraseEditor(context) }
-        }
-    }
-
-    // OpenCC s2tw, mapped in place in the APK, at the first traditional text
-    private fun converter(): ChineseConverter? = try {
-        ChineseConverter.s2tw(OpenCCData.read(bridge.asset(OPENCC)))
-    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-        Timber.w(e, "no OpenCC data: text stays simplified")
-        null
-    }
-
-    // read where the Rust host first needs them, on its thread, as the Kotlin host's are: not while it opens
+    // read where the Rust host first needs them, on its thread: not while it opens
     private val moduleData = object : RsModuleData {
         override fun converter(): ByteArray? = converterBytes()
         override fun charSelectData(): ByteArray? = this@KotlinHost.charSelectData()
     }
 
-    // the Rust host's converter, in the layout OpenCCData reads
+    // OpenCC s2tw, mapped in place in the APK, at the first traditional text
     private fun converterBytes(): ByteArray? = try {
         bridge.asset(OPENCC).let { b -> ByteArray(b.remaining()).also { b.duplicate().get(it) } }
     } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
@@ -940,7 +810,7 @@ class KotlinHost(
             prefs.internal.handwritingRetired.setValue(true)
         }
         prefs.internal.handwritingRetiredUnseen.setValue(if (retired.moved) "$RETIRED_TOOLBAR,$RETIRED_MOVED" else RETIRED_TOOLBAR)
-        persist(Persist.ProfileChanged(retired.profile))
+        writer?.write(PROFILE) { retired.profile.text() }
         return retired
     }
 
@@ -1012,10 +882,7 @@ class KotlinHost(
     }
 
     private fun publishTraditional() {
-        EngineState.traditionalIms = when (core) {
-            is HostSeam.Rust -> ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS])
-            else -> modules?.chttrans?.enabledIm.orEmpty()
-        }
+        EngineState.traditionalIms = if (core is HostSeam.Rust) ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS]) else emptySet()
     }
 
     private fun keepEnabledIme(core: HostSeam) {
@@ -1033,25 +900,6 @@ class KotlinHost(
         writer?.write(path) { text }
         // the keyboard reads 简繁's list from here (EngineState.traditionalIms)
         if (path == ModuleConfigs.CHTTRANS) publishTraditional()
-    }
-
-    private fun persist(change: Persist) {
-        // the keyboard reads 简繁's list from here (EngineState.traditionalIms)
-        if (change is Persist.ConfChanged && change.conf == ModuleConfigs.CHTTRANS) publishTraditional()
-        // every change to the enabled list is the profile's
-        if (change is Persist.ProfileChanged) core?.let(::keepEnabledIme)
-        val writer = writer ?: return
-        when (change) {
-            is Persist.ProfileChanged -> {
-                val text = change.profile.text()
-                writer.write(PROFILE) { text }
-            }
-            is Persist.ConfChanged -> {
-                val text = modules?.conf(change.conf, confTexts[change.conf]) ?: return
-                confTexts[change.conf] = text
-                writer.write(change.conf) { text }
-            }
-        }
     }
 
     private fun forward(event: HostEvent) {

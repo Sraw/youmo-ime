@@ -511,8 +511,5 @@ run {
         systemProperty("jna.library.path", hostLib.parent)
         // a change to the engine alone leaves the generated Kotlin as it was: the library itself runs them again
         inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
-        // the tests' small engine (ScriptedHost's tinyEngineSide) is the Rust one's, `-Pyoumo.engine=kotlin` Kotlin's;
-        // EngineBridge's is the Rust one's always (RustEngineSetup)
-        systemProperty("youmo.engine", providers.gradleProperty("youmo.engine").getOrElse("rust"))
     }
 }

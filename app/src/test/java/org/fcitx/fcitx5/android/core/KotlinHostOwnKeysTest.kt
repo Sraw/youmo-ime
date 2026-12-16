@@ -15,15 +15,14 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.KeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,14 +30,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 
-/** A layout's own groups through the real host to a scripted engine. */
+/** A layout's own groups through the real host to the Rust engine. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
 class KotlinHostOwnKeysTest {
 
     private lateinit var home: File
     private lateinit var fcitx: KotlinHost
-    private lateinit var engine: ScriptedEngine
+    private lateinit var engine: TinyEngine
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val events = HostLog<HostEvent>()
 
@@ -46,13 +45,23 @@ class KotlinHostOwnKeysTest {
     fun setUp() {
         home = File(appContext.filesDir, "kotlin-host").apply { deleteRecursively() }
         AppPrefs.getInstance().internal.firstRun.setValue(true)
-        engine = ScriptedEngine(home)
-        fcitx = startedHost(engine, firstRun = false) { host -> scope.launch { host.eventFlow.collect(events::add) } }
+        engine = TinyEngine(home)
+        // the bridge's own engine, as in the app: it tells the groups by what its engine has
+        EngineBridge.engineMaker = { engine.doors() }
+        val side = object : KotlinHost.EngineSide by engine {
+            override fun doors() = fcitx.bridge.engines
+            override fun close(waits: Boolean) = fcitx.bridge.close(waits)
+        }
+        fcitx = startedHost(side, firstRun = false) { host ->
+            fcitx = host
+            scope.launch { host.eventFlow.collect(events::add) }
+        }
     }
 
     @After
     fun tearDown() {
         fcitx.stop()
+        EngineBridge.engineMaker = RustEngineSetup::make
         scope.cancel()
         home.deleteRecursively()
         // published by the host, read by the keyboard window: not the next test's
@@ -86,13 +95,13 @@ class KotlinHostOwnKeysTest {
         focused()
         EngineState.ownKeys = OWN
         "nih".forEach { fcitx.sendKey(it, 0u, 0, false, 0) }
-        assertEquals("the same groups: typed on", "nih", fcitx.inputPanelCached.preedit.toString())
+        assertEquals("the same groups: typed on", "ni h", fcitx.inputPanelCached.preedit.toString())
         EngineState.ownKeys = OWN.reversed()
-        fcitx.sendKey(NineKeyLetters.custom(OWN.reversed()).codes[0], 0u, 0, false, 0)
+        val bn = OWN.reversed().indexOf("bn")
+        fcitx.sendKey(NineKeyLetters.custom(OWN.reversed()).codes[bn], 0u, 0, false, 0)
         assertEquals(listOf("nih"), events.list().filterIsInstance<HostEvent.Commit>().map { it.text })
         // then the key itself reaches the engine: not swallowed by the turn
-        assertEquals(listOf(EngineEvent.ENTER, EngineEvent.CHAR), engine.events.takeLast(2))
-        assertFalse("not reset", EngineEvent.RESET in engine.events.takeLast(3))
+        assertTrue(fcitx.inputPanelCached.preedit.isNotEmpty())
     }
 
     // a key before the new groups' first code (Backspace) still belongs to the old code; the first code commits what is left

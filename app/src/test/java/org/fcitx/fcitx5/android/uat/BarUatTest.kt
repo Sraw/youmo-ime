@@ -23,7 +23,7 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.core.ScriptedEngine
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.core.keyboardOn
 import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -87,7 +87,7 @@ class BarUatTest {
     private fun onTheHost(): KeyboardHarness {
         val dir = File(appContext.filesDir, "kotlin-host").apply { deleteRecursively() }
         home = dir
-        val host = startedHost(ScriptedEngine(dir)).also { fcitx = it }
+        val host = startedHost(TinyEngine(dir)).also { fcitx = it }
         return keyboardOn(host).also { harness = it }.start()
     }
 
