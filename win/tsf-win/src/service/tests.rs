@@ -102,6 +102,14 @@ impl Model {
                 self.clear();
                 Answer::Shown(self.shown())
             }
+            Request::Mode { chinese, .. } => {
+                let commit = if *chinese == self.english { std::mem::take(&mut self.code) } else { String::new() };
+                self.english = !chinese;
+                if !commit.is_empty() {
+                    self.clear();
+                }
+                Answer::Shown(Shown { commit, ..self.shown() })
+            }
             Request::Seen { .. } | Request::Note(_) => return None,
         })
     }

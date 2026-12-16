@@ -59,6 +59,11 @@ pub enum Request {
         context: Option<u32>,
         field: Field,
     },
+    /// 中 or else 英 from here on, as the user or the program turned it; what is typed goes in as at a switch by a key.
+    Mode {
+        context: Option<u32>,
+        chinese: bool,
+    },
     /// The program ended the composition itself: what is typed is dropped.
     Reset {
         context: u32,
@@ -317,6 +322,11 @@ impl Envelope {
                 w.u8(7);
                 w.text(text);
             }
+            Request::Mode { context, chinese } => {
+                w.u8(8);
+                w.option(*context);
+                w.bool(*chinese);
+            }
         }
         w.frame()
     }
@@ -334,6 +344,7 @@ impl Envelope {
             5 => Request::Focus { context: r.option()?, field: Field { secret: r.bool()?, private: r.bool()? } },
             6 => Request::Reset { context: r.u32()? },
             7 => Request::Note(r.text()?),
+            8 => Request::Mode { context: r.option()?, chinese: r.bool()? },
             _ => return None,
         };
         r.end(Envelope { seq, expires_ms, request })
@@ -435,6 +446,8 @@ mod tests {
             Request::Focus { context: None, field: Field { secret: false, private: true } },
             Request::Reset { context: 9 },
             Request::Note("key 120 us".into()),
+            Request::Mode { context: Some(3), chinese: true },
+            Request::Mode { context: None, chinese: false },
         ]
     }
 

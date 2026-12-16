@@ -93,10 +93,11 @@ impl Desk {
         if let Request::WouldTake { context, .. }
         | Request::Key { context, .. }
         | Request::Seen { context, .. }
-        | Request::Focus { context: Some(context), .. } = e.request
+        | Request::Focus { context: Some(context), .. }
+        | Request::Mode { context: Some(context), .. } = e.request
         {
             let field = (id, context);
-            if self.focus.is_none_or(|f| f.0 != id) && !self.yields(connection, in_front) {
+            if self.focus.is_none_or(|f| f.0 != id) && !self.yields(connection, &in_front) {
                 return match e.request {
                     Request::WouldTake { .. } => Some(Answer::Would(false)),
                     Request::Seen { .. } => None,
@@ -121,6 +122,11 @@ impl Desk {
                 self.leave();
                 Ok(Shown::default())
             }
+            Request::Mode { context, .. } if context.is_none() && !self.yields(connection, &in_front) => Ok(self.now()),
+            Request::Mode { chinese, .. } if *chinese != self.chinese() => {
+                self.switch(Action::Toggle).map(|r| r.map_or_else(|| self.now(), |r| shown(r, false)))
+            }
+            Request::Mode { .. } => Ok(self.now()),
             Request::Reset { context } if self.focus == Some((id, *context)) => {
                 self.typist.reset().map(|r| shown(r, false))
             }

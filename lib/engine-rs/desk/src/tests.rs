@@ -349,6 +349,27 @@ fn shift_tapped_goes_to_english_and_back_and_the_letters_go_in() {
 }
 
 #[test]
+fn the_mode_is_set_as_by_a_shift_and_only_by_the_program_in_front() {
+    let mut r = Room::new("mode");
+    let mode = |context, chinese| Request::Mode { context, chinese };
+    r.typed(1, "ni");
+    let s = r.shown(1, mode(Some(1), true));
+    assert_eq!((s.commit.as_str(), s.preedit.as_str(), s.chinese), ("", "ni", true), "it is already");
+    let s = r.shown(1, mode(Some(1), false));
+    assert_eq!((s.commit.as_str(), s.preedit.as_str(), s.chinese), ("ni", "", false));
+    assert!(r.shift(1).chinese);
+    r.hello(2, 22);
+    r.front = Some(1);
+    r.typed(1, "ni");
+    for context in [Some(4), None] {
+        assert!(r.shown(2, mode(context, false)).chinese);
+    }
+    assert_eq!(r.typed(1, "h").preedit, "ni h");
+    r.front = Some(2);
+    assert!(!r.shown(2, mode(None, false)).chinese, "with no field in it");
+}
+
+#[test]
 fn the_systems_own_shortcuts_are_left_to_it() {
     let mut r = Room::new("system");
     r.press(1, CTRLS[0], 0, false);
