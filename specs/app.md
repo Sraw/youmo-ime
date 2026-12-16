@@ -8,7 +8,7 @@ an ime-core class with a test.
 
 | Package | Holds |
 |---|---|
-| `core/` | The host's Android side: `KotlinHost` (the `HostApi` over the Rust host, engine-binding's `RustHostDoor` behind `HostSeam`; ime-core's `HostCore` only in a scripted engine's tests; its lifecycle and config files, [host.md](host.md#the-apps-side-kotlinhost)), `HostDispatcher` (the host thread and clock), `HostResources` (`AppHostStrings`, the host's texts from app resources), `HostApi` (suspend calls into the host; its `eventFlow`, the host's own `HostEvent`s out of it), `EngineBridge` (ime-core's `Engines` with their Android side: assets, user dir, saves; the host's `EngineHost`), `SubtypeManager` (the system lists the keyboard once, by input_method.xml's one subtype; on Android 14+ the service's start clears the subtype an input method each that 0.7.0 and before added, which the system keeps), `InputMethodNames`, `NativeMatrixKernel` (also the `CpuNative`), `CpuProbe` and `ThisDevice`; the Android-free DTOs of the same package (`KeySym`, `KeyStates`, `CandidateWord`, `InputMethodEntry`, `FormattedText`) are in ime-core, their `KeyEvent` conversions here (`KeySymEvents.kt`, `KeyStateEvents.kt`) |
+| `core/` | The host's Android side: `KotlinHost` (the `HostApi` over the Rust host, engine-binding's `RustHostDoor` behind `HostSeam`; ime-core's `HostCore` only in a scripted engine's tests; its lifecycle and config files, [host.md](host.md#the-apps-side-kotlinhost)), `HostDispatcher` (the host thread and clock), `HostResources` (`AppHostStrings`, the host's texts from app resources), `HostApi` (suspend calls into the host; its `eventFlow`, the host's own `HostEvent`s out of it), `EngineBridge` (ime-core's `Engines` with their Android side: assets, user dir, saves; the host's `EngineHost`), `SubtypeManager` (the system lists the keyboard once, by input_method.xml's one subtype; on Android 14+ the service's start clears the subtype an input method each that 0.7.0 and before added, which the system keeps), `InputMethodNames`, `NativeCpu` (the `CpuNative`), `CpuProbe` and `ThisDevice`; the Android-free DTOs of the same package (`KeySym`, `KeyStates`, `CandidateWord`, `InputMethodEntry`, `FormattedText`) are in ime-core, their `KeyEvent` conversions here (`KeySymEvents.kt`, `KeyStateEvents.kt`) |
 | `daemon/` | `HostDaemon`: the one fcitx instance, shared by connections (`HostConnection`) |
 | `input/` | The `InputMethodService` (`FcitxInputMethodService`), `InputView`, and what the keyboard shows: `bar/` (the candidate bar / toolbar, `KawaiiBarComponent`), `candidates/` (horizontal bar, expanded grid, floating window for physical keyboards), `keyboard/` (`TextKeyboard`, `T9Keyboard`, `NumberKeyboard`, `KeyDef`/`SceneKeyDef`, `CustomGestureView` and `KeyWakeTimer` (the platform of a key's gesture, `RustKeyGesture`), `CommonKeyActionListener`, `canvas/`: the scene drawing), `picker/` (symbols, emoji), `popup/` (key previews, long-press keyboards), `clipboard/` (the panel's two pages, 最近 and 收藏, picked and laid out by ime-core's `ClipboardPages` (the page it opens on: the remembered one unless `ClipboardManager.copies`, a count in memory, grew since it was left; each entry's menu; the empty favourites' hint; whether a paste goes back to the keys, from the list, the search or 切词 (`ClipboardWindow.returnsAfterPaste`): not while the bar's lock is on, a flag in memory `InputView.finishInput` clears, so hidden keys or another field find it open); a paste moves a recent entry first (`ClipboardManager.used`) unless 点过的条目移到最前 (`clipboardMoveUsedFirst`) is off: the panel's when it closes (moved under the finger, another would be tapped), the bar's suggestion's and 切词's at once; the search (`ClipboardSearchUi` over the lists, as the emoji's: `EmojiSearchUi.Keyboard`'s letters into `EmojiSearchQuery`) matches with ime-core's `ClipboardSearch`, Latin letters as written and a Han character by any reading in full or its start (`HostApi.charSyllables`, the engine's shared map), over both pages read whole (`ClipboardManager.entries`; the page it opened on first, 最近 only with the history on, dotted ones left out) on `Dispatchers.Default`; a favourite is a copy, a row with `pinned=1` (`ClipboardEntry.favorite`), ordered by its `timestamp`, untouched by the limit, the trash and a paste; a copy looks for its text among the recent alone; unfavouriting one with no recent copy moves it to 最近 first, untrimmed till the next copy (最近 may show one over its limit meanwhile: a trim would take what the undo gives back) (with the history off or a limit of 0, which keep none, it is marked deleted instead, the undo's to give back); 「切词」, `ClipboardChunksWindow`, from an entry's menu (back to its page) or the bar's suggestion held (`ClipboardSuggestionUi.offerSplit`; back to the keys; not offered on a dotted one), shows ime-core's `ClipboardChunks` pieces, picked by tap or by a sideways sweep (ime-core's `SwipePick`), Chinese split by `HostApi.wordBoundaries`; the history at scale measured by `ClipboardScale`, JVM and device: on redroid at 10 000 entries opening ~30 ms, clearing ~0.2 s; at 100 000 opening ~0.1 s, a page half way down ~0.35 s, clearing ~1.5 s), `editing/` (text editing panel, `InputConnectionEditor`), `status/` (the "more" panel), `preedit/`, `broadcast/`, `wm/` (`InputWindowManager`), `handwriting/`, `floating/` (the floating keyboard), `dialog/`, `editorinfo/` (the `EditorInfo` inspector), `learning/` (a candidate's long-press menu worded by the app from the engine's `LearningResult.Menu`, `CandidateLearningMenu`; its head, `BaseInputView.showCandidateActionMenu`, the engine's `CandidateCard` stepped through by ime-core's `CardNav`: the reading line `CompactLineView`, `WordCardView`, `CharCardView` (`candidates/`), each a view tapped on its own in the list's first row, one column in the floating candidates window; the undo chip, `UndoChip`, the keyboard's one notice: see [Notices](#notices)) |
 | `data/` | File-backed managers: `pack/` (the resource packs: `PackStore` the installed shelf and its state, `PackImports` an import from the picker in the app's scope with its progress and results, `AppData` every data file's door, a pack's file or the APK's asset; data-and-build.md#resource-packs), `prefs/` (`AppPrefs`, the managed preference framework), `theme/`, `clipboard/` (Room), `pinyin/` (imported dictionaries, custom phrases; sources are `<name>.txt.gz[.disable]`, named through `SourceNames`; `MergedDictionary` compiles the dictionaries turned on into `merged.ymd` on one `dictionary-compile` thread, keyed by a stamp of the sources, the base data and a compiler revision; the engine maps the file, uses a stale one until the new one is made, and is reloaded through `made`. An older build's plain `.txt` is work by itself (`SourceNames.unconverted`: `current()`, `pending()`, `mergedWords` count it): the next compile gzips it first (`Step.CONVERT`, the progress's first share, 正在转换 on the 词库 page, the idle bar's 正在升级词库格式) through `<name>.txt.gz.convert.tmp`, and is an upgrade (UPGRADE) only by what it finds: a text converted or not, a v1 `merged.ymd` dropped, or `.merged.upgrading` (written before the first conversion or the drop, deleted when a non-import compile ends, so a kill in between is still an upgrade at the next start); never by files' times. A text that cannot be read, or a `.gz` that is not gzip or is cut short, is skipped and listed in `.merged.unreadable` (the page: 读不了 / 文件损坏，可能不全, delete and import again; a damaged `.gz` keeps what was read before the damage); a text whose gzip cannot be written (the disk full) stays as it is, listed in `.merged.unwritten` (the page: 没转换成, free space and reopen). A text converted whose delete is refused is listed in `.merged.left`: not converted again while its `.gz` of the same state is there (its words are in it); each compile tries its delete again (no reconversion, no UPGRADE) and drops the entry once it is gone, or once that `.gz` is (deleted outside the page, or a restore left only the other state), the text then converted like any other. The entry is the text's name on, length and mtime (`leftKey`), so a turn keeps it. Listed files are skipped at each start and reload till they change; only a `.merged.left` text leaves `pending()` false, an unreadable or unwritten one keeps it true (its words are owed). Opening the 词库 page (`retry`) clears `.merged.unwritten` and `.merged.unreadable` (but a damaged `.gz`'s entry), never `.merged.left`. Imported words are missing until it ends. `turn`/`delete` resolve a dictionary by name under the sources lock, never the `File` the page listed, and act on all its files together: `turn` renames a text and its `.gz` both (the text turned back if the `.gz`'s rename is refused), `delete` deletes the text first and keeps the `.gz` if that is refused, so the two never split), `punctuation/`, `quickphrase/` (`QuickPhraseManager`: the user's quick input, `mine.mb` (entries with notes, and folders) and `mine.used` read, changed and written whole under one lock, the settings page and the keyboard both writing; files of before read converted and written as version 2 at the next change, host.md `QuickPhraseFiles`; backups take `data/quickphrase.d` as a followed directory, an old backup restored read the same way), `layout/` (`CustomLayouts`: the user's own layouts, `files/layouts/<id>.xml`, written through `<uuid>.saving` and a rename under the lock the list clears a kill's `.saving` under (one over a minute old: a save of another process is younger), listed parsed once a file (path, mtime, size; its text not kept, a throw reading one makes it 读不出), names shown without `LayoutCheck.hidden` characters, the `.converted` record of theme packs' layouts turned into custom ones; the rules, ime-core `input/layout/`: `CustomLayoutFiles` names and limits, `LayoutImport` an import's verdict; a card's keys are engine-binding's `LayoutThumbnail`, read off the Rust scene (`RustScenes.build`); 061-custom-layout §4), `UserDataManager` (backup/restore; `layouts/` goes in a backup, a restore lays the backup's over the phone's by id, each held to `CustomLayoutFiles.restorable` (the non-strict check, a family of the list, no app id or key-name prefix) and the phone kept within 100, its own first; `.converted` merged; best effort: a failure is logged, the restore goes on) |
@@ -17,20 +17,20 @@ an ime-core class with a test.
 
 ## The input view
 
-`FcitxInputMethodService` owns the editing session (`RustEditing`: the board crate's `EditingSession`, `KeptCommits`, `ArrowKeys`, `LastPosted` and `SettleWaiters`, ime-core's kept as their oracle in tests; over
+`FcitxInputMethodService` owns the editing session (`RustEditing`: the board crate's `EditingSession`, `KeptCommits`, `ArrowKeys`, `LastPosted` and `SettleWaiters`; over
 `InputConnectionEditor`), decodes `EditorInfo` into `EditorTraits` and `FieldPolicy`, and makes an
 `InputView` per configuration. `InputView` is a tree of components (`dependency/`, a small
 `UniqueViewComponent` injection) under one `InputWindowManager`, which shows one window at a time
 in the keyboard area: `KeyboardWindow` (the layouts), `PickerWindow` (symbols / emoji),
 `ClipboardWindow`, `TextEditingWindow`, `StatusAreaWindow`, and `EditorInfoWindow` (debug, `internal.editorInfoInspector`). Voice has no window: its two ways in (the space held, the bar's microphone tapped) put an overlay over the keys as the keyboard view's own child (`InputView.overKeys`: `VoiceHoldOverlay` over all of it, `VoiceTapOverlay` from under the bar to the keys' bottom), so it moves and scales with a floating keyboard; the window under it left as it was.
 The bar above is `KawaiiBarComponent`: idle (toolbar, number row, the result of a sum just written, clipboard suggestion, inline
-autofill (shown, it takes the right's pinned buttons' room but the end one's, `IdleUi.sizeCells`, so ⌄ stays put), decided by the board crate's `IdleBar` through engine-binding's `RustIdleBar` (ime-core's `IdleUiPolicy` and `IdleBar` its oracle in tests)
+autofill (shown, it takes the right's pinned buttons' room but the end one's, `IdleUi.sizeCells`, so ⌄ stays put), decided by the board crate's `IdleBar` through engine-binding's `RustIdleBar`
 (a password field's bar is its toolbar, open unless the menu key folded it during this input (open again at the next input start), `Inputs.isToolbarShut`; the number row is
 shown only when asked for, by the toolbar's first button there, `ToolbarButton.NumberRow` (`Situation.numberRow`, `IdleUiPolicy.offersNumberRow`:
 a password field on a keyboard without digits; never stored nor on the buttons page; first so the narrowest bar has its slot, else ⋯'s panel), or ⌄ swiped
 sideways, and goes as the row is swiped right, `NumberRow.checkGesture`; till 0.7.0 the row stood over the toolbar there by default); the sum is read off the field when what the service commits
 ends with `=`, worked out by `Calculation` in ime-core, and dropped as the cursor leaves the `=`) or candidates (the board crate's bar states through engine-binding's `RustBarState` and
-`RustExpandButton`, ime-core's `KawaiiBarStateMachine` and `ExpandButtonStateMachine` their oracle in tests; with 联想's words, `HostEvent.Candidates.predicting` from the engine's list's
+`RustExpandButton`; with 联想's words, `HostEvent.Candidates.predicting` from the engine's list's
 `CandidateList.predicting`, a ×, `CandidateUi.dropPredictionsButton`, left of the ⌄ (and of 手写 while on), so neither moves as it comes: tapped,
 `FcitxInputMethodService.dropPredictions` → `HostCore.dropPredictions`, `EngineEvent.DROP_PREDICTIONS` while the list
 shown is still 联想's: `Action.DropPredictions`, the list alone put away, the session's context, own space and correction's undo
@@ -363,7 +363,7 @@ presses made told late not taken for other switches (`Burst.pending`); told ever
 `InputMethods::switch_quick`. 滑选 (`KeyCommand.SwipeSelect`) reached there takes the touch
 instead: its sideways steps (`SwipeSteps`, the same counting and the same 10 dp threshold the
 backspace's selection gets from `KeyGestureRecognizer`) go to `CommonKeyActionListener`'s
-`SwipeSelection` (the board crate's, through `RustSwipeSelection`; ime-core's its oracle), which begins after what is typed is committed (`afterPendingInput`) and
+`SwipeSelection` (the board crate's, through `RustSwipeSelection`), which begins after what is typed is committed (`afterPendingInput`) and
 the editor reported it (`whenSelectionSettled`: `RustEditing.settle`, its time-outs a `MainWake` on the main looper; woken by the report, a fifth of a second at most; the steps meanwhile
 kept), reads the field around the selection once (`readAround`, not in a password)
 to step a grapheme a step (the read dropped where its cursor is not the tracked one, or is only the
@@ -742,9 +742,7 @@ are cancelled (their preview and swipe with them), other fingers are swallowed u
 the lift the path, in key widths over the letters, goes out as `KeyAction.GlideAction`, which
 `CommonKeyActionListener` hands to `HostApi.offerGlide` (the engine's side: specs/engine.md).
 What a touch on the keys is (a tap, a glide, a stroke and its shape, ink) is the board crate's `BoardTouch` through
-engine-binding's `RustBoardTouch` (`GlideInput` its platform side; `RustBoardTouch.strokeOf` reads a stroke's shape);
-ime-core's `GlideGesture`, `GlideTouch`,
-`GlideInputTouch` and `StrokeShape`, named below for the rules, are their oracle in tests.
+engine-binding's `RustBoardTouch` (`GlideInput` its platform side; `RustBoardTouch.strokeOf` reads a stroke's shape).
 Glide is off in password, address (URL) and email fields (`BaseKeyboard.wordField`): a rule the
 owner set (2026-10-19), not a gap. A glide can only be read as a word of the lexicon and their text
 is no word (a domain, a user name, a password); a wrong guess in a password is not even seen, and a
@@ -762,7 +760,7 @@ the two old keys dropped. The page's row is an `AppChoice` whose summary is the 
 `RustTypingClock`, one per `KeyboardWindow`, told each preedit report (`typed`, not in a temporary mode: its panel alone
 has an aux line above) and after every key the host took (`KeyboardWindow.hostTook`, posted by `CommonKeyActionListener`: English typed as is
 reports nothing else), a letter tapped before its report (`letter`, from `BaseKeyboard.onAction`, in uptime ms; 500ms at most), reset at a new field; `typing`) and a keyboard whose input method filters (`BaseKeyboard.drawsStrokes`:
-the board crate's `Draws::keys` through `RustTypingClock.draws` (ime-core's `StrokeDraws.keys` only the tests' oracle), with `keysIm`, the one shown, and `strokesDrawn`, on `TextKeyboard`, `T9Keyboard` and
+the board crate's `Draws::keys` through `RustTypingClock.draws`, with `keysIm`, the one shown, and `strokesDrawn`, on `TextKeyboard`, `T9Keyboard` and
 `GroupedKeyboard`, the 14 and 18 keys, which have no glide). `GlideGesture` starts it far sooner than
 a glide (`strokeDistance`, 12dp in any direction, `GlideInput.STROKE_START_DP`, before the long press): a
 竖 from the bottom row or a short 点 must be one before the key's swipe (36dp) is, so while pinyin
@@ -800,8 +798,7 @@ a tap there that key's (the separator while typing), a glide never.
 the input method: tones and strokes for pinyin's, strokes alone for a table's, 全/单 and × alone for 笔画's, whose typed
 strokes already filter, none for English, no bar then).
 Its keys (全/单, 调/笔, ˉˊˇˋ or 一丨丿丶乛, ×) go to the engine as keys of the host's own (`Keyboard.FILTER_*`, U+F0120–
-U+F012E, through `CommonKeyActionListener`): the filter is the Rust engine's session's alone (specs/rust-engine.md),
-Kotlin's oracle swallowing them. The bar is drawn as the engine answers (`EngineState.filter`: typing and not 联想, 单
+U+F012E, through `CommonKeyActionListener`): the filter is the Rust engine's session's alone (specs/rust-engine.md). The bar is drawn as the engine answers (`EngineState.filter`: typing and not 联想, 单
 from `Snapshot.singles_only`), so a key the engine does not take changes nothing on it and 联想 shows no key; 调 or 笔
 is the internal pref `expanded_filter_kind`. The list only scrolls, taps and long-presses. With no candidate left the
 page stays, saying 「没有符合的候选」, while the preedit is not empty and the input method has a bar, so the bar's × or
@@ -931,7 +928,7 @@ The scene's keys take their touches themselves (060-render-p2 S1): `BaseKeyboard
 touch and hands each finger (`TouchTarget`) to the `SceneKey` the scene's
 `keyAt` names (`SceneTouch.find`), a key by its `KeyRef` (id, and which copy of a split row's G or V). A
 key's touch is the board crate's `KeyGesture` through engine-binding's `RustKeyGesture` (`CustomGestureView`'s state
-machine taken out of the view; ime-core's `KeyGesture` and `KeyHoldClock` its oracle in tests), its platform two
+machine taken out of the view), its platform two
 ports: `KeyGesture.Key` (size, pressed look, what a tap or hold does) and `KeyGesture.Platform` (clock, buzz and sound,
 `wakeAt`; `wake` returns the next time rather than asking for it, so the timer that fired cannot shadow it); when its
 long press and repeat fire is the gesture's own (a time to wake at, `RustKeyGesture.wake`), the app's one timer a key has
@@ -1369,7 +1366,7 @@ A number's, a phone's or a date's field opens the number pad (`NumberPad.of(Edit
 every number field's, a PIN's, a phone's and a date's, the one pad `FULL`, its column `number`); `FieldPad` in `KeyboardWindow` maps the 123 key and
 `Unchanged` to that pad within the field; a pad is never remembered, so the next text field gets its letters unless `StickyNumbers` keeps the number pad, below).
 
-Whether the number pad stays for the next field is `StickyNumbers` (the board crate's, through `RustStickyNumbers`; ime-core's its oracle), one instance held by the service,
+Whether the number pad stays for the next field is `StickyNumbers` (the board crate's, through `RustStickyNumbers`), one instance held by the service,
 so replacing the `InputView` (a turn, one-handed, floating, a theme) keeps it; nothing is saved to prefs. Its modes:
 - `Off`;
 - `Armed`: the user opened the pad (123) in a field without a pad of its own; the next field of the same app keeps it
@@ -1582,7 +1579,7 @@ the row, `writeKept`. The physical keyboard's `CandidatesView` shows the line an
 `InField` (输入框里, 实验性, 0.6.1; dev/design/061-code-in-field.md) keeps the floating layout
 (`KawaiiBarComponent.codeRowFloats()` is `!= Embedded`, the same heights) and writes the session's code
 (`InputPanel.code`) into the field as composing text: `FcitxInputMethodService.placeCode` asks
-`CodeInField` (the board crate's, in `RustEditing`; ime-core's its oracle) where each code goes, decided as it starts and kept till it ends (field to
+`CodeInField` (the board crate's, in `RustEditing`) where each code goes, decided as it starts and kept till it ends (field to
 strip only), and `EditingSession.writeCode` writes it (`FieldCode`: a probe read before the first
 letter, a read at its first report, read before each write an editor has not reported, four unreported
 writes and it is out). The field takes it unless it is raw keys (TYPE_NULL), a password or a number's
@@ -1625,7 +1622,7 @@ on, read from `EngineState.englishSuggests`), a long press's letter then pinned 
 (`Keyboard.nineLetter`, owner 2026-10-20), else commit letters by `MultiTap` themselves
 (`CommitAction` replacing the last of a run), a long press's as it is. Whether a word is being spelled, for 1 (an
 apostrophe then, else `. , ? ! ' -` in turn) and the column, comes from
-`EngineState.englishTyping`. ⇧ stands where 重输 is, its state `NineKeyShift` (the board crate's, through `RustNineKeyShift`; ime-core's its oracle), lit by
+`EngineState.englishTyping`. ⇧ stands where 重输 is, its state `NineKeyShift` (the board crate's, through `RustNineKeyShift`), lit by
 auto-caps through `AutoCapsKeys`, which both boards implement. No glide on it.
 
 ## This device's processor (`core/CpuProbe.kt`, ime-core `device/`)
@@ -1643,7 +1640,7 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
   The kernel is SDOT where HWCAP says dotprod, MLAL on other arm64, the portable one elsewhere; a dotprod
   known by MIDR alone (pytorch/cpuinfo's list) runs MLAL until tried. The big cores are those above the midpoint of
   `cpu_capacity`, else of the top frequency; none where all are alike.
-- `youmo-settings` decides (engine-binding's `RustDeviceProfiles`; ime-core's `DeviceProfiles` is its oracle in tests) in
+- `youmo-settings` decides (engine-binding's `RustDeviceProfiles`) in
   two steps on Android: Kotlin reads the store and hands it and the CPU facts to `device_profile_open`, writes what it says
   and the trial's mark, runs the trial, and writes back what `RsDeviceTrial.tried` returns (`load`, which takes no
   callback, is for the other Rust callers); a trial's crash safety rests on Kotlin writing the mark synchronously first. It
@@ -1657,9 +1654,9 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
   kernel ran the test elsewhere, is tried by the next process, MLAL for good after three. `sdotSelfTest(cpu)` answers
   in three: `SDOT_ELSEWHERE` when `sched_getcpu()` is not `cpu` before or after the sum (core_ctl may run an isolated
   core's thread elsewhere despite the mask), `SDOT_FAILED` for a wrong sum (always on x86_64), else `SDOT_PASSED`.
-- The engine asks for the profile's kernel (`NativeMatrixKernel.useKernel`: `PORTABLE` 1, `MLAL` 2, `SDOT` 3); SDOT is
-  taken only where HWCAP says dotprod or the trial passed, else MLAL, and x86_64 is always portable. `dotsQ8` then
-  dispatches each call (the test entry `dotsQ8` returns the kernel that ran, which the sums cannot tell):
+- The engine is told the profile's kernel as it is made (`lib/engine-rs/kernel`); SDOT is
+  taken only where HWCAP says dotprod or the trial passed, else MLAL, and x86_64 is always portable. Each call is
+  dispatched:
 
   | Kernel in force | m = 1 | m ≥ 2 |
   |---|---|---|
@@ -1669,7 +1666,7 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
   | MLAL due and −128 in the activations (MLAL's int16 would overflow) | portable | portable |
   | x86_64 | portable | portable |
 
-  Every kernel gives the JVM's bits (no FMA contraction natively), so the choice changes speed alone.
+  Every kernel gives the same bits, so the choice changes speed alone.
 - `BigCorePin` (a `CorePin`) pins a stretch of the engine's computation to the big cores and then puts the thread
   on every possible core (`DeviceProfile.possibleMask`; every bit where that is refused), which the kernel cuts to
   the cpuset, once for nested stretches; refused (EINVAL, a cpuset without them), it is not tried for 10 s. Never
@@ -1678,23 +1675,20 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
   change.
   Pinning and the kernel change speed alone, never a candidate. `BigCorePin.enabled` is off for measurements
   (`EngineEvalRunner`'s `-e pin off`).
-- Wiring: `EngineBridge` hands `Engines` `ThisDevice.kernel` (the native kernel set to the profile's, its calls
-  forwarded with the `BigCorePin` as `MatrixKernel.pin`; `MatrixKernel.JVM` and no pin without the library), which
-  `RustEngines.Parts.pin` takes: the Rust host's keys (not a release) and other typing entries (`RustHostDoor.sendKey`,
+- Wiring: `EngineBridge` hands `RustEngines.Parts.pin` `ThisDevice`'s `BigCorePin` (none without the library): the Rust host's keys (not a release) and other typing entries (`RustHostDoor.sendKey`,
   `enterPinned`), the context, its reading ahead and warming up, ink and glide run pinned, the host's other entries not
   (settings and modules sent may start a thread, which would inherit the mask). A thread made on demand within a stretch
   calls `CorePin.unpin` first (`engine-phrases`, made again at a deletion from the candidate menu); Unicode's index thread,
   started by a key at its first use, keeps the mask for its one job;
-  `KotlinHost` makes its `HostCore` with `autoLevel = ThisDevice.profile.autoLevel`. `HostTest` pins to the cpuset's
-  last core through `ThisDevice.kernel`'s test setter (the emulator has no big cores), checks that it did, typing alone too, a pick and a phrase deleted from the candidate menu, and that no
+  `KotlinHost` opens the host with `autoLevel = ThisDevice.profile.autoLevel`. `HostTest` pins to the cpuset's
+  last core through `ThisDevice`'s test setter (the emulator has no big cores), checks that it did, typing alone too, a pick and a phrase deleted from the candidate menu, and that no
   thread is left off the process's cpuset after a sentence. Under Robolectric (`Build.FINGERPRINT` `robolectric`)
   the profile is `ThisDevice.TEST_FACTS`'s, MEDIUM, never the build machine's `/sys`.
 
 ## The guide and the version intros (`ui/setup/`, `ui/guide/`, ime-core `guide/`)
 
 What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本换过来」. What is decided is `youmo-settings`' guide and
-`youmo-pack`'s `guide_page`, through engine-binding's `RustGuide`/`RustGuideOpening` (ime-core `guide/`'s `GuideState`,
-`GuidePolicy`, `GuideOpening`, `GuidePackPage` are their oracle in tests); who a feature is for (`GuideFeature.availableTo`)
+`youmo-pack`'s `guide_page`, through engine-binding's `RustGuide`/`RustGuideOpening`; who a feature is for (`GuideFeature.availableTo`)
 and the input method page's picks (`ImPicks`) are still ime-core's. The app reads prefs and the engine, passes values in, and
 shows what comes back. Without the engine's library there is no guide: nothing is judged (judged at a start that has it) and
 the launcher opens the settings' home, which says the engine failed.
@@ -1718,7 +1712,7 @@ the launcher opens the settings' home, which says the engine failed.
   and read the content (a text one refuses a NUL, `WordLists.decodeText`). The entry is decided at an opening and at
   a return after the user left the app (`onUserLeaveHint` not from a page `MainActivity` opened, followed by a stop; a rotation
   keeps what was due), never back from a picker, a permission's dialog or the system's settings opened from a page (`RustGuideOpening`,
-  `youmo-settings`' `RsGuideOpening`, holds when, told the activity's lifecycle; ime-core's `GuideOpening` is its oracle in tests). The intros wait for the engine's read of the input methods in use without a
+  `youmo-settings`' `RsGuideOpening`, holds when, told the activity's lifecycle). The intros wait for the engine's read of the input methods in use without a
   limit while the home page stays resumed; a page opened, a pause or a leave meanwhile drops it (not seen) until the next return.
   `Timber.i` lines `guide: …` say which: the read dropped and why, the decision, and a none for a skip this process. A back on the first page sets `SetupActivity.skipped` for the process: no
   guide and no intro again in it (an intro left on its system steps is not seen), the next process decides again.
@@ -1731,8 +1725,7 @@ the launcher opens the settings' home, which says the engine failed.
   not list (a downgrade, a newer backup) counts as all seen. A test build that showed 0.7.0's intros keeps the release from showing them again.
 - **One look for every page**: left-aligned, 24 dp in, every heading the same row (`guide_heading.xml`: the app's icon at
   36 dp beside the title), the welcome and the system steps from the top, a feature page's under its picture. The text-pack page says the pack in use once: its status line, the import
-  results without the one that only repeats it, and the 「不导入的话…」 note only while the pack is not usable (`youmo-pack`'s `guide_pack_warns`/`guide_pack_restates` through `RustGuide`; ime-core's
-  `GuidePackPage` is their oracle in tests).
+  results without the one that only repeats it, and the 「不导入的话…」 note only while the pack is not usable (`youmo-pack`'s `guide_pack_warns`/`guide_pack_restates` through `RustGuide`).
   Each listed input method has its own line (`ImPicksFragment.DESCRIPTIONS`).
 - **The input method page** reads the engine each time it is entered (a restore or the system's settings may have changed
   the list); picks not touched follow, touched ones are kept in the `SavedStateHandle`. 下一步 writes only what changed
@@ -2389,7 +2382,7 @@ resets it and ends the engine's window.
 ### Voice: streaming, the segments and the polish
 
 - Who decides: a talk's decisions below are `youmo-voice`'s `VoiceRun` (specs/rust-engine.md, `voice_door`), with
-  nothing in Kotlin to fall back to; ime-core's voice classes named here are its oracle in tests. `VoiceSession` turns
+  no fallback in Kotlin. `VoiceSession` turns
   presses, ticks (every 50 ms) and the field into the run's events and its UI ops into the card and the field.
 - `VoiceListener` is the executor, with no voice state of its own to decide on: every talk's pushes go one at a time
   on the single-thread executor `voice-run` (`VoiceListener.THREAD`), each push's ops done in order and the events they
@@ -2424,7 +2417,7 @@ resets it and ends the engine's window.
   after ~19% of stops instead of ~45%, the owner's choice) and the input is finished. Why endpoints and not the VAD: measured on six sets
   (`voice-eval/seg_app.py`, `ENDPOINTS=1`, 060-voice-tagger.md), endpoint segments are as good after the polish
   (written CER within ±0.5 points either way) and the segments do not wait on the VAD.
-  Off the phone, `ime-eval voice-post` replays such recorded stretches (CLAUDE.md): `--source app` or `top` takes
+  Off the phone, `youmo-eval voice-post` replays such recorded stretches (CLAUDE.md): `--source app` or `top` takes
   the recognizer's text as `seg_app.py` wrote it, `--source tagged` (with `--tagger`, voice-eval's tagger export) runs
   the app's whole post-processing through `VoiceLive` and the polish stream. The user's words go in only with `--words`
   (a list, `lib/ime-eval/data/voice-words/`) and `--data` (the engine's data): each stretch through `VoiceChoice.pick`
@@ -2539,7 +2532,7 @@ resets it and ends the engine's window.
   talk, said once). The keyboard rereads it at a talk's start when its time or length changed or the page saved since
   (a count of saves: two in the file time's grain, of one length, look the same). A backup from before 0.7.0 has none,
   so its restore deletes the phone's (said in the restore's confirmation and docs/settings.md).
-  `ime-eval voice-post --writing units[,<file>]|<file>` counts the places written anew: over the basic pack's F2-2500 output
+  `youmo-eval voice-post --writing units[,<file>]|<file>` counts the places written anew: over the basic pack's F2-2500 output
   (1,542 stretches, 2026-11-27) 单位写成符号 wrote 16 places in 14 of them, none wrong; off, the texts are the same as before.
 - The recognizer runs on 3 threads (one fewer than the cores on a phone of 3 or fewer): a 1.92 s chunk took 350 ms on 1, 226 on 2, 181 on 3, 189 on 4 on a Snapdragon 845
   (voice-eval `bench/stream_bench`, 2026-11-14), 3 leaving a big core to the UI. On the OnePlus 6T (2026-11-11, clip microphone, lifted at
@@ -2559,7 +2552,7 @@ resets it and ends the engine's window.
 
 With the `fun` voice pack, `VoiceEngine.Models.Fun` holds one `FunAsr` (3 threads, on the fastest cores by
 `cpuinfo_max_freq` through `FunCores.pick`; both weights repacked), let go on `TRIM_MEMORY_RUNNING_LOW` or `_RUNNING_CRITICAL`, or from
-`TRIM_MEMORY_BACKGROUND` up (`VoiceEngine.trimLetsGo`; `onLowMemory` too), when no talk holds it. the run takes a talk as `youmo-voice`'s `FunTalk` (ime-core's is its oracle): the capture thread sends each window with silero's odds
+`TRIM_MEMORY_BACKGROUND` up (`VoiceEngine.trimLetsGo`; `onLowMemory` too), when no talk holds it. the run takes a talk as `youmo-voice`'s `FunTalk`: the capture thread sends each window with silero's odds
 (a second instance of the APK's silero v6.3, `VoiceEngine.takeOddsVad`, on the high-passed copy (`VoiceRead`, **Quiet**), through ime-core's `VoiceOdds`: each window with the 64
 samples before it, zeros before the first, `VoiceOddsInput`, as silero's own wrapper feeds v5 and v6.3 alike and noise-eval's `Silero5`
 measured the thresholds with; `Vad.compute` passes the model only what it is given (sherpa's detector, the base voice's, scores
@@ -2717,9 +2710,8 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   ends; envPeak, peakGainDb and vadWindows as above; `VoiceQuiet.summary` (windows, with sound, voiced, the floor, the
   3rd loudest, the segments judged and each one's last `VoiceQuiet.Why`: voiced, soft, blind kept; unvoiced, latin,
   no_level dropped); and whether anything was typed. A tester's log tells a VAD that heard nothing from a gate that
-  dropped what it heard. The run writes the line as a `Log` op (`youmo-voice`'s talk line, ime-core's `VoiceTalkLine` its
-  oracle); uat/scripts/12-voice.py's `fun_talk` reads it as name=value pairs, and `VoiceTalkLineTest` holds the two to each other with the script's own pattern.
-- **Quiet**: the run's quiet (`youmo-voice`; ime-core's `VoiceQuiet` its oracle) decides per recognizer segment whether
+  dropped what it heard. The run writes the line as a `Log` op (`youmo-voice`'s talk line); uat/scripts/12-voice.py's `fun_talk` reads it as name=value pairs, and `VoiceTalkLineTest` holds the two to each other with the script's own pattern.
+- **Quiet**: the run's quiet (`youmo-voice`) decides per recognizer segment whether
   it is typed (and shown). The run cuts the talk into those segments from the stream's events (`FeedStream` and
   `FinishStream` ops on `voice-run`, sherpa-onnx in DeviceVoiceModels' `XasrDecoding`) and feeds its quiet the windows of
   each pushed `Pcm` with silero's answers (`RunVad` ops).
@@ -2940,7 +2932,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   segment said again whole, alone, stays, a stutter so too: on X-ASR's 2,687 stretches (F2-1000) the one text it
   changed is such, 「还有一些」 said again as segments of its own kept whole each time where the reference has it once
   (written CER 13.67% both); on Fun's blk12 and long sets (2,584) it changed none.
-  The guard as a whole (`ime-eval voice-post --source tagged --guard off|on`,
+  The guard as a whole (`youmo-eval voice-post --source tagged --guard off|on`,
   F2-1000): Fun's blk12 (KEEP) CER 9.19 → 8.77%, written 14.30 → 13.92%; X-ASR CER 9.46 → 8.91%, written 14.15 → 13.67%.
   `apply` stays voice-eval's tags.py to the letter (`guard = false` for its goldens).
 

@@ -8,16 +8,16 @@
 | `app` | Android application | The `InputMethodService`, the keyboard's views and windows, the settings UI, file-backed managers (clipboard, themes, dictionaries, backups), `core/`: `KotlinHost` (the `HostApi` over ime-core's host, on one thread), `EngineBridge` (the engines' Android side). No native code of its own. |
 | `lib/keyboard-scene` | Kotlin Multiplatform (JVM + JS/node), no dependency but the standard library | The keyboard's drawing engine of the redraw (`dev/design/060-render-v2.md`): reads layout format 1 and theme format 4, writes format 4 back (`ThemeWriter`), and returns a `Scene` of keys that the app draws every keyboard with; its JS build is the theme maker's engine. In detail: [lib/keyboard-scene](#libkeyboard-scene) below. |
 | `lib/ime-eval` | JVM CLI | Typing simulated over test sets; top-1 accuracy, predictions, English, learning. Never shipped. |
-| `lib/ime-dict-tool` | JVM CLI | Compiles text sources into the engine's data files (pinyin, tables, strokes, English), mixes models, packs word packs, finds new words. Runs on the build host only. |
+| `lib/ime-dict-tool` | JVM CLI | Cleans corpora, mixes and prunes language models, finds new words, for data releases. The engine's data files are compiled by `youmo-dict` (`lib/engine-rs/dict`). Runs on the build host only. |
 | `lib/sherpa-onnx` | native | The speech recognizer, vendored and built from source; its models are the voice pack's. |
 | `lib/funasr` | Android library, native | The enhanced voice pack's recognizer: Fun-ASR's `runtime/llama.cpp` (vendored, then made a library) on llama.cpp/ggml, CPU only, arm64 only; `FunAsr` is its JNI (`libfunasr-jni`), ggml's CPU backend picked at open by the phone's features. Its README says what changed upstream. The scheduling over it is ime-core's `input/voice/funasr` (`FunTalk`). |
-| `lib/handwriting` | Android library, native | The handwriting recognizers' runtime: onnxruntime (the very file sherpa-onnx links, so the APK packs one) and a small JNI to it, `OrtModel`, which runs an ORT-format model mapped from its file (the text pack's models, and the voice pack's polish tagger); and `libyoumo-matrix`, the sentence models' kernel, without onnxruntime. |
+| `lib/handwriting` | Android library, native | The handwriting recognizers' runtime: onnxruntime (the very file sherpa-onnx links, so the APK packs one) and a small JNI to it, `OrtModel`, which runs an ORT-format model mapped from its file (the text pack's models, and the voice pack's polish tagger); and `libyoumo-cpu`, the cores' affinity and the SDOT self-test, without onnxruntime. |
 | `codegen` | annotation processing | Generates the app's key and scancode mapping tables. |
 | `build-logic` | included build | Gradle convention plugins: Android conventions, data download and compile, voice data, permission check, version from tags, detekt. |
 | `lexicon/` | data | The curated new words, removed and corrected readings, misreadings, Latin words: decisions kept in the repository. |
 
-Dependencies point one way: `app` → `lib/ime-core` → `lib/keyboard-scene` (an `api` dependency, so the app sees it too); `lib/ime-eval` and `lib/ime-dict-tool` →
-`lib/ime-core`. Nothing in `ime-core` knows Android or the app.
+Dependencies point one way: `app` → `lib/ime-core` → `lib/keyboard-scene` (an `api` dependency, so the app sees it too); `lib/engine-binding`, the doors to
+`lib/engine-rs`, → `lib/ime-core`; `lib/ime-eval`'s UAT cases → the binding. Nothing in `ime-core` knows Android or the app.
 
 The engine core reaches files, threads and the clock only through the ports of `engine/platform`
 (`Blobs`, `UserFiles` / `LogFile`, `Clock`, `Executor`; [engine.md](engine.md#packages)). Their
@@ -50,7 +50,7 @@ never throws, depth 64; `SkinJson`: null for what is no JSON), no library.
 
 Its Rust port, `lib/engine-rs/scene` (specs/rust-engine.md), builds the scenes the app draws on the keyboard, its key
 cells and the swipe-fates page (`RustScenes`, through the engine's binding); the Kotlin `SceneBuilder` still builds
-the popups' and the layout thumbnails' and is the port's oracle in the tests.
+the popups' and the layout thumbnails', and the two are held to each other by the tests.
 
 ## Where logic goes
 
@@ -152,7 +152,7 @@ first client and stops it after the last.
 2. `CommonKeyActionListener` turns it into a call on the service: most become
    `service.postFcitxJob { sendKey(...) }`, onto the host thread, in order; a job that throws is logged and
    dropped (the host's scope has no handler: a door with no engine behind it would end the process).
-3. `KotlinHost.sendKey` calls the Rust host's `send_key` (`RustHostDoor`; Kotlin's `HostCore.sendKey` is its oracle in tests, specs/host.md) on the active input context, within the kernel's `CorePin` as every entry that may decode is (`RustHostDoor.enterPinned`: a pick, the cursor, a page, a candidate's action, 清除's retyping), which runs the key
+3. `KotlinHost.sendKey` calls the Rust host's `send_key` (`RustHostDoor`, specs/host.md) on the active input context, within the kernel's `CorePin` as every entry that may decode is (`RustHostDoor.enterPinned`: a pick, the cursor, a page, a candidate's action, 清除's retyping), which runs the key
    through `KeyPipeline`, fcitx's phases in order: an active temp mode (quick phrase, Unicode) takes
    every key; else the engine (`KeyRouter`) maps it to an `EngineEvent` (`engine/runtime/Keyboard.kt`)
    for the input method's session; then the modules' hooks (fullwidth, Ctrl+. for punctuation,

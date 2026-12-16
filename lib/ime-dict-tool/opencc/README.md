@@ -5,10 +5,10 @@
 `f4f86eb25e239450d075081e08594801aa063c298d21d9f6c6aa85cd55241962`, the one
 `lib/ime-eval/tools/opencc/build.sh` builds the reference from), unchanged; Apache-2.0, `LICENSE`.
 They are the three dictionaries `s2tw.json` reads, the conversion chttrans runs. The data is frozen
-at 1.2.0: the golden outputs in `lib/engine-rs/host/tests/opencc/` hold the Kotlin converter
+at 1.2.0: the golden outputs in `lib/engine-rs/host/tests/opencc/` hold the converter
 to that release, and a new release is a change of its own, measured again.
 
-`ime-dict-tool opencc` compiles them into `engine/opencc-s2tw.data` (`OpenCCData` in ime-core) as
+`youmo-dict opencc` compiles them into `engine/opencc-s2tw.data` (`lib/engine-rs/dict`) as
 part of every app build.
 
 | File | SHA-256 |

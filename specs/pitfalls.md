@@ -20,9 +20,8 @@ if present). Check with `javap`/`dexdump` that the delegate has the method.
 ### The engine data rebuilds
 
 Editing anything under `build-logic` changes the data task's implementation, so the next build
-compiles `pinyin.data` and the tables again (minutes, ~4 GB). Editing ime-core reruns it only if the
-change reaches the dict tool's code (`ToolFingerprint`): `engine/data`, `pinyin`, parts of `user`,
-`table`. Expected, not a bug.
+compiles `pinyin.data` and the tables again (minutes, ~4 GB). So does a change to the Rust
+engine that reaches `youmo-dict`'s binary (`cargoDataTool`). Expected, not a bug.
 
 ### Memory
 
@@ -336,7 +335,7 @@ foreground app. What the keyboard says goes in its notice instead, `FcitxInputMe
   by `===` (nor `==` on a class without `equals`, `PackStatus` and `PackManifest` among them) between two reads.
   0.7.2's voice hung at the first talk on one (`VoiceEngine.onePack`; `PackManifest.sameAs` now), and the clipboard's
   search spelled every reading anew at each open on another (`RustEngines.charSyllables`, one map an engine now).
-  ime-core's Kotlin oracles hand back one object and hide it: a test of such a read goes through the Rust one
+  A fake in Kotlin hands back one object and hides it: a test of such a read goes through the Rust one
   (`TestShelves` does for packs).
 
 ## Shell on the dev machine
