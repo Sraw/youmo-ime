@@ -25,4 +25,5 @@
     <string name="play_pack_broken_hint">Update the app in Google Play, or tap here to import a text pack</string>
     <string name="play_pack_confirm">Google Play needs a confirmation to download the text pack</string>
     <string name="play_pack_confirm_hint">Tap to open the app and confirm</string>
+    <string name="play_pack_damaged">The text pack Google Play brought was damaged</string>
 </resources>

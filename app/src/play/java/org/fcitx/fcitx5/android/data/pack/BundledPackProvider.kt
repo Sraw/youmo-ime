@@ -17,6 +17,7 @@ import android.os.Looper
 import android.os.UserManager
 import org.fcitx.fcitx5.android.FcitxApplication
 import timber.log.Timber
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /** Starts [PlayTextPack] with the process: the keyboard may be the first to run after the install. */
@@ -31,14 +32,20 @@ class BundledPackProvider : ContentProvider() {
 
     private fun begin() {
         val app = FcitxApplication.getInstance()
-        if (app.getSystemService(UserManager::class.java)?.isUserUnlocked == true) return go()
-        // before the first unlock Play's files cannot be read; a keyboard started then may live for days
-        app.registerReceiver(object : BroadcastReceiver() {
+        val begun = AtomicBoolean(false)
+        // registered before the check: an unlock between the two is not missed, and go() runs once
+        val unlocked = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 app.unregisterReceiver(this)
-                go()
+                if (begun.compareAndSet(false, true)) go()
             }
-        }, IntentFilter(Intent.ACTION_USER_UNLOCKED))
+        }
+        app.registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_UNLOCKED))
+        // before the first unlock Play's files cannot be read; a keyboard started then may live for days
+        if (app.getSystemService(UserManager::class.java)?.isUserUnlocked == true && begun.compareAndSet(false, true)) {
+            app.unregisterReceiver(unlocked)
+            go()
+        }
     }
 
     private fun go() {

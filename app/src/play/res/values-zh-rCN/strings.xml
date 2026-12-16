@@ -25,4 +25,5 @@
     <string name="play_pack_broken_hint">请在 Google Play 更新应用，或点此导入文字包</string>
     <string name="play_pack_confirm">Google Play 要先确认才能下载文字包</string>
     <string name="play_pack_confirm_hint">点此打开应用确认</string>
+    <string name="play_pack_damaged">Google Play 下载的文字包坏了</string>
 </resources>

@@ -148,7 +148,7 @@ class BundledPackFlowTest {
     }
 
     @Test
-    fun `any other refusal downloads the pack again once, then says it is broken and stops`() {
+    fun `any other refusal drops Play's copy and downloads it again when the app opens, once, then says it is broken`() {
         val refusals = listOf(
             Refusal.NotAPack("no manifest.json"),
             Refusal.BadSignature("0123456789abcdef"),
@@ -160,8 +160,10 @@ class BundledPackFlowTest {
         for (why in refusals) {
             val flow = BundledPackFlow()
             flow.started(usable = false, downloaded = true)
-            assertEquals(why.javaClass.simpleName, Action.REMOVE_AND_FETCH, flow.imported(refused(why), usable = false))
-            assertEquals(Shown.Downloading(null), flow.shown)
+            assertEquals(why.javaClass.simpleName, Action.REMOVE, flow.imported(refused(why), usable = false))
+            assertEquals(Shown.Failed(Problem.DAMAGED), flow.shown)
+            assertEquals(Action.REFETCH, flow.resumed(usable = false, fromGate = false))
+            assertEquals(Action.NOTHING, flow.resumed(usable = false, fromGate = false))
             flow.delivery(Delivery.COMPLETED, 0, 0, 0, usable = false, foreground = false)
             assertEquals(why.javaClass.simpleName, Action.REMOVE, flow.imported(refused(why), usable = false))
             assertEquals(Shown.Failed(Problem.BROKEN), flow.shown)
@@ -172,7 +174,8 @@ class BundledPackFlowTest {
     @Test
     fun `a copy with no pack in it counts as broken while the keyboard cannot type`() {
         flow.started(usable = false, downloaded = true)
-        assertEquals(Action.REMOVE_AND_FETCH, flow.imported(null, usable = false))
+        assertEquals(Action.REMOVE, flow.imported(null, usable = false))
+        assertEquals(Shown.Failed(Problem.DAMAGED), flow.shown)
     }
 
     @Test
@@ -180,5 +183,53 @@ class BundledPackFlowTest {
         flow.started(usable = true, downloaded = true)
         assertEquals(Action.REMOVE, flow.imported(refused(Refusal.BadFile("engine/pinyin.data")), usable = true))
         assertEquals(Shown.Idle, flow.shown)
+    }
+
+    @Test
+    fun `a second completed report while the import runs starts no second import`() {
+        flow.started(usable = false, downloaded = true)
+        assertEquals(Action.NOTHING, play(Delivery.COMPLETED))
+        flow.imported(ImportResult.Imported(manifest, null), usable = true)
+        assertEquals(Action.IMPORT, play(Delivery.COMPLETED))
+    }
+
+    @Test
+    fun `a fetch Play takes nothing on fails, and the app opening tries again`() {
+        flow.started(usable = false, downloaded = false)
+        play(Delivery.NOT_INSTALLED)
+        assertEquals(Shown.Failed(Problem.OTHER), flow.shown)
+        assertEquals(Action.RETRY, flow.resumed(usable = false, fromGate = false))
+    }
+
+    @Test
+    fun `Play's own not installed report after a removal changes nothing`() {
+        flow.started(usable = false, downloaded = true)
+        flow.imported(ImportResult.Imported(manifest, null), usable = true)
+        play(Delivery.NOT_INSTALLED, usable = true)
+        assertEquals(Shown.Idle, flow.shown)
+    }
+
+    @Test
+    fun `a no to Play's own confirmation is kept too`() {
+        flow.started(usable = false, downloaded = false)
+        assertEquals(Action.CONFIRM, play(Delivery.REQUIRES_USER_CONFIRMATION, foreground = true))
+        flow.confirmed(accepted = false)
+        assertEquals(Action.NOTHING, flow.resumed(usable = false, fromGate = false))
+        assertEquals(Action.CONFIRM, flow.resumed(usable = false, fromGate = true))
+    }
+
+    @Test
+    fun `a dialog with no activity left to show on is asked at the next resume`() {
+        flow.started(usable = false, downloaded = false)
+        assertEquals(Action.CONFIRM, play(Delivery.WAITING_FOR_WIFI, foreground = true))
+        flow.notAsked()
+        assertEquals(Action.CONFIRM, flow.resumed(usable = false, fromGate = false))
+    }
+
+    @Test
+    fun `no space with a usable pack keeps Play's copy for the next start, nothing asked`() {
+        flow.started(usable = true, downloaded = true)
+        assertEquals(Action.NOTHING, flow.imported(refused(Refusal.NoSpace(315, 10)), usable = true))
+        assertEquals(Action.NOTHING, flow.resumed(usable = true, fromGate = false))
     }
 }

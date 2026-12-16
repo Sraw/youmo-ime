@@ -24,6 +24,9 @@ class BundledPackFlow {
     enum class Problem {
         NO_SPACE, NETWORK,
 
+        /** Play's copy was refused by the import and removed: the user is told the size and opens the app to download it again. */
+        DAMAGED,
+
         /** Play's copy was refused by the import twice: only an update of the app (or a picked pack) helps. */
         BROKEN,
         OTHER;
@@ -63,10 +66,12 @@ class BundledPackFlow {
         IMPORT,
         FETCH,
 
-        /** Import Play's copy if there is one, else fetch. */
+        /** Import Play's copy if there is one, else fetch, its size said first. */
         RETRY,
         REMOVE,
-        REMOVE_AND_FETCH,
+
+        /** Remove Play's copy, then fetch once that is done, its size said first. */
+        REFETCH,
 
         /** Play's own dialog: mobile data, or its confirmation. */
         CONFIRM,
@@ -93,20 +98,17 @@ class BundledPackFlow {
     // a broken copy is downloaded again once a process: a damaged download heals, a broken build does not loop
     private var refetched = false
 
-    // a fetch or an import this asked for has not answered yet: no second one
-    private var busy = false
+    // a fetch this asked for has not answered yet, or an import runs: no second one of either
+    private var fetching = false
+    private var importing = false
 
     fun started(usable: Boolean, downloaded: Boolean): Action {
         started = true
         return when {
-            downloaded -> {
-                shown = Shown.Installing
-                busy = true
-                Action.IMPORT
-            }
+            downloaded -> import()
             !usable -> {
                 shown = Shown.Downloading(null)
-                busy = true
+                fetching = true
                 Action.FETCH
             }
             else -> Action.NOTHING
@@ -120,45 +122,50 @@ class BundledPackFlow {
         return when (status) {
             Delivery.PENDING, Delivery.DOWNLOADING -> show(Shown.Downloading(BundledPack.percent(done, total)))
             Delivery.TRANSFERRING -> show(Shown.Installing)
-            Delivery.COMPLETED -> {
-                shown = Shown.Installing
-                busy = true
-                Action.IMPORT
-            }
+            // the listener and a fetch's answer may both say it: one import
+            Delivery.COMPLETED -> if (importing) Action.NOTHING else import()
             Delivery.WAITING_FOR_WIFI -> show(Shown.WaitingForWifi).let { confirm(usable, foreground) }
             Delivery.REQUIRES_USER_CONFIRMATION -> show(Shown.NeedsConfirmation).let { confirm(usable, foreground) }
             Delivery.FAILED, Delivery.CANCELED -> {
-                busy = false
+                fetching = false
                 show(Shown.Failed(Problem.of(errorCode)))
             }
-            Delivery.NOT_INSTALLED, Delivery.UNKNOWN -> Action.NOTHING
+            // the answer to a fetch: Play took nothing on (after a removal the listener says it too, and is let be)
+            Delivery.NOT_INSTALLED, Delivery.UNKNOWN -> if (fetching) {
+                fetching = false
+                show(Shown.Failed(Problem.OTHER))
+            } else {
+                Action.NOTHING
+            }
         }
     }
 
     fun fetchFailed(errorCode: Int) {
-        busy = false
+        fetching = false
         shown = Shown.Failed(Problem.of(errorCode))
     }
 
     /** Play said it had the pack, but has no copy now (removed after an import): nothing to import. */
     fun missing() {
-        busy = false
+        importing = false
+        fetching = false
         shown = Shown.Idle
     }
 
     /** After an import of Play's copy: [result] null when there was nothing to do or no pack in it. */
     fun imported(result: ImportResult?, usable: Boolean): Action {
-        busy = false
+        importing = false
+        fetching = false
         val refusal = (result as? ImportResult.Refused)?.why
         return when {
-            // checked before any copying: trying again when the app is opened costs nothing
+            // checked before any copying: trying again when the app is opened costs nothing. With a usable pack Play's copy
+            // stays till the next start's import, which may find room
             refusal is Refusal.NoSpace -> show(Shown.Failed(Problem.NO_SPACE))
             usable -> show(Shown.Idle).let { Action.REMOVE }
+            // a big download the app asks for itself waits for the user, its size told
             !refetched -> {
                 refetched = true
-                busy = true
-                shown = Shown.Downloading(null)
-                Action.REMOVE_AND_FETCH
+                show(Shown.Failed(Problem.DAMAGED)).let { Action.REMOVE }
             }
             else -> show(Shown.Failed(Problem.BROKEN)).let { Action.REMOVE }
         }
@@ -173,8 +180,12 @@ class BundledPackFlow {
         if (!started || usable) return Action.NOTHING
         return when (val s = shown) {
             Shown.WaitingForWifi, Shown.NeedsConfirmation -> confirm(usable, foreground = true)
-            is Shown.Failed -> if (s.problem == Problem.BROKEN) Action.NOTHING else retry()
-            Shown.Idle -> retry()
+            is Shown.Failed -> when (s.problem) {
+                Problem.BROKEN -> Action.NOTHING
+                Problem.DAMAGED -> retry(Action.REFETCH)
+                else -> retry(Action.RETRY)
+            }
+            Shown.Idle -> retry(Action.RETRY)
             is Shown.Downloading, Shown.Installing -> if (fromGate) Action.SHOW_PROGRESS else Action.NOTHING
         }
     }
@@ -182,6 +193,11 @@ class BundledPackFlow {
     /** Play's dialog closed: [accepted] or not. */
     fun confirmed(accepted: Boolean) {
         if (!accepted) declined = true
+    }
+
+    /** A [Action.CONFIRM] found no activity to show on any more: asked at the next chance. */
+    fun notAsked() {
+        asked = false
     }
 
     private fun show(s: Shown): Action {
@@ -196,9 +212,17 @@ class BundledPackFlow {
         return Action.CONFIRM
     }
 
-    private fun retry(): Action {
-        if (busy) return Action.NOTHING
-        busy = true
-        return Action.RETRY
+    private fun import(): Action {
+        shown = Shown.Installing
+        importing = true
+        fetching = false
+        return Action.IMPORT
+    }
+
+    private fun retry(action: Action): Action {
+        if (fetching || importing) return Action.NOTHING
+        // a retry may import Play's copy instead: its result ends it as well as Play's answer
+        fetching = true
+        return action
     }
 }

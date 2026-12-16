@@ -102,13 +102,11 @@ object PlayTextPack {
                 if (manager.getPackLocation(PACK) != null) importDownloaded() else main.post { retryFetch() }
             }
             Action.REMOVE -> remove()
-            Action.REMOVE_AND_FETCH -> {
-                remove()
-                fetch()
-            }
+            // fetched after the removal: a fetch while Play still has the copy answers COMPLETED with it
+            Action.REFETCH -> manager.removePack(PACK).addOnCompleteListener { retryFetch() }
             Action.CONFIRM -> main.post(::confirm)
             Action.SHOW_PROGRESS -> main.post {
-                (flow.shown as? Shown.Downloading)?.percent?.let { app.toast(app.getString(R.string.play_pack_downloading_percent, it)) }
+                (state.value as? Shown.Downloading)?.percent?.let { app.toast(app.getString(R.string.play_pack_downloading_percent, it)) }
             }
         }
     }
@@ -126,12 +124,22 @@ object PlayTextPack {
             }
     }
 
-    // the app asks for the download itself: its size is said first
+    // the app asks for the download itself, on the main thread, an activity in front: its size is said first
     private fun retryFetch() {
-        val size = synchronized(flow) { flow.size }
-        app.toast(if (size > 0) app.getString(R.string.play_pack_retrying_size, Formatter.formatShortFileSize(app, size)) else app.getString(R.string.play_pack_retrying))
-        fetch()
+        val known = synchronized(flow) { flow.size }
+        if (known > 0) {
+            say(known)
+            fetch()
+            return
+        }
+        manager.getPackStates(listOf(PACK)).addOnCompleteListener { task ->
+            say(if (task.isSuccessful) task.result.packStates()[PACK]?.totalBytesToDownload() ?: 0 else 0)
+            fetch()
+        }
     }
+
+    private fun say(size: Long) =
+        app.toast(if (size > 0) app.getString(R.string.play_pack_retrying_size, Formatter.formatShortFileSize(app, size)) else app.getString(R.string.play_pack_retrying))
 
     private fun remove() {
         manager.removePack(PACK).addOnFailureListener { Timber.w(it, "text pack: Play's copy not removed") }
@@ -172,7 +180,10 @@ object PlayTextPack {
     }
 
     private fun confirm() {
-        val activity = front?.get() ?: return
+        val activity = front?.get() ?: return act {
+            notAsked()
+            Action.NOTHING
+        }
         var launcher: ActivityResultLauncher<IntentSenderRequest>? = null
         launcher = activity.activityResultRegistry.register(CONFIRM_KEY, ActivityResultContracts.StartIntentSenderForResult()) { r ->
             launcher?.unregister()
@@ -214,6 +225,7 @@ object PlayTextPack {
             is Shown.Failed -> when (s.problem) {
                 Problem.NO_SPACE -> ctx.getString(R.string.play_pack_no_space) to ctx.getString(R.string.play_pack_no_space_hint)
                 Problem.NETWORK -> ctx.getString(R.string.play_pack_network) to failedHint
+                Problem.DAMAGED -> ctx.getString(R.string.play_pack_damaged) to failedHint
                 Problem.BROKEN -> ctx.getString(R.string.play_pack_broken) to ctx.getString(R.string.play_pack_broken_hint)
                 Problem.OTHER -> ctx.getString(R.string.play_pack_failed) to failedHint
             }
