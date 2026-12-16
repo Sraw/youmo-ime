@@ -36,7 +36,7 @@ tasks.register("verifyCore") {
     // `./gradlew detekt` runs every module's by name; a dependency needs the tasks (DetektConventionPlugin adds them)
     dependsOn(provider { subprojects.mapNotNull { it.tasks.findByName("detekt") } })
     dependsOn(gradle.includedBuild("build-logic").task(":convention:test"))
-    // the Rust engine's bindings, its tests and ime-core's HostCore tests on it
+    // the Rust engine's bindings and their tests
     dependsOn(":lib:engine-binding:check")
 }
 tasks.register("verifyApp") {
