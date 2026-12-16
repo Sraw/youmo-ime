@@ -10,7 +10,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.fcitx.fcitx5.android.engine.rs.RustHostDoor
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.CandidateEntry
-import org.fcitx.fcitx5.android.host.ChineseModules
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.HostCore
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -22,8 +21,8 @@ import org.fcitx.fcitx5.android.host.StatusEntry
 import timber.log.Timber
 
 /**
- * What [KotlinHost] asks of the host, on its thread: the Rust host in the app ([Rust]), Kotlin's [HostCore] only for a
- * scripted engine's tests ([Core]), none where the engine's library did not load ([Empty]).
+ * What [KotlinHost] asks of the host, on its thread: the Rust host ([Rust]), or none where the engine's library did not
+ * load ([Empty]).
  */
 internal interface HostSeam {
     fun sendKey(sym: Int, states: Int, up: Boolean, virtual: Boolean, timestamp: Int, payload: Action?): Boolean
@@ -70,62 +69,9 @@ internal interface HostSeam {
     /** Before the engine's close. */
     fun close()
 
-    class Core(val core: HostCore, val modules: ChineseModules?) : HostSeam {
-        override fun sendKey(sym: Int, states: Int, up: Boolean, virtual: Boolean, timestamp: Int, payload: Action?) =
-            core.sendKey(Key(sym, states), release = up, virtual = virtual, timestamp = timestamp, payload = payload)
-        override fun commitCode() {
-            core.commitCode()
-        }
-        override fun syncOwnKeys(bridge: EngineBridge, own: List<String>?) = bridge.syncOwnKeys(own)
-        override fun select(index: Int, text: String?) = core.select(index, text)
-        override fun isEmpty() = core.isEmpty()
-        override fun reset(drop: Boolean) = core.reset(drop)
-        override fun dropPredictions() = core.dropPredictions()
-        override fun clearTyped(keyboard: (im: String) -> Any?) = core.clearTyped(keyboard)
-        override fun retype(typing: HostCore.Retyping, keyboard: Any?) = core.retype(typing, keyboard)
-        override fun moveCursor(position: Int) = core.moveCursor(position)
-        override fun enabled() = core.contexts.group.inputMethods
-        override fun setInputMethods(list: List<String>) = core.setInputMethods(list)
-        override fun toggle() = core.toggle()
-        override fun setCurrentInputMethod(im: String) = core.setCurrentInputMethod(im)
-        override fun switchInputMethod(im: String) = core.switchInputMethod(im)
-        override fun enumerate(forward: Boolean) = core.enumerate(forward)
-        override fun currentInputMethod() = core.currentInputMethod()
-        override fun triggerQuickPhrase() {
-            core.triggerQuickPhrase()
-        }
-        override fun quickPhraseAt(index: Int) = core.quickPhraseAt(index)
-        override fun triggerUnicode() {
-            core.triggerUnicode()
-        }
-        override fun focus(focus: Boolean) = core.focus(focus)
-        override fun focusOutIn() = core.focusOutIn()
-        override fun activate(uid: Int) = core.activate(uid)
-        override fun deactivate(uid: Int) = core.deactivate(uid)
-        override fun setCapabilities(flags: Long) {
-            core.setCapabilities(flags)
-        }
-        override fun statusArea() = core.statusArea()
-        override fun activateAction(id: Int) {
-            core.activateAction(id)
-        }
-        override fun candidates(offset: Int, limit: Int) = core.candidates(offset, limit)
-        override fun candidateActions(index: Int) = core.candidateActions(index).map { it.id to it.text }
-        override fun triggerCandidateAction(index: Int, id: Int, text: String) = core.triggerCandidateAction(index, id, text)
-        override fun setCandidatePagingMode(mode: Int) = core.setCandidatePagingMode(mode)
-        override fun offsetCandidatePage(delta: Int) = core.offsetCandidatePage(delta)
-        override fun actOnCandidate(index: Int, id: Int, text: String) = core.actOnCandidate(index, id, text)
-        override fun shownText(text: String) = core.shownText(text)
-        override fun configure(options: EngineOptions) = core.configure(options)
-        override fun punctuationKeys() = core.punctuationKeys()
-        override fun startPunctuationKeys() = core.startPunctuationKeys()
-        override fun conf(path: String, old: String?) = modules?.conf(path, old)
-        override fun close() = Unit
-    }
-
     /**
      * [told] handles what each entry told and answers its answer. The host's door refusing (closed, reentered, its own
-     * panic) is logged and answered as [Empty] answers: Kotlin's host never threw at HostApi's callers either.
+     * panic) is logged and answered as [Empty] answers: HostApi's callers expect no throw.
      */
     class Rust(val door: RustHostDoor, private val defaultGroup: String, private val told: (HostOut) -> Boolean) : HostSeam {
         // the Rust host keeps what 清除 dropped: the app holds this stand-in for it

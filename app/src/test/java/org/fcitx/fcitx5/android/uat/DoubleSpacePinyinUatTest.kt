@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.uat
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.core.tinyEngineSide
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
@@ -54,7 +54,7 @@ class DoubleSpacePinyinUatTest {
         host.up({ home ->
             // unit tests have no assets: the marks it converts as the user's table
             File(home, "data/punctuation/punc.mb.zh_CN").apply { parentFile!!.mkdirs() }.writeText(". 。\n, ，\n")
-            tinyEngineSide(home, { path ->
+            TinyEngine(home, { path ->
                 if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(data) else throw FileNotFoundException(path)
             })
         })

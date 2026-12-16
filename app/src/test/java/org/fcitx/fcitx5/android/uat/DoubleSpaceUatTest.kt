@@ -5,16 +5,21 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.text.InputType
+import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.core.ScriptedEngine
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
+import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.platform.Blobs
+import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.DoubleSpaceText
-import org.fcitx.fcitx5.android.until as waitUntil
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -25,6 +30,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.io.FileNotFoundException
+import java.nio.ByteBuffer
+import org.fcitx.fcitx5.android.until as waitUntil
 
 /** 连按两下空格打出, through a host whose pinyin leaves a space with nothing typed to the field. */
 @RunWith(RobolectricTestRunner::class)
@@ -56,11 +64,11 @@ class DoubleSpaceUatTest {
         h.idle()
     }
 
-    private fun started(choice: DoubleSpaceText, spacePicksPart: Boolean = false, inputType: Int = InputType.TYPE_CLASS_TEXT): KeyboardHarness {
+    private fun started(choice: DoubleSpaceText, wordsFill: Boolean = false, inputType: Int = InputType.TYPE_CLASS_TEXT): KeyboardHarness {
         AppPrefs.getInstance().keyboard.doubleSpace.setValue(choice)
         // unit tests have no assets: Chinese punctuation's marks as the user's table
         File(home, "data/punctuation/punc.mb.zh_CN").apply { parentFile!!.mkdirs() }.writeText(". 。\n, ，\n")
-        fcitx = startedHost(ScriptedEngine(home, spacePicksPart))
+        fcitx = startedHost(if (wordsFill) TinyEngine(home, NI) else TinyEngine(home))
         h = KeyboardHarness(host = fcitx)
         h.service.postFcitxJob { activate(1, "org.example.app") }
         return h.start(inputType, prefill = { it.setText("你好"); it.setSelection(2) })
@@ -89,16 +97,17 @@ class DoubleSpaceUatTest {
     @Test
     @Uat("KB-371")
     fun stillTypingAfterTheFirstTheSecondIsASpace() {
-        started(DoubleSpaceText.FullStop, spacePicksPart = true)
+        started(DoubleSpaceText.FullStop, wordsFill = true)
         for (c in "nihao") h.tap(h.keys().first { it.label.equals(c.toString(), ignoreCase = true) })
-        until("nihao typed") { fcitx.inputPanelCached.preedit.toString() == "nihao" }
+        until("nihao typed") { fcitx.inputPanelCached.preedit.toString() == "ni hao" }
+        // the page that starts with 你: a space picks it and leaves hao typed
+        runBlocking { fcitx.sendKey(KeySyms.PAGE_DOWN, 0u, 0, false, 0) }
         space(100)
-        until("你 picked, hao still typed") { h.field.text.toString().startsWith("你好你") && fcitx.inputPanelCached.preedit.toString() == "hao" }
+        until("你 picked, hao still typed") { fcitx.inputPanelCached.preedit.toString() == "你hao" }
         space(0)
         synced()
-        // the engine's, not a mark: still typing, so the second space goes to it
-        assertEquals(false, h.field.text.contains('。'))
-        assertEquals("hao", fcitx.inputPanelCached.preedit.toString())
+        // the engine's, not a mark: still typing, so the second space goes to it, which picks hao
+        assertEquals("你好你hao", h.field.text.toString())
     }
 
     @Test
@@ -136,5 +145,17 @@ class DoubleSpaceUatTest {
         space(0)
         synced()
         until("two spaces: ${h.field.text}") { h.field.text.toString() == "你好  " }
+    }
+
+    private companion object {
+        // a first page of words, then 你
+        val NI = Blobs { path ->
+            if (path != InputMethodCatalog.PINYIN_DATA) throw FileNotFoundException(path)
+            val (ni, hao) = Syllables.id("ni") to Syllables.id("hao")
+            val words = listOf("你好", "拟好", "尼好", "泥好", "你号", "拟号", "尼号")
+            val data = PinyinDataBuilder().unigram("<unk>", -7f, 0f).unigram("你", -2f, 0f).entry("你", intArrayOf(ni))
+            for (w in words) data.unigram(w, -2f, 0f).entry(w, intArrayOf(ni, hao))
+            ByteBuffer.wrap(data.build().toByteArray())
+        }
     }
 }

@@ -55,7 +55,7 @@ class KotlinHostHandwritingTest {
     }
 
     private fun start() {
-        fcitx = startedHost(ScriptedEngine(home), firstRun = false)
+        fcitx = startedHost(TinyEngine(home), firstRun = false)
     }
 
     private fun restart() {

@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.core.tinyEngineSide
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
@@ -52,7 +52,7 @@ class AsideNamesUatTest {
         val data = pinyin()
         val emoji = "猫\t🐈\tmao\n".toByteArray()
         host.up({ home ->
-            tinyEngineSide(home, { path ->
+            TinyEngine(home, { path ->
                 when (path) {
                     InputMethodCatalog.PINYIN_DATA -> ByteBuffer.wrap(data)
                     InputMethodCatalog.EMOJI_DATA -> ByteBuffer.wrap(emoji)

@@ -32,7 +32,7 @@ class EngineBackedHostApiTest {
         .build()
         .toByteArray()
 
-    private fun engines() = TestRustDoors()(
+    private fun engines() = TestRustDoors.engines(
         Blobs { path -> if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(pinyin) else throw FileNotFoundException(path) },
     )
 

@@ -10,7 +10,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.core.tinyEngineSide
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
@@ -67,7 +67,7 @@ class AsIsPunctuationTypedTest {
         .build()
         .toByteArray()
 
-    private fun side(home: File) = tinyEngineSide(home, { path ->
+    private fun side(home: File) = TinyEngine(home, { path ->
         when (path) {
             InputMethodCatalog.PINYIN_DATA -> ByteBuffer.wrap(pinyin)
             InputMethodCatalog.ENGLISH_DATA -> ByteBuffer.wrap(english)

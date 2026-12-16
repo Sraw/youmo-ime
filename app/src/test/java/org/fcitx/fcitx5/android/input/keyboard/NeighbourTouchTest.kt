@@ -9,18 +9,17 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.core.ScriptedEngine
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.core.keyboardOn
 import org.fcitx.fcitx5.android.core.startedHost
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
-import org.fcitx.fcitx5.android.engine.pinyin.nineSpCode
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.SlipCost
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
-import org.fcitx.fcitx5.android.engine.session.Action
+import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
+import org.fcitx.fcitx5.android.engine.pinyin.nineSpCode
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
@@ -30,7 +29,7 @@ import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -256,17 +255,20 @@ class NeighbourTouchTest {
     @Uat("PY-137")
     fun theHostHandsTheTouchToTheEngineWithTheKey() {
         val dir = File(appContext.filesDir, "neighbour-touch").apply { deleteRecursively() }.also { home = it }
-        val engine = ScriptedEngine(dir)
-        val fcitx = startedHost(engine).also { host = it }
+        val fcitx = startedHost(TinyEngine(dir)).also { host = it }
         val h = keyboardOn(fcitx).also { h = it }.start()
-        h.tapOff(h.keyNamed("s"), -0.45f)
-        waitUntil("the key in", { "${engine.payloads}" }, step = { h.idle() }) { engine.payloads.isNotEmpty() }
-        val key = engine.payloads.single() as Action.Key
-        assertEquals('s', key.char)
-        assertEquals(-0.45f, key.touch!!.dx, 0.03f)
-        assertTrue('a' in near(key.touch!!))
-        h.tap(h.keyNamed("s"))
-        waitUntil("the click in", { "${engine.payloads}" }, step = { h.idle() }) { engine.payloads.size == 2 }
-        assertNull(engine.payloads[1])
+        // ha, then p tapped on the side given: toward o it is hao
+        fun shown(p: Float): List<String> {
+            for (c in "ha") h.tap(h.keyNamed("$c"))
+            h.tapOff(h.keyNamed("p"), p)
+            waitUntil("hap typed", { "${fcitx.inputPanelCached.preedit}" }, step = { h.idle() }) { fcitx.inputPanelCached.preedit.toString().count(Char::isLetter) == 3 }
+            val words = fcitx.candidatesCached.candidates.map { it.text }
+            h.service.postFcitxJob { reset(true) }
+            waitUntil("nothing typed", step = { h.idle() }) { fcitx.inputPanelCached.preedit.isEmpty() }
+            return words
+        }
+        val (left, right) = shown(-0.45f) to shown(0.45f)
+        assertEquals("$left $right", "好", left.first())
+        assertFalse("$right", "好" in right)
     }
 }
