@@ -84,6 +84,18 @@ class BundledPackFlow {
         SHOW_PROGRESS,
     }
 
+    /**
+     * What a process leaves the next of this app version: whether Play's copy was ever imported or downloaded (the app's own
+     * download is the first only), and how many copies the import refused (one more download is offered, then none).
+     */
+    data class Memory(val fetched: Boolean = false, val refusals: Int = 0) {
+        companion object {
+            /** The stored memory, if it is this [version]'s: an update starts afresh, its pack being another. */
+            fun of(storedVersion: Int, version: Int, fetched: Boolean, refusals: Int) =
+                if (storedVersion == version) Memory(fetched, refusals.coerceAtLeast(0)) else Memory()
+        }
+    }
+
     var shown: Shown = Shown.Idle
         private set
 
@@ -91,8 +103,8 @@ class BundledPackFlow {
     var size = 0L
         private set
 
-    /** Copies this app version's import refused, kept by the caller across processes: one more download is offered, then none. */
-    var refusals = 0
+    /** Kept by the caller across processes, written before the action that follows a change is done. */
+    var memory = Memory()
         private set
 
     private var started = false
@@ -105,21 +117,30 @@ class BundledPackFlow {
 
     // one download, one removal and one import at a time
     private var fetching = false
+
+    /** Play said the download asked for is pending or under way; it was NOT_INSTALLED before, which says nothing. */
+    private var underway = false
     private var removing = false
+
+    /** A removal whose NOT_INSTALLED the listener has not said yet. */
+    private var removalUnheard = false
     private var importing = false
 
-    fun started(usable: Boolean, downloaded: Boolean, refusals: Int): Action {
+    fun started(usable: Boolean, downloaded: Boolean, memory: Memory): Action {
         started = true
-        this.refusals = refusals
+        this.memory = memory
         return when {
             downloaded -> import()
             usable -> Action.NOTHING
-            refusals == 0 -> {
+            memory.refusals > 0 -> show(Shown.Failed(refused()))
+            // a pack that went bad after its import, or a download lost: the user is asked, as for any later download
+            memory.fetched -> show(Shown.Failed(Problem.OTHER))
+            else -> {
                 shown = Shown.Downloading(null)
                 fetching = true
+                underway = false
                 Action.FETCH
             }
-            else -> show(Shown.Failed(refused()))
         }
     }
 
@@ -131,14 +152,29 @@ class BundledPackFlow {
         sized(total)
         if (status != Delivery.WAITING_FOR_WIFI && status != Delivery.REQUIRES_USER_CONFIRMATION) asked = false
         return when (status) {
-            Delivery.PENDING, Delivery.DOWNLOADING -> show(Shown.Downloading(BundledPack.percent(done, total)))
+            Delivery.PENDING, Delivery.DOWNLOADING -> {
+                // Play's reports come in order: one of the new download's means the removal's is past
+                if (!answer) removalUnheard = false
+                underway = fetching
+                show(Shown.Downloading(BundledPack.percent(done, total)))
+            }
             Delivery.TRANSFERRING -> show(Shown.Installing)
             // the listener and a fetch's answer may both say it: one import
             Delivery.COMPLETED -> if (importing) Action.NOTHING else import()
             Delivery.WAITING_FOR_WIFI -> show(Shown.WaitingForWifi).let { confirm(usable, foreground) }
             Delivery.REQUIRES_USER_CONFIRMATION -> show(Shown.NeedsConfirmation).let { confirm(usable, foreground) }
             Delivery.FAILED, Delivery.CANCELED -> failed(Problem.of(errorCode))
-            Delivery.NOT_INSTALLED, Delivery.UNKNOWN -> if (answer) failed(Problem.OTHER) else Action.NOTHING
+            Delivery.NOT_INSTALLED, Delivery.UNKNOWN -> when {
+                answer -> failed(Problem.OTHER)
+                // the listener's one report of a removal, which may come after the new fetch's answer
+                removalUnheard -> {
+                    removalUnheard = false
+                    Action.NOTHING
+                }
+                // Play gave up a download under way
+                underway -> failed(Problem.OTHER)
+                else -> Action.NOTHING
+            }
         }
     }
 
@@ -166,11 +202,11 @@ class BundledPackFlow {
             // stays till the next start's import, which may find room
             refusal is Refusal.NoSpace -> show(Shown.Failed(Problem.NO_SPACE))
             usable -> {
-                if (result !is ImportResult.Refused) refusals = 0
+                if (result !is ImportResult.Refused) memory = memory.copy(refusals = 0)
                 show(Shown.Idle).let { Action.REMOVE }
             }
             else -> {
-                refusals++
+                memory = memory.copy(refusals = memory.refusals + 1)
                 show(Shown.Failed(refused())).let { Action.REMOVE }
             }
         }
@@ -180,6 +216,7 @@ class BundledPackFlow {
     fun removed() {
         removing = false
         fetching = true
+        underway = false
     }
 
     /** An activity of the app came to the front; [fromGate]: opened by a tap on the keyboard's gate. */
@@ -203,6 +240,7 @@ class BundledPackFlow {
             downloaded -> import()
             problem == Problem.DAMAGED -> {
                 removing = true
+                removalUnheard = true
                 Action.REFETCH
             }
             else -> fetchTold()
@@ -219,7 +257,7 @@ class BundledPackFlow {
         asked = false
     }
 
-    private fun refused() = if (refusals <= 1) Problem.DAMAGED else Problem.BROKEN
+    private fun refused() = if (memory.refusals <= 1) Problem.DAMAGED else Problem.BROKEN
 
     private fun show(s: Shown): Action {
         shown = s
@@ -228,6 +266,7 @@ class BundledPackFlow {
 
     private fun failed(problem: Problem): Action {
         fetching = false
+        underway = false
         return show(Shown.Failed(problem))
     }
 
@@ -239,14 +278,17 @@ class BundledPackFlow {
     }
 
     private fun import(): Action {
+        if (!memory.fetched) memory = memory.copy(fetched = true)
         shown = Shown.Installing
         importing = true
         fetching = false
+        underway = false
         return Action.IMPORT
     }
 
     private fun fetchTold(): Action {
         fetching = true
+        underway = false
         return Action.FETCH_TOLD
     }
 }

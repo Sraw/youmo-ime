@@ -62,6 +62,7 @@ object PlayTextPack {
     private const val CONFIRM_KEY = "play-text-pack-confirm"
     private const val PREFS = "play_text_pack"
     private const val PREF_VERSION = "version"
+    private const val PREF_FETCHED = "fetched"
     private const val PREF_REFUSALS = "refusals"
 
     /** What the gate shows, with the download's size (0: not known). */
@@ -95,28 +96,32 @@ object PlayTextPack {
         manager.registerListener(::onUpdate)
         app.registerActivityLifecycleCallbacks(Resumed)
         val downloaded = manager.getPackLocation(PACK) != null
-        // refusals outlive the process, so a bad build is not downloaded again at every start; an update starts afresh
+        // kept across processes: only the very first download is the app's own
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val refusals = if (prefs.getInt(PREF_VERSION, 0) == BuildConfig.VERSION_CODE) prefs.getInt(PREF_REFUSALS, 0) else 0
-        act { started(usable(), downloaded, refusals) }
+        val memory = BundledPackFlow.Memory.of(
+            prefs.getInt(PREF_VERSION, 0), BuildConfig.VERSION_CODE, prefs.getBoolean(PREF_FETCHED, false), prefs.getInt(PREF_REFUSALS, 0),
+        )
+        act { started(usable(), downloaded, memory) }
     }
 
     private fun usable() = !BundledPack.fetches(PackStore.status(PackKind.TEXT))
 
     private fun act(step: BundledPackFlow.() -> Action) {
-        var refusals = 0
+        var memory: BundledPackFlow.Memory? = null
         var sizeWanted = false
         val action = synchronized(flow) {
-            val before = flow.refusals
+            val before = flow.memory
             flow.step().also {
                 state.value = flow.shown to flow.size
-                refusals = flow.refusals.takeIf { it != before } ?: -1
-                sizeWanted = flow.size == 0L && flow.shown == Shown.Failed(Problem.DAMAGED)
+                memory = flow.memory.takeIf { m -> m != before }
+                val s = flow.shown
+                sizeWanted = flow.size == 0L && s is Shown.Failed && s.problem != Problem.BROKEN && s.problem != Problem.NO_SPACE
             }
         }
-        if (refusals >= 0) {
+        // committed before the removal that follows: a process killed between the two must not find no copy and no memory
+        memory?.let { m ->
             app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putInt(PREF_VERSION, BuildConfig.VERSION_CODE).putInt(PREF_REFUSALS, refusals).apply()
+                .putInt(PREF_VERSION, BuildConfig.VERSION_CODE).putBoolean(PREF_FETCHED, m.fetched).putInt(PREF_REFUSALS, m.refusals).commit()
         }
         // the gate offers the download again with its size; asked once, as Play's answer comes back through here
         if (sizeWanted && sizeAsked.compareAndSet(false, true)) packSize { }

@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.pack
 
 import org.fcitx.fcitx5.android.pack.BundledPackFlow.Action
 import org.fcitx.fcitx5.android.pack.BundledPackFlow.Delivery
+import org.fcitx.fcitx5.android.pack.BundledPackFlow.Memory
 import org.fcitx.fcitx5.android.pack.BundledPackFlow.Problem
 import org.fcitx.fcitx5.android.pack.BundledPackFlow.Shown
 import org.fcitx.fcitx5.android.pack.TestPacks.Companion.TEXT_FILES
@@ -28,7 +29,7 @@ class BundledPackFlowTest {
         answer: Boolean = false,
     ) = flow.delivery(status, done, total, errorCode, usable, foreground, answer)
 
-    private fun start(usable: Boolean = false, downloaded: Boolean = false, refusals: Int = 0) = flow.started(usable, downloaded, refusals)
+    private fun start(usable: Boolean = false, downloaded: Boolean = false, memory: Memory = Memory()) = flow.started(usable, downloaded, memory)
 
     private fun resume(usable: Boolean = false, downloaded: Boolean = false, fromGate: Boolean = false) = flow.resumed(usable, downloaded, fromGate)
 
@@ -48,9 +49,9 @@ class BundledPackFlowTest {
 
     @Test
     fun `at the start Play's copy is imported, else the pack fetched while none is usable`() {
-        assertEquals(Action.IMPORT, BundledPackFlow().started(usable = false, downloaded = true, refusals = 0))
-        assertEquals(Action.FETCH, BundledPackFlow().started(usable = false, downloaded = false, refusals = 0))
-        assertEquals(Action.NOTHING, BundledPackFlow().started(usable = true, downloaded = false, refusals = 0))
+        assertEquals(Action.IMPORT, BundledPackFlow().started(usable = false, downloaded = true, memory = Memory()))
+        assertEquals(Action.FETCH, BundledPackFlow().started(usable = false, downloaded = false, memory = Memory()))
+        assertEquals(Action.NOTHING, BundledPackFlow().started(usable = true, downloaded = false, memory = Memory()))
     }
 
     @Test
@@ -217,17 +218,17 @@ class BundledPackFlowTest {
         for (why in refusals) {
             val flow = BundledPackFlow()
             val name = why.javaClass.simpleName
-            flow.started(usable = false, downloaded = true, refusals = 0)
+            flow.started(usable = false, downloaded = true, memory = Memory())
             assertEquals(name, Action.REMOVE, flow.imported(refused(why), usable = false))
             assertEquals(name, Shown.Failed(Problem.DAMAGED), flow.shown)
-            assertEquals(name, 1, flow.refusals)
+            assertEquals(name, 1, flow.memory.refusals)
             assertEquals(name, Action.REFETCH, flow.resumed(usable = false, downloaded = false, fromGate = false))
             assertEquals(name, Action.NOTHING, flow.resumed(usable = false, downloaded = false, fromGate = false))
             flow.removed()
             flow.delivery(Delivery.COMPLETED, 0, 0, 0, usable = false, foreground = false, answer = false)
             assertEquals(name, Action.REMOVE, flow.imported(refused(why), usable = false))
             assertEquals(name, Shown.Failed(Problem.BROKEN), flow.shown)
-            assertEquals(name, 2, flow.refusals)
+            assertEquals(name, 2, flow.memory.refusals)
             assertEquals(name, Action.NOTHING, flow.resumed(usable = false, downloaded = false, fromGate = true))
         }
     }
@@ -242,26 +243,79 @@ class BundledPackFlowTest {
         assertEquals(Action.NOTHING, resume())
         flow.removed()
         play(Delivery.PENDING, answer = true)
+        assertEquals(Shown.Downloading(null), flow.shown)
+        // one report per removal: another is Play giving up the new download
+        assertEquals(Action.NOTHING, play(Delivery.NOT_INSTALLED))
+        assertEquals(Shown.Failed(Problem.OTHER), flow.shown)
+    }
+
+    @Test
+    fun `the removal's not installed may come after the new fetch's answer`() {
+        start(downloaded = true)
+        flow.imported(damaged, usable = false)
+        assertEquals(Action.REFETCH, resume())
+        flow.removed()
+        play(Delivery.PENDING, answer = true)
         assertEquals(Action.NOTHING, play(Delivery.NOT_INSTALLED))
         assertEquals(Shown.Downloading(null), flow.shown)
+        play(Delivery.DOWNLOADING, done = 1, total = 4)
+        play(Delivery.NOT_INSTALLED)
+        assertEquals(Shown.Failed(Problem.OTHER), flow.shown)
+    }
+
+    @Test
+    fun `a download Play gives up after pending ends as a failure the user may retry`() {
+        assertEquals(Action.FETCH, start())
+        play(Delivery.PENDING, answer = true)
+        assertEquals(Action.NOTHING, play(Delivery.NOT_INSTALLED))
+        assertEquals(Shown.Failed(Problem.OTHER), flow.shown)
+        assertEquals(Action.FETCH_TOLD, resume())
+    }
+
+    @Test
+    fun `a pack imported once and gone bad since is downloaded only when the user comes back, told its size`() {
+        assertEquals(Action.IMPORT, start(downloaded = true))
+        flow.imported(ImportResult.Imported(manifest, null), usable = true)
+        assertEquals(Memory(fetched = true, refusals = 0), flow.memory)
+        // a later process: verification judged the pack damaged, Play's copy is gone
+        val next = BundledPackFlow()
+        assertEquals(Action.NOTHING, next.started(usable = false, downloaded = false, memory = flow.memory))
+        assertEquals(Shown.Failed(Problem.OTHER), next.shown)
+        assertEquals(Action.FETCH_TOLD, next.resumed(usable = false, downloaded = false, fromGate = false))
+    }
+
+    @Test
+    fun `the first download is remembered once Play delivers it`() {
+        assertEquals(Action.FETCH, start())
+        assertEquals(Memory(), flow.memory)
+        assertEquals(Action.IMPORT, play(Delivery.COMPLETED, answer = true))
+        assertEquals(Memory(fetched = true, refusals = 0), flow.memory)
+    }
+
+    @Test
+    fun `the memory kept is this version's only`() {
+        assertEquals(Memory(fetched = true, refusals = 2), Memory.of(6152, 6152, fetched = true, refusals = 2))
+        assertEquals(Memory(), Memory.of(6142, 6152, fetched = true, refusals = 2))
+        assertEquals(Memory(), Memory.of(0, 6152, fetched = false, refusals = 0))
+        assertEquals(Memory(fetched = true, refusals = 0), Memory.of(6152, 6152, fetched = true, refusals = -1))
     }
 
     @Test
     fun `a refusal kept from an earlier process downloads nothing by itself, and one more offers nothing`() {
-        assertEquals(Action.NOTHING, start(refusals = 1))
+        assertEquals(Action.NOTHING, start(memory = Memory(fetched = true, refusals = 1)))
         assertEquals(Shown.Failed(Problem.DAMAGED), flow.shown)
         assertEquals(Action.REFETCH, resume())
         val again = BundledPackFlow()
-        assertEquals(Action.NOTHING, again.started(usable = false, downloaded = false, refusals = 2))
+        assertEquals(Action.NOTHING, again.started(usable = false, downloaded = false, memory = Memory(fetched = true, refusals = 2)))
         assertEquals(Shown.Failed(Problem.BROKEN), again.shown)
         assertEquals(Action.NOTHING, again.resumed(usable = false, downloaded = false, fromGate = true))
     }
 
     @Test
     fun `a copy imported in the end forgets the refusals`() {
-        start(downloaded = true, refusals = 1)
+        start(downloaded = true, memory = Memory(fetched = true, refusals = 1))
         flow.imported(ImportResult.Imported(manifest, null), usable = true)
-        assertEquals(0, flow.refusals)
+        assertEquals(0, flow.memory.refusals)
     }
 
     @Test
@@ -276,6 +330,6 @@ class BundledPackFlowTest {
         start(usable = true, downloaded = true)
         assertEquals(Action.REMOVE, flow.imported(damaged, usable = true))
         assertEquals(Shown.Idle, flow.shown)
-        assertEquals(0, flow.refusals)
+        assertEquals(0, flow.memory.refusals)
     }
 }
