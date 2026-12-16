@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! A written character as Kotlin's `InkRecognizer` reads it from made-up scores of its two models
-//! (`parity/handwriting/recognizer*`, written by ime-eval's InkRecognizerParityTest), with what each model was run on.
+//! (`parity/handwriting/recognizer*`), with what each model was run on.
 //! Numbers are their bits.
 
 use youmo_engine::handwriting::InkReading;

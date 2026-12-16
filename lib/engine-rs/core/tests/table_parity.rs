@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin table session's candidates and slips over small made-up tables (`parity/table/`, recorded by
-//! ime-eval's TableParityTest with the decoder's fixture as the word model), held to the Rust lookup's byte for byte.
+//! The Kotlin table session's candidates and slips over small made-up tables (`parity/table/` with the decoder's fixture as the word model), held to the Rust lookup's byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;

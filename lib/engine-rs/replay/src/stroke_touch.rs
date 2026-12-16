@@ -1,4 +1,4 @@
-//! Glides and strokes as Kotlin's ime-core reads them (parity/touch/, written by ime-eval's StrokeTouchParityTest):
+//! Glides and strokes as Kotlin's ime-core reads them (parity/touch/):
 //! made-up touches and a device's recorded ones, a line for each script line. Floats are their bits.
 
 use youmo_board::glide::{GlideDown, GlideKeys, GlideTouch, Route, Ways, in_split_gap};

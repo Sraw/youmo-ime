@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Sessions of user acts on the Kotlin `LearnLog` under a made-up clock (`parity/learn-log`, recorded by ime-eval's
-//! LearnLogParityTest), held to the Rust log's: the file's bytes after each act, the state, and folds of the last
+//! Sessions of user acts on the Kotlin `LearnLog` under a made-up clock (`parity/learn-log`), held to the Rust log's: the file's bytes after each act, the state, and folds of the last
 //! file.
 
 use std::collections::HashMap;

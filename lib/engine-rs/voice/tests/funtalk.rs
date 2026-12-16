@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The golden files of parity/voice/funtalk* (ime-core's FunTalkParityTest): made-up talks through FunTalk under a fake
+//! The golden files of parity/voice/funtalk*: made-up talks through FunTalk under a fake
 //! clock, as ime-core's FunSim runs them: a call costs its time, the script's 32 ms windows heard meanwhile, so a tick
 //! due or the release aborts it as on the phone.
 

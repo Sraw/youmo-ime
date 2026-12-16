@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Handwriting as lines, the format ime-eval's `HandwritingDump` writes for the Kotlin engine: the two outputs
-//! compare byte for byte (`parity/handwriting/`, specs/rust-engine.md).
+//! Handwriting as lines, as ime-eval's `HandwritingDump` wrote them at the tag v0.7.3.
 //!
 //! A script's line is echoed as `#line`; a line starting with `@` sets what follows, and is echoed. One decoder
 //! lives from one setting to the next, so a line builds on the searches of those before it.

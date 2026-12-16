@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin engine's 笔画 lists over a small made-up `stroke.data` (`parity/stroke/`, recorded by ime-eval's
-//! StrokeParityTest), held to the Rust port's byte for byte.
+//! The Kotlin engine's 笔画 lists over a small made-up `stroke.data` (`parity/stroke/`), held to the Rust port's byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;

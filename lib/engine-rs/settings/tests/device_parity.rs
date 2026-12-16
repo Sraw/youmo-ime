@@ -1,5 +1,5 @@
 //! The device's level and kernel as Kotlin's `DeviceProfile.of`, `decode` and `DeviceProfiles.load` decide them
-//! (parity/settings/device-*, written by ime-eval's DeviceProfileParityTest).
+//! (parity/settings/device-*).
 // contract: parity/settings/device-*, Kotlin DeviceProfile's answers as ime-eval wrote them
 
 use std::collections::{BTreeMap, HashMap};

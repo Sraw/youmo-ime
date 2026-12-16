@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin 笔画 sessions driven by scripts over parity/stroke's made-up data (`parity/stroke-session/`,
-//! recorded by ime-eval's StrokeSessionParityTest), held to the Rust port's byte for byte.
+//! The Kotlin 笔画 sessions driven by scripts over parity/stroke's made-up data (`parity/stroke-session/`), held to the Rust port's byte for byte.
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};

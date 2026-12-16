@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Candidates as lines, the format ime-eval's `decode-dump` writes for the Kotlin decoder: the two engines'
-//! outputs compare byte for byte (`parity/`, specs/rust-engine.md).
+//! Candidates as lines, as ime-eval's `decode-dump` wrote them at the tag v0.7.3.
 //!
 //! An input list is a script. A line is an input to decode: `input`, then optionally a tab and the words
 //! before (`prev2,prev` as ids), a tab and a touch per key (`Touch` text, `-` for none, space-separated), a tab

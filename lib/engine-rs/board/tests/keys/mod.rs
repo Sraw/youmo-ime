@@ -1,4 +1,4 @@
-//! The golden files of parity/ (ime-eval's KeyParity), in keys/ where a name has no folder. A line's fields are apart by
+//! The golden files of parity/ (ime-eval's KeyParity at the tag v0.7.3), in keys/ where a name has no folder. A line's fields are apart by
 //! tabs, a tab, line break or backslash in one escaped.
 
 use std::fmt::Display;

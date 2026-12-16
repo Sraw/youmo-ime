@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin decoder's candidates over a small made-up dictionary (`parity/`, recorded by ime-eval's
-//! RustParityTest), held to the Rust decoder's byte for byte.
+//! The Kotlin decoder's candidates over a small made-up dictionary (`parity/`), held to the Rust decoder's byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::{PinyinData, dump};

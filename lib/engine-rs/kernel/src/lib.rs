@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! `NativeMatrixKernel`: youmo-matrix's C++ kernel (`lib/handwriting/src/main/cpp/matrix-*.cpp`) as a
-//! [`MatrixKernel`] for the Rust engine. The int8 products are integers, exact in any order, so every loop gives
+//! The engine's SIMD [`MatrixKernel`], ported from youmo-matrix's C++ (the app's till v0.7.3). The int8 products are integers, exact in any order, so every loop gives
 //! [`Scalar`]'s bits; the float `times` sums in the scalar kernel's lane order with no fused multiply-add. A binding
 //! passes [`Neon::best`] (or the CPU profile's choice) to `SentenceModel::load_with`.
 //!
@@ -15,7 +14,7 @@ mod sdot;
 
 use youmo_engine::rerank::kernel::{self, MatrixKernel};
 
-/// `NativeMatrixKernel.PORTABLE`, `MLAL` and `SDOT`: the integer loop of [`MatrixKernel::times_many_q8`]. The float
+/// `PORTABLE`, `MLAL` and `SDOT`, as the app names them: the integer loop of [`MatrixKernel::times_many_q8`]. The float
 /// products do not depend on it: NEON's on every arm64 CPU, the scalar loop elsewhere.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {

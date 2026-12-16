@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin engine's handwriting over a small made-up `pinyin.data` (`parity/handwriting/`, recorded by ime-eval's
-//! HandwritingParityTest): the decoder's sentences for made-up recognizer readings, and the recognizers' inputs
+//! The Kotlin engine's handwriting over a small made-up `pinyin.data` (`parity/handwriting/`): the decoder's sentences for made-up recognizer readings, and the recognizers' inputs
 //! for made-up ink, held to the Rust port's byte for byte.
 
 use std::path::PathBuf;

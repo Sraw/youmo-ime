@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! English suggestions as lines, the format ime-eval's `english-dump` writes for the Kotlin engine: the two
-//! engines' outputs compare byte for byte (`parity/english/`, specs/rust-engine.md).
+//! English suggestions as lines, as ime-eval's `english-dump` wrote them at the tag v0.7.3.
 //!
 //! An input list is a script. A line is keys to read: `keys`, then optionally a tab and the text before the
 //! cursor (read by `EnglishText.context`), a tab and a touch per key (`Touch` text, `-` for none,

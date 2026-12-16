@@ -1,5 +1,5 @@
 //! What a drawn key does, how a screen reader finds it, a layout's letter groups and a theme's scenes, as Kotlin's ime-core
-//! has them (parity/panels/, written by ime-eval's SceneParityTest).
+//! has them (parity/panels/).
 
 mod keys;
 

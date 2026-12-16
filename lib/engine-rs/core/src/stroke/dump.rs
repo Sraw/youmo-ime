@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! 笔画's lists as lines, the format ime-eval's `stroke-dump` writes for the Kotlin engine: the two outputs
-//! compare byte for byte (`parity/stroke/`, specs/rust-engine.md).
+//! 笔画's lists as lines, as ime-eval's `stroke-dump` wrote them at the tag v0.7.3.
 //!
 //! A script's line is an input, echoed as `#input`; a line starting with `@` sets what follows, and is echoed.
 //! `@mode` picks what an input is:

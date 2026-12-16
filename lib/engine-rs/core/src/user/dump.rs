@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What a user model and the decoder over it make of a learning log and a script (`UserDump` of ime-eval's
-//! UserParityTest, which says the lines): `parity/user` holds this to the Kotlin model, and `youmo-engine user-dump`
-//! to it over real data.
+//! What a user model and the decoder over it make of a learning log and a script (`parity/user`; the lines
+//! are said by ime-eval's `UserDump` at the tag v0.7.3).
 
 use super::{CharGate, DictionaryFile, Entry, HabitCounts, HeldWords, LearningUse, UserModel, UserScorer, long_words};
 use crate::data::{NO_WORD, PinyinData, Vocabulary, WordIndex};

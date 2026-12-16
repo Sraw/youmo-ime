@@ -1,5 +1,5 @@
 //! The bar layer: where Android's views put the candidates ([frames]), and what the bar shows as Kotlin's ime-core has it: its states, the idle bar, the toolbar, ⌄'s swipes and the calculator
-//! (parity/panels/, written by ime-eval's BarParityTest).
+//! (parity/panels/).
 
 use std::path::Path;
 

@@ -1,4 +1,4 @@
-//! The keys' touches as Kotlin's ime-core takes them (parity/touch/, written by ime-eval's TouchParityTest): made-up
+//! The keys' touches as Kotlin's ime-core takes them (parity/touch/): made-up
 //! scripts and a device's recorded touches through `KeyGesture` on a virtual clock, everything the key was told in
 //! order. Floats are their bits.
 

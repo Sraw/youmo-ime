@@ -1,5 +1,4 @@
-//! A key's whole touch, swipes and all the keyboard was told, as Kotlin's ime-core has it (parity/keys/key-swipe-touch,
-//! written by ime-eval's KeyTouchParityTest).
+//! A key's whole touch, swipes and all the keyboard was told, as Kotlin's ime-core has it (parity/keys/key-swipe-touch).
 
 use std::cell::RefCell;
 use std::rc::Rc;

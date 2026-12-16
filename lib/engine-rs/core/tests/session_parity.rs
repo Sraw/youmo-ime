@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The Kotlin pinyin session's snapshots and answers over scripts of actions on the made-up `fixture.data`
-//! (`parity/session/`, recorded by ime-eval's SessionParityTest), held to the Rust session's byte for byte.
+//! (`parity/session/`), held to the Rust session's byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;

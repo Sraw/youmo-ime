@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! A table's candidates as lines, the format ime-eval's `table-dump` writes for the Kotlin table session: the two
-//! engines' outputs compare byte for byte (`parity/table/`, specs/rust-engine.md).
+//! A table's candidates as lines, as ime-eval's `table-dump` wrote them at the tag v0.7.3.
 //!
 //! A line is a code typed afresh: `#code`, then `C <i> <text> <hint>` per candidate up to the limit (with a word
 //! model, the text's log10 weight after the words before as float bits too), then `N <count> <more>`; `!` for a

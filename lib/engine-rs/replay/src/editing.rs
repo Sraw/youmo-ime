@@ -1,4 +1,4 @@
-//! The editing layer, as Kotlin's ime-core does it (parity/editing/, written by ime-eval's EditingParityTest): from code
+//! The editing layer, as Kotlin's ime-core does it (parity/editing/): from code
 //! points to the whole session, a state line after each script line. Surrogates are written `\uXXXX`.
 
 use std::cell::{Cell, RefCell};

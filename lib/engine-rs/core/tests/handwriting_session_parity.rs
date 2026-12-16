@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin HandwritingSession's steps, alone and under an InkOver (`parity/handwriting-session/`, recorded by
-//! ime-eval's HandwritingSessionParityTest over the handwriting goldens' made-up data, the recognizer's readings
+//! The Kotlin HandwritingSession's steps, alone and under an InkOver (`parity/handwriting-session/` over the handwriting goldens' made-up data, the recognizer's readings
 //! made up), held to the Rust session's byte for byte.
 
 use std::path::PathBuf;

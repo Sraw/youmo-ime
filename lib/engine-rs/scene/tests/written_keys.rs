@@ -1,4 +1,4 @@
-//! Keys written on as Kotlin's HandwritingMode draws them (parity/touch/, written by ime-eval's BoardTouchParityTest).
+//! Keys written on as Kotlin's HandwritingMode draws them (parity/touch/).
 
 use youmo_scene::engine::written_keys::{faded, ink_color};
 use youmo_scene::scene::{Op, TextOp, TextShadow, TextStroke};

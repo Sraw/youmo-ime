@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin sentence reranker's answers (`parity/rerank`, recorded by ime-eval's RerankParityTest), held to the
+//! The Kotlin sentence reranker's answers (`parity/rerank`), held to the
 //! Rust one's: the float formulas' bits, why a file does not load, and a script of scorers, rerankers and gated
 //! pickers over two made-up models, each score's bits and each pick.
 

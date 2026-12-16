@@ -1,5 +1,4 @@
-//! Handwriting over the keys held to the Kotlin host and engines: parity/keys/typist-ink, which ime-eval's
-//! TypistInkParityTest writes. A line's fields are apart by tabs; a line break typed is written `\n`.
+//! Handwriting over the keys held to the Kotlin host and engines: parity/keys/typist-ink. A line's fields are apart by tabs; a line break typed is written `\n`.
 
 use crate::tests::{NOW, ZONE};
 use crate::typist::{Key, Reply, Typist, nine_key};
