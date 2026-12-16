@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.input.voice
 
 import java.util.Locale
-import kotlin.math.log10
 import kotlin.math.roundToInt
 
 /**
@@ -41,9 +40,9 @@ class VoiceQuiet {
         for (i in 0 until n) sum += samples[i].toDouble() * samples[i]
         read += n
         // NaN or infinite samples (a HAL's garbage) are no sound, not a crash; digital silence's sparse ±1 would set the floor far too low
-        val audible = sum > 0.0 && !sum.isInfinite() && 10 * log10(sum / n) >= SILENT
+        val audible = sum > 0.0 && !sum.isInfinite() && 10 * StrictMath.log10(sum / n) >= SILENT
         val sound = audible && ++withSound > SKIP
-        val db = if (sound) 10 * log10(sum / n) else Double.NaN
+        val db = if (sound) 10 * StrictMath.log10(sum / n) else Double.NaN
         if (sound) {
             bins[(db - BOTTOM).roundToInt().coerceIn(0, BINS - 1)]++
             binned++

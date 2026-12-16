@@ -36,9 +36,6 @@ import java.io.File
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
-import kotlin.math.log10
-import kotlin.math.pow
-import kotlin.math.tan
 
 /**
  * youmo-voice's golden files (lib/engine-rs/parity/voice): made-up sound, texts and talks through ime-core's voice
@@ -50,14 +47,14 @@ class VoiceParityTest : KeyParity(73, "voice") {
     @Test
     fun theStrictMathTheSoundUses() = check("fdlibm", {
         when (random.nextInt(3)) {
-            0 -> listOf("log10", hex(special() ?: 10.0.pow(random.nextDouble(-14.0, 8.0))), hex(0.0))
+            0 -> listOf("log10", hex(special() ?: StrictMath.pow(10.0, random.nextDouble(-14.0, 8.0))), hex(0.0))
             1 -> listOf("pow", hex(if (random.nextBoolean()) 10.0 else random.nextDouble(0.0, 50.0)), hex(special() ?: random.nextDouble(-12.0, 12.0)))
             else -> listOf("tan", hex(random.nextDouble(-2.35, 2.35)), hex(0.0))
         }
     }, { f ->
         val a = unhex(f[1])
         val b = unhex(f[2])
-        listOf(hex(when (f[0]) { "log10" -> log10(a); "pow" -> a.pow(b); else -> tan(a) }))
+        listOf(hex(when (f[0]) { "log10" -> StrictMath.log10(a); "pow" -> StrictMath.pow(a, b); else -> StrictMath.tan(a) }))
     }, cases = 3000)
 
     @Test

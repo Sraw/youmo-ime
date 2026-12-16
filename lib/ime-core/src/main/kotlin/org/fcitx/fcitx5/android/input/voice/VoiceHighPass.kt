@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.input.voice
 
 import kotlin.math.PI
 import kotlin.math.sqrt
-import kotlin.math.tan
 
 /**
  * For silero's copy of the capture only: a car's rumble under 150 Hz held its odds on speech under the threshold though
@@ -19,7 +18,7 @@ class VoiceHighPass(sampleRate: Int, cutoffHz: Double = CUTOFF_HZ) {
     }
 
     // the bilinear transform, prewarped at the cutoff
-    private val k = tan(PI * cutoffHz / sampleRate)
+    private val k = StrictMath.tan(PI * cutoffHz / sampleRate)
     private val norm = 1 / (1 + sqrt(2.0) * k + k * k)
     internal val b0 = norm
     internal val b1 = -2 * norm

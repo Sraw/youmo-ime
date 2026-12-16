@@ -5,10 +5,8 @@
 package org.fcitx.fcitx5.android.input.voice
 
 import kotlin.math.abs
-import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.pow
 
 /**
  * Lifts quiet speech before the VAD and recognizer, in place: VOICE_RECOGNITION has no AGC, and soft speech at -50 to
@@ -65,7 +63,7 @@ class VoiceGain(private val sampleRate: Int) {
             }
         }
         val e = env
-        var g = if (e == null) 1.0 else 10.0.pow(min(MAX_DB, max(0.0, TARGET_DB - e)) / 20)
+        var g = if (e == null) 1.0 else StrictMath.pow(10.0, min(MAX_DB, max(0.0, TARGET_DB - e)) / 20)
         if (peak > 0f) g = max(1.0, min(g, PEAK / peak))
         if (g > gain) {
             // rising: across the window, not a step the recognizer hears as a click
@@ -107,7 +105,7 @@ class VoiceGain(private val sampleRate: Int) {
     private fun db(samples: FloatArray): Double {
         var sum = 0.0
         for (s in samples) sum += s.toDouble() * s
-        return 10 * log10(sum / samples.size + SILENCE)
+        return 10 * StrictMath.log10(sum / samples.size + SILENCE)
     }
 
     companion object {
