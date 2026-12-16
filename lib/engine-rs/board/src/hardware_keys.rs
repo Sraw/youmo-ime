@@ -104,7 +104,7 @@ pub fn next<'a>(current: &str, enabled: &'a [String]) -> Option<&'a str> {
 
 /// A hardware key the keyboard took (Shift+Delete forgetting a candidate): its repeats and release go no further; a
 /// repeat never takes; one key at a time.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct TakenKey {
     taken: Option<i32>,
 }

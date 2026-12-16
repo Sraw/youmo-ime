@@ -563,9 +563,11 @@ dependencies = [
 name = "youmo-desk"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
  "youmo-board",
  "youmo-engine",
  "youmo-host",
+ "youmo-settings",
  "youmo-typist",
  "youmo-wire",
 ]

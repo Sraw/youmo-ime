@@ -15,7 +15,8 @@ const CODED: [&str; 6] = [
 ];
 
 fn typist(name: &str) -> Typist {
-    let p = scratch(name).join("text.youmopack");
+    let dir = scratch(name);
+    let p = dir.join("text.youmopack");
     let parity = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
     let mut files = vec![("manifest.json", b"{}".to_vec())];
     files.push(("engine/pinyin.data", std::fs::read(parity.join("fixture.data")).unwrap()));
@@ -24,9 +25,17 @@ fn typist(name: &str) -> Typist {
     }
     let files: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (*n, b.as_slice())).collect();
     std::fs::write(&p, stored_zip(&files)).unwrap();
-    let t = Typist::open(&p, None, 8 * 3_600_000, Duration::ZERO).unwrap();
-    t.set_options("LOW", &[("PageSize".into(), "5".into())]).unwrap();
+    let t = Typist::open(&p, Some(&dir.join("user")), 8 * 3_600_000, Duration::ZERO).unwrap();
+    t.set_options("HIGH", &[("PageSize".into(), "5".into())]).unwrap();
     t
+}
+
+fn settings(json: &str) -> Settings {
+    Settings::read(json.as_bytes()).unwrap()
+}
+
+fn told(context: u32, secret: bool, private: bool) -> Request {
+    Request::Focus { context: Some(context), field: Kind { secret, private } }
 }
 
 // a desk and the connections talking to it
@@ -40,7 +49,8 @@ struct Room {
 
 impl Room {
     fn new(name: &str) -> Room {
-        let desk = Desk::new(typist(name), "0.8.0", false, Shortcuts::Shift).unwrap();
+        let mut desk = Desk::new(typist(name), "0.8.0", false, Shortcuts::Shift).unwrap();
+        assert!(desk.set(settings(r#"{"PageSize": 5}"#)).unwrap().is_empty());
         let mut room = Room { desk, seq: 0, time: 0, front: None };
         room.hello(1, 11);
         room
@@ -112,7 +122,7 @@ impl Android {
         let mut typist = typist(name);
         typist.hardware_paging(true).unwrap();
         typist.set_word_hints(false);
-        typist.field("", true, LEARNS).unwrap();
+        typist.field("", true, false).unwrap();
         let keys = HardwareKeys::default();
         let mut switching = keys.switching();
         let methods = vec![im::PINYIN.to_owned(), im::ENGLISH.to_owned()];
@@ -135,14 +145,14 @@ impl Android {
             .and_then(|a| self.switching.switch(a, self.typist.method(), &self.methods))
             .map(str::to_owned)
         {
-            commit = self.typist.set_method(&to, LEARNS).unwrap().unwrap_or_default().commit;
+            commit = self.typist.set_method(&to, false).unwrap().unwrap_or_default().commit;
             self.switching.input_method_changed(&to, &to, &self.methods);
-            self.typist.field("", false, LEARNS).unwrap();
+            self.typist.field("", false, false).unwrap();
         }
         let mut out = if decision.consumed {
             Shown { taken: true, ..panel(&shown(self.typist.shown_now(), false)) }
         } else {
-            let (reply, taken) = self.typist.hardware_key(key.sym, key.states, key.up, LEARNS).unwrap();
+            let (reply, taken) = self.typist.hardware_key(key.sym, key.states, key.up, false).unwrap();
             shown(reply, taken)
         };
         out.commit.insert_str(0, &commit);
@@ -386,7 +396,7 @@ fn each_field_starts_clean_and_one_not_typed_in_cannot_disturb_it() {
     r.typed(1, "ni");
     assert_eq!(r.typed(2, "hao").preedit, "hao", "another field of the same program");
     // another program's news of its own fields
-    let other = r.shown(2, Request::Focus { context: None, field: youmo_wire::message::Field::default() });
+    let other = r.shown(2, Request::Focus { context: None, field: Kind::default() });
     assert_eq!(other.preedit, "");
     r.shown(2, Request::Reset { context: 2 });
     r.shown(2, Request::Pick { context: 2, index: 0, text: "好".into() });
@@ -394,7 +404,7 @@ fn each_field_starts_clean_and_one_not_typed_in_cannot_disturb_it() {
     assert_eq!(r.typed(2, "n").preedit, "hao n");
     r.shown(1, Request::Reset { context: 2 });
     assert_eq!(r.typed(2, "n").preedit, "n");
-    r.shown(1, Request::Focus { context: None, field: youmo_wire::message::Field::default() });
+    r.shown(1, Request::Focus { context: None, field: Kind::default() });
     assert_eq!(r.typed(2, "h").preedit, "h");
 }
 
@@ -432,7 +442,7 @@ fn a_caller_of_a_version_not_spoken_is_told_so() {
     let mut r = Room::new("version");
     let hello = Request::Hello { proto: PROTO + 1, client: 5, version: String::new() };
     assert_eq!(r.say(4, hello), Some(Answer::Refused { proto: PROTO }));
-    assert_eq!(r.say(4, Request::Focus { context: None, field: youmo_wire::message::Field::default() }), None);
+    assert_eq!(r.say(4, Request::Focus { context: None, field: Kind::default() }), None);
 }
 
 // every input method with its tables, the toggles each on and off, quick input and Unicode input opened and left over
@@ -448,8 +458,8 @@ fn it_would_take_what_it_takes_in_every_input_method() {
         let mut walk = Walk::new(&format!("every-{n}"));
         let list = vec![method.to_owned(), im::ENGLISH.to_owned()];
         for t in [&mut walk.room.desk.typist, &mut walk.android.typist] {
-            t.set_method(method, LEARNS).unwrap();
-            t.field("", false, LEARNS).unwrap();
+            t.set_method(method, false).unwrap();
+            t.field("", false, false).unwrap();
             let all = t.toggles().unwrap();
             for toggle in toggled.iter().filter_map(|&i| all.get(i)) {
                 t.toggle(toggle.id).unwrap();
@@ -482,7 +492,7 @@ fn it_would_take_what_it_takes_in_every_input_method() {
             if next(200) == 0 {
                 let options = [("PageSize".to_owned(), "5".to_owned()), schemes[next(2)].clone()];
                 for t in [&walk.room.desk.typist, &walk.android.typist] {
-                    t.set_options("LOW", &options).unwrap();
+                    t.set_options("HIGH", &options).unwrap();
                 }
                 walk.before = panel(&shown(walk.android.typist.shown_now(), false));
             }
@@ -530,10 +540,7 @@ fn a_program_behind_takes_no_field_from_the_one_in_front() {
     r.front = Some(1);
     r.typed(1, "ni");
     let key = Key { sym: 'x' as i32, ..Key::default() };
-    assert_eq!(
-        r.shown(2, Request::Focus { context: Some(9), field: youmo_wire::message::Field::default() }).preedit,
-        ""
-    );
+    assert_eq!(r.shown(2, Request::Focus { context: Some(9), field: Kind::default() }).preedit, "");
     assert_eq!(r.say(2, Request::WouldTake { context: 9, key }), Some(Answer::Would(false)));
     assert!(!r.shown(2, Request::Key { context: 9, key }).taken);
     for (up, states) in [(false, 0), (true, KeyStates::SHIFT)] {
@@ -544,4 +551,123 @@ fn a_program_behind_takes_no_field_from_the_one_in_front() {
     r.front = Some(2);
     assert_eq!(r.typed(1, "a").preedit, "ni ha", "still its own");
     assert_eq!(r.shown(2, Request::Key { context: 9, key }).preedit, "x");
+}
+
+#[test]
+fn a_secret_field_has_its_keys_itself_and_the_next_one_types_again() {
+    let mut r = Room::new("secret");
+    r.typed(1, "ni");
+    let now = r.shown(1, told(1, true, false));
+    assert!(now.preedit.is_empty() && !now.chinese, "what was typed is dropped as the field turns secret: {now:?}");
+    assert_eq!(r.typed(1, "hao"), Shown::default());
+    assert!(!r.shift(1).chinese);
+    assert!(!r.press(1, '.' as i32, KeyStates::CTRL, false).taken);
+    // a program that gives the key all the same
+    let key = Key { sym: 'a' as i32, ..Key::default() };
+    assert_eq!(r.shown(1, Request::Key { context: 1, key }), Shown::default());
+    let next = r.shown(1, told(2, false, false));
+    assert!(next.chinese, "Shift switched nothing there");
+    assert_eq!(r.typed(2, "ni").preedit, "ni");
+}
+
+#[test]
+fn only_a_field_told_to_be_like_any_other_teaches() {
+    let mut r = Room::new("teaches");
+    r.shown(1, told(9, false, false));
+    r.shown(1, told(2, false, true));
+    r.shown(1, told(4, false, false));
+    // what Shift+Delete has to say where a word was picked in the field before
+    let learned = |r: &mut Room, context: u32| {
+        assert!(!r.typed(context, "ni ").commit.is_empty());
+        r.shown(1, told(4, false, false));
+        r.typed(4, "ni");
+        let said = r.press(4, KeySyms::DELETE, KeyStates::SHIFT, false).tip;
+        r.press(4, KeySyms::DELETE, KeyStates::SHIFT, true);
+        said
+    };
+    assert_eq!(learned(&mut r, 1), "", "never told of");
+    r.shown(1, told(2, false, true));
+    assert_eq!(learned(&mut r, 2), "", "private");
+    r.shown(1, told(3, false, false));
+    assert_ne!(learned(&mut r, 3), "");
+}
+
+#[test]
+fn shift_delete_forgets_the_highlighted_word_once_and_never_reaches_the_program() {
+    let mut r = Room::new("forget");
+    r.shown(1, told(1, false, false));
+    let word = r.typed(1, "ni ").commit;
+    r.typed(1, "ni");
+    r.press(1, SHIFTS[0], 0, false);
+    let done = r.press(1, KeySyms::DELETE, KeyStates::SHIFT, false);
+    assert!(done.taken && done.preedit == "ni", "{done:?}");
+    assert_eq!(done.tip, format!("已忘掉「{word}」学到的"));
+    let held = Key { sym: KeySyms::DELETE, states: KeyStates::SHIFT, repeat: true, ..Key::default() };
+    assert_eq!(r.say(1, Request::WouldTake { context: 1, key: held }), Some(Answer::Would(true)));
+    assert_eq!(r.shown(1, Request::Key { context: 1, key: held }).tip, "");
+    assert!(r.press(1, KeySyms::DELETE, KeyStates::SHIFT, true).taken);
+    assert!(r.press(1, SHIFTS[0], KeyStates::SHIFT, true).chinese, "no tap of Shift");
+    // nothing learned of it any more: nothing is said, and the program does not cut
+    let none = r.press(1, KeySyms::DELETE, KeyStates::SHIFT, false);
+    assert!(none.taken && none.tip.is_empty() && none.preedit == "ni", "{none:?}");
+    r.press(1, KeySyms::DELETE, KeyStates::SHIFT, true);
+    r.tap(1, KeySyms::ESCAPE);
+    assert!(!r.press(1, KeySyms::DELETE, KeyStates::SHIFT, false).taken, "nothing on show: the program's");
+}
+
+#[test]
+fn settings_change_the_input_methods_and_shift() {
+    let mut r = Room::new("methods");
+    r.shown(1, told(1, false, false));
+    let wrong = r.desk.set(settings(
+        r#"{"input_methods": ["engine-wubi", "engine-stroke", "engine-none", "engine-pinyin", "keyboard-us"], "WubiVersion": "98"}"#,
+    ));
+    assert_eq!(wrong.unwrap().len(), 3);
+    assert_eq!(r.desk.typist().method(), im::WUBI);
+    assert!(!r.shift(1).chinese);
+    assert!(r.shift(1).chinese);
+    assert_eq!(r.desk.typist().method(), im::WUBI, "back to the one left");
+    r.desk
+        .set(settings(r#"{"input_methods": ["engine-shuangpin", "keyboard-us"], "ShuangpinProfile": "Xiaohe"}"#))
+        .unwrap();
+    assert_eq!(r.typed(1, "nihc").preedit, "ni hao");
+    r.tap(1, KeySyms::ESCAPE);
+    r.desk.set(settings(r#"{"hardware_switch_shortcuts": false}"#)).unwrap();
+    assert_eq!(r.desk.typist().method(), im::PINYIN);
+    assert!(r.shift(1).chinese);
+    r.desk.set(settings(r#"{"input_methods": []}"#)).unwrap();
+    assert!(!r.shift(1).chinese);
+}
+
+#[test]
+fn another_engine_types_on_for_the_same_programs() {
+    let mut r = Room::new("reopen");
+    r.shown(1, told(1, false, false));
+    r.desk.set(settings(r#"{"input_methods": ["engine-pinyin", "engine-wubi", "keyboard-us"]}"#)).unwrap();
+    r.shift(1);
+    r.typed(1, "a");
+    r.desk.reopen(|| Ok(typist("reopen-next"))).unwrap();
+    assert!(!r.desk.chinese() && r.desk.rests());
+    assert!(r.shift(1).chinese);
+    assert_eq!(r.typed(1, "ni").preedit, "ni");
+    assert!(r.desk.reopen(|| Err("none".into())).is_err());
+    assert!(!r.press(1, 'a' as i32, 0, false).taken, "with no engine the key is the program's");
+    r.desk.reopen(|| Ok(typist("reopen-last"))).unwrap();
+    assert_eq!(r.typed(1, "ni").preedit, "ni");
+}
+
+#[test]
+fn quick_input_and_full_width_have_keys_of_their_own() {
+    let mut r = Room::new("opens");
+    let both = KeyStates::CTRL | KeyStates::SHIFT;
+    let open = r.press(1, ':' as i32, both, false);
+    assert!(open.taken && open.aux.contains("快速输入"), "{open:?}");
+    r.tap(1, KeySyms::ESCAPE);
+    let wide = r.press(1, KeySyms::SPACE, KeyStates::SHIFT, false);
+    assert!(wide.taken && wide.tip == "全角" && wide.commit.is_empty(), "{wide:?}");
+    assert_eq!(r.typed(1, "1").commit, "１");
+    assert_eq!(r.press(1, KeySyms::SPACE, KeyStates::SHIFT, false).tip, "半角");
+    assert!(!r.press(1, '1' as i32, 0, false).taken);
+    r.typed(1, "ni");
+    assert_eq!(r.press(1, KeySyms::SPACE, KeyStates::SHIFT, false).tip, "", "what is typed goes in");
 }
