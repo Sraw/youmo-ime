@@ -15,6 +15,15 @@ pub struct Key {
     pub time_ms: i64,
 }
 
+/// What a field is to the engine. [Field::default]: one like any other.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Field {
+    /// A password or the like: its keys are the program's, nothing is composed, shown or learned.
+    pub secret: bool,
+    /// Typed in as any, and nothing is learned of it.
+    pub private: bool,
+}
+
 /// What the text service asks. `context` is one of its fields, by a number of its own.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Request {
@@ -44,9 +53,11 @@ pub enum Request {
         index: u32,
         text: String,
     },
-    /// The field typed in now; None: none of this text service's.
+    /// The field typed in now and what it is; None: none of this text service's. Said again where it turns into another
+    /// kind. Nothing is learned in a field the engine was never told of.
     Focus {
         context: Option<u32>,
+        field: Field,
     },
     /// The program ended the composition itself: what is typed is dropped.
     Reset {
@@ -102,6 +113,8 @@ pub struct Shown {
     pub has_next: bool,
     /// 中, else 英.
     pub chinese: bool,
+    /// Said beside the cursor for a moment: what a shortcut did. Empty: nothing new.
+    pub tip: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -290,9 +303,11 @@ impl Envelope {
                 w.u32(*index);
                 w.text(text);
             }
-            Request::Focus { context } => {
+            Request::Focus { context, field } => {
                 w.u8(5);
                 w.option(*context);
+                w.bool(field.secret);
+                w.bool(field.private);
             }
             Request::Reset { context } => {
                 w.u8(6);
@@ -316,7 +331,7 @@ impl Envelope {
             2 => r.key().map(|(context, key)| Request::Key { context, key })?,
             3 => r.key().map(|(context, key)| Request::Seen { context, key })?,
             4 => Request::Pick { context: r.u32()?, index: r.u32()?, text: r.text()? },
-            5 => Request::Focus { context: r.option()? },
+            5 => Request::Focus { context: r.option()?, field: Field { secret: r.bool()?, private: r.bool()? } },
             6 => Request::Reset { context: r.u32()? },
             7 => Request::Note(r.text()?),
             _ => return None,
@@ -365,6 +380,7 @@ impl Reply {
                 w.bool(s.has_previous);
                 w.bool(s.has_next);
                 w.bool(s.chinese);
+                w.text(&s.tip);
             }
         }
         w.frame()
@@ -395,6 +411,7 @@ impl Reply {
                 has_previous: r.bool()?,
                 has_next: r.bool()?,
                 chinese: r.bool()?,
+                tip: r.text()?,
             }),
             _ => return None,
         };
@@ -414,8 +431,8 @@ mod tests {
             Request::Key { context: 2, key: Key::default() },
             Request::Seen { context: u32::MAX, key },
             Request::Pick { context: 3, index: 4, text: "你好𠮷".into() },
-            Request::Focus { context: Some(0) },
-            Request::Focus { context: None },
+            Request::Focus { context: Some(0), field: Field { secret: true, private: false } },
+            Request::Focus { context: None, field: Field { secret: false, private: true } },
             Request::Reset { context: 9 },
             Request::Note("key 120 us".into()),
         ]
@@ -440,6 +457,7 @@ mod tests {
                 has_previous: false,
                 has_next: true,
                 chinese: true,
+                tip: "繁体中文".into(),
             }),
         ]
     }

@@ -96,7 +96,7 @@ impl Room {
 }
 
 fn panel(s: &Shown) -> Shown {
-    Shown { taken: false, commit: String::new(), cursor_back: 0, chinese: false, ..s.clone() }
+    Shown { taken: false, commit: String::new(), cursor_back: 0, chinese: false, tip: String::new(), ..s.clone() }
 }
 
 // Android's order over the same keys, never asked what it would take
@@ -365,7 +365,7 @@ fn each_field_starts_clean_and_one_not_typed_in_cannot_disturb_it() {
     r.typed(1, "ni");
     assert_eq!(r.typed(2, "hao").preedit, "hao", "another field of the same program");
     // another program's news of its own fields
-    let other = r.shown(2, Request::Focus { context: None });
+    let other = r.shown(2, Request::Focus { context: None, field: youmo_wire::message::Field::default() });
     assert_eq!(other.preedit, "");
     r.shown(2, Request::Reset { context: 2 });
     r.shown(2, Request::Pick { context: 2, index: 0, text: "好".into() });
@@ -373,7 +373,7 @@ fn each_field_starts_clean_and_one_not_typed_in_cannot_disturb_it() {
     assert_eq!(r.typed(2, "n").preedit, "hao n");
     r.shown(1, Request::Reset { context: 2 });
     assert_eq!(r.typed(2, "n").preedit, "n");
-    r.shown(1, Request::Focus { context: None });
+    r.shown(1, Request::Focus { context: None, field: youmo_wire::message::Field::default() });
     assert_eq!(r.typed(2, "h").preedit, "h");
 }
 
@@ -411,7 +411,7 @@ fn a_caller_of_a_version_not_spoken_is_told_so() {
     let mut r = Room::new("version");
     let hello = Request::Hello { proto: PROTO + 1, client: 5, version: String::new() };
     assert_eq!(r.say(4, hello), Some(Answer::Refused { proto: PROTO }));
-    assert_eq!(r.say(4, Request::Focus { context: None }), None);
+    assert_eq!(r.say(4, Request::Focus { context: None, field: youmo_wire::message::Field::default() }), None);
 }
 
 // every input method with its tables, the toggles each on and off, quick input and Unicode input opened and left over
@@ -509,7 +509,10 @@ fn a_program_behind_takes_no_field_from_the_one_in_front() {
     r.front = Some(1);
     r.typed(1, "ni");
     let key = Key { sym: 'x' as i32, ..Key::default() };
-    assert_eq!(r.shown(2, Request::Focus { context: Some(9) }).preedit, "");
+    assert_eq!(
+        r.shown(2, Request::Focus { context: Some(9), field: youmo_wire::message::Field::default() }).preedit,
+        ""
+    );
     assert_eq!(r.say(2, Request::WouldTake { context: 9, key }), Some(Answer::Would(false)));
     assert!(!r.shown(2, Request::Key { context: 9, key }).taken);
     for (up, states) in [(false, 0), (true, KeyStates::SHIFT)] {

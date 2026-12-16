@@ -7,10 +7,13 @@ pub mod link;
 pub mod message;
 
 /// The messages' version; an engine also hears the one before ([speaks]).
-pub const PROTO: u16 = 1;
+pub const PROTO: u16 = 2;
+
+// the oldest whose messages this build reads: 1 was never released
+const OLDEST: u16 = 2;
 
 /// Whether this build's engine hears a caller of `proto`: its own version and the one before, since programs opened
 /// before an update keep the old text service loaded.
 pub fn speaks(proto: u16) -> bool {
-    proto != 0 && (proto == PROTO || proto + 1 == PROTO)
+    proto >= OLDEST && (proto == PROTO || proto + 1 == PROTO)
 }

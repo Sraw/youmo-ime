@@ -32,12 +32,15 @@ use windows::core::{BOOL, ComObject, GUID, IUnknownImpl, Interface, Ref, Result,
 use youmo_win_common::now_ms;
 use youmo_win_common::who::Token;
 use youmo_wire::link::{Link, Welcome};
-use youmo_wire::message::{Answer, Key, Reply, Request, Shown};
+use youmo_wire::message::{self, Answer, Key, Reply, Request, Shown};
 
 // a key message, and whether of its release
 type Pressed = (WPARAM, LPARAM, bool);
 
 const SAME_KEY_MS: i64 = 100;
+
+// what a field is is not asked here yet, so nothing is learned in any
+const UNTOLD: message::Field = message::Field { secret: false, private: true };
 
 #[cfg(test)]
 pub mod tests;
@@ -208,7 +211,7 @@ impl State {
     }
 
     fn focused(&self, context: Option<u32>) {
-        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.call(Request::Focus { context }) {
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.call(Request::Focus { context, field: UNTOLD }) {
             self.mode(shown.chinese);
         }
     }
@@ -356,7 +359,8 @@ impl TextService_Impl {
         let before = self.field().map(|f| f.number);
         let context = self.enter(context);
         if (context != before || again)
-            && let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Focus { context })
+            && let Some(Reply { answer: Answer::Shown(shown), .. }) =
+                self.ask(Request::Focus { context, field: UNTOLD })
         {
             self.mode(shown.chinese);
         }

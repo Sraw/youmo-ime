@@ -45,7 +45,7 @@ mod attack {
     use youmo_win_common::who::Token;
     use youmo_win_common::{descriptor, wide};
     use youmo_wire::link::Pipe;
-    use youmo_wire::message::{Envelope, Key, Reply, Request};
+    use youmo_wire::message::{Envelope, Field, Key, Reply, Request};
 
     pub fn run(words: &[&str]) {
         let own = Token::own().unwrap();
@@ -152,7 +152,7 @@ mod attack {
             let shift = |up, time_ms| Key { sym: 0xffe1, states: i32::from(up), up, repeat: false, time_ms };
             let at = start.elapsed().as_millis() as i64;
             for request in [
-                Request::Focus { context: Some(1) },
+                Request::Focus { context: Some(1), field: Field::default() },
                 Request::Seen { context: 1, key: shift(false, at) },
                 Request::Seen { context: 1, key: shift(true, at + 10) },
                 Request::Key { context: 1, key: Key { sym: 'x' as i32, ..Key::default() } },

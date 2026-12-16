@@ -93,7 +93,7 @@ impl Desk {
         if let Request::WouldTake { context, .. }
         | Request::Key { context, .. }
         | Request::Seen { context, .. }
-        | Request::Focus { context: Some(context) } = e.request
+        | Request::Focus { context: Some(context), .. } = e.request
         {
             let field = (id, context);
             if self.focus.is_none_or(|f| f.0 != id) && !self.yields(connection, in_front) {
@@ -116,8 +116,8 @@ impl Desk {
                 let index = i32::try_from(*index).unwrap_or(i32::MAX);
                 self.typist.pick(index, text, LEARNS).map(|r| shown(r, true))
             }
-            Request::Focus { context: Some(_) } => Ok(self.now()),
-            Request::Focus { context: None } if self.focus.is_some_and(|f| f.0 == id) => {
+            Request::Focus { context: Some(_), .. } => Ok(self.now()),
+            Request::Focus { context: None, .. } if self.focus.is_some_and(|f| f.0 == id) => {
                 self.leave();
                 Ok(Shown::default())
             }
@@ -313,6 +313,7 @@ fn shown(r: Reply, taken: bool) -> Shown {
         has_previous: r.has_previous_page,
         has_next: r.has_next_page,
         chinese: false,
+        tip: r.tip,
     }
 }
 
