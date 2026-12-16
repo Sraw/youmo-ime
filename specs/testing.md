@@ -673,7 +673,7 @@ regenerate without a checkout of fcitx:
   (SHA-256 pinned; its `.ocd2` came out byte-identical to those 0.3.x shipped), and `golden.py <work>`
   runs `opencc -c <config>` for all 14 shipped configs over every dictionary key of the release, every
   Chinese sentence of `lib/ime-eval/data` and edge cases, into
-  `lib/ime-eval/src/test/resources/opencc/golden.tsv.gz` (82,800 cases, 1.6 MB).
+  `lib/engine-rs/host/tests/opencc/golden.tsv.gz` (82,800 cases, 1.6 MB).
 - scel2org5: `uat/fixtures/scel/` holds `.scel` inputs and what the 0.3.2 release's `libscel2org5.so`
   writes for each, made on redroid by its `make.sh` (README there). The import now reads `.scel` in Kotlin
   (`ImportFiles.Scel.writeTextDictionary`); `ImportFilesTest` holds it to these byte for byte, the two broken files

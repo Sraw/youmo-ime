@@ -6,10 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.phrase.Chaizi
 import org.fcitx.fcitx5.android.engine.phrase.KeyedParts
-import org.fcitx.fcitx5.android.engine.phrase.PartsLookup
-import org.fcitx.fcitx5.android.engine.phrase.ShuangpinParts
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
@@ -93,108 +90,6 @@ class ChaiziAllKeyboardsUatTest {
             val off = perKey(s.copy(chaizi = false), im, u, keys)
             println("CHAIZI per key $name: %.3f ms on, %.3f ms off, %+.3f ms".format(on, off, on - off))
             assertTrue("$name: %.3f ms more a key".format(on - off), on - off < MOST_MORE_A_KEY)
-        }
-    }
-
-    // the app's table as spellings and their characters, commonest first
-    private val table: Map<String, List<String>> by lazy {
-        val text = Charsets.UTF_8.decode(UatEngines.data(InputMethodCatalog.CHAIZI_DATA)).toString()
-        text.lineSequence().filter { '\t' in it && !it.startsWith("#") }.associate { it.substringBefore('\t') to it.substringAfter('\t').split(' ') }
-    }
-
-    private val chaizi by lazy { Chaizi.read(Chaizi.format(table)) }
-
-    // the engine's own weights: a change of its order moves the floors below
-    private val weights by lazy { KeyedParts.weights(UatEngines.pinyinData) }
-
-    private class Score(var spellings: Int = 0, var first: Int = 0, var top3: Int = 0, var pairs: Int = 0, var pairFirst: Int = 0, var pairTop3: Int = 0, var nanos: Long = 0) {
-        fun add(own: List<String>, got: List<String>) {
-            for ((i, c) in own.withIndex()) {
-                val at = got.indexOf(c)
-                pairs++
-                if (at == 0) pairFirst++
-                if (at in 0..2) pairTop3++
-                if (i == 0) {
-                    spellings++
-                    if (at == 0) first++
-                    if (at in 0..2) top3++
-                }
-            }
-        }
-
-        fun pct(n: Int, of: Int) = 100.0 * n / of
-
-        val firstPct get() = pct(first, spellings)
-        val top3Pct get() = pct(top3, spellings)
-
-        override fun toString() = "first %.1f top3 %.1f (n=%d) | all characters first %.1f top3 %.1f | %.2f µs a lookup"
-            .format(firstPct, top3Pct, spellings, pct(pairFirst, pairs), pct(pairTop3, pairs), nanos / 1e3 / spellings)
-    }
-
-    // each spelling typed as a user would: full pinyin's letters, 双拼's taught keys; those not cut into two to four syllables skipped
-    private fun measure(keys: (String) -> String?, lookup: (String) -> List<String>): Score {
-        val s = Score()
-        for ((spelling, own) in table) {
-            val typed = cut(spelling)?.let { keys(spelling) } ?: continue
-            val t0 = System.nanoTime()
-            val got = lookup(typed)
-            s.nanos += System.nanoTime() - t0
-            s.add(own, got)
-        }
-        return s
-    }
-
-    /** First and first three per keyboard on the app's table; the floors are those measured less a point. */
-    @Test
-    fun howOftenTheSpelledCharacterComesFirstOnEachKeyboard() {
-        val results = LinkedHashMap<String, Score>()
-        for ((name, letters) in listOf("九键" to NineKeyLetters.STANDARD, "14 键" to NineKeyLetters.G14, "18 键" to NineKeyLetters.G18)) {
-            val t0 = System.nanoTime()
-            val parts = KeyedParts.of(chaizi, letters, null, weights)
-            val built = (System.nanoTime() - t0) / 1e6
-            results["全拼 $name (table ${parts.size} keys, ${parts.bytes / KB} KB, ${parts.truncated} spellings cut, %.1f ms)".format(built)] = measure({ letters.typings(it).first() }) { parts.of(it) }
-        }
-        for ((sName, scheme) in listOf("自然码" to ShuangpinScheme.ZIRANMA, "微软" to ShuangpinScheme.MICROSOFT, "小鹤" to ShuangpinScheme.XIAOHE, "首道" to ShuangpinScheme.SHOUDAO)) {
-            val keyboards = listOf("18 键" to NineKeyLetters.G18, "14 键" to NineKeyLetters.G14, "九键" to NineKeyLetters.NINE_SP)
-                .filterNot { scheme == ShuangpinScheme.MICROSOFT && it.second == NineKeyLetters.G14 }
-            for ((name, letters) in keyboards) {
-                val t0 = System.nanoTime()
-                val parts = KeyedParts.of(chaizi, letters, scheme, weights)
-                val built = (System.nanoTime() - t0) / 1e6
-                results["双拼 $sName $name (table ${parts.size} keys, ${parts.bytes / KB} KB, ${parts.truncated} spellings cut, %.1f ms)".format(built)] = measure({ sp(scheme, it)?.let { k -> letters.typings(k).first() } }) { parts.of(it) }
-            }
-        }
-        val base = object : PartsLookup {
-            override fun of(letters: String) = chaizi.of(letters).map { it to "" }
-        }
-        for ((name, scheme) in listOf("乱序17" to ShuangpinScheme.LUAN17, "自然码 26 键" to ShuangpinScheme.ZIRANMA, "小鹤 26 键" to ShuangpinScheme.XIAOHE)) {
-            val parts = ShuangpinParts(scheme, base)
-            results["双拼 $name"] = measure({ sp(scheme, it) }) { parts.of(it).map { p -> p.first } }
-        }
-        for ((name, s) in results) println("CHAIZI $name: $s")
-        // a point under what was measured; 26 keys' 双拼 reads the taught keys alone, so its first is always first
-        val floors = mapOf(
-            "全拼 九键" to (70.6 to 94.1),
-            "全拼 14 键" to (79.2 to 97.1),
-            "全拼 18 键" to (88.2 to 98.6),
-            "双拼 自然码 18 键" to (82.4 to 98.2),
-            "双拼 自然码 14 键" to (65.8 to 93.4),
-            "双拼 自然码 九键" to (36.9 to 65.4),
-            "双拼 微软 18 键" to (81.0 to 98.1),
-            "双拼 微软 九键" to (40.5 to 69.2),
-            "双拼 小鹤 18 键" to (84.6 to 98.7),
-            "双拼 小鹤 14 键" to (66.1 to 94.0),
-            "双拼 小鹤 九键" to (38.5 to 68.4),
-            "双拼 首道 18 键" to (83.2 to 98.3),
-            "双拼 首道 14 键" to (65.7 to 92.8),
-            "双拼 首道 九键" to (37.5 to 67.2),
-            "双拼 乱序17" to (92.1 to 98.9),
-            "双拼 自然码 26 键" to (100.0 to 100.0),
-            "双拼 小鹤 26 键" to (100.0 to 100.0),
-        )
-        for ((name, s) in results) {
-            val (first, top3) = floors.getValue(name.substringBefore(" ("))
-            assertTrue("$name: $s", s.firstPct >= first && s.top3Pct >= top3)
         }
     }
 

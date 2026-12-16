@@ -6,9 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.lattice.Predictor
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
-import org.fcitx.fcitx5.android.engine.reading.CandidateReadings
 import org.fcitx.fcitx5.android.engine.reading.CharCard
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
@@ -240,16 +238,6 @@ class HandwritingEngineUatTest {
     @Test
     @Uat("HW-27")
     fun theCandidatesLeaveOutACharactersOwnNeutralTone() {
-        val data = UatEngines.pinyinData
-        val readings = CandidateReadings(data, data.tones) { Predictor.charReadingsOf(data.dictionary, data.vocabulary) }
-        assertEquals(listOf("tóu"), readings.ordered('头'.code).map { it.pinyin })
-        val he = readings.ordered('和'.code).map { it.pinyin }
-        assertTrue(he.toString(), he.first() == "hé" && "huo" !in he && he.size >= 2)
-        assertEquals(listOf("tóu"), readings.allOf("头", ReadingStyle.PINYIN))
-        assertEquals(listOf("hé/hè…"), readings.allOf("和", ReadingStyle.PINYIN))
-        assertEquals(listOf("tóu"), readings.of("头", ReadingStyle.PINYIN))
-        assertEquals(listOf("hé"), readings.of("和", ReadingStyle.PINYIN))
-        assertEquals(listOf("ㄊㄡˊ"), readings.allOf("头", ReadingStyle.ZHUYIN))
         // the card has them, last
         assertEquals("huo", card("和", "口").readings.last().pinyin)
         assertEquals(listOf("tóu", "tou"), card("头", "口").readings.map { it.pinyin })

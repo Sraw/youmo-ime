@@ -119,7 +119,7 @@
 - **前提**：B0。
 - **操作**：每个键都点在正中，点 n i k w l（你看完了：首字全码，后面声母）。
 - **预期**：首选和关掉 **纠正错拼和按偏的键** 时一样（「你看完了」）；候选里没有把 `kw` 读成 `ke` 这类按偏读法。
-- **JVM**：`NeighbourSlipTest.consonantsAloneReadAsTypedWhereTappedInTheMiddle`、ime-eval `TouchSimTest.cleanTapsReadFirstWhatNoPlaceReads`（点在正中时首选和不带落点一样）；设备上不跑。
+- **JVM**：`NeighbourSlipTest.consonantsAloneReadAsTypedWhereTappedInTheMiddle`、`NeighbourCentreTapTest.fullPinyinTappedInTheMiddleReadsAsWithNoPlace`（点在正中时首选和不带落点一样）；设备上不跑。
 
 ### PY-139 [P1] 实体键盘全拼：拼不成的照旧纠，一串声母不纠
 - **前提**：B0，接上实体键盘（模拟器上用电脑键盘）。
