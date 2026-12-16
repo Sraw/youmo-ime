@@ -829,6 +829,15 @@ impl RustEngine {
         self.call(None, |e, _| (&e.voice_homophones(&convert::user_words(words))).into())
     }
 
+    /// Each character's readings as voice's homophones pack them, copied once per engine for [RsHomophones]' users.
+    pub fn voice_chars(&self) -> Result<Vec<RsCharSyllables>, EngineError> {
+        let table = self.chars()?;
+        let mut v: Vec<RsCharSyllables> =
+            table.iter().map(|(&c, r)| RsCharSyllables { char: u32::from(c), syllables: r.clone() }).collect();
+        v.sort_by_key(|c| c.char);
+        Ok(v)
+    }
+
     pub fn voice_pick(
         &self,
         homophones: RsHomophones,

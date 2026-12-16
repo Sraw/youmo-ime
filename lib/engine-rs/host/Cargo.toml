@@ -12,6 +12,7 @@ youmo-engine = { path = "../core" }
 
 [dev-dependencies]
 sha2 = "0.10"
+youmo-golden = { path = "../golden" }
 
 [lints]
 workspace = true
