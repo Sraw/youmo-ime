@@ -26,4 +26,5 @@
     <string name="play_pack_confirm">Google Play 要先確認才能下載文字包</string>
     <string name="play_pack_confirm_hint">點此開啟應用程式確認</string>
     <string name="play_pack_damaged">Google Play 下載的文字包壞了</string>
+    <string name="pack_text_needed_short">文字包還沒裝好：設定 → 資源包</string>
 </resources>

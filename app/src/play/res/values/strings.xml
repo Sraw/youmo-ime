@@ -26,4 +26,5 @@
     <string name="play_pack_confirm">Google Play needs a confirmation to download the text pack</string>
     <string name="play_pack_confirm_hint">Tap to open the app and confirm</string>
     <string name="play_pack_damaged">The text pack Google Play brought was damaged</string>
+    <string name="pack_text_needed_short">The text pack is not set up yet: Settings → Resource packs</string>
 </resources>

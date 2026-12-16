@@ -285,6 +285,10 @@ androidComponents {
         val name = variant.name.replaceFirstChar(Char::uppercase)
         tasks.matching { (it.name.contains("AssetPack", ignoreCase = true) && it.name.contains(name)) || it.name == "bundle$name" }
             .configureEach { dependsOn(":textpack:syncTextPack") }
+        // Play never takes a version code twice: a release rebuilt after its AAB was uploaded goes up by this (-Pyoumo.playVersionCodeBump=1)
+        providers.gradleProperty("youmo.playVersionCodeBump").orNull?.toInt()?.let { bump ->
+            variant.outputs.forEach { it.versionCode.set(Versions.calculateVersionCode() + bump) }
+        }
     }
     // release's code: its unit tests would be release's again
     beforeVariants(selector().withBuildType("play")) { variant ->
