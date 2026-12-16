@@ -1,0 +1,3 @@
+# Files are checked out as they are committed: tests read golden files byte for byte, and Git for Windows would turn
+# their line ends into CRLF.
+* -text
