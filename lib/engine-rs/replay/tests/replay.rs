@@ -41,6 +41,10 @@ fn every_case_replays_as_its_golden_file() {
 
 #[test]
 fn a_script_replays_alone_as_in_the_check() {
+    // the recording beside this one may have half a file written
+    if youmo_golden::recording() {
+        return;
+    }
     let (_, script, expected) = youmo_replay::cases(&root(), "host").swap_remove(3);
     assert_eq!(youmo_replay::replay("host", &script, &root()), expected);
 }
