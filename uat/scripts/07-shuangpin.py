@@ -3,7 +3,7 @@
 
 import time
 
-from uat import case, check, choose, first, gear, grouped_keys, home, keys_at, script
+from uat import Blocked, case, check, choose, first, gear, grouped_keys, home, keys_at, script
 
 
 @case("SP-30", base="B0-双拼", mutates="learn")
@@ -385,7 +385,11 @@ def sp78(d):
     d.back(0.8)
     gear(d, "双拼")
     choose(d, "双拼方案", "小鹤")
-    back = d.summary("键盘")
+    # the row comes back a moment after the scheme is chosen
+    try:
+        back = d.wait(lambda x: d.summary("键盘", x), timeout=5, what="「键盘」一行回来")
+    except Blocked:
+        back = None
     d.open_page("text")
     d.switch_im("双拼")
     k = d.keys(refresh=True)
