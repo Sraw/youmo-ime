@@ -44,9 +44,11 @@ jobs:
           - name: Windows x64
             os: windows-latest
             arch: x86_64
+            kernel: AVX2
           - name: Windows ARM64
             os: windows-11-arm
             arch: aarch64
+            kernel: SDOT
     defaults:
       run:
         shell: pwsh
@@ -83,6 +85,9 @@ jobs:
       # The crates a Windows engine is made of: the bindings for other platforms, the web build and the CLI are not
       - name: Run the Rust engine's tests
         working-directory: lib/engine-rs
+        env:
+          # the loop this runner's CPU is known to have (the kernel's bits.rs)
+          YOUMO_EXPECT: ${{ matrix.kernel }}
         run: >-
           cargo test --locked -p youmo-engine -p youmo-engine-kernel -p youmo-host -p youmo-board -p youmo-typist
           -p youmo-settings -p youmo-pack -p youmo-backup -p youmo-kept -p youmo-themes -p youmo-zip -p youmo-scene

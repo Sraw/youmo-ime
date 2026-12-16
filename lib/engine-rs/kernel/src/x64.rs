@@ -12,7 +12,7 @@ use youmo_engine::rerank::kernel;
 macro_rules! dots {
     (
         $(#[$doc:meta])*
-        $name:ident, $tile:ident, $step:literal, $features:literal, $alone:literal, [$($n:literal),+]
+        $name:ident, $tile:ident, $tail:ident, $step:literal, $features:literal, $alone:literal, [$($n:literal),+]
     ) => {
         $(#[$doc])*
         ///
@@ -43,16 +43,49 @@ macro_rules! dots {
                 })+
             }
             if whole < columns {
-                for v in 0..m {
-                    let x = &xq[v * columns + whole..(v + 1) * columns];
-                    for r in 0..rows {
-                        let d = &mut dots[v * rows + r];
-                        *d = d.wrapping_add(kernel::dot_i8(&q[r * columns + whole..(r + 1) * columns], x));
-                    }
-                }
+                $tail(q, columns, whole, xq, m, rows, dots);
             }
         }
     };
+}
+
+/// The columns from `whole` on, for every loop.
+#[inline(always)]
+fn tail(q: &[u8], columns: usize, whole: usize, xq: &[i8], m: usize, rows: usize, dots: &mut [i32]) {
+    for v in 0..m {
+        let x = &xq[v * columns + whole..(v + 1) * columns];
+        for r in 0..rows {
+            let d = &mut dots[v * rows + r];
+            *d = d.wrapping_add(kernel::dot_i8(&q[r * columns + whole..(r + 1) * columns], x));
+        }
+    }
+}
+
+#[inline(never)]
+#[target_feature(enable = "sse4.1")]
+fn tail_sse41(q: &[u8], columns: usize, whole: usize, xq: &[i8], m: usize, rows: usize, dots: &mut [i32]) {
+    tail(q, columns, whole, xq, m, rows, dots);
+}
+
+// never inlined, as take_off below: avx512vl brings avx512f, with which the compiler turns a plain loop inside
+// avx512_vnni into 512-bit ones
+#[inline(never)]
+#[target_feature(enable = "avx2")]
+fn tail_avx2(q: &[u8], columns: usize, whole: usize, xq: &[i8], m: usize, rows: usize, dots: &mut [i32]) {
+    tail(q, columns, whole, xq, m, rows, dots);
+}
+
+/// 128 × each vector's sum over its first `whole` columns, off its dots: what the weights as w + 128 added.
+#[inline(never)]
+#[target_feature(enable = "avx2")]
+fn take_off(columns: usize, whole: usize, xq: &[i8], m: usize, rows: usize, dots: &mut [i32]) {
+    for v in 0..m {
+        let x = &xq[v * columns..v * columns + whole];
+        let over = x.iter().fold(0i32, |s, &x| s.wrapping_add(x as i32)).wrapping_mul(128);
+        for d in &mut dots[v * rows..(v + 1) * rows] {
+            *d = d.wrapping_sub(over);
+        }
+    }
 }
 
 /// Each of the registers' sum, one after another into `out`.
@@ -152,11 +185,11 @@ unsafe fn tile_avx2<const R: usize, const V: usize>(
 
 dots!(
     /// 16 columns at a time, for activations with no -128.
-    sse41, tile_sse41, 16, "sse4.1", 4, [4, 1]
+    sse41, tile_sse41, tail_sse41, 16, "sse4.1", 4, [4, 1]
 );
 dots!(
     /// 32 columns at a time, for activations with no -128.
-    avx2, tile_avx2, 32, "avx2", 4, [4, 1]
+    avx2, tile_avx2, tail_avx2, 32, "avx2", 4, [4, 1]
 );
 
 /// VPDPBUSD takes one side unsigned: the weights as w + 128, and 128 × the vector's sum taken off after, once a vector
@@ -199,7 +232,7 @@ macro_rules! vnni {
         // a vector alone has 12 rows at once: with 4, the next product would wait for the sum it adds to
         dots!(
             /// The products of w + 128.
-            $raised, $tile, 32, $features, 12, [4, 1]
+            $raised, $tile, tail_avx2, 32, $features, 12, [4, 1]
         );
 
         /// 32 columns at a time, for any activations.
@@ -210,13 +243,7 @@ macro_rules! vnni {
         pub unsafe fn $name(q: &[u8], columns: usize, xq: &[i8], m: usize, rows: usize, dots: &mut [i32]) {
             // SAFETY: the caller's
             unsafe { $raised(q, columns, xq, m, rows, dots) };
-            for v in 0..m {
-                let x = &xq[v * columns..(v + 1) * columns - columns % 32];
-                let over = x.iter().fold(0i32, |s, &x| s.wrapping_add(x as i32)).wrapping_mul(128);
-                for d in &mut dots[v * rows..(v + 1) * rows] {
-                    *d = d.wrapping_sub(over);
-                }
-            }
+            take_off(columns, columns - columns % 32, xq, m, rows, dots);
         }
     };
 }

@@ -57,8 +57,10 @@ fn the_kernels_tested_are_those_this_cpu_has() {
     }
     std::io::stderr().write_all(report.as_bytes()).unwrap();
     assert!(kinds.contains(&Kind::Portable));
-    if std::env::var("YOUMO_EXPECT_SDOT").as_deref() == Ok("1") {
-        assert!(kinds.contains(&Kind::Sdot), "YOUMO_EXPECT_SDOT=1 but only {kinds:?}");
+    // the loop a CI runner's CPU is known to have: runs() alone would be its own judge
+    if let Ok(name) = std::env::var("YOUMO_EXPECT") {
+        let expected = Kind::named(&name).unwrap_or_else(|| panic!("YOUMO_EXPECT={name}: no such kernel"));
+        assert!(kinds.contains(&expected), "YOUMO_EXPECT={name} but only {kinds:?}");
     }
 }
 

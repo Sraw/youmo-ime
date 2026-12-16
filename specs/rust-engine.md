@@ -577,8 +577,10 @@ per line.
   states, and their callbacks come out in order as `ModuleEvent`s. `tests/chinese_converter_golden.rs` holds s2tw to
   ime-eval's 82,800 OpenCC cases; `tests/chinese_addons.rs` ports ChineseAddonsTest's module cases.
 - `kernel` (`youmo-engine-kernel`): that `MatrixKernel` in SIMD, the one crate besides the bindings with `unsafe`, a
-  `Kind` a loop, `Simd::best` the best the CPU reports (the binding takes it where no kernel is named: every platform but
-  Android). Each gives the scalar bits, held by its tests, which say on stderr which loops this CPU skipped;
+  `Kind` a loop, `Simd::best` the best the CPU reports (the binding takes it where no kernel is named: on every platform but
+  Android, and there for an SDOT whose trial has not passed, `DeviceProfile.rustKernel`). Each gives the scalar bits, held
+  by its tests, which say on stderr which loops this CPU skipped and fail without the one `YOUMO_EXPECT` names (CI: `AVX2`
+  on x64, `SDOT` on arm64);
   `cargo bench -p youmo-engine-kernel` times them on the models' shapes. On arm64, youmo-matrix's C++ kernel: SDOT where
   the CPU has dotprod and the columns are 16s, NEON's widening multiplies (MLAL) for several vectors, else the scalar loop.
   On x86-64 (`x64.rs`), whatever the shape:
@@ -586,15 +588,15 @@ per line.
   | `Kind` | Asks for | Whose | A row's 16 or 32 columns |
   |---|---|---|---|
   | `AvxVnni` | `avxvnni`, `avx2` | Intel since Alder Lake, AMD since Zen 5 | VPDPBUSD on w + 128 and x, 128 × Σx taken off once a vector |
-  | `Avx512Vnni` | `avx512vnni`, `avx512vl`, `avx2` | Intel Ice Lake, Tiger Lake, Rocket Lake and servers since Cascade Lake; AMD since Zen 4 | the same loop in the other encoding, 256 bits too |
-  | `Avx2` | `avx2` | Intel since Haswell (not its small cores before Gracemont, so no Pentium Silver or the like), AMD since Excavator and Zen | PMADDUBSW on \|w\| and x with w's sign, then PMADDWD by ones |
+  | `Avx512Vnni` | `avx512vnni`, `avx512vl`, `avx2` | Intel's Core of Ice Lake, Tiger Lake and Rocket Lake, servers since Cascade Lake; AMD since Zen 4 | the same loop in the other encoding, 256 bits too |
+  | `Avx2` | `avx2` | Intel's Core and Xeon since Haswell, its Pentium and Celeron since Tiger Lake (Comet Lake's still have SSE4.2 at most), its small cores since Gracemont; AMD since Excavator and Zen | PMADDUBSW on \|w\| and x with w's sign, then PMADDWD by ones |
   | `Sse41` | `sse4.1` | nearly all the rest | the same at 128 bits |
 
   The 10th generation of Intel's Core is split: Ice Lake's has VNNI, Comet Lake's AVX2 alone. `is_x86_feature_detected!`
   answers for AVX's registers and AVX-512's only where the system saves them too (OSXSAVE, then XCR0 by XGETBV: bits 1–2,
   and 5–7 for AVX-512). A -128 among the activations, which quantize never gives, sends SSE4.1's and AVX2's to the scalar
   loop. The x86-64 kernels also run the core's own quantize, GELU and log-sums, compiled for AVX2 or SSE4.1: the same
-  source, so the same bits (the crate never enables FMA), `floor` an instruction and several numbers at a time. AVX-512's
+  source, so the same bits (they are compiled without FMA), `floor` an instruction and several numbers at a time. AVX-512's
   encoding and the CPUs without one loop or another are tested by Intel's SDE (`sde -icl`, `-spr`, `-hsw`, `-nhm`,
   `-mrm -- <the tests' exe>`), and by CI on a runner that has it.
 - `ffi` (`youmo-engine-ffi`, a cdylib): the engine bound for Android and the JVM tests by UniFFI, one exported

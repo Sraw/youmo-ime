@@ -348,6 +348,112 @@ mod tests {
         assert!((log_sum_f(&[0.0, 0.0]) - 2f32.ln()).abs() < 1e-6);
     }
 
+    // contract: the formulas one number after another, which the loops above only rearrange for the compiler
+    mod plain {
+        use super::super::{Q8, java_max, log_f};
+
+        pub fn quantize(x: &[f32], out: &mut [i8]) -> f32 {
+            let max = x.iter().fold(0f32, |m, v| java_max(m, v.abs()));
+            if max == 0.0 {
+                out.fill(0);
+                return 0.0;
+            }
+            let inv = Q8 / max;
+            for (o, &v) in out.iter_mut().zip(x) {
+                *o = (((v * inv + 0.5) as f64).floor() as i32).clamp(-127, 127) as i8;
+            }
+            max / Q8
+        }
+
+        #[allow(clippy::approx_constant)]
+        pub fn exp(x0: f32) -> f32 {
+            let x1 = x0.clamp(-87.3, 88.3);
+            let fx = ((x1 * 1.442695 + 0.5) as f64).floor() as f32;
+            let x = x1 - fx * 0.6933594 - fx * -2.1219444e-4;
+            let powers = [1.3981999e-3, 8.333452e-3, 4.1665796e-2, 0.16666666, 0.5];
+            let y = powers.iter().fold(1.9875691e-4f32, |y, c| y * x + c);
+            (y * (x * x) + x + 1.0) * f32::from_bits((((fx as i32) + 127) << 23) as u32)
+        }
+
+        pub fn gelu(x: f32) -> f32 {
+            let z = (x * 0.70710677).abs();
+            let t = 1.0 / (1.0 + 0.3275911 * z);
+            let p = [-1.4531521, 1.4214138, -0.28449672, 0.2548296].iter().fold(1.0614054f32, |p, c| p * t + c);
+            let e = 1.0 - p * t * exp(-(z * z));
+            0.5 * x * (1.0 + if x >= 0.0 { e } else { -e })
+        }
+
+        pub fn log_sum(logits: &[f32]) -> f32 {
+            let max = logits.iter().fold(f32::NEG_INFINITY, |m, &l| if l > m { l } else { m });
+            let sum = logits.iter().fold(0f64, |s, &l| s + exp(l - max) as f64);
+            max + log_f(sum as f32)
+        }
+    }
+
+    // to the bit, and a NaN as any NaN
+    fn same(a: f32, b: f32) -> bool {
+        a.to_bits() == b.to_bits() || a.is_nan() && b.is_nan()
+    }
+
+    #[test]
+    fn the_formulas_are_the_plain_ones() {
+        let mut seed = 1u32;
+        let mut random = move || {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            seed ^ seed >> 16
+        };
+        // NaNs whose payloads' low bits are not 0, which a conversion by the number's bits must not let through
+        let special = [0x7fc0_0001, 0xffc1_2345, 0x7f80_0055, 0x7f80_0000, 0xff80_0000, 0x8000_0000, 1, 0x7f7f_ffff];
+        for n in (0..=200).chain([8192]) {
+            for kind in 0..5 {
+                let x: Vec<f32> = (0..n)
+                    .map(|i| match (kind, i % 13) {
+                        (0, _) => (random() >> 8) as f32 / (1 << 22) as f32 - 2.0,
+                        (1, _) => (random() >> 8) as f32 / (1 << 17) as f32 - 64.0,
+                        // a NaN among ordinary numbers, at any place
+                        (2, _) if i == n / 2 => f32::from_bits(special[n % 3]),
+                        (3, 5) => f32::from_bits(special[(i / 13 + n) % special.len()]),
+                        (2 | 3, _) => (random() >> 8) as f32 / (1 << 20) as f32 - 8.0,
+                        _ => f32::from_bits(random()),
+                    })
+                    .collect();
+                let (mut expected, mut actual) = (vec![1i8; n], vec![1i8; n]);
+                let scales = (plain::quantize(&x, &mut expected), quantize(&x, &mut actual));
+                assert!(same(scales.0, scales.1), "quantize's scale, {n} kind {kind}: {scales:?}");
+                assert_eq!(expected, actual, "quantize, {n} kind {kind}");
+                let sums = (plain::log_sum(&x), log_sum_f(&x));
+                assert!(same(sums.0, sums.1), "log sum, {n} kind {kind}: {sums:?}");
+                let mut gelu = x.clone();
+                gelu_all(&mut gelu);
+                for (&x, &g) in x.iter().zip(&gelu) {
+                    assert!(same(plain::gelu(x), g), "gelu {x} ({:#x})", x.to_bits());
+                    assert!(same(plain::exp(x), exp_f(x)), "exp {x} ({:#x})", x.to_bits());
+                }
+            }
+        }
+    }
+
+    // the doubles' sum rounds to a float, which hides its order but for a sum halfway between two floats: 1 and a term
+    // that makes it so, then terms that are each lost beside 1 and that count when they are added to one another first
+    #[test]
+    fn the_log_sum_adds_the_terms_in_their_order() {
+        let halfway = (0..4000)
+            .filter_map(|i| {
+                let term = (4 * i + 1) as f32 * f32::EPSILON / 2.0;
+                let near = term.ln().to_bits();
+                (near - 8..near + 8).map(f32::from_bits).find(|&x| exp_f(x) == term)
+            })
+            .next()
+            .expect("a logit whose term is halfway");
+        for n in [10, 64, 65, 130, 200] {
+            let mut logits = vec![-37.5; n];
+            logits[..2].copy_from_slice(&[0.0, halfway]);
+            assert_eq!(plain::log_sum(&logits).to_bits(), log_sum_f(&logits).to_bits(), "{n}");
+            logits.reverse();
+            assert_eq!(plain::log_sum(&logits).to_bits(), log_sum_f(&logits).to_bits(), "{n} reversed");
+        }
+    }
+
     #[test]
     fn rows_agree_with_the_batch() {
         let q: Vec<u8> = (0..3 * 10).map(|i| (i * 37 % 255) as u8).collect();

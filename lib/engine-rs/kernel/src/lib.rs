@@ -30,12 +30,13 @@ pub enum Kind {
     Sdot,
     /// SSE4.1, on the x86-64 CPUs without AVX2.
     Sse41,
-    /// AVX2: Intel since Haswell, its small cores since Gracemont; AMD since Excavator and Zen.
+    /// AVX2: Intel's Core and Xeon since Haswell, its Pentium and Celeron since Tiger Lake, its small cores since
+    /// Gracemont; AMD since Excavator and Zen.
     Avx2,
     /// The int8 dot product in AVX's encoding: Intel since Alder Lake, AMD since Zen 5.
     AvxVnni,
-    /// The same in AVX-512's encoding, at 256 bits: Intel's Ice Lake, Tiger Lake and Rocket Lake and its servers since
-    /// Cascade Lake, AMD since Zen 4.
+    /// The same in AVX-512's encoding, at 256 bits: Intel's Core of Ice Lake, Tiger Lake and Rocket Lake, its servers
+    /// since Cascade Lake, AMD since Zen 4.
     Avx512Vnni,
 }
 
