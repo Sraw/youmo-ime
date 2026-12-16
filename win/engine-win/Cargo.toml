@@ -14,6 +14,7 @@ youmo-desk = { path = "../../lib/engine-rs/desk" }
 youmo-typist = { path = "../../lib/engine-rs/typist" }
 youmo-win-common = { path = "../common" }
 youmo-wire = { path = "../../lib/engine-rs/wire" }
+youmo-zip = { path = "../../lib/engine-rs/zip" }
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.101", features = [

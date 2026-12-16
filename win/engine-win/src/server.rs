@@ -24,11 +24,15 @@ use youmo_win_common::who::{Token, pipe_name};
 use youmo_win_common::{now_ms, wide};
 use youmo_wire::link::Pipe;
 use youmo_wire::message::{Answer, Envelope, Reply, Request};
+use youmo_zip::ZipStream;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 // what a page of the candidate window holds; with no word after the last one, a digit or a space typed next is itself
 const OPTIONS: [(&str, &str); 2] = [("PageSize", "5"), ("Prediction", "False")];
+
+const DICTIONARY: &str = "engine/pinyin.data";
+const WARM_MOST: Duration = Duration::from_secs(2);
 
 enum Heard {
     Said(u32, Envelope, Sender<Reply>),
@@ -45,6 +49,8 @@ pub fn run(pack: &Path, log: Option<PathBuf>) -> i32 {
     let Ok(first) = instance(&name, descriptor, FILE_FLAG_FIRST_PIPE_INSTANCE) else { return 0 };
     let (to_engine, heard) = channel();
     let (pack, log) = (pack.to_owned(), log.and_then(|p| File::options().create(true).append(true).open(p).ok()));
+    let dictionary = pack.clone();
+    std::thread::spawn(move || fetch(&dictionary));
     std::thread::spawn(move || {
         let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| serve(&pack, log, &heard)));
         // a dead process is started again; a live one with no engine would hold the pipe for nothing
@@ -137,11 +143,13 @@ fn serve(pack: &Path, mut log: Option<File>, heard: &Receiver<Heard>) -> std::re
     };
     let start = Instant::now();
     // in memory alone, as nothing typed is learned yet
-    let opened = Typist::open(pack, None, offset_ms(), Duration::ZERO).map_err(|e| format!("{e:?}")).and_then(|t| {
-        let options = OPTIONS.map(|(k, v)| (k.to_owned(), v.to_owned()));
-        t.set_options("LOW", &options)?;
-        Desk::new(t, VERSION, notes, Shortcuts::Shift)
-    });
+    let opened =
+        Typist::open(pack, None, offset_ms(), Duration::ZERO).map_err(|e| format!("{e:?}")).and_then(|mut t| {
+            let options = OPTIONS.map(|(k, v)| (k.to_owned(), v.to_owned()));
+            t.set_options("LOW", &options)?;
+            warm(&mut t)?;
+            Desk::new(t, VERSION, notes, Shortcuts::Shift)
+        });
     let mut desk = opened.inspect_err(|e| note(format!("not opened: {e}")))?;
     note(format!("opened in {} ms", start.elapsed().as_millis()));
     while let Ok(said) = heard.recv() {
@@ -168,6 +176,29 @@ fn serve(pack: &Path, mut log: Option<File>, heard: &Receiver<Heard>) -> std::re
         }
     }
     desk.close();
+    Ok(())
+}
+
+// After the machine starts the dictionary is still on the disk, and a key would wait for each part it needs, some longer
+// than its program waits for them. Read once here, the engine's mapping finds it in memory.
+fn fetch(pack: &Path) -> Option<()> {
+    let mut zip = ZipStream::new(File::open(pack).ok()?);
+    while zip.next_entry().ok()??.name != DICTIONARY {}
+    let mut buffer = vec![0; 1 << 20];
+    while zip.read(&mut buffer).ok()? > 0 {}
+    Some(())
+}
+
+// Each letter typed to nobody, for what the engine makes on first use.
+fn warm(typist: &mut Typist) -> std::result::Result<(), String> {
+    let start = Instant::now();
+    for letter in b'a'..=b'z' {
+        typist.hardware_key(letter.into(), 0, false, false)?;
+        typist.reset()?;
+        if start.elapsed() > WARM_MOST {
+            break;
+        }
+    }
     Ok(())
 }
 
