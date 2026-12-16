@@ -334,6 +334,14 @@ fn a_word_is_typed_picked_and_paged() {
 }
 
 #[test]
+fn warming_leaves_nothing_behind() {
+    let mut room = Room::new("warm");
+    room.desk.warm(Duration::from_secs(60)).unwrap();
+    assert!(room.desk.rests());
+    assert_eq!(room.typed(1, "ni").preedit, "ni");
+}
+
+#[test]
 fn a_mark_that_stays_the_programs_goes_in_after_the_word_before_it() {
     let mut r = Room::new("mark");
     r.typed(1, "ni");

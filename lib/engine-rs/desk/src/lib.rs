@@ -2,10 +2,13 @@
 //! program asks it. Only one field is typed in at a time, so there is one [Typist]; a field that takes over starts
 //! clean. What each request means is in [youmo_wire::message].
 
+pub mod home;
+pub mod packs;
 pub mod settings;
 
 use settings::Settings;
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 use youmo_board::hardware_keys::{HardwareKeys, Switching, TakenKey};
 use youmo_board::hardware_shortcuts::{self as shortcuts, Action, Press};
 use youmo_engine::runtime::im;
@@ -139,6 +142,21 @@ impl Desk {
             self.switching.input_method_changed(&method, &method, &self.methods);
         }
         focus.into_iter().for_each(|f| self.take_focus(f));
+        Ok(())
+    }
+
+    /// Each letter typed to nobody, and Unicode input opened, for what the engine makes on first use, for as long as `most`.
+    pub fn warm(&mut self, most: Duration) -> Result<(), String> {
+        let start = Instant::now();
+        // the characters' names are read as Ctrl+Shift+U is first pressed, which takes longer than a program waits
+        let keys = [('U', KeyStates::CTRL | KeyStates::SHIFT)].into_iter().chain(('a'..='z').map(|c| (c, 0)));
+        for (key, states) in keys {
+            self.typist.hardware_key(key as i32, states, false, false)?;
+            self.typist.reset()?;
+            if start.elapsed() > most {
+                break;
+            }
+        }
         Ok(())
     }
 
