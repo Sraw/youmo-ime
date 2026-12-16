@@ -735,6 +735,12 @@ impl Typist {
         self.told([Ok(out)]).map(|_| ())
     }
 
+    /// What a key costs here that asks both sentence models, timed once; None without them. The first time also reads
+    /// them from the file.
+    pub fn time_models(&self) -> Result<Option<Duration>, String> {
+        self.engine.time_models().map_err(|e| describe(&e))
+    }
+
     /// A layout's own groups of the letters, whose codes pinyin then reads; None for the app's keyboards. Not mid-word.
     pub fn set_own_keys(&self, own: Option<Vec<String>>) -> Result<(), String> {
         self.told([self.host.set_own_keys(self.time(), own)]).map(|_| ())

@@ -1091,6 +1091,16 @@ impl RustEngine {
     }
 }
 
+impl RustEngine {
+    /// One timing of the sentence models on this machine ([owner::Mapped::time_models]); None without them, or before the
+    /// engine's data was read.
+    pub fn time_models(&self) -> Result<Option<Duration>, EngineError> {
+        let inner = self.inner.get()?;
+        let cell = inner.door.cell.try_borrow().map_err(|_| EngineError::Reentry)?;
+        Ok(cell.as_ref().and_then(|l3| l3.mapped().time_models()))
+    }
+}
+
 // dropped without closeEngine (the handle collected): the engine's threads told to end once their work is done
 impl Drop for RustEngine {
     fn drop(&mut self) {

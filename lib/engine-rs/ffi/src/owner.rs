@@ -15,7 +15,7 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Weak};
 use std::thread::JoinHandle;
-use std::time::SystemTime;
+use std::time::{Duration, Instant, SystemTime};
 use youmo_engine::PinyinData;
 use youmo_engine::data::{Bytes, CharInfo, CodeTable, WordIndex};
 use youmo_engine::english::EnglishData;
@@ -467,6 +467,22 @@ impl Mapped {
             self.large_read.get_or_init(LargeRead::new);
         }
         model
+    }
+
+    /// What a key costs that both sentence models are asked of, its context read before: five readings on the small one,
+    /// two on the large. None without the small.
+    pub fn time_models(&self) -> Option<Duration> {
+        let context: Vec<u16> = "今天下午我们一起去".encode_utf16().collect();
+        let readings = ["公园里散散步", "公元里散散步", "公园里三三部", "公员里散散布", "攻员里三散步"];
+        let readings = readings.map(|r| r.encode_utf16().collect::<Vec<_>>());
+        let time = |large: bool, count: usize| {
+            let mut scorer = self.model(large)?.scorer(false);
+            scorer.prewarm(&context);
+            let start = Instant::now();
+            scorer.score(&context, &readings[..count], true);
+            Some(start.elapsed())
+        };
+        Some(time(false, 5)? + time(true, 2).unwrap_or_default())
     }
 
     pub fn blobs(&self) -> &FdBlobs {
