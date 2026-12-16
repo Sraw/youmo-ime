@@ -11,6 +11,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use youmo_engine::pinyin::syllables;
 use youmo_engine::voice::homophones::{CharTable, TONE_STRIDE, VoiceHomophones, Word};
+use youmo_golden::{escape, unescape};
 use youmo_voice::blocking::{self, Fix};
 use youmo_voice::choice::{self, Heard, Language};
 use youmo_voice::end::{self, Field, Mode};
@@ -31,34 +32,9 @@ use youmo_voice::{fdlibm, post, text};
 
 const RATE: i32 = 16_000;
 
-fn same(name: &str, mut run: impl FnMut(&[&str]) -> Vec<String>) {
+fn same(name: &str, run: impl FnMut(&[&str]) -> Vec<String>) {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/voice");
-    let input = std::fs::read_to_string(format!("{dir}/{name}-in.txt")).unwrap();
-    let expected = std::fs::read_to_string(format!("{dir}/{name}.tsv")).unwrap();
-    assert_eq!(input.split('\n').count(), expected.split('\n').count(), "{name}: line count");
-    for (i, (l, e)) in input.split_terminator('\n').zip(expected.split_terminator('\n')).enumerate() {
-        let fields: Vec<String> = l.split('\t').map(unescape).collect();
-        let made = run(&fields.iter().map(String::as_str).collect::<Vec<_>>());
-        let expected: Vec<String> = e.split('\t').map(unescape).collect();
-        assert_eq!(made, expected, "{name}.tsv line {}: {l}", i + 1);
-    }
-}
-
-fn unescape(s: &str) -> String {
-    let mut chars = s.chars();
-    let mut out = String::new();
-    while let Some(c) = chars.next() {
-        out.push(match c {
-            '\\' => match chars.next().unwrap() {
-                't' => '\t',
-                'n' => '\n',
-                'r' => '\r',
-                other => other,
-            },
-            _ => c,
-        });
-    }
-    out
+    youmo_golden::hold_fields(dir, name, run);
 }
 
 fn t(s: &str) -> Text {
@@ -571,12 +547,14 @@ fn the_characters_the_streaming_voice_writes() {
     let expected = std::fs::read_to_string(format!("{dir}/chars.tsv")).unwrap();
     assert_eq!(input.lines().count(), expected.lines().count());
     let mut apart = 0;
-    for (i, (l, e)) in input.lines().zip(expected.lines()).enumerate() {
+    let mut made = String::new();
+    for (l, e) in input.lines().zip(expected.lines()) {
         let (kotlin, meant) = e.split_once('\t').unwrap();
-        let rust = post::recognizer_chars(false, &t(&unescape(l))).iter().map(|c| s(c)).collect::<Vec<_>>().join("/");
-        assert_eq!(rust, unescape(meant), "chars.tsv line {}: {l}", i + 1);
+        let chars = post::recognizer_chars(false, &t(&unescape(l))).iter().map(|c| s(c)).collect::<Vec<_>>().join("/");
+        made.push_str(&format!("{kotlin}\t{}\n", escape(&chars)));
         apart += usize::from(kotlin != meant);
     }
+    youmo_golden::hold(format!("{dir}/chars.tsv"), &made);
     assert!(apart > 0, "no line where the mark makes a difference");
 }
 

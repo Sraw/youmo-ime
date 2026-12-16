@@ -27,11 +27,7 @@ fn check(name: &str) {
     let expected = std::fs::read_to_string(parity(&file)).expect(&file);
     let mut actual = String::new();
     session_dump::run(&data, &script(&expected), &mut actual);
-    // the first line that differs, not the whole file
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "{file} line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "{file}: lines");
+    youmo_golden::hold(parity(&file), &actual);
     assert!(expected.lines().count() > 1000, "{file}: too few lines to say much");
 }
 

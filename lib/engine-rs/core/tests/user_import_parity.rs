@@ -131,17 +131,5 @@ fn run(cases: &str, tries: &[Vec<u8>]) -> String {
 fn imports_read_as_kotlin_reads_them() {
     let cases = std::fs::read_to_string(parity("imports-in.txt")).unwrap();
     let tries = tries(&std::fs::read(parity("tries.bin")).unwrap());
-    let expected = std::fs::read_to_string(parity("imports.tsv")).unwrap();
-    let actual = run(&cases, &tries);
-    let (e, a): (Vec<&str>, Vec<&str>) = (expected.lines().collect(), actual.lines().collect());
-    let mut differ = 0;
-    for i in 0..e.len().max(a.len()) {
-        if e.get(i) != a.get(i) {
-            if differ < 20 {
-                eprintln!("line {}\n  kotlin {:?}\n  rust   {:?}", i + 1, e.get(i), a.get(i));
-            }
-            differ += 1;
-        }
-    }
-    assert_eq!(differ, 0, "{differ} of {} lines differ", e.len());
+    youmo_golden::hold(parity("imports.tsv"), &run(&cases, &tries));
 }

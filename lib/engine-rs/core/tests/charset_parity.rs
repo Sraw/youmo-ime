@@ -330,10 +330,6 @@ fn dump() -> String {
 #[test]
 fn charsets_decode_as_the_jvm() {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/user-imports/charsets.tsv");
-    let expected = std::fs::read_to_string(path).unwrap();
     let actual = dump();
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "charsets.tsv line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count());
+    youmo_golden::hold(path, &actual);
 }

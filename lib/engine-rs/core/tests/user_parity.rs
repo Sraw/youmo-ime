@@ -28,9 +28,6 @@ fn rust_uses_learning_as_kotlin_does() {
         let log = std::fs::read(parity(&format!("user/case-{n}.fxlr"))).expect("a log");
         let script: Vec<&str> = expected.lines().filter(|l| l.starts_with('#') || l.starts_with('@')).collect();
         let actual = dump::run(&data, &index, (n % 2 == 1).then_some(&merged), &log, &script);
-        for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-            assert_eq!(e, a, "{name} line {}", i + 1);
-        }
-        assert_eq!(expected.lines().count(), actual.lines().count(), "{name}: lines");
+        youmo_golden::hold(parity(&name), &actual);
     }
 }

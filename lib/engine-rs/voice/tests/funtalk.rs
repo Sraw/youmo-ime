@@ -334,15 +334,9 @@ fn run(f: &[&str]) -> Vec<String> {
 #[test]
 fn talks_as_kotlin_has_them() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/voice");
-    let input = std::fs::read_to_string(format!("{dir}/funtalk-in.txt")).unwrap();
-    let expected = std::fs::read_to_string(format!("{dir}/funtalk.tsv")).unwrap();
-    for (i, (l, e)) in input.lines().zip(expected.lines()).enumerate() {
-        let fields: Vec<&str> = l.split('\t').collect();
-        let made = run(&fields);
-        let expected: Vec<&str> = e.split('\t').collect();
-        assert_eq!(made, expected, "funtalk.tsv line {}: {l}", i + 1);
-    }
-    assert_eq!(input.lines().count(), expected.lines().count());
+    youmo_golden::hold_lines(format!("{dir}/funtalk-in.txt"), format!("{dir}/funtalk.tsv"), |line| {
+        run(&line.split('\t').collect::<Vec<_>>()).join("\t")
+    });
 }
 
 // on a hot phone a whole block has all the room there is: one that fails rather than being cut waits for the release

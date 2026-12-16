@@ -41,12 +41,9 @@ fn said(op: &Op) -> String {
 #[test]
 fn written_keys_as_kotlin() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/touch");
-    let input = std::fs::read_to_string(format!("{dir}/written-keys-in.txt")).unwrap();
-    let expected = std::fs::read_to_string(format!("{dir}/written-keys.tsv")).unwrap();
-    assert_eq!(input.lines().count(), expected.lines().count());
-    for (l, e) in input.lines().zip(expected.lines()) {
+    youmo_golden::hold_lines(format!("{dir}/written-keys-in.txt"), format!("{dir}/written-keys.tsv"), |l| {
         let f: Vec<&str> = l.split(' ').collect();
-        let made = if f[0] == "ink" {
+        if f[0] == "ink" {
             format!("{:x}", ink_color((f[1] != "-").then(|| color(f[1])), color(f[2]), color(f[3])).0)
         } else {
             let c = color(f[1]);
@@ -54,9 +51,8 @@ fn written_keys_as_kotlin() {
             let alpha = f64::from(c.alpha()) / 255.0;
             let sticker = Op::Sticker { file: "q.png".into(), bx: BOX, alpha, stand_in: vec![text(c)] };
             faded(&[text(c), icon, sticker]).iter().map(said).collect::<Vec<_>>().join(" ")
-        };
-        assert_eq!(made, e, "{l}");
-    }
+        }
+    });
 }
 
 #[test]

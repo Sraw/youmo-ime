@@ -72,12 +72,11 @@ fn esc(s: &[u16]) -> String {
 
 /// Each line's input replayed, its result compared with the recorded one.
 fn check(name: &str, mut run: impl FnMut(&[&str]) -> String) {
-    let text = std::fs::read_to_string(parity(name)).unwrap();
-    for (n, line) in text.lines().filter(|l| !l.is_empty()).enumerate() {
-        let (input, expected) = line.split_once("\t=\t").unwrap();
+    youmo_golden::hold_lines(parity(name), parity(name), |line| {
+        let Some((input, _)) = line.split_once("\t=\t") else { return String::new() };
         let fields: Vec<&str> = input.split('\t').collect();
-        assert_eq!(run(&fields), expected, "{name} line {}: {input}", n + 1);
-    }
+        format!("{input}\t=\t{}", run(&fields))
+    });
 }
 
 #[test]

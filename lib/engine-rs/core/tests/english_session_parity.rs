@@ -23,11 +23,7 @@ fn check(name: &str) {
         .collect();
     let mut actual = String::new();
     session_dump::run(&data, &script, &mut actual);
-    // the first line that differs, not the whole file
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "{name} line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "{name}: lines");
+    youmo_golden::hold(parity("english-session").join(name), &actual);
     assert!(expected.lines().count() > 1000, "{name}: too few lines to say much");
 }
 
