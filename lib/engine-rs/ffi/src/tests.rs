@@ -1079,11 +1079,12 @@ fn the_kernel_is_sdot_where_the_profiles_self_test_ran_it() {
     };
     let (arm, dot) = (cfg!(target_arch = "aarch64"), youmo_engine_kernel::has_dotprod());
     let reported = if dot { "SDOT" } else { "MLAL" };
-    // off arm64 the portable loop alone
+    let best = if arm { reported } else { youmo_engine_kernel::Simd::best().kind().name() };
+    // arm's names off arm64: the portable loop
     let rows = [
         (Some("SDOT"), true, if arm { "SDOT" } else { "PORTABLE" }, "the profile's self-test trusted"),
         (Some("SDOT"), false, if arm { reported } else { "PORTABLE" }, "no self-test: what the CPU reports"),
-        (None, false, if arm { reported } else { "PORTABLE" }, "no profile: what the CPU reports"),
+        (None, false, best, "no profile: what the CPU reports"),
         (Some("MLAL"), true, if arm { "MLAL" } else { "PORTABLE" }, "MLAL kept though SDOT was tested"),
         (Some("PORTABLE"), false, "PORTABLE", "PORTABLE forced"),
     ];

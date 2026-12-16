@@ -1,6 +1,6 @@
 [package]
 name = "youmo-engine-kernel"
-description = "The sentence model's int8 products in NEON and SDOT: youmo-matrix's C++ kernel, for the Rust engine"
+description = "The sentence models' int8 products in SIMD: NEON and SDOT (youmo-matrix's C++ kernel), SSE4.1, AVX2 and VNNI"
 version.workspace = true
 edition.workspace = true
 # SDOT's intrinsics (vdotq_s32) are stable from 1.98

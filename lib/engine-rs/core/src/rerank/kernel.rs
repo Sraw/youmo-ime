@@ -32,12 +32,27 @@ fn coerce_in(x: f32, min: f32, max: f32) -> f32 {
     }
 }
 
+/// A whole float within ±2^22 as an int, read from the bits of its sum with 1.5 × 2^23: Rust's `as` saturates, for
+/// which x86-64 takes the numbers one by one.
+#[inline(always)]
+fn whole(x: f32) -> i32 {
+    (x + 12582912.0).to_bits() as i32 - 0x4b40_0000
+}
+
 /// `quantize`: `x` as int8 into `out`, scaled by its largest magnitude; returns the scale back.
+// inlined where it is called, as are the other loops over floats: a SIMD kernel compiles them for its CPU's features
+#[inline(always)]
 pub fn quantize(x: &[f32], out: &mut [i8]) -> f32 {
-    let mut max = 0f32;
-    for &v in x {
-        max = java_max(max, v.abs());
+    // the largest is the same in any order, and a NaN anywhere wins
+    let eights = x.chunks_exact(LANES);
+    let rest = eights.remainder();
+    let mut largest = [0f32; LANES];
+    for eight in eights {
+        for (m, v) in largest.iter_mut().zip(eight) {
+            *m = java_max(*m, v.abs());
+        }
     }
+    let max = largest.iter().chain(rest).fold(0f32, |m, v| java_max(m, v.abs()));
     let out = &mut out[..x.len()];
     if max == 0.0 {
         out.fill(0);
@@ -45,16 +60,17 @@ pub fn quantize(x: &[f32], out: &mut [i8]) -> f32 {
     }
     let inv = Q8 / max;
     for (o, &v) in out.iter_mut().zip(x) {
-        // f64 to i32 saturates and takes NaN to 0, as Java's conversion does
-        *o = (((v * inv + 0.5) as f64).floor() as i32).clamp(-127, 127) as i8;
+        let t = (v * inv + 0.5).floor();
+        // Java's conversion takes NaN to 0
+        let t = if t.is_nan() { 0.0 } else { t };
+        *o = whole(coerce_in(t, -Q8, Q8)) as i8;
     }
     max / Q8
 }
 
 /// `MatrixKernel.kt`: the int8 matrix products, which hold nearly all of a sentence model's time. Every kernel
 /// gives [`Scalar`]'s bits; one in another crate may use SIMD (core has no `unsafe`), and a binding passes it
-/// to [`super::SentenceModel::load_with`]. The float formulas (GELU, the log-sums) are not here: they are scalar
-/// on every kernel.
+/// to [`super::SentenceModel::load_with`].
 pub trait MatrixKernel: Send + Sync {
     /// `times`: `y[r] = scales[r] × (row r · x)` in floats, summed as [`dot_q`].
     fn times(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], y: &mut [f32]) {
@@ -74,6 +90,16 @@ pub trait MatrixKernel: Send + Sync {
     fn times_many_q8(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
         times_many_q8_by(q, scales, rows, columns, x, m, y, dots_q8);
     }
+
+    /// `geluF`: [`gelu_all`].
+    fn gelu_all(&self, x: &mut [f32]) {
+        gelu_all(x);
+    }
+
+    /// `logSumsF`: [`log_sums_f`].
+    fn log_sums(&self, logits: &[f32], m: usize, vocab: usize, out: &mut [f32]) {
+        log_sums_f(logits, m, vocab, out);
+    }
 }
 
 /// `MatrixKernel.JVM`: the kernel in plain loops, the reference every other kernel is held to.
@@ -83,7 +109,7 @@ impl MatrixKernel for Scalar {}
 
 /// The integer dot product of an int8 row and an int8-rounded vector: exact in any order, wrapping as Java's `Int`.
 #[inline]
-fn dot_i8(row: &[u8], x: &[i8]) -> i32 {
+pub fn dot_i8(row: &[u8], x: &[i8]) -> i32 {
     row.iter().zip(x).fold(0i32, |s, (&a, &b)| s.wrapping_add(a as i8 as i32 * b as i32))
 }
 
@@ -101,6 +127,7 @@ pub fn dots_q8(q: &[u8], columns: usize, xq: &[i8], m: usize, rows: usize, dots:
 /// `MatrixKernel.timesManyQ8`: `m` vectors of `x`, each rounded to int8 ([`quantize`]), times the int8 rows of `q`
 /// and their `scales`, into `y`; `dots` takes the integer products as [`dots_q8`] does, so a SIMD kernel shares the
 /// float steps around them.
+#[inline(always)]
 pub fn times_many_q8_by(
     q: &[u8],
     scales: &[f32],
@@ -171,9 +198,10 @@ pub fn dot_f(w: &[f32], columns: usize, x: &[f32], r: usize) -> f32 {
 
 /// `expF`: e^x in floats, Cephes' expf; within 2 ulp of e^x on [-87, 88].
 #[allow(clippy::approx_constant)]
+#[inline(always)]
 pub fn exp_f(x0: f32) -> f32 {
     let x1 = coerce_in(x0, -87.3, 88.3);
-    let fx = ((x1 * 1.442695 + 0.5) as f64).floor() as f32;
+    let fx = (x1 * 1.442695 + 0.5).floor();
     let mut x = x1 - fx * 0.6933594;
     x -= fx * -2.1219444e-4;
     let z = x * x;
@@ -184,10 +212,11 @@ pub fn exp_f(x0: f32) -> f32 {
     y = y * x + 0.16666666;
     y = y * x + 0.5;
     y = y * z + x + 1.0;
-    y * f32::from_bits(((fx as i32).wrapping_add(127) << 23) as u32)
+    y * f32::from_bits((whole(fx).wrapping_add(127) << 23) as u32)
 }
 
 /// `geluF`: GELU with Abramowitz–Stegun 7.1.26's erf on [`exp_f`].
+#[inline(always)]
 pub fn gelu_f(x: f32) -> f32 {
     let z = (x * 0.70710677).abs();
     let t = 1.0 / (1.0 + 0.3275911 * z);
@@ -249,21 +278,35 @@ pub fn log_f(x0: f32) -> f32 {
 const MIN_NORMAL_BITS: i32 = 0x0080_0000;
 
 /// `logSumF`: log Σ e^l over `logits`, the max plus [`log_f`] of the sum in doubles of [`exp_f`] terms.
+#[inline(always)]
 pub fn log_sum_f(logits: &[f32]) -> f32 {
-    let mut max = f32::NEG_INFINITY;
-    for &l in logits {
-        if l > max {
-            max = l;
+    // a NaN is never the larger; of 0 and -0 either may win, log_f being above -0 then
+    let larger = |a: f32, b: f32| if b > a { b } else { a };
+    let eights = logits.chunks_exact(LANES);
+    let rest = eights.remainder();
+    let mut largest = [f32::NEG_INFINITY; LANES];
+    for eight in eights {
+        for (m, &l) in largest.iter_mut().zip(eight) {
+            *m = larger(*m, l);
         }
     }
+    let max = largest.iter().chain(rest).fold(f32::NEG_INFINITY, |m, &l| larger(m, l));
     let mut sum = 0f64;
-    for &l in logits {
-        sum += exp_f(l - max) as f64;
+    // the terms some at a time, the sum in their order
+    for some in logits.chunks(64) {
+        let mut terms = [0f32; 64];
+        for (t, &l) in terms.iter_mut().zip(some) {
+            *t = exp_f(l - max);
+        }
+        for &t in &terms[..some.len()] {
+            sum += t as f64;
+        }
     }
     max + log_f(sum as f32)
 }
 
 /// `MatrixKernel.geluF` over a run of floats in place.
+#[inline(always)]
 pub fn gelu_all(x: &mut [f32]) {
     for v in x {
         *v = gelu_f(*v);
@@ -271,6 +314,7 @@ pub fn gelu_all(x: &mut [f32]) {
 }
 
 /// `MatrixKernel.logSumsF`: each of `m` rows of `vocab` logits' [`log_sum_f`].
+#[inline(always)]
 pub fn log_sums_f(logits: &[f32], m: usize, vocab: usize, out: &mut [f32]) {
     for v in 0..m {
         out[v] = log_sum_f(&logits[v * vocab..(v + 1) * vocab]);

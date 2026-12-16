@@ -1,7 +1,7 @@
 name: Windows
 
 # The Windows port: the Rust engine's tests on Windows x64 and ARM64, the text service and the engine's process built
-# there, the scalar kernel's speed, and two probes the design waits on: what rename and delete do to a file that is
+# there, the int8 kernels' speed, and two probes the design waits on: what rename and delete do to a file that is
 # mapped or open (win/probe), and whether the hosted runner has a desktop session that takes SendInput and lets a
 # process change the foreground window (win/winprobe, the VM's test agent). The probes report; only the tests fail
 # the run.
@@ -88,13 +88,16 @@ jobs:
           -p youmo-settings -p youmo-pack -p youmo-backup -p youmo-kept -p youmo-themes -p youmo-zip -p youmo-scene
           -p youmo-replay -p youmo-voice -p youmo-os-file -p youmo-wire -p youmo-desk
 
-      # The products the sentence models run, scalar against this CPU's SIMD loops, µs per call; whole scores need the
-      # text pack's models, which this job does not download
+      # The products the sentence models run, scalar against this CPU's SIMD loops, µs per call: the runners are of
+      # several makes, some with a loop no machine here has, so each run says whose numbers these are (the test above says
+      # which loops it skipped). Whole scores need the text pack's models, which this job does not download
       - name: Time the kernels
         working-directory: lib/engine-rs
         run: |
+          $cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
+          $cpu
           cargo bench --locked -p youmo-engine-kernel | Tee-Object -Variable out
-          "### Kernels on ${{ matrix.name }}`n``````n$($out -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
+          "### Kernels on ${{ matrix.name }}, $cpu`n``````n$($out -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Build the text service, the engine and the probes
         working-directory: win

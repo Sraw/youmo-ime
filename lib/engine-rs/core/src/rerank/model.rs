@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::json::{self, Value};
-use super::kernel::{MatrixKernel, Scalar, exp_f, gelu_all, log_sums_f};
+use super::kernel::{MatrixKernel, Scalar, exp_f};
 use super::matrix::Matrix;
 use super::safetensors::Safetensors;
 use crate::data::{DataError, Result, ensure};
@@ -95,6 +95,7 @@ pub struct SentenceModel<'a> {
     pos: Vec<f32>,
     blocks: Vec<Block<'a>>,
     ln_f: Norm,
+    kernel: &'static dyn MatrixKernel,
     pub license: Text,
     /// Whose text the weights were trained on: travels with them.
     pub attribution: Text,
@@ -260,7 +261,7 @@ impl<'a> SentenceModel<'a> {
                 layer_norm(x, &b.ln2, &mut y[j * width..(j + 1) * width]);
             }
             b.fc.apply_many(&y, m, &b.fc_bias, &mut hidden);
-            gelu_all(&mut hidden[..m * 4 * width]);
+            self.kernel.gelu_all(&mut hidden[..m * 4 * width]);
             b.out.times_many(&hidden, m, &mut add);
             for j in 0..m {
                 let x = &mut outs[j * width..(j + 1) * width];
@@ -367,7 +368,7 @@ impl<'a> SentenceModel<'a> {
                     normed[j * width..(j + 1) * width].copy_from_slice(self.normed(n));
                 }
                 self.tok.times_many(&normed, m, logits);
-                log_sums_f(logits, m, vocab, &mut sums);
+                self.kernel.log_sums(logits, m, vocab, &mut sums);
                 for (j, n) in batch.iter().enumerate() {
                     let _ = n.log_sum.set(sums[j]);
                 }
@@ -396,7 +397,8 @@ impl<'a> SentenceModel<'a> {
         Self::load_with(bytes, unpack, &Scalar)
     }
 
-    /// [`SentenceModel::load`] with the int8 products on `kernel` (the app's SIMD one): the same bits as [`Scalar`].
+    /// [`SentenceModel::load`] with the int8 products and the loops over floats on `kernel` (the app's SIMD one): the
+    /// same bits as [`Scalar`].
     pub fn load_with(bytes: &'a [u8], unpack: bool, kernel: &'static dyn MatrixKernel) -> Result<SentenceModel<'a>> {
         let file = Safetensors::new(bytes)?;
         let meta = |k: &str| file.metadata.get(&u16s(k));
@@ -450,6 +452,7 @@ impl<'a> SentenceModel<'a> {
             pos,
             blocks,
             ln_f,
+            kernel,
             license: meta("license").cloned().unwrap_or_default(),
             attribution: meta("attribution").cloned().unwrap_or_default(),
             index,

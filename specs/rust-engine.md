@@ -576,10 +576,27 @@ per line.
   converter (`opencc-s2tw.data` read in place) and the status area. They know no input context type nor key pipeline: a context is a key the caller keeps (never reused), keys come in as sym and
   states, and their callbacks come out in order as `ModuleEvent`s. `tests/chinese_converter_golden.rs` holds s2tw to
   ime-eval's 82,800 OpenCC cases; `tests/chinese_addons.rs` ports ChineseAddonsTest's module cases.
-- `kernel` (`youmo-engine-kernel`): youmo-matrix's C++ kernel as that `MatrixKernel`, the one crate besides the
-  bindings with `unsafe`: SDOT where the CPU has dotprod (detected at run time) and the columns are 16s, NEON's
-  widening multiplies (MLAL) for several vectors, else the scalar loop; the scalar bits on each, held by its tests,
-  and `cargo bench -p youmo-engine-kernel` times them on the models' shapes.
+- `kernel` (`youmo-engine-kernel`): that `MatrixKernel` in SIMD, the one crate besides the bindings with `unsafe`, a
+  `Kind` a loop, `Simd::best` the best the CPU reports (the binding takes it where no kernel is named: every platform but
+  Android). Each gives the scalar bits, held by its tests, which say on stderr which loops this CPU skipped;
+  `cargo bench -p youmo-engine-kernel` times them on the models' shapes. On arm64, youmo-matrix's C++ kernel: SDOT where
+  the CPU has dotprod and the columns are 16s, NEON's widening multiplies (MLAL) for several vectors, else the scalar loop.
+  On x86-64 (`x64.rs`), whatever the shape:
+
+  | `Kind` | Asks for | Whose | A row's 16 or 32 columns |
+  |---|---|---|---|
+  | `AvxVnni` | `avxvnni`, `avx2` | Intel since Alder Lake, AMD since Zen 5 | VPDPBUSD on w + 128 and x, 128 × Σx taken off once a vector |
+  | `Avx512Vnni` | `avx512vnni`, `avx512vl`, `avx2` | Intel Ice Lake, Tiger Lake, Rocket Lake and servers since Cascade Lake; AMD since Zen 4 | the same loop in the other encoding, 256 bits too |
+  | `Avx2` | `avx2` | Intel since Haswell (not its small cores before Gracemont, so no Pentium Silver or the like), AMD since Excavator and Zen | PMADDUBSW on \|w\| and x with w's sign, then PMADDWD by ones |
+  | `Sse41` | `sse4.1` | nearly all the rest | the same at 128 bits |
+
+  The 10th generation of Intel's Core is split: Ice Lake's has VNNI, Comet Lake's AVX2 alone. `is_x86_feature_detected!`
+  answers for AVX's registers and AVX-512's only where the system saves them too (OSXSAVE, then XCR0 by XGETBV: bits 1–2,
+  and 5–7 for AVX-512). A -128 among the activations, which quantize never gives, sends SSE4.1's and AVX2's to the scalar
+  loop. The x86-64 kernels also run the core's own quantize, GELU and log-sums, compiled for AVX2 or SSE4.1: the same
+  source, so the same bits (the crate never enables FMA), `floor` an instruction and several numbers at a time. AVX-512's
+  encoding and the CPUs without one loop or another are tested by Intel's SDE (`sde -icl`, `-spr`, `-hsw`, `-nhm`,
+  `-mrm -- <the tests' exe>`), and by CI on a runner that has it.
 - `ffi` (`youmo-engine-ffi`, a cdylib): the engine bound for Android and the JVM tests by UniFFI, one exported
   `RustEngine` whose methods are `EngineDoors`' (texts cross as UTF-16, lone surrogates kept). It owns the mapped
   files and the engine over them as layered self-cells (`owner`), maps what the app's `EngineListener` opens (a
@@ -708,6 +725,18 @@ per line.
   the engine of a build beside its own. What goes into a field goes through one `Text` a field: an edit session puts in all
   that is due by then, as the program may put it off (`text.rs`). `win/tools/stage-dev.sh` builds both, with the engine's
   `log` feature; `install-dev.ps1` registers them, in the test VM alone.
+  **Not built: its 性能档位.** The
+  other platforms choose 自动 by the CPU's name or facts (`settings`' `device::Profile`: MIDR, i8mm, dotprod) or fix it (iOS:
+  `HIGH`); for x86-64 `Profile` knows only `MEDIUM`, unread, so Windows must not ask it. Windows is to start at `HIGH` (the
+  engine's process says `LOW` now) and time the models once they are read: on the engine's own thread after the warming, on a
+  fixed text with the context read, five readings of six characters on the 4M model and two on the 25M, which is what a key the
+  gate sends on costs. The limit is **50 ms** (half the time between a quick typist's keys): the first pass within it ends
+  the timing and `HIGH` stays; a pass past 150 ms ends it too, at `MEDIUM`; between them it is timed again, five passes at
+  most (a process just started may sit on a small core), and `MEDIUM` if none is within the limit. Keys that wait are
+  answered between two passes. The `MEDIUM` is for this run of the process, said in the log, timed anew at the next start,
+  and only where the level is 自动, never over the user's own. A core of an i5-1235U's small
+  ones takes 15 ms by VNNI, 21 by AVX2 or SSE4.1 and 95 by the scalar loop, so only a CPU without SSE4.1, or one far slower
+  than these, drops.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
   `ios/project.yml`). Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs

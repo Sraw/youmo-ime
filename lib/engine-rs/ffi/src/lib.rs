@@ -96,7 +96,7 @@ use youmo_engine::runtime::upkeep::Start;
 use youmo_engine::session::{Action, Clock};
 use youmo_engine::store::Executor;
 use youmo_engine::text::Text;
-use youmo_engine_kernel::{Kind, Neon};
+use youmo_engine_kernel::{Kind, Simd};
 
 #[cfg(feature = "binding")]
 uniffi::setup_scaffolding!();
@@ -143,8 +143,8 @@ pub struct RsStart {
     pub reads_ahead: bool,
     /// Traditional characters read as simplified by learning (OpenCC's tables, opened through the listener).
     pub simplifier: bool,
-    /// The sentence model's kernel by `NativeMatrixKernel`'s names (PORTABLE, MLAL, SDOT; SDOT only where the CPU
-    /// reports it or [kernel_tested]); none: the best this CPU reports.
+    /// The sentence model's kernel by its name (`NativeMatrixKernel`'s PORTABLE, MLAL, SDOT, or an x86-64 one; SDOT
+    /// only where the CPU reports it or [kernel_tested]); none: the best this CPU reports.
     pub kernel: Option<String>,
     /// The app's CPU profile ran SDOT on every core and it passed (`SdotTrial.PASSED`): SDOT taken even where the CPU
     /// does not report it, as Kotlin's `useKernel(kind, tested)`.
@@ -249,13 +249,13 @@ pub struct RsDoorStats {
     pub core_nanos: u64,
 }
 
-fn kernel_of(name: Option<&str>, tested: bool) -> &'static Neon {
-    let kind = name.and_then(Kind::named).unwrap_or(Kind::Sdot);
+fn kernel_of(name: Option<&str>, tested: bool) -> &'static Simd {
+    let kind = name.and_then(Kind::named).unwrap_or(Kind::BEST);
     if tested {
         // SAFETY: the app's CPU profile ran SDOT on each core and it passed
-        unsafe { Neon::of_tested(kind) }
+        unsafe { Simd::of_tested(kind) }
     } else {
-        Neon::of(kind)
+        Simd::of(kind)
     }
 }
 
@@ -1072,7 +1072,7 @@ impl RustEngine {
         self.broken.load(Ordering::SeqCst)
     }
 
-    /// The sentence model's kernel in use (PORTABLE, MLAL, SDOT).
+    /// The sentence model's kernel in use, by its name ([RsStart::kernel]).
     pub fn kernel(&self) -> String {
         self.kernel.name().to_string()
     }
