@@ -171,7 +171,7 @@ abstract class BaseInputView(
 
     protected open val undoBottomLimit: Int get() = rootView.height - (rootWindowInsets?.let(::floatingBottomInset) ?: 0)
 
-    /** Floating: the chip goes on the keyboard's side toward the screen's middle ([UndoChipPlacement.floating]). */
+    /** Floating: the chip goes on the keyboard's side toward the screen's middle. */
     protected open fun undoFloating(keyboard: Rect, screen: Rect): Boolean = false
 
     protected open fun undoStrip(out: Rect): Boolean = false
@@ -739,7 +739,7 @@ abstract class BaseInputView(
     }
 
     /**
-     * Grown anew from [pressed] where the window went to the candidate's other side ([CardNav.growsAnew]);
+     * Grown anew from [pressed] where the window went to the candidate's other side;
      * else changed in place (grown on each tap, it went blank for two frames).
      */
     private fun showStep(menu: ListPopupWindow, nav: RustCardNav, pressed: View) {

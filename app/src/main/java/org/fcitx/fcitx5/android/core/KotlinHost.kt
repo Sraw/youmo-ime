@@ -52,7 +52,7 @@ import org.fcitx.fcitx5.android.host.ConfigWriter
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.FilePkgDataDir
 import org.fcitx.fcitx5.android.host.HandwritingRetire
-import org.fcitx.fcitx5.android.host.HostCore
+import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.InputMethodEntries
 import org.fcitx.fcitx5.android.host.KeySyms
@@ -117,8 +117,9 @@ class KotlinHost(
         }
 
         class App(private val bridge: EngineBridge) : EngineSide {
-            override fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) =
+            override fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) {
                 bridge.aside(im) { bridge.engines.onEvent(im, event, arg, learning, payload) }
+            }
 
             override fun data(): HostConfig = bridge.data()
 
@@ -379,7 +380,7 @@ class KotlinHost(
     override suspend fun reset(drop: Boolean) = onHost { reset(drop) }
     override suspend fun dropPredictions() = onHost { dropPredictions() }
     override suspend fun clearTyped(keyboard: (im: String) -> Any?) = onHost { clearTyped(keyboard) }
-    override suspend fun retype(typing: HostCore.Retyping, keyboard: Any?) = onHost { retype(typing, keyboard) }
+    override suspend fun retype(typing: Retyping, keyboard: Any?) = onHost { retype(typing, keyboard) }
     override suspend fun moveCursor(position: Int) = onHost { moveCursor(position) }
 
     override suspend fun availableIme() = withContext(dispatcher) { InputMethodCatalog.LISTED.map { InputMethodEntries.of(it.name) }.toTypedArray() }

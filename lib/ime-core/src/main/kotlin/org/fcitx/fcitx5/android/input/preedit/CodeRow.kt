@@ -12,11 +12,4 @@ object CodeRow {
         val at = ((if (cursor in 0 until offset) offset - 1 else offset) - aux).coerceIn(0, preedit.length)
         return preedit.codePointCount(0, at)
     }
-
-    /** Null where [x] is in sight with [margin] already. */
-    fun scrollFor(x: Int, margin: Int, scroll: Int, seen: Int): Int? = when {
-        x - margin < scroll -> x - margin
-        x + margin > scroll + seen -> x + margin - seen
-        else -> null
-    }?.coerceAtLeast(0)
 }

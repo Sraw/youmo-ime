@@ -5,37 +5,10 @@
 package org.fcitx.fcitx5.android.input.bar
 
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CandidateBarHeightTest {
-
-    @Test
-    fun pinyinAddsALineAboveAndZhuyinNoHeight() {
-        // text sp, style, bar dp; off, the bar follows the text and the default keeps the old bar
-        val table = listOf(
-            Triple(14, ReadingStyle.OFF, 28),
-            Triple(20, ReadingStyle.OFF, 40),
-            Triple(28, ReadingStyle.OFF, 56),
-            Triple(14, ReadingStyle.PINYIN, 36),
-            Triple(20, ReadingStyle.PINYIN, 52),
-            Triple(28, ReadingStyle.PINYIN, 73),
-            Triple(20, ReadingStyle.ZHUYIN, 40),
-            Triple(28, ReadingStyle.ZHUYIN, 56),
-        )
-        for ((sp, style, dp) in table) assertEquals("$sp $style", dp, CandidateBarHeight.dp(sp, style))
-    }
-
-    @Test
-    fun theThemesHeightScalesTheBarNotItsReadings() {
-        // `bar height=` of the bar 候选字号 gives, rounded; the readings' line added as it is
-        assertEquals(40, CandidateBarHeight.dp(20, ReadingStyle.OFF, 100.0))
-        assertEquals(48, CandidateBarHeight.dp(20, ReadingStyle.OFF, 120.0))
-        assertEquals(32, CandidateBarHeight.dp(20, ReadingStyle.OFF, 80.0))
-        assertEquals(39, CandidateBarHeight.dp(14, ReadingStyle.OFF, 140.0))
-        assertEquals(48 + 12, CandidateBarHeight.dp(20, ReadingStyle.PINYIN, 120.0))
-    }
 
     @Test
     @Uat("PY-111")

@@ -11,12 +11,13 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.input.keys.KeyLists
-import org.fcitx.fcitx5.android.input.keys.UserList
-import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.input.keys.KeyLists
+import org.fcitx.fcitx5.android.input.keys.UserList
+import org.fcitx.fcitx5.android.scene.keys.KeyId
+import org.fcitx.fcitx5.android.uat.keyLists
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -61,7 +62,7 @@ class KotlinHostKeyboardTest {
     }
 
     private fun setList(key: String, vararg symbols: String) =
-        AppPrefs.getInstance().internal.keyLists.setValue(KeyLists.of(mapOf(KeyId(key) to UserList(off = false, items = symbols.toList()))).serialize())
+        AppPrefs.getInstance().internal.keyLists.setValue(keyLists(mapOf(KeyId(key) to UserList(off = false, items = symbols.toList()))).serialize())
 
     private fun shownText(text: String): View? =
         KeyboardHarness.all(h.inputView).firstOrNull { it is TextView && it.text.toString() == text && h.shown(it) }

@@ -13,9 +13,7 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.Capability
-import org.fcitx.fcitx5.android.host.HostCore
 import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.host.Key
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.FieldPolicy
@@ -248,7 +246,7 @@ class EngineReplay(
     }
 
     fun pickAt(index: Int) {
-        // as the bar picks it (HostCore.select): the index among all of them
+        // as the bar picks it: the index among all of them
         assertTrue("candidate $index not taken of ${candidates.take(SHOWN)}", core.select(index))
         flush()
         pause()

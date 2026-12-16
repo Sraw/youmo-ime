@@ -15,7 +15,6 @@ import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.OfferedWord
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
-import org.fcitx.fcitx5.android.host.KeyRouter
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -596,32 +595,32 @@ class TablesUatTest {
         "二笔: 拼 on, hao is 好 and 拼 stays on; off, a code again" to { with(HostReplay(im = InputMethodCatalog.ERBI)) {
             lookUpKey()
             type("hao")
-            assertTrue(row, row.startsWith(KeyRouter.LOOKING_UP))
+            assertTrue(row, row.startsWith(LOOKING_UP))
             assertTrue(candidates.toString(), "好" in candidates)
             pick("好")
             type("ni")
-            assertTrue(row, row.startsWith(KeyRouter.LOOKING_UP))
+            assertTrue(row, row.startsWith(LOOKING_UP))
             pick("你")
             expectText("好你")
             lookUpKey()
             type("wch")
             assertEquals("汪", candidates.first())
-            assertTrue(row, !row.startsWith(KeyRouter.LOOKING_UP))
+            assertTrue(row, !row.startsWith(LOOKING_UP))
         } },
         "二笔: 拼 on, switched away and back, still on; 仓颉's its own, off" to { with(HostReplay(im = InputMethodCatalog.ERBI)) {
             lookUpKey()
             ime(InputMethodCatalog.CANGJIE)
             type("hao")
-            assertTrue(row, !row.startsWith(KeyRouter.LOOKING_UP))
+            assertTrue(row, !row.startsWith(LOOKING_UP))
             ime(InputMethodCatalog.ERBI)
             type("hao")
-            assertTrue(row, row.startsWith(KeyRouter.LOOKING_UP))
+            assertTrue(row, row.startsWith(LOOKING_UP))
             assertTrue(candidates.toString(), "好" in candidates)
         } },
         "二笔: a code typed goes into the lookup as the key is pressed" to { with(HostReplay(im = InputMethodCatalog.ERBI)) {
             type("hao")
             lookUpKey()
-            assertTrue(row, row.startsWith(KeyRouter.LOOKING_UP))
+            assertTrue(row, row.startsWith(LOOKING_UP))
             assertTrue(candidates.toString(), "好" in candidates)
         } },
         "自然码: off mid-lookup, a word picked of it is put in, its letters after it a code again" to { with(HostReplay(im = InputMethodCatalog.ZIRANMA)) {
@@ -631,7 +630,7 @@ class TablesUatTest {
             expectText("")
             lookUpKey()
             expectText("你")
-            assertTrue(row, !row.startsWith(KeyRouter.LOOKING_UP))
+            assertTrue(row, !row.startsWith(LOOKING_UP))
             assertTrue(row, row.startsWith("hao"))
         } },
         "自然码: off with nothing picked, nothing put in, the ' dropped" to { with(HostReplay(im = InputMethodCatalog.ZIRANMA)) {
@@ -643,7 +642,7 @@ class TablesUatTest {
         } },
         "五笔: z still looks up one word, marked" to { with(HostReplay(im = InputMethodCatalog.WUBI)) {
             type("zhao")
-            assertTrue(row, row.startsWith(KeyRouter.LOOKING_UP))
+            assertTrue(row, row.startsWith(LOOKING_UP))
             pick("好")
             expectText("好")
             type("wqiy")
@@ -653,14 +652,14 @@ class TablesUatTest {
             with(HostReplay(im = im)) {
                 lookUpKey()
                 type("wqiy")
-                assertTrue(row, !row.startsWith(KeyRouter.LOOKING_UP))
+                assertTrue(row, !row.startsWith(LOOKING_UP))
                 assertEquals("你", candidates.first())
             }
         } },
         "仓颉: a lookup it had no key for, marked" to { with(HostReplay(im = InputMethodCatalog.CANGJIE)) {
             lookUpKey()
             type("hao")
-            assertTrue(row, row.startsWith(KeyRouter.LOOKING_UP))
+            assertTrue(row, row.startsWith(LOOKING_UP))
             assertTrue(candidates.toString(), "好" in candidates)
             pick("好")
             expectText("好")
@@ -675,5 +674,10 @@ class TablesUatTest {
     fun erbisSemicolonTypesItsCode() = with(HostReplay(im = InputMethodCatalog.ERBI)) {
         type("hl;")
         expectText("号")
+    }
+
+    private companion object {
+        // what the row of a lookup starts with
+        const val LOOKING_UP = "拼"
     }
 }

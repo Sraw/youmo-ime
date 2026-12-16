@@ -27,7 +27,6 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -50,7 +49,6 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
-import org.fcitx.fcitx5.android.until as waitUntil
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -70,6 +68,7 @@ import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import org.fcitx.fcitx5.android.until as waitUntil
 
 /** Handwriting over a fake engine; what the strokes are read as is the recognizer's tests', not asserted here. */
 @RunWith(RobolectricTestRunner::class)
@@ -375,10 +374,10 @@ class HandwritingUatTest {
     fun backspaceTakesTheLastStrokeBack() {
         start()
         stroke(0.2f, 0.5f, 0.8f, 0.5f)
-        assertEquals(1, pad.strokes.size)
+        assertEquals(1, pad.finished.size)
         h.api.calls.clear()
         h.tap(h.describedKey("Backspace"))
-        until("taken back") { pad.strokes.isEmpty() }
+        until("taken back") { pad.finished.isEmpty() }
         assertFalse(h.api.calls.toString(), h.api.calls.any { it.startsWith("sendKey") })
     }
 
@@ -398,10 +397,10 @@ class HandwritingUatTest {
             start()
             stroke(0.5f, 0.2f, 0.3f, 0.8f)
             until("read while writing") { h.api.calls.any { it.startsWith("offerInk") } }
-            assertEquals("still writing", 1, pad.strokes.size)
+            assertEquals("still writing", 1, pad.finished.size)
             stroke(0.5f, 0.4f, 0.7f, 0.8f)
             h.advance(1500)
-            until("wiped") { pad.strokes.isEmpty() }
+            until("wiped") { pad.finished.isEmpty() }
         } finally {
             shared.reader = was
         }
@@ -417,16 +416,16 @@ class HandwritingUatTest {
             stroke(0.3f, 0.2f, 0.5f, 0.8f)
             stroke(0.5f, 0.4f, 0.7f, 0.8f)
             h.advance(500)
-            until("finished") { pad.strokes.isEmpty() }
+            until("finished") { pad.finished.isEmpty() }
             pause.setValue(HandwritingPause.Slowest)
             stroke(0.2f, 0.5f, 0.8f, 0.5f)
             h.advance(1000)
             Thread.sleep(200)
             h.idle()
-            assertEquals(1, pad.strokes.size)
+            assertEquals(1, pad.finished.size)
             stroke(0.5f, 0.2f, 0.5f, 0.8f)
             h.advance(1600)
-            until("finished again") { pad.strokes.isEmpty() }
+            until("finished again") { pad.finished.isEmpty() }
         } finally {
             pause.setValue(pause.defaultValue)
         }
@@ -449,7 +448,7 @@ class HandwritingUatTest {
         h.idle()
         assertTrue(h.toolbarHandwriting()!!.checked())
         stroke(0.2f, 0.5f, 0.8f, 0.5f)
-        assertEquals(1, pad.strokes.size)
+        assertEquals(1, pad.finished.size)
     }
 
     @Test

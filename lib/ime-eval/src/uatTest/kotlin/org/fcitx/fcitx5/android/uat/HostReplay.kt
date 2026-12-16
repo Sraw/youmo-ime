@@ -10,16 +10,15 @@ import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleData
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleFiles
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleInputs
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsQuickPhraseEntry
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.OfferedWord
 import org.fcitx.fcitx5.android.engine.session.WordOffer
 import org.fcitx.fcitx5.android.host.CandidateEntry
-import org.fcitx.fcitx5.android.host.HostCore
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.HostStrings
-import org.fcitx.fcitx5.android.host.Key
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.FieldPolicy
@@ -43,6 +42,8 @@ class HostReplay(
     strings: HostStrings = HostStrings.ENGLISH,
     /** The first field's name, as ContextMemory.field names it. */
     private val firstField: String = "field1",
+    /** The user's own quick phrases. */
+    quickPhrases: List<RsQuickPhraseEntry> = emptyList(),
 ) {
     var field: EngineReplay.Field = field
         private set
@@ -89,7 +90,7 @@ class HostReplay(
 
     val remembered = ArrayList<OfferedWord>()
 
-    val core = UatHost(MODULES, strings, ::apply)
+    val core = UatHost(MODULES.copy(files = MODULES.files.copy(mine = quickPhrases)), strings, ::apply)
 
     fun uptimeMillis(): Long = core.uptimeMillis()
 
@@ -254,7 +255,7 @@ class HostReplay(
         pause()
     }
 
-    /** The code row tapped at [offset] into [row] (the `|` counts): the cursor placed as CodeRow.tapAt finds it, sent via HostCore.moveCursor. */
+    /** The code row tapped at [offset] into [row] (the `|` counts): the cursor placed as CodeRow.tapAt finds it, sent via the host. */
     fun tapRow(offset: Int) {
         core.moveCursor(CodeRow.tapAt(offset, rowCursor, rowAux, preedit))
         recalled()

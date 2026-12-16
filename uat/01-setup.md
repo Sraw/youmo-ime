@@ -23,7 +23,7 @@
 - **前提**：B0-设置，在 **输入法** 里添加"五笔"（列表：拼音、英文、五笔）。
 - **操作**：按住"五笔"左边的 **═** 拖到最上面；回到测试页点「普通文本」框；连续快速点地球键三次（每两下之间不到 1 秒：停久了再点是回到上一个用的输入法，见 SET-26），每次看空格键上的名字。
 - **预期**：列表顺序变成五笔、拼音、英文；键盘先是当前输入法，地球键依次切到列表里的下一个，到最后一个再回到第一个，空格键上的名字跟着变。
-- **JVM**：`ImeSwitchUatTest.draggedFirstTheGlobeKeyGoesInTheNewOrder`（长按 ═ 拖到最上：列表和存下的顺序是五笔、拼音、英文；键盘上地球键从当前的拼音依次切到英文、五笔、再回拼音，空格键上的名字跟着变；宿主的轮换本身见 ime-core `InputContextsTest`）；设备上不跑。
+- **JVM**：`ImeSwitchUatTest.draggedFirstTheGlobeKeyGoesInTheNewOrder`（长按 ═ 拖到最上：列表和存下的顺序是五笔、拼音、英文；键盘上地球键从当前的拼音依次切到英文、五笔、再回拼音，空格键上的名字跟着变；宿主的轮换本身见 Rust 引擎的测试）；设备上不跑。
 
 ### SET-06 [P1] 删除输入法
 - **前提**：B0-设置，在 **输入法** 里添加"双拼"。
@@ -93,7 +93,7 @@
 - **前提**：双拼的配置还是 0.4 留下的样子（同 SET-14），方案是紫光（再分别试智能ABC、中文之星、拼音加加、国标）。
 - **操作**：打开测试页点「普通文本」框，换到双拼；看键盘上方的提示；看 **输入法 → 双拼 → 方案**；收起键盘再点一次框；重启手机后再点框。另：在 0.5 新装上恢复一个方案是紫光的 0.4 备份，再恢复一个没改过方案的 0.4 备份。
 - **预期**：第一次弹出时上方提示「你用的紫光双拼已不再提供，已改成小鹤双拼，可在双拼设置里换。」（普通提示的样子，不是出错的样子），方案是小鹤；之后再弹出、重启后都不再提示。之前在紫光下学到的、固定的词还在 **已学条目** 里，标着紫光，能忘掉。恢复紫光的备份后同样改成小鹤并提示一次；恢复没改过方案的备份后是自然码（0.4 的默认），不提示。
-- **JVM**：`KotlinHostSchemeTest.aDroppedSchemeIsXiaoheAndTheUserIsToldOnce`（五个方案各一遍：小鹤，写回配置，提示一次、普通样子，重启后不再提示）、`KotlinHostSchemeTest.aZeroFourBackupRestoredHasItsSchemeRead`（新装上恢复备份：0.4 的紫光改成小鹤并提示，0.4 的没有方案是自然码，0.5 的没有方案是小鹤）、`SchemeMigrationTest`（ime-core）、`EnginesLearningTest.aPinUnderADroppedSchemeIsListedAndTakenOff`（紫光下固定的词照样列出、能去掉）、`LearnedItemsFragmentTest`（已学条目里标着旧方案的名字）；设备上不跑。
+- **JVM**：`KotlinHostSchemeTest.aDroppedSchemeIsXiaoheAndTheUserIsToldOnce`（五个方案各一遍：小鹤，写回配置，提示一次、普通样子，重启后不再提示）、`KotlinHostSchemeTest.aZeroFourBackupRestoredHasItsSchemeRead`（新装上恢复备份：0.4 的紫光改成小鹤并提示，0.4 的没有方案是自然码，0.5 的没有方案是小鹤）、`SchemeMigrationTest`（ime-core）、`LearnedItemsFragmentTest`（已学条目里标着旧方案的名字）；设备上不跑。
 
 ### SET-18 [P0] 鸿蒙：没有文字包时键盘说先导入，能切走
 - **前提**：B0，鸿蒙；在 App 首页点 **删除 → 删除**，删掉文字包。

@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import com.sun.jna.internal.Cleaner
-import org.fcitx.fcitx5.android.host.HostCore
+import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutCommands
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutCommands.Said
 import org.fcitx.fcitx5.android.input.shortcut.ClearedText
@@ -16,8 +16,7 @@ import java.util.Calendar
 import java.util.WeakHashMap
 
 /**
- * What 恢复 puts back, kept by the board crate's `ClearedText` through plain JNI (the ffi crate's `edit_door.rs`), as
- * ime-core's [ClearedText]. Main thread only; nothing calls back. Where the library did not load nothing is kept.
+ * What 恢复 puts back, kept by the board crate's `ClearedText` through plain JNI (the ffi crate's `edit_door.rs`). Main thread only; nothing calls back. Where the library did not load nothing is kept.
  */
 class RustClearedText {
     // at the first call, not with the service: by then the library is loaded off the main thread
@@ -32,7 +31,7 @@ class RustClearedText {
     internal fun numberOf(field: Any): Long = numbers.getOrPut(field) { ++last }
 
     /** What was being typed at the last clear that kept it: remembering one forgets any before. */
-    internal var typed: HostCore.Retyping? = null
+    internal var typed: Retyping? = null
 
     private fun call(op: Int, field: Long = 0, selection: Boolean = false, read: String? = null): Boolean {
         if (handle == NOT_LOADED) return false
@@ -45,19 +44,16 @@ class RustClearedText {
         call(FORGET)
     }
 
-    /** [ClearedText.deleting]. */
     fun deleting(field: Any, selection: Boolean, read: (before: Int, after: Int) -> ClearedText.Read?) {
         val number = numberOf(field)
         val now = if (call(READS, number, selection)) read(ClearedText.READ_BEFORE, ClearedText.READ_AFTER) else null
         call(DELETING, number, selection, now?.let { packed(it.field, it.at) })
     }
 
-    /** [ClearedText.edited]. */
     fun edited() {
         call(EDITED)
     }
 
-    /** [ClearedText.moved]. */
     fun moved() {
         call(MOVED)
     }
@@ -80,8 +76,7 @@ class RustClearedText {
 }
 
 /**
- * What a key's shortcut does to the field, decided by the board crate's `shortcut_commands` through plain JNI, as ime-core's
- * [KeyShortcutCommands]. Main thread only. It keeps nothing but [cleared], which no callback finds in use: an edit made
+ * What a key's shortcut does to the field, decided by the board crate's `shortcut_commands` through plain JNI. Main thread only. It keeps nothing but [cleared], which no callback finds in use: an edit made
  * from one tells it so at once. Where the library did not load nothing is run.
  */
 class RustShortcutCommands(
@@ -95,11 +90,10 @@ class RustShortcutCommands(
         KeyShortcut.None -> {}
     }
 
-    /** [KeyShortcutCommands.clear]. */
-    fun clear(typing: HostCore.Retyping?, field: Any? = port.field) {
+    fun clear(typing: Retyping?, field: Any? = port.field) {
         if (field == null || field !== port.field) return
-        if (typing?.keys != null) cleared.typed = typing
-        call(if (typing == null) CLEAR else if (typing.keys != null) CLEAR_TYPED else CLEAR_LOST)
+        if (typing?.typable == true) cleared.typed = typing
+        call(if (typing == null) CLEAR else if (typing.typable) CLEAR_TYPED else CLEAR_LOST)
     }
 
     fun restore() = call(RESTORE)

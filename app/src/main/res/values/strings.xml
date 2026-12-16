@@ -1430,7 +1430,7 @@
         <item quantity="other">%1$d imported words removed</item>
     </plurals>
     <string name="import_restore_failed">Could not bring those words back</string>
-    <!-- the Kotlin host's texts, fcitx's gettext ones (fcitx5, chinese-addons and our po files) -->
+    <!-- the host's texts, fcitx's gettext ones (fcitx5, chinese-addons and our po files) -->
     <string name="host_default_group">Default</string>
     <string name="host_half">(Half)</string>
     <string name="host_offer_forget">Forget word</string>

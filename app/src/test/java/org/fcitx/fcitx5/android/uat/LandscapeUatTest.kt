@@ -11,7 +11,6 @@ import android.text.InputType
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
-import kotlin.math.abs
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -49,6 +48,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /** At redroid's screen turned: 851 × 393 dp. */
 @RunWith(RobolectricTestRunner::class)
@@ -406,7 +406,7 @@ class LandscapeUatTest {
         val top = KeyboardHarness.all(h.inputView).filter { h.shown(it) && it.contentDescription?.toString() in barButtons() }
             .minOf { h.box(it).top }
         val app = top - h.box(h.inputView).top
-        assertTrue("app $app px", app >= KeyboardHeightCap.MIN_APP_DP * density - 2)
+        assertTrue("app $app px", app >= Shipped.MIN_APP_DP * density - 2)
         assertTrue("keys ${h.box(h.keyboard).height()}", h.box(h.keyboard).height() >= 4 * KeyboardHeightCap.MIN_ROW_DP * density - 2)
         h.capture("LandscapeUatTest/tallest")
     }

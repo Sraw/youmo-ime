@@ -1,0 +1,61 @@
+Place(left=511, top=308, slide=Down)
+Place(left=524, top=321, slide=Up)
+Place(left=90, top=195, slide=Up)
+Place(x=511, y=876, below=false)
+357 588
+Spot(left=357, top=195)
+null
+3
+Place(left=601, top=812, slide=Left)
+Place(left=474, top=275, slide=Up)
+Place(left=527, top=628, slide=Up)
+Place(x=544, y=510, below=false)
+657 244
+Spot(left=657, top=628)
+null
+6
+Place(left=860, top=434, slide=Down)
+Place(left=162, top=411, slide=Down)
+Place(left=376, top=762, slide=Up)
+Place(x=860, y=1517, below=true)
+512 548
+Spot(left=512, top=762)
+null
+0
+Place(left=371, top=226, slide=Up)
+Place(left=532, top=337, slide=Up)
+Place(left=407, top=494, slide=Up)
+Place(x=371, y=502, below=false)
+112 727
+Spot(left=112, top=563)
+296
+0
+Place(left=775, top=32, slide=Down)
+Place(left=251, top=507, slide=Down)
+Place(left=325, top=98, slide=Up)
+Place(x=775, y=1048, below=true)
+767 896
+Spot(left=767, top=648)
+57
+0
+Place(left=618, top=137, slide=Down)
+Place(left=645, top=440, slide=Up)
+Place(left=163, top=723, slide=Up)
+Place(x=618, y=192, below=false)
+873 406
+Spot(left=873, top=723)
+null
+6
+Place(left=609, top=92, slide=Down)
+Place(left=460, top=263, slide=Up)
+Place(left=273, top=587, slide=Up)
+Place(x=661, y=801, below=false)
+441 761
+Spot(left=423, top=587)
+null
+4
+Place(left=144, top=290, slide=Down)
+Place(left=350, top=599, slide=Down)
+Place(left=378, top=346, slide=Up)
+Place(x=144, y=619, below=false)
+31940 more, 924b1441e0d5d6d07f95d62c49e4c0d1d1c54ce34cfabd2e4be64a6b395c2889

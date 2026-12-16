@@ -65,27 +65,5 @@ class CodePointsPropertyTest {
         }
     }
 
-    @Test
-    fun lengthOfFirstMatchesTheOracle() {
-        val random = Random(20260924)
-        repeat(20_000) {
-            val text = random.utf16(12)
-            val count = random.nextInt(15)
-            assertEquals("'${text.escaped()}' first $count", oracleFirst(text, count), CodePoints.lengthOfFirst(text, count))
-        }
-    }
-
-    /** On well-formed text the two directions agree with `codePointCount` for the whole string. */
-    @Test
-    fun wellFormedTextIsMeasuredWholeFromEitherEnd() {
-        val random = Random(20260925)
-        repeat(5_000) {
-            val text = random.wellFormed(12)
-            val n = text.codePointCount(0, text.length)
-            assertEquals(text.length, CodePoints.lengthOfLast(text, n))
-            assertEquals(text.length, CodePoints.lengthOfFirst(text, n))
-        }
-    }
-
     private fun String.escaped() = map { if (it.isSurrogate()) "\\u%04X".format(it.code) else "$it" }.joinToString("")
 }

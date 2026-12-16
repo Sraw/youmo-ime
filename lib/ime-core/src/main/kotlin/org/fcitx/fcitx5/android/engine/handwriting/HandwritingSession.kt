@@ -75,7 +75,6 @@ class HandwritingSession(
 
     private val predictions = Predictions(predictor, words, user, block, forgotten, habits = habits) { learning }
 
-
     private val pager = Pager(pageSize)
 
     // keyed by record: seqs are reissued after an undo

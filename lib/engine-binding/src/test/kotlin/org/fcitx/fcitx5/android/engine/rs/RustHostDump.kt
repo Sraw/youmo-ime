@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsAction
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsCandidateEntry
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostEvent
@@ -20,19 +22,19 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RustHost
 import org.fcitx.fcitx5.android.engine.rs.ffi.Time
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.ChineseConverter
+import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.host.OpenCCData
-import org.fcitx.fcitx5.android.host.VirtualHostClock
+import org.fcitx.fcitx5.android.host.StatusEntry
 import java.io.File
 
 /**
- * [HostDump]'s scripts through the host door: the Rust `HostCore` behind [RustHostDoor], typing into the
- * [RustEngine] beside it, each entry's events as the door decodes them, written by [HostDump]'s own writer. The same
- * lines as for the Kotlin core, so the golden files hold a third implementation: the one the app is to call.
+ * lib/engine-rs/host/src/host_dump.rs's scripts through the host door: the Rust `HostCore` behind [RustHostDoor], typing
+ * into the [RustEngine] beside it, each entry's events as the door decodes them, written as `cargo test` writes them.
  */
 class RustHostDump(private val parity: File, private val repo: File) {
 
-    private val files = HostDump(parity, repo)
+    private val files = TestFiles(parity)
 
     fun run(script: String): String {
         val out = StringBuilder()
@@ -50,13 +52,13 @@ class RustHostDump(private val parity: File, private val repo: File) {
                 "chttrans" -> chttrans = value.split(',').filter { it.isNotEmpty() }
                 "info" -> info = value == "1"
                 "firstrun" -> firstRun = value == "1"
-                "options" -> options = HostDump.unesc(value)
+                "options" -> options = unesc(value)
                 else -> error("unknown setup line $l")
             }
             out.append(l).append('\n')
         }
         // the engines' clock, for the platform's own calls (context); the host's entries bring theirs
-        val clock = VirtualHostClock(HostDump.EPOCH)
+        val clock = TestClock()
         val engines = RustEngines(RustEngines.Parts(open = files::open, clock = clock, background = false))
         val pkg = File(repo, "app/src/main/host-assets/pkgdata")
         val modules = RsModuleInputs(
@@ -64,7 +66,7 @@ class RustHostDump(private val parity: File, private val repo: File) {
             background = false,
             data = HostData.data(HostData.converter(repo), File(pkg, "unicode/charselectdata").readBytes()),
         )
-        // the Kotlin core's making is told to no one
+        // the making is told to no one
         val (door, _) = RustHostDoor.open(engines, RsHostSetup(null, firstRun, info, "HIGH", null), modules)
         events(door.configure(options), out)
         for (l in lines.drop(setupLines.size)) line(door, engines, clock, l, out)
@@ -88,7 +90,7 @@ class RustHostDump(private val parity: File, private val repo: File) {
         )
     }
 
-    private fun line(door: RustHostDoor, engines: RustEngines, clock: VirtualHostClock, line: String, out: StringBuilder) {
+    private fun line(door: RustHostDoor, engines: RustEngines, clock: TestClock, line: String, out: StringBuilder) {
         if (line.startsWith("#")) return
         out.append(line).append('\n')
         when {
@@ -114,7 +116,7 @@ class RustHostDump(private val parity: File, private val repo: File) {
         val verb = entry.substringBefore(' ')
         val a = entry.substringAfter(' ', "").split(' ')
         fun int(i: Int) = a[i].toInt()
-        fun rest(i: Int) = HostDump.unesc(a.drop(i).joinToString(" "))
+        fun rest(i: Int) = unesc(a.drop(i).joinToString(" "))
         fun remember(payload: RsAction) = host.sendKey(t, KeySyms.fromUnicode(Keyboard.REMEMBER), 0, false, true, -1, payload)
         var answers = true
         val o: RsHostOut = when (verb) {
@@ -170,7 +172,7 @@ class RustHostDump(private val parity: File, private val repo: File) {
                 RsHostOut(offers, emptyList(), null, null, null)
             }
             "remember" -> remember(RsAction.Remember(int(0), int(1), rest(2)))
-            "unremember" -> remember(RsAction.Unremember(HostDump.unesc(a[0]), HostDump.unesc(a[1])))
+            "unremember" -> remember(RsAction.Unremember(unesc(a[0]), unesc(a[1])))
             "offershown" -> remember(RsAction.OfferShown(int(0)))
             else -> error("unknown entry $entry")
         }
@@ -187,15 +189,15 @@ class RustHostDump(private val parity: File, private val repo: File) {
             "im" -> out.append("= ${host.currentInputMethod()}\n")
             "candidates" -> host.candidates(t, a[0].toInt(), a[1].toInt()).let {
                 out.append("= ${it.size}\n")
-                candidates(it, out)
+                rsCandidates(it, out)
             }
             "actions" -> host.candidateActions(t, a[0].toInt()).forEach { out.append("a\t${it.id}\t${esc(it.text)}\n") }
-            "status" -> statuses(host.statusArea(), out)
+            "status" -> rsStatuses(host.statusArea(), out)
             "punc" -> out.append("= ${pairs(host.punctuationKeys())}\n")
             "startpunc" -> out.append("= ${pairs(host.startPunctuationKeys())}\n")
-            "shown" -> out.append("= ${esc(host.shownText(t, HostDump.unesc(args)))}\n")
+            "shown" -> out.append("= ${esc(host.shownText(t, unesc(args)))}\n")
             "profile" -> out.append("= ${esc(host.profile())}\n")
-            "conf" -> out.append("= ${host.conf(a[0], if (a.size > 1) HostDump.unesc(args.substringAfter(' ')) else null)?.let { esc(it) } ?: "-"}\n")
+            "conf" -> out.append("= ${host.conf(a[0], if (a.size > 1) unesc(args.substringAfter(' ')) else null)?.let { esc(it) } ?: "-"}\n")
             "due" -> out.append("= ${host.nextDue() ?: "-"}\n")
             else -> error("unknown question $question")
         }
@@ -203,7 +205,7 @@ class RustHostDump(private val parity: File, private val repo: File) {
 
     private fun events(o: HostOut, out: StringBuilder) = o.told.forEach { t ->
         val line = when (t) {
-            is HostTold.Event -> return@forEach files.event(t.event, out)
+            is HostTold.Event -> return@forEach event(t.event, out)
             is HostTold.QuickPhraseUsed -> t.entry.let { "quickused\t${esc(it.key)}\t${esc(it.content)}\t${esc(it.note)}\t${esc(it.folder)}\t${t.at}" }
             is HostTold.QuickPhraseAdd -> "quickadd"
             is HostTold.ProfileChanged -> "persist\tprofile\t${esc(t.text)}"
@@ -213,17 +215,91 @@ class RustHostDump(private val parity: File, private val repo: File) {
     }
 
     private companion object {
-        fun esc(s: String) = HostDump.esc(s)
+        fun esc(s: String) = buildString {
+            for (c in s) {
+                when (c) {
+                    '\\' -> append("\\\\")
+                    '\t' -> append("\\t")
+                    '\n' -> append("\\n")
+                    '\r' -> append("\\r")
+                    else -> append(c)
+                }
+            }
+        }
+
+        fun unesc(s: String) = buildString {
+            var i = 0
+            while (i < s.length) {
+                val c = s[i++]
+                when {
+                    c != '\\' -> append(c)
+                    // a lone backslash at the end stays one
+                    i == s.length -> append('\\')
+                    else -> when (val o = s[i++]) {
+                        't' -> append('\t')
+                        'n' -> append('\n')
+                        'r' -> append('\r')
+                        else -> append(o)
+                    }
+                }
+            }
+        }
+
+        fun event(e: HostEvent, out: StringBuilder) {
+            val line = when {
+                e is HostEvent.Commit -> "commit\t${esc(e.text)}\t${e.cursor}"
+                e is HostEvent.ClientPreedit -> "clientpreedit\t${ft(e.text)}"
+                e is HostEvent.InputPanel -> "panel\t${ft(e.preedit)}\t${ft(e.auxUp)}\t${ft(e.auxDown)}\t${b(e.quickPhrase)}\t${b(e.code)}"
+                e is HostEvent.Candidates -> {
+                    out.append("e\tcandidates\t${e.total}\t${b(e.predicting)}\t${e.lead}\t${e.leadIn}\n")
+                    candidates(e.candidates, out)
+                    return
+                }
+                e is HostEvent.Paged -> {
+                    out.append("e\tpaged\t${e.cursorIndex}\t${b(e.hasPrev)}\t${b(e.hasNext)}\t${e.layoutHint.name}\n")
+                    candidates(e.candidates, out)
+                    return
+                }
+                e is HostEvent.Key -> "key\t${e.sym}\t${e.states}\t${e.unicode}\t${b(e.up)}\t${e.timestamp}"
+                e is HostEvent.DeleteSurrounding -> "delete\t${e.before}\t${e.after}"
+                e is HostEvent.InputMethodChanged -> "imchanged\t${e.im}"
+                e is HostEvent.SwitchInputMethod -> "switch\t${e.reason.name}\t${e.oldInputMethod}"
+                e is HostEvent.StatusArea -> {
+                    out.append("e\tstatus\t${e.im}\t${b(e.fullWidth)}\t${pairs(e.punctuation.orEmpty())}\n")
+                    statuses(e.entries, out)
+                    return
+                }
+                e is HostEvent.PunctuationAsTyped -> "astyped\t${e.marks.map(::esc).sorted().joinToString(" ")}"
+                e is HostEvent.WordOffer -> e.offer?.let { o -> "offer\t${o.id}\t${o.words.joinToString(" ") { "${esc(it.text)}:${esc(it.code)}" }}" }
+                    ?: "offer\t-"
+                e is HostEvent.WordRemembered -> "remembered\t${esc(e.word.text)}\t${esc(e.word.code)}"
+                e is HostEvent.Tip -> "tip\t${esc(e.text)}"
+                else -> error("not dumped: $e")
+            }
+            out.append("e\t").append(line).append('\n')
+        }
+
+        private fun candidates(list: List<CandidateWord>, out: StringBuilder) = list.forEach { c ->
+            out.append("c\t${esc(c.label)}\t${esc(c.text)}\t${esc(c.comment)}\t${c.readings.joinToString(" ") { esc(it) }}\n")
+        }
+
+        private fun statuses(entries: List<StatusEntry>, out: StringBuilder) = entries.forEach { s ->
+            out.append("s\t${s.id}\t${esc(s.name)}\t${esc(s.icon)}\t${esc(s.shortText)}\t${b(s.active)}\n")
+        }
+
+        private fun pairs(p: Map<String, String>) = p.map { (k, v) -> "${esc(k)}=${esc(v)}" }.sorted().joinToString(" ")
+
+        private fun ft(f: FormattedText) = f.strings.indices.joinToString(";") { "${esc(f.strings[it])}:${f.flags[it]}" } + "@${f.cursor}"
 
         fun b(v: Boolean) = if (v) "1" else "0"
 
         fun pairs(p: List<RsTextPair>) = p.map { "${esc(it.key)}=${esc(it.value)}" }.sorted().joinToString(" ")
 
-        fun candidates(list: List<RsCandidateEntry>, out: StringBuilder) = list.forEach { c ->
+        fun rsCandidates(list: List<RsCandidateEntry>, out: StringBuilder) = list.forEach { c ->
             out.append("c\t${esc(c.label)}\t${esc(c.text)}\t${esc(c.comment)}\t${c.readings.joinToString(" ") { esc(it) }}\n")
         }
 
-        fun statuses(entries: List<RsStatusEntry>, out: StringBuilder) = entries.forEach { s ->
+        fun rsStatuses(entries: List<RsStatusEntry>, out: StringBuilder) = entries.forEach { s ->
             out.append("s\t${s.id}\t${esc(s.name)}\t${esc(s.icon)}\t${esc(s.shortText)}\t${b(s.active)}\n")
         }
     }

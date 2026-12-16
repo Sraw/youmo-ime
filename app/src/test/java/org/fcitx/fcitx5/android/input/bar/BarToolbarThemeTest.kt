@@ -9,9 +9,9 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.StateListDrawable
+import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
-import android.text.Spanned
 import android.text.style.UnderlineSpan
 import android.view.View
 import android.widget.TextView
@@ -22,21 +22,24 @@ import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.TextFormatFlag
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
-import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
-import org.fcitx.fcitx5.android.input.keyboard.OneHanded
-import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemesRule
-import org.fcitx.fcitx5.android.utils.borderlessRippleDrawable
-import org.fcitx.fcitx5.android.utils.circlePressHighlightDrawable
-import org.fcitx.fcitx5.android.utils.motionSettings
+import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.rs.RustBar
+import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ui.CandidateUi
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemesRule
 import org.fcitx.fcitx5.android.input.preedit.PreeditUi
 import org.fcitx.fcitx5.android.uat.PrefsRule
+import org.fcitx.fcitx5.android.utils.borderlessRippleDrawable
+import org.fcitx.fcitx5.android.utils.circlePressHighlightDrawable
+import org.fcitx.fcitx5.android.utils.motionSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -81,10 +84,10 @@ class BarToolbarThemeTest {
     fun noneSetIsTheBarOfBefore() {
         val theme = ThemeManager.activeTheme
         assertEquals(100.0, SceneBar.heightPercent(), 0.0)
-        assertEquals(CandidateBarHeight.dp(ThemeManager.prefs.candidateTextSize.getValue()), KawaiiBarComponent.heightDp())
+        assertEquals(RustBar.heightDp(ThemeManager.prefs.candidateTextSize.getValue(), ReadingStyle.OFF, 100.0), KawaiiBarComponent.heightDp())
         val button = ToolButton(ctx, R.drawable.ic_clipboard, theme)
         val press = theme.keyPressHighlightColor
-        val asEver = if (motionSettings().animates) borderlessRippleDrawable(press, 1) else circlePressHighlightDrawable(press)
+        val asEver = if (RustMotion.animates(motionSettings())) borderlessRippleDrawable(press, 1) else circlePressHighlightDrawable(press)
         assertEquals(asEver::class, button.background::class)
         assertEquals(ThemeManager.shownLook(theme).palette.toolbarIconColor, button.iconTint)
         button.setOn(true)

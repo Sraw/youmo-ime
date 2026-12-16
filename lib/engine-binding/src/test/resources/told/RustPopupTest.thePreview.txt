@@ -1,0 +1,61 @@
+485 545
+0
+false
+51 75
+0
+false
+238 764
+0
+true
+44 901
+0
+false
+201 131
+5
+false
+944 324
+7
+false
+635 87
+44
+false
+627 629
+0
+false
+824 73
+0
+true
+23 507
+0
+true
+-7 302
+0
+true
+13 511
+0
+true
+812 746
+0
+false
+0 399
+0
+true
+830 66
+71
+false
+46 752
+0
+true
+479 376
+0
+false
+577 594
+0
+true
+110 559
+0
+true
+624 356
+59
+false
+1140 more, bcf4fa9e768b5ec52fdebeaaa980373156f3bb59971a55b83d182762e7a21057

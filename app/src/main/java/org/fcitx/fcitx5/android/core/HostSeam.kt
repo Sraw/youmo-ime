@@ -11,9 +11,8 @@ import org.fcitx.fcitx5.android.engine.rs.RustHostDoor
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.CandidateEntry
 import org.fcitx.fcitx5.android.host.EngineOptions
-import org.fcitx.fcitx5.android.host.HostCore
+import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.host.Key
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.host.Profile
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
@@ -32,8 +31,8 @@ internal interface HostSeam {
     fun isEmpty(): Boolean
     fun reset(drop: Boolean)
     fun dropPredictions(): Boolean
-    fun clearTyped(keyboard: (im: String) -> Any?): HostCore.Retyping?
-    fun retype(typing: HostCore.Retyping, keyboard: Any?): Boolean
+    fun clearTyped(keyboard: (im: String) -> Any?): Retyping?
+    fun retype(typing: Retyping, keyboard: Any?): Boolean
     fun moveCursor(position: Int)
     fun enabled(): List<String>
     fun setInputMethods(list: List<String>)
@@ -75,7 +74,7 @@ internal interface HostSeam {
      */
     class Rust(val door: RustHostDoor, private val defaultGroup: String, private val told: (HostOut) -> Boolean) : HostSeam {
         // the Rust host keeps what 清除 dropped: the app holds this stand-in for it
-        private var cleared: Pair<HostCore.Retyping, org.fcitx.fcitx5.android.engine.rs.ffi.RsRetyping>? = null
+        private var cleared: Pair<Retyping, org.fcitx.fcitx5.android.engine.rs.ffi.RsRetyping>? = null
 
         internal inline fun <T> guard(or: T, f: () -> T): T = try {
             f()
@@ -104,16 +103,16 @@ internal interface HostSeam {
             entry { door.enter { reset(it, drop) } }
         }
         override fun dropPredictions() = entry { door.enter { dropPredictions(it) } }
-        override fun clearTyped(keyboard: (im: String) -> Any?): HostCore.Retyping? = guard(null) {
+        override fun clearTyped(keyboard: (im: String) -> Any?): Retyping? = guard(null) {
             val im = door.currentInputMethod()
             val on = keyboard(im)
             val (typing, out) = door.clearTyped(on?.toString())
             told(out)
             // keys: only whether they were kept back (null) or not (empty), never read as the keys: those stay in the Rust host
-            typing?.let { HostCore.Retyping(it.im, keys = it.keys?.let { emptyList() }, keyboard = on) }
+            typing?.let { Retyping(it.im, typable = it.keys != null, keyboard = on) }
                 .also { cleared = it?.let { r -> r to typing!! } }
         }
-        override fun retype(typing: HostCore.Retyping, keyboard: Any?): Boolean {
+        override fun retype(typing: Retyping, keyboard: Any?): Boolean {
             val kept = cleared?.takeIf { it.first === typing }?.second ?: return false
             return entry { door.retype(kept, keyboard?.toString()) }
         }
@@ -204,8 +203,8 @@ internal interface HostSeam {
         override fun isEmpty() = true
         override fun reset(drop: Boolean) = Unit
         override fun dropPredictions() = false
-        override fun clearTyped(keyboard: (im: String) -> Any?): HostCore.Retyping? = null
-        override fun retype(typing: HostCore.Retyping, keyboard: Any?) = false
+        override fun clearTyped(keyboard: (im: String) -> Any?): Retyping? = null
+        override fun retype(typing: Retyping, keyboard: Any?) = false
         override fun moveCursor(position: Int) = Unit
         override fun enabled() = emptyList<String>()
         override fun setInputMethods(list: List<String>) = Unit

@@ -37,7 +37,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 /**
  * The code row and candidates while pinyin is half typed and the keyboard is made anew or put away: a setting that
  * remakes it ends what was typed as leaving the field does; a view made anew otherwise shows the engine's whole
- * state. On a real [KotlinHost] over a scripted engine.
+ * state. On a real [KotlinHost] over an engine of small data.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

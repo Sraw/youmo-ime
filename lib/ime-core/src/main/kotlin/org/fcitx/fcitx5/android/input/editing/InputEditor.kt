@@ -12,7 +12,7 @@ interface InputEditor {
     /** No connection between sessions; calls that update the cursor prediction check this first so none goes stale. */
     val isAvailable: Boolean
 
-    /** False when the editor did not take [text] (no connection, or too large for the binder: [CommitPieces]); nothing went in. */
+    /** False when the editor did not take [text] (no connection, or too large for the binder); nothing went in. */
     fun commitText(text: String, newCursorPosition: Int): Boolean
 
     /** Replaces the composing region (or else the selection); [text] stays composing. */

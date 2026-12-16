@@ -9,20 +9,12 @@ object Midr {
     fun of(implementer: Long, variant: Long, part: Long, revision: Long): Long =
         (implementer and 0xff shl 24) or (variant and 0xf shl 20) or (0xfL shl 16) or (part and 0xfff shl 4) or (revision and 0xf)
 
-    fun variant(midr: Long): Int = (midr shr 20 and 0xf).toInt()
-
-    /** Implementer and part, the rest masked off. */
-    fun core(midr: Long): Long = midr and 0xff00fff0
-
     private const val ARM = 0x41L
     private const val HISILICON = 0x48L
     private const val QUALCOMM = 0x51L
     private const val SAMSUNG = 0x53L
 
     private fun id(implementer: Long, part: Long) = of(implementer, 0, part, 0) and 0xff00fff0
-
-    private val A55 = id(ARM, 0xd05)
-    private val A75 = id(ARM, 0xd0a)
 
     // cpuinfo's MIDR list for kernels that do not report ASIMDDP, aarch64-isa.c at fd8b9121, but the server cores
     private val DOTPROD = setOf(
@@ -35,13 +27,6 @@ object Midr {
         id(SAMSUNG, 0x003), // Exynos M4
         id(SAMSUNG, 0x004), // Exynos M5
     )
-
-    /** Whether cpuinfo counts this core as having SDOT where the kernel does not say: A55 from r1, A75 from r2. */
-    fun dotprod(midr: Long): Boolean = when (core(midr)) {
-        A55 -> variant(midr) >= 1
-        A75 -> variant(midr) >= 2
-        else -> core(midr) in DOTPROD
-    }
 
     // a big core of these makes the auto level high: A77 and newer, and Qualcomm's Oryon
     private val NEW_BIG = setOf(
@@ -67,8 +52,6 @@ object Midr {
         id(QUALCOMM, 0x003), // Oryon v4
     )
 
-    fun newBig(midr: Long): Boolean = core(midr) in NEW_BIG
-
     // in-order little cores: a phone of these alone gets the low level
     private val LITTLE = setOf(
         id(ARM, 0xd04), // Cortex-A35
@@ -80,6 +63,4 @@ object Midr {
         id(QUALCOMM, 0x803), // Kryo 385 Silver (A55)
         id(QUALCOMM, 0x805), // Kryo 485 Silver (A55)
     )
-
-    fun little(midr: Long): Boolean = core(midr) in LITTLE
 }

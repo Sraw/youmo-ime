@@ -18,13 +18,12 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.NoticeState
-import org.fcitx.fcitx5.android.input.NoticeState.Companion.SAID_MS
-import org.fcitx.fcitx5.android.input.NoticeState.Companion.STEADY_MS
-import org.fcitx.fcitx5.android.input.NoticeState.Companion.UNDO_MS
 import org.fcitx.fcitx5.android.input.UndoChipPlacement
 import org.fcitx.fcitx5.android.input.clipboard.DeletedEntries
 import org.fcitx.fcitx5.android.input.motion.Motion
+import org.fcitx.fcitx5.android.uat.Shipped
 import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
 import org.fcitx.fcitx5.android.ui.main.settings.placeholder
 import org.junit.Assert.assertEquals
@@ -63,7 +62,7 @@ class UndoChipTest {
     private fun idle(ms: Long = 0) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
     // the longest animation a notice runs, and a frame after: each below run to its end
-    private val settled = Motion.entries.maxOf { it.enter(Motion.Settings.DEFAULT) } + FRAME_MS
+    private val settled = Motion.entries.maxOf { RustMotion.enter(it, Motion.Settings.DEFAULT) } + FRAME_MS
 
     private fun chip(motion: Motion.Settings = off) =
         UndoChip(anchor, TestThemes.PixelDark, { _, _, _ -> UndoChipPlacement.Place(0, 0, UndoChipPlacement.Slide.Up) }, { motion })
@@ -206,13 +205,13 @@ class UndoChipTest {
     fun aLineSaidGoesInOneSecondOneWithUndoInThree() {
         val chip = chip()
         chip.show("已复制")
-        idle(SAID_MS - 1)
+        idle(Shipped.SAID_MS - 1)
         assertTrue(chip.showing)
         idle(1)
         assertFalse(chip.showing)
         val r = Record()
         chip.show("删掉了", r.undo("删"))
-        idle(UNDO_MS - 1)
+        idle(Shipped.UNDO_MS - 1)
         assertTrue(chip.showing)
         idle(1)
         assertFalse(chip.showing)
@@ -241,7 +240,7 @@ class UndoChipTest {
         idle(settled)
         a11y.setNonInteractiveUiTimeout(0)
         chip.show("已复制")
-        idle(SAID_MS)
+        idle(Shipped.SAID_MS)
         assertFalse(chip.showing)
     }
 
@@ -462,18 +461,18 @@ class UndoChipTest {
 
         chip.show("读不出来", steady = true)
         val said = windows().single().find("读不出来")!!
-        idle(STEADY_MS - 1000)
+        idle(Shipped.STEADY_MS - 1000)
         chip.covered(overChip)
         assertTrue("still up", chip.showing)
         assertFalse("but hidden under the menu", said.isShown)
         val flags = (windows().single().layoutParams as WindowManager.LayoutParams).flags
         assertTrue("taking no touch", (flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) != 0)
         // its time stopped while hidden: a long pick does not lose it
-        idle(STEADY_MS)
+        idle(Shipped.STEADY_MS)
         assertTrue(chip.showing)
         chip.uncovered()
         assertTrue("back", said.isShown)
-        idle(STEADY_MS - 1)
+        idle(Shipped.STEADY_MS - 1)
         assertTrue(chip.showing)
         idle(1)
         assertFalse(chip.showing)
@@ -488,11 +487,11 @@ class UndoChipTest {
         assertTrue("up", chip.showing)
         val said = windows().single().find("已复制")!!
         assertFalse("but under the menu", said.isShown)
-        idle(SAID_MS * 3)
+        idle(Shipped.SAID_MS * 3)
         assertTrue(chip.showing)
         chip.uncovered()
         assertTrue("shown as the menu goes", said.isShown)
-        idle(SAID_MS - 1)
+        idle(Shipped.SAID_MS - 1)
         assertTrue("timed from then", chip.showing)
         idle(1)
         assertFalse(chip.showing)
@@ -540,7 +539,7 @@ class UndoChipTest {
         chip.typed()
         assertTrue(chip.showing)
         // it stays its 2 s, counted from its show
-        idle(STEADY_MS - 1)
+        idle(Shipped.STEADY_MS - 1)
         assertTrue(chip.showing)
         idle(1)
         assertFalse(chip.showing)

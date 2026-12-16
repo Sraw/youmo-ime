@@ -171,7 +171,7 @@
 - **前提**：B0-设置，**外观 → 大小与样式**。
 - **操作**：**键盘高度** 依次选"矮""很高"，每次回测试页看。
 - **预期**：预览和键盘的高度跟着变；"很高"明显比"矮"高。横屏时按每行高度：常见手机三键导航"矮"每行约 41 dp，"很高"约 52 dp（再高被给应用留的 120 dp 压住）。
-- **JVM**：`SettingsEffectUatTest.keyboardHeightFollowsTheSetting`（很高比矮高出三成以上）、ime-core `KeyboardSizesTest.turnedTheRowIsTheSameOnEveryScreenOfAKind`（横屏五档的每行高度）；设备上不跑。
+- **JVM**：`SettingsEffectUatTest.keyboardHeightFollowsTheSetting`（很高比矮高出三成以上）；设备上不跑。
 
 ### ST-141 [P2] 主题预览按横屏的新高度画
 - **前提**：B0-设置，常见手机，再在折叠屏展开（`wm size 1767x2208` + `wm density 420`）下各一次。
@@ -270,7 +270,7 @@
 - **前提**：B0-设置，**按键 → 滑动方向** 里 **上滑**、**下滑** 都勾着（默认）。
 - **操作**：回测试页在 w 键上向上滑；再向下滑。回设置在 **滑动方向** 里把 **上滑**、**下滑** 都去掉，回测试页在 w 键上向上滑过一个键高以上（滑到候选栏上），再向下滑过一个键高以上；框里写 `abc`，光标在末尾，在 ⌫ 上向上滑出键外再滑回 ⌫ 上抬起；再在 ⌫ 上向上滑出键外抬起。
 - **预期**：上滑打出「2」（w 的长按首选）；下滑是 w 的快捷键，w 没有快捷键，当作点了 w。关了之后上下滑出超过一个键远都什么也不打（不出 2，也不出 w：打字的键滑出一个键以上就是取消这次按键；不到一个键远照样打出 w，见 KB-140）。退格也不滑：滑出再滑回抬起算点了一下，删掉 `c`，框里是 `ab`；滑出键外抬起什么也不做，不清除，没有「已清除」提示。
-- **JVM**：`SettingsEffectUatTest.swipeUpThenDisabled`（上滑打 2，下滑算点 w；关后上下滑出超过一个键什么也不发）、ime-core `KeySwipeTest.bothOffLeavesTheKeyAsItWas`（关时功能键也不滑，滑出再回算点按）；设备上不跑。
+- **JVM**：`SettingsEffectUatTest.swipeUpThenDisabled`（上滑打 2，下滑算点 w；关后上下滑出超过一个键什么也不发）；设备上不跑。
 
 ### ST-16 [P1] 长按延迟
 - **前提**：B0-设置，**长按延迟** 选"长（0.45 秒）"。
@@ -363,7 +363,7 @@
 - **前提**：B0-设置（新装，性能档位没改过）。
 - **操作**：打开 **⋮ → 关于**，记下 **本机处理器** 一行；打开 **通用输入**，看 **性能档位** 的摘要；`adb shell am force-stop <包名>` 后再打开这两页。
 - **预期**：本机处理器写着「X档 · N 核（M 大）· 有/无 dotprod · 内核 …」（各核一样快时没有「（M 大）」，检测时有核离线、因此定为中档时末尾写「检测时 K 核离线」，读不到处理器信息时是「中档 · … · 读不到处理器信息」，连核数也读不到时没有「N 核」）；性能档位摘要是「自动：根据 CPU 性能推荐（本机：X）」，两处的 X 相同（读不到处理器信息时也是「（本机：中）」，原因只在关于页写）；重启后两行都不变。「内核 …」是引擎用的那个（引擎造好以前按性能档案；Rust 引擎只在性能档案选了 SDOT 而自测还没过时自己按处理器报的选，选出的也一样）。logcat 里有一行 `device: auto=… source=probed`（第一次）或 `source=stored`（之后）。
-- **JVM**：`DeviceSummaryTest`（6T 的画像：「中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL」，摘要「自动：根据 CPU 性能推荐（本机：中）」；读不到 MIDR 的画像：「中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL · 读不到处理器信息」，摘要同样是「自动：根据 CPU 性能推荐（本机：中）」）、`DeviceProfilesTest.aProfileIsDecidedOnceAndReadBackWhileTheKeyHolds`（存下后再启动读存储，不再探测）；模拟器上手工做。
+- **JVM**：`DeviceSummaryTest`（6T 的画像：「中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL」，摘要「自动：根据 CPU 性能推荐（本机：中）」；读不到 MIDR 的画像：「中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL · 读不到处理器信息」，摘要同样是「自动：根据 CPU 性能推荐（本机：中）」）；模拟器上手工做。
 
 ## 拼音的键盘
 
@@ -491,7 +491,7 @@
 - **前提**：B0-设置，没导入语音包（`uat.py run --no-voice`）。
 - **操作**：看首页 **语音输入** 那一行；打开 **语音输入**，看顶上的卡片和下面几行；点 🔍 搜「写法」，点 **语音写法**（下面写「语音输入 › 写出来的字」），点 **+** 加一条：说法「微信」、写法「wx」；回到 **语音输入**，不离开这一页导入基础语音包（脚本走 debug 包的导入接口）；再看一遍，返回首页看那一行。点 🔍 搜「句末句号」，点它（下面写「语音输入」）；再搜旧名「语音识别」，点「语音包」（下面写「语音输入」）那条；再搜「语音」，看结果的顺序（截图）。回到 **语音输入**，点 **怎么开始说话**。
 - **预期**：没有语音包时首页那一行写「没有语音包：导入后才能用」；页顶卡片写「导入语音包后才能使用语音输入」和「语音包是可选的，下载地址见发布说明」，按钮是 **导入语音包**；**语音包**（写「没有语音包：在「资源包」里导入」）和 **怎么开始说话** 能点，**说话** 组的 **说话时暂停播放**、**写出来的字** 组的 **句末句号**、**语音写法**、**改错后问要不要记住** 灰掉；灰的行被搜到时照样闪一下（盖一层浅色）。导入后不用重开页面：卡片不见，四行能点，**语音包** 写「当前：基础语音（X-ASR）」；首页那一行写「基础语音 · 句末句号、语音写法、暂停播放」。没有语音包时从搜索打开的 **语音写法** 页照常能改：**单位写成符号** 不灰，加的那条列成「微信 → wx」；导入语音包后再打开 **语音写法**，它还在。搜「句末句号」打开语音输入页、那一行闪一下；旧名「语音识别」找到 **语音包**，打开语音输入页、那一行闪一下。搜「语音」时同一档里名字短的在前（docs/settings.md「搜索」），**语音包** 可以排在前面；四个字的里 **语音输入** 页本身排在同名的「语音输入」（**按键 › 长按空格** 的选项、**按键字符和快捷键** 的命令）最前，它们挨在一起，**语音写法** 排在它们之后。**怎么开始说话** 写「按住空格说话，或点工具栏的麦克风」（默认），点它打开 **按键**，**长按空格** 那一行闪一下。
-- **JVM**：`VoiceSettingsFragmentTest.withoutTheVoicePackTheCardSaysSoAndTheSettingsAreGreyed`、`.aPackImportedWhileThePageIsOpenLightsItAtOnce`、`.theRowsOpenTheirPages`、`.inChineseTheRowsAndGroupsInOrder`、`.inEnglishTheSame`、`MainFragmentVoiceRowTest.theRowSaysWhichVoiceOrWhyNone`、`SearchHighlightTest.aGreyedRowFlashesUnderAVeilAndALitOnePressed`、`SettingsIndexTest.theRenamedRowsAreFoundByTheirNamesOldAndNew`、ime-core `SettingsSearchTest.aPageJumpsOnlyWhatHasItsName`（页面排在同名的前面，同名的排在一起，别的名字的不被拉到前面）；设备上跑没有包、导入、首页那一行、没有包时从搜索打开语音写法加一条（导入后还在）、两次搜索和闪一下、搜「语音」的顺序（检查并截图）、怎么开始说话跳过去，英文只在 JVM 上断言。
+- **JVM**：`VoiceSettingsFragmentTest.withoutTheVoicePackTheCardSaysSoAndTheSettingsAreGreyed`、`.aPackImportedWhileThePageIsOpenLightsItAtOnce`、`.theRowsOpenTheirPages`、`.inChineseTheRowsAndGroupsInOrder`、`.inEnglishTheSame`、`MainFragmentVoiceRowTest.theRowSaysWhichVoiceOrWhyNone`、`SearchHighlightTest.aGreyedRowFlashesUnderAVeilAndALitOnePressed`、`SettingsIndexTest.theRenamedRowsAreFoundByTheirNamesOldAndNew`；设备上跑没有包、导入、首页那一行、没有包时从搜索打开语音写法加一条（导入后还在）、两次搜索和闪一下、搜「语音」的顺序（检查并截图）、怎么开始说话跳过去，英文只在 JVM 上断言。
 
 ### ST-249 [P2] 按键字符和快捷键的宠物卡片：说明、全部恢复默认和 ↶
 - **前提**：B0-设置（内置主题，没有宠物）；先在这台设备上跑一次 `uat.py run --ids MN-34`，让 `uat-pet-above.theme` 留在 下载 里（它不在 fixtures 里，由 `scripts/19-motion-notices.py` 现做；跑完导入的主题删了，文件还在）。
@@ -560,13 +560,13 @@
 - **前提**：模拟器，按键音 **启用**，按键音音色 **跟随主题**（默认）；一个 4.0 主题包，`theme.xml` 里 `<sounds><sound key="letter" src="letter.wav"/><sound key="space" src="space.ogg"/></sounds>`，两个文件是 `uat/fixtures/theme-sounds-icons/` 的 `letter.wav`、`space.ogg`。
 - **操作**：导入它，看确认框；选用它，在输入框里按字母、空格、回车、退格。
 - **预期**：确认框有一行「带按键音：字母、空格（要在 声音与振动 里开着按键音才会响…）」；字母放 letter.wav、空格放 space.ogg，回车和退格放 letter.wav（没带的类别退到字母）；debug 版 logcat 有 `theme sound letter wav status=0` 和 `theme sound space ogg status=0`。
-- **JVM**：`ThemeSoundsTest.eachClassPlaysItsOwnOnceLoaded`、`KeySoundChoiceTest.whichSoundAndHowLoud`、`ThemePackImportTest.keySoundsAreImportedKeptAndToldOf`。
+- **JVM**：`ThemeSoundsTest.eachClassPlaysItsOwnOnceLoaded`、`ThemePackImportTest.keySoundsAreImportedKeptAndToldOf`。
 
 ### ST-87 [P1] 按键音音色选「系统」或按键音关着：不放主题的声音
 - **前提**：选用 ST-86 的主题。
 - **操作**：设置 → 声音与振动 → 按键音音色 选 **系统**，打字；再改回 **跟随主题**，把 **按键音** 设成 **禁用**，打字；再选回内置主题、按键音 **启用**，打字。
 - **预期**：选系统时是系统按键音；按键音禁用时不响，「按键音音色」一项变灰；内置主题（没有按键音）照旧是系统按键音，和这一版之前一样。
-- **JVM**：`KeySoundChoiceTest.whichSoundAndHowLoud`。
+- **JVM**：`cargo test` 的 `the_themes_sound_of_the_class_else_its_letter_else_the_systems`。
 
 ### ST-88 [P2] 按键音不合格的主题被拒绝
 - **前提**：三个 4.0 主题包，按键音分别是 `uat/fixtures/theme-sounds-icons/bad/` 的 `opus.ogg`（Opus）、`long.wav`（2 秒）、`wav-named.mp3`（WAV 内容、扩展名 `.mp3`）。
@@ -642,7 +642,7 @@
 - **前提**：B0，导入的文字包版本低于这个应用要的最低版本。
 - **操作**：在测试页弹出键盘。
 - **预期**：键盘位置写「文字包需要更新到 vN」（N 是这个应用要的最低版本）；资源包页这一行写「需要更新到 vN（现在是 vM）」。只影响用文字包的功能，语音包照常。
-- **JVM**：`PacksUatTest.aTextPackTooOldSaysWhichVersionIsNeeded`；ime-core `PackShelfTest`（格式号不兼容、版本太低、比应用新）。
+- **JVM**：`PacksUatTest.aTextPackTooOldSaysWhichVersionIsNeeded`。
 
 ### ST-62 [P0] 资源包页列出每个包的状态
 - **前提**：B0-设置，导入了文字包、没导入语音包。
@@ -660,7 +660,7 @@
 - **前提**：B0-设置；"下载"里有文字包、语音包，和一个不是资源包的文件。
 - **操作**：**资源包 → 导入资源包**，在文件选择器里多选这几个文件导入。
 - **预期**：导入时这一行显示正在导入哪个文件和百分比；结束后一个对话框逐个文件说结果：「X：已导入 vN」（导入的比已有的旧时先问，见 ST-82：换了是「X：已用 vN 替换了更新的 vM」，没换是「X：保留了更新的 vM，没有导入 vN」）、「X：vN 已经导入过，没有变化」、「X 不是幽默输入法的资源包」、「X：签名不对。……」、「X：其中的文件 Y 已损坏，请重新下载。」、版本不兼容（「X 是文字包 vN，这个版本的应用需要 vM 或更新的。」）、空间不够（「空间不够，导入 X 需要 … 可用空间，现在只有 …。」）。每个文件都已导入或已经导入过时说「导入完成。选的 .youmopack 文件已经用不到了，可以删掉。」；一个也没导入（都没成功，或都保留了更新的）时说「原来的资源包没有变化。」下载里的原文件都还在。结果框出现时转屏：仍只有这一个框，没有第二个；点确定后再转屏、或切到别的应用再回来：不再弹出。
-- **JVM**：`PacksUatTest.eachFilesOutcomeIsToldAndTheUserMayDeleteTheirFiles`（结果的说法和提示）；ime-core `PackShelfTest`（好包、坏签名、某个文件哈希不对、格式不兼容、空间不够、导入中途被杀、同一个包再导一次、先导语音包）。
+- **JVM**：`PacksUatTest.eachFilesOutcomeIsToldAndTheUserMayDeleteTheirFiles`（结果的说法和提示）。
 - **发版**：发布包上手工跑：多选文字包、语音包和一个非包文件，看逐文件结果框和下载里的原文件；结果框出现时转屏（只一个框），点确定后再转屏、切到别的应用再回来（不再弹出）；模拟器的发布包运行每次重置都经文件选择器导入文字包，但不算这条。
 
 ### ST-94 [P2] 键盘高度低于 20% 的主题包被拒绝
@@ -673,7 +673,7 @@
 - **前提**：A、B 在 debug 包上跑（只有 debug 包认仓库里的测试密钥，发布包按签名不对拒绝），C 在发布包上跑。A：B0-设置，导入了这一版的语音包 v4；"下载"里有用 `TestShelves` 的做法以测试密钥签的语音包 v1（这一版要 v2 或更新的，用不上；做不出就记阻塞）。B（做得出时）：导入了文字包 v2，"下载"里有文字包 v1（这一版用得上。`:app:packs` 没有改版本号的参数：照 `TestShelves` 的做法，把正式 v1 的文件放进一个 version 为 2 的包，用仓库里的测试密钥 `app/pack-keys/test-ed25519.pem` 签名；只有 debug 包认测试密钥，所以 B 在 debug 包上跑；做不出就记阻塞）。C（发版时，在发布包上）：装着 0.6.1 测试版导入的语音包 v3（0.6.1 退回了 0.6.0 的 v2）；"下载"里有发布的 `youmo-voice-v2.youmopack`（`dev/old-apks/v0.6.0/`）。v3 和测试版 1 的 APK 从 GitHub 上 0.6.1 测试版 1 的草稿发布拿（`gh release download v0.6.1-beta1 -p youmo-voice-v3.youmopack -p youmo-0.6.1-beta1.apk`，正式签名）：装测试版 1、导入 v3，再覆盖安装这一版的发布包；草稿删了、拿不到就 C 记阻塞，靠 JVM 的 `PackStoreChangedTest.aTestBuildsVoicePackV3StaysInUseTillTheReleasedV2ReplacesIt`。
 - **操作**：A：**资源包 → 导入资源包** 选语音包 v1。B：选文字包 v1；在问的框里点 **保留**；再导入一次 v1，这次点 **替换**；再导一次 v1，问框出来时转屏。C：先看资源包页和语音输入；再导入 `youmo-voice-v2.youmopack`，在问的框里点 **替换**。
 - **预期**：A：不弹问框，直接是结果框「<文件名> 是语音包 v1，这个版本的应用需要 v2 或更新的。」，下面写「原来的资源包没有变化。」，页上语音包仍是 v4（以前先问「手机上是更新的 v2，要换成 v1 吗？」，点 **替换** 后才说用不了）。B：复制开始前先弹框：第一行是选的文件名（如 `youmo-text-v1.youmopack`），空一行后是「手机上是更新的 v2，要换成 v1 吗？」，按钮 **替换**、**保留**；点 **保留** 后结果框是「文字包：保留了更新的 v2，没有导入 v1」，下面写「原来的资源包没有变化。」，没有「导入完成…可以删掉」，页上文字包仍是 v2；点 **替换** 后照常导入，结果「文字包：已用 v1 替换了更新的 v2」，下面是「导入完成。选的 .youmopack 文件已经用不到了，可以删掉。」；转屏后问框还在（只一个），按返回算保留。导入更新的或手机上没有的包不问。C：导入前页上语音包写「已导入 v3」，语音输入照常能用（不崩、不提示更新）；导入时先问「手机上是更新的 v3，要换成 v2 吗？」，点 **替换** 后结果「语音包：已用 v2 替换了更新的 v3」，页上变成「已导入 v2」，语音输入照常。
-- **JVM**：`PackStoreChangedTest.anOlderPackReplacesTheNewerOneOnlyWhereTheAnswerIsYes`（问、保留、替换、新的不问）、`PackStoreChangedTest.anOlderPackThisBuildCannotUseIsRefusedWithoutAsking`（用不上的旧包不问、直接说要哪一版、什么都不复制；用得上的照问）；`PackStoreChangedTest.aTestBuildsVoicePackV3StaysInUseTillTheReleasedV2ReplacesIt`（C：测试版的 v3 照用、页上写 v3，导入 v2 先问、替换后用 v2）；`PacksUatTest.eachFilesOutcomeIsToldAndTheUserMayDeleteTheirFiles`（都保留时结果框说原来的没有变化、不说可以删掉）；`PackImportsTest.theReplaceQuestionWaitsForThePagesAnswerOneFileAtATime`（页上一次只问一个文件，等回答）、`aCancelledImportTakesItsQuestionDown`（取消导入时问框收起）；ime-core `PackShelfTest`（只读包头的清单、包头看得出这一版用不用得上）；问框是界面，设备上跑。
+- **JVM**：`PackStoreChangedTest.anOlderPackReplacesTheNewerOneOnlyWhereTheAnswerIsYes`（问、保留、替换、新的不问）、`PackStoreChangedTest.anOlderPackThisBuildCannotUseIsRefusedWithoutAsking`（用不上的旧包不问、直接说要哪一版、什么都不复制；用得上的照问）；`PackStoreChangedTest.aTestBuildsVoicePackV3StaysInUseTillTheReleasedV2ReplacesIt`（C：测试版的 v3 照用、页上写 v3，导入 v2 先问、替换后用 v2）；`PacksUatTest.eachFilesOutcomeIsToldAndTheUserMayDeleteTheirFiles`（都保留时结果框说原来的没有变化、不说可以删掉）；`PackImportsTest.theReplaceQuestionWaitsForThePagesAnswerOneFileAtATime`（页上一次只问一个文件，等回答）、`aCancelledImportTakesItsQuestionDown`（取消导入时问框收起）；问框是界面，设备上跑。
 
 ### ST-64 [P0] 升级后资源包和设置、学过的词都还在
 - **前提**：装 0.5.2，改几项设置、学几个词，在 **备份与恢复** 里导出一份备份（放在"下载"）；"下载"里有要测的版本（0.6.0 或更新）的 APK 和文字包。新装的 0.5.x 学到的词只在内存里（0.6.0 的更新说明「修复全新安装后学到的词不保存」），覆盖安装后就没了，所以学过的词靠这份备份带过去（同 ST-67 的 A）。
@@ -691,7 +691,7 @@
 - **前提**：B0（debug 包，导入了两个包）；用 `adb shell run-as` 把文字包里某个文件改掉一个字节（大小不变）。
 - **操作**：强行停止应用，再弹出键盘，等半分钟以上；收起再弹出键盘；打开 **资源包** 页；再导入同一个文字包。
 - **预期**：导入后第一次启动会把文件完整核对一遍（导入后还没启动过的话，就是这次）；核对过的包 30 天内不再核对，到期后只在充电时核对（要在核对前改坏，就先清掉 `verified`：改坏后用 `run-as` 删掉该代目录里的 `verified` 文件）。刚启动时键盘照常（启动只核对大小，大小不对直接算损坏）；半分钟后后台核对完，键盘换成提示「文字包已损坏，请重新导入」，资源包页文字包那一行写「v1 已损坏，请重新导入」，语音包照常。再强行停止、再弹出键盘：一弹出就是这个提示（损坏已记在代目录的 `damaged` 文件里）。再导入同一个文字包时重新复制（结果说「已导入 v1」，不说「已经导入过」），键盘恢复。
-- **JVM**：`PacksUatTest.aPackDamagedSinceItsImportIsSaidSoAndImportedAgainMended`（核对、提示、页上的状态、再导入修好）、`aPackFoundDamagedIsStillSoAfterARestartTillImportedAgain`（重启后仍是已损坏、再导入后正常）、`aPackReadThroughA30DaysAgoWaitsForTheCharger`、`theHostFailingOnTheTextPackReadsItThroughOnce`；ime-core `PackShelfTest`（同一版再导入时先核对并报进度、核对出损坏后记下不用、文件大小不对也算损坏、读不了不算损坏、核对中途导入新包不影响新包、30 天与时钟回拨）。
+- **JVM**：`PacksUatTest.aPackDamagedSinceItsImportIsSaidSoAndImportedAgainMended`（核对、提示、页上的状态、再导入修好）、`aPackFoundDamagedIsStillSoAfterARestartTillImportedAgain`（重启后仍是已损坏、再导入后正常）、`aPackReadThroughA30DaysAgoWaitsForTheCharger`、`theHostFailingOnTheTextPackReadsItThroughOnce`。
 
 ### ST-95 [P1] 按键间距横向、纵向分开调；键盘高度紧凑时上下缝更窄、键更高
 - **前提**：B0-设置。
@@ -792,7 +792,7 @@
 ### ST-108 [P0] 0.5.2 备份导入后长按照旧
 - **前提**：0.5.2 导出的备份（`popup_overrides` 是 `q ! 1 Q` 和 `, 。 ？` 两行，`t9_symbols` 是 `1 . ,`）。和 JVM 测试用的是同一份数据；uat/fixtures 里没有 0.5.2 的备份，设备上跑要先在 0.5.2 上照这些设好再导出。
 - **操作**：**备份与恢复** 导入这份备份，重启 App；长按全键盘 q、各键盘的 ，、九键 1；打开 **按键字符和快捷键 → 功能键**。
-- **预期**：q 弹出 `! 1 Q`；所有键盘的 ， 弹出 `。？`；九键 1 的符号是 `. ,`（按中英文标点转换显示）；功能键里 ， 有"改过"的描边。0.5 给符号面板格子设的长按不再生效（ime-core `KeyListsMigrationTest` 管）。
+- **预期**：q 弹出 `! 1 Q`；所有键盘的 ， 弹出 `。？`；九键 1 的符号是 `. ,`（按中英文标点转换显示）；功能键里 ， 有"改过"的描边。0.5 给符号面板格子设的长按不再生效（lib/engine-rs 的 parity/keys 金样管）。
 - **JVM**：app `KeyListsUpgradeTest.v052sLongPressesMoveOverAndTheOldOnesStay`、`.aBackupImportedIsMigratedAtTheStartAfterOr0_6sKept`。
 
 ### ST-109 [P1] 数字键盘的键能在编辑器里改
@@ -860,7 +860,7 @@
 - **前提**：B0-设置，**输入法 → 拼音** 的 **键盘** 选「九键」；**通用输入** 的 **在键上划** 是「关」（默认）。
 - **操作**：**按键 → 按键字符和快捷键 → 九键**，点 3（DEF），展开 **上滑** 卡片，点 **命令** 旁的 **换**，选「笔画：撇」，确定；回测试页看 3 键；打 wang（9264），在 3 上向上滑；清空后什么都不打，在 3 上向上滑。再把 **在键上划** 改成「笔画筛选」，什么都不打，在 3 上向上滑；再打 wang，在 3 上向上滑。
 - **预期**：命令列表里有「笔画：横」「笔画：竖」「笔画：撇」「笔画：点」「笔画：折」；3 键角上画着撇（丿）。打着 wang 时上滑：编码行多一个 `丿`，候选只剩第一个字起笔是撇的（按大陆规范笔顺，和字卡上的一样：「往」「腰」留着，一横起笔的「艳」不在），和在键上画一撇一样；不打 3 的 DEF。什么都没打时上滑：什么都不打出来，也不打 DEF；选「笔画筛选」时也一样。选了「笔画筛选」后打着 wang 上滑 3：照样是编码行多一个 `丿`（这个键的上滑是你设的，赢过画出的笔画，见 KB-144；没设的方向和别的键照样画笔画，见 KB-42），3 的对话框里不再写笔画筛选时滑不到。
-- **JVM**：`SwipeSlotsUatTest.aStrokeSlotSendsItsStroke`（键上画撇；九键和全键盘上滑发出撇的笔画键、不打键上的字母、不先上屏，打着拼音和没打字、「在键上划」关和笔画筛选没打字都一样；笔画筛选打着拼音时上滑 3、上滑九键的 1 也发出撇）、`KeySwipeTest.aStrokeSlotIsRunAsItsCommand`、`SwipeSlotsTest.aStrokeIsStoredAsACommandInFormatOne`（存法不升版本，0.6.0 读到只把这一槽当默认）；`StrokeFilterUatTest.nineKeysWangThenAPieKeepsWhatTheMainlandStartsSo`（uatTest，真数据：9264 画撇，编码行 `wang 丿`，首选「往」，没有「艳」，前 60 个候选的首字按大陆笔顺都是撇起笔）；引擎怎么筛候选、编码行的 `丿` 也见 KB-42 的 uatTest；设备上跑。
+- **JVM**：`SwipeSlotsUatTest.aStrokeSlotSendsItsStroke`（键上画撇；九键和全键盘上滑发出撇的笔画键、不打键上的字母、不先上屏，打着拼音和没打字、「在键上划」关和笔画筛选没打字都一样；笔画筛选打着拼音时上滑 3、上滑九键的 1 也发出撇）、`SwipeSlotsTest.aStrokeIsStoredAsACommandInFormatOne`（存法不升版本，0.6.0 读到只把这一槽当默认）；`StrokeFilterUatTest.nineKeysWangThenAPieKeepsWhatTheMainlandStartsSo`（uatTest，真数据：9264 画撇，编码行 `wang 丿`，首选「往」，没有「艳」，前 60 个候选的首字按大陆笔顺都是撇起笔）；引擎怎么筛候选、编码行的 `丿` 也见 KB-42 的 uatTest；设备上跑。
 
 ### ST-125 [P1] 按键字符和快捷键：「使用变量」、插入变量、预览、写错的名字
 - **前提**：B0-设置；**按键 → 按键字符和快捷键 → 全键盘**，点 q。
@@ -908,7 +908,7 @@
 - **前提**：B0-设置，跟随系统深色模式关；一个主题包带 `theme`、`trad-simp-off`、`punctuation`、`keyboard-settings`、`app-settings`、`clipboard`、`backspace`、`floating-dock`、`floating-resize`、`one-handed-exit`、`touch-keyboard`、`candidates-prev` 的 `<icon>`。
 - **操作**：点这个主题；点开工具栏点 ⋯ 看各格和右上角的齿轮；点中文标点让它关掉再看；点开编辑面板看剪贴板和退格、方向键；打开符号面板看底排的 123、表情面板；开悬浮键盘看条上回到底部和调大小的按钮；开单手模式看旁边空白里的按钮；接实体键盘打字看浮动候选窗的键盘按钮和翻页箭头；进设置页看图标。
 - **预期**：主题、简体、中文标点（开着时）、虚拟键盘的格子和齿轮是主题的图；中文标点关掉后是自带的（`punctuation-off` 没写），其它没写的格子也是自带的；编辑面板的剪贴板、退格是主题的，方向键是自带的；123、表情跟着键上的 `number-pad`、`emoji`；悬浮键盘回到底部、调大小的按钮是主题的；单手模式旁边退出单手的按钮是主题的，左右挪的箭头是自带的；浮动候选窗的键盘按钮和往前翻的箭头是主题的，往后翻的是自带的；设置页里全是自带的。别的输入法自带的开关（比如 unikey 的）不换。
-- **JVM**：`BarIconsThemeTest.theStatusPanelsCellsAndGearAreTheThemes`、`BarIconsThemeTest.thePanelsButtonsDoingACommandsJobAreTheThemes`、`BarIconsThemeTest.everyCellHasAName`、`BarIconsThemeTest.theButtonsBesideTheKeysAreTheThemes`、`BarIconsThemeTest.theFloatingCandidateWindowsKeyboardButtonIsTheThemes`；ime-core `BarIconsTest.theEnginesTogglesHaveANamePerState`；设备上不跑。
+- **JVM**：`BarIconsThemeTest.theStatusPanelsCellsAndGearAreTheThemes`、`BarIconsThemeTest.thePanelsButtonsDoingACommandsJobAreTheThemes`、`BarIconsThemeTest.everyCellHasAName`、`BarIconsThemeTest.theButtonsBesideTheKeysAreTheThemes`、`BarIconsThemeTest.theFloatingCandidateWindowsKeyboardButtonIsTheThemes`；设备上不跑。
 
 ### ST-121 [P1] 通用输入：在键上划三项，下面是「手写」小节
 - **前提**：B0-设置。
@@ -1006,13 +1006,13 @@
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-qwerty-1.0.layout`（a 键直接打出「哈哈」）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，点 **导入**；在「现在就用在」里勾 **拼音**，点 **确定**；看卡片；到测试页用拼音点 a；看 **输入法 → 拼音 → 键盘**；再切到英文点 a。
 - **预期**：「现在就用在」列出拼音、双拼、英文、五笔等码表（几个能用就列几个，只有一个时直接问「现在就用在 拼音 上吗？」）。卡片名字下写「用在：拼音」。拼音的 a 打出「哈哈」，键盘是导入的布局；拼音的 **键盘** 写「UAT 26 键（自定义）」。英文没选它，a 打出 a。
-- **JVM**：`CustomKeyboardTest.aLayoutOfTheUsersIsDrawnInPlaceOfTheApps`、`ImKeyboardsTest.aLayoutsCardSaysWhoUsesItAndWhoMay`。
+- **JVM**：`CustomKeyboardTest.aLayoutOfTheUsersIsDrawnInPlaceOfTheApps`。
 
 ### ST-162 [P1] 点卡片「用在…」：勾上、去掉
 - **前提**：B0-设置；导入了 `uat-qwerty-1.0.layout`，导入后点了 **先不用**。
 - **操作**：看 **输入法 → 拼音** 的 **键盘** 的选项；**外观 → 布局** 点「UAT 26 键」卡片，点底下提示条的 **用在…**；勾 **拼音**、**英文**，点 **确定**；到测试页用拼音点 a，再看拼音 **键盘** 的选项；回来再点卡片 **用在…**，去掉 **拼音**，点 **确定**；再用拼音点 a。
 - **预期**：没用在输入法上时卡片下没有「用在：」，拼音的 **键盘**（和 ⋯ → 键盘 同一份）里没有「UAT 26 键（自定义）」。点卡片上方预览换成它，底下出带 **用在…** 的提示条；「「UAT 26 键」用在」里有拼音、双拼、英文，用着的打勾。勾后卡片写「用在：拼音、英文」，拼音的 a 打出「哈哈」，拼音的 **键盘** 里有「UAT 26 键（自定义）」。去掉拼音后卡片写「用在：英文」，拼音换回全键盘（a 打 a）。
-- **JVM**：`ImKeyboardsTest.aLayoutsCardSaysWhoUsesItAndWhoMay`（谁在用、谁能用、勾和去勾后各存什么）、`CustomKeyboardTest.anImportedLayoutIsOfferedOnlyWhereTurnedOn`（先不用的不在键盘选单里，勾上才有）。
+- **JVM**：`CustomKeyboardTest.anImportedLayoutIsOfferedOnlyWhereTurnedOn`（先不用的不在键盘选单里，勾上才有）。
 
 ### ST-163 [P1] 删掉正在用的布局：说清楚换回什么
 - **前提**：B0-设置；导入 `uat-qwerty-1.0.layout` 时用在了拼音上。
@@ -1042,14 +1042,14 @@
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-zhuyin-1.0.layout`（从注音大千改来，ㄅ 和 ㄆ 对调）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它；看确认框；点 **导入**；问「现在就用在 拼音 上吗？」时点 **用**；看卡片在哪一段、下面写什么；到测试页用拼音看键盘第一行，点第一行最左边的键，再点回车；看 **输入法 → 拼音 → 键盘**。
 - **预期**：确认框写「导入布局 UAT 注音？」和「能用在：拼音的键盘」；只问拼音（双拼、英文、码表用不了注音布局）。卡片在 **字母键盘** 段，下面写「用在：拼音」。拼音的键盘是导入的注音布局：第一行最左边是 ㄆ（App 的注音大千那里是 ㄅ），点了码行是 ㄆ，回车把 ㄆ 原样上屏，框里是「ㄆ」；拼音的 **键盘** 写「UAT 注音（自定义）」。
-- **JVM**：`CustomKeyboardTest.aZhuyinLayoutIsDrawnOnTheZhuyinKeyboards`（注音大千、注音九键改的画在 App 注音键盘的位置，键按键上的符号打）、`ImKeyboardsTest.aZhuyinLayoutOfOnesOwnIsPinyinsTypedInZhuyin`（只给拼音、按注音打，读不出或删掉时换回 App 的注音键盘）、`ZhuyinLayoutCheckTest.aZhuyinBoardIsTypedByPinyinAndLacksItsSymbols`（缺了注音符号、声调时提醒，要 0.7.3）；设备上照跑（真的文件选择、导入和真引擎的码行）。
+- **JVM**：`CustomKeyboardTest.aZhuyinLayoutIsDrawnOnTheZhuyinKeyboards`（注音大千、注音九键改的画在 App 注音键盘的位置，键按键上的符号打）、`ZhuyinLayoutCheckTest.aZhuyinBoardIsTypedByPinyinAndLacksItsSymbols`（缺了注音符号、声调时提醒，要 0.7.3）；设备上照跑（真的文件选择、导入和真引擎的码行）。
 - **设备**：模拟器。
 
 ### ST-360 [P1] 从乱序17 改的布局：方案是乱序17 时用在双拼，按它打；换方案时等着
 - **前提**：B0-双拼，没导入过布局；**输入法 → 双拼** 的 **方案** 是"乱序17"；「下载」里有 `uat/fixtures/layouts/uat-luan17-1.0.layout`（从乱序17 改来，第一行头两个键 HP 和 Sh 对调）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它；看确认框；点 **导入**；问「现在就用在 双拼 上吗？」时点 **用**；看卡片在哪一段、下面写什么；到测试页用双拼看第一行头两个键，打 `njhb`；看 **输入法 → 双拼 → 键盘**；把 **方案** 改成"小鹤"，回测试页看键盘；再改回"乱序17"看键盘。
 - **预期**：确认框写「导入布局 UAT 乱序17？」和「能用在：双拼的键盘」。卡片在 **字母键盘** 段，下面写「用在：双拼」。双拼的键盘是导入的布局：第一行最左边是 Sh、第二个是 HP（App 的乱序17 是 HP、Sh）；`njhb` 首选「你好」。双拼的 **键盘** 一行出现，写「UAT 乱序17（自定义）」，选项是「乱序17」和它。改成小鹤：键盘是 26 键；改回乱序17：又是导入的布局（Sh 在最左）。方案不是乱序17 时导入，不问用在哪里，提示「双拼方案是乱序17 时才能用「UAT 乱序17」」。
-- **JVM**：`CustomKeyboardTest.aLuan17LayoutIsDrawnOnLuan17sBoard`（画在乱序17 的位置，别的方案下是全键盘）、`InputMethodSettingsScreenTest.aLuan17LayoutIsChosenUnderLuan17`（键盘一行的选项，换方案时选择留着）、`ImKeyboardsTest.aLuan17LayoutIsShuangpinsUnderLuan17AloneAndWaitsUnderAnother`、keyboard-scene `Luan17LayoutCheckTest`（只给双拼、缺键提醒、要 0.7.3）；设备上照跑（真的文件选择、导入和真引擎）。
+- **JVM**：`CustomKeyboardTest.aLuan17LayoutIsDrawnOnLuan17sBoard`（画在乱序17 的位置，别的方案下是全键盘）、`InputMethodSettingsScreenTest.aLuan17LayoutIsChosenUnderLuan17`（键盘一行的选项，换方案时选择留着）、keyboard-scene `Luan17LayoutCheckTest`（只给双拼、缺键提醒、要 0.7.3）；设备上照跑（真的文件选择、导入和真引擎）。
 - **设备**：模拟器。
 
 ### ST-170 [P1] 导入数字键盘布局并用上：各种数字框都用它
@@ -1087,19 +1087,19 @@
   1. 确认框只有一条提醒「没有数字键 0」，没有错误；导入后键盘就是这块：右列没有 0，回车占两行。64426 的候选第一个是「你好」，点了上屏；点回车下半换行；123 的数字键盘有 0，打得出 0。
   2. 确认框只提醒「没有字母 m（密码框里也用这块键盘）」；键盘画的是这块 17 键（第 3 行 M 的地方空着），不是自带的 18 键；「你好」在前三个候选里。
   3. 确认框只提醒「没有符号格子的位置：没有符号可选」；面板上分类栏在，格子那块空着，什么都不盖在键上；⌫ 删掉一个字，「回去」回到字母键盘。
-- **JVM**：`LayoutImportTest.theUatsLayoutsLackingKeysAreTakenAndTold`（三个文件导入、各只提醒少了什么）、`LayoutLacksTest.theNineKeysWithNoZeroAreTakenWithOneWarning`、`LayoutLacksTest.whatABoardLacksIsToldOnceAndTaken`、`CustomKeyboardTest.oneLackingKeysIsDrawnAsItIs`、`GroupedKeyboardOwnGroupsTest.theSampleLackingALetterIsDrawnAsItIs`、`CustomPanelTest.aPanelWithoutTheGridHidesItAndItsKeysAreTapped`、`EnginesOwnKeysTest.theKeysOfALayoutLackingALetterTypePinyin`。
+- **JVM**：`LayoutImportTest.theUatsLayoutsLackingKeysAreTakenAndTold`（三个文件导入、各只提醒少了什么）、`LayoutLacksTest.theNineKeysWithNoZeroAreTakenWithOneWarning`、`LayoutLacksTest.whatABoardLacksIsToldOnceAndTaken`、`CustomKeyboardTest.oneLackingKeysIsDrawnAsItIs`、`GroupedKeyboardOwnGroupsTest.theSampleLackingALetterIsDrawnAsItIs`、`CustomPanelTest.aPanelWithoutTheGridHidesItAndItsKeysAreTapped`。
 
 ### ST-175 [P1] 升级到 0.6.1：正在用的主题带的 18 键放进 外观 → 布局，拼音换成它，看到的不变，提示一次
 - **前提**：B0-设置，模拟器、debug 包，**跟随系统深色模式** 关；「下载」里有 0.6.0 的示例主题包「薄荷 17 键」（同 ST-74，脚本用 `lib/keyboard-scene/src/commonTest/data/mint-k17` 打包成 `uat-mint.theme`）；**输入法 → 拼音** 的 **键盘** 选「18 键」。
 - **操作**：导入它（**一起导入** 去掉勾）并选用；`adb shell run-as <包名> rm no_backup/theme-layouts-listed`、`am force-stop <包名>`（等于从 0.6.0 升级后第一次启动）；看 **外观 → 布局**、**输入法 → 拼音 → 键盘**；到测试页点「普通文本」框看键盘上方；用拼音按 17 键的分组打 n i h a o。再 `am force-stop` 一次，回测试页。
 - **预期**：第一次弹出键盘时提示「主题「uat-mint」带的17 键已放进 外观 → 布局，拼音正在用」，停约 4 秒，只这一次（再重启不再提示）。转换在后台，启动不卡；转完前弹出的键盘先是自带的 18 键，转完自己换成 17 键（布局页等转换和换选择都做完才列出，脚本在这之后才看选择和键盘）。主题带数字键盘时，数字键盘的选择同时换上，但要到下一次开始打字才用它（L5），第一次弹出的数字键盘可能还是自带的。转换中途应用被关，下次启动接着做（最多 3 次）。布局页有「uat-mint · 17 键」，卡片下写「用在：拼音」；拼音的 **键盘** 是「uat-mint · 17 键（自定义）」，键盘是 17 键（H、JK 一个键），和 0.6.0 用这个主题时一样，「你好」在前三个候选里。双拼选着 18 键时不换（17 键的分组双拼打不了，0.6.0 里双拼画的也是自带的 18 键；只在 JVM 上断言）。主题的那块缺 ⌫、回车、地球键或数字（比如 17 键少了 ⌫，0.6.0 不用它、画的是自带的）时只放进列表，拼音仍是「18 键」，不提示；只缺 ⇧ 的 26 键 0.6.0 照用，英文照样换上（只在 JVM 上断言）。缺字母的 26 键（比如删掉了 `q` 键，0.6.0 读不出那块、画的是自带的）也只放进列表、不换上、不提示；缺字母的 14 键、18 键 0.6.0 画的是它，照样换上（只在 JVM 上断言）。
-- **JVM**：`ThemeLayoutsToListTest.atTheFirstStartThePacksBoardsAreListedAndThoseChosenSwitchedOnce`（放进列表、拼音英文码表换上、双拼不换、没在用的主题只放进列表、提示的字、只一次）、`aPacksBoardLackingKeysIsListedAtTheFirstStartNotChosen`（缺 ⌫ 的那块只放进列表、不换、不提示；只缺 ⇧ 的照样换）、`ThemeLayoutsToListTest.aPacksBoardLackingWhat060RefusedIsListedNotChosen`（缺字母的 26 键只放进列表、不换；按 keyboard-scene `PackConvertTest.whatLacking060RefusedTheBoardForIsMarked` 标出的 0.6.0 拒收的那块，缺字母的 14/18 键不算）、`ThemeLayoutsToListTest.aStartThatEndedInTheMiddleIsTriedAgainThreeTimesAtMost`（启动中途被杀，下次接着做并换上；第 3 次还没做完就放弃）、`aStartCountsItsTry`、`theStartListsOffTheMainThreadAndSwitchesOnItAfter`（后台转换、之后主线程换上；之间什么都没换、键名设置没拷、导入只等转换、这期间恢复记下的留给下次）、`aStartKilledBetweenItsListingAndItsSwitchSwitchesAtTheNext`（转完、换之前被杀，标记都没写，下次按记录的 id 换上）、`theSwitchIsPlannedOnTheSettingsAsItIsMade`（换时按当时的设置算）、`aPanelSetToALayoutGoneCountsAsNone`（数字键盘选的布局已删，按没选算）、`KotlinHostTest.theThemeLayoutsChosenAreToldOnce`（提示看到为止、只一次）、`EngineNoticesTest.newsUntilSeenSaysTheTimeItAsks` 和 ime-core `NoticeStateTest`（这条提示 4 秒，其余的时长不变）；ime-core `ThemeLayoutSwitchTest`（每个输入法换不换：显示的那块、双拼的分组、微软双拼没有 14 键、码表要额外键、数字和符号）；设备上走一遍重启、提示、布局页和打字。
+- **JVM**：`ThemeLayoutsToListTest.atTheFirstStartThePacksBoardsAreListedAndThoseChosenSwitchedOnce`（放进列表、拼音英文码表换上、双拼不换、没在用的主题只放进列表、提示的字、只一次）、`aPacksBoardLackingKeysIsListedAtTheFirstStartNotChosen`（缺 ⌫ 的那块只放进列表、不换、不提示；只缺 ⇧ 的照样换）、`ThemeLayoutsToListTest.aPacksBoardLackingWhat060RefusedIsListedNotChosen`（缺字母的 26 键只放进列表、不换；按 keyboard-scene `PackConvertTest.whatLacking060RefusedTheBoardForIsMarked` 标出的 0.6.0 拒收的那块，缺字母的 14/18 键不算）、`ThemeLayoutsToListTest.aStartThatEndedInTheMiddleIsTriedAgainThreeTimesAtMost`（启动中途被杀，下次接着做并换上；第 3 次还没做完就放弃）、`aStartCountsItsTry`、`theStartListsOffTheMainThreadAndSwitchesOnItAfter`（后台转换、之后主线程换上；之间什么都没换、键名设置没拷、导入只等转换、这期间恢复记下的留给下次）、`aStartKilledBetweenItsListingAndItsSwitchSwitchesAtTheNext`（转完、换之前被杀，标记都没写，下次按记录的 id 换上）、`theSwitchIsPlannedOnTheSettingsAsItIsMade`（换时按当时的设置算）、`aPanelSetToALayoutGoneCountsAsNone`（数字键盘选的布局已删，按没选算）、`KotlinHostTest.theThemeLayoutsChosenAreToldOnce`（提示看到为止、只一次）、`EngineNoticesTest.newsUntilSeenSaysTheTimeItAsks`；ime-core `ThemeLayoutSwitchTest`（每个输入法换不换：显示的那块、双拼的分组、微软双拼没有 14 键、码表要额外键、数字和符号）；设备上走一遍重启、提示、布局页和打字。
 
 ### ST-193 [P2] 升级时主题带的 18 键改了键名：在旧键上设的长按关闭、上滑跟着新键走
 - **前提**：同 ST-175（0.6.0 的「薄荷 17 键」导入并选用、拼音的 **键盘** 是「18 键」），升级前先在 **按键 → 按键字符和快捷键** 的 18 键里：点 H，把 **长按菜单** 关掉，**上滑** 选「文字」填 `嗨`，确定；点 JK，把长按列表删到只剩 k，确定。
 - **操作**：照 ST-175 升级（`rm no_backup/theme-layouts-listed`、`am force-stop`）；到测试页用拼音长按 17 键的 HJK，在 HJK 上向上滑；看 **按键字符和快捷键** 里「uat-mint · 17 键」的 HJK。
 - **预期**：HJK（主题里写的是 18 键 H 的键名 `g18/h`，转成布局时改了名）带着 H 的设置：长按不弹出列表，上滑打出「嗨」，没设的下滑照旧；设置里 HJK 的 **长按菜单** 是关着的，**上滑** 是文字「嗨」。JK 的「只剩 k」不搬到 HJK 上（17 键没有 JK 键）。18 键自己的 H、JK 设置照旧留着，换回 18 键还是原样。
-- **JVM**：ime-core `RenamedKeysTest.aLongPressTurnedOffIsCopiedOff`（关掉的长按随新键名过去，还是关着，旧名的留着）、`RenamedKeysTest.swipesAreCopiedEachWayApart`（上滑、下滑各自搬，没设的那个方向不搬，新键名已有用户自己的设置时不盖）、`ThemeLayoutsToListTest.theSettingsOfARenamedKeyAreCopiedUnderItsNewName`（主题包转成布局时改了名的键，旧键名的设置拷到新键名下，旧的留着）；升级在设备上的样子同 ST-175。
+- **JVM**：`RenamedKeysTest.swipesAreCopiedEachWayApart`（上滑、下滑各自搬，没设的那个方向不搬，新键名已有用户自己的设置时不盖）、`ThemeLayoutsToListTest.theSettingsOfARenamedKeyAreCopiedUnderItsNewName`（主题包转成布局时改了名的键，旧键名的设置拷到新键名下，旧的留着）；升级在设备上的样子同 ST-175。
 
 ### ST-176 [P2] 跟随系统深色模式时浅色、深色主题都带 18 键：换上显示的那个，另一个只进列表
 - **前提**：B0-设置，**跟随系统深色模式** 开，系统是浅色；浅色选主题包「day」，深色选主题包「night」，两个都带 `layouts/k18.xml`（名字分别是「日 17」「夜 18」）；**输入法 → 拼音** 的 **键盘** 选「18 键」。从 0.6.0 升级上来（或删 `no_backup/theme-layouts-listed` 后重启）。
@@ -1142,7 +1142,7 @@
 - **前提**：B0-设置；「下载」里有 `uat-names.layout`。
 - **操作**：导入它，「现在就用在」点 **先不用**；**按键 → 按键字符和快捷键**，数顶上的卡片；回 **外观 → 布局** 点「UAT 键名」→ **用在…** 勾 **拼音**、**确定**；再看按键字符和快捷键；再去掉拼音，再看。
 - **预期**：没用时还是十张（布局类的七张加「滑动列」「功能键」「宠物」），没有「UAT 键名」；用在拼音上后多出它；去掉后又不见。
-- **JVM**：`PopupOverridesLayoutTabTest.aLayoutNotInUseHasNoTab`、`ImKeyboardsTest.theLayoutsInUseAreThoseDrawn`。
+- **JVM**：`PopupOverridesLayoutTabTest.aLayoutNotInUseHasNoTab`。
 
 ### ST-187 [P2] 画不全的提示：导入的布局按它的名字说
 - **前提**：B0-设置；导入 `uat-names.layout` 时用在了拼音上；**外观 → 大小与样式** 的 **键盘高度** 拉到最低；**按键 → 滑动图标位置** 的下滑选「底部」。
@@ -1444,14 +1444,14 @@
 - **前提**：B0-设置，没导入过布局；「下载」里有带 `layouts/` 的主题（同 ST-72 的 `uat-layouts.theme`）。
 - **操作**：**主题 → 新增主题** 选它，**一起导入** 勾着，点 **导入**；回测试页用拼音点 **⋯ → 键盘** 看列表；到 **外观 → 布局** 点「uat-layouts · 主题 18 键」→ **用在…**，勾 **拼音**、点 **确定**，再看 ⋯ → 键盘；再点 **用在…**，取消 **拼音**、勾 **双拼**，点 **确定**，看拼音和双拼的 ⋯ → 键盘。
 - **预期**：导入后拼音的列表只有 App 自带的键盘，布局页的卡片下没有「用在：」。勾上拼音后列表里有「uat-layouts · 主题 18 键（自定义）」并打着勾（拼音换成了它），卡片写「用在：拼音」。第二次 **用在…** 里拼音勾着；取消拼音、勾双拼后，拼音换回 18 键、列表里没有它；双拼的列表里有它并打着勾，卡片写「用在：双拼」。
-- **JVM**：ime-core `OfferedLayoutsTest.useForTicksAndAnImportsQuestion`；app `ThemeImportLayoutsTest.aPacksLayoutsTakenAreOnForNoInputMethod`（导入后不给任何输入法打开，⋯ → 键盘 里没有；备份留下的同 id 也关掉）、`LayoutListFragmentTest.useForTurnsOnWhatIsTickedAndOffWhatIsNot`（勾上换上、取消换回改自的键盘）、`CustomKeyboardTest.anImportedLayoutIsOfferedOnlyWhereTurnedOn`；设备上手动看一遍（主题导入后的 ⋯ → 键盘）。
+- **JVM**：app `ThemeImportLayoutsTest.aPacksLayoutsTakenAreOnForNoInputMethod`（导入后不给任何输入法打开，⋯ → 键盘 里没有；备份留下的同 id 也关掉）、`LayoutListFragmentTest.useForTurnsOnWhatIsTickedAndOffWhatIsNot`（勾上换上、取消换回改自的键盘）、`CustomKeyboardTest.anImportedLayoutIsOfferedOnlyWhereTurnedOn`；设备上手动看一遍（主题导入后的 ⋯ → 键盘）。
 
 ### ST-228 [P1] 重新导入同一个布局：只问还没打开的输入法，「先不用」不动正在用的
 <!-- dev/design/063-picker-opt-in -->
 - **前提**：B0-设置；导入了 `uat-k18-swapped-1.0.layout`，「现在就用在…」只勾了 **拼音**。
 - **操作**：把同一个文件（或改了名字的新版）再导入一次，点 **导入**；问「现在就用在 双拼 上吗？」时点 **先不用**；看拼音、双拼的 ⋯ → 键盘。
 - **预期**：导入后提示「已更新 …，拼音 照常用它」；只问双拼（拼音已经打开），点 **先不用** 后拼音照样用它、列表里有它，双拼的列表里没有它，键盘不变。
-- **JVM**：ime-core `OfferedLayoutsTest.useForTicksAndAnImportsQuestion`；app `LayoutListFragmentTest.importedAgain`；设备上不跑。
+- **JVM**：app `LayoutListFragmentTest.importedAgain`；设备上不跑。
 
 ### ST-229 [P2] 恢复 0.6.2 的备份：每个输入法只留下备份里正在用的；恢复 0.6.3 的备份带着打开的
 <!-- dev/design/063-picker-opt-in -->
@@ -1482,25 +1482,25 @@
 - **前提**：B0-设置，没有语音包。
 - **操作**：导入 `youmo-voice-basic-v4.youmopack`（format 1，manifest 里没有 engine；0.6.x 发布的 v2、v3 也一样）。
 - **预期**：当作基础语音包装上，「语音包（基础）」，**语音输入 → 语音包** 写「当前：基础语音（X-ASR）」，说话照常。
-- **JVM**：`VoiceEngineSwitchTest.theReadyPacksEngineRunsAndAFormatOnePackIsXasrs`；ime-core `PackShelfTest`。
+- **JVM**：`VoiceEngineSwitchTest.theReadyPacksEngineRunsAndAFormatOnePackIsXasrs`。
 
 ### ST-234 [P2] 同一种语音包导入更旧的版本
 - **前提**：装着基础语音包 v4。
 - **操作**：导入同一种的较旧版本：基础语音包 v2（增强语音包现在只有 v1，没有更旧的可导）。
 - **预期**：照现有的「已装更新版」先问要不要替换（ST-82），返回算保留。
-- **JVM**：ime-core `PackShelfTest`；资源包页的测试。
+- **JVM**：`RustPackShelfTest`；资源包页的测试。
 
 ### ST-235 [P1] 导入增强语音包中途杀掉应用
 - **前提**：装着基础语音包。
 - **操作**：导入增强语音包，进度走到一半时 `adb shell am force-stop <包名>`；再打开应用，看资源包页，说一句话。
 - **预期**：还是原来的基础语音包，语音能用；临时文件不留着占空间，再导入一次照常。
-- **JVM**：ime-core `PackShelfTest`（导入中途被杀）。
+- **JVM**：`RustPackShelfTest`。
 
 ### ST-236 [P1] 空间不够时导入增强语音包
 - **前提**：装着基础语音包；手机剩余空间不到约 1.4 GB（模拟器可以用一个大文件占满）。
 - **操作**：导入增强语音包。
 - **预期**：在删任何东西之前拒收，说要多少空间、现在有多少；原来的语音包不动，语音能用。
-- **JVM**：ime-core `PackShelfTest`（空间不够）。
+- **JVM**：`RustPackShelfTest`。
 
 ### ST-246 [P1] 用不了增强语音的手机导入增强语音包：拒收，什么都不改
 - **前提**：装着基础语音包；一台 `hw.ramSize=4096` 的 arm64 模拟器（内存不到 6 GB）。
@@ -1534,7 +1534,7 @@
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
 - **操作**：点 c，展开 **下滑**（命令：复制）；看 **显示成文字** 下面那一行；勾上 **显示成文字**，在 **显示为** 里写「拷」，看收起的卡片标题；确定，看页面上的 c；再点 c，取消勾选，确定。
 - **预期**：**显示为** 一直在 **显示成文字** 下面，框里灰色提示是「复制」；没勾时整行是灰的、点不进去，勾上后能写；勾上、写字时「空」「文字」不挪位置。卡片标题写「命令：复制（显示为「拷」）」（前后的空格、换行不显示）；点 **换** 改成别的命令时字留着、提示跟着变。确定后页面上 c 的下滑画「拷」。取消勾选确定后 c 回到图标、不算改过，再勾上时框是空的。换成英文界面、命令选笔画时这一行也是灰的，在中文界面写过的别名留着、确定也不丢，键上画笔画的图标。读屏摸到框时念「显示为」。
-- **JVM**：`PopupOverridesFragmentTest$Cards.aCommandDrawnAsTextTakesTheUsersOwnLabel`（换命令、去勾再勾也在这里）、`$Cards.aLabelOnACommandThisLanguageDoesNotNameIsGreyedAndKept`，ime-core `KeyResolverTest.aUsersAliasIsDrawnAsAName`（英文不给笔画起名时画图标）；设备上 `uat.py run ST-243` 截卡片、页面，去勾确定、再勾看框空，英文界面那半只在 JVM 上。
+- **JVM**：`PopupOverridesFragmentTest$Cards.aCommandDrawnAsTextTakesTheUsersOwnLabel`（换命令、去勾再勾也在这里）、`$Cards.aLabelOnACommandThisLanguageDoesNotNameIsGreyedAndKept`；设备上 `uat.py run ST-243` 截卡片、页面，去勾确定、再勾看框空，英文界面那半只在 JVM 上。
 
 ### ST-244 [P2] 别名存在单独一行：旧数据照读，旧版本照样能用
 <!-- dev/design/070-cmd-label -->
@@ -1918,5 +1918,5 @@
 - **前提**：B0-设置（debug 包）。往「下载」推：这一版的文字包（`.youmopack`）、它的一份不带扩展名的副本 `youmo-text-noext`、`uat/fixtures/userwords.txt`、一个写了几行字的 `notes.md`；在 **备份与恢复** 点 **备份全部**，存到「下载」。推完的每个文件让 MediaStore 收进去：`adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/<文件名>`（B、E 查不到 id 时重启模拟器再查）。
 - **操作**：A：在文件管理器（模拟器上是「文件」，三星是「我的文件」）里点 `.youmopack`，选 **幽默输入法** 打开，点 **确定**。B：同一个文件用不带名字的 MediaStore 地址、`application/octet-stream` 类型打开：`adb shell content query --uri content://media/external/file --projection _id --where "_display_name=\'youmo-text-noext\'"` 查出 id，`adb shell am start -a android.intent.action.VIEW -d content://media/external/file/<id> -t application/octet-stream --grant-read-uri-permission -p <包名>`，点 **确定**。C：在文件管理器里点刚才备份的 `.youmobackup`，选幽默输入法打开，看确认框后点 **取消**。D：在文件管理器里点 `userwords.txt`，选幽默输入法打开，看完点取消。E：照 B 的命令查出 `notes.md` 的 id，用同样的 `am start`（`application/octet-stream`）打开。
 - **预期**：A、B：都弹「您想导入这个资源包吗？」，确定后打开 **资源包** 页，那一行显示正在导入和进度，结束后结果框说「…vN 已经导入过，没有变化」（或「已导入 vN」）。C：打开 **备份与恢复** 页，弹出和「从备份恢复」选了它一样的确认框。D：照旧问「您想导入这个词库吗？」。E：提示「不是能导入的文件」，什么都不问。设备上不做、只在 JVM 上断言的：地址里没有名字、内容也不是资源包或备份的同样提示「不是能导入的文件」；第一个条目不对的 `.youmopack`、`.youmobackup` 按名字交给资源包、备份的导入，由它说哪里不对；上次恢复还没做完时打开备份，只打开 **备份与恢复** 页，不重启。
-- **JVM**：`DictionaryIntentFilterTest.aNamelessContentUriOfNoKnownTypeIsOpenedToo`（没有名字、`application/octet-stream` 的 `content:` 地址也给应用）、`OpenedFilesUatTest.aPackOpenedFromAFileManagerIsAskedAboutAndImportedOnThePacksPage`、`OpenedFilesUatTest.aBackupOpenedFromAFileManagerOpensTheBackupPageWithIt`、`OpenedFilesUatTest.aWordListOpenedIsStillAskedAboutAsADictionary`、`OpenedFilesUatTest.aFileOfNoImportsNameIsSaidNotToBeImportable`、`OpenedFilesUatTest.aBackupOpenedWhileARestoreIsPendingOnlyOpensTheBackupPage`；ime-core `OpenedFileTest.aFileIsToldByItsFirstEntryThenItsName`（第一个条目是 `manifest.json` 的是资源包，`youmo-backup.json` 的是备份；都不是时再看名字的 `.youmopack`、`.youmobackup`）。
+- **JVM**：`DictionaryIntentFilterTest.aNamelessContentUriOfNoKnownTypeIsOpenedToo`（没有名字、`application/octet-stream` 的 `content:` 地址也给应用）、`OpenedFilesUatTest.aPackOpenedFromAFileManagerIsAskedAboutAndImportedOnThePacksPage`、`OpenedFilesUatTest.aBackupOpenedFromAFileManagerOpensTheBackupPageWithIt`、`OpenedFilesUatTest.aWordListOpenedIsStillAskedAboutAsADictionary`、`OpenedFilesUatTest.aFileOfNoImportsNameIsSaidNotToBeImportable`、`OpenedFilesUatTest.aBackupOpenedWhileARestoreIsPendingOnlyOpensTheBackupPage`。
 - **设备**：模拟器上手工跑（A、C、D 要点文件管理器，B、E 照上面的命令）。

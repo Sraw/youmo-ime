@@ -49,6 +49,7 @@ class UatHost(modules: RsModuleInputs? = null, strings: HostStrings = HostString
     // the router reads the page and English's suggestions from the options, which the engine's settings go along with
     private fun configured() {
         val settings = engines.settings
+        door.setQuickPhraseHooks(('2'..'9').map { settings.nineKeys.letters(it) }, null, engines.useHabits)
         val now = settings.pageSize to settings.englishSuggest
         if (now == told) return
         told = now
@@ -105,7 +106,10 @@ class UatHost(modules: RsModuleInputs? = null, strings: HostStrings = HostString
 
     fun currentInputMethod(): String = door.currentInputMethod()
 
-    fun triggerQuickPhrase() = told(door.enter { triggerQuickPhrase(it) })
+    fun triggerQuickPhrase(): Boolean {
+        configured()
+        return told(door.enter { triggerQuickPhrase(it) })
+    }
 
     fun triggerUnicode() = told(door.enter { triggerUnicode(it) })
 

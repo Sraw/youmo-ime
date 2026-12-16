@@ -49,7 +49,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 
-/** [KotlinHost] as the daemon starts it, keys going to a scripted engine (the app's data is not on the JVM classpath). */
+/** [KotlinHost] as the daemon starts it, over an engine of small data. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
 class KotlinHostTest {
@@ -119,7 +119,7 @@ class KotlinHostTest {
         assertTrue(events.list().first() is HostEvent.Ready)
         assertEquals(InputMethodCatalog.PINYIN, fcitx.enabledIme().first().uniqueName)
         // no options file yet: the host options' defaults, 自动 read as the device's level
-        // medium: Robolectric's fixed profile, never HostCore's default high nor the build machine's CPU
+        // medium: Robolectric's fixed profile, never the host's default high nor the build machine's CPU
         assertEquals(EngineOptions().toSettings(ModelLevel.MEDIUM), engine.settings)
     }
 

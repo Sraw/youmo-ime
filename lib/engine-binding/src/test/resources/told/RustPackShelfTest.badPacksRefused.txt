@@ -1,0 +1,3 @@
+[bad signature, bad file engine/pinyin.data, bad file engine/pinyin.data, bad file engine/pinyin.data, incompatible v2 format 2, incompatible v1 format 1, bad file engine/pinyin.data, bad file (unlisted), bad file engine/pinyin.data, not a pack, not a pack, not a pack, not a pack]
+Missing null NONE null
+Missing null NONE null

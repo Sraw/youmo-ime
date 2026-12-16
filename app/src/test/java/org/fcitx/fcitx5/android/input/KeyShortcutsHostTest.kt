@@ -17,14 +17,13 @@ import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.host.HostCore
+import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.input.keyboard.BaseKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutRunner
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
@@ -173,7 +172,7 @@ class KeyShortcutsHostTest {
         h.start(fieldId = 2, prefill = { it.setText("给 B 的话"); it.setSelection(it.text.length) })
         val runner = KeyShortcutRunner(h.service, InputWindowManager(), {}, {}, {}, {}, {}) { false }
         runner.clear(null, asked)
-        runner.clear(HostCore.Retyping(InputMethodCatalog.PINYIN, emptyList()), asked)
+        runner.clear(Retyping(InputMethodCatalog.PINYIN, typable = true), asked)
         host.synced()
         assertEquals("给 B 的话", h.field.text.toString())
         runner.clear(null, h.service.startedField)
@@ -252,7 +251,7 @@ class KeyShortcutsHostTest {
     @Test
     @Uat("KB-88")
     fun whereNothingBeforeTheCursorIsGivenAFieldWithNothingAfterItIsNotTakenForAnEmptyOne() {
-        prefs.setShortcuts(KeyShortcuts.Empty.with("full/c", KeyShortcut.Command(KeyCommand.Copy)))
+        prefs.setShortcuts("full/c" to KeyShortcut.Command(KeyCommand.Copy))
         val clipboard = appContext.getSystemService(ClipboardManager::class.java)
         clipboard.setPrimaryClip(ClipData.newPlainText(null, "旧的"))
         start("abc")
@@ -305,7 +304,7 @@ class KeyShortcutsHostTest {
     // opens it as 符's long press and the bar's button do
     @Test
     fun aShortcutOfQuickInputOpensItAfterWhatIsTyped() {
-        prefs.setShortcuts(KeyShortcuts.Empty.with("full/q", KeyShortcut.Command(KeyCommand.QuickInput)))
+        prefs.setShortcuts("full/q" to KeyShortcut.Command(KeyCommand.QuickInput))
         start()
         type("nihao")
         swipe(h.key("q"), up = false)
@@ -325,7 +324,7 @@ class KeyShortcutsHostTest {
 
     // q down 选中至文首, w down 选中至文尾
     private fun selectToEdgesOnQW() = prefs.setShortcuts(
-        KeyShortcuts.Empty.with("full/q", KeyShortcut.Command(KeyCommand.SelectToStart)).with("full/w", KeyShortcut.Command(KeyCommand.SelectToEnd)),
+        "full/q" to KeyShortcut.Command(KeyCommand.SelectToStart), "full/w" to KeyShortcut.Command(KeyCommand.SelectToEnd),
     )
 
     private fun selectTo(start: Boolean, then: String) {
@@ -664,7 +663,7 @@ class KeyShortcutsHostTest {
     // a copy changes nothing of the field: the run goes on
     @Test
     fun aCopyBetweenBackspacesEndsNoRun() {
-        prefs.setShortcuts(KeyShortcuts.Empty.with("full/c", KeyShortcut.Command(KeyCommand.Copy)))
+        prefs.setShortcuts("full/c" to KeyShortcut.Command(KeyCommand.Copy))
         start("你好世界")
         backspaces(1, leaving = "你好世")
         swipe(h.key("c"), up = false)
@@ -677,7 +676,7 @@ class KeyShortcutsHostTest {
 
     @Test
     fun aCopyOrCutOfAnEmptyFieldKeepsTheClipboard() {
-        prefs.setShortcuts(KeyShortcuts.Empty.with("full/c", KeyShortcut.Command(KeyCommand.Copy)).with("full/x", KeyShortcut.Command(KeyCommand.Cut)))
+        prefs.setShortcuts("full/c" to KeyShortcut.Command(KeyCommand.Copy), "full/x" to KeyShortcut.Command(KeyCommand.Cut))
         val clipboard = appContext.getSystemService(ClipboardManager::class.java)
         clipboard.setPrimaryClip(android.content.ClipData.newPlainText(null, "旧的"))
         start("")

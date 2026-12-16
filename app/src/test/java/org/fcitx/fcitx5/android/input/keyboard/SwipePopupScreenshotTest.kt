@@ -10,12 +10,10 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
-import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.shortcut.EditMenuLayout
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,10 +37,10 @@ class SwipePopupScreenshotTest {
     val prefs = PrefsRule()
 
     // the longest words a bubble shows
-    private fun longShortcuts() = prefs.setShortcuts(KeyShortcuts.Empty
-            .with("full/q", KeyShortcut.Text("我的邮箱是 someone@example.com"))
-            .with("full/w", KeyShortcut.Command(KeyCommand.QuickInput))
-            .with("full/e", KeyShortcut.Command(KeyCommand.Restore))
+    private fun longShortcuts() = prefs.setShortcuts(
+        "full/q" to KeyShortcut.Text("我的邮箱是 someone@example.com"),
+        "full/w" to KeyShortcut.Command(KeyCommand.QuickInput),
+        "full/e" to KeyShortcut.Command(KeyCommand.Restore)
             )
 
     private fun KeyboardHarness.held(label: String, name: String) {
@@ -248,7 +246,7 @@ class SwipePopupScreenshotTest {
     @Test
     @Config(qualifiers = "en-w393dp-h851dp-port-440dpi")
     fun english() {
-        prefs.setShortcuts(KeyShortcuts.Empty.with("full/w", KeyShortcut.Command(KeyCommand.TradSimp)))
+        prefs.setShortcuts("full/w" to KeyShortcut.Command(KeyCommand.TradSimp))
         KeyboardHarness(TestThemes.PixelLight).use { h ->
             h.start()
             h.held("w", "trad_simp_en")

@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.input.theme
 
 import org.fcitx.fcitx5.android.scene.look.Insets
 import org.fcitx.fcitx5.android.scene.look.KeyKind
-import org.fcitx.fcitx5.android.scene.look.Keys
 import org.fcitx.fcitx5.android.scene.look.LookDefaults
 import org.fcitx.fcitx5.android.scene.look.NineSlice
 import org.junit.Assert.assertArrayEquals
@@ -76,26 +75,6 @@ class KeyFaceGeometryTest {
     }
 
     @Test
-    fun aKeysOwnBorderOverrulesTheStyle() {
-        val flat = keys.copy(blocks = false)
-        val b = KeyFaceGeometry.Border.entries
-        fun of(kind: KeyKind, k: Keys, border: KeyFaceGeometry.Border) = KeyFaceGeometry.of(150f, 160f, kind, k, false, 2f, true, border)
-        // 确定 is a block on a flat keyboard; a lit 查词 key in Return's colour is no circle there
-        assertEquals(KeyFaceGeometry.of(150f, 160f, KeyKind.Enter, keys, false, 2f), of(KeyKind.Enter, flat, KeyFaceGeometry.Border.On))
-        assertNull(of(KeyKind.Enter, flat, KeyFaceGeometry.Border.Default).face)
-        assertTrue(of(KeyKind.Enter, flat, KeyFaceGeometry.Border.Special).oval)
-        // a cell the column is drawn over: pressed as a block is, no face
-        val off = of(KeyKind.Function, keys, KeyFaceGeometry.Border.Off)
-        assertNull(off.face)
-        assertNull(off.shadow)
-        assertEquals(8f, off.radius)
-        // blocks: Default and Special alike
-        for (border in b - KeyFaceGeometry.Border.Off) {
-            assertEquals(border.name, KeyFaceGeometry.of(150f, 160f, KeyKind.Space, keys, false, 2f), of(KeyKind.Space, keys, border))
-        }
-    }
-
-    @Test
     fun nineSliceKeepsCornersAndStretchesTheRest() {
         // a 90×90 image, 30 px corners at 3 px a dp, drawn at 2 px a dp: 20 px corners
         val slice = NineSlice("f", Insets(30, 30, 30, 30), 3)
@@ -161,18 +140,6 @@ class KeyFaceGeometryTest {
     }
 
     private fun overlap(lo: Float, hi: Float, px: Int): Double = maxOf(0.0, minOf(hi.toDouble(), px + 1.0) - maxOf(lo.toDouble(), px.toDouble()))
-
-    @Test
-    fun aKeyShowsThePictureUnderIt() {
-        // a wide picture on a taller keyboard: fit to height, the sides cut
-        val wide = PictureWindow.centerCrop(2000, 1000, 1000f, 1000f)
-        assertEquals(PictureWindow.Placement(1f, -500f, 0f), wide)
-        assertEquals(Area(500f, 0f, 600f, 100f), PictureWindow.under(wide, Area(0f, 0f, 100f, 100f)))
-        // a tall picture: fit to width, scaled up, top and bottom cut
-        val tall = PictureWindow.centerCrop(500, 2000, 1000f, 1000f)
-        assertEquals(PictureWindow.Placement(2f, 0f, -1500f), tall)
-        assertEquals(Area(450f, 750f, 500f, 1250f), PictureWindow.under(tall, Area(900f, 0f, 1000f, 1000f)))
-    }
 
     @Test
     fun blurRadiusZeroLeavesThePixels() {

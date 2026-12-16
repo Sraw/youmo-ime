@@ -39,13 +39,9 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailableException
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.OwnKeysTurn
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.session.Choice
-import org.fcitx.fcitx5.android.engine.session.Offer
-import org.fcitx.fcitx5.android.engine.session.Snapshot
 import org.fcitx.fcitx5.android.engine.store.RecordStore
 import org.fcitx.fcitx5.android.engine.store.Unsaved
 import org.fcitx.fcitx5.android.host.ConfigHome
-import org.fcitx.fcitx5.android.host.EngineHost
 import org.fcitx.fcitx5.android.input.handwriting.handwritingCannotLoad
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.utils.appContext
@@ -432,7 +428,7 @@ class EngineBridge {
     // Made again at a deletion from the candidate menu, a pinned stretch, whose mask it would inherit till it idles out
     private val phraseSaves = ThreadPoolExecutor(1, 1, IDLE_SECONDS, TimeUnit.SECONDS, LinkedBlockingQueue()) { work ->
         Thread({
-            ThisDevice.kernel.pin.unpin()
+            ThisDevice.pin.unpin()
             work.run()
         }, "engine-phrases")
     }.apply { allowCoreThreadTimeOut(true) }
@@ -468,49 +464,10 @@ class EngineBridge {
     // mapped in place (a pack's file, or an uncompressed APK asset); checked at import or by the APK's signature, so not read through
     internal fun asset(path: String): ByteBuffer = AppData.map(path)
 
-    /** What the engine throws is thrown on, for the host's router to recover from. [learning] is false in sensitive fields. */
-    val host: EngineHost = object : EngineHost {
-        override fun event(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?): Snapshot? =
-            answer(im) { engines.onEvent(im, event, arg, learning, payload) }
+    /** For an input method not shown: what the keyboards watch stays the shown one's. Null for one that cannot load. */
+    internal fun <T> aside(im: String, call: () -> T): T? = if (im in unloadable) null else unloadable.call(im, call)
 
-        override fun candidates(im: String, from: Int, count: Int): List<Choice> = engines.candidates(im, from, count)
-
-        override fun offers(im: String, index: Int): Set<Offer> = engines.offers(im, index)
-
-        override fun settings(settings: EngineSettings) = configure(settings)
-    }
-
-    /** Null for an input method that cannot load, whose key the host gives back. */
-    internal fun answer(im: String, call: () -> Snapshot): Snapshot? {
-        if (im in unloadable) {
-            EngineState.syllablesState.value = EngineState.SyllableState(im)
-            EngineState.filterState.value = EngineState.FilterState()
-            return null
-        }
-        return try {
-            unloadable.call(im, call).also { follow(im, it) }
-        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-            failedEvent(im)
-            throw e
-        }
-    }
-
-    /** For an input method not shown: what the keyboards watch stays the shown one's, as [answer] would write [im]'s. */
-    internal fun aside(im: String, call: () -> Snapshot) {
-        if (im !in unloadable) unloadable.call(im, call)
-    }
-
-    private fun follow(im: String, s: Snapshot) {
-        // every answer, not only while typing: the 14 keys handing back to 全拼 answer with none, which clears what they offered
-        EngineState.syllablesState.value = EngineState.SyllableState(im, s.preedit.isNotEmpty(), s.syllables, s.syllablesId, s.syllablesSaid)
-        // Kotlin's engine, the tests' oracle, has no bar to filter by
-        EngineState.filterState.value = EngineState.FilterState(s.preedit.isNotEmpty() && !s.predicting)
-        if (im == InputMethodCatalog.ENGLISH) EngineState.englishTypingState.value = s.preedit.isNotEmpty() && !s.predicting
-        // an answer not theirs is no reason to make them
-        made?.let { e -> followed(im) { e } }
-    }
-
-    /** The Rust host's engine answered ([HostAnswered]), as [answer] follows Kotlin's host's. */
+    /** The host's engine answered: what the keyboards watch. */
     internal fun followed(a: HostAnswered) {
         unloadable.told(a.im, a.failure)
         if (a.failed) return failedEvent(a.im)

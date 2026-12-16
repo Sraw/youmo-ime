@@ -8,7 +8,7 @@ import org.fcitx.fcitx5.android.engine.runtime.UserWord
 
 /**
  * Words the recognizer listens for (sherpa-onnx hotwords, a bonus per token in the beam search): the pack's and
- * the user's, [HotwordSpelling.spelled]. Blocked words are never written: [VoiceBlocking] picks a hypothesis
+ * the user's. Blocked words are never written: the choice picks a hypothesis
  * without them, else our sherpa-onnx fork's search refuses to complete one. A larger bonus mishears everything else more.
  */
 object VoiceHotwords {
@@ -34,8 +34,6 @@ object VoiceHotwords {
 
         /** The blocked words, then each held character as a token of its own. */
         val searchBlocked: String get() = (listOf(blocked).filter { it.isNotEmpty() } + held.sorted()).joinToString("/")
-
-        fun holds(text: String): Boolean = held.isNotEmpty() && held.any { it in text }
 
         /** [habits] off: none of the user's words, the blocked still blocked (for words read while it was on). */
         fun withHabits(habits: Boolean): Words = if (habits) this else copy(hotwords = "", homophones = VoiceHomophones.NONE)

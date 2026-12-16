@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.engine.rs.RustSettingsSearch
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
@@ -272,18 +273,18 @@ class SettingsIndexTest {
     @Test
     @Config(qualifiers = "zh-rCN")
     fun theRareCharactersPageIsFound() {
-        val search = SettingsSearch(SettingsIndex.build(RuntimeEnvironment.getApplication()))
+        val search = RustSettingsSearch(SettingsIndex.build(RuntimeEnvironment.getApplication()))
         for (term in listOf("生僻字屏蔽", "生僻字")) {
-            assertTrue(term, SettingsIndex.Target(SettingsRoute.RareChars, null) in search.find(term).map { it.target })
+            assertTrue(term, SettingsIndex.Target(SettingsRoute.RareChars, null) in search.find(term).map { it.entry.target })
         }
     }
 
     @Test
     @Config(qualifiers = "zh-rCN")
     fun theVersionIntrosAreFoundByTheirWords() {
-        val search = SettingsSearch(SettingsIndex.build(RuntimeEnvironment.getApplication()))
+        val search = RustSettingsSearch(SettingsIndex.build(RuntimeEnvironment.getApplication()))
         for (term in listOf("版本介绍", "新功能", "更新内容")) {
-            val found = search.find(term).map { it.target }
+            val found = search.find(term).map { it.entry.target }
             assertTrue("$term: $found", found.any { it.route == SettingsRoute.Intros || it.route == SettingsRoute.About && it.key == "version_intros" })
         }
     }
@@ -293,7 +294,7 @@ class SettingsIndexTest {
     @Config(qualifiers = "zh-rCN")
     fun theNineKeysLettersAreFoundOnTheInputMethodsPagesOnly() {
         val ctx = RuntimeEnvironment.getApplication()
-        val found = SettingsSearch(SettingsIndex.build(ctx)).find(ctx.getString(R.string.t9_letters)).map { it.entry }
+        val found = RustSettingsSearch(SettingsIndex.build(ctx)).find(ctx.getString(R.string.t9_letters)).map { it.entry }
         assertTrue(found.toString(), found.isNotEmpty() && found.none { it.id == "page:T9Letters" || it.target.route == SettingsRoute.T9Letters && it.target.key == null })
     }
 
@@ -301,8 +302,8 @@ class SettingsIndexTest {
     @Config(qualifiers = "zh-rCN")
     fun theShortcutsAndTheSwipeAreFoundByTheirWords() {
         val ctx = RuntimeEnvironment.getApplication()
-        val search = SettingsSearch(SettingsIndex.build(ctx))
-        fun found(term: String) = search.find(term).map { it.target }
+        val search = RustSettingsSearch(SettingsIndex.build(ctx))
+        fun found(term: String) = search.find(term).map { it.entry.target }
         for (term in listOf("快捷键", "全选", "复制", "粘贴")) {
             assertTrue("$term: ${found(term)}", SettingsIndex.Target(SettingsRoute.PopupOverrides, null) in found(term))
         }
@@ -399,9 +400,9 @@ class SettingsIndexTest {
         for (row in MainFragment.HOME) {
             assertEquals("${row.route}", ctx.getString(row.summary), all.single { it.id == SettingsIndex.pageId(row.route) }.summary)
         }
-        val search = SettingsSearch(all)
-        assertEquals(SettingsRoute.SharedInput, search.find("表情 模糊音").first().target.route)
-        assertEquals(SettingsIndex.Target(SettingsRoute.Index, MainFragment.LANGUAGE_KEY), search.find("界面语言").first().target)
+        val search = RustSettingsSearch(all)
+        assertEquals(SettingsRoute.SharedInput, search.find("表情 模糊音").first().entry.target.route)
+        assertEquals(SettingsIndex.Target(SettingsRoute.Index, MainFragment.LANGUAGE_KEY), search.find("界面语言").first().entry.target)
     }
 
     // a renamed or removed setting leaves no other names hanging on nothing; every language has each group
@@ -426,12 +427,12 @@ class SettingsIndexTest {
     fun autoFindsTheModelLevelInEnglish() {
         val app = RuntimeEnvironment.getApplication()
         val ctx = app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag("en")) })
-        val found = SettingsSearch(SettingsIndex.build(ctx)).find("auto")
-        assertTrue(found.map { it.target }.toString(), found.any { it.target.key == EngineSettings.MODEL_LEVEL })
+        val found = RustSettingsSearch(SettingsIndex.build(ctx)).find("auto")
+        assertTrue(found.map { it.entry.target }.toString(), found.any { it.entry.target.key == EngineSettings.MODEL_LEVEL })
     }
 
     private fun strokeFilterFindsSix(ctx: Context, query: String) {
-        val found = SettingsSearch(SettingsIndex.build(ctx)).find(query)
+        val found = RustSettingsSearch(SettingsIndex.build(ctx)).find(query)
         assertEquals(
             found.map { it.entry.id }.toString(),
             listOf(
@@ -474,11 +475,11 @@ class SettingsIndexTest {
         )
         val rows = listOf("zh-CN", "zh-TW", "en").flatMap { tag ->
             val ctx = inLanguage(tag)
-            val search = SettingsSearch(SettingsIndex.build(ctx))
+            val search = RustSettingsSearch(SettingsIndex.build(ctx))
             val names = renamed.flatMap { (title, former, target) ->
                 (listOf(ctx.getString(title)) + ctx.resources.getStringArray(former)).map { name ->
                     "$tag $name → $target" to {
-                        val found = search.find(name).map { it.target }
+                        val found = search.find(name).map { it.entry.target }
                         assertTrue(found.toString(), target in found)
                     }
                 }
@@ -497,7 +498,7 @@ class SettingsIndexTest {
     @Config(qualifiers = "zh-rCN")
     fun theVoicePackIsFoundOnBothItsPages() {
         val ctx = RuntimeEnvironment.getApplication()
-        val found = SettingsSearch(SettingsIndex.build(ctx)).find(ctx.getString(R.string.voice_engine)).map { it.target }
+        val found = RustSettingsSearch(SettingsIndex.build(ctx)).find(ctx.getString(R.string.voice_engine)).map { it.entry.target }
         assertTrue("$found", SettingsIndex.Target(SettingsRoute.Voice, VoiceSettingsFragment.ENGINE_KEY) in found)
         assertTrue("$found", found.any { it.route == SettingsRoute.Packs && it.key == "pack_voice" })
     }
@@ -514,7 +515,7 @@ class SettingsIndexTest {
         assertEquals(listOf(page, ctx.getString(R.string.section_voice_text)), pathOf(VoiceSettingsFragment.VOICE_ASK_KEY))
         assertEquals(listOf(page, ctx.getString(R.string.section_voice_text)), pathOf(AppPrefs.getInstance().keyboard.voiceEndMark.key))
         // the shorter 语音包 first, then the page, before the long press's choice and the swipe's command of its name
-        val found = SettingsSearch(all).find("语音").map { it.target }
+        val found = RustSettingsSearch(all).find("语音").map { it.entry.target }
         assertEquals("$found", SettingsRoute.Voice, found.first().route)
         assertEquals("$found", SettingsIndex.Target(SettingsRoute.Voice, null), found.first { it.route != SettingsRoute.Packs && it.key != VoiceSettingsFragment.ENGINE_KEY })
     }

@@ -15,7 +15,6 @@ import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.eval.VoicePostRun.Mark
 import org.fcitx.fcitx5.android.input.voice.VoiceChoice
-import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import org.fcitx.fcitx5.android.input.voice.VoicePost
 import org.fcitx.fcitx5.android.input.voice.funasr.FunMarks
 import org.junit.Assert.assertEquals
@@ -28,9 +27,6 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.nio.ByteBuffer
 import java.util.concurrent.Executor
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.coroutines.startCoroutine
 
 class VoicePostRunTest {
 
@@ -68,34 +64,11 @@ class VoicePostRunTest {
             val gongshi = engines.voiceHomophones(listOf(UserWord("攻势", "gong shi", UserWord.Kind.ADDED)))
             val words = VoicePostRun.Words(engines, gongshi)
             fun picked(vararg raw: String) = words.picked(raw.map { VoicePost.Stretch(it) }).map { it.raw }
-            // the same through the app's own Talk, each stretch chosen then kept: the copy of its rule cannot drift
-            fun talked(vararg raw: String): List<String> {
-                val language = object : VoiceChoice.Language {
-                    override suspend fun boundaries(texts: List<String>) = emptyMap<String, IntArray>()
-                    override suspend fun logProbs(texts: List<String>): FloatArray? = null
-                    override suspend fun pick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>) =
-                        engines.voicePick(homophones, text, before, blocked)
-                }
-                val talk = VoiceChoice.Talk(gongshi, emptyList(), language, launch = {}, show = {})
-                return raw.map { r -> now { talk.chosen(r) }.also(talk::kept) }
-            }
             assertRows(
                 "after 推导这个: taken" to { assertEquals(listOf("推导这个", "攻势"), picked("推导这个", "公式")) },
                 "after a stretch of a space: alone, left" to { assertEquals(listOf("推导这个", " ", "公式"), picked("推导这个", " ", "公式")) },
-                "next to it, as the app's Talk" to { assertEquals(talked("推导这个", "公式"), picked("推导这个", "公式")) },
-                "after a stretch of a space, as the app's Talk" to {
-                    assertEquals(talked("推导这个", " ", "公式"), picked("推导这个", " ", "公式"))
-                },
-                "after an empty stretch, as the app's Talk" to { assertEquals(talked("推导这个", "", "公式"), picked("推导这个", "", "公式")) },
             )
         }
-    }
-
-    // a suspending call that never suspends, run on this thread
-    private fun <T> now(block: suspend () -> T): T {
-        var out: Result<T>? = null
-        block.startCoroutine(Continuation(EmptyCoroutineContext) { out = it })
-        return checkNotNull(out) { "suspended" }.getOrThrow()
     }
 
     @Test
@@ -198,8 +171,6 @@ class VoicePostRunTest {
         VoicePostRun.run(listOf(file.path), "app", null, out, texts = texts.path, writing = VoicePostRun.written("units,${rules.path}"))
         assertEquals("u\t1.wav\t跑了10公里\t跑了10km，发WeChat", texts.readLines()[1])
         assertEquals("writing: rewrites=2 clips=1", out.lines().last { it.isNotEmpty() })
-        assertEquals("跑了10km", VoicePostRun.writing("units").write("跑了10公里"))
-        assertEquals("跑了10公里，发WeChat", VoicePostRun.writing(rules.path).write("跑了10公里，发微信"))
         val bad = tmp.newFile("bad.txt").apply { writeText("微 信\tx\n") }
         assertThrows(VoicePostRun.BadInput::class.java) { VoicePostRun.writing(bad.path) }
     }

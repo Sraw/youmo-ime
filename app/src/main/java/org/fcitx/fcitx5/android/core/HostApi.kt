@@ -20,7 +20,7 @@ import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.user.RareGrid
-import org.fcitx.fcitx5.android.host.HostCore
+import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.StatusEntry
@@ -86,9 +86,9 @@ interface TypingApi {
     suspend fun dropPredictions(): Boolean
 
     /** Null with nothing typed. */
-    suspend fun clearTyped(keyboard: (im: String) -> Any?): HostCore.Retyping?
+    suspend fun clearTyped(keyboard: (im: String) -> Any?): Retyping?
 
-    suspend fun retype(typing: HostCore.Retyping, keyboard: Any?): Boolean
+    suspend fun retype(typing: Retyping, keyboard: Any?): Boolean
     suspend fun moveCursor(position: Int)
 
     suspend fun triggerQuickPhrase()

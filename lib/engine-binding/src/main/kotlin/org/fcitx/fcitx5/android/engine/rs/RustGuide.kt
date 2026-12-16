@@ -20,8 +20,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.guidePackRestates
 import org.fcitx.fcitx5.android.engine.rs.ffi.guidePackWarns
 import org.fcitx.fcitx5.android.engine.rs.ffi.guideShownTo
 import org.fcitx.fcitx5.android.guide.GuideFeature
-import org.fcitx.fcitx5.android.guide.GuideOpening
-import org.fcitx.fcitx5.android.guide.GuidePackPage
 import org.fcitx.fcitx5.android.guide.GuidePage
 import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.fcitx.fcitx5.android.guide.GuideState
@@ -31,8 +29,7 @@ import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackStatus
 
 /**
- * The guide on `youmo-settings`' and `youmo-pack`'s, as every platform decides it; ime-core's [GuidePolicy], [GuideState],
- * [GuidePage.shownTo] and [GuidePackPage] stay as their oracle in tests. Each throws a [LinkageError] where the library
+ * The guide on `youmo-settings`' and `youmo-pack`'s, as every platform decides it. Each throws a [LinkageError] where the library
  * does not load. Values in, values out: nothing calls back, so Robolectric runs it too.
  */
 object RustGuide {
@@ -64,21 +61,20 @@ object RustGuide {
 
     fun landOn(page: String, shown: List<String>, guide: List<GuidePage>): Int = guideLandOn(page, shown, guide.map { it.toRs() }).toInt()
 
-    /** Each of [pages] or its stand-in for [uses], as [GuidePage.shownTo]; who a feature is for the app says ([GuideFeature.availableTo]). */
+    /** Each of [pages] or its stand-in for [uses]; who a feature is for the app says ([GuideFeature.availableTo]). */
     fun shownTo(pages: List<GuidePage>, uses: Uses): List<GuidePage> =
         guideShownTo(pages.map { it.toRs() }, GuideFeature.entries.filter { it.availableTo(uses) }.map { it.name }).map { it.toKotlin() }
 
     fun shownTo(intro: Intro, uses: Uses): Intro = intro.copy(pages = shownTo(intro.pages, uses))
 
-    /** [GuidePackPage.warns]'s. */
     fun warns(status: PackStatus): Boolean = guidePackWarns(status.toRs())
 
-    /** [GuidePackPage.restates]'s: only a pack imported can go unsaid. */
+    /** Only a pack imported can go unsaid. */
     fun restates(result: ImportResult, status: PackStatus): Boolean =
         result is ImportResult.Imported && guidePackRestates(result.manifest.toRs(), result.replaced?.toRs(), status.toRs())
 }
 
-/** [GuideOpening] on `youmo-settings`'; throws a [LinkageError] where the library does not load. */
+/** Throws a [LinkageError] where the library does not load. */
 class RustGuideOpening(entry: GuidePolicy.Entry = GuidePolicy.Entry.LAUNCHER, decide: Boolean? = null) {
     private val opening = RsGuideOpening(entry.toRs(), decide)
 

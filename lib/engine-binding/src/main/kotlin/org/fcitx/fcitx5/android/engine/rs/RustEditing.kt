@@ -130,7 +130,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
     /** [keptLine] changed. */
     var keptChanged: (() -> Unit)? = null
 
-    /** [keptWakeAt] changed: the platform's wake to be set again. */
+    /** The platform's wake is to be set again. */
     var keptWake: (() -> Unit)? = null
 
     /** Told of each panic in it, thrown on as an IllegalStateException. */
@@ -423,7 +423,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         }
     }
 
-    /** The pairs typed ([AutoPairs]'s). */
+    /** The pairs typed (the host's auto-pairs). */
     val pairs = Pairs()
 
     inner class Pairs internal constructor() {

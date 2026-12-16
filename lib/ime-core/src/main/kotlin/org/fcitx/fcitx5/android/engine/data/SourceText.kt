@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.engine.data
 
 import org.fcitx.fcitx5.android.core.FcitxUtils
 
-/** Space, tab, stray CR. Not [Char.isWhitespace]: that includes U+3000, which code tables list as a character. */
+/** Space, tab, stray CR. Not `Char.isWhitespace`: that includes U+3000, which code tables list as a character. */
 fun Char.isSeparator() = this == ' ' || this == '\t' || this == '\r'
 
 fun String.trimSeparators() = trim { it.isSeparator() }

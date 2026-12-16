@@ -11,12 +11,12 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.ThisDevice
 import org.fcitx.fcitx5.android.device.CoreFacts
 import org.fcitx.fcitx5.android.device.CpuFacts
-import org.fcitx.fcitx5.android.device.DeviceProfile
 import org.fcitx.fcitx5.android.device.Midr
 import org.fcitx.fcitx5.android.device.ProfileStore
-import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.fcitx.fcitx5.android.engine.rs.RustDeviceProfiles
+import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.fcitx.fcitx5.android.host.ModelChoice
+import org.fcitx.fcitx5.android.uat.profileOf
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodSettings
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -56,24 +56,24 @@ class DeviceSummaryTest {
     @Test
     @Uat("ST-199")
     fun theAboutPageSaysTheLevelTheCoresAndTheKernel() {
-        assertEquals("中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL", deviceSummary(context, DeviceProfile.of(sixT)))
+        assertEquals("中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL", deviceSummary(context, profileOf(sixT)))
         val offline = sixT.copy(cores = sixT.cores.map { if (it.id == 7) it.copy(midr = null) else it })
-        assertEquals("中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL · 检测时 1 核离线", deviceSummary(context, DeviceProfile.of(offline)))
-        val unread = DeviceProfile.of(CpuFacts(true, 0, 0, emptyList()))
+        assertEquals("中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL · 检测时 1 核离线", deviceSummary(context, profileOf(offline)))
+        val unread = profileOf(CpuFacts(true, 0, 0, emptyList()))
         assertEquals("中档 · 无 dotprod · 内核 MLAL · 读不到处理器信息", deviceSummary(context, unread))
         // the kernel that runs, not the profile's, where the library did not load
-        assertEquals("中档 · 8 核（4 大）· 无 dotprod · 内核 JVM", deviceSummary(context, DeviceProfile.of(sixT), "JVM"))
+        assertEquals("中档 · 8 核（4 大）· 无 dotprod · 内核 JVM", deviceSummary(context, profileOf(sixT), "JVM"))
         // possible read, no MIDR anywhere: unread, never all eight offline
         val noMidr = sixT.copy(cores = sixT.cores.map { it.copy(midr = null) })
-        assertEquals("中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL · 读不到处理器信息", deviceSummary(context, DeviceProfile.of(noMidr)))
+        assertEquals("中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL · 读不到处理器信息", deviceSummary(context, profileOf(noMidr)))
     }
 
     @Test
     @Config(qualifiers = "en")
     fun englishCountsOneCoreAsOne() {
-        val one = DeviceProfile.of(CpuFacts(true, 0, 0, listOf(sixT.cores[0])))
+        val one = profileOf(CpuFacts(true, 0, 0, listOf(sixT.cores[0])))
         assertEquals("Level low · 1 core · no dotprod · kernel MLAL", deviceSummary(context, one))
-        val offline = DeviceProfile.of(sixT.copy(cores = sixT.cores.map { if (it.id == 7) it.copy(midr = null) else it }))
+        val offline = profileOf(sixT.copy(cores = sixT.cores.map { if (it.id == 7) it.copy(midr = null) else it }))
         assertEquals("Level medium · 8 cores (4 big) · no dotprod · kernel MLAL · 1 core offline when checked", deviceSummary(context, offline))
     }
 
@@ -83,7 +83,7 @@ class DeviceSummaryTest {
         // contract: Robolectric's fingerprint, the literal ThisDevice tells it by
         assertEquals("robolectric", Build.FINGERPRINT)
         ThisDevice.forget()
-        assertEquals(DeviceProfile.of(ThisDevice.TEST_FACTS), ThisDevice.profile)
+        assertEquals(profileOf(ThisDevice.TEST_FACTS), ThisDevice.profile)
     }
 
     // no decision without the library: the settings say so, nothing throws

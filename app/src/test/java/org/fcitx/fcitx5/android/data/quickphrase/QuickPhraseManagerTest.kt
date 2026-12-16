@@ -153,7 +153,7 @@ class QuickPhraseManagerTest {
         assertFalse(File(dir, "mine.mb").readText().startsWith(QuickPhraseFiles.HEADER))
         QuickPhraseManager.put(home, home.copy(key = "dz"), now = 3, dir = dir)
         assertTrue(File(dir, "mine.mb").readText().startsWith(QuickPhraseFiles.HEADER + "\n#wz｜百度 www.baidu.com\n"))
-        assertTrue(File(dir, "mine.used").readText().startsWith(QuickPhraseFiles.USED_HEADER + "\n"))
+        assertTrue(File(dir, "mine.used").readText().startsWith("#youmo-quickphrase-used-v2" + "\n"))
         assertEquals(listOf(sina, home.copy(key = "dz"), baidu), QuickPhraseManager.load(dir))
         // the keyboard's use from before the write is still found
         QuickPhraseManager.markUsed(baidu, 9, dir = dir)

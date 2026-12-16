@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.core
 
-
 /** fcitx-utils/textformatflags.h, and [Corrected], this app's own. */
 enum class TextFormatFlag(val flag: Int) {
     NoFlag(0),
@@ -42,30 +41,6 @@ data class FormattedText(
     fun isEmpty() = strings.all { it.isEmpty() }
 
     fun isNotEmpty() = strings.any { it.isNotEmpty() }
-
-    fun codePointCountUntil(endIndex: Int): Int {
-        var count = 0
-        var length = 0
-        for (str in strings) {
-            val total = length + str.length
-            if (total < endIndex) {
-                count += str.codePointCount(0, str.length)
-                length = total
-            } else {
-                count += str.codePointCount(0, endIndex - length)
-                break
-            }
-        }
-        return count
-    }
-
-    /** Ignoring [cursor]. */
-    fun spanEquals(other: FormattedText): Boolean {
-        if (this === other) return true
-        if (!flags.contentEquals(other.flags)) return false
-        if (!strings.contentEquals(other.strings)) return false
-        return true
-    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

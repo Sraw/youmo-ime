@@ -45,11 +45,6 @@ object PunctuationTable {
         return Entry(key, text(1), if (tokens.size > 2) text(2) else "")
     }
 
-    /** As `PunctuationProfile::set`: no key, no first result, or a multi-character key left out. */
-    fun accepted(entries: List<Entry>): List<Entry> = entries.filter {
-        it.key.isNotEmpty() && it.mapping.isNotEmpty() && it.key.codePointCount(0, it.key.length) == 1
-    }
-
     /** As `PunctuationProfile::save`: `key result[ alt]`. */
     fun write(entries: List<Entry>): ByteArray = buildString {
         for (e in entries) {

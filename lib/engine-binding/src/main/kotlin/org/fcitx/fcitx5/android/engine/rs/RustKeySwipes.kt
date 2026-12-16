@@ -23,7 +23,7 @@ import kotlin.math.abs
 
 /**
  * The swipes of a keyboard's keys and the bubble over one, decided by the board crate's `KeySwipeTouch` through plain JNI
- * (the ffi crate's `swipe_door.rs`), as ime-core's [KeySwipeTouch]. Main thread only; what a swipe runs may send another
+ * (the ffi crate's `swipe_door.rs`). Main thread only; what a swipe runs may send another
  * touch, as [RustKeyGesture]'s listeners. [slotsText]: [KeySwipeTouch.Port.slots] as stored, read here instead of it.
  * Where the library did not load no key has a swipe.
  */
@@ -87,7 +87,6 @@ class RustKeySwipes<F : SwipeFirst>(
         if (ready() && began(handle, keyOf(ref).number) == REFUSED) calls.later { began(ref) }
     }
 
-    /** [KeySwipeTouch.bubble]. */
     fun bubble(target: Target<F>, event: KeyGesture.Event, alternative: String, content: String, longPopup: LongPopup) {
         if (!ready()) return
         val key = keyOf(target.ref)
@@ -105,7 +104,6 @@ class RustKeySwipes<F : SwipeFirst>(
         }
     }
 
-    /** [KeySwipeTouch.bubbleLifted]. */
     fun bubbleLifted(key: KeyRef, event: KeyGesture.Event) {
         if (event.lastFinger) port.dismiss(key)
     }
@@ -128,7 +126,6 @@ class RustKeySwipes<F : SwipeFirst>(
         else -> KeyShortcut.Text(slot.substring(1), variables = slot[0] == 'v')
     }
 
-    /** [KeySwipeTouch.ownWays]. */
     fun ownWays(def: SwipeKey?): KeySwipe.Ways {
         val name = def?.shortcut
         if (name == null || !ready()) return KeySwipe.Ways.None
@@ -161,7 +158,6 @@ class RustKeySwipes<F : SwipeFirst>(
     /** One of [actions] picked: run as the swipe's lift runs it. */
     fun run(action: Action) = port.runShortcut(action.shortcut)
 
-    /** [KeySwipeTouch.attach]. */
     fun attach(gesture: KeySwipeTouch.Gesture, def: SwipeKey): Boolean {
         gesture.swipesOff = { port.ways.allOff }
         if (gesture is RustKeyGesture) gesture.across = across(gesture, def)
@@ -204,7 +200,6 @@ class RustKeySwipes<F : SwipeFirst>(
     /** Some key's swipe holds its touch (滑选, a menu it opened) till the lift. */
     val holds: Boolean get() = ready() && holds(handle)
 
-    /** [KeySwipeTouch.touched]. */
     fun touched(target: Target<F>, event: KeyGesture.Event, held: Held, longPopup: LongPopup): Boolean {
         if (!ready()) return false
         val key = keyOf(target.ref)

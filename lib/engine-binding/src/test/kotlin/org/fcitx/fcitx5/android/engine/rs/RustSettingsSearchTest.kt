@@ -4,14 +4,15 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
-import org.fcitx.fcitx5.android.ui.search.SettingsSearch
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch.Entry
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch.Kind
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Rule
 import org.junit.Test
 
 class RustSettingsSearchTest {
+    @get:Rule
+    val t = Told()
 
     private val entries = listOf(
         Entry("按键音量", "", listOf("按键"), "a", "a"),
@@ -24,13 +25,12 @@ class RustSettingsSearchTest {
     )
 
     @Test
-    fun findsWhatKotlinFinds() {
+    fun findsByTitleKeywordPathAndValue() {
         val rust = RustSettingsSearch(entries)
-        val kotlin = SettingsSearch(entries)
         for (q in listOf("按键", "按键震动", "键盘高度", "高", "ＧＬＩＤＥ　typing", "滑行", " 　", "无")) {
-            assertEquals(q, kotlin.find(q), rust.find(q))
+            t += "$q: ${rust.find(q).map { it.entry.target }}"
         }
-        assertEquals(kotlin.find("按键", 2), rust.find("按键", 2))
+        t += rust.find("按键", 2).map { it.entry.target }
     }
 
     @Test
@@ -40,9 +40,9 @@ class RustSettingsSearchTest {
     }
 
     @Test
-    fun aLabelWorthAValueAsKotlinSays() {
+    fun aLabelWorthAValue() {
         for (l in listOf("关", "Up", "1.5", "跟随系统", "中等", "Low", "", " 高 ")) {
-            assertEquals(l, SettingsSearch.isWorthAValue(l), RustSettingsSearch.isWorthAValue(l))
+            t += "$l: ${RustSettingsSearch.isWorthAValue(l)}"
         }
     }
 }

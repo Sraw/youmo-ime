@@ -4,8 +4,6 @@
  */
 package org.fcitx.fcitx5.android.input.bar
 
-import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
-
 /**
  * The bar's height from 候选字号: [DEFAULT_DP] at [DEFAULT_TEXT_SP], two dp per sp; the keys keep their height. 候选词注音
  * in pinyin adds a line of [READING_LINE]; zhuyin stands to the right and adds width, not height.
@@ -13,7 +11,6 @@ import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 object CandidateBarHeight {
     const val DEFAULT_TEXT_SP = 20
     const val DEFAULT_DP = 40
-    private const val FULL = 100.0
 
     /** Of the candidates'. */
     const val READING_SCALE = 0.5f
@@ -38,11 +35,5 @@ object CandidateBarHeight {
         val most = textSize * READING_SCALE
         if (width <= charWidth || floor <= 0f) return most
         return (most * charWidth / width).coerceIn(minOf(floor, most), most)
-    }
-
-    /** [percent]: the theme's `bar height=`, 80–140; a readings line is added after. */
-    fun dp(textSp: Int, reading: ReadingStyle = ReadingStyle.OFF, percent: Double = FULL): Int {
-        val bar = Math.round((DEFAULT_DP + 2 * (textSp - DEFAULT_TEXT_SP)) * percent / FULL).toInt()
-        return if (reading == ReadingStyle.PINYIN) bar + Math.round(textSp * READING_LINE) else bar
     }
 }

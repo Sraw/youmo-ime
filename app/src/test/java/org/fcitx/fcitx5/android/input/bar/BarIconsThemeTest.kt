@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.input.bar
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.text.InputType
 import android.view.View
@@ -419,7 +418,8 @@ class BarIconsThemeTest {
     @Test
     fun everyCellHasAName() {
         for (t in StatusAreaEntry.Android.Type.entries) assertTrue(t.name, StatusAreaEntry.iconOf(t).name in Icons.ALL)
-        for (icon in BarIcons.ENGINE_ICONS) {
+        val states = listOf("chttrans", "punc", "fullwidth", "remind").flatMap { listOf("fcitx-$it-active", "fcitx-$it-inactive") }
+        for (icon in states) {
             val e = StatusAreaEntry.fromEntry(ctx, StatusEntry(1, "x", icon, "", false))
             assertEquals(ToolbarButtonLooks.drawable(e.named!!.fallback), e.icon)
         }

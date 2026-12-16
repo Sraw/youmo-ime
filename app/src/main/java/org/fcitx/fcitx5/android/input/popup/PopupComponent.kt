@@ -43,7 +43,6 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupScenes
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
 import org.fcitx.fcitx5.android.input.keyboard.keyTextScale
 import org.fcitx.fcitx5.android.input.shortcut.EditMenuLayout
-import org.fcitx.fcitx5.android.input.shortcut.InputMethodMenu
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.engine.PopupMotion
@@ -122,7 +121,7 @@ class PopupComponent :
 
     private fun PopupScenes.px(dp: Double) = Popups.px(dp, density).toInt()
 
-    /** In window pixels ([EditMenuLayout.place]). Null: over the key. */
+    /** In window pixels. Null: over the key. */
     var menuRoom: ((width: Int, height: Int) -> MenuRoom?)? = null
 
     /** The notice's window over it is put away or hidden. */
@@ -424,7 +423,7 @@ class PopupComponent :
         return showFixedMenu(key, bounds, scenes, items, PopupMenuUi.Fixed(menu.start, down = down), setOfNotNull(menu.current), width)
     }
 
-    /** A row picked by the finger's travel, [fixed]'s start over the key, where notices go ([EditMenuLayout.place]). */
+    /** A row picked by the finger's travel, [fixed]'s start over the key, where notices go. */
     private fun showFixedMenu(
         key: KeyRef, bounds: Rect, scenes: PopupScenes, items: List<KeyDef.Popup.Menu.Item>, fixed: PopupMenuUi.Fixed, disabled: Set<Int>, cellWidth: Int,
     ): Boolean {

@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.input.editing.AutoPairs
 import org.fcitx.fcitx5.android.input.editing.EditorTraits
 import org.fcitx.fcitx5.android.input.keyboard.AddressKeys
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
@@ -18,7 +17,6 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards.Shown
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards.TypedWith
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy.Resolution
-import org.fcitx.fcitx5.android.input.keyboard.ShiftSeparator
 
 private val SCHEMES = listOf(
     "ZIRANMA" to ShuangpinScheme.ZIRANMA,
@@ -53,8 +51,7 @@ private fun Packed.chosen(chosen: Chosen) {
 private fun Packed.Reader.keyboard() = text()?.let { ImKeyboard.entries[it.toInt()] }
 
 /**
- * Which keyboards each input method offers and which is shown for it, decided by the board crate's `im_keyboards`, as
- * ime-core's [ImKeyboards]; on any thread. Where the library did not load everything is the full keyboard.
+ * Which keyboards each input method offers and which is shown for it, decided by the board crate's `im_keyboards`; on any thread. Where the library did not load everything is the full keyboard.
  */
 object RustImKeyboards {
     fun choices(im: String, scheme: ShuangpinScheme): List<ImKeyboard> =
@@ -74,15 +71,12 @@ object RustImKeyboards {
     fun effective(im: String, chosen: ImKeyboard, scheme: ShuangpinScheme, custom: CustomChoice? = null): ImKeyboard =
         KeyPolicyDoor.ask(EFFECTIVE) { text(im).number(chosen.ordinal).scheme(scheme).custom(custom) }?.keyboard() ?: ImKeyboard.FULL
 
-    /** [ImKeyboards.fallback]. */
     fun fallback(im: String, chosen: ImKeyboard, scheme: ShuangpinScheme, custom: CustomChoice? = null): ImKeyboard? =
         KeyPolicyDoor.ask(FALLBACK) { text(im).number(chosen.ordinal).scheme(scheme).custom(custom) }?.keyboard()
 
-    /** [ImKeyboards.afterDelete]. */
     fun afterDelete(chosen: Chosen, id: String, layout: CustomChoice?, scheme: ShuangpinScheme): Map<String, ImKeyboard> =
         after(AFTER_DELETE, chosen, id, layout, scheme)
 
-    /** [ImKeyboards.afterReplace]. */
     fun afterReplace(chosen: Chosen, id: String, layout: CustomChoice, scheme: ShuangpinScheme): Map<String, ImKeyboard> =
         after(AFTER_REPLACE, chosen, id, layout, scheme)
 
@@ -96,7 +90,6 @@ object RustImKeyboards {
         text(id)
     }?.all { text()!! }.orEmpty()
 
-    /** [ImKeyboards.inUse]. */
     fun inUse(chosen: Chosen, scheme: ShuangpinScheme): List<CustomChoice> = KeyPolicyDoor.ask(IN_USE) {
         chosen(chosen)
         scheme(scheme)
@@ -105,7 +98,6 @@ object RustImKeyboards {
     fun usableBy(layout: CustomChoice, scheme: ShuangpinScheme): List<String> =
         KeyPolicyDoor.ask(USABLE_BY) { scheme(scheme).custom(layout) }?.all { text()!! }.orEmpty()
 
-    /** [ImKeyboards.typedWith]. */
     fun typedWith(im: String, chosen: Chosen, scheme: ShuangpinScheme): TypedWith = KeyPolicyDoor.ask(TYPED_WITH) {
         text(im).scheme(scheme).chosen(chosen)
     }?.run {
@@ -119,7 +111,6 @@ object RustImKeyboards {
 
     fun layoutOf(im: String, chosen: Chosen, scheme: ShuangpinScheme, password: Boolean = false): Layout = shown(im, chosen, scheme, password).layout
 
-    /** [ImKeyboards.spellsWords]. */
     fun spellsWords(predictive: Boolean, suggests: Boolean, password: Boolean, address: Boolean): Boolean =
         KeyPolicyDoor.ask(SPELLS_WORDS) { flag(predictive).flag(suggests).flag(password).flag(address) }?.flag() == true
 
@@ -140,13 +131,13 @@ object RustImKeyboards {
     private const val SPELLS_WORDS = 13
 }
 
-/** What a field makes of its keys, decided by the board crate, as ime-core's [PendingInputPolicy], [ShiftSeparator] and [AddressKeys]; on any thread. */
+/** What a field makes of its keys, decided by the board crate; on any thread. */
 object RustKeyRules {
     /** [PendingInputPolicy.resolve]. */
     fun resolve(languageCode: String, hasPreedit: Boolean, address: Boolean): Resolution =
         KeyPolicyDoor.ask(RESOLVE) { text(languageCode).flag(hasPreedit).flag(address) }?.let { Resolution.entries[it.number()] } ?: Resolution.None
 
-    /** [PendingInputPolicy.typesAsIs]; [reads] asked last. */
+    /** [reads] asked last. */
     fun typesAsIs(key: String, address: Boolean, reads: (Int) -> Boolean): Boolean =
         address && KeyPolicyDoor.ask(TYPES_AS_IS) { text(key) }?.flag() == true && !reads(key.codePointAt(0))
 
@@ -157,14 +148,12 @@ object RustKeyRules {
     /** Whether the letters show a `;` key. */
     fun semicolonKey(ime: String, scheme: ShuangpinScheme): Boolean = KeyPolicyDoor.ask(SEMICOLON) { text(ime).scheme(scheme) }?.flag() == true
 
-    /** [AddressKeys.of]. */
     fun addressKeys(traits: EditorTraits): AddressKeys =
         KeyPolicyDoor.ask(ADDRESS) { flag(traits.isUri).flag(traits.isEmail) }?.let { AddressKeys.entries[it.number()] } ?: AddressKeys.NONE
 
-    /** [AutoPairs.typesAsKey]: one character or a whole pair, which a key's text pairs as. */
+    /** One character or a whole pair, which a key's text pairs as. */
     fun typesAsKey(text: String): Boolean = KeyPolicyDoor.ask(PAIRING) { text(text) }?.flag() == true
 
-    /** [AutoPairs.isPair]. */
     fun isPair(text: String): Boolean = KeyPolicyDoor.ask(PAIRING) { text(text) }?.let { it.flag(); it.flag() } == true
 
     /**

@@ -31,8 +31,9 @@ import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
+import org.fcitx.fcitx5.android.engine.rs.HostAnswered
 import org.fcitx.fcitx5.android.engine.rs.RustEngines
+import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
@@ -40,7 +41,6 @@ import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.session.Snapshot
 import org.fcitx.fcitx5.android.engine.store.RecordStore
 import org.fcitx.fcitx5.android.engine.store.Unsaved
 import org.fcitx.fcitx5.android.host.EngineOptions
@@ -370,12 +370,13 @@ class EngineBridgeTest {
         }
     }
 
+    private fun answered(im: String, failed: Boolean = false, typing: Boolean = false, syllables: List<String> = emptyList(), id: Int = 0) =
+        bridge.followed(HostAnswered(im, failed, typing, predicting = false, syllables, id, syllablesSaid = emptyList()))
+
     @Test
-    fun aFailureIsThrownOnForItsRouterAndItsSyllablesGo() {
+    fun aFailedAnswersSyllablesGo() {
         EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.PINYIN, true, listOf("ni"), 1)
-        assertThrows(IllegalStateException::class.java) {
-            bridge.answer(InputMethodCatalog.PINYIN) { error("a bug") }
-        }
+        answered(InputMethodCatalog.PINYIN, failed = true)
         // a tap would send an id the engine drops
         assertEquals(EngineState.SyllableState(InputMethodCatalog.PINYIN), EngineState.syllables.value)
         EngineState.syllablesState.value = EngineState.SyllableState()
@@ -388,10 +389,7 @@ class EngineBridgeTest {
         EngineState.syllablesState.value = shown
         try {
             var called = false
-            bridge.aside(InputMethodCatalog.WUBI) {
-                called = true
-                Snapshot("", "", emptyList(), 0, false, false, handled = true, predicting = false)
-            }
+            bridge.aside(InputMethodCatalog.WUBI) { called = true }
             assertTrue(called)
             assertEquals(shown, EngineState.syllables.value)
             // nor a failure there
@@ -404,20 +402,16 @@ class EngineBridgeTest {
 
     @Test
     fun eachInputMethodsAnswerTellsItsSyllablesAndAHandBackClearsThem() {
-        fun typed(preedit: String, syllables: List<String>, id: Int = 0, handled: Boolean = true) = Snapshot(
-            commit = "", preedit = preedit, candidates = emptyList(), page = 0, hasPreviousPage = false,
-            hasNextPage = false, handled = handled, predicting = false, syllables = syllables, syllablesId = id,
-        )
         try {
-            bridge.answer(InputMethodCatalog.SHUANGPIN) { typed("ni", listOf("ni", "mi"), 1) }
+            answered(InputMethodCatalog.SHUANGPIN, typing = true, syllables = listOf("ni", "mi"), id = 1)
             assertEquals(EngineState.SyllableState(InputMethodCatalog.SHUANGPIN, true, listOf("ni", "mi"), 1), EngineState.syllables.value)
             // the 14 or nine keys answer as pinyin: no gate on which keys typed
-            bridge.answer(InputMethodCatalog.PINYIN) { typed("bn", listOf("bu", "nu"), 2) }
+            answered(InputMethodCatalog.PINYIN, typing = true, syllables = listOf("bu", "nu"), id = 2)
             assertEquals(EngineState.SyllableState(InputMethodCatalog.PINYIN, true, listOf("bu", "nu"), 2), EngineState.syllables.value)
             // handed back to 全拼, which offers none: cleared
-            bridge.answer(InputMethodCatalog.PINYIN) { typed("n", emptyList()) }
+            answered(InputMethodCatalog.PINYIN, typing = true)
             assertEquals(EngineState.SyllableState(InputMethodCatalog.PINYIN, true), EngineState.syllables.value)
-            bridge.answer(InputMethodCatalog.WUBI) { typed("", emptyList()) }
+            answered(InputMethodCatalog.WUBI)
             assertEquals(EngineState.SyllableState(InputMethodCatalog.WUBI), EngineState.syllables.value)
         } finally {
             EngineState.syllablesState.value = EngineState.SyllableState()
@@ -640,27 +634,7 @@ class EngineBridgeTest {
             }
         }
 
-        private fun emptySnapshot() = Snapshot(
-            commit = "", preedit = "", candidates = emptyList(), page = 0, hasPreviousPage = false,
-            hasNextPage = false, handled = true, predicting = false, syllables = emptyList(), syllablesId = 0,
-        )
-
-        // Robolectric: a latch is said on the keyboard (EngineNotices)
-        @Test
-        fun anInputMethodThatCannotLoadAnswersNothingAndItsSyllablesGo() {
-            bridge.unloadable.clear()
-            try {
-                assertThrows(FileNotFoundException::class.java) { bridge.unloadable.call("mine") { throw FileNotFoundException("mine") } }
-                EngineState.syllablesState.value = EngineState.SyllableState("mine", true, listOf("ni", "mi"), 4)
-                assertEquals(null, bridge.answer("mine") { error("not called") })
-                assertEquals(EngineState.SyllableState("mine"), EngineState.syllables.value)
-            } finally {
-                bridge.unloadable.clear()
-                EngineState.syllablesState.value = EngineState.SyllableState()
-            }
-        }
-
-        /** The Rust host calls the engine itself: what its answer says failed latches and is said as Kotlin's host's own call. */
+        /** The Rust host calls the engine itself: what its answer says failed latches and is said. */
         @Test
         fun theRustHostsInputMethodThatCannotLoadIsSaidOnceAndOneThatAnsweredBeforeIsNot() {
             val said = ArrayList<String>()

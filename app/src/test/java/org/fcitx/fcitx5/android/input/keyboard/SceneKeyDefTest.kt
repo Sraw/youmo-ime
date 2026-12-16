@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeMakerTestdata
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.rs.RustSceneBehavior
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
@@ -20,17 +21,17 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.LayoutSource
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.scene.SceneAction
+import org.fcitx.fcitx5.android.input.scene.SceneBehavior
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.scene.KeyNode
+import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.fcitx.fcitx5.android.scene.Scene
-import org.fcitx.fcitx5.android.input.scene.SceneBehavior
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -117,7 +118,7 @@ class SceneKeyDefTest {
     @Test
     fun aBoardsPopupsOffTakeTheBubbleAndTheLongPressNotTheMenu() {
         fun board(preview: Boolean, popups: Boolean) = Scene(1.0, 1.0, emptyList(), emptyList(), emptyList(), preview = preview, popups = popups)
-        val all = nodes().values.map(SceneBehavior::of)
+        val all = nodes().values.map(RustSceneBehavior::read).map { it.does }
         assertTrue(all.any { it.bubble != null } && all.any { it.popup != null } && all.any { it.menu.isNotEmpty() })
         for (b in all) {
             assertSame(b, SceneKeyDef.onBoard(b, null))
@@ -133,7 +134,7 @@ class SceneKeyDefTest {
     fun aKeysPreviewOnGivesWayToItsBoardsOff() {
         val keyboard = ZhuyinKeyboard(context, TestThemes.PixelLight, nine = true).laidOut()
         val canvas = KeyboardHarness.all(keyboard).filterIsInstance<KeyboardCanvasView>().single()
-        val question = SceneBehavior.of(canvas.scene!!.keys.single { it.id == "r2c5" })
+        val question = RustSceneBehavior.read(canvas.scene!!.keys.single { it.id == "r2c5" }).does
         assertEquals(SceneBehavior.Bubble("?", ""), question.bubble)
         val off = Scene(1.0, 1.0, emptyList(), emptyList(), emptyList(), preview = false, popups = true)
         assertNull(SceneKeyDef.onBoard(question, off).bubble)

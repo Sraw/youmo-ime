@@ -6,7 +6,7 @@ from uat import Blocked, case, check, script
 
 @case("PAN-30")
 def pan30(d):
-    # 「（」 on the device, the first page of 中文 (《 is further down; it and the others: PanelUatTest, AutoPairsTest)
+    # 「（」 on the device, the first page of 中文 (《 is further down; it and the others: PanelUatTest, youmo-board's auto_pairs)
     d.open_page("text")
     d.clear()
     ime(d, "符")

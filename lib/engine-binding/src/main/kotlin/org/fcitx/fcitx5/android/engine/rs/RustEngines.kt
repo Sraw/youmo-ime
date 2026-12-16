@@ -68,8 +68,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * [EngineDoors] over the Rust engine's binding ([RustEngine]), answering as [Engines] does. Every door on the thread
- * that made it, as [Engines]; what the binding throws comes out as Kotlin's engine throws it (a data file's fault as
- * [DataFormatException], a missing one as [IOException]), so the app's latches work alike.
+ * that made it, as [Engines]; what the binding throws comes out as the app's latches take it: a data file's fault as
+ * [DataFormatException], a missing one as [IOException].
  */
 /**
  * Loads the library and checks the binding's checksums (some 40 ms on a phone), and binds [JniDoor]'s natives: on a
@@ -119,8 +119,8 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         /** The doors of keys, commits and pages through [JniDoor] instead of JNA (the app's); the rest through JNA. */
         val jni: Boolean = false,
         /**
-         * Where the doors that may run the sentence model run (keys, context, glide, ink, a context's read ahead), as
-         * Kotlin's engine pins its decode and pickers to the kernel's cores.
+         * Where the doors that may run the sentence model run (keys, context, glide, ink, a context's read ahead):
+         * the big cores.
          */
         val pin: CorePin = CorePin.NONE,
     )
@@ -131,7 +131,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     // the dictionaries' names and the merged dictionary read with them last; null with none, or none that opened
     private var mergedRead: Pair<String, RsMergedRef?>? = null
 
-    // the merged dictionary's open threw last: its words unknown, as Kotlin's UserAdditions.mergedFailed
+    // the merged dictionary's open threw last: its words unknown
     private var mergedFailed = false
 
     // the additions the listener saves through: the last read, as Engines saves through the ones it read last
@@ -169,7 +169,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         return Time(now, parts.clock.uptimeMillis(), parts.clock.offset(now))
     }
 
-    // read as Kotlin's UserAdditions reads them: one that throws is unread, told, and none
+    // additions that throw are unread, told, and none
     private fun rsAdditions(): RsAdditions? {
         val read = try {
             parts.additions()
@@ -180,9 +180,8 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         }
         added = read?.additions
         val a = read?.additions ?: return null
-        // opened here for its stamp only where the dictionaries changed (Kotlin's engine reopens it at every read of
-        // the additions): a file that does not open is told once, not at every reload. One that threw stays unknown
-        // till it opens, as Kotlin's (UserAdditions.unknown), carried as the additions unread
+        // opened here for its stamp only where the dictionaries changed: a file that does not
+        // open is told once, not at every reload. One that threw stays unknown till it opens, carried as the additions unread
         val last = mergedRead
         val merged = if (last != null && last.first == a.dictionaries) {
             last.second
@@ -237,7 +236,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         return broken
     }
 
-    // what the binding threw, as Kotlin's engine throws it; with this engine broken, what the host drops the key on
+    // what the binding threw, as the app takes it; with this engine broken, what the host drops the key on
     internal fun thrown(e: EngineException): Exception = if (brokenBy(e)) EngineRemaking(e) else thrown(e, parts) { panics }
 
     // the handle let go ([awaitWrites]): what is read on other threads after it is what was read last
@@ -335,7 +334,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     private val warmed = HashSet<String>()
 
     // what the next keys would make (the engine itself after its start, the word index, the models, 笔画's order,
-    // English's keys), made between keys a piece at a time, where Kotlin's engine warms them on a thread of its own
+    // English's keys), made between keys a piece at a time
     private fun warmUp() {
         val between = parts.between ?: return
         if (warming) return
@@ -497,7 +496,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         }
     }.also {
         readAhead()
-        // what this field's input method will want (笔画's order, English's keys), as Kotlin's engine warms at a field
+        // what this field's input method will want (笔画's order, English's keys)
         warmIm = im
         if (im !in warmed) warmUp()
     }
@@ -742,7 +741,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     }
 
     internal companion object {
-        /** What the binding threw, as Kotlin's engine throws it; a panic told with the engine's panics so far. */
+        /** What the binding threw, as the app takes it; a panic told with the engine's panics so far. */
         fun thrown(e: EngineException, parts: Parts, panics: () -> Int): Exception = when (e) {
             is EngineException.Data -> DataFormatException("${e.file}: ${e.reason}", e)
             is EngineException.Io -> IOException("${e.file}: ${e.reason}", e)

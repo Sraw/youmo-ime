@@ -156,7 +156,7 @@ object RustScenes {
     internal var unloaded: LinkageError? = null
 
     // the sizes a call lacks measured and told, then asked again. Nothing thrown reaches the keyboard drawing: a measurer
-    // that throws, a Rust panic (InternalException) or bytes misread refuse the scene, as Kotlin's builder did
+    // that throws, a Rust panic (InternalException) or bytes misread refuse the scene
     @Suppress("TooGenericExceptionCaught")
     private fun <T> answered(
         theme: Theme,

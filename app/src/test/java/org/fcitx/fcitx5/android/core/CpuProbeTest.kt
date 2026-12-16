@@ -5,21 +5,18 @@
 package org.fcitx.fcitx5.android.core
 
 import org.fcitx.fcitx5.android.device.CoreFacts
-import org.fcitx.fcitx5.android.device.CorePin
 import org.fcitx.fcitx5.android.device.DeviceProfile
 import org.fcitx.fcitx5.android.device.Kernel
 import org.fcitx.fcitx5.android.device.LevelReason
 import org.fcitx.fcitx5.android.device.SdotResult
-import org.fcitx.fcitx5.android.engine.rerank.MatrixKernel
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
+import org.fcitx.fcitx5.android.uat.profileOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.nio.ByteBuffer
 
 class CpuProbeTest {
 
@@ -68,7 +65,7 @@ class CpuProbeTest {
         // regs/ where present, cpuinfo for the rest: the same value either way
         assertEquals(facts.cores[0].midr, facts.cores[1].midr)
         assertEquals(facts.cores[4].midr, facts.cores[5].midr)
-        val profile = DeviceProfile.of(facts)
+        val profile = profileOf(facts)
         assertEquals(ModelLevel.MEDIUM, profile.autoLevel)
         assertEquals(LevelReason.NO_DOTPROD, profile.reason)
         assertEquals(Kernel.MLAL, profile.kernel)
@@ -79,12 +76,12 @@ class CpuProbeTest {
     @Test
     fun anOfflineCoreLeavesItIncompleteAndNothingReadableIsUnread() {
         sixT(tmp.root, offline = 7)
-        val profile = DeviceProfile.of(CpuProbe(tmp.root, null, arm64 = true).facts())
+        val profile = profileOf(CpuProbe(tmp.root, null, arm64 = true).facts())
         assertEquals(LevelReason.OFFLINE, profile.reason)
         assertEquals(1, profile.unread)
         val empty = tmp.newFolder()
         val probe = CpuProbe(empty, null, arm64 = true)
-        assertEquals(LevelReason.UNREAD, DeviceProfile.of(probe.facts()).reason)
+        assertEquals(LevelReason.UNREAD, profileOf(probe.facts()).reason)
         assertNull(probe.cpuset())
         assertEquals(0L, probe.facts().hwcap)
     }
@@ -100,51 +97,15 @@ class CpuProbeTest {
             root.put("$dir/cpufreq/cpuinfo_max_freq", "2000000\n")
             root.put("$dir/regs/identification/midr_el1", "0x00000000410fd410\n")
         }
-        val caps = longArrayOf(DeviceProfile.HWCAP_ASIMDDP, DeviceProfile.HWCAP2_I8MM)
+        val caps = longArrayOf(DeviceProfile.HWCAP_ASIMDDP, HWCAP2_I8MM)
         val facts = CpuProbe(root, FakeNative(caps), arm64 = true).facts()
         assertEquals(DeviceProfile.HWCAP_ASIMDDP, facts.hwcap)
-        assertEquals(DeviceProfile.HWCAP2_I8MM, facts.hwcap2)
+        assertEquals(HWCAP2_I8MM, facts.hwcap2)
         assertEquals(List(6) { 400L } + List(2) { 1024L }, facts.cores.map(CoreFacts::capacity))
-        val profile = DeviceProfile.of(facts)
+        val profile = profileOf(facts)
         assertEquals(0xc0L, profile.bigMask)
         assertEquals(Kernel.SDOT, profile.kernel)
         assertEquals(LevelReason.I8MM, profile.reason)
-    }
-
-    @Test
-    fun theEnginesKernelForwardsEachCallAndCarriesThePin() {
-        assertEquals(listOf(NativeMatrixKernel.PORTABLE, NativeMatrixKernel.MLAL, NativeMatrixKernel.SDOT), Kernel.entries.map(ThisDevice::kind))
-        val calls = ArrayList<String>()
-        val inner = object : MatrixKernel {
-            override fun times(q: ByteBuffer, scales: FloatArray, rows: Int, columns: Int, x: FloatArray, y: FloatArray) {
-                calls += "times"
-            }
-            override fun timesMany(q: ByteBuffer, scales: FloatArray, rows: Int, columns: Int, x: FloatArray, m: Int, y: FloatArray) {
-                calls += "timesMany"
-            }
-            override fun timesManyQ8(q: ByteBuffer, scales: FloatArray, rows: Int, columns: Int, x: FloatArray, m: Int, y: FloatArray) {
-                calls += "timesManyQ8"
-            }
-            override fun geluF(x: FloatArray, n: Int) {
-                calls += "geluF"
-            }
-            override fun logSumsF(logits: FloatArray, m: Int, vocab: Int, out: FloatArray) {
-                calls += "logSumsF"
-            }
-        }
-        val pin = object : CorePin {
-            override fun <T> run(block: () -> T): T = block()
-        }
-        val kernel = ThisDevice.pinned(inner, pin)
-        val q = ByteBuffer.allocate(0)
-        val f = FloatArray(0)
-        kernel.times(q, f, 0, 0, f, f)
-        kernel.timesMany(q, f, 0, 0, f, 0, f)
-        kernel.timesManyQ8(q, f, 0, 0, f, 0, f)
-        kernel.geluF(f, 0)
-        kernel.logSumsF(f, 0, 0, f)
-        assertEquals(listOf("times", "timesMany", "timesManyQ8", "geluF", "logSumsF"), calls)
-        assertSame(pin, kernel.pin)
     }
 
     @Test
@@ -156,5 +117,10 @@ class CpuProbeTest {
         val checks = ThisDevice.checks(native)
         assertEquals(0L, checks.set(0x30))
         assertEquals(0x30L, native.mask)
+    }
+
+    private companion object {
+        // asm/hwcap.h
+        const val HWCAP2_I8MM = 1L shl 13
     }
 }

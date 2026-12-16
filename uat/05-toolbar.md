@@ -12,7 +12,7 @@
 - **前提**：B0；工具栏是收起的（别的测试留下展开的，先点最左边的 **<** 收起）。
 - **操作**：点工具栏最左边的 **>**；再点 **<** 收起；横屏再展开、收起一次。
 - **预期**：依次出现撤销、重做、文本编辑（光标图标）、剪贴板、…。整条栏分成一样宽的格子（竖屏手机约十格）：最左的 **<** 占第一格，右边的表情、手写、语音、收起占最后几格，工具栏的按钮和 … 从 **<** 后面一格挨一格排；竖屏默认正好排满，没有空隙；横屏格子多，工具栏用不完的格子空在 … 后面：工具栏和 … 靠左、右边的按钮靠右，中间空着（有意的，两手分开按）。展开、收起时最左的菜单键和右边的按钮不挪、不变宽（竖屏、横屏都是）。
-- **JVM**：`ToolbarUatTest.expandingTheToolbar`（展开工具栏出现各按钮，再点收回）、`ToolbarSpacingUatTest.theBarsButtonsAreInSlotsOfOneWidthOpenOrShut`（收起、展开时栏上的按钮都在一样宽的格子里，竖屏十格排满，菜单键和右边的位置、宽度收起展开都一样）、`theBarsEndsStayAsTheToolbarOpensLandscape`（横屏）、`ToolbarConfigTest.theBarIsSplitIntoEqualSlotsTheToolbarsOverflowInMore`（ime-core：格子数、格宽）；设备上不跑。
+- **JVM**：`ToolbarUatTest.expandingTheToolbar`（展开工具栏出现各按钮，再点收回）、`ToolbarSpacingUatTest.theBarsButtonsAreInSlotsOfOneWidthOpenOrShut`（收起、展开时栏上的按钮都在一样宽的格子里，竖屏十格排满，菜单键和右边的位置、宽度收起展开都一样）、`theBarsEndsStayAsTheToolbarOpensLandscape`（横屏）；设备上不跑。
 
 ### TB-03 [P1] 撤销和重做
 - **前提**：B0，打出「你好」。
@@ -252,7 +252,7 @@
 - **前提**：B0；**设置 → 按键 → 工具栏按钮** 里有 **全角**、**中英文标点** 两行、默认不勾；勾上两个，并取消勾选 **撤销**、**重做**（窄屏上栏放不下时多出的按钮排进 **⋯** 面板）。
 - **操作**：在「普通文本」框用拼音展开工具栏（截图）；点 **全角**（半角时的那个图），打 1 2 3；再点一次 **全角** 回到半角；点 **中英文标点**，打 `,`；再打开 **⋯** 面板看全角、中文标点两格（截图）；切到英文再展开工具栏。
 - **预期**：拼音里两个按钮在展开的工具栏里，半角时是半角的图、读屏念「半角」，中文标点时是中文标点的图、念「中文标点」；点了全角后按钮换成全角的图、亮起、念「全角」，打出全角的１２３，再点回到半角的图；点了中英文标点后换成英文标点的图、念「英文标点」，打出的是半角逗号 `,`。⋯ 面板里两格和栏上的按钮一样的图、一样的状态，面板里不多出两格。英文里没有这两个按钮（英文没有这两个开关），栏上别的按钮照常。
-- **JVM**：`ToolbarSituationsUatTest.fullWidthAndPunctuationOnTheBarFollowTheEngine`（没有开关时不在栏上；读法、亮不亮、点了发引擎的开关、开关变了按钮跟着变）、`ToolbarConfigTest.fullWidthAndPunctuationComeUntickedAndShowWhereTheEngineHasThem`（新装和升级的都不勾、在分隔线上面；只在有开关时显示）、`BarIconsTest.aButtonsStatesAreTheEnginesIconsOfThem`（栏上和面板里同一张图）；设备上手工跑（还没写成脚本）。
+- **JVM**：`ToolbarSituationsUatTest.fullWidthAndPunctuationOnTheBarFollowTheEngine`（没有开关时不在栏上；读法、亮不亮、点了发引擎的开关、开关变了按钮跟着变）、`BarIconsTest.aButtonsStatesAreTheEnginesIconsOfThem`（栏上和面板里同一张图）；设备上手工跑（还没写成脚本）。
 
 ### TB-37 [P2] 悬浮键盘开着时，外观设置里的预览字母照常大小
 - **前提**：B0-设置，按 TB-22 开着悬浮键盘。
@@ -265,7 +265,7 @@
 - **前提**：B0，按 TB-22 开着悬浮键盘。
 - **操作**：按住拖动条一直往上拖到屏幕顶边，松手；点 s h i，长按「是」选 **屏蔽**、确认（截图，记下提示的位置）；点提示里的 **撤销**；点 ⌫ 删掉拼音，再点 s h i。再横屏（在 ⋯ 里再开一次悬浮键盘，横屏的样式另记），悬浮键盘和屏幕一样高时点 s h i，长按「是」选 **屏蔽**（截图），点提示里的 **撤销**，点 ⌫ 删掉拼音再点 s h i。
 - **预期**：键盘上方没地方放提示，它在悬浮键盘下方（提示顶边不高于键盘底边），不盖候选，整条都在屏幕里、不被导航栏挡住（整条在导航栏上方）；**撤销** 点得到，撤销后候选里又有「是」。横屏那次提示在键盘朝屏幕中间的一侧（贴左在右边、贴右在左边；两边都放不下时在键盘顶部，压在键盘上），整条都在屏幕里、不被导航栏挡住，**撤销** 点得到，撤销后候选里又有「是」。
-- **备注**：「不被导航栏挡住」看截图判断（脚本只查屏幕边）。横屏那步手动做（模拟器或手机）；规则由 `UndoChipPlacementTest.floatingItGoesOnTheKeyboardsSideTowardTheMiddle` 的 "pinned left/right" 和 "with no room anywhere it goes over the keyboard's top" 两行覆盖；横屏贴左的位置 MN-03 在设备上查。
+- **备注**：「不被导航栏挡住」看截图判断（脚本只查屏幕边）。横屏那步手动做（模拟器或手机）；规则由 lib/engine-rs 的 parity/panels 金样的 "pinned left/right" 和 "with no room anywhere it goes over the keyboard's top" 两行覆盖；横屏贴左的位置 MN-03 在设备上查。
 - **JVM**：`FloatingUatTest.atTheTopTheUndoIsBelowAndTappable`（拖到最顶时撤销提示在键盘下方且点得到；横屏见 landscapeAsTallAsTheScreenTheUndoStillShown）；设备上不跑。
 
 ### TB-41 [P1] 英文标点开着时，读屏听到的输入法名跟着地球键换
@@ -290,7 +290,7 @@
 - **前提**：B0，在「长文本」里复制「发到 li@x.com 看看」。
 - **操作**：回「普通文本」框，打开剪贴板面板，长按这一条，选 **切词**（截图）；点左上角的返回；再切词一次，点「x.com」那一块，再点栏上的 **上屏**。
 - **预期**：面板里是一块块可点的格子：「发到」（或「发」「到」）、「li」「@」「x.com」「看看」（或「看」「看」），什么都没选时 **上屏** 是灰的；返回回到剪贴板列表，不是键盘；点「x.com」只是选中（显示 1），框里不变；点 **上屏** 后框里只多了「x.com」，回到键盘。
-- **JVM**：`ToolbarUatTest.aPieceOfAnEntryCommittedAlone`（返回回到列表；点一块只选中、上屏才输入 x.com 并回到键盘）；切分规则见 `ClipboardChunksTest`；模型 1 秒内没答则保持逐字见 `ClipboardChunksWindowTest.theModelsWordsOnlyWithinASecondAndForChinese`（虚拟时钟）；设备上不跑。
+- **JVM**：`ToolbarUatTest.aPieceOfAnEntryCommittedAlone`（返回回到列表；点一块只选中、上屏才输入 x.com 并回到键盘）；切分规则见 Rust 引擎的测试；模型 1 秒内没答则保持逐字见 `ClipboardChunksWindowTest.theModelsWordsOnlyWithinASecondAndForChinese`（虚拟时钟）；设备上不跑。
 
 ### TB-45 [P1] 剪贴板历史上限可设「无上限」，调低时先确认
 - **前提**：B0-设置，**剪贴板与表情 → 剪贴板历史记录上限** 是 10。回测试页，依次复制「今天」「天气」「我们」「一起」「散步」，打开剪贴板面板把「今天」收藏。
@@ -302,7 +302,7 @@
 - **前提**：B0，在「长文本」里复制「发到 li@x.com 看看」。
 - **操作**：回「普通文本」框，打开剪贴板面板，长按这一条选 **切词**；点「x.com」「li」「@」（截图）；再点「li」两次；点栏上的 **上屏**。清空框，再切词一次，点「li」，点 **重选**；再点「x.com」「li」「@」，点 **上屏**。
 - **预期**：选中的块上有 1、2、3 的序号，底色是强调色（和候选栏选中项同色），块上的字看得清；换成深色主题（Pixel 深色）再看一次也看得清；点已选的块取消，再点排到最后；**重选** 后序号全消失、**上屏** 变灰；上屏的是 `x.com@li`，第二次是 `x.com li@`（不相邻的块之间：两边都是英文字母或数字才加一个空格，否则直接相连；原文里相邻的块保留原文中间的内容），回到键盘。
-- **JVM**：`ToolbarUatTest.piecesPickedByTapsCommittedInTapOrder`（点选、序号、重选、按点的顺序拼接上屏）；拼接规则见 `ClipboardChunksTest.picksJoinInTapOrderWithTheTextBetweenNeighbours`；回到键盘也在这个用例里；选中块的颜色另见 TB-46a；其余设备上不跑。
+- **JVM**：`ToolbarUatTest.piecesPickedByTapsCommittedInTapOrder`（点选、序号、重选、按点的顺序拼接上屏）；拼接规则见 Rust 引擎的测试；回到键盘也在这个用例里；选中块的颜色另见 TB-46a；其余设备上不跑。
 
 ### TB-46a [P2] 切词面板选中的块在浅色和深色主题下都看得清
 - **前提**：B0，在「长文本」里复制「发到 li@x.com 看看」。
@@ -327,7 +327,7 @@
 - **前提**：B0，在「长文本」里复制「发到 li@x.com 看看」；测试页的「很长的文本」框（6000 字）留着后面用。
 - **操作**：回「普通文本」框，打开剪贴板面板，长按这一条选 **切词**；点「li」；在「@」上按住往下拖；从「li」按住往右滑到「@」再松手；从「x.com」按住往左滑到「li」（截图），滑的途中往回退一格再滑过去；点栏上的 **上屏**。再在测试页的「很长的文本」框里全选、复制，打开剪贴板面板长按这一条选 **切词**：先把面板往下翻几行，沿最上面看得到的那一行横着滑过几块，停一下再松手；从一块横着滑开后往下拖到面板下边缘按住不动，再往下拖出面板外按住。
 - **预期**：点「li」照常选中（1）；上下拖什么都不选；从已选的「li」滑过「@」，「li」取消、「@」不选；从「x.com」往左滑到「li」，三块一起选中，序号按原文顺序 1、2、3（li、@、x.com），往回退时退出范围的块恢复原样；上屏的是 `li@x.com`，回到键盘。沿最上一行横滑不滚动，只选中滑过的块；拖到下边缘按住，面板一直往下滚，选区跟着手指下面的块变长；拖出面板外按住，面板照样往下滚，选区接着变长。
-- **JVM**：`ClipboardSplitUatTest.piecesPickedBySweepingAcross`（点仍是选中、竖拖不选、从已选的块滑开取消、往左滑按原文顺序选中并上屏）；范围、往回退恢复、已选块的位置、何时贴边滚动见 `SwipePickTest`；`ClipboardSwipeTest`（拖到下边缘或拖出面板外按住一直滚、选区跟着变长，第二根手指按下就结束，沿最上一行横滑不滚，滑到一半换了切分就结束，从「只切了前 5000 字」起滑什么都不选）；设备上不跑。
+- **JVM**：`ClipboardSplitUatTest.piecesPickedBySweepingAcross`（点仍是选中、竖拖不选、从已选的块滑开取消、往左滑按原文顺序选中并上屏）；范围、往回退恢复、已选块的位置、何时贴边滚动见 Rust 引擎的测试；`ClipboardSwipeTest`（拖到下边缘或拖出面板外按住一直滚、选区跟着变长，第二根手指按下就结束，沿最上一行横滑不滚，滑到一半换了切分就结束，从「只切了前 5000 字」起滑什么都不选）；设备上不跑。
 
 ### TB-50 [P1] 剪贴板里点了的条目在面板关掉后移到最前，收藏的不动
 - **前提**：B0，关掉「粘贴后回到键盘」；依次复制「钉」「甲」「乙」「丙」，把「钉」收藏。
@@ -373,7 +373,7 @@
 - **前提**：B0（新装）。
 - **操作**：看工具栏；点 › 展开，看 **工具栏按钮** 设置页。
 - **预期**：常驻区依次是表情、手写、语音、收起（0.6.1 起手写钉在常驻区）；工具栏按钮页有「手写」一行；英文、密码框里手写按钮变灰，英文里留在原处（TB-67）。
-- **JVM**：`ToolbarConfigTest.handwritingIsPinnedByDefaultAndGreyedWhereItDoesNotWrite`（ime-core：默认钉上，不写字的地方变灰留在原处，见 TB-67）、`HandwritingUatTest.theToolbarsButtonTurnsHandwritingOffAndOn`（工具栏上的手写按钮开关）；设备上 HW-41 一起看。
+- **JVM**：`HandwritingUatTest.theToolbarsButtonTurnsHandwritingOffAndOn`（工具栏上的手写按钮开关）；设备上 HW-41 一起看。
 
 ### TB-56 [P1] 主题的 `toolbar:selected` 颜色给开着的手写按钮
 - **前提**：B0-设置，导入一个写了 `<style select="toolbar:selected" fill="…" icon-color="…"/>` 的主题。
@@ -385,19 +385,19 @@
 - **前提**：B0-设置，**外观** 里候选字号调到 28sp（360dp 宽按平常的按钮宽只放得下 7 格）。
 - **操作**：回测试页看工具栏；点 › 展开；再收起。把候选字号调回来，开悬浮键盘，按住拖动条左端的按钮调到最小（260 dp），再看一次。
 - **预期**：右边的表情、手写、语音、收起都在，格子跟着变窄（图标不变小，除非窄得放不下），一个也不挪进展开的工具栏；中间至少留两格（收起时放剪贴板提示、算式，展开时一个工具栏按钮和 ⋯）；展开、收起时它们不挪、不变宽；手写照样能点开、关。
-- **JVM**：`ToolbarConfigTest.everyPinnedOneStaysAtTheRight`、`theBarIsSplitIntoEqualSlotsTheToolbarsOverflowInMore`（ime-core）、`FloatingUatTest.theBarsEndsAreAllThereAndStayFloatingAndResizedToTheLeast`（260 dp 时右边四个都在）、`ToolbarUatTest.floatingTheBarFitsAndHasNoOneHanded`（右边放九个也都在）；设备上不跑。
+- **JVM**：`FloatingUatTest.theBarsEndsAreAllThereAndStayFloatingAndResizedToTheLeast`（260 dp 时右边四个都在）、`ToolbarUatTest.floatingTheBarFitsAndHasNoOneHanded`（右边放九个也都在）；设备上不跑。
 
 ### TB-58 [P1] 悬浮键盘拖左下角的按钮调大小：键和字一起等比变，栏只变宽
 - **前提**：B0（竖屏），悬浮键盘开着，拖动条在下面，先把键盘往上拖到屏幕中间。
 - **操作**：看拖动条左端调大小按钮的斜双箭头；按住它往左下拖一段，松手；再往右上拖回去一段，松手。打字时候选栏出来再看。再把键盘拖回屏幕最底下，按住调大小按钮往左上拖一段；设置 → 外观里 **悬浮键盘拖动条** 改成"上面"，把键盘拖到屏幕最顶上，往左下拖一段。
 - **预期**：往左下拖时整个键盘跟着手指变大，右上角不动；每个键变宽也变高，键上的字、角上的小字、键之间的缝、键盘的圆角一起按同样比例变大，键的形状不变；工具栏、候选栏、拖动条只变宽，高度和候选字号不变（栏变窄时右边的按钮一起变窄（TB-57），栏上放不下的工具栏按钮收进 ⋯ 的面板（TB-68））。往右上拖时一起变小。拖的时候键盘不闪、不跳，松手后不再变一下。停在最底下时往左上拖也能放大：右下角不动、键盘往上长，松手后仍贴着底边；拖动条在上面、停在最顶上时右上角不动、往下长。调大小按钮的斜双箭头指着当时变大的方向：停在屏幕中间是 ⤢（右上到左下），停在最底下是 ⤡（左上到右下）；拖动条在上面时反过来，停在最顶上是 ⤢，其余是 ⤡；拖动、调完大小后马上变。右边放回底部的按钮是往下到底的箭头，没有斜线。
-- **JVM**：`FloatingUatTest.resizedAllOfItIsAsMuchBiggerOrSmallerTheBarsOnlyWider`（键区高、q 键宽高、圆角同一比例，栏高不变、栏宽跟着，右上角不动）、`atTheBottomWhereItFirstFloatsItGrowsUpItsBottomRightStaying`、`theStripOnTopAtTheTopItGrowsDownItsTopRightStaying`、ime-core `FloatingKeyboardTest.atTheRoomsEdgeOnTheStripsSideItGrowsTheOtherWay`、`resizedItsKeysAndTextGoWithItsWidth`、`theHandleMovedAlongTheDiagonalResizesIt`、`FloatingUatTest.theResizeArrowPointsTheWayItGrows`、`theResizeArrowWithTheStripOnTop`（贴底 ⤡、中间 ⤢，拖着往下时变回 ⤡；拖动条在上面时贴底 ⤡、贴顶 ⤢）；设备上留作冒烟（拖动跟手、右上角不动）。
+- **JVM**：`FloatingUatTest.resizedAllOfItIsAsMuchBiggerOrSmallerTheBarsOnlyWider`（键区高、q 键宽高、圆角同一比例，栏高不变、栏宽跟着，右上角不动）、`atTheBottomWhereItFirstFloatsItGrowsUpItsBottomRightStaying`、`theStripOnTopAtTheTopItGrowsDownItsTopRightStaying`、`FloatingUatTest.theResizeArrowPointsTheWayItGrows`、`theResizeArrowWithTheStripOnTop`（贴底 ⤡、中间 ⤢，拖着往下时变回 ⤡；拖动条在上面时贴底 ⤡、贴顶 ⤢）；设备上留作冒烟（拖动跟手、右上角不动）。
 
 ### TB-59 [P1] 调大小有上下限，不出屏幕，到头振一下
 - **前提**：B0（竖屏），悬浮键盘开着，在屏幕中间；**按键振动** 开着。
 - **操作**：按住调大小按钮一直往右上拖到底；再一直往左下拖到底（拖过屏幕左边）。
 - **预期**：最小到 260 dp 宽就不再变小（拖动条上的三样：调大小按钮、短横、放回底部的按钮仍放得下）；放大时到屏幕左边或底部、或停靠键盘那么宽就停住，键盘不被推着走，也不出屏幕；到最小、最大时各振一下（「按键振动」关着时不振）。最小时各面板（工具栏、候选、展开的候选、数字、九键、符号、表情、剪贴板、语音）都排得下、能用，键上手写也写得了。
-- **JVM**：`FloatingUatTest.resizedNoSmallerThan260NorPastTheScreen`、ime-core `FloatingKeyboardTest.aResizeStopsAtItsBoundsAndTheScreensEdgesAndSaysSo`、`itIsResizedWithinItsBounds`（平板横屏按高度到头）；设备上不跑（最小时各面板 0.6.1 实现时在模拟器上截图看过）。
+- **JVM**：`FloatingUatTest.resizedNoSmallerThan260NorPastTheScreen`；设备上不跑（最小时各面板 0.6.1 实现时在模拟器上截图看过）。
 
 ### TB-60 [P1] 竖屏、横屏的悬浮大小各记各的
 - **前提**：竖屏、横屏键盘样式都是悬浮；按 TB-58 把竖屏的调小。
@@ -409,7 +409,7 @@
 - **前提**：0.6.0 里悬浮键盘拖到过左上角，升级到 0.6.1。
 - **操作**：竖屏、横屏各打开一次悬浮键盘看位置和大小；按 TB-58 把竖屏的调小一些；点系统返回收起键盘，再点输入框；点拖动条右边往下的箭头放回底部，再在 ⋯ 里点 **悬浮键盘**；在设置里 **停止输入法** 后再打开。
 - **预期**：升级后竖屏、横屏都先停在 0.6.0 的左上角，大小和 0.6.0 一样，一个像素不差；调小后每次悬浮都是调过的大小，停在原来的地方；放回底部时是平常的停靠键盘（不受调大小影响）。
-- **JVM**：`FloatingUatTest.itsSizeIsKeptShownAgainAndDockedAndFloatingAgain`、`FloatingStoreTest.neverKeptEitherWayItIsWhere060LeftIt`、`FloatingStoreTest.eachWayKeepsItsOwnAndTheOldKeysAreLeft`、ime-core `FloatingKeyboardTest.neverResizedItIsAsItWas`；设备上不跑。
+- **JVM**：`FloatingUatTest.itsSizeIsKeptShownAgainAndDockedAndFloatingAgain`、`FloatingStoreTest.neverKeptEitherWayItIsWhere060LeftIt`、`FloatingStoreTest.eachWayKeepsItsOwnAndTheOldKeysAreLeft`；设备上不跑。
 
 ### TB-62 [P2] 打字打到一半调大小，打的字不丢
 - **前提**：悬浮键盘开着，在屏幕中间。
@@ -421,7 +421,7 @@
 - **前提**：悬浮键盘开着，在屏幕中间；浅色、深色主题各一个；拖动条在下面、上面各看一次（设置 **悬浮键盘拖动条**）。
 - **操作**：看拖动条两端的按钮；开 TalkBack，把焦点移到拖动条左端的按钮，听它念什么；打开操作菜单（三指点按或上下滑），选 **放大**、**缩小**，一直选 **缩小** 到不能再小。再放回底部重新悬浮（停在底部默认位置），选 **放大**。
 - **预期**：调大小按钮和右边放回底部的按钮一个颜色，浅色、深色主题和拖动条在上、在下都看得清；主题包写了 `floating-resize` 的 `<icon>` 时画主题的图（往左上长时左右翻过来画，和自带的斜双箭头一样）。读屏念「调整悬浮键盘大小」；每选一次放大或缩小，键盘大一成或小一成并记住；到最小时振一下并念「已是最小」，到最大时念「已是最大」。停在底部默认位置时放大，底边不动、往上长（右下角不动），和拖着调大小一样。
-- **JVM**：`BarIconsThemeTest.thePanelsButtonsDoingACommandsJobAreTheThemes`（主题的 `floating-resize`）、`FloatingUatTest.talkBacksBiggerAndSmallerATenthEachAndSaidAtTheLimit`（从底部默认位置放大、缩小，到头时说出来）、ime-core `FloatingKeyboardTest.talkBacksStepIsATenth`；设备上不跑。
+- **JVM**：`BarIconsThemeTest.thePanelsButtonsDoingACommandsJobAreTheThemes`（主题的 `floating-resize`）、`FloatingUatTest.talkBacksBiggerAndSmallerATenthEachAndSaidAtTheLimit`（从底部默认位置放大、缩小，到头时说出来）；设备上不跑。
 
 ### TB-64 [P2] 主题图标的按钮开着时用「开着」的图标颜色；简繁两态各自的图；冷启动不先闪自带的图
 - **前提**：B0-设置，跟随系统深色模式关；一个主题包带 `one-handed`、`trad-simp-off`、`undo` 的 `<icon>`，和 `<style select="toolbar:selected" icon-color="…"/>`；工具栏里放上简繁。
@@ -433,25 +433,25 @@
 - **前提**：0.6.0 里在 **工具栏按钮** 改过（比如去掉剪贴板），常驻区是表情、语音、收起；装 0.6.1 升级（不清数据）。
 - **操作**：打开测试页的输入框看工具栏；去 **工具栏按钮** 把手写去勾，重启输入法（设置里 **停止输入法** 后再打开）再看。
 - **预期**：升级后右边是表情、手写、语音、收起，手写能点开、关；去勾以后重启不会再加回来。没改过工具栏的升级后本来就是这四个。
-- **JVM**：`ToolbarConfigTest.aBarArrangedBeforeHandwritingGetsItAfterTheEmoji`（ime-core）、`AppPrefsTest.aBarArrangedBeforeHandwritingGetsIt`（每次启动看一次，自己去掉的不加回，0.6.0 的备份恢复后也加）；设备上不跑。
+- **JVM**：`AppPrefsTest.aBarArrangedBeforeHandwritingGetsIt`（每次启动看一次，自己去掉的不加回，0.6.0 的备份恢复后也加）；设备上不跑。
 
 ### TB-67 [P1] 英文里手写按钮留在原处、变灰，中英切换栏上不动
 - **前提**：B0（默认工具栏，右边是表情、手写、语音、收起）。
 - **操作**：在拼音下看工具栏（收起、展开各截一张）；切到英文再看；点一下灰的手写；开读屏摸一下它；切回拼音。
 - **预期**：英文里手写按钮还在原来的格子里，变灰；栏上别的按钮位置、宽度都不变（收起、展开都是）。点灰的手写不打开手写，键盘上方提示「这里不能手写：英文和密码框里没有手写」；读屏读「手写，这里用不了」。切回拼音后手写恢复原样，能点开、关。密码框里也一样是灰的（密码框里没有语音，右边的按钮会挪）。深色、浅色和带图标的主题里灰的都看得出。手写在工具栏那段、栏上放不下排进 ⋯ 面板时也一样：英文里灰着、读「手写，这里用不了」，拼音里开着时亮起。
-- **JVM**：`ToolbarConfigTest.handwritingIsPinnedByDefaultAndGreyedWhereItDoesNotWrite`（ime-core：英文里格子和按钮都一样，只标成用不了）、`ToolbarSpacingUatTest.englishGreysHandwritingInItsPlaceAndNothingMoves`（位置不变、变灰、点了提示、读屏名）、`ToolbarMoreUatTest.handwritingInMoresPanelIsGreyedAndLitAsOnTheBar`（面板里灰着、亮起）；设备上不跑（灰的样子看截图）。
+- **JVM**：`ToolbarSpacingUatTest.englishGreysHandwritingInItsPlaceAndNothingMoves`（位置不变、变灰、点了提示、读屏名）、`ToolbarMoreUatTest.handwritingInMoresPanelIsGreyedAndLitAsOnTheBar`（面板里灰着、亮起）；设备上不跑（灰的样子看截图）。
 
 ### TB-68 [P1] 栏上放不下的工具栏按钮收进 ⋯ 面板，点了一样用
 - **前提**：B0，开悬浮键盘，按住拖动条左端的按钮调到最小（260 dp）。
 - **操作**：点 › 展开工具栏；点 ⋯；点面板最前面的 **文本编辑**；回来再点 ⋯ → **剪贴板**。
 - **预期**：展开的工具栏不左右滑：中间的格子按顺序放得下几个放几个（最小时只有撤销），⋯ 跟在后面；放不下的（重做、文本编辑、剪贴板）按原来的顺序排在 ⋯ 面板最前面，图标、名字和工具栏上一样；点了和在工具栏上点一样（文本编辑、剪贴板面板打开）。悬浮键盘调大后格子多了，它们回到工具栏上、面板里不再出现。
-- **JVM**：`FloatingUatTest.theToolbarsOverflowIsInMoresPanelFloatingAndResizedToTheLeast`（300 dp、260 dp 时放不下的按顺序在面板最前面，从面板打开文本编辑）、`ToolbarUatTest.theToolbarButtonsPageSetsTheBar`（停靠时勾上快速输入、放不下，在面板最前面）、`ToolbarConfigTest.theBarIsSplitIntoEqualSlotsTheToolbarsOverflowInMore`（ime-core）、`ToolbarMoreUatTest.theSmallestBarsMiddleHoldsAClipAndASum`（最小时中间的剪贴板提示、算式不盖住按钮）；设备上不跑。
+- **JVM**：`FloatingUatTest.theToolbarsOverflowIsInMoresPanelFloatingAndResizedToTheLeast`（300 dp、260 dp 时放不下的按顺序在面板最前面，从面板打开文本编辑）、`ToolbarUatTest.theToolbarButtonsPageSetsTheBar`（停靠时勾上快速输入、放不下，在面板最前面）、`ToolbarMoreUatTest.theSmallestBarsMiddleHoldsAClipAndASum`（最小时中间的剪贴板提示、算式不盖住按钮）；设备上不跑。
 
 ### TB-69 [P1] 工具栏那段一个都显示不了时，菜单键就是 ⋯
 - **前提**：B0-设置，**工具栏按钮** 页把「以下一直显示在栏的右边」上面的都去掉勾。
 - **操作**：回测试页看工具栏；点最左边的按钮；开读屏摸它；复制一段字让剪贴板提示出来，再点它；开悬浮键盘再看一次。再把 **手写** 拖到分隔线上面勾上，切到英文看。
 - **预期**：最左是 ⋯（不是 ›），点了直接打开状态面板，没有展开的工具栏；读屏念「更多」；剪贴板提示亮着时点它也是开面板；悬浮时一样；右边的按钮照旧。手写在工具栏那段时，英文里它灰着也算显示得了：菜单键还是 ›，展开有灰的手写和 ⋯。
-- **JVM**：`ToolbarConfigTest.aToolbarWithNothingToShowIsMoreAlone`（ime-core：没勾、勾的用不上、灰的手写、右边很多）、`ToolbarMoreUatTest.aToolbarWithNothingToShowHasMoreForTheMenuKey`（菜单键是 ⋯、读「更多」、点了开面板、剪贴板提示时也是、不展开）；设备上不跑。
+- **JVM**：`ToolbarMoreUatTest.aToolbarWithNothingToShowHasMoreForTheMenuKey`（菜单键是 ⋯、读「更多」、点了开面板、剪贴板提示时也是、不展开）；设备上不跑。
 
 ### TB-70 [P0] 收藏一条，从收藏页粘贴
 <!-- dev/design/063-clipboard-favorites -->
@@ -476,19 +476,19 @@
 - **前提**：B0，复制「甲」「乙」并依次收藏；按 PR-08 的前提把标为敏感的「mima1234」放上剪贴板。
 - **操作**：在最近里再收藏一次「甲」；收藏显示成圆点的那条；点 **收藏** 标签，长按第一条和「甲」看菜单，选 **移到最前**。
 - **预期**：再收藏「甲」提示「已在收藏里」；收藏敏感的提示「已收藏（敏感内容不进备份）」，收藏页里它也是圆点；第一条的菜单没有 **移到最前**，圆点那条没有 **切词**、**存为快速输入**，收藏页的菜单没有 **删除**；「甲」移到最前。菜单（或读屏的操作）还开着时这条已被取消收藏，再选 **移到最前** 不会把它又收藏回来（只在 JVM 上断言）。
-- **JVM**：`ClipboardFavoritesUatTest.movedFirstAlreadyThereAndASensitiveOneSaid`、`ClipboardFavoritesTest.movingFirstOneUnfavouritedSinceMakesItNoFavouriteAgain`、`ClipboardFavoritesTest.aFavouriteIsACopyWithTheEntrysKindAndSensitivity`、`ClipboardPagesTest.theMenuGoesByPageAndWhatTheEntryIs`（ime-core）；设备上不跑。
+- **JVM**：`ClipboardFavoritesUatTest.movedFirstAlreadyThereAndASensitiveOneSaid`、`ClipboardFavoritesTest.movingFirstOneUnfavouritedSinceMakesItNoFavouriteAgain`、`ClipboardFavoritesTest.aFavouriteIsACopyWithTheEntrysKindAndSensitivity`；设备上不跑。
 
 ### TB-74 [P1] 打开面板时在哪一页
 - **前提**：B0，关掉「粘贴后回到键盘」；复制「公园」并收藏。
 - **操作**：点 **收藏** 标签，回到键盘再打开面板；回到键盘复制「散步」，打开面板；点「散步」，回到键盘再打开；点 **收藏** 标签，长按「公园」选 **切词**，点返回。
 - **预期**：停在收藏页关掉再开仍是收藏；复制「散步」后再开是最近，「散步」在第一个；粘贴不算复制，再开仍是最近；从切词返回仍在收藏页。
-- **JVM**：`ClipboardFavoritesUatTest.thePanelOpensWhereItWasLeftUnlessSomethingWasCopied`、`ClipboardPagesTest.thePanelOpensOnTheRememberedPageUnlessSomethingWasCopiedSince`（ime-core）；设备上不跑。
+- **JVM**：`ClipboardFavoritesUatTest.thePanelOpensWhereItWasLeftUnlessSomethingWasCopied`；设备上不跑。
 
 ### TB-75 [P1] 关掉记录剪贴板历史：收藏照常
 - **前提**：B0，复制「公园」并收藏；**剪贴板与表情** 里关掉「记录剪贴板历史」。
 - **操作**：看「粘贴后回到键盘」「隐藏敏感信息」「点过的条目移到最前」能不能改；回测试页打开剪贴板面板，看最近页，点 **收藏** 标签，点「公园」。再清空剪贴板数据库（ST-196）看收藏页；打开记录，面板开着时在设置里把上限设为 0，回来看收藏页。上限改回 10，复制「北京」并收藏，在最近里删掉「北京」；关掉记录，在收藏页取消收藏「北京」，点 **撤销**。
 - **预期**：前两个设置都能改，「点过的条目移到最前」灰着（它只管最近）；最近页是开启记录的提示；收藏页照常列出，点了粘贴；收藏空着、记录关着时写「还没有收藏」和打开记录那句；上限是 0 时写上限是 0 那句；记录关着时取消收藏「北京」提示「已取消收藏并删除：「最近」不保留」，它不进最近，撤销后回到收藏。
-- **JVM**：`ClipboardFavoritesUatTest.withTheHistoryOffTheFavouritesStillPaste`、`ClipboardFavoritesUatTest.withTheHistoryOffUnfavouritingTheOnlyCopyDeletesItSaidAndUndone`、`ClipboardFavoritesTest.unfavouritingTheOnlyCopyWithTheHistoryOffOrALimitOf0DeletesItAndItsUndoBringsItBack`、`ClipboardFavoritesUatTest.theEmptyFavouritesSayHowToGetOneWithTheHistoryOffOrALimitOf0`（图）、`ClipboardFavoritesUatTest.theEmptyFavouritesHintFollowsALimitChangedWhileOpen`、`AppPrefsTest.withTheHistoryOffWhatAlsoRulesTheFavouritesStaysSettable`、`ClipboardPagesTest.eachPageShowsItsListItsEmptyHintOrTheHistoryPrompt`、`ClipboardPagesTest.theEmptyFavouritesSayHowToGetOne`（ime-core）；设备上不跑。
+- **JVM**：`ClipboardFavoritesUatTest.withTheHistoryOffTheFavouritesStillPaste`、`ClipboardFavoritesUatTest.withTheHistoryOffUnfavouritingTheOnlyCopyDeletesItSaidAndUndone`、`ClipboardFavoritesTest.unfavouritingTheOnlyCopyWithTheHistoryOffOrALimitOf0DeletesItAndItsUndoBringsItBack`、`ClipboardFavoritesUatTest.theEmptyFavouritesSayHowToGetOneWithTheHistoryOffOrALimitOf0`（图）、`ClipboardFavoritesUatTest.theEmptyFavouritesHintFollowsALimitChangedWhileOpen`、`AppPrefsTest.withTheHistoryOffWhatAlsoRulesTheFavouritesStaysSettable`；设备上不跑。
 
 ### TB-76 [P1] 从 0.6.2 升级：置顶的在收藏里
 - **前提**：装 0.6.2，复制两条并置顶（一条用 PR-08 的前提放上标为敏感的）。
@@ -501,14 +501,14 @@
 - **前提**：B0，从「长文本」框复制「公园」，再复制「散步」。
 - **操作**：在「普通文本」框打开剪贴板面板，看栏最右边（截图）；点锁（截图）；点「散步」、再点「公园」；点锁解开，点「公园」；再点锁锁上，长按「公园」→ 切词，点一块，点 **上屏**。
 - **预期**：栏最右边是开着的锁，锁上后图标变成锁上的；锁着时点两条都粘贴（框里「散步公园」），面板一直开着；解锁后点「公园」粘贴（框里「散步公园公园」）并回到键盘。锁和栏上别的按钮一样随主题（主题换了 `lock`、`lock-open` 时画主题的图）；锁着时切词的 上屏 输入后留在切词面板（所选清空；切词这一步只在 JVM 上断言，设备冒烟只跑到解锁后粘贴）。
-- **JVM**：`ClipboardSearchUatTest.lockedSeveralPasteInARowUnlockedATapGoesBack`（图 `unlocked`、`locked`）、`ClipboardPagesTest.aLockedPanelStaysAfterAPasteUnlockedTheSettingSays`（ime-core）、`BarIconsThemeTest.theClipboardBarsLockAndMagnifierAreTheThemes`（主题写了 `lock` 就画主题的锁）、`ClipboardSplitUatTest.lockedTheSplitsCommitStaysOnItsPieces`；设备上冒烟。
+- **JVM**：`ClipboardSearchUatTest.lockedSeveralPasteInARowUnlockedATapGoesBack`（图 `unlocked`、`locked`）、`BarIconsThemeTest.theClipboardBarsLockAndMagnifierAreTheThemes`（主题写了 `lock` 就画主题的锁）、`ClipboardSplitUatTest.lockedTheSplitsCommitStaysOnItsPieces`；设备上冒烟。
 
 ### TB-352 [P1] 剪贴板锁着时有 ⏎：连着贴的几条各占一行，点它和长按回车的「换行」一样
 <!-- dev/design/073-pending-decisions.md CB1；12-13 用户定：剪贴板 ⏎ 锁了一直有 -->
 - **前提**：B0，从「长文本」框复制「公园」，再复制「散步」。
 - **操作**：在「聊天」框（回车是发送）打开剪贴板面板，看栏（截图）；点锁，看栏（截图）；点「散步」，点栏上的 ⏎，点「公园」；点锁解开，看栏。再到「搜索」框（只有一行，回车是搜索）打开面板点锁，看栏，点「公园」，点 ⏎，看页面。再到测试台 `ime` 页的「回车是 send」框 `ime_send`（只报一行、回车是发送，和开着「回车发送」的 QQ 聊天框一样）打开面板点锁，点「公园」，点 ⏎，再点「散步」，看框和事件记录（这一步脚本不跑，手工照做）。最后到设置的 **剪贴板与表情** 里关掉 **粘贴后回到键盘**，回「聊天」框打开剪贴板面板，看栏。
 - **预期**：没锁时栏上没有 ⏎；锁上后放大镜左边出现 ⏎（读「换行」），放大镜、垃圾桶、锁和两个标签都不挪位置；聊天框里是「散步」换行「公园」两行，没有发出去（聊天记录里没有）；解锁后 ⏎ 不见。「搜索」框锁着也有 ⏎，点了和点回车一样执行搜索（页面上出现「搜索：公园」）。`ime_send` 框锁着也有 ⏎，点了是换行（「公园」换行「散步」），事件记录里没有 send，和长按回车一样（KB-370）。"粘贴后回到键盘"关掉时栏上没有锁（贴完本来就留着），也有 ⏎。
-- **JVM**：`ClipboardSearchUatTest.lockedTheEnterKeyPutsPastesOnLinesOfTheirOwn`（图 `enter`；框的回车是发送，⏎ 照样换行）、Rust `board/src/field.rs` 里 `newline_commits` 的测试（只报一行、回车是发送的普通文字框也算聊天框，⏎ 和长按回车同一条规则）、`ClipboardSearchUatTest.aFieldOfOneLinesEnterKeyIsReturn`（搜索框锁着有 ⏎，点了是搜索）、`ClipboardUiTest.theEnterKeyMovesNoOtherButton`（出现时别的按钮不挪）、`RustPanelsTest.theEnterKeyAndTheQuickListAreRusts`。
+- **JVM**：`ClipboardSearchUatTest.lockedTheEnterKeyPutsPastesOnLinesOfTheirOwn`（图 `enter`；框的回车是发送，⏎ 照样换行）、Rust `board/src/field.rs` 里 `newline_commits` 的测试（只报一行、回车是发送的普通文字框也算聊天框，⏎ 和长按回车同一条规则）、`ClipboardSearchUatTest.aFieldOfOneLinesEnterKeyIsReturn`（搜索框锁着有 ⏎，点了是搜索）、`ClipboardUiTest.theEnterKeyMovesNoOtherButton`（出现时别的按钮不挪）。
 - **iOS**：`PanelsUITests.testClipboard` 末尾（锁上后有「换行」`clip-enter`，点了换行；解锁后没有；回车是「搜索」的框里锁着也有）。iOS 系统只有一种回车：点它送一个换行符，回车会发送或搜索的框里会发送或搜索（和长按回车的「换行」一样）。
 - **鸿蒙**：手工照做，在 UAT 包 `aa start … --ps uat fields` 打开的页（聊天框 `uat-chat`、搜索框 `uat-search`、多行框 `uat-lines`、邮箱框 `uat-email`；`clip-enter` 在剪贴板面板自己那一排「收藏」和「搜索」之间，写着「换行」）：打开面板没有「换行」；点「停留」后出现，哪种框里都有；点了和长按回车的「换行」一样：回车是换行的框发回车键（ArkWeb 会丢掉插入的换行符），回车是「发送」的框插入换行、不发送，回车是搜索、完成这类的框和点回车一样；再点「停留」后不见。浏览器里的网页 textarea 和网页聊天框（`enterkeyhint=send`）也要各试一次。
 - **真机（手工，和 KB-370 一起跑）**：安卓发的是 Shift+回车。在微信、QQ、Telegram 的聊天框，以及 Chrome 里的 Colab（Shift+回车是「运行这一格」）锁上剪贴板，贴一条、点 ⏎、再贴一条：预期两条各占一行、没有发出去或运行。哪个 App 把 Shift+回车当发送或别的动作，记下来，和 KB-370（E1 长按回车换行）一起决定怎么退回。iOS 在微信、QQ 聊天框里锁上剪贴板：有「换行」，点了会发送（iOS 只有一种回车，和长按回车的「换行」一样）。
@@ -520,7 +520,7 @@
 - **前提**：B0，从「长文本」框复制「公园」；**按键 → 工具栏按钮** 里勾上 **向左移动光标**、**向右移动光标**，拖到最前面。
 - **操作**：在「普通文本」框从剪贴板贴「公园」，展开工具栏看栏（截图）；点 ← 一下，再贴一次「公园」；展开工具栏，按住 → 不放约 1.5 秒，再贴一次「公园」。
 - **预期**：新装时（没改过工具栏按钮）栏上没有这两个按钮，按钮页里它们不勾、排在最后；勾上后工具栏上有这两个按钮（箭头加光标竖线，和菜单键的 ‹ 分得清；读「向左移动光标」「向右移动光标」）；点 ← 一下光标往左移一个字，框里是「公公园园」；按住 → 一直往右移到末尾，框里是「公公园园公园」。排进 ⋯ 面板时点一下也移一个字。
-- **JVM**：`ToolbarCursorUatTest.theArrowsMoveTheCursorACharacterAndGoOnHeld`、`ToolbarConfigTest.theCursorArrowsAreNotOnTheBarTillTicked` 和 `toolbar` 的 `the_cursor_arrows_are_not_on_the_bar_till_ticked`（Rust）；设备上冒烟。
+- **JVM**：`ToolbarCursorUatTest.theArrowsMoveTheCursorACharacterAndGoOnHeld` 和 `toolbar` 的 `the_cursor_arrows_are_not_on_the_bar_till_ticked`（Rust）；设备上冒烟。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 ToolbarExtrasHarnessTests.testCursorArrows（照「工具栏按钮」页写的设置勾上，点 ← 后 ⌫ 删前一个字，按住 → 到末尾；页本身是 testToolbarPage）。
 - **鸿蒙**：手工照做（`bar-cursor_left`、`bar-cursor_right`；在 App 的「工具栏按钮」里勾上）。
 
@@ -542,7 +542,7 @@
 - **前提**：B0，依次复制「去公园散步」「北京」「my Gmail」，收藏「北京」，再复制「散会」。
 - **操作**：打开剪贴板面板，点栏上的放大镜；点 g y（截图）；退格两次，点 b j；退格两次，点 g m a i l；点找到的「my Gmail」。
 - **预期**：面板换成搜索：上面一行左边是打的字母，右边是找到的条目，下面是三排字母键，栏上没有垃圾桶。`gy` 找到「去公园散步」（「公园」加粗、带下划线）；`bj` 找到「北京」，前面有星（收藏的）；`gmail` 找到「my Gmail」；点它粘贴「my Gmail」并回到键盘。
-- **JVM**：`ClipboardSearchUatTest.aSearchByPinyinFindsInBothPagesAndATapPastesAndGoesBack`（图 `search_gy`）、`ClipboardSearchTest`（ime-core：全拼、首字母、混打、多音字、ü 打 v 或 u、英文、空格数字断开、长文本、1 万条不中的历史）、`SimplifierTest.aTraditionalCharacterIsReadAsItsSimplifiedOneToo`（ime-core：繁体字按简体读，有自己读音的也加上简体的：「乾淨」gj 和 qj 都找得到）、`ClipboardSearchUatTest.readingsThatCannotBeSpelledLeaveTheLatinLettersToFind`；设备上冒烟：从「长文本」框复制「公园」「散步」，在「普通文本」框打开面板点放大镜，g y 找到「公园」、读「搜索 gy：找到 1 条」（截图），退格两次，s b 找到「散步」，点它粘贴并回到键盘。
+- **JVM**：`ClipboardSearchUatTest.aSearchByPinyinFindsInBothPagesAndATapPastesAndGoesBack`（图 `search_gy`）、`ClipboardSearchUatTest.readingsThatCannotBeSpelledLeaveTheLatinLettersToFind`；设备上冒烟：从「长文本」框复制「公园」「散步」，在「普通文本」框打开面板点放大镜，g y 找到「公园」、读「搜索 gy：找到 1 条」（截图），退格两次，s b 找到「散步」，点它粘贴并回到键盘。
 
 ### TB-81 [P1] 搜索没找到、退格删到框里、返回列表
 - **前提**：B0，「普通文本」框里是「你好」；复制「公园」。
@@ -560,7 +560,7 @@
 - **前提**：B0，复制「公园」并收藏；复制「公司」；按 PR-08 的前提把标为敏感的「gongsimima」放上剪贴板。
 - **操作**：打开剪贴板面板，点放大镜，点 g；点 **返回**；在 **剪贴板与表情** 里关掉"记录剪贴板历史"，回来打开面板点放大镜，点 g。
 - **预期**：第一次找到「公司」「公园」（「公园」两页都有，只列一次），没有圆点那条；关掉记录后只找到收藏的「公园」。
-- **JVM**：`ClipboardSearchUatTest.hiddenSensitiveOnesAndWithTheHistoryOff最近AreNotSearched`、`ClipboardPagesTest.aSearchLooksThroughThePageItWasOpenedOnFirst`（ime-core）；设备上不跑。
+- **JVM**：`ClipboardSearchUatTest.hiddenSensitiveOnesAndWithTheHistoryOff最近AreNotSearched`；设备上不跑。
 
 ### TB-84 [P1] 单手、悬浮、横屏时的锁和搜索
 - **前提**：B0，复制「公园」「散步」（「公园散步」复制成两行也行）。
@@ -596,7 +596,7 @@
 - **前提**：B0；工具栏放上 **单词提示**。
 - **操作**：在拼音里展开工具栏；切到英文再看；在网址、邮箱、密码框里用英文看。
 - **预期**：拼音里没有这个按钮；英文里有；网址、邮箱、密码框（以及应用要求不提示的输入框）里没有（那里本来就不提示）。按钮页里没勾过它的人，升级后它在「以下一直显示在栏的右边」上面、不勾。
-- **JVM**：`WordHintUatTest.englishsAloneAndNotWhereItNeverSuggests`、`WordHintUatTest.theToolbarButtonsPageSaysWhatItDoes`、`WordHintTest.offeredInEnglishAloneAndNotWhereItNeverSuggests`、`WordHintTest.hiddenWhereNotOfferedLikeAnySituationalButton`；设备上手工跑（还没写成脚本）。
+- **JVM**：`WordHintUatTest.englishsAloneAndNotWhereItNeverSuggests`、`WordHintUatTest.theToolbarButtonsPageSaysWhatItDoes`；设备上手工跑（还没写成脚本）。
 
 ### TB-90 [P1] 密码管理器的建议很多时，栏上左右滑，内容跟着手指走，下面没有滚动条
 - **前提**：B0，Android 11 或更新；装上假的密码管理器 autofill-dummy（`~/workspace/android-test-tools/autofill-dummy`，见它的 README）并设成自动填充服务，给它 15 个账号和一个钉住的锁：`adb shell am broadcast -n dev.sraw.autofilldummy/.ConfigReceiver --ei count 15 --ez pinned true`。

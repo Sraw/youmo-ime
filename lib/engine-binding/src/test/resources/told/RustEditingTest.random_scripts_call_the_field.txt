@@ -1,0 +1,61 @@
+14 
+ab“c”(d) / setSelection(0, 0) / [0,0] / [0,0] / true / [0,0] / TEXT / 0 / 0 / false / null / [] / false / false
+7 
+ab“c”(d) /  / [0,0] / [0,0] / true / [0,0] / TEXT / 0 / 0 / false / null / [] / false / false
+7 
+ab“c”(d) /  / [0,0] / [0,0] / true / [0,0] / TEXT / 0 / 0 / false / null / [] / false / false
+4 
+ab“c”(d) /  / [0,0] / [0,0] / true / [0,0] / TEXT / 0 / 0 / false / null / [] / false / false
+23 
+ab😀“c”(d) / commitText(😀, 1) / [2,2] / [0,0] / false / [0,0] / TEXT / 2 / 0 / false / null / [] / false / false
+36 null
+ab😀“c”(d) /  / [2,2] / [0,0] / false / [0,0] / TEXT / 2 / 0 / false / null / [] / false / false
+6 ResetIfNotEmpty
+ab😀“c”(d) /  / [4,4] / [4,4] / true / [0,0] / TEXT / 4 / 1 / false / null / [] / false / false
+12 
+ab😀“c”(d) / setSelection(5, 2) / [5,2] / [4,4] / false / [0,0] / TEXT / 5 / 1 / false / null / [] / false / false
+24 1000
+ab😀“c”(d) /  / [5,2] / [4,4] / false / [0,0] / TEXT / 5 / 1 / false / null / [] / false / false
+39 abni
+xc”(d) / beginBatchEdit(), deleteSurroundingText(3, 0, inCodePoints=false), commitText(x, 1), endBatchEdit() / [3,3] / [4,4] / false / [0,0] / TEXT / 3 / 1 / false / null / [] / false / false
+17 
+xc”(d) /  / [3,3] / [4,4] / false / [0,0] / TEXT / 3 / 1 / false / null / [] / false / false
+37 null
+xc”(d) /  / [3,3] / [4,4] / false / [0,0] / TEXT / 3 / 1 / false / null / [] / false / false
+27 false
+xc”(d) /  / [3,3] / [4,4] / false / [0,0] / TEXT / 3 / 1 / false / null / [] / false / false
+31 false
+xc”(d) /  / [3,3] / [4,4] / false / [0,0] / TEXT / 3 / 1 / false / null / [] / false / false
+31 false
+xc”(d) /  / [3,3] / [4,4] / false / [0,0] / TEXT / 3 / 1 / false / null / [] / false / false
+1 
+xc”(d) / beginBatchEdit(), setComposingText(i, 1), endBatchEdit() / [4,4] / [4,4] / false / [3,4] / TEXT / null / 1 / false / null / [] / false / false
+3 
+xc”(d) / finishComposingText() / [4,4] / [4,4] / false / [0,0] / TEXT / 4 / 1 / false / null / [] / false / false
+9 
+xc”(d) / textBeforeCursor(6), deleteSurroundingText(3, 1, inCodePoints=true) / [1,1] / [4,4] / false / [0,0] / TEXT / 1 / 1 / false / null / [] / false / false
+29 false
+xc”(d) /  / [1,1] / [4,4] / false / [0,0] / TEXT / 1 / 1 / false / null / [] / false / false
+3 
+xc”(d) /  / [1,1] / [4,4] / false / [0,0] / TEXT / 1 / 1 / false / null / [] / false / false
+24 1000
+xc”(d) /  / [1,1] / [4,4] / false / [0,0] / TEXT / 1 / 1 / false / null / [] / false / false
+1 
+xc”(d) / beginBatchEdit(), setComposingText( n, 1), setSelection(6, 6), endBatchEdit() / [6,6] / [4,4] / false / [1,3] / TEXT / null / 1 / false / null / [] / false / false
+4 
+xc”(d) / finishComposingText() / [6,6] / [4,4] / false / [0,0] / TEXT / 6 / 1 / false / null / [] / false / false
+21 
+xc”(d) /  / [6,6] / [4,4] / false / [0,0] / TEXT / 6 / 1 / false / null / [] / false / false
+38 null
+xc”(d) /  / [6,6] / [4,4] / false / [0,0] / TEXT / 6 / 1 / false / null / [] / false / false
+24 1000
+xc”(d) /  / [6,6] / [4,4] / false / [0,0] / TEXT / 6 / 1 / false / null / [] / false / false
+22 MoveCursor(position=7)
+xc”(d) / textAfterCursor(32) / [6,6] / [4,4] / false / [0,0] / TEXT / 6 / 1 / false / null / [] / false / false
+37 null
+xc”(d) /  / [6,6] / [4,4] / false / [0,0] / TEXT / 6 / 1 / false / null / [] / false / false
+4 
+xc”(d) /  / [6,6] / [4,4] / false / [0,0] / TEXT / 6 / 1 / false / null / [] / false / false
+26 
+xc”(d) /  / [6,6] / [4,4] / false / [0,0] / TEXT / 6 / 1 / false / null / [] / false / false
+72213 more, 7934fc994b24753aa2c983d79d0a54e0d655a7164fae2adbd7e27f33892607c7

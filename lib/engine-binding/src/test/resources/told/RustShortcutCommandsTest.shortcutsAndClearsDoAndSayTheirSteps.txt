@@ -1,0 +1,61 @@
+menu SelectAll | éaé👨‍👩中a😀ab 0 16
+ | éaé👨‍👩中a😀ab 0 16
+ | éaé👨‍👩中a😀ab 0 16
+ | éaé👨‍👩中a😀ab 0 16
+say FieldCleared false | éaé👨‍👩中a😀ab 0 16
+ | éaé👨‍👩中a😀ab 0 16
+before 10000;past;say FieldCleared true |  0 0
+read 1000 64 |  0 0
+ |  0 0
+read 1000 64 |  0 0
+commit 😀 | 😀 2 2
+pass emoji | 😀 2 2
+read 1000 64 |  0 0
+before 10000 |  0 0
+ |  0 0
+ |  0 0
+commit $year$hour | $year$hour 10 10
+before 10000;past;say FieldCleared true |  0 0
+ |  0 0
+ |  0 0
+read 1000 64 |  0 0
+before 10000;say NothingToRestore false |  0 0
+read 1000 64 |  0 0
+ |  0 0
+before 10000 |  0 0
+ |  0 0
+read 1000 64 |  0 0
+ |  0 0
+commit 😀 | 😀 2 2
+commit 😀 | 😀😀 4 4
+commit hi | 😀😀hi 6 6
+before 10000;past;say FieldCleared true |  0 0
+ |  0 0
+read 1000 64 |  0 0
+read 1000 64 |  0 0
+before 10000;say FieldCleared true |  0 0
+read 1000 64 |  0 0
+pass paste |  0 0
+ |  0 0
+read 1000 64 |  0 0
+ |  0 0
+ |  0 0
+before 10000 |  0 0
+read 1000 64 |  0 0
+before 10000 |  0 0
+ |  0 0
+before 10000;say NothingToRestore false |  0 0
+before 10000;say NothingToRestore false |  0 0
+menu SelectAll |  0 0
+ |  0 0
+commit $year$hour | $year$hour 10 10
+ | $year$hour 10 10
+before 10000;past;say FieldCleared true |  0 0
+read 1000 64 |  0 0
+before 10000;say FieldCleared true |  0 0
+before 10000;retype im |  0 0
+pass choose_keyboard |  0 0
+before 10000;say NothingToRestore false |  0 0
+ |  0 0
+commit 😀 | 😀 2 2
+35940 more, ac130a37d86eefa4953821d809006b57a28976b693ad4422a24008efdd378501

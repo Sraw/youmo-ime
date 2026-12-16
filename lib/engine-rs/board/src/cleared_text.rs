@@ -250,3 +250,114 @@ fn fits(text: &[u16], presses: usize, at_start: bool) -> bool {
 fn characters(text: &[u16]) -> usize {
     cluster_bounds(text).len() - 1
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{ClearedText, Read};
+    use crate::context::Context;
+    use crate::edit_plan::Step;
+
+    fn u(s: &str) -> Vec<u16> {
+        s.encode_utf16().collect()
+    }
+
+    // a field of text, the cursor in it, and its kept deletions
+    struct Field {
+        text: Vec<u16>,
+        at: usize,
+        kept: ClearedText<()>,
+    }
+
+    impl Field {
+        fn new(text: &str, at: usize) -> Self {
+            Field { text: u(text), at, kept: ClearedText::default() }
+        }
+
+        fn read(&self) -> Context {
+            let (before, after) = self.text.split_at(self.at);
+            Context { before: before.to_vec(), selected: Vec::new(), after: after.to_vec() }
+        }
+
+        // `units` before the cursor, as the editor's one character
+        fn backspace(&mut self, units: usize) {
+            let (field, at) = (self.read(), self.at as i32);
+            self.kept.deleting(1, false, |_, _| Some(Read { field, at: Some(at) }));
+            let units = units.min(self.at);
+            self.text.drain(self.at - units..self.at);
+            self.at -= units;
+        }
+
+        fn type_text(&mut self, text: &str) {
+            self.kept.edited();
+            self.text.splice(self.at..self.at, u(text));
+            self.at += u(text).len();
+        }
+
+        fn restore(&mut self) -> bool {
+            let now = self.read();
+            let Some(cleared) = self.kept.take(1, &now, false) else { return false };
+            for step in cleared.restore {
+                let Step::Replace(text) = step else { panic!("{step:?}") };
+                self.text.splice(self.at..self.at, text.iter().copied());
+                self.at += text.len();
+            }
+            true
+        }
+
+        fn shown(&self) -> String {
+            let c = self.read();
+            format!("{}|{}", String::from_utf16_lossy(&c.before), String::from_utf16_lossy(&c.after))
+        }
+    }
+
+    // @Uat("KB-64")
+    #[test]
+    fn backspaces_one_after_another_are_put_back_together_the_cursor_where_it_was() {
+        let mut f = Field::new("hello world!", 11);
+        (0..3).for_each(|_| f.backspace(1));
+        assert_eq!("hello wo|!", f.shown());
+        assert!(f.restore());
+        assert_eq!("hello world|!", f.shown());
+        assert!(!f.restore(), "the last alone");
+    }
+
+    #[test]
+    fn a_character_of_many_code_points_comes_back_whole_however_the_editor_took_it() {
+        let family = "👨\u{200d}👩\u{200d}👧";
+        let text = format!("a{family}e\u{301}🇨🇳");
+        let mut f = Field::new(&text, u(&text).len());
+        // the flag whole, the accent alone as a TextView takes it, the e, the family
+        for units in [4, 1, 1, u(family).len()] {
+            f.backspace(units);
+        }
+        assert_eq!("a|", f.shown());
+        assert!(f.restore());
+        assert_eq!(format!("{text}|"), f.shown());
+    }
+
+    // @Uat("KB-64")
+    #[test]
+    fn a_backspace_held_past_the_start_puts_back_all_it_took() {
+        let mut f = Field::new("abc def", 3);
+        (0..8).for_each(|_| f.backspace(1));
+        assert_eq!("| def", f.shown());
+        assert!(f.restore());
+        assert_eq!("abc| def", f.shown());
+    }
+
+    // @Uat("KB-64")
+    #[test]
+    fn something_typed_between_starts_another_run_and_none_is_put_back_once_typed() {
+        let mut f = Field::new("abcd", 4);
+        f.backspace(1);
+        f.type_text("x");
+        f.backspace(1);
+        f.backspace(1);
+        assert!(f.restore());
+        assert_eq!("abcx|", f.shown());
+        assert!(!f.restore(), "the run before the typing");
+        f.backspace(1);
+        f.type_text("y");
+        assert!(!f.restore(), "typed since");
+    }
+}

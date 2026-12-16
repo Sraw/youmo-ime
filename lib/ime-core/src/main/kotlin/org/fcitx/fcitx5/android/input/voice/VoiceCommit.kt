@@ -6,11 +6,6 @@ package org.fcitx.fcitx5.android.input.voice
 
 /** Into the field it was said for only, never a password. */
 object VoiceCommit {
-
-    /** Null: nothing heard, another field, or a password one. */
-    fun typed(text: String, sameField: Boolean, passwordField: Boolean): String? =
-        text.takeIf { it.isNotEmpty() && sameField && !passwordField }
-
     /** As ContextMemory.field names it, so the inputs one view holds (a WebView's) are told apart. */
     data class Field(
         val packageName: String?,

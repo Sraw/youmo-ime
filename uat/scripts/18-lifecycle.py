@@ -419,8 +419,7 @@ case("LC-36", needs="jvm:CommitKeptUatTest.withTheCodeOnTheStripOrInTheBarWhatAD
                      "CommitKeptUatTest.theKeptLineTappedWhileAnotherCommitWaitsWritesBothInTheOrderTyped、"
                      "CommitKeptUatTest.theKeptLineTappedWhileACommitWaitsThatThenReportsIsStillWritten、"
                      "CommitKeptUatTest.theKeptLineAskedForIsWrittenWhenTheWaitEndsHoweverItEnds、"
-                     "CommitKeptUatTest.theKeptLineGoesBeforeAuxBelowWhichKeepsItsFormatting、"
-                     "CommitCheckTest.a field that uses the text and puts its buffer back is not said to have dropped it")(lambda d: None)
+                     "CommitKeptUatTest.theKeptLineGoesBeforeAuxBelowWhichKeepsItsFormatting")(lambda d: None)
 
 
 @case("LC-37", mutates=True)

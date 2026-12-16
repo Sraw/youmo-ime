@@ -27,7 +27,4 @@ object ThemeColors {
         KeyKind.Space -> if (blocks) p.keyBackgroundColor else p.spaceBarColor
         KeyKind.Enter -> p.accentKeyBackgroundColor
     }
-
-    /** Alpha 0..255. */
-    fun dim(brightness: Int): Int = (100 - brightness) * 255 / 100
 }

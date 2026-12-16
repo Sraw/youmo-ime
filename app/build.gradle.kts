@@ -88,7 +88,7 @@ fun Test.unitTestSettings() {
     systemProperty("themeMaker.testdata", rootProject.file("web/theme-maker/test/testdata").path)
     systemProperty("enginePaint.out", layout.buildDirectory.dir("w1-pixel").get().asFile.path)
     systemProperty("themeMaker.update", project.hasProperty("updateThemeMaker").toString())
-    // the settings crate's golden files (SettingsSearchParityTest): `-Pparity.record=true` writes them anew
+    // the golden files the app's tests read; `-Pparity.record=true` writes CandidateFramesParityTest's anew
     systemProperty("parity.dir", rootProject.file("lib/engine-rs/parity").path)
     inputs.dir(rootProject.file("lib/engine-rs/parity")).withPropertyName("parity")
         .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
