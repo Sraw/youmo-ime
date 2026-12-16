@@ -686,6 +686,15 @@ per line.
   `user_dir_ready` once it can be written, to be opened again. `Opener` is the one open-and-retry policy: a pack that
   failed is not tried again until its file changes (dev, inode, size, mtime); a store busy or not to be had opens the
   engine on memory alone (`keeps` false). Messages go to the platform's `Sink` as they come and are kept for `take_logs`.
+- `wire` (`youmo-wire`): no dependencies, as it is loaded into every program that takes text. What a desktop text service
+  and the engine's process say to each other, over a named pipe or a Unix socket: `message` (the messages and their
+  bytes), `link` (a call's deadline, the breaker that leaves every key to the program from the first call that fails
+  until a connection made in the background is up, and the numbers that keep a key given up from being typed later).
+- `desk` (`youmo-desk`): the engine side of `wire` over one `Typist`: which program's field is typed in, the shortcuts
+  (`board`'s), and keys refused for coming late or twice. A text service asks `would_take` first, which changes nothing
+  (`Typist::would_take`), then gives the key (`Key`) or, where the answer was no, tells of it (`Seen`), so the shortcuts and
+  the host still note what went by. The answer is yes too for a key the program keeps but that first commits or puts away
+  what is shown; its tests walk `parity/keys/hardware-keys-in.txt` and random typing against `hardware_key` alone.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
   `ios/project.yml`). Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs

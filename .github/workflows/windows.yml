@@ -86,7 +86,7 @@ jobs:
         run: >-
           cargo test --locked -p youmo-engine -p youmo-engine-kernel -p youmo-host -p youmo-board -p youmo-typist
           -p youmo-settings -p youmo-pack -p youmo-backup -p youmo-kept -p youmo-themes -p youmo-zip -p youmo-scene
-          -p youmo-replay -p youmo-voice -p youmo-os-file
+          -p youmo-replay -p youmo-voice -p youmo-os-file -p youmo-wire -p youmo-desk
 
       # The products the sentence models run, scalar against this CPU's SIMD loops, µs per call; whole scores need the
       # text pack's models, which this job does not download

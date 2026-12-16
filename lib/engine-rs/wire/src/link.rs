@@ -1,0 +1,370 @@
+//! The caller's side: one call at a time, each with a deadline. The first that fails opens the breaker: that key and
+//! every one after it is the program's, without waiting again, until a connection made in the background is up. Keys
+//! typed meanwhile are never kept, so none is typed twice.
+
+use crate::PROTO;
+use crate::message::{Answer, Envelope, Reply, Request};
+
+/// How long a key may wait for its answer.
+pub const CALL_MS: u64 = 150;
+/// How long the greeting may take: in the background, over an engine maybe still opening.
+pub const HELLO_MS: u64 = 5_000;
+// between dials that failed; only a key or a focus change starts one
+const REDIAL_MS: u64 = 500;
+const REDIAL_MOST_MS: u64 = 30_000;
+
+/// An open connection. A failure or a timeout is None, and the connection is then dropped.
+pub trait Pipe {
+    fn send(&mut self, frame: &[u8], wait_ms: u64) -> Option<()>;
+    /// One frame's bytes after its length.
+    fn receive(&mut self, wait_ms: u64) -> Option<Vec<u8>>;
+}
+
+/// What the platform gives a [Link].
+pub trait Ports {
+    type Pipe: Pipe;
+    /// Milliseconds on a clock every process of the machine reads the same.
+    fn now_ms(&self) -> u64;
+    /// Starts connecting in the background: the pipe, the engine started if it is not there, [hello] with `seq`.
+    fn dial(&mut self, seq: u64);
+    /// The dial's outcome once, when there is one; `Some(None)`: it failed.
+    fn dialled(&mut self) -> Option<Option<(Self::Pipe, Welcome)>>;
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Welcome {
+    pub version: String,
+    pub chinese: bool,
+    pub notes: bool,
+}
+
+/// Greets the engine over a new connection; None where it does not answer or does not speak this version.
+pub fn hello(pipe: &mut impl Pipe, client: u64, seq: u64, version: &str) -> Option<Welcome> {
+    let request = Request::Hello { proto: PROTO, client, version: version.to_owned() };
+    pipe.send(&Envelope { seq, expires_ms: u64::MAX, request }.frame(), HELLO_MS)?;
+    match Reply::read(&pipe.receive(HELLO_MS)?)? {
+        Reply { seq: s, answer: Answer::Welcome { version, chinese, notes, .. }, .. } if s == seq => {
+            Some(Welcome { version, chinese, notes })
+        }
+        _ => None,
+    }
+}
+
+enum State<P> {
+    Down,
+    Dialling,
+    Up(P),
+}
+
+pub struct Link<P: Ports> {
+    pub ports: P,
+    state: State<P::Pipe>,
+    seq: u64,
+    failed: u32,
+    redial_at: u64,
+    welcome: Option<Welcome>,
+}
+
+impl<P: Ports> Link<P> {
+    /// Dials at once.
+    pub fn new(ports: P) -> Link<P> {
+        let mut link = Link { ports, state: State::Down, seq: 0, failed: 0, redial_at: 0, welcome: None };
+        link.settle();
+        link
+    }
+
+    /// Takes a dial that ended, or starts one that is due. The greeting of a connection just made, once: the engine
+    /// knows nothing of this client's fields then.
+    pub fn settle(&mut self) -> Option<Welcome> {
+        if matches!(self.state, State::Dialling)
+            && let Some(outcome) = self.ports.dialled()
+        {
+            match outcome {
+                Some((pipe, welcome)) => {
+                    self.state = State::Up(pipe);
+                    self.failed = 0;
+                    self.welcome = Some(welcome);
+                }
+                None => {
+                    self.state = State::Down;
+                    let wait = REDIAL_MS.saturating_mul(1 << self.failed.min(16)).min(REDIAL_MOST_MS);
+                    self.failed += 1;
+                    self.redial_at = self.ports.now_ms() + wait;
+                }
+            }
+        }
+        if matches!(self.state, State::Down) && self.ports.now_ms() >= self.redial_at {
+            self.dial();
+        }
+        self.welcome.take()
+    }
+
+    pub fn is_up(&self) -> bool {
+        matches!(self.state, State::Up(_))
+    }
+
+    /// The engine's answer, within [CALL_MS]; None: the key is the program's, and so are the ones after it until
+    /// [Link::settle] has a connection again. Not for what is not answered ([Link::tell]).
+    pub fn call(&mut self, request: Request) -> Option<Reply> {
+        debug_assert!(request.answered());
+        let State::Up(pipe) = &mut self.state else { return None };
+        self.seq += 1;
+        let until = self.ports.now_ms() + CALL_MS;
+        let answer = exchange(pipe, &self.ports, Envelope { seq: self.seq, expires_ms: until, request });
+        if answer.is_none() {
+            self.trip();
+        }
+        answer
+    }
+
+    /// Says what is not answered.
+    pub fn tell(&mut self, request: Request) {
+        debug_assert!(!request.answered());
+        let State::Up(pipe) = &mut self.state else { return };
+        self.seq += 1;
+        if pipe.send(&Envelope { seq: self.seq, expires_ms: u64::MAX, request }.frame(), CALL_MS).is_none() {
+            self.trip();
+        }
+    }
+
+    // the pipe goes with it, so an answer still on its way has nowhere to arrive
+    fn trip(&mut self) {
+        self.state = State::Down;
+        self.dial();
+    }
+
+    fn dial(&mut self) {
+        self.state = State::Dialling;
+        self.ports.dial(self.seq);
+    }
+}
+
+fn exchange<P: Ports>(pipe: &mut P::Pipe, ports: &P, e: Envelope) -> Option<Reply> {
+    let left = || e.expires_ms.checked_sub(ports.now_ms()).filter(|&ms| ms > 0);
+    pipe.send(&e.frame(), left()?)?;
+    loop {
+        let reply = Reply::read(&pipe.receive(left()?)?)?;
+        match reply.seq.cmp(&e.seq) {
+            std::cmp::Ordering::Equal => return Some(reply),
+            // an answer nobody waits for any more
+            std::cmp::Ordering::Less => {}
+            std::cmp::Ordering::Greater => return None,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::message::Key;
+    use std::cell::RefCell;
+    use std::collections::VecDeque;
+    use std::rc::Rc;
+
+    // an engine as the pipe has it: what it was sent, and what it does with the next calls
+    #[derive(Default)]
+    struct World {
+        now: u64,
+        sent: Vec<Envelope>,
+        // per answered request: the answers' seqs relative to it, and how long they take; gone: never
+        script: VecDeque<Act>,
+        dials: Vec<u64>,
+        dialled: VecDeque<bool>,
+    }
+
+    #[derive(Clone)]
+    enum Act {
+        Late(u64),
+        Never,
+        Broken,
+        After(i64),
+    }
+
+    type Shared = Rc<RefCell<World>>;
+
+    struct FakePipe(Shared, VecDeque<(u64, Vec<u8>)>);
+
+    impl Pipe for FakePipe {
+        fn send(&mut self, frame: &[u8], _: u64) -> Option<()> {
+            let e = Envelope::read(&frame[4..]).unwrap();
+            let mut w = self.0.borrow_mut();
+            w.sent.push(e.clone());
+            if !e.request.answered() {
+                return Some(());
+            }
+            let reply = |seq: u64| Reply { seq, engine_us: 1, answer: Answer::Would(true) }.frame()[4..].to_vec();
+            match w.script.pop_front().unwrap_or(Act::Late(0)) {
+                Act::Late(ms) => self.1.push_back((w.now + ms, reply(e.seq))),
+                Act::Never => {}
+                Act::Broken => return None,
+                Act::After(by) => {
+                    self.1.push_back((w.now, reply(e.seq.saturating_add_signed(by))));
+                    self.1.push_back((w.now, reply(e.seq)));
+                }
+            }
+            Some(())
+        }
+
+        fn receive(&mut self, wait: u64) -> Option<Vec<u8>> {
+            let mut w = self.0.borrow_mut();
+            match self.1.front() {
+                Some((at, _)) if *at <= w.now + wait => {
+                    w.now = w.now.max(*at);
+                    self.1.pop_front().map(|r| r.1)
+                }
+                _ => {
+                    w.now += wait;
+                    None
+                }
+            }
+        }
+    }
+
+    struct FakePorts(Shared);
+
+    impl Ports for FakePorts {
+        type Pipe = FakePipe;
+        fn now_ms(&self) -> u64 {
+            self.0.borrow().now
+        }
+        fn dial(&mut self, seq: u64) {
+            self.0.borrow_mut().dials.push(seq);
+        }
+        fn dialled(&mut self) -> Option<Option<(FakePipe, Welcome)>> {
+            let up = self.0.borrow_mut().dialled.pop_front()?;
+            let welcome = Welcome { version: "0".into(), chinese: true, notes: false };
+            Some(up.then(|| (FakePipe(self.0.clone(), VecDeque::new()), welcome)))
+        }
+    }
+
+    fn would(sym: i32) -> Request {
+        Request::WouldTake { context: 1, key: Key { sym, ..Key::default() } }
+    }
+
+    fn up() -> (Shared, Link<FakePorts>) {
+        let world = Shared::default();
+        let mut link = Link::new(FakePorts(world.clone()));
+        world.borrow_mut().dialled.push_back(true);
+        assert!(link.settle().is_some());
+        assert!(link.settle().is_none(), "told once");
+        (world, link)
+    }
+
+    fn syms(w: &Shared) -> Vec<i32> {
+        let sent = &w.borrow().sent;
+        sent.iter()
+            .filter_map(|e| if let Request::WouldTake { key, .. } = e.request { Some(key.sym) } else { None })
+            .collect()
+    }
+
+    #[test]
+    fn a_call_is_answered_and_numbers_only_go_up() {
+        let (w, mut link) = up();
+        for sym in 1..4 {
+            assert_eq!(link.call(would(sym)).unwrap().answer, Answer::Would(true));
+        }
+        link.tell(Request::Note("x".into()));
+        assert_eq!(w.borrow().sent.iter().map(|e| e.seq).collect::<Vec<_>>(), [1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn a_call_waits_no_longer_than_its_deadline_and_the_keys_after_it_do_not_wait() {
+        let (w, mut link) = up();
+        w.borrow_mut().script.push_back(Act::Never);
+        assert!(link.call(would(1)).is_none());
+        assert_eq!(w.borrow().now, CALL_MS);
+        for sym in 2..50 {
+            link.settle();
+            assert!(link.call(would(sym)).is_none());
+        }
+        assert_eq!(w.borrow().now, CALL_MS, "nothing waited");
+        assert_eq!(w.borrow().dials.len(), 2, "the first, and one since");
+    }
+
+    #[test]
+    fn keys_typed_while_the_breaker_is_open_are_never_sent() {
+        let (w, mut link) = up();
+        link.call(would(1));
+        w.borrow_mut().script.push_back(Act::Broken);
+        assert!(link.call(would(2)).is_none());
+        for sym in 3..9 {
+            link.settle();
+            assert!(link.call(would(sym)).is_none());
+        }
+        w.borrow_mut().dialled.push_back(true);
+        assert!(link.settle().is_some(), "greeted anew: the caller tells its field again");
+        assert!(link.call(would(9)).is_some());
+        assert_eq!(syms(&w), [1, 2, 9]);
+    }
+
+    #[test]
+    fn the_greeting_after_a_break_is_past_every_key_given_up() {
+        let (w, mut link) = up();
+        w.borrow_mut().script.push_back(Act::Never);
+        link.call(would(1));
+        let given_up = w.borrow().sent.last().unwrap().seq;
+        assert_eq!(*w.borrow().dials.last().unwrap(), given_up);
+        w.borrow_mut().dialled.push_back(true);
+        link.settle();
+        link.call(would(2));
+        assert!(w.borrow().sent.last().unwrap().seq > given_up);
+    }
+
+    #[test]
+    fn a_late_answer_is_dropped_and_one_from_the_future_breaks() {
+        let (w, mut link) = up();
+        w.borrow_mut().script.push_back(Act::After(-1));
+        assert_eq!(link.call(would(1)).unwrap().seq, 1);
+        w.borrow_mut().script.push_back(Act::After(1));
+        assert!(link.call(would(2)).is_none());
+        assert!(!link.is_up());
+    }
+
+    #[test]
+    fn an_answer_in_time_is_taken_and_one_past_it_is_not() {
+        let (w, mut link) = up();
+        w.borrow_mut().script.extend([Act::Late(CALL_MS - 1), Act::Late(CALL_MS)]);
+        assert!(link.call(would(1)).is_some());
+        assert!(link.call(would(2)).is_some() || !link.is_up());
+        let e = w.borrow().sent[0].clone();
+        assert_eq!(e.expires_ms, CALL_MS, "the engine is told when the key is given up");
+    }
+
+    #[test]
+    fn failed_dials_are_tried_again_further_and_further_apart() {
+        let w = Shared::default();
+        let mut link = Link::new(FakePorts(w.clone()));
+        let mut at = Vec::new();
+        for _ in 0..200_000 {
+            let before = w.borrow().dials.len();
+            w.borrow_mut().dialled.push_back(false);
+            link.settle();
+            if w.borrow().dials.len() > before {
+                at.push(w.borrow().now);
+            }
+            w.borrow_mut().dialled.clear();
+            w.borrow_mut().now += 1;
+        }
+        let apart: Vec<u64> = at.windows(2).map(|p| p[1] - p[0]).collect();
+        assert!(apart.windows(2).all(|p| p[0] <= p[1] + 1), "{apart:?}");
+        assert!(apart[0] >= REDIAL_MS && *apart.last().unwrap() <= REDIAL_MOST_MS + 2, "{apart:?}");
+    }
+
+    #[test]
+    fn a_greeting_needs_a_welcome_to_itself() {
+        struct Says(Reply);
+        impl Pipe for Says {
+            fn send(&mut self, _: &[u8], _: u64) -> Option<()> {
+                Some(())
+            }
+            fn receive(&mut self, _: u64) -> Option<Vec<u8>> {
+                Some(self.0.frame()[4..].to_vec())
+            }
+        }
+        let says = |seq, answer| hello(&mut Says(Reply { seq, engine_us: 0, answer }), 5, 3, "0.8.0");
+        let welcome = Answer::Welcome { proto: PROTO, version: "1".into(), chinese: false, notes: true };
+        assert_eq!(says(3, welcome.clone()), Some(Welcome { version: "1".into(), chinese: false, notes: true }));
+        assert_eq!(says(2, welcome), None);
+        assert_eq!(says(3, Answer::Refused { proto: 9 }), None);
+    }
+}

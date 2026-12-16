@@ -1,0 +1,489 @@
+//! The messages and their bytes: little-endian numbers, strings as UTF-8 with their length before them. One frame is a
+//! `u32` length and that many bytes; what does not read whole is no message, and the connection ends.
+
+/// The longest frame's bytes after its length: a page of candidates is far under it.
+pub const MAX_FRAME: usize = 64 * 1024;
+
+/// A hardware key as fcitx has it: `states` as X11's, a modifier's own bit off as it goes down and on as it comes up.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Key {
+    pub sym: i32,
+    pub states: i32,
+    pub up: bool,
+    pub repeat: bool,
+    /// Milliseconds on a clock of the caller's own, for telling a tap from a hold.
+    pub time_ms: i64,
+}
+
+/// What the text service asks. `context` is one of its fields, by a number of its own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Request {
+    /// The first message; `client` names this text service for as long as it lives, over any number of connections.
+    Hello {
+        proto: u16,
+        client: u64,
+        version: String,
+    },
+    /// Whether [Request::Key] would do anything with the key. Changes nothing.
+    WouldTake {
+        context: u32,
+        key: Key,
+    },
+    Key {
+        context: u32,
+        key: Key,
+    },
+    /// A key the program has instead, [Request::WouldTake] having said no; not answered.
+    Seen {
+        context: u32,
+        key: Key,
+    },
+    /// The candidate at `index` of the page shown, where it still is `text`.
+    Pick {
+        context: u32,
+        index: u32,
+        text: String,
+    },
+    /// The field typed in now; None: none of this text service's.
+    Focus {
+        context: Option<u32>,
+    },
+    /// The program ended the composition itself: what is typed is dropped.
+    Reset {
+        context: u32,
+    },
+    /// A measurement for the engine's log, where it keeps one; not answered.
+    Note(String),
+}
+
+impl Request {
+    pub fn answered(&self) -> bool {
+        !matches!(self, Request::Seen { .. } | Request::Note(_))
+    }
+}
+
+/// A request as sent. `seq` only goes up over a client's life, so one the engine gets late or twice is known for it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Envelope {
+    pub seq: u64,
+    /// On the machine's clock ([link::Ports::now_ms](crate::link::Ports::now_ms)): past it the caller has given the
+    /// key to the program, and the engine must not act on it. `u64::MAX`: any time.
+    pub expires_ms: u64,
+    pub request: Request,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Candidate {
+    pub label: String,
+    pub text: String,
+    /// Beside it, smaller; empty for none.
+    pub comment: String,
+}
+
+/// What a key did and what is on show after it.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Shown {
+    /// The program does not get the key.
+    pub taken: bool,
+    /// Goes into the field, in place of the composition if there is one.
+    pub commit: String,
+    /// Characters the cursor goes back by once `commit` is in.
+    pub cursor_back: u32,
+    /// The composition after it; empty: none.
+    pub preedit: String,
+    /// In UTF-16 units of `preedit`.
+    pub preedit_cursor: u32,
+    /// Before the candidates: a mode's name.
+    pub aux: String,
+    /// The page shown.
+    pub candidates: Vec<Candidate>,
+    pub highlighted: Option<u32>,
+    pub has_previous: bool,
+    pub has_next: bool,
+    /// 中, else 英.
+    pub chinese: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Answer {
+    /// `notes`: the engine keeps [Request::Note]s.
+    Welcome {
+        proto: u16,
+        version: String,
+        chinese: bool,
+        notes: bool,
+    },
+    /// The engine does not speak the caller's version; its own.
+    Refused {
+        proto: u16,
+    },
+    Would(bool),
+    Shown(Shown),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Reply {
+    /// The envelope's it answers.
+    pub seq: u64,
+    /// What the engine took of the round trip.
+    pub engine_us: u32,
+    pub answer: Answer,
+}
+
+struct Writer(Vec<u8>);
+
+impl Writer {
+    // room for the frame's length, written last
+    fn new() -> Writer {
+        Writer(vec![0; 4])
+    }
+
+    fn u8(&mut self, v: u8) {
+        self.0.push(v);
+    }
+
+    fn bool(&mut self, v: bool) {
+        self.u8(v.into());
+    }
+
+    fn u16(&mut self, v: u16) {
+        self.0.extend(v.to_le_bytes());
+    }
+
+    fn u32(&mut self, v: u32) {
+        self.0.extend(v.to_le_bytes());
+    }
+
+    fn i32(&mut self, v: i32) {
+        self.0.extend(v.to_le_bytes());
+    }
+
+    fn u64(&mut self, v: u64) {
+        self.0.extend(v.to_le_bytes());
+    }
+
+    fn option(&mut self, v: Option<u32>) {
+        self.bool(v.is_some());
+        self.u32(v.unwrap_or(0));
+    }
+
+    fn text(&mut self, v: &str) {
+        self.u32(v.len() as u32);
+        self.0.extend(v.as_bytes());
+    }
+
+    fn key(&mut self, context: u32, k: &Key) {
+        self.u32(context);
+        self.i32(k.sym);
+        self.i32(k.states);
+        self.bool(k.up);
+        self.bool(k.repeat);
+        self.0.extend(k.time_ms.to_le_bytes());
+    }
+
+    fn frame(mut self) -> Vec<u8> {
+        let len = (self.0.len() - 4) as u32;
+        self.0[..4].copy_from_slice(&len.to_le_bytes());
+        self.0
+    }
+}
+
+struct Reader<'a>(&'a [u8]);
+
+impl<'a> Reader<'a> {
+    fn bytes(&mut self, n: usize) -> Option<&'a [u8]> {
+        let (head, rest) = self.0.split_at_checked(n)?;
+        self.0 = rest;
+        Some(head)
+    }
+
+    fn array<const N: usize>(&mut self) -> Option<[u8; N]> {
+        self.bytes(N)?.try_into().ok()
+    }
+
+    fn u8(&mut self) -> Option<u8> {
+        self.array::<1>().map(|b| b[0])
+    }
+
+    fn bool(&mut self) -> Option<bool> {
+        match self.u8()? {
+            0 => Some(false),
+            1 => Some(true),
+            _ => None,
+        }
+    }
+
+    fn u16(&mut self) -> Option<u16> {
+        self.array().map(u16::from_le_bytes)
+    }
+
+    fn u32(&mut self) -> Option<u32> {
+        self.array().map(u32::from_le_bytes)
+    }
+
+    fn i32(&mut self) -> Option<i32> {
+        self.array().map(i32::from_le_bytes)
+    }
+
+    fn u64(&mut self) -> Option<u64> {
+        self.array().map(u64::from_le_bytes)
+    }
+
+    fn option(&mut self) -> Option<Option<u32>> {
+        let some = self.bool()?;
+        let v = self.u32()?;
+        Some(some.then_some(v))
+    }
+
+    fn text(&mut self) -> Option<String> {
+        let len = self.u32()? as usize;
+        std::str::from_utf8(self.bytes(len)?).ok().map(str::to_owned)
+    }
+
+    fn key(&mut self) -> Option<(u32, Key)> {
+        let context = self.u32()?;
+        let (sym, states, up, repeat) = (self.i32()?, self.i32()?, self.bool()?, self.bool()?);
+        let time_ms = self.array().map(i64::from_le_bytes)?;
+        Some((context, Key { sym, states, up, repeat, time_ms }))
+    }
+
+    // nothing may be left over
+    fn end<T>(self, v: T) -> Option<T> {
+        self.0.is_empty().then_some(v)
+    }
+}
+
+/// The length a frame starts with; None for one no frame has.
+pub fn frame_length(head: [u8; 4]) -> Option<usize> {
+    let len = u32::from_le_bytes(head) as usize;
+    (1..=MAX_FRAME).contains(&len).then_some(len)
+}
+
+impl Envelope {
+    /// The whole frame, its length first.
+    pub fn frame(&self) -> Vec<u8> {
+        let mut w = Writer::new();
+        w.u64(self.seq);
+        w.u64(self.expires_ms);
+        match &self.request {
+            Request::Hello { proto, client, version } => {
+                w.u8(0);
+                w.u16(*proto);
+                w.u64(*client);
+                w.text(version);
+            }
+            Request::WouldTake { context, key } => {
+                w.u8(1);
+                w.key(*context, key);
+            }
+            Request::Key { context, key } => {
+                w.u8(2);
+                w.key(*context, key);
+            }
+            Request::Seen { context, key } => {
+                w.u8(3);
+                w.key(*context, key);
+            }
+            Request::Pick { context, index, text } => {
+                w.u8(4);
+                w.u32(*context);
+                w.u32(*index);
+                w.text(text);
+            }
+            Request::Focus { context } => {
+                w.u8(5);
+                w.option(*context);
+            }
+            Request::Reset { context } => {
+                w.u8(6);
+                w.u32(*context);
+            }
+            Request::Note(text) => {
+                w.u8(7);
+                w.text(text);
+            }
+        }
+        w.frame()
+    }
+
+    /// From a frame's bytes after its length.
+    pub fn read(bytes: &[u8]) -> Option<Envelope> {
+        let mut r = Reader(bytes);
+        let (seq, expires_ms) = (r.u64()?, r.u64()?);
+        let request = match r.u8()? {
+            0 => Request::Hello { proto: r.u16()?, client: r.u64()?, version: r.text()? },
+            1 => r.key().map(|(context, key)| Request::WouldTake { context, key })?,
+            2 => r.key().map(|(context, key)| Request::Key { context, key })?,
+            3 => r.key().map(|(context, key)| Request::Seen { context, key })?,
+            4 => Request::Pick { context: r.u32()?, index: r.u32()?, text: r.text()? },
+            5 => Request::Focus { context: r.option()? },
+            6 => Request::Reset { context: r.u32()? },
+            7 => Request::Note(r.text()?),
+            _ => return None,
+        };
+        r.end(Envelope { seq, expires_ms, request })
+    }
+}
+
+impl Reply {
+    /// The whole frame, its length first.
+    pub fn frame(&self) -> Vec<u8> {
+        let mut w = Writer::new();
+        w.u64(self.seq);
+        w.u32(self.engine_us);
+        match &self.answer {
+            Answer::Welcome { proto, version, chinese, notes } => {
+                w.u8(0);
+                w.u16(*proto);
+                w.text(version);
+                w.bool(*chinese);
+                w.bool(*notes);
+            }
+            Answer::Refused { proto } => {
+                w.u8(1);
+                w.u16(*proto);
+            }
+            Answer::Would(take) => {
+                w.u8(2);
+                w.bool(*take);
+            }
+            Answer::Shown(s) => {
+                w.u8(3);
+                w.bool(s.taken);
+                w.text(&s.commit);
+                w.u32(s.cursor_back);
+                w.text(&s.preedit);
+                w.u32(s.preedit_cursor);
+                w.text(&s.aux);
+                w.u32(s.candidates.len() as u32);
+                for c in &s.candidates {
+                    w.text(&c.label);
+                    w.text(&c.text);
+                    w.text(&c.comment);
+                }
+                w.option(s.highlighted);
+                w.bool(s.has_previous);
+                w.bool(s.has_next);
+                w.bool(s.chinese);
+            }
+        }
+        w.frame()
+    }
+
+    /// From a frame's bytes after its length.
+    pub fn read(bytes: &[u8]) -> Option<Reply> {
+        let mut r = Reader(bytes);
+        let (seq, engine_us) = (r.u64()?, r.u32()?);
+        let answer = match r.u8()? {
+            0 => Answer::Welcome { proto: r.u16()?, version: r.text()?, chinese: r.bool()?, notes: r.bool()? },
+            1 => Answer::Refused { proto: r.u16()? },
+            2 => Answer::Would(r.bool()?),
+            3 => Answer::Shown(Shown {
+                taken: r.bool()?,
+                commit: r.text()?,
+                cursor_back: r.u32()?,
+                preedit: r.text()?,
+                preedit_cursor: r.u32()?,
+                aux: r.text()?,
+                candidates: {
+                    let n = r.u32()?;
+                    (0..n)
+                        .map(|_| Some(Candidate { label: r.text()?, text: r.text()?, comment: r.text()? }))
+                        .collect::<Option<_>>()?
+                },
+                highlighted: r.option()?,
+                has_previous: r.bool()?,
+                has_next: r.bool()?,
+                chinese: r.bool()?,
+            }),
+            _ => return None,
+        };
+        r.end(Reply { seq, engine_us, answer })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn requests() -> Vec<Request> {
+        let key = Key { sym: 0xffe1, states: -1, up: true, repeat: true, time_ms: i64::MIN };
+        vec![
+            Request::Hello { proto: 1, client: u64::MAX, version: "0.8.0".into() },
+            Request::WouldTake { context: 1, key },
+            Request::Key { context: 2, key: Key::default() },
+            Request::Seen { context: u32::MAX, key },
+            Request::Pick { context: 3, index: 4, text: "你好𠮷".into() },
+            Request::Focus { context: Some(0) },
+            Request::Focus { context: None },
+            Request::Reset { context: 9 },
+            Request::Note("key 120 us".into()),
+        ]
+    }
+
+    fn answers() -> Vec<Answer> {
+        let candidate = |t: &str| Candidate { label: "1".into(), text: t.into(), comment: String::new() };
+        vec![
+            Answer::Welcome { proto: 1, version: "0.8.0".into(), chinese: true, notes: false },
+            Answer::Refused { proto: 7 },
+            Answer::Would(true),
+            Answer::Shown(Shown::default()),
+            Answer::Shown(Shown {
+                taken: true,
+                commit: "你".into(),
+                cursor_back: 1,
+                preedit: "ni hao".into(),
+                preedit_cursor: 6,
+                aux: "拼".into(),
+                candidates: vec![candidate("你好"), candidate("")],
+                highlighted: Some(1),
+                has_previous: false,
+                has_next: true,
+                chinese: true,
+            }),
+        ]
+    }
+
+    #[test]
+    fn what_is_written_is_what_is_read() {
+        for request in requests() {
+            let e = Envelope { seq: 7, expires_ms: u64::MAX, request };
+            let frame = e.frame();
+            let head = frame[..4].try_into().unwrap();
+            assert_eq!(frame_length(head), Some(frame.len() - 4));
+            assert_eq!(Envelope::read(&frame[4..]), Some(e));
+        }
+        for answer in answers() {
+            let r = Reply { seq: 1 << 40, engine_us: 250, answer };
+            assert_eq!(Reply::read(&r.frame()[4..]), Some(r));
+        }
+    }
+
+    #[test]
+    fn a_frame_cut_short_or_with_more_after_it_is_no_message() {
+        for request in requests() {
+            let frame = Envelope { seq: 7, expires_ms: 9, request }.frame();
+            for cut in 4..frame.len() {
+                assert_eq!(Envelope::read(&frame[4..cut]), None);
+            }
+            assert_eq!(Envelope::read(&[&frame[4..], &[0]].concat()), None);
+        }
+        for answer in answers() {
+            let frame = Reply { seq: 7, engine_us: 9, answer }.frame();
+            for cut in 4..frame.len() {
+                assert_eq!(Reply::read(&frame[4..cut]), None);
+            }
+        }
+    }
+
+    #[test]
+    fn a_length_no_frame_has_is_refused_before_anything_is_read() {
+        assert_eq!(frame_length([0; 4]), None);
+        assert_eq!(frame_length((MAX_FRAME as u32 + 1).to_le_bytes()), None);
+        assert_eq!(frame_length(u32::MAX.to_le_bytes()), None);
+        // a string or a list said to be longer than the frame
+        let mut note = Envelope { seq: 1, expires_ms: 1, request: Request::Note("abc".into()) }.frame();
+        note[21..25].copy_from_slice(&u32::MAX.to_le_bytes());
+        assert_eq!(Envelope::read(&note[4..]), None);
+    }
+}

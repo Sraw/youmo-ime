@@ -1298,6 +1298,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-desk"
+version = "0.1.0"
+dependencies = [
+ "youmo-board",
+ "youmo-engine",
+ "youmo-host",
+ "youmo-pack",
+ "youmo-typist",
+ "youmo-wire",
+]
+
+[[package]]
 name = "youmo-engine"
 version = "0.1.0"
 
@@ -1507,6 +1519,10 @@ dependencies = [
  "napi-derive-ohos",
  "napi-ohos",
 ]
+
+[[package]]
+name = "youmo-wire"
+version = "0.1.0"
 
 [[package]]
 name = "youmo-zip"
