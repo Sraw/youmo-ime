@@ -66,9 +66,12 @@ if (Test-Path $engine) {
     Stop-ScheduledTask @task -ErrorAction SilentlyContinue
     Get-Process youmo-engine -ErrorAction SilentlyContinue | Stop-Process -Force
     $log = Join-Path $data 'logs\engine.log'
+    # Back within the minute where it ended and only programs that may not start it are typed in, as a sandboxed one or an
+    # elevated one. The task's own restart on failure does nothing for a process that was killed.
+    $again = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 1)
     Register-ScheduledTask @task -Force `
         -Action (New-ScheduledTaskAction -Execute $engine -Argument "--log `"$log`"") `
-        -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $me.Name) `
+        -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $me.Name), $again `
         -Principal (New-ScheduledTaskPrincipal -UserId $me.Name -LogonType Interactive -RunLevel Limited) `
         -Settings (New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -Priority 4) | Out-Null
     Start-ScheduledTask @task
