@@ -4,12 +4,27 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[[bin]]
+name = "youmo-winprobe"
+path = "src/main.rs"
+
+[[bin]]
+name = "youmo-attack"
+path = "src/attack.rs"
+
 [dependencies]
 png = "0.18"
 
 [target.'cfg(windows)'.dependencies]
 youmo-win-common = { path = "../common" }
-windows = { version = "0.101", features = ["Win32_System_Threading"] }
+youmo-wire = { path = "../../lib/engine-rs/wire" }
+windows = { version = "0.101", features = [
+    "Win32_Security_Isolation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Registry",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+] }
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",

@@ -4,6 +4,10 @@
 # old folders that are still in use are deleted at the next boot (MoveFileEx DELAY_UNTIL_REBOOT).
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+# The test VM (a QEMU machine its own setup has marked) and GitHub's runners alone: this puts a build that is not signed
+# into every program of the machine, and an agent on it that runs whatever any program asks.
+$vm = (Test-Path 'C:\youmo\setup-done') -and (Get-CimInstance Win32_ComputerSystem).Manufacturer -eq 'QEMU'
+if (-not $vm -and $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'not the test VM: nothing was changed' }
 $new = $PSScriptRoot
 $root = Split-Path $new
 # the stand-in DLL of the DLL swap's first tries, and the text service; a build has either
@@ -17,9 +21,17 @@ function Regsvr32([string[]] $argv) {
     (Start-Process regsvr32.exe -ArgumentList $argv -Wait -PassThru -WindowStyle Hidden).ExitCode
 }
 
-# As under Program Files: programs in an app container may load from here.
-icacls.exe $new /grant '*S-1-15-2-1:(OI)(CI)(RX)' /q | Out-Null
-if ($LASTEXITCODE -ne 0) { throw "icacls $new exited $LASTEXITCODE" }
+# As under Program Files: only administrators and the system write here, as elevated programs load from it too, and
+# programs in an app container may load from it. Owned by them as well: an owner may always change the list.
+$all = '*S-1-5-32-544:(OI)(CI)(F)', '*S-1-5-18:(OI)(CI)(F)'
+$read = '*S-1-5-32-545:(OI)(CI)(RX)', '*S-1-15-2-1:(OI)(CI)(RX)'
+foreach ($a in @(
+        @($root, '/setowner', '*S-1-5-32-544', '/t', '/c', '/q'),
+        (@($root, '/inheritance:r', '/grant:r') + $all + $read + '/q'),
+        @("$new\*", '/reset', '/t', '/q'), @($new, '/reset', '/q'))) {
+    icacls.exe @a | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "icacls $a exited $LASTEXITCODE" }
+}
 
 foreach ($name in $servers.Keys) {
     $clsid = "HKLM:\SOFTWARE\Classes\CLSID\$($servers[$name])\InprocServer32"

@@ -75,6 +75,11 @@ mod win {
     }
 
     pub fn main() {
+        // runs whatever it is asked to, with an administrator's rights
+        let github = std::env::var("RUNNER_ENVIRONMENT").is_ok_and(|e| e == "github-hosted");
+        if !github && !std::path::Path::new(r"C:\youmo\setup-done").exists() {
+            std::process::exit(1);
+        }
         // SAFETY: called once before any window or DC exists; physical pixels make screenshots whole at any scale.
         unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
         // the one this takes over from may still be going

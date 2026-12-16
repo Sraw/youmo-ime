@@ -708,6 +708,7 @@ dependencies = [
  "windows",
  "windows-sys",
  "youmo-win-common",
+ "youmo-wire",
 ]
 
 [[package]]

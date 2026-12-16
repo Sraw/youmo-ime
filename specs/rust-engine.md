@@ -694,12 +694,20 @@ per line.
   (`board`'s), and keys refused for coming late or twice. A text service asks `would_take` first, which changes nothing
   (`Typist::would_take`), then gives the key (`Key`) or, where the answer was no, tells of it (`Seen`), so the shortcuts and
   the host still note what went by. The answer is yes too for a key the program keeps but that first commits or puts away
-  what is shown; its tests walk `parity/keys/hardware-keys-in.txt` and random typing against `hardware_key` alone.
+  what is shown, and then `desk` puts the key's character in itself and calls it taken, as not every program types a key it
+  was told is taken. Its tests walk `parity/keys/hardware-keys-in.txt` and random typing against `hardware_key` alone, in
+  every input method, with the toggles, the keypad, quick input and settings changed in the middle. A program that is not
+  in front cannot take the field from the one that is, and a code stops at 256 characters.
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
-  behind a named pipe, started by a scheduled task and never by a program it types for. The text service talks to a pipe
-  only if its owner is the user and its label no lower than an ordinary program's, and where it may look, if the server's
-  exe is of a build beside its own. `win/tools/stage-dev.sh` builds both; `install-dev.ps1` registers them.
+  behind a named pipe, started by a scheduled task and never by a program it types for. The pipe's name is made up at
+  each start and told in the user's registry with the engine's process (`common`'s `place`), where a sandboxed program can
+  read it and nothing of low integrity can write it; every end the pipe can have is made at once and used again, so nobody
+  else can add one (`listen.rs`). The text service talks to a pipe only if the process at its other end is the one told of,
+  its owner is the user and its label no lower than an ordinary program's, and where it may look, if that process's exe is
+  the engine of a build beside its own. What goes into a field goes through one `Text` a field: an edit session puts in all
+  that is due by then, as the program may put it off (`text.rs`). `win/tools/stage-dev.sh` builds both, with the engine's
+  `log` feature; `install-dev.ps1` registers them, in the test VM alone.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
   `ios/project.yml`). Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs
