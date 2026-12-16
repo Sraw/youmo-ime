@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
@@ -45,7 +46,7 @@ class VoiceRememberUatTest {
         return e.voicePutIn(commit).ask?.let { e.voiceConfirm("我想$commit", "") }?.word
     }
 
-    private fun ScriptedEngines.typed(keys: List<Int>, word: String): String {
+    private fun EngineDoors.typed(keys: List<Int>, word: String): String {
         keys.forEach { onEvent(PINYIN, EngineEvent.CHAR, it) }
         val shown = candidates(PINYIN, 0, CANDIDATES).map { it.text }
         val k = shown.indexOf(word)

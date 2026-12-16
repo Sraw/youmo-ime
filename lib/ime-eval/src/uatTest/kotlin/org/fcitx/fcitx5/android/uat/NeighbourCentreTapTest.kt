@@ -4,51 +4,53 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import java.io.File
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.pinyin.PinyinSegmenter
-import org.fcitx.fcitx5.android.engine.pinyin.Segmenter
-import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
-import org.fcitx.fcitx5.android.engine.pinyin.T9Segmenter
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.session.PinyinSession
 import org.fcitx.fcitx5.android.eval.TouchSim
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.io.File
 
 /** Each key tapped in its very middle: the first candidate as with the slips not read; the place set after `touch`. */
 class NeighbourCentreTapTest {
 
-    private val data = UatEngines.pinyinData
-
     private fun lines(file: String, n: Int) = File(file).readLines().filter { it.isNotBlank() && !it.startsWith("#") }
         .map { it.split('\t')[0] }.filter { it.length in 8..30 && it.all { c -> c in 'a'..'z' } }.take(n)
 
-    private fun first(segmenter: Segmenter, board: String?, keys: String, spell: Boolean): String {
-        val boxes = board?.let { TouchSim.board(it).boxes }
-        val s = PinyinSession(data, segmenter, spell = spell, prediction = false)
-        return keys.map { c -> s.apply(Action.Key(c, touch = boxes?.touch(c, 0f, 0f)?.copy(dx = 0f, dy = 0f))) }.last().candidates.first()
-    }
-
-    private fun same(what: String, on: Segmenter, off: Segmenter, board: String, inputs: List<String>, spell: Boolean = false) {
-        for (keys in inputs) assertEquals("$what $keys", first(off, null, keys, spell), first(on, board, keys, spell))
+    // [code]: a letter's key as its keyboard sends it
+    private fun same(im: String, board: String, inputs: List<String>, scheme: String = EngineSettings.ZIRANMA, code: (Char) -> Int = Char::code) {
+        val boxes = TouchSim.board(board).boxes
+        with(EngineReplay(im = im)) {
+            engines.settings = engines.settings.copy(shuangpin = scheme)
+            fun first(keys: String, touched: Boolean): String? {
+                focus("")
+                for (c in keys) {
+                    val touch = if (touched) boxes.touch(c, 0f, 0f)?.copy(dx = 0f, dy = 0f) else null
+                    key(EngineReplay.symOf(code(c)), payload = Action.Key(code(c).toChar(), touch = touch))
+                }
+                return candidates.firstOrNull()
+            }
+            for (keys in inputs) assertEquals("$scheme $keys", first(keys, touched = false), first(keys, touched = true))
+        }
     }
 
     @Test
-    fun fullPinyinTappedInTheMiddleReadsAsWithTheSlipsOff() =
-        same("全拼", PinyinSegmenter(neighbours = true), PinyinSegmenter(), "qwerty", listOf("nikanwanle") + lines("data/pinyin-chat.tsv", 12))
+    fun fullPinyinTappedInTheMiddleReadsAsWithNoPlace() =
+        same(InputMethodCatalog.PINYIN, "qwerty", listOf("nikanwanle") + lines("data/pinyin-chat.tsv", 12))
 
     @Test
-    fun shuangpinTappedInTheMiddleReadsAsWithTheSlipsOff() {
+    fun shuangpinTappedInTheMiddleReadsAsWithNoPlace() {
         // 自然码 nikwl: n's upper neighbour j reads ji kua le (击垮了) only from a tap keys above n
-        same("自然码", ShuangpinSegmenter(ShuangpinScheme.ZIRANMA, neighbours = true), ShuangpinSegmenter(ShuangpinScheme.ZIRANMA), "qwerty", listOf("nikwl", "nikjwjle"))
-        same("小鹤", ShuangpinSegmenter(ShuangpinScheme.XIAOHE, neighbours = true), ShuangpinSegmenter(ShuangpinScheme.XIAOHE), "qwerty", lines("data/shuangpin-xiaohe.tsv", 12))
+        same(InputMethodCatalog.SHUANGPIN, "qwerty", listOf("nikwl", "nikjwjle"))
+        same(InputMethodCatalog.SHUANGPIN, "qwerty", lines("data/shuangpin-xiaohe.tsv", 12), scheme = "Xiaohe")
     }
 
     @Test
-    fun theNineKeysTappedInTheMiddleReadAsWithTheSlipsOff() {
+    fun theNineKeysTappedInTheMiddleReadAsWithNoPlace() {
         val digits = (listOf("nikanwanle") + lines("data/pinyin-chat.tsv", 12)).map { line -> line.map { NineKeyLetters.STANDARD.key(it) }.joinToString("") }
-        same("九键", T9Segmenter(abbreviations = false, neighbours = true), T9Segmenter(abbreviations = false), "nine", digits, spell = true)
+        same(InputMethodCatalog.PINYIN, "nine", digits) { Keyboard.pinyinNineKey(it) }
     }
 }
