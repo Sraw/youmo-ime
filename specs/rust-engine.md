@@ -716,8 +716,18 @@ per line.
   what is shown, and then `desk` puts the key's character in itself and calls it taken, as not every program types a key it
   was told is taken. Its tests walk `parity/keys/hardware-keys-in.txt` and random typing against `hardware_key` alone, in
   every input method, with the toggles, the keypad, quick input and settings changed in the middle. A program that is not
-  in front cannot take the field from the one that is, and a code stops at 256 characters. `Focus` tells what a field is
-  (`Field`: a password's or private), and `Mode` sets 中 or 英 from outside the keys.
+  in front cannot take the field from the one that is, and a code stops at 256 characters. A field is told of with its kind
+  (`wire`'s `Field`): in a secret one every key is the program's, in a private one, and in one never told of, nothing is
+  learned. `Mode` sets 中 or 英 from outside the keys. The keys a desktop has of its own are `Shortcuts::Shift`'s: Shift+Delete with a candidate highlighted is always
+  taken, as it cuts in a program, and forgets what was learned of it; Ctrl+Shift+; opens quick input, whose keys on Android
+  are the system's here; Shift+Space with nothing typed turns full width. `home` is the folder it all lies in
+  (`%LOCALAPPDATA%\Youmo` on Windows): the learning (`engine/`, `engine.lock`), the host's files (`host-config/`,
+  `host-data/`), `packs/`, `settings.json`. `packs`: a pack put in as `packs/text.youmopack` is read through and checked,
+  written as `text-<digest>.youmopack`, and named in `current` only once an engine opened on it, so a kill or a bad pack
+  leaves the one in use. `settings`: one flat JSON object by the settings schema's keys (`Store::Engine`,
+  `learning.use_habits`, `hardware_switch_shortcuts`) with `input_methods` beside them; a wrong line is left out and said,
+  the others hold; `settings-keys.txt` beside it lists every key, what it takes and its default. `home`'s tests kill a
+  process that types at a dozen moments and hold the learning to what it was.
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
   behind a named pipe, started by a scheduled task and never by a program it types for. The pipe's name is made up at
@@ -741,18 +751,25 @@ per line.
 - Kinds of DLL: x64, 32-bit (`i686`, with a registration of its own) and ARM64. Windows on ARM has one registration for
   ARM64 and x64 programs, so there `win/tools/arm64x.py` makes the registered file, an ARM64X one with no code that passes
   on to `youmo_tip_arm64.dll` or `youmo_tip_x64.dll` beside it. The icon is in each DLL, put there by its `build.rs`.
-  **Not built: its 性能档位.** The
-  other platforms choose 自动 by the CPU's name or facts (`settings`' `device::Profile`: MIDR, i8mm, dotprod) or fix it (iOS:
-  `HIGH`); for x86-64 `Profile` knows only `MEDIUM`, unread, so Windows must not ask it. Windows is to start at `HIGH` (the
-  engine's process says `LOW` now) and time the models once they are read: on the engine's own thread after the warming, on a
-  fixed text with the context read, five readings of six characters on the 4M model and two on the 25M, which is what a key the
-  gate sends on costs. The limit is **50 ms** (half the time between a quick typist's keys): the first pass within it ends
-  the timing and `HIGH` stays; a pass past 150 ms ends it too, at `MEDIUM`; between them it is timed again, five passes at
-  most (a process just started may sit on a small core), and `MEDIUM` if none is within the limit. Keys that wait are
-  answered between two passes. The `MEDIUM` is for this run of the process, said in the log, timed anew at the next start,
-  and only where the level is 自动, never over the user's own. A core of an i5-1235U's small
-  ones takes 15 ms by VNNI, 21 by AVX2 or SSE4.1 and 95 by the scalar loop, so only a CPU without SSE4.1, or one far slower
-  than these, drops.
+- `engine-win`'s `server.rs` has one thread for the engine. It looks at `settings.json` and for a pack put in after a key or
+  a focus with nothing typed, at most once a second, and opens the engine anew only after two seconds without a key: for a
+  pack, or for the learning where another process had it at the start (it then learns in memory until the lock is free). The
+  files Android's APK has beside the pack (emoji, 拆字, OpenCC, 自然码's aux codes, Unicode's names) lie beside
+  `youmo-engine.exe`. The feature `test-key` takes packs signed with the repository's test key: dev builds alone.
+  Windows' rules for files that are open: a file is renamed over one that is mapped, but no directory is moved while
+  anything in it is open, so there `ffi`'s `MappedFiles` reads the user's tables into memory, and renames go through
+  `os-file`'s, which waits out a scanner.
+  **性能档位.** The other platforms choose 自动 by the CPU's name or facts (`settings`' `device::Profile`: MIDR, i8mm,
+  dotprod) or fix it (iOS: `HIGH`); for x86-64 `Profile` knows only `MEDIUM`, unread, so Windows must not ask it. Windows
+  starts at `HIGH` and times the models as it has opened (`desk`'s `pace`, `Typist::time_models`): on the engine's own thread
+  after the warming, on a fixed text with the context read, five readings of six characters on the 4M model and two on the
+  25M, which is what a key the gate sends on costs. A first pass brings the models in and is not counted. The limit is
+  **50 ms** (half the time between a quick typist's keys): the first pass within it ends the timing and `HIGH` stays; a pass
+  past 150 ms ends it too, at `MEDIUM`; between them it is timed again, five passes at most (a process just started may sit
+  on a small core), and `MEDIUM` if none is within the limit. Keys that wait are answered between two passes. The `MEDIUM` is
+  for this run of the process, said in the log, timed anew at the next start, and only where the level is 自动, never over the
+  user's own. A core of an i5-1235U's small ones takes 15 ms by VNNI, 21 by AVX2 or SSE4.1 and 95 by the scalar loop, so only
+  a CPU without SSE4.1, or one far slower than these, drops.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
   `ios/project.yml`). Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs

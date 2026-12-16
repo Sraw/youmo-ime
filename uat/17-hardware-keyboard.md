@@ -460,3 +460,61 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：用管理员身份开的记事本，开发版。
 - **操作**：结束 `youmo-engine.exe`，别碰其他程序，等一分钟，打 nihao 空格。
 - **预期**：等之前打的是字母；一分钟内引擎回来，出「你好」。
+
+## Windows 的引擎
+
+照上一节的办法跑；每条从「B0-Windows」开始：用户是新的或者删掉了
+`%LOCALAPPDATA%\Youmo` 里文字包以外的东西，文字包导入好，记事本开着、光标在空文档里，当前输入法是幽默输入法，图标是「中」。
+「设置文件」是 `%LOCALAPPDATA%\Youmo\settings.json`，能写什么见同目录的 `settings-keys.txt`。
+
+### HK-W31 [P0] Windows：选过的字往前挪，结束引擎也不丢
+- **前提**：B0-Windows。
+- **操作**：按 n i，按 3；再按 n i 看候选，按 Esc；在任务管理器里结束 `youmo-engine.exe`；按 n i（引擎自己回来之前这几个字母直接进框，删掉再按）。
+- **预期**：「尼」从第 3 个挪到第 2 个；结束引擎之后再打 ni，它还在第 2 个。普通程序里两三秒内就又能打中文。
+
+### HK-W32 [P1] Windows：Shift+Delete 忘掉高亮的候选，不剪框里的字
+- **前提**：B0-Windows。
+- **操作**：按 n i 空格；选中框里的「你」（Shift+←）；按 n i，按 Shift+Delete；再按一次 Shift+Delete；按 Esc；按 Shift+Delete。
+- **预期**：头两次候选窗还在，编码还是 ni，窗里说「已忘掉「你」学到的」（学过时才说），框里的字没有被剪掉；Esc 以后再按，是记事本自己的剪切。
+
+### HK-W33 [P0] Windows：改设置文件，切回来就生效，写错的那行不算
+- **前提**：B0-Windows。
+- **操作**：设置文件写成 `{"input_methods": ["engine-pinyin", "keyboard-us"], "PageSize": 5}` 存盘，切回记事本按 n i，数候选，Esc；改成 `{"PageSize": 99, "Prediction": false}`，
+  切回来按 n i 空格；再改成少一个 `}` 的，切回来按 n i。
+- **预期**：第一次一页 5 个；第二次一页 7 个（99 不算，回到默认），上屏后没有联想；第三次照第二次的设置继续，能打字。
+
+### HK-W34 [P1] Windows：双拼、五笔 86 和 98
+- **前提**：B0-Windows。
+- **操作**：设置文件依次写 `{"input_methods": ["engine-shuangpin", "keyboard-us"], "ShuangpinProfile": "Ziranma"}` 打 n i h k 空格；
+  `{"input_methods": ["engine-wubi", "keyboard-us"]}` 打 g g l l；加上 `"WubiVersion": "98"` 打 g g l l 空格；按一下 Shift，打 a b，再按一下 Shift，打 g g。
+- **预期**：「你好」；86 打到第四个 l 直接上屏「一」；98 的 ggll 第一个是「一」；Shift 后 ab 是字母，再按 Shift 回到五笔（第一个候选「五」）。
+
+### HK-W35 [P1] Windows：` 进出辅码
+- **前提**：B0-Windows，设置文件里 `"AuxCode": "Ziranma"`。
+- **操作**：按 z h e n，按 `` ` ``，按 j v，空格。
+- **预期**：编码变成 `zhen ·jv`，「镇」第一，上屏「镇」。
+
+### HK-W36 [P1] Windows：简繁和中英文标点，引擎重开也记得
+- **前提**：B0-Windows。
+- **操作**：按 Ctrl+Shift+F，按 g u o j i a 空格；按 Ctrl+.，按逗号；在任务管理器里结束 `youmo-engine.exe`，等几秒，按 g u o j i a 空格、逗号；最后各按一次换回来。
+- **预期**：上屏「國家」，逗号是「,」；引擎重开以后还是「國家」和「,」。
+
+### HK-W37 [P1] Windows：Shift+空格 换全角、半角
+- **前提**：B0-Windows。
+- **操作**：没在打字时按 Shift+空格，按 1；再按 Shift+空格，按 1；按 n i，按 Shift+空格。
+- **预期**：光标下面先说「全角」，打出「１」；再说「半角」，打出「1」；打下一个字时提示就没了；打着 ni 时按，和平常的空格一样上屏，不换全角。
+
+### HK-W38 [P1] Windows：Ctrl+Shift+; 打开快速输入，Unicode 的两组键
+- **前提**：B0-Windows。
+- **操作**：按 Ctrl+Shift+;，按 s，看候选，Esc；按 Ctrl+Shift+U，按 4 f 6 0 空格；在别的程序里（Windows 11 的记事本会把 Alt 当成菜单键，焦点跑掉）按 Ctrl+Alt+Shift+U，按 d e g r e e，按空格。
+- **预期**：候选窗写着「快速输入」，s 下是颜文字，Esc 什么也不上屏；框里是「你」；「Unicode：」里第一个是「°」，空格上屏它。
+
+### HK-W39 [P1] Windows：放进文字包，好的换上，坏的不换
+- **前提**：B0-Windows。
+- **操作**：把文字包截短一半，存成 `packs\text.youmopack`，切回记事本打几个字，等几秒再打；再放进完整的文字包，打几个字，停三秒，再打 n i h a o 空格。
+- **预期**：放进坏的以后照常打字，`packs\current` 没变；放进好的以后 `packs\text.youmopack` 没了，`current` 写着新包的名字，打字照常，上屏「你好」。
+
+### HK-W40 [P1] Windows：联想，显示着时 - 是符号
+- **前提**：B0-Windows。
+- **操作**：按 n i h a o 空格，看候选窗；按 -。
+- **预期**：上屏后光标下面的候选窗里是联想的词；按 - 框里是「你好-」，联想收起。

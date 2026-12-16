@@ -816,6 +816,6 @@ def hk70(d):
     check(p0.endswith("·") and c[:1] == ["镇"] and p1 == "zhen", f"编码行「{p0}」→「{p1}」，jv 候选 {c[:4]}")
     return f"` {plain[:3]}；`jv {c[:3]}"
 
-# the Windows text service: in the test VM, by hand
-for _n in range(1, 13):
+# the Windows text service and the engine: in the test VM, by hand
+for _n in (*range(1, 13), *range(31, 41)):
     case(f"HK-W{_n:02}", needs="manual:Windows 虚拟机")(lambda d: None)
