@@ -177,6 +177,7 @@ hears in place of the microphone).
    $hdc install -r entry/build/default/outputs/default/entry-default-signed.hap
    $hdc shell ime -e io.github.sraw.youmo -f     # enable in full mode: in basic mode (the default) the panel is refused
    $hdc shell ime -s io.github.sraw.youmo        # switch to it
-   $hdc shell hilog | grep youmo                 # the keyboard's and the engine's messages (the engine's text is private)
+   $hdc shell hilog | grep youmo                 # the keyboard's and the engine's messages (the engine's text is private;
+                                                 # a talk's numbers, `voice talk:`, `voice timing:`, `fun threads:`, public)
    ```
    The app's page has a multi-line field and email, URL and number fields to try it in.

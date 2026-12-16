@@ -791,6 +791,7 @@ impl FunThread {
         let abort = fun.aborter();
         let g = gate.clone();
         std::thread::Builder::new().name("voice-fun".into()).spawn(move || {
+            crate::voice_user_waits();
             for (n, call, back) in called {
                 {
                     let mut g = g.lock().unwrap_or_else(|p| p.into_inner());
@@ -912,6 +913,8 @@ impl Talk {
                 self.push(VoiceEvent::Loading);
                 let (loader, me, pack) = (self.loader.clone(), self.me.clone(), self.pack.clone());
                 let spawned = std::thread::Builder::new().name("voice-load".into()).spawn(move || {
+                    // Fun-ASR's workers are made here, as their pool opens
+                    crate::voice_user_waits();
                     let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| loader.load(&pack)));
                     let _ = me.send(In::Loaded(made.unwrap_or(Err(Failure::NoModel))));
                 });
@@ -1106,7 +1109,7 @@ impl Talk {
                     (self.notify)();
                 }
             }
-            VoiceOp::Log(line) => crate::voice_log(&line),
+            VoiceOp::Log(line) => crate::voice_numbers(&line),
         }
     }
 
@@ -1296,6 +1299,8 @@ impl Voice {
         };
         let (loader, notify, kept, me) = (self.loader.clone(), self.notify.clone(), self.shelf.clone(), to.clone());
         let spawned = std::thread::Builder::new().name("voice".into()).spawn(move || {
+            // silero, the base stream and the polish run here
+            crate::voice_user_waits();
             let vad =
                 vad.or_else(|| loader.vad(threshold).inspect_err(|e| crate::voice_log(&format!("silero: {e}"))).ok());
             let (end, told, shelf) = (out.clone(), notify.clone(), kept.clone());

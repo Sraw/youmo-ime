@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { VoiceDone, voiceDoneSaid, VoiceImports, VoiceRun } from '../main/ets/common/VoiceImports';
+import { RECOGNIZING, VoiceHeld } from '../main/ets/common/VoiceHeld';
 import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
 
 class Run implements VoiceRun {
@@ -29,6 +30,21 @@ function done(outcome: string, engine: string, version: number, said: string = '
 
 export default function voiceTest() {
   describe('Voice', () => {
+    // Android's VoiceSession.finish: at the lift 识别中… at once, not the hold's hint till the text is in
+    it('a_held_talk_says_it_is_recognizing_from_the_lift', 0, () => {
+      const held = new VoiceHeld();
+      held.began(true);
+      expect(held.status('正在听…')).assertUndefined();
+      expect(held.level(0.6)).assertEqual(0.6);
+      expect(held.lift()).assertEqual(RECOGNIZING);
+      expect(held.level(0.6)).assertUndefined();
+      expect(held.status('识别跟不上，说完会慢一些')).assertEqual('识别跟不上，说完会慢一些');
+      // the next talk, tapped: its lines and its wave as they come
+      held.began(false);
+      expect(held.status('正在听…')).assertEqual('正在听…');
+      expect(held.level(0.3)).assertEqual(0.3);
+    });
+
     it('an_import_ends_saying_what_came_of_it', 0, () => {
       expect(voiceDoneSaid(done('imported', 'fun', 2))).assertEqual('已导入增强语音包 v2');
       expect(voiceDoneSaid(done('already', 'base', 4))).assertEqual('基础语音包 v4 已经导入过了');

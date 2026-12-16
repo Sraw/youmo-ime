@@ -11,6 +11,7 @@ import BuildProfile from 'BuildProfile';
 import { Voice, voiceImport, VoiceImported, voicePackState, voiceStamp, voiceSweep, VoiceTalk, VoiceTurn } from 'libyoumo_ohos.so';
 import { HOME_PAGE } from '../common/InputMethods';
 import { micGranted } from '../common/Microphone';
+import { VoiceHeld } from '../common/VoiceHeld';
 import { Typing, VoiceHooks } from './Typing';
 
 const DOMAIN = 0x5970;
@@ -63,6 +64,9 @@ class VoiceInput {
   private ready: boolean = false;
   // 语音写法's generation whose failure to read was told
   private unreadTold: number = -1;
+  private held: VoiceHeld = new VoiceHeld();
+  // the lift's time, for the log's measure of what follows it; 0 for none
+  private liftedAt: number = 0;
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
   tap(): void {
@@ -135,6 +139,13 @@ class VoiceInput {
     this.voice?.press(cancelled ? 'dropped' : 'lift');
     if (!(this.voice?.talking() ?? false)) {
       this.ended('');
+      return;
+    }
+    if (!cancelled) {
+      this.liftedAt = Date.now();
+      VOICE_SHOWN.status = this.held.lift();
+      VOICE_SHOWN.cancelling = false;
+      VOICE_SHOWN.level = 0;
     }
   }
 
@@ -278,6 +289,8 @@ class VoiceInput {
       taken: (gone: boolean) => this.taken(gone)
     };
     Typing.voiceBegan(hooks);
+    this.held.began(hold > 0);
+    this.liftedAt = 0;
     const note = voice.note();
     if (!settings.voiceWritingOk && settings.voiceWritingGen !== this.unreadTold) {
       this.unreadTold = settings.voiceWritingGen;
@@ -443,6 +456,11 @@ class VoiceInput {
 
   // the layer gone and the microphone closed, [said] on the notice bar
   private ended(said: string): void {
+    if (this.liftedAt > 0) {
+      // with the run's own numbers (voice timing, voice talk), where a phone's wait after the lift went
+      hilog.info(DOMAIN, TAG, 'voice: the lift to the end in %{public}d ms', Date.now() - this.liftedAt);
+      this.liftedAt = 0;
+    }
     this.closeMicrophone();
     VOICE_SHOWN.on = false;
     VOICE_SHOWN.hold = false;
@@ -456,14 +474,17 @@ class VoiceInput {
 
   private apply(t: VoiceTurn): void {
     if (t.kind === 'status') {
-      // the held talk's hint stays till the lift
-      if (!(this.voice?.holding() ?? false)) {
-        VOICE_SHOWN.status = t.text;
+      const line = this.held.status(t.text);
+      if (line !== undefined) {
+        VOICE_SHOWN.status = line;
       }
     } else if (t.kind === 'show') {
       VOICE_SHOWN.heard = t.text;
     } else if (t.kind === 'level') {
-      VOICE_SHOWN.level = t.level;
+      const level = this.held.level(t.level);
+      if (level !== undefined) {
+        VOICE_SHOWN.level = level;
+      }
     } else if (t.kind === 'compose') {
       Typing.voiceCompose(t.text, t.composing);
     } else if (t.kind === 'commit') {

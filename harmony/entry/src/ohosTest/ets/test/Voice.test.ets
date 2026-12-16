@@ -33,6 +33,21 @@ function emptyDir(name: string): string {
   return dir;
 }
 
+// the clip's samples, fed [BLOCK] bytes a tenth of a second at a time as the microphone reads them
+const BLOCK = 3200;
+
+function pcmOf(path: string): ArrayBuffer {
+  const f = fileIo.openSync(path, fileIo.OpenMode.READ_ONLY);
+  try {
+    const all = new ArrayBuffer(fileIo.statSync(path).size);
+    fileIo.readSync(f.fd, all);
+    // a plain 44-byte header, as tools/replay.sh's clip has
+    return all.slice(44);
+  } finally {
+    fileIo.closeSync(f);
+  }
+}
+
 // the voice library loads in the app's process, its C and C++ libraries linked as built (tools/build-voice.sh)
 export default function voiceTest() {
   describe('Voice', () => {
@@ -144,6 +159,88 @@ export default function voiceTest() {
       v?.letGo();
       voiceDelete(root);
       expect(voicePackState(root).state).assertEqual('missing');
+    });
+    // the space held over a recording (the enhanced pack where tools put one, fun.youmopack), read on as the microphone
+    // is till the talk stops it, then let go: 识别中… at once and the text soon after, not a wait the layer sits through
+    it('a_held_talk_types_soon_after_the_lift', TestType.FUNCTION, async () => {
+      const files = context().getApplicationContext().filesDir + '/voice';
+      const packFile = fileIo.accessSync(`${files}/fun.youmopack`) ? `${files}/fun.youmopack` : `${files}/voice.youmopack`;
+      if (!need(fileIo.accessSync(packFile) && fileIo.accessSync(`${files}/clip.wav`),
+        'a voice pack and clip.wav in files: the real models not run')) {
+        return;
+      }
+      const root = emptyDir('voice-held');
+      const pack = fileIo.openSync(packFile, fileIo.OpenMode.READ_ONLY);
+      try {
+        const done = await new VoiceImport().run(pack.fd, 0, -1, root, 8 * 2 ** 30);
+        expect(done.outcome).assertEqual('imported');
+      } finally {
+        fileIo.closeSync(pack);
+      }
+      const pcm = pcmOf(`${files}/clip.wav`);
+      let onTurns: () => void = () => {};
+      const v = new Voice(silero(), () => onTurns());
+      // the models' first load, then kept for the next talk
+      for (let talk = 0; talk < 2; talk++) {
+        const turns: VoiceTurn[] = [];
+        let mic = true;
+        let liftAt = 0;
+        let recognizingAt = 0;
+        let endAt = 0;
+        let said = '';
+        const ended = new Promise<void>((done: () => void) => {
+          onTurns = () => {
+            for (const t of v.turn(null)) {
+              turns.push(t);
+              if (t.kind === 'status' && t.text === '识别中…' && recognizingAt === 0) {
+                recognizingAt = Date.now();
+              } else if (t.kind === 'stopMic') {
+                mic = false;
+              } else if (t.kind === 'end') {
+                endAt = Date.now();
+                said = t.text;
+                mic = false;
+                done();
+              }
+            }
+          };
+        });
+        const held: VoiceTalk = {
+          endMark: 'Auto', sensitivity: 'Normal', marksAsSpaces: false, unitSymbols: false, writing: '', habits: true, hold: 300
+        };
+        expect(v.begin(null, root, FIELD, true, held)).assertTrue();
+        expect(v.holding()).assertTrue();
+        const start = Date.now();
+        const silence = new ArrayBuffer(BLOCK);
+        for (let n = 0, at = 0; mic && n < 600; n++) {
+          const wait = start + 100 * n - Date.now();
+          if (wait > 0) {
+            await new Promise<void>((r: () => void) => setTimeout(r, wait));
+          }
+          if (at < pcm.byteLength) {
+            v.pcm(pcm.slice(at, Math.min(at + BLOCK, pcm.byteLength)));
+            at += BLOCK;
+            continue;
+          }
+          if (liftAt === 0) {
+            liftAt = Date.now();
+            v.press('lift');
+          }
+          v.pcm(silence);
+        }
+        await ended;
+        const typed = turns.filter((t: VoiceTurn) => t.kind === 'commit').map((t: VoiceTurn) => t.text).join('');
+        hilog.info(0x5970, 'youmo', 'voice test held: the lift to 识别中… %{public}d ms, to the end %{public}d ms, %{public}d typed',
+          recognizingAt - liftAt, endAt - liftAt, typed.length);
+        // a talk ended before its lift fails saying what ended it
+        expect(`${talk} ${liftAt > 0} ${said}`).assertEqual(`${talk} true `);
+        expect(typed.length > 0).assertTrue();
+        expect(recognizingAt - liftAt < 200).assertTrue();
+        // the capture's 0.3 s tail and the last part's recognizing: 0.3 s measured here
+        expect(endAt - liftAt < 3000).assertTrue();
+      }
+      v.letGo();
+      voiceDelete(root);
     });
   });
 }

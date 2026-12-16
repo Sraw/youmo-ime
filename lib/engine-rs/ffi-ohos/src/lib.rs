@@ -152,10 +152,60 @@ mod voice_models;
 #[cfg(target_env = "ohos")]
 mod voice_napi;
 
-/// A talk's numbers (`voice talk:`, `voice timing:`) and what failed in it, for the log.
+/// What failed in a talk, for the log: private, as a model's message may name a file.
 pub(crate) fn voice_log(line: &str) {
     #[cfg(target_env = "ohos")]
     ohos::hilog(youmo_typist::typist::Level::Info, "voice", line);
     #[cfg(not(target_env = "ohos"))]
     let _ = line;
+}
+
+/// A talk's numbers (`voice talk:`, `voice timing:`, `voice load:`), nothing said in them: public, so a phone's log
+/// tells where a slow talk's time went.
+pub(crate) fn voice_numbers(line: &str) {
+    #[cfg(target_env = "ohos")]
+    ohos::hilog_numbers("voice", line);
+    #[cfg(not(target_env = "ohos"))]
+    let _ = line;
+}
+
+/// The calling thread's work is what the user waits on (HarmonyOS's QoS, as Android's FunHints tell ADPF): the system
+/// is to run it on fast cores at speed, not as an extension's background work. Its QoS level after, -1 if unknown.
+pub(crate) fn voice_user_waits() -> i32 {
+    #[cfg(target_env = "ohos")]
+    return qos::user_initiated();
+    #[cfg(not(target_env = "ohos"))]
+    -1
+}
+
+/// The calling thread's QoS level, -1 if unknown.
+#[cfg(target_env = "ohos")]
+pub(crate) fn voice_qos() -> i32 {
+    qos::level()
+}
+
+#[cfg(target_env = "ohos")]
+mod qos {
+    use std::ffi::c_int;
+
+    #[link(name = "qos")]
+    unsafe extern "C" {
+        fn OH_QoS_SetThreadQoS(level: c_int) -> c_int;
+        fn OH_QoS_GetThreadQoS(level: *mut c_int) -> c_int;
+    }
+
+    // qos.h's QoS_Level: BACKGROUND, UTILITY, DEFAULT, USER_INITIATED, ...
+    const USER_INITIATED: c_int = 3;
+
+    pub(super) fn user_initiated() -> i32 {
+        // SAFETY: sets the calling thread's own level
+        unsafe { OH_QoS_SetThreadQoS(USER_INITIATED) };
+        level()
+    }
+
+    pub(super) fn level() -> i32 {
+        let mut l: c_int = -1;
+        // SAFETY: writes one int it is given
+        if unsafe { OH_QoS_GetThreadQoS(&mut l) } == 0 { l } else { -1 }
+    }
 }
