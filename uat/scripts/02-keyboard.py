@@ -758,6 +758,14 @@ def menu_cells(s):
     return [n.text for n in sorted(s.nodes, key=lambda n: n.c[0]) if n.text in names and not n.key and not n.desc.startswith("空格")]
 
 
+def back_to_pinyin(d):
+    """pinyin again by the globe as a user who pauses: within 1.5 s of a switch the globe goes on down the list,
+    and the menu's finger starts where the globe would go, so a pause before the switch and after it"""
+    time.sleep(1.6)
+    d.switch_im("拼音")
+    time.sleep(1.6)
+
+
 @case("KB-114", mutates=True, visual=True)
 def kb114(d):
     from uat import add_im
@@ -765,7 +773,7 @@ def kb114(d):
     q_up_command(d, "选输入法", "命令列表：选输入法")
     d.open_page("text")
     d.clear()
-    d.switch_im("拼音")
+    back_to_pinyin(d)
     s, at = im_menu_held(d)
     cells = menu_cells(s)
     d.shot("full", "q 上滑不松手：输入法菜单，拼音灰、手指对着下一个")
@@ -775,7 +783,7 @@ def kb114(d):
     check(cells[:1] == ["拼音"] and cells[-1:] == ["更多…"] and len(cells) == 4, f"菜单格子 {cells}")
     check(first == cells[1], f"直接松开换到「{first}」，菜单 {cells}")
 
-    d.switch_im("拼音")
+    back_to_pinyin(d)
     s, at = im_menu_held(d, dx_dp=60)
     d.shot("full", "右挪一格")
     d.touch(("up", *at))
@@ -848,7 +856,7 @@ def kb115(d):
     q_up_command(d, "选输入法", "命令列表：选输入法", way="下滑")
     d.open_page("text")
     d.clear()
-    d.switch_im("拼音")
+    back_to_pinyin(d)
     s, at = down_menu(d)
     cells = menu_cells(s)
     d.touch(("up", *at))
@@ -856,7 +864,7 @@ def kb115(d):
     first = im_name(d)
     check(len(cells) == 4 and first == cells[1], f"下滑直接松开换到「{first}」，菜单 {cells}")
 
-    d.switch_im("拼音")
+    back_to_pinyin(d)
     s, at = down_menu(d, (0, 80), (0, 160))
     d.shot("full", "下滑出输入法菜单后手指接着往下走：菜单还在")
     kept_open = len(menu_cells(s)) == 4
@@ -865,7 +873,7 @@ def kb115(d):
     drift = im_name(d)
     check(kept_open and drift == cells[1], f"接着往下走后菜单 {menu_cells(s)}，松开换到「{drift}」")
 
-    d.switch_im("拼音")
+    back_to_pinyin(d)
     s, at = down_menu(d, (60, 80))
     d.shot("full", "下滑后右挪一格")
     d.touch(("up", *at))

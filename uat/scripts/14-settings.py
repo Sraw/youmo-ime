@@ -946,7 +946,7 @@ case("ST-262", needs="manual:主题制作网页；预览上方的键盘一排在
 case("ST-263", needs="manual:主题制作网页；多选和一组键的写法由 node --test 和 panels-smoke 查，导入 App 后的颜色在设备上看")(lambda d: None)
 case("ST-264", needs="release:要 0.7.0 的正式包改滑动列、备份再覆盖安装；发版时手动跑")(lambda d: None)
 case("ST-261", needs="manual:要上浅下深的背景图做两个主题，三键导航的模拟器和 One UI 7、ColorOS/OxygenOS 真机上截图量导航栏和两侧边距的颜色、切导航方式看重新上色；规则由 NavbarTintTest、WindowThemeTest 查")(lambda d: None)
-@case("ST-350", base="B0-设置", mutates=True, visual=True)
+@case("ST-351", base="B0-设置", mutates=True, visual=True)
 def st350(d):
     fixture = os.path.join(os.path.dirname(__file__), "..", "fixtures", "theme-im-key", "theme.xml")
     with tempfile.TemporaryDirectory() as tmp:
@@ -1679,7 +1679,7 @@ def st97(d):
     d.open_page("text")
     d.clear()
     q = d.keys(refresh=True)["q"]
-    d.shot("kb", "q 左上画 ok…，没有右上的 1")
+    d.shot("kb", "q 左上画 okay（放得下整段画出），没有右上的 1")
     d.swipe(q, (q[0], q[1] + 130), 150, after=0.8)
     down = d.field_text()
     check(down == "okay", f"q 下滑打出的不是 okay：「{down}」")
@@ -2803,7 +2803,7 @@ def st161(d):
     return "导入时勾拼音：卡片写用在：拼音，拼音的 a 打出哈哈，拼音的键盘写 UAT 26 键（自定义）；英文不受影响"
 
 
-@case("ST-351", base="B0-设置", mutates=True, visual=True)
+@case("ST-350", base="B0-设置", mutates=True, visual=True)
 def st351(d):
     d.step("导入注音布局，用在拼音上")
     push_layout(d, "uat-zhuyin-1.0")
@@ -2997,6 +2997,10 @@ def number_ones(d, page="text", testbed=False):
         d.open_page(page)
     keys = d.keys(refresh=True)
     if page == "text":
+        if "123" not in keys and "返回" in keys:
+            # the keyboard came up still on the number board an earlier case left: letters first, then 123
+            d.tap(keys["返回"], 1.0)
+            keys = d.keys(refresh=True)
         if "123" not in keys:
             raise Blocked(f"键盘上没有 123：{sorted(keys)[:30]}")
         d.tap(keys["123"], 1.0)
