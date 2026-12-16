@@ -22,7 +22,6 @@ import org.fcitx.fcitx5.android.engine.lattice.Penalties
 import org.fcitx.fcitx5.android.engine.lattice.PinyinDecoder
 import org.fcitx.fcitx5.android.engine.lattice.Predictor
 import org.fcitx.fcitx5.android.engine.lattice.TextWords
-import org.fcitx.fcitx5.android.engine.phrase.CharInfo
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.GroupedShuangpinSegmenter
 import org.fcitx.fcitx5.android.engine.pinyin.LatinWords
@@ -400,109 +399,6 @@ internal val COMMANDS = listOf(
         out.appendLine("words: ${r.words}, read right: ${r.right} (${"%.2f".format(Locale.ROOT, r.accuracy)}%), gate ${ReadingsRun.GATE}%")
         args.options["misses"]?.let { path -> File(path).printWriter().use { w -> r.misses.forEach(w::println) } }
         if ("gate" in args.options && r.accuracy < ReadingsRun.GATE) 1 else 0
-    },
-    Command("decode-dump", "<pinyin.data> <inputs.txt> <out.tsv> [--no-typos]", 3..3, "no-typos") { args, _, _ ->
-        val (dataPath, inputsPath, outPath) = args.operands
-        File(outPath).bufferedWriter().use { w ->
-            File(inputsPath).useLines { DecodeDump.run(loadData(dataPath), it, typos = "no-typos" !in args.options, w) }
-        }
-        0
-    },
-    Command("uat-rust", "<scripts dir> <youmo-engine> <data dir>[:<data dir>...]", 3..3) { args, out, _ ->
-        val (dir, rust, roots) = args.operands
-        val r = UatRust.run(File(dir), File(rust), roots.split(File.pathSeparator).map(::File), out)
-        if (r.mismatched > 0) 1 else 0
-    },
-    Command("session-dump", "<pinyin.data> <script.txt> <out.tsv>", 3..3) { args, _, _ ->
-        val (dataPath, scriptPath, outPath) = args.operands
-        File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { SessionDump.run(loadData(dataPath), it, w) } }
-        0
-    },
-    Command("session-keys", "<pinyin.data> <keyboard> <set.tsv>[,<set.tsv>...] <out.tsv>", 4..4) { args, _, _ ->
-        val (dataPath, keyboard, sets) = args.operands
-        val outPath = args.operands[3]
-        File(outPath).bufferedWriter().use { w -> SessionKeys.write(loadData(dataPath), keyboard, sets, w) }
-        0
-    },
-    Command("glide-session-dump", "<pinyin.data> <script.txt> <out.tsv> [--table <table.data> --name <kind>]", 3..3, "table", "name") { args, _, _ ->
-        val (dataPath, scriptPath, outPath) = args.operands
-        val table = args.options["table"]?.let { TableDictionary(CodeTable.load(mapFile(it), verify = false)) }
-        File(outPath).bufferedWriter().use { w ->
-            File(scriptPath).useLines { GlideSessionDump.run(loadData(dataPath), table, args.options["name"].orEmpty(), it, w) }
-        }
-        0
-    },
-    Command("handwriting-session-dump", "<pinyin.data> <script.txt> <out.tsv>", 3..3) { args, _, _ ->
-        val (dataPath, scriptPath, outPath) = args.operands
-        File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { HandwritingSessionDump.run(loadData(dataPath), it, w) } }
-        0
-    },
-    Command("stroke-dump", "<pinyin.data> <stroke.data> <inputs.txt> <out.tsv>", 4..4) { args, out, _ ->
-        val (dataPath, strokePath, inputsPath) = args.operands
-        val outPath = args.operands[3]
-        val dump = StrokeDump(loadData(dataPath), CodeTable.load(mapFile(strokePath), verify = false))
-        val from = System.nanoTime()
-        File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { dump.run(it, w) } }
-        out.appendLine("script in %.0f ms".format(Locale.ROOT, (System.nanoTime() - from) / 1e6))
-        0
-    },
-    Command("stroke-session-dump", "<pinyin.data> <stroke.data> <script.txt> <out.tsv> [--make <seed>]", 4..4, "make") { args, out, _ ->
-        val (dataPath, strokePath, scriptPath) = args.operands
-        val outPath = args.operands[3]
-        val data = loadData(dataPath)
-        val table = CodeTable.load(mapFile(strokePath), verify = false)
-        // a script made by typing into a dump of its own, then run from scratch as any other
-        args.options["make"]?.let { seed ->
-            File(scriptPath).writeText(StrokeSessionScript.all(StrokeSessionDump(data, table), data, seed.toInt()).joinToString("\n", postfix = "\n"))
-        }
-        val dump = StrokeSessionDump(data, table)
-        val from = System.nanoTime()
-        File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { dump.run(it, w) } }
-        out.appendLine("script in %.0f ms".format(Locale.ROOT, (System.nanoTime() - from) / 1e6))
-        0
-    },
-    Command("table-dump", "<table.data> <inputs.txt> <out.tsv> [--words <pinyin.data>]", 3..3, "words") { args, _, _ ->
-        val (tablePath, inputsPath, outPath) = args.operands
-        val words = args.options["words"]?.let { loadData(it) }?.let { TextWords(it.model, it.wordIndex) }
-        val table = TableDictionary(CodeTable.load(mapFile(tablePath), verify = false))
-        File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { TableDump.run(table, words, it, w) } }
-        0
-    },
-    Command("table-session-dump", "<table.data> <pinyin.data> <script.txt> <out.tsv>", 4..4) { args, _, _ ->
-        val (tablePath, dataPath, scriptPath) = args.operands
-        val outPath = args.operands[3]
-        val table = TableDictionary(CodeTable.load(mapFile(tablePath), verify = false))
-        File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { TableSessionDump.run(table, loadData(dataPath), it, w) } }
-        0
-    },
-    Command("english-dump", "<english.data> <inputs.txt> <out.tsv>", 3..3) { args, _, _ ->
-        val (dataPath, inputsPath, outPath) = args.operands
-        File(outPath).bufferedWriter().use { w ->
-            File(inputsPath).useLines { EnglishDump.run(EnglishData.load(mapFile(dataPath)), it, w) }
-        }
-        0
-    },
-    Command("english-session-dump", "<english.data> <script.txt> <out.tsv>", 3..3) { args, _, _ ->
-        val (dataPath, scriptPath, outPath) = args.operands
-        File(outPath).bufferedWriter().use { w ->
-            File(scriptPath).useLines { EnglishSessionDump.run(EnglishData.load(mapFile(dataPath)), it, w) }
-        }
-        0
-    },
-    Command("phrase-dump", "<dir> <inputs.txt> <out.tsv> [--charinfo <charinfo.data>] [--words <pinyin.data>]", 3..3, "charinfo", "words") { args, _, _ ->
-        val (dir, inputsPath, outPath) = args.operands
-        val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }
-        val dump = PhraseDump(PhraseFiles.texts(File(dir), charInfo, args.options["words"]?.let { loadData(it) }))
-        File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { dump.run(it, w) } }
-        0
-    },
-    Command("reading-dump", "<pinyin.data> <charinfo.data> <inputs.txt> <out.tsv> [--strokes <stroke.data>]", 4..4, "strokes") { args, _, _ ->
-        val (dataPath, infoPath, inputsPath) = args.operands
-        val outPath = args.operands[3]
-        val strokes = args.options["strokes"]?.let { Strokes(CodeTable.load(mapFile(it), verify = false)) { 0f } }
-        val dump = ReadingDump(loadData(dataPath), CharInfo.load(mapFile(infoPath), verify = false), strokes)
-        File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { dump.run(it, w) } }
-        0
     },
     Command("chars", "<pinyin.data>", 1..1) { args, out, _ ->
         CharRanks.report(CharRanks(loadData(args.operands[0])).measure(), out)

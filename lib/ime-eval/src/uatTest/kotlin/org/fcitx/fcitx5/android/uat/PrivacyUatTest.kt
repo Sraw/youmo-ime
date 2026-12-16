@@ -42,7 +42,7 @@ class PrivacyUatTest {
             "${parts[0]} ${parts.drop(1).joinToString("'")} 0.0"
         }
         DictionaryCompiler.compile(listOf(lines.asSequence()), merged, names = listOf("dict-words"))
-        UatEngines.merged(merged)
+        UatEngines.dictionaryFile = merged
         UatEngines.indexes = UatEngines.tempDir("uat-indexes")
         engines.reload()
         assertTrue(engines.addWord("鲸园", "jing yuan"))

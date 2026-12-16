@@ -324,10 +324,10 @@ class HostReplayUatTest {
 
     @Test
     fun keysTypedTogetherAreTappedApartAsTheDevicesDriverTapsThem() = with(HostReplay(engines = UatEngines.fresh(), im = InputMethodCatalog.PINYIN)) {
-        val start = clock.uptimeMillis()
+        val start = uptimeMillis()
         pinyinNine("94")
         // 200 ms between the two taps, as an `input tap` takes
-        assertEquals(200L + 5_000L, clock.uptimeMillis() - start)
+        assertEquals(200L + 5_000L, uptimeMillis() - start)
     }
 
     @Test

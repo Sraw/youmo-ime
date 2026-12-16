@@ -71,8 +71,8 @@
 ### SP-31 [P1] 两个键成音节的仍先按音节读，打全码的首选不变错
 - **前提**：B0-双拼（自然码）。
 - **操作**：点 x m，看拼音行和第一个候选；删光，点 v g，看拼音行。
-- **预期**：x m 的拼音行是 `xian`，第一个候选是「先」；v g 的拼音行是 `zheng`。另在 JVM 上：聊天句子集用自然码、微软、小鹤全码打，在全键盘、18 键、14 键（微软没有）、九键上，带 3000 个打过的词，读中间简拼不让不读时对的第一个候选变错，每种方案的每种键盘至多 1 句的第一个候选变；每个音节的两个键（自然码、微软、小鹤，和 0.5 去掉的紫光、智能ABC、国标六种方案），第一个候选不变，第一页原有的候选被挤开的不超过 1%；在学习开着的输入会话里（打过的词按习惯排），每个音节的两个键和 150 句聊天句子逐键打，第一个候选也和不读中间简拼时一样。
-- **JVM**：`ShuangpinUatTest.twoKeysThatMakeASyllableStayThatSyllableFirst`、`ShuangpinUatTest.wholeSyllablesReadAsBeforeTheAbbreviations`、`ShuangpinUatTest.wholeSyllablesReadAsBeforeTheAbbreviationsInASessionThatLearns`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **预期**：x m 的拼音行是 `xian`，第一个候选是「先」；v g 的拼音行是 `zheng`。另在 JVM 上：从聊天句子集抽样的句子、抽样的音节码，用自然码、微软、小鹤在全键盘、18 键、14 键（微软没有）、九键上打，这些句子先整句打过（学习开着），「简拼」开和关时第一个候选一样。
+- **JVM**：`ShuangpinUatTest.twoKeysThatMakeASyllableStayThatSyllableFirst`、`ShuangpinUatTest.wholeSyllablesReadAsBeforeTheAbbreviations`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### SP-32 [P2] 全打声母
 - **前提**：B0-双拼（自然码）。

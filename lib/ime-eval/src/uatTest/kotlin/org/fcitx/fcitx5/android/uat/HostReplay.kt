@@ -4,36 +4,24 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import java.io.File
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
-import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleData
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleFiles
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleInputs
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.session.Choice
-import org.fcitx.fcitx5.android.engine.session.Offer
 import org.fcitx.fcitx5.android.engine.session.OfferedWord
-import org.fcitx.fcitx5.android.engine.session.Snapshot
 import org.fcitx.fcitx5.android.engine.session.WordOffer
 import org.fcitx.fcitx5.android.host.CandidateEntry
-import org.fcitx.fcitx5.android.host.ChineseConverter
-import org.fcitx.fcitx5.android.host.ChineseModules
-import org.fcitx.fcitx5.android.host.EngineHost
-import org.fcitx.fcitx5.android.host.FilePkgDataDir
 import org.fcitx.fcitx5.android.host.HostCore
 import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.host.HostEvents
 import org.fcitx.fcitx5.android.host.HostStrings
 import org.fcitx.fcitx5.android.host.Key
-import org.fcitx.fcitx5.android.host.KeyRouter
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
-import org.fcitx.fcitx5.android.host.ModuleInputs
-import org.fcitx.fcitx5.android.host.OpenCCData
-import org.fcitx.fcitx5.android.host.Profile
-import org.fcitx.fcitx5.android.host.PunctuationConfig
-import org.fcitx.fcitx5.android.host.PunctuationProfile
-import org.fcitx.fcitx5.android.host.QuickPhraseTable
-import org.fcitx.fcitx5.android.host.VirtualHostClock
 import org.fcitx.fcitx5.android.input.FieldPolicy
 import org.fcitx.fcitx5.android.input.editing.ContextMemory
 import org.fcitx.fcitx5.android.input.editing.FakeEditor
@@ -41,13 +29,10 @@ import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.fcitx.fcitx5.android.input.preedit.CodeRow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import java.io.File
-import java.io.RandomAccessFile
-import java.nio.channels.FileChannel
 
-/** A uat/ case's 操作 replayed through the Kotlin host ([HostCore]) with its modules, a [VirtualHostClock] and a [FakeEditor] field. */
+/** A uat/ case's 操作 replayed through the host ([UatHost]) with its modules and a [FakeEditor] field. */
 class HostReplay(
-    val engines: ScriptedEngines = UatEngines.fresh(),
+    val engines: EngineDoors = UatEngines.fresh(),
     im: String = InputMethodCatalog.PINYIN,
     field: EngineReplay.Field = EngineReplay.Field.TEXT,
     /** [ContextMemory]'s fresh: short in a case, as the engine's own timers run on the clock too. */
@@ -59,11 +44,6 @@ class HostReplay(
     /** The first field's name, as ContextMemory.field names it. */
     private val firstField: String = "field1",
 ) {
-    val clock = VirtualHostClock()
-
-    // the router catches an engine throw (KeyRouter.call) and goes on: rethrown after the key or at the next pause
-    private var crash: Throwable? = null
-
     var field: EngineReplay.Field = field
         private set
 
@@ -109,38 +89,9 @@ class HostReplay(
 
     val remembered = ArrayList<OfferedWord>()
 
-    private val port = object : EngineHost {
-        // every call into the engines: a throw from the bar's paging is a crash as much as a key's
-        private fun <T> caught(call: () -> T): T =
-            try {
-                call()
-            } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-                crash = crash ?: e
-                throw e
-            }
-        override fun event(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?): Snapshot =
-            caught { engines.onEvent(im, event, arg, learning, payload) }
-        override fun candidates(im: String, from: Int, count: Int): List<Choice> = caught { engines.candidates(im, from, count) }
-        override fun offers(im: String, index: Int): Set<Offer> = caught { engines.offers(im, index) }
-        override fun settings(settings: EngineSettings) = Unit
-    }
+    val core = UatHost(MODULES, strings, ::apply)
 
-    private val modules = ChineseModules(
-        ModuleInputs(
-            punctuationProfile = PunctuationProfile.parse(PUNCTUATION),
-            punctuationConfig = PunctuationConfig(halfWidthAfterLatinOrNumber = false),
-            converter = { CONVERTER },
-            withheld = engines::withheld,
-            quickPhraseTable = QUICK_PHRASES,
-            charSelectData = { CHAR_SELECT },
-        ),
-        strings,
-    )
-
-    val core = HostCore(
-        port, clock, Profile.load(null, InputMethodCatalog.LISTED.map { it.name }.toSet(), "Default"),
-        firstRun = true, showInputMethodInformation = false, modules = modules::build,
-    )
+    fun uptimeMillis(): Long = core.uptimeMillis()
 
     val im: String get() = core.currentInputMethod()
 
@@ -194,11 +145,7 @@ class HostReplay(
 
     fun away(millis: Long) = advance(millis)
 
-    // every wait moves both clocks: engine timing (a table's space after a commit) sees a device's gaps
-    private fun advance(millis: Long) {
-        clock.advance(millis)
-        UatEngines.Clock.away(millis)
-    }
+    private fun advance(millis: Long) = core.advance(millis)
 
     /** The client preedit (with the preedit capability). */
     var clientPreedit: String = ""
@@ -215,7 +162,7 @@ class HostReplay(
     // the service's commitText: field and memory, nothing told (the engine knows its own commits)
     private fun commit(text: String) {
         editor.commitText(text, 1)
-        memory.committed(text, -1, clock.uptimeMillis())
+        memory.committed(text, -1, uptimeMillis())
     }
     private var recall = false
 
@@ -226,9 +173,6 @@ class HostReplay(
     private var switched = false
 
     init {
-        core.events += HostEvents(::apply)
-        // the router's half of HostCore.configure: without it English suggests regardless of settings
-        core.router.options = KeyRouter.Options(engines.settings.pageSize, engines.settings.englishSuggest)
         core.setInputMethods(inputMethods)
         focus("", name = firstField)
         // on the field's context, as the language key switches (fcitx switches the active context's)
@@ -423,7 +367,7 @@ class HostReplay(
             PendingInputPolicy.Resolution.CommitAsTyped -> {
                 pressing = true
                 try {
-                    core.sendKey(Key(KeySyms.RETURN))
+                    core.sendKey(KeySyms.RETURN)
                 } finally {
                     pressing = false
                 }
@@ -448,8 +392,8 @@ class HostReplay(
         if (sym == KeySyms.RETURN) floatingShown++
         pressing = true
         try {
-            core.sendKey(Key(sym))
-            core.sendKey(Key(sym), release = true)
+            core.sendKey(sym)
+            core.sendKey(sym, release = true)
         } finally {
             pressing = false
         }
@@ -459,7 +403,7 @@ class HostReplay(
 
     /** A screen key; one no one takes comes back as a key event the app types. */
     fun key(sym: Int, states: Int = 0, payload: Action? = null) {
-        core.sendKey(Key(sym, states), virtual = true, payload = payload)
+        core.sendKey(sym, states, virtual = true, payload = payload)
         recalled()
     }
 
@@ -471,14 +415,10 @@ class HostReplay(
         }
         while (recall) {
             recall = false
-            core.sendKey(Key(EngineReplay.UNICODE_KEYSYM + Keyboard.RECALL, HostKeyStates.VIRTUAL), virtual = true)
+            core.sendKey(EngineReplay.UNICODE_KEYSYM + Keyboard.RECALL, HostKeyStates.VIRTUAL, virtual = true)
         }
         // after every key, not only at a pause: a case ending on a bare key() must not pass over a crash
-        rethrow()
-    }
-
-    private fun rethrow() {
-        crash?.let { crash = null; throw AssertionError("the engine threw", it) }
+        core.rethrow()
     }
 
     private fun tap(sym: Int) {
@@ -489,7 +429,7 @@ class HostReplay(
     fun pause() {
         recalled()
         advance(PAUSE_MILLIS)
-        rethrow()
+        core.rethrow()
     }
 
     private fun app(sym: Int, virtual: Boolean) {
@@ -575,7 +515,7 @@ class HostReplay(
         val cursor = editor.selectionStart
         val text = editor.text
         val selected = editor.selectionEnd != cursor
-        val c = policy.told(clock.uptimeMillis(), { text.substring(0, cursor) }, { text.substring(cursor) }, started, selected) ?: return
+        val c = policy.told(uptimeMillis(), { text.substring(0, cursor) }, { text.substring(cursor) }, started, selected) ?: return
         contextTold = c.before
         contextSaid = c.said
         val offers = engines.context(
@@ -601,14 +541,27 @@ class HostReplay(
         private val FCITX5: File? get() = System.getProperty("uat.fcitx5")?.let(::File)
             ?.also { check(it.isDirectory) { "uat.fcitx5 $it is not a directory" } }
 
-        val QUICK_PHRASES: QuickPhraseTable by lazy { FCITX5?.let { QuickPhraseTable.load(listOf(FilePkgDataDir(it))) } ?: QuickPhraseTable.EMPTY }
+        private val CHAR_SELECT: ByteArray? by lazy { FCITX5?.let { File(it, "unicode/charselectdata") }?.takeIf { it.isFile }?.readBytes() }
 
-        val CHAR_SELECT: ByteArray? by lazy { FCITX5?.let { File(it, "unicode/charselectdata") }?.takeIf { it.isFile }?.readBytes() }
+        // OpenCC s2tw as the app's data has it (compileOpenccData)
+        private val CONVERTER: ByteArray? by lazy {
+            System.getProperty("uat.assets")?.split(File.pathSeparator)?.map { File(it, "engine/opencc-s2tw.data") }?.firstOrNull { it.isFile }?.readBytes()
+        }
 
-        // OpenCC s2tw as the app maps it (compileOpenccData)
-        val CONVERTER: ChineseConverter? by lazy {
-            System.getProperty("uat.assets")?.split(File.pathSeparator)?.map { File(it, "engine/opencc-s2tw.data") }?.firstOrNull { it.isFile }
-                ?.let { f -> RandomAccessFile(f, "r").use { ChineseConverter.s2tw(OpenCCData.read(it.channel.map(FileChannel.MapMode.READ_ONLY, 0, it.length()))) } }
+        private val MODULES: RsModuleInputs by lazy {
+            val quickPhrases = FCITX5?.let { home ->
+                home.walkTopDown().filter { it.isFile && it.relativeTo(home).invariantSeparatorsPath.startsWith("data/") }
+                    .associate { it.relativeTo(home).invariantSeparatorsPath to it.readBytes() }
+            }
+            val files = RsModuleFiles(
+                punctuation = PUNCTUATION, punctuationEnabled = true, halfWidthAfterLatinOrNumber = false, typePairedTogether = false,
+                chttransEnabled = emptyList(), quickPhraseDirs = listOfNotNull(quickPhrases), mine = emptyList(), used = emptyList(),
+            )
+            val data = object : RsModuleData {
+                override fun converter() = CONVERTER
+                override fun charSelectData() = CHAR_SELECT
+            }
+            RsModuleInputs(files, data, background = false)
         }
 
         // the punctuation table the app ships (punc.mb.zh_CN)

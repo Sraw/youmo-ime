@@ -221,12 +221,12 @@ class NineKeysUatTest {
         assertTrue("fengh $part", "奉化" in part.take(3))
     }
 
-    /** The digit keys under 连按 at [timeout] ms, read as T9Keyboard.resolve does on the replay's [HostReplay.clock]. */
+    /** The digit keys under 连按 at [timeout] ms, read as T9Keyboard.resolve does on the replay's [HostReplay.uptimeMillis]. */
     private class Presses(val replay: HostReplay, timeout: Long = 600) {
         private val tap = MultiTap(timeout)
 
         private fun press(digit: Char) {
-            val letter = tap.press(digit, NineKeyLetters.STANDARD.letters(digit), replay.clock.uptimeMillis())
+            val letter = tap.press(digit, NineKeyLetters.STANDARD.letters(digit), replay.uptimeMillis())
             if (letter == null) {
                 replay.key(EngineReplay.symOf(Keyboard.pinyinNineKey(digit)))
             } else {
