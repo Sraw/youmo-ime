@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Other input methods' files as the Kotlin engine reads them (`parity/user-imports/imports.tsv`, recorded by
-//! ime-eval's UserImportParityTest from `imports-in.txt` and `tries.bin`): zstd frames whole, cut and with bytes set,
+//! Other input methods' files as the Kotlin engine reads them (`parity/user-imports/imports.tsv` from `imports-in.txt` and `tries.bin`): zstd frames whole, cut and with bytes set,
 //! libime pinyin dictionaries (fixtures and generated tries), Sogou .scel files, and list lines' counts.
 
 use std::collections::HashMap;

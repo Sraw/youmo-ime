@@ -1,5 +1,4 @@
-//! What the user set on the keys as Kotlin's ime-core reads, changes, migrates and writes it (parity/keys/, written by
-//! ime-eval's KeySettingsParityTest).
+//! What the user set on the keys as Kotlin's ime-core reads, changes, migrates and writes it (parity/keys/).
 
 mod keys;
 

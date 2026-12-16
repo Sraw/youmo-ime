@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The append-only logs the engine keeps (`engine/store`): `learn.log`'s framing, read and written byte for
-//! byte as the Kotlin engine does, so a phone's log carries over.
+//! The append-only logs the engine keeps (`engine/store`): `learn.log`'s framing, the same bytes
+//! as earlier versions wrote, so a phone's log carries over.
 
 mod java_io;
 mod record_store;

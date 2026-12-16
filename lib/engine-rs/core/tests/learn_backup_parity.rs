@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Learning's backups and the controls around them against the Kotlin engine (`parity/learn-backup`, recorded by
-//! ime-eval's LearnBackupParityTest): long-press menus' rows, ops and reasons; sessions of typing on a log with
+//! Learning's backups and the controls around them against the Kotlin engine (`parity/learn-backup`): long-press menus' rows, ops and reasons; sessions of typing on a log with
 //! automatic backups, copies, every backup op, restores of this install's and other installs' backups (an older
 //! build's, a later build's, a bare log, an export, garbled and torn ones), 退回恢复前, clears, restore stashes taken
 //! (one resumed), install ids and the lexicon page's lists; held to the file, state, lists and files after each act.

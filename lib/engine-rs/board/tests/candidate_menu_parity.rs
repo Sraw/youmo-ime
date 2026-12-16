@@ -1,5 +1,4 @@
-//! A held candidate's menu and its head as Kotlin's ime-core has them (parity/panels/, written by ime-eval's
-//! CandidateMenuParityTest).
+//! A held candidate's menu and its head as Kotlin's ime-core has them (parity/panels/).
 
 #[path = "keys/choices.rs"]
 #[allow(dead_code)]

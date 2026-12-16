@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What the Kotlin `LearnState` makes of made-up `learn.log`s, record by record (`parity/learn`, recorded by
-//! ime-eval's LearnParityTest), held to the Rust state's: snapshot bytes, changes, undo rows and versions.
+//! What the Kotlin `LearnState` makes of made-up `learn.log`s, record by record (`parity/learn`), held to the Rust state's: snapshot bytes, changes, undo rows and versions.
 
 use std::fmt::Write;
 use std::path::PathBuf;

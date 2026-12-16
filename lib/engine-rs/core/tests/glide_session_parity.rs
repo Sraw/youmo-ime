@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin GlideSession's steps (`parity/glide-session/`, recorded by ime-eval's GlideSessionParityTest): pinyin
+//! The Kotlin GlideSession's steps (`parity/glide-session/`): pinyin
 //! and 双拼 glides over the decoder's fixture, 五笔 and 仓颉 ones over the table goldens' tables, each over the same
 //! stand-in input method, held to the Rust session's byte for byte.
 

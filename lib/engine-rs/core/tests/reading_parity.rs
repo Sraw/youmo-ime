@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The Kotlin engine's readings (candidates' pinyin and zhuyin, character and word cards, tones) over small made-up
-//! files (`parity/reading/`, recorded by ime-eval's ReadingParityTest), held to the Rust port's byte for byte.
+//! files (`parity/reading/`), held to the Rust port's byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;

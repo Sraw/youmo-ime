@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Merged dictionaries both ways (`parity/user/dict-N.src`, `.ymd` and `dict.tsv`, recorded by ime-eval's
-//! UserDictionaryParityTest): the Rust compiler makes Kotlin's bytes of the same sources, and the Rust reader reads in
+//! Merged dictionaries both ways (`parity/user/dict-N.src`, `.ymd` and `dict.tsv`): the Rust compiler makes Kotlin's bytes of the same sources, and the Rust reader reads in
 //! Kotlin's bytes what the Kotlin reader does.
 
 use std::fmt::Write;

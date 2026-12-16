@@ -2,8 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The Kotlin engine's answers behind its doors over scripts on the made-up `fixture.data`, the made-up emoji and
-//! 拆字 files, the English fixture, the 笔画 goldens' `stroke.data` and the table goldens' tables (`parity/engine/`,
-//! recorded by ime-eval's EngineParityTest), held to the Rust `Engines`' byte for byte.
+//! 拆字 files, the English fixture, the 笔画 goldens' `stroke.data` and the table goldens' tables (`parity/engine/`), held to the Rust `Engines`' byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;

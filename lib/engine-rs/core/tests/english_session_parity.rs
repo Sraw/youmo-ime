@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin English session driven by scripts over the made-up `english.data` (`parity/english-session/`,
-//! recorded by ime-eval's EnglishSessionParityTest), held to the Rust session's byte for byte.
+//! The Kotlin English session driven by scripts over the made-up `english.data` (`parity/english-session/`), held to the Rust session's byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::english::{EnglishData, session_dump};

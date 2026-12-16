@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! A table session driven by a script, in the pinyin session dump's format (ime-eval's `TableSessionDump`, whose doc
+//! A table session driven by a script, in the pinyin session dump's format (ime-eval's `TableSessionDump` at the tag v0.7.3, whose doc
 //! gives the settings and questions): the Kotlin session's lines are held to these byte for byte
 //! (`parity/table-session/`, specs/rust-engine.md).
 

@@ -1,4 +1,4 @@
-//! The golden files of parity/ (written by ime-eval from Kotlin's ime-core): a script and what was answered, a line for
+//! The golden files of parity/ (first written by Kotlin's ime-core): a script and what was answered, a line for
 //! each of its lines.
 
 use std::fmt::Display;

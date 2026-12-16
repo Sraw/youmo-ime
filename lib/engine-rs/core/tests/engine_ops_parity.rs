@@ -3,7 +3,7 @@
 
 //! The Kotlin engine's management beyond typing over hand-written scripts on the made-up `fixture.data` (removals,
 //! exports, imports, backups and a restore's stash over a user directory, 生僻字屏蔽, the sentence models, English's
-//! list, the dictionary's readings; `parity/engine-ops/`, recorded by ime-eval's EngineOpsParityTest), held to the
+//! list, the dictionary's readings; `parity/engine-ops/`), held to the
 //! Rust `Engines`' byte for byte.
 
 use std::path::PathBuf;

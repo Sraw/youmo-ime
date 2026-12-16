@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Word lists as the Kotlin engine reads and writes them (`parity/user-imports/lists.tsv`, recorded by ime-eval's
-//! UserWordListParityTest from `lists-in.txt` and `lists-ops.txt`): files of every layout, charset and flaw through
+//! Word lists as the Kotlin engine reads and writes them (`parity/user-imports/lists.tsv` from `lists-in.txt` and `lists-ops.txt`): files of every layout, charset and flaw through
 //! DictionaryFormat's analysis, WordListFiles and WordLists' line readers, and the lists' files changed op by op.
 
 use std::collections::HashMap;

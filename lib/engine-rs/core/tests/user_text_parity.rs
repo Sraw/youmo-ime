@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Words as text, as the Kotlin engine reads them (`parity/user/text.tsv`, recorded by ime-eval's
-//! UserTextParityTest from `text-in.txt`): libime dictionary lines, word packs, likeliest readings and a typed
+//! Words as text, as the Kotlin engine reads them (`parity/user/text.tsv` from `text-in.txt`): libime dictionary lines, word packs, likeliest readings and a typed
 //! history's rows, held to the Rust ones byte for byte.
 
 use std::collections::BTreeSet;

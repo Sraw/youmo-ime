@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What the Kotlin user model and the decoder over it make of made-up learning logs and scripts (`parity/user`,
-//! recorded by ime-eval's UserParityTest), held to the Rust ones byte for byte.
+//! What the Kotlin user model and the decoder over it make of made-up learning logs and scripts (`parity/user`), held to the Rust ones byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;

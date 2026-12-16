@@ -3,7 +3,7 @@
 
 //! The Kotlin engine following voice text over hand-written scripts on the made-up `voice.data` (edits asked about,
 //! remembered and taken back, the user's words offered and put in, n-best lists reranked, same-sounding writings;
-//! `parity/engine-ops/voice-*.tsv`, recorded by ime-eval's VoiceOpsParityTest), held to the Rust `Engines`' byte for
+//! `parity/engine-ops/voice-*.tsv`), held to the Rust `Engines`' byte for
 //! byte.
 
 use std::path::PathBuf;

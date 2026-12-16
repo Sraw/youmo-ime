@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! youmo-ime's input method engine, in Rust: the same data files and the same answers as the Kotlin engine
-//! of `lib/ime-core` (`engine/`), which it replaces part by part (specs/rust-engine.md).
+//! youmo-ime's input method engine, in Rust: every platform's (specs/rust-engine.md).
 //!
 //! What is here: the data container and `pinyin.data` read in place ([`data`]), full pinyin cut into
 //! syllables ([`pinyin`]), the decoder that reads them as words and sentences ([`lattice`]), the table input
@@ -10,8 +9,8 @@
 //! from the recognizer's readings and the recognizer's inputs from ink ([`handwriting`]), English ([`english`]),
 //! glide typing ([`glide`]), the sentence models ([`rerank`]), voice's post-processing ([`voice`]), custom phrases
 //! ([`phrase`]), the user's words and imports ([`user`]), learning with its `learn.log` ([`learn`], [`store`]),
-//! the sessions ([`session`]) and the engine that makes them ([`runtime`]). Every score is the Kotlin engine's to
-//! the bit, which the parity checks hold it to.
+//! the sessions ([`session`]) and the engine that makes them ([`runtime`]). Scores are the same to
+//! the bit on every platform, which the golden files hold them to.
 
 pub mod data;
 pub mod dump;

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! Sessions of typing on the Kotlin `LearnLog` with a `LearningControl` attached, under a made-up clock
-//! (`parity/learn-control`, recorded by ime-eval's LearnControlParityTest): acts taken back, 清掉最近, 清空学到的,
+//! (`parity/learn-control`): acts taken back, 清掉最近, 清空学到的,
 //! the older builds' files set aside and dropped; held to the Rust control's file, state and files after each act.
 
 use std::collections::HashMap;

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin engine's English over a small made-up `english.data` (`parity/english/`, recorded by ime-eval's
-//! EnglishParityTest), held to the Rust engine's byte for byte.
+//! The Kotlin engine's English over a small made-up `english.data` (`parity/english/`), held to the Rust engine's byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::english::{EnglishData, dump};

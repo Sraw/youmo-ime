@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The Kotlin engine's phrase answers (拆字, custom phrases, common words, emoji, character info) over small
-//! made-up files (`parity/phrase/`, recorded by ime-eval's PhraseParityTest), held to the Rust port's byte for byte.
+//! made-up files (`parity/phrase/`), held to the Rust port's byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;

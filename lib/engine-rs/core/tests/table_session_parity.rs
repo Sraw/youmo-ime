@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The Kotlin table session's every snapshot and answer over scripts of a typist on the made-up tables of
-//! `parity/table/` (`parity/table-session/`, recorded by ime-eval's TableSessionParityTest with the decoder's fixture
+//! `parity/table/` (`parity/table-session/` with the decoder's fixture
 //! as the word model and pinyin), held to the Rust session's byte for byte.
 
 use std::path::PathBuf;

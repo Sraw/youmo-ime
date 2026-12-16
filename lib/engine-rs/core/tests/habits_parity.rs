@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The habits sessions read and learn by (`parity/habits`, recorded by ime-eval's HabitsParityTest), held to the
+//! The habits sessions read and learn by (`parity/habits`), held to the
 //! Rust ones: sessions of acts through a `LogHabits` over an in-memory log (rows from `commit_rows` and `keyed_rows`,
 //! `habit_ranker` asked) with every query after each act; `LastWord` over made-up texts; `Simplifier` over the app's
 //! OpenCC tables.

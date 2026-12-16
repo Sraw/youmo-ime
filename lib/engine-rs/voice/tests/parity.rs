@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The golden files of parity/voice (ime-eval's VoiceParityTest): made-up sound, texts and talks, what ime-core's voice
+//! The golden files of parity/voice: made-up sound, texts and talks, what ime-core's voice
 //! classes said of each, every line. A line's fields are apart by tabs, a tab, line break or backslash in one escaped.
 
 mod common;

@@ -20,6 +20,8 @@ on:
       - "app/src/main/res/**"
       - "lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/input/**"
       - "lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/table/**"
+      # the roots and shapes a key is drawn with, through the engine
+      - "lib/engine-rs/core/src/table/**"
       - "lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/InputMethodCatalog.kt"
       # the yield rules (scene.rules.KeyMarks) and the scene layout the test checks
       - "lib/keyboard-scene/src/commonMain/**"

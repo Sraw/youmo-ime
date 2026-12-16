@@ -1,5 +1,4 @@
-//! What opening the app shows, as Kotlin's `GuidePolicy` decides (parity/settings/guide-*, written by ime-eval's
-//! GuidePolicyParityTest); each decision written as Kotlin's data classes print themselves.
+//! What opening the app shows, as Kotlin's `GuidePolicy` decides (parity/settings/guide-*); each decision written as Kotlin's data classes print themselves.
 // contract: parity/settings/guide-*, Kotlin GuidePolicy's answers as ime-eval wrote them
 
 use youmo_settings::guide::{self, Decision, Entry, GuidePage, GuideState, Intro};
