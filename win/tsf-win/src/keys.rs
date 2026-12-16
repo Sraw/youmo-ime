@@ -1,5 +1,7 @@
 //! Windows' virtual keys as fcitx's keysyms.
 
+use youmo_wire::message::Key;
+
 const SHIFT: i32 = 1;
 const CTRL: i32 = 1 << 2;
 const ALT: i32 = 1 << 3;
@@ -36,6 +38,10 @@ pub fn types(sym: i32, states: i32) -> Option<char> {
     let sym = if matches!(sym, 0xffaa..=0xffb9 | 0xffbd) { sym - 0xff80 } else { sym };
     let c = u8::try_from(sym).ok().filter(|c| (b' '..=b'~').contains(c))?;
     (states & !SHIFT == 0).then_some(c.into())
+}
+
+pub fn is_letter(key: &Key) -> bool {
+    types(key.sym, key.states).is_some_and(|c| c.is_ascii_alphabetic())
 }
 
 /// Whether the key may do something to a program's text: not one that only goes with others, nor one of no name.

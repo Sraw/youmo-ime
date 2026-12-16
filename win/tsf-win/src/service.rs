@@ -76,6 +76,8 @@ pub struct State {
     entered: Cell<u32>,
     // the program has more rights than the engine
     elevated: Cell<bool>,
+    // in a word whose letters so far went to the program, as no engine heard them: the rest of it goes there too
+    unheard: Cell<bool>,
     // the last key, and when
     asked: Cell<Option<(Pressed, i64)>>,
     shown: RefCell<Shown>,
@@ -135,6 +137,7 @@ impl TextService {
             field: RefCell::default(),
             entered: Cell::new(0),
             elevated: Cell::new(true),
+            unheard: Cell::new(false),
             asked: Cell::new(None),
             shown: RefCell::default(),
             window: RefCell::default(),
@@ -253,6 +256,7 @@ impl State {
 
     fn finish(&self) {
         if let Some(field) = self.field() {
+            self.unheard.set(self.unheard.get() || field.text.composing());
             self.leave(&field.text);
         }
     }
@@ -415,6 +419,7 @@ impl TextService_Impl {
                 let _ = unsafe { source.UnadviseSink(cookie) };
             }
         }
+        self.unheard.set(false);
         let number = self.entered.get().wrapping_add(1);
         self.entered.set(number);
         let field = context.map(|context| {
@@ -640,8 +645,11 @@ impl TextService_Impl {
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))) else { return Ok(false) };
             let Some(Field { number: context, .. }) = self.typed_in(field, up) else { return Ok(false) };
             let would = match self.ask(Request::WouldTake { context, key }) {
-                Some(Reply { answer: Answer::Would(would), .. }) => would,
-                _ => return Ok(false),
+                Some(Reply { answer: Answer::Would(would), .. }) => !self.goes_on(&key, up) && would,
+                _ => {
+                    self.unheard.set(self.unheard.get() || !up && keys::is_letter(&key));
+                    return Ok(false);
+                }
             };
             if !would {
                 self.tell(Request::Seen { context, key });
@@ -660,6 +668,9 @@ impl TextService_Impl {
             let field = context.ok()?;
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))) else { return Ok(false) };
             let Some(Field { number: context, .. }) = self.typed_in(field, up) else { return Ok(false) };
+            if self.goes_on(&key, up) {
+                return Ok(false);
+            }
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
                 let taken = shown.taken;
@@ -669,12 +680,21 @@ impl TextService_Impl {
                 }
                 return Ok(taken);
             }
+            self.unheard.set(self.unheard.get() || !up && keys::is_letter(&key));
             // The engine went between the question, which said yes, and this. Not every program types a key it was told
             // is taken, so its character goes in here.
             let typed = keys::types(key.sym, key.states).filter(|_| was_up && !up);
             Ok(typed.is_some_and(|c| self.type_in(c)))
         };
         Ok(guard(key).unwrap_or(false).into())
+    }
+
+    // Whether the key is of a word begun with no engine, which any other key ends.
+    fn goes_on(&self, key: &Key, up: bool) -> bool {
+        if !up && !keys::is_letter(key) && keys::acts(key.sym) {
+            self.unheard.set(false);
+        }
+        self.unheard.get() && keys::is_letter(key)
     }
 
     fn type_in(&self, c: char) -> bool {

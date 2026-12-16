@@ -1018,8 +1018,11 @@ fn an_engine_gone_leaves_the_letters_and_the_next_one_starts_anew() {
     assert_eq!(p.field.text(), "niha");
     p.engine = next;
     p.connect();
-    p.types("b ");
-    assert_eq!(p.field.text(), "nihaB");
+    // the word it went in stays letters to its end
+    p.types("o");
+    assert!(p.window().is_none());
+    p.types(" b ");
+    assert_eq!(p.field.text(), "nihao B");
 }
 
 #[test]
@@ -1033,8 +1036,8 @@ fn an_engine_gone_after_its_answer_does_not_take_the_letters_with_it() {
     p.engine = next;
     p.connect();
     assert_eq!(p.field.text(), "ni");
-    p.types("h ");
-    assert_eq!(p.field.text(), "niH");
+    p.types("h b ");
+    assert_eq!(p.field.text(), "nih B");
 }
 
 #[test]
