@@ -554,7 +554,9 @@ impl RustEngine {
             };
             let files = start.user_dir.clone().map(|d| {
                 let _ = std::fs::create_dir_all(&d);
-                Arc::new(StdFiles::new(d)) as Arc<dyn UserFiles>
+                let files = Arc::new(StdFiles::new(d));
+                // for its renames, which a scanner on the file would fail on Windows
+                if cfg!(windows) { Arc::new(mapped::MappedFiles(files)) } else { files as Arc<dyn UserFiles> }
             });
             let (le, lt) = (listener.clone(), listener.clone());
             let made = Made {
