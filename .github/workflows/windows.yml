@@ -110,6 +110,38 @@ jobs:
           cargo build --locked --release
           cargo test --locked --release
 
+      # 32-bit programs load a DLL of their own kind; the engine stays one
+      - name: Build the text service for 32-bit programs and load it
+        if: matrix.arch == 'x86_64'
+        working-directory: win
+        run: |
+          cargo build --locked --release --target i686-pc-windows-msvc -p youmo-tip
+          cargo build --locked --release --target i686-pc-windows-msvc -p youmo-winprobe --bin youmo-field
+          $dir = "target/i686-pc-windows-msvc/release"
+          & tools/load.ps1 "$dir/youmo-field.exe" (Resolve-Path "$dir/youmo_tip.dll") 'x86 32' youmo_tip.dll
+
+      # On ARM one file is registered for ARM64 and x64 programs, and each is to get the DLL of its own kind from it
+      - name: Load the text service from ARM64 and x64 programs through the one file
+        if: matrix.arch == 'aarch64'
+        working-directory: win
+        run: |
+          cargo build --locked --release --target x86_64-pc-windows-msvc -p youmo-tip
+          cargo build --locked --release --target x86_64-pc-windows-msvc -p youmo-winprobe --bin youmo-field
+          $dir = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/youmo"
+          Copy-Item target/release/youmo_tip.dll "$dir/youmo_tip_arm64.dll"
+          Copy-Item target/x86_64-pc-windows-msvc/release/youmo_tip.dll "$dir/youmo_tip_x64.dll"
+          python tools/arm64x.py $dir
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $arm64 = 'target/release/youmo-field.exe'
+          $x64 = 'target/x86_64-pc-windows-msvc/release/youmo-field.exe'
+          & tools/load.ps1 $arm64 "$dir\youmo_tip.dll" 'aarch64 64' youmo_tip_arm64.dll
+          & tools/load.ps1 $x64 "$dir\youmo_tip.dll" 'x86_64 64' youmo_tip_x64.dll
+          # and as Windows has it: registered, made by COM
+          $r = Start-Process regsvr32.exe -ArgumentList '/s', "`"$dir\youmo_tip.dll`"" -Wait -PassThru
+          if ($r.ExitCode -ne 0) { throw "regsvr32 exited $($r.ExitCode)" }
+          & tools/load.ps1 $arm64 '' 'aarch64 64' youmo_tip_arm64.dll
+          & tools/load.ps1 $x64 '' 'x86_64 64' youmo_tip_x64.dll
+
       - name: Probe file semantics
         working-directory: win
         run: |
