@@ -891,6 +891,87 @@ fn a_click_on_the_mode_and_the_systems_switch_turn_it_once_each() {
     assert_eq!(turns(), 3);
 }
 
+// which is chosen and all of them, at each change; None: no more of them
+type Seen = Rc<RefCell<Vec<(Option<u32>, Vec<String>)>>>;
+
+// a program that draws the candidates itself
+#[implement(ITfUIElementSink, Agile = false)]
+struct Game {
+    manager: Here<ITfUIElementMgr>,
+    seen: Here<Seen>,
+}
+
+impl Game_Impl {
+    fn list(&self, id: u32) -> Result<()> {
+        // SAFETY: on the manager's thread.
+        unsafe {
+            let list: ITfCandidateListUIElement = self.manager.GetUIElement(id)?.cast()?;
+            let texts = (0..list.GetCount()?)
+                .map(|i| Ok(String::from_utf16_lossy(&list.GetString(i)?)))
+                .collect::<Result<Vec<_>>>()?;
+            self.seen.borrow_mut().push((list.GetSelection().ok(), texts));
+        }
+        Ok(())
+    }
+}
+
+impl ITfUIElementSink_Impl for Game_Impl {
+    fn BeginUIElement(&self, id: u32, show: *mut BOOL) -> Result<()> {
+        // SAFETY: the caller's own.
+        unsafe { *show = false.into() };
+        self.list(id)
+    }
+    fn UpdateUIElement(&self, id: u32) -> Result<()> {
+        self.list(id)
+    }
+    fn EndUIElement(&self, _: u32) -> Result<()> {
+        self.seen.borrow_mut().push((None, Vec::new()));
+        Ok(())
+    }
+}
+
+#[test]
+fn a_program_that_shows_the_candidates_itself_gets_them_and_there_is_no_window() {
+    let p = Program::new();
+    let (manager, seen) = (p.manager.cast::<ITfUIElementMgr>().unwrap(), Rc::new(RefCell::new(Vec::new())));
+    let game: ITfUIElementSink = Game { manager: Here::new(manager.clone()), seen: Here::new(seen.clone()) }.into();
+    let source: ITfSource = p.manager.cast().unwrap();
+    // SAFETY: the cookie this source gave is given back below.
+    let cookie = unsafe { source.AdviseSink(&ITfUIElementSink::IID, &game).unwrap() };
+    p.types("ni");
+    assert!(p.window().is_none());
+    let texts = p.service.shown.borrow().candidates.iter().map(|c| c.text.clone()).collect::<Vec<_>>();
+    assert_eq!(seen.borrow().last().unwrap(), &(Some(0), texts.clone()));
+    let told = seen.borrow().len();
+    p.service.place_again();
+    assert_eq!(seen.borrow().len(), told, "nothing new is not told");
+    let list = p.service.list.borrow().clone().unwrap();
+    let element = list.element().cast::<ITfCandidateListUIElementBehavior>().unwrap();
+    // SAFETY: on its thread.
+    unsafe {
+        element.Show(true).unwrap();
+        assert!(p.window().is_some() && element.IsShown().unwrap().as_bool());
+        element.Show(false).unwrap();
+        assert!(p.window().is_none() && !element.IsShown().unwrap().as_bool());
+        assert!(element.SetSelection(texts.len() as u32).is_err());
+        element.SetSelection(1).unwrap();
+        element.Finalize().unwrap();
+    }
+    assert_eq!(p.field.text(), texts[1]);
+    assert_eq!(seen.borrow().last().unwrap(), &(None, Vec::new()));
+    p.types("ha");
+    // SAFETY: as above.
+    unsafe {
+        let list = p.service.list.borrow().clone().unwrap();
+        list.element().cast::<ITfCandidateListUIElementBehavior>().unwrap().Abort().unwrap();
+        source.UnadviseSink(cookie).unwrap();
+    }
+    assert_eq!(p.field.text(), format!("{}ha", texts[1]));
+    assert_eq!(p.engine.resets(), 1);
+    p.types("ni");
+    assert!(p.window().is_some());
+}
+
 #[test]
 fn a_code_is_underlined_while_it_is_typed() {
     let p = Program::new();

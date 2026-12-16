@@ -17,6 +17,8 @@ mod edit;
 #[cfg(windows)]
 mod engine;
 #[cfg(windows)]
+mod list;
+#[cfg(windows)]
 mod mode;
 #[cfg(windows)]
 mod module;

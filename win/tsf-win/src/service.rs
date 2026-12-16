@@ -7,6 +7,7 @@ use crate::edit::{Edited, edit};
 use crate::engine::Dialer;
 use crate::guard;
 use crate::keys::{self, Held};
+use crate::list::List;
 use crate::mode::Mode;
 use crate::module::{Alive, Here};
 use crate::open::Open;
@@ -79,6 +80,8 @@ pub struct State {
     asked: Cell<Option<(Pressed, i64)>>,
     shown: RefCell<Shown>,
     window: RefCell<Option<Rc<Window>>>,
+    // the candidates as told to the program, while there are any
+    list: RefCell<Option<List>>,
     // where the window was put last, for a field not laid out yet
     at: Cell<RECT>,
 }
@@ -135,6 +138,7 @@ impl TextService {
             asked: Cell::new(None),
             shown: RefCell::default(),
             window: RefCell::default(),
+            list: RefCell::default(),
             at: Cell::default(),
         };
         TextService { here: Here::new(state), _alive: Alive::new() }
@@ -265,9 +269,38 @@ impl State {
     }
 
     fn hide(&self) {
+        self.hide_window();
+        let list = self.list.take();
+        if let Some(list) = list {
+            list.end();
+        }
+    }
+
+    fn hide_window(&self) {
         if let Some(w) = self.window() {
             w.hide();
         }
+    }
+
+    pub fn window_visible(&self) -> bool {
+        self.window().is_some_and(|w| w.visible())
+    }
+
+    // Tells the program of the candidates; whether our window is to show them.
+    fn list(&self, text: &Text, shown: &Shown) -> bool {
+        let before = self.list.borrow().clone();
+        if let Some(list) = before {
+            list.update(shown.clone());
+            return list.ours();
+        }
+        let Some(on) = self.on.borrow().clone() else { return true };
+        // SAFETY: a plain question.
+        let begun = unsafe { text.context.GetDocumentMgr() }
+            .and_then(|document| List::begin(&on.manager, on.service, document, shown.clone()));
+        let Ok(list) = begun else { return true };
+        let ours = list.ours();
+        self.list.replace(Some(list));
+        ours
     }
 
     // Puts what is due into the field; false: it never goes in.
@@ -471,6 +504,12 @@ impl TextService_Impl {
         });
     }
 
+    pub fn place_again(&self) {
+        if let Some(field) = self.field() {
+            self.place(&field.text);
+        }
+    }
+
     // in an edit session
     fn show(&self, text: &Rc<Text>, cookie: u32) {
         if self.field().is_none_or(|f| !Rc::ptr_eq(&f.text, text)) {
@@ -490,6 +529,10 @@ impl TextService_Impl {
             self.hide();
             return Ok(());
         };
+        if !self.list(text, &shown) {
+            self.hide_window();
+            return Ok(());
+        }
         let mut at = RECT::default();
         // SAFETY: in the caller's edit session; out parameters.
         let (laid_out, owner) = unsafe {
@@ -504,14 +547,14 @@ impl TextService_Impl {
             Err(e) if e.code() == TF_E_NOLAYOUT => match self.window() {
                 Some(w) if w.owner() == owner && w.visible() => at = self.at.get(),
                 _ => {
-                    self.hide();
+                    self.hide_window();
                     return Ok(());
                 }
             },
             Err(e) => return Err(e),
             // scrolled out of sight
             Ok(()) if at == RECT::default() => {
-                self.hide();
+                self.hide_window();
                 return Ok(());
             }
             Ok(()) => {}
@@ -545,7 +588,7 @@ impl TextService_Impl {
         Window::new(owner, move |index| service.pick(index))
     }
 
-    fn pick(&self, index: u32) {
+    pub fn pick(&self, index: u32) {
         let text = self.shown.borrow().candidates.get(index as usize).map(|c| c.text.clone());
         let (Some(text), Some(field)) = (text, self.field()) else { return };
         if let Some(Reply { answer: Answer::Shown(shown), .. }) =
@@ -580,7 +623,7 @@ impl TextService_Impl {
     }
 
     // A key the program gets may change its text, where the next letter would overwrite the composition and all in it.
-    fn give_up(&self) {
+    pub fn give_up(&self) {
         if let Some(field) = self.field().filter(|f| f.text.composing()) {
             self.leave(&field.text);
             self.ask(Request::Reset { context: field.number });

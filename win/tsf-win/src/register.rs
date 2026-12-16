@@ -11,8 +11,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
     CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
     GUID_TFCAT_TIP_KEYBOARD, GUID_TFCAT_TIPCAP_COMLESS, GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
-    GUID_TFCAT_TIPCAP_INPUTMODECOMPARTMENT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT, ITfCategoryMgr,
-    ITfInputProcessorProfileMgr,
+    GUID_TFCAT_TIPCAP_INPUTMODECOMPARTMENT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT, GUID_TFCAT_TIPCAP_UIELEMENTENABLED,
+    ITfCategoryMgr, ITfInputProcessorProfileMgr,
 };
 use windows::core::{GUID, HRESULT, PCWSTR, Result};
 use youmo_win_common::wide;
@@ -25,14 +25,15 @@ const CHINESE: u16 = 0x0804;
 const NAME: &str = "幽默输入法";
 
 // What a program may see of it: a keyboard, in the sandboxed ones and those without COM too, with a mode by the clock that
-// the system's switch turns, and text that looks typed.
-const CATEGORIES: [GUID; 6] = [
+// the system's switch turns, text that looks typed, and candidates that the program may show itself.
+const CATEGORIES: [GUID; 7] = [
     GUID_TFCAT_TIP_KEYBOARD,
     GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
     GUID_TFCAT_TIPCAP_COMLESS,
     GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
     GUID_TFCAT_TIPCAP_INPUTMODECOMPARTMENT,
     GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT,
+    GUID_TFCAT_TIPCAP_UIELEMENTENABLED,
 ];
 
 fn class() -> String {
