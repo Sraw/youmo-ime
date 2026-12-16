@@ -1,6 +1,6 @@
 # host-assets
 
-fcitx's built-in data that the Kotlin host reads from the APK's assets, under `pkgdata/` in
+fcitx's built-in data that the host reads from the APK's assets, under `pkgdata/` in
 fcitx's PkgData layout (`AssetPkgDataDir`, `KotlinHost.BUILT_IN`). Kept in the repo because the
 native trees it came from are deleted; `lib/ime-core`'s tests read these same files, and
 `lib/ime-core/tools/host-golden/gen.py` checks them against upstream.

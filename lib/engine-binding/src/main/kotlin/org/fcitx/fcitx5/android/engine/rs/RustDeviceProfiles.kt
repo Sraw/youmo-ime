@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.engine.rs
 import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.device.CpuFacts
 import org.fcitx.fcitx5.android.device.DeviceProfile
-import org.fcitx.fcitx5.android.device.DeviceProfiles
 import org.fcitx.fcitx5.android.device.Dotprod
 import org.fcitx.fcitx5.android.device.Kernel
 import org.fcitx.fcitx5.android.device.LevelReason
@@ -24,8 +23,8 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.deviceProfileOpen
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 
 /**
- * The process's one [DeviceProfile] as `youmo-settings` decides it, the decision every platform makes; ime-core's
- * [DeviceProfiles] stays as its oracle in tests. [get] throws a [LinkageError] where the library does not load.
+ * The process's one [DeviceProfile] as `youmo-settings` decides it, the decision every platform makes.
+ * [get] throws a [LinkageError] where the library does not load.
  */
 class RustDeviceProfiles(
     private val store: ProfileStore,

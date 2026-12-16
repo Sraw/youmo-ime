@@ -687,8 +687,7 @@ def wd37(d):
 
 
 
-case("WD-25", needs="jvm:LexiconUatTest.clearingTheLearnedKeepsYourWordsUnlessAll、WordListsTest.aClearEmptiesTheListsAndTheLinesThatDoNotRead、"
-     "EnginesLearningTest.aClearOfEverythingEmptiesTheWordListsOfTheLinesThisBuildDoesNotRead、WordListsTest.aClearDeletesAListThatDidNotRead")(lambda d: None)
+case("WD-25", needs="jvm:LexiconUatTest.clearingTheLearnedKeepsYourWordsUnlessAll")(lambda d: None)
 
 
 
@@ -772,39 +771,23 @@ def wd42(d):
 case("WD-46", needs="jvm:StatusAreaNotSavingTest.thePanelSaysLearningIsNotSavedOnlyWhileItIsNot、"
      "StatusAreaNotSavingTest.thePanelAsksOnlyWhetherLearningSavesNotTheOverview、"
      "UserWordsNotSavingTest.thePageSaysLearningIsNotSavedOnlyWhileItIsNot、"
-     "EnginesRecordFaultTest.aRecordThatStoppedTakingWritesIsNotSaving、"
-     "LearnLogTest.aRecordWhoseFileDidNotOpenTakesNoRewrite、"
-     "EnginesRecordFaultTest.aRecordWhoseWritesKeepFailingIsNotSavingUntilOneIsWritten、"
      "RecordStoreTest.aStoreWhoseWritesKeepFailingIsNotWritingUntilOneIsWritten、"
      "RecordStoreTest.aStoreAWriteWasRefusedIsWritingAgainOnceTheLogIsWrittenWhole、"
-     "EnginesRecordFaultTest.aRecordAWriteWasRefusedIsSavingAgainOnceAClearRewroteIt、"
-     "RecordStoreTest.aCompactionPutInPlaceAfterAWriteRefusedIsWritingOnlyIfWrittenSince、"
-     "LearningControlTest.aClearOfASpanTheDiskRefusedTakesItFromMemoryToo、LearningControlTest.aClearOfARecordThatStoppedTakingWritesFailsWithNothingCleared、EnginesRecordFaultTest.aClearOfARecordThatStoppedTakingWritesSaysItFailed、RecordStoreTest.aRewriteOfALogNotOpenedAgainBehindItsCompactionThrowsAndWritesNothing、LearningClearedTest.aFailedClearSaysToRestartOnlyWhenTheRecordTakesNoRewrite、"
-     "LearningControlTest.aForgetTheFileNeverTookIsTakenBackInMemoryAndOneItHoldsFailsWithItsRewrite、"
-     "LearningControlTest.anActTheFileRefusedIsTakenBackOnlyWhereNothingElseIsUnwritten、LearningControlTest.aForgetTakenBackFailsWhereTheFileDoesNotReadOrIsStillFull、"
-     "EnginesRecordFaultTest.aForgetTheDiskRefusedIsTakenBackInMemory、"
-     "EnginesRecordFaultTest.aForgetOnDiskWhoseRewriteFailsSaysItFailed、"
-     "BackupControlTest.aRecordThatStoppedTakingWritesIsNeitherRestoredToNorRevertedAndAStashWaits、"
+     "RecordStoreTest.aCompactionPutInPlaceAfterAWriteRefusedIsWritingOnlyIfWrittenSince、RecordStoreTest.aRewriteOfALogNotOpenedAgainBehindItsCompactionThrowsAndWritesNothing、LearningClearedTest.aFailedClearSaysToRestartOnlyWhenTheRecordTakesNoRewrite、"
      "LearningClearedTest.aBackupActThatFailedSaysToRestartOnlyIfItRewritesTheRecord、"
      "CandidateMenuUatTest.anUndoThatFailedSaysWhatToDo、"
-     "WordsPagesUatTest.anUndoOfARemovalNotTakenBackSaysWhy、"
-     "UnwrittenLearningControlTest.aForgetOnARecordThatDidNotOpenIsNoLongerTakenBack、"
-     "UnwrittenLearningControlTest.aPinOrANoPredictIsTakenBackByItsOppositeWhateverIsUnwritten、"
-     "UnwrittenLearningControlTest.whatIsUnwrittenIsCountedARecordAndAnewOnceTheStateIsTheFiles、"
-     "EnginesRecordFaultTest.aDeleteRefusedAfterTheOneAlikeTakesItBackOnlyWhereNothingElseIsUnwritten")(lambda d: None)
+     "WordsPagesUatTest.anUndoOfARemovalNotTakenBackSaysWhy")(lambda d: None)
 case("WD-47", needs="jvm:RecordStoreTest.recordsGarbledMidLogAreDroppedAndTheRestReadOn、"
      "RecordStoreTest.aLogThatIsNotOneThisReadsIsKeptAsideAndSaidSo、"
-     "EnginesLearningTest.aClearTakesTheCopiesOfTheRecordKeptAside、"
      "EngineBridgeTest$Made.aLearningRecordThatDoesNotReadIsSaidKeptAside、EngineBridgeTest$Made.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords")(lambda d: None)
-case("WD-48", needs="jvm:WordListsTest.aListThatCannotBeWrittenIsKeptInMemory、"
-     "EnglishBlocksTest.aBlockThatCannotBeKeptIsBlockedInMemoryAndToldAsUnsaved、"
+case("WD-48", needs="jvm:"
      "EngineBridgeTest$Made.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords、"
      "EngineBridgeTest$Made.aPhraseOrCommonWordNotSavedIsSaidOnceInItsOwnWordsNotAsLearning、"
      "EngineBridgeTest.aKeyboardChangeNotSavedIsSavedWithTheNext、EngineBridgeTest.aCommonWordsChangeNotSavedIsSavedWithTheNext")(lambda d: None)
 case("WD-49", needs="manual:「打开方式」是系统文件应用的界面（从设备存储的 Download 打开）；在真机或模拟器上手工跑")(lambda d: None)
 
 
-case("WD-59", needs="jvm:EnginesVoiceEditsTest.a word typed again is asked about, added on 记住 and taken off on its 撤销、"
+case("WD-59", needs="jvm:"
      "VoiceAskUatTest.aWordTypedAgainIsAskedAboutAndRememberedOnATap")(lambda d: None)
 
 
@@ -894,10 +877,8 @@ def wd50(d):
 
 case("WD-52", needs="jvm:RareCharsUatTest.theOtherOutOfTableHeldThenOneLetThrough、RareCharsPageUatTest.thePageHoldsBackAndLetsThrough、"
      "RareCharsPageUatTest.aDragHoldsBackARunAndOneUndoTakesItBack、RarePageTest.aDragSetsTheRangeToTheStartsOppositeAndLeavesTheRestAsTheyWere")(lambda d: None)
-case("WD-53", needs="jvm:RareCharsUatTest.wubiAutoCommitsTheOneLeftAndAgainChoosesOnceLetThrough、RareCharsUatTest.aWordWithAHeldCharacterIsNotOfferedNorPredicted、"
-     "RareCharContractTest.aGateMadeDirectlyHoldsBackEvenTheCommonest")(lambda d: None)
-case("WD-54", needs="jvm:RareCharsUatTest.handwritingStrokesPartsAndGlideOfferNoneHeld、RareCharsUatTest.withEveryGroupHeldNoListedChineseInputMethodOffersOne、"
-     "RareCharContractTest.theHandwritingPadReadsAroundWhatIsHeld")(lambda d: None)
+case("WD-53", needs="jvm:RareCharsUatTest.wubiAutoCommitsTheOneLeftAndAgainChoosesOnceLetThrough、RareCharsUatTest.aWordWithAHeldCharacterIsNotOfferedNorPredicted")(lambda d: None)
+case("WD-54", needs="jvm:RareCharsUatTest.handwritingStrokesPartsAndGlideOfferNoneHeld、RareCharsUatTest.withEveryGroupHeldNoListedChineseInputMethodOffersOne")(lambda d: None)
 case("WD-55", needs="jvm:UserDataManagerTest.theConfigDataAndThemesAreBackedUpWhereBackupsHaveThemAndRestoredIntoTheirOwnDirectories、"
      "UserDataManagerTest.theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay、RareCharsUatTest.turnedOnExtensionBIsGoneTheRestStaysTurnedOffItIsBack")(lambda d: None)
 case("WD-56", needs="jvm:RareCharsPageUatTest.aUserWordWithACharacterHeldIsMarkedAndLetThrough、RareChoiceTest.theCharactersHeldInAWord、"

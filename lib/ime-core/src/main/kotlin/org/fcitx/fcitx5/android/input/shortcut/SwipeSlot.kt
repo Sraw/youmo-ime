@@ -130,9 +130,6 @@ class SwipeSlots private constructor(
     /** Outlined on the settings page. */
     fun isSet(key: String): Boolean = SwipeWay.entries.any { wayName(key, it) in table }
 
-    /** Then its marks are drawn anew each minute (KeyState.minute). */
-    val fillsIn: Boolean get() = table.values.any { it is SwipeSlot.Text && it.variables }
-
     /** 首页单字 then reorders what one filters too. */
     val strokes: Boolean get() = table.values.any { it is SwipeSlot.Command && it.command.stroke != null }
 

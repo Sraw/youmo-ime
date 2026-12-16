@@ -72,13 +72,12 @@ case("LS-70", needs="manual:带 layouts/wide-pad.xml 的主题包")(lambda d: No
 case("LS-71", needs="manual:备份往返")(lambda d: None)
 case("LS-72", needs="jvm:FoldableUatTest.aTabletTurnedIsLarge、FoldableUatTest.theOuterScreenHasNoSideArea、FoldableUatTest.aPhoneOnItsSideSplitsWithoutASideArea")(lambda d: None)
 case("LS-44", needs="manual:折叠屏模拟器或 wm size 673×841 dp：展开两个方向都用横屏键盘样式，外屏用竖屏的；没写成脚本")(lambda d: None)
-case("LS-47", needs="jvm:ImeRoomViewTest.theAppKeeps120dpUnderTheBar、KeyboardHeightCapTest.whereTheFloorBindsTheKeysGiveWay、"
+case("LS-47", needs="jvm:ImeRoomViewTest.theAppKeeps120dpUnderTheBar、"
      "ImeRoomViewTest.theBarsInsetsComingWorkTheKeysOutAgain")(lambda d: None)
 case("LS-49", needs="jvm:WideScreenUatTest.anUnfoldedFoldableUprightIsLaidOutTurned、WideScreenUatTest.theUnfoldedFoldableTurnedIsAsHigh、"
      "WideScreenUatTest.aTabletUprightIsTurnedAndSplits、KeyboardAreaTest.aTabletAShortSideOver600IsLargeWhicheverWayHeld、"
      "KeyboardScreensTest.aLargeScreenIsTheDisplaysShortSideNotTheWindows")(lambda d: None)
-case("LS-50", needs="jvm:KeyboardHeightCapTest.theRowsWinOverTheFloor、ImeRoomViewTest.aSmallPhonesZhuyinKeepsItsFiveRows、"
-     "ImeRoomTest.flushAndFullScreenAndASideBar、LowLandscapeScreenshotTest.thePanelsAtTheFloor、LowLandscapeScreenshotTest.zhuyinsFiveRowsOf36")(lambda d: None)
+case("LS-50", needs="jvm:ImeRoomViewTest.aSmallPhonesZhuyinKeepsItsFiveRows、LowLandscapeScreenshotTest.thePanelsAtTheFloor、LowLandscapeScreenshotTest.zhuyinsFiveRowsOf36")(lambda d: None)
 case("LS-51", needs="manual:五档每行的高看截图，转屏 20 次看键盘不先矮后高；2026-11-14 在 API 33/36 模拟器上量过（061-landscape-height-impl-report）")(lambda d: None)
 case("LS-55", needs="manual:新进程里第一次弹出键盘时 VideoActivity 的 ime 只报一个值（手势导航、结束进程后看 logcat）；2026-11-30 在 API 36 模拟器上量过")(lambda d: None)
 

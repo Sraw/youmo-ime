@@ -427,8 +427,7 @@ def py116(d):
     return f"切到「{trad}」：长按「國家」菜单 {menu}；屏蔽后繁體 {after[:4]}，简体 {simp[:4]}"
 
 
-case("PY-120", needs="jvm:EnginesStrokeLookupChainTest.withoutAKeyPassedOnWhatWasCommittedIsTheContext、"
-     "EnginesStrokeLookupChainTest.enterPassedOnToTheAppDropsWhatWasCommittedBefore")(lambda d: None)
+case("PY-120", needs="jvm:EngineCasesUatTest.enterPassedOnToTheAppDropsWhatWasCommittedBefore")(lambda d: None)
 
 
 @case("PY-121", base="B0-设置", mutates=True, visual=True)
@@ -912,7 +911,7 @@ def py177(d):
     return str(got)
 
 
-case("PY-183", needs="manual:编码行上纠过的音节淡一些，要人眼看颜色；规则由 PinyinSessionPreeditMarksTest、PreeditCorrectedTest 查")(lambda d: None)
+case("PY-183", needs="manual:编码行上纠过的音节淡一些，要人眼看颜色；规则由 PreeditCorrectedTest 查")(lambda d: None)
 
 
 case("PY-200", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testCandidateMenu、testMenuGoes、testExpanded、testExpandedBlocked，harness 的 TypingHarnessTests.testExpandedPredicting；长按 ⌄ 手工看")(lambda d: None)

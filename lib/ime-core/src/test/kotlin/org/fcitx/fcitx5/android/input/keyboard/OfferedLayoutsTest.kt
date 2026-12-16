@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ENGLISH
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
@@ -107,16 +106,6 @@ class OfferedLayoutsTest {
     }
 
     @Test
-    fun onUnderMicrosoftsSchemeTheFourteenKeysAreKeptOnAndListedOnceAnotherIsChosen() {
-        val o = OfferedLayouts.NONE.with(SHUANGPIN, "my-k14")
-        val listed = o.listed(SHUANGPIN, Chosen(shuangpin = KEYS18), all)
-        assertEquals(listOf(k14), ImKeyboards.customs(SHUANGPIN, ziranma, listed))
-        assertEquals(emptyList<CustomChoice>(), ImKeyboards.customs(SHUANGPIN, ShuangpinScheme.MICROSOFT, listed))
-        assertEquals(listOf(SHUANGPIN), o.usedBy(Chosen(), "my-k14", k14, ziranma))
-        assertEquals(emptyList<String>(), o.usedBy(Chosen(), "my-k14", k14, ShuangpinScheme.MICROSOFT))
-    }
-
-    @Test
     fun usedByIsWhereItIsOnAndUsableOrInUse() {
         val o = OfferedLayouts.NONE.with(PINYIN, k18.id).with(ENGLISH, k18.id)
         // English cannot type on grouped keys
@@ -126,47 +115,6 @@ class OfferedLayoutsTest {
         // one that does not read: only where it is in use
         assertEquals(listOf(SHUANGPIN), o.usedBy(inUse, k18.id, null, ziranma))
     }
-
-    @Test
-    @Uat("ST-227", "ST-228")
-    fun useForTicksAndAnImportsQuestion() = assertRows(
-        "ticked anew is on, and one left ticked is not put back on it" to {
-            val slots = ImKeyboards.usableBy(k18, ziranma)
-            assertEquals(listOf(PINYIN, SHUANGPIN), slots)
-            val pinyinOnOnly = OfferedLayouts.NONE.with(PINYIN, k18.id)
-            // pinyin left ticked, typed on the 26 keys meanwhile: not put back on it
-            val t = pinyinOnOnly.afterTicks(Chosen(), k18, ziranma, slots, listOf(PINYIN, SHUANGPIN), ask = false)
-            assertEquals(mapOf(SHUANGPIN to CUSTOM), t.keyboards)
-            assertEquals(listOf(k18.id), t.offered.of(SHUANGPIN))
-            assertEquals(listOf(k18.id), t.offered.of(PINYIN))
-        },
-        "unticked is off, and back on its base where in use" to {
-            val on = OfferedLayouts.NONE.with(PINYIN, k18.id).with(SHUANGPIN, k18.id)
-            val inUse = Chosen(pinyin = CUSTOM, layouts = mapOf(PINYIN to k18.id))
-            val t = on.afterTicks(inUse, k18, ziranma, listOf(PINYIN, SHUANGPIN), emptyList(), ask = false)
-            assertEquals(OfferedLayouts.NONE, t.offered)
-            // pinyin was on it: its base; 双拼 was not: left as it is
-            assertEquals(mapOf(PINYIN to KEYS18), t.keyboards)
-        },
-        "ticked on the current one a stale backup left off keeps it on" to {
-            val inUse = Chosen(pinyin = CUSTOM, layouts = mapOf(PINYIN to k18.id))
-            val t = OfferedLayouts.NONE.afterTicks(inUse, k18, ziranma, listOf(PINYIN, SHUANGPIN), listOf(PINYIN), ask = false)
-            assertEquals(emptyMap<String, ImKeyboard>(), t.keyboards)
-            assertEquals(listOf(k18.id), t.offered.of(PINYIN))
-        },
-        "an import's question only adds: 先不用 on the same id imported again sends nothing back, turns nothing off" to {
-            val inUse = Chosen(pinyin = CUSTOM, shuangpin = CUSTOM, layouts = mapOf(PINYIN to k18.id, SHUANGPIN to k18.id))
-            val on = OfferedLayouts.NONE.with(PINYIN, k18.id)
-            val none = on.afterTicks(inUse, k18, ziranma, listOf(SHUANGPIN), emptyList(), ask = true)
-            assertEquals(on, none.offered)
-            assertEquals(emptyMap<String, ImKeyboard>(), none.keyboards)
-        },
-        "an import's question ticked turns it on and uses it" to {
-            val yes = OfferedLayouts.NONE.afterTicks(Chosen(), k18, ziranma, listOf(PINYIN), listOf(PINYIN), ask = true)
-            assertEquals(mapOf(PINYIN to CUSTOM), yes.keyboards)
-            assertEquals(listOf(k18.id), yes.offered.of(PINYIN))
-        },
-    )
 
     @Test
     fun aDeleteOrAFreshFileTurnsItOffEverywhere() {

@@ -19,11 +19,11 @@ import org.fcitx.fcitx5.android.engine.english.EnglishText
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.input.keys.First
 import org.fcitx.fcitx5.android.input.keys.ItemMark
-import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.UserList
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.KeyId
+import org.fcitx.fcitx5.android.uat.keyLists
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -83,7 +83,7 @@ class AsIsPunctuationTypedTest {
 
     private fun commaList(marked: Boolean, first: String? = null) {
         val list = UserList(false, listOf(".", ",", "?"), first?.let(First::Literal) ?: First.Default, if (marked) mapOf("." to ItemMark.AsIs) else emptyMap())
-        internal.keyLists.setValue(KeyLists.of(mapOf(KeyId("fn/comma") to list)).serialize())
+        internal.keyLists.setValue(keyLists(mapOf(KeyId("fn/comma") to list)).serialize())
     }
 
     // the host answers before the job can wait, as on a loaded machine: the job once put its text ahead of the engine's commit (.你)
@@ -191,7 +191,7 @@ class AsIsPunctuationTypedTest {
 
     private fun bracketList(marked: Boolean) {
         val list = UserList(false, listOf("(", ",", "?"), First.Default, if (marked) mapOf("(" to ItemMark.AsIs) else emptyMap())
-        internal.keyLists.setValue(KeyLists.of(mapOf(KeyId("fn/comma") to list)).serialize())
+        internal.keyLists.setValue(keyLists(mapOf(KeyId("fn/comma") to list)).serialize())
     }
 
     private fun shown() = h.field.text.toString().let { t -> t.substring(0, h.field.selectionStart) + "|" + t.substring(h.field.selectionStart) }

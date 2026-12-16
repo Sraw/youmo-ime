@@ -19,7 +19,7 @@ enum class ViewRebuild(
     /** 键盘样式 changed (floating, split, the handle dragged): the same keyboard laid out another way; what is typed stays. */
     STYLE(endsComposition = false),
 
-    /** 候选词注音 changed: only the bar's height; what is typed stays, annotated anew (HostCore.configure's recall). */
+    /** 候选词注音 changed: only the bar's height; what is typed stays, annotated anew (the host's recall). */
     READING(endsComposition = false),
 
     /** The system asked (onCreateInputView) with nothing changed by the user: what is typed stays. */

@@ -7,8 +7,6 @@ package org.fcitx.fcitx5.android.engine.rs
 import com.sun.jna.Library
 import com.sun.jna.Native
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.platform.Blobs
-import org.fcitx.fcitx5.android.engine.platform.Clock
 import org.fcitx.fcitx5.android.engine.rs.ffi.AddressData
 import org.fcitx.fcitx5.android.engine.rs.ffi.EngineException
 import org.fcitx.fcitx5.android.engine.rs.ffi.EngineListener
@@ -24,21 +22,20 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.libraryReady
 import org.fcitx.fcitx5.android.engine.rs.ffi.use
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
-import java.io.FileNotFoundException
-import java.nio.ByteBuffer
 import java.nio.file.Files
-import java.util.concurrent.Executor
 import kotlin.concurrent.thread
 
-/** The Rust engine through its generated bindings, typing and learning as the Kotlin engine does on the same files. */
+/** The Rust engine through its generated bindings, typing, learning and keeping it. */
 class RustEngineSmokeTest {
+    @get:Rule
+    val t = Told()
 
     private val parity = File(System.getProperty("parity.dir") ?: "../engine-rs/parity")
     private val files = File(parity, "engine/files")
@@ -90,54 +87,31 @@ class RustEngineSmokeTest {
         return RustEngine.open(listener, start).also { it.setSettings(settingsOf(SETTINGS)) }
     }
 
-    private fun kotlin(): Engines {
-        val inPlace = Executor { it.run() }
-        val clock = object : Clock {
-            override fun now() = NOW
-            override fun offset(at: Long) = ZONE
-            override fun uptimeMillis() = 1000L
-        }
-        val blobs = Blobs { path ->
-            fileOf(path).takeIf { it.isFile }?.let { ByteBuffer.wrap(it.readBytes()) } ?: throw FileNotFoundException(path)
-        }
-        return Engines(blobs, null, warmUps = inPlace, contextReads = inPlace, clock = clock, background = inPlace, offHostThread = null)
-            .also { it.settings = SETTINGS }
-    }
-
     private fun RustEngine.typed(keys: String): List<String> {
         for (c in keys) onEvent(time(), PINYIN, EngineEvent.CHAR, c.code, true, null)
         return candidates(PINYIN, 0, 10).map { it.text }
     }
 
-    private fun Engines.typed(keys: String): List<String> {
-        make(PINYIN)
-        for (c in keys) onEvent(PINYIN, EngineEvent.CHAR, c.code, true, null)
-        return candidates(PINYIN, 0, 10).map { it.text }
-    }
-
     @Test
-    fun typesAndLearnsAsTheKotlinEngineDoesAndKeepsItOnDisk() {
+    fun typesAndLearnsAndKeepsItOnDisk() {
         val dir = Files.createTempDirectory("rust-engine").toFile()
         try {
             val listener = Listener()
             val rust = rust(dir, listener)
-            val kotlin = kotlin()
             val before = rust.typed("nihao")
-            assertEquals(kotlin.typed("nihao"), before)
+            t += before
             assertTrue("the fixture offers words", before.size > AT)
 
             val picked = rust.onEvent(time(), PINYIN, EngineEvent.PICK, AT, true, null)
             assertEquals(before[AT], picked.commit)
-            assertEquals(picked.commit, kotlin.onEvent(PINYIN, EngineEvent.PICK, AT, true, null).commit)
             val after = rust.typed("nihao")
             assertNotEquals("the pick moved it", before, after)
-            assertEquals(kotlin.typed("nihao"), after)
+            t += after
 
             rust.onEvent(time(), PINYIN, EngineEvent.RESET, EngineEvent.RESET_DROP, true, null)
             rust.closeEngine()
             assertTrue(rust.awaitWrites(5000uL))
             rust.close()
-            kotlin.close()
             assertTrue("the data mapped: ${listener.opened}", InputMethodCatalog.PINYIN_DATA in listener.opened)
             assertEquals(emptyList<String>(), listener.errors)
 

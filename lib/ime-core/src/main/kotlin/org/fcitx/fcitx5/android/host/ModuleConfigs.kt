@@ -29,16 +29,6 @@ object ModuleConfigs {
         )
     }
 
-    /** [old] null: no file. */
-    fun punctuationText(old: String?, config: PunctuationConfig): String {
-        val tree = IniFile.read(old.orEmpty())
-        val default = PunctuationConfig()
-        put(tree, ENABLED, config.enabled, default.enabled)
-        put(tree, HALF_WIDTH, config.halfWidthAfterLatinOrNumber, default.halfWidthAfterLatinOrNumber)
-        put(tree, PAIRED, config.typePairedTogether, default.typePairedTogether)
-        return IniFile.write(tree)
-    }
-
     /** `EnabledIM/0`, `/1`, … till the first missing, upstream names mapped ([InputMethodCatalog.fromUpstream]). */
     fun chttrans(text: String?): Set<String> {
         val list = IniFile.read(text.orEmpty()).find(ENABLED_IM) ?: return emptySet()
@@ -63,13 +53,6 @@ object ModuleConfigs {
         TRUE -> true
         FALSE -> false
         else -> default
-    }
-
-    private fun put(tree: ConfigTree, key: String, value: Boolean, default: Boolean) {
-        tree[key].also {
-            it.value = if (value) TRUE else FALSE
-            it.implicit = value == default
-        }
     }
 
     private fun copy(from: ConfigTree, to: ConfigTree) {

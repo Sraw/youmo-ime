@@ -40,10 +40,10 @@ enum class ToolbarButton(val key: String) {
     /** Not in English nor a password field. */
     Handwriting("handwriting"),
 
-    /** English's alone, and not where it never suggests ([WordHint.offered]). */
+    /** English's alone, and not where it never suggests. */
     WordHint("word_hint"),
 
-    /** A password field's own, the toolbar's first ([IdleUiPolicy.offersNumberRow]); never in [ToolbarConfig.items]. */
+    /** A password field's own, the toolbar's first; never in [ToolbarConfig.items]. */
     NumberRow("number_row"),
 
     /** One character, held to repeat, as the editing panel's arrows. */
@@ -77,22 +77,6 @@ data class ToolbarConfig(val items: List<Item>) {
         }
     }
 
-    /**
-     * Every one after the divider shows however narrow the bar; an unavailable 手写 keeps its place so nothing moves on 中/英.
-     * A password's 数字行 first, so the narrowest toolbar still has it.
-     */
-    fun layout(situation: Situation): Layout {
-        val divider = items.indexOf(Item.Divider).takeIf { it >= 0 } ?: items.size
-        fun shown(range: List<Item>) = range.filterIsInstance<Item.Button>()
-            .filter { it.shown && it.button in ToolbarButton.settable && (it.button == ToolbarButton.Handwriting || situation.offers(it.button)) }
-            .map { it.button }
-        return Layout(
-            listOfNotNull(ToolbarButton.NumberRow.takeIf { situation.numberRow }) + shown(items.subList(0, divider)) + ToolbarButton.More,
-            shown(items.subList(minOf(divider + 1, items.size), items.size)),
-            if (situation.handwriting) emptySet() else setOf(ToolbarButton.Handwriting),
-        )
-    }
-
     data class Situation(
         val voice: Boolean,
         val tradSimp: Boolean,
@@ -104,20 +88,7 @@ data class ToolbarConfig(val items: List<Item>) {
         val fullWidth: Boolean = false,
         val punctuation: Boolean = false,
         val numberRow: Boolean = false,
-    ) {
-        fun offers(button: ToolbarButton) = when (button) {
-            ToolbarButton.Voice -> voice
-            ToolbarButton.Handwriting -> handwriting
-            ToolbarButton.TradSimp -> tradSimp
-            ToolbarButton.OneHanded -> oneHanded
-            ToolbarButton.Keyboard -> keyboards
-            ToolbarButton.WordHint -> wordHint
-            ToolbarButton.FullWidth -> fullWidth
-            ToolbarButton.Punctuation -> punctuation
-            ToolbarButton.NumberRow -> numberRow
-            else -> true
-        }
-    }
+    )
 
     /** 手写 shown first at the right, once, as 0.6.0's handwriting input method becomes it (KotlinHost, AppPrefs). */
     fun withHandwritingPinned(): ToolbarConfig {
@@ -145,21 +116,6 @@ data class ToolbarConfig(val items: List<Item>) {
     ) {
         /** Nothing of the toolbar's to show: the menu key is ⋯ itself. */
         val moreOnly: Boolean get() = toolbar.all { it == ToolbarButton.More }
-
-        /**
-         * Equal slots of about [preferredPx]: menu key first, [pinned] last, at least [MIDDLE_SLOTS] between, open or
-         * shut alike so nothing moves. Toolbar buttons with no slot go to ⋯'s panel. [rowPx] 0 (not laid out): all on the toolbar.
-         * [reserved] slots of the middle are a pet's in the bar: as many and as wide, fewer for the toolbar.
-         */
-        fun slots(rowPx: Int, preferredPx: Int, reserved: Int = 0): Slots {
-            if (rowPx <= 0 || preferredPx <= 0) return Slots(0, preferredPx, toolbar, emptyList())
-            val count = maxOf((rowPx + preferredPx / 2) / preferredPx, 1 + MIDDLE_SLOTS + pinned.size)
-            val more = toolbar.filter { it == ToolbarButton.More }
-            val others = toolbar - more.toSet()
-            val room = (count - 1 - pinned.size - more.size - reserved).coerceAtLeast(0)
-            return if (others.size <= room) Slots(count, rowPx / count, toolbar, emptyList())
-            else Slots(count, rowPx / count, others.take(room) + more, others.drop(room))
-        }
     }
 
     /** [overflow]: the toolbar's with no slot, in ⋯'s panel in this order. */
@@ -168,8 +124,6 @@ data class ToolbarConfig(val items: List<Item>) {
     companion object {
         const val DIVIDER = "|"
 
-        /** Shut, room for a clipboard suggestion or a sum; open, one toolbar button and ⋯. */
-        const val MIDDLE_SLOTS = 2
         private const val HIDDEN = "-"
 
         /** 快速输入 comes hidden, first on the toolbar, as any button added later; 手写 at the right. */

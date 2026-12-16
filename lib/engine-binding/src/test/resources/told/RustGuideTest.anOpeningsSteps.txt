@@ -1,0 +1,11 @@
+resumed PACK_GATE
+again null
+left page opened
+answered opening false
+left away left
+saved true
+resumed after LAUNCHER
+paused not resumed
+rotated null
+new intent KEYBOARD_ROUTE
+restored null

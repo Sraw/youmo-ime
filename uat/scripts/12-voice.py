@@ -553,17 +553,14 @@ case("VO-42", needs="jvm:VoiceAskUatTest.notTappedNothingIsAdded、"
 
 
 case("VO-43", needs="jvm:VoiceEditsTest.what is not asked about、VoiceEditsTest.the word to ask about、"
-     "VoiceEditsTest.typed by what is no word typed, the window ends (Q5)、"
-     "EnginesVoiceEditsTest.nothing is followed where nothing would be learned")(lambda d: None)
+     "VoiceEditsTest.typed by what is no word typed, the window ends (Q5)")(lambda d: None)
 
 
-case("VO-44", needs="jvm:EnginesVoiceEditsTest.asked again at the place, the first word added gives way (review M4)、"
-     "EnginesVoiceEditsTest.a word that does not add leaves the first be (review S8)、"
+case("VO-44", needs="jvm:"
      "VoiceEditsTest.asked again at the same place, the word it adds takes the first's place (review M4)")(lambda d: None)
 
 
-case("VO-46", needs="jvm:VoiceAskUatTest.aFieldThatLearnsNothingIsNotFollowed、"
-     "EnginesVoiceEditsTest.nothing is followed where nothing would be learned")(lambda d: None)
+case("VO-46", needs="jvm:VoiceAskUatTest.aFieldThatLearnsNothingIsNotFollowed")(lambda d: None)
 
 
 def nothing_said(d):
@@ -589,12 +586,10 @@ case("VO-49", needs="jvm:VoiceEditsTest.edits made other ways than Backspace at 
 
 
 case("VO-51", needs="jvm:VoiceAskUatTest.howToHaveAWordRememberedIsSaidOnce、"
-     "VoiceEditsTest.one character typed again is told once how to have it remembered (Q3)、"
-     "EnginesVoiceEditsTest.the once-only hint is not looked for once said")(lambda d: None)
+     "VoiceEditsTest.one character typed again is told once how to have it remembered (Q3)")(lambda d: None)
 
 
-case("VO-52", needs="jvm:VoiceEditsTest.asked once in a window, again in the next (Q6)、"
-     "EnginesVoiceEditsTest.undone, what typing the word learned stays (review S3)")(lambda d: None)
+case("VO-52", needs="jvm:VoiceEditsTest.asked once in a window, again in the next (Q6)")(lambda d: None)
 
 
 @case("VO-54", base="B0-设置", mutates=True, needs=EV)
@@ -997,7 +992,7 @@ def vo61(d):
     return f"框里「{t}」"
 
 
-# the blocked word's half; the held characters' are lib/engine-rs/voice/tests/rules.rs's FunBlocking cases and VoiceBlockingTest
+# the blocked word's half; the held characters' are lib/engine-rs/voice/tests/rules.rs's FunBlocking cases
 @case("VO-64", base="B0-设置", mutates=True, needs=FUN)
 def vo64(d):
     script("13-words").block_word(d, "天气")
@@ -1115,7 +1110,7 @@ def vo72(d):
 
 
 # a loud noise through the enhanced pack's tap: neither the cuts' odds nor the base VAD's flags hear speech, so it opens no block
-# (blocks=0); a block with no voiced window in it is the JVM's (FunTalkTest)
+# (blocks=0); a block with no voiced window in it is the voice crate's (funtalk.rs)
 @case("VO-73", base="B0-语音", mutates="learn", needs=FUN)
 def vo73(d):
     d.sh("logcat -c")

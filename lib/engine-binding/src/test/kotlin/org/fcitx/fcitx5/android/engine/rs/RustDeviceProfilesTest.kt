@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.device.CoreFacts
 import org.fcitx.fcitx5.android.device.CpuFacts
-import org.fcitx.fcitx5.android.device.DeviceProfiles
+import org.fcitx.fcitx5.android.device.DeviceProfile
 import org.fcitx.fcitx5.android.device.ProfileStore
 import org.fcitx.fcitx5.android.device.SdotChecks
 import org.fcitx.fcitx5.android.device.SdotResult
@@ -14,7 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 
-/** The app's [RustDeviceProfiles] held to the golden files ime-eval's DeviceProfileParityTest writes from Kotlin's. */
+/** The app's [RustDeviceProfiles] held to the golden files the settings crate's tests hold it to. */
 class RustDeviceProfilesTest {
     private val dir = File(System.getProperty("parity.dir") ?: "../engine-rs/parity", "settings")
 
@@ -23,7 +23,7 @@ class RustDeviceProfilesTest {
     @Test
     fun decidesTheDevicesAsTheGoldenFileSays() {
         val made = File(dir, "device-in.txt").readLines().map { line ->
-            RustDeviceProfiles(Disk(sortedMapOf(), true), "k", { facts(line) }, null).get().encode().replace('\n', ' ')
+            RustDeviceProfiles(Disk(sortedMapOf(), true), "k", { facts(line) }, null).get().written().replace('\n', ' ')
         }
         assertEquals(File(dir, "device.tsv").readLines(), made)
     }
@@ -50,15 +50,21 @@ class RustDeviceProfilesTest {
         }
     }
 
-    // the step language of DeviceProfileParityTest.runs
+    // as the files write one
+    private fun DeviceProfile.written(): String = listOf(
+        "version" to 1, "auto" to autoLevel, "kernel" to kernel, "dotprod" to dotprod, "big" to bigMask, "complete" to complete, "reason" to reason,
+        "midr" to midrs.joinToString(",") { (cpu, midr) -> "$cpu:${midr ?: ""}" }, "trial" to trial, "untested" to untested,
+    ).joinToString("\n") { (k, v) -> "$k=$v" }
+
+    // a line's steps, as lib/engine-rs/settings/tests read them
     @Suppress("DestructuringDeclarationWithTooManyEntries")
     private fun loaded(line: String): String {
         val (cpu, steps) = line.split('\t')
         val disk = sortedMapOf<String, String>()
         return steps.split(' ').joinToString("\t") { step ->
             when (step) {
-                "!bad" -> disk[DeviceProfiles.PROFILE] = "version=1"
-                "!nokey" -> disk.remove(DeviceProfiles.KEY)
+                "!bad" -> disk["profile"] = "version=1"
+                "!nokey" -> disk.remove("key")
             }
             if (step.startsWith("!")) return@joinToString dump(disk)
             val (key, trialKey, writable, checks) = step.split(':')
@@ -78,7 +84,7 @@ class RustDeviceProfilesTest {
             }
             @Suppress("TooGenericExceptionCaught") // the death comes back as the binding's panic, not as Died
             val profile = try {
-                RustDeviceProfiles(Disk(disk, writable == "w"), key, { facts(cpu) }, sdot, trialKey = trialKey).get().encode().replace('\n', ' ')
+                RustDeviceProfiles(Disk(disk, writable == "w"), key, { facts(cpu) }, sdot, trialKey = trialKey).get().written().replace('\n', ' ')
             } catch (_: Exception) {
                 return@joinToString "died||${dump(disk)}"
             }

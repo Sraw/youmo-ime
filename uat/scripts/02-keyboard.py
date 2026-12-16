@@ -337,7 +337,7 @@ def kb71(d):
 
 
 
-case("KB-84", needs="manual:18 键 L 的弹出在微软双拼和拼音下各看一次；规则由 KeyResolverTest.eighteenLsColonOnlyOnASchemeTypingSemicolon 查")(lambda d: None)
+case("KB-84", needs="manual:18 键 L 的弹出在微软双拼和拼音下各看一次；规则由 lib/engine-rs 的 parity/keys 金样查")(lambda d: None)
 
 
 @case("KB-80", base="B0-注音全键盘", mutates=True, visual=True)
@@ -646,7 +646,7 @@ def kb93(d):
     return f"预览「{now}」，弹出有「{value}」，选了打出「{got}」"
 
 
-case("KB-96", needs="manual:键盘开着等到下一分钟再选带变量的项，打出新时间；JVM 见 KeyResolverMarksTest.outputFillsInAgainAsPicked、"
+case("KB-96", needs="manual:键盘开着等到下一分钟再选带变量的项，打出新时间；JVM 见 "
                      "TextVariablesUatTest.rowsCountedInANewMinuteLeaveTheCatchUpToDrawIt")(lambda d: None)
 
 

@@ -280,6 +280,7 @@ impl<E: Editor> EditingSession<E> {
 mod tests {
     use super::{is_pair, mark_of, types_as_key};
     use crate::fake::FakeEditor;
+    use crate::field::EditorTraits;
     use crate::session::EditingSession;
 
     fn u(s: &str) -> Vec<u16> {
@@ -305,6 +306,51 @@ mod tests {
         // a pick of a whole pair is paired as one typed
         assert_eq!(mark_of("“”", "", None), "“”");
         assert_eq!(mark_of("“你”", "", None), "");
+    }
+
+    fn typing() -> EditingSession<FakeEditor> {
+        let mut s = EditingSession::new(FakeEditor::new(&[], 0, false));
+        s.selection.reset_to(0, 0);
+        s
+    }
+
+    fn type_text(s: &mut EditingSession<FakeEditor>, text: &str) {
+        if !s.type_paired(&u(text)) {
+            s.commit_text(&u(text), -1);
+        }
+    }
+
+    fn shown(s: &EditingSession<FakeEditor>) -> String {
+        let (before, after) = s.editor.text().split_at(s.editor.selection().0 as usize);
+        format!("{}|{}", String::from_utf16_lossy(before), String::from_utf16_lossy(after))
+    }
+
+    // @Uat("KB-26")
+    #[test]
+    fn a_bracket_comes_in_pairs_the_cursor_between() {
+        let mut s = typing();
+        type_text(&mut s, "（");
+        assert_eq!("（|）", shown(&s));
+    }
+
+    // @Uat("KB-27")
+    #[test]
+    fn the_closing_bracket_steps_over_the_one_there() {
+        let mut s = typing();
+        for text in ["（", "你", "）"] {
+            type_text(&mut s, text);
+        }
+        assert_eq!("（你）|", shown(&s));
+    }
+
+    // @Uat("KB-28")
+    #[test]
+    fn a_backspace_right_after_deletes_the_pair() {
+        let mut s = typing();
+        type_text(&mut s, "（");
+        s.backspace_pair();
+        assert!(s.backspace(&EditorTraits { accepts_delete_surrounding: true, ..Default::default() }));
+        assert_eq!("|", shown(&s));
     }
 
     #[test]

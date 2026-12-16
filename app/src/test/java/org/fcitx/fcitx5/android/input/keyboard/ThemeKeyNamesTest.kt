@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.input.keyboard
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
-import org.fcitx.fcitx5.android.input.theme.KeyName
 import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.layout.Include
 import org.fcitx.fcitx5.android.scene.layout.Key
@@ -60,7 +59,7 @@ class ThemeKeyNamesTest {
         for ((board, layouts) in boards) for (id in layouts) {
             // a theme's keys (k14/r1c1) are picked by the layout's id, not its file's name
             assertEquals(id, board, SceneLayouts.of(context, id)!!.layout.id)
-            for (key in ids(id)) assertTrue("$board/$key is not a name of the format", KeyNames.isKnown(KeyName(board, key)))
+            for (key in ids(id)) assertTrue("$board/$key is not a name of the format", key in KeyNames.ROLES || key in KeyNames.POSITIONS.getValue(board))
         }
     }
 

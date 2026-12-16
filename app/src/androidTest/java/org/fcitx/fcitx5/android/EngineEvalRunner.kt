@@ -19,22 +19,20 @@ import org.fcitx.fcitx5.android.core.HostInstance
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.core.NativeMatrixKernel
 import org.fcitx.fcitx5.android.core.ThisDevice
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.pack.AppData
 import org.fcitx.fcitx5.android.device.BigCorePin
-import org.fcitx.fcitx5.android.device.SdotTrial
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupMerge
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
-import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.store.RecordFormat
 import org.fcitx.fcitx5.android.engine.user.HistoryLines
 import org.fcitx.fcitx5.android.engine.user.UserModel
@@ -55,7 +53,7 @@ import kotlin.reflect.KProperty1
  * unless `-e evalLearned true`. `-e evalHistory <name>` replaces the learning record with that history first.
  * `-e evalLevel low|medium|high` types at that 性能档位 with no emoji, as ime-eval lists none, refuses other settings than the defaults, and writes
  * `eval/<evalSet>-<evalIme>-<level>.tsv` (tier-guard.sh --device); a set pushed to `eval/<evalSet>.tsv` is read before the test assets.
- * `-e pin off` and `-e kernel portable` ([useCores]) add `-unpinned` and `-portable` to that name.
+ * `-e pin off` (unpinned, to measure what the big cores bring) adds `-unpinned` to that name.
  */
 class EngineEvalRunner {
 
@@ -66,10 +64,6 @@ class EngineEvalRunner {
 
     // -e evalGrouped: codes as that grouped keyboard sends them (see GROUPED and [wired])
     private var grouped: String? = null
-
-    // -e pin off, -e kernel portable: see useCores
-    private var unpinned = false
-    private var portable = false
 
     @Test
     fun run() {
@@ -83,7 +77,7 @@ class EngineEvalRunner {
         english = ime == InputMethodCatalog.ENGLISH
         grouped = args.getString("evalGrouped")?.also { require(it in GROUPED) { "evalGrouped $it: one of $GROUPED" } }
         require(!(nine && grouped != null)) { "evalNine and evalGrouped: one at a time" }
-        readCores(args.getString("pin"), args.getString("kernel"))
+        val unpinned = args.getString("pin") == "off"
         val level = args.getString("evalLevel")?.let { key ->
             requireNotNull(ModelLevel.entries.firstOrNull { it.key.equals(key, ignoreCase = true) }) { "evalLevel $key: one of low, medium, high" }
         }
@@ -91,14 +85,14 @@ class EngineEvalRunner {
         val testContext = InstrumentationRegistry.getInstrumentation().context
         val dir = checkNotNull(context.getExternalFilesDir("eval")) { "external storage unavailable" }
         val samples = samples(File(dir, "$set.tsv").takeIf { it.isFile }?.bufferedReader() ?: testContext.assets.open("$set.tsv").bufferedReader())
-        val out = File(dir, "$set-$ime${level?.let { "-${it.key.lowercase()}" } ?: ""}${coresSuffix()}.tsv")
+        val out = File(dir, "$set-$ime${level?.let { "-${it.key.lowercase()}" } ?: ""}${if (unpinned) "-unpinned" else ""}.tsv")
         history?.let { name ->
             val lines = historyLines(dir, testContext, name)
             val counted = writeHistory(File(context.filesDir, ENGINE_USER_DIR), lines)
             android.util.Log.i("EngineEvalRunner", "history $name: $counted words of ${lines.count { it.isNotBlank() }} lines")
         }
-        // first: it throws having put the cores back, with no host made yet to stop
-        val putBack = useCores()
+        val pinBefore = BigCorePin.enabled
+        BigCorePin.enabled = !unpinned
         val fcitx = KotlinHost(context)
         val scope = MainScope()
         try {
@@ -136,7 +130,7 @@ class EngineEvalRunner {
                     android.util.Log.i(
                         "EngineEvalRunner",
                         "settings: level ${s.modelLevel}, fuzzy ${s.fuzzy}, typos ${s.typos}, latin ${s.latinWords}, " +
-                            "shuangpin ${s.shuangpin}, nine keys ${s.nineKeys}, prediction ${s.prediction}, emoji ${s.emoji}, page ${s.pageSize}, ${coresNote()}",
+                            "shuangpin ${s.shuangpin}, nine keys ${s.nineKeys}, prediction ${s.prediction}, emoji ${s.emoji}, page ${s.pageSize}, pinned ${BigCorePin.enabled}, kernel ${ThisDevice.kernelName}",
                     )
                     out.bufferedWriter().use { writer ->
                         samples.forEach { sample ->
@@ -153,46 +147,10 @@ class EngineEvalRunner {
                 }
             }
         } finally {
-            putBack()
+            BigCorePin.enabled = pinBefore
             fcitx.stop()
             scope.cancel()
         }
-    }
-
-    private fun readCores(pin: String?, kernel: String?) {
-        require(kernel == null || kernel == "portable") { "kernel $kernel: only portable" }
-        unpinned = pin == "off"
-        portable = kernel != null
-    }
-
-    private fun coresNote() = "pinned ${BigCorePin.enabled}, kernel ${if (portable) "PORTABLE (forced)" else ThisDevice.kernelName}"
-
-    private fun coresSuffix() = (if (unpinned) "-unpinned" else "") + (if (portable) "-portable" else "")
-
-    /**
-     * `-e pin off`: unpinned, to measure what the big cores bring; `-e kernel portable`: the int8 loop as the compiler
-     * vectorises it, to measure what MLAL / SDOT bring. Both are the process's: what it returns puts them back for the
-     * instrumentation's later tests, as it does itself when it throws part way.
-     */
-    private fun useCores(): () -> Unit {
-        val pinBefore = BigCorePin.enabled
-        val back = {
-            BigCorePin.enabled = pinBefore
-            // as ThisDevice chose it: the name it reports may match no Kernel
-            if (portable) NativeMatrixKernel.useKernel(ThisDevice.kind(ThisDevice.profile!!.kernel), ThisDevice.profile?.trial == SdotTrial.PASSED)
-        }
-        try {
-            BigCorePin.enabled = !unpinned
-            if (portable) {
-                // made first: making it would set the profile's kernel again
-                ThisDevice.kernel
-                assertEquals("kernel", NativeMatrixKernel.PORTABLE, NativeMatrixKernel.useKernel(NativeMatrixKernel.PORTABLE, false))
-            }
-        } catch (e: Throwable) {
-            back()
-            throw e
-        }
-        return back
     }
 
     /**

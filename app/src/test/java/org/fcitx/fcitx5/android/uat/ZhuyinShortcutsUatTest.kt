@@ -5,8 +5,8 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.view.View
-import android.widget.TextView
 import android.widget.EditText
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -26,7 +26,6 @@ import org.fcitx.fcitx5.android.input.keys.KeyPopup
 import org.fcitx.fcitx5.android.input.keys.KeyState
 import org.fcitx.fcitx5.android.input.sent
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.ui.main.settings.KeyCaps
@@ -103,7 +102,7 @@ class ZhuyinShortcutsUatTest {
         assertTrue(h.sent().last(), h.sent().last().startsWith("sendKey(sym=${UNICODE + Keyboard.zhuyinKey('ㄋ')},"))
         assertEquals(0 to 7, h.field.selectionStart to h.field.selectionEnd)
         h.close()
-        prefs.setShortcuts(KeyShortcuts.Empty.cleared(('a'..'z').map { "zyfull/$it" }))
+        prefs.setShortcuts(*('a'..'z').map { "zyfull/$it" to KeyShortcut.None }.toTypedArray())
         val bare = harness(ImKeyboard.ZHUYIN_FULL)
         assertEquals(0, bare.key("ㄇ").drawnIcons)
         val bareFrom = bare.keys().filter { k -> k.label in inFrom }
@@ -120,7 +119,7 @@ class ZhuyinShortcutsUatTest {
         assertEquals(16, bare.size)
         for (k in bare) assertEquals(k.id, 0 to listOf(k.label), k.drawnIcons to k.drawnTexts)
         h.close()
-        prefs.setShortcuts(KeyShortcuts.Empty.with("zy9/1", KeyShortcut.Text("你好")))
+        prefs.setShortcuts("zy9/1" to KeyShortcut.Text("你好"))
         h = harness(ImKeyboard.ZHUYIN_NINE)
         assertTrue(h.texts().toString(), "你好" in h.texts())
         assertEquals(listOf("ㄅㄉㄚ", "你好"), h.key("ㄅㄉㄚ").drawnTexts)

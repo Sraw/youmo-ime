@@ -159,7 +159,6 @@ internal class VoiceEditsGlue(
             return picks.joinToString(" ") { it.words.reading }.takeIf { it.isNotBlank() }
         }
 
-
         /** A place judged: [text] as voice read it, the place [at] in it, after [before]. */
         internal class Judged(val text: String, val at: Int, val before: String)
 

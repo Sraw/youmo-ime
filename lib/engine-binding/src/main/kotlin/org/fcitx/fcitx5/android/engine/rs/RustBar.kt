@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
-import org.fcitx.fcitx5.android.input.bar.CandidateSpacing
 
 /**
  * The candidate bar's and the expanded page's measures, by the board crate's `bar_layout` and `expanded_layout` through
@@ -25,7 +24,6 @@ object RustBar {
 
     private const val DEFAULT_PADDING_DP = 9
 
-    /** As [CandidateBarHeight.dp]. */
     fun heightDp(textSp: Int, reading: ReadingStyle, percent: Double): Int =
         if (TouchLibrary.loaded) height(textSp, reading == ReadingStyle.PINYIN, percent) else CandidateBarHeight.DEFAULT_DP
 

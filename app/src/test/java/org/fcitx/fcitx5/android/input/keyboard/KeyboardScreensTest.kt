@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.engine.rs.RustKeyboardSizes
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea.NavBar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -126,7 +127,7 @@ class KeyboardScreensTest {
         "aDisplayLandscapeAtRest" to {
             val nav = KeyboardArea.navBelow(phone, nowLandscape = true, bottom = 132)
             assertEquals(132, nav(true))
-            assertEquals(882, ImeRoom.available(1080, 66, nav(true), flush = false))
+            assertEquals(882, RustKeyboardSizes.room(1080, 66, nav(true), flush = false))
         },
         // the emulator: config_showNavigationBar false, three buttons shown all the same
         "aBarTheResourcesDeny" to { assertEquals(132, KeyboardArea.navBelow({ 0 }, nowLandscape = false, bottom = 132)(false)) },

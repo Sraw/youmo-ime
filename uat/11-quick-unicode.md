@@ -61,13 +61,13 @@
 - **前提**：设置 → 词库与短语 → 快速输入里存了 `gh` → 一个网址、`addr` → 两行地址。
 - **操作**：长按「符」，什么都不打；点 addr；再长按「符」。
 - **预期**：栏上依次是两条的开头（多行的带 ⏎），最后是「＋添加」，没有高亮；点了整段两行原样上屏；再进时 addr 排第一。
-- **JVM**：`QuickPhraseMineTest.nothingTypedListsMineThenAddWithNothingLit`、`QuickPhraseBookTest.mineInOrderOfUseThenFileOrder`。
+- **JVM**：`QuickPhraseUatTest.nothingTypedListsMineInOrderOfUseThenAdd`。
 
 ### QU-11 [P1] 九键 / 14 键按键找关键词
 - **前提**：同 QU-10，B0-九键。
 - **操作**：长按「符」，打 4、4。
-- **预期**：编码显示 44，候选里先是 gh 的网址，再是内置的 ghost；空格上屏网址。改了九键字母后按新字母找。
-- **JVM**：`QuickPhraseMineTest.theNineKeysFindAKeyByItsLettersShowingDigits`、`the14KeysFindByTheWholeKeyAndBackspaceKeepsStep`。
+- **预期**：编码显示 44，候选里先是 gh 的网址，再是内置的 hi 的颜文字；空格上屏网址。改了九键字母后按新字母找。
+- **JVM**：`QuickPhraseUatTest.theNineAndTheFourteenKeysFindAKeyByItsLetters`。
 
 ### QU-12 [P2] 九键长按「符」进快速输入；手写开着时快速输入里照打
 - **前提**：同 QU-10；九键用 B0-九键，手写用 B0-手写，注音九键用 B0-注音九键，大千用 B0-注音全键盘，注音两种先在 **按键 → 按键字符和快捷键** 里给一个键设上「快速输入」快捷键。
@@ -79,13 +79,13 @@
 - **前提**：同 QU-10，测试页的「密码」框。
 - **操作**：密码框里长按「符」，点第二条。
 - **预期**：上屏；下次进来顺序没变。
-- **JVM**：`QuickPhraseMineTest.inAPasswordFieldMineCommitsButItsUseIsNotKept`。
+- **JVM**：`QuickPhraseUatTest.inAPasswordFieldTheOrderIsNotKept`。
 
 ### QU-14 [P1] 借手机时不列自己的条目
 - **前提**：开「借手机」。
 - **操作**：长按「符」，再打 gh。
-- **预期**：什么都不打时栏空；打 gh 只有内置的 ghost。
-- **JVM**：`QuickPhraseMineTest.habitsOffShowNoneOfMine`。
+- **预期**：什么都不打时栏空；打 gh 没有候选；打 hi 有内置的颜文字。
+- **JVM**：`QuickPhraseUatTest.withTheHabitsOffNoneOfMineIsShown`。
 
 ### QU-15 [P2] 设置页加、改、删、导入导出
 - **前提**：同 QU-10，**设置 → 词库与短语 → 快速输入**。
@@ -108,7 +108,7 @@
 - **前提**：同 QU-10，另加一条 `zz`，三条按用的先后是 gh、addr、zz（依次长按「符」点 zz、addr、gh）。
 - **操作**：快速输入里长按自己的一条，依次试「复制」「上屏」「编辑」「删除」，删了再点「撤销」；长按一条自带的。再长按「符」，长按中间的 addr 点「删除」再点「撤销」，看栏，再到快速输入页看。最后在快速输入页再加几条，让什么都不打时栏上的条目够两页、右边那页至少两条；长按「符」，翻到右边那页，长按这一页上的一条点「删除」。再到快速输入页删几条，让右边那页只剩一条；长按「符」，翻到右边那页，长按那唯一的一条点「删除」。
 - **预期**：自己的有上屏、复制、编辑、删除，复制的是整段；删了同一菜单里出「已删除」「撤销」，候选栏马上少了这条，撤销后回来；自带的只有上屏、复制。addr 撤销后回到原来的位置：栏上仍是 gh、addr、zz，快速输入页也是这个顺序（不跑到末尾）。在右边那页（还剩别的条目）删了一条后栏仍停在那一页，不跳回第一页；删了右边那页唯一的一条后栏退到前一页（现在的最后一页），亮着这一页的最后一条。
-- **JVM**：`QuickPhraseKeyboardUatTest.aCandidatesCardCommitsCopiesEditsDeletesAndUndoes`；列表马上刷新 `QuickPhraseMineTest.refreshedAfterAReloadTheListIsTheNewBooks`，刷新后停在原来那页 `QuickPhraseTest.aListMadeAgainKeepsItsPage`，末页删空退到前一页、亮它的最后一条 `QuickPhraseTest.aListMadeAgainShorterKeepsTheLastPageAndLitIndexItStillHas`；撤销放回原位并带回使用时间 `QuickPhraseManagerTest.aDeletionUndoneIsPutBackWhereItWasWithItsTimeOfUse`。
+- **JVM**：`QuickPhraseKeyboardUatTest.aCandidatesCardCommitsCopiesEditsDeletesAndUndoes`；列表马上刷新 ，刷新后停在原来那页 ，末页删空退到前一页、亮它的最后一条 ；撤销放回原位并带回使用时间 `QuickPhraseManagerTest.aDeletionUndoneIsPutBackWhereItWasWithItsTimeOfUse`。
 
 ### QU-18 [P2] 剪贴板「存为快速输入」
 - **前提**：同 QU-10；剪贴板里有一条普通文字、一条超过 5000 字的（在测试页「普通文本」框里粘贴或打出超过 5000 字的一段，全选后复制）、一条标为敏感的（放法同 PR-08 的前提）。
@@ -138,19 +138,19 @@
 - **前提**：同 QU-10，B0-实体。
 - **操作**：按 **Super + `** 进快速输入，什么都不打，按 Tab 让第一条亮起，记下它是哪条，按空格；再按 **Super + `**，直接按空格。设备上不跑 Super + `：Android 不把 Win / ⌘ 组合键交给输入法（HK-37）；设备上让软键盘显示着，长按「符」进快速输入，其余照上面用实体键盘按；第二次先点小窗上的键盘图标让屏幕键盘回来（HK-03），再长按「符」。
 - **预期**：Tab 后栏上第一条亮起（跑过 QU-10 等用例后第一条不一定是 gh，按用的先后排）；第一次框里多了亮着的那条的内容；第二次退出快速输入，框里多一个空格。
-- **JVM**：`QuickPhraseTest.spaceWithNothingTypedCommitsTheEntryLitElseASpace`。
+- **JVM**：`QuickPhraseUatTest.aSpaceWithNothingTypedTakesTheEntryLitElseIsASpace`。
 
 ### QU-23 [P2] 繁体输出时自己加的条目原样上屏
 - **前提**：同 QU-10，另加一条 `fp` → 「发票」；状态面板切到 **繁体**。
 - **操作**：长按「符」，打 f p，看候选，点它。
 - **预期**：候选显示「发票」（不是「發票」），上屏的也是「发票」；自己的条目不学、不联想。内置表里出中文的条目照常转成繁体（现在的内置表没有这样的条目，只在 JVM 上查）。
-- **JVM**：`HostCoreEnginesTest.quick input's own entry goes out as it is under traditional, a built-in one converted, neither learnt nor predicted from`。
+- **JVM**：`QuickPhraseUatTest.underTraditionalOutputMineGoesInAsItIs`。
 
 ### QU-25 [P1] 快速输入的注释：同一个关键词的几条靠注释区分
 - **前提**：B0；快速输入的条目是旧版写的 `#wz百度 www.baidu.com`、`#wz新浪 www.sina.com.cn`（设备上直接放进 `mine.mb`，等于从 0.5.x 升级上来）。
 - **操作**：长按「符」，什么都不打，看候选栏，点栏右边的展开；点 www.sina.com.cn 那条。在设置页里另加一条：关键词 `gh`、注释「代码」、内容 https://github.com；长按「符」打 `gh`。
 - **预期**：候选是 www.baidu.com、www.sina.com.cn 两条（带注释的候选宽，栏上可能只放得下第一条，展开看全），旁边的小字分别是「百度」「新浪」（不是 `#wz百度`）；点了框里是 www.sina.com.cn。打 `#wz` 两条都列出、旁边是注释；打 `gh` 那条旁边是「代码」。注释不参与查找：打「百」什么也找不到。没写注释的条目旁边照旧是关键词。
-- **JVM**：`QuickPhraseMineTest.notesShowBesideTheContentAndAKeylessOneIsListedButNeverFound`（注释作候选旁的小字、打 `#wz` 列两条、没关键词的只在什么都不打时列出）、`QuickPhraseSettingsUatTest.aKeyIsAsciiANoteAndAFolderAreSavedAndFolderChipsSortThePage`（编辑框存注释）、`QuickPhraseFilesTest.aNotesTabsAndNoBreakSpacesAreSpacesSoItReadsBackAsItIsWritten`（注释里的 Tab、不换行空格存成空格）、栏上第一个候选在什么都不打（没有空格会上屏的那个）时也不截 `HorizontalCandidateViewAdapterTest.theBarsFirstIsWholeWhenNoneIsWhatSpaceCommits`；设备上冒烟（旧文件读成注释、栏上显示、点了上屏）。
+- **JVM**：`QuickPhraseSettingsUatTest.aKeyIsAsciiANoteAndAFolderAreSavedAndFolderChipsSortThePage`（编辑框存注释）、栏上第一个候选在什么都不打（没有空格会上屏的那个）时也不截 `HorizontalCandidateViewAdapterTest.theBarsFirstIsWholeWhenNoneIsWhatSpaceCommits`；设备上冒烟（旧文件读成注释、栏上显示、点了上屏）。
 
 ### QU-26 [P2] 快速输入的目录：分类管理，不影响打字
 - **前提**：同 QU-10，**设置 → 词库与短语 → 快速输入**。
@@ -162,13 +162,13 @@
 - **前提**：0.5.x 存过 `#wz百度 www.baidu.com`、`#wz新浪 www.sina.com.cn`、`地址 北京市海淀区`（关键词开头就是中文），用过其中几条。
 - **操作**：装新版覆盖升级（或在新版里恢复 0.5.x 的备份，或导入 0.5.x 导出的 / 电脑上 fcitx5 的 `.mb`）；打开快速输入页；点「待补关键词」，点开「地址」那条补关键词 `dz`；导出。
 - **预期**：`#wz百度` 变成关键词 `#wz`、注释「百度」，`#wz新浪` 同理，一条不少；用过的先后不变。`地址` 那条还在：关键词空、注释「地址」，页面上方提示「有 1 条原来的关键词是中文……」，目录条里有「待补关键词 (1)」，行上写「（没有关键词）」；键盘上什么都不打时照样列出、点了上屏，按关键词找不到。补上 `dz` 后提示和「待补关键词」消失。导入时提示另说「其中 N 条没有英文关键词……」。文件在下一次改动时写成新格式（第一行 `#youmo-quickphrase-v2`），电脑上的 fcitx5 照样读得懂（关键词 `#wz｜百度`）。装回 0.5.x 改过一条再升级回来，注释不会多出 `｜`。
-- **JVM**：`QuickPhraseFilesTest.aFileOfBeforeHasItsKeysSplitFromTheFirstCharacterNotAsciiOnAndNoneLost`、`QuickPhraseManagerTest.filesOfBeforeAreReadConvertedAndWrittenAnewAtTheNextChange`、`QuickPhraseManagerTest.anImportOfBeforeOrAComputersIsConvertedIntoItsFoldersKeylessOnesCounted`、`QuickPhraseSettingsUatTest.aFileOfBeforeIsConvertedAndItsKeylessOnesAreListedToBeGivenAKey`、`UserDataManagerTest.quickInputOfABackupOfBeforeIsReadConvertedAndOneOfNowKeepsItsFolders`；装回 0.5.x 改过再升级回来不多出 `｜` `QuickPhraseFilesTest.aFileOfNowABuildBeforeWroteAgainReadsAsItWasMeantNotWithBarsPiledUp`；0.5.x 的关键词就是一个 `｜` 的条目留着、注释是「｜」 `aKeyThatWasABarAloneIsKeptAsItsNoteAndOneWithNeitherIsNoEntry`；5000 字上限和重复 `version2KeepsTheContentLimitAndEachEntryOnce`；设备上的读法见 QU-25。
+- **JVM**：`QuickPhraseFilesTest.aFileOfBeforeHasItsKeysSplitFromTheFirstCharacterNotAsciiOnAndNoneLost`、`QuickPhraseManagerTest.filesOfBeforeAreReadConvertedAndWrittenAnewAtTheNextChange`、`QuickPhraseManagerTest.anImportOfBeforeOrAComputersIsConvertedIntoItsFoldersKeylessOnesCounted`、`QuickPhraseSettingsUatTest.aFileOfBeforeIsConvertedAndItsKeylessOnesAreListedToBeGivenAKey`、`UserDataManagerTest.quickInputOfABackupOfBeforeIsReadConvertedAndOneOfNowKeepsItsFolders`；装回 0.5.x 改过再升级回来不多出 `｜` ；0.5.x 的关键词就是一个 `｜` 的条目留着、注释是「｜」 ；5000 字上限和重复 ；设备上的读法见 QU-25。
 
 ### QU-28 [P2] 笔画键盘的 0 在快速输入和 Unicode 里打出 0
 - **前提**：B0-笔画（见 [10-tables.md](10-tables.md#笔画)）。
 - **操作**：长按 **符** 进入快速输入，点右列的 **0**；退出后长按 **123** 进入 Unicode 输入，点 **0**。
 - **预期**：两处都和九键的 0 一样：0 进入正在打的编码（栏上「快速输入：0」「Unicode：0」），不是什么都不打。
-- **JVM**：ime-core `QuickPhraseKeysTest.theNineKeysDigitIsItsLettersAndItself`（快速输入里笔画的 0 和九键的 0 一样是「0」）、`EnginesImKeyboardsTest.theNewCodesStandForTheirInternalOnes`（Unicode 读笔画的 0 是「0」）；设备上不跑。
+- **JVM**：`QuickPhraseUatTest.strokesZeroIsZeroInQuickInputAndUnicode`；设备上不跑。
 
 ### QU-29 [P0] 鸿蒙：在 App 里加快速输入，键盘上挑了上屏
 - **前提**：B0，鸿蒙。
@@ -190,7 +190,7 @@
 - **前提**：B0；快速输入里有 `#wz`（注释「百度」，内容 `www.baidu.com`）和 `#wz`（注释「新浪」，内容 `www.sina.com.cn`）；**设置 → 词库与短语 → 快速输入** 最下面「显示」里打开「列表」。
 - **操作**：在「普通文本」框长按「符」，看键盘（截图）；点「新浪」那一行。再长按「符」，点栏左边的 **←**，打 # w z，看栏；点 `www.baidu.com`。到设置里关掉「列表」，再长按「符」。
 - **预期**：打开列表后进快速输入，键盘的位置是一条条的列表（像剪贴板面板），栏上写「快速输入」；每行上面一行小字是注释（百度、新浪），下面是内容；最后一行是「＋添加」。点「新浪」那行上屏 `www.sina.com.cn`，回到键盘。点 ← 后回到键盘，列表不再弹出，打 #wz 候选照常在栏上，点了上屏。关掉后长按「符」照旧是候选栏，键盘还在。设置跟着备份走（备份恢复后还是打开的）。
-- **JVM**：`QuickPhraseKeyboardUatTest.shownAsAListThePhrasesAreRowsInPlaceOfTheKeysATapCommits`（图 `list`）、`RustPanelsTest.theEnterKeyAndTheQuickListAreRusts` 和 `quick_list` 的测试（Rust）；设备上冒烟。
+- **JVM**：`QuickPhraseKeyboardUatTest.shownAsAListThePhrasesAreRowsInPlaceOfTheKeysATapCommits`（图 `list`） 和 `quick_list` 的测试（Rust）；设备上冒烟。
 - **iOS**：`PanelsUITests.testQuickInput` 末尾（App 的快速输入页打开「列表」`quickList`，进快速输入后有 `quick-list-0`，点了上屏）。
 - **鸿蒙**：手工照做（设置 → 快速输入 最下面「列表」；面板里每行 id `quick-list-<序号>`，栏上「返回」`quick-list-back`）。
 
@@ -198,7 +198,7 @@
 - **前提**：B0；在「长文本」框里复制「公园」（剪贴板里最新的一条是它）。
 - **操作**：打开输入测试台 `types` 页，分别点普通框 `text`、密码框 `pw_text`、无痕框 `no_learning`，每个框里长按 **123** 打开 Unicode 输入，看栏上和候选区，再点 ⌫ 退出。
 - **预期**：三种框里栏上都是「Unicode：(输入编码或者描述来搜索 Unicode 字符)」，候选区是空的，看不到「公」「园」（0.7.2 安卓上会把剪贴板里的字逐个列出来，密码框、无痕框也列）。
-- **JVM**：`UnicodeInputTest.searchOpensWithNothingListed`（ime-core）、Rust host 的 `search_opens_with_nothing_listed`、ffi 的 `unicode_input_opens_with_nothing_listed_then_finds_what_is_typed`、typist 的 `unicode_input_finds_a_character_by_its_code_where_there_is_the_data`（iOS、鸿蒙）；剪贴板这条线（`RsModuleInputs.clipboard`、`set_clipboard`、`KotlinHost` 的剪贴板监听）已整条删掉，没有东西能把剪贴板交给 Unicode；设备上照跑。
+- **JVM**：Rust host 的 `search_opens_with_nothing_listed`、ffi 的 `unicode_input_opens_with_nothing_listed_then_finds_what_is_typed`、typist 的 `unicode_input_finds_a_character_by_its_code_where_there_is_the_data`（iOS、鸿蒙）；剪贴板这条线（`RsModuleInputs.clipboard`、`set_clipboard`、`KotlinHost` 的剪贴板监听）已整条删掉，没有东西能把剪贴板交给 Unicode；设备上照跑。
 
 ### QU-33 [P1] 从数字键盘、符号面板进快速输入：换到字母键盘打关键词
 - **前提**：同 QU-10（有 `gh`）；26 键用 B0，九键用 B0-九键，注音九键用 B0-注音九键；工具栏上勾上「快速输入」按钮。

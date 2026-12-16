@@ -1395,7 +1395,7 @@
         <item quantity="other">撤掉了 %1$d 個匯入的詞</item>
     </plurals>
     <string name="import_restore_failed">沒能撤銷，這批詞沒有恢復</string>
-    <!-- the Kotlin host's texts, fcitx's gettext ones (fcitx5, chinese-addons and our po files) -->
+    <!-- the host's texts, fcitx's gettext ones (fcitx5, chinese-addons and our po files) -->
     <string name="host_default_group">預設</string>
     <string name="host_half">（半形）</string>
     <string name="host_offer_forget">忽略字詞</string>

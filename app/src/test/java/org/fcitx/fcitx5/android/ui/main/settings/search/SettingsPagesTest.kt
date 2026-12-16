@@ -14,10 +14,7 @@ import androidx.preference.PreferenceDataStore
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceManager
-import java.io.File
-import java.time.Duration
 import org.fcitx.fcitx5.android.FcitxApplication
-import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.InputMethodEntry
@@ -25,12 +22,12 @@ import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.TestCharLevels
+import org.fcitx.fcitx5.android.engine.rs.RustSettingsSearch
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.uat.RarePageUat
 import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.search.SettingsPages.Source
-import org.fcitx.fcitx5.android.ui.search.SettingsSearch
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch.Kind
 import org.fcitx.fcitx5.android.until
 import org.junit.After
@@ -43,6 +40,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.Duration
 
 /** The search kept in step with the pages: every page registered, every preference and tappable control found, every setting the docs name found. */
 @RunWith(RobolectricTestRunner::class)
@@ -91,7 +90,7 @@ class SettingsPagesTest {
             source.build(screen)
             for (p in titled(screen)) {
                 if (p.key == null || SearchHighlight.PREF + p.key !in ids) missing += "${p.title} (${p.key})"
-                missing += choices(p).filter { (label, value) -> SettingsSearch.isWorthAValue(label) && "value:${p.key}=$value" !in ids }
+                missing += choices(p).filter { (label, value) -> RustSettingsSearch.isWorthAValue(label) && "value:${p.key}=$value" !in ids }
                     .map { (label, value) -> "$label (${p.key}=$value)" }
             }
         }

@@ -1,0 +1,61 @@
+(0, 0, false)
+(0, 0, false)
+(0, 0, false)
+(0, 0, false)
+(0, 0, false)
+(0, 0, false)
+(0, 0, false)
+(0, 0, false)
+(0, 0, false)
+(100, 75, true)
+(120, 90, true)
+(150, 112, true)
+(0, 0, false)
+(0, 0, false)
+(0, 0, false)
+(100, 75, true)
+(120, 90, true)
+(150, 112, true)
+System(key=ENTER, volume=0.82)
+0.82
+System(key=FUNCTION, volume=0.31)
+0.31
+Theme(key=LETTER, volume=0.83)
+0.83
+Theme(key=LETTER, volume=0.5)
+-1.0
+System(key=BACKSPACE, volume=0.33)
+0.33
+System(key=ENTER, volume=-1.0)
+-1.0
+System(key=BACKSPACE, volume=0.73)
+0.73
+System(key=ENTER, volume=-1.0)
+-1.0
+System(key=FUNCTION, volume=-1.0)
+-1.0
+System(key=FUNCTION, volume=0.6)
+0.6
+System(key=ENTER, volume=0.48)
+0.48
+Theme(key=ENTER, volume=0.5)
+-1.0
+System(key=SPACE, volume=0.71)
+0.71
+System(key=ENTER, volume=0.66)
+0.66
+System(key=BACKSPACE, volume=0.04)
+0.04
+System(key=SPACE, volume=0.59)
+0.59
+System(key=LETTER, volume=0.97)
+0.97
+System(key=FUNCTION, volume=1.0)
+1.0
+System(key=SPACE, volume=0.29)
+0.29
+System(key=ENTER, volume=0.62)
+0.62
+System(key=FUNCTION, volume=0.26)
+0.26
+1558 more, 3eb8514c496e9a86983ddc7cb56a0297ea317f14204d6aeccf96a58654e4a705

@@ -15,12 +15,12 @@ import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
 import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
+import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.platform.Blobs
 import org.fcitx.fcitx5.android.engine.platform.Clock
 import org.fcitx.fcitx5.android.engine.rs.ffi.CandidateAct
 import org.fcitx.fcitx5.android.engine.rs.ffi.EngineException
@@ -58,19 +58,21 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.lang.reflect.Proxy
-import java.nio.ByteBuffer
 import java.nio.file.Files
 import java.util.Collections
 import java.util.concurrent.Executor
 import java.util.concurrent.RejectedExecutionException
 
-/** [RustEngines]: what the binding throws as Kotlin's engine throws it, and the doors over a fake binding and the real one (conversions: [RustEngineConversionsTest]). */
+/** [RustEngines]: what the binding throws as the app's exceptions, and the doors over a fake binding and the real one (conversions: [RustEngineConversionsTest]). */
 class RustEnginesTest {
+    @get:Rule
+    val t = Told()
 
     // ---- the doors over a fake binding
 
@@ -131,7 +133,7 @@ class RustEnginesTest {
         assertTrue(fake.calls.indexOf("closeEngine") < fake.calls.indexOf("awaitWrites"))
     }
 
-    // the provider reads them after a switch back to Kotlin's: a handle let go would throw
+    // the provider may read them after the engine is closed: a handle let go would throw
     @Test
     fun theCountsAreReadAfterTheHandleIsLetGo() {
         val fake = Fake(mutableMapOf("awaitWrites" to { _ -> true }, "panics" to { _ -> 2 }, "busy" to { _ -> 1L }, "kernel" to { _ -> "SDOT" }))
@@ -159,7 +161,7 @@ class RustEnginesTest {
     }
 
     @Test
-    fun whatTheBindingThrowsComesOutAsKotlinsEngineThrowsIt() {
+    fun whatTheBindingThrowsComesOutAsTheAppsExceptions() {
         val panicked = ArrayList<Int>()
         val parts = RustEngines.Parts(
             open = { Opened.Missing(it) }, clock = CLOCK, panicked = { panicked += it },
@@ -313,7 +315,7 @@ class RustEnginesTest {
         assertEquals(RsAdditions("p", "d", "c", "r", null, "/i", true, false), starts.single().additions)
     }
 
-    // Kotlin's UserAdditions.mergedFailed: a merged file that threw leaves the user's words unknown, at a reload too
+    // a merged file that threw leaves the user's words unknown, at a reload too
     @Test
     fun aMergedDictionaryThatThrowsIsUnknownTillItsDictionariesChange() {
         val starts = ArrayList<RsStart>()
@@ -571,13 +573,6 @@ class RustEnginesTest {
     private fun rust(userDir: File?, open: (String) -> Opened = ::opened) =
         RustEngines(RustEngines.Parts(open = open, userDir = userDir, clock = CLOCK, background = false)).also { it.settings = SETTINGS }
 
-    private fun kotlin(): Engines {
-        val inPlace = Executor { it.run() }
-        val blobs = Blobs { path -> fileOf(path).takeIf { it.isFile }?.let { ByteBuffer.wrap(it.readBytes()) } ?: throw FileNotFoundException(path) }
-        return Engines(blobs, null, warmUps = inPlace, contextReads = inPlace, clock = CLOCK, background = inPlace, offHostThread = null)
-            .also { it.settings = SETTINGS }
-    }
-
     private fun org.fcitx.fcitx5.android.engine.runtime.EngineDoors.typed(keys: String): List<String> {
         make(PINYIN)
         for (c in keys) onEvent(PINYIN, EngineEvent.CHAR, c.code)
@@ -585,24 +580,22 @@ class RustEnginesTest {
     }
 
     @Test
-    fun theDoorsAnswerAsKotlinsEngineAndTheWritesAreWaitedFor() {
+    fun theDoorsAnswerAndTheWritesAreWaitedFor() {
         val dir = Files.createTempDirectory("rust-engines").toFile()
         try {
             val rust = rust(dir)
-            val kotlin = kotlin()
-            assertEquals(kotlin.typed("nihao"), rust.typed("nihao"))
-            assertEquals(kotlin.offers(PINYIN, 1), rust.offers(PINYIN, 1))
-            assertEquals(kotlin.onEvent(PINYIN, EngineEvent.PICK, 2).commit, rust.onEvent(PINYIN, EngineEvent.PICK, 2).commit)
-            assertEquals(kotlin.typed("nihao"), rust.typed("nihao"))
-            assertEquals(kotlin.userWordCounts(), rust.userWordCounts())
-            assertEquals(kotlin.pinyinOf("你好"), rust.pinyinOf("你好"))
-            assertEquals(kotlin.useHabits, rust.useHabits)
+            t += rust.typed("nihao")
+            t += rust.offers(PINYIN, 1)
+            t += rust.onEvent(PINYIN, EngineEvent.PICK, 2).commit
+            t += rust.typed("nihao")
+            t += rust.userWordCounts()
+            t += rust.pinyinOf("你好")
+            t += rust.useHabits
             var offThread: Throwable? = null
             Thread { offThread = runCatching { rust.candidates(PINYIN, 0, 1) }.exceptionOrNull() }.apply { start(); join() }
             assertTrue("$offThread", offThread?.cause is EngineException.OffThread)
             rust.close()
             assertTrue(rust.awaitWrites(5_000))
-            kotlin.close()
         } finally {
             dir.deleteRecursively()
         }
@@ -619,13 +612,11 @@ class RustEnginesTest {
     }
 
     @Test
-    fun aLongPressUnderTraditionalReachesTheDoorsFromItsShownTextAsKotlinsEngine() {
+    fun aLongPressUnderTraditionalReachesTheDoorsFromItsShownText() {
         val rust = rust(null)
-        val kotlin = kotlin()
-        val expected = kotlin.pressedUnderTraditional()
+        val expected = rust.pressedUnderTraditional()
         assertTrue("$expected", expected[0] is LearningResult.Menu && expected[1] != null && expected[2] == true)
-        assertEquals(expected, rust.pressedUnderTraditional())
-        kotlin.close()
+        t += expected
         rust.close()
     }
 
@@ -637,19 +628,17 @@ class RustEnginesTest {
                 clock = CLOCK, background = false, packUnavailable = { kind, status -> FileNotFoundException("$kind:$status") },
             ),
         )
-        // its settings taken all the same, as Kotlin's engine takes them
+        // its settings taken all the same
         rust.settings = SETTINGS.copy(pageSize = 5)
         rust.useHabits = false
         val thrown = runCatching { rust.make(PINYIN) }.exceptionOrNull()
         assertEquals("text:Missing", thrown?.message)
-        // and answered as Kotlin's with no data answers them: the app tells every engine these as it is made
-        val kotlin = Engines({ throw FileNotFoundException(it) }, null, offHostThread = null).apply { useHabits = false }
-        assertEquals(kotlin.useHabits, rust.useHabits)
-        assertEquals(kotlin.learning(null, BackupOp.SetAuto(true)), rust.learning(null, BackupOp.SetAuto(true)))
+        // the app tells every engine these as it is made
+        assertEquals(false, rust.useHabits)
+        assertEquals(BackupResult(), rust.learning(null, BackupOp.SetAuto(true)))
         // posted by the service outside the keys' latches, where a throw would end the process: nothing to end without data
         rust.voiceSaid("你好", null, hinted = false)
         rust.voiceEditsEnd()
-        kotlin.close()
         rust.close()
     }
 

@@ -47,12 +47,6 @@ class PunctuationTableTest {
         assertEquals(emptyList<Entry>(), PunctuationTable.parse(bytes))
     }
 
-    @Test
-    fun `the editor's table drops entries with no key, no result or a longer key`() {
-        val entries = listOf(Entry(",", "，"), Entry("", "x"), Entry(".", ""), Entry("ab", "c"), Entry(",", "、"))
-        assertEquals(listOf(Entry(",", "，"), Entry(",", "、")), PunctuationTable.accepted(entries))
-    }
-
     private companion object {
         // the app's built-in table (app/src/main/host-assets)
         const val BUILT_IN = "punc.mb.zh_CN"

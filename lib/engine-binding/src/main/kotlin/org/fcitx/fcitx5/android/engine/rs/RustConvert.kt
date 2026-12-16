@@ -90,7 +90,7 @@ import org.fcitx.fcitx5.android.engine.user.RareGrid
 import org.fcitx.fcitx5.android.input.voice.VoiceEdits
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 
-// Kotlin's engine types to and from the binding's records (lib/engine-rs/ffi/src/convert.rs, the other half): enums
+// The app's engine types to and from the binding's records (lib/engine-rs/ffi/src/convert.rs, the other half): enums
 // by their Kotlin names, except where the Rust side reads another key (a table's key labels by KeyLabels.key).
 
 // ---- typing

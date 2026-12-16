@@ -32,7 +32,7 @@
 - **前提**：B0。
 - **操作**：点「密码」框，看键盘上方（截图）；点工具栏上的 **数字行**（截图）；点那一排里的 1、2、3；在数字行上往右划一段；点最左边的菜单键；再点一次菜单键；再点一次菜单键（收起→展开→再收起）；在 ⌄ 上往左划一段；点「普通文本」框，看工具栏，再展开工具栏看；工具栏展开着再点「密码」框，点菜单键收起，回「普通文本」框看。
 - **预期**：键盘上方是展开的工具栏，菜单键后面第一个是 **数字行**（1 2 3 4 的图标，读屏念「数字行」），后面是自己选的工具栏按钮和 **⋯**，右边的按钮照常（密码框里没有麦克风、手写灰着）；栏窄、工具栏放不下时 **数字行** 也总在栏上（排第一）。点 **数字行** 后键盘上方换成 1–0 一排数字键；点 1、2、3 后框里多了 3 个圆点（内容是 123）；往右划后回到展开的工具栏。点菜单键工具栏收起，接着打字、退格都不自己展开（再点才展开；收起键盘再点进这个框，又回到展开）；在 ⌄ 上往左右划也出数字行（和以前一样）。「普通文本」框里工具栏是收着的（前提里它收着，在密码框里收起→展开→再收起不会让下个框展开），展开后工具栏上没有 **数字行**；在「普通文本」里自己展开过的工具栏，到密码框里收起后回来仍是展开的（收的只是密码框那一次）。密码框里换成数字键盘（自带数字的键盘）时没有 **数字行**，工具栏照普通框的样子（收着，展开过就展开）。
-- **JVM**：`ToolbarSituationsUatTest.aPasswordsBarIsTheToolbarItsDigitsRowAButton`（密码框切到英文后栏上是展开的工具栏、第一个是数字行；点了是 1–0 一排，点 1 2 3 发 1 2 3 的键；划走回工具栏；⌄ 侧划出数字行；菜单键收起后不自己展开；普通框没有数字行）、`ToolbarSituationsUatTest.foldingAPasswordsToolbarLeavesTheUsersOwnOpen`（普通框里展开的工具栏，密码框里收起后回来仍展开；没展开过的，密码框里收起→展开→再收起后下个框仍收着）、`IdleUiPolicyTest.whatTheIdleBarShows`、`ToolbarConfigTest.aPasswordsNumberRowIsTheToolbarsFirst`；设备上手工跑（还没写成脚本）。
+- **JVM**：`ToolbarSituationsUatTest.aPasswordsBarIsTheToolbarItsDigitsRowAButton`（密码框切到英文后栏上是展开的工具栏、第一个是数字行；点了是 1–0 一排，点 1 2 3 发 1 2 3 的键；划走回工具栏；⌄ 侧划出数字行；菜单键收起后不自己展开；普通框没有数字行）、`ToolbarSituationsUatTest.foldingAPasswordsToolbarLeavesTheUsersOwnOpen`（普通框里展开的工具栏，密码框里收起后回来仍展开；没展开过的，密码框里收起→展开→再收起后下个框仍收着）；设备上手工跑（还没写成脚本）。
 
 ### PR-07 [P1] 不要个性化学习的输入框里不学习
 <!-- learning: U-87 U-90 -->
@@ -99,13 +99,13 @@
 - **前提**：B0-设置；一份「备份全部」的 zip，里面的学习记录读不出来（更新的版本做的、空的或改坏的）。手工做不出合适的坏文件：设备上用 debug 包 `run-as` 在恢复留下学习记录的地方（`files/engine/learn.restore/<时间>/learning.fxlb`）放 3 个乱码字节代替这份备份的恢复（脚本 pr76，正式包上阻塞）。
 - **操作**：先照 PY-34 在手机上学「汪小明」；从这份备份恢复；应用重启后打字，打 w a n g x i a o m i n g；再重启一次。
 - **预期**：应用重启后键盘第一次弹出时，键盘上方提示一次（约 2 秒）「恢复的备份里学到的读不出来（更新的版本做的，或文件坏了），没有并进来。手机上原来学到的照常使用。」，日志里记一次「a restored backup's learning does not read: set aside」；那份另放到 `files/engine/learn.restore.unreadable/`，不再每次启动都试，再重启不再提示；手机上原来学到的、加的词照常（「汪小明」仍排第一），键盘照常打字，Rust 引擎不因此 panic；它后面另一份读得出的照样并进来。
-- **JVM**：`EnginesBackupTest.aStashThatDoesNotReadIsSetAside`、`EnginesBackupTest.anOldBuildsFilesAreSetAsideUnread`（Kotlin 引擎，报的是 `RestoreStash.Unreadable`）+ Rust 的 restore_stash.rs `a_log_of_another_format_is_unreadable_not_a_panic`、ffi `a_stash_that_does_not_read_is_set_aside_and_told_apart`（报成 `RESTORE_UNREADABLE`）、`RustEnginesTest`（换回 `RestoreStash.Unreadable`）+ `LearnBackupParityTest`（两种引擎另放、提示一样）+ `EngineBridgeTest.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords`（这句提示，一个进程一次）；设备上的冒烟只看胶水：提示一次、另放一边、照常打字、再重启不提示（日志和「后面另一份照样并进来」只在 JVM 上查）。
+- **JVM**：Rust 的 restore_stash.rs `a_log_of_another_format_is_unreadable_not_a_panic`、ffi `a_stash_that_does_not_read_is_set_aside_and_told_apart`（报成 `RESTORE_UNREADABLE`）、`RustEnginesTest`（换回 `RestoreStash.Unreadable`）+ `LearnBackupParityTest`（两种引擎另放、提示一样）+ `EngineBridgeTest.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords`（这句提示，一个进程一次）；设备上的冒烟只看胶水：提示一次、另放一边、照常打字、再重启不提示（日志和「后面另一份照样并进来」只在 JVM 上查）。
 
 ### PR-42 [P1] 设置读不出或没搬好时提示，不覆盖、不备份
 - **前提**：B0-设置，已有自定义短语 `dz` →「北京市海淀区」（同 WD-18）；设置文件读不出来，或这次启动没能把设置、数据目录放到位（手工触发不了，只在 JVM 上做）。
 - **操作**：打开键盘打字；改一项输入设置；键盘上打 `dz`，长按「北京市海淀区」以外的一个候选选 **以自定义词组的方式置顶**、再长按「北京市海淀区」选 **从自定义词组中删除**，再打 `dz`；**外观 → 主题** 里建一个带背景图的自定义主题并保存；**备份与恢复** 里点 **备份全部**、**从备份恢复**。
 - **预期**：设置读不出来时提示"部分输入设置读取失败……"，读不出来的那份原样保留、不被默认值覆盖；设置没放到位时提示"输入设置暂时无法就位……"，这次打字可能用的是默认设置，改动在重启手机前不保存；数据没放到位时提示"你添加的内容和设置这次无法就位，暂时不能修改、备份或恢复……"，编辑器和备份、恢复都拒绝操作；`dz` 的置顶、删除都不生效（再打 `dz` 候选和之前一样）；主题页保存时提示这句，主题列表里没有多出主题。
-- **JVM**：`KotlinHostTest.anUnreadableFileIsNeverWrittenOverAndTheUserIsTold`、`KotlinHostTest.filesNotSettledAreReadButNotWrittenAndTheUserIsTold`（提示和不写）、`UserDataManagerTest.aBackupAndARestoreAreRefusedWhileNotSettled`（备份、恢复被拒）、`EngineBridgeTest.theKeyboardsPinIsRefusedWhereTheFileWouldBeLost`、`EngineBridgeTest.theKeyboardsPinIsRefusedWhereDataIsNotSettled`、`PhraseBookTest.aRefusedSaveTakesNoEffect`（键盘上置顶、删除不生效）、`ThemeFilesManagerTest.themesNotSettledAreNotWritten`（主题不写）；各页面上的提示文字不在内；设备上不跑。
+- **JVM**：`KotlinHostTest.anUnreadableFileIsNeverWrittenOverAndTheUserIsTold`、`KotlinHostTest.filesNotSettledAreReadButNotWrittenAndTheUserIsTold`（提示和不写）、`UserDataManagerTest.aBackupAndARestoreAreRefusedWhileNotSettled`（备份、恢复被拒）、`EngineBridgeTest.theKeyboardsPinIsRefusedWhereTheFileWouldBeLost`、`EngineBridgeTest.theKeyboardsPinIsRefusedWhereDataIsNotSettled`、`ThemeFilesManagerTest.themesNotSettledAreNotWritten`（主题不写）；各页面上的提示文字不在内；设备上不跑。
 
 ### PR-15 [P1] 本应用自己的输入框什么都不学
 - **前提**：B0-设置。
@@ -145,21 +145,21 @@
 - **前提**：B0-设置；添加五笔；在 **词库与短语 → 自定义短语** 里加 `rq` → 我的日期（这时码表里「日期」后面不再带自带的日期）。
 - **操作**：切到五笔，点 j j a d；点 **⋯ → 不用我的输入习惯**，再点 j j a d；最后 **恢复我的输入习惯**。
 - **预期**：用自己的习惯时 jjad 只有「日期」，后面没有自带的日期；不用习惯时第一个仍是「日期」，后面有今天的日期（如 `2026-11-13`），和刚装好一样，不看自己的短语。
-- **JVM**：ime-core `EnginesBorrowedPhrasesTest.aSwitchOfTheHabitsOrThePhrasesReadAnewChangesTheBookThatDecides`（用习惯时 jjad 只有日期，不用习惯时日期后面有自带的日期；同一个引擎上照用例的步骤：用、不用、再用习惯，删掉自己的短语重读后自带的日期回来）；设备上不跑。
+- **JVM**：`EngineCasesUatTest.wubisDateBringsTheBuiltInDatesWithTheHabitsOff`；设备上不跑。
 
 ### PR-21 [P1] 清掉最近一段时间
 <!-- learning: U-88 -->
 - **前提**：B0，按 PY-54 在「他」后面连着选两次「点了」；在表情面板里点「😀」；然后打 s h i，长按第五个候选（记作 C）选 **固定首位**。
 - **操作**：点 **⋯ → 清掉最近**，选 **最近 1 小时**，读确认框，确认；回到框里，接着打「他」，点 d l；点 ⌫，点 s h i；打开表情面板。再从 B0 起一遍（刚重置，学习记录里只有接下来打的字）：按 PY-54 在「他」后面连着选两次「点了」，不固定、不屏蔽，同样清掉最近 1 小时；接着打「他」，点 d l；强行停止输入法，再打「他」，点 d l。
 - **预期**：确认框写明清掉以后不能"退回恢复前"；确认后键盘上方提示「已清掉」；「他 dl」第一个是「的脸」，「点了」也不在第二（这段时间的选择都忘了）；shi 第一个仍是 C（主动做的固定不撤）；表情面板的"最近使用"里没有「😀」。第二遍（记录里只有这段时间的字）同样清掉：「他 dl」第一个是「的脸」，提示「已清掉」；强行停止后再打仍是「的脸」（文件里也没了，不是只从内存里拿掉）。
-- **JVM**：`PrivacyUatTest.clearingTheLastHourForgetsItsPicksNotThePins`（:lib:ime-eval:uatTest，真数据）（清掉最近 1 小时后他 dl 第一是的脸、点了不在第二，shi 第一仍 C。表情最近使用的清除由 RecentlyUsedTest，确认框文字是界面）、ime-core `LearningControlTest.aClearOfAllTheRecordHoldsEmptiesIt`（记录里只有清掉的这段时：清掉后内存里没有，重读文件也没有，之后接着记、重读得到）；设备上不跑。
+- **JVM**：`PrivacyUatTest.clearingTheLastHourForgetsItsPicksNotThePins`（:lib:ime-eval:uatTest，真数据）（清掉最近 1 小时后他 dl 第一是的脸、点了不在第二，shi 第一仍 C。表情最近使用的清除由 RecentlyUsedTest，确认框文字是界面）；设备上不跑。
 
 ### PR-72 [P1] 清掉最近：这段时间里码表记住的词一起删掉，之前的留下
 <!-- learning: U-88 U-28 -->
 - **前提**：B0-五笔。照 TBL-11 记住「汪小明」；等 30 分钟以上（或在 JVM 里拨钟），再逐字打「鲸」「园」（q g y i 选「鲸」、l f q v）停一下，点提示条记住「鲸园」。
 - **操作**：**⋯ → 清掉最近 → 最近 10 分钟**，确认；点 q g l f、i i j e 看候选。再在密码框里逐字打几个字停一下。
 - **预期**：qglf 里没有「鲸园」（这段时间记住的删了），iije 里还有「汪小明」。密码框里不给出。备份带着记住的词，恢复后回来。只删点「记住」记下的词：这段时间里带进码表的词（旧版留下的、导入的）留着（只在 JVM 上断言）。
-- **JVM**：ime-core `ClearRecentTableWordsTest.theWordsATableRememberedMeanwhileGoAndOlderOnesStay`（清掉最近 10 分钟后只剩之前记住的，重放记录也一样，之后做的备份恢复到别的手机也一样）、`ClearRecentTableWordsTest.aTablesWordTakenInMeanwhileStays`（同一段时间里带进来、不是点记住记下的码表词不删）、`TableWordLearningTest`（不记录的输入框不给）、`BackupMergeTest`（`TableWordRow` 合并取较早的日子）；设备上不跑。
+- **JVM**：`EngineCasesUatTest.clearingTheLastMinutesTakesTheTablesWordsRememberedSince`；设备上不跑。
 
 ## 备份与恢复（学到的）
 
@@ -173,7 +173,7 @@
 - **前提**：B0-设置。点 s h i 把第一个候选 A 往后排；**学习备份 → 另存一份**；回测试页取消 A 的往后排，再把第二个候选 B 固定首位。
 - **操作**：**从备份恢复** 选那份；点 s h i。
 - **预期**：恢复后 A 又在第一页后面（备份里有、手机上后来取消了的回来）；B 仍固定第一。备份里往后排的词在手机上被固定在同一串键下、或被屏蔽时，恢复后不往后排。
-- **JVM**：ime-core `BackupMergeTest.demotionsMergeAsAUnionPinsAndBlocksWinning`（两边合并、同样的只留一份、同一串键下固定的和屏蔽的丢掉）、`DemoteLogTest.anOlderBuildKeepsThemAsTheyAre`（旧版读不懂也原样留着）；设备上不跑。
+- **JVM**：`EngineCasesUatTest.demotionsMergeAtARestorePinsWinning`；设备上不跑。
 
 ### PR-25 [P1] 恢复是合并，再退回恢复前
 <!-- learning: U-100 D25 C38 -->
@@ -339,7 +339,7 @@
 - **前提**：0.6.0 装着，**键盘高度** 选"高"，开过悬浮键盘并在横屏把它拖到中间；做一份「备份全部」。装 0.6.1 覆盖升级。
 - **操作**：看设置里的键盘高度；横屏点「普通文本」框；开悬浮键盘看；恢复刚才的备份再看；再装回 0.6.0。
 - **预期**：设置里仍显示"高"；横屏按新表（手机每行约 54 dp，碰到给应用留的 120 dp 时压矮）；横屏悬浮键盘的大小和位置和 0.6.0 一样；恢复备份后一样；装回 0.6.0 回到原来的高度（同一个数按 0.6.0 的百分比用）。
-- **JVM**：`KeyboardSizesTest.floatingKeepsThePercentOf060`（悬浮仍按 0.6.0 的百分比）、`KeyboardAreaTest.aPhoneTurnedAsksForFourRowsOf48`（横屏 4 × 48 dp、悬浮基准是屏高的 49%）；升级、降级在设备上做。
+- **JVM**：`KeyboardAreaTest.aPhoneTurnedAsksForFourRowsOf48`（横屏 4 × 48 dp、悬浮基准是屏高的 49%）；升级、降级在设备上做。
 
 ### PR-63 [P1] 从 0.6.0 升级：已装主题包的 ⇧ 变分词；恢复 0.6.0 的备份带进来的也变，0.6.1 的备份的不变
 - **前提**：发版前、正式签名；0.6.0 装着，「下载」里有 ST-143 的 `uat-shift060.theme`、`uat-shift060b.theme`，再改名做一个 `uat-shift060c.theme`。

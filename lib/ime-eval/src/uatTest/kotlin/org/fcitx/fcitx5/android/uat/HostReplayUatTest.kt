@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.fcitx.fcitx5.android.Uat
 import org.junit.Test
 
-/** uat/ cases on the Kotlin host ([HostReplay]): what fcitx did and [EngineReplay] cannot reach (punctuation, paging, activation, the field). */
+/** uat/ cases on the host ([HostReplay]): what fcitx did and [EngineReplay] cannot reach (punctuation, paging, activation, the field). */
 class HostReplayUatTest {
 
     @Test

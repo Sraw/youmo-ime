@@ -4,13 +4,10 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
-import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.runtime.UserWord.Kind
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VoiceHotwordsTest {
@@ -67,35 +64,6 @@ class VoiceHotwordsTest {
         )
         assertEquals("pinyin's own word of the same text still listened for", VoiceHotwords.Words("幽 默", ""), VoiceHotwords.ofUser(words))
         assertEquals(VoiceHotwords.Words.NONE, VoiceHotwords.ofUser(words.take(1)))
-    }
-
-    // 生僻字屏蔽: the engine's answer for the words and the recognizer's characters
-    @Test
-    fun aWordWithACharacterHeldBackIsNoHotwordAndTheCharactersAreNeverCompleted() {
-        val words = listOf(
-            UserWord("大龘", "da da", Kind.ADDED),
-            UserWord("佛系", "fo xi", Kind.LEARNED, 3f),
-            UserWord("龘龘", "da da", Kind.BLOCKED),
-        )
-        // the recognizer's characters 大, 龘 and 𤝰; 䶮 a word of the user's alone, held, no token of its
-        val got = VoiceHotwords.ofUser(words, held = setOf("大龘", "龘", "𤝰", "龘龘", "䶮"), chars = listOf("大", "龘", "𤝰"))
-        assertRows(
-            "the added word with 龘 no hotword, the other one" to { assertEquals("佛 系", got.hotwords) },
-            "a blocked word with it still blocked" to { assertEquals("龘 龘", got.blocked) },
-            "the recognizer's characters held, not the words, nor a character it has not (review S6)" to {
-                assertEquals(setOf("龘", "𤝰"), got.held)
-            },
-            "the search told the blocked words, then each character a token of its own" to { assertEquals("龘 龘/龘/𤝰", got.searchBlocked) },
-            "kept with the habits off" to { assertEquals(got.held, got.withHabits(false).held) },
-            "what is typed asked of them" to {
-                assertTrue(got.holds("大龘了"))
-                assertFalse(got.holds("大大"))
-            },
-            "none held: the search told the blocked words alone" to { assertEquals("龘 龘", VoiceHotwords.ofUser(words).searchBlocked) },
-            "the words the homophones are made of: the one with 龘 left out, the blocked kept" to {
-                assertEquals(listOf("佛系", "龘龘"), VoiceHotwords.unheld(words, setOf("大龘", "龘龘")).map { it.text })
-            },
-        )
     }
 
     @Test

@@ -16,7 +16,6 @@ import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -179,7 +178,7 @@ class BaseKeyboardTest {
     @Test
     @Uat("KB-63")
     fun aKeysOwnTextShortcutIsWhatItsSwipeRuns() {
-        prefs.setShortcuts(KeyShortcuts.Empty.with("full/q", KeyShortcut.Text("你好")))
+        prefs.setShortcuts("full/q" to KeyShortcut.Text("你好"))
         told { t ->
             t.drag("q", 2f)
             assertEquals(listOf(KeyAction.ShortcutAction(KeyShortcut.Text("你好"))), t.actions.filterIsInstance<KeyAction.ShortcutAction>())

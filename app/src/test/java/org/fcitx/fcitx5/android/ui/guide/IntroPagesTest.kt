@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.ui.guide
 
 import androidx.test.core.app.ApplicationProvider
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.guide.GuidePage
+import org.fcitx.fcitx5.android.engine.rs.RustGuide
 import org.fcitx.fcitx5.android.guide.Uses
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
@@ -60,8 +60,8 @@ class IntroPagesTest {
     fun eachUserSeesTheChaiziPageOfTheirKeyboard() {
         val pinyin = InputMethodCatalog.PINYIN
         val shuangpin = InputMethodCatalog.SHUANGPIN
-        fun guide(uses: Uses) = GuidePage.shownTo(IntroPages.guide(), uses).map { it.id }.filter { "chaizi" in it }
-        fun intro(uses: Uses) = IntroPages.intros().single { it.version == "0.7.0" }.shownTo(uses).pages.map { it.id }.filter { "chaizi" in it }
+        fun guide(uses: Uses) = RustGuide.shownTo(IntroPages.guide(), uses).map { it.id }.filter { "chaizi" in it }
+        fun intro(uses: Uses) = RustGuide.shownTo(IntroPages.intros().single { it.version == "0.7.0" }, uses).pages.map { it.id }.filter { "chaizi" in it }
         val full = Uses(listOf(pinyin))
         val nine = Uses(listOf(pinyin), ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS))
         val sp = Uses(listOf(shuangpin), ImKeyboards.Chosen(shuangpin = ImKeyboard.KEYS14))

@@ -157,7 +157,7 @@
 - **前提**：B0-横屏，「普通文本」框。
 - **操作**：打 yinhang，长按「银行」，点读音行，点「行」；换悬浮键盘再做一遍。
 - **预期**：停靠时词卡左边是整词和字行，右边是上屏、复制；点开的字卡也是两列，「‹ 银行」在左列顶上。横屏展开后菜单项在卡下面，往下滑；菜单的滚动条一直显示（不淡出）。悬浮键盘上都是一列。
-- **JVM**：app `CandidateMenuUatTest.inLandscapeTheWordCardIsTwoColumnsWithLinesUnderIt`（图 `word_card_land`）、`CandidateMenuUatTest.onTheFloatingKeyboardTheWordCardIsOneColumn`；ime-core `CardNavTest`、`CharCardLayoutTest`；设备上不跑。
+- **JVM**：app `CandidateMenuUatTest.inLandscapeTheWordCardIsTwoColumnsWithLinesUnderIt`（图 `word_card_land`）、`CandidateMenuUatTest.onTheFloatingKeyboardTheWordCardIsOneColumn`；设备上不跑。
 
 ## 宽屏算横屏（折叠屏、平板竖拿）
 
@@ -332,7 +332,7 @@
 - **前提**：常见手机（1080×2340@440，393×851 dp），B0；宿主是 webview_shell 打开 uat 的测试页 `fields.html`。
 - **操作**：横屏，点 textarea；三键导航、手势导航各看一次；手势导航时打 `nihao` 不选。
 - **预期**：三键导航时键盘约 232 dp、每行约 48 dp、应用窗口约 137 dp（网页 innerHeight 约 65）；手势导航时键盘约 249 dp、每行约 40 dp、应用窗口至少 120 dp（网页至少 48）。打拼音时浮在上方的编码行盖住应用最下面 18 dp，输入框所在那一行仍看得见。
-- **JVM**：ime-core `KeyboardHeightCapTest.whereTheFloorBindsTheKeysGiveWay`（可用 321 dp → 键区 161）、app `ImeRoomViewTest.theAppKeeps120dpUnderTheBar`、`ImeRoomViewTest.theBarsInsetsComingWorkTheKeysOutAgain`（导航条的高后到时按键重算，差 1 dp 以内不重算）；设备上的数是 2026-11-14 在模拟器上量的（API 29/33/34/36，见 061-landscape-height-impl-report），不在每次 UAT 里跑。
+- **JVM**：app `ImeRoomViewTest.theAppKeeps120dpUnderTheBar`、`ImeRoomViewTest.theBarsInsetsComingWorkTheKeysOutAgain`（导航条的高后到时按键重算，差 1 dp 以内不重算）；设备上的数是 2026-11-14 在模拟器上量的（API 29/33/34/36，见 061-landscape-height-impl-report），不在每次 UAT 里跑。
 
 ### LS-48 [P1] 横屏「很高」
 - **前提**：同 LS-47，**键盘高度** 选"很高"。
@@ -350,13 +350,13 @@
 - **前提**：`wm size 720x1280` + `wm density 320`（360×640 dp），手势导航，B0。
 - **操作**：横屏点「普通文本」框；把 **编码行** 改成「嵌在键盘里」并换成拼音 14 键再看；换成注音再看；再在 Chrome 打开一个全屏网页视频页的输入框（状态栏隐藏）看；测完 `wm size reset; wm density reset`。
 - **预期**：每行 36 dp、字正常大小、应用约 104 dp；编码行嵌在键盘里、14 键时每行仍 36、应用约 72 dp；注音每行 36（5 行）、应用约 68 dp；全屏应用里每行约 38、键盘约 240 dp、应用约 120 dp。
-- **JVM**：`KeyboardHeightCapTest.theRowsWinOverTheFloor`、`ImeRoomViewTest.aSmallPhonesZhuyinKeepsItsFiveRows`（注音 5 行 × 36 dp，比 4 行的拼音多占应用）、`ImeRoomTest.flushAndFullScreenAndASideBar`（全屏时不减状态栏）、`LowLandscapeScreenshotTest`（每行 36 dp、28 dp 时符号、表情、剪贴板、语音、展开候选、数字键盘和注音的截图）；设备上的数是 2026-11-14 在模拟器上量的（API 29/33/34/36，见 061-landscape-height-impl-report），不在每次 UAT 里跑。
+- **JVM**：`ImeRoomViewTest.aSmallPhonesZhuyinKeepsItsFiveRows`（注音 5 行 × 36 dp，比 4 行的拼音多占应用）、`LowLandscapeScreenshotTest`（每行 36 dp、28 dp 时符号、表情、剪贴板、语音、展开候选、数字键盘和注音的截图）；设备上的数是 2026-11-14 在模拟器上量的（API 29/33/34/36，见 061-landscape-height-impl-report），不在每次 UAT 里跑。
 
 ### LS-51 [P2] 五档依次变高，切样式、转屏不跳
 - **前提**：大手机（`wm size 1344x2992` + `wm density 480`，448×997 dp），三键导航，B0。
 - **操作**：横屏，**键盘高度** 依次选五档；标准档时在普通、分体、单手之间切换；转屏 20 次（每次回到横屏）。
 - **预期**：五档每行依次约 34/41/48/54/59 dp；切样式时高度不变、不跳动；转屏时键盘不先矮后高（不往上滑一截）。
-- **JVM**：ime-core `KeyboardHeightLevelsTest.turnedALevelIsARowOfTheTable`、`KeyboardSizesTest.turnedTheRowIsTheSameOnEveryScreenOfAKind`；转屏看设备。
+- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/panels`；转屏看设备。
 
 ## 横屏的展开候选
 

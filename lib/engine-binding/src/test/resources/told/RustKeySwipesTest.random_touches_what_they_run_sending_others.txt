@@ -1,0 +1,61 @@
+true true 800.0 24.0 false 1.0 false
+true true 24.0 24.0 true 0.0 false
+true true 800.0 24.0 false 1.0 false
+true true 800.0 24.0 false 0.0 false
+false false 24.0 24.0 false 0.0 false
+true true 24.0 24.0 true 0.0 false
+buzz
+0 Move false false
+dismiss KeyRef(id=k0, copy=false)
+0 Move false false
+bubble own
+preview KeyRef(id=k0, copy=false) own false false
+buzz
+0 Move false false
+preview KeyRef(id=k0, copy=false) first1 alt false true
+0 Move false false
+preview KeyRef(id=k0, copy=false) own false false
+3 Down false false
+3 Move false true
+preview KeyRef(id=k3, copy=false) own false false
+3 Up false true
+dismiss KeyRef(id=k3, copy=false)
+Ways(up=false, down=false) Ways(up=false, down=false)
+3 Move false true
+preview KeyRef(id=k3, copy=false) own false false
+3 Move false true
+preview KeyRef(id=k3, copy=false) first2 alt false true
+0 Down false false
+2 Down false false
+2 Move false false
+preview KeyRef(id=k2, copy=false) own false false
+2 Move false false
+preview KeyRef(id=k2, copy=false) own false false
+2 Move false false
+preview KeyRef(id=k2, copy=false) own false false
+2 Move false false
+preview KeyRef(id=k2, copy=false) own false false
+2 Move false false
+preview KeyRef(id=k2, copy=false) own false false
+2 Move false false
+dismiss KeyRef(id=k2, copy=false)
+2 Move false false
+bubble own
+preview KeyRef(id=k2, copy=false) own false false
+2 Move false false
+dismiss KeyRef(id=k2, copy=false)
+2 Move false false
+bubble own
+preview KeyRef(id=k2, copy=false) own false false
+0 Down false false
+0 Move false false
+preview KeyRef(id=k0, copy=false) <edit_menu> true false
+0 Move false true
+preview KeyRef(id=k0, copy=false) <edit_menu> true false
+0 Move false true
+preview KeyRef(id=k0, copy=false) own false false
+0 Up false true
+0 Move false true
+preview KeyRef(id=k0, copy=false) own false false
+0 Move false true
+238891 more, 548bb2f8df6b1d6f723878c8ba6dc94ce3ce80b7a5798c347cbd5a9809b901af

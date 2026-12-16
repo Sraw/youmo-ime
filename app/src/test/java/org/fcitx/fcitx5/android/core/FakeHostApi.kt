@@ -25,7 +25,7 @@ import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.user.RareGrid
-import org.fcitx.fcitx5.android.host.HostCore
+import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.StatusEntry
@@ -358,12 +358,12 @@ class FakeHostApi : HostApi {
         return candidatesCached.predicting
     }
 
-    override suspend fun clearTyped(keyboard: (im: String) -> Any?): HostCore.Retyping? {
+    override suspend fun clearTyped(keyboard: (im: String) -> Any?): Retyping? {
         calls += "clearTyped()"
         return null
     }
 
-    override suspend fun retype(typing: HostCore.Retyping, keyboard: Any?): Boolean {
+    override suspend fun retype(typing: Retyping, keyboard: Any?): Boolean {
         calls += "retype(${typing.im})"
         return false
     }

@@ -25,34 +25,26 @@ class RustQuickPhrases(private val mine: ByteArray?, private val used: String?) 
 
     private fun Packed.entry(e: QuickPhraseEntry) = text(e.key).text(e.content).text(e.note).text(e.folder)
 
-    /** [QuickPhraseStore.put]. */
     fun put(old: QuickPhraseEntry?, new: QuickPhraseEntry, now: Long): Write? = change(160, {
         flag(old != null)
         old?.let { entry(it) }
         entry(new).number(now)
     }) { it }
 
-    /** [QuickPhraseStore.remove]. */
     fun remove(entry: QuickPhraseEntry): Pair<Write, QuickPhraseStore.Removed>? = change(161, { entry(entry) }) { write ->
         write?.let { w -> number().let { at -> w to QuickPhraseStore.Removed(QuickPhraseEntry(text()!!, text()!!, text()!!, text()!!), at, text()?.toLong()) } }
     }
 
-    /** [QuickPhraseStore.restore]. */
     fun restore(removed: QuickPhraseStore.Removed): Write? = change(162, { entry(removed.entry).number(removed.index).text(removed.usedAt?.toString()) }) { it }
 
-    /** [QuickPhraseStore.used]. */
     fun used(entry: QuickPhraseEntry, at: Long): Write? = change(163, { entry(entry).number(at) }) { it }
 
-    /** [QuickPhraseStore.addFolder]. */
     fun addFolder(name: String): Write? = change(164, { text(name) }) { it }
 
-    /** [QuickPhraseStore.renameFolder]. */
     fun renameFolder(old: String, new: String): Write? = change(165, { text(old).text(new) }) { it }
 
-    /** [QuickPhraseStore.deleteFolder]. */
     fun deleteFolder(name: String): Pair<Write, Int>? = change(166, { text(name) }) { write -> write?.let { it to number() } }
 
-    /** [QuickPhraseStore.import]. */
     fun import(bytes: ByteArray): Pair<Write?, QuickPhraseStore.Imported> = change(167, { text(String(bytes, Charsets.ISO_8859_1)) }) {
         it to QuickPhraseStore.Imported(number(), number(), number(), number(), number(), number())
     }

@@ -13,15 +13,6 @@ data class SwipeLayers(val up: Layer, val down: Layer) {
         require(up == Layer.Off || up != down) { "both ways on $up" }
     }
 
-    /** Down positive. */
-    fun layerOf(totalY: Int): Layer = when {
-        totalY < 0 -> up
-        totalY > 0 -> down
-        else -> Layer.Off
-    }
-
-    val allOff: Boolean get() = up == Layer.Off && down == Layer.Off
-
     companion object {
         val Default = SwipeLayers(Layer.Shortcut, Layer.Symbol)
 

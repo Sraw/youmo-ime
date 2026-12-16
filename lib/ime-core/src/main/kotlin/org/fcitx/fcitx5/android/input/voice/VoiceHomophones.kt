@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.input.voice
 
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 
 /**
@@ -57,43 +56,10 @@ class VoiceHomophones internal constructor(
         own, chars, this.added,
     )
 
-    /** Only the [ALWAYS] words, for a recognizer that is given the others to listen for ([promptWords]). */
+    /** Only the [ALWAYS] words, for a recognizer that is given the others to listen for. */
     fun alwaysOnly(): VoiceHomophones {
         val kept = words.filter { it.bonus == ALWAYS }
         return if (kept.size == words.size) this else VoiceHomophones(kept, own, chars, words.take(added).count { it.bonus == ALWAYS })
-    }
-
-    /**
-     * The words Fun-ASR is told the speech may hold, at most [max]: those read like a stretch of [draft]'s Chinese
-     * with tones ignored, or with the sounds speech blurs ([PROMPT_FUZZY]) taken as one, and not written in it already.
-     * Read alike first, then the longest, then as [words] has them.
-     */
-    fun promptWords(draft: String, max: Int = PROMPT_WORDS): List<String> {
-        if (words.isEmpty()) return emptyList()
-        // the stretches are looked for across marks, as the prompt was measured with
-        val han = draft.filter(::isHan)
-        if (han.length < 2) return emptyList()
-        val toneless = han.map { c -> chars(c)?.mapTo(HashSet()) { it / TONE_STRIDE } ?: emptySet() }
-        val blurred = toneless.map { set -> set.flatMapTo(HashSet()) { blurs(it) } }
-        // by word, 0 read alike, 1 with the sounds blurred; only words whose first sound is there are read
-        val hits = HashMap<Int, Int>()
-        val written = HashMap<Int, Boolean>()
-        for (start in 0 until han.length - 1) {
-            for (first in blurred[start]) {
-                for (i in byFirstSound[first].orEmpty()) {
-                    val w = words[i]
-                    if (hits[i] == 0 || start + w.text.length > han.length || written.getOrPut(i) { w.text in han }) continue
-                    val sounds = wordSounds[i]
-                    if (sounds.indices.all { k -> sounds[k].any { it in toneless[start + k] } }) {
-                        hits[i] = 0
-                    } else if (sounds.indices.all { k -> sounds[k].any { it in blurred[start + k] } }) {
-                        hits[i] = 1
-                    }
-                }
-            }
-        }
-        return hits.entries.sortedWith(compareBy<Map.Entry<Int, Int>> { it.value }.thenByDescending { words[it.key].text.length }.thenBy { it.key })
-            .take(max).map { words[it.key].text }
     }
 
     // each word's readings with tones ignored, and the words by their first's: made once, not on each whole block
@@ -104,9 +70,6 @@ class VoiceHomophones internal constructor(
             for ((i, sounds) in wordSounds.withIndex()) for (s in sounds[0]) map.getOrPut(s) { ArrayList() } += i
         }
     }
-
-    /** The words [text] has as they are, as a recognizer told of them writes them. */
-    fun writtenIn(text: String): List<String> = if (text.length < 2) emptyList() else words.mapNotNull { w -> w.text.takeIf { it in text } }
 
     /** By where it starts, the longest word first, then as [words] has them. */
     fun candidates(text: String): List<Span> {
@@ -236,21 +199,8 @@ class VoiceHomophones internal constructor(
         /** 「总是换」: the model is not asked. */
         const val ALWAYS = Float.POSITIVE_INFINITY
 
-        /** Words in Fun-ASR's hotword prompt at most: more lists more wrong ones, and each costs prefill. */
-        const val PROMPT_WORDS = 5
-
         /** What speech blurs: the accents' z/zh, c/ch, s/sh, n/l, in/ing, en/eng, not the keyboard's slips of the fuzzy setting. */
         val PROMPT_FUZZY = setOf(Fuzzy.Z_ZH, Fuzzy.C_CH, Fuzzy.S_SH, Fuzzy.L_N, Fuzzy.IN_ING, Fuzzy.EN_ENG)
-
-        private val blurCache = java.util.concurrent.ConcurrentHashMap<Int, Set<Int>>()
-
-        // a syllable and those it is blurred with: each initial and final with its partner of PROMPT_FUZZY
-        private fun blurs(syllable: Int): Set<Int> = blurCache.getOrPut(syllable) {
-            val (initial, final) = Syllables.split(Syllables.spelling(syllable)) ?: return@getOrPut setOf(syllable)
-            val initials = listOf(initial) + PROMPT_FUZZY.filter { it.onInitial }.mapNotNull { it.partner(initial) }
-            val finals = listOf(final) + PROMPT_FUZZY.filter { !it.onInitial && it.appliesAfter(initial) }.mapNotNull { it.partner(final) }
-            initials.flatMap { i -> finals.map { f -> Syllables.id(i + f) } }.filterTo(HashSet()) { it >= 0 } + syllable
-        }
 
         /** Ways of writing one text scored at most: a sentence of many stretches costs a bounded time. */
         const val MAX_CHOICES = 16

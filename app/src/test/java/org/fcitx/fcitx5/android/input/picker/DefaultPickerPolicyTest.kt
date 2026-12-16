@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.picker
 
+import org.fcitx.fcitx5.android.engine.rs.RustPickerPopups
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertNull
@@ -22,7 +23,7 @@ class DefaultPickerPolicyTest {
         assertTrue(popup.asIs)
         // the lists' contents are PickerLongPressTest's
         for (raw in listOf(",", "$", "1")) {
-            assertArrayEquals(raw, PickerLongPress[raw], (policy.popup(raw) as KeyDef.Popup.Keyboard.Explicit).items)
+            assertArrayEquals(raw, RustPickerPopups.symbol(raw), (policy.popup(raw) as KeyDef.Popup.Keyboard.Explicit).items)
         }
     }
 

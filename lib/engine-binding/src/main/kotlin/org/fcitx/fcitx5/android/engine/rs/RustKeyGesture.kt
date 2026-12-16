@@ -193,7 +193,6 @@ class RustKeyGesture(
         changed = configure(handle, flags, swipeThresholdX, swipeThresholdY, crossStepY, cancelDistanceKeys) == REFUSED
     }
 
-    /** [KeyGesture.onTouch]. */
     fun onTouch(action: Int, x: Float, y: Float, pointerId: Int, eventTime: Long): Boolean {
         if (!ready()) return plainTouch(action)
         val enabled = key.keyEnabled
@@ -237,7 +236,6 @@ class RustKeyGesture(
         if (calls.entered { cancel(handle) } == REFUSED) calls.later(::cancelGestures)
     }
 
-    /** [KeyGesture.wake]. */
     fun wake(nowMs: Long): Long {
         if (!ready()) return KeyGesture.NEVER
         val next = calls.entered { wake(handle, nowMs) }

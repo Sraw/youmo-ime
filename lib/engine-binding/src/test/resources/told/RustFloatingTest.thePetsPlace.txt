@@ -1,0 +1,61 @@
+BarEnd(left=true)
+61
+181
+Spot(x=1.0, y=-1.0)
+361 550
+Spot(x=0.0, y=-0.16722328643553266)
+false
+BarEnd(left=true)
+126
+165
+Spot(x=0.7408695652173913, y=-1.0)
+524 680
+Spot(x=0.869737277977575, y=0.5890070369158676)
+false
+BarEnd(left=true)
+67
+54
+Spot(x=0.0, y=-1.0)
+48 426
+null
+true
+BarEnd(left=false)
+75
+655
+Spot(x=0.1967479674796748, y=-1.0)
+195 919
+null
+false
+BarEnd(left=true)
+118
+-5
+Spot(x=0.2624521072796935, y=-1.0)
+169 440
+Spot(x=0.1, y=-0.3214053696636412)
+false
+BarEnd(left=false)
+101
+559
+Spot(x=1.0, y=-1.0)
+449 161
+Spot(x=0.23588321593091202, y=0.7438706148157541)
+false
+Above(left=169, top=1578, sink=0, roomLeft=null)
+336
+Spot(x=0.447463768115942, y=-1.0)
+313 1587
+Spot(x=0.12178890017139157, y=0.33409503918878614)
+true
+Above(left=535, top=1020, sink=0, roomLeft=null)
+159
+Spot(x=0.5199138858988159, y=0.0)
+486 1507
+Spot(x=0.1, y=-0.76949259485832)
+true
+Above(left=25, top=742, sink=0, roomLeft=null)
+77
+Spot(x=1.0, y=0.9442786069651742)
+978 259
+Spot(x=0.1, y=0.9)
+false
+2633 more, 0c41f9680f7eefea89c2fad9cc6b1ee77aaabb6f103f3207037f452ff752e5bb

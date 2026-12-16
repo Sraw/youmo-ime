@@ -34,9 +34,6 @@ class ScrollListStore private constructor(
     /** [items] as [id]'s shown ones, the commands not offered kept after them; none, or the default's, is no setting unless those are kept. */
     fun with(id: String, items: List<ScrollItem>): ScrollListStore = put(id, cleaned(cleaned(items) + stored(id).filterNot(::offered)))
 
-    /** [all] as [id]'s stored items, hidden commands where they stand: an undo's; the default's is no setting. */
-    fun restored(id: String, all: List<ScrollItem>): ScrollListStore = put(id, all)
-
     private fun put(id: String, all: List<ScrollItem>): ScrollListStore {
         if (newer) return this
         val t = LinkedHashMap(lists)
@@ -46,11 +43,6 @@ class ScrollListStore private constructor(
 
     /** 恢复默认. */
     fun without(ids: Collection<String>): ScrollListStore = if (newer) this else ScrollListStore(lists.filterKeys { it !in ids }, newer = false)
-
-    /** The long press menu's: [i] of the shown ones. */
-    fun removed(id: String, i: Int): ScrollListStore = with(id, get(id).filterIndexed { j, _ -> j != i })
-
-    fun toFront(id: String, i: Int): ScrollListStore = get(id).let { l -> with(id, listOfNotNull(l.getOrNull(i)) + l.filterIndexed { j, _ -> j != i }) }
 
     fun serialize(): String = newerText ?: buildString {
         append(HEADER)

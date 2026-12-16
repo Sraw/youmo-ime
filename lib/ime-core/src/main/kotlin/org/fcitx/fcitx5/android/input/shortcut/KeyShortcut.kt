@@ -48,7 +48,7 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     FieldStart("field_start", Group.Edit),
     FieldEnd("field_end", Group.Edit),
 
-    /** To the field's edge as [FieldStart] and [FieldEnd] go, selecting ([SelectToEdge]). */
+    /** To the field's edge as [FieldStart] and [FieldEnd] go, selecting. */
     SelectToStart("select_to_start", Group.Edit),
     SelectToEnd("select_to_end", Group.Edit),
     EditMenu("edit_menu", Group.Edit),
@@ -65,7 +65,7 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     /** As 🌐's tap. */
     SwitchInputMethod("switch_input_method", Group.Switch),
 
-    /** By a swipe, a menu of the input methods ([InputMethodMenu]); run any other way, as 🌐's long press. */
+    /** By a swipe, a menu of the input methods; run any other way, as 🌐's long press. */
     ChooseInputMethod("choose_input_method", Group.Switch),
     HideKeyboard("hide_keyboard", Group.Switch),
 

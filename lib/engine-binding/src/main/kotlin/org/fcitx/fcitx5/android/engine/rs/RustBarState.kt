@@ -5,20 +5,16 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.input.bar.Calculation
-import org.fcitx.fcitx5.android.input.bar.CalculationOffer
-import org.fcitx.fcitx5.android.input.bar.ClipboardHint
 import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine
 import org.fcitx.fcitx5.android.input.bar.HideSwipe
-import org.fcitx.fcitx5.android.input.bar.IdleBar
 import org.fcitx.fcitx5.android.input.bar.IdleUiPolicy.Display
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
-import org.fcitx.fcitx5.android.input.bar.WordHint
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 
 // Each of these is kept or answered by the board crate (`bar_state`, `idle_bar`, `hide_swipe`, `toolbar`, `calculation`)
-// through [KeyPolicyDoor], as ime-core's of its name; main thread only. The ops are bar_door.rs's.
+// through [KeyPolicyDoor]; main thread only. The ops are bar_door.rs's.
 
 /** [KawaiiBarStateMachine]; [turned] told each new face. Where the library did not load, a panel still has its title and way back. */
 class RustBarState(private val turned: (KawaiiBarStateMachine.State) -> Unit) {
@@ -72,11 +68,10 @@ class RustExpandButton(private val turned: (ExpandButtonStateMachine.State) -> U
     }
 }
 
-/** [IdleBar]; a sum's words stay here. Empty where the library did not load. */
+/** A sum's words stay here. Empty where the library did not load. */
 class RustIdleBar {
     private val kept = KeyPolicyDoor.Kept(22)
 
-    /** [IdleBar.wakeAt]. */
     val wakeAt: Long get() = kept.tell(13) ?: Long.MAX_VALUE
 
     /** The sum offered. */
@@ -87,18 +82,14 @@ class RustIdleBar {
 
     private fun display(told: Long?): Display? = told?.let { DISPLAYS.getOrNull(it.toInt()) }
 
-    /** [IdleBar.decide]. */
     fun decide(moreOnly: Boolean): Display? = display(kept.tell(0, moreOnly))
 
-    /** [IdleBar.menuTapped]. */
     fun menuTapped(now: Long): Display? = display(kept.tell(1, now))
 
-    /** [IdleBar.copied]. */
     fun copied(empty: Boolean, now: Long) {
         kept.tell(2, empty, now)
     }
 
-    /** [IdleBar.dropClip]. */
     fun dropClip() {
         kept.tell(3)
     }
@@ -112,7 +103,6 @@ class RustIdleBar {
         kept.tell(5, isNumber)
     }
 
-    /** [IdleBar.keyboardsRemade]. */
     fun keyboardsRemade() {
         kept.tell(6)
     }
@@ -125,15 +115,13 @@ class RustIdleBar {
         kept.tell(8, present)
     }
 
-    /** [IdleBar.offer]. */
     fun offer(worked: Calculation.Worked, at: Int) {
         if (kept.tell(9, at.toLong()) != null) calculation = worked
     }
 
-    /** [IdleBar.dropCalculation]. */
     fun dropCalculation(): Boolean = (kept.tell(10) == 1L).also { calculation = null }
 
-    /** [IdleBar.cursorMoved]; at every key, so with no sum offered the crate is not asked. */
+    /** At every key, so with no sum offered the crate is not asked. */
     fun cursorMoved(start: Int, end: Int): Boolean {
         if (calculation == null || kept.tell(11, start.toLong(), end.toLong()) != 1L) return false
         calculation = null
@@ -157,39 +145,35 @@ private fun Packed.gesture(e: KeyGesture.Event) =
 
 /** The bar's rules that keep nothing. */
 object RustBarRules {
-    /** [HideSwipe.of]; nothing where the library did not load. */
+    /** Nothing where the library did not load. */
     fun hideSwipe(e: KeyGesture.Event, button: HideSwipe.Button, offersNumberRow: Boolean, rtl: Boolean): HideSwipe.Answer = KeyPolicyDoor.ask(40) {
         number(button.width).number(button.height).number(button.thresholdX).number(button.thresholdY).flag(offersNumberRow).flag(rtl).gesture(e)
     }?.run { HideSwipe.Answer(HideSwipe.Does.entries.getOrNull(number()), text()?.toFloat()) } ?: HideSwipe.Answer(null, null)
 
-    /** [HideSwipe.hides]. */
     fun hides(e: KeyGesture.Event): Boolean = KeyPolicyDoor.ask(41) { gesture(e) }?.flag() == true
 
-    /** [ClipboardHint.recent]. */
     fun clipRecent(copiedAt: Long, now: Long): Boolean = KeyPolicyDoor.ask(42) { number(copiedAt).number(now) }?.flag() == true
 
-    /** [ClipboardHint.preview]. */
     fun clipPreview(text: String, masked: Boolean): String = KeyPolicyDoor.ask(43) {
         // a clip may be a whole document: no more of it than can show
         val end = minOf(text.length, 2 * CLIP_CHARS)
         text(text.substring(0, end)).flag(masked)
     }?.text().orEmpty()
 
-    /** [CalculationOffer.read]; no sum where the library did not load. */
+    /** No sum where the library did not load. */
     fun calculation(sensitive: Boolean, notText: Boolean, chars: Int, textBefore: (Int) -> CharSequence?): Calculation.Worked? {
         if (sensitive || notText) return null
         val before = textBefore(chars) ?: return null
         return KeyPolicyDoor.ask(44) { text(before.toString()).flag(before.length == chars) }?.run { text()?.let { Calculation.Worked(it, text()!!) } }
     }
 
-    /** [ToolbarConfig.layout] of the buttons as [stored]; ⋯ and 收起 where the library did not load. */
+    /** Of the buttons as [stored]; ⋯ and 收起 where the library did not load. */
     fun toolbar(stored: String, s: ToolbarConfig.Situation): ToolbarConfig.Layout = KeyPolicyDoor.ask(45) {
         text(stored).flag(s.voice).flag(s.tradSimp).flag(s.oneHanded).flag(s.keyboards).flag(s.handwriting).flag(s.wordHint)
         flag(s.fullWidth).flag(s.punctuation).flag(s.numberRow)
     }?.run { ToolbarConfig.Layout(buttons(), buttons(), buttons().toSet()) }
         ?: ToolbarConfig.Layout(listOf(ToolbarButton.More), listOf(ToolbarButton.Hide))
 
-    /** [WordHint.offered]. */
     fun wordHintOffered(im: String, capabilities: Long): Boolean = KeyPolicyDoor.ask(46) { text(im).number(capabilities) }?.flag() == true
 
     /** 按键音's or 振动's mode (InputFeedbackMode's name) a toolbar tap sets, [systemOn] the system's switch; [mode] kept where the library did not load. */
@@ -198,7 +182,7 @@ object RustBarRules {
     /** 按键音 or 振动 as the keys have it now (跟随系统 [systemOn]), lit on the bar; on unless Disabled where the library did not load. */
     fun feedbackOn(mode: String, systemOn: Boolean): Boolean = KeyPolicyDoor.ask(49) { text(mode).flag(systemOn) }?.flag() ?: (mode != "Disabled")
 
-    /** [ToolbarConfig.Layout.slots]; the buttons squeezed side by side where the library did not load. */
+    /** The buttons squeezed side by side where the library did not load. */
     fun slots(layout: ToolbarConfig.Layout, rowPx: Int, preferredPx: Int, reserved: Int = 0): ToolbarConfig.Slots = KeyPolicyDoor.ask(47) {
         buttons(layout.toolbar).buttons(layout.pinned).number(rowPx).number(preferredPx).number(reserved)
     }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())

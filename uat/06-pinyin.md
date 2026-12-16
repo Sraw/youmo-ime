@@ -113,7 +113,7 @@
 - **前提**：B0。
 - **操作**：在「普通文本」框点 n i h，再点 `s` 键靠左边缘（离 `a` 近的那一侧，从左边量键宽的 20% 处），再点 o，看候选和编码行，删光；再打一遍 n i h s o，五个键都点在正中，看候选和编码行。
 - **预期**：第一次首选是「你好」，编码行是 `ni hao`（纠正后的拼写）；第二次编码行里没有 `hao`（如 `ni h so`，hso 怎么切由引擎定），首选不是「你好」（如「你护送」），点在正中的 `s` 不当按偏。落点没传到时两次都会读成「你好」，所以两次结果不同才说明落点读到了。
-- **JVM**：`NeighbourSlipTest.fullPinyinReadsAKeyAsTheOneItWasTappedTowards`、`aLegalSlipIsReadOnlyNearTheKeyMeant`，`PinyinSessionSlipTest.aWordReadThroughASlipIsLearnedUnderTheKeyMeant`（编码行 `ni hao`），`NeighbourTouchTest.theHostHandsTheTouchToTheEngineWithTheKey`（键盘把落点交给引擎）；设备上照跑（落点要真的点出来）。
+- **JVM**：`NeighbourSlipTest.fullPinyinReadsAKeyAsTheOneItWasTappedTowards`、`aLegalSlipIsReadOnlyNearTheKeyMeant`，`NeighbourTouchTest.theHostHandsTheTouchToTheEngineWithTheKey`（键盘把落点交给引擎）；设备上照跑（落点要真的点出来）。
 
 ### PY-138 [P1] 一串声母点在正中，不读成按偏
 - **前提**：B0。
@@ -125,13 +125,13 @@
 - **前提**：B0，接上实体键盘（模拟器上用电脑键盘）。
 - **操作**：在实体键盘上打 nihso，看候选，删光；打 nikwl，看候选。
 - **预期**：nihso 首选「你好」（没有落点，按 0.6.0 的规则：拼不成才纠）；nikwl 首选「你看完了」，不出 `kw` 读成 `ke` 的读法。
-- **JVM**：`PinyinSessionSlipTest.withNoPlaceAWordReadThroughASlipIsLearnedUnderTheKeyMeantToo`、`NeighbourSlipTest.withNoPlaceALegalSlipIsNotRead`、`PinyinUatTest.pinyinTypedWrongStillGivesTheWord`（:lib:ime-eval:uatTest）；设备上不跑。
+- **JVM**：`NeighbourSlipTest.withNoPlaceALegalSlipIsNotRead`、`PinyinUatTest.pinyinTypedWrongStillGivesTheWord`（:lib:ime-eval:uatTest）；设备上不跑。
 
 ### PY-140 [P1] 按偏选出的词按纠正后的键学
 - **前提**：B0-双拼（小鹤）（t a m a 在小鹤里也是 ta ma；全拼不改读按原样拼得成的，见 PY-143）。
 - **操作**：点 t a m a，其中 `t` 点在靠 `y` 的那一边（键宽 85% 处，还在 `t` 上）；在候选里先选「呀」再选「吗」上屏；照样再来一遍。然后用同样靠 `y` 的点法再点 t a m a，看候选；删光后点 y a（都在正中），看候选。
 - **预期**：第二次靠 `y` 点 t a m a 时，单字里「他」仍在「呀」前面（「呀」没有因为选过而提到「他」前面：选的时候记在纠正后的 y a 下，不记在实际按的 t a 下）；点 y a 时「呀」比没选过时靠前。
-- **JVM**：`PinyinSessionSlipTest.aLegalSlipPickedIsLearnedUnderTheKeysMeantNotThoseTyped`、`aLegalSlipPickedRaisesNothingUnderTheKeysTyped`；设备上不跑。
+- **JVM**：`EngineCasesUatTest.shuangpinsSlipIsShownAndLearnedAsTheKeysMeant`；设备上不跑。
 
 ### PY-143 [P1] 全拼：按原样拼得成的，照真坐标点在键边上也不改读
 - **前提**：B0。
@@ -142,19 +142,19 @@
 - **前提**：B0-注音全键盘，**通用输入** 的 **纠正错拼和按偏的键** 开着。
 - **操作**：点 ㄒ 靠左边缘（靠 ㄏ），再点 ㄠ，看候选，删光；两个键都点在正中再打一遍；再点 ㄒ 靠左边缘、ㄠ，选「好」，删光，ㄏ ㄠ 都点在正中打一遍；点 ㄇ 靠右边缘（靠 ㄋ），再点 ㄚ，看候选，删光；点 ㄉ 靠右边缘（靠 ˇ）再点 ㄜ；到 **通用输入** 关掉 **纠正错拼和按偏的键**，照第一次打。
 - **预期**：第一次候选里有「好」（xao 拼不成，ㄒ 读成 ㄏ）；点在正中、关掉以后都没有。选的「好」学在 ㄏㄠ 下。ㄇ 靠 ㄋ 点时不读成 ㄋㄚ（按原样拼得成 ma 的，大千不纠）。ㄉ 靠 ˇ 点时不读成声调（声调键不算邻键）。注音九键见 PY-151。
-- **JVM**：`NeighbourSlipTest.dachenReadsASymbolAsTheOneNextToIt`、`PinyinSessionSlipTest.onDachenTheSymbolMeantIsLearnedAsItsCode`、`EnginesTest.shuangpinsEighteenKeysAndDachenReadASlipUnlessSlipsAreOff`、`NeighbourTouchTest.dachensSymbolKeysGoWithTheSymbolKeysAround`（大千的落点和邻键）；设备上不跑。
+- **JVM**：`NeighbourSlipTest.dachenReadsASymbolAsTheOneNextToIt`、`NeighbourTouchTest.dachensSymbolKeysGoWithTheSymbolKeysAround`（大千的落点和邻键）；设备上不跑。
 
 ### PY-151 [P1] 注音九键：点在组键边上读成旁边的组键
 - **前提**：B0-注音九键，**通用输入** 的 **纠正错拼和按偏的键** 开着。
 - **操作**：点 ㄅㄉㄚ 最靠右的边上（靠 ㄍㄐㄞ），再点 ㄖㄥㄩ、ㄈㄌㄝ，看候选，删光；三个键都点在正中再打一遍；点 ㄆㄊㄛ 靠右边缘（靠 ㄎㄑㄟ）后再点声调键 ˉ 靠右边缘；到 **通用输入** 关掉 **纠正错拼和按偏的键**，照第一次打。
 - **预期**：第一次候选里有读 jue 的字（「觉」「决」等；ㄅㄉㄚ 读成 ㄍㄐㄞ 的 ㄐ，按原样 ㄅㄖㄈ 拼不成）；点在正中、关掉以后都没有。声调键点在边上不读成旁边的键。（0.6.1 起注音九键也纠，用户 2026-11-16 定；地板 −2：按原样拼得成的不改读，所以点在键中间打的句子不会被改错。）
-- **JVM**：`EnginesTableSlipTest.zhuyinsNineKeysReadASlipUnlessSlipsAreOff`、`NeighbourSlipTest.zhuyinsNineKeysReadAGroupAsTheOneNextToIt`、`NeighbourTouchTest.zhuyinsNineGroupKeysGoWithTheGroupKeysAround`（组键带落点和旁边的组键，声调键不带）；设备上不跑。
+- **JVM**：`NeighbourSlipTest.zhuyinsNineKeysReadAGroupAsTheOneNextToIt`、`NeighbourTouchTest.zhuyinsNineGroupKeysGoWithTheGroupKeysAround`（组键带落点和旁边的组键，声调键不带）；设备上不跑。
 
 ### PY-152 [P1] 拼音 18 键：两个字母的键点在哪一半有用
 - **前提**：B0；**输入法 → 拼音** 的「键盘」选「18 键」。
 - **操作**：在「普通文本」框点 BN IO，BN 点在右半边、IO 点在左半边（各在键宽的四分之三、四分之一处），看候选，删光；BN 点在左半边、IO 点在左半边再打一遍，看候选；两个键都点在正中再打一遍。再点 A（打 `a`）点在最靠 SD 的右边上、然后 A 点在正中，看候选，删光。换到 **输入法 → 双拼**，键盘选「18 键」（小鹤），BN 点在右半边打一个音节的头，看候选。最后回到拼音 18 键，在快速输入里点 BN 的右半边。
 - **预期**：第一次首选是 ni 的字（「你」一类），第二次是 bi 的字（「比」「必」一类）；正中时和以前一样按整句判断。A 点在最靠 SD 的右边上时也读成 SD 左半边的 s：「洒」「撒」一类（sa）出现在候选里，da 的字不比 sa 的靠前。L 键点在哪都只是 l。双拼 18 键不分哪一半，候选和点在正中一样。快速输入里点 BN 右半边打出的是 n。
-- **JVM**：`GroupedKeyboard18Test.pinyinsTapGoesWithWhereItFellAndShuangpinsIsTheCodeAlone`（拼音 18 键每个键都发带落点的码，双拼 18 键只发码）、`EnginesImKeyboardsTest.pinyinsEighteenKeysTapsGoWithWhereTheyFell`（落点进拼音 18 键的会话，ni / bi 跟着变）、`KeyboardTapsTest.aPinyinEighteenKeysTapComesBackAsItsG18CodeAndPlace`、`NeighbourSlipTest.theEighteenKeysWeighTheLettersOfTheKeySlippedToByWhereTheTapFell`（按偏到两字母键上也按落点分字母）、`NeighbourSlipTest.aKeyOfOneLetterHasItsPlaceForASlipFromItAlone`（从单字母键按偏过去也看落点；L; 只是 l）、`NeighbourSlipPlaceTest`（14 键和 18 键：左右、上下按偏到两字母键上，读靠落点那一半的字母，另一半靠后；正下方点在正中两半一样）、`QuickPhraseKeysTest.aGroupedKeyIsItsWholeKeyShownAsTheHalfTapped`；设备上不跑。准确率见 dev/design/061-neighbour-18key-impl-report.md。
+- **JVM**：`GroupedKeyboard18Test.pinyinsTapGoesWithWhereItFellAndShuangpinsIsTheCodeAlone`（拼音 18 键每个键都发带落点的码，双拼 18 键只发码）、`NeighbourSlipTest.theEighteenKeysWeighTheLettersOfTheKeySlippedToByWhereTheTapFell`（按偏到两字母键上也按落点分字母）、`NeighbourSlipTest.aKeyOfOneLetterHasItsPlaceForASlipFromItAlone`（从单字母键按偏过去也看落点；L; 只是 l）、`NeighbourSlipPlaceTest`（14 键和 18 键：左右、上下按偏到两字母键上，读靠落点那一半的字母，另一半靠后；正下方点在正中两半一样）；设备上不跑。准确率见 dev/design/061-neighbour-18key-impl-report.md。
 
 ### PY-18 [P1] 常读错的词按错的读音打，候选上方标出正确读音
 - **前提**：B0。
@@ -197,13 +197,13 @@
 - **前提**：B0-14键。
 - **操作**：点 `qw op df er ui op gh op bn er`（wo de iphone），看编码行和候选，点「我的iPhone」；清空，点 `ui op gh op bn er`（iphone），点 **回车**；清空，点 `qw op m er bn jk ui bn ty ui as bn qw ui cv gh ui df as bn`（women jintian qu chifan），看首选。
 - **预期**：同 T9-70：首选「我的iPhone」，编码行里英文那段是小写 `iphone`，点了框里是「我的iPhone」；回车上屏 `iphone`；中文整句首选「我们今天去吃饭」，和关掉 **中英混输** 时一样。
-- **JVM**：`LatinOnKeysUatTest.chineseAndEnglishMixedOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）、`PinyinSessionLatinTest.aLatinWordIsTypedOnEveryPinyinKeyboardAsOnTheFullOne`（ime-core）；设备上留作冒烟。
+- **JVM**：`LatinOnKeysUatTest.chineseAndEnglishMixedOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上留作冒烟。
 
 ### PY-159 [P1] 18 键中英混输
 - **前提**：B0-拼音18键。
 - **操作**：点 `we io sd we io p h io bn we`（wo de iphone），看编码行和候选，点「我的iPhone」；清空，点 `io p h io bn we`（iphone），点 **回车**；清空，点 women jintian qu chifan 的键（`we io m we bn jk io bn rt io a bn q u xc h io fg a bn`），看首选。
 - **预期**：同 PY-158。
-- **JVM**：`LatinOnKeysUatTest.chineseAndEnglishMixedOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）、`PinyinSessionLatinTest.aLatinWordIsTypedOnEveryPinyinKeyboardAsOnTheFullOne`（ime-core）；设备上留作冒烟。
+- **JVM**：`LatinOnKeysUatTest.chineseAndEnglishMixedOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上留作冒烟。
 
 ### PY-163 [P1] 14 键音节条点定的音节照样按模糊音读
 - **前提**：B0-14键，**通用输入** 的 **模糊音** 里只勾 l ↔ n。
@@ -215,13 +215,13 @@
 - **前提**：B0-注音九键，**通用输入** 的 **模糊音** 里只勾 z ↔ zh。
 - **操作**：点 ㄓㄗㄢㄦ，在码行右边的条上点 ㄓ，再点 ㄍㄐㄞ、ㄔㄘㄣㄧ，看候选；取消勾选 z ↔ zh 再做一遍。
 - **预期**：勾着时前 30 个候选里有「自己」（点的 ㄓ 也读成 ㄗ）；取消勾选后没有。
-- **JVM**：`FuzzyUatTest.aZhuyinInitialTakenReadsItsFuzzyPartner`（:lib:ime-eval:uatTest，真数据）、`T9SegmenterZhuyinTest.aTakenSyllableOrSymbolReadsTheFuzzyPairsOn`（ime-core）；设备上不跑。
+- **JVM**：`FuzzyUatTest.aZhuyinInitialTakenReadsItsFuzzyPartner`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-165 [P1] 注音九键长按选的符号照样按模糊音读
 - **前提**：B0-注音九键，**通用输入** 的 **模糊音** 里只勾 z ↔ zh。
 - **操作**：长按 ㄓㄗㄢㄦ 选 ㄓ，再点 ㄍㄐㄞ、ㄔㄘㄣㄧ，看候选；取消勾选 z ↔ zh 再做一遍。
 - **预期**：勾着时前 30 个候选里有「自己」（长按选的 ㄓ 也读成 ㄗ）；取消勾选后没有。
-- **JVM**：`FuzzyUatTest.aZhuyinSymbolLongPressedReadsItsFuzzyPartner`（:lib:ime-eval:uatTest，真数据，按键盘长按发的符号码）、`T9SegmenterZhuyinTest.aTakenSyllableOrSymbolReadsTheFuzzyPairsOn`（ime-core）；设备上不跑。
+- **JVM**：`FuzzyUatTest.aZhuyinSymbolLongPressedReadsItsFuzzyPartner`（:lib:ime-eval:uatTest，真数据，按键盘长按发的符号码）；设备上不跑。
 
 ### PY-24 [P1] u 开头按笔画查字
 - **前提**：B0。
@@ -247,55 +247,55 @@
 - **前提**：B0，打出「今天」，候选栏显示联想。
 - **操作**：看候选栏右边；点 ×；再点 m i n g t i a n，空格。
 - **预期**：联想时 ⌄ 左边有 ×（⌄ 仍在最右边，位置和打字时一样，见 TB-86），打字时（有编码）没有 ×；点 × 后联想收起，栏上回到工具栏，什么都没上屏也没删；「联想下一个词」设置还开着，「明天」上屏后照常给出联想。
-- **JVM**：`BarUatTest.theCrossWithThePredictionsDropsThem`（联想时 ⌄ 在最右、× 在它左边，点了只请宿主收起联想、不改设置，也不再把前文告诉引擎；没有联想、有编码时没有 ×）；宿主那一边见 ime-core `DropPredictionsTest`（联想时只收起联想，有编码时什么都不做）和 `DropPredictionsEnginesTest`（真会话上：英文纠错后点 ×，退格照样改回；英文自动加的空格照样让给逗号；拼音上屏的词照样是前文）。
+- **JVM**：`BarUatTest.theCrossWithThePredictionsDropsThem`（联想时 ⌄ 在最右、× 在它左边，点了只请宿主收起联想、不改设置，也不再把前文告诉引擎；没有联想、有编码时没有 ×）；宿主那一边见 Rust 引擎的测试。
 
 ### PY-160 [P1] 空格上屏联想词：开着时空格上屏联想词，后面不多空格
 - **前提**：B0，**通用输入** 里打开 **空格上屏联想词**。空框。
 - **操作**：点 j i n t i a n，点空格；等 1 秒，看候选栏（截图），点空格；看框；马上再点空格。关掉开关，回空框同样打「今天」，等 1 秒点空格。
 - **预期**：开着时联想的第一个词画成首选的样子；空格后框里是「今天」加第一个联想词，后面没有空格；紧接着的那一下空格打出一个空格。关着时空格收起联想、打出一个空格。码表里一样；码表自动上屏后紧接的那一下空格不取联想词（JVM）。
-- **JVM**：ime-core `PinyinSpacePicksTest.aSpaceTakesTheFirstPredictionShownOnlyWithTheSwitchOn`（开、关、联想出现不到 0.3 秒三行；取过一次后下一下是空格）、`PinyinSpacePicksTest.aSpaceJustAfterATappedPredictionsNextRoundIsASpace`、`TableWordLearningTest.aSpaceJustAfterATappedPredictionsNextRoundIsASpace`（点联想词后新一轮出来不到 0.3 秒的空格仍是空格）、`TableWordLearningTest.aSpaceTakesThePredictionShownOnlyWithTheSwitchOn`、`noSpaceAfterASelfCommitTakesAPrediction`、`DropPredictionsTest.theBarLeadsWithWhatSpaceTakes`（候选栏画哪一个）、ime-eval `PinyinUatTest.aSpaceTakesThePredictionShownThenTypesASpace`（真数据，经键盘的空格）+ app `BarThemeTest.theBarDrawsAsFirstTheOneItIsToldLeads`；设备上跑。
+- **JVM**：ime-eval `PinyinUatTest.aSpaceTakesThePredictionShownThenTypesASpace`（真数据，经键盘的空格）+ app `BarThemeTest.theBarDrawsAsFirstTheOneItIsToldLeads`；设备上跑。
 
 ### PY-169 [P1] 搜索框和普通框一样出联想、一样学习
 - **前提**：B0。测试页的搜索框（`search`，回车是搜索）和普通文本框。
 - **操作**：普通框打「你好」看联想；在搜索框点 j i n t i a n，点空格；看候选栏（截图）。在搜索框里打「你好」后接着打「你」，清空，共 4 次；回普通框打「你好」看联想（截图）。
-- **预期**：搜索框里「今天」上屏后照样有联想；搜索框里打的 4 次学进了联想：普通框「你好」后面多出「你」（开始时没有）。网址、邮箱、数字框也和普通框一样学（引擎不再分框；号码、网址、邮箱本身不学是按内容，见 PY 的不学的那几条和 `EnglishAddressTest`）。
+- **预期**：搜索框里「今天」上屏后照样有联想；搜索框里打的 4 次学进了联想：普通框「你好」后面多出「你」（开始时没有）。网址、邮箱、数字框也和普通框一样学（引擎不再分框；号码、网址、邮箱本身不学是按内容，见 PY 的不学的那几条和 EN-32–35）。
 - **JVM**：无（引擎里没有按框的学习标记了，从输入框说自己是搜索框到学进联想这整条只有设备上走得到）；设备上跑。
 
 ### PY-170 [P1] 手动加的句子：打到第 3 个音节出在第二位，打满就是普通候选
 - **前提**：B0；**词库与短语 → 用户词库 → 手动添加的词** 里加「苍茫的天涯是我的爱」。
 - **操作**：依次打 cangmang、cangmangde、cangmangdeti、cangmangdetianyashiwodeai，看候选。
 - **预期**：cangmang（2 个音节）不出这句；cangmangde 起第二个是「苍茫的天涯是我的爱」，第一个照旧是解码的（「苍茫的」之类）；打满整句时它是解码出的普通候选，不重复出现。四个字的词（成语）打一半不出。
-- **JVM**：`PinyinSessionLongTest.aSentenceAddedByHandIsSecondOnceThreeSyllablesAreTyped`、`PinyinSessionLongTest.whetherAnEntryAddedByHandIsOffered`（四个字不算整句、词库里有的词手动加了算你的）；设备上走 PY-175。
+- **JVM**：`LongSentencesUatTest.itIsSecondFromItsThirdSyllable`；设备上走 PY-175。
 
 ### PY-171 [P1] 只打声母要 4 个音节；按偏的键不读，模糊音照设置
 - **前提**：PY-170 的前提；**通用输入** 的 **模糊音** 里只勾 an ↔ ang。
 - **操作**：打 cmd、cmdt、cangmangd，看候选；再打 canmande（an ↔ ang）。
 - **预期**：cmd 不出这句；cmdt、cangmangd 第二个是它；canmande 也出（模糊音）。按偏的键读出的音节不出整句，滑行输入不出。
-- **JVM**：`PinyinSessionLongTest.byInitialsAloneItTakesFour`、`PinyinSessionLongTest.fuzzyAsSetButNoSlippedKey`、`PinyinSessionLongTest.whetherAnEntryAddedByHandIsOffered`（滑行打的不算）；设备上不跑。
+- **JVM**：`LongSentencesUatTest.byInitialsAloneItTakesFourAndFuzzyPairsReadIt`；设备上不跑。
 
 ### PY-172 [P1] 不记录的框、关了「我的输入习惯」、屏蔽或删掉以后不出；码表的拼音反查不出
 - **前提**：PY-170 的前提。
 - **操作**：在不记录的框（无痕模式的框）里打 cangmangdeti；长按这句选 **屏蔽**；或在用户词库里删掉它；码表里用拼音反查打 cangmangdeti。
 - **预期**：这几处都不出这句；别的候选照旧。导入的句子，撤掉那次导入以后也不出。
-- **JVM**：`PinyinSessionLongTest.notWhereNothingIsLearnedNorBlocked`、`PinyinSessionLongTest.notOnceItsImportIsUndone`；设备上不跑。
+- **JVM**：`LongSentencesUatTest.notWhereNothingIsLearnedNorBlockedNorDeleted`；设备上不跑。
 
 ### PY-173 [P1] 导入的句子排在自己的后面；只打声母时不出导入的；九键等要 4 个音节
 - **前提**：PY-170 的前提，另外导入一个用户词库，里面有「苍茫的天空飘着云」。
 - **操作**：打 cangmangdeti、cmdt；九键打 2264626433（cang mang de）和 226462643384（cang mang de ti）。
 - **预期**：cangmangdeti 第二、第三是「苍茫的天涯是我的爱」「苍茫的天空飘着云」（自己加的在前，最多两条）；cmdt 只出自己加的；九键 4 个音节以前只出自己加的，到第 4 个也出导入的（大千注音每个键一个符号，和全拼一样 3 个）。双拼（自然码、小鹤）、九键、14 键、注音上自己加的照样在第二。导入的那句在 cangmangdeti 下选两次以后成了你的：cmdt 也出、排在别的导入的前面。同一句文字有两个读音时只出一次。
-- **JVM**：`PinyinSessionLongTest.importedOnesComeAfterTheUsersOwn`、`PinyinSessionLongTest.anImportedOnePickedTwiceIsTheUsersTillForgotten`、`PinyinSessionLongTest.aTextIsOfferedOnce`、`PinyinSessionLongTest.onZhuyin`、`PinyinSessionLongTest.overAnInitialAloneOnlyTheUsersOwn`、`PinyinSessionLongTest.onShuangpinTheNineKeysAndTheFourteen`、`PinyinSessionLongTest.aKeysWalkIsBounded`；`LongImportsUatTest.anImportedSentenceComesAfterThreeSyllablesOnDachenAndFourOnTheNineKeys`（:lib:ime-eval:uatTest，真数据，uatRust 在 Rust 引擎上照跑：大千 3 个音节、九键 4 个）；设备上不跑。
+- **JVM**：`LongImportsUatTest.anImportedSentenceComesAfterThreeSyllablesOnDachenAndFourOnTheNineKeys`（:lib:ime-eval:uatTest，真数据：大千 3 个音节、九键 4 个）；设备上不跑。
 
 ### PY-174 [P1] 点了整句上屏；同一串键连选两次排第一，固定首位立刻第一；长按说为什么
 - **前提**：PY-170 的前提。
 - **操作**：打 cangmangdeti，点第二个的整句；清空，再来一次；第三次打 cangmangdeti 看候选；长按整句。另：打 cangmangdeti，长按整句选 **固定首位**。
 - **预期**：点了整句全部上屏；连选两次后第三次它第一；长按菜单有 **固定首位**、**屏蔽**，为什么一行写「你词库里的句子，打了开头就给出」；固定后立刻第一。自定义短语照旧在它设的位置，表情在整句后面；常用词替换照旧在最前、整句在解码的第一个后面。另：打 wojuedecangmangde，先选「我觉得」，剩下的第二位照样是整句（整句要从剩下的第一个音节开始，先选「苍茫」后剩下的「的…」不补）。
-- **JVM**：`PinyinSessionLongTest.pickedItCommitsWholeAndTwiceGoesFirst`、`PinyinSessionLongTest.pinnedItGoesFirst`、`PinyinSessionLongTest.phrasesKeepTheirPlacesEmojiComeAfter`、`PinyinSessionLongTest.aCommonWordsReplacementStaysFirst`、`PinyinSessionLongTest.afterAPiecePickedTheRestCompletes`、`PinyinSessionLongTest.firstUnderItsKeysItLeavesLongerOnesAlone`、`EnginesLearningTest.aReportSaysASentenceOfTheUsersByItsLength`、`LearningMenuTest.eachTierHasItsReason`；设备上走 PY-175。
+- **JVM**：`LearningMenuTest.eachTierHasItsReason`；设备上走 PY-175。
 
 ### PY-175 [P1] 设备上：手动加两句，打开头第二位出整句，点了上屏；三十多字的句子在候选栏上
 - **前提**：B0；**词库与短语 → 用户词库 → 手动添加的词** 里加「苍茫的天涯是我的爱」和「今天晚上我们一起去海边看星星然后吃烧烤喝啤酒聊到天亮再回家睡觉」（31 个字），读音不填（按字自动标）。
 - **操作**：测试页「普通文本」框打 cangmangdeti，看候选栏（截图），点「苍茫的天涯是我的爱」；清空，打 jintianwanshang，看候选栏（截图），点那句长的。
 - **预期**：两次第二个候选都是加的那句（第一个是解码的）：9 个字的整句显示，31 个字的只显示开头加「…」（最宽占候选栏一半，至少 5 个字，只差一个字时不截；候选字号调大时字更少；序号和候选旁的注释也算在这一半里，开着时截得更短，注音只标在留下的字上、不标在「…」上，这两条只在 JVM 上断言），整句在候选栏上、不被挤进展开列表（看截图）；点了整句上屏。
-- **JVM**：`PinyinSessionLongTest.aSentenceAddedByHandIsSecondOnceThreeSyllablesAreTyped`、`EngineAssetsTest.aSentenceIsReadAsWellUpToThirtyTwoCharacters`（拼音留空自动填）、app `CandidateViewHolderTest.onTheBarALongCandidateButTheFirstShowsItsStartAndPicksWhole`、`.aCutCandidatesReadingsStopWhereItsCharactersDo`（截短的候选的注音停在留下的字上）、`.aCommentLeavesTheCutCandidateLessRoom`（注释算进半条宽度）；设备上照跑（从设置里加词、候选栏上的样子只有设备上看得到）。
+- **JVM**：app `CandidateViewHolderTest.onTheBarALongCandidateButTheFirstShowsItsStartAndPicksWhole`、`.aCutCandidatesReadingsStopWhereItsCharactersDo`（截短的候选的注音停在留下的字上）、`.aCommentLeavesTheCutCandidateLessRoom`（注释算进半条宽度）；设备上照跑（从设置里加词、候选栏上的样子只有设备上看得到）。
 
 ## 长按候选
 
@@ -311,28 +311,28 @@
 - **前提**：B0。
 - **操作**：点 a z h i，找到几个字拼成的候选「啊之」（不是词库里的一个词），长按，看菜单；选 **屏蔽**，确认；清空，再点 a z h i；再分别点 a、z h i；然后在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复「啊之」，再点 a z h i。
 - **预期**：菜单里有 **屏蔽**；屏蔽后 a z h i 下没有「啊之」，a 下有「啊」，z h i 下有「之」；屏蔽的词里列着「啊之 a zhi」；恢复后 a z h i 下又有「啊之」。双拼、九键打同样的拼音一样。
-- **JVM**：`EnginesUserWordsTest.aSentenceBlockedFromTheKeyboardIsNeverOfferedAgainTillUnblocked`（菜单有屏蔽，屏蔽、撤销、再屏蔽，组成它的字照常出，存进用户目录，在设置里恢复后又出）、`aSentenceIsBlockedOnEveryPinyinKeyboard`（双拼、九键）、`aSentenceIsBlockedAtItsReadingAlone`（只屏蔽这个读音）；菜单写成的字见 PY-29。设备上跑过（2026-11-08，emulator-5574）。
+- **JVM**：`EngineCasesUatTest.aSentenceBlockedLeavesItsCharactersAndComesBackRestored`；菜单写成的字见 PY-29。设备上跑过（2026-11-08，emulator-5574）。
 
 ### PY-115 [P1] 表情、拆字、笔画查字、滑行的其他读法也能屏蔽
 <!-- learning: U-82 U-28 -->
 - **前提**：B0；表情候选、拆字开着；滑行那一步先在 **通用输入** 的 **在键上划** 里选 **滑行输入**。
 - **操作**：点 d i a n z a n，长按候选里的表情 👍；点 u n v z i，长按「好」；点 u h s 后长按查出的一个字；点 u c h i c h u，长按拆出的「行」（多音字），屏蔽后再分别打 u c h i c h u、x i n g、h a n g 看；打开滑行，划 n-i-h-a-o，长按第二个候选（另一种读法的词）。每个都选 **屏蔽**、确认，再打一次同样的键看；表情屏蔽后重启输入法（杀掉进程再弹出键盘），再点 d i a n z a n；最后在 **屏蔽的词**（笔画查字的在页顶"码表里按码屏蔽的"里，写着"笔画查字"，码显示成笔画，如 u h s 是「一丨」）里逐个恢复，再打一次。
 - **预期**：五个菜单里都有 **屏蔽**；笔画查字的确认写"打这串码不再出现"，多打一笔、打拼音还出这个字；其余写"以后打字……都不再出现"。屏蔽后同样的键不再出它，表情重启输入法后也不出（👍🏻 这种码位比音节多的表情也一样），恢复后又出。拆字出的多音字「行」菜单里也有 **屏蔽**，按上方标的读音（xíng）屏蔽：拆字和打 xing 不再出它，打 hang 还出。
-- **JVM**：`EnginesEmojiBlockTest`（码位和音节数对不上的表情：重启、设置里恢复、撤销、备份往返）、`AsideBlockUatTest.anEmojiAndACharacterByStrokesAreBlockedFromTheKeyboard`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）、`EnginesAsideBlockTest`（表情、拆字、拆字出的多音字按上方的读音）、`EnginesStrokeBlockTest`、`EnginesGlideBlockTest`。设备上跑过（2026-11-08，emulator-5574）。
+- **JVM**：`AsideBlockUatTest.anEmojiAndACharacterByStrokesAreBlockedFromTheKeyboard`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）。设备上跑过（2026-11-08，emulator-5574）。
 
 ### PY-116 [P1] 繁體下长按候选能屏蔽
 <!-- learning: U-82 -->
 - **前提**：B0；在状态面板（⋯）里切到 **繁體**。
 - **操作**：点 g u o j i a，长按「國家」，选 **屏蔽**、确认；清空再点 g u o j i a；切回 **简体** 再点一次。
 - **预期**：菜单里有 **屏蔽**，能用；屏蔽后繁體下 guojia 不再出「國家」（词库里另有一个本来就是繁体的「國家」，显示一样，一起屏蔽），简体下不再出「国家」（屏蔽记的是原文「国家」）。
-- **JVM**：`EnginesConvertedMenuTest`（菜单、屏蔽、撤销按引擎里的简体做，显示一样的候选一起屏蔽、删除，固定只管按的那个；宿主经 `HostCore.shownText` 把转换函数传给 `Engines.learning`）。设备上跑过（2026-11-08，emulator-5574；修之前菜单里没有屏蔽）。
+- **JVM**：`EngineCasesUatTest.aCandidateHeldUnderTraditionalOutputIsBlockedAsTheEnginesWord`。设备上跑过（2026-11-08，emulator-5574；修之前菜单里没有屏蔽）。
 
 ### PY-117 [P1] 拼音下屏蔽的英文/拉丁词重启后还屏蔽着
 <!-- learning: U-82 -->
 - **前提**：B0；中英混输开着。
 - **操作**：点 i p h o n e，长按候选「iPhone」选 **屏蔽**；杀掉进程再弹出键盘，再点 i p h o n e；在 **屏蔽的词** 里看它，恢复，再打。
 - **预期**：重启后不出「iPhone」，屏蔽的词里列着它；恢复后又出现。
-- **JVM**：`WordListsTest.aBlockedLatinWordReadsBackAsItsLetters`（只查屏蔽文件的读回）、`EnginesUserWordsTest.aLatinWordBlockedInPinyinStaysBlockedAfterARestartTillRestored`（拼音下屏蔽「iPhone」、同一目录重开后不出、恢复后又出）；设备上不跑。
+- **JVM**：`EngineCasesUatTest.aLatinWordBlockedInPinyinStaysBlockedOverARestartTillRestored`；设备上不跑。
 
 ### PY-31 [P1] 固定首位，再取消固定
 <!-- learning: U-83 -->
@@ -359,19 +359,19 @@
 - **前提**：B0。
 - **操作**：点 s h i，长按第一个候选 A，看菜单，选 **往后排**；看候选栏；清空，再点 s h i，点展开，找 A；长按第 9 个以后的一个候选，看菜单；收起，点 A 上屏；清空，再点 s h i。
 - **预期**：菜单里有 **往后排**；选了以后第一页（前 7 个，按每页候选数）没有 A，原来第 2 到第 8 个往前补，A 在第 8 个，展开能看到；再打 shi 还是这样；第 9 个以后的候选菜单里没有 **往后排**；点 A 上屏的就是 A；之后打 shi，A 回到第一个。双拼、九键、14/18 键一样，只管这种键盘的这串键：`shide`、简拼 `s` 不受影响。
-- **JVM**：ime-core `PinyinSessionDemoteTest.aDemotedWordGoesPastTheFirstPageTillPicked`（排到第一页后面、再打一样、点了恢复）、`PinyinSessionDemoteTest.onlyTheFirstPageIsOfferedIt`（第一页以外没有这一项）；设备上看 A 排在第 8 个（竖屏候选栏一屏能放 9 个以上时它仍看得见，这是对的）。
+- **JVM**：`DemoteUatTest.pinyinPutsAWordPastThePageTillPickedAndAPinWins`；设备上看 A 排在第 8 个（竖屏候选栏一屏能放 9 个以上时它仍看得见，这是对的）。
 
 ### PY-181 [P1] 往后排的提示条能撤销，为什么排在这写明，取消往后排
 - **前提**：B0。
 - **操作**：点 s h i，长按第一个候选 A 选 **往后排**，提示条上点 **撤销**；再长按 A 选 **往后排**；展开找到 A，长按它，看菜单，点 **为什么排在这**；再长按 A 选 **取消往后排**。再长按 A 选 **往后排**，展开点 A 上屏（往后排随之取消），清空，再点 s h i 长按 A 选 **固定**；工具栏 **⋯ → 清掉最近 → 最近 10 分钟**，确认；再点 s h i，长按 A，看菜单，点 **为什么排在这**。
 - **预期**：提示条写「已把「A」往后排」，撤销后 A 回到第一个；第二次往后排后 A 的菜单里有 **取消往后排**、没有 **往后排**，为什么排在这写「你让它在这串键下往后排了，选它一次就恢复」；取消往后排后提示「已取消往后排「A」」，A 回到第一个。固定了的词菜单里没有 **往后排**；固定一个往后排了的词，往后排取消。固定和往后排同时在的词（选它取消了往后排，清掉最近把那次选撤了，固定还在）排第一，菜单里有 **取消固定**、没有 **取消往后排**，为什么排在这不写往后排。
-- **JVM**：ime-core `EnginesDemoteTest.aDemotionIsMadeFromTheMenuListedAndTakenOff`（菜单项、撤销、为什么排在这、列表）、`DemoteControlTest.aPinsUndoDemotesTheWordAgain`、`PinyinSessionDemoteTest.pinnedAndDemotedThePinWins`（固定和往后排同时在）、`PinyinSessionSlipTest.aWordPinnedThroughASlipIsNotDemotedUnderTheKeysTyped`（按偏了键时固定照样赢）；app `CandidateLearningMenuTest.aDemotionIsWordedDoneWithItsUndoAndSaidInWhy`（菜单和提示的字、不用确认）；设备上不跑。
+- **JVM**：app `CandidateLearningMenuTest.aDemotionIsWordedDoneWithItsUndoAndSaidInWhy`（菜单和提示的字、不用确认）；设备上不跑。
 
 ### PY-182 [P1] 滑行打出的候选按学到的顺序排：固定、选过的、往后排，和点着打全拼一样
 - **前提**：B0，**通用输入** 的 **在键上划** 里选 **滑行输入**。
 - **操作**：点 x i a n，在候选里点「西安」上屏；再点一次 x i a n 点「西安」；划 x-i-a-n，看第一个；清空，划 n-i，长按第一个候选 A 选 **往后排**，看候选栏；清空，点 n i，看候选栏；清空，划 n-i，展开点 A 上屏；再划 n-i。
 - **预期**：划 xian 第一个是「西安」（点着打两次学到的，滑行一样算）；划 ni 时第一个候选的菜单里有 **往后排**，选了以后 A 排到第一页后面；点着打 ni 也一样排在后面（同一串全拼）；划 ni 点 A 上屏以后再划 ni，A 回到第一个。滑行第一个后面多给的另外读法的词菜单里没有 **往后排**。双拼、九键上滑行也按全拼算。
-- **JVM**：ime-core `PinyinSessionGlideHabitTest.aGlideRanksByWhatTappingFullPinyinLearned`（点着打学到的，滑行照样排；什么都没学时和不学习时一样）、`PinyinSessionGlideHabitTest.aGlidedWordIsDemotedTillPicked`（滑行里往后排、点着打也算、滑行里选一次恢复）；设备上不跑。
+- **JVM**：`DemoteUatTest.aGlideIsDemotedUnderItsFullPinyin`；设备上不跑。
 
 ## 学词
 
@@ -379,7 +379,7 @@
 - **前提**：B0；**纠正错拼和按偏的键** 开着（默认）。
 - **操作**：全拼点 n、i、h、s（点在 s 的左边上，靠着 a）、o，看编码行；选「你」，看剩下的；清空，打 `zhonguo`；清空，打开模糊音 l↔n，打 `la`；清空，关掉模糊音，在 **通用输入** 的 **在键上划** 里选 **笔画筛选**，再点 n、i、h、s（同样点偏）、o，在键上划一道横（一）。
 - **预期**：`ni hao` 里的 hao 颜色比 ni 淡（主题里候选注释的颜色）；选了「你」后编码行 `你hao` 的 hao 仍是淡的；`zhonguo` 的 zhon 是淡的；模糊音读出的 `la`（那）不变淡；笔画筛选时划了「一」以后，编码行的 hao 仍是淡的。编码行放在输入框里时不变色。
-- **JVM**：ime-core `PinyinSessionPreeditMarksTest`、`KeyRouterPreeditMarksTest.eachMarkedPlaceIsAPieceOfItsOwn`；App `PreeditCorrectedTest.aCorrectedPieceIsInTheHintColour`、`CodeCorrectedUatTest.aCorrectedPieceIsGreyOnTheStripAndNotInTheField`（编码在输入框里时框里的编码不标色，栏上纠过的 hao 仍是提示色）（Robolectric）；设备上看一眼颜色。
+- **JVM**：App `PreeditCorrectedTest.aCorrectedPieceIsInTheHintColour`、`CodeCorrectedUatTest.aCorrectedPieceIsGreyOnTheStripAndNotInTheField`（编码在输入框里时框里的编码不标色，栏上纠过的 hao 仍是提示色）（Robolectric）；设备上看一眼颜色。
 
 ### PY-34 [P0] 一段段选出的名字，上屏两次成为你的词，也进简拼
 <!-- learning: U-06 U-60 U-20 U-43 -->
@@ -444,7 +444,7 @@
 - **前提**：B0；**输入法 → 拼音** 的 **键盘** 选「九键」。
 - **操作**：测试页「普通文本」框，长按 8，手指滑到 U 上松开，看编码行；点 6 4 8 6 4 8 6 4 8（niu niu niu），看候选（截图），点「犇」；清空，长按 8 选 U，点 7 4 8 4 7 4 8 4 7 4 8 4（shui shui shui），看候选（截图）；清空，长按 8 后直接松手；再到 **通用输入** 关掉 **拆字**，回来长按 8 选 U，看框里。
 - **预期**：选 U 后编码行是 `U`，候选只有一个「U」；niuniuniu 首选「犇」，编码行 `U niu niu niu`，点了框里是「犇」；shuishuishui 首选「淼」。长按后直接松手打的是首选 8（不进拆字）。关掉拆字后选 U 框里就是「U」，没有编码行。JVM 上还有：每个分组会话的 U 是自己的码，打字中途换到别的分组键盘再选 U 也进那个键盘的拆字；用户自己分组的键盘按它的分组查；拆字关着时 U 原样上屏。
-- **JVM**：ime-core `EnginesChaiziAllKeyboardsTest.theKeyListsUOnEachGroupedKeyboardStartsChaiziAndTheKeysFindTheParts`、`.withChaiziOffTheUIsTheLetter`、`.eachChaiziCodeGoesToItsOwnSession`、`.aKeyboardsUIsTheCodeOfTheSessionItsKeysGoTo`、`.theUAfterAnotherGroupedKeyboardGoesToItsOwnSession`、`.aLayoutsOwnGroupsFindThePartsByThem`、`KeyedPartsTest.fullPinyinOnTheNineKeysFindsEachSpellingByItsDigits`、`T9SegmenterTest.theChaiziMarkerIsAUAtTheStartAlone`、`EnginesWarmUpTest.chaizisKeyedTablesAreBuiltForTheKeyboardsAFieldMayType`；app `T9KeyboardTest.theLongPressedUIsChaiziOfTheNineKeysSession`、`GroupedKeyboardTest.theKeyListsUIsChaiziOfTheKeyboardsSession`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上跑。
+- **JVM**：`KeyedPartsTest.fullPinyinOnTheNineKeysFindsEachSpellingByItsDigits`、`T9SegmenterTest.theChaiziMarkerIsAUAtTheStartAlone`；app `T9KeyboardTest.theLongPressedUIsChaiziOfTheNineKeysSession`、`GroupedKeyboardTest.theKeyListsUIsChaiziOfTheKeyboardsSession`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上跑。
 
 ### PY-177 [P1] 14 键、18 键：长按 UI / U 选 U；首选还是数字
 - **前提**：B0；**输入法 → 拼音** 的 **键盘** 先选「14 键」，后选「18 键」。
@@ -456,19 +456,19 @@
 - **前提**：B0；**键盘** 选「九键」。
 - **操作**：长按 8 选 U，打 6 4 8 6 4 8，看候选，在左边音节栏点 mi，再看候选；按回车，看框里；清空，选 U 打 6 4 8，按 ⌫ 三次，看编码行，再按 ⌫；选 U 后直接点 1 7（数字键盘或长按）；打 6 4 4 2 6（nihao）再长按 8 选 U。
 - **预期**：点音节后只留下这一段是这个音节的字；回车上屏 `U` 加不选 U 时这串键回车会上屏的拼音（不是编码行上部件的全拼），不出乱码；⌫ 删到只剩 `U`，再按一下编码行清空、退出拆字；U 后直接打数字，U 和数字一起上屏（`U17`）；打字中途选 U，先上屏首选「你好」再打出 U。拆出的字和「U」加普通拼音拼出的不学进词库，U 后选的词典词（U盘）照学，学习记录里没有拆字标志；屏蔽过的字不出；自定义长按项里的拆字标志字符不进拆字。
-- **JVM**：ime-core `EnginesChaiziAllKeyboardsTest.aSyllableTakenOffTheBarKeepsThePartsSpeltWithIt`、`.enterPutsInUAndWhatItWouldOtherwiseNeverTheMarker`、`.backspaceTakesTheKeysThenTheUAndLeaves`、`.aSpaceOrDigitRightAfterUGoesInAfterIt`、`.aUWhileTypingEndsTheInputAndGoesInAfterIt`、`.noSplitOutCharacterNorFallbackIsLearnedAndABlockedCharacterIsNotOffered`、`EnginesChaiziGroupedEnterTest.enterPutsInUThenWhatItPutsInForTheSameKeysWithoutIt`、`.aDictionaryWordAfterUIsLearnedWhatTheFallbackPutTogetherIsNotNorTheMarker`、`.theMarkerTypedAsItselfIsNoChaizi`、`KeyedPartsTest.aLetterTypedAsItselfKeepsOnlySpellingsWithItThere`、`.aSyllableTakenOffTheBarKeepsOnlySpellingsWithItThere`、`.aSpellingsSyllablesShowWhereEachEndsInTheInput`；设备上不跑（PY-176 截图已覆盖进拆字）。
+- **JVM**：`KeyedPartsTest.aLetterTypedAsItselfKeepsOnlySpellingsWithItThere`、`.aSyllableTakenOffTheBarKeepsOnlySpellingsWithItThere`、`.aSpellingsSyllablesShowWhereEachEndsInTheInput`；设备上不跑（PY-176 截图已覆盖进拆字）。
 
 ### PY-179 [P1] 关掉简拼：只打声母不出词，最后一个音节没打完照旧
 - **前提**：B0；**通用输入 → 拼音（全拼、双拼、九键）** 里关掉 **简拼**。
 - **操作**：全拼打 `zg`，看候选；清空，打 `zhongg`；清空，打 `cmd`（先在 **常用词** 里加「苍茫的 → 沧海」）；换双拼乱序17，打一次「相反」（x c f n）上屏，再打 x f，看候选；换回全拼打 `zhongguo`。最后打开 **简拼** 再打 `zg`。
 - **预期**：关着时 `zg` 的候选里没有「中国」；`zhongg` 第一个是「中国」；`cmd` 不出「沧海」；乱序17 的 x f 不出「相反」；`zhongguo` 和开着时一样。打开后 `zg` 第一页有「中国」。旧备份恢复后这一项是开着的。
-- **JVM**：ime-core `PinyinSessionAbbreviationsTest`（全拼、常用词、双拼打过的词）、`PinyinSessionLongTest.withAbbreviationsOffOnlyTheLastMayBeAnInitial`、`SegmenterInitialsTest`（各种分词）、`EngineOptionsTest.abbreviationsAreOnTillSetAndSavedOff`；ime-eval `AbbreviationsUatTest.offNoKeyboardOffersAWordByItsInitials`（:lib:ime-eval:uatTest，真数据，全拼、九键、18 键、自然码、小鹤 18 键和九键、乱序17）；设备上不跑。
+- **JVM**：`SegmenterInitialsTest`（各种分词）、`EngineOptionsTest.abbreviationsAreOnTillSetAndSavedOff`；ime-eval `AbbreviationsUatTest.offNoKeyboardOffersAWordByItsInitials`（:lib:ime-eval:uatTest，真数据，全拼、九键、18 键、自然码、小鹤 18 键和九键、乱序17）；设备上不跑。
 
 ### PY-46 [P1] 表情候选
 - **前提**：B0。
 - **操作**：点 d i a n z a n，看候选；点「👍」。
 - **预期**：第三个候选起有「👍」（第一个是文字）；点后框里是「👍」；再打 dianzan，👍 没有被学成排在第一。表情名字不是第一个候选、但在前五个里时也给出（`mao` 第一个是「毛」时也出 🐈）。
-- **JVM**：`PinyinUatTest.anEmojiCandidateIsNotLearnedFirst`（:lib:ime-eval:uatTest，真数据）；`AsideNamesUatTest.anEmojiNameNotFirstStillBringsIt`（app，经 Rust 宿主的小数据：毛第一、猫第二，出 🐈）；ime-core `EmojiCandidatesTest`（前五个、按排位、合起来至多两个、第六个不算、只读了一部分的不算）、`PinyinSessionEmojiTest.aNameNotFirstStillBringsItsEmoji`、`TableEmojiTest.aNameNotFirstStillBringsItsEmojiAfterTheFirstsByRank`；设备上不跑。
+- **JVM**：`PinyinUatTest.anEmojiCandidateIsNotLearnedFirst`（:lib:ime-eval:uatTest，真数据）；`AsideNamesUatTest.anEmojiNameNotFirstStillBringsIt`（app，经 Rust 宿主的小数据：毛第一、猫第二，出 🐈）；设备上不跑。
 
 ### PY-48 [P1] 自带的日期、时间、星期
 - **前提**：B0。
@@ -486,7 +486,7 @@
 - **前提**：B0-设置，**通用输入** 的 **在键上划** 里选 **滑行输入**（默认关），回测试页。
 - **操作**：手指按在 n 上，不抬手依次划过 i、h、a、o，在 o 上抬起；看候选；点 ⌫ 删光，再划 w-o，接着划 m-e-n，看候选，删光；再划 n-i-h-a-o，点第一个候选后面那个另一种读法的词（例如「鸟」）。再把 **候选词注音** 选「拼音」，划 y-i-n-h-a-n-g，看「银行」上方。
 - **预期**：划的时候画出线；抬手后拼音行是 `ni'hao`（滑行的拼音用 ' 分开，见 docs/pinyin.md），候选第一个是「你好」，后面跟着另外读法的词（如「鸟」）；划 wo 再划 men 后候选有「我们」；点另一种读法的词后框里是那个词（例如「鸟」），拼音行清空。划 yinhang 后「银行」上方是 yín háng（按划出的读音，不是 yín xíng），后面另外读法的词按它们自己的字注音。
-- **JVM**：`PinyinUatTest.pinyinGlide`（滑出的拼音和候选、点另一读法，真数据）、`GlideSessionTest.readingsAndLookupsAreTheSessionsShiftedPastTheOthers`（滑行的注音按所打读音，插进来的另外读法按字）、`GlideUatTest.pinyinsGlideIsDrawnAsTheFingerGoes`（划的时候画出线，Roborazzi 金图）；设备上不跑。
+- **JVM**：`PinyinUatTest.pinyinGlide`（滑出的拼音和候选、点另一读法，真数据）、`GlideUatTest.pinyinsGlideIsDrawnAsTheFingerGoes`（划的时候画出线，Roborazzi 金图）；设备上不跑。
 
 ### PY-52 [P1] 关掉自带的日期时间
 - **前提**：B0-设置。
@@ -500,13 +500,13 @@
 - **前提**：B0；没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-k17-1.0.layout`（App 的 18 键把第 2 行的 H 和 JK 并成一个 HJK 键）。
 - **操作**：**设置 → 外观 → 布局 → + → 导入布局文件** 选它，点 **导入**；问「现在就用在 拼音 上吗？」时点 **用**；回测试页点「普通文本」框，依次点 BN、IO、HJK、A、IO，每个键点在要打的那个字母那边（BN 点右半 N、IO 先点左半 I、HJK 点最左的 H、A 点中间、IO 再点右半 O），看候选，点「你好」；清空，长按 U 键选 U，点 BN IO U 三遍（niu niu niu），看候选（截图），点「犇」；再到 **按键 → 按键字符和快捷键** 点「UAT 17 键」，点 HJK 看长按菜单。
 - **预期**：确认框里没有「……是 18 键的键……」的提醒（HJK 用的是自己的键名 `uat-k17/hjk`）。只有拼音能用自己分组的键盘，所以只问拼音。键盘是导入的 17 键：第 2 行是 A、SD、FG、HJK、L 五个键，没有单独的 H、JK 键。首选是「你好」（两个以上字母的键按点在哪边加权，和 App 的 18 键一样），点了框里是「你好」。选 U 后编码行是 `U`，niuniuniu 前三个里有「犇」（按导入键盘自己的分组查），点了框里是「犇」。HJK 的长按菜单里有 h、j、k。
-- **JVM**：ime-eval `CustomGroupsUatTest.theSeventeenKeysTypeNihaoByTheirOwnCodes`（真数据）、ime-core `LayoutImportGroupedTest.theUatsGroupedLayoutsAreTheSeventeenKeysAndTheEighteenRearranged`、`KeyboardCustomTest.theSeventeenKeysSegmentAndOfferWhatIsTyped`、`EnginesChaiziAllKeyboardsTest.aLayoutsOwnGroupsFindThePartsByThem`；app `GroupedKeyboardOwnGroupsTest.theKeyListsUIsChaiziOfTheOwnGroupsSession`；设备上留作冒烟（导入、画出来、码送到引擎、选 U 进拆字）。
+- **JVM**：ime-eval `CustomGroupsUatTest.theSeventeenKeysTypeNihaoByTheirOwnCodes`（真数据）；app `GroupedKeyboardOwnGroupsTest.theKeyListsUIsChaiziOfTheOwnGroupsSession`；设备上留作冒烟（导入、画出来、码送到引擎、选 U 进拆字）。
 
 ### PY-154 [P1] 重排的 18 键用在拼音上：按它自己的位置画，打字和学的词跟 App 的 18 键一样
 - **前提**：B0；导入了只换了键的位置、分组还是 18 键那些组的布局（比如 Q 和 WE 换位的 `uat-k18-swapped-1.0.layout`），用在拼音上。
 - **操作**：用拼音打几个词，选不是第一个的候选；把拼音的 **键盘** 换回「18 键」，再打同样的键。
 - **预期**：键按导入的布局画（WE 在 Q 左边）；每个键打的是它那组字母，跟 App 的 18 键上同一组的键一样；换回 App 的 18 键后，刚才选过的词照样排在前面（学的词记在同一处）。
-- **JVM**：ime-core `NineKeyLettersCustomTest.theBuiltInGroupsInAnotherOrderAreThatKeyboardAndItsRecord`（同样的码、同样的记录）、`KeyboardCustomTest.theBuiltInGroupsRearrangedAreTheBuiltInKeyboardOnEitherInputMethod`、`ImKeyboardsTest.aLayoutOfOnesOwnIsShownAsTheBuiltInOneItIsTypedAs`；app `GroupedKeyboardOwnGroupsTest.theEighteenKeysRearrangedAreDrawnAsWrittenAndTypedAsTheEighteenKeys`；设备上不跑（换位的样子由 SP-51 在设备上看）。
+- **JVM**：ime-core `NineKeyLettersCustomTest.theBuiltInGroupsInAnotherOrderAreThatKeyboardAndItsRecord`（同样的码、同样的记录）；app `GroupedKeyboardOwnGroupsTest.theEighteenKeysRearrangedAreDrawnAsWrittenAndTypedAsTheEighteenKeys`；设备上不跑（换位的样子由 SP-51 在设备上看）。
 
 ### PY-155 [P1] 打字时换成另一种分组的键盘：退格还改刚才打的，点新键盘的字母键时先上屏
 - **前提**：B0；导入了两个自己分组的布局（比如 17 键和另一种 17 键），两个都在 **外观 → 布局** 点它 → **用在…** 勾了 **拼音**（这样都在拼音的 ⋯ → 键盘 里），拼音用其中一个。
@@ -561,7 +561,7 @@
 - **前提**：B0。点 n i h a o 空格，记下联想里一个词 B。
 - **操作**：长按 B，选 **不再联想**；点 **。**，再点 n i h a o 空格；点 **。**，点 B 的拼音看候选；打开 **用户词库** 的"屏蔽的词"，点页顶那一行。
 - **预期**：「你好」后面的联想里不再有 B；打 B 的拼音时 B 照常在候选里；"屏蔽的词"页顶有"不再联想的搭配：1 个 ›"，点进去列着这一对，记在模型切出的最后一词下面：「你好」没被切开时是 你好 → B，列表写「不再跟在「你好」后面联想」；被切成 你|好 时是 好 → B，列表写「不再跟在「好」后面联想」。两种切法都算对，点一下能恢复；"不再联想的搭配"在用户词库里紧挨着"屏蔽的词"。
-  因为选过又出现的联想（整词打出后选过、已掉出联想前 30 的）再关掉，手工难造，由单元测试 `PredictionOrderTest.aWordPutBackAfterTheWholeWordIsTurnedOffAfterIt` 管。
+  因为选过又出现的联想（整词打出后选过、已掉出联想前 30 的）再关掉，手工难造，由 lib/engine-rs 的 parity/session 金样管。
 - **JVM**：`PinyinUatTest.aWordNoLongerOfferedAfterAnother`（:lib:ime-eval:uatTest，真数据：联想里没了、照常能打、记下了一对）、`WordsPagesUatTest.aPredictionTurnedOffListedUnderBlockedAndTakenBack`（"屏蔽的词"页顶"不再联想的搭配：1 个 ›"，点进去写「不再跟在「你好」后面联想」，点一下恢复；用户词库里紧挨着"屏蔽的词"）；设备上不跑。
 
 ### PY-73 [P1] 框里原来就有的字也算前文
@@ -594,7 +594,7 @@
 - **前提**：B0。**词库与短语 → 用户词库** → **手动添加的词** → +，加「油墨后」，拼音空着；再加「有膜」，拼音空着。
 - **操作**：回测试页「普通文本」框点 y o u m o，长按候选里的「有膜」选 **固定首位**（手动加的「有膜」有同音的「幽默」「油墨」，不照用；固定了才照用）；点 ⌫ 五下，再点 y o u m o，看第一个候选；点 ⌫ 五下，再点 y o u m o h o u，看前两个候选。
 - **预期**：y o u m o 的第一个是「有膜」（固定生效；不是的话是固定没成，不是下面的情形）。y o u m o h o u 的第一个是「油墨后」（手动加的「油墨后」在 youmohou 上没有同音词，照用；本来就排第一、带它的整句不动），第二个以「有膜」开头（如「有膜厚」：带另一个照用词的整句排进前 2 条，不是排在「幽默后」等后面）。docs/pinyin.md「整句」的「有两个照用词……仍排进前 2 条」。
-- **iOS、鸿蒙**：同样阻塞（共用的 Rust 引擎和文字包，见下面「设备」），不用手工照做；排序规则由 `enforced.rs` 的 `an_item_not_in_the_first_goes_in_where_another_sentence_takes_it` 断言（fixture 数据）；JVM `PinyinSessionEnforcedTest.aPinTheDecodersFirstLacksGoesFirstThoughAnotherIsInIt`。
+- **iOS、鸿蒙**：同样阻塞（共用的 Rust 引擎和文字包，见下面「设备」），不用手工照做；排序规则由 `enforced.rs` 的 `an_item_not_in_the_first_goes_in_where_another_sentence_takes_it` 断言（fixture 数据）。
 - **设备**：阻塞（2026-12-15 在模拟器上跑过）：真实数据造不出这个情形。「油墨后」盖住整串，和固定的「有膜」重叠，按 you mo|hou 读的整句放照用词时都让给「油墨后」，结果是「油墨后、幽默后、有膜厚」（和没固定一样）；换成不重叠的两个固定词（laoshizhongguoren 上的「老师」「过人」、laoshizhidaole 上的「老师」「到了」），解码器的候选里没有按第二个词切分的整句，列表不变。规则由上面的 Rust、JVM 测试在 fixture 数据上断言；脚本照做一遍，造不出时记阻塞。
 
 ## 14 键
@@ -642,7 +642,7 @@
 - **前提**：B0-14键。
 - **操作**：长按最右的 L，弹出后截图，手指往左挪约 22dp（大半个弹出键宽，一步）松手；再长按 L，往右挪到屏幕边松手；长按最左的 AS，往右挪约 22dp 松手。
 - **预期**：L 的弹出一排是 `l L 0`（角标在最右，其余按全键盘的排法往左），手指一开始在角标上；往左一挪打出 L；往右挪到屏幕边打出的是角标（没有别的字在手指右边）。AS 的一排是角标在最左、`A S a s` 往右排，往右一挪打出 A。和全键盘靠边的键一个规矩（用户 2026-11-10 定：全部按全键盘的排法）。
-- **JVM**：`GroupedKeyboardUatTest.theLongPressIsTheGroupsLettersAroundTheCornerWithTheLettersSymbolsAbove`、`PopupKeyboardUiTest.atAnEdgeTheKeysOwnIsAtThatEndAndTheRestInward`、`PopupFocusTest.theKeysOwnComesFirstAndTheRestAsListed`；设备上也跑（图）。
+- **JVM**：`GroupedKeyboardUatTest.theLongPressIsTheGroupsLettersAroundTheCornerWithTheLettersSymbolsAbove`、`PopupKeyboardUiTest.atAnEdgeTheKeysOwnIsAtThatEndAndTheRestInward`；设备上也跑（图）。
 
 ### PY-90 [P1] 14 键和全键盘分开学，学成的词两边都有
 <!-- learning: qk: 和全拼各学各的；你的词共用 -->
@@ -732,7 +732,7 @@
 - **前提**：B0；**输入法 → 拼音** 的「键盘」选「14 键」。
 - **操作**：点 `bn` 键靠右边缘（靠 `m`），再点 `e`、`bn`（想打 men），看候选；删光，三个键都点在正中再打一遍。
 - **预期**：第一次候选里有「们」；第二次候选里没有把 `bn` 读成 `m` 的读法。
-- **JVM**：`NeighbourSlipTest.theFourteenKeysReadAKeyAsTheOneNextToItAndWeighItsLetters`、`PinyinSessionSlipTest.onTheFourteenKeysTheKeyMeantIsLearnedAsItsCode`、`GroupedKeyboardTapTest.aTapCarriesWhereItFellAndTheKeysAroundIt`（键盘交出落点和旁边的键）；设备上不跑。
+- **JVM**：`NeighbourSlipTest.theFourteenKeysReadAKeyAsTheOneNextToItAndWeighItsLetters`、`GroupedKeyboardTapTest.aTapCarriesWhereItFellAndTheKeysAroundIt`（键盘交出落点和旁边的键）；设备上不跑。
 
 ### PY-142 [P1] 18 键：点在键边上读成旁边的键
 - **前提**：B0；**输入法 → 拼音** 的「键盘」选「18 键」。
@@ -766,25 +766,25 @@
 - **前提**：B0，另外笔画筛选。
 - **操作**：什么都没打时在键盘上划一道向右下的点；打 hao，看第一页；划一点，看第一页；按 ⌫，看编码行和候选；再按 ⌫。再打 hao，划一点，看首选，点「，」。接着打 woxiangqushanghai，划一横，看首选，点「，」。
 - **预期**：没打字时划了什么都不发生，框里没有字（划的一道当成普通的按键处理，不会打出私用区的字）。打 hao 第一页没有「灏」；划一点后「好」「号」不见了，「灏」在第一页。按一次 ⌫ 编码行回到 `hao`，候选和划之前一样；再按一次是 `ha`。最后划一点后点「，」：框里是筛完的首选加「，」（比如「灏，」，不是「好，」），编码行空。woxiangqushanghai 划一横后首选是一横起笔的单字（如「握」，只读了 wo）；点「，」后编码行是这个字加剩下的拼音（`握xiang qu shang hai`），候选是剩下的，框里没有多出「，」。
-- **JVM**：`StrokeFilterUatTest.haoThenADotThenBackspace`（uatTest，真数据，含点「，」，只读了一部分的首选选定、剩下的留着）、`StrokeFilterTest`（ime-core：会话不读的键先上屏筛完的首选）；没打字时划一道键盘发不发码见 KB-42；设备上不跑。
+- **JVM**：`StrokeFilterUatTest.haoThenADotThenBackspace`（uatTest，真数据，含点「，」，只读了一部分的首选选定、剩下的留着）；没打字时划一道键盘发不发码见 KB-42；设备上不跑。
 
 ### PY-342 [P1] 笔画筛选和笔画输入用同一种笔顺
 - **前提**：B0，另外笔画筛选。
 - **操作**：打 chu，划一折（向右再向下拐），看第一页；按 ⌫ 删掉这一笔，划一竖，看候选。打 he 划 一 乛 丨 丿（横、折、竖、撇），看候选。
 - **预期**：划折后第一页有「出」（大陆笔顺第一笔是竖折）；划竖后候选里没有「出」（竖起笔是台湾的写法）。he 划四笔后候选里有「𬌗」。笔画筛选留下的字，就是笔画输入打同样几笔列出的字；每个字一种笔顺，和字卡上的一样。
-- **JVM**：`StrokeFilterUatTest.theFilterKeepsByTheOrderStrokeInputTypes`（uatTest，真数据：出 两种起笔；文字包的笔画表每个字只有一种笔顺，字卡有笔顺的 7,800 多个字和它一样）、`theFilterKeepsWhatStrokeInputListsAtEveryPrefixOfThe8105`（8,105 个字的每个前缀和每个岔开的一笔：筛选留不留和笔画输入列不列一致）、`aCharacterPastTheBmpIsKeptByItsStrokes` + ime-core `StrokeFilterTest.aCharacterPastTheBmpIsKeptByItsStrokesAsAnyOther`、core `stroke/filter` 的 `a_character_past_the_bmp_is_filtered_by_its_code_point`；设备上不跑。
+- **JVM**：`StrokeFilterUatTest.theFilterKeepsByTheOrderStrokeInputTypes`（uatTest，真数据：出 两种起笔；文字包的笔画表每个字只有一种笔顺，字卡有笔顺的 7,800 多个字和它一样）、`theFilterKeepsWhatStrokeInputListsAtEveryPrefixOfThe8105`（8,105 个字的每个前缀和每个岔开的一笔：筛选留不留和笔画输入列不列一致）、`aCharacterPastTheBmpIsKeptByItsStrokes`、core `stroke/filter` 的 `a_character_past_the_bmp_is_filtered_by_its_code_point`；设备上不跑。
 
 ### PY-135 [P1] 画一笔后，首选后面跟两个单字
 - **前提**：B0，另外笔画筛选；**通用输入** 的 **首页至少几个单字** 是 2（默认）。
 - **操作**：打 keyi，划一横，看前几个候选；点第二个候选；再把 **首页至少几个单字** 改成「关」，打 keyi，划一横，看前几个候选。
 - **预期**：首选还是「可以」；紧跟在它后面的是两个一横起笔的单字（按 ke 读的字，如「可」「珂」，以候选里的实际字为准），原来排在它们前面的词挪到这两个字后面，次序不变，没有多出或少了候选。点第二个候选上屏那个字，编码行剩 yi 和笔画后面的部分。改成「关」后，候选的顺序和 0.6.0 一样：只按读音筛，不提单字。首选本身是单字时不算在两个里；前面本来就有单字也一样提（把首选后面两格给单字）。
-- **JVM**：`StrokeFilterUatTest.keyiThenAHengPutsTwoCharactersAloneRightAfterTheFirst`（uatTest，真数据：「可以」第一，接着是筛完后最前面的两个单字，其余次序不变，「关」时不挪；全拼、九键、双拼各一行）、`StrokeFilterTest`（ime-core：X 为 0、1、2、5，首选是单字，单字不够，已在前面，带表情，排在 20 位以后的单字）；设备上不跑。
+- **JVM**：`StrokeFilterUatTest.keyiThenAHengPutsTwoCharactersAloneRightAfterTheFirst`（uatTest，真数据：「可以」第一，接着是筛完后最前面的两个单字，其余次序不变，「关」时不挪；全拼、九键、双拼各一行）；设备上不跑。
 
 ### PY-136 [P1] 提上来的单字照样能长按、置顶、屏蔽
 - **前提**：同 PY-135。
 - **操作**：打 keyi，划一横；长按第二个候选，看菜单；点 **置顶**；再打 keyi 划一横；长按第二个候选点 **屏蔽**（或删除），再打 keyi 划一横。翻到下一页再翻回来；按 ⌫ 删掉笔画。
 - **预期**：长按菜单是这个单字自己的（字卡、置顶、屏蔽都对着这个字，不是挪走的词）。置顶后这个字照规则排上来；屏蔽后不再出现，第二格换成下一个单字。翻页、再划一笔、⌫ 删笔画后候选照样对（⌫ 后回到划之前的样子）。
-- **JVM**：`StrokeFilterTest.aMovedCandidatesOffersPinBlockReasonAndCardAreOfItsOwnPlace`（ime-core：在第二格时 offers、置顶、取消置顶、屏蔽、为什么在这、读音、字卡查的都是这个字）、`StrokeFilterTest.theOrderIsMadeAgainAtEachStrokeAndBackspaceAndAPageTurnGoesOnFromIt`（翻页、再划一笔、⌫ 后顺序重排）；设备上不跑。
+- **JVM**：`EngineCasesUatTest.aCharacterBroughtUpIsItsOwnToPinAndBlock`；设备上不跑。
 
 ### PY-145 [P1] 展开候选底栏：全/单、调/笔、声调、笔画、×
 - **前提**：B0（**在键上划** 关也行）。
@@ -826,19 +826,19 @@
 - **前提**：B0，另外笔画筛选。
 - **操作**：打 nizai，在键上划一横（「拟」开头的留下，原来第一个的「你在」筛掉），看候选；翻到第二页，点一个候选；停 2 秒再看候选。重复几次，每次点不同位置。
 - **预期**：点哪个就上屏哪个，不会上屏一个没显示过或笔画不符的词（0.6.1 用户实录：九键微软双拼 gj 划折，点「好看」上屏「估计」、点「敢」上屏「参加」）；停顿后候选不变。
-- **JVM**：`StrokeFilterTest.aFilterThatReordersPastTheFirstPageLeavesATapTheCandidateTapped`（ime-core：真 PinyinSession，笔画把会话的第一个筛出第一页，点第二页的候选上屏的就是它）、`StrokeFilterTest.aCandidateTheSessionMovedUnderTheStrokesIsPickedAndPressedWhereItIsNow`（会话悄悄错位时 Pick/Forget/why 仍落在原来的词上）、`StrokeFilterTest.aCandidateGoneFromTheSessionUnderTheStrokesPutsNothingUpAndIsLookedForAgain`（候选消失时不上屏并重新筛）；设备上只做冒烟。
+- **JVM**：`EngineCasesUatTest.theCandidateTappedPastTheFirstPageIsTheOnePutIn`；设备上只做冒烟。
 
 ### PY-162 [P1] 高档打一长句后停下：首选和次序都不变
 - **前提**：B0；**通用输入 → 性能档位** 选高档。
 - **操作**：打一长句（如 womenjintianxiawuquyinhangbanshi），看候选；停 2 秒再看；退格一个字母再打回去，再看。
 - **预期**：停顿前后、退格打回前后，首选和整页的次序都一样；同样的上文和按键总给出同样的候选。
-- **JVM**：`EnginesPickingTest.whatAKeyShowsHangsOnTheTextBeforeAndTheKeysAlone`（ime-core：高档的门有的键送大模型、有的不送；逐键打、中间移光标、提交后告知上文，与新会话一次打完逐位相同）；设备上只做冒烟。
+- **JVM**：`EngineCasesUatTest.theSameKeysAndContextGiveTheSameListHoweverTheyCame`；设备上只做冒烟。
 
 ### PY-105 [P1] 拼音 18 键
 - **前提**：B0，在 **输入法 → 拼音** 里把 **键盘** 选成「18 键」，回测试页点「普通文本」框。
 - **操作**：看键盘；点 N（BN 键）I（IO 键）H（H 键）A（A 键）O（IO 键），看编码行和候选；点「你好」。
 - **预期**：三行键：`Q WE RT Y U IO P` / `A SD FG H JK L;` / `分词 Z XC V BN M ⌫`（和双拼 18 键同一套分组，拼音的 L 键只写 L，长按也没有 `;` `:`；角标和别的键一样，打中文时显示中文标点，读屏读出 L 和角标；从 L 起笔滑行照样算在键上），键面大写；编码行 32dp，右边有音节条；候选第一页有「你好」，点了框里是「你好」，没有私用区字符。双拼的键盘不受影响，仍是自己选的那个。
-- **JVM**：`ImKeyboardsUatTest.pinyinsEighteenKeysShowTheGroupsAndSendTheirOwnCodes`（键面是 G18 的分组，BN 发拼音 18 键自己的码不是双拼的，编码行 32dp，双拼仍是全键盘；图）、`GroupedKeyboardTest.talkBackReadsAGroupLetterByLetterWithItsCorner`（L 键也是分组键：角标、读屏、起笔）、`EnginesImKeyboardsTest`（ime-core：拼音 18 键的码进拼音、打出你好）；准确率见 dev/m2/i1-report.md（ime-eval `t9 --keys 18`）；设备上不跑。
+- **JVM**：`ImKeyboardsUatTest.pinyinsEighteenKeysShowTheGroupsAndSendTheirOwnCodes`（键面是 G18 的分组，BN 发拼音 18 键自己的码不是双拼的，编码行 32dp，双拼仍是全键盘；图）、`GroupedKeyboardTest.talkBackReadsAGroupLetterByLetterWithItsCorner`（L 键也是分组键：角标、读屏、起笔）；准确率见 dev/m2/i1-report.md（ime-eval `t9 --keys 18`）；设备上不跑。
 
 ### PY-106 [P1] 完整打过 3 次的一段话，打出开头就接着联想剩下的
 <!-- learning: U-73 -->
@@ -865,19 +865,19 @@
 - **前提**：B0-注音全键盘。
 - **操作**：看键盘；点 ㄋ ㄧ ˇ ㄏ ㄠ ˇ，看码行和候选，点「你好」；点 ㄇ ㄚ，按空格，看码行和候选，再按空格；点 ㄉ ㄜ ˙，看候选，按空格；点 ㄅ ˇ，按回车。
 - **预期**：大千排列，第一行是 ㄅ ㄉ ˇ ˋ ㄓ ˊ ˙ ㄚ ㄞ ㄢ ㄦ，ˇ ˋ ˊ ˙ 按画出来的样子在键的上下正中（不偏在键的上半截）；码行 `ㄋㄧˇ ㄏㄠˇ`，首选「你好」；ㄇㄚ 后按空格码行是 `ㄇㄚˉ`、首选「妈」，再按空格上屏「妈」；ㄉㄜ˙ 首选「的」；回车上屏 `ㄅˇ`。框里最后是「你好妈的ㄅˇ」。
-- **JVM**：`ZhuyinSceneGesturesTest`（`everyKeyGestures`、`dachenOnTheKeysAsShown`）、`PinyinSessionZhuyinTest`（`dachenTypesAWordByItsSymbolsShownInZhuyin`、`dachensSpaceIsTheFirstToneThenThePick`、`enterCommitsTheZhuyinShown`）、`PinyinUatTest.aNeutralToneTypedOrNotPutsTheWordFirst`（真数据：ㄓㄨㄛㄗ、ㄉㄨㄥㄒㄧ 打 ˙、打本调、不打声调，「桌子」「东西」都排第一，大千和注音九键都是）；设备上照跑。
+- **JVM**：`ZhuyinSceneGesturesTest`（`everyKeyGestures`、`dachenOnTheKeysAsShown`）、`PinyinUatTest.aNeutralToneTypedOrNotPutsTheWordFirst`（真数据：ㄓㄨㄛㄗ、ㄉㄨㄥㄒㄧ 打 ˙、打本调、不打声调，「桌子」「东西」都排第一，大千和注音九键都是）；设备上照跑。
 
 ### PY-161 [P1] 注音键盘：打不打声调学的是同一份
 - **前提**：B0-注音全键盘，**用我的输入习惯** 开着，没在 ㄋㄧ 下学过。
 - **操作**：点 ㄋ ㄧ，看第一个候选，删光；点 ㄋ ㄧ ˇ，选「拟」；点 ㄋ ㄧ，选「拟」；再点 ㄋ ㄧ、点 ㄋ ㄧ ˇ、点 ㄋ ㄧ ˊ，各看第一个候选。长按「拟」选 **删除**（忘掉），再点 ㄋ ㄧ 看候选。换到注音九键照做一遍（声调用左边的 ˇ、ˊ 键）。
 - **预期**：一开始第一个不是「拟」；带声调和不带声调各选一次以后，ㄋㄧ 和 ㄋㄧˇ 下第一个都是「拟」（声调不算键，两次学在同一串键下）；ㄋㄧˊ 下第一个不是「拟」（「拟」读三声，打了对不上的声调，学到的第一不提前）；忘掉以后 ㄋㄧ 的第一个回到原来的。注音九键一样。0.6.3 以前带着声调学到的顺序和固定不再起作用，也不会出错。
-- **JVM**：`PinyinSessionZhuyinTest`（`aWordTypedWithAToneAndWithoutLearnsAsOne`、`aTonedPickUndoesAndForgetsFromTheOneRecord`、`anOldTonedRecordIsKeptButReadNoMore`、`aWordLearnedFirstGivesWayToATypedToneItHasNot`、`aPinGivesWayToATypedToneItHasNot`：大千和注音九键，带声调和不带声调学成一条、撤销和忘掉、旧的带声调记录留着不读、备份读回一样、学到的第一和固定（单字和句中的词）在声调对不上时不提前）、`PressedKeysTest.zhuyinsTonesAreNoKeysAsTheSeparatorIsNone`；设备上不跑。
+- **JVM**：`EngineCasesUatTest.aWordTypedWithAToneAndWithoutLearnsAsOne`；设备上不跑。
 
 ### PY-110 [P1] 候选词注音一律标本调，不标轻声
 - **前提**：B0，**候选词注音** 选「拼音」。
 - **操作**：打 zhuozi，看「桌子」上方；清空，打 dongxi，看「东西」上方；清空，打 women，看「我们」上方。把 **候选词注音** 换成「注音」，再打一遍。
 - **预期**：拼音是 zhuō zǐ、dōng xī、wǒ men；注音是 ㄓㄨㄛ ㄗˇ、ㄉㄨㄥ ㄒㄧ、ㄨㄛˇ ˙ㄇㄣ。轻声的字按它的本调标（子 zǐ、西 xī），只有本身只读轻声的字（的 了 吗 呢 们 么）标轻声（用户 2026-11-02 定）。注音键盘上照台湾习惯打 ˙（ㄗ˙、ㄒㄧ˙）不算错，「桌子」「东西」照样排第一，见注音键盘那条线的 PY-109。
-- **JVM**：`PinyinUatTest.aReadingIsInItsCharactersOwnTones`（真数据，拼音和注音两种）、`ToneTableTest.aWordsNeutralToneIsItsCharactersOwn`（ime-core：读音本调，输入时 ˙ 和本调都不罚分）、`CandidateReadingsUatTest.portrait`/`landscape`（拼音和注音、20 和 28sp 的图，东西 标 dōng xī）；设备上不跑。
+- **JVM**：`PinyinUatTest.aReadingIsInItsCharactersOwnTones`（真数据，拼音和注音两种）、`CandidateReadingsUatTest.portrait`/`landscape`（拼音和注音、20 和 28sp 的图，东西 标 dōng xī）；设备上不跑。
 
 ### PY-346 [P1] 候选词注音：一个词的拼音连成一行，字不被拉开
 - **前提**：B0，**候选词注音** 选「拼音」。
@@ -891,13 +891,13 @@
 - **前提**：B0，**候选词注音** 是「关闭」。
 - **操作**：点 j i a o s e，看候选栏；清空，点 u n v z i；清空，把 **候选字号** 依次调成最小、最大，各打一次 j i a o s e；横屏再打一次；打开悬浮候选窗再打一次。字号调回默认，竖屏打 j i a o s e 点 ⌄ 展开候选网格看「角色」那格；把 **候选词注音** 选「拼音」再看一次，候选字号最大时再看一次。**候选词注音** 仍是「拼音」，清空，打 u c h i c h u（彳 chi、亍 chu 拆「行」），看「行」。
 - **预期**：「角色」字的上方标着 jué sè，字体、颜色、居中和拼音注音一样，只是字小一些；它和旁边没有提示的候选字在同一条水平线上；候选栏的高度和不打字时一样，提示出现、消失时栏不跳。拆字出的「好」上方标 hǎo。字号最小时提示不小于 7sp，可能略碰到字顶。悬浮窗里每个候选一样高。码表的编码提示仍在候选右边。展开的网格里「角色」那格放得下上方的 jué sè，读音不截断、不和相邻格重叠（注音关、开拼音、字号最大三种都是）。拆出的「行」是多音字，开着注音时上方只标一个带调的读音 xíng，候选右边没有 `xing/hang` 这样的提示。
-- **JVM**：`CandidateHintsUatTest`（栏高、和旁边候选的基线一样、悬浮窗候选同高；浅色深色、竖屏横屏、14/20/28sp 的图）、`EnginesReadingsTest.offShowsNoneButTheHintsAboveTheCandidates`（ime-core：笔画、拆字的提示变成读音）、`CandidateReadingsTest.aHintIsOneReadingACharacterWithItsTones`、`CandidateBarHeightTest.aHintsReadingFillsTheRoomBetweenItsBounds`；多音字的提示变成上方一个读音（按前面选定的字成词，否则最常见的）`EnginesReadingsTest.aPolyphoneFoundByItsPartsOrStrokesIsReadOnceAbove`、`CandidateReadingsTest.aHintOfACharactersSeveralReadingsIsTheOneItHasThere`、`PolyphoneReadingUatTest.aPolyphoneIsReadOnceAboveAsItsWordHasIt`（真数据：了 le、能 néng、行 xíng，银之后 háng；好了、了解、银行、行走按词标）；展开网格的格宽按画出来的量 `GridReadingWidthTest.aWordWithReadingsIsMeasuredAsItIsDrawnInEachStyle`；设备上不跑。
+- **JVM**：`CandidateHintsUatTest`（栏高、和旁边候选的基线一样、悬浮窗候选同高；浅色深色、竖屏横屏、14/20/28sp 的图）、`CandidateBarHeightTest.aHintsReadingFillsTheRoomBetweenItsBounds`；多音字的提示变成上方一个读音（按前面选定的字成词，否则最常见的）、`PolyphoneReadingUatTest.aPolyphoneIsReadOnceAboveAsItsWordHasIt`（真数据：了 le、能 néng、行 xíng，银之后 háng；好了、了解、银行、行走按词标）；展开网格的格宽按画出来的量 `GridReadingWidthTest.aWordWithReadingsIsMeasuredAsItIsDrawnInEachStyle`；设备上不跑。
 
 ### PY-118 [P1] 笔画查字、拆字出的多音字只标一个读音，在字上方
 - **前提**：B0，**候选词注音** 选「拼音」。
 - **操作**：点 u z（第一笔是折的字），看候选里的「了」「能」；清空，点 u c h i c h u（彳亍拆「行」），看「行」；清空，点 y i n u c h i c h u，点「银」，看「行」。
 - **预期**：「了」上方是 le，「能」上方是 néng，拆出的「行」上方是 xíng，先选了「银」以后的「行」上方是 háng；每个多音字只标一个带调的读音，在字的上方，和单音字（也 yě、好 hǎo）一样；候选右边没有 le/liao、neng/nai、xing/hang 这样用「/」连起来的读音（用户 2026-11-06 截图里的问题）。
-- **JVM**：`PolyphoneReadingUatTest.aPolyphoneIsReadOnceAboveAsItsWordHasIt`（真数据：拼音、关闭、注音三种；了 le、能 néng、行 xíng，银之后 háng；好了、了解、银行、行走、能按词标）、`EnginesReadingsTest.aPolyphoneFoundByItsPartsOrStrokesIsReadOnceAbove`、`CandidateReadingsTest.aHintOfACharactersSeveralReadingsIsTheOneItHasThere`、`CandidateReadingsTest.aPolyphoneInAWordIsReadAsTheWordHasIt`；设备上照跑（看图）。
+- **JVM**：`PolyphoneReadingUatTest.aPolyphoneIsReadOnceAboveAsItsWordHasIt`（真数据：拼音、关闭、注音三种；了 le、能 néng、行 xíng，银之后 háng；好了、了解、银行、行走、能按词标）；设备上照跑（看图）。
 
 ### PY-112 [P1] 注音全键盘的快捷键：按键位套用全键盘的
 - **前提**：B0-注音全键盘，上滑、下滑是默认（下滑快捷键），测试页输入框里有字。
@@ -909,19 +909,19 @@
 - **前提**：B0，**候选词注音** 选「拼音」。
 - **操作**：打 h a n g，看「行」上方；清空，在 **通用输入** 的 **在键上划** 里选 **笔画筛选**，打 h a n g 再在键盘上画一撇（「行」的第一笔），「行」留在候选里，看「行」上方；清空，把 **候选词注音** 换成「注音」，再打 h a n g。
 - **预期**：三次「行」上方都是 háng（注音是 ㄏㄤˊ），从不是 xíng（ㄒㄧㄥˊ）。
-- **JVM**：`EnginesReadingsTest.eachCandidateIsReadAsTyped`、`EnginesReadingsTest.aCharacterOfTwoReadingsIsReadAsTypedThroughFullPinyinsWrappers`（全拼和笔画查字、笔画筛选这些包着它的都按所打读音）、`StrokeFilterTest.readingsAndLookupsOfAKeptCandidateAreOfItsOwnPlace`；设备上不跑。
+- **JVM**：`EngineCasesUatTest.aCharacterOfTwoReadingsIsReadAsTypedFilteredByStrokesToo`；设备上不跑。
 
 ### PY-120 [P1] 多行框里回车换行后，不接着前面的字联想
 - **前提**：B0，点「句子」框（多行、空着，回车换行，框不清空；「普通文本」是单行框，回车不换行）。
 - **操作**：点 h a o，点空格；点回车；点 n i 看候选。
 - **预期**：框里是「好」加换行；ni 的候选和在空框开头打 ni 一样，不按「好」接下去排（回车交给 App 后，前面上屏的字不再当上文）。聊天框发出去以后仍接着前面的字，见 PY-11。
-- **JVM**：ime-core `EnginesStrokeLookupChainTest.withoutAKeyPassedOnWhatWasCommittedIsTheContext`（不按回车时「好」是上文，ni 先出「拟」）、`EnginesStrokeLookupChainTest.enterPassedOnToTheAppDropsWhatWasCommittedBefore`（回车交给 App 后上文丢掉，ni 先出「你」）；设备上不跑。
+- **JVM**：`EngineCasesUatTest.enterPassedOnToTheAppDropsWhatWasCommittedBefore`；设备上不跑。
 
 ### PY-121 [P1] 候选词注音：查不到声调的生僻字标不带调的读音，没读音的候选和别的对齐
 - **前提**：B0-设置；在 **通用输入** 里把 **候选词注音** 选「拼音」，回测试页（脚本从这里开始，自己选）。
 - **操作**：打 chun，点 ⌄ 展开候选，往后翻到有 䏝、䏰、䄝 的那页，截图；清空，打 haha，看候选栏里的表情和汉字候选。清空，接上实体键盘（脚本用模拟器的 USB 键盘），按 h a h a，看光标旁悬浮候选窗里的表情和汉字候选，截图；按 Esc，按 i p h o n e，看悬浮候选窗里的「iPhone」和别的候选，截图；按 Esc，拔掉实体键盘。（悬浮候选窗这两步在 Android 10 的 youmo29 上另跑一次，见 PY-121a：测试页在那里打不开。）把 **候选词注音** 换成「注音符号」，再打 chun 翻到同一页。
 - **预期**：拼音下 䏝、䏰、䄝 上方是不带声调的 chun（它们的声调查不到：词典把它们收在 chun 下，声调表里没有这个读音），别的字照旧带声调（春 chūn、纯 chún）；每一行里所有字的底边在一条线上，没有哪个格子的字比旁边高；表情这种没读音的候选也和有读音的候选底边对齐。注音符号下这几个字不标（不带调的注音会被读成一声），字仍和旁边对齐；拆字、笔画查字出的这类字，注音符号下读音提示同样不标。悬浮候选窗（实体键盘）里没读音的候选（表情、「iPhone」这种英文）和有读音的一样高、底边对齐：看图（JVM 上悬浮候选窗只断言没读音的汉字「好」和有读音的「你」，表情、英文只在设备的图上看）。用户 2026-11-14 定。
-- **JVM**：ime-core `CandidateReadingsTest.aCharacterOfNoKnownToneIsItsSyllableTonelessInPinyin`（所打音节或词典音节，不带调）、`CandidateReadingsTest.aCharacterOfNoKnownToneIsLeftEmptyInZhuyin`、`CandidateReadingsTest.aCharacterReadByItsTextTakesASyllableOfKnownToneFirst`（码表、手写按字查读音时先取有声调的：䏝 zhuān）、`CandidateReadingsTest.aHintIsOneReadingACharacterWithItsTones`、`CandidateReadingsTest.aHintOfACharactersSeveralReadingsIsTheOneItHasThere`（拆字、笔画查字的提示：查不到声调的字注音符号下不标）；app `CandidateReadingsUatTest.aCandidateOfNoReadingStandsOnItsNeighboursBaseline`（候选栏，拼音和注音；图 `unread_pinyin_port`）、`ReadingBaselineTest.aGridCellOfNoReadingStandsOnItsNeighboursBaseline`（展开候选）、`ReadingBaselineTest.aFloatingCandidateOfNoReadingIsAsTallAndOnTheSameBaseline`（悬浮候选窗：只排没读音的汉字「好」和有读音的「你」，SDK 29 和 35 各跑一次，只守住算法：Robolectric 的字体没有不同高度的回退字体，撤掉修复也照过，Android 10–12 上的实际效果看 youmo29 上的截图，见 PY-121a；表情、英文不在里面，看设备的图）；真数据里的读音见 `:lib:ime-eval:uatTest` 的 `PinyinReadingUatTest.aCharacterOfNoKnownToneReadsToneless`（打 chun：拼音 䏝 是 chun、春 是 chūn；注音 䏝 不标、春 是 ㄔㄨㄣ）；读音本身已在 JVM 上用真数据断言，设备上照跑只看对齐（截图：每行的字底边在一条线上，没读音的候选和旁边的一样高；悬浮候选窗里的表情和英文只有这里看）。
+- **JVM**：app `CandidateReadingsUatTest.aCandidateOfNoReadingStandsOnItsNeighboursBaseline`（候选栏，拼音和注音；图 `unread_pinyin_port`）、`ReadingBaselineTest.aGridCellOfNoReadingStandsOnItsNeighboursBaseline`（展开候选）、`ReadingBaselineTest.aFloatingCandidateOfNoReadingIsAsTallAndOnTheSameBaseline`（悬浮候选窗：只排没读音的汉字「好」和有读音的「你」，SDK 29 和 35 各跑一次，只守住算法：Robolectric 的字体没有不同高度的回退字体，撤掉修复也照过，Android 10–12 上的实际效果看 youmo29 上的截图，见 PY-121a；表情、英文不在里面，看设备的图）；真数据里的读音见 `:lib:ime-eval:uatTest` 的 `PinyinReadingUatTest.aCharacterOfNoKnownToneReadsToneless`（打 chun：拼音 䏝 是 chun、春 是 chūn；注音 䏝 不标、春 是 ㄔㄨㄣ）；读音本身已在 JVM 上用真数据断言，设备上照跑只看对齐（截图：每行的字底边在一条线上，没读音的候选和旁边的一样高；悬浮候选窗里的表情和英文只有这里看）。
 
 ### PY-121a [P1] 候选词注音：Android 10 上悬浮候选窗里没读音的候选和别的对齐（输入测试台，手工）
 - **前提**：youmo29 模拟器（Android 10，API 29），B0-设置，手工做到（运行器做 B0 时要打开测试页，这台上打不开）：系统语言简体中文、竖屏、不接实体键盘；`uat/tools/uat.py packs --port <youmo29 的端口> --no-voice`（装 debug 包、设为当前键盘、导入文字包）；装过、用过的再按 uat/README.md「重置」那三条 adb 命令重置（不要 `pm clear`，它连资源包一起删）；打开幽默输入法应用，停在设置首页。再装好输入测试台（`ANDROID_SERIAL=<youmo29> ./gradlew :testbed:installDebug`，uat/TESTBED.md）；在 **通用输入** 里把 **候选词注音** 选「拼音」。PY-121 的测试页要 API 34+，在这台上打不开，所以这一遍用测试台、手工做。
@@ -945,14 +945,14 @@
 - **前提**：B0，「普通文本」框。
 - **操作**：打 yinhang，长按候选「银行」；点最上面一行；点「行」那一行；点「‹ 银行」；点 **上屏**。
 - **预期**：菜单第一行是「银行　yín háng　›」，下面 **屏蔽**、**固定首位**、**为什么排在这** 和以前一样多、一样的顺序；点开后是词卡：大字「银行」、yín háng、ㄧㄣˊ ㄏㄤˊ，银、行各一行（读音、注音、部首、笔画、›），下面 **上屏**、**复制**；点「行」是行的字卡，háng 在第一行（强调色），最上面「‹ 银行　yín háng」，下面只有 **复制「行」**；返回后又是词卡；点上屏，框里是「银行」。
-- **JVM**：app `CandidateMenuUatTest.aHeldWordShowsItsReadingThenItsCardAndEachCharacters`（图 `reading_line`、`word_card_port`、`char_of_word`）、`CandidateMenuUatTest.copyFromAWordCardAndFromItsCharacter`、`CandidateMenuUatTest.theSameFromTheExpandedGrid`（展开的候选网格）；ime-core `EnginesWordCardTest`（全拼、简拼、双拼、九键、14/18 键、滑行、注音键盘各打一次「银行」，卡上读音和候选栏一样）；`:lib:ime-eval:uatTest` 的 `WordCardUatTest`（真数据：银行的读音和部首；聊天词前 100 个和全部常读错的词，卡上读音 == 候选栏读音，拼音、注音两种）；设备上照跑。
+- **JVM**：app `CandidateMenuUatTest.aHeldWordShowsItsReadingThenItsCardAndEachCharacters`（图 `reading_line`、`word_card_port`、`char_of_word`）、`CandidateMenuUatTest.copyFromAWordCardAndFromItsCharacter`、`CandidateMenuUatTest.theSameFromTheExpandedGrid`（展开的候选网格）；`:lib:ime-eval:uatTest` 的 `WordCardUatTest`（真数据：银行的读音和部首；聊天词前 100 个和全部常读错的词，卡上读音 == 候选栏读音，拼音、注音两种）；设备上照跑。
 - **iOS**：`ios/tools/sim-test.sh` 的 testWordCard（你好：读音行 → 词卡 → 「你」的字卡 → ‹ 返回 → 上屏）。
 
 ### PY-144 [P1] 词卡点字、返回：整张卡在原处换，不闪、不从候选重新长出来，弹窗贴候选栏的边不动
 - **前提**：B0，「普通文本」框。
 - **操作**：打 yinhang，长按候选「银行」，点读音行；点「行」那一行；点「‹ 银行」。录屏或盯着看换卡的那一下。竖屏做一遍，横屏再做一遍。
 - **预期**：点「行」，词卡在同一个弹窗里一帧换成字卡：不先消失、不变淡、不从候选那里缩小再长大；弹窗贴着候选栏的那条边不动（竖屏弹窗在候选栏上面，是下边；横屏在下面，是上边）、左右不变，只有另一条边随卡的高度变，不滑过去，也不压到候选栏上（卡比地方高时，菜单照旧能往下滑着看下面的项）。点「‹ 银行」换回词卡也一样。点读音行展开时照旧从候选那里长出来。字卡比词卡高、放不下而换到候选另一边时（悬浮键盘挪到中间偏下能见到），在新的那一边从候选重新长出来。Android 14 以下也不滑。
-- **JVM**：app `CandidateMenuUatTest.aCharacterOfTheWordAndBackStayInTheSameWindow`（同一个弹窗、宽度不变、只在展开时从候选长出来、没变淡没缩小、系统的挪动动画关着，SDK 29 也跑）；ime-core `CardNavTest.onlyOpeningTheLineGrowsTheWindowAnew`、`CardNavTest.aStepToTheCandidatesOtherSideGrowsTheWindowAnew`；设备上照跑（竖屏、横屏：弹窗的左右和贴候选栏的边，不压候选栏）；逐帧录屏见 `dev/design/061-wordcard-shots/`。
+- **JVM**：app `CandidateMenuUatTest.aCharacterOfTheWordAndBackStayInTheSameWindow`（同一个弹窗、宽度不变、只在展开时从候选长出来、没变淡没缩小、系统的挪动动画关着，SDK 29 也跑）；设备上照跑（竖屏、横屏：弹窗的左右和贴候选栏的边，不压候选栏）；逐帧录屏见 `dev/design/061-wordcard-shots/`。
 
 ### PY-166 [P1] 词卡上下滑过以后，点字照样打开字卡
 - **前提**：B0，「普通文本」框；词卡比弹窗能占的地方高、要滑着看（七个字的词卡一般放不下；放得下的屏幕上脚本记阻塞，靠 JVM 那条）。
@@ -964,43 +964,43 @@
 - **前提**：B0，「普通文本」框。
 - **操作**：打 hangye，长按「行业」，点读音行，点「行」；清空，打 xingzou，长按「行走」，点读音行，点「行」。
 - **预期**：行业 读音行是 háng yè，行的字卡第一行是 háng；行走 读音行是 xíng zǒu，行的字卡第一行是 xíng（强调色）；两个字卡别的读音照旧都在。
-- **JVM**：ime-core `EnginesWordCardTest`（多音字一行）、`CharCardTest.theReadingACandidateHasItInFirst`；`WordCardUatTest.theExamplesReadAsTheDesignHasThem`（真数据：行业、行走）；设备上不跑。
+- **JVM**：`WordCardUatTest.theExamplesReadAsTheDesignHasThem`（真数据：行业、行走）；设备上不跑。
 
 ### PY-126 [P1] 长按单字：读音行「行　háng / xíng…」，点开是完整字卡，上屏、复制都在
 - **前提**：B0，「普通文本」框。
 - **操作**：打 hang，长按候选「行」；点最上面一行。
 - **预期**：第一行是「行　háng / xíng…」（打的读音在前）；点开是和手写一样的完整字卡（读音、例词、部首、笔画、拆字、笔顺），háng 在第一行，下面 **上屏**、**复制**，再下面菜单项照旧。
-- **JVM**：app `CandidateMenuUatTest.aHeldCharacterOpensToItsFullCard`；ime-core `EnginesWordCardTest`（Char 的读音行）；设备上不跑。
+- **JVM**：app `CandidateMenuUatTest.aHeldCharacterOpensToItsFullCard`；设备上不跑。
 
 ### PY-127 [P1] 错音打的词：jiaose 出的「角色」读音行是 jué sè，和候选栏标的一样
 - **前提**：B0，「普通文本」框；**候选词注音** 关。
 - **操作**：打 jiaose，长按「角色」。
 - **预期**：读音行是「角色　jué sè」（真读音，不是打的 jiao se），和候选栏上方的提示一样。
-- **JVM**：ime-core `EnginesWordCardTest`；`WordCardUatTest.theExamplesReadAsTheDesignHasThem`、`WordCardUatTest.theCardReadsAsTheBarOnTheChatWordsAndTheMisreadings`（全部常读错的词）；设备上不跑。
+- **JVM**：`WordCardUatTest.theExamplesReadAsTheDesignHasThem`、`WordCardUatTest.theCardReadsAsTheBarOnTheChatWordsAndTheMisreadings`（全部常读错的词）；设备上不跑。
 
 ### PY-128 [P1] 混着字母、数字的候选只给汉字成行；表情候选和英文没有读音行
 - **前提**：B0，「普通文本」框。
 - **操作**：打 kalaok，长按「卡拉OK」；打 haha，长按表情候选；长按英文候选（打 hello，长按「hello」）。
 - **预期**：卡拉OK 的读音行是 kǎ lā OK，词卡只有卡、拉两行；表情、英文候选长按第一行是候选本身（没有读音、没有 ›），菜单项和以前一样。
-- **JVM**：ime-core `WordCardTest`（字母、数字原样，不成行）、`EnginesWordCardTest`（英文、表情没有卡）；app `CandidateMenuUatTest.noReadingLineWhereTheEngineHasNoCard`（快速输入的条目也没有）；设备上不跑。
+- **JVM**：app `CandidateMenuUatTest.noReadingLineWhereTheEngineHasNoCard`（快速输入的条目也没有）；设备上不跑。
 
 ### PY-129 [P1] 联想词长按也有读音行，不再联想、屏蔽照旧在下面
 - **前提**：B0，「普通文本」框；**联想下一个词** 开。
 - **操作**：打 nihao，点空格上屏，长按联想里的一个词。
 - **预期**：第一行是这个词的读音行，点开是词卡；下面 **不再联想**、**屏蔽** 照旧。
-- **JVM**：ime-core `EnginesWordCardTest.aPredictionHasItsLineAsTheBarReadsIt`（联想词的卡）、app `CandidateMenuUatTest.aPredictionHasItsReadingLineOverItsLines`（读音行在不再联想、屏蔽上面）；设备上不跑。
+- **JVM**：app `CandidateMenuUatTest.aPredictionHasItsReadingLineOverItsLines`（读音行在不再联想、屏蔽上面）；设备上不跑。
 
 ### PY-130 [P2] 查不到声调的字：拼音样式写 chun（不带调），注音样式留空，字卡第一行是 chun
 - **前提**：B0，「普通文本」框。
 - **操作**：打 chun，展开候选找到「䏝」，长按它；点读音行。
 - **预期**：读音行是「䏝　chun / …」（不带调）；字卡第一行是 chun；注音键盘上读音行不写注音。
-- **JVM**：ime-core `EnginesWordCardTest`、`WordCardTest.readingOf`；`WordCardUatTest.theExamplesReadAsTheDesignHasThem`（真数据）；设备上不跑。
+- **JVM**：`WordCardUatTest.theExamplesReadAsTheDesignHasThem`（真数据）；设备上不跑。
 
 ### PY-131 [P1] 繁體输出下长按「銀行」也出词卡，字是銀、行，读音 yín háng；手写的字也有字卡了
 - **前提**：B0，「普通文本」框；简繁切换到繁体。
 - **操作**：打 yinhang，长按「銀行」，点读音行；切到手写，写一个字，长按它。
 - **预期**：读音行「銀行　yín háng」，词卡里是銀、行两行，部首按繁体字（銀 金）；手写的字长按直接是字卡（以前繁体输出时没有）。
-- **JVM**：ime-core `EnginesWordCardTest.traditionalOutputHasItsCardItsCharactersAsShown`（繁体显示的 銀行）、`EnginesHandwritingReadingsTest.traditionalOutputsWrittenCharacterHasItsCardAsShown`（繁体输出下手写的字）；设备上不跑。
+- **JVM**：`EngineCasesUatTest.traditionalOutputHasTheCardOfItsCharactersAsShown`；设备上不跑。
 
 ### PY-132 [P1] 编码写进输入框时长按看词卡、复制，框里的拼音不动、不被留下
 - **前提**：B-IF，「普通文本」框。
@@ -1012,7 +1012,7 @@
 - **前提**：B0，「普通文本」框。
 - **操作**：打一整句（比如 womenjintianxiawuquyinhangbanshi），长按整句候选；点第一行。
 - **预期**：第一行是整句，下面是它的读音，折行，最多 4 行；没有 ›，点了不变；读屏读成文字，不是按钮；菜单项照旧。8 个字以内的候选照常有词卡。
-- **JVM**：app `CandidateMenuUatTest.aLongCandidateHasItsReadingAloneWrapped`（图 `long_line`）；ime-core `EnginesWordCardTest`（9 个字是 Line，8 个字是 Word）、`CardNavTest`；设备上不跑。
+- **JVM**：app `CandidateMenuUatTest.aLongCandidateHasItsReadingAloneWrapped`（图 `long_line`）；设备上不跑。
 
 ### PY-184 [P1] 鸿蒙：长按候选的菜单，固定首位、屏蔽和撤销
 - **前提**：B0，鸿蒙。
@@ -1052,7 +1052,7 @@
 - **前提**：B0（全拼，全键盘）。
 - **操作**：点 x i，点 ⇧ 位置上的「分词」，看编码行；再点一次分词，看编码行；点 ⌫，看编码行；再点分词、a n，看编码行和候选。另在空的编码行里先点一下分词（没打字时那里是 ⇧，换成 14 键或在九键上点 1）。
 - **预期**：点了分词编码行马上是 `xi'`（修好前还是 `xi`，看不出按了）；紧接着再点分词什么都不变，仍是 `xi'`；⌫ 删掉这个 `'`，编码行回到 `xi`；再点分词、a n 后是 `xi'an`，候选有「西安」。光标前什么都没有时点分词什么都不打出来。
-- **JVM**：`PinyinSeparatorUatTest.aSeparatorShowsAtOnceAndOneIsEnough`（真数据：xi' 显示 xi'，再按一次不变，退格回 xi，接着 an 有西安）；ime-core `PinyinSessionCursorTest.aSeparatorTypedLastShowsAtOnceAndGoesWithOneBackspace`、`aSeparatorBesideAnotherOrWithNothingBeforeItSeparatesNothing`、`twoSeparatorsLeftSideBySideByABackspaceAreOne`，Rust 的同一套由 parity/session 金文件对齐；设备上照跑（编码行画出来的样子）。
+- **JVM**：`PinyinSeparatorUatTest.aSeparatorShowsAtOnceAndOneIsEnough`（真数据：xi' 显示 xi'，再按一次不变，退格回 xi，接着 an 有西安），Rust 的同一套由 parity/session 金文件对齐；设备上照跑（编码行画出来的样子）。
 
 ### PY-311 [P1] 符号候选：打符号的名称出符号
 - **前提**：B0；另外在 **通用输入** 里打开 **符号候选**（默认关）。
@@ -1087,4 +1087,4 @@
 - **前提**：B0，拼音的 **键盘** 选「14 键」。
 - **操作**：点 UI，看编码行上面的音节条；点条上的 **I**；再点 BN、GH，条上依次点 **N**、**G**；看候选。
 - **预期**：点 UI 后音节条最后是 **U I**（以前 UI 一项都不列）；定完 I N G 候选第一个是 `ing`。18 键一样。
-- **JVM**：ime-core `PinyinSessionColumnLettersTest.theFourteenKeysUiOffersItsLetters`。
+- **JVM**：`EngineCasesUatTest.theFourteenKeysUiOffersItsLettersOneByOne`。

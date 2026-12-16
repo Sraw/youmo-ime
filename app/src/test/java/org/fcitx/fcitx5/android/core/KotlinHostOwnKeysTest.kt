@@ -119,8 +119,8 @@ class KotlinHostOwnKeysTest {
         assertEquals(listOf("ni"), events.list().filterIsInstance<HostEvent.Commit>().map { it.text })
     }
 
-    // English's word in the field is no code: the turn leaves it alone. The guard is HostCore.commitCode's (a code on
-    // the panel only), reached at the first code (COMMIT_AND_TURN); other keys wait (WAIT)
+    // English's word in the field is no code: the turn leaves it alone. The guard is the host's (a code on the
+    // panel only), reached at the first code (COMMIT_AND_TURN); other keys wait (WAIT)
     @Test
     fun otherGroupsLeaveTheFieldsComposingTextAlone() = runBlocking {
         focused()

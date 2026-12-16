@@ -40,7 +40,6 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneFonts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.under
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.scene.Box
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Scene
@@ -289,7 +288,7 @@ class KeyboardCanvasViewTest {
             changed("the punctuation mapped") { h.textKeyboard().onPunctuationUpdate(mapOf("é" to "ω")) }
             assertEquals(was.toString(), "ω", corner(was)[0])
             changed("a shortcut on q") {
-                prefs.setShortcuts(KeyShortcuts.Empty.with("full/q", KeyShortcut.Text("你好")))
+                prefs.setShortcuts("full/q" to KeyShortcut.Text("你好"))
             }
             changed("the first down, no swipe up") { prefs.setLayers(SwipeLayersChoice.SymbolDownOnly) }
             changed("the symbol elsewhere") { prefs.set(keyboard.swipeDownPosition, KeyMarkPosition.BottomLeft) }

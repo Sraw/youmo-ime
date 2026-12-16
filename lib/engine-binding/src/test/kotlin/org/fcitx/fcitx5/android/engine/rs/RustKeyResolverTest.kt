@@ -9,15 +9,10 @@ import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
 import org.fcitx.fcitx5.android.input.keyboard.SpaceCursor
 import org.fcitx.fcitx5.android.input.keyboard.SwipeLayers
 import org.fcitx.fcitx5.android.input.keys.KeyLists
-import org.fcitx.fcitx5.android.input.keys.KeyListsMigration
-import org.fcitx.fcitx5.android.input.keys.KeyResolver
 import org.fcitx.fcitx5.android.input.keys.KeyState
 import org.fcitx.fcitx5.android.input.keys.ScrollListMenu
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
-import org.fcitx.fcitx5.android.input.layout.RenamedKeys
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
-import org.fcitx.fcitx5.android.input.shortcut.SwipeMigration
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
@@ -26,13 +21,17 @@ import org.fcitx.fcitx5.android.scene.keys.ScrollItem
 import org.fcitx.fcitx5.android.scene.layout.Popup
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.util.Calendar
 import java.util.GregorianCalendar
 import kotlin.random.Random
 
-/** keys_door.rs's doors beside Kotlin's classes, the oracle; the rules themselves are held by ime-eval's golden files. */
+/** keys_door.rs's doors; the rules themselves are held by the golden files of their crates' own tests. */
 class RustKeyResolverTest {
+    @get:Rule
+    val t = Told()
+
     private val random = Random(11)
     private var minute = 0
 
@@ -79,51 +78,48 @@ class RustKeyResolverTest {
     )
 
     @Test
-    fun aKeysLongPressSwipesAndMarksAreKotlins() = repeat(BOARDS) {
+    fun aKeysLongPressSwipesAndMarks() = repeat(BOARDS) {
         val nodes = NAMES.filter { random.nextInt(4) > 0 }.map { it to facts(it) }
         val names = nodes.map { it.first }
         val variant = KeyboardVariant(KeyboardVariant.Form.entries.random(random), semicolon = one())
         val (lists, slots) = (KeyLists.parse(lists(names)) ?: KeyLists.Empty) to SwipeSlots.parse(slots(names))
-        val kotlin = KeyResolver(variant, lists, slots, nodes, clock)
         val rust = RustKeyResolver(variant, lists, slots, nodes, clock)
-        assertEquals(kotlin.fillsIn, rust.fillsIn)
+        t += rust.fillsIn
         repeat(STATES) {
             val state = state()
             repeat(2) {
                 minute = random.nextInt(60)
-                assertEquals(kotlin.marks(state), rust.marks(state))
-                assertEquals(kotlin.readings(state), rust.readings(state))
+                t += rust.marks(state)
+                t += rust.readings(state)
                 // a key the layout has not is asked of letters alone
                 for (name in names + "full/q" + "full/z") {
                     val id = KeyId.of(name)
-                    val k = kotlin.resolve(id, state)
-                    assertEquals(k, rust.resolve(id, state))
-                    k.first?.let { first -> assertEquals(kotlin.output(first, k.firstTemplate), rust.output(first, k.firstTemplate)) }
-                    assertEquals(kotlin.edit(id), rust.edit(id))
-                    assertEquals(kotlin.defaultOf(id, state.caps), rust.defaultOf(id, state.caps))
+                    val k = rust.resolve(id, state)
+                    t += k
+                    k.first?.let { first -> t += rust.output(first, k.firstTemplate) }
+                    t += rust.edit(id)
+                    t += rust.defaultOf(id, state.caps)
                 }
             }
         }
     }
 
     @Test
-    fun settingsMovedAreKotlins() {
+    fun settingsMoved() {
         val nine = KeyboardVariant.STANDARD_NINE
         for (old in listOf(null, "", "a\t1\t2", ",\t。\t、", "q\t")) for (t9 in listOf(null, "", "1\t@\t#", "5\t(\t)")) {
-            val moved = KeyListsMigration.migrate(old, t9)
             val rust = RustKeySettings.lists(old, t9, nine)!!
-            assertEquals(KeyListsMigration.upgrade(moved.text, nine) to moved.lost, rust.text to rust.lost)
+            t += rust.text to rust.lost
         }
         val renames = mapOf("full/q" to "luan17/q", "t9/1" to "stroke/1", "fn/space" to "fn/other")
         repeat(BOARDS) {
             val (lists, slots) = lists(NAMES) to slots(NAMES)
-            assertEquals(RenamedKeys.keyLists(lists, renames), RustKeySettings.renamedLists(lists, renames))
-            assertEquals(RenamedKeys.keySwipes(slots, renames), RustKeySettings.renamedSwipes(slots, renames))
+            t += RustKeySettings.renamedLists(lists, renames)
+            t += RustKeySettings.renamedSwipes(slots, renames)
             val layers = if (one()) null else LAYERS.random(random)
             val (upgraded, shortcuts) = one() to listOf("", "full/q\tcopy", "fn/space.up\tvoice\nfull/a\tpaste").random(random)
             val (symbolAt, shortcutAt) = KeyMarks.At.entries.random(random) to KeyMarks.At.entries.random(random)
-            val m = SwipeMigration.of(layers, upgraded, KeyShortcuts.parse(shortcuts), symbolAt, shortcutAt)
-            assertEquals(RustKeySettings.Swipes(m.slots.serialize(), m.up, m.down, m.upAt, m.downAt), RustKeySettings.swipes(layers, upgraded, shortcuts, symbolAt, shortcutAt))
+            t += RustKeySettings.swipes(layers, upgraded, shortcuts, symbolAt, shortcutAt)
         }
         assertEquals(null, RustKeySettings.renamedLists(null, renames))
     }
@@ -144,41 +140,39 @@ class RustKeyResolverTest {
     }
 
     @Test
-    fun aScrollColumnsMenuIsKotlins() = repeat(RUNS) {
+    fun aScrollColumnsMenu() = repeat(RUNS) {
         val store = ScrollListStore.parse(listOf("", "@1", "@1\nnine\tt|a\tr|b\tc|copy\tc|no_such", "@1\nnine\tt|a", "@2\nlater").random(random))
         val list = listOf("nine", "number", "none").random(random)
         val at = random.nextInt(4)
         val item = store[list].getOrNull(at).takeIf { random.nextInt(5) > 0 } ?: listOf(ScrollItem.Text("a"), ScrollItem.Command("copy")).random(random)
         val (menu, readOnly) = ScrollListMenu(list, at, item) to (random.nextInt(4) == 0)
-        assertEquals(menu.entries(store, readOnly), RustScrollMenu.entries(menu, store, readOnly))
+        t += RustScrollMenu.entries(menu, store, readOnly)
         val (shows, op) = listOf(list, list, null, "url").random(random) to ScrollListMenu.Op.entries.random(random)
-        val kotlin = menu.change(store, shows, op, readOnly)
         val rust = RustScrollMenu.change(menu, store, shows, op, readOnly)
-        assertEquals(kotlin?.store?.serialize(), rust?.text)
-        if (kotlin != null) {
-            for (now in listOf(kotlin.store, store)) for (locked in listOf(true, false)) {
-                assertEquals(kotlin.undo.undone(now, locked)?.serialize(), RustScrollMenu.undone(rust!!.undo, now, locked))
+        t += rust?.text
+        if (rust != null) {
+            for (now in listOf(ScrollListStore.parse(rust.text), store)) for (locked in listOf(true, false)) {
+                t += RustScrollMenu.undone(rust.undo, now, locked)
             }
         }
     }
 
     @Test
-    fun theLinesASlideSendsAreKotlins() {
-        val (kotlin, rust) = SpaceCursor.LineRush() to RustLineRush()
+    fun theLinesASlideSends() {
+        val rust = RustLineRush()
         var now = 1L shl 33
         repeat(RUNS) {
             now += listOf(1L, 40L, 79L, 80L).random(random)
             val line = SpaceCursor.Line.entries.random(random)
             val side = listOf(null, "", "a\nb", "a\nb\n", "\n\n\n").random(random)
             val (before, after) = side.takeIf { line == SpaceCursor.Line.Up } to side.takeIf { line == SpaceCursor.Line.Down }
-            val (rushed, whole) = kotlin.unlanded(line, now, side) to one()
-            assertEquals(rushed, rust.unlanded(line, now, side))
-            assertEquals(kotlin.unmoved(line, now, side?.length ?: -1), rust.unmoved(line, now, side?.length ?: -1))
-            assertEquals(SpaceCursor.sendable(line, before, after, rushed), rust.sendable(line, before, after, rushed))
-            assertEquals(SpaceCursor.toEdge(line, before, after, rushed, whole), rust.toEdge(line, before, after, rushed, whole))
+            val (rushed, whole) = rust.unlanded(line, now, side) to one()
+            t += rust.unlanded(line, now, side)
+            t += rust.unmoved(line, now, side?.length ?: -1)
+            t += rust.sendable(line, before, after, rushed)
+            t += rust.toEdge(line, before, after, rushed, whole)
             if (random.nextInt(3) > 0) {
                 val (read, lines) = (side?.length ?: -1) to (side?.count { it == '\n' } ?: 0)
-                kotlin.sent(line, now, read, lines)
                 rust.sent(line, now, read, lines)
             }
         }

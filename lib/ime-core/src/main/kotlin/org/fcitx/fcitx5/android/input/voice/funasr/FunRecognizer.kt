@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.input.voice.funasr
 
 /**
- * Fun-ASR-Nano as [FunTalk] calls it, on the recognizer thread only but for [abort] and [resetAbort]: the app's wraps the native
+ * Fun-ASR-Nano as a talk calls it, on the recognizer thread only but for [abort] and [resetAbort]: the app's wraps the native
  * runtime, a test's is a script under a fake clock. Audio is 16 kHz mono, [from] and [n] in samples of [audio].
  */
 interface FunRecognizer {
@@ -33,7 +33,7 @@ interface FunRecognizer {
     /** From any thread: the call under way returns null soon, and so does any started before [resetAbort]. */
     fun abort()
 
-    /** Calls run again; [FunTalk] makes it as it picks a job, under the lock it aborts under, so no abort is lost or stale. */
+    /** Calls run again; the talk makes it as it picks a job, under the lock it aborts under, so no abort is lost or stale. */
     fun resetAbort()
 
     /**
@@ -56,16 +56,3 @@ enum class FunPace {
 
 /** [ms]: how long it took; [hitCap]: it stopped at its token limit, so its end may be a runaway repeat. */
 class FunResult(val text: String, val ms: Long, val hitCap: Boolean)
-
-/** What a result becomes when it holds a phrase the user blocked; the app's writes it another way that sounds the same, if it can. */
-fun interface FunBlocked {
-    fun fix(text: String): Fix
-}
-
-sealed class Fix {
-    /** Nothing blocked left in [text]. */
-    class Clean(val text: String) : Fix()
-
-    /** No other writing found: recognize again with these [phrases] banned; [text] the one judged, held-back characters written. */
-    class Redecode(val phrases: List<String>, val text: String) : Fix()
-}

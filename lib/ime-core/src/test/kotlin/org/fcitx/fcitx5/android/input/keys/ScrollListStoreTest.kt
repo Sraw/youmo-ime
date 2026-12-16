@@ -4,10 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input.keys
 
-import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
-import org.fcitx.fcitx5.android.scene.keys.ScrollItem
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem.Command
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem.Text
 import org.junit.Assert.assertEquals
@@ -52,15 +50,6 @@ class ScrollListStoreTest {
         assertEquals(long.take(KeyLists.MAX_ITEM), (s["url"].first() as Text).text)
     }
 
-    @Test
-    fun aCommandNotOfferedIsHiddenAndWrittenBack() {
-        val s = ScrollListStore.parse("@1\nnumber\tt|+\tc|later_command\tc|stroke_h\tc|copy")
-        assertEquals(listOf(Text("+"), Command("copy")), s["number"])
-        val changed = s.with("number", listOf(Command("copy"), Text("-")))
-        assertEquals(listOf(Text("-"), Command("copy")), changed.toFront("number", 1)["number"])
-        assertEquals(listOf(Command("copy"), Text("-"), Command("later_command"), Command("stroke_h")), roundTrip(changed).stored("number"))
-    }
-
     // a full list saved over a later version's: its commands still written back, not cut by the limit
     @Test
     fun aFullListKeepsTheCommandsNotOffered() {
@@ -71,30 +60,12 @@ class ScrollListStoreTest {
         assertEquals(full + Command("later_a") + Command("later_b"), changed.stored("number"))
     }
 
-    // nothing of it offered here: the default shown, the stored kept to write back
-    @Test
-    fun aListOfOnlyCommandsNotOfferedShowsTheDefault() {
-        val s = ScrollListStore.parse("@1\nnumber\tc|later_command")
-        assertEquals(ScrollDefaults.of("number"), s["number"])
-        assertEquals(listOf(Command("later_command")), s.stored("number"))
-        assertEquals(ScrollDefaults.of("number")!!.drop(1) + Command("later_command"), roundTrip(s.removed("number", 0)).stored("number"))
-        // emptied, as removed() leaves them too
-        assertEquals(listOf(Command("later_command")), roundTrip(s.with("number", emptyList())).stored("number"))
-    }
-
     @Test
     fun theDefaultsOrNoneAreNoSetting() {
         val s = ScrollListStore.Empty.with("url", listOf(Text("#")))
         assertEquals("@1", s.with("url", ScrollDefaults.of("url")!!).serialize())
         assertEquals("@1", s.with("url", emptyList()).serialize())
         assertEquals("@1", s.without(listOf("url")).serialize())
-    }
-
-    @Test
-    fun theMenusRemoveAndToFront() {
-        val s = ScrollListStore.Empty.removed("email", 1)
-        assertEquals(listOf(Text("@"), Text(".com")), s["email"].take(2))
-        assertEquals(listOf(Text(".com"), Text("@")), s.toFront("email", 1)["email"].take(2))
     }
 
     // 0.7.0's phone and date lists, whose fields have the number pad's now: a change to them, stored or in a backup, is dropped
@@ -104,19 +75,6 @@ class ScrollListStoreTest {
         assertFalse(s.isSet("phone") || s.isSet("datetime"))
         assertEquals(listOf(Text("=")), s["number"])
         assertEquals("@1\nnumber\tt|=", s.serialize())
-    }
-
-    @Test
-    fun aLaterVersionsIsReadAsTheDefaultsAndKept() = assertRows(
-        "a later version's, a kind this one does not know" to { laterKept("@2\nnumber\tx|+") },
-        "a version past an Int is still a later one" to { laterKept("@99999999999\nnumber\tt|x") },
-    )
-
-    private fun laterKept(text: String) {
-        val s = ScrollListStore.parse(text)
-        assertTrue(s.newer)
-        assertEquals(ScrollDefaults.of("number"), s["number"])
-        assertEquals(text, s.with("number", listOf<ScrollItem>(Text("1"))).removed("number", 0).toFront("number", 1).restored("number", listOf(Text("1"))).serialize())
     }
 
     @Test

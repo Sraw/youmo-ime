@@ -5,8 +5,8 @@
 package org.fcitx.fcitx5.android.input.candidates.expanded
 
 import android.text.Layout
-import android.view.ViewGroup
 import android.text.Spanned
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
 import org.fcitx.fcitx5.android.input.candidates.CandidateItemUi
 import org.fcitx.fcitx5.android.input.candidates.ReadingSpan
@@ -63,7 +64,7 @@ class GridReadingWidthTest {
             grid.bar = bar
             assertEquals("$percent", drawn(bar), grid.annotatedWidth(word, hint = true), 0.01f)
             val row = grid.onCreateViewHolder(FrameLayout(ctx), 0).itemView.layoutParams.height
-            assertEquals(ctx.dp(CandidateBarHeight.dp(ThemeManager.prefs.candidateTextSize.getValue(), ReadingStyle.OFF, percent)), row)
+            assertEquals(ctx.dp(RustBar.heightDp(ThemeManager.prefs.candidateTextSize.getValue(), ReadingStyle.OFF, percent)), row)
             val ui = CandidateItemUi(ctx, TestThemes.PixelLight, bar).apply { updateCandidate(word) }
             val text = ((ui.root as ViewGroup).getChildAt(0) as TextView).text as Spanned
             text.getSpans(0, text.length, ReadingSpan::class.java).first().hintRoom

@@ -1,0 +1,14 @@
+true
+true
+true
+false
+true
+true
+true
+false
+true
+true
+true
+true
+GuideState(introSeen=, introNever=false, guidePending=false, guideStep=)
+GuideState(introSeen=0.7, introNever=false, guidePending=true, guideStep=)
