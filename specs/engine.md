@@ -1,8 +1,9 @@
-# The engine (`lib/ime-core/.../engine`)
+# The engine (`lib/engine-rs/core`)
 
-The input methods are this project's own, in Kotlin, replacing libime and fcitx5-chinese-addons'
-engines. Read the class KDoc before changing a class: most say why they are as they are, with the
-measurement that decided it.
+The input methods are this project's own, in Rust, replacing libime and fcitx5-chinese-addons'
+engines (the crates: [rust-engine.md](rust-engine.md)). The types below are the crate's; methods are written as Kotlin
+spells them (`sameCodes` is `same_codes`). Read an item's doc comment before changing it: most say why they are as
+they are, with the measurement that decided it.
 
 ## What every Chinese input method has
 
@@ -23,9 +24,8 @@ later) has the same six (five decided 2026-10-14, the sixth 0.6.1's); a new one 
    (`held()`/`gate()`: `CharGate` by text, `HeldWords` by word id, rebuilt only when the data or the choice
    changed) behind the "is this word blocked?" each input method already asks
    (`UserModel.blocked*`, `UserLexicon.isBlocked*`), plus the tables, handwriting, strokes, 拆字 and
-   voice by text. Held back is a view: the user's words stay. `RareCharContractTest` types each way a
-   candidate comes (keys and glide) through hold → let through → hold on one `Engines`, ime-eval's
-   `RareCharsUatTest` every `LISTED` Chinese input method on the real data (specs/testing.md says
+   voice by text. Held back is a view: the user's words stay. `RareCharsUatTest` types hold →
+   let through → hold on every `LISTED` Chinese input method on the real data (specs/testing.md says
    which covers what); a new input method is not done until it passes there.
 
 All have them: the pinyins, handwriting (2026-10-14) and the code tables (2026-10-14, `TableLanguage`;
@@ -40,13 +40,13 @@ its learning still its own), and handwriting and the tables keep the text before
 | `session` | `Session` (the host's view: `apply(Action): Snapshot`, `offers`, `candidates`), `PinyinSession` (全拼, 双拼, 九键), `NineKeys`, `CoarseCandidates` (the candidates' coarse first pass), `Predictions` (联想 for every session: pinyin's, a table's, handwriting's), `OfferRules` (what a long press offers, one rule for all: nothing but a phrase's delete where nothing is learned), `Pager` (every session's paging of its candidates) |
 | `pinyin` | Turning keys into syllables: `Syllables` (every syllable, append-only ids), `SpellingIndex`, `PinyinSegmenter` / `ShuangpinSegmenter` / `T9Segmenter` → `SyllableGraph` (the spelling index and the nine keys' tables made once for the settings that shape them, `SettingsMemo`); `Fuzzy`, `Typo`, `KeyNeighbours`, `ShuangpinScheme`, `NineKeyLetters`, `LatinWords` (the dictionary's Latin words) and `UserLatinWords` (English's learned words, its dictionary's aside, which `Engines.syncLatin` lists in the user model spelt by letters before a key of 全拼's or 双拼's: U-31 §3) |
 | `lattice` | Turning syllables into text: `PinyinDecoder` (its `LatticeBuilder` collects the word lattice, `Lattice`, along a `Path`; `BeamSearch` searches it; the first words it ranks itself), `Penalties`, `WordScorer`, `UserWords`, `LayerPrior`, `Predictor` (联想), `TextWords` (the model's words in text the engine did not commit), `CoarseWords` |
-| `rerank` | The sentence models: `SentenceModel` (char-level transformer, int8 safetensors), `Reranker` and `GatedPicker` (`SentencePicker`), `MatrixKernel` (the hot loop; the app runs it in C++, `NativeMatrixKernel`), `Safetensors`, `Json` |
+| `rerank` | The sentence models: `SentenceModel` (char-level transformer, int8 safetensors), `Reranker` and `GatedPicker` (`SentencePicker`), `MatrixKernel` (the hot loop, `lib/engine-rs/kernel`'s SIMD), `Safetensors`, `Json` |
 | `user` | Learning: `UserModel` (counts of words and pairs, words made from pieces), `UserScorer` (mixes them into the model), `SyllableTrie` (the learned words by syllables), `LongWords` (entries of 5+ syllables, an int each, sorted by syllables) and `LongCompletions` (the user's and the imported in two of them, for 长句联想: `UserModel.completions`), `Counts`, `HabitCounts` (the counts from the learning record), `WordLists` (added and blocked by hand; the text export (`exportWords`, `WordImport`) writes a blocked word `!text pin'yin`, an emoji's its word's reading read back by `WordLists.blockedEntry`, and English's `!@en word` (`WordListFiles.ENGLISH_BLOCK_MARK`: no reading, and letters alone read as pinyin) into `EnglishBlocks`; a table hides a word blocked everywhere (`UserLexicon.isBlockedWord`) only where it is of Han or of ASCII letters and digits: an emoji blocked in pinyin's reading stays in a code table; `blockedEntry` relaxes the syllable a code point only for a text of no Han nor ASCII letter or digit (ℹ️ too; the edge on purpose: a word of other letters, Cyrillic or accented Latin, is read as an emoji is, its syllables as given, and a table does not hide it); a build before this one reads neither back, and loses a block of an emoji of more or fewer code points than syllables from `words.blocked` too; the user dictionary's export is a learning backup since 0.3.1 (`BackupOp.Copy`, WD-10), which its import restores; an earlier build's text export, which `UserLexicon.exportWords` still writes for the tests, has added words as `词 pin'yin`, blocked ones with a `!` before them, learned ones with a `~` apart before them and their count after them (`~ 词 pin'yin 3.0`: apart, an older version's parser reads the line as two words and skips it, rather than adding a word `~词`; picked into the base, `WordListFiles.baseLines` takes the word without the count, and only from an export: `baseLine` alone drops a `~` line); both imports read `~` only after `WordListFiles.EXPORT_MARK`, the file's first non-blank line (byte order mark and spaces aside), as `WordListFiles.exportMark` tells it for `baseLines`, the user dictionary's import and `isOwnExport` alike; `isOwnExport` and `exportMark(old = true)` also take an older export's header, and say whether the user dictionary's import adds a list's words back (another list's are imported words, below); the default target dictionary asks `isUserExport` (`isOwnExport`, or a `!` line); the user dictionary's import makes those words the user's once each in the learning record (`Mine.TAKEN_IN`), the exported count as uses on the day (`~ 词 pin'yin 3.0` comes back at 3, under one as one), skipping any that are added, blocked or already learned; an older export has no `~`, so its learned words come back as added), `WordPack`, 生僻字屏蔽's `RareChoice` (the user's file `pinyin/rarechars.txt`: groups held, characters let through or held one by one; parsed and written keeping lines and groups it does not know, a later version's read as off and never written), `CharGate` (a text held?), `HeldWords` (the dictionary's words held, a bitmap by id), `RareGrid` (the page's characters with readings, copied off the engine in one call) |
 | `table` | Code tables (五笔, 仓颉, 自然码, 二笔, 五笔拼音): `TableDictionary`, `TableSession`, `PinyinLookUp` (拼音反查: a decorator over the pinyin session the table hands every action while it is on), `TableOptions`, `PhraseRules` (组词规则), `SavedPhrases` (the phrases an older build saved, from the learning record), `SharedWords`, `TableLanguage` (the five a table shares with pinyin), `TableText` (reading a table's sources), `IndexCounts` |
 | `glide` | Glide typing over Chinese keys: `Glide`, `GlideLayout` (the keys' places), `GlidePath`, `GlideSession`, `PinyinGlide` (a path → pinyin readings, full, 双拼, nine keys), `TableGlide` (→ a table's codes), `GlideReading` |
 | `english` | `EnglishData`, `EnglishDecoder` (keys → words with slips), `GlideDecoder` (a glide's path → words), `EnglishSession` (Gboard-like word-at-a-time typing, autocorrect, glides), `EnglishPhrases` (the custom phrases among its candidates, A1), `EnglishUser` (the user's words, a view of `learn.log`), `Corrections` (a field's last corrections, for a tap back), `EnglishText`, `Misspellings`, `EnglishDataBuilder` (compiles `english.data`) |
 | `stroke` | `Strokes` (by strokes, and a character's orders, `ordersOf`/`startsWith`), `StrokeLookup` (`u` then `h s p n z` inside pinyin), `StrokeFilter` (笔画筛选: a stroke drawn on the keyboard filters what pinyin shows), and the input method 笔画: `StrokeKeys` (its keys), `StrokeIndex` (characters by a pattern), `StrokeWords` (words by 分词), `StrokeSession` |
-| `handwriting` | `HandwritingSession` (the characters written; made by `SessionFactory` for an `InkOver` and ime-eval, no input method of its own since 0.6.1), `InkOver` (written on over another input method's keys), `HandwritingDecoder` (the characters written read as a sentence with the pinyin model and the user's words), `InkRecognizer` (the character's two recognizers run as their training code runs them, over `InkNet`s the app supplies), `InkFeatures` (what each recognizer reads of the strokes, equal to the training code's) |
+| `handwriting` | `HandwritingSession` (the characters written; made by `SessionFactory` for an `InkOver` and youmo-eval, no input method of its own since 0.6.1), `InkOver` (written on over another input method's keys), `HandwritingDecoder` (the characters written read as a sentence with the pinyin model and the user's words), `InkRecognizer` (the character's two recognizers run as their training code runs them, over `InkNet`s the app supplies), `InkFeatures` (what each recognizer reads of the strokes, equal to the training code's) |
 | `phrase` | `TextVariables` (the date/time variables `$year`, `${minute}`, `$$`: one scan for `expand`, the editor's `problems` and its help table; a phrase's `#` text, a key's long press item and swipe text of variables alike), `CustomPhrases` (libime's `customphrase` format, its date/time variables `TextVariables`'s; keys kept lower case; `place`: each phrase a candidate of its own at its order, text, never learned; in a table, a code reached by a phrase alone shows it but commits it only by a tap (space, a selection key, a key no code starts, a key past the longest code drop the code: `TableSession`); a decoder's candidate of the same text stays where it is ranked and learned, the phrase not listed again after it (U-66); `CustomPhrases.BUILT_IN`: the date, time and weekday under `rq`, `sj`, `xq`, as keys on full pinyin's keyboards only (26, 18, 14, nine: `Segmenter.spellsFullPinyin`), under a key the user file has none of (in 双拼 `sj` and `xq` spell syllables), never in a table nor English; on a keyed keyboard `PhraseKeys` reads the keys (A1: a keyed keyboard's input as the keys' letters, each code any of its key's, an upper-case letter itself, a syllable taken off the bar its letters (`KeyedSegmenter.takenAs`: 双拼's the scheme's keys), separators skipped; 乱序17's letters each also the initials its key is labelled with (`Segmenter.phraseWays`: NR is n and r); `PhraseBook.typed`: what is offered and the keys an input reads, every phrase of them offered by order, then key, then file order); setting `BuiltInPhrases`, on 通用输入, off: none of them, the user's own as before), `PhraseBook` (a delete from the keyboard under such a key first copies that key's built-in phrases into the user file, so a deleted one stays off; a pin goes to the learning record, not here; `builtInsOf`: the words 日期, 时间, 星期 (`WORD_KEYS`) bring the built-in ones still on in every Chinese input method, placed by `EmojiCandidates` before the word's emoji, never twice where the input is the key itself); `CommonWords`/`CommonWordBook` (常用词, dev/design/060-common-words.md: a word, its syllables and up to 9 replacements, the file `pinyin/commonwords.txt` an export's text, `# youmo-common-words 1` then `text[pinyin]` and the replacements tab-separated; keys a word's whole pinyin, its first three syllables' when longer than three, its initials (each syllable's first letter, `zh`/`ch`/`sh` too) when of two or more, each as the session spells a syllable (`Segmenter.typedAs`: 双拼 the scheme's taught keys); `PinyinSession.place` puts the replacements of the words whose key is the input exactly (a keyed keyboard's through `PhraseKeys`) first, before a pin and a phrase of order 1, whole before first three before initials, each text once, as text never learned; only pinyin sessions, zhuyin's two (`Kinds.ZHUYIN_NINE`, `Kinds.ZHUYIN_DACHEN`) not, and only with the habits on (`SessionFactory`), read from `Engines.Additions.commonWords`, saved through `saveCommonWords`); `EmojiData` (`engine/emoji.data`: the emoji panel's groups and the words emoji stand for) and `EmojiCandidates` (a word's emoji after the first two candidates, pinyin's and a table's alike; a table's word alone on its code commits itself as ever, and its emoji and built-in phrases come first in the 联想 after it, `TableSession.pickOffered` replacing the word (`Snapshot.deleteBefore`, in code points) — the offer ends with any other key or pick: setting `Emoji`, those the phone cannot draw left out by `Engines.emojiShows`); `Chaizi` (`engine/chaizi.data`: characters by the pinyin of their parts, full pinyin's after `u`, setting `Chaizi` (one, shared: full 双拼's capital U too), those the phone's font lacks left out by `Engines.textShows`), `KeyedParts` (拆字 on the grouped keyboards: each spelling by every key string it is typed with, 双拼's codes before full pinyin's, then by place in its spelling, then a character's weight; sorted keys searched by halves, a hash map being four times the size; one per letters and scheme in `EngineAssets`' `SettingsMemo`, each built under its own lock, the dictionary's weights walked once per warm-up; one pushed out by another scheme's is warmed up again as the next field starts), `ShuangpinParts` (26 keys' 双拼 and 乱序17 after U: each reading of the keys, their characters merged by place in their spelling) and `AsideCandidates` (where pinyin puts both: the emoji after the first two, the characters first) |
 | `data` | File formats: `DataFile` (the container), `PinyinData`, `CodeTable`, `NgramTables`, `BitPacked`, `EliasFano` (the trigram runs' starts; a lookup costs more, so not for the unigrams'), `Quantizer`, `StringTable`, `WordIndex`, `PinyinDataBuilder`, `CodeTableReader`, `NgramWords`, `SortedKeys`, readers of text sources, `Misreadings`, `DataAge`, `CharLevels` (生僻字屏蔽's levels from the APK's `engine/charlevels.data`, `DataFile` kind 6; `CharLevelsBuilder`) |
 | `store` | `RecordFormat` / `RecordStore`: append-only logs with CRC'd records, compacted by rename (over a `LogFile`); a record garbled mid-log (CRC wrong, its length in `1..MAX_RECORD`, a sound record readable after it and any run of such) is skipped on open (B2, `RecordFormat.read`'s `garbled`, passed by `RecordStore.open` alone; backups and rewrites still stop at the first bad record): the whole file is first kept aside as `learn.log.unreadable[.N]` (`RecordStore.isAside`), then rewritten without the bad records, so the next open sees a clean log; a header not known or damage that cannot be skipped is kept aside and cut as before; each of these is reported as `RecordStore.KeptAside`, which the app tells once (`learning_kept_aside`); `ReplaceFile` (a file written whole, put in place by rename) |
@@ -145,7 +145,7 @@ its learning still its own), and handwriting and the tables keep the text before
    slip reads the whole dictionary. The user's decision (DECISIONS.md 「0.6.1
    双拼中间简拼改 U」, dev/design/061-shuangpin-abbrev-research.md): every word behind a score of
    syllables a key doubled a key's time on a phone;
-   `ime-eval pinyin --sp-abbrev off` reads without it, `--history <words.txt>` types words before
+   `youmo-eval pinyin --sp-abbrev off` reads without it, `--history <words.txt>` types words before
    the run (`TypedHistory`), without which a run reads no key alone; what asks how the user typed reads the
    graph without them nor slips onto a neighbouring key, `SyllableGraph.withoutOtherReadings`: whether `;` ends a syllable (`readsAfter`), and whether a code `readsWhole` (`Retype` reads a code
    so as whole syllables: on purpose, a word typed before read there by keys alone, second, is learned when picked
@@ -198,7 +198,7 @@ its learning still its own), and handwriting and the tables keep the text before
    1–3) wrong (061-neighbour-18key-impl-report §5): 全拼 −1.75 (`PinyinSegmenter.SLIP`) and 大千 −1.75, with tones or
    without, so neither reads a legal slip; 双拼 on the full keyboard −3.75 (`ShuangpinSegmenter.SLIP`); the pinyin
    18 keys −4; the pinyin 14 keys −6; 双拼's 18 and 14 keys −5 (to −6 none turned wrong, but past −5 a key on the
-   18 keys took a sixth more arcs, over the tenth allowed: `NeighbourKeyWorkTest`); 注音九键 −2. So a tap in a key's middle reads as typed and
+   18 keys took a sixth more arcs, over the tenth allowed: `youmo-eval key-work`); 注音九键 −2. So a tap in a key's middle reads as typed and
    one at its edge reads the neighbour too. 全拼 (`PinyinSegmenter`: `SpellingIndex` has every
    one-letter substitution, the segmenter keeps those the touches allow; never a syllable still
    growing at the end of the input, nor consonants alone where tapped in the middle, 简拼 being
@@ -245,8 +245,8 @@ its learning still its own), and handwriting and the tables keep the text before
    `aKeyLooksUpNoKeptSequencesContext`).
    `PinyinDecoder.work` counts what a decode took (arcs; steps, which guard `collectOn`; words scored
    in the search; first words scored anew, which guard the scores kept), the same on any
-   machine: `ShuangpinKeyWorkTest` (`:lib:ime-eval:uatTest`) holds a 小鹤 key on the app's data
-   under ceilings by it, and each key's reading to a decoder's made afresh; `NeighbourKeyWorkTest`
+   machine: `youmo-eval key-work` (run by `:lib:ime-eval:uatTest`) holds a 小鹤 key on the app's data
+   under ceilings by it, and each key's reading to a decoder's made afresh, and
    holds the keys read by where they were tapped (full pinyin, 小鹤, 九键, 14 keys, 双拼's 18, 14 and nine keys,
    大千, clean taps) to a tenth over the same input with no place (061-neighbour-correction §7.2; it was 3.5% at most; 小鹤
    with the 3000 likeliest words typed, 8% of the arcs: with none typed a key takes so little that
@@ -489,13 +489,13 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   the reading's first letter, so 连按's letters and digits meet), so nothing is rebuilt after a commit;
   no record of its own, no format change. `HabitOrder` walks in such words the decoder lacks, where
   `SpelledForm.spells` says the keys start each syllable in turn.
-  Measured (2026-10-24, this machine's JVM, `ime-eval learn-log-bench`, 200,000 commits over 365
+  Measured (2026-10-24, this machine's JVM, `youmo-eval learn-log-bench`, 200,000 commits over 365
   days): a key typed with the record 0.81 ms before and after (v0.3.2: 0.81); the words of one first
   key and their counts, as the first key after a commit finds them, 0.13 ms (an index rebuilt per
   commit, as first written, was 2.2 ms; both timed as that day's bench did, `spelledFrom` then
   `spelled` per word: it now times `spelledFrom(...).size`, so a rerun is not the same figure). The two indexes hold only rows of words of two syllables or
   more spelt in full or by 简拼: on the bench, where every row is one, about 1 MB of heap for 4,865
-  rows (state 10.7 MB with them, 9.7 MB without). `ime-eval learn` held-out was unchanged by the rule (90.3 / 91.1 / 90.7 before and after),
+  rows (state 10.7 MB with them, 9.7 MB without). `youmo-eval learn` held-out was unchanged by the rule (90.3 / 91.1 / 90.7 before and after),
   as it reads only the first, which this never moves; learn-ux `spelled.txt` passes 9 of 9.
 - **Layers.** The dictionary has layers (`WordLayers`: the base from libime, `new` from
   `lexicon/add.tsv` via the word pack, `latin`). Imported dictionaries are merged into the base only
@@ -591,7 +591,7 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   记得 jì dé), unless that is the neutral one too (的, 吗, 们: no other to take). 一 and 不 are always yī
   and bù (no sandhi). `ReadingTable` is the interface (one table
   now, `mainland`), `Zhuyin` the syllables in zhuyin, `ToneMark` the written forms (hǎo, ㄏㄠˇ, ˙ㄗ).
-  `ime-eval readings` measures it on `lib/ime-eval/data/readings/chat.tsv` (500 hand-checked words; a
+  `youmo-eval readings` measures it on `lib/ime-eval/data/readings/chat.tsv` (500 hand-checked words; a
   release needs 98%), read by text or, `--typed`, by the syllables the list gives. That set is the test
   set: nothing in `tones.tsv` is taken from it. The sets are simplified text, so the measure reads them
   without the app's traditional-to-simplified step. A syllable the list reads neutral is right in any
@@ -677,7 +677,7 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   of the pinyin, the rest stays typed and the key is swallowed (`Keyboard` keeps a key not read
   handled while something is still composing, so the app never types it before the rest). Nothing kept leaves the bar
   empty and Backspace takes the stroke back. The preedit is the inner one, a space, the strokes
-  (`Strokes.shown`). `ime-eval strokes <pinyin.data> <stroke.data> <set> [--first-char] [--scheme t9]
+  (`Strokes.shown`). `youmo-eval strokes <pinyin.data> <stroke.data> <set> [--first-char] [--scheme t9]
   [--tier low|medium|high --models <dir>]` times it (the first character typed by
   the sample's exact reading, samples without one left out, an untimed warm-up first): on
   pinyin-chat.tsv's first characters alone (a syllable's homophones, 1941 samples) a stroke's snapshot
@@ -688,7 +688,7 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
 - **Latin words** in pinyin (`iphone` → iPhone) come from the `latin` layer, spelt in letter
   syllables; full pinyin and 双拼 (every scheme and keyboard), not 注音 nor the tables (their reverse
   lookup neither), setting `EngineSettings.LATIN_WORDS` (one toggle on 通用输入's page for both).
-  In 双拼 the letter edges cost each key, bare (no sentence models, `ime-eval pinyin`, p50 median of three runs):
+  In 双拼 the letter edges cost each key, bare (no sentence models, `youmo-eval pinyin`, p50 median of three runs):
   0.10–0.11 → 0.11–0.13 ms on the full keyboard (within the runs' spread), +11–20% on the 18 keys,
   +20–24% on the 14, +24–33% on the nine (0.43 → 0.55 ms); with the sentence models the nine keys' is
   within noise. The first choice is the same on every keyboard and scheme (1946 chat sentences, 429 common).
@@ -767,7 +767,7 @@ are offered where nothing is learned (a password field, `Session.learning` false
   the setting says.
 - **Accuracy** (top-1, default reading, both sentence models; full pinyin, the 14 keys (`g14` and
   `g14-strict` alike), the nine keys (`t9-strict`), each on the same subset: the samples
-  `ime-eval t9 --keys 14 --same` keeps): pinyin-chat held out (983 samples) 73.4 / 61.3 / 53.6%;
+  `youmo-eval t9 --keys 14 --same` keeps): pinyin-chat held out (983 samples) 73.4 / 61.3 / 53.6%;
   pinyin.tsv (429 samples) 97.0 / 94.6 / 88.8%. The 14 keys sit between the nine keys and full pinyin.
 - **Tap position** (design `dev/design/k14-tap-position.md`). A tap on a key of two letters is one
   character of `Keyboard.TAPS` (U+F0200 on, supplementary private use, after `AGAIN`):
@@ -790,7 +790,7 @@ are offered where nothing is learned (a password field, `Session.learning` false
   keys', the 14 and 18 keys', 双拼's and 注音九键's; owner 2026-11-26 and 2026-11-28, 070-pending-decisions-ui
   D45–D47): the best reading's syllable (the code line's) first; then more keys read first; of a length the
   most taken for its keys (`Habits.bar`, counted as before), then no tap against it, then the commonest
-  character's score; the first key's initials last. Simulated hands (`ime-eval pinyin --taps
+  character's score; the first key's initials last. Simulated hands (`youmo-eval pinyin --taps
   <hand>:<α>`; hands perfect, sigma0.2, sigma0.3, right0.15, left0.15, right0.1, middle, uniform),
   `g14-strict`, both sentence models, the `--same` sets, held-out, top-1: chat (983) untapped 61.3,
   perfect 69.0, σ0.2 67.3, σ0.3 65.9, right 0.15 67.3, left 0.15 66.1, right 0.1 67.3, near the
@@ -831,7 +831,7 @@ setting either: it reads the codes.
 - **Segmenter.** `GroupedShuangpinSegmenter(scheme, letters, fuzzy)`, built as
   `ShuangpinSegmenter` is (pairs, a key alone as PARTIAL/INITIAL, a/e/o alone, fuzzy, and 简拼 in the middle:
   a key that makes a syllable with the next read alone too, an `ABBREV` initial for the words typed only,
-  061-sp-abbrev §3.1; `abbreviations = false` for measuring, as `ime-eval --sp-abbrev off`), but no
+  061-sp-abbrev §3.1; `abbreviations = false` for measuring, as `youmo-eval --sp-abbrev off`), but no
   spelling slip, not even ü typed with its own key (the user's 2026-11-03). With `neighbours` (纠错 on,
   061-neighbour-groups) it reads a key tapped by its neighbour's edge as that key, as `T9Segmenter` does
   over pinyin's groups: each key's touch onto the key meant (`slipped`), its cost `SlipCost`'s (floor −5 on the
@@ -921,7 +921,7 @@ setting either: it reads the codes.
   (`NineKeyLetters.weighs`: WE RT IO SD FG JK XC BN; not pinyin's L, the group `l;`) has its own letters weighed by it,
   and the engine, the app and the eval count alike. A key of one letter's place is for a slip from it alone: the key
   slipped onto has its letters weighed by where the tap lies on it (`T9Segmenter.slipAgainst`, `placeOn`; the code
-  review's S1). Measured (ime-eval `--touch k18:…` with `TouchSim.placed`, held-out py18, the then 高档,
+  review's S1). Measured (youmo-eval `--touch k18:…` with `TouchSim.placed`, held-out py18, the then 高档,
   s0.2/s0.3 × seeds 1–3): dev/design/061-neighbour-18key-impl-report.md.
 - **A layout's own groups** (060-render-p3 T9a, the engine part; T9b, the app's: app.md, grouped keys).
   `NineKeyLetters.custom(groups)` (each a key's `letters=`, rows apart by a space): `problem` refuses
@@ -994,7 +994,7 @@ setting either: it reads the codes.
   characters the tone puts after. `Retype` splits a record's keys without tones, so a word typed again without
   them counts as a correction. A code with a tone, written before 0.6.3, is never looked up again but kept (shown,
   marked 「旧记录，已不起作用」 in 已学条目, backed up, forgotten, unpinned as any). Custom phrases match each symbol's pinyin fragments (`ZhuyinKeys.PINYIN_WAYS`).
-- **Top-1** (decoder alone, pinyin.tsv / pinyin-chat.tsv, `ime-eval zhuyin`): 全拼 93.9 / 70.0%, 注音全键盘
+- **Top-1** (decoder alone, pinyin.tsv / pinyin-chat.tsv, `youmo-eval zhuyin`): 全拼 93.9 / 70.0%, 注音全键盘
   93.2 / 69.4%, with tones 97.4 / 83.4%; 九键拼音 87.6 / 51.5%, 注音九键 86.0 / 48.7%, with tones 95.8 / 70.6% (tones as the app allows them: `PinyinData.tones`; the eval passed none before 0.5.1, so earlier "with tones" numbers were without).
 
 ## Tables
@@ -1023,7 +1023,7 @@ the code typed). Codes read toward pinyin entries alone (五笔拼音) are not r
 typed; where its one candidate would have (`TableSession.waits`), the next key that cannot go on commits
 it through `autoCommit`, as a full code's next key does, so the space after it is the new code's (the
 user's call, DECISIONS「形码临键纠错：改读出的唯一码自动上屏」); else it waits for a space or a pick.
-`ime-eval table-slips` measures it on whole codes and on the parts that show a word first (`--plan prefix`). A code with entries, and
+`youmo-eval table-slips` measures it on whole codes and on the parts that show a word first (`--plan prefix`). A code with entries, and
 typing on target, are as without a place. The code keeps a cursor as pinyin's input does; a key typed before its end is put in there and
 never commits by the next-key rule (the code is being mended, not full), a lone full code still
 commits. `pinyinKey` (五笔 `z`, 二笔 `[`) looks a character up by pinyin, showing its code (the
@@ -1102,7 +1102,7 @@ ten times; characters never go; 简码 (codes shorter than the longest) stay as 
 At typing time a table has the five every Chinese input method has (`TableLanguage`, made in
 `SessionFactory.tableLanguage`, over the one `ChineseLanguage` handwriting and the tables share for a user model). Where it orders by use (调频: off on a new install, D7; an install that
 typed a table before 0.4 keeps it on, as 0.4 wrote `OrderPolicy=Freq` once;
-the presets keep fcitx's values for ime-eval), a code's 重码 — the candidates whose code is all that
+the presets keep fcitx's values for youmo-eval), a code's 重码 — the candidates whose code is all that
 was typed, longer than `noSortInputLength` (五笔's 一二级简码 stay put; 自然码 and 二笔 keep none) —
 are placed: the table's entries by the word model after the text before (`TextWords.logProb` over
 the user's scorer), one blocked under the code left out of the weighing. The small sentence model
@@ -1144,7 +1144,7 @@ itself, its long press `DELETE_PHRASE` (`Action.Unpin` → `PhraseBook.remove`) 
 pins and blocks stay; the table's settings page has it (`InputMethodSettings.Action`, confirmed first). 联想 follows a commit until the next key. A long press on a
 联想 offers Predictions' forget and block (block only where the table could block the text as a candidate, `SharedWords.blockable`: never a single character, since `UserLexicon` blocks a text in every reading and a character blocked would go from pinyin and strokes too), as handwriting's does: forgetting one forgets that entry's
 reading and the tables' copy of it, blocking leaves it out of 联想 from then on.
-`ime-eval table <t.data> <set> --preset <p> --pinyin <pinyin.data> [--tier <t> --models <dir>]` measures
+`youmo-eval table <t.data> <set> --preset <p> --pinyin <pinyin.data> [--tier <t> --models <dir>]` measures
 the 重码 typed first after the text before, codes too short to be sorted left out. The preset must
 order by use (wubi, ziranma, erbi, wubipinyin): a table in its own order is not weighed by the text
 before, so 仓颉 and plain, which 调频 can turn on in the app, are not measured.
@@ -1171,7 +1171,7 @@ strokes, `*` and `'` while typing.
 
 The strokes (`engine/stroke.data`, a `CodeTable` of `h s p n z` codes) are one order a character, the mainland's
 way, no other: `lexicon/stroke-order.tsv`'s shapes, then `lexicon/stroke-kinds.tsv`'s kinds for every other
-character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (27,863; `ime-dict-tool strokes`). 笔画,
+character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (27,863; `youmo-dict strokes`). 笔画,
 笔画查字 and 笔画筛选 read only it, the card too where the tsv has no shapes, so all three platforms agree.
 
 - **Pattern.** The keys make a pattern of `Strokes.KEYS` letters, `*` (any stroke) and `'` (between characters; a
@@ -1194,7 +1194,7 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
 - **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–12 characters each of whose parts its
   character's orders start (an empty last part: not typed yet), likeliest by the `Score` given, asked once a word as
-  the buckets are made (kept in a `FloatArray` by id, 1.6 MB): `StrokeWords.of` (the app's `EngineAssets` and ime-eval's `stroke-input` alike, `splitScore`) scores a word the likelier of whole
+  the buckets are made (kept in a `FloatArray` by id, 1.6 MB): `StrokeWords.of` (the app's `EngineAssets` and youmo-eval's `stroke-input` alike, `splitScore`) scores a word the likelier of whole
   and as split (`TextWords.logProb` with no text before), as the model mostly splits some (是不是 whole scores
   −6.5); whole stays in the max as the 16 743 words past the model's score `<unk>` whole, often above their split. A
   2-character shortcut of the split gave the same scores but no time (about 330 ms on a Mac either way), so none. Bucketed by the characters' first strokes (775
@@ -1231,7 +1231,7 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   for a word not there already, so 撤销 never takes off one the user had; read
   by the dictionary words in it, `EngineAssets.pinyinOf`), so pinyin types it too; its 撤销 is `lexicon.unAdd`,
   matched by text whatever input method is up then (`Engines.strokeRemembered`). Picks are `KeyedRows` of kind `tb:strokes`.
-- **Speed.** `ime-eval stroke-input <pinyin.data> <stroke.data> <set> [--split]
+- **Speed.** `youmo-eval stroke-input <pinyin.data> <stroke.data> <set> [--split]
   [--limit <n>]`: each sample typed a character at a time in its order with the text before as context,
   every key timed; how many strokes until each character is first (or on the first page), and with `--words`
   each dictionary word by 分词 with 1–3 strokes a character; probes time the keys the index helps least (a first
@@ -1277,7 +1277,7 @@ then, `GlideSession.read`: a path the decoders slip on loses the glide, not the 
 backspace deletes it. `GlideDecoder` walks the words' key trie with `engine/glide/GlidePath`: a
 letter goes on only where the path passes near its key in order (first and last near its ends), and
 a word is scored by the model less SHARK²'s location channel (the mean distance between the path
-and the word's keys joined, each resampled) and how near its keys come. `ime-eval english-glide`
+and the word's keys joined, each resampled) and how near its keys come. `youmo-eval english-glide`
 measures it on simulated paths (key centres off by a Gaussian of 0.3 key widths, a touch point
 every 0.05): 94.6% first, 97.6% in the first three, 0.7 ms a word on one desktop core. Besides
 the shape and the keys, `GlidePath` costs where the path starts and lifts away from a word's ends,
@@ -1314,7 +1314,7 @@ a word so spelled the data lacks is learned and offered by its keys after (owner
 preedit and `typed()` are the first candidate, else each key's first letter
 (`NineKeyWords.firstLetters`, a guess not learned), so space, punctuation, Enter and the
 arrows commit a word, never the digits; the cursor stays at the end; `keypad()` picks the nth
-candidate (`picksByDigit`). `ime-eval english --keys nine` measures it (2026-10-20, english.txt:
+candidate (`picksByDigit`). `youmo-eval english --keys nine` measures it (2026-10-20, english.txt:
 95.9% first, 98.4% in the first three). `--hand s0.2` (TouchSim's hand, either keyboard) taps each key
 with a place and gives rows as the session reads it (`-t`) and as with `readsTouch` off (`-0`):
 clean, a slip a word (`slip1`, a key landing in one next to it) and, on the full keyboard, the
@@ -1363,7 +1363,7 @@ types the best reading's keys (the nine keys' as `Action.Letter`, so 426 is not 
 `between` where something is typed already (pinyin's `'`, so glides chain into a sentence; a
 table's first candidate picked), and a glide that starts the input puts the next two readings'
 words after the first candidate, a pick of one typing its reading and picking it there, so it is
-learned and followed as any word. `ime-eval pinyin-glide` measures it per dictionary word of a
+learned and followed as any word. `youmo-eval pinyin-glide` measures it per dictionary word of a
 pinyin set (`--shuangpin`, `--keys nine`, `--table`): on pinyin-chat (readings compared with their separators, xi'an ≠ xian) full pinyin 85.3% first,
 96.5% in the first three, 0.4 ms; 双拼 (自然码) 82.1% / 94.2%; the nine keys 53.5% / 76.7% (a key three or four letters, the path reads far more; the weights moved it under a point); 五笔 70.6% / 90.0%,
 仓颉 94.5% / 99.3% (the characters it has). These times are with no user model: with one, a glide works out again only the words the user has counts of, at the nodes (pinyin) or entries (a table) it reaches, the rest kept till a word gets its first count, is forgotten or blocked; unmeasured. A table entry with no count of its own keeps its score meanwhile, though a counted word is in its likeliest split (你们 as 你 + 们). The setting is off by default: a sloppy fast tap may glide.
@@ -1413,7 +1413,7 @@ characters' syllables, `Predictor.charReadingsOf`) and the user's new words, sco
 session's scorer (the model, the user's counts, the layer prior) plus `INK_WEIGHT` × the
 recognizer's log-probabilities; after the words before the cursor. The best sentence is the
 preedit; the candidates are the last character's readings, each as the best sentence ending with
-it has it, and a pick commits that sentence. Measured with `ime-eval handwriting` (rows from the
+it has it, and a pick commits that sentence. Measured with `youmo-eval handwriting` (rows from the
 training sources' `lmdata.py`: CASIA's test lines, each character that writer's isolated sample;
 the weight set on synthetic ink made as hard as real, `HARD=2.2`, where 1.0 was best, and 12
 readings of a position for words): on 67,599 characters of the 51 CASIA writers never used to pick a
@@ -1426,7 +1426,7 @@ sentence's; what is learned while a sentence is written counts from the next one
 five, whatever they end with) weighed again by the small sentence model as each stroke is read
 (medium; high is the same, by the user's decision), after the text before
 (128 chars, none where nothing is learned); on 11,197 held-out CASIA characters, final 90.5% → 90.8%,
-as written 83.9% → 84.5% (low, medium; `ime-eval handwriting --tier medium --models <dir>`,
+as written 83.9% → 84.5% (low, medium; `youmo-eval handwriting --tier medium --models <dir>`,
 at pinyin's `Reranker.WEIGHT`, 0.4; 0.8 gave half a point more as
 written, not worth a weight of its own). Once a sentence is put in, what may
 follow is offered as pinyin offers it (`Predictor`, the prediction setting), a word picked learned.
@@ -1618,7 +1618,7 @@ place. Rules that keep old files and old users working:
   (v1 took the highest; neither is wrong, words of an unweighted source all tie). A v1 file is refused
   (`format version 1, this build reads 2`), deleted and compiled again; a table's `.ymc`
   (`CodedIndex`) is keyed by the file's stamp and is rebuilt with it. Per-key cost is gated by
-  `ime-eval pinyin --merged <source.txt> [--stale]` ([testing](testing.md)).
+  `youmo-eval pinyin --merged <source.txt> [--stale]` ([testing](testing.md)).
 - **Untrusted input.** Imported dictionaries, safetensors headers, libime files and zstd frames come
   from outside: every size is checked before allocating, nesting is bounded (`Json.MAX_DEPTH`),
   and a failure says what did not fit. Keep it so.
@@ -1626,7 +1626,7 @@ place. Rules that keep old files and old users working:
 ## Performance
 
 A key must decode in a few milliseconds on a phone. Nearly all the time is the scorer and, at
-`MEDIUM`+, the 4M model; `HIGH`'s 25M model runs at the keys the gate sends it, within the key. Measure with `ime-eval`
+`MEDIUM`+, the 4M model; `HIGH`'s 25M model runs at the keys the gate sends it, within the key. Measure with `youmo-eval`
 (it reports latency per key, p50/p95/p99) before and after anything on the decode path, and keep allocations off
 it: `Counts`, `IndexCounts` and `WordIndex` exist because boxing in a `HashMap` showed up.
 
@@ -1656,7 +1656,7 @@ and 60 keys, in whole syllables and as a first syllable then initials, keys 41�
 were kept from key to key (`SyllableGraph.sameUntil`), p50/p95 17.7/25.8 ms whole and 21.7/29.8 ms
 initials, growing with the input; after, 5.5/8.0 and 7.6/9.8, as without 简拼 in the middle
 (the decoder before it, 7689e738f, 6.7–7.5/11.9–15.3 and 9.1–10.3/15.9–18.4 over two runs). On the host JVM
-(`ime-eval pinyin --scheme xiaohe`) keys 41–60 went 2.0/2.5 → 0.6/0.8 ms whole, 2.5/3.1 → 0.6/0.9
+(`youmo-eval pinyin --scheme xiaohe`) keys 41–60 went 2.0/2.5 → 0.6/0.8 ms whole, 2.5/3.1 → 0.6/0.9
 initials; all candidates the same.
 
 That emulator could not show what 简拼 in the middle costs: it runs on the Mac's cores, where the extra
@@ -1672,11 +1672,11 @@ start changed and none reads to the end, 14.1/20.1 and 20.3/28.0 (keys 1–20:
 alone. What was left was the reading itself: a 小鹤 key in whole syllables scored 6,400 words on 13,500 arcs
 where it scored 2,900 on 540, nearly all of them dropped by the model's score, which nothing cheaper
 bounds. So a key alone now reads only the words the user typed or chose (step 1 above): with the 3000 likeliest words typed a key in whole syllables scores 3,600 words on 2,300 arcs in 92 steps (6,800 on 3,700 in 148 by initials), with nothing typed 2,900 on 1,600 in 57, the words from the positions between a syllable's two keys, which nothing then reaches
-(`ShuangpinKeyWorkTest` prints them and holds them a quarter above); with each key tapped in a place and read as its neighbour too, 3,800 on 2,500 in 97 (7,000 on 4,000 in 157 by initials), the case a phone is timed on. A slow phone is measured on the
+(`youmo-eval key-work` prints them and holds them a quarter above); with each key tapped in a place and read as its neighbour too, 3,800 on 2,500 in 97 (7,000 on 4,000 in 157 by initials), the case a phone is timed on. A slow phone is measured on the
 phone, and by counts where a time would not hold still.
 
 Keys tapped off-centre on the 6T (`EngineEvalRunner` with `-e evalNine true` for the digits, each key's
-`Touch` of `ime-eval --touch …:s0.2:clean --touched`, 30 samples of 60 keys, learned data on, 2026-11-14/15;
+`Touch` of `youmo-eval --touch …:s0.2:clean --touched`, 30 samples of 60 keys, learned data on, 2026-11-14/15;
 a Chrome process took 75% of a core throughout, so rounds of one build differ by 2 ms): keys 41–60, the median
 of the rounds' p50 and p95, the feature against its base (946a4ab04): 全拼 +0.9/+1.3 ms, 小鹤 whole −0.3,
 initials −0.1, 九键 at floor −4 +2.7/+3.1 (19.7 → 22.4), at −3 +1.4/−0.9 (5 rounds against 5). The nine keys'
@@ -1699,17 +1699,17 @@ full keyboard 0.88/1.22 → 0.95/1.32 (a key alone was read there before: 0.96/1
 candidates and pages the same as the design's prototype at every key. The cost is the decoder (nine keys
 0.39 → 0.63 ms a key) and the code line (0.02 → 0.14), not `HabitOrder` (0.02). The budget was +15% for the
 grouped keyboards; the nine and 14 keys' figures were accepted by the user 2026-11-17, optimisation later.
-`ShuangpinKeyWorkTest` holds the grouped keyboards' arcs and steps a quarter above what they read with 3000 words
+`youmo-eval key-work` holds the grouped keyboards' arcs and steps a quarter above what they read with 3000 words
 typed; the 6T is timed against `dev/design/061-sp-abbrev/6t-base.md` (p50, 小鹤, w3000: 18 keys 13.6 ms,
 14 keys 16.0, nine keys 21.3). w3000 is the design's draw of 3000 words by frequency (not in the tree); a history
-from the tree is `ime-eval history <pinyin.data> 3000 <words.txt>`, the likeliest 3000, typed on a device with
-`HISTORY=<words.txt> lib/ime-eval/run-on-device.sh` (specs/testing.md).
+from the tree is `youmo-eval history <pinyin.data> 3000 <words.txt>`, the likeliest 3000, typed on a device with
+`EVAL=<youmo-eval> DATA=<pinyin.data> HISTORY=<words.txt> lib/ime-eval/run-on-device.sh` (specs/testing.md).
 Of that cost the code line's was its readings: each key read every word of the sentence again, a walk over a key
 alone trying a score of syllables down the dictionary. Now `PinyinSession`'s `Shows` keeps a dictionary word's
 reading from key to key while the graph before the word's end is the same (`SyllableGraph.sameUntil`), and a
 reading walks children where they are few and makes its shown text only once found; in the search the kept
 beams keep their scorer contexts. A key on the nine keys (小鹤, w3000, taps placed): 15.4 → 6.9 readings,
 5,400 → 530 child lookups, 88 → 16 contexts looked up; arcs, steps and words scored as before, and every
-candidate and code line the same (`ime-eval pinyin` on the chat set and the gate's long inputs). On the emulator
+candidate and code line the same (`youmo-eval pinyin` on the chat set and the gate's long inputs). On the emulator
 (`EngineEvalRunner`, the three 6T sets, three rounds alternated after a warm-up) keys 41–60, p50, by the median
 of the rounds' changes: nine keys −12%, 14 keys −4%, 18 keys −3%; the 6T is to be timed.
