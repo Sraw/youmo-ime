@@ -33,31 +33,32 @@
 
 ### 特色
 
-- **整句拼音**：全拼和双拼（小鹤、微软、自然码、首道、乱序17，乱序17 用自己的 17 键键盘），键盘可选全键盘、18 键、两个字母一个键的 14 键或九键（按 `64426` 就是"你好"），也能用注音九键、大千注音全键盘打；简拼、半截输入；中英混输（全拼和双拼都有，九键、14 键、18 键按英文字母所在的键也打得出）；点偏到相邻键时看点在键上的哪儿，自动纠正。
-- **笔画筛选**：打了拼音后在键盘上画一笔（横、竖、撇、点、折），只留第一个字这样起笔的候选，再画就按笔顺接着筛，不用翻页找字（默认关，和滑行输入二选一）。
+- **整句拼音**：全拼和双拼（小鹤、微软、自然码、首道、乱序17，乱序17 用自己的 17 键键盘），键盘可选全键盘、18 键、两个字母一个键的 14 键或九键（按 `64426` 就是"你好"），也能用注音九键、大千注音全键盘打；简拼、半截输入；中英混输（全拼和双拼都有，九键、14 键、18 键按英文字母所在的键也打得出）；点偏到相邻键时看点在键上的哪儿，自动纠正；打完拼音还能加辅助码（自然码或自己导入的码表）挑第一个字。
+- **笔画筛选**：打了拼音后在键盘上画一笔（横、竖、撇、点、折），只留第一个字这样起笔的候选，再画就按笔顺接着筛，不用翻页找字（默认关，和滑行输入二选一）。展开候选后下面一排还能按声调、笔画、只看单字筛，不用开笔画筛选。
 - **自己训练的模型**：拼音和英文的 n-gram 模型从网页统计而来；两个小型句子模型参考前文，给整句重新排序，按手机处理器自动选用多少计算，候选在按键当时排好、不会停顿后跳动。
 - **新词**：近几年的新词（显眼包、破防、红温……）逐个校对后收进词库，每次发版更新。
-- **手写**：点工具栏的「手写」，直接在拼音、码表、注音键盘的字母上写字，再点一下关掉；一次写一个字，按整句理解，后写的字能改正前面认错的。
+- **手写**：点工具栏的「手写」，直接在拼音、码表、注音键盘的字母上写字，再点一下关掉；一次写一个字，按整句理解，后写的字能改正前面认错的；《通用规范汉字表》的 8,105 个字都能写。
 - **字卡和词卡**：长按任何中文候选，菜单第一行是读音，点开看字卡（读音和例词、部首、笔顺）或词卡（整个词的拼音和注音、每个字的读音）。候选上可以标出拼音或注音（默认关）。
 - **码表**：五笔（86 版、98 版任选）、仓颉、二笔、自然码、五笔拼音；重码按前文排，上屏后有联想；按偏的键接不上时看落点改读；逐字打出的词点一下就记住成词。
-- **笔画输入**：不会拼音也能打字，在专门的笔画键盘上按笔顺点横、竖、撇、点、折出字，能分词打词，常选的字排到前面（默认不加，在 **输入法** 里添加）。
+- **笔画输入**：不会拼音也能打字，在专门的笔画键盘上按笔顺点横、竖、撇、点、折出字（每个字一种大陆笔顺），能分词打词，常选的字排到前面（默认不加，在 **输入法** 里添加）。
 - **英文键盘**：自动纠错（按偏的键看落点）、补全、预测下一个词。
 - **生僻字屏蔽**：按《通用规范汉字表》分组，把不想看到的生僻字从所有中文候选、联想和语音结果里挡掉，可以整组挡，也可以一个个挑（默认关）。
 - **滑行输入**：英文、拼音、九键、码表都能一笔划出一个词（默认关）。
 - **剪贴板、工具栏、输入框**：剪贴板条目能切成一块块，点选或横着滑选后拼起来上屏，历史可以不限条数，常用的收藏起来一直留着，能按拼音搜，锁住面板能连着贴几条；工具栏的按钮和顺序自己定；数字、电话框直接出数字键盘，数字键盘和九键左边那列符号能自己改，网址、邮箱框给常用后缀和打过的邮箱。
-- **主题、长按和滑动、编辑菜单**：在网页主题制作页做主题（渐变、动态背景、按键音、自己的图标），也能导入百度、搜狗、讯飞、同文、FlorisBoard 的皮肤（网页制作页也能打开它们接着改），主题还能带一只跟着打字动的小宠物（可以站在键盘上面、拖到别处，点它、双击、划它能做你设的事），带 12 个新内置主题；每个键的长按、上滑、下滑在一页里改，所有键盘通用；空格上滑出全选、复制、粘贴、撤销，退格上滑清除、下滑恢复，滑选能跨行选字。
+- **主题、长按和滑动、编辑菜单**：在网页主题制作页做主题（渐变、动态背景、按键音、自己的图标），也能导入百度、搜狗、讯飞、同文、FlorisBoard 的皮肤（网页制作页也能打开它们接着改），主题还能带一只跟着打字动的小宠物（可以站在键盘上面、拖到别处，点它、双击、划它能做你设的事），带 12 个新内置主题；每个键的长按和上、下、左、右滑在一页里改，所有键盘通用；空格上滑出全选、复制、粘贴、撤销，退格上滑清除、下滑恢复，滑选能跨行选字。
 - **表情和小工具**：候选里给出对应的表情，表情面板按拼音搜索；快速输入存自己的常用语，什么都没打时点一下上屏；u 开头按部件拆字，算式后打 = 出结果，rq/sj/xq 出日期时间。
 - **自己的键盘布局**：在网页布局编辑器里拖键、改宽、合并键，做成 17 键、AZERTY 之类的布局，导入后给拼音、双拼、英文、码表打字用，数字键盘、符号面板也能换。
-- **分体、单手、悬浮键盘，实体键盘**：竖屏、横屏各选普通、分体、悬浮或单手；悬浮键盘能拖动、调大小；折叠屏展开、平板竖拿按横屏排；接实体键盘时候选显示在光标旁。
+- **分体、单手、悬浮键盘，实体键盘**：竖屏、横屏各选普通、分体、悬浮或单手；悬浮键盘能拖动、调大小；折叠屏展开、平板竖拿按横屏排，九键这类窄键盘旁边能放数字侧区或两侧符号栏，折叠、展开、转屏时打到一半的拼音还在；接实体键盘时候选显示在光标旁。
+- **常用的两个输入法来回切**：隔一会儿再按地球键，回到上一个用的输入法，像电脑的 Alt+Tab；学五笔、双拼时和拼音来回切不用绕过英文。
 - **边打边学**：记住你选的词和顺序，常用的排到前面；上屏过几次的整段话，打出开头就接着给出剩下的；词库里的长句打了前 3 个音节就整句给出；能导入搜狗等输入法的词库；常用词能自己排到最前；长按候选可以删除、固定、屏蔽，或往后排到第一页后面，做错了马上撤销；学到的东西自动备份，换手机能恢复。
-- **三个平台一个引擎**：安卓、鸿蒙、iPhone 用同一份 Rust 写的输入引擎，同样打几个键出同样的候选、同样地学词，备份（`.youmobackup`）能互相恢复；鸿蒙版和 iPhone 版少了几样（都没有语音输入：iPhone 是系统不让，鸿蒙是这一版还没做；iPhone 还没有手写），见[鸿蒙版和 iPhone 版](docs/platforms.md)。
-- **离线语音**（要导入语音包，只有安卓版）：按住空格说话，或点麦克风说话，边说边出字，可以中英混说；自动去掉口头禅、加标点，数字按习惯写，单位能写成符号，也能自己定「说法 → 写法」；带口音的普通话也能识别。说完马上松手也不丢最后一个字，小声说也听得出；只有噪音、没听出人声时不打字，开车时低沉的轰鸣里也听得出；说话时暂停别的应用在放的音乐；你的同音词看整句换上，语音写错的词改对以后问一句要不要记住。近几年的手机可以换用认得更准的增强语音包（Fun-ASR-Nano，新词和长句尤其准）。目前只支持普通话和英语，还不支持方言。
+- **三个平台一个引擎**：安卓、鸿蒙、iPhone 用同一份 Rust 写的输入引擎，同样打几个键出同样的候选、同样地学词，备份（`.youmobackup`）能互相恢复；鸿蒙版和 iPhone 版少了几样（iPhone 没有语音输入和手写：键盘扩展用不了麦克风），见[鸿蒙版和 iPhone 版](docs/platforms.md)。
+- **离线语音**（要导入语音包，安卓版和鸿蒙版）：按住空格说话，或点麦克风说话，边说边出字，可以中英混说；自动去掉口头禅、加标点，数字按习惯写，单位能写成符号，也能自己定「说法 → 写法」；带口音的普通话也能识别。说完马上松手也不丢最后一个字，小声说也听得出（灵敏度可以调高）；只有噪音、没听出人声时不打字，开车时低沉的轰鸣里也听得出；说话时暂停别的应用在放的音乐；你的同音词看整句换上，语音写错的词改对以后问一句要不要记住。近几年的手机可以换用认得更准的增强语音包（Fun-ASR-Nano，新词和长句尤其准）。目前只支持普通话和英语，还不支持方言。
 
 每项功能和设置的详细说明见[使用说明](docs/README.md)。
 
 ### 效果
 
-拼音首选正确率（%），2026-11-30 测，开着相邻键纠错（App 默认如此）：
+拼音首选正确率（%），2026-12-15 测，开着相邻键纠错（App 默认如此）：
 
 | | 主集 | 近期网页 | 聊天 | 对话 | 新词 |
 |---|---|---|---|---|---|
@@ -71,13 +72,15 @@
 
 ### 下载
 
-到 [Releases](https://github.com/Sraw/youmo-ime/releases/latest) 下载最新版：文字版（安装包 + 文字包）约 345 MB，语音版（再加语音包）约 521 MB；增强语音包单独一个文件，替换语音包用。
-需要 Android 10 以上的 arm64 手机。安装包约 32.4 MB，模型和词库在资源包里，装好后在 **设置 → 资源包** 导入（见[安装与上手](docs/getting-started.md)）；资源包没有新版本时，升级只要下安装包。持续更新中，词库每月更新一次。
+到 [Releases](https://github.com/Sraw/youmo-ime/releases/latest) 下载最新版：文字版（安装包 + 文字包）约 348 MB，语音版（再加语音包）约 524 MB；增强语音包单独一个文件，替换语音包用。
+需要 Android 10 以上的 arm64 手机。安装包约 33.4 MB，模型和词库在资源包里，装好后在 **设置 → 资源包** 导入（见[安装与上手](docs/getting-started.md)）；资源包没有新版本时，升级只要下安装包。持续更新中，词库每月更新一次。
 
 **鸿蒙版**：华为应用市场邀请测试中（HarmonyOS 6.0 以上）。想参加，到 [Telegram 交流群](https://t.me/+ntPcjrpS1441NWEx) 或 [QQ 交流群](https://qm.qq.com/q/4ZGwvCI8OA)（1072603549）留下你的华为账号，加进测试名单后从应用市场安装；文字包和安卓版是同一个文件，在 App 里导入。**iPhone 版**：iOS 15 以上，还没上架 App Store。两者怎么装、和安卓版的不同见[鸿蒙版和 iPhone 版](docs/platforms.md)。
 
 ### 下一步计划
 
+- **电脑版**：Windows、macOS、Linux 的桌面输入法，和手机用同一个输入引擎，先做 Windows。
+- **上架**：鸿蒙版上华为应用市场，iPhone 版上 App Store。
 - **改进语音识别**：用真实的口音录音继续改进带口音的普通话，再支持粤语等方言。
 
 ### 许可与数据
@@ -117,31 +120,32 @@ English, and offline voice input once the voice pack is imported (or the enhance
 
 ### Features
 
-- **Whole-sentence pinyin**: full pinyin and shuangpin (小鹤, 微软, 自然码, 首道, and 乱序17 on its own 17-key keyboard) on the full keyboard, 18 keys, 14 keys of two letters each or nine keys (`64426` is 你好), or with zhuyin on nine keys or the full Dachen keyboard; abbreviations, half-typed syllables; Chinese and English mixed (on the nine, 14 and 18 keys too, by the keys of the English letters); a key tapped off-centre is corrected by where the tap fell.
-- **Stroke filter**: after the pinyin, draw a stroke on the keyboard (horizontal, vertical, left-falling, dot, turning) to keep only the candidates whose first character starts with it; more strokes narrow it down further, so no paging for a character (off by default; one or the other with glide typing).
+- **Whole-sentence pinyin**: full pinyin and shuangpin (小鹤, 微软, 自然码, 首道, and 乱序17 on its own 17-key keyboard) on the full keyboard, 18 keys, 14 keys of two letters each or nine keys (`64426` is 你好), or with zhuyin on nine keys or the full Dachen keyboard; abbreviations, half-typed syllables; Chinese and English mixed (on the nine, 14 and 18 keys too, by the keys of the English letters); a key tapped off-centre is corrected by where the tap fell; aux codes (自然码's or a table you import) pick the first character after the pinyin.
+- **Stroke filter**: after the pinyin, draw a stroke on the keyboard (horizontal, vertical, left-falling, dot, turning) to keep only the candidates whose first character starts with it; more strokes narrow it down further, so no paging for a character (off by default; one or the other with glide typing). Under the expanded candidates a bar filters by tone, by stroke or to single characters, with no stroke filter needed.
 - **Models of its own**: pinyin and English n-gram models counted from web pages; two small sentence models reorder sentences by the text before, as much computing as the phone's processor suits picked on its own, the candidates ranked as a key is pressed and never jumping after a pause.
 - **New words**: the last few years' words, curated one by one, updated with every release.
-- **Handwriting**: tap the toolbar's handwriting button and write straight on the letters of the pinyin, table or zhuyin keyboard, tap it again to stop; one character at a time, read as a sentence, so a later character puts an earlier misread right.
+- **Handwriting**: tap the toolbar's handwriting button and write straight on the letters of the pinyin, table or zhuyin keyboard, tap it again to stop; one character at a time, read as a sentence, so a later character puts an earlier misread right; all 8,105 characters of the Table of General Standard Chinese Characters can be written.
 - **Character and word cards**: long-press any Chinese candidate and its menu opens with the reading; tap it for the character's card (readings and words, radical, stroke order) or the word's (the word in pinyin and zhuyin, each character's reading). Candidates can show their pinyin or zhuyin (off by default).
 - **Code tables**: Wubi (86 or 98), Cangjie, Erbi, Ziranma, Wubi-Pinyin; candidates ordered by the text before, next-word suggestions; a slipped key that leads nowhere read by where the tap fell; a word typed a character at a time remembered with a tap.
-- **Stroke input**: characters without pinyin, by tapping their strokes (horizontal, vertical, left-falling, dot, turning) in writing order on a keyboard of their own; words by a few strokes of each character, the ones you pick moved up (not added by default: add it under the input methods).
+- **Stroke input**: characters without pinyin, by tapping their strokes (horizontal, vertical, left-falling, dot, turning) in writing order on a keyboard of their own (one mainland stroke order a character); words by a few strokes of each character, the ones you pick moved up (not added by default: add it under the input methods).
 - **English keyboard**: autocorrection (a slipped key read by where the tap fell), completions, next-word predictions.
 - **Rare characters held back**: in the groups of the Table of General Standard Chinese Characters, the rare characters you never want kept out of every Chinese candidate, prediction and voice result, a whole group or one by one (off by default).
 - **Glide typing**: one stroke for a word in English, pinyin, nine keys and the code tables (off by default).
 - **Clipboard, toolbar, fields**: a clipboard entry cut into pieces, picked by taps or a sideways swipe and typed joined, with history of any length, favourites kept for good, searched by pinyin, and the panel locked open to paste several in a row; the toolbar's buttons and their order your own; number and phone fields open a number pad, the symbol column of the number pad and the nine keys your own, URL and email fields offer suffixes and the addresses you typed.
-- **Themes, long press and swipes, an edit menu**: themes made on the web theme maker (gradients, animated backgrounds, key sounds, your own icons), skins imported from Baidu, Sogou, iFlytek, Trime and FlorisBoard (the web theme maker opens them too), a little pet in a theme that moves as you type (it can stand on the keyboard, be dragged elsewhere, and do what you set for a tap, a double tap or a swipe), 12 new built-in themes; each key's long press and swipes edited on one page for every keyboard; swipe up on the space bar for select all, copy, paste and undo, up on backspace to clear, down to bring it back; 滑选 selects across lines.
+- **Themes, long press and swipes, an edit menu**: themes made on the web theme maker (gradients, animated backgrounds, key sounds, your own icons), skins imported from Baidu, Sogou, iFlytek, Trime and FlorisBoard (the web theme maker opens them too), a little pet in a theme that moves as you type (it can stand on the keyboard, be dragged elsewhere, and do what you set for a tap, a double tap or a swipe), 12 new built-in themes; each key's long press and its up, down, left and right swipes edited on one page for every keyboard; swipe up on the space bar for select all, copy, paste and undo, up on backspace to clear, down to bring it back; 滑选 selects across lines.
 - **Emoji and small tools**: emoji among the candidates, the emoji panel searched by pinyin; quick input keeps your own phrases, a tap types one when nothing is typed; characters typed by their parts (u…), sums worked out after =, the date and time from rq/sj/xq.
 - **Your own keyboard layouts**: drag keys, change widths and merge keys in the web layout maker, for a 17-key or AZERTY board and the like, and import it to type pinyin, shuangpin, English or the tables on; the number pad and the symbols can be replaced too.
-- **Split, one-handed and floating keyboards, physical keyboards**: portrait and landscape each pick normal, split, floating or one-handed; the floating keyboard is dragged and resized; an unfolded foldable or a tablet upright is laid out as landscape; with a physical keyboard, candidates show by the cursor.
-- **Three platforms, one engine**: Android, HarmonyOS and the iPhone run the same input engine written in Rust, so the same keys give the same candidates and the same learning, and a backup (`.youmobackup`) restores on any of them; the HarmonyOS and iPhone versions lack a few things (no voice input: the iPhone's system does not allow it, HarmonyOS's is not done yet; no handwriting on the iPhone yet), see [鸿蒙版和 iPhone 版](docs/platforms.md).
-- **Offline voice** (with the voice pack, Android only): hold the space bar or tap the microphone to talk, text appearing as you speak, Mandarin and English mixed; fillers dropped, punctuation added, numbers written as usual, units as symbols if you like, and your own 「说法 → 写法」 rules; accented Mandarin understood too; letting go right after the last word keeps it, and quiet speech is heard; noise with no human voice types nothing, and a car's low rumble does not drown you out; other apps' music paused while you talk; a word of yours written for its homophone where the sentence reads right; correct a word voice got wrong and it asks whether to remember it. A recent phone can take the enhanced voice pack instead (Fun-ASR-Nano), more accurate with new words and long sentences above all. No dialects yet.
+- **Split, one-handed and floating keyboards, physical keyboards**: portrait and landscape each pick normal, split, floating or one-handed; the floating keyboard is dragged and resized; an unfolded foldable or a tablet upright is laid out as landscape, with a number side area or two symbol columns beside the nine keys and other narrow keyboards, and half-typed pinyin kept through a fold, an unfold or a turn; with a physical keyboard, candidates show by the cursor.
+- **Back and forth between the two input methods in use**: the globe key pressed after a pause goes back to the one used before, like Alt+Tab on a computer; learning Wubi or shuangpin, back to pinyin without passing English.
+- **Three platforms, one engine**: Android, HarmonyOS and the iPhone run the same input engine written in Rust, so the same keys give the same candidates and the same learning, and a backup (`.youmobackup`) restores on any of them; the HarmonyOS and iPhone versions lack a few things (no voice input nor handwriting on the iPhone: its keyboards cannot use the microphone), see [鸿蒙版和 iPhone 版](docs/platforms.md).
+- **Offline voice** (with the voice pack, on Android and HarmonyOS): hold the space bar or tap the microphone to talk, text appearing as you speak, Mandarin and English mixed; fillers dropped, punctuation added, numbers written as usual, units as symbols if you like, and your own 「说法 → 写法」 rules; accented Mandarin understood too; letting go right after the last word keeps it, and quiet speech is heard (the sensitivity can be raised); noise with no human voice types nothing, and a car's low rumble does not drown you out; other apps' music paused while you talk; a word of yours written for its homophone where the sentence reads right; correct a word voice got wrong and it asks whether to remember it. A recent phone can take the enhanced voice pack instead (Fun-ASR-Nano), more accurate with new words and long sentences above all. No dialects yet.
 - **Learns as you type**: your words and the order you pick them in, the common ones first; a passage typed whole a few times is offered on as you type its start; a long sentence in your dictionary is offered whole after its first 3 syllables; imported dictionaries (Sogou and others); 常用词 put first by you; long-press a candidate to delete, pin or block it, or move it past the first page, with an undo; what it learned is backed up on its own and can be restored on a new phone.
 
 The [user's manual](docs/README.md) (in Chinese) covers every feature and setting.
 
 ### Accuracy
 
-Pinyin top-1 (%), measured 2026-11-30 with neighbouring-key correction on (the app's default):
+Pinyin top-1 (%), measured 2026-12-15 with neighbouring-key correction on (the app's default):
 
 | | Main | Recent web | Chat | Dialog | New words |
 |---|---|---|---|---|---|
@@ -155,13 +159,15 @@ The new keyboards on the chat set (only sentences whose keys spell one reading, 
 
 ### Download
 
-The latest from [Releases](https://github.com/Sraw/youmo-ime/releases/latest): the text bundle (the APK and the text pack) about 345 MB, the voice bundle (and the voice pack) about 521 MB; the enhanced voice pack is a file of its own, taken instead of the voice pack.
-Needs an arm64 phone on Android 10 or later. The APK is about 32.4 MB; the models and dictionary are in the resource packs, imported under **Settings → Resource packs** after installing; when no pack has a new version, an upgrade is the APK alone. Actively updated; the dictionary gets new words every month.
+The latest from [Releases](https://github.com/Sraw/youmo-ime/releases/latest): the text bundle (the APK and the text pack) about 348 MB, the voice bundle (and the voice pack) about 524 MB; the enhanced voice pack is a file of its own, taken instead of the voice pack.
+Needs an arm64 phone on Android 10 or later. The APK is about 33.4 MB; the models and dictionary are in the resource packs, imported under **Settings → Resource packs** after installing; when no pack has a new version, an upgrade is the APK alone. Actively updated; the dictionary gets new words every month.
 
 **HarmonyOS**: in an AppGallery invitation test (HarmonyOS 6.0 and later). To join, leave your Huawei account in the [Telegram group](https://t.me/+ntPcjrpS1441NWEx) or the [QQ group](https://qm.qq.com/q/4ZGwvCI8OA) (1072603549); once on the testers' list, install it from AppGallery. The text pack is the same file as Android's, imported in the app. **iPhone**: iOS 15 and later, not yet on the App Store. How to install them and how they differ from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
 
 ### Next
 
+- **Desktop**: an input method for Windows, macOS and Linux on the phones' engine, Windows first.
+- **Stores**: the HarmonyOS version on AppGallery, the iPhone version on the App Store.
 - **Better voice recognition**: Mandarin with a regional accent further, from real accented speech, then dialects such as Cantonese.
 
 ### Licences and data
