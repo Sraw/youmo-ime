@@ -67,6 +67,12 @@ impl<'a> DataFile<'a> {
         Ok(file)
     }
 
+    /// The version of its kind's format a file that starts with [head] is in; none if it is no engine data file.
+    pub fn kind_version(head: &[u8]) -> Option<u32> {
+        let ours = head.len() >= Self::HEADER_BYTES && &head[..8] == Self::MAGIC && rd32(head, 8) == Self::VERSION;
+        ours.then(|| rd32(head, 20))
+    }
+
     pub fn has(&self, id: i32) -> bool {
         self.sections.contains_key(&id)
     }

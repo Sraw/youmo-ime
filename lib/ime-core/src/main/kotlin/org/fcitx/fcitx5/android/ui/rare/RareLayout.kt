@@ -4,8 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.rare
 
-import org.fcitx.fcitx5.android.engine.data.CharLevels.Level
-import org.fcitx.fcitx5.android.engine.user.RareChoice
+import org.fcitx.fcitx5.android.engine.data.CharLevel
 
 /**
  * 生僻字屏蔽's grid rows: each group's head, then if open a row per first letter and its cells (a group opened from
@@ -15,14 +14,14 @@ import org.fcitx.fcitx5.android.engine.user.RareChoice
 class RareLayout(groups: List<Group>) {
 
     /** [cells]: grid indexes in grid order. */
-    class Group(val level: Level, val cells: IntArray, val letter: (Int) -> Char, val open: Boolean, val head: Boolean = true)
+    class Group(val level: CharLevel, val cells: IntArray, val letter: (Int) -> Char, val open: Boolean, val head: Boolean = true)
 
     enum class Kind { HEAD, LETTER, CELL }
 
     // each block: where it starts, its row's kind, its group, its letter (heads: ' '), how many cells after it
     private val blockStart: IntArray
     private val blockKind: Array<Kind>
-    private val blockLevel: Array<Level>
+    private val blockLevel: Array<CharLevel>
     private val blockLetter: CharArray
     private val blockCells: IntArray
 
@@ -35,13 +34,13 @@ class RareLayout(groups: List<Group>) {
     init {
         val starts = ArrayList<Int>()
         val kinds = ArrayList<Kind>()
-        val levels = ArrayList<Level>()
+        val levels = ArrayList<CharLevel>()
         val letters = ArrayList<Char>()
         val counts = ArrayList<Int>()
         val firsts = ArrayList<Int>()
         val cells = ArrayList<Int>()
         var at = 0
-        fun block(kind: Kind, level: Level, letter: Char, from: Int, to: Int, of: IntArray) {
+        fun block(kind: Kind, level: CharLevel, letter: Char, from: Int, to: Int, of: IntArray) {
             starts += at
             kinds += kind
             levels += level
@@ -89,7 +88,7 @@ class RareLayout(groups: List<Group>) {
         return if (position == blockStart[b]) blockKind[b] else Kind.CELL
     }
 
-    fun level(position: Int): Level = blockLevel[blockOf(position)]
+    fun level(position: Int): CharLevel = blockLevel[blockOf(position)]
 
     fun letter(position: Int): Char = blockLetter[blockOf(position)]
 
@@ -144,6 +143,6 @@ class RareLayout(groups: List<Group>) {
 
     companion object {
         /** Held by default first (扩展区), so the page turned on shows held characters at its top; the file and grid keep GRID's. */
-        val ORDER: List<Level> = Level.GRID.sortedBy { it !in RareChoice.DEFAULT }
+        val ORDER: List<CharLevel> = CharLevel.GRID.sortedBy { it !in CharLevel.HELD_AT_FIRST }
     }
 }

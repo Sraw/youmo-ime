@@ -212,7 +212,7 @@ class HandwritingEngineUatTest {
             "SZWG" to "马与钙号弓", "HZZZG" to "乃杨",
         )
         val missing = examples.flatMap { (code, chars) ->
-            val shape = StrokeShape.of(code)!!
+            val shape = StrokeShape.entries.first { it.code == code }
             chars.map { it.toString() }.filter { c -> card(c, "口").strokeOrder?.contains(shape) != true }.map { "$it $code" }
         }
         assertEquals(emptyList<String>(), missing)

@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.data.TestCharLevels
+import org.fcitx.fcitx5.android.engine.data.levels
 import org.fcitx.fcitx5.android.engine.user.RareChoice.Change
 import org.fcitx.fcitx5.android.uat.RarePageUat
 import org.junit.Assert.assertEquals

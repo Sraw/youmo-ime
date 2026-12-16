@@ -4,25 +4,22 @@
  */
 package org.fcitx.fcitx5.android.core
 
-import java.io.FileNotFoundException
-import java.nio.ByteBuffer
-import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
-import org.fcitx.fcitx5.android.engine.english.EnglishText
-import org.fcitx.fcitx5.android.engine.english.EnglishDataBuilder
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMaps
 import org.fcitx.fcitx5.android.debug.TestRustDoors
-import org.fcitx.fcitx5.android.engine.platform.Blobs
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
+import org.fcitx.fcitx5.android.debug.Blobs
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.host.PunctuationTable
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.utils.appContext
 import java.io.File
+import java.io.FileNotFoundException
+import java.nio.ByteBuffer
 
 /**
  * The Rust engine on small data, with no user's files: [TYPING]'s few words, or a case's own [blobs]. Made on the host's
@@ -43,21 +40,9 @@ class TinyEngine(private val home: File, private val blobs: Blobs = TYPING) : Ko
     override fun close(waits: Boolean) = Unit
 
     companion object {
-        private val pinyin by lazy {
-            fun ids(vararg syllables: String) = IntArray(syllables.size) { Syllables.id(syllables[it]) }
-            PinyinDataBuilder()
-                .unigram("<unk>", -7f, 0f)
-                .unigram("你好", -1f, 0f).entry("你好", ids("ni", "hao"))
-                .unigram("你", -2f, 0f).entry("你", ids("ni"))
-                .unigram("好", -2f, 0f).entry("好", ids("hao"))
-                .unigram("号", -3f, 0f).entry("号", ids("hao"))
-                .unigram("尼", -3f, 0f).entry("尼", ids("ni"))
-                .build().toByteArray()
-        }
+        private val pinyin by lazy { EngineTestData.bytes(EngineTestData.WORDS) }
 
-        private val english by lazy {
-            EnglishDataBuilder().unigram("<unk>", -7f, 0f).unigram(EnglishText.START, -9f, -0.5f).unigram("hello", -1.3f, 0f).build().toByteArray()
-        }
+        private val english by lazy { EngineTestData.bytes(EngineTestData.ENGLISH) }
 
         val TYPING = Blobs { path ->
             when (path) {

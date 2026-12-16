@@ -14,14 +14,11 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.engineMissing
+import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupInfo
-import org.fcitx.fcitx5.android.engine.learn.backup.LearnBackup
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
@@ -31,6 +28,9 @@ import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
 import org.fcitx.fcitx5.android.utils.addPreference
 import org.fcitx.fcitx5.android.utils.formatDateTime
 import org.fcitx.fcitx5.android.utils.toast
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** The engine merges a restore with what the phone has ([BackupOp]); the automatic backups' switch is on the lexicon page. */
 class LearningBackupsFragment : PaddingPreferenceFragment() {
@@ -174,7 +174,7 @@ class LearningBackupsFragment : PaddingPreferenceFragment() {
             save: (String) -> Unit,
             confirm: (title: Int, message: Int, ok: () -> Unit) -> Unit = { t, m, ok -> LearningRestore.confirmDialog(ctx, t, ctx.getString(m), ok) },
         ) = confirm(title, R.string.learning_save_copy_warning) {
-            save("$prefix-${SimpleDateFormat("yyyyMMdd", Locale.ROOT).format(Date())}${LearnBackup.EXTENSION}")
+            save("$prefix-${SimpleDateFormat("yyyyMMdd", Locale.ROOT).format(Date())}${LearningFiles.BACKUP_EXTENSION}")
         }
     }
 }

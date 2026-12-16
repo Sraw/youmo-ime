@@ -13,12 +13,11 @@ import org.fcitx.fcitx5.android.data.pinyin.MergedDictionary
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeFilesManager
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
-import org.fcitx.fcitx5.android.engine.learn.LearnLog
+import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupFavorite
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupNamedPath
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupOwn
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSummary
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.errorRuntime
@@ -102,7 +101,7 @@ internal object PortableBackup {
         // left out: a compacting log, the phone's own backups, and where [copied] its source files and old logs
         if (dirs.engine.isDirectory) {
             // else a restore of the bare record would reread what was forgotten since
-            val oldLogsRead = File(dirs.engine, Engines.TABLE_LOGS_READ).exists()
+            val oldLogsRead = File(dirs.engine, LearningFiles.TABLE_LOGS_READ).exists()
             tree(dirs.engine, RestorePlan.ENGINE) { f ->
                 val path = f.relativeTo(dirs.engine).path
                 f.name.endsWith(".compacting") || path.substringBefore(File.separatorChar) in RestorePlan.OWN_DIRS || isAuxCode(path) ||
@@ -130,7 +129,7 @@ internal object PortableBackup {
     // the engine's aux_code::IMPORTED
     private const val AUX_CODE = "auxcode.txt"
 
-    private val LEARNED_FROM = setOf(LearnLog.FILE, RestorePlan.OLD_MARKER, RestorePlan.OLD_PINS_MOVED, Engines.TABLE_LOGS_READ)
+    private val LEARNED_FROM = setOf(LearningFiles.LOG, RestorePlan.OLD_MARKER, RestorePlan.OLD_PINS_MOVED, LearningFiles.TABLE_LOGS_READ)
 }
 
 /** Outside the object, which the app's start must not make: what is there at a start, a killed backup left. */

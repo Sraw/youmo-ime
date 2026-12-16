@@ -39,7 +39,7 @@ sealed class KeyAction {
         override fun toString() = "SymAction(sym=$sym, states=$states${touch?.let { ", touch=$it" }.orEmpty()})"
 
         companion object {
-            /** One of 横竖撇点折 as Strokes.KEYS has them. */
+            /** One of 横竖撇点折 as StrokeKeys.STROKES has them. */
             fun stroke(stroke: Char) = SymAction(KeySym(UNICODE + Keyboard.strokeKey(stroke)), KeyStates.Virtual)
         }
     }

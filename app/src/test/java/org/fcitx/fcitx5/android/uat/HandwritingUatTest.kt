@@ -36,7 +36,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.WordKind
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CharCard
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
-import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
+import org.fcitx.fcitx5.android.engine.strokeShapes
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
@@ -505,7 +505,7 @@ class HandwritingUatTest {
             CharCard.Row("héng", "ㄏㄥˊ", listOf("道行")),
             CharCard.Row("hàng", "ㄏㄤˋ", emptyList()),
         ),
-        "行", 6, listOf(CharCard.Part("彳", "chì"), CharCard.Part("亍", "chù")), StrokeShape.parse("P P S H H SG"),
+        "行", 6, listOf(CharCard.Part("彳", "chì"), CharCard.Part("亍", "chù")), strokeShapes("P P S H H SG"),
     )
 
     private fun held(text: String): ListPopupWindow {
@@ -626,7 +626,7 @@ class HandwritingUatTest {
                 CharCard.Row("huó", "ㄏㄨㄛˊ", listOf("和面")), CharCard.Row("huò", "ㄏㄨㄛˋ", listOf("和稀泥")), CharCard.Row("hú", "ㄏㄨˊ", emptyList()),
                 CharCard.Row("huo", "˙ㄏㄨㄛ", emptyList()),
             ),
-            "口", 8, listOf(CharCard.Part("禾", "hé"), CharCard.Part("口", "kǒu")), StrokeShape.parse("P H S P D S HZ H"),
+            "口", 8, listOf(CharCard.Part("禾", "hé"), CharCard.Part("口", "kǒu")), strokeShapes("P H S P D S HZ H"),
         ))
         start()
         h.emit(HostEvent.ClientPreedit(FormattedText(arrayOf("乾"), intArrayOf(0), 1)))

@@ -4,7 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.shortcut
 
-import org.fcitx.fcitx5.android.engine.stroke.Strokes
+import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -34,7 +34,7 @@ class KeyShortcutsTest {
     @Test
     fun theStrokesAreTheEnginesFive() {
         val strokes = KeyCommand.entries.filter { it.stroke != null }
-        assertEquals(Strokes.KEYS, strokes.map { it.stroke }.joinToString(""))
+        assertEquals(StrokeKeys.STROKES, strokes.map { it.stroke }.joinToString(""))
         assertEquals(strokes, KeyCommand.entries.filter { it.group == KeyCommand.Group.Stroke })
         assertEquals(listOf("stroke_h", "stroke_s", "stroke_p", "stroke_n", "stroke_z"), strokes.map { it.key })
         assertTrue(strokes.none { it.readsField })

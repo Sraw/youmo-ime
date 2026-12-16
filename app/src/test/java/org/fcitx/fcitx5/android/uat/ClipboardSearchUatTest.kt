@@ -14,11 +14,11 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
-import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.KeyStates
+import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.syllable
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardSearchUi
@@ -91,7 +91,7 @@ class ClipboardSearchUatTest {
     private fun readings() {
         h.api.charSyllables = mapOf(
             '公' to "gong", '园' to "yuan", '散' to "san", '步' to "bu", '北' to "bei", '京' to "jing", '行' to "xing",
-        ).entries.associate { (c, s) -> c.code to intArrayOf(Syllables.id(s)) } + ('行'.code to intArrayOf(Syllables.id("xing"), Syllables.id("hang")))
+        ).entries.associate { (c, s) -> c.code to intArrayOf(syllable(s)) } + ('行'.code to intArrayOf(syllable("xing"), syllable("hang")))
     }
 
     private fun favorite(text: String) {
@@ -358,7 +358,7 @@ class ClipboardSearchUatTest {
     @Uat("TB-80")
     fun readingsThatCannotBeSpelledLeaveTheLatinLettersToFind() {
         h.start()
-        h.api.charSyllables = mapOf('公'.code to intArrayOf(Int.MAX_VALUE, Syllables.id("gong")), '园'.code to intArrayOf(Syllables.id("yuan")))
+        h.api.charSyllables = mapOf('公'.code to intArrayOf(Int.MAX_VALUE, syllable("gong")), '园'.code to intArrayOf(syllable("yuan")))
         h.copied("公园")
         h.copied("my Gmail")
         h.clipboard("my Gmail")

@@ -265,6 +265,13 @@ const COMMANDS: &[Command] = &[
         run: learner::history,
     },
     Command {
+        name: "history-log",
+        usage: "<pinyin.data> <history.txt> <learn.log>",
+        operands: (3, 3),
+        options: "",
+        run: learner::history_log,
+    },
+    Command {
         name: "predict-set",
         usage: "<pinyin.data> <set.tsv> <predict.tsv>",
         operands: (3, 3),

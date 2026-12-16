@@ -55,8 +55,17 @@ struct Region {
     length: u64,
 }
 
+/// A file the app [opened], mapped.
+pub(crate) fn map_opened(opened: Answer, path: &str) -> io::Result<Bytes> {
+    region_of(opened, path)?.map(path)
+}
+
 fn open_region(listener: &dyn EngineListener, path: &str) -> io::Result<Region> {
-    match listener.open(path.to_string()) {
+    region_of(listener.open(path.to_string()), path)
+}
+
+fn region_of(opened: Answer, path: &str) -> io::Result<Region> {
+    match opened {
         Answer::Region { fd, offset, length } => {
             if fd < 0 {
                 return Err(io::Error::new(io::ErrorKind::NotFound, format!("{path}: no descriptor")));

@@ -8,7 +8,6 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,7 +38,7 @@ class ShuangpinLatinUatTest {
         "$scheme ${keys?.tag() ?: if (scheme == EngineSettings.LUAN17) "hardware keys" else "26 keys"}"
 
     private fun code(scheme: String, vararg pinyin: String) =
-        pinyin.joinToString("") { EngineSettings.SCHEMES.getValue(scheme).encode(Syllables.id(it))!! }
+        pinyin.joinToString("") { ShuangpinKeys.of(EngineSettings.SCHEMES.getValue(scheme), it) }
 
     private fun replay(scheme: String, latin: Boolean = true, keysShown: Boolean = false) =
         EngineReplay(settings(EngineSettings(shuangpin = scheme, latinWords = latin, shuangpinKeysShown = keysShown)), im = InputMethodCatalog.SHUANGPIN)

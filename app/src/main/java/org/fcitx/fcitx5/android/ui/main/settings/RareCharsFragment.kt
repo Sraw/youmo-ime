@@ -34,12 +34,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.R as MaterialR
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
-import java.io.IOException
-import java.text.NumberFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -47,7 +44,7 @@ import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
-import org.fcitx.fcitx5.android.engine.data.CharLevels.Level
+import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.ui.cards.CardColumns
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.settings.RareCharsViewModel.Page
@@ -72,6 +69,9 @@ import org.fcitx.fcitx5.android.utils.styledColor
 import org.fcitx.fcitx5.android.utils.toast
 import splitties.dimensions.dp
 import timber.log.Timber
+import java.io.IOException
+import java.text.NumberFormat
+import com.google.android.material.R as MaterialR
 
 /** Changes stay on the page and are saved on [onStop]; a later version's file is shown, not changed. */
 class RareCharsFragment : Fragment(), SearchAnchors {
@@ -87,7 +87,7 @@ class RareCharsFragment : Fragment(), SearchAnchors {
     private lateinit var message: TextView
     private lateinit var status: TextView
     private lateinit var cardScroll: ScrollView
-    private val cards = LinkedHashMap<Level, GroupCard>()
+    private val cards = LinkedHashMap<CharLevel, GroupCard>()
     private lateinit var head: LinearLayout
     private lateinit var headStrip: CheckStrip
     private lateinit var headNotes: TextView
@@ -98,7 +98,7 @@ class RareCharsFragment : Fragment(), SearchAnchors {
 
     private var page: Page? = null
     private var layout = RareLayout(emptyList())
-    private var found = emptyMap<Level, Int>()
+    private var found = emptyMap<CharLevel, Int>()
     private var drag: DragRange? = null
     // a long press with no finger down (a screen reader's, a held Enter) is no drag, which only a lift ends
     private var fingerDown = false
@@ -379,7 +379,7 @@ class RareCharsFragment : Fragment(), SearchAnchors {
         adapter.notifyItemRangeChanged(0, adapter.itemCount, PAYLOAD_STATE)
     }
 
-    private fun showStrip(strip: CheckStrip, page: Page, level: Level, held: Int) {
+    private fun showStrip(strip: CheckStrip, page: Page, level: CharLevel, held: Int) {
         val total = page.total(level)
         val box = when (held) {
             0 -> Box.NONE
@@ -403,9 +403,9 @@ class RareCharsFragment : Fragment(), SearchAnchors {
         strip.setUsable(editable(page), if (page.readOnly) CheckStrip.DISABLED_ALPHA else OFF_ALPHA)
     }
 
-    private fun showHead(page: Page, level: Level) {
+    private fun showHead(page: Page, level: CharLevel) {
         showStrip(headStrip, page, level, page.edits.heldIn(level))
-        val unread = page.grid.unread[Level.GRID.indexOf(level)]
+        val unread = page.grid.unread[CharLevel.GRID.indexOf(level)]
         val unshown = page.unshown.getValue(level)
         val notes = listOfNotNull(
             unread.takeIf { it > 0 }?.let { getString(R.string.rare_chars_unread, number.format(it)) },
@@ -418,7 +418,7 @@ class RareCharsFragment : Fragment(), SearchAnchors {
 
     private fun editable(page: Page) = !page.readOnly && page.edits.choice.on
 
-    private fun checkGroup(level: Level) {
+    private fun checkGroup(level: CharLevel) {
         val page = page ?: return
         if (!editable(page)) return
         val before = held(page)
@@ -426,7 +426,7 @@ class RareCharsFragment : Fragment(), SearchAnchors {
     }
 
     @VisibleForTesting
-    internal fun open(level: Level) {
+    internal fun open(level: CharLevel) {
         val page = page ?: return
         if (viewModel.opened != null) return
         // with the keyboard on the hidden search, typing would go on searching unseen
@@ -456,7 +456,7 @@ class RareCharsFragment : Fragment(), SearchAnchors {
         viewModel.scrolls[level] = first to (manager.findViewByPosition(first)?.top ?: 0) - list.paddingTop
     }
 
-    private fun restoreScroll(level: Level) {
+    private fun restoreScroll(level: CharLevel) {
         val (at, offset) = viewModel.scrolls[level] ?: (0 to 0)
         (list.layoutManager as GridLayoutManager).scrollToPositionWithOffset(at.coerceIn(0, maxOf(0, layout.size - 1)), offset)
     }
@@ -530,7 +530,7 @@ class RareCharsFragment : Fragment(), SearchAnchors {
         if (page.edits.undo(undo)) showState()
     }
 
-    private fun held(page: Page) = Level.GRID.sumOf { page.edits.heldIn(it) }
+    private fun held(page: Page) = CharLevel.GRID.sumOf { page.edits.heldIn(it) }
 
     @VisibleForTesting
     internal fun reset() {
@@ -787,17 +787,17 @@ class RareCharsFragment : Fragment(), SearchAnchors {
                 PageEntry(context.getString(R.string.rare_chars_reset), "view:rare/reset", where = R.string.search_where_menu),
             )
 
-        fun groupName(level: Level) = when (level) {
-            Level.L3 -> R.string.rare_group_l3
-            Level.TRAD -> R.string.rare_group_trad
-            Level.OUT -> R.string.rare_group_out
+        fun groupName(level: CharLevel) = when (level) {
+            CharLevel.L3 -> R.string.rare_group_l3
+            CharLevel.TRAD -> R.string.rare_group_trad
+            CharLevel.OUT -> R.string.rare_group_out
             else -> R.string.rare_group_ext
         }
 
-        fun groupAbout(level: Level) = when (level) {
-            Level.L3 -> R.string.rare_group_l3_about
-            Level.TRAD -> R.string.rare_group_trad_about
-            Level.OUT -> R.string.rare_group_out_about
+        fun groupAbout(level: CharLevel) = when (level) {
+            CharLevel.L3 -> R.string.rare_group_l3_about
+            CharLevel.TRAD -> R.string.rare_group_trad_about
+            CharLevel.OUT -> R.string.rare_group_out_about
             else -> R.string.rare_group_ext_about
         }
     }

@@ -4,8 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
-import kotlin.random.Random
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.host.QuickPhraseFiles
 import org.fcitx.fcitx5.android.host.QuickPhraseStore
@@ -17,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import kotlin.random.Random
 
 /** panel_door.rs's doors; the rules themselves are held by the golden files of their crates' own tests. */
 class RustPanelsTest {
@@ -97,7 +97,7 @@ class RustPanelsTest {
     @Test
     fun itsSearch() {
         val readings = mapOf('你' to listOf("ni"), '好' to listOf("hao"), '女' to listOf("nv", "ru"), '略' to listOf("lve"), '长' to listOf("chang", "zhang"), '公' to listOf("gong"), '园' to listOf("yuan"))
-            .map { (c, r) -> c.code to r.map(Syllables::id).toIntArray() }.toMap()
+            .map { (c, r) -> c.code to r.flatMap { CommonWords.syllables(c.toString(), it)!!.toList() }.toIntArray() }.toMap()
         val rust = RustClipboardSearch(readings)
         var found = 0
         repeat(RUNS * 2) {

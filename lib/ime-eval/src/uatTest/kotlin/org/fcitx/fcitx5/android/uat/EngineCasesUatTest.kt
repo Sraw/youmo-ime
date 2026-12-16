@@ -15,20 +15,19 @@ import org.fcitx.fcitx5.android.engine.learn.control.WordKind
 import org.fcitx.fcitx5.android.engine.pinyin.Near
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Offer
-import org.fcitx.fcitx5.android.engine.runtime.TableSettings
-import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 
 /** uat/'s cases of the engine alone that no other class here has, over the app's data. */
 class EngineCasesUatTest {
@@ -377,7 +376,7 @@ class EngineCasesUatTest {
         for ((scheme, s) in listOf(ShuangpinScheme.ZIRANMA to EngineSettings.ZIRANMA, ShuangpinScheme.LUAN17 to EngineSettings.LUAN17)) {
             with(HostReplay(settings(EngineSettings(shuangpin = s)), im = InputMethodCatalog.SHUANGPIN)) {
                 assertTrue(core.sendKey('U'.code, HostKeyStates.SHIFT))
-                val shui = checkNotNull(scheme.encode(Syllables.id("shui")))
+                val shui = ShuangpinKeys.of(scheme, "shui")
                 (shui + shui + shui).forEach { hardware(it.code) }
                 assertEquals("U shui shui shui", preedit)
                 assertTrue("$s $page", "淼" in page)
@@ -547,7 +546,7 @@ class EngineCasesUatTest {
     @Test
     @Uat("PY-114")
     fun aSentenceBlockedLeavesItsCharactersAndComesBackRestored() {
-        val shuangpin = checkNotNull(ShuangpinScheme.ZIRANMA.encode(Syllables.id("a"))) + checkNotNull(ShuangpinScheme.ZIRANMA.encode(Syllables.id("zhi")))
+        val shuangpin = ShuangpinKeys.of(ShuangpinScheme.ZIRANMA, "a") + ShuangpinKeys.of(ShuangpinScheme.ZIRANMA, "zhi")
         val keys = listOf(InputMethodCatalog.PINYIN to "azhi", InputMethodCatalog.SHUANGPIN to shuangpin)
         for ((im, azhi) in keys) with(EngineReplay(im = im)) {
             val made = "啊之"

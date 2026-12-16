@@ -7,13 +7,11 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
-import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
@@ -172,7 +170,7 @@ class ShuangpinUatTest {
         val base = engines.settings.copy(modelLevel = ModelLevel.LOW)
         val im = InputMethodCatalog.SHUANGPIN
         fun typed(scheme: ShuangpinScheme, letters: NineKeyLetters?) = CHAT.map { (syllables, context) ->
-            val keys = syllables.split(' ').joinToString("") { checkNotNull(scheme.encode(Syllables.id(it))) }
+            val keys = syllables.split(' ').joinToString("") { ShuangpinKeys.of(scheme, it) }
             (letters?.let { l -> keys.map(l::key).joinToString("") } ?: keys) to context
         }
         fun keys(keys: String) = keys.codePoints().toArray().map { engines.onEvent(im, EngineEvent.CHAR, it) }.last()
@@ -193,7 +191,7 @@ class ShuangpinUatTest {
             val name = EngineSettings.SCHEMES.entries.first { it.value == scheme }.key
             val keyboards = listOf<NineKeyLetters?>(null) + GROUPED.filter { it != NineKeyLetters.G14 || ImKeyboards.has14(scheme) }
             for (letters in keyboards) {
-                val codes = (0 until Syllables.count).mapNotNull { scheme.encode(it) }.distinct()
+                val codes = ShuangpinKeys.all(scheme).distinct()
                     .map { code -> letters?.let { l -> code.map(l::key).joinToString("") } ?: code }.distinct()
                 // 双拼's 14 keys have codes of their own
                 fun sent(input: String) = if (letters == NineKeyLetters.G14) String(IntArray(input.length) { Keyboard.shuangpin14Key(input[it]) }, 0, input.length) else input
@@ -545,7 +543,7 @@ class ShuangpinUatTest {
         assertEquals(second, typed(shi).first())
         // learned under the 18 keys' own kind, not the full keyboard's
         val record = String(UatEngines.learningRecord(), Charsets.UTF_8)
-        assertTrue(Kinds.shuangpinKeys("Ziranma", NineKeyLetters.G18.tag()) in record)
+        assertTrue("spk:Ziranma:${NineKeyLetters.G18.tag()}" in record)
         // the full keyboard's order (sp:) as it was: nothing of the 18 keys' (spk:) learning
         assertEquals(full, typed("ui").take(5))
     }

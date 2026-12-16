@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.core
 
 import kotlinx.coroutines.flow.SharedFlow
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -16,13 +15,12 @@ import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CardReading
 import org.fcitx.fcitx5.android.engine.reading.CharCard
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceSet
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.user.RareGrid
-import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
+import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.voice.VoiceEdits
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
@@ -253,7 +251,7 @@ interface LexiconApi {
     suspend fun forgetEnglishWords(texts: List<String>)
 
     /** [lines] are read on fcitx's thread: give a local file, not a provider's stream, whose slowness would hold up the keyboard. */
-    suspend fun importUserWords(lines: Sequence<String>, fileName: String): Engines.Imported
+    suspend fun importUserWords(lines: Sequence<String>, fileName: String): ImportLayer.Imported
 
     suspend fun importBatches(): List<ImportLayer.Batch>
 

@@ -10,8 +10,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
 import org.fcitx.fcitx5.android.input.HostKeyboardRule
 import org.fcitx.fcitx5.android.input.keyboard.DoubleSpaceText
 import org.junit.Assert.assertEquals
@@ -39,14 +38,7 @@ class DoubleSpacePinyinUatTest {
     private val h get() = host.h
     private val fcitx get() = host.fcitx
 
-    private fun pinyin() = PinyinDataBuilder()
-        .unigram("<unk>", -7f, 0f)
-        .unigram("你", -2f, 0f)
-        .entry("你", intArrayOf(Syllables.id("ni")))
-        .unigram("好", -2f, 0f).entry("好", intArrayOf(Syllables.id("hao")))
-        .unigram("你好", -1f, 0f).entry("你好", intArrayOf(Syllables.id("ni"), Syllables.id("hao")))
-        .build()
-        .toByteArray()
+    private fun pinyin() = EngineTestData.bytes(EngineTestData.WORDS)
 
     private fun on(choice: DoubleSpaceText) {
         AppPrefs.getInstance().keyboard.doubleSpace.setValue(choice)

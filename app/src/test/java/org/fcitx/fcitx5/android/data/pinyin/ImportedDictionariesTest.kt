@@ -109,14 +109,6 @@ class ImportedDictionariesTest {
     }
 
     @Test
-    fun oneTooLargeForTheHeapIsPutAsideNotReadAgain() {
-        File(dir, "huge.dict").writeBytes(extra)
-        ImportedDictionaries.migrate(dir) { throw OutOfMemoryError("Java heap space") }
-        assertEquals(listOf(".libime"), names())
-        assertEquals(listOf("huge.dict"), aside())
-    }
-
-    @Test
     fun anEmptyDictionaryIsOnlyPutAside() {
         // libime's format, version 1: magic, version, a trie with no node
         File(dir, "empty.dict").writeBytes(byteArrayOf(0, 0x0f, 0xc6.toByte(), 0x13, 0, 0, 0, 1) + ByteArray(20))
@@ -138,12 +130,12 @@ class ImportedDictionariesTest {
             listOf(Unread("corrupt.dict.disable", Unread.Reason.DAMAGED), Unread("empty.dict", Unread.Reason.NO_WORDS)),
             ImportedDictionaries.unread(dir).sortedBy { it.fileName },
         )
-        File(dir, "huge.dict").writeBytes(extra)
-        ImportedDictionaries.migrate(dir) { throw OutOfMemoryError("Java heap space") }
+        File(dir, "later.dict").writeBytes(extra.copyOf(30))
+        ImportedDictionaries.migrate(dir)
         // after those before, all kept until told
         assertEquals(3, ImportedDictionaries.unread(dir).size)
-        assertEquals(Unread("huge.dict", Unread.Reason.TOO_LARGE), ImportedDictionaries.unread(dir).last())
-        assertEquals(listOf("corrupt.dict.disable", "empty.dict", "good.dict", "huge.dict", "taken.dict"), aside())
+        assertEquals(Unread("later.dict", Unread.Reason.DAMAGED), ImportedDictionaries.unread(dir).last())
+        assertEquals(listOf("corrupt.dict.disable", "empty.dict", "good.dict", "later.dict", "taken.dict"), aside())
     }
 
     @Test
@@ -206,16 +198,12 @@ class ImportedDictionariesTest {
     }
 
     @Test
-    fun oneAnOlderMigrationPutAsideThatRunsTheHeapOutOrCannotBeReadIsNotedSo() {
+    fun oneAnOlderMigrationPutAsideThatCannotBeReadIsNotedSo() {
         val libime = File(dir, ImportedDictionaries.LIBIME).apply { mkdir() }
-        File(libime, "huge.dict").writeBytes(extra)
         File(libime, "lost.dict").writeBytes(extra.copyOf(30))
-        ImportedDictionaries.migrate(dir) { data ->
-            if (data.size == extra.size) throw OutOfMemoryError("Java heap space")
-            throw IOException("I/O error")
-        }
+        ImportedDictionaries.migrate(dir) { _, _ -> throw IOException("I/O error") }
         assertEquals(
-            listOf(Unread("huge.dict", Unread.Reason.TOO_LARGE), Unread("lost.dict", Unread.Reason.UNKNOWN)),
+            listOf(Unread("lost.dict", Unread.Reason.UNKNOWN)),
             ImportedDictionaries.unread(dir),
         )
     }

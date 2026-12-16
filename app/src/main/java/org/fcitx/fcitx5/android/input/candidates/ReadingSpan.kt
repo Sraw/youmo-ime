@@ -14,8 +14,6 @@ import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.style.ReplacementSpan
-import org.fcitx.fcitx5.android.engine.reading.CandidateReadings.Companion.MORE
-import org.fcitx.fcitx5.android.engine.reading.CandidateReadings.Companion.SEPARATOR
 import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
 import org.fcitx.fcitx5.android.input.bar.ReadingLine
 import org.fcitx.fcitx5.android.input.keyboard.canvas.lruMap
@@ -23,6 +21,10 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+
+// as the engine writes a character's readings: hé/hè…
+private const val SEPARATOR = '/'
+private const val MORE = '…'
 
 /**
  * Pinyin over the characters, a word's laid out together ([ReadingLine]: one gap between syllables, the characters never

@@ -8,8 +8,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.input.HostKeyboardRule
@@ -38,15 +37,7 @@ class AsideNamesUatTest {
     private val h get() = host.h
     private val fcitx get() = host.fcitx
 
-    private fun pinyin() = PinyinDataBuilder()
-        .unigram("<unk>", -7f, 0f)
-        .unigram("大雨", -1f, 0f).entry("大雨", intArrayOf(Syllables.id("da"), Syllables.id("yu")))
-        .unigram("大于", -1.5f, 0f).entry("大于", intArrayOf(Syllables.id("da"), Syllables.id("yu")))
-        .unigram("大", -3f, 0f).entry("大", intArrayOf(Syllables.id("da")))
-        .unigram("毛", -1f, 0f).entry("毛", intArrayOf(Syllables.id("mao")))
-        .unigram("猫", -1.5f, 0f).entry("猫", intArrayOf(Syllables.id("mao")))
-        .build()
-        .toByteArray()
+    private fun pinyin() = EngineTestData.bytes(EngineTestData.WORDS)
 
     private fun on(symbols: Boolean) {
         val data = pinyin()

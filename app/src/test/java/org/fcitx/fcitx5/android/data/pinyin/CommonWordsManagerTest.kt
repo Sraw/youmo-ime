@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.data.pinyin
 
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
+import org.fcitx.fcitx5.android.engine.without
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue

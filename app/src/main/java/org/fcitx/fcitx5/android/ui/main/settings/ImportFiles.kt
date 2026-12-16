@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Context
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.engine.user.WordLists
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -31,7 +31,7 @@ internal fun InputStream.readImported(max: Int = MAX_IMPORTED): ByteArray =
 
 /** The picker offers every file: one that is no text (a picture, a pack) an IOException saying so, which [showingFileErrors] shows. */
 internal fun importedText(ctx: Context, bytes: ByteArray): String =
-    WordLists.decodeText(bytes) ?: throw IOException(ctx.getString(R.string.import_not_text))
+    ImportedText.decodeText(bytes) ?: throw IOException(ctx.getString(R.string.import_not_text))
 
 /** Null where its first [head] bytes are not what [accepts] takes (never read further) or it is over [max]. */
 internal fun InputStream.readPicked(head: Int, max: Int, accepts: (ByteArray) -> Boolean): ByteArray? {

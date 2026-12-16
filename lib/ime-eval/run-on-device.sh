@@ -14,7 +14,8 @@
 # keys' (shuangpin --keys 18|14|nine, ime=engine-shuangpin), zy9 or zy 注音九键's or 大千's (zhuyin --keys nine|full,
 # ime=engine-pinyin, which hands them on), each as its keyboard sends them. HISTORY=<words.txt> types on that history,
 # words typed before the run as youmo-eval's --history reads them (`youmo-eval history <pinyin.data> <n> <words.txt>` makes
-# one of the dictionary's likeliest n): pushed to the app's eval dir, it replaces the app's learning record (EngineEvalRunner).
+# one of the dictionary's likeliest n): EVAL=<youmo-eval> DATA=<pinyin.data> make it a learning record, which replaces
+# the app's (EngineEvalRunner).
 # LEVEL=low|medium|high types at that 性能档位 with no emoji (the app's put back after it) into <set>-<ime>-<level>.tsv. A set given as a
 # path to a .tsv (one youmo-eval made, as tier-guard.sh --device does) is pushed to the eval dir and typed from there.
 set -euo pipefail
@@ -82,10 +83,13 @@ if [ -n "$SET_FILE" ]; then
 fi
 HISTORY_NAME=
 if [ -n "${HISTORY:-}" ]; then
-    # the runner reads <name>.txt from its eval dir before its test assets (R27 F8530)
+    : "${EVAL:?EVAL: youmo-eval (cargo build --release -p youmo-eval), to make HISTORY a learning record}" "${DATA:?DATA: the pinyin data}"
     HISTORY_NAME=$(basename "$HISTORY" .txt)
+    HISTORY_LOG=$(mktemp -d)/learn.log
+    "$EVAL" history-log "$DATA" "$HISTORY" "$HISTORY_LOG"
     adb shell mkdir -p "$EVAL_DIR"
-    adb push "$HISTORY" "$EVAL_DIR/$HISTORY_NAME.txt" >/dev/null
+    adb push "$HISTORY_LOG" "$EVAL_DIR/$HISTORY_NAME.log" >/dev/null
+    rm -r "$(dirname "$HISTORY_LOG")"
 fi
 # NINE=1 alone types the nine keys: NINE=0 is off, as INSTALL=0 is (review F8208)
 [ "${NINE:-0}" = 1 ] || NINE=
@@ -94,7 +98,7 @@ REPORT=$(adb shell am instrument -w -e class org.fcitx.fcitx5.android.EngineEval
     -e evalSet "$SET" -e evalIme "$IME" ${NINE:+-e evalNine true} ${GROUPED:+-e evalGrouped "$GROUPED"} \
     ${HISTORY_NAME:+-e evalHistory "$HISTORY_NAME"} ${LEVEL:+-e evalLevel "$LEVEL"} "$PKG.test/androidx.test.runner.AndroidJUnitRunner")
 # not left to be read by a later run that names the same history or set in the assets
-[ -z "$HISTORY_NAME" ] || adb shell rm -f "$EVAL_DIR/$HISTORY_NAME.txt"
+[ -z "$HISTORY_NAME" ] || adb shell rm -f "$EVAL_DIR/$HISTORY_NAME.log"
 [ -z "$SET_FILE" ] || adb shell rm -f "$EVAL_DIR/$SET.tsv"
 if ! grep -q "^OK (1 test)" <<<"$REPORT"; then
     echo "$REPORT" >&2

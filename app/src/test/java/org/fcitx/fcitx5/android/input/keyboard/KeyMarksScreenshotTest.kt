@@ -10,11 +10,10 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
-import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustTables
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
-import org.fcitx.fcitx5.android.engine.table.TableRoots
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.Rule
@@ -94,7 +93,7 @@ class KeyMarksScreenshotTest {
         shoot("full_compact_one_handed", KeyMarkPosition.TopRight, KeyMarkPosition.BottomRight, boards[0].second)
         val wubi = InputMethodEntry(InputMethodCatalog.WUBI, "五笔", "", "五", "zh_CN")
         try {
-            val names = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, TableRoots.WUBI86)
+            val names = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.WUBI))
             shoot("wubi_compact_one_handed", KeyMarkPosition.TopRight, KeyMarkPosition.BottomLeft, wubi to null, names)
         } finally {
             EngineState.tableKeyboardState.value = null

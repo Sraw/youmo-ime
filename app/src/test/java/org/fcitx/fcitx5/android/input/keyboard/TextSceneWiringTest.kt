@@ -13,9 +13,9 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustTables
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
-import org.fcitx.fcitx5.android.engine.table.TableRoots
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
@@ -101,15 +101,15 @@ class TextSceneWiringTest {
 
     @Test
     fun wubisKeysWithItsRootsAndLookUp() {
-        val ids = compare("wubi", entry(InputMethodCatalog.WUBI, "五笔"), TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, TableRoots.WUBI86))
+        val ids = compare("wubi", entry(InputMethodCatalog.WUBI, "五笔"), TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.WUBI)))
         assertTrue(ids.toString(), "lookup" in ids)
-        val on = compare("wubi on", entry(InputMethodCatalog.WUBI, "五笔"), TableKeyboard(InputMethodCatalog.WUBI, emptySet(), true, KeyLabels.NAMES, TableRoots.WUBI86), composing = true)
+        val on = compare("wubi on", entry(InputMethodCatalog.WUBI, "五笔"), TableKeyboard(InputMethodCatalog.WUBI, emptySet(), true, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.WUBI)), composing = true)
         assertTrue(on.toString(), "lookup-on" in on && "confirm" in on)
     }
 
     @Test
     fun cangjiesKeysWithItsStar() {
-        val ids = compare("cangjie", entry(InputMethodCatalog.CANGJIE, "仓颉"), TableKeyboard(InputMethodCatalog.CANGJIE, setOf('*'), false, KeyLabels.NAMES, TableRoots.CANGJIE))
+        val ids = compare("cangjie", entry(InputMethodCatalog.CANGJIE, "仓颉"), TableKeyboard(InputMethodCatalog.CANGJIE, setOf('*'), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.CANGJIE)))
         assertTrue(ids.toString(), "star" in ids)
     }
 
@@ -136,7 +136,7 @@ class TextSceneWiringTest {
     @Test
     fun aLetterUnderItsRootsShowsItsLetter() {
         KeyboardHarness(im = entry(InputMethodCatalog.WUBI, "五笔")).start().use { h ->
-            EngineState.tableKeyboardState.value = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, TableRoots.WUBI86)
+            EngineState.tableKeyboardState.value = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.WUBI))
             h.idle()
             h.relayout()
             val g = h.keys().single { it.id == "g" }

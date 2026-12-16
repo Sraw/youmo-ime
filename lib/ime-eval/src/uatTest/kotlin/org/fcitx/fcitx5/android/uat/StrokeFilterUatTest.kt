@@ -8,7 +8,6 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,7 +46,7 @@ class StrokeFilterUatTest {
         // the first characters of all kept start with 丿 as the mainland writes them
         for (c in candidates.take(60)) {
             val order = engines.charCardOf(c, null)?.strokeOrder ?: continue
-            assertEquals("$c ${StrokeShape.shown(order)}", 3, order.first().kind)
+            assertEquals("$c ${order.joinToString("") { it.shown.toString() }}", 3, order.first().kind)
         }
     }
 

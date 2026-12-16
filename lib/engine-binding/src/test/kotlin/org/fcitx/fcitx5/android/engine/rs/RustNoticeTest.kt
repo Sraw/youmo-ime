@@ -4,9 +4,8 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
-import kotlin.random.Random
 import org.fcitx.fcitx5.android.engine.learn.Code
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker
+import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.learn.control.MenuItem
@@ -21,11 +20,12 @@ import org.fcitx.fcitx5.android.input.NoticeState
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardSizes
-import org.fcitx.fcitx5.android.scene.theme.KeyboardSizes as ThemeSizes
 import org.fcitx.fcitx5.android.scene.theme.Twin
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import kotlin.random.Random
+import org.fcitx.fcitx5.android.scene.theme.KeyboardSizes as ThemeSizes
 
 /** notice_door.rs's doors; the rules themselves are held by the golden files of their crates' own tests. */
 class RustNoticeTest {
@@ -43,7 +43,7 @@ class RustNoticeTest {
     private fun <T> orNull(of: () -> T): T? = if (random.nextInt(4) == 0) null else of()
 
     private fun why() = Why(
-        orNull { HabitRanker.Tier.entries.random(random) }, random.nextInt(4), orNull { Code(KINDS.random(random), "ni") }, if (random.nextInt(4) == 0) "你好" else "",
+        orNull { Tier.entries.random(random) }, random.nextInt(4), orNull { Code(KINDS.random(random), "ni") }, if (random.nextInt(4) == 0) "你好" else "",
         one(), one(), random.nextInt(4) == 0,
     )
 

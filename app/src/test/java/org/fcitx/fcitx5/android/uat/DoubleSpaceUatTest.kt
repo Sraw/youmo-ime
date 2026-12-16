@@ -14,9 +14,8 @@ import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
-import org.fcitx.fcitx5.android.engine.platform.Blobs
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
+import org.fcitx.fcitx5.android.debug.Blobs
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.DoubleSpaceText
@@ -151,11 +150,7 @@ class DoubleSpaceUatTest {
         // a first page of words, then 你
         val NI = Blobs { path ->
             if (path != InputMethodCatalog.PINYIN_DATA) throw FileNotFoundException(path)
-            val (ni, hao) = Syllables.id("ni") to Syllables.id("hao")
-            val words = listOf("你好", "拟好", "尼好", "泥好", "你号", "拟号", "尼号")
-            val data = PinyinDataBuilder().unigram("<unk>", -7f, 0f).unigram("你", -2f, 0f).entry("你", intArrayOf(ni))
-            for (w in words) data.unigram(w, -2f, 0f).entry(w, intArrayOf(ni, hao))
-            ByteBuffer.wrap(data.build().toByteArray())
+            ByteBuffer.wrap(EngineTestData.bytes(EngineTestData.NI))
         }
     }
 }

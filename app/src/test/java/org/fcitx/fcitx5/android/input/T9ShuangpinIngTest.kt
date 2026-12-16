@@ -13,9 +13,8 @@ import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -44,14 +43,7 @@ class T9ShuangpinIngTest {
     private val keyboard get() = AppPrefs.getInstance().keyboard
     private val schemeWas = EngineState.shuangpinScheme
 
-    private val pinyin = PinyinDataBuilder()
-        .unigram("<unk>", -7f, 0f)
-        .unigram("应", -2f, 0f)
-        .unigram("一", -2.5f, 0f)
-        .entry("应", intArrayOf(Syllables.id("ying")))
-        .entry("一", intArrayOf(Syllables.id("yi")))
-        .build()
-        .toByteArray()
+    private val pinyin = EngineTestData.bytes(EngineTestData.WORDS)
 
     private fun side(home: File) = TinyEngine(home, { path ->
         if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(pinyin) else throw FileNotFoundException(path)

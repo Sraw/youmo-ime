@@ -12,15 +12,16 @@ import org.fcitx.fcitx5.android.data.pack.AppData
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.pack.PackUnavailableException
 import org.fcitx.fcitx5.android.data.pinyin.CommonWordsManager
-import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.data.pinyin.CustomPhraseManager
 import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries
 import org.fcitx.fcitx5.android.data.pinyin.MergedDictionary
+import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.restoreDirectory
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
 import org.fcitx.fcitx5.android.engine.glide.Glide
+import org.fcitx.fcitx5.android.engine.learn.KeptAside
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -28,18 +29,17 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
+import org.fcitx.fcitx5.android.engine.rs.HostAnswered
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.runtime.EngineAdditions
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineRemaking
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.EngineSlot
-import org.fcitx.fcitx5.android.engine.rs.HostAnswered
 import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailable
 import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailableException
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.OwnKeysTurn
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.store.RecordStore
 import org.fcitx.fcitx5.android.engine.store.Unsaved
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.input.handwriting.handwritingCannotLoad
@@ -55,7 +55,6 @@ import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
-import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 
 /**
  * ime-core's input methods for one [KotlinHost]. Called only on `fcitx-main`, so nothing here locks; only the
@@ -207,7 +206,7 @@ class EngineBridge {
     @VisibleForTesting
     internal fun userDataFailed(e: IOException) {
         Timber.w(e, "engine user data")
-        if (e is RecordStore.KeptAside) EngineNotices.failedOnce(R.string.learning_kept_aside)
+        if (e is KeptAside) EngineNotices.failedOnce(R.string.learning_kept_aside)
         if (e is RestoreStash.Unreadable) EngineNotices.failedOnce(R.string.learning_restore_unreadable)
         // a word added or blocked by hand not written: in memory alone
         if (e is Unsaved) learningUnkept()
@@ -331,7 +330,7 @@ class EngineBridge {
     internal fun pinyinDir(data: HostConfig = data()) = File(data.dir ?: HostConfigDir.unsettled(ConfigHome.DATA), "pinyin")
 
     /** [additions] as the engine reads them, and the directory of the merged dictionaries' file and the tables' indexes. */
-    internal fun additionsIn(): Pair<Engines.Additions, File> = data().let { data ->
+    internal fun additionsIn(): Pair<EngineAdditions, File> = data().let { data ->
         val dir = pinyinDir(data)
         additions(dir, data.writable) to File(dir, DICTIONARIES)
     }
@@ -341,7 +340,7 @@ class EngineBridge {
         dir: File,
         writable: Boolean = true,
         unreadable: () -> Unit = { EngineNotices.failedOnce(R.string.user_data_unreadable) },
-    ): Engines.Additions {
+    ): EngineAdditions {
         val phraseFile = File(dir, "customphrase")
         // what the keyboard changed just before is in the file as it is read again
         phraseSaves.submit(Runnable {}).get()
@@ -384,13 +383,12 @@ class EngineBridge {
         // the compiled file, never the texts (read whole, they ran the heap out at every focus); stale ones compile off this thread
         val seen = MergedDictionary.current(dictionaryDir, compiles = writable)
         val merged = seen.file
-        Timber.d("merged dictionaries: %s", merged?.let { "${it.size} words" } ?: "none yet")
-        return Engines.Additions(
+        Timber.d("merged dictionaries: %s", merged?.let { "${it.words} words" } ?: "none yet")
+        return EngineAdditions(
             phrases = phrases,
             dictionaries = seen.token,
             savePhrases = save,
             dictionary = { merged },
-            indexes = JvmFiles(dictionaryDir),
             dictionaryStale = seen.stale,
             dictionaryPending = { MergedDictionary.pending(dictionaryDir) },
             commonWords = commonWords,

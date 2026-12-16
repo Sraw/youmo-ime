@@ -8,6 +8,7 @@ import android.content.Context
 import io.mockk.every
 import io.mockk.mockk
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.WUBI_98
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -21,7 +22,7 @@ class InputMethodNamesTest {
 
     @Test
     fun everyInputMethodOfTheAppHasANameOfItsOwn() {
-        val ids = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.T9, InputMethodCatalog.ENGLISH) + InputMethodCatalog.TABLES.keys + InputMethodCatalog.VERSIONS.keys +
+        val ids = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.T9, InputMethodCatalog.ENGLISH) + InputMethodCatalog.TABLES.keys + WUBI_98 +
             // a grouped keyboard's session, named where a setting is not for it
             listOf(InputMethodCatalog.PINYIN_KEYS, InputMethodCatalog.SHUANGPIN_KEYS18, InputMethodCatalog.SHUANGPIN_NINE)
         assertEquals(emptyList<String>(), ids.filter { InputMethodNames.of(context, it, fallback = "") == "" })

@@ -9,8 +9,10 @@ use crate::metrics::{ALL, percent};
 use crate::pinyin::{list, pack};
 use crate::sets::{self, HALVES, Sample, grouped, of_half};
 use crate::{Result, fail, read, write_lines};
+use std::path::Path;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::{SystemTime, UNIX_EPOCH};
 use youmo_engine::data::{ModelScorer, NO_WORD, WordIndex};
 use youmo_engine::lattice::WordScorer;
 use youmo_engine::learn::clock::{DAY, LearnClock};
@@ -20,7 +22,7 @@ use youmo_engine::learn::log::{LearnLog, LogOptions};
 use youmo_engine::learn::record::kinds;
 use youmo_engine::learn::record::{LearnRecord, Row};
 use youmo_engine::pinyin::syllables;
-use youmo_engine::platform::LogFile;
+use youmo_engine::platform::{LogFile, StdFile};
 use youmo_engine::runtime::learner::OnError;
 use youmo_engine::session::{Action, Context, Keys, PinyinParts, PinyinSession, Session, Snapshot, UserSide};
 use youmo_engine::text::{Text, u16s};
@@ -321,6 +323,28 @@ pub fn history(operands: &[String], _: &Options) -> Result<i32> {
     let data = engine::data(&operands[0])?;
     let Some(n) = operands[1].parse::<usize>().ok().filter(|n| *n > 0) else { return fail("no count of words".into()) };
     write_lines(&operands[2], likeliest(data, n))?;
+    Ok(0)
+}
+
+/// `history-log <pinyin.data> <history.txt> <learn.log>`: the history as a phone's learning record, typed today, for
+/// run-on-device.sh's HISTORY.
+pub fn history_log(operands: &[String], _: &Options) -> Result<i32> {
+    let data = engine::data(&operands[0])?;
+    let (text, out) = (read(&operands[1])?, Path::new(&operands[2]));
+    if out.exists() {
+        return fail(format!("{} is there already", out.display()));
+    }
+    let today = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64);
+    let clock = Arc::new(StepClock(AtomicI64::new(today)));
+    let mut log = LearnLog::new(Some(Arc::new(StdFile::new(out))), clock, LogOptions::default());
+    log.open();
+    let mut model = UserModel::new(&data.dictionary, &data.vocabulary, Some(engine::index(data)), None, false);
+    let rows = history_lines::rows(&mut model, data, &text.lines().collect::<Vec<_>>());
+    println!("{} words of {} lines", rows.len(), text.lines().filter(|l| !l.trim().is_empty()).count());
+    for row in rows {
+        log.record(vec![row], &[], &[]);
+    }
+    log.close();
     Ok(0)
 }
 
