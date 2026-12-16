@@ -592,8 +592,9 @@ impl<'e> HostCore<'e> {
 
     /// Whether [`send_key`](Self::send_key) has anything to do with this hardware key: it takes it, or puts in or away
     /// what is shown before the app gets it. Changes nothing. With quick input or Unicode input open it is yes to every
-    /// press, theirs to decide. `reads`: whether the input method's session reads the character with nothing typed.
-    pub fn would_take(&self, key: Key, release: bool, reads: impl FnOnce(&str, u16) -> bool) -> bool {
+    /// press, theirs to decide. `session`: whether the input method's session would take the event and its argument
+    /// ([`Engines::would_take`](youmo_engine::runtime::engines::Engines::would_take)).
+    pub fn would_take(&self, key: Key, release: bool, session: impl FnOnce(&str, i32, i32) -> bool) -> bool {
         let Some(ic) = self.focused_active().and_then(|u| self.contexts.get(u)) else { return false };
         let modules = self.s.modules.as_ref();
         if release {
@@ -605,7 +606,7 @@ impl<'e> HostCore<'e> {
         let im = self.contexts.input_method_of(ic.uid);
         let key = key.normalize();
         let shows = !ic.panel.is_empty(self.list_size(ic));
-        KeyRouter::would_take(ic, &im, key, shows, reads, |c| {
+        KeyRouter::would_take(ic, &im, key, shows, session, |c| {
             modules.is_some_and(|m| m.punctuation.pushes(ic.uid, c as u32))
         }) || modules.is_some_and(|m| m.would_take(ic.uid, current_im(&im), key))
     }

@@ -515,6 +515,10 @@ impl Session for MadeOnUse<'_> {
         self.session().reads(c)
     }
 
+    fn starts(&self, c: u16) -> bool {
+        self.session().starts(c)
+    }
+
     fn ends_input(&self, c: u16) -> bool {
         self.session().ends_input(c)
     }
@@ -1219,6 +1223,10 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
 
     fn reads(&self, c: u16) -> bool {
         self.session.reads(c)
+    }
+
+    fn starts(&self, c: u16) -> bool {
+        self.session.starts(c)
     }
 
     fn ends_input(&self, c: u16) -> bool {

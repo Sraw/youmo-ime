@@ -300,9 +300,9 @@ impl RustEngine {
         inner.clock.now.set(wall_time(t.now + i64::from(t.offset)));
     }
 
-    /// Whether [im]'s session reads [c] now ([Engines::reads]).
-    pub(crate) fn reads(&self, im: &str, c: u16) -> Result<bool, EngineError> {
-        self.call(None, |e, _| e.reads(im, c))
+    /// Whether [im]'s session would take a hardware key ([Engines::would_take]).
+    pub(crate) fn would_take(&self, im: &str, event: i32, arg: i32) -> Result<bool, EngineError> {
+        self.call(None, |e, _| e.would_take(im, event, arg))
     }
 
     /// [f] through the door: on the engine's thread, the time set, a panic caught; what the engine told handed to

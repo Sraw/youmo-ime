@@ -1051,7 +1051,9 @@ impl RustHost {
 
     /// Whether a hardware key would do anything here ([HostCore::would_take]), [engine] the host's; changes nothing.
     pub fn would_take(&self, engine: &RustEngine, sym: i32, states: i32, release: bool) -> Result<bool, EngineError> {
-        self.ask(|c| c.would_take(Key::new(sym, states), release, |im, ch| engine.reads(im, ch).unwrap_or(false)))
+        self.ask(|c| {
+            c.would_take(Key::new(sym, states), release, |im, e, arg| engine.would_take(im, e, arg).unwrap_or(false))
+        })
     }
 
     // [f] at [time], with the events it made (the timers' due by then first)

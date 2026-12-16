@@ -500,6 +500,10 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
         self.session.reads(c)
     }
 
+    fn starts(&self, c: u16) -> bool {
+        self.session.starts(c)
+    }
+
     fn ends_input(&self, c: u16) -> bool {
         self.session.ends_input(c)
     }
