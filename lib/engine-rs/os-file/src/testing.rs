@@ -34,13 +34,10 @@ pub fn no_privilege(e: &io::Error) -> bool {
     cfg!(windows) && e.raw_os_error() == Some(1314)
 }
 
-/// The link [at] removed, not what it leads to; a junction is a directory to Windows.
+/// The link [at] removed, not what it leads to. Windows takes a junction, which std tells as a symlink and not as a
+/// directory, for a directory.
 pub fn unlink(at: &Path) -> io::Result<()> {
-    if cfg!(windows) && std::fs::symlink_metadata(at)?.is_dir() {
-        std::fs::remove_dir(at)
-    } else {
-        std::fs::remove_file(at)
-    }
+    std::fs::remove_file(at).or_else(|e| if cfg!(windows) { std::fs::remove_dir(at) } else { Err(e) })
 }
 
 /// [p]'s Unix mode. On Windows the owner's bits alone count: no read denies reading (a directory's listing), no

@@ -255,6 +255,8 @@ pub(crate) fn let_go(roots: &Roots, token: &Token) -> io::Result<()> {
     for (i, v) in roots.there().rev() {
         let dir = token_dir(v, token);
         let tossed = there(&dir).and_then(|t| if t { disk::toss(v, &dir) } else { Ok(()) });
+        // Windows moves no directory a file is being read in: the one reading it sees it is no one's, stops, and cleans it
+        let tossed = tossed.or_else(|e| if cfg!(windows) { fs::remove_file(dir.join(OWNER)) } else { Err(e) });
         // another volume's is nobody's once the primary's is gone, and cleaned then
         primarys(i, tossed)?;
         let _ = fs::remove_dir(v.join(RESTORE_DIR));
