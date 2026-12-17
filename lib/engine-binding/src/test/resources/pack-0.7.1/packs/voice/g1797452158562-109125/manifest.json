@@ -1,0 +1,1 @@
+{"pack": "voice", "version": 1, "format": 1, "key": "264126cb4a745da2", "files": [{"path": "voice/encoder.ort", "size": 3000, "sha256": "7291514d2492fd7ff49e10ba7df95d19d31d199b89d74bcb62cebdee1bc1a498"},{"path": "voice/tokens.txt", "size": 4, "sha256": "6a03830a1811a4a0f43d6bf891c9461728aa0f1b49f389fcdc8b36e67e6560c2"}]}

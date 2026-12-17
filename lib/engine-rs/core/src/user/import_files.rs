@@ -270,7 +270,7 @@ pub mod scel {
 
     #[cfg(test)]
     mod tests {
-        use super::pinyin;
+        use super::*;
 
         #[test]
         fn a_reading_past_the_longest_syllable_is_none() {
@@ -278,6 +278,111 @@ pub mod scel {
             assert_eq!(pinyin(&[0, 1], &s), Some("zhuang'ni".encode_utf16().collect()));
             assert_eq!(pinyin(&[1, 2], &s), None);
             assert_eq!(pinyin(&[3], &s), None);
+        }
+
+        fn u16(out: &mut Vec<u8>, v: usize) {
+            out.extend_from_slice(&(v as u16).to_le_bytes());
+        }
+
+        fn indices(out: &mut Vec<u8>, values: &[usize]) {
+            u16(out, values.len() * 2);
+            values.iter().for_each(|&v| u16(out, v));
+        }
+
+        fn string(out: &mut Vec<u8>, text: &str) {
+            indices(out, &text.encode_utf16().map(usize::from).collect::<Vec<_>>());
+        }
+
+        type Groups<'a> = &'a [(&'a [usize], &'a [(&'a str, Option<usize>)])];
+
+        // a .scel as Sogou writes one: its table of syllables, its words by reading, and the later section's phrases
+        fn made(kind: u8, table: &[&str], groups: Groups, phrases: &[(&[usize], &str)]) -> Vec<u8> {
+            let mut body = Vec::new();
+            body.extend_from_slice(&(table.len() as u32).to_le_bytes());
+            for (i, p) in table.iter().enumerate() {
+                u16(&mut body, i);
+                string(&mut body, p);
+            }
+            for (reading, words) in groups {
+                u16(&mut body, words.len());
+                indices(&mut body, reading);
+                for (text, count) in *words {
+                    string(&mut body, text);
+                    match count {
+                        None => u16(&mut body, 0),
+                        Some(n) => {
+                            u16(&mut body, 10);
+                            u16(&mut body, *n);
+                            body.extend_from_slice(&[0; 8]);
+                        }
+                    }
+                }
+            }
+            let offset = PINYIN_OFFSET as usize + body.len();
+            for (reading, text) in phrases {
+                let mut info = [0; PHRASE_INFO as usize];
+                info[2] = 1;
+                body.extend_from_slice(&info);
+                indices(&mut body, reading);
+                string(&mut body, text);
+            }
+            let mut out = vec![0; PINYIN_OFFSET as usize];
+            out[..12].copy_from_slice(&[0x40, 0x15, 0, 0, kind, 0x43, 0x53, 0x01, 0x01, 0, 0, 0]);
+            let mut int = |at: i32, v: usize| out[at as usize..][..4].copy_from_slice(&(v as u32).to_le_bytes());
+            int(PHRASE_OFFSET, phrases.len());
+            int(PHRASE_OFFSET + 4, offset);
+            int(ENTRY_OFFSET, groups.len());
+            out.extend(body);
+            out
+        }
+
+        fn words(bytes: &[u8]) -> Result<Vec<String>, String> {
+            let mut out = Vec::new();
+            read(bytes, &mut |w| {
+                out.push(w.line());
+                Ok(())
+            })
+            .map(|()| out)
+            .map_err(|e| e.to_string())
+        }
+
+        fn lines(all: &[&str]) -> Result<Vec<String>, String> {
+            Ok(all.iter().map(|l| l.to_string()).collect())
+        }
+
+        #[test]
+        fn a_cell_dictionarys_words_come_with_their_readings_and_counts() {
+            let groups: Groups = &[
+                (&[0, 1], &[("鲸园", Some(120)), ("京源", None)]),
+                (&[2, 3], &[("量子", Some(7))]),
+                // a syllable its table lacks
+                (&[2, 9], &[("两字", Some(1))]),
+                (&[4], &[("略", Some(40000))]),
+            ];
+            let bytes = made(0x44, &["jing", "yuan", "liang", "zi", "lue"], groups, &[(&[0, 3], "鲸子")]);
+            let want = ["鲸园 jing'yuan 120", "京源 jing'yuan", "量子 liang'zi 7", "略 lve 40000", "鲸子 jing'zi"];
+            assert_eq!(words(&bytes), lines(&want));
+        }
+
+        #[test]
+        fn a_file_of_no_syllable_table_reads_sogous_own() {
+            assert_eq!(words(&made(0x45, &[], &[(&[0, 1], &[("阿爱", None)])], &[])), lines(&["阿爱 a'ai"]));
+            assert_eq!(words(&made(0x44, &[], &[(&[448], &[("九", None)])], &[])), lines(&["九 9"]));
+        }
+
+        // a count from a made file is memory asked for, or a loop of billions
+        #[test]
+        fn a_count_too_large_is_no_cell_dictionary() {
+            let table = vec!["a"; MAX_SYLLABLES as usize + 1];
+            assert!(words(&made(0x44, &table, &[], &[])).is_err_and(|e| e.contains("syllables")));
+            assert_eq!(words(&made(0x44, &table[1..], &[], &[])), lines(&[]));
+            let mut huge = made(0x44, &["jing"], &[(&[0], &[("京", Some(1))])], &[]);
+            huge[ENTRY_OFFSET as usize..][..4].copy_from_slice(&i32::MIN.to_le_bytes());
+            assert!(words(&huge).is_err());
+            let one: &[(&str, Option<usize>)] = &[("京", None)];
+            let many = vec![one[0]; 50_000];
+            let groups = vec![(&[0][..], &many[..]); 21];
+            assert!(words(&made(0x44, &["jing"], &groups, &[])).is_err_and(|e| e.contains("more than 1000000 words")));
         }
     }
 }

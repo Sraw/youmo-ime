@@ -1199,7 +1199,7 @@ private class ScrollListsCard(
     }
 }
 
-/** A key code within longer text is text, kept as [PopupOverrides.with] keeps it. */
+/** A key code within longer text is text, kept. */
 internal fun keyCodeIn(text: String): String? = PopupOverrides.tokens(text).firstOrNull(PopupOverrides::rejects)
 
 /** Private-use code points (双拼's 18 keys) are shown as U+F8C1: most fonts draw them blank. */

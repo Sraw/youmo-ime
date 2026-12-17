@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.clipboard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.engine.rs.RustClipboardChunks
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -38,8 +39,8 @@ class ClipboardChunksWindowTest {
     @Test
     fun aPickIsThePieceTheModelsSplitPutsItIn() {
         val text = "去北京大学"
-        val first = ClipboardChunks.chunks(text)
-        val model = ClipboardChunks.chunks(text, mapOf(text to intArrayOf(0, 1, 3, 5)))
+        val first = RustClipboardChunks.chunks(text)
+        val model = RustClipboardChunks.chunks(text, mapOf(text to intArrayOf(0, 1, 3, 5)))
         fun of(list: List<ClipboardChunks.Chunk>, vararg t: String) = t.map { w -> list.first { it.text == w } }
         assertEquals(of(model, "大学", "北京"), ClipboardChunksWindow.remap(of(first, "大", "北"), model))
         assertEquals(of(model, "北京"), ClipboardChunksWindow.remap(of(first, "北", "京"), model))

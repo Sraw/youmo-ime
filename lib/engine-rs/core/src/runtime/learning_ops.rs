@@ -31,7 +31,10 @@ pub enum Inverse {
         always: Vec<String>,
     },
     /// Words a block listed, unlisted.
-    Unblock(Vec<Entry>),
+    Unblock {
+        entries: Vec<Entry>,
+        english: Vec<Text>,
+    },
     /// Words the lexicon page removed, back: added where they were, blocked again, English's blocked again.
     Removed {
         added: Vec<(usize, Entry)>,
@@ -230,7 +233,10 @@ impl<'d> Engines<'d> {
                 lexicon.re_add(&added);
                 lexicon.put_voice_always(&always, true);
             }
-            Inverse::Unblock(entries) => lexicon.unblock(&entries),
+            Inverse::Unblock { entries, english } => {
+                lexicon.unblock(&entries);
+                lexicon.english_blocks().borrow_mut().unblock(&english);
+            }
             Inverse::Removed { added, always, blocked, english } => {
                 lexicon.re_add(&added);
                 lexicon.put_voice_always(&always, true);
@@ -440,14 +446,22 @@ impl<'d> Engines<'d> {
             let lexicon = e.parts.lexicon.borrow();
             texts.iter().flat_map(|t| lexicon.blocked_of(t)).collect()
         };
-        let before = blocked_of(self);
+        // English's words are a list of their own; as written there, which the shown text need not be (The for the)
+        let english_of = |e: &Self| -> Vec<Text> {
+            let blocks = e.parts.lexicon.borrow_mut().english_blocks();
+            blocks.borrow().blocked()
+        };
+        let (before, english_before) = (blocked_of(self), english_of(self));
         let first = texts[0].clone();
         let token = self.acted(
             |s| {
                 let done = s.act_on(im, &all, Offer::Block, event::BLOCK, host);
                 (done.contains(&first), done)
             },
-            |s, _| Inverse::Unblock(blocked_of(s).into_iter().filter(|e| !before.contains(e)).collect()),
+            |s, _| Inverse::Unblock {
+                entries: blocked_of(s).into_iter().filter(|e| !before.contains(e)).collect(),
+                english: english_of(s).into_iter().filter(|t| !english_before.contains(t)).collect(),
+            },
             |done| !done.is_empty(),
         );
         token.map_or(LearningResult::Unavailable, LearningResult::Done)
@@ -688,7 +702,7 @@ fn remove(l: &mut LearnLog, items: &[ListedItem]) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::super::assets::files::SENTENCE_MODEL;
     use super::super::assets::{Blobs, Bytes};
     use super::super::dump::{DumpBlobs, with_engines};
@@ -698,7 +712,7 @@ mod tests {
     use crate::session::habit_order::PUT_FIRST;
     use std::path::PathBuf;
 
-    pub(super) fn fixture<R>(f: impl FnOnce(&mut Engines<'_>) -> R) -> R {
+    pub(in crate::runtime) fn fixture<R>(f: impl FnOnce(&mut Engines<'_>) -> R) -> R {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
         let buf = std::fs::read(dir.join("fixture.data")).expect("fixture.data");
         let data = PinyinData::open(&buf, true).expect("the fixture opens");

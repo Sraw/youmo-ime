@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The bytes of a `RecordStore`'s log over a format of words counted, as ime-core's RecordStoreTest has them.
+//! The bytes of a `RecordStore`'s log over a format of words counted.
 
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, mpsc};
+use std::thread;
 use youmo_engine::platform::{LogFile, LogOutput, StdFile};
 use youmo_engine::store::{
     Background, Counts, DataIn, DataOut, Executor, Fold, KeptAside, RecordFormat, RecordStore, is_aside,
@@ -128,9 +129,13 @@ struct Opts {
 
 /// A store of the file, opened: its log replayed into [kept], which it compacts to.
 fn store(tmp: &Tmp, kept: &Kept, errors: &Errors, o: Opts) -> RecordStore {
+    store_of(Arc::new(StdFile::new(tmp.file())), kept, errors, o)
+}
+
+fn store_of(file: Arc<dyn LogFile>, kept: &Kept, errors: &Errors, o: Opts) -> RecordStore {
     let errors = errors.clone();
     let mut s = RecordStore::with_append(
-        Arc::new(StdFile::new(tmp.file())),
+        file,
         FORMAT,
         o.compact_at.unwrap_or(youmo_engine::store::DEFAULT_COMPACT_AT),
         Arc::new(move |e| errors.lock().unwrap().push(e)),
@@ -316,6 +321,7 @@ fn a_last_record_garbled_after_good_ones_is_kept_aside_and_cut_without_marking_t
     assert_eq!(cat(&[&header(), &added("a")]), tmp.bytes());
 }
 
+// @Uat("WD-47")
 #[test]
 fn records_garbled_mid_log_are_dropped_and_the_rest_read_on() {
     let torn = {
@@ -355,6 +361,24 @@ fn records_garbled_mid_log_are_dropped_and_the_rest_read_on() {
 }
 
 #[test]
+fn a_reader_not_told_of_garbled_records_stops_at_the_first() {
+    let good = cat(&[&header(), &added("a")]);
+    let (log, to) = (cat(&[&good, &garbled("b"), &added("d")]), good.len() + garbled("b").len());
+    let read = |garbled: Option<&mut dyn FnMut(usize, usize)>| {
+        let words = kept();
+        let end = FORMAT.read(&log, &mut |_| {}, garbled, &mut |kind, fields| replay(kind, fields, &words));
+        let words: Vec<String> = words.lock().unwrap().keys().cloned().collect();
+        (end, words)
+    };
+    assert_eq!(read(None), (good.len(), vec!["a".to_string()]));
+    let mut dropped = Vec::new();
+    let past = read(Some(&mut |from, to| dropped.push((from, to))));
+    assert_eq!(past, (log.len(), vec!["a".to_string(), "d".to_string()]));
+    assert_eq!(dropped, [(good.len(), to)]);
+}
+
+// @Uat("WD-47")
+#[test]
 fn a_log_that_is_not_one_this_reads_is_kept_aside_and_said_so() {
     let tmp = Tmp::new("foreign");
     fs::write(tmp.file(), b"not a log").unwrap();
@@ -363,6 +387,23 @@ fn a_log_that_is_not_one_this_reads_is_kept_aside_and_said_so() {
     assert!(kept_aside(&e.lock().unwrap()[0]));
     assert_eq!(1, e.lock().unwrap().len());
     assert_eq!(b"not a log".to_vec(), fs::read(tmp.beside(".unreadable")).unwrap());
+}
+
+// @Uat("WD-47")
+#[test]
+fn a_log_kept_aside_never_goes_over_an_earlier_one() {
+    let tmp = Tmp::new("aside-again");
+    let damaged = |w: &str| cat(&[&header(), &added(w), &garbled(w)]);
+    // one a newer version may have left, then each way a log is kept
+    let kept = [b"a newer version's".to_vec(), b"not a log".to_vec(), damaged("a"), damaged("b")];
+    fs::write(tmp.beside(".unreadable"), &kept[0]).unwrap();
+    for log in &kept[1..] {
+        fs::write(tmp.file(), log).unwrap();
+        read(&tmp, &errors());
+    }
+    for (suffix, log) in [".unreadable", ".unreadable.1", ".unreadable.2", ".unreadable.3"].iter().zip(&kept) {
+        assert!(log == &fs::read(tmp.beside(suffix)).unwrap(), "{suffix}");
+    }
 }
 
 #[test]
@@ -718,6 +759,7 @@ fn a_store_that_stopped_taking_writes_after_a_failed_one_does_not_compact_nor_th
     assert_eq!(header(), tmp.bytes());
 }
 
+// @Uat("WD-46")
 #[test]
 fn a_store_whose_writes_keep_failing_is_not_writing_until_one_is_written() {
     for all in [false, true] {
@@ -744,6 +786,7 @@ fn a_store_whose_writes_keep_failing_is_not_writing_until_one_is_written() {
     }
 }
 
+// @Uat("WD-46")
 #[test]
 fn a_store_a_write_was_refused_is_writing_again_once_the_log_is_written_whole() {
     let keep_all: Arc<Fold> = Arc::new(|log: &[u8], to: &mut dyn Write| {
@@ -783,6 +826,186 @@ fn a_store_a_write_was_refused_is_writing_again_once_the_log_is_written_whole() 
     }
 }
 
+/// Who to tell at a sync, and whose word to wait for.
+type Held = Arc<Mutex<Option<(mpsc::Sender<()>, mpsc::Receiver<()>)>>>;
+
+/// A file whose first sync of what it writes anew tells [held] and waits to be let go on.
+struct HeldAtSync {
+    file: Arc<dyn LogFile>,
+    held: Held,
+}
+
+struct HeldOutput {
+    real: Box<dyn LogOutput>,
+    held: Held,
+}
+
+impl Write for HeldOutput {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.real.write(buf)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.real.flush()
+    }
+}
+
+impl LogOutput for HeldOutput {
+    fn sync(&mut self) -> io::Result<()> {
+        if let Some((at_sync, go_on)) = self.held.lock().unwrap().take() {
+            at_sync.send(()).unwrap();
+            go_on.recv().unwrap();
+        }
+        self.real.sync()
+    }
+}
+
+impl LogFile for HeldAtSync {
+    fn name(&self) -> String {
+        self.file.name()
+    }
+    fn exists(&self) -> bool {
+        self.file.exists()
+    }
+    fn taken(&self) -> bool {
+        self.file.taken()
+    }
+    fn length(&self) -> u64 {
+        self.file.length()
+    }
+    fn read(&self) -> io::Result<Vec<u8>> {
+        self.file.read()
+    }
+    fn read_prefix(&self, length: usize) -> io::Result<Vec<u8>> {
+        self.file.read_prefix(length)
+    }
+    fn last_modified(&self) -> i64 {
+        self.file.last_modified()
+    }
+    fn set_last_modified(&self, time: i64) -> bool {
+        self.file.set_last_modified(time)
+    }
+    fn create(&self) -> io::Result<Box<dyn LogOutput>> {
+        Ok(Box::new(HeldOutput { real: self.file.create()?, held: self.held.clone() }))
+    }
+    fn append(&self) -> io::Result<Box<dyn LogOutput>> {
+        self.file.append()
+    }
+    fn truncate(&self, length: u64) -> io::Result<()> {
+        self.file.truncate(length)
+    }
+    fn rename_to(&self, dest: &dyn LogFile) -> bool {
+        self.file.rename_to(dest)
+    }
+    fn delete(&self) -> bool {
+        self.file.delete()
+    }
+    fn create_new(&self) -> io::Result<bool> {
+        self.file.create_new()
+    }
+    fn mkdirs(&self) {
+        self.file.mkdirs()
+    }
+    fn beside(&self, suffix: &str) -> Arc<dyn LogFile> {
+        Arc::new(HeldAtSync { file: self.file.beside(suffix), held: self.held.clone() })
+    }
+    fn path(&self) -> String {
+        self.file.path()
+    }
+}
+
+// The compaction goes to a file beside the log, renamed over it: whether the store is writing again after it depends on
+// when the disk refused a write. [AtItsSync]: every byte of it
+// written, its sync to come and its task not ended.
+// @Uat("WD-46")
+#[test]
+fn a_compaction_put_in_place_after_a_write_refused_is_writing_only_if_written_since() {
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Refused {
+        AfterIt,
+        AtItsSync,
+        AfterItAndOneBefore,
+        BeforeIt,
+    }
+    for (folds, when, writing) in [
+        (false, Refused::AfterIt, false),
+        (true, Refused::AfterIt, false),
+        (false, Refused::AtItsSync, false),
+        (true, Refused::AtItsSync, false),
+        (false, Refused::AfterItAndOneBefore, true),
+        (true, Refused::AfterItAndOneBefore, true),
+        (false, Refused::BeforeIt, true),
+        (true, Refused::BeforeIt, true),
+    ] {
+        let why = format!("{when:?}, folds {folds}");
+        let tmp = Tmp::new("since");
+        let (k, e) = (kept(), errors());
+        let (full, later) = (Arc::new(AtomicBool::new(false)), Arc::new(Later::default()));
+        let (syncs, at_sync) = mpsc::channel();
+        let (go_on, gone_on) = mpsc::channel();
+        let held = Arc::new(Mutex::new(None));
+        // keeps every record, as the learning record's
+        let fold: Arc<Fold> = Arc::new(move |log: &[u8], to: &mut dyn Write| {
+            to.write_all(log)?;
+            Ok(true)
+        });
+        let file = HeldAtSync { file: Arc::new(StdFile::new(tmp.file())), held: held.clone() };
+        let mut s = store_of(
+            Arc::new(file),
+            &k,
+            &e,
+            Opts {
+                compact_at: Some(40),
+                background: Some(later.clone()),
+                open_append: Some(disk(&full, &Arc::new(AtomicUsize::new(0)))),
+                fold: folds.then_some(fold),
+            },
+        );
+        (0..3).for_each(|_| learn(&mut s, &k, "a"));
+        assert_eq!(1, later.len(), "{why}");
+        let refuse = |s: &mut RecordStore| {
+            full.store(true, Ordering::SeqCst);
+            assert!(!s.append(&added("b")), "{why}");
+            full.store(false, Ordering::SeqCst);
+        };
+        match when {
+            Refused::AfterIt => {
+                later.run();
+                refuse(&mut s);
+            }
+            Refused::AtItsSync => {
+                *held.lock().unwrap() = Some((syncs, gone_on));
+                let at = later.clone();
+                let task = thread::spawn(move || at.run());
+                at_sync.recv().unwrap();
+                refuse(&mut s);
+                go_on.send(()).unwrap();
+                task.join().unwrap();
+            }
+            Refused::AfterItAndOneBefore => {
+                assert!(s.append(&added("a")), "{why}");
+                later.run();
+                refuse(&mut s);
+            }
+            Refused::BeforeIt => refuse(&mut s),
+        }
+        assert!(!s.writing(), "{why}");
+        // puts the compaction in place, itself declined
+        assert!(s.rewrite(&mut |_, _| false).unwrap().is_none(), "{why}");
+        assert!(!exists(&tmp.beside(".compacting")), "{why}");
+        let mut log = if folds { [header(), added("a").repeat(3)].concat() } else { cat(&[&header(), &count("a", 3)]) };
+        if when == Refused::AfterItAndOneBefore {
+            log.extend(added("a"));
+        }
+        assert_eq!(log, tmp.bytes(), "{why}");
+        assert_eq!(writing, s.writing(), "{why}");
+        assert!(s.append(&added("c")) && s.writing(), "{why}");
+        s.close();
+        assert_eq!(vec!["disk full"], messages(&e), "{why}");
+    }
+}
+
+// @Uat("WD-46")
 #[test]
 fn a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_nothing() {
     let tmp = Tmp::new("not-opened");

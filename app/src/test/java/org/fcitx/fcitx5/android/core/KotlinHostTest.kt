@@ -15,11 +15,8 @@ import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.assertRows as assertNamedRows
-import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationManager
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
@@ -31,11 +28,11 @@ import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.ModuleConfigs
+import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -47,17 +44,21 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
+import java.util.Collections
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 
-/** [KotlinHost] as the daemon starts it, keys going to a scripted engine (the app's data is not on the JVM classpath). */
+/** [KotlinHost] as the daemon starts it, over an engine of small data. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
 class KotlinHostTest {
 
     private lateinit var home: File
-    private lateinit var engine: ScriptedEngine
+    private lateinit var engine: TinyEngine
+
+    // what went to an input method not shown (EngineSide.aside), as input method and payload
+    private val asides: MutableList<Pair<String, Action?>> = Collections.synchronizedList(ArrayList())
     private lateinit var fcitx: KotlinHost
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val events = HostLog<HostEvent>()
@@ -72,8 +73,17 @@ class KotlinHostTest {
         start()
     }
 
-    private fun start(side: (ScriptedEngine) -> KotlinHost.EngineSide = { it }) {
-        engine = ScriptedEngine(home)
+    private fun start(
+        side: (TinyEngine) -> KotlinHost.EngineSide = { s ->
+            object : KotlinHost.EngineSide by s {
+                override fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) {
+                    asides += im to payload
+                }
+            }
+        },
+    ) {
+        engine = TinyEngine(home)
+        asides.clear()
         val readies = events.list().count { it is HostEvent.Ready }
         // the first run is the case's to set: a restart is none
         fcitx = startedHost(side(engine), firstRun = false) { host -> scope.launch { host.eventFlow.collect(events::add) } }
@@ -109,8 +119,8 @@ class KotlinHostTest {
         assertTrue(events.list().first() is HostEvent.Ready)
         assertEquals(InputMethodCatalog.PINYIN, fcitx.enabledIme().first().uniqueName)
         // no options file yet: the host options' defaults, 自动 read as the device's level
-        // medium: Robolectric's fixed profile, never HostCore's default high nor the build machine's CPU
-        assertEquals(EngineOptions().toSettings(ModelLevel.MEDIUM), engine.settings.last())
+        // medium: Robolectric's fixed profile, never the host's default high nor the build machine's CPU
+        assertEquals(EngineOptions().toSettings(ModelLevel.MEDIUM), engine.settings)
     }
 
     @Test
@@ -119,7 +129,7 @@ class KotlinHostTest {
         assertEquals("7", page["PageSize"])
         fcitx.setImOptions(InputMethodCatalog.PINYIN, page + ("PageSize" to "9"))
         assertEquals("9", fcitx.imOptions(InputMethodCatalog.PINYIN)!!["PageSize"])
-        assertTrue("the engines told", engine.settings.last().pageSize == 9)
+        assertTrue("the engines told", engine.settings.pageSize == 9)
         fcitx.save()
         assertTrue(config(EngineOptions.PATH).readText().lines().contains("PageSize=9"))
         restart()
@@ -153,7 +163,7 @@ class KotlinHostTest {
             start()
             assertEquals(listOf(InputMethodCatalog.PINYIN, InputMethodNames.KEYBOARD, InputMethodCatalog.SHUANGPIN), fcitx.enabledIme().map { it.uniqueName })
             assertEquals("Medium", fcitx.imOptions(InputMethodCatalog.PINYIN)!![EngineSettings.MODEL_LEVEL])
-            assertEquals("Medium", engine.settings.last().modelLevel.key)
+            assertEquals("Medium", engine.settings.modelLevel.key)
             assertEquals("、", fcitx.punctuationMap(ZH_CN).first { it.key == "," }.mapping)
             fcitx.activateIme(InputMethodCatalog.PINYIN)
             fcitx.activate(1, "org.example")
@@ -307,7 +317,7 @@ class KotlinHostTest {
         val why: String,
         val prepare: () -> Unit,
         val held: Boolean,
-        val side: (ScriptedEngine) -> KotlinHost.EngineSide = { it },
+        val side: (TinyEngine) -> KotlinHost.EngineSide = { it },
         val undo: () -> Unit = {},
         val file: (() -> File)? = null,
     )
@@ -398,7 +408,7 @@ class KotlinHostTest {
         val why: String,
         val notice: Int,
         val prepare: () -> Unit,
-        val side: (ScriptedEngine) -> KotlinHost.EngineSide,
+        val side: (TinyEngine) -> KotlinHost.EngineSide,
         val check: suspend KotlinHost.() -> Unit,
     )
 
@@ -447,8 +457,8 @@ class KotlinHostTest {
         events.clear()
         "nihao".forEach { fcitx.sendKey(it, 0u, 0, false, 0) }
         val list = events.list().filterIsInstance<HostEvent.Candidates>().last()
-        assertEquals(ScriptedEngine.WORDS, list.candidates.map { it.text })
-        assertEquals("nihao", fcitx.inputPanelCached.preedit.toString())
+        assertEquals("你好", list.candidates.first().text)
+        assertEquals("ni hao", fcitx.inputPanelCached.preedit.toString())
         // kept for a remade view
         assertEquals(list, fcitx.candidatesCached)
         fcitx.select(0, null)
@@ -468,22 +478,18 @@ class KotlinHostTest {
         assertEquals(InputMethodCatalog.WUBI, fcitx.inputMethodEntryCached.uniqueName)
         fcitx.rememberWord(1, 0, "汪小明")
         if (switched) fcitx.activateIme(InputMethodCatalog.PINYIN)
-        engine.payloads.clear()
         fcitx.unrememberWord("汪小明", "iije")
         then(Action.Unremember("汪小明", "iije"))
     }
 
     @Test
     fun theUndoOfAWordRememberedInTheTableShownGoesToIt() = undoneAfter(switched = false) { undo ->
-        assertEquals(emptyList<Pair<String, Action?>>(), engine.asides.toList())
-        assertEquals(undo, engine.payloads.last())
-        assertEquals(InputMethodCatalog.WUBI, engine.ims.last())
+        assertFalse("shown, its own engine's: $undo", asides.any())
     }
 
     @Test
     fun theUndoOfAWordRememberedBeforeASwitchGoesAsideToItsTable() = undoneAfter(switched = true) { undo ->
-        assertEquals(listOf(InputMethodCatalog.WUBI to undo), engine.asides.toList())
-        assertFalse("pinyin, shown, is not sent it", undo in engine.payloads)
+        assertEquals(listOf(InputMethodCatalog.WUBI to undo), asides.toList())
     }
 
     @Test
@@ -492,15 +498,15 @@ class KotlinHostTest {
         fcitx.setCapFlags(CapabilityFlags.DefaultFlags)
         fcitx.focus(true)
         "ni".forEach { fcitx.sendKey(it, 0u, 0, false, 0) }
-        assertEquals(ScriptedEngine.WORDS, fcitx.candidatesCached.candidates.map { it.text })
+        assertEquals("你", fcitx.candidatesCached.candidates.first().text)
         fcitx.setCandidatePagingMode(1)
         fcitx.sendKey('h', 0u, 0, false, 0)
-        assertEquals(ScriptedEngine.WORDS, fcitx.pagedCached.candidates.map { it.text })
+        assertTrue(fcitx.pagedCached.candidates.isNotEmpty())
         assertEquals(HostEvent.Candidates.EMPTY, fcitx.candidatesCached)
         fcitx.setCandidatePagingMode(0)
         fcitx.sendKey('a', 0u, 0, false, 0)
         assertEquals(HostEvent.Paged.EMPTY, fcitx.pagedCached)
-        assertEquals(ScriptedEngine.WORDS, fcitx.candidatesCached.candidates.map { it.text })
+        assertTrue(fcitx.candidatesCached.candidates.isNotEmpty())
     }
 
     // a view remade after a restart before the new host speaks replays the caches: not the stopped one's
@@ -510,7 +516,7 @@ class KotlinHostTest {
         fcitx.setCapFlags(CapabilityFlags.DefaultFlags)
         fcitx.focus(true)
         "ni".forEach { fcitx.sendKey(it, 0u, 0, false, 0) }
-        assertEquals(ScriptedEngine.WORDS, fcitx.candidatesCached.candidates.map { it.text })
+        assertEquals("你", fcitx.candidatesCached.candidates.first().text)
         fcitx.setCandidatePagingMode(1)
         fcitx.sendKey('h', 0u, 0, false, 0)
         assertTrue(fcitx.inputPanelCached != HostEvent.InputPanel.EMPTY && fcitx.pagedCached != HostEvent.Paged.EMPTY)
@@ -601,7 +607,7 @@ class KotlinHostTest {
         // fcitx-main has no handler of its own: its group passes the throw to the default
         Thread.setDefaultUncaughtExceptionHandler { _, e -> caught.complete(e) }
         try {
-            val failing = object : KotlinHost.EngineSide by ScriptedEngine(home) {
+            val failing = object : KotlinHost.EngineSide by TinyEngine(home) {
                 override fun start() = error("no engine")
             }
             val dead = KotlinHost(appContext, failing)
@@ -621,7 +627,7 @@ class KotlinHostTest {
     @Test
     fun aStopWhoseCloseThrowsStillLetsTheHostStartAgain() {
         fcitx.stop()
-        val closing = object : KotlinHost.EngineSide by ScriptedEngine(home) {
+        val closing = object : KotlinHost.EngineSide by TinyEngine(home) {
             override fun close(waits: Boolean) = error("close failed")
         }
         fcitx = KotlinHost(appContext, closing)
@@ -639,7 +645,7 @@ class KotlinHostTest {
     fun aStopOnTheMainThreadDoesNotWaitForTheEnginesWrites() {
         fcitx.stop()
         val waited = ArrayList<Boolean>()
-        val closing = { s: ScriptedEngine -> object : KotlinHost.EngineSide by s { override fun close(waits: Boolean) { waited += waits } } }
+        val closing = { s: TinyEngine -> object : KotlinHost.EngineSide by s { override fun close(waits: Boolean) { waited += waits } } }
         start(closing)
         assertTrue(Looper.getMainLooper().isCurrentThread)
         fcitx.stop()

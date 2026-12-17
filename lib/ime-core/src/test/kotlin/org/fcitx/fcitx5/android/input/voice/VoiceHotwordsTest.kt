@@ -8,9 +8,7 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.runtime.UserWord.Kind
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VoiceHotwordsTest {
@@ -82,15 +80,9 @@ class VoiceHotwordsTest {
         assertRows(
             "the added word with 龘 no hotword, the other one" to { assertEquals("佛 系", got.hotwords) },
             "a blocked word with it still blocked" to { assertEquals("龘 龘", got.blocked) },
-            "the recognizer's characters held, not the words, nor a character it has not (review S6)" to {
-                assertEquals(setOf("龘", "𤝰"), got.held)
-            },
+            "the recognizer's characters held, not the words, nor a character it has not" to { assertEquals(setOf("龘", "𤝰"), got.held) },
             "the search told the blocked words, then each character a token of its own" to { assertEquals("龘 龘/龘/𤝰", got.searchBlocked) },
             "kept with the habits off" to { assertEquals(got.held, got.withHabits(false).held) },
-            "what is typed asked of them" to {
-                assertTrue(got.holds("大龘了"))
-                assertFalse(got.holds("大大"))
-            },
             "none held: the search told the blocked words alone" to { assertEquals("龘 龘", VoiceHotwords.ofUser(words).searchBlocked) },
             "the words the homophones are made of: the one with 龘 left out, the blocked kept" to {
                 assertEquals(listOf("佛系", "龘龘"), VoiceHotwords.unheld(words, setOf("大龘", "龘龘")).map { it.text })

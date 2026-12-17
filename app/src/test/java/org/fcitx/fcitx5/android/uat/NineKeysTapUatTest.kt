@@ -12,7 +12,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
-import org.fcitx.fcitx5.android.core.ScriptedEngine
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.core.putPunctuationTable
 import org.fcitx.fcitx5.android.core.startedHost
@@ -141,7 +141,7 @@ class NineKeysTapUatTest {
         prefs.set(AppPrefs.getInstance().keyboard.t9MultiTap, T9MultiTap.Medium)
         val home = File(appContext.filesDir, "kotlin-host").apply { deleteRecursively() }
         File(home, "config/" + ModuleConfigs.PUNCTUATION).apply { parentFile!!.mkdirs() }.writeText("HalfWidthPuncAfterLetterOrNumber=True\n")
-        val fcitx = startedHost(ScriptedEngine(home))
+        val fcitx = startedHost(TinyEngine(home))
         try {
             runBlocking { fcitx.putPunctuationTable(home, listOf(PunctuationMapEntry(",", "，", ""), PunctuationMapEntry(".", "。", ""))) }
             val h = KeyboardHarness(host = fcitx, keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS)).also { this.h = it }

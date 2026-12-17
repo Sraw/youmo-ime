@@ -8,20 +8,19 @@ compiled is not done.
 
 | Layer | Where | Run | For |
 |---|---|---|---|
-| ime-core unit tests | `lib/ime-core/src/test` | `./gradlew :lib:ime-core:check` (tests + animal-sniffer + Kover floors) | every decision and the whole engine; milliseconds each |
+| ime-core unit tests | `lib/ime-core/src/test` | `./gradlew :lib:ime-core:check` (tests + animal-sniffer + Kover floors) | every decision Kotlin still makes; milliseconds each |
 | Drawing engine tests | `lib/keyboard-scene/src/commonTest` | `./gradlew :lib:keyboard-scene:check` (the same tests on the JVM and in node, animal-sniffer, Kover floors 90/60) | parsing, cascade, placement, hit, marks; scene snapshots in `src/commonTest/data/snapshots` (qwerty in every form, the other boards in block, split and landscape; `SnapshotTest.noBoardWarnsInAnyForm` draws every board in every form; the layout maker's examples in block only) (and the texts `ThemeWriter` and `LookTheme` write, in `data/writer` and `data/look-theme`), written by `jvmTest -Psnapshots.record=true` and compared on both targets, so JVM and JS must agree |
-| App JVM tests | `app/src/test` | `./gradlew :app:testDebugUnitTest` (cargo needed: the engine is the host's build of the Rust library, `:lib:engine-binding:cargoHostFfi`; `EngineBridge` makes it through `RustEngineSetup` as on a device, JNA's doors alone as the JNI door binds in one class loader a JVM; the tests' small engine, `tinyEngineSide`, is the Rust one's too, `-Pyoumo.engine=kotlin` Kotlin's) | glue that needs Android types: Robolectric where the framework is reached; the scene's wiring key by key against `app/src/test/resources/wiring/`, recorded from the old keys by `WIRING_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '*SceneWiringTest' --tests '*NineSceneGesturesTest'` |
+| App JVM tests | `app/src/test` | `./gradlew :app:testDebugUnitTest` (cargo needed: the engine is the host's build of the Rust library, `:lib:engine-binding:cargoHostFfi`; `EngineBridge` makes it through `RustEngineSetup` as on a device, JNA's doors alone as the JNI door binds in one class loader a JVM; the tests' small engine, `tinyEngineSide`, is the same) | glue that needs Android types: Robolectric where the framework is reached; the scene's wiring key by key against `app/src/test/resources/wiring/`, recorded from the old keys by `WIRING_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '*SceneWiringTest' --tests '*NineSceneGesturesTest'` |
 | App JVM tests at minSdk | `app/src/test` | `./gradlew :app:testDebugUnitTestAt29` | the same tests at SDK 29, Android 10, which must keep working (below) |
 | Engine UAT replay | `lib/ime-eval/src/uatTest` | `./gradlew :lib:ime-eval:uatTest` (not in `check`) | the uat/ cases whose 预期 is what the engine types, through `Engines` with the app's own data: needs `:app`'s data tasks (minutes the first time), and a 2 GB heap; no network (its named keys are held to the host's `KeySyms`, which `KeySymsGoldenTest` holds to fcitx) |
-| The UAT cases through the Rust engine | `lib/ime-eval/src/uatTest` (`ScriptedEngines`), `UatRust` | `./gradlew :lib:ime-eval:uatRust` (not in `check`; CI's `uat-rust` job) | uatTest with each case's calls into `Engines` written as `EngineDump`'s script, then every script through the Kotlin and the Rust engine, the Rust lines held to the Kotlin ones and the Kotlin replay to what the case saw (specs/rust-engine.md); the replay's clocks move only as its user waits, so a script replays at the same times |
-| Tools | `lib/ime-dict-tool/src/test`, `lib/ime-eval/src/test`, `build-logic/convention/src/test` | `:lib:ime-dict-tool:test`, `:lib:ime-eval:test`, `./gradlew -p build-logic test` | data compilation, the evaluation, build tasks |
+| Tools | `lib/ime-dict-tool/src/test`, `build-logic/convention/src/test` | `:lib:ime-dict-tool:test`, `./gradlew -p build-logic test` | the corpus tools, build tasks (the data's compilers and the evaluation are crates, tested by `cargo test`) |
 | Python tools | `lexicon/tools`, `lib/ime-eval/tools` | `python3 -m unittest discover -s lexicon/tools` (and `-s lib/ime-eval/tools`) | the lexicon and evaluation scripts |
 | Static | all Kotlin modules | `./gradlew detekt` | syntax rules (type resolution does not work here); findings frozen in `config/detekt/baseline-*.xml` |
 | Native host tests | `lib/sherpa-onnx/host-test.sh`, `lib/funasr/host-test.sh` | the scripts (CI runs both) | sherpa-onnx's C++ helpers; the Fun-ASR runtime's own logic (loop cut, UTF-8, token caps and the context's budget, draft checks against a fake model, a tick's and a block's tokens around the model's call (prefix, draft, cap, loop cut; fa-part.cpp) against a fake vocabulary, weight loading: short read, failed job, a worker's throw, core pinning), with googletest 1.13.0 and llama.cpp's pinned headers, no model; then no-sve.cmake's patterns against lib/funasr/src/test/no-sve/ (every SVE/SME form caught, NEON passed, a listing without objdump's tabs refused; needs cmake) |
-| The Rust engine | `lib/engine-rs` (`core/tests`, each module's own) | `cargo test` in it (CI too, with `cargo fmt --check` and clippy) | the port's own tests, and its decoder held to the golden files in `parity/` that `:lib:ime-eval`'s `RustParityTest` holds the Kotlin decoder to (specs/rust-engine.md) |
-| The Rust engine's gates beyond those (dev/design/rust-p4-android.md §5.3) | `lib/engine-binding/src/test`, `lib/ime-eval/src/uatTest`, `app/src/androidTest`, `uat/tools` | `:lib:engine-binding:hostCoreOnRust` (ime-core's HostCore tests through Rust's doors; in its `check`, so in `verifyCore` and CI). By hand, not in CI: G3 `./gradlew :lib:ime-eval:uatTest -Puat.engine=rust` (every uatTest case on Rust) and G9 `./gradlew :lib:ime-eval:uatFuzz` (`DoorFuzzTest`, random typists on both engines held step by step; minutes an input method; `-Puat.fuzz.seeds=`, `-Puat.fuzz.actions=`; uatTest leaves it out), both before merging a change to the engine's sessions, decoding or binding, and before a release. On the emulator: G12 `UAT_G12=1 uat.py run …` (a debug build; each case checks through `RustEngineProbe`'s `get` that the engine loaded and mapped its files), G8 `HostRestartWritesStressTest` (`adb shell am instrument`, its class comment). On a phone: `EngineDoorBenchmark` through `uat/tools/door_run.py`, summed by `door_bench.py` for R4 | the binding, the probe, paths the goldens do not reach, the door's cost |
+| The Rust engine | `lib/engine-rs` (`core/tests`, each module's own) | `cargo test` in it (CI too, with `cargo fmt --check` and clippy) | every rule of the engine, and its answers held to the golden files in `parity/` (specs/rust-engine.md) |
+| The engine's gates beyond those | `lib/engine-binding/src/test`, `app/src/androidTest`, `uat/tools` | `:lib:engine-binding:test` (in `verifyCore`). On the emulator: `UAT_G12=1 uat.py run …` (a debug build; each case checks through `RustEngineProbe`'s `get` that the engine loaded and mapped its files), `HostRestartWritesStressTest` (`adb shell am instrument`, its class comment) | the binding, the probe |
 | Fun-ASR golden | `lib/funasr/host-golden.sh` | the script, on a Mac with the model (`FA_MODEL_DIR` and the references its header names; not in CI) | the runtime against funasr-cli as measured: drafts off, the same text to the character; drafts on, the differences and CER; abort; a seam whose prefix is over the batch (seam-long); an encoder pack with a hyperparameter of another type (badpack) |
-| Instrumented | `app/src/androidTest` | CI (`emulator` label / weekly); locally `connectedDebugAndroidTest`, after the two packs are imported (`uat/tools/uat.py packs`, which also enables and selects this keyboard: the `Host*` tests select another enabled keyboard and wait the service out of the process themselves (`unbindThisInputMethod`), `SetupActivityDeviceTest` also takes this one off the enabled list and puts both settings back after; CI's emulator job imports through the provider alone), CI leaving out G8 (`-Pandroid.testInstrumentationRunnerArguments.notClass=org.fcitx.fcitx5.android.engine.HostRestartWritesStressTest`) for its minutes (259 s on the Mac's emulator): it is a gate run by hand, and puts back what the engine reads of the user's data (held to the same state; not the backups), so it may run in the suite | the real host, engine and keyboard (`KotlinHost`, `TestHost`): `HostTest`, `SoftKeyboardTest`, `TypingHostActivityTest`, `NativeMatrixKernelTest` (each kernel forced by `useKernel`, SDOT, MLAL and portable, held bit for bit to `MatrixKernel.JVM` over m 1–7, columns a multiple of 16 and not, −128 and extreme scales; the SDOT self-test, the affinity calls), `HostConfigTest`, `HostEnglishTest`, `HostPreeditTest`, `SetupActivityDeviceTest`, `FileUtilTest`; `EngineEvalRunner` is the device runner behind `run-on-device.sh`, logging the settings it typed with first |
+| Instrumented | `app/src/androidTest` | CI (`emulator` label / weekly); locally `connectedDebugAndroidTest`, after the two packs are imported (`uat/tools/uat.py packs`, which also enables and selects this keyboard: the `Host*` tests select another enabled keyboard and wait the service out of the process themselves (`unbindThisInputMethod`), `SetupActivityDeviceTest` also takes this one off the enabled list and puts both settings back after; CI's emulator job imports through the provider alone), CI leaving out G8 (`-Pandroid.testInstrumentationRunnerArguments.notClass=org.fcitx.fcitx5.android.engine.HostRestartWritesStressTest`) for its minutes (259 s on the Mac's emulator): it is a gate run by hand, and puts back what the engine reads of the user's data (held to the same state; not the backups), so it may run in the suite | the real host, engine and keyboard (`KotlinHost`, `TestHost`): `HostTest`, `SoftKeyboardTest`, `TypingHostActivityTest`, `NativeMatrixKernelTest` (each kernel forced by `useKernel`, SDOT, MLAL and portable, held bit for bit to `MatrixKernel.JVM` over m 1–7, columns a multiple of 16 and not, −128 and extreme scales; the SDOT self-test, the affinity calls), `HostConfigTest`, `HostEnglishTest`, `HostPreeditTest`, `SetupActivityDeviceTest`; `EngineEvalRunner` is the device runner behind `run-on-device.sh`, logging the settings it typed with first |
 | iOS | `ios/Tests` (YoumoTests, the app), `ios/UnitTests` (YoumoKeyboardTests), `ios/HarnessTests` (YoumoHarnessTests), `ios/UITests` | `ios/tools/sim-test.sh <text.youmopack> unit` (the three unit bundles in one boot: minutes), `smoke` (sim-test.sh's SMOKE, 11 UI tests), `full` (every test, sharded over simulators by `sim-test-par.sh`; before merging into a dev branch and before a release) | the harness runs the keyboard's view controller in the test's own process (HarnessHost), its document proxy a `FakeProxy` replaying the callbacks iOS was measured to make (`TestSupport/FieldNewsTable.swift`; testFieldNews holds the table to real fields, testProxySmoke holds `ProxyCases` to the real proxy through the Debug keyboard's `DebugProxy`), timers on `VirtualClock` (`KeyClock`), and Rust's own time windows (the field's `SILENT_MS` and the rest, the word offers') on it too through ffi-ios's `key_clock` port, which the keyboard gives `KeyClock.now` (`RustClock`), read never going back (`youmo_board::forward_clock`); a test moved from XCUITest keeps its name (`// @From`) and asserts what it did; XCUITest keeps the app's pages, memory, the system's own keyboard, the host's lifecycle and what is checked by its screenshots (popups, the look, sizes and one-handed); under sim-test.sh (`YOUMO_HARNESS_STRICT`) a harness test without the pack or an engine file fails rather than skips; an element's property read where there is none fails, as XCUIElement's does, and a tap lands only where a hit test reaches the element (enabled) |
 | HarmonyOS harness | `harmony/entry/src/ohosTest/ets/harness` | `harmony/tools/harness.sh` on an emulator (strict: a case that does not reach its end fails), then `uat/tools/uat.py harmony-unit` (the cases with `needs=harmonyunit`, by `// @Uat`); not in CI, before merging a change to `harmony/` or `ffi-ohos` | the keyboard's code (`Typing`, `KeyboardActs`, `Touches`) on a `FakeField` with the real engine and text pack and a virtual clock that Rust's field windows read too (`keyClockAt`): typing, taps, slides and holds on the scene's keys, the field's answers as `measure-field.py` measured them (harmony/README.md) |
 | Evaluation | `lib/ime-eval` | see below | ranking: whether the first candidate is the sentence meant |
@@ -92,7 +91,7 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   upper-casing or cutting the whole text) and `isAvailable = false` (a connection the framework closed
   after the app finished the text) are the fake's alone: a closed connection's dropped calls are the
   framework's wrapper, not `BaseInputConnection`'s, and were measured on devices (061-code-in-field M2, M3).
-  `CodeInFieldPropertyTest` drives them at random against the code in the field.
+  The golden `lib/engine-rs/parity/editing/session.tsv` drives Rust's own (`youmo-board`'s `fake`) at random against the code in the field.
   `FakeHostApi` (app test sources) cannot be held to the real engine (JNI), so keep it dumb:
   store config, record calls, simulate no input.
 - The engine's user files: `MemoryFiles` (ime-core testFixtures), a `UserFiles` in memory that
@@ -127,18 +126,10 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
 - Test the behaviour a user would notice, named so ("a coarse word the user typed is not lowered"),
   with the case that bit as the example. A test that only restates the implementation is not worth
   its maintenance.
-- Engine tests build small data in memory (`PinyinDataBuilder`, text tables) rather than loading the
+- Engine tests (`lib/engine-rs/core/tests`) build small data in memory rather than loading the
   real model (`pinyin.data`); the evaluation is where the real data is judged.
-- 生僻字屏蔽's tests, what each covers (`./gradlew verify` runs the first two, not the third):
-  - `RareCharContractTest` (ime-core, small data): 全拼, 双拼, the nine keys, the pinyin glide,
-    strokes (`u`), parts (`u`), 五笔 typed and glided, predictions, handwriting over pinyin's keys, the user's own word;
-    hold → let through → hold on one `Engines`, with a gate made directly (so even 的 is held) and one
-    through the default choice, a character of the basic plane and one beyond it (a surrogate pair).
-    Not every `LISTED` method: the other tables, 注音 and the 14/18 keys go through the same session
-    code as 五笔 and 全拼. A new place a candidate comes from is added here.
-  - `HeldWordsTest` (ime-core): the gate by code point, the dictionary's words by id, the user's,
-    imported words and learned whole phrases (continuations) by text.
-  - `RareCharsUatTest` (ime-eval `uatTest`, the real data, minutes): every `LISTED` Chinese method
+- 生僻字屏蔽's tests beside the engine's own (`./gradlew verify` does not run the first):
+  - `RareCharsUatTest` (`:lib:ime-eval:uatTest`, the real data, minutes): every `LISTED` Chinese method
     with every group held (注音, 双拼, the 14/18 keys, every table, handwriting over their keys), the real table's edges, 五笔's
     auto-commit, 借手机.
   The levels in tests are `TestCharLevels` (ime-core testFixtures); the app's JVM tests have no APK
@@ -151,7 +142,7 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   buttons stacked or not. Robolectric has no status or navigation bar: a window is given as the screen's
   qualifiers. A change to a card's size or a page's top keeps it green.
 - No `@Ignore`, `.only`, skipped or placeholder tests left behind.
-- Kover: 90% lines overall in ime-core, 60% per package. A new package needs its tests.
+- Kover: 78% lines overall in ime-core. New logic needs its tests.
 
 Keeping the suite lean. In 2026-10 a one-off PIT mutation run found 22 tests that killed no
 mutant: 3 were deleted, 1 merged and 18 kept with a reason. It also found about 150 tests that
@@ -169,8 +160,7 @@ differed only in their inputs; they became 27 tables.
   or folded into another test's assertions. It may become a row, keeping its name as the row's why
   and its comment.
 - A test of a contract that mutation cannot see (a C++ header, a data file, a format, a fixture)
-  says `contract:` in a comment. Golden-file tests collect every file's first difference through `SameLines`
-  (ime-eval's tests), so one run lists every file that differs.
+  says `contract:` in a comment. Golden-file tests collect every file's first difference, so one run lists every file that differs.
 - A big end-to-end test that happens to cover a small one is no reason to delete the small one.
   Only a sibling testing the same behaviour is.
 - In a mutation run, when one is at hand: a test that kills nothing its siblings miss becomes a row
@@ -184,8 +174,9 @@ use, learning, layers, the dictionary or the data: a change that "looks right" o
 routinely costs a point on the sets.
 
 ```shell
-./gradlew :app:compileEngineData :app:copySentenceModels :lib:ime-eval:installDist
-E=lib/ime-eval/build/install/ime-eval/bin/ime-eval
+./gradlew :app:compileEngineData :app:copySentenceModels
+(cd lib/engine-rs && cargo build --release -p youmo-eval)
+E=lib/engine-rs/target/release/youmo-eval
 D=app/build/generated/engine-assets/engine/pinyin.data
 M=app/build/generated/engine-models/engine
 $E pinyin $D lib/ime-eval/data/pinyin.tsv out.tsv --neighbours on --tier high --models $M
@@ -221,12 +212,12 @@ only where: full pinyin and 小鹤 escalate 25–55% of their keys and the nine 
 is ahead of medium's on full pinyin and 小鹤 and nowhere more than 0.2 points behind; medium is nowhere
 behind low. Without a work dir it works in a temporary one, removed at the end.
 
-Native against the JVM, end to end: with a work dir and an emulator or the phone connected, `--device`
-also types every set at each tier through `EngineEvalRunner` (`run-on-device.sh` with `LEVEL=`, emoji off as ime-eval has none, the
+The app against the command line, end to end: with a work dir and an emulator or the phone connected, `--device`
+also types every set at each tier through `EngineEvalRunner` (`run-on-device.sh` with `LEVEL=`, emoji off as youmo-eval has none, the
 generated sets pushed, each set on its own input method and keys: the nine keys `NINE=1`, 小鹤 on
-`engine-shuangpin`), and compares each row's input and first five candidates, no timing, with the JVM's
-(`<set>-<tier>.shown.tsv` and `.device.tsv`), where the device row has more of the app's built-in date, time and weekday phrases (they follow the clock and ime-eval
-doesn't add them), after dropping them on both sides and cutting the JVM's row first by as many as the app added (they pushed
+`engine-shuangpin`), and compares each row's input and first five candidates, no timing, with the command line's
+(`<set>-<tier>.shown.tsv` and `.device.tsv`), where the device row has more of the app's built-in date, time and weekday phrases (they follow the clock and youmo-eval
+doesn't add them), after dropping them on both sides and cutting the command line's row first by as many as the app added (they pushed
 that many off the device's five); every other row is held whole, so a short device row or a 周一 placed otherwise still counts; one row otherwise exits 4 and leaves `<set>-<tier>.diff`.
 The runner refuses a device whose candidate-shaping settings (scheme, fuzzy, typos, prediction, Latin words, 拆字, phrases, nine-key letters)
 are not the app's defaults, so a phone set by hand fails at once rather than as row differences. The debug APK must be built from the same data and models. Tables and handwriting are checked by their own runs (`table --pinyin`, `handwriting`):
@@ -257,10 +248,10 @@ take is a usage error, exit 2), `english-glide` (glide
 typing on simulated paths, `--wobble` the key-width noise), `pinyin-glide` (the same per dictionary word
 of a pinyin set; `--shuangpin <scheme>`, `--keys nine`, `--table <table.data>`, `--word <pinyin>` one
 clean path's readings; `--keys nine --fuzzy off|all|<pair>,...` also types each word's first reading glided into a
-nine-key session with those pairs and counts it first there), `tune` (penalties); `pinyin --typos off` reads no common slip (`zhagn`, 双拼's `jv`), as with 纠错 off; `pinyin --touch <keyboard>:<hand>:<clean|slip>[:<seed>]` taps each key with a place (`TouchSim`: qwerty, qwerty-ms, nine, k14, k18 (laid out as GroupedKeyboard lays the 18 keys); a hand `s<σ>[down]` or `s<σ>/<dx>/<dy>/<halves>` in key widths), `clean` each in its own key, `slip` one key a sample landed on a neighbour, and `--touched <set.tsv>` writes the set so tapped, each key's `Touch.text` in a fifth column, for `run-on-device.sh` to type the same (061-neighbour-correction); on k14 and k18 every tap goes with where across its key it fell, to the nearest of the app's 17 places (`TouchSim.placed`, as the app sends it, a key of one letter's for a slip from it; 061-neighbour-18key), in a sixth column of `--touched` for `run-on-device.sh` to send as the keys do, and `--taps <hand>:<α>[:<seed>]` taps the 14 or the 18 keys aiming at the letter meant (`Taps`, k14-tap-position); a slip floor is picked by the clean gate (the user's 2026-11-16): typed on target is a tap in the key's middle, not by its edge, so `clean` at the hand `s0.15` (95% of taps in the middle 60% of the key), seeds 1–3, both halves, must turn no sentence or word wrong with the slips read against without, while recovery is measured on `slip` at `s0.2` and `s0.3` (061-neighbour-correction's amendment), `score` (compare a result with a baseline), `handwriting` (handwriting's sentence reading), `table` (a table's codes, optionally with pinyin and the models), `table-slips` (a table's codes tapped as `TouchSim` taps QWERTY, clean and with one key slipped, each word in a fresh session, with the slips read and without: what was typed on target and changed (0 at σ 0.15 at the topping floor −1, the loosest so, by the user's 2026-11-16 rule; 9 of 315 000 at σ 0.2 and 0.3), the slips that made an empty code and how they went off → on, right / wrong / none; each word's code then the next word's first key, as a typist types on over a code that waits; `--floor` the `SlipCost` floor, `--topping-floor` the floor where the key would commit what is shown (顶字, or a code read so that waits), `--plan prefix` each word typed by the shortest part of a code that shows it first (a whole code too) then the next word's first key, as one who watches the candidates types, `--words <pinyin.data>` the app's word model for the tables that have one (as the app ranks and weighs a topped key's neighbour; without it no word is weighed), `--touched` the taps as a set for `run-on-device.sh`; 061-neighbour-table), `sentences` (each sample's sentences written out), `table-offers` (how often a table offers a word to remember, `TableWordOffers` with the real word boundaries, every character typed alone: after each character, after a sentence's last, and `--names` typed alone offered whole; rerun as its rules change), `predict-learn` (联想 after learning; `--continuations off`: without the whole phrases, U-73), `learn-log-bench` (a heavy year's learning record opened, folded and opened again; `--counts <pinyin.data>`: what the ranking's counts cost on that record, attached, made anew and per key typed), `predict-set` (a 联想 set made from a set), `history` (a history of the dictionary's likeliest words, for `pinyin --history` and `run-on-device.sh`'s `HISTORY`), `shuangpin` (a set turned into a 双拼 scheme's keys), `slips` (a set with slips put in; `--scheme <双拼 scheme>`: typed in that scheme, its fuzzy partners, ü typed with its own key and a key slipped onto its neighbour), `chars` (the data's characters), `lm` (a sentence model's scores of texts);
-run `ime-eval` with no arguments for the full usage.
+nine-key session with those pairs and counts it first there), `tune` (penalties); `pinyin --typos off` reads no common slip (`zhagn`, 双拼's `jv`), as with 纠错 off; `pinyin --touch <keyboard>:<hand>:<clean|slip>[:<seed>]` taps each key with a place (`TouchSim`: qwerty, qwerty-ms, nine, k14, k18 (laid out as GroupedKeyboard lays the 18 keys); a hand `s<σ>[down]` or `s<σ>/<dx>/<dy>/<halves>` in key widths), `clean` each in its own key, `slip` one key a sample landed on a neighbour, and `--touched <set.tsv>` writes the set so tapped, each key's `Touch.text` in a fifth column, for `run-on-device.sh` to type the same (061-neighbour-correction); on k14 and k18 every tap goes with where across its key it fell, to the nearest of the app's 17 places (`TouchSim.placed`, as the app sends it, a key of one letter's for a slip from it; 061-neighbour-18key), in a sixth column of `--touched` for `run-on-device.sh` to send as the keys do, and `--taps <hand>:<α>[:<seed>]` taps the 14 or the 18 keys aiming at the letter meant (`Taps`, k14-tap-position); a slip floor is picked by the clean gate (the user's 2026-11-16): typed on target is a tap in the key's middle, not by its edge, so `clean` at the hand `s0.15` (95% of taps in the middle 60% of the key), seeds 1–3, both halves, must turn no sentence or word wrong with the slips read against without, while recovery is measured on `slip` at `s0.2` and `s0.3` (061-neighbour-correction's amendment), `score` (compare a result with a baseline), `handwriting` (handwriting's sentence reading), `table` (a table's codes, optionally with pinyin and the models), `table-slips` (a table's codes tapped as `TouchSim` taps QWERTY, clean and with one key slipped, each word in a fresh session, with the slips read and without: what was typed on target and changed (0 at σ 0.15 at the topping floor −1, the loosest so, by the user's 2026-11-16 rule; 9 of 315 000 at σ 0.2 and 0.3), the slips that made an empty code and how they went off → on, right / wrong / none; each word's code then the next word's first key, as a typist types on over a code that waits; `--floor` the `SlipCost` floor, `--topping-floor` the floor where the key would commit what is shown (顶字, or a code read so that waits), `--plan prefix` each word typed by the shortest part of a code that shows it first (a whole code too) then the next word's first key, as one who watches the candidates types, `--words <pinyin.data>` the app's word model for the tables that have one (as the app ranks and weighs a topped key's neighbour; without it no word is weighed), `--touched` the taps as a set for `run-on-device.sh`; 061-neighbour-table), `sentences` (each sample's sentences written out), `table-offers` (how often a table offers a word to remember, `TableWordOffers` with the real word boundaries, every character typed alone: after each character, after a sentence's last, and `--names` typed alone offered whole; rerun as its rules change), `predict-learn` (联想 after learning; `--continuations off`: without the whole phrases, U-73), `predict-set` (a 联想 set made from a set), `history` (a history of the dictionary's likeliest words, for `pinyin --history` and `run-on-device.sh`'s `HISTORY`), `history-log` (it as a learning record, which that script pushes), `shuangpin` (a set turned into a 双拼 scheme's keys), `slips` (a set with slips put in; `--scheme <双拼 scheme>`: typed in that scheme, its fuzzy partners, ü typed with its own key and a key slipped onto its neighbour), `chars` (the data's characters), `lm` (a sentence model's scores of texts);
+run `youmo-eval` with no arguments for the full usage.
 
-A change to `merged.ymd`'s layout or reader is gated per key: `ime-eval pinyin <pinyin.data> <set.tsv>
+A change to `merged.ymd`'s layout or reader is gated per key: `youmo-eval pinyin <pinyin.data> <set.tsv>
 <out.tsv> --merged <source.txt> [--stale]` compiles the text with `DictionaryCompiler.compile` into a
 temp directory (the base split from the eval's own data) and reads it as the app does; `--stale` sets
 `mergedStale`. Old reader against new, same frost source, same idle box, runs alternated, median of
@@ -273,19 +264,18 @@ Report top-1 (and the change in samples won and lost) on at least the main, web,
 with the default reading (neighbouring keys on, both models). `release-report.sh` runs the full gate
 used for a data release: against a baseline, no gate set may lose significantly more samples than it
 wins (McNemar, Bonferroni-corrected), learning must bring back what was typed, and the candidate readings (候选词注音) must read
-`data/readings/chat.tsv` right at `ReadingsRun.GATE` (98%; `readings --gate`).
-A held candidate's card reads it as the bar does: `EnginesWordCardTest` (each keyboard's way to 银行, on the
-fixture) and `WordCardUatTest` (`:lib:ime-eval:uatTest`: the first 100 of `pinyin-chat.tsv` and every
+`data/readings/chat.tsv` right at the gate of `youmo-eval readings --gate` (98%).
+A held candidate's card reads it as the bar does: `WordCardUatTest` (`:lib:ime-eval:uatTest`: the first 100 of `pinyin-chat.tsv` and every
 `misreadings.tsv` word, both styles) hold the card's readings to `Snapshot.readings`, a code point at a time.
 
 `run-on-device.sh` runs a set through the APK's own engine on a device, for checking that the app
 decodes as the tool does (`NINE=1`: a set of digits typed as pinyin's nine keys send them; `GROUPED=14` or `18`: a
 set of pinyin's 14 or 18 keys' codes as those keys send them; `sp18`, `sp14`, `sp9`, `zy9`, `zy`: 双拼's 18, 14 and nine
 keys' and 注音九键's and 大千's alike; `HISTORY=<words.txt>`: typed on that history, pushed to the app and put in
-place of its learning record, as `pinyin --history` counts it, `HistoryLines` in ime-core for both, for timing what
-hangs on words typed; a history from the tree is `ime-eval history <pinyin.data> <n> <words.txt>`; `LEVEL=low|medium|high`:
+place of its learning record, as `pinyin --history` counts it, the same lines for both, for timing what
+hangs on words typed; a history from the tree is `youmo-eval history <pinyin.data> <n> <words.txt>`; `LEVEL=low|medium|high`:
 typed at that 性能档位 with no emoji, the app's put back after, into `<set>-<ime>-<level>.tsv`; a set given as a path to a `.tsv` is pushed
-and typed from the app's eval dir, for a set ime-eval made).
+and typed from the app's eval dir, for a set youmo-eval made).
 
 Roborazzi goldens (`app/src/test/screenshots/`) show the bar with its microphone and the space's
 voice hint: since 0.6.0 there is one build, and voice is everyone's default (the voice pack's absence
@@ -308,7 +298,7 @@ there: the tests' assets are compressed, so `RustEngineFiles` takes its copy fal
 `src/test/assets`' emoji; the rest are missing). A test of the
 gate or the voice pack's notice takes one away (`TestShelves.use(text = false)`, `PacksUatTest`). The
 import's checks (signature, a file's hash, format, space, a killed import, the same pack again, voice
-before text) are `PackShelfTest`'s in ime-core, on real zips in a temporary directory; `youmo-pack`'s own tests (RFC 8032's vectors, the same refusals) and engine-binding's `RustPackShelfParityTest` (one batch of packs through both shelves: the same verdicts, files and states) hold the Rust shelf the app runs. Engine-data
+before text) are `youmo-pack`'s own tests (RFC 8032's vectors among them), on real zips in a temporary directory. Engine-data
 tests read the build's generated data (`TablesSettingsUatTest` through that text pack, `:lib:ime-eval:uatTest` directly):
 the packs are made from those same directories.
 
@@ -606,7 +596,7 @@ The `.layout` format and its check are keyboard-scene's, held alike on the JVM a
 `LayoutWriterTest`, `LayoutCheckTest` (every finding's key, by `LayoutCheck.KEYS`, said by the app's strings and the
 page's table), `LayoutCheckThreadsTest`, `ScaledRowsTest` (`split-scaled`), `PackConvertTest` (a theme pack's board made
 a layout of the user's), `ExampleLayoutsTest` (the page's examples). ime-core holds what the app decides with them:
-`LayoutImportTest` and `LayoutImportGroupedTest` (an import, its warnings and refusals), `LayoutCheckHeightsTest`,
+`LayoutImportTest` (an import, its warnings and refusals), `LayoutCheckHeightsTest`,
 `CustomLayoutFilesTest`, `CustomLayoutChoicesTest`, `ImKeyboardsTest`, `PanelLayoutsTest`, `KeyShortcutPagesTest`,
 `RenamedKeysTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
 `PopupOverridesLayoutTabTest`, `SceneLayoutsTest`, `ThemeLayoutsToListTest`, `LayoutTextsTest`, `LayoutAddMenuTest`
@@ -618,7 +608,7 @@ a layout of the user's), `ExampleLayoutsTest` (the page's examples). ime-core ho
 Every key's long press, first and marks on every keyboard is one reviewed table,
 `lib/ime-core/src/test/resources/keys-golden.tsv`: columns `keyid board state items first up down`; in `items` a
 bare text is `AsKey`, a `=` suffix `AsIs`, `#N` `Keypad(N)`, `@action` an `Action`, the row and the symbols split by `|`.
-The boards (`board`, as `KeyResolverGoldenTest.boards` names them) are pinyin full, nine, 14, 18, 双拼 nine and 18 (微软),
+The boards (`board`) are pinyin full, nine, 14, 18, 双拼 nine and 18 (微软),
 English full and nine, a theme's own groups (`theme-k18`: 0.6.0's theme maker example 薄荷 17 键's `layouts/k18.xml`, keyboard-scene's test data `mint-k17` since L8), both 注音,
 the number pad, the symbol picker, emoji, kaomoji, emoji search and the expanded candidates; the states
 `default`, `shift`, `zh` (Chinese punctuation) and `roots` (a table's roots).
@@ -627,18 +617,17 @@ the number pad, the symbol picker, emoji, kaomoji, emoji search and the expanded
   `keys-before.tsv` (kept in `dev/`, not committed with its test); the resolver wrote `keys-golden.tsv`; the two were
   diffed and every difference tied in the commit message to the design's D1–D9 / I1–I18. A later change to the
   golden table says why in its commit message.
-- `KeyResolverGoldenTest` (ime-core) holds the resolver to it; it is the only reader of the table. App
+- The resolver (`youmo-board`'s `key_resolver`) is held to `lib/engine-rs/parity/keys/key-resolver.tsv`, recorded from the
+  Kotlin one that passed this table: every key of every board as built in, and under made-up lists. Of the table itself only
+  its names are read (keyboard-scene's `BuiltInKeyDataTest`). App
   `KeysEverywhereUatTest` holds what the keyboards really pop up and draw to hand-written expectations, and
   `DisplayIsTypedUatTest` the real popups to the resolver's result: neither reads the table.
-- `GeneratorParityTest` (app test sources) held the long-press generators moved into keyboard-scene `keys/` to the old
-  ones key by key while both existed; it went with the old code in S6.
 - The format and the migration: `KeyListsFormatTest` (every rule of the grammar), `KeyIdRoundTripTest` (every name the
   built-in layouts and 0.6.0's 17 keys example pack (`mint-k17`) give, and odd orphan names, through `serialize → parse`), `KeyListsWithTest`
   (when a line is dropped; the `@3` marks), `DowngradeTo060Test` (0.6.0's own reading of `key_lists` and `key_swipes`,
-  frozen: a marked list its defaults never written over, a `vtext:` slot its default, the rest kept), `KeyResolverMarksTest`
-  (an item of variables filled in and filled in again as picked, an item as it is only where punctuation converts it),
-  `KeyListsMigrationTest` (0.5.2 and beta1 prefs in
-  `lib/ime-core/src/test/resources/keys-migration/` to `@1`, twice the same; `upgrade`'s `@1` → `@2` cases), app `KeyListsUpgradeTest` (0.5.2
+  frozen: a marked list its defaults never written over, a `vtext:` slot its default, the rest kept), the golden
+  `key-resolver.tsv` (items of variables and as they are among its lists), `youmo-board`'s `tests/key_lists.rs` (0.5.2 and
+  beta1 prefs in `tests/keys-migration/` to `@1`; the golden `key-lists-migration.tsv` has `upgrade`'s `@1` → `@2`), app `KeyListsUpgradeTest` (0.5.2
   backups built in memory, `v052()`, imported through `UserDataManager.import`, restarted, reset, and
   before the first unlock; `uat/fixtures/upgrade/` holds only v0.3.x and v0.4.0 backups).
 - The web page and the app agree: keyboard-scene `DefaultMarksTest` compares `DefaultMarks.of` for every built-in
@@ -673,10 +662,10 @@ regenerate without a checkout of fcitx:
   (SHA-256 pinned; its `.ocd2` came out byte-identical to those 0.3.x shipped), and `golden.py <work>`
   runs `opencc -c <config>` for all 14 shipped configs over every dictionary key of the release, every
   Chinese sentence of `lib/ime-eval/data` and edge cases, into
-  `lib/ime-eval/src/test/resources/opencc/golden.tsv.gz` (82,800 cases, 1.6 MB).
+  `lib/engine-rs/host/tests/opencc/golden.tsv.gz` (82,800 cases, 1.6 MB).
 - scel2org5: `uat/fixtures/scel/` holds `.scel` inputs and what the 0.3.2 release's `libscel2org5.so`
-  writes for each, made on redroid by its `make.sh` (README there). The import now reads `.scel` in Kotlin
-  (`ImportFiles.Scel.writeTextDictionary`); `ImportFilesTest` holds it to these byte for byte, the two broken files
+  writes for each, made on redroid by its `make.sh` (README there). The import reads `.scel` in
+  the engine (`user::imports`); its tests hold it to these byte for byte, the two broken files
   failing as `IOException`.
 
 ## Parity of the two hosts (history)

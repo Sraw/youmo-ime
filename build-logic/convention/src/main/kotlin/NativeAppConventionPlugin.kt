@@ -18,9 +18,12 @@ class NativeAppConventionPlugin : Plugin<Project> {
 
         target.extensions.configure<ApplicationExtension> {
             ndkVersion = target.ndkVersion
-            // one APK an ABI; no app bundle is made (it would need the splits off)
+            // one APK an ABI; off for an app bundle (bundlePlay), which AGP refuses with ABI splits and Play splits itself
+            val bundling = target.gradle.startParameter.taskNames.any { it.substringAfterLast(':').startsWith("bundle") }
+            // the bundle's ABIs held to the built ones: JNA's AAR brings all four, which Play would serve to phones with no engine
+            if (bundling) defaultConfig.ndk.abiFilters += Versions.buildABIs(target.buildAbiOverride)
             splits.abi {
-                isEnable = true
+                isEnable = !bundling
                 isUniversalApk = false
                 reset()
                 Versions.buildABIs(target.buildAbiOverride).forEach {

@@ -718,8 +718,7 @@ def tb60(d):
     return f"竖屏 {upright}，横屏 {turned} → 调大 {bigger}，转回竖屏 {again}，再横屏 {turned_again}"
 
 
-case("TB-61", needs="jvm:FloatingUatTest.itsSizeIsKeptShownAgainAndDockedAndFloatingAgain、FloatingStoreTest.neverKeptEitherWayItIsWhere060LeftIt、"
-               "FloatingKeyboardTest.neverResizedItIsAsItWas")(lambda d: None)
+case("TB-61", needs="jvm:FloatingUatTest.itsSizeIsKeptShownAgainAndDockedAndFloatingAgain、FloatingStoreTest.neverKeptEitherWayItIsWhere060LeftIt")(lambda d: None)
 
 
 case("TB-64", needs="jvm:BarIconsThemeTest.aToggleOnDrawsItsIconInTheSelectedColour、BarIconsThemeTest.tradSimpsTwoStatesAreTwoNames、"

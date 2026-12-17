@@ -26,8 +26,6 @@ object PanelLayouts {
     /** [choice] where of the panel's family and drawn; null for the app's. A choice not drawn is left as is (读不出，暂用内置的). */
     fun drawn(panel: Panel, choice: CustomChoice?): CustomChoice? = choice?.takeIf { it.family == panel.family && it.drawn }
 
-    fun draws(numbers: CustomChoice?, pad: NumberPad): Boolean = numbers != null && pad.id in numbers.pads
-
     /** Chosen but not [drawn]: 读不出，暂用内置的. */
     fun unread(panel: Panel, chosen: String, choice: CustomChoice?): Boolean = chosen.isNotEmpty() && drawn(panel, choice) == null
 

@@ -68,3 +68,21 @@ impl<'d> DecoderExtensions<'d> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // whose counts a node was filled with is not known once a second model asked
+    #[test]
+    fn a_look_ahead_two_models_shared_is_dropped() {
+        let (one, other): (Home, Home) = Default::default();
+        let shared = DecoderExtensions::default();
+        let made = shared.of(&one, 0);
+        shared.drop_if_learned();
+        assert!(Rc::ptr_eq(&made, &shared.of(&one, 0)));
+        assert!(Rc::ptr_eq(&made, &shared.of(&other, 0)));
+        shared.drop_if_learned();
+        assert!(!Rc::ptr_eq(&made, &shared.of(&one, 0)));
+    }
+}

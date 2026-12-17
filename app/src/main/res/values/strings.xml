@@ -502,6 +502,8 @@
     <string name="voice_pause_playback">Pause playback while talking</string>
     <string name="voice_pause_playback_summary">Music and videos in other apps pause while you speak and go on afterwards</string>
     <string name="voice_input">Voice input</string>
+    <string name="voice_permission_needed">Voice input needs the microphone allowed first: phone Settings → Apps → Youmo IME → Permissions</string>
+    <string name="voice_permission_locked">Voice input works once the phone is unlocked</string>
     <string name="a11y_candidates_prev_page">Previous candidates</string>
     <string name="a11y_candidates_next_page">More candidates</string>
     <string name="a11y_filter_singles_off">Single characters only: off</string>
@@ -1090,6 +1092,7 @@
     <string name="picker_recent">Recent</string>
     <string name="picker_common">Common</string>
     <string name="picker_ascii">ASCII symbols</string>
+    <string name="picker_url">URL</string>
     <string name="picker_brackets">Brackets</string>
     <string name="picker_arrows">Arrows</string>
     <string name="picker_math">Math &amp; Greek</string>
@@ -1430,7 +1433,7 @@
         <item quantity="other">%1$d imported words removed</item>
     </plurals>
     <string name="import_restore_failed">Could not bring those words back</string>
-    <!-- the Kotlin host's texts, fcitx's gettext ones (fcitx5, chinese-addons and our po files) -->
+    <!-- the host's texts, fcitx's gettext ones (fcitx5, chinese-addons and our po files) -->
     <string name="host_default_group">Default</string>
     <string name="host_half">(Half)</string>
     <string name="host_offer_forget">Forget word</string>
@@ -2029,7 +2032,9 @@
     <string name="layout_finding_bottom_left">The bottom left is usually %1$s (as in the app’s)</string>
     <string name="layout_finding_split_scaled">Split, this row has %1$s keys in %2$s, not 9 or 10: it cannot be halved and is scaled instead</string>
     <string name="layout_finding_scroll_tight">The scroll list is too tight: an item is under 20 dp; lower show= or make it wider</string>
-    <string name="word_offer">Remember:</string>
+    <string name="word_offer">Remember “%1$s”? Code %2$s</string>
+    <string name="word_offer_mine">Remember “%1$s”?</string>
+    <string name="word_offer_which">Remember?</string>
     <string name="word_offer_said">Can remember: %1$s, %2$s code %3$s</string>
     <string name="word_remembered">Remembered “%1$s”: %2$s %3$s</string>
     <string name="word_offer_said_mine">Can remember: %1$s, as your word</string>

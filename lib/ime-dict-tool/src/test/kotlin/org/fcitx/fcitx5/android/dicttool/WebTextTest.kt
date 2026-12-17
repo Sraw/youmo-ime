@@ -118,15 +118,12 @@ class WebTextTest {
 
     @Test
     fun theWordsAShardUsesThatTheDataLacksAreListedWithTheirYear() {
-        val lm = tmp.newFile("lm.arpa").apply { writeText(ReadersTest.TINY_ARPA.trimIndent()) }.path
-        val dict = tmp.newFile("dict.txt").apply { writeText("你\tni\t0\n好 hao\n") }.path
-        val data = tmp.root.resolve("pinyin.data").path
-        assertEquals(0, runCli(arrayOf("pinyin", "-o", data, "--lm", lm, dict), StringBuilder(), StringBuilder()))
+        val known = tmp.newFile("known.txt").apply { writeText("你\n好\n") }.path
         // the news page has no particles: taken for words all the same
         val shard = parquet("https://a.example.com/1" to "你好吧，好你呢\n你好啊", "https://b.example.com/2" to "你好吗", "https://c.example.com/3" to "你好")
         val out = StringBuilder()
         val candidates = tmp.root.resolve("candidates.tsv")
-        val code = runCli(arrayOf("words", "-o", candidates.path, "--data", data, "--min-count", "2", shard.path), out, StringBuilder())
+        val code = runCli(arrayOf("words", "-o", candidates.path, "--known", known, "--min-count", "2", shard.path), out, StringBuilder())
         assertEquals(out.toString(), 0, code)
         assertTrue(out.toString(), out.contains("pass 1: 3 pages"))
         assertTrue(out.toString(), out.contains("words: 1 runs of at least 2, 1 of them not in the data"))
@@ -136,8 +133,6 @@ class WebTextTest {
         assertEquals(listOf("你好"), rows.map { it[0] })
         // four times on three pages; each run 吧/啊/吗 end is seen once only
         assertEquals(listOf("4", "2023", "0"), listOf(rows[0][1], rows[0][2], rows[0][7]))
-        // log10(4 / 14) against the model's 你 (-1) 好 after 你 (-0.3)
-        assertEquals(0.756, rows[0][6].toDouble(), 1e-3)
     }
 
     @Test

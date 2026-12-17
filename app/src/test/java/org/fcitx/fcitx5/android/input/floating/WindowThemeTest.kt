@@ -27,8 +27,10 @@ import org.fcitx.fcitx5.android.data.theme.BoardImages
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustFloating
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.NavigationBarManager
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneFonts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePainter
@@ -54,7 +56,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.roundToInt
-import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 
 /** Floating, one-handed and split, the window round the keys is the theme's; a theme setting none of it has the app's look of before. */
 @RunWith(RobolectricTestRunner::class)
@@ -280,7 +281,7 @@ class WindowThemeTest {
         KeyboardHarness(t).use { h ->
             started(h)
             val keys = ThemeManager.shownLook(t).keys
-            assertEquals(dp(h, FloatingKeyboard.cornerDp(keys.radiusDp, keys.gap.h, keys.gap.v, keys.blocks)).toFloat(), radius(card(h)), 0f)
+            assertEquals(dp(h, RustFloating.cornerDp(keys.radiusDp, keys.gap.h, keys.gap.v, keys.blocks)).toFloat(), radius(card(h)), 0f)
             assertEquals(dp(h, 6).toFloat(), card(h).elevation, 0f)
             assertEquals(null, card(h).foreground)
             val handle = handle(h)
@@ -316,7 +317,7 @@ class WindowThemeTest {
         KeyboardHarness(t).use { h ->
             started(h)
             val keys = ThemeManager.shownLook(t).keys
-            assertEquals(dp(h, FloatingKeyboard.cornerDp(keys.radiusDp, keys.gap.h, keys.gap.v, keys.blocks)).toFloat(), radius(card(h)), 0f)
+            assertEquals(dp(h, RustFloating.cornerDp(keys.radiusDp, keys.gap.h, keys.gap.v, keys.blocks)).toFloat(), radius(card(h)), 0f)
             assertEquals(dp(h, 6).toFloat(), card(h).elevation, 0f)
             assertEquals(oldHandleColor(t.barColor, t.keyTextColor), (handle(h).background as ColorDrawable).color)
         }

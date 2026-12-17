@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin sentence reranker's answers (`parity/rerank`, recorded by ime-eval's RerankParityTest), held to the
+//! The Kotlin sentence reranker's answers (`parity/rerank`), held to the
 //! Rust one's: the float formulas' bits, why a file does not load, and a script of scorers, rerankers and gated
 //! pickers over two made-up models, each score's bits and each pick.
 
@@ -72,12 +72,11 @@ fn esc(s: &[u16]) -> String {
 
 /// Each line's input replayed, its result compared with the recorded one.
 fn check(name: &str, mut run: impl FnMut(&[&str]) -> String) {
-    let text = std::fs::read_to_string(parity(name)).unwrap();
-    for (n, line) in text.lines().filter(|l| !l.is_empty()).enumerate() {
-        let (input, expected) = line.split_once("\t=\t").unwrap();
+    youmo_golden::hold_lines(parity(name), parity(name), |line| {
+        let Some((input, _)) = line.split_once("\t=\t") else { return String::new() };
         let fields: Vec<&str> = input.split('\t').collect();
-        assert_eq!(run(&fields), expected, "{name} line {}: {input}", n + 1);
-    }
+        format!("{input}\t=\t{}", run(&fields))
+    });
 }
 
 #[test]

@@ -11,17 +11,15 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.fcitx.fcitx5.android.core.RustEngineFiles
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.pack.AppData
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.pinyin.dict.SourceNames
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.DataFile
-import org.fcitx.fcitx5.android.engine.data.PinyinData
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
 import org.fcitx.fcitx5.android.engine.runtime.BackgroundWork
 import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
-import org.fcitx.fcitx5.android.engine.user.DictionaryFile
+import org.fcitx.fcitx5.android.engine.user.PinyinBase
 import org.fcitx.fcitx5.android.pack.PackKind
 import timber.log.Timber
 import java.io.EOFException
@@ -57,9 +55,9 @@ object MergedDictionary {
     // bump when compiling changes so older files are rebuilt
     private const val REVISION = 2
 
-    private class Opened(val stamp: String, val file: DictionaryFile)
+    private class Opened(val stamp: String, val file: DictionaryCompiler.Compiled)
 
-    class Seen(val file: DictionaryFile?, val token: String, val stale: Boolean = false)
+    class Seen(val file: DictionaryCompiler.Compiled?, val token: String, val stale: Boolean = false)
 
     // set from the fcitx thread (a fresh start's map) and the compile thread; the former only if none is yet
     private val opened = AtomicReference<Opened?>()
@@ -76,12 +74,24 @@ object MergedDictionary {
 
     private const val FAILED = ".merged.failed"
 
+    // after the stamp of a compile begun once: 0.7.3, which compares the whole text, compiles
+    private const val ONCE = "\tonce"
+
+    private fun marked(dir: File): String? = runCatching { File(dir, FAILED).readText().trim() }.getOrNull()
+
+    private fun mark(dir: File, text: String) {
+        runCatching { File(dir, FAILED).writeText(text) }.onFailure { Timber.w(it, "%s", FAILED) }
+    }
+
+    // deleted as the compile ends: one a kill ended is made once more, and a second kill (its memory, most likely) is its failure
+    private fun begin(dir: File, stamp: String) = mark(dir, if (marked(dir) == stamp + ONCE) stamp else stamp + ONCE)
+
     private fun failedBefore(dir: File, stamp: String): Boolean =
-        synchronized(failed) { stamp in failed } || runCatching { File(dir, FAILED).readText().trim() == stamp }.getOrDefault(false)
+        synchronized(failed) { stamp in failed } || marked(dir) == stamp
 
     private fun fail(dir: File, stamp: String) {
         synchronized(failed) { failed += stamp }
-        runCatching { File(dir, FAILED).writeText(stamp) }.onFailure { Timber.w(it, "%s", FAILED) }
+        mark(dir, stamp)
     }
 
     // unreadable files skipped, the rest compiled; retried when the file changes or 词库 opens
@@ -129,7 +139,7 @@ object MergedDictionary {
     @VisibleForTesting
     internal var told: (Work) -> Unit = {}
 
-    class Base(val fingerprint: String, val has: () -> (String, IntArray) -> Boolean)
+    class Base(val fingerprint: String, val words: () -> PinyinBase?)
 
     /** A word the text pack has is kept out of the merged trie, offered from the base alone. */
     @Volatile
@@ -157,7 +167,7 @@ object MergedDictionary {
         val crc = CRC32()
         crc.update(data.duplicate().apply { limit(minOf(FINGERPRINT_BYTES, capacity())) })
         crc.update(data.duplicate().apply { position(maxOf(0, capacity() - FINGERPRINT_BYTES)) })
-        Base("${InputMethodCatalog.PINYIN_DATA} ${data.capacity()} ${crc.value}") { DictionaryCompiler.inBase(PinyinData.load(mapped(), verify = false)) }
+        Base("${InputMethodCatalog.PINYIN_DATA} ${data.capacity()} ${crc.value}") { DictionaryCompiler.base(RustEngineFiles.open(InputMethodCatalog.PINYIN_DATA)) }
     } catch (e: IOException) {
         Timber.w(e, "pinyin data: merged words not split off the base")
         null
@@ -216,7 +226,7 @@ object MergedDictionary {
     private fun mapUnchecked(dest: File, stamp: String?): Opened? {
         if (!dest.isFile) return null
         val file = try {
-            DictionaryFile.open(JvmFile(dest), verify = false)
+            DictionaryCompiler.open(dest, verify = false)
         } catch (e: IOException) {
             Timber.w(e, "%s: not mapped", FILE)
             return null
@@ -227,7 +237,7 @@ object MergedDictionary {
         if (!opened.compareAndSet(null, mapped)) return opened.get()
         compiles.submit {
             try {
-                DictionaryFile.open(JvmFile(dest))
+                DictionaryCompiler.open(dest)
             } catch (e: IOException) {
                 Timber.w(e, "%s: damaged, made again", FILE)
                 opened.compareAndSet(mapped, null)
@@ -339,7 +349,11 @@ object MergedDictionary {
         if (there != null && (opened.get() == null || there.stamp == stamp)) {
             opened.set(Opened(there.stamp, there))
             tellMade()
-            if (there.stamp == stamp) return upgraded()
+            if (there.stamp == stamp) {
+                // a kill may have come between the file and its mark's end
+                File(dir, FAILED).delete()
+                return upgraded()
+            }
         }
         if (failedBefore(dir, stamp)) {
             // failed before: an import fails (its caller tells), a reload goes on quietly
@@ -364,8 +378,8 @@ object MergedDictionary {
     // a current-format file is kept: damage is caught by openOrDelete's verified open
     private fun dropUnread(dest: File): Boolean {
         if (!dest.isFile) return false
-        val format = DataFile.peekKindVersion(dest)
-        if (format == DictionaryFile.VERSION) return false
+        val format = DictionaryCompiler.versionOf(dest)
+        if (format == DictionaryCompiler.version) return false
         Timber.w("%s: format %s, deleted, made again", FILE, format)
         if (!dest.delete()) Timber.w("%s: cannot delete it", FILE)
         return format == FORMAT_BEFORE
@@ -399,33 +413,36 @@ object MergedDictionary {
         val damaged = Collections.synchronizedList(ArrayList<String>())
         progress.tell(Step.READ, 0f)
         var ok = false
+        begin(dest.parentFile!!, stamp)
         try {
             val result = DictionaryCompiler.compile(
                 sources.map { f ->
                     val signature = Signature.lineOf(f)
-                    linesOf(f, inputs, { read += it }) { damaged += signature }
+                    SourceNames.nameOf(f.name) to linesOf(f, inputs, { read += it }) { damaged += signature }
                 },
                 dest,
                 stamp = stamp,
-                base = base?.fingerprint.orEmpty(),
-                inBase = base?.has?.invoke() ?: { _, _ -> false },
-                progress = { stage, done, of ->
-                    progress.tell(stepOf(stage), if (stage == DictionaryCompiler.Stage.READ) read.toFloat() / total else done.toFloat() / maxOf(of, 1))
-                },
-                names = sources.map { SourceNames.nameOf(it.name) },
+                base = base?.words?.invoke(),
+                fingerprint = base?.fingerprint.orEmpty(),
+                progress = { stage, share -> progress.tell(stepOf(stage), if (stage == DictionaryCompiler.Stage.READ) read.toFloat() / total else share) },
             )
             Timber.i("merged dictionaries: %d words of %d files, %d of the base, %d lines unread", result.words, sources.size, result.inBase, result.unread)
-            opened.set(Opened(stamp, DictionaryFile.open(JvmFile(dest))))
+            opened.set(Opened(stamp, DictionaryCompiler.open(dest)))
             unreadNotes.note(dest.parentFile!!, damaged)
             ok = true
             tellMade()
         } catch (e: IOException) {
             val dir = dest.parentFile!!
             superseded = stamp(sources(dir), base) != stamp
-            if (superseded) refresh(dir) else fail(dir, stamp)
+            if (superseded) {
+                File(dir, FAILED).delete()
+                refresh(dir)
+            } else {
+                fail(dir, stamp)
+            }
             throw e
         } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
-            if (e !is CancellationException) fail(dest.parentFile!!, stamp)
+            if (e is CancellationException) File(dest.parentFile!!, FAILED).delete() else fail(dest.parentFile!!, stamp)
             throw e
         } finally {
             inputs.forEach { runCatching { it.close() } }
@@ -486,10 +503,10 @@ object MergedDictionary {
     private const val CONVERT_SHARE = 30f
 
     // damaged, cut short or another build's: deleted and rebuilt
-    private fun openOrDelete(dest: File): DictionaryFile? {
+    private fun openOrDelete(dest: File): DictionaryCompiler.Compiled? {
         if (!dest.exists()) return null
         return try {
-            DictionaryFile.open(JvmFile(dest))
+            DictionaryCompiler.open(dest)
         } catch (e: IOException) {
             Timber.w(e, "%s: compiled again", FILE)
             dest.delete()
@@ -515,7 +532,7 @@ object MergedDictionary {
         val name = file.name
         return name.endsWith(".ymd") || name.endsWith(".ymc") || DictionaryCompiler.isWorkFile(name) ||
             SourceNames.isTemp(name) || name == FAILED || name == unreadNotes.fileName || name == unwrittenNotes.fileName || name == leftNotes.fileName ||
-            name == UPGRADING ||
+            name == UPGRADING || name == ImportedDictionaries.READING ||
             generateSequence(file.parentFile) { it.parentFile }.any { DictionaryCompiler.isWorkFile(it.name) }
     }
 

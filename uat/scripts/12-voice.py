@@ -553,17 +553,14 @@ case("VO-42", needs="jvm:VoiceAskUatTest.notTappedNothingIsAdded、"
 
 
 case("VO-43", needs="jvm:VoiceEditsTest.what is not asked about、VoiceEditsTest.the word to ask about、"
-     "VoiceEditsTest.typed by what is no word typed, the window ends (Q5)、"
-     "EnginesVoiceEditsTest.nothing is followed where nothing would be learned")(lambda d: None)
+     "VoiceEditsTest.typed by what is no word typed, the window ends (Q5)")(lambda d: None)
 
 
-case("VO-44", needs="jvm:EnginesVoiceEditsTest.asked again at the place, the first word added gives way (review M4)、"
-     "EnginesVoiceEditsTest.a word that does not add leaves the first be (review S8)、"
+case("VO-44", needs="jvm:"
      "VoiceEditsTest.asked again at the same place, the word it adds takes the first's place (review M4)")(lambda d: None)
 
 
-case("VO-46", needs="jvm:VoiceAskUatTest.aFieldThatLearnsNothingIsNotFollowed、"
-     "EnginesVoiceEditsTest.nothing is followed where nothing would be learned")(lambda d: None)
+case("VO-46", needs="jvm:VoiceAskUatTest.aFieldThatLearnsNothingIsNotFollowed")(lambda d: None)
 
 
 def nothing_said(d):
@@ -589,12 +586,10 @@ case("VO-49", needs="jvm:VoiceEditsTest.edits made other ways than Backspace at 
 
 
 case("VO-51", needs="jvm:VoiceAskUatTest.howToHaveAWordRememberedIsSaidOnce、"
-     "VoiceEditsTest.one character typed again is told once how to have it remembered (Q3)、"
-     "EnginesVoiceEditsTest.the once-only hint is not looked for once said")(lambda d: None)
+     "VoiceEditsTest.one character typed again is told once how to have it remembered (Q3)")(lambda d: None)
 
 
-case("VO-52", needs="jvm:VoiceEditsTest.asked once in a window, again in the next (Q6)、"
-     "EnginesVoiceEditsTest.undone, what typing the word learned stays (review S3)")(lambda d: None)
+case("VO-52", needs="jvm:VoiceEditsTest.asked once in a window, again in the next (Q6)")(lambda d: None)
 
 
 @case("VO-54", base="B0-设置", mutates=True, needs=EV)
@@ -997,7 +992,7 @@ def vo61(d):
     return f"框里「{t}」"
 
 
-# the blocked word's half; the held characters' are lib/engine-rs/voice/tests/rules.rs's FunBlocking cases and VoiceBlockingTest
+# the blocked word's half; the held characters' are lib/engine-rs/voice/tests/rules.rs's FunBlocking cases
 @case("VO-64", base="B0-设置", mutates=True, needs=FUN)
 def vo64(d):
     script("13-words").block_word(d, "天气")
@@ -1115,7 +1110,7 @@ def vo72(d):
 
 
 # a loud noise through the enhanced pack's tap: neither the cuts' odds nor the base VAD's flags hear speech, so it opens no block
-# (blocks=0); a block with no voiced window in it is the JVM's (FunTalkTest)
+# (blocks=0); a block with no voiced window in it is the voice crate's (funtalk.rs)
 @case("VO-73", base="B0-语音", mutates="learn", needs=FUN)
 def vo73(d):
     d.sh("logcat -c")
@@ -1317,6 +1312,44 @@ def vo87(d):
     m = re.search(r"read: (\d+) characters, (\d+) held", line)
     check(m and int(m.group(1)) > 1000, f"基础语音包读到的识别器字数要几千（0.7.2 是 0）：{line}")
     return f"识别器的字 {m.group(1)} 个，屏蔽 {m.group(2)} 个"
+
+
+@case("VO-90", base="B0", mutates=True, needs=EV)
+def vo90(d):
+    # screen pinning refuses a new task with no error, as a phone's background pop-up limit does
+    note = "语音输入要先允许使用麦克风：手机设置 → 应用 → 幽默输入法 → 权限"
+    d.sh(f"pm revoke {PKG} android.permission.RECORD_AUDIO")
+    d.keys(refresh=True)
+    task = re.search(r"topResumedActivity=.* t(\d+)", d.sh("dumpsys activity activities"))
+    if not task:
+        raise Blocked("找不到测试页的 task")
+    d.after_case.append(lambda: d.sh("am task lock stop"))
+    d.sh(f"am task lock {task.group(1)}")
+    time.sleep(1.5)
+    d.sh("logcat -c")
+    x, y = d.keys(refresh=True)["space"]
+    d.touch(("down", x, y), ("sleep", 1.2), ("up", x, y))
+    d.wait(lambda s: note in s.texts("all") or None, timeout=5, step=0.3, what="长按空格后键盘上方的提示")
+    d.shot("ime", "请求页被拦下：键盘上方说去哪里允许")
+    d.wait(lambda s: note not in s.texts("all") or None, timeout=8, step=0.3, what="提示自己消失")
+    mic = d.screen().find(desc="语音输入", where="ime")
+    d.tap(mic.c, 0)
+    d.wait(lambda s: note in s.texts("all") or None, timeout=5, step=0.3, what="点麦克风后键盘上方的提示")
+    n = d.sh("logcat -d | grep -c 'voice refused: no microphone permission, its page blocked'").strip()
+    check(n == "2", f"日志里被拦下的有 {n} 行，不是两次各一行")
+    d.sh("am task lock stop")
+    time.sleep(1.5)
+    x, y = d.keys(refresh=True)["space"]
+    d.touch(("down", x, y), ("sleep", 1.2), ("up", x, y))
+    allow = d.wait(lambda s: next((n for n in s.nodes if n.text in ("仅在使用该应用时允许", "使用时允许", "允许")),
+                                  None), 10, what="the permission dialog")
+    time.sleep(2)
+    check(note not in d.screen().texts("all"), "请求页打开着，键盘上方还说了提示")
+    d.tap(allow.c, 1.5)
+    _, t = dictate(d, "nihao")
+    check(plain(t) == "你好", f"允许后说「你好」，框里「{t}」")
+    return f"页面被拦下时两次都提示了；解除后允许，说「你好」→「{t}」"
+
 
 # HarmonyOS's voice: no driver says a clip there, and the app's import and settings need the data group a phone has
 HARMONY_VOICE = "manual:鸿蒙的语音手工照做（模拟器的安装没有数据组：导入、设置、写法、备份在真机上）"

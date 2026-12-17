@@ -32,7 +32,6 @@ class TextVariablesTest {
         assertEquals("三十一", TextVariables.chineseNumber(31, leadingZero = true))
         assertEquals("", TextVariables.expand("", morning))
         assertEquals("a\$", TextVariables.expand("a\$", morning))
-        assertEquals("2009年1月4日", CustomPhrases.evaluate("\$year年\$month月\$day日", morning))
     }
 
     @Test

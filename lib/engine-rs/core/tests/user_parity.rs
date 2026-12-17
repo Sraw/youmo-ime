@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What the Kotlin user model and the decoder over it make of made-up learning logs and scripts (`parity/user`,
-//! recorded by ime-eval's UserParityTest), held to the Rust ones byte for byte.
+//! What the Kotlin user model and the decoder over it make of made-up learning logs and scripts (`parity/user`), held to the Rust ones byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -28,9 +27,6 @@ fn rust_uses_learning_as_kotlin_does() {
         let log = std::fs::read(parity(&format!("user/case-{n}.fxlr"))).expect("a log");
         let script: Vec<&str> = expected.lines().filter(|l| l.starts_with('#') || l.starts_with('@')).collect();
         let actual = dump::run(&data, &index, (n % 2 == 1).then_some(&merged), &log, &script);
-        for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-            assert_eq!(e, a, "{name} line {}", i + 1);
-        }
-        assert_eq!(expected.lines().count(), actual.lines().count(), "{name}: lines");
+        youmo_golden::hold(parity(&name), &actual);
     }
 }

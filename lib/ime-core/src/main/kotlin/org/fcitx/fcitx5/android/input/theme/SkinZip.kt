@@ -24,9 +24,6 @@ import java.util.zip.Inflater
  * counted as it inflates, not by what the ZIP says. Encrypted entries and methods but stored/deflated are refused.
  */
 object SkinZip {
-    /** Read to its end within [SkinLimits.MAX_ARCHIVE_BYTES]. */
-    fun read(input: InputStream): Map<String, ByteArray> = read(bytes(input))
-
     /**
      * A lone YAML theme (Trime's) or Sogou container as itself; a ZIP holding one skin file ([INNER]: one zipped
      * itself) and nothing a reader takes of its own as that one's. [budget]: outer and inner together.

@@ -52,7 +52,7 @@ class UnloadedKeyboardTest {
                 assertEquals(R.string.engine_unavailable_here, engineMissing(h.service))
                 // a key locking the engine says so, as EngineBridge does (EngineBridgeLoadTest: the host hands the key back)
                 assertThrows(EngineUnavailableException::class.java) {
-                    bridge.answer(PINYIN) { bridge.engines.onEvent(PINYIN, EngineEvent.CHAR, 'n'.code) }
+                    bridge.aside(PINYIN) { bridge.engines.onEvent(PINYIN, EngineEvent.CHAR, 'n'.code) }
                 }
                 h.idle()
                 val said = h.service.getString(R.string.engine_failed_to_load)

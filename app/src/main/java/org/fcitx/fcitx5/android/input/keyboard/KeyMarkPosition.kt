@@ -20,7 +20,7 @@ enum class KeyMarkPosition(override val stringRes: Int, val at: KeyMarks.At) : M
     Top(R.string.mark_at_top, KeyMarks.At.Top),
     Bottom(R.string.mark_at_bottom, KeyMarks.At.Bottom),
 
-    /** The middle of the key's left, right edge: drawn by the Rust scene alone (the Kotlin one draws it as [None]). */
+    /** The middle of the key's left, right edge. */
     Left(R.string.mark_at_left, KeyMarks.At.Left),
     Right(R.string.mark_at_right, KeyMarks.At.Right),
     None(R.string.mark_at_none, KeyMarks.At.None);

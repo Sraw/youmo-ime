@@ -23,13 +23,13 @@ import org.fcitx.fcitx5.android.data.theme.RasterPacks
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
+import org.fcitx.fcitx5.android.engine.rs.RustPetActions
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.KeyboardHarness.Touch
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
-import org.fcitx.fcitx5.android.input.pet.PetActionStore
 import org.fcitx.fcitx5.android.input.pet.PetActionStore.Gesture
 import org.fcitx.fcitx5.android.input.pet.PetSheets
 import org.fcitx.fcitx5.android.input.pet.PetView
@@ -275,7 +275,7 @@ class PetUatTest {
     private fun setTap(command: KeyCommand?) = set(Gesture.TAP to command)
 
     private fun set(vararg gestures: Pair<Gesture, KeyCommand?>) =
-        prefs.set(actions, gestures.fold(PetActionStore.Empty) { a, (g, c) -> a.with(g, c) }.serialize())
+        prefs.set(actions, gestures.fold(RustPetActions.Empty) { a, (g, c) -> a.with(g, c) }.serialize())
 
     // in the pet's own pixels, as drawn: the bottom half's middle, the top half's
     private fun body() = pet()!!.let { Touch(it.width * it.scaleX / 2, it.height * it.scaleY * 3 / 4) }

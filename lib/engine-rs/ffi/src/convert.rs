@@ -12,9 +12,11 @@ use youmo_engine::learn::control::learning_op::{
 };
 use youmo_engine::learn::control::{BackupOp, BackupResult, LearningOp, LearningResult};
 use youmo_engine::learn::record::Code;
-use youmo_engine::pinyin::{Fuzzy, Near, NineKeyLetters, Touch, ZhuyinKeys};
+use youmo_engine::pinyin::{Fuzzy, Near, NineKeyLetters, Touch, ZhuyinKeys, syllables};
 use youmo_engine::reading::{CandidateCard, CardReading, CharCard, CharRow, Part, ReadingStyle, WordCard, WordRow};
+use youmo_engine::runtime::im;
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, TableSettings};
+use youmo_engine::runtime::shelf::table_method;
 use youmo_engine::runtime::table_doors::TableKeyboard;
 use youmo_engine::runtime::word_import::{ImportBatch, ImportWord, Imported};
 use youmo_engine::runtime::{UserWord, UserWordKind};
@@ -1165,6 +1167,27 @@ pub struct RsTableKeyboard {
     pub look_up_key: bool,
 }
 
+/// A letter key's root by name, and all it has.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct RsKeyRoots {
+    pub key: u16,
+    pub name: Option<String>,
+    pub all: Vec<String>,
+}
+
+/// The roots of the table [name] types with, 98's where [wubi98]; none for a table without any.
+#[uniffi::export]
+pub fn table_roots(name: String, wubi98: bool) -> Vec<RsKeyRoots> {
+    let table = im::table_of(&name, wubi98);
+    let Some(roots) = table_method(table).and_then(|m| (m.options)().roots) else { return Vec::new() };
+    let mut keys: Vec<RsKeyRoots> = Vec::new();
+    for (key, all) in &roots.all {
+        let name = roots.names.get(key).map(|n| String::from_utf16_lossy(n));
+        keys.push(RsKeyRoots { key: *key, name, all: all.iter().map(|r| String::from_utf16_lossy(r)).collect() });
+    }
+    keys
+}
+
 impl From<TableKeyboard> for RsTableKeyboard {
     fn from(k: TableKeyboard) -> Self {
         RsTableKeyboard {
@@ -1270,14 +1293,22 @@ pub struct RsBoundaries {
     pub ends: Vec<u32>,
 }
 
-/// `RareGrid.of`'s arrays.
+/// A reading of the grid's characters: `hang`, 2, `háng`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct RsGridReading {
+    pub spelling: String,
+    pub tone: i32,
+    pub pinyin: String,
+}
+
+/// Kotlin's `RareGrid`, by its arrays: a cell's readings are places in [readings](Self::readings), each once there.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct RsRareGrid {
     pub chars: Vec<i32>,
     pub levels: Vec<u8>,
     pub reading_start: Vec<u32>,
-    pub syllables: Vec<i32>,
-    pub tones: Vec<i8>,
+    pub reading: Vec<u32>,
+    pub readings: Vec<RsGridReading>,
     pub unread: Vec<i32>,
 }
 
@@ -1287,17 +1318,22 @@ impl From<RareGrid> for RsRareGrid {
             chars: g.chars.clone(),
             levels: Vec::new(),
             reading_start: vec![0],
-            syllables: Vec::new(),
-            tones: Vec::new(),
+            reading: Vec::new(),
+            readings: Vec::new(),
             unread: g.unread.to_vec(),
         };
+        let mut places = HashMap::new();
         for i in 0..g.size() {
             out.levels.push(g.level(i).ordinal() as u8);
             for r in g.readings(i) {
-                out.syllables.push(r.syllable);
-                out.tones.push(r.tone as i8);
+                let place = *places.entry((r.syllable, r.tone)).or_insert_with(|| {
+                    let spelling = syllables().spelling(r.syllable).to_string();
+                    out.readings.push(RsGridReading { spelling, tone: r.tone, pinyin: r.pinyin() });
+                    out.readings.len() as u32 - 1
+                });
+                out.reading.push(place);
             }
-            out.reading_start.push(out.syllables.len() as u32);
+            out.reading_start.push(out.reading.len() as u32);
         }
         out
     }

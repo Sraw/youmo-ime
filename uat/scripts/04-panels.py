@@ -6,7 +6,7 @@ from uat import Blocked, case, check, script
 
 @case("PAN-30")
 def pan30(d):
-    # 「（」 on the device, the first page of 中文 (《 is further down; it and the others: PanelUatTest, AutoPairsTest)
+    # 「（」 on the device, the first page of 中文 (《 is further down; it and the others: PanelUatTest, youmo-board's auto_pairs)
     d.open_page("text")
     d.clear()
     ime(d, "符")
@@ -35,6 +35,36 @@ def ime(d, w, after=0.6):
 
 def ime_texts(d):
     return [n.text or n.desc for n in d.screen().ime() if n.text or n.desc]
+
+
+@case("PAN-61", mutates=True, visual=True)
+def pan61(d):
+    # leaves 网址 as the category the panel opens on, and 最近 filled
+    # an address typed by it in Chinese mode; half width with full width on: BarUatTest
+    d.open_page("text")
+    d.clear()
+    ime(d, "符")
+    ime(d, "网址")
+    d.shot("kb", "网址一栏")
+    shown = ime_texts(d)
+    for p in ("www.", "https://", "http://", ".com", ".com.cn", ".gov.cn"):
+        check(p in shown, f"第一屏没有「{p}」：{shown[:40]}")
+    s = d.screen()
+    www, https = s.find(desc="www.", where="ime"), s.find(desc="https://", where="ime")
+    ratio = (https.b[2] - https.b[0]) / (www.b[2] - www.b[0])
+    check(1.8 < ratio < 2.2, f"「https://」是「www.」的 {ratio:.2f} 倍宽")
+    ime(d, "www.")
+    d.type("baidu")
+    d.press("enter", after=0.5)
+    ime(d, "符")
+    # opened on 网址 again
+    ime(d, ".com")
+    t = d.field_text() or ""
+    check(t == "www.baidu.com", f"框里「{t}」")
+    d.press("bksp", after=0.5)
+    t2 = d.field_text() or ""
+    check(t2 == "www.baidu.co", f"⌫ 后框里「{t2}」")
+    return f"「{t}」，⌫ 后「{t2}」"
 
 
 @case("PAN-22", visual=True)

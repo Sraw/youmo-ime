@@ -25,7 +25,7 @@ sealed class HostEvent {
         val auxUp: FormattedText,
         val auxDown: FormattedText,
         val quickPhrase: Boolean = false,
-        /** [preedit] is the session's code ([Panel.code]): what 编码行 输入框里 may write into the field. */
+        /** [preedit] is the session's code: what 编码行 输入框里 may write into the field. */
         val code: Boolean = false,
     ) : HostEvent() {
         companion object {
@@ -98,9 +98,4 @@ sealed class HostEvent {
 
     /** `KotlinHost` sends it once, after its start; the core never sends it. */
     data object Ready : HostEvent()
-}
-
-/** On the host thread, in order: commits, deletes and keys at once, the panel once per event. */
-fun interface HostEvents {
-    fun onEvent(event: HostEvent)
 }

@@ -30,8 +30,11 @@ object EngineNotices {
 
     private class Unseen(val text: String, val steady: Boolean, val seen: () -> Unit, val ms: Long? = null)
 
-    /** Not put away by the next key typed. */
-    fun failed(@StringRes id: Int) = post(steady = true) { appContext.getString(id) }
+    /** Not put away by the next key typed. [ms] null: NoticeState.STEADY_MS. */
+    fun failed(@StringRes id: Int, ms: Long? = null) = post(steady = true, ms = ms) { appContext.getString(id) }
+
+    /** [failed] for what only the keyboard shown now is about: with none, neither a toast over another app nor kept for later. */
+    fun failedIfShown(@StringRes id: Int, ms: Long? = null) = post(steady = true, ms = ms, toast = { null }) { appContext.getString(id) }
 
     /** A failure seen even if no key is typed: if no keyboard shows at host start, said when one next does. */
     fun failedUntilSeen(@StringRes id: Int, vararg args: Any) = post(steady = true, unsaid = untilSeen(id, steady = true)) { appContext.getString(id, *args) }

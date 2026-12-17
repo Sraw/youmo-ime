@@ -12,6 +12,7 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io;
 use std::os::fd::{FromRawFd, OwnedFd};
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Weak};
@@ -48,6 +49,13 @@ pub fn map_region(file: File, offset: u64, length: u64, path: &str) -> io::Resul
     Region { file, offset, length }.map(path)
 }
 
+/// The whole file at [path], mapped.
+pub fn map_file(path: &Path) -> io::Result<Bytes> {
+    let file = File::open(path)?;
+    let length = file.metadata()?.len();
+    map_region(file, 0, length, &path.to_string_lossy())
+}
+
 // a file as the listener opened it: the descriptor owned, and where in the file the data is
 struct Region {
     file: File,
@@ -55,8 +63,17 @@ struct Region {
     length: u64,
 }
 
+/// A file the app [opened], mapped.
+pub(crate) fn map_opened(opened: Answer, path: &str) -> io::Result<Bytes> {
+    region_of(opened, path)?.map(path)
+}
+
 fn open_region(listener: &dyn EngineListener, path: &str) -> io::Result<Region> {
-    match listener.open(path.to_string()) {
+    region_of(listener.open(path.to_string()), path)
+}
+
+fn region_of(opened: Answer, path: &str) -> io::Result<Region> {
+    match opened {
         Answer::Region { fd, offset, length } => {
             if fd < 0 {
                 return Err(io::Error::new(io::ErrorKind::NotFound, format!("{path}: no descriptor")));

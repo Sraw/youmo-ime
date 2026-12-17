@@ -303,3 +303,20 @@ pub fn entries_of(words: &[UserWord], kind: UserWordKind) -> Vec<crate::user::En
 pub fn shown(t: &[u16]) -> String {
     lossy(t)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // an import's thousands of long lines with no pinyin: not every piece of each is looked up
+    #[test]
+    fn a_long_texts_pieces_are_no_longer_than_the_longest_word() {
+        let text: Text = (0x4E00..0x4E00 + 30).collect();
+        let of = [(text.clone(), offsets_of(&text))];
+        for (least, count) in [(1, 8 * 30 - 28), (2, 7 * 30 - 28)] {
+            let pieces = pieces_of(of.iter(), least);
+            assert!(pieces.iter().all(|p| (least..=MAX_PIECE_CHARS).contains(&p.len())));
+            assert_eq!(pieces.len(), count);
+        }
+    }
+}

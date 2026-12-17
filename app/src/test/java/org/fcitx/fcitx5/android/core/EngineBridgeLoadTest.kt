@@ -61,7 +61,7 @@ class EngineBridgeLoadTest {
         EngineNotices.forgetToldOnce()
     }
 
-    private fun key(b: EngineBridge = bridge) = b.answer(PINYIN) { b.engines.onEvent(PINYIN, EngineEvent.CHAR, 'n'.code) }
+    private fun key(b: EngineBridge = bridge) = b.aside(PINYIN) { b.engines.onEvent(PINYIN, EngineEvent.CHAR, 'n'.code) }
 
     @Test
     fun aLibraryThatDoesNotLoadHandsTheKeysBackAndIsSaidOnce() {

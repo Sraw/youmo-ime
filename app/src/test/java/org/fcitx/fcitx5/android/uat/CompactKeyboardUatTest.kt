@@ -8,19 +8,15 @@ import android.graphics.RectF
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.SceneShownKey
 import org.fcitx.fcitx5.android.input.ShownKey
-import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
-import org.fcitx.fcitx5.android.scene.rules.KeyTextScale
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.scene.Op
-import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield.MAX_CLASS_SHRINK as LETTER_YIELD
+import org.fcitx.fcitx5.android.scene.rules.KeyTextScale
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -34,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield.MAX_CLASS_SHRINK as LETTER_YIELD
 
 /** 键盘高度 紧凑: the keys' text 0.9 of the size, every mark drawn, the keys made anew only as the level goes into or out of it. */
 @RunWith(RobolectricTestRunner::class)
@@ -120,7 +117,7 @@ class CompactKeyboardUatTest {
     @Test
     @Uat("ST-51")
     fun theShortcutIsDrawnTopLeftBesideTheSymbol() {
-        prefs.setShortcuts(KeyShortcuts.Empty.with("full/q", KeyShortcut.Text("你好")))
+        prefs.setShortcuts("full/q" to KeyShortcut.Text("你好"))
         h.start()
         assertTrue("standard: both", "你好" in h.texts())
         val icons = backspaceIcons()
@@ -169,7 +166,7 @@ class CompactKeyboardUatTest {
         compact()
         h.start()
         val screen = h.service.resources.configuration.screenWidthDp
-        val floating = FloatingKeyboard.textScale(FloatingKeyboard.widthDp(screen), screen)
+        val floating = (Shipped.floatingDp(screen).toFloat() / screen).coerceIn(0.85f, 1f)
         // the smaller, not the product; the letters' class then a little smaller for the marks to fit
         val nominal = size * minOf(KeyTextScale.COMPACT.toFloat(), floating)
         val lower = lettersStayClearOfTheirSymbols()

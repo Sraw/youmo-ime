@@ -4,10 +4,6 @@
  */
 package org.fcitx.fcitx5.android.dicttool
 
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.english.EnglishDecoder
-import org.fcitx.fcitx5.android.engine.english.EnglishText
-
 /** The English model's words by spelling: a rare variant counts as its group's commonest, a much rarer one an edit away is a slip. */
 class EnglishVocabulary {
 
@@ -73,7 +69,7 @@ class EnglishVocabulary {
         val top = group.maxWith(order)
         val contraction = if ('\'' in top) top else group.filter { '\'' in it }.maxWithOrNull(order)
         // well's share would leave we'll out; a possessive is no such word, held to the group's commonest
-        val alike = key(top) in EnglishDecoder.LIKE_CONTRACTIONS
+        val alike = key(top) in LIKE_CONTRACTIONS
         val plain = if ('\'' in top && alike) group.filter { '\'' !in it }.maxWithOrNull(order) else null
         // and in such a group a slip held to its own kind is under the top's hundredth all the same: we'l'l
         val least = CONTRACTION_SHARE * total.getValue(top)
@@ -138,7 +134,10 @@ class EnglishVocabulary {
         /** A spelling held to another than its group's commonest is none under this share of the commonest (checked per `english-data` release). */
         const val CONTRACTION_SHARE = 0.01
 
-        const val UNKNOWN = PinyinDataBuilder.UNKNOWN
+        const val UNKNOWN = "<unk>"
+
+        /** Real words spelt like a contraction without its apostrophe (wed, we'd): the engine's (english/decoder.rs), which reads the text typed as this counts the pages. */
+        private val LIKE_CONTRACTIONS = setOf("hell", "id", "ill", "its", "lets", "shed", "shell", "wed", "well", "were")
 
         /** A group this many times as common as one an edit away from it makes that one a slip. */
         const val TYPO_RATIO = 300.0

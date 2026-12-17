@@ -23,21 +23,4 @@ object CodePoints {
         }
         return text.length - i
     }
-
-    /** See [lengthOfLast]. */
-    fun lengthOfFirst(text: CharSequence, count: Int): Int? {
-        var i = 0
-        var n = 0
-        while (i < text.length && n < count) {
-            val c = text[i]
-            i += when {
-                Character.isHighSurrogate(c) ->
-                    if (i + 1 < text.length && Character.isLowSurrogate(text[i + 1])) 2 else return null
-                Character.isLowSurrogate(c) -> return null
-                else -> 1
-            }
-            n++
-        }
-        return i
-    }
 }

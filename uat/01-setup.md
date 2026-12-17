@@ -23,7 +23,7 @@
 - **前提**：B0-设置，在 **输入法** 里添加"五笔"（列表：拼音、英文、五笔）。
 - **操作**：按住"五笔"左边的 **═** 拖到最上面；回到测试页点「普通文本」框；连续快速点地球键三次（每两下之间不到 1 秒：停久了再点是回到上一个用的输入法，见 SET-26），每次看空格键上的名字。
 - **预期**：列表顺序变成五笔、拼音、英文；键盘先是当前输入法，地球键依次切到列表里的下一个，到最后一个再回到第一个，空格键上的名字跟着变。
-- **JVM**：`ImeSwitchUatTest.draggedFirstTheGlobeKeyGoesInTheNewOrder`（长按 ═ 拖到最上：列表和存下的顺序是五笔、拼音、英文；键盘上地球键从当前的拼音依次切到英文、五笔、再回拼音，空格键上的名字跟着变；宿主的轮换本身见 ime-core `InputContextsTest`）；设备上不跑。
+- **JVM**：`ImeSwitchUatTest.draggedFirstTheGlobeKeyGoesInTheNewOrder`（长按 ═ 拖到最上：列表和存下的顺序是五笔、拼音、英文；键盘上地球键从当前的拼音依次切到英文、五笔、再回拼音，空格键上的名字跟着变；宿主的轮换本身见 Rust 引擎的测试）；设备上不跑。
 
 ### SET-06 [P1] 删除输入法
 - **前提**：B0-设置，在 **输入法** 里添加"双拼"。
@@ -93,7 +93,7 @@
 - **前提**：双拼的配置还是 0.4 留下的样子（同 SET-14），方案是紫光（再分别试智能ABC、中文之星、拼音加加、国标）。
 - **操作**：打开测试页点「普通文本」框，换到双拼；看键盘上方的提示；看 **输入法 → 双拼 → 方案**；收起键盘再点一次框；重启手机后再点框。另：在 0.5 新装上恢复一个方案是紫光的 0.4 备份，再恢复一个没改过方案的 0.4 备份。
 - **预期**：第一次弹出时上方提示「你用的紫光双拼已不再提供，已改成小鹤双拼，可在双拼设置里换。」（普通提示的样子，不是出错的样子），方案是小鹤；之后再弹出、重启后都不再提示。之前在紫光下学到的、固定的词还在 **已学条目** 里，标着紫光，能忘掉。恢复紫光的备份后同样改成小鹤并提示一次；恢复没改过方案的备份后是自然码（0.4 的默认），不提示。
-- **JVM**：`KotlinHostSchemeTest.aDroppedSchemeIsXiaoheAndTheUserIsToldOnce`（五个方案各一遍：小鹤，写回配置，提示一次、普通样子，重启后不再提示）、`KotlinHostSchemeTest.aZeroFourBackupRestoredHasItsSchemeRead`（新装上恢复备份：0.4 的紫光改成小鹤并提示，0.4 的没有方案是自然码，0.5 的没有方案是小鹤）、`SchemeMigrationTest`（ime-core）、`EnginesLearningTest.aPinUnderADroppedSchemeIsListedAndTakenOff`（紫光下固定的词照样列出、能去掉）、`LearnedItemsFragmentTest`（已学条目里标着旧方案的名字）；设备上不跑。
+- **JVM**：`KotlinHostSchemeTest.aDroppedSchemeIsXiaoheAndTheUserIsToldOnce`（五个方案各一遍：小鹤，写回配置，提示一次、普通样子，重启后不再提示）、`KotlinHostSchemeTest.aZeroFourBackupRestoredHasItsSchemeRead`（新装上恢复备份：0.4 的紫光改成小鹤并提示，0.4 的没有方案是自然码，0.5 的没有方案是小鹤）、`SchemeMigrationTest`（ime-core）、`LearnedItemsFragmentTest`（已学条目里标着旧方案的名字）；设备上不跑。
 
 ### SET-18 [P0] 鸿蒙：没有文字包时键盘说先导入，能切走
 - **前提**：B0，鸿蒙；在 App 首页点 **删除 → 删除**，删掉文字包。
@@ -142,3 +142,18 @@
 - **操作**：点首页的输入框，看键盘；点 **导入文字包**，在「文件」里选文字包，等首页变了；再点输入框，打 n i h a o，按空格。
 - **预期**：导入前键盘写「需要导入文字包才能打字」，没有键；导入后首页写「已导入 v…（… MB）」，弹着的键盘不再是提示、换成键；第 1 个候选是「你好」，空格后框里是「你好」。
 - **iOS**：`ios/tools/sim-test.sh` 的 test1Import（XCUITest），test2Nihao（`sim-test.sh unit` 的 harness 测试）。
+
+### SET-29 [P0] Google Play 版：盖在装着旧文字包的 GitHub 版上，文字包自动换成新的，一直能打字
+- **前提**：装 GitHub 上一版正式包，导入旧的文字包（v1、v2 各做一遍），启用并设为当前键盘，能打 nihao。Play 版用 `bundletool build-apks --local-testing`（正式密钥签名）出的包，`install-apks` 盖上去（不卸载）。
+- **操作**：先不打开应用，在联系人的姓名框打 n i h a o 空格；打开应用，看提示；马上切回姓名框再打几遍 n i h a o 空格；过十几秒打开 **设置 → 资源包**；列 `files/packs/text`（device-protected 目录）和 `files/assetpacks` 的内容和大小。再换回旧文字包重来一遍：Play 在装时（资源包页写着「正在安装…」）自己也点 **导入资源包** 选一个文字包，导入完等 40 秒，切回姓名框打 n i h a o 空格。
+- **预期**：打开应用前照常出「你好」；打开后提示「正在下载新版文字包（约 … MB），下载时照常打字」；换的前后和中间每一遍都是「你好」，键盘上不出现文字包的提示页；资源包页在「文字包」下面有一行「新版文字包 v3」写着进度，换好后这一行消失，文字包是 v3；`packs/text` 里只剩 `current` 和一个目录，`assetpacks` 是空的；再启动一次，日志里没有 `text pack: Play says`。自己也导入的那一遍：用的是自己选的那个包，`packs/text` 里仍只有一个目录，40 秒前后键盘都能打出「你好」，空格键上没有「不可用」。
+- **JVM**：engine-binding `BundledPackShelfTest`（Rust 的包架上 v1、v2 换成 v3，旧目录删掉；换到一半自己导入的留着）、ime-core `BundledPackTest`（什么时候重启引擎再删）、`BundledPackFlowTest`（什么时候要、Play 的确认、拒绝后）；Play 的确认框和等 Wi-Fi 本地模拟不出，在封闭测试里用真机看。
+
+### SET-30 [P1] Google Play 版：换文字包时空间不够、中途被杀
+- **前提**：同 SET-29，装着旧文字包的 Play 版，还没换（删掉 `shared_prefs/play_text_pack.xml`，或刚盖上）。
+- **操作**：
+  1. 用大文件占到只剩 500 MB，打开应用，看资源包页，点 **新版文字包**；删掉大文件，切走再回到应用。
+  2. 回到旧文字包，打开应用，导入到一半（`packs/text` 涨到 450 MB）时强行停止；占到只剩 200 MB，打开应用看资源包页；再强行停止、打开一次；删掉大文件，点 **新版文字包**。
+  3. 回到 v1 文字包，占到只剩约 670 MB，打开应用，看资源包页，点 **新版文字包**；清到约 750 MB，再点，下载中再点一次。
+- **预期**：1：一个字节也没下载，写着「手机空间不够，再清出约 … 后点此重试」，点了弹同一句；空间够了回到应用就自动下载、换好。2：再启动时 `.staging-` 目录先清掉，旧文字包照常用，Play 那份留着、写空间不够；再下一次启动还放不下，`assetpacks` 空了；空间够了点一下重新下载，换好。3：670 MB 时不下载，写着再清出约 24 MB（随剩余空间变），点了弹同一句；750 MB 时点了就下载，下载中再点不说空间不够，换成 v3。每一步都能打字。
+- **JVM**：ime-core `BundledPackFlowTest`（没空间时不下载、留一次再删、杀在各步之间、上一版应用留下的先删、什么时候说空间不够）、`BundledPackTest`（要多少空间）。

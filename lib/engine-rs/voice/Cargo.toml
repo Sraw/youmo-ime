@@ -13,5 +13,8 @@ name = "youmo_voice"
 [dependencies]
 youmo-engine = { path = "../core" }
 
+[dev-dependencies]
+youmo-golden = { path = "../golden" }
+
 [lints]
 workspace = true

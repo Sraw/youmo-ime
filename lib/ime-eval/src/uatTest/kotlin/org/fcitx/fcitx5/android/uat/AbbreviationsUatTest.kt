@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.junit.Assert.assertTrue
@@ -40,7 +39,7 @@ class AbbreviationsUatTest {
     )
 
     private fun spell(scheme: String, syllables: String) =
-        syllables.split(" ").joinToString("") { checkNotNull(EngineSettings.SCHEMES.getValue(scheme).encode(Syllables.id(it))) }
+        syllables.split(" ").joinToString("") { ShuangpinKeys.of(EngineSettings.SCHEMES.getValue(scheme), it) }
 
     private fun Board.typed(syllables: String) = keys(if (im == InputMethodCatalog.SHUANGPIN) spell(shuangpin, syllables) else syllables.replace(" ", ""))
 

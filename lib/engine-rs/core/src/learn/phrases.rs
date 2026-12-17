@@ -24,3 +24,35 @@ pub fn learnable(text: &[u16]) -> bool {
     }
     !numerals
 }
+
+#[cfg(test)]
+mod tests {
+    use super::learnable;
+    use crate::text::u16s;
+
+    #[test]
+    fn a_phrase_is_three_to_twelve_letters_not_a_number_nor_with_punctuation() {
+        let rows = [
+            ("你好呀", true),
+            ("abc", true),
+            ("你好呀亲爱的你好呀亲爱的", true),
+            ("你好呀亲爱的你好呀亲爱的呀", false),
+            ("你好", false),
+            ("", false),
+            ("我在3楼", false),
+            ("好的，谢谢", false),
+            ("好的 谢谢", false),
+            ("好的😀呀", false),
+            ("幺三八零零", false),
+            ("贰仟伍佰", false),
+            ("壹萬億", false),
+            // a word of numerals alone goes with them
+            ("三三两两", false),
+            ("三个人", true),
+            ("贰仟伍佰元", true),
+        ];
+        for (text, learned) in rows {
+            assert_eq!(learnable(&u16s(text)), learned, "{text}");
+        }
+    }
+}

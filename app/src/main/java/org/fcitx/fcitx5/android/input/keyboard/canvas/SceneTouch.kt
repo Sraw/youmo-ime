@@ -103,7 +103,7 @@ class SceneKey(
 
     override fun onGesture(event: KeyGesture.Event): Boolean? = gestureListener?.invoke(this, event)
 
-    /** Its touch long cancelled ([KeyGesture.tap]). */
+    /** Its touch long cancelled. */
     internal fun tap(cell: Rect, x: Float, y: Float) {
         frame.set(cell)
         keyGesture.tap(x - cell.left, y - cell.top)

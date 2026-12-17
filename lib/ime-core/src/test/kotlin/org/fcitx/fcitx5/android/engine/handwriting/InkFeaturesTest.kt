@@ -4,7 +4,12 @@
  */
 package org.fcitx.fcitx5.android.engine.handwriting
 
-import org.fcitx.fcitx5.android.engine.rerank.Json
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.double
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -19,7 +24,13 @@ class InkFeaturesTest {
     @Suppress("UNCHECKED_CAST")
     private val golden: Map<String, Any?> by lazy {
         val text = GZIPInputStream(javaClass.getResourceAsStream("ink-golden.json.gz")!!).reader().readText()
-        Json.parse(text) as Map<String, Any?>
+        plain(Json.parseToJsonElement(text)) as Map<String, Any?>
+    }
+
+    private fun plain(e: JsonElement): Any = when (e) {
+        is JsonObject -> e.mapValues { plain(it.value) }
+        is JsonArray -> e.map(::plain)
+        is JsonPrimitive -> if (e.isString) e.content else e.double
     }
 
     @Suppress("UNCHECKED_CAST")

@@ -233,3 +233,23 @@ fn make(state: &LearnState) -> Known {
     k.total = k.counts.values().sum();
     k
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::learn::record::EnCommit;
+    use crate::text::u16s;
+
+    // @Uat("EN-26")
+    #[test]
+    fn a_word_typed_twice_is_corrected_still_and_one_a_correction_was_taken_back_from_is_not() {
+        let user = EnglishUser::in_memory();
+        let teh = u16s("teh");
+        for _ in 0..2 {
+            user.commit(None, &teh, &teh, EnCommit::TYPED);
+        }
+        assert!(!user.never_corrected(&teh));
+        user.commit(None, &teh, &teh, EnCommit::REVERTED);
+        assert!(user.never_corrected(&teh));
+    }
+}

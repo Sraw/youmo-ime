@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.input.bar
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.scene.Icons
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -71,18 +70,5 @@ class BarIconsTest {
         assertTrue(Icons.TOOLBAR.none { it in Icons.COMMANDS || it in Icons.KEYS })
         assertTrue(Icons.PANEL.none { it in Icons.COMMANDS || it in Icons.KEYS })
         assertEquals((Icons.TOOLBAR + Icons.PANEL).toSet(), all.map { it.name }.toSet() - Icons.COMMANDS.toSet() - Icons.KEYS.toSet())
-    }
-
-    // the engine's toggles on and off each a name of its own; unikey's and names unknown none (their app images stay)
-    @Uat("ST-132")
-    @Test
-    fun theEnginesTogglesHaveANamePerState() {
-        assertEquals(8, BarIcons.ENGINE_ICONS.size)
-        val names = BarIcons.ENGINE_ICONS.map { BarIcons.engine(it)!!.name }
-        assertEquals(names.size, names.toSet().size)
-        assertEquals("trad-simp", BarIcons.engine("fcitx-chttrans-active")!!.name)
-        assertEquals("trad-simp-off", BarIcons.engine("fcitx-chttrans-inactive")!!.name)
-        assertEquals("punctuation-off", BarIcons.engine("fcitx-punc-inactive")!!.name)
-        for (other in listOf("document-edit", "character-set", "edit-find", "", "fcitx-x-active")) assertNull(BarIcons.engine(other))
     }
 }

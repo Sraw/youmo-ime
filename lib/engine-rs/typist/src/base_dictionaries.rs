@@ -18,13 +18,14 @@ use youmo_engine::data::{Bytes, DataFile};
 use youmo_engine::pinyin::syllables;
 use youmo_engine::runtime::assets::files::PINYIN_DATA;
 use youmo_engine::store::crc32;
-use youmo_engine::user::dictionary_compiler::{self, MAX_WORDS};
+pub use youmo_engine::user::dictionary_compiler::Made;
+use youmo_engine::user::dictionary_compiler::{self, Compiler, MAX_WORDS};
 use youmo_engine::user::dictionary_file::{self, DictionaryFile, KIND_USER_DICTIONARY, META};
 use youmo_engine::user::dictionary_format::{self, Analysis, Detected, Options, Reason};
 use youmo_engine::user::import_files::scel;
 use youmo_engine::user::imports::libime_files;
 use youmo_engine::user::word_list_files;
-use youmo_engine_ffi::{RsAdditions, RsMergedRef, map_region};
+use youmo_engine_ffi::{RsAdditions, RsMergedRef, map_file, map_region};
 use youmo_pack::DataSource;
 
 /// A word's reading where its list gives none.
@@ -125,14 +126,6 @@ pub struct Merged {
     pub pending: bool,
 }
 
-/// A compile's counts: words kept, those the base has, lines not read.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Made {
-    pub words: i32,
-    pub in_base: i32,
-    pub unread: i32,
-}
-
 fn now_name(name: &str, on: bool) -> String {
     format!("{name}{GZ}{}", if on { "" } else { OFF })
 }
@@ -182,16 +175,6 @@ fn gzip(data: &[u8]) -> Vec<u8> {
     out
 }
 
-/// A gzip's text; a damaged one's as far as it read, and whether it was damaged.
-fn gunzip(bytes: &[u8]) -> (Vec<u8>, bool) {
-    let mut out = Vec::new();
-    let damaged = inflated(bytes, &mut |chunk| {
-        out.extend_from_slice(chunk);
-        out.len() <= MAX_INFLATED
-    });
-    (out, damaged)
-}
-
 /// A gzip's text handed to [take] a piece at a time, none of it held, till [take] says enough (then damaged) or the
 /// stream ends; whether it was damaged.
 fn inflated(bytes: &[u8], take: &mut dyn FnMut(&[u8]) -> bool) -> bool {
@@ -232,7 +215,7 @@ fn inflated(bytes: &[u8], take: &mut dyn FnMut(&[u8]) -> bool) -> bool {
     }
 }
 
-/// A source's lines, counted as far as gunzip reads ([max] of text, then the piece that passed it): a restored gzip
+/// A source's lines, counted as far as a compile reads ([max] of text, then the piece that passed it): a restored gzip
 /// bomb is not inflated on every look at the page.
 fn source_lines(bytes: &[u8], max: usize) -> usize {
     let (mut lines, mut read) = (LineCount::default(), 0);
@@ -318,11 +301,6 @@ impl LineCount {
         }
         self.count
     }
-}
-
-// lossy, but not copied where it is UTF-8 already: a source may be most of a gigabyte
-fn text_of(bytes: Vec<u8>) -> String {
-    String::from_utf8(bytes).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
 }
 
 /// Synced before the rename: a power cut never leaves a name on an empty file.
@@ -493,8 +471,8 @@ impl Dictionaries {
         Ok(())
     }
 
-    fn compiled(&self) -> Option<Vec<u8>> {
-        fs::read(self.path(FILE)).ok()
+    fn compiled(&self) -> Option<Bytes> {
+        map_file(&self.path(FILE)).ok()
     }
 
     // words of each on: the compiled header's, else its lines
@@ -657,13 +635,6 @@ impl Dictionaries {
         if self.compiled().is_some_and(|b| DictionaryFile::open(&b, true).is_ok_and(|f| f.stamp == stamp)) {
             return Ok(None);
         }
-        let texts: Vec<String> = sources
-            .iter()
-            .map(|f| fs::read(self.path(f)).map(|b| text_of(gunzip(&b).0)))
-            .collect::<io::Result<_>>()
-            .map_err(at)?;
-        let lines: Vec<Vec<&str>> = texts.iter().map(|t| t.lines().collect()).collect();
-        let lines: Vec<&[&str]> = lines.iter().map(Vec::as_slice).collect();
         let names: Vec<&str> = sources.iter().map(|f| name_of(f)).collect();
         let data = base.and_then(Base::data);
         let none = |_: &[u16], _: &[i32]| false;
@@ -673,15 +644,34 @@ impl Dictionaries {
             None => &none,
         };
         let fingerprint = base.map_or("", |b| b.fingerprint.as_str());
-        let compiled = dictionary_compiler::compile(&lines, &stamp, fingerprint, in_base, &names)
-            .map_err(|e| format!("{FILE}: {e}"))?;
-        let temp = self.path(&format!("{FILE}{TMP}"));
-        write_synced(&temp, &compiled.bytes).and_then(|_| fs::rename(&temp, &dest)).map_err(|e| {
-            let _ = fs::remove_file(&temp);
-            at(e)
-        })?;
-        Ok(Some(Made { words: compiled.words, in_base: compiled.in_base, unread: compiled.unread }))
+        let failed = |e| format!("{FILE}: {e}");
+        let mut compiler = Compiler::beside(&names, &dest);
+        for (i, f) in sources.iter().enumerate() {
+            text_lines(&map_file(&self.path(f)).map_err(at)?, &mut |l| compiler.line(i, l)).map_err(failed)?;
+        }
+        compiler.finish(&stamp, fingerprint, in_base, &mut |_| true).map(Some).map_err(failed)
     }
+}
+
+/// A gzip's lines as `str::lines` has them, a piece of its text held at a time; a damaged one's as far as it read.
+fn text_lines<E>(gzip: &[u8], take: &mut dyn FnMut(&str) -> Result<(), E>) -> Result<(), E> {
+    let (mut rest, mut read) = (Vec::new(), 0);
+    let mut taken = Ok(());
+    inflated(gzip, &mut |piece| {
+        read += piece.len();
+        match piece.iter().rposition(|&b| b == b'\n') {
+            None => rest.extend_from_slice(piece),
+            Some(end) => {
+                rest.extend_from_slice(&piece[..=end]);
+                taken = String::from_utf8_lossy(&rest).lines().try_for_each(&mut *take);
+                rest.clear();
+                rest.extend_from_slice(&piece[end + 1..]);
+            }
+        }
+        taken.is_ok() && read <= MAX_INFLATED
+    });
+    taken?;
+    String::from_utf8_lossy(&rest).lines().try_for_each(take)
 }
 
 /// The compiled file's stamp and the base it was compiled against, from its header and meta alone: the keyboard

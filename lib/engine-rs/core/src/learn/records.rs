@@ -799,50 +799,276 @@ fn kind_row(id: i32, tag: &[u16]) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::learn::record::{Commit, words};
+    use crate::learn::record::{Commit, EnCommit, Head, words};
     use crate::text::u16s;
 
-    #[test]
-    fn records_round_trip() {
-        let row = Row {
-            flags: Row::WHOLE,
-            code: Code::new(u16s("qp"), u16s("nihao")),
-            prev: Text::new(),
-            words: words("你好", "ni hao"),
-            how: Row::HOW_FIRST,
-            origin: Row::DICTIONARY,
-            shown: u16s("你好"),
-        };
-        let commit = LearnRecord::Commit(Commit {
-            seq: 3,
-            minute: 100,
-            day: 2,
-            local_day: 20000,
-            flags: 0,
-            rows: vec![row],
-            takes: vec![],
-            continued: Text::new(),
-        });
-        let undo = LearnRecord::Undo {
-            undone_seq: 3,
-            minute: 101,
-            day: 2,
-            local_day: 20000,
-            undone: Box::new(commit.clone()),
-            befores: vec![Before::OfPending { text: u16s("你好"), value: None }],
-        };
-        // 往后排 (18) as Pin's fields
-        let demote = LearnRecord::Demote {
-            minute: 102,
-            day: 2,
-            code: Code::new(u16s("qp"), u16s("shi")),
-            text: u16s("是"),
-            reading: u16s("shi"),
-            on: false,
-        };
-        for r in [commit, undo, demote] {
-            assert_eq!(decode(&encode(&r), &mut Reader::new()), Some(r));
+    fn mine(reading: &str, how: i32) -> Mine {
+        Mine {
+            reading: u16s(reading),
+            how,
+            since: 1,
+            since_seq: 2,
+            last_used_day: 3,
+            last_used_local_day: 20_744,
+            last_by: 6,
         }
+    }
+
+    fn a_commit() -> Commit {
+        let row = Row {
+            flags: Row::PICK | Row::CORRECTED,
+            code: Code::new(u16s("t9:abc,def"), u16s("64")),
+            prev: u16s("我"),
+            words: Words::new(vec![Word::new(u16s("你"), u16s("ni")), Word::new(u16s("好"), u16s("hao"))]),
+            how: Row::HOW_PICKED,
+            origin: Row::NONE,
+            shown: u16s("拟好"),
+        };
+        Commit {
+            seq: 7,
+            minute: 29_874_000,
+            day: 3,
+            local_day: 20_746,
+            flags: 2,
+            rows: vec![row],
+            takes: vec![Take { layout: u16s("abc,def"), digits: u16s("94"), syllable: u16s("zhi") }],
+            continued: Text::new(),
+        }
+    }
+
+    // every event, under its type id
+    fn events() -> Vec<(i8, LearnRecord)> {
+        use LearnRecord as R;
+        let (minute, day, local_day) = (29_874_002, 3, 20_746);
+        let code = || Code::new(u16s("qp"), u16s("ni"));
+        let first = First { first: Some(words("拟", "ni")), set: vec![words("你", "ni")], last_day: 2, last_by: 5 };
+        let befores = vec![
+            Before::OfFirst { code: code(), prev: Text::new(), value: Some(first) },
+            Before::OfFirst { code: code(), prev: u16s("我"), value: None },
+            Before::OfPending {
+                text: u16s("拟再"),
+                value: Some(Pending { reading: u16s("ni zai"), first_day: 1, last_by: 4 }),
+            },
+            Before::OfPending { text: u16s("你在"), value: None },
+            Before::OfMine { text: u16s("汪小明"), value: Some(mine("wang xiao ming", Mine::FORMED)) },
+            Before::OfMine { text: u16s("小明"), value: None },
+        ];
+        let undone = Box::new(R::Commit(a_commit()));
+        let (im, keys, text) = (u16s("engine-wbx"), u16s("aaaa"), u16s("工工"));
+        let en = EnCommit {
+            seq: 8,
+            minute,
+            day,
+            local_day,
+            flags: 0,
+            prev: u16s("the"),
+            word: u16s("cat"),
+            typed: u16s("cta"),
+            how: EnCommit::AUTOCORRECTED,
+        };
+        let table_word =
+            |text: &str, since| R::TableWordRow { im: u16s("engine-wbx"), code: u16s("aaaa"), text: u16s(text), since };
+        let reading = u16s("di zhi");
+        vec![
+            (1, R::Commit(a_commit())),
+            (2, R::Undo { undone_seq: 7, minute, day, local_day, undone, befores }),
+            (3, R::Pin { minute, day, code: code(), text: u16s("地址"), reading: reading.clone(), on: true }),
+            (4, R::Forget { minute, day, text: u16s("拟"), older: false }),
+            (5, R::NoPredict { minute, prev: u16s("你"), text: u16s("好"), on: false }),
+            (6, R::TableOrderReset { minute, im: im.clone() }),
+            (7, R::EnCommit(en)),
+            (8, R::EnForget { minute, word: u16s("cat") }),
+            (9, R::EnAdd { minute, word: u16s("youmo"), on: true }),
+            (10, R::Restored { minute }),
+            (11, R::ImportBatch { id: 1, file: u16s("words.txt"), local_day, count: 2 }),
+            (12, R::Imported { batch: 1, order: 4, text: u16s("鲸园"), reading: u16s("jing yuan") }),
+            (13, R::ImportUndo { batch: 1 }),
+            (
+                14,
+                R::Absorbed {
+                    minute,
+                    added: vec![
+                        R::MineRow { text: u16s("鲸园"), value: mine("jing yuan", Mine::TAKEN_IN) },
+                        table_word("工工", 3),
+                    ],
+                    removed: vec![table_word("子子", 0)],
+                    remembered: false,
+                },
+            ),
+            // a table's word remembered at a tap
+            (14, R::Absorbed { minute, added: vec![table_word("工工", 3)], removed: Vec::new(), remembered: true }),
+            (15, R::TableBlock { minute, im: im.clone(), code: keys.clone(), text: text.clone(), on: true }),
+            (15, R::TableBlock { minute, im: im.clone(), code: keys.clone(), text: text.clone(), on: false }),
+            (16, R::PhraseForget { minute, text: u16s("你好呀亲爱的") }),
+            (17, R::TableForget { minute, im, code: keys, text }),
+            (18, R::Demote { minute, day, code: code(), text: u16s("是"), reading, on: true }),
+            (28, R::EnCorrect { minute, word: u16s("teh") }),
+        ]
+    }
+
+    // every row of a snapshot, under its type id
+    fn rows() -> Vec<(i8, LearnRecord)> {
+        use LearnRecord as R;
+        let code = |kind: &str, keys: &str| Code::new(u16s(kind), u16s(keys));
+        let head = Head {
+            cut: 29_874_000,
+            last_minute: 29_874_010,
+            day: 3,
+            local_day: 20_746,
+            next_seq: 9,
+            converted_day: 1,
+            restored_minute: 29_874_009,
+            converted_tables: u16s("engine-wbx,engine-cangjie"),
+        };
+        let stat = R::StatRow {
+            code: code("qp", "nihao"),
+            words: a_commit().rows.remove(0).words,
+            uses: DayCounts::of(&[(2, 3), (3, 1)]),
+            corrections: DayCounts::of(&[(3, 1)]),
+            older: 2,
+            first_seq: 5,
+        };
+        let first = First { first: None, set: vec![words("拟", "ni")], last_day: 3, last_by: -1 };
+        let pending = Pending { reading: u16s("ni zai"), first_day: 2, last_by: 4 };
+        let (im, keys, text) = (u16s("engine-wbx"), u16s("aaaa"), u16s("工工"));
+        let take = a_commit().takes.remove(0);
+        let name = || (u16s("鲸园"), u16s("jing yuan"));
+        vec![
+            (32, R::Head(head)),
+            (34, stat),
+            (35, R::FirstRow { code: code("t9:abc", "64"), prev: u16s("我"), value: first }),
+            (36, R::PendingRow { text: u16s("拟再"), value: pending }),
+            (37, R::MineRow { text: u16s("汪小明"), value: mine("wang xiao ming", Mine::CONVERTED) }),
+            (38, R::PairRow { prev: u16s("你"), next: u16s("好"), next_reading: u16s("hao"), count: 4, last_day: 3 }),
+            (39, R::PinRow { code: code("sp:Ziranma", "dz"), text: u16s("地址"), reading: u16s("di zhi") }),
+            (40, R::BarRow { take, count: 2, last_day: 3 }),
+            (41, R::EnWordRow { word: u16s("youmo"), flags: 6, uses: DayCounts::of(&[(3, 2)]) }),
+            (42, R::EnPairRow { prev: u16s("the"), word: u16s("cat"), count: 1, last_day: 3 }),
+            (43, R::TableWordRow { im: im.clone(), code: keys.clone(), text: text.clone(), since: 1 }),
+            (44, R::NoPredictRow { prev: u16s("你"), text: u16s("好") }),
+            (45, R::Cut),
+            (46, R::BatchRow { id: 1, file: u16s("words.txt"), local_day: 20_746, count: 2 }),
+            (47, R::ImportedRow { batch: 1, order: 4, text: name().0, reading: name().1 }),
+            (48, R::WordUseRow { text: name().0, reading: name().1, uses: DayCounts::of(&[(2, 1), (3, 2)]) }),
+            (49, R::PhraseRow { text: u16s("你好呀亲爱的"), count: 3, last_day: 2 }),
+            (50, R::DemoteRow { code: code("qp", "shi"), text: u16s("是"), reading: u16s("shi") }),
+            (65, R::TableBlockRow { im, code: keys, text }),
+            (80, R::DateRow { day: 3, local_day: 20_746 }),
+        ]
+    }
+
+    // contract: the type ids of learn.log and of a backup, never reused, which every build reads the user's files by
+    #[test]
+    fn every_event_is_written_under_its_type_id_and_read_back_the_same() {
+        for (id, record) in events() {
+            let bytes = encode(&record);
+            assert_eq!(bytes[4] as i8, id, "{record:?}");
+            let read = decode(&bytes, &mut Reader::new()).unwrap();
+            assert_eq!(read, record);
+            // words are equal by their text alone
+            assert_eq!(encode(&read), bytes);
+        }
+        use crate::learn::backup::{backup_merge, learn_backup as b};
+        let backups = [b::HEAD, b::ADDED, b::BLOCKED, backup_merge::ORIGIN, b::END];
+        assert_eq!(backups, [70, 71, 72, 73, 74]);
+        assert_eq!([b::ADDRESS_COUNTS, b::ADDRESSES, b::VOICE_ALWAYS], [75, 76, 77]);
+    }
+
+    #[test]
+    fn a_snapshot_is_read_back_as_written_its_kinds_named_once() {
+        let mut bytes = FORMAT.header();
+        let mut write = |b: Vec<u8>| bytes.extend(b);
+        let mut w = SnapshotWriter::new(&mut write, &HashMap::new());
+        rows().iter().for_each(|(_, r)| w.write(r));
+        let (mut ids, mut read, mut reader) = (Vec::new(), Vec::new(), Reader::new());
+        FORMAT.read(&bytes, &mut |_| {}, None, &mut |kind, fields| {
+            ids.push(kind);
+            read.extend(reader.decode(kind, fields));
+            Ok(())
+        });
+        let (kinds, others): (Vec<i8>, Vec<i8>) = ids.iter().partition(|&&id| id == KIND);
+        assert_eq!((KIND, kinds.len()), (33, 3));
+        let (expected, rows): (Vec<i8>, Vec<LearnRecord>) = rows().into_iter().unzip();
+        assert_eq!(others, expected);
+        assert_eq!(read, rows);
+    }
+
+    fn written(kind: i8, write: impl Fn(&mut DataOut)) -> Vec<u8> {
+        let mut out = DataOut::new();
+        write(&mut out);
+        FORMAT.record(kind, &out.bytes)
+    }
+
+    #[test]
+    fn what_a_later_build_adds_is_read_past_or_kept_as_it_is() {
+        let later = written(FORGET, |o| {
+            o.int(5);
+            o.int(1);
+            o.utf(&u16s("拟"));
+            o.boolean(true);
+            o.utf(&u16s("a field of a later build"));
+        });
+        let forget = |older| LearnRecord::Forget { minute: 5, day: 1, text: u16s("拟"), older };
+        assert_eq!(decode(&later, &mut Reader::new()), Some(forget(false)));
+        // a type of its own, a row naming a kind no row named, and one undone
+        let unnamed = written(PIN_ROW, |o| {
+            o.short(0);
+            o.utf(&u16s("dz"));
+            o.utf(&u16s("地址"));
+            o.utf(&[]);
+        });
+        let own = written(99, |o| o.utf(&u16s("later")));
+        let undo = encode(&LearnRecord::Undo {
+            undone_seq: 3,
+            minute: 10,
+            day: 1,
+            local_day: 2,
+            undone: Box::new(LearnRecord::Unknown { kind: 99, fields: vec![1, 2, 3] }),
+            befores: Vec::new(),
+        });
+        for (bytes, whole) in [(unnamed, true), (own, true), (undo, false)] {
+            let read = decode(&bytes, &mut Reader::new()).unwrap();
+            assert_eq!(matches!(read, LearnRecord::Unknown { .. }), whole, "{read:?}");
+            assert_eq!(encode(&read), bytes, "{read:?}");
+        }
+    }
+
+    #[test]
+    fn a_record_of_an_older_build_with_fewer_fields_reads_with_its_defaults() {
+        let forget = written(FORGET, |o| {
+            o.int(5);
+            o.int(1);
+            o.utf(&u16s("你好"));
+        });
+        // one that drops the tables' remembered words too, as that build's did, written anew too
+        let older = LearnRecord::Forget { minute: 5, day: 1, text: u16s("你好"), older: true };
+        assert_eq!(decode(&forget, &mut Reader::new()), Some(older.clone()));
+        assert_eq!(decode(&encode(&older), &mut Reader::new()), Some(older));
+        let head = written(HEAD, |o| {
+            (1..=4).for_each(|n| o.int(n));
+            o.long(5);
+        });
+        let defaults = Head {
+            cut: 1,
+            last_minute: 2,
+            day: 3,
+            local_day: 4,
+            next_seq: 5,
+            converted_day: -1,
+            restored_minute: -1,
+            converted_tables: Text::new(),
+        };
+        assert_eq!(decode(&head, &mut Reader::new()), Some(LearnRecord::Head(defaults)));
+    }
+
+    // an older reader stops before the phrase: the fields ahead of it are the same
+    #[test]
+    fn the_phrase_a_pick_went_on_with_comes_after_a_commits_fields() {
+        let plain = Commit { takes: Vec::new(), ..a_commit() };
+        let continued = Commit { continued: u16s("你好呀亲爱的"), ..plain.clone() };
+        let (before, after) = (encode(&LearnRecord::Commit(plain)), encode(&LearnRecord::Commit(continued.clone())));
+        assert_eq!(before[5..before.len() - 4], after[5..before.len() - 4]);
+        assert_eq!(decode(&after, &mut Reader::new()), Some(LearnRecord::Commit(continued)));
     }
 
     // a row the reader would refuse ended the log there for every later reader

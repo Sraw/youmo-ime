@@ -12,6 +12,7 @@ import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.engine.cardReading
 import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
@@ -54,7 +55,7 @@ class WordCardScrollUatTest {
 
     private val word = WordCard(
         chars, chars.map { "zhōng" }, chars.map { "ㄓㄨㄥ" },
-        chars.map { WordCard.Row(it.toString(), "zhōng", "ㄓㄨㄥ", "丨", 4, WordCard.readingOf("zhōng", "ㄓㄨㄥ")) },
+        chars.map { WordCard.Row(it.toString(), "zhōng", "ㄓㄨㄥ", "丨", 4, cardReading("zhong", 1)) },
     )
 
     private fun head(): View? {

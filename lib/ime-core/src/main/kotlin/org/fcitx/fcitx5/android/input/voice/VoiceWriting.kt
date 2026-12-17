@@ -28,11 +28,6 @@ class VoiceWriting(units: Boolean, own: List<Rule>) {
     // where no said starts, no lookup: each would make a substring
     private val firsts: Set<Char> = ways.keys.mapNotNullTo(HashSet()) { it.firstOrNull() }
 
-    val isEmpty: Boolean get() = ways.isEmpty()
-
-    /** [before]: what is in the field before [text], already written: looked at, never written nor matched across. */
-    fun write(text: String, before: String = ""): String = written(text, before).first
-
     /** [write]'s text and how many places it wrote anew, for `ime-eval voice-post`. */
     fun written(text: String, before: String = ""): Pair<String, Int> {
         if (ways.isEmpty()) return text to 0

@@ -10,5 +10,8 @@ publish.workspace = true
 # no dependencies: files and clocks are reached through `platform`, whose std implementations a binding may replace
 [dependencies]
 
+[dev-dependencies]
+youmo-golden = { path = "../golden" }
+
 [lints]
 workspace = true

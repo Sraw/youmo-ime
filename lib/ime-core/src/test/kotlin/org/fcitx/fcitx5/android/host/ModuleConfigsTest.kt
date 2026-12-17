@@ -18,17 +18,6 @@ class ModuleConfigsTest {
     }
 
     @Test
-    fun `punctuation written with defaults commented and the hotkey kept`() {
-        val old = "HalfWidthPuncAfterLetterOrNumber=False\n\n[Hotkey]\n0=Control+period\n"
-        val text = ModuleConfigs.punctuationText(old, PunctuationConfig(enabled = false, halfWidthAfterLatinOrNumber = false))
-        assertEquals(
-            "# HalfWidthPuncAfterLetterOrNumber=False\nEnabled=False\n# TypePairedPunctuationsTogether=False\n\n[Hotkey]\n0=Control+period\n\n",
-            text,
-        )
-        assertEquals(PunctuationConfig(enabled = false, halfWidthAfterLatinOrNumber = false), ModuleConfigs.punctuation(text))
-    }
-
-    @Test
     fun `chttrans' list from upstream Fcitx5 names the engine's input methods`() {
         assertEquals(setOf("engine-pinyin", "engine-shuangpin"), ModuleConfigs.chttrans("[EnabledIM]\n0=pinyin\n1=shuangpin\n2=engine-pinyin\n"))
     }

@@ -27,9 +27,9 @@ import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustTables
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
-import org.fcitx.fcitx5.android.engine.table.TableRoots
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
@@ -40,7 +40,6 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneFonts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.under
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.scene.Box
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Scene
@@ -289,7 +288,7 @@ class KeyboardCanvasViewTest {
             changed("the punctuation mapped") { h.textKeyboard().onPunctuationUpdate(mapOf("é" to "ω")) }
             assertEquals(was.toString(), "ω", corner(was)[0])
             changed("a shortcut on q") {
-                prefs.setShortcuts(KeyShortcuts.Empty.with("full/q", KeyShortcut.Text("你好")))
+                prefs.setShortcuts("full/q" to KeyShortcut.Text("你好"))
             }
             changed("the first down, no swipe up") { prefs.setLayers(SwipeLayersChoice.SymbolDownOnly) }
             changed("the symbol elsewhere") { prefs.set(keyboard.swipeDownPosition, KeyMarkPosition.BottomLeft) }
@@ -342,7 +341,7 @@ class KeyboardCanvasViewTest {
             board.onReturnDrawableUpdate(ReturnKeyAppearance.Composing)
             check("a table with a code typed")
             board.onReturnDrawableUpdate(ReturnKeyAppearance.Enter)
-            told(TableKeyboard(InputMethodCatalog.WUBI, setOf('*'), false, KeyLabels.ROOTS, TableRoots.WUBI86))
+            told(TableKeyboard(InputMethodCatalog.WUBI, setOf('*'), false, KeyLabels.ROOTS, RustTables.roots(InputMethodCatalog.WUBI)))
             check("roots, a code key")
             board.address = AddressKeys.URL
             check("an address")
@@ -573,7 +572,7 @@ class KeyboardCanvasViewTest {
         )
     }
 
-    private fun wubi(labels: KeyLabels, on: Boolean = false) = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), on, labels, TableRoots.WUBI86)
+    private fun wubi(labels: KeyLabels, on: Boolean = false) = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), on, labels, RustTables.roots(InputMethodCatalog.WUBI))
 
     // the last 16 kept: no theme switching grows the set past that
     @Test

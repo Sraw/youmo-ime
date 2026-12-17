@@ -12,13 +12,12 @@ import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.engine.rs.RustTables
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
-import org.fcitx.fcitx5.android.engine.table.TableRoots
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
@@ -26,8 +25,8 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -79,10 +78,10 @@ class TablesKeysUatTest {
 
     private fun KeyboardHarness.sentSyms() = api.calls.filter { it.startsWith("sendKey(sym=") && "up=false" in it }
 
-    private val cangjie = TableKeyboard(InputMethodCatalog.CANGJIE, setOf('*'), false, KeyLabels.NAMES, TableRoots.CANGJIE)
+    private val cangjie = TableKeyboard(InputMethodCatalog.CANGJIE, setOf('*'), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.CANGJIE))
 
     private fun wubi(labels: KeyLabels = KeyLabels.NONE, on: Boolean = false) =
-        TableKeyboard(InputMethodCatalog.WUBI, emptySet(), on, labels, TableRoots.WUBI86, lookUpKey = false)
+        TableKeyboard(InputMethodCatalog.WUBI, emptySet(), on, labels, RustTables.roots(InputMethodCatalog.WUBI), lookUpKey = false)
 
     private fun erbi(on: Boolean = false) = TableKeyboard(InputMethodCatalog.ERBI, setOf(';'), on, KeyLabels.NONE, null)
 

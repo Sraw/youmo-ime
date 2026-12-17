@@ -4,11 +4,11 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
-import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
+import org.fcitx.fcitx5.android.engine.session.Action
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,7 +40,7 @@ class EngineUnavailableTest {
         assertSame("done nothing, which the pages say why of", LearningResult.Unavailable, none.learning(null, LearningOp.ClearLearned(all = false)))
         assertSame(LearningResult.Unavailable, none.learning(null, LearningOp.Overview))
         assertFalse(none.context("pinyin", "你好"))
-        assertEquals(HandwritingSession.NO_PIECE, none.inkEnded)
+        assertEquals(Action.Ink.NO_PIECE, none.inkEnded)
         assertNull(none.tableKeyboard("wbx"))
         assertEquals(emptySet<Char>(), none.tableKeys("wbx"))
         assertFalse(none.withheld("臺"))

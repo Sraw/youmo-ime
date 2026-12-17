@@ -128,7 +128,8 @@ class TextBoardSceneTest {
     // a table's roots over the letters: `when=roots` takes `{root:x}`, the corners the letters
     @Test
     fun aTablesRootsOverTheLetters() {
-        val wubi = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.ROOTS, TableRoots.WUBI86)
+        val all = ('a'..'y').associateWith { c -> if (c == 'g') "王丰一五戈".map(Char::toString) else listOf("土") }
+        val wubi = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.ROOTS, TableRoots(all.mapValues { it.value[0] }, all))
         val roots = SceneLetters.roots(wubi)
         assertEquals(26, roots.size)
         assertEquals(wubi.label('g'), roots["root:g"])

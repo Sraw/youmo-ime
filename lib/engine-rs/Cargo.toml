@@ -1,7 +1,7 @@
 # The engine in Rust (specs/rust-engine.md): the core library, its command line, which the parity checks run, and
 # the sentence model's SIMD kernel.
 [workspace]
-members = ["core", "cli", "kernel", "ffi", "bindgen", "scene", "pack", "typist", "ffi-ios", "ffi-ohos", "ffi-web", "host", "settings", "zip", "backup", "board", "replay", "themes", "kept", "voice", "voice-ohos"]
+members = ["core", "dict", "eval", "golden", "kernel", "ffi", "bindgen", "scene", "pack", "typist", "ffi-ios", "ffi-ohos", "ffi-web", "host", "settings", "zip", "backup", "board", "replay", "themes", "kept", "voice", "voice-ohos"]
 resolver = "3"
 
 [workspace.package]
@@ -15,7 +15,7 @@ publish = false
 unsafe_code = "forbid"
 
 [workspace.lints.clippy]
-# the engine mirrors the Kotlin one call for call; long argument lists come with that
+# long argument lists came with the port from Kotlin
 too_many_arguments = "allow"
 
 # every profile but web stays panic = "unwind": the scene's readers and builders catch a panic as a problem (parsed::safely)

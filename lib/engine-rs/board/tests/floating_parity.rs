@@ -1,5 +1,5 @@
 //! The floating keyboard and its button, how long an animation takes and which sound a key plays, as Kotlin's ime-core has
-//! them (parity/panels/, written by ime-eval's FloatingParityTest). A float answered is its bits.
+//! them (parity/panels/). A float answered is its bits.
 
 #[path = "keys/choices.rs"]
 #[allow(dead_code)]

@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.session.WordOffer
-import org.fcitx.fcitx5.android.input.ChipTyping
 import org.fcitx.fcitx5.android.input.NoticeState
 import org.fcitx.fcitx5.android.input.UndoChipPlacement
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
@@ -16,7 +15,7 @@ import org.fcitx.fcitx5.android.input.preedit.CodeStripPlacement
 import org.fcitx.fcitx5.android.input.shortcut.EditMenuLayout
 
 // Each of these is kept or worked out by the board crate (`notice`, `word_offer`, `notice_place`, `code_row`, `finger_menu`)
-// through [KeyPolicyDoor], as ime-core's of its name; main thread only. The ops are notice_door.rs's.
+// through [KeyPolicyDoor]; main thread only. The ops are notice_door.rs's.
 
 /** [NoticeState]; the acts to undo stay here. Where the library did not load a notice is said and goes, its undo at once. */
 class RustNoticeState<U : Any> {
@@ -27,10 +26,8 @@ class RustNoticeState<U : Any> {
 
     private fun taken(): U? = pending.also { pending = null }
 
-    /** [NoticeState.holdsUndo]. */
     val holdsUndo: Boolean get() = kept.tell(8) == 1L
 
-    /** [NoticeState.show]. */
     fun show(undo: U?, steady: Boolean, hidden: Boolean = false, ms: Long? = null): NoticeState.Shown<U> {
         val was = taken()
         val told = kept.tell(0, if (undo == null) 0 else ++last, bits(steady, hidden)) ?: return NoticeState.Shown(undo, ms ?: NoticeState.SAID_MS)
@@ -38,27 +35,20 @@ class RustNoticeState<U : Any> {
         return NoticeState.Shown(was.takeIf { told and 1 == 1L }, ms ?: (told shr 1))
     }
 
-    /** [NoticeState.typed]. */
     fun typed(): Boolean = kept.tell(1) != 0L
 
-    /** [NoticeState.dismiss]. */
     fun dismiss(): U? = if (kept.tell(2) == 1L) taken() else null
 
-    /** [NoticeState.cover]. */
     fun cover(): NoticeState.Cover = NoticeState.Cover.entries[(kept.tell(3) ?: 0).toInt()]
 
-    /** [NoticeState.uncover]. */
     fun uncover(): Boolean = kept.tell(4) == 1L
 
-    /** [NoticeState.gone]. */
     fun gone() {
         kept.tell(5)
     }
 
-    /** [NoticeState.choose]. */
     fun choose(): Boolean = kept.tell(6) == 1L
 
-    /** [NoticeState.undo]. */
     fun undo(undo: U): Boolean {
         if (kept.tell(7, if (undo === pending) last else 0) != 1L) return false
         pending = null
@@ -72,43 +62,34 @@ class RustWordOfferGate {
 
     private var offer: WordOffer? = null
 
-    /** [WordOfferGate.offered]. */
     fun offered(offer: WordOffer?): Boolean {
         this.offer = offer
         if (offer == null) return kept.tell(0) == 1L
         return kept.call(0) { number(offer.id).texts(offer.words.map { it.text }) }?.flag() == true
     }
 
-    /** [WordOfferGate.down]. */
     fun down() {
         kept.tell(1)
     }
 
-    /** [WordOfferGate.up]. */
     fun up(): Boolean = kept.tell(2) == 1L
 
-    /** [WordOfferGate.released]. */
     fun released(): Boolean = kept.tell(3) == 1L
 
-    /** [WordOfferGate.noticed]. */
     fun noticed() {
         kept.tell(4)
     }
 
-    /** [WordOfferGate.hidden]. */
     fun hidden() {
         kept.tell(5)
     }
 
-    /** [WordOfferGate.shown]. */
     fun shown(id: Int, now: Long) {
         kept.tell(6, id.toLong(), now)
     }
 
-    /** [WordOfferGate.seen]. */
     fun seen(now: Long): Int? = kept.tell(7, now)?.takeIf { it != Long.MIN_VALUE }?.toInt()
 
-    /** [WordOfferGate.due]. */
     fun due(noticeShown: Boolean, touchExploring: Boolean, letters: Boolean, before: () -> CharSequence?): WordOfferGate.Due? {
         val ready = kept.tell(8, bits(noticeShown, touchExploring, letters)) == 1L
         val o = offer?.takeIf { ready } ?: return null
@@ -119,7 +100,7 @@ class RustWordOfferGate {
 }
 
 /**
- * [ChipTyping], told of only while a notice is up (`shown`): every key changes the two preedits, and with none up there is
+ * Told of only while a notice is up (`shown`): every key changes the two preedits, and with none up there is
  * none to put away. What is typed puts a notice away where the library did not load.
  */
 class RustChipTyping {
@@ -129,27 +110,26 @@ class RustChipTyping {
     private var editor = ""
     private var bar = ""
 
-    /** [ChipTyping.chipShown]. */
     fun chipShown() {
         kept.call(2) { text(editor).text(bar) }
     }
 
-    /** [ChipTyping.editorPreedit]; false where none is [shown]. */
+    /** False where none is [shown]. */
     fun editorPreedit(text: String, shown: Boolean): Boolean {
         editor = text
         return shown && kept.call(0) { text(text) }?.flag() != false
     }
 
-    /** [ChipTyping.barPreedit]; false where none is [shown]. */
+    /** False where none is [shown]. */
     fun barPreedit(text: String, shown: Boolean): Boolean {
         bar = text
         return shown && kept.call(1) { text(text) }?.flag() != false
     }
 
-    /** [ChipTyping.typed]; false where none is [shown]. */
+    /** False where none is [shown]. */
     fun typed(shown: Boolean): Boolean = shown && kept.tell(0) != 0L
 
-    /** [ChipTyping.key]; false where none is [shown]. */
+    /** False where none is [shown]. */
     fun key(up: Boolean, shown: Boolean): Boolean = shown && kept.tell(1, up)?.let { it == 1L } ?: !up
 }
 
@@ -164,7 +144,6 @@ object RustNoticePlace {
     private fun place(told: DoubleArray?) =
         if (told == null) Place(0, 0, UndoChipPlacement.Slide.Up) else Place(told[0].toInt(), told[1].toInt(), SLIDES[told[2].toInt()])
 
-    /** [UndoChipPlacement.floating]. */
     fun floating(screen: Box, keyboard: Box, width: Int, height: Int, gap: Int, strip: Box?): Place {
         val s = strip ?: Box(0, 0, 0, 0)
         return place(
@@ -177,7 +156,6 @@ object RustNoticePlace {
         )
     }
 
-    /** [UndoChipPlacement.docked]. */
     @Suppress("LongParameterList")
     fun docked(
         windowWidth: Int, chipWidth: Int, candidates: Boolean, barTop: Int, aboveTop: Int, chipHeight: Int, gap: Int,
@@ -189,18 +167,15 @@ object RustNoticePlace {
         )
     )
 
-    /** [CodeStripPlacement.place]. */
     fun strip(board: Box, room: Box, width: Int, height: Int): CodeStripPlacement.Place = KeyPolicyDoor.figures(
         2, board.left.toDouble(), board.top.toDouble(), board.right.toDouble(), board.bottom.toDouble(),
         room.left.toDouble(), room.top.toDouble(), room.right.toDouble(), room.bottom.toDouble(), width.toDouble(), height.toDouble(),
     )?.let { CodeStripPlacement.Place(it[0].toInt(), it[1].toInt(), it[2] != 0.0) } ?: CodeStripPlacement.Place(board.left, board.top, below = false)
 
-    /** [CodeStripPlacement.beside]. */
     fun stripBeside(left: Int, right: Int, petLeft: Int, petRight: Int): Pair<Int, Int> =
         KeyPolicyDoor.figures(3, left.toDouble(), right.toDouble(), petLeft.toDouble(), petRight.toDouble())
             ?.let { it[0].toInt() to it[1].toInt() } ?: (left to right)
 
-    /** [EditMenuLayout.place]. */
     @Suppress("LongParameterList")
     fun fingerMenu(
         notice: Place, keyCenter: Int, cell: Int, outerLeft: Int, outerRight: Int, roomTop: Int, barMiddle: Int, count: Int, start: Int,
@@ -216,7 +191,6 @@ object RustCodeRow {
     fun tapAt(offset: Int, cursor: Int, aux: Int, preedit: String): Int =
         KeyPolicyDoor.ask(63) { number(offset).number(cursor).number(aux).text(preedit) }?.number() ?: 0
 
-    /** [CodeRow.scrollFor]. */
     fun scrollFor(x: Int, margin: Int, scroll: Int, seen: Int): Int? =
         KeyPolicyDoor.figures(5, x.toDouble(), margin.toDouble(), scroll.toDouble(), seen.toDouble())?.get(0)?.toInt()?.takeIf { it >= 0 }
 }

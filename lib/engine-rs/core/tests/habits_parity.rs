@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The habits sessions read and learn by (`parity/habits`, recorded by ime-eval's HabitsParityTest), held to the
+//! The habits sessions read and learn by (`parity/habits`), held to the
 //! Rust ones: sessions of acts through a `LogHabits` over an in-memory log (rows from `commit_rows` and `keyed_rows`,
 //! `habit_ranker` asked) with every query after each act; `LastWord` over made-up texts; `Simplifier` over the app's
 //! OpenCC tables.
@@ -37,13 +37,6 @@ fn asset(name: &str) -> Vec<u8> {
 
 fn lines(name: &str) -> Vec<String> {
     std::fs::read_to_string(parity(name)).unwrap().lines().filter(|l| !l.is_empty()).map(String::from).collect()
-}
-
-fn same(name: &str, expected: &str, actual: &str) {
-    let (e, a): (Vec<&str>, Vec<&str>) = (expected.lines().collect(), actual.lines().collect());
-    if let Some(at) = (0..e.len().max(a.len())).find(|&i| e.get(i) != a.get(i)) {
-        panic!("{name} line {}:\nkotlin {:?}\nrust   {:?}", at + 1, e.get(at), a.get(at));
-    }
 }
 
 /// HabitsParityTest's `esc`.
@@ -492,8 +485,10 @@ impl Runner {
 #[test]
 fn habits_sessions_as_kotlin() {
     for n in 0..SESSIONS {
-        let expected = std::fs::read_to_string(parity(&format!("session-{n}.tsv"))).unwrap();
-        same(&format!("session-{n}"), &expected, &Runner::new().run(&lines(&format!("session-{n}.txt"))));
+        youmo_golden::hold(
+            parity(&format!("session-{n}.tsv")),
+            &Runner::new().run(&lines(&format!("session-{n}.txt"))),
+        );
     }
 }
 
@@ -549,7 +544,7 @@ fn last_words_as_kotlin() {
         }
         writeln!(out, "{how}\t{}\t{}", esc(&text), esc(&last.of(&text))).unwrap();
     }
-    same("last-word", &std::fs::read_to_string(parity("last-word.tsv")).unwrap(), &out);
+    youmo_golden::hold(parity("last-word.tsv"), &out);
 }
 
 // every character of the two tables, in order of first appearance
@@ -612,5 +607,5 @@ fn simplified_as_kotlin() {
     for (c, ids) in with {
         writeln!(out, "with\t{c:x}\t{}", ids.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(",")).unwrap();
     }
-    same("simplifier", &std::fs::read_to_string(parity("simplifier.tsv")).unwrap(), &out);
+    youmo_golden::hold(parity("simplifier.tsv"), &out);
 }

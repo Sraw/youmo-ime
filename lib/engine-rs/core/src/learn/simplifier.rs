@@ -164,3 +164,31 @@ fn lines(text: &[u16]) -> Vec<&[u16]> {
     out.push(&text[start..]);
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::u16s;
+
+    #[test]
+    fn comments_phrases_and_lines_of_no_character_change_nothing() {
+        let rows = [
+            ("# 點\t点\n軟體\t软件\n點\n\n", "", "軟體點", "軟體點"),
+            ("#\t号\n點\t 点 \r\n", "", "#點", "#点"),
+            // a phrase among the simplified ones is none of the character's
+            ("點\t点点 点\n", "", "點", "点"),
+            // simplified already
+            ("點\t点\n", "點\t點\n", "點", "點"),
+            // the character itself its usual one
+            ("淨\t净\n覆\t覆 复\n", "", "覆淨", "覆净"),
+            // simplified text has 乾 too
+            ("乾\t干 乾\n淨\t净\n", "", "乾", "乾"),
+            ("乾\t干 乾\n淨\t净\n", "", "乾淨", "干净"),
+        ];
+        for (traditional, simplified, text, expected) in rows {
+            let s = Simplifier::read(traditional.as_bytes(), simplified.as_bytes());
+            assert_eq!(s.simplify(&u16s(text)), u16s(expected), "{traditional:?}");
+        }
+        assert_eq!(Simplifier::none().simplify(&u16s("點")), u16s("點"));
+    }
+}

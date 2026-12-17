@@ -120,13 +120,13 @@
 - **前提**：B0-手写，**候选词注音** 选拼音。
 - **操作**：写「行」，看候选栏；删光，写「银」再写「行」；把候选词注音改成注音符号，再写「行」。候选字号 20 和 28 各看一次，横屏再看一次。
 - **预期**：「行」上方标 xíng/háng…（前两个读音，「/」隔开，还有就加「…」）；写了「银」以后「行」标 háng/xíng…；只有一个读音的字（街）照旧一个；拼音放不下时字变小但不小于 7sp，再放不下候选变宽；注音符号是一个读音一竖列并排，还有更多时后面有「⋮」。栏高和只标一个读音时一样。
-- **JVM**：`EnginesHandwritingReadingsTest.turnedOnWhatIsWrittenStaysAndIsReadAgain`（ime-core：写着字时打开注音，写好的字留着并重标）、`CandidateReadingsUatTest.handwritingPortrait`（竖屏，拼音和注音、20 和 28sp、浅色和深色；图）、`CandidateReadingsUatTest.handwritingLandscape`（横屏；图）、`ReadingSpanTest`（拼音缩到下限再加宽，注音一列一个）、`EnginesHandwritingReadingsTest.aWrittenCharacterShowsItsReadingsTheWordsFirst`（ime-core，测试数据：行 xíng/háng…，银之后 háng 在前）、`HandwritingEngineUatTest.theCandidatesLeaveOutACharactersOwnNeutralTone`（App 的数据：候选上 头 只有 tóu、和 没有 huo，字卡里有）；设备上不跑。
+- **JVM**：`CandidateReadingsUatTest.handwritingPortrait`（竖屏，拼音和注音、20 和 28sp、浅色和深色；图）、`CandidateReadingsUatTest.handwritingLandscape`（横屏；图）、`ReadingSpanTest`（拼音缩到下限再加宽，注音一列一个）、`HandwritingEngineUatTest.theCandidatesLeaveOutACharactersOwnNeutralTone`（App 的数据：候选上 头 只有 tóu、和 没有 huo，字卡里有）；设备上不跑。
 
 ### HW-29 [P1] 长按手写的字出字卡
 - **前提**：B0-手写。
 - **操作**：写「银」「行」，长按候选里的「行」；竖屏、横屏、悬浮键盘各看一次。全拼里打 `ushuigong` 长按「江」；打 `upps` 长按「行」。
 - **预期**：菜单最上面是字卡：大的「行」；读音每个一行，háng 在前（和候选栏同一个顺序），每行有拼音、注音符号、最多两个例词（只取词典里的词，没有「荣和」「去呢」「弦数」这种两个词拼成的）；部首「行」、6 画、拆字「彳 亍（chì chù）」、笔顺（大陆规范笔顺，每笔按具体笔形：丿丿丨一一亅；读屏读出「撇、撇、竖、横、横、竖钩」）。字卡里有 **上屏**、**复制**，再下面是原来的 **忘掉学到的** / **屏蔽**。竖屏和悬浮是一列，横屏左右两列（上屏、复制在右列）。长按「和」：读音多于四个，用手指在读音上往上滑能滑动，最后是轻声 huo（候选栏里不标）。拆字、笔画查字的字也有字卡；直接打拼音出的字没有。读屏把字卡读成一句。
-- **JVM**：`HandwritingUatTest.aHeldCharactersCardThenItsButtonsAndTheMenu`（字卡内容、读屏一句、按钮、菜单行；图）、`HandwritingUatTest.theCardInLandscapeIsTwoColumns`（图）、`HandwritingUatTest.theCardOnTheFloatingKeyboardIsOneColumn`（图）、`HandwritingUatTest.aCardLeavesOutWhatIsNotKnownAndScrollsItsReadings`（乾没有拆字、笔顺两行；和的六个读音，在菜单列表里拖动时滚的是读音；图）、`CharReadingsTest.theCardListsTheDictionariesNeutralTonesTooAfterTheRest`、`EnginesHandwritingReadingsTest.aCardOnTheSecondPageIsOfItsCharacter`（分页候选窗第二页的字卡）、`EnginesHandwritingReadingsTest.theCardOfAWrittenCharacterOrOneLookedUp`（ime-core：手写、拆字、笔画查字有字卡，打出的没有）、`HandwritingEngineUatTest.aCardsWordsAreADictionarys`（App 的数据：和、呢、数的例词都是词典里的）、`HandwritingEngineUatTest.aCardsStrokeOrderIsTheMainlands`（行、出、必、我、数的笔顺是大陆的）、`HandwritingEngineUatTest.aCardsTurningStrokesEachTheirShape`（口 己 乙 九 马 冖 等的折笔）、`HandwritingEngineUatTest.theStandardsExamplesEachTheirTurningStroke`（《GB13000.1 字符集汉字折笔规范》折笔笔形表的例字，每个都有它那种折笔）；设备上不跑。
+- **JVM**：`HandwritingUatTest.aHeldCharactersCardThenItsButtonsAndTheMenu`（字卡内容、读屏一句、按钮、菜单行；图）、`HandwritingUatTest.theCardInLandscapeIsTwoColumns`（图）、`HandwritingUatTest.theCardOnTheFloatingKeyboardIsOneColumn`（图）、`HandwritingUatTest.aCardLeavesOutWhatIsNotKnownAndScrollsItsReadings`（乾没有拆字、笔顺两行；和的六个读音，在菜单列表里拖动时滚的是读音；图）、`HandwritingEngineUatTest.aCardsWordsAreADictionarys`（App 的数据：和、呢、数的例词都是词典里的）、`HandwritingEngineUatTest.aCardsStrokeOrderIsTheMainlands`（行、出、必、我、数的笔顺是大陆的）、`HandwritingEngineUatTest.aCardsTurningStrokesEachTheirShape`（口 己 乙 九 马 冖 等的折笔）、`HandwritingEngineUatTest.theStandardsExamplesEachTheirTurningStroke`（《GB13000.1 字符集汉字折笔规范》折笔笔形表的例字，每个都有它那种折笔）；设备上不跑。
 
 ### HW-30 [P1] 字卡的复制不上屏，上屏和点候选一样
 - **前提**：B0-手写。
@@ -139,7 +139,7 @@
 - **前提**：B0-手写。
 - **操作**：写「天」，长按候选里的「天」看菜单；再接着写「人」（不上屏），长按候选里的「人」看菜单，选 **屏蔽**，确认；然后在 **屏蔽的词** 里恢复「人」，再写一遍「人」。
 - **预期**：两次菜单里都有 **屏蔽**（屏蔽的是候选上显示的那个字：连写时候选栏显示的是最后一段写的字的几种可能，屏蔽的就是它；前面的字在它是最后一个时一样能长按屏蔽）；屏蔽后候选里不再有「人」，最后那段换成别的读法，候选不空；屏蔽的词里列着「人」；恢复后又写得出「人」。
-- **JVM**：`HandwritingEngineUatTest.theLastCharacterWrittenIsBlockedFromTheKeyboard`（:lib:ime-eval:uatTest，真数据：写「天」「人」，屏蔽「人」后「天人」这个词也不再把「人」带出来）、`HandwritingSessionTest`「a long press on what may follow or on a candidate forgets what was learned of it or blocks it」「a character blocked then unblocked comes back when what is written is read again」。设备上跑过（2026-11-08，emulator-5574）。
+- **JVM**：`HandwritingEngineUatTest.theLastCharacterWrittenIsBlockedFromTheKeyboard`（:lib:ime-eval:uatTest，真数据：写「天」「人」，屏蔽「人」后「天人」这个词也不再把「人」带出来）、「a long press on what may follow or on a candidate forgets what was learned of it or blocks it」「a character blocked then unblocked comes back when what is written is read again」。设备上跑过（2026-11-08，emulator-5574）。
 
 ## 写在键上
 
@@ -149,7 +149,7 @@
 - **前提**：B0-手写。
 - **操作**：什么都没打时写「人」，停笔约 1 秒；看候选栏；点空格。再在 w 上往下短划一下，停笔约 1 秒。
 - **预期**：写的时候键上画出笔迹，没有按键预览、没有打出字母；停笔后笔迹淡出，候选里有「人」；点空格后框里是「人」。w 上的短划当成一笔（写字），不打出角标「2」。
-- **JVM**：`KeyHandwritingUatTest.aStrokeOnTheLettersIsReadAsTheInputMethodsHandwritingNoKeyPressed`（笔画读出来交给引擎、没发按键、停笔后片段写完）、`KeyHandwritingUatTest.aShortSwipeIsAStrokeNotTheKeysCorner`（短划不打角标）、`InkOverTest.anInkIsWrittenItsCandidatesPickedAndWhatWasPutInToldPinyin`（ime-core）；设备上跑写字和空格。
+- **JVM**：`KeyHandwritingUatTest.aStrokeOnTheLettersIsReadAsTheInputMethodsHandwritingNoKeyPressed`（笔画读出来交给引擎、没发按键、停笔后片段写完）、`KeyHandwritingUatTest.aShortSwipeIsAStrokeNotTheKeysCorner`（短划不打角标）；设备上跑写字和空格。
 
 ### HW-34 [P1] 写字时 ⌫ 撤一笔，空格先写完再上屏
 - **前提**：B0-手写，**通用输入 → 手写** 里停笔时间选最长。
@@ -175,7 +175,7 @@
 - **前提**：B0-手写。
 - **操作**：写「行」，长按候选「行」；点上屏后长按一个联想词。
 - **预期**：手写的字长按第一行直接是完整字卡（和以前一样）；联想词长按第一行是读音行，点开是词卡。
-- **JVM**：app `HandwritingUatTest.aHeldCharactersCardThenItsButtonsAndTheMenu`（图不变）；ime-core `EnginesHandwritingReadingsTest.theCardOfAWrittenCharacterOrOneLookedUp`（写的字 Looked，联想词 Word）；设备上不跑。
+- **JVM**：app `HandwritingUatTest.aHeldCharactersCardThenItsButtonsAndTheMenu`（图不变）；设备上不跑。
 
 ### HW-41 [P0] 点工具栏「手写」开、关
 - **前提**：B0。
@@ -211,7 +211,7 @@
 - **前提**：B0。
 - **操作**：打 ni，在还没上屏时打开手写，在字母区写「人」，停笔。设备上打着字时工具栏换成了候选栏，没有能走的入口；本条只在 JVM 上跑。
 - **预期**：第一笔落下时先上屏「你」（ni 的第一个候选），再写「人」。
-- **JVM**：`InkOverTest.aFirstStrokeWhilePinyinHasSomethingTypedPutsItsFirstCandidateInThenWrites`、`EnginesInkOverTest.aStrokeWhilePinyinIsTypedPutsItsFirstCandidateInThenIsWritten`（ime-core）；设备上不跑。
+- **JVM**：`EngineCasesUatTest.aStrokeWhilePinyinIsTypedPutsItsFirstCandidateInThenIsWritten`；设备上不跑。
 
 ### HW-47 [P1] 换面板、换输入法后手写还开着
 - **前提**：B0-手写。
@@ -241,7 +241,7 @@
 - **前提**：B0-手写，**候选词注音** 选拼音。
 - **操作**：写「行」，看候选；长按候选里的「行」；关掉手写，打 xing，看「行」的读音。
 - **预期**：手写的「行」标 xíng/háng…（全部读音，0.6.0 手写在拼音键盘上写时只标一个，0.6.1 修好）；长按是完整字卡，菜单里没有 **固定首位**。打 xing 出来的「行」只标 xíng。
-- **JVM**：`EnginesHandwritingReadingsTest.aWrittenCharacterShowsItsReadingsTheWordsFirst`、`EnginesHandwritingReadingsTest.aCharacterPinyinLooksUpAfterWritingShowsOneReading`、`EnginesInkOverTest.pinyinsOwnCandidatesOfferPinningAfterWritingHandwritingsDoNot`（ime-core）；设备上不跑。
+- **JVM**：`EngineCasesUatTest.aWrittenCharacterShowsAllItsReadingsOneLookedUpItsOwn`；设备上不跑。
 
 ### HW-52 [P2] 横屏分体：中间空隙也能起笔
 - **前提**：B0-横屏，打开手写（分体键盘）。
@@ -253,7 +253,7 @@
 - **前提**：B0-手写。
 - **操作**：① 写字的手指在 t 上落下开始写「十」的第一笔，拇指随后按到 m 上不抬，写完两笔，停笔。② 拇指先按住空格不抬，另一根手指写「十」的两笔，停笔。
 - **预期**：两次都是两笔都写上、候选里有「十」；拇指那里没有笔迹，不打出 m、也不打空格；拇指抬起不算一笔，写到一半拇指先抬起也一样；写着一笔时又一根手指落下再抬起，不算一笔。（拇指先搁在字母区上时，那一下本身就是一笔，另一根手指不算：和 0.6.0 的书写板一样。按住 ⌫ 到开始连删后再写，已删的不恢复。）
-- **JVM**：`KeyHandwritingUatTest.aFingerRestingThroughSeveralStrokesIsNoInk`、`KeyHandwritingUatTest.aThumbHoldingSpaceLetsTheLettersBeWrittenOn`、`KeyHandwritingUatTest.theThumbLiftedMidStrokeLeavesTheStrokeAlone`、`KeyHandwritingUatTest.aFingerDownAndUpWhileWritingIsNotHeard`、`GlideTouchTest.handwritingWithAThumbRestingEachDownOnTheLettersWritesAgain`（ime-core）；设备上不跑（模拟器打不出多指）。
+- **JVM**：`KeyHandwritingUatTest.aFingerRestingThroughSeveralStrokesIsNoInk`、`KeyHandwritingUatTest.aThumbHoldingSpaceLetsTheLettersBeWrittenOn`、`KeyHandwritingUatTest.theThumbLiftedMidStrokeLeavesTheStrokeAlone`、`KeyHandwritingUatTest.aFingerDownAndUpWhileWritingIsNotHeard`；设备上不跑（模拟器打不出多指）。
 
 ### HW-59 [P1] 写《通用规范汉字表》里以前写不出的字
 - **前提**：B0-手写，新文字包（手写模型 handwriting-models-20261214）。

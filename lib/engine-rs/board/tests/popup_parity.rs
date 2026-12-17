@@ -1,5 +1,5 @@
 //! A key's popups as Kotlin's ime-core has them: where they go, what the finger picks, the preview's words, a list as edited,
-//! how far what is drawn reaches (parity/panels/, written by ime-eval's PopupParityTest). A float answered is its bits, a
+//! how far what is drawn reaches (parity/panels/). A float answered is its bits, a
 //! reach in 1024ths (hypot's last bit is each platform's own).
 
 mod keys;

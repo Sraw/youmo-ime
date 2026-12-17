@@ -15,7 +15,6 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.floating.FloatingHandle
 import org.fcitx.fcitx5.android.input.floating.FloatingHandleSide
-import org.fcitx.fcitx5.android.input.keyboard.KeyboardHeightCap
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.junit.After
@@ -30,7 +29,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -272,7 +270,7 @@ class MotionNoticeUatTest {
         // the handle over the bar is the keyboard's: the app's room is above the topmost of them
         val top = minOf(h.box(h.bar).top, grip()?.let { h.box(it).top } ?: Int.MAX_VALUE)
         val app = top - h.box(h.inputView).top
-        assertTrue("app $app px of $screenH", app >= KeyboardHeightCap.MIN_APP_DP * density - 2)
+        assertTrue("app $app px of $screenH", app >= Shipped.MIN_APP_DP * density - 2)
         h.capture("MotionNoticeUatTest/landscape_28sp")
     }
 }

@@ -7,11 +7,10 @@ package org.fcitx.fcitx5.android.core
 import kotlinx.coroutines.test.runTest
 import org.fcitx.fcitx5.android.debug.TestRustDoors
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
-import org.fcitx.fcitx5.android.engine.platform.Blobs
+import org.fcitx.fcitx5.android.debug.Blobs
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.junit.Assert.assertEquals
@@ -23,16 +22,9 @@ import java.nio.ByteBuffer
 
 class EngineBackedHostApiTest {
 
-    private val pinyin = PinyinDataBuilder()
-        .unigram("<unk>", -7f, 0f)
-        .unigram("你", -2f, 0f)
-        .unigram("好", -2.5f, 0f)
-        .entry("你", intArrayOf(Syllables.id("ni")))
-        .entry("好", intArrayOf(Syllables.id("hao")))
-        .build()
-        .toByteArray()
+    private val pinyin = EngineTestData.bytes(EngineTestData.WORDS)
 
-    private fun engines() = TestRustDoors()(
+    private fun engines() = TestRustDoors.engines(
         Blobs { path -> if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(pinyin) else throw FileNotFoundException(path) },
     )
 

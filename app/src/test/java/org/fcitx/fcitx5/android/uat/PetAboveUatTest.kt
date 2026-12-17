@@ -29,6 +29,8 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.RasterPacks
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustPetActions
+import org.fcitx.fcitx5.android.engine.rs.RustPetSpots
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.KeyboardHarness.Touch
@@ -147,7 +149,7 @@ class PetAboveUatTest {
     @Test
     @Uat("MN-35")
     fun aTapRunsWhatTheUserSetButNotRightAfterAKey() {
-        prefs.set(internal.petActions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
+        prefs.set(internal.petActions, RustPetActions.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
         start()
         h.field.setText("hello")
         h.field.setSelection(5)
@@ -167,7 +169,7 @@ class PetAboveUatTest {
     @Test
     @Uat("MN-35")
     fun aTapSetToCopyCopiesNoPassword() {
-        prefs.set(internal.petActions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.Copy).serialize())
+        prefs.set(internal.petActions, RustPetActions.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.Copy).serialize())
         val clipboard = ApplicationProvider.getApplicationContext<android.content.Context>().getSystemService(ClipboardManager::class.java)
         fun copied(inputType: Int): String? {
             clipboard.setPrimaryClip(ClipData.newPlainText("", "-"))
@@ -189,8 +191,8 @@ class PetAboveUatTest {
     @Test
     @Uat("MN-36")
     fun aScreenReaderTapsAndMovesItBackAndFadedFindsNothing() {
-        prefs.set(internal.petActions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
-        prefs.set(internal.petSpots, PetSpotStore.parse(PetSpotStore.HEADER).with(PetSpotStore.Where(landscape = false, floating = false), PetPlacement.Spot(0.0, 0.5)).serialize())
+        prefs.set(internal.petActions, RustPetActions.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
+        prefs.set(internal.petSpots, RustPetSpots(PetSpotStore.HEADER).with(PetSpotStore.Where(landscape = false, floating = false), PetPlacement.Spot(0.0, 0.5)))
         start()
         h.field.setText("hello")
         h.field.setSelection(5)
@@ -203,7 +205,7 @@ class PetAboveUatTest {
         val back = node.actionList.first { it.label?.toString() == ctx.getString(R.string.pet_move_reset) }
         assertTrue(pet().performAccessibilityAction(back.id, null))
         placed()
-        assertTrue(internal.petSpots.getValue(), PetSpotStore.parse(internal.petSpots.getValue()).isEmpty)
+        assertTrue(internal.petSpots.getValue(), RustPetSpots(internal.petSpots.getValue()).isEmpty)
         assertEquals("where the theme puts it", h.box(h.board).right, petBox().right)
         val box = petBox()
         h.inputView.abovePet!!.cursorAt(box.exactCenterX(), box.top + 10f, box.top + 60f)
@@ -258,7 +260,7 @@ class PetAboveUatTest {
     @Test
     @Uat("MN-38")
     fun shortOfRoomOrTurnedOffItSitsAtTheBarsEnd() {
-        prefs.set(internal.petActions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
+        prefs.set(internal.petActions, RustPetActions.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
         start()
         h.inLandscape {
             placed()
@@ -297,7 +299,7 @@ class PetAboveUatTest {
     @Uat("MN-38")
     fun draggedOutOfItsSunkPlaceInLandscapeItShrinksAtTheBarsEndThoughSetDownSlowly() {
         // a gesture set, so at the bar's end it is still a screen reader's node, whose place said above must go
-        prefs.set(internal.petActions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
+        prefs.set(internal.petActions, RustPetActions.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
         prefs.set(AppPrefs.getInstance().advanced.keyboardMotion, true)
         prefs.set(AppPrefs.getInstance().advanced.disableAnimation, false)
         start(theme(""" offset-x="16dp" offset-y="24dp""""))
@@ -380,7 +382,7 @@ class PetAboveUatTest {
         val hideAt = h.box(hide())
         harness?.close()
         // in from the end by the theme, or dragged short of it: just inside ⌄ all the same
-        val dragged = PetSpotStore.parse(PetSpotStore.HEADER).with(PetSpotStore.Where(landscape = false, floating = false), PetPlacement.Spot(0.9, -0.75)).serialize()
+        val dragged = RustPetSpots(PetSpotStore.HEADER).with(PetSpotStore.Where(landscape = false, floating = false), PetPlacement.Spot(0.9, -0.75))
         for ((what, theme, spots) in listOf(Triple("the theme's", theme(""" offset-x="16dp" offset-y="24dp""""), PetSpotStore.HEADER), Triple("dragged", theme(), dragged))) {
             prefs.set(internal.petSpots, spots)
             start(theme)

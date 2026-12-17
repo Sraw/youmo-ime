@@ -154,3 +154,68 @@ impl TableRoots {
             .collect()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::runtime::factory::table_options;
+    use crate::runtime::im;
+    use crate::runtime::settings::{EngineSettings, TableSettings};
+    use crate::runtime::shelf::table_method;
+    use crate::table::TableOptions;
+
+    // @Uat("TBL-80")
+    #[test]
+    fn wubi98_has_its_own_key_names_and_roots() {
+        let roots = TableRoots::wubi98();
+        let name = |k: u8| String::from_utf16(&roots.names[&(k as u16)]).unwrap();
+        // 86's but for X: 幺, not 纟
+        assert_eq!((b'a'..=b'y').map(name).collect::<String>(), "工子又大月土王目水日口田山已火之金白木禾立女人幺言");
+        assert_eq!((roots.names.len(), roots.all.len()), (25, 25));
+        let of = |k: u8| &roots.all[&(k as u16)];
+        assert!((b'a'..=b'y').all(|k| of(k)[0] == roots.names[&(k as u16)]));
+        let mut all: Vec<&Text> = roots.all.values().flatten().collect();
+        let n = all.len();
+        all.sort();
+        all.dedup();
+        assert_eq!(all.len(), n);
+        // where 98 moved a root: 力 to E, 几 to W, 广 to O, 乃 to B
+        for (k, root) in [(b'e', "力"), (b'w', "几"), (b'o', "广"), (b'b', "乃")] {
+            assert!(of(k).contains(&u16s(root)), "{root}");
+        }
+        assert_eq!(TableOptions::wubi98().roots, Some(roots));
+        assert_eq!(TableOptions::wubi_pinyin98().roots, Some(roots));
+        assert_eq!(
+            TableOptions { roots: None, ..TableOptions::wubi98() },
+            TableOptions { roots: None, ..TableOptions::wubi() }
+        );
+    }
+
+    #[test]
+    fn wubi86_has_a_name_and_roots_on_each_key_and_no_root_on_two() {
+        let roots = TableRoots::wubi86();
+        let names: Vec<Text> = (b'a'..=b'y').map(|k| roots.names[&(k as u16)].clone()).collect();
+        assert_eq!(names.concat(), u16s("工子又大月土王目水日口田山已火之金白木禾立女人纟言"));
+        assert!((b'a'..=b'y').zip(&names).all(|(k, n)| roots.all[&(k as u16)][0] == *n));
+        let mut all: Vec<&Text> = roots.all.values().flatten().collect();
+        let n = all.len();
+        all.sort();
+        all.dedup();
+        assert_eq!((all.len(), roots.names.len(), roots.all.len()), (n, 25, 25));
+    }
+
+    #[test]
+    fn the_key_labels_set_hold_only_where_the_table_has_roots() {
+        let labels = |im: &str, set: &str| {
+            let method = table_method(im).expect("a table");
+            let mut s = EngineSettings::default();
+            let own = TableSettings { key_labels: Some(set.into()), ..TableSettings::default() };
+            s.tables.insert(method.group.into(), own);
+            table_options(method, &s).key_labels
+        };
+        assert_eq!(labels(im::WUBI, "Roots"), KeyLabels::Roots);
+        assert_eq!(labels(im::CANGJIE, "None"), KeyLabels::None);
+        assert_eq!(labels(im::WUBI, "Big"), TableOptions::wubi().key_labels);
+        assert_eq!(labels(im::ERBI, "Roots"), KeyLabels::None);
+    }
+}

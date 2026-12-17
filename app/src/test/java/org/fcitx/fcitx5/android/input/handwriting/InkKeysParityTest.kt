@@ -10,7 +10,6 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.host.InkHost
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.junit.Assert.assertEquals
@@ -22,8 +21,7 @@ import kotlin.random.Random
 /**
  * The Rust board crate's golden file for ink being read and the keys typed beside it (lib/engine-rs/parity/touch/ink-keys*):
  * made-up strokes, keys, inputs and engine ends through [HandwritingRecognition] and [InkKeys], much of it while a read
- * is run; a line for each script line, what the recognizer, the engine and the keys were told. `-Pparity.record=true`
- * writes it anew. contract: read by lib/engine-rs/board/tests/ink_keys_parity.rs.
+ * is run; a line for each script line, what the recognizer, the engine and the keys were told. contract: read by lib/engine-rs/board/tests/ink_keys_parity.rs.
  * And with the engine typed into behind them ([Typed], ink-typed*): what the field and the bar hold after each line.
  * contract: read by lib/engine-rs/ffi-ohos/src/ink_tests.rs.
  */
@@ -32,19 +30,15 @@ class InkKeysParityTest {
     private val parity = File(System.getProperty("parity.dir") ?: "../lib/engine-rs/parity")
 
     @Test
-    fun kotlinOrdersInkAndKeysAsTheGoldenFileSays() = check("ink-keys", cases(Random(SEED), BUSY, "ran r#") + LEFT) { Run(it).all() }
+    fun inkAndKeysAreOrderedAsTheGoldenFileSays() = check("ink-keys", cases(Random(SEED), BUSY, "ran r#") + LEFT) { Run(it).all() }
 
     @Test
-    fun kotlinTypesInkAndKeysInOrderAsTheGoldenFileSays() =
+    fun inkAndKeysAreTypedInOrderAsTheGoldenFileSays() =
         check("ink-typed", cases(Random(SEED), TYPED, "ran $")) { lines -> InkHost(parity).use { Typed(lines, it).all() } }
 
     private fun check(name: String, made: List<String>, run: (List<String>) -> List<String>) {
         val input = File(parity, "touch/$name-in.txt")
         val output = File(parity, "touch/$name.tsv")
-        if (System.getProperty("parity.record") == "true") {
-            input.writeText(made.joinToString("") { "$it\n" })
-            output.writeText(run(made).joinToString("") { "$it\n" })
-        }
         assertEquals(input.readLines(), made)
         assertEquals(output.readLines(), run(input.readLines()))
     }
@@ -184,7 +178,7 @@ class InkKeysParityTest {
         }
     }
 
-    /** What is read and pressed typed by the Kotlin host and engines. */
+    /** What is read and pressed typed by the host and engines. */
     private class Typed(lines: List<String>, private val host: InkHost) : Run(lines) {
         private var learning = true
         private var writtenOn = false

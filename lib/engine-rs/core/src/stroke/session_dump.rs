@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The 笔画 sessions driven by a script (ime-eval's `StrokeSessionDump`, whose doc gives the settings and
+//! The 笔画 sessions driven by a script (ime-eval's `StrokeSessionDump` at the tag v0.7.3, whose doc gives the settings and
 //! questions it adds to `SessionDump`'s format): the Kotlin sessions' lines are held to these byte for byte.
 
 use super::filter::{LOOK_AHEAD, SINGLES};

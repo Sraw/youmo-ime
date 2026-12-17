@@ -418,3 +418,150 @@ impl CustomPhrases {
         TextVariables::expand(content, now)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // a Tuesday
+    fn now() -> Now {
+        Now::new(2023, 7, 11, 23, 16, 6)
+    }
+
+    fn looked_up(text: &str, key: &str) -> Vec<(i32, String)> {
+        CustomPhrases::parse(text).lookup(key, &now())
+    }
+
+    fn at(all: &[(i32, &str)]) -> Vec<(i32, String)> {
+        all.iter().map(|&(i, t)| (i, t.to_string())).collect()
+    }
+
+    fn shown(phrases: &CustomPhrases, key: &str) -> Vec<String> {
+        phrases.all().iter().filter(|p| p.key == key).map(Phrase::to_string).collect()
+    }
+
+    #[test]
+    fn a_phrase_is_offered_where_its_order_says_and_a_line_of_none_is_skipped() {
+        let text = "; a comment\n# and another\nyx,3=a@b.c\nyx,1=邮箱\nyx,-2=turned off\nyx,1=邮箱\nnot a phrase\n\
+                    yx,0=no order\ny1,1=not a key\n,1=no key\nyx,1x=no order\nyx,99999999999=too big\nDH,2=电话";
+        assert_eq!(looked_up(text, "yx"), at(&[(0, "邮箱"), (2, "a@b.c")]));
+        assert_eq!(looked_up(text, "dh"), at(&[(1, "电话")]));
+        assert_eq!(looked_up(text, "y"), []);
+    }
+
+    #[test]
+    fn an_empty_value_takes_the_lines_after_it_to_the_next_phrase() {
+        let text = "sig,1=\nfirst\n# not a comment here\n\nlast\nsig,2=one line\noff,-1=\nhidden\nx,1=y\n";
+        assert_eq!(looked_up(text, "sig"), at(&[(0, "first\n# not a comment here\n\nlast"), (1, "one line")]));
+        assert_eq!(looked_up(text, "x"), at(&[(0, "y")]));
+        assert_eq!(looked_up(text, "off"), []);
+        // `""` is empty, and a value ending in = is no empty one
+        assert_eq!(looked_up("k,1=\"\"\nfoo\nk,2=bar", "k"), at(&[(1, "bar")]));
+        assert_eq!(looked_up("k,1=a=\nfoo", "k"), at(&[(0, "a=")]));
+        // the last newline ends the last line, with either ending
+        for end in ["\n", "\r\n", ""] {
+            assert_eq!(looked_up(&format!("sig,1=\nfirst\nlast{end}"), "sig"), at(&[(0, "first\nlast")]), "{end:?}");
+        }
+    }
+
+    #[test]
+    fn a_quoted_value_is_unescaped() {
+        let value = |raw: &str| CustomPhrases::parse(&format!("k,1={raw}")).all()[0].value.clone();
+        assert_eq!(value(r#""a\"b\\c\nd""#), "a\"b\\c\nd");
+        assert_eq!(value(r#""a\r\nb\tc\f\v""#), "a\r\nb\tc\u{c}\u{b}");
+        // another character after a backslash is itself
+        assert_eq!(value(r#""a\x""#), "ax");
+        for raw in ["abc", "\"", "\"a\"b\"", "\"a\\\""] {
+            assert_eq!(value(raw), raw);
+        }
+    }
+
+    #[test]
+    fn a_dynamic_phrase_is_filled_in_when_offered() {
+        for (value, want) in [
+            ("$year-$month_mm-${day_dd}", "2023-07-11"),
+            ("${year_cn}年${month_cn}月${day_cn}日 星期$weekday_cn", "二〇二三年七月十一日 星期二"),
+            ("$fullhour:$minute:$second $ampm", "23:16:06 PM"),
+            ("$ampm_cn$halfhour_cn点$minute_cn分$second_cn秒", "下午十一点十六分零六秒"),
+            ("$$5 $9 $unknown! ${open", "$5 $9 ! ${open"),
+        ] {
+            let offered = CustomPhrases::parse(&format!("k,1=#{value}")).offered_one("k", &now());
+            assert_eq!(offered[0].text, want);
+            assert_eq!(offered[0].phrase.value, format!("#{value}"));
+        }
+    }
+
+    // a candidate ending in … reads only part of the input; one made for a phrase is shown +
+    fn placed(phrases: &str, key: &str, candidates: &[&str]) -> Vec<String> {
+        CustomPhrases::parse(phrases).place(
+            &[key.into()],
+            now,
+            candidates.iter().map(|c| c.to_string()).collect(),
+            |c| c.trim_end_matches('…').trim_start_matches('+'),
+            |c| !c.ends_with('…'),
+            0,
+            |p| format!("+{p}"),
+        )
+    }
+
+    #[test]
+    fn phrases_go_where_their_order_says_each_text_once() {
+        let many = "ab,1=甲\nab,3=乙\nab,9=丙\nab,2=丁\nab,1=戊\nab,2=己";
+        // a candidate of a phrase's text goes: ranked after it, or reading only part
+        let want = ["+甲", "+戊", "+丁", "+己", "+乙", "x", "y", "+丙"];
+        assert_eq!(placed(many, "ab", &["x", "乙", "y", "甲…"]), want);
+        // ranked before it, that stands for it, and a later phrase is moved by none
+        assert_eq!(placed("ab,3=乙", "ab", &["乙", "x"]), ["乙", "x"]);
+        assert_eq!(placed("ab,2=x\nab,3=y", "ab", &["x", "a"]), ["x", "a", "+y"]);
+        assert_eq!(placed("ab,2=x\nab,4=y", "ab", &["a", "x", "b"]), ["a", "+x", "b", "+y"]);
+        for (phrases, key) in [(many, "abc"), ("ab,-1=甲", "ab")] {
+            assert_eq!(placed(phrases, key, &["x"]), ["x"]);
+        }
+        // the time is asked only for a phrase
+        let none = CustomPhrases::parse(many).place(
+            &["abc".into()],
+            || panic!("asked"),
+            vec!["x"],
+            |c| c,
+            |_| true,
+            0,
+            |_| "",
+        );
+        assert_eq!(none, ["x"]);
+    }
+
+    #[test]
+    fn the_settings_list_every_phrase_and_save_them_to_be_read_the_same() {
+        let text = "zz,2=乙\nab,-1=off\nzz,1=甲\nsig,1=\nline one\nline two\nq,1=\"\"\nD,1=大";
+        let saved = CustomPhrases::format(&CustomPhrases::parse(text).all());
+        assert_eq!(saved, "ab,-1=off\nd,1=大\nq,1=\"\"\nsig,1=\"line one\\nline two\"\nzz,1=甲\nzz,2=乙\n");
+        assert_eq!(CustomPhrases::format(&CustomPhrases::parse(&saved).all()), saved);
+        assert_eq!(looked_up(&saved, "sig"), at(&[(0, "line one\nline two")]));
+        // one key's in the order given
+        let phrase = |key: &str, order, value: &str| Phrase { key: key.into(), order, value: value.into() };
+        let saved = CustomPhrases::format(&[phrase("b", 2, "x y"), phrase("a", 1, "\"q\""), phrase("b", 1, "z")]);
+        assert_eq!(saved, "a,1=\"\\\"q\\\"\"\nb,2=\"x y\"\nb,1=z\n");
+        assert_eq!(looked_up(&saved, "a"), at(&[(0, "\"q\"")]));
+    }
+
+    #[test]
+    fn a_pinned_phrase_goes_first_of_its_key_and_a_deleted_one_goes_whole() {
+        let phrases = CustomPhrases::parse("yx,1=邮箱\nyx,1=信箱\nyx,3=a@b.c\nyx,-2=信箱\ndh,1=电话");
+        let first = phrases.pinned("yx", "a@b.c").lookup("yx", &now());
+        assert_eq!(first, at(&[(0, "a@b.c"), (0, "邮箱"), (0, "信箱")]));
+        assert_eq!(shown(&phrases.pinned("yx", "信箱"), "yx"), ["yx,1=信箱", "yx,1=邮箱", "yx,3=a@b.c"]);
+        assert_eq!(phrases.pinned("xin", "新").lookup("xin", &now()), at(&[(0, "新")]));
+        assert_eq!(shown(&phrases.without("yx", "信箱"), "yx"), ["yx,1=邮箱", "yx,3=a@b.c"]);
+        let without = phrases.without("dh", "电话");
+        assert!(phrases.contains("dh") && !without.contains("dh"));
+        assert!(CustomPhrases::is_key("nihao") && !CustomPhrases::is_key("xi'an") && !CustomPhrases::is_key(""));
+        assert!(std::panic::catch_unwind(|| CustomPhrases::empty().pinned("xi'an", "西安")).is_err());
+    }
+
+    // a table's code leads on to a phrase's key, not to one turned off
+    #[test]
+    fn a_key_leads_where_it_is_turned_on() {
+        let phrases = CustomPhrases::parse("DZ,1=北京\nyx,-1=关了\n");
+        assert_eq!(["d", "y", "dzz"].map(|p| phrases.leads_to(p)), [true, false, false]);
+    }
+}

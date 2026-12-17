@@ -119,3 +119,121 @@ impl PhraseBook {
         b.user = to;
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::Cell;
+
+    // a Saturday
+    fn now() -> Now {
+        Now::new(2026, 10, 17, 9, 5, 0)
+    }
+
+    struct Saving {
+        book: PhraseBook,
+        saved: Rc<RefCell<Vec<String>>>,
+        refuse: Rc<Cell<bool>>,
+    }
+
+    // the built-in phrases under the user's [text]
+    fn book(text: &str) -> Saving {
+        let (saved, refuse) = (Rc::new(RefCell::new(Vec::new())), Rc::new(Cell::new(false)));
+        let (s, r) = (saved.clone(), refuse.clone());
+        let save = move |p: &CustomPhrases| {
+            if r.get() {
+                return Err(std::io::Error::other("refused"));
+            }
+            s.borrow_mut().push(written(p));
+            Ok(())
+        };
+        let book = PhraseBook::new(CustomPhrases::parse(text), CustomPhrases::built_in(), Box::new(save));
+        Saving { book, saved, refuse }
+    }
+
+    fn written(p: &CustomPhrases) -> String {
+        p.all().iter().map(|p| p.to_string()).collect::<Vec<_>>().join(" ")
+    }
+
+    impl Saving {
+        fn offered(&self, built_ins: bool, key: &str) -> Vec<String> {
+            let offered = self.book.offered(built_ins).offered_one(key, &now());
+            offered.into_iter().map(|o| format!("{}:{}", o.index, o.text)).collect()
+        }
+    }
+
+    const CLOCK: [&str; 2] = ["1:09:05", "2:09时05分"];
+
+    #[test]
+    fn the_date_time_and_weekday_are_built_in_after_the_first_candidate() {
+        let b = book("");
+        assert_eq!(b.offered(true, "rq"), ["1:2026年10月17日", "2:2026-10-17", "3:二〇二六年十月十七日"]);
+        assert_eq!(b.offered(true, "sj"), CLOCK);
+        assert_eq!(b.offered(true, "xq"), ["1:星期六", "2:周六"]);
+        assert_eq!(b.offered(false, "xq"), [""; 0]);
+    }
+
+    #[test]
+    fn the_users_phrases_take_a_built_in_keys_place_till_the_last_is_deleted() {
+        let b = book("sj,1=三家");
+        assert_eq!(b.offered(true, "sj"), ["0:三家"]);
+        assert_eq!(b.offered(true, "xq"), ["1:星期六", "2:周六"]);
+        b.book.remove("sj", "三家");
+        assert_eq!(b.offered(true, "sj"), CLOCK);
+    }
+
+    #[test]
+    fn a_built_in_phrase_deleted_is_turned_off_in_the_users_file_and_stays_gone() {
+        let b = book("");
+        b.book.remove("xq", "#星期$weekday_cn");
+        assert_eq!(*b.saved.borrow(), ["xq,-2=#星期$weekday_cn xq,3=#周$weekday_cn"]);
+        assert_eq!(b.offered(true, "xq"), ["2:周六"]);
+        b.book.remove("xq", "#周$weekday_cn");
+        assert_eq!(b.offered(true, "xq"), [""; 0]);
+        // a phrase of the user's own that reads as one, the same
+        let b = book("rq,1=日期\nrq,2=#$year年$month月$day日");
+        b.book.remove("rq", "#$year年$month月$day日");
+        assert_eq!(*b.saved.borrow(), ["rq,1=日期 rq,-2=#$year年$month月$day日"]);
+    }
+
+    // 双拼 spells syllables by sj and xq: there the user's own alone, whatever full pinyin adopted
+    #[test]
+    fn pinning_under_a_built_in_key_keeps_its_phrases_and_offers_them_on_full_pinyin_alone() {
+        let b = book("");
+        b.book.pin("sj", "时间");
+        assert_eq!(*b.saved.borrow(), ["sj,1=时间 sj,2=#$fullhour:$minute sj,3=#$fullhour时$minute分"]);
+        assert_eq!(b.offered(true, "sj"), ["0:时间", CLOCK[0], CLOCK[1]]);
+        assert_eq!(b.offered(false, "sj"), ["0:时间"]);
+        for value in ["#$fullhour:$minute", "#$fullhour时$minute分", "时间"] {
+            b.book.remove("sj", value);
+        }
+        assert_eq!(b.offered(true, "sj"), [""; 0]);
+        // a user's file read again: the adopted ones are no phrases of theirs there
+        assert_eq!(book("sj,1=时间\nsj,2=#$fullhour:$minute").offered(false, "sj"), ["0:时间"]);
+    }
+
+    #[test]
+    fn a_word_of_built_in_phrases_has_their_texts_but_those_deleted() {
+        let b = book("");
+        assert_eq!(b.book.built_ins_of("星期", now), ["星期六", "周六"]);
+        assert_eq!(b.book.built_ins_of("时候", now), [""; 0]);
+        b.book.remove("xq", "#周$weekday_cn");
+        assert_eq!(b.book.built_ins_of("星期", now), ["星期六"]);
+        assert_eq!(book("rq,1=日前").book.built_ins_of("日期", now), [""; 0]);
+    }
+
+    // @Uat("PR-42")
+    #[test]
+    fn each_change_is_saved_whole_and_a_refused_one_takes_no_effect() {
+        let b = book("yx,1=邮箱");
+        b.refuse.set(true);
+        b.book.pin("yx", "游戏");
+        b.book.remove("yx", "邮箱");
+        assert_eq!(b.offered(true, "yx"), ["0:邮箱"]);
+        b.refuse.set(false);
+        b.book.pin("yx", "信箱");
+        b.book.remove("yx", "邮箱");
+        assert_eq!(*b.saved.borrow(), ["yx,1=信箱 yx,1=邮箱", "yx,1=信箱"]);
+        assert_eq!(b.offered(true, "yx"), ["0:信箱"]);
+    }
+}

@@ -9,15 +9,13 @@ import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
-import org.fcitx.fcitx5.android.core.tinyEngineSide
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.host.EngineHost
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -45,24 +43,11 @@ class T9ShuangpinIngTest {
     private val keyboard get() = AppPrefs.getInstance().keyboard
     private val schemeWas = EngineState.shuangpinScheme
 
-    private val pinyin = PinyinDataBuilder()
-        .unigram("<unk>", -7f, 0f)
-        .unigram("应", -2f, 0f)
-        .unigram("一", -2.5f, 0f)
-        .entry("应", intArrayOf(Syllables.id("ying")))
-        .entry("一", intArrayOf(Syllables.id("yi")))
-        .build()
-        .toByteArray()
+    private val pinyin = EngineTestData.bytes(EngineTestData.WORDS)
 
-    private fun side(home: File) = tinyEngineSide(home, { path ->
+    private fun side(home: File) = TinyEngine(home, { path ->
         if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(pinyin) else throw FileNotFoundException(path)
-    }) { engines, base ->
-        object : EngineHost by base {
-            override fun settings(settings: EngineSettings) {
-                engines.settings = settings.copy(shuangpin = EngineSettings.MS)
-            }
-        }
-    }
+    })
 
     private fun shownText(text: String): View? =
         KeyboardHarness.all(h.inputView).firstOrNull { it is TextView && it.text.toString() == text && h.shown(it) }
@@ -70,14 +55,14 @@ class T9ShuangpinIngTest {
     @Test
     fun nineThenOneTypesYingOnMicrosofts() {
         keyboard.shuangpinKeyboard.setValue(ShuangpinKeyboard.NineKeys)
-        EngineState.shuangpinScheme = ShuangpinScheme.MICROSOFT
         host.up(::side)
         h.start()
         h.service.postFcitxJob {
             setEnabledIme(arrayOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN))
             activateIme(InputMethodCatalog.SHUANGPIN)
+            setImOptions(InputMethodCatalog.SHUANGPIN, mapOf(EngineSettings.SHUANGPIN_PROFILE to EngineSettings.MS))
         }
-        host.until("双拼 active") { fcitx.inputMethodEntryCached.uniqueName == InputMethodCatalog.SHUANGPIN }
+        host.until("微软双拼") { fcitx.inputMethodEntryCached.uniqueName == InputMethodCatalog.SHUANGPIN && EngineState.shuangpinScheme == ShuangpinScheme.MICROSOFT }
         host.until("its nine keys", { "${h.texts()}" }) {
             h.relayout()
             h.service.getString(R.string._not_available_) !in h.texts() && "WXYZ" in h.texts()

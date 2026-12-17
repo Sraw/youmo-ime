@@ -45,11 +45,11 @@ class GlideInput(
     private val strokeLift: () -> StrokeLift = { AppPrefs.getInstance().keyboard.strokeLift.getValue() },
     // the key at a down never starts a stroke (只从没有下滑命令的键起笔)
     private val keyOnly: (x: Float, y: Float) -> Boolean = { _, _ -> false },
-    // in the keyboard's pixels: a stroke lifted short of [strokeLift]
+    // in the keyboard's pixels: a stroke lifted too short to be one
     private val tapKey: (x: Float, y: Float) -> Unit = { _, _ -> },
     // besides the letters (九键's 1), by their cells: the gap between one and a letter goes as between two letters
     private val strokeKeys: () -> List<KeyPlace> = { emptyList() },
-    // the user's own swipe ways of the key at a stroke's down (KeySwipe.ownWays), which a stroke along gives way to
+    // the user's own swipe ways of the key at a stroke's down which a stroke along gives way to
     private val ownWays: (x: Float, y: Float) -> KeySwipe.Ways = { _, _ -> KeySwipe.Ways.None },
     // a key's own swipe holds its touch now (滑选, a menu it opened)
     private val keyHolds: () -> Boolean = { false },
@@ -82,8 +82,6 @@ class GlideInput(
             override val longPressMillis get() = this@GlideInput.longPressMillis()
             override val strokes get() = this@GlideInput.strokes()
             override fun stroked(path: FloatArray) = this@GlideInput.stroked(path)
-            // the Kotlin oracle's alone
-            override val strokeLift get() = 0f
             override val strokeLiftLevel get() = this@GlideInput.strokeLift().ordinal
             override val density get() = keyboard.resources.displayMetrics.density
             override fun keyOnly(x: Float, y: Float) = this@GlideInput.keyOnly(x, y)
@@ -131,7 +129,6 @@ class GlideInput(
         override fun y(i: Int) = e.getY(i)
         override fun historicalX(i: Int, h: Int) = e.getHistoricalX(i, h)
         override fun historicalY(i: Int, h: Int) = e.getHistoricalY(i, h)
-        override fun indexOf(id: Int) = e.findPointerIndex(id)
     }
 
     private val wrapped = Event()
@@ -147,7 +144,7 @@ class GlideInput(
         // a quick short stroke waits after its lift for the next key
         if (event.actionMasked == MotionEvent.ACTION_UP) {
             val at = touch.wakeAt
-            if (at != KeyHoldClock.NEVER) {
+            if (at != KeyGesture.NEVER) {
                 handler.removeCallbacks(woken)
                 handler.postDelayed(woken, at - SystemClock.uptimeMillis())
             }

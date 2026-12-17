@@ -9,7 +9,6 @@ import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
 import org.fcitx.fcitx5.android.input.keys.KeyEdit
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyPopup
-import org.fcitx.fcitx5.android.input.keys.KeyResolver
 import org.fcitx.fcitx5.android.input.keys.KeyState
 import org.fcitx.fcitx5.android.input.keys.ResolvedKey
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -65,8 +64,8 @@ private fun Packed.Reader.mark(): MarkContent = when (number()) {
 }
 
 /**
- * Every key from its defaults and the user's lists and slots, decided by the board crate's `KeyResolver` ([KeyPolicyDoor]),
- * as ime-core's [KeyResolver]. Main thread only. Where the library did not load no key has a long press nor a mark.
+ * Every key from its defaults and the user's lists and slots, decided by the board crate's `KeyResolver` ([KeyPolicyDoor]).
+ * Main thread only. Where the library did not load no key has a long press nor a mark.
  */
 class RustKeyResolver(
     variant: KeyboardVariant,
@@ -86,7 +85,6 @@ class RustKeyResolver(
         values()
     }
 
-    /** [KeyResolver.fillsIn]. */
     val fillsIn: Boolean = call(FILLS_IN)?.flag() == true
 
     // the state the crate has, and what it answered for it
@@ -116,21 +114,17 @@ class RustKeyResolver(
         nodes.mapNotNullTo(('a'..'z').toMutableSet()) { (name, _) -> KeyId.of(name).takeIf { it.form == "full" }?.key?.singleOrNull() }
     }
 
-    /** [KeyResolver.defaultOf]. */
     fun defaultOf(id: KeyId, caps: Boolean = false): DefaultList? = call(DEFAULT_OF) { text(id.name).flag(caps) }?.run {
         if (flag()) DefaultList(items(), items(), maybeItem(), number()) else null
     }
 
-    /** [KeyResolver.edit]. */
     fun edit(id: KeyId): KeyEdit = call(EDIT) { text(id.name) }?.run {
         val first = text()
         KeyEdit(all { text()!! }, first, lists[id])
     } ?: KeyEdit(emptyList(), null, lists[id])
 
-    /** [KeyResolver.output]. */
     fun output(item: Item, template: String?): String = template?.let { t -> call(OUTPUT) { text(t) }?.text() } ?: item.text
 
-    /** [KeyResolver.resolve]. */
     fun resolve(id: KeyId, state: KeyState): ResolvedKey {
         tell(state)
         return resolved.getOrPut(id) { call(RESOLVE) { text(id.name) }?.resolved(id) ?: none(id) }
@@ -156,13 +150,11 @@ class RustKeyResolver(
         return ResolvedKey(id, popup, first, shown, swipe(id, flag(), first), up, down, corner, template)
     }
 
-    /** [KeyResolver.readings]. */
     fun readings(state: KeyState): Map<String, String> {
         tell(state)
         return readings ?: call(READINGS)?.all { text()!! to text()!! }.orEmpty().toMap().also { readings = it }
     }
 
-    /** [KeyResolver.marks]. */
     fun marks(state: KeyState): MarkSettings {
         tell(state)
         return marks ?: call(MARKS).let { r ->

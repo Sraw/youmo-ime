@@ -61,7 +61,7 @@ class MainFragment : PaddingPreferenceFragment() {
                 navigateWithAnim(SettingsRoute.Search)
             }
             menu.item(R.string.help, R.drawable.ic_outline_help_outline_24, tint, showAsAction = true) {
-                requireContext().openUrl(Const.helpUrl)
+                requireContext().openUrl(if (BuildConfig.PLAY) Const.helpUrl.replace("/README.md", "/play.md") else Const.helpUrl) // one line: see PackGateView's play hook
             }
             menu.item(R.string.developer) {
                 navigateWithAnim(SettingsRoute.Developer)
@@ -81,7 +81,7 @@ class MainFragment : PaddingPreferenceFragment() {
             val dataMade = dataDay(BuildConfig.ENGINE_DATA, BuildConfig.ENGINE_WORDS) ?: BuildConfig.BUILD_TIME
             if (DataAge.isStale(dataMade, System.currentTimeMillis())) {
                 addPreference(R.string.data_outdated, R.string.data_outdated_summary) {
-                    requireContext().openUrl(Const.releasesUrl)
+                    requireContext().openUrl(BuildConfig.UPDATES_URL)
                 }
             }
             HOME.forEach { row ->

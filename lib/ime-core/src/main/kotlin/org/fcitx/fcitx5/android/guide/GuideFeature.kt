@@ -49,19 +49,9 @@ data class Uses(
 
 /** A page: [id] names its picture and words (the app's); [orElse] is shown in its place to whom [feature] is not for. */
 data class GuidePage(val id: String, val feature: GuideFeature = GuideFeature.EVERYONE, val orElse: GuidePage? = null) {
-
-    /** This page, or what stands in for it, for [uses]; null for none. */
-    fun shownTo(uses: Uses): GuidePage? = if (feature.availableTo(uses)) this else orElse?.shownTo(uses)
-
     /** Its id and those that may stand in for it, in order. */
     val ids: List<String> get() = generateSequence(this) { it.orElse }.map { it.id }.toList()
-
-    companion object {
-        fun shownTo(pages: List<GuidePage>, uses: Uses): List<GuidePage> = pages.mapNotNull { it.shownTo(uses) }
-    }
 }
 
 /** A version's intro, [version] as `intro_seen` holds it. */
-data class Intro(val version: String, val pages: List<GuidePage>) {
-    fun shownTo(uses: Uses): Intro = copy(pages = GuidePage.shownTo(pages, uses))
-}
+data class Intro(val version: String, val pages: List<GuidePage>)

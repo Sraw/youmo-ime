@@ -10,6 +10,7 @@ import android.app.Dialog
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.graphics.Color
 import android.graphics.Rect
 import android.hardware.input.InputManager
 import android.os.Build
@@ -131,6 +132,7 @@ import org.fcitx.fcitx5.android.utils.monitorCursorAnchor
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
 import org.fcitx.fcitx5.android.utils.styledFloat
 import org.fcitx.fcitx5.android.utils.toast
+import org.fcitx.fcitx5.android.utils.windowManager
 import timber.log.Timber
 
 class FcitxInputMethodService : LifecycleInputMethodService() {
@@ -653,19 +655,36 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         super.onCreate()
         window.window!!.let {
-            // the IME window's default keeps out of a landscape cutout, leaving a strip of the app beside the keys
-            it.attributes = it.attributes.apply {
-                layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                } else {
-                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                }
-            }
+            // below API 35 the system paints this colour over the window's part under a cutout or a status bar: by default
+            // the input method theme's light one, a strip over a dark app
+            @Suppress("DEPRECATION")
+            it.statusBarColor = Color.TRANSPARENT
+            it.isStatusBarContrastEnforced = false
         }
         decorView = window.window!!.decorView
         contentView = decorView.findViewById(android.R.id.content)
         // the system's configuration, as onConfigurationChanged gets it, not the app-language one
         lastKnownConfig = Configuration(super.getResources().configuration)
+        placeByCutout(lastKnownConfig)
+    }
+
+    /**
+     * The window's default cutout mode keeps it out of a cutout beside the keys, leaving a strip of the app there. Upright
+     * the default stays: over an app that hides the status bar the window would start under the cutout.
+     */
+    private fun placeByCutout(config: Configuration) {
+        val window = window.window ?: return
+        @Suppress("DEPRECATION")
+        val cutout = windowManager.defaultDisplay.cutout
+        // a display landscape at rest has its cutout beside the keys when held upright
+        val beside = cutout != null && (cutout.safeInsetLeft > 0 || cutout.safeInsetRight > 0)
+        val mode = when {
+            config.orientation != Configuration.ORIENTATION_LANDSCAPE && !beside -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            else -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        if (window.attributes.layoutInDisplayCutoutMode == mode) return
+        window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = mode }
     }
 
     private fun handleFcitxEvent(event: HostEvent) {
@@ -1183,12 +1202,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     override fun getResources(): Resources = super.getResources().let { localeResources?.resources(it) ?: it }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
+        placeByCutout(newConfig)
         val diff = lastKnownConfig.diff(newConfig)
+        // a copy: up to API 31 it is the process's own, changed in place before the next call, which then differed in nothing
+        lastKnownConfig = Configuration(newConfig)
         // turned by 180°: nothing laid out anew, so the code and a held voice stay
-        if (diff == CONFIG_WINDOW_CONFIGURATION) {
-            lastKnownConfig = newConfig
-            return
-        }
+        if (diff == CONFIG_WINDOW_CONFIGURATION) return
         // folded, unfolded or turned: the views made anew for the new size and nothing restarted, so the code stays.
         // super's resetStateForNewConfiguration would restart input, and the restart drops it. Not what the field itself
         // holds as composing text: an app's remade screen keeps that as plain text, so it is ended as before
@@ -1198,7 +1217,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             resizeKept.resized(startedWith?.let(::resizedField), composing, SystemClock.uptimeMillis())
             rebuilding(ViewRebuild.RESIZED)
             replaceInputViews(ThemeManager.activeTheme, start = true)
-            lastKnownConfig = newConfig
             return
         }
         // the field's composing text committed, not wiped. If super restarts input the context is told twice
@@ -1219,7 +1237,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             endVoiceHold()
             super.onConfigurationChanged(newConfig)
         }
-        lastKnownConfig = newConfig
     }
 
     private val inputViewShown = InputViewShown()

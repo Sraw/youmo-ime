@@ -32,7 +32,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 
-/** [Shelf] on `youmo-pack`'s, the one every platform checks and installs packs with; [PackShelf] stays as its oracle in tests. */
+/** [Shelf] on `youmo-pack`'s, the one every platform checks and installs packs with. */
 class RustPackShelf(
     root: File,
     trusted: List<ByteArray>,
@@ -89,8 +89,6 @@ class RustPackShelf(
         CoreLog.e("packs: the check of ${kind.id} failed: $e")
         false
     }
-
-    override fun usable(manifest: PackManifest): Boolean = shelf.usable(manifest.toRs())
 
     override fun replacing(manifest: PackManifest): Replacing? =
         shelf.replacing(manifest.toRs())?.let { Replacing(it.installed.toKotlin(), it.crossEngine, it.older) }

@@ -69,6 +69,16 @@ class AssetPacksPluginTest {
         groovy.json.JsonSlurper().parseText(zip.getInputStream(zip.getEntry("manifest.json")).readBytes().toString(Charsets.UTF_8)) as Map<*, *>
     }
 
+    @Test
+    fun aMissingOrEmptyPackFailsTheBuildRatherThanSayingNoBytes() {
+        val dir = folder.newFolder("made")
+        assertThrows(GradleException::class.java) { AssetPacksPlugin.packBytes(dir, "text", 3) }
+        val pack = AssetPacksPlugin.packFile(dir, "text", 3).apply { createNewFile() }
+        assertThrows(GradleException::class.java) { AssetPacksPlugin.packBytes(dir, "text", 3) }
+        pack.writeText("pack")
+        assertEquals(4L, AssetPacksPlugin.packBytes(dir, "text", 3))
+    }
+
     // a task name or a BuildConfig field cannot have the id's hyphen
     @Test
     fun aHyphenedIdMakesWordsOfItsTaskAndFieldNames() {

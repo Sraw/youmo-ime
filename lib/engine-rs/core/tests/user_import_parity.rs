@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Other input methods' files as the Kotlin engine reads them (`parity/user-imports/imports.tsv`, recorded by
-//! ime-eval's UserImportParityTest from `imports-in.txt` and `tries.bin`): zstd frames whole, cut and with bytes set,
+//! Other input methods' files as the Kotlin engine reads them (`parity/user-imports/imports.tsv` from `imports-in.txt` and `tries.bin`): zstd frames whole, cut and with bytes set,
 //! libime pinyin dictionaries (fixtures and generated tries), Sogou .scel files, and list lines' counts.
 
 use std::collections::HashMap;
@@ -131,17 +130,5 @@ fn run(cases: &str, tries: &[Vec<u8>]) -> String {
 fn imports_read_as_kotlin_reads_them() {
     let cases = std::fs::read_to_string(parity("imports-in.txt")).unwrap();
     let tries = tries(&std::fs::read(parity("tries.bin")).unwrap());
-    let expected = std::fs::read_to_string(parity("imports.tsv")).unwrap();
-    let actual = run(&cases, &tries);
-    let (e, a): (Vec<&str>, Vec<&str>) = (expected.lines().collect(), actual.lines().collect());
-    let mut differ = 0;
-    for i in 0..e.len().max(a.len()) {
-        if e.get(i) != a.get(i) {
-            if differ < 20 {
-                eprintln!("line {}\n  kotlin {:?}\n  rust   {:?}", i + 1, e.get(i), a.get(i));
-            }
-            differ += 1;
-        }
-    }
-    assert_eq!(differ, 0, "{differ} of {} lines differ", e.len());
+    youmo_golden::hold(parity("imports.tsv"), &run(&cases, &tries));
 }

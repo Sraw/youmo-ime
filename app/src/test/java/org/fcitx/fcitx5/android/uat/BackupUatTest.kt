@@ -20,9 +20,9 @@ import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.core.startedAgain
 import org.fcitx.fcitx5.android.data.PortableBackup
 import org.fcitx.fcitx5.android.data.UserDataManager
-import org.fcitx.fcitx5.android.data.oldBackup
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
+import org.fcitx.fcitx5.android.data.oldBackup
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries
 import org.fcitx.fcitx5.android.data.pinyin.MergedDictionary
@@ -32,16 +32,14 @@ import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
+import org.fcitx.fcitx5.android.engine.rs.RustAddressBook
+import org.fcitx.fcitx5.android.engine.rs.RustAddressLists
 import org.fcitx.fcitx5.android.engine.rs.RustEngines
-import org.fcitx.fcitx5.android.engine.user.DictionaryFile
-import org.fcitx.fcitx5.android.input.address.AddressBook
-import org.fcitx.fcitx5.android.input.address.AddressLists
+import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.input.address.AddressStore
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
-import org.fcitx.fcitx5.android.pack.PackShelf
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem
@@ -125,7 +123,7 @@ class BackupUatTest {
         MergedDictionary.refresh(dir)?.get(1, TimeUnit.MINUTES)
     }
 
-    private fun typed(dir: File, text: String) = DictionaryFile.open(JvmFile(File(dir, MergedDictionary.FILE))).hasText(text)
+    private fun typed(dir: File, text: String) = DictionaryCompiler.scores(File(dir, MergedDictionary.FILE), text).isNotEmpty()
 
     private fun files(dir: File) = dir.list()!!.filter { !it.startsWith(".") && !MergedDictionary.isCompiled(File(dir, it)) }.sorted()
 
@@ -393,10 +391,10 @@ class BackupUatTest {
             val read = strings(text)
             assertEquals(learned, read.filterKeys { it in learned })
             assertTrue(text, """<boolean name="${keyboard.rememberAddresses.key}" value="false" />""" in text)
-            val book = AddressBook.parse(read.getValue(internal.addressCounts.key), read.getValue(internal.rememberedAddresses.key))
+            val book = RustAddressBook.parse(read.getValue(internal.addressCounts.key), read.getValue(internal.rememberedAddresses.key))
             assertEquals(3, book.count("@gmail.com"))
             assertEquals(listOf("zhang@gmail.com"), book.addresses.map { it.address })
-            assertEquals(listOf("work.cn", "qq.com"), AddressLists.parse(read.getValue(keyboard.emailSuffixes.key), AddressLists::emailEntry))
+            assertEquals(listOf("work.cn", "qq.com"), RustAddressLists(emailText = read.getValue(keyboard.emailSuffixes.key)).email)
         }
     }
 
@@ -535,8 +533,8 @@ class BackupUatTest {
                 internal.addressCounts.setValue("")
                 internal.rememberedAddresses.setValue("")
                 assertTrue((engines.learning(null, BackupOp.Restore(copy)) as BackupResult).ok)
-                assertEquals(AddressBook.MAX_ADDRESSES, AddressStore.book().addresses.size)
-                assertEquals(AddressBook.MAX_COUNTS, AddressStore.book().countsText.lines().size)
+                assertEquals(50, AddressStore.book().addresses.size)
+                assertEquals(64, AddressStore.book().countsText.lines().size)
                 assertEquals(5_000, AddressStore.book().count("@${long}5000.com"))
             }
         } finally {
@@ -558,7 +556,7 @@ class BackupUatTest {
         val before = contents()
         for (kind in listOf(PackKind.TEXT, PackKind.VOICE)) {
             val dirs = File(root, kind.id).list()!!.toList()
-            assertTrue("$kind $dirs", PackShelf.CURRENT in dirs && dirs.any { it != PackShelf.CURRENT && File(root, "${kind.id}/$it").isDirectory })
+            assertTrue("$kind $dirs", "current" in dirs && dirs.any { it != "current" && File(root, "${kind.id}/$it").isDirectory })
         }
         val old = install("old")
         File(old.external, "data/pinyin").mkdirs()

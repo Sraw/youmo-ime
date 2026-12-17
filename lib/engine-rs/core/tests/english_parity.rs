@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin engine's English over a small made-up `english.data` (`parity/english/`, recorded by ime-eval's
-//! EnglishParityTest), held to the Rust engine's byte for byte.
+//! The Kotlin engine's English over a small made-up `english.data` (`parity/english/`), held to the Rust engine's byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::english::{EnglishData, dump};
@@ -21,11 +20,7 @@ fn check(dump_name: &str) {
         expected.lines().filter_map(|l| l.strip_prefix('#').or_else(|| l.starts_with('@').then_some(l))).collect();
     let mut actual = String::new();
     dump::run(&data, &inputs, &mut actual);
-    // the first line that differs, not the whole file
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "{dump_name} line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "{dump_name}: lines");
+    youmo_golden::hold(parity(dump_name), &actual);
     assert!(expected.lines().count() > 1000, "{dump_name}: too few lines to say much");
 }
 

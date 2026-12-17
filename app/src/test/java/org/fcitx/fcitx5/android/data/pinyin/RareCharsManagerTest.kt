@@ -5,12 +5,12 @@
 package org.fcitx.fcitx5.android.data.pinyin
 
 import org.fcitx.fcitx5.android.assertRows
-import org.fcitx.fcitx5.android.engine.data.CharLevels.Level
+import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.engine.data.TestCharLevels
+import org.fcitx.fcitx5.android.engine.data.levels
 import org.fcitx.fcitx5.android.engine.user.RareChoice
 import org.fcitx.fcitx5.android.engine.user.RareChoice.Change
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,7 +34,7 @@ class RareCharsManagerTest {
         "turned on: on, 扩展区 held, written" to {
             val made = RareCharsManager.update(listOf(Change.On(true)), levels, file)
             assertTrue(made.on)
-            assertEquals(setOf(Level.EXT), made.groups)
+            assertEquals(setOf(CharLevel.EXT), made.groups)
             assertEquals("# youmo-rare-chars 1\non\t1\ngroups\tEXT\nallow\t\nblock\t\n", file.readText())
             assertEquals(made, RareCharsManager.load(file))
             // the write done through a file beside it: nothing of it left
@@ -59,7 +59,7 @@ class RareCharsManagerTest {
         file.writeText(later)
         val read = RareCharsManager.load(file)
         assertTrue(read.newer)
-        assertFalse("a later version's is off here", read.gate(levels).holds(TestCharLevels.EXT))
+        assertEquals("a later version's is off here", emptyList<String>(), read.heldIn(String(Character.toChars(TestCharLevels.EXT)), levels))
         assertThrows(RareCharsManager.Newer::class.java) { RareCharsManager.update(listOf(Change.On(false)), levels, file) }
         assertEquals(later, file.readText())
     }

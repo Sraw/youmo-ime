@@ -244,7 +244,7 @@ class PinyinDictManagerTest {
         assertEquals(2, PinyinDictManager.wordCount(PinyinDictManager.listDictionaries().single { it.name == "mine" }))
         assertTrue(PinyinDictManager.turn(mine, true))
         MergedDictionary.refreshNow(dir)
-        assertEquals(3, MergedDictionary.current(dir).file!!.size)
+        assertEquals(3, MergedDictionary.current(dir).file!!.words)
     }
 
     // an import that does not finish leaves nothing turned on to be compiled silently later

@@ -8,7 +8,6 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
-import org.fcitx.fcitx5.android.engine.reading.CandidateReadings
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.reading.WordCard
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
@@ -65,7 +64,7 @@ class WordCardUatTest {
             with(replay()) {
                 type("chun")
                 val card = cardOf("䏝") as CandidateCard.Char
-                assertEquals("chun", card.line.substringBefore(CandidateReadings.LINE_SEPARATOR))
+                assertEquals("chun", card.line.substringBefore(" / "))
                 assertEquals("chun", card.card.readings.first().pinyin)
             }
         },
@@ -108,9 +107,9 @@ class WordCardUatTest {
     private fun sameAsTheBar(r: EngineReplay, style: ReadingStyle, at: Int, text: String, bar: List<String>, keys: String): String? {
         val shown = when (val card = r.engines.card(r.im, at, text)) {
             is CandidateCard.Word -> if (style == ReadingStyle.ZHUYIN) card.card.zhuyin else card.card.pinyin
-            is CandidateCard.Char -> listOf(card.line.substringBefore(CandidateReadings.LINE_SEPARATOR).removeSuffix(CandidateReadings.MORE.toString()))
+            is CandidateCard.Char -> listOf(card.line.substringBefore(" / ").removeSuffix("…"))
             is CandidateCard.Line -> return if (card.line == WordCard.line(text, bar)) "" else "$style $keys $text: ${card.line} ≠ $bar"
-            else -> return if (WordCard.hanCount(text) > 0) "$style $keys $text: no card" else null
+            else -> return if (text.codePoints().anyMatch(Character::isIdeographic)) "$style $keys $text: no card" else null
         }
         val expected = if (bar.isEmpty()) List(shown.size) { "" } else bar
         return if (shown == expected) "" else "$style $keys $text: $shown ≠ $bar"

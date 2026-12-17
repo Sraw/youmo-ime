@@ -9,12 +9,12 @@ import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch
 import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch.Out
-import org.fcitx.fcitx5.android.input.keyboard.KeyHoldClock
+import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.StrokeTapTrace
 
 /**
  * A keyboard's touches (glide typing, strokes and ink on the keys) decided by the board crate's `BoardTouch` through
- * plain JNI (the ffi crate's `board_touch_door.rs`), as ime-core's [GlideInputTouch]. Main thread only. [port] is only
+ * plain JNI (the ffi crate's `board_touch_door.rs`). Main thread only. [port] is only
  * read inside a call; what the touch does (a key tapped, a glide or a stroke sent, ink) is done after it, in order, so a
  * touch sent from there (a keyboard taken away under a finger is told a cancel) is one of its own. Where the library did
  * not load every touch is the keys'.
@@ -156,8 +156,8 @@ class RustBoardTouch<P>(
         return 1
     }
 
-    /** Uptime ms to call [wake] at, as the last dispatch left it; [KeyHoldClock.NEVER] for none. */
-    val wakeAt: Long get() = if (handle == 0L || !ready()) KeyHoldClock.NEVER else wakeAt(handle)
+    /** Uptime ms to call [wake] at, as the last dispatch left it; [KeyGesture.NEVER] for none. */
+    val wakeAt: Long get() = if (handle == 0L || !ready()) KeyGesture.NEVER else wakeAt(handle)
 
     /** A stroke held past its wait is sent. */
     fun wake(now: Long) {

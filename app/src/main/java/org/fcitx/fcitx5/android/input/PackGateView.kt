@@ -68,7 +68,7 @@ class PackGateView(context: Context, theme: Theme, status: PackStatus) : LinearL
             isClickable = true
             setOnClickListener { pickInputMethod() }
         }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(BUTTON_GAP) })
-        contentDescription = message
+        contentDescription = message; if (org.fcitx.fcitx5.android.BuildConfig.PLAY) org.fcitx.fcitx5.android.data.pack.PlayHooks.gate?.invoke(status, getChildAt(0) as TextView, getChildAt(1) as TextView) // one line, full names: lines added here would change the GitHub APK's R8 mapping
         isClickable = true
         setOnClickListener { AppUtil.launchMainToPacks(context, packGate = true) }
     }

@@ -63,38 +63,8 @@ class QuickPhraseBook(
 
     val mine: List<QuickPhraseEntry> get() = ordered
 
-    /** One not in the book is left alone. */
-    @Synchronized
-    fun use(entry: QuickPhraseEntry, at: Long) {
-        if (entry !in entries) return
-        times[entry.unfiled] = at
-        ordered = order()
-    }
-
-    /** Entries whose key starts with [typed] (each place a set of chars, [QuickPhraseKeys]); nothing typed finds nothing. */
-    fun find(typed: List<Set<Int>>, withMine: Boolean = true): List<Found> {
-        if (typed.isEmpty()) return emptyList()
-        val lowered = typed.map { set -> set.mapTo(HashSet()) { Character.toLowerCase(it) } }
-        val out = ArrayList<Found>()
-        if (withMine) mine.filter { starts(it.key, lowered, ignoreCase = true) }.mapTo(out) { Found.of(it) }
-        builtInFound(typed).mapTo(out) { Found(it.first, it.second, false) }
-        return out
-    }
-
-    // one char a place (26 keys, a hardware keyboard): the table's prefix walk; else every entry tried
-    private fun builtInFound(typed: List<Set<Int>>): List<Pair<String, String>> {
-        if (typed.any { it.size != 1 }) return builtIn.entries().filter { starts(it.first, typed, ignoreCase = false) }.toList()
-        val prefix = StringBuilder()
-        typed.forEach { prefix.appendCodePoint(it.single()) }
-        return builtIn.populate(prefix.toString())
-    }
-
     data class Found(val key: String, val content: String, val mine: Boolean, val note: String = "", val folder: String = "") {
         val entry get() = QuickPhraseEntry(key, content, note, folder)
-
-        companion object {
-            fun of(entry: QuickPhraseEntry) = Found(entry.key, entry.content, true, entry.note, entry.folder)
-        }
     }
 
     companion object {
@@ -114,31 +84,6 @@ class QuickPhraseBook(
 
         /** In UTF-16 units; a longer clipboard text is refused before the page opens (it would also bloat the Intent). */
         const val MAX_CONTENT = 5000
-
-        private fun starts(key: String, typed: List<Set<Int>>, ignoreCase: Boolean): Boolean {
-            var i = 0
-            for (set in typed) {
-                if (i >= key.length) return false
-                val c = key.codePointAt(i)
-                if ((if (ignoreCase) Character.toLowerCase(c) else c) !in set) return false
-                i += Character.charCount(c)
-            }
-            return true
-        }
-
-        /** Reads only the user's `mine.mb`, `mine.used` and `<name>.mb.disable`, so a built-in table is never hidden by name. */
-        fun load(user: PkgDataDir?, builtIn: PkgDataDir): QuickPhraseBook {
-            val disables = user?.let { u ->
-                object : PkgDataDir {
-                    override fun read(path: String): ByteArray? = null
-                    override fun list(dir: String) = u.list(dir)?.filter { it.endsWith(".disable") }
-                }
-            }
-            val table = QuickPhraseTable.load(listOfNotNull(disables, builtIn))
-            val mine = user?.read("$DIR/$MINE")?.let(QuickPhraseFiles::parseMine).orEmpty()
-            val used = user?.read("$DIR/$USED")?.let { QuickPhraseFiles.parseUsed(String(it, Charsets.UTF_8)) }.orEmpty()
-            return QuickPhraseBook(table, mine, used)
-        }
     }
 }
 
@@ -155,13 +100,11 @@ class QuickPhraseBook(
  * ```
  *
  * [HEADER] has no whitespace, so fcitx skips it. A key ends at its first ASCII whitespace, so notes' and
- * folders' spaces are written as no-break spaces. `mine.used` is [USED_HEADER], then `millis<TAB>key+note<TAB>content` lines.
+ * folders' spaces are written as no-break spaces. `mine.used` is its header, then `millis<TAB>key+note<TAB>content` lines.
  */
 object QuickPhraseFiles {
 
     const val HEADER = "#youmo-quickphrase-v2"
-
-    const val USED_HEADER = "#youmo-quickphrase-used-v2"
 
     const val NOTE_MARK = '｜'
 
@@ -277,13 +220,6 @@ object QuickPhraseFiles {
         return out
     }
 
-    /** Only the times of [entries]: one changed or deleted goes. */
-    fun formatUsed(used: Map<QuickPhraseEntry, Long>, entries: Collection<QuickPhraseEntry>): String {
-        val kept = entries.mapTo(HashSet()) { it.unfiled }
-        return USED_HEADER + "\n" + used.entries.filter { it.key in kept }.sortedBy { it.value }
-            .joinToString("") { "${it.value}\t${joined(it.key)}\t${FcitxUtils.escapeForValue(it.key.content)}\n" }
-    }
-
     fun validKey(key: String): Boolean = key.isNotEmpty() && key.length <= QuickPhraseBook.MAX_KEY && key.all(::keyChar)
 
     /** At most [QuickPhraseBook.MAX_NOTE] and already as [note] keeps it, so it reads back as written. */
@@ -293,82 +229,4 @@ object QuickPhraseFiles {
     fun validFolder(name: String): Boolean =
         name.isNotEmpty() && name == note(name) && name.codePointCount(0, name.length) <= QuickPhraseBook.MAX_FOLDER &&
             !reservedFolder(name)
-
-    /** [merge]'s result: how many lines it skipped, and how many keyless ones it added. */
-    data class Merged(
-        val entries: List<QuickPhraseEntry>,
-        val duplicates: Int,
-        val tooLong: Int,
-        val badKey: Int,
-        val folders: List<String> = emptyList(),
-        val keyless: Int = 0,
-    )
-
-    /** [lines] added after [mine] when valid and not there already ([QuickPhraseEntry.sameAs]); same-named folders merge. */
-    fun merge(
-        mine: List<QuickPhraseEntry>,
-        lines: List<QuickPhraseEntry>,
-        folders: List<String> = emptyList(),
-        newFolders: List<String> = emptyList(),
-    ): Merged {
-        val out = ArrayList(mine)
-        val seen = mine.mapTo(HashSet()) { it.identity }
-        var duplicates = 0
-        var tooLong = 0
-        var badKey = 0
-        var keyless = 0
-        for (line in lines) {
-            val e = line.copy(note = note(line.note))
-            when {
-                // only a quoted "" gives no content: no line at all. A picture parse already dropped (no value, not UTF-8)
-                e.content.isEmpty() -> {}
-                !(e.keyless || validKey(e.key)) || !validNote(e.note) || (e.keyless && e.note.isEmpty()) -> badKey++
-                e.content.length > QuickPhraseBook.MAX_CONTENT -> tooLong++
-                !seen.add(e.identity) -> duplicates++
-                else -> {
-                    out += e
-                    if (e.keyless) keyless++
-                }
-            }
-        }
-        val all = (folders + newFolders + out.map { it.folder }).filter { it.isNotEmpty() }.distinct()
-        return Merged(out, duplicates, tooLong, badKey, all, keyless)
-    }
-}
-
-object QuickPhraseExcerpt {
-    const val ELLIPSIS = "…"
-    const val MORE_LINES = "⏎"
-
-    /** The first line cut to [width] columns (a wide char two), with [ELLIPSIS], and [MORE_LINES] when more follow. */
-    fun of(content: String, width: Int = 24): String {
-        val newline = content.indexOf('\n')
-        // a CRLF file's line ends at its \r too
-        val first = (if (newline < 0) content else content.substring(0, newline)).removeSuffix("\r")
-        val more = newline >= 0 && content.substring(newline + 1).isNotBlank()
-        val out = StringBuilder()
-        var used = 0
-        var i = 0
-        var cut = false
-        while (i < first.length) {
-            val c = first.codePointAt(i)
-            val w = if (wide(c)) 2 else 1
-            if (used + w > width) {
-                cut = true
-                break
-            }
-            out.appendCodePoint(c)
-            used += w
-            i += Character.charCount(c)
-        }
-        if (cut) out.append(ELLIPSIS)
-        if (more) out.append(MORE_LINES)
-        return out.toString()
-    }
-
-    // East Asian wide and full width, roughly
-    @Suppress("MagicNumber")
-    private fun wide(c: Int) = c in 0x1100..0x115F || c in 0x2E80..0xA4CF || c in 0xAC00..0xD7A3 ||
-        c in 0xF900..0xFAFF || c in 0xFE30..0xFE4F || c in 0xFF00..0xFF60 || c in 0xFFE0..0xFFE6 ||
-        c in 0x1F300..0x1F64F || c in 0x1F900..0x1F9FF || c in 0x20000..0x3FFFD
 }

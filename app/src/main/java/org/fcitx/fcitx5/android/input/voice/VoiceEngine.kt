@@ -327,7 +327,7 @@ object VoiceEngine {
     fun takeVad(threshold: Float): FlagVad = spareVad.take { it.threshold == threshold } ?: FlagVad(vad(threshold), threshold)
 
     // a detector's threshold does not matter for its odds
-    fun takeOddsVad(): Vad = spareOdds.take() ?: vad(VoiceQuiet.THRESHOLD)
+    fun takeOddsVad(): Vad = spareOdds.take() ?: vad(SPEECH_ODDS)
 
     /** Kept for the next opening (its state cleared), or let go if one is kept. */
     fun offerVad(vad: FlagVad) = offer(vad, vad.vad, spareVad)
@@ -364,12 +364,12 @@ object VoiceEngine {
         // one kept at another 灵敏度 would only be let go at the press
         spareVad.keepIf { it.threshold == threshold }
         spareVad.tryBuild({ FlagVad(vad(threshold), threshold) }, failed)
-        if (odds) spareOdds.tryBuild({ vad(VoiceQuiet.THRESHOLD) }, failed)
+        if (odds) spareOdds.tryBuild({ vad(SPEECH_ODDS) }, failed)
     }
 
     /**
      * The APK's silero v6.3, not a pack's v4 (in loud noise it cut speech and let the room through). Its segments are not
-     * used: the flag is VoiceQuiet's, the odds FunCutter's.
+     * used: the flag is the typing's, the odds the cuts'.
      */
     private fun vad(threshold: Float) = Vad(
         assetManager = appContext.assets,
@@ -377,7 +377,7 @@ object VoiceEngine {
             sileroVadModelConfig = SileroVadModelConfig(
                 model = VAD_ASSET,
                 threshold = threshold,
-                minSpeechDuration = VoiceQuiet.MIN_SPEECH_S,
+                minSpeechDuration = MIN_SPEECH_S,
                 windowSize = WINDOW,
             ),
             sampleRate = SAMPLE_RATE,
@@ -386,10 +386,21 @@ object VoiceEngine {
     )
 
     /** 试一试's: only its odds are read, so its threshold does not matter. The caller releases it. */
-    fun probeVad(): Vad = vad(VoiceQuiet.THRESHOLD)
+    fun probeVad(): Vad = vad(SPEECH_ODDS)
 
     // VoiceDataPlugin.APK_VAD_ASSET
     private const val VAD_ASSET = "vad/silero_vad_v6.3.onnx"
+
+    /** silero v6.3's odds of speech for both voices, as youmo-voice's: 0.4 lost a sentence in a car, under 0.35 more noise was typed. */
+    private const val SPEECH_ODDS = 0.35f
+
+    /**
+     * Seconds at [SPEECH_ODDS] before a window is voiced, 6 windows: sherpa's 0.25 (9) missed a crisp 「好」「对」 (0.15
+     * to 0.3 s), 0.18 (7) 78 of 558 still; 0.1 (5) typed FSD50K's coughs and sneezes at 68 of 477, this 59, 0.25 38
+     * (counted with v5 at 0.3).
+     */
+    private const val MIN_SPEECH_S = 0.16f
+
     private const val RULE2_SILENCE_S = 1.2f
 
     private fun path(name: String) = AppData.file("$DIR/$name").path

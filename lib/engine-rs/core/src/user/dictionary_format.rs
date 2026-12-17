@@ -835,3 +835,116 @@ fn weight_of(v: f64) -> Weight {
         Weight::Count
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::Cell;
+
+    fn analysed(bytes: &[u8], out: &mut Vec<String>, knows: &[(&str, &str)]) -> Analysis {
+        let mut guess = |texts: &[String]| -> Result<HashMap<String, Option<String>>, GuessFailure> {
+            let read = |t: &String| knows.iter().find(|(w, _)| w == t).map(|(_, p)| p.to_string());
+            Ok(texts.iter().map(|t| (t.clone(), read(t))).collect())
+        };
+        let mut write = |line: &str| out.push(line.into());
+        let options = Options { write: Some(&mut write), guess: Some(&mut guess), ..Default::default() };
+        analyse(&mut || Ok(Box::new(bytes) as Box<dyn std::io::Read>), options).expect("read")
+    }
+
+    const KNOWN: [(&str, &str); 2] = [("你好", "ni'hao"), ("幽默", "you'mo")];
+
+    // @Uat("WD-14q")
+    #[test]
+    fn a_guess_fills_in_among_words_with_pinyin_and_leaves_the_blocked_alone() {
+        let mut out = Vec::new();
+        let text = "测试 ce'shi\n".repeat(100) + "你好\n你好\n!幽默\n";
+        let Analysis::Detected(d) = analysed(text.as_bytes(), &mut out, &KNOWN) else { panic!("refused") };
+        assert_eq!((d.words, d.guessed, d.text_only, d.unguessed), (102, 2, 1, 0));
+        assert_eq!(out.iter().filter(|l| *l == "你好 ni'hao 0.0").count(), 2);
+        assert!(!out.iter().any(|l| l.starts_with("幽默")));
+        out.clear();
+        analysed("你好 12\n幽默 3\n".as_bytes(), &mut out, &KNOWN);
+        assert_eq!(out, ["你好 ni'hao 12.0", "幽默 you'mo 3.0"]);
+    }
+
+    // a line the dictionary cannot read refuses nothing; words without pinyin are held to the guess
+    // @Uat("WD-38")
+    #[test]
+    fn a_few_words_alone_in_a_gbk_file_with_pinyin_refuse_nothing() {
+        // 幽默输入 in GBK
+        const ALONE: &[u8] = b"\xd3\xc4\xc4\xac\xca\xe4\xc8\xeb\n";
+        let words: [(&[u8], &str); 5] = [
+            (b"\xc4\xe3\xba\xc3", "ni'hao"),
+            (b"\xd3\xc4\xc4\xac", "you'mo"),
+            (b"\xca\xe4\xc8\xeb\xb7\xa8", "shu'ru'fa"),
+            (b"\xb4\xca\xbf\xe2", "ci'ku"),
+            (b"\xc6\xb4\xd2\xf4", "pin'yin"),
+        ];
+        let line = |(text, pinyin): &(&[u8], &str)| [text, b" ".as_slice(), pinyin.as_bytes(), b"\n"].concat();
+        let few = [words.iter().map(line).collect::<Vec<_>>().concat().repeat(20), ALONE.to_vec()].concat();
+        match analysed(&few, &mut Vec::new(), &[]) {
+            Analysis::Detected(d) => assert_eq!((d.words, d.unguessed), (100, 1)),
+            Analysis::Refused(r) => panic!("{r:?}"),
+        }
+        // the words alone the file's most, though a line has pinyin: held to the guess as before
+        let most = [ALONE.repeat(30), line(&words[0])].concat();
+        assert_eq!(analysed(&most, &mut Vec::new(), &[]), Analysis::Refused(Reason::Mismatch));
+    }
+
+    // a guess that fails says nothing of a GBK file's encoding
+    #[test]
+    fn a_guess_that_fails_skips_its_words_and_is_no_mismatch() {
+        let mut guess = |_: &[String]| Err(GuessFailure::Failed);
+        // 你好 and 幽默 in GBK
+        let mut open = || Ok(Box::new(&b"\xc4\xe3\xba\xc3\n\xd3\xc4\xc4\xac\n"[..]) as Box<dyn io::Read>);
+        let options = Options { guess: Some(&mut guess), ..Default::default() };
+        let Analysis::Detected(d) = analyse(&mut open, options).expect("read") else { panic!("refused") };
+        assert_eq!((d.charset, d.words, d.unguessed), (Charset::Gb18030, 0, 2));
+    }
+
+    #[test]
+    fn a_cancel_stops_a_file_read_again_as_gbk_while_the_bar_stands_still() {
+        let mut bytes = ("# ".to_string() + &"-".repeat(1000) + "\n").repeat(3 << 10).into_bytes();
+        bytes.extend([0xC4, 0xE3, b' ', b'n', b'i', b'\n']); // 你, no UTF-8
+        let (opens, left) = (Cell::new(0), Cell::new(0));
+        struct Counted<'a>(&'a [u8], &'a Cell<usize>);
+        impl io::Read for Counted<'_> {
+            fn read(&mut self, to: &mut [u8]) -> io::Result<usize> {
+                let n = io::Read::read(&mut self.0, to)?;
+                self.1.set(self.0.len());
+                Ok(n)
+            }
+        }
+        let mut told = Vec::new();
+        let mut open = || -> io::Result<Box<dyn io::Read + '_>> {
+            opens.set(opens.get() + 1);
+            Ok(Box::new(Counted(&bytes, &left)))
+        };
+        // cancelled once the second reading is heard of, where the first left the bar
+        let mut first = None;
+        let mut progress = |p: f32| {
+            let reading = *first.get_or_insert(opens.get());
+            told.push(p);
+            if opens.get() == reading { Ok(()) } else { Err(Cancelled) }
+        };
+        let options = Options { size: bytes.len() as u64, progress: Some(&mut progress), ..Options::default() };
+        assert!(matches!(analyse(&mut open, options), Err(AnalyseError::Cancelled)));
+        assert!(left.get() > bytes.len() / 2, "{} left", left.get());
+        assert!(told.len() > 2 && told.is_sorted(), "{told:?}");
+    }
+
+    // in a small stack, where a call per mark would overflow
+    #[test]
+    fn many_block_marks_are_read_in_a_small_stack() {
+        let text = "你好 ni'hao\n".repeat(5) + &"! ".repeat(2000) + "你好 ni'hao\n";
+        let read = std::thread::Builder::new().stack_size(64 << 10).spawn(move || {
+            let mut open = || Ok(Box::new(text.as_bytes()) as Box<dyn io::Read>);
+            analyse(&mut open, Options::default()).expect("read")
+        });
+        let d = match read.unwrap().join().unwrap() {
+            Analysis::Detected(d) => d,
+            Analysis::Refused(r) => panic!("{r:?}"),
+        };
+        assert_eq!((d.words, d.text_only), (5, 1));
+    }
+}

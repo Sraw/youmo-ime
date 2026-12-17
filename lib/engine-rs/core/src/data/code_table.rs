@@ -119,7 +119,7 @@ impl Place {
     }
 }
 
-mod section {
+pub mod section {
     pub const META: i32 = 1;
     pub const CODE_OFFSETS: i32 = 2;
     pub const CODE_CHARS: i32 = 3;

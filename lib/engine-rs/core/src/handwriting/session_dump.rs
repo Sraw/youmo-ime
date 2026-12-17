@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! A [HandwritingSession], alone or under an [InkOver] over a [StandInSession], driven by a script (ime-eval's
-//! `HandwritingSessionDump`, whose doc gives the format): the recognizer's readings come in the Ink actions. The
+//! `HandwritingSessionDump` at the tag v0.7.3, whose doc gives the format): the recognizer's readings come in the Ink actions. The
 //! Kotlin dump's lines are held to these byte for byte.
 
 use super::session::{DEFAULT_PAGE_SIZE, NO_PIECE};

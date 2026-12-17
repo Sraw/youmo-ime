@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! An English session driven by a script (ime-eval's `EnglishSessionDump`, whose doc gives its settings; the
+//! An English session driven by a script (ime-eval's `EnglishSessionDump` at the tag v0.7.3, whose doc gives its settings; the
 //! format is `SessionDump`'s): the Kotlin session's lines are held to these byte for byte.
 
 use super::{EnglishBlocks, EnglishData, EnglishParts, EnglishPhrases, EnglishSession, EnglishUser, MAX_CORRECTION};

@@ -15,10 +15,12 @@ import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.importedUserDataMarker
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
+import org.fcitx.fcitx5.android.uat.keyLists
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -159,7 +161,7 @@ class KeyListsUpgradeTest {
 
     @Test
     @Config(application = FcitxApplication::class)
-    @Uat("ST-108")
+    @Uat("ST-108", "KB-143")
     fun aBackupImportedIsMigratedAtTheStartAfterOr0_6sKept() {
         val old = imported("key-lists-052", mapOf(AppPrefs.POPUP_OVERRIDES to "q ! 1 Q\nw", AppPrefs.T9_SYMBOLS to "1 . ,"))
         val lists = KeyLists.parse(old.storedKeyLists())!!
@@ -183,7 +185,7 @@ class KeyListsUpgradeTest {
         val copied = KeyLists.parse(before.storedKeyLists())!!
         assertEquals(UserList.Off, copied[KeyId("stroke/2")])
         assertTrue(copied.copied.containsAll(setOf("luan17", "stroke", "stroke0")))
-        val own = KeyLists.of(mapOf(KeyId("t9/2") to UserList.Off, KeyId("stroke/3") to UserList(false, listOf("x")))).copied("luan17").copied("stroke").serialize()
+        val own = keyLists(mapOf(KeyId("t9/2") to UserList.Off, KeyId("stroke/3") to UserList(false, listOf("x")))).copied("luan17").copied("stroke").serialize()
         // a 0.7.0 test build's, copied before 笔画 had a 0: only the nine keys' 0 is copied (its own mark), the 3×3 as they were
         val swipes = SwipeSlots.Default.with("fn/zero", false, SwipeSlot.Text("w")).copied("luan17").copied("stroke").serialize()
         val after = imported("key-lists-070", mapOf(AppPrefs.KEY_LISTS to own, AppPrefs.KEY_SWIPES to swipes))
@@ -203,8 +205,8 @@ class KeyListsUpgradeTest {
         sp.edit { v052() }
         val locked = AppPrefs(sp)
         val c = cache(locked)
-        val migrated = KeyListsMigration.migrate(sp.getString(AppPrefs.POPUP_OVERRIDES, null), sp.getString(AppPrefs.T9_SYMBOLS, null)).text
-        val expected = KeyLists.parse(KeyListsMigration.upgrade(migrated, KeyboardVariant.STANDARD_NINE))!!
+        val migrated = RustKeySettings.lists(sp.getString(AppPrefs.POPUP_OVERRIDES, null), sp.getString(AppPrefs.T9_SYMBOLS, null), KeyboardVariant.STANDARD_NINE)!!
+        val expected = KeyLists.parse(migrated.text)!!
         assertEquals(expected, c.current)
         assertFalse(sp.contains(AppPrefs.KEY_LISTS))
         // the start writes them, 乱序17's keys copied from the full keyboard's

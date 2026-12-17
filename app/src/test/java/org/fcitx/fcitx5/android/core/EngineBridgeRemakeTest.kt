@@ -99,7 +99,7 @@ class EngineBridgeRemakeTest {
 
     private fun remakeDone() = until("the remake thread done") { Thread.getAllStackTraces().keys.none { it.name == "engine-remake" } }
 
-    private fun key(im: String = PINYIN) = bridge.answer(im) { bridge.engines.onEvent(im, EngineEvent.CHAR, 'n'.code) }
+    private fun key(im: String = PINYIN) = bridge.aside(im) { bridge.engines.onEvent(im, EngineEvent.CHAR, 'n'.code) }
 
     @Test
     @Uat("LC-41")

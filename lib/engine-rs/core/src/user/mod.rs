@@ -14,6 +14,8 @@ pub mod dictionary_compiler;
 pub mod dictionary_file;
 pub mod dictionary_format;
 pub mod dump;
+#[cfg(test)]
+mod fixture;
 pub mod habit_counts;
 pub mod history_lines;
 pub mod import_files;
@@ -23,6 +25,8 @@ pub mod learning_use;
 pub mod long_completions;
 pub mod long_words;
 pub mod model;
+#[cfg(test)]
+mod model_tests;
 pub mod rare_choice;
 pub mod rare_edits;
 pub mod rare_grid;

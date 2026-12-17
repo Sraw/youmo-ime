@@ -43,14 +43,13 @@ import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
-import org.fcitx.fcitx5.android.engine.stroke.StrokeFilter
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.host.ModelChoice
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingPause
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
+import org.fcitx.fcitx5.android.input.keyboard.DoubleSpaceText
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
-import org.fcitx.fcitx5.android.input.keyboard.DoubleSpaceText
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardLabels
 import org.fcitx.fcitx5.android.input.keyboard.StrokeLift
@@ -243,7 +242,7 @@ object InputMethodSettings {
 
     private val PAGE_SIZES = EngineSettings.PAGE_SIZES.map { it.toString() }
 
-    private val STROKE_SINGLES = StrokeFilter.SINGLES_RANGE.map { it.toString() }
+    private val STROKE_SINGLES = EngineSettings.STROKE_SINGLES_RANGE.map { it.toString() }
 
     private val STROKE_MODES = mapOf(
         EngineSettings.STROKE_HEAD to R.string.stroke_mode_head,
@@ -301,7 +300,7 @@ object InputMethodSettings {
                 Choice(
                     EngineSettings.STROKE_SINGLES, R.string.stroke_singles, STROKE_SINGLES, R.string.stroke_singles_summary,
                     label = { ctx, v -> if (v == "0") ctx.getString(R.string.swipe_off) else v },
-                    nearest = numbers(StrokeFilter.SINGLES_RANGE),
+                    nearest = numbers(EngineSettings.STROKE_SINGLES_RANGE),
                 ),
                 Choice(
                     EngineSettings.STROKE_MODE, R.string.stroke_mode, STROKE_MODES.keys.toList(), R.string.stroke_mode_summary,

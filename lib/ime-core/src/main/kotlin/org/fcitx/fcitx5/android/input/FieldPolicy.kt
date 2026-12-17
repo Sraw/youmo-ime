@@ -35,15 +35,6 @@ class FieldPolicy(private val memory: ContextMemory) {
     /** fcitx resets the session it activates, leaving its journal unverified, so the field is told anew; not with no field focused. */
     fun inputMethodChanged(im: String): Boolean = (focused && im != inputMethod).also { inputMethod = im }
 
-    fun finish() {
-        focused = false
-        password = false
-        sensitive = false
-    }
-
-    /** Not in a password, a raw-key editor, or a phone field (a dialler formats as typed). */
-    fun pairs(autoPairs: Boolean, rawKeys: Boolean, phone: Boolean = false): Boolean = autoPairs && !password && !rawKeys && !phone
-
     /**
      * Null with no field focused; empty where [sensitive] or unreadable, so the engine knows it does not know.
      * [after] is asked only of a field with nothing before and something fresh remembered (a chat once sent).
@@ -70,10 +61,5 @@ class FieldPolicy(private val memory: ContextMemory) {
             selected = selected,
             said = !sensitive && read != null,
         )
-    }
-
-    companion object {
-        /** This app's own dialogs are [sensitive]: typing a word to add it would otherwise learn its pieces. */
-        fun ownApp(fieldPackage: String?, ownPackage: String): Boolean = fieldPackage == ownPackage
     }
 }

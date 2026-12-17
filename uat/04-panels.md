@@ -23,20 +23,20 @@
 ### PAN-04 [P0] 符号面板：点符号打出并回到键盘
 - **前提**：B0。
 - **操作**：点 **符**；左边点"中文"分类；点「《」。
-- **预期**：符号面板左边是分类：常用、中文、英文、括号、箭头、数学、序号、图形、全角（用过符号以后，最上面多一个"最近"）；点「《」后框里是「《》」（成对，见 PAN-30），面板关掉回到字母键盘。
+- **预期**：符号面板左边是分类：常用、中文、英文、网址、括号、箭头、数学、序号、图形、全角（用过符号以后，最上面多一个"最近"）；点「《」后框里是「《》」（成对，见 PAN-30），面板关掉回到字母键盘。
 - **JVM**：`PanelUatTest.symbolPanelTypesAndCloses`（分类顺序、「《」上屏并回到键盘、用过后多「最近」；图）；设备上不跑。
 
 ### PAN-29 [P1] 符号面板打开时的分类；英文一栏
 - **前提**：B0（没用过符号面板：清掉数据或新装）。
 - **操作**：点 **符**，看左边哪个分类亮着；在「常用」里点「？」。再点 **符**；点「箭头」，点「→」；再点 **符**。最后点「英文」，看格子。
 - **预期**：第一次打开亮的是「常用」；用过「？」后再打开亮的是「最近」（第一个是「？」）；点过「箭头」以后再打开就是「箭头」（记住上次看的）。再强行停止输入法（或重启手机）后点 **符**，仍是「箭头」。「英文」里没有 1–0 十个数字，第二行开头是英文的 `,` `.`。
-- **JVM**：`PanelUatTest.thePanelOpensOnTheRecentlyUsedTillACategoryIsPicked`（三次打开亮的分类）、`PickerDataTest.theEnglishTabHasNoDigitsButTheEnglishCommaAndFullStop`（英文一栏没有数字、有 `,` `.`）、`SymbolPanelTest.tillACategoryIsPickedItOpensOnTheRecentlyUsedOnceThereAreAny`、`PanelUatTest.theCategoryPickedIsKeptForTheNextStart`（点过的分类重新建键盘后还在；只是重新打开不算点过；记着的分类已没有时照没点过处理）、`SymbolPanelTest.aRememberedPickOpensAsAPickMadeInThisRun`、`PickerDataTest.everySymbolCategoryIsFoundAgainByItsId`（每个分类按自己的 id 记、按 id 找回原处）；设备上不跑。
+- **JVM**：`PanelUatTest.thePanelOpensOnTheRecentlyUsedTillACategoryIsPicked`（三次打开亮的分类）、`PickerDataTest.theEnglishTabHasNoDigitsButTheEnglishCommaAndFullStop`（英文一栏没有数字、有 `,` `.`）、`PanelUatTest.theCategoryPickedIsKeptForTheNextStart`（点过的分类重新建键盘后还在；只是重新打开不算点过；记着的分类已没有时照没点过处理）、`PickerDataTest.everySymbolCategoryIsFoundAgainByItsId`（每个分类按自己的 id 记、按 id 找回原处）；设备上不跑。
 
 ### PAN-30 [P0] 符号面板里点的括号成对，⌫ 一起删
 - **前提**：B0（**按键 → 括号成对** 开着，默认）。
 - **操作**：点 **符**，点"中文"分类，点「《」；看框和光标；再点 ⌫。换"括号"分类，逐个点 〖 〘 ❨ ❲ ❴ ⟨ « ‹ ❛ ❝ 「 （ 【，每点一个后点 ⌫。
 - **预期**：点「《」后框里是「《》」，光标在两个中间；⌫ 把两个一起删掉，框空了。其余每个左括号、左引号也一样：成对出现、光标在中间、⌫ 一起删（和键盘上打的括号一样，KB-26）。
-- **JVM**：`PanelUatTest.aBracketFromThePanelGoesInPairedAndBackspaceTakesBoth`（「《|》」、⌫ 后空）；ime-core `AutoPairsTest.theSymbolPanelsBracketsPairEach`（新加的十对每对成对、跨过、⌫ 一起删）；设备上点「中文」第一页的「（」，看「（）」、⌫ 后空（`uat.py run`）。
+- **JVM**：`PanelUatTest.aBracketFromThePanelGoesInPairedAndBackspaceTakesBoth`（「《|》」、⌫ 后空）；设备上点「中文」第一页的「（」，看「（）」、⌫ 后空（`uat.py run`）。
 
 ### PAN-31 [P1] 面板里点右括号，跨过成对补上的那个
 - **前提**：B0。
@@ -48,7 +48,7 @@
 - **前提**：B0，测试页的「电话」框（数字键盘）。
 - **操作**：点 `(`，再点 `)`。
 - **预期**：点 `(` 后框里只有 `(`，没有补上 `)`；点 `)` 后框里是 `()`，光标在最后（拨号这类应用边打边排号码，多出来的括号碍事）。
-- **JVM**：`PanelUatTest.inAPhoneNumbersFieldThePadsBracketsAreAlone`；ime-core `FieldPolicyTest.aPasswordPairsNothingAndAShownOneIsStillOne`（电话号码框不成对）；设备上不跑。
+- **JVM**：`PanelUatTest.inAPhoneNumbersFieldThePadsBracketsAreAlone`；设备上不跑。
 
 ### PAN-33 [P1] 括号成对关掉、密码框里，面板的括号不成对
 - **前提**：B0-设置，**按键 → 括号成对** 关掉；另在测试页的「密码」框做一次（括号成对开着）。
@@ -205,7 +205,7 @@
 - **前提**：B0。
 - **操作**：在普通框点 **123**；看左列；往下滑左列；点 `%`、`(`；清空，打 `12*3=`。再到测试台 `form` 页：点 `form_text`、**123**，把左列滑下去，按 →| 到 `form_text2` 看左列；在 `form_text2` 把左列滑下去，收起键盘，再点 `form_text2`（这时是字母键盘）、点 **123** 看左列。再到测试台 `webview` 页：点 `w_text`、123，把左列滑下去，点网页上方的「restartInput（网页）」看左列；再点 `w_search` 看左列。
 - **预期**：左列一开始是 `+ - * /`，往下滑有 `% , : ( ) #`；列里的符号和九键左列一个样子（字色是主题的功能键字色）；点 `%`、`(` 上屏 `%()`（括号成对默认开着，补上 `)`）；`12*3=` 照打出来（应用自己算的出计算结果）。→| 到 `form_text2` 还是数字键盘，左列回到 `+ - * /`；收起再点同一个 `form_text2`，左列停在原处（中间没到过别的框；去过别的框再回来算新的开始，回到 `+ - * /`）。网页（没设 id 的 WebView）restartInput 后左列停在原处，点 `w_search` 回到 `+ - * /`。
-- **JVM**：`NumberColumnTest.theFullPadsColumnShowsTheOperatorsFirst`、`.aTapTypesAsThePadsKeysDid`、`.anotherFieldShowsTheColumnFromItsStart`、`.aNumberKeyboardKeptForLaterOpensFromItsStartInAnotherField`、`.aFieldRestartedKeepsWhereTheColumnWas`（应用的框、没设 id 的 WebView restartInput 后停在原处）、`.theSameFieldLeftAndComeBackToKeepsWhereTheColumnWas`（收起再点同一个框）、`FieldTrackTest.aFieldIsTheSameByItsEditorInfoOrItsViewAppAndTraitsOrARestartAlike`、`ScrollColumnMenuTest.theNineKeysColumnStaysPutThrough123AndBack`、`.aListEditedInPlaceKeepsItsPlace`、`.punctuationSwitchedUnderAHeldItemKeepsItsTap`（按着列里一项时切了中英标点，松手照打）；设备上照跑：真的计算器框。
+- **JVM**：`NumberColumnTest.theFullPadsColumnShowsTheOperatorsFirst`、`.aTapTypesAsThePadsKeysDid`、`.anotherFieldShowsTheColumnFromItsStart`、`.aNumberKeyboardKeptForLaterOpensFromItsStartInAnotherField`、`.aFieldRestartedKeepsWhereTheColumnWas`（应用的框、没设 id 的 WebView restartInput 后停在原处）、`.theSameFieldLeftAndComeBackToKeepsWhereTheColumnWas`（收起再点同一个框）、`ScrollColumnMenuTest.theNineKeysColumnStaysPutThrough123AndBack`、`.aListEditedInPlaceKeepsItsPlace`、`.punctuationSwitchedUnderAHeldItemKeepsItsTap`（按着列里一项时切了中英标点，松手照打）；设备上照跑：真的计算器框。
 
 ### PAN-37 [P1] 拼音打字中点左列的 +，和以前的 + 键一样
 - **前提**：B0-拼音。
@@ -289,7 +289,7 @@
   - 第 1 步回到数字键盘，锁还锁着（返回 角上有锁，长按读「解锁」）；
   - 第 2 步 `terminal` 是字母键盘，回到 `form_text` 又是数字键盘、锁着；
   - 第 3 步表情面板的返回回到字母键盘，`form_text2` 也是字母键盘：锁解开了。
-- **JVM**：ime-core `StickyNumbersTest.theLockKeepsThroughHidingAndLetterFields`（「locked, back」：表情面板那种返回解锁；「locked, an email field's letters, a plain field」：字母的框不解锁，回到普通框又是数字）；两种面板的返回各发什么在设备上看；设备上跑。
+- **JVM**：`cargo test` 的 `sticky_numbers_as_kotlin`；两种面板的返回各发什么在设备上看；设备上跑。
 
 ### PAN-44 [P1] 符号面板、表情面板里选中的分类看得出
 - **前提**：B0；**主题** 依次换成内置的 Material（浅色、深色）、简蓝、墨灰、清新、素雅、机械键帽。
@@ -307,3 +307,11 @@
 - **操作**：工具栏点 **表情**，点一个；按住一个笑脸半秒再松手；点「最近使用」；到「人物」，按住第一个手势，滑到一个肤色松手；点搜索键，打 kaixin，点找到的第一个；⌫ 点一下，再按住；点上面的「笑脸」；点 `:-)`，点一个颜文字；点 **返回**。
 - **预期**：点的都上屏，「最近使用」里有刚点的；没有别的肤色的，按久了松手照样上屏；肤色条在表情上面，松手的那个上屏；情侣、亲吻的表情都在；按住 ⌫ 只清掉搜索的字母，不删框里的字；**返回** 回到字母键盘。关掉「用我的输入习惯」后「最近使用」不显示也不再记，密码框里用的也不记。
 - **iOS**：`ios/tools/sim-test.sh` 的 testEmojiPanel、testEmojiHeld、testEmojiNotKept（`unit` 的 harness 测试）、test5LevelsEmoji（高档，开面板前、滚过一遍、关掉后的内存，上限 60 MB）、`RecentStoreTests`、`EmojiInkTests`。
+
+### PAN-61 [P1] 符号面板的网址一栏
+- **前提**：B0，拼音，中文标点。
+- **操作**：「普通文本」框点 **符** →「网址」，看格子；点 `www.`；打 baidu，按回车上屏字母；再点 **符**，点 `.com`；⌫ 一下。再点 **符**，点锁，点「最近」，点 `www.`。工具栏 ⋯ 里 **半角** 点成 **全角**，再点一次 `www.`、`/`。
+- **预期**：「网址」在「英文」下面；第一屏是 `www. https:// http://`、`.com .cn .com.cn .net`、`.org .edu.cn .gov.cn .io`，`https://`、`@163.com`、`@gmail.com`、`@outlook.com` 占两格，每一项都整个看得见、没有缩小（360 dp 宽、悬浮、单手、横屏也看一遍）。点 `www.` 整段上屏、半角、后面没有空格，回到字母键盘；再点 **符** 还在「网址」；打完是 `www.baidu.com`，⌫ 只删掉 `m`。「最近」里是整段的 `.com`、`www.`，点了也是整段上屏。开着全角时打出来的仍是半角的 `www.`、`/`。
+- **JVM**：`PickerDataTest.theAddressTabHasWholePiecesThenMarksAllHalfWidth`（内容和位置）、`PickerDataTest.iosAndHarmonyHaveTheSameSymbols`（iOS、鸿蒙的十个分类和安卓一字不差）、`PickerSceneCellTest.everyAddressPieceWholeAndNotShrunkAt360dp`（360 dp 宽每一项完整、不缩小，前三行）、`PanelUatTest.anAddressPieceGoesInWholeAndIsKeptWhole`（整段上屏、记住分类、最近、退格）、`BarUatTest.anAddressPieceIsHalfWidthWhateverTheModes`（真引擎，全角、中文标点开着）；设备上跑。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 testAddressPieces（全角开着，两格宽、整段上屏、退格）、`SymbolPanelTests.testTheAddressPiecesWholeAfterEnglishAndRemembered`。
+- **鸿蒙**：`entry/src/test` 的 AddressPieces（内容、两格的几项、最近和分类的记住）；格子在设备上看。

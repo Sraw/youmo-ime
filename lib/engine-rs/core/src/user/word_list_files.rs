@@ -121,3 +121,59 @@ pub fn is_user_export(head: &[u8]) -> bool {
     let lines = head_lines(head);
     own_export(&lines) || lines.iter().any(|l| trim_start(strip_bom(l)).starts_with('!'))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // [text] as a Windows editor saves it, its byte order mark first
+    fn utf16(text: &str, big: bool) -> Vec<u8> {
+        let unit = |u: u16| if big { u.to_be_bytes() } else { u.to_le_bytes() };
+        std::iter::once(0xFEFF).chain(text.encode_utf16()).flat_map(unit).collect()
+    }
+
+    fn read(lines: &[&str]) -> Vec<String> {
+        base_lines(lines.iter().map(|l| l.to_string()).collect::<Vec<_>>()).collect()
+    }
+
+    #[test]
+    fn an_exports_learned_words_are_read_for_the_base_anothers_are_not() {
+        let lines = ["~ 拟好 ni'hao 3.0", "幽默 you'mo"];
+        // the count of a learned word is no cost
+        assert_eq!(read(&[&[EXPORT_MARK][..], &lines].concat()), ["拟好 ni'hao 0", "幽默 you'mo"]);
+        assert_eq!(read(&lines), ["幽默 you'mo"]);
+        // told by the first line that is not blank, under a byte order mark too
+        assert_eq!(read(&["\u{FEFF}", "", EXPORT_MARK, lines[0]]), ["拟好 ni'hao 0"]);
+        assert_eq!(read(&[lines[1], EXPORT_MARK, lines[0]]), ["幽默 you'mo"]);
+    }
+
+    #[test]
+    fn the_apps_own_export_is_told_by_its_first_line_in_any_language_wherever_the_head_is_cut() {
+        for header in [EXPORT_MARK].into_iter().chain(OLD_HEADERS) {
+            let bytes = format!("{header}\n{}", "鲸园 jing'yuan\n".repeat(20)).into_bytes();
+            // in the middle of a character past the last whole line
+            let cut = (bytes.len() - 30..).find(|&i| bytes[i] & 0xC0 == 0x80).unwrap();
+            assert!(is_own_export(&bytes[..cut]), "{header}");
+            assert!(is_own_export(&[b"\xEF\xBB\xBF", &bytes[..cut]].concat()), "{header}");
+            for big in [true, false] {
+                let bytes = utf16(&format!("\n  \n{header}\n鲸园\n"), big);
+                assert!(is_own_export(&bytes[..bytes.len() - 1]), "{header}");
+            }
+        }
+        for other in ["# my list\n鲸园\n", "鲸园\n!时间\n", "幽默 you'mo 0\n# youmo-words 1\n", ""] {
+            assert!(!is_own_export(other.as_bytes()), "{other}");
+        }
+    }
+
+    // into the base its blocked words would be dropped
+    #[test]
+    fn a_list_with_a_blocked_word_is_the_user_dictionarys_marked_or_not() {
+        for list in ["\u{FEFF}!幽默 you mo\n", "# other\n幽默 you mo\n!尬 ga\n", "# youmo-words 1\n幽默 you mo\n"]
+        {
+            assert!(is_user_export(list.as_bytes()), "{list}");
+        }
+        for list in ["# other\n搭子 da'zi 0\n", "幽默 you'mo 0\n# youmo-words 1\n"] {
+            assert!(!is_user_export(list.as_bytes()), "{list}");
+        }
+    }
+}

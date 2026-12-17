@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin 笔画 sessions driven by scripts over parity/stroke's made-up data (`parity/stroke-session/`,
-//! recorded by ime-eval's StrokeSessionParityTest), held to the Rust port's byte for byte.
+//! The Kotlin 笔画 sessions driven by scripts over parity/stroke's made-up data (`parity/stroke-session/`), held to the Rust port's byte for byte.
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -13,8 +12,12 @@ use youmo_engine::stroke::char_score;
 use youmo_engine::stroke::session_dump::{StrokeSessionData, run};
 use youmo_engine::stroke::{StrokeIndex, StrokeWords, Strokes};
 
+fn parity(dir: &str, name: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity").join(dir).join(name)
+}
+
 fn read(dir: &str, name: &str) -> Vec<u8> {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity").join(dir).join(name);
+    let path = parity(dir, name);
     std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
@@ -26,11 +29,7 @@ fn check(dump_name: &str) {
         .filter_map(|l| l.strip_prefix('>').or_else(|| (l.starts_with('@') || l.starts_with('?')).then_some(l)))
         .collect();
     let actual = running(&script.join("\n"));
-    // the first line that differs, not the whole file
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "{dump_name} line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "{dump_name}: lines");
+    youmo_golden::hold(parity("stroke-session", dump_name), &actual);
     assert!(expected.lines().count() > 1000, "{dump_name}: too few lines to say much");
 }
 

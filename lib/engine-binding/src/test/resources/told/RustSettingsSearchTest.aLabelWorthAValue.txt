@@ -1,0 +1,8 @@
+关: false
+Up: false
+1.5: false
+跟随系统: true
+中等: true
+Low: true
+: false
+ 高 : false

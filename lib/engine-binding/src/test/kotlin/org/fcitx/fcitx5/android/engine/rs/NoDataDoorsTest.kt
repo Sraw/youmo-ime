@@ -9,7 +9,6 @@ import com.sun.jna.Native
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
-import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -21,7 +20,6 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailable
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
@@ -48,10 +46,10 @@ class NoDataDoorsTest {
 
     private enum class Kind { ANSWERS, USER_DATA, NEEDS_DATA }
 
-    // [expected] for those that answer; [againstKotlin]: needing no user data, so Kotlin's engine with none answers it too
-    private class Door(val kind: Kind, val expected: Any? = null, val againstKotlin: Boolean = false, val call: EngineDoors.() -> Any?)
+    // [expected] for those that answer
+    private class Door(val kind: Kind, val expected: Any? = null, val call: EngineDoors.() -> Any?)
 
-    private fun answers(expected: Any?, againstKotlin: Boolean = false, call: EngineDoors.() -> Any?) = Door(Kind.ANSWERS, expected, againstKotlin, call)
+    private fun answers(expected: Any?, call: EngineDoors.() -> Any?) = Door(Kind.ANSWERS, expected, call)
 
     private fun userData(call: EngineDoors.() -> Any?) = Door(Kind.USER_DATA, call = call)
 
@@ -60,14 +58,14 @@ class NoDataDoorsTest {
     private val ink = Action.Ink(0)
     private val glide = Glide(floatArrayOf(0f, 0f), GlideLayout(listOf('n' to (0f to 0f))))
     private val ask = VoiceEdits.Ask("你好", "ni hao", "泥好", null, hint = false)
-    private val homophones = homophonesOf(RsHomophones(emptyList(), emptyList(), 0u), emptyMap())
+    private val homophones = homophonesOf(RsHomophones(emptyList(), emptyList(), 0u))
     private val word = UserWord("你好", "ni hao", UserWord.Kind.ADDED)
 
     // by name and arity, as the JVM sees the interface: settings and useHabits as their getter and setter
     private val table: Map<String, Door> = mapOf(
-        "getSettings/0" to answers(SETTINGS, againstKotlin = true) { settings = SETTINGS; settings },
+        "getSettings/0" to answers(SETTINGS) { settings = SETTINGS; settings },
         "setSettings/1" to answers(Unit) { settings = SETTINGS },
-        "getUseHabits/0" to answers(false, againstKotlin = true) { useHabits = false; useHabits },
+        "getUseHabits/0" to answers(false) { useHabits = false; useHabits },
         "setUseHabits/1" to answers(Unit) { useHabits = true },
         "learning/4" to answers(
             listOf(BackupResult(), LearningResult.Done(), false, LearningResult.Unavailable, LearningResult.Unavailable, LearningResult.Unavailable),
@@ -83,10 +81,9 @@ class NoDataDoorsTest {
             )
         },
         "context/8" to answers(false) { context(PINYIN, "你好") },
-        "getInkEnded/0" to answers(HandwritingSession.NO_PIECE, againstKotlin = true) { inkEnded },
-        "tableKeyboard/1" to answers(null, againstKotlin = true) { tableKeyboard(PINYIN) },
-        "tableKeys/1" to answers(emptySet<Char>(), againstKotlin = true) { tableKeys(PINYIN) },
-        // Kotlin's reads 生僻字's set from the data, and throws without it
+        "getInkEnded/0" to answers(Action.Ink.NO_PIECE) { inkEnded },
+        "tableKeyboard/1" to answers(null) { tableKeyboard(PINYIN) },
+        "tableKeys/1" to answers(emptySet<Char>()) { tableKeys(PINYIN) },
         "withheld/1" to answers(false) { withheld("臺") },
         "withheldOf/1" to answers(listOf(false, false)) { withheldOf(listOf("臺", "你")).toList() },
         "voiceSaid/3" to answers(Unit) { voiceSaid("你好", null, hinted = false) },
@@ -175,16 +172,6 @@ class NoDataDoorsTest {
         }
         // since no-fallback these run before a text pack is imported: the user's words left as they were
         assertEquals(before, files())
-    }
-
-    // those that touch no user data answer as Kotlin's engine with no data answers them
-    @Test
-    fun theDataFreeDoorsAnswerAsKotlinsEngineWithNoData() {
-        for ((name, door) in table.filterValues { it.againstKotlin }) {
-            val kotlin = Engines({ throw FileNotFoundException(it) }, null, offHostThread = null)
-            assertEquals(name, door.expected, runCatching { door.call(kotlin) }.getOrElse { throw AssertionError("$name threw", it) })
-            kotlin.close()
-        }
     }
 
     private fun rust(open: (String) -> Opened): EngineDoors = RustEngines(

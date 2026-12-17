@@ -5,28 +5,12 @@
 package org.fcitx.fcitx5.android.input.theme
 
 import org.fcitx.fcitx5.android.scene.look.KeyFill
-import org.fcitx.fcitx5.android.scene.look.KeyKind
-import org.fcitx.fcitx5.android.scene.look.KeyLabel
 import org.fcitx.fcitx5.android.scene.look.KeyPressed
 import org.fcitx.fcitx5.android.scene.look.Keys
 import org.fcitx.fcitx5.android.scene.look.NineSlice
 
-data class KeyStyle(val fill: KeyFill, val pressed: KeyPressed, val label: KeyLabel)
-
 /** Looked up: the key on its board (`qwerty/q`), a function key on every board, its kind. A single key's look covers only what it sets. Unknown names do nothing. */
 object KeyStyleResolver {
-
-    fun resolve(keys: Keys, board: String?, key: String?, kind: KeyKind): KeyStyle {
-        val own = if (board != null && key != null) keys.overrides["$board/$key"] else null
-        val all = if (key != null && KeyNames.isRole(key)) keys.overrides["${KeyNames.ALL}/$key"] else null
-        val style = keys.kind(kind)
-        return KeyStyle(
-            fill = own?.fill ?: all?.fill ?: style.fill,
-            pressed = own?.pressed ?: all?.pressed ?: style.pressed,
-            label = own?.label ?: all?.label ?: KeyLabel.Show,
-        )
-    }
-
     /** Each file once: the kinds', its own keys', its roles' every-board ones; a board-less keyboard gets kinds and roles alone. */
     fun imagesOn(keys: Keys, board: String?, names: Collection<String>): Set<NineSlice> {
         val out = LinkedHashSet<NineSlice>()

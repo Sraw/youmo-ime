@@ -10,5 +10,8 @@ publish.workspace = true
 # none: the platform's text measuring comes in through `engine::TextMeasurer`
 [dependencies]
 
+[dev-dependencies]
+youmo-golden = { path = "../golden" }
+
 [lints]
 workspace = true

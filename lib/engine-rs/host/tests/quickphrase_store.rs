@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The changes to the user's quick phrases as Kotlin's ime-core makes them (parity/panels/, written by ime-eval's
-//! ClipboardParityTest).
+//! The changes to the user's quick phrases as Kotlin's ime-core makes them (parity/panels/).
 
 #[path = "../../board/tests/keys/mod.rs"]
 mod keys;

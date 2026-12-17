@@ -1,5 +1,4 @@
-//! Handwriting over the keys held to the Kotlin host and engines: parity/keys/typist-ink, which ime-eval's
-//! TypistInkParityTest writes. A line's fields are apart by tabs; a line break typed is written `\n`.
+//! Handwriting over the keys held to the Kotlin host and engines: parity/keys/typist-ink. A line's fields are apart by tabs; a line break typed is written `\n`.
 
 use crate::tests::{NOW, ZONE};
 use crate::typist::{Key, Reply, Typist, nine_key};
@@ -93,8 +92,6 @@ fn run(t: &mut Typist, field: &mut Field, f: &[&str]) {
 fn ink_types_as_the_kotlin_host() {
     let keys = Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/keys");
     let input = std::fs::read_to_string(keys.join("typist-ink-in.txt")).unwrap();
-    let expected = std::fs::read_to_string(keys.join("typist-ink.tsv")).unwrap();
-    assert_eq!(input.lines().count(), expected.lines().count());
     let file = |name: &str| std::fs::read(keys.join("..").join(name)).unwrap();
     let (pinyin, stroke) = (file("fixture.data"), file("engine/files/engine/stroke.data"));
     let wubi = file("engine/files/engine/table/wbx.data");
@@ -112,9 +109,9 @@ fn ink_types_as_the_kotlin_host() {
     t.key(Key::Char('a'), true).unwrap();
     assert_eq!(t.end_input().unwrap().commit, "");
     t = Typist::open(&data, None, ZONE, NOW).unwrap();
-    for (n, (line, want)) in input.split_terminator('\n').zip(expected.split_terminator('\n')).enumerate() {
+    youmo_golden::hold_lines(keys.join("typist-ink-in.txt"), keys.join("typist-ink.tsv"), |line| {
         let f: Vec<&str> = line.split('\t').collect();
-        let said = match f[0] {
+        match f[0] {
             "words" => {
                 let mut words: Vec<String> =
                     t.learned_words().unwrap().iter().map(|w| format!("{} {}", w.text, w.pinyin)).collect();
@@ -131,7 +128,6 @@ fn ink_types_as_the_kotlin_host() {
                 let (text, shown) = (field.text.replace('\n', "\\n"), &field.shown);
                 format!("{text}\t{}\t{}\t{}", shown.preedit, t.ink_ended().unwrap(), shown.candidates.join(" "))
             }
-        };
-        assert_eq!(said, want, "typist-ink line {}: {line}", n + 1);
-    }
+        }
+    });
 }

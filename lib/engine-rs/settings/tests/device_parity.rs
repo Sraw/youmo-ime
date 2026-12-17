@@ -1,5 +1,5 @@
 //! The device's level and kernel as Kotlin's `DeviceProfile.of`, `decode` and `DeviceProfiles.load` decide them
-//! (parity/settings/device-*, written by ime-eval's DeviceProfileParityTest).
+//! (parity/settings/device-*).
 // contract: parity/settings/device-*, Kotlin DeviceProfile's answers as ime-eval wrote them
 
 use std::collections::{BTreeMap, HashMap};
@@ -7,15 +7,8 @@ use youmo_settings::device::{self, CoreFacts, CpuFacts, Profile, ProfileStore, S
 
 const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/settings");
 
-fn golden(input: &str, output: &str, each: impl Fn(&str) -> String) {
-    let input = std::fs::read_to_string(format!("{DIR}/{input}")).unwrap();
-    let expected = std::fs::read_to_string(format!("{DIR}/{output}")).unwrap();
-    let made: Vec<String> = input.lines().map(each).collect();
-    let expected: Vec<&str> = expected.lines().collect();
-    assert_eq!(made.len(), expected.len());
-    for (i, (m, e)) in made.iter().zip(&expected).enumerate() {
-        assert_eq!(m, e, "{output} line {}", i + 1);
-    }
+fn golden(input: &str, output: &str, each: impl FnMut(&str) -> String) {
+    youmo_golden::hold_lines(format!("{DIR}/{input}"), format!("{DIR}/{output}"), each);
 }
 
 /// `arm64 hwcap hwcap2` then each core `id:midr:capacity:maxFreq`, an unknown one empty; `-` for no core.

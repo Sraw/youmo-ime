@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! 生僻字屏蔽 as the Kotlin engine holds it (`parity/user/rare.tsv`, recorded by ime-eval's UserRareParityTest from
+//! 生僻字屏蔽 as the Kotlin engine holds it (`parity/user/rare.tsv` from
 //! `rare-in.txt` over `rare-pinyin.data` and `rare-levels.data`): levels, grids, choices parsed, changed and
 //! written, their gates, and the page's edits and searches, held to the Rust ones byte for byte.
 
@@ -182,7 +182,6 @@ fn rust_holds_rare_characters_as_kotlin_does() {
     let level_bytes = std::fs::read(parity("rare-levels.data")).expect("parity/user/rare-levels.data");
     let levels = CharLevels::open(&level_bytes, true).expect("the levels open");
     let input = std::fs::read_to_string(parity("rare-in.txt")).expect("parity/user/rare-in.txt");
-    let expected = std::fs::read_to_string(parity("rare.tsv")).expect("parity/user/rare.tsv");
     let mut actual = String::new();
     for line in input.lines() {
         let f: Vec<&str> = line.split('\t').collect();
@@ -198,10 +197,7 @@ fn rust_holds_rare_characters_as_kotlin_does() {
             _ => {}
         }
     }
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "rare.tsv line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "rare.tsv: lines");
+    youmo_golden::hold(parity("rare.tsv"), &actual);
 }
 
 // a save over a later version's file fails with nothing changed: the steps still to save and to take back
@@ -218,4 +214,19 @@ fn a_save_refused_changes_nothing() {
     assert_eq!(1, e.changes().len());
     assert_eq!(before, e.choice().format());
     assert!(e.undo(undo), "a step not saved is still taken back");
+}
+
+// 单字 of the dictionary and 笔画's list the same characters
+#[test]
+fn a_character_no_reading_knows_counts_once_in_its_group_however_many_lists_have_it() {
+    let pinyin = std::fs::read(parity("rare-pinyin.data")).expect("parity/user/rare-pinyin.data");
+    let data = PinyinData::open(&pinyin, true).expect("the data opens");
+    let level_bytes = std::fs::read(parity("rare-levels.data")).expect("parity/user/rare-levels.data");
+    let levels = CharLevels::open(&level_bytes, true).expect("the levels open");
+    let unread = (0x3400..0x30000)
+        .find(|&cp| levels.of(cp) == Some(Level::L3) && data.char_readings.of(cp, false).is_empty())
+        .expect("one of no reading");
+    let group = Level::GRID.iter().position(|&l| l == Level::L3).unwrap();
+    let grid = RareGrid::copy(&levels, &data.char_readings, [unread, unread], |_| true);
+    assert_eq!((grid.unread[group], grid.unread.iter().sum::<i32>()), (1, 1));
 }

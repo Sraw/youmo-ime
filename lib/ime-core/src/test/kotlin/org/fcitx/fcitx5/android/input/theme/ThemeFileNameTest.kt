@@ -34,9 +34,6 @@ class ThemeFileNameTest {
         assertTrue(ThemeFileName.isZip("a.ZIP"))
         assertFalse(ThemeFileName.isZip("a.flex"))
         assertFalse(ThemeFileName.isZip(null))
-        assertEquals("海风", ThemeFileName.base("海风.bds"))
-        assertEquals("a.b", ThemeFileName.base("dir/a.b.ssf"))
-        assertEquals(".ssf", ThemeFileName.base(".ssf"))
     }
 
     @Test

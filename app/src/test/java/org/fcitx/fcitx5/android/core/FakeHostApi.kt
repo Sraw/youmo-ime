@@ -21,13 +21,12 @@ import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CardReading
 import org.fcitx.fcitx5.android.engine.reading.CharCard
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceSet
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.user.RareGrid
-import org.fcitx.fcitx5.android.host.HostCore
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
+import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.voice.VoiceEdits
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
@@ -229,11 +228,11 @@ class FakeHostApi : HostApi {
         englishWords.removeAll { it.text in texts }
     }
 
-    override suspend fun importUserWords(lines: Sequence<String>, fileName: String): Engines.Imported {
+    override suspend fun importUserWords(lines: Sequence<String>, fileName: String): ImportLayer.Imported {
         // a file's lines may be read only once
         val count = lines.count()
         calls += "importUserWords($count, $fileName)"
-        return Engines.Imported(0, 0, count)
+        return ImportLayer.Imported(0, 0, count)
     }
 
     val importBatches: MutableList<ImportLayer.Batch> = CopyOnWriteArrayList()
@@ -358,12 +357,12 @@ class FakeHostApi : HostApi {
         return candidatesCached.predicting
     }
 
-    override suspend fun clearTyped(keyboard: (im: String) -> Any?): HostCore.Retyping? {
+    override suspend fun clearTyped(keyboard: (im: String) -> Any?): Retyping? {
         calls += "clearTyped()"
         return null
     }
 
-    override suspend fun retype(typing: HostCore.Retyping, keyboard: Any?): Boolean {
+    override suspend fun retype(typing: Retyping, keyboard: Any?): Boolean {
         calls += "retype(${typing.im})"
         return false
     }

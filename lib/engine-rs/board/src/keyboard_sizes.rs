@@ -192,3 +192,46 @@ pub fn layout_row_units(layout: &Layout, fragments: &OMap<String, Fragment>, env
 pub fn ime_room(display_height: i32, status_bar: i32, ime_nav: i32, flush: bool) -> i32 {
     display_height - status_bar - if flush { 0 } else { ime_nav }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FOLLOWING: Setting = Setting { follow: true, portrait: 30, landscape: 49 };
+
+    fn sizes(height: Setting) -> KeyboardSizes {
+        let none = Setting { follow: false, portrait: 0, landscape: 0 };
+        KeyboardSizes {
+            height,
+            side_padding: none,
+            bottom_padding: none,
+            bottom_flush: false,
+            theme: ThemeSizes::default(),
+        }
+    }
+
+    // @Uat("LS-51")
+    #[test]
+    fn turned_a_level_is_a_row_of_the_table() {
+        let rows = |large| LEVELS.map(|l| landscape_row_dp(l[1].into(), large));
+        assert_eq!([34.0, 41.0, 48.0, 54.0, 59.0], rows(false));
+        assert_eq!([48.0, 52.0, 56.0, 60.0, 64.0], rows(true));
+        // between two levels, straight between their rows; past the ends, to the floor
+        assert_eq!([44.0, 51.0, 28.0], [45.0, 52.0, 10.0].map(|l| landscape_row_dp(l, false)));
+    }
+
+    // @Uat("LS-51", "ST-10")
+    #[test]
+    fn turned_the_row_is_the_same_on_every_screen_of_a_kind() {
+        let standard = sizes(FOLLOWING);
+        for screen in [360, 393, 448] {
+            assert_eq!(192, standard.height_px(screen, true, 1.0, false), "{screen}");
+        }
+        for screen in [673, 841, 800, 1280] {
+            assert_eq!(224, standard.height_px(screen, true, 1.0, true), "{screen}");
+        }
+        assert_eq!(528, standard.height_px(1080, true, 2.75, false));
+        // upright, a percent of the screen's height
+        assert_eq!(851 * 30 / 100, standard.height_px(851, false, 1.0, true));
+    }
+}

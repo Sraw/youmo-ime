@@ -551,6 +551,18 @@ class JvmTest(unittest.TestCase):
         self.assertEqual({"ST-01": [("org.x.PopupTest", "before")], "ST-22": [("org.x.PopupTest$Dialog", "inner")],
                           "ST-02": [("org.x.PopupTest", "after")], "ST-03": [("org.x.SecondTest", "other")]}, found)
 
+    def test_rust_tests_count_by_the_uat_above_them_their_results_from_cargos_output(self):
+        self.write("rs/board/src/pairs.rs", '#[cfg(test)]\nmod tests {\n    // @Uat("KB-26", "KB-27")\n    // why\n    #[test]\n'
+                   '    fn a_bracket() {\n    }\n\n    #[test]\n    fn untagged() {}\n}\n')
+        self.write("rs/target/x.rs", '// @Uat("KB-28")\n#[test]\nfn built() {}\n')
+        found = uat.cargo_uat_tests([os.path.join(self.tmp.name, "rs")])
+        self.assertEqual({"KB-26": [("cargo", "a_bracket")], "KB-27": [("cargo", "a_bracket")]}, found)
+        log = self.write("test.log", "running 2 tests\ntest pairs::tests::a_bracket ... ok\ntest untagged ... FAILED\n")
+        self.assertEqual({("cargo", "a_bracket"): ("通过", None, ""), ("cargo", "untagged"): ("失败", None, "")},
+                         uat.cargo_results(log))
+        self.assertEqual(("通过", "cargo.a_bracket"), uat.jvm_record(found, uat.cargo_results(log))["KB-26"])
+        self.assertEqual({}, uat.cargo_results(log + ".none"))
+
     def test_needs_names_each_test_by_its_own_uat(self):
         found = {"WD-19": [("org.x.LexiconUatTest", "aPhrase")], "WD-35": [("org.x.LexiconUatTest", "clear")]}
         cases = {"WD-35": "jvm:LexiconUatTest.clear、LexiconUatTest.aPhrase、LexiconUatTest.gone、LexiconUatTest",
@@ -812,6 +824,27 @@ class JvmTest(unittest.TestCase):
         self.assertEqual(["KB-02: its **JVM** line names gone, which is no test",
                           "KB-02: its **JVM** line names a short…, which is no test"],
                          uat.jvm_name_problems(lines, functions))
+
+    def test_a_jvm_line_names_a_test_without_its_class_and_a_rust_one(self):
+        self.write("app/src/test/java/KeysTest.kt", "class KeysTest {\n    fun theKeysAreReadAsTyped() {}\n}\n")
+        self.write("lib/engine-rs/core/src/keys.rs", "#[test]\n// @Uat(\"KB-01\")\n#[cfg(unix)]\n"
+                   "fn the_keys_are_read_as_typed() {}\nfn the_keys_are_read_by_this() {}\n#[test]\nfn read_back() {}\n")
+        kotlin, rust = uat.test_functions(self.tmp.name), uat.rust_tests(self.tmp.name)
+        lines = {"KB-01": "- **JVM**：`theKeysAreReadAsTyped`、`.theKeysAreRead…`、Rust `the_keys_are_read_as_typed`、"
+                          "`keys::the_keys_are_read_as_typed`，`side_marks`、`getRecommendedTimeoutMillis`、Rust `read_back`",
+                 "KB-02": "- **JVM**：`.theKeysAreReadAsTapped`、Rust `the_keys_are_read_as_tapped`、`keys::gone_is_the_test`、"
+                          "`the_keys_are_read_by_this`、Rust `read_on`"}
+        self.assertEqual([f"KB-02: its **JVM** line names {name}, which is no test"
+                          for name in ("theKeysAreReadAsTapped", "the_keys_are_read_as_tapped", "gone_is_the_test",
+                                       "the_keys_are_read_by_this", "read_on")],
+                         uat.jvm_name_problems(lines, kotlin, rust))
+
+    def test_a_case_naming_no_test_class_is_a_problem_on_any_line(self):
+        self.write("app/src/test/java/KeysTest.kt", "class KeysTest {\n    class InnerTest\n}\n")
+        self.write("ios/Tests/BoardTests.swift", "final class BoardTests: XCTestCase {}\n")
+        texts = {"02-x.md": "`KeysTest.address` `KeysTest$InnerTest`\n`BoardTests`\n- 见 `GoneTest`，`GoneTest.a`\n"}
+        self.assertEqual(["02-x.md:3: names GoneTest, which is no test class"] * 2,
+                         uat.class_name_problems(texts, uat.test_classes(self.tmp.name)))
 
     def test_a_case_with_a_jvm_line_and_no_script_runs_on_the_jvm_by_its_uat_tests(self):
         self.write("uat/scripts/99-x.py", 'from uat import case\n\n\ncase("XX-03", needs="manual:x")(lambda d: None)\n')
@@ -1570,61 +1603,6 @@ class EngineProbeTest(unittest.TestCase):
                     "failed=none", "failed=java.lang.UnsatisfiedLinkError: dlopen failed, library not found")))
         with mock.patch.object(uat, "G12", False):
             uat.engine_check(self.device("anything"))
-
-
-
-class DoorBenchTest(unittest.TestCase):
-    """door_bench.py's R4 verdict: ratios per pair, the first runs skipped in run id order, n/a below 3 pairs"""
-
-    def verdict(self, rows, skip=1):
-        import door_bench
-        with tempfile.TemporaryDirectory() as tmp:
-            f = os.path.join(tmp, "x.keys.tsv")
-            with open(f, "w") as fh:
-                fh.write("run\tpath\ttotal_ns\tcore_ns\tcalls\tfirst_after_commit\n")
-                for run, path, ms in rows:
-                    fh.write(f"{run}\t{path}\t{int(ms * 1e6)}\t{int(ms * 5e5)}\t1\t0\n")
-            out = io.StringIO()
-            with mock.patch.object(sys, "argv", ["door_bench.py", f, "--boot", "200", "--skip-runs", str(skip)]), \
-                    contextlib.redirect_stdout(out):
-                door_bench.main()
-            return out.getvalue()
-
-    def test_fewer_than_three_pairs_is_no_verdict(self):
-        out = self.verdict([(r, p, 1.0 if p == "kotlin" else 0.5) for r in "012" for p in ("kotlin", "jna")])
-        self.assertIn("runs skipped: 0", out)
-        self.assertIn("jna/kotlin p95: pairs 2", out)
-        self.assertIn("n/a", out)
-
-    def test_runs_are_skipped_by_number_not_by_text(self):
-        rows = [(r, p, (100.0 if r == "9" else 0.5) if p == "jna" else 1.0) for r in ("9", "10", "11", "12")
-                for p in ("kotlin", "jna")]
-        out = self.verdict(rows)
-        self.assertIn("runs skipped: 9", out)
-        self.assertIn("jna/kotlin p95: pairs 3, median 0.500", out)
-        self.assertIn("not worse", out)
-
-    def test_each_pair_is_its_own_ratio(self):
-        kotlin = {"1": 1.0, "2": 10.0, "3": 100.0}
-        rows = [(r, "kotlin", ms) for r, ms in kotlin.items()] + [(r, "jna", ms * 1.1) for r, ms in kotlin.items()]
-        out = self.verdict(rows + [("0", "kotlin", 1.0), ("0", "jna", 1.0)])
-        self.assertIn("jna/kotlin p95: pairs 3, median 1.100", out)
-        self.assertIn("WORSE", out)
-
-
-class DoorRunTest(unittest.TestCase):
-    """door_run.py refuses an --out that already has the block's pairs: two runs' run ids would merge"""
-
-    def test_a_block_already_in_the_out_dir_is_refused_before_any_run(self):
-        import door_run
-        with tempfile.TemporaryDirectory() as tmp:
-            args = SimpleNamespace(limit=None, pairs=5, parity=False, out=tmp, cool=33)
-            name = door_run.name_of("G1", {})
-            open(os.path.join(tmp, f"{name}.keys.tsv"), "w").close()
-            with mock.patch.object(door_run, "instrument", side_effect=AssertionError("ran")), \
-                    self.assertRaises(SystemExit) as refused:
-                door_run.block("G1", args)
-            self.assertIn("already in", str(refused.exception))
 
 
 class BoardRecordTest(unittest.TestCase):

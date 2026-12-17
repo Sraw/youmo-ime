@@ -15,11 +15,8 @@ import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries.Unread
 import org.fcitx.fcitx5.android.data.pinyin.dict.TextDictionary
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.runtime.Engines
+import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
-import org.fcitx.fcitx5.android.engine.learn.LearnState
-import org.fcitx.fcitx5.android.engine.learn.backup.BackupHead
-import org.fcitx.fcitx5.android.engine.learn.backup.LearnBackup
 import org.fcitx.fcitx5.android.engine.user.DictionaryFormat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,7 +44,7 @@ class PinyinDictionaryFragmentTest {
         var got: List<String>? = null
         importWordsFrom("鲸.scel", { scel.inputStream() }) { lines ->
             got = lines.toList()
-            Engines.Imported(0, 0, 0, imported = 1)
+            ImportLayer.Imported(0, 0, 0, imported = 1)
         }
         // u32 0 syllables; 1 word of a's (0) and ai's (1) syllables, "鲸园", 2 bytes more: its count
         assertEquals(listOf("鲸园 a'ai 120"), got)
@@ -71,7 +68,7 @@ class PinyinDictionaryFragmentTest {
         assertFalse(tooLargeForUser(USER_MAX_WORDS, 0))
         assertTrue(tooLargeForUser(USER_MAX_WORDS + 1, 0))
         // words without pinyin are the user dictionary's too: counted
-        val textOnly = DictionaryFormat.analyse({ "你好 ni'hao\n幽默\n搭子\n".byteInputStream() })
+        val textOnly = folder.newFile().apply { writeText("你好 ni'hao\n幽默\n搭子\n") }.let { DictionaryFormat.analyse(it, folder.newFile(), null, null) {} }
         assertEquals(2, (textOnly as DictionaryFormat.Detected).textOnly)
         assertEquals(3, words(textOnly))
         // the total: ten imports under the cap each are not ten times it
@@ -138,9 +135,9 @@ class PinyinDictionaryFragmentTest {
     // the user dictionary's export is a learning backup, restored as one; an older text export is still words
     @Test
     fun theExportIsKnownAsABackupAndAnEarlierOneAsWords() {
-        assertTrue(readAsWordList("youmo-words-20261021${LearnBackup.EXTENSION}"))
-        val backup = LearnBackup.bytes(BackupHead(0, 1, 2L, BackupHead.SAVED), LearnState(), emptyList(), emptyList())
-        val exported = incoming("youmo-words-20261021${LearnBackup.EXTENSION}", backup)
+        assertTrue(readAsWordList("youmo-words-20261021${LearningFiles.BACKUP_EXTENSION}"))
+        val backup = "FXLB".toByteArray() + byteArrayOf(0, 0, 0, 1)
+        val exported = incoming("youmo-words-20261021${LearningFiles.BACKUP_EXTENSION}", backup)
         assertTrue(exported.backup)
         assertFalse(exported.userExport)
         val earlier = incoming("youmo-words.txt", "# youmo-words 1\n幽默 you'mo\n".toByteArray())
@@ -152,7 +149,7 @@ class PinyinDictionaryFragmentTest {
         assertFalse(incoming("youmo-words.dict", "# youmo-words 1\n幽默 you'mo\n".toByteArray()).userExport)
         // named as one but cut short: never offered as words
         assertFalse(exported.brokenBackup)
-        assertTrue(incoming("youmo-words-20261021${LearnBackup.EXTENSION.uppercase()}", backup.copyOf(3)).brokenBackup)
+        assertTrue(incoming("youmo-words-20261021${LearningFiles.BACKUP_EXTENSION.uppercase()}", backup.copyOf(3)).brokenBackup)
         assertFalse(incoming("words.txt", "a".toByteArray()).brokenBackup)
     }
 
@@ -161,9 +158,9 @@ class PinyinDictionaryFragmentTest {
         var got: List<String>? = null
         val imported = importWordsFrom("sogou.txt", { utf16("幽默 you'mo\r\nyou mo 幽默\r\n").inputStream() }) { lines ->
             got = lines.toList()
-            Engines.Imported(2, 0, 0)
+            ImportLayer.Imported(2, 0, 0)
         }
-        assertEquals(Engines.Imported(2, 0, 0), imported)
+        assertEquals(ImportLayer.Imported(2, 0, 0), imported)
         assertEquals(listOf("幽默 you'mo", "you mo 幽默"), got!!.map { it.trim() }.filter { it.isNotEmpty() })
     }
 

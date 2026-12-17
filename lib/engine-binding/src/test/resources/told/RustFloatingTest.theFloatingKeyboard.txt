@@ -1,0 +1,61 @@
+Bounds(minDp=260, maxDp=1203)
+Size(widthDp=420, keysHeightPx=31, textScale=0.85, resize=1.0)
+Spot(x=0.5, y=1.0)
+false
+0.0 56.497746
+Spot(x=1.0, y=1.0)
+Spot(x=0.0, y=1.0)
+0.6411921
+-1407.7866
+37
+2367.0378
+-488.5127
+Slide
+Bounds(minDp=260, maxDp=420)
+Size(widthDp=260, keysHeightPx=383, textScale=0.85, resize=0.61904764)
+Spot(x=0.5, y=1.0)
+true
+0.0 0.0
+Spot(x=1.0, y=0.054158185)
+Spot(x=1.0, y=0.058592614)
+3.0337436
+49.539185
+0
+422.50644
+371.70624
+None
+Bounds(minDp=260, maxDp=420)
+Size(widthDp=420, keysHeightPx=685, textScale=0.85, resize=1.0)
+Spot(x=0.5, y=1.0)
+false
+0.0 938.875
+Spot(x=0.28292438, y=0.5266942)
+Spot(x=0.0, y=0.45147118)
+1.0
+60.5
+14
+2259.7249
+-128.8283
+Slide
+Bounds(minDp=260, maxDp=842)
+Size(widthDp=420, keysHeightPx=476, textScale=0.85, resize=1.0)
+Spot(x=0.5, y=1.0)
+false
+0.0 0.0
+Spot(x=0.3374573, y=1.0)
+Spot(x=0.21208908, y=1.0)
+1.0
+139.5
+266
+1269.1031
+-116.641174
+None
+Bounds(minDp=260, maxDp=729)
+Size(widthDp=377, keysHeightPx=24, textScale=0.85, resize=1.0)
+Spot(x=0.5, y=1.0)
+false
+677.659 369.41556
+Spot(x=0.9492274, y=0.38166496)
+Spot(x=1.0, y=0.0)
+0.010564322
+5140 more, 78515136184a7677becaac3ea4a4c2ef8ed050d10873ce1ac95959abaa545634

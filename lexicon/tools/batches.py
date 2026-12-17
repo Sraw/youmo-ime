@@ -4,9 +4,9 @@
   batches.py --pack P --candidates C --probe O --examples E --out DIR [--size N] [--lexicon DIR]
              [--brief] [--words W] [--first N] [--right-from N]
 
-P: a word pack, the candidates with their suggested readings (`ime-dict-tool pack`).
+P: a word pack, the candidates with their suggested readings (`youmo-dict pack`).
 C: the candidates' numbers (`ime-dict-tool words`).
-O: `ime-eval pinyin` over P's readings, a line each in P's order (the pinyin without its
+O: `youmo-eval pinyin` over P's readings, a line each in P's order (the pinyin without its
    apostrophes as the input): what the engine types for the reading now.
 E: `ime-dict-tool examples` over the same pages.
 A candidate the engine already types right alone, or one the lists decide, is left out: adding

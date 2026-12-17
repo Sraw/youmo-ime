@@ -5,12 +5,8 @@
 package org.fcitx.fcitx5.android.core
 
 import kotlinx.coroutines.test.runTest
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.runtime.Engines
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.nio.ByteBuffer
 
 class FakeHostApiTest {
 

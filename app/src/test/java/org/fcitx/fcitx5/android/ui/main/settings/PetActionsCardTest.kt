@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings
 
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.RustPetActions
 import org.fcitx.fcitx5.android.input.pet.PetActionStore
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.uat.PrefsRule
@@ -33,8 +34,8 @@ class PetActionsCardTest {
         prefs.set(actions, later)
         PetActionsCard.resetAll()
         assertEquals(later, actions.getValue())
-        prefs.set(actions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.Copy).serialize())
+        prefs.set(actions, RustPetActions.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.Copy).serialize())
         PetActionsCard.resetAll()
-        assertTrue(PetActionStore.parse(actions.getValue()).isEmpty)
+        assertTrue(RustPetActions.parse(actions.getValue()).isEmpty)
     }
 }

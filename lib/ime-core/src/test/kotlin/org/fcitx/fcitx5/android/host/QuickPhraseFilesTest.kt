@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.host
 
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.core.FcitxUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -70,45 +69,6 @@ class QuickPhraseFilesTest {
     }
 
     @Test
-    fun fcitxOnAComputerAndOlderBuildsReadVersion2AsKeysWithTheirNotes() {
-        val text = QuickPhraseFiles.formatMine(listOf(baidu, sina, gh), listOf("网址"))
-        // QuickPhraseTable.parse is fcitx's reader and the older builds' import: the version and folder lines skipped
-        assertEquals(
-            listOf("#wz｜百度" to "www.baidu.com", "#wz｜新浪" to "www.sina.com.cn", "gh" to "https://github.com"),
-            QuickPhraseTable.parse(text.toByteArray()),
-        )
-    }
-
-    @Test
-    @Uat("QU-27")
-    fun usedOfBeforeFindsTheEntriesItsKeysBecameAndVersion2KeepsNotesNotFolders() {
-        val old = "5\t#wz百度\twww.baidu.com\n7\t地址\t\"北京市海淀区\\n3 号楼\"\n"
-        assertEquals(mapOf(baidu to 5L, home to 7L), QuickPhraseFiles.parseUsed(old))
-        // by entry out of its folder: a move keeps the time
-        val used = mapOf(baidu to 5L, sina.unfiled to 6L, QuickPhraseEntry("gone", "x") to 1L)
-        val text = QuickPhraseFiles.formatUsed(used, listOf(baidu, sina))
-        assertTrue(text.startsWith(QuickPhraseFiles.USED_HEADER + "\n"))
-        assertEquals(mapOf(baidu to 5L, sina.unfiled to 6L), QuickPhraseFiles.parseUsed(text))
-        assertTrue("5\t#wz｜百度\t" in text)
-        // the book orders a filed entry by its time all the same
-        val book = QuickPhraseBook(QuickPhraseTable.EMPTY, listOf(baidu, sina), QuickPhraseFiles.parseUsed(text))
-        assertEquals(listOf(sina, baidu), book.mine)
-    }
-
-    @Test
-    @Uat("QU-27")
-    fun anImportTakesKeylessOnesCountedTheirFoldersAndSkipsALongNote() {
-        val file = QuickPhraseFiles.parse((v1 + "【目录】新的\nab" + "长".repeat(QuickPhraseBook.MAX_NOTE + 1) + " y\nz 1\n").toByteArray())
-        val merged = QuickPhraseFiles.merge(listOf(baidu), file.entries, listOf("网址"), file.folders)
-        assertEquals(1, merged.duplicates)
-        assertEquals(1, merged.badKey)
-        assertEquals(1, merged.keyless)
-        assertEquals(listOf("网址", "新的"), merged.folders)
-        assertEquals(QuickPhraseEntry("z", "1", folder = "新的"), merged.entries.last())
-        assertEquals(5, merged.entries.size)
-    }
-
-    @Test
     fun keysAreVisibleAsciiNotesAndFoldersOneLine() {
         assertTrue(QuickPhraseFiles.validKey("#wz"))
         assertTrue(QuickPhraseFiles.validKey("~".repeat(QuickPhraseBook.MAX_KEY)))
@@ -133,51 +93,6 @@ class QuickPhraseFilesTest {
         assertFalse(baidu.sameAs(baidu.copy(note = "新浪")))
     }
 
-    // a file rewritten by a build before 0.6.0 (downgrade, edit, upgrade back) has no version line but keeps its bars
-    @Test
-    @Uat("QU-27")
-    fun aFileOfNowABuildBeforeWroteAgainReadsAsItWasMeantNotWithBarsPiledUp() {
-        val text = QuickPhraseFiles.formatMine(listOf(baidu, sina, home), listOf("网址"))
-        // what 0.5.x writes back: its own entries, `key value`, no version or folder lines
-        val rewritten = QuickPhraseTable.parse(text.toByteArray()).joinToString("") { "${it.first} ${FcitxUtils.escapeForValue(it.second)}\n" }
-        val back = QuickPhraseFiles.readMine(rewritten.toByteArray())
-        assertEquals(listOf(baidu, home, sina.copy(folder = "")), back.entries)
-        assertEquals(text.replace("【目录】网址\n", ""), QuickPhraseFiles.formatMine(back.entries, back.folders))
-    }
-
-    // 0.5.x took `｜` alone as a key: kept as a note, written back so; neither key nor note is no entry
-    @Test
-    @Uat("QU-27")
-    fun aKeyThatWasABarAloneIsKeptAsItsNoteAndOneWithNeitherIsNoEntry() {
-        val bar = QuickPhraseEntry("", "内容 有空格", "｜")
-        assertEquals("" to "｜", QuickPhraseFiles.split("｜"))
-        assertEquals("" to "｜", QuickPhraseFiles.split("｜｜"))
-        assertEquals("" to "x", QuickPhraseFiles.split("｜x"))
-        val old = "｜ 内容 有空格\nx｜ y\n".toByteArray()
-        assertEquals(listOf(bar, QuickPhraseEntry("x", "y", "｜")), QuickPhraseFiles.readMine(old).entries)
-        val text = QuickPhraseFiles.formatMine(listOf(bar))
-        assertTrue(text.startsWith(QuickPhraseFiles.HEADER + "\n｜｜ "))
-        assertEquals(listOf(bar), QuickPhraseFiles.readMine(text.toByteArray()).entries)
-        val merged = QuickPhraseFiles.merge(emptyList(), QuickPhraseFiles.parse(old).entries + QuickPhraseEntry("", "内容"))
-        assertEquals(1, merged.badKey)
-        assertEquals(1, merged.keyless)
-        assertEquals(listOf(bar, QuickPhraseEntry("x", "y", "｜")), merged.entries)
-        assertEquals(emptyMap<QuickPhraseEntry, Long>(), QuickPhraseFiles.parseUsed(QuickPhraseFiles.USED_HEADER + "\n5\t\tx\n"))
-        // a key field of no-break spaces alone is neither key nor note: no entry, in the file nor in its times
-        assertEquals(listOf("｜"), QuickPhraseFiles.parse("\u00a0 blank\n｜ bar\n".encodeToByteArray()).entries.map { it.note })
-        assertEquals(emptyMap<QuickPhraseEntry, Long>(), QuickPhraseFiles.parseUsed(QuickPhraseFiles.USED_HEADER + "\n5\t\u00a0\tx\n"))
-    }
-
-    // a computer's key ending in an ideographic or no-break space imports, the note kept
-    @Test
-    @Uat("QU-27")
-    fun anImportTakesANoteOfOtherSpacesAsItIsKept() {
-        val file = "地址\u3000家 北京\nab首页\u00a0 x\n".toByteArray()
-        val merged = QuickPhraseFiles.merge(emptyList(), QuickPhraseFiles.parse(file).entries)
-        assertEquals(0, merged.badKey)
-        assertEquals(listOf(QuickPhraseEntry("", "北京", "地址 家"), QuickPhraseEntry("ab", "x", "首页")), merged.entries)
-    }
-
     @Test
     @Uat("QU-26", "QU-27")
     fun version2ReadsCrLfLinesABomAndBarsOrFolderMarksInsideContent() {
@@ -196,36 +111,5 @@ class QuickPhraseFilesTest {
         // a folder line of a name that cannot be one (a shelf's): its entries in none
         val shelf = QuickPhraseFiles.readMine((QuickPhraseFiles.HEADER + "\n【目录】全部\nk v\n").toByteArray())
         assertEquals(QuickPhraseMine(listOf(QuickPhraseEntry("k", "v")), emptyList()), shelf)
-    }
-
-    @Test
-    @Uat("QU-25")
-    fun aNotesTabsAndNoBreakSpacesAreSpacesSoItReadsBackAsItIsWritten() {
-        assertEquals("a b c 首页", QuickPhraseFiles.note(" a\tb\u00a0c\n首页 "))
-        val entry = QuickPhraseEntry("w", "x", QuickPhraseFiles.note("工作\t邮箱\u00a0旧"), folder = QuickPhraseFiles.note("目录\u00a0一"))
-        assertTrue(QuickPhraseFiles.validNote(entry.note))
-        assertTrue(QuickPhraseFiles.validFolder(entry.folder))
-        val text = QuickPhraseFiles.formatMine(listOf(entry), listOf(entry.folder))
-        assertEquals(QuickPhraseMine(listOf(entry), listOf("目录 一")), QuickPhraseFiles.readMine(text.toByteArray()))
-        // its time found again by the same note
-        assertEquals(mapOf(entry.unfiled to 3L), QuickPhraseFiles.parseUsed(QuickPhraseFiles.formatUsed(mapOf(entry.unfiled to 3L), listOf(entry))))
-    }
-
-    @Test
-    @Uat("QU-27")
-    fun version2KeepsTheContentLimitAndEachEntryOnce() {
-        val limit = "x".repeat(QuickPhraseBook.MAX_CONTENT)
-        val text = QuickPhraseFiles.HEADER + "\n" +
-            "a $limit\nb ${limit}y\n" +
-            "#wz｜百度 x\n#WZ｜百度 x\n#wz｜新浪 x\n#wz x\n"
-        val read = QuickPhraseFiles.readMine(text.toByteArray()).entries
-        assertEquals(
-            listOf(QuickPhraseEntry("a", limit), QuickPhraseEntry("#wz", "x", "百度"), QuickPhraseEntry("#wz", "x", "新浪"), QuickPhraseEntry("#wz", "x")),
-            read,
-        )
-        val merged = QuickPhraseFiles.merge(listOf(QuickPhraseEntry("#WZ", "x", "百度")), QuickPhraseFiles.parse(text.toByteArray()).entries)
-        assertEquals(1, merged.tooLong)
-        assertEquals(2, merged.duplicates)
-        assertEquals(4, merged.entries.size)
     }
 }

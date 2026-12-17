@@ -4,8 +4,6 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-
 /** Half-typed input when a key does something other than typing (a symbol, quick phrase, unicode); fcitx is reset after either way. */
 object PendingInputPolicy {
 
@@ -28,16 +26,5 @@ object PendingInputPolicy {
         hasPreedit && address -> Resolution.CommitAsTyped
         hasPreedit -> Resolution.SelectFirstCandidate
         else -> Resolution.None
-    }
-
-    /** In an [address] field, as the address keys are (a digit would pick, `_` be ——); letters, space and keys the input method reads as its own go through. */
-    fun typesAsIs(key: String, address: Boolean, reads: (Int) -> Boolean = { false }): Boolean {
-        if (!address || key.codePointCount(0, key.length) != 1) return false
-        val c = key.codePointAt(0)
-        return when {
-            Character.isLetter(c) || Character.isWhitespace(c) || Character.isISOControl(c) -> false
-            Character.getType(c) == Character.PRIVATE_USE.toInt() -> false
-            else -> !reads(c)
-        }
     }
 }

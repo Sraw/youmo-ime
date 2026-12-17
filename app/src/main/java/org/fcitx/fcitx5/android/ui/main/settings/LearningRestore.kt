@@ -15,10 +15,9 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupHead
-import org.fcitx.fcitx5.android.engine.learn.backup.LearnBackup
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
-import org.fcitx.fcitx5.android.engine.user.WordListFiles
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.input.learning.failedMessage
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.utils.formatDateTime
@@ -103,7 +102,7 @@ internal class LearningRestore(
                 // the picker takes any file: a wrong one (a video) is told from its head, never read whole, a backup read with a bound
                 val bytes = withContext(Dispatchers.IO) {
                     ctx.contentResolver.openInputStreamOrThrow(uri).use { input ->
-                        input.readPicked(HEAD, MAX_BACKUP) { LearnBackup.isBackup(it) || WordListFiles.isUserExport(it) }
+                        input.readPicked(HEAD, MAX_BACKUP) { ImportedText.isLearningBackup(it) || ImportedText.isUserExport(it) }
                     }
                 }
                 if (bytes == null) {

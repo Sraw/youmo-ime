@@ -13,7 +13,7 @@
 ### VO-37 [P1] 麦克风权限：拒绝、关掉对话框、转屏、不再询问
 - **前提**：B0（导入了语音包），刚重置，没给过麦克风权限；真机或模拟器。
 - **操作**：长按空格，请求时点对话框外面关掉它；再长按，点"拒绝"；再长按，对话框显示时转屏再点"允许"，按住说话。重置后拒绝两次（Android 10 上勾"不再询问"后拒绝），再长按空格。
-- **预期**：关掉或拒绝时请求页关掉、回到输入框，不打开应用设置、不开麦；转屏后点允许照常能说，不弹应用设置页；拒绝两次以后系统不再弹对话框，直接打开本应用的应用信息页，不开麦，请求页不留在最近任务里。
+- **预期**：关掉或拒绝时请求页关掉、回到输入框，不打开应用设置、不开麦（第一次点"拒绝"什么都不提示；点外面关掉的、第二次点"拒绝"的，回到键盘后上方提示「语音输入要先允许使用麦克风：…」，没有键盘就不提示；很慢的手机上请求页 1.5 秒还没出来时会先出这条提示，页面随后照常打开）；转屏后点允许照常能说，不弹应用设置页；拒绝两次以后系统不再弹对话框，直接打开本应用的应用信息页，不开麦，请求页不留在最近任务里。重置后在 **设置 → 语音输入 → 试一试灵敏度** 里拒绝两次的，第一次长按空格回到键盘后出同样的提示，再长按打开应用信息页。对话框显示时按 Home、到别的应用里再长按空格，请求框回到最前面，键盘上方什么都不说。
 - 手工跑（系统权限对话框的几种关法），不在自动跑里。
 
 ### VO-02 [P0] 按住空格说话，松开上屏
@@ -71,7 +71,7 @@
 - **前提**：B0-语音，在 **词库与短语 → 用户词库 → 屏蔽的词** 里加「天气」。
 - **操作**：按住空格说"今天天气很好"，松开。
 - **预期**：结果里没有「天气」这个词。
-- **JVM**：`VoiceUatTest.aBlockedWordIsNotTypedFromVoice`（屏蔽「天气」：带它成词的候选被跳过，都带时屏蔽后再搜（`lib/ime-core` 的确定链））；模拟器上（导入了语音包）也跑一遍，看真的识别流（热词/屏蔽词）改了听出的结果。
+- **JVM**：`cargo test` 的 `a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again`；模拟器上（导入了语音包）也跑一遍，看真的识别流（热词/屏蔽词）改了听出的结果。
 
 ### VO-11 [P0] 密码框里不能语音输入
 - **前提**：B0-语音，点「密码」框。
@@ -142,7 +142,7 @@
 - **前提**：B0-语音，按 VO-20 让语音听出「汪小明」。
 - **操作**：打开 **用户词库**，删掉「汪小明」；回测试页说"汪小明明天来"。
 - **预期**：不再偏向「汪小明」（多半又是「王小明」）。
-- **JVM**：`VoiceUatTest.aWordDeletedOrBlockedIsNotListenedFor`（删了不进热词；屏蔽的进屏蔽表，带它的识别结果被跳过（`lib/ime-core` 的确定链；听不听得出是 `~/voice-eval` 的基准））；设备上不跑。
+- **JVM**：`VoiceUatTest.aWordBlockedIsNotListenedFor`、`cargo test` 的 `a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again`；设备上不跑。
 
 ### VO-22 [P1] 不用我的输入习惯时语音也不偏向你的词，恢复后照旧
 <!-- learning: U-93 F2656 -->
@@ -155,7 +155,7 @@
 - **前提**：B0-语音。
 - **操作**：长按空格说"今天天气很好"，说到"好"时就松开；再用"我们走吧"做一遍。
 - **预期**：框里分别是「今天天气很好」「我们走吧」，最后一个字没丢（松开后还录 0.3 秒）。
-- **JVM**：`VoiceHoldUatTest.theTailCountsFromTheLiftAndTypesOnceRecorded`（松开时 `finish` 收到这次 ACTION_UP 的时间；马上显示「识别中…」；续录完之前不上屏，之后上屏（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`）），加上 `VoiceCaptureEndTest`（从松手的帧起 4800 帧、停在整窗边界、没有时间戳时从已读算、时间戳的限幅、超出缓冲的时间戳不信；松手后 1 s 没有新采样兜底；`lib/ime-core`）。
+- **JVM**：`VoiceHoldUatTest.theTailCountsFromTheLiftAndTypesOnceRecorded`（松开时 `finish` 收到这次 ACTION_UP 的时间；马上显示「识别中…」；续录完之前不上屏，之后上屏（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`）），加上 。
 - **模拟器**：播 `jintian`、`zouba`，用 sendevent 直接写触摸屏按住空格、到时抬起，抬起定在语音结束（片段的 `<clip>.json`）前约 450 ms：在设备上从片段麦克风开始放片段时的「voice clip started」一行起算（等这行的 logcat 先起，再排片段），抬起仍用 sendevent。
   - **判定只看上屏的字**：每段数 3 次，3 次都对才通过；≥ 2 次不对就是设计说的"红"（记为失败，结果里写"红"）；只错 1 次也记失败（"不稳定"）。要调试版的片段麦克风，R15 没有，跑不了。
   - 有调试日志（`voice capture:` 一行）时，从它算实际偏移：`stopAt − 0.3 s`（片段麦克风下没有时间戳）− (片段麦克风那行的 `frame` + E × 16000)；不在 [−500, −400] ms 的这次不算，日志里没有语音段的也不算，最多 10 次；不在区间时下一次的抬起挪偏差的一半。
@@ -166,7 +166,7 @@
 - **前提**：B0-语音。
 - **操作**：手机放桌上约 50 cm，长按空格小声说"我们走吧"，松开。
 - **预期**：框里是「我们走吧」，不是"没有听清"。
-- **JVM**：`VoiceGainTest`（全部：与 tailquiet 的 `Gain2` 金样本逐样本一致；−55 dBFS 抬到约 −35，最多 +20 dB；正常音量原样不动；突然很响也不削波；咔哒之后 1 s 内回到 +15 dB 以上；开头 3 个有声的窗不算（麦克风起来前的全零不占）；短读按样本数衰减、单样本的读直接到增益；全零进全零出；`lib/ime-core`）。
+- **JVM**：`cargo test` 的 `gain_as_the_measured_one_sample_for_sample`。
 - **模拟器**：播 `zouba-q44`、`nihao-q44`（衰减 44 dB），结果分别要是「我们走吧」「你好」。判定同 VO-23，只看上屏的字：每段 3 次都对才通过，≥ 2 次不对为红。有调试日志时，env 峰值要在 −65 到 −50 dBFS 之间（片段本身的峰值在 −55 ± 1）、该处增益 ≥ +15 dB，否则这次电平不对，不算，重来，最多 10 次。
 - **真机（发版时）**：真麦克风下真的小声说话、有真实底噪时增益是否够、底噪会不会被抬上来，片段的衰减模拟不了。这条在发版的真机清单里（uat/README.md「设备」）。
 
@@ -174,14 +174,14 @@
 - **前提**：B0-语音。
 - **操作**：在有风扇或空调声的屋里（约 −60 dBFS），手机放桌上约 50 cm，长按空格小声说"我们走吧"，松开。
 - **预期**：框里是「我们走吧」，不是"没有听清"。
-- **JVM**：`VoiceQuietTest`（部分：真实片段叠房间底噪的金样本，小声中文、底噪上的小声英文都打字，底噪本身识别成的「I'm sorry.」不打；`lib/ime-core`）。
+- **JVM**：`cargo test` 的 `quiet_golden_cases`。
 - **模拟器**：播 `zouba-q44-room`、`nihao-q44-room`（VO-24 的片段叠上 `room` 的粉红噪声，噪声贯穿整段），判定同 VO-24。
 
 ### VO-33 [P1] 正常音量单说一个英文词
 - **前提**：B0-语音。
 - **操作**：长按空格，正常音量只说"OK"，松开。
 - **预期**：框里是「OK」或「Okay」，不是"没有听清"。
-- **JVM**：`VoiceQuietTest.goldenCases`（部分：正常电平下单独成段的「Okay」「No」「Yes」「Hi」都打字；`lib/ime-core`）。
+- **JVM**：`cargo test` 的 `quiet_golden_cases`。
 - **模拟器**：播 `ok`（Kokoro 的英文声音说的 OK），结果要是「OK」或「Okay」（不计句末标点、大小写）。
 
 ### VO-25 [P1] 松开后马上再按
@@ -195,7 +195,7 @@
 - **前提**：B0-语音。
 - **操作**：长按空格（不说话），看提示；出现「正在听…」后说"你好"，松开。（真机，手机连着电脑的 adb，Android 12+）先 `adb shell cmd sensor_privacy enable 0 microphone` 关掉麦克风，好让麦克风先开不起来（2 秒后可能显示「麦克风没有声音」，同 VO-27，照常继续）；再长按空格，手指上滑到「松开手指，取消输入」并停住，在电脑上 `adb shell cmd sensor_privacy disable 0 microphone` 打开麦克风，对着手机出点声，等一会儿再滑回空格，松开。再点工具栏的麦克风（不按住）把前一半做一遍。
 - **预期**：按下后先是「准备中…」，麦克风收到第一个声音时变成「正在听…」并轻震一下；框里是「你好」。（真机）手指停在取消区时打开麦克风：空格卡片上仍是「松开手指，取消输入」，不震；手指滑回才震一下。点麦克风说话时同样先「准备中…」，收到声音才「正在听…」。
-- **JVM**：`VoiceOnsetTest`（全零不算开麦；第一个非零采样所在的窗报一次；只看读到的那些；`lib/ime-core`）、`VoiceHoldUatTest.gettingReadyShowsTillTheMicrophoneIsReallyOn`、`VoiceHoldUatTest.slidingBackBeforeTheMicrophoneIsOnStillShowsGettingReady`、`VoiceTapUatTest.gettingReadyShowsTillTheMicrophoneIsOn`、`VoiceHoldUatTest.theCancelHintOutlastsTheMicrophoneComingOn`（取消区里开麦：提示不变、不震，滑回时补震一次）（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`）。
+- **JVM**：`VoiceHoldUatTest.gettingReadyShowsTillTheMicrophoneIsReallyOn`、`VoiceHoldUatTest.slidingBackBeforeTheMicrophoneIsOnStillShowsGettingReady`、`VoiceTapUatTest.gettingReadyShowsTillTheMicrophoneIsOn`、`VoiceHoldUatTest.theCancelHintOutlastsTheMicrophoneComingOn`（取消区里开麦：提示不变、不震，滑回时补震一次）（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`）。
 - **模拟器**：片段麦克风一开就送很轻的底噪（真机的麦克风也不会长时间读到全零），所以长按空格多半直接「正在听…」：要求「正在听…」出现时已有调试日志 `voice ready`（先「准备中…」也对）；播"你好"时要是「正在听…」、有 `voice ready: fromStartMs=`（写进结果），框里是「你好」。震动和等第一个声音在真机上看。
 - **真机（发版时）**：AudioRecord 的时间戳和开麦前的全零只在真机上验，片段麦克风没有这些（片段麦克风一开就送底噪，「准备中…→正在听…」等第一个声音这一步模拟器上看不到）。这条在发版的真机清单里（uat/README.md「设备」）。
 
@@ -203,7 +203,7 @@
 - **前提**：B0-语音；手机连着电脑的 adb（Android 12+）。先 `adb shell cmd sensor_privacy enable 0 microphone` 关掉麦克风。
 - **操作**：长按空格不放 3 秒；手指不松，在电脑上 `adb shell cmd sensor_privacy disable 0 microphone` 打开麦克风（从下拉栏或别的应用打开会把这次按住打断），对着手机说"你好"，松开。
 - **预期**：约 2 秒后显示「麦克风没有声音」；有声音后变回「正在听…」，框里是「你好」。
-- **JVM**：`VoiceOnsetTest.twoSecondsOfZeroesIsASilentMicrophoneToldOnce`（2 秒全零报一次，之后的第一个非零采样仍是开麦；`lib/ime-core`）、`VoiceHoldUatTest.aSilentMicrophoneIsSaidAndListeningComesWithTheFirstSound`、`VoiceTapUatTest.aSilentMicrophoneIsSaid`（`:app:testDebugUnitTest`）；设备上不跑：要用真机系统的麦克风开关（`sensor_privacy`）；模拟器的片段麦克风在片段之间也送一点底噪，读不到 2 秒全零，真机上照"操作"跑一遍。
+- **JVM**：`VoiceHoldUatTest.aSilentMicrophoneIsSaidAndListeningComesWithTheFirstSound`、`VoiceTapUatTest.aSilentMicrophoneIsSaid`（`:app:testDebugUnitTest`）；设备上不跑：要用真机系统的麦克风开关（`sensor_privacy`）；模拟器的片段麦克风在片段之间也送一点底噪，读不到 2 秒全零，真机上照"操作"跑一遍。
 
 ### VO-28 [P1] 点麦克风说话后发送
 - **前提**：B0-语音。
@@ -216,13 +216,13 @@
 - **前提**：B0-语音，多行的「句子」框（textarea）。
 - **操作**：点工具栏上的麦克风，连着说几句（中间正常停顿），比如"今天天气很好 我们出去走走 晚上回来吃饭"，说的时候看框里，等最后几个字显示出来再点麦克风结束（点了只上屏已经显示的）。
 - **预期**：说着的时候，前面已经定下来的句子变成普通文字（没有下划线），只有最后还在变的一段带下划线；结束后整段是说的话，没有重复、没有漏字，句末按输入框加不加句号（只在结束时加）。说着的时候点框里别的位置：带下划线的那段撤掉，接着说的从新位置开始，结束后不重复。在聊天框里说着时应用把框清空（发出去了）：已经说过的不会再上屏一遍；接着说下去，新的一句从头开始，开头没有「，」，发出去的部分（包括还没说完的那一段里已经说过的字）不再上屏。一分钟没说话自动结束时整理失败（退回原文）也只补后面的，不重复；已经用数字上屏的（如「3个苹果」「50%」「8:05」，原文是汉字）后整理失败也一样。说着的时候转屏或切深色模式（键盘的 View 重建）：结束后整段只出现一次。
-- **JVM**：`VoiceTapUatTest.whatIsSettledIsTypedAsItIsSaid`（一段话在下一段开始前整段待定，下一段一来前一段连标点上屏，最后只补剩下的、句号只在结束时加）、`VoiceTapUatTest.polishedTheFrozenPartIsTypedAsItIsSaid`（语音整理冻结的部分边说边上屏）、`VoiceTapUatTest.polishedThenThePolishFailingAtTheEndOnlyWhatFollowsIsTyped`（已上屏「我到了。」，一分钟没说话自动结束时整理失败、原文「嗯我到了马上走」，只补「马上走」）、`VoiceTapUatTest.underEnglishWhatIsSaidIsTypedOnce`（英文输入法：结束时不把待定文字原地定成文字再上屏一遍）、`VoiceTapUatTest.theCursorMovedWhileTalkingTheTailComposesWhereItWent`、`VoiceTapUatTest.whatTheAppSentIsNotTypedAgain`（说着时框被清空，结束后框还是空的）、`VoiceTapUatTest.whatTheAppRewroteIsNotTypedAgainTheTalkGoesOn`、`VoiceTapUatTest.afterTheAppSentItWhatIsSaidNextStartsAfresh`、`VoiceTapUatTest.afterTheAppSentMidSegmentWhatThePolishRewroteIsNotTypedAgain`（发出去后接着说：新的一句从头开始，不带「，」，整理改写过的尾巴不再上屏）、`VoiceHoldUatTest.afterTheAppSentWhileHoldingWhatIsSaidNextStartsAfresh`（按住说时发送，框清空，restartInput 与否都一样）、`VoiceLiveTest.aRestartStartsANewUtteranceNothingJoinedToTheLast`、`VoiceLiveTest.aRestartMidSegmentLeavesOutWhatOfItWasHeard`、`VoiceLiveTest.twoRestartsInOneSegmentEachLeaveOutWhatWentWithThem`、`VoiceLiveTest.whatWasHeardAfterTheLastShownStaysForTheNextUtterance`、`VoiceLiveTest.theEndpointsChoiceWritingASentCharacterOtherwiseTypesItNotAgain`、`VoiceTapUatTest.afterTheAppSentWhatTheRecognizerHeardBeforeItKnewIsNotLost`、`VoiceTapUatTest.afterTheAppSentTheLastUtterancesTextAtTheEndTypesNothing`、`EditingSessionTest`（restartInput 时读不到选区：待定文字留在框里当已上屏，不当作发走）、`VoiceLiveTest.segmentsJoinedWithNothingWhereTheyHaveNoMark`（段与段之间不再自动加「，」，停顿处的标点由整理模型定）、`VoiceLiveTest.digitsAcrossAPauseStayOneNumberWhenTheTaggerSaysSo`、`VoiceTapUatTest.theViewsMadeAnewWhileTalkingTheTailIsTypedOnce`（说着时转屏、换主题：重建 View 时撤掉待定的尾巴，结束后只上屏一次）、`VoiceTalkTest.thePolishFailingAfterANumberWrittenInDigitsTypesWhatFollowsItOnce`（已用数字上屏（3、50%、8:05）后整理失败，只补后面的）、`VoiceLiveTest`、`VoiceTalkTest`（ime-core：只算关了的段、整理已冻结的部分、停在标点后；改写过的只补公共前缀以后的；原文按子序列对齐，只补后面的；应用拿走的不再打；整理失败后不再边说边上屏）、ime-core `EditingSessionTest.aProvisionalCompositionTakenByTheApp`（App 已经取走的待定文字不再上屏一遍）；上面的 `VoiceTapUatTest` 等用假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的（`:app:testDebugUnitTest`）；真机上照"操作"跑一遍（整理冻结的时机看真的模型；微信里发送后框清空；转屏：`adb shell settings put system user_rotation 1`）。
+- **JVM**：`VoiceTapUatTest.whatIsSettledIsTypedAsItIsSaid`（一段话在下一段开始前整段待定，下一段一来前一段连标点上屏，最后只补剩下的、句号只在结束时加）、`VoiceTapUatTest.polishedTheFrozenPartIsTypedAsItIsSaid`（语音整理冻结的部分边说边上屏）、`VoiceTapUatTest.polishedThenThePolishFailingAtTheEndOnlyWhatFollowsIsTyped`（已上屏「我到了。」，一分钟没说话自动结束时整理失败、原文「嗯我到了马上走」，只补「马上走」）、`VoiceTapUatTest.underEnglishWhatIsSaidIsTypedOnce`（英文输入法：结束时不把待定文字原地定成文字再上屏一遍）、`VoiceTapUatTest.theCursorMovedWhileTalkingTheTailComposesWhereItWent`、`VoiceTapUatTest.whatTheAppSentIsNotTypedAgain`（说着时框被清空，结束后框还是空的）、`VoiceTapUatTest.whatTheAppRewroteIsNotTypedAgainTheTalkGoesOn`、`VoiceTapUatTest.afterTheAppSentItWhatIsSaidNextStartsAfresh`、`VoiceTapUatTest.afterTheAppSentMidSegmentWhatThePolishRewroteIsNotTypedAgain`（发出去后接着说：新的一句从头开始，不带「，」，整理改写过的尾巴不再上屏）、`VoiceHoldUatTest.afterTheAppSentWhileHoldingWhatIsSaidNextStartsAfresh`（按住说时发送，框清空，restartInput 与否都一样）、`VoiceTapUatTest.afterTheAppSentWhatTheRecognizerHeardBeforeItKnewIsNotLost`、`VoiceTapUatTest.afterTheAppSentTheLastUtterancesTextAtTheEndTypesNothing`、`VoiceLiveTest.segmentsJoinedWithNothingWhereTheyHaveNoMark`（段与段之间不再自动加「，」，停顿处的标点由整理模型定）、`VoiceLiveTest.digitsAcrossAPauseStayOneNumberWhenTheTaggerSaysSo`、`VoiceTapUatTest.theViewsMadeAnewWhileTalkingTheTailIsTypedOnce`（说着时转屏、换主题：重建 View 时撤掉待定的尾巴，结束后只上屏一次）、`VoiceLiveTest`；上面的 `VoiceTapUatTest` 等用假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的（`:app:testDebugUnitTest`）；真机上照"操作"跑一遍（整理冻结的时机看真的模型；微信里发送后框清空；转屏：`adb shell settings put system user_rotation 1`）。
 
 ### VO-30 [P1] 点麦克风说话时换输入框、收起键盘
 - **前提**：B0-语音。
 - **操作**：打开测试页的全部输入框（地址不带 `#`），在「普通文本」框点工具栏的麦克风说"你好"，说完马上点下面的「句子」框。再回「普通文本」框点麦克风说"再见 明天见"，说完马上按系统的返回收起键盘。
 - **预期**：「你好」上屏到「普通文本」框，「句子」框里没有；「再见，明天见」也完整上屏到「普通文本」框（收起时还没识别完的部分识别完再上屏，不丢）；两次那一层都没了。（换框那一刻还没识别完的最后几个字可能丢。）收起键盘后、还没识别完就点别的框：已经听到的上屏到原来的框。网页里同一个框重新开始输入（浏览器有时会这样）时不结束，接着说；网页里换到另一个框（类型、名字或提示不同）算换框。
-- **JVM**：`VoiceTapFieldUatTest.anotherFieldGetsNothingTheFirstGetsWhatWasSaid`、`VoiceTapFieldUatTest.theKeyboardHiddenStopsItAndTypesTheRestOnceRecognized`（收起：待定的撤掉，续录、识别完后剩下的直接上屏，只一次）、`VoiceTapFieldUatTest.theKeyboardHiddenThenAnotherFieldTheFirstKeepsWhatWasHeard`（收起后、识别完前换框：听到的进原来的框，新框没有）、`VoiceTapFieldUatTest.theKeyboardHiddenAfterTheStopTheRestStillComesIn`（结束后识别中收起：不再结束一次，剩下的照常上屏）、`VoiceTapFieldUatTest.theMaskThrownAwayWithTheKeysWhatWasHeardIsTyped`（键盘的 View 被换掉：听到的立刻上屏）、`VoiceTapFieldUatTest.inputRestartedInTheSameFieldTalksOn`（同一个框 restartInput：按包名、fieldId、输入类型、字段名和提示认作同一个框，接着说）、`VoiceTapTest`、`VoiceCommitTest.theSameFieldIsTheSameAppAndViewIdAcrossARestart`、`VoiceCommitTest.aWebViewsInputsAreToldApartByWhatTheySayOfThemselves`、`EditingSessionTest.inputRestartedOverAProvisionalComposition`（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`）、`VoiceLeaveUatTest.leftWhileTheRunIsBusyWhatComposedIsTypedOnce`（换框时 run 正忙着问引擎：组字的文字照样上屏到原来的框，一次）；真机上照"操作"跑一遍（微信、浏览器里的输入框）。
+- **JVM**：`VoiceTapFieldUatTest.anotherFieldGetsNothingTheFirstGetsWhatWasSaid`、`VoiceTapFieldUatTest.theKeyboardHiddenStopsItAndTypesTheRestOnceRecognized`（收起：待定的撤掉，续录、识别完后剩下的直接上屏，只一次）、`VoiceTapFieldUatTest.theKeyboardHiddenThenAnotherFieldTheFirstKeepsWhatWasHeard`（收起后、识别完前换框：听到的进原来的框，新框没有）、`VoiceTapFieldUatTest.theKeyboardHiddenAfterTheStopTheRestStillComesIn`（结束后识别中收起：不再结束一次，剩下的照常上屏）、`VoiceTapFieldUatTest.theMaskThrownAwayWithTheKeysWhatWasHeardIsTyped`（键盘的 View 被换掉：听到的立刻上屏）、`VoiceTapFieldUatTest.inputRestartedInTheSameFieldTalksOn`（同一个框 restartInput：按包名、fieldId、输入类型、字段名和提示认作同一个框，接着说）、`VoiceTapTest`、`VoiceCommitTest.theSameFieldIsTheSameAppAndViewIdAcrossARestart`、`VoiceCommitTest.aWebViewsInputsAreToldApartByWhatTheySayOfThemselves`、`VoiceLeaveUatTest.leftWhileTheRunIsBusyWhatComposedIsTypedOnce`（换框时 run 正忙着问引擎：组字的文字照样上屏到原来的框，一次）；真机上照"操作"跑一遍（微信、浏览器里的输入框）。
 
 ### VO-31 [P2] 点麦克风说话后一分钟没说话自动结束
 - **前提**：B0-语音。
@@ -234,7 +234,7 @@
 - **前提**：B0-语音，多行的「句子」框；基础语音包、增强语音包各做一遍。
 - **操作**：点工具栏的麦克风，说"今天天气很好，我们出去走走"，等最后几个字显示出来再点麦克风；再点麦克风说一遍，说完**马上**点那一层（最后几个字还没显示出来）；再点麦克风，什么都不说，马上点麦克风。
 - **预期**：第一次点下去框里马上是整句，句末补了句号（「今天天气很好，我们出去走走。」，中间的标点、数字写法可能和按住空格说的不同），那一层马上淡出，不显示「识别中…」；第二次只上屏点的时候已经显示出来的部分，句末补句号，没显示的字丢掉，之后也不会再冒出来；第三次提示「没有听清」，框里不变。按住空格说话不受影响（松开照旧续录、识别完再上屏）。
-- **JVM**：`VoiceTapUatTest.aTapTypesWhatShowsWithNoTailNorLastRecognition`（点了：不续录、不再识别，`finish` 一次都不调，屏上的待定文字补句号上屏，识别器关掉，之后识别器再交来的字不上屏）、`VoiceTapUatTest.aTapBeforeAnythingShowsSaysNothingWasHeard`、`VoiceTapTest.whileListeningATapTypesWhatShowsTheQuietStops`（麦克风、盖层、盖层外点都是马上上屏；一分钟没说话仍是续录后识别）、`VoiceTalkTest.tappedToEndWhatShowsEndsWithAStop`（补句号、整段英文补「.」、句末逗号换成句号、问号叹号冒号照写、只剩停顿标点不单独打出）（`:app:testDebugUnitTest`、`:lib:ime-core:test`）。
+- **JVM**：`VoiceTapUatTest.aTapTypesWhatShowsWithNoTailNorLastRecognition`（点了：不续录、不再识别，`finish` 一次都不调，屏上的待定文字补句号上屏，识别器关掉，之后识别器再交来的字不上屏）、`VoiceTapUatTest.aTapBeforeAnythingShowsSaysNothingWasHeard`、`VoiceTapTest.whileListeningATapTypesWhatShowsTheQuietStops`（麦克风、盖层、盖层外点都是马上上屏；一分钟没说话仍是续录后识别）、（`:app:testDebugUnitTest`、`:lib:ime-core:test`）。
 - **真机（6T）**：两种语音包各点 20 次（长短都有），debug 包或打开 **详细记录日志**：日志 `voice timing: tapToTypedMs`（点下到上屏、那一层开始收起，应在几十毫秒内）；录屏看点下到那一层开始淡出；和 0.7.0 同样说法下点麦克风结束到上屏的时间（基础语音包 `stopToSaidMs`）对比。再按 dev/design/071-work/voice.md「丢字」一节说的，点得早的情况看丢字。
 
 ### VO-34 [P0] 没有语音包时麦克风提示导入
@@ -247,7 +247,7 @@
 - **前提**：B0-语音（**语音输入 → 句末句号** 是默认的"按输入框"）。
 - **操作**：在测试页的「聊天」框、「搜索」框（单行）、多行的「句子」框里各长按空格说"嗯 我到了"，松开；再说"你到了吗"；在句子框里再说"我已经到公司楼下了"、"二零二六"和英文的"OK"。把 **语音输入 → 句末句号** 改成"照说的保留（单行框仍不加）"、再改成"都不加"，在三个框里各说一遍"我到了"，句子框里再说一遍"OK"。
 - **预期**：口头禅「嗯」不上屏。默认时：聊天框里是「我到了」（句号去掉）、「你到了吗？」（问号保留）；搜索框里句末不带任何标点（「我到了」「你到了吗」）；句子框里长句照说的「我已经到公司楼下了。」，一次只说五个字以内的「我到了」或只有数字的「2026」，句末不加句号（边说边上屏的长段落最后一句短，仍带句号）；说的英文短回复也一样，是「OK」，不是「OK.」或「OK。」。"照说的保留（单行框仍不加）"时聊天框、句子框都是「我到了。」（短句也照说的保留），句子框里的 OK 照识别出来的保留（加了句号就是「OK.」），搜索框仍不带标点；"都不加"时三个框都是「我到了」，OK 也不带句号。
-- **JVM**：`VoiceEndTest.aChatLosesItsClosingMarkAQuestionKeepsItsOwn`、`VoiceEndTest.aShortReplyOrANumberAloneEndsWithNoFullStop`（短句和数字只在"按输入框"时不加；英文短回复的 `.`、`;` 也去掉：OK. → OK，省略号、缩写和两句的保留：「OK...」「U.S.」「Hi. OK.」）、`VoiceEndTest.aLineLosesEveryEndMark`（单行框不管选哪项都去掉句末标点）、`VoiceEndTest.elsewhereTheTextEndsAsSaidUnlessDropped`、`VoiceEndTest.aSearchAnAddressOrOneLineIsALine`、`VoicePolishTest.appliesAsPython`（语音整理去掉口头禅、加标点，和评测脚本逐字一致；`lib/ime-core`）；真机上照"操作"跑一遍（真的模型）。
+- **JVM**：`VoicePolishTest.appliesAsPython`（语音整理去掉口头禅、加标点，和评测脚本逐字一致；`lib/ime-core`）；真机上照"操作"跑一遍（真的模型）。
 
 ### VO-36 [P1] 英文听写的标点是英文的
 - **前提**：B0-语音。
@@ -259,8 +259,8 @@
 <!-- learning: 060-voice-userdict.md；用户 2026-11-10 定「同意你语音的方案」 -->
 - **前提**：B0-设置（导入了基础语音包；增强语音包不做同音替换，见 VO-66），在 **词库与短语 → 用户词库** 里手动加「徐婧」（拼音 xu jing）、「攻势」（拼音 gong shi）和「方方」（拼音 fang fang）。
 - **操作**：回测试页，按住空格说"麻烦你去找一下徐婧"，松开；删光，再说"许静来了"；删光，再说"推导这个公式"；删光，再说"敌人的攻势很猛"；删光，再说"我想芳芳"。
-- **预期**：第一次框里是「麻烦你去找一下徐婧」（没加时是「徐静」；说的时候显示的也已是「徐婧」）；第二次仍是「许静来了」（声调不同不换）；第三次仍是「推导这个公式」（换了整句说不通，不换）；第四次是「敌人的攻势很猛」（加了热词，识别器通常直接听成「攻势」；听成「公式」时换成「攻势」由 uatTest `VoiceRememberUatTest` 和 `EnginesVoiceEditsTest` 管，设备上这一步测不到换）；第五次是「我想方方」，不多写成「方方方方」。换不换由拼音引擎的语言模型看整句定，你的词加分：手动加的多加，打字学到的少加。在五笔等码表里点「记住」记下的词语音不用：不当热词，不会把听到的换成它，改了它也不问要不要记住；但它算你自己打过的词，语音不把它换成别的（五笔记住了「徐静」时，说「徐静来了」仍是「徐静来了」，不换成手动加的「徐婧」）（只在 JVM 上断言）。
-- **JVM**：`VoiceHomophonesTest`（读音带声调逐字相同、学到的词打过 3 次以上、自己的词不换、更长的词里不换（`lib/ime-core` 的确定链）；按来源加分、几处一起换的组合最多 16 种（再多的位置照听到的写、不换）、换出屏蔽的词不换、「总是换」的词直接换；码表记住的词不当替换的目标、但自己不被换：`VoiceHomophonesTest.what reads as a word of the user's becomes it, but where the dictionary or their own words say otherwise` 的「a word a table remembered is never put in」「yet it is the user's own word, never replaced」两行）、`VoiceHotwordsTest.aWordATableRememberedIsNoHotword`（码表记住的词不当热词，拼音里同样的字照旧）、`EnginesVoiceEditsTest.a word a table remembered is not asked about, yet voice keeps it as the user's own`（码表记住的词不进「记住」的判断，被它保护的地方改了也不问）、`EngineAssetsHomophonesTest`（真数据：学到的「攻势」比「公式」低 1.3 不换，手动加的换）、`VoiceChoiceTest`（只看重排挑出的那段，前文是上一段；引擎没答或超时照原样；说的时候显示的不等引擎：同一处前后几个字不变只问一次，只问最新的，答回来时还是那段才显示，出错后这一次说话不再问）、ime-eval uatTest `VoiceRememberUatTest`（app 的真数据：「莉莉」换成加了的「丽丽」；「她长得亭亭玉立」不换成「婷婷」；「推导这个公式」不换、「敌人的公式很猛」换成「攻势」）；叠字热词不多写：`lib/sherpa-onnx/host-test.sh` 的 `ContextGraph.APhraseAgainRightAfterItselfGainsNothing`（紧接着又一遍的热词不再加分）；模拟器上（导入了语音包）也跑一遍。
+- **预期**：第一次框里是「麻烦你去找一下徐婧」（没加时是「徐静」；说的时候显示的也已是「徐婧」）；第二次仍是「许静来了」（声调不同不换）；第三次仍是「推导这个公式」（换了整句说不通，不换）；第四次是「敌人的攻势很猛」（加了热词，识别器通常直接听成「攻势」；听成「公式」时换成「攻势」由 uatTest `VoiceRememberUatTest` 管，设备上这一步测不到换）；第五次是「我想方方」，不多写成「方方方方」。换不换由拼音引擎的语言模型看整句定，你的词加分：手动加的多加，打字学到的少加。在五笔等码表里点「记住」记下的词语音不用：不当热词，不会把听到的换成它，改了它也不问要不要记住；但它算你自己打过的词，语音不把它换成别的（五笔记住了「徐静」时，说「徐静来了」仍是「徐静来了」，不换成手动加的「徐婧」）（只在 JVM 上断言）。
+- **JVM**：Rust `voice/homophones_tests.rs`（读音带声调逐字相同、学到的词打过 3 次以上、自己的词不换、更长的词里不换；按来源加分、几处一起换的组合最多 16 种（再多的位置照听到的写、不换）、换出屏蔽的词不换、「总是换」的词直接换；码表记住的词不当替换的目标、但自己不被换：Rust `what_reads_as_a_word_of_the_users_becomes_it_but_where_the_dictionary_or_their_own_words_say_otherwise` 的「a word a table remembered is never put in」「yet it is the user's own word」两行）、`VoiceHotwordsTest.aWordATableRememberedIsNoHotword`（码表记住的词不当热词，拼音里同样的字照旧）、youmo-voice `voice/tests/choice.rs`（前文是上一段；引擎没答或超时照原样；说的时候显示的不等引擎：同一处前后几个字不变只问一次，只问最新的，答回来时还是那段才显示，出错后这一次说话不再问）、ime-eval uatTest `VoiceRememberUatTest`（app 的真数据：「莉莉」换成加了的「丽丽」；「她长得亭亭玉立」不换成「婷婷」；「推导这个公式」不换、「敌人的公式很猛」换成「攻势」）；叠字热词不多写：`lib/sherpa-onnx/host-test.sh` 的 `ContextGraph.APhraseAgainRightAfterItselfGainsNothing`（紧接着又一遍的热词不再加分）；模拟器上（导入了语音包）也跑一遍。
 
 ### VO-39 [P1] 语音出错时的提示
 <!-- R25 voice-3/voice-5：识别出错不再报成模型或麦克风的问题 -->
@@ -281,55 +281,55 @@
 - **前提**：B0-语音；用户词库里没有「徐婧」。
 - **操作**：在「普通文本」框按住空格说"麻烦你去找一下徐婧"，松开（框里是「…徐静」，见 VO-38）。按 ⌫ 删掉句末标点和「徐静」，用拼音打 x u j i n g，选「徐婧」（一个字一个字选也行）。看键盘上方；点 **记住**；再点 **撤销**。再点一次 **记住** 后打开 **用户词库 → 手动添加的词**。
 - **预期**：重打以后键盘上方问「让语音记住『徐婧』？」（重打的地方语音加了以后真会换才问：按那一句、前面的字由语言模型判断），带 **记住** 按钮；点了提示变成「语音记住了『徐婧』」带 **撤销**，候选栏清空（不留重打前的联想），手动添加的词里有「徐婧」（拼音 xu jing）；点 **撤销** 又拿掉（学到的不动，不算删过）；再记住后再说"麻烦你去找一下徐婧"直接是「徐婧」。
-- **JVM**：`VoiceAskFieldTest.aFieldLeftBeforeTheEngineAnswersIsNotReadNorAskedOver`（提交后、问之前离开输入框：不读新框、不问）、`VoiceAskFieldTest.theCodeInTheFieldIsNotReadAsItsText`（引擎回答前又打了一个键、编码写在框里（编码行：输入框里）：交给引擎的是「我找徐婧」，不带框里的编码，照样问）、`VoiceAskUatTest.aWordTypedAgainIsAskedAboutAndRememberedOnATap`（整段说完、全部进框后才把这段字和光标前的字交给引擎；之后上屏的报给引擎，弹提示前读框；提示、**记住**、加词后复位清掉候选栏、撤销、开发者页的两个计数）、ime-core `EnginesVoiceEditsTest.a word typed again is asked about, added on 记住 and taken off on its 撤销`（真的 Engines：⌫ 两次、拼音重打，问「徐婧 / xu jing」；记住进手动添加的词；撤销不在学习记录里写「忘掉」）、`VoiceEditsTest.a word deleted and typed again, read the same, is asked about`；模拟器上（导入了语音包）留作冒烟：真的语音片段、真拼音、真提示；ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）。
+- **JVM**：`VoiceAskFieldTest.aFieldLeftBeforeTheEngineAnswersIsNotReadNorAskedOver`（提交后、问之前离开输入框：不读新框、不问）、`VoiceAskFieldTest.theCodeInTheFieldIsNotReadAsItsText`（引擎回答前又打了一个键、编码写在框里（编码行：输入框里）：交给引擎的是「我找徐婧」，不带框里的编码，照样问）、`VoiceAskUatTest.aWordTypedAgainIsAskedAboutAndRememberedOnATap`（整段说完、全部进框后才把这段字和光标前的字交给引擎；之后上屏的报给引擎，弹提示前读框；提示、**记住**、加词后复位清掉候选栏、撤销、开发者页的两个计数）、Rust `a_word_deleted_and_typed_again_read_the_same_is_asked_about`；模拟器上（导入了语音包）留作冒烟：真的语音片段、真拼音、真提示；ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）。
 
 ### VO-42 [P1] 不点就什么都不记，下次再这样改还问
 - **前提**：B0-语音。
 - **操作**：照 VO-41 改出「徐婧」，问的时候不点，接着打一个字；再照样改一次，等 6 秒。
 - **预期**：提示随打字消失；3 秒后也自己消失；都没有加词。同一次说的里面只问一次，下次说、再这样改还会问。
-- **JVM**：`VoiceAskUatTest.notTappedNothingIsAdded`（打字收起、3 秒收起、不加词）、ime-core `VoiceEditsTest.asked once in a window, again in the next (Q6)`；设备上不跑。
+- **JVM**：`VoiceAskUatTest.notTappedNothingIsAdded`（打字收起、3 秒收起、不加词）、Rust `asked_once_in_a_window_again_in_the_next`；设备上不跑。
 
 ### VO-43 [P1] 这些改法不问
 - **前提**：B0-语音。
 - **操作**：语音打出「徐静」后分别：重打成「许金」（拼音不同）、「徐婧婧」（字数不同）；语音打出「徐静蕾」「和瑞典」后把「徐静」改「徐婧」、「和瑞」改「何芮」；用码表（五笔）、联想、粘贴打进去；打进标点或数字；只删不打。
 - **预期**：都不问「记住」。只问点了以后语音真会换的词：拼音逐字一样（声调不同的见 VO-67）、两个字以上、加了以后语音在改的那一处真会把听到的那段换成它（词库里的常见词也可能换：「敌人的公式很猛」改「攻势」要问；在更长的词里、跟前面或后面的字连成常见词的不换，所以不问）。加了语音在那一处也不会换的（「推导这个公式」改「攻势」），问的是「以后总是换」（VO-59）。打进来的不是汉字（标点、数字）就不再跟着看。
-- **JVM**：ime-core `VoiceEditsTest.what is not asked about`（拼音不同、字数不同、听到的就是你的词、只删不打、打的不是汉字……一张表）、`VoiceEditsTest.the word to ask about`（问的词和拼音按每个字共有的带调读音）、`VoiceEditsTest.typed by what is no word typed, the window ends (Q5)`（码表、联想、粘贴打的不算，窗口结束）、`EnginesVoiceEditsTest.nothing is followed where nothing would be learned`（真数据的拼音不同不问、声调不同问）、ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）；设备上不跑。
+- **JVM**：Rust `what_is_not_asked_about`（拼音不同、字数不同、听到的就是你的词、只删不打、打的不是汉字……一张表）、Rust `the_word_to_ask_about`（问的词和拼音按每个字共有的带调读音）、Rust `typed_by_what_is_no_word_typed_the_window_ends`（码表、联想、粘贴打的不算，窗口结束）、ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）；设备上不跑。
 
 ### VO-44 [P2] 同一处改两次：点了记住换掉上一次加的
 - **前提**：B0-语音。
 - **操作**：照 VO-41 改成「徐婧」点 **记住**，再把「徐婧」删掉重打成「徐靖」，点 **记住**。
 - **预期**：第二次照样问（判断时不算上一次加的「徐婧」）；手动添加的词里只有「徐靖」，上一次加的「徐婧」拿掉（本来就有的词不动）；第二个词加不上时，第一个留着。
-- **JVM**：ime-core `EnginesVoiceEditsTest.asked again at the place, the first word added gives way (review M4)`（真的 Engines：记住、删掉重打「徐靖」、问且换掉「徐婧」）、`EnginesVoiceEditsTest.a word that does not add leaves the first be (review S8)`、`VoiceEditsTest.asked again at the same place, the word it adds takes the first's place (review M4)`；设备上不跑。
+- **JVM**：Rust `asked_again_at_the_same_place_the_word_it_adds_takes_the_firsts_place`；设备上不跑。
 
 ### VO-45 [P1] 打开手写改字也问
 - **前提**：B0-语音。
 - **操作**：照 VO-41 说话，删掉「徐静」，点工具栏的 **手写**，在字母区写「徐」「婧」上屏。
 - **预期**：照样问「让语音记住『徐婧』？」；拼音按两个字和语音听到的共有的读音（xu jing）。
-- **JVM**：ime-core `EnginesVoiceEditsTest.a word written again on the pad is asked about, read as the characters are`（真的 Engines、拼音键盘上手写）、ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）；设备上不跑。
+- **JVM**：ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）；设备上不跑。
 
 ### VO-46 [P1] 不记录的框里、不用我的输入习惯时不问
 - **前提**：B0-语音。
 - **操作**：在要求不记录的框（`IME_FLAG_NO_PERSONALIZED_LEARNING`：输入测试台 `types` 页的 `no_learning` 框，「不要个性化学习」）照 VO-41 改；再在 **⋯ → 不用我的输入习惯** 时照样改；再在改到一半（删掉了「徐静」）时切到不用我的输入习惯，打「徐婧」。
 - **预期**：都不问；不记录的框里语音打的字也不交给引擎。
-- **JVM**：`VoiceAskUatTest.aFieldThatLearnsNothingIsNotFollowed`（不交给引擎，只告诉它结束）、ime-core `EnginesVoiceEditsTest.nothing is followed where nothing would be learned`（不用输入习惯、改到一半关掉输入习惯、这次不学、框被清空、离开输入框）；设备上不跑。
+- **JVM**：`VoiceAskUatTest.aFieldThatLearnsNothingIsNotFollowed`（不交给引擎，只告诉它结束）；设备上不跑。
 
 ### VO-47 [P1] 点麦克风说话也问；说话中途改不问；没出字的一段不挡
 - **前提**：B0-语音。
 - **操作**：点麦克风说「我找徐静」，点停；照 VO-41 改。再点麦克风说话，说的时候用拼音打字，再点停。另说一段「我找徐静」，再按住空格什么都不说（或没听清）松开，然后照 VO-41 改。
 - **预期**：说完以后改照样问；说话中途打了字，上一段就不再跟着、也不报给引擎，这一段说完以后才交给引擎；中途没打字，上一段照样跟着。一段没上屏任何字的说话（没听清、没权限、识别出错）不影响上一段：之后改照样问。
-- **JVM**：`VoiceAskUatTest.aWordTypedAgainIsAskedAboutAndRememberedOnATap`（点麦克风说的）、`VoiceAskUatTest.whatGoesInWhileTalkingIsNotReported`、`VoiceAskUatTest.aTalkThatPutsNothingInLeavesTheLastFollowed`；ime-core `VoiceEditsTest.a gap filled and not reported, voice going on after it, the next change is asked about`。设备上跑「按住空格没说话之后照样问」。
+- **JVM**：`VoiceAskUatTest.aWordTypedAgainIsAskedAboutAndRememberedOnATap`（点麦克风说的）、`VoiceAskUatTest.whatGoesInWhileTalkingIsNotReported`、`VoiceAskUatTest.aTalkThatPutsNothingInLeavesTheLastFollowed`；Rust `a_gap_filled_and_not_reported_voice_going_on_after_it_the_next_change_is_asked_about`。设备上跑「按住空格没说话之后照样问」。
 
 ### VO-48 [P1] 屏蔽过的词、已经手动加过的词不问
 - **前提**：B0-语音。
 - **操作**：先手动加「徐婧」，照 VO-41 改；再拿掉它、屏蔽「婧」，照样改。
 - **预期**：都不问。
-- **JVM**：ime-core `VoiceEditsTest.what is not asked about`（「已手动加」「含屏蔽的字」两行）；设备上不跑。
+- **JVM**：Rust `what_is_not_asked_about`（「已手动加」「含屏蔽的字」两行）；设备上不跑。
 
 ### VO-49 [P2] 别的改法：在中间改、选中改、移开光标、表情、不报告选区的框
 - **前提**：B0-语音。
 - **操作**：语音打出「我找徐静了」后，把光标移到「徐静」后面删掉重打「徐婧」；或选中「徐静」直接打「徐婧」；或在中间打字后把光标移到别处再回来；删一个表情；语音打出「😀我找徐静」后在末尾删掉「徐静」重打「徐婧」；在不报告选区的框里点到中间改字。
 - **预期**：看得准是删掉「徐静」重打成「徐婧」的（光标在那一段后面删、选中替换）照样问；弄不清删的是哪一段、光标去了别处、框没报告光标在哪，就不再跟着，不问（宁可不问，不问错）。前面有表情的「😀我找徐静」删掉「徐静」重打「徐婧」照样问「让语音记住『徐婧』？」：表情在别处不碍事，只有删的是表情本身才不再跟着。
-- **JVM**：ime-core `VoiceEditsTest.edits made other ways than Backspace at the end`（中间删掉重打照样问）、`VoiceEditsTest.the window ends where what happened is not sure`（框不报告选区：读到的上下文对不上就不问）、`VoiceEditsTest.the anchor not read as voice's text waits for a context (review R6)`、`VoiceEditsTest.an emoji's Backspace is not counted`（删的是表情本身不再跟着；「😀我找徐静」删「徐静」重打「徐婧」照样问）、`VoiceEditsTest.only the last characters are kept`、`VoiceEditsTest.what the host read is cut at its length`；设备上不跑。
+- **JVM**：Rust `edits_made_other_ways_than_backspace_at_the_end`（中间删掉重打照样问）、Rust `the_window_ends_where_what_happened_is_not_sure`（框不报告选区：读到的上下文对不上就不问）、Rust `the_anchor_not_read_as_voices_text_waits_for_a_context`、Rust `an_emojis_backspace_is_not_counted`（删的是表情本身不再跟着；「😀我找徐静」删「徐静」重打「徐婧」照样问）、Rust `only_the_last_characters_are_kept`、Rust `what_the_host_read_is_cut_at_its_length`；设备上不跑。
 
 ### VO-50 [P0] 别的应用里也问：Chrome（模拟器）；微信、备忘录（真机）
 - **前提**：B0-语音；模拟器装了 Chrome（没有就用系统的 WebView Browser Tester）。
@@ -341,26 +341,26 @@
 - **前提**：B0-语音；这台手机上还没出过这句提示。
 - **操作**：语音打出「徐静」后只删「静」、打「婧」。以后再这样只改一个字。把「她」改成「他」。
 - **预期**：第一次键盘上方说「把整个词删掉重打，语音才能记住」（没有按钮，不算问过）；以后不再说，引擎也不再找；「她」改「他」不说。
-- **JVM**：`VoiceAskUatTest.howToHaveAWordRememberedIsSaidOnce`、ime-core `VoiceEditsTest.one character typed again is told once how to have it remembered (Q3)`、`EnginesVoiceEditsTest.the once-only hint is not looked for once said`；设备上不跑。
+- **JVM**：`VoiceAskUatTest.howToHaveAWordRememberedIsSaidOnce`、Rust `one_character_typed_again_is_told_once_how_to_have_it_remembered`；设备上不跑。
 
 ### VO-52 [P1] 没点的下次还问；记住再撤销，打字学到的还在
 - **前提**：B0-语音。
 - **操作**：照 VO-41 改出「徐婧」不点；再说一次照样改；点 **记住** 再点 **撤销**；之后用拼音再打几次「徐婧」。
 - **预期**：第二次照样问；撤销以后，打「徐婧」学到的和从没点过记住时一样（学到的词、次数都一样）。
-- **JVM**：ime-core `VoiceEditsTest.asked once in a window, again in the next (Q6)`、`EnginesVoiceEditsTest.undone, what typing the word learned stays (review S3)`；设备上不跑。
+- **JVM**：Rust `asked_once_in_a_window_again_in_the_next`；设备上不跑。
 
 ### VO-53 [P2] 编码行在输入框里：语音的待定文字在框里时打拼音
 - **前提**：B-IF，B0-语音的语音包。
 - **操作**：按住空格说「今天天气」，还在说时（待定文字在框里）点 n i；说完。
 - **预期**：拼音在键盘上方的小条里，不写进框里；说完上屏后框里是说的话，没有多出拼音字母。
-- **JVM**：`CodeInFieldTest`「voice composing in the field: the strip」（打拼音时框里有别的待定文字就走小条）；`CodeInFieldUatTest.voiceTypedOverTheCodeTakesItAwayAndTheCodeFloatsOn`（框里是拼音时语音上屏：拼音拿走、浮到小条）；设备上手工看。
+- **JVM**：「voice composing in the field: the strip」（打拼音时框里有别的待定文字就走小条）；`CodeInFieldUatTest.voiceTypedOverTheCodeTakesItAwayAndTheCodeFloatsOn`（框里是拼音时语音上屏：拼音拿走、浮到小条）；设备上手工看。
 
 ### VO-54 [P1] 生僻字屏蔽：语音结果里没有挡掉的字，含挡掉的字的你的词不替换
 <!-- 061-rare-char-block.md §5.3：默认（只挡扩展区）下语音不受影响，要自己造条件 -->
 - **前提**：B0-设置（导入了语音包）；在 **用户词库 → 手动添加的词** 里加「徐竫」（xu jing；竫 读 jìng，是三级字，和「静」同音）。
 - **操作**：回测试页，按住空格说"麻烦你去找一下徐婧"（VO-38 的片段），松开；按 ⌫ 删掉「一下」后面的，用拼音打 x u j i n g，选「徐竫」，点键盘上方的 **总是换**；删光，再说一遍。删光。**词库与短语 → 生僻字屏蔽** 打开开关，勾上「三级字」，返回；再说一遍。
 - **预期**：第一次框里是「麻烦你去找一下徐静」（或别的说法），不是「徐竫」：换不换由语言模型看整句定（VO-38），「竫」这样的字模型给分太低，你的词加分也比不过（用户定：接受，重打一次点 **总是换** 就行）。重打以后键盘上方问「以后总是把『徐静』写成『徐竫』？」（第一次听成别的就写别的），点 **总是换** 后再说是「麻烦你去找一下徐竫」。屏蔽三级字以后是「徐静」（或别的说法），没有「竫」：含挡掉的字的词不当热词，也不当同音替换的目标，标了总是换也一样（屏蔽先把它从用户词里拿掉）。识别结果本身含挡掉的字时换成识别器的下一个说法（几个说法都有它时照识别器写的给），这一项片段里造不出，只由下面的 JVM 行查。
-- **JVM**：ime-core `VoiceChoiceTest.aHypothesisWithACharacterHeldBackIsPassedOver`（先挑不含挡掉的字的说法，都含时取第一个）、`VoiceHotwordsTest.aWordWithACharacterHeldBackIsNoHotwordAndTheCharactersAreNeverCompleted`（含挡掉的字的词不当热词、不给同音替换，挡掉的字里识别器有的告诉识别器不补全）、`RareCharContractTest.voiceAsksWhichOfItsTextsAreHeld`（引擎答哪些文本含挡掉的字）；模拟器上（导入了语音包）跑重打、总是换和屏蔽这几步。
+- **JVM**：`cargo test` 的 `held_characters_are_written_first_then_the_blocked_words_in_what_they_made`；模拟器上（导入了语音包）跑重打、总是换和屏蔽这几步。
 
 ### VO-55 [P1] 松开后很快出字
 <!-- 061-voice-960-impl-report.md：松开到出字的时间（1920 ms 分块、补零 2.42 s；960 ms 分块量过没采用） -->
@@ -397,37 +397,37 @@
 - **前提**：B0-语音；在 **用户词库 → 手动添加的词** 里加「攻势」（gong shi）。
 - **操作**：在「普通文本」框按住空格说"推导这个公式"，松开（框里是「推导这个公式」，见 VO-38）。按 ⌫ 删掉「公式」（连句末标点也行），用拼音打 g o n g s h i，选「攻势」。看键盘上方；点 **总是换**。删光再说一遍"推导这个公式"。最后打开 **用户词库 → 手动添加的词**，点「攻势」，点 **取消语音总是换**，回到「普通文本」框再说一遍。再把它标回总是换：照上面说"推导这个公式"、删掉「公式」重打「攻势」、点 **总是换**；回到手动添加的词，在「攻势」的 **编辑** 里只改读音（改成 gong si，字不动），看它下面那行；再编辑把字改成「功势」，看它下面那行。
 - **预期**：重打以后键盘上方问「以后总是把『公式』写成『攻势』？」，带 **总是换** 按钮（不问「记住」：已经加过）；点了提示变成「语音以后总是写『攻势』」带 **撤销**；再说就是「推导这个攻势」（不再看整句）。手动添加的词里「攻势」下面写着「gong shi · 语音总是换」，点它的菜单里有 **取消语音总是换**，点了回到看整句换。只改读音时「语音总是换」还在；改了字就没有了（改出来的是另一个词）（只在 JVM 上断言）。没加过的词改在语音不换的地方也问「以后总是把…写成…？」，点了加进手动添加的词并且总是换；点 **撤销** 只取消总是换（原来就加了的词还留着，这次加的拿掉）。只标在手动加的词上，删掉这个词、全部清空时一起拿掉；删了再点 **撤销**（词库页或候选长按删的都一样）跟着回来。学习备份（`.fxlb`）和设置备份 zip 带着它，恢复时和手机上的合起来。
-- **JVM**：ime-core `VoiceEditsTest.where the word model would not put it in, asked whether always to`（模型不换的地方问「总是换」；已加过的问「总是换」，已总是换的不问）、`EnginesVoiceEditsTest`（真的 Engines：「敌人的攻势很猛，推导这个公式」里改后半句的「公式」问总是换，点了以后 `voicePick` 就换；已加的词问总是换，撤销后还在手动添加的词里、不再总是换）、`EnginesVoiceEditsTest.总是换 goes with a deleted word and comes back with its undo…`（词库页和候选删词后撤销）、`VoiceEditsGlueTest`（按语音判断的那一段判断，段里有逗号也是整段）、`WordListsTest.voiceAlwaysIsKeptBesideTheAddedList`（存在 `words.voice-always`，只标手动加的，删词、清空一起拿掉，旧版删掉的词下次启动时去掉标记；编辑只改读音还标着，改了字就拿掉）、`LearnBackupTest.voicesAlwaysReadsBackAndAnOlderBackupHasNone`／`BackupControlTest.voicesAlwaysIsMergedOnRestore…`（`.fxlb` 的 77 号记录，恢复合并、退回恢复前还原）、`EnginesBackupTest.aStashedZipsVoiceAlwaysIsMergedWithThePhones`、app `UserDataManagerTest.aBackupsLearningIsLeftToMergeThePhonesKept`（zip 恢复合并）、ime-eval uatTest `VoiceRememberUatTest.aWordTheModelDoesNotTakeThereIsAskedAboutAlwaysAndPutInAfter`（app 的真数据）；模拟器上（导入了语音包）跑问、点、再说，再到词库里看「语音总是换」、取消、再说这一段。
+- **JVM**：Rust `where_the_word_model_would_not_put_it_in_asked_whether_always_to`（模型不换的地方问「总是换」；已加过的问「总是换」，已总是换的不问）、／、app `UserDataManagerTest.aBackupsLearningIsLeftToMergeThePhonesKept`（zip 恢复合并）、ime-eval uatTest `VoiceRememberUatTest.aWordTheModelDoesNotTakeThereIsAskedAboutAlwaysAndPutInAfter`（app 的真数据）；模拟器上（导入了语音包）跑问、点、再说，再到词库里看「语音总是换」、取消、再说这一段。
 
 ### VO-60 [P1] 增强语音包：按住说一句短的
 - **前提**：B0-语音，但语音包是**增强语音包**（`youmo-voice-enhanced-v1.youmopack`，资源包页导入，见 ST-230；模拟器上 `uat.py packs --port <端口> --voice-fun`）；arm64、有 dotprod 的手机或模拟器。
 - **操作**：在「普通文本」框长按空格，出现"正在听…"后说"今天天气很好"，松开。再到 **语音输入** 页看 **语音包** 那一行。
 - **预期**：同 VO-02：说的时候框里先出带下划线的待定文字，松开后框里是「今天天气很好」，没有重复；标点是增强包自己写的；增强包没写句末标点时，语音整理按 **句末句号** 补（见 VO-69）。**语音包** 那一行写「当前：增强语音（Fun-ASR-Nano）」；说过几次以后后面加「估计：这台手机说话时就出字」或「说完一段出一段」。打开详细日志（或 debug 包）时 logcat 有一行 `voice timing: engine=fun tier=stream …`，只有数字。
-- **JVM**：`VoiceEngineSwitchTest`（按装的包选 X-ASR 或 Fun、format 1 的包当基础包、按键页那一行和估计）；ime-core `FunTalkTest`（tick、片定稿、整块定稿的出字）。模拟器上 `uat.py run --voice-fun` 跑（手机上手工跑，资源包页导入增强包）；debug 包可以 `content call --uri content://<包名>.voiceclip --method marks --arg strip` 改成去掉增强包的标点、由语音整理加（对比用，正式版总是保留）。
+- **JVM**：`VoiceEngineSwitchTest`（按装的包选 X-ASR 或 Fun、format 1 的包当基础包、按键页那一行和估计）。模拟器上 `uat.py run --voice-fun` 跑（手机上手工跑，资源包页导入增强包）；debug 包可以 `content call --uri content://<包名>.voiceclip --method marks --arg strip` 改成去掉增强包的标点、由语音整理加（对比用，正式版总是保留）。
 
 ### VO-61 [P1] 增强语音包：点麦克风说一分钟，中间多次停顿
 - **前提**：同 VO-60。
 - **操作**：点工具栏的麦克风，照一段约 60 秒的文字念，中间停顿四五次（每次 1–2 秒）；念完等最后一段显示出来、定下来，再点麦克风结束。
 - **预期**：说着时框里大约每 2 秒更新一次正在说的那段（手机慢时间隔变长）；停顿后前面的一段定下来（整块重认一遍可能换掉几个字），之后不再变；结束后框里是整段话，**没有重复的句子或片段**，停顿处的段落都在；点了结束马上上屏（VO-78）。
-- **JVM**：ime-core `FunTalkTest`、`FunDictationTest`（一分钟口述按假时钟跑，块都整块定稿、不重复）；模拟器上 `uat.py run --voice-fun` 跑（同 VO-60）。
+- **JVM**：`cargo test` 的 `talks_as_kotlin_has_them`（按假时钟跑的说话金样）；模拟器上 `uat.py run --voice-fun` 跑（同 VO-60）。
 
 ### VO-62 [P1] 增强语音包：调慢、发热、积压时的提示各只出一次
 - **前提**：同 VO-60，**debug** 包。
 - **操作**：① `adb shell content call --uri content://<包名>.voiceclip --method slow --arg 3`，按住空格说 30 秒，松开；② `--method slow --arg 1`、`--method hot --arg on`，再按住空格说 30 秒，松开；③ `--method slow --arg 8`、`hot off`，按住空格连着说不停，直到状态行有提示，继续说到麦克风停。每段看状态行和 `voice timing:`（按住说、松开后才有 `stopToSaidMs` 那一行；点麦克风结束只有 `voice timing: tapToTypedMs` 一行，没有 stopToSaidMs 那行）。
 - **预期**：① 出字间隔变长（`intervalMaxMs` 大于 2000），说完仍是整段、不重复，松开后超出松手预算的段落按片的文字上屏（`wholesDropped` 可能不为 0）。② 状态行一次「手机有点热，说完一段出一段」，之后每说完一段出一段（`tier=part_by_part`）。③ 积压过 30 秒时一次「识别跟不上，说完会慢一些」，满 60 秒时「识别跟不上太多，已停止收音」，麦克风停（像来电打断：已经说的照常识别上屏，手指还按着也不再收音）；每句只出一次。
-- **JVM**：`VoiceFunUatTest.itsNoticesShowAndFallingTooFarBehindStopsTheMicrophone`（提示显示、停止收音当作打断，说过的照常上屏）、`VoiceHeatTest`（温度状态、API 30 起的余量、省电模式经 FunHeat 定档；API 29 没有余量）；ime-core `FunTalkTest`（积压 30 s／60 s、发热降档、各提示一次）、`SlowedRecognizerTest`。设备上手工跑（同 VO-60）。
+- **JVM**：`VoiceFunUatTest.itsNoticesShowAndFallingTooFarBehindStopsTheMicrophone`（提示显示、停止收音当作打断，说过的照常上屏）、`VoiceHeatTest`（温度状态、API 30 起的余量、省电模式经 FunHeat 定档；API 29 没有余量）、`SlowedRecognizerTest`。设备上手工跑（同 VO-60）。
 
 ### VO-63 [P1] 增强语音包：识别正在跑时松手、取消、换输入框、收起键盘
 - **前提**：同 VO-60（debug 包可以先 `slow --arg 3`，让每次识别跑得久一点）。
 - **操作**：分别在说话中途（框里刚更新）：① 松开手指；② 上滑取消；③ 点麦克风说话时点另一个输入框；④ 收起键盘；⑤ 说一段很长的话后松手，等它一段段出完。
 - **预期**：① 已经定下的段和最后一段都上屏一次，不重复。② 什么都不上屏。③④ 已经听到的上屏到原来的输入框，一次。⑤ 松手 15 秒后还在一段段出字时不放弃（从最后一次定下一段算 15 秒）；真的卡住时已经定下的照常上屏，提示"最后几个字可能没识别完"。之后马上再说一句照常能用（上一次的识别不挡着这一次）。
-- **JVM**：`VoiceFunUatTest.itIsGivenUpByItsOwnClock`（松手 15 秒后增强包放弃；被打断的识别也一直不回时，会话再等 15 秒，把定下的上屏并提示"最后几个字可能没识别完"）、`VoiceFunUatTest.itsClockRunsFromTheLastFinalTextNotTheLift`（松手后 10、20 秒还各定下一段：松手 34 秒仍不放弃，从最后一段起 15 秒放弃、再等 15 秒提示）、`VoiceLeaveUatTest.aFunCallRunningWhenTheTalkEndsHoldsTheModelsTillItReturns`（说话结束时识别还在跑：模型等它回来才释放，并打断它）；youmo-voice `voice/tests/run.rs`（模型一直没进来时 15 秒放弃，说没听到；`the_enhanced_voice_gives_up_by_its_release_and_its_clock`：松手后尾巴还没读完时按基础的 15 秒放弃，读完后问增强包自己的时钟，没超时 1 秒后再问，超时或活已做完就放弃、再等 15 秒收尾）；ime-core `FunTalkTest`（release、cancel、overdue）。设备上手工跑（同 VO-60）。
+- **JVM**：`VoiceFunUatTest.itIsGivenUpByItsOwnClock`（松手 15 秒后增强包放弃；被打断的识别也一直不回时，会话再等 15 秒，把定下的上屏并提示"最后几个字可能没识别完"）、`VoiceFunUatTest.itsClockRunsFromTheLastFinalTextNotTheLift`（松手后 10、20 秒还各定下一段：松手 34 秒仍不放弃，从最后一段起 15 秒放弃、再等 15 秒提示）、`VoiceLeaveUatTest.aFunCallRunningWhenTheTalkEndsHoldsTheModelsTillItReturns`（说话结束时识别还在跑：模型等它回来才释放，并打断它）；youmo-voice `voice/tests/run.rs`（模型一直没进来时 15 秒放弃，说没听到；`the_enhanced_voice_gives_up_by_its_release_and_its_clock`：松手后尾巴还没读完时按基础的 15 秒放弃，读完后问增强包自己的时钟，没超时 1 秒后再问，超时或活已做完就放弃、再等 15 秒收尾）。设备上手工跑（同 VO-60）。
 
 ### VO-64 [P1] 增强语音包：屏蔽词不上屏，生僻字按文档
 - **前提**：同 VO-60；屏蔽一个词（候选长按 → 屏蔽，或用户词库），生僻字屏蔽打开。
 - **操作**：说一句含这个屏蔽词的话；再说一句会认成生僻字的话（比如人名里少见的字）。
 - **预期**：屏蔽词不上屏：换成词典里同音同长的另一种写法（声调也要一样），换不了就重认这一段时不许出它，还有就删掉，删掉处不留多余的标点（docs/other-input-methods.md「增强语音包」）。生僻字换成同音的常用字（一、二级字），换不了就保留。
-- **JVM**：youmo-voice `voice/tests/rules.rs` 的 FunBlocking 用例（先换生僻字再换屏蔽词，每个词一次说话只查一次；查不到的再问一次，超时不算数；同一段文字的生僻字不重复打分）、ime-core `EngineAssetsHomophonesTest`（同音同长的词、同音的常用字）、`VoiceBlockingTest`、`FunTalkTest`（重认仍有就删掉）。模拟器上 `uat.py run --voice-fun` 跑（同 VO-60）。
+- **JVM**：youmo-voice `voice/tests/rules.rs` 的 `held_characters_are_written_first_then_the_blocked_words_in_what_they_made`（先换生僻字再换屏蔽词）、`a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again`、`each_word_is_asked_once_a_talk_as_the_shown_text_grows`（每个词一次说话只查一次）、`a_word_with_no_answer_is_asked_again_once_as_a_timed_out_answer_is_empty_too`（查不到的再问一次，超时不算数）、`the_same_texts_held_characters_are_not_scored_again`（同一段文字的生僻字不重复打分）。模拟器上 `uat.py run --voice-fun` 跑（同 VO-60）。
 
 ### VO-65 [P1] 第一次用语音时先显示「加载中…」，模型读进来才显示「正在听…」
 - **前提**：同 VO-60（基础语音包也一样）；冷启动：刚导入语音包、刚装好，或者 `adb shell am force-stop <包名>` 后第一次用语音（模型不在内存里；用完 2 分钟内再用不加载，增强语音包 1 分钟内）。
@@ -439,77 +439,77 @@
 - **前提**：同 VO-60；用户词库里手动加「徐婧」（xu jing）、「攻势」（gong shi），另加「何芮」（he rui）并设成「语音总是换」。
 - **操作**：按住空格说"麻烦你去找一下徐婧"，松开；删光，说"许静来了"；删光，说"推导这个公式"；删光，说"和瑞一起去"。
 - **预期**：第一次是「麻烦你去找一下徐婧」：松手后整段重新识别时，读音（不看声调，z/zh、c/ch、s/sh、n/l、in/ing、en/eng 也算）跟听到的对得上的你的词最多 5 个告诉模型，模型自己写成「徐婧」；说的时候显示的可能还是「徐静」。第二次多半也是「徐婧来了」或「许静来了」，由模型听，不再按声调替换。第三次仍是「推导这个公式」（模型不会因为告诉了它就硬换）。第四次是「何芮一起去」（总是换的照样直接换）。**⋯ → 不用我的输入习惯** 时都照听到的写，不告诉模型。
-- **JVM**：ime-core `VoiceHomophonesTest.theWordsFunIsToldOfAreReadLikeTheDraftTonesAndBlurredSoundsAside`（不看声调、模糊音、已写对的不算、跨标点、先读音一样的再长的、最多 5 个）、`VoiceHomophonesTest.onlyTheAlwaysWordsStayHardReplacedBesideTheHotwordPrompt`、`FunTalkTest.a whole block is told the user's words by what was heard of it, a second try by its first's text`；`lib/funasr/host-test.sh` 的 `Hot.ListedAsTheEvalWroteThemWhatBreaksTheListLeftOut`；模型上的效果用 `fa-replay --hot`（lib/funasr/README.md）。设备上手工跑（同 VO-60）。
+- **JVM**：Rust `only_the_always_words_stay_hard_replaced_beside_the_hotword_prompt`；`lib/funasr/host-test.sh` 的 `Hot.ListedAsTheEvalWroteThemWhatBreaksTheListLeftOut`；模型上的效果用 `fa-replay --hot`（lib/funasr/README.md）。设备上手工跑（同 VO-60）。
 
 ### VO-67 [P1] 改错时声调不同也问要不要记住
 - **前提**：B0-语音（两种语音包都一样）。
 - **操作**：说"我找许静"，整个删掉「许静」，用拼音 xujing 重打「徐静」。再手动加「徐静」后照样改一次。
 - **预期**：第一次问「让语音记住『徐静』？」，点 **记住** 加进手动添加的词；不问「以后总是换」（同音替换要声调一样，换不了，记住以后是识别时往它上面听）。已经加过的第二次不问。拼音不同的（「徐静」重打成「许金」）照旧不问（VO-43）。
-- **JVM**：ime-core `VoiceEditsTest.another tone of the same syllables is asked about, voice's judgement not asked`、`EnginesVoiceEditsTest.nothing is followed where nothing would be learned`（真数据：声调不同问，不带总是换；拼音不同不问）。设备上照 VO-41 的方法跑。
+- **JVM**：Rust `another_tone_of_the_same_syllables_is_asked_about_voices_judgement_not_asked`。设备上照 VO-41 的方法跑。
 
 ### VO-68 [P1] 隔开又说一遍的同一个词不被语音整理删掉
 - **前提**：B0-语音（两种语音包都一样）。
 - **操作**：按住空格说"这个东西可能有两三种可能吧"，松开；删光，说"可能可能可能是这样"。
 - **预期**：第一次两个「可能」都在；第二次紧挨着的重复删掉，只剩一个「可能」。「嗯」「啊」这类声音再说一遍照样删。
-- **JVM**：ime-core `VoicePolishTest.aWordSaidAgainApartIsKeptAStutterStillGoes`（20 个字以内说过、中间隔着不是声音的字的保留，前一遍被删了也保留；叠词「妈妈」、A不A「喜欢不喜欢」保留；紧挨着的、两份并排里的、中间只隔「嗯」的、声音、超过 20 个字的照删；第一次出现在上一个窗口里也认得）；`VoicePolishRepeatTest.aSentenceSaidAgainAfterAStopOrAPauseIsKept`、`.aSentenceSaidAgainAfterASegmentsEndIsKept`（整句说两遍、三遍都留，整理模型删了整句、其中几个字或跨过句号的几个字（v4 只删第二个「信」）都留，句里有数字、英文的也留，长篇后面的也留，中途重新开始一句（restart）前的分段也算：增强包靠两句之间的句号、问号、叹号、块间停顿或块的结束（增强语音在后几块末尾常不写句号），基础包靠识别的分段（停顿超过 1.2 s，或一段太长被切开）；切块处句号后又出现的半个词、停一下再说但后面还有话的「我们……我们去吧」、同一段里连说两遍的照删）、`.aSentenceSaidAgainIsNotLostWhileItIsSaid`（第二遍边说边出字时，12 个字、20 个字的句子，删第一遍或第二遍、整遍删或边说边删，基础包和增强包（每次出字末尾没有标点、带句号、逗号句号交替），两遍都不先定下删掉、不先打出缺字的半句，第二遍一结束就定下；超过 31 个字的句子照口吃规则，和没有这条规则时一样）；`ime-eval voice-post --source tagged --guard off|on` 量整个守卫（F2-1000：增强包 blk12 写法 CER 14.30 → 13.92%，基础包 14.15 → 13.67%）。设备上手工跑。
+- **JVM**：ime-core `VoicePolishTest.aWordSaidAgainApartIsKeptAStutterStillGoes`（20 个字以内说过、中间隔着不是声音的字的保留，前一遍被删了也保留；叠词「妈妈」、A不A「喜欢不喜欢」保留；紧挨着的、两份并排里的、中间只隔「嗯」的、声音、超过 20 个字的照删；第一次出现在上一个窗口里也认得）；`VoicePolishRepeatTest.aSentenceSaidAgainAfterAStopOrAPauseIsKept`；`youmo-eval voice-post --source tagged --guard off|on` 量整个守卫（F2-1000：增强包 blk12 写法 CER 14.30 → 13.92%，基础包 14.15 → 13.67%）。设备上手工跑。
 
 ### VO-69 [P1] 增强语音包：识别没写句末标点时补上
 - **前提**：同 VO-60；**语音输入 → 句末句号** 先用默认「按输入框」，再改成「照说的保留」。
 - **操作**：在普通多行框里按住空格说一句较长、一口气说完的话（"需要改正的也就是通顺和标点符号的正确位置"），松开；删光，说"好的"；改成「照说的保留」后再说一次"好的"；点麦克风连说两段中间停一下。
 - **预期**：第一次句末有句号（识别本身没写时由语音整理补上）；"好的"按输入框处理时不加句号（很短的一句），照说的保留时是「好的。」；两段之间的接缝处不补标点（只看识别本身写的；停顿不到 3 秒、去掉了识别写的句号的接缝除外，见 VO-70），只补整段话的最后。识别本身写了句末标点的照它的。
-- **JVM**：ime-core `VoicePolishTest.aTalkFunLeftUnmarkedEndsWithTheTaggersStop`（补句号、问号和叹号，整段英文补半角的，逗号不补，接缝不补，中间的标点只用识别的；之后句末句号设置照常）。设备上手工跑（同 VO-60）。
+- **JVM**：`cargo test` 的 `a_talk_fun_left_unmarked_ends_with_the_taggers_stop`。设备上手工跑（同 VO-60）。
 
 ### VO-70 [P1] 增强语音包：中间停顿不到 3 秒的地方不断句
 - **前提**：同 VO-60；**语音输入 → 句末句号** 用默认。
 - **操作**：点工具栏麦克风，说"我们明天早上八点在公司门口集合"，在「集合」前停 2 秒左右再说完，等最后几个字显示出来再点麦克风结束；删光，说"今天天气不错"，停 4 秒，再说"我们去公园吧"，同样等显示出来再点结束。
 - **预期**：第一句中间不出现句号（「我们明天早上八点在公司门口集合」或在停顿处是逗号）；停顿前已经上屏的部分只有到最后一个逗号为止，停顿后那一小截和后面一起重新识别，之后整句不重复、不丢字。上屏过的字不会再变。第二句停了 4 秒，前一句照识别写的保留句号（「今天天气不错。我们去公园吧」）。接缝怎么认（`seamsMid`/`seamsLast`、`seamDownsMid`/`seamDownsLast`，停顿超过 3 秒的不算）只在 JVM 上断言：点麦克风结束只有 `voice timing: tapToTypedMs` 一行，没有 stopToSaidMs 那行。手机慢、来不及带上前一块时，停顿处识别写的句号去掉，由语音整理按前后文决定写不写、写什么（两边都是数字或英文时句号保留，「100。200」不会连成「100200」；语音整理没生效时照识别写的句号上屏）。
-- **JVM**：ime-core `FunSeamTest`（停 2.9 秒带上、3.1 秒不带；从前一块开头到这一块结尾不超过 40 秒；前一块只上屏到最后一个逗号；来不及时只认这一块、去掉句号；前一块还没定下时不等；整块只够认这一块时降级、都不够时等松手；嘀嗒到了打断、打断一次就只认这一块；数字或英文之间的句号降级时保留；超过 40 秒的链从这一块重新开始；不学进整块的速度、也不算热不热；扣住的尾巴里一边有屏蔽词时接缝标记照样留着；松手时最后一块在剩余预算里升级；屏蔽词重认仍带接缝；没有逗号时整块留着、前缀为空；连着三块时前缀一直接到第一块开头）、`VoicePolishTest.aHeldEndsMarkSettlesWithThePolishOnceWhatFollowsIsFrozenAndKept`（点麦克风时前一块的头在下一个字定下、没被整理删掉后就上屏；下一个是被删的「嗯」时不上；尾巴当噪声关掉后不再按扣住算）、`FunReleaseTest`（升级只用计划剩下的预算，从最新的往前，不挤掉已经选上的块）、`VoicePolishTest.aSeamsTakenOutStopIsTheTaggersMarkThereAndNeverTyped`（去掉句号处用语音整理的标点，标记不上屏）；`lib/funasr/host-test.sh` 的 `Seam.ForcedPrefixStaysInTheSequenceNotInTheText`、`Seam.ARepeatInThePrefixIsNeverCut`；模型上的效果用 `fa-replay --seam`（lib/funasr/README.md）。设备上手工跑（同 VO-60）。
+- **JVM**：`cargo test` 的 `a_seams_taken_out_stop_is_the_taggers_mark_there_and_never_typed`、`cargo test` 的 `a_block_after_a_pause_under_3_s_is_recognized_with_the_end_before_it`；`lib/funasr/host-test.sh` 的 `Seam.ForcedPrefixStaysInTheSequenceNotInTheText`、`Seam.ARepeatInThePrefixIsNeverCut`；模型上的效果用 `fa-replay --seam`（lib/funasr/README.md）。设备上手工跑（同 VO-60）。
 
 ### VO-71 [P1] 语音写法：单位写成符号
 - **前提**：B0-语音（两种语音包都一样）。
 - **操作**：在「普通文本」框按住空格说"这个药每次吃五十毫克"，松开；到 **语音输入 → 语音写法** 打开 **单位写成符号**，回来删光再说一遍；删光，说"买了五克拉的钻石"。再删光，点工具栏的麦克风（边说边上屏）连着说这两句，再说「这个电影十分有趣」「今天天气很好」，每句中间停一下，说完等「天气很好」显示出来再点盖层。两种语音包各跑一遍（`uat.py run --voice-fun` 跑增强包）。
 - **预期**：开关关着（默认）时是「这个药每次吃50毫克」；打开后是「这个药每次吃50mg」，说着时待定文字和语音卡片上也是「50mg」，不出现「50毫克」；「克拉」不换（「买了5克拉的钻石」，不是「5g拉」）。点麦克风说时，第一句后面又说了 16 个字以上它才定下来先上屏（基础语音包按这个冻结），先上屏的和卡片上的都是「50mg」，说的过程中不出现「50毫克」，最后框里四句都在；点的时候还待定的那段直接上屏、不经过整理，数字可能还是汉字（0.7.1 起点麦克风结束不再整理，见 docs/other-input-methods.md）。数字是汉字的（「几厘米」）、单位后面紧跟数字的（「1米8」）、度、秒都不换（只在 JVM 上断言）。
-- **JVM**：ime-core `VoiceWritingTest.unitsAfterANumberInDigitsAreWrittenAsSymbols`、`.unitsNotAfterADigitOrInAWordOfTheirOwnStay`（克拉、克隆、升级、米饭，1米8，近视400度，几厘米，一百米）、`.offWritesNothing`、`.whatIsBeforeIsLookedAtNeitherWrittenNorMatchedAcross`、`.aSaidWrittenAsItselfIsNoRewrite`、`VoiceTalkTest.whatItGivesOutIsWrittenAsSetWhatItKeepsIsAsHeard`（边说边上屏的、待定的、卡片上的、松手后剩下的都换；语音整理没生效、按原文找已上屏部分时照原文找）、`.whatFollowsTextLeftInTheFieldIsWrittenAfterItAsTheCardShowsIt`（应用把待定的「吃了50」「发微」留在框里：后面的「毫克」照样换成 mg，「信」不和「发微」拼成微信，卡片也一样）；`ime-eval voice-post --writing units` 量误换（F2-2500 基础包：见 specs/app.md）。模拟器上跑开关前后各一次。
+- **JVM**：`VoiceWritingPageUatTest.theSwitchIsTheSetting`、`VoiceWritingPageUatTest.aTalkWritesAsTheFileAndTheSwitchSayNow`；`.aSaidWrittenAsItselfIsNoRewrite`；`youmo-eval voice-post --writing units` 量误换（F2-2500 基础包：见 specs/app.md）。模拟器上跑开关前后各一次。
 
 ### VO-72 [P1] 语音写法：你定的写法，导入和读不懂的行
 - **前提**：B0-语音；`uat/fixtures/voice-writing.txt` 放进手机的「下载」（三行：`微信<Tab>WeChat`、`微 信<Tab>x`、`公斤<Tab>kg<Tab>数字后`）。
 - **操作**：**语音输入 → 语音写法 → ⋮ → 导入**，选这个文件，看确认框，点确定；看列表；回到「普通文本」框按住空格说"发微信给我"，再点麦克风说三遍（每遍中间停 2.5 秒）。两种语音包各跑一遍。再点 **+** 加一条说法带空格的（「微 信」），看提示；**⋮ → 导出** 存一份看内容。
 - **预期**：确认框写「新增 2 条，更新 0 条，跳过 1 行」，下面「第 3 行「微 信	x」：说法里不能有空格和标点」；列表里「微信 → WeChat」和「公斤 → kg」（下面一行「只在数字后面换」）。说出来是「发WeChat给我」，点麦克风说的三句也都是（三句都留着），说着时不出现「微信」。基础语音包要识别器把三句分成三段（`voice talk:` 的 `kept=3`）才算数，没有 `voice talk:` 一行算失败：停得太短连成一段时，同一段里说两遍算口吃、删掉一遍，这是规定如此，不算失败。在这一页改了写法以后很快离开、回来再改再离开，存下的是最后一次改的；存不进去（比如手机没空间）时提示存失败，这一页仍显示没存进去的那些，下次离开这一页时再存一次（只在 JVM 上断言）。加的那条在说法框下提示「说法里不能有空格和标点」、不加进去。导出的文件第一行 `# youmo-voice-writing 1`，后面一行一条。手机上的文件有读不懂的行时（新版本存的、手改坏的），那几行不用、其余照常，键盘上方提示一次，这一页顶上写着有几行读不懂；新版本存的这一页不打开、不写（只在 JVM 上断言）。**备份全部** 带着它，从旧备份（0.7.0 以前）恢复后没有语音写法（只在 JVM 上断言，和 WD-55 的生僻字屏蔽同一套备份规则）。
-- **JVM**：ime-core `VoiceWritingTest.theUsersRulesGoLongestFirstOnceAndOverThePresets`（最长的先、只换一遍、和单位同一个说法时用你的、只在数字后面换）、`.aRuleIsCheckedAsTheFileAndThePageKeepIt`、`.theFileReadsBackAsWritten`、`.linesThatDoNotReadAreSkippedAndKeptTheRestRead`、`.aLaterVersionReadsAsNone`、`.atMostSoManyRules`、`.anImportReplacesTheSameSaidAndAddsTheRestTillFull`、`VoicePolishRepeatTest.aSentenceSaidAgainAfterAStopOrAPauseIsKept`／`.aSentenceSaidAgainAfterASegmentsEndIsKept`／`.aSentenceSaidAgainIsNotLostWhileItIsSaid`（点麦克风说两遍、三遍，第二句不被当成口吃删掉，说着的时候也不先删掉、打出半句）；app `VoiceWritingManagerTest`（写了读回来、读不懂的行留着、新版本的不写）、`VoiceWritingPageUatTest.aRuleIsEditedAndDeletedInItsDialog`、`.savesOneAfterAnotherGoInAsMade`（连着离开几次，留下的是最后一次改的）、`.aSaveThatFailedIsMadeAgainAtTheNextLeave`（存失败时提示，下次离开再存）、`VoiceTapUatTest.whatIsSaidIsWrittenByTheRulesTheListenerHandedOver`（说出来的按交给识别那边的写法换）、`VoiceWritingPageUatTest.aLaterVersionsFileIsNotOpened`（新版本存的：提示后退出这一页，文件不变）、`.theKeyboardSaysOnceWhatDoesNotRead`（读不懂几行、新版本的、读不了的，键盘上方各提示一次）、`.aSaveTheFileTimeMissesIsReadAll`、ime-core `VoiceWritingTest.aUsersOwnUnitAfterANumberKeepsThePresetsExceptions`、`.theFlagWrittenInTraditionalCharactersReadsAndIsWrittenBackSimplified`、`.theHeaderIsFoundUnderCommentsAndLinesNotReadAreKeptAsTheyWere`、`UserDataManagerTest.theConfigDataAndThemesAreBackedUpWhereBackupsHaveThemAndRestoredIntoTheirOwnDirectories`／`.theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay`（`data/voice/writing.txt` 跟着备份走）；模拟器上跑导入和说。
+- **JVM**：`.aRuleIsCheckedAsTheFileAndThePageKeepIt`、`.theFileReadsBackAsWritten`、`.linesThatDoNotReadAreSkippedAndKeptTheRestRead`、`.aLaterVersionReadsAsNone`、`.atMostSoManyRules`、`.anImportReplacesTheSameSaidAndAddsTheRestTillFull`、`VoicePolishRepeatTest.aSentenceSaidAgainAfterAStopOrAPauseIsKept`／／；app `VoiceWritingManagerTest`（写了读回来、读不懂的行留着、新版本的不写）、`VoiceWritingPageUatTest.aRuleIsEditedAndDeletedInItsDialog`、`.savesOneAfterAnotherGoInAsMade`（连着离开几次，留下的是最后一次改的）、`.aSaveThatFailedIsMadeAgainAtTheNextLeave`（存失败时提示，下次离开再存）、`VoiceTapUatTest.whatIsSaidIsWrittenByTheRulesTheListenerHandedOver`（说出来的按交给识别那边的写法换）、`VoiceWritingPageUatTest.aLaterVersionsFileIsNotOpened`（新版本存的：提示后退出这一页，文件不变）、`.theKeyboardSaysOnceWhatDoesNotRead`（读不懂几行、新版本的、读不了的，键盘上方各提示一次）、`.aSaveTheFileTimeMissesIsReadAll`、`.theFlagWrittenInTraditionalCharactersReadsAndIsWrittenBackSimplified`、`.theHeaderIsFoundUnderCommentsAndLinesNotReadAreKeptAsTheyWere`、`UserDataManagerTest.theConfigDataAndThemesAreBackedUpWhereBackupsHaveThemAndRestoredIntoTheirOwnDirectories`／`.theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay`（`data/voice/writing.txt` 跟着备份走）；模拟器上跑导入和说。
 
 ### VO-73 [P1] 增强语音包：只有底噪不打字
 - **前提**：同 VO-60。
 - **操作**：点工具栏麦克风，什么都不说，听 10 秒房间里的底噪（或开着水龙头、风扇、坐在车上），点麦克风结束。
 - **预期**：框里为空：声音不小、没有听出人声的那一段，增强语音识别成什么（「I'm sorry.」「哈哈」）都不显示、不上屏，和基础语音一样（VO-09）。
-- **JVM**：ime-core `FunTalkTest`（分段的概率说是人声、VAD 没听出人声的一块不显示、不上屏，听出的照常；这样一块和听出人声的一块同时开着时，说的时候也不显示它）、`VoiceQuietTest.nothingIsTypedWhereALoudStretchHasNoVoicedWindow`。
+- **JVM**：`cargo test` 的 `talks_as_kotlin_has_them`、`quiet_golden_cases`。
 - **模拟器**：点麦克风后播 `noise-throat`（同 VO-09），播完点麦克风结束，框里为空，`voice capture:` 的 `vadWindows` 大于 0。分段用的 silero 概率（第二个实例，每窗带上前 64 个样本）和判人声用的标记（基础 VAD 自己缓冲，晚一窗）都没听出人声，这段噪声连块都开不了（`voice talk:` 的 `blocks=0`；点麦克风结束只有 `voice timing: tapToTypedMs` 一行，没有 stopToSaidMs 那行），开了块却没听出人声的那条路只有 JVM 测得到。
 
 ### VO-74 [P1] 增强语音包：小声说也听得出
 - **前提**：同 VO-60。
 - **操作**：手机放桌上约 50 cm，长按空格小声说"我们走吧"，松开；再小声说"你好"。
 - **预期**：框里分别是「我们走吧」「你好」，不是"没有听清"、不是什么都没有。0.7.0 测试包 3 的增强语音在这里一个字都不出：分段的 silero 只拿到窗本身、没有前面的 64 个样本，小声时概率掉到阈值以下，块都开不了。
-- **JVM**：ime-core `VoiceOddsTest`（每个整窗连同前 64 个样本交给 silero、短读也算进下一窗的上文、短读沿用上一窗的概率、silero 出错后都算人声、`speech` 数到阈值的窗）、`VoiceOddsInputTest`（上文从全零开始、16 kHz 64 个、8 kHz 32 个）；真的 silero 在 JVM 上跑不了，概率本身只在设备上测。
+- **JVM**：`cargo test` 的 `the_cut_odds_scored`、`each_whole_window_is_asked_once_with_its_context`；真的 silero 在 JVM 上跑不了，概率本身只在设备上测。
 - **模拟器**：同 VO-24 播 `zouba-q44`、`nihao-q44`，判定和电平条件同 VO-24；另外每次都看总开着的 `voice talk:` 一行：`engine=fun`、`oddsSpeech` 大于 0（分段的 silero 听出了人声）、`blocks` 至少 1，否则这次算错，写上是 VAD 没听出还是安静判断丢了。再长按空格说「今天天气很好」，说完不松手就收起键盘：这一行是 `end=closed`（或 cancelled），`oddsSpeech` 和 `blocks` 仍是这次听到的数（都大于 0），不是 -1。
 
 ### VO-75 [P1] 增强语音包：屋里有底噪时小声说（约 0 dB 时已知会不出字）
 - **前提**：同 VO-60。
 - **操作**：同 VO-32，在有风扇或空调声的屋里小声说"我们走吧""你好"。
 - **预期**：说得和底噪差不多响（约 0 dB）时可能什么都不出，这是已知限制：分段的 silero 在这样的小声上概率随窗口落点变（「我们走吧」在 0.12 到 0.39 之间，「你好」到 0.3 的窗也只有几个），只有部分落点能到阈值（v5 时 0.3，现在 v6.3 的 0.35），到不了就一块都不开；不另加「听到声音但没开块就整段识别」的兜底（用户 2026-11-28 定，怕噪声和旁人说话上屏）。出字时要对，不能出别的字：v6.3 在这里比 v5 更常开块，开头往前只留 0.3 s 时，块开得晚的那几次「我」只剩一半、写成「你们走吧」，所以开头往前留 0.5 s。
-- **JVM**：同 VO-74，加 `VoiceQuietTest`（底噪上的小声中文打字）、ime-core `FunCutterTest`（有一窗到阈值 0.35 后概率低到 0.2 仍算说话：7 窗 0.37 加 1 窗 0.29 也开段；一段从说话前 0.5 s 开始）。
+- **JVM**：`cargo test` 的 `quiet_golden_cases`、`the_enhanced_voices_cuts`。
 - **模拟器**：播 `zouba-q44-room`、`nihao-q44-room`，判定同 VO-74；什么都没打、`voice talk:` 里 `blocks=0`（一块没开）且 `end=done` 时记为已知限制、算对；开了块就要打对；「你好」算数的 3 次里至少要有 1 次打出来（不然分段在底噪里整个听不见了也看不出）。
 
 ### VO-76 [P1] 增强语音包：最后一个字说得轻也不丢
 - **前提**：同 VO-60。
 - **操作**：长按空格说"今天天气很好"，最后的"很好"说得明显轻，说完停一下再松开。
 - **预期**：框里是「今天天气很好」，最后的「很好」不丢。说得轻的尾字，silero 的概率比声音先落下去；分段在停顿开始处往后多留 0.3 s（开头往前留 0.5 s），尾字才在块里。
-- **JVM**：ime-core `FunCutterTest`（一段在 0.6 s 停顿开始后 0.3 s 结束、块的 1.2 s 停顿按说话算、不算这 0.3 s）、`FunSeamTest`（接缝的 3 s 停顿也按说话算）。
+- **JVM**：`cargo test` 的 `the_enhanced_voices_cuts`、`a_block_after_a_pause_under_3_s_is_recognized_with_the_end_before_it`。
 - **模拟器**：播 `jintian-t15`（`jintian` 讲话最后 0.8 s 及其后降 15 dB），3 次都要是「今天天气很好」；`voice talk:` 一行要 `engine=fun`、`blocks` 至少 1。
 
 ### VO-77 [P1] 开车时低沉的轰鸣声里说话照常打字，只有轰鸣不打字
 - **前提**：B0-语音（基础语音包、增强语音包都要跑）。
 - **操作**：坐在开着的车里（发动机、路面的低沉轰鸣），长按空格说"我们走吧"，松开；再长按空格不说话，听 6 秒车里的声音，松开。
 - **预期**：第一次框里是「我们走吧」，不是"没有听清"；第二次框里什么都不多。判断人声的 silero 拿的是滤掉 150 Hz 以下的一份（识别用的声音不变）：车里轰鸣的能量大多在 150 Hz 以下，不滤时人声的概率被压到阈值以下，基础语音把识别出的字当噪声拦下，增强语音一块都不切，松手就是"没有听清"。风噪、路噪、空调这类宽频的噪声滤不掉，不在这条里。这项修复离 silero 的边缘不远：同一句话叠在同一段车内噪声的 30 个不同位置上，滤后在噪声比人声高 25 dB 时 30 次都听得出，高 30 dB 时只有一半，高 35 dB 时都听不出；开头轻的一两个字也可能不在块里（`car-speech` 的「党和人民」，增强语音丢了，v5 和 v6.3 一样）。
-- **JVM**：ime-core `VoiceHighPassTest`（和离线评测用的 scipy 2 阶 Butterworth 150 Hz 系数一致；150 Hz −3 dB、40 Hz 低于 −20 dB、300 Hz 以上几乎不变；分块读和整段滤出来一样）、`VoiceQuietTest.goldenCases`（`car-speech`：一句话叠 DEMAND 的车内噪声 TCAR、噪声比人声高 25 dB，打字；`car-only`：只有车内噪声，识别成的「I'm sorry.」不打）、`FunCutterTest`（同一段的 silero v6.3 概率：不滤一块不切；滤后切出块，除了开头「党和人民」那 3 窗外盖住所有 0.5 以上的窗；只有车内噪声不切）、ime-core `VoiceReadTest`（识别用的那份只做增益不滤；两个 silero 拿到同一份滤过的、跨短读连续）。
+- **JVM**：`cargo test` 的 `a_sentence_in_a_cars_rumble_is_cut_once_high_passed`、`quiet_golden_cases`、`a_read_gained_and_high_passed`。
 - **模拟器**：播 `zouba-car`（`zouba` 叠 TCAR、噪声比整段（含前后补的静音）高 25 dB，只比说话那段约高 22 dB；离线算 silero v6.3 概率，不滤最高 0.61、没有人声标记，滤后 1.00），3 次都要是「我们走吧」，增强语音包上 `voice talk:` 一行的 `blocks` 至少 1；再按住 6 s 播 `car-only`（同一段车内噪声 8 s），框里不多字。每次 `voice capture:` 的 `vadWindows` 都要大于 0。
 
 ### VO-85 [P1] 灵敏度：三档，试一试灵敏度
@@ -529,6 +529,12 @@
 - **操作**：按住空格说「你好」，看 logcat 的 `voice hotwords read:` 一行；打开 **生僻字屏蔽** 再说一次。
 - **预期**：`voice hotwords read: N characters` 的 N 是几千（0.7.1、0.7.2 是 0：生僻字屏蔽对基础语音不起作用）；打开生僻字屏蔽后 `M held` 的 M 大于 0。
 - **JVM**：youmo-voice `post::recognizer_chars`（`tests/parity.rs` `the_characters_the_streaming_voice_writes`）、engine-binding `RustVoiceRunTest.theRecognizersCharactersTakeTheWordStartMarksToo`。模拟器上跑第一步。
+
+### VO-90 [P0] 没给麦克风权限、请求页打不开时说出来
+- **前提**：B0（导入了语音包），刚重置，没给过麦克风权限。
+- **操作**：让系统拦下输入法打开的页面（模拟器：把测试页固定在屏幕上，`am task lock <taskId>`，系统不打开新页面、也不报错；真机：MIUI、ColorOS、OriginOS 上不允许「后台弹出界面」），长按空格后松开，等两秒。再点工具栏的麦克风。解除固定后再长按空格，在请求页点"允许"，回来再按住说话。
+- **预期**：没有页面打开时，约 1.5 秒后键盘上方提示「语音输入要先允许使用麦克风：手机设置 → 应用 → 幽默输入法 → 权限」，留 4 秒左右，接着打字也不消失；再点麦克风也这样提示；连着按两次只出一条。解除后请求页照常打开，键盘上方什么都不说；允许后能说话。手机重启后没解锁过、或在锁屏上面的输入框里（应用盖在锁屏上的页面）时提示「手机解锁后才能用语音输入」，不打开请求页。日志里每次没开始的都有一行 `voice refused: …` 写着原因。
+- **JVM**：`VoicePermissionUatTest`（请求页没打开、打开了、等着时又按一次、没解锁、锁屏上、给了权限；密码框里不提示、只记日志）；设备上照跑：系统真的拦下页面。
 
 ## 鸿蒙
 

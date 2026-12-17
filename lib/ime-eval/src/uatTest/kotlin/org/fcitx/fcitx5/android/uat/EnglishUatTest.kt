@@ -6,10 +6,10 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.eval.TouchSim
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -211,12 +211,12 @@ class EnglishUatTest {
         assertTrue("thw corrected to $text", text != "the " && text != "thw ")
     }
 
-    // the nine keys as TouchSim lays them, [digits] each in its middle but the one at [at], [dx] across
+    // the nine keys as [Boards] lays them, [digits] each in its middle but the one at [at], [dx] across
     private fun EngineReplay.nine(digits: String, at: Int = -1, dx: Float = 0f) {
-        val board = TouchSim.board("nine")
+        val boxes = KeyBoxes(Boards.NINE)
         digits.forEachIndexed { i, d ->
-            val box = board.keys.getValue(d)
-            val touch = if (i == at) board.boxes.touch(d, box.cx + dx * box.w, box.cy) else null
+            val box = Boards.NINE.getValue(d)
+            val touch = if (i == at) boxes.touch(d, box.cx + dx * box.w, box.cy) else null
             key(EngineReplay.symOf(Keyboard.nineKey(d, upper = false)), payload = Action.Key(d, touch = touch))
         }
     }
@@ -237,6 +237,24 @@ class EnglishUatTest {
         with(english()) {
             nine("9536", at = 1, dx = -0.38f)
             expectPreedit("wjdm")
+        }
+    }
+
+    @Test
+    @Uat("EN-30")
+    fun aNameIsCorrectedByAKeyTappedAtItsEdgeAndLeftByOneTappedInItsMiddle() = with(english()) {
+        val board = KeyBoxes(Boards.QWERTY)
+        // b tapped this far across from its middle, or with no place told
+        for ((dx, name) in listOf<Pair<Float?, String>>(-0.45f to "Steve", 0f to "Stebe", null to "Steve")) {
+            focus("")
+            type("hi")
+            space()
+            for (c in "Stebe") {
+                val touch = dx?.let { board.touch(c.lowercaseChar(), 0f, 0f)!!.copy(dx = if (c == 'b') it else 0f, dy = 0f) }
+                key(EngineReplay.symOf(c.code), payload = Action.Key(c, touch = touch))
+            }
+            space()
+            expectText("hi $name ")
         }
     }
 }

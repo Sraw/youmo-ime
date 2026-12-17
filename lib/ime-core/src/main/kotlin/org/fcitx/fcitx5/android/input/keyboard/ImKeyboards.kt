@@ -128,12 +128,6 @@ object ImKeyboards {
         }
     }
 
-    fun customs(im: String, scheme: ShuangpinScheme, all: List<CustomChoice>): List<CustomChoice> = all.filter { usable(im, it, scheme) }
-
-    /** A table offers a choice only through a user's layout it may be typed on. */
-    fun offers(im: String, scheme: ShuangpinScheme, all: List<CustomChoice>): Boolean =
-        choices(im, scheme).isNotEmpty() || customs(im, scheme, all).isNotEmpty()
-
     /** The built-in keyboard the engine reads a grouped layout as, null for groups of its own. */
     fun groupedAs(layout: CustomChoice): ImKeyboard? {
         if (layout.family != GROUPED) return null
@@ -170,42 +164,8 @@ object ImKeyboards {
         }
     }
 
-    /** What to store once [scheme] no longer offers [chosen] (so it stays after switching back), null while it does. */
-    fun fallback(im: String, chosen: ImKeyboard, scheme: ShuangpinScheme, custom: CustomChoice? = null): ImKeyboard? {
-        // 乱序17's waits for 乱序17, as another waits under it
-        if (chosen == ImKeyboard.CUSTOM && (custom?.drawn != true || custom.family == LUAN17)) return null
-        return effective(im, chosen, scheme, custom).takeIf { it != chosen && choices(im, scheme).isNotEmpty() }
-    }
-
-    /** Each slot that chose layout [id], once it is deleted: its base where the input method has it, else full. */
-    fun afterDelete(chosen: Chosen, id: String, layout: CustomChoice?, scheme: ShuangpinScheme): Map<String, ImKeyboard> =
-        usedBy(chosen, id).associateWith { slot ->
-            // 乱序17 offers nothing to judge by: the base as it is, judged by the scheme back
-            if (unjudged(slot, scheme)) baseOf(layout) else effective(imOf(slot), baseOf(layout), scheme)
-        }
-
-    /** Each slot that chose layout [id] and cannot type on [layout] replacing it (a letter fewer, say): back as after a delete. */
-    fun afterReplace(chosen: Chosen, id: String, layout: CustomChoice, scheme: ShuangpinScheme): Map<String, ImKeyboard> =
-        afterDelete(chosen, id, layout, scheme).filterKeys {
-            // 乱序17's under another scheme waits for 乱序17
-            val waits = it == InputMethodCatalog.SHUANGPIN && layout.drawn && layout.family == LUAN17
-            !unjudged(it, scheme) && !waits && !usable(imOf(it), layout, scheme)
-        }
-
-    private fun unjudged(slot: String, scheme: ShuangpinScheme) = slot == InputMethodCatalog.SHUANGPIN && ownKeyboard(scheme)
-
     /** The tables choose alike: any one stands for them. */
     fun imOf(slot: String): String = if (slot == TABLE) InputMethodCatalog.TABLES.keys.first() else slot
-
-    /** 用在：… under its card. */
-    fun usedBy(chosen: Chosen, id: String): List<String> = SLOTS.filter { chosen.layoutOf(imOf(it)) == id }
-
-    /** Each once in [SLOTS]' order: those 按键字符和快捷键 has a tab for. */
-    fun inUse(chosen: Chosen, scheme: ShuangpinScheme): List<CustomChoice> =
-        SLOTS.mapNotNull { shown(imOf(it), chosen, scheme).custom }.distinctBy { it.id }
-
-    /** 用在… of its card, and the question after its import. */
-    fun usableBy(layout: CustomChoice, scheme: ShuangpinScheme): List<String> = SLOTS.filter { usable(imOf(it), layout, scheme) }
 
     /** [on]: it; else, where it was its keyboard, as [afterDelete]; null to leave as it is. */
     fun ticked(chosen: Chosen, slot: String, layout: CustomChoice, on: Boolean, scheme: ShuangpinScheme): ImKeyboard? = when {
@@ -216,12 +176,6 @@ object ImKeyboards {
 
     /** What [im]'s keys were typed on, for retyping: [groups] only for a grouped layout of its own groups (others type the built-in codes). */
     data class TypedWith(val layout: Layout, val scheme: ShuangpinScheme?, val groups: List<String>? = null)
-
-    /** What was typed is typed again on the same alone (清除's 恢复): another's keys mean other keys or syllables. */
-    fun typedWith(im: String, chosen: Chosen, scheme: ShuangpinScheme): TypedWith {
-        val shown = shown(im, chosen, scheme)
-        return TypedWith(shown.layout, scheme.takeIf { im == InputMethodCatalog.SHUANGPIN }, shown.custom?.takeIf { it.family == GROUPED && groupedAs(it) == null }?.groups)
-    }
 
     /** [layout] is the built-in one it is typed as; [custom] the user's drawn in its place. */
     data class Shown(val layout: Layout, val custom: CustomChoice? = null)
@@ -277,10 +231,6 @@ object ImKeyboards {
             else -> Layout.TEXT
         }
     }
-
-    /** Only where English suggests at all (setting on, not a password nor an address field). */
-    fun spellsWords(predictive: Boolean, suggests: Boolean, password: Boolean, address: Boolean): Boolean =
-        predictive && suggests && !password && !address
 
     private const val LETTERS = "letters"
     private const val NINE = "nine"

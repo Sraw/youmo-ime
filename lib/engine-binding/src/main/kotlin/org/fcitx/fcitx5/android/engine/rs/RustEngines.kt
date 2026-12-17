@@ -7,8 +7,7 @@ package org.fcitx.fcitx5.android.engine.rs
 import org.fcitx.fcitx5.android.device.CorePin
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
 import org.fcitx.fcitx5.android.engine.glide.Glide
-import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
-import org.fcitx.fcitx5.android.engine.learn.backup.AddressData as BackupAddresses
+import org.fcitx.fcitx5.android.engine.learn.KeptAside
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
@@ -41,17 +40,16 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.TextShown
 import org.fcitx.fcitx5.android.engine.rs.ffi.Time
 import org.fcitx.fcitx5.android.engine.rs.ffi.Utf16
 import org.fcitx.fcitx5.android.engine.rs.ffi.libraryReady
+import org.fcitx.fcitx5.android.engine.runtime.EngineAdditions
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineRemaking
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
 import org.fcitx.fcitx5.android.engine.session.Offer
 import org.fcitx.fcitx5.android.engine.session.Snapshot
-import org.fcitx.fcitx5.android.engine.store.RecordStore
 import org.fcitx.fcitx5.android.engine.store.Unsaved
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.engine.table.TableRoots
@@ -65,11 +63,12 @@ import java.util.concurrent.Executor
 import java.util.concurrent.FutureTask
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
+import org.fcitx.fcitx5.android.engine.learn.backup.AddressData as BackupAddresses
 
 /**
  * [EngineDoors] over the Rust engine's binding ([RustEngine]), answering as [Engines] does. Every door on the thread
- * that made it, as [Engines]; what the binding throws comes out as Kotlin's engine throws it (a data file's fault as
- * [DataFormatException], a missing one as [IOException]), so the app's latches work alike.
+ * that made it, as [Engines]; what the binding throws comes out as the app's latches take it: a data file's fault as
+ * [DataFormatException], a missing one as [IOException].
  */
 /**
  * Loads the library and checks the binding's checksums (some 40 ms on a phone), and binds [JniDoor]'s natives: on a
@@ -119,23 +118,23 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         /** The doors of keys, commits and pages through [JniDoor] instead of JNA (the app's); the rest through JNA. */
         val jni: Boolean = false,
         /**
-         * Where the doors that may run the sentence model run (keys, context, glide, ink, a context's read ahead), as
-         * Kotlin's engine pins its decode and pickers to the kernel's cores.
+         * Where the doors that may run the sentence model run (keys, context, glide, ink, a context's read ahead):
+         * the big cores.
          */
         val pin: CorePin = CorePin.NONE,
     )
 
-    /** [Engines.Additions] with where its files lie, which the Rust engine opens itself: the merged dictionaries' and the tables' indexes. */
-    class Added(val additions: Engines.Additions, val merged: File?, val indexes: File?)
+    /** [EngineAdditions] with where its files lie, which the Rust engine opens itself: the merged dictionaries' and the tables' indexes. */
+    class Added(val additions: EngineAdditions, val merged: File?, val indexes: File?)
 
     // the dictionaries' names and the merged dictionary read with them last; null with none, or none that opened
     private var mergedRead: Pair<String, RsMergedRef?>? = null
 
-    // the merged dictionary's open threw last: its words unknown, as Kotlin's UserAdditions.mergedFailed
+    // the merged dictionary's open threw last: its words unknown
     private var mergedFailed = false
 
     // the additions the listener saves through: the last read, as Engines saves through the ones it read last
-    private var added: Engines.Additions? = null
+    private var added: EngineAdditions? = null
 
     private val listener = Listener()
 
@@ -169,7 +168,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         return Time(now, parts.clock.uptimeMillis(), parts.clock.offset(now))
     }
 
-    // read as Kotlin's UserAdditions reads them: one that throws is unread, told, and none
+    // additions that throw are unread, told, and none
     private fun rsAdditions(): RsAdditions? {
         val read = try {
             parts.additions()
@@ -180,9 +179,8 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         }
         added = read?.additions
         val a = read?.additions ?: return null
-        // opened here for its stamp only where the dictionaries changed (Kotlin's engine reopens it at every read of
-        // the additions): a file that does not open is told once, not at every reload. One that threw stays unknown
-        // till it opens, as Kotlin's (UserAdditions.unknown), carried as the additions unread
+        // opened here for its stamp only where the dictionaries changed: a file that does not
+        // open is told once, not at every reload. One that threw stays unknown till it opens, carried as the additions unread
         val last = mergedRead
         val merged = if (last != null && last.first == a.dictionaries) {
             last.second
@@ -237,7 +235,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         return broken
     }
 
-    // what the binding threw, as Kotlin's engine throws it; with this engine broken, what the host drops the key on
+    // what the binding threw, as the app takes it; with this engine broken, what the host drops the key on
     internal fun thrown(e: EngineException): Exception = if (brokenBy(e)) EngineRemaking(e) else thrown(e, parts) { panics }
 
     // the handle let go ([awaitWrites]): what is read on other threads after it is what was read last
@@ -335,7 +333,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     private val warmed = HashSet<String>()
 
     // what the next keys would make (the engine itself after its start, the word index, the models, 笔画's order,
-    // English's keys), made between keys a piece at a time, where Kotlin's engine warms them on a thread of its own
+    // English's keys), made between keys a piece at a time
     private fun warmUp() {
         val between = parts.between ?: return
         if (warming) return
@@ -400,10 +398,10 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     }
 
     private fun took(value: EngineSettings) {
-        val hadOwnKeys = kept.ownKeyboard != null
+        val hadOwnKeys = kept.ownKeys?.let(NineKeyLetters::ownOf) != null
         kept = value
-        // the app reads a layout's own codes through these, as Engines' settings tell them
-        if (value.ownKeyboard?.also(NineKeyLetters::inUse) == null && hadOwnKeys) NineKeyLetters.clearInUse()
+        // the app reads a layout's own codes through these, as the settings tell them
+        if (value.ownKeys?.let(NineKeyLetters::ownOf)?.also(NineKeyLetters::inUse) == null && hadOwnKeys) NineKeyLetters.clearInUse()
         heldOf = null
         holdsNone = null
         // a model or keyboard of other settings has its own to warm
@@ -497,7 +495,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         }
     }.also {
         readAhead()
-        // what this field's input method will want (笔画's order, English's keys), as Kotlin's engine warms at a field
+        // what this field's input method will want (笔画's order, English's keys)
         warmIm = im
         if (im !in warmed) warmUp()
     }
@@ -510,14 +508,14 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun glide(im: String, glide: Glide): Action.Glide? = glideOf(door { parts.pin.run { if (jniDoor != null) jniDoor.glide(time(), im, rsGlide(glide)) else rust.glide(time(), im, rsGlide(glide)) } }, glide)
 
-    override val inkEnded: Int get() = unopened({ HandwritingSession.NO_PIECE }) { jniDoor?.inkEnded() ?: rust.inkEnded() }
+    override val inkEnded: Int get() = unopened({ Action.Ink.NO_PIECE }) { jniDoor?.inkEnded() ?: rust.inkEnded() }
 
     // asked at every key of a table: the one made last while the binding's answer and the roots are the same
     private var lastKeyboard: Triple<RsTableKeyboard, TableRoots?, TableKeyboard>? = null
 
     override fun tableKeyboard(im: String): TableKeyboard? {
         val k = unopened({ null }) { if (jniDoor != null) jniDoor.tableKeyboard(im) else rust.tableKeyboard(im) } ?: return null
-        val roots = settings.tableMethodOf(im)?.second?.options?.roots
+        val roots = if (k.hasRoots) RustTables.roots(im, settings.wubi98) else null
         lastKeyboard?.let { (rs, r, held) -> if (rs == k && r == roots) return held }
         val made = tableKeyboardOf(k, roots)
         // an equal one made anew keeps the one held (LastTableKeyboard's ===)
@@ -579,11 +577,8 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun logProbs(texts: List<String>): FloatArray = door { rust.logProbs(texts) }.toFloatArray()
 
-    // the voice's characters' readings, copied across once an engine: the homophones read them on the decoder's thread
-    private val voiceChars: Map<Char, IntArray> by lazy(LazyThreadSafetyMode.NONE) { voiceCharsOf(door { rust.voiceChars() }) }
-
     override fun voiceHomophones(words: List<UserWord>): VoiceHomophones =
-        homophonesOf(door { rust.voiceHomophones(words.map(::rsUserWord)) }, voiceChars)
+        homophonesOf(door { rust.voiceHomophones(words.map(::rsUserWord)) })
 
     // a talk's homophones (the user's words, thousands) crossed once, not at each pick: the last ones' set, by identity
     private val pickLock = Any()
@@ -639,7 +634,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     override fun restoreEnglishCorrection(texts: Collection<String>) = door { rust.restoreEnglishCorrection(time(), texts.toList()) }
 
     // read whole, as WordImport reads them: in several calls each would be a batch of its own
-    override fun importWords(lines: Sequence<String>, file: String): Engines.Imported =
+    override fun importWords(lines: Sequence<String>, file: String): ImportLayer.Imported =
         importedOf(door { rust.importWords(time(), lines.toList(), file) })
 
     override fun importBatches(): List<ImportLayer.Batch> = door { rust.importBatches() }.map(::batchOf)
@@ -698,7 +693,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         override fun onError(kind: ErrorKind, message: String) = caught("onError", Unit) {
             parts.onError(
                 when (kind) {
-                    ErrorKind.KEPT_ASIDE -> RecordStore.KeptAside(message)
+                    ErrorKind.KEPT_ASIDE -> KeptAside(message)
                     ErrorKind.UNSAVED -> Unsaved(message)
                     ErrorKind.RESTORE_UNREADABLE -> RestoreStash.Unreadable(message)
                     ErrorKind.DATA, ErrorKind.OTHER -> IOException(message)
@@ -742,7 +737,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     }
 
     internal companion object {
-        /** What the binding threw, as Kotlin's engine throws it; a panic told with the engine's panics so far. */
+        /** What the binding threw, as the app takes it; a panic told with the engine's panics so far. */
         fun thrown(e: EngineException, parts: Parts, panics: () -> Int): Exception = when (e) {
             is EngineException.Data -> DataFormatException("${e.file}: ${e.reason}", e)
             is EngineException.Io -> IOException("${e.file}: ${e.reason}", e)

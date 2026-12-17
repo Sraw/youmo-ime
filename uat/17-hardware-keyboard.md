@@ -253,7 +253,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：B0。
 - **操作**：在引擎里按 Super+;，打 s，↓ ↑ 翻页，Esc。
 - **预期**：进入快速输入，候选是颜文字；Esc 退出不上屏。
-- **JVM**：`QuickPhraseTest.superGraveAndSuperSemicolonTriggerOnPressOnly`（Super+` 和 Super+; 按下时进入，松开不算）；设备上不跑：Android 不把 Win / ⌘ 组合键交给输入法（HK-37）。
+- **JVM**：`QuickPhraseUatTest.superSemicolonOpensItAndEscapeLeaves`；设备上不跑：Android 不把 Win / ⌘ 组合键交给输入法（HK-37）。
 
 ### HK-39 [P1] Ctrl+Alt+Shift+U 按名字找字符
 - **前提**：B0-实体。
@@ -286,13 +286,13 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：同 HK-43，屏幕键盘显示着 14 键。
 - **操作**：在屏幕 14 键上点 BN UI GH AS OP（各点在 n、i、h、a、o 那一半，这串键也是「不好」）、空格；按实体键盘的 Esc（联想还在时）；按 n i，按 2。
 - **预期**：「你好」上屏，后面出联想；Esc 之后框里还是「你好」；n i 按全拼读，打字时按 2 选第 2 个候选上屏。Esc 的先后（有联想时第一下先关联想，同 HK-03；之后的才交给应用）只在 JVM 上查，设备上看不到。
-- **JVM**：`KeyboardPairTest.withNothingTypedEscapeAndDigitsAreTheAppsAfterTheFourteenKeysToo`（没打字、也没有联想时，实体键盘的 Esc 交给应用、数字照样选候选）；`EnginesImKeyboardsTest.anEscapeClosesThePredictionsOfTheFourteenKeysFirst`（有联想时 Esc 先关联想）；设备上 Esc 只是冒烟（实体键一按触屏键盘就收起，看不到联想；网页框里 Esc 也不改字），只查「你好」后出现联想、按 2 选第 2 个候选。
+- **JVM**：Rust `what_the_text_before_offers_on_the_fourteen_keys_is_closed_by_the_first_escape`、`a_hardware_digit_picks_of_the_fourteen_keys_and_escape_drops_them`；设备上 Esc 只是冒烟（实体键一按触屏键盘就收起，看不到联想；网页框里 Esc 也不改字），只查「你好」后出现联想、按 2 选第 2 个候选。
 
 ### HK-45 [P1] 双拼 18 键时实体键盘按全键盘双拼打
 - **前提**：B0-实体，添加"双拼"，**方案** 改成"微软"，**键盘** 改成「18 键」，回测试页点「普通文本」框，换到双拼。
 - **操作**：点工具栏的「显示屏幕键盘」，在屏幕 18 键上点 BN IO，按实体键盘的 2；清空，再点「显示屏幕键盘」（按了实体键屏幕键盘会收起），点 BN IO，按实体键盘的 d、`;`。
 - **预期**：第一次 2 选第 2 个候选上屏；第二次 BN IO 按编码行的读音留下（字母，没有私用区字符），d ; 按全键盘微软双拼读成 ding（小窗里有「定」之类）。Esc 和空格的路由见 HK-44 和 JVM。
-- **JVM**：`EnginesShuangpinKeysTest.aSemicolonTheSchemeTypesIsFullShuangpins`、`KeyboardPairTest.twoKeyedSessionsTurnByTheCodeAndAKeyFullTypesIsFulls`、`KeyRouterCodesTest.aHardwareMarkReachesShuangpinAsAHardwareChar`。
+- **JVM**：Rust `shuangpins_keyboards_are_typed_in_turn_too_and_a_key_its_scheme_types_is_the_full_ones`、`a_key_the_scheme_types_is_the_full_keyboards_only_while_something_is_typed`、`a_semicolon_is_a_key_only_where_the_scheme_types_it_on_a_hardware_keyboard`。
 
 ### HK-46 [P1] 编码行在输入框里：实体键盘打的拼音也在框里
 - **前提**：B-IF，接上实体键盘（`uat/tools/emu-keyboard.sh up`），点「普通文本」框。
@@ -304,7 +304,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：B0，接实体键盘，「普通文本」框。
 - **操作**：按 y i n h a n g，长按悬浮候选窗里的「银行」，点读音行，点「行」；横屏再做一遍。
 - **预期**：候选窗的菜单最上面是读音行，词卡、字卡都是一列，横屏也是。
-- **JVM**：app `HardwareKeyUatTest.theFloatingWindowsCardsAreOneColumn`；ime-core `CardNavTest`（分页候选窗一列）；设备上不跑。
+- **JVM**：app `HardwareKeyUatTest.theFloatingWindowsCardsAreOneColumn`；设备上不跑。
 
 ### HK-48 [P1] 手写开着写了字，按实体键：先上屏写好的再打
 - **前提**：B0-实体，点「普通文本」框，叫出屏幕键盘，打开手写；在字母区写「中」，停笔（没上屏）。
@@ -318,7 +318,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：无（JVM）。
 - **操作**：双拼方案乱序17，实体键盘按 Shift+U，再按 hao hao 的乱序17 键；另开一次，Caps Lock 下按 U。
 - **预期**：Shift+U 后拆出「好」这类字，和屏幕上长按 D 选 U 一样（U 后不做笔画查字）；Caps Lock 下 U 交给应用，没有编码行。
-- **JVM**：ime-core `HostCoreShuangpinCapitalTest.luan17sHardwareShiftUStartsThePartsUnderCapsLockItIsTheApps`；设备上不跑。
+- **JVM**：`EngineCasesUatTest.hardwareShiftUStartsThePartsUnderCapsLockItIsTheApps`；设备上不跑。
 
 ## 翻页后按数字键
 
@@ -326,7 +326,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：无（JVM）。
 - **操作**：双拼方案乱序17，先打一次「相反」；按 x f t q，翻到第 2 页，记下第 1 个；把候选往后读到 200 个（展开页、长按看同形词都会这样），按 1。
 - **预期**：编码行是第 2 页第 1 个那个字接 tian。
-- **JVM**：`CandidatesReadOnUatTest.aDigitOnTheSecondPageTakesTheWordShown`（:lib:ime-eval:uatTest，真数据）、ime-core `PinyinSessionReadOnTest.aWordTypedOnceReadByItsInitialsIsInTheFirstReadAndNothingMoves`、`EngineListReadOnTest.aTapCommitsTheWordItShowsHoweverFarTheListWasRead`（悬浮窗点选）；设备上不跑。
+- **JVM**：`CandidatesReadOnUatTest.aDigitOnTheSecondPageTakesTheWordShown`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ## 鸿蒙
 

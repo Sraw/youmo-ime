@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker
+import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
@@ -153,7 +153,7 @@ class HostCasesUatTest {
         type("dl")
         assertTrue("点了 among ${candidates.take(SHOWN)}", "点了" in candidates)
         val why = (engines.learning(im, LearningOp.Menu(candidates.indexOf("点了"), "点了")) as LearningResult.Menu).why
-        assertNotEquals("why 点了 is at ${candidates.indexOf("点了")} of ${candidates.take(SHOWN)}", HabitRanker.Tier.FIRST_HERE, why?.tier)
+        assertNotEquals("why 点了 is at ${candidates.indexOf("点了")} of ${candidates.take(SHOWN)}", Tier.FIRST_HERE, why?.tier)
     }
 
     @Test

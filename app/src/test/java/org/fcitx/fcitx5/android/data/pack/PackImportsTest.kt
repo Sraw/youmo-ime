@@ -18,11 +18,10 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
-import org.fcitx.fcitx5.android.pack.PackManifest
-import org.fcitx.fcitx5.android.pack.PackRequirement
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.pack.Replacing
+import org.fcitx.fcitx5.android.pack.packRequirement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,7 +37,7 @@ class PackImportsTest {
     // the question published while the import waits, the answer resumes it; the next file asked once the first is answered
     @Test
     fun theReplaceQuestionWaitsForThePagesAnswerOneFileAtATime() {
-        val manifestOf = { version: Int -> PackManifest.parse(TestShelves.packs.manifest(PackKind.TEXT, mapOf("handwriting/test.txt" to "x".toByteArray()), version)) }
+        val manifestOf = { version: Int -> manifestOf(TestShelves.packs.manifest(PackKind.TEXT, mapOf("handwriting/test.txt" to "x".toByteArray()), version)) }
         val installed = manifestOf(2)
         val importer = PackImports.importer
         val older = Replacing(installed, crossEngine = false, older = true)
@@ -79,7 +78,7 @@ class PackImportsTest {
     // the import cancelled while it asks: the question taken down, not left for the page
     @Test
     fun aCancelledImportTakesItsQuestionDown() {
-        val manifest = PackManifest.parse(TestShelves.packs.manifest(PackKind.TEXT, mapOf("handwriting/test.txt" to "x".toByteArray()), 1))
+        val manifest = manifestOf(TestShelves.packs.manifest(PackKind.TEXT, mapOf("handwriting/test.txt" to "x".toByteArray()), 1))
         val importer = PackImports.importer
         PackImports.importer = { _, _, _, replace ->
             replace(manifest, Replacing(manifest, crossEngine = false, older = true))
@@ -104,7 +103,7 @@ class PackImportsTest {
     @Test
     fun theBasicAndEnhancedVoicePacksAreSaidApartWithWhatIsReplaced() {
         val app = RuntimeEnvironment.getApplication()
-        fun voice(engine: String?, version: Int, bytes: Int = 1) = PackManifest.parse(
+        fun voice(engine: String?, version: Int, bytes: Int = 1) = manifestOf(
             TestShelves.packs.manifest(PackKind.VOICE, mapOf("voice/a.bin" to ByteArray(bytes)), version, if (engine == null) 1 else 2, engine = engine),
         )
         val basic = voice(null, 2, bytes = 185_000_000)
@@ -112,7 +111,7 @@ class PackImportsTest {
         assertEquals(app.getString(R.string.pack_voice_basic), PackImports.name(app, basic))
         assertEquals(app.getString(R.string.pack_voice_fun), PackImports.name(app, enhanced))
         assertEquals(app.getString(R.string.pack_voice), PackImports.name(app, voice("later", 1)))
-        assertEquals(app.getString(R.string.pack_text), PackImports.name(app, PackManifest.parse(TestShelves.packs.manifest(PackKind.TEXT, mapOf("handwriting/a" to ByteArray(1))))))
+        assertEquals(app.getString(R.string.pack_text), PackImports.name(app, manifestOf(TestShelves.packs.manifest(PackKind.TEXT, mapOf("handwriting/a" to ByteArray(1))))))
         // the card says the size
         val size = Formatter.formatShortFileSize(app, 185_000_000)
         assertEquals(app.getString(R.string.pack_status_ready_sized, 2, size), PackImports.describeInstalled(app, PackStatus.Ready(basic)))
@@ -156,7 +155,7 @@ class PackImportsTest {
         // an app without the engine: update the app, the pack named as what it is
         assertEquals(
             app.getString(R.string.pack_incompatible_new, "f", app.getString(R.string.pack_voice_fun_long), 1),
-            said(ImportResult.Refused(Refusal.Incompatible(enhanced, PackRequirement.of(PackKind.VOICE, 1, 2)))),
+            said(ImportResult.Refused(Refusal.Incompatible(enhanced, packRequirement(PackKind.VOICE, 1, 2)))),
         )
     }
 

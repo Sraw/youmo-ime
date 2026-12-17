@@ -1595,8 +1595,9 @@ impl PackLayers for UserModel<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ChangedTexts, UserModel};
-    use crate::data::{PinyinData, WordIndex};
+    use super::*;
+    use crate::data::PinyinData;
+    use crate::user::CharGate;
 
     // the glide and coarse caches are keyed by it: a model made where a dropped one was is still another
     #[test]
@@ -1619,5 +1620,51 @@ mod tests {
         assert_eq!(c.since(2), Some(vec![]));
         assert_eq!(c.since(3), None);
         assert_eq!(c.since(-1), None);
+    }
+
+    // @Uat("WD-56")
+    #[test]
+    fn the_user_model_asks_its_words_as_the_dictionarys_and_the_users_by_text() {
+        let buf = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data"))
+            .expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let mut model = UserModel::new(&data.dictionary, &data.vocabulary, None, None, false);
+        let u = |s: &str| s.encode_utf16().collect::<Text>();
+        let word = |text: &str, n: usize| Entry::new(u(text), vec![crate::pinyin::syllables().id("da"); n]);
+        let text_of =
+            |id: usize| -> Text { (0..data.vocabulary.length(id)).map(|i| data.vocabulary.char_at(id, i)).collect() };
+        let ids = || 0..data.vocabulary.size();
+        let held_char = text_of(ids().find(|&id| text_of(id).len() == 1).expect("a word of one character"));
+        let held = held_char.clone();
+        let gate = CharGate::of(move |cp| cp == held[0] as u32 || cp == '龘' as u32);
+        let mine = model.own(&word("龘龘", 2));
+        let before = model.changes;
+        let holds = HeldWords::of(gate, &data.vocabulary);
+        model.set_held(holds.clone());
+        // a new HeldWords is a change, so a glide's cache reads the model anew; the same again is none
+        assert!(model.changes > before);
+        let now = model.changes;
+        model.set_held(holds.clone());
+        assert_eq!(model.changes, now);
+        for id in ids() {
+            assert_eq!(model.blocked_anyhow(id as i32), text_of(id).contains(&held_char[0]), "{id}");
+        }
+        assert!(mine >= data.vocabulary.size() as i32);
+        assert!(model.blocked_anyhow(mine));
+        let free = model.own(&word("大大", 2));
+        assert!(!model.blocked_anyhow(free));
+        // a whole phrase learned with 龘 is not continued after 大; one without it is
+        model.continuations.set(&u("大龘大"), 3, 5, 3);
+        model.continuations.set(&u("大大好"), 3, 5, 3);
+        let after = |m: &UserModel| {
+            let mut rest: Vec<Text> =
+                m.continuations_after(&u("大"), &[0], &u("大"), 9).into_iter().map(|f| f.rest).collect();
+            rest.sort();
+            rest
+        };
+        assert_eq!(after(&model), [u("大好")]);
+        model.set_held(HeldWords::none());
+        assert!(!model.blocked_anyhow(mine));
+        assert_eq!(after(&model), [u("大好"), u("龘大")]);
     }
 }

@@ -34,6 +34,7 @@ import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackRequirement
 import org.fcitx.fcitx5.android.pack.Refusal
+import org.fcitx.fcitx5.android.pack.packRequirement
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
@@ -354,7 +355,7 @@ class VoiceSettingsFragmentTest {
             PackStore.useShelf(VoiceShelves.shelfWith(VoiceShelves.voicePack(version = 1), PackRequirement(1..2, mapOf(PackKind.VOICE.engine to 3, EngineSupport.FUN to 1))))
         }
         val newer = {
-            PackStore.useShelf(VoiceShelves.shelfWith(VoiceShelves.voicePack(version = 5, format = 2), PackRequirement.of(PackKind.VOICE, format = 1, minVersion = 1)))
+            PackStore.useShelf(VoiceShelves.shelfWith(VoiceShelves.voicePack(version = 5, format = 2), packRequirement(PackKind.VOICE, format = 1, minVersion = 1)))
         }
         val cases = listOf(
             Case("damaged", true, damaged, st.s(R.string.voice_card_damaged), st.s(R.string.home_voice_damaged)),

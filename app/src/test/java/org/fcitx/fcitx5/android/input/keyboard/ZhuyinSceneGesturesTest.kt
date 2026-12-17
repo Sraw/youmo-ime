@@ -360,7 +360,7 @@ class ZhuyinSceneGesturesTest {
         harness(InputType.TYPE_CLASS_TEXT).use { h ->
             val keys = h.keys().filter { k -> k.label.singleOrNull()?.let { it in ZhuyinKeys.SYMBOLS || it in ZhuyinKeys.MARKS } == true }
             assertEquals(41, keys.size)
-            keys.forEach { assertEquals(ZhuyinKeys.DACHEN_QWERTY.getValue(it.id!!.single()).toString(), it.label) }
+            keys.forEach { assertEquals(DACHEN_QWERTY.getValue(it.id!!.single()).toString(), it.label) }
             val rows = keys.groupBy { it.bounds.top }.toSortedMap().values.map { r -> r.sortedBy { it.bounds.left }.joinToString("") { it.id!! } }
             assertEquals(listOf("1234567890-", "qwertyuiop", "asdfghjkl;", "zxcvbnm,./"), rows)
             keys.forEach { assertEquals(ZhuyinShortcutNames.fullKey(it.id!!.single()), (it as SceneShownKey).node.shortcut) }
@@ -491,7 +491,11 @@ class ZhuyinSceneGesturesTest {
         const val HOLD_MS = 1500L
         const val MIN_REPEATS = 3
 
-        val SYMBOL_IDS = ZhuyinKeys.DACHEN_QWERTY.keys.map(Char::toString).toSet()
+        /** 大千's keys by their QWERTY key's name, as layouts and gesture presets name them. */
+        val DACHEN_QWERTY: Map<Char, Char> =
+            ("1234567890-" + "qwertyuiop" + "asdfghjkl;" + "zxcvbnm,./").zip("ㄅㄉˇˋㄓˊ˙ㄚㄞㄢㄦ" + "ㄆㄊㄍㄐㄔㄗㄧㄛㄟㄣ" + "ㄇㄋㄎㄑㄕㄘㄨㄜㄠㄤ" + "ㄈㄌㄏㄒㄖㄙㄩㄝㄡㄥ").toMap()
+
+        val SYMBOL_IDS = DACHEN_QWERTY.keys.map(Char::toString).toSet()
 
         // past PopupComponent's dismiss delay and fade
         const val BUBBLE_GONE_MS = 1000L

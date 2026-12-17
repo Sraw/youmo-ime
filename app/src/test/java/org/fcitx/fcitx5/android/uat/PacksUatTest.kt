@@ -16,15 +16,15 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.pack.TestShelves
+import org.fcitx.fcitx5.android.data.pack.manifestOf
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.PackGateView
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
-import org.fcitx.fcitx5.android.pack.PackRequirement
-import org.fcitx.fcitx5.android.pack.PackShelf
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.pack.Shelf
+import org.fcitx.fcitx5.android.pack.packRequirement
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.PacksFragment
@@ -136,7 +136,7 @@ class PacksUatTest {
             assertTrue(shelf.import(TestShelves.pack(PackKind.TEXT, version = 1).inputStream()) is ImportResult.Imported)
             val strict = TestShelves.rustShelf(
                 root,
-                TestShelves.requirements + (PackKind.TEXT to PackRequirement.of(PackKind.TEXT, format = 1, minVersion = 2)),
+                TestShelves.requirements + (PackKind.TEXT to packRequirement(PackKind.TEXT, format = 1, minVersion = 2)),
             )
             strict.load()
             KeyboardHarness().use { h ->
@@ -185,7 +185,7 @@ class PacksUatTest {
     @Uat("VO-34")
     fun aVoicePackOlderThanTheAppTakesAsksForTheNewOneAndVoiceStaysOff() {
         val dir = Files.createTempDirectory("packs").toFile()
-        val app = TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_MIN_VERSION))
+        val app = TestShelves.requirements + (PackKind.VOICE to packRequirement(PackKind.VOICE, BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_MIN_VERSION))
         val old = TestShelves.rustShelf(dir).apply { load() }
         assertTrue(old.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
         assertTrue(old.import(TestShelves.pack(PackKind.VOICE, version = 1, format = BuildConfig.PACK_VOICE_FORMAT).inputStream()) is ImportResult.Imported)
@@ -250,7 +250,7 @@ class PacksUatTest {
     @Test
     fun aVoicePackForANewerAppAsksForTheAppsUpdate() {
         val dir = Files.createTempDirectory("packs").toFile()
-        val newer = TestShelves.rustShelf(dir, TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format = 2, minVersion = 1)))
+        val newer = TestShelves.rustShelf(dir, TestShelves.requirements + (PackKind.VOICE to packRequirement(PackKind.VOICE, format = 2, minVersion = 1)))
         newer.load()
         assertTrue(newer.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
         assertTrue(newer.import(TestShelves.pack(PackKind.VOICE, version = 5, format = 2).inputStream()) is ImportResult.Imported)
@@ -307,7 +307,7 @@ class PacksUatTest {
             val app = RuntimeEnvironment.getApplication()
             val manifest = TestShelves.packs.manifest(PackKind.TEXT, mapOf("handwriting/test.txt" to "x".toByteArray()))
             val outcomes = listOf(
-                PackImports.Outcome("youmo-text-v1.youmopack", ImportResult.Imported(org.fcitx.fcitx5.android.pack.PackManifest.parse(manifest), null)),
+                PackImports.Outcome("youmo-text-v1.youmopack", ImportResult.Imported(manifestOf(manifest), null)),
                 PackImports.Outcome("photo.jpg", ImportResult.Refused(Refusal.NotAPack("no manifest.json"))),
                 PackImports.Outcome("big.youmopack", ImportResult.Refused(Refusal.NoSpace(400L shl 20, 100L shl 20))),
             )
@@ -315,8 +315,8 @@ class PacksUatTest {
             assertEquals(st.s(R.string.pack_imported, st.s(R.string.pack_text), 1), lines[0])
             assertEquals(st.s(R.string.pack_not_a_pack, "photo.jpg"), lines[1])
             assertTrue(lines[2], lines[2].startsWith(st.s(R.string.pack_no_space, "big.youmopack", "", "").substringBefore("：").substringBefore(":")))
-            val v1 = org.fcitx.fcitx5.android.pack.PackManifest.parse(manifest)
-            val v3 = org.fcitx.fcitx5.android.pack.PackManifest.parse(TestShelves.packs.manifest(PackKind.TEXT, mapOf("handwriting/test.txt" to "y".toByteArray()), version = 3))
+            val v1 = manifestOf(manifest)
+            val v3 = manifestOf(TestShelves.packs.manifest(PackKind.TEXT, mapOf("handwriting/test.txt" to "y".toByteArray()), version = 3))
             assertEquals(st.s(R.string.pack_imported_older, st.s(R.string.pack_text), 1, 3), PackImports.describe(app, PackImports.Outcome("a", ImportResult.Imported(v1, v3))))
             assertEquals(st.s(R.string.pack_imported, st.s(R.string.pack_text), 3), PackImports.describe(app, PackImports.Outcome("a", ImportResult.Imported(v3, v1))))
             assertEquals(st.s(R.string.pack_imported, st.s(R.string.pack_text), 1), PackImports.describe(app, PackImports.Outcome("a", ImportResult.Imported(v1, v1))))
@@ -354,7 +354,7 @@ class PacksUatTest {
     @Test
     fun aFileWhoseImportThrowsIsItsOwnOutcomeAndTheFilesAfterItImportAllTheSame() {
         val app = RuntimeEnvironment.getApplication()
-        val manifest = org.fcitx.fcitx5.android.pack.PackManifest.parse(TestShelves.packs.manifest(PackKind.VOICE, mapOf("voice/test.txt" to "x".toByteArray())))
+        val manifest = manifestOf(TestShelves.packs.manifest(PackKind.VOICE, mapOf("voice/test.txt" to "x".toByteArray())))
         val importer = PackImports.importer
         PackImports.importer = { _, uri, _, _ ->
             // what escaped an import (a malformed zip's IllegalArgumentException) crashed the app's scope
@@ -545,12 +545,12 @@ class PacksUatTest {
             damage(shelf, PackKind.TEXT)
             assertFalse(PackStore.verifyAfterFailure(PackKind.TEXT, failure))
             assertTrue(PackStore.ready(PackKind.TEXT))
-            File(shelf.dir(PackKind.TEXT)!!, PackShelf.VERIFIED).writeText("${real - 5 * 60 * 1000L}")
+            File(shelf.dir(PackKind.TEXT)!!, "verified").writeText("${real - 5 * 60 * 1000L}")
             PackStore.useShelf(shelfAt(root))
             PackStore.processStartedAt = { real - 2 * 60 * 1000L }
             assertFalse(PackStore.verifyAfterFailure(PackKind.TEXT, failure))
             assertTrue(PackStore.ready(PackKind.TEXT))
-            File(shelf.dir(PackKind.TEXT)!!, PackShelf.VERIFIED).writeText("${real - 20 * 60 * 1000L}")
+            File(shelf.dir(PackKind.TEXT)!!, "verified").writeText("${real - 20 * 60 * 1000L}")
             PackStore.useShelf(shelfAt(root))
             PackStore.processStartedAt = { real - 30 * 60 * 1000L }
             assertFalse(PackStore.verifyAfterFailure(PackKind.TEXT, failure))
@@ -577,7 +577,7 @@ class PacksUatTest {
             val shelf = shelfAt(root)
             assertTrue(shelf.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
             damage(shelf, PackKind.TEXT)
-            File(shelf.dir(PackKind.TEXT)!!, PackShelf.VERIFIED).writeText("${real + 2 * 60 * 60 * 1000L}")
+            File(shelf.dir(PackKind.TEXT)!!, "verified").writeText("${real + 2 * 60 * 60 * 1000L}")
             PackStore.useShelf(shelfAt(root))
             PackStore.processStartedAt = { real - 60 * 60 * 1000L }
             assertTrue(PackStore.verifyAfterFailure(PackKind.TEXT, java.io.IOException("Map failed")))
@@ -639,18 +639,18 @@ class PacksUatTest {
     @Test
     fun theStatusAPackRowSaysForEachState() {
         val app = RuntimeEnvironment.getApplication()
-        val manifest = org.fcitx.fcitx5.android.pack.PackManifest.parse(
+        val manifest = manifestOf(
             TestShelves.packs.manifest(PackKind.VOICE, mapOf("voice/test.txt" to "x".toByteArray()), version = 3, format = 2),
         )
         assertEquals(app.getString(R.string.pack_status_missing), PackImports.describe(app, PackStatus.Missing))
         assertEquals(app.getString(R.string.pack_status_ready, 3), PackImports.describe(app, PackStatus.Ready(manifest)))
         assertEquals(
             app.getString(R.string.pack_status_needs_update, 4, 3),
-            PackImports.describe(app, PackStatus.NeedsUpdate(manifest, PackRequirement.of(PackKind.VOICE, format = 2, minVersion = 4))),
+            PackImports.describe(app, PackStatus.NeedsUpdate(manifest, packRequirement(PackKind.VOICE, format = 2, minVersion = 4))),
         )
         assertEquals(
             app.getString(R.string.pack_status_needs_app, 3),
-            PackImports.describe(app, PackStatus.NeedsNewerApp(manifest, PackRequirement.of(PackKind.VOICE, format = 1, minVersion = 1))),
+            PackImports.describe(app, PackStatus.NeedsNewerApp(manifest, packRequirement(PackKind.VOICE, format = 1, minVersion = 1))),
         )
         assertEquals(app.getString(R.string.pack_status_damaged, 3), PackImports.describe(app, PackStatus.Damaged(manifest)))
     }

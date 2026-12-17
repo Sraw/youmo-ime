@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The Kotlin pinyin session's snapshots and answers over scripts of actions on the made-up `fixture.data`
-//! (`parity/session/`, recorded by ime-eval's SessionParityTest), held to the Rust session's byte for byte.
+//! (`parity/session/`), held to the Rust session's byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -28,11 +28,7 @@ fn sessions_answer_as_kotlin() {
         let Ok(expected) = std::fs::read_to_string(parity(&format!("session/case-{n}.tsv"))) else { break };
         let mut actual = String::new();
         dump::run_in(&data, &script_of(&expected), &parity(""), &mut actual);
-        // the first line that differs, not the whole file
-        for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-            assert_eq!(e, a, "case-{n} line {}", i + 1);
-        }
-        assert_eq!(expected.lines().count(), actual.lines().count(), "case-{n}: lines");
+        youmo_golden::hold(parity(&format!("session/case-{n}.tsv")), &actual);
         cases += 1;
     }
     assert_eq!(cases, 9, "the session cases: a case-n.tsv missing ends the run early");

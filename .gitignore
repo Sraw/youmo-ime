@@ -93,3 +93,4 @@ lint/tmp/
 ### Kotlin ###
 .kotlin/
 __pycache__/
+textpack/src/main/assets/

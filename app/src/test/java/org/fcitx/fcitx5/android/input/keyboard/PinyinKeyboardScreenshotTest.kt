@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.uat.Shipped
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -84,12 +85,12 @@ class PinyinKeyboardScreenshotTest {
                 fun keys() = h.box(h.board).height()
                 val tall = keys()
                 fun app() = h.box(h.inputView.findViewById<View>(R.id.code_row_text)).top - h.box(h.inputView).top
-                assertTrue("app ${app()} of $screenH", app() >= KeyboardHeightCap.MIN_APP_DP * density - 2)
+                assertTrue("app ${app()} of $screenH", app() >= Shipped.MIN_APP_DP * density - 2)
                 val english = InputMethodEntry(InputMethodCatalog.ENGLISH, "English", "", "En", "en")
                 h.api.inputMethodEntryCached = english
                 h.emit(HostEvent.InputMethodChanged(english))
                 assertEquals(density * (CodeRowHeight.STRIP_DP - CodeRowHeight.THIN_DP), (keys() - tall).toFloat(), 2f)
-                assertTrue("app ${app()} of $screenH", app() >= KeyboardHeightCap.MIN_APP_DP * density - 2)
+                assertTrue("app ${app()} of $screenH", app() >= Shipped.MIN_APP_DP * density - 2)
                 h.api.inputMethodEntryCached = KeyboardHarness.PINYIN
                 h.emit(HostEvent.InputMethodChanged(KeyboardHarness.PINYIN))
                 assertEquals(tall, keys())

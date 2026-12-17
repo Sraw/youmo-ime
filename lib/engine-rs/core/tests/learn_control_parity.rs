@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! Sessions of typing on the Kotlin `LearnLog` with a `LearningControl` attached, under a made-up clock
-//! (`parity/learn-control`, recorded by ime-eval's LearnControlParityTest): acts taken back, 清掉最近, 清空学到的,
+//! (`parity/learn-control`): acts taken back, 清掉最近, 清空学到的,
 //! the older builds' files set aside and dropped; held to the Rust control's file, state and files after each act.
 
 use std::collections::HashMap;
@@ -318,16 +318,12 @@ fn typed(shared: &SharedLog, seqs: &Mutex<Vec<i64>>, line: &str) -> String {
 fn controls_its_log_as_kotlin() {
     for n in 0..3 {
         let script = std::fs::read_to_string(parity(&format!("session-{n}.txt"))).expect("parity/learn-control script");
-        let expected = std::fs::read_to_string(parity(&format!("session-{n}.tsv"))).expect("parity/learn-control tsv");
         let dir = std::env::temp_dir().join(format!("youmo-learn-control-parity-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let lines: Vec<&str> = script.lines().filter(|l| !l.is_empty()).collect();
         let actual = Runner::new(dir.clone()).run(&lines);
         let _ = std::fs::remove_dir_all(&dir);
-        for (at, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-            assert_eq!(e, a, "session-{n} line {}", at + 1);
-        }
-        assert_eq!(expected.lines().count(), actual.lines().count(), "session-{n}: lines");
+        youmo_golden::hold(parity(&format!("session-{n}.tsv")), &actual);
     }
 }

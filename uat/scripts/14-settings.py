@@ -1358,7 +1358,7 @@ case("ST-83", needs="manual:要切系统深色模式并点主题卡；规则由 
 case("ST-84", needs="manual:要从 from-app.theme 改出 monokai.theme；规则由 ThemePackImportTest 查，提示在设备上手工看")(lambda d: None)
 case("ST-85", needs="release:要打 v0.6.0-beta1 标签构建的包；发测试版时跑，规则由 ThemePackMinAppTest 查")(lambda d: None)
 case("ST-86", needs="manual:要听各类键的声音、看 logcat 的 theme sound；包用 push_icons_pack(d, sounds=True)")(lambda d: None)
-case("ST-87", needs="manual:要听系统按键音和主题声音的区别；规则由 KeySoundChoiceTest 查")(lambda d: None)
+case("ST-87", needs="manual:要听系统按键音和主题声音的区别；规则由 youmo-board 的 key_sound 测试查")(lambda d: None)
 case("ST-88", needs="manual:要逐个打 bad/ 里坏声音的主题包导入；规则由 SoundFileTest 查")(lambda d: None)
 case("ST-94", needs="manual:要自己打一个 height=\"15%\" 的主题包导入；规则由 keyboard-scene 的主题读取查")(lambda d: None)
 case("ST-89", needs="manual:要在 youmo29（API 29）和 API 34+ 上各走一遍，看 logcat 的 theme sound … status=0、真机上听")(lambda d: None)

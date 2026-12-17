@@ -18,7 +18,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleInputs
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.host.VirtualHostClock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -28,12 +27,12 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 
-/** [RustHostDoor] beyond the golden files' scripts ([HostDumpTest.rustHostTellsAsTheGoldenFilesSay]). */
+/** [RustHostDoor] beyond the golden files' scripts ([HostDumpTest.theHostTellsAsTheGoldenFilesSay]). */
 class RustHostDoorTest {
 
     private val parity = File(System.getProperty("parity.dir") ?: "../engine-rs/parity")
-    private val files = HostDump(parity, parity.canonicalFile.parentFile.parentFile.parentFile)
-    private val clock = VirtualHostClock(HostDump.EPOCH)
+    private val files = TestFiles(parity)
+    private val clock = TestClock()
     private val engines = RustEngines(RustEngines.Parts(open = files::open, clock = clock, background = false))
 
     private fun open(engines: RustEngines = this.engines): RustHostDoor {

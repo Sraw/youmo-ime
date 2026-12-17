@@ -1,5 +1,4 @@
-//! Which keyboard shows and what its keys mean in a field as Kotlin's ime-core has it (parity/keys/, written by
-//! ime-eval's KeyPolicyParityTest): half-typed input, switches, the number keyboard that stays, 连按 and Shift, each input
+//! Which keyboard shows and what its keys mean in a field as Kotlin's ime-core has it (parity/keys/): half-typed input, switches, the number keyboard that stays, 连按 and Shift, each input
 //! method's keyboards, and a hardware keyboard's shortcuts, whose jobs run late.
 
 #[path = "keys/choices.rs"]

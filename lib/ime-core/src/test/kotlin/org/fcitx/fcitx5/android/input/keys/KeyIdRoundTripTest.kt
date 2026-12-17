@@ -37,14 +37,4 @@ class KeyIdRoundTripTest {
         // read from a layout, a function key's name is never bare
         for (n in names) assertEquals(n, KeyId.of(n).name, n)
     }
-
-    @Test
-    fun everyNameIsStoredAndReadBack() {
-        val orphans = listOf("full/Q", "full/'", "full/\"", "full/@", "full/a\tb", "zy9/question", "g14/x;")
-        val ids = (names + orphans).map(::KeyId)
-        val lists = KeyLists.of(ids.associateWith { UserList(false, listOf("§")) })
-        val back = KeyLists.parse(lists.serialize())
-        assertEquals(lists, back)
-        assertEquals(ids.toSet(), back!!.lists.keys)
-    }
 }

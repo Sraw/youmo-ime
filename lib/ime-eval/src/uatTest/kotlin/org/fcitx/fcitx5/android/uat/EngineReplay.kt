@@ -9,23 +9,13 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
-import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
-import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.session.Choice
-import org.fcitx.fcitx5.android.engine.session.Offer
-import org.fcitx.fcitx5.android.engine.session.Snapshot
 import org.fcitx.fcitx5.android.host.Capability
-import org.fcitx.fcitx5.android.host.EngineHost
-import org.fcitx.fcitx5.android.host.HostCore
 import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.host.HostEvents
-import org.fcitx.fcitx5.android.host.Key
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
-import org.fcitx.fcitx5.android.host.Profile
-import org.fcitx.fcitx5.android.host.VirtualHostClock
 import org.fcitx.fcitx5.android.input.FieldPolicy
 import org.fcitx.fcitx5.android.input.editing.ContextMemory
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
@@ -34,7 +24,7 @@ import org.junit.Assert.assertTrue
 
 /** A uat/ case's 操作 replayed through [engines]: X keysyms in, [text], [preedit] and [candidates] out. */
 class EngineReplay(
-    engines: ScriptedEngines = UatEngines.fresh(),
+    engines: EngineDoors = UatEngines.fresh(),
     im: String = InputMethodCatalog.PINYIN,
     field: Field = Field.TEXT,
 ) {
@@ -62,7 +52,7 @@ class EngineReplay(
         }
     }
 
-    var engines: ScriptedEngines = engines
+    var engines: EngineDoors = engines
         private set
 
     var im: String = im
@@ -73,42 +63,46 @@ class EngineReplay(
 
     private val before = StringBuilder()
 
-    var panel: Snapshot = IDLE
+    var panel: Panel = IDLE
         private set
 
     val commits = ArrayList<String>()
 
-    private val clock = VirtualHostClock()
-
-    private val port = object : EngineHost {
-        override fun event(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?): Snapshot = try {
-            this@EngineReplay.engines.onEvent(im, event, arg, learning, payload)
-        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-            // the router catches it (KeyRouter.call) and goes on: thrown at the next flush instead
-            crash = crash ?: e
-            throw e
-        }.also { s ->
-                // KeyRouter.send's rule: a tap that changed nothing leaves the panel as it is
-                if (event != EngineEvent.CURSOR || s.handled) panel = s
-            }
-        override fun candidates(im: String, from: Int, count: Int): List<Choice> = this@EngineReplay.engines.candidates(im, from, count)
-        override fun offers(im: String, index: Int): Set<Offer> = this@EngineReplay.engines.offers(im, index)
-        override fun settings(settings: EngineSettings) = Unit
-    }
-
-    private val core = HostCore(
-        port, clock, Profile.load(null, InputMethodCatalog.LISTED.map { it.name }.toSet(), "Default"),
-        firstRun = true, showInputMethodInformation = false,
+    /** What the engine shows of the code and its list, from what the host told. */
+    class Panel(
+        val preedit: String = "",
+        val candidates: List<String> = emptyList(),
+        val hints: List<String> = emptyList(),
+        val total: Int = 0,
+        val syllables: List<String> = emptyList(),
+        val syllablesId: Int = 0,
+        val syllablesSaid: List<String> = emptyList(),
+        val predicting: Boolean = false,
     )
+
+    // the code on the row, or in the field itself where it is written there (English)
+    private var codeRow = ""
+    private var clientPreedit = ""
+    val preedit: String get() = codeRow.ifEmpty { clientPreedit }
+
+    // the list as the host told it: the first of it, and how many in all (-1: not counted)
+    private var listed: List<String> = emptyList()
+    private var hints: List<String> = emptyList()
+    private var total = 0
+
+    private var core = UatHost(apply = ::apply)
 
     // during a call: the field changed (told after it), the keys it did not take (the app's)
     private var changed = false
-    private var crash: Throwable? = null
     private val handedBack = ArrayList<Int>()
 
     init {
         requirePlain(field)
-        core.events += HostEvents(::apply)
+        begin()
+        focus("")
+    }
+
+    private fun begin() {
         core.setInputMethods(InputMethodCatalog.LISTED.map { it.name })
         core.activate(UID)
         core.setCapabilities(field.capabilities)
@@ -116,18 +110,18 @@ class EngineReplay(
         core.setCurrentInputMethod(im)
         check(core.currentInputMethod() == im) { "$im not active" }
         flush()
-        focus("")
     }
 
     /** The field's text before the cursor: all of it, as no case moves the cursor back. */
     val text: String get() = before.toString()
 
-    val preedit: String get() = panel.preedit
-
     /** All candidates, not only the page: or the first [ALL] of a list not counted yet (total -1). */
     val candidates: List<String> get() = engines.candidates(im, 0, if (panel.total >= 0) panel.total else ALL).map { it.text }
 
-    val page: List<String> get() = panel.candidates
+    val page: List<String> get() = panel.candidates.take(engines.settings.pageSize)
+
+    /** The list paged by the host, as the floating window shows it for a hardware keyboard. */
+    fun pagedList() = apply { core.setCandidatePagingMode(1) }
 
     /** A field focused with [text], cursor at its end: the engine told, as at onStartInput. */
     fun focus(text: String, field: Field = this.field) {
@@ -150,6 +144,8 @@ class EngineReplay(
     /** The app force-stopped and reopened on this field: the user's files read afresh, the field focused anew. */
     fun restart() {
         engines = UatEngines.restart()
+        core = UatHost(apply = ::apply)
+        begin()
         panel = IDLE
         focus(text)
     }
@@ -250,7 +246,7 @@ class EngineReplay(
     }
 
     fun pickAt(index: Int) {
-        // as the bar picks it (HostCore.select): the index among all of them
+        // as the bar picks it: the index among all of them
         assertTrue("candidate $index not taken of ${candidates.take(SHOWN)}", core.select(index))
         flush()
         pause()
@@ -264,7 +260,7 @@ class EngineReplay(
         when (resolution) {
             PendingInputPolicy.Resolution.SelectFirstCandidate -> core.select(0)
             // the service's sendKey(FcitxKey_Return): no virtual state, a key of its own
-            PendingInputPolicy.Resolution.CommitAsTyped -> core.sendKey(Key(RETURN), virtual = false)
+            PendingInputPolicy.Resolution.CommitAsTyped -> core.sendKey(RETURN)
             // the editor keeps what is composing: the code as typed
             PendingInputPolicy.Resolution.FinishComposing -> before.append(preedit)
             PendingInputPolicy.Resolution.None -> {}
@@ -302,9 +298,7 @@ class EngineReplay(
 
     /** A key as the service hands it to the host: [sym] an X keysym, [virtual] the screen's; one no one took is the app's. */
     fun key(sym: Int, virtual: Boolean = true, payload: Action? = null) {
-        // the router reads the option as AndroidEngineConfig sets it
-        core.router.options = core.router.options.copy(englishSuggest = engines.settings.englishSuggest)
-        core.sendKey(Key(sym, if (virtual) HostKeyStates.VIRTUAL else 0), virtual = virtual, payload = payload)
+        core.sendKey(sym, if (virtual) HostKeyStates.VIRTUAL else 0, virtual = virtual, payload = payload)
         flush()
     }
 
@@ -321,9 +315,7 @@ class EngineReplay(
 
     /** The user pauses: the host's timers run out. */
     fun pause() {
-        clock.advance(PAUSE_MILLIS)
-        // the engines' uptime too, as HostReplay's waits move it (a table's space taken runs out)
-        UatEngines.Clock.away(PAUSE_MILLIS)
+        core.advance(PAUSE_MILLIS)
         flush()
     }
 
@@ -340,6 +332,18 @@ class EngineReplay(
                 before.setLength(before.offsetByCodePoints(before.length, -n))
                 changed = true
             }
+            is HostEvent.InputPanel -> codeRow = event.preedit.toString()
+            is HostEvent.ClientPreedit -> clientPreedit = event.text.toString()
+            is HostEvent.Paged -> {
+                listed = event.candidates.map { it.text }
+                hints = event.candidates.map { it.comment }
+                total = -1
+            }
+            is HostEvent.Candidates -> {
+                listed = event.candidates.map { it.text }
+                hints = event.candidates.map { it.comment }
+                total = event.total
+            }
             is HostEvent.Key -> if (!event.up) handedBack += event.sym
             else -> {}
         }
@@ -347,7 +351,10 @@ class EngineReplay(
 
     // after each host call: the field told if it changed, then the keys handed back typed by the app
     private fun flush() {
-        crash?.let { crash = null; throw AssertionError("the engine threw", it) }
+        core.rethrow()
+        core.answered?.let { a ->
+            panel = Panel(preedit, listed, hints, total, a.syllables, a.syllablesId, a.syllablesSaid, a.predicting)
+        }
         if (changed) {
             changed = false
             tell()
@@ -452,9 +459,6 @@ class EngineReplay(
         private const val SHOWN = 12
         private const val ALL = 200
 
-        private val IDLE = Snapshot(
-            commit = "", preedit = "", candidates = emptyList(), page = 0,
-            hasPreviousPage = false, hasNextPage = false, handled = false, predicting = false,
-        )
+        private val IDLE = Panel()
     }
 }

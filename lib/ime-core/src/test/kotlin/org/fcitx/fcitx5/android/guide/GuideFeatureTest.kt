@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.guide
 
-import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.CANGJIE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ENGLISH
@@ -21,9 +20,7 @@ import org.fcitx.fcitx5.android.guide.GuideFeature.STROKE_FILTER
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -123,24 +120,5 @@ class GuideFeatureTest {
         assertTrue(SHUANGPIN_CHAIZI.availableTo(Uses(listOf(SHUANGPIN), scheme = ShuangpinScheme.LUAN17)))
         assertFalse(PINYIN_CHAIZI.availableTo(Uses(listOf(PINYIN, CANGJIE), ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS))))
         assertTrue(PINYIN_CHAIZI_KEYS.availableTo(Uses(listOf(PINYIN, CANGJIE), ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS))))
-    }
-
-    @Test
-    fun theChaiziPageIsPinyinsWhereItHasIt() {
-        val chaizi = GuidePage("chaizi", PINYIN_CHAIZI, orElse = GuidePage("chaizi_keys", PINYIN_CHAIZI_KEYS, orElse = GuidePage("chaizi_sp", SHUANGPIN_CHAIZI)))
-        val both = Uses(listOf(SHUANGPIN, PINYIN))
-        assertEquals("chaizi", chaizi.shownTo(both)?.id)
-        assertEquals("chaizi_keys", chaizi.shownTo(Uses(listOf(PINYIN, SHUANGPIN), ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS)))?.id)
-        assertEquals("chaizi_sp", chaizi.shownTo(Uses(listOf(PINYIN, SHUANGPIN), ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_NINE)))?.id)
-        assertNull(chaizi.shownTo(Uses(listOf(WUBI))))
-        assertEquals(listOf("chaizi", "chaizi_keys", "chaizi_sp"), chaizi.ids)
-    }
-
-    @Test
-    @Uat("GD-12")
-    fun anIntroKeepsOnlyItsPagesForTheUser() {
-        val intro = Intro("0.7.0", listOf(GuidePage("long_phrase"), GuidePage("sp_chaizi", SHUANGPIN_CHAIZI)))
-        assertEquals(listOf("long_phrase"), intro.shownTo(Uses(listOf(WUBI))).pages.map { it.id })
-        assertEquals(listOf("long_phrase", "sp_chaizi"), intro.shownTo(Uses(listOf(SHUANGPIN))).pages.map { it.id })
     }
 }

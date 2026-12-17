@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.fcitx.fcitx5.android.Uat
 import org.junit.Test
 
-/** uat/ cases on the Kotlin host ([HostReplay]): what fcitx did and [EngineReplay] cannot reach (punctuation, paging, activation, the field). */
+/** uat/ cases on the host ([HostReplay]): what fcitx did and [EngineReplay] cannot reach (punctuation, paging, activation, the field). */
 class HostReplayUatTest {
 
     @Test
@@ -324,10 +324,10 @@ class HostReplayUatTest {
 
     @Test
     fun keysTypedTogetherAreTappedApartAsTheDevicesDriverTapsThem() = with(HostReplay(engines = UatEngines.fresh(), im = InputMethodCatalog.PINYIN)) {
-        val start = clock.uptimeMillis()
+        val start = uptimeMillis()
         pinyinNine("94")
         // 200 ms between the two taps, as an `input tap` takes
-        assertEquals(200L + 5_000L, clock.uptimeMillis() - start)
+        assertEquals(200L + 5_000L, uptimeMillis() - start)
     }
 
     @Test

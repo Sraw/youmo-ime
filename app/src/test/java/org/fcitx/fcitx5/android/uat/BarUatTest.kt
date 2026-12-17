@@ -23,7 +23,7 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.core.ScriptedEngine
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.core.keyboardOn
 import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -36,6 +36,8 @@ import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.until as waitUntil
 import org.fcitx.fcitx5.android.utils.appContext
+import org.fcitx.fcitx5.android.input.picker.PickerGridView
+import org.fcitx.fcitx5.android.input.picker.PickerSideUi
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -87,7 +89,7 @@ class BarUatTest {
     private fun onTheHost(): KeyboardHarness {
         val dir = File(appContext.filesDir, "kotlin-host").apply { deleteRecursively() }
         home = dir
-        val host = startedHost(ScriptedEngine(dir)).also { fcitx = it }
+        val host = startedHost(TinyEngine(dir)).also { fcitx = it }
         return keyboardOn(host).also { harness = it }.start()
     }
 
@@ -167,6 +169,29 @@ class BarUatTest {
     @Test
     @Uat("TB-17")
     fun theStatusPanelTurnsFullWidthOn() = onTheHost().toggled("fullwidth", R.string.status_half_width, R.string.status_full_width)
+
+    // Chinese punctuation and full width on: an address's pieces go in half width all the same, past the engine
+    @Test
+    @Uat("PAN-61")
+    fun anAddressPieceIsHalfWidthWhateverTheModes() {
+        val h = onTheHost()
+        h.toggled("fullwidth", R.string.status_half_width, R.string.status_full_width)
+        for (piece in listOf("www.", ".com", "/")) {
+            val before = h.field.text.toString()
+            h.tap(h.key("符"))
+            val side = KeyboardHarness.find<PickerSideUi>(h.inputView)!!
+            h.tap(KeyboardHarness.all(side).first { it is TextView && it.text.toString() == h.service.getString(R.string.picker_url) })
+            h.relayout()
+            val grid = KeyboardHarness.find<PickerGridView>(h.inputView)!!
+            h.until("$piece in the grid") {
+                KeyboardHarness.cells(grid).any { KeyboardHarness.cellText(it) == piece } || false.also { grid.scrollBy(0, grid.height / 3) }
+            }
+            h.tap(KeyboardHarness.cells(grid).first { KeyboardHarness.cellText(it) == piece })
+            h.until("$piece typed") { h.field.text.toString() == before + piece }
+        }
+        assertTrue(on("fullwidth"))
+        assertTrue("still Chinese punctuation", !on("punctuation"))
+    }
 
     // a status the host sends before the panel's own read of it stays: shown last, the read's older one took the toggles off
     @Test

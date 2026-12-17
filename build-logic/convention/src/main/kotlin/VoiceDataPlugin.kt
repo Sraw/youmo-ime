@@ -23,8 +23,8 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.register
+import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
-import org.gradle.workers.WorkerExecutor
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -127,8 +127,7 @@ class VoiceDataPlugin : Plugin<Project> {
         }
         val words = target.tasks.named<DownloadTask>(EngineDataPlugin.WORDS_TASK)
         val hotwords = target.tasks.register<CompileHotwords>("compileVoiceHotwords") {
-            classpath.from(target.configurations.named(EngineDataPlugin.TOOL_CONFIGURATION))
-            toolCode.set(target.tasks.named<EngineDataPlugin.FingerprintTool>(EngineDataPlugin.FINGERPRINT_TASK).flatMap { it.outputFile })
+            tool.set(EngineDataPlugin.tool(target))
             this.words.set(words.flatMap { it.outputFile })
             outputFile.set(target.layout.buildDirectory.file("generated/voice-hotwords/hotwords.txt"))
         }
@@ -152,17 +151,10 @@ class VoiceDataPlugin : Plugin<Project> {
 
     /** The pack's words as the recognizer's hotwords, a line each, spelled by the dict tool as the app spells them. */
     @CacheableTask
-    abstract class CompileHotwords @Inject constructor(private val workers: WorkerExecutor) : DefaultTask() {
-        @get:Internal
-        abstract val classpath: ConfigurableFileCollection
-
+    abstract class CompileHotwords @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
         @get:InputFile
         @get:PathSensitive(PathSensitivity.NONE)
-        abstract val toolCode: RegularFileProperty
-
-        init {
-            dependsOn(classpath)
-        }
+        abstract val tool: RegularFileProperty
 
         @get:InputFile
         @get:PathSensitive(PathSensitivity.NAME_ONLY)
@@ -173,11 +165,7 @@ class VoiceDataPlugin : Plugin<Project> {
 
         @TaskAction
         fun compile() {
-            workers.noIsolation().submit(EngineDataPlugin.RunTool::class.java) {
-                classpath.from(this@CompileHotwords.classpath)
-                heap.set("256m")
-                args.set(listOf("hotwords", "-o", outputFile.get().asFile.path, words.get().asFile.path))
-            }
+            exec.exec { commandLine(tool.get().asFile.path, "hotwords", "-o", outputFile.get().asFile.path, words.get().asFile.path) }
         }
     }
 

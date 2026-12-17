@@ -33,18 +33,6 @@ data class KeyFace(
 
 /** A key's layers from its cell, computed alike by the theme maker; the gap is inside the cell, so the whole cell is pressed. */
 object KeyFaceGeometry {
-
-    /** A key's say over the style's: [On] a face on flat keys (确定), [Off] none on blocks (nine keys' column), [Special] space bar or Return circle. */
-    enum class Border { Default, On, Off, Special }
-
-    fun of(width: Float, height: Float, kind: KeyKind, keys: Keys, landscape: Boolean, density: Float, margin: Boolean, border: Border): KeyFace =
-        when {
-            border == Border.On -> of(width, height, kind, keys.copy(blocks = true), landscape, density, margin)
-            border == Border.Off -> of(width, height, kind, keys, landscape, density, margin).copy(face = null, shadow = null, border = 0f, oval = false)
-            keys.blocks || border == Border.Special -> of(width, height, kind, keys, landscape, density, margin)
-            else -> of(width, height, KeyKind.Letter, keys, landscape, density, margin)
-        }
-
     fun of(width: Float, height: Float, kind: KeyKind, keys: Keys, landscape: Boolean, density: Float, margin: Boolean = true): KeyFace {
         val h = if (!margin) 0f else (if (landscape) keys.gap.hLand else keys.gap.h) * density
         val v = if (!margin) 0f else (if (landscape) keys.gap.vLand else keys.gap.v) * density
@@ -139,11 +127,4 @@ object PictureWindow {
         if (board <= 0 || brightness >= board) 0 else PERCENT - brightness * PERCENT / board
 
     private const val PERCENT = 100
-
-    fun under(p: Placement, area: Area) = Area(
-        (area.left - p.dx) / p.scale,
-        (area.top - p.dy) / p.scale,
-        (area.right - p.dx) / p.scale,
-        (area.bottom - p.dy) / p.scale,
-    )
 }

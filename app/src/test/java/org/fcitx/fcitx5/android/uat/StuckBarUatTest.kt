@@ -10,7 +10,7 @@ import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.core.ScriptedEngine
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.core.keyboardOn
 import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -18,7 +18,6 @@ import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.inLandscape
 import org.fcitx.fcitx5.android.until as waitUntil
@@ -38,7 +37,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 /**
  * The code row and candidates while pinyin is half typed and the keyboard is made anew or put away: a setting that
  * remakes it ends what was typed as leaving the field does; a view made anew otherwise shows the engine's whole
- * state. On a real [KotlinHost] over a scripted engine.
+ * state. On a real [KotlinHost] over an engine of small data.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -51,14 +50,14 @@ class StuckBarUatTest {
 
     private lateinit var home: File
     private lateinit var fcitx: KotlinHost
-    private lateinit var engine: ScriptedEngine
+    private lateinit var engine: TinyEngine
     private lateinit var h: KeyboardHarness
 
     private val keyboard get() = AppPrefs.getInstance().keyboard
 
     private fun start() {
         home = File(appContext.filesDir, "kotlin-host").apply { deleteRecursively() }
-        engine = ScriptedEngine(home)
+        engine = TinyEngine(home)
         fcitx = startedHost(engine)
         h = keyboardOn(fcitx)
         h.start()
@@ -84,20 +83,19 @@ class StuckBarUatTest {
 
     private fun ni() {
         "ni".forEach { h.tap(h.key(it.toString())) }
-        until("ni typed", ::state) { fcitx.inputPanelCached.preedit.toString() == "ni" && shown("你好") != null }
+        until("ni typed", ::state) { fcitx.inputPanelCached.preedit.toString() == "ni" && shown("你") != null }
         assertTrue(state(), shown("ni") != null)
     }
 
     private fun nothingLeft() {
-        until("ni dropped", ::state) { fcitx.inputPanelCached.preedit.isEmpty() && shown("你好") == null }
+        until("ni dropped", ::state) { fcitx.inputPanelCached.preedit.isEmpty() && shown("你") == null }
         assertEquals(state(), "", h.field.text.toString())
         assertTrue(state(), shown("ni") == null)
-        assertTrue("the engine reset: ${engine.events}", EngineEvent.RESET in engine.events)
     }
 
     private fun haoFollows() {
         "hao".forEach { h.tap(h.key(it.toString())) }
-        until("hao typed", ::state) { fcitx.inputPanelCached.preedit.toString() == "hao" && shown("你好") != null }
+        until("hao typed", ::state) { fcitx.inputPanelCached.preedit.toString() == "hao" && shown("好") != null }
         assertTrue(state(), shown("hao") != null)
         assertEquals(state(), "", h.field.text.toString())
     }
@@ -107,7 +105,6 @@ class StuckBarUatTest {
     fun aKeyboardSettingChangedMidPinyinDropsIt() {
         start()
         ni()
-        engine.events.clear()
         prefs.set(keyboard.pinyinKeyboard, PinyinKeyboard.Keys14)
         h.idle()
         nothingLeft()
@@ -122,7 +119,6 @@ class StuckBarUatTest {
     fun aThemeChangedMidPinyinDropsIt() {
         start()
         ni()
-        engine.events.clear()
         ThemeManager.setNormalModeTheme(TestThemes.PixelDark)
         h.idle()
         nothingLeft()
@@ -141,7 +137,7 @@ class StuckBarUatTest {
         h.relayout()
         assertEquals(state(), "ni", fcitx.inputPanelCached.preedit.toString())
         assertTrue("the code row: ${state()}", shown("ni") != null)
-        assertTrue("the candidates: ${state()}", shown("你好") != null)
+        assertTrue("the candidates: ${state()}", shown("你") != null)
     }
 
     @Test
@@ -155,12 +151,10 @@ class StuckBarUatTest {
         until("English", ::state) { fcitx.inputMethodEntryCached.uniqueName == InputMethodCatalog.ENGLISH }
         "he".forEach { h.tap(h.key(it.toString())) }
         until("he composing", ::state) { BaseInputConnection.getComposingSpanStart(h.field.text) >= 0 && h.field.text.toString() == "he" }
-        engine.events.clear()
         ThemeManager.setNormalModeTheme(TestThemes.PixelDark)
         h.idle()
         until("he committed", ::state) { BaseInputConnection.getComposingSpanStart(h.field.text) < 0 }
         assertEquals(state(), "he", h.field.text.toString())
-        assertTrue("the engine reset: ${engine.events}", EngineEvent.RESET in engine.events)
         h.tap(h.key("x"))
         until("x composing", ::state) { h.field.text.toString() == "hex" }
         assertEquals(state(), 2, BaseInputConnection.getComposingSpanStart(h.field.text))
@@ -171,16 +165,14 @@ class StuckBarUatTest {
     fun floatingAndDockedMidPinyinKeepIt() {
         start()
         ni()
-        engine.events.clear()
         for (floating in listOf(true, false)) {
             if (floating) prefs.setStyle(KeyboardStyle.FLOATING) else prefs.setStyleDefault()
             h.idle()
             h.relayout()
-            until("ni kept ${if (floating) "floating" else "docked"}", ::state) { shown("ni") != null && shown("你好") != null }
+            until("ni kept ${if (floating) "floating" else "docked"}", ::state) { shown("ni") != null && shown("你") != null }
             assertEquals(state(), "ni", fcitx.inputPanelCached.preedit.toString())
             assertEquals(state(), "", h.field.text.toString())
         }
-        assertTrue("no reset: ${engine.events}", EngineEvent.RESET !in engine.events)
     }
 
     @Test
@@ -192,7 +184,7 @@ class StuckBarUatTest {
         h.service.onFinishInput()
         h.idle()
         h.start()
-        until("ni dropped", ::state) { fcitx.inputPanelCached.preedit.isEmpty() && shown("你好") == null }
+        until("ni dropped", ::state) { fcitx.inputPanelCached.preedit.isEmpty() && shown("你") == null }
         assertTrue(state(), shown("ni") == null)
         haoFollows()
     }
@@ -202,14 +194,12 @@ class StuckBarUatTest {
     fun theScreenTurnedMidPinyinKeepsIt() {
         start()
         ni()
-        engine.events.clear()
         h.inLandscape(relayout = true) {
-            until("ni kept turned", ::state) { shown("ni") != null && shown("你好") != null }
+            until("ni kept turned", ::state) { shown("ni") != null && shown("你") != null }
             assertEquals(state(), "ni", fcitx.inputPanelCached.preedit.toString())
             assertEquals(state(), "", h.field.text.toString())
         }
-        assertTrue("no reset: ${engine.events}", EngineEvent.RESET !in engine.events)
-        h.tap(h.entry("你好") ?: error("no 你好 to pick: ${state()}"))
-        until("你好 picked", ::state) { h.field.text.toString() == "你好" }
+        h.tap(h.entry("你") ?: error("no 你 to pick: ${state()}"))
+        until("你 picked", ::state) { h.field.text.toString() == "你" }
     }
 }

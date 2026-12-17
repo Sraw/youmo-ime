@@ -8,6 +8,7 @@ import androidx.preference.PreferenceManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
@@ -17,9 +18,10 @@ import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.UserList
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
-import org.fcitx.fcitx5.android.input.shortcut.SwipeMigration
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.scene.keys.KeyId
@@ -72,22 +74,25 @@ class PrefsRule : ExternalResource() {
         val pref = AppPrefs.getInstance().internal.keyLists
         val list = if (off) UserList.Off else UserList(off = false, items = items, first = first?.let(First::Literal) ?: First.Default, marks = marks)
         // a list turned off is kept where no default is told here
-        set(pref, KeyLists.of((KeyLists.parse(pref.getValue())?.lists.orEmpty()) + (KeyId.of(name) to list)).serialize())
+        set(pref, keyLists((KeyLists.parse(pref.getValue())?.lists.orEmpty()) + (KeyId.of(name) to list)).serialize())
     }
 
-    /** 0.5's shortcuts as 0.6's slots: a character key's on the way that is not its long press's first. */
-    fun setShortcuts(shortcuts: KeyShortcuts) {
+    /** What each key (`full/q`) does on the swipe that is not its long press's first; a function key's names its way (`fn/space.up`). */
+    fun setShortcuts(vararg shortcuts: Pair<String, KeyShortcut>) {
         val now = AppPrefs.getInstance().internal.keySwipes.getValue().let { if (it.isEmpty()) SwipeSlots.Default else SwipeSlots.parse(it) }
         val up = now.orientation == SwipeOrientation.FirstDown
-        val made = SwipeMigration.withShortcuts(now, shortcuts, up)
+        val made = shortcuts.fold(now) { slots, (name, shortcut) ->
+            if (KeyShortcuts.formOf(name) == KeyShortcuts.FUNCTION) slots.with(name.substringBeforeLast('.'), name.endsWith(".up"), SwipeSlot.of(shortcut))
+            else slots.with(name, up, SwipeSlot.of(shortcut))
+        }
         set(AppPrefs.getInstance().internal.keySwipes, made.serialize())
     }
 
-    /** As SwipeMigration migrates it; the slots start again from the preset's: a [setShortcuts] before it is lost. */
+    /** As 0.5's is migrated; the slots start again from the preset's: a [setShortcuts] before it is lost. */
     fun setLayers(choice: SwipeLayersChoice) {
         val k = AppPrefs.getInstance().keyboard
-        val r = SwipeMigration.of(choice.layers, upgraded = true, KeyShortcuts.Empty, k.swipeUpPosition.getValue().at, k.swipeDownPosition.getValue().at)
-        set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.applied(r.slots.orientation).serialize())
+        val r = RustKeySettings.swipes(choice.layers, upgraded = true, shortcuts = "", k.swipeUpPosition.getValue().at, k.swipeDownPosition.getValue().at)!!
+        set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.applied(SwipeSlots.parse(r.slots).orientation).serialize())
         setWays(r.up, r.down)
         set(k.swipeUpPosition, KeyMarkPosition.of(r.upAt))
         set(k.swipeDownPosition, KeyMarkPosition.of(r.downAt))

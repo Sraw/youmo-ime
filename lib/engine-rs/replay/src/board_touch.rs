@@ -1,5 +1,4 @@
-//! A whole keyboard's touches and the ink written on it as Kotlin's ime-core reads them (parity/touch/, written by
-//! ime-eval's BoardTouchParityTest): made-up touches of several fingers and a device's recorded ones, a line for each
+//! A whole keyboard's touches and the ink written on it as Kotlin's ime-core reads them (parity/touch/): made-up touches of several fingers and a device's recorded ones, a line for each
 //! script line with what the keyboard was told. Floats are their bits.
 
 use youmo_board::board_touch::{Action, BoardTouch, Cell, Event, Ink, Out, Pointer, Port, Trace};

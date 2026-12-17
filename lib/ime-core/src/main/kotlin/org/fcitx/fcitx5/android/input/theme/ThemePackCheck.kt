@@ -32,9 +32,6 @@ object ThemePackCheck {
     ) {
         /** What a pack must hold: a sticker it lacks is drawn as its stand-in, and a 0.6.2 pack's reserved one was never copied. */
         val required: Set<String> get() = pictures + images + fonts + icons + effects + sounds + darkPictures + pets + listOfNotNull(source, preview)
-
-        /** What is placed and exported where it is there. */
-        val all: Set<String> get() = required + stickers
     }
 
     fun files(theme: Theme): Files = Files(

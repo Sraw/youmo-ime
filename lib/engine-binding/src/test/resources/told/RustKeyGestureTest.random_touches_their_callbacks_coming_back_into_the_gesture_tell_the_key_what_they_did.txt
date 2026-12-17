@@ -1,0 +1,61 @@
+1045 Event(type=Move, consumed=false, x=123.0, y=-45.0, countX=3, countY=-1, totalX=3, totalY=-1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1045 pressed false
+1045 after Event(type=Move, consumed=false, x=123.0, y=-45.0, countX=3, countY=-1, totalX=3, totalY=-1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1045 2 true
+1078 Event(type=Move, consumed=false, x=13.0, y=-3.0, countX=-2, countY=1, totalX=-2, totalY=1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1078 after Event(type=Move, consumed=false, x=13.0, y=-3.0, countX=-2, countY=1, totalX=-2, totalY=1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1078 2 true
+1152 Event(type=Move, consumed=true, x=105.0, y=96.0, countX=1, countY=4, totalX=-1, totalY=5, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1152 after Event(type=Move, consumed=true, x=105.0, y=96.0, countX=1, countY=4, totalX=-1, totalY=5, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1152 2 true
+1224 Event(type=Move, consumed=true, x=122.0, y=-25.0, countX=0, countY=-4, totalX=-1, totalY=1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1224 pressed false
+1224 after Event(type=Move, consumed=true, x=122.0, y=-25.0, countX=0, countY=-4, totalX=-1, totalY=1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1224 2 true
+1307 Event(type=Move, consumed=false, x=18.0, y=75.0, countX=-2, countY=4, totalX=-2, totalY=4, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1307 after Event(type=Move, consumed=false, x=18.0, y=75.0, countX=-2, countY=4, totalX=-2, totalY=4, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1307 2 true
+1418 Event(type=Move, consumed=false, x=-46.0, y=105.0, countX=-2, countY=1, totalX=-4, totalY=5, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1418 Event(type=Up, consumed=false, x=70.0, y=-23.0, countX=0, countY=0, totalX=-4, totalY=5, cancelled=true, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1418 after Event(type=Up, consumed=false, x=70.0, y=-23.0, countX=0, countY=0, totalX=-4, totalY=5, cancelled=true, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1418 pressed false
+1418 inside true
+1418 after Event(type=Move, consumed=false, x=-46.0, y=105.0, countX=-2, countY=1, totalX=-4, totalY=5, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, -1.0]
+1418 2 true
+1419 pressed true
+1419 buzz false
+1419 sound LETTER LETTER
+1419 Event(type=Down, consumed=true, x=14.0, y=105.0, countX=0, countY=0, totalX=0, totalY=0, cancelled=false, swipedY=false, countCrossY=0, tapGone=false, lastFinger=true, swipedX=false) [NaN, NaN, NaN, NaN, 0.0]
+1419 Event(type=Up, consumed=true, x=62.0, y=95.0, countX=0, countY=0, totalX=0, totalY=0, cancelled=false, swipedY=false, countCrossY=0, tapGone=false, lastFinger=false, swipedX=false) [0.14, 0.875, 0.14, 0.875, 0.0]
+1419 after Event(type=Up, consumed=true, x=62.0, y=95.0, countX=0, countY=0, totalX=0, totalY=0, cancelled=false, swipedY=false, countCrossY=0, tapGone=false, lastFinger=false, swipedX=false) [0.14, 0.875, 0.14, 0.875, 0.0]
+1419 inside true
+1419 after Event(type=Down, consumed=true, x=14.0, y=105.0, countX=0, countY=0, totalX=0, totalY=0, cancelled=false, swipedY=false, countCrossY=0, tapGone=false, lastFinger=true, swipedX=false) [NaN, NaN, NaN, NaN, 0.0]
+1419 0 true
+1508 Event(type=Move, consumed=true, x=-19.0, y=91.0, countX=0, countY=0, totalX=0, totalY=0, cancelled=false, swipedY=false, countCrossY=0, tapGone=false, lastFinger=true, swipedX=false) [NaN, NaN, NaN, NaN, 0.0]
+1508 after Event(type=Move, consumed=true, x=-19.0, y=91.0, countX=0, countY=0, totalX=0, totalY=0, cancelled=false, swipedY=false, countCrossY=0, tapGone=false, lastFinger=true, swipedX=false) [NaN, NaN, NaN, NaN, 0.0]
+1508 2 true
+1524 Event(type=Up, consumed=true, x=38.0, y=82.0, countX=0, countY=0, totalX=0, totalY=0, cancelled=false, swipedY=false, countCrossY=0, tapGone=false, lastFinger=false, swipedX=false) [0.14, 0.875, 0.14, 0.875, 0.0]
+1524 after Event(type=Up, consumed=true, x=38.0, y=82.0, countX=0, countY=0, totalX=0, totalY=0, cancelled=false, swipedY=false, countCrossY=0, tapGone=false, lastFinger=false, swipedX=false) [0.14, 0.875, 0.14, 0.875, 0.0]
+1524 1 true
+1581 Event(type=Move, consumed=true, x=37.0, y=-39.0, countX=0, countY=-6, totalX=0, totalY=-6, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=false) [NaN, NaN, NaN, NaN, 0.0]
+1581 after Event(type=Move, consumed=true, x=37.0, y=-39.0, countX=0, countY=-6, totalX=0, totalY=-6, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=false) [NaN, NaN, NaN, NaN, 0.0]
+1581 2 true
+1582 Event(type=Move, consumed=true, x=-40.0, y=141.0, countX=-1, countY=7, totalX=-1, totalY=1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, 0.0]
+1582 after Event(type=Move, consumed=true, x=-40.0, y=141.0, countX=-1, countY=7, totalX=-1, totalY=1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, 0.0]
+1582 2 true
+1651 Event(type=Move, consumed=true, x=111.0, y=115.0, countX=3, countY=0, totalX=2, totalY=1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, 0.0]
+1651 after Event(type=Move, consumed=true, x=111.0, y=115.0, countX=3, countY=0, totalX=2, totalY=1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, 0.0]
+1651 2 true
+1736 Event(type=Move, consumed=true, x=-39.0, y=-12.0, countX=-3, countY=-5, totalX=-1, totalY=-4, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, 0.0]
+1736 after Event(type=Move, consumed=true, x=-39.0, y=-12.0, countX=-3, countY=-5, totalX=-1, totalY=-4, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, 0.0]
+1736 2 true
+1768 Event(type=Move, consumed=true, x=90.0, y=93.0, countX=2, countY=3, totalX=1, totalY=-1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, 0.0]
+1768 after Event(type=Move, consumed=true, x=90.0, y=93.0, countX=2, countY=3, totalX=1, totalY=-1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, 0.0]
+1768 2 true
+1819 Event(type=Up, consumed=true, x=45.0, y=-45.0, countX=0, countY=0, totalX=1, totalY=-1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=false, swipedX=true) [0.14, 0.875, 0.14, 0.875, 0.0]
+1819 after Event(type=Up, consumed=true, x=45.0, y=-45.0, countX=0, countY=0, totalX=1, totalY=-1, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=false, swipedX=true) [0.14, 0.875, 0.14, 0.875, 0.0]
+1819 1 true
+1841 Event(type=Move, consumed=true, x=31.0, y=11.0, countX=0, countY=-2, totalX=1, totalY=-3, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, 0.0]
+1841 after Event(type=Move, consumed=true, x=31.0, y=11.0, countX=0, countY=-2, totalX=1, totalY=-3, cancelled=false, swipedY=true, countCrossY=0, tapGone=false, lastFinger=true, swipedX=true) [NaN, NaN, NaN, NaN, 0.0]
+1841 2 true
+114386 more, de815c4eccfda63a10ca8e9e8bd153f684f56311eb10b08f7d19ffe37326b836

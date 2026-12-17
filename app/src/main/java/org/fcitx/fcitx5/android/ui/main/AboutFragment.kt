@@ -62,7 +62,7 @@ class AboutFragment : PaddingPreferenceFragment() {
                     "${BuildConfig.ENGINE_DATA}, ${BuildConfig.ENGINE_WORDS}, ${BuildConfig.SENTENCE_MODELS}, ${BuildConfig.ENGLISH_DATA}",
                     key = DATA_KEY,
                 ) {
-                    requireContext().openUrl("${Const.releasesUrl}/tag/${BuildConfig.ENGINE_DATA}")
+                    requireContext().openUrl(if (BuildConfig.PLAY) Const.githubRepo else "${Const.releasesUrl}/tag/${BuildConfig.ENGINE_DATA}") // one line: see PackGateView's play hook
                 }
                 addPreference(R.string.device_processor, ThisDevice.profile?.let { deviceSummary(requireContext(), it, ThisDevice.kernelName) } ?: getString(R.string.engine_failed_to_load), key = PROCESSOR_KEY)
             }

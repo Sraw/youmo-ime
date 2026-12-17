@@ -3,7 +3,7 @@
 
 //! The Kotlin engine's management beyond typing over hand-written scripts on the made-up `fixture.data` (removals,
 //! exports, imports, backups and a restore's stash over a user directory, 生僻字屏蔽, the sentence models, English's
-//! list, the dictionary's readings; `parity/engine-ops/`, recorded by ime-eval's EngineOpsParityTest), held to the
+//! list, the dictionary's readings; `parity/engine-ops/`), held to the
 //! Rust `Engines`' byte for byte.
 
 use std::path::PathBuf;
@@ -30,10 +30,7 @@ fn engines_manage_as_kotlin() {
         let Ok(expected) = std::fs::read_to_string(parity(&format!("engine-ops/ops-{n}.tsv"))) else { break };
         let mut actual = String::new();
         dump::run(&data, &blobs, &script_of(&expected), &mut actual);
-        for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-            assert_eq!(e, a, "ops-{n} line {}", i + 1);
-        }
-        assert_eq!(expected.lines().count(), actual.lines().count(), "ops-{n}: lines");
+        youmo_golden::hold(parity(&format!("engine-ops/ops-{n}.tsv")), &actual);
         cases += 1;
     }
     assert_eq!(cases, 5, "the ops cases: an ops-n.tsv missing ends the run early");

@@ -22,8 +22,6 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.learn.control.ListedItem
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
-import org.fcitx.fcitx5.android.engine.stroke.StrokeLookup
-import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.utils.lazyRoute
@@ -136,14 +134,14 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
          * As the user reads them: a grouped keyboard's private-use codes (blank in most fonts, unread by TalkBack) as letters,
          * zhuyin's as symbols and tone marks, a strokes block's or 笔画's pick as strokes (a word's characters apart by '); anything else as stored.
          */
-        fun keys(code: Code): String = if (code.kind == STROKES && code.keys.all { it in Strokes.KEYS || it == StrokeKeys.SEPARATOR }) {
-            code.keys.split(StrokeKeys.SEPARATOR).joinToString(StrokeKeys.SEPARATOR.toString(), transform = Strokes::shown)
+        fun keys(code: Code): String = if (code.kind == STROKES && code.keys.all { it in StrokeKeys.STROKES || it == StrokeKeys.SEPARATOR }) {
+            code.keys.split(StrokeKeys.SEPARATOR).joinToString(StrokeKeys.SEPARATOR.toString(), transform = StrokeKeys::shown)
         } else {
             Kinds.shownKeys(code)
         }
 
         // a character blocked under strokes typed (笔画查字), filed as a table's block
-        private val STROKES = Kinds.table(StrokeLookup.BLOCK_TABLE)
+        private val STROKES = Kinds.table(StrokeKeys.BLOCK_TABLE)
 
         fun title(what: LearningOp.Listed) = when (what) {
             LearningOp.Listed.PINS -> R.string.my_words_pinned

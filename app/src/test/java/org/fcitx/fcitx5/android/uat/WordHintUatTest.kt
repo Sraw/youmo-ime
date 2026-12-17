@@ -13,15 +13,11 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
-import org.fcitx.fcitx5.android.core.tinyEngineSide
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.english.EnglishDataBuilder
-import org.fcitx.fcitx5.android.engine.english.EnglishText
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.host.EngineHost
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.input.HostKeyboardRule
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -68,40 +64,22 @@ class WordHintUatTest {
         EngineState.englishSuggestsState.value = true
     }
 
-    private val pinyin = PinyinDataBuilder()
-        .unigram("<unk>", -7f, 0f)
-        .unigram("你", -2f, 0f)
-        .entry("你", intArrayOf(Syllables.id("ni")))
-        .build()
-        .toByteArray()
+    private val pinyin = EngineTestData.bytes(EngineTestData.WORDS)
 
-    private val english = EnglishDataBuilder()
-        .unigram("<unk>", -7f, 0f)
-        .unigram(EnglishText.START, -9f, -0.5f)
-        .unigram("hello", -1.3f, 0f)
-        .build()
-        .toByteArray()
+    private val english = EngineTestData.bytes(EngineTestData.ENGLISH)
 
     private fun s(id: Int) = h.service.getString(id)
 
     private fun on(im: String, inputType: Int = InputType.TYPE_CLASS_TEXT, bar: String = "word_hint,undo,|,emoji,hide") {
         prefs.set(AppPrefs.getInstance().internal.toolbarButtons, bar)
         host.up({ home ->
-            tinyEngineSide(home, { path ->
+            TinyEngine(home, { path ->
                 when (path) {
                     InputMethodCatalog.PINYIN_DATA -> ByteBuffer.wrap(pinyin)
                     InputMethodCatalog.ENGLISH_DATA -> ByteBuffer.wrap(english)
                     else -> throw FileNotFoundException(path)
                 }
-            }) { _, engines ->
-                // the app's EngineBridge.configure tells the keyboard so; the bare engines do not
-                object : EngineHost by engines {
-                    override fun settings(settings: EngineSettings) {
-                        engines.settings(settings)
-                        EngineState.englishSuggestsState.value = settings.englishSuggest
-                    }
-                }
-            }
+            })
         })
         h.start(inputType = inputType)
         switchTo(im)

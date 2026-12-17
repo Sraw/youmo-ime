@@ -143,14 +143,8 @@ class KeyLists private constructor(
         /** No [copied] marks, as [of]: a save starts from the stored text's [parse], which keeps them. */
         val Empty = KeyLists(emptyMap())
 
-        /** Each cleaned as [parse] cleans a line; no [copied] marks (what is migrated before any copy). */
-        fun of(lists: Map<KeyId, UserList>): KeyLists = KeyLists(lists.mapValues { (_, l) -> cleaned(l) })
-
         /** No header (0.5's or a beta's) or `@1`; a later version's is left alone (read as [Empty]); `@` alone migrates. */
         fun needsMigration(text: String?): Boolean = text == null || header(text).let { !VERSION.matches(it) || it == HEADER_1 }
-
-        /** Whether [text] is `@1`'s, the one [KeyListsMigration.upgrade] changes. */
-        fun isVersion1(text: String?): Boolean = text != null && header(text) == HEADER_1
 
         /** Null where not this format. A `set` of no items is off ([emptyIsOff]; `@1`'s upgrade reads it as is). */
         fun parse(text: String?, emptyIsOff: Boolean = true): KeyLists? {

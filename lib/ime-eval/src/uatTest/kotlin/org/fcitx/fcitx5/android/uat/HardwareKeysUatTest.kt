@@ -30,7 +30,7 @@ class HardwareKeysUatTest {
 
     @Test
     @Uat("HK-06")
-    fun minusAndEqualTurnThePagesWhileTyping() = with(EngineReplay()) {
+    fun minusAndEqualTurnThePagesWhileTyping() = with(EngineReplay().pagedList()) {
         press("shi")
         val one = page
         press("=")
@@ -57,7 +57,7 @@ class HardwareKeysUatTest {
 
     @Test
     @Uat("HK-08")
-    fun pageDownAndPageUpTurnThePages() = with(EngineReplay()) {
+    fun pageDownAndPageUpTurnThePages() = with(EngineReplay().pagedList()) {
         press("shi")
         val one = page
         pressKey(EngineReplay.PAGE_DOWN)
@@ -68,7 +68,7 @@ class HardwareKeysUatTest {
 
     @Test
     @Uat("HK-34")
-    fun thePageSizeSetIsTheWindowsPage() = with(EngineReplay()) {
+    fun thePageSizeSetIsTheWindowsPage() = with(EngineReplay().pagedList()) {
         engines.settings = engines.settings.copy(pageSize = 3)
         press("shi")
         val one = page

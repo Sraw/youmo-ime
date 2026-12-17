@@ -1,0 +1,61 @@
+[qq.com, 163.com] []
+[3	.com\n2	@qq.com\n1	@gone.com, 2	me@qq.com\n5	you@163.com, [RememberedAddress(address=me@qq.com, count=2), RememberedAddress(address=you@163.com, count=5)]]
+[2	@qq.com, 2	me@qq.com\n5	you@163.com, [RememberedAddress(address=me@qq.com, count=2), RememberedAddress(address=you@163.com, count=5)]]
+[AddressSuggestion(shown=@qq.com, text=qq.com, cursor=6, deleteBefore=0, deleteAfter=0), AddressSuggestion(shown=@163.com, text=163.com, cursor=7, deleteBefore=0, deleteAfter=0)]
+[2	@qq.com, 2	me@qq.com\n5	you@163.com, [RememberedAddress(address=me@qq.com, count=2), RememberedAddress(address=you@163.com, count=5)]]
+[2	@qq.com, 2	me@qq.com\n5	you@163.com, [RememberedAddress(address=me@qq.com, count=2), RememberedAddress(address=you@163.com, count=5)]]
+[]
+[2	@qq.com, 2	me@qq.com\n5	you@163.com, [RememberedAddress(address=me@qq.com, count=2), RememberedAddress(address=you@163.com, count=5)]]
+[2	@qq.com, , []]
+[]
+[2	@qq.com, , []]
+[2	@qq.com, , []]
+[]
+[2	@qq.com, , []]
+[3	@qq.com, 1	me@qq.com, [RememberedAddress(address=me@qq.com, count=1)]]
+[AddressSuggestion(shown=@qq.com, text=@qq.com, cursor=0, deleteBefore=0, deleteAfter=0), AddressSuggestion(shown=@163.com, text=@163.com, cursor=0, deleteBefore=0, deleteAfter=0)]
+[3	@qq.com, 1	me@qq.com, [RememberedAddress(address=me@qq.com, count=1)]]
+[3	@qq.com, 1	me@qq.com, [RememberedAddress(address=me@qq.com, count=1)]]
+[]
+[3	@qq.com, 1	me@qq.com, [RememberedAddress(address=me@qq.com, count=1)]]
+[3	@qq.com, 1	me@qq.com, [RememberedAddress(address=me@qq.com, count=1)]]
+[]
+[3	@qq.com, 1	me@qq.com, [RememberedAddress(address=me@qq.com, count=1)]]
+[3	@qq.com\n9	.com, 1	me@qq.com\n7	you@163.com\n1	new@qq.com, [RememberedAddress(address=me@qq.com, count=1), RememberedAddress(address=you@163.com, count=7), RememberedAddress(address=new@qq.com, count=1)]]
+[]
+qq.com null
+null .com
+null .cn
+null null
+null null
+null null
+例子.中国 .例子.中国
+[qq.com, 163.com, gmail.com, outlook.com, 126.com, foxmail.com, icloud.com] [.com, .cn, .com.cn]
+[3	.com\n2	@qq.com\n1	@gone.com, 2	me@qq.com\n5	you@163.com, [RememberedAddress(address=me@qq.com, count=2), RememberedAddress(address=you@163.com, count=5)]]
+[3	.com\n2	@qq.com, 2	me@qq.com\n5	you@163.com, [RememberedAddress(address=me@qq.com, count=2), RememberedAddress(address=you@163.com, count=5)]]
+[]
+[3	.com\n2	@qq.com, 2	me@qq.com\n5	you@163.com, [RememberedAddress(address=me@qq.com, count=2), RememberedAddress(address=you@163.com, count=5)]]
+[3	.com\n2	@qq.com, 5	you@163.com, [RememberedAddress(address=you@163.com, count=5)]]
+[]
+[3	.com\n2	@qq.com, 5	you@163.com, [RememberedAddress(address=you@163.com, count=5)]]
+[3	.com\n2	@qq.com, 5	you@163.com, [RememberedAddress(address=you@163.com, count=5)]]
+[]
+[3	.com\n2	@qq.com, 5	you@163.com, [RememberedAddress(address=you@163.com, count=5)]]
+[3	.com\n2	@qq.com, 5	you@163.com, [RememberedAddress(address=you@163.com, count=5)]]
+[AddressSuggestion(shown=@qq.com, text=@qq.com, cursor=7, deleteBefore=0, deleteAfter=0), AddressSuggestion(shown=@163.com, text=@163.com, cursor=8, deleteBefore=0, deleteAfter=0), AddressSuggestion(shown=@gmail.com, text=@gmail.com, cursor=10, deleteBefore=0, deleteAfter=0), AddressSuggestion(shown=@outlook.com, text=@outlook.com, cursor=12, deleteBefore=0, deleteAfter=0), AddressSuggestion(shown=@126.com, text=@126.com, cursor=8, deleteBefore=0, deleteAfter=0), AddressSuggestion(shown=@foxmail.com, text=@foxmail.com, cursor=12, deleteBefore=0, deleteAfter=0), AddressSuggestion(shown=@icloud.com, text=@icloud.com, cursor=11, deleteBefore=0, deleteAfter=0)]
+[3	.com\n2	@qq.com, 5	you@163.com, [RememberedAddress(address=you@163.com, count=5)]]
+[9	.com\n2	@qq.com, 7	you@163.com\n1	new@qq.com, [RememberedAddress(address=you@163.com, count=7), RememberedAddress(address=new@qq.com, count=1)]]
+[AddressSuggestion(shown=https://, text=https://, cursor=8, deleteBefore=0, deleteAfter=0), AddressSuggestion(shown=www., text=www., cursor=4, deleteBefore=0, deleteAfter=0)]
+[9	.com\n2	@qq.com, 7	you@163.com\n1	new@qq.com, [RememberedAddress(address=you@163.com, count=7), RememberedAddress(address=new@qq.com, count=1)]]
+[9	.com\n2	@qq.com, 7	you@163.com\n1	new@qq.com, [RememberedAddress(address=you@163.com, count=7), RememberedAddress(address=new@qq.com, count=1)]]
+[]
+[9	.com\n2	@qq.com, 7	you@163.com\n1	new@qq.com, [RememberedAddress(address=you@163.com, count=7), RememberedAddress(address=new@qq.com, count=1)]]
+[9	.com\n2	@qq.com, 7	you@163.com\n1	new@qq.com, [RememberedAddress(address=you@163.com, count=7), RememberedAddress(address=new@qq.com, count=1)]]
+[]
+[9	.com\n2	@qq.com, 7	you@163.com\n1	new@qq.com, [RememberedAddress(address=you@163.com, count=7), RememberedAddress(address=new@qq.com, count=1)]]
+[9	.com\n2	@qq.com, 7	you@163.com\n1	new@qq.com, [RememberedAddress(address=you@163.com, count=7), RememberedAddress(address=new@qq.com, count=1)]]
+[]
+qq.com null
+null .com
+null .cn
+6340 more, 38bfa13c437f1d359e7ce497bbfdd76e8a7e2303d5770dda0332ca87a27e50be

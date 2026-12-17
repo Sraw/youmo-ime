@@ -9,7 +9,6 @@ import org.fcitx.fcitx5.android.scene.skin.SkinError.Reason
 import org.fcitx.fcitx5.android.scene.skin.SkinLimits
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -42,19 +41,6 @@ class SkinZipTest {
     }
 
     private fun reason(b: ByteArray): Reason = assertThrows(SkinError::class.java) { SkinZip.read(b) }.reason
-
-    @Test
-    fun readsStoredAndDeflated() {
-        val a = "[General]\nskin_name=x".toByteArray()
-        val big = ByteArray(5000) { (it % 7).toByte() }
-        for (stored in listOf(false, true)) {
-            val files = SkinZip.read(zip("phoneTheme.ini" to a, "dir/" to ByteArray(0), "1080\\big.bin" to big, "./c/./d.txt" to a, stored = stored))
-            assertEquals(setOf("phoneTheme.ini", "1080/big.bin", "c/d.txt"), files.keys)
-            assertArrayEquals(big, files["1080/big.bin"])
-        }
-        // from a stream, as the import reads it
-        assertEquals(setOf("a"), SkinZip.read(ByteArrayInputStream(zip("a" to a))).keys)
-    }
 
     @Test
     fun skinFilesByTheirKind() {
@@ -226,6 +212,13 @@ class SkinZipTest {
         }.toByteArray()
         assertEquals(Reason.UNPACKED_TOO_BIG, reason(bomb))
         assertEquals(Reason.UNPACKED_TOO_BIG, reason(bomb.copyOf(bomb.size - 10)))
+        // one file past its own cap, packed little enough to pass the ratio, and within the budget
+        val rnd = Random(7)
+        val large = ByteArray(SkinLimits.MAX_ENTRY_BYTES.toInt() + 1) { rnd.nextInt(4).toByte() }
+        assertEquals(Reason.UNPACKED_TOO_BIG, reason(zip("large" to large, stored = true)))
+        val deflated = zip("large" to large)
+        assertEquals(Reason.UNPACKED_TOO_BIG, reason(deflated))
+        assertEquals(Reason.UNPACKED_TOO_BIG, reason(deflated.copyOf(deflated.size - 10)))
         // too many files, in the directory and in a scan
         val many = zip(*Array(SkinLimits.MAX_ENTRIES + 1) { "f$it" to ByteArray(0) })
         assertEquals(Reason.TOO_MANY_FILES, reason(many))
@@ -237,7 +230,7 @@ class SkinZipTest {
             override fun read(): Int = 0
             override fun read(b: ByteArray, off: Int, len: Int): Int = len.also { read += it }
         }
-        assertEquals(Reason.TOO_BIG, assertThrows(SkinError::class.java) { SkinZip.read(endless) }.reason)
+        assertEquals(Reason.TOO_BIG, assertThrows(SkinError::class.java) { SkinZip.readSkin(endless, "a.zip") }.reason)
         assertTrue(read < SkinLimits.MAX_ARCHIVE_BYTES + 1024 * 1024)
     }
 

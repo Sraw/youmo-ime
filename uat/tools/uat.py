@@ -4960,13 +4960,16 @@ def run_harmony(a, cases):
 # the test sources `uat.py jvm` reads @Uat from
 JVM_ROOTS = [os.path.join(REPO, p) for p in ("app/src/test", "lib/ime-core/src/test", "lib/ime-eval/src/uatTest",
                                              "lib/keyboard-scene/src/commonTest")]
+# the Rust tests it reads // @Uat from, and the `cargo test` output their results come from
+CARGO_ROOTS = [os.path.join(REPO, "lib/engine-rs")]
+CARGO_LOG = "lib/engine-rs/target/test.log"
 _JVM_FOUND = {}
 
 
 def jvm_needs(cid):
     """the needs= of a case with a **JVM** line and no script: "jvm:" and the tests carrying its @Uat"""
     if not _JVM_FOUND:
-        _JVM_FOUND.update(uat_tests(JVM_ROOTS))
+        _JVM_FOUND.update(all_uat_tests())
     tests = [f"{cls.rsplit('.', 1)[-1]}.{method}" for cls, method in _JVM_FOUND.get(cid, [])]
     return "jvm:" + "、".join(tests) if tests else NO_UAT_TEST
 
@@ -5017,6 +5020,48 @@ def uat_tests(roots):
                     fqcn = (pkg.group(1) + "." if pkg else "") + cls
                     for cid in re.findall(r'"([^"]+)"', m.group(1)):
                         found.setdefault(cid, []).append((fqcn, m.group(2) or m.group(3)))
+    return found
+
+
+CARGO_UAT_RE = re.compile(r"^[ \t]*// @Uat\(([^)]*)\)[ \t]*\n(?:[ \t]*//[^\n]*\n)*[ \t]*#\[test\][ \t]*\n[ \t]*fn[ \t]+(\w+)[ \t]*\(", re.M)
+
+
+def cargo_uat_tests(roots):
+    """{case id: [("cargo", function)]} from // @Uat("…") above Rust #[test] functions under [roots]"""
+    found = {}
+    for root in roots:
+        for dirpath, dirs, files in os.walk(root):
+            dirs[:] = [d for d in dirs if d != "target"]
+            for name in files:
+                if not name.endswith(".rs"):
+                    continue
+                text = open(os.path.join(dirpath, name), encoding="utf-8").read()
+                matched = CARGO_UAT_RE.findall(text)
+                if len(matched) != text.count("// @Uat("):
+                    print(f"warning: {name}: {text.count('// @Uat(')} @Uat, {len(matched)} read", file=sys.stderr)
+                for ids, fn in matched:
+                    for cid in re.findall(r'"([^"]+)"', ids):
+                        found.setdefault(cid, []).append(("cargo", fn))
+    return found
+
+
+def cargo_results(path):
+    """{("cargo", function): (state, None, "")} from `cargo test`'s output, the worse where two share a name"""
+    out = {}
+    if not os.path.isfile(path):
+        return out
+    states = {"ok": "通过", "FAILED": "失败", "ignored": "跳过"}
+    for m in re.finditer(r"^test (?:\S+::)?(\w+) \.\.\. (ok|FAILED|ignored)", open(path, encoding="utf-8").read(), re.M):
+        key, state = ("cargo", m.group(1)), states[m.group(2)]
+        if key not in out or WORSE.index(state) < WORSE.index(out[key][0]):
+            out[key] = (state, None, "")
+    return out
+
+
+def all_uat_tests():
+    found = uat_tests(JVM_ROOTS)
+    for cid, tests in cargo_uat_tests(CARGO_ROOTS).items():
+        found.setdefault(cid, []).extend(tests)
     return found
 
 
@@ -5154,12 +5199,12 @@ def jvm_record(found, results, expected=()):
 
 
 def cmd_jvm(a):
-    """the cases the app's and ime-core's JVM tests assert, recorded as a run of their own"""
+    """the cases the app's and ime-core's JVM tests and the Rust engine's assert, recorded as a run of their own"""
     dirs = [os.path.join(REPO, p) for p in a.results.split(",")]
     load_scripts()
     expected = [c.id for c in CASES.values() if place(c.needs) == "jvm"]
-    found = uat_tests(JVM_ROOTS)
-    rec = jvm_record(found, junit_results(dirs), expected)
+    found = all_uat_tests()
+    rec = jvm_record(found, {**junit_results(dirs), **cargo_results(os.path.join(REPO, a.cargo_log))}, expected)
     problems = needs_problems({c.id: c.needs for c in CASES.values()}, found)
     for p in problems:
         print("problem:", p)
@@ -5168,7 +5213,7 @@ def cmd_jvm(a):
     counts = {}
     for st, _ in rec.values():
         counts[st] = counts.get(st, 0) + 1
-    lines = [f"# {name}", "", f"- 跑法：`uat/tools/uat.py jvm`（JUnit 结果：{', '.join(os.path.relpath(d, REPO) for d in dirs)}）；"
+    lines = [f"# {name}", "", f"- 跑法：`uat/tools/uat.py jvm`（JUnit 结果：{', '.join(os.path.relpath(d, REPO) for d in dirs)}；Rust：{a.cargo_log}）；"
              f"共 {len(rec)} 条：" + "，".join(f"{k} {v}" for k, v in counts.items()), "",
              "| 编号 | 结果 | 测试 |", "|---|---|---|"]
     lines += [f"| {cid} | {st} | {seen.replace('|', '/').replace(chr(10), ' ')} |" for cid, (st, seen) in rec.items()]
@@ -5432,19 +5477,78 @@ def test_functions(repo):
     return out
 
 
-def jvm_name_problems(lines, functions):
-    """the `Class.method` names of the **JVM** lines [lines] {id: line} that are no test in [functions]: the
-    line is the only list of a case's tests that is not its @Uat, so a test renamed or deleted must show;
-    a name ending in … is a prefix"""
+def test_classes(repo):
+    """the test classes under [repo], Kotlin's and the other platforms': a file's own name too, as a top-level test's class"""
+    out = set()
+    for dp, dirs, files in os.walk(repo):
+        dirs[:] = [d for d in dirs if d not in ("build", "node_modules", ".git", ".gradle", "target")]
+        for f in files:
+            if f.endswith((".kt", ".swift", ".ets", ".cpp", ".cc")):
+                found = re.findall(r"\b(?:class|TEST|TEST_F)\b[ (]+(\w+)", open(os.path.join(dp, f), encoding="utf-8").read())
+                out.update(c for c in [f.rsplit(".", 1)[0], *found] if TEST_CLASS_RE.fullmatch(c))
+    return out
+
+
+RUST_TEST_RE = re.compile(r"#\[test\]\s*(?:(?:#\[[^\]]*\]|//[^\n]*)\s*)*(?:pub(?:\([^)]*\))?\s+)?fn\s+(\w+)")
+
+
+def rust_tests(repo):
+    """the names of every Rust test under [repo], and of the files of tests"""
+    out = set()
+    for dp, dirs, files in os.walk(os.path.join(repo, "lib")):
+        dirs[:] = [d for d in dirs if d not in ("build", "target")]
+        for f in files:
+            if not f.endswith(".rs"):
+                continue
+            tests = RUST_TEST_RE.findall(open(os.path.join(dp, f), encoding="utf-8").read())
+            out.update(tests)
+            if tests:
+                out.add(os.path.basename(dp) if f in ("tests.rs", "mod.rs") else f[:-3])
+    return out
+
+
+TEST_CLASS_RE = re.compile(r"[A-Z]\w*Tests?")
+# a test named without its class (its dot kept or not), or in Rust: shorter names are the code's own
+CAMEL_TEST_RE = re.compile(r"\.?([a-z]+(?:[A-Z][a-z0-9_]*){4,}…?)")
+SNAKE_TEST_RE = re.compile(r"(?:\w+::)*([a-z0-9]+(?:_[a-z0-9]+){3,}…?)")
+# said to be a Rust test: a name of any length
+TOLD_TEST_RE = re.compile(r"(?:\w+::)*([a-z0-9]+(?:_[a-z0-9]+)+…?)")
+
+
+def jvm_name_problems(lines, functions, rust=frozenset()):
+    """the names on the **JVM** lines [lines] {id: line} that are no test: `Class.method` and a long camelCase name
+    in [functions], a long snake_case one in [rust]; the line is the only list of a case's tests that is not its @Uat,
+    so a test renamed or deleted must show; a name ending in … is a prefix"""
     out = []
     for cid, line in sorted(lines.items()):
-        for name in JVM_NAME_RE.findall(line):
-            if "." in name and re.match(r"[A-Z]\w*\.", name):
-                name = name.rsplit(".", 1)[-1]   # Outer.Inner.method
-            found = any(f.startswith(name[:-1]) for f in functions) if name.endswith("…") else name in functions
+        told = set(re.findall(r"Rust `([^`]+)`", line))
+        for quoted in re.findall(r"`([^`]+)`", line):
+            kotlin = JVM_NAME_RE.fullmatch(f"`{quoted}`")
+            camel = CAMEL_TEST_RE.fullmatch(quoted)
+            snake = (TOLD_TEST_RE if quoted in told else SNAKE_TEST_RE).fullmatch(quoted)
+            if kotlin:
+                name, known = kotlin.group(1), functions
+                if "." in name and re.match(r"[A-Z]\w*\.", name):
+                    name = name.rsplit(".", 1)[-1]   # Outer.Inner.method
+            elif camel:
+                name, known = camel.group(1), functions
+            elif snake:
+                name, known = snake.group(1), rust
+            else:
+                continue
+            found = any(f.startswith(name[:-1]) for f in known) if name.endswith("…") else name in known
             if not found:
                 out.append(f"{cid}: its **JVM** line names {name}, which is no test")
     return out
+
+
+def class_name_problems(texts, classes):
+    """the test classes a case's text {file: text} names that are not in [classes]"""
+    return [f"{f}:{n}: names {name}, which is no test class"
+            for f, text in sorted(texts.items())
+            for n, line in enumerate(text.splitlines(), 1)
+            for quoted in re.findall(r"`([^`]+)`", line)
+            for name in re.findall(rf"\b{TEST_CLASS_RE.pattern}\b", quoted) if name not in classes]
 
 
 def counts_line(n):
@@ -5456,11 +5560,14 @@ def counts_line(n):
             f"在别处跑 {elsewhere} 条（" + "、".join(f"{v} {n[k]}" for k, v in ELSEWHERE.items()) + "）。")
 
 
+CASES_RE = re.compile(r"\d\d-.*\.md$")
+
+
 def md_index():
     """({id: "P0"…}, {id: its **JVM** lines}) of every uat/*.md"""
     priority, lines = {}, {}
     for f in sorted(os.listdir(UAT)):
-        if not re.match(r"\d\d-.*\.md$", f):
+        if not CASES_RE.match(f):
             continue
         cur = None
         for line in open(os.path.join(UAT, f), encoding="utf-8"):
@@ -5481,7 +5588,9 @@ def cmd_counts(a):
     everywhere = {c.id for c in CASES.values() if set(c.platforms) == set(PLATFORMS)}
     n, problems = tally({c.id: c.needs for c in CASES.values()}, priority, set(lines), everywhere,
                         ios_uat_tests(IOS_UAT_ROOTS), harmony_uat_tests(HARMONY_UAT_ROOTS))
-    problems += jvm_name_problems(lines, test_functions(REPO))
+    problems += jvm_name_problems(lines, test_functions(REPO), rust_tests(REPO))
+    texts = {f: open(os.path.join(UAT, f), encoding="utf-8").read() for f in os.listdir(UAT) if CASES_RE.match(f)}
+    problems += class_name_problems(texts, test_classes(REPO))
     problems += platform_problems(CASES.values())
     line = counts_line(n)
     print(line)
@@ -5548,6 +5657,7 @@ def main():
     j.add_argument("--results", default="app/build/test-results/testDebugUnitTest,app/build/test-results/testDebugUnitTestAt29,"
                                          "lib/ime-core/build/test-results/test,"
                                          "lib/ime-eval/build/test-results/uatTest,lib/keyboard-scene/build/test-results/jvmTest")
+    j.add_argument("--cargo-log", default=CARGO_LOG, help="the output of lib/engine-rs's cargo test, kept there")
     hu = sub.add_parser("harmony-unit", help="the cases the HarmonyOS harness asserts by // @Uat, from harness.sh's results")
     hu.add_argument("results", nargs="?", default=HARMONY_RESULTS)
     iu = sub.add_parser("ios-unit", help="the cases iOS's tests assert by // @Uat, from sim-test.sh's xcresult")

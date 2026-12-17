@@ -15,6 +15,7 @@ mod board_touch_door;
 mod bound;
 mod cards;
 mod convert;
+mod dictionary_door;
 mod edit_door;
 mod error;
 mod floating_door;
@@ -39,6 +40,7 @@ mod swipe_door;
 mod text;
 mod touch_door;
 mod voice_door;
+mod words_door;
 
 #[cfg(test)]
 mod tests;
@@ -48,7 +50,7 @@ pub use convert::*;
 pub use error::EngineError;
 pub use host::*;
 pub use listener::{AddressData, EngineListener, ErrorKind, Opened};
-pub use owner::{large_models, map_region};
+pub use owner::{large_models, map_file, map_region};
 pub use text::Utf16;
 pub use voice_door::Samples;
 

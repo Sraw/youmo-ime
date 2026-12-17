@@ -72,13 +72,12 @@ case("LS-70", needs="manual:带 layouts/wide-pad.xml 的主题包")(lambda d: No
 case("LS-71", needs="manual:备份往返")(lambda d: None)
 case("LS-72", needs="jvm:FoldableUatTest.aTabletTurnedIsLarge、FoldableUatTest.theOuterScreenHasNoSideArea、FoldableUatTest.aPhoneOnItsSideSplitsWithoutASideArea")(lambda d: None)
 case("LS-44", needs="manual:折叠屏模拟器或 wm size 673×841 dp：展开两个方向都用横屏键盘样式，外屏用竖屏的；没写成脚本")(lambda d: None)
-case("LS-47", needs="jvm:ImeRoomViewTest.theAppKeeps120dpUnderTheBar、KeyboardHeightCapTest.whereTheFloorBindsTheKeysGiveWay、"
+case("LS-47", needs="jvm:ImeRoomViewTest.theAppKeeps120dpUnderTheBar、"
      "ImeRoomViewTest.theBarsInsetsComingWorkTheKeysOutAgain")(lambda d: None)
 case("LS-49", needs="jvm:WideScreenUatTest.anUnfoldedFoldableUprightIsLaidOutTurned、WideScreenUatTest.theUnfoldedFoldableTurnedIsAsHigh、"
      "WideScreenUatTest.aTabletUprightIsTurnedAndSplits、KeyboardAreaTest.aTabletAShortSideOver600IsLargeWhicheverWayHeld、"
      "KeyboardScreensTest.aLargeScreenIsTheDisplaysShortSideNotTheWindows")(lambda d: None)
-case("LS-50", needs="jvm:KeyboardHeightCapTest.theRowsWinOverTheFloor、ImeRoomViewTest.aSmallPhonesZhuyinKeepsItsFiveRows、"
-     "ImeRoomTest.flushAndFullScreenAndASideBar、LowLandscapeScreenshotTest.thePanelsAtTheFloor、LowLandscapeScreenshotTest.zhuyinsFiveRowsOf36")(lambda d: None)
+case("LS-50", needs="jvm:ImeRoomViewTest.aSmallPhonesZhuyinKeepsItsFiveRows、LowLandscapeScreenshotTest.thePanelsAtTheFloor、LowLandscapeScreenshotTest.zhuyinsFiveRowsOf36")(lambda d: None)
 case("LS-51", needs="manual:五档每行的高看截图，转屏 20 次看键盘不先矮后高；2026-11-14 在 API 33/36 模拟器上量过（061-landscape-height-impl-report）")(lambda d: None)
 case("LS-55", needs="manual:新进程里第一次弹出键盘时 VideoActivity 的 ime 只报一个值（手势导航、结束进程后看 logcat）；2026-11-30 在 API 36 模拟器上量过")(lambda d: None)
 
@@ -158,6 +157,48 @@ def ls59(d):
         # the window, not keyboard_view: off, the view itself starts past the strip
         check(win[0] <= 0 if r == 1 else win[1] >= w, f"转 {r * 90}° 键盘窗口在 {win[0]}–{win[1]}：挖孔那一边露出了应用")
         check(sum(abs(a - b) for a, b in zip(strip, app)) > 8, f"转 {r * 90}° 挖孔那一条 {strip} 和上面的应用 {app} 一个颜色")
+    return "；".join(seen)
+
+
+def top_over(d, page):
+    """the testbed's full-screen page held upright, [page] 深色 or 浅色, its field tapped under a tall cutout: the colours
+    along the screen's top as high as the cutout, with the keyboard up, then with it hidden"""
+    import time
+    from uat import TESTBED
+    d.sh(f"am force-stop {TESTBED}")
+    d.testbed()
+    d.sh(f"am start -W -n {TESTBED}/.VideoActivity --ez upright true --ez light {str(page == '浅色').lower()}")
+    field = lambda s: next((x for x in s.app() if x.cls == "EditText" and x.pkg == TESTBED), None)
+    d.wait(field, 15, what="全屏页的弹幕框")
+    time.sleep(1.5)   # the bars hide after the page is up, and the field goes down with them
+    d._keys = d._kb_at = None
+    d.tap(d.wait(field, 5, what="全屏页的弹幕框").c, 0.5)
+    d.wait(lambda s: s.find(rid="keyboard_view", where="ime"), 10, what=f"{page}的全屏页上的键盘")
+    d.shot("full", f"竖着的全屏{page}页：屏幕最上面没有一条浅色")
+    tops = []
+    for shown in (True, False):
+        im = d.png()
+        tops.append([im.getpixel((x, y)) for x in (20, im.width // 4, im.width - 20) for y in (4, 40, 80)])
+        if shown:
+            d.sh("input keyevent 4")
+            time.sleep(1.5)
+    d.page = d.host = d._keys = d._kb_at = None
+    return tops
+
+
+@case("LS-80", base="B0", visual=True)
+def ls80(d):
+    tall = "com.android.internal.display.cutout.emulation.tall"
+    # the system's own "full screen" notice covers the top the first time an app hides the status bar
+    d.sh(f"settings put secure immersive_mode_confirmations confirmed; cmd overlay enable-exclusive --category {tall}")
+    seen = []
+    try:
+        for page in ("深色", "浅色"):
+            up, hidden = top_over(d, page)
+            seen.append(f"{page} {up[0]}")
+            check(up == hidden, f"{page}页上键盘弹出时屏幕最上面是 {sorted(set(up))}，收起时是 {sorted(set(hidden))}")
+    finally:
+        d.sh(f"cmd overlay disable {tall}")
     return "；".join(seen)
 
 

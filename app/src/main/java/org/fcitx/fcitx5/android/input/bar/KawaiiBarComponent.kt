@@ -81,7 +81,7 @@ import org.fcitx.fcitx5.android.input.keyboard.HandwritingMode
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
-import org.fcitx.fcitx5.android.input.keyboard.KeyHoldClock
+import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTrace
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
@@ -206,7 +206,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private fun timeClipboard() {
         clipboardTimeoutJob?.cancel()
-        if (idle.wakeAt == KeyHoldClock.NEVER) return
+        if (idle.wakeAt == KeyGesture.NEVER) return
         clipboardTimeoutJob = imeScope.launch {
             delay(idle.wakeAt - SystemClock.uptimeMillis())
             idle.dropClip()

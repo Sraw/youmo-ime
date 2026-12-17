@@ -9,7 +9,6 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
@@ -47,7 +46,7 @@ class CandidatesReadOnUatTest {
         learn("xcfn", "相反")
         send("xftq")
         assertEquals("xiu tian", preedit)
-        // the bar's Candidates event fetched these (HostCore.sendCandidates); 相反 is in them from the first read
+        // the bar's Candidates event fetched these (the host sends so many); 相反 is in them from the first read
         val bar = core.candidates(0, 16).map { it.text }
         assertEquals("$bar", 6, bar.indexOf("相反"))
         // the expanded panel from the bar's 6th (CandidatesPagingSource, 48 a page)
@@ -85,7 +84,7 @@ class CandidatesReadOnUatTest {
     )
 
     private fun spell(scheme: String, syllables: String) =
-        syllables.split(" ").joinToString("") { checkNotNull(EngineSettings.SCHEMES.getValue(scheme).encode(Syllables.id(it))) }
+        syllables.split(" ").joinToString("") { ShuangpinKeys.of(EngineSettings.SCHEMES.getValue(scheme), it) }
 
     private fun Board.typed(syllables: String) = keys(if (im == InputMethodCatalog.SHUANGPIN) spell(shuangpin, syllables) else syllables.replace(" ", ""))
 

@@ -71,7 +71,7 @@
 - **前提**：B0-设置。
 - **操作**：**候选字号** 设 20 sp，在「普通文本」框打 n i h a o，数候选栏上不展开能看到几个候选；再设 14 sp，同样数；再设 28 sp 看一眼。
 - **预期**：14 sp 时看到的候选比 20 sp 时多；候选之间的空隙随字号变小变大；单个字的候选也不会窄到难点（至少 32 dp）；候选少到一行放得下时靠左挨着排，不会摊满整栏。
-- **JVM**：`BarUatTest.candidateSpacingFollowsTextSize`（14/20/28 sp 时每个候选左右留白 6/9/10 dp（最多 10 dp），单字量出的宽不小于 32 dp、放得下时不拉宽）；`CandidateSpacingTest` 按候选栏打包的模型（不是真实候选栏）算 nihao 第一页 14/20/28 sp 放 10/8/6 个，真实个数看设备。
+- **JVM**：`BarUatTest.candidateSpacingFollowsTextSize`（14/20/28 sp 时每个候选左右留白 6/9/10 dp（最多 10 dp），单字量出的宽不小于 32 dp、放得下时不拉宽） 按候选栏打包的模型（不是真实候选栏）算 nihao 第一页 14/20/28 sp 放 10/8/6 个，真实个数看设备。
 
 ### MN-21 [P2] 横屏时候选字号最大也给应用留 120 dp
 - **前提**：同 MN-20 拉到 28 sp，**始终显示悬浮条** 打开；**键盘高度** 选"很高"。
@@ -148,19 +148,19 @@
 - **前提**：B0-设置，导入 `uat-pet-above.theme`（`<pet place="above">`，`scripts/19-motion-notices.py` 现做，不在 fixtures 里）并选用，在「普通文本」框。
 - **操作**：看键盘上沿右头；点宠物旁边、它上面的 App 空白处。
 - **预期**：宠物的脚踩在键盘上沿（脚下和键盘之间没有空隙，帧按整数倍放大比框小时也一样）、右边和按键对齐，身子在 App 上；App 的排版还是到键盘上沿为止；宠物透明的地方、旁边点的都是 App（输入框不失焦、键盘不收）。
-- **JVM**：`PetAboveUatTest.itStandsOnTheKeyboardsTopEdgeTakingOnlyItsDrawnPixels`（帧图只画下半截：下半截在可触摸区里，上半截、旁边不在；`contentTopInsets` 是键盘上沿）、`PetViewTest.standingAboveItsLowestDrawnRowIsTheBoxBottom`、`aFrameNotSquareStandsOnTheBoxBottomToo`、`theCellsItTakesFollowItsFeet`（画出来的最下一行就是框底，点宠物的格子跟着）；设备上冒烟（键盘上沿右头是 idle 的颜色）。
+- **JVM**：`PetAboveUatTest.itStandsOnTheKeyboardsTopEdgeTakingOnlyItsDrawnPixels`（帧图只画下半截：下半截在可触摸区里，上半截、旁边不在；`contentTopInsets` 是键盘上沿）、`PetViewTest.standingAboveItsLowestDrawnRowIsTheBoxBottom`（帧图不是方的也一样）、`theCellsItTakesFollowItsFeet`（画出来的最下一行就是框底，点宠物的格子跟着）；设备上冒烟（键盘上沿右头是 idle 的颜色）。
 
 ### MN-35 [P1] 点宠物做 App 设置里定的事，刚按过键时不算
 - **前提**：同 MN-34；**按键 → 按键字符和快捷键 → 宠物** 里 **轻点** 设成「全选」。
 - **操作**：框里打几个字，停一秒，点宠物；再按一下空格后马上点宠物。再把 **轻点** 改成「复制」，在「普通文本」框打 hello、全选，停一秒点宠物，看剪贴板；在「密码」框打 secret、全选，停一秒点宠物，再看剪贴板。
 - **预期**：第一次全选了框里的字，宠物播 `tap`；按空格后马上点的那下不算（不全选），也不漏给下面的 App：什么都不做。设成复制后，普通文本框里点宠物把「hello」复制进剪贴板；密码框里点了剪贴板不变（还是「hello」，没有「secret」：密码不复制）。
-- **JVM**：`PetAboveUatTest.aTapRunsWhatTheUserSetButNotRightAfterAKey`、`aTapSetToCopyCopiesNoPassword`（轻点设成复制：密码框里剪贴板不变）；设备上不跑（设置卡片在 `PetActionsCard`，手势判定在 `PetTouchGateTest`）。
+- **JVM**：`PetAboveUatTest.aTapRunsWhatTheUserSetButNotRightAfterAKey`、`aTapSetToCopyCopiesNoPassword`（轻点设成复制：密码框里剪贴板不变）；设备上不跑（设置卡片在 `PetActionsCard`）。
 
 ### MN-36 [P1] 长按拖着宠物换位置，记住
 - **前提**：同 MN-34。
 - **操作**：长按宠物，拖到屏幕左边、往上一截，松手；收起键盘再弹出。再把 **轻点** 设成「全选」，框里打几个字，开 TalkBack：摸到宠物，双击；在读屏的操作菜单里选「宠物回到主题定的位置」；把光标移到宠物身后（宠物变淡）再摸它。
 - **预期**：长按时宠物稍微放大、底下有影子、振一下；拖近左边时吸到和按键左边对齐；松手停在那里，收起再弹出、换了主题再换回来都还在那里。设置里 **宠物位置恢复默认** 后回到右头。TalkBack 念「宠物」，双击等于轻点（全选了框里的字）；选「宠物回到主题定的位置」后宠物回到右头，拖过的位置忘掉；变淡时读屏摸不到它，也没有这些操作。
-- **JVM**：`PetAboveUatTest.heldItIsDraggedAndStaysWhereLetGo`（位置存进 `petSpots` 的 `port-docked`，键盘重建后同一位置）、`aScreenReaderTapsAndMovesItBackAndFadedFindsNothing`（读屏双击即轻点、回到原位清掉位置、变淡后无标签无动作）、`PetPlacementTest`；设备上冒烟（拖到左上，收起再弹出后还在左上）。
+- **JVM**：`PetAboveUatTest.heldItIsDraggedAndStaysWhereLetGo`（位置存进 `petSpots` 的 `port-docked`，键盘重建后同一位置）、`aScreenReaderTapsAndMovesItBackAndFadedFindsNothing`（读屏双击即轻点、回到原位清掉位置、变淡后无标签无动作）；设备上冒烟（拖到左上，收起再弹出后还在左上）。
 
 ### MN-37 [P1] 光标走到宠物身后，宠物变淡，手指穿过去
 - **前提**：同 MN-34。
@@ -178,7 +178,7 @@
 - **前提**：导入 `offset-x="16dp" offset-y="32dp"` 的站上面的宠物主题并选用；另做一次：不用 `offset`，把宠物拖到右头偏左一点、往下沉进栏里松手；再做一次：主题写 `align="top-start" offset-x="16dp" offset-y="24dp"`（放在起始端，沉进栏的左头）。
 - **操作**：看工具栏；打 n i h a o 出候选。
 - **预期**：两次宠物都挪到 ⌄ 左边紧挨着它、下半截沉进候选栏，不盖住 ⌄ 也不盖住别的按钮；⌄ 和宠物站着时一样在栏的最右头，打字前后都不动；候选字在宠物左边结束，滑得到最后一个；没候选时右边的常驻按钮按整格往左让，顺序不变。放在起始端（`top-start`）时宠物在栏的左头，没打字时空闲条的中段、打字时的候选字都从宠物右边开始，不被它盖住。
-- **JVM**：`PetAboveUatTest.sunkIntoTheBarsEndItStandsInsideTheEndButtonWhichStays`（主题的 offset 和拖过的位置各一次）、`sunkIntoTheBarsStartTheWordsAndTheIdleMiddleBeginPastIt`（主题放在起始端：候选和空闲中部从宠物之后开始）、`PetPlacementTest`、`ToolbarConfigTest`；设备上不跑。
+- **JVM**：`PetAboveUatTest.sunkIntoTheBarsEndItStandsInsideTheEndButtonWhichStays`（主题的 offset 和拖过的位置各一次）、`sunkIntoTheBarsStartTheWordsAndTheIdleMiddleBeginPastIt`（主题放在起始端：候选和空闲中部从宠物之后开始）、`ToolbarConfigTest`；设备上不跑。
 
 ### MN-40 [P0] 站在聊天 App 的「发送」上：透明处和变淡时点到的是 App
 - **前提**：B0-设置，导入只在框的右下四分之一画了东西的 `size="64dp"` 站上面的宠物主题（`scripts/19-motion-notices.py` 现画）并选用；装好输入测试台（uat/TESTBED.md 的 `chat` 页）。
@@ -202,14 +202,14 @@
   点一下后马上点剪贴板：也是先全选了框里的字，剪贴板随后打开（点一下后马上换主题、等单击的那一下就丢掉，靠 JVM 测：设备上切深色赶不进双击等待的 300 ms）。候选栏右边的宠物点了也全选，手势都没设时点它就是点候选栏。
 - **JVM**：`PetUatTest.aCornersPetTakesTheGesturesSetOnItsDrawnCellsOnly`（画出来的格子、透明处、刚按过键、长按、读屏双击）、`withNoGestureSetEveryPetIsDecorationOverTheKeys`、`theBarsEndPetTakesATouchOnlyWithAGestureSet`、`whileTheKeysTakeHandwritingACornersPetTakesNoTouch`、`aScreenReaderFindsTheCornersPetOnABoardThatWritesNothing`（读屏节点跟着显示的键盘写不写字变）、`rightAfterATouchThatTypedNothingThePetTakesNone`、`aSecondFingerOnThePetRunsNothing`、
   `aTapWaitingForASecondIsDroppedWithTheKeysItWasMadeOn`、`aTapWaitingForASecondRunsBeforeTheKeyTypedMeanwhile`、`PetAboveUatTest.shortOfRoomOrTurnedOffItSitsAtTheBarsEnd`、
-  `PetTouchGateTest.heldWhereItIsNeverLiftedItIsNothing`、`typingThatBrushesThePetIsNothing`、`PetTouchOwnerTest`（哪些触摸归宠物：画出来的格子、接不接、扫到的、别的手指）；设备上不跑。
+  哪些触摸归宠物（画出来的格子、接不接、扫到的、别的手指）由 youmo-board 的 pet_parity 金样查；设备上不跑。
 
 ### MN-42 [P1] 角上的宠物：两根手指和读屏（真机或手工）
 - **前提**：同 MN-41（`uat-pet-corner-half.theme`：在这台设备上跑过并通过 MN-40 后 下载 里有），轻点设成「全选」、划一下设成「撤销」。
 - **操作**：按住一个字母不放，另一根手指点宠物；一根手指按住宠物，另一根也落到宠物上，两根先后抬起。开 TalkBack，摸到宠物，双击；在宠物框透明的地方摸；把三个手势都设回「不做什么」再摸宠物的地方。
 - **预期**：另一根手指按着键时点宠物，打出的是下面的键，不全选；两根手指都落在宠物上时什么都不跑（不全选、不撤销）。TalkBack 念「宠物」，双击等于轻点（全选），
   操作菜单里有设了的手势、没有挪宠物的几项；手势都没设时读屏摸不到宠物，摸到的是下面的键。读屏的宠物框是整个方框，在透明处摸也是宠物（已知，不改）。
-- **JVM**：Robolectric 分不开多指事件，读屏的触摸浏览也不在 JVM 上：`PetTouchGateTest.typingThatBrushesThePetIsNothing` 只断言闸门那一半，`PetUatTest.aSecondFingerOnThePetRunsNothing` 直接把双指事件发给宠物。
+- **JVM**：Robolectric 分不开多指事件，读屏的触摸浏览也不在 JVM 上： 只断言闸门那一半，`PetUatTest.aSecondFingerOnThePetRunsNothing` 直接把双指事件发给宠物。
 
 ## 鸿蒙的主题按键音、按键特效和宠物
 

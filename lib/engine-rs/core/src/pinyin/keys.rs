@@ -206,6 +206,8 @@ pub(crate) mod boxes {
                         let left = (offset + i as f32 * width) * 40.0;
                         (c, left, top, left + width * 40.0, top + 56.0)
                     })
+                    // a space is a gap: a key with no place among its neighbours
+                    .filter(|k| k.0 != b' ' as u16)
                     .collect()
             })
             .collect()

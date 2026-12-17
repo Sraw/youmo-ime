@@ -12,15 +12,16 @@ import org.fcitx.fcitx5.android.data.pack.AppData
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.pack.PackUnavailableException
 import org.fcitx.fcitx5.android.data.pinyin.CommonWordsManager
-import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.data.pinyin.CustomPhraseManager
 import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries
 import org.fcitx.fcitx5.android.data.pinyin.MergedDictionary
+import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.restoreDirectory
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
 import org.fcitx.fcitx5.android.engine.glide.Glide
+import org.fcitx.fcitx5.android.engine.learn.KeptAside
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -28,24 +29,19 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
+import org.fcitx.fcitx5.android.engine.rs.HostAnswered
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.runtime.EngineAdditions
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineRemaking
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.EngineSlot
-import org.fcitx.fcitx5.android.engine.rs.HostAnswered
 import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailable
 import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailableException
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.OwnKeysTurn
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.session.Choice
-import org.fcitx.fcitx5.android.engine.session.Offer
-import org.fcitx.fcitx5.android.engine.session.Snapshot
-import org.fcitx.fcitx5.android.engine.store.RecordStore
 import org.fcitx.fcitx5.android.engine.store.Unsaved
 import org.fcitx.fcitx5.android.host.ConfigHome
-import org.fcitx.fcitx5.android.host.EngineHost
 import org.fcitx.fcitx5.android.input.handwriting.handwritingCannotLoad
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.utils.appContext
@@ -59,7 +55,6 @@ import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
-import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 
 /**
  * ime-core's input methods for one [KotlinHost]. Called only on `fcitx-main`, so nothing here locks; only the
@@ -211,7 +206,7 @@ class EngineBridge {
     @VisibleForTesting
     internal fun userDataFailed(e: IOException) {
         Timber.w(e, "engine user data")
-        if (e is RecordStore.KeptAside) EngineNotices.failedOnce(R.string.learning_kept_aside)
+        if (e is KeptAside) EngineNotices.failedOnce(R.string.learning_kept_aside)
         if (e is RestoreStash.Unreadable) EngineNotices.failedOnce(R.string.learning_restore_unreadable)
         // a word added or blocked by hand not written: in memory alone
         if (e is Unsaved) learningUnkept()
@@ -335,7 +330,7 @@ class EngineBridge {
     internal fun pinyinDir(data: HostConfig = data()) = File(data.dir ?: HostConfigDir.unsettled(ConfigHome.DATA), "pinyin")
 
     /** [additions] as the engine reads them, and the directory of the merged dictionaries' file and the tables' indexes. */
-    internal fun additionsIn(): Pair<Engines.Additions, File> = data().let { data ->
+    internal fun additionsIn(): Pair<EngineAdditions, File> = data().let { data ->
         val dir = pinyinDir(data)
         additions(dir, data.writable) to File(dir, DICTIONARIES)
     }
@@ -345,7 +340,7 @@ class EngineBridge {
         dir: File,
         writable: Boolean = true,
         unreadable: () -> Unit = { EngineNotices.failedOnce(R.string.user_data_unreadable) },
-    ): Engines.Additions {
+    ): EngineAdditions {
         val phraseFile = File(dir, "customphrase")
         // what the keyboard changed just before is in the file as it is read again
         phraseSaves.submit(Runnable {}).get()
@@ -388,13 +383,12 @@ class EngineBridge {
         // the compiled file, never the texts (read whole, they ran the heap out at every focus); stale ones compile off this thread
         val seen = MergedDictionary.current(dictionaryDir, compiles = writable)
         val merged = seen.file
-        Timber.d("merged dictionaries: %s", merged?.let { "${it.size} words" } ?: "none yet")
-        return Engines.Additions(
+        Timber.d("merged dictionaries: %s", merged?.let { "${it.words} words" } ?: "none yet")
+        return EngineAdditions(
             phrases = phrases,
             dictionaries = seen.token,
             savePhrases = save,
             dictionary = { merged },
-            indexes = JvmFiles(dictionaryDir),
             dictionaryStale = seen.stale,
             dictionaryPending = { MergedDictionary.pending(dictionaryDir) },
             commonWords = commonWords,
@@ -432,7 +426,7 @@ class EngineBridge {
     // Made again at a deletion from the candidate menu, a pinned stretch, whose mask it would inherit till it idles out
     private val phraseSaves = ThreadPoolExecutor(1, 1, IDLE_SECONDS, TimeUnit.SECONDS, LinkedBlockingQueue()) { work ->
         Thread({
-            ThisDevice.kernel.pin.unpin()
+            ThisDevice.pin.unpin()
             work.run()
         }, "engine-phrases")
     }.apply { allowCoreThreadTimeOut(true) }
@@ -468,49 +462,10 @@ class EngineBridge {
     // mapped in place (a pack's file, or an uncompressed APK asset); checked at import or by the APK's signature, so not read through
     internal fun asset(path: String): ByteBuffer = AppData.map(path)
 
-    /** What the engine throws is thrown on, for the host's router to recover from. [learning] is false in sensitive fields. */
-    val host: EngineHost = object : EngineHost {
-        override fun event(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?): Snapshot? =
-            answer(im) { engines.onEvent(im, event, arg, learning, payload) }
+    /** For an input method not shown: what the keyboards watch stays the shown one's. Null for one that cannot load. */
+    internal fun <T> aside(im: String, call: () -> T): T? = if (im in unloadable) null else unloadable.call(im, call)
 
-        override fun candidates(im: String, from: Int, count: Int): List<Choice> = engines.candidates(im, from, count)
-
-        override fun offers(im: String, index: Int): Set<Offer> = engines.offers(im, index)
-
-        override fun settings(settings: EngineSettings) = configure(settings)
-    }
-
-    /** Null for an input method that cannot load, whose key the host gives back. */
-    internal fun answer(im: String, call: () -> Snapshot): Snapshot? {
-        if (im in unloadable) {
-            EngineState.syllablesState.value = EngineState.SyllableState(im)
-            EngineState.filterState.value = EngineState.FilterState()
-            return null
-        }
-        return try {
-            unloadable.call(im, call).also { follow(im, it) }
-        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-            failedEvent(im)
-            throw e
-        }
-    }
-
-    /** For an input method not shown: what the keyboards watch stays the shown one's, as [answer] would write [im]'s. */
-    internal fun aside(im: String, call: () -> Snapshot) {
-        if (im !in unloadable) unloadable.call(im, call)
-    }
-
-    private fun follow(im: String, s: Snapshot) {
-        // every answer, not only while typing: the 14 keys handing back to 全拼 answer with none, which clears what they offered
-        EngineState.syllablesState.value = EngineState.SyllableState(im, s.preedit.isNotEmpty(), s.syllables, s.syllablesId, s.syllablesSaid)
-        // Kotlin's engine, the tests' oracle, has no bar to filter by
-        EngineState.filterState.value = EngineState.FilterState(s.preedit.isNotEmpty() && !s.predicting)
-        if (im == InputMethodCatalog.ENGLISH) EngineState.englishTypingState.value = s.preedit.isNotEmpty() && !s.predicting
-        // an answer not theirs is no reason to make them
-        made?.let { e -> followed(im) { e } }
-    }
-
-    /** The Rust host's engine answered ([HostAnswered]), as [answer] follows Kotlin's host's. */
+    /** The host's engine answered: what the keyboards watch. */
     internal fun followed(a: HostAnswered) {
         unloadable.told(a.im, a.failure)
         if (a.failed) return failedEvent(a.im)
