@@ -311,6 +311,7 @@
     <string name="portable_from_android">Android 手機</string>
     <string name="portable_from_ios">iPhone</string>
     <string name="portable_from_ohos">鴻蒙手機</string>
+    <string name="portable_from_windows">Windows 電腦</string>
     <string name="portable_from_other">別的裝置</string>
     <string name="portable_will_replace">會換成備份裡的：%1$s。</string>
     <string name="portable_will_clear">備份裡沒有、手機上的會清空：%1$s。</string>

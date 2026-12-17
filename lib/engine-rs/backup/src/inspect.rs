@@ -40,6 +40,7 @@ pub enum Platform {
     Android,
     Ios,
     Ohos,
+    Windows,
 }
 
 impl Platform {
@@ -48,6 +49,7 @@ impl Platform {
             Platform::Android => "android",
             Platform::Ios => "ios",
             Platform::Ohos => "ohos",
+            Platform::Windows => "windows",
         }
     }
 }

@@ -42,7 +42,7 @@ enum BackupTexts {
     }
 
     static func confirm(_ p: BackupPreview) -> String {
-        let from = ["android": "安卓手机", "ios": "iPhone", "ohos": "鸿蒙手机"][p.platform] ?? "别的设备"
+        let from = ["android": "安卓手机", "ios": "iPhone", "ohos": "鸿蒙手机", "windows": "Windows 电脑"][p.platform] ?? "别的设备"
         let lists: [(BackupHow, String)] = [(.replace, "会换成备份里的："), (.clear, "备份里没有、iPhone 上的会清空："), (.merge, "与 iPhone 上现有的合并：")]
         let items = lists.map { how, title -> String in
             // the settings it has are written over the phone's, the others of which stay

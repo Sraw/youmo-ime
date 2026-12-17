@@ -39,6 +39,7 @@ internal object RestoreTexts {
                 "android" -> R.string.portable_from_android
                 "ios" -> R.string.portable_from_ios
                 "ohos" -> R.string.portable_from_ohos
+                "windows" -> R.string.portable_from_windows
                 else -> R.string.portable_from_other
             },
         )

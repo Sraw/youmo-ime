@@ -1,6 +1,6 @@
 //! `youmo-backup dump <backup>`: what is in a backup, one sorted line each, to compare two platforms' by. Reads the
 //! entries itself: nothing of a restore's code stands between.
-//! `youmo-backup again <android|ios|ohos> <backup> <dir> <out>`: the backup restored on that platform's phone, empty, in
+//! `youmo-backup again <android|ios|ohos|windows> <backup> <dir> <out>`: the backup restored on that platform's phone, empty, in
 //! the new directory `dir`, and written again to `out`: the Rust turn among the bindings' own.
 
 use serde_json::{Value, json};
@@ -270,11 +270,12 @@ fn run(args: &[String]) -> Res<()> {
             Ok(std::io::stdout().write_all(lines.as_bytes())?)
         }
         ["again", platform, backup, dir, out] => {
-            let platforms = [Platform::Android, Platform::Ios, Platform::Ohos];
-            let platform = platforms.into_iter().find(|p| p.name() == platform).ok_or("android, ios or ohos")?;
+            let platforms = [Platform::Android, Platform::Ios, Platform::Ohos, Platform::Windows];
+            let platform =
+                platforms.into_iter().find(|p| p.name() == platform).ok_or("android, ios, ohos or windows")?;
             again(platform, Path::new(backup), &PathBuf::from(dir), Path::new(out))
         }
-        _ => Err("youmo-backup dump <backup> | again <android|ios|ohos> <backup> <dir> <out>".into()),
+        _ => Err("youmo-backup dump <backup> | again <android|ios|ohos|windows> <backup> <dir> <out>".into()),
     }
 }
 

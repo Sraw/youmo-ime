@@ -9,7 +9,9 @@ use serde::de::{Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::json;
 use std::collections::{BTreeMap, HashSet};
 use std::fmt;
-use youmo_settings::schema::{Check, Kind, SETTINGS_V, SettingDef, TextRule, Value, backup_json, find, migrate};
+use youmo_settings::schema::{
+    Check, Kind, SETTINGS_V, SettingDef, TextRule, Value, WINDOWS, backup_json, find, migrate,
+};
 
 /// The `v` of input-methods.json and favorites.json.
 const DATA_V: u64 = 1;
@@ -136,12 +138,22 @@ pub(crate) fn version_for(key: &str, asked: &str, (light, dark): (bool, bool)) -
     }
 }
 
-/// An empty list of the layouts offered is none ever saved, no choice of the user's.
-fn never_saved(d: &SettingDef, v: &Value) -> bool {
-    d.key == "keyboard_layouts_offered" && matches!(v, Value::Text(t) if t.is_empty())
+/// No choice of the user's: an empty list of the layouts offered, none ever saved; and on Windows the size of a
+/// phone's window of candidates, its own being the system's where none is set.
+fn never_saved(d: &SettingDef, v: &Value, platform: &str) -> bool {
+    match d.key {
+        "keyboard_layouts_offered" => matches!(v, Value::Text(t) if t.is_empty()),
+        "candidates_window_font_size" => platform == WINDOWS && d.default.as_ref() == Some(v),
+        _ => false,
+    }
 }
 
-/// The settings of a settings.json that `platform` has, by key. `theme`: the value of the theme setting of a key as this
+/// Whether one the platform does nothing with is left out: a computer keeps it, for the phone its next backup goes to.
+fn hidden(d: &SettingDef, platform: &str) -> bool {
+    !d.on(platform) && platform != WINDOWS
+}
+
+/// The settings of a settings.json that `platform` has or keeps, by key. `theme`: the value of the theme setting of a key as this
 /// phone writes it, None for a theme or a version it has not.
 pub(crate) fn settings(
     bytes: &[u8],
@@ -161,9 +173,9 @@ pub(crate) fn own_settings(
     theme: &dyn Fn(&str, &str) -> Option<String>,
 ) -> Result<(BTreeMap<&'static str, Value>, Left), SkipReason> {
     let (mut out, left) = read_settings(bytes, defs, platform, true, theme)?;
-    for d in defs.iter().filter(|d| d.carried() && d.platforms.contains(&platform)) {
+    for d in defs.iter().filter(|d| d.carried() && d.on(platform)) {
         if let Some(v) = &d.default
-            && !never_saved(d, v)
+            && !never_saved(d, v, platform)
             && !left.iter().any(|(_, k)| find(defs, k).is_some_and(|l| l.key == d.key))
         {
             out.entry(d.key).or_insert_with(|| v.clone());
@@ -207,7 +219,7 @@ fn read_settings(
             // an earlier app's, this install's own since
             Some(d) if d.local => continue,
             Some(d) if d.key != key && now.contains(d.key) => continue,
-            Some(d) if d.carried() && !d.platforms.contains(&platform) => SkipReason::SettingHidden,
+            Some(d) if d.carried() && hidden(d, platform) => SkipReason::SettingHidden,
             Some(d) if d.carried() => match (value.and_then(|v| accept(d, v)), &d.kind) {
                 (None, _) => SkipReason::BadValue,
                 (Some(Value::Text(t)), Kind::Text(TextRule::Checked(Check::ThemeRef))) => match theme(d.key, &t) {
@@ -217,7 +229,7 @@ fn read_settings(
                     }
                     None => SkipReason::ThemeMissing,
                 },
-                (Some(v), _) if never_saved(d, &v) => continue,
+                (Some(v), _) if never_saved(d, &v, platform) => continue,
                 (Some(v), _) => {
                     out.insert(d.key, v);
                     continue;
@@ -405,6 +417,30 @@ mod tests {
             ]
         );
         assert!(take(json, OHOS).unwrap().0.contains("\"handwriting_pause\":\"Fast\""));
+    }
+
+    #[test]
+    fn a_computer_keeps_a_phones_settings_and_gives_them_back() {
+        let json = r#"{"v":1,"values":{"keyboard_long_press_delay":450,"PageSize":5,"haptic_on_keypress":"loud",
+            "candidates_window_font_size":20,"dark_mode_theme":"gone","later_key":1}}"#;
+        let (values, left) = take(json, WINDOWS).unwrap();
+        assert_eq!(values, "{\"v\":1,\"values\":{\"PageSize\":5,\"keyboard_long_press_delay\":450}}\n");
+        let left: Vec<_> = left.iter().map(|(_, k)| k.as_str()).collect();
+        assert_eq!(left, ["haptic_on_keypress", "dark_mode_theme", "later_key"]);
+        let own = |json: &str| {
+            let (v, left) = own_settings(json.as_bytes(), &schema(), WINDOWS, &|_, t| Some(t.to_owned())).unwrap();
+            assert!(left.is_empty(), "{left:?}");
+            v
+        };
+        let back = own(&values);
+        assert_eq!(back.get("keyboard_long_press_delay"), Some(&Value::Int(450)));
+        assert_eq!(back.get("PageSize"), Some(&Value::Int(5)));
+        assert_eq!(back.get("Prediction"), Some(&Value::Bool(true)), "its own at their defaults");
+        assert!(!back.contains_key("swipe_up") && !back.contains_key("candidates_window_font_size"));
+        assert_eq!(
+            own(r#"{"v":1,"values":{"candidates_window_font_size":16}}"#).get("candidates_window_font_size"),
+            Some(&Value::Int(16))
+        );
     }
 
     #[test]

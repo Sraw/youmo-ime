@@ -7,7 +7,7 @@ const NAMES: Record<string, string> = {
   'CommonWords': '常用词', 'RareChars': '生僻字屏蔽', 'VoiceWriting': '语音写法', 'AuxCode': '辅助码码表', 'QuickPhrase': '快速输入',
   'Dictionary': '词库', 'FcitxConfig': '标点等配置', 'Theme': '主题', 'Layout': '布局', 'Favorites': '剪贴板收藏', 'Android': '只有安卓用得上的'
 };
-const FROM: Record<string, string> = { 'android': '安卓手机', 'ios': 'iPhone', 'ohos': '鸿蒙手机' };
+const FROM: Record<string, string> = { 'android': '安卓手机', 'ios': 'iPhone', 'ohos': '鸿蒙手机', 'windows': 'Windows 电脑' };
 const NEXT_OPEN = '键盘下次打开时生效。';
 
 // the failures of the platform's own, beside the crate's
