@@ -115,6 +115,7 @@ impl Model {
                 Answer::Shown(Shown { commit, ..self.shown() })
             }
             Request::Seen { .. } | Request::Note(_) => return None,
+            _ => Answer::Shown(self.shown()),
         })
     }
 }

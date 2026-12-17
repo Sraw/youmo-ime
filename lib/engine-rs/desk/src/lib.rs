@@ -2,11 +2,14 @@
 //! program asks it. Only one field is typed in at a time, so there is one [Typist]; a field that takes over starts
 //! clean. What each request means is in [youmo_wire::message].
 
+mod card;
 pub mod home;
+pub mod look;
 pub mod pace;
 pub mod packs;
 pub mod settings;
 
+use card::Held;
 use settings::Settings;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
@@ -15,8 +18,9 @@ use youmo_board::hardware_shortcuts::{self as shortcuts, Action, Press};
 use youmo_engine::runtime::im;
 use youmo_host::full_width::FullWidth;
 use youmo_host::key::{KeyStates, KeySyms};
+use youmo_typist::menu::TABLES;
 use youmo_typist::typist::{Level, Reply, Typist, to_sink};
-use youmo_wire::message::{Answer, Candidate, Envelope, Field as Kind, Key, Request, Shown};
+use youmo_wire::message::{Answer, Candidate, Envelope, Field as Kind, Key, Look, MenuLine, Request, Shown};
 use youmo_wire::{PROTO, speaks};
 
 const SHIFTS: [i32; 2] = [0xffe1, 0xffe2];
@@ -75,6 +79,9 @@ pub struct Desk {
     // a program may ask about one key several times, and each time it is told of again
     seen: Option<Key>,
     tip: String,
+    look: Look,
+    // on show in the candidates' place
+    card: Option<Held>,
 }
 
 impl Desk {
@@ -99,6 +106,8 @@ impl Desk {
             front: false,
             seen: None,
             tip: String::new(),
+            look: Look::default(),
+            card: None,
         };
         desk.set(Settings::default())?;
         Ok(desk)
@@ -127,6 +136,15 @@ impl Desk {
         self.switching.input_method_changed(now, now, &self.methods);
         self.settings = settings;
         Ok(wrong)
+    }
+
+    pub fn settings(&self) -> &Settings {
+        &self.settings
+    }
+
+    /// The candidate window's from now on.
+    pub fn set_look(&mut self, look: Look) {
+        self.look = look;
     }
 
     /// Those a desktop may enable.
@@ -228,7 +246,8 @@ impl Desk {
         | Request::Key { context, .. }
         | Request::Seen { context, .. }
         | Request::Focus { context: Some(context), .. }
-        | Request::Mode { context: Some(context), .. } = e.request
+        | Request::Mode { context: Some(context), .. }
+        | Request::MenuPick { context: Some(context), .. } = e.request
         {
             let field = (id, context);
             if self.focus.is_none_or(|f| f.0 != id) && !self.yields(connection, &in_front) {
@@ -243,9 +262,15 @@ impl Desk {
                 self.front = in_front(connection);
             }
             self.take_focus(field);
-        } else if let Request::Pick { .. } | Request::Mode { .. } = e.request {
+        } else if let Request::Pick { .. }
+        | Request::Mode { .. }
+        | Request::Hold { .. }
+        | Request::Choose { .. }
+        | Request::MenuPick { .. } = e.request
+        {
             self.front = in_front(connection);
         }
+        let here = |context: u32, desk: &Desk| desk.focus == Some((id, context)) && !desk.kind().secret;
         let shown = match &e.request {
             Request::WouldTake { key, .. } => return Some(Answer::Would(self.would_take(key))),
             Request::Key { key, .. } => self.key(key),
@@ -255,9 +280,17 @@ impl Desk {
             }
             Request::Pick { .. } if self.kind().secret => Ok(Shown::default()),
             Request::Pick { context, index, text } if self.focus == Some((id, *context)) => {
+                self.card = None;
                 let index = i32::try_from(*index).unwrap_or(i32::MAX);
                 self.typist.pick(index, text, self.learns()).map(|r| shown(r, true))
             }
+            Request::Hold { context, index, text } if here(*context, self) => self.hold(*index, text),
+            Request::Choose { context, row } if here(*context, self) => self.choose(*row),
+            Request::Menu => return Some(Answer::Menu(self.menu())),
+            Request::MenuPick { context, .. } if context.is_none() && !self.yields(connection, &in_front) => {
+                Ok(self.now())
+            }
+            Request::MenuPick { id, .. } => self.menu_pick(id),
             Request::Focus { context: Some(context), .. } => {
                 if self.kind() != was {
                     // the same field turned into another kind
@@ -278,21 +311,32 @@ impl Desk {
             }
             Request::Mode { .. } => Ok(self.now()),
             Request::Reset { context } if self.focus == Some((id, *context)) => {
+                self.card = None;
                 self.typist.reset().map(|r| shown(r, false))
             }
-            Request::Pick { .. } | Request::Focus { .. } | Request::Reset { .. } => Ok(Shown::default()),
+            Request::Pick { .. }
+            | Request::Hold { .. }
+            | Request::Choose { .. }
+            | Request::Focus { .. }
+            | Request::Reset { .. } => Ok(Shown::default()),
             Request::Hello { .. } | Request::Note(_) => return None,
         };
         let shown = shown.unwrap_or_else(|failure| {
             // an engine that failed takes nothing, and the next key starts clean
             to_sink(Level::Error, "desk", &failure);
             let _ = self.typist.reset();
+            self.card = None;
             Shown::default()
         });
         // a notice stays while the keys it came by are held and let go
         let stays = matches!(&e.request, Request::Key { key, .. } if key.up || key.repeat);
         self.tip = if shown.tip.is_empty() && stays { std::mem::take(&mut self.tip) } else { shown.tip.clone() };
-        Some(Answer::Shown(Shown { chinese: self.chinese(), tip: self.tip.clone(), ..shown }))
+        let mut shown = Shown { chinese: self.chinese(), tip: self.tip.clone(), ..shown };
+        shown.vertical = self.settings.vertical.unwrap_or(shown.vertical);
+        shown.card = self.card.as_ref().map(|c| Box::new(c.card.clone()));
+        let shows = !(shown.candidates.is_empty() && shown.aux.is_empty() && shown.tip.is_empty());
+        shown.look = (shows || shown.card.is_some()).then(|| Box::new(self.look.clone()));
+        Some(Answer::Shown(shown))
     }
 
     /// The connection ended.
@@ -362,6 +406,7 @@ impl Desk {
     fn leave(&mut self) {
         self.focus = None;
         self.seen = None;
+        self.card = None;
         // a Shift held from one field to the next is no tap
         self.keys.down(NO_PRESS, true);
         self.shortcut = TakenKey::default();
@@ -373,7 +418,7 @@ impl Desk {
         if self.kind().secret {
             return false;
         }
-        if held(&mut self.shortcut.clone(), key, || self.own(key).is_some()) {
+        if held(&mut self.shortcut.clone(), key, || self.own(key).is_some()) || self.closes(key) {
             return true;
         }
         let decision = self.decide(&mut self.keys.clone(), key);
@@ -386,6 +431,9 @@ impl Desk {
     fn note(&mut self, key: &Key) {
         if self.kind().secret {
             return;
+        }
+        if !key.up && !is_held(key.sym) {
+            self.card = None;
         }
         // pressed anew, so a shortcut's is no longer held, its release lost
         held(&mut self.shortcut, key, || false);
@@ -408,6 +456,13 @@ impl Desk {
         self.seen = None;
         if self.kind().secret {
             return Ok(Shown::default());
+        }
+        if self.closes(key) {
+            self.card = None;
+            return Ok(taken(self.now()));
+        }
+        if !key.up && !is_held(key.sym) {
+            self.card = None;
         }
         let own = self.own(key);
         if held(&mut self.shortcut, key, || own.is_some()) {
@@ -511,11 +566,60 @@ impl Desk {
         keys.down(press, self.settings.switching)
     }
 
+    // Esc shuts the card, and what is typed stays
+    fn closes(&self, key: &Key) -> bool {
+        self.card.is_some() && !key.up && key.sym == KeySyms::ESCAPE && key.states & COMMANDS == 0
+    }
+
+    // the Chinese input method typed with, or gone back to from English
+    fn chinese_method(&self) -> &str {
+        let now = self.typist.method();
+        if now != im::ENGLISH {
+            return now;
+        }
+        self.switching.switch(Action::Toggle, now, &self.methods).unwrap_or(im::PINYIN)
+    }
+
+    fn menu(&self) -> Vec<MenuLine> {
+        let now = self.chinese_method();
+        let method = |m: &String| MenuLine { id: m.clone(), label: name(m), checked: m == now, one_of: true };
+        let mut out: Vec<_> = self.methods.iter().filter(|m| *m != im::ENGLISH).map(method).collect();
+        // English has none
+        let toggles = self.typist.toggles().unwrap_or_default();
+        let toggles = TOGGLES.iter().filter_map(|(id, label)| {
+            let on = toggles.iter().find(|t| t.name == *id)?.on;
+            Some(MenuLine { id: (*id).into(), label: (*label).into(), checked: on, one_of: false })
+        });
+        let toggles: Vec<_> = toggles.collect();
+        if !toggles.is_empty() {
+            out.push(MenuLine::default());
+            out.extend(toggles);
+        }
+        out
+    }
+
+    fn menu_pick(&mut self, id: &str) -> Result<Shown, String> {
+        self.card = None;
+        if self.methods.iter().any(|m| m == id) {
+            let reply = if id == self.typist.method() { None } else { self.switch_to(id.to_owned())? };
+            return Ok(reply.map_or_else(|| self.now(), |r| shown(r, false)));
+        }
+        let toggles = self.typist.toggles()?;
+        match toggles.iter().find(|t| t.name == id && TOGGLES.iter().any(|o| o.0 == id)) {
+            Some(t) => self.typist.toggle(t.id).map(|r| shown(r, false)),
+            None => Ok(self.now()),
+        }
+    }
+
     // what was typed goes in, as Android's switch puts it
     fn switch(&mut self, action: Action) -> Result<Option<Reply>, String> {
-        let Some(to) = self.switching.switch(action, self.typist.method(), &self.methods).map(str::to_owned) else {
-            return Ok(None);
-        };
+        match self.switching.switch(action, self.typist.method(), &self.methods).map(str::to_owned) {
+            Some(to) => self.switch_to(to),
+            None => Ok(None),
+        }
+    }
+
+    fn switch_to(&mut self, to: String) -> Result<Option<Reply>, String> {
         let reply = self.typist.set_method(&to, self.learns())?;
         self.switching.input_method_changed(&to, &to, &self.methods);
         self.typist.field("", false, self.learns())?;
@@ -524,6 +628,20 @@ impl Desk {
 }
 
 const HIGH: &str = "HIGH";
+
+// the mode's menu's, after the input methods
+const TOGGLES: [(&str, &str); 3] = [(FullWidth::ACTION, "全角"), ("chttrans", "繁體"), ("punctuation", "中文标点")];
+
+fn name(method: &str) -> String {
+    let known = [(im::PINYIN, "拼音"), (im::SHUANGPIN, "双拼")];
+    let all = known.iter().chain(&TABLES);
+    all.clone().find(|n| n.0 == method).map_or(method, |n| n.1).to_owned()
+}
+
+// Shift, Ctrl, Caps Lock and the like: pressed with others
+fn is_held(sym: i32) -> bool {
+    (0xffe1..=0xffee).contains(&sym)
+}
 
 #[derive(Clone, Copy)]
 enum Own {
@@ -574,7 +692,14 @@ fn shown(r: Reply, taken: bool) -> Shown {
     let candidates = r.candidates.iter().enumerate();
     Shown {
         taken,
-        candidates: candidates.map(|(i, t)| Candidate { label: label(i), text: t.clone(), comment: hint(i) }).collect(),
+        candidates: candidates
+            .map(|(i, t)| Candidate {
+                label: label(i),
+                text: t.clone(),
+                comment: hint(i),
+                readings: r.readings.get(i).cloned().unwrap_or_default(),
+            })
+            .collect(),
         commit: r.commit,
         cursor_back: r.cursor_back.max(0) as u32,
         preedit: r.preedit,
@@ -585,6 +710,10 @@ fn shown(r: Reply, taken: bool) -> Shown {
         has_next: r.has_next_page,
         chinese: false,
         tip: r.tip,
+        vertical: r.vertical,
+        // in [Desk::hear]
+        card: None,
+        look: None,
     }
 }
 

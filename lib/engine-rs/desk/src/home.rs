@@ -5,13 +5,15 @@
 //! engine/        what was learned, engine.lock beside it
 //! host-config/   繁體 and full-width marks as last set
 //! host-data/     quick input's own entries
+//! themes/        the user's themes, a folder each
 //! settings.json  [settings](crate::settings), with settings-keys.txt to look in
 //! ```
 
+use crate::look;
 use crate::packs;
 use crate::settings::{self, Settings};
 use std::fs;
-use std::io::{self, ErrorKind};
+use std::io::{self, ErrorKind, Read};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
@@ -20,9 +22,13 @@ use youmo_kept::confs::Confs;
 use youmo_kept::phrases::Phrases;
 use youmo_os_file::rename;
 use youmo_pack::shelf::Checker;
+use youmo_scene::built_in;
+use youmo_themes::{THEME_XML, THEME_XML_BYTES, valid_id};
 use youmo_typist::host::{CHAR_SELECT, OPENCC};
 use youmo_typist::opener::Opener;
 use youmo_typist::typist::{Typist, lock_user_dir};
+use youmo_wire::message::Look;
+use youmo_zip::ZipStream;
 
 const SETTINGS: &str = "settings.json";
 const GUIDE: &str = "settings-keys.txt";
@@ -62,7 +68,7 @@ pub struct Home {
 }
 
 impl Home {
-    /// `app`: where [LENT] lie.
+    /// `app`: where [LENT] lie, and the built-in themes' packs.
     pub fn new(root: &Path, app: &Path, checker: Checker) -> io::Result<Home> {
         for dir in ["packs", "engine", "host-config", "host-data"] {
             fs::create_dir_all(root.join(dir))?;
@@ -99,6 +105,17 @@ impl Home {
         self.open(&pack, offset_ms, wait).or_else(|e| {
             let other = self.take_dropped().map_err(|none| format!("{e}; put in: {none}"))?;
             self.open(&other, offset_ms, wait)
+        })
+    }
+
+    /// The candidate window's, by the theme `settings` name.
+    pub fn look(&self, settings: &Settings, system_dark: bool) -> Look {
+        look::of(settings, system_dark, &|id, user| {
+            if user {
+                let file = valid_id(id).then(|| self.root.join("themes").join(id).join(THEME_XML))?;
+                return short(fs::File::open(file).ok()?);
+            }
+            built_in::theme(id).map(str::to_owned).or_else(|| pack_theme(&self.app, id))
         })
     }
 
@@ -238,6 +255,26 @@ fn put(path: &Path, text: &str) -> io::Result<()> {
 fn seen(path: &Path) -> Seen {
     let m = fs::metadata(path).ok()?;
     Some((m.modified().ok()?, m.len()))
+}
+
+/// The theme.xml of a built-in theme whose pack lies in `dir`.
+pub(crate) fn pack_theme(dir: &Path, id: &str) -> Option<String> {
+    let name = format!("builtin_theme_{}.theme", id.replace('-', "_"));
+    let mut zip = ZipStream::new(fs::File::open(dir.join(name)).ok()?);
+    while zip.next_entry().ok()??.name != THEME_XML {}
+    let (mut text, mut part) = (Vec::new(), [0; 4096]);
+    loop {
+        match zip.read(&mut part).ok()? {
+            0 => return String::from_utf8(text).ok(),
+            n => text.extend(&part[..n]),
+        }
+    }
+}
+
+fn short(mut from: impl Read) -> Option<String> {
+    let mut text = String::new();
+    let length = from.by_ref().take(THEME_XML_BYTES + 1).read_to_string(&mut text).ok()?;
+    (length as u64 <= THEME_XML_BYTES).then_some(text)
 }
 
 #[cfg(test)]

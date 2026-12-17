@@ -811,9 +811,12 @@ dependencies = [
  "youmo-kept",
  "youmo-os-file",
  "youmo-pack",
+ "youmo-scene",
  "youmo-settings",
+ "youmo-themes",
  "youmo-typist",
  "youmo-wire",
+ "youmo-zip",
 ]
 
 [[package]]
@@ -921,6 +924,18 @@ version = "0.1.0"
 [[package]]
 name = "youmo-settings"
 version = "0.1.0"
+
+[[package]]
+name = "youmo-themes"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide 0.8.9",
+ "youmo-backup",
+ "youmo-engine",
+ "youmo-os-file",
+ "youmo-scene",
+ "youmo-zip",
+]
 
 [[package]]
 name = "youmo-tip"

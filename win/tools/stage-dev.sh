@@ -25,5 +25,6 @@ for name in emoji chaizi charinfo charlevels opencc auxcode; do
     cp "${ENGINE_DATA:-$win/../app/build/generated}/engine-$name/engine/"*.data "$dir/" ||
         { echo "./gradlew :app:assembleDebug makes it, or set ENGINE_DATA" >&2; exit 1; }
 done
-cp "$win/../app/src/main/host-assets/pkgdata/unicode/charselectdata" "$dir/"
+cp "$win/../app/src/main/host-assets/pkgdata/unicode/charselectdata" \
+    "$win/../app/src/main/res/raw/"builtin_theme_*.theme "$dir/"
 echo "$dir"

@@ -25,6 +25,7 @@ pub use store::{FileNames, Listed, delete, export, file_names, give_up, list, pl
 use std::path::Path;
 use youmo_scene::skin::pixels::Pixels;
 
+pub use youmo_backup::{THEME_XML, THEME_XML_BYTES, valid_id};
 pub use youmo_scene::APP_VERSION;
 
 /// What an import asks of the system.

@@ -5,11 +5,18 @@
 use serde_json::Value as Json;
 use youmo_engine::runtime::im;
 use youmo_settings::schema::{self, Kind, Store, Value};
+use youmo_themes::{BUILT_IN, Slots};
 
 /// The enabled input methods' key: each platform keeps those its own way, so the schema has none.
 pub const METHODS: &str = "input_methods";
 const HABITS: &str = "learning.use_habits";
 const SWITCHING: &str = "hardware_switch_shortcuts";
+const ORIENTATION: &str = "candidates_window_orientation";
+const FONT_SIZE: &str = "candidates_window_font_size";
+const FOLLOW: &str = "follow_system_dark_mode";
+const LIGHT: &str = "light_mode_theme";
+const DARK: &str = "dark_mode_theme";
+const NORMAL: &str = "normal_mode_theme";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
@@ -19,6 +26,13 @@ pub struct Settings {
     pub use_habits: bool,
     /// A tap of Shift switches.
     pub switching: bool,
+    pub theme: Slots,
+    /// The candidates one under another, or side by side; none: as what is typed asks.
+    pub vertical: Option<bool>,
+    /// The candidates', in dp.
+    pub font_size: Option<u16>,
+    /// Readings stand over the candidates; zhuyin stands beside them.
+    pub reads: bool,
     /// What was left out, and why.
     pub wrong: Vec<String>,
 }
@@ -26,7 +40,17 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Settings {
         let methods = [im::PINYIN, im::ENGLISH].map(str::to_owned).to_vec();
-        Settings { options: Vec::new(), methods, use_habits: true, switching: true, wrong: Vec::new() }
+        Settings {
+            options: Vec::new(),
+            methods,
+            use_habits: true,
+            switching: true,
+            theme: Slots::default(),
+            vertical: None,
+            font_size: None,
+            reads: false,
+            wrong: Vec::new(),
+        }
     }
 }
 
@@ -48,7 +72,9 @@ impl Settings {
                 }
                 continue;
             }
-            let Some(def) = defs.iter().find(|d| d.key == key && matches!(d.store, Store::Engine | Store::App)) else {
+            let Some(def) =
+                defs.iter().find(|d| d.key == key && matches!(d.store, Store::Engine | Store::App | Store::Theme))
+            else {
                 out.wrong.push(format!("{key}: no such setting"));
                 continue;
             };
@@ -57,9 +83,21 @@ impl Settings {
                 continue;
             };
             match (def.store, &value, key.as_str()) {
-                (Store::Engine, _, _) => out.options.push((key.clone(), text(&value))),
+                (Store::Engine, value, _) => {
+                    let value = text(value);
+                    if key == READING {
+                        out.reads = value == "Pinyin";
+                    }
+                    out.options.push((key.clone(), value));
+                }
                 (_, Value::Bool(on), HABITS) => out.use_habits = *on,
                 (_, Value::Bool(on), SWITCHING) => out.switching = *on,
+                (_, Value::Bool(on), FOLLOW) => out.theme.follow = Some(*on),
+                (_, Value::Text(t), LIGHT) => out.theme.light = Some(t.clone()),
+                (_, Value::Text(t), DARK) => out.theme.dark = Some(t.clone()),
+                (_, Value::Text(t), NORMAL) => out.theme.normal = Some(t.clone()),
+                (_, Value::Text(t), ORIENTATION) => out.vertical = (t != "Automatic").then(|| t == "Vertical"),
+                (_, Value::Int(n), FONT_SIZE) => out.font_size = u16::try_from(*n).ok(),
                 // another platform's, kept for a backup to go back with
                 _ => {}
             }
@@ -109,9 +147,11 @@ pub fn first() -> String {
     format!("{{\n  \"{METHODS}\": {}\n}}\n", Json::from(methods))
 }
 
-// of the screen's keyboards, or of what a candidate window does not show
-const NOT_HERE: [&str; 5] =
-    ["ShuangpinKeysShown", "EnglishSuggest", "EnglishAutoSpace", "CandidateReading", "StrokeKeyboard"];
+// of the screen's keyboards
+const NOT_HERE: [&str; 4] = ["ShuangpinKeysShown", "EnglishSuggest", "EnglishAutoSpace", "StrokeKeyboard"];
+const READING: &str = "CandidateReading";
+// the app's that a desktop has too
+const OURS: [&str; 8] = [HABITS, SWITCHING, ORIENTATION, FONT_SIZE, FOLLOW, LIGHT, DARK, NORMAL];
 
 /// Every setting a desktop has, with what it takes and its default, for a person editing settings.json; `methods`: the
 /// input methods there are.
@@ -132,12 +172,19 @@ pub fn guide(methods: &[String]) -> String {
     for d in schema::schema() {
         let ours = match d.store {
             Store::Engine => here(d.key),
-            _ => [HABITS, SWITCHING].contains(&d.key),
+            _ => OURS.contains(&d.key),
         };
-        if let (true, Some(default)) = (ours, &d.default) {
+        if d.key == FONT_SIZE {
+            out += &format!("{FONT_SIZE}: {}, as large as Windows' own where not set\n", takes(&d.kind));
+        } else if let (true, Some(default)) = (ours, &d.default) {
             out += &format!("{}: {}, default {}\n", d.key, takes(&d.kind), schema::backup_json(default));
         }
     }
+    let themes: Vec<&str> = BUILT_IN.iter().map(|b| b.id).collect();
+    out += &format!(
+        "\nA theme is one of {}, or user:<the folder it has in themes>; one of two versions takes #light or #dark after it.\n",
+        themes.join(" ")
+    );
     out
 }
 

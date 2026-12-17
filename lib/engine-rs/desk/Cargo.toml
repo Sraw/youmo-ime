@@ -15,9 +15,12 @@ youmo-host = { path = "../host" }
 youmo-kept = { path = "../kept" }
 youmo-os-file = { path = "../os-file" }
 youmo-pack = { path = "../pack" }
+youmo-scene = { path = "../scene" }
 youmo-settings = { path = "../settings" }
+youmo-themes = { path = "../themes" }
 youmo-typist = { path = "../typist" }
 youmo-wire = { path = "../wire" }
+youmo-zip = { path = "../zip" }
 
 [dev-dependencies]
 ed25519-dalek = { version = "2", default-features = false }

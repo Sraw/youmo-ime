@@ -9,7 +9,9 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError, channel};
 use std::time::{Duration, Instant};
+use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
+use windows::core::w;
 use youmo_desk::home::Home;
 use youmo_desk::pace::{Pace, Timing};
 use youmo_desk::{Desk, Shortcuts};
@@ -119,6 +121,8 @@ struct Work {
     checking: Option<Receiver<Result<PathBuf, String>>>,
     arrived: Option<PathBuf>,
     looked: Instant,
+    // Windows' own colours for programs
+    dark: bool,
 }
 
 impl Work {
@@ -137,8 +141,10 @@ impl Work {
             checking: None,
             arrived: None,
             looked: Instant::now(),
+            dark: system_dark(),
         };
         work.settings(note);
+        work.dress();
         work.opened(note)?;
         if work.timing.is_some() {
             // reads the models from the file, longer than a key waits, but not than a greeting does
@@ -169,10 +175,17 @@ impl Work {
                     Ok(wrong) => wrong.into_iter().for_each(note),
                     Err(e) => note(format!("settings: {e}")),
                 }
+                self.dress();
             }
             Some(Err(e)) => note(e),
             None => {}
         }
+    }
+
+    // the candidate window, in the theme's colours
+    fn dress(&mut self) {
+        let look = self.home.look(self.desk.settings(), self.dark);
+        self.desk.set_look(look);
     }
 
     // one pass, the keys that came meanwhile answered before the next
@@ -272,6 +285,10 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
             heard.recv().ok()
         };
         let Some(said) = next else { break };
+        if work.desk.rests() && work.dark != system_dark() {
+            work.dark = !work.dark;
+            work.dress();
+        }
         let desk = &mut work.desk;
         let (connection, process, envelope, reply) = match said {
             Heard::Said { connection, process, envelope, reply } => (connection, process, envelope, reply),
@@ -313,6 +330,18 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
     }
     work.desk.close();
     Ok(())
+}
+
+// Windows is light where it does not say.
+fn system_dark() -> bool {
+    let (mut light, mut size) = (1_u32, size_of::<u32>() as u32);
+    let key = w!(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+    let to = Some(std::ptr::from_mut(&mut light).cast());
+    // SAFETY: room for the number asked for, its size with it.
+    let read = unsafe {
+        RegGetValueW(HKEY_CURRENT_USER, key, w!("AppsUseLightTheme"), RRF_RT_REG_DWORD, None, to, Some(&mut size))
+    };
+    read.is_ok() && light == 0
 }
 
 // After the machine starts the pack is still on the disk, and a key would wait for each part it needs, some longer than

@@ -53,6 +53,24 @@ pub enum Request {
         index: u32,
         text: String,
     },
+    /// The card of the candidate at `index`, as a long press on a phone: [Shown::card].
+    Hold {
+        context: u32,
+        index: u32,
+        text: String,
+    },
+    /// A row of the card shown, by its id.
+    Choose {
+        context: u32,
+        row: u32,
+    },
+    /// What the mode's button offers; [Answer::Menu].
+    Menu,
+    /// A line of it, by its id.
+    MenuPick {
+        context: Option<u32>,
+        id: String,
+    },
     /// The field typed in now and what it is; None: none of this text service's. Said again where it turns into another
     /// kind. Nothing is learned in a field the engine was never told of.
     Focus {
@@ -94,6 +112,64 @@ pub struct Candidate {
     pub text: String,
     /// Beside it, smaller; empty for none.
     pub comment: String,
+    /// One for each character of `text`, or none at all.
+    pub readings: Vec<String>,
+}
+
+/// The card of a candidate, on show in the candidates' place.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Card {
+    pub title: String,
+    pub lines: Vec<String>,
+    pub rows: Vec<Row>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Row {
+    /// None: to read, not to click.
+    pub id: Option<u32>,
+    pub text: String,
+    pub comment: String,
+}
+
+/// A candidate's colours, as 0xAARRGGBB; none of them is 0.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Ink {
+    pub text: u32,
+    pub label: u32,
+    pub comment: u32,
+}
+
+/// The theme's, for the candidate window; lengths in dp.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Look {
+    pub paper: u32,
+    pub edge: u32,
+    pub radius: u16,
+    pub shadow: u32,
+    pub shadow_blur: u16,
+    pub plain: Ink,
+    pub chosen: Ink,
+    /// Under the highlighted one; 0: nothing.
+    pub fill: u32,
+    pub fill_radius: u16,
+    pub head: u32,
+    pub arrow: u32,
+    /// The text's, in dp.
+    pub size: u16,
+    pub weight: u16,
+    /// Room is kept over the candidates for their readings.
+    pub reads: bool,
+}
+
+/// A line of the mode button's menu; one with no id parts the groups.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MenuLine {
+    pub id: String,
+    pub label: String,
+    pub checked: bool,
+    /// One of several of which one is on.
+    pub one_of: bool,
 }
 
 /// What a key did and what is on show after it.
@@ -120,6 +196,11 @@ pub struct Shown {
     pub chinese: bool,
     /// Said beside the cursor for a moment: what a shortcut did. Empty: nothing new.
     pub tip: String,
+    /// The candidates one under another.
+    pub vertical: bool,
+    pub card: Option<Box<Card>>,
+    /// Wherever there is anything to have a window for.
+    pub look: Option<Box<Look>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -137,6 +218,7 @@ pub enum Answer {
     },
     Would(bool),
     Shown(Shown),
+    Menu(Vec<MenuLine>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -188,6 +270,23 @@ impl Writer {
     fn text(&mut self, v: &str) {
         self.u32(v.len() as u32);
         self.0.extend(v.as_bytes());
+    }
+
+    fn list<T>(&mut self, all: &[T], one: impl Fn(&mut Writer, &T)) {
+        self.u32(all.len() as u32);
+        all.iter().for_each(|v| one(self, v));
+    }
+
+    fn ink(&mut self, ink: &Ink) {
+        [ink.text, ink.label, ink.comment].into_iter().for_each(|c| self.u32(c));
+    }
+
+    fn look(&mut self, l: &Look) {
+        [l.paper, l.edge, l.shadow, l.fill, l.head, l.arrow].into_iter().for_each(|c| self.u32(c));
+        [l.radius, l.shadow_blur, l.fill_radius, l.size, l.weight].into_iter().for_each(|v| self.u16(v));
+        self.ink(&l.plain);
+        self.ink(&l.chosen);
+        self.bool(l.reads);
     }
 
     fn key(&mut self, context: u32, k: &Key) {
@@ -256,6 +355,40 @@ impl<'a> Reader<'a> {
     fn text(&mut self) -> Option<String> {
         let len = self.u32()? as usize;
         std::str::from_utf8(self.bytes(len)?).ok().map(str::to_owned)
+    }
+
+    // not made as large as the count says before anything of it is read
+    fn list<T>(&mut self, mut one: impl FnMut(&mut Self) -> Option<T>) -> Option<Vec<T>> {
+        let n = self.u32()?;
+        (0..n).map(|_| one(self)).collect()
+    }
+
+    fn ink(&mut self) -> Option<Ink> {
+        Some(Ink { text: self.u32()?, label: self.u32()?, comment: self.u32()? })
+    }
+
+    fn look(&mut self) -> Option<Look> {
+        let (paper, edge, shadow) = (self.u32()?, self.u32()?, self.u32()?);
+        let (fill, head, arrow) = (self.u32()?, self.u32()?, self.u32()?);
+        let (radius, shadow_blur, fill_radius) = (self.u16()?, self.u16()?, self.u16()?);
+        let (size, weight) = (self.u16()?, self.u16()?);
+        let (plain, chosen, reads) = (self.ink()?, self.ink()?, self.bool()?);
+        Some(Look {
+            paper,
+            edge,
+            radius,
+            shadow,
+            shadow_blur,
+            plain,
+            chosen,
+            fill,
+            fill_radius,
+            head,
+            arrow,
+            size,
+            weight,
+            reads,
+        })
     }
 
     fn key(&mut self) -> Option<(u32, Key)> {
@@ -327,6 +460,23 @@ impl Envelope {
                 w.option(*context);
                 w.bool(*chinese);
             }
+            Request::Hold { context, index, text } => {
+                w.u8(9);
+                w.u32(*context);
+                w.u32(*index);
+                w.text(text);
+            }
+            Request::Choose { context, row } => {
+                w.u8(10);
+                w.u32(*context);
+                w.u32(*row);
+            }
+            Request::Menu => w.u8(11),
+            Request::MenuPick { context, id } => {
+                w.u8(12);
+                w.option(*context);
+                w.text(id);
+            }
         }
         w.frame()
     }
@@ -345,6 +495,10 @@ impl Envelope {
             6 => Request::Reset { context: r.u32()? },
             7 => Request::Note(r.text()?),
             8 => Request::Mode { context: r.option()?, chinese: r.bool()? },
+            9 => Request::Hold { context: r.u32()?, index: r.u32()?, text: r.text()? },
+            10 => Request::Choose { context: r.u32()?, row: r.u32()? },
+            11 => Request::Menu,
+            12 => Request::MenuPick { context: r.option()?, id: r.text()? },
             _ => return None,
         };
         r.end(Envelope { seq, expires_ms, request })
@@ -381,17 +535,41 @@ impl Reply {
                 w.text(&s.preedit);
                 w.u32(s.preedit_cursor);
                 w.text(&s.aux);
-                w.u32(s.candidates.len() as u32);
-                for c in &s.candidates {
+                w.list(&s.candidates, |w, c| {
                     w.text(&c.label);
                     w.text(&c.text);
                     w.text(&c.comment);
-                }
+                    w.list(&c.readings, |w, r| w.text(r));
+                });
                 w.option(s.highlighted);
                 w.bool(s.has_previous);
                 w.bool(s.has_next);
                 w.bool(s.chinese);
                 w.text(&s.tip);
+                w.bool(s.vertical);
+                w.bool(s.card.is_some());
+                if let Some(card) = &s.card {
+                    w.text(&card.title);
+                    w.list(&card.lines, |w, l| w.text(l));
+                    w.list(&card.rows, |w, row| {
+                        w.option(row.id);
+                        w.text(&row.text);
+                        w.text(&row.comment);
+                    });
+                }
+                w.bool(s.look.is_some());
+                if let Some(look) = &s.look {
+                    w.look(look);
+                }
+            }
+            Answer::Menu(lines) => {
+                w.u8(4);
+                w.list(lines, |w, l| {
+                    w.text(&l.id);
+                    w.text(&l.label);
+                    w.bool(l.checked);
+                    w.bool(l.one_of);
+                });
             }
         }
         w.frame()
@@ -401,31 +579,42 @@ impl Reply {
     pub fn read(bytes: &[u8]) -> Option<Reply> {
         let mut r = Reader(bytes);
         let (seq, engine_us) = (r.u64()?, r.u32()?);
-        let answer = match r.u8()? {
-            0 => Answer::Welcome { proto: r.u16()?, version: r.text()?, chinese: r.bool()?, notes: r.bool()? },
-            1 => Answer::Refused { proto: r.u16()? },
-            2 => Answer::Would(r.bool()?),
-            3 => Answer::Shown(Shown {
-                taken: r.bool()?,
-                commit: r.text()?,
-                cursor_back: r.u32()?,
-                preedit: r.text()?,
-                preedit_cursor: r.u32()?,
-                aux: r.text()?,
-                candidates: {
-                    let n = r.u32()?;
-                    (0..n)
-                        .map(|_| Some(Candidate { label: r.text()?, text: r.text()?, comment: r.text()? }))
-                        .collect::<Option<_>>()?
-                },
-                highlighted: r.option()?,
-                has_previous: r.bool()?,
-                has_next: r.bool()?,
-                chinese: r.bool()?,
-                tip: r.text()?,
-            }),
-            _ => return None,
-        };
+        let answer =
+            match r.u8()? {
+                0 => Answer::Welcome { proto: r.u16()?, version: r.text()?, chinese: r.bool()?, notes: r.bool()? },
+                1 => Answer::Refused { proto: r.u16()? },
+                2 => Answer::Would(r.bool()?),
+                3 => Answer::Shown(Shown {
+                    taken: r.bool()?,
+                    commit: r.text()?,
+                    cursor_back: r.u32()?,
+                    preedit: r.text()?,
+                    preedit_cursor: r.u32()?,
+                    aux: r.text()?,
+                    candidates: r.list(|r| {
+                        let (label, text, comment) = (r.text()?, r.text()?, r.text()?);
+                        Some(Candidate { label, text, comment, readings: r.list(Reader::text)? })
+                    })?,
+                    highlighted: r.option()?,
+                    has_previous: r.bool()?,
+                    has_next: r.bool()?,
+                    chinese: r.bool()?,
+                    tip: r.text()?,
+                    vertical: r.bool()?,
+                    card: if r.bool()? {
+                        let (title, lines) = (r.text()?, r.list(Reader::text)?);
+                        let row = |r: &mut Reader| Some(Row { id: r.option()?, text: r.text()?, comment: r.text()? });
+                        Some(Box::new(Card { title, lines, rows: r.list(row)? }))
+                    } else {
+                        None
+                    },
+                    look: if r.bool()? { Some(Box::new(r.look()?)) } else { None },
+                }),
+                4 => Answer::Menu(r.list(|r| {
+                    Some(MenuLine { id: r.text()?, label: r.text()?, checked: r.bool()?, one_of: r.bool()? })
+                })?),
+                _ => return None,
+            };
         r.end(Reply { seq, engine_us, answer })
     }
 }
@@ -448,11 +637,37 @@ mod tests {
             Request::Note("key 120 us".into()),
             Request::Mode { context: Some(3), chinese: true },
             Request::Mode { context: None, chinese: false },
+            Request::Hold { context: 1, index: 2, text: "银行".into() },
+            Request::Choose { context: 1, row: 3 },
+            Request::Menu,
+            Request::MenuPick { context: Some(1), id: "engine-pinyin".into() },
         ]
     }
 
     fn answers() -> Vec<Answer> {
-        let candidate = |t: &str| Candidate { label: "1".into(), text: t.into(), comment: String::new() };
+        let candidate = |t: &str| Candidate { label: "1".into(), text: t.into(), ..Candidate::default() };
+        let read =
+            Candidate { comment: "ni".into(), readings: vec!["nǐ".into(), String::new()], ..candidate("你啊") };
+        let ink = |n: u32| Ink { text: n, label: n + 1, comment: n + 2 };
+        let look = Look {
+            paper: 1,
+            edge: 2,
+            radius: 3,
+            shadow: 4,
+            shadow_blur: 5,
+            plain: ink(6),
+            chosen: ink(9),
+            fill: 12,
+            fill_radius: 13,
+            head: 14,
+            arrow: 15,
+            size: 16,
+            weight: 17,
+            reads: true,
+        };
+        let row = |id| Row { id, text: "固定首位".into(), comment: "x".into() };
+        let card =
+            Card { title: "银行".into(), lines: vec!["yín háng".into()], rows: vec![row(Some(0)), row(None)] };
         vec![
             Answer::Welcome { proto: 1, version: "0.8.0".into(), chinese: true, notes: false },
             Answer::Refused { proto: 7 },
@@ -465,13 +680,21 @@ mod tests {
                 preedit: "ni hao".into(),
                 preedit_cursor: 6,
                 aux: "拼".into(),
-                candidates: vec![candidate("你好"), candidate("")],
+                candidates: vec![candidate("你好"), candidate(""), read],
                 highlighted: Some(1),
                 has_previous: false,
                 has_next: true,
                 chinese: true,
                 tip: "繁体中文".into(),
+                vertical: true,
+                card: Some(Box::new(card)),
+                look: Some(Box::new(look)),
             }),
+            Answer::Menu(Vec::new()),
+            Answer::Menu(vec![
+                MenuLine { id: "engine-pinyin".into(), label: "拼音".into(), checked: true, one_of: true },
+                MenuLine::default(),
+            ]),
         ]
     }
 

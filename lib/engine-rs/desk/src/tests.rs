@@ -2,6 +2,7 @@ use super::*;
 use std::path::PathBuf;
 use std::time::Duration;
 use youmo_pack::testing::{scratch, stored_zip};
+use youmo_wire::message::Card;
 
 const NOW: u64 = 1_000;
 
@@ -106,7 +107,15 @@ impl Room {
 }
 
 fn panel(s: &Shown) -> Shown {
-    Shown { taken: false, commit: String::new(), cursor_back: 0, chinese: false, tip: String::new(), ..s.clone() }
+    Shown {
+        taken: false,
+        commit: String::new(),
+        cursor_back: 0,
+        chinese: false,
+        tip: String::new(),
+        look: None,
+        ..s.clone()
+    }
 }
 
 // Android's order over the same keys, never asked what it would take
@@ -209,7 +218,7 @@ impl Walk {
         self.left = !would && self.left || temporary(&self.before) && panel(&android) == Shown::default();
         let android = if would { typed_after(android, &key) } else { android };
         if would {
-            let mut shown = self.room.shown(1, Request::Key { context: 7, key });
+            let mut shown = Shown { look: None, ..self.room.shown(1, Request::Key { context: 7, key }) };
             if key.up || key.repeat {
                 // a notice stays then
                 shown.tip.clone_from(&android.tip);
@@ -791,4 +800,115 @@ fn only_candidates_a_digit_picks_have_numbers() {
     assert_eq!(r.typed(1, "1").commit, "1");
     let quick = r.press(1, ';' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
     assert_eq!(labels(&quick)[0], "1", "{quick:?}");
+}
+
+fn held(r: &mut Room, index: u32, text: &str) -> Card {
+    r.shown(1, Request::Hold { context: 7, index, text: text.into() }).card.map(|c| *c).unwrap()
+}
+
+fn row(c: &Card, text: &str) -> u32 {
+    let found = c.rows.iter().find(|r| r.text == text).and_then(|r| r.id);
+    found.unwrap_or_else(|| panic!("no {text} in {c:?}"))
+}
+
+#[test]
+fn a_candidate_held_shows_its_card_and_a_row_acts() {
+    let mut r = Room::new("desk-card");
+    r.shown(1, told(7, false, false));
+    let typed = r.typed(7, "nihao");
+    let word = typed.candidates[0].text.clone();
+    let card = held(&mut r, 0, &word);
+    assert_eq!(card.title, word);
+    // the report goes to the clipboard, which this has none of
+    let why = r.shown(1, Request::Choose { context: 7, row: row(&card, "为什么排在这") }).card.unwrap();
+    assert!(!why.rows.is_empty() && why.rows.iter().all(|r| r.id.is_none()), "{why:?}");
+    // Esc shuts the card alone
+    let shut = r.tap(7, 0xff1b);
+    assert_eq!((shut.taken, shut.card, &*shut.preedit), (true, None, &*typed.preedit));
+    assert_eq!(shut.candidates, typed.candidates);
+    let card = held(&mut r, 0, &word);
+    let done = r.shown(1, Request::Choose { context: 7, row: row(&card, "固定首位") });
+    assert_eq!((done.card, &*done.tip), (None, &*format!("已固定「{word}」")));
+    assert!(row(&held(&mut r, 0, &word), "取消固定") > 0 || !word.is_empty());
+    // a key shuts it, and is typed
+    let more = r.typed(7, "a");
+    assert!(more.card.is_none() && more.preedit.len() > typed.preedit.len());
+}
+
+#[test]
+fn a_card_is_of_the_field_typed_in_and_of_what_is_still_shown() {
+    let mut r = Room::new("desk-card-gone");
+    r.shown(1, told(7, false, false));
+    let word = r.typed(7, "ni").candidates[0].text.clone();
+    let hold = |context, index, text: &str| Request::Hold { context, index, text: text.into() };
+    assert_eq!(r.shown(1, hold(8, 0, &word)), Shown { chinese: true, ..Shown::default() });
+    assert_eq!(r.shown(1, hold(7, 0, "not it")).card, None);
+    assert_eq!(r.shown(1, hold(7, u32::MAX, &word)).card, None);
+    let rows = held(&mut r, 0, &word).rows.len() as u32;
+    // a row it has not changes nothing, and the one past all shuts it
+    assert!(r.shown(1, Request::Choose { context: 7, row: rows + 9 }).card.is_some());
+    assert_eq!(r.shown(1, Request::Choose { context: 7, row: u32::MAX }).card, None);
+    assert!(!r.shown(1, Request::Choose { context: 7, row: 0 }).candidates.is_empty());
+    held(&mut r, 0, &word);
+    r.shown(1, Request::Reset { context: 7 });
+    assert_eq!(r.typed(7, "n").card, None);
+    let letter = r.desk.typist.shown_now().candidates[0].clone();
+    held(&mut r, 0, &letter);
+    r.shown(1, told(8, false, false));
+    assert_eq!(r.shown(1, told(7, false, false)).card, None);
+}
+
+#[test]
+fn the_modes_menu_has_the_input_methods_and_the_toggles() {
+    let mut r = Room::new("desk-menu");
+    let methods = r#"{"input_methods": ["engine-pinyin", "engine-wubi", "keyboard-us"]}"#;
+    r.desk.set(settings(methods)).unwrap();
+    r.shown(1, told(7, false, false));
+    let menu = |r: &mut Room| match r.say(1, Request::Menu) {
+        Some(Answer::Menu(lines)) => lines,
+        other => panic!("{other:?}"),
+    };
+    let on =
+        |lines: &[MenuLine]| lines.iter().filter(|l| l.checked).map(|l| l.label.clone()).collect::<Vec<_>>().join(" ");
+    let all = menu(&mut r);
+    let labels: Vec<_> = all.iter().map(|l| (&*l.label, l.one_of)).collect();
+    assert_eq!(
+        labels,
+        [("拼音", true), ("五笔", true), ("", false), ("全角", false), ("繁體", false), ("中文标点", false)]
+    );
+    assert_eq!(on(&all), "拼音 中文标点");
+    let pick = |r: &mut Room, id: &str| r.shown(1, Request::MenuPick { context: Some(7), id: id.into() });
+    r.typed(7, "ni");
+    // what is typed goes in, as at any switch
+    assert_eq!(pick(&mut r, "engine-wubi").commit, "ni");
+    assert_eq!(on(&menu(&mut r)), "五笔 中文标点");
+    r.shift(7);
+    let english = menu(&mut r);
+    assert_eq!((english.len(), &*on(&english)), (2, "五笔"));
+    assert!(pick(&mut r, "engine-pinyin").chinese);
+    pick(&mut r, "fullwidth");
+    pick(&mut r, "chttrans");
+    assert_eq!(on(&menu(&mut r)), "拼音 全角 繁體 中文标点");
+    // one not enabled, and no line at all
+    for id in ["engine-cangjie", "", "nonsense"] {
+        pick(&mut r, id);
+    }
+    assert_eq!(on(&menu(&mut r)), "拼音 全角 繁體 中文标点");
+}
+
+#[test]
+fn the_look_goes_with_whatever_has_a_window() {
+    let mut r = Room::new("desk-look");
+    let look = Look { paper: 7, ..Look::default() };
+    r.desk.set_look(look.clone());
+    assert_eq!(r.shown(1, told(7, false, false)).look, None);
+    assert_eq!(r.typed(7, "ni").look.as_deref(), Some(&look));
+    let vertical = |r: &mut Room, json: &str| {
+        r.shown(1, Request::Reset { context: 7 });
+        r.desk.set(settings(json)).unwrap();
+        r.typed(7, "ni").vertical
+    };
+    assert!(!vertical(&mut r, "{}"));
+    assert!(vertical(&mut r, r#"{"candidates_window_orientation": "Vertical"}"#));
+    assert!(!vertical(&mut r, r#"{"candidates_window_orientation": "Horizontal"}"#));
 }
