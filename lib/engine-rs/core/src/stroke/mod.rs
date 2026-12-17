@@ -113,6 +113,9 @@ pub(crate) fn utf16(s: &str) -> Vec<u16> {
 }
 
 #[cfg(test)]
+mod session_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

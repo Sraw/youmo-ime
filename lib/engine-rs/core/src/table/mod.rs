@@ -23,6 +23,8 @@ mod rules;
 mod saved;
 mod session;
 mod session_rank;
+#[cfg(test)]
+pub(crate) mod session_tests;
 mod shared;
 mod slips;
 
