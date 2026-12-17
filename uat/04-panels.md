@@ -23,7 +23,7 @@
 ### PAN-04 [P0] 符号面板：点符号打出并回到键盘
 - **前提**：B0。
 - **操作**：点 **符**；左边点"中文"分类；点「《」。
-- **预期**：符号面板左边是分类：常用、中文、英文、括号、箭头、数学、序号、图形、全角（用过符号以后，最上面多一个"最近"）；点「《」后框里是「《》」（成对，见 PAN-30），面板关掉回到字母键盘。
+- **预期**：符号面板左边是分类：常用、中文、英文、网址、括号、箭头、数学、序号、图形、全角（用过符号以后，最上面多一个"最近"）；点「《」后框里是「《》」（成对，见 PAN-30），面板关掉回到字母键盘。
 - **JVM**：`PanelUatTest.symbolPanelTypesAndCloses`（分类顺序、「《」上屏并回到键盘、用过后多「最近」；图）；设备上不跑。
 
 ### PAN-29 [P1] 符号面板打开时的分类；英文一栏
@@ -307,3 +307,11 @@
 - **操作**：工具栏点 **表情**，点一个；按住一个笑脸半秒再松手；点「最近使用」；到「人物」，按住第一个手势，滑到一个肤色松手；点搜索键，打 kaixin，点找到的第一个；⌫ 点一下，再按住；点上面的「笑脸」；点 `:-)`，点一个颜文字；点 **返回**。
 - **预期**：点的都上屏，「最近使用」里有刚点的；没有别的肤色的，按久了松手照样上屏；肤色条在表情上面，松手的那个上屏；情侣、亲吻的表情都在；按住 ⌫ 只清掉搜索的字母，不删框里的字；**返回** 回到字母键盘。关掉「用我的输入习惯」后「最近使用」不显示也不再记，密码框里用的也不记。
 - **iOS**：`ios/tools/sim-test.sh` 的 testEmojiPanel、testEmojiHeld、testEmojiNotKept（`unit` 的 harness 测试）、test5LevelsEmoji（高档，开面板前、滚过一遍、关掉后的内存，上限 60 MB）、`RecentStoreTests`、`EmojiInkTests`。
+
+### PAN-61 [P1] 符号面板的网址一栏
+- **前提**：B0，拼音，中文标点。
+- **操作**：「普通文本」框点 **符** →「网址」，看格子；点 `www.`；打 baidu，按回车上屏字母；再点 **符**，点 `.com`；⌫ 一下。再点 **符**，点锁，点「最近」，点 `www.`。工具栏 ⋯ 里 **半角** 点成 **全角**，再点一次 `www.`、`/`。
+- **预期**：「网址」在「英文」下面；第一屏是 `www. https:// http://`、`.com .cn .com.cn .net`、`.org .edu.cn .gov.cn .io`，`https://`、`@163.com`、`@gmail.com`、`@outlook.com` 占两格，每一项都整个看得见、没有缩小（360 dp 宽、悬浮、单手、横屏也看一遍）。点 `www.` 整段上屏、半角、后面没有空格，回到字母键盘；再点 **符** 还在「网址」；打完是 `www.baidu.com`，⌫ 只删掉 `m`。「最近」里是整段的 `.com`、`www.`，点了也是整段上屏。开着全角时打出来的仍是半角的 `www.`、`/`。
+- **JVM**：`PickerDataTest.theAddressTabHasWholePiecesThenMarksAllHalfWidth`（内容和位置）、`PickerSceneCellTest.everyAddressPieceWholeAndNotShrunkAt360dp`（360 dp 宽每一项完整、不缩小，前三行）、`PanelUatTest.anAddressPieceGoesInWholeAndIsKeptWhole`（整段上屏、记住分类、最近、退格）、`BarUatTest.anAddressPieceIsHalfWidthWhateverTheModes`（真引擎，全角、中文标点开着）；设备上跑。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 testAddressPieces（全角开着，两格宽、整段上屏、退格）、`SymbolPanelTests.testTheAddressPiecesWholeAfterEnglishAndRemembered`。
+- **鸿蒙**：`entry/src/test` 的 AddressPieces（内容、两格的几项、最近和分类的记住）；格子在设备上看。

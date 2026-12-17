@@ -8,8 +8,10 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.view.View
+import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.Theme
@@ -159,6 +161,41 @@ class PickerSceneCellTest {
     fun everyEmoticonWholeInItsCellAt393dp() = everyEmoticonWhole("+w393dp")
 
 
+    // the long ones two cells wide, at the size the others have
+    @Test
+    @Uat("PAN-61")
+    fun everyAddressPieceWholeAndNotShrunkAt360dp() {
+        RuntimeEnvironment.setQualifiers("+w360dp")
+        try {
+            KeyboardHarness().start().use { h ->
+                h.tap(h.key("符"))
+                h.tap(KeyboardHarness.all(h.inputView).first { it is TextView && it.text == h.service.getString(R.string.picker_url) })
+                h.relayout()
+                for (piece in PickerData.Symbol.first { it.first.id == "url" }.second) {
+                    val cell = h.scrolledTo(piece)
+                    assertEquals(null, outside(cell))
+                    assertEquals(piece, cell.contentDescription)
+                    val text = cell.keyNode!!.ops(false).filterIsInstance<Op.Text>().single()
+                    assertEquals(piece, 1.0, text.scaleX, 0.0)
+                    val size = if (piece.length == 1) PANEL_DP else PANEL_DP * LONG
+                    assertEquals(piece, size, text.size / cell.resources.displayMetrics.density, 0.1)
+                }
+                // from the top again: the rows full, no hole before a long one
+                h.grid().scrollToPosition(0)
+                h.relayout()
+                val rows = h.shownCells().groupBy { h.box(it).top }.toSortedMap().values.take(3)
+                assertEquals(
+                    listOf("www. https:// http://", ".com .cn .com.cn .net", ".org .edu.cn .gov.cn .io"),
+                    rows.map { r -> r.sortedBy { h.box(it).left }.joinToString(" ") { it.keyNode!!.label!! } },
+                )
+                val (www, https) = rows.first().sortedBy { h.box(it).left }
+                assertEquals(2.0, https.width / www.width.toDouble(), 0.05)
+            }
+        } finally {
+            RuntimeEnvironment.setQualifiers(KeyboardCanvasViewTest.PORTRAIT)
+        }
+    }
+
     @Test
     fun aLongEmoticonShownWholeAndReadAsItIs() = KeyboardHarness().start().use { h ->
         h.emoticons()
@@ -228,6 +265,8 @@ class PickerSceneCellTest {
 
     companion object {
         private const val HALF_PX = 0.5
+        private const val PANEL_DP = 24.0
+        private const val LONG = 0.6
         private const val W = 121
         private const val H = 150
     }

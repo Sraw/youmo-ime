@@ -1061,6 +1061,7 @@
     <string name="picker_recent">最近使用</string>
     <string name="picker_common">常用</string>
     <string name="picker_ascii">英文符號</string>
+    <string name="picker_url">網址</string>
     <string name="picker_brackets">括號</string>
     <string name="picker_arrows">箭頭</string>
     <string name="picker_math">數學與希臘字母</string>

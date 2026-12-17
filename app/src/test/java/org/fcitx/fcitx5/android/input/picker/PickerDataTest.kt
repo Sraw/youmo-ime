@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.phrase.EmojiData
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PickerDataTest {
@@ -45,5 +46,19 @@ class PickerDataTest {
             { (s, there) -> if (there) "$s: an English mark" else "$s: a digit, gone" },
         ) { (s, there) -> assertEquals(s, there, s in english) }
         assertEquals("no symbol twice", english.size, english.toSet().size)
+    }
+
+    @Test
+    @Uat("PAN-61")
+    fun theAddressTabHasWholePiecesThenMarksAllHalfWidth() {
+        val ids = PickerData.Symbol.map { it.first.id }
+        assertEquals("right after 英文", ids.indexOf("ascii") + 1, ids.indexOf("url"))
+        val pieces = PickerData.Symbol.first { it.first.id == "url" }.second.toList()
+        assertEquals(
+            "www. https:// http:// .com .cn .com.cn .net .org .edu.cn .gov.cn .io .ai .app .dev .cc .top .me .tv .xyz .html " +
+                "@qq.com @163.com @gmail.com @outlook.com / . : - _ ~ ? & = # % @ +",
+            pieces.joinToString(" "),
+        )
+        assertTrue(pieces.all { p -> p.all { it in '!'..'~' } })
     }
 }

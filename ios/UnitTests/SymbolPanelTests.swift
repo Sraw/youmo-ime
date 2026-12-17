@@ -26,6 +26,33 @@ final class SymbolPanelTests: XCTestCase {
         XCTAssertEqual(p.symbols(SymbolPanel.recent).count, RecentSymbols.limit)
     }
 
+    // @Uat("PAN-61")
+    func testTheAddressPiecesWholeAfterEnglishAndRemembered() {
+        let ids = symbolCategories.map(\.id)
+        XCTAssertEqual(ids.firstIndex(of: "url"), ids.firstIndex(of: "ascii").map { $0 + 1 })
+        let pieces = symbolCategories.first { $0.id == "url" }!.symbols
+        XCTAssertEqual(pieces.joined(separator: " "),
+                       "www. https:// http:// .com .cn .com.cn .net .org .edu.cn .gov.cn .io .ai .app .dev .cc .top .me .tv .xyz .html "
+                           + "@qq.com @163.com @gmail.com @outlook.com / . : - _ ~ ? & = # % @ +")
+        XCTAssertTrue(pieces.joined().unicodeScalars.allSatisfy { ("!"..."~").contains($0) })
+        let p = panel()
+        let url = p.categories.firstIndex { $0.id == "url" }!
+        p.select(url)
+        p.use("https://")
+        let again = panel()
+        again.open()
+        XCTAssertEqual(again.selected, url)
+        XCTAssertEqual(again.symbols(SymbolPanel.recent), ["https://"])
+    }
+
+    // kept by the id: a category before it added since moves its place, not what opens
+    func testACategoryKeptByAnOlderBuildIsFound() {
+        store.set("arrows", forKey: "symbol_panel_category")
+        let p = panel()
+        p.open()
+        XCTAssertEqual(p.categories[p.selected].name, "箭头")
+    }
+
     func testWithoutHabitsNeitherShownNorKept() {
         let p = panel()
         p.use("@")
