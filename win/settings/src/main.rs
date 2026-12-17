@@ -40,8 +40,8 @@ fn main() {
     let asked = std::env::args().nth(1);
     let page = alone::PAGES.into_iter().find(|p| Some(*p) == asked.as_deref()).unwrap_or(alone::PAGES[0]);
     // the first one shows the page
-    let local = std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from).unwrap_or_default();
-    let data = local.join("Youmo");
+    let Some(local) = std::env::var_os("LOCALAPPDATA") else { std::process::exit(2) };
+    let data = std::path::Path::new(&local).join("Youmo");
     let Some(alone) = alone::begin(&data, page) else { return };
     window::run(page, alone, &data);
 }

@@ -416,6 +416,10 @@ const PHONE_HAS: [&str; 6] =
 
 // as a phone's app writes one: settings a computer has and has not, words, phrases
 fn phones(root: &Path, learning: Vec<u8>) -> PathBuf {
+    phones_with(root, learning, &PHONES)
+}
+
+fn phones_with(root: &Path, learning: Vec<u8>, methods: &[&str]) -> PathBuf {
     let settings = r#"{"v":1,"values":{"PageSize":9,"Prediction":false,"keyboard_height_percent":40,
         "ShuangpinKeysShown":false,"dark_mode_theme":"suya#dark","auto_pairs":false}}"#;
     let files: [(&str, &str, Vec<u8>); 5] = [
@@ -423,7 +427,7 @@ fn phones(root: &Path, learning: Vec<u8>) -> PathBuf {
         (
             "input-methods",
             "input-methods.json",
-            json!({"v": 1, "enabled": PHONES, "offered": PHONE_HAS}).to_string().into(),
+            json!({"v": 1, "enabled": methods, "offered": PHONE_HAS}).to_string().into(),
         ),
         ("learning", "words/learning.fxlb", learning),
         ("customphrase", "data/pinyin/customphrase", "dz,1=长安街一号\n".into()),
@@ -504,20 +508,31 @@ fn a_phones_input_methods_go_back_in_their_places_and_a_change_made_here_with_th
     fs::copy(root.join("ours.zip"), &theirs).unwrap();
     restored(&mut e, &theirs);
     assert_eq!(sent(&mut e)["enabled"], json!(PHONES));
-    let cases: [(&[&str], &[&str]); 3] = [
+    for (phone, here, after, says, goes) in [
         (
-            &["engine-pinyin", "engine-shuangpin", "keyboard-us"],
-            &["engine-stroke", "engine-pinyin", "engine-t9", "engine-shuangpin", "keyboard-us"],
+            vec!["engine-t9", "keyboard-us"],
+            vec!["engine-pinyin", "keyboard-us"],
+            vec!["engine-pinyin", "keyboard-us"],
+            "pinyin",
+            vec!["engine-t9", "keyboard-us"],
         ),
-        (&["keyboard-us"], &["engine-stroke", "keyboard-us", "engine-t9"]),
-        (&["engine-shuangpin", "keyboard-us"], &PHONES),
-    ];
-    for (on, goes) in cases {
-        e.ok(json!({"do": "settings.set", "values": {}, "methods": on}));
-        assert_eq!(sent(&mut e)["enabled"], json!(goes), "{on:?}");
+        (
+            vec!["engine-stroke"],
+            vec!["engine-wubi", "keyboard-us"],
+            vec!["engine-wubi", "keyboard-us"],
+            "own",
+            vec!["engine-stroke", "engine-wubi", "keyboard-us"],
+        ),
+    ] {
+        e.ok(json!({"do": "settings.set", "values": {}, "methods": here}));
+        let theirs = phones_with(&root, learning("manage-nine-words"), &phone);
+        let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+        assert_eq!(read["stand_in"], json!(says));
+        e.ok(json!({"do": "backup.restore", "token": read["token"]}));
+        assert_eq!(e.desk.as_ref().unwrap().settings().methods, after);
+        e.ok(json!({"do": "backup.export", "path": ours}));
+        assert_eq!(part(&ours, "input-methods.json")["enabled"], json!(goes));
     }
-    e.ok(json!({"do": "backup.undo"}));
-    assert_eq!(sent(&mut e)["enabled"], json!(PHONES), "as before the second restore");
     e.close();
 }
 
@@ -649,7 +664,7 @@ fn killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before() {
     let mut typist = Vec::new();
     make_a_word_in(&mut e, &mut typist);
     e.close();
-    let mut seen = [0; 2];
+    let (mut seen, mut undone) = ([0; 2], false);
     for kill in 0..24 {
         let mut child = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "manage::tests::restores_and_undoes_until_it_is_killed", "--nocapture"])
@@ -682,6 +697,7 @@ fn killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before() {
             let rows = e.ok(json!({"do": "words", "list": "added", "find": "youmo"}))["rows"].clone();
             let left = rows.as_array().is_some_and(|r| !r.is_empty());
             assert!(!(told && left), "{kill}: {rows}");
+            undone |= told;
             for list in if left { &["added", "blocked"][..] } else { &[] } {
                 let rows = e.ok(json!({"do": "words", "list": list}))["rows"].clone();
                 let theirs = |r: &&Json| ["幽默", "你好"].contains(&r["text"].as_str().unwrap());
@@ -691,7 +707,7 @@ fn killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before() {
         }
         e.close();
     }
-    assert!(seen[0] > 0 && seen[1] > 0 && theirs.exists(), "{seen:?}");
+    assert!(seen[0] > 0 && seen[1] > 0 && undone && theirs.exists(), "{seen:?}, {undone}");
 }
 
 fn make_a_word_in(e: &mut Engine, words: &mut Vec<String>) {

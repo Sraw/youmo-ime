@@ -27,7 +27,7 @@ pub use disk::{LOCK, TRASH, full};
 pub use export::{CustomTheme, Lacks, Own, Summary, Why, export, theme_id};
 pub use inspect::{
     BuiltIn, Caps, INSPECTED, Origin, Platform, Preview, RESTORE_DIR, Restore, Room, Root, Roots, Rules, STAGING, Skip,
-    SkipReason, Token, inspect,
+    SkipReason, StandIn, Token, inspect,
 };
 pub use items::{ALL, AUX_CODE, Dst, FCITX_CONFIGS, How, ItemKind, KNOWN_V, RootId, classify, entry_fits, replaced};
 pub use journal::{

@@ -1,7 +1,7 @@
 //! The backup's JSON items as this phone takes them: the settings it has, the input methods it offers, the favorites.
 //! Read straight into what they hold, as the manifest is.
 
-use crate::inspect::SkipReason;
+use crate::inspect::{SkipReason, StandIn};
 use crate::limits::{ENTRIES, SMALL_BYTES};
 use crate::manifest::Few;
 use serde::Deserialize;
@@ -9,6 +9,7 @@ use serde::de::{Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::json;
 use std::collections::{BTreeMap, HashSet};
 use std::fmt;
+use youmo_engine::runtime::im;
 use youmo_settings::schema::{
     Check, Kind, SETTINGS_V, SettingDef, TextRule, Value, WINDOWS, backup_json, find, migrate,
 };
@@ -278,20 +279,41 @@ impl InputMethods {
         }
     }
 
-    /// Those in use that `here`, the phone's, has not are dropped; `keeps`: told of all the same, to go back to a phone.
+    /// Those in use that `here`, the phone's, has not are dropped; `keeps`, for a desktop: told of all the same, to go
+    /// back to a phone, and the nine keys are 全拼 where nothing else of them types Chinese.
     pub(crate) fn only(&mut self, here: &[String], keeps: bool) -> Left {
-        self.all = if keeps { self.enabled.clone() } else { Vec::new() };
-        let (on, off) = std::mem::take(&mut self.enabled).into_iter().partition(|i| here.contains(i));
-        self.enabled = on;
-        Vec::into_iter(off).map(|i| (SkipReason::NotOnThisPlatform, i)).collect()
+        let all = std::mem::take(&mut self.enabled);
+        let pinyin = here
+            .iter()
+            .find(|i| *i == im::PINYIN)
+            .filter(|_| keeps && !all.iter().any(|i| here.contains(i) && chinese(i)));
+        let stands = |i: &String| if i == im::T9 { pinyin.cloned() } else { None };
+        self.enabled = all.iter().filter_map(|i| if here.contains(i) { Some(i.clone()) } else { stands(i) }).collect();
+        let off =
+            all.iter().filter(|i| !here.contains(i)).map(|i| (SkipReason::NotOnThisPlatform, i.clone())).collect();
+        self.all = if keeps { all } else { Vec::new() };
+        off
     }
 
-    /// These in use, then the phone's that their writer had none of; none at all, the phone's as they are.
+    /// What types Chinese on a desktop after [InputMethods::only], where it is nothing the backup has in use.
+    pub(crate) fn stand_in(&self) -> Option<StandIn> {
+        let typed = self.enabled.iter().find(|i| chinese(i));
+        match typed {
+            _ if self.all.is_empty() => None,
+            None => Some(StandIn::Own),
+            Some(i) => (!self.all.contains(i)).then_some(StandIn::Pinyin),
+        }
+    }
+
+    /// These in use, then the phone's that their writer had none of; none at all, the phone's as they are. A desktop
+    /// keeps its own that type Chinese where none of these does.
     pub(crate) fn merged(self, phone: InputMethods) -> InputMethods {
+        let (own, none) = (self.stand_in() == Some(StandIn::Own), self.enabled.is_empty());
+        let kept: Vec<String> = phone.enabled.iter().filter(|i| own && (none || chinese(i))).cloned().collect();
         let offered: HashSet<String> = self.offered.into_iter().collect();
         let own = phone.enabled.iter().filter(|i| !offered.contains(*i)).cloned();
         let mut seen = HashSet::new();
-        let mut enabled: Vec<String> = self.enabled.into_iter().chain(own).collect();
+        let mut enabled: Vec<String> = kept.into_iter().chain(self.enabled).chain(own).collect();
         enabled.retain(|i| seen.insert(i.clone()));
         let enabled = if enabled.is_empty() { phone.enabled } else { enabled };
         InputMethods { enabled, offered: phone.offered, all: self.all }
@@ -306,16 +328,21 @@ impl InputMethods {
     }
 }
 
-/// The input methods a desktop's backup has in use, for a phone: `all` were in use where the last restore came from,
-/// of which it has those `offered` and took `took`. With `now` still `took` they are `all` again, else `now` in the
-/// places of those offered.
-pub fn sent_home(now: &[String], took: &[String], all: &[String], offered: &[String]) -> Vec<String> {
-    if now == took {
-        return all.to_vec();
-    }
-    let mut left = now.iter();
-    let mut out: Vec<String> =
-        all.iter().filter_map(|i| if offered.contains(i) { left.next() } else { Some(i) }).cloned().collect();
+fn chinese(method: &str) -> bool {
+    method != im::ENGLISH
+}
+
+/// The input methods a desktop's backup has in use: `now` with those in use where its last restore came from, `all`, of
+/// which it `took` some. Those it did not take are where they were, its own in the places of those it took; 全拼 that only
+/// stands for the nine keys is them again while nothing changed.
+pub fn sent_home(now: &[String], took: &[String], all: &[String]) -> Vec<String> {
+    let has = |list: &[String], name: &str| list.iter().any(|i| i == name);
+    let stood_in = now == took && has(all, im::T9) && !has(all, im::PINYIN);
+    let mut left = now.iter().filter(|i| !(stood_in && *i == im::PINYIN));
+    let mut out: Vec<String> = (all.iter())
+        .filter_map(|i| if took.contains(i) { left.next() } else { Some(i).filter(|i| !now.contains(i)) })
+        .cloned()
+        .collect();
     out.extend(left.cloned());
     out
 }
@@ -536,21 +563,62 @@ mod tests {
         }
     }
 
+    fn list(s: &str) -> Vec<String> {
+        s.split_whitespace().map(str::to_owned).collect()
+    }
+
     #[test]
     fn a_phones_input_methods_go_home_in_their_places() {
-        let list = |s: &str| -> Vec<String> { s.split_whitespace().map(str::to_owned).collect() };
-        let (all, took, here) = ("stroke shuangpin t9 en", "shuangpin en", "pinyin shuangpin wubi en");
-        for (now, goes) in [
-            (took, all),
-            ("en shuangpin", "stroke en t9 shuangpin"),
-            ("wubi shuangpin en", "stroke wubi t9 shuangpin en"),
-            ("shuangpin", "stroke shuangpin t9"),
-            ("pinyin", "stroke pinyin t9"),
+        let (all, took) = ("stroke shuangpin engine-t9 keyboard-us", "shuangpin keyboard-us");
+        for (all, took, now, goes) in [
+            (all, took, took, all),
+            (all, took, "keyboard-us shuangpin", "stroke keyboard-us engine-t9 shuangpin"),
+            (all, took, "wubi shuangpin keyboard-us", "stroke wubi engine-t9 shuangpin keyboard-us"),
+            (all, took, "shuangpin", "stroke shuangpin engine-t9"),
+            (all, took, "engine-pinyin", "stroke engine-pinyin engine-t9"),
+            // none of the phone's are here: the desktop's own go into its backup, changed or not
+            ("stroke", "wubi keyboard-us", "wubi keyboard-us", "stroke wubi keyboard-us"),
+            ("stroke keyboard-us", "wubi keyboard-us", "wubi keyboard-us", "stroke wubi keyboard-us"),
+            ("stroke engine-t9", "wubi", "wubi engine-pinyin", "stroke engine-t9 wubi engine-pinyin"),
+            // 全拼 for the nine keys is the phone's nine keys, and the user's own once something changed
+            (
+                "engine-t9 keyboard-us",
+                "engine-pinyin keyboard-us",
+                "engine-pinyin keyboard-us",
+                "engine-t9 keyboard-us",
+            ),
+            ("engine-t9 keyboard-us", "engine-pinyin keyboard-us", "engine-pinyin", "engine-t9 engine-pinyin"),
+            // a pack since has one of them, and the user has it on
+            ("cangjie wubi keyboard-us", "wubi keyboard-us", "wubi cangjie keyboard-us", "wubi cangjie keyboard-us"),
         ] {
-            assert_eq!(sent_home(&list(now), &list(took), &list(all), &list(here)), list(goes), "{now}");
+            assert_eq!(sent_home(&list(now), &list(took), &list(all)), list(goes), "{all}: {now}");
         }
-        // none of the phone's are here: the desktop's own stood in, and stay here while nothing changes
-        assert_eq!(sent_home(&list("pinyin"), &list("pinyin"), &list("stroke t9"), &list(here)), list("stroke t9"));
-        assert_eq!(sent_home(&list("wubi"), &list("pinyin"), &list("stroke t9"), &list(here)), list("stroke t9 wubi"));
+    }
+
+    #[test]
+    fn a_desktop_types_chinese_after_a_restore_as_before_it() {
+        let here = list("engine-pinyin engine-shuangpin engine-wubi keyboard-us");
+        let ims = |enabled: &str, offered: &[String]| {
+            let json = json!({"v": 1, "enabled": list(enabled), "offered": offered}).to_string();
+            InputMethods::read(json.as_bytes()).unwrap()
+        };
+        let phones = list("engine-pinyin engine-t9 engine-stroke engine-shuangpin engine-wubi keyboard-us");
+        for (phone, desktop, after, stands) in [
+            ("engine-t9 keyboard-us", "engine-pinyin keyboard-us", "engine-pinyin keyboard-us", Some(StandIn::Pinyin)),
+            ("engine-stroke engine-t9", "engine-wubi", "engine-pinyin", Some(StandIn::Pinyin)),
+            ("engine-t9 engine-shuangpin", "engine-pinyin", "engine-shuangpin", None),
+            ("engine-stroke keyboard-us", "engine-wubi keyboard-us", "engine-wubi keyboard-us", Some(StandIn::Own)),
+            ("engine-stroke", "engine-pinyin keyboard-us", "engine-pinyin keyboard-us", Some(StandIn::Own)),
+            ("engine-stroke keyboard-us", "keyboard-us", "keyboard-us", Some(StandIn::Own)),
+        ] {
+            let mut b = ims(phone, &phones);
+            b.only(&here, true);
+            assert_eq!(b.stand_in(), stands, "{phone}");
+            assert_eq!(b.merged(ims(desktop, &here)).enabled, list(after), "{phone} on {desktop}");
+            // a phone's as it was
+            let mut b = ims(phone, &phones);
+            b.only(&here, false);
+            assert!(b.stand_in().is_none() && !b.enabled.contains(&"engine-pinyin".to_owned()));
+        }
     }
 }

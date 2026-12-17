@@ -414,9 +414,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W04 [P0] Windows：Ctrl+空格和点托盘的「中」都切中英，两边一致
 - **前提**：记事本，中文状态。
-- **操作**：按 Ctrl+空格，打 n i 空格；再按 Ctrl+空格，打 n i 空格；点一下托盘的「中」，再点一下。
-- **预期**：第一次后托盘是「英」，打出「ni 」；第二次后是「中」，打出「你」；每点一下图标换一次。一次只换一下，不会换过去又换回来。
-- **Rust**：youmo-tip 的 `service::tests::a_click_on_the_mode_and_the_systems_switch_turn_it_once_each`（在 Windows 上 `cargo test`）。
+- **操作**：按 Ctrl+空格，打 n i 空格；再按 Ctrl+空格，打 n i 空格；点一下托盘的「中」，再点一下。再各点两下、打 n i 空格：光标在商店应用（微软商店的搜索框）里、在开始菜单的搜索框里、在以管理员身份运行的记事本里。
+- **预期**：第一次后托盘是「英」，打出「ni 」；第二次后是「中」，打出「你」；每点一下图标换一次。一次只换一下，不会换过去又换回来。三处点也一样，商店和开始菜单的搜索都不收起来。
+- **Rust**：youmo-tip 的 `service::tests::a_click_on_the_mode_and_the_systems_switch_turn_it_once_each`（在 Windows 上 `cargo test`）、youmo-desk 的 `tests::a_sandboxed_program_types_only_while_the_user_is_in_it`。
 
 ### HK-W05 [P1] Windows：输入法列表里是自己的名字和图标
 - **前提**：装好并重新登录过。
@@ -633,7 +633,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-W56 [P0] 安卓和 Windows 之间备份恢复，词、短语、设置都一样
 - **前提**：安卓上有学到的词、固定的词、自定义短语、改过的设置（手机上才有的也改一个，比如长按时间）；**备份全部** 存成 A。
 - **操作**：安卓上开着 九键、笔画 和全拼，九键排第一。Windows 上从 A 恢复（先看清单），开五笔、排到全拼前面，**备份全部** 存成 B；安卓清空数据后从 B 恢复，再 **备份全部** 存成 C；`youmo-backup dump` 三个文件比一比。Windows 上再点 **撤销**。
-- **预期**：恢复前列出会换掉、合并、清空、跳过什么；A、B、C 的词、次数、短语、设置一样，只有安卓自己的文件 B 里没有，Windows 上不用的设置在 C 里还在；安卓的输入法仍是九键第一、笔画在原位，五笔和全拼按 Windows 上排的先后；撤销后 Windows 上和恢复前一样。
+- **预期**：恢复前列出会换掉、合并、清空、跳过什么；A、B、C 的词、次数、短语、设置一样，只有安卓自己的文件 B 里没有，Windows 上不用的设置在 C 里还在；安卓的输入法仍是九键第一、笔画在原位，五笔和全拼按 Windows 上排的先后；撤销后 Windows 上和恢复前一样。安卓只开九键和英文时，清单写着电脑上用全拼代替九键，恢复后是全拼和英文，不改动再备份回手机仍只有九键和英文。
 - **Rust**：youmo-desk 的 `manage::tests::a_phones_backup_comes_in_whole_is_undone_whole_and_goes_back_the_same`（输入法的几条紧跟着它）、youmo-backup 的 `tests/dump.rs`。
 
 ### HK-W57 [P0] Windows：坏备份、带怪路径的备份都不动任何东西
@@ -668,7 +668,6 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：B0-Windows；用户账户控制（UAC）开着。
 - **操作**：设一个用户环境变量 `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` 指向一个空文件夹；右键 `youmo-settings.exe` 以管理员身份运行；`youmo-engine.exe` 也来一遍；平常双击 `youmo-settings.exe`；删掉这个变量。再关掉 UAC、重启，双击设置。
 - **预期**：管理员的两个都弹框说用平常的方式打开，点掉就结束，没有 `msedgewebview2.exe` 起来，正在跑的引擎不受影响；平常打开的照常（那个变量不管用）；UAC 关着时设置照常能开、能打字。
-- **Rust**：youmo-win-common 的 `who.rs`（在 Windows 上）。
 
 ### HK-W63 [P0] Windows：受限制的程序读不到学到的词，旧数据文件夹也是
 - **前提**：B0-Windows，数据文件夹是没有这一条的旧版本建的，里面有学到的词。

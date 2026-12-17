@@ -238,12 +238,22 @@ pub struct Skip {
     pub examples: Vec<String>,
 }
 
+/// What types Chinese on a desktop that has none of the backup's input methods that do.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StandIn {
+    /// 全拼, for the nine keys.
+    Pinyin,
+    /// The desktop's own, as before.
+    Own,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Preview {
     pub from: Origin,
     pub rules: Rules,
     pub restore: Vec<Restore>,
     pub skip: Vec<Skip>,
+    pub stand_in: Option<StandIn>,
 }
 
 /// An entry's bytes between two looks at whether the staging is still wanted.
@@ -354,6 +364,7 @@ fn preview(
     caps: &Caps,
     android: (u64, u64),
     parts: &BTreeMap<usize, (u64, Left)>,
+    stand_in: Option<StandIn>,
 ) -> Preview {
     let mut restore: BTreeMap<ItemKind, u64> = BTreeMap::new();
     let mut skip: Vec<Skip> = Vec::new();
@@ -408,6 +419,7 @@ fn preview(
         rules: rules(m, caps),
         restore: out,
         skip,
+        stand_in,
     }
 }
 
@@ -450,6 +462,7 @@ struct Staging<'a> {
     open: Option<Open>,
     /// what is restored of each item looked into, and what is left
     parts: BTreeMap<usize, (u64, Left)>,
+    stand_in: Option<StandIn>,
     /// the staged themes' versions (has light, has dark)
     versions: BTreeMap<usize, (bool, bool)>,
     /// item → entry → bytes
@@ -656,6 +669,7 @@ impl Staging<'_> {
                 }
                 ItemKind::InputMethods => InputMethods::read(&bytes).map(|mut i| {
                     let left = i.only(&self.caps.input_methods, self.caps.platform == Platform::Windows);
+                    self.stand_in = i.stand_in();
                     (i.enabled.len() as u64, left, Some(i.json()))
                 }),
                 _ => data::favorites(&bytes).map(|n| (n, Left::new(), None)),
@@ -837,6 +851,7 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
         android: (0, 0),
         open: None,
         parts: BTreeMap::new(),
+        stand_in: None,
         versions: BTreeMap::new(),
         listed: BTreeMap::new(),
     };
@@ -858,7 +873,7 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
             s.still_owned()?;
             s.write_inspected(&m)?;
             s.still_owned()?;
-            Ok(preview(&m, &s.fates, caps, s.android, &s.parts))
+            Ok(preview(&m, &s.fates, caps, s.android, &s.parts, s.stand_in))
         });
     if done.is_err() {
         drop(s.open.take());

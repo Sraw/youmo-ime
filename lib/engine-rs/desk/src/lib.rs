@@ -267,7 +267,9 @@ impl Desk {
             e.request,
             Request::Focus { context: None, .. } | Request::Reset { .. } | Request::Menu | Request::Note(_)
         );
-        if sandboxed && !ends && !in_front(connection) {
+        // its button in the task bar was clicked, the bar then in front; what is typed stays the program's it is in
+        let turns = matches!(e.request, Request::Mode { context: Some(c), .. } if self.focus == Some((id, c)));
+        if sandboxed && !ends && !turns && !in_front(connection) {
             return match e.request {
                 Request::WouldTake { .. } => Some(Answer::Would(false)),
                 Request::Seen { .. } => None,

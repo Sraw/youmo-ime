@@ -643,7 +643,7 @@ per line.
   the same way, under a key no app container may read. Its list lets in the user alone and its label nothing below medium to
   write or to read; whoever connects must also be in the same session, no sandbox, and exactly `youmo-settings.exe` in the
   engine's own folder. Any other end is closed unanswered. The data folder has a label (`common`'s `label.rs`) that lets nothing below medium read it, put on at each
-  start of either program over what is there too, links not followed; WebView2's own folder is let be, as its sandboxed
+  start of the engine over what is there too, links not followed (what they lead to stays as it is, and the log says so); WebView2's own folder is let be, as its sandboxed
   processes read it. A file is named only by the program's own side: the page can ask for none.
 - `win/settings` (`youmo-settings.exe`): Tauri over the system's WebView2, a thin window; it opens no engine and writes no
   user data. The page is `ui/`, plain modules with no build step, served from the exe, with no Tauri permission

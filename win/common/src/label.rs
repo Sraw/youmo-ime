@@ -15,7 +15,8 @@ use windows::core::PCWSTR;
 pub const BROWSER: &str = "WebView2";
 
 /// Nothing in `root`, the user's data folder, is read by a program of low integrity from now on, nor anything made there
-/// later; but for [BROWSER]. What a link there leads to is left as it is. The last that could not be labelled.
+/// later; but for [BROWSER]. What could not be labelled, or is a link, whose other end is left as it is, makes it fail
+/// once all the rest is done.
 pub fn shut(root: &Path) -> Result<()> {
     // made there, WebView2's folder included, it has this; the folder itself is passed through to the browser's
     let root_label = descriptor("S:(ML;OICIIO;NWNRNX;;;ME)")?;
@@ -43,7 +44,7 @@ pub fn one(path: &Path) -> Result<()> {
 fn each(path: &Path, folder: PSECURITY_DESCRIPTOR, file: PSECURITY_DESCRIPTOR) -> Result<()> {
     let there = fs::symlink_metadata(path)?;
     if there.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0 {
-        return Ok(());
+        return Err(std::io::Error::other("a link in it leads to what is not labelled"));
     }
     if !there.is_dir() {
         return put(path, file);
@@ -113,7 +114,7 @@ mod tests {
             .output()
             .unwrap();
         assert!(made.status.success());
-        shut(&root).unwrap();
+        assert!(shut(&root).is_err(), "a link is told of");
         fs::write(root.join("later"), "x").unwrap();
         fs::create_dir(root.join("made")).unwrap();
         fs::write(root.join("made/d"), "x").unwrap();

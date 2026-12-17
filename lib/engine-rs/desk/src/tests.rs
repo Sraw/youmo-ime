@@ -633,6 +633,14 @@ fn a_sandboxed_program_types_only_while_the_user_is_in_it() {
     // back in it
     r.front = Some(2);
     assert!(r.shown(2, Request::Key { context: 9, key: key('i') }).preedit.ends_with('i'));
+    // 「中」 clicked in the task bar, which is in front then, while this program still has the field
+    r.front = Some(9);
+    for chinese in [false, true] {
+        let turned = r.shown(2, Request::Mode { context: Some(9), chinese });
+        assert_eq!(turned.chinese, chinese);
+    }
+    r.shown(2, Request::Focus { context: None, field: Kind::default() });
+    assert!(r.shown(2, Request::Mode { context: None, chinese: false }).chinese, "it holds no field now");
 }
 
 #[test]

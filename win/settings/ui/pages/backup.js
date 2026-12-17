@@ -39,6 +39,7 @@ function will(read) {
   return [
     t('backup_from', t(from), read.version, time(read.created)),
     [part('replace', 'backup_replace'), part('merge', 'backup_merge'), part('clear', 'backup_clear')].filter(Boolean).join('\n'),
+    read.stand_in && t(`backup_stand_in_${read.stand_in}`),
     skipped > 0 && h('details', {}, h('summary', {}, t('backup_skips', skipped)), h('p', {}, read.skip.map(skipLine).join('\n'))),
     t('backup_undo_note'),
   ].filter(Boolean);
@@ -67,7 +68,7 @@ async function undo(u) {
   const about = [t('backup_undo_confirm', time(u.time)), !u.learning && t('backup_undo_words_stay')].filter(Boolean);
   if (!await confirm(t('restore_undo'), about, t('restore_undo'), true)) return;
   const done = await waiting(t('working'), ask('backup.undo'));
-  return done.restore.pending ? busy(done.restore.pending) : t('backup_undone');
+  return done.restore.pending ? busy(done.restore.pending) : t(u.learning ? 'backup_undone' : 'backup_undone_but_words');
 }
 
 async function goOn() {
@@ -100,7 +101,7 @@ export async function backup(app) {
         button(t('export_file'), () => app.does(backUp), '', { 'data-id': 'export', disabled: Boolean(pending) })),
       row({ title: t('import_user_data'), summary: t('backup_restore_summary') },
         button(t('backup_pick'), () => app.does(restore), '', { 'data-id': 'restore', disabled: Boolean(pending) })),
-      row({ title: t('restore_undo'), summary: u ? t('backup_undo_summary', time(u.time), time(u.expires)) : t('restore_undo_none'), off: !u },
+      row({ title: t('restore_undo'), summary: u ? t(u.learning ? 'backup_undo_summary' : 'backup_undo_summary_but_words', time(u.time), time(u.expires)) : t('restore_undo_none'), off: !u },
         button(t('learning_undo'), () => app.does(() => undo(u)), '', { disabled: !u })),
       kept && row({ title: t('restore_kept'), summary: t('backup_kept_summary') }, button(t('delete'), () => app.does(dropKept), 'danger'))),
   ];

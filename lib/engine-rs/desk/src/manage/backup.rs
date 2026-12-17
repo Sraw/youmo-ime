@@ -10,8 +10,8 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use youmo_backup::{
     BackupError, BuiltIn, Caps, INPUT_METHODS, ItemKind, LEARNING_REVERT, Lacks, LearningUndo, LocalState, Own,
-    Pending, Platform, Preview, RESTORE_DIR, Reason, Refusal, Role, Room, Root, Roots, SETTINGS, SkipReason, UNDO_DIR,
-    Why, sent_home,
+    Pending, Platform, Preview, RESTORE_DIR, Reason, Refusal, Role, Room, Root, Roots, SETTINGS, SkipReason, StandIn,
+    UNDO_DIR, Why, sent_home,
 };
 use youmo_settings::schema::{SETTINGS_V, SettingDef, schema};
 use youmo_themes::BUILT_IN;
@@ -142,8 +142,13 @@ fn shown(p: &Preview) -> Json {
         })
         .collect();
     let from = &p.from;
+    let stand_in = p.stand_in.map(|s| match s {
+        StandIn::Pinyin => "pinyin",
+        StandIn::Own => "own",
+    });
     json!({
-        "platform": from.platform, "version": from.version, "created": from.created, "restore": restore, "skip": skip
+        "platform": from.platform, "version": from.version, "created": from.created, "restore": restore, "skip": skip,
+        "stand_in": stand_in
     })
 }
 
@@ -225,7 +230,7 @@ impl Manager {
         let stored = home.stored().ok()?;
         let on = Settings::read(&serde_json::to_vec(&stored).ok()?).ok()?.methods;
         let away = stored.get(METHODS_AWAY)?;
-        let all = sent_home(&on, &names(&away["took"])?, &names(&away["all"])?, offered);
+        let all = sent_home(&on, &names(&away["took"])?, &names(&away["all"])?);
         Some(json!({"v": 1, "enabled": all, "offered": offered}).to_string())
     }
 

@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # What a release of the Windows port is made of: the text service for both kinds of programs, the engine, the settings
 # program and what the engine reads beside itself, into a folder of their own, which is printed. No log and no test key
-# (release_keys.py looks), no test programs; only from a commit. ENGINE_DATA as in stage.sh.
+# (release_keys.py looks), no test programs; all of it from the commit checked out, the engine's data too.
 set -euo pipefail
 # shellcheck source=win/tools/stage.sh
 . "$(dirname "$0")/stage.sh"
 [ -z "$(git -C "$win" status --porcelain)" ] || { echo "not all is committed" >&2; exit 1; }
+unset ENGINE_DATA
+(cd "$win/.." && ./gradlew -q :app:compile{EmojiData,ChaiziData,CharInfo,CharLevels,OpenccData,AuxCode}) >&2
 dir=$win/target/release-stage/$(git -C "$win" rev-parse --short HEAD)
 build --target x86_64-pc-windows-msvc -p youmo-tip -p youmo-engine-win -p youmo-settings-win
 build_x86 -p youmo-tip

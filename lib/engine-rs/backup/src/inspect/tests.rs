@@ -1104,6 +1104,7 @@ fn an_android_item_skipped_gives_back_and_unstages_each_volumes_share() {
     slot::open(&ph.roots, &token(), &launch(), &held).unwrap();
     drop(held);
     let mut s = Staging {
+        stand_in: None,
         caps: &ph.caps,
         roots: &ph.roots,
         token: &token(),

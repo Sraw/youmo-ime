@@ -251,7 +251,7 @@ fn again(platform: Platform, backup: &Path, dir: &Path, out: &Path) -> Res<()> {
         // as the desk sends it
         let names = |v: &[Value]| -> Vec<String> { v.iter().filter_map(|i| Some(i.as_str()?.to_owned())).collect() };
         let on = names(ims["enabled"].as_array().ok_or("no input methods")?);
-        ims["enabled"] = json!(sent_home(&on, &on, &names(all), &here));
+        ims["enabled"] = json!(sent_home(&on, &on, &names(all)));
         own.input_methods_json = ims.to_string();
     }
     for f in favorites["items"].as_array().into_iter().flatten() {
