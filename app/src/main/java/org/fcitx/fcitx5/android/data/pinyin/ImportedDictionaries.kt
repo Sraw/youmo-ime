@@ -173,7 +173,9 @@ object ImportedDictionaries {
         val files = dir.listFiles().orEmpty()
         files.filter { isWordPack(it.name) }.forEach { deleteWordPack(it) }
         forgetIntoNew(dir)
-        for (file in files) {
+        val killed = killedReading(dir)?.file
+        // the one a kill ended first: another read before it would take its mark
+        for (file in files.sortedByDescending { it == killed }) {
             val enabled = when {
                 file.name.endsWith(".dict") -> true
                 file.name.endsWith(".dict.${TextDictionary.DISABLE}") -> false
@@ -181,25 +183,32 @@ object ImportedDictionaries {
             }
             if (enabled != null) migrate(file, enabled, read)
         }
+        // one whose text was kept before the kill is not read again
+        File(dir, READING).delete()
     }
 
     // false if it will not move
     private fun putKilledAside(dir: File): Boolean {
-        val file = killedReading(dir) ?: return true
-        if (file.isFile) {
-            if (!putAside(file)) return false
-            note(File(dir, LIBIME), Unread(file.name, Unread.Reason.TOO_LARGE))
-        }
+        val file = killedReading(dir)?.takeIf { it.times > 1 }?.file ?: return true
+        // its text was kept before the kill: no news
+        if (!file.isFile || hasDictionary(dir, file.name.substringBeforeLast(".dict"))) return true
+        if (!putAside(file)) return false
+        note(File(dir, LIBIME), Unread(file.name, Unread.Reason.TOO_LARGE))
         File(dir, READING).delete()
+        textOf(file, dir).delete()
         return true
     }
 
-    // the libime file of [folder] a process was ended in the middle of reading, by its memory most likely
-    private fun killedReading(folder: File): File? {
+    private class Killed(val file: File, val times: Int)
+
+    // the libime file of [folder] a process was ended in the middle of reading: once for any reason, twice by its memory most likely
+    private fun killedReading(folder: File): Killed? {
         val mark = File(folder, READING)
-        val name = runCatching { if (mark.isFile) mark.readText() else "" }.getOrDefault("")
-        return if (name.isEmpty()) null else File(folder, name)
+        val (times, name) = runCatching { mark.readText() }.getOrDefault("").split('\t', limit = 2).takeIf { it.size == 2 } ?: return null
+        return times.toIntOrNull()?.let { Killed(File(folder, name), it) }
     }
+
+    private fun textOf(file: File, dir: File) = File(dir, file.name + SourceNames.CONVERT_TMP)
 
     private fun isWordPack(fileName: String) =
         fileName.endsWith(".words") || fileName.endsWith(".words.${TextDictionary.DISABLE}")
@@ -243,9 +252,10 @@ object ImportedDictionaries {
 
     // the text in [dir], where a killed one's is swept; [READING] says which file while it is read
     private fun <T> linesOf(file: File, dir: File, read: (File, File) -> Unit, use: (Sequence<String>) -> T): T {
-        val text = File(dir, file.name + SourceNames.CONVERT_TMP)
+        val text = textOf(file, dir)
         val mark = file.resolveSibling(READING)
-        runCatching { mark.writeText(file.name) }.onFailure { Timber.w(it, "%s", READING) }
+        val times = killedReading(file.parentFile!!)?.takeIf { it.file == file }?.times ?: 0
+        runCatching { mark.writeText("${times + 1}\t${file.name}") }.onFailure { Timber.w(it, "%s", READING) }
         try {
             read(file, text)
             return text.useLines(block = use)
@@ -277,9 +287,11 @@ object ImportedDictionaries {
         val done = File(aside, OLDER_NOTED)
         if (!aside.isDirectory || done.exists()) return
         try {
-            killedReading(aside)?.let {
-                writeUnread(aside, readUnread(aside) + Unread(it.name, Unread.Reason.TOO_LARGE))
+            val killed = killedReading(aside)
+            if (killed != null && killed.times > 1) {
+                writeUnread(aside, readUnread(aside) + Unread(killed.file.name, Unread.Reason.TOO_LARGE))
                 File(aside, READING).delete()
+                textOf(killed.file, dir).delete()
             }
             val unread = readUnread(aside)
             val noted = unread.map { it.fileName }.toSet()
@@ -287,11 +299,13 @@ object ImportedDictionaries {
             val older = aside.listFiles().orEmpty()
                 .filter { it.isFile && ".dict" in it.name && it.name !in noted }
                 .filter { file -> !hasDictionary(dir, file.name.substringBeforeLast(".dict")) }
+                .sortedByDescending { it == killed?.file }
                 // one that reads is no news: turned into text before, its text since deleted
                 .mapNotNull { file -> whyUnread(file, dir, read)?.let { Unread(file.name, it) } }
                 .sortedBy { it.fileName }
             if (older.isNotEmpty()) writeUnread(aside, older + unread)
             done.createNewFile()
+            File(aside, READING).delete()
         } catch (e: IOException) {
             // not marked done: retried at the next migration
             Timber.w(e, "dictionaries an older migration put aside unread")
@@ -306,6 +320,8 @@ object ImportedDictionaries {
             null
         }
     } catch (e: IOException) {
+        // a full disk says nothing of the file
+        if (dir.usableSpace < TEXT_PER_BYTE * file.length()) throw e
         // noted, not retried: that would reread all the others at the next migration
         Timber.w(e, "libime's dictionary %s", file.name)
         Unread.Reason.UNKNOWN
@@ -315,7 +331,7 @@ object ImportedDictionaries {
     }
 
     data class Unread(val fileName: String, val reason: Reason) {
-        /** TOO_LARGE: for an older version's heap, or the process ended as it was read. UNKNOWN: an older migration put it aside unnoted and it could not be read again. */
+        /** TOO_LARGE: for an older version's heap, or the process ended twice as it was read. UNKNOWN: an older migration put it aside unnoted and it could not be read again. */
         enum class Reason { TOO_LARGE, DAMAGED, NO_WORDS, UNKNOWN }
     }
 
@@ -371,6 +387,9 @@ object ImportedDictionaries {
     const val UNREAD = ".unread"
 
     internal const val READING = ".reading"
+
+    // more than a libime file's text comes to
+    private const val TEXT_PER_BYTE = 16
 
     private const val OLDER_NOTED = ".unread-older"
 

@@ -18,6 +18,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
 import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 
 class ImportedDictionariesTest {
 
@@ -123,12 +124,37 @@ class ImportedDictionariesTest {
         left!!.let { (mark, read) -> mark.writeText(read) }
     }
 
+    private val helloRead = { _: File, text: File -> text.writeText("你好 ni'hao 0.0\n") }
+
     @Test
-    fun oneAKillEndedTheReadingOfIsPutAsideNotReadAgain() {
+    fun oneAKillEndedTheReadingOfIsReadOnceMore() {
+        File(dir, "huge.dict").writeBytes(extra)
+        killedReading("huge.dict")
+        ImportedDictionaries.migrate(dir, helloRead)
+        assertEquals(listOf(".libime", "huge.txt.gz"), names())
+        assertEquals(emptyList<Unread>(), ImportedDictionaries.unread(dir))
+    }
+
+    // its text is written and only the mark was left
+    @Test
+    fun oneAKillEndedAfterItsTextWasKeptIsNoNews() {
+        File(dir, "huge.dict").writeBytes(extra)
+        repeat(2) { killedReading("huge.dict") }
+        GZIPOutputStream(File(dir, "huge.txt.gz").outputStream()).use { it.write("你好 ni'hao 0.0\n".toByteArray()) }
+        ImportedDictionaries.migrate(dir, helloRead)
+        assertEquals(listOf(".libime", "huge.txt.gz"), names())
+        assertEquals(listOf("huge.dict"), aside())
+        assertEquals(emptyList<Unread>(), ImportedDictionaries.unread(dir))
+    }
+
+    // [small.dict], which cannot be read for now, is read at each start and does not take the other's mark
+    @Test
+    fun oneTwoKillsEndedTheReadingOfIsPutAsideNotReadAgain() {
         File(dir, "huge.dict").writeBytes(extra)
         File(dir, "small.dict").writeBytes(extra)
-        killedReading("huge.dict")
-        assertEquals(listOf(ImportedDictionaries.READING, "huge.dict", "small.dict"), names())
+        repeat(2) { killedReading("huge.dict") }
+        File(dir, "huge.dict${SourceNames.CONVERT_TMP}").writeText("half")
+        assertEquals(listOf(ImportedDictionaries.READING, "huge.dict", "huge.dict${SourceNames.CONVERT_TMP}", "small.dict"), names())
         assertTrue(MergedDictionary.isCompiled(File(dir, ImportedDictionaries.READING)))
         val read = ArrayList<String>()
         repeat(2) {
@@ -146,11 +172,16 @@ class ImportedDictionariesTest {
     }
 
     @Test
-    fun oneAlreadyAsideAKillEndedTheReadingOfIsNotedNotReadAgain() {
+    fun oneAlreadyAsideTwoKillsEndedTheReadingOfIsNotedNotReadAgain() {
         val aside = File(dir, ImportedDictionaries.LIBIME).apply { mkdirs() }
         File(aside, "huge.dict").writeBytes(extra)
         File(aside, "small.dict").writeBytes(extra)
-        File(aside, ImportedDictionaries.READING).writeText("huge.dict")
+        repeat(2) {
+            assertEquals(emptyList<Unread>(), ImportedDictionaries.unread(dir))
+            killedReading("huge.dict")
+            File(aside, ".unread-older").delete()
+            File(aside, ImportedDictionaries.UNREAD).delete()
+        }
         val read = ArrayList<String>()
         repeat(2) {
             ImportedDictionaries.migrate(dir) { file, text ->
@@ -261,6 +292,26 @@ class ImportedDictionariesTest {
             listOf(Unread("lost.dict", Unread.Reason.UNKNOWN)),
             ImportedDictionaries.unread(dir),
         )
+    }
+
+    @Test
+    fun oneThatCouldNotBeReadOnAFullDiskIsNotNotedButReadAgain() {
+        val libime = File(dir, ImportedDictionaries.LIBIME).apply { mkdir() }
+        File(libime, "good.dict").writeBytes(extra)
+        val full = object : File(dir.path) {
+            override fun getUsableSpace() = 0L
+        }
+        ImportedDictionaries.migrate(full) { _, _ -> throw IOException("no space left") }
+        assertEquals(emptyList<Unread>(), ImportedDictionaries.unread(dir))
+        var read = 0
+        repeat(2) {
+            ImportedDictionaries.migrate(dir) { _, text ->
+                read++
+                text.writeText("你好 ni'hao 0.0\n")
+            }
+        }
+        assertEquals(1, read)
+        assertEquals(emptyList<Unread>(), ImportedDictionaries.unread(dir))
     }
 
     @Test

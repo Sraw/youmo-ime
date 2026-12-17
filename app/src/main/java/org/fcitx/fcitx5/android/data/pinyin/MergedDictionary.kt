@@ -74,17 +74,24 @@ object MergedDictionary {
 
     private const val FAILED = ".merged.failed"
 
-    // written before a compile and deleted as it ends: one a kill ended (its memory, most likely) has failed too
-    private fun begin(dir: File, stamp: String) {
-        runCatching { File(dir, FAILED).writeText(stamp) }.onFailure { Timber.w(it, "%s", FAILED) }
+    // after the stamp of a compile begun once: 0.7.3, which compares the whole text, compiles
+    private const val ONCE = "\tonce"
+
+    private fun marked(dir: File): String? = runCatching { File(dir, FAILED).readText().trim() }.getOrNull()
+
+    private fun mark(dir: File, text: String) {
+        runCatching { File(dir, FAILED).writeText(text) }.onFailure { Timber.w(it, "%s", FAILED) }
     }
 
+    // deleted as the compile ends: one a kill ended is made once more, and a second kill (its memory, most likely) is its failure
+    private fun begin(dir: File, stamp: String) = mark(dir, if (marked(dir) == stamp + ONCE) stamp else stamp + ONCE)
+
     private fun failedBefore(dir: File, stamp: String): Boolean =
-        synchronized(failed) { stamp in failed } || runCatching { File(dir, FAILED).readText().trim() == stamp }.getOrDefault(false)
+        synchronized(failed) { stamp in failed } || marked(dir) == stamp
 
     private fun fail(dir: File, stamp: String) {
         synchronized(failed) { failed += stamp }
-        begin(dir, stamp)
+        mark(dir, stamp)
     }
 
     // unreadable files skipped, the rest compiled; retried when the file changes or 词库 opens
@@ -342,7 +349,11 @@ object MergedDictionary {
         if (there != null && (opened.get() == null || there.stamp == stamp)) {
             opened.set(Opened(there.stamp, there))
             tellMade()
-            if (there.stamp == stamp) return upgraded()
+            if (there.stamp == stamp) {
+                // a kill may have come between the file and its mark's end
+                File(dir, FAILED).delete()
+                return upgraded()
+            }
         }
         if (failedBefore(dir, stamp)) {
             // failed before: an import fails (its caller tells), a reload goes on quietly
