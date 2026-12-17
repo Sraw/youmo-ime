@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.engine.user
 
 import org.fcitx.fcitx5.android.engine.rs.ffi.DictionaryBase
 import org.fcitx.fcitx5.android.engine.rs.ffi.DictionaryCompile
-import org.fcitx.fcitx5.android.engine.rs.ffi.DictionaryException
 import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.engine.rs.ffi.dictionaryCompiled
 import org.fcitx.fcitx5.android.engine.rs.ffi.dictionaryScores
@@ -42,8 +41,8 @@ object DictionaryCompiler {
         base: PinyinBase?,
         fingerprint: String,
         progress: (Stage, Float) -> Unit,
-    ): Result = DictionaryCompile(sources.map { it.first }).use { c ->
-        val merging = Work { share -> if (share < 1) progress(Stage.MERGE, share) else progress(Stage.WRITE, 0f) }
+    ): Result = DictionaryCompile(sources.map { it.first }, dest.path).use { c ->
+        val merging = Work { share -> if (share < 1) progress(Stage.MERGE, share) else progress(Stage.WRITE, share - 1) }
         merging.run {
             sources.forEachIndexed { i, (_, lines) ->
                 for (some in lines.chunked(LINES)) {
@@ -51,7 +50,7 @@ object DictionaryCompiler {
                     progress(Stage.READ, 0f)
                 }
             }
-            c.finish(dest.path, stamp, base?.mapped, fingerprint, merging)
+            c.finish(stamp, base?.mapped, fingerprint, merging)
         }.let { Result(it.words, it.inBase, it.unread) }
     }
 
@@ -59,10 +58,8 @@ object DictionaryCompiler {
     private const val LINES = 2048
 
     /** @throws IOException if [file] is not one this build reads; [verify] reads all of it */
-    fun open(file: File, verify: Boolean = true): Compiled = try {
+    fun open(file: File, verify: Boolean = true): Compiled = dictionaryCall {
         dictionaryCompiled(file.path, verify).let { Compiled(it.stamp, it.base, it.words, it.inBase) }
-    } catch (e: DictionaryException) {
-        throw IOException(e.message, e)
     }
 
     /** Whether [name] is a half-made compile's (`<dest>.tmp`, `.<dest>.build`): left out of backups, swept. */
@@ -81,9 +78,5 @@ object DictionaryCompiler {
     fun scores(file: File, text: String): List<Float> = dictionaryScores(file.path, text)
 
     /** [file] as the base words are held to. @throws IOException if it is no pinyin data */
-    fun base(file: Opened): PinyinBase = try {
-        PinyinBase(DictionaryBase.open(file))
-    } catch (e: DictionaryException) {
-        throw IOException(e.message, e)
-    }
+    fun base(file: Opened): PinyinBase = dictionaryCall { PinyinBase(DictionaryBase.open(file)) }
 }

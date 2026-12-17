@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.engine.user
 
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
-import org.fcitx.fcitx5.android.engine.rs.ffi.DictionaryException
 import org.fcitx.fcitx5.android.engine.rs.ffi.dictionaryLines
 import org.fcitx.fcitx5.android.engine.rs.ffi.dictionaryText
 import org.fcitx.fcitx5.android.engine.rs.ffi.exportAsDictionary
@@ -14,8 +13,8 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.isOwnExport
 import org.fcitx.fcitx5.android.engine.rs.ffi.isUserExport
 import org.fcitx.fcitx5.android.engine.rs.ffi.scelLines
 import org.fcitx.fcitx5.android.engine.rs.ffi.typedWordPinyin
+import org.fcitx.fcitx5.android.engine.rs.wellFormed
 import java.io.File
-import java.io.IOException
 
 /** Other programs' word files, and this one's exports, as the engine reads them. */
 object ImportedText {
@@ -51,7 +50,7 @@ object ImportedText {
     fun libimeAsDictionary(file: File, out: File) = io { dictionaryText(file.path, sogou = false, out.path) }
 
     /** The pinyin of [text] typed in by hand as [pinyin] is read; null where it does not fit. */
-    fun typedPinyin(text: String, pinyin: String): String? = typedWordPinyin(text, pinyin)
+    fun typedPinyin(text: String, pinyin: String): String? = typedWordPinyin(text.wellFormed(), pinyin.wellFormed())
 
     /** [lines] of a libime text dictionary as `text pin'yin cost`, unreadable ones left out. */
     fun dictionaryText(lines: Sequence<String>): Sequence<String> = lines.chunked(LINES).flatMap(::dictionaryLines)
@@ -59,11 +58,5 @@ object ImportedText {
     // a call's worth
     private const val LINES = 2048
 
-    private fun <T> io(read: () -> T): T = try {
-        read()
-    } catch (e: DictionaryException.Damaged) {
-        throw DataFormatException(e.message.orEmpty(), e)
-    } catch (e: DictionaryException) {
-        throw IOException(e.message, e)
-    }
+    private fun <T> io(read: () -> T): T = dictionaryCall(damaged = { DataFormatException(it.message.orEmpty(), it) }, call = read)
 }

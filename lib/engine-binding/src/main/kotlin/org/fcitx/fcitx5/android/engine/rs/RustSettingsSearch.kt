@@ -24,7 +24,7 @@ class RustSettingsSearch<T>(entries: List<SettingsSearch.Entry<T>>) {
     )
 
     fun find(query: String, limit: Int = LIMIT): List<SettingsSearch.Found<T>> =
-        search.find(query, limit.coerceAtLeast(0).toUInt()).map { SettingsSearch.Found(entries[it.at.toInt()], it.alias) }
+        search.find(query.wellFormed(), limit.coerceAtLeast(0).toUInt()).map { SettingsSearch.Found(entries[it.at.toInt()], it.alias) }
 
     companion object {
         private const val LIMIT = 50
