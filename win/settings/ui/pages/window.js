@@ -27,15 +27,27 @@ const of = (value) => value?.split('#')[0];
 // a user's theme goes by the system's light and dark whichever is named, so its name alone is compared
 const chosen = (theme, value) => (theme.user ? of(value) === theme.value : value === theme.value);
 
+// one stop for Tab, the arrows choosing, as Windows' own
+function arrows(e) {
+  const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const all = [...e.currentTarget.children];
+  const to = all[(all.indexOf(e.target) + step + all.length) % all.length];
+  to.focus();
+  to.click();
+}
+
 function grid(app, all, key, dark) {
   const label = t(key === 'light_mode_theme' ? 'light_mode_theme' : key === 'dark_mode_theme' ? 'dark_mode_theme' : 'theme_all');
   const there = all.filter((theme) => dark === null || theme.user || theme.dark === dark);
   return [
     row({ title: label }),
-    h('div', { class: 'themes', role: 'radiogroup', 'aria-label': label }, there.map((theme) => {
+    h('div', { class: 'themes', role: 'radiogroup', 'aria-label': label, onkeydown: arrows }, there.map((theme, i) => {
       const look = dark && theme.other ? theme.other : theme.look;
       return h('button', {
         class: 'theme', type: 'button', role: 'radio', 'aria-checked': String(chosen(theme, app.is(key))),
+        tabindex: i === Math.max(0, there.findIndex((o) => chosen(o, app.is(key)))) ? 0 : -1,
         'data-id': `${key} ${theme.value}`, 'aria-label': theme.name, onclick: () => app.set({ [key]: theme.value }),
       }, paper(look, theme.name), h('div', { class: 'name' }, theme.name));
     })),

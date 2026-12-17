@@ -25,7 +25,7 @@ async function open(old) {
   const value = h('textarea', { rows: 4 });
   value.value = old?.value ?? '';
   const put = () => {
-    const place = Math.max(1, Number(order.value) || 1);
+    const place = Math.min(Math.max(99, Math.abs(old?.order ?? 1)), Math.max(1, Math.round(Number(order.value)) || 1));
     const on = !old || old.order > 0;
     return ask('phrases.put', { old, new: { key: key.value.trim(), order: on ? place : -place, value: value.value } });
   };

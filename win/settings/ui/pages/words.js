@@ -1,6 +1,6 @@
 // 用户词库: the lists, what clears them, and the files.
 import { button, choice, confirm, dialog, field, h, link, row, section, toast, waiting } from '../dom.js';
-import { ask, askFile } from '../door.js';
+import { ask, askFile, why } from '../door.js';
 import { day, has, t } from '../text.js';
 import { switchRow } from './methods.js';
 
@@ -119,7 +119,7 @@ async function listed(app, list) {
         got.rows.length === 0 ? h('div', { class: 'empty' }, t(find ? 'words_none_found' : 'word_list_empty')) : got.rows.map((r) => item(app, list, r))),
       ...(left > 0 ? [h('div', { class: 'bar' }, button(t('words_more', Math.min(PAGE, left)), () => {
         view.count += PAGE;
-        fill().catch(() => {});
+        fill().catch((e) => toast(why(e)));
       }))] : []));
   };
   await fill();
@@ -129,11 +129,11 @@ async function listed(app, list) {
     oninput: (e) => {
       if (e.isComposing) return;
       [view.find, view.count] = [e.target.value, PAGE];
-      fill().catch(() => {});
+      fill().catch((e) => toast(why(e)));
     },
     oncompositionend: (e) => {
       [view.find, view.count] = [e.target.value, PAGE];
-      fill().catch(() => {});
+      fill().catch((e) => toast(why(e)));
     },
   });
   const pick = () => {
@@ -259,7 +259,7 @@ export async function words(app) {
   try {
     counts = await ask('words.counts');
   } catch (e) {
-    toast(String(e.message));
+    toast(why(e));
     counts = null;
   }
   const open = (list) => link(t(LISTS[list]), null, counts ? counts[list] : '', () => app.go('words', list));

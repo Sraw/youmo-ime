@@ -47,8 +47,8 @@ function service(app) {
 
 const troubles = (app) => [
   app.state.open && !app.state.keeps && row({ title: t('words_kept'), summary: t('words_elsewhere'), mark: 'err' }),
-  !app.read && row({ title: t('settings_unread'), summary: t('settings_unread_more'), mark: 'err' },
-    button(t('settings_put_by'), () => app.does(async () => t('settings_put_by_done', (await ask('settings.put_by')).name)))),
+  !app.read && row({ title: t('settings_unread'), summary: t(app.broken ? 'settings_unread_more' : 'settings_held'), mark: 'err' },
+    app.broken && button(t('settings_put_by'), () => app.does(async () => t('settings_put_by_done', (await ask('settings.put_by')).name)))),
   app.state.restore?.pending && row({ title: t('restore_waits'), mark: 'warn' }, button(t('go_there'), () => app.go('backup'))),
 ];
 

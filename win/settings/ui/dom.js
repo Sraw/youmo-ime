@@ -14,7 +14,7 @@ export function h(tag, props, ...kids) {
 }
 
 export const button = (text, onclick, kind = '', more = {}) =>
-  h('button', { class: `button ${kind}`, type: 'button', onclick, ...more }, text);
+  h('button', { class: `button ${kind}`, type: 'button', onclick, 'data-id': more['aria-label'] ?? text, ...more }, text);
 
 export const section = (title, ...rows) => [title && h('h2', {}, title), h('div', { class: 'card' }, rows)];
 
@@ -99,6 +99,8 @@ export async function waiting(text, work) {
     return await work;
   } finally {
     clearTimeout(late);
+    // the focus goes back by it
+    if (el.open) el.close();
     el.remove();
   }
 }

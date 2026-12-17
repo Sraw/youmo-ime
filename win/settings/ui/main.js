@@ -1,6 +1,7 @@
 // The window: its pages on the left, one of them shown.
 import { button, h, toast } from './dom.js';
-import { Failed, ask, system, why } from './door.js';
+import { ask, system, why } from './door.js';
+import { placeOf, placed } from './focus.js';
 import { setLanguage, t } from './text.js';
 import { home } from './pages/home.js';
 import { methods } from './pages/methods.js';
@@ -24,27 +25,30 @@ export const app = {
   settings: {},
   methods: { on: [], all: [] },
   read: true,
+  broken: false,
   // a page within the page, as a list of words
   at: null,
 
   took(answer) {
-    Object.assign(app, { settings: answer.settings, methods: answer.methods, read: answer.read });
+    Object.assign(app, { settings: answer.settings, methods: answer.methods, read: answer.read, broken: answer.broken });
     setLanguage(app.settings.app_language?.is, app.system.locale);
   },
 
   is: (key) => app.settings[key]?.is,
 
   async set(values, methods) {
+    const from = place();
     try {
       app.took(await ask('settings.set', { values, ...(methods && { methods }) }));
     } catch (e) {
       toast(why(e));
     }
-    await show();
+    await show(from);
   },
 
   async go(page, at = null) {
     [current, app.at] = [page, at];
+    if (!nav.contains(document.activeElement)) document.activeElement?.blur();
     main.scrollTop = 0;
     await show();
     main.scrollTop = 0;
@@ -52,13 +56,14 @@ export const app = {
 
   // `work` done, what it gives said, and the page made anew
   async does(work) {
+    const from = place();
     try {
       const said = await work();
       if (typeof said === 'string') toast(said);
     } catch (e) {
       toast(why(e));
     }
-    await show();
+    await show(from);
   },
 };
 
@@ -71,7 +76,7 @@ function side() {
     words: 'my_words', phrases: 'custom_phrases', quick: 'quick_phrases', backup: 'user_data',
   };
   nav.replaceChildren(h('div', { class: 'name' }, t('app')), ...Object.entries(names).map(([page, name]) =>
-    h('button', { type: 'button', 'aria-current': page === current && 'page', onclick: () => app.go(page) }, t(name))));
+    h('button', { type: 'button', 'data-id': `nav ${page}`, 'aria-current': page === current && 'page', onclick: () => app.go(page) }, t(name))));
   document.title = `${t('app')} · ${t(names[current])}`;
 }
 
@@ -80,8 +85,11 @@ async function refresh() {
   app.took(await ask('settings'));
 }
 
-/** The page as it is now; only the last one asked for is put up. */
-export async function show() {
+const parts = () => [...document.querySelectorAll('#nav button, #main :is(button, input, select, textarea, summary)')];
+const place = () => placeOf(parts(), document.activeElement);
+
+/** The page as it is now; only the last one asked for is put up. `from`: where the focus was, and is again. */
+export async function show(from) {
   const number = ++shown;
   let made;
   try {
@@ -91,26 +99,26 @@ export async function show() {
     made = failed(e);
   }
   if (number !== shown) return;
-  const [held, top] = [document.activeElement?.dataset?.id, main.scrollTop];
+  const [held, top] = [place() ?? from, main.scrollTop];
   side();
   main.replaceChildren(...[made].flat(Infinity).filter(Boolean));
   main.scrollTop = top;
-  if (held) main.querySelector(`[data-id="${CSS.escape(held)}"]`)?.focus();
+  if (!document.querySelector('dialog')) placed(parts(), held)?.focus({ preventScroll: true });
 }
 
 function failed(e) {
-  const noProcess = e instanceof Failed && e.said.error === 'no_process';
   return [
     h('h1', {}, t('app')),
     h('div', { class: 'card' }, h('div', { class: 'empty' },
-      h('p', { class: 'err' }, noProcess && app.system.elevated ? t('e_elevated') : why(e)),
+      h('p', { class: 'err' }, why(e)),
       button(t('again'), () => show(), 'first'))),
   ];
 }
 
 // what the engine's process says changes by itself too: a pack put in, an engine started again
 async function poll() {
-  if (document.hidden || document.querySelector('dialog')) return;
+  // a page made anew would take what is typed with it
+  if (document.hidden || document.querySelector('dialog') || document.activeElement?.matches('textarea, input')) return;
   try {
     const now = await ask('state');
     if (JSON.stringify(now) !== JSON.stringify(app.state)) await show();
