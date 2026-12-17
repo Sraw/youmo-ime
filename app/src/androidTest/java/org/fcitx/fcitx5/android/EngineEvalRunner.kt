@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android
 
+import android.content.Context
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.CoroutineStart
@@ -58,6 +59,14 @@ class EngineEvalRunner {
     // -e evalGrouped: codes as that grouped keyboard sends them (see GROUPED and [wired])
     private var grouped: String? = null
 
+    // [name].log of [dir] as the learning record, before the host opens it
+    private fun useHistory(name: String, dir: File, context: Context) {
+        val from = File(dir, "$name.log")
+        require(from.isFile) { "evalHistory $name: no $from (run-on-device.sh HISTORY=<file.txt> makes and pushes one)" }
+        from.copyTo(File(File(context.filesDir, ENGINE_USER_DIR).apply { mkdirs() }, LearningFiles.LOG), overwrite = true)
+        android.util.Log.i("EngineEvalRunner", "history $name: ${from.length()} bytes")
+    }
+
     @Test
     fun run() {
         val args = InstrumentationRegistry.getArguments()
@@ -79,12 +88,7 @@ class EngineEvalRunner {
         val dir = checkNotNull(context.getExternalFilesDir("eval")) { "external storage unavailable" }
         val samples = samples(File(dir, "$set.tsv").takeIf { it.isFile }?.bufferedReader() ?: testContext.assets.open("$set.tsv").bufferedReader())
         val out = File(dir, "$set-$ime${level?.let { "-${it.key.lowercase()}" } ?: ""}${if (unpinned) "-unpinned" else ""}.tsv")
-        history?.let { name ->
-            val from = File(dir, "$name.log")
-            require(from.isFile) { "evalHistory $name: no $from (run-on-device.sh HISTORY=<file.txt> makes and pushes one)" }
-            from.copyTo(File(File(context.filesDir, ENGINE_USER_DIR).apply { mkdirs() }, LearningFiles.LOG), overwrite = true)
-            android.util.Log.i("EngineEvalRunner", "history $name: ${from.length()} bytes")
-        }
+        history?.let { useHistory(it, dir, context) }
         val pinBefore = BigCorePin.enabled
         BigCorePin.enabled = !unpinned
         val fcitx = KotlinHost(context)
