@@ -1174,6 +1174,10 @@
         <item>Hour in Chinese, 12-hour clock</item>
         <item>Minute in Chinese</item>
         <item>Second in Chinese</item>
+        <item>Lunar year (stem and branch)</item>
+        <item>Zodiac animal of the lunar year</item>
+        <item>Lunar month</item>
+        <item>Lunar day</item>
     </string-array>
     <string name="long_press_make_first">Make first</string>
     <string name="long_press_move_left">Move left</string>

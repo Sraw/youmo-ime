@@ -14,6 +14,7 @@ import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButton
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.phrase.TextVariables
+import org.fcitx.fcitx5.android.engine.rs.RustTextVariables
 import org.fcitx.fcitx5.android.utils.styledColor
 import splitties.views.dsl.core.add
 import splitties.views.dsl.core.lParams
@@ -79,7 +80,7 @@ class TextVariableHelp(
         val at = now()
         val words = ctx.resources.getStringArray(R.array.text_variable_descriptions)
         val names = TextVariables.NAMES
-        val rows = names.mapIndexed { i, name -> "\${$name}  ${words.getOrElse(i) { "" }}  ${TextVariables.expand("\${$name}", at)}" }
+        val rows = names.mapIndexed { i, name -> "\${$name}  ${words.getOrElse(i) { "" }}  ${RustTextVariables.at("\${$name}", at)}" }
         AlertDialog.Builder(ctx)
             .setTitle(R.string.text_variables_insert)
             .setItems(rows.toTypedArray()) { _, i ->
@@ -94,7 +95,7 @@ class TextVariableHelp(
 
     companion object {
         fun typedNow(ctx: Context, template: String, now: Calendar): String =
-            TextVariables.expand(template, now).let { if (it.isEmpty()) ctx.getString(R.string.text_variables_nothing) else ctx.getString(R.string.text_variables_now, it) }
+            RustTextVariables.at(template, now).let { if (it.isEmpty()) ctx.getString(R.string.text_variables_nothing) else ctx.getString(R.string.text_variables_now, it) }
 
         /** A line each ([TextVariables.problems]); empty for none. */
         fun problemsOf(ctx: Context, template: String): String = TextVariables.problems(template).joinToString("\n") {

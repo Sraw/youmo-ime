@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.scene
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.phrase.TextVariables
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.engine.table.TableRoots
@@ -28,6 +29,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TextBoardSceneTest {
+    private val noVariables = TextVariables.Fill { t, _ -> error("filled in: $t") }
 
     private val theme = SceneData.theme("material-light.xml")
 
@@ -176,7 +178,7 @@ class TextBoardSceneTest {
         val names = SceneMarks.names(SceneData.qwerty) + setOf("t9/2", "t9/3", "t9/4", "fn/period")
         assertTrue("full/q" in names && "fn/space" in names && "fn/return" in names)
         val firsts = mapOf("fn/comma" to "!", "t9/3" to null, "t9/4" to "hello")
-        val m = SceneMarks.settings(slots, KeySwipe.Ways.Both, KeyMarks.At.BottomLeft, KeyMarks.At.Bottom, true, names, firsts)
+        val m = SceneMarks.settings(slots, KeySwipe.Ways.Both, KeyMarks.At.BottomLeft, KeyMarks.At.Bottom, true, names, firsts, fill = noVariables)
         assertEquals("whole, two characters and an ellipsis, then one, where it has no room", MarkContent.Text("hello", "he…", MarkContent.Text.SIGN, named = true, shortest = "h…"), m.shortcuts["full/q:down"])
         assertEquals("no first known: nothing", MarkContent.Empty, m.shortcuts["full/q:up"])
         assertEquals(MarkContent.Empty, m.shortcuts["full/a:down"])
@@ -194,10 +196,10 @@ class TextBoardSceneTest {
         assertEquals(KeyMarks.At.Bottom, m.downAt)
         assertTrue(m.charShortcuts && m.upOn && m.downOn && m.firstUp)
         // the built-in ones as SlotDefaults names them
-        val preset = SceneMarks.settings(SwipeSlots.Default, KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, names)
+        val preset = SceneMarks.settings(SwipeSlots.Default, KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, names, fill = noVariables)
         assertEquals(MarkContent.Icon("select-all"), preset.shortcuts["full/a:down"])
         assertEquals(MarkContent.Icon("cursor-move"), preset.shortcuts["fn/space:up"])
-        val flipped = SceneMarks.settings(SwipeSlots.Default.flippedAll(listOf("fn/space")), KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, names)
+        val flipped = SceneMarks.settings(SwipeSlots.Default.flippedAll(listOf("fn/space")), KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, names, fill = noVariables)
         assertFalse(flipped.firstUp)
         assertEquals(MarkContent.Icon("select-all"), flipped.shortcuts["full/a:up"])
         assertEquals(MarkContent.Icon("cursor-move"), flipped.shortcuts["fn/space:down"])
@@ -205,11 +207,11 @@ class TextBoardSceneTest {
 
     @Test
     fun theWaysOnAndTheRoomForShortcuts() {
-        val off = SceneMarks.settings(SwipeSlots.Default, KeySwipe.Ways(up = true, down = false), KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, setOf("full/a"))
+        val off = SceneMarks.settings(SwipeSlots.Default, KeySwipe.Ways(up = true, down = false), KeyMarks.At.TopRight, KeyMarks.At.TopLeft, true, setOf("full/a"), fill = noVariables)
         assertTrue(off.upOn)
         assertFalse(off.downOn)
         // a table's roots take the room
-        assertFalse(SceneMarks.settings(SwipeSlots.Default, KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, false, setOf("full/a")).charShortcuts)
+        assertFalse(SceneMarks.settings(SwipeSlots.Default, KeySwipe.Ways.Both, KeyMarks.At.TopRight, KeyMarks.At.TopLeft, false, setOf("full/a"), fill = noVariables).charShortcuts)
     }
 
     @Test

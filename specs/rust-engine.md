@@ -362,7 +362,9 @@ per line.
   `StrokeWords`, `StrokeFinder`, `StrokeFilter`; the sessions `StrokeSession`, `StrokeLookup` over another
   session and `StrokeFilterSession`, `StrokeFilter` as a session, with the 展开候选 bar's filters: tones, lone characters of the first syllable, 逐字 strokes (`StrokeMode`), and a table's
   and 笔画's candidates wrapped in it with no stroke keys of their own (`FilterAct`, typist's `filter:` keys); `session_dump`), `phrase` (`Chaizi`, `ShuangpinParts`, `KeyedParts`,
-  `CustomPhrases`, `PhraseBook`, `TextVariables` with the clock passed in, `CommonWords`, `CommonWordBook`,
+  `CustomPhrases`, `PhraseBook`, `TextVariables` with the clock passed in (its lunar days, `Lunar`, from `lunar_years.rs`,
+  the months of 1900 to 2100 that `tools/lunar_years.py` works out by GB/T 33661-2017 from JPL's DE440 and `--check`s against
+  the Hong Kong Observatory's tables: they part over 2057-09 and 2097-08 alone), `CommonWords`, `CommonWordBook`,
   `EmojiData`, `EmojiCandidates`, `AsideCandidates`), `reading` (`ReadingTable`, `ToneMark` with the few
   compositions pinyin needs in place of Java's `Normalizer`, `Zhuyin`, `CharReadings`, `CandidateReadings`,
   `CharCard`, `WordCard`, `CandidateCard`), `english` (`EnglishData`, `EnglishDecoder`, `Autocorrect`,

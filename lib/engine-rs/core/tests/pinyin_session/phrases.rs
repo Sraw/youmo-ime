@@ -198,7 +198,7 @@ fn the_built_in_dates_are_full_pinyins_and_go_with_their_switch() {
 fn the_word_date_brings_the_dates_once_and_as_the_switch_has_it() {
     let l = Learner::new(few_words());
     let built_in = book("", CustomPhrases::built_in()).0;
-    let dates = ["2026年10月17日", "2026-10-17", "二〇二六年十月十七日"];
+    let dates = ["2026年10月17日", "2026-10-17", "二〇二六年十月十七日", "农历丙午年九月初八"];
     for mut s in [l.letters(|p| dated(p, &built_in)), l.ziranma(|p| dated(p, &built_in))] {
         let page = shown(&s.keys("riqi"));
         assert_eq!(page[0], "日期");

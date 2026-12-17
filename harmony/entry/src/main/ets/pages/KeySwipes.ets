@@ -88,7 +88,7 @@ const PET_GESTURES: string[] = ['轻点', '双击', '划一下'];
 // Android's text_variable_descriptions, in TextVariables.NAMES' order
 const VARIABLE_WORDS: string[] = ['年', '两位年', '月', '两位月', '日', '两位日', '星期（数字，周日是 0）', '24 小时制的时', '12 小时制的时',
   '上午还是下午（AM/PM）', '上午还是下午', '分', '秒', '中文年', '中文两位年', '中文月', '中文日', '中文星期', '中文时（24 小时制）',
-  '中文时（12 小时制）', '中文分', '中文秒'];
+  '中文时（12 小时制）', '中文分', '中文秒', '农历年（干支）', '生肖', '农历月', '农历日'];
 
 const WAY_NAMES: Record<string, string> = { 'up': '上滑', 'down': '下滑', 'left': '左滑', 'right': '右滑' };
 

@@ -302,3 +302,16 @@ pub(crate) fn unescape(text: &str) -> String {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_text_of_variables_types_the_lunar_day_it_is_swiped() {
+        let text = "$zodiac_cn年$lunar_month_cn$lunar_day_cn";
+        assert_eq!(typed(text, true, &Now::new(2026, 12, 16, 23, 59, 59)), "马年冬月初八");
+        assert_eq!(typed(text, true, &Now::new(2026, 12, 17, 0, 0, 0)), "马年冬月初九");
+        assert_eq!(typed(text, false, &Now::new(2026, 12, 17, 0, 0, 0)), text);
+    }
+}
