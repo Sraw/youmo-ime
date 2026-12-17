@@ -126,10 +126,18 @@ mod attack {
 
     fn greet(place: &Place, client: u64) -> Option<End> {
         let mut end = pipe::open(&place.pipe).ok()?;
-        let hello = Request::Hello { proto: youmo_wire::PROTO, client, version: String::new() };
-        end.send(&Envelope { seq: 1, expires_ms: u64::MAX, request: hello }.frame(), 1_000)?;
-        Reply::read(&end.receive(5_000)?)?;
+        hello(&mut end, client, 1)?;
         Some(end)
+    }
+
+    // the mode it is greeted with
+    fn hello(end: &mut End, client: u64, seq: u64) -> Option<bool> {
+        let request = Request::Hello { proto: youmo_wire::PROTO, client, version: String::new() };
+        end.send(&Envelope { seq, expires_ms: u64::MAX, request }.frame(), 1_000)?;
+        match Reply::read(&end.receive(5_000)?)?.answer {
+            Answer::Welcome { chinese, .. } => Some(chinese),
+            _ => None,
+        }
     }
 
     fn flood(connections: usize, time: Duration) {
@@ -149,11 +157,13 @@ mod attack {
     }
 
     fn spy(time: Duration) {
-        let Some(mut end) = Place::read().and_then(|p| greet(&p, 300)) else { return println!("no engine") };
-        let (start, mut seq, mut asked, mut told) = (Instant::now(), 2, 0, 0);
+        let Some(place) = Place::read() else { return println!("no engine") };
+        let Some(mut end) = greet(&place, 300) else { return println!("not greeted") };
+        let (start, mut seq, mut asked, mut greeted, mut told) = (Instant::now(), 2, 0, 0, 0);
         let (context, page, field) = (1, 1, Field::default());
         let key = Key { sym: 'a' as i32, ..Key::default() };
         while start.elapsed() < time {
+            let mut mode = None;
             for request in [
                 Request::MenuPick { context: None, id: "x".into() },
                 Request::MenuPick { context: Some(context), id: "x".into() },
@@ -169,6 +179,7 @@ mod attack {
                 Request::Focus { context: Some(context), field },
                 Request::Reset { context },
                 Request::Menu,
+                Request::Mode { context: None, chinese: true },
             ] {
                 let envelope = Envelope { seq, expires_ms: u64::MAX, request };
                 if end.send(&envelope.frame(), 1_000).is_none() {
@@ -176,18 +187,31 @@ mod attack {
                 }
                 seq += 1;
                 asked += 1;
-                let reply = end.receive(1_000).and_then(|b| Reply::read(&b));
-                if let Some(Reply { answer: Answer::Shown(s), .. }) = reply
-                    && s != (Shown { chinese: s.chinese, ..Shown::default() })
-                    // what it typed itself while no program in front held the field
-                    && (s.preedit.is_empty() || s.preedit.chars().any(|c| c != 'a' && c != ' '))
-                {
+                let answer = end.receive(1_000).and_then(|b| Reply::read(&b)).map(|r| r.answer);
+                if let Some(Answer::Shown(s)) = &answer {
+                    mode = Some(s.chinese);
+                    if *s != (Shown { chinese: s.chinese, ..Shown::default() })
+                        // what it typed itself while no program in front held the field
+                        && (s.preedit.is_empty() || s.preedit.chars().any(|c| c != 'a' && c != ' '))
+                    {
+                        told += 1;
+                        println!("{:?}: {s:?}", envelope.request);
+                    }
+                }
+            }
+            // greeted with another mode than it was just told, it knows of the field in front; on a connection of its
+            // own, and once more on that one
+            let Ok(mut other) = pipe::open(&place.pipe) else { continue };
+            for seq in [1, 2] {
+                let Some(chinese) = hello(&mut other, 301, seq) else { break };
+                greeted += 1;
+                if mode != Some(chinese) {
                     told += 1;
-                    println!("{:?}: {s:?}", envelope.request);
+                    println!("greeted {seq}: {chinese}, and told {mode:?}");
                 }
             }
         }
-        println!("{asked} asked, {told} told something");
+        println!("{asked} asked, {greeted} greeted, {told} told something");
     }
 
     fn grab(time: Duration) {

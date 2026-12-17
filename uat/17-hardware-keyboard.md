@@ -593,6 +593,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W51 [P0] Windows：后台的程序读不到前台在打什么
 - **前提**：B0-Windows。
-- **操作**：跑 `youmo-attack.exe user spy 9`，这 9 秒里在记事本按 n i h a o，右键点候选，Esc，空格；再用 `youmo-attack.exe container spy 9` 来一遍。
-- **预期**：两次都说「0 told something」；记事本里打的字都对。
-- **Rust**：youmo-desk 的 `tests::a_program_behind_is_told_nothing_of_the_one_in_front`。
+- **操作**：跑 `youmo-attack.exe user spy 9`，这 9 秒里在记事本按 n i h a o，右键点候选，Esc，空格；再用 `youmo-attack.exe container spy 9`
+  来一遍；两种各再跑一次，这次在一个 WPF 窗口里两个框之间来回点，各按几个字母：一个是普通的，
+  一个写了 `InputScope="Password"`（系统自己的密码框和 Edge 的不告诉引擎，试不出来）。
+- **预期**：四次都说「0 told something」，greeted 不是 0；前台打的字都对，写了密码的框里是字母。
+- **Rust**：youmo-desk 的 `tests::a_program_behind_is_told_nothing_of_the_one_in_front`、
+  `tests::a_secret_field_in_front_is_not_told_of_behind`、`tests::a_program_gets_the_same_answers_whatever_another_typed_before`。
