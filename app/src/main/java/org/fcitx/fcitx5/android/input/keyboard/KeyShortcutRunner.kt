@@ -11,7 +11,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.rs.RustShortcutCommands
-import org.fcitx.fcitx5.android.host.HostCore
+import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.editing.InputConnectionEditor
@@ -82,7 +82,7 @@ class KeyShortcutRunner(
             shift = shift,
         )
 
-        override fun retype(typed: HostCore.Retyping, failed: () -> Unit) {
+        override fun retype(typed: Retyping, failed: () -> Unit) {
             val keyboard = keyboardOf(typed.im)
             service.postFcitxJob {
                 if (!retype(typed, keyboard)) ContextCompat.getMainExecutor(service).execute(failed)
@@ -104,8 +104,8 @@ class KeyShortcutRunner(
 
     fun run(shortcut: KeyShortcut) = commands.run(shortcut)
 
-    /** [KeyShortcutCommands.clear]. */
-    fun clear(typing: HostCore.Retyping?, field: Any? = service.startedField) = commands.clear(typing, field)
+    /** The field's text, put back by 撤销 or 恢复. */
+    fun clear(typing: Retyping?, field: Any? = service.startedField) = commands.clear(typing, field)
 
     fun restore() = commands.restore()
 
@@ -144,7 +144,7 @@ class KeyShortcutRunner(
     }
 
     companion object {
-        /** What was typed is typed again on the same alone ([HostCore.retype]). */
+        /** What was typed is typed again on the same alone, as the host does it. */
         fun keyboardOf(im: String): ImKeyboards.TypedWith =
             RustImKeyboards.typedWith(im, AppPrefs.getInstance().keyboard.imKeyboards(), EngineState.shuangpinScheme)
     }

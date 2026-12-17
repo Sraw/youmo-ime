@@ -43,3 +43,31 @@ pub fn choose(key: SoundKey, given: &[SoundKey], loaded: &[SoundKey], percent: i
         None => Choice::System { key: system, volume: system_volume(percent) },
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Choice, SYSTEM_VOLUME, choose};
+    use youmo_scene::theme::sound_key::SoundKey::{self, Backspace, Enter, Letter, Space};
+
+    // @Uat("ST-87")
+    #[test]
+    fn the_themes_sound_of_the_class_else_its_letter_else_the_systems() {
+        let all: &[SoundKey] = &[Letter, Space, Enter, Backspace];
+        let theme = |key, volume| Choice::Theme { key, volume };
+        let system = |key, volume| Choice::System { key, volume };
+        for (key, given, loaded, percent, click, choice) in [
+            (Space, all, all, 0, Space, theme(Space, 0.5)),
+            (Enter, all, all, 90, Enter, theme(Enter, 0.9)),
+            (Backspace, &[Letter], &[Letter], 20, Backspace, theme(Letter, 0.2)),
+            (Enter, &[Space], &[Space], 0, Enter, system(Enter, SYSTEM_VOLUME)),
+            // given but not loaded: the system's, not the theme's letter
+            (Space, all, &[Letter], 50, Space, system(Space, 0.5)),
+            (Space, &[Letter], &[], 0, Space, system(Space, SYSTEM_VOLUME)),
+            // a key of another click than its class's
+            (Enter, all, all, 0, Letter, theme(Enter, 0.5)),
+            (Enter, &[], &[], 0, Letter, system(Letter, SYSTEM_VOLUME)),
+        ] {
+            assert_eq!(choice, choose(key, given, loaded, percent, click), "{key:?} {given:?} {loaded:?} {percent}");
+        }
+    }
+}

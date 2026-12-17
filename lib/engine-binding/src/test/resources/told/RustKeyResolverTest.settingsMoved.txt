@@ -1,0 +1,61 @@
+@2 []
+@2 []
+@2 []
+@2 []
+@2 []
+@2 []
+@2 []
+@2 []
+@2\nfull/a	set	*	1	2 []
+@2\nfull/a	set	*	1	2 []
+@2\nfull/a	set	*	1	2 []
+@2\nfull/a	set	*	1	2 []
+@2\nfn/comma	set	*	。	、 []
+@2\nfn/comma	set	*	。	、 []
+@2\nfn/comma	set	*	。	、 []
+@2\nfn/comma	set	*	。	、 []
+@2\nfull/q	off []
+@2\nfull/q	off []
+@2\nfull/q	off []
+@2\nfull/q	off []
+@3\nfn/other	off\nfn/space	off\nfull/;	set	*	v|ab	|。	v|1\nfull/z	set	!	r|1	|ab\nstroke/1	set	!	|:\nt9/5	set	!	r|ab
+@1	first-down\nfull/a.down	voice\nluan17/h.up	voice\nluan17/h.up.look	text\nluan17/h.up.label	短\nfn/space.up	text:hi\nzy9/1.up	copy\nzy9/1.up.look	text\nzy9/1.up.label	短\nfn/other.up	text:hi
+Swipes(slots=@1	first-down, up=false, down=false, upAt=Left, downAt=Left)
+@3\nfull/;	set	*	v|。\nfull/z	set	:1	|$no\nk14/qw	set	:1	r|a\nluan17/h	off\nstroke/1	off\nt9/1	off
+@1	first-down\nfn/period.down	vtext:$minute\nt9/5.up	vtext:$minute\nfull/a.down	none\nfull/q.down	copy\nfull/q.down.look	text\nfull/q.down.label	短\nfull/z.down	none\nluan17/q.down	copy\nluan17/q.down.look	text\nluan17/q.down.label	短
+Swipes(slots=@1	first-up\nfull/q.down	copy, up=true, down=true, upAt=Right, downAt=Left)
+@3\nfn/other	off\nfn/space	off\nfull/q	set	*	v|:\nk18/l	off\nluan17/q	set	*	v|:\nstroke/1	set	!	v|,	r|ab\nt9/1	set	*	r|a
+@1	first-up\nt9/5.down	first\nt9/1.up	vtext:$minute\nfn/space.up	vtext:$minute\nfn/space.up.label	短\nfull/z.up	text:hi\nstroke/1.up	vtext:$minute\nfn/other.up	vtext:$minute\nfn/other.up.label	短
+Swipes(slots=@1	first-up\nfn/space.up	voice\nfull/a.down	paste, up=true, down=false, upAt=Top, downAt=TopRight)
+@3\nfn/comma	set	!	v|ß	r|😀\nfull/a	set	*	r|。\nfull/q	off\nfull/z	set	*	r|ab\nluan17/q	off\nt9/5	set	*	v|:	v|😀
+@1	first-up\nt9/1.down	text:hi\nt9/1.down.label	短\nfn/space.up	vtext:$minute\nfn/space.up.label	短\nk14/qw.up	copy\nnum/1.down	voice\nstroke/1.down	text:hi\nstroke/1.down.label	短\nfn/other.up	vtext:$minute\nfn/other.up.label	短
+Swipes(slots=@1	first-up\nfn/space.up	voice\nfull/a.down	paste, up=true, down=true, upAt=None, downAt=BottomRight)
+@3\nfn/other	set	*	|$no\nfn/period	set	:1	|:\nfn/space	set	*	|$no\nfull/;	set	!	r|ß	|1	r|ab\nstroke/1	set	*	v|a\nt9/5	set	*	r|😀
+null
+Swipes(slots=@1	first-up, up=true, down=true, upAt=TopRight, downAt=None)
+@3\nfn/backspace	set	*	|ß	r|$no\nfn/other	set	!	v|😀	r|A\nfn/space	set	!	v|😀	r|A\nfull/a	set	!	r|ß	|A\nfull/z	off\nstroke/1	off\nt9/1	off
+@1	first-up\nstroke/1.up	voice\nfull/z.down	voice\nzy9/1.down	first\nfull/q.up	voice\nluan17/q.up	voice
+Swipes(slots=@1	first-up\nfn/space.up	voice\nfull/a.down	paste, up=true, down=true, upAt=TopLeft, downAt=Top)
+@3\nfn/comma	set	!	|a	v|ß\nfull/;	off\nfull/a	set	!	v|A	v|ß\nfull/q	set	:1	|$minute\nluan17/q	set	:1	|$minute\nnum/1	off
+null
+Swipes(slots=@1	first-down, up=true, down=true, upAt=BottomRight, downAt=BottomLeft)
+null
+@1	first-up\nfn/backspace.up	text:hi\nfn/period.down	copy\nfn/period.down.look	text\nfn/period.down.label	短\nfull/z.up	voice\nfull/z.up.look	text\nfull/z.up.label	短\nfn/space.down	first\nk14/qw.down	first\nfn/other.down	first
+Swipes(slots=@1	first-up, up=true, down=true, upAt=Bottom, downAt=BottomLeft)
+@3\nfn/comma	set	!	|a\nfull/;	set	:1	|A	r|:\nfull/q	set	!	v|:	r|ab\nluan17/q	set	!	v|:	r|ab\nstroke/1	off\nzy9/1	off
+@1	first-down\nfn/backspace.down	text:hi\nfn/backspace.down.label	短\nzy9/1.up	vtext:$minute\nfull/q.down	text:hi\nfull/q.down.label	短\nluan17/h.down	voice\nluan17/h.down.look	text\nluan17/h.down.label	短\nfn/period.down	voice\nfn/period.down.look	text\nfn/period.down.label	短\nluan17/q.down	text:hi\nluan17/q.down.label	短
+Swipes(slots=@1	first-up, up=true, down=true, upAt=Right, downAt=TopLeft)
+@3\nfn/comma	set	!	v|a\nfull/;	set	:1	v|,	|1\nfull/a	set	*	|,	|。	|ß\nstroke/1	off\nt9/1	off\nzy9/1	off
+null
+Swipes(slots=@1	first-up\nfn/space.up	voice\nfull/a.down	paste, up=true, down=true, upAt=Left, downAt=TopLeft)
+@3\nfn/backspace	set	:1	r|a	v|$minute\nfn/period	set	:1	v|。\nfull/a	set	:1	v|,\nfull/q	off\nluan17/q	off\nzy9/1	off
+@1	first-up\nfull/q.up	none\nfull/a.up	vtext:$minute\nfull/a.up.label	短\nk14/qw.down	copy\nfull/;.down	voice\nluan17/h.down	voice\nluan17/h.down.look	text\nluan17/h.down.label	短\nluan17/q.up	none
+Swipes(slots=@1	first-down\nfn/space.up	voice\nfull/a.up	paste, up=true, down=true, upAt=Left, downAt=Top)
+@3\nfn/other	off\nfn/period	off\nfn/space	off\nfull/a	set	*	r|:\nstroke/1	set	!	r|😀\nzy9/1	set	!	r|$minute
+@1	first-up\nfull/z.down	copy\nfull/z.down.look	text\nfull/z.down.label	短\nnum/1.up	copy\nfull/q.up	vtext:$minute\nluan17/q.up	vtext:$minute
+Swipes(slots=@1	first-down\nfull/q.up	copy, up=false, down=true, upAt=Top, downAt=BottomLeft)
+null
+@1	first-up\nfull/z.down	voice\nfull/z.down.look	text\nfull/z.down.label	短\nnum/1.up	text:hi\nfn/space.up	voice\nfn/space.up.look	text\nfn/space.up.label	短\nfn/backspace.up	text:hi\nfn/backspace.up.label	短\nfn/other.up	voice\nfn/other.up.look	text\nfn/other.up.label	短
+Swipes(slots=@1	first-down\nfull/q.up	copy, up=true, down=true, upAt=TopLeft, downAt=Right)
+null
+410 more, de1e8c2f97dfac8521704102c0e9f8824b57756b8f0e639738ca44ad21def769

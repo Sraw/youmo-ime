@@ -2,19 +2,18 @@
 import re
 from pathlib import Path
 
-SYLLABLES_KT = (Path(__file__).resolve().parents[2]
-                / 'lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/pinyin/Syllables.kt')
+SYLLABLES_RS = Path(__file__).resolve().parents[2] / 'lib/engine-rs/core/src/pinyin/syllables.rs'
 # latin_counts.py's first line, the FineWeb shards counted: latin.words credits them (ODC-By)
 SHARDS = '# shards:'
 
 
 def syllables():
-    """The engine's syllables, as Syllables.kt's SPELLINGS lists them: a reading of any other cannot be packed."""
-    source = SYLLABLES_KT.read_text(encoding='utf-8')
-    listed = re.search(r'SPELLINGS =((?:\s*"[^"]*"\s*\+)*\s*"[^"]*")', source)
+    """The engine's syllables, as syllables.rs's SPELLINGS lists them: a reading of any other cannot be packed."""
+    source = SYLLABLES_RS.read_text(encoding='utf-8')
+    listed = re.search(r'SPELLINGS: &str = "([^"]*)"', source)
     if not listed:
-        raise SystemExit(f'{SYLLABLES_KT}: no SPELLINGS = "..." to read the syllables from')
-    return set(''.join(re.findall(r'"([^"]*)"', listed.group(1))).split())
+        raise SystemExit(f'{SYLLABLES_RS}: no SPELLINGS: &str = "..." to read the syllables from')
+    return set(listed.group(1).replace('\\\n', ' ').split())
 
 
 def rows(path):

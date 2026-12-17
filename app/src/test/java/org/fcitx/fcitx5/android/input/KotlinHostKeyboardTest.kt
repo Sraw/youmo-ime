@@ -10,14 +10,14 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.core.ScriptedEngine
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.input.keys.KeyLists
-import org.fcitx.fcitx5.android.input.keys.UserList
-import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.input.keys.KeyLists
+import org.fcitx.fcitx5.android.input.keys.UserList
+import org.fcitx.fcitx5.android.scene.keys.KeyId
+import org.fcitx.fcitx5.android.uat.keyLists
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -41,13 +41,12 @@ class KotlinHostKeyboardTest {
     }
     private val h get() = host.h
     private val fcitx get() = host.fcitx
-    private lateinit var engine: ScriptedEngine
 
     private val keyboard get() = AppPrefs.getInstance().keyboard
 
     // settings set first: they are read when the keyboard is made
     private fun start(im: String? = null) {
-        host.up({ ScriptedEngine(it).also { engine = it } })
+        host.up()
         h.start()
         if (im == null) return
         h.service.postFcitxJob {
@@ -63,7 +62,7 @@ class KotlinHostKeyboardTest {
     }
 
     private fun setList(key: String, vararg symbols: String) =
-        AppPrefs.getInstance().internal.keyLists.setValue(KeyLists.of(mapOf(KeyId(key) to UserList(off = false, items = symbols.toList()))).serialize())
+        AppPrefs.getInstance().internal.keyLists.setValue(keyLists(mapOf(KeyId(key) to UserList(off = false, items = symbols.toList()))).serialize())
 
     private fun shownText(text: String): View? =
         KeyboardHarness.all(h.inputView).firstOrNull { it is TextView && it.text.toString() == text && h.shown(it) }
@@ -73,8 +72,8 @@ class KotlinHostKeyboardTest {
         start()
         "nihao".forEach { h.tap(h.key(it.toString())) }
         // the keys' jobs run in turn on the host: all five typed before the tap
-        host.until("the five letters typed", { "preedit [${fcitx.inputPanelCached.preedit}]" }) { fcitx.inputPanelCached.preedit.toString() == "nihao" }
-        host.until("the candidates on the bar", { "preedit [${fcitx.inputPanelCached.preedit}] im ${fcitx.inputMethodEntryCached.uniqueName} bar ${h.texts().take(8)} engine ${engine.events}" }) {
+        host.until("the five letters typed", { "preedit [${fcitx.inputPanelCached.preedit}]" }) { fcitx.inputPanelCached.preedit.toString() == "ni hao" }
+        host.until("the candidates on the bar", { "preedit [${fcitx.inputPanelCached.preedit}] im ${fcitx.inputMethodEntryCached.uniqueName} bar ${h.texts().take(8)}" }) {
             shownText("你好") != null
         }
         var tapped = shownText("你好")!!
@@ -82,7 +81,7 @@ class KotlinHostKeyboardTest {
         h.tap(tapped)
         host.until("the commit in the field") { h.field.text.toString() == "你好" }
         assertEquals("你好", h.field.text.toString())
-        host.until("the bar cleared", { "bar ${h.texts().take(12)} engine ${engine.events} preedit [${host.preedit}]" }) { shownText("你") == null }
+        host.until("the bar cleared", { "bar ${h.texts().take(12)} preedit [${host.preedit}]" }) { shownText("你") == null }
         assertTrue(fcitx.inputPanelCached.preedit.toString().isEmpty())
     }
 

@@ -28,8 +28,7 @@ internal fun packed(range: CursorRange?): Long =
 private fun range(packed: Long) = if (packed == NONE) null else CursorRange((packed shr Int.SIZE_BITS).toInt(), packed.toInt())
 
 /**
- * 滑选's steps, decided by the board crate's `SwipeSelection` through plain JNI (the ffi crate's `edit_door.rs`), as
- * ime-core's [SwipeSelection]. Main thread only; nothing calls back. Where the library did not load nothing is selected.
+ * 滑选's steps, decided by the board crate's `SwipeSelection` through plain JNI (the ffi crate's `edit_door.rs`). Main thread only; nothing calls back. Where the library did not load nothing is selected.
  */
 @Suppress("TooManyFunctions")
 class RustSwipeSelection {
@@ -48,31 +47,24 @@ class RustSwipeSelection {
 
     private fun bit(on: Boolean) = if (on) 1L else 0L
 
-    /** [SwipeSelection.reached]. */
     fun reached(): Int = call(REACHED).toInt()
 
-    /** [SwipeSelection.end]. */
     fun end(reported: CursorRange?, settled: Boolean): CursorRange? = range(call(END, packed(reported), bit(settled)))
 
-    /** [SwipeSelection.cancel]. */
     fun cancel(reported: CursorRange?, settled: Boolean): CursorRange? = range(call(CANCEL, packed(reported), bit(settled)))
 
-    /** [SwipeSelection.begin]. */
     fun begin(touch: Int, selection: CursorRange, read: ClearedText.Read?): CursorRange? =
         range(call(BEGIN, packed(selection), touch.toLong(), read?.let { packed(it.field, it.at) }))
 
-    /** [SwipeSelection.move]. */
     fun move(steps: Int, reported: CursorRange?, settled: Boolean): CursorRange? =
         range(call(MOVE, packed(reported), (steps.toLong() shl 1) or bit(settled)))
 
-    /** [SwipeSelection.untaken]. */
     val untaken: CursorRange? get() = range(call(UNTAKEN))
 
     val anchorAt: Int get() = (call(PLACES) shr Int.SIZE_BITS).toInt()
     val headAt: Int get() = call(PLACES).toInt()
     val lineable: Boolean get() = told(LINEABLE)
 
-    /** [SwipeSelection.lining]. */
     val lining: Boolean get() = told(LINING)
     val awaitingLines: Boolean get() = told(AWAITING_LINES)
 
@@ -80,24 +72,21 @@ class RustSwipeSelection {
         call(LINE_SENT)
     }
 
-    /** [SwipeSelection.lineLanded]; [read] only where it is needed. */
+    /** [read] only where it is needed. */
     fun lineLanded(reported: CursorRange, read: () -> ClearedText.Read?): CursorRange? {
         val at = packed(reported)
         val now = if (call(LINE_READS, at) == 1L) read() else null
         return range(call(LINE_LANDED, at, read = now?.let { packed(it.field, it.at) }))
     }
 
-    /** [SwipeSelection.linesUnreported]. */
     fun linesUnreported(): CursorRange? = range(call(LINES_UNREPORTED))
 
     fun linesForgotten() {
         call(LINES_FORGOTTEN)
     }
 
-    /** [SwipeSelection.linesWakeAt]. */
     val linesWakeAt: Long get() = call(LINES_WAKE_AT).let { if (it == NONE) SwipeSelection.NEVER else it }
 
-    /** [SwipeSelection.linesWait]. */
     fun linesWait(nowMs: Long, touchEnded: Boolean) {
         call(LINES_WAIT, nowMs, bit(touchEnded))
     }
@@ -106,7 +95,6 @@ class RustSwipeSelection {
         call(LINES_WAIT_DONE)
     }
 
-    /** [SwipeSelection.linesTimedOut]. */
     fun linesTimedOut(nowMs: Long): Boolean? = call(LINES_TIMED_OUT, nowMs).let { if (it == NONE) null else it == 1L }
 
     private external fun call(handle: Long, op: Int, a: Long, b: Long, read: String?): Long
@@ -141,7 +129,7 @@ class RustSwipeSelection {
 }
 
 /**
- * A swipe across backspace, decided by the board crate's `BackspaceSwipe`, as ime-core's `BackspaceSwipeBehavior`; nothing
+ * A swipe across backspace, decided by the board crate's `BackspaceSwipe`; nothing
  * done where the library did not load.
  */
 class RustBackspaceSwipe {

@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.uat.Shipped
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -55,14 +56,14 @@ class CommitReadAfterKeyTest {
     private fun KeyboardHarness.readsCommitting(): Int {
         beforeReads.clear()
         emit(HostEvent.Commit("吗", -1))
-        return beforeReads.count { it == CommitCheck.READ }
+        return beforeReads.count { it == Shipped.COMMIT_READ }
     }
 
     private fun landedThenSpace(): Pair<KeyboardHarness, List<Int>> {
         val h = KeyboardHarness().also { harness = it }
         h.start()
         h.emit(HostEvent.Commit("你好", -1))
-        h.advance(CommitCheck.WAIT_MS + 50)
+        h.advance(Shipped.COMMIT_WAIT_MS + 50)
         return h to h.space()
     }
 
@@ -71,7 +72,7 @@ class CommitReadAfterKeyTest {
         val (h, sent) = landedThenSpace()
         h.handedBack(up = true, sent[1])
         assertEquals(0, h.readsCommitting())
-        h.advance(CommitCheck.WAIT_MS + 50)
+        h.advance(Shipped.COMMIT_WAIT_MS + 50)
         assertEquals("你好吗", h.field.text.toString())
     }
 
@@ -94,7 +95,7 @@ class CommitReadAfterKeyTest {
         // the down chose 你好; its up comes back with the commit, before any report could
         h.emit(HostEvent.Commit("你好", -1))
         h.handedBack(up = true, sent[1])
-        h.advance(CommitCheck.WAIT_MS + 50)
+        h.advance(Shipped.COMMIT_WAIT_MS + 50)
         assertEquals("你好", h.service.keptShown)
     }
 }

@@ -41,13 +41,6 @@ class ThemeColorsTest {
     }
 
     @Test
-    fun brightnessIsTheBlackLeftOff() {
-        assertEquals(0, ThemeColors.dim(100))
-        assertEquals(255, ThemeColors.dim(0))
-        assertEquals(76, ThemeColors.dim(70))
-    }
-
-    @Test
     fun panelsShowTheBarColourOnlyOverFlatKeys() {
         assertEquals(null, ThemeColors.panel(PALETTE, blocks))
         assertEquals(PALETTE.barColor, ThemeColors.panel(PALETTE, blocks.copy(blocks = false)))

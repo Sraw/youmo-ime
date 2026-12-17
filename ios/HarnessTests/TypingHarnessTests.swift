@@ -404,7 +404,9 @@ final class TypingHarnessTests: HarnessCase {
         }
         let offer = app.buttons["offer-0"]
         XCTAssertTrue(offer.waitForExistence(timeout: 10), "no word to remember:\n\(app.debugDescription)")
-        XCTAssertEqual(offer.label, "汪小明 iije")
+        XCTAssertEqual(app.staticTexts["notice"].label, "要记住『汪小明』吗？编码 iije")
+        XCTAssertEqual(offer.label, "可以记住：汪小明，五笔编码 i i j e")
+        step("38a-wubi-offer")
         offer.tap()
         XCTAssertTrue(app.buttons["unremember"].waitForExistence(timeout: 3), "no 撤销:\n\(app.debugDescription)")
         wait("汪小明", "the text as it was")

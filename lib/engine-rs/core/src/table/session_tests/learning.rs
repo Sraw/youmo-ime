@@ -1,0 +1,454 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! What a table's commits teach, what deleting them takes back, and how 重码 are ordered by it.
+
+use super::*;
+use crate::learn::LearnRecord;
+use crate::pinyin::syllables;
+use crate::user::Entry;
+
+fn wubi() -> Dictionary {
+    dictionary(&[
+        "a 工",
+        "a 戈",
+        "aa 式",
+        "aaaa 工",
+        "aaaa 恭恭敬敬",
+        "wqiy 你",
+        "wun 们",
+        "kkkk 叫",
+        "kkkk 员",
+        "kkkk 天",
+        "g 高",
+        "hhhh 话",
+    ])
+}
+
+fn end_run(t: &mut Typing) {
+    t.act(Action::Ink { piece: -1, reading: None });
+}
+
+fn pick(t: &mut Typing, keys: &str, text: &str) -> Snapshot {
+    let shown = texts(&t.keys(keys).candidates);
+    let at = shown.iter().position(|c| c == text).unwrap_or_else(|| panic!("{text} in {shown:?}"));
+    t.act(Action::Select(at as i32))
+}
+
+#[test]
+fn the_tables_own_first_picked_under_a_pin_is_first_again_once_unpinned() {
+    let typist = Typist::new();
+    let mut t = typist.session(&wubi(), kept());
+    let first =
+        || typist.habits.first(&Code::new(kinds::table(&u16s("wubi")), u16s("kkkk")), &[]).map(|w| lossy(&w.text));
+    pick(&mut t, "kkkk", "员");
+    t.keys("kkkk");
+    assert_eq!(texts(&t.act(Action::Pin(1)).candidates)[..2], ["员", "叫"]);
+    t.act(Action::Reset);
+    pick(&mut t, "kkkk", "叫");
+    t.keys("kkkk");
+    assert_eq!(texts(&t.act(Action::Unpin(0)).candidates)[..2], ["叫", "员"]);
+    t.act(Action::Reset);
+    // 叫 between, so 员's streak starts again: twice more to be first
+    pick(&mut t, "kkkk", "员");
+    assert_eq!(first(), None);
+    assert_eq!(texts(&t.keys("kkkk").candidates)[..2], ["叫", "员"]);
+    t.act(Action::Reset);
+    pick(&mut t, "kkkk", "员");
+    assert_eq!(first(), Some("员".into()));
+}
+
+#[test]
+fn a_code_with_the_wildcard_is_not_learned_under() {
+    let typist = Typist::new();
+    let mut t = typist.session(&wubi(), kept());
+    let picked = pick(&mut t, "kzkk", "天");
+    assert_eq!((lossy(&picked.commit), typist.uses("kzkk", "天")), ("天".into(), 0));
+}
+
+#[test]
+fn nothing_is_learned_offered_or_changed_where_learning_is_off() {
+    let typist = Typist::new();
+    let mut t = typist.session(&wubi(), kept());
+    t.keys("aaaa");
+    t.act(Action::Pin(1));
+    t.act(Action::Reset);
+    t.session.set_learning(false);
+    assert_eq!(texts(&t.keys("aaaa").candidates), ["恭恭敬敬", "工"]);
+    assert_eq!(t.session.offers(0), Offers::NONE);
+    for action in
+        [Action::Unpin(0), Action::Block(0), Action::Block(1), Action::Forget(0), Action::Demote { index: 1, on: true }]
+    {
+        assert_eq!(texts(&t.act(action.clone()).candidates), ["恭恭敬敬", "工"], "{action:?}");
+    }
+    t.act(Action::Select(1));
+    assert_eq!(typist.uses("aaaa", "工"), 0);
+}
+
+#[test]
+fn a_block_hides_a_candidate_under_its_code_alone_its_pin_gone() {
+    let typist = Typist::new();
+    let mut t = typist.session(&wubi(), kept());
+    t.keys("aaaa");
+    t.act(Action::Pin(1));
+    assert_eq!(texts(&t.act(Action::Block(0)).candidates), ["工"]);
+    let code = Code::new(kinds::table(&u16s("wubi")), u16s("aaaa"));
+    assert!(typist.habits.pinned(&code).is_none());
+    t.act(Action::Reset);
+    assert!(texts(&t.keys("aaa").candidates).contains(&"恭恭敬敬".to_string()));
+}
+
+#[test]
+fn a_word_blocked_elsewhere_hides_only_what_comes_from_outside_the_table() {
+    let typist = Typist::new();
+    let table = wubi();
+    let shared =
+        Given {
+            words: vec![("aaaa", "恭工"), ("aaaa", "工恭")], blocked: vec!["工", "恭工"], ..Given::default()
+        };
+    let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, kept()) });
+    assert_eq!(texts(&t.keys("aaaa").candidates), ["工", "恭恭敬敬", "工恭"]);
+}
+
+#[test]
+fn a_lone_whole_code_commits_itself_but_for_a_word_of_the_users_own() {
+    let given = |own, longer: &[(&'static str, &'static str)]| Given {
+        words: vec![("wqiy", "你们")],
+        own,
+        longer: longer.to_vec(),
+        ..Given::default()
+    };
+    let twice = || dictionary(&["wqiy 他", "wqiy 他"]);
+    // (why, the table, the others' words, what is blocked under wqiy, committed, shown)
+    type Row<'a> = (&'a str, Dictionary, Given, Option<&'a str>, &'a str, &'a [&'a str]);
+    let rows: Vec<Row> = vec![
+        ("an import never takes its place", wubi(), given(false, &[]), None, "你", &[]),
+        ("nor does one under a longer code", wubi(), given(false, &[("wqiyy", "你们呢")]), None, "你", &[]),
+        ("the user's own joins it, which then waits", wubi(), given(true, &[]), None, "", &["你", "你们"]),
+        ("the table's blocked: the other one is alone", wubi(), given(false, &[]), Some("你"), "你们", &[]),
+        ("a row the table has twice is one", twice(), given(false, &[]), None, "他", &[]),
+    ];
+    agree(rows.into_iter().map(|(why, table, shared, blocked, commit, shown)| {
+        let typist = Typist::new();
+        let code = Code::new(kinds::table(&u16s("wubi")), u16s("wqiy"));
+        if let Some(text) = blocked {
+            typist.habits.block_under(&code, &u16s(text), true);
+        }
+        let parts = TableParts { shared: Rc::new(shared), ..typist.parts(&table, TableOptions::wubi()) };
+        let s = typist.with(&table, parts).keys("wqiy");
+        let typing = if s.predicting { vec![] } else { texts(&s.candidates) };
+        (why, (lossy(&s.commit), typing), (commit.to_string(), shown.iter().map(|t| t.to_string()).collect()))
+    }));
+}
+
+#[test]
+fn without_the_order_by_use_only_words_from_outside_the_table_change_places() {
+    let typist = Typist::new();
+    let table = wubi();
+    let shared = Given { words: vec![("kkkk", "叫员"), ("kkkk", "员叫")], ..Given::default() };
+    let options = TableOptions { order_by_use: false, ..kept() };
+    let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, options) });
+    pick(&mut t, "kkkk", "天");
+    pick(&mut t, "kkkk", "天");
+    // none of them had the first place by the table, so one pick is enough for it
+    let placed = [(); 2].map(|_| {
+        pick(&mut t, "kkkk", "员叫");
+        let shown = texts(&t.keys("kkkk").candidates);
+        t.act(Action::Reset);
+        shown
+    });
+    assert_eq!(placed, [["叫", "员", "天", "员叫", "叫员"]; 2]);
+}
+
+#[test]
+fn a_word_used_under_the_start_of_its_code_comes_up_there_till_blocked_there() {
+    let typist = Typist::new();
+    let mut t = typist.session(&wubi(), kept());
+    pick(&mut t, "aaa", "恭恭敬敬");
+    pick(&mut t, "aaa", "恭恭敬敬");
+    assert_eq!(texts(&t.keys("aaa").candidates)[0], "恭恭敬敬");
+    assert!(!texts(&t.act(Action::Block(0)).candidates).contains(&"恭恭敬敬".to_string()));
+}
+
+#[test]
+fn an_imported_word_put_in_twice_by_a_table_becomes_the_users_own() {
+    let typist = Typist::new();
+    typist.log.lock().unwrap().imports(vec![
+        LearnRecord::ImportBatch { id: 1, file: u16s("词.txt"), local_day: 0, count: 1 },
+        LearnRecord::Imported { batch: 1, order: 0, text: u16s("人山"), reading: u16s("ren shan") },
+    ]);
+    let table = wubi();
+    let shared = Given { words: vec![("kkkk", "人山")], ..Given::default() };
+    let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, kept()) });
+    let own = [(); 2].map(|_| {
+        pick(&mut t, "kkkk", "人山");
+        typist.habits.is_word(&u16s("人山"))
+    });
+    assert_eq!(own, [false, true]);
+}
+
+#[test]
+fn a_saved_word_comes_after_the_tables_own_of_its_code() {
+    let typist = Typist::new();
+    let table = wubi();
+    let parts = typist.parts(&table, TableOptions { order_by_use: false, ..kept() });
+    parts.saved.remember(&u16s("kkkk"), &u16s("工工"));
+    assert_eq!(texts(&typist.with(&table, parts).keys("kkkk").candidates), ["叫", "员", "天", "工工"]);
+}
+
+#[test]
+fn a_pinyin_entry_is_never_first_however_often_the_tables_own_is_picked() {
+    let typist = Typist::new();
+    let meta = format!("header.键码=abcdefghijklmnopqrstuvwxy\nheader.码长=4\nheader.拼音=@\n{RULES}");
+    let table = made(&meta, &["kkkl 呈", "kkkm 叫", "@kkka 卡"]);
+    let options = TableOptions { auto_select_length: 3, auto_select: false, ..TableOptions::wubi_pinyin() };
+    let mut t = typist.session(&table, options);
+    let mut after = |text| {
+        pick(&mut t, "kkk", text);
+        let shown = texts(&t.keys("kkk").candidates);
+        t.act(Action::Reset);
+        shown
+    };
+    let once = after("叫");
+    assert!(once[0] != "卡", "{once:?}");
+    assert_eq!(after("叫")[0], "叫");
+    after("卡");
+    assert_ne!(after("卡")[0], "卡");
+}
+
+#[test]
+fn the_text_before_orders_a_codes_candidates_till_a_key_the_app_takes_or_the_cursor_moves() {
+    // the model weighs 亇 after 事
+    type Before = fn(&mut Typing);
+    let context = |t: &mut Typing, before: &str| {
+        t.act(Action::Context(Context::of(u16s(before))));
+    };
+    let rows: Vec<(&str, Before, bool)> = vec![
+        ("nothing before", |_| {}, false),
+        (
+            "事 typed",
+            |t| {
+                t.keys("g ");
+            },
+            true,
+        ),
+        (
+            "a mark after it",
+            |t| {
+                t.keys("g ,");
+            },
+            false,
+        ),
+        (
+            "the cursor still after it",
+            |t| {
+                t.keys("g ");
+                t.act(Action::Context(Context::of(u16s("说事"))));
+            },
+            true,
+        ),
+        (
+            "the cursor elsewhere",
+            |t| {
+                t.keys("g ");
+                t.act(Action::Context(Context::of(u16s("天"))));
+            },
+            false,
+        ),
+        (
+            "Enter, not passed on",
+            |t| {
+                t.keys("g ");
+                t.act(Action::CommitRaw);
+            },
+            true,
+        ),
+        (
+            "Enter the app took",
+            |t| {
+                t.keys("g ");
+                t.act(Action::CommitRaw);
+                t.session.passed_on();
+            },
+            false,
+        ),
+    ];
+    let table = dictionary(&["g 事", "g 高", "abcd 丨", "abcd 亇"]);
+    agree(rows.into_iter().map(|(why, before, after)| {
+        let mut t = Typist::new().session(&table, kept());
+        before(&mut t);
+        (why, texts(&t.keys("abcd").candidates)[0] == "亇", after)
+    }));
+    let typist = Typist::new();
+    let code = Code::new(kinds::table(&u16s("wubi")), u16s("abcd"));
+    typist.habits.block_under(&code, &u16s("亇"), true);
+    let mut t = typist.session(&table, kept());
+    context(&mut t, "事");
+    assert_eq!(texts(&t.keys("abcd").candidates), ["丨"]);
+}
+
+#[test]
+fn what_is_deleted_right_after_is_taken_back() {
+    type Typed = fn(&mut Typing);
+    let glided = |t: &mut Typing, c: char| {
+        assert!(
+            !t.act(Action::Key { char: c as u16, glided: true, at: f32::NAN, touch: None, caps_lock: false }).handled
+        )
+    };
+    // (why, typed after 天 is picked, Backspaces, the uses of 天 and of 叫 under kkkk after); no code starts with x
+    let rows: Vec<(&str, Typed, usize, (i32, i32))> = vec![
+        ("the pick deleted", |_| {}, 1, (0, 0)),
+        (
+            "a mark typed after it is what goes",
+            |t| {
+                t.keys(",");
+            },
+            1,
+            (1, 0),
+        ),
+        (
+            "so is a letter no code starts",
+            |t| {
+                t.keys("x");
+            },
+            1,
+            (1, 0),
+        ),
+        (
+            "a mark that ended a code",
+            |t| {
+                t.keys("kkkk,");
+            },
+            1,
+            (1, 1),
+        ),
+        (
+            "a letter that topped one",
+            |t| {
+                t.keys("kkkkx");
+            },
+            1,
+            (1, 1),
+        ),
+        (
+            "the code put in as typed",
+            |t| {
+                t.keys("kk");
+                t.act(Action::CommitRaw);
+            },
+            2,
+            (1, 0),
+        ),
+        ("a word the glide held back", |t| t.session.held_back(&u16s("话")), 1, (1, 0)),
+        ("that and the pick before it", |t| t.session.held_back(&u16s("话")), 2, (0, 0)),
+    ];
+    // a glide's key no code takes is dropped, nothing in the field: the pick is still what goes
+    let dropped = [("", ',', (0, 0)), ("", 'x', (0, 0)), ("kkkk", ',', (1, 0)), ("kkkk", 'x', (1, 0))];
+    let table = wubi();
+    let uses = |typed: &dyn Fn(&mut Typing), deletes| {
+        let typist = Typist::new();
+        let mut t = typist.session(&table, kept());
+        pick(&mut t, "kkkk", "天");
+        typed(&mut t);
+        t.delete(deletes);
+        end_run(&mut t);
+        (typist.uses("kkkk", "天"), typist.uses("kkkk", "叫"))
+    };
+    agree(rows.into_iter().map(|(why, typed, deletes, left)| (why, uses(&typed, deletes), left)));
+    for (keys, c, left) in dropped {
+        let typed = |t: &mut Typing| {
+            keys.chars().for_each(|k| drop(t.keys(&k.to_string())));
+            glided(t, c);
+        };
+        assert_eq!(uses(&typed, 1), left, "{keys} {c}");
+    }
+}
+
+#[test]
+fn the_word_picked_by_the_same_keys_after_a_deletion_is_the_only_use_and_a_correction() {
+    let typist = Typist::new();
+    let mut t = typist.session(&dictionary(&["kkkk 人", "kkkk 山"]), kept());
+    pick(&mut t, "kkkk", "人");
+    t.delete(1);
+    pick(&mut t, "kkkk", "山");
+    assert_eq!((typist.uses("kkkk", "人"), typist.uses("kkkk", "山")), (0, 1));
+    let code = Code::new(kinds::table(&u16s("wubi")), u16s("kkkk"));
+    assert_eq!(typist.habits.corrections(&code, &Words::of(u16s("山"), Text::new())), 1);
+}
+
+#[test]
+fn with_predictions_off_a_pick_is_learned_after_the_word_still_before_it() {
+    // (why, the text before the cursor as 亇 is picked after 事, whether the two are learned as a pair)
+    let rows = [
+        ("the cursor where it was", None, true),
+        ("after more text", Some("说事"), true),
+        ("elsewhere", Some("天"), false),
+    ];
+    let table = dictionary(&["g 事", "g 高", "abcd 丨", "abcd 亇"]);
+    agree(rows.map(|(why, before, learned)| {
+        let typist = Typist::new();
+        let mut parts = typist.parts(&table, kept());
+        parts.language.as_mut().unwrap().predictor = None;
+        let mut t = typist.with(&table, parts);
+        t.keys("g ");
+        if let Some(b) = before {
+            t.act(Action::Context(Context::of(u16s(b))));
+        }
+        pick(&mut t, "abcd", "亇");
+        (why, typist.pair("事", "亇"), learned)
+    }));
+}
+
+#[test]
+fn a_remembered_word_the_user_made_in_pinyin_is_the_word_before_the_next() {
+    let typist = Typist::new();
+    let table = dictionary(&["g 高", "g 事", "abcd 丨"]);
+    let m = &typist.model;
+    let mut user = UserModel::new(&m.data.dictionary, &m.data.vocabulary, Some(m.index), None, false);
+    let reading = ["ren", "shan"].map(|s| syllables().id(s));
+    user.own(&Entry::new(u16s("人山"), reading.to_vec()));
+    let mut parts = typist.parts(&table, kept());
+    let language = parts.language.as_mut().unwrap();
+    language.predictor = None;
+    language.user = TableUser::Held(Box::leak(Box::new(user)));
+    parts.saved.remember(&u16s("abcd"), &u16s("人山"));
+    let mut t = typist.with(&table, parts);
+    pick(&mut t, "abcd", "人山");
+    pick(&mut t, "g", "高");
+    assert!(typist.pair("人山", "高"));
+}
+
+#[test]
+fn a_word_of_the_tables_own_the_model_lacks_is_learned_by_its_text_never_made_the_users() {
+    let typist = Typist::new();
+    let mut t = typist.session(&dictionary(&["g 人", "g 事", "abcd 人山"]), kept());
+    pick(&mut t, "g", "人");
+    pick(&mut t, "abcd", "人山");
+    assert!(typist.pair("人", "人山") && !typist.habits.is_word(&u16s("人山")));
+}
+
+#[test]
+fn a_wildcards_commit_is_learned_whole_and_taken_back() {
+    let typist = Typist::new();
+    let mut t = typist.session(&wubi(), kept());
+    pick(&mut t, "kzkk", "天");
+    let used = || typist.log.lock().unwrap().state().word_uses.contains_key(&u16s("天"));
+    assert!(used());
+    t.delete(1);
+    end_run(&mut t);
+    assert!(!used());
+}
+
+#[test]
+fn a_traditional_tables_run_is_remembered_as_it_writes_it_and_learned_simplified() {
+    let typist = Typist::new();
+    let table = dictionary(&["ig 說", "iggg 說", "ih 訂", "ihty 訂", "ihjx 尖", "igix 水"]);
+    let mut parts = typist.parts(&table, TableOptions::wubi());
+    parts.language.as_mut().unwrap().simplify = Box::new(|t| u16s(&lossy(t).replace('說', "说").replace('訂', "订")));
+    let mut t = typist.with(&table, parts);
+    let offer = t.keys("ig ih ").word_offer.expect("an offer");
+    let learned = |text: &str| typist.log.lock().unwrap().state().word_uses.contains_key(&u16s(text));
+    assert!(learned("说") && !learned("說"));
+    assert_eq!(lossy(&t.remember(&offer, "說訂").commit), "說訂");
+    assert_eq!(typist.remembered(), [("igih".into(), "說訂".into())]);
+}

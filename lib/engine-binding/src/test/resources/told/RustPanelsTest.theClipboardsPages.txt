@@ -1,0 +1,61 @@
+Recent
+List
+LongPressARecent
+false
+Dropped
+[Favorite, Split, Edit, Share, Delete] [Favorite]
+[]
+字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍
+Recent
+List
+LongPressARecent
+false
+Dropped
+[Unfavorite, Split, Edit, Share] [Unfavorite]
+[b false, a false, c false]
+字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍
+Favorites
+List
+LongPressARecent
+false
+Dropped
+[Favorite, Split, Edit, Share, Delete] [Favorite]
+[b false, a false, c false]
+字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍
+Favorites
+EnableListening
+TurnOnHistory
+false
+Merged
+[Favorite, Split, Edit, SaveQuickPhrase, Share, Delete] [Favorite]
+[]
+字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍
+Recent
+Empty
+LimitIsZero
+false
+Dropped
+[Favorite, Edit, Share, Delete] [Favorite]
+[b false, a false]
+••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••\n••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••\n••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••\n•••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
+Favorites
+List
+LongPressARecent
+false
+Dropped
+[Favorite, Split, Edit, Share, Delete] [Favorite]
+[]
+字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字
+Favorites
+List
+TurnOnHistory
+false
+Merged
+[Unfavorite, MoveFirst, Split, Edit, SaveQuickPhrase, Share] [Unfavorite, MoveFirst]
+[]
+字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍\n字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字x👍字
+Favorites
+List
+LongPressARecent
+false
+3140 more, fbd8ecec7b921a71b9081191d24ae0d661819af68585ab387e6a111e5eaacd70

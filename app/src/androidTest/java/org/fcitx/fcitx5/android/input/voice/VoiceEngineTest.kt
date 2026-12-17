@@ -10,6 +10,7 @@ import com.k2fsa.sherpa.onnx.OnlineRecognizer
 import com.k2fsa.sherpa.onnx.OnlineRecognizerResult
 import com.k2fsa.sherpa.onnx.OnlineStream
 import org.fcitx.fcitx5.android.core.RustEngineSetup
+import org.fcitx.fcitx5.android.engine.rs.RustVoiceRun
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsCalibration
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsEndMark
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsFunCall
@@ -18,14 +19,13 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsLabels
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsLoaded
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsPolishFailure
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsRunConfig
-import org.fcitx.fcitx5.android.engine.rs.ffi.RsSensitivity
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsSegment
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSensitivity
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVadAnswer
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVadAsk
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceEngine
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceEvent
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceOp
-import org.fcitx.fcitx5.android.engine.rs.RustVoiceRun
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -123,27 +123,26 @@ class VoiceEngineTest {
         val samples = wav("zh.wav")
         val recognizer = (VoiceEngine.acquire() as VoiceEngine.Models.Xasr).recognizer
         try {
-            val heard = result(recognizer, VoiceEngine.stream(recognizer, VoiceHotwords.Words.NONE), samples)
-            val candidates = VoiceRerank.candidates(
-                VoiceRerank.distinct(heard.nbest.indices.map { VoiceRerank.Hypothesis(heard.nbest[it], heard.nbestScores[it]) }),
-            )
-            assertTrue(candidates.toString(), candidates.size > 1)
-            val last = VoiceRerank.bare(candidates.last().text)
+            val heard = result(recognizer, VoiceEngine.stream(recognizer, VoiceHotwords.Words.NONE), samples).nbest.map(::bare)
             var asked = emptyList<String>()
+            // what it was asked of last, the worst heard, is the one it finds likely
             val sure = object : VoiceChoice.Language {
                 override suspend fun boundaries(texts: List<String>) = emptyMap<String, IntArray>()
                 override suspend fun logProbs(texts: List<String>): FloatArray {
                     asked = texts
-                    return FloatArray(texts.size) { if (texts[it] == last) 0f else -1000f }
+                    return FloatArray(texts.size) { if (it == texts.lastIndex) 0f else -1000f }
                 }
             }
             val text = typed(WavModels(recognizer, VoiceHotwords.Words.NONE, samples, endpoints = false), sure)
-            assertTrue(asked.toString(), candidates.all { VoiceRerank.bare(it.text) in asked })
-            assertTrue(text, text.startsWith(candidates.last().text))
+            assertTrue("$asked of $heard", asked.size > 1 && heard.containsAll(asked))
+            assertTrue("$text of $asked", bare(text).startsWith(asked.last()))
         } finally {
             VoiceEngine.release()
         }
     }
+
+    // what is asked of the language model: no spaces, no punctuation
+    private fun bare(text: String) = text.filter(Char::isLetterOrDigit)
 
     private fun topScore(words: VoiceHotwords.Words): Float {
         val recognizer = (VoiceEngine.acquire() as VoiceEngine.Models.Xasr).recognizer

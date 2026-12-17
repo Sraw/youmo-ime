@@ -11,7 +11,7 @@ import androidx.room.withTransaction
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
-import org.fcitx.fcitx5.android.input.clipboard.ClipboardSearch
+import org.fcitx.fcitx5.android.engine.rs.RustClipboardSearch
 import java.io.File
 import kotlin.random.Random
 
@@ -118,7 +118,7 @@ object ClipboardScale {
         check(searched.size == size + n)
         val searchKiB = searched.sumOf { it.text.length * 2L } / 1024
         // Latin letters only, as with no readings: a query found nowhere, the most a key costs
-        val matcher = ClipboardSearch.of(emptyMap())
+        val matcher = RustClipboardSearch(emptyMap())
         ms["search key (none found)"] = median { check(matcher.search(searched, "qzxqzx") { it.text }.isEmpty()) }
         // 清空最近 as ClipboardManager.deleteAllRecent marks them, in its batches; then its undo
         val clear = ArrayList<Double>()

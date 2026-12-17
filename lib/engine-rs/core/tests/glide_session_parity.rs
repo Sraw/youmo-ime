@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin GlideSession's steps (`parity/glide-session/`, recorded by ime-eval's GlideSessionParityTest): pinyin
+//! The Kotlin GlideSession's steps (`parity/glide-session/`): pinyin
 //! and 双拼 glides over the decoder's fixture, 五笔 and 仓颉 ones over the table goldens' tables, each over the same
 //! stand-in input method, held to the Rust session's byte for byte.
 
@@ -33,11 +33,7 @@ fn check(name: &str, table: Option<&str>) {
     let expected = std::fs::read_to_string(parity(&file)).expect(&file);
     let mut actual = String::new();
     dump::run(&data, dictionary.map(std::rc::Rc::new), table.unwrap_or(""), &script(&expected), &mut actual);
-    // the first line that differs, not the whole file
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "{file} line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "{file}: lines");
+    youmo_golden::hold(parity(&file), &actual);
     assert!(expected.lines().count() > 1000, "{file}: too few lines to say much");
 }
 

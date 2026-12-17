@@ -325,7 +325,7 @@ case("PR-37", needs="release:gate 3（gates.py backups，在模拟器上跑）�
 case("PR-42", needs="jvm:KotlinHostTest.anUnreadableFileIsNeverWrittenOverAndTheUserIsTold、"
      "KotlinHostTest.filesNotSettledAreReadButNotWrittenAndTheUserIsTold、"
      "UserDataManagerTest.aBackupAndARestoreAreRefusedWhileNotSettled、"
-     "EngineBridgeTest.theKeyboardsPinIsRefusedWhereTheFileWouldBeLost、EngineBridgeTest.theKeyboardsPinIsRefusedWhereDataIsNotSettled、PhraseBookTest.aRefusedSaveTakesNoEffect、"
+     "EngineBridgeTest.theKeyboardsPinIsRefusedWhereTheFileWouldBeLost、EngineBridgeTest.theKeyboardsPinIsRefusedWhereDataIsNotSettled、"
      "ThemeFilesManagerTest.themesNotSettledAreNotWritten")(lambda d: None)
 
 

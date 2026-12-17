@@ -124,11 +124,6 @@ impl Run {
 #[test]
 fn ink_keys_as_kotlin() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/touch");
-    let input = std::fs::read_to_string(format!("{dir}/ink-keys-in.txt")).unwrap();
-    let expected = std::fs::read_to_string(format!("{dir}/ink-keys.tsv")).unwrap();
-    assert_eq!(input.lines().count(), expected.lines().count());
     let mut run = Run::new();
-    for (i, (line, expected)) in input.lines().zip(expected.lines()).enumerate() {
-        assert_eq!(run.line(line), expected, "ink-keys.tsv line {}: {line}", i + 1);
-    }
+    youmo_golden::hold_lines(format!("{dir}/ink-keys-in.txt"), format!("{dir}/ink-keys.tsv"), |line| run.line(line));
 }

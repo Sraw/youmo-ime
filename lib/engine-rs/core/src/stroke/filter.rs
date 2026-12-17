@@ -66,6 +66,14 @@ enum Chosen {
     Tone,
 }
 
+// what a pick used up, held while [picks] of them stand
+struct Used {
+    picks: usize,
+    drawn: Vec<u16>,
+    tones: Vec<i32>,
+    chosen: Vec<Chosen>,
+}
+
 // a candidate kept as far as it reaches: one of fewer characters than the strokes or tones a character each goes
 // after those of enough
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -93,6 +101,7 @@ pub struct StrokeFilter<'s, 'a> {
     tones: Vec<i32>,
     singles_only: bool,
     chosen: Vec<Chosen>,
+    used: Vec<Used>,
     // 辅助码: the table, whether its code is being typed, and each place's letters (a grouped key's all)
     aux: Option<Rc<AuxTable>>,
     aux_on: bool,
@@ -130,6 +139,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             tones: Vec::new(),
             singles_only: false,
             chosen: Vec::new(),
+            used: Vec::new(),
             aux: None,
             aux_on: false,
             aux_typed: Vec::new(),
@@ -286,11 +296,62 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         self.clear_chosen();
     }
 
+    /// The start of the input picked, [chars] characters of it, [picks] picks standing now: a stroke and a tone a
+    /// character go with it, the rest stay for what is left; 首字笔顺's strokes all go, for good, and the aux code.
+    pub fn picked(&mut self, chars: usize, picks: usize) {
+        self.aux_off();
+        let per_char = self.mode == StrokeMode::PerChar;
+        let strokes = if per_char { chars.min(self.drawn.len()) } else { self.drawn.len() };
+        let tones = chars.min(self.tones.len());
+        let mut used = Used {
+            picks,
+            drawn: self.drawn.drain(..strokes).collect(),
+            tones: self.tones.drain(..tones).collect(),
+            chosen: Vec::new(),
+        };
+        let (mut strokes, mut tones) = (strokes, tones);
+        self.chosen.retain(|&c| {
+            let left = if c == Chosen::Stroke { &mut strokes } else { &mut tones };
+            if *left == 0 {
+                return true;
+            }
+            *left -= 1;
+            used.chosen.push(c);
+            false
+        });
+        if !per_char {
+            used.drawn.clear();
+            used.chosen.retain(|&c| c == Chosen::Tone);
+        }
+        if picks > 0 && !used.chosen.is_empty() {
+            self.used.push(used);
+        }
+        self.clear_kept();
+    }
+
+    /// [picks] picks stand now: what those taken back had used is chosen again, before the rest.
+    pub fn picks_stand(&mut self, picks: usize) {
+        while self.used.last().is_some_and(|u| u.picks > picks) {
+            let mut used = self.used.pop().expect("one used");
+            used.drawn.append(&mut self.drawn);
+            used.tones.append(&mut self.tones);
+            used.chosen.append(&mut self.chosen);
+            (self.drawn, self.tones, self.chosen) = (used.drawn, used.tones, used.chosen);
+            self.clear_kept();
+        }
+    }
+
+    /// What picks used up returns no more.
+    pub fn forget_used(&mut self) {
+        self.used.clear();
+    }
+
     /// The bar's ×: the strokes and tones dropped, the aux code kept (it has its own way out).
     pub fn clear_chosen(&mut self) {
         self.drawn.clear();
         self.tones.clear();
         self.chosen.clear();
+        self.used.clear();
         self.clear_kept();
     }
 

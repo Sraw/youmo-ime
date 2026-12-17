@@ -190,3 +190,86 @@ impl LongWords {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pinyin::PinyinSegmenter;
+    use crate::text::u16s;
+
+    struct Made<L: Fn(i32) -> usize, S: Fn(i32, usize) -> i32>(L, S);
+
+    impl<L: Fn(i32) -> usize, S: Fn(i32, usize) -> i32> Keys for Made<L, S> {
+        fn length(&self, index: i32) -> usize {
+            self.0(index)
+        }
+
+        fn syllable(&self, index: i32, at: usize) -> i32 {
+            self.1(index, at)
+        }
+    }
+
+    // a cell dictionary's thousands of 中华人民共和国××法 share their first four syllables
+    #[test]
+    fn many_sharing_their_first_syllables_sort_by_the_rest() {
+        const N: i32 = 40_000;
+        let read = std::cell::Cell::new(0u64);
+        let syllable = |index: i32, at: usize| {
+            read.set(read.get() + 1);
+            match at {
+                0..4 => at as i32 + 1,
+                4 => (index * 7919) % 401,
+                _ => (index * 31 + at as i32) % 13,
+            }
+        };
+        let keys = Made(|index| 6 + index as usize % 3, syllable);
+        let words = LongWords::of(&(0..N).collect::<Vec<_>>(), &keys);
+        // n log n compares of two 8-syllable entries at most; one by one would be n² / 4
+        assert!(read.get() < N as u64 * 17 * 2 * 8 + 4 * N as u64, "{} read", read.get());
+        let mut all = words.order.clone();
+        all.sort_unstable();
+        assert_eq!(all, (0..N).collect::<Vec<_>>());
+        let whole = |i: i32| (0..keys.length(i)).map(|at| keys.syllable(i, at)).collect::<Vec<_>>();
+        assert!(words.order.windows(2).all(|w| whole(w[0]) <= whole(w[1])));
+    }
+
+    // d d d …: every initial reads every d syllable, so the walk branches at each key and the bound is reached deep in it
+    #[test]
+    fn a_walk_stops_whole_at_its_bound() {
+        let all = syllables();
+        let ds: Vec<i32> = (0..all.count() as i32).filter(|&s| all.spelling(s).starts_with('d')).collect();
+        let keys = Made(
+            |_| 9,
+            |index, at| {
+                let at = at as i64;
+                let i = index as i64;
+                ds[((i * 7919 + at * 104_729 + i / (at + 1)) % ds.len() as i64) as usize]
+            },
+        );
+        let words = LongWords::of(&(0..20_000).collect::<Vec<_>>(), &keys);
+        let graph = PinyinSegmenter::default().segment_utf16(&u16s(&"d".repeat(8)), None);
+        let walked = words.find(&graph, 2, false, &keys, &mut |_| false);
+        assert!((MAX_WALKED..=MAX_WALKED + 1).contains(&walked), "{walked} walked");
+    }
+    // one initial alone fits too many sentences: a syllable more is asked of it
+    #[test]
+    fn a_sentence_is_offered_from_its_third_syllable_and_a_syllable_later_by_initials() {
+        let ids = ["ni", "hao", "ma", "wo", "de"].map(|s| syllables().id(s));
+        let keys = Made(|_| 5, |_, at| ids[at]);
+        let offered = |sentences: i32, typed: &str| {
+            let words = LongWords::of(&(0..sentences).collect::<Vec<_>>(), &keys);
+            let graph = PinyinSegmenter::default().segment_utf16(&u16s(typed), None);
+            let mut n = 0;
+            words.find(&graph, TYPED, false, &keys, &mut |_| {
+                n += 1;
+                true
+            });
+            n
+        };
+        let rows = [("nihao", 0), ("nihaoma", 1), ("nhaoma", 0), ("nhaomawo", 1), ("nihaomawode", 0)];
+        for (typed, n) in rows {
+            assert_eq!(offered(1, typed), n, "{typed}");
+        }
+        assert_eq!(offered(100, "nihaoma"), MAX_FOUND);
+    }
+}

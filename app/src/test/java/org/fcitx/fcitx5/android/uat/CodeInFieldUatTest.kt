@@ -10,9 +10,9 @@ import android.text.InputFilter
 import android.text.InputType
 import android.text.TextWatcher
 import android.view.View
+import android.view.inputmethod.BaseInputConnection
 import android.widget.HorizontalScrollView
 import android.widget.TextView
-import android.view.inputmethod.BaseInputConnection
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -28,7 +28,6 @@ import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.fcitx.fcitx5.android.input.preedit.FloatingCodeStrip
-import org.fcitx.fcitx5.android.input.editing.CommitCheck
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -480,7 +479,7 @@ class CodeInFieldUatTest {
         h.writesDropped = true
         typed("h", "hao")
         chosen("好")
-        h.advance(CommitCheck.WAIT_MS + 50)
+        h.advance(Shipped.COMMIT_WAIT_MS + 50)
         val kept = floatingShown()
         assertRows(
             "the code in the field" to { assertFalse(typing) },

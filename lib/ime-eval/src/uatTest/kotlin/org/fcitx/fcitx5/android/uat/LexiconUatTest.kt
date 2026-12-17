@@ -7,22 +7,21 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.runtime.Engines
-import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
-import org.fcitx.fcitx5.android.engine.user.ImportFiles
-import org.fcitx.fcitx5.android.engine.user.WordListFiles
-import org.fcitx.fcitx5.android.engine.user.imports.LibimeFiles
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
+import org.fcitx.fcitx5.android.engine.runtime.UserWord
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** uat/13-words.md, the user lexicon's half, through the HostApi calls the pages make; an import's file read as the page reads it. */
 class LexiconUatTest {
@@ -88,7 +87,7 @@ class LexiconUatTest {
     @Uat("WD-09")
     fun aWordListImportedIntoTheUserDictionary() = with(EngineReplay()) {
         val done = engines.importWords(lines("userwords.txt"), "userwords.txt")
-        assertEquals("$done", Engines.Imported(added = 0, blocked = 1, unread = 0, imported = 2), done.copy(learned = 0))
+        assertEquals("$done", ImportLayer.Imported(added = 0, blocked = 1, unread = 0, imported = 2), done.copy(learned = 0))
         assertEquals(listOf("马上就好"), listed(UserWord.Kind.BLOCKED))
         val batch = engines.importBatches().single()
         assertEquals("userwords.txt", batch.file)
@@ -133,8 +132,8 @@ class LexiconUatTest {
     fun anExportOfManyLearnedWordsIsLearnedWhole() = with(EngineReplay()) {
         val words = lines("big-words.txt").take(500).map { it.split(' ', limit = 2) }.toList()
         // as an export writes them: its mark first, then a learned word a line with its count
-        val export = sequenceOf(WordListFiles.EXPORT_MARK) +
-            words.asSequence().map { (text, pinyin) -> "${WordListFiles.LEARNED_MARK} $text ${pinyin.replace(' ', '\'')} 3" }
+        val export = sequenceOf("# youmo-words 1") +
+            words.asSequence().map { (text, pinyin) -> "~ $text ${pinyin.replace(' ', '\'')} 3" }
         assertEquals(500, engines.importWords(export, "youmo-words.txt").learned)
         val learned = listed(UserWord.Kind.LEARNED).toSet()
         for (i in listOf(0, 200, 499)) {
@@ -167,7 +166,7 @@ class LexiconUatTest {
     @Test
     @Uat("WD-14b")
     fun aDictFileIntoTheUserDictionaryRanksBecomesYoursDroppedAndUndone() = with(EngineReplay()) {
-        val dict = LibimeFiles.pinyinDictionary(UatEngines.fixture("extra.dict").readBytes())
+        val dict = File(UatEngines.tempDir("uat-dict"), "extra.txt").also { ImportedText.libimeAsDictionary(UatEngines.fixture("extra.dict"), it) }.readLines()
         assertEquals(2, engines.importWords(dict.asSequence(), "extra.dict").imported)
         assertEquals(2, engines.importBatches().single().left)
         val c1 = typed("congjing")
@@ -198,8 +197,7 @@ class LexiconUatTest {
     @Test
     @Uat("WD-14z")
     fun aScelFileIntoTheUserDictionaryIsImportedWords() = with(EngineReplay()) {
-        val lines = ArrayList<String>()
-        ImportFiles.Scel.read(UatEngines.fixture("scel/extra.scel").readBytes()) { lines += it.line() }
+        val lines = ImportedText.scelLines(UatEngines.fixture("scel/extra.scel").readBytes())
         assertEquals(2, engines.importWords(lines.asSequence(), "extra.scel").imported)
         val batch = engines.importBatches().single()
         assertEquals("extra.scel", batch.file)

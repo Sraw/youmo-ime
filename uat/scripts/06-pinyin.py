@@ -427,8 +427,7 @@ def py116(d):
     return f"切到「{trad}」：长按「國家」菜单 {menu}；屏蔽后繁體 {after[:4]}，简体 {simp[:4]}"
 
 
-case("PY-120", needs="jvm:EnginesStrokeLookupChainTest.withoutAKeyPassedOnWhatWasCommittedIsTheContext、"
-     "EnginesStrokeLookupChainTest.enterPassedOnToTheAppDropsWhatWasCommittedBefore")(lambda d: None)
+case("PY-120", needs="jvm:EngineCasesUatTest.enterPassedOnToTheAppDropsWhatWasCommittedBefore")(lambda d: None)
 
 
 @case("PY-121", base="B0-设置", mutates=True, visual=True)
@@ -912,7 +911,7 @@ def py177(d):
     return str(got)
 
 
-case("PY-183", needs="manual:编码行上纠过的音节淡一些，要人眼看颜色；规则由 PinyinSessionPreeditMarksTest、PreeditCorrectedTest 查")(lambda d: None)
+case("PY-183", needs="manual:编码行上纠过的音节淡一些，要人眼看颜色；规则由 PreeditCorrectedTest 查")(lambda d: None)
 
 
 case("PY-200", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testCandidateMenu、testMenuGoes、testExpanded、testExpandedBlocked，harness 的 TypingHarnessTests.testExpandedPredicting；长按 ⌄ 手工看")(lambda d: None)
@@ -1000,6 +999,32 @@ def py186(d):
 
 
 case("PY-187", needs="manual:键上划的笔画和底栏点的叠在一起、逐字打 zhongguoren 丨丨丿：键上划笔画要人手画")(lambda d: None)
+
+
+@case("PY-347", mutates=True)
+def py347(d):
+    """逐字: 中国 picked of 丨 丨 丿 leaves 丿 on what is left, ⌫ gives the pick and its two strokes back"""
+    home(d, "通用输入")
+    choose(d, "在键上划", "笔画筛选")
+    choose(d, "笔画筛选方式", "逐字（每字一笔）")
+    d.open_page("text")
+    d.clear()
+    d.type("zhongguoren", after=0.6)
+    k = d.keys(refresh=True)
+    (x, y), across = k["y"], k["u"][0] - k["y"][0]
+    for dx in (0, 0, -across):
+        d.swipe((x, y), (x + dx, y + across * 3 // 2), 300, after=1.0)
+    drawn, c = d.preedit(), d.cands(want="中国")
+    check(drawn.endswith("丨丨丿") and "中国" in c, f"划丨丨丿：编码行「{drawn}」，候选 {c[:6]}")
+    d.pick("中国", after=1.0)
+    left, c = d.preedit(), d.cands()
+    check(left.startswith("中国") and left.endswith("丿") and "丨" not in left, f"点「中国」后编码行「{left}」")
+    check("人" in c and "认" not in c and "忍" not in c, f"点「中国」后候选 {c[:6]}")
+    d.shot("kb", "点「中国」后：编码行末尾还有丿，只列撇起笔的字")
+    d.bksp(4)
+    back = d.preedit()
+    check("中" not in back and back.endswith("丨丨"), f"⌫ 四下后编码行「{back}」")
+    return f"「{drawn}」→点「中国」→「{left}」{c[:3]}→⌫ 四下→「{back}」"
 
 
 @case("PY-301", mutates="learn", platforms="harmony", needs="harmony:展开候选底栏")

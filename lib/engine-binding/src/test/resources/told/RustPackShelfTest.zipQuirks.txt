@@ -1,0 +1,6 @@
+[imported v2 dc74d70939316c5c565a122c16919d8c215155f3ce9329103e6fbfc697589c20 over null, imported v2 954f0b702f7fe5ce4645a08570361f84ab022724ca0e11627883927a3d75202b over 2]
+Ready 2 UNVERIFIED [engine/pinyin.data=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, engine/table/wbx.data=02f17d48b018857ca1b75f0acdf172142ce99b08792f14c9202fab78283051df, handwriting/chars.txt=4fc9d8955b6155d931b24a583a6ad872f7d77fd4e4562cf8f619faa9c1a2cdc7, manifest.json, manifest.sig]
+Missing null NONE null
+[bad file engine/pinyin.data, bad file (unlisted)]
+Missing null NONE null
+Missing null NONE null

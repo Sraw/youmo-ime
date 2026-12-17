@@ -9,7 +9,6 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
@@ -75,7 +74,7 @@ class FuzzyUatTest {
         }
     }
 
-    private fun codeOf(scheme: ShuangpinScheme, syllable: String) = scheme.encode(Syllables.id(syllable))!!
+    private fun codeOf(scheme: ShuangpinScheme, syllable: String) = ShuangpinKeys.of(scheme, syllable)
 
     // jing taken: the singles as the full keyboard's jing; then yu and 丿 list 金鱼 and 金; off, neither
     private fun takeJingThenYu(s: EngineSettings, scheme: ShuangpinScheme, letters: NineKeyLetters, full: List<String>) =

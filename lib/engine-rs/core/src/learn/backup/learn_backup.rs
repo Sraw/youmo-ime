@@ -388,4 +388,81 @@ mod tests {
         assert!(holds(&book("", "1\tzhang@qq.com")));
         assert!(holds(&book("3\t@qq.com", "")));
     }
+
+    fn saved(state: &LearnState, book: Option<&AddressData>) -> Vec<u8> {
+        let head = BackupHead { time: 1, day: 3, install_id: 2, kind: BackupHead::SAVED, version: u16s("1") };
+        bytes(&head, state, &[ListedWord::new(u16s("幽默"), u16s("you'mo"))], &[], book, &[]).unwrap()
+    }
+
+    fn pinned() -> LearnState {
+        let mut state = LearnState::new();
+        let (text, reading) = (u16s("你好"), u16s("ni hao"));
+        state.apply(&LearnRecord::PinRow { code: crate::learn::Code::new(u16s("qp"), u16s("nh")), text, reading });
+        state
+    }
+
+    #[test]
+    fn a_backup_not_whole_does_not_read() {
+        let whole = saved(&pinned(), None);
+        assert!(read(&whole).is_ok());
+        for size in 0..whole.len() {
+            assert!(read(&whole[..size]).is_err(), "cut at {size} of {}", whole.len());
+        }
+        let body = &whole[..whole.len() - END_SIZE];
+        let ended = |body: &[u8], fields: &[u8]| [body, &FORMAT.record(END, fields)].concat();
+        for length in [whole.len() as i32 - 1, whole.len() as i32 + 1, 0, -1] {
+            assert!(read(&ended(body, &length.to_be_bytes())).is_err(), "an end of {length}");
+        }
+        assert!(read(&ended(body, &[1])).is_err(), "an end whose length does not read");
+        let after = record(ADDED, |o| {
+            o.utf(&u16s("好词"));
+            o.utf(&u16s("hao'ci"));
+        });
+        assert!(read(&[whole, after.unwrap()].concat()).is_err(), "a record after the end");
+        let headless = FORMAT.header();
+        let size = (headless.len() + END_SIZE) as i32;
+        assert!(read(&ended(&headless, &size.to_be_bytes())).is_err(), "no head");
+        assert!(read("# youmo-words 1\n你好 ni'hao\n".as_bytes()).is_err(), "a file of another kind");
+    }
+
+    // rows of a later build the record keeps: a backup's end must be the only one of its type, and last
+    #[test]
+    fn a_kept_row_of_a_backups_own_types_is_not_written_and_one_of_the_records_is() {
+        let mut state = pinned();
+        let unknown = |kind: i8| LearnRecord::Unknown { kind, fields: vec![1, 2, 3, 4, 5, 6, 7, 8] };
+        for kind in [HEAD, ADDED, BLOCKED, END, 60] {
+            state.apply(&unknown(kind));
+        }
+        let bytes = saved(&state, None);
+        let mut kinds = Vec::new();
+        FORMAT.spans(&bytes, &mut |start, _| kinds.push(bytes[start + 4] as i8));
+        let count = |kind: i8| kinds.iter().filter(|&&k| k == kind).count();
+        assert_eq!((count(HEAD), count(ADDED), count(BLOCKED), count(END)), (1, 1, 0, 1));
+        assert_eq!(kinds.last(), Some(&END));
+        let read = read(&bytes).unwrap();
+        assert_eq!((read.head.unwrap().install_id, read.added.len()), (2, 1));
+        assert_eq!(read.state.kept, [unknown(60)]);
+    }
+
+    #[test]
+    fn addresses_too_long_to_write_are_left_out_not_the_backup() {
+        let book = |counts: String| AddressData { counts: u16s(&counts), addresses: u16s("1\ta@qq.com") };
+        let short = book("1\t@qq.com".into());
+        assert_eq!(read(&saved(&pinned(), Some(&short))).unwrap().addresses, Some(short));
+        let read = read(&saved(&pinned(), Some(&book(format!("1\t{}", "a".repeat(70_000)))))).unwrap();
+        assert_eq!((read.addresses, read.added.len()), (None, 1));
+    }
+
+    #[test]
+    fn a_bare_log_is_an_install_of_its_own_told_by_its_bytes() {
+        let log = |state: &LearnState| {
+            let mut out = Vec::new();
+            write_log(&mut out, state, &HashMap::new());
+            out
+        };
+        let one = read(&log(&pinned())).unwrap();
+        assert!(one.head.is_none() && one.origin > 0 && one.state.pins.len() == 1);
+        assert_eq!(read(&log(&pinned())).unwrap().origin, one.origin);
+        assert_ne!(read(&log(&LearnState::new())).unwrap().origin, one.origin);
+    }
 }

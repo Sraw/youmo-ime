@@ -623,7 +623,7 @@ struct KeyboardPage {
   private symbolPanel: SymbolPanel | undefined = undefined;
   private symbolStore: SymbolStore | undefined = undefined;
   @Local colors: Record<string, number> = {};
-  private readonly symbols: ListScroller = new ListScroller();
+  private readonly symbols: Scroller = new Scroller();
 
   // what the screen reader finds on the keys drawn, none while there is none
   @Local spokenKeys: SpokenKey[] = [];

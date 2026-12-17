@@ -46,6 +46,9 @@ pub mod event {
     pub const DEMOTE: i32 = 19;
     /// Argument: index among all candidates.
     pub const UNDEMOTE: i32 = 20;
+    /// What is typed goes in for the user, before text typed past the engine. Argument: the first candidate's index
+    /// among all.
+    pub const COMMIT_FIRST: i32 = 21;
 }
 
 const DIGITS: i32 = 10;
@@ -384,6 +387,7 @@ impl Keyboard {
                 Some(at) => s.apply(&Self::pressed(event, at)),
                 None => self.again(true),
             },
+            event::COMMIT_FIRST => Snapshot { picked: true, ..s.commit_first(arg) },
             event::RESET => Snapshot { handled: false, ..Self::reset(s, arg) },
             event::TYPED => self.typed(s, arg),
             event::DROP_PREDICTIONS => {

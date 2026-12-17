@@ -4,17 +4,10 @@
  */
 package org.fcitx.fcitx5.android.dicttool
 
-import org.fcitx.fcitx5.android.engine.data.Misreadings
-import org.fcitx.fcitx5.android.engine.data.PinyinData
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.data.SourceException
-import org.fcitx.fcitx5.android.engine.data.fields
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import java.nio.ByteBuffer
 
 class ReadersTest {
 
@@ -55,44 +48,6 @@ class ReadersTest {
         assertSourceError(5, "only up to 3-grams") { arpa(TINY_ARPA.replace("ngram 3=1", "ngram 3=1\nngram 4=1")) }
         assertSourceError(15, "expected a 3-gram") { arpa(TINY_ARPA.replace("-0.7\t你 好 你", "-0.7\t你 好 你\t-0.2")) }
         assertSourceError(8, "bad probability") { arpa(TINY_ARPA.replace("-1.0\t你", "x\t你")) }
-    }
-
-    @Test
-    fun dictionaryLinesMixSeparatorsAndSkipUnknownSyllables() {
-        val builder = PinyinDataBuilder().unigram("<unk>", -5f, 0f).unigram("好", -1f, 0f)
-        val reader = PinyinDictReader(builder)
-        reader.read("好\thao\t0\n\n好 hao'ni -0.5\n好\txyz\t0\n耗 hao\n好\tni'xyz'xyz\n".reader().buffered(), "dict")
-        assertEquals(3, reader.entries)
-        // xyz twice in one reading: still one reading skipped
-        assertEquals(mapOf("xyz" to 2), reader.unknownSyllables)
-        assertEquals(2, reader.skipped)
-        val data = PinyinData.load(ByteBuffer.wrap(builder.build().toByteArray()))
-        assertEquals(2, data.dictionary.wordCount(data.dictionary.find(intArrayOf(Syllables.id("hao")))))
-    }
-
-    @Test
-    fun aMisreadWordIsTypedByItsReadingAndLessByItsMisreadingsOnly() {
-        val builder = PinyinDataBuilder().unigram("<unk>", -5f, 0f).unigram("般若", -4f, 0f)
-        val reader = PinyinDictReader(builder, misread = mapOf("般若" to listOf("bo're", "ban'ruo")))
-        reader.read("般若\tban'ruo\t0\n般若\tpan're\t0\n".reader().buffered(), "dict")
-        reader.corrected()
-        assertEquals(2, reader.corrections)
-        val data = PinyinData.load(ByteBuffer.wrap(builder.build().toByteArray()))
-        fun weight(vararg reading: String): Float? {
-            val node = data.dictionary.find(reading.map { Syllables.id(it) }.toIntArray())
-            return if (node < 0 || data.dictionary.wordCount(node) == 0) null else data.dictionary.weight(node, 0)
-        }
-        assertEquals(0f, weight("bo", "re"))
-        assertEquals(Misreadings.WEIGHT, weight("ban", "ruo")!!, 0.1f)
-        assertEquals(null, weight("pan", "re"))
-    }
-
-    @Test
-    fun badDictionaryLinesPointAtTheirLine() {
-        val reader = PinyinDictReader(PinyinDataBuilder())
-        assertSourceError(2, "expected \"word pinyin [weight]\"") { reader.read("好 hao\n好\n".reader().buffered(), "dict") }
-        assertSourceError(1, "bad weight") { reader.read("好 hao x\n".reader().buffered(), "dict") }
-        assertSourceError(1, "weight NaN") { reader.read("好 hao NaN\n".reader().buffered(), "dict") }
     }
 
     companion object {

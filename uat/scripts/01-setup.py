@@ -258,3 +258,9 @@ case("SET-23", needs="manual:鸿蒙真机，有锁屏密码，开机第一次解
 case("SET-23b", needs="manual:鸿蒙真机，有锁屏密码，开机第一次解锁前开着繁体")(lambda d: None)
 case("SET-24", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testNoFullAccess")(lambda d: None)
 case("SET-25", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 test1Import；harness 的 TypingHarnessTests.test2Nihao")(lambda d: None)
+
+
+case("SET-29", needs="release:要 GitHub 正式包加旧文字包，再盖上 bundletool 出的 Google Play 版；发 Play 版时手动跑")(lambda d: None)
+
+
+case("SET-30", needs="release:要装着旧文字包的 Google Play 版，占满空间、导入中强行停止；发 Play 版时手动跑")(lambda d: None)

@@ -21,18 +21,20 @@ import org.fcitx.fcitx5.android.debug.TestRustDoors
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
-import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
-import org.fcitx.fcitx5.android.engine.learn.LearnLog
+import org.fcitx.fcitx5.android.engine.learn.KeptAside
+import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
+import org.fcitx.fcitx5.android.engine.pinned
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
+import org.fcitx.fcitx5.android.engine.rs.HostAnswered
 import org.fcitx.fcitx5.android.engine.rs.RustEngines
+import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
@@ -40,9 +42,9 @@ import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.session.Snapshot
-import org.fcitx.fcitx5.android.engine.store.RecordStore
 import org.fcitx.fcitx5.android.engine.store.Unsaved
+import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
+import org.fcitx.fcitx5.android.engine.without
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
@@ -347,8 +349,8 @@ class EngineBridgeTest {
             assertNull(added.dictionary())
             MergedDictionary.refreshNow(dictionaries)
             val merged = MergedDictionary.current(dictionaries).file!!
-            assertEquals(2, merged.size)
-            assertTrue(merged.hasText("搭子"))
+            assertEquals(2, merged.words)
+            assertTrue(DictionaryCompiler.scores(File(dictionaries, MergedDictionary.FILE), "搭子").isNotEmpty())
             assertTrue(made > 0)
             assertEquals(mapOf("mine" to 1, "theirs" to 1), MergedDictionary.sourceWords(dictionaries))
             assertNotEquals(added.dictionaries, bridge.additions(folder.root).dictionaries)
@@ -357,7 +359,7 @@ class EngineBridgeTest {
             // a text of the same name (an old backup restored) wins and is compiled again
             File(dictionaries, "theirs.txt").writeText("搭子 da'zi 0.0\n妮 ni 0.0\n")
             MergedDictionary.refreshNow(dictionaries)
-            assertEquals(3, MergedDictionary.current(dictionaries).file!!.size)
+            assertEquals(3, MergedDictionary.current(dictionaries).file!!.words)
             File(dictionaries, "mine.txt.gz").delete()
             File(dictionaries, "theirs.txt.gz").delete()
             MergedDictionary.refreshNow(dictionaries)
@@ -370,12 +372,13 @@ class EngineBridgeTest {
         }
     }
 
+    private fun answered(im: String, failed: Boolean = false, typing: Boolean = false, syllables: List<String> = emptyList(), id: Int = 0) =
+        bridge.followed(HostAnswered(im, failed, typing, predicting = false, syllables, id, syllablesSaid = emptyList()))
+
     @Test
-    fun aFailureIsThrownOnForItsRouterAndItsSyllablesGo() {
+    fun aFailedAnswersSyllablesGo() {
         EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.PINYIN, true, listOf("ni"), 1)
-        assertThrows(IllegalStateException::class.java) {
-            bridge.answer(InputMethodCatalog.PINYIN) { error("a bug") }
-        }
+        answered(InputMethodCatalog.PINYIN, failed = true)
         // a tap would send an id the engine drops
         assertEquals(EngineState.SyllableState(InputMethodCatalog.PINYIN), EngineState.syllables.value)
         EngineState.syllablesState.value = EngineState.SyllableState()
@@ -388,10 +391,7 @@ class EngineBridgeTest {
         EngineState.syllablesState.value = shown
         try {
             var called = false
-            bridge.aside(InputMethodCatalog.WUBI) {
-                called = true
-                Snapshot("", "", emptyList(), 0, false, false, handled = true, predicting = false)
-            }
+            bridge.aside(InputMethodCatalog.WUBI) { called = true }
             assertTrue(called)
             assertEquals(shown, EngineState.syllables.value)
             // nor a failure there
@@ -404,20 +404,16 @@ class EngineBridgeTest {
 
     @Test
     fun eachInputMethodsAnswerTellsItsSyllablesAndAHandBackClearsThem() {
-        fun typed(preedit: String, syllables: List<String>, id: Int = 0, handled: Boolean = true) = Snapshot(
-            commit = "", preedit = preedit, candidates = emptyList(), page = 0, hasPreviousPage = false,
-            hasNextPage = false, handled = handled, predicting = false, syllables = syllables, syllablesId = id,
-        )
         try {
-            bridge.answer(InputMethodCatalog.SHUANGPIN) { typed("ni", listOf("ni", "mi"), 1) }
+            answered(InputMethodCatalog.SHUANGPIN, typing = true, syllables = listOf("ni", "mi"), id = 1)
             assertEquals(EngineState.SyllableState(InputMethodCatalog.SHUANGPIN, true, listOf("ni", "mi"), 1), EngineState.syllables.value)
             // the 14 or nine keys answer as pinyin: no gate on which keys typed
-            bridge.answer(InputMethodCatalog.PINYIN) { typed("bn", listOf("bu", "nu"), 2) }
+            answered(InputMethodCatalog.PINYIN, typing = true, syllables = listOf("bu", "nu"), id = 2)
             assertEquals(EngineState.SyllableState(InputMethodCatalog.PINYIN, true, listOf("bu", "nu"), 2), EngineState.syllables.value)
             // handed back to 全拼, which offers none: cleared
-            bridge.answer(InputMethodCatalog.PINYIN) { typed("n", emptyList()) }
+            answered(InputMethodCatalog.PINYIN, typing = true)
             assertEquals(EngineState.SyllableState(InputMethodCatalog.PINYIN, true), EngineState.syllables.value)
-            bridge.answer(InputMethodCatalog.WUBI) { typed("", emptyList()) }
+            answered(InputMethodCatalog.WUBI)
             assertEquals(EngineState.SyllableState(InputMethodCatalog.WUBI), EngineState.syllables.value)
         } finally {
             EngineState.syllablesState.value = EngineState.SyllableState()
@@ -438,7 +434,7 @@ class EngineBridgeTest {
             try {
                 assertTrue(bridge.engines.addEnglishWord("youmoword"))
                 bridge.close()
-                assertTrue(File(dir, LearnLog.FILE).isFile)
+                assertTrue(File(dir, LearningFiles.LOG).isFile)
                 assertTrue(bridge.engines.englishWords().any { it.text == "youmoword" })
             } finally {
                 bridge.close()
@@ -455,7 +451,6 @@ class EngineBridgeTest {
             try {
                 typeEnglish("youmo")
                 bridge.close()
-                assertEquals(listOf("youmo"), LearnLog.replay(File(dir, LearnLog.FILE).readBytes()).enWords.keys.toList())
                 assertTrue(bridge.engines.englishWords().any { it.text == "youmo" && it.kind == UserWord.Kind.LEARNED })
                 shadowOf(Looper.getMainLooper()).idle()
                 assertEquals(emptyList<String>(), said)
@@ -520,7 +515,7 @@ class EngineBridgeTest {
                 class Row(val why: String, val failure: IOException, val said: Int)
                 assertRows(
                     listOf(
-                        Row("the record did not read and was kept aside (decode-1): what read is used, said so", RecordStore.KeptAside("kept"), R.string.learning_kept_aside),
+                        Row("the record did not read and was kept aside (decode-1): what read is used, said so", KeptAside("kept"), R.string.learning_kept_aside),
                         Row("a word added or blocked by hand not written (decode-2): in memory alone, as what is learned and not kept", Unsaved("not written"), R.string.learning_unkept),
                         Row("a restored backup's learning did not read and was set aside: not merged, said so", RestoreStash.Unreadable("set aside"), R.string.learning_restore_unreadable),
                     ),
@@ -541,7 +536,7 @@ class EngineBridgeTest {
             dir.deleteRecursively()
             dir.mkdirs()
             // no record header: not a log this reads
-            File(dir, LearnLog.FILE).writeText("x".repeat(64))
+            File(dir, LearningFiles.LOG).writeText("x".repeat(64))
             val said = sayer()
             try {
                 typeEnglish("youmo")
@@ -549,7 +544,7 @@ class EngineBridgeTest {
                 assertEquals(listOf("${appContext.getString(R.string.learning_kept_aside)} steady=true"), said)
                 // learned over it all the same, the file kept beside it
                 assertTrue(bridge.engines.englishWords().any { it.text == "youmo" })
-                assertTrue(dir.list().orEmpty().toList().toString(), dir.list().orEmpty().any { RecordStore.isAside(LearnLog.FILE, it) })
+                assertTrue(dir.list().orEmpty().toList().toString(), dir.list().orEmpty().any { LearningFiles.isAside(LearningFiles.LOG, it) })
             } finally {
                 EngineNotices.sayer = null
                 EngineNotices.forgetToldOnce()
@@ -640,27 +635,7 @@ class EngineBridgeTest {
             }
         }
 
-        private fun emptySnapshot() = Snapshot(
-            commit = "", preedit = "", candidates = emptyList(), page = 0, hasPreviousPage = false,
-            hasNextPage = false, handled = true, predicting = false, syllables = emptyList(), syllablesId = 0,
-        )
-
-        // Robolectric: a latch is said on the keyboard (EngineNotices)
-        @Test
-        fun anInputMethodThatCannotLoadAnswersNothingAndItsSyllablesGo() {
-            bridge.unloadable.clear()
-            try {
-                assertThrows(FileNotFoundException::class.java) { bridge.unloadable.call("mine") { throw FileNotFoundException("mine") } }
-                EngineState.syllablesState.value = EngineState.SyllableState("mine", true, listOf("ni", "mi"), 4)
-                assertEquals(null, bridge.answer("mine") { error("not called") })
-                assertEquals(EngineState.SyllableState("mine"), EngineState.syllables.value)
-            } finally {
-                bridge.unloadable.clear()
-                EngineState.syllablesState.value = EngineState.SyllableState()
-            }
-        }
-
-        /** The Rust host calls the engine itself: what its answer says failed latches and is said as Kotlin's host's own call. */
+        /** The Rust host calls the engine itself: what its answer says failed latches and is said. */
         @Test
         fun theRustHostsInputMethodThatCannotLoadIsSaidOnceAndOneThatAnsweredBeforeIsNot() {
             val said = ArrayList<String>()
@@ -759,7 +734,7 @@ class EngineBridgeTest {
                 bridge.close()
                 assertEquals(EngineState.SyllableState(), EngineState.syllables.value)
                 assertFalse(EngineState.englishTyping.value)
-                assertEquals(HandwritingSession.NO_PIECE, EngineState.handwritingEnded.value)
+                assertEquals(Action.Ink.NO_PIECE, EngineState.handwritingEnded.value)
                 assertNotEquals(scheme, EngineState.shuangpinScheme)
                 assertEquals(!suggests, EngineState.englishSuggests.value)
             } finally {
@@ -846,7 +821,7 @@ class EngineBridgeTest {
                 EngineState.ownKeys = own
                 bridge.syncOwnKeys()
                 assertEquals(own, bridge.engines.settings.ownKeys)
-                assertEquals(letters, bridge.engines.settings.ownKeyboard)
+                assertEquals(letters, NineKeyLetters.ownOf(bridge.engines.settings.ownKeys!!))
                 // what a temporary mode reads of a tap
                 assertEquals('r', Keyboard.typedLetter(Keyboard.tapKey(letters.codes[own.indexOf("pq rs")], 0f, 1f)))
                 val told = bridge.engines.settings
@@ -900,7 +875,7 @@ class EngineBridgeTest {
                 bridge.configure(EngineSettings())
                 EngineState.ownKeys = g18
                 bridge.syncOwnKeys()
-                assertNull(bridge.engines.settings.ownKeyboard)
+                assertNull(NineKeyLetters.ownOf(bridge.engines.settings.ownKeys!!))
                 assertNull(NineKeyLetters.ofCode(NineKeyLetters.CUSTOM_BLOCK.first))
             } finally {
                 EngineState.ownKeys = null

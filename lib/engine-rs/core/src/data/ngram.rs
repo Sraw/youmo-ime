@@ -29,7 +29,7 @@ pub struct NgramModel<'a> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Trigrams(pub i32, pub i32);
 
-mod section {
+pub mod section {
     pub const UNI_PROB: i32 = 8;
     pub const UNI_BACKOFF: i32 = 9;
     pub const UNI_BIGRAM_START: i32 = 10;
@@ -123,6 +123,16 @@ impl<'a> NgramModel<'a> {
         } else {
             rdf32(self.uni_backoff, p as usize * 4) + self.score1(w)
         }
+    }
+
+    /// [word]'s backoff weight, and the bigram [prev] [word]'s; 0 for a bigram the model has not.
+    pub fn backoff1(&self, word: i32) -> f32 {
+        rdf32(self.uni_backoff, self.known(word) as usize * 4)
+    }
+
+    pub fn backoff2(&self, prev: i32, word: i32) -> f32 {
+        let bigram = self.bigram(self.known(prev), self.known(word));
+        if bigram < 0 { 0.0 } else { self.bi_backoff_table[self.bi_backoff[bigram as usize] as usize] }
     }
 
     /// The words before as one value: [prev] above, the (prev2, prev) bigram's index below (-1 for none).

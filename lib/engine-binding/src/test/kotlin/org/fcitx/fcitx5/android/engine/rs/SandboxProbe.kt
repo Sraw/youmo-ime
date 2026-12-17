@@ -11,19 +11,18 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RustEngine
 import org.fcitx.fcitx5.android.engine.rs.ffi.RustHost
 import org.fcitx.fcitx5.android.engine.rs.ffi.Time
 import org.fcitx.fcitx5.android.engine.rs.ffi.openHost
-import org.fcitx.fcitx5.android.host.VirtualHostClock
 import java.io.File
 
 /** One class loader's engine and host, as a Robolectric sandbox would make them; [HostSandboxesTest] drives it by name. */
 class SandboxProbe {
-    private val clock = VirtualHostClock(HostDump.EPOCH)
+    private val clock = TestClock()
     private lateinit var engines: RustEngines
     private lateinit var host: RustHost
 
     private fun t() = Time(clock.now(), clock.uptimeMillis(), 0)
 
     fun open(parity: String, repo: String) {
-        val files = HostDump(File(parity), File(repo))
+        val files = TestFiles(File(parity))
         engines = RustEngines(RustEngines.Parts(open = files::open, clock = clock, background = false))
         val pkg = File(repo, "app/src/main/host-assets/pkgdata")
         val read = RsModuleFiles(

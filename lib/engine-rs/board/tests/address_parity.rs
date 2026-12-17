@@ -1,4 +1,4 @@
-//! 网址和邮箱 as Kotlin's ime-core has them (parity/panels/, written by ime-eval's AddressParityTest).
+//! 网址和邮箱 as Kotlin's ime-core has them (parity/panels/).
 
 mod keys;
 

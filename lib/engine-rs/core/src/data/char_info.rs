@@ -20,7 +20,7 @@ pub struct CharInfo<'a> {
     orders: BitPacked<'a>,
 }
 
-mod section {
+pub mod section {
     pub const CHARS: i32 = 1;
     pub const RADICALS: i32 = 2;
     pub const RADICAL: i32 = 3;

@@ -959,3 +959,42 @@ fn lead_of(input: &[u16], from: usize, cursor: usize, is_key: &dyn Fn(u16) -> bo
         taken
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pinyin::{GroupedShuangpinSegmenter, ShuangpinScheme};
+
+    #[test]
+    fn the_nine_keys_1_is_ing_where_it_ends_a_syllable_and_else_the_separator() {
+        let nine = NineKeyLetters::nine_sp();
+        let ms = GroupedShuangpinSegmenter::new(ShuangpinScheme::named("MICROSOFT").unwrap(), nine, &[], true);
+        let one = nine.key(b';' as u16);
+        let ing = Some(one);
+        let sep = Some(SEPARATOR);
+        // what is typed, its letters on their keys; where it is read from; the cursor
+        let rows = [
+            ("y", 0, 1, ing),
+            ("y;", 0, 2, sep),
+            // counted from past what is committed already
+            ("yiy", 2, 3, ing),
+            ("yiy", 1, 3, sep),
+            ("yyi", 0, 1, ing),
+            ("yyi", 0, 2, sep),
+            // a zero-initial syllable, ang: whole
+            ("oh", 0, 2, sep),
+            // taken off the bar: a whole syllable, then an initial, its final if it makes one
+            ("ying'", 0, 5, sep),
+            ("y'", 0, 2, ing),
+            ("g'", 0, 2, sep),
+            ("g", 0, 1, sep),
+            ("", 0, 0, None),
+            ("yi", 2, 2, None),
+        ];
+        for (typed, from, cursor, want) in rows {
+            let taken = typed.ends_with('\'');
+            let input: Text = typed.encode_utf16().map(|c| if taken { c } else { nine.key(c) }).collect();
+            assert_eq!(semicolon_read(one, Some(&ms), &input, from, cursor), want, "{typed} {from} {cursor}");
+        }
+    }
+}

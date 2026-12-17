@@ -32,7 +32,7 @@ class PackStoreWubi98Test {
         TestShelves.use()
     }
 
-    private val v98 = InputMethodCatalog.VERSIONS.values.map { "${InputMethodCatalog.TABLE_DIR}/${it.file}" }
+    private val v98 = listOf("wbx98.data", "wbpy98.data").map { "${InputMethodCatalog.TABLE_DIR}/$it" }
 
     private fun shelfOf(version: Int, paths: List<String>): Shelf {
         val root = Files.createTempDirectory("packs").toFile().apply { deleteOnExit() }

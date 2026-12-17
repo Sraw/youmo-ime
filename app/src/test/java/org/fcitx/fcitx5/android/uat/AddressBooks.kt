@@ -5,6 +5,5 @@
 package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.engine.rs.RustAddressBook
-import org.fcitx.fcitx5.android.input.address.AddressBook
 
-fun RustAddressBook.count(suffix: String): Int = AddressBook.parse(countsText, addressesText).count(suffix)
+fun RustAddressBook.count(suffix: String): Int = countsText.lines().firstOrNull { it.endsWith("\t$suffix") }?.substringBefore('\t')?.toInt() ?: 0

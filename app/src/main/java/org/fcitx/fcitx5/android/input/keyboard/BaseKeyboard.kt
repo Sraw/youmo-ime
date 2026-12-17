@@ -51,6 +51,7 @@ import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.input.theme.KeyStyleResolver
+import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.scene.KeyNode
 import org.fcitx.fcitx5.android.scene.KeyState as SceneKeyState
@@ -471,7 +472,7 @@ abstract class BaseKeyboard(
                 is KeyDef.Behavior.Press -> key.onClick { k -> onAction(pressed(k.ref, k.keyGesture.clickAt, k.keyGesture.clickDown, withTouch(it.action, k, this as? TypingKeys, resources.displayMetrics.density, canvas))) }
                 is KeyDef.Behavior.LongPress -> key.onLongClick { k ->
                     val action = it.action
-                    if (action is KeyAction.SpaceLongPressAction && !spaceLongPressTakesTouch(spaceLongPress.getValue(), PackStore.ready(PackKind.VOICE), inPasswordField)) {
+                    if (action is KeyAction.SpaceLongPressAction && !spaceHeld(spaceLongPress.getValue(), inPasswordField)) {
                         // not taken, or a slow drag on the space past the delay moved no cursor
                         false
                     } else {
@@ -900,6 +901,11 @@ internal fun spaceLongPressTakesTouch(behavior: SpaceLongPressBehavior, voiceRea
     SpaceLongPressBehavior.Voice -> behavior.talks(voiceReady, inPasswordField)
     else -> true
 }
+
+private fun spaceHeld(behavior: SpaceLongPressBehavior, inPasswordField: Boolean) =
+    spaceLongPressTakesTouch(behavior, PackStore.ready(PackKind.VOICE), inPasswordField).also {
+        if (!it && behavior == SpaceLongPressBehavior.Voice) VoiceFeature.notHeld(inPasswordField)
+    }
 
 // a held ⌫ stops once what was typed as it began is all deleted, decided on the host's thread
 private fun withHold(action: KeyAction, hold: RustBackspaceHold): KeyAction =

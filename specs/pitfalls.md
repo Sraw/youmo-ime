@@ -20,15 +20,29 @@ if present). Check with `javap`/`dexdump` that the delegate has the method.
 ### The engine data rebuilds
 
 Editing anything under `build-logic` changes the data task's implementation, so the next build
-compiles `pinyin.data` and the tables again (minutes, ~4 GB). Editing ime-core reruns it only if the
-change reaches the dict tool's code (`ToolFingerprint`): `engine/data`, `pinyin`, parts of `user`,
-`table`. Expected, not a bug.
+compiles `pinyin.data` and the tables again (minutes, ~4 GB). So does a change to the Rust
+engine that reaches `youmo-dict`'s binary (`cargoDataTool`). Expected, not a bug.
 
 ### Memory
 
 The data compile, a release build and an emulator do not fit together in 15 GB. A stray
 `KotlinCompileDaemon` (Xmx3g, idle for hours) came from build-logic once; it now compiles in
 process. If memory looks high, `pgrep -fa KotlinCompileDaemon`.
+
+### The Play build's hooks in main code
+
+The GitHub APK must stay byte for byte what it was without the Play build. `BuildConfig.PLAY` is a
+compile-time `false` there, so R8 drops every `if (BuildConfig.PLAY) …` and `PlayHooks`; but R8's mapping,
+whose hash is the dex's `r8-map-id`, holds line numbers, and a Kotlin file's inlined code is numbered past its
+last line. So a main source file the Play build touches keeps its number of lines: each hook (`PackGateView`,
+`PacksFragment`, `MainFragment`, `AboutFragment`, `PackStore`'s shelf) sits on an existing line, names written in full, and nothing
+is added to `PackStore` (one member appended at its end changed the map id). Check: `assembleRelease` with a
+fixed `-PbuildTimestamp` before and after at the same HEAD (`git restore --source=<branch> --worktree -- .`
+over a detached base keeps `git describe`), then every entry's CRC and size the same (`unzip -lv`). R8's first run
+after a switch once gave another `classes.dex` on unchanged code: where only that differs, run
+`:app:minifyReleaseWithR8 --rerun` on both sides before looking for a cause. Run
+`bundlePlay` on its own: when a `bundle*` task is on the command line the ABI splits are off for the whole
+run, the GitHub APKs too (`NativeAppConventionPlugin`).
 
 ### detekt sees syntax only
 
@@ -84,7 +98,7 @@ away once read back character for character where it was written, else let go of
 (`finishComposingText`). The read and the delete are both around the editor's own cursor
 (`deleteSurroundingText` after the span is finished, or `setComposingText("")` on the span the editor
 itself reports), never at the session's offsets, which run behind the editor's when reports come late
-(`CodeInFieldPropertyTest` found an app's letter deleted that way). The lengths read and deleted are
+(a random test once found an app's letter deleted that way). The lengths read and deleted are
 still the session's: they hold only while the editor's cursor is the one the session thinks, so a code
 is judged by a report only once the session has no write of its own still unreported (a report behind
 the latest write judges nothing), and a write an editor has not yet reported reads the field first.
@@ -336,7 +350,7 @@ foreground app. What the keyboard says goes in its notice instead, `FcitxInputMe
   by `===` (nor `==` on a class without `equals`, `PackStatus` and `PackManifest` among them) between two reads.
   0.7.2's voice hung at the first talk on one (`VoiceEngine.onePack`; `PackManifest.sameAs` now), and the clipboard's
   search spelled every reading anew at each open on another (`RustEngines.charSyllables`, one map an engine now).
-  ime-core's Kotlin oracles hand back one object and hide it: a test of such a read goes through the Rust one
+  A fake in Kotlin hands back one object and hides it: a test of such a read goes through the Rust one
   (`TestShelves` does for packs).
 
 ## Shell on the dev machine

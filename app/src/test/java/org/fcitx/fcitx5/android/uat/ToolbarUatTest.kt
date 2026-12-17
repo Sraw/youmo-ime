@@ -16,7 +16,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
@@ -571,13 +571,12 @@ class ToolbarUatTest {
             for (i in theme until divider) adapter.swapItem(i, i + 1)
             st.idle()
         }
-        val config = ToolbarConfig.parse(toolbarButtons.getValue())
         assertEquals(
             ToolbarConfig.Layout(
                 listOf(ToolbarButton.Redo, ToolbarButton.CursorMove, ToolbarButton.Clipboard, ToolbarButton.QuickPhrase, ToolbarButton.More),
                 listOf(ToolbarButton.Theme, ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Voice, ToolbarButton.Hide)
             ),
-            config.layout(everywhere)
+            RustBarRules.toolbar(toolbarButtons.getValue(), everywhere)
         )
         h.start()
         val pinned = listOf(R.string.theme, R.string.a11y_key_emoji, R.string.handwriting, R.string.voice_input, R.string.hide_keyboard)
@@ -597,7 +596,7 @@ class ToolbarUatTest {
             val emoji = adapter.indexOf(ToolbarButton.Emoji)
             adapter.swapItem(emoji, emoji + 1)
             st.idle()
-            val pinned = ToolbarConfig.parse(toolbarButtons.getValue()).layout(everywhere).pinned
+            val pinned = RustBarRules.toolbar(toolbarButtons.getValue(), everywhere).pinned
             assertEquals(listOf(ToolbarButton.Voice, ToolbarButton.Hide, ToolbarButton.Emoji), pinned)
             (st.page as ToolbarButtonsFragment).reset()
             st.idle()
@@ -606,7 +605,7 @@ class ToolbarUatTest {
                 while (at > adapter.entries.indexOf(ToolbarConfig.Item.Divider)) adapter.swapItem(at, --at)
                 st.idle()
             }
-            val moved = ToolbarConfig.parse(toolbarButtons.getValue()).layout(everywhere)
+            val moved = RustBarRules.toolbar(toolbarButtons.getValue(), everywhere)
             assertEquals(listOf(ToolbarButton.Voice), moved.pinned)
             (st.page as ToolbarButtonsFragment).reset()
             st.idle()

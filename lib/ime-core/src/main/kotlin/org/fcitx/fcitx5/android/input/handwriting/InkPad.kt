@@ -31,9 +31,6 @@ class InkPad {
     var piece = pieces.getAndIncrement()
         private set
 
-    /** The one under the pen last. */
-    val strokes: List<FloatArray> get() = done + listOfNotNull(current?.toArray())
-
     /** Not copied, so not to be kept. */
     val finished: List<FloatArray> get() = done
 

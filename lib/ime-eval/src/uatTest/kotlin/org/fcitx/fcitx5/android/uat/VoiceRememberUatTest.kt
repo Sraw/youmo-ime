@@ -7,10 +7,10 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
-import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,7 +45,7 @@ class VoiceRememberUatTest {
         return e.voicePutIn(commit).ask?.let { e.voiceConfirm("我想$commit", "") }?.word
     }
 
-    private fun ScriptedEngines.typed(keys: List<Int>, word: String): String {
+    private fun EngineDoors.typed(keys: List<Int>, word: String): String {
         keys.forEach { onEvent(PINYIN, EngineEvent.CHAR, it) }
         val shown = candidates(PINYIN, 0, CANDIDATES).map { it.text }
         val k = shown.indexOf(word)
@@ -118,7 +118,7 @@ class VoiceRememberUatTest {
     private companion object {
         const val CANDIDATES = 200
 
-        // a learned word takes part in voice once typed more than LEARNED_MIN times
-        const val LEARNED_TAKES = VoiceHomophones.LEARNED_MIN + 1
+        // a learned word takes part in voice once typed more than three times
+        const val LEARNED_TAKES = 4f
     }
 }

@@ -4,13 +4,13 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
-import org.fcitx.fcitx5.android.engine.data.CharLevels
+import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.glide.GlideReading
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.Code
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker
+import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupHead
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupInfo
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
@@ -50,6 +50,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsContext
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsGlideKey
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsGlidePath
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsGlideReading
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsGridReading
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsHomophones
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsImportBatch
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsImported
@@ -80,7 +81,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsWordCard
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsWordOffer
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsWordRow
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
@@ -93,7 +93,6 @@ import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableRoots
 import org.fcitx.fcitx5.android.engine.user.RareGrid
-import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -299,7 +298,7 @@ class RustEngineConversionsTest {
             RsLearningResult.Unavailable to LearningResult.Unavailable,
             RsLearningResult.Done(7) to LearningResult.Done(7),
             RsLearningResult.Menu(RsMenu("词", "IMPORTED", listOf("PIN", "WHY"), why, "UNDER_CODE")) to
-                LearningResult.Menu("词", WordKind.IMPORTED, listOf(MenuItem.PIN, MenuItem.WHY), Why(HabitRanker.Tier.PINNED, 3, Code("wb", "a"), "整", true, true, true), BlockScope.UNDER_CODE),
+                LearningResult.Menu("词", WordKind.IMPORTED, listOf(MenuItem.PIN, MenuItem.WHY), Why(Tier.PINNED, 3, Code("wb", "a"), "整", true, true, true), BlockScope.UNDER_CODE),
             RsLearningResult.Text("t") to LearningResult.Text("t"),
             RsLearningResult.Failed to LearningResult.Failed,
             RsLearningResult.Cleared(LearningResult.ALL) to LearningResult.Cleared(LearningResult.ALL),
@@ -330,32 +329,31 @@ class RustEngineConversionsTest {
     @Test
     fun aTableKeyboardTakesItsTablesRootsOnlyWhereItHasThem() {
         val rs = RsTableKeyboard("wubi", listOf(';'.code.toUShort()), true, "ROOTS", true, false)
-        val k = tableKeyboardOf(rs, TableRoots.WUBI86)
+        val roots = TableRoots(mapOf('g' to "王"), mapOf('g' to listOf("王", "一")))
+        val k = tableKeyboardOf(rs, roots)
         assertEquals(setOf(';'), k.keys)
         assertEquals(KeyLabels.ROOTS, k.labels)
-        assertSame(TableRoots.WUBI86, k.roots)
+        assertSame(roots, k.roots)
         assertTrue(k.lookingUp && !k.lookUpKey)
-        assertNull(tableKeyboardOf(rs.copy(hasRoots = false, labels = "NONE"), TableRoots.WUBI86).roots)
+        assertNull(tableKeyboardOf(rs.copy(hasRoots = false, labels = "NONE"), roots).roots)
     }
 
     @Test
     fun theUsersWordsGridAndImportsComeBack() {
-        assertEquals(Engines.Imported(1, 2, 3, 4, 5), importedOf(RsImported(1u, 2u, 3u, 4u, 5u)))
+        assertEquals(ImportLayer.Imported(1, 2, 3, 4, 5), importedOf(RsImported(1u, 2u, 3u, 4u, 5u)))
         assertEquals(ImportLayer.Batch(1, "f.txt", 20000, 9, 8), batchOf(RsImportBatch(1, "f.txt", 20000, 9, 8)))
-        val grid: RareGrid = rareGridOf(RsRareGrid(listOf(0x4E00, 0x4E01), byteArrayOf(0, 1), listOf(0u, 1u, 3u), listOf(10, 11, 12), listOf(1, 2, 3), List(CharLevels.Level.GRID.size) { it }))
+        val grid: RareGrid = rareGridOf(RsRareGrid(listOf(0x4E00, 0x4E01), byteArrayOf(0, 1), listOf(0u, 1u, 3u), listOf(0u, 1u, 2u), listOf("yi" to "yī", "ding" to "dīng", "zheng" to "zhēng").map { (s, p) -> RsGridReading(s, 1, p) }, List(CharLevel.GRID.size) { it }))
         assertEquals(2, grid.size)
-        assertEquals(CharLevels.Level.entries[1], grid.level(1))
-        assertEquals(2, grid.readings(1).size)
+        assertEquals(CharLevel.entries[1], grid.level(1))
+        assertEquals(listOf("dīng", "zhēng"), grid.readings(1).map { it.pinyin })
         val syllables = charSyllablesOf(listOf(RsCharSyllables(0x20000u, listOf(1, 2))))
         assertArrayEquals(intArrayOf(1, 2), syllables[0x20000])
     }
 
     @Test
     fun homophonesAndAsksCrossByValue() {
-        val chars = voiceCharsOf(listOf(RsCharSyllables('你'.code.toUInt(), listOf(10)), RsCharSyllables(0x20000u, listOf(1))))
-        assertEquals(setOf('你'), chars.keys)
-        val rs = RsHomophones(listOf(RsVoiceWord("你们", listOf(listOf(10), listOf(20)), VoiceHomophones.ADDED_BONUS)), listOf("你们"), 1u)
-        val h = homophonesOf(rs, chars)
+        val rs = RsHomophones(listOf(RsVoiceWord("你们", listOf(listOf(10), listOf(20)), 0.5f)), listOf("你们"), 1u)
+        val h = homophonesOf(rs)
         assertEquals(1, h.added)
         assertEquals(setOf("你们"), h.own)
         assertEquals(rs, rsHomophones(h))

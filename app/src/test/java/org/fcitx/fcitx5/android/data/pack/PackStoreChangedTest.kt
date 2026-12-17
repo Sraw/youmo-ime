@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.pack.PackRequirement
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.pack.Replacing
+import org.fcitx.fcitx5.android.pack.packRequirement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -207,7 +208,7 @@ class PackStoreChangedTest {
         val restart = PackStore.restartHost
         PackStore.restartHost = { true }
         try {
-            val needed = PackRequirement.of(PackKind.TEXT, format = 1, minVersion = 2)
+            val needed = packRequirement(PackKind.TEXT, format = 1, minVersion = 2)
             val shelf = TestShelves.rustShelf(root, TestShelves.requirements + (PackKind.TEXT to needed)).apply { load() }
             assertTrue(shelf.import(TestShelves.pack(PackKind.TEXT, version = 3).inputStream()) is ImportResult.Imported)
             PackStore.useShelf(shelf)
@@ -240,8 +241,8 @@ class PackStoreChangedTest {
     fun aTestBuildsVoicePackV3StaysInUseTillTheReleasedV2ReplacesIt() {
         val dir = Files.createTempDirectory("packs").toFile()
         val format = BuildConfig.PACK_VOICE_FORMAT
-        val app = TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format, BuildConfig.PACK_VOICE_MIN_VERSION))
-        val beta = TestShelves.rustShelf(dir, TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format, 3))).apply { load() }
+        val app = TestShelves.requirements + (PackKind.VOICE to packRequirement(PackKind.VOICE, format, BuildConfig.PACK_VOICE_MIN_VERSION))
+        val beta = TestShelves.rustShelf(dir, TestShelves.requirements + (PackKind.VOICE to packRequirement(PackKind.VOICE, format, 3))).apply { load() }
         assertTrue(beta.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
         assertTrue(beta.import(TestShelves.pack(PackKind.VOICE, version = 3, format = format).inputStream()) is ImportResult.Imported)
         val shelf = TestShelves.rustShelf(dir, app).apply { load() }

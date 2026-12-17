@@ -159,7 +159,7 @@ class WordsUatTest {
         // 自然码's U IO on the 18 keys, then u i on the full keyboard (WordsPagesUatTest.aPinOnTheEighteenKeysSaysSoWithItsSchemeAndLetters)
         type("${NineKeyLetters.G18.key('u')}${NineKeyLetters.G18.key('i')}")
         val keys18 = pinnedFifth()
-        assertEquals(Kinds.shuangpinKeys("Ziranma", NineKeyLetters.G18.tag()), keys18.kind)
+        assertEquals("spk:Ziranma:${NineKeyLetters.G18.tag()}", keys18.kind)
         assertEquals("u io", NineKeyLetters.G18.shown(keys18.keys))
         focus("")
         type("ui")

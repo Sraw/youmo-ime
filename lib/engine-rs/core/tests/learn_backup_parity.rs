@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Learning's backups and the controls around them against the Kotlin engine (`parity/learn-backup`, recorded by
-//! ime-eval's LearnBackupParityTest): long-press menus' rows, ops and reasons; sessions of typing on a log with
+//! Learning's backups and the controls around them against the Kotlin engine (`parity/learn-backup`): long-press menus' rows, ops and reasons; sessions of typing on a log with
 //! automatic backups, copies, every backup op, restores of this install's and other installs' backups (an older
 //! build's, a later build's, a bare log, an export, garbled and torn ones), 退回恢复前, clears, restore stashes taken
 //! (one resumed), install ids and the lexicon page's lists; held to the file, state, lists and files after each act.
@@ -16,7 +15,7 @@ use std::sync::{Arc, Mutex};
 use youmo_engine::learn::LearnLog;
 use youmo_engine::learn::LearnRecord;
 use youmo_engine::learn::backup::{
-    AddressData, BackupControl, BackupHead, Backups, LearningBackups, ListedWord, backups, restore_stash,
+    AddressData, BackupControl, BackupHead, Backups, LearningBackups, ListedWord, backups, learn_backup, restore_stash,
 };
 use youmo_engine::learn::clock::LearnClock;
 use youmo_engine::learn::control::learning_control::SharedLog;
@@ -48,13 +47,6 @@ fn unhex(hex: &str) -> Vec<u8> {
 fn record(hex: &str) -> LearnRecord {
     let bytes = unhex(hex);
     Reader::new().decode(bytes[4] as i8, &bytes[5..bytes.len() - 4]).unwrap()
-}
-
-fn same(expected: &str, actual: &str, name: &str) {
-    for (at, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "{name} line {}", at + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "{name}: lines");
 }
 
 // --- the menus
@@ -190,9 +182,8 @@ fn menus(script: &[&str]) -> String {
 #[test]
 fn menus_as_kotlin() {
     let script = std::fs::read_to_string(parity("menu.txt")).expect("parity/learn-backup menu");
-    let expected = std::fs::read_to_string(parity("menu.tsv")).expect("parity/learn-backup menu tsv");
     let lines: Vec<&str> = script.lines().filter(|l| !l.is_empty()).collect();
-    same(&expected, &menus(&lines), "menu");
+    youmo_golden::hold(parity("menu.tsv"), &menus(&lines));
 }
 
 // --- the sessions
@@ -377,7 +368,7 @@ impl Runner {
         let made =
             Backups::new(Some(files.dir(backups::DIR)), INSTALL, Arc::new(counter(&errors)), None, clock.clone());
         let (l1, l2, l3, l4, l5) = (lists.clone(), lists.clone(), lists.clone(), lists.clone(), lists.clone());
-        let (s1, s2) = (log.clone(), log.clone());
+        let (s1, s2, s3) = (log.clone(), log.clone(), log.clone());
         let mut control_b = BackupControl::new(
             made,
             clock.clone(),
@@ -406,7 +397,7 @@ impl Runner {
                 l.added.retain(|w| !a.contains(w));
                 l.blocked.retain(|w| !b.contains(w));
             },
-            move |lines| import(&l4, lines),
+            move |lines| import(&l4, &held(&s3), lines),
             BackupLists,
         );
         if session % 2 == 0 {
@@ -825,7 +816,7 @@ impl Runner {
     }
 }
 
-fn import(lists: &Mutex<Lists>, lines: Vec<Text>) -> io::Result<()> {
+fn import(lists: &Mutex<Lists>, log: &SharedLog, lines: Vec<Text>) -> io::Result<()> {
     for raw in lines {
         let line = trim(&raw);
         if line.is_empty() || line[0] == u16::from(b'#') {
@@ -833,6 +824,10 @@ fn import(lists: &Mutex<Lists>, lines: Vec<Text>) -> io::Result<()> {
         }
         if lossy(line) == "FAIL" {
             return Err(io::Error::other("import failed"));
+        }
+        if lossy(line) == "LEARN" {
+            log.lock().unwrap().pin(&learned_code(), &u16s("拟"), &u16s("ni"), true);
+            continue;
         }
         let blocks = line[0] == u16::from(b'!');
         let rest = if blocks { &line[1..] } else { line };
@@ -861,14 +856,13 @@ fn plus(a: &[u16], b: &[u16]) -> Text {
 fn backs_up_its_learning_as_kotlin() {
     for n in 0..3 {
         let script = std::fs::read_to_string(parity(&format!("session-{n}.txt"))).expect("parity/learn-backup script");
-        let expected = std::fs::read_to_string(parity(&format!("session-{n}.tsv"))).expect("parity/learn-backup tsv");
         let dir = std::env::temp_dir().join(format!("youmo-learn-backup-parity-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let lines: Vec<&str> = script.lines().filter(|l| !l.is_empty()).collect();
         let actual = Runner::new(dir.clone(), n).run(&lines);
         let _ = std::fs::remove_dir_all(&dir);
-        same(&expected, &actual, &format!("session-{n}"));
+        youmo_golden::hold(parity(&format!("session-{n}.tsv")), &actual);
     }
 }
 
@@ -1067,5 +1061,120 @@ fn a_revert_done_again_from_its_plan_keeps_the_voice_marks_and_addresses_as_they
     assert_eq!(l.added.len(), 1);
     drop(l);
     assert_eq!(book(&r), Some(("2".into(), "b".into())));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// what an import of "LEARN" pins under
+fn learned_code() -> Code {
+    Code { kind: u16s("qp"), keys: u16s("ni") }
+}
+
+fn export(lines: &str) -> BackupOp {
+    BackupOp::Restore(format!("# youmo-words 1\n{lines}\n").into_bytes())
+}
+
+/// A restore the record refused, or an export whose import failed before it changed anything, restores nothing: what
+/// 退回恢复前 goes back to is the copy before it, or none where there was none.
+#[test]
+fn a_restore_that_failed_leaves_what_the_last_one_goes_back_to() {
+    for (failed, had) in [("record", true), ("record", false), ("import", true), ("import", false)] {
+        let (mut r, dir, commit) = restored(&format!("failed-{failed}-{had}"), false);
+        if !had {
+            r.backups.backups.drop_before_restore().unwrap();
+        }
+        let before = r.backups.backups.before_restore().unwrap();
+        assert_eq!(before.is_some(), had);
+        r.step("clock 300000");
+        r.step(&commit);
+        let phone = r.backups.run(&BackupOp::Copy).bytes;
+        let op = if failed == "record" {
+            std::fs::create_dir_all(r.user.join("learn.log.compacting/x")).unwrap();
+            BackupOp::Restore(r.slots[0].clone())
+        } else {
+            export("FAIL")
+        };
+        let done = r.backups.run(&op);
+        assert!(!done.ok, "{failed} {had}: {done:?}");
+        assert!(r.backups.backups.before_restore().unwrap() == before, "{failed} {had}: the copy before");
+        assert!(r.backups.run(&BackupOp::Copy).bytes == phone, "{failed} {had}: nothing changed");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+/// An import that failed after adding words, or after learning alone, is taken back by 退回恢复前.
+#[test]
+fn an_import_that_failed_part_way_can_be_taken_back() {
+    for lines in ["幽默 you'mo\nFAIL", "LEARN\nFAIL"] {
+        let (mut r, dir, commit) = restored(&format!("part-way-{}", lines.len()), false);
+        let before = r.backups.backups.before_restore().unwrap();
+        r.step("clock 300000");
+        r.step(&commit);
+        assert!(!r.backups.run(&export(lines)).ok, "{lines}");
+        let added = |r: &Runner| r.lists.lock().unwrap().added.len();
+        let pinned = |r: &Runner| held(&r.log).lock().unwrap().state().pins.len();
+        assert_eq!((added(&r), pinned(&r)), if lines.starts_with("LEARN") { (0, 1) } else { (1, 0) });
+        assert!(r.backups.backups.before_restore().unwrap() != before, "{lines}: a copy of the phone as it was");
+        assert!(r.backups.run(&BackupOp::Revert).ok, "{lines}");
+        assert_eq!((added(&r), pinned(&r)), (0, 0), "{lines}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+/// A backup's block of a word the phone added is left out, and with it what it would take of the word.
+#[test]
+fn a_restored_block_of_a_word_the_phone_added_leaves_its_pin() {
+    let (mut r, dir, _) = restored("blocked-there", false);
+    r.step("list_block 拟 ni");
+    let backup = r.backups.run(&BackupOp::Copy).bytes.unwrap();
+    r.lists.lock().unwrap().blocked.clear();
+    r.step("list_add 拟 ni");
+    held(&r.log).lock().unwrap().pin(&learned_code(), &u16s("拟"), &u16s("ni"), true);
+    assert!(r.backups.run(&BackupOp::Restore(backup)).ok);
+    let pin = held(&r.log).lock().unwrap().state().pins.get(&learned_code()).cloned();
+    assert_eq!(pin.map(|w| lossy(&w.text)), Some("拟".into()));
+    let l = r.lists.lock().unwrap();
+    assert!(l.blocked.is_empty() && l.added.contains(&ListedWord::new(u16s("拟"), u16s("ni"))));
+    drop(l);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Nowhere to keep the phone's copy: nothing is restored. And an install whose id could not be kept makes no backup,
+/// nor takes one of no known install for its own.
+#[test]
+fn no_restore_without_a_copy_and_no_backups_without_an_install() {
+    let (mut r, dir, commit) = restored("nowhere", false);
+    let made = |dir: Option<Arc<dyn UserFiles>>, r: &Runner, id: i64| {
+        Backups::new(dir, id, Arc::new(counter(&r.errors)), None, r.clock.clone())
+    };
+    r.backups.backups = made(None, &r, INSTALL);
+    let phone = r.backups.run(&BackupOp::Copy).bytes;
+    assert!(!r.backups.run(&BackupOp::Restore(r.slots[0].clone())).ok);
+    assert!(r.backups.run(&BackupOp::Copy).bytes == phone);
+
+    r.backups.backups = made(Some(r.files.dir("no-install")), &r, 0);
+    r.step(&commit);
+    r.backups.save_if_on();
+    assert!(r.backups.backups.list().is_empty());
+    let copy = r.backups.run(&BackupOp::Copy).bytes.unwrap();
+    let peeked = r.backups.run(&BackupOp::Peek(copy));
+    assert!(peeked.ok && !peeked.own, "{peeked:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A settings restore's learning taken in again: the copy an earlier try made is kept, unless the phone learned since.
+#[test]
+fn a_stash_taken_in_again_keeps_the_copy_of_its_first_try_only_till_typed() {
+    let (mut r, dir, commit) = restored("stash-again", false);
+    let stashed = r.clock.now();
+    let take = |r: &mut Runner| {
+        r.step("clock 60000");
+        r.backups.restore(learn_backup::read(&r.slots[0]).unwrap(), Some(stashed)).unwrap();
+        r.backups.backups.before_restore().unwrap().unwrap()
+    };
+    let first = take(&mut r);
+    assert!(take(&mut r) == first);
+    r.step("clock 600000");
+    r.step(&commit);
+    assert!(take(&mut r) != first);
     let _ = std::fs::remove_dir_all(&dir);
 }

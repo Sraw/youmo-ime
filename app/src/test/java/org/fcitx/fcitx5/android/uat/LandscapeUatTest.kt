@@ -5,13 +5,16 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.Insets
 import android.graphics.Rect
 import android.os.Build
 import android.text.InputType
+import android.view.DisplayCutout
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
-import kotlin.math.abs
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -31,13 +34,16 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
 import org.fcitx.fcitx5.android.input.keyboard.GroupedKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardHeightCap
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.SplitDock
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.utils.windowManager
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,8 +53,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /** At redroid's screen turned: 851 × 393 dp. */
 @RunWith(RobolectricTestRunner::class)
@@ -90,6 +99,47 @@ class LandscapeUatTest {
             WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
         assertEquals(expected, h.service.window.window!!.attributes.layoutInDisplayCutoutMode)
+    }
+
+    // below API 35 the system paints this colour over a window's top inset; 35 and up (targetSdk 36) paint none
+    @Test
+    @Uat("LS-80")
+    @Suppress("DEPRECATION")
+    fun theKeyboardsWindowPaintsNoStripUnderTheCutout() {
+        val window = h.service.window.window!!
+        h.start()
+        fun paintsNone(way: String) {
+            assertEquals(way, Color.TRANSPARENT, window.statusBarColor)
+            assertFalse(way, window.isStatusBarContrastEnforced)
+        }
+        paintsNone("docked")
+        // NavigationBarManager gives the window's bars back to the system
+        KeyboardStyles.floatingOn(KeyboardArea.screen(h.service))
+        h.idle()
+        assertTrue(KeyboardStyles.floating(h.service))
+        paintsNone("floating")
+        h.turn()
+        paintsNone("started again")
+    }
+
+    @Test
+    @Uat("LS-80")
+    fun uprightTheKeyboardsWindowStaysBelowACutout() {
+        val window = h.service.window.window!!
+        val turned = window.attributes.layoutInDisplayCutoutMode
+        fun turn(qualifiers: String, cutout: DisplayCutout? = null): Int {
+            RuntimeEnvironment.setQualifiers(qualifiers)
+            @Suppress("DEPRECATION")
+            shadowOf(h.service.windowManager.defaultDisplay).setDisplayCutout(cutout)
+            h.service.onConfigurationChanged(Configuration(h.service.resources.configuration))
+            h.idle()
+            return window.attributes.layoutInDisplayCutoutMode
+        }
+        assertEquals(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT, turn("w393dp-h851dp-port"))
+        assertEquals(turned, turn("w851dp-h393dp-land"))
+        // a display landscape at rest, held upright: its cutout is beside the keys
+        val left = DisplayCutout(Insets.of(100, 0, 0, 0), Rect(0, 400, 100, 500), null, null, null)
+        assertEquals(turned, turn("w393dp-h851dp-port", left))
     }
 
     private fun union(views: Sequence<View>): Rect? = views.map(h::box).filter { !it.isEmpty }
@@ -406,7 +456,7 @@ class LandscapeUatTest {
         val top = KeyboardHarness.all(h.inputView).filter { h.shown(it) && it.contentDescription?.toString() in barButtons() }
             .minOf { h.box(it).top }
         val app = top - h.box(h.inputView).top
-        assertTrue("app $app px", app >= KeyboardHeightCap.MIN_APP_DP * density - 2)
+        assertTrue("app $app px", app >= Shipped.MIN_APP_DP * density - 2)
         assertTrue("keys ${h.box(h.keyboard).height()}", h.box(h.keyboard).height() >= 4 * KeyboardHeightCap.MIN_ROW_DP * density - 2)
         h.capture("LandscapeUatTest/tallest")
     }

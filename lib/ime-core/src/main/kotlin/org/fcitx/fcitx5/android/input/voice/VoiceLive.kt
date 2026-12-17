@@ -40,33 +40,6 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
 
     fun mark() = Mark(said, hearing, hearingRaw, closedCount)
 
-    /**
-     * What was said up to [upTo] was taken (the app sent it): what follows is a new utterance, nothing joined to
-     * it nor typed again; what was heard after [upTo] never showed and starts the new one. Restarts to [to] at once.
-     */
-    fun restart(to: Int, upTo: Mark?) {
-        if (to <= utterance) return
-        utterance = to
-        if (upTo == null) return
-        // a later segment may have taken the mark that ended them (join)
-        val base = upTo.said.trimEnd { it in MARKS }
-        var rest = if (said.startsWith(base)) said.substring(base.length) else ""
-        if (closedCount > upTo.closed) {
-            // the segment being said then has closed since: what follows it, if it went into said at all
-            if (closedKept[upTo.closed]) rest = cut(upTo.hearing, rest.trimStart { it in MARKS || it.isWhitespace() })
-        } else {
-            gone = upTo.hearingRaw
-            hearing = fresh(hearingRaw)
-        }
-        val was = said.length
-        said = rest.trimStart { it in MARKS || it.isWhitespace() }
-        // what is left is said's end: the closed segments in it keep their ends
-        val kept = ends.map { it - (was - said.length) }.filter { it > 0 }
-        ends.clear()
-        ends += kept
-        heldAfter = false
-    }
-
     private fun fresh(text: String): String = if (gone.isEmpty()) text else cut(gone, text)
 
     /** As typed with no polish: [VoiceMarks.SEAM], which only the polish reads, as Fun-ASR's 。 again. */
@@ -82,12 +55,6 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
      */
     class Heard(val whole: String, val settled: Int, val fallback: Boolean = false, val utterance: Int = 0, val upTo: Mark? = null) {
         val text: String = VoiceText.clean(whole).orEmpty()
-    }
-
-    fun heard(raw: String): Heard {
-        hearingRaw = raw.trim()
-        hearing = fresh(hearingRaw)
-        return shown()
     }
 
     /**

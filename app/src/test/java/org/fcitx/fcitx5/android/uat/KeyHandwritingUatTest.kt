@@ -619,10 +619,10 @@ class KeyHandwritingUatTest {
         h.drag(h.key("t"), end.exactCenterX(), end.exactCenterY())
         until("read") { inks().isNotEmpty() }
         assertEquals("no stroke, no key: ${h.api.calls}", emptyList<String>(), keysSent())
-        val strokes = board().keyInkForTest!!.pad.strokes.size
+        val strokes = board().keyInkForTest!!.pad.finished.size
         touchTap(h.key("q"))
         h.idle()
-        assertEquals("the tap one more stroke", strokes + 1, board().keyInkForTest!!.pad.strokes.size)
+        assertEquals("the tap one more stroke", strokes + 1, board().keyInkForTest!!.pad.finished.size)
         assertEquals("no letter: ${h.api.calls}", emptyList<String>(), keysSent())
         h.api.calls.clear()
         draw(h.key("w"), down = -0.6f)

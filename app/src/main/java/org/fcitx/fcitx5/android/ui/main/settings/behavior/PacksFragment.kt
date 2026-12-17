@@ -75,7 +75,7 @@ class PacksFragment : PaddingPreferenceFragment() {
             isIconSpaceReserved = false
             summary = ctx.getString(R.string.pack_about)
         })
-        show()
+        show(); if (org.fcitx.fcitx5.android.BuildConfig.PLAY) org.fcitx.fcitx5.android.data.pack.PlayHooks.packsPage?.invoke(screen) // one line, full names: lines added here would change the GitHub APK's R8 mapping
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

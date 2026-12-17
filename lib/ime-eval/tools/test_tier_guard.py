@@ -1,5 +1,5 @@
 """tier-guard.sh's verdicts and --rebaseline's hard conditions (R3-6), and --device's row-for-row check (R3-1):
-run on a copy of the script beside a fake ime-eval and a fake run-on-device.sh that list what a plan says."""
+run on a copy of the script beside a fake youmo-eval and a fake run-on-device.sh that list what a plan says."""
 import json
 import os
 import shutil
@@ -15,7 +15,7 @@ ROWS = 1000
 KEY_LENGTH = 6
 KEYS = ROWS * KEY_LENGTH
 
-# ime-eval and run-on-device.sh in one: per set and tier, the rows whose first candidate is the expected one, then
+# youmo-eval and run-on-device.sh in one: per set and tier, the rows whose first candidate is the expected one, then
 # those where it is second; at high the escalated keys, none printed where the plan has none; on the device the app's
 # built-in phrases after the first of the rows in the plan's clock, and either side's rows in its listed as listed there
 FAKE = r'''#!/usr/bin/env python3
@@ -61,7 +61,7 @@ else:
     args = sys.argv[1:]
     set_path, result = args[2], args[3]
     tier = args[args.index("--tier") + 1]
-    name, rows = listed(set_path, tier, plan, 10, "1,2", {}, "jvm")
+    name, rows = listed(set_path, tier, plan, 10, "1,2", {}, "eval")
     Path(result).write_text("\n".join(rows) + "\n")
     escalated = plan[name].get("escalated")
     if tier == "high" and escalated is not None:
@@ -95,7 +95,7 @@ class TierGuardTest(unittest.TestCase):
         (here / 'tools').mkdir(parents=True)
         shutil.copy(SCRIPT, here / 'tools' / 'tier-guard.sh')
         executable(here / 'run-on-device.sh', FAKE)
-        executable(self.tmp / 'ime-eval', FAKE)
+        executable(self.tmp / 'youmo-eval', FAKE)
         sets = here / 'data'
         sets.mkdir()
         for name in ('pinyin-chat', 'pinyin', 'pinyin-long'):
@@ -115,7 +115,7 @@ class TierGuardTest(unittest.TestCase):
     def guard(self, the_plan, *args):
         plan_file = self.tmp / 'plan.json'
         plan_file.write_text(json.dumps(the_plan))
-        env = dict(os.environ, EVAL=str(self.tmp / 'ime-eval'), DATA=str(self.data), MODELS=str(self.models),
+        env = dict(os.environ, EVAL=str(self.tmp / 'youmo-eval'), DATA=str(self.data), MODELS=str(self.models),
                    FAKE_PLAN=str(plan_file), FAKE_CALLS=str(self.calls), TMPDIR=str(self.temp), THREADS='1')
         env.pop('INSTALL', None)
         r = subprocess.run(['bash', str(self.tmp / 'lib' / 'ime-eval' / 'tools' / 'tier-guard.sh'), *args],
@@ -189,7 +189,7 @@ class TierGuardTest(unittest.TestCase):
         work = self.tmp / 'work'
         status, out = self.guard(plan(), '--device', str(work))
         self.assertEqual(0, status, out)
-        self.assertIn('the device as the JVM', out)
+        self.assertIn('the device as youmo-eval', out)
         calls = self.calls.read_text().splitlines()
         self.assertEqual(15, len(calls), calls)
         # installed once, then typed on what it installed
@@ -201,7 +201,7 @@ class TierGuardTest(unittest.TestCase):
         # no timing in what is compared
         self.assertEqual('k00000\t词0\tx1\tx2\tx3\tx4', (work / 'main-low.shown.tsv').read_text().splitlines()[0])
 
-    def test_the_device_check_holds_each_row_to_the_jvms_less_the_apps_built_in_phrases(self):
+    def test_the_device_check_holds_each_row_to_the_evals_less_the_apps_built_in_phrases(self):
         self.rebaselined()
         # one of each built-in shape (rq, sj, xq) after the first candidate on the device
         clock = {'main': {'3': ['15:06', '15时06分'], '4': ['2026年11月22日', '2026-11-22'], '5': ['二〇二六年十一月二十二日'],
@@ -212,7 +212,7 @@ class TierGuardTest(unittest.TestCase):
             d[name][tier] = top
             return dict(plan(), device=d)
         rows = (
-            # the JVM's row cut by as many as the app put in, as they pushed that many off the device's five
+            # the youmo-eval's row cut by as many as the app put in, as they pushed that many off the device's five
             ('every shape of them left out', plan(), None,
              {3: 'k00003\t词3\tx1\tx2', 4: 'k00004\t词4\tx1\tx2', 5: 'k00005\t词5\tx1\tx2\tx3', 6: 'k00006\t词6\tx1\tx2'}),
             ('another first candidate on the nine keys', device('t9', 'medium', [519, 800]), 't9-medium', {}),
@@ -222,7 +222,7 @@ class TierGuardTest(unittest.TestCase):
              dict(plan(), listed={'device': {'main-low': {'7': ['词7', 'x1', 'x2']}}}), 'main-low', {}),
             # 周一 is a word too: where both sides list it the app added nothing, so where it stands is held
             ('a word of their shape the device places otherwise',
-             dict(plan(), listed={'jvm': {'main-low': {'9': ['词9', '周一', 'x2', 'x3', 'x4']}},
+             dict(plan(), listed={'eval': {'main-low': {'9': ['词9', '周一', 'x2', 'x3', 'x4']}},
                                   'device': {'main-low': {'9': ['周一', '词9', 'x2', 'x3', 'x4']}}}), 'main-low', {}),
         )
         for why, the_plan, differs, cut in rows:

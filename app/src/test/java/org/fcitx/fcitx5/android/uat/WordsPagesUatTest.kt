@@ -31,6 +31,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.learn.control.ListedItem
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
+import org.fcitx.fcitx5.android.engine.shuangpinKeys
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.ui.main.settings.PinyinCustomPhraseFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
@@ -201,7 +202,7 @@ class WordsPagesUatTest : SettingsPageUat() {
         listedPage(
             LearningOp.Listed.PINS,
             listOf(
-                ListedItem(Code(Kinds.shuangpinKeys("Ziranma", NineKeyLetters.G18.tag()), keys18), "", "时"),
+                ListedItem(Code(shuangpinKeys("Ziranma", NineKeyLetters.G18.tag()), keys18), "", "时"),
                 ListedItem(Code(Kinds.shuangpin("Ziranma"), "ui"), "", "使"),
             ),
         )

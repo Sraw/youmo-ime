@@ -9,5 +9,8 @@ publish.workspace = true
 
 [dependencies]
 
+[dev-dependencies]
+youmo-golden = { path = "../golden" }
+
 [lints]
 workspace = true

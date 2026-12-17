@@ -59,25 +59,62 @@ pub fn offers_demoting(
 mod tests {
     use super::*;
 
-    fn offered(pinned: bool, first_page: bool, demoted: bool) -> Offers {
-        offers_demoting(true, || false, || true, || pinned, || false, false, first_page, || demoted)
+    // whether the record is kept, then each question's answer, None for one that must not be asked
+    struct Asked {
+        learning: bool,
+        forgets: Option<bool>,
+        pins: Option<bool>,
+        pinned: Option<bool>,
+        blocks: Option<bool>,
+        phrase: bool,
+        first_page: bool,
+        demoted: Option<bool>,
     }
 
-    // `OfferRulesTest`: 往后排 on the first page alone, 取消往后排 wherever it is, neither for a pinned word
     #[test]
-    fn demoting_goes_with_pinning_on_the_first_page() {
-        let o = offered(false, true, false);
-        assert!(o.has(Offer::Pin) && o.has(Offer::Demote) && !o.has(Offer::Undemote));
-        let o = offered(false, false, false);
-        assert!(o.has(Offer::Pin) && !o.has(Offer::Demote) && !o.has(Offer::Undemote));
-        for first_page in [true, false] {
-            let o = offered(false, first_page, true);
-            assert!(o.has(Offer::Undemote) && !o.has(Offer::Demote));
-            let o = offers_demoting(true, || false, || true, || true, || false, false, first_page, || panic!("asked"));
-            assert!(o.has(Offer::Unpin) && !o.has(Offer::Demote) && !o.has(Offer::Undemote));
+    fn each_offer_is_as_its_question_is_answered_each_asked_only_when_it_decides() {
+        use Offer::*;
+        let (yes, no) = (Some(true), Some(false));
+        let nothing_kept = Asked {
+            learning: false,
+            forgets: None,
+            pins: None,
+            pinned: None,
+            blocks: None,
+            phrase: false,
+            first_page: false,
+            demoted: None,
+        };
+        let no_offer = || Asked { learning: true, forgets: no, pins: no, blocks: no, ..nothing_kept };
+        let pins = || Asked { pins: yes, pinned: no, demoted: no, ..no_offer() };
+        let rows: [(&str, Asked, &[Offer]); 12] = [
+            ("nothing kept: nothing asked", Asked { ..nothing_kept }, &[]),
+            ("nothing kept: a phrase still deleted", Asked { phrase: true, ..nothing_kept }, &[DeletePhrase]),
+            ("nothing to offer", no_offer(), &[]),
+            ("every answer yes, not pinned", Asked { forgets: yes, blocks: yes, ..pins() }, &[Forget, Pin, Block]),
+            ("pinned already: unpin", Asked { pins: yes, pinned: yes, ..no_offer() }, &[Unpin]),
+            ("pinned asked only of what may be pinned", Asked { forgets: yes, ..no_offer() }, &[Forget]),
+            ("a phrase is deleted, not blocked", Asked { blocks: None, phrase: true, ..no_offer() }, &[DeletePhrase]),
+            ("first page: demoted too", Asked { first_page: true, ..pins() }, &[Pin, Demote]),
+            ("past it: not demoted", pins(), &[Pin]),
+            ("demoted already: undemoted, on any page", Asked { demoted: yes, ..pins() }, &[Pin, Undemote]),
+            ("pinned: never demoted", Asked { pins: yes, pinned: yes, first_page: true, ..no_offer() }, &[Unpin]),
+            ("demoted only what may be pinned", Asked { first_page: true, ..no_offer() }, &[]),
+        ];
+        for (why, a, want) in rows {
+            let answer =
+                |question: &str, of: Option<bool>| of.unwrap_or_else(|| panic!("{why}: asked whether {question}"));
+            let got = offers_demoting(
+                a.learning,
+                || answer("forgets", a.forgets),
+                || answer("pins", a.pins),
+                || answer("pinned", a.pinned),
+                || answer("blocks", a.blocks),
+                a.phrase,
+                a.first_page,
+                || answer("demoted", a.demoted),
+            );
+            assert_eq!(got.iter().collect::<Vec<_>>(), want, "{why}");
         }
-        // not learning: nothing to demote
-        let o = offers_demoting(false, || false, || true, || false, || false, false, true, || false);
-        assert_eq!(o, Offers::NONE);
     }
 }

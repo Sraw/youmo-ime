@@ -273,6 +273,16 @@ fn lone_characters_only_are_looked_for_past_the_look_ahead() {
 }
 
 #[test]
+fn two_thousand_candidates_are_looked_through_and_none_after_them() {
+    let o = orders();
+    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0);
+    let mut words = vec![("中", None); 1999];
+    words.extend([("好", None), ("好", None)]);
+    f.stroke(b'z' as u16);
+    assert_eq!(shown(&mut f, &mut List(words)), ["好"]);
+}
+
+#[test]
 fn lone_characters_only_stop_looking_at_their_own_look_ahead() {
     let o = orders();
     let mut f = StrokeFilter::new(Some(&o), 3, 0);

@@ -29,10 +29,10 @@ import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
-import org.fcitx.fcitx5.android.engine.runtime.Keyboard
-import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.engine.rs.RustMotion
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.broadcast.PreeditEmptyStateComponent
@@ -165,7 +165,7 @@ class GridExpandedCandidateWindow :
             }
             id == "clear" -> Keyboard.FILTER_CLEAR
             id.startsWith(TONE) -> id.removePrefix(TONE).toIntOrNull()?.let { Keyboard.FILTER_TONES.elementAtOrNull(it - 1) }
-            id.startsWith(STROKE) -> Strokes.KEYS.indexOf(id.removePrefix(STROKE).singleOrNull() ?: ' ').takeIf { it >= 0 }
+            id.startsWith(STROKE) -> StrokeKeys.STROKES.indexOf(id.removePrefix(STROKE).singleOrNull() ?: ' ').takeIf { it >= 0 }
                 ?.let { Keyboard.FILTER_STROKES.first + it }
             else -> null
         }

@@ -5,9 +5,6 @@
 package org.fcitx.fcitx5.android.input.scene
 
 import org.fcitx.fcitx5.android.core.CoreLog
-import org.fcitx.fcitx5.android.scene.KeyNode
-import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
-import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 
@@ -116,72 +113,4 @@ data class SceneBehavior(
     }
 
     data class MenuChoice(val label: String, val icon: String?, val action: SceneAction?)
-
-    val types: Boolean get() = bubble != null
-
-    companion object {
-        fun of(node: KeyNode): SceneBehavior {
-            val a = node.actions
-            // a send= written is the tap, letters or not: one that reads as nothing is nothing (logged), not the group's code
-            val send = a["send"]
-            val press = if (send != null) SceneAction.of(send) else node.letters?.group?.let(SceneAction::Group)
-            // a function key acts by its name alone on every keyboard: a layout's long-press= or swipe-up= is ignored
-            val function = node.shortcut?.let(KeyId::of)?.isFunction == true
-            val swipe = if (function) null else a["swipe-up"]?.let(SceneAction::of)
-            val typing = KeyDefaults.typing(node.role, node.kind, node.label, a["preview"])
-            val bubble = if (!typing) null else Bubble(content(node, press), cornerOf(node, swipe))
-            return SceneBehavior(
-                id = node.id,
-                role = node.role,
-                press = press,
-                longPress = (if (function) functionAction(node.shortcut) else a["long-press"])?.let(SceneAction::of),
-                repeat = a["repeat"] == "true",
-                swipe = swipe,
-                doubleTap = a["double-tap"]?.let(SceneAction::of),
-                bubble = bubble,
-                popup = popupOf(node, press, typing),
-                menu = node.menu.map { MenuChoice(it.label, it.icon, SceneAction.of(it.action)) },
-                sound = SoundKey.of(node.sound, node.kind),
-                systemSound = SoundKey.of(node.sound, "letter"),
-                bothWays = a["swipe-axis"] == "both",
-                shortcut = node.shortcut,
-            )
-        }
-
-        private fun functionAction(name: String?): String? =
-            name?.let(KeyId::of)?.takeIf { it.isFunction }?.let { KeyDefaults.FUNCTION_ACTIONS[it.key] }
-
-        // a named key's corner is empty whatever its swipe-up= says (its resolver's); an unnamed key's, what swipe-up= types
-        private fun cornerOf(node: KeyNode, swipe: SceneAction?): String? = when {
-            node.shortcut != null -> ""
-            swipe != null -> typed(swipe)
-            else -> null
-        }
-
-        // the comma's face is as punctuation maps it: the app maps the bubble's as it shows it
-        private fun content(node: KeyNode, press: SceneAction?): String =
-            if (node.kind == "letter") node.label.orEmpty() else press?.let(::typed) ?: node.label.orEmpty()
-
-        fun typed(action: SceneAction): String? = when (action) {
-            is SceneAction.Key -> action.text
-            is SceneAction.Commit -> action.text
-            is SceneAction.Keypad -> action.digit.toString()
-            is SceneAction.Code -> String(Character.toChars(action.codePoint))
-            else -> null
-        }
-
-        private fun popupOf(node: KeyNode, press: SceneAction?, typing: Boolean): LongPopup? {
-            val p = node.popup
-            val letters = node.letters?.group
-            if (letters != null && (p == null || p.from == "group")) return LongPopup.Letters(letters)
-            val transform = p?.options?.get("transform-punctuation") != "false"
-            return when (p?.from) {
-                "none" -> null
-                "list" -> LongPopup.Listed(p.items.map { it.first }, p.options["as-is"] == "true")
-                "preset" -> (p.preset ?: (press as? SceneAction.Key)?.text)?.let { LongPopup.Preset(it, transform) }
-                null -> (press as? SceneAction.Key)?.takeIf { typing }?.let { LongPopup.Preset(it.text, true) }
-                else -> LongPopup.Composed(p.from)
-            }
-        }
-    }
 }

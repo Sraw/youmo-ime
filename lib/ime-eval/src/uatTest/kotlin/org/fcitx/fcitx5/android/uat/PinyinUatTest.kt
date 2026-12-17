@@ -5,22 +5,20 @@
 package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
-import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.Keyboard
-import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker
+import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
+import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
-import org.fcitx.fcitx5.android.engine.reading.ToneMark
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
-import org.junit.Test
 import org.junit.Assume
+import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -277,13 +275,13 @@ class PinyinUatTest {
         type("ta")
         pick("他")
         type("fh")
-        assertEquals(HabitRanker.Tier.LIFTED, why("奉化"))
-        assertNotEquals(HabitRanker.Tier.LIFTED, why(candidates.first()))
+        assertEquals(Tier.LIFTED, why("奉化"))
+        assertNotEquals(Tier.LIFTED, why(candidates.first()))
         backspace(2)
         focus("")
         afterTa("dl", "点了")
         type("dianl")
-        assertEquals(HabitRanker.Tier.FLOORED, why("点了"))
+        assertEquals(Tier.FLOORED, why("点了"))
     }
 
     // 滑行 is full pinyin's full spelling (CommitRecorder.code)
@@ -601,19 +599,10 @@ class PinyinUatTest {
         }
     }
 
-    // readings in their characters' own tones, no 轻声 (but for 们); typed, 子 and 西 still take ˙ as Taiwan types them
+    // readings in their characters' own tones, no 轻声 (but for 们); that they are typed with ˙ too is youmo-eval data-check's
     @Test
     @Uat("PY-110")
     fun aReadingIsInItsCharactersOwnTones() {
-        val tones = UatEngines.pinyinData.tones
-        for ((c, syllable, own) in listOf(Triple('子', "zi", 3), Triple('西', "xi", 1))) {
-            assertTrue("$c ˙", tones.allows(c.code, Syllables.id(syllable), ToneMark.NEUTRAL))
-            assertTrue("$c $own", tones.allows(c.code, Syllables.id(syllable), own))
-        }
-        // the ones only a word lists neutral, without ˙ before the user's decision
-        for ((c, syllable) in listOf('儿' to "er", '嚷' to "rang", '姥' to "lao")) {
-            assertTrue("$c ˙", tones.allows(c.code, Syllables.id(syllable), ToneMark.NEUTRAL))
-        }
         for ((style, want) in listOf(ReadingStyle.PINYIN to listOf("zhuō zǐ", "dōng xī", "wǒ men"), ReadingStyle.ZHUYIN to listOf("ㄓㄨㄛ ㄗˇ", "ㄉㄨㄥ ㄒㄧ", "ㄨㄛˇ ˙ㄇㄣ"))) {
             with(EngineReplay(settings(EngineSettings(candidateReading = style)))) {
                 for ((case, reading) in listOf("zhuozi" to "桌子", "dongxi" to "东西", "women" to "我们").zip(want)) {

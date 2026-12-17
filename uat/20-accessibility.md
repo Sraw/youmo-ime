@@ -147,7 +147,7 @@
 - **前提**：B0，开着 TalkBack。
 - **操作**：点 **123**，滑到 **返回**，双击并按住；再滑到 **返回**；再打开符号面板，滑到它的锁。
 - **预期**：TalkBack 下 返回 读「返回」，提示「双击并按住即可锁定」；锁上后读「返回，已锁定」，提示「……即可解锁」；面板的锁照旧。状态「已锁定」用的是 Android 11（API 30）起的系统字段，Android 10 上 androidx 把它存进节点的附加数据，只有经 androidx 读节点的读屏（比如新版 TalkBack）念得出，有 Android 10 的机器时手工听一次；设备脚本在 Android 10 上不查状态（读节点的工具只读系统字段）。
-- **JVM**：`StickyNumbersUatTest.held返回IsSaidAndShown`、`NumberColumnTest.theLockIsShownOn返回AndThePadsKeysKept`、ime-core `SceneA11yTest.theNumberPads返回SaysItsHoldAndItsLock`；TalkBack 本身真机上手工听一次。
+- **JVM**：`StickyNumbersUatTest.held返回IsSaidAndShown`、`NumberColumnTest.theLockIsShownOn返回AndThePadsKeysKept`；TalkBack 本身真机上手工听一次。
 
 ### AX-26 [P1] 读屏：键的滑动动作里没有滑选，用变量的文字念现在的值
 - **前提**：B0。**按键 → 按键字符和快捷键**：q 的 **上滑** 设成命令 **滑选**；a 的 **下滑** 设成文字「早上好」，勾 **使用变量**，**显示为** 写 `${fullhour}:${minute}`；开着 TalkBack。

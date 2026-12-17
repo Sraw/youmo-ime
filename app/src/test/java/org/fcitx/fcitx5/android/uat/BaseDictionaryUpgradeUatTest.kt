@@ -12,8 +12,7 @@ import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.core.untar
 import org.fcitx.fcitx5.android.data.pinyin.MergedDictionary
 import org.fcitx.fcitx5.android.data.pinyin.PinyinDictManager
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
-import org.fcitx.fcitx5.android.engine.user.DictionaryFile
+import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.ui.main.settings.Incoming
 import org.junit.After
@@ -36,8 +35,7 @@ class BaseDictionaryUpgradeUatTest {
 
     private val dir get() = PinyinDictManager.pinyinDicDir
 
-    private fun typed(text: String) = File(dir, MergedDictionary.FILE).takeIf { it.isFile }
-        ?.let { DictionaryFile.open(JvmFile(it)).hasText(text) } == true
+    private fun typed(text: String) = DictionaryCompiler.scores(File(dir, MergedDictionary.FILE), text).isNotEmpty()
 
     private fun listed() = PinyinDictManager.listDictionaries().associate { it.name to it.isEnabled }
 

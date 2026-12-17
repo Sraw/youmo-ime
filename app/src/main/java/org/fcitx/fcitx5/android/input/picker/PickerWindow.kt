@@ -214,7 +214,7 @@ class PickerWindow(
 
     /** The emoji have no side. */
     private fun updateRecentTab() {
-        pickerLayout.side?.setShown(SymbolPanel.RECENT, sidePanel.shows(SymbolPanel.RECENT, adapter.recentEmpty))
+        pickerLayout.side?.setShown(RECENT, sidePanel.shows(RECENT, adapter.recentEmpty))
     }
 
     private val popupActionListener: PopupActionListener by lazy {
@@ -342,6 +342,7 @@ class PickerWindow(
     override val showTitle get() = panel
 
     companion object {
+        private const val RECENT = 0
         private const val FirstCategory = 1
 
         /** No emoji (the app without their data): the only one there is. */

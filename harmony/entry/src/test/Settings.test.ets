@@ -1,6 +1,6 @@
 import {
   ABBREVIATIONS, addable, AUX_CODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
-  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLES, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, rememberedText, removed, storedAs, STROKE_OFFERS, STROKE_ORDER,
+  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLES, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, offerSaid, offerText, optionIn, rememberedText, removed, storedAs, STROKE_OFFERS, STROKE_ORDER,
   autoSelectPuts, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
 } from '../main/ets/common/InputMethods';
@@ -247,6 +247,14 @@ export default function settingsTest() {
       expect(STROKE_ORDER.values[0] + STROKE_OFFERS.values[0]).assertEqual('FreqTrue');
       expect(rememberedText('engine-stroke', '大山', 'da shan')).assertEqual('记住了『大山』，成了你的词');
       expect(rememberedText('engine-wubi', '张大山', 'xdmm')).assertEqual('记住了『张大山』：五笔 xdmm');
+    });
+
+    it('offered_words_ask_one_named_two_which', 0, () => {
+      expect(offerText('engine-wubi', '张大山', 'xdmm')).assertEqual('要记住『张大山』吗？编码 xdmm');
+      expect(offerText('engine-stroke', '大山', 'da shan')).assertEqual('要记住『大山』吗？');
+      expect(offerText('engine-wubi', undefined, '')).assertEqual('记住哪个？');
+      expect(offerSaid('engine-wubi', '张大山', 'xdmm')).assertEqual('可以记住：张大山，五笔编码 x d m m');
+      expect(offerSaid('engine-stroke', '大山', 'da shan')).assertEqual('可以记住：大山，记成你的词');
     });
 
     it('top_on_next_follows_auto_select_until_kept_apart', 0, () => {

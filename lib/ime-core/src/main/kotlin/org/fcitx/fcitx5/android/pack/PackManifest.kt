@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.pack
 
-import org.fcitx.fcitx5.android.engine.rerank.Json
 import java.security.MessageDigest
 
 /**
@@ -47,11 +46,6 @@ data class PackRequirement(val formats: IntRange, val minVersion: Map<String, In
 
     /** The oldest version of [manifest]'s engine taken; only asked of an engine this build knows. */
     fun oldest(manifest: PackManifest): Int = minVersion.getValue(manifest.engine)
-
-    companion object {
-        /** One format, the slot's own engine. */
-        fun of(kind: PackKind, format: Int, minVersion: Int) = PackRequirement(format..format, mapOf(kind.engine to minVersion))
-    }
 }
 
 /**
@@ -91,60 +85,10 @@ class PackManifest(
 
     companion object {
         const val NAME = "manifest.json"
-        const val SIGNATURE = "manifest.sig"
 
         // far more than two packs' few dozen files need
         const val MAX_BYTES = 1 shl 20
-        private const val MAX_FILES = 4096
-        private val PATH = Regex("[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*")
-        private val SHA256 = Regex("[0-9a-f]{64}")
-        private val ENGINE = Regex("[a-z0-9-]{1,32}")
-
-        /** An [IllegalArgumentException] says what is wrong. */
-        fun parse(bytes: ByteArray): PackManifest {
-            require(bytes.size <= MAX_BYTES) { "manifest too large" }
-            val json = requireNotNull(Json.parse(String(bytes, Charsets.UTF_8)) as? Map<*, *>) { "manifest is no object" }
-            val id = requireNotNull(json["pack"] as? String) { "no pack" }
-            val kind = requireNotNull(PackKind.byId(id)) { "unknown pack $id" }
-            val files = requireNotNull(json["files"] as? List<*>) { "no files" }
-            require(files.size <= MAX_FILES) { "too many files" }
-            val entries = files.map { f ->
-                val file = requireNotNull(f as? Map<*, *>) { "file is no object" }
-                val path = requireNotNull(file["path"] as? String) { "file without path" }
-                require(safePath(path)) { "bad path $path" }
-                require(kind.owns(path)) { "$path is not the $id pack's" }
-                val sha = requireNotNull(file["sha256"] as? String) { "$path without sha256" }
-                require(SHA256.matches(sha)) { "$path: bad sha256" }
-                Entry(path, whole(file["size"], "$path's size"), sha)
-            }
-            require(entries.map { it.path }.toSet().size == entries.size) { "a file listed twice" }
-            val engine = json["engine"]?.let { requireNotNull(it as? String) { "bad engine" } } ?: kind.engine
-            require(ENGINE.matches(engine)) { "bad engine" }
-            return PackManifest(
-                kind, small(json["version"], "version"), small(json["format"], "format"), entries,
-                json["key"] as? String ?: "", engine,
-            )
-        }
-
-        // JSON's numbers come as doubles: whole, not negative, exact
-        private fun whole(v: Any?, what: String): Long {
-            val d = requireNotNull(v as? Double) { "no $what" }
-            require(d >= 0 && d == Math.floor(d) && d <= EXACT) { "bad $what" }
-            return d.toLong()
-        }
-
-        private fun small(v: Any?, what: String): Int =
-            whole(v, what).also { require(it <= Int.MAX_VALUE) { "bad $what" } }.toInt()
-
-        // 2^53
-        private const val EXACT = 9.007199254740992E15
-
-        /** No `.`/`..` step, no leading or doubled `/`, nothing a file name could hide. */
-        fun safePath(path: String): Boolean =
-            PATH.matches(path) && path.split('/').none { it == "." || it == ".." }
 
         fun hex(bytes: ByteArray): String = bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) }
-
-        fun keyName(publicKey: ByteArray): String = hex(MessageDigest.getInstance("SHA-256").digest(publicKey)).take(16)
     }
 }

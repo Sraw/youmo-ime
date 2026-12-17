@@ -213,14 +213,7 @@ fn every_press_sends_what_androids_does() {
     ] {
         typing(&mut out, name, &board(kind, false, 0), youmo_scene::built_in::layout(file).expect("a layout"));
     }
-    if std::env::var_os("LETTER_BOARD_WRITE").is_some() {
-        std::fs::write(GOLDEN, &out).unwrap();
-    }
-    let golden = std::fs::read_to_string(GOLDEN).unwrap_or_default();
-    for (i, (want, got)) in golden.lines().zip(out.lines()).enumerate() {
-        assert_eq!(want, got, "line {}", i + 1);
-    }
-    assert_eq!(golden.lines().count(), out.lines().count());
+    youmo_golden::hold(GOLDEN, &out);
 }
 
 #[test]

@@ -18,70 +18,6 @@ class VoiceWritingTest {
     private fun <I, O> rows(vararg rows: Pair<I, O>, f: (I) -> O) = assertRows(rows.toList(), { it.first.toString() }) { assertEquals(it.second, f(it.first)) }
 
     @Test
-    fun unitsAfterANumberInDigitsAreWrittenAsSymbols() {
-        rows(
-            "这个药一次吃50毫克。" to "这个药一次吃50mg。",
-            "3.5公斤" to "3.5kg",
-            "5万平方米的厂房" to "5万m²的厂房",
-            "今天20摄氏度" to "今天20℃",
-            "1500米自由泳" to "1500m自由泳",
-            "跑了10公里，喝了2升水" to "跑了10km，喝了2L水",
-            "35毫米的镜头，1平方公里，3立方米，5毫升，4厘米，8千克，7克" to "35mm的镜头，1km²，3m³，5ml，4cm，8kg，7g",
-        ) { units.write(it) }
-    }
-
-    @Test
-    fun unitsNotAfterADigitOrInAWordOfTheirOwnStay() {
-        rows(
-            "一克拉的钻石" to "一克拉的钻石",
-            "1克拉的钻石" to "1克拉的钻石",
-            "近视400度" to "近视400度",
-            "身高1米8" to "身高1米8",
-            "3升级到4" to "3升级到4",
-            "价格1升至" to "价格1升至",
-            "几厘米" to "几厘米",
-            "精确到厘米" to "精确到厘米",
-            "一百米" to "一百米",
-            "2米饭" to "2米饭",
-            "15秒" to "15秒",
-            "50%的人" to "50%的人",
-        ) { units.write(it) }
-    }
-
-    @Test
-    fun offWritesNothing() {
-        assertEquals("50毫克", VoiceWriting(units = false, own = emptyList()).write("50毫克"))
-        assertEquals("50毫克", VoiceWriting.NONE.write("50毫克"))
-        assertTrue(VoiceWriting.NONE.isEmpty)
-    }
-
-    @Test
-    fun theUsersRulesGoLongestFirstOnceAndOverThePresets() {
-        val own = VoiceWriting(
-            units = true,
-            own = listOf(Rule("微信", "WeChat"), Rule("微信支付", "WeChat Pay"), Rule("毫克", "毫克"), Rule("WeChat", "x"), Rule("克", "g", afterNumber = true)),
-        )
-        rows(
-            "发微信给我" to "发WeChat给我",
-            "用微信支付吧" to "用WeChat Pay吧",
-            // the user's said over the preset's
-            "50毫克" to "50毫克",
-            // what was written is not written again
-            "微信" to "WeChat",
-            "5克，克服" to "5g，克服",
-            "5万克" to "5万g",
-        ) { own.write(it) }
-        assertEquals("WeChat和5g" to 2, own.written("微信和5克"))
-        assertEquals("没有" to 0, own.written("没有"))
-    }
-
-    @Test
-    fun afterANumberIsADigitRightBefore() {
-        val own = VoiceWriting(units = false, own = listOf(Rule("度", "°", afterNumber = true)))
-        rows("零下10度" to "零下10°", "一度" to "一度", "百度" to "百度", "10亿度" to "10亿°", "10万亿度" to "10万亿度") { own.write(it) }
-    }
-
-    @Test
     fun aRuleIsCheckedAsTheFileAndThePageKeepIt() {
         rows(
             ("" to "x") to Problem.NO_SAID,
@@ -145,22 +81,6 @@ class VoiceWritingTest {
         val full = (1..VoiceWriting.MAX_RULES).map { Rule("说$it", "写$it") }
         assertEquals(listOf(Rule("新", "x")), VoiceWriting.importing(full, listOf(Rule("新", "x"))).full)
     }
-
-    @Test
-    fun whatIsBeforeIsLookedAtNeitherWrittenNorMatchedAcross() {
-        assertEquals("mg，" to 1, units.written("毫克，", before = "吃了50"))
-        assertEquals("毫克", units.write("毫克", before = "50毫克，"))
-        val own = VoiceWriting(units = false, own = listOf(Rule("微信", "WeChat")))
-        assertEquals("信给我", own.write("信给我", before = "发微"))
-        assertEquals("WeChat", own.write("微信", before = "发微"))
-    }
-
-    @Test
-    fun aUsersOwnUnitAfterANumberKeepsThePresetsExceptions() = rows(
-        "5克拉，3克隆" to "5克拉，3克隆",
-        "1克2" to "1克2",
-        "2克" to "2g",
-    ) { VoiceWriting(units = false, own = listOf(Rule("克", "g", afterNumber = true))).write(it) }
 
     @Test
     fun aSaidWrittenAsItselfIsNoRewrite() {

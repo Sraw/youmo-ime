@@ -47,7 +47,7 @@ rm -rf lib/fcitx5 lib/fcitx5-chinese-addons
 
 构建会自动下载数据，并按 SHA-256 校验：
 
-- libime 发布的词典和码表文本源，rime-stroke 的笔画表（只用来核对字卡的笔顺），98五笔小组 98wubi-tables 的 98 五笔含词表（按提交钉住，构建时转成 fcitx 码表文本：`ime-dict-tool wubi98`）；
+- libime 发布的词典和码表文本源，rime-stroke 的笔画表（只用来核对字卡的笔顺），98五笔小组 98wubi-tables 的 98 五笔含词表（按提交钉住，构建时转成 fcitx 码表文本：`youmo-dict wubi98`）；
 - Unicode 的 `emoji-test.txt`、CLDR 的 `annotations/zh.xml`（表情），kfcd/chaizi 的 `chaizi-jt.txt`（拆字），rime-lua-aux-code 转存的万象 `ZRM-wanxiang.txt`（自然码辅助码，原样放进 APK）；笔画（笔画输入、笔画筛选和字卡）不下载，是仓库里的 `lexicon/stroke-order.tsv` 和 `lexicon/stroke-kinds.tsv`；
 - 语音包的识别模型、词表和语音整理模型（`polish-tagger.ort`、`polish-tagger.json`）不下载，取自 `youmo.voiceModelDir` 指的本机目录，这个目录里的文件要和语音包当前版本的清单 `gradle/voice-pack-v<N>.sha256`（N 是 `app/packs.properties` 的 `voice.version`）一致，不一致时构建失败并说是哪个文件。语音整理模型训练用了只许非商业使用的数据（MagicData-RAMC、RealTalk-CN，见 README「许可与数据」），所以语音包单独授权、仅供非商业使用（CC BY-NC-SA 4.0）；
 - 增强语音包的两个模型（`funasr-encoder-q8_0.gguf`、`qwen3-0.6b-q4_k_m-trim20k.gguf`）同样不下载，取自 `youmo.voiceFunModelDir`，要和 `gradle/voice-fun-pack-v<N>.sha256` 一致；语音整理模型与语音包用同一份；llama.cpp 的源码包按 `lib/funasr/src/main/cpp/cmake/llama-cpp.cmake` 的 SHA-256 下载；
@@ -93,9 +93,9 @@ signKeyPwd=...
 | `lib/sherpa-onnx` | 语音识别运行库（sherpa-onnx 的源码，有本项目的改动） |
 | `lib/keyboard-scene` | 0.6.0 的键盘画法引擎（Kotlin 多平台，App 和网页主题制作页共用） |
 | `web/theme-maker` | 网页主题制作页；推到 `main` 且改了 `web/`、`lib/keyboard-scene/` 等时，`.github/workflows/pages.yml` 把它发布到 GitHub Pages（仓库 Pages 来源要设为 GitHub Actions） |
-| `lib/handwriting` | 手写识别的运行库（onnxruntime 和一个小 JNI）和句子模型的矩阵核心（`libyoumo-matrix`） |
+| `lib/handwriting` | 手写识别的运行库（onnxruntime 和一个小 JNI）和处理器的核心、指令探测（`libyoumo-cpu`） |
 | `lib/ime-eval` | 评测：用测试集模拟打字，算首选正确率等指标 |
-| `lib/ime-dict-tool` | 从文本源构建引擎数据（只在构建时用，不进安装包） |
+| `lib/ime-dict-tool` | 做语料和英文模型（数据发布时用，不进安装包）；引擎数据由 `lib/engine-rs` 的 `youmo-dict` 构建 |
 | `lexicon/` | 新词的来源和校对记录；笔画表（`stroke-order.tsv`、`stroke-kinds.tsv`） |
 
 | 做什么 | 命令 |
@@ -104,7 +104,7 @@ signKeyPwd=...
 | 应用的 JVM 测试 | `./gradlew :app:testDebugUnitTest` |
 | 静态检查 | `./gradlew detekt` |
 | 拼音准确率（README 里的表） | `lib/ime-eval/release-report.sh` |
-| 英文打字评测 | `ime-eval english <english.data> lib/ime-eval/data/english.txt` |
+| 英文打字评测 | `youmo-eval english <english.data> lib/ime-eval/data/english.txt` |
 
 ---
 
@@ -113,7 +113,7 @@ signKeyPwd=...
 ### Requirements
 
 - Android SDK Platform 36 and Build-Tools 36.1.0;
-- Android NDK 28.0.13004108 and CMake 3.31.6 (for the handwriting and speech native libraries: onnxruntime's JNI, the sentence models' matrix kernel, sherpa-onnx).
+- Android NDK 28.0.13004108 and CMake 3.31.6 (for the handwriting and speech native libraries: onnxruntime's JNI, the CPU's clocks and SDOT self-test, sherpa-onnx).
 
 The repository has no submodules.
 
@@ -153,7 +153,7 @@ gettext ≥ 0.20 installed; coming back needs the two lines again.
 
 The build downloads its data and checks the SHA-256 of each file:
 
-- the dictionary and code table text sources published by libime, rime-stroke's stroke table (only to check the cards' stroke orders), and the 98 Wubi group's 98 五笔含词表 from 98wubi-tables (pinned by commit, made fcitx table text at build time: `ime-dict-tool wubi98`);
+- the dictionary and code table text sources published by libime, rime-stroke's stroke table (only to check the cards' stroke orders), and the 98 Wubi group's 98 五笔含词表 from 98wubi-tables (pinned by commit, made fcitx table text at build time: `youmo-dict wubi98`);
 - Unicode's `emoji-test.txt` and CLDR's `annotations/zh.xml` (emoji), kfcd/chaizi's `chaizi-jt.txt` (拆字), 万象's `ZRM-wanxiang.txt` as rime-lua-aux-code keeps it (自然码辅助码, into the APK as it is); the strokes (stroke input, the stroke filter, the cards) are not downloaded but `lexicon/stroke-order.tsv` and `lexicon/stroke-kinds.tsv` in the repository;
 - for the voice pack, X-ASR's original model archive (for its token list) and silero VAD v4 (the packs still carry it; the app no longer reads it); the voice pack's recognizer model, its tokens and the polish tagger (`polish-tagger.ort`, `polish-tagger.json`) are not downloaded but taken from the local directory `youmo.voiceModelDir` names, whose files must be the ones the voice pack's version lists in `gradle/voice-pack-v<N>.sha256` (N: `voice.version` of `app/packs.properties`; the build fails naming the file that differs). The polish tagger is trained on data allowed for non-commercial use only (MagicData-RAMC, RealTalk-CN; README's "Licences and data"), so the voice pack is licensed apart from the app, for non-commercial use only (CC BY-NC-SA 4.0);
 - the enhanced voice pack's two models (`funasr-encoder-q8_0.gguf`, `qwen3-0.6b-q4_k_m-trim20k.gguf`) are not downloaded either but taken from `youmo.voiceFunModelDir`, matching `gradle/voice-fun-pack-v<N>.sha256`; its polish tagger and silero VAD v4 are the voice pack's; llama.cpp's source archive is downloaded, SHA-256 checked by `lib/funasr/src/main/cpp/cmake/llama-cpp.cmake`;
@@ -199,9 +199,9 @@ A change to what users see or to a setting updates the [user's manual](docs/READ
 | `lib/sherpa-onnx` | The speech recognition runtime (sherpa-onnx's source, with this project's changes) |
 | `lib/keyboard-scene` | 0.6.0's keyboard drawing engine (Kotlin Multiplatform, shared by the app and the web theme maker) |
 | `web/theme-maker` | The web theme maker; a push to `main` touching `web/`, `lib/keyboard-scene/` and the like publishes it to GitHub Pages through `.github/workflows/pages.yml` (the repository's Pages source set to GitHub Actions) |
-| `lib/handwriting` | The handwriting recognizers' runtime (onnxruntime and a small JNI) and the sentence models' matrix kernel (`libyoumo-matrix`) |
+| `lib/handwriting` | The handwriting recognizers' runtime (onnxruntime and a small JNI) and the CPU's cores and instructions probed (`libyoumo-cpu`) |
 | `lib/ime-eval` | Evaluation: types the test sets and measures top-1 accuracy and more |
-| `lib/ime-dict-tool` | Builds the engine data from text sources (build time only, not in the APK) |
+| `lib/ime-dict-tool` | Corpora and the English model (for data releases, not in the APK); the engine data is built by `youmo-dict` of `lib/engine-rs` |
 | `lexicon/` | Where the new words come from, and their curation; the stroke tables (`stroke-order.tsv`, `stroke-kinds.tsv`) |
 
 | To | Run |
@@ -210,4 +210,4 @@ A change to what users see or to a setting updates the [user's manual](docs/READ
 | Run the app's JVM tests | `./gradlew :app:testDebugUnitTest` |
 | Run static analysis | `./gradlew detekt` |
 | Measure pinyin accuracy (the README's table) | `lib/ime-eval/release-report.sh` |
-| Measure English typing | `ime-eval english <english.data> lib/ime-eval/data/english.txt` |
+| Measure English typing | `youmo-eval english <english.data> lib/ime-eval/data/english.txt` |

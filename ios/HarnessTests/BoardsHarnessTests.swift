@@ -131,6 +131,43 @@ final class BoardsHarnessTests: HarnessCase {
         until(field, "value ENDSWITH '，'")
     }
 
+    /// 网址's pieces go in whole and half width with 全角 on, the long ones two cells wide; ⌫ takes a character.
+    // @Uat("PAN-61")
+    func testAddressPieces() throws {
+        try launch()
+        more()
+        app.buttons["more-full_width"].tap()
+        until(app.buttons["more-full_width"], "label == '全角'")
+        app.buttons["more-close"].tap()
+        app.buttons["key-symbols"].tap()
+        XCTAssertTrue(app.buttons["category-url"].waitForExistence(timeout: 5))
+        app.buttons["category-url"].tap()
+        step("symbols-url")
+        let www = app.buttons["symbol-www."].frame, https = app.buttons["symbol-https://"].frame
+        XCTAssertEqual(https.width, www.width * 2, accuracy: 1)
+        XCTAssertEqual(https.minY, www.minY)
+        XCTAssertEqual(app.buttons["symbol-http://"].frame.minY, www.minY)
+        XCTAssertEqual(app.buttons["symbol-.com"].frame.minX, www.minX)
+        XCTAssertEqual(app.buttons["symbol-.com"].frame.minY, www.maxY, accuracy: 1)
+        app.buttons["symbol-www."].tap()
+        until(field, "value == 'www.'")
+        app.buttons["key-symbols"].tap()
+        // remembered: no category tapped
+        XCTAssertTrue(app.buttons["symbol-.com"].waitForExistence(timeout: 5))
+        app.buttons["symbol-.com"].tap()
+        until(field, "value == 'www..com'")
+        app.buttons["key-backspace"].tap()
+        until(field, "value == 'www..co'")
+        // the last row, after rows of two-cell pieces
+        app.buttons["key-symbols"].tap()
+        XCTAssertTrue(app.buttons["symbol-www."].waitForExistence(timeout: 5))
+        for _ in 0..<3 { app.scrollViews["symbols"].swipeUp(velocity: .fast) }
+        XCTAssertTrue(app.buttons["symbol-+"].isHittable)
+        step("symbols-url-end")
+        app.buttons["symbol-+"].tap()
+        until(field, "value == 'www..co+'")
+    }
+
     /// A key's swipes set to 光标到开头, 光标到结尾, 切键盘 and 表情, the typing guard on: English's x still in the code is
     /// no typing to it, as on Android, so 光标到结尾 runs at once.
     // @From("testSwipeCommands")

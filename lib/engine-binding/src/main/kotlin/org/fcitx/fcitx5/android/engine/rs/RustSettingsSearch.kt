@@ -11,8 +11,8 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.settingsWorthAValue
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch
 
 /**
- * Settings search on `youmo-settings`', the one every platform searches with; ime-core's [SettingsSearch] stays as its
- * oracle in tests. Throws a [LinkageError] where the library does not load.
+ * Settings search on `youmo-settings`', the one every platform searches with.
+ * Throws a [LinkageError] where the library does not load.
  */
 class RustSettingsSearch<T>(entries: List<SettingsSearch.Entry<T>>) {
     private val entries = entries.toList()
@@ -24,12 +24,11 @@ class RustSettingsSearch<T>(entries: List<SettingsSearch.Entry<T>>) {
     )
 
     fun find(query: String, limit: Int = LIMIT): List<SettingsSearch.Found<T>> =
-        search.find(query, limit.coerceAtLeast(0).toUInt()).map { SettingsSearch.Found(entries[it.at.toInt()], it.alias) }
+        search.find(query.wellFormed(), limit.coerceAtLeast(0).toUInt()).map { SettingsSearch.Found(entries[it.at.toInt()], it.alias) }
 
     companion object {
         private const val LIMIT = 50
 
-        /** [SettingsSearch.isWorthAValue]'s. */
         fun isWorthAValue(label: String): Boolean = settingsWorthAValue(label)
 
         private fun kindOf(kind: SettingsSearch.Kind) = when (kind) {

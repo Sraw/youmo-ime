@@ -1,5 +1,4 @@
-//! The clipboard panel's pages, 切词 and search as Kotlin's ime-core has them (parity/panels/, written by ime-eval's
-//! ClipboardParityTest).
+//! The clipboard panel's pages, 切词 and search as Kotlin's ime-core has them (parity/panels/).
 
 #[path = "keys/choices.rs"]
 #[allow(dead_code)]

@@ -13,13 +13,4 @@ data class GuideState(
     val introNever: Boolean = false,
     val guidePending: Boolean = false,
     val guideStep: String = "",
-) {
-    companion object {
-        /** A first start reading [firstRun] (null: never stored), whether the engine's directory and any resource pack are there. */
-        fun hadData(firstRun: Boolean?, engineDir: Boolean, packs: Boolean): Boolean = firstRun == false || engineDir || packs
-
-        /** Judged once: a fresh install takes the full guide and has seen up to [newestIntro]; an upgrade sees every intro. */
-        fun classify(hadData: Boolean, newestIntro: String): GuideState =
-            if (hadData) GuideState(introSeen = "") else GuideState(introSeen = newestIntro, guidePending = true)
-    }
-}
+)

@@ -3,7 +3,7 @@
 
 //! The Kotlin engine following voice text over hand-written scripts on the made-up `voice.data` (edits asked about,
 //! remembered and taken back, the user's words offered and put in, n-best lists reranked, same-sounding writings;
-//! `parity/engine-ops/voice-*.tsv`, recorded by ime-eval's VoiceOpsParityTest), held to the Rust `Engines`' byte for
+//! `parity/engine-ops/voice-*.tsv`), held to the Rust `Engines`' byte for
 //! byte.
 
 use std::path::PathBuf;
@@ -24,10 +24,7 @@ fn check(data: &PinyinData, blobs: &DumpBlobs, name: &str) -> bool {
     let Ok(expected) = std::fs::read_to_string(parity(name)) else { return false };
     let mut actual = String::new();
     dump::run(data, blobs, &script_of(&expected), &mut actual);
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "{name} line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "{name}: lines");
+    youmo_golden::hold(parity(name), &actual);
     true
 }
 

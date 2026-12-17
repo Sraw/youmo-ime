@@ -9,11 +9,10 @@ import org.fcitx.fcitx5.android.input.hardware.HardwareKeys
 import org.fcitx.fcitx5.android.input.hardware.HardwareKeys.Host
 import org.fcitx.fcitx5.android.input.hardware.HardwareShortcuts.Action
 import org.fcitx.fcitx5.android.input.hardware.HardwareShortcuts.Key
-import org.fcitx.fcitx5.android.input.hardware.TakenKey
 
 /**
  * A hardware keyboard's input method shortcuts, decided by the board crate's `HardwareKeys` and `Switching` through plain JNI
- * (the ffi crate's `hardware_door.rs`), as ime-core's [HardwareKeys]. The keys are the main thread's, what is posted the
+ * (the ffi crate's `hardware_door.rs`). The keys are the main thread's, what is posted the
  * host's; nothing calls back. Where the library did not load there are no shortcuts.
  */
 class RustHardwareKeys(private val port: HardwareKeys.Port) {
@@ -24,13 +23,11 @@ class RustHardwareKeys(private val port: HardwareKeys.Port) {
 
     private fun applies() = port.shortcutsOn && port.inTextField
 
-    /** [HardwareKeys.down]. */
     fun down(key: Key, ctrl: Boolean, shift: Boolean, others: Boolean, repeat: Boolean, timeMs: Long): Boolean {
         val flags = listOf(ctrl, shift, others, repeat).foldIndexed(0) { i, f, on -> if (on) f or (1 shl i) else f }
         return pressed(key, flags, timeMs)
     }
 
-    /** [HardwareKeys.up]. */
     fun up(key: Key, timeMs: Long): Boolean = pressed(key, UP, timeMs)
 
     private fun pressed(key: Key, flags: Int, timeMs: Long): Boolean {
@@ -51,10 +48,8 @@ class RustHardwareKeys(private val port: HardwareKeys.Port) {
         if (handle != NOT_LOADED) switching(handle, SEE, changed, current, enabled().toTypedArray())
     }
 
-    /** [HardwareKeys.fieldStarted]. */
     fun fieldStarted() = port.post { see() }
 
-    /** [HardwareKeys.inputMethodChanged]. */
     fun inputMethodChanged(im: String) = port.post { see(changed = im) }
 
     private external fun key(handle: Long, key: Int, flags: Int, timeMs: Long): Int
@@ -77,20 +72,18 @@ class RustHardwareKeys(private val port: HardwareKeys.Port) {
     }
 }
 
-/** A hardware key the keyboard took, by the board crate's `TakenKey`, as ime-core's [TakenKey]; none held where the library did not load. */
+/** A hardware key the keyboard took, by the board crate's `TakenKey`; none held where the library did not load. */
 class RustTakenKey {
     // at the first call, not with the service: by then the library is loaded off the main thread
     private val handle: Long by lazy {
         if (TouchLibrary.loaded) make().also { made -> Cleaner.getCleaner().register(this) { release(made) } } else NOT_LOADED
     }
 
-    /** [TakenKey.down]. */
     fun down(key: Int, repeat: Boolean, take: () -> Boolean): Boolean {
         val took = !repeat && take()
         return if (handle == NOT_LOADED) took else down(handle, key, repeat, took)
     }
 
-    /** [TakenKey.up]. */
     fun up(key: Int): Boolean = handle != NOT_LOADED && up(handle, key)
 
     private external fun down(handle: Long, key: Int, repeat: Boolean, took: Boolean): Boolean

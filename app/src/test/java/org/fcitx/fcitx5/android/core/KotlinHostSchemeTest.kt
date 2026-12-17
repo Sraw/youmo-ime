@@ -39,7 +39,7 @@ import java.util.Collections
 class KotlinHostSchemeTest {
 
     private lateinit var home: File
-    private lateinit var engine: ScriptedEngine
+    private lateinit var engine: TinyEngine
     private lateinit var fcitx: KotlinHost
     private val said: MutableList<String> = Collections.synchronizedList(ArrayList())
 
@@ -56,8 +56,8 @@ class KotlinHostSchemeTest {
         start()
     }
 
-    private fun start(side: (ScriptedEngine) -> KotlinHost.EngineSide = { it }) {
-        engine = ScriptedEngine(home)
+    private fun start(side: (TinyEngine) -> KotlinHost.EngineSide = { it }) {
+        engine = TinyEngine(home)
         fcitx = startedHost(side(engine), firstRun = false)
     }
 
@@ -78,7 +78,7 @@ class KotlinHostSchemeTest {
     }
 
     // before the first unlock: the config none of the user's, nothing written
-    private val locked = { s: ScriptedEngine -> object : KotlinHost.EngineSide by s { override fun config() = HostConfig(null, writable = false) } }
+    private val locked = { s: TinyEngine -> object : KotlinHost.EngineSide by s { override fun config() = HostConfig(null, writable = false) } }
 
     private fun conf() = config(EngineOptions.PATH).takeIf { it.exists() }?.readText()
 
@@ -87,7 +87,7 @@ class KotlinHostSchemeTest {
         conf: String?,
         firstRun: Boolean,
         settled: Boolean = false,
-        side: (ScriptedEngine) -> KotlinHost.EngineSide = { it },
+        side: (TinyEngine) -> KotlinHost.EngineSide = { it },
         shown: Boolean = true,
     ): Read {
         fcitx.stop()
@@ -102,7 +102,7 @@ class KotlinHostSchemeTest {
         }
         start(side)
         idle()
-        return Read(engine.settings.last().shuangpin, told.toList())
+        return Read(engine.settings.shuangpin, told.toList())
     }
 
     private data class Read(val scheme: String, val told: List<Told> = emptyList())
@@ -119,7 +119,7 @@ class KotlinHostSchemeTest {
         assertNull(conf())
         assertTrue(internal.schemeSettled.getValue())
         restart()
-        assertEquals(EngineSettings.XIAOHE, engine.settings.last().shuangpin)
+        assertEquals(EngineSettings.XIAOHE, engine.settings.shuangpin)
         assertNull(conf())
         // a config with some other option saved but no scheme
         assertEquals(Read(EngineSettings.XIAOHE), schemeRead("PageSize=9\n", firstRun = false, settled = true))
@@ -136,7 +136,7 @@ class KotlinHostSchemeTest {
             until("settled") { internal.schemeSettled.getValue() }
             assertTrue(conf()!!.lines().contains("ShuangpinProfile=Ziranma"))
             restart()
-            assertEquals(EngineSettings.ZIRANMA, engine.settings.last().shuangpin)
+            assertEquals(EngineSettings.ZIRANMA, engine.settings.shuangpin)
         }
         assertRows(
             listOf(
@@ -164,7 +164,7 @@ class KotlinHostSchemeTest {
             internal.firstRun.setValue(firstRun)
             start()
             idle()
-            assertEquals(after, engine.settings.last().shuangpin)
+            assertEquals(after, engine.settings.shuangpin)
             // on the writer's thread: settled once on disk, not by the idle above
             until("settled") { internal.schemeSettled.getValue() }
         }
@@ -174,12 +174,12 @@ class KotlinHostSchemeTest {
     @Test
     fun aPinNotOnDiskIsMadeAgainAtTheNextStart() {
         val file = config(EngineOptions.PATH)
-        val unwritable = { s: ScriptedEngine ->
+        val unwritable = { s: TinyEngine ->
             object : KotlinHost.EngineSide by s {
                 override fun config() = HostConfig(File(home, "config"), writable = false, ConfigHome.Problem.EXTERNAL_AWAY)
             }
         }
-        class Row(val why: String, val side: (ScriptedEngine) -> KotlinHost.EngineSide = { it }, val block: () -> Boolean = { true }, val unblock: () -> Unit = {})
+        class Row(val why: String, val side: (TinyEngine) -> KotlinHost.EngineSide = { it }, val block: () -> Boolean = { true }, val unblock: () -> Unit = {})
         val unreadable = File.createTempFile("probe", null).run { (setReadable(false) && !canRead()).also { delete() } }
         val rows = listOf(Row("not writable", side = unwritable)) + if (!unreadable) emptyList<Row>() else listOf(
             Row("not read", block = { file.setReadable(false) }, unblock = { file.setReadable(true) }),
@@ -195,7 +195,7 @@ class KotlinHostSchemeTest {
             try {
                 start(row.side)
                 idle()
-                assertEquals(EngineSettings.ZIRANMA, engine.settings.last().shuangpin)
+                assertEquals(EngineSettings.ZIRANMA, engine.settings.shuangpin)
                 // the stop writes what is pending
                 fcitx.stop()
                 assertFalse(internal.schemeSettled.getValue())
@@ -205,7 +205,7 @@ class KotlinHostSchemeTest {
             assertEquals("PageSize=9\n", file.readText())
             start()
             idle()
-            assertEquals(EngineSettings.ZIRANMA, engine.settings.last().shuangpin)
+            assertEquals(EngineSettings.ZIRANMA, engine.settings.shuangpin)
             until("settled") { internal.schemeSettled.getValue() }
             assertTrue(file.readText().lines().contains("ShuangpinProfile=Ziranma"))
         }
@@ -229,7 +229,7 @@ class KotlinHostSchemeTest {
                 restart()
                 idle()
                 assertEquals(emptyList<String>(), said)
-                assertEquals(EngineSettings.XIAOHE, engine.settings.last().shuangpin)
+                assertEquals(EngineSettings.XIAOHE, engine.settings.shuangpin)
             }
             // told before: 小鹤, not said again
             told.setValue(true)
@@ -258,7 +258,7 @@ class KotlinHostSchemeTest {
         restart()
         idle()
         assertEquals(emptyList<String>(), said)
-        assertEquals(EngineSettings.XIAOHE, engine.settings.last().shuangpin)
+        assertEquals(EngineSettings.XIAOHE, engine.settings.shuangpin)
     }
 
     // a restore over a new install: an old backup with a dropped scheme is 小鹤 and told, one with none 自然码; a newer one with none 小鹤
@@ -295,7 +295,7 @@ class KotlinHostSchemeTest {
                 EngineNotices.sayer = EngineNotices.Sayer { message, _ -> notices += message; true }
                 start()
                 idle()
-                assertEquals("$conf $settled", scheme, engine.settings.last().shuangpin)
+                assertEquals("$conf $settled", scheme, engine.settings.shuangpin)
                 assertEquals("$conf $settled", if ("Ziguang" in conf) listOf(dropped("Ziguang")) else emptyList(), notices.toList())
             }
         } finally {

@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.input
 import java.io.File
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.core.ScriptedEngine
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.core.keyboardOn
 import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.utils.appContext
@@ -26,7 +26,7 @@ class HostKeyboardRule(private val dir: String, private val after: () -> Unit = 
     private var started = false
 
     /** The keyboard is not started. */
-    fun up(side: (File) -> KotlinHost.EngineSide = ::ScriptedEngine, api: (KotlinHost) -> HostApi = { it }): KeyboardHarness {
+    fun up(side: (File) -> KotlinHost.EngineSide = { TinyEngine(it) }, api: (KotlinHost) -> HostApi = { it }): KeyboardHarness {
         started = true
         home = File(appContext.filesDir, dir).apply { deleteRecursively() }
         fcitx = startedHost(side(home))
@@ -34,7 +34,8 @@ class HostKeyboardRule(private val dir: String, private val after: () -> Unit = 
         return h
     }
 
-    val preedit get() = fcitx.inputPanelCached.preedit.toString()
+    /** The letters typed, without the spaces between syllables. */
+    val preedit get() = fcitx.inputPanelCached.preedit.toString().replace(" ", "")
 
     /** The host answers on its thread, the keyboard draws on main: runs both till [done]. */
     fun until(what: String, state: () -> Any? = { "field [${h.field.text}] preedit [$preedit]" }, done: () -> Boolean) =

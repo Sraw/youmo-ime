@@ -1,5 +1,5 @@
 //! A scroll column's touches and the rules a user's layout is read, brought in and offered by as Kotlin's ime-core has
-//! them (parity/keys/, written by ime-eval's LayoutChoiceParityTest).
+//! them (parity/keys/).
 
 #[path = "keys/choices.rs"]
 mod choices;

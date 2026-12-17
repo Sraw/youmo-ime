@@ -165,8 +165,8 @@ object RustEngineSetup {
         // JNA's boundary costs 0.3–0.5 ms a call on a phone: the doors of every key through plain JNI. Not in JVM tests:
         // its natives bind in one class loader a JVM, and Robolectric has one a sandbox
         jni = jni,
-        pin = ThisDevice.kernel.pin,
-        // as Kotlin's engine picks it (a trial passed where the CPU does not report SDOT)
+        pin = ThisDevice.pin,
+        // tested: a trial passed where the CPU does not report SDOT
         kernel = ThisDevice.rustKernelWanted,
         kernelTested = ThisDevice.profile?.trial == SdotTrial.PASSED,
     )

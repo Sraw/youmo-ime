@@ -707,13 +707,13 @@ internal class ScrollColumns(
                     val delay = AppPrefs.getInstance().keyboard.longPressDelay.getValue().toLong()
                     val now = SystemClock.uptimeMillis()
                     touch.down(now, x, y, scrolled, item, column.items.getOrNull(item), delay)
-                    if (touch.wakeAt != KeyHoldClock.NEVER) keyboard.postDelayed(longPress, touch.wakeAt - now)
+                    if (touch.wakeAt != KeyGesture.NEVER) keyboard.postDelayed(longPress, touch.wakeAt - now)
                 }
                 MotionEvent.ACTION_UP -> touch.up()
             }
             forward(event.eventTime, action, x - v.left, y - v.top)
             if (action == MotionEvent.ACTION_MOVE) touch.moved(x, y, scrolled)
-            if (touch.wakeAt == KeyHoldClock.NEVER) keyboard.removeCallbacks(longPress)
+            if (touch.wakeAt == KeyGesture.NEVER) keyboard.removeCallbacks(longPress)
         }
 
         private fun forward(time: Long, action: Int, x: Float, y: Float) {

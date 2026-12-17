@@ -382,3 +382,32 @@ pub fn marked(input: &[u16], sources: &[&dyn LatinSource]) -> Option<Vec<bool>> 
     }
     marks
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A custom keyboard with each letter on two keys types a word 64 ways: the trie stops growing, and every word is
+    /// still found by its letters' first keys.
+    #[test]
+    fn a_keyboard_with_letters_on_several_keys_keeps_its_trie_bounded() {
+        let keys = NineKeyLetters::of(&["abcde", "abcde", "fghij", "fghij"]);
+        let word = |n: u32| -> Vec<u16> {
+            (0..12).map(|i| b'a' as u16 + (n.wrapping_mul(2_654_435_761).rotate_left(i * 5) % 10) as u16).collect()
+        };
+        let words: Vec<Vec<u16>> = (1..=2000).map(word).collect();
+        let longest = 64 * 12;
+        assert!(words.iter().all(|w| keys.typings(w).len() == 64));
+        let trie = KeyTrie::new(&words, &keys);
+        assert!((MAX_KEY_NODES..MAX_KEY_NODES + longest).contains(&trie.key.len()), "{}", trie.key.len());
+        for w in &words {
+            let node = w.iter().try_fold(0, |node, &c| trie.child(node, keys.key(c)));
+            assert!(node.is_some_and(|n| trie.word[n]));
+        }
+        // under the bound, every way of typing
+        let few = KeyTrie::new(&words[..10], &keys);
+        for typed in words[..10].iter().flat_map(|w| keys.typings(w)) {
+            assert!(typed.iter().try_fold(0, |node, &k| few.child(node, k)).is_some_and(|n| few.word[n]));
+        }
+    }
+}

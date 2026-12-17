@@ -32,9 +32,6 @@ class MultiTap(private val timeout: Long) {
         return letter(letters, count)
     }
 
-    /** Nothing noted: for the key's preview. */
-    fun peek(key: Char, letters: String, time: Long): Char? = letter(letters, countAt(key, time))
-
     /** The next press is a key of its own. */
     fun reset() {
         key = NONE

@@ -10,13 +10,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.FileNotFoundException
+import java.lang.reflect.Proxy
 
 class EngineSlotTest {
 
     // an engine that tells how it was closed and waited for; [writing] says whether its writes are still running
     private class Door(var writing: Boolean = false, val closeThrows: Boolean = false) :
-        EngineDoors by Engines({ throw FileNotFoundException(it) }, null) {
+        EngineDoors by unasked {
         var closed = false
         val waits = ArrayList<Long>()
 
@@ -143,5 +143,10 @@ class EngineSlotTest {
         late.writing = false
         assertTrue(slot.awaitClosed(7))
         assertEquals(listOf(5L, 7L, 7L), late.waits)
+    }
+
+    private companion object {
+        // every other call is none of the slot's
+        val unasked = Proxy.newProxyInstance(EngineDoors::class.java.classLoader, arrayOf(EngineDoors::class.java)) { _, method, _ -> error("asked ${method.name}") } as EngineDoors
     }
 }

@@ -11,16 +11,19 @@ import android.view.ViewGroup
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
-import org.fcitx.fcitx5.android.input.candidates.expanded.window.GridExpandedCandidateWindow
+import org.fcitx.fcitx5.android.engine.reading.CandidateCard
+import org.fcitx.fcitx5.android.engine.reading.CharCard
+import org.fcitx.fcitx5.android.engine.rs.RustCandidateMenu
+import org.fcitx.fcitx5.android.engine.rs.RustCardNav
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
+import org.fcitx.fcitx5.android.input.candidates.expanded.window.GridExpandedCandidateWindow
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneWindow
-import org.fcitx.fcitx5.android.input.popup.CharCardLayout
-import org.fcitx.fcitx5.android.ui.main.settings.theme.KeyboardPreviewUi
 import org.fcitx.fcitx5.android.scene.engine.Input
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
+import org.fcitx.fcitx5.android.ui.main.settings.theme.KeyboardPreviewUi
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -134,9 +137,10 @@ class WideScreenUatTest {
         val env = SceneEnvs.of(View(ctx), ThemeManager.shownLook(theme), theme.isDark, 1000, 700, Input())
         assertTrue(env.landscape)
         assertEquals(KeyMarks.At.TopRight, KeyMarks.onKeys(KeyMarks.At.Bottom, KeyMarks.At.TopLeft, env.landscape, compact = false).symbol)
-        val twoColumns = CharCardLayout.twoColumns(KeyboardArea.landscape(ctx), floating = false)
+        val card = RustCardNav(CandidateCard.Looked(CharCard("行", emptyList(), null, null, null, null)))
+        val twoColumns = card.twoColumns(KeyboardArea.landscape(ctx), floating = false, paged = false)
         assertTrue(twoColumns)
-        assertEquals(3, CharCardLayout.readingRows(twoColumns))
+        assertEquals(3, RustCandidateMenu.readingRows(twoColumns))
     }
 
     private fun columns(): Int = GridExpandedCandidateWindow.spanCount(ctx)

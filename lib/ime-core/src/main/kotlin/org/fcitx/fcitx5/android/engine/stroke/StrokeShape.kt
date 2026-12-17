@@ -48,20 +48,4 @@ enum class StrokeShape(val code: String, val kind: Int, val shown: Char) {
     /** A stroke of one of the five kinds only (a character stroke-order.tsv has no shapes of). */
     ZHE("", 5, '乛'),
     ;
-
-    companion object {
-        private val byCode = entries.filter { it.code.isNotEmpty() }.associateBy { it.code }
-        private val kinds = arrayOf(H, S, P, D, ZHE)
-
-        /** The shape written [code] (`HZG`); null for none: a kind alone is no shape. */
-        fun of(code: String): StrokeShape? = byCode[code]
-
-        fun parse(codes: String): List<StrokeShape> = codes.split(' ').filter { it.isNotEmpty() }.map { requireNotNull(of(it)) { "not a stroke's shape: $it" } }
-
-        fun ofKey(key: Char): StrokeShape = kinds[Strokes.KEYS.indexOf(key).also { require(it >= 0) { "not a stroke: $key" } }]
-
-        fun keys(shapes: List<StrokeShape>): String = shapes.joinToString("") { Strokes.KEYS[it.kind - 1].toString() }
-
-        fun shown(shapes: List<StrokeShape>): String = shapes.joinToString("") { it.shown.toString() }
-    }
 }

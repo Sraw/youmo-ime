@@ -340,3 +340,357 @@ fn from(state: &LearnState) -> i32 {
 fn phrase(user: &mut UserModel, text: &[u16], c: Option<&Counted>) {
     user.continuations.set(text, c.map_or(0, |c| c.count), c.map_or(0, |c| c.last_day), PAIRS);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::learn::clock::LearnClock;
+    use crate::learn::imported::{Incoming, plan};
+    use crate::learn::log::{LearnLog, LogOptions};
+    use crate::learn::record::{Code, Row, Words, kinds};
+    use crate::text::u16s;
+    use crate::user::fixture::{entry as read, words};
+    use std::collections::BTreeMap;
+    use std::sync::atomic::{AtomicI64, Ordering};
+    use std::sync::{Arc, Mutex};
+
+    struct Days(AtomicI64);
+
+    impl LearnClock for Days {
+        fn now(&self) -> i64 {
+            self.0.load(Ordering::SeqCst)
+        }
+
+        fn offset(&self, _: i64) -> i32 {
+            0
+        }
+    }
+
+    type Pairs = BTreeMap<String, f32>;
+
+    // a record, and a model of the words counting what is put in it
+    struct Learner {
+        clock: Arc<Days>,
+        log: LearnLog,
+        changes: Arc<Mutex<Vec<Changes>>>,
+        model: UserModel<'static>,
+        counts: HabitCounts,
+        // the counts a new typing day changed made anew at once, as if a field started after each commit
+        settles: bool,
+    }
+
+    impl Learner {
+        fn new() -> Self {
+            let clock = Arc::new(Days(AtomicI64::new(1_790_000_000_000)));
+            let mut log = LearnLog::new(None, clock.clone(), LogOptions::default());
+            let changes: Arc<Mutex<Vec<Changes>>> = Arc::default();
+            let told = changes.clone();
+            log.listener = Some(Box::new(move |c: &Changes| told.lock().unwrap().push(c.clone())));
+            let (mut model, mut counts) = (words().model(), HabitCounts::new());
+            counts.attach(&mut model, log.state());
+            Learner { clock, log, changes, model, counts, settles: true }
+        }
+
+        fn told(&mut self) {
+            for c in std::mem::take(&mut *self.changes.lock().unwrap()) {
+                self.counts.apply(&mut self.model, self.log.state(), &c);
+                if self.settles {
+                    self.counts.settle(&mut self.model, self.log.state());
+                }
+            }
+        }
+
+        fn commit(&mut self, row: Row) -> i64 {
+            let seq = self.log.record(vec![row], &[], &[]).expect("recorded").seq;
+            self.told();
+            seq
+        }
+
+        // [text] typed in full pinyin after [prev]
+        fn type_in(&mut self, text: &str, reading: &str, prev: &str) -> i64 {
+            self.commit(row(kinds::FULL, text, reading, prev))
+        }
+
+        // [text] picked over the first candidate, which the dictionary lacks: the second time it is the user's
+        fn make(&mut self, text: &str, reading: &str, prev: &str) {
+            let row = row(kinds::FULL, text, reading, prev);
+            self.commit(Row { flags: row.flags | Row::CORRECTED, how: 'B' as u16, origin: Row::NONE, ..row });
+        }
+
+        fn forget(&mut self, text: &str) {
+            self.log.forget(&u16s(text));
+            self.told();
+        }
+
+        fn days(&self, n: i64) {
+            self.clock.0.fetch_add(n * 86_400_000, Ordering::SeqCst);
+        }
+
+        fn count(&self, text: &str, reading: &str) -> f32 {
+            self.model.count(self.model.known_id(&read(text, reading)))
+        }
+
+        fn typed_below(&self, reading: &str) -> bool {
+            use crate::lattice::UserWords;
+            let dictionary = &words().data.dictionary;
+            let node = read("的", reading).syllables.iter().fold(0, |n, &s| dictionary.child(n, s));
+            self.model.typed_below(node)
+        }
+
+        fn words(&self) -> Pairs {
+            let mut out = Pairs::new();
+            self.model.for_each_count(&mut |e, c| _ = out.insert(shown(e), c), &mut |_, _, _| {});
+            out
+        }
+
+        // what pinyin's order goes by
+        fn pairs(&self) -> Pairs {
+            let mut out = Pairs::new();
+            self.model.for_each_count(&mut |_, _| {}, &mut |a, b, c| {
+                _ = out.insert(format!("{} {}", shown(a), text(&b.text)), c)
+            });
+            out
+        }
+
+        // what 联想 goes by
+        fn predicted(&self) -> Pairs {
+            let data = words().data;
+            let name = |id: i32| match usize::try_from(id) {
+                Ok(i) if i < data.vocabulary.size() => text(&data.vocabulary.utf16(i)),
+                _ => format!("#{id}"),
+            };
+            let mut out = Pairs::new();
+            for prev in 0..(data.vocabulary.size() + self.model.size()) as i32 {
+                self.model.for_each_predicted(prev, &mut |next, c| {
+                    _ = out.insert(format!("{} {}", name(prev), name(next)), c)
+                });
+            }
+            out
+        }
+
+        fn all(&self) -> [Pairs; 3] {
+            [self.words(), self.pairs(), self.predicted()]
+        }
+
+        fn remade(&mut self) -> [Pairs; 3] {
+            self.counts = HabitCounts::new();
+            self.counts.rebuild(&mut self.model, self.log.state());
+            self.all()
+        }
+    }
+
+    fn text(t: &[u16]) -> String {
+        String::from_utf16_lossy(t)
+    }
+
+    fn shown(e: &Entry) -> String {
+        format!("{}({})", text(&e.text), text(&e.spelled()))
+    }
+
+    fn row(kind: &str, text: &str, reading: &str, prev: &str) -> Row {
+        Row {
+            flags: Row::PICK | Row::WHOLE,
+            code: Code::new(u16s(kind), u16s("a")),
+            prev: u16s(prev),
+            words: Words::new(vec![Word::new(u16s(text), u16s(reading))]),
+            how: 'A' as u16,
+            origin: Row::DICTIONARY,
+            shown: Text::new(),
+        }
+    }
+
+    fn pairs_of(all: &[(&str, f32)]) -> Pairs {
+        all.iter().map(|&(k, c)| (k.to_string(), c)).collect()
+    }
+
+    const WUBI: &str = "tb:wubi";
+
+    #[test]
+    fn a_word_counts_as_often_as_it_was_put_in() {
+        let mut l = Learner::new();
+        for _ in 0..3 {
+            l.type_in("你好", "ni hao", "");
+        }
+        let hao = || Word::new(u16s("好"), u16s("hao"));
+        l.commit(Row { words: Words::new(vec![hao(), hao()]), ..row(kinds::FULL, "好", "hao", "") });
+        assert_eq!(l.words(), pairs_of(&[("你好(ni hao)", 3.0), ("好(hao)", 2.0)]));
+        assert_eq!(l.pairs(), pairs_of(&[("好(hao) 好", 1.0)]));
+    }
+
+    #[test]
+    fn a_pair_counts_no_more_than_the_word_before_it_and_over_every_reading_of_the_next() {
+        let mut l = Learner::new();
+        l.type_in("你好", "ni hao", "");
+        for _ in 0..3 {
+            l.type_in("了", "le", "你好");
+        }
+        assert_eq!(l.pairs(), pairs_of(&[("你好(ni hao) 了", 1.0)]));
+        // 联想 counts it as often as it was put in
+        assert_eq!(l.predicted(), pairs_of(&[("你好 了", 3.0)]));
+        let mut l = Learner::new();
+        for _ in 0..5 {
+            l.type_in("你好", "ni hao", "");
+        }
+        for reading in ["le", "liao", "liao"] {
+            l.type_in("了", reading, "你好");
+        }
+        assert_eq!(l.pairs(), pairs_of(&[("你好(ni hao) 了", 3.0)]));
+        assert_eq!(l.remade()[1], pairs_of(&[("你好(ni hao) 了", 3.0)]));
+    }
+
+    #[test]
+    fn the_word_before_is_found_by_its_text_whichever_reading_it_was_typed_at() {
+        let mut l = Learner::new();
+        l.type_in("了", "le", "");
+        l.type_in("了", "liao", "");
+        l.type_in("解", "jie", "了");
+        let after: Vec<f32> = l.pairs().iter().filter(|(k, _)| k.ends_with(" 解")).map(|(_, c)| *c).collect();
+        assert_eq!(after, [1.0]);
+    }
+
+    // a table's, handwriting's and 联想's words are put in by their text alone
+    #[test]
+    fn a_word_of_no_reading_counts_for_prediction_alone() {
+        let after = |l: &Learner, prev: i32| {
+            let mut out = Vec::new();
+            l.model.for_each_after(prev, &mut |w| out.push(w));
+            out
+        };
+        let mut l = Learner::new();
+        l.commit(row(WUBI, "你好", "", ""));
+        l.commit(row(kinds::HANDWRITING, "你好", "", ""));
+        assert_eq!((l.count("你好", "ni hao"), l.words().len()), (0.0, 0));
+        for _ in 0..3 {
+            l.type_in("了", "le", "你好");
+        }
+        let (ni_hao, le) = (l.model.known_id(&read("你好", "ni hao")), l.model.known_id(&read("了", "le")));
+        assert_eq!(after(&l, ni_hao), [le]);
+        assert_eq!(l.remade()[0], pairs_of(&[("了(le)", 3.0)]));
+        // a pair to such a word
+        let mut l = Learner::new();
+        for _ in 0..2 {
+            l.type_in("你好", "ni hao", "");
+        }
+        l.type_in("了", "le", "");
+        l.commit(row(WUBI, "了", "", "你好"));
+        l.commit(row(kinds::PREDICTION, "了", "", "你好"));
+        assert!(l.model.probability(ni_hao, le) > l.model.decoder_probability(ni_hao, le));
+        assert_eq!(after(&l, ni_hao), [le]);
+        assert_eq!((l.pairs(), l.count("了", "le")), (Pairs::new(), 1.0));
+        assert_eq!(l.predicted(), pairs_of(&[("你好 了", 2.0)]));
+    }
+
+    #[test]
+    fn what_follows_a_word_is_predicted_whatever_it_was_read_as_till_undone_or_forgotten() {
+        let mut l = Learner::new();
+        l.type_in("了", "le", "你好");
+        l.type_in("了", "liao", "你好");
+        l.commit(row(WUBI, "了", "", "你好"));
+        let last = l.commit(row(WUBI, "了", "", "你好"));
+        assert_eq!(l.predicted(), pairs_of(&[("你好 了", 4.0)]));
+        assert_eq!(l.remade()[2], pairs_of(&[("你好 了", 4.0)]));
+        l.log.undo(last);
+        l.told();
+        assert_eq!(l.predicted(), pairs_of(&[("你好 了", 3.0)]));
+        l.forget("了");
+        assert_eq!(l.predicted(), Pairs::new());
+    }
+
+    #[test]
+    fn a_word_forgotten_counts_no_more_at_any_reading() {
+        let mut l = Learner::new();
+        l.type_in("了", "le", "");
+        l.type_in("了", "liao", "");
+        l.type_in("解", "jie", "了");
+        l.forget("了");
+        assert_eq!(l.all(), [pairs_of(&[("解(jie)", 1.0)]), Pairs::new(), Pairs::new()]);
+    }
+
+    // a calendar day with no typing is none
+    #[test]
+    fn a_word_unused_for_thirty_typing_days_counts_no_more_but_the_users_own_stays_theirs() {
+        let mut l = Learner::new();
+        for _ in 0..2 {
+            l.make("你解", "ni jie", "");
+        }
+        assert_eq!(l.count("你解", "ni jie"), 2.0);
+        l.days(100);
+        for _ in 0..29 {
+            l.days(1);
+            l.type_in("好", "hao", "");
+        }
+        assert_eq!(l.count("你解", "ni jie"), 2.0);
+        l.days(1);
+        l.type_in("好", "hao", "");
+        assert_eq!((l.count("你解", "ni jie"), l.count("好", "hao")), (0.0, 30.0));
+        assert!(l.model.owns(l.model.known_id(&read("你解", "ni jie"))));
+    }
+
+    #[test]
+    fn a_new_typing_days_counts_are_made_anew_as_a_field_starts() {
+        let mut l = Learner::new();
+        l.settles = false;
+        l.type_in("解", "jie", "");
+        l.type_in("了", "le", "你好");
+        l.days(1);
+        for _ in 0..30 {
+            l.days(1);
+            l.type_in("你", "ni", "好");
+        }
+        assert!(l.counts.stale);
+        assert_eq!((l.count("解", "jie"), l.count("你", "ni")), (1.0, 30.0));
+        assert_eq!(l.predicted(), pairs_of(&[("你好 了", 1.0), ("好 你", 30.0)]));
+        l.counts.settle(&mut l.model, l.log.state());
+        assert_eq!((l.count("解", "jie"), l.count("你", "ni")), (0.0, 30.0));
+        assert_eq!(l.predicted(), pairs_of(&[("好 你", 30.0)]));
+    }
+
+    #[test]
+    fn a_word_made_or_imported_meanwhile_counts_as_if_counted_anew() {
+        for imported in [false, true] {
+            let mut l = Learner::new();
+            // an import is counted under its word as a commit comes: used twice first, a pair after 好 is held to
+            // its count, which only counting anew raises
+            for _ in 0..if imported { 2 } else { 1 } {
+                l.type_in("好", "hao", "");
+            }
+            l.make("你解", "ni jie", "好");
+            if imported {
+                let words = [Incoming { text: u16s("你解"), reading: u16s("ni jie"), frequency: None }];
+                l.log.imports(plan(1, &u16s("a.txt"), 20000, &words, &mut |_, _| false));
+                l.told();
+                l.make("你解", "ni jie", "好");
+                l.type_in("好", "hao", "你解");
+            } else {
+                l.type_in("好", "hao", "你解");
+                l.make("你解", "ni jie", "好");
+            }
+            assert_eq!(l.count("你解", "ni jie"), 2.0, "{imported}");
+            let all = l.all();
+            assert!(all[1].keys().any(|k| k.starts_with("你解")) && all[1].keys().any(|k| k.ends_with(" 你解")));
+            assert_eq!(l.remade(), all, "{imported}");
+        }
+    }
+
+    // @Uat("SP-44")
+    #[test]
+    fn the_way_to_a_word_typed_is_that_of_each_reading_it_was_typed_at() {
+        let below = |l: &Learner| ["le", "liao", "ni", "ni hao", "hao", "jie"].map(|r| l.typed_below(r));
+        let mut l = Learner::new();
+        assert_eq!(below(&l), [false; 6]);
+        l.type_in("了", "le", "");
+        assert_eq!(below(&l), [true, false, false, false, false, false]);
+        l.type_in("了", "liao", "");
+        l.type_in("你好", "ni hao", "");
+        assert_eq!(below(&l), [true, true, true, true, false, false]);
+        l.remade();
+        assert_eq!(below(&l), [true, true, true, true, false, false]);
+        l.forget("了");
+        assert_eq!(below(&l), [false, false, true, true, false, false]);
+        for _ in 0..30 {
+            l.days(1);
+            l.type_in("解", "jie", "");
+        }
+        assert_eq!(below(&l), [false, false, false, false, false, true]);
+    }
+}

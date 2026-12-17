@@ -15,12 +15,8 @@ import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.data.clipboard.importedClipboardMarker
 import org.fcitx.fcitx5.android.data.quickphrase.QuickPhraseManager
-import org.fcitx.fcitx5.android.engine.english.EnglishBlocks
-import org.fcitx.fcitx5.android.engine.learn.LearnLog
-import org.fcitx.fcitx5.android.engine.learn.backup.Backups
+import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
-import org.fcitx.fcitx5.android.engine.runtime.Engines
-import org.fcitx.fcitx5.android.engine.user.WordLists
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.utils.appContext
@@ -233,38 +229,38 @@ class UserDataManagerTest {
     @Test
     fun aBackupsLearningIsLeftToMergeThePhonesKept() {
         val phone = install("phone")
-        File(phone.engine, Backups.DIR).mkdirs()
-        File(phone.engine, LearnLog.FILE).writeText("the phone's")
+        File(phone.engine, LearningFiles.BACKUPS).mkdirs()
+        File(phone.engine, LearningFiles.LOG).writeText("the phone's")
         File(phone.engine, OLD_MARKER).writeText("the phone's")
-        File(phone.engine, WordLists.ADDED).writeText("the phone's")
-        File(phone.engine, WordLists.ALWAYS).writeText("the phone's")
-        File(phone.engine, EnglishBlocks.FILE).writeText("the phone's")
-        File(phone.engine, "${Backups.DIR}/auto-1.fxlb").writeText("the phone's")
+        File(phone.engine, LearningFiles.ADDED).writeText("the phone's")
+        File(phone.engine, LearningFiles.VOICE_ALWAYS).writeText("the phone's")
+        File(phone.engine, LearningFiles.ENGLISH_BLOCKED).writeText("the phone's")
+        File(phone.engine, "${LearningFiles.BACKUPS}/auto-1.fxlb").writeText("the phone's")
         File(phone.engine, "wubi.user").writeText("the phone's")
         // the record's copies kept aside, by any number, are the phone's as the record is
-        File(phone.engine, "${LearnLog.FILE}.unreadable.1").writeText("the phone's")
+        File(phone.engine, "${LearningFiles.LOG}.unreadable.1").writeText("the phone's")
         val backup = zip(
             BuildConfig.APPLICATION_ID,
             RestoreStash.BACKUP to "the backup's learning",
-            "engine/${LearnLog.FILE}.unreadable.1" to "the backup's",
+            "engine/${LearningFiles.LOG}.unreadable.1" to "the backup's",
             "engine/${OLD_MARKER}" to "the backup's",
-            "engine/${WordLists.ADDED}" to "the backup's",
+            "engine/${LearningFiles.ADDED}" to "the backup's",
             // voice's 总是换 of the backup's words is merged as they are, not laid over the phone's
-            "engine/${WordLists.ALWAYS}" to "the backup's always",
-            "engine/${EnglishBlocks.FILE}" to "the backup's English",
+            "engine/${LearningFiles.VOICE_ALWAYS}" to "the backup's always",
+            "engine/${LearningFiles.ENGLISH_BLOCKED}" to "the backup's English",
             "engine/wubi.user" to "the backup's table",
         )
         UserDataManager.import(backup, phone).getOrThrow()
         // every old log the phone's: a changed one would read as words removed
-        for (name in listOf(LearnLog.FILE, OLD_MARKER, WordLists.ADDED, WordLists.ALWAYS, EnglishBlocks.FILE, "${Backups.DIR}/auto-1.fxlb", "wubi.user", "${LearnLog.FILE}.unreadable.1")) {
+        for (name in listOf(LearningFiles.LOG, OLD_MARKER, LearningFiles.ADDED, LearningFiles.VOICE_ALWAYS, LearningFiles.ENGLISH_BLOCKED, "${LearningFiles.BACKUPS}/auto-1.fxlb", "wubi.user", "${LearningFiles.LOG}.unreadable.1")) {
             assertEquals(name, "the phone's", File(phone.engine, name).readText())
         }
         val stash = stashes(phone).single()
         assertEquals("the backup's learning", File(stash, RestoreStash.BACKUP).readText())
-        assertEquals("the backup's", File(stash, WordLists.ADDED).readText())
-        assertEquals("the backup's always", File(stash, WordLists.ALWAYS).readText())
+        assertEquals("the backup's", File(stash, LearningFiles.ADDED).readText())
+        assertEquals("the backup's always", File(stash, LearningFiles.VOICE_ALWAYS).readText())
         // English's blocked words merged as pinyin's
-        assertEquals("the backup's English", File(stash, EnglishBlocks.FILE).readText())
+        assertEquals("the backup's English", File(stash, LearningFiles.ENGLISH_BLOCKED).readText())
         assertEquals("the backup's table", File(stash, "wubi.user").readText())
         // a second import before the engine merged the first: both left, in order
         UserDataManager.import(zip(BuildConfig.APPLICATION_ID, RestoreStash.BACKUP to "the second's"), phone).getOrThrow()
@@ -516,12 +512,12 @@ class UserDataManagerTest {
         val phone = install("phone")
         phone.engine.mkdirs()
         File(phone.engine, OLD_PINYIN).writeText("the phone's")
-        UserDataManager.import(zip(BuildConfig.APPLICATION_ID, "engine/${LearnLog.FILE}" to "a record", "engine/${OLD_PINYIN}" to "a log"), phone).getOrThrow()
+        UserDataManager.import(zip(BuildConfig.APPLICATION_ID, "engine/${LearningFiles.LOG}" to "a record", "engine/${OLD_PINYIN}" to "a log"), phone).getOrThrow()
         val stash = stashes(phone).single()
-        assertEquals("a record", File(stash, LearnLog.FILE).readText())
+        assertEquals("a record", File(stash, LearningFiles.LOG).readText())
         assertEquals("a log", File(stash, OLD_PINYIN).readText())
         assertEquals("the phone's", File(phone.engine, OLD_PINYIN).readText())
-        assertFalse(File(phone.engine, LearnLog.FILE).exists())
+        assertFalse(File(phone.engine, LearningFiles.LOG).exists())
         File(phone.engine, RestoreStash.DIR).deleteRecursively()
         UserDataManager.import(zip(BuildConfig.APPLICATION_ID, "engine/notes" to "notes"), phone).getOrThrow()
         assertFalse(File(phone.engine, RestoreStash.DIR).exists())
@@ -564,7 +560,7 @@ class UserDataManagerTest {
                 assertTrue(UserDataManager.import(zip, install("legacy-backup")).isSuccess)
             },
             "one from before the renaming with a learning record beside its old logs is taken" to {
-                val zip = zip(legacy, prefs, "engine/${LearnLog.FILE}" to "record", "engine/$OLD_PINYIN" to "a log", versionCode = UPSTREAM)
+                val zip = zip(legacy, prefs, "engine/${LearningFiles.LOG}" to "record", "engine/$OLD_PINYIN" to "a log", versionCode = UPSTREAM)
                 assertTrue(UserDataManager.import(zip, install("legacy-record")).isSuccess)
             },
         )
@@ -573,26 +569,26 @@ class UserDataManagerTest {
     @Test
     fun anExportCarriesTheLearningAsABackup() {
         val phone = install("phone")
-        File(phone.engine, Backups.DIR).mkdirs()
-        File(phone.engine, LearnLog.FILE).writeText("record")
+        File(phone.engine, LearningFiles.BACKUPS).mkdirs()
+        File(phone.engine, LearningFiles.LOG).writeText("record")
         File(phone.engine, OLD_PINYIN).writeText("old log")
         // a table's 0.4 log and its mark are learning too
         File(phone.engine, OLD_TABLE).writeText("old log")
         File(phone.engine, "$OLD_TABLE.told").writeText("")
-        File(phone.engine, Engines.TABLE_LOGS_READ).writeText("")
-        File(phone.engine, WordLists.ADDED).writeText("words")
-        File(phone.engine, "${Backups.DIR}/auto-1.fxlb").writeText("backup")
-        File(phone.engine, "${LearnLog.FILE}.unreadable").writeText("kept aside")
-        File(phone.engine, "${LearnLog.FILE}.unreadable.2").writeText("kept aside")
+        File(phone.engine, LearningFiles.TABLE_LOGS_READ).writeText("")
+        File(phone.engine, LearningFiles.ADDED).writeText("words")
+        File(phone.engine, "${LearningFiles.BACKUPS}/auto-1.fxlb").writeText("backup")
+        File(phone.engine, "${LearningFiles.LOG}.unreadable").writeText("kept aside")
+        File(phone.engine, "${LearningFiles.LOG}.unreadable.2").writeText("kept aside")
         val names = ByteArrayOutputStream().also { oldBackup(it, phone, "learning".toByteArray()) }.let { bytes ->
             ZipInputStream(bytes.toByteArray().inputStream()).use { zip -> generateSequence { zip.nextEntry }.map { it.name }.toList() }
         }
         assertTrue(RestoreStash.BACKUP in names)
-        assertTrue("engine/${WordLists.ADDED}" in names)
+        assertTrue("engine/${LearningFiles.ADDED}" in names)
         val gone = listOf(
-            LearnLog.FILE, OLD_PINYIN, OLD_TABLE, "$OLD_TABLE.told", Engines.TABLE_LOGS_READ, "${Backups.DIR}/auto-1.fxlb",
+            LearningFiles.LOG, OLD_PINYIN, OLD_TABLE, "$OLD_TABLE.told", LearningFiles.TABLE_LOGS_READ, "${LearningFiles.BACKUPS}/auto-1.fxlb",
             // every copy kept aside, not only the first
-            "${LearnLog.FILE}.unreadable", "${LearnLog.FILE}.unreadable.2",
+            "${LearningFiles.LOG}.unreadable", "${LearningFiles.LOG}.unreadable.2",
         ).map { "engine/$it" }
         for (name in gone) assertFalse(name, name in names)
     }
@@ -602,22 +598,22 @@ class UserDataManagerTest {
     fun theOldLogsReadAreLeftOutOfABareExportAndItsMarkGoesToTheStash() {
         val phone = install("phone")
         phone.engine.mkdirs()
-        File(phone.engine, LearnLog.FILE).writeText("record")
+        File(phone.engine, LearningFiles.LOG).writeText("record")
         File(phone.engine, OLD_TABLE).writeText("old log")
         File(phone.engine, "$OLD_TABLE.told").writeText("")
         val unread = ByteArrayOutputStream().also { oldBackup(it, phone) }.names()
         assertTrue("engine/$OLD_TABLE" in unread)
-        File(phone.engine, Engines.TABLE_LOGS_READ).writeText("")
+        File(phone.engine, LearningFiles.TABLE_LOGS_READ).writeText("")
         val bytes = exported(phone)
         val read = ByteArrayOutputStream().also { oldBackup(it, phone) }.names()
         for (name in listOf(OLD_TABLE, "$OLD_TABLE.told")) assertFalse(name, "engine/$name" in read)
-        assertTrue("engine/${LearnLog.FILE}" in read && "engine/${Engines.TABLE_LOGS_READ}" in read)
+        assertTrue("engine/${LearningFiles.LOG}" in read && "engine/${LearningFiles.TABLE_LOGS_READ}" in read)
         val fresh = install("fresh")
         UserDataManager.import(bytes, fresh).getOrThrow()
         val stash = stashes(fresh).single()
-        assertEquals("record", File(stash, LearnLog.FILE).readText())
-        assertTrue(File(stash, Engines.TABLE_LOGS_READ).exists())
-        assertFalse(File(fresh.engine, Engines.TABLE_LOGS_READ).exists())
+        assertEquals("record", File(stash, LearningFiles.LOG).readText())
+        assertTrue(File(stash, LearningFiles.TABLE_LOGS_READ).exists())
+        assertFalse(File(fresh.engine, LearningFiles.TABLE_LOGS_READ).exists())
     }
 
     private fun ByteArrayOutputStream.names() =

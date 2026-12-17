@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.data.pinyin.dict
 
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.engine.user.imports.LibimeFiles
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.utils.errorArg
 import java.io.File
 
@@ -23,8 +23,7 @@ class LibIMEDictionary(file: File) : PinyinDictionary() {
 
     override fun toTextDictionary(dest: File): TextDictionary {
         ensureTxt(dest)
-        // written as read: no list of the whole dictionary's lines (engine-08)
-        dest.bufferedWriter().use { LibimeFiles.writePinyinDictionary(file.readBytes(), it) }
+        ImportedText.libimeAsDictionary(file, dest)
         return TextDictionary(dest)
     }
 }

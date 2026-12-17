@@ -77,3 +77,18 @@ fn by_code_point(a: &[u16], b: &[u16]) -> Ordering {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::learn::record::kinds;
+    use crate::text::u16s;
+
+    #[test]
+    fn a_table_of_no_keyboards_learns_nothing() {
+        let picks = [Pick { keys: u16s("a"), text: u16s("工"), how: Row::HOW_FIRST, shown: u16s("工"), own: false }];
+        let whole = [Word::new(u16s("工"), Text::new())];
+        let rows = |kind: &[u16]| of(kind, &picks, &whole, &[], Row::DICTIONARY).len();
+        assert_eq!((rows(&[]), rows(&u16s(kinds::HANDWRITING))), (0, 2));
+    }
+}

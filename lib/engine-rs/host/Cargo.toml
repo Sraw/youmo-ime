@@ -13,6 +13,7 @@ youmo-engine = { path = "../core" }
 [dev-dependencies]
 miniz_oxide = "0.8"
 sha2 = "0.10"
+youmo-golden = { path = "../golden" }
 
 [lints]
 workspace = true

@@ -21,9 +21,10 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.CandidateWord
-import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.core.FormattedText
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.cardReading
 import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
@@ -33,7 +34,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.WordKind
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CharCard
 import org.fcitx.fcitx5.android.engine.reading.WordCard
-import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
+import org.fcitx.fcitx5.android.engine.strokeShapes
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -236,7 +237,7 @@ class CandidateMenuUatTest {
     @Uat("PY-69")
     fun whyItIsThereAndTheReportCopied() {
         engine(
-            LearningResult.Menu("点了", WordKind.DICTIONARY, listOf(MenuItem.BLOCK, MenuItem.PIN, MenuItem.WHY), Why(org.fcitx.fcitx5.android.engine.learn.HabitRanker.Tier.FIRST_HERE), BlockScope.EVERYWHERE),
+            LearningResult.Menu("点了", WordKind.DICTIONARY, listOf(MenuItem.BLOCK, MenuItem.PIN, MenuItem.WHY), Why(org.fcitx.fcitx5.android.engine.learn.Tier.FIRST_HERE), BlockScope.EVERYWHERE),
             report = "dl: 点了 2",
         )
         h.start()
@@ -246,7 +247,7 @@ class CandidateMenuUatTest {
         assertEquals(listOf("点了", s(R.string.learning_why_first_here), s(R.string.learning_copy_report)), lines())
         menu!!.dismiss()
         h.idle()
-        engine(LearningResult.Menu("带来", WordKind.DICTIONARY, listOf(MenuItem.BLOCK, MenuItem.PIN, MenuItem.WHY), Why(org.fcitx.fcitx5.android.engine.learn.HabitRanker.Tier.DICTIONARY), BlockScope.EVERYWHERE), report = "dl: 点了 2")
+        engine(LearningResult.Menu("带来", WordKind.DICTIONARY, listOf(MenuItem.BLOCK, MenuItem.PIN, MenuItem.WHY), Why(org.fcitx.fcitx5.android.engine.learn.Tier.DICTIONARY), BlockScope.EVERYWHERE), report = "dl: 点了 2")
         longPress("带来")
         pick(s(R.string.learning_why))
         assertEquals(s(R.string.learning_why_dictionary), lines()[1])
@@ -260,13 +261,13 @@ class CandidateMenuUatTest {
             CharCard.Row("háng", "ㄏㄤˊ", listOf("银行", "行业"), inWord = true),
             CharCard.Row("xíng", "ㄒㄧㄥˊ", listOf("进行", "行为")),
         ),
-        "行", 6, listOf(CharCard.Part("彳", "chì"), CharCard.Part("亍", "chù")), StrokeShape.parse("P P S H H SG"),
+        "行", 6, listOf(CharCard.Part("彳", "chì"), CharCard.Part("亍", "chù")), strokeShapes("P P S H H SG"),
     )
     private val yinhang = WordCard(
         "银行", listOf("yín", "háng"), listOf("ㄧㄣˊ", "ㄏㄤˊ"),
         listOf(
-            WordCard.Row("银", "yín", "ㄧㄣˊ", "钅", 11, WordCard.readingOf("yín", "ㄧㄣˊ")),
-            WordCard.Row("行", "háng", "ㄏㄤˊ", "行", 6, WordCard.readingOf("háng", "ㄏㄤˊ")),
+            WordCard.Row("银", "yín", "ㄧㄣˊ", "钅", 11, cardReading("yin", 2)),
+            WordCard.Row("行", "háng", "ㄏㄤˊ", "行", 6, cardReading("hang", 2)),
         ),
     )
     private val wordCard = CandidateCard.Word("yín háng", yinhang)
@@ -367,7 +368,7 @@ class CandidateMenuUatTest {
         h.capture("CandidateMenuUatTest/word_card_port", menu!!.listView!!.rootView)
         check(card.rows[1].performClick())
         h.idle()
-        assertEquals(listOf("行" to WordCard.readingOf("háng", "ㄏㄤˊ")), h.api.charCardsAsked)
+        assertEquals(listOf("行" to cardReading("hang", 2)), h.api.charCardsAsked)
         val char = head() as CharCardView
         assertEquals(hang, char.card)
         val charTexts = KeyboardHarness.all(char).filterIsInstance<TextView>().map { it.text.toString() }.toList()

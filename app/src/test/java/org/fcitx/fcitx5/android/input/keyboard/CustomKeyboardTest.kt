@@ -35,17 +35,18 @@ import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.materialPack
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.input.SceneShownKey
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.SceneShownKey
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
-import org.fcitx.fcitx5.android.input.sent
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
+import org.fcitx.fcitx5.android.input.sent
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
@@ -500,7 +501,7 @@ class CustomKeyboardTest {
         val mine = own("my-k18", base = "k18")!!
         prefs.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, mine.id)
         prefs.setImKeyboard(InputMethodCatalog.SHUANGPIN, ImKeyboard.CUSTOM, mine.id)
-        val after = ImKeyboards.afterDelete(prefs.imKeyboards(), mine.id, mine, EngineState.shuangpinScheme)
+        val after = RustImKeyboards.afterDelete(prefs.imKeyboards(), mine.id, mine, EngineState.shuangpinScheme)
         assertEquals(mapOf(InputMethodCatalog.PINYIN to ImKeyboard.KEYS18, InputMethodCatalog.SHUANGPIN to ImKeyboard.KEYS18), after)
         // as 删除 does: the file, then each one's preference
         File(dir, "my-k18.xml").delete()
@@ -509,7 +510,7 @@ class CustomKeyboardTest {
         val chosen = prefs.imKeyboards()
         assertEquals(ImKeyboard.KEYS18, chosen.of(InputMethodCatalog.PINYIN))
         assertEquals(ImKeyboard.KEYS18, chosen.of(InputMethodCatalog.SHUANGPIN))
-        assertTrue(ImKeyboards.usedBy(chosen, mine.id).isEmpty())
+        assertTrue(RustImKeyboards.usedBy(chosen, mine.id).isEmpty())
     }
 
     // the bubble over a key of two rows is over its first row (KeyNode.head), for both previews

@@ -1,4 +1,4 @@
-//! Made-up user layouts and what each input method chose (ime-eval's ChoiceParity).
+//! Made-up user layouts and what each input method chose (ime-eval's ChoiceParity at the tag v0.7.3).
 
 use youmo_board::im_keyboards::{Chosen, CustomChoice, ImKeyboard, SLOTS};
 

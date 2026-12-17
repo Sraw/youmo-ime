@@ -162,3 +162,212 @@ impl FieldJournal {
 fn undo(habits: &dyn Habits, c: &Commit) -> bool {
     habits.learns() && habits.undo(c)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::learn::record::kinds;
+    use crate::learn::{Code, LearnLog, LogHabits, LogOptions, Off, Row, Words, habits::lock};
+    use crate::text::u16s;
+    use std::sync::{Arc, Mutex};
+
+    struct Noon;
+
+    impl crate::learn::clock::LearnClock for Noon {
+        fn now(&self) -> i64 {
+            1_792_461_600_000
+        }
+        fn offset(&self, _at: i64) -> i32 {
+            0
+        }
+    }
+
+    /// The journal over a record in memory, told which commits it took back, and a simplifier of 說話 alone.
+    struct Field {
+        journal: FieldJournal,
+        log: Arc<Mutex<LearnLog>>,
+        habits: Box<dyn Habits>,
+    }
+
+    fn simplify(t: &[u16]) -> Text {
+        u16s(&String::from_utf16_lossy(t).replace('說', "说").replace('話', "话"))
+    }
+
+    impl Field {
+        fn new() -> Self {
+            let log = Arc::new(Mutex::new(LearnLog::new(None, Arc::new(Noon), LogOptions::default())));
+            lock(&log).open();
+            let habits = Box::new(LogHabits::new(log.clone(), Arc::new(|why| panic!("{why}"))));
+            let mut f = Field { journal: FieldJournal { tells: true, ..FieldJournal::default() }, log, habits };
+            f.with(|j, r| j.settle(r));
+            f
+        }
+
+        fn with<T>(&mut self, act: impl FnOnce(&mut FieldJournal, &Record) -> T) -> T {
+            act(&mut self.journal, &Record { habits: &*self.habits, simplify: &simplify })
+        }
+
+        // in the record, not yet in the field
+        fn recorded(&self, text: &str) -> Commit {
+            let words = Words::of(u16s(text), u16s("hao"));
+            let row = Row {
+                flags: Row::PICK | Row::WHOLE,
+                code: Code::new(u16s(kinds::FULL), u16s("hao")),
+                prev: Text::new(),
+                words,
+                how: Row::HOW_FIRST,
+                origin: Row::DICTIONARY,
+                shown: Text::new(),
+            };
+            self.habits.record(vec![row], &[]).expect("a commit")
+        }
+
+        fn commit(&mut self, text: &str) -> Commit {
+            let c = self.recorded(text);
+            self.with(|j, r| j.committed(r, &u16s(text), Some(c.clone()), true, None));
+            c
+        }
+
+        fn told(&mut self, before: &str, host: bool, learning: bool) {
+            let c = Context { host, ..Context::of(u16s(before)) };
+            self.with(|j, r| j.told(r, &c, learning));
+        }
+
+        // [n] Backspaces, then the next action
+        #[track_caller]
+        fn deleting(&mut self, n: usize, takes_back: &[&Commit]) {
+            self.with(|j, r| {
+                for _ in 0..n {
+                    j.backspace(r);
+                }
+                j.settle(r);
+            });
+            assert_eq!(self.journal.undone.iter().collect::<Vec<_>>(), takes_back);
+        }
+    }
+
+    #[test]
+    fn a_commit_deleted_whole_is_taken_back_at_the_next_action_and_waits() {
+        let mut f = Field::new();
+        let c = f.commit("好");
+        f.with(|j, r| j.backspace(r));
+        assert!(f.journal.undone.is_empty());
+        f.deleting(0, &[&c]);
+        assert_eq!(f.with(|j, r| j.pending(r)), [c]);
+    }
+
+    #[test]
+    fn learning_turned_off_after_a_backspace_takes_nothing_back() {
+        let mut f = Field::new();
+        f.commit("好");
+        f.with(|j, r| j.backspace(r));
+        f.habits = Box::new(Off);
+        let clears = f.journal.clears;
+        f.deleting(0, &[]);
+        assert!(f.journal.clears > clears);
+    }
+
+    #[test]
+    fn a_record_rewritten_after_a_backspace_takes_nothing_back() {
+        let mut f = Field::new();
+        f.commit("好");
+        f.with(|j, r| j.backspace(r));
+        lock(&f.log).rewritten();
+        f.deleting(0, &[]);
+    }
+
+    // a commit looks for no rewrite: one just before it drops that commit with what was before it
+    #[test]
+    fn after_a_rewrite_the_second_commit_is_kept() {
+        let mut f = Field::new();
+        lock(&f.log).rewritten();
+        f.commit("好");
+        f.deleting(1, &[]);
+        let d = f.commit("好");
+        f.deleting(1, &[&d]);
+    }
+
+    #[test]
+    fn a_passwords_context_keeps_nothing() {
+        let mut f = Field::new();
+        f.commit("好");
+        f.told("好", true, false);
+        f.deleting(1, &[]);
+    }
+
+    #[test]
+    fn a_commit_where_nothing_is_learned_keeps_nothing() {
+        let mut f = Field::new();
+        f.commit("好");
+        f.with(|j, r| j.committed(r, &u16s("的"), None, false, None));
+        f.deleting(1, &[]);
+        // nor with no record to learn into
+        let mut f = Field { journal: FieldJournal::default(), habits: Box::new(Off), ..Field::new() };
+        f.with(|j, r| j.committed(r, &u16s("好"), None, true, None));
+        assert!(f.with(|j, r| j.last_whole(r, 1)).is_none());
+    }
+
+    // a glide's word held back
+    #[test]
+    fn a_word_the_engine_wrote_on_its_own_fits_its_own_context() {
+        let mut f = Field::new();
+        let c = f.commit("好");
+        f.with(|j, r| j.own(r, &u16s("的"), None));
+        f.told("好的", false, true);
+        assert!(f.journal.journal.verified());
+        f.deleting(2, &[&c]);
+    }
+
+    #[test]
+    fn the_engines_own_context_of_what_it_never_wrote_leaves_the_field_unknown() {
+        let mut f = Field::new();
+        f.commit("好");
+        f.told("好的", false, true);
+        assert!(!f.journal.journal.verified());
+        f.deleting(1, &[]);
+    }
+
+    #[test]
+    fn a_key_passed_on_leaves_the_field_unknown() {
+        let mut f = Field::new();
+        f.commit("好");
+        f.with(|j, r| j.passed_on(r));
+        f.deleting(1, &[]);
+    }
+
+    // the host's read of a traditional field, and the engine's own
+    #[test]
+    fn a_traditional_field_is_compared_simplified() {
+        for host in [true, false] {
+            let mut f = Field::new();
+            let c = f.commit("說話");
+            f.told("說話", host, true);
+            assert!(f.journal.journal.verified());
+            f.deleting(2, &[&c]);
+        }
+    }
+
+    // the cursor put back before 話
+    #[test]
+    fn traditional_text_after_the_cursor_is_compared_simplified() {
+        let mut f = Field::new();
+        let after = |t: &str| Some(u16s(t));
+        let empty = Context { host: true, started: true, after: after("說"), ..Context::of(Text::new()) };
+        f.with(|j, r| j.told(r, &empty, true));
+        let c = f.commit("好");
+        f.commit("話");
+        let back = Context { host: true, after: after("話說"), ..Context::of(u16s("好")) };
+        f.with(|j, r| j.told(r, &back, true));
+        f.deleting(1, &[&c]);
+    }
+
+    #[test]
+    fn a_word_written_by_a_session_over_this_one_is_taken_back_only_with_its_commit() {
+        let mut f = Field::new();
+        f.with(|j, r| j.followed(r, &u16s("好"), true, None));
+        f.deleting(1, &[]);
+        let c = f.recorded("好");
+        f.with(|j, r| j.followed(r, &u16s("好"), true, Some(c.clone())));
+        f.deleting(1, &[&c]);
+    }
+}

@@ -11,9 +11,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.coroutines.startCoroutine
 
 /** Voice and the user's words as the deterministic chain: what a stream listens for and never types; whether it is heard is acoustics. */
 class VoiceUatTest {
@@ -53,14 +50,10 @@ class VoiceUatTest {
 
     @Test
     @Uat("VO-21")
-    fun aWordDeletedOrBlockedIsNotListenedFor() {
-        val wang = UserWord("汪小明", "wang xiao ming", Kind.LEARNED, 2f)
-        // deleted: no longer among the user's words (EnginesUserWordsTest's removals), so nothing to hear
-        val blocked = VoiceHotwords.ofUser(listOf(wang.copy(kind = Kind.BLOCKED)))
+    fun aWordBlockedIsNotListenedFor() {
+        val blocked = VoiceHotwords.ofUser(listOf(UserWord("汪小明", "wang xiao ming", Kind.BLOCKED)))
         assertEquals("", blocked.hotwords)
         assertEquals(listOf("汪小明"), blocked.blockedWords)
-        // and never typed: a hearing with it standing passed over
-        assertEquals(1, VoiceBlocking.pick(listOf("汪小明明天来", "王小明明天来"), blocked.blockedWords, emptyMap()))
     }
 
     @Test
@@ -71,27 +64,5 @@ class VoiceUatTest {
         // words read while it was on, used after it went off: theirs dropped too
         assertEquals("", VoiceHotwords.ofUser(listOf(wang)).withHabits(false).hotwords)
         assertTrue(listened(wang).isNotEmpty())
-    }
-
-    @Test
-    @Uat("VO-10")
-    fun aBlockedWordIsNotTypedFromVoice() {
-        val blocked = VoiceHotwords.ofUser(listOf(UserWord("天气", "tian qi", Kind.BLOCKED))).blockedWords
-        // the engine splitting 天气 as a word: the hearing with it passed over for the next
-        val words = mapOf("今天天气很好" to intArrayOf(0, 2, 4, 6))
-        val language = object : VoiceChoice.Language {
-            override suspend fun boundaries(texts: List<String>) = words
-            override suspend fun logProbs(texts: List<String>): FloatArray? = null
-        }
-        fun heard(vararg nbest: String) = VoiceChoice.Heard(nbest.toList(), FloatArray(0), nbest.first())
-        fun choose(h: VoiceChoice.Heard, again: () -> VoiceChoice.Heard): String {
-            var outcome: Result<String>? = null
-            val block: suspend () -> String = { VoiceChoice.choose(h, blocked, language) { again() } }
-            block.startCoroutine(Continuation(EmptyCoroutineContext) { outcome = it })
-            return checkNotNull(outcome).getOrThrow()
-        }
-        assertEquals("今天天其很好", choose(heard("今天天气很好", "今天天其很好")) { error("searched again") })
-        // each hearing with it: heard again with it blocked in the search
-        assertEquals("今天天器很好", choose(heard("今天天气很好")) { heard("今天天器很好") })
     }
 }

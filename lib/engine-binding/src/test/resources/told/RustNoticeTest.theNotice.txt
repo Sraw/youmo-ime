@@ -1,0 +1,61 @@
+true
+false
+null
+false
+false
+false
+false
+false
+Shown(lapsed=null, ms=3000)
+true
+act 0
+false
+Shown(lapsed=null, ms=9223372036854775807)
+true
+act 0
+false
+false
+false
+false
+false
+Shown(lapsed=null, ms=3000)
+true
+kotlin.Unit
+true
+act 0
+false
+null
+false
+false
+false
+false
+false
+false
+false
+None
+false
+Shown(lapsed=null, ms=700)
+true
+true
+true
+act 1
+false
+None
+false
+Shown(lapsed=null, ms=2000)
+false
+Hide
+false
+false
+false
+false
+false
+Shown(lapsed=null, ms=2000)
+false
+false
+false
+false
+false
+Shown(lapsed=null, ms=9223372036854775807)
+true
+15940 more, 76b6e079c51a22391534118166878f68d20ef657f7ed9d6fd3df005e92c86f66

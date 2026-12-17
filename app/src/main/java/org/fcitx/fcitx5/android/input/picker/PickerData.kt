@@ -53,6 +53,13 @@ object PickerData {
             "⁄", "‼", "⁇", "⁈", "⁉", "√", "π", "±", "×", "÷",
             "¶", "∆", "¤", "µ", "‹", "›", "«", "»"
         ),
+        // whole pieces, then an address's marks; in this order its rows fill, the long ones two cells wide
+        Category("://", 0, R.string.picker_url, id = "url") to arrayOf(
+            "www.", "https://", "http://", ".com", ".cn", ".com.cn", ".net", ".org", ".edu.cn", ".gov.cn",
+            ".io", ".ai", ".app", ".dev", ".cc", ".top", ".me", ".tv", ".xyz", ".html",
+            "@qq.com", "@163.com", "@gmail.com", "@outlook.com",
+            "/", ".", ":", "-", "_", "~", "?", "&", "=", "#", "%", "@", "+"
+        ),
         Category("( )", R.drawable.symbol_bracket, R.string.picker_brackets, id = "brackets") to arrayOf(
             "(", ")", "[", "]", "{", "}", "（", "）", "［", "］",
             "｛", "｝", "❨", "❩", "❲", "❳", "❴", "❵", "‘", "’",

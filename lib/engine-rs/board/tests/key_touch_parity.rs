@@ -1,4 +1,4 @@
-//! What a touch of a key types as Kotlin's ime-core has it (parity/keys/, written by ime-eval's KeyTouchParityTest):
+//! What a touch of a key types as Kotlin's ime-core has it (parity/keys/):
 //! every built-in key resolved with made-up user lists and slots, its swipes, a scroll column's menu and the space's lines. A
 //! key's whole touch is youmo-replay's (`key_swipe_touch`).
 

@@ -8,9 +8,9 @@ import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 
 /** What the keyboards watch of the engine: written on the fcitx thread, read on main. One per process, put back by [EngineBridge.close] ([reset]). */
@@ -66,7 +66,7 @@ object EngineState {
     /** The bar's height goes by it, so the service remakes the input view when it changes. */
     val candidateReading: StateFlow<ReadingStyle> = candidateReadingState
 
-    internal val inkEnded = MutableStateFlow(HandwritingSession.NO_PIECE)
+    internal val inkEnded = MutableStateFlow(Action.Ink.NO_PIECE)
 
     /** The keys' ink wipes its piece once it is among those ended. */
     val handwritingEnded: StateFlow<Int> = inkEnded
@@ -92,7 +92,7 @@ object EngineState {
         syllablesState.value = SyllableState()
         filterState.value = FilterState()
         englishTypingState.value = false
-        inkEnded.value = HandwritingSession.NO_PIECE
+        inkEnded.value = Action.Ink.NO_PIECE
         tableKeyboardState.value = null
     }
 }

@@ -30,9 +30,6 @@ class GlideLayout(val keys: List<Pair<Char, Pair<Float, Float>>>) {
     // letters on the same keys share an id: the nine keys' a, b and c all on 2
     private val key = IntArray(LETTERS) { i -> (0..i).first { j -> x[j].contentEquals(x[i]) && y[j].contentEquals(y[i]) } }
 
-    /** Letters share keys, as on the nine keys: pinyin hands such a glide to its nine-key session (KeyboardPair). */
-    val sharesKeys: Boolean = (0 until LETTERS).any { i -> x[i].isNotEmpty() && key[i] != i }
-
     fun sameKey(a: Char, b: Char): Boolean = a in this && b in this && key[index(a)] == key[index(b)]
 
     fun centre(c: Char): Pair<Float, Float> {

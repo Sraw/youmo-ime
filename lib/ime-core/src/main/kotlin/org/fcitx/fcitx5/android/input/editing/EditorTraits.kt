@@ -56,56 +56,11 @@ object EditorKeyPolicy {
         data class PerformEditorAction(val actionId: Int) : ReturnAction
     }
 
-    fun onReturn(traits: EditorTraits): ReturnAction = when {
-        traits.isRawKeyInput || traits.noEnterAction -> ReturnAction.SendEnter
-        // a label the editor chose for itself beats the generic action in imeOptions
-        traits.customActionId != null -> ReturnAction.PerformEditorAction(traits.customActionId)
-        traits.imeAction != null -> ReturnAction.PerformEditorAction(traits.imeAction)
-        else -> ReturnAction.SendEnter
-    }
-
     enum class Direction { Left, Right }
 
     sealed interface ArrowAction {
         data object SendKey : ArrowAction
 
         data class MoveCursor(val position: Int) : ArrowAction
-    }
-
-    /**
-     * An arrow moves a collapsed cursor one code point, never splitting a surrogate pair; on a selection it collapses
-     * to that side. Where the text tells nothing the move is one unit. [start] must be the cursor [ArrowKeys] tracks;
-     * -1 or past the end is ignored by the editor.
-     */
-    fun onArrow(
-        traits: EditorTraits,
-        direction: Direction,
-        start: Int,
-        end: Int,
-        textBefore: (length: Int) -> CharSequence? = { null },
-        textAfter: (length: Int) -> CharSequence? = { null },
-    ): ArrowAction {
-        if (traits.isSensitive) return ArrowAction.SendKey
-        if (traits.isRawKeyInput || traits.isUri) return ArrowAction.SendKey
-        val offset = if (start == end) codePointUnits(direction, textBefore, textAfter) else 0
-        return ArrowAction.MoveCursor(
-            when (direction) {
-                Direction.Left -> start - offset
-                Direction.Right -> end + offset
-            }
-        )
-    }
-
-    private fun codePointUnits(
-        direction: Direction,
-        textBefore: (Int) -> CharSequence?,
-        textAfter: (Int) -> CharSequence?,
-    ): Int {
-        // two units hold a surrogate pair
-        val units = when (direction) {
-            Direction.Left -> textBefore(2)?.let { CodePoints.lengthOfLast(it, 1) }
-            Direction.Right -> textAfter(2)?.let { CodePoints.lengthOfFirst(it, 1) }
-        }
-        return units?.takeIf { it > 0 } ?: 1
     }
 }

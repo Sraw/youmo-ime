@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The golden files of parity/voice/funtalk* (ime-core's FunTalkParityTest): made-up talks through FunTalk under a fake
+//! The golden files of parity/voice/funtalk*: made-up talks through FunTalk under a fake
 //! clock, as ime-core's FunSim runs them: a call costs its time, the script's 32 ms windows heard meanwhile, so a tick
 //! due or the release aborts it as on the phone.
 
@@ -77,6 +77,8 @@ struct Sim {
     closed: Vec<String>,
     notices: Vec<String>,
     timing: Option<String>,
+    // what each kind of call from a sample on hears; None: the golden files' own
+    say: Option<fn(char, i64) -> &'static str>,
 }
 
 /// FunSim.mac: a Mac's tick by part length, straight between and beyond.
@@ -88,6 +90,34 @@ fn mac(seconds: f64) -> f64 {
 }
 
 impl Sim {
+    fn new(config: FunConfig, calibration: CalibrationState) -> Self {
+        Sim {
+            talk: FunTalk::new(config.clone(), calibration),
+            config,
+            quiet: VoiceQuiet::new(),
+            words: Words { blocked: Text::new(), hotwords: false },
+            probs: Vec::new(),
+            heard: Vec::new(),
+            now: 0,
+            release_at: -1,
+            released: false,
+            fed: 0,
+            aborted: false,
+            prefix_to: -1,
+            aborts: 0,
+            adpf: false,
+            watch: false,
+            tick_k: 1.0,
+            whole_per_s: 0.0,
+            calls: Vec::new(),
+            lives: Vec::new(),
+            closed: Vec::new(),
+            notices: Vec::new(),
+            timing: None,
+            say: None,
+        }
+    }
+
     fn window(&self) -> usize {
         (i64::from(self.config.sample_rate) * WINDOW_MS / 1000) as usize
     }
@@ -245,6 +275,7 @@ impl Sim {
                 self.tenths(at + n),
                 if call.banned.is_empty() { "" } else { "复" }
             );
+            let text = self.say.map_or(text, |say| say(kind, at).into());
             FunResult { text: t(&text), ms, hit_cap: false }
         });
         let mut ctx = FunCtx { now: self.now, quiet: &mut self.quiet, words: &mut self.words };
@@ -276,30 +307,11 @@ fn run(f: &[&str]) -> Vec<String> {
         }
     };
     let flags: Vec<bool> = f[8].split(',').map(|b| b == "true").collect();
-    let mut sim = Sim {
-        talk: FunTalk::new(config.clone(), calibration),
-        config,
-        quiet: VoiceQuiet::new(),
-        words: Words { blocked: t(f[6]), hotwords: f[7] == "on" },
-        probs: Vec::new(),
-        heard: Vec::new(),
-        now: 0,
-        release_at: -1,
-        released: false,
-        fed: 0,
-        aborted: false,
-        prefix_to: -1,
-        aborts: 0,
-        adpf: flags[0],
-        watch: flags[1],
-        tick_k: f[2].parse().unwrap(),
-        whole_per_s: f[3].parse().unwrap(),
-        calls: Vec::new(),
-        lives: Vec::new(),
-        closed: Vec::new(),
-        notices: Vec::new(),
-        timing: None,
-    };
+    let mut sim = Sim::new(config, calibration);
+    sim.words = Words { blocked: t(f[6]), hotwords: f[7] == "on" };
+    (sim.adpf, sim.watch) = (flags[0], flags[1]);
+    sim.tick_k = f[2].parse().unwrap();
+    sim.whole_per_s = f[3].parse().unwrap();
     if flags[2] {
         sim.talk.heat(Tier::PartByPart);
     }
@@ -334,15 +346,37 @@ fn run(f: &[&str]) -> Vec<String> {
 #[test]
 fn talks_as_kotlin_has_them() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/voice");
-    let input = std::fs::read_to_string(format!("{dir}/funtalk-in.txt")).unwrap();
-    let expected = std::fs::read_to_string(format!("{dir}/funtalk.tsv")).unwrap();
-    for (i, (l, e)) in input.lines().zip(expected.lines()).enumerate() {
-        let fields: Vec<&str> = l.split('\t').collect();
-        let made = run(&fields);
-        let expected: Vec<&str> = e.split('\t').collect();
-        assert_eq!(made, expected, "funtalk.tsv line {}: {l}", i + 1);
-    }
-    assert_eq!(input.lines().count(), expected.lines().count());
+    youmo_golden::hold_lines(format!("{dir}/funtalk-in.txt"), format!("{dir}/funtalk.tsv"), |line| {
+        run(&line.split('\t').collect::<Vec<_>>()).join("\t")
+    });
+}
+
+// @Uat("VO-70")
+#[test]
+fn a_block_after_a_pause_under_3_s_is_recognized_with_the_end_before_it() {
+    let talk = |pause: f64| {
+        let mut sim = Sim::new(FunConfig::default(), CalibrationState::NONE);
+        sim.whole_per_s = 25.0;
+        sim.say = Some(|kind, from| match (kind, from) {
+            ('S', _) => "我们去公园散步。",
+            ('W', 0) => "今天天气不错，我们去。",
+            ('W', _) => "公园散步。",
+            _ => "听",
+        });
+        for (seconds, prob) in [(3.0, 0.9), (pause, 0.05), (3.0, 0.9), (2.0, 0.05)] {
+            sim.add(seconds, prob, true);
+        }
+        sim.run();
+        sim
+    };
+    // typed text is never taken back: the first block typed only up to its last clause, its end said again in the seam
+    let near = talk(2.9);
+    assert_eq!(vec!["今天天气不错，", "我们去公园散步。"], near.closed);
+    let seam: Vec<&String> = near.calls.iter().filter(|c| c.starts_with("S@")).collect();
+    assert!(seam.len() == 1 && seam[0].contains(":0+") && seam[0].contains("今天天气不错，"), "{seam:?}");
+    let far = talk(3.1);
+    assert_eq!(vec!["今天天气不错，", "我们去。", "公园散步。"], far.closed);
+    assert!(!far.calls.iter().any(|c| c.starts_with("S@")), "{:?}", far.calls);
 }
 
 // on a hot phone a whole block has all the room there is: one that fails rather than being cut waits for the release

@@ -16,7 +16,6 @@ import org.fcitx.fcitx5.android.input.scene.SceneAction
 import org.fcitx.fcitx5.android.input.scene.SceneBehavior
 import org.fcitx.fcitx5.android.input.scene.SceneBehavior.LongPopup
 import org.fcitx.fcitx5.android.input.scene.SceneGroups
-import org.fcitx.fcitx5.android.input.scene.SceneTyping
 import org.fcitx.fcitx5.android.scene.KeyNode
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Scene
@@ -29,7 +28,7 @@ import org.fcitx.fcitx5.android.scene.layout.Row
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 
 // What a drawn key does and says, a layout's groups and a theme's scenes by the board crate's `scene_behavior`, `a11y_tree`,
-// `scene_groups` and `scene_typing` through scene_door.rs, as ime-core's of each name; on any thread.
+// `scene_groups` and `scene_typing` through scene_door.rs; on any thread.
 
 private fun Packed.pairs(values: Collection<Pair<String, String>>) = apply {
     number(values.size)
@@ -57,7 +56,7 @@ private fun Packed.keys(keys: List<KeyNode>) = apply {
     keys.forEach { key(it) }
 }
 
-/** What a drawn key does, as [SceneBehavior.of]; [swiped] what its swipe types ([SceneBehavior.typed]), null for none. A key does nothing where the library did not load, and none is drawn. */
+/** What a drawn key does; [swiped] what its swipe types, null for none. A key does nothing where the library did not load, and none is drawn. */
 class RustSceneBehavior private constructor(private val node: KeyNode, val does: SceneBehavior, val swiped: String?) {
     /** Whether [node], of a scene made since, does the same: asked at each finger down, nothing crosses. */
     fun of(node: KeyNode): Boolean {
@@ -126,7 +125,7 @@ object RustSceneA11y {
     private fun strings(keys: List<KeyNode>, string: (String) -> String?): List<Pair<String, String>> =
         KeyPolicyDoor.ask(121) { text(null).keys(keys) }?.all { text()!! }.orEmpty().mapNotNull { name -> string(name)?.let { name to it } }
 
-    /** [SceneA11y.node]; a key says its label where the library did not load. */
+    /** A key says its label where the library did not load. */
     fun node(key: KeyNode, board: String?, taps: SceneA11y.Taps?, string: (String) -> String?): KeyA11y {
         val read = KeyPolicyDoor.ask(122) {
             text(board).pairs(strings(listOf(key), string)).flag(taps != null)
@@ -140,14 +139,11 @@ object RustSceneA11y {
         } ?: KeyA11y(KeySpeech(label, label, null, null, null, key.id, false), IntArray(4), enabled = false, clickable = false, longClickable = false)
     }
 
-    /** [SceneA11y.of]'s description. */
     fun description(key: KeyNode, string: (String) -> String?): String = node(key, null, null, string).said.description
 
-    /** [SceneA11y.popupNodes]. */
     fun popupNodes(scene: Scene, left: Int, top: Int): List<PopupA11y> = KeyPolicyDoor.ask(124) { number(left).number(top).keys(scene.keys) }
         ?.all { PopupA11y(number(), text()!!, text()!!, bounds(), flag(), flag(), flag()) }.orEmpty()
 
-    /** [SceneA11y.popupAt]. */
     fun popupAt(scene: Scene, left: Int, top: Int, x: Double, y: Double): Int =
         KeyPolicyDoor.ask(125) { number(x).number(y).number(left).number(top).keys(scene.keys) }?.number() ?: -1
 
@@ -172,7 +168,7 @@ class RustToldKeys {
         told = emptyList()
     }
 
-    /** [SceneA11y.changed] to [keys] from those told last, or from [before] where a screen reader came on since. */
+    /** What changed to [keys] from those told last, or from [before] where a screen reader came on since. */
     fun changed(before: List<KeyNode>, keys: List<KeyNode>, string: (String) -> String?): SceneA11y.Changes {
         if (told.isEmpty()) told = tell(before, before.map { null }, string)
         val was = keys.mapIndexed { i, k ->
@@ -203,7 +199,6 @@ class RustSceneGroups(layout: Layout, fragments: Map<String, Fragment>) {
         }
     }.flatMap { row -> row.cells.filterIsInstance<Key>() }.filter { it.letters != null }
 
-    /** [SceneGroups.ids]. */
     val ids: List<String> get() = keys.map { it.id }
 
     /** [SceneGroups.written]. */
@@ -214,7 +209,6 @@ class RustSceneGroups(layout: Layout, fragments: Map<String, Fragment>) {
         keys.forEach { text(it.id).text(it.letters!!.group).text(it.letters!!.rows.joinToString(" ")).flag(it.leans) }
     }
 
-    /** [SceneGroups.taken]. */
     fun taken(expected: NineKeyLetters, own: Boolean): SceneGroups.Taken = when (val told = KeyPolicyDoor.ask(126) { groups().nineKeys(expected).flag(own) }?.number()) {
         null, 0 -> SceneGroups.Taken.BuiltIn
         1 -> written.let { SceneGroups.Taken.Own(NineKeyLetters.custom(it), it) }
@@ -233,7 +227,7 @@ class RustSceneGroups(layout: Layout, fragments: Map<String, Fragment>) {
             }
         }
 
-        /** [SceneGroups.leaningOf]; [layout] null: none read. */
+        /** [layout] null: none read. */
         fun leaning(letters: NineKeyLetters, layout: RustSceneGroups?): Set<String> = KeyPolicyDoor.ask(127) {
             flag(layout != null)
             layout?.run { groups() }
@@ -242,12 +236,10 @@ class RustSceneGroups(layout: Layout, fragments: Map<String, Fragment>) {
     }
 }
 
-/** [SceneTyping]; a theme's scenes are none where the library did not load. */
+/** A theme's scenes are none where the library did not load. */
 object RustSceneTyping {
-    /** [SceneTyping.scenes]. */
     fun scenes(uniqueName: String?, field: String?): Set<String> = KeyPolicyDoor.ask(128) { text(uniqueName).text(field) }?.all { text()!! }.orEmpty().toSet()
 
-    /** [SceneTyping.field]. */
     fun field(traits: EditorTraits, password: Boolean): String? =
         KeyPolicyDoor.ask(129) { flag(traits.isUri).flag(traits.isEmail).flag(traits.isNumber).flag(password) }?.text()
 }

@@ -7,24 +7,25 @@ package org.fcitx.fcitx5.android.input.keyboard
 import android.text.InputType
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustTables
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
-import org.fcitx.fcitx5.android.engine.table.TableRoots
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.LayoutSource
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
+import org.fcitx.fcitx5.android.scene.KeyNode
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.fcitx.fcitx5.android.scene.KeyNode
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -100,15 +101,15 @@ class TextSceneWiringTest {
 
     @Test
     fun wubisKeysWithItsRootsAndLookUp() {
-        val ids = compare("wubi", entry(InputMethodCatalog.WUBI, "五笔"), TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, TableRoots.WUBI86))
+        val ids = compare("wubi", entry(InputMethodCatalog.WUBI, "五笔"), TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.WUBI)))
         assertTrue(ids.toString(), "lookup" in ids)
-        val on = compare("wubi on", entry(InputMethodCatalog.WUBI, "五笔"), TableKeyboard(InputMethodCatalog.WUBI, emptySet(), true, KeyLabels.NAMES, TableRoots.WUBI86), composing = true)
+        val on = compare("wubi on", entry(InputMethodCatalog.WUBI, "五笔"), TableKeyboard(InputMethodCatalog.WUBI, emptySet(), true, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.WUBI)), composing = true)
         assertTrue(on.toString(), "lookup-on" in on && "confirm" in on)
     }
 
     @Test
     fun cangjiesKeysWithItsStar() {
-        val ids = compare("cangjie", entry(InputMethodCatalog.CANGJIE, "仓颉"), TableKeyboard(InputMethodCatalog.CANGJIE, setOf('*'), false, KeyLabels.NAMES, TableRoots.CANGJIE))
+        val ids = compare("cangjie", entry(InputMethodCatalog.CANGJIE, "仓颉"), TableKeyboard(InputMethodCatalog.CANGJIE, setOf('*'), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.CANGJIE)))
         assertTrue(ids.toString(), "star" in ids)
     }
 
@@ -135,7 +136,7 @@ class TextSceneWiringTest {
     @Test
     fun aLetterUnderItsRootsShowsItsLetter() {
         KeyboardHarness(im = entry(InputMethodCatalog.WUBI, "五笔")).start().use { h ->
-            EngineState.tableKeyboardState.value = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, TableRoots.WUBI86)
+            EngineState.tableKeyboardState.value = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.WUBI))
             h.idle()
             h.relayout()
             val g = h.keys().single { it.id == "g" }
@@ -204,7 +205,7 @@ class TextSceneWiringTest {
                 val k = keys[i + 1].bounds
                 val read = layout.centre(c)
                 assertEquals("$c x", (k.exactCenterX() - first.exactCenterX()) / first.width(), read.first - q.first, 0.02f)
-                assertEquals("$c y", (k.exactCenterY() - first.exactCenterY()) / first.width(), (read.second - q.second) * GlideTouch.unitY(first.height().toFloat()) / first.width(), 0.02f)
+                assertEquals("$c y", (k.exactCenterY() - first.exactCenterY()) / first.width(), (read.second - q.second) * first.height().toFloat() / GlideLayout.ROW_HEIGHT / first.width(), 0.02f)
             }
         }
     }
@@ -224,7 +225,7 @@ class TextSceneWiringTest {
             h.move(gs[1].bounds.exactCenterX(), gs[1].bounds.exactCenterY(), steps = 1, lift = true)
             val layout = h.api.glides.single().layout
             val at = layout.centre('q')
-            val unitY = GlideTouch.unitY(first.height().toFloat())
+            val unitY = first.height().toFloat() / GlideLayout.ROW_HEIGHT
             for (g in gs) {
                 val x = at.first + (g.bounds.exactCenterX() - first.exactCenterX()) / first.width()
                 val y = at.second + (g.bounds.exactCenterY() - first.exactCenterY()) / unitY

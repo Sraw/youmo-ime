@@ -48,28 +48,27 @@ mod tests {
     use super::place;
 
     #[test]
-    fn moves_demoted_to_the_page_end() {
-        let list = vec![1, 2, 3, 4, 5, 6, 7];
-        assert_eq!(place(&list, 0, 5, |&x| x == 1 || x == 3, |_| false), vec![2, 4, 5, 6, 7, 1, 3]);
-    }
-
-    #[test]
-    fn short_list_moves_to_the_end() {
-        assert_eq!(place(&[1, 2, 3], 0, 5, |&x| x == 1, |_| false), vec![2, 3, 1]);
-    }
-
-    #[test]
-    fn frozen_places_stay() {
-        let list = vec![1, 2, 3, 4, 5, 6];
-        assert_eq!(place(&list, 1, 3, |&x| x == 1 || x == 2, |_| false), vec![1, 3, 4, 2, 5, 6]);
-        // frozen past the page: nothing moves
-        assert_eq!(place(&list, 3, 3, |_| true, |_| false), list);
-    }
-
-    #[test]
-    fn anchored_keep_their_places() {
-        let list = vec![1, 2, 3, 4, 5, 6];
-        // 3 is anchored; 1 moves past the page of 4, the rest go round 3
-        assert_eq!(place(&list, 0, 4, |&x| x == 1 || x == 3, |&x| x == 3), vec![2, 4, 3, 5, 1, 6]);
+    fn the_first_pages_demoted_go_past_it_and_what_was_handed_out_stays() {
+        let list: Vec<char> = "abcdefghij".chars().collect();
+        let rows = [
+            ("the first page's demoted go past it", "bcdefghaij", "a", 0, "", 10),
+            ("several go past it in their order", "acdfghibej", "eb", 0, "", 10),
+            ("one already past the first page stays", "abcdefghij", "i", 0, "", 10),
+            ("one past it stays, one on it goes", "bcdefghaij", "ai", 0, "", 10),
+            ("what was handed out stays", "abcdefghij", "a", 7, "", 10),
+            ("the rest of the page: past it, never before what is handed out", "abcefghdij", "ad", 3, "", 10),
+            ("one after what was handed out goes past the page", "abcdeghfij", "f", 5, "", 10),
+            ("one handed out past the page stays", "abcdefghij", "h", 9, "", 10),
+            ("c at its order 3: the others go round it", "bdcefghaij", "a", 0, "c", 10),
+            ("h at its order 8, where a would go: a after it", "bcdefgihaj", "a", 0, "h", 10),
+            ("a phrase demoted stays where its order put it", "abcdefghij", "c", 0, "c", 10),
+            ("a short list puts it last", "bcda", "a", 0, "", 4),
+            ("a short list puts them last in their order", "bdac", "ac", 0, "", 4),
+            ("nothing demoted", "abcdefghij", "", 0, "", 10),
+        ];
+        for (why, placed, demoted, frozen, anchored, of) in rows {
+            let out = place(&list[..of], frozen, 7, |&c| demoted.contains(c), |&c| anchored.contains(c));
+            assert_eq!(out.iter().collect::<String>(), placed, "{why}");
+        }
     }
 }

@@ -73,3 +73,43 @@ impl Pager {
         &list[a..b]
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_page_is_turned_to_only_where_it_has_a_candidate() {
+        let mut pager = Pager::new(5);
+        assert!(pager.turn(1, 6));
+        assert_eq!((pager.page(), pager.from(), pager.has_previous()), (1, 5, true));
+        assert!(!pager.has_next(10));
+        assert!(pager.has_next(11));
+        assert!(!pager.turn(2, 10));
+        assert!(!pager.turn(-1, 10));
+        assert_eq!(pager.page(), 1);
+        assert!(!pager.turn_by(3, |i| i < 15));
+        assert!(pager.turn_by(2, |i| i < 15));
+    }
+
+    #[test]
+    fn a_digit_on_the_page_is_its_candidate_and_one_past_it_none() {
+        let mut pager = Pager::new(5);
+        pager.turn(1, 10);
+        assert_eq!([2, 5, -1].map(|digit| pager.at(digit)), [7, -1, -1]);
+        assert_eq!(pager.of(&[0, 1, 2, 3, 4, 5, 6]), [5, 6]);
+        assert!(pager.of(&[1]).is_empty());
+    }
+
+    #[test]
+    fn the_page_shown_is_kept_while_it_has_candidates() {
+        let mut pager = Pager::new(5);
+        pager.keep(1, 6);
+        assert_eq!(pager.page(), 1);
+        pager.keep(1, 5);
+        assert_eq!(pager.page(), 0);
+        pager.turn(1, 6);
+        pager.reset();
+        assert_eq!((pager.page(), pager.has_previous()), (0, false));
+    }
+}

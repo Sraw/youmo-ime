@@ -137,3 +137,51 @@ impl StrokeShape {
         shapes.iter().map(|s| s.shown()).collect()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::{lossy, u16s};
+
+    #[test]
+    fn shapes_are_read_by_their_codes_and_a_code_that_is_none_is_named() {
+        let read = StrokeShape::parse("HZ SZWG  H").expect("shapes");
+        assert_eq!((StrokeShape::shown_all(&read), StrokeShape::keys(&read)), ("㇕㇉一".into(), vec![122, 122, 104]));
+        assert_eq!(StrokeShape::parse(" "), Ok(vec![]));
+        assert!(StrokeShape::parse("P Q").is_err_and(|e| e.ends_with('Q')));
+        let word = "D D T H S H";
+        assert_eq!(StrokeShape::parse(word).map(|s| lossy(&StrokeShape::keys(&s))), Ok("nnhhsh".into()));
+        // a bend of a kind alone is no shape
+        assert_eq!((StrokeShape::of("Z"), StrokeShape::of("")), (None, None));
+    }
+
+    #[test]
+    fn each_kind_alone_is_its_keys_own_shape() {
+        let kinds: Vec<_> = u16s("hspnz").into_iter().filter_map(StrokeShape::of_key).collect();
+        assert_eq!(
+            (StrokeShape::shown_all(&kinds), lossy(&StrokeShape::keys(&kinds))),
+            ("一丨丿丶乛".into(), "hspnz".into())
+        );
+        assert_eq!(StrokeShape::of_key(b'x' as u16), None);
+    }
+
+    #[test]
+    fn a_shape_is_shown_by_the_stroke_unicode_names_so_and_all_but_the_straight_ones_bend() {
+        // U+31C0 and on: CJK STROKE T, WG, ...
+        let unicode = "T WG XG BXG SW HZZ HZG HP HZWG SZWG HZT HZZP HPWG HZW HZZZ N H S P SP D HZ HG SZ SWZ ST SG PD PZ TN \
+                       SZZ SWG HXWG HZZZG";
+        let mut seen = 0;
+        for s in StrokeShape::ALL.into_iter().filter(|s| *s != ZHE) {
+            assert_eq!(StrokeShape::of(s.code()), Some(s));
+            assert_eq!(s.kind() == 5, !["H", "T", "S", "SG", "P", "D", "N"].contains(&s.code()), "{s:?}");
+            let shown = s.shown() as usize;
+            if (0x31c0..0x31e4).contains(&shown) {
+                assert_eq!(unicode.split_whitespace().nth(shown - 0x31c0), Some(s.code()));
+                seen += 1;
+            } else {
+                assert!("一丨丿丶亅乚⺄ㄣ".contains(s.shown()), "{s:?}");
+            }
+        }
+        assert_eq!(seen, 24);
+    }
+}

@@ -17,9 +17,9 @@ import org.fcitx.fcitx5.android.data.pinyin.LegacyTextConversion
 import org.fcitx.fcitx5.android.data.pinyin.MergedDictionary
 import org.fcitx.fcitx5.android.data.pinyin.PinyinDictManager
 import org.fcitx.fcitx5.android.data.pinyin.dict.SourceNames
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
-import org.fcitx.fcitx5.android.engine.user.DictionaryFile
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
+import org.fcitx.fcitx5.android.engine.pinyinBase
+import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.engine.user.DictionaryFormat
 import org.fcitx.fcitx5.android.ui.main.settings.Incoming
 import org.fcitx.fcitx5.android.ui.main.settings.USER_MAX_WORDS
@@ -59,9 +59,9 @@ class DictionaryUatTest {
 
     private fun files() = dir.list()!!.filter { !it.startsWith(".") && !MergedDictionary.isCompiled(File(dir, it)) }.sorted()
 
-    private fun merged(): DictionaryFile? = File(dir, MergedDictionary.FILE).takeIf { it.isFile }?.let { DictionaryFile.open(JvmFile(it)) }
+    private fun scores(text: String) = DictionaryCompiler.scores(File(dir, MergedDictionary.FILE), text)
 
-    private fun typed(text: String) = merged()?.hasText(text) == true
+    private fun typed(text: String) = scores(text).isNotEmpty()
 
     private fun prepare(name: String, file: File = fixture(name)) = PinyinDictManager.prepare(file.inputStream(), name, file.length())
 
@@ -217,10 +217,8 @@ class DictionaryUatTest {
         assertEquals(DictionaryFormat.Weight.LOG, d.weight)
         assertEquals(4, d.words)
         import("log-words.txt").getOrThrow()
-        val m = merged()!!
-        fun score(text: String) = m.placesOf(text).single().let(m::score)
         // the larger first, not the file's order
-        assertTrue(score("氪喵堂果") > score("氪喵糖果"))
+        assertTrue(scores("氪喵堂果").single() > scores("氪喵糖果").single())
     }
 
     @Test
@@ -269,11 +267,7 @@ class DictionaryUatTest {
         assertEquals(mapOf("trad-words" to true), listed())
         assertTrue(typed("氪喵燈塔"))
         // what the base knows of these characters' readings (the app's from its assets, none in a test)
-        val known = fixture("trad-words.txt").readLines().flatMap { line ->
-            val parts = line.trim().split(" ")
-            parts.first().map(Char::toString).zip(parts.drop(1).map(Syllables::id))
-        }.toSet()
-        MergedDictionary.base = { MergedDictionary.Base("uat") { { text, syllables -> (text to syllables.single()) in known } } }
+        MergedDictionary.base = { MergedDictionary.Base("uat") { pinyinBase(EngineTestData.TRAD) } }
         assertEquals(PinyinDictManager.refusal(DictionaryFormat.Reason.MISMATCH), refused("trad-big5.txt"))
         assertEquals(mapOf("trad-words" to true), listed())
     }

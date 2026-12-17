@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.manifest
 import org.fcitx.fcitx5.android.utils.AppUtil
+import timber.log.Timber
 
 /** Its models are the optional voice pack's: without it a talk asks for it instead. */
 object VoiceFeature {
@@ -28,22 +29,39 @@ object VoiceFeature {
     /** Without the voice pack nothing happens (checked again here, the pack gone meanwhile, with a tip only). */
     fun hold(inputView: InputView, pointer: Int, commit: (String) -> Unit) {
         // a talk going on already (tapped, then the space held): that one goes on
-        if (inputView.hold != null) return
+        if (inputView.hold != null) return refused("a talk going on")
         // a hold is no place to open a page: said on the keyboard only
         if (!packReady(inputView.context, open = false)) return
         if (!permitted(inputView.context)) return
         VoiceHoldOverlay(inputView, pointer, commit).begin()
     }
 
+    /** A space held for voice where it is none, silent by design: only the log says why. */
+    fun notHeld(inPasswordField: Boolean) =
+        refused(if (inPasswordField) PASSWORD else "pack ${named(PackStore.status(PackKind.VOICE))}")
+
     /** Stops the talk going on, or starts one. Not in a password field, nor while a hold is still being recognized. */
     fun tap(inputView: InputView, commit: (String) -> Unit) {
         when (val going = inputView.hold) {
             is VoiceTapOverlay -> going.micTapped()
-            null -> if (!inputView.service.inPasswordField && packReady(inputView.context, open = true) && permitted(inputView.context)) {
+            null -> if (inputView.service.inPasswordField) {
+                refused(PASSWORD)
+            } else if (packReady(inputView.context, open = true) && permitted(inputView.context)) {
                 VoiceTapOverlay(inputView, commit).begin()
             }
-            else -> {}
+            else -> refused("a held talk going on")
         }
+    }
+
+    /** One line a start refused, in every build: an exported log tells why nothing was seen. */
+    internal fun refused(why: String) = Timber.i("voice refused: %s", why)
+
+    private fun named(status: PackStatus) = when (status) {
+        is PackStatus.Ready -> "ready"
+        is PackStatus.NeedsUpdate -> "needs update"
+        is PackStatus.NeedsNewerApp -> "needs a newer app"
+        is PackStatus.Damaged -> "damaged"
+        PackStatus.Missing -> "missing"
     }
 
     private fun packReady(context: Context, open: Boolean): Boolean {
@@ -56,6 +74,7 @@ object VoiceFeature {
             is PackStatus.Damaged -> context.getString(R.string.pack_voice_damaged)
             PackStatus.Missing -> context.getString(R.string.pack_voice_needed)
         }
+        refused("pack ${named(status)}")
         EngineNotices.tip(tip)
         if (open) AppUtil.launchMainToPacks(context)
         return false
@@ -160,6 +179,7 @@ object VoiceFeature {
     internal fun streams(state: FunCalibration.State): Boolean? =
         if (state.samples <= 0) null else state.tickMs0 + LONGEST_PART_S * state.tickMsPerS <= STREAM_TICK_MS
 
+    private const val PASSWORD = "a password field"
     private const val LONGEST_PART_S = 8
     private const val STREAM_TICK_MS = 1000
 }

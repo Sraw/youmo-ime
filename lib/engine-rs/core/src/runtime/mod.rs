@@ -20,6 +20,8 @@ pub mod learner;
 pub mod learning_ops;
 pub mod lexicon;
 pub mod load_error;
+#[cfg(test)]
+mod phrases_typed;
 pub mod queries;
 pub mod settings;
 pub mod shelf;
@@ -134,6 +136,11 @@ pub trait EngineSession: Session {
     /// `InkOver.endInput`: what ending input puts in, or None where nothing writes over the keys.
     fn end_input(&mut self) -> Option<Snapshot> {
         None
+    }
+
+    /// What is typed put in before something else goes in: its [index]th candidate, then what that leaves.
+    fn commit_first(&mut self, index: i32) -> Snapshot {
+        self.apply(&Action::Pick(index))
     }
 
     /// `InkOver.inking`.

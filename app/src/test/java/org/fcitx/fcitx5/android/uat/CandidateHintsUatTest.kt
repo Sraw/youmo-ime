@@ -13,9 +13,10 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
-import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
 import org.fcitx.fcitx5.android.input.candidates.floating.LabeledCandidateItemUi
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -56,7 +57,7 @@ class CandidateHintsUatTest {
         h.api.candidates = words.map { (w, r) -> CandidateWord("", w, "", readings = r) }.toTypedArray()
         h.emit(HostEvent.Candidates(words.size, h.api.candidates.toList()))
         h.relayout()
-        assertEquals("$sp sp", h.service.dp(CandidateBarHeight.dp(sp)), bar.height)
+        assertEquals("$sp sp", h.service.dp(RustBar.heightDp(sp, ReadingStyle.OFF, 100.0)), bar.height)
         val hinted = textOf(h.inputView, "角色")!!
         val plain = textOf(h.inputView, "脚色")!!
         assertEquals("$sp sp", plain.baseline, hinted.baseline)

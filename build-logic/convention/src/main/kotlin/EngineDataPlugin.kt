@@ -8,25 +8,17 @@ import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.attributes.Usage
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.Directory
 import org.gradle.api.file.DirectoryProperty
-import org.gradle.api.file.FileCollection
 import org.gradle.api.file.RegularFile
 import org.gradle.api.file.RegularFileProperty
-import org.gradle.api.provider.ListProperty
-import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
-import org.gradle.api.services.BuildService
-import org.gradle.api.services.BuildServiceParameters
 import org.gradle.api.tasks.CacheableTask
-import org.gradle.api.tasks.Classpath
+import org.gradle.api.tasks.Exec
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
-import org.gradle.api.tasks.Internal
-import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
@@ -38,16 +30,9 @@ import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.register
 import org.gradle.process.ExecOperations
-import org.gradle.process.JavaExecSpec
 import org.gradle.work.DisableCachingByDefault
-import org.gradle.workers.WorkAction
-import org.gradle.workers.WorkParameters
-import org.gradle.workers.WorkerExecutor
 import java.io.File
 import java.util.Properties
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 
 /** Compiles the engine's data into `engine/`, stored uncompressed so the engine maps it out of the APK. */
@@ -200,17 +185,12 @@ class EngineDataPlugin : Plugin<Project> {
             "sentence-model-large.safetensors" to "6f7fcb724738e2fbe4c26db70fd53aa5b5729cb4af7ce7f1e7bfea73003e669a",
         )
         const val TABLES_TASK = "compileEngineTables"
-        // each table run is a JVM of its own: a few at once, leaving room for an emulator
-        private const val TABLE_RUNS_AT_ONCE = 3
-        const val TOOL_CONFIGURATION = "engineDataTool"
-        const val FINGERPRINT_TASK = "fingerprintEngineDataTool"
-        private const val TOOL_MAIN = "org.fcitx.fcitx5.android.dicttool.MainKt"
+        private const val TOOL_TASK = "cargoDataTool"
 
-        private fun JavaExecSpec.configureTool(tool: FileCollection, heap: String, command: List<String>) {
-            classpath = tool
-            mainClass.set(TOOL_MAIN)
-            maxHeapSize = heap
-            args(command)
+        /** The tool, built when a task takes it. */
+        internal fun tool(target: Project): Provider<RegularFile> {
+            val file = target.rootProject.layout.projectDirectory.file("lib/engine-rs/target/android-dev/youmo-dict")
+            return target.tasks.named(TOOL_TASK).map { file }
         }
     }
 
@@ -238,23 +218,28 @@ class EngineDataPlugin : Plugin<Project> {
         val unihanZip = registerDownload(target, "downloadUnihanZip", UNIHAN_ZIP, downloadsDir)
         val radicals = registerDownload(target, "downloadCjkRadicals", RADICALS, downloadsDir)
 
-        val tool = target.configurations.create(TOOL_CONFIGURATION) {
-            isCanBeConsumed = false
-            isCanBeResolved = true
-            // the app is an Android project: without this the JVM tool's variants do not match
-            attributes.attribute(Usage.USAGE_ATTRIBUTE, target.objects.named(Usage.JAVA_RUNTIME))
+        val engineRs = target.rootProject.layout.projectDirectory.dir("lib/engine-rs")
+        val cargo = target.providers.gradleProperty("cargo").getOrElse("cargo")
+        target.tasks.register<Exec>(TOOL_TASK) {
+            description = "The tool that compiles the engine's data (lib/engine-rs/dict), built for this machine."
+            workingDir = engineRs.asFile
+            // the profile of the JVM tests' binding, whose core crate it shares
+            commandLine(cargo, "build", "--locked", "--profile", "android-dev", "-p", "youmo-dict")
+            // a toolchain's cargo given by path finds its rustc beside it
+            File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
+            inputs.files(
+                target.fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "dict/src/**", "host/src/**", "kernel/src/**", "zip/src/**") },
+                // what core reads with include_str!
+                target.fileTree(target.rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) {
+                    include("**/lattice/coarse.txt", "**/english/misspellings.txt")
+                },
+            ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
+            inputs.property("rustc", target.rustcVersion(cargo, engineRs.asFile))
+            outputs.file(engineRs.file("target/android-dev/youmo-dict"))
         }
-        target.dependencies.add(tool.name, target.dependencies.project(mapOf("path" to ":lib:ime-dict-tool")))
-
-        // the tool's code a run reaches (ToolFingerprint); a task output, read once after the jars are built
-        val fingerprint = target.tasks.register<FingerprintTool>(FINGERPRINT_TASK) {
-            classpath.from(tool)
-            mainClass.set(TOOL_MAIN)
-            outputFile.set(target.layout.buildDirectory.file("engine-tool.fingerprint"))
-        }
+        val tool = tool(target)
         val compile = target.tasks.register<CompileEngineData>(COMPILE_TASK) {
-            classpath.from(tool)
-            toolCode.set(fingerprint.flatMap { it.outputFile })
+            this.tool.set(tool)
             this.lm.set(lm.flatMap { it.outputDir.file(LM_FILE) })
             dictionaries.from(DICT.files.map { name -> dict.flatMap { it.outputDir.file(name) } })
             dictionaries.from(words.flatMap { it.outputFile })
@@ -271,14 +256,12 @@ class EngineDataPlugin : Plugin<Project> {
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-assets"))
         }
         val english = target.tasks.register<CompileEnglishData>(ENGLISH_TASK) {
-            classpath.from(tool)
-            toolCode.set(fingerprint.flatMap { it.outputFile })
+            this.tool.set(tool)
             this.lm.set(englishLm.flatMap { it.outputDir.file(ENGLISH_FILE) })
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-english"))
         }
         val emoji = target.tasks.register<CompileEmojiData>(EMOJI_TASK) {
-            classpath.from(tool)
-            toolCode.set(fingerprint.flatMap { it.outputFile })
+            this.tool.set(tool)
             test.set(emojiTest.flatMap { it.outputFile })
             annotations.set(emojiWords.flatMap { it.outputFile })
             edits.set(target.rootProject.layout.projectDirectory.dir("lexicon").file("emoji.tsv"))
@@ -286,8 +269,7 @@ class EngineDataPlugin : Plugin<Project> {
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-emoji"))
         }
         val chaizi = target.tasks.register<CompileChaiziData>(CHAIZI_TASK) {
-            classpath.from(tool)
-            toolCode.set(fingerprint.flatMap { it.outputFile })
+            this.tool.set(tool)
             source.set(chaiziDownload.flatMap { it.outputFile })
             pinyin.set(compile.flatMap { it.outputDir.file("engine/pinyin.data") })
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-chaizi"))
@@ -298,8 +280,7 @@ class EngineDataPlugin : Plugin<Project> {
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-auxcode"))
         }
         val charInfo = target.tasks.register<CompileCharInfo>(CHAR_INFO_TASK) {
-            classpath.from(tool)
-            toolCode.set(fingerprint.flatMap { it.outputFile })
+            this.tool.set(tool)
             this.unihan.set(unihanZip.flatMap { it.outputFile })
             this.radicals.set(radicals.flatMap { it.outputFile })
             this.chaizi.set(chaiziDownload.flatMap { it.outputFile })
@@ -316,31 +297,26 @@ class EngineDataPlugin : Plugin<Project> {
             }
         }
         val charLevels = target.tasks.register<CompileCharLevels>(CHAR_LEVELS_TASK) {
-            classpath.from(tool)
-            toolCode.set(fingerprint.flatMap { it.outputFile })
+            this.tool.set(tool)
             this.unihan.set(unihanZip.flatMap { it.outputFile })
             traditional.set(target.layout.projectDirectory.file("src/main/assets/learn/TSCharacters.txt"))
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-charlevels"))
         }
         // OpenCC 1.2.0's s2tw dictionaries, committed: frozen data
         val opencc = target.tasks.register<CompileOpenccData>(OPENCC_TASK) {
-            classpath.from(tool)
-            toolCode.set(fingerprint.flatMap { it.outputFile })
+            this.tool.set(tool)
             val dir = target.rootProject.layout.projectDirectory.dir("lib/ime-dict-tool/opencc")
             dictionaries.from(listOf("STPhrases", "STCharacters", "TWVariants").map { dir.file("$it.txt") })
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-opencc"))
         }
         val wubi98 = target.tasks.register<ConvertWubi98>("convertWubi98") {
-            classpath.from(tool)
-            toolCode.set(fingerprint.flatMap { it.outputFile })
+            this.tool.set(tool)
             source.set(wubi98Download.flatMap { it.outputFile })
             wbpy.set(table.flatMap { it.outputDir.file("wbpy.txt") })
             outputDir.set(sourcesDir.map { it.dir("wubi98") })
         }
-        val tableRuns = target.gradle.sharedServices.registerIfAbsent("engineTableRuns", TableRuns::class.java)
         val compileTables = target.tasks.register<CompileTables>(TABLES_TASK) {
-            classpath.from(tool)
-            toolCode.set(fingerprint.flatMap { it.outputFile })
+            this.tool.set(tool)
             tables.from(TABLE.files.map { name -> table.flatMap { it.outputDir.file(name) } })
             tables.from(ConvertWubi98.FILES.map { name -> wubi98.flatMap { it.outputDir.file(name) } })
             this.words.set(words.flatMap { it.outputFile })
@@ -348,8 +324,6 @@ class EngineDataPlugin : Plugin<Project> {
             strokeOrders.set(target.rootProject.layout.projectDirectory.dir("lexicon").file("stroke-order.tsv"))
             strokeKinds.set(target.rootProject.layout.projectDirectory.dir("lexicon").file("stroke-kinds.tsv"))
             pinyin.set(compile.flatMap { it.outputDir.file("engine/pinyin.data") })
-            runsAtOnce.set(tableRuns)
-            usesService(tableRuns)
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-tables"))
         }
         val models = MODELS.entries.mapIndexed { i, (name, sha) ->
@@ -410,37 +384,8 @@ class EngineDataPlugin : Plugin<Project> {
         return registerExtract(target, "extract" + taskName(source), download, sources.map { it.dir(stem(source)) })
     }
 
-    @DisableCachingByDefault(because = "walking the classes is quicker than the cache would be")
-    abstract class FingerprintTool : DefaultTask() {
-        @get:Classpath
-        abstract val classpath: ConfigurableFileCollection
-
-        @get:Input
-        abstract val mainClass: Property<String>
-
-        @get:OutputFile
-        abstract val outputFile: RegularFileProperty
-
-        @TaskAction
-        fun fingerprint() {
-            outputFile.get().asFile.writeText(ToolFingerprint.of(classpath.files, mainClass.get()))
-        }
-    }
-
     @CacheableTask
-    abstract class CompileEngineData @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
-        // built before this runs, but keyed on by toolCode only
-        @get:Internal
-        abstract val classpath: ConfigurableFileCollection
-
-        @get:InputFile
-        @get:PathSensitive(PathSensitivity.NONE)
-        abstract val toolCode: RegularFileProperty
-
-        init {
-            dependsOn(classpath)
-        }
-
+    abstract class CompileEngineData : ToolDataTask() {
         @get:InputFile
         @get:PathSensitive(PathSensitivity.NAME_ONLY)
         abstract val lm: RegularFileProperty
@@ -474,28 +419,16 @@ class EngineDataPlugin : Plugin<Project> {
         @get:PathSensitive(PathSensitivity.NAME_ONLY)
         abstract val tones: RegularFileProperty
 
-        @get:OutputDirectory
-        abstract val outputDir: DirectoryProperty
-
-        private fun output() = outputDir.get().asFile.resolve("engine/pinyin.data")
-
         @TaskAction
         fun compile() {
-            output().parentFile.mkdirs()
-            exec.javaexec {
-                classpath = this@CompileEngineData.classpath
-                mainClass.set(TOOL_MAIN)
-                // the whole mixed model is held in memory while it is sorted
-                maxHeapSize = "4g"
-                args(
-                    listOf(
-                        "pinyin", "-o", output().path, "--lm", lm.get().asFile.path,
-                        "--remove", remove.get().asFile.path, "--readings", readings.get().asFile.path,
-                        "--misreadings", misreadings.get().asFile.path,
-                        "--char-tones", charTones.files.joinToString(File.pathSeparator) { it.path },
-                        "--phrase-tones", phraseTones.get().asFile.path, "--tones", tones.get().asFile.path,
-                    ) + dictionaries.files.map { it.path }
-                )
+            runTool("pinyin.data") {
+                listOf(
+                    "pinyin", "-o", it, "--lm", lm.get().asFile.path,
+                    "--remove", remove.get().asFile.path, "--readings", readings.get().asFile.path,
+                    "--misreadings", misreadings.get().asFile.path,
+                    "--char-tones", charTones.files.joinToString(File.pathSeparator) { file -> file.path },
+                    "--phrase-tones", phraseTones.get().asFile.path, "--tones", tones.get().asFile.path,
+                ) + dictionaries.files.map { file -> file.path }
             }
         }
     }
@@ -505,24 +438,22 @@ class EngineDataPlugin : Plugin<Project> {
         @get:Inject
         abstract val exec: ExecOperations
 
-        @get:Internal
-        abstract val classpath: ConfigurableFileCollection
-
+        /** Keyed on the tool as built: an edit to the engine that leaves the tool as it was compiles nothing again. */
         @get:InputFile
         @get:PathSensitive(PathSensitivity.NONE)
-        abstract val toolCode: RegularFileProperty
-
-        init {
-            dependsOn(classpath)
-        }
+        abstract val tool: RegularFileProperty
 
         @get:OutputDirectory
         abstract val outputDir: DirectoryProperty
 
-        protected fun runTool(name: String, heap: String, command: (output: String) -> List<String>) {
+        protected fun runTool(name: String, command: (output: String) -> List<String>) {
             val output = outputDir.get().asFile.resolve("engine/$name")
             output.parentFile.mkdirs()
-            exec.javaexec { configureTool(this@ToolDataTask.classpath, heap, command(output.path)) }
+            runTool(command(output.path))
+        }
+
+        protected fun runTool(command: List<String>) {
+            exec.exec { commandLine(listOf(tool.get().asFile.path) + command) }
         }
     }
 
@@ -541,8 +472,8 @@ class EngineDataPlugin : Plugin<Project> {
         fun convert() {
             val dir = outputDir.get().asFile.apply { mkdirs() }
             val (wbx, wbpy98) = FILES.map { dir.resolve(it).path }
-            exec.javaexec { configureTool(this@ConvertWubi98.classpath, "512m", listOf("wubi98", "-o", wbx, source.get().asFile.path)) }
-            exec.javaexec { configureTool(this@ConvertWubi98.classpath, "512m", listOf("wubi98", "-o", wbpy98, source.get().asFile.path, wbpy.get().asFile.path)) }
+            runTool(listOf("wubi98", "-o", wbx, source.get().asFile.path))
+            runTool(listOf("wubi98", "-o", wbpy98, source.get().asFile.path, wbpy.get().asFile.path))
         }
 
         companion object {
@@ -559,8 +490,7 @@ class EngineDataPlugin : Plugin<Project> {
 
         @TaskAction
         fun compile() {
-            // the model is held in memory while it is sorted
-            runTool("english.data", "2g") { listOf("english", "-o", it, "--lm", lm.get().asFile.path) }
+            runTool("english.data") { listOf("english", "-o", it, "--lm", lm.get().asFile.path) }
         }
     }
 
@@ -586,7 +516,7 @@ class EngineDataPlugin : Plugin<Project> {
 
         @TaskAction
         fun compile() {
-            runTool("emoji.data", "1g") {
+            runTool("emoji.data") {
                 listOf(
                     "emoji", "-o", it, "--test", test.get().asFile.path, "--lexicon", edits.get().asFile.path,
                     "--pinyin", pinyin.get().asFile.path, annotations.get().asFile.path,
@@ -607,7 +537,7 @@ class EngineDataPlugin : Plugin<Project> {
 
         @TaskAction
         fun compile() {
-            runTool("chaizi.data", "1g") { listOf("chaizi", "-o", it, "--pinyin", pinyin.get().asFile.path, source.get().asFile.path) }
+            runTool("chaizi.data") { listOf("chaizi", "-o", it, "--pinyin", pinyin.get().asFile.path, source.get().asFile.path) }
         }
     }
 
@@ -639,18 +569,17 @@ class EngineDataPlugin : Plugin<Project> {
         abstract val pinyin: RegularFileProperty
 
         @get:InputFile
-        @get:Optional
         @get:PathSensitive(PathSensitivity.NONE)
         abstract val cover: RegularFileProperty
 
         @TaskAction
         fun compile() {
-            runTool("charinfo.data", "1g") {
+            runTool("charinfo.data") {
                 listOf(
                     "charinfo", "-o", it, "--unihan", unihan.get().asFile.path, "--radicals", radicals.get().asFile.path,
                     "--chaizi", chaizi.get().asFile.path, "--strokes", strokes.get().asFile.path,
-                    "--orders", orders.get().asFile.path, "--pinyin", pinyin.get().asFile.path,
-                ) + (cover.orNull?.let { c -> listOf("--cover", c.asFile.path) } ?: emptyList())
+                    "--orders", orders.get().asFile.path, "--pinyin", pinyin.get().asFile.path, "--cover", cover.get().asFile.path,
+                )
             }
         }
     }
@@ -668,7 +597,7 @@ class EngineDataPlugin : Plugin<Project> {
 
         @TaskAction
         fun compile() {
-            runTool("charlevels.data", "256m") { listOf("charlevels", "-o", it, "--unihan", unihan.get().asFile.path, traditional.get().asFile.path) }
+            runTool("charlevels.data") { listOf("charlevels", "-o", it, "--unihan", unihan.get().asFile.path, traditional.get().asFile.path) }
         }
     }
 
@@ -686,7 +615,7 @@ class EngineDataPlugin : Plugin<Project> {
 
         @TaskAction
         fun compile() {
-            runTool("opencc-s2tw.data", "256m") { listOf("opencc", "-o", it) + dictionaries.files.map { f -> f.path } }
+            runTool("opencc-s2tw.data") { listOf("opencc", "-o", it) + dictionaries.files.map { f -> f.path } }
         }
     }
 
@@ -727,23 +656,9 @@ class EngineDataPlugin : Plugin<Project> {
         }
     }
 
-    /** Each code table into `engine/table/<name>.data` and the strokes into `engine/stroke.data`, [TABLE_RUNS_AT_ONCE] runs at a time. */
+    /** Each code table into `engine/table/<name>.data` and the strokes into `engine/stroke.data`. */
     @CacheableTask
-    abstract class CompileTables @Inject constructor(private val workers: WorkerExecutor) : DefaultTask() {
-        @get:Internal
-        abstract val classpath: ConfigurableFileCollection
-
-        @get:Internal
-        abstract val runsAtOnce: Property<TableRuns>
-
-        @get:InputFile
-        @get:PathSensitive(PathSensitivity.NONE)
-        abstract val toolCode: RegularFileProperty
-
-        init {
-            dependsOn(classpath)
-        }
-
+    abstract class CompileTables : ToolDataTask() {
         @get:InputFiles
         @get:PathSensitive(PathSensitivity.NAME_ONLY)
         abstract val tables: ConfigurableFileCollection
@@ -764,77 +679,20 @@ class EngineDataPlugin : Plugin<Project> {
         @get:PathSensitive(PathSensitivity.NAME_ONLY)
         abstract val strokeKinds: RegularFileProperty
 
-        @get:OutputDirectory
-        abstract val outputDir: DirectoryProperty
-
         @TaskAction
         fun compile() {
             val out = outputDir.get().asFile.resolve("engine/table")
             out.deleteRecursively()
             out.mkdirs()
-            // the default heap is a quarter of the machine's: each run is given its own
-            val runs = tables.files.map { table ->
-                "1g" to listOf(
-                    "table", "-o", out.resolve(table.nameWithoutExtension + ".data").path,
-                    "--words", words.get().asFile.path, "--pinyin", pinyin.get().asFile.path, table.path,
+            for (table in tables.files) {
+                runTool(
+                    listOf(
+                        "table", "-o", out.resolve(table.nameWithoutExtension + ".data").path,
+                        "--words", words.get().asFile.path, "--pinyin", pinyin.get().asFile.path, table.path,
+                    ),
                 )
-            } + ("512m" to listOf("strokes", "-o", out.resolveSibling("stroke.data").path, strokeOrders.get().asFile.path, strokeKinds.get().asFile.path))
-            // a few work items each take the next run as one ends: one item per run would hold a worker while it waits
-            val queued = runsAtOnce.get().queue(runs)
-            val lanes = workers.noIsolation()
-            repeat(minOf(TABLE_RUNS_AT_ONCE, runs.size)) {
-                lanes.submit(RunTables::class.java) {
-                    classpath.from(this@CompileTables.classpath)
-                    tableRuns.set(this@CompileTables.runsAtOnce)
-                    queue.set(queued)
-                }
             }
-        }
-    }
-
-    /** The queued table runs (heap, arguments): a build service, as work items get copies of their parameters and these must be shared. */
-    abstract class TableRuns : BuildService<BuildServiceParameters.None> {
-        private val queues = ConcurrentHashMap<Int, ConcurrentLinkedQueue<Pair<String, List<String>>>>()
-        private val ids = AtomicInteger()
-
-        fun queue(runs: List<Pair<String, List<String>>>): Int =
-            ids.incrementAndGet().also { queues[it] = ConcurrentLinkedQueue(runs) }
-
-        /** The next run queued under [id]; null once all are taken, the queue then dropped. */
-        fun next(id: Int): Pair<String, List<String>>? = queues[id]?.poll() ?: run {
-            queues.remove(id)
-            null
-        }
-
-        internal fun queuedTasks(): Int = queues.size
-    }
-
-    /** One tool run as a work item, as VoiceDataPlugin compiles the hotwords; the tables use [RunTables]. */
-    abstract class RunTool @Inject constructor(private val exec: ExecOperations) : WorkAction<RunTool.Parameters> {
-        interface Parameters : WorkParameters {
-            val classpath: ConfigurableFileCollection
-            val heap: Property<String>
-            val args: ListProperty<String>
-        }
-
-        override fun execute() {
-            exec.javaexec { configureTool(parameters.classpath, parameters.heap.get(), parameters.args.get()) }
-        }
-    }
-
-    abstract class RunTables @Inject constructor(private val exec: ExecOperations) : WorkAction<RunTables.Parameters> {
-        interface Parameters : WorkParameters {
-            val classpath: ConfigurableFileCollection
-            val tableRuns: Property<TableRuns>
-            val queue: Property<Int>
-        }
-
-        override fun execute() {
-            val runs = parameters.tableRuns.get()
-            val queue = parameters.queue.get()
-            generateSequence { runs.next(queue) }.forEach { (heap, args) ->
-                exec.javaexec { configureTool(parameters.classpath, heap, args) }
-            }
+            runTool("stroke.data") { listOf("strokes", "-o", it, strokeOrders.get().asFile.path, strokeKinds.get().asFile.path) }
         }
     }
 }

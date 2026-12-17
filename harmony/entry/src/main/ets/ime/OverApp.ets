@@ -2,7 +2,7 @@
 // panel's title row in the bar (TitleUi).
 import { window } from '@kit.ArkUI';
 import { noticeTop } from 'libyoumo_ohos.so';
-import { ENGLISH, isTable } from '../common/InputMethods';
+import { ENGLISH, isTable, offerSaid, offerText } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { IconData, css } from './scene/ScenePainter';
@@ -47,6 +47,10 @@ export struct OverApp {
     return this.shown.said.length > 0 || this.shown.offers.length > 0 || this.shown.remembered !== undefined;
   }
 
+  private lone(): Offered | undefined {
+    return this.shown.offers.length === 1 ? this.shown.offers[0] : undefined;
+  }
+
   private regions(): void {
     const all: window.Rect[] = [];
     if (this.strip !== undefined) {
@@ -65,10 +69,10 @@ export struct OverApp {
   }
 
   @Builder
-  choice(text: string, id: string, tap: () => void) {
+  choice(text: string, id: string, tap: () => void, said: string = text) {
     Text(text).fontSize(14).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['accentKey'] ?? 0)).maxLines(1)
       .textAlign(TextAlign.Center).constraintSize({ minWidth: 48 }).height('100%').padding({ left: 12, right: 16 })
-      .onClick(tap).id(id)
+      .accessibilityText(said).onClick(tap).id(id)
   }
 
   @Builder
@@ -133,14 +137,12 @@ export struct OverApp {
               this.line()
               this.choice('撤销', 'unremember', () => Typing.unremember())
             } else {
-              this.words('记住：', '')
-              ForEach(this.shown.offers, (o: Offered, i: number) => {
-                if (i > 0) {
-                  this.line()
-                }
-                this.choice(isTable(this.shown.im) ? `${o.word.text} ${o.word.code}` : o.word.text, `offer-${o.index}`,
-                  () => Typing.remember(o))
-              }, (o: Offered) => `${o.id}:${o.index}`)
+              this.words(offerText(this.shown.im, this.lone()?.word.text, this.lone()?.word.code ?? ''), 'offered')
+              ForEach(this.shown.offers, (o: Offered) => {
+                this.line()
+                this.choice(this.lone() !== undefined ? '记住' : isTable(this.shown.im) ? `${o.word.text} ${o.word.code}` : o.word.text,
+                  `offer-${o.index}`, () => Typing.remember(o), offerSaid(this.shown.im, o.word.text, o.word.code))
+              }, (o: Offered) => `${o.id}:${o.index}:${this.shown.offers.length}`)
             }
           }
           .height(NOTICE)

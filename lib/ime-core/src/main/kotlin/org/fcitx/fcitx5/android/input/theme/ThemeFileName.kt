@@ -32,8 +32,5 @@ object ThemeFileName {
 
     private fun extension(name: String) = name.lastIndexOf('.').let { if (it > 0) name.substring(it + 1).lowercase() else "" }
 
-    /** A skin's theme is named so where the skin names itself not. */
-    fun base(name: String): String = name.substringAfterLast('/').let { n -> n.lastIndexOf('.').let { if (it > 0) n.substring(0, it) else n } }
-
     fun of(themeName: String) = "$themeName.$EXTENSION"
 }

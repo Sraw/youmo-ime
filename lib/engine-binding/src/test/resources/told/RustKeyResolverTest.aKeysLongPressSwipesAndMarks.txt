@@ -1,0 +1,61 @@
+true
+MarkSettings(upAt=BottomLeft, downAt=Bottom, symbols=true, charShortcuts=false, upOn=false, downOn=true, firstUp=false, shortcuts={full/q:up=Icon(name=content-copy), full/q:down=Empty, full/a:up=Icon(name=select-all), full/a:down=Symbol(text=a), full/;:up=Empty, full/;:down=Symbol(text=;), t9/1:up=Empty, t9/1:down=Icon(name=content-copy), k18/l:up=Empty, k18/l:down=Text(text=57, shorter=5…, sign=Icon(name=short-text), named=true, shortest=null), luan17/h:up=Empty, luan17/h:down=Symbol(text=。), zy9/1:up=Empty, zy9/1:down=Empty, stroke/1:up=Empty, stroke/1:down=Empty, space:up=Icon(name=cursor-move), space:down=Empty, comma:up=Symbol(text=。), comma:down=Empty}, user=[full/q:up, t9/1:down, k18/l:down], leftAt=Left, rightAt=Right, leftOn=false, rightOn=false)
+{full/a=a, full/;=;, luan17/h=。}
+ResolvedKey(id=full/q, popup=Items(items=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey), Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], labels=[L, :, 。, l, ;, ), ], }], inRow=5, focus=2, own=2, templates=[]), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Command(command=Copy, asText=true, label=短), down=First, hasFirst=true), upMark=Icon(name=content-copy), downMark=Empty, corner=null, firstTemplate=null)
+。
+KeyEdit(items=[L, :, 。, l, ;, ), ], }], first=。, user=null)
+DefaultList(row=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey)], symbols=[Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], first=Item(text=。, commit=AsKey), focus=2)
+ResolvedKey(id=full/a, popup=Roots(text=根a), first=null, firstShown=null, swipe=Key(char=true, up=Command(command=SelectAll, asText=false, label=null), down=First, hasFirst=false), upMark=Icon(name=select-all), downMark=Symbol(text=a), corner=a, firstTemplate=null)
+KeyEdit(items=[], first=null, user=null)
+null
+ResolvedKey(id=full/;, popup=Roots(text=根;), first=Item(text=A, commit=AsKey), firstShown=A, swipe=Key(char=true, up=Empty, down=First, hasFirst=true), upMark=Empty, downMark=Symbol(text=;), corner=;, firstTemplate=null)
+A
+KeyEdit(items=[a, ß, 1, :], first=a, user=UserList(off=false, items=[a, ß, 1, :], first=Default, marks={1=AsIs, :=Variables}))
+DefaultList(row=[Item(text=A, commit=AsKey), Item(text=B, commit=AsKey), Item(text=4, commit=Keypad(digit=4)), Item(text=a, commit=AsKey), Item(text=b, commit=AsKey)], symbols=[Item(text=@, commit=AsKey), Item(text=!, commit=AsKey), Item(text=¡, commit=AsKey)], first=Item(text=4, commit=Keypad(digit=4)), focus=2)
+ResolvedKey(id=t9/1, popup=Items(items=[Item(text=A, commit=AsIs)], labels=[A], inRow=-1, focus=0, own=-1, templates=[A]), first=Item(text=A, commit=AsIs), firstShown=A, swipe=Key(char=true, up=Empty, down=Command(command=Copy, asText=true, label=短), hasFirst=true), upMark=Empty, downMark=Icon(name=content-copy), corner=A, firstTemplate=A)
+A
+KeyEdit(items=[A], first=A, user=UserList(off=false, items=[A], first=Default, marks={A=Variables}))
+null
+ResolvedKey(id=k18/l, popup=Items(items=[Item(text=。, commit=AsKey)], labels=[。], inRow=-1, focus=0, own=-1, templates=[]), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Empty, down=Text(text=$minute, variables=true, label=null), hasFirst=true), upMark=Empty, downMark=Text(text=57, shorter=5…, sign=Icon(name=short-text), named=true, shortest=null), corner=。, firstTemplate=null)
+。
+KeyEdit(items=[。], first=。, user=null)
+DefaultList(row=[], symbols=[Item(text=。, commit=AsKey)], first=Item(text=。, commit=AsKey), focus=0)
+ResolvedKey(id=luan17/h, popup=Items(items=[Item(text=。, commit=AsIs), Item(text=a, commit=AsIs)], labels=[。, a], inRow=-1, focus=0, own=-1, templates=[。, a]), first=Item(text=。, commit=AsIs), firstShown=。, swipe=Key(char=true, up=Empty, down=First, hasFirst=true), upMark=Empty, downMark=Symbol(text=。), corner=。, firstTemplate=。)
+。
+KeyEdit(items=[。, a], first=。, user=UserList(off=false, items=[。, a], first=Default, marks={。=Variables, a=Variables}))
+DefaultList(row=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=😀, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey)], symbols=[Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], first=Item(text=😀, commit=AsKey), focus=2)
+ResolvedKey(id=zy9/1, popup=Items(items=[Item(text=1, commit=AsIs)], labels=[1], inRow=-1, focus=0, own=-1, templates=[1]), first=null, firstShown=null, swipe=Key(char=true, up=Empty, down=First, hasFirst=false), upMark=Empty, downMark=Empty, corner=null, firstTemplate=null)
+KeyEdit(items=[1], first=null, user=UserList(off=false, items=[1], first=None, marks={1=Variables}))
+DefaultList(row=[], symbols=[Item(text=:, commit=AsKey)], first=Item(text=:, commit=AsKey), focus=0)
+ResolvedKey(id=stroke/1, popup=Items(items=[Item(text=1, commit=AsIs)], labels=[1], inRow=-1, focus=0, own=-1, templates=[1]), first=null, firstShown=null, swipe=Key(char=true, up=Empty, down=First, hasFirst=false), upMark=Empty, downMark=Empty, corner=null, firstTemplate=null)
+KeyEdit(items=[1], first=null, user=UserList(off=false, items=[1], first=None, marks={1=Variables}))
+DefaultList(row=[], symbols=[Item(text=ab, commit=AsKey)], first=Item(text=ab, commit=AsKey), focus=0)
+ResolvedKey(id=fn/space, popup=null, first=null, firstShown=null, swipe=Key(char=false, up=Command(command=EditMenu, asText=false, label=null), down=Empty, hasFirst=false), upMark=Icon(name=cursor-move), downMark=Empty, corner=null, firstTemplate=null)
+KeyEdit(items=[], first=null, user=null)
+null
+ResolvedKey(id=fn/comma, popup=Items(items=[Item(text=., commit=AsKey), Item(text=?, commit=AsKey), Item(text=!, commit=AsKey), Item(text=:, commit=AsKey), Item(text=;, commit=AsKey), Item(text=", commit=AsKey), Item(text=', commit=AsKey), Item(text=(, commit=AsKey), Item(text=), commit=AsKey), Item(text=~, commit=AsKey)], labels=[。, ?, !, :, ;, ", ', (, ), ~], inRow=-1, focus=0, own=-1, templates=[]), first=Item(text=., commit=AsKey), firstShown=。, swipe=Key(char=true, up=First, down=Empty, hasFirst=true), upMark=Symbol(text=。), downMark=Empty, corner=。, firstTemplate=null)
+.
+KeyEdit(items=[., ?, !, :, ;, ", ', (, ), ~], first=., user=null)
+DefaultList(row=[], symbols=[Item(text=., commit=AsKey), Item(text=?, commit=AsKey), Item(text=!, commit=AsKey), Item(text=:, commit=AsKey), Item(text=;, commit=AsKey), Item(text=", commit=AsKey), Item(text=', commit=AsKey), Item(text=(, commit=AsKey), Item(text=), commit=AsKey), Item(text=~, commit=AsKey)], first=Item(text=., commit=AsKey), focus=0)
+ResolvedKey(id=full/q, popup=Items(items=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey), Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], labels=[L, :, 。, l, ;, ), ], }], inRow=5, focus=2, own=2, templates=[]), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Command(command=Copy, asText=true, label=短), down=First, hasFirst=true), upMark=Icon(name=content-copy), downMark=Empty, corner=null, firstTemplate=null)
+。
+KeyEdit(items=[L, :, 。, l, ;, ), ], }], first=。, user=null)
+DefaultList(row=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey)], symbols=[Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], first=Item(text=。, commit=AsKey), focus=2)
+ResolvedKey(id=full/z, popup=null, first=null, firstShown=null, swipe=Key(char=true, up=Command(command=Undo, asText=false, label=null), down=First, hasFirst=false), upMark=Icon(name=undo), downMark=Empty, corner=null, firstTemplate=null)
+KeyEdit(items=[], first=null, user=null)
+null
+MarkSettings(upAt=BottomLeft, downAt=Bottom, symbols=true, charShortcuts=false, upOn=false, downOn=true, firstUp=false, shortcuts={full/q:up=Icon(name=content-copy), full/q:down=Empty, full/a:up=Icon(name=select-all), full/a:down=Symbol(text=a), full/;:up=Empty, full/;:down=Symbol(text=;), t9/1:up=Empty, t9/1:down=Icon(name=content-copy), k18/l:up=Empty, k18/l:down=Text(text=57, shorter=5…, sign=Icon(name=short-text), named=true, shortest=null), luan17/h:up=Empty, luan17/h:down=Symbol(text=。), zy9/1:up=Empty, zy9/1:down=Empty, stroke/1:up=Empty, stroke/1:down=Empty, space:up=Icon(name=cursor-move), space:down=Empty, comma:up=Symbol(text=。), comma:down=Empty}, user=[full/q:up, t9/1:down, k18/l:down], leftAt=Left, rightAt=Right, leftOn=false, rightOn=false)
+{full/a=a, full/;=;, luan17/h=。}
+ResolvedKey(id=full/q, popup=Items(items=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey), Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], labels=[L, :, 。, l, ;, ), ], }], inRow=5, focus=2, own=2, templates=[]), first=Item(text=。, commit=AsKey), firstShown=。, swipe=Key(char=true, up=Command(command=Copy, asText=true, label=短), down=First, hasFirst=true), upMark=Icon(name=content-copy), downMark=Empty, corner=null, firstTemplate=null)
+。
+KeyEdit(items=[L, :, 。, l, ;, ), ], }], first=。, user=null)
+DefaultList(row=[Item(text=L, commit=AsKey), Item(text=:, commit=AsKey), Item(text=。, commit=AsKey), Item(text=l, commit=AsKey), Item(text=;, commit=AsKey)], symbols=[Item(text=), commit=AsKey), Item(text=], commit=AsKey), Item(text=}, commit=AsKey)], first=Item(text=。, commit=AsKey), focus=2)
+ResolvedKey(id=full/a, popup=Roots(text=根a), first=null, firstShown=null, swipe=Key(char=true, up=Command(command=SelectAll, asText=false, label=null), down=First, hasFirst=false), upMark=Icon(name=select-all), downMark=Symbol(text=a), corner=a, firstTemplate=null)
+KeyEdit(items=[], first=null, user=null)
+null
+ResolvedKey(id=full/;, popup=Roots(text=根;), first=Item(text=A, commit=AsKey), firstShown=A, swipe=Key(char=true, up=Empty, down=First, hasFirst=true), upMark=Empty, downMark=Symbol(text=;), corner=;, firstTemplate=null)
+A
+KeyEdit(items=[a, ß, 1, :], first=a, user=UserList(off=false, items=[a, ß, 1, :], first=Default, marks={1=AsIs, :=Variables}))
+DefaultList(row=[Item(text=A, commit=AsKey), Item(text=B, commit=AsKey), Item(text=4, commit=Keypad(digit=4)), Item(text=a, commit=AsKey), Item(text=b, commit=AsKey)], symbols=[Item(text=@, commit=AsKey), Item(text=!, commit=AsKey), Item(text=¡, commit=AsKey)], first=Item(text=4, commit=Keypad(digit=4)), focus=2)
+ResolvedKey(id=t9/1, popup=Items(items=[Item(text=A, commit=AsIs)], labels=[A], inRow=-1, focus=0, own=-1, templates=[A]), first=Item(text=A, commit=AsIs), firstShown=A, swipe=Key(char=true, up=Empty, down=Command(command=Copy, asText=true, label=短), hasFirst=true), upMark=Empty, downMark=Icon(name=content-copy), corner=A, firstTemplate=A)
+59402 more, da73ddb2c35fc913c9538e6fec61837a7c7173df2301eb4475b557416ef21ded

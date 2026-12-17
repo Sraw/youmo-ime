@@ -12,7 +12,6 @@ import org.fcitx.fcitx5.android.engine.runtime.SchemeMigration
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
-import org.fcitx.fcitx5.android.engine.stroke.StrokeFilter
 
 /**
  * `conf/androidengine.conf`: the `AndroidEngineConfig` option table with fcitx's `Configuration` semantics, its
@@ -68,7 +67,7 @@ class EngineOptions {
     private val englishSuggest = Option(EngineSettings.ENGLISH_SUGGEST, Flag, TRUE)
     private val englishAutoSpace = Option(EngineSettings.ENGLISH_AUTO_SPACE, Flag, TRUE)
     private val candidateReading = Option(EngineSettings.CANDIDATE_READING, Names(ReadingStyle.entries.map { it.key }), ReadingStyle.OFF.key)
-    private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(StrokeFilter.SINGLES_RANGE), StrokeFilter.SINGLES.toString())
+    private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(EngineSettings.STROKE_SINGLES_RANGE), EngineSettings.DEFAULT_STROKE_SINGLES.toString())
     private val strokeMode = Option(EngineSettings.STROKE_MODE, Names(listOf(EngineSettings.STROKE_HEAD, EngineSettings.STROKE_PER_CHAR)), EngineSettings.STROKE_HEAD)
     private val auxCode = Option(EngineSettings.AUX_CODE, Names(listOf(EngineSettings.AUX_OFF, EngineSettings.AUX_ZIRANMA, EngineSettings.AUX_IMPORTED)), EngineSettings.AUX_OFF)
     private val shuangpinKeysShown = Option(EngineSettings.SHUANGPIN_KEYS_SHOWN, Flag, FALSE)
@@ -92,8 +91,8 @@ class EngineOptions {
 
     // each table's group, named as androidengine.cpp lists them; 笔画's too, 调频 on at first
     private val tables: Map<String, Group> = InputMethodCatalog.TABLES.mapValues { (_, method) ->
-        val options = if (method.options.roots != null) tableOptions + keyLabels(method.options.keyLabels) else tableOptions
-        Group(method.group, options, mapOf(TableSettings.HINT to flag(method.options.hint)))
+        val options = method.keyLabels?.let { tableOptions + keyLabels(it) } ?: tableOptions
+        Group(method.group, options, mapOf(TableSettings.HINT to flag(method.hint)))
     } + (InputMethodCatalog.STROKE to Group(EngineSettings.STROKE_GROUP, listOf(orderPolicy, offerWords), mapOf(TableSettings.ORDER_POLICY to TableSettings.ORDER_BY_USE)))
 
     /** In order; the two `ExternalOption`s are never saved. Internal: the schema's test reads what is declared. */

@@ -176,8 +176,6 @@ object BarIcons {
         "fcitx-remind-inactive" to Icon("prediction-off", Fallback.PredictionInactive),
     )
 
-    val ENGINE_ICONS: Set<String> get() = ENGINE.keys
-
     /** Read ahead when a theme is picked (the bar is made at once). */
     val BAR: List<Icon> = (
         listOf(TOOLBAR_EXPAND, TOOLBAR_COLLAPSE) + ToolbarButton.entries.map(::of) +

@@ -254,7 +254,11 @@ class InputView(
 
     override val undoAbove: View get() = keyboardView
 
-    override fun undoStrip(out: Rect): Boolean = codeStripRegion(out)
+    // a label makes way for the notice, not the notice for it: its buttons would move from under a finger
+    override fun undoStrip(out: Rect): Boolean = !preedit.label && codeStripRegion(out)
+
+    override fun noticePlaced() = placeCodeStrip()
+
     override val undoAnchorShowsCandidates: Boolean
         get() = kawaiiBar.view.displayedChild == KawaiiBarStateMachine.State.Candidate.ordinal
 
@@ -703,9 +707,10 @@ class InputView(
     private fun placeCodeStrip() {
         val strip = codeStrip ?: return
         if (strip.visibility == GONE) return
-        val moving = floatingController.moving
-        strip.visibility = if (moving) INVISIBLE else VISIBLE
-        if (moving) return
+        if (floatingController.moving) {
+            strip.visibility = INVISIBLE
+            return
+        }
         val bar = kawaiiBar.view
         bar.getLocationInWindow(barAt)
         val left = barAt[0] + bar.paddingLeft
@@ -716,17 +721,18 @@ class InputView(
         val (l, r) = pet?.boxAbove()?.takeIf { it.bottom > keyboardAt[1] - strip.height }?.let { RustNoticePlace.stripBeside(left, right, it.left, it.right) } ?: (left to right)
         val board = UndoChipPlacement.Box(l, keyboardAt[1], r, keyboardAt[1] + keyboardView.height)
         val room = UndoChipPlacement.Box(viewAt[0], viewAt[1] + (floatingPlacer?.topInset ?: 0), viewAt[0] + width, viewAt[1] + height)
-        strip.maxWidth = r - l
-        val place = RustNoticePlace.strip(board, room, strip.width, strip.height)
-        strip.below = place.below
-        val x = (place.x - viewAt[0]).toFloat()
-        val y = (place.y - viewAt[1]).toFloat()
-        if (strip.translationX != x || strip.translationY != y) {
-            strip.translationX = x
-            strip.translationY = y
-            // the touchable region is worked out again on the next traversal (onComputeInsets)
-            strip.requestLayout()
-        }
+        // down from over the code before the label goes by it
+        if (preedit.label) noticeOffCode(false)
+        strip.place(board, room, noticeAt?.takeIf { preedit.label }, noticeGap)
+        if (!preedit.label) noticeOffCode(true)
+    }
+
+    private var noticeOffCode = false
+
+    // a label, come or gone, moves it nowhere
+    private fun noticeOffCode(code: Boolean) {
+        if (!code && !noticeOffCode) return
+        noticeOffCode = code
         undoStripMoved()
     }
 
@@ -808,7 +814,7 @@ class InputView(
         strip.isVisible = strip.visibility == GONE
         // at once, not on the next frame: the touchable region of this one is worked out first
         placeCodeStrip()
-        if (!strip.isVisible) undoStripMoved()
+        if (strip.visibility == GONE) noticeOffCode(false)
     }
 
     fun codePlaceChanged() = preedit.codePlaceChanged()

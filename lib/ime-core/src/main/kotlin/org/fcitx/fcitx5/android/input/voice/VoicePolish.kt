@@ -353,7 +353,6 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         // a talk's end the recognizer marked itself: its mark stays, whatever it is
         private const val RECOGNIZED_MARKS = FUN_MARKS + "…"
 
-
         // a point inside a number or a word (3.5, e.g) is part of it
         private fun isFunMark(at: Int, length: Int, code: (Int) -> Int): Boolean {
             val c = code(at)
@@ -432,7 +431,7 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
     }
 }
 
-/** The model's I/O (voice-eval's `export_onnx.py`): ids `[CLS] text [SEP]`, logits a label each. */
+/** The model's I/O (voice-eval's `export_onnx.py`): ids `CLS text SEP`, logits a label each. */
 class VoicePolishVocab(vocab: List<String>, private val cls: Long, private val sep: Long, private val unk: Long) {
 
     private val ids = HashMap<Int, Long>(vocab.size * 2).apply {

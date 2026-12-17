@@ -123,6 +123,93 @@ impl SpelledForm {
 #[cfg(test)]
 mod tests {
     use super::SpelledForm;
+    use crate::learn::record::kinds;
+    use crate::pinyin::NineKeyLetters;
+    use crate::text::{Text, u16s};
+
+    fn shuangpin() -> Text {
+        kinds::shuangpin(&u16s("Ziranma"))
+    }
+
+    #[test]
+    fn a_code_spells_a_word_in_full_by_initials_in_part_or_not() {
+        use SpelledForm::{Full, Initials, Part};
+        let (full, sp) = (u16s(kinds::FULL), shuangpin());
+        let t9 = kinds::nine_keys(&u16s(&NineKeyLetters::standard().tag()));
+        let rows = [
+            (&full, "fenghua", "feng hua", Some(Full)),
+            (&full, "xi'an", "xi an", Some(Full)),
+            (&full, "fh", "feng hua", Some(Initials)),
+            (&full, "dianl", "dian le", Some(Part)),
+            (&full, "fengh", "feng hua", Some(Part)),
+            (&full, "feng'h", "feng hua", Some(Part)),
+            // zh typed whole: no key a syllable
+            (&full, "zhd", "zhi dao", Some(Part)),
+            (&t9, "3364482", "feng hua", Some(Full)),
+            (&t9, "34", "feng hua", Some(Initials)),
+            (&t9, "9443", "zhi dao", Some(Part)),
+            (&t9, "33644", "feng hua", Some(Part)),
+            (&sp, "fghw", "feng hua", Some(Full)),
+            (&sp, "fh", "feng hua", Some(Initials)),
+            (&sp, "fgh", "feng hua", Some(Part)),
+            // fewer keys than syllables, a syllable alone, no reading, and kinds of none
+            (&full, "f", "feng hua", None),
+            (&full, "f", "feng", None),
+            (&full, "fenghua", "", None),
+            (&kinds::table(&u16s("wubi")), "fh", "feng hua", None),
+            (&u16s(kinds::HANDWRITING), "x", "feng hua", None),
+            (&u16s(kinds::PREDICTION), "fh", "feng hua", None),
+        ];
+        for (kind, keys, reading, form) in rows {
+            let what = format!("{keys} for {reading:?} on {}", String::from_utf16_lossy(kind));
+            assert_eq!(SpelledForm::of(kind, &u16s(keys), &u16s(reading)), form, "{what}");
+        }
+    }
+
+    #[test]
+    fn keys_spell_a_word_if_they_start_its_syllables_in_turn() {
+        let (full, sp) = (u16s(kinds::FULL), shuangpin());
+        let t9 = kinds::nine_keys(&u16s(&NineKeyLetters::standard().tag()));
+        // the user's own: f on 2
+        let own = kinds::nine_keys(&u16s("abcf,de,ghi,jkl,mno,pqrs,tuv,wxyz"));
+        let rows = [
+            (&full, "fengh", "feng hua", true),
+            (&full, "feng'h", "feng hua", true),
+            (&full, "fh", "feng hua", true),
+            (&full, "dl", "dian le", true),
+            (&full, "fanh", "feng hua", false),
+            (&full, "fenghuan", "feng hua", false),
+            (&t9, "33644", "feng hua", true),
+            // 连按's letters
+            (&t9, "fengh", "feng hua", true),
+            (&t9, "34", "zhi dao", false),
+            (&own, "23644", "feng hua", true),
+            (&own, "33644", "feng hua", false),
+            // 双拼 is not looked at
+            (&sp, "xx", "feng hua", true),
+        ];
+        for (kind, keys, reading, spells) in rows {
+            let what = format!("{keys} for {reading} on {}", String::from_utf16_lossy(kind));
+            assert_eq!(SpelledForm::spells(kind, &u16s(keys), &u16s(reading)), spells, "{what}");
+        }
+    }
+
+    #[test]
+    fn the_fourteen_keys_spell_by_the_letters_of_their_groups() {
+        let keys = NineKeyLetters::g14();
+        let kind = kinds::keys(&u16s(&keys.tag()));
+        let typed = |letters: &str| keys.typings(&u16s(letters)).remove(0);
+        let (reading, fenghua) = (u16s("feng hua"), typed("fenghua"));
+        assert_eq!(SpelledForm::of(&kind, &fenghua, &reading), Some(SpelledForm::Full));
+        assert_eq!(SpelledForm::of(&kind, &typed("fh"), &reading), Some(SpelledForm::Initials));
+        assert!(SpelledForm::spells(&kind, &fenghua[..5], &reading));
+        assert!(!SpelledForm::spells(&kind, &typed("bu"), &reading));
+        assert_eq!(SpelledForm::nine_key_letters(&kind, typed("d")[0]), u16s("df"));
+        assert_eq!(SpelledForm::filed_under(&kind, &fenghua, &reading), Some(b'f' as u16));
+        // another tag is no grouped keyboard
+        let none = SpelledForm::nine_key_letters(&kinds::keys(&u16s("ab,c")), typed("a")[0]);
+        assert!(none.is_empty());
+    }
 
     #[test]
     fn a_long_nine_key_reading_is_walked_once_per_place() {

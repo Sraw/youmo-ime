@@ -139,7 +139,7 @@ class InputMethodSettingsTest {
             ),
             InputMethodCatalog.STROKE to listOf(TableSettings.ORDER_POLICY, TableSettings.OFFER_WORDS),
         ) + InputMethodCatalog.TABLES.mapValues { (_, method) ->
-            TableSettings.KEYS.toList() + InputMethodSettings.RESET_TABLE_ORDER + AppPrefs.TABLE_KEYBOARD_LAYOUT + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.options.roots != null })
+            TableSettings.KEYS.toList() + InputMethodSettings.RESET_TABLE_ORDER + AppPrefs.TABLE_KEYBOARD_LAYOUT + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.keyLabels != null })
         }.mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI || im == InputMethodCatalog.WUBI_PINYIN) keys + EngineSettings.WUBI_VERSION else keys }
         assertEquals(appInputMethods.toSet(), own.keys)
         appInputMethods.forEach { page ->

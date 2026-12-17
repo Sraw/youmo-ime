@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.dicttool
 
-import org.fcitx.fcitx5.android.engine.english.EnglishText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals

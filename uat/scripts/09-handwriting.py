@@ -168,8 +168,7 @@ def hw45(d):
     return f"关后留着「{p}」，点 q 先上屏 →「{t}」，编码「{q}」"
 
 
-case("HW-46", needs="jvm:InkOverTest.aFirstStrokeWhilePinyinHasSomethingTypedPutsItsFirstCandidateInThenWrites、"
-              "EnginesInkOverTest.aStrokeWhilePinyinIsTypedPutsItsFirstCandidateInThenIsWritten")(lambda d: None)
+case("HW-46", needs="jvm:EngineCasesUatTest.aStrokeWhilePinyinIsTypedPutsItsFirstCandidateInThenIsWritten")(lambda d: None)
 
 
 @case("HW-48", base="B0-手写", mutates="learn")
@@ -190,14 +189,11 @@ case("HW-49", needs="jvm:KeyHandwritingUatTest.notInAPasswordFieldNorEnglishNorQ
 case("HW-50", needs="jvm:KeyHandwritingUatTest.glideTypingWaitsWhileHandwritingIsOn、KeyHandwritingUatTest.aShortSwipeIsAStrokeNotTheKeysCorner、"
               "KeyHandwritingUatTest.strokeFilteringWaitsWhileHandwritingIsOn")(lambda d: None)
 
-case("HW-51", needs="jvm:EnginesHandwritingReadingsTest.aWrittenCharacterShowsItsReadingsTheWordsFirst、"
-              "EnginesHandwritingReadingsTest.aCharacterPinyinLooksUpAfterWritingShowsOneReading、"
-              "EnginesInkOverTest.pinyinsOwnCandidatesOfferPinningAfterWritingHandwritingsDoNot")(lambda d: None)
+case("HW-51", needs="jvm:EngineCasesUatTest.aWrittenCharacterShowsAllItsReadingsOneLookedUpItsOwn")(lambda d: None)
 
 
 case("HW-53", needs="jvm:KeyHandwritingUatTest.aFingerRestingThroughSeveralStrokesIsNoInk、KeyHandwritingUatTest.aThumbHoldingSpaceLetsTheLettersBeWrittenOn、"
-              "KeyHandwritingUatTest.theThumbLiftedMidStrokeLeavesTheStrokeAlone、KeyHandwritingUatTest.aFingerDownAndUpWhileWritingIsNotHeard、"
-              "GlideTouchTest.handwritingWithAThumbRestingEachDownOnTheLettersWritesAgain")(lambda d: None)
+              "KeyHandwritingUatTest.theThumbLiftedMidStrokeLeavesTheStrokeAlone、KeyHandwritingUatTest.aFingerDownAndUpWhileWritingIsNotHeard")(lambda d: None)
 
 
 @case("HW-54", mutates="learn", platforms="harmony", needs="harmony:画的键盘上写字")

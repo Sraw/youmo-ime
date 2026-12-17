@@ -4,8 +4,6 @@
  */
 package org.fcitx.fcitx5.android.dicttool
 
-import org.fcitx.fcitx5.android.engine.lattice.TextWords
-
 /** Bigrams and trigrams for [KneserNey] and [Mixer]: word ids below [start], a virtual start no n-gram is kept from. */
 interface NgramCounts {
     val start: Int
@@ -18,12 +16,14 @@ interface NgramCounts {
     val sentenceStart: Int get() = -1
 }
 
+// the longest word the engine looks for in text (its TextWords): a few names are longer
+private const val LONGEST = 8
+
 /** N-gram counts of chat text split into [model]'s likeliest words, each run counted from a virtual [start]. */
 class ChatCounts(private val model: ArpaModel) : NgramCounts {
 
     private val ids = WordIds(model.words)
-    // as the engine reads text (TextWords): a few names are longer
-    private val longest = minOf(TextWords.MAX_WORD, model.words.maxOf { it.length })
+    private val longest = minOf(LONGEST, model.words.maxOf { it.length })
 
     init {
         // the start's id must fit a key as well, and not wrap round to word 0

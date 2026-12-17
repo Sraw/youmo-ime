@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin HandwritingSession's steps, alone and under an InkOver (`parity/handwriting-session/`, recorded by
-//! ime-eval's HandwritingSessionParityTest over the handwriting goldens' made-up data, the recognizer's readings
+//! The Kotlin HandwritingSession's steps, alone and under an InkOver (`parity/handwriting-session/` over the handwriting goldens' made-up data, the recognizer's readings
 //! made up), held to the Rust session's byte for byte.
 
 use std::path::PathBuf;
@@ -27,11 +26,7 @@ fn check(name: &str) {
     let expected = std::fs::read_to_string(parity(&file)).expect(&file);
     let mut actual = String::new();
     session_dump::run(&data, &script(&expected), &mut actual);
-    // the first line that differs, not the whole file
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "{file} line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "{file}: lines");
+    youmo_golden::hold(parity(&file), &actual);
     assert!(expected.lines().count() > 1000, "{file}: too few lines to say much");
 }
 

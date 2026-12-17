@@ -104,7 +104,7 @@
 <!-- learning: U-31 D11 -->
 - **前提**：B0-英文。
 - **操作**：打 t e h，点候选里原样的「teh」上屏；再打 t e h，点空格。
-- **预期**：最后一次 teh 空格不再被改，框里末尾是「teh 」（有改正时点原样的词，和上屏后退格改回一样，见 EN-04、docs/other-input-methods.md）；英文词库的"不再自动改的词"里有 teh。只是打过几次、没改回过的词照样会被改，这一条由单元测试 `EnglishUserTest.aWordTypedTwiceIsCorrectedStill` 管，设备上打不出"不经改正就上屏的 teh"。
+- **预期**：最后一次 teh 空格不再被改，框里末尾是「teh 」（有改正时点原样的词，和上屏后退格改回一样，见 EN-04、docs/other-input-methods.md）；英文词库的"不再自动改的词"里有 teh。只是打过几次、没改回过的词照样会被改，这一条由 Rust `a_word_typed_twice_is_corrected_still_and_one_a_correction_was_taken_back_from_is_not` 管，设备上打不出"不经改正就上屏的 teh"。
 - **JVM**：`EnglishUatTest.theWordAsTypedPickedCountsAsACorrectionTakenBack`（:lib:ime-eval:uatTest，真数据：打字和词库这一半）、`WordsPagesUatTest.anEnglishWordNoLongerCorrectedIsMarkedAndCorrectedAgainOnATap`（英文词库里 teh 那一行写着不再自动改）；设备上不跑。
 
 
@@ -113,56 +113,56 @@
 - **前提**：B0-英文。
 - **操作**：打 t h，长按候选里的「the」，看菜单，选 **屏蔽**，确认；清空，打 t h；再打 t h w，按空格；然后在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复「the」，再打 t h w，按空格。再打 i p h o n e，长按候选「iPhone」屏蔽，看屏蔽的词里它那一行。
 - **预期**：菜单里有 **屏蔽**；屏蔽后 t h 的候选里没有「the」，`thw` 空格不再改成「the 」（改成下一个最可能的词，比如 they）；屏蔽的词里列着「the」（没有拼音），那一行写「英文 · 全小写的词不分大小写屏蔽」；「iPhone」那一行写「英文 · 只屏蔽这样写的大小写」；恢复后 t h 下又有「the」，`thw` 空格又改成「the 」。屏蔽前长按英文候选、点屏蔽后，词确实被屏蔽（英文候选的长按动作以前走不到引擎：见下面 JVM）。原样打的那个候选（最左边紧挨着的 th）长按没有屏蔽。
-- **JVM**：`EnglishUatTest.aWordBlockedIsNoLongerCompletedNorCorrectedTo`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）、`EnginesEnglishBlockTest`（补全、改正、滑行的其他词、撤销、存进用户目录 words.en.blocked、在设置里恢复、备份恢复）、`EnglishSessionTest.aPredictionBlockedIsNotPredictedTillUnblocked`（联想）。设备上跑过（2026-11-08，emulator-5574）。
+- **JVM**：Rust `an_english_word_blocked_is_not_completed_till_unblocked_in_the_settings`（屏蔽后点提示条的撤销，词又补全）、`EnglishUatTest.aWordBlockedIsNoLongerCompletedNorCorrectedTo`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）。设备上跑过（2026-11-08，emulator-5574）。
 
 ### EN-28 [P1] 九键的首词、滑行的其他词也能屏蔽
 <!-- learning: U-82 -->
 - **前提**：B0-英文；九键那步切到英文九键，滑行那步在 **通用输入** 的 **在键上划** 里选 **滑行输入**。
 - **操作**：九键按 8 4 3，长按候选「the」选 **屏蔽**；清空再按 8 4 3。全键盘划 h-e-l-o（上屏「hello 」），长按候选里的「help」选 **屏蔽**，再点剩下的另一个词；再划一次，长按第一个候选「hello」。
 - **预期**：843 的「the」能屏蔽，之后 843 不再给「the」；「help」从候选里消失，其余还在，点的词替换掉「hello 」；滑行已上屏的那个词（第一个候选）长按没有 **屏蔽**。
-- **JVM**：`EnglishBlockOffersTest`；设备上不跑。
+- **JVM**：`EngineCasesUatTest.theNineKeysFirstAndAGlidesOthersCanBeBlocked`；设备上不跑。
 
 ### EN-29 [P2] 英文候选长按：没有读音行，菜单和以前一样
 - **前提**：B0，英文。
 - **操作**：打 hello，长按「hello」。
 - **预期**：第一行是「hello」本身，没有读音、没有 ›；菜单项和以前一样。
-- **JVM**：ime-core `EnginesWordCardTest`（英文没有卡）；app `CandidateMenuUatTest.noReadingLineWhereTheEngineHasNoCard`；设备上不跑。
+- **JVM**：app `CandidateMenuUatTest.noReadingLineWhereTheEngineHasNoCard`；设备上不跑。
 
 ### EN-30 [P1] 全键盘英文：按偏的键看落点，点在边上改成旁边的键，点在正中不改
 - **前提**：B0-英文。
 - **操作**：在「普通文本」框打 hi、空格，点一下 Shift，再打 s t e b e，其中 `b` 点在键的左边缘（离 `v` 近的那一侧，从左边量键宽的 5% 处），按空格；删光，照样打 hi、空格、Shift、s t e b e，每个键都点在正中，按空格。
 - **预期**：第一次上屏「hi Steve 」：点在边上的 `b` 按 `v` 读。第二次上屏「hi Stebe 」：自己打了大写的词当名字看，只有按到旁边键时才改，点在正中的 `b` 不算按偏，照打的留着。落点没传到时两次都会改成 Steve，所以两次结果不同才说明落点读到了。全键盘英文以前按一张固定的相邻键表算按偏，现在看落点。
-- **JVM**：`EnglishTouchTest.aNameTypedWithAKeyBesideIsCorrectedByWhereItWasTapped`（本例的步骤：Stebe 的 b 靠 v 点改成 Steve，正中点留 Stebe，没有落点也改成 Steve）、`EnglishTouchTest.whereAKeyWasTappedSaysWhetherItWasTheOneBeside`（`maxCorrection` 收紧时的同一规则：点在边上改成 hello，点在正中不改，没有落点时照旧按相邻键改）、`EnglishDecoderTest.aTapsPlaceSetsWhatTheKeyBesideItCosts`；设备上照跑（落点要真的点出来）。
+- **JVM**：`EnglishUatTest.aNameIsCorrectedByAKeyTappedAtItsEdgeAndLeftByOneTappedInItsMiddle`（:lib:ime-eval:uatTest，真数据；落点没传到时也改成 Steve）；设备上照跑（落点要真的点出来）。
 
 ### EN-31 [P1] 九键英文：数字键贴着旁边键的边点，也按那个键猜词
 - **前提**：B0-英文；在 **输入法 → 英文** 里把 **键盘** 选成「九键」（九键英文打法是预测），回到「普通文本」框切到英文。
 - **操作**：按 9，再点 5 键贴着左边缘（靠 4 的那一侧，离边不到键宽的 1/10，越贴边越好），再按 3 6，看框里正在打的词和候选；删光，9 5 3 6 都点在正中，再看框里。
 - **预期**：第一次框里正在打的是「when」（9436，4 按成了 5），首选是 when；第二次是每个键的第一个字母「wjdm」（9536 对不上任何词）。点得离边超过 1/10 键宽就不再当成按偏。按原样就对得上词的（比如 4356 是 helm），按偏读出的词通常不给。
-- **JVM**：`EnglishUatTest.aNineKeyTappedAtTheEdgeOfTheNextIsReadAsIt`（:lib:ime-eval:uatTest，真数据：贴边 when，正中和离边 1/10 键宽之外 wjdm），`EnglishNineKeysTest.aDigitTappedAtTheEdgeOfTheNextIsReadAsThatOneToo`、`EnglishDecoderTest.onTheNineKeysADigitTappedByTheNextIsItsLettersToo`、`EnglishDecoderTest.aSlipOnTheNineKeysCostsMoreWhereTheKeysAsTypedSpellAWord`，app `NeighbourTouchTest.englishsNineKeysDigitsGoWithTheirPlace`（九键英文的数字键带着落点交给引擎）；设备上照跑（落点要真的点出来）。
+- **JVM**：`EnglishUatTest.aNineKeyTappedAtTheEdgeOfTheNextIsReadAsIt`（:lib:ime-eval:uatTest，真数据：贴边 when，正中和离边 1/10 键宽之外 wjdm），app `NeighbourTouchTest.englishsNineKeysDigitsGoWithTheirPlace`（九键英文的数字键带着落点交给引擎）；设备上照跑（落点要真的点出来）。
 
 ### EN-32 [P1] 普通文本框里打邮箱：点号后面不加空格
 - **前提**：B0-英文。
 - **操作**：在「普通文本」框（不是邮箱框）打 me，在 `a` 上往上滑打出 `@`，再打 qq，按 **.**，打 com，按空格。
 - **预期**：框里是「me@qq.com 」：`.` 前后都没有空格，qq 和 com 原样上屏、不被改正（空格结束地址时也不改；打 com 时候选栏最左边就是 com）。光标前这一串（从上一个空格起）含 `@` 时，`.` 和 `@` 一样只是地址里的一个字。以前是「me@qq. com 」，要自己删空格。邮箱框里本来就按键直接上屏，不经过这里。
-- **JVM**：`EnglishAddressTest.aDotInAnEmailEndsTheWordAsTypedWithNoSpace`、`EnglishAddressTest.anAddresssWordIsNeitherCorrectedNorLearned`、`EnglishAddressTest.aSentenceEndingInAnAddressGetsNoSpaceAfterItsDot`；设备上照跑。
+- **JVM**：`EngineCasesUatTest.anAddressTypedInAPlainFieldIsLeftAsTyped`；设备上照跑。
 
 ### EN-33 [P2] 普通文本框里打网址：www. 后面不加空格
 - **前提**：B0-英文。
 - **操作**：在「普通文本」框打 www，按 **.**，打 qq，按 **.**，打 com，按空格。
 - **预期**：框里是「www.qq.com 」。光标前这一串是 `www`、以 `www.` 开头或含 `://`（`https://` 后面）时也一样；只是 `example.com` 这样前面没有 `www`、`@`、`://` 的，`.` 仍当句号（后面加空格），分不出来。
-- **JVM**：`EnglishAddressTest.aWebAddressTypedByKeysIsOne`（按键打出的 `www.`、`https://`）、`EnglishAddressTest.aLongWebAddressIsOneToItsEnd`；设备上照跑。
+- **JVM**：`EngineCasesUatTest.anAddressTypedInAPlainFieldIsLeftAsTyped`；设备上照跑。
 
 ### EN-34 [P2] 地址里点了候选（自动加了空格）再按点号：空格收回，后面照样是地址
 - **前提**：B0-英文。
 - **操作**：在「普通文本」框打 me，`a` 上滑打 `@`，打 hel，点候选「help」；再按 **.**，打 co，按 **.**，打 uk，按空格。
 - **预期**：点候选后框里「me@help 」（候选照常带空格）；按 `.` 后这个空格去掉，成「me@help.」；接着打的仍算地址，最后是「me@help.co.uk 」：第二个点号后面也没有空格，co、uk 不被改正。
-- **JVM**：`EnglishAddressTest.theOwnSpaceTakenBackInsideAnAddressLeavesItOne`；滑行接在地址的点号后面也不加空格：`EnglishAddressTest.aGlideAfterAnAddresssDotHasNoSpaceBefore`；设备上照跑。
+- **JVM**：`EngineCasesUatTest.anAddressTypedInAPlainFieldIsLeftAsTyped`；设备上照跑。
 
 ### EN-35 [P1] 地址后面接着打句子：句号照旧带空格
 - **前提**：B0-英文。
 - **操作**：在「普通文本」框打 me@qq.com（同 EN-32），按空格，打 hi，按 **.**。
 - **预期**：框里是「me@qq.com hi. 」：空格之后是新的一串，不再算地址，句号后面照常自动加空格。
-- **JVM**：`EnglishAddressTest.theAddressEndsAtASpaceAnAtDeletedOrTheCursorMoved`（空格、删掉 `@`、光标移走、紧接着打的汉字都结束地址）；设备上照跑。
+- **JVM**：`EngineCasesUatTest.anAddressTypedInAPlainFieldIsLeftAsTyped`；设备上照跑。
 
 ### EN-36 [P1] 搜索框、带下拉补全的框里照常提示和改正
 - **前提**：B0-英文。

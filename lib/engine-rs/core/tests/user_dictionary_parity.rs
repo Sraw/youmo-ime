@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Merged dictionaries both ways (`parity/user/dict-N.src`, `.ymd` and `dict.tsv`, recorded by ime-eval's
-//! UserDictionaryParityTest): the Rust compiler makes Kotlin's bytes of the same sources, and the Rust reader reads in
+//! Merged dictionaries both ways (`parity/user/dict-N.src`, `.ymd` and `dict.tsv`): the Rust compiler makes Kotlin's bytes of the same sources, and the Rust reader reads in
 //! Kotlin's bytes what the Kotlin reader does.
 
 use std::fmt::Write;
@@ -60,25 +59,20 @@ fn rust_compiles_and_reads_dictionaries_as_kotlin_does() {
         let lines: Vec<&[&str]> = sources.iter().map(|(_, l)| l.as_slice()).collect();
         let names: Vec<&str> = sources.iter().map(|(name, _)| *name).collect();
         let made = compile(&lines, "parity\nstamp", "base\r1", &base, &names);
-        let expected = std::fs::read(parity(&format!("user/dict-{n}.ymd"))).ok();
+        let path = parity(&format!("user/dict-{n}.ymd"));
         match made {
             Err(e) => {
                 writeln!(dump, "!\t{e}").unwrap();
-                assert!(expected.is_none(), "dict-{n}: Kotlin compiled it");
+                assert!(!path.exists(), "dict-{n}: compiled when recorded");
             }
             Ok(made) => {
                 writeln!(dump, "=\t{}\t{}\t{}", made.words, made.in_base, made.unread).unwrap();
-                let expected = expected.expect("Kotlin's bytes");
-                assert!(made.bytes == expected, "dict-{n}.ymd: other bytes");
-                let words: Vec<String> = source_words(&expected).iter().map(|(k, v)| format!("{k}={v}")).collect();
+                youmo_golden::hold_bytes(&path, &made.bytes);
+                let words: Vec<String> = source_words(&made.bytes).iter().map(|(k, v)| format!("{k}={v}")).collect();
                 writeln!(dump, "S\t{}", words.join("\t")).unwrap();
-                read(&expected, if n == CASES - 1 { BIG_EVERY } else { 1 }, &mut dump);
+                read(&made.bytes, if n == CASES - 1 { BIG_EVERY } else { 1 }, &mut dump);
             }
         }
     }
-    let expected = std::fs::read_to_string(parity("user/dict.tsv")).expect("parity/user/dict.tsv");
-    for (i, (e, a)) in expected.lines().zip(dump.lines()).enumerate() {
-        assert_eq!(e, a, "dict.tsv line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), dump.lines().count(), "dict.tsv: lines");
+    youmo_golden::hold(parity("user/dict.tsv"), &dump);
 }

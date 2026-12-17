@@ -157,7 +157,7 @@
 - **前提**：B0-横屏，「普通文本」框。
 - **操作**：打 yinhang，长按「银行」，点读音行，点「行」；换悬浮键盘再做一遍。
 - **预期**：停靠时词卡左边是整词和字行，右边是上屏、复制；点开的字卡也是两列，「‹ 银行」在左列顶上。横屏展开后菜单项在卡下面，往下滑；菜单的滚动条一直显示（不淡出）。悬浮键盘上都是一列。
-- **JVM**：app `CandidateMenuUatTest.inLandscapeTheWordCardIsTwoColumnsWithLinesUnderIt`（图 `word_card_land`）、`CandidateMenuUatTest.onTheFloatingKeyboardTheWordCardIsOneColumn`；ime-core `CardNavTest`、`CharCardLayoutTest`；设备上不跑。
+- **JVM**：app `CandidateMenuUatTest.inLandscapeTheWordCardIsTwoColumnsWithLinesUnderIt`（图 `word_card_land`）、`CandidateMenuUatTest.onTheFloatingKeyboardTheWordCardIsOneColumn`；设备上不跑。
 
 ## 宽屏算横屏（折叠屏、平板竖拿）
 
@@ -282,6 +282,12 @@
 - **预期**：竖拿是普通的整块键盘；横拿分体（G 两边都有）；转回竖屏又是整块。和 0.6.0 默认的样子一样。
 - **JVM**：`KeyboardStyleUatTest.notSetTurnedSplits`（没设过、851 dp 宽横屏：分体）、`KeyboardStyleUatTest.notSetUprightIsWhole`（竖屏：整块铺满）；设备上不跑。
 
+### LS-81 [P1] 来回转屏：每次都换成当时那个方向的样式（Android 12 及以下）
+- **前提**：B0-九键（竖屏、横屏键盘样式都没设过），Android 12 或更低（12L 起系统的做法不同，照样要对），手机横屏宽 ≥ 600 dp。
+- **操作**：竖拿点「普通文本」框；转到横屏，点 🌐 切到英文；转回竖屏；收起键盘再点框；再转一个来回。竖拿切回拼音，按 6、4（ni） 不选，再转一个来回。最后把 **横屏键盘样式** 选成"悬浮"，再转一个来回。
+- **预期**：横屏时英文分体，每次转回竖屏都是整块的（G 只有一个），高度和转之前一样；打到一半的 ni 和候选还在；选了悬浮后横屏悬浮，转回竖屏停在底部、铺满。
+- **JVM**：`KeyboardStyleUatTest.eachTurnIsSeenWhereTheSystemReusesItsConfiguration`（系统把同一个 Configuration 就地改了再给：转两个来回，分体、整块交替，打的拼音不结束）、`KeyboardStyleUatTest.floatingTurnedIsDockedAgainUprightWhereTheSystemReusesItsConfiguration`（横屏悬浮，转回竖屏停靠）；设备上不跑。
+
 ### LS-40 [P1] 横屏悬浮、竖屏停靠，各记各的
 - **前提**：B0-设置，**竖屏键盘样式** 选"普通"，**横屏键盘样式** 选"悬浮"。
 - **操作**：竖拿点「普通文本」框；转到横屏；再转回竖屏；重开手机后再横拿一次。
@@ -332,7 +338,7 @@
 - **前提**：常见手机（1080×2340@440，393×851 dp），B0；宿主是 webview_shell 打开 uat 的测试页 `fields.html`。
 - **操作**：横屏，点 textarea；三键导航、手势导航各看一次；手势导航时打 `nihao` 不选。
 - **预期**：三键导航时键盘约 232 dp、每行约 48 dp、应用窗口约 137 dp（网页 innerHeight 约 65）；手势导航时键盘约 249 dp、每行约 40 dp、应用窗口至少 120 dp（网页至少 48）。打拼音时浮在上方的编码行盖住应用最下面 18 dp，输入框所在那一行仍看得见。
-- **JVM**：ime-core `KeyboardHeightCapTest.whereTheFloorBindsTheKeysGiveWay`（可用 321 dp → 键区 161）、app `ImeRoomViewTest.theAppKeeps120dpUnderTheBar`、`ImeRoomViewTest.theBarsInsetsComingWorkTheKeysOutAgain`（导航条的高后到时按键重算，差 1 dp 以内不重算）；设备上的数是 2026-11-14 在模拟器上量的（API 29/33/34/36，见 061-landscape-height-impl-report），不在每次 UAT 里跑。
+- **JVM**：app `ImeRoomViewTest.theAppKeeps120dpUnderTheBar`、`ImeRoomViewTest.theBarsInsetsComingWorkTheKeysOutAgain`（导航条的高后到时按键重算，差 1 dp 以内不重算）；设备上的数是 2026-11-14 在模拟器上量的（API 29/33/34/36，见 061-landscape-height-impl-report），不在每次 UAT 里跑。
 
 ### LS-48 [P1] 横屏「很高」
 - **前提**：同 LS-47，**键盘高度** 选"很高"。
@@ -350,13 +356,13 @@
 - **前提**：`wm size 720x1280` + `wm density 320`（360×640 dp），手势导航，B0。
 - **操作**：横屏点「普通文本」框；把 **编码行** 改成「嵌在键盘里」并换成拼音 14 键再看；换成注音再看；再在 Chrome 打开一个全屏网页视频页的输入框（状态栏隐藏）看；测完 `wm size reset; wm density reset`。
 - **预期**：每行 36 dp、字正常大小、应用约 104 dp；编码行嵌在键盘里、14 键时每行仍 36、应用约 72 dp；注音每行 36（5 行）、应用约 68 dp；全屏应用里每行约 38、键盘约 240 dp、应用约 120 dp。
-- **JVM**：`KeyboardHeightCapTest.theRowsWinOverTheFloor`、`ImeRoomViewTest.aSmallPhonesZhuyinKeepsItsFiveRows`（注音 5 行 × 36 dp，比 4 行的拼音多占应用）、`ImeRoomTest.flushAndFullScreenAndASideBar`（全屏时不减状态栏）、`LowLandscapeScreenshotTest`（每行 36 dp、28 dp 时符号、表情、剪贴板、语音、展开候选、数字键盘和注音的截图）；设备上的数是 2026-11-14 在模拟器上量的（API 29/33/34/36，见 061-landscape-height-impl-report），不在每次 UAT 里跑。
+- **JVM**：`ImeRoomViewTest.aSmallPhonesZhuyinKeepsItsFiveRows`（注音 5 行 × 36 dp，比 4 行的拼音多占应用）、`LowLandscapeScreenshotTest`（每行 36 dp、28 dp 时符号、表情、剪贴板、语音、展开候选、数字键盘和注音的截图）；设备上的数是 2026-11-14 在模拟器上量的（API 29/33/34/36，见 061-landscape-height-impl-report），不在每次 UAT 里跑。
 
 ### LS-51 [P2] 五档依次变高，切样式、转屏不跳
 - **前提**：大手机（`wm size 1344x2992` + `wm density 480`，448×997 dp），三键导航，B0。
 - **操作**：横屏，**键盘高度** 依次选五档；标准档时在普通、分体、单手之间切换；转屏 20 次（每次回到横屏）。
 - **预期**：五档每行依次约 34/41/48/54/59 dp；切样式时高度不变、不跳动；转屏时键盘不先矮后高（不往上滑一截）。
-- **JVM**：ime-core `KeyboardHeightLevelsTest.turnedALevelIsARowOfTheTable`、`KeyboardSizesTest.turnedTheRowIsTheSameOnEveryScreenOfAKind`；转屏看设备。
+- **JVM**：Rust `turned_a_level_is_a_row_of_the_table`、`turned_the_row_is_the_same_on_every_screen_of_a_kind`；转屏看设备。
 
 ## 横屏的展开候选
 
@@ -403,7 +409,7 @@
 ### LS-58 [P1] 打开「横屏时铺到刘海下面」：带刘海或挖孔的手机横过来，键盘铺到刘海那一边的屏幕边上
 - **前提**：B0，**外观 → 大小与样式** 里打开 **横屏时铺到刘海下面**（默认关）；模拟器模拟挖孔屏（`adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.hole`），关掉自动旋转，真的把屏幕转过来（`settings put system user_rotation 1`，再 `3`），不用 B0-横屏的改分辨率。
 - **操作**：两个方向各在测试页的「普通文本」框弹出键盘，截图。测完转回竖屏（`user_rotation 0`）、关掉挖孔（`cmd overlay disable …hole`）。
-- **预期**：两个方向键盘都从刘海那一边的屏幕边上开始（转 90° 时键盘左边贴着屏幕左边，转 270° 时右边贴着屏幕右边），和导航栏那一边之间没有露出一条后面应用的画面；刘海可以压在键上，键上的字不躲开它（修好前键盘在刘海那一边让出约 136 px，露出一条应用）。竖着时照旧让开状态栏里的刘海。
+- **预期**：两个方向键盘都从刘海那一边的屏幕边上开始（转 90° 时键盘左边贴着屏幕左边，转 270° 时右边贴着屏幕右边），和导航栏那一边之间没有露出一条后面应用的画面；刘海可以压在键上，键上的字不躲开它（修好前键盘在刘海那一边让出约 136 px，露出一条应用）。竖着时照旧让开状态栏里的刘海（应用藏起状态栏时看 LS-80）。
 - **JVM**：`LandscapeUatTest.theKeyboardsWindowGoesUnderACutout`（输入法窗口的刘海模式：API 30 起 ALWAYS，API 29 SHORT_EDGES）、`KeyboardScreensTest`（横屏的键盘宽度不再减去刘海）；设备上照跑（真的窗口和 insets）。
 
 ### LS-59 [P1] 「横屏时铺到刘海下面」关着（默认）：按键让开刘海，那一条是键盘背景，不露出应用
@@ -411,6 +417,12 @@
 - **操作**：两个方向各在测试页的「普通文本」框弹出键盘，截图；再到 **外观 → 大小与样式** 打开 **横屏时铺到刘海下面**，两个方向再各截一张；最后关掉它，转回竖屏、关掉挖孔。
 - **预期**：关着时，转 90° 键盘的按键从挖孔右边开始（键盘左边离屏幕左边约一个挖孔宽），转 270° 按键到挖孔左边为止；挖孔那一条是键盘的背景色，不是后面应用的画面，候选栏、工具栏也让开那一条。打开后和 LS-58 一样按键铺到屏幕边上。竖着时两种都照旧让开状态栏里的刘海。
 - **JVM**：`KeyboardScreensTest.turnedTheKeysKeepClearOfTheCutoutsStrip`（横屏的键盘宽度减去刘海那一条）；设备上照跑（真的 insets、截图看那一条的颜色）。
+
+### LS-80 [P1] 竖着拿、应用藏起状态栏：键盘弹出时屏幕最上面没有一条浅色
+- **前提**：B0；有刘海的手机竖着拿，或模拟器模拟刘海（`adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall`）；装了输入测试台，用它的全屏页竖着打开（`am start -n org.fcitx.fcitx5.android.testbed/.VideoActivity --ez upright true`：黑底，状态栏藏起来；再加 `--ez light true` 是白底），像藏起状态栏的浏览器。Android 10–14 上才看得出对错（系统从 Android 15 起不画这一条）：`UAT_AVD` 用一台 API 35 以下、带测试页浏览器的模拟器跑（`system-images;android-33;default;arm64-v8a` 自带；`youmo29` 没有，手工照做）。
+- **操作**：黑底、白底各一次：点底部的弹幕框弹出键盘，截图；返回收起，再截图。
+- **预期**：两张图屏幕最上面（刘海那么高的一条）颜色一样，都是应用自己的黑色、白色；键盘弹出时没有多出一条浅色（修好前是一条 #F2F0F4 这样的浅灰，深色应用上很显眼）。
+- **JVM**：`LandscapeUatTest.theKeyboardsWindowPaintsNoStripUnderTheCutout`（输入法窗口的状态栏颜色透明、不加对比底色，停靠、悬浮、重新开始输入都一样；修好前在 API 29 上不过）、`LandscapeUatTest.uprightTheKeyboardsWindowStaysBelowACutout`（竖着时窗口用默认的刘海模式，转横跟着换；刘海在键旁边的照旧铺过去）；设备上照跑（真的窗口和 insets）。
 
 ### LS-73 [P0] 鸿蒙：打拼音打到一半折叠、展开，编码还在
 - **前提**：鸿蒙，B0，折叠屏模拟器（Mate X7）。

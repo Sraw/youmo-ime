@@ -13,9 +13,9 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
-import org.fcitx.fcitx5.android.scene.theme.KeyboardSizes as ThemeSizes
 import org.fcitx.fcitx5.android.scene.theme.Twin
 import org.fcitx.fcitx5.android.uat.PrefsRule
+import org.fcitx.fcitx5.android.uat.Shipped
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,6 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import splitties.dimensions.dp
+import org.fcitx.fcitx5.android.scene.theme.KeyboardSizes as ThemeSizes
 
 /** A theme's size followed by default, a level picked over it, the cap ([KeyboardHeightCap]) last either way. */
 @RunWith(RobolectricTestRunner::class)
@@ -124,7 +125,7 @@ class KeyboardAreaTest {
         // 90% asked: the app keeps 120 dp of the room predicted
         val room = KeyboardArea.predictedRoom(KeyboardArea.screen(ctx))
         val keys = KeyboardArea.keysHeight(ctx, 0)
-        assertEquals(ctx.dp(KeyboardHeightCap.MIN_APP_DP), room - bars - ctx.dp(10) - keys)
+        assertEquals(ctx.dp(Shipped.MIN_APP_DP), room - bars - ctx.dp(10) - keys)
         assertTrue(keys < KeyboardArea.requestedHeight(ctx))
         assertTrue(room < screen)
     }

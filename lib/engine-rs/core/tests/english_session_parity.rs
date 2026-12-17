@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin English session driven by scripts over the made-up `english.data` (`parity/english-session/`,
-//! recorded by ime-eval's EnglishSessionParityTest), held to the Rust session's byte for byte.
+//! The Kotlin English session driven by scripts over the made-up `english.data` (`parity/english-session/`), held to the Rust session's byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::english::{EnglishData, session_dump};
@@ -23,11 +22,7 @@ fn check(name: &str) {
         .collect();
     let mut actual = String::new();
     session_dump::run(&data, &script, &mut actual);
-    // the first line that differs, not the whole file
-    for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-        assert_eq!(e, a, "{name} line {}", i + 1);
-    }
-    assert_eq!(expected.lines().count(), actual.lines().count(), "{name}: lines");
+    youmo_golden::hold(parity("english-session").join(name), &actual);
     assert!(expected.lines().count() > 1000, "{name}: too few lines to say much");
 }
 

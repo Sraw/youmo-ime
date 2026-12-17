@@ -348,6 +348,7 @@ pub fn matches(item: &Words, habit: &Words) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::learn::record::words;
     use crate::text::{Text, u16s};
 
     struct NoHabits;
@@ -393,5 +394,124 @@ mod tests {
         // spelt as the code only at the 17th: as if none
         assert_eq!(placed(&[16, 18]), Some(IMPORTS_AFTER));
         assert_eq!(placed(&[]), Some(IMPORTS_AFTER));
+    }
+
+    /// Uses and first uses, corrections and [Spelled] counts by text.
+    #[derive(Default)]
+    struct Learned {
+        pinned: Option<Words>,
+        first: Option<Words>,
+        uses: Vec<(&'static str, i32, i64)>,
+        corrections: Vec<(&'static str, i32)>,
+        spelled: Vec<(&'static str, i32, i32)>,
+    }
+
+    impl View for Learned {
+        fn pinned(&self, _: &Code) -> Option<Words> {
+            self.pinned.clone()
+        }
+        fn first(&self, _: &Code, _: &[u16]) -> Option<Words> {
+            self.first.clone()
+        }
+        fn uses(&self, _: &Code, words: &Words) -> i32 {
+            self.uses.iter().find(|(t, ..)| u16s(t) == words.text).map_or(0, |u| u.1)
+        }
+        fn corrections(&self, _: &Code, words: &Words) -> i32 {
+            self.corrections.iter().find(|(t, _)| u16s(t) == words.text).map_or(0, |c| c.1)
+        }
+        fn first_use(&self, _: &Code, words: &Words) -> i64 {
+            self.uses.iter().find(|(t, ..)| u16s(t) == words.text).map_or(0, |u| u.2)
+        }
+        fn mine_order(&self, _: &[u16]) -> i64 {
+            -1
+        }
+        fn spelled(&self, _: &[u16], words: &Words) -> Spelled {
+            let of = self.spelled.iter().find(|(t, ..)| u16s(t) == words.text);
+            of.map_or(Spelled::NONE, |s| Spelled { full_uses: s.1, initials_corrections: s.2 })
+        }
+    }
+
+    fn ranked(keys: &str, items: &[(&'static str, &str)], view: &Learned) -> Vec<(&'static str, Tier)> {
+        let items: Vec<Item<&str>> =
+            items.iter().map(|&(t, reading)| Item::new(t, Words::of(u16s(t), u16s(reading)))).collect();
+        let code = Code::new(u16s("qp"), u16s(keys));
+        rank(&items, &code, &[], view, false, false).iter().map(|r| (*r.value(), r.tier)).collect()
+    }
+
+    #[test]
+    fn a_word_corrected_to_is_first_after_any_word_only_if_used_more_and_neither_is_one_character() {
+        let item = |t: &'static str| Item { single: t.chars().count() == 1, ..Item::new(t, words(t, "")) };
+        let rows = [
+            // (the decoder's first, its uses), (the corrected one, its uses, its corrections), the first
+            (("知道", 0), ("指导", 2, 2), "指导"),
+            (("知道", 1), ("指导", 2, 2), "指导"),
+            (("知道", 2), ("指导", 2, 2), "知道"),
+            (("知道", 10), ("指导", 2, 2), "知道"),
+            (("知道", 0), ("指导", 2, 1), "知道"),
+            (("的", 0), ("地", 5, 3), "的"),
+            (("先", 0), ("西安", 5, 3), "先"),
+            (("西安", 0), ("先", 5, 3), "西安"),
+        ];
+        for ((v, v_uses), (w, uses, corrections), first) in rows {
+            let view = Learned {
+                uses: vec![(v, v_uses, 1), (w, uses, 2)],
+                corrections: vec![(w, corrections)],
+                ..Learned::default()
+            };
+            let items = [item(v), item(w)];
+            let order = rank(&items, &Code::new(u16s("qp"), u16s("k")), &[], &view, false, false);
+            assert_eq!(*order[0].value(), first, "{w} used {uses}, corrected to {corrections}; {v} used {v_uses}");
+            assert_eq!(order[0].tier == Tier::Across, first == w, "{w}");
+        }
+    }
+
+    #[test]
+    fn a_pin_or_first_is_the_word_of_its_reading_or_of_its_text_where_it_has_none() {
+        let items = [("航行", "hang xing"), ("行长", "xing zhang"), ("行长", "hang zhang")];
+        let items = items.map(|(t, r)| Item::new(r, words(t, r)));
+        let rows =
+            [("行长", "hang zhang", "hang zhang"), ("行长", "", "xing zhang"), ("航星", "hang xing", "hang xing")];
+        for (text, reading, first) in rows {
+            let habit = Some(words(text, reading));
+            let pinned = Learned { pinned: habit.clone(), ..Learned::default() };
+            let picked = Learned { first: habit, ..Learned::default() };
+            for (view, tier) in [(pinned, Tier::Pinned), (picked, Tier::FirstHere)] {
+                let order = rank(&items, &Code::new(u16s("qp"), u16s("hz")), &[], &view, false, false);
+                assert_eq!(*order[0].value(), first, "{text} {reading}");
+                assert_eq!(order[0].tier == tier, text == "行长", "{text} {reading}");
+            }
+        }
+    }
+
+    #[test]
+    fn words_used_as_often_go_by_first_use_one_whose_is_unknown_last() {
+        let view = Learned { uses: vec![("得", 2, 9), ("地", 2, 4), ("德", 2, 0)], ..Learned::default() };
+        let mut items =
+            [("的", "de"), ("德", "de"), ("得", "de"), ("地", "de")].map(|(t, r)| Item::new(t, words(t, r)));
+        items.iter_mut().for_each(|i| i.single = true);
+        let order = rank(&items, &Code::new(u16s("qp"), u16s("de")), &[], &view, false, false);
+        assert_eq!(order.iter().map(|r| *r.value()).collect::<Vec<_>>(), ["的", "地", "得", "德"]);
+    }
+
+    // dianl: 点了 and 电力 corrected to under 简拼, 店里 used spelt out
+    #[test]
+    fn a_word_used_spelt_out_goes_after_every_one_corrected_to_under_its_initials() {
+        let items = [
+            ("电量", "dian liang"),
+            ("点亮", "dian liang"),
+            ("店里", "dian li"),
+            ("点了", "dian le"),
+            ("电力", "dian li"),
+        ];
+        let view =
+            Learned { spelled: vec![("点了", 2, 1), ("电力", 0, 1), ("店里", 3, 0)], ..Learned::default() };
+        let expected = [
+            ("电量", Tier::Dictionary),
+            ("点了", Tier::Floored),
+            ("电力", Tier::Floored),
+            ("店里", Tier::Lifted),
+            ("点亮", Tier::Dictionary),
+        ];
+        assert_eq!(ranked("dianl", &items, &view), expected);
     }
 }

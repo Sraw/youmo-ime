@@ -4,22 +4,18 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.TableMethod
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
-import org.fcitx.fcitx5.android.engine.stroke.StrokeFilter
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
-import org.fcitx.fcitx5.android.engine.table.TableOptions
 
 /** The user's input-method settings from the androidengine addon's config; keys are libime pinyin's so old settings carried over. */
 data class EngineSettings(
     val shuangpin: String = ZIRANMA,
     /** 双拼's code shows the keys pressed, not the pinyin they read. */
     val shuangpinKeysShown: Boolean = false,
-    /** 双拼: two keys typed as no syllable read a slip tapped mid-key too; only while [abbreviations] is off (the segmenters see to it). */
+    /** 双拼: two keys typed as no syllable read a slip tapped mid-key too; only while [abbreviations] is off. */
     val shuangpinUnpairedSlips: Boolean = false,
     val fuzzy: Set<Fuzzy> = emptySet(),
     /** Whether neighbour slips and common misspellings are read as meant. */
@@ -47,35 +43,22 @@ data class EngineSettings(
     val ownKeys: List<String>? = null,
     /** The keyboard's to know; the engine's copy is the addon's. */
     val englishSuggest: Boolean = true,
-    /** 自动加空格: a word picked from the bar, or a corrected one before punctuation, takes a space after it (the Rust session's). */
+    /** 自动加空格: a word picked from the bar, or a corrected one before punctuation, takes a space after it. */
     val englishAutoSpace: Boolean = true,
     /** 候选词注音. */
     val candidateReading: ReadingStyle = ReadingStyle.OFF,
-    /** 首页单字: how many single characters a stroke moves right after the first candidate (StrokeFilter), 0 none. */
-    val strokeSingles: Int = StrokeFilter.SINGLES,
-    /** 笔画筛选方式, [STROKE_HEAD] or [STROKE_PER_CHAR]: the Rust engine's to read; this one filters by the first character alone. */
+    /** 首页单字: how many single characters a stroke moves right after the first candidate, 0 none. */
+    val strokeSingles: Int = DEFAULT_STROKE_SINGLES,
+    /** 笔画筛选方式, [STROKE_HEAD] or [STROKE_PER_CHAR]. */
     val strokeMode: String = STROKE_HEAD,
     /** 五笔 and 五笔拼音 type with 98's tables: the config's [WUBI_VERSION], and the text pack having them (the app's to tell). */
     val wubi98: Boolean = false,
-    /** 符号候选: carried for the Rust engine, which alone lists them. */
+    /** 符号候选. */
     val symbols: Boolean = false,
-    /** 辅助码's table, [AUX_OFF], [AUX_ZIRANMA] or [AUX_IMPORTED]: the Rust engine's to read; this one has no aux codes. */
+    /** 辅助码's table, [AUX_OFF], [AUX_ZIRANMA] or [AUX_IMPORTED]. */
     val auxCode: String = AUX_OFF,
 ) {
-    /** The table [im] types with now ([InputMethodCatalog.tableOf]): what it learns is filed under this. */
-    fun tableOf(im: String): String = InputMethodCatalog.tableOf(im, wubi98)
-
-    /** Listed table [im]'s [tableOf] and its method; null for an input method that is no table. */
-    fun tableMethodOf(im: String): Pair<String, TableMethod>? {
-        if (im !in InputMethodCatalog.TABLES) return null
-        val table = tableOf(im)
-        return InputMethodCatalog.tableMethod(table)?.let { table to it }
-    }
-
     val scheme: ShuangpinScheme get() = SCHEMES[shuangpin] ?: ShuangpinScheme.ZIRANMA
-
-    /** Null for none, groups that make none, or the built-in 14/18 keys' groups (typed by their own session). */
-    val ownKeyboard: NineKeyLetters? get() = ownKeys?.let(NineKeyLetters::ownOf)
 
     companion object {
         const val SHUANGPIN_PROFILE = "ShuangpinProfile"
@@ -121,6 +104,9 @@ data class EngineSettings(
         const val DEFAULT_PAGE_SIZE = 7
         val PAGE_SIZES = 3..10
 
+        const val DEFAULT_STROKE_SINGLES = 2
+        val STROKE_SINGLES_RANGE = 0..5
+
         /** libime's and 0.4's default, which upgrades with none stored are pinned to ([SchemeMigration]); still this class's default, the app's is EngineOptions'. */
         const val ZIRANMA = "Ziranma"
 
@@ -158,7 +144,7 @@ enum class ModelLevel(val key: String) {
     HIGH("High"),
 }
 
-/** A table's settings under libime table's keys; null keeps the table's own [TableOptions]. */
+/** A table's settings under libime table's keys; null keeps the table's own. */
 data class TableSettings(
     val autoSelect: Boolean? = null,
     val hint: Boolean? = null,
@@ -166,19 +152,9 @@ data class TableSettings(
     val keyLabels: KeyLabels? = null,
     /** 逐字打出后给出组词. */
     val offerWords: Boolean? = null,
-    /** 顶字 ([TableOptions.topOnNext]). */
+    /** 顶字: a key that cannot go on commits the first candidate. */
     val topOnNext: Boolean? = null,
 ) {
-    /** Key labels only where the table has roots. */
-    fun applyTo(options: TableOptions) = options.copy(
-        autoSelect = autoSelect ?: options.autoSelect,
-        hint = hint ?: options.hint,
-        orderByUse = orderByUse ?: options.orderByUse,
-        keyLabels = keyLabels?.takeIf { options.roots != null } ?: options.keyLabels,
-        offerWords = offerWords ?: options.offerWords,
-        topOnNext = topOnNext ?: options.topOnNext,
-    )
-
     companion object {
         const val AUTO_SELECT = "AutoSelect"
         const val HINT = "Hint"

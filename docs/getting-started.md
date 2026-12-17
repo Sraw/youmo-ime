@@ -2,6 +2,8 @@
 
 ## 下载什么
 
+从 Google Play 装的不用下载：文字包由 Play 下载并自动装好，见 [Google Play 版](play.md)。
+
 这一页写安卓版；鸿蒙版和 iPhone 版怎么装见[鸿蒙版和 iPhone 版](platforms.md)，它们用同一个文字包。
 
 从 0.6.0 起只有一个安装包。词典和模型不在安装包里，而在两个**资源包**（`.youmopack` 文件）里，装好应用后导入：

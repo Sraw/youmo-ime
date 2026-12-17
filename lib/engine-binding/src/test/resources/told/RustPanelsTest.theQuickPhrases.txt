@@ -1,0 +1,61 @@
+null
+null #youmo-quickphrase-used-v2\n1001	wz	百度\n
+#youmo-quickphrase-v2\nwz 百度\nk 一二三\n#n｜注 内容\n【目录】家\n #youmo-quickphrase-used-v2\n1001	wz	百度\n
+null
+null
+null
+null
+Imported(added=2, duplicates=1, tooLong=0, badKey=0, keyless=1, overLimit=0)
+#youmo-quickphrase-v2\nwz 百度\nk 一二三\n#n｜注 内容\na b\n｜中文 键\n【目录】家\n #youmo-quickphrase-used-v2\n1001	wz	百度\n
+null
+null
+#youmo-quickphrase-v2\nwz 百度\nk 一二三\n#n｜注 内容\na b\n【目录】家\n【目录】工作\nwz "百度\n二"\n #youmo-quickphrase-used-v2\n1001	wz	百度\n1010	wz	"百度\n二"\n
+null
+null
+#youmo-quickphrase-v2\nwz 百度\nk 一二三\n#n｜注 内容\na b\na1 👍\n【目录】家\n【目录】工作\nwz "百度\n二"\n #youmo-quickphrase-used-v2\n1001	wz	百度\n1010	wz	"百度\n二"\n1013	a1	👍\n
+[QuickPhraseEntry(key=a1, content=👍, note=, folder=), 4, 1013]
+#youmo-quickphrase-v2\nwz 百度\nk 一二三\n#n｜注 内容\na b\n【目录】家\n【目录】工作\nwz "百度\n二"\n #youmo-quickphrase-used-v2\n1001	wz	百度\n1010	wz	"百度\n二"\n
+null
+null
+Imported(added=0, duplicates=0, tooLong=0, badKey=0, keyless=0, overLimit=0)
+null
+#youmo-quickphrase-v2\nk 一二三\n#n｜注 内容\n【目录】工作\nwz｜注 👍\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n
+[QuickPhraseEntry(key=#n, content=内容, note=注, folder=), 1, null]
+#youmo-quickphrase-v2\nk 一二三\n【目录】工作\nwz｜注 👍\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n
+Imported(added=3, duplicates=0, tooLong=0, badKey=0, keyless=1, overLimit=0)
+#youmo-quickphrase-v2\nk 一二三\na b\n｜中文 键\nwz 百度\n【目录】工作\nwz｜注 👍\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n
+null
+null #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n1006	｜中文	键\n
+#youmo-quickphrase-v2\nk 一二三\na b\nwz｜注 "百度\n二"\nwz 百度\n【目录】工作\nwz｜注 👍\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n1007	wz｜注	"百度\n二"\n
+null
+#youmo-quickphrase-v2\nk 一二三\na b\nwz｜注 "百度\n二"\nwz 百度\n【目录】工作\nwz｜注 👍\n【目录】新\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n1007	wz｜注	"百度\n二"\n
+#youmo-quickphrase-v2\nk 一二三\n#n｜注 内容\na b\nwz｜注 "百度\n二"\nwz 百度\n【目录】工作\nwz｜注 👍\n【目录】新\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n1007	wz｜注	"百度\n二"\n
+Imported(added=0, duplicates=0, tooLong=0, badKey=0, keyless=0, overLimit=0)
+null
+#youmo-quickphrase-v2\nk 一二三\n#n｜注 内容\na b\nwz｜注 "百度\n二"\nwz 百度\n【目录】工作\nwz｜注 👍\n【目录】旧\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n1007	wz｜注	"百度\n二"\n
+null
+null
+null
+null
+#youmo-quickphrase-v2\nwz 百度\nk 一二三\nK 👍\n #youmo-quickphrase-used-v2\n1001	K	👍\n
+null
+[QuickPhraseEntry(key=k, content=一二三, note=, folder=), 1, null]
+#youmo-quickphrase-v2\nwz 百度\nK 👍\n #youmo-quickphrase-used-v2\n1001	K	👍\n
+null
+[QuickPhraseEntry(key=wz, content=百度, note=, folder=), 0, null]
+#youmo-quickphrase-v2\nK 👍\n #youmo-quickphrase-used-v2\n1001	K	👍\n
+Imported(added=3, duplicates=0, tooLong=0, badKey=0, keyless=1, overLimit=0)
+#youmo-quickphrase-v2\nK 👍\na b\n｜中文 键\nwz 百度\n #youmo-quickphrase-used-v2\n1001	K	👍\n
+Imported(added=0, duplicates=3, tooLong=0, badKey=0, keyless=0, overLimit=0)
+null
+#youmo-quickphrase-v2\nK 👍\na b\n｜中文 键\nwz 百度\n【目录】家\n #youmo-quickphrase-used-v2\n1001	K	👍\n
+#youmo-quickphrase-v2\nK 👍\na b\n｜中文 键\nwz 百度\n【目录】旧\n #youmo-quickphrase-used-v2\n1001	K	👍\n
+null
+#youmo-quickphrase-v2\nK 👍\na b\n｜中文 键\nwz 百度\n【目录】旧\n【目录】家\n #youmo-quickphrase-used-v2\n1001	K	👍\n
+#youmo-quickphrase-v2\nK 👍\na b\nwz 👍\nwz 百度\n【目录】旧\n【目录】家\n #youmo-quickphrase-used-v2\n1001	K	👍\n1012	wz	👍\n
+null
+#youmo-quickphrase-v2\nK 👍\nwz 👍\nwz 百度\n【目录】旧\n【目录】家\n【目录】工作\nwz "x\\y"\n #youmo-quickphrase-used-v2\n1001	K	👍\n1012	wz	👍\n1014	wz	"x\\y"\n
+#youmo-quickphrase-v2\nK 👍\nwz 👍\nwz 百度\nK "百度\n二"\n【目录】旧\n【目录】家\n【目录】工作\n #youmo-quickphrase-used-v2\n1001	K	👍\n1012	wz	👍\n1015	K	"百度\n二"\n
+null
+null
+1836 more, f894a5bb96f086a279c93f1e40572199a0b9d2d1e8c2e143835adb7412052310

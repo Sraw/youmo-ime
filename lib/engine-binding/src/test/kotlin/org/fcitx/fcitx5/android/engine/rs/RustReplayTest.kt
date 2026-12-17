@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.rs.ffi.replay
 import org.fcitx.fcitx5.android.engine.rs.ffi.replayCheck
-import org.fcitx.fcitx5.android.input.editing.EditingSession
 import org.fcitx.fcitx5.android.input.editing.EditorKeyPolicy
 import org.fcitx.fcitx5.android.input.editing.EditorTraits
 import org.fcitx.fcitx5.android.input.editing.FakeEditor
@@ -17,8 +16,7 @@ import java.io.File
 /**
  * youmo-replay's cases through this binding: the Rust core called by UniFFI on the JVM answers each layer's scripts
  * byte for byte as `cargo test` does; iOS and HarmonyOS run the same check through theirs, and play the doors' scripts
- * (parity/doors, replay/src/doors.rs) whose answers are Android's: held here to Kotlin's session, which
- * `-Pparity.record=true` records them from, and to the app's own door.
+ * (parity/doors, replay/src/doors.rs) whose answers are Android's: held here to the app's own door.
  */
 class RustReplayTest {
     private val repo = File(System.getProperty("parity.dir") ?: "../engine-rs/parity").absoluteFile.resolve("../../..")
@@ -37,51 +35,25 @@ class RustReplayTest {
     }
 
     @Test
-    fun theEditingDoorsScriptsAreAnsweredByKotlinsSession() = doors(record = System.getProperty("parity.record") == "true") { KotlinDoor(it) }
-
-    @Test
-    fun theEditingDoorsScriptsAreAnsweredByTheAppsDoor() = doors(record = false) { RustDoor(it) }
-
-    private fun doors(record: Boolean, door: (FakeEditor) -> Door) = listOf("editing", "pairs").forEach { name ->
-        val file = File(repo, "lib/engine-rs/parity/doors/$name.txt")
-        val expected = file.readText()
-        val played = play(expected.lines().filter { it.isNotEmpty() && !it.startsWith("=") }, door)
-        if (record) file.writeText(played) else assertEquals(name, expected, played)
+    fun theEditingDoorsScriptsAreAnsweredByTheAppsDoor() = listOf("editing", "pairs").forEach { name ->
+        val expected = File(repo, "lib/engine-rs/parity/doors/$name.txt").readText()
+        assertEquals(name, expected, play(expected.lines().filter { it.isNotEmpty() && !it.startsWith("=") }))
     }
 
-    private interface Door {
-        fun commit(text: String)
-        fun takeBack(codePoints: Int)
-
-        /** False where the app sends the field a Delete key. */
-        fun backspace(): Boolean
-        fun type(text: String): Boolean
-        fun moved(field: FakeEditor): Boolean
-    }
-
-    private class KotlinDoor(field: FakeEditor) : Door {
-        private val s = EditingSession(field, pause = {}).apply { selection.resetTo(field.selectionStart, field.selectionEnd) }
-        override fun commit(text: String) { s.commitText(text) }
-        override fun takeBack(codePoints: Int) = s.deleteSurrounding(codePoints, 0, true)
-        override fun backspace(): Boolean { s.pairs.backspace(); return s.backspace(EditorTraits()) }
-        override fun type(text: String) = s.pairs.type(text)
-        override fun moved(field: FakeEditor) =
-            s.onCursorUpdate(field.selectionStart, field.selectionEnd, -1, -1) != EditingSession.CursorUpdate.None
-    }
-
-    private class RustDoor(field: FakeEditor) : Door {
+    private class Door(field: FakeEditor) {
         private val s = RustEditing(field).apply { selection.resetTo(field.selectionStart, field.selectionEnd) }
-        override fun commit(text: String) { s.commitText(text) }
-        override fun takeBack(codePoints: Int) = s.deleteSurrounding(codePoints, 0, true)
-        override fun backspace(): Boolean { s.pairs.backspace(); return s.backspace(EditorTraits()) }
-        override fun type(text: String) = s.pairs.type(text)
-        override fun moved(field: FakeEditor) =
+        fun commit(text: String) { s.commitText(text) }
+        fun takeBack(codePoints: Int) = s.deleteSurrounding(codePoints, 0, true)
+        /** False where the app sends the field a Delete key. */
+        fun backspace(): Boolean { s.pairs.backspace(); return s.backspace(EditorTraits()) }
+        fun type(text: String) = s.pairs.type(text)
+        fun moved(field: FakeEditor) =
             s.onCursorUpdate(field.selectionStart, field.selectionEnd, -1, -1) != RustEditing.CursorUpdate.None
     }
 
-    private fun play(script: List<String>, door: (FakeEditor) -> Door) = buildString {
+    private fun play(script: List<String>) = buildString {
         var field = FakeEditor("")
-        var d = door(field)
+        var d = Door(field)
         for (line in script) {
             appendLine(line)
             val op = line.substringBefore(' ')
@@ -91,7 +63,7 @@ class RustReplayTest {
             when (op) {
                 "field" -> {
                     field = FakeEditor(rest.replace("|", ""), rest.indexOf('|'))
-                    d = door(field)
+                    d = Door(field)
                 }
                 "reply" -> {
                     val back = rest.substringBefore(' ').toInt()
@@ -104,7 +76,7 @@ class RustReplayTest {
                     if (op == "tap") rest.split(' ').map(String::toInt).let { field.appSelect(it.first(), it.last()) }
                     told = if (d.moved(field)) "user " else "own "
                 }
-                "enter" -> when (val does = EditorKeyPolicy.onReturn(EditorTraits(imeAction = rest.toIntOrNull()))) {
+                "enter" -> when (val does = RustEditing.onReturn(EditorTraits(imeAction = rest.toIntOrNull()))) {
                     is EditorKeyPolicy.ReturnAction.PerformEditorAction -> told = "action ${does.actionId} "
                     else -> field.insert("\n")
                 }

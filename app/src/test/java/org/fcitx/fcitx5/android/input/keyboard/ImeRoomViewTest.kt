@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.uat.PrefsRule
+import org.fcitx.fcitx5.android.uat.Shipped
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -58,7 +59,7 @@ class ImeRoomViewTest {
     @Uat("LS-47", "LS-48")
     fun theAppKeeps120dpUnderTheBar() {
         val shown = under()
-        assertTrue("app ${shown.app} px", shown.app >= dp(KeyboardHeightCap.MIN_APP_DP) - 2)
+        assertTrue("app ${shown.app} px", shown.app >= dp(Shipped.MIN_APP_DP) - 2)
         assertTrue("keys ${shown.keys} px", shown.keys >= dp(4 * KeyboardHeightCap.MIN_ROW_DP) - 2)
     }
 
@@ -93,8 +94,8 @@ class ImeRoomViewTest {
             h.start()
             val none = h.shownUnder(0)
             val bar = h.shownUnder(dp(48))
-            assertEquals(dp(KeyboardHeightCap.MIN_APP_DP).toFloat(), none.app.toFloat(), 2f)
-            assertEquals(dp(KeyboardHeightCap.MIN_APP_DP).toFloat(), bar.app.toFloat(), 2f)
+            assertEquals(dp(Shipped.MIN_APP_DP).toFloat(), none.app.toFloat(), 2f)
+            assertEquals(dp(Shipped.MIN_APP_DP).toFloat(), bar.app.toFloat(), 2f)
             assertEquals(dp(48).toFloat(), (none.keys - bar.keys).toFloat(), 2f)
             val again = h.shownUnder(dp(48) + 1)
             assertEquals(bar.keys, again.keys)
@@ -108,7 +109,7 @@ class ImeRoomViewTest {
         // 332 dp of room: the letters' four rows leave the app 120 dp, 注音's five keep 36 dp each and take from it
         val pinyin = under()
         val zhuyin = under(ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_FULL))
-        assertEquals(dp(KeyboardHeightCap.MIN_APP_DP).toFloat(), pinyin.app.toFloat(), 2f)
+        assertEquals(dp(Shipped.MIN_APP_DP).toFloat(), pinyin.app.toFloat(), 2f)
         assertTrue("${pinyin.keys} px", pinyin.keys > dp(4 * KeyboardHeightCap.MIN_ROW_DP))
         assertEquals(dp(5 * KeyboardHeightCap.MIN_ROW_DP).toFloat(), zhuyin.keys.toFloat(), 2f)
         assertTrue("${zhuyin.app} px", zhuyin.app < pinyin.app)

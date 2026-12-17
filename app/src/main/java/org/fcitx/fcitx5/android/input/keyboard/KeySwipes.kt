@@ -124,13 +124,13 @@ internal class KeySwipes(
     /** Some key's swipe holds its touch (滑选, a menu it opened) till the lift: no glide takes it. */
     val holds: Boolean get() = touch.holds
 
-    /** [KeySwipeTouch.bubble]. */
+    /** Its bubble while a finger is on it. */
     fun bubble(key: KeyHandle, def: KeyDef, event: KeyGesture.Event, popup: KeyDef.Popup.AltPreview, content: String, longPopup: LongPopup) =
         touch.bubble(Target(key, def), event, popup.alternative, content, longPopup)
 
     fun bubbleLifted(key: KeyHandle, event: KeyGesture.Event) = touch.bubbleLifted(key.ref, event)
 
-    /** [KeySwipe.ownWays] of [def]'s key: the ways a stroke drawn on it gives way to. */
+    /** Of [def]'s key: the ways a stroke drawn on it gives way to. */
     fun ownWays(def: KeyDef?): KeySwipe.Ways = touch.ownWays(def?.swipeKey)
 
     /** A screen reader's actions on [def]'s key: each swipe that runs something now, as 右滑：粘贴. */

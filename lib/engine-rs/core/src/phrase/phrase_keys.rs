@@ -113,3 +113,42 @@ impl PhraseKeys {
         Self::of(typed, Some(letters), &|_| None, &|s| vec![s.to_string()])
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::phrase::CustomPhrases;
+    use crate::text::u16s;
+
+    fn codes(letters: &NineKeyLetters, key: &str) -> String {
+        String::from_utf16_lossy(&key.encode_utf16().map(|c| letters.key(c)).collect::<Vec<_>>())
+    }
+
+    #[test]
+    fn a_code_is_any_of_its_letters_and_what_is_fixed_is_itself() {
+        let nine = NineKeyLetters::standard();
+        let of = |typed: &str| PhraseKeys::of_letters(&u16s(typed), nine);
+        let typed = of(&codes(nine, "dz")).expect("a key");
+        assert_eq!(["dz", "ew", "dza", "d"].map(|k| typed.reads(k)), [true, true, false, false]);
+        assert_eq!([1, 2, 3].map(|n| typed.fits(n)), [false, true, false]);
+        // a letter typed as itself (upper case), a syllable taken off the bar and its separator
+        let fixed = of(&format!("ni'{}A{}", codes(nine, "h"), codes(nine, "o"))).expect("a key");
+        assert_eq!(["nihao", "mihao", "nihbo"].map(|k| fixed.reads(k)), [true, false, false]);
+        // nothing but a separator, or a character no key types, is no key
+        assert!(["'", "1", "n1"].iter().all(|t| of(t).is_none()));
+        let fourteen = NineKeyLetters::g14();
+        assert!(PhraseKeys::of_letters(&u16s(&codes(fourteen, "qm")), fourteen).expect("a key").reads("wm"));
+    }
+
+    // sh taken off 双拼's bar is either of its ways, of one letter or two
+    #[test]
+    fn keys_of_several_lengths_are_read_sorted_turned_off_too() {
+        let phrases = CustomPhrases::parse("shd,1=长的\nud,1=短的\nuf,-1=关了\nug,1=不读\n");
+        let nine = NineKeyLetters::standard();
+        let taken = |s: &str| if s == "sh" { vec!["sh".into(), "u".into()] } else { vec![s.into()] };
+        let typed = u16s(&format!("sh'{}", codes(nine, "d")));
+        let typed = PhraseKeys::of(&typed, Some(nine), &|_| None, &taken).expect("a key");
+        assert_eq!(typed.lengths(), 2..=3);
+        assert_eq!(phrases.keys_read(&typed), ["shd", "ud", "uf"]);
+    }
+}

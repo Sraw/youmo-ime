@@ -8,20 +8,19 @@ import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import org.fcitx.fcitx5.android.core.CpuNative
+import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.core.HostInstance
 import org.fcitx.fcitx5.android.core.HostSeam
-import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.core.KeyState
-import org.fcitx.fcitx5.android.core.NativeMatrixKernel
+import org.fcitx.fcitx5.android.core.NativeCpu
 import org.fcitx.fcitx5.android.core.ThisDevice
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationManager
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.device.Affinity
 import org.fcitx.fcitx5.android.device.BigCorePin
+import org.fcitx.fcitx5.android.device.CorePin
 import org.fcitx.fcitx5.android.device.CpuFacts
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.rerank.MatrixKernel
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.ConfigHome
@@ -56,7 +55,7 @@ class HostTest {
 
         var predictionBefore: String? = null
 
-        var kernelBefore: MatrixKernel? = null
+        var pinBefore: CorePin? = null
 
         /** Stretches pinned to the test's big core. */
         val pins = AtomicInteger()
@@ -70,8 +69,8 @@ class HostTest {
         var bigCore: Int? = null
 
         // the emulator's cores are all alike (no big ones, no pinning): the cpuset's last core stands in, so pins happen
-        private fun pinnedToTheLastCore(): MatrixKernel? {
-            val native = NativeMatrixKernel.loaded as? CpuNative ?: return null
+        private fun pinnedToTheLastCore(): CorePin? {
+            val native = NativeCpu.loaded ?: return null
             val last = CpuFacts.cpuList(allowed(File("/proc/self/status")).orEmpty()).lastOrNull()?.takeIf { it < Long.SIZE_BITS } ?: return null
             val big = 1L shl last
             val possible = CpuFacts.cpuList(File("/sys/devices/system/cpu/possible").readText())
@@ -85,14 +84,14 @@ class HostTest {
                 }
             }
             bigCore = last
-            return ThisDevice.pinned(NativeMatrixKernel, BigCorePin(counting, big, possible))
+            return BigCorePin(counting, big, possible)
         }
 
         @BeforeClass
         @JvmStatic
         fun setup() {
-            kernelBefore = ThisDevice.kernel
-            pinnedToTheLastCore()?.let { ThisDevice.kernel = it }
+            pinBefore = ThisDevice.pin
+            pinnedToTheLastCore()?.let { ThisDevice.pin = it }
             harness.start {
                 // prediction on: a commit then followed by none says learning is off
                 predictionBefore = imOptions(InputMethodCatalog.PINYIN)?.get(EngineSettings.PREDICTION).orEmpty()
@@ -106,7 +105,7 @@ class HostTest {
             harness.stop {
                 predictionBefore?.let { setImOptions(InputMethodCatalog.PINYIN, mapOf(EngineSettings.PREDICTION to it)) }
             }
-            kernelBefore?.let { ThisDevice.kernel = it }
+            pinBefore?.let { ThisDevice.pin = it }
         }
 
         const val WUBI = "engine-wubi"
@@ -218,7 +217,7 @@ class HostTest {
         awaitQuiet()
         val sentence = fcitx.getCandidates(0, 1).firstOrNull()?.text
         Assert.assertNotNull("a sentence for nihaoshijie", sentence)
-        // the keys decode on the big cores as 0.7.1's Kotlin engine did, not only the context and what it queues
+        // the keys decode on the big cores too, not only the context and what it queues
         Assert.assertTrue("typing alone pinned no stretch: $seamPins", "sendKey" in seamPins)
         fcitx.select(0)
         Assert.assertEquals(sentence, receiveFirstCommitString()?.text)

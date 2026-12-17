@@ -110,7 +110,7 @@ class AndroidAppConventionPlugin : AndroidBaseConventionPlugin() {
             // Check the merged manifest in its own path, so no APK or bundle is built without it
             onVariants { v ->
                 val permissionCheck = target.tasks.register<PermissionCheckTask>("checkPermissions${v.name.capitalized()}") {
-                    allowed.set(PermissionCheckTask.ALLOWED)
+                    allowed.set(if (v.buildType == "play") PermissionCheckTask.ALLOWED + PermissionCheckTask.PLAY_ALLOWED else PermissionCheckTask.ALLOWED)
                 }
                 v.artifacts.use(permissionCheck)
                     .wiredWithFiles(PermissionCheckTask::mergedManifest, PermissionCheckTask::checkedManifest)
@@ -182,6 +182,12 @@ class AndroidAppConventionPlugin : AndroidBaseConventionPlugin() {
 
             /** Key feedback and the microphone (asked for at voice's first use); nothing else, the network above all. */
             val ALLOWED = setOf("android.permission.VIBRATE", "android.permission.RECORD_AUDIO")
+
+            /** Google Play's build adds Play's asset delivery (the text pack's download by Play, not the app): its extraction service and WorkManager's. */
+            val PLAY_ALLOWED = setOf(
+                "android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+                "android.permission.WAKE_LOCK", "android.permission.ACCESS_NETWORK_STATE", "android.permission.RECEIVE_BOOT_COMPLETED",
+            )
         }
     }
 

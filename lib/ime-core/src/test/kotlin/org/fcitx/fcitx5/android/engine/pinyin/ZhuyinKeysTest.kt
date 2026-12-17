@@ -5,9 +5,7 @@
 package org.fcitx.fcitx5.android.engine.pinyin
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.reading.Zhuyin
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
-import org.fcitx.fcitx5.android.engine.runtime.KeyboardPair
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -18,28 +16,12 @@ class ZhuyinKeysTest {
 
     @Test
     fun everySymbolASyllableUsesIsOnBothKeyboards() {
-        assertEquals(Zhuyin.symbols.toSet(), ZhuyinKeys.SYMBOLS.toSet())
         assertEquals(ZhuyinKeys.SYMBOLS.toSet(), ZhuyinKeys.GROUP_SYMBOLS.joinToString("").toSet())
         assertEquals(ZhuyinKeys.SYMBOLS.length, ZhuyinKeys.GROUP_SYMBOLS.sumOf { it.length })
         for (c in ZhuyinKeys.SYMBOLS) {
             assertEquals(1, ZhuyinKeys.DACHEN.keysOf(c).length)
             assertEquals(1, ZhuyinKeys.NINE.keysOf(c).length)
         }
-    }
-
-    // the gestures' presets name 大千's keys by the computer keyboard's
-    @Test
-    fun dachenByQwertyHasEverySymbolAndTheFourTones() {
-        val keys = ZhuyinKeys.DACHEN_QWERTY
-        assertEquals(41, keys.size)
-        assertEquals(ZhuyinKeys.SYMBOLS.toSet() + "ˇˋˊ˙".toSet(), keys.values.toSet())
-        assertEquals('ㄅ', keys['1'])
-        assertEquals('ㄆ', keys['q'])
-        assertEquals('ㄇ', keys['a'])
-        assertEquals('ㄈ', keys['z'])
-        assertEquals('ㄦ', keys['-'])
-        assertEquals('ㄤ', keys[';'])
-        assertEquals('ㄥ', keys['/'])
     }
 
     @Test
@@ -50,7 +32,7 @@ class ZhuyinKeysTest {
             assertEquals(c, ZhuyinKeys.symbolOf(ZhuyinKeys.symbolCode(c)))
         }
         for (g in 0 until ZhuyinKeys.GROUPS) assertEquals(ZhuyinKeys.groupCode(g), Keyboard.keyedChar(Keyboard.zhuyinNineKey(g)))
-        assertEquals(SyllableGraph.SEPARATOR, Keyboard.keyedChar(Keyboard.zhuyinNineTone(0)))
+        assertEquals('\'', Keyboard.keyedChar(Keyboard.zhuyinNineTone(0)))
         for (t in 1..ZhuyinKeys.TONES) {
             assertEquals(t, ZhuyinKeys.toneOf(Keyboard.keyedChar(Keyboard.zhuyinNineTone(t))!!))
             assertEquals(t, ZhuyinKeys.toneOf(Keyboard.keyedChar(Keyboard.zhuyinTone(t))!!))
@@ -74,9 +56,6 @@ class ZhuyinKeysTest {
             assertTrue(InputMethodCatalog.readsCode(InputMethodCatalog.PINYIN, c))
             assertFalse(InputMethodCatalog.readsCode(InputMethodCatalog.SHUANGPIN, c))
         }
-        assertEquals(InputMethodCatalog.ZHUYIN_NINE, KeyboardPair.pinyinKeyed(Keyboard.zhuyinNineKey(0)))
-        assertEquals(InputMethodCatalog.ZHUYIN, KeyboardPair.pinyinKeyed(Keyboard.zhuyinKey('ㄅ')))
-        assertNull(KeyboardPair.pinyinKeyed('ㄅ'.code))
         assertFalse(InputMethodCatalog.isCode('ㄅ'.code))
     }
 }

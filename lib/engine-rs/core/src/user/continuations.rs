@@ -147,3 +147,101 @@ pub fn tail(text: &[u16]) -> &[u16] {
     }
     &text[start..]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::u16s;
+
+    const LEAST: i32 = 3;
+
+    fn phrases(all: &[(&str, i32, i32)]) -> Continuations {
+        let mut c = Continuations::default();
+        for &(text, count, day) in all {
+            c.set(&u16s(text), count, day, LEAST);
+        }
+        c
+    }
+
+    // (whole, rest) after [before], its words starting at [starts], [last] put in last
+    fn found(c: &Continuations, before: &str, starts: &[i32], last: &str, limit: usize) -> Vec<(String, String)> {
+        let text = |t: &[u16]| String::from_utf16_lossy(t);
+        c.find(&u16s(before), starts, &u16s(last), limit, &|_| true)
+            .iter()
+            .map(|f| (text(&f.whole), text(&f.rest)))
+            .collect()
+    }
+
+    fn rests(c: &Continuations, before: &str, starts: &[i32], last: &str, limit: usize) -> Vec<String> {
+        found(c, before, starts, last, limit).into_iter().map(|f| f.1).collect()
+    }
+
+    #[test]
+    fn a_phrases_rest_follows_its_start_from_a_words_start_on() {
+        let c = phrases(&[("你好呀亲爱的", 3, 5)]);
+        let rows: [(&str, &[i32], &str, &[&str]); 11] = [
+            ("你", &[0], "你", &["好呀亲爱的"]),
+            ("你好", &[0], "你好", &["呀亲爱的"]),
+            ("你好", &[0, 1], "好", &["呀亲爱的"]),
+            ("你好呀", &[0, 2], "呀", &["亲爱的"]),
+            ("谢谢你", &[0, 2], "你", &["好呀亲爱的"]),
+            // 你 is no word's start there
+            ("迷你", &[0], "迷你", &[]),
+            // a start inside the last word does not cover it
+            ("迷你", &[0, 1], "迷你", &[]),
+            // the last word's own start, where the split put it in another
+            ("谢你", &[0], "你", &["好呀亲爱的"]),
+            // one character left is a word's 联想's
+            ("你好呀亲爱", &[0, 2, 3], "亲爱", &[]),
+            ("你好呀亲爱的", &[0, 2, 3], "亲爱的", &[]),
+            ("", &[0], "", &[]),
+        ];
+        for (before, starts, last, want) in rows {
+            assert_eq!(rests(&c, before, starts, last, LIMIT), want, "{before} {starts:?} {last}");
+        }
+    }
+
+    #[test]
+    fn the_most_used_phrases_come_first_then_the_last_used_two_at_most() {
+        let c = phrases(&[("你好呀亲爱的", 3, 5), ("你在哪里呀", 3, 9), ("你吃了吗", 5, 1)]);
+        assert_eq!(rests(&c, "你", &[0], "你", LIMIT), ["吃了吗", "在哪里呀"]);
+        assert_eq!(rests(&c, "你", &[0], "你", 3), ["吃了吗", "在哪里呀", "好呀亲爱的"]);
+        assert_eq!(rests(&c, "你", &[0], "你", 1), ["吃了吗"]);
+    }
+
+    #[test]
+    fn a_phrase_used_too_little_or_not_offered_is_not_gone_on_with() {
+        let mut c = phrases(&[("你好呀亲爱的", 3, 5)]);
+        let whole = u16s("你好呀亲爱的");
+        assert!(c.find(&u16s("你"), &[0], &u16s("你"), LIMIT, &|w| w != whole).is_empty());
+        c.set(&whole, 2, 5, LEAST);
+        assert!(c.of(&whole).is_none() && c.is_empty());
+        c.set(&whole, 3, 5, LEAST);
+        c.clear();
+        assert!(c.is_empty());
+    }
+
+    #[test]
+    fn a_phrase_starting_twice_goes_on_from_its_longest_start() {
+        let c = phrases(&[("好呀好呀好的", 3, 5)]);
+        assert_eq!(found(&c, "好呀好呀", &[0, 2], "好呀", 2), [("好呀好呀好的".to_string(), "好的".to_string())]);
+    }
+
+    #[test]
+    fn two_phrases_of_one_rest_are_one_candidate_the_one_used_most() {
+        for (count, whole) in [(5, "好呀亲爱的"), (3, "你好呀亲爱的")] {
+            let c = phrases(&[("你好呀亲爱的", 3, 5), ("好呀亲爱的", count, 1)]);
+            assert_eq!(found(&c, "你好呀", &[0, 1, 2], "呀", 2), [(whole.to_string(), "亲爱的".to_string())]);
+        }
+    }
+
+    #[test]
+    fn the_tail_a_phrase_may_start_in_is_twelve_characters_none_cut_in_two() {
+        let t = |s: &str| String::from_utf16_lossy(tail(&u16s(s)));
+        assert_eq!(t("你好"), "你好");
+        assert_eq!(t(&"一".repeat(20)), "一".repeat(12));
+        let ext = format!("𠀀{}", "好".repeat(11));
+        assert_eq!(t(&ext), ext);
+        assert_eq!(t(&format!("𠀀{}", "好".repeat(12))), "好".repeat(12));
+    }
+}

@@ -11,13 +11,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import kotlin.random.Random
 
-/** [RustKeyGesture] beside Kotlin's [KeyGesture], the oracle: the same touches tell the key the same, in the same order. */
+/** The touch door as a key is told by it: what, and in which order. */
 class RustKeyGestureTest {
+    @get:Rule
+    val t = Told()
 
-    /** A gesture as a test drives it, either side's. */
+    /** The gesture a [Key] is told by, as its callbacks call back into it. */
     private class Driven(
         val touch: (Int, Float, Float, Int, Long) -> Boolean,
         val tap: (Float, Float) -> Unit,
@@ -78,20 +81,7 @@ class RustKeyGestureTest {
         }
     }
 
-    private fun kotlins(key: Key, flags: Int) = KeyGesture(key, key, SLOP).run {
-        longPressEnabled = flags and 1 != 0
-        repeatEnabled = flags and 2 != 0
-        swipeEnabled = flags and 4 != 0
-        swipeRepeatEnabled = flags and 8 != 0
-        doubleTapEnabled = flags and 16 != 0
-        longPressFeedbackEnabled = flags and 64 != 0
-        crossStepY = if (flags and 128 != 0) 30f else 0f
-        longPressNow = { flags and 256 != 0 }
-        holdBegan = { key.tell("began") }
-        Driven(::onTouch, ::tap, ::cancelGestures, ::wake, { listOf(clickAt, clickDown, fellAt, fellDown, touchPointer.toFloat()) }, this)
-    }
-
-    private fun rusts(key: Key, flags: Int) = RustKeyGesture(key, key, SLOP).run {
+    private fun driven(key: Key, flags: Int) = RustKeyGesture(key, key, SLOP).run {
         longPressEnabled = flags and 1 != 0
         repeatEnabled = flags and 2 != 0
         swipeEnabled = flags and 4 != 0
@@ -121,10 +111,10 @@ class RustKeyGestureTest {
         inside = was
     }
 
-    private fun run(seed: Int, of: (Key, Int) -> Driven): List<String> {
+    private fun run(seed: Int): List<String> {
         val key = Key(seed)
         val script = Random(seed * 31 + 7)
-        key.gesture = of(key, script.nextInt(512))
+        key.gesture = driven(key, script.nextInt(512))
         key.gesture.swipes.apply {
             axisLock = script.nextBoolean()
             swipeThresholdX = script.nextInt(10, 60).toFloat()
@@ -145,12 +135,9 @@ class RustKeyGestureTest {
     }
 
     @Test
-    fun `random touches, their callbacks coming back into the gesture, go as Kotlin's`() {
-        val told = (1..SEEDS).flatMap { seed ->
-            val kotlin = run(seed, ::kotlins)
-            assertEquals("seed $seed", kotlin.joinToString("\n"), run(seed, ::rusts).joinToString("\n"))
-            kotlin
-        }
+    fun `random touches, their callbacks coming back into the gesture, tell the key what they did`() {
+        val told = (1..SEEDS).flatMap(::run)
+        told.forEach { t += it }
         // the scripts do reach them
         for (what in listOf("click", "long", "double", "repeat", "inside")) assertTrue(what, told.any { " $what " in it })
     }

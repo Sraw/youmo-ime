@@ -1,0 +1,61 @@
+Layout(toolbar=[NumberRow, QuickPhrase, Hide, Punctuation, More], pinned=[FullWidth, CursorMove, Undo, ClearRecent, Clipboard, CursorRight], unavailable=[Handwriting])
+Slots(count=0, cellPx=145, toolbar=[NumberRow, QuickPhrase, Hide, Punctuation, More], overflow=[])
+false
+Layout(toolbar=[InputMethodSettings, WordHint, More], pinned=[Clipboard, Hide, Undo], unavailable=[])
+Slots(count=0, cellPx=36, toolbar=[InputMethodSettings, WordHint, More], overflow=[])
+true
+Layout(toolbar=[NumberRow, OneHanded, More], pinned=[], unavailable=[])
+Slots(count=9, cellPx=122, toolbar=[NumberRow, OneHanded, More], overflow=[])
+false
+Layout(toolbar=[NumberRow, InputMethodSettings, Redo, ClearRecent, Punctuation, CursorLeft, TradSimp, More], pinned=[Habits], unavailable=[])
+Slots(count=0, cellPx=85, toolbar=[NumberRow, InputMethodSettings, Redo, ClearRecent, Punctuation, CursorLeft, TradSimp, More], overflow=[])
+false
+Layout(toolbar=[InputMethodSettings, Vibration, ClearRecent, Handwriting, QuickPhrase, Keyboard, Habits, More], pinned=[Clipboard], unavailable=[])
+Slots(count=0, cellPx=134, toolbar=[InputMethodSettings, Vibration, ClearRecent, Handwriting, QuickPhrase, Keyboard, Habits, More], overflow=[])
+false
+Layout(toolbar=[NumberRow, Vibration, Keyboard, More], pinned=[], unavailable=[Handwriting])
+Slots(count=12, cellPx=116, toolbar=[NumberRow, Vibration, Keyboard, More], overflow=[])
+true
+Layout(toolbar=[NumberRow, KeySound, Clipboard, CursorLeft, Redo, TradSimp, Theme, More], pinned=[], unavailable=[])
+Slots(count=11, cellPx=112, toolbar=[NumberRow, KeySound, Clipboard, CursorLeft, Redo, TradSimp, Theme, More], overflow=[])
+false
+Layout(toolbar=[CursorMove, More], pinned=[QuickPhrase], unavailable=[])
+Slots(count=11, cellPx=135, toolbar=[CursorMove, More], overflow=[])
+false
+Layout(toolbar=[Voice, Undo, CursorLeft, More], pinned=[], unavailable=[])
+Slots(count=0, cellPx=145, toolbar=[Voice, Undo, CursorLeft, More], overflow=[])
+false
+Layout(toolbar=[Undo, Redo, CursorMove, Clipboard, More], pinned=[Emoji, Handwriting, Hide], unavailable=[])
+Slots(count=0, cellPx=24, toolbar=[Undo, Redo, CursorMove, Clipboard, More], overflow=[])
+false
+Layout(toolbar=[NumberRow, Undo, Redo, CursorMove, Clipboard, More], pinned=[Emoji, Handwriting, Hide], unavailable=[])
+Slots(count=0, cellPx=21, toolbar=[NumberRow, Undo, Redo, CursorMove, Clipboard, More], overflow=[])
+true
+Layout(toolbar=[NumberRow, Redo, Vibration, Theme, Emoji, Handwriting, CursorRight, More], pinned=[CursorLeft, Habits, FullWidth, Undo], unavailable=[Handwriting])
+Slots(count=194, cellPx=6, toolbar=[NumberRow, Redo, Vibration, Theme, Emoji, Handwriting, CursorRight, More], overflow=[])
+false
+Layout(toolbar=[NumberRow, WordHint, More], pinned=[], unavailable=[])
+Slots(count=8, cellPx=141, toolbar=[NumberRow, WordHint, More], overflow=[])
+false
+Layout(toolbar=[NumberRow, CursorRight, More], pinned=[], unavailable=[Handwriting])
+Slots(count=5, cellPx=46, toolbar=[NumberRow, CursorRight, More], overflow=[])
+true
+Layout(toolbar=[NumberRow, Handwriting, Habits, Vibration, KeySound, More], pinned=[], unavailable=[])
+Slots(count=10, cellPx=118, toolbar=[NumberRow, Handwriting, Habits, Vibration, KeySound, More], overflow=[])
+true
+Layout(toolbar=[Keyboard, Undo, FullWidth, QuickPhrase, Redo, Theme, Handwriting, More], pinned=[], unavailable=[Handwriting])
+Slots(count=22, cellPx=66, toolbar=[Keyboard, Undo, FullWidth, QuickPhrase, Redo, Theme, Handwriting, More], overflow=[])
+true
+Layout(toolbar=[Vibration, InputMethodSettings, ClearRecent, Emoji, Undo, More], pinned=[], unavailable=[])
+Slots(count=100, cellPx=4, toolbar=[Vibration, InputMethodSettings, ClearRecent, Emoji, Undo, More], overflow=[])
+false
+Layout(toolbar=[Clipboard, CursorLeft, InputMethodSettings, QuickPhrase, More], pinned=[Emoji], unavailable=[])
+Slots(count=5, cellPx=36, toolbar=[Clipboard, CursorLeft, More], overflow=[InputMethodSettings, QuickPhrase])
+true
+Layout(toolbar=[ClearRecent, CursorRight, Redo, Hide, Clipboard, Handwriting, TradSimp, KeySound, Voice, More], pinned=[], unavailable=[Handwriting])
+Slots(count=0, cellPx=93, toolbar=[ClearRecent, CursorRight, Redo, Hide, Clipboard, Handwriting, TradSimp, KeySound, Voice, More], overflow=[])
+true
+Layout(toolbar=[NumberRow, Undo, Redo, CursorMove, Clipboard, More], pinned=[Emoji, Handwriting, Hide], unavailable=[Handwriting])
+Slots(count=6, cellPx=98, toolbar=[More], overflow=[NumberRow, Undo, Redo, CursorMove, Clipboard])
+false
+11940 more, 97f28fc486cf1b20881d2484864220f39e9d92776ceda5309532549004b0cff8

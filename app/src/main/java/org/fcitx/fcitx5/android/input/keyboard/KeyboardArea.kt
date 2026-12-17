@@ -115,7 +115,7 @@ object KeyboardArea {
         displayKept = null
     }
 
-    // from API 30 the window manager's where taller (a notch upright), so a prediction ([ImeRoom]) errs to the app's side
+    // from API 30 the window manager's where taller (a notch upright), so a prediction errs to the app's side
     private fun statusBar(ctx: Context): (Boolean) -> Int {
         val res = Resources.getSystem()
         val dimen = res.getIdentifier("status_bar_height", "dimen", "android").takeIf { it != 0 }?.let(res::getDimensionPixelSize) ?: 0

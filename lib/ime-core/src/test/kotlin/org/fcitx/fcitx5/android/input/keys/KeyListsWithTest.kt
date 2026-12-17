@@ -62,10 +62,4 @@ class KeyListsWithTest {
         assertNull(KeyLists.Empty.with(z, UserList.Off, null)[z])
         assertEquals(UserList.Off, KeyLists.Empty.with(q, UserList.Off, KeyDefaults.preset("q"))[q])
     }
-
-    @Test
-    fun withoutTakesKeysBack() {
-        val l = KeyLists.of(mapOf(q to UserList.Off, one to UserList.Off))
-        assertEquals(setOf(one), l.without(listOf(q)).lists.keys)
-    }
 }

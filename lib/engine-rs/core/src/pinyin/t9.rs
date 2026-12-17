@@ -1094,6 +1094,32 @@ mod tests {
         assert_eq!(s.as_typed(&u("64'N")), u("64'n"));
     }
 
+    // @Uat("PY-179")
+    #[test]
+    fn without_initials_alone_the_grouped_keys_read_one_only_at_the_end() {
+        let codes = |l: &NineKeyLetters, s: &str| l.typings(&u(s)).remove(0);
+        let (nine, g14) = (NineKeyLetters::standard(), NineKeyLetters::g14());
+        let initials = |g: &SyllableGraph| {
+            (0..g.edge_count()).filter(|&e| g.kind(e) == Kind::Initial && g.to(e) < g.end()).count()
+        };
+        for (l, alone, whole, begun) in [
+            // 2 5 spells no syllable: read as initials (北京) only with 简拼 on
+            (nine, u("25"), u("64426"), u("6442")),
+            (g14, codes(g14, "bj"), codes(g14, "nihao"), codes(g14, "nih")),
+        ] {
+            let s = |on| T9Segmenter::new(&[], false, l, false).with_initials_alone(on);
+            let read = |on, typed: &[u16]| s(on).segment_touched(typed, None, None);
+            assert!(initials(&read(true, &alone)) > 0, "{}", l.tag());
+            assert_eq!(initials(&read(false, &alone)), 0, "{}", l.tag());
+            let whole_read = read(false, &whole);
+            assert_eq!(initials(&whole_read), 0);
+            assert!((0..whole_read.edge_count()).any(|e| whole_read.to(e) == whole_read.end()));
+            let last = read(false, &begun);
+            let begins = |e: &usize| matches!(last.kind(*e), Kind::Initial | Kind::Partial | Kind::Extended);
+            assert!((0..last.edge_count()).filter(|&e| last.to(e) == last.end()).any(|e| begins(&e)), "{}", l.tag());
+        }
+    }
+
     #[test]
     fn fixed_letters_keep_their_syllables() {
         let s = T9Segmenter::new(&[], true, NineKeyLetters::standard(), false);

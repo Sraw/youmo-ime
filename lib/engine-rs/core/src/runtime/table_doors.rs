@@ -202,6 +202,24 @@ mod tests {
         });
     }
 
+    // 笔画's ranks and word buckets are megabytes
+    #[test]
+    fn strokes_are_made_ahead_only_in_their_own_field_and_let_go_in_another_input_methods() {
+        with_tables(|e, _| {
+            let field = |e: &mut Engines<'_>, im: &str| {
+                e.context(im, &crate::session::Context::of(Vec::new()), true);
+                while e.warm_up() {}
+                let words = e.parts.assets.shelf().filter(|s| s.strokes_held()).and_then(|s| s.stroke_words());
+                (e.desk.sessions.contains_key(im::STROKE), words.is_some_and(|w| w.is_built()))
+            };
+            assert_eq!(field(e, im::PINYIN), (false, false));
+            assert_eq!(field(e, im::STROKE), (false, true), "before its first key");
+            e.on_event(im::STROKE, event::CHAR, 'h' as i32, true, None);
+            assert_eq!(field(e, im::PINYIN), (false, false));
+            assert_eq!(field(e, im::STROKE), (false, true), "made again on the way back");
+        });
+    }
+
     // the cached answer is the one made anew at each step that changes it, and asking reads no table
     #[test]
     fn table_keyboard_cached_as_made() {

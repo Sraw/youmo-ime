@@ -6,10 +6,10 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
-import org.fcitx.fcitx5.android.pack.PackRequirement
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.pack.TestPacks
+import org.fcitx.fcitx5.android.pack.packRequirement
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -25,8 +25,8 @@ class RustPackShelfPanicTest {
     @Test
     fun aProgressCallbackThatThrowsIsUnreadableAndTheShelfStillWorks() {
         val requirements = mapOf(
-            PackKind.TEXT to PackRequirement.of(PackKind.TEXT, 1, 2),
-            PackKind.VOICE to PackRequirement.of(PackKind.VOICE, 1, 1),
+            PackKind.TEXT to packRequirement(PackKind.TEXT, 1, 2),
+            PackKind.VOICE to packRequirement(PackKind.VOICE, 1, 1),
         )
         val shelf = RustPackShelf(tmp.newFolder(), listOf(packs.publicKey), requirements, margin = 0)
         shelf.load()

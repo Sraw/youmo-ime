@@ -19,7 +19,6 @@ import org.fcitx.fcitx5.android.device.ProfileStore
 import org.fcitx.fcitx5.android.device.SdotChecks
 import org.fcitx.fcitx5.android.device.SdotResult
 import org.fcitx.fcitx5.android.device.SdotTrial
-import org.fcitx.fcitx5.android.engine.rerank.MatrixKernel
 import org.fcitx.fcitx5.android.engine.rs.RustDeviceProfiles
 import timber.log.Timber
 import org.fcitx.fcitx5.android.utils.appContext
@@ -28,7 +27,7 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import kotlin.concurrent.thread
 
-/** The CPU's raw facts, read under [root] (`/` on a device): no decision here, that is [DeviceProfile.of]'s. */
+/** The CPU's raw facts, read under [root] (`/` on a device): no decision here. */
 class CpuProbe(private val root: File, private val native: CpuNative?, private val arm64: Boolean) {
 
     fun facts(): CpuFacts {
@@ -67,9 +66,11 @@ class CpuProbe(private val root: File, private val native: CpuNative?, private v
 object ThisDevice {
     private const val PREFS = "device_profile"
     private const val ROBOLECTRIC = "robolectric"
-    private const val JVM = "JVM"
 
-    /** What JVM tests get under Robolectric: nothing read, the medium level, never HostCore's default high. */
+    /** What the about page names without the libraries. */
+    private const val NONE = "JVM"
+
+    /** What JVM tests get under Robolectric: nothing read, the medium level, never the host's default high. */
     val TEST_FACTS = CpuFacts(arm64 = false, hwcap = 0, hwcap2 = 0, cores = emptyList())
 
     @Volatile
@@ -132,72 +133,35 @@ object ThisDevice {
         failed = false
     }
 
-    @Volatile
-    private var madeKernel: MatrixKernel? = null
-
-    @Volatile
-    private var usedKernel: String? = null
-
     /** The kernel the Rust engine runs while it is the engine in use, null otherwise; registered where it is built. */
     @Volatile
     var rustKernel: () -> String? = { null }
 
-    /** The int8 loop the engine in use runs (`JVM` without the library), for the about page: what the native side took once made. */
+    /** The int8 loop the engine in use runs, else the profile's, for the about page. */
     val kernelName: String
-        get() = rustKernel() ?: usedKernel ?: native()?.let { profile?.kernel?.name } ?: JVM
+        get() = rustKernel() ?: NativeCpu.loaded?.let { profile?.kernel?.name } ?: NONE
 
     /** The profile's kernel as the Rust engine is told it ([DeviceProfile.rustKernel]). */
     val rustKernelWanted: String? get() = profile?.rustKernel
 
-    /** The engine's kernel: the profile's int8 loop, its stretches pinned to the big cores; [MatrixKernel.JVM] without the library. */
-    var kernel: MatrixKernel
-        get() = madeKernel ?: synchronized(this) { madeKernel ?: makeKernel().also { madeKernel = it } }
+    @Volatile
+    private var madePin: CorePin? = null
+
+    /** The engine's stretches pinned to the big cores; [CorePin.NONE] without the library or a profile. */
+    var pin: CorePin
+        get() = madePin ?: synchronized(this) { madePin ?: makePin().also { madePin = it } }
         @VisibleForTesting set(value) {
-            madeKernel = value
+            madePin = value
         }
 
-    private fun makeKernel(): MatrixKernel {
-        val native = native() ?: return MatrixKernel.JVM.also { usedKernel = JVM }
-        val profile = profile ?: return MatrixKernel.JVM.also { usedKernel = JVM }
-        val used = NativeMatrixKernel.useKernel(kind(profile.kernel), profile.trial == SdotTrial.PASSED)
-        usedKernel = nameOf(used)
-        Timber.d("kernel %d for %s, big cores 0x%x", used, profile.kernel, profile.bigMask)
-        return pinned(NativeMatrixKernel, BigCorePin(checks(native), profile.bigMask, profile.possibleMask))
+    private fun makePin(): CorePin {
+        val native = NativeCpu.loaded ?: return CorePin.NONE
+        val profile = profile ?: return CorePin.NONE
+        return BigCorePin(checks(native), profile.bigMask, profile.possibleMask)
     }
-
-    /** [NativeMatrixKernel.useKernel]'s answer as the about page names it: a number it does not know shown as it is. */
-    @VisibleForTesting
-    fun nameOf(used: Int): String = Kernel.entries.firstOrNull { kind(it) == used }?.name ?: used.toString()
-
-    fun kind(kernel: Kernel) = when (kernel) {
-        Kernel.PORTABLE -> NativeMatrixKernel.PORTABLE
-        Kernel.MLAL -> NativeMatrixKernel.MLAL
-        Kernel.SDOT -> NativeMatrixKernel.SDOT
-    }
-
-    // each call forwarded by hand, not `by`: a delegate compiled against an older MatrixKernel once threw AbstractMethodError
-    fun pinned(kernel: MatrixKernel, pin: CorePin): MatrixKernel = object : MatrixKernel {
-        override val pin = pin
-
-        override fun times(q: ByteBuffer, scales: FloatArray, rows: Int, columns: Int, x: FloatArray, y: FloatArray) =
-            kernel.times(q, scales, rows, columns, x, y)
-
-        override fun timesMany(q: ByteBuffer, scales: FloatArray, rows: Int, columns: Int, x: FloatArray, m: Int, y: FloatArray) =
-            kernel.timesMany(q, scales, rows, columns, x, m, y)
-
-        override fun timesManyQ8(q: ByteBuffer, scales: FloatArray, rows: Int, columns: Int, x: FloatArray, m: Int, y: FloatArray) =
-            kernel.timesManyQ8(q, scales, rows, columns, x, m, y)
-
-        override fun geluF(x: FloatArray, n: Int) = kernel.geluF(x, n)
-
-        override fun logSumsF(logits: FloatArray, m: Int, vocab: Int, out: FloatArray) = kernel.logSumsF(logits, m, vocab, out)
-    }
-
-    /** The library's [CpuNative], null where it did not load (the JVM kernel runs, nothing native is asked). */
-    private fun native(): CpuNative? = NativeMatrixKernel.loaded as? CpuNative
 
     private fun create(context: Context): () -> DeviceProfile {
-        val native = native()
+        val native = NativeCpu.loaded
         val probe = CpuProbe(File("/"), native, Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a")
         // device-protected: the same profile before the first unlock and after
         val store = PrefsProfileStore(context.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE))

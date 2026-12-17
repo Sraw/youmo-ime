@@ -8,7 +8,7 @@ import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.core.ScriptedEngine
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.core.putPunctuationTable
 import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationManager
@@ -64,7 +64,7 @@ class PunctuationMapUatTest {
 
     @Test
     fun theCommaMappedToAnotherMarkTypesIt() {
-        fcitx = startedHost(ScriptedEngine(home))
+        fcitx = startedHost(TinyEngine(home))
         runBlocking {
             // the built-in one is not among the test's assets
             fcitx.putPunctuationTable(home, listOf(PunctuationMapEntry(",", "、", "")))
@@ -87,7 +87,7 @@ class PunctuationMapUatTest {
             PunctuationManager.forget()
             File(home, "config/" + ModuleConfigs.PUNCTUATION).apply { parentFile!!.mkdirs() }
                 .writeText("HalfWidthPuncAfterLetterOrNumber=" + (if (on) "True" else "False") + "\n")
-            fcitx = startedHost(ScriptedEngine(home))
+            fcitx = startedHost(TinyEngine(home))
             // the built-in table is not among the test's assets: its comma put in a user's table
             runBlocking { fcitx.putPunctuationTable(home, listOf(PunctuationMapEntry(",", "，", ""))) }
             h = KeyboardHarness(host = fcitx)
@@ -99,7 +99,7 @@ class PunctuationMapUatTest {
             val twice = { c: String -> listOf(c, c) }
             assertEquals(what, twice("，"), shown())
             until("the mark typed") { h.field.text.toString() == "，" }
-            // the scripted engine composes only a to z: the A of shift's typed as itself
+            // no pinyin begins with a capital: the A of shift's typed as itself
             h.tap(h.keyNamed("shift"))
             h.tap(h.key("A"))
             until("A typed") { h.field.text.toString() == "，A" }
@@ -109,13 +109,14 @@ class PunctuationMapUatTest {
             until("the comma's face told") { comma().label == half }
             assertEquals(what, twice(half), shown())
             until("the mark typed") { h.field.text.toString() == "，A$half" }
-            h.tap(h.key("a"))
+            h.tap(h.key("n"))
+            until("n typed") { fcitx.candidatesCached.candidates.isNotEmpty() }
             runBlocking { fcitx.select(0) }
-            until("the word typed") { h.field.text.endsWith("你好") }
+            until("the word typed") { h.field.text.endsWith("你") }
             synced()
             until("the comma's face told back") { comma().label == "，" }
             assertEquals(what, twice("，"), shown())
-            until("the mark typed") { h.field.text.toString() == "，A${half}你好，" }
+            until("the mark typed") { h.field.text.toString() == "，A${half}你，" }
             h.close(); fcitx.stop()
         }
     }
@@ -124,7 +125,7 @@ class PunctuationMapUatTest {
     // drew , where the engine typed 、)
     @Test
     fun theFirstPressAtOnceShowsWhatItTypes() {
-        fcitx = startedHost(ScriptedEngine(home))
+        fcitx = startedHost(TinyEngine(home))
         runBlocking { fcitx.putPunctuationTable(home, listOf(PunctuationMapEntry(",", "、", ""))) }
         h = KeyboardHarness(host = fcitx)
         h.service.postFcitxJob { activate(1, "org.example.app") }
@@ -141,12 +142,12 @@ class PunctuationMapUatTest {
     // a host that ran before read a user's table, and stopped; a new one made, not started, the keyboard up before it
     private fun keyboardBeforeTheHost(kept: Boolean): KotlinHost {
         PunctuationStartKeys.forget(appContext)
-        startedHost(ScriptedEngine(home)).let { first ->
+        startedHost(TinyEngine(home)).let { first ->
             runBlocking { first.putPunctuationTable(home, listOf(PunctuationMapEntry(",", "、", ""))) }
             first.stop()
         }
         if (kept) PunctuationStartKeys.loadNow(appContext) else PunctuationStartKeys.forget(appContext)
-        val next = KotlinHost(appContext, ScriptedEngine(home))
+        val next = KotlinHost(appContext, TinyEngine(home))
         h = KeyboardHarness(host = next)
         h.service.postFcitxJob { activate(1, "org.example.app") }
         h.start()
@@ -209,7 +210,7 @@ class PunctuationMapUatTest {
 
     @Test
     fun offThenOnTheCommaShowsWhatItTypesEachPress() {
-        fcitx = startedHost(ScriptedEngine(home))
+        fcitx = startedHost(TinyEngine(home))
         runBlocking { fcitx.putPunctuationTable(home, listOf(PunctuationMapEntry(",", "、", ""))) }
         h = KeyboardHarness(host = fcitx)
         h.service.postFcitxJob { activate(1, "org.example.app") }

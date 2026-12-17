@@ -16,21 +16,11 @@ enum class Motion(private val enterMs: Long) {
     Long(150),
     ;
 
-    /** 0 when animation is off. */
-    fun enter(settings: Settings): Long = settings.scaled(enterMs)
-
-    /** Three quarters of coming in: what leaves needs no reading. */
-    fun exit(settings: Settings): Long = settings.scaled(enterMs * 3 / 4)
-
     /** In slows to a stop, out speeds away, a move does both. */
     enum class Curve { Enter, Exit, Move }
 
     /** [systemScale]: the animator duration scale (0 with 移除动画); [disabled]: 关闭动画. */
     data class Settings(val systemScale: Float, val disabled: Boolean) {
-        val animates: Boolean get() = !disabled && systemScale > 0f
-
-        internal fun scaled(ms: Long): Long = if (!animates) 0 else ms
-
         companion object {
             val DEFAULT = Settings(systemScale = 1f, disabled = false)
         }

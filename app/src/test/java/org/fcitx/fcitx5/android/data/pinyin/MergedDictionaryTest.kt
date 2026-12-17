@@ -11,8 +11,8 @@ import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.data.pinyin.dict.SourceNames
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
-import org.fcitx.fcitx5.android.engine.user.DictionaryFile
+import org.fcitx.fcitx5.android.engine.pinyinBase
+import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.junit.After
@@ -105,31 +105,35 @@ class MergedDictionaryTest {
         File(dictionaries, "importing${SourceNames.TMP}").apply { writeText("half"); setLastModified(System.currentTimeMillis() + 60_000) }
         source("mine", "你好 ni'hao 0.0\n")
         MergedDictionary.refreshNow(dictionaries)
-        assertEquals(1, MergedDictionary.current(dictionaries).file!!.size)
+        assertEquals(1, MergedDictionary.current(dictionaries).file!!.words)
         assertEquals(listOf("importing${SourceNames.TMP}", MergedDictionary.FILE, "mine.txt.gz"), dictionaries.list()!!.sorted())
     }
 
     @Test
     fun aCompileTellsHowFarAndACancelLeavesTheFileAsItWas() {
-        MergedDictionary.base = { MergedDictionary.Base("test base") { { text, _ -> text == "你好" } } }
+        MergedDictionary.base = { MergedDictionary.Base("test base") { pinyinBase() } }
         val told = ArrayList<MergedDictionary.Work>()
         MergedDictionary.told = { told += it }
         source("mine", "你好 ni'hao 0.0\n搭子 da'zi 0.0\n")
         MergedDictionary.refreshNow(dictionaries)
         val merged = MergedDictionary.current(dictionaries).file!!
-        assertEquals(1, merged.size - merged.trieWords)
+        assertEquals(1, merged.inBase)
         assertEquals(listOf(MergedDictionary.Step.READ, MergedDictionary.Step.MERGE, MergedDictionary.Step.WRITE), told.map { it.stage }.distinct())
         assertTrue(told.zipWithNext().all { (a, b) -> a.percent <= b.percent })
         assertNull(MergedDictionary.work.value)
         val before = File(dictionaries, MergedDictionary.FILE).readBytes()
         source("theirs", (1..50_000).joinToString("\n") { "词$it ci 0.0" })
         val cancel = AtomicBoolean()
-        MergedDictionary.told = { if (it.percent > 0) cancel.set(true) }
-        val cancelled = runCatching { MergedDictionary.refreshNow(dictionaries, cancel) }.exceptionOrNull()
-        assertTrue(cancelled is CancellationException)
-        assertTrue(before.contentEquals(File(dictionaries, MergedDictionary.FILE).readBytes()))
-        assertEquals(listOf(MergedDictionary.FILE, "mine.txt.gz", "theirs.txt.gz"), dictionaries.list()!!.sorted())
-        assertNull(MergedDictionary.work.value)
+        for (step in listOf(MergedDictionary.Step.READ, MergedDictionary.Step.MERGE, MergedDictionary.Step.WRITE)) {
+            cancel.set(false)
+            MergedDictionary.told = { if (it.percent > 0 && it.stage == step) cancel.set(true) }
+            val cancelled = runCatching { MergedDictionary.refreshNow(dictionaries, cancel) }.exceptionOrNull()
+            assertTrue("$step: $cancelled", cancelled is CancellationException)
+            assertTrue(before.contentEquals(File(dictionaries, MergedDictionary.FILE).readBytes()))
+            // no mark of a failure either
+            assertEquals(listOf(MergedDictionary.FILE, "mine.txt.gz", "theirs.txt.gz"), dictionaries.list()!!.sorted())
+            assertNull(MergedDictionary.work.value)
+        }
     }
 
     // cancelled before the import's compile started
@@ -146,13 +150,13 @@ class MergedDictionaryTest {
         val other = AtomicBoolean()
         MergedDictionary.told = { other.set(true) }
         MergedDictionary.refreshNow(dictionaries)
-        assertEquals(2, MergedDictionary.current(dictionaries).file!!.size)
+        assertEquals(2, MergedDictionary.current(dictionaries).file!!.words)
     }
 
     @Test
     fun aFailedCompileIsToldAndCompiledAgainWhenRetried() {
         var fail = true
-        MergedDictionary.base = { MergedDictionary.Base("test") { { _, _ -> if (fail) throw IOException("disk full") else false } } }
+        MergedDictionary.base = { MergedDictionary.Base("test") { if (fail) throw IOException("disk full") else null } }
         val ended = Collections.synchronizedList(ArrayList<Pair<MergedDictionary.Kind, Boolean>>())
         val scope = CoroutineScope(Dispatchers.Unconfined)
         val listening = scope.launch { MergedDictionary.done.collect { ended += it } }
@@ -176,7 +180,7 @@ class MergedDictionaryTest {
             assertEquals(listOf(MergedDictionary.Kind.UPDATE to false), ended.toList())
             fail = false
             MergedDictionary.retry(dictionaries)!!.get()
-            assertEquals(1, MergedDictionary.current(dictionaries).file!!.size)
+            assertEquals(1, MergedDictionary.current(dictionaries).file!!.words)
             assertFalse(MergedDictionary.pending(dictionaries))
         } finally {
             listening.cancel()
@@ -193,7 +197,7 @@ class MergedDictionaryTest {
         MergedDictionary.reset()
         made = 0
         val seen = MergedDictionary.current(dictionaries)
-        assertEquals(1, seen.file!!.size)
+        assertEquals(1, seen.file!!.words)
         assertTrue(seen.token.startsWith(MergedDictionary.FILE))
         MergedDictionary.refreshNow(dictionaries)
         assertEquals(0, made)
@@ -307,8 +311,8 @@ class MergedDictionaryTest {
         MergedDictionary.current(dictionaries)
         MergedDictionary.refreshNow(dictionaries)
         assertTrue(made > 0)
-        assertNotNull(DictionaryFile.open(JvmFile(dest)))
-        assertEquals(2, MergedDictionary.current(dictionaries).file!!.size)
+        assertNotNull(DictionaryCompiler.open(dest))
+        assertEquals(2, MergedDictionary.current(dictionaries).file!!.words)
     }
 
     // read again when another text pack is imported, even before PackStore counts it; not for a voice pack
@@ -316,7 +320,7 @@ class MergedDictionaryTest {
     fun theTextPacksBaseIsReadOnceATextPack() {
         val reading = MergedDictionary.readPackBase
         var reads = 0
-        MergedDictionary.readPackBase = { reads++; MergedDictionary.Base("read $reads") { { _, _ -> false } } }
+        MergedDictionary.readPackBase = { reads++; MergedDictionary.Base("read $reads") { null } }
         try {
             val shelf = TestShelves.use(text = true, voice = false)
             val first = MergedDictionary.packBase()
@@ -336,11 +340,11 @@ class MergedDictionaryTest {
 
     @Test
     fun aFileOfAnotherBaseIsStaleTillCompiledAgain() {
-        MergedDictionary.base = { MergedDictionary.Base("one") { { _, _ -> false } } }
+        MergedDictionary.base = { MergedDictionary.Base("one") { null } }
         source("mine", "你好 ni'hao 0.0\n")
         MergedDictionary.refreshNow(dictionaries)
         assertFalse(MergedDictionary.current(dictionaries).stale)
-        MergedDictionary.base = { MergedDictionary.Base("two") { { _, _ -> false } } }
+        MergedDictionary.base = { MergedDictionary.Base("two") { null } }
         val seen = MergedDictionary.current(dictionaries)
         assertNotNull(seen.file)
         assertTrue(seen.stale)
@@ -393,7 +397,7 @@ class MergedDictionaryTest {
         assertEquals(listOf(MergedDictionary.FILE, "off.txt.gz.disable", "on.txt.gz"), dictionaries.list()!!.sorted())
         assertEquals("你好 ni'hao 0.0\n𠀀 ni 0.0\n", gunzip(File(dictionaries, "on.txt.gz")))
         assertEquals("搭子 da'zi 0.0\n", gunzip(File(dictionaries, "off.txt.gz.disable")))
-        assertEquals(2, MergedDictionary.current(dictionaries).file!!.size)
+        assertEquals(2, MergedDictionary.current(dictionaries).file!!.words)
         assertEquals(mapOf("on" to 2), MergedDictionary.sourceWords(dictionaries))
         assertEquals(MergedDictionary.Step.entries.toList(), told.map { it.stage }.distinct())
         assertEquals(setOf(MergedDictionary.Kind.UPGRADE), told.map { it.kind }.toSet())
@@ -416,7 +420,7 @@ class MergedDictionaryTest {
         MergedDictionary.refreshNow(dictionaries)
         assertTrue(MergedDictionary.Work(MergedDictionary.Kind.UPGRADE, MergedDictionary.Step.CONVERT, 0) in told)
         assertFalse(MergedDictionary.pending(dictionaries))
-        assertEquals(1, MergedDictionary.current(dictionaries).file!!.size)
+        assertEquals(1, MergedDictionary.current(dictionaries).file!!.words)
     }
 
     // not left at 正在升级
@@ -442,9 +446,9 @@ class MergedDictionaryTest {
         MergedDictionary.refreshNow(dictionaries)
         fresh()
         text("restored", "搭子 da'zi 0.0\n")
-        assertEquals(1, MergedDictionary.current(dictionaries).file?.size)
+        assertEquals(1, MergedDictionary.current(dictionaries).file?.words)
         MergedDictionary.refreshNow(dictionaries)
-        assertEquals(2, MergedDictionary.current(dictionaries).file!!.size)
+        assertEquals(2, MergedDictionary.current(dictionaries).file!!.words)
     }
 
     // no gzip at all, or cut short: the page told which, and retrying does not hide it

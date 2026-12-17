@@ -19,13 +19,17 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.util.Calendar
 import java.util.GregorianCalendar
 import kotlin.random.Random
 
-/** [RustKeySwipes] beside Kotlin's [KeySwipeTouch], the oracle: the same touches tell the keyboard the same, in the same order. */
+/** [RustKeySwipes]: what touches tell the keyboard, and in which order. */
 class RustKeySwipesTest {
+    @get:Rule
+    val t = Told()
+
     /** contract: swipe_door.rs' constants, by name, which mutation of this code does not see. */
     @Test
     fun theFlagsAreSwipeDoorsOwn() {
@@ -73,7 +77,7 @@ class RustKeySwipesTest {
         override fun preview(alternative: String) = "$name $alternative"
     }
 
-    /** Either side's, as a test drives it; a key by its place in [Board.keys]. */
+    /** The swipes a [Board] is told by; a key by its place in [Board.keys]. */
     private class Driven(
         val began: (KeyRef) -> Unit,
         val touched: (Int, KeyGesture.Event) -> Boolean,
@@ -185,17 +189,7 @@ class RustKeySwipesTest {
         )
     }
 
-    private fun kotlins(board: Board) = KeySwipeTouch<First>(24f, 800f, 10f, 28f, ::calendar, board).run {
-        val held = board.keys.map { KeySwipeTouch.Held() }
-        Driven(
-            ::began,
-            { k, e -> touched(board.keys[k], e, held[k], board.keys[k].popup) },
-            { k, e -> bubble(board.keys[k], e, "alt", "own", board.keys[k].popup) },
-            { k, e -> bubbleLifted(board.keys[k].ref, e) }, ::ownWays, ::attach,
-        )
-    }
-
-    private fun rusts(board: Board) = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board).run {
+    private fun driven(board: Board) = RustKeySwipes<First>(24f, 800f, 10f, 28f, ::calendar, board::slotsText, board).run {
         val held = board.keys.map { Held() }
         Driven(
             ::began,
@@ -209,10 +203,10 @@ class RustKeySwipesTest {
         .filter { random.nextInt(4) > 0 }
         .joinToString("\n", "@1\t${listOf("first-up", "first-down").random(random)}\n") { "$it\t${SLOTS.random(random)}" }
 
-    private fun run(seed: Int, of: (Board) -> Driven): List<String> {
+    private fun run(seed: Int): List<String> {
         val script = Random(seed)
         val board = Board(Random(seed * 31 + 7))
-        board.swipes = of(board)
+        board.swipes = driven(board)
         board.slotsText = if (seed % 8 == 0) "" else slots(script)
         for (key in DEFS) Gesture().let { board.tell("${board.swipes.attach(it, key)} $it") }
         var down = 0
@@ -240,12 +234,9 @@ class RustKeySwipesTest {
     }
 
     @Test
-    fun `random touches, what they run sending others, go as Kotlin's`() {
-        val told = (1..SEEDS).flatMap { seed ->
-            val kotlin = run(seed, ::kotlins)
-            assertEquals("seed $seed", kotlin.joinToString("\n"), run(seed, ::rusts).joinToString("\n"))
-            kotlin
-        }
+    fun `random touches, what they run sending others`() {
+        val told = (1..SEEDS).flatMap(::run)
+        told.forEach { t += it }
         // the scripts do reach them
         for (what in listOf("click", "type", "run Text", "run Command", "select", "end", "edit menu", "method menu", "trigger", "focus", "bubble")) {
             assertTrue(what, told.any { it.startsWith(what) })

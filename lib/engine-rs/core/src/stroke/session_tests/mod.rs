@@ -1,0 +1,313 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! 笔画 over characters given strokes here: what typing lists, teaches and offers.
+
+mod filtered;
+mod lookup;
+
+use super::session::StrokeSession;
+use super::*;
+use crate::data::code_table::tests::table;
+use crate::data::{CodeTable, WordIndex};
+use crate::learn::habits::Habits;
+use crate::learn::record::kinds;
+use crate::learn::{Code, Words};
+use crate::pinyin::syllables;
+use crate::session::{Action, Offer, Session, Snapshot};
+use crate::table::session_tests::{Typist, agree, texts};
+use crate::text::{Text, lossy, u16s};
+use crate::user::Entry;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+// the decoder's fixture has the words 乵交 乵亵 乵亁, likeliest first, and 乭人
+const ORDERS: &[(&str, &str)] = &[("pn", "乵"), ("ps", "人"), ("szh", "交"), ("nz", "亵"), ("nzh", "亁"), ("hh", "乭")];
+
+fn strokes(orders: &[(&str, &str)], score: CharScore<'static>) -> &'static Strokes<'static> {
+    let table = CodeTable::owning(table("header.键码=hspnz\nheader.码长=64\n", orders), false).expect("a table");
+    Box::leak(Box::new(Strokes::new(table, score).expect("strokes")))
+}
+
+struct Drawing {
+    session: StrokeSession<'static>,
+    clock: Rc<crate::session::Clock>,
+}
+
+impl Drawing {
+    fn new(typist: &Typist) -> Self {
+        Self::with(typist, |_| {})
+    }
+
+    fn with(typist: &Typist, change: impl FnOnce(&mut StrokeParts<'static>)) -> Self {
+        let m = &typist.model;
+        let index: &'static WordIndex = m.index;
+        let strokes = strokes(ORDERS, char_score(m.data, index));
+        let forgets = typist.habits.clone();
+        let mut parts = StrokeParts {
+            data: m.data,
+            index,
+            words: m.words,
+            scored_by_user: false,
+            strokes: Some((Rc::new(StrokeIndex::new(strokes)), Rc::new(StrokeWords::of(strokes, m.data, index)))),
+            options: StrokeOptions::default(),
+            prediction: false,
+            coarse: Default::default(),
+            habits: typist.habits.clone(),
+            kind: kind(),
+            block: None,
+            forgotten: Box::new(move |t| forgets.forget(t)),
+            blocked_under: None,
+            held: Box::new(|_| false),
+            simplify: Box::new(<[u16]>::to_vec),
+            reading_of: Box::new(|_| Some(u16s("ren'shi"))),
+            clock: typist.clock.clone(),
+            added_texts: Box::new(Vec::new),
+            added_changes: Box::new(|| 0),
+        };
+        change(&mut parts);
+        Drawing { session: StrokeSession::new(parts, typist.user.borrow_mut().take()), clock: typist.clock.clone() }
+    }
+
+    fn act(&mut self, action: Action) -> Snapshot {
+        self.session.apply(&action)
+    }
+
+    fn keys(&mut self, keys: &str) -> Snapshot {
+        u16s(keys).into_iter().map(|c| self.act(Action::key(c))).last().expect("keys")
+    }
+
+    // everything listed for [keys] typed anew
+    fn listed(&mut self, keys: &str) -> Vec<String> {
+        self.act(Action::Reset);
+        self.keys(keys);
+        self.all()
+    }
+
+    fn all(&mut self) -> Vec<String> {
+        self.session.candidates(0, 100).iter().map(|c| lossy(&c.text)).collect()
+    }
+
+    fn pick(&mut self, keys: &str, text: &str) -> Snapshot {
+        self.keys(keys);
+        let shown = self.all();
+        let at = shown.iter().position(|c| c == text).unwrap_or_else(|| panic!("{text} in {shown:?}"));
+        self.act(Action::Pick(at as i32))
+    }
+
+    fn own(&mut self, text: &str, count: f32) {
+        let model = &mut self.session.user.as_mut().expect("a user").model;
+        let id = model.own(&entry(text));
+        model.set_count(id, count, None);
+    }
+}
+
+fn entry(text: &str) -> Entry {
+    Entry::new(u16s(text), vec![syllables().id("ren"); text.chars().count()])
+}
+
+fn kind() -> Text {
+    kinds::table(&u16s(super::lookup::BLOCK_TABLE))
+}
+
+fn code(keys: &str) -> Code {
+    Code::new(kind(), u16s(keys))
+}
+
+fn uses(typist: &Typist, keys: &str, text: &str) -> i32 {
+    typist.habits.uses(&code(keys), &Words::of(u16s(text), Text::new()))
+}
+
+#[test]
+fn with_nothing_typed_the_split_and_wildcard_keys_type_their_faces_and_clear_does_nothing() {
+    let typist = Typist::new();
+    let mut d = Drawing::with(&typist, |p| p.prediction = true);
+    assert_eq!(lossy(&d.act(Action::key(StrokeKeys::SPLIT)).commit), "、");
+    assert_eq!(lossy(&d.act(Action::key(StrokeKeys::ANY)).commit), "*");
+    let picked = d.pick("pn", "乵");
+    assert!(picked.predicting);
+    let cleared = d.act(Action::key(StrokeKeys::CLEAR));
+    assert_eq!((cleared.commit.len(), cleared.handled, cleared.candidates), (0, true, picked.candidates));
+}
+
+#[test]
+fn a_second_split_in_a_row_adds_nothing() {
+    let typist = Typist::new();
+    assert_eq!(lossy(&Drawing::new(&typist).keys("p''").preedit), "丿'");
+}
+
+#[test]
+fn a_first_parts_character_leaves_the_rest_typed_and_is_not_learned_under_the_splits_strokes() {
+    let typist = Typist::new();
+    let mut d = Drawing::with(&typist, |p| p.prediction = true);
+    let left = d.pick("p's", "人");
+    assert_eq!(
+        (lossy(&left.commit), lossy(&left.preedit), texts(&left.candidates)),
+        ("人".into(), "丨".into(), vec!["交".into()])
+    );
+    assert_eq!((uses(&typist, "p's", "人"), uses(&typist, "p", "人")), (0, 0));
+    d.act(Action::Reset);
+    // nothing typed after the split: the typing ends
+    let ended = d.pick("p'", "乵");
+    assert_eq!((lossy(&ended.commit), ended.preedit.len(), ended.predicting), ("乵".into(), 0, true));
+}
+
+// @Uat("TBL-67")
+#[test]
+fn a_pick_under_a_wildcard_is_not_learned_under_it() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    d.pick("p*", "乵");
+    d.pick("pn", "乵");
+    assert_eq!((uses(&typist, "p*", "乵"), uses(&typist, "pn", "乵")), (0, 1));
+}
+
+// @Uat("TBL-92")
+#[test]
+fn the_users_words_lead_the_most_typed_first_read_anew_as_they_change() {
+    let typist = Typist::new();
+    let added: Rc<RefCell<Vec<&str>>> = Rc::default();
+    let changes = Rc::new(Cell::new(0));
+    let (texts, at) = (added.clone(), changes.clone());
+    let mut d = Drawing::with(&typist, |p| {
+        p.added_texts = Box::new(move || texts.borrow().iter().map(|t| u16s(t)).collect());
+        p.added_changes = Box::new(move || at.get());
+    });
+    d.own("乵人", 1.0);
+    d.own("乵乭", 5.0);
+    assert_eq!(d.listed("p'")[..3], ["乵乭", "乵人", "乵交"]);
+    // one remembered after they were read
+    d.own("人人", 9.0);
+    assert_eq!(d.listed("p'")[..3], ["人人", "乵乭", "乵交"], "two of the user's own, then the dictionary's");
+    assert!(d.listed("p'").contains(&"乵人".into()));
+    assert!(!d.listed("p's'p'h'p").contains(&"人交人乭人".into()));
+    // added by hand
+    added.borrow_mut().push("人交人乭人");
+    changes.set(1);
+    assert_eq!(d.listed("p's'p'h'p")[0], "人交人乭人");
+    // the longest, whose last 分词 splits nothing more
+    added.borrow_mut().push("人交人乭人人人人人人人交");
+    changes.set(2);
+    assert_eq!(d.listed("p's'p'h'p'p'p'p'p'p'p's'")[0], "人交人乭人人人人人人人交");
+}
+
+#[test]
+fn a_word_pinned_under_a_split_stays_listed_while_its_characters_start_so() {
+    // 交人 pinned of a table that gave 交 another order
+    agree([("乵人", true), ("交人", false)].map(|(text, listed)| {
+        let typist = Typist::new();
+        typist.habits.pin(&code("p'"), &u16s(text), &[], true);
+        let first = Drawing::new(&typist).listed("p'")[0].clone();
+        (text, first == text, listed)
+    }));
+}
+
+#[test]
+fn blocking_a_pinned_character_unpins_it() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    assert_eq!(d.listed("p"), ["乵", "人"]);
+    assert_eq!(texts(&d.act(Action::Pin(1)).candidates), ["人", "乵"]);
+    assert_eq!(texts(&d.act(Action::Block(0)).candidates), ["乵"]);
+    assert_eq!(typist.habits.pinned(&code("p")), None);
+}
+
+#[test]
+fn a_word_blocked_in_pinyin_is_not_listed_under_a_split() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    d.session.user.as_mut().expect("a user").model.block(&entry("乵交"));
+    assert_eq!(d.listed("p'"), ["乵亵", "乵亁", "乵", "人"]);
+}
+
+#[test]
+fn a_space_takes_the_first_prediction_after_a_moment_and_once() {
+    let typist = Typist::new();
+    let mut d = Drawing::with(&typist, |p| {
+        p.prediction = true;
+        p.options.space_picks_prediction = true;
+    });
+    let picked = d.pick("pn", "乵");
+    assert_eq!((picked.space_picks, picked.space_picks_in), (0, 300));
+    d.clock.uptime.set(100);
+    assert_eq!(d.act(Action::OfferShown(-1)).space_picks_in, 200);
+    let early = d.keys(" ");
+    assert_eq!((early.commit.len(), early.handled), (0, false));
+    d.pick("pn", "乵");
+    d.clock.uptime.set(1000);
+    assert!(d.session.reads(b' ' as u16));
+    let taken = d.keys(" ");
+    assert_eq!(taken.commit, picked.candidates[0]);
+    assert!(taken.predicting && !d.session.reads(b' ' as u16));
+}
+
+#[test]
+fn characters_typed_one_at_a_time_are_offered_as_a_word_none_the_dictionary_has_or_the_user_blocked() {
+    // (why, the two typed, a word blocked in pinyin, what is offered)
+    let rows = [
+        ("no word yet", ["ps", "hh"], None, Some("人乭")),
+        ("the dictionary's", ["hh", "ps"], None, None),
+        ("blocked: saving it would unblock it", ["ps", "hh"], Some("人乭"), None),
+    ];
+    agree(rows.map(|(why, typed, blocked, offered)| {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        if let Some(text) = blocked {
+            d.session.user.as_mut().expect("a user").model.block(&entry(text));
+        }
+        d.keys(typed[0]);
+        d.act(Action::Select(0));
+        d.keys(typed[1]);
+        let offer = d.act(Action::Select(0)).word_offer;
+        (why, offer.map(|o| lossy(&o.words[0].text)), offered.map(str::to_string))
+    }));
+}
+
+#[test]
+fn a_tapped_word_replaces_its_characters_only_where_the_field_still_ends_with_them() {
+    agree([("where it was", "说人乭", (2, "人乭")), ("the field moved on", "说", (0, ""))].map(
+        |(why, before, expected)| {
+            let typist = Typist::new();
+            let mut d = Drawing::new(&typist);
+            d.keys("ps");
+            d.act(Action::Select(0));
+            d.keys("hh");
+            let id = d.act(Action::Select(0)).word_offer.expect("an offer").id;
+            let s = d.act(Action::Remember { id, index: 0, before: u16s(before) });
+            (why, (s.delete_before, lossy(&s.commit)), (expected.0, expected.1.to_string()))
+        },
+    ));
+}
+
+#[test]
+fn a_demoted_character_goes_to_the_second_page_till_its_converted_form_is_pinned() {
+    // shown 乵, learned as 丨
+    let simplified = |p: &mut StrokeParts| {
+        p.options.page_size = 1;
+        p.simplify = Box::new(|t| u16s(&lossy(t).replace('乵', "丨")));
+    };
+    let typist = Typist::new();
+    let mut d = Drawing::with(&typist, simplified);
+    assert_eq!(d.listed("p"), ["乵", "人"]);
+    let offers = |d: &mut Drawing, i| [Offer::Demote, Offer::Undemote].map(|o| d.session.offers(i).has(o));
+    // of the first page alone: one past it is already there
+    assert_eq!([offers(&mut d, 0), offers(&mut d, 1)], [[true, false], [false, false]]);
+    d.act(Action::Demote { index: 0, on: true });
+    assert_eq!(d.all(), ["人", "乵"]);
+    assert_eq!(offers(&mut d, 1), [false, true]);
+    d.act(Action::Pin(1));
+    assert_eq!((d.all(), offers(&mut d, 0)), (vec!["乵".into(), "人".into()], [false, false]));
+    d.act(Action::Unpin(0));
+    assert_eq!(d.all(), ["乵", "人"]);
+    d.act(Action::Pin(0));
+    // pinned in its traditional form, demoted while the simplified one was shown: the pin holds
+    typist.habits.demote(&code("p"), &u16s("丨"), &[], true);
+    assert_eq!(d.listed("p"), ["乵", "人"]);
+}
+
+#[test]
+fn a_character_the_table_has_matches_no_strokes_and_one_it_has_not_none() {
+    let s = strokes(ORDERS, Box::new(|_| 0.0));
+    let matches = |c: char, whole| s.matches(c as i32, &[], StrokeKeys::WILDCARD, whole);
+    assert_eq!([matches('人', false), matches('人', true), matches('猫', false)], [true, false, false]);
+}

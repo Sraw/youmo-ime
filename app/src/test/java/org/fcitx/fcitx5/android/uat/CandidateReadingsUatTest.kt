@@ -12,15 +12,14 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.core.EngineState
-import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
 import org.fcitx.fcitx5.android.input.KeyboardHarness
-import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -74,7 +73,7 @@ class CandidateReadingsUatTest {
         h.emit(HostEvent.Candidates(words.size, h.api.candidates.toList()))
         h.relayout()
         assertTrue(h.texts().toString(), words[0] in h.texts())
-        assertEquals("$style at $sp sp", h.service.dp(CandidateBarHeight.dp(sp, style)), bar.height)
+        assertEquals("$style at $sp sp", h.service.dp(RustBar.heightDp(sp, style, 100.0)), bar.height)
         val candidates = h.inputView.findViewById<View>(R.id.candidate_view)
         assertTrue(h.shown(candidates))
         assertEquals(bar.height, candidates.height)

@@ -131,3 +131,41 @@ impl HeldWords {
         self.gate.none
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // @Uat("WD-56")
+    #[test]
+    fn the_characters_held_in_a_word() {
+        let u = |s: &str| s.encode_utf16().collect::<Text>();
+        let gate = CharGate::of(|cp| cp == '龘' as u32 || cp == '𤝰' as u32);
+        // each once, in the word's order, one beyond the basic plane whole
+        assert_eq!(gate.held_in(&u("大龘𤝰龘")), [u("龘"), u("𤝰")]);
+        assert!(gate.held_in(&u("大家東")).is_empty());
+        assert!(CharGate::none().held_in(&u("𤝰")).is_empty());
+    }
+
+    #[test]
+    fn a_gate_asks_by_code_point_never_by_half_of_one() {
+        let u = |s: &str| s.encode_utf16().collect::<Text>();
+        let gate = CharGate::of(|cp| cp == '𤝰' as u32);
+        assert!(gate.holds_code_point('𤝰' as u32) && gate.holds(&u("大𤝰")));
+        assert!(!gate.holds_code_point(u("𤝰")[0] as u32) && !gate.holds(&u("大龘")));
+        assert!(!CharGate::none().holds(&u("𤝰")));
+    }
+
+    #[test]
+    fn the_dictionarys_words_with_a_character_held_are_held_each_once() {
+        let vocabulary = &crate::user::fixture::words().data.vocabulary;
+        let text = |id: usize| String::from_utf16_lossy(&vocabulary.utf16(id));
+        let held = HeldWords::of(CharGate::of(|cp| cp == '好' as u32 || cp == '行' as u32), vocabulary);
+        let of: std::collections::BTreeSet<String> =
+            (0..vocabulary.size()).filter(|&id| held.has(id as i32)).map(text).collect();
+        assert_eq!(of, ["你好", "好", "行"].map(str::to_string).into());
+        assert_eq!(held.count(), 3);
+        // no gate, no walk
+        assert!(Arc::ptr_eq(&HeldWords::of(CharGate::none(), vocabulary), &HeldWords::none()));
+    }
+}

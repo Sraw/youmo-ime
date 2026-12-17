@@ -17,6 +17,8 @@ import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustCodeRowHeight
+import org.fcitx.fcitx5.android.engine.rs.RustLettersLayout
 import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
 import org.fcitx.fcitx5.android.ui.main.settings.placeholder
 import org.junit.Assert.assertEquals
@@ -120,10 +122,10 @@ class KeyboardWindowTest {
 
     @Test
     fun theCodeRowsSyllablesHideWhereTheKeyboardOffersThemOrItsLayoutShowsNone() {
-        assertTrue(syllablesOwned(true, CodeRowHeight.showsStrip(ImKeyboards.Layout.PINYIN_NINE)))
-        assertTrue(syllablesOwned(false, CodeRowHeight.showsStrip(ImKeyboards.Layout.TEXT)))
+        assertTrue(syllablesOwned(true, RustCodeRowHeight.showsStrip(ImKeyboards.Layout.PINYIN_NINE)))
+        assertTrue(syllablesOwned(false, RustCodeRowHeight.showsStrip(ImKeyboards.Layout.TEXT)))
         for (layout in listOf(ImKeyboards.Layout.PINYIN14, ImKeyboards.Layout.PINYIN18, ImKeyboards.Layout.SHUANGPIN_NINE)) {
-            assertFalse("$layout", syllablesOwned(false, CodeRowHeight.showsStrip(layout)))
+            assertFalse("$layout", syllablesOwned(false, RustCodeRowHeight.showsStrip(layout)))
         }
     }
 
@@ -132,7 +134,7 @@ class KeyboardWindowTest {
     fun theTallCodeRowGoesWithTheGroupedLetters() {
         val grouped = setOf(GroupedKeyboard.Name14, GroupedKeyboard.NamePinyin18, GroupedKeyboard.Name18, GroupedKeyboard.Name18Plain, GroupedKeyboard.NameShuangpin14, T9Keyboard.ShuangpinName, T9Keyboard.ShuangpinPlainName, ZhuyinKeyboard.NameNine)
         for (layout in ImKeyboards.Layout.entries) {
-            assertEquals("$layout", nameOf(layout) in grouped, CodeRowHeight.showsStrip(layout))
+            assertEquals("$layout", nameOf(layout) in grouped, RustCodeRowHeight.showsStrip(layout))
         }
     }
 
@@ -163,7 +165,7 @@ class KeyboardWindowTest {
     @Test
     fun theKeyboardStoodInForGivesWayAsItWouldShown() {
         fun outOfQuickInput(was: String, lettersThen: String, letters: String): Boolean {
-            val l = LettersLayout(setOf(TextKeyboard.Name, T9Keyboard.Name, ZhuyinKeyboard.NameFull), TextKeyboard.Name, "symbol")
+            val l = RustLettersLayout(setOf(TextKeyboard.Name, T9Keyboard.Name, ZhuyinKeyboard.NameFull), TextKeyboard.Name, "symbol")
             l.inputMethodChanged(lettersThen, l.letters)
             return l.inputMethodChanged(letters, was) != null
         }

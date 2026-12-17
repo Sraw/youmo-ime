@@ -1,0 +1,28 @@
+[package]
+name = "youmo-eval"
+description = "Measures the engine: how right it is on typed sets, what it learns, what it costs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "youmo-eval"
+path = "src/main.rs"
+
+[dependencies]
+youmo-engine = { path = "../core" }
+youmo-board = { path = "../board" }
+youmo-engine-kernel = { path = "../kernel" }
+youmo-voice = { path = "../voice" }
+youmo-zip = { path = "../zip" }
+memmap2 = "0.9"
+serde_json = "1"
+
+# memmap2's map is unsafe
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+too_many_arguments = "allow"

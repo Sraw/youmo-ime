@@ -21,8 +21,8 @@ import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
+import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.engine.data.CharLevels
-import org.fcitx.fcitx5.android.engine.data.CharLevels.Level
 import org.fcitx.fcitx5.android.engine.user.RareChoice
 import org.fcitx.fcitx5.android.engine.user.RareGrid
 import org.fcitx.fcitx5.android.ui.rare.RareEdits
@@ -56,17 +56,17 @@ class RareCharsViewModel : ViewModel() {
     class Page(
         val grid: RareGrid,
         val levels: CharLevels,
-        val sorted: Map<Level, IntArray>,
-        val shown: Map<Level, IntArray>,
-        val unshown: Map<Level, Int>,
-        val samples: Map<Level, List<String>>,
+        val sorted: Map<CharLevel, IntArray>,
+        val shown: Map<CharLevel, IntArray>,
+        val unshown: Map<CharLevel, Int>,
+        val samples: Map<CharLevel, List<String>>,
         val edits: RareEdits,
         val unreadable: Boolean,
     ) {
         val readOnly: Boolean get() = unreadable || edits.readOnly
 
         /** [sorted]'s count, not RareGrid.count's full pass, asked twice a card a step. */
-        fun total(level: Level): Int = sorted[level]?.size ?: grid.count(level)
+        fun total(level: CharLevel): Int = sorted[level]?.size ?: grid.count(level)
 
         /** Its first reading's first letter. */
         fun letterOf(cell: Int): Char = grid.spelling(cell).first()
@@ -76,10 +76,10 @@ class RareCharsViewModel : ViewModel() {
     val state: StateFlow<State> = _state
 
     /** Null shows the cards. */
-    var opened: Level? = null
+    var opened: CharLevel? = null
 
     /** Each grid's first row shown and its offset, kept as it is left. */
-    val scrolls: MutableMap<Level, Pair<Int, Int>> = mutableMapOf()
+    val scrolls: MutableMap<CharLevel, Pair<Int, Int>> = mutableMapOf()
 
     /** For the title bar's ↶; none after a save. */
     var undo: RareEdits.Undo? = null

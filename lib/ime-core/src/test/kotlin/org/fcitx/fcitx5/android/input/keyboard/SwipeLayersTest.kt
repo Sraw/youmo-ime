@@ -6,9 +6,6 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import org.fcitx.fcitx5.android.input.keyboard.SwipeLayers.Layer
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SwipeLayersTest {
@@ -18,22 +15,6 @@ class SwipeLayersTest {
         assertEquals(SwipeLayers.entries.size, SwipeLayers.entries.toSet().size)
         assertEquals(SwipeLayers(Layer.Shortcut, Layer.Symbol), SwipeLayers.entries.first())
         assertEquals(SwipeLayers.Default, SwipeLayers.entries.first())
-    }
-
-    @Test
-    fun theTwoWaysNeverReachOneLayerButMayBothBeOff() {
-        assertThrows(IllegalArgumentException::class.java) { SwipeLayers(Layer.Symbol, Layer.Symbol) }
-        assertThrows(IllegalArgumentException::class.java) { SwipeLayers(Layer.Shortcut, Layer.Shortcut) }
-        assertTrue(SwipeLayers(Layer.Off, Layer.Off).allOff)
-        assertFalse(SwipeLayers.Default.allOff)
-    }
-
-    @Test
-    fun upIsNegative() {
-        val layers = SwipeLayers.Default
-        assertEquals(Layer.Shortcut, layers.layerOf(-1))
-        assertEquals(Layer.Symbol, layers.layerOf(2))
-        assertEquals(Layer.Off, layers.layerOf(0))
     }
 
     @Test

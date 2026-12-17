@@ -11,7 +11,7 @@ import org.fcitx.fcitx5.android.eval.parity.Step
 import org.fcitx.fcitx5.android.host.HostStrings
 import org.fcitx.fcitx5.android.host.KeySyms
 
-/** A parity sequence run on the Kotlin host from a fresh install: what the user sees after each step. */
+/** A parity sequence run on the host from a fresh install: what the user sees after each step. */
 object ParityReplay {
     /** The test editors' uids (two apps, as the device tool had them). */
     private const val APP_A = 1

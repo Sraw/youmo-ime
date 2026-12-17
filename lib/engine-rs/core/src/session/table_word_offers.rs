@@ -274,4 +274,46 @@ mod tests {
         o.end();
         assert!(o.offer(None, &mut |t| Some(t.to_vec())).is_none());
     }
+
+    // @Uat("TBL-11g")
+    #[test]
+    fn a_long_run_offers_its_end_and_characters_deleted_leave_it() {
+        // (why, typed, deleted after, typed then, offered); 汪小 is a word of the table's
+        let nine = "汪小明".repeat(3);
+        let rows = [
+            ("a run of four whole, and its last three", "汪小明汪", 0, "", vec!["汪小明汪", "小明汪"]),
+            ("past four, not whole", "汪小明汪小", 0, "", vec!["明汪小"]),
+            ("nine: the last three and two", &nine, 0, "", vec!["汪小明", "小明"]),
+            ("deleted back past what is kept, only what is typed since is known", &nine, 7, "明", vec!["小明"]),
+            ("a character deleted is out of the run", "汪小工", 1, "明", vec!["汪小明", "小明"]),
+            ("five deleted back to four, whole", "汪小明汪小", 1, "", vec!["汪小明汪", "小明汪"]),
+            ("nothing left known, four typed since are whole", &nine, 8, "小明汪小", vec!["小明汪小", "明汪小"]),
+            ("all of them deleted, a run begins anew", "汪小", 2, "小明", vec!["小明"]),
+        ];
+        let failed: Vec<String> = rows
+            .iter()
+            .filter_map(|(why, typed, deleted, then, offered)| {
+                let mut o = TableWordOffers::new();
+                let one = |o: &mut TableWordOffers, c: char| o.committed(&u16s(&c.to_string()));
+                typed.chars().for_each(|c| one(&mut o, c));
+                (0..*deleted).for_each(|_| o.deleted());
+                then.chars().for_each(|c| one(&mut o, c));
+                let made = o.offer(None, &mut |t| (t != u16s("汪小")).then(|| t.to_vec()));
+                let words: Vec<String> =
+                    made.iter().flat_map(|m| &m.words).map(|w| String::from_utf16_lossy(&w.text)).collect();
+                (words != *offered).then(|| format!("{why}: {words:?}"))
+            })
+            .collect();
+        assert!(failed.is_empty(), "{failed:#?}");
+    }
+
+    #[test]
+    fn half_of_a_word_the_model_knows_is_not_offered() {
+        let mut o = TableWordOffers::new();
+        ["结", "束", "明", "天"].iter().for_each(|c| o.committed(&u16s(c)));
+        // 结束 明天: a word starts at 0 and 2
+        let made = o.offer(Some(&|_| vec![0, 2, 4]), &mut |t| Some(t.to_vec())).expect("an offer");
+        let words: Vec<String> = made.words.iter().map(|w| String::from_utf16_lossy(&w.text)).collect();
+        assert_eq!(words, ["结束明天", "明天"]);
+    }
 }

@@ -25,7 +25,7 @@ object KeyStates {
     const val VIRTUAL = 1 shl 29
     const val CTRL_ALT_SHIFT = CTRL or ALT or SHIFT
 
-    /** What [Key.hasModifier] looks at. */
+    /** A key with any of these held is no plain one. */
     const val SIMPLE_MASK = CTRL_ALT_SHIFT or SUPER or SUPER2 or MOD3 or META
 }
 
@@ -33,14 +33,6 @@ object KeyStates {
 @Suppress("MagicNumber")
 object KeySyms {
     const val SPACE = 0x0020
-    const val ASCII_TILDE = 0x007e
-    const val DIGIT_0 = 0x0030
-    const val DIGIT_9 = 0x0039
-    const val UPPER_A = 0x0041
-    const val UPPER_Z = 0x005a
-    const val LOWER_A = 0x0061
-    const val LOWER_Z = 0x007a
-    const val ISO_LEFT_TAB = 0xfe20
     const val BACKSPACE = 0xff08
     const val TAB = 0xff09
     const val CLEAR = 0xff0b
@@ -54,13 +46,10 @@ object KeySyms {
     const val KP_9 = 0xffb9
     const val KP_EQUAL = 0xffbd
     const val DELETE = 0xffff
-    const val MINUS = 0x002d
-    const val EQUAL = 0x003d
     const val LEFT = 0xff51
     const val PAGE_UP = 0xff55
     const val PAGE_DOWN = 0xff56
     const val KP_F1 = 0xff91
-    const val KP_DELETE = 0xff9f
 
     /** Shift_L … Hyper_R but the locks: `Key::isModifier`'s. */
     val MODIFIERS = setOf(0xffe1, 0xffe2, 0xffe3, 0xffe4, 0xffe7, 0xffe8, 0xffe9, 0xffea, 0xffeb, 0xffec, 0xffed, 0xffee)
@@ -153,64 +142,6 @@ object KeySyms {
             return if (c < 0x80) c else fromUnicode(c)
         }
         return 0
-    }
-}
-
-/** fcitx's `Key`, only what the pipeline's own logic needs; names are [KeySyms.fromString]. */
-data class Key(val sym: Int, val states: Int = 0) {
-
-    /** `Key::isUAZ`. */
-    val isUAZ get() = states == 0 && sym in KeySyms.UPPER_A..KeySyms.UPPER_Z
-
-    /** `Key::isLAZ`. */
-    val isLAZ get() = states == 0 && sym in KeySyms.LOWER_A..KeySyms.LOWER_Z
-
-    /** `Key::isDigit`: a keypad digit too, with no modifier. */
-    val isDigit get() = states == 0 && (sym in KeySyms.DIGIT_0..KeySyms.DIGIT_9 || sym in KeySyms.KP_0..KeySyms.KP_9)
-
-    /** `Key::isSimple`: printable ASCII with no modifier. */
-    val isSimple get() = states == 0 && sym in KeySyms.SPACE..KeySyms.ASCII_TILDE
-
-    /** `Key::isModifier`. */
-    val isModifier get() = sym in KeySyms.MODIFIERS
-
-    /** `Key::isKeyPad`. */
-    val isKeyPad
-        get() = sym in KeySyms.KP_MULTIPLY..KeySyms.KP_9 || sym in KeySyms.KP_F1..KeySyms.KP_DELETE ||
-            sym == KeySyms.KP_SPACE || sym == KeySyms.KP_TAB || sym == KeySyms.KP_ENTER || sym == KeySyms.KP_EQUAL
-
-    /** `Key::hasModifier`. */
-    val hasModifier get() = states and KeyStates.SIMPLE_MASK != 0
-
-    /**
-     * `Key::normalize`, run on every key before any handler: `ISO_Left_Tab` is `Tab`; CapsLock/NumLock dropped;
-     * Super2 is Super; with a modifier other than Shift a lowercase letter goes upper (Ctrl+a is Ctrl+A); Shift
-     * alone is dropped from a letter, a printable key or a keypad digit, but not from space, Return or Tab.
-     */
-    @Suppress("ComplexCondition")
-    fun normalize(): Key {
-        var sym = if (sym == KeySyms.ISO_LEFT_TAB) KeySyms.TAB else sym
-        var states = states and (KeyStates.CTRL_ALT_SHIFT or KeyStates.SUPER or KeyStates.MOD3 or KeyStates.SUPER2)
-        if (states and KeyStates.SUPER2 != 0) {
-            states = (states and KeyStates.SUPER2.inv()) or KeyStates.SUPER
-        }
-        if (states != 0) {
-            if (states != KeyStates.SHIFT && Key(sym).isLAZ) {
-                sym += KeySyms.UPPER_A - KeySyms.LOWER_A
-            }
-            if (Key(sym).isLAZ || Key(sym).isUAZ) {
-                if (states == KeyStates.SHIFT) states = 0
-            } else if (states and KeyStates.SHIFT != 0 &&
-                (
-                    (Key(sym).isSimple || KeySyms.toUnicode(sym) != 0) &&
-                        sym != KeySyms.SPACE && sym != KeySyms.RETURN && sym != KeySyms.TAB ||
-                        sym in KeySyms.KP_0..KeySyms.KP_9
-                    )
-            ) {
-                states = states xor KeyStates.SHIFT
-            }
-        }
-        return Key(sym, states)
     }
 }
 

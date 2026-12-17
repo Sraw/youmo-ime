@@ -10,7 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
-/** This app's own fields on the Kotlin host: the service marks them Sensitive, [EngineReplay.Field.NO_LEARNING] here. */
+/** This app's own fields on the host: the service marks them Sensitive, [EngineReplay.Field.NO_LEARNING] here. */
 class OwnFieldEngineUatTest {
 
     @Test

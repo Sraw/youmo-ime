@@ -33,26 +33,7 @@ class FilePkgDataDir(private val root: File) : PkgDataDir {
  * Lines trimmed, valid UTF-8, key up to whitespace, value through `unescapeForValue`. A multimap in code point order.
  */
 class QuickPhraseTable private constructor(private val map: TreeMap<String, MutableList<String>>) {
-
-    /** What [populate] gives for the empty input. */
-    fun entries(): Sequence<Pair<String, String>> = map.asSequence().flatMap { (key, values) -> values.asSequence().map { key to it } }
-
-    /** In table order. */
-    fun populate(input: String): List<Pair<String, String>> {
-        val out = ArrayList<Pair<String, String>>()
-        for ((key, values) in map.tailMap(input, true)) {
-            if (!key.startsWith(input)) break
-            values.forEach { out.add(key to it) }
-        }
-        return out
-    }
-
     companion object {
-        private const val MAIN = "data/QuickPhrase.mb"
-        private const val DIR = "data/quickphrase.d"
-        private const val EXTENSION = ".mb"
-        private const val DISABLE = ".disable"
-
         /** Code point order is UTF-8 byte order, what `std::string` compares. */
         val CODE_POINT_ORDER = Comparator<String> { a, b ->
             var i = 0
@@ -70,49 +51,11 @@ class QuickPhraseTable private constructor(private val map: TreeMap<String, Muta
         /** What the host starts with when no file reads. */
         val EMPTY = QuickPhraseTable(TreeMap(CODE_POINT_ORDER))
 
-        /** The user's first. */
-        fun load(dirs: List<PkgDataDir>): QuickPhraseTable {
-            val map = TreeMap<String, MutableList<String>>(CODE_POINT_ORDER)
-            dirs.firstNotNullOfOrNull { it.read(MAIN) }?.let { loadInto(map, it) }
-            val files = TreeMap<String, PkgDataDir>(CODE_POINT_ORDER)
-            val disabled = HashSet<String>()
-            for (dir in dirs) {
-                for (name in dir.list(DIR).orEmpty()) {
-                    when (extension(name)) {
-                        EXTENSION -> files.putIfAbsent(name, dir)
-                        DISABLE -> disabled.add(name)
-                    }
-                }
-            }
-            for ((name, dir) in files) {
-                if ("$name$DISABLE" in disabled) continue
-                dir.read("$DIR/$name")?.let { loadInto(map, it) }
-            }
-            return QuickPhraseTable(map)
-        }
-
-        /** Lines [load] skips left out. */
-        fun parse(bytes: ByteArray): List<Pair<String, String>> {
-            val out = ArrayList<Pair<String, String>>()
-            eachLine(bytes) { out += it }
-            return out
-        }
-
         /** Lines [load] skips only for having no whitespace go to [bare] in place: the user's file marks its version and folders so ([QuickPhraseFiles]). */
         internal fun parse(bytes: ByteArray, bare: (String) -> Unit, each: (Pair<String, String>) -> Unit) =
             eachLine(bytes, bare, each)
 
-        /** `std::filesystem::path::extension`: from the last dot, unless the name starts with it. */
-        private fun extension(name: String): String {
-            val dot = name.lastIndexOf('.')
-            return if (dot > 0) name.substring(dot) else ""
-        }
-
         private fun isWhitespace(b: Byte) = b == ' '.code.toByte() || b in 0x09..0x0d
-
-        /** `load`, line by line on `\n`. */
-        private fun loadInto(map: TreeMap<String, MutableList<String>>, bytes: ByteArray) =
-            eachLine(bytes) { (key, value) -> map.getOrPut(key) { ArrayList(1) }.add(value) }
 
         private inline fun eachLine(bytes: ByteArray, noinline bare: ((String) -> Unit)? = null, each: (Pair<String, String>) -> Unit) {
             // one decoder for the file: one per line was most of a cold start

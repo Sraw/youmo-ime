@@ -7,8 +7,6 @@ package org.fcitx.fcitx5.android.core
 import android.content.Context
 import android.os.Looper
 import org.fcitx.fcitx5.android.FcitxApplication
-import org.fcitx.fcitx5.android.assertRows
-import org.fcitx.fcitx5.android.device.DeviceProfiles
 import org.fcitx.fcitx5.android.device.ProfileStore
 import org.fcitx.fcitx5.android.engine.rs.RustDeviceProfiles
 import org.fcitx.fcitx5.android.uat.SettingsHarness
@@ -79,9 +77,9 @@ class ThisDeviceTest {
         assertNotSame(Looper.getMainLooper().thread, recorded.threads.first())
     }
 
-    // without the library the engine runs MatrixKernel.JVM, whatever the profile says
+    // whatever the profile says
     @Test
-    fun theKernelNamedIsTheJvmsWithoutTheLibrary() {
+    fun noKernelIsNamedWithoutTheLibrary() {
         ThisDevice.profiles = Recorded().profiles
         // an earlier test's engine of this JVM would be named
         RustEngineSetup.countPanicsAfresh()
@@ -105,23 +103,13 @@ class ThisDeviceTest {
     }
 
     @Test
-    fun theKernelNativeSaysItTookIsNamedAsTheProfilesAreAndAnUnknownOneAsItsNumber() {
-        assertRows(
-            "portable" to { assertEquals("PORTABLE", ThisDevice.nameOf(NativeMatrixKernel.PORTABLE)) },
-            "MLAL" to { assertEquals("MLAL", ThisDevice.nameOf(NativeMatrixKernel.MLAL)) },
-            "SDOT" to { assertEquals("SDOT", ThisDevice.nameOf(NativeMatrixKernel.SDOT)) },
-            "none it knows" to { assertEquals("9", ThisDevice.nameOf(9)) },
-        )
-    }
-
-    @Test
     fun thePrefsStoreReadsStringsAloneAndRemovesOnNull() {
         val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("profile-store-test", Context.MODE_PRIVATE)
         prefs.edit().putInt("other", 1).commit()
         val store = PrefsProfileStore(prefs)
-        assertTrue(store.write(mapOf(DeviceProfiles.KEY to "k", DeviceProfiles.TRIAL to "k")))
-        assertEquals(mapOf(DeviceProfiles.KEY to "k", DeviceProfiles.TRIAL to "k"), store.read())
-        assertTrue(store.write(mapOf(DeviceProfiles.TRIAL to null, DeviceProfiles.PROFILE to "p")))
-        assertEquals(mapOf(DeviceProfiles.KEY to "k", DeviceProfiles.PROFILE to "p"), store.read())
+        assertTrue(store.write(mapOf("key" to "k", "sdot_trial" to "k")))
+        assertEquals(mapOf("key" to "k", "sdot_trial" to "k"), store.read())
+        assertTrue(store.write(mapOf("sdot_trial" to null, "profile" to "p")))
+        assertEquals(mapOf("key" to "k", "profile" to "p"), store.read())
     }
 }

@@ -6,17 +6,18 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.input.hardware.HardwareKeys
 import org.fcitx.fcitx5.android.input.hardware.HardwareShortcuts
-import org.fcitx.fcitx5.android.input.hardware.TakenKey
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
 import kotlin.random.Random
 
-/** hardware_door.rs's doors beside Kotlin's [HardwareKeys] and [TakenKey], the oracle. */
+/** hardware_door.rs's doors. */
 class RustHardwareKeysTest {
+    @get:Rule
+    val t = Told()
 
     /** What is posted runs at once or later, as the host's thread gets to it. */
     private class Keyboard : HardwareKeys.Port, HardwareKeys.Host {
@@ -75,28 +76,28 @@ class RustHardwareKeysTest {
     }
 
     @Test
-    fun aHardwareKeyboardsShortcutsAreKotlins() {
+    fun aHardwareKeyboardsShortcuts() {
         var switched = 0
         for (seed in 1..SEEDS) {
-            val kotlin = script(seed) { HardwareKeys(it).run { Driven(::down, ::up, ::fieldStarted, ::inputMethodChanged) } }
-            assertEquals("seed $seed", kotlin, script(seed) { RustHardwareKeys(it).run { Driven(::down, ::up, ::fieldStarted, ::inputMethodChanged) } })
-            switched += kotlin.count { ' ' in it }
+            val told = script(seed) { RustHardwareKeys(it).run { Driven(::down, ::up, ::fieldStarted, ::inputMethodChanged) } }
+            t += told
+            switched += told.count { ' ' in it }
         }
         assertTrue("$switched switched", switched > SEEDS / 2)
     }
 
     @Test
-    fun aKeyTakenIsKotlins() {
-        val (kotlin, rust) = TakenKey() to RustTakenKey()
+    fun aKeyTaken() {
+        val rust = RustTakenKey()
         val random = Random(1)
         repeat(SEEDS * STEPS) {
             val (key, repeat, take) = Triple(random.nextInt(3), random.nextBoolean(), random.nextBoolean())
             if (random.nextInt(3) == 0) {
-                assertEquals(kotlin.up(key), rust.up(key))
+                t += rust.up(key)
             } else {
                 var asked = 0
-                assertEquals(kotlin.down(key, repeat) { asked++; take }, rust.down(key, repeat) { asked--; take })
-                assertEquals(0, asked)
+                t += rust.down(key, repeat) { asked++; take }
+                t += asked
             }
         }
     }

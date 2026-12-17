@@ -25,30 +25,32 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.RasterPacks
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.g14
 import org.fcitx.fcitx5.android.engine.pinyin.nineSp
+import org.fcitx.fcitx5.android.engine.rs.RustPetActions
+import org.fcitx.fcitx5.android.engine.rs.RustPetSpots
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
+import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
+import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keys.First
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
 import org.fcitx.fcitx5.android.input.keys.UserList
-import org.fcitx.fcitx5.android.scene.keys.KeyId
-import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
-import org.fcitx.fcitx5.android.scene.keys.ScrollItem
-import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
-import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
-import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
-import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.pet.PetActionStore
 import org.fcitx.fcitx5.android.input.pet.PetSpotStore
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.fcitx.fcitx5.android.scene.MarkFate
+import org.fcitx.fcitx5.android.scene.keys.KeyId
+import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
+import org.fcitx.fcitx5.android.scene.keys.ScrollItem
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.fcitx.fcitx5.android.uat.withoutLibrary
@@ -64,8 +66,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
 class PopupOverridesFragmentTest {
@@ -1671,7 +1673,7 @@ class PopupOverridesFragmentTest {
         @After
         fun putBack() = RasterPacks.putBack()
 
-        private fun open(place: String?, set: PetActionStore = PetActionStore.Empty, spot: String = PetSpotStore.HEADER) {
+        private fun open(place: String?, set: RustPetActions = RustPetActions.Empty, spot: String = PetSpotStore.HEADER) {
             prefs.set(actions, set.serialize())
             prefs.set(spots, spot)
             prefs.set(AppPrefs.getInstance().internal.keyLists, KeyLists.HEADER)
@@ -1691,7 +1693,7 @@ class PopupOverridesFragmentTest {
             row(g).performClick()
             st.idle()
             val list = (ShadowDialog.getLatestDialog() as AlertDialog).listView
-            val i = (listOf<KeyCommand?>(null) + PetActionStore.OFFERED).indexOf(command)
+            val i = (listOf<KeyCommand?>(null) + RustPetActions.OFFERED).indexOf(command)
             list.performItemClick(list.adapter.getView(i, null, list), i, i.toLong())
             st.idle()
         }
@@ -1730,7 +1732,7 @@ class PopupOverridesFragmentTest {
             open(place = "above")
             PetActionStore.Gesture.entries.forEach { assertTrue(it.id, row(it).isEnabled) }
             pick(PetActionStore.Gesture.DOUBLE, KeyCommand.SelectAll)
-            assertEquals(KeyCommand.SelectAll, PetActionStore.parse(actions.getValue())[PetActionStore.Gesture.DOUBLE])
+            assertEquals(KeyCommand.SelectAll, RustPetActions.parse(actions.getValue())[PetActionStore.Gesture.DOUBLE])
             assertTrue(row(PetActionStore.Gesture.DOUBLE).contentDescription.toString().endsWith(st.s(KeyShortcutLooks.of(KeyCommand.SelectAll).label)))
             val set = actions.getValue()
             val item = menuItem(R.string.reset_all)
@@ -1738,12 +1740,12 @@ class PopupOverridesFragmentTest {
             item.javaClass.getMethod("invoke").invoke(item)
             st.idle()
             (ShadowDialog.getLatestDialog() as AlertDialog).ok()
-            assertTrue(PetActionStore.parse(actions.getValue()).isEmpty)
+            assertTrue(RustPetActions.parse(actions.getValue()).isEmpty)
             undo()
             assertEquals(set, actions.getValue())
             // back to 不做什么
             pick(PetActionStore.Gesture.DOUBLE, null)
-            assertTrue(PetActionStore.parse(actions.getValue()).isEmpty)
+            assertTrue(RustPetActions.parse(actions.getValue()).isEmpty)
         }
 
         @Test
@@ -1753,7 +1755,7 @@ class PopupOverridesFragmentTest {
             assertTrue(reset.isEnabled)
             reset.performClick()
             st.idle()
-            assertTrue(PetSpotStore.parse(spots.getValue()).isEmpty)
+            assertTrue(RustPetSpots(spots.getValue()).isEmpty)
             val later = "@9\ntap\tselect_all"
             prefs.set(actions, later)
             PetActionsCard.save(PetActionsCard.load().with(PetActionStore.Gesture.TAP, KeyCommand.Copy))

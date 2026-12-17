@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
-import org.fcitx.fcitx5.android.input.bar.WordHint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -72,7 +71,7 @@ class CapabilityFlagsTest {
             { it.first },
         ) { (_, type, suggests) ->
             val flags = CapabilityFlags.fromEditorInfo(EditorInfo().apply { inputType = type })
-            assertEquals(suggests, WordHint.offered(InputMethodCatalog.ENGLISH, flags.toLong()))
+            assertEquals(suggests, RustBarRules.wordHintOffered(InputMethodCatalog.ENGLISH, flags.toLong()))
             assertEquals(suggests, RustBarRules.wordHintOffered(InputMethodCatalog.ENGLISH, flags.toLong()))
         }
     }

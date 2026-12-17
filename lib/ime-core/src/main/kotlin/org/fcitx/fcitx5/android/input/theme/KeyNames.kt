@@ -4,13 +4,6 @@
  */
 package org.fcitx.fcitx5.android.input.theme
 
-import org.fcitx.fcitx5.android.scene.rules.KeyNames as SceneKeyNames
-
-/** [board] [KeyNames.ALL] for a function key on every board. */
-data class KeyName(val board: String, val key: String) {
-    override fun toString() = "$board/$key"
-}
-
 /**
  * Keys a theme can style by name: by place, or a function key by role. Names go into theme files: never changed or
  * removed once released, but a key gone from its board takes its name with it (a theme naming it still reads, styling
@@ -59,16 +52,6 @@ object KeyNames {
         SYMBOLS to emptyList(),
         EMOJI to emptyList(),
     )
-
-    val BOARDS: Set<String> get() = POSITIONS.keys
-
-    /** Not board/key: an error. An unknown board or key reads (a newer theme): [isKnown] tells. */
-    fun parse(text: String): KeyName = SceneKeyNames.split(text).let { (board, key) -> KeyName(board, key) }
-
-    fun on(board: String): Set<String> = POSITIONS[board].orEmpty().toSet() + ROLES
-
-    fun isKnown(name: KeyName) =
-        if (name.board == ALL) name.key in ROLES else name.board in POSITIONS && name.key in on(name.board)
 
     fun isRole(key: String) = key in ROLES
 }

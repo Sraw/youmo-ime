@@ -12,7 +12,7 @@ import android.view.MotionEvent
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import org.fcitx.fcitx5.android.FcitxApplication
-import org.fcitx.fcitx5.android.core.tinyEngineSide
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.debug.BoardRecorder
 import org.fcitx.fcitx5.android.input.BoardLog
@@ -133,7 +133,7 @@ class BoardReplayTest(private val name: String) {
         val im = field.im.ifEmpty {
             said(dump.lines, Kind.REPLY).firstOrNull { it.startsWith("im ") }?.removePrefix("im ")?.trim('"') ?: field.enabled.first()
         }
-        val h = host.up({ home -> tinyEngineSide(home, ::blob) })
+        val h = host.up({ home -> TinyEngine(home, ::blob) })
         h.service.postFcitxJob {
             setEnabledIme(field.enabled.ifEmpty { listOf(im) }.toTypedArray())
             activateIme(im)

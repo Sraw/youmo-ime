@@ -1,8 +1,8 @@
-# The host: fcitx5 in Kotlin
+# The host: fcitx5 in Rust
 
-The app's input method framework is fcitx5's, ported to Kotlin (`dev/design/fcitx-replacement.md`, v3):
-`lib/ime-core/.../host` (package `org.fcitx.fcitx5.android.host`), run by the app's `KotlinHost`. It is
-the only host; the native fcitx5, libime and chinese-addons sources are gone. This page is the contract
+The app's input method framework is fcitx5's, ported (`dev/design/fcitx-replacement.md`, v3):
+`lib/engine-rs/host`, run by the app's `KotlinHost`; the values that pass between them, the options and the
+profile's writer are ime-core's `host` package. It is the only host; the native fcitx5, libime and chinese-addons sources are gone. This page is the contract
 the pieces that plug into it follow: the engine host, the modules (punctuation, fullwidth, chttrans,
 status area), the temp modes (quick phrase, Unicode), the config files.
 
@@ -11,8 +11,7 @@ Every class names the fcitx function it ports and its line. `fcitx/…` and `fci
 `lib/ime-core/tools/upstream.sh fcitx5|chinese-addons` downloads either (SHA-256 pinned, cached in
 `~/.cache/youmo-upstream`) and prints its directory. `androidengine.cpp`, `androidfrontend.cpp`,
 `native-lib.cpp` and `Fcitx.kt` are the former native host, under `app/src/main/cpp/` and
-`app/src/main/java/…/core/` at the tag `native-last`. The contract tests (`KeyPipelineContractTest`,
-`InputContextsTest`, `KeyNormalizeTest`) cite the same lines. A behaviour that differs from fcitx on
+`app/src/main/java/…/core/` at the tag `native-last`. The types below are the crate's, under these names in Rust's spelling. A behaviour that differs from fcitx on
 purpose is said so where it is written (the design's Q9 list; CHANGELOG 0.4.0).
 
 ## A key through `KeyPipeline`
@@ -104,7 +103,7 @@ with an `InputState` (`active`, `localIm`). `ShareInputState=All`, fcitx's defau
 
 ## The chinese-addons modules: `Punctuation`, `FullWidth`, `Chttrans`, `StatusArea`
 
-Each module hands the pipeline its hooks; register them in this order (`ChineseAddonsTest` builds it):
+Each module hands the pipeline its hooks; register them in this order (youmo-host's `tests/chinese_addons.rs` builds it):
 post hooks `fullWidth.keyHook, punctuation.hotkey, chttrans.hotkey`; result `punctuation.keyResult`;
 forward `punctuation.forwardKey`; commit filters `punctuation.commitFilter, fullWidth.commitFilter,
 chttrans.commitFilter`; output filter `chttrans.outputFilter`; context `punctuation.contextListener`.
@@ -135,8 +134,8 @@ the panel again through `updatePanel`.
 - **`ChineseConverter`** is OpenCC 1.2.0 `s2tw` (segmentation on STPhrases, each segment converted on
   its own, group STPhrases→STCharacters taking the first dictionary with a match, then TWVariants; a NUL
   ends the text). Its data is `engine/opencc-s2tw.data` (`OpenCCData`), compiled by
-  `ime-dict-tool opencc` (`compileOpenccData`, part of every app build) from the 1.2.0 dictionaries
-  committed in `lib/ime-dict-tool/opencc/`. `lib/ime-eval`'s `ChineseConverterGoldenTest` holds it to
+  `youmo-dict opencc` (`compileOpenccData`, part of every app build) from the 1.2.0 dictionaries
+  committed in `lib/ime-dict-tool/opencc/`. `chinese_converter_golden.rs` (`lib/engine-rs/host/tests`) holds it to
   OpenCC's own output, all 82,800 cases.
 
 ## Keys
@@ -188,7 +187,7 @@ to stop. Texts gettext gave are `HostStrings` (the app's resources). `Engines(cl
 takes the platform `Clock` (the wall time learning stamps and dates by, and the uptime tables read; `LearningFacade` and
 `SessionFactory` are handed it as their `learnClock`), and the date and time phrases (`rq`, `sj`, `xq`, those 日期 brings
 in a table) are filled in at `learnClock.calendar()`, so nothing in a replay reads the system clock
-(`HostCoreEnginesTest`); `Engines(background)` runs compactions and backups where a test can run them in place.
+; `Engines(background)` runs compactions and backups where a test can run them in place.
 
 ## Temp modes: quick input and Unicode
 
@@ -256,12 +255,12 @@ goes through the host's panel list (`HostCore`'s `TempModeCandidates`), which ru
   the long press's panel is not empty (QU-06).
   Names fcitx makes up and the aux texts come in as `CharNames`/`UnicodeStrings`, translated by the app.
 
-Parity: `TempModeGoldenTest` compares `CharSelectData.find` (168 queries), every code point's name
+Parity: `temp_mode_golden.rs` compares `CharSelectData.find` (168 queries), every code point's name
 and `QuickPhraseTable.populate` (the shipped tables, a loading-rules fixture) with goldens written by
 fcitx's own code compiled from upstream fcitx5 at 442edbc9 (`lib/ime-core/tools/host-golden`: `build.sh`,
 `gen.py`; the tree comes from `tools/upstream.sh`, SHA-256 pinned). The tests read the app's own copy of
 `charselectdata`, the three `.mb` tables and `punc.mb.zh_CN` (`app/src/main/host-assets/pkgdata`, sources and
-SHA-256 in `host-assets.md`; on ime-core's test classpath as `/pkgdata/…`), so they need no submodule.
+SHA-256 in `host-assets.md`), so they need no submodule.
 
 ## The modules together: `ChineseModules`
 
@@ -367,7 +366,7 @@ v0.3.0–0.3.2 devices' `androidengine.conf` from
 every call on `HostDispatcher`, the single "fcitx-main" thread ([architecture.md](architecture.md#processes-and-threads)).
 `startup` settles the host's config and data directories (`ConfigHome.settle`), starts the engine, reads the profile, `androidengine.conf`,
 `punctuation.conf` and `chttrans.conf`, starts the quick phrase tables loading on a thread of their own,
-opens the Rust host on the engine (Kotlin's `ChineseModules` and `HostCore` for a scripted engine), then posts Ready. What each punctuation key types (`HostCore.punctuationKeys`; before a context, `startPunctuationKeys`: under the group's first input method, full width off) is written for the next start (`KotlinHost.keepStartKeys` → the app's `PunctuationStartKeys`, `filesDir/punctuation-start-keys`, only when changed), so the keyboard draws the punctuation keys before the host is up ([app.md](app.md)). Built-in data comes from the APK's `pkgdata/`
+opens the Rust host on the engine, then posts Ready. What each punctuation key types (`HostCore.punctuationKeys`; before a context, `startPunctuationKeys`: under the group's first input method, full width off) is written for the next start (`KotlinHost.keepStartKeys` → the app's `PunctuationStartKeys`, `filesDir/punctuation-start-keys`, only when changed), so the keyboard draws the punctuation keys before the host is up ([app.md](app.md)). Built-in data comes from the APK's `pkgdata/`
 assets (`BUILT_IN`), OpenCC's from `engine/opencc-s2tw.data`, mapped at the first traditional text;
 the gettext translations are gone, the host's own texts are app resources (`AppHostStrings`).
 
@@ -379,8 +378,8 @@ the gettext translations are gone, the host's own texts are app resources (`AppH
 - **The `EngineSide` seam.** `KotlinHost` owns its `EngineBridge` (`bridge`, made with it: one per
   host) and takes an `EngineSide`: the engine host, `data()` (fcitx's data directory and whether it is written, `HostConfigDir.settle(DATA)`), `config()` (the config's
   directory and whether it is written, `HostConfigDir.settle`), `start()` and `close()`, and `aside(im, …)`: an event for an input method not shown (a remembered word's 撤销 after a switch), which `EngineSide.App` sends through `EngineBridge.aside`, writing nothing of `EngineState`. The app
-  passes none, and gets `EngineSide.App` over its bridge. The JVM tests pass `ScriptedEngine` (app
-  test sources), so they need no JNI. What the keyboards watch of the engine (the syllables
+  passes none, and gets `EngineSide.App` over its bridge. The JVM tests pass `tinyEngineSide` (app
+  test sources), the engine on test data. What the keyboards watch of the engine (the syllables
   offered, English's word, the handwriting piece ended, the 双拼 scheme) is
   `EngineState`'s, one per process as the keyboards are.
 - **The host seam (`HostSeam`).** What `KotlinHost` asks of the host, on its thread. In the app it is the Rust
@@ -388,15 +387,14 @@ the gettext translations are gone, the host's own texts are app resources (`AppH
   `start`): each entry's `HostOut` is handled in order (`KotlinHost.told`): `answered` follows the engine's answer
   into `EngineState` (`EngineBridge.followed`; its failure, the engine's error as its door throws it, latches in
   `Unloadable` as a call of Kotlin's own: a missing or damaged text pack said once), the settings the engine took are published (`EngineBridge.published`),
-  core events go out as Kotlin's did, the platform's (`ProfileChanged`, `ConfChanged`, quick input's use and ＋添加)
+  core events go out, the platform's (`ProfileChanged`, `ConfChanged`, quick input's use and ＋添加)
   are written or done here; the host's next timer is put on the dispatcher (`nextDue`, then `tick`). The app lays its
   own facts over the settings (`setPlatformFacts`: the nine keys' letters, 98's tables there; again at
   `reloadEngine`), tells the own groups through `setOwnKeys`, quick input's settings before a key where they changed,
   the clipboard as it changes. After `reloadConfig` it asks the punctuation keys again, publishes 简繁's list from
   `chttrans.conf` and configures. It closes the host before the engine. A library that does not load (no
   `RustEngines`), or a host that does not open, leaves `HostSeam.Empty`: every key handed back as it came, no input
-  method, the keyboard told (`engine_failed_to_load`). Kotlin's `HostCore` (`HostSeam.Core`) runs only where
-  `doors()` is null: a test's scripted engine, or a `tinyEngineSide` whose engine host a test wraps.
+  method, the keyboard told (`engine_failed_to_load`).
 - **Settings pages.** `imOptions(im)` is the page's options by path (`Fuzzy/L_N`) to value, the
   leaves of `EngineOptions.page`, null for an input method with no page. `setImOptions` takes those
   a page shows (`InputMethodSettings.only`) into `EngineOptions.setPage`, a partial load that keeps

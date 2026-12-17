@@ -4,7 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.learn.control
 
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker
+import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 
 /** A long-press menu as the keyboard shows it: rows from [LearningResult.Menu], their ops, and 为什么排在这's reason. */
@@ -109,25 +109,25 @@ object LearningMenu {
             why == null -> Reason.UNKNOWN
             why.whole.isNotEmpty() -> Reason.PHRASE
             why.demoted -> Reason.DEMOTED
-            why.remembered && why.tier != HabitRanker.Tier.PINNED -> Reason.REMEMBERED
-            why.long && why.tier != HabitRanker.Tier.PINNED && why.tier != HabitRanker.Tier.FIRST_HERE -> Reason.LONG
+            why.remembered && why.tier != Tier.PINNED -> Reason.REMEMBERED
+            why.long && why.tier != Tier.PINNED && why.tier != Tier.FIRST_HERE -> Reason.LONG
             // a 联想's tier only tells what the user did after that word: the predictor's order is no dictionary's
             why.code?.kind == Kinds.PREDICTION -> reason?.takeIf { it in DONE_AFTER } ?: Reason.PREDICTION
             else -> reason ?: Reason.UNKNOWN
         }
     }
 
-    private fun HabitRanker.Tier.reason() = when (this) {
-        HabitRanker.Tier.PINNED -> Reason.PINNED
-        HabitRanker.Tier.FIRST_HERE -> Reason.FIRST_HERE
-        HabitRanker.Tier.ACROSS -> Reason.ACROSS
-        HabitRanker.Tier.ALONE -> Reason.ALONE
-        HabitRanker.Tier.USED -> Reason.USED
-        HabitRanker.Tier.FLOORED -> Reason.FLOORED
-        HabitRanker.Tier.LIFTED -> Reason.LIFTED
-        HabitRanker.Tier.MINE -> Reason.MINE
-        HabitRanker.Tier.IMPORTED -> Reason.IMPORTED
-        HabitRanker.Tier.DICTIONARY -> Reason.DICTIONARY
+    private fun Tier.reason() = when (this) {
+        Tier.PINNED -> Reason.PINNED
+        Tier.FIRST_HERE -> Reason.FIRST_HERE
+        Tier.ACROSS -> Reason.ACROSS
+        Tier.ALONE -> Reason.ALONE
+        Tier.USED -> Reason.USED
+        Tier.FLOORED -> Reason.FLOORED
+        Tier.LIFTED -> Reason.LIFTED
+        Tier.MINE -> Reason.MINE
+        Tier.IMPORTED -> Reason.IMPORTED
+        Tier.DICTIONARY -> Reason.DICTIONARY
     }
 
     private val DONE_AFTER = setOf(Reason.PINNED, Reason.FIRST_HERE, Reason.USED)

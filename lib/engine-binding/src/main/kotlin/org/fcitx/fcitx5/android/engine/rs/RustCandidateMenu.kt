@@ -13,7 +13,6 @@ import org.fcitx.fcitx5.android.input.learning.CandidateMenu.Line
 import org.fcitx.fcitx5.android.input.learning.CandidateMenu.Said
 import org.fcitx.fcitx5.android.input.learning.CandidateMenu.Words
 import org.fcitx.fcitx5.android.input.popup.CardNav
-import org.fcitx.fcitx5.android.input.popup.CharCardLayout
 
 private fun Packed.menu(menu: LearningResult.Menu) = apply {
     text(menu.text).number(menu.kind.ordinal).number(menu.items.size)
@@ -62,21 +61,18 @@ private fun Packed.Reader.lines(): List<Line> = List(number()) {
     Line(label, act, if (flag()) lines() else null, enabled)
 }
 
-/** A held candidate's menu by the board crate's `candidate_menu`, as ime-core's [CandidateMenu]; on any thread. None where the library did not load. */
+/** A held candidate's menu by the board crate's `candidate_menu`; on any thread. None where the library did not load. */
 object RustCandidateMenu {
-    /** [CandidateMenu.lines]. */
     fun lines(menu: LearningResult, index: Int, text: String, paged: Boolean): List<Line>? {
         if (menu !is LearningResult.Menu || menu.items.isEmpty()) return null
         return KeyPolicyDoor.ask(60) { menu(menu).number(index).text(text).flag(paged) }?.lines()
     }
 
-    /** [CandidateMenu.forget]. */
     fun forget(menu: LearningResult, index: Int, text: String, paged: Boolean): CandidateMenu.Learn? {
         if (menu !is LearningResult.Menu) return null
         return KeyPolicyDoor.ask(61) { menu(menu).number(index).text(text).flag(paged) }?.act() as CandidateMenu.Learn?
     }
 
-    /** [CandidateMenu.phraseLines]. */
     fun phraseLines(mine: Boolean): List<Line> = KeyPolicyDoor.ask(62) { flag(mine) }?.lines().orEmpty()
 
     /** [CharCardLayout.width]. */
@@ -110,13 +106,10 @@ class RustCardNav(card: CandidateCard?) {
 
     val head: CardNav.Head get() = CardNav.Head.entries[(told and 0xF).toInt()]
 
-    /** [CardNav.char]. */
     val char: Int get() = (told shr 16).toInt() - 1
 
-    /** [CardNav.focusTarget]. */
     val focusTarget: CardNav.Focus get() = CardNav.Focus.entries[(told shr 4 and 0xF).toInt()]
 
-    /** [CardNav.expanded]. */
     val expanded: Boolean get() = told shr 8 and 1 == 1L
 
     private fun step(op: Int, row: Long = 0): Boolean {
@@ -124,11 +117,9 @@ class RustCardNav(card: CandidateCard?) {
         return told shr 9 and 1 == 1L
     }
 
-    /** [CardNav.growsAnew]. */
     fun growsAnew(wasAbove: Boolean?, above: Boolean): Boolean =
         kept.tell(4, if (wasAbove == null) -1L else if (wasAbove) 1L else 0L, if (above) 1 else 0) == 1L
 
-    /** [CardNav.twoColumns]. */
     fun twoColumns(landscape: Boolean, floating: Boolean, paged: Boolean): Boolean = kept.tell(5, bits(landscape, floating, paged)) == 1L
 
     fun open(): Boolean = step(1)

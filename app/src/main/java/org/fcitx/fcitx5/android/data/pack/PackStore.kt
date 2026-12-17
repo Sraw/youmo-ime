@@ -61,7 +61,7 @@ object PackStore {
     private val shelf: Shelf
         get() = opened ?: synchronized(this) {
             opened ?: openShelf { RustPackShelf(root, trustedKeys(), requirements(), support = DeviceEngineSupport.of(appContext)) }.also {
-                opened = it
+                opened = it; if (BuildConfig.PLAY) PlayHooks.shelf = it // one line: lines added here would change the GitHub APK's R8 mapping
                 // not after an import: it would delete the generation the old host may read till [changed] restarts it
                 if (it !is UnloadedShelf) thread(name = "packs-tidy") { tidyAtStart(it) }
             }

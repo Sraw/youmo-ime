@@ -10,14 +10,15 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
-import org.fcitx.fcitx5.android.input.keyboard.LetterCaseChoice
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
+import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
+import org.fcitx.fcitx5.android.input.keyboard.LetterCaseChoice
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.UserList
 import org.fcitx.fcitx5.android.input.learning.UndoChip
 import org.fcitx.fcitx5.android.scene.keys.KeyId
+import org.fcitx.fcitx5.android.uat.keyLists
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -154,7 +155,7 @@ class RemakeKeyboardsTest {
         try {
             KeyboardHarness(keyboards = nine).use { h ->
                 h.start()
-                for ((pref, value) in listOf(prefs.t9Letters to letters, lists to KeyLists.of(mapOf(KeyId("t9/2") to UserList(off = false, items = listOf("⒉")))).serialize())) {
+                for ((pref, value) in listOf(prefs.t9Letters to letters, lists to keyLists(mapOf(KeyId("t9/2") to UserList(off = false, items = listOf("⒉")))).serialize())) {
                     pref.setValue(value)
                     h.idle()
                     val expected = KeyboardHarness(keyboards = nine).use { it.start(); it.seen() }

@@ -273,4 +273,17 @@ mod tests {
         assert_eq!(list, ["加号", "家好", "+", "加好"]);
         assert_eq!(added, ["+"]);
     }
+
+    #[test]
+    fn the_emoji_are_of_the_words_shown_first_not_of_the_list() {
+        let emoji = of(&[("哈哈", &["😃"]), ("好", &["👌"])]);
+        let list = ["好", "一", "二", "三", "四", "哈哈"];
+        let none = |_: &str| Vec::new();
+        let added = |shown: &[&'static str]| {
+            let make = |t: &str| -> &'static str { if t == "😃" { "😃" } else { "👌" } };
+            EmojiCandidates::placed(&list, shown, &emoji, |w| *w, |_| true, &none, &none, |_| false, make).1
+        };
+        assert_eq!(added(&list), ["👌"]);
+        assert_eq!(added(&["哈哈", "一"]), ["😃"]);
+    }
 }

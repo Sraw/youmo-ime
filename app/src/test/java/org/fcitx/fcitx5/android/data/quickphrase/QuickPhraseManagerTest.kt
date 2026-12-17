@@ -20,6 +20,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
 
 /** Each change reads, makes and writes the files whole. */
 class QuickPhraseManagerTest {
@@ -30,6 +32,30 @@ class QuickPhraseManagerTest {
     private val dir by lazy { File(tmp.root, "quickphrase.d") }
     private val gh = QuickPhraseEntry("gh", "https://github.com")
     private val addr = QuickPhraseEntry("addr", "北京\n3 号楼 \"502\"")
+
+    // a link to nowhere: listed, yet no file to a stat, as the external storage may answer for one that is there
+    @Test
+    fun aFileThatCannotBeReadIsNotWrittenOver() {
+        for (name in listOf(QuickPhraseBook.MINE, QuickPhraseBook.USED)) {
+            dir.deleteRecursively()
+            QuickPhraseManager.put(null, gh, now = 1, dir = dir)
+            val file = File(dir, name)
+            file.delete()
+            val link = Files.createSymbolicLink(file.toPath(), File(tmp.root, "gone").toPath())
+            assertThrows(name, IOException::class.java) { QuickPhraseManager.put(null, addr, dir = dir) }
+            assertTrue(name, Files.isSymbolicLink(link))
+        }
+    }
+
+    @Test
+    fun aChangeTheDiskRefusesIsToldAndWhatWasThereStays() {
+        QuickPhraseManager.put(null, gh, now = 1, dir = dir)
+        // in the new file's place what nothing writes over
+        File(dir, "${QuickPhraseBook.MINE}.new/x").mkdirs()
+        assertThrows(IOException::class.java) { QuickPhraseManager.put(null, addr, dir = dir) }
+        assertThrows(IOException::class.java) { QuickPhraseManager.remove(gh, dir = dir) }
+        assertEquals(listOf(gh), QuickPhraseManager.load(dir))
+    }
 
     @Test
     @Uat("QU-15")
@@ -153,7 +179,7 @@ class QuickPhraseManagerTest {
         assertFalse(File(dir, "mine.mb").readText().startsWith(QuickPhraseFiles.HEADER))
         QuickPhraseManager.put(home, home.copy(key = "dz"), now = 3, dir = dir)
         assertTrue(File(dir, "mine.mb").readText().startsWith(QuickPhraseFiles.HEADER + "\n#wz｜百度 www.baidu.com\n"))
-        assertTrue(File(dir, "mine.used").readText().startsWith(QuickPhraseFiles.USED_HEADER + "\n"))
+        assertTrue(File(dir, "mine.used").readText().startsWith("#youmo-quickphrase-used-v2" + "\n"))
         assertEquals(listOf(sina, home.copy(key = "dz"), baidu), QuickPhraseManager.load(dir))
         // the keyboard's use from before the write is still found
         QuickPhraseManager.markUsed(baidu, 9, dir = dir)

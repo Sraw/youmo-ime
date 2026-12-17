@@ -27,7 +27,7 @@ plugins {
 fun Test.unitTestSettings() {
     maxHeapSize = "3g"
     forkEvery = 40
-    // CI's runner has 4 cores and 16 GB, each JVM up to 3 GB beside Gradle's 2
+    // CI's runner has 16 GB: a JVM was seen at 4.2 GB resident and Gradle's at 4, so not three
     maxParallelForks = project.findProperty("testForks")?.toString()?.let {
         it.toIntOrNull()?.takeIf { n -> n >= 1 } ?: error("-PtestForks=<n>: a whole number, 1 or more, not '$it'")
     } ?: 2
@@ -76,10 +76,11 @@ fun Test.unitTestSettings() {
     // read from disk, not the classpath: each an input, so an edit to it alone runs the tests again
     inputs.dir(rootProject.file("uat/fixtures")).withPropertyName("uatFixtures")
         .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
-    // the strokes' names, the docs' settings tables, the punctuation table the app ships (assets are not on the unit
-    // tests' classpath)
+    // the strokes' names, the docs' settings tables, iOS's and HarmonyOS's symbols, the punctuation table the app ships
+    // (assets are not on the unit tests' classpath)
     inputs.files(
         rootProject.file("lexicon/stroke-order.tsv"), rootProject.file("docs/settings.md"), rootProject.file("docs/words.md"), rootProject.file("docs/faq.md"),
+        rootProject.file("ios/Keyboard/Symbols.swift"), rootProject.file("harmony/entry/src/main/ets/ime/Symbols.ets"),
         file("src/main/host-assets/pkgdata/punctuation/punc.mb.zh_CN"),
     ).withPropertyName("repoFiles").withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
     inputs.dir(file("schemas")).withPropertyName("roomSchemas")
@@ -88,7 +89,7 @@ fun Test.unitTestSettings() {
     systemProperty("themeMaker.testdata", rootProject.file("web/theme-maker/test/testdata").path)
     systemProperty("enginePaint.out", layout.buildDirectory.dir("w1-pixel").get().asFile.path)
     systemProperty("themeMaker.update", project.hasProperty("updateThemeMaker").toString())
-    // the settings crate's golden files (SettingsSearchParityTest): `-Pparity.record=true` writes them anew
+    // the golden files the app's tests read; `-Pparity.record=true` writes CandidateFramesParityTest's anew
     systemProperty("parity.dir", rootProject.file("lib/engine-rs/parity").path)
     inputs.dir(rootProject.file("lib/engine-rs/parity")).withPropertyName("parity")
         .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
@@ -113,6 +114,10 @@ android {
         applicationId = "io.github.sraw.youmo"
         // the id without the build type's suffix (.debug): UserDataOrigin's root, for importing backups
         buildConfigField("String", "APPLICATION_ID_ROOT", "\"$applicationId\"")
+        // where 这一版已超过半年 sends the user for a newer one: Play's build links to no download outside Play
+        buildConfigField("String", "UPDATES_URL", "\"https://github.com/Sraw/youmo-ime/releases\"")
+        // Google Play's build (src/play, PlayHooks); a constant, so the other builds compile its branches away
+        buildConfigField("boolean", "PLAY", "false")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["profileableShell"] = buildProfileable.toString()
     }
@@ -146,7 +151,16 @@ android {
             resValue("string", "app_name", "@string/app_name_bench")
             proguardFile("benchmark-rules.pro")
         }
+        // Google Play's: the release with the text pack as a fast-follow asset pack (:textpack), arm64's AAB (bundlePlay),
+        // imported once Play has downloaded it by src/play's BundledPackProvider
+        create("play") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            buildConfigField("String", "UPDATES_URL", "\"https://play.google.com/store/apps/details?id=io.github.sraw.youmo\"")
+            buildConfigField("boolean", "PLAY", "true")
+        }
     }
+    assetPacks += ":textpack"
     testBuildType = providers.gradleProperty("youmo.testBuildType").getOrElse("debug")
 
     // No network permission at all. The big data is in the resource packs the user imports (AssetPacksPlugin).
@@ -267,6 +281,20 @@ androidComponents {
     beforeVariants(selector().withBuildType("benchmark")) { variant ->
         variant.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = false
     }
+    // the asset pack's src/main/assets is read with no task behind it (textpack/build.gradle.kts)
+    onVariants(selector().withBuildType("play")) { variant ->
+        val name = variant.name.replaceFirstChar(Char::uppercase)
+        tasks.matching { (it.name.contains("AssetPack", ignoreCase = true) && it.name.contains(name)) || it.name == "bundle$name" }
+            .configureEach { dependsOn(":textpack:syncTextPack") }
+        // Play never takes a version code twice: a release rebuilt after its AAB was uploaded goes up by this (-Pyoumo.playVersionCodeBump=1)
+        providers.gradleProperty("youmo.playVersionCodeBump").orNull?.toInt()?.let { bump ->
+            variant.outputs.forEach { it.versionCode.set(Versions.calculateVersionCode() + bump) }
+        }
+    }
+    // release's code: its unit tests would be release's again
+    beforeVariants(selector().withBuildType("play")) { variant ->
+        variant.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = false
+    }
     onVariants { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(sceneLayouts, SceneLayoutsTask::outputDir)
         // The build type's resValues point at launcher resources in the app's own resource set; copied into the androidTest
@@ -280,6 +308,7 @@ ksp {
 }
 
 dependencies {
+    "playImplementation"(libs.play.assetDelivery)
     implementation(project(":lib:ime-core"))
     implementation(project(":lib:funasr"))
     ksp(project(":codegen"))
@@ -466,13 +495,13 @@ abstract class CheckEngineLibsTask : DefaultTask() {
 // release's from cargo's release profile without the test seams
 run {
     val engineRs = rootProject.layout.projectDirectory.dir("lib/engine-rs")
-    val cargoNdk = mapOf("debug" to "android-dev", "benchmark" to "android-bench", "release" to "release").mapValues { (buildType, cargoProfile) ->
+    val cargoNdk = mapOf("debug" to "android-dev", "benchmark" to "android-bench", "release" to "release", "play" to "release").mapValues { (buildType, cargoProfile) ->
         tasks.register<CargoNdkTask>("cargoNdk" + buildType.replaceFirstChar { it.uppercase() }) {
             description = "The Rust engine's binding for the $buildType build, cargo profile $cargoProfile."
             cargo.set(providers.gradleProperty("cargo").orElse("cargo"))
             rustc.set(rustcVersion(providers.gradleProperty("cargo").getOrElse("cargo"), engineRs.asFile))
             profile.set(cargoProfile)
-            seams.set(buildType != "release")
+            seams.set(buildType != "release" && buildType != "play")
             abis.set(Versions.buildABIs(buildAbiOverride).toList())
             ndk.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path })
             sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "host/src/**", "board/src/**", "scene/src/**", "settings/src/**",
@@ -511,8 +540,5 @@ run {
         systemProperty("jna.library.path", hostLib.parent)
         // a change to the engine alone leaves the generated Kotlin as it was: the library itself runs them again
         inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
-        // the tests' small engine (ScriptedHost's tinyEngineSide) is the Rust one's, `-Pyoumo.engine=kotlin` Kotlin's;
-        // EngineBridge's is the Rust one's always (RustEngineSetup)
-        systemProperty("youmo.engine", providers.gradleProperty("youmo.engine").getOrElse("rust"))
     }
 }

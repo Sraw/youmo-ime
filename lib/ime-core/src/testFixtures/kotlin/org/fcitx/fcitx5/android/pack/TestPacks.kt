@@ -14,11 +14,14 @@ import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
+/** One format, the slot's own engine. */
+fun packRequirement(kind: PackKind, format: Int, minVersion: Int) = PackRequirement(format..format, mapOf(kind.engine to minVersion))
+
 /** Signed packs made as the build makes them (PackTask), with a test key through the JDK's Ed25519. */
 class TestPacks(val keys: KeyPair = KeyPairGenerator.getInstance("Ed25519").generateKeyPair()) {
 
     /** The raw 32-byte public key: the X.509 encoding's last 32 bytes. */
-    val publicKey: ByteArray = keys.public.encoded.let { it.copyOfRange(it.size - Ed25519.KEY_SIZE, it.size) }
+    val publicKey: ByteArray = keys.public.encoded.let { it.copyOfRange(it.size - KEY_SIZE, it.size) }
 
     fun sign(message: ByteArray): ByteArray = Signature.getInstance("Ed25519").run {
         initSign(keys.private)
@@ -39,7 +42,8 @@ class TestPacks(val keys: KeyPair = KeyPairGenerator.getInstance("Ed25519").gene
             val quoted = path.replace("\\", "\\\\").replace("\"", "\\\"")
             """{"path": "$quoted", "size": ${bytes.size}, "sha256": "${sha[path] ?: sha256(bytes)}"}"""
         }
-        val key = PackManifest.keyName(publicKey)
+        // the signing key's SHA-256, its first 16 hex digits
+        val key = sha256(publicKey).take(16)
         val named = engine?.let { """"engine": "$it", """ }.orEmpty()
         return """{"pack": "${kind.id}", "version": $version, "format": $format, $named"key": "$key", "files": [$entries]}""".toByteArray()
     }
@@ -58,13 +62,15 @@ class TestPacks(val keys: KeyPair = KeyPairGenerator.getInstance("Ed25519").gene
         val out = ByteArrayOutputStream()
         ZipOutputStream(out, charset).use { zip ->
             stored(zip, PackManifest.NAME, manifest)
-            stored(zip, PackManifest.SIGNATURE, signature)
+            stored(zip, "manifest.sig", signature)
             entries.forEach { (path, bytes) -> stored(zip, path, bytes) }
         }
         return out.toByteArray()
     }
 
     companion object {
+        private const val KEY_SIZE = 32
+
         fun sha256(bytes: ByteArray): String = PackManifest.hex(MessageDigest.getInstance("SHA-256").digest(bytes))
 
         fun stored(zip: ZipOutputStream, name: String, bytes: ByteArray) {

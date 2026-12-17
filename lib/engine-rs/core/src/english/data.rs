@@ -2,16 +2,10 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::chars::{is_upper, lower};
+use crate::data::pinyin_sections::{META, VOCAB_CHARS, VOCAB_OFFSETS};
 use crate::data::{BitPacked, DataError, DataFile, NgramModel, Result, Vocabulary, WordSlots, ensure};
 use std::cell::OnceCell;
 use std::collections::HashMap;
-
-// pinyin data's section ids, whose vocabulary and model sections this file shares
-const META: i32 = 1;
-const VOCAB_OFFSETS: i32 = 2;
-const VOCAB_CHARS: i32 = 3;
-// past them: `EnglishData.KEY_ORDER`
-const KEY_ORDER: i32 = 30;
 
 const KEY_AS_IS: u8 = 0;
 const KEY_LOWERED: u8 = 1;
@@ -49,6 +43,9 @@ impl<'a> EnglishData<'a> {
     /// `EnglishData.VERSION`: bumped on any layout change.
     pub const VERSION: u32 = 2;
 
+    /// Its one section beside the vocabulary's and the model's, which are as pinyin data's.
+    pub const KEY_ORDER: i32 = 30;
+
     /// `EnglishData.load`; [verify]: check every section's checksum first.
     pub fn open(buf: &'a [u8], verify: bool) -> Result<Self> {
         let file = DataFile::open(buf, DataFile::KIND_ENGLISH, Self::VERSION, verify)?;
@@ -60,7 +57,7 @@ impl<'a> EnglishData<'a> {
         let model = NgramModel::new(&file, int("lm.vocabulary")?, int("lm.unknown")?, verify)?;
         let start = int("lm.start")?;
         let unknown = int("lm.unknown")?;
-        let key_order = file.bit_packed(KEY_ORDER)?;
+        let key_order = file.bit_packed(Self::KEY_ORDER)?;
         let words = vocabulary.size();
         ensure!(model.vocabulary_size as usize == words, "the model has {} words of {words}", model.vocabulary_size);
         ensure!((0..words as i32).contains(&start), "start {start} is no word");

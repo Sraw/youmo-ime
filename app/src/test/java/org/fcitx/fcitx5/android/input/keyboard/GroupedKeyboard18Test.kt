@@ -12,9 +12,9 @@ import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.rs.RustSceneGroups
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
-import org.fcitx.fcitx5.android.input.scene.SceneGroups
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,7 +36,7 @@ class GroupedKeyboard18Test {
     fun pinyinsTapGoesWithWhereItFellAndShuangpinsIsTheCodeAlone() {
         val we = GroupedKeyboard.code(NineKeyLetters.G18.key('w'))
         val k18 = SceneLayouts.of(context, "k18")!!
-        val leaning = SceneGroups.leaning(k18.layout, k18.fragments)
+        val leaning = RustSceneGroups.leaning(NineKeyLetters.G18, RustSceneGroups(k18.layout, k18.fragments))
         assertTrue("we" in leaning && "bn" in leaning && "q" !in leaning)
         assertEquals(we, GroupedKeyboard.tapped(we, 0.1f, NineKeyLetters.G18, leaning))
         assertEquals(we, GroupedKeyboard.tapped(we, 0.9f, NineKeyLetters.G18, leaning))

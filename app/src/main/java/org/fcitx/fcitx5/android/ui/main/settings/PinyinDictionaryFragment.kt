@@ -23,11 +23,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import com.google.android.material.snackbar.Snackbar
-import java.io.File
-import java.io.InputStream
-import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -60,13 +55,10 @@ import org.fcitx.fcitx5.android.data.pinyin.PinyinDictManager
 import org.fcitx.fcitx5.android.data.pinyin.countWordLines
 import org.fcitx.fcitx5.android.data.pinyin.dict.PinyinDictionary
 import org.fcitx.fcitx5.android.data.pinyin.dict.TextDictionary
-import org.fcitx.fcitx5.android.engine.learn.backup.LearnBackup
-import org.fcitx.fcitx5.android.engine.runtime.Engines
+import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.user.DictionaryFormat
-import org.fcitx.fcitx5.android.engine.user.ImportFiles
-import org.fcitx.fcitx5.android.engine.user.WordListFiles
-import org.fcitx.fcitx5.android.engine.user.WordLists
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.common.ProgressBarDialog
 import org.fcitx.fcitx5.android.ui.common.ProgressBarDialogIndeterminate
@@ -91,6 +83,11 @@ import splitties.resources.resolveThemeAttribute
 import splitties.views.dsl.core.textView
 import splitties.views.textAppearance
 import timber.log.Timber
+import java.io.File
+import java.io.InputStream
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.resume
 
 /** Imported dictionaries merge into the base; a word list read into the user dictionary is a batch, undone whole. */
 class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
@@ -771,8 +768,8 @@ internal fun mergesIntoBase(fileName: String) =
 internal suspend fun importWordsFrom(
     fileName: String,
     open: () -> InputStream,
-    import: suspend (Sequence<String>) -> Engines.Imported,
-): Engines.Imported =
+    import: suspend (Sequence<String>) -> ImportLayer.Imported,
+): ImportLayer.Imported =
     // a word list is read whole to decode UTF-16 or GB18030, a .scel whole; a .dict a line at a time
     when (PinyinDictionary.Type.fromFileName(withLowercaseExtension(fileName))) {
         PinyinDictionary.Type.Sougou -> {
@@ -781,12 +778,12 @@ internal suspend fun importWordsFrom(
         }
         PinyinDictionary.Type.LibIME -> withContext(Dispatchers.IO) { PinyinDictManager.readWords(open(), fileName, import) }
         else -> {
-            val lines = withContext(Dispatchers.IO) { WordLists.decode(open().use { it.readImported() }).lineSequence() }
+            val lines = withContext(Dispatchers.IO) { ImportedText.decode(open().use { it.readImported() }).lineSequence() }
             import(lines)
         }
     }
 
-internal fun scelLines(bytes: ByteArray): List<String> = ArrayList<String>().also { out -> ImportFiles.Scel.read(bytes) { out += it.line() } }
+internal fun scelLines(bytes: ByteArray): List<String> = ImportedText.scelLines(bytes)
 
 internal enum class Missing {
     NONE,
@@ -812,9 +809,9 @@ internal fun shownBatches(batches: List<ImportLayer.Batch>) = batches.filter { i
 
 internal fun incoming(fileName: String, head: ByteArray?) = Incoming(
     fileName,
-    userExport = readAsWordList(fileName) && head?.let(WordListFiles::isUserExport) == true,
+    userExport = readAsWordList(fileName) && head?.let(ImportedText::isUserExport) == true,
     // whatever its name: a chat app or cloud drive may rename it
-    backup = head?.let(LearnBackup::isBackup) == true,
+    backup = head?.let(ImportedText::isLearningBackup) == true,
 )
 
 /** [userExport]: an earlier build's export (header or `!` line); [backup]: a learning backup or bare log. */
@@ -825,7 +822,7 @@ internal class Incoming(val fileName: String, val userExport: Boolean = false, v
     val namedForBase get() = PinyinDictManager.dictionaryName(fileName) != null
 
     /** Cut short or damaged: read as text it is noise. */
-    val brokenBackup get() = !backup && withLowercaseExtension(fileName).endsWith(LearnBackup.EXTENSION)
+    val brokenBackup get() = !backup && withLowercaseExtension(fileName).endsWith(LearningFiles.BACKUP_EXTENSION)
 }
 
 /** Imported user words are held in the heap (~200 B each); more go to the base only. */

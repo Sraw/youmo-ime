@@ -34,26 +34,3 @@ enum class NumberPad(val list: String) {
         fun shownBy(name: String): NumberPad? = KeyboardNames.base(name).let { base -> entries.firstOrNull { it.layout == base } }
     }
 }
-
-/** The number keyboard a field opens with, the user's own board where it serves the pad. */
-class FieldPad {
-
-    var field: NumberPad? = null
-
-    /** Null: the app's; a file replaced is a keyboard made anew ([KeyboardNames.of]). */
-    var numbers: CustomChoice? = null
-
-    fun known(current: String): String = if (NumberPad.shownBy(current) != null) NumberPad.FULL_LAYOUT else current
-
-    /** The number keyboard as drawn now (the app's or the user's board), even where the switching saw it shown already. */
-    fun shown(target: LayoutSwitchPolicy.Target, current: String): LayoutSwitchPolicy.Target {
-        val name = when (target) {
-            is LayoutSwitchPolicy.Target.Keyboard -> target.name
-            LayoutSwitchPolicy.Target.Unchanged -> known(current)
-            LayoutSwitchPolicy.Target.SymbolPicker -> return target
-        }
-        val pad = field?.takeIf { name == NumberPad.FULL_LAYOUT } ?: NumberPad.shownBy(name)
-        val layout = pad?.let { KeyboardNames.of(it.layout, numbers?.takeIf { n -> PanelLayouts.draws(n, it) }) } ?: name
-        return if (layout == current) LayoutSwitchPolicy.Target.Unchanged else LayoutSwitchPolicy.Target.Keyboard(layout)
-    }
-}

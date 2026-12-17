@@ -10,8 +10,8 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostConnection
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.Code
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker
 import org.fcitx.fcitx5.android.engine.learn.Kinds
+import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
@@ -34,7 +34,7 @@ class CandidateLearningMenuTest {
     // the app's strings are not in a unit test's resources: each answered by its id
     private val context = PlaceholderStrings(RuntimeEnvironment.getApplication())
 
-    private fun menu(kind: WordKind, why: Why = Why(HabitRanker.Tier.USED, 3)) = LearningResult.Menu(
+    private fun menu(kind: WordKind, why: Why = Why(Tier.USED, 3)) = LearningResult.Menu(
         "指导", kind, listOf(MenuItem.DELETE, MenuItem.BLOCK, MenuItem.PIN, MenuItem.WHY), why, BlockScope.EVERYWHERE
     )
 
@@ -68,7 +68,7 @@ class CandidateLearningMenuTest {
     @Test
     fun aTablesRememberedWordSaysSo() = runTest {
         val connection = FakeHostConnection(this)
-        val why = Why(HabitRanker.Tier.USED, 2, Code(Kinds.table(InputMethodCatalog.WUBI), "iije"), remembered = true)
+        val why = Why(Tier.USED, 2, Code(Kinds.table(InputMethodCatalog.WUBI), "iije"), remembered = true)
         connection.api.learned = { menu(WordKind.DICTIONARY, why) }
         val lines = CandidateLearningMenu(context, connection, this) { _, _ -> error("not shown") }.lines(1, "汪小明", paged = false)!!
         assertEquals(placeholder(R.plurals.learning_why_remembered), lines.last().pick()!![0].label)
@@ -112,7 +112,7 @@ class CandidateLearningMenuTest {
     @Uat("PY-181")
     fun aDemotionIsWordedDoneWithItsUndoAndSaidInWhy() = runTest {
         val connection = FakeHostConnection(this)
-        val demoted = Why(HabitRanker.Tier.DICTIONARY, demoted = true)
+        val demoted = Why(Tier.DICTIONARY, demoted = true)
         val items = listOf(MenuItem.BLOCK, MenuItem.PIN, MenuItem.DEMOTE, MenuItem.UNDEMOTE, MenuItem.WHY)
         connection.api.learned = { if (it is LearningOp.Menu) LearningResult.Menu("是", WordKind.DICTIONARY, items, demoted, BlockScope.EVERYWHERE) else LearningResult.Done(9) }
         val said = mutableListOf<Pair<String, Long>>()

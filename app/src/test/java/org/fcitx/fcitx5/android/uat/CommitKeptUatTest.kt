@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.text.InputType
-import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.HorizontalScrollView
 import android.widget.TextView
@@ -19,7 +18,6 @@ import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
-import org.fcitx.fcitx5.android.input.editing.CommitCheck
 import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -73,7 +71,7 @@ class CommitKeptUatTest {
     /** Then the wait for the field's report runs out. */
     private fun chosen(text: String) {
         committed(text)
-        h.advance(CommitCheck.WAIT_MS + 50)
+        h.advance(Shipped.COMMIT_WAIT_MS + 50)
     }
 
     private fun committed(text: String) {
@@ -106,11 +104,11 @@ class CommitKeptUatTest {
         chosen("好")
         val dropped = text to row()
         h.tap(rowText()!!)
-        h.advance(CommitCheck.WAIT_MS + 50)
+        h.advance(Shipped.COMMIT_WAIT_MS + 50)
         val tappedTooSoon = text to row()
         h.writesDropped = false
         h.tap(rowText()!!)
-        h.advance(CommitCheck.WAIT_MS + 50)
+        h.advance(Shipped.COMMIT_WAIT_MS + 50)
         assertRows(
             "the turn takes the code away, proven the keyboard's" to { assertEquals("", turned) },
             "nothing went in, and the row says so with the text" to { assertEquals("" to line("好"), dropped) },
@@ -133,7 +131,7 @@ class CommitKeptUatTest {
             val kept = text to row()
             h.writesDropped = false
             h.tap(rowText()!!)
-            h.advance(CommitCheck.WAIT_MS + 50)
+            h.advance(Shipped.COMMIT_WAIT_MS + 50)
             Triple(kept, text, row())
         }
         assertRows(
@@ -235,24 +233,24 @@ class CommitKeptUatTest {
         // (Compose's old text field) has not shown it yet
         open(CodeRowStyle.Floating)
         committed("你")
-        h.advance(CommitCheck.WAIT_MS - 50)
+        h.advance(Shipped.COMMIT_WAIT_MS - 50)
         h.writesDropped = true
         committed("好")
         h.advance(100)
         val atTheFirstTimer = row()
-        h.advance(CommitCheck.WAIT_MS)
+        h.advance(Shipped.COMMIT_WAIT_MS)
         val atItsOwn = row()
         open(CodeRowStyle.Floating)
         h.writesDropped = true
         committed("你")
-        h.advance(CommitCheck.WAIT_MS - 50)
+        h.advance(Shipped.COMMIT_WAIT_MS - 50)
         h.writesDropped = false
         h.start(fieldId = 8)
         h.writesDropped = true
         committed("好")
         h.advance(100)
         val anotherAtTheFirstTimer = row()
-        h.advance(CommitCheck.WAIT_MS)
+        h.advance(Shipped.COMMIT_WAIT_MS)
         assertRows(
             "not judged at the first one's time" to { assertEquals("", atTheFirstTimer) },
             "judged at its own" to { assertEquals(line("好"), atItsOwn) },
@@ -272,7 +270,7 @@ class CommitKeptUatTest {
             committed("好")
             it.field.setText("")
             it.restart()
-            it.advance(CommitCheck.WAIT_MS + 50)
+            it.advance(Shipped.COMMIT_WAIT_MS + 50)
             text to row()
         }
         val deleted = open(CodeRowStyle.Floating, prefill = { it.setText("AB"); it.setSelection(2) }).let {
@@ -280,7 +278,7 @@ class CommitKeptUatTest {
             typed("h", "hao")
             committed("好")
             key(FcitxKeyMapping.FcitxKey_BackSpace)
-            it.advance(CommitCheck.WAIT_MS + 50)
+            it.advance(Shipped.COMMIT_WAIT_MS + 50)
             text to row()
         }
         val sent = open(CodeRowStyle.Floating, imeOptions = EditorInfo.IME_ACTION_SEND).let {
@@ -289,7 +287,7 @@ class CommitKeptUatTest {
             typed("h", "hao")
             committed("好")
             key(FcitxKeyMapping.FcitxKey_Return)
-            it.advance(CommitCheck.WAIT_MS + 50)
+            it.advance(Shipped.COMMIT_WAIT_MS + 50)
             text to row()
         }
         assertRows(
@@ -310,7 +308,7 @@ class CommitKeptUatTest {
         committed("好")
         h.tap(rowText()!!)
         h.writesDropped = false
-        h.advance(CommitCheck.WAIT_MS + 50)
+        h.advance(Shipped.COMMIT_WAIT_MS + 50)
         assertRows(
             "both written, in order" to { assertEquals("你好", text) },
             "the line gone" to { assertEquals("", row()) },
@@ -331,7 +329,7 @@ class CommitKeptUatTest {
         h.tap(rowText()!!)
         h.selectionLags = false
         h.idle()
-        h.advance(CommitCheck.WAIT_MS + 50)
+        h.advance(Shipped.COMMIT_WAIT_MS + 50)
         assertRows(
             "好 reported in, then 你 written: not let go by 好 landing" to { assertEquals("好你", text) },
             "the line gone" to { assertEquals("", row()) },
@@ -357,14 +355,14 @@ class CommitKeptUatTest {
     private fun settled() {
         h.selectionLags = false
         h.idle()
-        h.advance(CommitCheck.WAIT_MS + 50)
+        h.advance(Shipped.COMMIT_WAIT_MS + 50)
     }
 
     @Test
     @Uat("LC-36")
     fun theKeptLineAskedForIsWrittenWhenTheWaitEndsHoweverItEnds() {
         val readBack = tappedWhileMaWaits().let {
-            h.advance(CommitCheck.WAIT_MS + 50)
+            h.advance(Shipped.COMMIT_WAIT_MS + 50)
             val written = text
             settled()
             written to row()

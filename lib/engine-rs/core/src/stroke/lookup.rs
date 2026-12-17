@@ -403,6 +403,10 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
         self.pinyin.last_commit()
     }
 
+    fn picks_held(&self) -> usize {
+        self.pinyin.picks_held()
+    }
+
     fn typed(&mut self, text: &[u16]) {
         self.pinyin.typed(text);
     }

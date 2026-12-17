@@ -10,11 +10,10 @@ import org.fcitx.fcitx5.android.data.pack.PackUnavailableException
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.debug.RustEngineProbe
-import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.rs.RustEngines
-import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
+import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.utils.causes
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -65,7 +64,7 @@ class RustEngineSetupTest {
         engine.voiceEditsEnd()
         engine.voiceSaid("你好", null, hinted = false)
         assertFalse(engine.context("pinyin", "你好"))
-        assertEquals(HandwritingSession.NO_PIECE, engine.inkEnded)
+        assertEquals(Action.Ink.NO_PIECE, engine.inkEnded)
         assertEquals(BackupResult(), engine.learning(null, BackupOp.SetAuto(true)))
         val thrown = assertThrows(IOException::class.java) { engine.userWords() }
         assertTrue("the pack's own, which the keyboard names: $thrown", thrown.causes().any { it is PackUnavailableException })

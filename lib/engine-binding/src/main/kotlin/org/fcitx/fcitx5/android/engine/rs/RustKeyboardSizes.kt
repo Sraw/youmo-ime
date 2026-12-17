@@ -6,23 +6,19 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.input.keyboard.CodeRowHeight
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
-import org.fcitx.fcitx5.android.input.keyboard.ImeRoom
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardHeightCap
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardSizes
-import org.fcitx.fcitx5.android.input.shortcut.InputMethodMenu
 
 /** The code row's and the keyboard's sizes by the board crate's `code_row` and `keyboard_sizes`; on any thread. */
 object RustCodeRowHeight {
     private fun of(op: Int, layout: ImKeyboards.Layout, floats: Boolean = false) =
         KeyPolicyDoor.figures(op, layout.ordinal.toDouble(), figure(floats), 0.0)?.get(0)?.toInt()
 
-    /** [CodeRowHeight.keyboardDp]; thin where the library did not load, as the keyboard is then the full one. */
+    /** Thin where the library did not load, as the keyboard is then the full one. */
     fun keyboardDp(layout: ImKeyboards.Layout, floats: Boolean): Int = of(6, layout, floats) ?: if (floats) 0 else CodeRowHeight.THIN_DP
 
-    /** [CodeRowHeight.stripDp]. */
     fun stripDp(layout: ImKeyboards.Layout): Int = of(7, layout) ?: CodeRowHeight.FLOAT_DP
 
-    /** [CodeRowHeight.showsStrip]. */
     fun showsStrip(layout: ImKeyboards.Layout): Boolean = of(8, layout) == 1
 }
 
@@ -43,30 +39,23 @@ class RustKeyboardSizes(private val sizes: KeyboardSizes) {
 
     private fun plain(setting: KeyboardSizes.Setting, landscape: Boolean) = if (landscape) setting.landscape else setting.portrait
 
-    /** [KeyboardSizes.heightPx]. */
     fun heightPx(screen: Int, landscape: Boolean, density: Float, large: Boolean): Int =
         of(9, screen.toDouble(), figure(landscape), density.toDouble(), figure(large))?.toInt() ?: (screen * plain(sizes.height, landscape) / PERCENT)
 
-    /** [KeyboardSizes.percentHeightPx]. */
     fun percentHeightPx(screen: Int, width: Int, landscape: Boolean): Int =
         of(10, screen.toDouble(), width.toDouble(), figure(landscape))?.toInt() ?: (screen * plain(sizes.height, landscape) / PERCENT)
 
-    /** [KeyboardSizes.sidePaddingDp]. */
     fun sidePaddingDp(landscape: Boolean): Double = of(11, figure(landscape)) ?: plain(sizes.sidePadding, landscape).toDouble()
 
-    /** [KeyboardSizes.bottomPaddingDp]. */
     fun bottomPaddingDp(landscape: Boolean): Double = of(12, figure(landscape)) ?: plain(sizes.bottomPadding, landscape).toDouble()
 
-    /** [KeyboardSizes.flush]. */
     val flush: Boolean get() = of(13)?.let { it != 0.0 } ?: sizes.bottomFlush
 
-    /** [KeyboardSizes.compact]. */
     val compact: Boolean get() = of(14) == 1.0
 
     companion object {
         private const val PERCENT = 100
 
-        /** [KeyboardHeightCap.keysHeight]. */
         @Suppress("LongParameterList")
         fun keysHeight(
             requested: Int, available: Int, barsHeight: Int, bottomPadding: Int, handleHeight: Int = 0, rows: Double = KeyboardHeightCap.DEFAULT_ROWS,
@@ -81,10 +70,10 @@ class RustKeyboardSizes(private val sizes: KeyboardSizes) {
     }
 }
 
-/** 选输入法's cells by the board crate's `finger_menu`, as ime-core's [InputMethodMenu]: the methods shown (更多… after them), where the finger starts, the current one's place. */
+/** 选输入法's cells by the board crate's `finger_menu`: the methods shown (更多… after them), where the finger starts, the current one's place. */
 class RustInputMethodMenu private constructor(val methods: List<String>, val start: Int, val current: Int?) {
     companion object {
-        /** [InputMethodMenu.of], the finger on [toward] (where 🌐 goes now); 更多… alone where the library did not load. */
+        /** The finger on [toward] (where 🌐 goes now); 更多… alone where the library did not load. */
         fun of(enabled: List<String>, current: String, fit: Int, toward: String? = null): RustInputMethodMenu = KeyPolicyDoor.ask(64) {
             text(current).number(fit).texts(enabled).text(toward)
         }?.run {

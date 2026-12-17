@@ -148,10 +148,13 @@ class OpenedFilesUatTest : SettingsPageUat() {
     fun theTextImportsPickAnyFile() {
         for (route in listOf(SettingsRoute.PinyinCustomPhrase, SettingsRoute.CommonWords, SettingsRoute.VoiceWriting)) {
             open(route)
-            val menu = shadowOf(activity).optionsMenu
-            val item = (0 until menu.size()).map(menu::getItem).first { it.title.toString() == s(R.string.import_file) }
-            until("$route read") { item.isEnabled }
+            // looked up each time: the menu is made anew once the page's file is read
+            fun item() = shadowOf(activity).optionsMenu.let { menu ->
+                (0 until menu.size()).map(menu::getItem).first { it.title.toString() == s(R.string.import_file) }
+            }
+            until("$route read") { item().isEnabled }
             // MenuItemImpl's own, what its button's tap calls
+            val item = item()
             item.javaClass.getMethod("invoke").invoke(item)
             idle()
             val picker = shadowOf(activity).nextStartedActivity

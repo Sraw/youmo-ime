@@ -167,7 +167,36 @@ mod tests {
         assert!(bad("e2", "p1"));
         assert!(bad("e2", "p01"));
         assert!(bad("e2", "q11"));
+        assert!(bad("e", "p11"));
+        assert!(bad("e2", "p10"));
+        assert!(bad("e2", "p1!"));
         assert!(!bad("E2", "P11+N1Z"));
+    }
+
+    #[test]
+    fn the_first_rule_wins_and_a_key_named_from_both_ends_is_taken_once() {
+        let code = |c: &[u16]| match String::from_utf16_lossy(c).as_str() {
+            "你" => Some(u("wqiy")),
+            "们" => Some(u("wun")),
+            "人" => Some(u("w")),
+            _ => None,
+        };
+        // (why, rules, text, code); 你们's 们 is the second character and the last
+        type Row<'a> = (&'a str, &'a [(&'a str, &'a str)], &'a str, &'a str);
+        let rows: [Row; 4] = [
+            ("the first rule that applies", &[("a2", "p11+n11"), ("e2", "p11+p12+p21+p22")], "你们", "ww"),
+            ("keys counted from the code's end", &[("e2", "p1z+p1y+p2z+p00")], "你们", "yin"),
+            ("one key named from both ends", &[("e1", "p11+p1z")], "人", "w"),
+            ("one key named twice from the front", &[("e2", "p11+p21+n11")], "你们", "www"),
+        ];
+        let failed: Vec<String> = rows
+            .iter()
+            .filter_map(|(why, list, text, expected)| {
+                let got = rules(list).encode(&u(text), &code);
+                (got != Some(u(expected))).then(|| format!("{why}: {got:?}"))
+            })
+            .collect();
+        assert!(failed.is_empty(), "{failed:#?}");
     }
 
     #[test]

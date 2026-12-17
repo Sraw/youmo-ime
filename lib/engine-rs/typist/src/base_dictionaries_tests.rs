@@ -18,14 +18,32 @@ fn imported(d: &Dictionaries, at: &Path, name: &str, text: &str) -> Result<i32, 
     Ok(found.words)
 }
 
+fn lines_of(gzip: &[u8]) -> Vec<String> {
+    let mut lines = Vec::new();
+    let read = text_lines(gzip, &mut |l| {
+        lines.push(l.to_string());
+        Ok::<_, ()>(())
+    });
+    read.unwrap();
+    lines
+}
+
 #[test]
-fn a_gzip_reads_back_and_a_damaged_one_as_far_as_it_goes() {
-    let text = "甲乙 jia'yi 0\n".repeat(1000);
-    assert_eq!(gunzip(&gzip(text.as_bytes())), (text.clone().into_bytes(), false));
+fn a_gzips_lines_read_back_and_a_damaged_ones_as_far_as_it_goes() {
+    // past the piece a gzip is read in, so lines are cut by its end; the last ends in no line break
+    let text = (0..20_000).map(|i| format!("甲乙 jia'yi {i}\r\n\n")).collect::<String>() + "丙 bing 0";
+    let whole: Vec<String> = text.lines().map(str::to_string).collect();
     let g = gzip(text.as_bytes());
-    let (part, damaged) = gunzip(&g[..g.len() / 2]);
-    assert!(damaged && text.as_bytes().starts_with(&part));
-    assert_eq!(gunzip(b"not a gzip"), (Vec::new(), true));
+    assert_eq!(lines_of(&g), whole);
+    let part = lines_of(&g[..g.len() / 2]);
+    let (last, full) = part.split_last().unwrap();
+    assert!(
+        full.len() > 1000
+            && full == &whole[..full.len()]
+            && whole[full.len()].starts_with(last.trim_end_matches('\u{fffd}'))
+    );
+    assert_eq!(lines_of(b"not a gzip"), Vec::<String>::new());
+    assert_eq!(lines_of(&gzip(b"a \xff\xe7\x94\n\xe7")), ["a \u{fffd}\u{fffd}", "\u{fffd}"]);
 }
 
 #[test]

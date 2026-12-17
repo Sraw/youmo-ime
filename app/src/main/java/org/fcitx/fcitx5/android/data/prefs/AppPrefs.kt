@@ -47,12 +47,10 @@ import org.fcitx.fcitx5.android.input.keyboard.VoiceEndMark
 import org.fcitx.fcitx5.android.input.keyboard.VoiceSensitivity
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
-import org.fcitx.fcitx5.android.input.keys.KeyListsMigration
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
 import org.fcitx.fcitx5.android.input.layout.RenamedKeys
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.popup.EmojiModifier
-import org.fcitx.fcitx5.android.input.shortcut.SwipeMigration
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipePlacesRow
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipeWaysRow
@@ -951,7 +949,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
     /**
      * 0.5's long presses ([POPUP_OVERRIDES], [T9_SYMBOLS]; beta2's [KEY_POPUPS] no longer read) as [Internal.keyLists]
-     * (KeyListsMigration, 060-keys-unify §4.3), through `@1` to `@2` (060-row-unlock §5, its rows by the user's 按键字母):
+     * (060-keys-unify §4.3), through `@1` to `@2` (060-row-unlock §5, its rows by the user's 按键字母):
      * run while it is neither `@2` nor later (never stored, a 0.5 or beta backup restored), once. A stored `@1` (a beta's) is not
      * kept: rebuilt from 0.5's as if none were stored. A later version's (`@4`) left as it is. The old ones kept as
      * they are, for a downgrade (§4.4).
@@ -990,7 +988,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
     /**
      * 0.5's 滑动 ([SWIPE_LAYERS]), the shortcuts set (`key_shortcuts`), 标点位置 and 快捷键图标位置 as
-     * 0.6's slots, 上滑 and 下滑 and their places ([SwipeMigration]): what a swipe did on every key it
+     * 0.6's slots, 上滑 and 下滑 and their places: what a swipe did on every key it
      * does after. Run while any of the old ones is stored (a 0.5 backup restored too) or the slots never
      * were; the old ones removed. 滑动 never set: 0.5's default on an upgrade ([PID] stored: a start ran
      * before), the new one on a new install, stored without the library: at the next start it would pass for an upgrade.

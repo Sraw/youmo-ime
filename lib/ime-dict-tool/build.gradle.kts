@@ -3,7 +3,8 @@
  * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
  */
 
-// Compiles the engine's data files from their text sources: a host-side tool, run by the app build through EngineDataPlugin.
+// Makes a data release's corpus-built sources (language models, new words) from web pages: engine-data.sh's tool. The app
+// build's compiler of data files is lib/engine-rs/dict.
 plugins {
     application
     alias(libs.plugins.kotlin.jvm)
@@ -23,15 +24,11 @@ tasks.named<JavaExec>("run") {
 }
 
 dependencies {
-    implementation(project(":lib:ime-core"))
     implementation(libs.duckdb.jdbc)
     testImplementation(libs.junit)
 }
 
 tasks.withType<Test>().configureEach {
-    // MainTest compiles the lists the app build passes: an edit to one alone runs it again
-    inputs.files(rootProject.files("lexicon/readings.tsv", "lexicon/misreadings.tsv", "lexicon/remove.tsv"))
-        .withPathSensitivity(PathSensitivity.RELATIVE)
     testLogging {
         events("failed")
     }

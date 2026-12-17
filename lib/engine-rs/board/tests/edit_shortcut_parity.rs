@@ -1,5 +1,4 @@
-//! What a swipe or a shortcut does to the field as Kotlin's ime-core has it (parity/keys/, written by ime-eval's
-//! EditShortcutParityTest): 滑选 with the editor's reports late, lost or of another's making, 复制 to 恢复 and the runs of
+//! What a swipe or a shortcut does to the field as Kotlin's ime-core has it (parity/keys/): 滑选 with the editor's reports late, lost or of another's making, 复制 to 恢复 and the runs of
 //! deletions put back, on the fake editor.
 
 mod keys;

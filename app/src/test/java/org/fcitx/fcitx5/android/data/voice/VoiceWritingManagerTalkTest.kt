@@ -10,8 +10,9 @@ import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting.Rule
+import org.fcitx.fcitx5.android.uat.write
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -40,7 +41,7 @@ class VoiceWritingManagerTalkTest {
             file.setLastModified(time)
             assertEquals("of one time, another length", "WX", said())
             file.delete()
-            assertTrue(VoiceWritingManager.writing(false).isEmpty)
+            assertSame(VoiceWriting.NONE, VoiceWritingManager.writing(false))
         } finally {
             VoiceWritingManager.write(emptyList())
         }

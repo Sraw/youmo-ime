@@ -128,7 +128,7 @@ class RustScenesTest {
     }
 
     @Test
-    fun everyBuiltInSceneIsKotlins() {
+    fun everyBuiltInScene() {
         var compared = 0
         for (t in themes) for (l in layouts) for (env in envs) {
             val k = kotlin(t, l, env)
@@ -149,7 +149,7 @@ class RustScenesTest {
 
     // SceneKeyCell's: one key, with what no layout file can say (a literal brace, a Float's many decimals)
     @Test
-    fun aKeyCellIsKotlins() {
+    fun aKeyCell() {
         val keys = layout("qwerty").first.parts.filterIsInstance<Row>().flatMap { it.cells }.filterIsInstance<Key>().take(6).map { it.attrs } +
             KeyAttrs(label = Text.Literal("{^_^}"), kind = "letter", textSize = 19.2f.toDouble(), face = Face.None, margin = false, a11y = Text.Literal("{"))
         for (attrs in keys) {
@@ -168,7 +168,7 @@ class RustScenesTest {
 
     // PopupScenes': a preview, a long press's keys and a menu, each asked as the app asks
     @Test
-    fun everyBuiltInPopupIsKotlins() {
+    fun everyBuiltInPopup() {
         val labels = listOf("a", "á", "à", "â", "ä", "ã", "å", "ā", "{")
         val cells = listOf(MenuCell("复制", "copy"), MenuCell("粘贴", null), MenuCell("全选很长很长的一项", "select_all"))
         for (t in themes) for (env in envs) {
@@ -281,7 +281,7 @@ class RustScenesTest {
 
     // the app's two paths the built-in themes do not take: a pack's files named by their directory, and the system's colours
     @Test
-    fun aPackThemeAndSystemColoursAreKotlins() {
+    fun aPackThemeAndSystemColours() {
         val dir = File("/data/user/0/x/files/theme/pack")
         val text = File(src, "commonMain/themes/pixel.xml").readText()
             .replaceFirst("<style ", "<picture src=\"bg.png\"><cut orientation=\"portrait\" file=\"bg-p.png\"/></picture>\n<font name=\"kai\" src=\"kai.ttf\"/>\n<style ")

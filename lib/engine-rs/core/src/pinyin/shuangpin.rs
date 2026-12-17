@@ -646,8 +646,9 @@ pub(crate) mod tests {
         (0..g.edge_count()).any(|e| g.is_slip(e))
     }
 
-    // `NeighbourSlipTest.unpairedKeysReadAMidKeySlipOnlyWithTheSwitchOnAndInitialsAloneOff`: 小鹤 xo, rm make no
+    // 小鹤 xo, rm make no
     // syllable, so with 简拼 off and the switch on a tap mid-key reads the key beside it (xp 谢, tm 天)
+    // @Uat("SP-92")
     #[test]
     fn unpaired_keys_read_a_mid_key_slip_only_with_the_switch_on_and_initials_alone_off() {
         use crate::pinyin::keys::boxes::{qwerty, tap, touches_at};

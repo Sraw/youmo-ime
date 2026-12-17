@@ -14,7 +14,6 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -26,10 +25,10 @@ import org.fcitx.fcitx5.android.input.keyboard.SpaceLongPressBehavior
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.UserList
 import org.fcitx.fcitx5.android.input.picker.EmojiSearchUi
+import org.fcitx.fcitx5.android.input.popup.PopupFocus
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
-import org.fcitx.fcitx5.android.input.popup.PopupFocus
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -249,7 +248,7 @@ class PanelKeysUatTest {
     // cells are
     private fun aLayerOf16() {
         val items = (0 until KeyLists.MAX_ITEMS).map { "${'Ａ' + it % 26}${it / 26}" }
-        prefs.set(AppPrefs.getInstance().internal.keyLists, KeyLists.of(mapOf(KeyId("fn/comma") to UserList(false, items))).serialize())
+        prefs.set(AppPrefs.getInstance().internal.keyLists, keyLists(mapOf(KeyId("fn/comma") to UserList(false, items))).serialize())
         val h = harness()
         val comma = h.named("fn/comma")
         val f = h.finger(comma, h.at(comma))

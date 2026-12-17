@@ -54,25 +54,14 @@ fn rust_finds_what_kotlin_finds() {
         .collect();
     assert!(entries.len() > 100);
     let search = SettingsSearch::new(entries);
-    let expected = std::fs::read_to_string(format!("{dir}/search.tsv")).unwrap();
-    let mut wrong = Vec::new();
-    for line in expected.lines() {
+    let golden = format!("{dir}/search.tsv");
+    youmo_golden::hold_lines(&golden, &golden, |line| {
         let (query, _) = line.split_once('\t').unwrap();
         let found: Vec<String> = search
             .find(query)
             .iter()
             .map(|f| format!("{}{}", f.entry.target, f.alias.map(|a| format!("={a}")).unwrap_or_default()))
             .collect();
-        let made = format!("{query}\t{}", found.join(";"));
-        if made != line {
-            wrong.push(format!("kotlin {line}\nrust   {made}"));
-        }
-    }
-    assert!(
-        wrong.is_empty(),
-        "{} of {} differ:\n{}",
-        wrong.len(),
-        expected.lines().count(),
-        wrong.iter().take(10).cloned().collect::<Vec<_>>().join("\n")
-    );
+        format!("{query}\t{}", found.join(";"))
+    });
 }

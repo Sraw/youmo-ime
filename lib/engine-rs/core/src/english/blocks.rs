@@ -218,65 +218,166 @@ impl EnglishBlocks {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use crate::platform::StdFiles;
+    use std::fs;
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    use std::path::PathBuf;
     use std::sync::Mutex;
 
-    fn temp(name: &str) -> std::path::PathBuf {
-        let d = std::env::temp_dir().join(format!("youmo-en-blocks-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(&d).unwrap();
-        d
+    // whether each error told is one the keyboard says as a change not kept
+    type Told = Arc<Mutex<Vec<bool>>>;
+
+    struct Disk(PathBuf);
+
+    impl Disk {
+        fn new(name: &str) -> Disk {
+            let dir = std::env::temp_dir().join(format!("youmo-english-blocks-{}-{name}", std::process::id()));
+            let _ = fs::remove_dir_all(&dir);
+            fs::create_dir_all(dir.join("lists")).unwrap();
+            Disk(dir)
+        }
+
+        fn lists(&self) -> PathBuf {
+            self.0.join("lists")
+        }
+
+        fn writable(&self, writable: bool) {
+            let mode = if writable { 0o755 } else { 0o555 };
+            fs::set_permissions(self.lists(), fs::Permissions::from_mode(mode)).unwrap();
+        }
+
+        fn text(&self) -> String {
+            fs::read_to_string(self.lists().join(FILE)).unwrap()
+        }
+
+        fn with(&self, text: &str) -> (EnglishBlocks, Told) {
+            fs::write(self.lists().join(FILE), text).unwrap();
+            self.open()
+        }
+
+        // in the list's place what no read takes for a file, yet a rename could go over
+        fn unreadable(&self) -> (EnglishBlocks, Told) {
+            symlink(&self.0, self.lists().join(FILE)).unwrap();
+            self.open()
+        }
+
+        fn open(&self) -> (EnglishBlocks, Told) {
+            let told = Told::default();
+            let t = told.clone();
+            let on_error = move |e: io::Error| t.lock().unwrap().push(e.get_ref().is_some_and(|r| r.is::<Unsaved>()));
+            (EnglishBlocks::new(Some(Arc::new(StdFiles::new(self.lists()))), Arc::new(on_error)), told)
+        }
     }
 
-    fn u(s: &str) -> Text {
-        u16s(s)
+    impl Drop for Disk {
+        fn drop(&mut self) {
+            let _ = fs::set_permissions(self.lists(), fs::Permissions::from_mode(0o755));
+            let _ = fs::remove_dir_all(&self.0);
+        }
     }
 
-    fn files(d: &std::path::Path) -> Option<Arc<dyn UserFiles>> {
-        Some(Arc::new(StdFiles::new(d)))
+    fn words(of: &[&str]) -> Vec<Text> {
+        of.iter().map(|w| u16s(w)).collect()
+    }
+
+    #[test]
+    fn a_list_that_did_not_read_is_not_written_over() {
+        let disk = Disk::new("unread");
+        let (mut blocks, told) = disk.unreadable();
+        assert!(!blocks.read_whole() && blocks.is_empty());
+        assert_eq!(*told.lock().unwrap(), [false]);
+        assert_eq!(blocks.block(&words(&["the"])), words(&["the"]));
+        assert!(blocks.has(&u16s("The")), "blocked till the process ends");
+        assert_eq!((blocks.refused(), blocks.save()), (1, false));
+        assert_eq!(*told.lock().unwrap(), [false, true, true]);
+        assert!(fs::symlink_metadata(disk.lists().join(FILE)).unwrap().is_symlink());
     }
 
     #[test]
     fn a_line_that_does_not_read_is_kept_through_a_block() {
-        let d = temp("kept");
-        std::fs::write(d.join(FILE), "the\n!later form\n!later form\n").unwrap();
-        let mut blocks = EnglishBlocks::new(files(&d), Arc::new(|_| {}));
-        assert_eq!(blocks.blocked(), [u("the")]);
-        blocks.block(&[u("US")]);
-        assert_eq!(std::fs::read_to_string(d.join(FILE)).unwrap(), "the\nUS\n!later form\n");
+        let disk = Disk::new("later");
+        let (mut blocks, _) = disk.with(" the \n\n!later form\nthe\n");
+        assert_eq!(blocks.blocked(), words(&["the"]));
+        blocks.block(&words(&["US", "!no word"]));
+        assert_eq!(disk.text(), "the\nUS\n!later form\n");
+        assert_eq!(blocks.unblock(&words(&["the", "us"])), words(&["the"]));
+        assert_eq!(disk.text(), "US\n!later form\n");
+    }
+
+    #[test]
+    fn a_block_the_disk_refuses_stands_in_memory_and_is_written_by_a_save() {
+        let disk = Disk::new("refused");
+        let (mut blocks, told) = disk.with("US\n");
+        disk.writable(false);
+        assert_eq!(blocks.block(&words(&["the"])), words(&["the"]));
+        assert!(blocks.has(&u16s("the")) && blocks.refused() == 1);
+        assert!(!blocks.save());
+        assert_eq!((disk.text().as_str(), &told.lock().unwrap()[..]), ("US\n", &[true, true][..]));
+        disk.writable(true);
+        assert!(blocks.save() && blocks.save());
+        assert_eq!(disk.text(), "US\nthe\n");
+    }
+
+    #[test]
+    fn an_unblock_the_disk_refuses_is_undone_only_where_none_but_kept_ones_are_wanted() {
+        let disk = Disk::new("only-kept");
+        let (mut blocks, told) = disk.with("the\nUS\n");
+        disk.writable(false);
+        blocks.only_kept = true;
+        assert!(blocks.unblock(&words(&["the"])).is_empty());
+        assert_eq!(blocks.blocked(), words(&["the", "US"]));
+        assert!(blocks.save(), "nothing is left to write");
+        blocks.only_kept = false;
+        assert_eq!(blocks.unblock(&words(&["the"])), words(&["the"]));
+        assert!(!blocks.has(&u16s("the")) && !blocks.save());
+        assert_eq!(told.lock().unwrap()[..2], [false, true]);
+    }
+
+    #[test]
+    fn a_clear_empties_the_list_and_a_later_versions_lines() {
+        let disk = Disk::new("clear");
+        for text in ["the\n!later form\n", "!later form\n", "the\n"] {
+            let (mut blocks, _) = disk.with(text);
+            blocks.clear();
+            assert!(blocks.is_empty());
+            assert_eq!(disk.text(), "", "{text}");
+            blocks.block(&words(&["US"]));
+            assert_eq!(disk.text(), "US\n", "{text}");
+        }
+    }
+
+    #[test]
+    fn a_clear_deletes_a_list_that_did_not_read_or_says_it_could_not() {
+        let disk = Disk::new("clear-unread");
+        let (mut blocks, told) = disk.unreadable();
+        blocks.block(&words(&["the"]));
+        disk.writable(false);
         blocks.clear();
-        assert!(blocks.blocked().is_empty());
-        assert_eq!(std::fs::read_to_string(d.join(FILE)).unwrap(), "");
+        assert!(blocks.is_empty() && !blocks.read_whole());
+        assert_eq!(*told.lock().unwrap(), [false, true, true]);
+        disk.writable(true);
+        blocks.clear();
+        assert!(blocks.read_whole() && blocks.save());
+        blocks.block(&words(&["US"]));
+        assert_eq!(disk.text(), "US\n");
     }
 
     #[test]
     fn lower_case_blocks_any_case_a_capital_only_as_written() {
         let mut blocks = EnglishBlocks::in_memory();
-        blocks.block(&[u("the"), u("US")]);
-        assert!(blocks.has(&u("the")) && blocks.has(&u("The")) && blocks.has(&u("THE")) && blocks.has(&u("US")));
-        assert!(!blocks.has(&u("us")) && !blocks.has(&u("Us")));
-        let d = temp("case");
-        EnglishBlocks::new(files(&d), Arc::new(|_| {})).block(&[u("US"), u("the")]);
-        let mut again = EnglishBlocks::new(files(&d), Arc::new(|_| {}));
-        assert_eq!(again.blocked(), [u("US"), u("the")]);
-        assert_eq!(again.unblock(&[u("US"), u("us")]), [u("US")]);
-        assert_eq!(again.block_shown(&u("Hello"), |w| w == u("hello").as_slice()), [u("hello")]);
-    }
-
-    #[test]
-    fn a_list_that_did_not_read_is_not_written_over() {
-        let d = temp("unread");
-        std::fs::create_dir_all(d.join(FILE).join("x")).unwrap();
-        let errors = Arc::new(Mutex::new(0));
-        let e = errors.clone();
-        let mut blocks = EnglishBlocks::new(files(&d), Arc::new(move |_| *e.lock().unwrap() += 1));
-        assert_eq!(*errors.lock().unwrap(), 1);
-        assert_eq!(blocks.block(&[u("the")]), [u("the")]);
-        assert!(blocks.has(&u("The")));
-        assert_eq!(*errors.lock().unwrap(), 2);
-        assert!(d.join(FILE).join("x").exists());
+        blocks.block(&[u16s("the"), u16s("US")]);
+        assert!(
+            blocks.has(&u16s("the")) && blocks.has(&u16s("The")) && blocks.has(&u16s("THE")) && blocks.has(&u16s("US"))
+        );
+        assert!(!blocks.has(&u16s("us")) && !blocks.has(&u16s("Us")));
+        let disk = Disk::new("case");
+        disk.open().0.block(&[u16s("US"), u16s("the")]);
+        let mut again = disk.open().0;
+        assert_eq!(again.blocked(), [u16s("US"), u16s("the")]);
+        assert_eq!(again.unblock(&[u16s("US"), u16s("us")]), [u16s("US")]);
+        assert_eq!(again.block_shown(&u16s("Hello"), |w| w == u16s("hello").as_slice()), [u16s("hello")]);
     }
 }

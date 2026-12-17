@@ -31,7 +31,7 @@ class PunctuationComponent :
     // worked out once each time they change: read on every bubble
     private fun remap() {
         val base = if (asTyped.isEmpty()) loaded else loaded - asTyped
-        // full width: every key's mark, or its own character, typed full width (FullWidth's commit filter)
+        // full width: every key's mark, or its own character, typed full width (the host's commit filter)
         mapping = if (!fullWidth) base else (base.keys + ASCII_MARKS).associateWith { FullWidth.convert(base[it] ?: it) }
     }
 

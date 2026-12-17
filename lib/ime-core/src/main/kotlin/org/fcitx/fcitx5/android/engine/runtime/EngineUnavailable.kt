@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.engine.runtime
 
 import org.fcitx.fcitx5.android.engine.glide.Glide
-import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -80,7 +79,7 @@ class EngineUnavailable(val cause: Throwable) : EngineDoors {
 
     override fun glide(im: String, glide: Glide): Action.Glide? = none()
 
-    override val inkEnded: Int get() = HandwritingSession.NO_PIECE
+    override val inkEnded: Int get() = Action.Ink.NO_PIECE
 
     override fun tableKeyboard(im: String): TableKeyboard? = null
 
@@ -150,7 +149,7 @@ class EngineUnavailable(val cause: Throwable) : EngineDoors {
 
     override fun restoreEnglishCorrection(texts: Collection<String>) = none()
 
-    override fun importWords(lines: Sequence<String>, file: String): Engines.Imported = none()
+    override fun importWords(lines: Sequence<String>, file: String): ImportLayer.Imported = none()
 
     override fun importBatches(): List<ImportLayer.Batch> = none()
 

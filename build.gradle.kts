@@ -31,12 +31,12 @@ tasks.register("verifyCore") {
     description = "Plain JVM modules, the drawing engine (JVM, JS, the theme maker's build), the build plugins, detekt"
     dependsOn(
         ":lib:ime-core:check", ":lib:keyboard-scene:check", ":lib:keyboard-scene:youmoEngine",
-        ":lib:ime-dict-tool:test", ":lib:ime-eval:test", ":lib:ime-eval:compileUatTestKotlin",
+        ":lib:ime-dict-tool:test", ":lib:ime-eval:compileUatTestKotlin",
     )
     // `./gradlew detekt` runs every module's by name; a dependency needs the tasks (DetektConventionPlugin adds them)
     dependsOn(provider { subprojects.mapNotNull { it.tasks.findByName("detekt") } })
     dependsOn(gradle.includedBuild("build-logic").task(":convention:test"))
-    // the Rust engine's bindings, its tests and ime-core's HostCore tests on it
+    // the Rust engine's bindings and their tests
     dependsOn(":lib:engine-binding:check")
 }
 tasks.register("verifyApp") {

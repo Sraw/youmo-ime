@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { RECENT, RecentItems, SymbolPanel, SymbolPrefs, SymbolStore } from '../main/ets/ime/Symbols';
+import { RECENT, RecentItems, SYMBOLS, SymbolCategory, SymbolPanel, SymbolPrefs, SymbolStore, cellsOf } from '../main/ets/ime/Symbols';
 
 class MemoryPrefs implements SymbolPrefs {
   readonly values: Map<string, string> = new Map();
@@ -92,6 +92,36 @@ export default function symbolsTest() {
       expect(p.shows(RECENT, true)).assertFalse();
       p.open(true);
       expect(p.selected).assertEqual(1);
+    });
+  });
+
+  describe('AddressPieces', () => {
+    // PickerDataTest's
+    it('whole_pieces_then_marks_half_width_after_english', 0, () => {
+      const ids = SYMBOLS.map((c: SymbolCategory) => c.id);
+      expect(ids.indexOf('url')).assertEqual(ids.indexOf('ascii') + 1);
+      const pieces = SYMBOLS[ids.indexOf('url')].symbols;
+      expect(pieces.join(' ')).assertEqual(
+        'www. https:// http:// .com .cn .com.cn .net .org .edu.cn .gov.cn .io .ai .app .dev .cc .top .me .tv .xyz .html ' +
+        '@qq.com @163.com @gmail.com @outlook.com / . : - _ ~ ? & = # % @ +');
+      expect(/^[!-~]+$/.test(pieces.join(''))).assertTrue();
+    });
+
+    it('only_the_long_ones_take_two_cells', 0, () => {
+      const wide: string[] = [];
+      SYMBOLS.forEach((c: SymbolCategory) => wide.push(...c.symbols.filter((s: string) => cellsOf(s) > 1)));
+      expect(wide.join(' ')).assertEqual('https:// @163.com @gmail.com @outlook.com');
+    });
+
+    it('kept_whole_in_the_recently_used_and_the_category_by_its_id', 0, () => {
+      const files = new Files();
+      const s = SymbolStore.open((n: string) => files.open(n));
+      s.use('.com', true);
+      s.use('https://', true);
+      s.pick('url');
+      const again = SymbolStore.open((n: string) => files.open(n));
+      expect(again.recent.shown(true).join(' ')).assertEqual('https:// .com');
+      expect(again.picked()).assertEqual('url');
     });
   });
 

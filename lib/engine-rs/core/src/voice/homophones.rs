@@ -551,3 +551,7 @@ pub fn allowed(span: &Span, word: &Word, dictionary: &dyn Dictionary) -> bool {
     }
     true
 }
+
+#[cfg(test)]
+#[path = "homophones_tests.rs"]
+mod tests;

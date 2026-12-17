@@ -9,7 +9,6 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
-import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.SceneShownKey
@@ -21,7 +20,6 @@ import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
 import org.fcitx.fcitx5.android.input.keyboard.ZhuyinKeyboard
 import org.fcitx.fcitx5.android.input.keys.First
-import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.UserList
 import org.fcitx.fcitx5.android.input.popup.PopupFocus
 import org.fcitx.fcitx5.android.input.sent
@@ -122,7 +120,7 @@ class KeysEverywhereUatTest {
     @Uat("KB-74")
     fun commaEditedOnceEverywhere() {
         val edited = comma - "~" + "…"
-        prefs.set(internal.keyLists, KeyLists.of(mapOf(KeyId("fn/comma") to UserList(false, edited))).serialize())
+        prefs.set(internal.keyLists, keyLists(mapOf(KeyId("fn/comma") to UserList(false, edited))).serialize())
         for ((board, h) in everyComma(zh)) {
             for (k in h.named("fn/comma")) {
                 assertEquals("$board ${k.node.id}", edited.map { zh[it] ?: it }.sorted() to "。", h.held(k).let { (items, focused) -> items.sorted() to focused })
@@ -150,7 +148,7 @@ class KeysEverywhereUatTest {
     @Uat("KB-75")
     fun heldAndLetGoTypesTheFirst() {
         fun first(id: String, symbols: List<String>, first: String) =
-            prefs.set(internal.keyLists, KeyLists.of(mapOf(KeyId(id) to UserList(false, symbols, First.Literal(first)))).serialize())
+            prefs.set(internal.keyLists, keyLists(mapOf(KeyId(id) to UserList(false, symbols, First.Literal(first)))).serialize())
         first("t9/5", listOf("J", "K", "L", "5", "j", "k", "l", "#", "/"), "k")
         var h = harness(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS)
         assertEquals("k", h.held(h.nineKey("5")).second)
@@ -181,12 +179,12 @@ class KeysEverywhereUatTest {
             // sent as a key on the full keyboard, committed as it is on 14 键 (GroupedKeyboard.resolve)
             return bubble to (h.sent().lastOrNull() ?: "committed ${h.field.text}")
         }
-        prefs.set(internal.keyLists, KeyLists.of(mapOf(KeyId("full/q") to UserList(false, listOf("1", "Q"), First.Literal("Q")))).serialize())
+        prefs.set(internal.keyLists, keyLists(mapOf(KeyId("full/q") to UserList(false, listOf("1", "Q"), First.Literal("Q")))).serialize())
         val full = harness(KeyboardHarness.PINYIN, ImKeyboards.Chosen(pinyin = ImKeyboard.FULL))
         val (q, qSent) = swiped(full, full.named("full/q").single())
         assertEquals(listOf("Q"), q)
         assertTrue(qSent, "key=Q," in qSent)
-        prefs.set(internal.keyLists, KeyLists.of(mapOf(KeyId("g14/qw") to UserList(false, listOf("q"), First.Literal("q")))).serialize())
+        prefs.set(internal.keyLists, keyLists(mapOf(KeyId("g14/qw") to UserList(false, listOf("q"), First.Literal("q")))).serialize())
         val fourteen = harness(KeyboardHarness.PINYIN, ImKeyboards.Chosen(pinyin = ImKeyboard.KEYS14))
         val (qw, qwSent) = swiped(fourteen, fourteen.named("g14/qw").single())
         assertEquals(listOf("q"), qw)
@@ -201,7 +199,7 @@ class KeysEverywhereUatTest {
             KeyId("t9/1") to UserList(false, listOf("1", "^", ":", ";", "~", ".", "-", "@", "\\", "\""), First.Literal("@")),
             KeyId("t9/5") to UserList(false, listOf("J", "K", "L", "5", "j", "k", "l", "#", "(", ")", "/", "%"), First.Literal("/")),
         )
-        prefs.set(internal.keyLists, KeyLists.of(lists).serialize())
+        prefs.set(internal.keyLists, keyLists(lists).serialize())
         val h = harness(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS)
         for ((digit, first) in listOf("1" to "@", "5" to "/")) {
             h.api.calls.clear()
@@ -224,7 +222,7 @@ class KeysEverywhereUatTest {
         h.api.calls.clear()
         h.longPressTo(h.nineKey("1"), "1", ".")
         assertTrue(h.sent().toString(), "key=.," in h.sent().last())
-        prefs.set(internal.keyLists, KeyLists.of(mapOf(KeyId("t9/1") to UserList(false, listOf("1", ".", "@")))).serialize())
+        prefs.set(internal.keyLists, keyLists(mapOf(KeyId("t9/1") to UserList(false, listOf("1", ".", "@")))).serialize())
         h = harness(KeyboardHarness.ENGLISH, ImKeyboards.Chosen(english = ImKeyboard.NINE_KEYS))
         assertEquals(listOf(".", "1", "@"), h.longPress(h.nineKey("1")).sorted())
     }
@@ -253,7 +251,7 @@ class KeysEverywhereUatTest {
     @Test
     @Uat("KB-77")
     fun nineKeysFiveSymbolsSharedLettersByInputMethod() {
-        prefs.set(internal.keyLists, KeyLists.of(mapOf(KeyId("t9/5") to UserList(false, listOf("J", "K", "L", "5", "j", "k", "l", "#", "(", ")", "%")))).serialize())
+        prefs.set(internal.keyLists, keyLists(mapOf(KeyId("t9/5") to UserList(false, listOf("J", "K", "L", "5", "j", "k", "l", "#", "(", ")", "%")))).serialize())
         val pinyin = harness(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS).let { it.longPress(it.nineKey("5")) }
         assertTrue(pinyin.toString(), pinyin.containsAll(listOf("J", "K", "L", "5", "j", "k", "l", "%")))
         val english = harness(KeyboardHarness.ENGLISH, ImKeyboards.Chosen(english = ImKeyboard.NINE_KEYS)).let { it.longPress(it.nineKey("5")) }
@@ -298,7 +296,7 @@ class KeysEverywhereUatTest {
     @Uat("KB-78")
     fun zhuyinNinesToneOff() {
         prefs.setWays(up = true, down = true)
-        prefs.set(internal.keyLists, KeyLists.of(mapOf(KeyId("zy9/tone-1") to UserList.Off)).serialize())
+        prefs.set(internal.keyLists, keyLists(mapOf(KeyId("zy9/tone-1") to UserList.Off)).serialize())
         val h = harness(KeyboardHarness.PINYIN, ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_NINE))
         val tone = h.named("zy9/tone-1").single()
         h.tap(tone)
@@ -315,7 +313,7 @@ class KeysEverywhereUatTest {
     @Uat("KB-79")
     fun fourteenKeysQwFirstDrawnAndTyped() {
         prefs.setWays(up = true, down = true)
-        prefs.set(internal.keyLists, KeyLists.of(mapOf(KeyId("g14/qw") to UserList(false, listOf("!"), First.Literal("!")))).serialize())
+        prefs.set(internal.keyLists, keyLists(mapOf(KeyId("g14/qw") to UserList(false, listOf("!"), First.Literal("!")))).serialize())
         val h = harness(KeyboardHarness.PINYIN, ImKeyboards.Chosen(pinyin = ImKeyboard.KEYS14))
         val qw = h.named("g14/qw").single()
         assertTrue(qw.drawnTexts.toString(), "!" in qw.drawnTexts)
@@ -329,7 +327,7 @@ class KeysEverywhereUatTest {
         h.swipe(qw, 0f, -qw.height * 1.3f)
         h.idle()
         assertTrue(h.sent().toString(), "key=!," in h.sent().last())
-        prefs.set(internal.keyLists, KeyLists.of(mapOf(KeyId("full/q") to UserList(false, listOf("?"), First.Literal("?")))).serialize())
+        prefs.set(internal.keyLists, keyLists(mapOf(KeyId("full/q") to UserList(false, listOf("?"), First.Literal("?")))).serialize())
         val again = harness(KeyboardHarness.PINYIN, ImKeyboards.Chosen(pinyin = ImKeyboard.KEYS14))
         assertTrue(again.named("g14/qw").single().drawnTexts.toString(), "1" in again.named("g14/qw").single().drawnTexts)
     }

@@ -1,5 +1,4 @@
-//! The emoji and symbol panels, and an emoji's skin tones, as Kotlin's ime-core has them (parity/panels/, written by
-//! ime-eval's PickerParityTest).
+//! The emoji and symbol panels, and an emoji's skin tones, as Kotlin's ime-core has them (parity/panels/).
 
 #[path = "keys/choices.rs"]
 #[allow(dead_code)]

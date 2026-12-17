@@ -46,43 +46,6 @@ class ThemePackCheckTest {
         }
     }
 
-    @Test
-    fun theFilesATheme4NamesAreEachByWhatTheyAre() {
-        val t = theme(
-            styles = """<style select="key.enter" fill="image(e.png, 1 2 3 4)"/><style select="key:pressed" fill="image(p.png, 1 1 1 1, 2x)" effect="particles(s.png, 6, 12dp, 300ms)"/><style select="key.space:pressed" effect="ripple-image(r.webp, 80%, 300ms)"/>""",
-            meta = """<meta author="a" preview="pre.png"/>""",
-            before = """<picture src="src.jpg"><cut orientation="portrait" file="p.webp"/><cut orientation="landscape" file="l.webp"/></picture><font name="f" src="f.ttf"/>""",
-            after = """<icon name="i" src="i.svg"/><sounds><sound key="letter" src="t.wav"/><sound key="future" src="f.ogg"/></sounds>""",
-        )
-        val f = ThemePackCheck.files(t)
-        // a class this version does not know: its file all the same
-        assertEquals(setOf("t.wav", "f.ogg"), f.sounds)
-        assertEquals(setOf("p.webp", "l.webp"), f.pictures)
-        assertEquals("src.jpg", f.source)
-        assertEquals(setOf("e.png", "p.png"), f.images)
-        assertEquals(setOf("f.ttf"), f.fonts)
-        assertEquals(setOf("i.svg"), f.icons)
-        assertEquals("pre.png", f.preview)
-        assertEquals(setOf("s.png", "r.webp"), f.effects)
-        assertEquals(setOf("p.webp", "l.webp", "src.jpg", "e.png", "p.png", "f.ttf", "i.svg", "s.png", "r.webp", "t.wav", "f.ogg", "pre.png"), f.all)
-        assertEquals(ThemePackCheck.Files(emptySet(), null, emptySet(), emptySet(), emptySet(), null), ThemePackCheck.files(theme()))
-    }
-
-    // the dark version's picture and the stickers are the pack's too: placed, checked and exported with the rest
-    @Test
-    fun theDarkPictureAndTheStickersAreListed() {
-        val t = theme(
-            styles = """<style select="qwerty/q" sticker="q.png"/><style select="qwerty/q:pressed" sticker="q-p.webp"/><style select="qwerty/w" sticker="none"/>""",
-            before = """<picture src="a.jpg"><cut orientation="portrait" file="a-p.png"/></picture><picture variant="dark" src="d.jpg"><cut orientation="portrait" file="d-p.png"/></picture>""",
-        )
-        val f = ThemePackCheck.files(t)
-        assertEquals(setOf("d.jpg", "d-p.png"), f.darkPictures)
-        assertEquals(setOf("q.png", "q-p.webp"), f.stickers)
-        assertEquals(setOf("a.jpg", "a-p.png", "d.jpg", "d-p.png", "q.png", "q-p.webp"), f.all)
-        // a pack without its sticker still lists and imports: 0.6.2 never copied a reserved one
-        assertEquals(setOf("a.jpg", "a-p.png", "d.jpg", "d-p.png"), f.required)
-    }
-
     // the app's boards, as keyboard-scene has them (the app copies the same files)
     private val boards: List<BlankKeys.Board> by lazy {
         val dir = File(LAYOUTS)

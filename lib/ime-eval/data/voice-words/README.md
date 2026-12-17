@@ -16,7 +16,7 @@ Whole sets with all the words at once (the CER should fall with the wanted ones 
     ime-eval voice-post seg-*.jsonl --words words-wanted.tsv --data app/build/generated/engine-assets [--bonus 1.5,1]
 
 The polish's marks on what it now sees: `--picked <dir>` writes the segments with the words put in, voice-eval's
-`tag_segs.py` tags them, then `ime-eval voice-post <dir>/seg-*.jsonl --source tagged --tagger polish-tagger.json`.
+`tag_segs.py` tags them, then `youmo-eval voice-post <dir>/seg-*.jsonl --source tagged --tagger polish-tagger.json`.
 
 The words and `heard` texts are short pieces of the sets' reference and recognized transcripts, each under its set's
 licence: AISHELL-1 (Apache-2.0), Common Voice (CC0-1.0), FLEURS (CC-BY-4.0), ASCEND and AliMeeting (CC-BY-SA-4.0),

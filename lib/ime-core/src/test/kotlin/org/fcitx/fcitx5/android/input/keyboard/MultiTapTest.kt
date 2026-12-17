@@ -34,15 +34,4 @@ class MultiTapTest {
         // a time gone back (another clock) is no press again
         assertNull(tap.press('4', "ghi", 1000))
     }
-
-    @Test
-    fun peekNotesNothingAndOffPressesAreKeysOfTheirOwn() {
-        val tap = MultiTap(600)
-        tap.press('9', "wxyz", 0)
-        assertEquals('x', tap.peek('9', "wxyz", 100))
-        assertEquals('x', tap.press('9', "wxyz", 100))
-        val off = MultiTap(0)
-        off.press('4', "ghi", 0)
-        assertNull(off.press('4', "ghi", 1))
-    }
 }

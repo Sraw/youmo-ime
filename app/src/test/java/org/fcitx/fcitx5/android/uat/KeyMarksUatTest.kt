@@ -10,12 +10,11 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.SceneShownKey
+import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.SwipeLayersChoice
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
@@ -236,7 +235,7 @@ class KeyMarksUatTest {
         val turned = marks()
         val slots = AppPrefs.getInstance().internal.keySwipes
         val was = slots.getValue()
-        prefs.setShortcuts(KeyShortcuts.Empty.with("full/s", KeyShortcut.Text("你好")))
+        prefs.setShortcuts("full/s" to KeyShortcut.Text("你好"))
         h.idle()
         assertEquals("s TL TR", marksOf("s"))
         prefs.set(slots, was)
@@ -250,7 +249,7 @@ class KeyMarksUatTest {
     @Test
     @Uat("KB-66")
     fun aLongPressTurnedOffPlacesTheMarksAsAKeyboardMadeWithIt() {
-        prefs.setShortcuts(KeyShortcuts.Empty.with("full/q", KeyShortcut.Text("你好")))
+        prefs.setShortcuts("full/q" to KeyShortcut.Text("你好"))
         h.start()
         val before = marksOf("q")
         prefs.setList("full/q", off = true)

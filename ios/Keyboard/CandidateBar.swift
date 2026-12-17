@@ -91,7 +91,7 @@ final class CandidateBar: UIView {
     /// The system's next keyboard, its list where held, on a phone that shows no such key of its own.
     let switchKey = UIButton(type: .system)
     /// Over the code row: words to remember, or the one just remembered with 撤销.
-    var notice: (text: String, taps: [(title: String, id: String, act: () -> Void)])? {
+    var notice: (text: String, taps: [(title: String, id: String, said: String?, act: () -> Void)])? {
         didSet {
             showNotice()
             changed?()
@@ -221,7 +221,8 @@ final class CandidateBar: UIView {
         switchKey.accessibilityLabel = "下一个键盘"
         switchKey.widthAnchor.constraint(equalToConstant: 36).isActive = true
         switchKey.isHidden = true
-        notices.spacing = 14
+        notices.spacing = 12
+        notices.alignment = .center
         notices.isHidden = true
         for (v, width) in [(petLead, petLeadWidth), (petTrail, petTrailWidth)] {
             width.isActive = true
@@ -271,6 +272,8 @@ final class CandidateBar: UIView {
         switchKey.tintColor = color("candidateText") ?? tintColor
         for b in [previousPage, nextPage] { b.setTitleColor(color("candidateText") ?? tintColor, for: .normal) }
         for b in [dropKey, expandKey] { b.tintColor = color("candidateText") ?? tintColor }
+        // an offer stays up while day turns to night
+        if notice != nil { showNotice() }
         show(shown)
     }
 
@@ -293,15 +296,23 @@ final class CandidateBar: UIView {
         let said = UILabel()
         said.text = notice.text
         said.font = .systemFont(ofSize: 14)
-        said.textColor = color("candidateComment") ?? .secondaryLabel
+        said.textColor = color("candidateText") ?? .label
         said.accessibilityIdentifier = "notice"
+        // too long, the words are cut, not a button
+        said.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         notices.addArrangedSubview(said)
         for t in notice.taps {
+            let line = UIView()
+            line.backgroundColor = said.textColor.withAlphaComponent(0.4)
+            line.widthAnchor.constraint(equalToConstant: 1).isActive = true
+            line.heightAnchor.constraint(equalToConstant: 14).isActive = true
+            notices.addArrangedSubview(line)
             let b = RowButton(type: .system, primaryAction: UIAction { _ in t.act() })
             b.setTitle(t.title, for: .normal)
             b.titleLabel?.font = .systemFont(ofSize: 14)
             b.setTitleColor(color("accentKey") ?? .tintColor, for: .normal)
             b.accessibilityIdentifier = t.id
+            if let said = t.said { b.accessibilityLabel = said }
             b.heightAnchor.constraint(equalToConstant: 19).isActive = true
             notices.addArrangedSubview(b)
         }

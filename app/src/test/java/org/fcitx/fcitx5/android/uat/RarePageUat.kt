@@ -20,12 +20,12 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
-import org.fcitx.fcitx5.android.engine.data.PinyinData
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.data.ReadingSource
+import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.engine.data.TestCharLevels
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.data.levels
+import org.fcitx.fcitx5.android.engine.user.GridChar
 import org.fcitx.fcitx5.android.engine.user.RareGrid
+import org.fcitx.fcitx5.android.engine.user.rareGridOf
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.ui.main.settings.RareCharCell
 import org.fcitx.fcitx5.android.ui.main.settings.RareCharsFragment
@@ -37,7 +37,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.robolectric.Shadows.shadowOf
-import java.nio.ByteBuffer
 import java.time.Duration
 import org.fcitx.fcitx5.android.until as waitUntil
 
@@ -194,32 +193,27 @@ abstract class RarePageUat {
 
         // past the table in the basic block (TestCharLevels; the JVM tests have no APK assets)
         val grid: RareGrid by lazy {
-            val b = PinyinDataBuilder().unigram("<unk>", -7f, 0f)
-            fun read(c: String, vararg readings: Pair<String, Int>) = readings.forEach { (syllable, tone) ->
-                b.charReading(ReadingSource.MANDARIN, cp(c), Syllables.id(syllable), tone)
-            }
-            read("大", "da" to 4)
-            read("炟", "da" to 2)
-            read("犇", "ben" to 1)
-            read("㑇", "zhou" to 4)
-            read("髮", "fa" to 4)
-            read("荅", "da" to 1, "da" to 2)
-            read("畣", "da" to 2)
-            read("鎉", "da" to 2, "ta" to 4)
-            read("龘", "da" to 2)
-            read("龗", "ling" to 2)
-            read("𤝰", "da" to 2)
-            val data = PinyinData.load(ByteBuffer.wrap(b.build().toByteArray()))
-            RareGrid.copy(TestCharLevels.levels, data.charReadings, sequenceOf(cp(NO_READING)))
+            fun read(c: String, level: CharLevel, vararg readings: Pair<String, Int>) = GridChar(cp(c), level, *readings)
+            rareGridOf(
+                listOf(
+                    read("炟", CharLevel.OUT, "da" to 2),
+                    read("犇", CharLevel.L3, "ben" to 1),
+                    read("㑇", CharLevel.L3, "zhou" to 4),
+                    read("髮", CharLevel.TRAD, "fa" to 4),
+                    read("荅", CharLevel.OUT, "da" to 1, "da" to 2),
+                    read("畣", CharLevel.OUT, "da" to 2),
+                    read("鎉", CharLevel.OUT, "da" to 2, "ta" to 4),
+                    read("龘", CharLevel.OUT, "da" to 2),
+                    read("龗", CharLevel.OUT, "ling" to 2),
+                    read("𤝰", CharLevel.EXT, "da" to 2),
+                ),
+                unread = mapOf(CharLevel.EXT to 1),
+            )
         }
 
         val many: RareGrid by lazy {
-            val b = PinyinDataBuilder().unigram("<unk>", -7f, 0f)
             val syllables = listOf("ba", "ca", "da", "fa", "ga", "ha", "ka", "la", "ma", "na", "pa", "sa", "ta", "wa", "ya", "za")
-            (0 until 400).forEach { b.charReading(ReadingSource.MANDARIN, 0x9C00 + it, Syllables.id(syllables[it % syllables.size]), 1) }
-            b.charReading(ReadingSource.MANDARIN, cp("犇"), Syllables.id("ben"), 1)
-            val data = PinyinData.load(ByteBuffer.wrap(b.build().toByteArray()))
-            RareGrid.copy(TestCharLevels.levels, data.charReadings, emptySequence())
+            rareGridOf((0 until 400).map { GridChar(0x9C00 + it, CharLevel.OUT, syllables[it % syllables.size] to 1) } + GridChar(cp("犇"), CharLevel.L3, "ben" to 1))
         }
     }
 }

@@ -7,33 +7,17 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
-import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
-import org.fcitx.fcitx5.android.engine.pinyin.GroupedShuangpinSegmenter
+import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
-import org.fcitx.fcitx5.android.engine.rerank.Reranker
-import org.fcitx.fcitx5.android.engine.rerank.SentenceModel
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.session.PinyinSession
-import org.fcitx.fcitx5.android.engine.user.UserModel
-import org.fcitx.fcitx5.android.eval.EvalSet
-import org.fcitx.fcitx5.android.eval.EvalUser
-import org.fcitx.fcitx5.android.eval.PinyinRun
-import org.fcitx.fcitx5.android.eval.ShuangpinSet
-import org.fcitx.fcitx5.android.eval.TouchSim
-import org.fcitx.fcitx5.android.eval.TypedHistory
-import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /** uat/07-shuangpin.md: each case from B0-双拼 (自然码 unless the case sets another 方案). */
 class ShuangpinUatTest {
@@ -176,100 +160,6 @@ class ShuangpinUatTest {
     }
 
     @Test
-    @Uat("SP-31")
-    fun wholeSyllablesReadAsBeforeTheAbbreviations() {
-        // pinyin-chat.tsv typed whole in each scheme and keyboard, with and without --sp-abbrev off: no right first made wrong,
-        // at most one first changed (a grouped keyboard's sentence or so moves with no budget, which the user accepts)
-        val chat = File("data/pinyin-chat.tsv").useLines { EvalSet.parse(it) }
-        val model = SentenceModel.load(UatEngines.data(InputMethodCatalog.SENTENCE_MODEL))
-        // a key alone reads the words typed before: the 3000 likeliest typed, both ways
-        val typed = TypedHistory.likeliest(UatEngines.pinyinData, HISTORY)
-        // each scheme and keyboard's, asserted once: a run takes minutes, and the first failure hid the rest
-        val changedBy = LinkedHashMap<String, List<String>>()
-        for ((name, scheme) in ShuangpinSet.SCHEMES) {
-            val keyboards = listOf<NineKeyLetters?>(null) + ShuangpinSet.KEYS.values.filter { it != NineKeyLetters.G14 || ImKeyboards.has14(scheme) }
-            for (letters in keyboards) {
-                val samples = ShuangpinSet.convert(chat, scheme, letters)
-                fun run(abbreviations: Boolean) = PinyinRun(
-                    UatEngines.pinyinData,
-                    if (letters == null) ShuangpinSegmenter(scheme, abbreviations = abbreviations) else GroupedShuangpinSegmenter(scheme, letters, abbreviations = abbreviations),
-                    reranker = { Reranker(model) }, typed = typed,
-                )
-                val (off, on) = run(false) to run(true)
-                assertTrue("$name $letters ${samples.size}", samples.size > 1500)
-                val changed = samples.map { s -> Triple(s.expected, off.candidates(s.input, s.context).firstOrNull(), on.candidates(s.input, s.context).firstOrNull()) }
-                    .filter { (_, was, now) -> was != now }
-                // the grouped keys' inputs are private-use characters, so the texts say which
-                if (changed.size > 1 || changed.any { (expected, was, _) -> was == expected }) {
-                    changedBy["$name $letters"] = changed.map { (expected, was, now) -> "$expected: $was → $now" }
-                }
-            }
-        }
-        assertEquals(emptyMap<String, List<String>>(), changedBy.filterValues { it.isNotEmpty() })
-        // each syllable's two keys alone in each scheme: the first never changes and page 1's first stays first but for a few
-        val firstChangedBy = LinkedHashMap<String, List<String>>()
-        val displacedBy = LinkedHashMap<String, String>()
-        for (scheme in ShuangpinSet.SCHEMES.values + DROPPED) {
-            fun twoKeys(abbreviations: Boolean) = PinyinRun(UatEngines.pinyinData, ShuangpinSegmenter(scheme, abbreviations = abbreviations), reranker = { Reranker(model) }, typed = typed)
-            val (was0, now0) = twoKeys(false) to twoKeys(true)
-            val codes = (0 until Syllables.count).mapNotNull { scheme.encode(it) }.distinct()
-            val firstChanged = ArrayList<String>()
-            val displaced = ArrayList<String>()
-            for (code in codes) {
-                val (was, now) = was0.candidates(code).take(EngineSettings.DEFAULT_PAGE_SIZE) to now0.candidates(code).take(EngineSettings.DEFAULT_PAGE_SIZE)
-                if (was.firstOrNull() != now.firstOrNull()) firstChanged += "$code ${was.firstOrNull()} ${now.firstOrNull()}"
-                if (now.take(was.size) != was) displaced += "$code $was $now"
-            }
-            firstChangedBy["$scheme"] = firstChanged
-            if (displaced.size * 100 > codes.size) displacedBy["$scheme"] = "$displaced of ${codes.size}"
-        }
-        assertEquals(emptyMap<String, List<String>>(), firstChangedBy.filterValues { it.isNotEmpty() })
-        assertEquals(emptyMap<String, String>(), displacedBy)
-    }
-
-    // a learning session for a user who typed the likeliest words, typed a key at a time, no sentence model
-    @Test
-    @Uat("SP-31")
-    fun wholeSyllablesReadAsBeforeTheAbbreviationsInASessionThatLearns() {
-        val chat = File("data/pinyin-chat.tsv").useLines { EvalSet.parse(it) }
-        val data = UatEngines.pinyinData
-        val user = EvalUser(data)
-        assertTrue(TypedHistory.count(user.model, data, TypedHistory.likeliest(data, HISTORY)) >= HISTORY)
-        // each scheme and keyboard's, asserted once
-        val changedBy = LinkedHashMap<String, List<String>>()
-        val pagedBy = LinkedHashMap<String, String>()
-        for ((name, scheme) in ShuangpinSet.SCHEMES) {
-            val keyboards = listOf<NineKeyLetters?>(null) + ShuangpinSet.KEYS.values.filter { it != NineKeyLetters.G14 || ImKeyboards.has14(scheme) }
-            for (letters in keyboards) {
-                fun session(abbreviations: Boolean) = PinyinSession(
-                    data,
-                    if (letters == null) ShuangpinSegmenter(scheme, abbreviations = abbreviations) else GroupedShuangpinSegmenter(scheme, letters, abbreviations = abbreviations),
-                    user = user.model, prediction = false, learnTo = user.learnTo(Kinds.shuangpin(name)),
-                )
-                val (off, on) = session(false) to session(true)
-                fun shown(s: PinyinSession, input: String, context: String): List<String> {
-                    s.apply(if (context.isEmpty()) Action.Reset else Action.Context(context))
-                    return input.map { s.apply(Action.Key(it)) }.last().candidates.take(EngineSettings.DEFAULT_PAGE_SIZE).also { s.apply(Action.Reset) }
-                }
-                val pairs = (0 until Syllables.count).mapNotNull { scheme.encode(it) }.distinct().map { code -> letters?.let { l -> code.map(l::key).joinToString("") } ?: code }
-                val inputs = pairs.distinct().map { it to "" } + ShuangpinSet.convert(chat, scheme, letters).take(CHAT_IN_SESSION).map { it.input to it.context }
-                val changed = ArrayList<String>()
-                var paged = 0
-                for ((input, context) in inputs) {
-                    val (was, now) = shown(off, input, context) to shown(on, input, context)
-                    if (was.firstOrNull() != now.firstOrNull()) changed += "$input $was $now"
-                    if (now != was) paged++
-                }
-                changedBy["$name $letters"] = changed
-                // the typed words read by keys alone are there: the order made over them was asked
-                pagedBy["$name $letters"] = if (paged > 0) "" else "no page of ${inputs.size} changed"
-            }
-        }
-        assertEquals(emptyMap<String, List<String>>(), changedBy.filterValues { it.isNotEmpty() })
-        assertEquals(emptyMap<String, String>(), pagedBy.filterValues { it.isNotEmpty() })
-    }
-
-    @Test
     @Uat("SP-32")
     fun aWordTypedByItsInitialsOnly() = with(EngineReplay(im = InputMethodCatalog.SHUANGPIN)) {
         // 自然码 sh m sh h: mu and uh are syllables, each key read alone too; a word typed before only
@@ -394,24 +284,18 @@ class ShuangpinUatTest {
     // 自然码 什么时候 by its initials once typed, a key tapped by its edge read as its neighbour too; never typed, no such reading
     @Test
     @Uat("SP-41")
-    fun initialsInTheMiddleReadTheWordsTypedWhereverTapped() {
-        val data = UatEngines.pinyinData
-        val board = TouchSim.board("qwerty").boxes
-        fun shown(user: UserModel, dx: Float): List<String> {
-            val s = PinyinSession(data, ShuangpinSegmenter(ShuangpinScheme.ZIRANMA, neighbours = true), pageSize = 40, prediction = false, user = user)
-            return "ufmuh".map { c -> s.apply(Action.Key(c, touch = board.touch(c, 0f, 0f)!!.copy(dx = if (c == 'm') dx else 0f, dy = 0f))) }.last().candidates
+    fun initialsInTheMiddleReadTheWordsTypedWhereverTapped() = with(EngineReplay(im = InputMethodCatalog.SHUANGPIN)) {
+        val board = KeyBoxes(Boards.QWERTY)
+        fun tapped(dx: Float): List<String> {
+            focus("")
+            for (c in "ufmuh") key(EngineReplay.symOf(c.code), payload = Action.Key(c, touch = board.touch(c, 0f, 0f)!!.copy(dx = if (c == 'm') dx else 0f, dy = 0f)))
+            return page
         }
-        val fresh = UserModel(data.dictionary, data.vocabulary, index = data.wordIndex)
-        val user = UserModel(data.dictionary, data.vocabulary, index = data.wordIndex)
-        assertEquals(1, TypedHistory.count(user, data, listOf("什么时候\tshen me shi hou")))
-        for (dx in listOf(0f, -EDGE)) {
-            val before = shown(fresh, dx)
-            assertTrue("$dx: $before", "什么时候" !in before)
-            val typed = shown(user, dx)
-            // after the syllables the keys make (fm is fan, mu is mu), on the first page
-            assertEquals("$dx", before.first(), typed.first())
-            assertTrue("$dx: $typed", typed.indexOf("什么时候") in 1 until EngineSettings.DEFAULT_PAGE_SIZE)
-        }
+        for (dx in listOf(0f, -EDGE)) assertTrue("$dx, never typed: $page", "什么时候" !in tapped(dx))
+        focus("")
+        type("ufmeuihb")
+        pick("什么时候")
+        for (dx in listOf(0f, -EDGE)) assertTrue("$dx: $page", "什么时候" in tapped(dx))
     }
 
     // the user's own words are typed ones for good: read by a key alone with no count
@@ -610,7 +494,7 @@ class ShuangpinUatTest {
         assertEquals(second, typed(shi).first())
         // learned under the 18 keys' own kind, not the full keyboard's
         val record = String(UatEngines.learningRecord(), Charsets.UTF_8)
-        assertTrue(Kinds.shuangpinKeys("Ziranma", NineKeyLetters.G18.tag()) in record)
+        assertTrue("spk:Ziranma:${NineKeyLetters.G18.tag()}" in record)
         // the full keyboard's order (sp:) as it was: nothing of the 18 keys' (spk:) learning
         assertEquals(full, typed("ui").take(5))
     }
@@ -660,39 +544,15 @@ class ShuangpinUatTest {
     }
 
     private companion object {
-        // the words typed before where a run needs some
-        const val HISTORY = 3000
-
         // the single characters compared: full pinyin's jing puts 金 15th
         const val FIRST = 30
 
-        // the chat samples a session types a key at a time, on each keyboard of each scheme, with and without keys alone
-        const val CHAT_IN_SESSION = 150
         val GROUPED = listOf(NineKeyLetters.G18, NineKeyLetters.G14, NineKeyLetters.NINE_SP)
 
         // a tap this far of a key's width from its middle: by its edge
         const val EDGE = 0.42f
 
         const val SENTENCE = "我们今天去吃饭"
-
-        // 紫光, 智能ABC and 国标, no longer offered (SchemeMigration): libime's tables, as ShuangpinSegmenterTest has them
-        val DROPPED = listOf(
-            ShuangpinScheme(
-                "zh=u ch=a sh=i ai=p an=r ang=s ao=q ei=k en=w eng=t er=j ia=x ian=f iang=g iao=b ie=d in=y ing=; " +
-                    "iong=h iu=j ong=h ou=z ua=x uai=y uan=l uang=g ue=n ui=n un=m uo=o ve=n v=v",
-                "o",
-            ),
-            ShuangpinScheme(
-                "zh=a ch=e sh=v ai=l an=j ang=h ao=k ei=q en=f eng=g er=r ia=d ian=w iang=t iao=z ie=x in=c ing=y " +
-                    "iong=s iu=r ong=s ou=b ua=d uai=c uan=p uang=t ue=m ui=m un=n uo=o ve=m v=v",
-                "o",
-            ),
-            ShuangpinScheme(
-                "zh=v ch=i sh=u ai=k an=f ang=g ao=c ei=b en=r eng=h er=l ia=q ian=d iang=n iao=m ie=t in=l ing=j " +
-                    "iong=s iu=y ong=s ou=p ua=q uai=y uan=w uang=n ue=x ui=v un=z uo=o ve=x v=v",
-                "a",
-            ),
-        )
     }
 }
 

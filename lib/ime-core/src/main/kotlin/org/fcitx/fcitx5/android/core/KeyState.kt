@@ -6,8 +6,6 @@ package org.fcitx.fcitx5.android.core
 
 import org.fcitx.fcitx5.android.host.KeyStates as Bits
 
-infix fun UInt.or(other: KeyState): UInt = this or other.state
-
 /** fcitx's modifier bits (`keysym.h`); the values are the host's [Bits]. */
 @Suppress("EnumEntryName")
 enum class KeyState(bits: Int) {
@@ -26,10 +24,6 @@ enum class KeyState(bits: Int) {
     Repeat(1 shl 31);
 
     val state: UInt = bits.toUInt()
-
-    infix fun or(other: KeyState): UInt = state or other.state
-
-    infix fun or(other: UInt): UInt = state or other
 }
 
 operator fun UInt.plus(other: KeyState) = or(other.state)

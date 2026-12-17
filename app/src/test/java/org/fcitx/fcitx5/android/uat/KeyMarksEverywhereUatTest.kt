@@ -14,36 +14,36 @@ import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
-import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustTables
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
-import org.fcitx.fcitx5.android.engine.table.TableRoots
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.SceneShownKey
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
+import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
+import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.canvas.AndroidTextMeasurer
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneFonts
-import org.fcitx.fcitx5.android.scene.Icons
-import org.fcitx.fcitx5.android.scene.engine.TextMetrics
-import org.fcitx.fcitx5.android.scene.Box
-import org.fcitx.fcitx5.android.scene.Op
-import org.fcitx.fcitx5.android.scene.engine.Content
-import org.fcitx.fcitx5.android.scene.Shape
-import org.fcitx.fcitx5.android.scene.engine.toInk
-import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield
-import org.fcitx.fcitx5.android.scene.rules.KeyMarks
-import org.fcitx.fcitx5.android.scene.rules.KeyTextScale
-import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
-import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
-import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
-import org.fcitx.fcitx5.android.input.keyboard.OneHanded
-import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.scene.Box
+import org.fcitx.fcitx5.android.scene.Icons
+import org.fcitx.fcitx5.android.scene.Op
+import org.fcitx.fcitx5.android.scene.Shape
+import org.fcitx.fcitx5.android.scene.engine.Content
+import org.fcitx.fcitx5.android.scene.engine.TextMetrics
+import org.fcitx.fcitx5.android.scene.engine.toInk
+import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield
+import org.fcitx.fcitx5.android.scene.rules.KeyMarks
+import org.fcitx.fcitx5.android.scene.rules.KeyTextScale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -109,11 +109,11 @@ class KeyMarksEverywhereUatTest {
         Board("笔画（打字）", entry(InputMethodCatalog.STROKE, "笔画"), typing = true),
         Board(
             "五笔两行字根", entry(InputMethodCatalog.WUBI, "五笔"),
-            table = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.ROOTS, TableRoots.WUBI86),
+            table = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.ROOTS, RustTables.roots(InputMethodCatalog.WUBI)),
         ),
         Board(
             "五笔键名", entry(InputMethodCatalog.WUBI, "五笔"),
-            table = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, TableRoots.WUBI86),
+            table = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NAMES, RustTables.roots(InputMethodCatalog.WUBI)),
         ),
         Board("数字键盘", inputType = InputType.TYPE_CLASS_NUMBER),
         Board("符号页", keyboards = ImKeyboards.Chosen(), symbols = true),

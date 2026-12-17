@@ -189,3 +189,50 @@ pub(crate) fn spelling(s: &str) -> String {
         s => s.replace('ü', "v"),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::PinyinData;
+
+    fn read(texts: &[&str], stray_first: bool) -> Vec<(String, String)> {
+        let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/user/polyphones.data");
+        let bytes = std::fs::read(file).expect("parity/user/polyphones.data");
+        let data = PinyinData::open(&bytes, true).expect("the words open");
+        let asked = texts.iter().map(|t| u16s(t)).collect();
+        let all = readings(&data.dictionary, &data.vocabulary, &asked, stray_first);
+        let spelled = |s: &[i32]| s.iter().map(|&s| syllables().spelling(s)).collect::<Vec<_>>().join(" ");
+        all.iter().map(|(t, s)| (String::from_utf16_lossy(t), spelled(s))).collect()
+    }
+
+    fn reading(text: &str, stray_first: bool) -> Option<String> {
+        read(&[text], stray_first).pop().map(|(_, r)| r)
+    }
+
+    #[test]
+    fn a_word_kept_without_its_reading_is_read_as_the_dictionary_reads_it_most() {
+        let expected =
+            [("好", "hao"), ("行", "xing"), ("银行", "yin hang")].map(|(t, r)| (t.to_string(), r.to_string()));
+        assert_eq!(read(&["行", "银行", "好", "ABC", "银好"], false), expected);
+        assert!(read(&[], false).is_empty());
+    }
+
+    #[test]
+    fn a_character_is_read_inside_a_word_as_it_is_never_alone_once_a_word() {
+        let rows = [
+            ("银河", Some("yin he")),
+            ("江河", Some("jiang he")),
+            ("这儿", Some("zhe r")),
+            ("𠀀", Some("qiu")),
+            // neither syllable is its character's alone
+            ("𠀀儿", None),
+            // the first character only where an import asks
+            ("了解", None),
+        ];
+        for (text, expected) in rows {
+            assert_eq!(reading(text, false).as_deref(), expected, "{text}");
+        }
+        assert_eq!(reading("了解", true).as_deref(), Some("liao jie"));
+        assert_eq!(reading("𠀀儿", true), None);
+    }
+}

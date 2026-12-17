@@ -29,10 +29,10 @@ import org.fcitx.fcitx5.android.input.voice.VoiceWriting
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting.Rule
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.VoiceWritingFragment
-import org.fcitx.fcitx5.android.until as waitUntil
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -51,6 +51,7 @@ import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import org.fcitx.fcitx5.android.until as waitUntil
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -199,7 +200,7 @@ class VoiceWritingPageUatTest {
     @Uat("VO-71", "VO-72")
     fun aTalkWritesAsTheFileAndTheSwitchSayNow() {
         try {
-            assertTrue(VoiceWritingManager.writing(false).isEmpty)
+            assertSame(VoiceWriting.NONE, VoiceWritingManager.writing(false))
             assertEquals("吃了50mg", VoiceWritingManager.writing(true).write("吃了50毫克"))
             VoiceWritingManager.write(listOf(Rule("微信", "WeChat")))
             assertEquals("发WeChat", VoiceWritingManager.writing(false).write("发微信"))
@@ -275,11 +276,11 @@ class VoiceWritingPageUatTest {
 
             said.clear()
             file().writeText("# youmo-voice-writing 2\n微信\tWeChat\n")
-            assertTrue(VoiceWritingManager.writing(false).isEmpty)
+            assertSame(VoiceWriting.NONE, VoiceWritingManager.writing(false))
             // another length: the file's time alone may not tell it changed
             file().writeText(VoiceWriting.HEADER + "\n微信\tWeChat\n公斤\tkg\n")
             file().setReadable(false)
-            assertTrue(VoiceWritingManager.writing(false).isEmpty)
+            assertSame(VoiceWriting.NONE, VoiceWritingManager.writing(false))
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals(listOf(s(R.string.voice_writing_newer), s(R.string.voice_writing_unreadable)), said)
         } finally {

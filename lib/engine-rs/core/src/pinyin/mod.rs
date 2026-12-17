@@ -8,8 +8,12 @@ mod fuzzy;
 mod graph;
 mod grouped_shuangpin;
 mod keyed;
+#[cfg(test)]
+mod keyed_reading_tests;
 mod keys;
 mod latin;
+#[cfg(test)]
+mod neighbour_slip_tests;
 mod nine_keys;
 mod segmenter;
 mod settings_memo;

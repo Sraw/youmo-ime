@@ -57,7 +57,7 @@ Latin word's spelling alone, where another is kept: WIFI beside WiFi and wifi).
 
 ```
 python3 lexicon/tools/batches.py --pack <pack.words> --candidates <candidates.tsv> \
-    --probe <ime-eval output of the pack's readings> --examples <examples.tsv> --out <dir>
+    --probe <youmo-eval output of the pack's readings> --examples <examples.tsv> --out <dir>
 ```
 
 writes `<dir>/batch-NNN.tsv`, 200 candidates each, most frequent first, leaving out what the lists
@@ -91,7 +91,7 @@ decided 2026-10-06 on measurements of 五笔 86 (share of words typed, weighted 
 every word the table ships:
 
 - Under each code of the longest length, the commonest first (the model's unigram, or the pack's score), so
-  space commits what is most likely meant. `lib/ime-eval`'s `table <wbx.data> data/pinyin.tsv --preset wubi`
+  space commits what is most likely meant. `youmo-eval`'s `table <wbx.data> data/pinyin.tsv --preset wubi`
   measured keeping the table's own rare words against the rule as first decided, which left them out (the same
   set and tool build for both): 83.5% of the text's words are typed first (21.9% committed by themselves, 16.2% by
   the next key), against 84.0% (24.6%, 15.1%); of the table's entries, 49.5% are first and 93.9% on page one,

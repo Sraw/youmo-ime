@@ -4,11 +4,9 @@
  */
 package org.fcitx.fcitx5.android.input
 
-import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.input.editing.ContextMemory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -62,20 +60,6 @@ class FieldPolicyTest {
         assertEquals("", context(4, "", after = "好"))
     }
 
-    @Test
-    fun whatWasWrittenInAFieldNowEmptyIsToldClearedWhatIsThereIsNot() {
-        policy.focusAnother("chat", password = false, sensitive = false)
-        memory.committed("ok!", now = 0)
-        assertEquals(Action.Context("ok!", cleared = true, host = true, after = "", said = true), policy.told(1, { "" }, { "" }))
-        assertEquals(Action.Context("ok! hi", host = true, after = "", said = true), policy.told(2, { "ok! hi" }, { "" }))
-        // not said: not known, nothing cleared
-        assertEquals(Action.Context("", host = true, after = ""), policy.told(3, { null }, { "" }))
-        policy.focusAnother("incognito", password = false, sensitive = true)
-        assertEquals(Action.Context("", host = true), policy.told(4, { "x" }, { "" }))
-        policy.finish()
-        assertNull(policy.told(5, { "" }, { "" }))
-    }
-
     // an editor's own empty answer is said, a null (it would not say) is not, nor a sensitive field's
     @Test
     fun anEmptyFieldIsSaidOnlyWhereTheEditorAnswered() {
@@ -84,41 +68,6 @@ class FieldPolicyTest {
         assertFalse(policy.told(2, { null }, { "" })!!.said)
         policy.focusAnother("incognito", password = false, sensitive = true)
         assertFalse(policy.told(3, { "" }, { "" })!!.said)
-    }
-
-    // the session of an input method switched to is told the field as started, once, in a field
-    @Test
-    fun anInputMethodSwitchedToInAFieldIsToldItStarted() {
-        assertFalse(policy.inputMethodChanged("pinyin"))
-        policy.focusAnother("chat", password = false, sensitive = false)
-        assertTrue(policy.inputMethodChanged("handwriting"))
-        assertFalse(policy.inputMethodChanged("handwriting"))
-        assertTrue(policy.inputMethodChanged("pinyin"))
-        policy.finish()
-        assertFalse(policy.inputMethodChanged("handwriting"))
-    }
-
-    // what the engine checks commits by: another field is started, the same again (a WebView restart) not; a selection as one
-    @Test
-    fun theFieldStartedTheTextAfterAndASelectionAreTold() {
-        assertTrue(policy.focusAnother("chat", password = false, sensitive = false))
-        assertFalse(policy.focusAnother("chat", password = false, sensitive = false))
-        // gone to another app and back: the input finished between, still the same field
-        policy.finish()
-        assertFalse(policy.focusAnother("chat", password = false, sensitive = false))
-        assertTrue(policy.focusAnother("note", password = false, sensitive = false))
-        assertEquals(
-            Action.Context("给打了", host = true, started = true, after = "吗", selected = true, said = true),
-            policy.told(0, { "给打了" }, { "吗" }, started = true, selected = true),
-        )
-        policy.focusAnother("incognito", password = false, sensitive = true)
-        assertNull(policy.told(1, { "给" }, { "吗" })?.after)
-        // what follows asked once a report, even where the context asked it too
-        policy.focusAnother("chat", password = false, sensitive = false)
-        memory.committed("明天见", now = 2)
-        var asked = 0
-        policy.told(3, { "" }, { asked++; "吗" })
-        assertEquals(1, asked)
     }
 
     @Test
@@ -132,42 +81,6 @@ class FieldPolicyTest {
     }
 
     @Test
-    fun aPasswordPairsNothingAndAShownOneIsStillOne() {
-        policy.focusAnother("login", password = true, sensitive = true)
-        assertFalse(policy.pairs(autoPairs = true, rawKeys = false))
-        assertTrue(policy.password)
-        policy.focusAnother("note", password = false, sensitive = false)
-        assertTrue(policy.pairs(autoPairs = true, rawKeys = false))
-        assertFalse(policy.pairs(autoPairs = false, rawKeys = false))
-        assertFalse(policy.pairs(autoPairs = true, rawKeys = true))
-        // a phone number's field: a dialler formats it, a bracket put in for it would be in its way
-        assertFalse(policy.pairs(autoPairs = true, rawKeys = false, phone = true))
-        // an incognito field is no password: pairs and voice as anywhere
-        policy.focusAnother("incognito", password = false, sensitive = true)
-        assertTrue(policy.pairs(autoPairs = true, rawKeys = false))
-        assertFalse(policy.password)
-    }
-
-    @Test
-    fun aFinishedInputLeavesNoPasswordBehind() {
-        policy.focusAnother("login", password = true, sensitive = true)
-        policy.finish()
-        assertFalse(policy.password)
-        assertFalse(policy.sensitive)
-    }
-
-    @Test
-    fun aReadQueuedInASensitiveFieldReadsNothingOnceItsInputFinished() {
-        policy.focusAnother("incognito", password = false, sensitive = true)
-        policy.finish()
-        // no field until the next focus: not even read
-        assertNull(context(0, "秘密"))
-        assertTrue(reads.isEmpty())
-        policy.focusAnother("chat", password = false, sensitive = false)
-        assertEquals("你好", context(1, "你好"))
-    }
-
-    @Test
     fun aPasswordIsNotReadNorKeptWhateverElseTheServiceSays() {
         policy.focusAnother("login", password = true, sensitive = false)
         assertTrue(policy.sensitive)
@@ -177,13 +90,5 @@ class FieldPolicyTest {
         memory.committed("hunter2", now = 1)
         policy.focusAnother("login", password = false, sensitive = false)
         assertEquals("", context(2, ""))
-    }
-
-    @Test
-    fun aFieldOfThisAppItselfIsTakenAsOneThatAsksNotToBeLearnedFrom() {
-        assertTrue(FieldPolicy.ownApp("io.github.sraw.youmo", "io.github.sraw.youmo"))
-        assertTrue(FieldPolicy.ownApp("io.github.sraw.youmo.debug", "io.github.sraw.youmo.debug"))
-        assertFalse(FieldPolicy.ownApp("com.tencent.mm", "io.github.sraw.youmo"))
-        assertFalse(FieldPolicy.ownApp(null, "io.github.sraw.youmo"))
     }
 }

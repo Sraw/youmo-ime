@@ -151,6 +151,7 @@ fn phrases(fix: Fix) -> Vec<Text> {
     }
 }
 
+// @Uat("VO-21")
 #[test]
 fn a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again() {
     let mut l = standard();

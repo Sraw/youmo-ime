@@ -44,7 +44,7 @@ final class WordNotices {
         if Typing.shared.keeps {
             let im = Typing.shared.im
             let said = isTable(im: im) ? "记住了『\(word.text)』：\(InputMethod.name(im)) \(word.code)" : "记住了『\(word.text)』，成了你的词"
-            bar.notice = (said, [("撤销", "unremember", { [weak self] in
+            bar.notice = (said, [("撤销", "unremember", nil, { [weak self] in
                 self?.clear()
                 self?.turn.run { self?.reply(Typing.shared.unremember(word)) }
             })])
@@ -65,7 +65,7 @@ final class WordNotices {
         guard let text else { return }
         holding = holds
         bar.notice = (text, undo.map { u in
-            [(u.title, u.id, { [weak self] in
+            [(u.title, u.id, nil, { [weak self] in
                 self?.clear()
                 self?.turn.run(.key, u.act)
             })]
@@ -93,8 +93,14 @@ final class WordNotices {
         let lines = offers.due(before: text, said: bar.notice != nil, voiceOver: UIAccessibility.isVoiceOverRunning)
         guard !lines.isEmpty else { return }
         let table = isTable(im: Typing.shared.im)
-        bar.notice = ("记住：", lines.map { l in
-            (table ? "\(l.word.text) \(l.word.code)" : l.word.text, "offer-\(l.index)", { [weak self] in
+        let lone = lines.count == 1 ? lines[0].word : nil
+        let asked = lone.map { "要记住『\($0.text)』吗？" + (table ? "编码 \($0.code)" : "") } ?? "记住哪个？"
+        let name = InputMethod.name(Typing.shared.im)
+        bar.notice = (asked, lines.map { l in
+            let word = table ? "\(l.word.text) \(l.word.code)" : l.word.text
+            // Android's word_offer_said: what the button keeps, the code a letter at a time
+            let said = "可以记住：\(l.word.text)，" + (table ? "\(name)编码 \(l.word.code.map(String.init).joined(separator: " "))" : "记成你的词")
+            return (lone == nil ? word : "记住", "offer-\(l.index)", said, { [weak self] in
                 self?.clear()
                 self?.turn.run {
                     guard let self else { return }

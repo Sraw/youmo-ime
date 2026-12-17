@@ -426,6 +426,57 @@ fn a_rename_that_fails_on_a_name_taken_meanwhile_leaves_what_took_it() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+// what the pack's folder holds, by name
+fn in_folder(root: &Path) -> Vec<String> {
+    let list = std::fs::read_dir(root.join("text")).unwrap();
+    let mut names: Vec<_> = list.map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    names.sort();
+    names
+}
+
+#[cfg(unix)]
+#[test]
+fn a_pointer_that_cannot_be_read_deletes_no_pack() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = scratch("shelf-unreadable");
+    let (s, ..) = shelf(&root);
+    import(&s, &good(2));
+    let pointer = root.join("text/current");
+    let there = in_folder(&root);
+    let readable = |mode| std::fs::set_permissions(&pointer, std::fs::Permissions::from_mode(mode)).unwrap();
+    readable(0o000);
+    assert!(std::fs::read(&pointer).is_err(), "run as root, which reads it all the same");
+    let (again, ..) = shelf(&root);
+    again.load(true);
+    assert!(matches!(again.status(PackKind::Text), Status::Missing));
+    again.tidy();
+    again.sweep();
+    assert_eq!(in_folder(&root), there);
+    readable(0o600);
+    again.load(true);
+    assert!(matches!(again.status(PackKind::Text), Status::Ready(m) if m.version == 2));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_pack_copied_whole_but_not_pointed_to_is_deleted() {
+    let root = scratch("shelf-unpointed");
+    let (s, ..) = shelf(&root);
+    import(&s, &good(2));
+    let before = in_folder(&root);
+    // a folder where the pointer is written: that write fails, after the new pack has its name
+    let in_the_way = root.join("text/current.tmp");
+    let made = in_the_way.clone();
+    crate::shelf::BEFORE_RENAME.set(Some(Box::new(move |_: &Path| std::fs::create_dir(&made).unwrap())));
+    let r = import(&s, &good(3));
+    crate::shelf::BEFORE_RENAME.set(None);
+    assert!(matches!(r, ImportResult::Refused(Refusal::Unreadable(_))), "{r:?}");
+    std::fs::remove_dir(&in_the_way).unwrap();
+    assert_eq!(in_folder(&root), before);
+    assert!(matches!(s.status(PackKind::Text), Status::Ready(m) if m.version == 2));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 // a raised text format: this build still takes the older packs, while a build of the older format alone (up to 0.7.2)
 // refuses the newer one as needing a newer app, not reading characters past the BMP it cannot index
 #[test]

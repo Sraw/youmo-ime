@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.input.preedit
 
 import org.fcitx.fcitx5.android.assertRows
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** A tap on the code row puts the cursor where it is in the code: one off is a key off, unseen. */
@@ -50,14 +49,4 @@ class CodeRowTest {
             assertEquals(2, CodeRow.tapAt(4, cursor = 3, aux = 0, preedit = preedit))
         },
     )
-
-    @Test
-    fun theRowScrollsOnlyForTheCursorOutOfSight() {
-        assertNull(CodeRow.scrollFor(100, margin = 32, scroll = 0, seen = 300))
-        // past the right edge, and before the left: the margin of text beside it in sight too
-        assertEquals(52, CodeRow.scrollFor(320, margin = 32, scroll = 0, seen = 300))
-        assertEquals(108, CodeRow.scrollFor(140, margin = 32, scroll = 200, seen = 300))
-        // never before the start
-        assertEquals(0, CodeRow.scrollFor(10, margin = 32, scroll = 50, seen = 300))
-    }
 }

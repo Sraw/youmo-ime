@@ -1,5 +1,4 @@
-//! The keyboard's sizes, its style and the 按键字符和快捷键 page's tabs as Kotlin's ime-core has them (parity/panels/, written by
-//! ime-eval's KeyboardSizesParityTest). A fraction is told by its bits.
+//! The keyboard's sizes, its style and the 按键字符和快捷键 page's tabs as Kotlin's ime-core has them (parity/panels/). A fraction is told by its bits.
 
 #[path = "keys/choices.rs"]
 #[allow(dead_code)]

@@ -8,18 +8,18 @@ import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.input.keyboard.GlideGesture
 import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch
 import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch.Action
-import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch.Out
 import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
-import org.fcitx.fcitx5.android.input.keyboard.ScrollColumnTouch
-import org.fcitx.fcitx5.android.input.keyboard.StrokeShape
 import org.fcitx.fcitx5.android.input.keyboard.StrokeTapTrace
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import kotlin.random.Random
 
-/** The doors of `board_touch_door.rs` beside Kotlin's classes, the oracle: the same touches do the same, in the same order. */
+/** The doors of `board_touch_door.rs`: what touches do, and in which order. */
 class RustBoardTouchTest {
+    @get:Rule
+    val t = Told()
 
     private class Finger(val id: Int, var x: Float, var y: Float, val dx: Float, val dy: Float)
 
@@ -37,7 +37,6 @@ class RustBoardTouchTest {
         override fun y(i: Int) = now[i][2]
         override fun historicalX(i: Int, h: Int) = past[h][i][1]
         override fun historicalY(i: Int, h: Int) = past[h][i][2]
-        override fun indexOf(id: Int) = now.indexOfFirst { it[0].toInt() == id }
     }
 
     /** Ten letters a row, two rows; [inside] runs in what the touch does. */
@@ -60,8 +59,7 @@ class RustBoardTouchTest {
         override val ink get() = this
         override val loadable = true
         override val longPressMillis = 300L
-        override val strokeLift = 60f
-        // the crate's medium, a key's height (175) held to 64dp: the oracle's 60 px
+        // the crate's medium, a key's height (175) held to 64dp
         override val density = 60f / 64f
         val ways = KeySwipe.Ways(random.nextBoolean(), random.nextBoolean(), random.nextBoolean(), random.nextBoolean())
         override val keyHolds = random.nextInt(4) == 0
@@ -73,7 +71,7 @@ class RustBoardTouchTest {
             out.set(key % 10 * 108 + if (key % 10 > 4) 200 else 0, key / 10 * 175, (key % 10 + 1) * 108 + if (key % 10 > 4) 200 else 0, (key / 10 + 1) * 175)
         override fun ownWays(x: Float, y: Float) = ways
         override fun writingArea(x: Float, y: Float) = y < 350
-        override fun stroked(path: FloatArray) = act("stroked ${path.toList()} ${StrokeShape.classify(path)} ${RustBoardTouch.strokeOf(path)}")
+        override fun stroked(path: FloatArray) = act("stroked ${path.toList()} ${RustBoardTouch.strokeOf(path)}")
         override fun tapKey(x: Float, y: Float) = act("tap $x $y")
         override fun glided(path: FloatArray, layout: GlideLayout) = act("glided ${path.toList()} ${layout.keys}")
         override fun log(line: String) = tell(line)
@@ -83,30 +81,12 @@ class RustBoardTouchTest {
         override fun cancel() = tell("ink cancel")
     }
 
-    private class Driven(
-        val dispatch: (Event) -> Out,
-        val state: () -> String,
-        val inGap: (Float, Float) -> Boolean,
-        val wakeAt: () -> Long,
-        val wake: (Long) -> Unit,
-    )
-
-    private fun kotlins(board: Board, trace: StrokeTapTrace?) = GlideInputTouch(GlideGesture.DOWN, 24f, trace, "kb", board).run {
-        Driven(::dispatch, { "$shown $trailDrawn ${if (trailDrawn) points.take(count) else 0}" }, ::inGap, { wakeAt }, ::wake)
-    }
-
-    private fun rusts(board: Board, trace: StrokeTapTrace?) = RustBoardTouch(GlideGesture.DOWN, 24f, trace, "kb", board).run {
-        Driven({ dispatch(it, it.pointers) }, {
-            readPoints()
-            "$shown $trailDrawn ${if (trailDrawn) points.take(count) else 0}"
-        }, ::inGap, { wakeAt }, ::wake)
-    }
-
     @Suppress("CyclomaticComplexMethod")
-    private fun run(seed: Int, of: (Board, StrokeTapTrace?) -> Driven): List<String> {
+    private fun run(seed: Int): List<String> {
         val random = Random(seed)
         val board = Board(random)
-        val touch = of(board, StrokeTapTrace(1f, 20f).takeIf { seed % 2 == 0 })
+        val touch = RustBoardTouch(GlideGesture.DOWN, 24f, StrokeTapTrace(1f, 20f).takeIf { seed % 2 == 0 }, "kb", board)
+        fun dispatch(event: Event) = touch.dispatch(event, event.pointers)
         var now = 1000L
         val down = mutableListOf<Finger>()
         fun places() = down.map { floatArrayOf(it.id.toFloat(), it.x, it.y) }
@@ -115,7 +95,7 @@ class RustBoardTouchTest {
             if (seed % 3 == 0 && board.told.size % 7 == 0 && down.isNotEmpty()) {
                 val was = board.inside
                 board.inside = {}
-                board.told += "inside ${touch.dispatch(Event(Action.CANCEL, 0, now, places()))}"
+                board.told += "inside ${dispatch(Event(Action.CANCEL, 0, now, places()))}"
                 board.inside = was
             }
         }
@@ -123,7 +103,7 @@ class RustBoardTouchTest {
             now += random.nextInt(0, 60)
             // the platform's timer for a stroke held after its lift
             if (random.nextInt(8) == 0) {
-                board.told += "wake ${touch.wakeAt()}"
+                board.told += "wake ${touch.wakeAt}"
                 touch.wake(now)
             }
             val roll = random.nextInt(16)
@@ -153,7 +133,9 @@ class RustBoardTouchTest {
                     Event(Action.MOVE, 0, now, places(), past)
                 }
             }
-            board.told += "${event.action} ${touch.dispatch(event)} ${touch.state()} ${touch.inGap(event.x(0), event.y(0))}"
+            val out = dispatch(event)
+            touch.readPoints()
+            board.told += "${event.action} $out ${touch.shown} ${touch.trailDrawn} ${if (touch.trailDrawn) touch.points.take(touch.count) else 0} ${touch.inGap(event.x(0), event.y(0))}"
         }
         return board.told
     }
@@ -165,8 +147,8 @@ class RustBoardTouchTest {
         for (changed in listOf(false, true)) {
             val board = generateSequence(0) { it + 1 }.map { Board(Random(it)) }
                 .first { it.enabled && it.strokes && !it.writes && !it.keyHolds && it.ways == KeySwipe.Ways.None }
-            val touch = rusts(board, null)
-            fun at(action: Action, time: Long, id: Int, x: Float, y: Float) = touch.dispatch(Event(action, 0, time, listOf(floatArrayOf(id.toFloat(), x, y))))
+            val touch = RustBoardTouch(GlideGesture.DOWN, 24f, null, "kb", board)
+            fun at(action: Action, time: Long, id: Int, x: Float, y: Float) = Event(action, 0, time, listOf(floatArrayOf(id.toFloat(), x, y))).let { touch.dispatch(it, it.pointers) }
             at(Action.DOWN, 1000, 0, 54f, 40f)
             at(Action.MOVE, 1040, 0, 54f, 130f)
             at(Action.UP, 1080, 0, 54f, 130f)
@@ -179,20 +161,16 @@ class RustBoardTouchTest {
     }
 
     @Test
-    fun `random touches on a keyboard, one cancelled from inside what it does, go as Kotlin's`() {
-        val told = (1..SEEDS).flatMap { seed ->
-            val kotlin = run(seed, ::kotlins)
-            assertEquals("seed $seed", kotlin.joinToString("\n"), run(seed, ::rusts).joinToString("\n"))
-            kotlin
-        }
+    fun `random touches on a keyboard, one cancelled from inside what it does`() {
+        val told = (1..SEEDS).flatMap(::run)
+        told.forEach { t += it }
         for (what in listOf("stroked", "tap", "glided", "ink up", "ink cancel", "inside", "MOVE CANCEL_KEYS")) assertTrue(what, told.any { it.startsWith(what) })
     }
 
     @Test
-    fun `random touches on a scroll column go as Kotlin's`() {
+    fun `random touches on a scroll column`() {
         val random = Random(6)
-        val due = (0 until 4000).count { seed ->
-            val kotlin = ScrollColumnTouch<String>(16)
+        val due = (0 until 4000).count {
             val rust = RustScrollTouch<String>(16)
             var now = 0L
             var opened = false
@@ -201,29 +179,26 @@ class RustBoardTouchTest {
                 val at = random.nextInt(0, 24).toFloat()
                 val scrolled = random.nextInt(12) / 11
                 val items = if (random.nextInt(5) == 0) listOf("c", "b") else listOf("a", "b")
-                val (a, b) = when (if (step == 0) 0 else random.nextInt(1, 9)) {
+                val told = when (if (step == 0) 0 else random.nextInt(1, 9)) {
                     0 -> {
                         val item = random.nextInt(-1, 2)
                         val pressed = items.getOrNull(item)
-                        kotlin.down(now, at, 0f, scrolled, item, pressed, 300) to rust.down(now, at, 0f, scrolled, item, pressed, 300)
+                        rust.down(now, at, 0f, scrolled, item, pressed, 300)
                     }
-                    1 -> kotlin.up() to rust.up()
-                    2 -> kotlin.crowded(scrolled) to rust.crowded(scrolled)
-                    3 -> kotlin.cancel() to rust.cancel()
-                    4, 5 -> kotlin.moved(at, 0f, scrolled) to rust.moved(at, 0f, scrolled)
+                    1 -> rust.up()
+                    2 -> rust.crowded(scrolled)
+                    3 -> rust.cancel()
+                    4, 5 -> rust.moved(at, 0f, scrolled)
                     else -> {
-                        val k = kotlin.wake(now, items::getOrNull)
-                        val r = rust.wake(now, items::getOrNull)
-                        if (k >= 0) {
-                            opened = true
-                            kotlin.menuOpened()
-                            rust.menuOpened()
+                        rust.wake(now, items::getOrNull).also {
+                            if (it >= 0) {
+                                opened = true
+                                rust.menuOpened()
+                            }
                         }
-                        k to r
                     }
                 }
-                assertEquals("column $seed, step $step", listOf(a, kotlin.live, kotlin.wakeAt), listOf(b, rust.live, rust.wakeAt))
-                assertEquals(ScrollColumnTouch.itemAt(at - 4, 7, 2), RustScrollTouch.itemAt(at - 4, 7, 2))
+                t += listOf(told, rust.live, rust.wakeAt, RustScrollTouch.itemAt(at - 4, 7, 2))
             }
             opened
         }

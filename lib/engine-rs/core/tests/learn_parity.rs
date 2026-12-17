@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What the Kotlin `LearnState` makes of made-up `learn.log`s, record by record (`parity/learn`, recorded by
-//! ime-eval's LearnParityTest), held to the Rust state's: snapshot bytes, changes, undo rows and versions.
+//! What the Kotlin `LearnState` makes of made-up `learn.log`s, record by record (`parity/learn`), held to the Rust state's: snapshot bytes, changes, undo rows and versions.
 
 use std::fmt::Write;
 use std::path::PathBuf;
@@ -125,13 +124,8 @@ fn replay(log: &[u8]) -> String {
 fn learns_as_kotlin() {
     for n in 0..8 {
         let log = std::fs::read(parity(&format!("log-{n}.fxlr"))).expect("parity/learn log");
-        let expected = std::fs::read_to_string(parity(&format!("log-{n}.tsv"))).expect("parity/learn tsv");
         let actual = replay(&log);
-        // the first line that differs, not the whole file
-        for (at, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
-            assert_eq!(e, a, "log-{n} line {}", at + 1);
-        }
-        assert_eq!(expected.lines().count(), actual.lines().count(), "log-{n}: lines");
-        assert!(expected.lines().count() > 200, "log-{n}: too few records to say much");
+        youmo_golden::hold(parity(&format!("log-{n}.tsv")), &actual);
+        assert!(actual.lines().count() > 200, "log-{n}: too few records to say much");
     }
 }

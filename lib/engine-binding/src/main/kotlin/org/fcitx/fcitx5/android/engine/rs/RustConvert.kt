@@ -8,7 +8,7 @@ import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.glide.GlideReading
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.Code
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker
+import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupHead
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupInfo
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
@@ -49,6 +49,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsHomophones
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsImportBatch
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsImported
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsInkReading
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsKeyRoots
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsLearningOp
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsLearningResult
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsListed
@@ -71,7 +72,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceWord
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsWhy
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsWordCard
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
@@ -90,7 +90,7 @@ import org.fcitx.fcitx5.android.engine.user.RareGrid
 import org.fcitx.fcitx5.android.input.voice.VoiceEdits
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 
-// Kotlin's engine types to and from the binding's records (lib/engine-rs/ffi/src/convert.rs, the other half): enums
+// The app's engine types to and from the binding's records (lib/engine-rs/ffi/src/convert.rs, the other half): enums
 // by their Kotlin names, except where the Rust side reads another key (a table's key labels by KeyLabels.key).
 
 // ---- typing
@@ -320,7 +320,7 @@ internal fun rsLearningOp(op: LearningOp): RsLearningOp = when (op) {
 private fun headOf(h: RsBackupHead) = BackupHead(h.time, h.day, h.installId, h.kind, h.version)
 
 private fun whyOf(w: RsWhy) = Why(
-    w.tier?.let(HabitRanker.Tier::valueOf), w.uses, w.code?.let(::codeOf), w.whole, w.remembered, w.long, w.demoted,
+    w.tier?.let(Tier::valueOf), w.uses, w.code?.let(::codeOf), w.whole, w.remembered, w.long, w.demoted,
 )
 
 internal fun learningResultOf(r: RsLearningResult): LearningResult = when (r) {
@@ -374,6 +374,10 @@ internal fun candidateCardOf(c: RsCandidateCard): CandidateCard = when (c) {
 // ---- tables
 
 /** The roots are the table's own ([EngineSettings.tableMethodOf]), which the binding only says it has. */
+internal fun tableRootsOf(keys: List<RsKeyRoots>) = TableRoots(
+    keys.mapNotNull { k -> k.name?.let { k.key.char() to it } }.toMap(), keys.associate { it.key.char() to it.all },
+)
+
 internal fun tableKeyboardOf(k: RsTableKeyboard, roots: TableRoots?) = TableKeyboard(
     k.im, k.keys.mapTo(HashSet()) { it.char() }, k.lookingUp, KeyLabels.valueOf(k.labels), roots.takeIf { k.hasRoots }, k.lookUpKey,
 )
@@ -383,26 +387,21 @@ internal fun tableKeysOf(keys: List<UShort>): Set<Char> = keys.mapTo(HashSet()) 
 // ---- the user's words
 
 internal fun importedOf(i: RsImported) =
-    Engines.Imported(i.added.toInt(), i.blocked.toInt(), i.unread.toInt(), i.learned.toInt(), i.imported.toInt())
+    ImportLayer.Imported(i.added.toInt(), i.blocked.toInt(), i.unread.toInt(), i.learned.toInt(), i.imported.toInt())
 
 internal fun batchOf(b: RsImportBatch) = ImportLayer.Batch(b.id, b.file, b.localDay, b.count, b.left)
 
-internal fun rareGridOf(g: RsRareGrid) = RareGrid.of(
-    g.chars.toIntArray(), g.levels, g.readingStart.map { it.toInt() }.toIntArray(), g.syllables.toIntArray(), g.tones.toByteArray(),
-    g.unread.toIntArray(),
+internal fun rareGridOf(g: RsRareGrid) = RareGrid(
+    g.chars.toIntArray(), g.levels, g.readingStart.map { it.toInt() }.toIntArray(), g.reading.map { it.toInt() }.toIntArray(),
+    g.readings.map { RareGrid.Reading(it.spelling, it.tone, it.pinyin) }, g.unread.toIntArray(),
 )
 
 internal fun charSyllablesOf(v: List<RsCharSyllables>): Map<Int, IntArray> = v.associateTo(HashMap()) { it.char.toInt() to it.syllables.toIntArray() }
 
 // ---- voice
 
-/** The voice's characters' readings by character: the BMP's alone, as [VoiceHomophones] reads a char at a time. */
-internal fun voiceCharsOf(v: List<RsCharSyllables>): Map<Char, IntArray> =
-    v.filter { it.char <= Char.MAX_VALUE.code.toUInt() }.associateTo(HashMap()) { it.char.toInt().toChar() to it.syllables.toIntArray() }
-
-internal fun homophonesOf(h: RsHomophones, chars: Map<Char, IntArray>) = VoiceHomophones.of(
-    h.words.map { w -> VoiceHomophones.Word(w.text, w.readings.map { it.toIntArray() }, w.bonus) }, h.own.toSet(), chars::get,
-    h.added.toInt(),
+internal fun homophonesOf(h: RsHomophones) = VoiceHomophones(
+    h.words.map { w -> VoiceHomophones.Word(w.text, w.readings.map { it.toIntArray() }, w.bonus) }, h.own.toSet(), h.added.toInt(),
 )
 
 internal fun rsHomophones(h: VoiceHomophones) = RsHomophones(

@@ -10,20 +10,20 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.KotlinHost
-import org.fcitx.fcitx5.android.core.tinyEngineSide
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
-import org.fcitx.fcitx5.android.engine.english.EnglishDataBuilder
-import org.fcitx.fcitx5.android.engine.english.EnglishText
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.data.EngineTestData
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.keys.First
 import org.fcitx.fcitx5.android.input.keys.ItemMark
-import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.UserList
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.KeyId
+import org.fcitx.fcitx5.android.uat.keyLists
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -53,24 +53,15 @@ class AsIsPunctuationTypedTest {
     private var listsWere = ""
     private var swipesWere = ""
 
-    private val pinyin = PinyinDataBuilder()
-        .unigram("<unk>", -7f, 0f)
-        .unigram("你", -2f, 0f)
-        .entry("你", intArrayOf(Syllables.id("ni")))
-        .build()
-        .toByteArray()
+    private val pinyin = EngineTestData.bytes(EngineTestData.WORDS)
 
-    private val english = EnglishDataBuilder()
-        .unigram("<unk>", -7f, 0f)
-        .unigram(EnglishText.START, -9f, -0.5f)
-        .unigram("hello", -1.3f, 0f)
-        .build()
-        .toByteArray()
+    private val english = EngineTestData.bytes(EngineTestData.ENGLISH)
 
-    private fun side(home: File) = tinyEngineSide(home, { path ->
+    private fun side(home: File) = TinyEngine(home, { path ->
         when (path) {
             InputMethodCatalog.PINYIN_DATA -> ByteBuffer.wrap(pinyin)
             InputMethodCatalog.ENGLISH_DATA -> ByteBuffer.wrap(english)
+            InputMethodCatalog.STROKE_DATA -> ByteBuffer.wrap(File("build/generated/engine-tables/$path").readBytes())
             else -> throw FileNotFoundException(path)
         }
     })
@@ -83,12 +74,13 @@ class AsIsPunctuationTypedTest {
 
     private fun commaList(marked: Boolean, first: String? = null) {
         val list = UserList(false, listOf(".", ",", "?"), first?.let(First::Literal) ?: First.Default, if (marked) mapOf("." to ItemMark.AsIs) else emptyMap())
-        internal.keyLists.setValue(KeyLists.of(mapOf(KeyId("fn/comma") to list)).serialize())
+        internal.keyLists.setValue(keyLists(mapOf(KeyId("fn/comma") to list)).serialize())
     }
 
     // the host answers before the job can wait, as on a loaded machine: the job once put its text ahead of the engine's commit (.你)
     private fun answeringAtOnce(host: KotlinHost): HostApi = object : HostApi by host {
         override suspend fun select(idx: Int, text: String?) = runBlocking { host.select(idx, text) }
+        override suspend fun commitFirst() = runBlocking { host.commitFirst() }
         override suspend fun reset(drop: Boolean) = runBlocking { host.reset(drop) }
     }
 
@@ -142,6 +134,24 @@ class AsIsPunctuationTypedTest {
         host.until("你. typed", { h.field.text.toString() }) { h.field.text.toString() == "你." }
     }
 
+    // strokes left after a pick that keep none of the rest: what was picked goes in all the same
+    @Test
+    @Uat("PY-347")
+    fun whatWasPickedGoesInWithAllThatIsLeft() {
+        commaList(marked = true)
+        on(InputMethodCatalog.PINYIN)
+        h.service.postFcitxJob { setImOptions(InputMethodCatalog.PINYIN, mapOf(EngineSettings.STROKE_MODE to EngineSettings.STROKE_PER_CHAR)) }
+        for (c in "nihao") h.tap(h.keys().first { it.label.equals(c.toString(), ignoreCase = true) })
+        h.service.postFcitxJob {
+            for (stroke in "pn") sendKey(KeySyms.fromUnicode(Keyboard.strokeKey(stroke)))
+            select(getCandidates(0, 20).indexOfFirst { it.text == "你" }, "你")
+        }
+        val code = { fcitx.inputPanelCached.preedit.toString() }
+        host.until("你 picked, a stroke left", code) { code().startsWith("你") && code().endsWith("丶") }
+        h.longPress(comma()!!, pick = ".")
+        host.until("你好. typed", { h.field.text.toString() }) { h.field.text.toString() == "你好." }
+    }
+
     @Test
     fun theCandidateGoesFirstWhenTheHostAnswersAtOnce() {
         commaList(marked = true)
@@ -191,7 +201,7 @@ class AsIsPunctuationTypedTest {
 
     private fun bracketList(marked: Boolean) {
         val list = UserList(false, listOf("(", ",", "?"), First.Default, if (marked) mapOf("(" to ItemMark.AsIs) else emptyMap())
-        internal.keyLists.setValue(KeyLists.of(mapOf(KeyId("fn/comma") to list)).serialize())
+        internal.keyLists.setValue(keyLists(mapOf(KeyId("fn/comma") to list)).serialize())
     }
 
     private fun shown() = h.field.text.toString().let { t -> t.substring(0, h.field.selectionStart) + "|" + t.substring(h.field.selectionStart) }

@@ -13,7 +13,6 @@ import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexboxLayoutManager
 import org.fcitx.fcitx5.android.engine.rs.RustBar
-import org.fcitx.fcitx5.android.input.bar.CandidateSpacing
 import org.fcitx.fcitx5.android.input.candidates.expanded.decoration.FlexboxVerticalDecoration
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -110,7 +109,7 @@ class CandidateRowLayoutManagerTest {
             @Suppress("NotifyDataSetChanged")
             a.notifyDataSetChanged()
         }, {
-            if (fill == Fill.Auto && !CandidateSpacing.stretches(shown, total)) {
+            if (fill == Fill.Auto && total in 0..shown) {
                 grow = 0f
                 @Suppress("NotifyDataSetChanged")
                 a.notifyDataSetChanged()

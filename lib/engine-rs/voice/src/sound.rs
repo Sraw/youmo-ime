@@ -486,3 +486,23 @@ impl VoiceRead {
         Read { samples, for_silero }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::VoiceOnset;
+
+    /// The time before the first sound goes by it: taken as the start, speech would be timed from a broken read.
+    #[test]
+    fn a_broken_sample_is_not_the_microphone_starting() {
+        let mut onset = VoiceOnset::new(16_000);
+        assert!(!onset.window(&[f32::NAN; 512]));
+        let mut window = [0f32; 512];
+        window[7] = f32::INFINITY;
+        assert!(!onset.window(&window));
+        assert_eq!(onset.before, None);
+        window[5] = 0.01;
+        window[0] = f32::NAN;
+        assert!(onset.window(&window));
+        assert_eq!(onset.before, Some(1029));
+    }
+}

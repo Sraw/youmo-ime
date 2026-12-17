@@ -31,7 +31,6 @@ import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.floating.FloatingHandle
 import org.fcitx.fcitx5.android.input.floating.FloatingHandleSide
-import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard
 import org.fcitx.fcitx5.android.input.floating.FloatingStore
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
@@ -514,11 +513,11 @@ class FloatingUatTest {
                 k.start()
                 k.after(500)
                 val screenDp = (k.service.resources.displayMetrics.widthPixels / k.service.resources.displayMetrics.density).roundToInt()
-                assertEquals("never resized turned: its default", FloatingKeyboard.widthDp(screenDp).toFloat(), k.widthDp(), 1f)
+                assertEquals("never resized turned: its default", Shipped.floatingDp(screenDp).toFloat(), k.widthDp(), 1f)
                 k.upFromTheBottom()
                 k.resize(0.05f)
                 turned = k.widthDp()
-                assertTrue("turned, resized its own way: $turned", turned > FloatingKeyboard.widthDp(screenDp) + 5)
+                assertTrue("turned, resized its own way: $turned", turned > Shipped.floatingDp(screenDp) + 5)
             }
             RuntimeEnvironment.setQualifiers("+port")
             KeyboardHarness().use { k ->
@@ -553,7 +552,7 @@ class FloatingUatTest {
         h.upFromTheBottom()
         assertFalse(vibrator.isVibrating)
         h.resize(-1f)
-        assertEquals("as narrow as it goes", FloatingKeyboard.MIN_RESIZE_DP.toFloat(), h.widthDp(), 1f)
+        assertEquals("as narrow as it goes", Shipped.FLOATING_MIN_DP.toFloat(), h.widthDp(), 1f)
         assertTrue("a buzz at the least", vibrator.isVibrating)
         h.after(BUZZ_MS * 2L)
         assertFalse(vibrator.isVibrating)
@@ -598,7 +597,7 @@ class FloatingUatTest {
         val at300 = overflowInMore("300 dp")
         assertTrue("squeezed: ${ToolbarSpacingUatTest.barCells(h)}", ToolbarSpacingUatTest.barCells(h)[0].second.width() < KawaiiBarComponent.buttonWidthDp(h.service) * dp)
         h.resize(-1f, up = true)
-        assertEquals(FloatingKeyboard.MIN_RESIZE_DP.toFloat(), h.widthDp(), 1f)
+        assertEquals(Shipped.FLOATING_MIN_DP.toFloat(), h.widthDp(), 1f)
         val at260 = overflowInMore("260 dp")
         assertTrue("fewer slots, more in ⋯: $at300 $at260", at260.size > at300.size && s(R.string.text_editing) in at260)
         ToolbarSpacingUatTest.openFromToolbar(h, R.string.text_editing)
@@ -613,7 +612,7 @@ class FloatingUatTest {
         h.start()
         ToolbarSpacingUatTest.assertTheEndsStay(h, "300 dp")
         h.resize(-1f, up = true)
-        assertEquals(FloatingKeyboard.MIN_RESIZE_DP.toFloat(), h.widthDp(), 1f)
+        assertEquals(Shipped.FLOATING_MIN_DP.toFloat(), h.widthDp(), 1f)
         ToolbarSpacingUatTest.assertTheEndsStay(h, "260 dp")
         val cells = ToolbarSpacingUatTest.barCells(h)
         assertEquals("the menu key and the right's four: $cells", 5, cells.size)
@@ -681,7 +680,7 @@ class FloatingUatTest {
         assertTrue(act(R.string.floating_keyboard_smaller))
         assertEquals(first * 1.1f * 0.9f * 0.9f, h.widthDp(), 2f)
         repeat(20) { act(R.string.floating_keyboard_smaller) }
-        assertEquals(FloatingKeyboard.MIN_RESIZE_DP.toFloat(), h.widthDp(), 1f)
+        assertEquals(Shipped.FLOATING_MIN_DP.toFloat(), h.widthDp(), 1f)
         assertFalse("at the least already", act(R.string.floating_keyboard_smaller))
         assertTrue("${said()}", h.service.getString(R.string.floating_keyboard_smallest) in said())
         assertFalse("${said()}", h.service.getString(R.string.floating_keyboard_biggest) in said())

@@ -20,9 +20,6 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import java.io.File
-import java.io.IOException
-import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +33,6 @@ import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.data.pinyin.CommonWordsManager
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords.Problem
-import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
 import org.fcitx.fcitx5.android.ui.common.OnItemChangedListener
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
@@ -56,6 +52,9 @@ import splitties.views.dsl.core.matchParent
 import splitties.views.dsl.core.verticalLayout
 import splitties.views.setPaddingDp
 import timber.log.Timber
+import java.io.File
+import java.io.IOException
+import java.time.LocalDate
 
 /** Saved over the keyboard's meanwhile deletions as the page is left and reread as it returns, so an edit never restores them. */
 class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> {
@@ -103,7 +102,7 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
                 super.onBindViewHolder(holder, position)
                 val word = entries[position]
                 // a two-character word's initials on the 26 keys alone
-                val keys = CommonWords.keys(word, Syllables::spelling).joinToString(" · ") { (kind, key) ->
+                val keys = CommonWords.keys(word).joinToString(" · ") { (kind, key) ->
                     if (kind == CommonWords.Kind.INITIALS && word.syllables.size == 2) getString(R.string.common_word_keys_full_pinyin_only, key) else key
                 }
                 holder.nameText.text = "${showEntry(word)}\n$keys"

@@ -60,11 +60,11 @@ class UndoChip(
 ) {
     /**
      * Exactly one of [undo] and [lapsed] is called, once, on the main thread. [action]: the button's
-     * words (撤销, or 语音先问再记's 记住).
+     * words (撤销, or 记住 of what is asked); [said] to a screen reader in their place.
      */
-    class Undo(val undo: () -> Unit, val lapsed: () -> Unit = {}, @StringRes val action: Int = R.string.learning_undo)
+    class Undo(val undo: () -> Unit, val lapsed: () -> Unit = {}, @StringRes val action: Int = R.string.learning_undo, val said: String? = null)
 
-    /** A button of its own after the words, as a table's offered word: [label] shown, [said] to a screen reader. */
+    /** A button of its own after the words, as each of a table's two offered: [label] shown, [said] to a screen reader. */
     class Choice(val label: String, val said: String, val pick: () -> Unit)
 
     private var window: PopupWindow? = null
@@ -89,6 +89,13 @@ class UndoChip(
 
     // the choices of the notice shown now
     private var shownChoices: List<Choice> = emptyList()
+
+    /** Where it is, or goes to in another's place; null with none up. */
+    var at: UndoChipPlacement.Box? = null
+        private set
+
+    /** Told as [at] comes, moves or goes. */
+    var placed: () -> Unit = {}
 
     private val timeout = Runnable { dismiss(animated = true) }
 
@@ -141,6 +148,8 @@ class UndoChip(
         val replacing = shown != null && shown.isShowing
         if (replacing) replace(shown, row, to) else open(row, to)
         if (hide || box?.visibility == View.INVISIBLE) shown(!hide)
+        at = box(to, row)
+        placed()
         // said aloud as a pane appearing (the window is no focus a screen reader follows); a replacement
         // appears again, not a title changed in silence
         box?.let {
@@ -170,8 +179,13 @@ class UndoChip(
         slide = to.slide
         windowLeft = to.left
         windowTop = to.top
+        at = box(to, row)
         shown.update(windowLeft, windowTop, windowWidth, windowHeight)
+        placed()
     }
+
+    private fun box(to: UndoChipPlacement.Place, row: View) =
+        UndoChipPlacement.Box(to.left, to.top, to.left + row.layoutParams.width, to.top + row.layoutParams.height)
 
     /** Unless [show] said steady or it is going already. */
     fun typed() {
@@ -246,6 +260,8 @@ class UndoChip(
         window = null
         box = null
         row = null
+        at = null
+        placed()
     }
 
     private fun open(row: View, to: UndoChipPlacement.Place) {
@@ -301,7 +317,7 @@ class UndoChip(
         this.row = row
         slide = to.slide
         val from = UndoChipPlacement.Box(windowLeft, windowTop, windowLeft + windowWidth, windowTop + windowHeight)
-        val target = UndoChipPlacement.Box(to.left, to.top, to.left + row.layoutParams.width, to.top + row.layoutParams.height)
+        val target = box(to, row)
         val oldAlpha = old?.alpha ?: 0f
         // a chip on its way out comes back
         val boxAlpha = box.alpha
@@ -372,8 +388,8 @@ class UndoChip(
             text = message
             setTextColor(theme.popupTextColor)
             textSize = 14f
-            // the line beside 撤销 is the gap between them
-            setPaddingDp(16, 10, if (undo == null && choices.isEmpty()) 16 else if (choices.isEmpty()) 12 else 4, 10)
+            // the line beside a button is the gap between them
+            setPaddingDp(16, 10, if (undo == null && choices.isEmpty()) 16 else 12, 10)
         }
         val row = ctx.horizontalLayout {
             gravity = gravityCenterVertical
@@ -406,7 +422,7 @@ class UndoChip(
         }
         // each its own button, no area beyond it: a tap between two must not take the wrong word
         choices.forEachIndexed { i, choice ->
-            if (i > 0) row.add(View(ctx).apply { setBackgroundColor(theme.dividerColor) }, row.lParams(ctx.dp(1), ctx.dp(DIVIDER_DP)))
+            row.add(View(ctx).apply { setBackgroundColor(theme.dividerColor) }, row.lParams(ctx.dp(1), ctx.dp(DIVIDER_DP)))
             val button = button(choice.label) {
                 // one replaced and fading, or going: not picked
                 if (shownChoices !== choices || !state.choose()) return@button
@@ -415,6 +431,8 @@ class UndoChip(
                 choice.pick()
             }.apply {
                 contentDescription = choice.said
+                // the chip's round end takes more than a line
+                if (i < choices.lastIndex) setPaddingDp(12, 0, 12, 0)
                 minWidth = ctx.dp(TOUCH_DP)
                 minHeight = ctx.dp(TOUCH_DP)
             }
@@ -435,7 +453,7 @@ class UndoChip(
         // taken, not lapsed
         dismiss(animated = true)
         undo.undo()
-    }
+    }.apply { contentDescription = undo.said }
 
     // a text button in the accent colour, no block of colour
     private fun button(label: String, onClick: () -> Unit) = anchor.context.textView {

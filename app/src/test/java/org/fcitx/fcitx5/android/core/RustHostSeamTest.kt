@@ -20,8 +20,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.EngineException
 import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.engine.rs.RustEngines
 import org.fcitx.fcitx5.android.engine.rs.RustHostDoor
-import org.fcitx.fcitx5.android.engine.runtime.EnginesHost
-import org.fcitx.fcitx5.android.host.EngineHost
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.utils.appContext
@@ -53,7 +51,6 @@ class RustHostSeamTest {
     // no data: the host opens, each input method's engine fails as it is typed on
     private inner class Side(clock: Clock, pin: CorePin = CorePin.NONE) : KotlinHost.EngineSide {
         val engines by lazy(LazyThreadSafetyMode.NONE) { RustEngines(RustEngines.Parts(open = { Opened.Missing(it) }, clock = clock, background = false, pin = pin)) }
-        override val host: EngineHost by lazy(LazyThreadSafetyMode.NONE) { EnginesHost(engines) }
         override fun doors() = engines
         override fun data() = HostConfig(File(home, "data"), writable = true)
         override fun config() = HostConfig(File(home, "config"), writable = true)
@@ -138,6 +135,7 @@ class RustHostSeamTest {
         val pinned = linkedMapOf(
             "sendKey" to pins { sendKey('a'.code, 0, up = false, virtual = false, timestamp = -1, payload = null) },
             "select" to pins { select(0, null) },
+            "commitFirst" to pins { commitFirst() },
             "commitCode" to pins { commitCode() },
             "moveCursor" to pins { moveCursor(0) },
             "offsetCandidatePage" to pins { offsetCandidatePage(1) },
@@ -149,7 +147,7 @@ class RustHostSeamTest {
             "setCandidatePagingMode" to pins { setCandidatePagingMode(0) },
             "statusArea" to pins { statusArea() },
         )
-        val decoding = setOf("sendKey", "select", "commitCode", "moveCursor", "offsetCandidatePage", "triggerCandidateAction", "actOnCandidate")
+        val decoding = setOf("sendKey", "select", "commitFirst", "commitCode", "moveCursor", "offsetCandidatePage", "triggerCandidateAction", "actOnCandidate")
         assertEquals(pinned.mapValues { it.key in decoding }, pinned)
     }
 

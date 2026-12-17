@@ -8,19 +8,15 @@ import org.fcitx.fcitx5.android.input.editing.NumberKind
 import org.fcitx.fcitx5.android.input.keyboard.AutoCaps
 import org.fcitx.fcitx5.android.input.keyboard.AutoCaps.Caps
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
-import org.fcitx.fcitx5.android.input.keyboard.FieldPad
-import org.fcitx.fcitx5.android.input.keyboard.FieldTrack
 import org.fcitx.fcitx5.android.input.keyboard.LayoutSwitchPolicy.Outcome
 import org.fcitx.fcitx5.android.input.keyboard.LayoutSwitchPolicy.Target
-import org.fcitx.fcitx5.android.input.keyboard.LettersLayout
 import org.fcitx.fcitx5.android.input.keyboard.MultiTap
-import org.fcitx.fcitx5.android.input.keyboard.NineKeyShift
 import org.fcitx.fcitx5.android.input.keyboard.NumberPad
 import org.fcitx.fcitx5.android.input.keyboard.StickyNumbers
 import org.fcitx.fcitx5.android.input.keyboard.StickyNumbers.Mode
 import org.fcitx.fcitx5.android.input.voice.VoiceCommit
 
-// Each of these is kept by the board crate's of its name ([KeyPolicyDoor]), as ime-core's; main thread only. The ops are
+// Each of these is kept by the board crate's of its name ([KeyPolicyDoor]); main thread only. The ops are
 // policy_door.rs's.
 
 private fun Packed.target(target: Target) = when (target) {
@@ -56,7 +52,6 @@ class RustLettersLayout(keyboards: Set<String>, text: String, symbolPicker: Stri
     }
 }
 
-/** [FieldPad]. */
 class RustFieldPad {
     private val kept = KeyPolicyDoor.Kept(1)
 
@@ -65,10 +60,8 @@ class RustFieldPad {
     /** Null: the app's. */
     var numbers: CustomChoice? = null
 
-    /** [FieldPad.known]. */
     fun known(current: String): String = kept.call(0) { text(current) }?.text() ?: current
 
-    /** [FieldPad.shown]. */
     fun shown(target: Target, current: String): Target = kept.call(1) {
         flag(field != null).custom(numbers)
         target(target)
@@ -90,31 +83,26 @@ class RustStickyNumbers {
         flag()
     } == true
 
-    /** [StickyNumbers.fieldStarted]. */
     fun fieldStarted(plain: Boolean, number: NumberKind?, field: VoiceCommit.Field, identical: Boolean, restarting: Boolean): Boolean =
         told(0) { flag(plain).flag(number != null).field(field).flag(identical).flag(restarting) }
 
-    /** [StickyNumbers.shown]. */
     fun shown(isNumberPad: Boolean, byUser: Boolean) {
         told(1) { flag(isNumberPad).flag(byUser) }
     }
 
-    /** [StickyNumbers.hidden]. */
     fun hidden() {
         told(2)
     }
 
-    /** [StickyNumbers.toggleLock]. */
     fun toggleLock() {
         told(3)
     }
 }
 
-/** [FieldTrack]; each field its own where the library did not load. */
+/** Each field its own where the library did not load. */
 class RustFieldTrack {
     private val kept = KeyPolicyDoor.Kept(3)
 
-    /** [FieldTrack.started]. */
     fun started(field: VoiceCommit.Field, identical: Boolean, restarting: Boolean): Boolean =
         kept.call(0) { field(field).flag(identical).flag(restarting) }?.flag() == true
 }
@@ -140,7 +128,6 @@ class RustMultiTap(timeout: Long) {
         text()?.single()
     }
 
-    /** [MultiTap.peek]. */
     fun peek(key: Char, letters: String, time: Long): Char? = kept.call(1) { number(key.code).text(letters).number(time) }?.text()?.single()
 
     /** [MultiTap.reset]. */
@@ -150,7 +137,7 @@ class RustMultiTap(timeout: Long) {
     }
 }
 
-/** [NineKeyShift]; never on where the library did not load. */
+/** Never on where the library did not load. */
 class RustNineKeyShift {
     private val kept = KeyPolicyDoor.Kept(5)
 
@@ -164,18 +151,14 @@ class RustNineKeyShift {
         flag()
     } == true
 
-    /** [NineKeyShift.pressed]. */
     fun pressed(lock: Boolean) {
         told(0, lock)
     }
 
-    /** [NineKeyShift.auto]. */
     fun auto(wants: Boolean): Boolean = told(1, wants)
 
-    /** [NineKeyShift.typed]. */
     fun typed(): Boolean = told(2)
 
-    /** [NineKeyShift.reset]. */
     fun reset() {
         told(3)
     }
@@ -185,10 +168,8 @@ class RustNineKeyShift {
 class RustAutoCaps {
     private val kept = KeyPolicyDoor.Kept(6)
 
-    /** [AutoCaps.next]. */
     fun next(current: Caps, wants: Boolean): Caps = kept.call(0) { number(current.ordinal).flag(wants) }?.let { Caps.entries[it.number()] } ?: current
 
-    /** [AutoCaps.changed]. */
     fun changed() {
         kept.call(1)
     }

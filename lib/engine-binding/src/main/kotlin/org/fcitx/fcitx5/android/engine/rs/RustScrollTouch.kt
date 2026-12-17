@@ -5,11 +5,11 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import com.sun.jna.internal.Cleaner
-import org.fcitx.fcitx5.android.input.keyboard.KeyHoldClock
+import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 
 /**
  * A finger on a scroll column, decided by the board crate's `ScrollColumnTouch` through plain JNI (the ffi crate's
- * `board_touch_door.rs`), as ime-core's. Main thread only; it calls nothing back. Where the library did not load the
+ * `board_touch_door.rs`). Main thread only; it calls nothing back. Where the library did not load the
  * column scrolls and clicks, no menu opening.
  */
 class RustScrollTouch<T : Any>(slop: Int) {
@@ -21,8 +21,8 @@ class RustScrollTouch<T : Any>(slop: Int) {
     private var item = NONE
     private var pressed: T? = null
 
-    /** [KeyHoldClock.NEVER] for none. */
-    var wakeAt = KeyHoldClock.NEVER
+    /** [KeyGesture.NEVER] for none. */
+    var wakeAt = KeyGesture.NEVER
         private set
 
     /** Whether its events go on to the view. */
@@ -49,7 +49,7 @@ class RustScrollTouch<T : Any>(slop: Int) {
     fun wake(nowMs: Long, now: (Int) -> T?): Int {
         if (handle == NOT_LOADED) return NONE
         val due = wake(handle, nowMs, pressed != null && now(item) == pressed)
-        if (nowMs >= wakeAt) wakeAt = KeyHoldClock.NEVER
+        if (nowMs >= wakeAt) wakeAt = KeyGesture.NEVER
         return due
     }
 
@@ -61,13 +61,13 @@ class RustScrollTouch<T : Any>(slop: Int) {
     fun crowded(scrolled: Int): Boolean {
         // no library: still no tap, else two fingers pick an item
         if (handle != NOT_LOADED && !crowded(handle, scrolled)) return false
-        wakeAt = KeyHoldClock.NEVER
+        wakeAt = KeyGesture.NEVER
         return true
     }
 
     /** Whether the view is told: a menu opened told it already. */
     fun cancel(): Boolean {
-        wakeAt = KeyHoldClock.NEVER
+        wakeAt = KeyGesture.NEVER
         return handle == NOT_LOADED || cancel(handle)
     }
 

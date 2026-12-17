@@ -5,9 +5,8 @@
 package org.fcitx.fcitx5.android.engine.learn.control
 
 import org.fcitx.fcitx5.android.engine.learn.Code
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker.Tier
 import org.fcitx.fcitx5.android.engine.learn.Kinds
+import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.control.LearningMenu.Reason
 import org.fcitx.fcitx5.android.engine.learn.control.LearningMenu.Row
 import org.junit.Assert.assertEquals
@@ -56,7 +55,7 @@ class LearningMenuTest {
             Tier.PINNED to Reason.PINNED, Tier.FIRST_HERE to Reason.FIRST_HERE, Tier.ACROSS to Reason.ACROSS, Tier.ALONE to Reason.ALONE, Tier.USED to Reason.USED, Tier.FLOORED to Reason.FLOORED, Tier.LIFTED to Reason.LIFTED,
             Tier.MINE to Reason.MINE, Tier.DICTIONARY to Reason.DICTIONARY, Tier.IMPORTED to Reason.IMPORTED,
         )
-        assertEquals(HabitRanker.Tier.entries.toSet(), reasons.keys)
+        assertEquals(Tier.entries.toSet(), reasons.keys)
         for ((tier, reason) in reasons) assertEquals(reason, LearningMenu.reason(Why(tier, 3)))
         // a 联想: what the user did after the word before, else that it follows it
         val predicted = Code(Kinds.PREDICTION, "")

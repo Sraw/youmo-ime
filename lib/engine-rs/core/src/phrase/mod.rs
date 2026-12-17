@@ -36,7 +36,7 @@ pub use symbols::Symbols;
 pub use text_variables::{Now, Piece, TextProblem, TextVariables};
 
 /// Kotlin's `lines()`: apart at `\r\n`, `\n` or `\r`; a final break leaves an empty last line.
-pub(crate) fn kt_lines(text: &str) -> Vec<&str> {
+pub fn kt_lines(text: &str) -> Vec<&str> {
     kt_lines_at(text).map(|(_, line)| line).collect()
 }
 

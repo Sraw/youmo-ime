@@ -13,5 +13,8 @@ youmo-engine = { path = "../core" }
 youmo-host = { path = "../host" }
 youmo-scene = { path = "../scene" }
 
+[dev-dependencies]
+youmo-golden = { path = "../golden" }
+
 [lints]
 workspace = true

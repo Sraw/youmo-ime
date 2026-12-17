@@ -1,5 +1,4 @@
-//! The theme's pet as Kotlin's ime-core has it: its two settings, where it stands and its touches (parity/panels/, written
-//! by ime-eval's PetParityTest). A place's shares are their bits.
+//! The theme's pet as Kotlin's ime-core has it: its two settings, where it stands and its touches (parity/panels/). A place's shares are their bits.
 
 #[path = "keys/choices.rs"]
 #[allow(dead_code)]

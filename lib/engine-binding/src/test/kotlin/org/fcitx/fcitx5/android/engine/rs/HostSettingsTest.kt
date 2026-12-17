@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RustEngine
 import org.fcitx.fcitx5.android.engine.rs.ffi.Time
 import org.fcitx.fcitx5.android.engine.rs.ffi.openHost
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.host.VirtualHostClock
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,8 +22,8 @@ import java.io.File
 class HostSettingsTest {
 
     private val parity = File(System.getProperty("parity.dir") ?: "../engine-rs/parity")
-    private val files = HostDump(parity, parity.canonicalFile.parentFile.parentFile.parentFile)
-    private val clock = VirtualHostClock(HostDump.EPOCH)
+    private val files = TestFiles(parity)
+    private val clock = TestClock()
     private val engines = RustEngines(RustEngines.Parts(open = files::open, clock = clock, background = false))
     private val host = openHost(engines.rust as RustEngine, time(), RsHostSetup(null, true, false, "HIGH", null), null).host
 

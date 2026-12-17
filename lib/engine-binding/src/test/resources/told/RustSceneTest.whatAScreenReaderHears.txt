@@ -1,0 +1,61 @@
+KeySpeech(text=q, description=q, resourceName=null, state=null, alt=null, id=return, enabled=false, longClick=<a11y_key_panel_lock_off>)
+[0, 20, 10, 80]
+[false, true, false]
+q
+KeySpeech(text=, description=, resourceName=null, state=null, alt=null, id=q, enabled=true, longClick=null)
+[11, 0, 20, 80]
+[true, true, false]
+
+KeySpeech(text=, description=a11y_X, resourceName=null, state=null, alt=null, id=return, enabled=true, longClick=null)
+[21, 0, 31, 80]
+[true, true, false]
+a11y_X
+KeySpeech(text=Q, description=<a11y_key_shift>, resourceName=button_caps, state=<a11y_state_caps_lock>, alt=null, id=k3, enabled=true, longClick=null)
+[32, 20, 41, 80]
+[true, true, false]
+<a11y_key_shift>
+KeySpeech(text=, description=<a11y_key_shift>, resourceName=null, state=null, alt=null, id=return, enabled=true, longClick=null)
+[42, 0, 52, 80]
+[true, true, false]
+<a11y_key_shift>
+KeySpeech(text=Q, description=Q, resourceName=null, state=null, alt=null, id=k5, enabled=true, longClick=null)
+[53, 20, 62, 80]
+[true, true, false]
+Q
+KeySpeech(text=, description=退格, resourceName=button_space, state=null, alt=null, id=return, enabled=true, longClick=null)
+[63, 0, 73, 80]
+[true, true, false]
+退格
+KeySpeech(text=, description=, resourceName=null, state=null, alt=1, id=return, enabled=true, longClick=null)
+[74, 20, 83, 80]
+[true, true, false]
+
+[3] [3]
+[] [6, 7]
+[0] []
+[6] [1, 2]
+KeySpeech(text=, description=<a11y_key_panel_lock_off>, resourceName=null, state=null, alt=null, id=k0, enabled=false, longClick=null)
+[0, 41, 10, 80]
+[false, true, true]
+<a11y_key_panel_lock_off>
+KeySpeech(text=, description=<a11y_key_panel_lock>, resourceName=button_space, state=null, alt=null, id=return, enabled=true, longClick=null)
+[11, 20, 20, 80]
+[true, true, true]
+<a11y_key_panel_lock>
+KeySpeech(text=q, description=q, resourceName=null, state=null, alt=1, id=q, enabled=false, longClick=null)
+[21, 0, 31, 80]
+[false, true, true]
+q
+KeySpeech(text=q, description=q, resourceName=null, state=null, alt=null, id=return, enabled=false, longClick=null)
+[32, 0, 41, 80]
+[false, true, true]
+q
+KeySpeech(text=, description=退格, resourceName=null, state=null, alt=1, id=return, enabled=true, longClick=null)
+[42, 20, 52, 80]
+[true, true, true]
+退格
+KeySpeech(text=，, description=，, resourceName=button_backspace, state=null, alt=null, id=return, enabled=true, longClick=null)
+[53, 41, 62, 80]
+[true, true, true]
+，
+14340 more, a2ff446e78170338661aeefeb95b969dc062a2862507c934e8d9951f9380645c

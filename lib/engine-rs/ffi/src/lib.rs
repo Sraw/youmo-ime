@@ -22,6 +22,8 @@ mod bound;
 mod cards;
 mod convert;
 #[cfg(feature = "binding")]
+mod dictionary_door;
+#[cfg(feature = "binding")]
 mod edit_door;
 mod error;
 #[cfg(feature = "binding")]
@@ -57,6 +59,8 @@ mod text;
 #[cfg(feature = "binding")]
 mod touch_door;
 mod voice_door;
+#[cfg(feature = "binding")]
+mod words_door;
 
 #[cfg(test)]
 mod tests;
@@ -66,7 +70,7 @@ pub use convert::*;
 pub use error::EngineError;
 pub use host::*;
 pub use listener::{AddressData, EngineListener, ErrorKind, Opened};
-pub use owner::{large_models, map_region};
+pub use owner::{large_models, map_file, map_region};
 pub use text::Utf16;
 pub use voice_door::Samples;
 

@@ -38,8 +38,6 @@ internal class UnloadedShelf(private val why: Throwable) : Shelf {
 
     override fun verify(kind: PackKind): Boolean = false
 
-    override fun usable(manifest: PackManifest): Boolean = false
-
     override fun replacing(manifest: PackManifest): Replacing? = null
 
     override fun import(input: InputStream, progress: (copied: Long, total: Long) -> Unit): ImportResult =

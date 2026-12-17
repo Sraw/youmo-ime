@@ -82,7 +82,7 @@ class FloatingHandle(
     // on top, the strip's edge against the bar starts no drag or hold: a swipe on the bar's suggestions a bit high moves nothing
     private val barEdge = if (side == FloatingHandleSide.Top) dp(BAR_EDGE_DP) else 0
 
-    private val press = RustGripPress(slop, dp(GripPress.GRIP_TOUCH_DP).toFloat())
+    private val press = RustGripPress(slop, dp(GRIP_TOUCH_DP).toFloat())
 
     // the keys may hold other fingers, split away from here
     private var touch: RustHandoffTouch? = null
@@ -301,5 +301,6 @@ class FloatingHandle(
         const val DOCK_WIDTH_DP = 56
         private const val DOCK_PADDING_DP = 3
         private const val BAR_EDGE_DP = 6
+        private const val GRIP_TOUCH_DP = 120
     }
 }

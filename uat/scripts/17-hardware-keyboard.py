@@ -506,7 +506,7 @@ def hk43(d):
 
 @case("HK-44", base="B0-实体", mutates=True)
 def hk44(d):
-    # the Escape half is KeyboardPairTest's: here a smoke, and only the digit picking is checked
+    # the Escape half is the engine tests': here a smoke, and only the digit picking is checked
     to_14(d)
     show_touch(d, must=False)
     # BN UI GH AS OP is 不好 as well as 你好: each tapped on its letter's half, as a finger means it
@@ -522,7 +522,7 @@ def hk44(d):
     check(f1 == "你好", f"14 键上屏「{f1}」")
     check(pred, f"14 键上屏后没有联想：{pred[:3]}")
     check(len(c) > 1 and f2 == f1 + c[1], f"ni 按 2：候选 {c[:3]}，框里「{f2}」")
-    return f"「{f1}」；Esc（冒烟，规则在 KeyboardPairTest）；ni 2 →「{f2}」"
+    return f"「{f1}」；Esc（冒烟，规则在引擎的测试）；ni 2 →「{f2}」"
 
 
 @case("HK-45", base="B0-实体", mutates=True)

@@ -555,7 +555,7 @@ mod tests {
         assert!(s.ends_syllable(&utf16("n"), k.key(b'i' as u16)));
     }
 
-    // `NeighbourSlipTest.unpairedGroupsReadAMidKeySlipToo`: 小鹤 on 18 keys, FG Q is no pair (fiu, giu); Q tapped a
+    // 小鹤 on 18 keys, FG Q is no pair (fiu, giu); Q tapped a
     // fifth off its middle reads as WE (fw fei), past the floor (-5) with the cost
     #[test]
     fn unpaired_groups_read_a_mid_key_slip_too() {

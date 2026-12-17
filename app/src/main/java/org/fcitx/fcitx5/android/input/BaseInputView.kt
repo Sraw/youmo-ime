@@ -171,7 +171,7 @@ abstract class BaseInputView(
 
     protected open val undoBottomLimit: Int get() = rootView.height - (rootWindowInsets?.let(::floatingBottomInset) ?: 0)
 
-    /** Floating: the chip goes on the keyboard's side toward the screen's middle ([UndoChipPlacement.floating]). */
+    /** Floating: the chip goes on the keyboard's side toward the screen's middle. */
     protected open fun undoFloating(keyboard: Rect, screen: Rect): Boolean = false
 
     protected open fun undoStrip(out: Rect): Boolean = false
@@ -180,12 +180,20 @@ abstract class BaseInputView(
         undoChip?.reposition()
     }
 
+    /** The notice came or went. */
+    protected open fun noticePlaced() {}
+
+    /** Where the notice is, or is going; null with none up. */
+    protected val noticeAt: UndoChipPlacement.Box? get() = undoChip?.at
+
+    protected val noticeGap: Int get() = dp(4)
+
     private val undoKeyboard = Rect()
     private val undoScreen = Rect()
     private val undoStripAt = Rect()
 
     private fun undoPlace(width: Int, height: Int, aboveKeys: Boolean): UndoChipPlacement.Place {
-        val gap = dp(4)
+        val gap = noticeGap
         val strip = if (undoStrip(undoStripAt)) undoStripAt else null
         if (undoFloating(undoKeyboard, undoScreen)) {
             return RustNoticePlace.floating(undoScreen.box(), undoKeyboard.box(), width, height, gap, strip?.box())
@@ -238,9 +246,10 @@ abstract class BaseInputView(
         // another notice: a word offer waiting is not shown over it
         removeCallbacks(offerDue)
         offerGate.noticed()
-        offerShown = choices.isNotEmpty()
+        offerShown = false
         val chip = undoChip ?: UndoChip(undoAnchor, theme, ::undoPlace).also {
             it.dismissed = offerGate::hidden
+            it.placed = ::noticePlaced
             undoChip = it
         }
         return chip.show(message, undo, aboveKeys, steady, ms, choices)
@@ -307,7 +316,16 @@ abstract class BaseInputView(
             val said = context.getString(R.string.word_offer_said, w.text, im, w.code.toList().joinToString(" "))
             UndoChip.Choice("${w.text} ${w.code}", said) { remember(offer.id, i) }
         }
-        if (notice(context.getString(R.string.word_offer), null, aboveKeys = true, ms = NoticeState.STAYS, choices = choices)) {
+        val lone = offer.words.singleOrNull()?.value
+        val up = if (lone == null) {
+            notice(context.getString(R.string.word_offer_which), null, aboveKeys = true, ms = NoticeState.STAYS, choices = choices)
+        } else {
+            val asked = if (mine) context.getString(R.string.word_offer_mine, lone.text) else context.getString(R.string.word_offer, lone.text, lone.code)
+            val keep = choices.single().let { UndoChip.Undo(it.pick, action = R.string.voice_ask_remember_action, said = it.said) }
+            notice(asked, keep, aboveKeys = true, ms = NoticeState.STAYS)
+        }
+        offerShown = up
+        if (up) {
             offerGate.shown(offer.id, SystemClock.uptimeMillis())
             removeCallbacks(offerSeen)
             postDelayed(offerSeen, WordOfferGate.SEEN_MS)
@@ -739,7 +757,7 @@ abstract class BaseInputView(
     }
 
     /**
-     * Grown anew from [pressed] where the window went to the candidate's other side ([CardNav.growsAnew]);
+     * Grown anew from [pressed] where the window went to the candidate's other side;
      * else changed in place (grown on each tap, it went blank for two frames).
      */
     private fun showStep(menu: ListPopupWindow, nav: RustCardNav, pressed: View) {

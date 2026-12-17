@@ -69,3 +69,26 @@ pub fn rows(user: &mut UserModel, data: &PinyinData, lines: &[&str]) -> Vec<Row>
     }
     rows
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::user::fixture::words;
+
+    #[test]
+    fn each_line_is_a_word_committed_whole_at_its_reading_or_at_each_the_dictionary_has() {
+        let w = words();
+        let rows = rows(&mut w.model(), w.data, &["行", "", "你好\tni hao", "好\tni", "无", "好"]);
+        let word = |text: &str, reading: &str| Word::new(u16s(text), u16s(reading));
+        let mut committed: Vec<_> = rows.iter().map(|r| r.words.clone()).collect();
+        // 行 at both, in either order
+        committed[..2].sort_by_key(|w| format!("{w:?}"));
+        let mut want = vec![word("行", "hang"), word("行", "xing")];
+        want.sort_by_key(|w| format!("{:?}", Words::new(vec![w.clone()])));
+        want.extend([word("你好", "ni hao"), word("好", "hao")]);
+        assert_eq!(committed, want.into_iter().map(|w| Words::new(vec![w])).collect::<Vec<_>>());
+        let row = &rows[2];
+        assert_eq!(row.code, Code::new(u16s(kinds::FULL), u16s("nihao")));
+        assert_eq!((row.flags, row.origin), (Row::PICK | Row::WHOLE, Row::DICTIONARY));
+    }
+}

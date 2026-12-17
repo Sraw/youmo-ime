@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.host.ChinesePunctuation
@@ -288,7 +289,7 @@ class NineSceneGesturesTest {
             for ((c, i) in listOf('m' to 1, 'd' to 2, 'w' to 3)) {
                 val k = keys[i].bounds
                 val shown = (k.exactCenterX() - first.exactCenterX()) / first.width() to (k.exactCenterY() - first.exactCenterY()) / first.width()
-                val read = layout.centre(c).let { (it.first - a.first) to (it.second - a.second) * GlideTouch.unitY(first.height().toFloat()) / first.width() }
+                val read = layout.centre(c).let { (it.first - a.first) to (it.second - a.second) * first.height().toFloat() / GlideLayout.ROW_HEIGHT / first.width() }
                 assertEquals("$form $c x", shown.first, read.first, 0.02f)
                 assertEquals("$form $c y", shown.second, read.second, 0.02f)
             }

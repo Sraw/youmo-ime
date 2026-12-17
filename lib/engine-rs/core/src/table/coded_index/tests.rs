@@ -70,6 +70,21 @@ fn built_it_reads_back_and_answers_by_code() {
 }
 
 #[test]
+fn longer_codes_come_by_length_or_by_code_alone() {
+    let meta = "header.键码=abcd\nheader.码长=4\nrule.e2=p11+p21\nrule.e3=p11+p21+p31\n";
+    let bytes = table_bytes(meta, &[("aaaa", "甲"), ("bbbb", "乙"), ("cccc", "丙"), ("dddd", "丁")]);
+    let table = TableDictionary::new(CodeTable::owning(bytes, false).expect("the table")).expect("its dictionary");
+    let lines = ["乙甲丁 yi'jia'ding 0", "乙丙 yi'bing 0", "乙甲 yi'jia 0"];
+    let bytes = compile(&[&lines], "s1", "", &|_, _| false, &["made-up"]).expect("compiled").bytes;
+    let (file, d) = (Arc::new(DictionaryFile::open(&bytes, true).expect("the merged file")), dir());
+    let index = CodedIndex::build(&table, &file, &d, "m.ymc", "k", &|| true).expect("built").expect("whole");
+    let index = Arc::new(index);
+    let codes = |by_length| index.longer(&u("b"), by_length, file.clone()).map(|(c, _)| c).collect::<Vec<_>>();
+    assert_eq!(codes(true), ["ba", "bc", "bad"].map(u));
+    assert_eq!(codes(false), ["ba", "bad", "bc"].map(u));
+}
+
+#[test]
 fn what_a_killed_build_left_is_written_over_under_a_work_files_name() {
     let (table, bytes, d) = (wubi(), merged(), dir());
     let file = DictionaryFile::open(&bytes, true).expect("the merged file");

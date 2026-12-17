@@ -1,0 +1,61 @@
+null
+Outcome(target=Keyboard(name=Number), remember=Number)
+Number Keyboard(name=Number)
+Text
+Outcome(target=Unchanged, remember=null)
+Editing Unchanged
+Text
+Outcome(target=Unchanged, remember=Editing)
+Editing Unchanged
+Text
+Outcome(target=SymbolPicker, remember=Symbol)
+Number SymbolPicker
+Text
+Outcome(target=Unchanged, remember=Number)
+Number Unchanged
+Text
+null
+Outcome(target=Keyboard(name=Editing), remember=null)
+Number Keyboard(name=Editing)
+T9
+null
+Outcome(target=Keyboard(name=Editing), remember=null)
+Number Keyboard(name=Editing)
+Number|a@1
+Outcome(target=Keyboard(name=Number|a@1), remember=null)
+Number Keyboard(name=Number)
+Number|a@1
+Outcome(target=Keyboard(name=Editing), remember=Editing)
+Number Keyboard(name=Editing)
+Number|a@1
+null
+Outcome(target=Keyboard(name=Editing), remember=null)
+Text|b@1 Keyboard(name=Editing)
+Text
+null
+Outcome(target=Keyboard(name=Text), remember=null)
+Text|b@1 Keyboard(name=Text)
+Text
+Outcome(target=SymbolPicker, remember=Symbol)
+Number SymbolPicker
+Text
+Outcome(target=SymbolPicker, remember=Symbol)
+Number SymbolPicker
+Text
+Number
+Outcome(target=SymbolPicker, remember=Symbol)
+Text SymbolPicker
+Number
+Outcome(target=Keyboard(name=Number), remember=null)
+Number Keyboard(name=Number)
+Number
+Outcome(target=Keyboard(name=Editing), remember=null)
+Number Keyboard(name=Editing)
+Number
+Outcome(target=Keyboard(name=Editing), remember=Editing)
+Number Keyboard(name=Editing)
+Number
+null
+Outcome(target=Keyboard(name=Editing), remember=Editing)
+T9 Keyboard(name=Editing)
+12913 more, 4ce8741022659d70190760de27dc6d5a978cbcf9a36309e0105ed9d7e3f5fcf9

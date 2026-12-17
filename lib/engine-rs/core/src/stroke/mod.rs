@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! 笔画: characters and words by their strokes, `engine/stroke` of the Kotlin engine. [`Strokes`] reads
+//! 笔画: characters and words by their strokes. [`Strokes`] reads
 //! `stroke.data` (each character's one order by its strokes' kinds `h s p n z`, the mainland's way); [`StrokeIndex`]
 //! finds a pattern's characters (`*` one stroke of any kind); [`StrokeWords`] finds words of 2 to 12
 //! by a pattern a character each (分词); [`StrokeFinder`] ranks them as the 笔画 session lists them;
@@ -111,6 +111,9 @@ pub(crate) fn float_to_int_bits(f: f32) -> i32 {
 pub(crate) fn utf16(s: &str) -> Vec<u16> {
     s.encode_utf16().collect()
 }
+
+#[cfg(test)]
+mod session_tests;
 
 #[cfg(test)]
 mod tests {

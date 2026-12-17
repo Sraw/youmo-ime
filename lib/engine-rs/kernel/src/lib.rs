@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The sentence models' int8 products in SIMD, as [`MatrixKernel`]s for the Rust engine: NEON and SDOT, which are
-//! youmo-matrix's C++ kernel (`lib/handwriting/src/main/cpp/matrix-*.cpp`, the app's `NativeMatrixKernel`), and on
-//! x86-64 SSE4.1, AVX2 and VNNI. The int8 products are integers, exact in any order, so every loop gives [`Scalar`]'s
-//! bits; the float `times` sums in the scalar kernel's lane order with no fused multiply-add. A binding passes
-//! [`Simd::best`] (or the CPU profile's choice) to `SentenceModel::load_with`.
+//! The sentence models' int8 products in SIMD, as [`MatrixKernel`]s for the Rust engine: NEON and SDOT, ported from
+//! youmo-matrix's C++ (the app's till v0.7.3), and on x86-64 SSE4.1, AVX2 and VNNI. The int8 products are integers,
+//! exact in any order, so every loop gives [`Scalar`]'s bits; the float `times` sums in the scalar kernel's lane order
+//! with no fused multiply-add. A binding passes [`Simd::best`] (or the CPU profile's choice) to
+//! `SentenceModel::load_with`.
 //!
 //! [`Scalar`]: youmo_engine::rerank::kernel::Scalar
 
@@ -18,7 +18,7 @@ mod x64;
 
 use youmo_engine::rerank::kernel::{self, MatrixKernel};
 
-/// The integer loop of [`MatrixKernel::times_many_q8`]; the first three are `NativeMatrixKernel`'s. The float products
+/// The integer loop of [`MatrixKernel::times_many_q8`]; the first three as the app names them. The float products
 /// do not depend on it: NEON's on every arm64 CPU, the scalar loop elsewhere.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {

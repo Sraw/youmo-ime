@@ -53,13 +53,6 @@ class PanelLayoutsTest {
     }
 
     @Test
-    fun aNumberBoardDrawsThePadsItIsFor() {
-        assertTrue(PanelLayouts.draws(numbers, NumberPad.FULL))
-        assertFalse(PanelLayouts.draws(numbers.copy(pads = emptyList()), NumberPad.FULL))
-        assertFalse(PanelLayouts.draws(null, NumberPad.FULL))
-    }
-
-    @Test
     fun thePanelsUsingALayoutGoBackOnTheAppsAsItIsDeleted() {
         val chosen = mapOf(Panel.NUMBER to "my-num", Panel.SYMBOLS to "")
         assertEquals(listOf(Panel.NUMBER), PanelLayouts.usedBy(chosen, "my-num"))

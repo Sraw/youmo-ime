@@ -754,3 +754,7 @@ pub fn ends_with_part(read: &[u16], s: &[u16]) -> bool {
 pub fn starts_with_part(read: &[u16], s: &[u16]) -> bool {
     if read.len() >= s.len() { read.starts_with(s) } else { read.len() >= Context::HOST_CHARS && s.starts_with(read) }
 }
+
+#[cfg(test)]
+#[path = "edits_tests.rs"]
+mod tests;

@@ -6,11 +6,10 @@ package org.fcitx.fcitx5.android.engine
 
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
-import org.fcitx.fcitx5.android.engine.runtime.KeyboardPair
+import org.fcitx.fcitx5.android.engine.runtime.KeyedKeyboards
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
-import org.fcitx.fcitx5.android.engine.table.TableOptions
+import org.fcitx.fcitx5.android.engine.table.KeyLabels
 
 /**
  * The input methods by name and what host and keyboard need of each without a session. Fixed at build
@@ -51,14 +50,11 @@ object InputMethodCatalog {
     const val ERBI = "engine-erbi"
     const val WUBI_PINYIN = "engine-wubipinyin"
 
-    /** 笔画: characters and words by their strokes on a keyboard of its own (StrokeSession). */
+    /** 笔画: characters and words by their strokes on a keyboard of its own. */
     const val STROKE = "engine-stroke"
 
     /** The retired handwriting input method: a user's list may still hold it (HandwritingRetire). */
     const val HANDWRITING_RETIRED = "engine-handwriting"
-
-    /** The non-table input methods whose sessions read pinyin's data and word index when made. */
-    internal val READS_PINYIN_DATA = setOf(PINYIN, SHUANGPIN, T9, STROKE)
 
     private val ADDED_FIRST = listOf(WUBI)
 
@@ -106,15 +102,15 @@ object InputMethodCatalog {
     fun isCode(c: Int): Boolean = c in NineKeyLetters.CODES || c in NineKeyLetters.CUSTOM_BLOCK || Keyboard.isTap(c) || c in Keyboard.KEYED_CODES
 
     // with nothing typed ' is the app's: through the engine it would become ‘
-    private fun separates(c: Int, composing: Boolean) = composing && c == SyllableGraph.SEPARATOR.code
+    private fun separates(c: Int, composing: Boolean) = composing && c == '\''.code
 
-    /** Whether [name] reads a glide (滑行输入). Must match SessionFactory.make's `when`. */
+    /** Whether [name] reads a glide (滑行输入). */
     fun glides(name: String): Boolean = name == ENGLISH || name == PINYIN || name == SHUANGPIN || name == T9 || name in TABLES
 
-    /** Whether [name] filters candidates by a drawn stroke (笔画筛选). Must match SessionFactory.make. */
-    fun filtersByStrokes(name: String): Boolean = name == PINYIN || name == SHUANGPIN || name in KeyboardPair.KEYED
+    /** Whether [name] filters candidates by a drawn stroke (笔画筛选). */
+    fun filtersByStrokes(name: String): Boolean = name == PINYIN || name == SHUANGPIN || name in KeyedKeyboards.KEYED
 
-    /** Whether [name] may be written on over its keys (手写): every Chinese one. Must match SessionFactory.make. */
+    /** Whether [name] may be written on over its keys (手写): every Chinese one. */
     fun writesOnKeys(name: String): Boolean = name.isNotEmpty() && name != ENGLISH
 
     /** fcitx's own name, which fcitx falls back to, so users' lists keep it. */
@@ -146,33 +142,26 @@ object InputMethodCatalog {
     fun hasTableKeys(im: String) = im in TABLES
 
     val TABLES: Map<String, TableMethod> = mapOf(
-        WUBI to TableMethod("wbx.data", "Wubi", TableOptions.WUBI, "wbx"),
-        CANGJIE to TableMethod("cj.data", "Cangjie", TableOptions.CANGJIE, "cangjie"),
-        ZIRANMA to TableMethod("zrm.data", "Ziranma", TableOptions.ZIRANMA, "zrm"),
-        ERBI to TableMethod("erbi.data", "Erbi", TableOptions.ERBI, "erbi"),
-        WUBI_PINYIN to TableMethod("wbpy.data", "WubiPinyin", TableOptions.WUBI_PINYIN, "wbpy"),
+        WUBI to TableMethod("wbx.data", "Wubi", "wbx", keyLabels = KeyLabels.NONE, lookUpKey = false),
+        CANGJIE to TableMethod("cj.data", "Cangjie", "cangjie", hint = false, keyLabels = KeyLabels.NAMES),
+        ZIRANMA to TableMethod("zrm.data", "Ziranma", "zrm"),
+        ERBI to TableMethod("erbi.data", "Erbi", "erbi", hint = false),
+        WUBI_PINYIN to TableMethod("wbpy.data", "WubiPinyin", "wbpy", keyLabels = KeyLabels.NONE, lookUpKey = false),
     )
 
     /** 五笔 98's tables, typed by [WUBI]'s and [WUBI_PINYIN]'s sessions where 98 is chosen ([tableOf]): never listed nor a host's input method, so what is learned under them stays apart from 86's. */
     const val WUBI98 = "engine-wubi98"
     const val WUBI_PINYIN98 = "engine-wubipinyin98"
 
-    /** The tables listed input methods type with instead, in their settings groups (98's settings are 86's). */
-    val VERSIONS: Map<String, TableMethod> = mapOf(
-        WUBI98 to TableMethod("wbx98.data", "Wubi", TableOptions.WUBI98, "wubi98"),
-        WUBI_PINYIN98 to TableMethod("wbpy98.data", "WubiPinyin", TableOptions.WUBI_PINYIN98, "wubi98-pinyin"),
-    )
+    private val FILES98 = listOf("wbx98.data", "wbpy98.data")
 
     private val NINETY_EIGHT = mapOf(WUBI to WUBI98, WUBI_PINYIN to WUBI_PINYIN98)
 
     /** The table [im] types with: its 98 one where [wubi98]. */
     fun tableOf(im: String, wubi98: Boolean): String = if (wubi98) NINETY_EIGHT[im] ?: im else im
 
-    /** A listed table or a [VERSIONS] one by its id. */
-    fun tableMethod(id: String): TableMethod? = TABLES[id] ?: VERSIONS[id]
-
     /** Whether a text pack of these [paths] (its manifest's) has 98's tables: a v1 pack has not. */
-    fun hasWubi98(paths: Collection<String>): Boolean = VERSIONS.values.all { "$TABLE_DIR/${it.file}" in paths }
+    fun hasWubi98(paths: Collection<String>): Boolean = FILES98.all { "$TABLE_DIR/$it" in paths }
 
     /** Upstream Fcitx5's names for the input methods this replaces, as its backups have them (unknown names are dropped). */
     private val UPSTREAM: Map<String, String> =
@@ -215,5 +204,15 @@ data class ListedInputMethod(
     }
 }
 
-/** A table input method: [file] under [InputMethodCatalog.TABLE_DIR], [group] its settings group, [libime] libime's old name. */
-class TableMethod(val file: String, val group: String, val options: TableOptions, val libime: String)
+/**
+ * A table input method: [file] under [InputMethodCatalog.TABLE_DIR], [group] its settings group, [libime] libime's old name;
+ * [hint] and [keyLabels] its settings' defaults, [keyLabels] null for a table without roots; [lookUpKey] whether ⇧'s place is 拼 (a 五笔 looks up by z).
+ */
+class TableMethod(
+    val file: String,
+    val group: String,
+    val libime: String,
+    val hint: Boolean = true,
+    val keyLabels: KeyLabels? = null,
+    val lookUpKey: Boolean = true,
+)

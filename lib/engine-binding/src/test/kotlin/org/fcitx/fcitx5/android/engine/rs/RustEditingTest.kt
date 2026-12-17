@@ -7,15 +7,7 @@ package org.fcitx.fcitx5.android.engine.rs
 import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.input.FieldPolicy
-import org.fcitx.fcitx5.android.input.KeptCommits
-import org.fcitx.fcitx5.android.input.LastPosted
-import org.fcitx.fcitx5.android.input.PostedCommit
-import org.fcitx.fcitx5.android.input.SettleWaiters
-import org.fcitx.fcitx5.android.input.editing.ArrowKeys
-import org.fcitx.fcitx5.android.input.editing.CodeInField
 import org.fcitx.fcitx5.android.input.editing.ContextMemory
-import org.fcitx.fcitx5.android.input.editing.EditingSession
 import org.fcitx.fcitx5.android.input.editing.EditorKeyPolicy
 import org.fcitx.fcitx5.android.input.editing.EditorTraits
 import org.fcitx.fcitx5.android.input.editing.FakeEditor
@@ -25,6 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -32,39 +25,27 @@ import kotlin.concurrent.thread
 import kotlin.random.Random
 
 /**
- * The board door against ime-core's Kotlin session, its oracle: the same random scripts on two [FakeEditor]s, every
- * call each made on its field, the fields' text and what each answered compared after every step. The Rust side's own
- * goldens hold its logic; this holds the crossing (each port method, the batches, the told events, the codes).
+ * The board door on a [FakeEditor]: every call a random script makes on its field, the field's text and what each step
+ * answered (the crossing: each port method, the batches, the told events, the codes). The Rust side's own goldens hold
+ * its logic.
  */
 class RustEditingTest {
+    @get:Rule
+    val t = Told()
 
-    private class Pair(seed: Int) {
+    private class World(seed: Int) {
         val random = Random(seed)
         var now = 1_000L
         var started = true
-        val kField = FakeEditor("ab“c”(d)", 3)
-        val rField = FakeEditor("ab“c”(d)", 3)
-        val k = EditingSession(kField, pause = {})
-        val r = RustEditing(rField)
-        val kTold = mutableListOf<String>()
-        val rTold = mutableListOf<String>()
-        val kKept = KeptCommits(k, { started }) { kTold += "shown" }
-        val kArrows = ArrowKeys(k.selection)
-        val kPosted = LastPosted()
-        val kSettle = SettleWaiters { k.selection.settled }
-        val kRoute = CodeInField()
-        val kMemory = ContextMemory()
-        val kPolicy = FieldPolicy(kMemory)
+        val field = FakeEditor("ab“c”(d)", 3)
+        val r = RustEditing(field)
+        val told = mutableListOf<String>()
 
         init {
-            k.commits.clock = { now }
             r.commits.clock = { now }
-            k.commits.changed = { kKept.changed() }
-            k.provisionalTaken = { kTold += "taken $it" }
-            r.provisionalTaken = { rTold += "taken ${it.name}" }
-            k.codeFellBack = { kRoute.fallBack(); kTold += "fell back" }
-            r.codeFellBack = { rTold += "fell back" }
-            r.keptChanged = { rTold += "shown" }
+            r.provisionalTaken = { told += "taken ${it.name}" }
+            r.codeFellBack = { told += "fell back" }
+            r.keptChanged = { told += "shown" }
         }
     }
 
@@ -72,182 +53,125 @@ class RustEditingTest {
         repeat(random.nextInt(1, 4)) { append("ni好(“😀 ".random(random)) }
     }
 
-    @Suppress("CyclomaticComplexMethod", "LongMethod")
-    private fun step(p: Pair, i: Int): String {
-        val (k, r, random) = Triple(p.k, p.r, p.random)
+    @Suppress("CyclomaticComplexMethod")
+    private fun step(w: World, i: Int): Any? {
+        val (r, f, random) = Triple(w.r, w.field, w.random)
         val a = random.nextInt(-1, 6)
         val b = random.nextInt(-1, 6)
         return when (i) {
-            0 -> text(random).let { t -> val c = if (random.nextBoolean()) -1 else 1; "${k.commitText(t, c)}|${r.commitText(t, c)}" }
-            1 -> FormattedText(arrayOf(text(random)), intArrayOf(0), a).let { t -> k.updateComposingText(t, b == 0); r.updateComposingText(t, b == 0); "" }
-            2 -> FormattedText(arrayOf("ni'h"), intArrayOf(0), 2).let { t -> "${k.writeCode(t)}|${r.writeCode(t)}" }
-            3 -> { k.leaveComposition(a > 2); r.leaveComposition(a > 2); "" }
-            4 -> { k.finishComposition(); r.finishComposition(); "" }
-            5 -> { k.resetComposingState(); r.resetComposingState(); "" }
-            6 -> {
-                val (kf, rf) = p.kField to p.rField
-                val ku = k.onCursorUpdate(kf.selectionStart, kf.selectionEnd, kf.composingStart, kf.composingEnd)
-                val ru = r.onCursorUpdate(rf.selectionStart, rf.selectionEnd, rf.composingStart, rf.composingEnd)
-                p.kArrows.cursorReported(kf.selectionStart, kf.selectionEnd)
-                r.arrows.cursorReported(rf.selectionStart, rf.selectionEnd)
-                "$ku|$ru"
-            }
-            7 -> { val at = random.nextInt(p.kField.text.length + 1); p.kField.appSelect(at); p.rField.appSelect(at); "" }
-            8 -> { val t = text(random); p.kField.appSetsText(t); p.rField.appSetsText(t); "" }
-            9 -> { k.deleteSurrounding(a.coerceAtLeast(0), b.coerceAtLeast(0), a > 2); r.deleteSurrounding(a.coerceAtLeast(0), b.coerceAtLeast(0), a > 2); "" }
-            10 -> EditorTraits(acceptsDeleteSurrounding = a > 1).let { t -> "${k.backspace(t)}|${r.backspace(t)}" }
-            11 -> { k.select(a, b); r.select(a, b); "" }
-            12 -> { k.selectFrom(a, b); r.selectFrom(a, b); "" }
-            13 -> { k.cancelSelection(); r.cancelSelection(); k.deleteSelection(); r.deleteSelection(); "" }
-            14 -> { k.applySelectionOffset(a % 2, b % 2); r.applySelectionOffset(a % 2, b % 2); "" }
-            15 -> listOf("(", "“", ")", "”", "”x").random(random).let { t -> "${k.pairs.type(t)}|${r.pairs.type(t)}" }
-            16 -> { k.pairs.backspace(); r.pairs.backspace(); "${k.pairs.quoteOpen}|${r.pairs.quoteOpen}" }
-            17 -> { p.kField.dropsWrites = a > 2; p.rField.dropsWrites = a > 2; k.commits.on = b > 0; r.commits.on = b > 0; "" }
-            18 -> { p.now += a * 400; p.kKept.tick(p.now); r.kept.tick(p.now, p.started); "" }
-            19 -> { p.kKept.write(); r.kept.write(p.started); "" }
-            20 -> { k.commits.moved(); r.commits.moved(); k.judgeCommit(); r.judgeCommit(); "" }
-            21 -> { k.codeRestarted(a > 2); r.codeRestarted(a > 2); k.provisionalRestarted(b > 2, a, a); r.provisionalRestarted(b > 2, a, a); "" }
-            22 -> {
-                val t = EditorTraits()
-                val d = if (a > 2) EditorKeyPolicy.Direction.Left else EditorKeyPolicy.Direction.Right
-                val kf = p.kField
-                "${p.kArrows.onArrow(t, d, { kf.textBeforeCursor(it) }, { kf.textAfterCursor(it) })}|${r.arrows.onArrow(t, d)}"
-            }
+            0 -> r.commitText(text(random), if (random.nextBoolean()) -1 else 1)
+            1 -> r.updateComposingText(FormattedText(arrayOf(text(random)), intArrayOf(0), a), b == 0)
+            2 -> r.writeCode(FormattedText(arrayOf("ni'h"), intArrayOf(0), 2))
+            3 -> r.leaveComposition(a > 2)
+            4 -> r.finishComposition()
+            5 -> r.resetComposingState()
+            6 -> r.onCursorUpdate(f.selectionStart, f.selectionEnd, f.composingStart, f.composingEnd).also { r.arrows.cursorReported(f.selectionStart, f.selectionEnd) }
+            7 -> f.appSelect(random.nextInt(f.text.length + 1))
+            8 -> f.appSetsText(text(random))
+            9 -> r.deleteSurrounding(a.coerceAtLeast(0), b.coerceAtLeast(0), a > 2)
+            10 -> r.backspace(EditorTraits(acceptsDeleteSurrounding = a > 1))
+            11 -> r.select(a, b)
+            12 -> r.selectFrom(a, b)
+            13 -> { r.cancelSelection(); r.deleteSelection() }
+            14 -> r.applySelectionOffset(a % 2, b % 2)
+            15 -> r.pairs.type(listOf("(", "“", ")", "”", "”x").random(random))
+            16 -> { r.pairs.backspace(); r.pairs.quoteOpen }
+            17 -> { f.dropsWrites = a > 2; r.commits.on = b > 0 }
+            18 -> { w.now += a * 400; r.kept.tick(w.now, w.started) }
+            19 -> r.kept.write(w.started)
+            20 -> { r.commits.moved(); r.judgeCommit() }
+            21 -> { r.codeRestarted(a > 2); r.provisionalRestarted(b > 2, a, a) }
+            22 -> r.arrows.onArrow(EditorTraits(), if (a > 2) EditorKeyPolicy.Direction.Left else EditorKeyPolicy.Direction.Right)
             23 -> {
-                val (back, t, hidden) = Triple(listOf("", "x", "😀", "好").random(random), listOf("x", "😀", "好").random(random), b > 1)
-                p.kPosted.putIn(
-                    PostedCommit(p, back, t),
-                    object : LastPosted.Field {
-                        override val sensitive = hidden
-                        override val composing get() = k.composing.isNotEmpty()
-                        override fun textBefore(length: Int) = p.kField.textBeforeCursor(length)
-                        override fun delete(deletion: PostedCommit.Deletion) = k.deleteSurrounding(deletion.count, 0, deletion.inCodePoints)
-                        override fun commit(text: String) { k.commitText(text) }
-                    },
-                    k.selection,
-                )
                 r.putIn(
-                    back, t,
+                    listOf("", "x", "😀", "好").random(random), listOf("x", "😀", "好").random(random),
                     object : RustEditing.PostedField {
-                        override val sensitive = hidden
+                        override val sensitive = b > 1
                         override fun delete(count: Int, inCodePoints: Boolean) = r.deleteSurrounding(count, 0, inCodePoints)
                         override fun commit(text: String) { r.commitText(text) }
                     },
                 )
-                if (a == 0) { p.kPosted.forget(); r.forgetPosted() }
-                ""
+                if (a == 0) r.forgetPosted() else Unit
             }
             24 -> {
-                val n = p.kTold.size
-                p.kSettle.add(p.now, a * 300L) { p.kTold += "settled"; if (b == 0) p.kSettle.drop() }
-                r.settle.add(p.now, a * 300L) { p.rTold += "settled"; if (b == 0) r.settle.drop() }
-                "$n ${p.kSettle.wakeAt}|$n ${r.settle.wakeAt}"
+                r.settle.add(w.now, a * 300L) { w.told += "settled"; if (b == 0) r.settle.drop() }
+                r.settle.wakeAt
             }
-            25 -> { p.kSettle.wake(); r.settle.wake(); p.kSettle.tick(p.now); r.settle.tick(p.now); "" }
-            in 26..29 -> place(p, a, b)
+            25 -> { r.settle.wake(); r.settle.tick(w.now) }
+            in 26..29 -> place(w, a, b)
             30 -> {
                 // a chat's field cleared and left, another, and back
                 val (name, password, hidden) = Triple("f${random.nextInt(10)}".takeIf { a > 3 } ?: "f", a == 0, b == 0)
-                if (a == 1) { p.kPolicy.finish(); r.policy.finish() }
-                val im = "im${b / 3}"
-                if (a == 1) "${p.kPolicy.inputMethodChanged(im)}|${r.policy.inputMethodChanged(im)}"
-                else "${p.kPolicy.focusAnother(name, password, hidden)}|${r.policy.focusAnother(name, password, hidden)}"
-            }
-            31 -> "im${b / 3}".let { "${p.kPolicy.inputMethodChanged(it)}|${r.policy.inputMethodChanged(it)}" }
-            32 -> "${p.kPolicy.pairs(a > 0, b == 0, b == 1)}|${r.policy.pairs(a > 0, b == 0, b == 1)}"
-            33 -> {
-                when (random.nextInt(3)) {
-                    0 -> { repeat(a) { p.kMemory.deleted() }; r.memory.deleted(a) }
-                    1 -> { p.kMemory.backspace(a, b); r.memory.backspace(a, b) }
-                    else -> if (a == 0) { p.kMemory.cut(); r.memory.cut() }
+                if (a == 1) {
+                    r.policy.finish()
+                    r.policy.inputMethodChanged("im${b / 3}")
+                } else {
+                    r.policy.focusAnother(name, password, hidden)
                 }
-                ""
             }
-            34, 35 -> text(random).repeat(1 + 20 * (a / 4)).let { t -> p.kMemory.committed(t, b, p.now); r.memory.committed(t, b, p.now); "" }
+            31 -> r.policy.inputMethodChanged("im${b / 3}")
+            32 -> r.policy.pairs(a > 0, b == 0, b == 1)
+            33 -> when (random.nextInt(3)) {
+                0 -> r.memory.deleted(a)
+                1 -> r.memory.backspace(a, b)
+                else -> if (a == 0) r.memory.cut() else Unit
+            }
+            34, 35 -> r.memory.committed(text(random).repeat(1 + 20 * (a / 4)), b, w.now)
             in 36..38 -> {
-                if (a == 0) p.now += ContextMemory.FRESH_MILLIS
+                if (a == 0) w.now += ContextMemory.FRESH_MILLIS
                 val before = listOf(null, "", "", "ni", "😀".repeat(40)).random(random)
                 val after = listOf(null, "", "", "x").random(random)
-                "${p.kPolicy.told(p.now, { k.beforeCode(before) }, { k.afterCode(after) }, a > 2, b > 2)}|" +
-                    "${r.policy.told(p.now, { r.beforeCode(before) }, { r.afterCode(after) }, a > 2, b > 2)}"
+                r.policy.told(w.now, { r.beforeCode(before) }, { r.afterCode(after) }, a > 2, b > 2)
             }
-            else -> { k.replaceAround(a.coerceAtLeast(0), 0, "x", -1); r.replaceAround(a.coerceAtLeast(0), 0, "x", -1); "${k.beforeCode("abni")}|${r.beforeCode("abni")}" }
+            else -> { r.replaceAround(a.coerceAtLeast(0), 0, "x", -1); r.beforeCode("abni") }
         }
     }
 
-    private fun place(p: Pair, a: Int, b: Int): String {
-        val (k, r) = p.k to p.r
+    private fun place(w: World, a: Int, b: Int): Any? {
+        val r = w.r
         val traits = EditorTraits(isRawKeyInput = a == 0, isPassword = a == 1, isNumber = a == 2)
-        when (p.random.nextInt(9)) {
-            0 -> { p.kRoute.startInput(traits, b > 2); r.codeStartsInput(traits, b > 2) }
-            1 -> { p.kRoute.startInputView(traits); r.codeStartsInputView(traits) }
-            2 -> if (b == 0) { p.kRoute.finishInput(); r.codeFinishesInput() }
-            3 -> (if (b > 2) null else Int.MAX_VALUE).let { p.kField.revealLimit = it; p.rField.revealLimit = it }
+        return when (w.random.nextInt(9)) {
+            0 -> r.codeStartsInput(traits, b > 2)
+            1 -> r.codeStartsInputView(traits)
+            2 -> if (b == 0) r.codeFinishesInput() else Unit
+            3 -> w.field.revealLimit = if (b > 2) null else Int.MAX_VALUE
             else -> {
-                val code = listOf("n", "ni'h", "ni", "n\uE001", null).random(p.random)?.let { FormattedText(arrayOf(it), intArrayOf(0), 1) }
-                // as the service placed it before Rust did
-                val route = p.kRoute.route(b > 0, code?.toString(), k.selection.latest, k.composing.isNotEmpty() && !k.codeInField)
-                if (route == CodeInField.Route.FIELD) {
-                    if (!k.writeCode(code!!)) p.kRoute.floats()
-                } else if (k.codeInField) {
-                    k.leaveComposition()
-                }
+                val code = listOf("n", "ni'h", "ni", "n\uE001", null).random(w.random)?.let { FormattedText(arrayOf(it), intArrayOf(0), 1) }
                 r.placeCode(code, inField = b > 0)
-                return "${route == CodeInField.Route.FIELD && k.codeInField}|${route == CodeInField.Route.FIELD && r.codeInField}"
+                r.codeInField
             }
         }
-        return ""
     }
 
-    private fun state(p: Pair, field: FakeEditor, s: Any): String = when (s) {
-        is EditingSession -> listOf(
-            field.text, field.calls.joinToString(), s.selection.latest, s.selection.current, s.selection.settled,
-            s.composing, s.kind.name, s.commitStart, s.cursorUpdateIndex, s.pairs.quoteOpen, p.kKept.shown, p.kTold,
-            p.kPolicy.password, p.kPolicy.sensitive,
-        ).joinToString(" / ")
-        is RustEditing -> listOf(
-            field.text, field.calls.joinToString(), s.selection.latest, s.selection.current, s.selection.settled,
-            s.composing, s.kind.name, s.commitStart, s.cursorUpdateIndex, s.pairs.quoteOpen, s.kept.shown, p.rTold,
+    private fun state(w: World): String = w.r.let { s ->
+        listOf(
+            w.field.text, w.field.calls.joinToString(), s.selection.latest, s.selection.current, s.selection.settled,
+            s.composing, s.kind.name, s.commitStart, s.cursorUpdateIndex, s.pairs.quoteOpen, s.kept.shown, w.told,
             s.policy.password, s.policy.sensitive,
         ).joinToString(" / ")
-        else -> error(s)
-    }
-
-    // the lines both log: the cursor tracker's, a key's and a long commit's timing are Kotlin's alone
-    private fun logged(block: (lines: MutableList<String>) -> Unit) {
-        val lines = mutableListOf<String>()
-        CoreLog.sink = { if (listOf("composing ", "current: ", "unable to consume ", "long commit: ").none(it::startsWith)) lines += it }
-        try {
-            block(lines)
-        } finally {
-            CoreLog.sink = null
-        }
     }
 
     @Test
-    fun random_scripts_call_the_field_as_the_kotlin_session_does() = logged { lines ->
+    fun random_scripts_call_the_field() {
         val told = sortedSetOf<String>()
-        val logs = sortedSetOf<String>()
-        repeat(SCRIPTS) { seed ->
-            val p = Pair(seed)
-            val done = mutableListOf<String>()
-            repeat(STEPS) {
-                // half of them the code's place alone, its fall-backs rare among all the steps
-                val i = if (seed % 2 == 0) p.random.nextInt(40) else PLACING.random(p.random)
-                val answer = step(p, i).split('|')
-                done += "$i"
-                val where = "seed $seed after ${done.joinToString(",")}"
-                if (answer.size == 2) assertEquals(where, answer[0].replace("EditingSession", "RustEditing"), answer[1])
-                assertEquals(where, state(p, p.kField, p.k), state(p, p.rField, p.r))
-                assertEquals("$where: $lines", emptyList<String>(), lines.groupingBy { it }.eachCount().filterValues { it % 2 == 1 }.keys.toList())
-                logs += lines.map { it.replace(Regex("-?\\d+"), "N") }
-                lines.clear()
+        CoreLog.sink = { line -> if (TIMED.none(line::startsWith)) t += "  $line" }
+        try {
+            repeat(SCRIPTS) { seed ->
+                val w = World(seed)
+                repeat(STEPS) {
+                    // half of them the code's place alone, its fall-backs rare among all the steps
+                    val i = if (seed % 2 == 0) w.random.nextInt(40) else PLACING.random(w.random)
+                    val answer = step(w, i)
+                    t += "$i ${if (answer == Unit) "" else answer}"
+                    t += state(w)
+                    w.field.calls.clear()
+                }
+                told += w.told
             }
-            told += p.rTold
+        } finally {
+            CoreLog.sink = null
         }
         assertEquals("every event told by some script", sortedSetOf("fell back", "settled", "shown", "taken AWAY", "taken GONE", "taken LEFT"), told)
-        // of 16: the scripts' reports seldom leave the code or select over it
-        assertTrue("$logs", logs.size >= LOG_LINES)
     }
 
     /** A field of this app's own on Android 10 to 13: each edit reports the cursor before it returns. */
@@ -273,40 +197,33 @@ class RustEditingTest {
     }
 
     @Test
-    fun a_field_reporting_inside_each_edit_is_typed_in_as_through_the_kotlin_session() {
-        val (kField, rField) = FakeEditor("ab") to FakeEditor("ab")
-        val (kAnswers, rAnswers) = mutableListOf<String>() to mutableListOf<String>()
-        lateinit var k: EditingSession
+    fun a_field_reporting_inside_each_edit_is_answered_after_it() {
+        val field = FakeEditor("ab")
+        val answers = mutableListOf<String>()
         lateinit var r: RustEditing
-        k = EditingSession(OwnField(kField) { f -> kAnswers += "${k.onCursorUpdate(f.selectionStart, f.selectionEnd, f.composingStart, f.composingEnd)}" }, pause = {})
-        r = RustEditing(OwnField(rField) { f ->
+        r = RustEditing(OwnField(field) { f ->
             val (s, e) = f.selectionStart to f.selectionEnd
             val (cs, ce) = f.composingStart to f.composingEnd
-            r.reported { rAnswers += "${r.onCursorUpdate(s, e, cs, ce)}" }
+            r.reported { answers += "${r.onCursorUpdate(s, e, cs, ce)}" }
         })
-        k.selection.resetTo(2)
         r.selection.resetTo(2)
         val code = FormattedText(arrayOf("ni'h"), intArrayOf(0), 4)
-        val steps: List<Triple<String, () -> Unit, () -> Unit>> = listOf(
-            Triple("a commit", { k.commitText("你好") }, { r.commitText("你好") }),
-            Triple("with the cursor inside", { k.commitText("“”", 1) }, { r.commitText("“”", 1) }),
-            Triple("the code", { k.writeCode(code) }, { r.writeCode(code) }),
-            Triple("chosen", { k.commitText("你") }, { r.commitText("你") }),
-            Triple("voice's", { k.updateComposingText(code, true) }, { r.updateComposingText(code, true) }),
-            Triple("finished", { k.finishComposition() }, { r.finishComposition() }),
-            Triple("Backspace", { k.backspace(EditorTraits(acceptsDeleteSurrounding = true)) }, { r.backspace(EditorTraits(acceptsDeleteSurrounding = true)) }),
-            Triple("a selection", { k.applySelectionOffset(-2) }, { r.applySelectionOffset(-2) }),
-            Triple("deleted", { k.deleteSelection() }, { r.deleteSelection() }),
+        val steps: List<Pair<String, () -> Unit>> = listOf(
+            "a commit" to { r.commitText("你好") },
+            "with the cursor inside" to { r.commitText("“”", 1) },
+            "the code" to { r.writeCode(code) },
+            "chosen" to { r.commitText("你") },
+            "voice's" to { r.updateComposingText(code, true) },
+            "finished" to { r.finishComposition() },
+            "Backspace" to { r.backspace(EditorTraits(acceptsDeleteSurrounding = true)) },
+            "a selection" to { r.applySelectionOffset(-2) },
+            "deleted" to { r.deleteSelection() },
         )
-        for ((name, kotlin, rust) in steps) {
-            kotlin()
-            rust()
-            assertEquals(name, kField.text, rField.text)
-            assertEquals(name, "${k.selection.latest} ${k.composing} ${k.selection.settled}", "${r.selection.latest} ${r.composing} ${r.selection.settled}")
-            assertTrue("$name reported", rAnswers.isNotEmpty())
-            assertEquals(name, kAnswers, rAnswers)
-            kAnswers.clear()
-            rAnswers.clear()
+        for ((name, step) in steps) {
+            step()
+            assertTrue("$name reported", answers.isNotEmpty())
+            t += "$name: ${field.text} ${r.selection.latest} ${r.composing} ${r.selection.settled} $answers"
+            answers.clear()
         }
     }
 
@@ -514,10 +431,10 @@ class RustEditingTest {
     }
 
     @Test
-    fun enter_does_what_the_kotlin_policy_says() {
+    fun enter_does_what_the_field_asks() {
         for (raw in listOf(false, true)) for (none in listOf(false, true)) for (custom in listOf(null, 0, 7)) for (ime in listOf(null, 4)) {
             val t = EditorTraits(isRawKeyInput = raw, noEnterAction = none, customActionId = custom, imeAction = ime)
-            assertEquals(EditorKeyPolicy.onReturn(t), RustEditing.onReturn(t))
+            this.t += RustEditing.onReturn(t)
         }
     }
 
@@ -569,8 +486,9 @@ class RustEditingTest {
     private companion object {
         const val SCRIPTS = 600
         const val STEPS = 60
-        const val LOG_LINES = 10
         const val TOLD = 5_000
+        // a timing in them
+        val TIMED = listOf("composing ", "current: ", "unable to consume ", "long commit: ")
         val PLACING = listOf(0, 6, 7, 8, 17, 26, 27, 28, 29)
     }
 }

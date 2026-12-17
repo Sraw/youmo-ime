@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The session parity scripts' lines (ime-eval's `SessionDump`): texts escaped and [Action]s as tab-separated
+//! The session parity scripts' lines (ime-eval's `SessionDump` at the tag v0.7.3): texts escaped and [Action]s as tab-separated
 //! fields, shared by every session's dump.
 
 use super::{Action, Context, GlidePath, GlideReading, InkReading};

@@ -1,0 +1,61 @@
+0
+24 false
+18
+24 false
+0
+32 true
+32
+32 true
+0
+32 true
+32
+32 true
+0
+24 false
+18
+24 false
+0
+32 true
+32
+32 true
+0
+32 true
+32
+32 true
+0
+32 true
+32
+32 true
+0
+24 false
+18
+24 false
+0
+32 true
+32
+32 true
+0
+24 false
+18
+24 false
+0
+24 false
+18
+24 false
+0
+24 false
+18
+24 false
+[865, 1128, 15.0, 62.25, false, false, 886, 1300]
+[723, 723, 71.0, 17.0, false, false, 2342, 2621]
+[560, 324, 47.0, 24.25, false, true, 1477, 1996]
+[159, 159, 77.0, 47.0, true, true, 549, 780]
+[256, 256, 21.0, 46.5, false, true, 885, 1104]
+[1070, 1070, 58.0, 32.0, false, false, 557, 1312]
+[901, 901, 61.5, 46.0, false, false, 2218, 3000]
+[294, 69, 33.0, 84.75, false, true, 2456, 2822]
+[546, 546, 85.0, 32.5, false, false, 630, 774]
+[358, 621, 47.0, 21.0, false, false, 680, 911]
+[722, 1618, 27.75, 34.0, true, false, 2452, 3021]
+[493, 970, 27.0, 13.0, true, true, 1547, 1913]
+3988 more, f109a85cc5ae6ea834fe80fbe3cfa907a2d968ce9537ad028345ada52648ec08

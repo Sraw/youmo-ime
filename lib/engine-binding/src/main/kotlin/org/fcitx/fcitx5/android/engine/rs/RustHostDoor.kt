@@ -94,7 +94,7 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
     fun enter(entry: RustHost.(Time) -> RsHostOut): HostOut = out(host.entry(engines.time()))
 
     /**
-     * An entry that may decode or commit (a key, a pick, the cursor moved), pinned as Kotlin's engine pins its decode.
+     * An entry that may decode or commit (a key, a pick, the cursor moved), pinned to the big cores.
      * Not the rest: settings or modules sent may start a long-lived thread, which would inherit the mask. Two are started
      * within: Unicode's index at its first use (a key may open it), which ends with its one job; `engine-phrases`, which
      * puts itself back on every core ([org.fcitx.fcitx5.android.device.CorePin.unpin]).

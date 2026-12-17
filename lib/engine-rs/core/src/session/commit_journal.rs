@@ -470,3 +470,533 @@ fn joins(c: u32) -> bool {
         || (0x1F3FB..=0x1F3FF).contains(&c)
         || (0xE0000..=0xE01EF).contains(&c)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::{lossy, u16s};
+
+    /// The journal of a field, the commits it took back by number, and whether the record takes one back.
+    struct Field {
+        journal: CommitJournal,
+        undone: Vec<i64>,
+        undoes: bool,
+    }
+
+    fn commit(seq: i64) -> Commit {
+        Commit {
+            seq,
+            minute: 0,
+            day: 0,
+            local_day: 0,
+            flags: 0,
+            rows: Vec::new(),
+            takes: Vec::new(),
+            continued: Text::new(),
+        }
+    }
+
+    impl Field {
+        fn new() -> Self {
+            Field { journal: CommitJournal::new(), undone: Vec::new(), undoes: true }
+        }
+
+        /// Its context the empty field it started as.
+        fn started() -> Self {
+            let mut f = Field::new();
+            f.start("", Some(""));
+            f
+        }
+
+        fn commit(&mut self, text: &str, seq: i64) {
+            self.journal.committed(&u16s(text), Some(commit(seq)), 0, false);
+        }
+
+        // numbered from 1 in order
+        fn write(&mut self, texts: &[&str]) {
+            for (i, t) in texts.iter().enumerate() {
+                self.commit(t, i as i64 + 1);
+            }
+        }
+
+        fn settle(&mut self) {
+            let (undone, undoes) = (&mut self.undone, self.undoes);
+            self.journal.settle(&mut |c| {
+                if undoes {
+                    undone.push(c.seq);
+                }
+                undoes
+            });
+        }
+
+        // a Backspace, as the session has it: what the last deleted, taken back first
+        fn backspaces(&mut self, n: usize) {
+            for _ in 0..n {
+                self.settle();
+                self.journal.backspace();
+            }
+        }
+
+        fn tell(&mut self, before: &str, after: Option<&str>, [started, cleared, selected, said]: [bool; 4]) {
+            let after = after.map(u16s);
+            self.journal.context(&u16s(before), after.as_deref(), started, cleared, selected, said);
+        }
+
+        fn context(&mut self, before: &str, after: impl Into<Option<&'static str>>) {
+            self.tell(before, after.into(), [false; 4]);
+        }
+
+        fn start(&mut self, before: &str, after: Option<&str>) {
+            self.tell(before, after, [true, false, false, false]);
+        }
+
+        fn cleared(&mut self, before: &str, after: Option<&str>) {
+            self.tell(before, after, [false, true, false, false]);
+        }
+
+        fn selected(&mut self, before: &str) {
+            self.tell(before, Some(""), [false, false, true, false]);
+        }
+
+        // the editor said the field is empty
+        fn said_empty(&mut self) {
+            self.tell("", None, [false, false, false, true]);
+        }
+
+        fn pending(&self) -> Vec<i64> {
+            self.journal.pending().iter().map(|c| c.seq).collect()
+        }
+
+        // the deletions since settled: those taken back so far
+        #[track_caller]
+        fn takes_back(&mut self, seqs: &[i64]) {
+            self.settle();
+            assert_eq!(self.undone, seqs);
+        }
+    }
+
+    #[test]
+    fn an_empty_field_the_editor_said_is_known_one_it_would_not_say_is_not() {
+        let mut f = Field::new();
+        f.write(&["打了"]);
+        f.journal.unverify();
+        f.context("", None);
+        f.write(&["吗"]);
+        f.backspaces(1);
+        f.takes_back(&[]);
+        f.journal.unverify();
+        f.said_empty();
+        f.write(&["吗"]);
+        f.backspaces(1);
+        // said empty again after the Backspace: as written, the deletion stands
+        f.said_empty();
+        f.takes_back(&[1]);
+        assert_eq!(f.pending(), [1]);
+    }
+
+    #[test]
+    fn commits_deleted_whole_are_taken_back_newest_first_and_wait_in_the_order_written() {
+        let mut f = Field::new();
+        f.write(&["打了", "吗"]);
+        f.backspaces(1);
+        assert!(f.undone.is_empty());
+        f.backspaces(1);
+        assert_eq!(f.undone, [2]);
+        assert!(f.pending().is_empty());
+        f.backspaces(1);
+        f.takes_back(&[2, 1]);
+        assert_eq!(f.pending(), [1, 2]);
+    }
+
+    #[test]
+    fn a_commit_deleted_in_part_is_kept_and_nothing_waits() {
+        let mut f = Field::new();
+        f.write(&["你好"]);
+        f.backspaces(1);
+        f.takes_back(&[]);
+        assert!(f.pending().is_empty());
+    }
+
+    #[test]
+    fn a_backspace_takes_a_character_past_16_bits_whole() {
+        let mut f = Field::new();
+        f.write(&["𠮷"]);
+        f.backspaces(1);
+        f.takes_back(&[1]);
+    }
+
+    // how much of an emoji sequence a Backspace takes is the editor's: the next one, unchecked, drops all
+    #[test]
+    fn an_emoji_of_several_code_points_is_not_counted_down() {
+        for (text, counted) in [("👍🏽", false), ("❤️", false), ("🇨🇳", false), ("😀你", true)] {
+            assert_eq!(countable(&u16s(text)), counted, "{text}");
+        }
+        let mut f = Field::new();
+        f.write(&["吗", "👍🏽"]);
+        f.backspaces(3);
+        f.takes_back(&[]);
+    }
+
+    #[test]
+    fn one_the_record_does_not_take_back_ends_the_run() {
+        let mut f = Field::new();
+        f.write(&["打了", "吗"]);
+        f.backspaces(1);
+        f.takes_back(&[2]);
+        f.undoes = false;
+        f.backspaces(2);
+        f.settle();
+        // 吗 went before it: no longer where the next commit goes
+        assert!(f.pending().is_empty());
+    }
+
+    #[test]
+    fn deleting_past_what_was_written_drops_all() {
+        let mut f = Field::new();
+        f.write(&["吗"]);
+        f.backspaces(2);
+        f.takes_back(&[1]);
+        assert!(f.pending().is_empty());
+        f.commit("吧", 9);
+        f.backspaces(1);
+        f.takes_back(&[1, 9]);
+    }
+
+    // punctuation passed on, a panel's text
+    #[test]
+    fn a_backspace_after_text_not_written_here_drops_all_until_a_context_fits() {
+        let mut f = Field::new();
+        f.write(&["你好"]);
+        f.journal.unverify();
+        f.backspaces(3);
+        f.takes_back(&[]);
+        f.write(&["吗"]);
+        f.journal.unverify();
+        f.context("你吗", "");
+        assert!(f.journal.verified());
+        f.backspaces(1);
+        f.takes_back(&[1]);
+    }
+
+    // a selection elsewhere deleted by the Backspace: 吗 is still there, 给 gone
+    #[test]
+    fn a_deletion_the_context_contradicts_is_not_taken_back() {
+        let mut f = Field::new();
+        f.write(&["打了", "吗"]);
+        f.context("给打了吗", "");
+        f.backspaces(1);
+        f.context("打了吗", "");
+        f.takes_back(&[]);
+        f.backspaces(2);
+        f.takes_back(&[]);
+    }
+
+    #[test]
+    fn a_backspace_that_deleted_a_selection_takes_back_the_selected_not_the_last() {
+        let mut f = Field::started();
+        f.write(&["给", "打了", "吗"]);
+        f.backspaces(1);
+        f.context("给", "吗");
+        f.takes_back(&[2]);
+        assert_eq!(f.pending(), [2]);
+        f.context("给", "吗");
+        assert!(f.journal.verified());
+    }
+
+    #[test]
+    fn a_context_that_agrees_with_a_backspace_takes_nothing_back_before_the_next_action() {
+        let mut f = Field::new();
+        f.write(&["打了", "吗"]);
+        f.context("给打了吗", "");
+        f.backspaces(1);
+        f.context("给打了", "");
+        assert!(f.undone.is_empty());
+        f.takes_back(&[2]);
+    }
+
+    #[test]
+    fn a_context_after_each_backspace_keeps_the_run_of_deletions() {
+        let mut f = Field::new();
+        f.start("给", Some(""));
+        f.write(&["打了", "吗"]);
+        for left in ["给打了", "给打", "给"] {
+            f.backspaces(1);
+            f.context(left, "");
+        }
+        f.takes_back(&[2, 1]);
+        assert_eq!(f.pending(), [1, 2]);
+    }
+
+    #[test]
+    fn a_commit_the_context_says_is_gone_is_taken_back() {
+        let mut f = Field::new();
+        f.write(&["打了", "吗", "吧"]);
+        f.context("给打了吗吧", "后面");
+        f.context("给打了", "吧后面");
+        f.takes_back(&[2]);
+        assert_eq!(f.pending(), [2]);
+        // the rest at once: the last written first
+        f.context("给", "后面");
+        f.takes_back(&[2, 3, 1]);
+    }
+
+    #[test]
+    fn a_field_started_or_cleared_is_anothers() {
+        let mut f = Field::new();
+        f.write(&["打了"]);
+        f.start("打了", None);
+        f.backspaces(2);
+        f.takes_back(&[]);
+        f.write(&["打了"]);
+        f.cleared("打了", None);
+        f.backspaces(2);
+        f.takes_back(&[]);
+    }
+
+    #[test]
+    fn a_context_that_disagrees_drops_all() {
+        let mut f = Field::new();
+        f.write(&["打了"]);
+        f.context("给打了", None);
+        f.backspaces(2);
+        f.takes_back(&[1]);
+        f.write(&["打了"]);
+        f.context("别的", None);
+        f.backspaces(2);
+        f.takes_back(&[1]);
+    }
+
+    #[test]
+    fn a_commit_deleted_with_the_cursor_put_back_after_it_is_taken_back() {
+        let mut f = Field::new();
+        f.context("给", "");
+        f.write(&["打了", "吗"]);
+        f.context("给打了", "吗");
+        f.backspaces(2);
+        f.context("给", "吗");
+        f.takes_back(&[1]);
+        assert_eq!(f.pending(), [1]);
+        f.context("给", "吧");
+        assert!(f.pending().is_empty());
+    }
+
+    #[test]
+    fn with_the_text_after_never_read_whole_no_edit_among_the_commits_is_known() {
+        let mut f = Field::new();
+        f.write(&["打了", "吗"]);
+        f.context("给打了", "吗");
+        f.backspaces(2);
+        f.takes_back(&[]);
+    }
+
+    // the cursor may have moved, or 打了吗 gone
+    #[test]
+    fn with_the_text_after_not_told_less_before_the_cursor_is_no_deletion() {
+        let mut f = Field::started();
+        f.write(&["给", "打了", "吗"]);
+        f.context("给", None);
+        f.takes_back(&[]);
+    }
+
+    #[test]
+    fn what_was_deleted_before_the_cursor_moved_waits_for_nothing_typed_there() {
+        let mut f = Field::started();
+        f.write(&["给", "打了", "吗"]);
+        f.backspaces(1);
+        f.context("给", "打了");
+        f.takes_back(&[3]);
+        assert!(f.pending().is_empty());
+    }
+
+    #[test]
+    fn what_is_not_yet_typed_again_waits_only_where_the_commit_went_on() {
+        let mut f = Field::new();
+        f.write(&["打了", "吗"]);
+        f.backspaces(3);
+        f.settle();
+        f.journal.committed(&u16s("点了"), Some(commit(3)), 1, true);
+        assert_eq!(f.pending(), [2]);
+        f.journal.committed(&u16s("吧"), Some(commit(4)), 0, false);
+        assert!(f.pending().is_empty());
+    }
+
+    // a glide's word held back, written here: agrees; one it did not write leaves it unsure
+    #[test]
+    fn the_engines_own_context_is_what_it_wrote() {
+        let mut f = Field::new();
+        f.write(&["打了"]);
+        f.journal.own(&u16s("给打了"));
+        assert!(f.journal.verified());
+        f.journal.own(&u16s("给打了别的"));
+        assert!(!f.journal.verified());
+    }
+
+    #[test]
+    fn text_after_the_commits_not_written_here_is_no_deletion() {
+        for more in ["https://x", "😀"] {
+            let mut f = Field::started();
+            f.write(&["给", "打了", "吗"]);
+            f.context(&format!("给打了吗{more}"), "");
+            f.takes_back(&[]);
+            f.backspaces(3);
+            f.takes_back(&[]);
+        }
+    }
+
+    // an editor that would not say
+    #[test]
+    fn an_empty_context_is_not_known() {
+        let mut f = Field::started();
+        f.write(&["给", "打了", "吗"]);
+        f.context("", "吗");
+        f.takes_back(&[]);
+        assert!(!f.journal.verified());
+        f.backspaces(2);
+        f.takes_back(&[]);
+    }
+
+    // 给打了 selected and deleted, the cursor at the start: something written is gone, not the cursor put back
+    #[test]
+    fn a_context_shorter_than_written_puts_no_cursor_among_the_commits() {
+        let mut f = Field::started();
+        f.write(&["给", "打了", "吗"]);
+        f.context("吗", "");
+        f.takes_back(&[]);
+        f.backspaces(1);
+        f.takes_back(&[]);
+    }
+
+    #[test]
+    fn a_selection_deletes_nothing_until_a_backspace_does() {
+        let mut f = Field::started();
+        f.write(&["给", "打了", "吗"]);
+        f.selected("给打了");
+        f.settle();
+        f.context("给打了吗", "");
+        f.takes_back(&[]);
+        assert!(f.journal.verified());
+        f.selected("给打了");
+        f.backspaces(1);
+        f.context("给打了", "");
+        f.takes_back(&[3]);
+    }
+
+    // the field may hold text never seen
+    #[test]
+    fn an_unverified_journal_reads_no_deletion_from_a_context() {
+        let mut f = Field::started();
+        f.write(&["给", "打了", "吗"]);
+        f.journal.unverify();
+        f.context("给打了", "");
+        f.takes_back(&[]);
+        f.backspaces(2);
+        f.takes_back(&[]);
+    }
+
+    #[test]
+    fn a_commit_over_a_selection_drops_all_before_it() {
+        let mut f = Field::started();
+        f.write(&["给", "打了"]);
+        f.selected("给");
+        f.commit("吗", 3);
+        f.context("给吗", "");
+        f.takes_back(&[]);
+        f.backspaces(2);
+        f.takes_back(&[3]);
+    }
+
+    #[test]
+    fn a_field_emptied_by_backspace_takes_back_what_went() {
+        let mut f = Field::new();
+        f.cleared("你好", None);
+        f.write(&["打了"]);
+        f.backspaces(2);
+        f.cleared("你好", Some(""));
+        f.takes_back(&[1]);
+        f.write(&["吗"]);
+        // sent, as a chat does: 吗 stays learned
+        f.cleared("你好吗", Some(""));
+        f.takes_back(&[1]);
+        f.backspaces(1);
+        f.takes_back(&[1]);
+    }
+
+    // the second by a forward delete
+    #[test]
+    fn deletions_either_side_of_the_cursor_wait_in_the_order_written() {
+        let mut f = Field::new();
+        f.start("前", Some(""));
+        f.write(&["给", "打了", "吗"]);
+        f.context("前给", "打了吗");
+        f.backspaces(1);
+        f.context("前", "打了吗");
+        f.settle();
+        f.context("前", "吗");
+        f.takes_back(&[1, 2]);
+        assert_eq!(f.pending(), [1, 2]);
+    }
+
+    #[test]
+    fn going_on_typing_after_part_of_a_word_was_deleted_keeps_that_word() {
+        let mut f = Field::new();
+        f.write(&["你好"]);
+        f.backspaces(1);
+        f.commit("吗", 2);
+        f.backspaces(2);
+        f.takes_back(&[2]);
+    }
+
+    // the host reads a long note's last characters alone: no shorter text than written
+    #[test]
+    fn a_context_read_as_far_as_the_host_reads_fits_the_commits() {
+        let long = "长".repeat(HOST_CHARS);
+        let mut f = Field::new();
+        f.context(&long, "");
+        f.write(&["打了", "吗"]);
+        f.context(&("长".repeat(HOST_CHARS - 3) + "打了吗"), "");
+        assert!(f.journal.verified());
+        f.backspaces(3);
+        f.takes_back(&[2, 1]);
+    }
+
+    #[test]
+    fn the_commits_let_go_are_the_heads_text() {
+        let all = CommitJournal::KEPT + 2;
+        let mut f = Field::new();
+        f.context("你", "");
+        f.write(&vec!["字"; all]);
+        f.context(&format!("你{}", "字".repeat(all)), "");
+        assert!(f.journal.verified());
+        f.backspaces(1);
+        f.takes_back(&[all as i64]);
+    }
+
+    #[test]
+    fn a_commit_before_all_those_kept_is_kept() {
+        let kept = u16s(&"字".repeat(CommitJournal::KEPT));
+        let mut f = Field::new();
+        f.context("你", "");
+        f.write(&vec!["字"; CommitJournal::KEPT]);
+        f.journal.context(&u16s("你"), Some(&kept), false, false, false, false);
+        f.commit("吗", 99);
+        // the tail let go of, read as the host reads it: still the field
+        f.journal.context(&u16s("你吗"), Some(&kept), false, false, false, false);
+        assert!(f.journal.verified());
+        // and the cursor put back before 吗, then after it
+        let after = u16s(&format!("吗{}", lossy(&kept)));
+        f.journal.context(&u16s("你"), Some(&after), false, false, false, false);
+        f.journal.context(&u16s("你吗"), Some(&kept), false, false, false, false);
+        f.backspaces(1);
+        f.takes_back(&[99]);
+    }
+
+    #[test]
+    fn as_many_commits_are_kept_as_the_record_can_take_back() {
+        let mut f = Field::new();
+        f.write(&vec!["字"; UNDOABLE + 2]);
+        f.backspaces(UNDOABLE + 2);
+        f.settle();
+        assert_eq!(f.undone.len(), UNDOABLE);
+        assert!(f.pending().is_empty());
+    }
+}

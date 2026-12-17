@@ -8,23 +8,33 @@ import org.fcitx.fcitx5.android.engine.rs.RustPackShelf
 import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
+import org.fcitx.fcitx5.android.pack.PackManifest
 import org.fcitx.fcitx5.android.pack.PackRequirement
 import org.fcitx.fcitx5.android.pack.Shelf
 import org.fcitx.fcitx5.android.pack.TestPacks
+import org.fcitx.fcitx5.android.pack.packRequirement
+import org.json.JSONObject
 import java.io.File
 import java.nio.file.Files
+
+/** A [TestPacks.manifest] as the shelf tells it. */
+fun manifestOf(json: ByteArray): PackManifest = JSONObject(String(json)).run {
+    val kind = PackKind.byId(getString("pack"))!!
+    val files = getJSONArray("files").let { a -> List(a.length()) { a.getJSONObject(it) } }
+        .map { PackManifest.Entry(it.getString("path"), it.getLong("size"), it.getString("sha256")) }
+    PackManifest(kind, getInt("version"), getInt("format"), files, getString("key"), optString("engine", kind.engine))
+}
 
 /**
  * Keyboard tests type with both packs there (KeyboardHarness); packs hold a dummy file, the text pack also the engine
  * data the test tasks build (pinyin, tables, strokes; linked), which the Rust engine maps as from an imported pack.
- * Every shelf is the app's, youmo-pack's through the host's build of the library: a status is a new object each read,
- * which ime-core's PackShelf (one object till the next load) hid till a device hung on it (0.7.2's first talk).
+ * Every shelf is the app's, youmo-pack's through the host's build of the library: a status is a new object each read.
  */
 object TestShelves {
 
     val packs = TestPacks()
 
-    val requirements = PackKind.entries.associateWith { PackRequirement.of(it, format = 1, minVersion = 1) }
+    val requirements = PackKind.entries.associateWith { packRequirement(it, format = 1, minVersion = 1) }
 
     fun pack(kind: PackKind, version: Int = 1, format: Int = 1): ByteArray =
         packs.pack(kind, mapOf(FILES.getValue(kind) to "$kind v$version".toByteArray()), version, format)

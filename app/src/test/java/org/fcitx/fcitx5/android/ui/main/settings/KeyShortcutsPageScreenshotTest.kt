@@ -20,15 +20,13 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
-import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.UserList
-import org.fcitx.fcitx5.android.scene.keys.KeyId
-import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
-import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.scene.Op
+import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.SettingsHarness
+import org.fcitx.fcitx5.android.uat.keyLists
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -57,9 +55,8 @@ class KeyShortcutsPageScreenshotTest {
 
     private fun open(vararg more: Pair<String, KeyShortcut>) {
         val p = AppPrefs.getInstance().internal
-        val set = more.fold(KeyShortcuts.Empty.with("full/q", KeyShortcut.Text("你好"))) { s, (name, shortcut) -> s.with(name, shortcut) }
-        prefs.setShortcuts(set)
-        prefs.set(p.keyLists, KeyLists.of(mapOf(KeyId("full/b") to UserList.Off)).serialize())
+        prefs.setShortcuts("full/q" to KeyShortcut.Text("你好"), *more)
+        prefs.set(p.keyLists, keyLists(mapOf(KeyId("full/b") to UserList.Off)).serialize())
         st.activity
         st.open(SettingsRoute.PopupOverrides)
     }

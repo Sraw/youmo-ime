@@ -155,6 +155,8 @@ final class SceneView: UIView {
     private static let nineShow = 4
     // Android's PickerGridView.Density.Panel: 4 by 3 a screen, a longer symbol smaller; PickerSideUi's text
     private static let symbolLanes = 4, symbolRows = 3.0, symbolSize = 24.0, symbolLong = 0.6, sideSize = 15.0
+    // from so many characters (`https://`) a symbol takes two cells, as Android's
+    private static let symbolWide = 8
     private static let sideRow = 44.0, sideFade = 153.0 / 255, scrollSize = 16.0
     /// 键盘高度 紧凑's smaller text and no corner marks; 大小与样式's key style over the theme's (JSON).
     var compact = false {
@@ -811,7 +813,7 @@ final class SceneView: UIView {
         shownSymbols = (symbols.selected, kept ?? symbols.symbols(symbols.selected))
         list.show(shownSymbols.items.map {
             SlotList.Item(text: $0, id: "symbol-\($0)", size: Self.symbolSize * ($0.unicodeScalars.count > 1 ? Self.symbolLong : 1),
-                          color: color("keyText"))
+                          color: color("keyText"), span: $0.count >= Self.symbolWide ? 2 : 1)
         })
     }
 

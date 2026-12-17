@@ -9,7 +9,9 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.phrase.EmojiData
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class PickerDataTest {
 
@@ -45,5 +47,39 @@ class PickerDataTest {
             { (s, there) -> if (there) "$s: an English mark" else "$s: a digit, gone" },
         ) { (s, there) -> assertEquals(s, there, s in english) }
         assertEquals("no symbol twice", english.size, english.toSet().size)
+    }
+
+    @Test
+    @Uat("PAN-61")
+    fun theAddressTabHasWholePiecesThenMarksAllHalfWidth() {
+        val ids = PickerData.Symbol.map { it.first.id }
+        assertEquals("right after 英文", ids.indexOf("ascii") + 1, ids.indexOf("url"))
+        val pieces = PickerData.Symbol.first { it.first.id == "url" }.second.toList()
+        assertEquals(
+            "www. https:// http:// .com .cn .com.cn .net .org .edu.cn .gov.cn .io .ai .app .dev .cc .top .me .tv .xyz .html " +
+                "@qq.com @163.com @gmail.com @outlook.com / . : - _ ~ ? & = # % @ +",
+            pieces.joinToString(" "),
+        )
+        assertTrue(pieces.all { p -> p.all { it in '!'..'~' } })
+    }
+
+    // three lists kept by hand: a symbol added on one platform alone fails here
+    @Test
+    @Uat("PAN-61")
+    fun iosAndHarmonyHaveTheSameSymbols() {
+        val here = PickerData.Symbol.map { (category, symbols) -> category.id to symbols.toList() }
+        assertEquals(10, here.size)
+        listOf(
+            "../ios/Keyboard/Symbols.swift" to Regex("""^ +SymbolCategory\(id: "(\w+)", name: "[^"]+", symbols: \[(.*)]\),?$"""),
+            "../harmony/entry/src/main/ets/ime/Symbols.ets" to Regex("""^ +new SymbolCategory\('(\w+)', '[^']+', \[(.*)]\),?$"""),
+        ).forEach { (path, line) ->
+            val there = File(path).readLines().mapNotNull { line.find(it) }.map { m ->
+                // each a string in double quotes, of escapes only \" and \\
+                m.groupValues[1] to Regex(""""((?:[^"\\]|\\.)+)"""").findAll(m.groupValues[2])
+                    .map { it.groupValues[1].replace(Regex("""\\(.)"""), "$1") }.toList()
+            }
+            assertEquals("$path: the categories", here.map { it.first }, there.map { it.first })
+            here.zip(there).forEach { (a, b) -> assertEquals("$path: ${a.first}", a.second, b.second) }
+        }
     }
 }
