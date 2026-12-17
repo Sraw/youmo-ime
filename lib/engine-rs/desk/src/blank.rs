@@ -9,8 +9,12 @@ struct Client {
     hello: Envelope,
     // its field, for an engine that comes
     focus: Option<Envelope>,
-    told: bool,
+    // when it was first told why, by its keys' clock
+    told: Option<i64>,
 }
+
+// Long enough to read while the word goes on being typed.
+const TELLS_MS: i64 = 4_000;
 
 #[derive(Default)]
 pub struct Blank {
@@ -19,11 +23,13 @@ pub struct Blank {
 }
 
 impl Client {
-    // pinyin begun, where what is typed is not a password
+    // pinyin typed or let go, where what is typed is not a password
     fn to_tell(&self, key: &Key) -> bool {
-        let field = matches!(&self.focus, Some(Envelope { request: Request::Focus { context: Some(_), field }, .. }) if !field.secret);
-        let letter = u8::try_from(key.sym).is_ok_and(|c| c.is_ascii_lowercase());
-        field && !self.told && letter && key.states == 0 && !key.up
+        let field = self.focus.as_ref().map(|e| &e.request);
+        let open = matches!(field, Some(Request::Focus { context: Some(_), field }) if !field.secret);
+        let letter = u8::try_from(key.sym).is_ok_and(|c| c.is_ascii_lowercase()) && key.states == 0;
+        let now = self.told.map_or(!key.up, |at| (0..TELLS_MS).contains(&(key.time_ms - at)));
+        open && letter && now
     }
 }
 
@@ -42,7 +48,7 @@ impl Blank {
             if !speaks(proto) {
                 return Some(Answer::Refused { proto: PROTO });
             }
-            self.clients.insert(connection, Client { hello: e.clone(), focus: None, told: false });
+            self.clients.insert(connection, Client { hello: e.clone(), focus: None, told: None });
             return Some(Answer::Welcome { proto: PROTO, version: version.to_owned(), chinese: true, notes: false });
         }
         let client = self.clients.get_mut(&connection)?;
@@ -52,12 +58,12 @@ impl Blank {
         let nothing = Shown { chinese: true, ..Shown::default() };
         Some(match &e.request {
             Request::WouldTake { key, .. } => Answer::Would(client.to_tell(key) && in_front(connection)),
-            // a letter is taken once, as only what is put in can have something said beside it
+            // the letter is taken and put in, as what is said is gone with a key that is the program's
             Request::Key { key, .. } if client.to_tell(key) && in_front(connection) => {
-                client.told = true;
-                let commit = char::from(key.sym as u8).to_string();
+                client.told.get_or_insert(key.time_ms);
+                let commit = if key.up { String::new() } else { char::from(key.sym as u8).to_string() };
                 let look = Some(Box::new(look.clone()));
-                Answer::Shown(Shown { taken: true, commit, tip: why.to_owned(), look, ..nothing })
+                Answer::Shown(Shown { taken: !key.up, commit, tip: why.to_owned(), look, ..nothing })
             }
             Request::Menu => Answer::Menu(vec![settings_line()]),
             Request::MenuPick { id, .. } => {
@@ -103,13 +109,13 @@ mod tests {
     fn typed(b: &mut Blank, connection: u32, key: Key, front: bool) -> (String, String) {
         let would = say(b, connection, Request::WouldTake { context: 1, key }, front);
         match say(b, connection, Request::Key { context: 1, key }, front) {
-            Some(Answer::Shown(s)) if would == Some(Answer::Would(s.taken)) => (s.commit, s.tip),
+            Some(Answer::Shown(s)) if would == Some(Answer::Would(s.taken || !s.tip.is_empty())) => (s.commit, s.tip),
             other => panic!("{other:?}"),
         }
     }
 
     #[test]
-    fn why_is_said_once_to_the_program_in_front_at_the_first_letter_and_the_settings_open() {
+    fn why_is_said_once_to_the_program_in_front_as_a_word_begins_and_the_settings_open() {
         let mut b = Blank::default();
         assert_eq!(say(&mut b, 1, Request::Menu, true), None, "not greeted");
         for c in [1, 2] {
@@ -127,8 +133,13 @@ mod tests {
         for other in [letter(b' '), letter(b'N'), Key { states: 4, ..letter(b'n') }, Key { up: true, ..letter(b'n') }] {
             assert_eq!(typed(&mut b, 1, other, true), nothing);
         }
-        assert_eq!(typed(&mut b, 1, letter(b'n'), true), ("n".to_owned(), "why".to_owned()));
-        assert_eq!(typed(&mut b, 1, letter(b'i'), true), nothing);
+        let at = |time_ms, c| Key { time_ms, ..letter(c) };
+        let why = |c: &str| (c.to_owned(), "why".to_owned());
+        assert_eq!(typed(&mut b, 1, at(1000, b'n'), true), why("n"));
+        assert_eq!(typed(&mut b, 1, Key { up: true, ..at(1050, b'n') }, true), why(""));
+        assert_eq!(typed(&mut b, 1, at(1100, b'i'), true), why("i"));
+        assert_eq!(typed(&mut b, 1, at(1200, b' '), true), nothing);
+        assert_eq!(typed(&mut b, 1, at(5000, b'h'), true), nothing, "not again");
         say(&mut b, 2, focus(false), true);
         assert_eq!(typed(&mut b, 2, letter(b'a'), true).1, "why");
 

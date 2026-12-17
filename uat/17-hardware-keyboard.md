@@ -610,7 +610,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：开 `youmo-settings.exe`；点 **启用输入法**；点 **导入文字包**，先选一个文本文件，再选改了一个字节的文字包，再选好的；不重开记事本，在里面按 n i h a o 空格。
 - **预期**：首页两行都标着没做好；启用后说「已启用。按 Win+空格 切换到幽默输入法」，那一行变绿；两个坏文件都说为什么不行、什么都没改，文字包仍是「未导入」；好的说「文字包 v… 已导入，可以打字了」；记事本里出「你好」。没导入时在记事本里按键是字母，第一个字母旁边会说缺文字包、到哪里导入。
 - **Rust**：youmo-desk 的 `manage::tests::with_no_pack_the_settings_are_there_and_a_pack_read_is_opened_once_the_user_says_so`、
-  `blank::tests::why_is_said_once_to_the_program_in_front_at_the_first_letter_and_the_settings_open`。
+  `blank::tests::why_is_said_once_to_the_program_in_front_as_a_word_begins_and_the_settings_open`。
 
 ### HK-W53 [P0] Windows：改了设置，下一个键就是新的
 - **前提**：B0-Windows；记事本和设置窗口都开着。
