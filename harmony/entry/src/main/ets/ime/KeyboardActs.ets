@@ -31,7 +31,7 @@ import { DRAWS_GLIDE, Settings } from '../common/Settings';
 import { CANCEL_SHARE, VOICE } from './Voice';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
-import { STYLE } from './KeyboardStyle';
+import { FLOATING, STYLE } from './KeyboardStyle';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -60,7 +60,9 @@ const COMMANDS: Map<string, string> = new Map([
   ['clear', '清除'], ['restore', '恢复刚删除的'], ['field_start', '光标到开头'], ['field_end', '光标到结尾'],
   ['select_to_start', '选中至文首'], ['select_to_end', '选中至文尾'],
   ['clipboard', '剪贴板'], ['quick_input', '快速输入'], ['emoji', '表情'], ['hide_keyboard', '收起键盘'],
-  ['trad_simp', '切简繁'], ['choose_keyboard', '切键盘'],
+  ['symbols', '符号面板'], ['number_pad', '数字键盘'], ['chaizi', '拆字'],
+  ['trad_simp', '切简繁'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['candidate_reading', '候选词注音'],
+  ['handwriting', '手写'], ['floating', '悬浮键盘'], ['choose_keyboard', '切键盘'],
   ['stroke_h', '笔画：横'], ['stroke_s', '笔画：竖'], ['stroke_p', '笔画：撇'],
   ['stroke_n', '笔画：点'], ['stroke_z', '笔画：折']
 ]);
@@ -753,8 +755,19 @@ export class KeyboardActs {
       Typing.hideKeyboard();
     } else if (name === 'voice') {
       VOICE.tap();
-    } else if (name === 'trad_simp') {
-      Typing.flipToggle('trad_simp');
+    } else if (name === 'symbols' || name === 'number_pad') {
+      this.typedIn();
+      this.showLayout(name === 'symbols' ? 'Symbol' : 'Number');
+    } else if (name === 'chaizi') {
+      this.chaizi();
+    } else if (name === 'trad_simp' || name === 'full_width' || name === 'punctuation') {
+      Typing.flipToggle(name);
+    } else if (name === 'candidate_reading') {
+      Typing.flipCandidateReading();
+    } else if (name === 'handwriting') {
+      Typing.flipHandwriting();
+    } else if (name === 'floating') {
+      STYLE.toggle(FLOATING);
     } else if (name === 'choose_keyboard') {
       KEYBOARD_PICKER.open();
     } else if (name.startsWith('stroke_')) {
@@ -765,6 +778,20 @@ export class KeyboardActs {
     } else {
       Typing.command(name);
     }
+  }
+
+  // as a long press's U, what is typed put in first; the letters back over a panel or the number pad
+  chaizi(): void {
+    const letter = Typing.chaiziPick();
+    if (letter === null) {
+      Typing.tell('这里不能拆字：只有拼音和双拼能拆，设置里的「拆字」也要开着');
+      return;
+    }
+    this.typedIn();
+    if (this.board !== 'Text') {
+      this.showLayout('Text');
+    }
+    this.typeItem(letter, 'key');
   }
 
   fieldNow(): string {
@@ -1075,6 +1102,26 @@ export class KeyboardActs {
     this.rebuild();
   }
 
+  private typedIn(): void {
+    if (Typing.composing()) {
+      Typing.commitFirst();
+    }
+  }
+
+  showLayout(board: string): void {
+    if (!this.layouts.has(board)) {
+      return;
+    }
+    // another finger's key would be typed on the new board
+    this.fingers?.cancel();
+    this.board = board;
+    this.shift = 'none';
+    if (board === 'Symbol') {
+      this.view.openSymbols();
+    }
+    this.rebuild();
+  }
+
   // what Android's TextKeyboard and KeyboardWindow do with a key's send, for what this board has
   act(key: KeyNode, send: string): void {
     if (this.board === 'Text' && this.typeSent(this.letterKeys.press(this.shown.letters, key, send, this.downX, this.downY, this.downAt.get(key.id) ?? nowMs(),
@@ -1099,17 +1146,7 @@ export class KeyboardActs {
       return;
     }
     if (send.startsWith('layout:') || send === 'panel-back') {
-      const board = send === 'panel-back' ? 'Text' : send.substring('layout:'.length);
-      if (this.layouts.has(board)) {
-        // another finger's key would be typed on the new board
-        this.fingers?.cancel();
-        this.board = board;
-        this.shift = 'none';
-        if (board === 'Symbol') {
-          this.view.openSymbols();
-        }
-        this.rebuild();
-      }
+      this.showLayout(send === 'panel-back' ? 'Text' : send.substring('layout:'.length));
       return;
     }
     if (send === 'lang') {

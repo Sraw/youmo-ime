@@ -24,7 +24,9 @@ import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
+import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
@@ -117,6 +119,24 @@ class PanelActions(
             withContext(Dispatchers.Main) {
                 service.say(if (WordHint.on(values)) R.string.word_hint_on else R.string.word_hint_off_said)
             }
+        }
+    }
+
+    /** 候选词注音 off, or on in the style it last had: the settings page's own, pinyin's for every input method. The view is made anew for it. */
+    fun toggleCandidateReading() = fcitx.launchOnReady { host ->
+        val last = AppPrefs.getInstance().internal.lastCandidateReading
+        val now = host.imOptions(InputMethodCatalog.PINYIN)?.get(EngineSettings.CANDIDATE_READING).orEmpty()
+        val to = RustBarRules.readingFlipped(now, last.getValue())
+        host.setImOptions(InputMethodCatalog.PINYIN, mapOf(EngineSettings.CANDIDATE_READING to to))
+        withContext(Dispatchers.Main) {
+            if (to == ReadingStyle.OFF.key) last.setValue(now)
+            service.say(
+                when (ReadingStyle.of(to)) {
+                    ReadingStyle.OFF -> R.string.candidate_reading_off_said
+                    ReadingStyle.PINYIN -> R.string.candidate_reading_pinyin_said
+                    ReadingStyle.ZHUYIN -> R.string.candidate_reading_zhuyin_said
+                }
+            )
         }
     }
 

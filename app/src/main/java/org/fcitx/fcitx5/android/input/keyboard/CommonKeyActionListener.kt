@@ -10,23 +10,30 @@ import android.view.inputmethod.EditorInfo
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
+import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceSwipe
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustDoubleSpace
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.RustSwipeSelection
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.input.BoardLog
 import org.fcitx.fcitx5.android.input.MainWake
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
@@ -88,11 +95,47 @@ class CommonKeyActionListener :
 
     private val shortcutRunner by lazy {
         KeyShortcutRunner(
-            service, windowManager, bar::tradSimp, bar::chooseKeyboard,
+            service, windowManager, bar::press, bar::chooseKeyboard,
             switchInputMethod = { listener.onKeyAction(LangSwitchAction, KeyActionListener.Source.Keyboard) },
             chooseInputMethod = { listener.onKeyAction(ShowInputMethodPickerAction, KeyActionListener.Source.Keyboard) },
             voice = { voiceTap() },
+            numberPad = { showKeyboard(NumberKeyboard.Name) },
+            chaizi = ::chaizi,
+            candidateReading = bar::toggleCandidateReading,
         ) { !preeditState.isEmpty }
+    }
+
+    // as a panel's 123 and its letters key do
+    private fun showKeyboard(name: String) {
+        val window = windowManager.getEssentialWindow(KeyboardWindow) as KeyboardWindow
+        window.switchLayout(name)
+        // its switch waits a turn of the main thread
+        ContextCompat.getMainExecutor(context).execute {
+            if (!windowManager.isAttached(window)) windowManager.attachWindow(KeyboardWindow)
+        }
+    }
+
+    // what is typed is in already (afterPendingInput): its key begins the look-up
+    private fun chaizi() {
+        val board = KeyShortcutRunner.keyboardOf(imName)
+        val password = service.inPasswordField
+        service.postFcitxJob {
+            val on = imOptions(InputMethodCatalog.PINYIN)?.get(EngineSettings.CHAIZI) != EngineOptions.FALSE
+            val key = if (password) null else RustBarRules.chaiziKey(imName, board, on)
+            withContext(Dispatchers.Main) {
+                if (key == null) {
+                    service.say(R.string.chaizi_not_here)
+                } else {
+                    showKeyboard(TextKeyboard.Name)
+                    // full pinyin's u and 双拼's U are the letters, a grouped keyboard's a code
+                    val typed = key.toChar().takeIf { key < Char.MAX_VALUE.code }
+                    listener.onKeyAction(
+                        typed?.let { HostKeyAction(it.toString()) } ?: SymAction(KeySym(UNICODE + key), KeyStates.Virtual),
+                        KeyActionListener.Source.Keyboard,
+                    )
+                }
+            }
+        }
     }
 
     private var lastPickerType by AppPrefs.getInstance().internal.lastPickerType

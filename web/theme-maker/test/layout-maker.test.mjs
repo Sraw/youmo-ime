@@ -55,7 +55,7 @@ test('the page is made of src/layout/ and the shared scripts, runs only its own 
 });
 
 test("the engine says what the page offers: the app's version, families, bases, pads, prefixes, limits, every finding", () => {
-  assert.equal(FORMAT.version, '0.7.3');
+  assert.equal(FORMAT.version, '0.8.0');
   assert.deepEqual([...FORMAT.families], ['letters', 'grouped', 'nine', 'luan17', 'zhuyin', 'zhuyin-nine', 'number', 'symbols']);
   assert.deepEqual([...FORMAT.bases], ['qwerty', 'k14', 'k18', 'nine', 'luan17', 'zhuyin', 'zhuyin-nine', 'number', 'symbols']);
   assert.deepEqual([...FORMAT.pads], ['full']);
@@ -423,7 +423,7 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
 // some 10 KB above its size (the engine's test says why), so it grows only on purpose
 test('the layout maker built is no bigger than its budget', () => {
   const page = assemble(LAYOUT_SRC, ENGINE);
-  assert.ok(Buffer.byteLength(page) <= 2_831_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.ok(Buffer.byteLength(page) <= 2_842_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
   assert.ok(statSync(ENGINE).size < Buffer.byteLength(page));
 });
 

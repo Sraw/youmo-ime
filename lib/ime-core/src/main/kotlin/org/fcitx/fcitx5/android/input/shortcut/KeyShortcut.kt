@@ -35,7 +35,7 @@ sealed interface KeyShortcut {
     }
 }
 
-/** By the stored [key], never renamed (a line with an unknown key is skipped and dropped on the next save); offered in this order. */
+/** By the stored [key], never renamed (0.7.3 skips a line with an unknown key and drops it on its next save); offered in this order. */
 enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = null) {
     SelectAll("select_all", Group.Edit),
     Copy("copy", Group.Edit),
@@ -59,7 +59,21 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     QuickInput("quick_input", Group.Panel),
     Emoji("emoji", Group.Panel),
     Voice("voice", Group.Panel),
+    Symbols("symbols", Group.Panel),
+    NumberPad("number_pad", Group.Panel),
+
+    /** 拆字, as a long press's U. */
+    Chaizi("chaizi", Group.Panel),
+
+    /* This and the two after it are the toolbar's, as [Handwriting] and [Floating] are: one action, one icon. */
     TradSimp("trad_simp", Group.Switch),
+    FullWidth("full_width", Group.Switch),
+    Punctuation("punctuation", Group.Switch),
+
+    /** 候选词注音 off, and back on in the style it last had. */
+    CandidateReading("candidate_reading", Group.Switch),
+    Handwriting("handwriting", Group.Switch),
+    Floating("floating", Group.Switch),
     ChooseKeyboard("choose_keyboard", Group.Switch),
 
     /** As 🌐's tap. */

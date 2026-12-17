@@ -19,7 +19,7 @@ use youmo_scene::kt::OMap;
 use youmo_scene::wire::{self, LayoutText};
 
 /// Android's `shortcut_mark_…`.
-pub const NAMES: [(KeyCommand, &str); 28] = [
+pub const NAMES: [(KeyCommand, &str); 36] = [
     (KeyCommand::SelectAll, "全选"),
     (KeyCommand::Copy, "复制"),
     (KeyCommand::Cut, "剪切"),
@@ -38,7 +38,15 @@ pub const NAMES: [(KeyCommand, &str); 28] = [
     (KeyCommand::QuickInput, "快速"),
     (KeyCommand::Emoji, "表情"),
     (KeyCommand::Voice, "语音"),
+    (KeyCommand::Symbols, "符号"),
+    (KeyCommand::NumberPad, "数字"),
+    (KeyCommand::Chaizi, "拆字"),
     (KeyCommand::TradSimp, "简繁"),
+    (KeyCommand::FullWidth, "全角"),
+    (KeyCommand::Punctuation, "标点"),
+    (KeyCommand::CandidateReading, "注音"),
+    (KeyCommand::Handwriting, "手写"),
+    (KeyCommand::Floating, "悬浮"),
     (KeyCommand::ChooseKeyboard, "键盘"),
     (KeyCommand::SwitchInputMethod, "切换"),
     (KeyCommand::ChooseInputMethod, "输入法"),

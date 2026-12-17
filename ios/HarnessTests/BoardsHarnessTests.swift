@@ -193,6 +193,40 @@ final class BoardsHarnessTests: HarnessCase {
         XCTAssertTrue(app.cells["emoji-1-0"].waitForExistence(timeout: 5), app.debugDescription)
     }
 
+    /// 0.8.0's: 符号面板 and 数字键盘 put what is typed in first; 拆字 is u, back on the letters; 候选词注音 says what it is now;
+    /// 手写, which iOS has not, does nothing.
+    func testPanelAndToggleCommands() throws {
+        try launch(options: "key_swipes=full/a.up\tsymbols\\nfull/s.up\tnumber_pad\\nfull/d.up\tchaizi\\nfull/f.up\tcandidate_reading"
+            + "\\nfull/g.up\thandwriting\\nfull/h.up\tfull_width")
+        swipe("h")
+        more()
+        until(app.buttons["more-full_width"], "label == '全角'")
+        app.buttons["more-close"].tap()
+        swipe("h")
+        type("hao")
+        swipe("a")
+        XCTAssertTrue(app.buttons["category-ascii"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(fieldText(), "好")
+        app.buttons["category-ascii"].tap()
+        app.buttons["symbol-@"].tap()
+        XCTAssertTrue(app.buttons["key-s"].waitForExistence(timeout: 5))
+        swipe("d")
+        XCTAssertEqual(preedit, "u")
+        type("niuniuniu")
+        XCTAssertEqual(app.buttons["cand-0"].label, "犇")
+        app.buttons["cand-0"].tap()
+        swipe("f")
+        XCTAssertTrue(app.staticTexts["notice"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["notice"].label, "候选词注音：拼音")
+        swipe("f")
+        until(app.staticTexts["notice"], "label == '候选词注音：关'")
+        let before = fieldText()
+        swipe("g")
+        XCTAssertEqual(fieldText(), before)
+        swipe("s")
+        XCTAssertTrue(app.buttons["key-1"].waitForExistence(timeout: 5))
+    }
+
     /// 打字时不触发编辑类滑动, on as installed: typing pinyin, G's down swipe does nothing and the code stays; straight
     /// after Space it runs.
     func testAnEditingSwipeWhileTypingDoesNothing() throws {

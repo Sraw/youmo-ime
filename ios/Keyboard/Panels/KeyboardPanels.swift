@@ -371,6 +371,16 @@ final class KeyboardPanels {
         flipped(on ? "单词提示：开" : "单词提示：关（逐个字母上屏）")
     }
 
+    /// The 候选词注音 command's: off, the style kept, or back on in it.
+    func flipCandidateReading() {
+        let key = "CandidateReading", lastKey = "candidate_reading_last"
+        let now = EngineOptions.set([key], in: Shared.settings)[key] ?? "Off"
+        let to = readingFlipped(now: now, last: Shared.settings?.string(forKey: lastKey) ?? "")
+        if to == "Off" { Shared.settings?.set(now, forKey: lastKey) }
+        Shared.settings?.set(to, forKey: key)
+        flipped("候选词注音：" + (["Pinyin": "拼音", "Zhuyin": "注音符号"][to] ?? "关"))
+    }
+
     /// 按键音 or 振动 as the keys have it (the settings page's switch, Android's names), lit on the bar.
     static func feedbackLit(_ key: String) -> Bool {
         feedbackOn(mode: feedbackMode(key), system: system(key))

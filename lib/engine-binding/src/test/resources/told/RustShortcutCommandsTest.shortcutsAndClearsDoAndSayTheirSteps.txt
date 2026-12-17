@@ -1,15 +1,15 @@
-menu SelectAll | éaé👨‍👩中a😀ab 0 16
- | éaé👨‍👩中a😀ab 0 16
- | éaé👨‍👩中a😀ab 0 16
- | éaé👨‍👩中a😀ab 0 16
-say FieldCleared false | éaé👨‍👩中a😀ab 0 16
- | éaé👨‍👩中a😀ab 0 16
+pass edit_menu | éaé👨‍👩中a😀ab 16 16
+ | éaé👨‍👩中a😀ab 16 16
+ | éaé👨‍👩中a😀ab 16 16
+ | éaé👨‍👩中a😀ab 16 16
+say FieldCleared false | éaé👨‍👩中a😀ab 16 16
+ | éaé👨‍👩中a😀ab 16 16
 before 10000;past;say FieldCleared true |  0 0
 read 1000 64 |  0 0
  |  0 0
 read 1000 64 |  0 0
 commit 😀 | 😀 2 2
-pass emoji | 😀 2 2
+pass candidate_reading | 😀 2 2
 read 1000 64 |  0 0
 before 10000 |  0 0
  |  0 0
@@ -54,8 +54,8 @@ before 10000;past;say FieldCleared true |  0 0
 read 1000 64 |  0 0
 before 10000;say FieldCleared true |  0 0
 before 10000;retype im |  0 0
-pass choose_keyboard |  0 0
+pass number_pad |  0 0
 before 10000;say NothingToRestore false |  0 0
  |  0 0
 commit 😀 | 😀 2 2
-35940 more, ac130a37d86eefa4953821d809006b57a28976b693ad4422a24008efdd378501
+35940 more, 7889f925e7851def5ceead529b195dcc34f04d052a63b9377be6315ecd380a0a

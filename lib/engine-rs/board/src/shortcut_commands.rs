@@ -147,7 +147,15 @@ fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
         | KeyCommand::QuickInput
         | KeyCommand::Emoji
         | KeyCommand::Voice
+        | KeyCommand::Symbols
+        | KeyCommand::NumberPad
+        | KeyCommand::Chaizi
         | KeyCommand::TradSimp
+        | KeyCommand::FullWidth
+        | KeyCommand::Punctuation
+        | KeyCommand::CandidateReading
+        | KeyCommand::Handwriting
+        | KeyCommand::Floating
         | KeyCommand::ChooseKeyboard
         | KeyCommand::SwitchInputMethod
         | KeyCommand::ChooseInputMethod

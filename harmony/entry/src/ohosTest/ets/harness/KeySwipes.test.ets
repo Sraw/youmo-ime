@@ -5,6 +5,7 @@ import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { CANDIDATE_READING, optionIn } from '../../../main/ets/common/InputMethods';
 
 // uat.py's slide: a key's width is the unit, down positive
 const UP = -1.5;
@@ -86,6 +87,34 @@ export default function keySwipesHarnessTest() {
         expect(one > 0 && one < 300).assertTrue();
         expect(two).assertEqual(one);
       }));
+    // 0.8.0's: what is typed put in first; 拆字 is u on full pinyin, from the number pad too
+    it('panelAndToggleCommands', 0, async () => harnessCase('KeySwipesHarness/panelAndToggleCommands', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes',
+        '@1\tfirst-up\nfull/a.up\tsymbols\nfull/s.up\tnumber_pad\nfull/d.up\tchaizi\nfull/f.up\tcandidate_reading']));
+      h.type('hao');
+      h.swipe('a', 0, UP);
+      const symbols = h.acts.board;
+      const first = field.text;
+      h.acts.showLayout('Text');
+      h.settle();
+      h.swipe('s', 0, UP);
+      const numbers = h.acts.board;
+      h.acts.chaizi();
+      h.settle();
+      const letters = h.acts.board;
+      const code = h.preedit();
+      h.acts.showLayout('Text');
+      h.swipe('f', 0, UP);
+      const reading = optionIn(Typing.settingsNow().options, CANDIDATE_READING);
+      h.close();
+      expect(symbols).assertEqual('Symbol');
+      expect(first).assertEqual('好');
+      expect(numbers).assertEqual('Number');
+      expect(letters).assertEqual('Text');
+      expect(code).assertEqual('u');
+      expect(reading).assertEqual('Pinyin');
+    }));
     // @Uat("KB-163")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb163
     it('swipeSelectUpALine', 0, async () => harnessCase('KeySwipesHarness/swipeSelectUpALine', async () => {

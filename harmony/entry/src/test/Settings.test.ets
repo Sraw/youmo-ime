@@ -12,7 +12,7 @@ import {
   CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearRequest, clearsAll, clearStatus,
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME,
   NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT, SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
-  USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
+  READING_LAST, USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
   VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
@@ -193,12 +193,15 @@ function unseen(): SeenFiles {
 export default function settingsTest() {
   describe('Settings', () => {
     it('the_bars_word_hint_and_habits_are_the_keyboards_picks_over_the_apps', 0, () => {
-      expect(JSON.stringify(BAR_KEYS)).assertEqual(JSON.stringify([storedAs(ENGLISH_SUGGEST), USE_HABITS]));
+      expect(JSON.stringify(BAR_KEYS)).assertEqual(JSON.stringify([storedAs(ENGLISH_SUGGEST), USE_HABITS, storedAs(CANDIDATE_READING)]));
       const app = new Map<string, preferences.ValueType>([[USE_HABITS, true]]);
-      const ime = new Map<string, preferences.ValueType>([[storedAs(ENGLISH_SUGGEST), 'False'], [USE_HABITS, false], [KEYBOARDS_SEEN, 0]]);
+      const ime = new Map<string, preferences.ValueType>([[storedAs(ENGLISH_SUGGEST), 'False'], [USE_HABITS, false],
+        [storedAs(CANDIDATE_READING), 'Zhuyin'], [READING_LAST, 'Pinyin'], [KEYBOARDS_SEEN, 0]]);
       const s = Settings.from((k: string, f: preferences.ValueType) => app.get(k) ?? f, (k: string, f: preferences.ValueType) => ime.get(k) ?? f);
       expect(optionIn(s.options, ENGLISH_SUGGEST)).assertEqual('False');
       expect(s.useHabits).assertFalse();
+      expect(optionIn(s.options, CANDIDATE_READING)).assertEqual('Zhuyin');
+      expect(s.readingLast).assertEqual('Pinyin');
     });
     it('the_column_menus_scroll_lists_is_the_keyboards_pick_while_it_stands', 0, () => {
       const app = new Map<string, preferences.ValueType>([[SCROLL_LISTS, 'app']]);

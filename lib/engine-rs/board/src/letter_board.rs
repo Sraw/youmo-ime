@@ -62,6 +62,43 @@ impl Sent {
     }
 }
 
+fn chaizi_code(kind: Layout, own: bool) -> Option<i32> {
+    let session = match kind {
+        Layout::Pinyin14 | Layout::Pinyin18 | Layout::Shuangpin14 | Layout::Shuangpin18 if own => im::PINYIN_KEYS_OWN,
+        Layout::Pinyin14 => im::PINYIN_KEYS,
+        Layout::Pinyin18 => im::PINYIN_KEYS18,
+        Layout::Shuangpin18 => im::SHUANGPIN_KEYS18,
+        Layout::Shuangpin14 => im::SHUANGPIN_KEYS14,
+        Layout::ShuangpinNine => im::SHUANGPIN_NINE,
+        _ => im::T9,
+    };
+    let at = codes::CHAIZI_KEYBOARDS.iter().position(|(s, _)| *s == session)?;
+    Some(codes::CHAIZI_U.0 + at as i32)
+}
+
+/// What the 拆字 command types on `im_name`'s keyboard `kind` (`own`: a layout of its own groups), nothing typed before
+/// it: a long press's U, or u where full pinyin's whole keyboard opens it. None where nothing does, `on` the setting's.
+pub fn chaizi_key(im_name: &str, kind: Layout, own: bool, on: bool) -> Option<i32> {
+    if !on {
+        return None;
+    }
+    match (im_name, kind) {
+        (im::PINYIN, Layout::Text) => Some('u' as i32),
+        (im::SHUANGPIN, Layout::Text | Layout::Shuangpin17) => Some('U' as i32),
+        (im::PINYIN, Layout::Pinyin14 | Layout::Pinyin18 | Layout::PinyinNine)
+        | (im::SHUANGPIN, Layout::Shuangpin14 | Layout::Shuangpin18 | Layout::ShuangpinNine) => chaizi_code(kind, own),
+        _ => None,
+    }
+}
+
+/// [chaizi_key] where the keyboard (`kind`, its [Layout]'s name) reads a long press's letter itself
+/// ([LetterBoard::picked]): that letter.
+pub fn chaizi_pick(im_name: &str, kind: &str, on: bool) -> Option<&'static str> {
+    let kind = Layout::ALL.into_iter().find(|l| format!("{l:?}") == kind)?;
+    let key = chaizi_key(im_name, kind, false, on)?;
+    Some(if key == 'u' as i32 { "u" } else { "U" })
+}
+
 /// One letter keyboard in use.
 pub struct LetterBoard {
     kind: Layout,
@@ -268,17 +305,7 @@ impl LetterBoard {
 
     /// The list's U: the session's 拆字 key.
     fn chaizi_u(&self) -> Option<Sent> {
-        let session = match self.kind {
-            _ if self.own.is_some() => im::PINYIN_KEYS_OWN,
-            Layout::Pinyin14 => im::PINYIN_KEYS,
-            Layout::Pinyin18 => im::PINYIN_KEYS18,
-            Layout::Shuangpin18 => im::SHUANGPIN_KEYS18,
-            Layout::Shuangpin14 => im::SHUANGPIN_KEYS14,
-            Layout::ShuangpinNine => im::SHUANGPIN_NINE,
-            _ => im::T9,
-        };
-        let at = codes::CHAIZI_KEYBOARDS.iter().position(|(s, _)| *s == session)?;
-        Sent::code(codes::CHAIZI_U.0 + at as i32)
+        Sent::code(chaizi_code(self.kind, self.own.is_some())?)
     }
 
     fn nine(&mut self, send: &str, now: Now) -> Option<Sent> {

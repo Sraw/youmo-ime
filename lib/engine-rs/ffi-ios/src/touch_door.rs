@@ -19,8 +19,9 @@ use youmo_board::swipe_slots::Way;
 #[cfg(test)]
 mod tests;
 
-/// What a swipe does here: a document proxy selects nothing and reaches no undo.
-pub const DONE: [KeyCommand; 21] = [
+/// What a swipe does here: a document proxy selects nothing and reaches no undo; handwriting and a floating
+/// keyboard are not here.
+pub const DONE: [KeyCommand; 27] = [
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
@@ -32,7 +33,13 @@ pub const DONE: [KeyCommand; 21] = [
     KeyCommand::Clipboard,
     KeyCommand::QuickInput,
     KeyCommand::Emoji,
+    KeyCommand::Symbols,
+    KeyCommand::NumberPad,
+    KeyCommand::Chaizi,
     KeyCommand::TradSimp,
+    KeyCommand::FullWidth,
+    KeyCommand::Punctuation,
+    KeyCommand::CandidateReading,
     KeyCommand::ChooseKeyboard,
     KeyCommand::SwitchInputMethod,
     KeyCommand::ChooseInputMethod,

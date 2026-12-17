@@ -191,13 +191,15 @@ pub(crate) fn sorted<'a>(marks: impl IntoIterator<Item = &'a String>) -> Vec<&'a
 /// The user's slots over [slot_preset]'s. Stored as text: `@1<TAB>orientation`, then `key.up|down|left|right<TAB>value` (`first`,
 /// `none`, `text:`…, `vtext:`…, or a command's key), a command drawn as text followed by `key.up|down.look<TAB>text`,
 /// and a text or such a command with its own label by `key.up|down.label<TAB>`…. A slot at its preset is not stored; a
-/// line that does not parse is skipped.
+/// line that does not parse is skipped, a command this version does not know kept as it is and read as the preset.
 #[derive(Clone, Debug, Default)]
 pub struct SwipeSlots {
     orientation: SwipeOrientation,
     table: OMap<String, SwipeSlot>,
     // one-time copies done ([COPIED] lines, which older builds skip); kept by every change
     copied: HashSet<String>,
+    // a later version's commands, as stored (the line's value, as text or not, its label), till the way is set
+    later: OMap<String, (String, bool, Option<String>)>,
 }
 
 // the marks are no setting: a list reset is the default with them or without
@@ -266,6 +268,7 @@ impl SwipeSlots {
 
     pub fn set_way(&mut self, key: &str, way: Way, slot: SwipeSlot) {
         let name = way_name(key, way);
+        self.later.retain(|(n, _)| *n != name);
         if slot == preset_of(key, way, self.orientation) {
             self.table.retain(|(n, _)| *n != name);
         } else {
@@ -277,6 +280,7 @@ impl SwipeSlots {
     pub fn reset(&mut self, keys: &[&str]) {
         let names: HashSet<String> = keys.iter().flat_map(|k| Way::ALL.map(|w| way_name(k, w))).collect();
         self.table.retain(|(name, _)| !names.contains(name));
+        self.later.retain(|(name, _)| !names.contains(name));
     }
 
     /// `up` None all four, as ime-core's `withAll`: 设为长按首选、设为空.
@@ -317,7 +321,8 @@ impl SwipeSlots {
             .collect();
         self.orientation = self.orientation.flipped();
         self.table.retain(|(name, _)| !is_function(before_dot(name)));
-        for (name, _) in &mut self.table {
+        self.later.retain(|(name, _)| !is_function(before_dot(name)));
+        for name in self.table.iter_mut().map(|s| &mut s.0).chain(self.later.iter_mut().map(|s| &mut s.0)) {
             let flipped = match Way::of_name(name) {
                 Some(Way::Up) => Way::Down,
                 Some(Way::Down) => Way::Up,
@@ -335,6 +340,7 @@ impl SwipeSlots {
     pub fn apply(&mut self, orientation: SwipeOrientation) {
         self.orientation = orientation;
         self.table.clear();
+        self.later.clear();
     }
 
     pub fn mark_copied(&mut self, mark: &str) {
@@ -357,6 +363,15 @@ impl SwipeSlots {
                 out += &format!("\n{name}{LABEL}\t{}", escape(label));
             }
         }
+        for (name, (value, as_text, label)) in &self.later {
+            out += &format!("\n{name}\t{value}");
+            if *as_text {
+                out += &format!("\n{name}{LOOK}\t{AS_TEXT}");
+            }
+            if let Some(label) = label {
+                out += &format!("\n{name}{LABEL}\t{}", escape(label));
+            }
+        }
         out
     }
 
@@ -371,6 +386,7 @@ impl SwipeSlots {
     pub fn parse(text: &str) -> Self {
         let mut orientation = SwipeOrientation::FirstUp;
         let mut table = OBuild::new();
+        let mut later = OBuild::new();
         let mut as_text = HashSet::new();
         let mut labels = HashMap::new();
         let mut copied = HashSet::new();
@@ -389,6 +405,8 @@ impl SwipeSlots {
             } else if Way::of_name(name).is_some() {
                 if let Some(slot) = parse_value(value) {
                     table.put(name.to_string(), slot);
+                } else if is_command_key(value) {
+                    later.put(name.to_string(), value.to_string());
                 }
             } else if let Some(of) = name.strip_suffix(LOOK) {
                 if value == AS_TEXT {
@@ -401,6 +419,14 @@ impl SwipeSlots {
             }
         }
         let mut table = table.done();
+        // a way both know and do not is this version's
+        let later = later.done().into_iter().filter(|(name, _)| oget(&table, name.as_str()).is_none());
+        let later = later
+            .map(|(name, value)| {
+                let (drawn, label) = (as_text.contains(name.as_str()), labels.remove(name.as_str()));
+                (name, (value, drawn, label))
+            })
+            .collect();
         // before the preset is dropped: a preset's command drawn as text is a setting
         for (name, slot) in &mut table {
             // a label is kept on a text, or on a command drawn as text, alone
@@ -420,7 +446,7 @@ impl SwipeSlots {
                     && (way.vertical() || !is_function(before_dot(name)))
             })
         });
-        Self { orientation, table, copied }
+        Self { orientation, table, copied, later }
     }
 }
 
@@ -433,6 +459,11 @@ fn value_of(slot: &SwipeSlot) -> String {
         }
         SwipeSlot::Command { command, .. } => command.key().into(),
     }
+}
+
+/// Of a command's shape: what a later version may store where this one knows none.
+fn is_command_key(value: &str) -> bool {
+    !value.is_empty() && value.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
 }
 
 fn parse_value(value: &str) -> Option<SwipeSlot> {
@@ -535,5 +566,44 @@ pub fn put_shortcuts(slots: &mut SwipeSlots, shortcuts: &KeyShortcuts, shortcut_
         } else {
             slots.set(name, shortcut_up, slot);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_command_is_read_back_as_stored() {
+        for (command, key, _) in KeyCommand::ALL {
+            let stored = format!("@1\tfirst-up\nfull/q.up\t{key}\nfull/q.up.look\ttext\nfull/w.down\t{key}");
+            let slots = SwipeSlots::parse(&stored);
+            assert_eq!(slots.resolve("full/q", true), SwipeSlot::Command { command, as_text: true, label: None });
+            assert_eq!(slots.resolve("full/w", false), SwipeSlot::from(KeyShortcut::Command(command)));
+            assert_eq!(slots.serialize(), stored);
+        }
+    }
+
+    #[test]
+    fn a_later_versions_command_is_kept_till_its_way_is_set() {
+        let stored =
+            "@1\tfirst-up\nfull/a.up\tnext_thing\nfull/a.up.look\ttext\nfull/a.up.label\t新\nfull/b.left\tthing2";
+        let slots = || SwipeSlots::parse(stored);
+        assert_eq!(slots().resolve("full/a", true), SwipeSlot::First, "read as the preset");
+        assert!(!slots().is_set("full/a", true));
+        assert_eq!(slots().serialize(), stored);
+        let other = |edit: &dyn Fn(&mut SwipeSlots)| {
+            let mut s = slots();
+            edit(&mut s);
+            s.serialize()
+        };
+        assert_eq!(
+            other(&|s| s.set("full/c", true, SwipeSlot::Empty)),
+            "@1\tfirst-up\nfull/c.up\tnone\nfull/a.up\tnext_thing\nfull/a.up.look\ttext\nfull/a.up.label\t新\nfull/b.left\tthing2"
+        );
+        assert_eq!(other(&|s| s.set("full/a", true, SwipeSlot::First)), "@1\tfirst-up\nfull/b.left\tthing2");
+        assert_eq!(other(&|s| s.reset(&["full/a", "full/b"])), "@1\tfirst-up");
+        assert_eq!(other(&|s| s.apply(SwipeOrientation::FirstDown)), "@1\tfirst-down");
+        assert!(other(&|s| s.flip_all(&[])).contains("\nfull/a.down\tnext_thing"), "turned with its key");
     }
 }

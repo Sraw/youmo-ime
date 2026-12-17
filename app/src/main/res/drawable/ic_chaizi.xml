@@ -1,0 +1,10 @@
+<!-- 品, three parts of one character: the 拆字 command -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M8,3h8v8H8ZM10,5v4h4V5ZM3,13h8v8H3ZM5,15v4h4v-4ZM13,13h8v8h-8ZM15,15v4h4v-4Z" />
+</vector>
