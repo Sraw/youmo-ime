@@ -172,6 +172,17 @@ object RustNoticePlace {
         room.left.toDouble(), room.top.toDouble(), room.right.toDouble(), room.bottom.toDouble(), width.toDouble(), height.toDouble(),
     )?.let { CodeStripPlacement.Place(it[0].toInt(), it[1].toInt(), it[2] != 0.0) } ?: CodeStripPlacement.Place(board.left, board.top, below = false)
 
+    /** The strip's top with the input method's label alone in it, off the [notice] up: past it where the usual place, [at], meets it; null for no room. */
+    @Suppress("LongParameterList")
+    fun labelTop(at: CodeStripPlacement.Place, width: Int, height: Int, notice: Box, gap: Int, room: Box): Int? {
+        val told = KeyPolicyDoor.figures(
+            19, at.x.toDouble(), at.y.toDouble(), figure(at.below), width.toDouble(), height.toDouble(),
+            notice.left.toDouble(), notice.top.toDouble(), notice.right.toDouble(), notice.bottom.toDouble(), gap.toDouble(),
+            room.left.toDouble(), room.top.toDouble(), room.right.toDouble(), room.bottom.toDouble(),
+        ) ?: return at.y
+        return told[1].toInt().takeIf { told[0] != 0.0 }
+    }
+
     fun stripBeside(left: Int, right: Int, petLeft: Int, petRight: Int): Pair<Int, Int> =
         KeyPolicyDoor.figures(3, left.toDouble(), right.toDouble(), petLeft.toDouble(), petRight.toDouble())
             ?.let { it[0].toInt() to it[1].toInt() } ?: (left to right)

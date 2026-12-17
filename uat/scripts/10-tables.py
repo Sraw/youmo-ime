@@ -190,12 +190,15 @@ def tbl11h(d):
     offer(d, "汪小明 iije", "给出「汪小明」")
     rest = remember(d).find(text="撤销", where="all")
     check(rest is not None, "记住后的提示没有撤销")
-    d.switch_im("拼音")
-    # the switch's 「拼」 tag lifts the strip for a moment: a tap aimed at it there falls on the page once it is down
-    d.wait(lambda x: (n := x.find(text="撤销", where="all")) and n.c[1] == rest.c[1], timeout=2, step=0.1,
-           what="切到拼音后提示条上的撤销")
-    d.shot("full", "切到拼音后：记住了的提示条还在，带撤销")
-    d.tap(rest.c, 0.8)
+    globe = d.keys()["globe"]
+    # in one go, to tap while the switch's 「拼」 tag is up (a second): it must leave the strip where it was
+    shot = "/data/local/tmp/uat-11h.png"
+    d.sh(f"input tap {globe[0]} {globe[1]}; sleep 0.1; screencap -p {shot}; input tap {rest.c[0]} {rest.c[1]}")
+    d.shot("full", "切到拼音后：「拼」的小标签出来，提示条还在原处，带撤销", png=d.adb("exec-out", "cat", shot, binary=True))
+    d.sh(f"rm {shot}")
+    d._keys = None
+    time.sleep(0.8)
+    check("拼音" in d.im_label(), f"地球键没切到拼音：{d.im_label()}")
     d.expect_field("汪小明")
     d.switch_im("五笔")
     d.clear()

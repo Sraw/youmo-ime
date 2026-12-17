@@ -54,6 +54,10 @@ class PreeditComponent(private val floats: Boolean = false) : TypedComponent<Pre
 
     private var shown = ""
 
+    /** No code, nor a line to tap: the input method's name for a moment, or a prompt before anything is typed. */
+    var label = false
+        private set
+
     // drawn again as the code moves into the field or out of it
     private var last: HostEvent.InputPanel? = null
 
@@ -65,6 +69,7 @@ class PreeditComponent(private val floats: Boolean = false) : TypedComponent<Pre
         // the code in the app's field is not drawn here too: aux and the syllables are
         val drawn = service.forStrip(data)
         shown = drawn.preedit.toString()
+        label = data.preedit.isEmpty() && drawn.auxDown.isEmpty() && !drawn.auxUp.isEmpty()
         ui.notice = service.keptLine?.length ?: 0
         ui.update(drawn)
         onShown?.invoke()
