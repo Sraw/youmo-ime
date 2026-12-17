@@ -20,6 +20,8 @@ pub mod learner;
 pub mod learning_ops;
 pub mod lexicon;
 pub mod load_error;
+#[cfg(test)]
+mod phrases_typed;
 pub mod queries;
 pub mod settings;
 pub mod shelf;

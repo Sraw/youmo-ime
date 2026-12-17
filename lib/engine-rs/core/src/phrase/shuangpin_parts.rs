@@ -262,6 +262,32 @@ mod tests {
         assert_eq!(p.readings(&long).len(), MAX_READINGS);
     }
 
+    #[test]
+    fn only_whole_keys_read_as_the_scheme_spells_them() {
+        let p = parts("ZIRANMA");
+        assert_eq!(p.readings("nqnqnq"), ["niuniuniu"]);
+        // a key alone at the end is no syllable
+        for typed in ["nqn", ""] {
+            assert!(p.readings(typed).is_empty(), "{typed}");
+        }
+        // 小鹤's jv is ju mistyped: no reading here
+        assert!(parts("XIAOHE").readings("jv").is_empty());
+    }
+
+    // xian is xian or xi an: the 2^25 cuts of a spelling that ends in no syllable would never finish
+    #[test]
+    fn a_spelling_that_ends_in_no_syllable_is_no_work() {
+        struct Any;
+        impl PartsLookup for Any {
+            fn of(&self, letters: &str) -> Vec<(String, String)> {
+                vec![("口".into(), letters.into())]
+            }
+        }
+        let p = ShuangpinParts::new(scheme("ZIRANMA"), Any);
+        assert_eq!(p.spelling("niuniu").unwrap(), ["niu", "niu"]);
+        assert_eq!(p.spelling(&("xian".repeat(25) + "q")), None);
+    }
+
     // 乱序17's H is h and p both: haha and papa are one key string
     // @Uat("SP-89")
     #[test]

@@ -237,3 +237,92 @@ impl<'a> BigEndianInput<'a> {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const DEPTH: usize = 1000;
+    const LEAVES: usize = 2048;
+
+    // a trie of one path [DEPTH] deep ending in [leaves] children, each a key with an empty rest, as cedar saves it
+    fn chain(leaves: u8) -> Vec<u8> {
+        const A: i32 = b'a' as i32;
+        // base, check, sibling, child
+        let mut nodes = vec![(0, -1, 0, 0); LEAVES + 256];
+        nodes[0].3 = 1;
+        nodes[1] = (0, 0, A as u8, 0);
+        let path: Vec<usize> = std::iter::once(A as usize).chain((2..=DEPTH).map(|i| 256 + i)).collect();
+        nodes[path[0]].1 = 0;
+        for w in path.windows(2) {
+            nodes[w[0]].0 = w[1] as i32 ^ A;
+            nodes[w[0]].3 = A as u8;
+            nodes[w[1]].1 = w[0] as i32;
+        }
+        let bottom = path[DEPTH - 1];
+        nodes[bottom].0 = LEAVES as i32;
+        nodes[bottom].3 = 1;
+        for label in 1..=leaves {
+            let next = if label < leaves { label + 1 } else { 0 };
+            nodes[LEAVES + label as usize] = (-1, bottom as i32, next, 0);
+        }
+        saved(&nodes, &[0; 6])
+    }
+
+    // base, check, sibling and child of each node
+    fn saved(nodes: &[(i32, i32, u8, u8)], tail: &[u8]) -> Vec<u8> {
+        let mut out = Vec::new();
+        out.extend_from_slice(&(tail.len() as i32).to_be_bytes());
+        out.extend_from_slice(&(nodes.len() as i32).to_be_bytes());
+        out.extend_from_slice(tail);
+        for n in nodes {
+            out.extend_from_slice(&i32::to_be_bytes(n.0));
+            out.extend_from_slice(&i32::to_be_bytes(n.1));
+        }
+        out.extend_from_slice(&[0; 12]);
+        out.extend(nodes.iter().flat_map(|n| [n.2, n.3]));
+        out.resize(out.len() + (nodes.len() >> 8) * 20, 0);
+        out
+    }
+
+    // 255 keys sharing a path of 1000 are a quarter of a megabyte from a file of 23 KB
+    #[test]
+    fn keys_sharing_a_long_path_come_to_no_more_than_a_few_times_the_trie() {
+        let lengths = |leaves: u8| {
+            let mut out = Vec::new();
+            let bytes = chain(leaves);
+            let trie = LibimeTrie::read(&mut BigEndianInput::new(&bytes, 0)).expect("a trie");
+            trie.for_each(&mut |key, _| out.push(key.len())).map(|()| out).map_err(|e| e.0)
+        };
+        assert_eq!(lengths(20), Ok(vec![DEPTH + 1; 20]));
+        assert!(lengths(255).is_err_and(|e| e.contains("keys come to more than")));
+    }
+    fn keys(trie: &[u8]) -> Result<Vec<(Vec<u8>, i32)>, String> {
+        let mut out = Vec::new();
+        let trie = LibimeTrie::read(&mut BigEndianInput::new(trie, 0)).expect("a trie");
+        trie.for_each(&mut |key, value| out.push((key.to_vec(), value))).map(|()| out).map_err(|e| e.0)
+    }
+
+    #[test]
+    fn what_cedar_marks_erased_or_empty_is_no_key() {
+        // labels 2 to 6 under the root, each a key with an empty rest
+        let values = [7, NO_VALUES[0], NO_VALUES[1], NO_VALUES[2], NO_VALUES[3]];
+        let mut tail = vec![0];
+        let mut nodes = vec![(0, -1, 0, 1), (0, 0, 2, 0)];
+        for (i, value) in values.iter().enumerate() {
+            let next = if i + 1 < values.len() { i as u8 + 3 } else { 0 };
+            nodes.push((-(tail.len() as i32), 0, next, 0));
+            tail.push(0);
+            tail.extend_from_slice(&i32::to_le_bytes(*value));
+        }
+        assert_eq!(keys(&saved(&nodes, &tail)), Ok(vec![(vec![2], 7)]));
+    }
+
+    #[test]
+    fn a_trie_that_loops_back_to_its_root_is_refused() {
+        // root, placeholder 1, then node 2, whose child is the root again
+        let nodes = [(0, 2, 0, 1), (0, 0, 2, 0), (2, 0, 0, 2)];
+        let refused = keys(&saved(&nodes, &[])).unwrap_err();
+        assert!(refused.contains("node 0 is not a child of 2"), "{refused}");
+    }
+}

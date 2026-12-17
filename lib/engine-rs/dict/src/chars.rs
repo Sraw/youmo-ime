@@ -407,6 +407,79 @@ mod tests {
         assert_eq!(read.order_keys('十' as i32), Some(units("hs")));
     }
 
+    // as Unicode 17.0's files have them
+    const RADICAL_STROKES: &str = "\
+        # Unihan_IRGSources.txt\n\
+        U+4E7E\tkRSUnicode\t5.10\nU+4E7E\tkTotalStrokes\t11\n\
+        U+548C\tkIRG_GSource\tG0-3A4D\nU+548C\tkRSUnicode\t30.5\nU+548C\tkTotalStrokes\t8\n\
+        U+6253\tkRSUnicode\t64.2\nU+6253\tkTotalStrokes\t5\n\
+        U+6C5F\tkRSUnicode\t85.3\nU+6C5F\tkTotalStrokes\t6\n\
+        U+884C\tkRSUnicode\t144.0\nU+884C\tkTotalStrokes\t6\n\
+        U+8BF4\tkRSUnicode\t149'.7\nU+8BF4\tkTotalStrokes\t9\n\
+        U+8D62\tkRSUnicode\t154'.13\nU+8D62\tkTotalStrokes\t17\n\
+        U+8349\tkRSUnicode\t140.6\nU+8349\tkTotalStrokes\t9 10\n\
+        U+6155\tkRSUnicode\t61.11\nU+6155\tkTotalStrokes\t14\n\
+        U+20000\tkRSUnicode\t1.2 1.3\n";
+    const RADICALS: &str = "\
+        # CJKRadicals.txt\n1; 2F00; 4E00\n5; 2F04; 4E59\n30; 2F1D; 53E3\n61; 2F3C; 5FC3\n64; 2F3F; 624B\n\
+        85; 2F54; 6C34\n140; 2F8B; 8278\n144; 2F8F; 884C\n149; 2F94; 8A00\n149'; 2EC8; 8BA0\n154'; 2EC9; 8D1D\n";
+    const CHAIZI: &str = "江\t水 工\t氵 工\n打\t手 丁\t扌 丁\t才 丁\n行\t彳 亍\n和\t禾 口\n说\t言 兑\t讠 兑\n\
+        赢\t亡 口 月 贝 凡\n草\t草 早\t艸 早\t艹 早\n慕\t莫 心\t莫 小 丶\n一\t一\nab\ta b\n";
+
+    #[test]
+    fn a_characters_card_is_as_the_mainland_writes_it() {
+        let mut i = Info::default();
+        i.unihan(RADICAL_STROKES, "u").unwrap();
+        i.radicals(RADICALS, "r").unwrap();
+        i.chaizi(CHAIZI);
+        i.rime_strokes("...\n𠀀\thspn\n");
+        i.orders("# 字  shapes\n江\tD D T H S H\r\n\n行\tP P S H H SG\r\n", "o").unwrap();
+        let bytes = i.build().unwrap();
+        let read = CharInfo::open(&bytes, true).unwrap();
+        let orders = |codes: &str| Some(StrokeShape::parse(codes).unwrap());
+        let cards = [
+            ("江", "氵", 6, "氵 工", orders("D D T H S H")),
+            ("打", "扌", 5, "扌 丁", None),
+            ("草", "艹", 9, "艹 早", None),
+            ("慕", "心", 14, "莫 心", None),
+            ("说", "讠", 9, "讠 兑", None),
+            ("赢", "贝", 17, "亡 口 月 贝 凡", None),
+            ("和", "口", 8, "禾 口", None),
+            ("行", "行", 6, "彳 亍", orders("P P S H H SG")),
+            ("乾", "乙", 11, "", None),
+            // Unihan has no count of it: the stroke order's
+            ("𠀀", "一", 4, "", None),
+        ];
+        for (c, radical, strokes, parts, order) in &cards {
+            let card = read.of(one_char(c).unwrap() as i32).unwrap_or_else(|| panic!("no {c}"));
+            let shown = card.parts.unwrap_or_default().join(" ");
+            assert_eq!((card.radical.as_str(), card.strokes, shown.as_str()), (*radical, *strokes, *parts), "{c}");
+            assert_eq!(card.order, *order, "{c}");
+        }
+        assert_eq!(read.size(), cards.len());
+        // 行 ends 竖钩, the kind 竖 as the standard counts it
+        assert_eq!(read.order_keys('行' as i32), Some(units("ppshhs")));
+        assert_eq!(read.order_keys('打' as i32), None);
+        for none in ['a', '一'] {
+            assert!(read.of(none as i32).is_none());
+        }
+    }
+
+    #[test]
+    fn a_bad_line_says_where() {
+        let unihan = |text: &str| Info::default().unihan(text, "u").unwrap_err().0;
+        assert!(unihan("U+6C5F\tkRSUnicode\t85.3\nU+XYZ\tkRSUnicode\t1.0").starts_with("u:2: "));
+        assert!(unihan("U+6C5F\tkRSUnicode\tx.3").contains("not a radical"));
+        assert!(unihan("U+6C5F\tkTotalStrokes\t0").contains("not a count"));
+        assert!(Info::default().radicals("85; 2F54", "r").unwrap_err().0.contains("not a radical line"));
+        let order = |text: &str| Info::default().orders(text, "o").unwrap_err().0;
+        let shape = order("# a comment\n江\tD D T H S H\n行\tP P S H H Z");
+        assert!(shape.starts_with("o:3: ") && shape.contains("not a stroke's shape: Z"), "{shape}");
+        for text in ["江\t441121", "江河\tD", "江", "江\t "] {
+            assert!(order(text).starts_with("o:1: "), "{text}");
+        }
+    }
+
     #[test]
     fn an_order_unlike_the_others_needs_a_note_and_a_note_needs_one() {
         let odd = |line: &str| {

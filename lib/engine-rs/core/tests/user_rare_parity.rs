@@ -215,3 +215,18 @@ fn a_save_refused_changes_nothing() {
     assert_eq!(before, e.choice().format());
     assert!(e.undo(undo), "a step not saved is still taken back");
 }
+
+// 单字 of the dictionary and 笔画's list the same characters
+#[test]
+fn a_character_no_reading_knows_counts_once_in_its_group_however_many_lists_have_it() {
+    let pinyin = std::fs::read(parity("rare-pinyin.data")).expect("parity/user/rare-pinyin.data");
+    let data = PinyinData::open(&pinyin, true).expect("the data opens");
+    let level_bytes = std::fs::read(parity("rare-levels.data")).expect("parity/user/rare-levels.data");
+    let levels = CharLevels::open(&level_bytes, true).expect("the levels open");
+    let unread = (0x3400..0x30000)
+        .find(|&cp| levels.of(cp) == Some(Level::L3) && data.char_readings.of(cp, false).is_empty())
+        .expect("one of no reading");
+    let group = Level::GRID.iter().position(|&l| l == Level::L3).unwrap();
+    let grid = RareGrid::copy(&levels, &data.char_readings, [unread, unread], |_| true);
+    assert_eq!((grid.unread[group], grid.unread.iter().sum::<i32>()), (1, 1));
+}

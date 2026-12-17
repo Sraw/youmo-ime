@@ -98,3 +98,49 @@ fn word(line: &str) -> Option<Word> {
     let score = java_float(f[2]).filter(|s| s.is_finite() && *s <= 0.0)?;
     Some(Word { entry: word_text::entry(f[0], f[1])?, score })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::user::fixture::entry;
+
+    fn read(text: &str) -> Result<WordPack, String> {
+        parse(text.lines(), "p.words").map_err(|e| e.to_string())
+    }
+
+    #[test]
+    fn a_pack_names_its_layer_and_scores_its_words() {
+        let pack = "\u{FEFF}# youmo words 1\n# layer: 2026q1\n# from the pipeline\n\n搭子\tda'zi\t-5.6\n绿 lü -4\n";
+        let words =
+            vec![Word { entry: entry("搭子", "da zi"), score: -5.6 }, Word { entry: entry("绿", "lv"), score: -4.0 }];
+        assert_eq!(read(pack), Ok(WordPack { layer: "2026q1".into(), words }));
+        assert_eq!(read("# youmo words 1\n").map(|p| p.layer), Ok(DEFAULT_LAYER.into()));
+        assert!(is_pack("\u{FEFF}# youmo words 1\r"));
+        // a later version is a pack still, so it is not taken for a dictionary
+        assert!(is_pack("# youmo words 2") && !is_pack("你 ni 0"));
+    }
+
+    #[test]
+    fn what_is_not_a_pack_says_where() {
+        let long = format!("# layer: {}", "x".repeat(65));
+        let long_name = format!("bad layer name \"{}\"", "x".repeat(65));
+        let word = "expected \"word pin'yin log10P\"";
+        let rows = [
+            (1, "not a word pack: expected \"# youmo words 1\"", "你 ni 0"),
+            (1, "a word pack of another version: expected \"# youmo words 1\"", "# youmo words 2\n搭子 da'zi -1"),
+            (1, "not a word pack: empty", ""),
+            (2, "bad layer name \"a b\"", "# youmo words 1\n# layer: a b"),
+            (2, "bad layer name \"\"", "# youmo words 1\n# layer:"),
+            (2, "bad layer name \"a,b\"", "# youmo words 1\n# layer: a,b"),
+            (2, &long_name, &format!("# youmo words 1\n{long}")),
+            (3, word, "# youmo words 1\n搭子 da'zi -1\n搭子 da'zi"),
+            (2, word, "# youmo words 1\n搭子 da'zi 0.5"),
+            (2, word, "# youmo words 1\n搭子 da'zi NaN"),
+            (2, word, "# youmo words 1\n搭子 da -1"),
+            (2, word, "# youmo words 1\n搭子 xx'zi -1"),
+        ];
+        for (line, message, text) in rows {
+            assert_eq!(read(text), Err(format!("p.words:{line}: {message}")), "{text}");
+        }
+    }
+}

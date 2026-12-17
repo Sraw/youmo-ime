@@ -10,6 +10,7 @@ use std::path::Path;
 use youmo_engine::pinyin::{ShuangpinScheme, syllables};
 
 const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../ime-core/src/testFixtures/resources/engine-data");
+const PARITY: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/user");
 
 fn pinyin(words: &[(&str, &str, f32)]) -> Vec<u8> {
     let mut b = PinyinBuilder::new(&["base".into()]).unwrap();
@@ -57,6 +58,71 @@ fn shuangpin() -> Vec<u8> {
     out.into_bytes()
 }
 
+/// What the user model's own tests read: 你 好 吗 seen after each other, 了 and 行 at two readings.
+fn user_words() -> Vec<u8> {
+    let mut b = PinyinBuilder::new(&["base".into()]).unwrap();
+    for (word, prob, backoff) in [
+        ("<unk>", -7.0, 0.0),
+        ("你", -2.0, -0.5),
+        ("好", -2.5, 0.0),
+        ("吗", -3.5, 0.0),
+        ("你好", -3.0, 0.0),
+        ("了", -2.0, 0.0),
+        ("解", -3.0, 0.0),
+        ("行", -2.0, 0.0),
+    ] {
+        b.model.unigram(word, prob, backoff).unwrap();
+    }
+    b.model.ngram(&["你", "好"], -0.5, 0.0).unwrap();
+    b.model.ngram(&["好", "吗"], -1.0, 0.0).unwrap();
+    b.model.ngram(&["你", "好", "吗"], -0.1, 0.0).unwrap();
+    for (word, reading) in [
+        ("你", "ni"),
+        ("好", "hao"),
+        ("吗", "ma"),
+        ("你好", "ni hao"),
+        ("了", "le"),
+        ("了", "liao"),
+        ("解", "jie"),
+        ("行", "hang"),
+        ("行", "xing"),
+    ] {
+        b.entry(word, reading.split(' ').map(|s| syllables().id(s)).collect(), 0.0, 0).unwrap();
+    }
+    b.build(&[]).unwrap()
+}
+
+/// What readings of bare texts are tested on: 江 and 河 in words alone, 儿 read r and 了 liao only inside words,
+/// 𠀀 beyond the basic plane.
+fn polyphones() -> Vec<u8> {
+    let mut b = PinyinBuilder::new(&["base".into()]).unwrap();
+    for (word, prob) in [("<unk>", -7.0), ("行", -2.0), ("银", -3.0), ("银行", -3.0), ("好", -2.5), ("西安", -3.0)]
+    {
+        b.model.unigram(word, prob, 0.0).unwrap();
+    }
+    for (word, reading, weight) in [
+        ("行", "hang", -1.0),
+        ("行", "xing", 0.0),
+        ("银", "yin", 0.0),
+        ("银行", "yin hang", 0.0),
+        ("好", "hao", 0.0),
+        ("银河", "yin he", 0.0),
+        ("江河", "jiang he", 0.0),
+        ("西安", "xi an", 0.0),
+        ("这", "zhe", 0.0),
+        ("儿", "er", 0.0),
+        ("这儿", "zhe r", 0.0),
+        ("𠀀", "qiu", 0.0),
+        ("𠀀儿", "ba r", 0.0),
+        ("了", "le", 0.0),
+        ("解", "jie", 0.0),
+        ("了解", "liao jie", 0.0),
+    ] {
+        b.entry(word, reading.split(' ').map(|s| syllables().id(s)).collect(), weight, 0).unwrap();
+    }
+    b.build(&[]).unwrap()
+}
+
 #[test]
 fn the_kotlin_tests_data_is_what_this_builds() {
     let words = [
@@ -95,16 +161,18 @@ fn the_kotlin_tests_data_is_what_this_builds() {
         en.unigram(word, prob, backoff).unwrap();
     }
     let record = std::env::var_os("PARITY_RECORD").is_some_and(|v| v == "1");
-    for (name, made) in [
-        ("words.data", pinyin(&words)),
-        ("ni.data", pinyin(&ni)),
-        ("xi.data", pinyin(&xi)),
-        ("trad.data", pinyin(&trad)),
-        ("english.data", english::build(&en).unwrap()),
-        ("charlevels.data", char_levels()),
-        ("shuangpin.tsv", shuangpin()),
+    for (dir, name, made) in [
+        (DIR, "words.data", pinyin(&words)),
+        (DIR, "ni.data", pinyin(&ni)),
+        (DIR, "xi.data", pinyin(&xi)),
+        (DIR, "trad.data", pinyin(&trad)),
+        (DIR, "english.data", english::build(&en).unwrap()),
+        (DIR, "charlevels.data", char_levels()),
+        (DIR, "shuangpin.tsv", shuangpin()),
+        (PARITY, "words.data", user_words()),
+        (PARITY, "polyphones.data", polyphones()),
     ] {
-        let file = Path::new(DIR).join(name);
+        let file = Path::new(dir).join(name);
         if record {
             std::fs::write(&file, &made).unwrap();
         }

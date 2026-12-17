@@ -702,7 +702,7 @@ fn remove(l: &mut LearnLog, items: &[ListedItem]) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::super::assets::files::SENTENCE_MODEL;
     use super::super::assets::{Blobs, Bytes};
     use super::super::dump::{DumpBlobs, with_engines};
@@ -712,7 +712,7 @@ mod tests {
     use crate::session::habit_order::PUT_FIRST;
     use std::path::PathBuf;
 
-    pub(super) fn fixture<R>(f: impl FnOnce(&mut Engines<'_>) -> R) -> R {
+    pub(in crate::runtime) fn fixture<R>(f: impl FnOnce(&mut Engines<'_>) -> R) -> R {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
         let buf = std::fs::read(dir.join("fixture.data")).expect("fixture.data");
         let data = PinyinData::open(&buf, true).expect("the fixture opens");

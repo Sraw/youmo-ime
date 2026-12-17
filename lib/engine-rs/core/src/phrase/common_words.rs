@@ -627,4 +627,123 @@ mod tests {
         let read = CommonWords::parse(line, &|_| HashMap::new());
         assert_eq!(read.words.words, [word("米字旁", &["米", "米字旁", "糸", "一", "二", "三", "四", "五", "六"])]);
     }
+
+    fn read(text: &str) -> Read {
+        CommonWords::parse(text, &|_| HashMap::new())
+    }
+
+    fn listed(words: &CommonWords) -> Vec<String> {
+        words.words.iter().map(|w| format!("{}[{}] {}", w.text, w.pinyin(), w.replacements.join(" "))).collect()
+    }
+
+    fn of(text: &str) -> CommonWords {
+        let read = read(text);
+        assert_eq!(read.skipped, []);
+        read.words
+    }
+
+    fn problems(read: &Read) -> Vec<(usize, Problem)> {
+        read.skipped.iter().map(|s| (s.line, s.problem)).collect()
+    }
+
+    #[test]
+    fn words_without_a_reading_are_asked_for_once_all_together() {
+        let asked = std::cell::RefCell::new(Vec::new());
+        let read = CommonWords::parse("米字旁 米\n木字旁 木\n米字旁 糸\n", &|texts| {
+            asked.borrow_mut().push(texts.to_vec());
+            HashMap::from([("米字旁".into(), Some("mi zi pang".into())), ("木字旁".into(), None)])
+        });
+        assert_eq!(*asked.borrow(), [["米字旁", "木字旁"]]);
+        assert_eq!(listed(&read.words), ["米字旁[mi'zi'pang] 米 糸"]);
+        assert_eq!(problems(&read), [(2, Problem::NoPinyin)]);
+    }
+
+    #[test]
+    fn a_replacement_too_long_or_with_a_blank_in_it_is_refused() {
+        let syllables = CommonWords::syllables("米字旁", "mizipang");
+        let problem = |replacement: &str| CommonWords::problem("米字旁", syllables.as_deref(), &[replacement.into()]);
+        assert_eq!(problem(&"米".repeat(32)), None);
+        assert_eq!(problem(&"米".repeat(33)), Some(Problem::TooLong));
+        assert_eq!(problem("米 糸"), Some(Problem::BlankInReplacement));
+        // around it, trimmed
+        assert_eq!(problem(" 米 "), None);
+    }
+
+    #[test]
+    fn past_the_most_words_the_rest_are_skipped_but_a_word_kept_still_takes_replacements() {
+        let one = |i: usize| format!("{}[yi] r\n", char::from_u32('一' as u32 + i as u32).unwrap());
+        let most = CommonWords::MAX_WORDS;
+        let text: String = (0..most + 2).map(one).collect::<String>() + "一[yi] s\n";
+        let read = read(&text);
+        assert_eq!(read.words.words.len(), most);
+        assert_eq!(problems(&read), [(most + 1, Problem::TooMany), (most + 2, Problem::TooMany)]);
+        assert_eq!(read.words.words[0].replacements, ["r", "s"]);
+        // an import the same: a word the phone has is laid over, a new one left out
+        let imported = read.words.importing(&of("中国[zhong'guo] 华\n一[yi] 壹\n"));
+        assert_eq!((imported.added, imported.updated), (0, 1));
+        assert_eq!(imported.full.iter().map(|w| w.text.as_str()).collect::<Vec<_>>(), ["中国"]);
+        assert_eq!((imported.words.words.len(), imported.words.words[0].replacements[0].as_str()), (most, "壹"));
+    }
+
+    #[test]
+    fn a_word_left_with_no_replacement_goes() {
+        let words = of("米字旁[mi'zi'pang] 米 糸\n中国[zhong'guo] 华\n");
+        assert_eq!(listed(&words.without(&["中国".into()], "华")), ["米字旁[mi'zi'pang] 米 糸"]);
+    }
+
+    // the settings' page saves over what the keyboard deleted meanwhile
+    #[test]
+    fn a_pages_changes_are_laid_over_the_file_as_it_is_now() {
+        let (mi, mu, zg) = ("米字旁[mi'zi'pang] 米 糸\n", "木字旁[mu'zi'pang] 木\n", "中国[zhong'guo] 华\n");
+        let base = of(&[mi, mu].concat());
+        let merged = |page: &str, file: &str| listed(&CommonWords::merged(&base, &of(page), &of(file)));
+        // the keyboard took 米 off 米字旁 and 木字旁 out, the page added 中国
+        let want = ["米字旁[mi'zi'pang] 糸", "中国[zhong'guo] 华"];
+        assert_eq!(merged(&[mi, mu, zg].concat(), "米字旁[mi'zi'pang] 糸\n"), want);
+        // the page changed 木字旁 and took 米字旁 out, the file has 中国 new
+        let want = ["木字旁[mu'zi'pang] 沐", "中国[zhong'guo] 华"];
+        assert_eq!(merged("木字旁[mu'zi'pang] 沐\n", &[mi, mu, zg].concat()), want);
+    }
+
+    // a later version's file is never written over; a line this one cannot read is kept
+    #[test]
+    fn a_file_with_more_than_this_version_reads_loses_none_of_it() {
+        let later = read("# youmo-common-words 2\n米字旁[mi'zi'pang]\t米\n").words;
+        assert!(later.is_empty() && later.newer);
+        let page = of("中国[zhong'guo] 華\n");
+        assert!(CommonWords::merged(&CommonWords::default(), &page, &later).newer);
+        assert!(std::panic::catch_unwind(|| later.format()).is_err());
+        let file = read("米字旁 米\n中国[zhong'guo]\t华\n").words;
+        assert_eq!(CommonWords::merged(&file, &page, &file).unread, ["米字旁 米"]);
+    }
+
+    #[test]
+    fn a_word_with_a_syllable_the_keyboard_cannot_type_has_no_key() {
+        let word = &of("A股[A'gu] 股票\n").words[0];
+        let spell = |s: i32| Some(syllables().spelling(s).to_string()).filter(|s| s != "A");
+        assert_eq!(CommonWords::keys(word, &spell, true, &|_| None), []);
+    }
+
+    #[test]
+    fn a_whole_spelling_goes_before_a_start_and_a_start_before_initials_then_as_listed() {
+        let words = of("米字旁边[mi'zi'pang'bian] 边\n木字旁[mu'zi'pang] 木 米\n米字旁[mi'zi'pang] 米 糸\n");
+        let index = words.index(&|s| Some(syllables().spelling(s).into()), true, &|_| None);
+        let found = |keys: &[&str], initials: bool| -> Vec<(String, String)> {
+            let keys: Vec<String> = keys.iter().map(|k| k.to_string()).collect();
+            index.found(&keys, initials).into_iter().map(|f| (f.text, f.word)).collect()
+        };
+        let of = |all: &[(&str, &str)]| -> Vec<(String, String)> {
+            all.iter().map(|(t, w)| (t.to_string(), w.to_string())).collect()
+        };
+        let whole = of(&[("米", "米字旁"), ("糸", "米字旁"), ("边", "米字旁边")]);
+        assert_eq!(found(&["mizipang"], true), whole);
+        assert_eq!(found(&["mzp"], true), of(&[("木", "木字旁"), ("米", "木字旁"), ("糸", "米字旁")]));
+        // under both, whole: whichever key came first
+        let both = [whole, of(&[("木", "木字旁")])].concat();
+        assert_eq!(found(&["mzp", "mizipang"], true), both);
+        assert_eq!(found(&["mizipang", "mzp"], true), both);
+        // 简拼 off: by the whole spelling still
+        assert_eq!(found(&["mzp"], false), []);
+        assert_eq!(found(&["mizipang"], false).len(), 3);
+    }
 }
