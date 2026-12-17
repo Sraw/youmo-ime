@@ -14,6 +14,8 @@ pub mod dump;
 mod emoji;
 mod keyed_lines;
 mod keyed_parts;
+mod lunar;
+mod lunar_years;
 mod phrase_book;
 mod phrase_keys;
 mod shuangpin_parts;

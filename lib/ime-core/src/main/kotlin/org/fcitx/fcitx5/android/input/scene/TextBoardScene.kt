@@ -99,6 +99,7 @@ object SceneMarks {
         firsts: Map<String, String?> = emptyMap(),
         now: () -> Calendar = Calendar::getInstance,
         commandTexts: Map<KeyCommand, String> = emptyMap(),
+        fill: TextVariables.Fill,
     ): MarkSettings {
         val marks = HashMap<String, MarkContent>()
         val user = HashSet<String>()
@@ -110,7 +111,7 @@ object SceneMarks {
                 if (slots.isSet(name, up)) user += "$name:${if (up) "up" else "down"}"
                 marks["$name:${if (up) "up" else "down"}"] = when (val slot = slots.resolve(name, up)) {
                     SwipeSlot.First -> firsts[name]?.let(::symbol) ?: MarkContent.Empty
-                    else -> of(slot, commandTexts) { at } ?: MarkContent.Empty
+                    else -> of(slot, commandTexts, fill) { at } ?: MarkContent.Empty
                 }
             }
         }
@@ -137,11 +138,11 @@ object SceneMarks {
     fun symbol(first: String): MarkContent = MarkContent.Symbol(KeyMarkText.of(first))
 
     /** [now] asked of a text of variables alone: marks are made at each state, some 30-70 slots. */
-    fun content(s: KeyShortcut, now: () -> Calendar): MarkContent? = when (s) {
+    fun content(s: KeyShortcut, fill: TextVariables.Fill, now: () -> Calendar): MarkContent? = when (s) {
         is KeyShortcut.Command -> MarkContent.Icon(icon(s.command))
         // whole, as a name is: squeezed, then two characters and 「…」, then one, where the key has no room; whitespace alone
         // its signs
-        is KeyShortcut.Text -> (if (s.variables) s.typed(now()) else s.text).takeIf { it.isNotEmpty() }?.let {
+        is KeyShortcut.Text -> (if (s.variables) s.typed(now(), fill) else s.text).takeIf { it.isNotEmpty() }?.let {
             if (KeyMarkText.line(it).isEmpty()) MarkContent.Text(KeyMarkText.of(it), KeyMarkText.shorter(it)) else named(it, MarkContent.Text.SIGN)
         }
         KeyShortcut.None -> null
@@ -152,14 +153,14 @@ object SceneMarks {
      * language), each drawn whole as a name is; a label cut as a text slot's where that has no room, then the text's sign or
      * the command's icon, also where the language names no such command.
      */
-    fun of(slot: SwipeSlot, commandTexts: Map<KeyCommand, String>, now: () -> Calendar): MarkContent? {
+    fun of(slot: SwipeSlot, commandTexts: Map<KeyCommand, String>, fill: TextVariables.Fill, now: () -> Calendar): MarkContent? {
         if (slot is SwipeSlot.Text) {
             slot.label?.let {
                 val fillsIn = slot.variables && TextVariables.fillsIn(it)
-                return named(if (fillsIn) KeyShortcut.Text(it, true).typed(now()) else it, MarkContent.Text.SIGN)
+                return named(if (fillsIn) KeyShortcut.Text(it, true).typed(now(), fill) else it, MarkContent.Text.SIGN)
             }
         }
-        if (slot !is SwipeSlot.Command || !slot.asText) return content(slot.shortcut, now)
+        if (slot !is SwipeSlot.Command || !slot.asText) return content(slot.shortcut, fill, now)
         val icon = MarkContent.Icon(icon(slot.command))
         // a command this language doesn't name (English's strokes) can't be ticked here, so its icon, the label kept for another
         val name = commandTexts[slot.command]?.takeIf { it.isNotEmpty() } ?: return icon

@@ -19,7 +19,7 @@ sealed interface KeyShortcut {
         }
 
         /** At most [MAX_TEXT] chars where it has [variables]. */
-        fun typed(now: Calendar): String = if (variables) clip(TextVariables.expand(text, now), MAX_TEXT) else text
+        fun typed(now: Calendar, fill: TextVariables.Fill): String = if (variables) clip(fill.at(text, now), MAX_TEXT) else text
     }
 
     /** A character key's swipe taken as a tap, a function key's as before. */

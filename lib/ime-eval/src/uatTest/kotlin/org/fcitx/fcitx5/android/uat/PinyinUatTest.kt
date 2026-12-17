@@ -527,6 +527,8 @@ class PinyinUatTest {
         expectFirst("日期")
         val shown = candidates.subList(1, 8)
         for (d in dates(today)) assertTrue("rq: $d not in $shown", d in shown)
+        // the lunar day last of them; which day it is, core's lunar tests hold
+        assertTrue("$shown", Regex("农历..年闰?.月[初十二廿三].").matches(shown[shown.indexOf(dates(today).last()) + 1]))
         space()
         expectText("日期")
         val now = LocalTime.now()
