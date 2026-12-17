@@ -74,12 +74,17 @@ object MergedDictionary {
 
     private const val FAILED = ".merged.failed"
 
+    // written before a compile and deleted as it ends: one a kill ended (its memory, most likely) has failed too
+    private fun begin(dir: File, stamp: String) {
+        runCatching { File(dir, FAILED).writeText(stamp) }.onFailure { Timber.w(it, "%s", FAILED) }
+    }
+
     private fun failedBefore(dir: File, stamp: String): Boolean =
         synchronized(failed) { stamp in failed } || runCatching { File(dir, FAILED).readText().trim() == stamp }.getOrDefault(false)
 
     private fun fail(dir: File, stamp: String) {
         synchronized(failed) { failed += stamp }
-        runCatching { File(dir, FAILED).writeText(stamp) }.onFailure { Timber.w(it, "%s", FAILED) }
+        begin(dir, stamp)
     }
 
     // unreadable files skipped, the rest compiled; retried when the file changes or 词库 opens
@@ -397,6 +402,7 @@ object MergedDictionary {
         val damaged = Collections.synchronizedList(ArrayList<String>())
         progress.tell(Step.READ, 0f)
         var ok = false
+        begin(dest.parentFile!!, stamp)
         try {
             val result = DictionaryCompiler.compile(
                 sources.map { f ->
@@ -417,10 +423,15 @@ object MergedDictionary {
         } catch (e: IOException) {
             val dir = dest.parentFile!!
             superseded = stamp(sources(dir), base) != stamp
-            if (superseded) refresh(dir) else fail(dir, stamp)
+            if (superseded) {
+                File(dir, FAILED).delete()
+                refresh(dir)
+            } else {
+                fail(dir, stamp)
+            }
             throw e
         } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
-            if (e !is CancellationException) fail(dest.parentFile!!, stamp)
+            if (e is CancellationException) File(dest.parentFile!!, FAILED).delete() else fail(dest.parentFile!!, stamp)
             throw e
         } finally {
             inputs.forEach { runCatching { it.close() } }
@@ -510,7 +521,7 @@ object MergedDictionary {
         val name = file.name
         return name.endsWith(".ymd") || name.endsWith(".ymc") || DictionaryCompiler.isWorkFile(name) ||
             SourceNames.isTemp(name) || name == FAILED || name == unreadNotes.fileName || name == unwrittenNotes.fileName || name == leftNotes.fileName ||
-            name == UPGRADING ||
+            name == UPGRADING || name == ImportedDictionaries.READING ||
             generateSequence(file.parentFile) { it.parentFile }.any { DictionaryCompiler.isWorkFile(it.name) }
     }
 

@@ -107,7 +107,7 @@ object PinyinDictManager {
                 File.createTempFile("import", ".${PinyinDictionary.Type.Text.ext}", appContext.cacheDir).also {
                     it.delete()
                     made = it
-                    convert(dictionary, it)
+                    dictionary.toTextDictionary(it)
                 }
             }
             made = text
@@ -308,17 +308,6 @@ object PinyinDictManager {
         else -> MAX_TEXT
     }
 
-    // one too large for the heap is refused rather than an OOM ending the keyboard's process
-    private fun convert(dictionary: PinyinDictionary, dest: File) {
-        try {
-            dictionary.toTextDictionary(dest)
-        } catch (e: OutOfMemoryError) {
-            Timber.w(e, "%s: too large to convert", dictionary.file.name)
-            dest.delete()
-            refuse(DictionaryFormat.Reason.TOO_LARGE)
-        }
-    }
-
     private fun textOf(input: InputStream, name: String): File {
         // a provider's name is no path to trust: only its extension, which tells the type
         val raw = File.createTempFile("import", ".${withLowercaseExtension(name).substringAfterLast('.', "")}", appContext.cacheDir)
@@ -329,7 +318,7 @@ object PinyinDictManager {
             raw.outputStream().use { copy(input, it, 0, maxImported(type)) {} }
             val dictionary = PinyinDictionary.new(raw) ?: errorArg(R.string.exception_dict_filename, name)
             text.delete()
-            convert(dictionary, text)
+            dictionary.toTextDictionary(text)
             made = true
             return text
         } finally {
