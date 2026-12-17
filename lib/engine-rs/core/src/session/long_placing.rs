@@ -81,6 +81,8 @@ pub fn place(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::pinyin::syllables;
+    use crate::text::u16s;
 
     #[test]
     fn dachen_types_imports_as_pinyin_does() {
@@ -88,5 +90,67 @@ mod tests {
         assert_eq!(imports_typed(Some(&copy)), long_words::TYPED);
         assert_eq!(imports_typed(Some(ZhuyinKeys::nine())), KEYED_IMPORTS);
         assert_eq!(imports_typed(None), long_words::TYPED);
+    }
+
+    const REST: usize = 10;
+
+    fn read(texts: &[&str]) -> Vec<Cand> {
+        texts.iter().map(|t| cand(t.to_string(), REST, 0.0, vec![0], vec![REST])).collect()
+    }
+
+    // 你你你你你 and 呢呢呢呢呢 put in [list]: the texts, then those shown as the user's with their tier
+    fn placed(list: &[&str], pin_first: bool, pinned: Option<&str>, here: Option<&str>) -> (String, Vec<String>) {
+        let long: Vec<Completion> = ["你你你你你", "呢呢呢呢呢"]
+            .iter()
+            .enumerate()
+            .map(|(id, t)| Completion {
+                id: id as i32,
+                entry: Entry::new(u16s(t), vec![syllables().id("ni"); 5]),
+                mine: true,
+                count: 1.0,
+            })
+            .collect();
+        let (list, shown) = place(&read(list), pin_first, &long, REST, pinned, here);
+        let texts: Vec<&str> = list.iter().map(|c| c.text.as_str()).collect();
+        let shown = shown.iter().map(|(c, s)| format!("{} {:?}", c.0.text, s.tier)).collect();
+        (texts.join(" "), shown)
+    }
+
+    #[test]
+    fn a_sentence_goes_second_or_first_as_a_habit_would_put_a_word() {
+        let (ni, ne) = (Some("你你你你你"), Some("呢呢呢呢呢"));
+        let read = ["你", "尼"];
+        let plain = ["你你你你你 None", "呢呢呢呢呢 None"];
+        let rows: [(&str, _, &str, [&str; 2]); 5] = [
+            ("none pinned", placed(&read, false, None, None), "你 你你你你你 呢呢呢呢呢 尼", plain),
+            ("the first read pinned", placed(&read, true, None, None), "你 你你你你你 呢呢呢呢呢 尼", plain),
+            (
+                "a pinned sentence goes first",
+                placed(&read, false, ne, None),
+                "呢呢呢呢呢 你 你你你你你 尼",
+                ["你你你你你 None", "呢呢呢呢呢 Some(Pinned)"],
+            ),
+            (
+                "picked first under these keys: after a pinned word",
+                placed(&read, true, None, ne),
+                "你 呢呢呢呢呢 你你你你你 尼",
+                ["你你你你你 None", "呢呢呢呢呢 Some(FirstHere)"],
+            ),
+            (
+                "nothing read, a pin said",
+                placed(&[], true, ni, None),
+                "你你你你你 呢呢呢呢呢",
+                ["你你你你你 Some(Pinned)", "呢呢呢呢呢 None"],
+            ),
+        ];
+        for (why, (list, shown), want, tiers) in rows {
+            assert_eq!((list.as_str(), shown), (want, tiers.map(str::to_string).to_vec()), "{why}");
+        }
+    }
+
+    #[test]
+    fn a_sentence_already_read_is_not_offered_twice() {
+        let (list, shown) = placed(&["你", "你你你你你"], false, None, None);
+        assert_eq!((list.as_str(), shown), ("你 呢呢呢呢呢 你你你你你", vec!["呢呢呢呢呢 None".to_string()]));
     }
 }

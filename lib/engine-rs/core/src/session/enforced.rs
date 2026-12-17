@@ -226,8 +226,121 @@ mod tests {
         )
     }
 
+    fn item(t: &str, from: usize, to: usize, prev: Option<&str>, kind: Kind) -> Item {
+        Item { from, to, words: vec![id(t)], ends: vec![to], text: u16s(t), prev: prev.map(u16s), kind }
+    }
+
     fn pin(t: &str, from: usize, to: usize) -> Item {
-        Item { from, to, words: vec![id(t)], ends: vec![to], text: u16s(t), prev: None, kind: Kind::Pin }
+        item(t, from, to, None, Kind::Pin)
+    }
+
+    // the sentences' texts with [items] put in, the graph read from [start]
+    fn put_in_from(start: usize, sentences: &[Cand], items: &[Item], prev: &str) -> Vec<String> {
+        apply(sentences, items, &u16s(prev), &text, start).iter().map(|c| c.text.clone()).collect()
+    }
+
+    fn put_in(sentences: &[Cand], items: &[Item], prev: &str) -> Vec<String> {
+        put_in_from(0, sentences, items, prev)
+    }
+
+    #[test]
+    fn a_first_after_its_word_is_put_in_the_score_the_decoders() {
+        let mut lower = sentence(&[("我", 2), ("知道", 8)]);
+        std::rc::Rc::make_mut(&mut lower).score = -3.0;
+        let s = [lower, sentence(&[("喔", 2), ("知道", 8)])];
+        let out = apply(&s, &[item("指导", 2, 8, Some("我"), Kind::First)], &[], &text, 0);
+        assert_eq!(out.iter().map(|c| c.text.as_str()).collect::<Vec<_>>(), ["我指导", "喔知道"]);
+        assert_eq!((out[0].score, &out[0].words[..]), (-3.0, &[id("我"), id("指导")][..]));
+    }
+
+    // 我指导 as read holds the first already, as much as 我知道 with it put in; 喔知道 holds none
+    #[test]
+    fn a_sentence_holds_an_item_put_in_or_there_already() {
+        let first = [item("指导", 2, 8, Some("我"), Kind::First)];
+        let held = |s: &[(&str, usize)]| holding(&sentence(s), &first, &[], &text, 0).map(|c| c.text.clone());
+        assert_eq!(held(&[("我", 2), ("指导", 8)]).as_deref(), Some("我指导"));
+        assert_eq!(held(&[("我", 2), ("知道", 8)]).as_deref(), Some("我指导"));
+        assert_eq!(held(&[("喔", 2), ("知道", 8)]), None);
+        // 知道了 one word over the stretch's end: nothing applies
+        assert_eq!(held(&[("我", 2), ("知道了", 10)]), None);
+    }
+
+    // 'zhidao: typed after a separator, the sentence starts at 1
+    #[test]
+    fn a_first_at_the_start_follows_the_word_before_the_input() {
+        for start in [0, 1] {
+            let s = [sentence(&[("知道", start + 6)])];
+            let first = [item("指导", start, start + 6, Some("我"), Kind::First)];
+            assert_eq!(put_in_from(start, &s, &first, "我"), ["指导"], "from {start}");
+            assert_eq!(put_in_from(start, &s, &first, ""), ["知道"], "from {start}");
+        }
+    }
+
+    #[test]
+    fn a_longer_word_over_a_pins_end_keeps_the_sentence() {
+        let s = [sentence(&[("老师", 6), ("知道了", 14)])];
+        assert_eq!(put_in(&s, &[pin("指导", 6, 12)], ""), ["老师知道了"]);
+    }
+
+    // its place is counted from the side that has no such text
+    #[test]
+    fn text_kept_as_typed_stays_round_a_pin() {
+        assert_eq!(put_in(&[sentence(&[("x", 1), ("知道", 7)])], &[pin("指导", 1, 7)], ""), ["x指导"]);
+        assert_eq!(put_in(&[sentence(&[("知道", 6), ("x", 7)])], &[pin("指导", 0, 6)], ""), ["指导x"]);
+    }
+
+    // 老师 and 喔 overlap, so neither fits: the word added by hand keeps its place
+    #[test]
+    fn a_first_fits_only_after_an_item_that_stands() {
+        let s = [sentence(&[("我", 2), ("知道", 8), ("了", 10)])];
+        let items = [
+            pin("老师", 0, 8),
+            pin("喔", 0, 2),
+            item("知道了", 8, 10, Some("老师"), Kind::First),
+            item("喔", 8, 10, None, Kind::Added),
+        ];
+        assert_eq!(put_in(&s, &items, ""), ["我知道喔"]);
+    }
+
+    #[test]
+    fn a_pin_applies_after_anything() {
+        let s = [sentence(&[("我", 2), ("知道", 8), ("了", 10)])];
+        assert_eq!(put_in(&s, &[pin("指导", 2, 8)], ""), ["我指导了"]);
+    }
+
+    #[test]
+    fn sentences_the_same_once_put_in_are_shown_once() {
+        let s = [sentence(&[("我", 2), ("知道", 8)]), sentence(&[("我", 2), ("指导", 8)])];
+        assert_eq!(put_in(&s, &[pin("指导", 2, 8)], ""), ["我指导"]);
+    }
+
+    fn settled(items: &[&Item]) -> Vec<String> {
+        settle(items.iter().map(|i| (*i).clone()).collect())
+            .iter()
+            .map(|i| format!("{} {:?}", lossy(&i.text), i.kind))
+            .collect()
+    }
+
+    #[test]
+    fn of_overlapping_stretches_neither_applies() {
+        let (zhidao, over, wo) = (pin("指导", 2, 8), pin("知道了", 4, 10), pin("我", 0, 2));
+        assert!(settled(&[&zhidao, &over]).is_empty());
+        assert_eq!(settled(&[&zhidao, &wo]), ["指导 Pin", "我 Pin"]);
+    }
+
+    #[test]
+    fn a_first_whose_word_before_is_not_there_leaves_the_pin_it_overlaps() {
+        let s = [sentence(&[("我", 2), ("知道", 8), ("了", 10)])];
+        let items = [pin("指导", 2, 8), item("知道了", 2, 10, Some("喔"), Kind::First)];
+        assert_eq!(put_in(&s, &items, ""), ["我指导了"]);
+    }
+
+    #[test]
+    fn on_one_stretch_a_pin_beats_a_first_beats_a_word_added() {
+        let first = item("知道", 2, 8, Some("我"), Kind::First);
+        let added = item("喔", 2, 8, None, Kind::Added);
+        assert_eq!(settled(&[&added, &first, &pin("指导", 2, 8)]), ["指导 Pin"]);
+        assert_eq!(settled(&[&added, &first]), ["知道 First"]);
     }
 
     // 我 pinned is in the decoder's 我|知道了, 指导 pinned is not: it goes first only where another sentence takes it in

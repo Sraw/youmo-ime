@@ -1184,6 +1184,14 @@ mod tests {
         assert!(r.reading(0, 1 << 17, 1, || None).is_none());
         assert!(!r.along(1 << 16, 1 << 16, 1, || false), "asked again: no answer kept past 65536");
         assert!(r.along(0, 1, 1, || true) && r.along(0, 1, 1, || false));
+        let mut reads = 0;
+        for (from, to) in [(1, 70_000), (1, 70_000), (1, 2), (1, 2)] {
+            r.reading(from, to, 1, || {
+                reads += 1;
+                None
+            });
+        }
+        assert_eq!((reads, r.readings.len()), (3, 1), "kept below them alone");
     }
 
     #[test]
