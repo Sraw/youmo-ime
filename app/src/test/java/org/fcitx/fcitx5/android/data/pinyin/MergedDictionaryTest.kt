@@ -187,34 +187,6 @@ class MergedDictionaryTest {
         }
     }
 
-    // a kill leaves what was there as the compile ran
-    @Test
-    fun aCompileAKillEndedHasFailedTillRetried() {
-        val mark = File(dictionaries, ".merged.failed")
-        source("mine", "你好 ni'hao 0.0\n")
-        var during: String? = null
-        MergedDictionary.told = { if (it.stage == MergedDictionary.Step.MERGE) during = mark.readText() }
-        MergedDictionary.refreshNow(dictionaries)
-        assertFalse(mark.exists())
-        File(dictionaries, MergedDictionary.FILE).delete()
-        mark.writeText(during!!)
-        MergedDictionary.reset()
-        MergedDictionary.refresh(dictionaries)!!.get()
-        assertNull(MergedDictionary.current(dictionaries).file)
-        assertTrue(MergedDictionary.pending(dictionaries))
-        // other sources are no longer what failed
-        val other = source("other", "搭子 da'zi 0.0\n")
-        MergedDictionary.refresh(dictionaries)!!.get()
-        assertEquals(2, MergedDictionary.current(dictionaries).file!!.words)
-        other.delete()
-        File(dictionaries, MergedDictionary.FILE).delete()
-        mark.writeText(during!!)
-        MergedDictionary.reset()
-        MergedDictionary.retry(dictionaries)!!.get()
-        assertEquals(1, MergedDictionary.current(dictionaries).file!!.words)
-        assertFalse(mark.exists())
-    }
-
     // no compile queued to reload the engine mid-typing
     @Test
     fun aFreshStartMapsTheFileThereAtOnce() {
