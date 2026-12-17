@@ -501,8 +501,13 @@ struct SettingsPage {
   @Builder
   waysRow() {
     Column({ space: 4 }) {
-      this.row({ title: '滑动方向', summary: this.s.drawing === DRAWS_GLIDE ? '在键上划选了滑行输入时不能左右滑' : '' })
-      Row({ space: 16 }) {
+      // in a Row as every row(): its layoutWeight straight in this Column took the scroll's whole height
+      Row() {
+        this.row({ title: '滑动方向', summary: this.s.drawing === DRAWS_GLIDE ? '在键上划选了滑行输入时不能左右滑' : '' })
+      }
+      .width('100%')
+      // wraps where four do not fit: a narrow fold or large text cut 右滑 off
+      Flex({ wrap: FlexWrap.Wrap }) {
         ForEach(SWIPE_WAYS, (w: [string, string, string, string], i: number) => {
           Row() {
             Checkbox({ name: w[0] })
@@ -515,6 +520,7 @@ struct SettingsPage {
             Text(w[1]).fontColor(i < 2 || this.s.drawing !== DRAWS_GLIDE ? undefined : GREY)
               .accessibilityLevel('no')
           }
+          .margin({ right: 16 })
         }, (w: [string, string, string, string]) => w[0])
       }
     }

@@ -21,6 +21,7 @@ use crate::ohos::{Engine, borrowed, failed, hilog};
 use crate::packs::{Stopped, Watch};
 use crate::voice::{self, Answer, Ask, Calibrations, Press, Start, Turn, pack, writing_page};
 use crate::voice_models::{PackLoader, SileroOdds};
+use crate::voice_room::{Measuring, ROOM, Unmeasured};
 
 /// The voice pack installed under the data group's [root]: `engine` base or fun, its version, the models' directory.
 #[napi(object)]
@@ -72,6 +73,120 @@ pub fn voice_pack_state(root: String) -> VoicePackState {
         line: pack::line(&st),
         tip: pack::tip(&st).unwrap_or_default(),
     }
+}
+
+/// Where the last talk's models were loaded to run, for the voice settings page's line of the last talk.
+#[napi(object)]
+pub struct VoiceCpu {
+    pub threads: i32,
+    /// The cores the voice's threads may run on, as "0-15".
+    pub allowed: String,
+    /// Those cores' top clocks, fastest first, as "3100×1 2700×2"; empty where unreadable.
+    pub mhz: String,
+    /// The voice threads' QoS level, -1 unknown.
+    pub qos: i32,
+}
+
+/// None before a talk loaded its models in this process.
+#[napi(catch_unwind)]
+pub fn voice_cpu() -> Option<VoiceCpu> {
+    crate::voice_models::last_cpu().map(|c| VoiceCpu { threads: c.threads, allowed: c.allowed, mhz: c.mhz, qos: c.qos })
+}
+
+/// [crate::voice_models::Speed], for the page's 测速.
+#[napi(object)]
+pub struct VoiceSpeed {
+    pub threads: i32,
+    pub asked: bool,
+    pub load: f64,
+    pub decode: f64,
+    pub parts: Vec<f64>,
+    pub own: f64,
+    pub others: f64,
+    pub mhz: f64,
+    pub round: f64,
+    pub wake: f64,
+    pub memory: f64,
+    pub asks: i32,
+    pub asks_qos: i32,
+    pub cpu: String,
+}
+
+pub struct VoiceSpeeding {
+    root: String,
+    clip: Vec<u8>,
+    threads: i32,
+    asked: bool,
+    turn: Option<Measuring>,
+}
+
+impl Task for VoiceSpeeding {
+    type Output = VoiceSpeed;
+    type JsValue = VoiceSpeed;
+
+    fn compute(&mut self) -> Result<VoiceSpeed> {
+        let pack = pack::installed(youmo_pack::built::checker(), Path::new(&self.root));
+        let unmeasured = |why: Unmeasured| failed(why.said().into());
+        let unread = |e: String| {
+            crate::voice_log(&format!("speed: {e}"));
+            unmeasured(Unmeasured::Recognition)
+        };
+        let pack = pack.ok_or_else(|| unmeasured(Unmeasured::NoPack))?;
+        let Some(mut turn) = self.turn.take() else { return Err(unmeasured(Unmeasured::Stopped)) };
+        let clip: Vec<f32> =
+            voice::wav(&self.clip).map_err(unread)?.into_iter().map(|s| f32::from(s) / 32768.0).collect();
+        let (threads, asked) = (self.threads.clamp(1, 8), self.asked);
+        // a thread of its own, as a talk's: the recognizer's helpers are made by one that asked for the QoS
+        let run = move || {
+            crate::voice_user_waits();
+            crate::voice_models::speed(&pack, &clip, threads, asked, &mut turn)
+        };
+        let made = std::thread::Builder::new().name("voice-speed".into()).spawn(run);
+        let made = made.map_err(|e| unread(e.to_string()))?;
+        let made = made.join().map_err(|_| unmeasured(Unmeasured::Recognition))?;
+        let s = made.map_err(unmeasured)?;
+        Ok(VoiceSpeed {
+            threads,
+            asked,
+            load: s.load_ms,
+            decode: s.decode_ms,
+            parts: s.parts_ms.to_vec(),
+            own: s.own,
+            others: s.others,
+            mhz: s.plain.mhz,
+            round: s.plain.round_us,
+            wake: s.plain.wake_us,
+            memory: s.gb_s,
+            asks: s.asks,
+            asks_qos: s.asks_qos,
+            cpu: s.cpu,
+        })
+    }
+
+    fn resolve(&mut self, _env: Env, made: VoiceSpeed) -> Result<VoiceSpeed> {
+        Ok(made)
+    }
+}
+
+/// The recording [clip] (16 kHz mono WAV) through the pack under [root] on [threads] threads, then plain work on as
+/// many, off the calling thread; [asked]: the helpers ask for the same QoS as the one they help. The same in the App and
+/// in the keyboard tells a slow phone from a slow keyboard. One at a time in a process, and none beside a talk's models:
+/// those kept are let go for it, and a talk begun stops it. Refused saying why, for the page.
+#[napi(catch_unwind)]
+pub fn voice_speed(root: String, clip: ArrayBuffer, threads: i32, asked: bool) -> AsyncTask<VoiceSpeeding> {
+    AsyncTask::new(VoiceSpeeding { root, clip: clip.to_vec(), threads, asked, turn: Some(ROOM.measure()) })
+}
+
+/// Every [voice_speed] called so far ends soon, refused.
+#[napi(catch_unwind)]
+pub fn voice_speed_stop() {
+    ROOM.stop_measuring();
+}
+
+/// What a talk whose field went ends with: the keyboard says it too where only it knows, and keeps it for the next field.
+#[napi(catch_unwind)]
+pub fn voice_field_left() -> String {
+    crate::voice::FIELD_LEFT.into()
 }
 
 /// Changes whenever another pack, or none, is put in place: a keyboard holding models compares it at each field.
@@ -559,9 +674,13 @@ impl Voice {
             });
         });
         let loader = Arc::new(PackLoader { silero: silero.to_vec() });
-        let mut inner = voice::Voice::new(loader, notify);
+        let mut inner = voice::Voice::new(loader, notify, &ROOM);
         if let Some(path) = calibration {
-            inner = inner.with_calibrations(Calibrations { path: path.into(), device: device.unwrap_or_default() });
+            inner = inner.with_calibrations(Calibrations {
+                path: path.into(),
+                device: device.unwrap_or_default(),
+                threads: crate::voice_models::THREADS,
+            });
         }
         Ok(Voice { inner, set: None, chars: HashMap::new(), noted: None, note: String::new() })
     }
@@ -585,7 +704,7 @@ impl Voice {
             None => youmo_typist::voice::VoiceWords::none(),
         };
         // on the keyboard's thread, before the microphone opens: watched for how long it holds both up
-        crate::voice_log(&format!("voice words: ms={}", at.elapsed().as_millis()));
+        crate::voice_numbers(&format!("voice words: ms={}", at.elapsed().as_millis()));
         let traits = FieldTraits {
             is_search: field.search,
             is_uri: field.uri,
@@ -744,6 +863,13 @@ impl Voice {
             Some(cancel) => i32::from(cancel),
             None => -1,
         }
+    }
+
+    /// The last talk's numbers, a line each, for the voice settings page ([crate::voice_watch]); [to_text]: ArkTS's ms
+    /// from the lift to the text in the field, below 0 for none.
+    #[napi(catch_unwind)]
+    pub fn talked(&self, to_text: f64) -> String {
+        self.inner.talked(to_text)
     }
 
     /// Another pack, or none, in place: the models kept let go now.

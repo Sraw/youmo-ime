@@ -2483,7 +2483,8 @@ resets it and ends the engine's window.
   listener closed, so nothing recognized later is typed; no tail, no last recognition, no end polish), `cut`,
   `drop`, `typeNow`. `VoiceHoldSession` adds the held finger (`VoiceHold`'s cancel zone, the lift);
   `VoiceTapOverlay` adds the tap's: what each press does is `VoiceTap` (ime-core): the microphone, the mask or a
-  press off it (the bar's other buttons, the candidates) end it with what shows (`TYPE_SHOWN`; no ×: the user's
+  press off it (the bar's other buttons, the candidates) end it with what shows (`TYPE_SHOWN`, stopping till the run
+  says it is over: at once, but for what the models' load held up, rust-engine.md; no ×: the user's
   decision 2026-11-07, what is not wanted is deleted after; no last recognition: 2026-12-04, 071-plan M5, what the
   last recognition would have added is lost, measured in `dev/design/071-work/voice.md`), a press after another
   stop (the quiet minute, an interruption) cuts the tail,

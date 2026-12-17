@@ -269,7 +269,8 @@ and leaves the window alone; `showWindow` tells nothing back. The view hears VIS
 itself, when it really went away in between. The app's screen remade (the system's dark mode switched)
 hides and shows the keyboard at once with the window staying, and a view that stops on GONE (the theme's pet)
 stayed stopped till the process died. `FcitxInputMethodService.onWindowShown` tells VISIBLE where the window
-stayed since `onWindowHidden` (`InputViewShown`). `View.getWindowVisibility()` reads the window, not this.
+stayed since `onWindowHidden` (`InputViewShown`). `View.getWindowVisibility()` reads the window, not this. The view's
+`isShown` stays true too: a notice said to it is never seen (`windowHidden`).
 
 ### Direct boot
 

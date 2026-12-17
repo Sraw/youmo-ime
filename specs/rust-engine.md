@@ -22,6 +22,39 @@ What stays on each platform:
   carries them, `lib/keyboard-scene` for the popups and thumbnails, the handwriting features (`InkFeatures`),
   `FunHints` (ADPF) and `FunEngine`'s cores, the merged dictionaries' upkeep (`PinyinDictManager`), the settings'
   files. ime-core's `engine/` and `host/` hold only the plain values that pass through the doors, and these.
+- **HarmonyOS's voice** asks for QoS `USER_INITIATED` on the talk's, the load's and Fun's threads, with no
+  hint session nor cores picked. Every model there runs on one thread (ffi-ohos `voice_models::THREADS`, `harmony/ink/ink.cpp`),
+  where Android's recognizers have three and its tagger and handwriting two: in a Mate X8's keyboard process two to
+  four threads took eleven times as long a decode as one (its App's process no faster than one), and a helper
+  thread starts with no QoS, which only itself can set. Fun-ASR's calibration is kept by that count too, so what three
+  threads taught is not read. Its talk's numbers (`voice talk:`, `voice timing:`, `voice capture:`, `voice load:`,
+  `fun cpu:`, `voice threads:`: the cores allowed, their clocks, the QoS the thread got) are public in hilog, as
+  Android's `voice talk:` is in every build; a talk's length and its stop to the text are ArkTS's `voice: spoke`.
+  For a phone with no hdc the same is on the voice settings page, to screenshot: the last talk (ffi-ohos
+  `voice_watch`: the time after the lift by stage, each decode's wall time against its threads' CPU time, cores and
+  clocks, read before and after a decode with nothing running beside it; the keyboard leaves it in the data group,
+  `voice-last.txt`) and 测速 (`voice_models::speed`: a bundled recording through the pack in use and plain work on 1 to
+  4 threads, then on 2 and 3 whose helpers ask for the QoS too, through `YoumoSherpaOnThreadStart` and
+  `fa_on_threads`; in the App and, asked by a common event, in the keyboard). No talk gives its helpers the QoS.
+  A process holds a talk's models or 测速's, never both (`voice_room::Room`): a measurement waits till the kept ones are
+  torn down, which its asking brings about; a talk's begin stops it, the microphone open at once and the models loaded
+  when the one under way is out, which an enhanced decode is within moments (`fa_abort`, also past 15 s) and the rest of
+  a run in seconds, its load being the one part nothing cuts short. That wait is not the recognizer's time
+  (`VoiceEvent::Waiting` till `Placed`, pushed by HarmonyOS alone): the 15 s give-up and the enhanced voice's release
+  count from the room being the talk's; a room not had 120 s after the stop is given up as no model. The page asks every
+  two seconds while it waits, and the keyboard stops between runs once that is silent or the keyboard is hidden
+  (`SpeedDesk`).
+- **A talk ended while its models load** (both platforms, `VoiceRun`'s): the run notes how much of the sound was heard
+  as `Loaded` came after `Loading` (`waited`). A tap (`UserTypeShown`) with the models not in, or with that much not
+  recognized yet (`unheard`), stops as a lift does: 识别中…, the backlog recognized, then typed. No models 15 s after the
+  stop: `NoModel`. Models at hand that came late all the same (the engine busy: no `Loading`) count so from a backlog of
+  `BACKLOG`. The field left before any of it could be typed, a voice heard (`VoiceQuiet::voice`): nothing typed,
+  `FieldLeft`, said above the next field's keyboard within 5 minutes (`EngineNotices.toldUntilSeen(keptMs =)`;
+  HarmonyOS's `Typing.tellAtNext`, which keeps no other word). Android's views made anew over the same field
+  (`InputEnd.REMADE`) end the talk too and say only that it was not typed.
+  HarmonyOS ends the talk at the next field's `inputStart` too (within a window no `inputStop` comes), and says the same
+  where the text came to a field already gone (Home closes the field's connection and tells nothing: the insert fails), or only
+  the layer showed it, the field taking no preview.
 
 ## The boundary
 

@@ -6,7 +6,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use youmo_engine::voice::homophones::VoiceHomophones;
@@ -22,6 +22,9 @@ use youmo_voice::run::{
     VoiceRun,
 };
 use youmo_voice::session::{VoiceHold, Zone};
+
+use crate::voice_room::{Place, Room};
+use crate::voice_watch::{self, Decode, Stage, Talked, Watch, timed};
 
 pub const SAMPLE_RATE: usize = 16_000;
 /// The microphone's samples go on to the talk a tenth of a second at a time.
@@ -39,8 +42,7 @@ const QUIET_MS: i64 = 60_000;
 
 /// Milliseconds of one monotonic clock, the talk's and its events' alike.
 pub fn now_ms() -> i64 {
-    static ORIGIN: OnceLock<Instant> = OnceLock::new();
-    ORIGIN.get_or_init(Instant::now).elapsed().as_millis() as i64
+    crate::voice_watch::clock() as i64
 }
 
 /// `VoiceTap.Press`: what the user or the system did while a tapped talk listens.
@@ -114,8 +116,9 @@ impl VoiceTap {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserStop { now })
             }
+            // over at once, or once what was said while the models loaded is recognized
             (TapState::Listening, Mic | Mask | Outside) => {
-                self.state = TapState::Over;
+                self.state = TapState::Stopping;
                 Some(VoiceEvent::UserTypeShown { now })
             }
             // stopping already: the tail ends now, what was said still typed
@@ -386,16 +389,19 @@ impl PreviewWatch {
     }
 }
 
-/// `VoiceFunCalibration`: how fast Fun-ASR runs here as the talks taught it, kept in [path] for one device and pack
-/// version; another phone's (a restored backup) or another pack's starts again from nothing.
+/// `VoiceFunCalibration`: how fast Fun-ASR runs here as the talks taught it, kept in [path] for one device, pack
+/// version and count of threads; another phone's (a restored backup) or another pack's starts again from nothing.
 pub struct Calibrations {
     pub path: PathBuf,
     pub device: String,
+    /// The models': what another count taught, a phone slow on several at that, says nothing of this one.
+    pub threads: i32,
 }
 
 impl Calibrations {
     fn key(&self, engine: Engine, version: i32) -> String {
-        format!("{}|{}|v{version}", self.device.replace(['\t', '\n'], " "), pack::name(engine))
+        let device = self.device.replace(['\t', '\n'], " ");
+        format!("{device}|{}|v{version}|{} threads", pack::name(engine), self.threads)
     }
 
     pub fn load(&self, engine: Engine, version: i32) -> Option<CalibrationState> {
@@ -478,6 +484,8 @@ fn notice(n: FunNotice) -> &'static str {
     }
 }
 
+pub const FIELD_LEFT: &str = "离开了输入框，上次说的没有上屏";
+
 /// What the notice bar says as a talk ends; none: nothing.
 pub fn said(message: Message) -> &'static str {
     match message {
@@ -488,6 +496,7 @@ pub fn said(message: Message) -> &'static str {
         Message::NoMicrophone => "无法使用麦克风",
         Message::RecognitionFailed => "语音识别出错",
         Message::FunUnavailable => "增强语音不可用：这个安装包载入不了它的运行库",
+        Message::FieldLeft => FIELD_LEFT,
     }
 }
 
@@ -609,6 +618,8 @@ pub struct Models {
     pub fun: Option<Box<dyn Fun>>,
     /// None: the polish did not load, voice typed without it.
     pub polish: Option<Polish>,
+    /// The talk's to put in; last, so they are gone before their place is another's.
+    pub place: Option<Arc<Place>>,
 }
 
 /// Reads a pack's models: on a thread of its own, the talk listening meanwhile.
@@ -663,14 +674,16 @@ enum In {
     Pcm(Vec<f32>, i64),
     Press(Press, i64),
     Event(VoiceEvent),
+    /// The models being loaded have their room.
+    Placed,
     Loaded(Result<Models, Failure>),
-    Fun(u64, Result<Option<FunResult>, String>),
+    Fun(u64, Result<Option<FunResult>, String>, Vec<Decode>),
 }
 
 enum Out {
     Turn(Turn),
     Ask(u64, Ask),
-    End(Option<Message>),
+    End(Option<Message>, Option<Box<Talked>>),
 }
 
 type Notify = Arc<dyn Fn() + Send + Sync>;
@@ -716,15 +729,17 @@ impl Asking {
         }
         (self.notify)();
         let until = Instant::now() + Duration::from_millis(LANGUAGE_MS);
-        loop {
-            let left = until.saturating_duration_since(Instant::now());
-            match self.answers.recv_timeout(left) {
-                Ok((got, answer)) if got == id => return answer,
-                // a late answer to a question given up on
-                Ok(_) => continue,
-                Err(_) => return Answer::None,
+        timed(Stage::Ask, || {
+            loop {
+                let left = until.saturating_duration_since(Instant::now());
+                match self.answers.recv_timeout(left) {
+                    Ok((got, answer)) if got == id => return answer,
+                    // a late answer to a question given up on
+                    Ok(_) => continue,
+                    Err(_) => return Answer::None,
+                }
             }
-        }
+        })
     }
 }
 
@@ -785,12 +800,13 @@ struct FunThread {
 }
 
 impl FunThread {
-    fn start(mut fun: Box<dyn Fun>) -> std::io::Result<FunThread> {
+    fn start(mut fun: Box<dyn Fun>, place: Option<Arc<Place>>) -> std::io::Result<FunThread> {
         let (calls, called) = mpsc::channel::<(u64, FunCall, Sender<In>)>();
         let gate = Arc::new(Mutex::new(FunGate::default()));
         let abort = fun.aborter();
         let g = gate.clone();
         std::thread::Builder::new().name("voice-fun".into()).spawn(move || {
+            crate::voice_user_waits();
             for (n, call, back) in called {
                 {
                     let mut g = g.lock().unwrap_or_else(|p| p.into_inner());
@@ -798,7 +814,7 @@ impl FunThread {
                         if call.part_end_first {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| fun.part_end()));
                         }
-                        let _ = back.send(In::Fun(n, Ok(None)));
+                        let _ = back.send(In::Fun(n, Ok(None), Vec::new()));
                         continue;
                     }
                     fun.reset_abort();
@@ -807,8 +823,10 @@ impl FunThread {
                 let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| fun.call(&call)))
                     .unwrap_or_else(|_| Err("a panic".into()));
                 g.lock().unwrap_or_else(|p| p.into_inner()).running = None;
-                let _ = back.send(In::Fun(n, made));
+                let _ = back.send(In::Fun(n, made, voice_watch::take_decodes()));
             }
+            drop(fun);
+            drop(place);
         })?;
         Ok(FunThread { calls, gate, abort })
     }
@@ -836,6 +854,8 @@ struct Held {
     recognizer: Option<Box<dyn Recognizer>>,
     fun: Option<FunThread>,
     polish: Option<Polish>,
+    // last, as [Models::place]
+    _place: Option<Arc<Place>>,
 }
 
 struct Talk {
@@ -848,6 +868,7 @@ struct Talk {
     out: Sender<Out>,
     notify: Notify,
     loader: Arc<dyn Loader>,
+    room: &'static Room,
     kept: Arc<Mutex<Shelf>>,
     tap: VoiceTap,
     status: CardStatus,
@@ -857,10 +878,14 @@ struct Talk {
     fun_calls: u64,
     // the loader's answer still to come
     loading: bool,
+    // its own loader still waits for the room
+    waiting: bool,
     words: VoiceWords,
     writing: Option<youmo_voice::writing::VoiceWriting>,
     calibration: CalibrationState,
     last_heard: i64,
+    // none once the talk is over
+    watch: Option<Watch>,
 }
 
 /// What is kept between talks: the models with Fun's thread, a while after the last.
@@ -877,14 +902,17 @@ struct Loading {
     pack: PackAt,
     loader: u64,
     heir: Option<Sender<In>>,
+    placed: bool,
 }
 
 /// How a talk gets its models.
 enum First {
     Kept(Box<Held>),
     Load,
-    /// From another talk's load, as [In::Loaded].
-    Coming,
+    /// From another talk's load, as [In::Loaded]; [placed]: it has its room already.
+    Coming {
+        placed: bool,
+    },
 }
 
 static TALKS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -894,6 +922,17 @@ fn load_over(kept: &Mutex<Shelf>, talk: u64) -> Option<Sender<In>> {
     kept.lock().unwrap_or_else(|p| p.into_inner()).loading.take_if(|l| l.loader == talk).and_then(|l| l.heir)
 }
 
+// the talk's load has its room: told to the heir there is, and to one to come at its begin
+fn load_placed(kept: &Mutex<Shelf>, talk: u64) {
+    let mut shelf = kept.lock().unwrap_or_else(|p| p.into_inner());
+    if let Some(l) = shelf.loading.as_mut().filter(|l| l.loader == talk) {
+        l.placed = true;
+        if let Some(heir) = &l.heir {
+            let _ = heir.send(In::Placed);
+        }
+    }
+}
+
 impl Talk {
     fn send(&self, turn: Turn) {
         if self.out.send(Out::Turn(turn)).is_ok() {
@@ -901,19 +940,38 @@ impl Talk {
         }
     }
 
+    fn watch(&mut self, note: impl FnOnce(&mut Watch)) {
+        if let Some(w) = self.watch.as_mut() {
+            note(w);
+        }
+    }
+
     fn run(mut self, first: First) {
+        self.watch = Some(Watch::new(self.pack.engine, matches!(first, First::Kept(_))));
         match first {
             First::Kept(held) => self.loaded(*held),
-            First::Coming => {
+            First::Coming { placed } => {
                 self.push(VoiceEvent::Loading);
+                if !placed {
+                    self.push(VoiceEvent::Waiting);
+                }
                 self.loading = true;
             }
             First::Load => {
                 self.push(VoiceEvent::Loading);
-                let (loader, me, pack) = (self.loader.clone(), self.me.clone(), self.pack.clone());
+                self.push(VoiceEvent::Waiting);
+                self.waiting = true;
+                let (loader, room, me, pack) = (self.loader.clone(), self.room, self.me.clone(), self.pack.clone());
+                let (kept, id) = (self.kept.clone(), self.id);
                 let spawned = std::thread::Builder::new().name("voice-load".into()).spawn(move || {
+                    // Fun-ASR's workers are made here, as their pool opens
+                    crate::voice_user_waits();
+                    let place = Arc::new(room.talk());
+                    let _ = me.send(In::Placed);
+                    load_placed(&kept, id);
                     let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| loader.load(&pack)));
-                    let _ = me.send(In::Loaded(made.unwrap_or(Err(Failure::NoModel))));
+                    let made = made.unwrap_or(Err(Failure::NoModel));
+                    let _ = me.send(In::Loaded(made.map(|m| Models { place: Some(place), ..m })));
                 });
                 self.loading = true;
                 if spawned.is_err() {
@@ -926,22 +984,33 @@ impl Talk {
             let wait = Duration::from_millis((tick - now_ms()).max(0) as u64);
             match self.inbox.recv_timeout(wait) {
                 // no record position read on HarmonyOS yet: the tail counts from the read
-                Ok(In::Pcm(samples, now)) => self.push(VoiceEvent::Pcm { samples, now, at: None }),
+                Ok(In::Pcm(samples, now)) => {
+                    self.watch(|w| w.heard(samples.len()));
+                    self.push(VoiceEvent::Pcm { samples, now, at: None })
+                }
                 Ok(In::Press(press, now)) => {
                     if let Some(e) = self.tap.event(press, now) {
+                        self.watch(|w| w.lifted(now as f64));
                         self.push(e);
                     }
                 }
                 Ok(In::Event(e)) => self.push(e),
+                Ok(In::Placed) => {
+                    self.waiting = false;
+                    self.push(VoiceEvent::Placed { now: now_ms() });
+                }
                 Ok(In::Loaded(models)) => self.arrived(models),
-                Ok(In::Fun(n, made)) if n == self.fun_calls => match made {
-                    Ok(result) => self.push(VoiceEvent::FunText { result, paced: false, now: now_ms() }),
-                    Err(why) => {
-                        crate::voice_log(&format!("fun: {why}"));
-                        self.push(VoiceEvent::Failed(Failure::Recognition))
+                Ok(In::Fun(n, made, calls)) => {
+                    self.watch(|w| w.funs(calls));
+                    match made {
+                        _ if n != self.fun_calls => {}
+                        Ok(result) => self.push(VoiceEvent::FunText { result, paced: false, now: now_ms() }),
+                        Err(why) => {
+                            crate::voice_log(&format!("fun: {why}"));
+                            self.push(VoiceEvent::Failed(Failure::Recognition))
+                        }
                     }
-                },
-                Ok(In::Fun(..)) => {}
+                }
                 Err(RecvTimeoutError::Timeout) => {}
                 // never: the talk holds a sender of its own (the keyboard gone cancels it, [Voice]'s drop)
                 Err(RecvTimeoutError::Disconnected) => self.push(VoiceEvent::UserCancel),
@@ -958,15 +1027,26 @@ impl Talk {
                 self.push(VoiceEvent::Tick { now });
             }
         }
-        // a talk ended while its models load: kept for the next one all the same
-        let until = Instant::now() + Duration::from_millis(LOAD_WAIT_MS);
+        // a talk ended while its models load: kept for the next one all the same. Its loader tells when it has its room;
+        // a talk on another's load may be told nothing more
+        let most = Duration::from_millis(LOAD_WAIT_MS);
+        let mut until = Instant::now() + most;
         while self.loading {
-            match self.inbox.recv_timeout(until.saturating_duration_since(Instant::now())) {
-                Ok(In::Loaded(models)) => {
+            let told = if self.waiting {
+                self.inbox.recv().ok()
+            } else {
+                self.inbox.recv_timeout(until.saturating_duration_since(Instant::now())).ok()
+            };
+            match told {
+                Some(In::Placed) => {
+                    self.waiting = false;
+                    until = Instant::now() + most;
+                }
+                Some(In::Loaded(models)) => {
                     self.held = self.handed_on(models).and_then(|m| m.ok()).and_then(|m| held(m).ok())
                 }
-                Ok(_) => {}
-                Err(_) => {
+                Some(_) => {}
+                None => {
                     self.handed_on(Err(Failure::NoModel));
                 }
             }
@@ -999,6 +1079,7 @@ impl Talk {
     }
 
     fn loaded(&mut self, mut held: Held) {
+        self.watch(Watch::loaded);
         let engine = held.pack.engine;
         if engine == Engine::Base {
             let (hot, blocked) = (&self.words.hotwords, self.words.search_blocked());
@@ -1044,7 +1125,7 @@ impl Talk {
         match op {
             VoiceOp::RunVad(asks) => {
                 let answers = match self.vad.as_mut() {
-                    Some(v) => v.windows(&asks),
+                    Some(v) => timed(Stage::Vad, || v.windows(&asks)),
                     None => {
                         asks.iter().map(|a| VadAnswer { speech: None, odds: a.odds.as_ref().map(|_| -1.0) }).collect()
                     }
@@ -1053,7 +1134,8 @@ impl Talk {
             }
             VoiceOp::FeedStream(samples) => {
                 let mut said = Vec::new();
-                let fed = self.stream.as_mut().map_or(Ok(()), |s| s.feed(&samples, &mut said));
+                let fed = self.stream.as_mut().map_or(Ok(()), |s| timed(Stage::Decode, || s.feed(&samples, &mut said)));
+                self.watch(|w| w.fed(samples.len()));
                 events.extend(said);
                 if let Err(why) = fed {
                     self.stream_failed(&why, events);
@@ -1062,7 +1144,7 @@ impl Talk {
             VoiceOp::FinishStream { padding } => match self.stream.as_mut() {
                 Some(s) => {
                     let mut said = Vec::new();
-                    let done = s.finish(padding, &mut said);
+                    let done = timed(Stage::Decode, || s.finish(padding, &mut said));
                     events.extend(said);
                     if let Err(why) = done {
                         self.stream_failed(&why, events);
@@ -1082,7 +1164,8 @@ impl Talk {
                 }
             }
             VoiceOp::RunTagger(text) => {
-                let labels = self.held.as_mut().and_then(|h| h.polish.as_mut()).and_then(|p| p.labels(&text));
+                let polish = self.held.as_mut().and_then(|h| h.polish.as_mut());
+                let labels = polish.and_then(|p| timed(Stage::Tagger, || p.labels(&text)));
                 events.push_back(VoiceEvent::Tagged(labels));
             }
             VoiceOp::Show(text) => {
@@ -1093,20 +1176,29 @@ impl Talk {
                 typed: String::from_utf16_lossy(&typed),
                 composing: String::from_utf16_lossy(&composing),
             }),
-            VoiceOp::Commit(text) => self.send(Turn::Commit(String::from_utf16_lossy(&text))),
+            VoiceOp::Commit(text) => {
+                self.send(Turn::Commit(String::from_utf16_lossy(&text)));
+                if !text.is_empty() {
+                    self.watch(Watch::typed);
+                }
+            }
             VoiceOp::Level(l) => self.send(Turn::Level(l)),
             VoiceOp::Hint(hint) => {
                 let line = self.status.line(hint);
                 self.send(Turn::Status(line));
             }
-            VoiceOp::StopMic => self.send(Turn::StopMic),
+            VoiceOp::StopMic => {
+                self.watch(Watch::mic_closed);
+                self.send(Turn::StopMic);
+            }
             VoiceOp::Stop(message) => {
                 self.tap.state = TapState::Over;
-                if self.out.send(Out::End(message)).is_ok() {
+                let talked = self.watch.take().map(|w| Box::new(w.over()));
+                if self.out.send(Out::End(message, talked)).is_ok() {
                     (self.notify)();
                 }
             }
-            VoiceOp::Log(line) => crate::voice_log(&line),
+            VoiceOp::Log(line) => crate::voice_numbers(&line),
         }
     }
 
@@ -1120,6 +1212,8 @@ impl Talk {
     // the models, silero and what the talk learnt kept for the next talk; let go a while after if none comes
     fn shelve(mut self) {
         let calibration = self.run.calibration_after();
+        // it holds the recognizer too
+        self.stream = None;
         let mut shelf = self.kept.lock().unwrap_or_else(|p| p.into_inner());
         let mut save = None;
         if let (Some(c), Some(h)) = (calibration, self.held.as_ref())
@@ -1145,9 +1239,9 @@ impl Talk {
             file.save(engine, version, &c);
         }
         let Some((ended, keep)) = shelved else { return };
-        let kept = self.kept.clone();
+        let (kept, room) = (self.kept.clone(), self.room);
         let _ = std::thread::Builder::new().name("voice-let-go".into()).spawn(move || {
-            std::thread::sleep(Duration::from_millis(keep));
+            room.kept(Duration::from_millis(keep));
             let gone = {
                 let mut shelf = kept.lock().unwrap_or_else(|p| p.into_inner());
                 if shelf.kept.ended == ended { shelf.shelved.take() } else { None }
@@ -1159,8 +1253,9 @@ impl Talk {
 }
 
 fn held(models: Models) -> std::io::Result<Held> {
-    let fun = models.fun.map(FunThread::start).transpose()?;
-    Ok(Held { pack: models.pack, recognizer: models.recognizer, fun, polish: models.polish })
+    let place = models.place;
+    let fun = models.fun.map(|f| FunThread::start(f, place.clone())).transpose()?;
+    Ok(Held { pack: models.pack, recognizer: models.recognizer, fun, polish: models.polish, _place: place })
 }
 
 /// One keyboard's voice input: a talk at a time, its models kept between talks. Every call on the keyboard's thread,
@@ -1168,9 +1263,11 @@ fn held(models: Models) -> std::io::Result<Held> {
 pub struct Voice {
     loader: Arc<dyn Loader>,
     notify: Notify,
+    room: &'static Room,
     shelf: Arc<Mutex<Shelf>>,
     talk: Option<TalkDoor>,
     holding: Option<Holding>,
+    talked: Option<Box<Talked>>,
 }
 
 impl Drop for Voice {
@@ -1190,8 +1287,8 @@ struct TalkDoor {
 
 impl Voice {
     /// [notify]: [Voice::turn] may have something; called from the talk's thread.
-    pub fn new(loader: Arc<dyn Loader>, notify: Notify) -> Self {
-        Voice { loader, notify, shelf: Arc::default(), talk: None, holding: None }
+    pub fn new(loader: Arc<dyn Loader>, notify: Notify, room: &'static Room) -> Self {
+        Voice { loader, notify, room, shelf: Arc::default(), talk: None, holding: None, talked: None }
     }
 
     /// Fun-ASR's calibration kept across processes in [file].
@@ -1235,6 +1332,12 @@ impl Voice {
         on && self.talk.is_none()
     }
 
+    /// The last talk's numbers for the voice settings page, the text in the field [to_text] ms after the lift (below 0:
+    /// none); empty when none was ended by a press.
+    pub fn talked(&self, to_text: f64) -> String {
+        self.talked.as_ref().map(|t| t.said(to_text)).unwrap_or_default()
+    }
+
     /// A talk is on.
     pub fn talking(&self) -> bool {
         self.talk.as_ref().is_some_and(|t| !t.over)
@@ -1245,9 +1348,12 @@ impl Voice {
         self.shelf.lock().unwrap_or_else(|p| p.into_inner()).kept.polish_hinted.clone()
     }
 
-    /// A talk begins: the microphone is ArkTS's to open, its samples to [Voice::pcm]. One on still is dropped.
+    /// A talk begins: the microphone is ArkTS's to open, its samples to [Voice::pcm]. One on still is dropped, and 测速
+    /// stopped: the talk listens meanwhile, its models loaded once those measured are gone.
     pub fn begin(&mut self, mut start: Start) -> std::io::Result<()> {
         self.cancel();
+        self.room.stop_measuring();
+        self.talked = None;
         let (to, inbox) = mpsc::channel();
         let (out, from) = mpsc::channel();
         let (answers, answered) = mpsc::channel();
@@ -1267,10 +1373,11 @@ impl Voice {
                 None => match shelf.loading.as_mut().filter(|l| l.pack == start.pack) {
                     Some(l) => {
                         l.heir = Some(to.clone());
-                        First::Coming
+                        First::Coming { placed: l.placed }
                     }
                     None => {
-                        shelf.loading = Some(Loading { pack: start.pack.clone(), loader: id, heir: None });
+                        shelf.loading =
+                            Some(Loading { pack: start.pack.clone(), loader: id, heir: None, placed: false });
                         First::Load
                     }
                 },
@@ -1295,7 +1402,10 @@ impl Voice {
             homophones: HashMap::new(),
         };
         let (loader, notify, kept, me) = (self.loader.clone(), self.notify.clone(), self.shelf.clone(), to.clone());
+        let room = self.room;
         let spawned = std::thread::Builder::new().name("voice".into()).spawn(move || {
+            // silero, the base stream and the polish run here
+            crate::voice_user_waits();
             let vad =
                 vad.or_else(|| loader.vad(threshold).inspect_err(|e| crate::voice_log(&format!("silero: {e}"))).ok());
             let (end, told, shelf) = (out.clone(), notify.clone(), kept.clone());
@@ -1308,18 +1418,21 @@ impl Voice {
                 out,
                 notify,
                 loader,
+                room,
                 kept,
-                tap: VoiceTap { state: TapState::Listening, hold: hold.is_some() },
+                tap: VoiceTap { hold: hold.is_some(), ..VoiceTap::default() },
                 status: CardStatus::default(),
                 vad,
                 held: None,
                 stream: None,
                 fun_calls: 0,
                 loading: false,
+                waiting: false,
                 words: start.words,
                 writing: Some(start.writing),
                 calibration,
                 last_heard: now_ms(),
+                watch: None,
             };
             // as Android's door latches a panic: the talk ends as failed, the microphone closed, not left on
             if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| talk.run(first))).is_err() {
@@ -1327,7 +1440,7 @@ impl Voice {
                 if let Some(heir) = load_over(&shelf, id) {
                     let _ = heir.send(In::Loaded(Err(Failure::NoModel)));
                 }
-                if end.send(Out::End(Some(Message::RecognitionFailed))).is_ok() {
+                if end.send(Out::End(Some(Message::RecognitionFailed), None)).is_ok() {
                     told();
                 }
             }
@@ -1434,9 +1547,10 @@ impl Voice {
             match out {
                 Out::Turn(turn) => turns.push(turn),
                 // a second, the talk having panicked after its own
-                Out::End(_) if t.over => {}
-                Out::End(message) => {
+                Out::End(..) if t.over => {}
+                Out::End(message, talked) => {
                     t.over = true;
+                    self.talked = talked;
                     if let Some(Message::PolishFailed(why)) = message {
                         self.shelf.lock().unwrap_or_else(|p| p.into_inner()).kept.polish_hinted.push(why);
                     }
@@ -1486,10 +1600,11 @@ pub mod pack {
         fn refusal(&self, _engine: &str) -> Option<Reason> {
             None
         }
-    }
 
-    /// How long a staging directory may be an import under way in another process.
-    const STAGING_FRESH: std::time::Duration = std::time::Duration::from_secs(30 * 60);
+        fn log(&self, line: &str) {
+            crate::voice_numbers(line);
+        }
+    }
 
     fn shelf(checker: Checker, root: &Path, free: u64) -> Shelf {
         let s = Shelf::new(root.to_path_buf(), checker, MARGIN, Box::new(Given(free)));
@@ -1726,21 +1841,7 @@ pub mod pack {
 
     /// The generations an import replaced, the one in use kept. A keyboard still reading an old one keeps its open
     /// files and maps.
-    /// The keyboard's process sees nothing of an import the app's runs: while one may be under way (a staging
-    /// directory younger than [STAGING_FRESH]) nothing is swept, the app's next start does it.
     pub fn sweep(checker: Checker, root: &Path) {
-        let fresh = |e: &std::fs::DirEntry| {
-            e.file_name().to_string_lossy().starts_with(".staging-")
-                && e.metadata()
-                    .and_then(|m| m.modified())
-                    .is_ok_and(|t| t.elapsed().map_or(true, |a| a < STAGING_FRESH))
-        };
-        let importing = |kind: PackKind| {
-            std::fs::read_dir(root.join(kind.id())).is_ok_and(|mut d| d.any(|e| e.as_ref().is_ok_and(fresh)))
-        };
-        if PackKind::ALL.into_iter().any(importing) {
-            return;
-        }
         shelf(checker, root, 0).sweep();
     }
 
@@ -1958,6 +2059,36 @@ pub fn wav(bytes: &[u8]) -> Result<Vec<i16>, String> {
     Err("no data chunk".into())
 }
 
+// "0-3,8" as its cores, for voice_models' line of where a talk's models run (ohos alone)
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+pub(crate) fn cpu_list(list: &str) -> Vec<usize> {
+    list.split(',')
+        .filter_map(|r| match r.split_once('-') {
+            Some((a, b)) => Some((a.trim().parse().ok()?..=b.trim().parse().ok()?).collect::<Vec<usize>>()),
+            None => r.trim().parse().ok().map(|c| vec![c]),
+        })
+        .flatten()
+        .collect()
+}
+
+// the allowed cores by top clock: "3100×1 2700×2", fastest first
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+pub(crate) fn clocks(allowed: &[usize], freqs: &[i64]) -> String {
+    let mut by: Vec<(i64, usize)> = Vec::new();
+    for &c in allowed {
+        let mhz = freqs.get(c).copied().unwrap_or(0) / 1000;
+        if mhz <= 0 {
+            continue;
+        }
+        match by.iter_mut().find(|(m, _)| *m == mhz) {
+            Some((_, n)) => *n += 1,
+            None => by.push((mhz, 1)),
+        }
+    }
+    by.sort_by_key(|b| std::cmp::Reverse(b.0));
+    by.iter().map(|(m, n)| format!("{m}×{n}")).collect::<Vec<_>>().join(" ")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2033,6 +2164,7 @@ mod tests {
         }
 
         fn finish(&mut self, _padding: usize, said: &mut Vec<VoiceEvent>) -> Result<(), String> {
+            voice_watch::decoding(|| std::thread::sleep(Duration::from_millis(20)));
             let text = if self.fed > 0 { self.says.clone() } else { Text::new() };
             let heard = Heard { nbest: vec![text.clone()], scores: vec![0.0], text: text.clone() };
             said.push(VoiceEvent::Final { result: SegmentResult { text, first_time: Some(0.1) }, heard });
@@ -2059,12 +2191,13 @@ mod tests {
         aborted: Arc<AtomicBool>,
         calls: Arc<AtomicUsize>,
         part_ends: Arc<AtomicUsize>,
+        ms: u64,
     }
 
     impl Fun for FakeFun {
         fn call(&mut self, _call: &FunCall) -> Result<Option<FunResult>, String> {
             self.calls.fetch_add(1, Ordering::SeqCst);
-            for _ in 0..20 {
+            for _ in 0..self.ms {
                 if self.aborted.load(Ordering::SeqCst) {
                     return Ok(None);
                 }
@@ -2100,6 +2233,8 @@ mod tests {
         vads: AtomicUsize,
         lists: Arc<Mutex<Vec<(String, String)>>>,
         fun_calls: Arc<AtomicUsize>,
+        // each Fun call this much slower
+        fun_ms: u64,
     }
 
     impl Loader for FakeLoader {
@@ -2118,9 +2253,11 @@ mod tests {
                 }),
                 fun: (!base).then(|| {
                     let calls = self.fun_calls.clone();
-                    Box::new(FakeFun { aborted: Arc::default(), calls, part_ends: Arc::default() }) as Box<dyn Fun>
+                    let ms = 20 + self.fun_ms;
+                    Box::new(FakeFun { aborted: Arc::default(), calls, part_ends: Arc::default(), ms }) as Box<dyn Fun>
                 }),
                 polish: None,
+                place: None,
             })
         }
 
@@ -2151,7 +2288,7 @@ mod tests {
     }
 
     fn voice(loader: Arc<FakeLoader>) -> Voice {
-        Voice::new(loader, Arc::new(|| {}))
+        Voice::new(loader, Arc::new(|| {}), crate::voice_room::tests::room())
     }
 
     fn tone(loud: bool) -> Vec<i16> {
@@ -2349,6 +2486,133 @@ mod tests {
     }
 
     #[test]
+    fn a_measurement_waits_for_the_kept_models_to_be_let_go() {
+        for engine in [Engine::Base, Engine::Fun] {
+            let mut v = voice(Arc::new(FakeLoader::default()));
+            v.begin(start(engine)).unwrap();
+            talk(&mut v, 10, true);
+            v.press(Press::Interrupted);
+            till_end(&mut v, &mut none);
+            till_shelved(&v);
+            let mut m = v.room.measure();
+            assert!(m.enter(), "{engine:?}");
+            assert!(v.shelf.lock().unwrap().shelved.is_none());
+        }
+    }
+
+    #[test]
+    fn a_measurement_after_a_talk_cancelled_while_loading_waits_and_its_models_are_not_kept() {
+        let loader = Arc::new(FakeLoader { load_ms: 300, ..FakeLoader::default() });
+        let mut v = voice(loader.clone());
+        v.begin(start(Engine::Base)).unwrap();
+        while loader.loads.load(Ordering::SeqCst) == 0 {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        v.cancel();
+        let at = Instant::now();
+        let mut m = v.room.measure();
+        assert!(m.enter());
+        assert!(at.elapsed() > Duration::from_millis(200), "while it loads");
+        assert!(v.shelf.lock().unwrap().shelved.is_none());
+    }
+
+    #[test]
+    fn a_talk_begun_while_measuring_stops_it_and_types_all_that_was_said() {
+        let loader = Arc::new(FakeLoader::default());
+        let mut v = voice(loader.clone());
+        let mut m = v.room.measure();
+        assert!(m.enter());
+        v.begin(start(Engine::Base)).unwrap();
+        assert!(m.stopped());
+        talk(&mut v, 10, true);
+        std::thread::sleep(Duration::from_millis(50));
+        assert_eq!(0, loader.loads.load(Ordering::SeqCst), "no second set of models");
+        drop(m);
+        v.press(Press::Interrupted);
+        assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)));
+    }
+
+    #[test]
+    fn a_tap_before_the_models_are_in_types_what_was_recorded() {
+        for (engine, measured) in
+            [(Engine::Base, false), (Engine::Base, true), (Engine::Fun, false), (Engine::Fun, true)]
+        {
+            let mut v = voice(Arc::new(FakeLoader { load_ms: 100, ..FakeLoader::default() }));
+            let mut m = measured.then(|| v.room.measure());
+            assert!(m.as_mut().is_none_or(crate::voice_room::Measuring::enter));
+            v.begin(start(engine)).unwrap();
+            talk(&mut v, 10, true);
+            v.press(Press::Mic);
+            // again: the tail ends, the talk goes on
+            v.press(Press::Mic);
+            if measured {
+                std::thread::sleep(Duration::from_millis(100));
+                assert!(!v.turn(&mut none).iter().any(|t| matches!(t, Turn::End(_))), "{engine:?}");
+            }
+            drop(m);
+            let turns = till_end(&mut v, &mut none);
+            assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{engine:?} {measured}");
+        }
+    }
+
+    // the enhanced voice's first call is still under way: what was said while the models loaded shows nowhere yet
+    #[test]
+    fn a_tap_just_after_the_models_are_in_types_what_was_recorded_before() {
+        let loader = Arc::new(FakeLoader { load_ms: 300, fun_ms: 280, ..FakeLoader::default() });
+        let mut v = voice(loader);
+        v.begin(start(Engine::Fun)).unwrap();
+        talk(&mut v, 30, true);
+        till_shown(&mut v, &[Turn::Status("正在听…")]);
+        v.press(Press::Mic);
+        let turns = till_end_listening(&mut v);
+        assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{turns:?}");
+        assert!(turns.contains(&Turn::Status("识别中…")));
+    }
+
+    #[test]
+    fn the_field_left_before_the_models_are_in_types_nothing_and_says_so() {
+        for stopped in [false, true] {
+            let loader = Arc::new(FakeLoader { load_ms: 300, ..FakeLoader::default() });
+            let mut v = voice(loader);
+            v.begin(start(Engine::Base)).unwrap();
+            talk(&mut v, 10, true);
+            if stopped {
+                v.press(Press::Mic);
+            }
+            assert!(!v.leave());
+            let turns = till_end(&mut v, &mut none);
+            assert!(committed(&turns).is_empty());
+            assert_eq!(Some(&Turn::End("离开了输入框，上次说的没有上屏")), turns.last());
+        }
+    }
+
+    #[test]
+    fn a_tap_before_the_models_fail_to_load_says_they_did() {
+        let mut v = voice(Arc::new(FakeLoader { fail: true, load_ms: 100, ..FakeLoader::default() }));
+        v.begin(start(Engine::Base)).unwrap();
+        talk(&mut v, 10, true);
+        v.press(Press::Mic);
+        assert_eq!(Some(&Turn::End("语音模型载入失败")), till_end(&mut v, &mut none).last());
+    }
+
+    #[test]
+    fn a_talk_on_the_load_of_one_cancelled_while_measuring_types_what_was_recorded() {
+        let loader = Arc::new(FakeLoader::default());
+        let mut v = voice(loader.clone());
+        let mut m = v.room.measure();
+        assert!(m.enter());
+        v.begin(start(Engine::Base)).unwrap();
+        v.begin(start(Engine::Base)).unwrap();
+        assert!(!v.shelf.lock().unwrap().loading.as_ref().unwrap().placed);
+        talk(&mut v, 10, true);
+        v.press(Press::Mic);
+        drop(m);
+        // the tail's give-up, no more being read
+        assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)));
+        assert_eq!(1, loader.loads.load(Ordering::SeqCst));
+    }
+
+    #[test]
     fn a_decode_failing_ends_the_talk_as_failed_typing_what_was_heard() {
         let loader = Arc::new(FakeLoader { breaks_at: Some(SAMPLE_RATE / 2), ..FakeLoader::default() });
         let mut v = voice(loader);
@@ -2440,16 +2704,16 @@ mod tests {
         let aborted = Arc::new(AtomicBool::new(false));
         let calls = Arc::new(AtomicUsize::new(0));
         let part_ends = Arc::new(AtomicUsize::new(0));
-        let fun = FakeFun { aborted: aborted.clone(), calls: calls.clone(), part_ends: part_ends.clone() };
-        let f = FunThread::start(Box::new(fun)).unwrap();
+        let fun = FakeFun { aborted: aborted.clone(), calls: calls.clone(), part_ends: part_ends.clone(), ms: 20 };
+        let f = FunThread::start(Box::new(fun), None).unwrap();
         let (back, got) = mpsc::channel();
         f.abort(1);
         f.calls.send((1, whole_call(true), back.clone())).unwrap();
         f.calls.send((2, whole_call(false), back.clone())).unwrap();
         let first = got.recv_timeout(Duration::from_secs(2)).unwrap();
-        assert!(matches!(first, In::Fun(1, Ok(None))));
+        assert!(matches!(first, In::Fun(1, Ok(None), _)));
         let second = got.recv_timeout(Duration::from_secs(2)).unwrap();
-        assert!(matches!(second, In::Fun(2, Ok(Some(_)))));
+        assert!(matches!(second, In::Fun(2, Ok(Some(_)), _)));
         // the skipped one never reached the model, but its part ended as Android's does
         assert_eq!(1, calls.load(Ordering::SeqCst));
         assert_eq!(1, part_ends.load(Ordering::SeqCst));
@@ -2458,8 +2722,8 @@ mod tests {
     #[test]
     fn an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls() {
         let calls = Arc::new(AtomicUsize::new(0));
-        let fun = FakeFun { aborted: Arc::default(), calls: calls.clone(), part_ends: Arc::default() };
-        let f = FunThread::start(Box::new(fun)).unwrap();
+        let fun = FakeFun { aborted: Arc::default(), calls: calls.clone(), part_ends: Arc::default(), ms: 20 };
+        let f = FunThread::start(Box::new(fun), None).unwrap();
         // a talk's three calls, aborted as it ends
         let (back, got) = mpsc::channel();
         let mut last = 0;
@@ -2467,12 +2731,12 @@ mod tests {
             last = f.call(whole_call(false), back.clone()).unwrap();
         }
         f.abort(last);
-        while got.recv_timeout(Duration::from_secs(2)).is_ok_and(|i| !matches!(i, In::Fun(n, _) if n == last)) {}
+        while got.recv_timeout(Duration::from_secs(2)).is_ok_and(|i| !matches!(i, In::Fun(n, ..) if n == last)) {}
         // the next talk's first call is not one of those
         let (back, got) = mpsc::channel();
         let n = f.call(whole_call(false), back).unwrap();
         assert!(n > last);
-        assert!(matches!(got.recv_timeout(Duration::from_secs(2)).unwrap(), In::Fun(m, Ok(Some(_))) if m == n));
+        assert!(matches!(got.recv_timeout(Duration::from_secs(2)).unwrap(), In::Fun(m, Ok(Some(_)), _) if m == n));
     }
 
     #[test]
@@ -2507,6 +2771,11 @@ mod tests {
         // stopping already, the field leaving: typed now, not waited for
         assert!(matches!(tap.event(Press::InputEnded, 2), Some(VoiceEvent::Leaving)));
         assert!(tap.event(Press::Mic, 3).is_none());
+        // the talk may go on to recognize what its models' load held up: still the field's to end
+        let mut tap = VoiceTap::default();
+        assert!(matches!(tap.event(Press::Mic, 1), Some(VoiceEvent::UserTypeShown { .. })));
+        assert!(matches!(tap.event(Press::Mic, 2), Some(VoiceEvent::Interrupted { .. })));
+        assert!(matches!(tap.event(Press::InputEnded, 3), Some(VoiceEvent::Leaving)));
     }
 
     #[test]
@@ -2795,6 +3064,27 @@ mod tests {
     }
 
     #[test]
+    fn a_talks_numbers_are_there_once_it_ended_by_a_lift() {
+        let mut v = voice(Arc::new(FakeLoader { load_ms: 30, ..FakeLoader::default() }));
+        for said in ["模型：这次现装", "模型：上次留着的"] {
+            let mut s = start(Engine::Base);
+            s.hold = Some(100.0);
+            v.begin(s).unwrap();
+            assert_eq!(v.talked(0.0), "", "none while it is on");
+            talk(&mut v, 20, true);
+            std::thread::sleep(Duration::from_millis(60));
+            v.press(Press::Lift);
+            assert_eq!(committed(&till_end_listening(&mut v)).concat(), "你好世界");
+            let told = v.talked(5000.0);
+            assert!(told.starts_with(said), "{told}");
+            assert!(told.contains("解码：1 块") && told.contains("松手时压着 0.0 s"), "{told}");
+            assert!(told.contains("松手后（秒）：收尾录音"), "{told}");
+            assert!(!told.contains("解码 0.00"), "{told}");
+            till_shelved(&v);
+        }
+    }
+
+    #[test]
     fn a_press_after_the_lift_cuts_the_tail_and_the_field_left_types_what_shows() {
         let loader = Arc::new(FakeLoader::default());
         let mut v = voice(loader.clone());
@@ -2856,7 +3146,7 @@ mod tests {
         assert_eq!(HoldSaid::Nothing, h.lift());
         let mut h = Holding::new(100.0);
         assert_eq!(HoldSaid::Cancel, h.dropped());
-        let mut tap = VoiceTap { state: TapState::Listening, hold: true };
+        let mut tap = VoiceTap { hold: true, ..VoiceTap::default() };
         assert!(tap.event(Press::Quiet, 1).is_none());
         assert!(tap.event(Press::Again, 1).is_none());
         assert!(matches!(tap.event(Press::Lift, 2), Some(VoiceEvent::UserStop { now: 2 })));
@@ -3141,7 +3431,7 @@ mod tests {
     #[test]
     fn the_calibration_is_kept_for_one_device_and_pack_version() {
         let dir = youmo_pack::testing::scratch("ohos-voice-calibration");
-        let file = Calibrations { path: dir.join("calibration"), device: "phone\tA".into() };
+        let file = Calibrations { path: dir.join("calibration"), device: "phone\tA".into(), threads: 1 };
         let taught = CalibrationState { tick_ms0: 40.5, tick_ms_per_s: 61.25, whole_ms_per_s: 0.1 + 0.2, samples: 3 };
         assert_eq!(None, file.load(Engine::Fun, 2));
         file.save(Engine::Fun, 2, &CalibrationState::NONE);
@@ -3150,7 +3440,37 @@ mod tests {
         assert_eq!(Some(taught), file.load(Engine::Fun, 2));
         assert_eq!(None, file.load(Engine::Fun, 3));
         assert_eq!(None, file.load(Engine::Base, 2));
-        let other = Calibrations { path: dir.join("calibration"), device: "phone B".into() };
+        let other = Calibrations { path: dir.join("calibration"), device: "phone B".into(), threads: 1 };
         assert_eq!(None, other.load(Engine::Fun, 2));
+        // learnt on three threads, and by a version that kept no count
+        let three = Calibrations { path: dir.join("calibration"), device: "phone\tA".into(), threads: 3 };
+        three.save(Engine::Fun, 2, &taught);
+        assert_eq!(None, file.load(Engine::Fun, 2));
+        let line = std::fs::read_to_string(&file.path).unwrap().replace("|3 threads", "");
+        std::fs::write(&file.path, line).unwrap();
+        assert_eq!(None, file.load(Engine::Fun, 2));
+    }
+}
+
+#[cfg(test)]
+mod cpu_tests {
+    use super::*;
+
+    #[test]
+    fn a_cpu_list_is_its_cores() {
+        assert_eq!(vec![0, 1, 2, 3, 8], cpu_list("0-3,8"));
+        assert_eq!(vec![5], cpu_list("5\n"));
+        assert!(cpu_list("?").is_empty());
+    }
+
+    #[test]
+    fn the_allowed_cores_clocks_fastest_first() {
+        // a Kirin 9050 Pro's: two little cores, four middle, two big, one prime
+        let freqs = [1_750_000, 1_750_000, 2_200_000, 2_200_000, 2_200_000, 2_200_000, 2_700_000, 2_700_000, 3_100_000];
+        assert_eq!("3100×1 2700×2 2200×4 1750×2", clocks(&cpu_list("0-8"), &freqs));
+        assert_eq!("1750×2", clocks(&cpu_list("0-1"), &freqs));
+        // unreadable, or past the cores read
+        assert_eq!("", clocks(&cpu_list("0-3"), &[0, 0, 0, 0]));
+        assert_eq!("", clocks(&[20], &freqs));
     }
 }

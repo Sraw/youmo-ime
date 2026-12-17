@@ -3100,6 +3100,53 @@ export function voicePackState(root: string): VoicePackState;
 /** Changes whenever another voice pack, or none, is put in place. */
 export function voiceStamp(root: string): string;
 
+/** Where the last talk's models were loaded to run: allowed the cores ("0-15"), mhz their top clocks fastest first
+ *  ("3100×1 2700×2", empty where unreadable), qos the voice threads' level (-1 unknown). */
+export interface VoiceCpu {
+  threads: number;
+  allowed: string;
+  mhz: string;
+  qos: number;
+}
+
+/** null before a talk loaded its models in this process. */
+export function voiceCpu(): VoiceCpu | null;
+
+/** 测速 on threads threads, the helpers of the first one's QoS if asked (asks: how many of the recognizer's threads did,
+ *  asksQos: the lowest level they then had, -1 where it did not take): load and decode (its middle one) in ms (decode
+ *  below 0: cut short, too slow), parts the
+ *  enhanced pack's encoder, prompt and words (zeros the basic one's), own and others what the decoding thread and the
+ *  rest had of the cores (below 0 unread), memory GB/s (threads 1 alone), cpu its features. Of plain work: mhz the
+ *  slowest thread's, round a small piece each till the slowest is done and wake from telling the sleeping helpers till
+ *  all are at it, in µs. */
+export interface VoiceSpeed {
+  threads: number;
+  asked: boolean;
+  load: number;
+  decode: number;
+  parts: number[];
+  own: number;
+  others: number;
+  mhz: number;
+  round: number;
+  wake: number;
+  memory: number;
+  asks: number;
+  asksQos: number;
+  cpu: string;
+}
+
+/** clip (16 kHz mono WAV) through the pack under root, then plain work, off this thread, once the models of others in
+ *  this process are gone (a talk's kept ones are let go for it); rejects, saying why for the page, without a pack, or
+ *  stopped: a talk's begin stops it too. */
+export function voiceSpeed(root: string, clip: ArrayBuffer, threads: number, asked: boolean): Promise<VoiceSpeed>;
+
+/** Every voiceSpeed called so far ends soon. */
+export function voiceSpeedStop(): void;
+
+/** What a talk whose field went ends with, kept for the next field. */
+export function voiceFieldLeft(): string;
+
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
 
@@ -3278,6 +3325,9 @@ export class Voice {
   holding(): boolean;
   /** The held finger dy px from where it went down: 1 now in the cancel zone, 0 back in the talk's, -1 unchanged. */
   holdMoved(dy: number): number;
+  /** The last talk's numbers, a line each, for the voice settings page; toText: ms from the lift to the text in the
+   *  field, below 0 for none. Empty before a talk ended. */
+  talked(toText: number): string;
   /** Another pack, or none, in place: the models kept let go now. */
   letGo(): void;
   noMicrophone(): void;

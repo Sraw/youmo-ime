@@ -58,7 +58,8 @@ class VoiceHoldSession(
     fun drop() = session.drop()
 
     /** What was heard typed into it now, as a tap's talk does; in the cancel zone, dropped. */
-    fun fieldLeft() {
+    fun fieldLeft(remade: Boolean = false) {
+        if (remade) session.remade = true
         if (!hold.released && hold.zone == VoiceHold.Zone.Cancel) session.drop() else session.typeNow()
     }
 }

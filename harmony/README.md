@@ -61,6 +61,7 @@ Fun-ASR's calibration is kept in the keyboard's own files (`voice-calibration.tx
 | `ort/` | what onnxruntime is built from for handwriting and voice: the patch, and the operators of every model it runs (the handwriting models, the voice pack's and silero) |
 | `entry/src/main/ets/ime/Voice.ets`, `ffi-ohos/src/voice*.rs` | voice input: the microphone (`AudioCapturer`), the layer over the keys and the notices in ArkTS; the talk (youmo-voice's `VoiceRun`) on its own thread in Rust, tapped or held (`Holding`), its models through `libyoumo_voice.so`'s door (`voice/door.h`); the pack's state, import, replace and delete (`voice::pack`), 语音写法's page (`voice::writing_page`) |
 | `entry/src/main/ets/pages/VoiceSettings.ets`, `pages/VoiceWriting.ets`, `common/VoiceImports.ets` | 设置 → 语音输入, 语音写法, and the home page's voice pack import |
+| `entry/src/main/ets/common/VoiceLast.ets`, `common/VoiceSpeed.ets`, `common/VoiceSpeedCalls.ets` | the voice settings page's 上次识别 and 测速, numbers to screenshot from a phone with a slow voice: the keyboard leaves its last talk's in the data group (`voice-last.txt`), and measures there too while the App's page asks it by a common event (`voice-speed.txt`; `SpeedDesk` the keyboard's decisions, `SpeedWait` the page's; `ffi-ohos` `voice_room` keeps a talk's models and 测速's from being in one process at once); the recording is `voice/speed.wav` |
 | `entry/libs/arm64-v8a/libyoumo_voice.so`, `entry/src/main/resources/rawfile/voice/silero_vad.ort` | voice input's library (`lib/engine-rs/voice-ohos`: sherpa-onnx's C door, Fun-ASR's runtime on llama.cpp, onnxruntime) and silero v6.3 in ORT format, built by `tools/build-voice.sh` (its work in `.voice/`), not committed; `voice/licenses/` the licences page's entries for them |
 | `entry/libs/arm64-v8a/libyoumo_ink.so` | built by `tools/build-ink.sh` with `tools/build-ort.sh`'s onnxruntime (in `.ort/`, or `YOUMO_ORT_DIR`), not committed |
 | `tools/ohos-cc.sh` | cargo's linker for `aarch64-unknown-linux-ohos`: the SDK's clang and sysroot |
@@ -177,6 +178,7 @@ hears in place of the microphone).
    $hdc install -r entry/build/default/outputs/default/entry-default-signed.hap
    $hdc shell ime -e io.github.sraw.youmo -f     # enable in full mode: in basic mode (the default) the panel is refused
    $hdc shell ime -s io.github.sraw.youmo        # switch to it
-   $hdc shell hilog | grep youmo                 # the keyboard's and the engine's messages (the engine's text is private)
+   $hdc shell hilog | grep youmo                 # the keyboard's and the engine's messages (the engine's text is private;
+                                                 # a talk's numbers, `voice talk:`, `voice timing:`, `voice threads:`, public)
    ```
    The app's page has a multi-line field and email, URL and number fields to try it in.
