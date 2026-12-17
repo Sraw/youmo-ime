@@ -401,8 +401,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W02 [P0] Windows：密码框里打的是字母，没有候选，也不给引擎
 - **前提**：Edge 网页的密码框；`youmo-field edit` 的第二个框（系统自己的密码框）。
-- **操作**：按 n i 空格；按 Ctrl+空格；到普通框打 n i h a o 空格，联想还显示着时点进密码框，按 a。
-- **预期**：框里多三个点（就是「ni 」），没有候选窗，没有下划线；Ctrl+空格之后图标还是「英」，回到普通框仍是「中」，照常打中文；点进密码框以后联想收起。
+- **操作**：按 n i 空格；按 Ctrl+空格，看图标，到普通框打 n i；换回「中」，打 n i h a o 空格，联想还显示着时点进密码框（点联想窗盖不到的地方），按 a。
+- **预期**：框里多三个点（就是「ni 」），没有候选窗，没有下划线；回到普通框时图标写的是什么就打什么；打 a 以后联想已经收起，框里多一个点。
 - **Rust**：youmo-tip 的 `service::tests::a_passwords_keys_are_the_programs_and_the_engine_hears_none`、
   `service::tests::nothing_stays_on_show_over_a_field_whose_keys_are_its_own`（在 Windows 上 `cargo test`）。
 

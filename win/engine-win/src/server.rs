@@ -151,7 +151,7 @@ impl Work {
         let typist = self.desk.typist();
         typist.take_logs().into_iter().for_each(&mut *note);
         if !typist.keeps() {
-            note("the learning is another process's: learning in memory".into());
+            note("what is learned is not kept: the learning is another process's, or cannot be written".into());
         }
         if let Err(e) = self.home.guide(&self.desk.all_methods()) {
             note(format!("{e}"));
