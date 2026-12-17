@@ -150,7 +150,7 @@ export const OWN = {
   backup_checking: ['正在检查备份…', 'Checking the backup…'],
   backup_restoring: ['正在恢复…', 'Restoring…'],
   backup_confirm: ['从这个备份恢复？', 'Restore this backup?'],
-  backup_from: ['这是%1$s上的幽默输入法 %2$s 在 %3$s 做的备份。', 'Made by Youmo IME %2$s on %1$s, %3$s.'],
+  backup_from: ['来自：%1$s，幽默输入法 %2$s，%3$s。', 'Made by Youmo IME %2$s on %1$s, %3$s.'],
   backup_replace: ['会换成备份里的：%s。', 'Replaced by the backup’s: %s.'],
   backup_clear: ['备份里没有、这台电脑上的会清空：%s。', 'Not in the backup, cleared on this computer: %s.'],
   backup_merge: ['与这台电脑上现有的合并：%s。', 'Merged with this computer’s: %s.'],

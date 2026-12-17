@@ -814,7 +814,13 @@ fn only_candidates_a_digit_picks_have_numbers() {
     assert!(!follow.candidates.is_empty() && labels(&follow).iter().all(String::is_empty), "{follow:?}");
     assert_eq!(r.typed(1, "1").commit, "1");
     let quick = r.press(1, ';' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
-    assert_eq!(labels(&quick)[0], "1", "{quick:?}");
+    assert_eq!(labels(&quick), [""], "{quick:?}");
+    let some = r.typed(1, "yawn");
+    assert_eq!(labels(&some)[0], "1", "{some:?}");
+    let picked = r.typed(1, "1");
+    assert!(!picked.commit.is_empty() && picked.commit != "1", "{picked:?}");
+    r.press(1, ';' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
+    assert_eq!(r.typed(1, "1").preedit, "1");
 }
 
 fn held(r: &mut Room, index: u32, text: &str) -> Card {

@@ -64,7 +64,7 @@ if (Test-Path $engine) {
     $me = [System.Security.Principal.WindowsIdentity]::GetCurrent()
     $task = @{ TaskPath = '\Youmo\'; TaskName = "Engine-$($me.User.Value)" }
     Stop-ScheduledTask @task -ErrorAction SilentlyContinue
-    Get-Process youmo-engine -ErrorAction SilentlyContinue | Stop-Process -Force
+    Get-Process youmo-engine, youmo-settings -ErrorAction SilentlyContinue | Stop-Process -Force
     $log = Join-Path $data 'logs\engine.log'
     # Back within the minute where it ended and only programs that may not start it are typed in, as a sandboxed one or an
     # elevated one. The task's own restart on failure does nothing for a process that was killed.
@@ -76,8 +76,7 @@ if (Test-Path $engine) {
         -Settings (New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -Priority 4) | Out-Null
     Start-ScheduledTask @task
     "engine: task -> $engine"
-    $pack = Join-Path $data 'packs\text.youmopack'
-    if (-not (Test-Path $pack)) { "no text pack yet: copy one to $pack, then start the task" }
+    if (-not (Test-Path (Join-Path $data 'packs\*.youmopack'))) { "no text pack yet: import one in $(Join-Path $new 'youmo-settings.exe')" }
 }
 
 # The agent runs in the desktop session of the auto-logged-on account, not in this ssh session.
