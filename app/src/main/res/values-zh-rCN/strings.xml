@@ -491,6 +491,8 @@
     <string name="voice_pause_playback">说话时暂停播放</string>
     <string name="voice_pause_playback_summary">说话时其他应用的音乐、视频暂停，说完继续</string>
     <string name="voice_input">语音输入</string>
+    <string name="voice_permission_needed">语音输入要先允许使用麦克风：手机设置 → 应用 → 幽默输入法 → 权限</string>
+    <string name="voice_permission_locked">手机解锁后才能用语音输入</string>
     <string name="a11y_candidates_prev_page">上一页候选词</string>
     <string name="a11y_candidates_next_page">更多候选词</string>
     <string name="a11y_filter_singles_off">只列单字：关</string>

@@ -1313,6 +1313,44 @@ def vo87(d):
     check(m and int(m.group(1)) > 1000, f"基础语音包读到的识别器字数要几千（0.7.2 是 0）：{line}")
     return f"识别器的字 {m.group(1)} 个，屏蔽 {m.group(2)} 个"
 
+
+@case("VO-90", base="B0", mutates=True, needs=EV)
+def vo90(d):
+    # screen pinning refuses a new task with no error, as a phone's background pop-up limit does
+    note = "语音输入要先允许使用麦克风：手机设置 → 应用 → 幽默输入法 → 权限"
+    d.sh(f"pm revoke {PKG} android.permission.RECORD_AUDIO")
+    d.keys(refresh=True)
+    task = re.search(r"topResumedActivity=.* t(\d+)", d.sh("dumpsys activity activities"))
+    if not task:
+        raise Blocked("找不到测试页的 task")
+    d.after_case.append(lambda: d.sh("am task lock stop"))
+    d.sh(f"am task lock {task.group(1)}")
+    time.sleep(1.5)
+    d.sh("logcat -c")
+    x, y = d.keys(refresh=True)["space"]
+    d.touch(("down", x, y), ("sleep", 1.2), ("up", x, y))
+    d.wait(lambda s: note in s.texts("all") or None, timeout=5, step=0.3, what="长按空格后键盘上方的提示")
+    d.shot("ime", "请求页被拦下：键盘上方说去哪里允许")
+    d.wait(lambda s: note not in s.texts("all") or None, timeout=8, step=0.3, what="提示自己消失")
+    mic = d.screen().find(desc="语音输入", where="ime")
+    d.tap(mic.c, 0)
+    d.wait(lambda s: note in s.texts("all") or None, timeout=5, step=0.3, what="点麦克风后键盘上方的提示")
+    n = d.sh("logcat -d | grep -c 'voice refused: no microphone permission, its page blocked'").strip()
+    check(n == "2", f"日志里被拦下的有 {n} 行，不是两次各一行")
+    d.sh("am task lock stop")
+    time.sleep(1.5)
+    x, y = d.keys(refresh=True)["space"]
+    d.touch(("down", x, y), ("sleep", 1.2), ("up", x, y))
+    allow = d.wait(lambda s: next((n for n in s.nodes if n.text in ("仅在使用该应用时允许", "使用时允许", "允许")),
+                                  None), 10, what="the permission dialog")
+    time.sleep(2)
+    check(note not in d.screen().texts("all"), "请求页打开着，键盘上方还说了提示")
+    d.tap(allow.c, 1.5)
+    _, t = dictate(d, "nihao")
+    check(plain(t) == "你好", f"允许后说「你好」，框里「{t}」")
+    return f"页面被拦下时两次都提示了；解除后允许，说「你好」→「{t}」"
+
+
 # HarmonyOS's voice: no driver says a clip there, and the app's import and settings need the data group a phone has
 HARMONY_VOICE = "manual:鸿蒙的语音手工照做（模拟器的安装没有数据组：导入、设置、写法、备份在真机上）"
 for _id in ("VO-79", "VO-80", "VO-81", "VO-82", "VO-83", "VO-84", "VO-88", "VO-89"):

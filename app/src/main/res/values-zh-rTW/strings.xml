@@ -490,6 +490,8 @@
     <string name="voice_pause_playback">說話時暫停播放</string>
     <string name="voice_pause_playback_summary">說話時其他應用程式的音樂、影片暫停，說完繼續</string>
     <string name="voice_input">語音輸入</string>
+    <string name="voice_permission_needed">語音輸入要先允許使用麥克風：手機設定 → 應用程式 → 幽默輸入法 → 權限</string>
+    <string name="voice_permission_locked">手機解鎖後才能用語音輸入</string>
     <string name="a11y_candidates_prev_page">上一頁候選詞</string>
     <string name="a11y_candidates_next_page">更多候選詞</string>
     <string name="a11y_filter_singles_off">只列單字：關</string>
