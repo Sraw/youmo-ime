@@ -3,7 +3,7 @@
 
 use super::{Answered, Done, Fail, Here, LEARNING_WAIT, Manager, What, answer, fail, now_ms, random, text};
 use crate::home::Home;
-use crate::settings::{METHODS, Settings, value};
+use crate::settings::{METHODS, METHODS_AWAY, Settings, value};
 use serde_json::{Map, Value as Json, json};
 use std::fs::{self, File};
 use std::io::ErrorKind;
@@ -11,9 +11,9 @@ use std::path::{Path, PathBuf};
 use youmo_backup::{
     BackupError, BuiltIn, Caps, INPUT_METHODS, ItemKind, LEARNING_REVERT, Lacks, LearningUndo, LocalState, Own,
     Pending, Platform, Preview, RESTORE_DIR, Reason, Refusal, Role, Room, Root, Roots, SETTINGS, SkipReason, UNDO_DIR,
-    Why,
+    Why, sent_home,
 };
-use youmo_settings::schema::{SETTINGS_V, schema};
+use youmo_settings::schema::{SETTINGS_V, SettingDef, schema};
 use youmo_themes::BUILT_IN;
 use youmo_typist::typist::{OpenError, lock_user_dir};
 
@@ -41,6 +41,16 @@ fn saved(stored: &Map<String, Json>) -> String {
     json!({"v": SETTINGS_V, "values": values, WAS: was}).to_string()
 }
 
+/// The lines of it no backup takes: written by hand, and not what the setting takes.
+fn left_out(stored: &Map<String, Json>) -> Vec<Json> {
+    let defs = schema();
+    let wrong = |d: &&SettingDef| {
+        stored.get(d.key).is_some_and(|v| value(v).and_then(|v| d.kind.accept(&v)).is_none()) && d.carried()
+    };
+    let lacks = Lacks { kind: ItemKind::Settings, why: Why::BadValue, what: String::new() };
+    defs.iter().filter(wrong).map(|d| lacking(&Lacks { what: d.key.into(), ..lacks.clone() })).collect()
+}
+
 /// What a `settings` step's `json` makes of `stored`: the lines it does not know stay.
 fn put_back(json: &str, stored: &mut Map<String, Json>) -> Option<()> {
     let root: Json = serde_json::from_str(json).ok()?;
@@ -58,13 +68,23 @@ fn put_back(json: &str, stored: &mut Map<String, Json>) -> Option<()> {
 
 fn put_methods(json: &str, stored: &mut Map<String, Json>) -> Option<()> {
     let root: Json = serde_json::from_str(json).ok()?;
-    match (root.get(WAS), &root["enabled"]) {
-        (Some(Json::Null), _) => _ = stored.remove(METHODS),
-        (Some(was), _) => _ = stored.insert(METHODS.into(), was.clone()),
-        (None, on @ Json::Array(_)) => _ = stored.insert(METHODS.into(), on.clone()),
-        (None, _) => return None,
+    if let Some(was) = root.get(WAS) {
+        for key in [METHODS, METHODS_AWAY] {
+            match &was[key] {
+                Json::Null => _ = stored.remove(key),
+                v => _ = stored.insert(key.into(), v.clone()),
+            }
+        }
+        return Some(());
     }
+    let on = root["enabled"].is_array().then(|| root["enabled"].clone())?;
+    stored.insert(METHODS_AWAY.into(), json!({"all": root["all"], "took": on}));
+    stored.insert(METHODS.into(), on);
     Some(())
+}
+
+fn names(list: &Json) -> Option<Vec<String>> {
+    list.as_array()?.iter().map(|i| i.as_str().map(str::to_owned)).collect()
 }
 
 fn refused(r: Refusal) -> Fail {
@@ -194,16 +214,29 @@ impl Manager {
         let on = serde_json::to_vec(&stored).ok().and_then(|b| Settings::read(&b).ok()).unwrap_or_default().methods;
         Ok(LocalState {
             settings_json: saved(&stored),
-            input_methods_json: json!({"v": 1, "enabled": on, "offered": offered, WAS: stored.get(METHODS)})
-                .to_string(),
+            input_methods_json: json!({"v": 1, "enabled": on, "offered": offered,
+                WAS: {METHODS: stored.get(METHODS), METHODS_AWAY: stored.get(METHODS_AWAY)}})
+            .to_string(),
         })
+    }
+
+    // Those in use here as a backup has them: with the phone's that this computer has not, in their places.
+    fn sent_home(&self, home: &Home, offered: &[String]) -> Option<String> {
+        let stored = home.stored().ok()?;
+        let on = Settings::read(&serde_json::to_vec(&stored).ok()?).ok()?.methods;
+        let away = stored.get(METHODS_AWAY)?;
+        let all = sent_home(&on, &names(&away["took"])?, &names(&away["all"])?, offered);
+        Some(json!({"v": 1, "enabled": all, "offered": offered}).to_string())
     }
 
     pub(super) fn export(&mut self, at: &mut Here, ask: &Json) -> Answered {
         let mut ready = || {
             let out = PathBuf::from(text(ask, "path")?);
             let (roots, caps) = (self.roots(at)?, self.caps(at));
-            let local = self.local(at.home, &caps.input_methods)?;
+            let mut local = self.local(at.home, &caps.input_methods)?;
+            if let Some(json) = self.sent_home(at.home, &caps.input_methods) {
+                local.input_methods_json = json;
+            }
             let learning = match at.desk.as_ref().map(crate::Desk::typist) {
                 Some(t) if t.keeps() && t.record_saved()? => {
                     let copy = self.passing(at, "learning")?;
@@ -225,15 +258,16 @@ impl Manager {
                 learning,
                 ..Own::default()
             };
-            Ok((out, roots, caps, own))
+            Ok((out, roots, caps, own, left_out(&at.home.stored()?)))
         };
         match ready() {
             Err(f) => Answered::Now(Fail::json(f)),
-            Ok((out, roots, caps, own)) => Answered::Later(Box::new(move || {
+            Ok((out, roots, caps, own, wrong)) => Answered::Later(Box::new(move || {
                 let words = own.learning.is_some();
                 let mut said = answer(export(&roots, &caps, own, &out));
                 if said.get("error").is_none() {
                     said["words"] = json!(words);
+                    said["lacks"].as_array_mut().into_iter().for_each(|l| l.extend(wrong.iter().cloned()));
                 }
                 said
             })),
@@ -312,18 +346,29 @@ impl Manager {
     // `commit` and all that follows, the engine opened again after.
     fn turn(&mut self, at: &mut Here, commit: impl FnOnce(&Roots, &LocalState) -> Result<Pending, Refusal>) -> Done {
         let offered = self.caps(at).input_methods;
-        self.turned(at, |m, home| {
-            if m.pending.is_some() {
-                return Err(fail("backup.busy"));
-            }
-            let (roots, local) = (roots(home)?, m.local(home, &offered)?);
-            let _held = held(home)?;
-            let p = commit(&roots, &local).map_err(refused)?;
-            Ok(settle(home, &roots, p, &m.launch))
-        })
+        self.turned(at, |m, home| m.committed(home, &offered, commit))
     }
 
-    fn turned(&mut self, at: &mut Here, work: impl FnOnce(&mut Manager, &mut Home) -> Result<Pending, Fail>) -> Done {
+    pub(super) fn committed(
+        &mut self,
+        home: &mut Home,
+        offered: &[String],
+        commit: impl FnOnce(&Roots, &LocalState) -> Result<Pending, Refusal>,
+    ) -> Result<Pending, Fail> {
+        if self.pending.is_some() {
+            return Err(fail("backup.busy"));
+        }
+        let (roots, local) = (roots(home)?, self.local(home, offered)?);
+        let _held = held(home)?;
+        let p = commit(&roots, &local).map_err(refused)?;
+        Ok(settle(home, &roots, p, &self.launch))
+    }
+
+    pub(super) fn turned(
+        &mut self,
+        at: &mut Here,
+        work: impl FnOnce(&mut Manager, &mut Home) -> Result<Pending, Fail>,
+    ) -> Done {
         if self.busy() {
             return Err(fail("busy"));
         }
@@ -344,7 +389,6 @@ impl Manager {
             work(self, at.home);
         }
         done?;
-        self.revert(at);
         Ok(json!({"restore": self.restores(at)}))
     }
 

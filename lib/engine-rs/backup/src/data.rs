@@ -254,6 +254,8 @@ pub(crate) fn settings_json(values: &BTreeMap<&'static str, Value>) -> String {
 struct InputMethodsFile {
     enabled: Few<String>,
     offered: Few<String>,
+    #[serde(default)]
+    all: Vec<String>,
 }
 
 /// The input methods in use, in their order, and all a phone has.
@@ -261,21 +263,24 @@ struct InputMethodsFile {
 pub(crate) struct InputMethods {
     pub enabled: Vec<String>,
     offered: Vec<String>,
+    /// Told to a desktop alone: those in use where the backup was made, the desktop's or not.
+    all: Vec<String>,
 }
 
 impl InputMethods {
     pub(crate) fn read(bytes: &[u8]) -> Result<InputMethods, SkipReason> {
         version(bytes, DATA_V)?;
         match body(bytes)? {
-            InputMethodsFile { enabled: Few(Some(enabled)), offered: Few(Some(offered)) } => {
-                Ok(InputMethods { enabled, offered })
+            InputMethodsFile { enabled: Few(Some(enabled)), offered: Few(Some(offered)), all } => {
+                Ok(InputMethods { enabled, offered, all })
             }
             _ => Err(SkipReason::BadItem),
         }
     }
 
-    /// Those in use that `here`, the phone's, has not are dropped.
-    pub(crate) fn only(&mut self, here: &[String]) -> Left {
+    /// Those in use that `here`, the phone's, has not are dropped; `keeps`: told of all the same, to go back to a phone.
+    pub(crate) fn only(&mut self, here: &[String], keeps: bool) -> Left {
+        self.all = if keeps { self.enabled.clone() } else { Vec::new() };
         let (on, off) = std::mem::take(&mut self.enabled).into_iter().partition(|i| here.contains(i));
         self.enabled = on;
         Vec::into_iter(off).map(|i| (SkipReason::NotOnThisPlatform, i)).collect()
@@ -288,12 +293,31 @@ impl InputMethods {
         let mut seen = HashSet::new();
         let mut enabled: Vec<String> = self.enabled.into_iter().chain(own).collect();
         enabled.retain(|i| seen.insert(i.clone()));
-        if enabled.is_empty() { phone } else { InputMethods { enabled, offered: phone.offered } }
+        let enabled = if enabled.is_empty() { phone.enabled } else { enabled };
+        InputMethods { enabled, offered: phone.offered, all: self.all }
     }
 
     pub(crate) fn json(&self) -> String {
-        format!("{}\n", json!({"v": DATA_V, "enabled": self.enabled, "offered": self.offered}))
+        let mut json = json!({"v": DATA_V, "enabled": self.enabled, "offered": self.offered});
+        if !self.all.is_empty() {
+            json["all"] = json!(self.all);
+        }
+        format!("{json}\n")
     }
+}
+
+/// The input methods a desktop's backup has in use, for a phone: `all` were in use where the last restore came from,
+/// of which it has those `offered` and took `took`. With `now` still `took` they are `all` again, else `now` in the
+/// places of those offered.
+pub fn sent_home(now: &[String], took: &[String], all: &[String], offered: &[String]) -> Vec<String> {
+    if now == took {
+        return all.to_vec();
+    }
+    let mut left = now.iter();
+    let mut out: Vec<String> =
+        all.iter().filter_map(|i| if offered.contains(i) { left.next() } else { Some(i) }).cloned().collect();
+    out.extend(left.cloned());
+    out
 }
 
 #[derive(Deserialize)]
@@ -485,6 +509,7 @@ mod tests {
         let ims = |enabled: &[&str], offered: &[&str]| InputMethods {
             enabled: enabled.iter().map(|s| s.to_string()).collect(),
             offered: offered.iter().map(|s| s.to_string()).collect(),
+            all: Vec::new(),
         };
         let here = ["pinyin", "wubi98", "stroke", "en"];
         for (backup, offered, phone, merged) in [
@@ -498,9 +523,34 @@ mod tests {
             (&["cangjie"], &["cangjie", "en", "pinyin"], &["pinyin", "en"], &["pinyin", "en"]),
         ] {
             let mut b = InputMethods::read(ims(backup, offered).json().as_bytes()).unwrap();
-            let left = b.only(&here.map(str::to_owned));
+            let left = b.only(&here.map(str::to_owned), false);
             assert_eq!(left.len(), usize::from(backup.contains(&"cangjie")));
             assert_eq!(b.merged(ims(phone, &here)), ims(merged, &here));
+            // a desktop is told what there was, too, and no phone is, whatever a backup says
+            let mut b = InputMethods::read(ims(backup, offered).json().as_bytes()).unwrap();
+            b.only(&here.map(str::to_owned), true);
+            let mut told = InputMethods::read(b.merged(ims(phone, &here)).json().as_bytes()).unwrap();
+            assert_eq!((&told.all, &told.enabled), (&ims(backup, &[]).enabled, &ims(merged, &[]).enabled));
+            told.only(&here.map(str::to_owned), false);
+            assert!(told.all.is_empty() && !told.json().contains("all"));
         }
+    }
+
+    #[test]
+    fn a_phones_input_methods_go_home_in_their_places() {
+        let list = |s: &str| -> Vec<String> { s.split_whitespace().map(str::to_owned).collect() };
+        let (all, took, here) = ("stroke shuangpin t9 en", "shuangpin en", "pinyin shuangpin wubi en");
+        for (now, goes) in [
+            (took, all),
+            ("en shuangpin", "stroke en t9 shuangpin"),
+            ("wubi shuangpin en", "stroke wubi t9 shuangpin en"),
+            ("shuangpin", "stroke shuangpin t9"),
+            ("pinyin", "stroke pinyin t9"),
+        ] {
+            assert_eq!(sent_home(&list(now), &list(took), &list(all), &list(here)), list(goes), "{now}");
+        }
+        // none of the phone's are here: the desktop's own stood in, and stay here while nothing changes
+        assert_eq!(sent_home(&list("pinyin"), &list("pinyin"), &list("stroke t9"), &list(here)), list("stroke t9"));
+        assert_eq!(sent_home(&list("wubi"), &list("pinyin"), &list("stroke t9"), &list(here)), list("stroke t9 wubi"));
     }
 }

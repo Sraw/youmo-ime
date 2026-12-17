@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use youmo_backup::{
     ALL, BuiltIn, Caps, Favorite, ItemKind, LocalState, Manifest, Own, Platform, RESTORE_DIR, Refusal, Room, Root,
     RootId, Roots, Rules, STAGING, Sink, Token, commit, export, inspect, platform_step_done, prepare, read, replaced,
-    sha256,
+    sent_home, sha256,
 };
 use youmo_engine::learn::backup::{learn_backup, restore_stash};
 use youmo_engine::learn::record::LearnRecord;
@@ -23,6 +23,8 @@ const SETTINGS: &str = "settings.json";
 const INPUT_METHODS: &str = "input-methods.json";
 const LEARNING: &str = "words/learning.fxlb";
 const FAVORITES: &str = "clipboard/favorites.json";
+// the desk's, which a computer has not
+const TOUCH: [&str; 2] = ["engine-t9", "engine-stroke"];
 
 #[derive(Default)]
 struct Files {
@@ -184,6 +186,16 @@ fn again(platform: Platform, backup: &Path, dir: &Path, out: &Path) -> Res<()> {
         .map_err(|e| format!("{e:?}"))?;
     let ims: Value = files.get(INPUT_METHODS).map_or(Ok(json!({"offered": []})), |b| serde_json::from_slice(b))?;
     let offered = ims["offered"].as_array().ok_or("no input methods")?;
+    // a phone that has all there are
+    let mut here: Vec<String> = offered.iter().filter_map(|i| Some(i.as_str()?.to_owned())).collect();
+    for i in ims["enabled"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+        if !here.iter().any(|h| h == i) {
+            here.push(i.to_owned());
+        }
+    }
+    if platform == Platform::Windows {
+        here.retain(|i| !TOUCH.contains(&i.as_str()));
+    }
     let mut restores = ALL.to_vec();
     restores.retain(|k| match k {
         ItemKind::Android | ItemKind::Favorites => platform == Platform::Android,
@@ -201,7 +213,7 @@ fn again(platform: Platform, backup: &Path, dir: &Path, out: &Path) -> Res<()> {
         restores,
         owns: if android { replaced().into_iter().map(|(k, _)| k).collect() } else { vec![] },
         themes,
-        input_methods: offered.iter().filter_map(|i| Some(i.as_str()?.to_owned())).collect(),
+        input_methods: here.clone(),
         free: vec![Room { volume: dir.to_path_buf(), free: u64::MAX / 2, disk: 0 }],
     };
 
@@ -218,7 +230,7 @@ fn again(platform: Platform, backup: &Path, dir: &Path, out: &Path) -> Res<()> {
     let favorites: Value = if staged.exists() { serde_json::from_slice(&fs::read(staged)?)? } else { Value::Null };
     let local = LocalState {
         settings_json: json!({"v": 1, "values": {}}).to_string(),
-        input_methods_json: json!({"v": 1, "enabled": [], "offered": offered}).to_string(),
+        input_methods_json: json!({"v": 1, "enabled": [], "offered": here}).to_string(),
     };
     prepare(&roots, &token, &local, vec![]).map_err(refused)?;
     let mut pending = commit(&roots, &token).map_err(refused)?;
@@ -233,6 +245,14 @@ fn again(platform: Platform, backup: &Path, dir: &Path, out: &Path) -> Res<()> {
         own.settings_json = pending.settings_json.clone().unwrap_or(own.settings_json);
         own.input_methods_json = pending.input_methods_json.clone().unwrap_or(own.input_methods_json);
         pending = platform_step_done(&roots, &pending.turn, &step).map_err(refused)?;
+    }
+    let mut ims: Value = serde_json::from_str(&own.input_methods_json)?;
+    if let Some(all) = ims["all"].as_array() {
+        // as the desk sends it
+        let names = |v: &[Value]| -> Vec<String> { v.iter().filter_map(|i| Some(i.as_str()?.to_owned())).collect() };
+        let on = names(ims["enabled"].as_array().ok_or("no input methods")?);
+        ims["enabled"] = json!(sent_home(&on, &on, &names(all), &here));
+        own.input_methods_json = ims.to_string();
     }
     for f in favorites["items"].as_array().into_iter().flatten() {
         let text = f["text"].as_str().unwrap_or_default().to_owned();

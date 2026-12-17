@@ -72,6 +72,8 @@ pub struct Home {
     dropped: Seen,
     // when an engine was last to be opened for the learning, which was free and yet not kept
     tried: Option<Instant>,
+    /// A pack here the user is still asked about.
+    pub waits: Option<PathBuf>,
     // the host's files that could not be written
     unkept: Vec<(String, String)>,
     failed: Option<Instant>,
@@ -96,6 +98,7 @@ impl Home {
             settings: None,
             dropped: None,
             tried: None,
+            waits: None,
             unkept: Vec::new(),
             failed: None,
         })
@@ -182,7 +185,7 @@ impl Home {
         }
         let dir = self.packs();
         // one put in since stays to be looked at
-        packs::settle(&dir, pack, seen(&dir.join(packs::DROPPED)) == self.dropped)?;
+        packs::settle(&dir, pack, self.waits.as_deref(), seen(&dir.join(packs::DROPPED)) == self.dropped)?;
         if typist.keeps() {
             self.tried = None;
         }
@@ -284,6 +287,11 @@ impl Home {
             Err(e) if e.kind() == ErrorKind::NotFound => Ok(Map::new()),
             Err(e) => Err(e.to_string()),
         }
+    }
+
+    /// Whether settings.json holds what does not read, and is not only another program's for now.
+    pub fn broken(&self) -> bool {
+        fs::read(self.root.join(SETTINGS)).is_ok_and(|b| settings::object(&b).is_err())
     }
 
     /// `all` as settings.json, seen as a change by [Home::settings].

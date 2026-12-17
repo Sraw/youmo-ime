@@ -655,7 +655,7 @@ impl Staging<'_> {
                     .map(|(v, left)| (v.len() as u64, left, Some(data::settings_json(&v))))
                 }
                 ItemKind::InputMethods => InputMethods::read(&bytes).map(|mut i| {
-                    let left = i.only(&self.caps.input_methods);
+                    let left = i.only(&self.caps.input_methods, self.caps.platform == Platform::Windows);
                     (i.enabled.len() as u64, left, Some(i.json()))
                 }),
                 _ => data::favorites(&bytes).map(|n| (n, Left::new(), None)),

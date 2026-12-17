@@ -57,7 +57,9 @@ fn first(at: &Path) {
         (
             "input-methods",
             "input-methods.json",
-            r#"{"v":1,"enabled":["en","pinyin"],"offered":["pinyin","en"]}"#.into(),
+            r#"{"v":1,"enabled":["engine-stroke","keyboard-us","engine-t9","engine-pinyin"],
+                "offered":["engine-pinyin","engine-t9","engine-stroke","keyboard-us"]}"#
+                .into(),
         ),
         ("learning", "words/learning.fxlb", learning()),
         ("english-blocked", "words/words.en.blocked", "teh\n".into()),
@@ -93,7 +95,7 @@ fn a_backup_handed_round_the_platforms_holds_the_same() {
     for line in [
         "setting\tauto_pairs=false",
         "setting\tnormal_mode_theme=\"user:theme-ae506736#light\"",
-        "input-methods\t[\"en\",\"pinyin\"]",
+        "input-methods\t[\"engine-stroke\",\"keyboard-us\",\"engine-t9\",\"engine-pinyin\"]",
         "phrase\t明天见\t\t3",
         "table-blocked\t恭恭敬敬\twubi98:aaaa\t1",
         "no-predict\t你 妈\t\t1",

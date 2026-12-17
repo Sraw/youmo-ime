@@ -5,7 +5,7 @@ use std::process::{Command, Stdio};
 use youmo_backup::{AppInfo, Entry, FORMAT, Item, Manifest, Source};
 use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::scratch;
-use youmo_typist::typist::WordKind;
+use youmo_typist::typist::{WordKind, lock_user_dir};
 
 struct Engine {
     home: Home,
@@ -283,6 +283,109 @@ fn a_phrase_is_put_changed_and_taken_away_and_typed_at_once() {
 }
 
 #[test]
+fn what_does_not_read_is_refused_and_takes_nothing_away() {
+    let root = scratch("manage-phrases-wrong");
+    let mut e = Engine::open(&root);
+    let mine = json!({"key": "dz", "order": 1, "value": "长安街一号"});
+    e.ok(json!({"do": "phrases.put", "new": mine}));
+    for order in [json!(1.5), json!(99_999_999_999_i64), json!("1"), Json::Null] {
+        let new = json!({"key": "dz", "order": order, "value": "长安街二号"});
+        assert_eq!(e.error(json!({"do": "phrases.put", "old": mine, "new": new})), "phrases.value");
+        assert_eq!(e.error(json!({"do": "phrases.put", "new": new})), "phrases.value");
+        assert_eq!(e.error(json!({"do": "phrases.put", "old": new})), "asked");
+    }
+    assert_eq!(e.ok(json!({"do": "phrases"}))["rows"], json!([mine]));
+    let quick = json!({"key": "dh", "content": "12345", "note": "", "folder": ""});
+    e.ok(json!({"do": "quick.put", "new": quick}));
+    assert_eq!(e.error(json!({"do": "quick.put", "old": quick, "new": {"key": "dh", "content": 7}})), "asked");
+    assert_eq!(e.ok(json!({"do": "quick"}))["rows"], json!([quick]));
+
+    // longer than the page takes, from elsewhere
+    let long = "长".repeat(3_000);
+    fs::write(root.join("host-data/pinyin/customphrase"), format!("cc,1={long}\n")).unwrap();
+    let (old, off) =
+        (json!({"key": "cc", "order": 1, "value": long}), json!({"key": "cc", "order": -1, "value": long}));
+    assert_eq!(e.ok(json!({"do": "phrases.put", "old": old, "new": off}))["rows"], json!([off]));
+    assert_eq!(e.error(json!({"do": "phrases.put", "new": {"key": "cd", "order": 1, "value": long}})), "phrases.value");
+    e.close();
+}
+
+#[test]
+fn a_pack_the_user_is_asked_about_outlives_an_engine_opened_again() {
+    let root = scratch("manage-pack-waits");
+    let mut e = Engine::open(&root);
+    let path = root.join("b.youmopack");
+    fs::write(&path, pack(TEXT_MIN_VERSION + 2, b"two")).unwrap();
+    let read = e.ok(json!({"do": "pack.file", "path": path}));
+    let Engine { home, desk, manager } = &mut e;
+    manager.again(&mut Here { home, desk, offset_ms: 0 }, None, |_, _| {}).unwrap();
+    e.told();
+    e.ok(json!({"do": "pack.use", "token": read["token"]}));
+    assert_eq!(e.ok(json!({"do": "state"}))["pack"]["version"], json!(TEXT_MIN_VERSION + 2));
+    let packs = fs::read_dir(root.join("packs")).unwrap().count();
+    assert_eq!(packs, 2, "the one in use and its name");
+    e.close();
+}
+
+#[test]
+fn an_undo_that_waits_for_the_learning_is_done_as_the_engine_opens_again() {
+    let root = scratch("manage-undo-waits");
+    let theirs = phones(&root, learning("manage-undo-waits-words"));
+    let mut e = Engine::open(&root);
+    let token = e.ok(json!({"do": "backup.file", "path": theirs}))["token"].clone();
+    e.ok(json!({"do": "backup.restore", "token": token}));
+    assert_eq!(e.texts("added"), ["幽默"]);
+    let Engine { home, desk, manager } = &mut e;
+    let at = &mut Here { home, desk, offset_ms: 0 };
+    // another engine gets the learning as this one opens
+    let mut held = None;
+    let undone = manager.turned(at, |m, home| {
+        let launch = m.launch.clone();
+        let p = m.committed(home, &[], |roots, local| youmo_backup::undo(roots, &random(), &launch, local));
+        held = lock_user_dir(&home.learning(), LEARNING_WAIT).unwrap();
+        p
+    });
+    let undone = undone.unwrap_or_else(|f| panic!("{}", f.json()));
+    assert!(!undone["restore"]["pending"].is_null(), "{undone}");
+    drop(held);
+    manager.again(at, None, |_, _| {}).unwrap();
+    e.told();
+    assert!(e.ok(json!({"do": "state"}))["restore"]["pending"].is_null());
+    assert_eq!(e.texts("added"), Vec::<String>::new());
+    e.close();
+}
+
+#[test]
+fn a_settings_file_held_by_another_program_is_not_broken() {
+    let root = scratch("manage-held");
+    let mut e = Engine::open(&root);
+    let said = |e: &mut Engine| {
+        let s = e.ok(json!({"do": "settings"}));
+        (s["read"].clone(), s["broken"].clone())
+    };
+    let _ = fs::remove_file(root.join("settings.json"));
+    fs::create_dir(root.join("settings.json")).unwrap();
+    assert_eq!(said(&mut e), (json!(false), json!(false)));
+    fs::remove_dir(root.join("settings.json")).unwrap();
+    fs::write(root.join("settings.json"), "{").unwrap();
+    assert_eq!(said(&mut e), (json!(false), json!(true)));
+    e.close();
+}
+
+#[test]
+fn a_backup_says_which_settings_it_lacks() {
+    let root = scratch("manage-lacks");
+    fs::write(root.join("settings.json"), r#"{"PageSize": 99, "Prediction": false}"#).unwrap();
+    let mut e = Engine::open(&root);
+    let ours = root.join("ours.zip");
+    let made = e.ok(json!({"do": "backup.export", "path": ours}));
+    assert_eq!(made["lacks"], json!([{"kind": "settings", "why": "value", "what": "PageSize"}]));
+    let values = values(&ours);
+    assert_eq!((&values["PageSize"], &values["Prediction"]), (&json!(7), &json!(false)));
+    e.close();
+}
+
+#[test]
 fn a_theme_is_asked_about_put_in_shown_and_removed() {
     let root = scratch("manage-theme");
     let mut e = Engine::open(&root);
@@ -306,6 +409,11 @@ fn a_theme_is_asked_about_put_in_shown_and_removed() {
     e.close();
 }
 
+// a phone's in use, and all it has: two of them no computer's
+const PHONES: [&str; 4] = ["engine-stroke", "engine-shuangpin", "engine-t9", "keyboard-us"];
+const PHONE_HAS: [&str; 6] =
+    ["engine-pinyin", "engine-t9", "engine-shuangpin", "engine-stroke", "engine-wubi", "keyboard-us"];
+
 // as a phone's app writes one: settings a computer has and has not, words, phrases
 fn phones(root: &Path, learning: Vec<u8>) -> PathBuf {
     let settings = r#"{"v":1,"values":{"PageSize":9,"Prediction":false,"keyboard_height_percent":40,
@@ -315,8 +423,7 @@ fn phones(root: &Path, learning: Vec<u8>) -> PathBuf {
         (
             "input-methods",
             "input-methods.json",
-            r#"{"v":1,"enabled":["engine-shuangpin","keyboard-us"],"offered":["engine-pinyin","engine-shuangpin","keyboard-us"]}"#
-                .into(),
+            json!({"v": 1, "enabled": PHONES, "offered": PHONE_HAS}).to_string().into(),
         ),
         ("learning", "words/learning.fxlb", learning),
         ("customphrase", "data/pinyin/customphrase", "dz,1=长安街一号\n".into()),
@@ -349,10 +456,14 @@ fn learning(name: &str) -> Vec<u8> {
 }
 
 fn values(backup: &Path) -> Json {
-    let mut settings = Json::Null;
+    part(backup, "settings.json")["values"].clone()
+}
+
+fn part(backup: &Path, name: &str) -> Json {
+    let mut read = Json::Null;
     let mut zip = youmo_zip::ZipStream::new(fs::File::open(backup).unwrap());
     while let Some(entry) = zip.next_entry().unwrap() {
-        if entry.name == "settings.json" {
+        if entry.name == name {
             let mut text = Vec::new();
             let mut part = [0; 4096];
             loop {
@@ -361,10 +472,53 @@ fn values(backup: &Path) -> Json {
                     n => text.extend(&part[..n]),
                 }
             }
-            settings = serde_json::from_slice(&text).unwrap();
+            read = serde_json::from_slice(&text).unwrap();
         }
     }
-    settings["values"].clone()
+    read
+}
+
+#[test]
+fn a_phones_input_methods_go_back_in_their_places_and_a_change_made_here_with_them() {
+    let root = scratch("manage-methods");
+    let mut theirs = phones(&root, learning("manage-methods-words"));
+    let mut e = Engine::open(&root);
+    let here = e.ok(json!({"do": "settings"}))["methods"]["all"].clone();
+    let here: Vec<&str> = here.as_array().unwrap().iter().map(|m| m["id"].as_str().unwrap()).collect();
+    assert!(here.contains(&"engine-pinyin") && PHONES.iter().filter(|m| !here.contains(m)).count() == 2, "{here:?}");
+    let restored = |e: &mut Engine, from: &Path| {
+        let token = e.ok(json!({"do": "backup.file", "path": from}))["token"].clone();
+        e.ok(json!({"do": "backup.restore", "token": token}));
+    };
+    let ours = root.join("ours.zip");
+    let sent = |e: &mut Engine| {
+        e.ok(json!({"do": "backup.export", "path": ours}));
+        part(&ours, "input-methods.json")
+    };
+    restored(&mut e, &theirs);
+    assert_eq!(e.desk.as_ref().unwrap().settings().methods, ["engine-shuangpin", "keyboard-us"]);
+    let back = sent(&mut e);
+    assert_eq!(back["enabled"], json!(PHONES));
+    // another computer between
+    theirs = root.join("again.zip");
+    fs::copy(root.join("ours.zip"), &theirs).unwrap();
+    restored(&mut e, &theirs);
+    assert_eq!(sent(&mut e)["enabled"], json!(PHONES));
+    let cases: [(&[&str], &[&str]); 3] = [
+        (
+            &["engine-pinyin", "engine-shuangpin", "keyboard-us"],
+            &["engine-stroke", "engine-pinyin", "engine-t9", "engine-shuangpin", "keyboard-us"],
+        ),
+        (&["keyboard-us"], &["engine-stroke", "keyboard-us", "engine-t9"]),
+        (&["engine-shuangpin", "keyboard-us"], &PHONES),
+    ];
+    for (on, goes) in cases {
+        e.ok(json!({"do": "settings.set", "values": {}, "methods": on}));
+        assert_eq!(sent(&mut e)["enabled"], json!(goes), "{on:?}");
+    }
+    e.ok(json!({"do": "backup.undo"}));
+    assert_eq!(sent(&mut e)["enabled"], json!(PHONES), "as before the second restore");
+    e.close();
 }
 
 #[test]
@@ -522,7 +676,18 @@ fn killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before() {
         let learned = e.texts("learned");
         assert!(typist.iter().all(|w| learned.contains(w)), "{kill}: {typist:?} then {learned:?}");
         if restored {
+            // killed between the copy of the learning and the note of what it is for, the undo leaves the words, and says so
+            let told = state["restore"]["undo"]["learning"] == json!(true);
             e.ok(json!({"do": "backup.undo"}));
+            let rows = e.ok(json!({"do": "words", "list": "added", "find": "youmo"}))["rows"].clone();
+            let left = rows.as_array().is_some_and(|r| !r.is_empty());
+            assert!(!(told && left), "{kill}: {rows}");
+            for list in if left { &["added", "blocked"][..] } else { &[] } {
+                let rows = e.ok(json!({"do": "words", "list": list}))["rows"].clone();
+                let theirs = |r: &&Json| ["幽默", "你好"].contains(&r["text"].as_str().unwrap());
+                let rows: Vec<&Json> = rows.as_array().unwrap().iter().filter(theirs).collect();
+                e.ok(json!({"do": "words.remove", "list": list, "rows": rows}));
+            }
         }
         e.close();
     }

@@ -22,7 +22,7 @@ pub use checks::{
     Checked, Checks, PACK_LAYOUTS, PACKS, THEME_BYTES, THEME_FILE_BYTES, THEME_FILES, THEME_XML, THEME_XML_BYTES,
     ThemeFault, listed,
 };
-pub use data::Favorite;
+pub use data::{Favorite, sent_home};
 pub use disk::{LOCK, TRASH, full};
 pub use export::{CustomTheme, Lacks, Own, Summary, Why, export, theme_id};
 pub use inspect::{

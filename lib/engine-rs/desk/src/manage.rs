@@ -196,6 +196,10 @@ impl Manager {
     ) -> Result<(), String> {
         let Here { home, desk, offset_ms } = at;
         let offset_ms = *offset_ms;
+        home.waits = match &self.staged().what {
+            Some(What::Pack(pack, _)) => Some(pack.clone()),
+            _ => None,
+        };
         let open = |m: &mut Manager, home: &mut Home| {
             m.go_on(home);
             between(m, home);
@@ -207,10 +211,12 @@ impl Manager {
         if let Some(there) = desk.as_mut() {
             there.reopen(|| open(self, home))?;
             self.opened += 1;
-            return Ok(());
+        } else {
+            let typist = open(self, home)?;
+            self.has(at, typist)?;
         }
-        let typist = open(self, home)?;
-        self.has(at, typist)
+        self.revert(at);
+        Ok(())
     }
 
     /// How many engines were opened so far. Each is told the settings by who has the desk.
@@ -364,7 +370,6 @@ impl Manager {
     fn open(&mut self, at: &mut Here) -> Done {
         if at.desk.is_none() && !self.busy() {
             self.again(at, None, |_, _| {}).map_err(|why| Fail::with("not_opened", json!({"why": why})))?;
-            self.revert(at);
         }
         Ok(json!({}))
     }
@@ -382,7 +387,7 @@ impl Manager {
         let now = serde_json::to_vec(&stored).ok().and_then(|b| Settings::read(&b).ok()).unwrap_or_default();
         let all = at.desk.as_ref().map_or_else(known, Desk::all_methods);
         let all: Vec<Json> = all.iter().map(|m| json!({"id": m, "name": name(m)})).collect();
-        json!({"settings": defs, "methods": {"on": now.methods, "all": all}, "read": read})
+        json!({"settings": defs, "methods": {"on": now.methods, "all": all}, "read": read, "broken": at.home.broken()})
     }
 
     // `values` by their keys, null for the default; `methods`: the enabled ones in order
@@ -452,7 +457,6 @@ impl Manager {
             }
             return Err(Fail::with("pack.not_opened", json!({"why": why})));
         }
-        self.revert(at);
         Ok(json!({}))
     }
 }

@@ -19,6 +19,14 @@ fn line(j: &Json) -> Option<PhraseLine> {
     Some(PhraseLine { key: j["key"].as_str()?.into(), order, value: j["value"].as_str()?.into() })
 }
 
+// None where `ask` has none, which removes; one that does not read is refused, not taken for none
+fn part<T>(ask: &Json, name: &str, read: fn(&Json) -> Option<T>, wrong: &'static str) -> Result<Option<T>, Fail> {
+    match &ask[name] {
+        Json::Null => Ok(None),
+        j => read(j).map(Some).ok_or_else(|| fail(wrong)),
+    }
+}
+
 fn quick_row(e: &QuickPhrase) -> Json {
     json!({"key": e.key, "content": e.content, "note": e.note, "folder": e.folder})
 }
@@ -37,17 +45,20 @@ impl Manager {
 
     /// `new` in the place of `old`; either may be none.
     pub(super) fn phrases_put(&self, at: &mut Here, ask: &Json) -> Done {
+        let (old, new) = (part(ask, "old", line, "asked")?, part(ask, "new", line, "phrases.value")?);
         let mut all = phrases_of(&at.home.text(PHRASES)?);
         let mut place = all.len();
-        if let Some(old) = line(&ask["old"]) {
+        // as long as it was, one written elsewhere may still be turned off
+        let longest = old.as_ref().map_or(LONGEST, |o: &PhraseLine| o.value.chars().count().max(LONGEST));
+        if let Some(old) = old {
             place = all.iter().position(|p| *p == old).ok_or_else(|| fail("gone"))?;
             all.remove(place);
         }
-        if let Some(new) = line(&ask["new"]) {
+        if let Some(new) = new {
             if !is_phrase_key(&new.key) {
                 return Err(fail("phrases.key"));
             }
-            if new.value.trim().is_empty() || new.value.chars().count() > LONGEST || new.order == 0 {
+            if new.value.trim().is_empty() || new.value.chars().count() > longest || new.order == 0 {
                 return Err(fail("phrases.value"));
             }
             if all.iter().any(|p| p.key == new.key && p.value == new.value) {
@@ -72,7 +83,7 @@ impl Manager {
 
     /// As [Manager::phrases_put].
     pub(super) fn quick_put(&self, at: &mut Here, ask: &Json) -> Done {
-        let (old, new) = (quick_line(&ask["old"]), quick_line(&ask["new"]));
+        let (old, new) = (part(ask, "old", quick_line, "asked")?, part(ask, "new", quick_line, "asked")?);
         match (old, new) {
             (old, Some(new)) => {
                 if let Some(what) = phrases::wrong(&new) {

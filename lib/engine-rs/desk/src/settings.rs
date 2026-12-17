@@ -9,6 +9,8 @@ use youmo_themes::{BUILT_IN, Slots};
 
 /// The enabled input methods' key: each platform keeps those its own way, so the schema has none.
 pub const METHODS: &str = "input_methods";
+/// Those in use where the last restore came from, and which of them were taken here: for the way back.
+pub const METHODS_AWAY: &str = "input_methods_away";
 const HABITS: &str = "learning.use_habits";
 const AUTO_BACKUP: &str = "learning.auto_backup";
 const SWITCHING: &str = "hardware_switch_shortcuts";
@@ -70,6 +72,9 @@ impl Settings {
                     Some(Some(methods)) => out.methods = methods,
                     _ => out.wrong.push(format!("{METHODS}: not a list of names")),
                 }
+                continue;
+            }
+            if key == METHODS_AWAY {
                 continue;
             }
             let Some(def) =

@@ -71,8 +71,9 @@ pub fn file_name(m: &Manifest) -> String {
     format!("text-{}.youmopack", &m.content_sha256()[..12])
 }
 
-/// `pack`, which an engine opened, is the one in use from now on. `done`: so is the one at [DROPPED] with, taken already.
-pub fn settle(dir: &Path, pack: &Path, done: bool) -> Result<(), String> {
+/// `pack`, which an engine opened, is the one in use from now on. `waits`: one the user is still asked about. `done`: so is
+/// the one at [DROPPED] with, taken already.
+pub fn settle(dir: &Path, pack: &Path, waits: Option<&Path>, done: bool) -> Result<(), String> {
     let new = dir.join(format!("{CURRENT}.new"));
     let name = pack.file_name().and_then(OsStr::to_str).unwrap_or_default();
     let write = || {
@@ -86,14 +87,15 @@ pub fn settle(dir: &Path, pack: &Path, done: bool) -> Result<(), String> {
     if done {
         let _ = fs::remove_file(dir.join(DROPPED));
     }
-    tidy(dir, pack);
+    tidy(dir, pack, waits);
     Ok(())
 }
 
-/// Every pack here but `pack` deleted; one an engine still has open goes the next time.
-pub fn tidy(dir: &Path, pack: &Path) {
+/// Every pack here but `pack` and `waits` deleted; one an engine still has open goes the next time.
+pub fn tidy(dir: &Path, pack: &Path, waits: Option<&Path>) {
+    let kept = [Some(pack), waits].map(|p| p.and_then(Path::file_name));
     let entries = fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.file_name());
-    for name in entries.filter(|n| (ours(n) || n == PART) && pack.file_name() != Some(n)) {
+    for name in entries.filter(|n| (ours(n) || n == PART) && !kept.contains(&Some(n))) {
         let _ = fs::remove_file(dir.join(name));
     }
 }
