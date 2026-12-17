@@ -188,13 +188,14 @@ def tbl11g(d):
 def tbl11h(d):
     wang_xiao_ming(d)
     offer(d, "汪小明 iije", "给出「汪小明」")
-    remember(d)
+    rest = remember(d).find(text="撤销", where="all")
+    check(rest is not None, "记住后的提示没有撤销")
     d.switch_im("拼音")
-    s = d.screen()
-    undo = s.find(text="撤销", where="all")
+    # the switch's 「拼」 tag lifts the strip for a moment: a tap aimed at it there falls on the page once it is down
+    d.wait(lambda x: (n := x.find(text="撤销", where="all")) and n.c[1] == rest.c[1], timeout=2, step=0.1,
+           what="切到拼音后提示条上的撤销")
     d.shot("full", "切到拼音后：记住了的提示条还在，带撤销")
-    check(undo is not None, f"切到拼音后提示条没有撤销：{s.texts(where='all')[:8]}")
-    d.tap(undo.c, 0.8)
+    d.tap(rest.c, 0.8)
     d.expect_field("汪小明")
     d.switch_im("五笔")
     d.clear()
@@ -204,12 +205,15 @@ def tbl11h(d):
     return f"切到拼音撤销，回五笔 iije {c[:3]}"
 
 
-@case("TBL-11i", base="B0-设置", mutates=True, clean=True, visual=True)
+@case("TBL-11i", base="B0-设置", mutates=True, clean=True)
 def tbl11i(d):
     add_im(d, "五笔")
     d.open_settings()
     d.goto("通用输入")
     d.switch("空格上屏联想词", True)
+    # the default theme draws a first choice as any other without it
+    kb = script("02-keyboard")
+    kb.first_block(d, True)
     on_page(d, "五笔")
 
     def space_takes(before, note):
@@ -218,6 +222,8 @@ def tbl11i(d):
         d.shot("kb", note)
         if not shown:
             raise Blocked(f"「{before}」后没有联想")
+        drawn = kb.blocks(d)
+        check(drawn[0] and not any(drawn[1:]), f"「{before}」后画成首选的不是第一个联想词：{drawn}")
         d.space()
         want = before + shown[0]
         d.expect_field(want, msg=f"空格后框里「{{got}}」，不是「{want}」（联想 {shown[:3]}）")
