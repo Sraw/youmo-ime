@@ -360,6 +360,23 @@ fn records_garbled_mid_log_are_dropped_and_the_rest_read_on() {
     }
 }
 
+#[test]
+fn a_reader_not_told_of_garbled_records_stops_at_the_first() {
+    let good = cat(&[&header(), &added("a")]);
+    let (log, to) = (cat(&[&good, &garbled("b"), &added("d")]), good.len() + garbled("b").len());
+    let read = |garbled: Option<&mut dyn FnMut(usize, usize)>| {
+        let words = kept();
+        let end = FORMAT.read(&log, &mut |_| {}, garbled, &mut |kind, fields| replay(kind, fields, &words));
+        let words: Vec<String> = words.lock().unwrap().keys().cloned().collect();
+        (end, words)
+    };
+    assert_eq!(read(None), (good.len(), vec!["a".to_string()]));
+    let mut dropped = Vec::new();
+    let past = read(Some(&mut |from, to| dropped.push((from, to))));
+    assert_eq!(past, (log.len(), vec!["a".to_string(), "d".to_string()]));
+    assert_eq!(dropped, [(good.len(), to)]);
+}
+
 // @Uat("WD-47")
 #[test]
 fn a_log_that_is_not_one_this_reads_is_kept_aside_and_said_so() {
@@ -370,6 +387,23 @@ fn a_log_that_is_not_one_this_reads_is_kept_aside_and_said_so() {
     assert!(kept_aside(&e.lock().unwrap()[0]));
     assert_eq!(1, e.lock().unwrap().len());
     assert_eq!(b"not a log".to_vec(), fs::read(tmp.beside(".unreadable")).unwrap());
+}
+
+// @Uat("WD-47")
+#[test]
+fn a_log_kept_aside_never_goes_over_an_earlier_one() {
+    let tmp = Tmp::new("aside-again");
+    let damaged = |w: &str| cat(&[&header(), &added(w), &garbled(w)]);
+    // one a newer version may have left, then each way a log is kept
+    let kept = [b"a newer version's".to_vec(), b"not a log".to_vec(), damaged("a"), damaged("b")];
+    fs::write(tmp.beside(".unreadable"), &kept[0]).unwrap();
+    for log in &kept[1..] {
+        fs::write(tmp.file(), log).unwrap();
+        read(&tmp, &errors());
+    }
+    for (suffix, log) in [".unreadable", ".unreadable.1", ".unreadable.2", ".unreadable.3"].iter().zip(&kept) {
+        assert!(log == &fs::read(tmp.beside(suffix)).unwrap(), "{suffix}");
+    }
 }
 
 #[test]

@@ -663,4 +663,150 @@ mod tests {
         assert_ne!(install_id(None, &told), 0);
         let _ = std::fs::remove_dir_all(&dir);
     }
+
+    /// A directory of backups deleted after, with the install 1's.
+    struct Kept(std::path::PathBuf, Arc<Mutex<Vec<io::Error>>>);
+
+    impl Kept {
+        fn new(name: &str) -> Kept {
+            let dir = std::env::temp_dir().join(format!("youmo-backups-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(dir.join(DIR)).unwrap();
+            Kept(dir, Arc::default())
+        }
+
+        fn install(&self, id: i64) -> Backups {
+            let files: Arc<dyn UserFiles> = Arc::new(StdFiles::new(&self.0));
+            let errors = self.1.clone();
+            let on_error: OnError = Arc::new(move |e| locked(&errors).push(e));
+            Backups::new(Some(files.dir(DIR)), id, on_error, None, Arc::new(Fixed))
+        }
+
+        // as copied here by hand
+        fn put(&self, name: &str, bytes: &[u8]) {
+            std::fs::write(self.0.join(DIR).join(name), bytes).unwrap();
+        }
+    }
+
+    impl Drop for Kept {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn bytes_of(day: i32, install_id: i64, time: i64, kind: i32) -> Vec<u8> {
+        let head = BackupHead { time, day, install_id, kind, version: u16s("t") };
+        learn_backup::bytes(&head, &LearnState::new(), &[], &[], None, &[]).unwrap()
+    }
+
+    fn save(backups: &Backups, day: i32, time: i64) {
+        let bytes = bytes_of(day, 1, time, BackupHead::AUTO);
+        backups.save_auto(day, Box::new(move || Ok(Some(bytes))));
+    }
+
+    fn days(backups: &Backups) -> Vec<i32> {
+        backups.list().iter().map(|b| b.head.day).collect()
+    }
+
+    #[test]
+    fn a_backup_is_due_on_the_first_typing_day_then_every_seven() {
+        let dir = Kept::new("due");
+        let backups = dir.install(1);
+        assert!(!backups.due(0) && backups.due(1));
+        save(&backups, 1, 1);
+        assert!(!backups.due(7) && backups.due(8));
+        save(&backups, 8, 2);
+        assert!(backups.due(3), "a record begun again, behind the newest");
+        backups.set_auto(false);
+        assert!(!backups.due(8));
+        assert!(!dir.install(0).due(1), "an install whose id was not kept");
+        // another start: by this install's automatic ones alone
+        dir.put("others.fxlb", &bytes_of(13, 2, 3, BackupHead::AUTO));
+        dir.put("saved.fxlb", &bytes_of(13, 1, 4, BackupHead::SAVED));
+        assert!(!dir.install(1).due(14) && dir.install(1).due(15));
+    }
+
+    #[test]
+    fn the_newest_by_typing_day_and_the_one_just_made_are_kept_and_anothers_left() {
+        // (why, the typing day and the time of each made in turn, the days kept)
+        for (why, made, kept) in [
+            ("the two newest", &[(1, 1000), (8, 8000), (15, 15_000)][..], &[15, 8, 3][..]),
+            ("the clock set back between", &[(1, 5000), (8, 4000), (15, 3500)], &[8, 15, 3]),
+            ("a record behind the newest", &[(8, 8000), (15, 15_000), (2, 99_000)], &[2, 15, 3]),
+        ] {
+            let dir = Kept::new("kept");
+            let backups = dir.install(1);
+            dir.put("copied.fxlb", &bytes_of(3, 2, 3000, BackupHead::AUTO));
+            made.iter().for_each(|&(day, time)| save(&backups, day, time));
+            assert_eq!(days(&backups), kept, "{why}");
+            assert_eq!(backups.list().iter().map(|b| b.own).collect::<Vec<_>>(), [true, true, false], "{why}");
+        }
+        // the one made for the record as it is now is read at the next start, not the newest
+        let dir = Kept::new("behind");
+        [(15, 1000), (3, 99_000)].iter().for_each(|&(day, time)| save(&dir.install(1), day, time));
+        assert!(!dir.install(1).due(4) && dir.install(1).due(10));
+    }
+
+    #[test]
+    fn a_clear_drops_this_installs_backups_made_since_its_cut_and_the_copy_before_a_restore() {
+        for (from, left) in [(i32::MIN, &[3][..]), (15, &[3, 1])] {
+            let dir = Kept::new("clear");
+            let backups = dir.install(1);
+            save(&backups, 1, 10 * MINUTE);
+            save(&backups, 8, 20 * MINUTE);
+            dir.put("copied.fxlb", &bytes_of(3, 2, 30 * MINUTE, BackupHead::AUTO));
+            backups.save_before_restore(&bytes_of(1, 1, 1, BackupHead::BEFORE_RESTORE)).unwrap();
+            assert!(backups.has_before_restore() && !backups.due(9));
+            backups.invalidate(from);
+            assert_eq!(days(&backups), left, "{from}");
+            assert!(!backups.has_before_restore() && backups.before_restore().unwrap().is_none());
+            assert!(backups.due(9), "{from}: one is due at once");
+        }
+    }
+
+    #[test]
+    fn a_backup_not_written_is_due_again_and_told() {
+        let dir = Kept::new("again");
+        let backups = dir.install(1);
+        // (what makes it, how many are told by then)
+        let rows: [(Make, usize); 3] = [
+            (Box::new(|| Err(io::Error::other("disk full"))), 1),
+            (Box::new(|| panic!("the log read wrong")), 2),
+            // nothing to back up yet
+            (Box::new(|| Ok(None)), 2),
+        ];
+        for (make, told) in rows {
+            backups.save_auto(1, make);
+            assert!(backups.due(1), "after {told}");
+            assert_eq!(locked(&dir.1).len(), told);
+        }
+    }
+
+    #[test]
+    fn a_name_is_no_path_out_of_the_directory_nor_the_copy_before_a_restore() {
+        let dir = Kept::new("names");
+        let backups = dir.install(1);
+        let outside = dir.0.join("outside.fxlb");
+        std::fs::write(&outside, b"outside").unwrap();
+        backups.save_before_restore(&bytes_of(1, 1, 1, BackupHead::BEFORE_RESTORE)).unwrap();
+        let round = format!("../{DIR}/../outside.fxlb");
+        for name in ["../outside.fxlb", "..", &round, BEFORE_RESTORE] {
+            assert!(!backups.delete(name), "{name}");
+            assert!(backups.read(name).unwrap().is_none(), "{name}");
+        }
+        assert!(outside.exists() && backups.has_before_restore() && backups.list().is_empty());
+    }
+
+    #[test]
+    fn an_install_id_that_cannot_be_kept_is_none() {
+        let dir = Kept::new("no-id");
+        std::fs::write(dir.0.join("a-file"), b"").unwrap();
+        std::fs::create_dir_all(dir.0.join("a-dir/x")).unwrap();
+        for path in ["a-file/learn.install", "a-dir"] {
+            let told = Mutex::new(0);
+            let file = platform::StdFile::new(dir.0.join(path));
+            assert_eq!(install_id(Some(&file), &|_| *locked(&told) += 1), 0, "{path}");
+            assert_eq!(*locked(&told), 1, "{path}");
+        }
+    }
 }
