@@ -1,4 +1,5 @@
 // What the page asks: the engine's process through the program, and the program itself.
+import { waiting } from './dom.js';
 import { day, has, megabytes, t } from './text.js';
 
 const call = (name, args) => window.__TAURI_INTERNALS__.invoke(name, args);
@@ -18,9 +19,12 @@ function given(answer) {
 
 export const ask = async (what, more = {}) => given(await call('ask', { request: { do: what, ...more } }));
 
-/** The same with a file the user picks; null where none was. */
-export async function askFile(what, title) {
-  const answer = await call('file', { what, title, date: day(Date.now()) });
+/** The same with a file the user picks, null where none was; `text` is said while the engine has it. */
+export async function askFile(what, title, text) {
+  const picked = new Promise((go) => window.addEventListener('picked', go, { once: true }));
+  const answered = call('file', { what, title, date: day(Date.now()) });
+  await Promise.race([picked, answered]);
+  const answer = await waiting(text, answered);
   return answer.cancelled ? null : given(answer);
 }
 

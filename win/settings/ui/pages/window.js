@@ -1,5 +1,5 @@
 // 候选窗: its shape and its theme.
-import { button, choice, confirm, h, row, section, toggle, waiting } from '../dom.js';
+import { button, choice, confirm, h, row, section, toggle } from '../dom.js';
 import { ask, askFile } from '../door.js';
 import { t } from '../text.js';
 
@@ -43,7 +43,7 @@ function grid(app, all, key, dark) {
 }
 
 async function importTheme() {
-  const read = await waiting(t('words_reading'), askFile('theme.file', t('theme_add_import')));
+  const read = await askFile('theme.file', t('theme_add_import'), t('words_reading'));
   if (!read) return;
   if (!await confirm(t('theme_pack_import_title', read.name), read.said, t('theme_pack_import'))) {
     await ask('cancel');

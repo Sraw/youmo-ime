@@ -5,6 +5,8 @@ use crate::engine::Engine;
 use crate::{files, system};
 use serde_json::{Value as Json, json};
 use std::path::PathBuf;
+use std::thread::sleep;
+use std::time::Duration;
 use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use windows::Win32::Foundation::HWND;
@@ -35,7 +37,11 @@ fn file(engine: State<'_, Engine>, window: WebviewWindow, what: String, title: S
     // another version's handle type
     let owner = window.hwnd().map(|h| HWND(h.0)).unwrap_or_default();
     match files::pick(owner, &what, &title, &date) {
-        Some(Ok(request)) => engine.ask(&request),
+        Some(Ok(request)) => {
+            // the page says what goes on only from here: the dialog was over it till now
+            let _ = window.eval("window.dispatchEvent(new Event('picked'))");
+            engine.ask(&request)
+        }
         Some(Err(none)) => none,
         None => json!({"error": "asked"}),
     }
@@ -53,7 +59,16 @@ fn system(began: State<'_, Began>) -> Json {
 
 #[tauri::command(async)]
 fn enable() -> bool {
-    system::enable().is_ok()
+    // the profile says so a little after the call has come back
+    let on = || {
+        (0..30).any(|_| {
+            system::enabled() == Some(true) || {
+                sleep(Duration::from_millis(100));
+                false
+            }
+        })
+    };
+    system::enable().is_ok() && on()
 }
 
 #[tauri::command(async)]

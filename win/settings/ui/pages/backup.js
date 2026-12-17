@@ -16,7 +16,7 @@ const lacksLine = (l) => {
 };
 
 async function backUp() {
-  const done = await waiting(t('backup_writing'), askFile('backup.export', t('export_user_data')));
+  const done = await askFile('backup.export', t('export_user_data'), t('backup_writing'));
   if (!done) return;
   const missing = [!done.words && t('backup_without_words'), ...new Set(done.lacks.map(lacksLine))].filter(Boolean);
   await dialog(t('backup_done'), [t('backup_done_more'), ...(missing.length > 0 ? [missing.join('\n')] : [])], [[t('close'), true, 'first']]);
@@ -44,7 +44,7 @@ function will(read) {
 }
 
 async function restore() {
-  const read = await waiting(t('backup_checking'), askFile('backup.file', t('import_user_data')));
+  const read = await askFile('backup.file', t('import_user_data'), t('backup_checking'));
   if (!read) return;
   // what was read is let go unless it is asked about meanwhile
   const held = setInterval(() => ask('state').catch(() => {}), 30_000);

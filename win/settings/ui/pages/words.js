@@ -183,7 +183,7 @@ const merged = (done) => (done.restored ? t('learning_restored')
   : t('import_words_done', done.imported, done.added, done.blocked, done.unread));
 
 async function importWords() {
-  const read = await waiting(t('words_reading'), askFile('words.file', t('words_import')));
+  const read = await askFile('words.file', t('words_import'), t('words_reading'));
   if (!read) return;
   const list = typeof read.words === 'number';
   const name = list || !read.made ? read.name : t('words_import_backup_made', read.name, day(read.made));
@@ -198,7 +198,7 @@ async function importWords() {
 
 async function exportWords() {
   if (!await confirm(t('export_words'), t('export_words_warning'), t('export_file'))) return;
-  if (await waiting(t('working'), askFile('words.export', t('export_words')))) return t('export_words_done');
+  if (await askFile('words.export', t('export_words'), t('working'))) return t('export_words_done');
 }
 
 const back = (app, title) => h('h1', {}, button('‹', () => app.go('words'), 'small', { 'aria-label': t('my_words') }), title);

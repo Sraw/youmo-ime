@@ -4,7 +4,7 @@ import { ask, askFile, enable, languages, system, why } from '../door.js';
 import { megabytes, t } from '../text.js';
 
 export async function importPack(app) {
-  const read = await waiting(t('pack_checking'), askFile('pack.file', t('pack_import_text')));
+  const read = await askFile('pack.file', t('pack_import_text'), t('pack_checking'));
   if (!read) return;
   if (read.now !== null && read.now !== undefined && app.state.open) {
     const about = t(read.version < read.now ? 'pack_confirm_older' : 'pack_confirm_now', read.version, read.now);
@@ -32,10 +32,9 @@ function pack(app) {
 }
 
 async function turnOn() {
-  const done = await enable();
-  if ((await system()).enabled) return t('service_enabled');
+  if (await enable()) return t('service_enabled');
   await languages();
-  return done ? t('service_enabled') : t('service_by_hand');
+  return t('service_by_hand');
 }
 
 function service(app) {

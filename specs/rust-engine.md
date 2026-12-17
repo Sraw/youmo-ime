@@ -747,7 +747,7 @@ per line.
   else can add one (`listen.rs`). The text service talks to a pipe only if the process at its other end is the one told of,
   its owner is the user and its label no lower than an ordinary program's, and where it may look, if that process's exe is
   the engine of a build beside its own. What goes into a field goes through one `Text` a field: an edit session puts in all
-  that is due by then, as the program may put it off (`text.rs`). `win/tools/stage-dev.sh` builds both, with the engine's
+  that is due by then, as the program may put it off (`text.rs`). `win/tools/stage-dev.sh` builds it all, with the engine's
   `log` feature; `install-dev.ps1` registers them, in the test VM alone, and the engine's task looks every minute whether
   it still runs, as a sandboxed or elevated program may not start it (the task's own restart on failure does nothing for a
   killed process).
@@ -780,6 +780,27 @@ per line.
   keys that turn pages, and the Chinese layout offered as Windows documents it. That last does not work: Windows 11 24H2
   never asks for it, on an object of its own or on the text service's, and shows its classic layout to any input method
   but its own.
+- **Managing.** A settings program asks `desk`'s `Manager` (`manage.rs`) one JSON object a request, `do` naming what: the
+  state, the settings (`settings`, `settings.set`), words, phrases, quick input, themes, a pack, a word list, a backup. What
+  a file holds is answered first with a `token`, and done only when asked again with it. Reading and writing files that take
+  long run on a thread of their own (`Answered::Later`), the engine typing on. Whoever holds the `Desk` hands it the
+  settings after each opening. With no pack there is no `Desk`: `Blank` answers the programs then, taking no key, says why
+  once to the one in front, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
+  written over; a button puts it aside. Keys a newer version or a phone has are kept as they are (Schema `platforms`:
+  `windows` for what does something there), and go back in a backup.
+- `win/`'s **management door** (`engine-win/src/manage.rs`): a pipe beside the typing one, made up and told in the registry
+  the same way, under a key no app container may read. Its list lets in the user alone and its label nothing below medium to
+  write or to read; whoever connects must also be in the same session, no sandbox, and exactly `youmo-settings.exe` in the
+  engine's own folder. Any other end is closed unanswered. A file is named only by the program's own side: the page can ask for none.
+- `win/settings` (`youmo-settings.exe`): Tauri over the system's WebView2, a thin window; it opens no engine and writes no
+  user data. The page is `ui/`, plain modules with no build step, served from the exe, with no Tauri permission
+  (`capabilities/window.json` is empty) and a CSP of its own files; it calls five commands of `main.rs`: `ask` (passed to the
+  door, anything that names a file refused), `file` (Windows' own dialog, then the engine asked with what was picked),
+  `system`, `enable`, `languages`. Navigation elsewhere is refused and WebView2's background networking is off. It is refused when
+  elevated: the engine's door is for ordinary rights. Texts: `ui/android.js` is made from Android's `strings.xml` by
+  `node win/settings/test/strings.mjs` (run it after a change of either; `strings.test.mjs` holds them together),
+  `ui/own.js` has what Android does not say or says of a phone. One program at a time: a second start shows the first, at
+  the page it names (`home`, `quick`). 「设置…」 in the menu of 「中」 has the engine start it.
 - Kinds of DLL: x64, 32-bit (`i686`, with a registration of its own) and ARM64. Windows on ARM has one registration for
   ARM64 and x64 programs, so there `win/tools/arm64x.py` makes the registered file, an ARM64X one with no code that passes
   on to `youmo_tip_arm64.dll` or `youmo_tip_x64.dll` beside it. The icon is in each DLL, put there by its `build.rs`.
