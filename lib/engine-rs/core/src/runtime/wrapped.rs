@@ -90,6 +90,14 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).typed(text);
     }
 
+    fn picks_held(&self) -> usize {
+        (**self).picks_held()
+    }
+
+    fn unfilter_rest(&mut self) -> Option<Snapshot> {
+        (**self).unfilter_rest()
+    }
+
     fn hand_back(&mut self) -> HandedBack {
         (**self).hand_back()
     }
@@ -98,6 +106,10 @@ impl Session for Box<dyn EngineSession + '_> {
 impl EngineSession for Box<dyn EngineSession + '_> {
     fn end_input(&mut self) -> Option<Snapshot> {
         (**self).end_input()
+    }
+
+    fn commit_first(&mut self, index: i32) -> Snapshot {
+        (**self).commit_first(index)
     }
 
     fn inking(&self) -> bool {
@@ -137,6 +149,10 @@ impl EngineSession for Box<dyn EngineSession + '_> {
 impl<S: EngineSession> EngineSession for InkOver<'_, S> {
     fn end_input(&mut self) -> Option<Snapshot> {
         Some(InkOver::end_input(self))
+    }
+
+    fn commit_first(&mut self, index: i32) -> Snapshot {
+        InkOver::commit_first(self, index)
     }
 
     fn inking(&self) -> bool {

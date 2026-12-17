@@ -138,6 +138,11 @@ pub trait EngineSession: Session {
         None
     }
 
+    /// What is typed put in before something else goes in: its [index]th candidate, then what that leaves.
+    fn commit_first(&mut self, index: i32) -> Snapshot {
+        self.apply(&Action::Pick(index))
+    }
+
     /// `InkOver.inking`.
     fn inking(&self) -> bool {
         false

@@ -578,6 +578,10 @@ impl Session for MadeOnUse<'_> {
         self.made.borrow().as_ref().is_some_and(|m| m.rereads())
     }
 
+    fn picks_held(&self) -> usize {
+        self.made.borrow().as_ref().map_or(0, |m| m.picks_held())
+    }
+
     fn hand_back(&mut self) -> HandedBack {
         self.session().hand_back()
     }
@@ -1287,6 +1291,10 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
 
     fn typed(&mut self, text: &[u16]) {
         self.lent(|s| s.typed(text));
+    }
+
+    fn picks_held(&self) -> usize {
+        self.session.picks_held()
     }
 
     fn hand_back(&mut self) -> HandedBack {

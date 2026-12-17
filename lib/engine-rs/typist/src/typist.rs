@@ -1062,7 +1062,6 @@ impl Typist {
         self.did([host.set_candidate_paging_mode(t, BULK), host.set_candidate_paging_mode(t, self.paging)])
     }
 
-    // [text] empty: whatever it is
     fn select_of_all(&mut self, index: i32, text: &str, learning: bool) -> Result<Reply, String> {
         self.capabilities(learning)?;
         let t = self.time();
@@ -1071,14 +1070,17 @@ impl Typist {
     }
 
     /// Android's commitAndReset, before text typed past the engine: the whole list's first candidate commits whatever
-    /// page is shown, and what it leaves untyped is dropped; English's word goes in as typed (PendingInputPolicy).
+    /// page is shown, then what it leaves (HostCore::commit_first); English's word goes in as typed (PendingInputPolicy).
     /// While something is typed alone: else it picks a prediction.
     pub fn commit_first(&mut self, learning: bool) -> Result<Reply, String> {
         if self.english() {
             self.capabilities(learning)?;
             return self.commit_typed();
         }
-        let picked = self.select_of_all(0, "", learning)?;
+        self.capabilities(learning)?;
+        let (t, host) = (self.time(), self.host.clone());
+        let bulk = host.set_candidate_paging_mode(t, BULK);
+        let picked = self.did([bulk, host.commit_first(t), host.set_candidate_paging_mode(t, self.paging)])?;
         let rest = self.reset()?;
         Ok(Reply {
             commit: picked.commit,

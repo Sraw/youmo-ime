@@ -1464,6 +1464,10 @@ impl Session for TableSession<'_> {
         self.look_up.as_ref().is_none_or(|l| !l.on || l.rereads())
     }
 
+    fn picks_held(&self) -> usize {
+        self.look_up.as_ref().filter(|l| l.on).map_or(0, |l| l.picks_held())
+    }
+
     // Enter between: the space is on a new line, typed
     fn passed_on(&mut self) {
         self.words.end();

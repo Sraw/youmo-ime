@@ -28,6 +28,7 @@ internal interface HostSeam {
     fun commitCode()
     fun syncOwnKeys(bridge: EngineBridge, own: List<String>?)
     fun select(index: Int, text: String?): Boolean
+    fun commitFirst()
     fun isEmpty(): Boolean
     fun reset(drop: Boolean)
     fun dropPredictions(): Boolean
@@ -98,6 +99,9 @@ internal interface HostSeam {
         }
         override fun syncOwnKeys(bridge: EngineBridge, own: List<String>?) = guard(Unit) { bridge.syncOwnKeys(own) { told(door.setOwnKeys(it)) } }
         override fun select(index: Int, text: String?) = entry { door.enterPinned { select(it, index, text.orEmpty()) } }
+        override fun commitFirst() {
+            entry { door.enterPinned { commitFirst(it) } }
+        }
         override fun isEmpty() = guard(true) { door.isEmpty() }
         override fun reset(drop: Boolean) {
             entry { door.enter { reset(it, drop) } }
@@ -200,6 +204,7 @@ internal interface HostSeam {
         override fun commitCode() = Unit
         override fun syncOwnKeys(bridge: EngineBridge, own: List<String>?) = Unit
         override fun select(index: Int, text: String?) = false
+        override fun commitFirst() = Unit
         override fun isEmpty() = true
         override fun reset(drop: Boolean) = Unit
         override fun dropPredictions() = false

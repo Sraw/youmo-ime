@@ -135,6 +135,7 @@ class RustHostSeamTest {
         val pinned = linkedMapOf(
             "sendKey" to pins { sendKey('a'.code, 0, up = false, virtual = false, timestamp = -1, payload = null) },
             "select" to pins { select(0, null) },
+            "commitFirst" to pins { commitFirst() },
             "commitCode" to pins { commitCode() },
             "moveCursor" to pins { moveCursor(0) },
             "offsetCandidatePage" to pins { offsetCandidatePage(1) },
@@ -146,7 +147,7 @@ class RustHostSeamTest {
             "setCandidatePagingMode" to pins { setCandidatePagingMode(0) },
             "statusArea" to pins { statusArea() },
         )
-        val decoding = setOf("sendKey", "select", "commitCode", "moveCursor", "offsetCandidatePage", "triggerCandidateAction", "actOnCandidate")
+        val decoding = setOf("sendKey", "select", "commitFirst", "commitCode", "moveCursor", "offsetCandidatePage", "triggerCandidateAction", "actOnCandidate")
         assertEquals(pinned.mapValues { it.key in decoding }, pinned)
     }
 

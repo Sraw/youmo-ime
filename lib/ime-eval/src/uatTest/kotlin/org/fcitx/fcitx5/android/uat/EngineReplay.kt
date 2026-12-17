@@ -258,7 +258,7 @@ class EngineReplay(
         val address = field == Field.URL || field == Field.EMAIL
         val resolution = PendingInputPolicy.resolve(language, hasPreedit = preedit.isNotEmpty(), address = address)
         when (resolution) {
-            PendingInputPolicy.Resolution.SelectFirstCandidate -> core.select(0)
+            PendingInputPolicy.Resolution.SelectFirstCandidate -> core.commitFirst()
             // the service's sendKey(FcitxKey_Return): no virtual state, a key of its own
             PendingInputPolicy.Resolution.CommitAsTyped -> core.sendKey(RETURN)
             // the editor keeps what is composing: the code as typed
