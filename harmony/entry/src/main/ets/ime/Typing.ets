@@ -2542,9 +2542,9 @@ export class Typing {
     Typing.flip(storedAs(CANDIDATE_READING), to, `候选词注音：${READING_SAID.get(to) ?? '关'}`, () => {});
   }
 
-  /** The letter that opens 拆字 here ('u', 'U'), null where nothing does. */
+  /** The letter that opens 拆字 here ('u', 'U'), null where nothing does: an address's keys type themselves. */
   static chaiziPick(): string | null {
-    return Typing.passwordField ? null :
+    return Typing.plainField ? null :
       chaiziPick(Typing.shown.im, Typing.shown.letters, optionIn(Typing.settings.options, CHAIZI) !== 'False');
   }
 

@@ -117,8 +117,7 @@ class SwipeSlots private constructor(
     private val later: Map<String, Later> = emptyMap(),
 ) {
     /** A later version's command as stored, till its way is set. */
-    private class Later(val value: String, val asText: Boolean, val label: String?)
-
+    private data class Later(val value: String, val asText: Boolean, val label: String?)
 
     fun resolve(key: String, up: Boolean): SwipeSlot = resolve(key, SwipeWay.of(up))
 
@@ -135,6 +134,9 @@ class SwipeSlots private constructor(
     /** Outlined on the settings page. */
     fun isSet(key: String): Boolean = SwipeWay.entries.any { wayName(key, it) in table }
 
+    /** A later version's command is kept on one of [key]'s ways. */
+    fun holdsLater(key: String): Boolean = SwipeWay.entries.any { wayName(key, it) in later }
+
     /** 首页单字 then reorders what one filters too. */
     val strokes: Boolean get() = table.values.any { it is SwipeSlot.Command && it.command.stroke != null }
 
@@ -147,6 +149,15 @@ class SwipeSlots private constructor(
         val t = LinkedHashMap(table)
         if (slot == SwipeSlotPreset.of(key, way, orientation)) t.remove(wayName(key, way)) else t[wayName(key, way)] = slot
         return SwipeSlots(orientation, t, copied, later - wayName(key, way))
+    }
+
+    /** [new]'s way as [from] has [old]'s set, a later version's command too; none over the user's. */
+    fun copiedWay(from: SwipeSlots, old: String, new: String, way: SwipeWay): SwipeSlots {
+        val to = wayName(new, way)
+        if (to in table || to in later) return this
+        if (from.isSet(old, way)) return with(new, way, from.resolve(old, way))
+        val kept = from.later[wayName(old, way)] ?: return this
+        return SwipeSlots(orientation, table, copied, later + (to to kept))
     }
 
     /** 恢复默认. */
@@ -216,7 +227,7 @@ class SwipeSlots private constructor(
     }
 
     // the marks are no setting: a list reset is the default with them or without
-    override fun equals(other: Any?): Boolean = other is SwipeSlots && other.orientation == orientation && other.table == table
+    override fun equals(other: Any?): Boolean = other is SwipeSlots && other.orientation == orientation && other.table == table && other.later == later
 
     override fun hashCode(): Int = orientation.hashCode() * 31 + table.hashCode()
 

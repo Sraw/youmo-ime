@@ -17,8 +17,13 @@ extension KeyboardViewController: GestureField {
         case .command("unicode"): unicodeInput()
         case .command("newline"): newline()
         case .command("choose_keyboard"): panels.chooseKeyboard()
-        case let .command(name) where ["trad_simp", "full_width", "punctuation"].contains(name): panels.act(name)
-        case .command("candidate_reading"): panels.flipCandidateReading()
+        case .command("trad_simp"): panels.act("trad_simp")
+        case let .command(name) where ["full_width", "punctuation"].contains(name):
+            typedIn()
+            panels.act(name)
+        case .command("candidate_reading"):
+            typedIn()
+            panels.flipCandidateReading()
         case .command("symbols"): show("Symbol")
         case .command("number_pad"): show("Number")
         case .command("chaizi"): chaizi()
@@ -68,8 +73,10 @@ extension KeyboardViewController: GestureField {
         apply(reply, key: nil)
     }
 
+    private func typedIn() { if typing { commitTyped() } }
+
     private func show(_ board: String) {
-        if typing { commitTyped() }
+        typedIn()
         panels.close()
         keys.board = board
     }

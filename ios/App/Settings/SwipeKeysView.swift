@@ -499,6 +499,12 @@ private struct KeyDialog: View {
         }
     }
 
+    // the command the way had as the dialog opened, one of another platform's too
+    private func stored(_ id: String) -> String? {
+        let way = ["down": cap.down, "left": cap.left, "right": cap.right][id] ?? cap.up
+        return way.command.isEmpty ? nil : way.command
+    }
+
     private func wayEditor(_ name: String, _ w: Binding<SwipeWay>, on: Bool, id: String) -> some View {
         Section {
             Picker("做什么", selection: w.kind) {
@@ -516,7 +522,7 @@ private struct KeyDialog: View {
                 TextField("显示为", text: Binding(get: { w.wrappedValue.label ?? "" }, set: { w.wrappedValue.label = $0.isEmpty ? nil : $0 }))
             case "command":
                 Picker("命令", selection: w.command) {
-                    ForEach(swipeCommands(), id: \.self) { Text(SwipeKeysView.commandNames[$0] ?? $0).tag($0) }
+                    ForEach(swipeCommands(stored: stored(id)), id: \.self) { Text(SwipeKeysView.commandNames[$0] ?? $0).tag($0) }
                 }
                 .accessibilityIdentifier("wayCommand-\(id)")
                 Toggle("显示成文字", isOn: w.asText)
@@ -535,7 +541,7 @@ private struct KeyDialog: View {
             }
         }
         .changed(w.wrappedValue.kind) { kind in
-            if kind == "command", w.wrappedValue.command.isEmpty { w.wrappedValue.command = swipeCommands().first ?? "" }
+            if kind == "command", w.wrappedValue.command.isEmpty { w.wrappedValue.command = swipeCommands(stored: nil).first ?? "" }
         }
     }
 }

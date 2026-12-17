@@ -40,8 +40,9 @@ class KeyShortcutRunner(
     /** 🌐's long press. */
     private val chooseInputMethod: () -> Unit,
     private val voice: () -> Unit,
+    /** 符's tap. */
+    private val symbols: () -> Unit,
     private val numberPad: () -> Unit,
-    private val chaizi: () -> Unit,
     private val candidateReading: () -> Unit,
     /** No clear is put back over it. */
     private val typing: () -> Boolean,
@@ -134,9 +135,8 @@ class KeyShortcutRunner(
             }
             KeyCommand.Emoji -> windowManager.attachWindow(PickerWindow.Key.Emoji)
             KeyCommand.Voice -> voice()
-            KeyCommand.Symbols -> windowManager.attachWindow(PickerWindow.Key.Symbol)
+            KeyCommand.Symbols -> symbols()
             KeyCommand.NumberPad -> numberPad()
-            KeyCommand.Chaizi -> chaizi()
             KeyCommand.CandidateReading -> candidateReading()
             KeyCommand.ChooseKeyboard -> chooseKeyboard()
             KeyCommand.SwitchInputMethod -> switchInputMethod()
@@ -145,6 +145,8 @@ class KeyShortcutRunner(
             KeyCommand.HideKeyboard -> service.requestHideSelf(0)
             // BUTTONS'
             KeyCommand.TradSimp, KeyCommand.FullWidth, KeyCommand.Punctuation, KeyCommand.Handwriting, KeyCommand.Floating,
+            // CommonKeyActionListener's, on the engine's thread
+            KeyCommand.Chaizi,
             // the field's commands are KeyShortcutCommands' own, never passed on
             KeyCommand.SelectAll, KeyCommand.Copy, KeyCommand.Cut, KeyCommand.Clear, KeyCommand.Restore,
             KeyCommand.FieldStart, KeyCommand.FieldEnd, KeyCommand.SelectToStart, KeyCommand.SelectToEnd,

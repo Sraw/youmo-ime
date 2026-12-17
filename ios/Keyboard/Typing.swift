@@ -210,6 +210,11 @@ final class Typing {
         engine.setWordHints(on: wordHints)
     }
 
+    /// A setting changed while the keyboard is shown, nothing typed. Not open: told as it opens.
+    func settingsChanged() {
+        if engine != nil { prepare() }
+    }
+
     /// A field starts: the settings as the app has them now, and what the field takes.
     func startField(password: Bool, wordHints: Bool) {
         scheme = EngineOptions.set([EngineOptions.scheme], in: Shared.settings)[EngineOptions.scheme] ?? ""

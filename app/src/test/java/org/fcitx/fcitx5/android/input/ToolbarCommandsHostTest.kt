@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input
 
+import android.text.InputType
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -19,6 +20,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
+import org.fcitx.fcitx5.android.input.keyboard.NumberKeyboard
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.scene.SceneMarks
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
@@ -51,10 +53,10 @@ class ToolbarCommandsHostTest {
     val host = HostKeyboardRule("toolbar-commands-host")
     private val h get() = host.h
 
-    private fun start(command: KeyCommand, im: String = InputMethodCatalog.PINYIN) {
+    private fun start(command: KeyCommand, im: String = InputMethodCatalog.PINYIN, inputType: Int = InputType.TYPE_CLASS_TEXT) {
         prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("full/q", up = true, SwipeSlot.Command(command)).serialize())
         host.up()
-        h.start()
+        h.start(inputType)
         h.service.postFcitxJob {
             setEnabledIme(arrayOf(im))
             activateIme(im)
@@ -63,12 +65,17 @@ class ToolbarCommandsHostTest {
     }
 
     private fun swipeQ() {
+        swipeQAtOnce()
+        host.synced()
+        h.idle()
+    }
+
+    // nothing waited for after it
+    private fun swipeQAtOnce() {
         val q = h.key("q")
         val finger = h.finger(q, h.at(q))
         for (i in 1..6) finger.move(h.at(q, dy = -10f * i, ms = 16))
         finger.up(h.at(q, dy = -60f))
-        host.synced()
-        h.idle()
     }
 
     private fun ni() {
@@ -113,6 +120,18 @@ class ToolbarCommandsHostTest {
         assertTrue(windows.isAttached(windows.getEssentialWindow(PickerWindow.Key.Symbol)))
     }
 
+    // as 符's: the symbols are what was last opened, not the number pad before them
+    @Test
+    @Uat("KB-390")
+    fun theSymbolPanelIsRememberedAsItsKeysIs() {
+        val last = AppPrefs.getInstance().internal.lastSymbolLayout
+        prefs.set(last, NumberKeyboard.Name)
+        start(KeyCommand.Symbols)
+        swipeQ()
+        assertEquals(PickerWindow.Key.Symbol.name, last.getValue())
+        assertTrue(windows.isAttached(windows.getEssentialWindow(PickerWindow.Key.Symbol)))
+    }
+
     @Test
     @Uat("KB-390")
     fun theNumberPadOpens() {
@@ -135,6 +154,28 @@ class ToolbarCommandsHostTest {
 
     @Test
     @Uat("KB-391")
+    fun aKeyPressedStraightAfterChaiziComesAfterItsLetter() {
+        start(KeyCommand.Chaizi)
+        ni()
+        val n = h.key("n")
+        swipeQAtOnce()
+        h.tap(n)
+        host.synced()
+        assertEquals("un", host.preedit)
+    }
+
+    // letters are the input method's in an address's field, as everywhere: u opens the look-up there too
+    @Test
+    @Uat("KB-391")
+    fun chaiziWorksInAnEmailField() {
+        start(KeyCommand.Chaizi, inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        swipeQ()
+        host.until("u typed") { host.preedit == "u" }
+        assertEquals("", h.field.text.toString())
+    }
+
+    @Test
+    @Uat("KB-391")
     fun chaiziSaysWhereNothingOpensIt() {
         start(KeyCommand.Chaizi, InputMethodCatalog.WUBI)
         swipeQ()
@@ -149,9 +190,11 @@ class ToolbarCommandsHostTest {
         start(KeyCommand.Chaizi)
         h.service.postFcitxJob { setImOptions(InputMethodCatalog.PINYIN, mapOf(EngineSettings.CHAIZI to "False")) }
         host.synced()
+        ni()
         swipeQ()
         assertTrue(said(), s(R.string.chaizi_not_here) in said())
-        assertEquals("", host.preedit)
+        assertEquals("nothing done, nothing committed", "ni", host.preedit)
+        assertEquals("", h.field.text.toString())
     }
 
     private fun reading(): String? {

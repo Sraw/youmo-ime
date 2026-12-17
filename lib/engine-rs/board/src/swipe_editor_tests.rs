@@ -218,6 +218,23 @@ fn a_slot_alone_changed_writes_no_list() {
     assert_eq!(SwipeSlot::Empty, p.slots().resolve("t9/5", true));
 }
 
+// q's dialog shows a later version's command as the preset: its OK keeps the line while that way is as it was opened
+#[test]
+fn a_dialogs_ok_writes_the_ways_changed_alone() {
+    let stored = "@1\tfirst-up\nfull/q.down\tnext_thing";
+    let mut p = page(Stored { swipes: stored.into(), ..fresh() });
+    let shown = |p: &SwipePage| [true, false].map(|up| p.slots().resolve("full/q", up));
+    let [up, down] = shown(&p);
+    assert!(!p.save_key("full/q", vec![(Way::Up, up), (Way::Down, down.clone())], None), "nothing changed");
+    assert_eq!(stored, p.stored().swipes);
+    assert!(p.save_key("full/q", vec![(Way::Up, SwipeSlot::Empty), (Way::Down, down)], None));
+    assert_eq!("@1\tfirst-up\nfull/q.up\tnone\nfull/q.down\tnext_thing", p.stored().swipes);
+    p.undo();
+    assert!(p.can_reset_key("full/q", None), "the way back to the preset");
+    assert!(p.reset_key("full/q", None));
+    assert_eq!("@1\tfirst-up", p.stored().swipes);
+}
+
 #[test]
 fn a_saved_left_is_taken_back_and_a_function_key_keeps_no_side() {
     let mut p = page(fresh());

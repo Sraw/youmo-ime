@@ -227,6 +227,28 @@ final class BoardsHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["key-1"].waitForExistence(timeout: 5))
     }
 
+    /// 0.8.0's toggles while pinyin is typed: it goes in first, and the field is not begun anew, the number pad staying.
+    // @Uat("KB-392")
+    func testToggleCommandsPutWhatIsTypedInFirst() throws {
+        try launch(options: "key_swipes=full/f.up\tcandidate_reading\\nfull/g.up\tpunctuation\\nfull/h.up\tfull_width"
+            + "\\nfull/s.up\tnumber_pad\\nnum/1.up\tcandidate_reading")
+        for (i, key) in ["f", "g", "g", "h", "h"].enumerated() {
+            type("hao")
+            swipe(key)
+            XCTAssertEqual(fieldText(), String(repeating: "好", count: i + 1), key)
+            XCTAssertFalse(app.staticTexts["preedit"].exists)
+        }
+        // told to the engine: the candidates have their readings
+        type("hao")
+        func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
+        XCTAssertEqual(bar(in: h.controller.view)?.shown.readings.first, ["hǎo"])
+        swipe("s")
+        XCTAssertTrue(app.buttons["key-1"].waitForExistence(timeout: 5))
+        swipe("1")
+        until(app.staticTexts["notice"], "label == '候选词注音：关'")
+        XCTAssertEqual(h.controller.keys.board, "Number")
+    }
+
     /// 打字时不触发编辑类滑动, on as installed: typing pinyin, G's down swipe does nothing and the code stays; straight
     /// after Space it runs.
     func testAnEditingSwipeWhileTypingDoesNothing() throws {

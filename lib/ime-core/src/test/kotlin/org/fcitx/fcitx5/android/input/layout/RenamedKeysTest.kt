@@ -36,6 +36,19 @@ class RenamedKeysTest {
         assertNull(RenamedKeys.keySwipes(null, renames))
     }
 
+    // as the board crate's
+    @Test
+    @Uat("KB-393")
+    fun aLaterVersionsCommandGoesAlongToTheNewName() {
+        val q = mapOf("full/q" to "own/q")
+        assertEquals(
+            "@1\tfirst-up\nfull/q.up\tnext_thing\nfull/q.up.look\ttext\nown/q.up\tnext_thing\nown/q.up.look\ttext",
+            RenamedKeys.keySwipes("@1\tfirst-up\nfull/q.up\tnext_thing\nfull/q.up.look\ttext", q),
+        )
+        assertNull("the user's own", RenamedKeys.keySwipes("@1\tfirst-up\nfull/q.up\tnext_thing\nown/q.up\tnone", q))
+        assertNull("a later version's too", RenamedKeys.keySwipes("@1\tfirst-up\nfull/q.up\tnone\nown/q.up\tnext_thing", q))
+    }
+
     @Test
     fun aNewInstallIsMarkedSoTheFullKeyboardsLaterSettingsAreNotCopied() {
         val (l, s) = RenamedKeys.luan17(KeyLists.HEADER, null)

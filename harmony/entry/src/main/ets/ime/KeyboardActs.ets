@@ -760,13 +760,18 @@ export class KeyboardActs {
       this.showLayout(name === 'symbols' ? 'Symbol' : 'Number');
     } else if (name === 'chaizi') {
       this.chaizi();
-    } else if (name === 'trad_simp' || name === 'full_width' || name === 'punctuation') {
+    } else if (name === 'trad_simp') {
+      Typing.flipToggle(name);
+    } else if (name === 'full_width' || name === 'punctuation') {
+      this.typedIn();
       Typing.flipToggle(name);
     } else if (name === 'candidate_reading') {
       Typing.flipCandidateReading();
     } else if (name === 'handwriting') {
+      this.typedIn();
       Typing.flipHandwriting();
     } else if (name === 'floating') {
+      this.typedIn();
       STYLE.toggle(FLOATING);
     } else if (name === 'choose_keyboard') {
       KEYBOARD_PICKER.open();

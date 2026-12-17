@@ -205,7 +205,9 @@ pub struct SwipeSlots {
 // the marks are no setting: a list reset is the default with them or without
 impl PartialEq for SwipeSlots {
     fn eq(&self, other: &Self) -> bool {
-        self.orientation == other.orientation && same_entries(&self.table, &other.table)
+        self.orientation == other.orientation
+            && same_entries(&self.table, &other.table)
+            && same_entries(&self.later, &other.later)
     }
 }
 
@@ -245,6 +247,11 @@ impl SwipeSlots {
         oget(&self.table, way_name(key, way).as_str()).is_some()
     }
 
+    /// A later version's command is kept on one of `key`'s ways.
+    pub fn holds_later(&self, key: &str) -> bool {
+        Way::ALL.into_iter().any(|way| oget(&self.later, way_name(key, way).as_str()).is_some())
+    }
+
     /// Then its marks are drawn anew each minute.
     pub fn fills_in(&self) -> bool {
         self.table.iter().any(|(_, slot)| matches!(slot, SwipeSlot::Text { variables: true, .. }))
@@ -273,6 +280,19 @@ impl SwipeSlots {
             self.table.retain(|(n, _)| *n != name);
         } else {
             oput(&mut self.table, name, slot);
+        }
+    }
+
+    /// `new`'s way as `from` has `old`'s set, a later version's command too; none over the user's.
+    pub fn copy_way(&mut self, from: &Self, old: &str, new: &str, way: Way) {
+        let (of, to) = (way_name(old, way), way_name(new, way));
+        if self.is_set_way(new, way) || oget(&self.later, to.as_str()).is_some() {
+            return;
+        }
+        if from.is_set_way(old, way) {
+            self.set_way(new, way, from.resolve_way(old, way));
+        } else if let Some(kept) = oget(&from.later, of.as_str()) {
+            oput(&mut self.later, to, kept.clone());
         }
     }
 
