@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keys
 
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem.Command
@@ -75,6 +76,19 @@ class ScrollListStoreTest {
         assertFalse(s.isSet("phone") || s.isSet("datetime"))
         assertEquals(listOf(Text("=")), s["number"])
         assertEquals("@1\nnumber\tt|=", s.serialize())
+    }
+
+    @Test
+    fun aLaterVersionsIsReadAsTheDefaultsAndKept() = assertRows(
+        "a later version's, a kind this one does not know" to { laterKept("@2\nnumber\tx|+") },
+        "a version past an Int is still a later one" to { laterKept("@99999999999\nnumber\tt|x") },
+    )
+
+    private fun laterKept(text: String) {
+        val s = ScrollListStore.parse(text)
+        assertTrue(s.newer)
+        assertEquals(ScrollDefaults.of("number"), s["number"])
+        assertEquals(text, s.with("number", listOf(Text("1"))).without(listOf("number")).serialize())
     }
 
     @Test
