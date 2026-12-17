@@ -12,7 +12,7 @@ use crate::mode::Mode;
 use crate::module::{Alive, Here};
 use crate::open::Open;
 use crate::reply::fit;
-use crate::scope;
+use crate::scope::{self, Read};
 use crate::text::Text;
 use crate::window::Window;
 use std::cell::{Cell, RefCell};
@@ -113,6 +113,11 @@ impl Field {
         self.kind.get().is_some_and(|k| k.secret)
     }
 
+    // whether its keys are the engine's: one not read yet may be a password's
+    fn ours(&self) -> bool {
+        self.kind.get().is_some_and(|k| !k.secret)
+    }
+
     fn told(&self) -> Request {
         Request::Focus { context: Some(self.number), field: self.kind.get().unwrap_or(UNTOLD) }
     }
@@ -124,6 +129,8 @@ struct Field {
     number: u32,
     // None: not known yet
     kind: Rc<Cell<Option<message::Field>>>,
+    // the program is to let it be read later
+    reading: Rc<Cell<bool>>,
     // hears where its text went on the screen
     layout: Option<u32>,
 }
@@ -363,6 +370,11 @@ fn takes_keys(context: &ITfContext) -> bool {
     !read_only && !set(&GUID_COMPARTMENT_KEYBOARD_DISABLED) && !set(&GUID_COMPARTMENT_EMPTYCONTEXT)
 }
 
+// whether there is anything to have a window for
+fn on_show(shown: &Shown) -> bool {
+    !(shown.candidates.is_empty() && shown.aux.is_empty() && shown.tip.is_empty())
+}
+
 fn program() -> String {
     let exe = std::env::current_exe().ok();
     exe.and_then(|e| Some(e.file_name()?.to_string_lossy().into_owned())).unwrap_or_default()
@@ -427,7 +439,13 @@ impl TextService_Impl {
             // SAFETY: the sink is let go when the field is left.
             let layout =
                 context.cast::<ITfSource>().and_then(|s| unsafe { s.AdviseSink(&ITfTextLayoutSink::IID, &sink) }).ok();
-            Field { text: Rc::new(Text::new(context.clone())), number, kind: Rc::default(), layout }
+            Field {
+                text: Rc::new(Text::new(context.clone())),
+                number,
+                kind: Rc::default(),
+                reading: Rc::default(),
+                layout,
+            }
         });
         self.field.replace(field.clone());
         (field, true)
@@ -440,7 +458,7 @@ impl TextService_Impl {
             return;
         }
         if let Some(field) = &field {
-            field.kind.set(scope::read(&field.text.context, self.client()).or(field.kind.get()));
+            self.read_kind(field);
         }
         self.told_of(
             field.map_or(Request::Focus { context: None, field: message::Field::default() }, |field| field.told()),
@@ -455,21 +473,66 @@ impl TextService_Impl {
         }
     }
 
-    // The field a key is for, the engine told of it first. None: one whose keys are the program's. What it is is read
-    // before each key that may start a code: a browser has one context for many fields, private windows' among them.
-    fn typed_in(&self, context: &ITfContext, up: bool) -> Option<Field> {
-        if !takes_keys(context) {
-            return None;
-        }
-        self.focus(Some(context), false);
-        let field = self.field()?;
-        if !up && !field.text.composing() {
-            let kind = scope::read(context, self.client()).or(field.kind.get());
-            if kind != field.kind.replace(kind) {
-                self.told_of(field.told());
+    // Reads what the field is, now or as soon as the program lets it be; whether that is another kind than before.
+    fn read_kind(&self, field: &Field) -> bool {
+        let before = field.kind.get();
+        match scope::read(&field.text.context, self.client()) {
+            Read::Is(kind) => field.kind.set(Some(kind)),
+            // what it was still holds; with nothing known it is typed in, and teaches nothing
+            Read::Failed => field.kind.set(before.or(Some(UNTOLD))),
+            Read::Refused => {
+                if !field.reading.replace(true) {
+                    let (service, of) = (self.to_object(), field.clone());
+                    let read = scope::read_later(&field.text.context, self.client(), move |kind| {
+                        of.reading.set(false);
+                        let before = of.kind.get();
+                        of.kind.set(kind.or(before).or(Some(UNTOLD)));
+                        let here = service.field().is_some_and(|f| Rc::ptr_eq(&f.kind, &of.kind));
+                        if here && of.kind.get() != before {
+                            service.turned_into(&of);
+                        }
+                    });
+                    if !read {
+                        field.reading.set(false);
+                    }
+                }
+                return false;
             }
         }
-        (!field.secret()).then_some(field)
+        field.kind.get() != before
+    }
+
+    // The field is of another kind from now on: what is typed in it stays as its letters, and nothing is on show over it.
+    fn turned_into(&self, field: &Field) {
+        self.finish();
+        if field.secret() {
+            self.unheard.set(false);
+        }
+        self.told_of(field.told());
+    }
+
+    // The field a key is for, the engine told of it first. None: one whose keys are the program's, and then nothing of
+    // ours stays over it.
+    fn typed_in(&self, context: &ITfContext, key: &Key) -> Option<Field> {
+        let takes = takes_keys(context);
+        if takes {
+            self.focus(Some(context), false);
+            // before each key that may start a code: a browser has one context for many fields, private windows' among them
+            if let Some(field) = self.field().filter(|f| !key.up && !f.text.composing())
+                && self.read_kind(&field)
+            {
+                self.turned_into(&field);
+            }
+        }
+        let field = self.field().filter(|_| takes);
+        if field.as_ref().is_some_and(|f| f.kind.get().is_none()) {
+            self.unheard.set(self.unheard.get() || !key.up && keys::is_letter(key));
+        }
+        let ours = field.filter(Field::ours);
+        if ours.is_none() {
+            self.give_up();
+        }
+        ours
     }
 
     // An answer put into the field, and the window under it. False: the field lets nothing in, and the engine has
@@ -479,9 +542,16 @@ impl TextService_Impl {
         self.mode(shown.chinese);
         let Some(field) = self.field() else { return true };
         field.text.add(&shown);
+        let shows = on_show(&shown);
         self.shown.replace(shown);
+        if !shows {
+            // now, whenever the program lets the rest in
+            self.hide();
+        }
         if field.text.settled() {
-            self.place(&field.text);
+            if shows {
+                self.place(&field.text);
+            }
             return true;
         }
         self.put(&field.text) || {
@@ -503,10 +573,13 @@ impl TextService_Impl {
         let Some(service) = self.on.borrow().as_ref().map(|on| on.service.clone()) else { return };
         let (context, text) = (text.context.clone(), text.clone());
         let how = TF_ES_READ | TF_ES_ASYNCDONTCARE;
-        edit(&context, self.client(), how, move |cookie| {
+        let edited = edit(&context, self.client(), how, move |cookie| {
             service.show(&text, cookie);
             Ok(())
         });
+        if let Edited::Refused(_) = edited {
+            self.hide();
+        }
     }
 
     pub fn place_again(&self) {
@@ -529,7 +602,7 @@ impl TextService_Impl {
 
     fn show_window(&self, text: &Text, cookie: u32) -> Result<()> {
         let shown = self.shown.borrow().clone();
-        if shown.candidates.is_empty() && shown.aux.is_empty() && shown.tip.is_empty() {
+        if !on_show(&shown) {
             self.hide();
             return Ok(());
         }
@@ -658,7 +731,7 @@ impl TextService_Impl {
                 self.give_up();
             }
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))) else { return Ok(false) };
-            let Some(Field { number: context, .. }) = self.typed_in(field, up) else { return Ok(false) };
+            let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
             let would = match self.ask(Request::WouldTake { context, key }) {
                 Some(Reply { answer: Answer::Would(would), .. }) => !self.goes_on(&key, up) && would,
                 _ => {
@@ -682,7 +755,7 @@ impl TextService_Impl {
         let key = || {
             let field = context.ok()?;
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))) else { return Ok(false) };
-            let Some(Field { number: context, .. }) = self.typed_in(field, up) else { return Ok(false) };
+            let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
             if self.goes_on(&key, up) {
                 return Ok(false);
             }
@@ -946,7 +1019,7 @@ impl ITfTextLayoutSink_Impl for TextService_Impl {
     fn OnLayoutChange(&self, context: Ref<ITfContext>, _: TfLayoutCode, _: Ref<ITfContextView>) -> Result<()> {
         guard(|| {
             if let Some(field) = self.field().filter(|f| Some(&f.text.context) == context.as_ref())
-                && field.text.composition().is_some()
+                && on_show(&self.shown.borrow())
             {
                 self.place(&field.text);
             }

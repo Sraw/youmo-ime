@@ -744,7 +744,10 @@ per line.
   killed process).
 - What the text service asks Windows and its programs for (`win/tsf-win`): what a field is by its input scopes, read anew
   before each key that may start a code, as a browser has one context for many fields (`scope.rs`: a password's keys never
-  leave the program; Chromium marks a private window's fields `IS_PRIVATE`). The system's open and close switch, which
+  leave the program; Chromium marks a private window's fields `IS_PRIVATE`). Where a program refuses to be read at once it is
+  read when it lets it be, and till the first time the keys are its own, as it may be a password's; what cannot be read is
+  what it was, and teaches nothing where that is not known. A field that turns into another kind keeps the letters typed, and
+  no window stays over one whose keys are the program's. The system's open and close switch, which
   Ctrl+Space turns, is 中 and 英, the icon by the clock the same, and each is set from the engine's answer (`open.rs`,
   `mode.rs`). Typing keys are read by the keyboard's layout (`ToUnicodeEx`), the others by their virtual key (`keys.rs`).
   The candidates are told to the program first, and the window is there only where it does not show them itself, as a game

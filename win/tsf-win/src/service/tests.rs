@@ -15,7 +15,7 @@ use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Input::KeyboardAndMouse::SetKeyboardState;
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DestroyWindow, SendMessageW, WINDOW_EX_STYLE, WM_LBUTTONUP, WS_POPUP,
+    CreateWindowExW, DestroyWindow, GetWindowRect, SendMessageW, WINDOW_EX_STYLE, WM_LBUTTONUP, WS_POPUP,
 };
 use windows::core::{BSTR, HRESULT, IUnknown, PCWSTR, PWSTR, w};
 use youmo_win_common::descriptor;
@@ -39,6 +39,8 @@ struct Model {
     cursor: usize,
     english: bool,
     tip: String,
+    // offers words with nothing typed
+    follows: bool,
     // a key it says yes to and then leaves to the program
     leaves: Option<i32>,
     heard: Vec<Request>,
@@ -51,7 +53,7 @@ impl Model {
         let spaced = |n: usize| n + n.saturating_sub(1) / 2;
         let letters = self.code.chars().enumerate();
         let preedit = letters.flat_map(|(i, c)| [(i > 0 && i % 2 == 0).then_some(' '), Some(c)]).flatten();
-        let words = if self.code.is_empty() { &[][..] } else { &["一", "二"] };
+        let words = if self.code.is_empty() && !self.follows { &[][..] } else { &["一", "二"] };
         Shown {
             preedit: preedit.collect(),
             preedit_cursor: spaced(self.cursor) as u32,
@@ -188,7 +190,10 @@ struct Page {
     no_composition: Cell<bool>,
     layout: Cell<Layout>,
     window: Cell<HWND>,
+    // how far it is scrolled
+    down: Cell<i32>,
     scopes: RefCell<Vec<InputScope>>,
+    scopes_fail: Cell<bool>,
     // run at the next text put in, as a program does what it likes then
     on_text: RefCell<Option<Box<dyn FnOnce()>>>,
 }
@@ -197,10 +202,13 @@ struct Page {
 struct Store(Here<Rc<Page>>);
 
 #[implement(ITfInputScope, Agile = false)]
-struct Scopes(Vec<InputScope>);
+struct Scopes(Vec<InputScope>, bool);
 
 impl ITfInputScope_Impl for Scopes_Impl {
     fn GetInputScopes(&self, list: *mut *mut InputScope, length: *mut u32) -> Result<()> {
+        if self.1 {
+            return Err(E_NOTIMPL.into());
+        }
         // SAFETY: room for as many as are written; the caller frees it.
         unsafe {
             *list = CoTaskMemAlloc(size_of_val(&self.0[..])).cast();
@@ -429,7 +437,7 @@ impl ITextStoreACP_Impl for Store_Impl {
         unsafe {
             *fetched = (!scopes.is_empty()).into();
             if !scopes.is_empty() {
-                let scope: ITfInputScope = Scopes(scopes).into();
+                let scope: ITfInputScope = Scopes(scopes, self.0.scopes_fail.get()).into();
                 let value = VARIANT::from(scope.cast::<IUnknown>()?);
                 to.write(TS_ATTRVAL { idAttr: GUID_PROP_INPUTSCOPE, dwOverlapId: 0, varValue: value });
             }
@@ -449,7 +457,10 @@ impl ITextStoreACP_Impl for Store_Impl {
         let at = match self.0.layout.get() {
             Layout::None => return Err(TS_E_NOLAYOUT.into()),
             Layout::OutOfSight => RECT::default(),
-            Layout::At => RECT { left: 100 + start * 10, top: 100, right: 100 + end * 10, bottom: 120 },
+            Layout::At => {
+                let top = 100 + self.0.down.get();
+                RECT { left: 100 + start * 10, top, right: 100 + end * 10, bottom: top + 20 }
+            }
         };
         // SAFETY: as above.
         unsafe { (*to, *clipped) = (at, false.into()) };
@@ -686,6 +697,124 @@ fn a_passwords_keys_are_the_programs_and_the_engine_hears_none() {
         p.types("a ");
         assert_eq!(p.field.text(), "ni A");
     }
+}
+
+fn heard_a_key(p: &Program) -> bool {
+    let of_a_key = |r: &Request| matches!(r, Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. });
+    p.engine.model().heard.iter().any(of_a_key)
+}
+
+#[test]
+fn nothing_stays_on_show_over_a_field_whose_keys_are_its_own() {
+    let offers = |p: &Program| {
+        p.engine.model().follows = true;
+        p.types("ni ");
+        assert!(p.window().is_some());
+        // a window there after this is one that stayed
+        p.engine.model().follows = false;
+    };
+    let p = Program::new();
+    offers(&p);
+    *p.field.scopes.borrow_mut() = vec![IS_PASSWORD];
+    p.types("x");
+    assert!(p.window().is_none() && p.service.shown.borrow().candidates.is_empty());
+    p.field.scopes.borrow_mut().clear();
+    offers(&p);
+    p.field.says_read_only.set(true);
+    p.types("x");
+    assert!(p.window().is_none());
+    p.field.says_read_only.set(false);
+    offers(&p);
+    *p.field.scopes.borrow_mut() = vec![IS_PRIVATE];
+    p.types("x");
+    p.press(0x1b);
+    assert!(p.window().is_none());
+}
+
+#[test]
+fn what_is_no_longer_offered_goes_before_the_program_lets_anything_in() {
+    let p = Program::new();
+    p.engine.model().follows = true;
+    p.types("ni ");
+    p.engine.model().follows = false;
+    p.field.puts_off.set(true);
+    p.service.toggle();
+    assert!(p.window().is_none());
+}
+
+#[test]
+fn a_field_not_read_yet_has_its_keys_itself_as_it_may_be_a_passwords() {
+    for scope in [IS_PASSWORD, IS_DEFAULT] {
+        let p = Program::new();
+        p.service.focus(None, false);
+        p.engine.model().heard.clear();
+        p.field.puts_off.set(true);
+        *p.field.scopes.borrow_mut() = vec![scope];
+        p.service.focus(Some(&p.context), false);
+        p.types("ni");
+        assert!(!heard_a_key(&p) && p.window().is_none());
+        p.field.lets_in();
+        // the rest of the word goes where its beginning went
+        p.types("h ");
+        assert_eq!(p.field.text(), "nih ");
+        p.types("a ");
+        let secret = scope == IS_PASSWORD;
+        assert_eq!(p.engine.fields().last().unwrap().1, message::Field { secret, private: false });
+        assert_eq!((heard_a_key(&p), p.field.text().as_str()), (!secret, if secret { "nih a " } else { "nih A" }));
+    }
+}
+
+#[test]
+fn a_field_found_to_be_another_while_a_code_is_typed_keeps_its_letters() {
+    for scope in [IS_PRIVATE, IS_PASSWORD] {
+        let p = Program::new();
+        p.types("a ");
+        p.field.puts_off.set(true);
+        *p.field.scopes.borrow_mut() = vec![scope];
+        p.types("n");
+        assert_eq!(p.engine.model().code, "n", "as it was known");
+        p.field.lets_in();
+        assert_eq!((p.field.text().as_str(), p.engine.model().code.as_str()), ("An", ""));
+        assert!(p.window().is_none());
+        assert_ne!(p.engine.fields().last().unwrap().1, message::Field::default());
+        p.types("i b ");
+        assert_eq!(p.field.text(), if scope == IS_PASSWORD { "Ani b " } else { "Ani B" });
+    }
+}
+
+#[test]
+fn a_kind_that_does_not_read_is_what_it_was_and_teaches_nothing_where_none_was() {
+    let p = Program::new();
+    *p.field.scopes.borrow_mut() = vec![IS_PRIVATE];
+    p.types("a ");
+    let told = p.engine.fields().len();
+    p.field.scopes_fail.set(true);
+    p.types("a ");
+    assert_eq!(p.engine.fields().len(), told);
+    p.service.focus(None, false);
+    p.service.focus(Some(&p.context), false);
+    assert_eq!(p.engine.fields().last().unwrap().1, UNTOLD);
+    p.types("a ");
+    assert_eq!(p.field.text(), "AAA");
+}
+
+#[test]
+fn words_offered_with_nothing_typed_follow_the_text() {
+    let p = Program::new();
+    p.engine.model().follows = true;
+    p.types("ni ");
+    let top = || {
+        let mut at = RECT::default();
+        // SAFETY: the window's own, an out parameter.
+        unsafe { GetWindowRect(p.window().unwrap().hwnd(), &mut at).unwrap() };
+        at.top
+    };
+    let before = top();
+    p.field.down.set(50);
+    let sink = p.field.sink.borrow().clone().unwrap();
+    // SAFETY: not in a lock.
+    unsafe { sink.OnLayoutChange(TS_LC_CHANGE, 1).unwrap() };
+    assert_eq!(top(), before + 50);
 }
 
 #[test]

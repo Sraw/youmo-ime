@@ -5,11 +5,12 @@ use crate::edit::{Edited, edit};
 use std::cell::Cell;
 use std::mem::ManuallyDrop;
 use std::rc::Rc;
+use windows::Win32::Foundation::E_FAIL;
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::UI::TextServices::{
     GUID_PROP_INPUTSCOPE, IS_ALPHANUMERIC_PIN, IS_ALPHANUMERIC_PIN_SET, IS_NUMERIC_PASSWORD, IS_NUMERIC_PIN,
-    IS_PASSWORD, IS_PRIVATE, ITfContext, ITfInputScope, ITfRange, InputScope, TF_DEFAULT_SELECTION, TF_ES_READ,
-    TF_ES_SYNC, TF_SELECTION,
+    IS_PASSWORD, IS_PRIVATE, ITfContext, ITfInputScope, ITfRange, InputScope, TF_CONTEXT_EDIT_CONTEXT_FLAGS,
+    TF_DEFAULT_SELECTION, TF_ES_ASYNCDONTCARE, TF_ES_READ, TF_ES_SYNC, TF_SELECTION,
 };
 use windows::core::{IUnknown, Interface, Result};
 use youmo_wire::message::Field;
@@ -17,18 +18,44 @@ use youmo_wire::message::Field;
 const SECRET: [InputScope; 5] =
     [IS_PASSWORD, IS_NUMERIC_PASSWORD, IS_NUMERIC_PIN, IS_ALPHANUMERIC_PIN, IS_ALPHANUMERIC_PIN_SET];
 
-/// None: the program does not let it be read now.
-pub fn read(context: &ITfContext, client: u32) -> Option<Field> {
-    let found = Rc::new(Cell::new(Field::default()));
-    let (of, into) = (context.clone(), found.clone());
-    let edited = edit(context, client, TF_ES_READ | TF_ES_SYNC, move |cookie| {
-        // SAFETY: in the session. A field that says nothing is an ordinary one.
-        let scopes = unsafe { scopes(&of, cookie) }.unwrap_or_default();
-        let any = |of: &[InputScope]| scopes.iter().any(|s| of.contains(s));
-        into.set(Field { secret: any(&SECRET), private: any(&[IS_PRIVATE]) });
+pub enum Read {
+    Is(Field),
+    /// It let itself be read, and what it said could not be.
+    Failed,
+    /// Not now.
+    Refused,
+}
+
+pub fn read(context: &ITfContext, client: u32) -> Read {
+    let found = Rc::new(Cell::new(None));
+    let into = found.clone();
+    match session(context, client, TF_ES_SYNC, move |kind| into.set(kind)) {
+        Edited::Now(_) => found.get().map_or(Read::Failed, Read::Is),
+        _ => Read::Refused,
+    }
+}
+
+/// Reads it whenever the program lets that be; None to `then` where it fails. False: never.
+pub fn read_later(context: &ITfContext, client: u32, then: impl FnOnce(Option<Field>) + 'static) -> bool {
+    !matches!(session(context, client, TF_ES_ASYNCDONTCARE, then), Edited::Refused(_))
+}
+
+fn session(
+    context: &ITfContext,
+    client: u32,
+    how: TF_CONTEXT_EDIT_CONTEXT_FLAGS,
+    then: impl FnOnce(Option<Field>) + 'static,
+) -> Edited {
+    let of = context.clone();
+    edit(context, client, TF_ES_READ | how, move |cookie| {
+        // SAFETY: in the session.
+        let scopes = unsafe { scopes(&of, cookie) };
+        then(scopes.ok().map(|scopes| {
+            let any = |of: &[InputScope]| scopes.iter().any(|s| of.contains(s));
+            Field { secret: any(&SECRET), private: any(&[IS_PRIVATE]) }
+        }));
         Ok(())
-    });
-    matches!(edited, Edited::Now(Ok(()))).then(|| found.get())
+    })
 }
 
 /// What is selected, where there is anything to select.
@@ -45,13 +72,22 @@ pub unsafe fn selected(context: &ITfContext, cookie: u32) -> Result<Option<ITfRa
     }
 }
 
+/// None at all of a field that says nothing, which is an ordinary one.
+///
 /// # Safety
 /// In the session `cookie` is of.
 unsafe fn scopes(context: &ITfContext, cookie: u32) -> Result<Vec<InputScope>> {
     // SAFETY: the caller's session; out parameters; the list is copied before it is freed.
     unsafe {
-        let range = selected(context, cookie)?.map_or_else(|| context.GetStart(cookie), Ok)?;
-        let value = context.GetAppProperty(&GUID_PROP_INPUTSCOPE)?.GetValue(cookie, &range)?;
+        let range = selected(context, cookie).ok().flatten().map_or_else(|| context.GetStart(cookie), Ok)?;
+        let value = match context.GetAppProperty(&GUID_PROP_INPUTSCOPE)?.GetValue(cookie, &range) {
+            // TSF's answer of a program that has no such thing to say
+            Err(e) if e.code() == E_FAIL => return Ok(Vec::new()),
+            value => value?,
+        };
+        if value.is_empty() {
+            return Ok(Vec::new());
+        }
         let scope: ITfInputScope = IUnknown::try_from(&value)?.cast()?;
         let (mut list, mut length) = (std::ptr::null_mut::<InputScope>(), 0);
         scope.GetInputScopes(&mut list, &mut length)?;
