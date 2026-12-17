@@ -476,6 +476,7 @@ fn distinct<'a>(words: impl Iterator<Item = &'a ListedWord>) -> Vec<ListedWord> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::learn::record::words;
     use crate::text::u16s;
 
     #[test]
@@ -485,5 +486,134 @@ mod tests {
         let ours = vec![np("a", "b"), tb("a")];
         let theirs = vec![np("a", "b"), np("a", "c"), tb("a"), tb("aa"), np("a", "c")];
         assert_eq!(rows(ours, theirs), vec![np("a", "c"), tb("aa"), np("a", "c"), np("a", "b"), tb("a")]);
+    }
+
+    fn state(day: i32, rows: Vec<LearnRecord>) -> LearnState {
+        let mut state = LearnState::new();
+        state.apply(&LearnRecord::Head(Head {
+            cut: -1,
+            last_minute: 1000,
+            day,
+            local_day: 20_000 + day,
+            next_seq: 100,
+            converted_day: -1,
+            restored_minute: -1,
+            converted_tables: Text::new(),
+        }));
+        rows.iter().for_each(|r| {
+            state.apply(r);
+        });
+        state
+    }
+
+    fn code(keys: &str) -> Code {
+        Code::new(u16s("qp"), u16s(keys))
+    }
+
+    fn used(text: &str, uses: &[(i32, i32)]) -> LearnRecord {
+        let (uses, corrections) = (DayCounts::of(uses), DayCounts::new());
+        LearnRecord::StatRow { code: code("ni"), words: words(text, "ni"), uses, corrections, older: 0, first_seq: 1 }
+    }
+
+    fn uses(state: &LearnState, text: &str) -> Vec<(i32, i32)> {
+        let text = u16s(text);
+        let of = state.stats().iter().find(|(k, _)| k.text == text);
+        of.map_or(Vec::new(), |(_, s)| (0..s.uses.len()).map(|i| (s.uses.day(i), s.uses.count(i))).collect())
+    }
+
+    fn merged(phone: &LearnState, backup: &LearnState, blocked: &[&str]) -> LearnState {
+        let blocked = blocked.iter().map(|t| u16s(t)).collect();
+        merge(phone, backup, 2, false, 2000, &blocked, 0).unwrap()
+    }
+
+    #[test]
+    fn a_word_of_another_reading_is_another_word_and_the_phones_stays() {
+        let mine = |text: &str, reading: &str, since: i32, last: i32| LearnRecord::MineRow {
+            text: u16s(text),
+            value: crate::learn::Mine {
+                reading: u16s(reading),
+                how: crate::learn::Mine::FORMED,
+                since,
+                since_seq: since as i64,
+                last_used_day: last,
+                last_used_local_day: last,
+                last_by: 0,
+            },
+        };
+        let phone = state(10, vec![mine("拟好", "ni hao", 5, 9), mine("好星", "hao xing", 6, 6)]);
+        let backup = state(10, vec![mine("拟好", "ni hao", 2, 4), mine("好星", "hao xin", 1, 1)]);
+        let merged = merged(&phone, &backup, &[]);
+        let of = |text: &str| {
+            let m = &merged.mine[&u16s(text)];
+            (crate::text::lossy(&m.reading), m.since, m.last_used_day)
+        };
+        assert_eq!(of("拟好"), ("ni hao".into(), 2, 9), "at its earliest and its latest");
+        assert_eq!(of("好星"), ("hao xing".into(), 6, 6));
+    }
+
+    #[test]
+    fn an_installs_backup_restored_again_lands_on_the_same_days_and_a_newer_one_on_the_phones_last() {
+        let phone = state(40, vec![used("你", &[(40, 1)])]);
+        let backup = state(100, vec![used("拟", &[(95, 2), (100, 1)])]);
+        let once = merged(&phone, &backup, &[]);
+        assert_eq!(uses(&once, "拟"), [(35, 2), (40, 1)]);
+        let mut later = LearnState::new();
+        for r in once.snapshot(once.cut) {
+            later.apply(&match r {
+                LearnRecord::Head(h) => LearnRecord::Head(Head { day: 43, ..h }),
+                r => r,
+            });
+        }
+        let twice = merged(&later, &backup, &[]);
+        assert_eq!((twice.day, uses(&twice, "拟")), (43, vec![(35, 2), (40, 1)]));
+        // one the stored offset would put past the phone's day
+        let third = merged(&twice, &state(110, vec![used("拟", &[(110, 5)])]), &[]);
+        assert_eq!(uses(&third, "拟"), [(35, 2), (40, 1), (43, 5)]);
+        assert_eq!(origins(&third).unwrap().get(&2), Some(&-67));
+    }
+
+    #[test]
+    fn an_installs_own_backup_puts_its_days_back_and_anothers_are_moved_with_their_dates() {
+        let date = |day: i32, local_day: i32| LearnRecord::DateRow { day, local_day };
+        let backup = state(100, vec![used("拟", &[(95, 2), (100, 1)]), date(95, 20_370), date(100, 20_380)]);
+        // cleared since: its typing days start anew
+        let own = merge(&LearnState::new(), &backup, 1, true, 2000, &HashSet::new(), 0).unwrap();
+        assert_eq!((own.day, uses(&own, "拟")), (100, vec![(95, 2), (100, 1)]));
+        assert_eq!((own.dates.get(&95), own.dates.get(&100)), (Some(&20_370), Some(&20_380)));
+        let moved = merged(&state(40, vec![date(40, 20_400)]), &backup, &[]);
+        assert_eq!((moved.day, uses(&moved, "拟")), (40, vec![(35, 2), (40, 1)]));
+        assert_eq!((moved.dates.get(&35), moved.dates.get(&40)), (Some(&20_370), Some(&20_400)));
+    }
+
+    // @Uat("PR-74")
+    #[test]
+    fn a_pin_ends_the_other_sides_demotion_of_its_word_and_a_blocked_word_is_neither() {
+        let pin =
+            |keys: &str, text: &str| LearnRecord::PinRow { code: code(keys), text: u16s(text), reading: u16s(keys) };
+        let demoted =
+            |keys: &str, text: &str| LearnRecord::DemoteRow { code: code(keys), text: u16s(text), reading: u16s(keys) };
+        let phone = state(10, vec![demoted("shi", "是"), demoted("ni", "拟"), pin("ni", "你"), pin("huai", "坏")]);
+        let theirs = vec![
+            demoted("shi", "是"),
+            demoted("shi", "时"),
+            demoted("ni", "你"),
+            demoted("ni", "泥"),
+            demoted("hao", "好"),
+            pin("ma", "骂"),
+        ];
+        // one side's alone under a code: none left there
+        let phone_pins_hao = {
+            let mut phone = phone;
+            phone.apply(&pin("hao", "好"));
+            phone
+        };
+        let merged = merged(&phone_pins_hao, &state(100, theirs), &["泥", "坏", "骂"]);
+        let left = |keys: &str| merged.demoted.get(&code(keys)).cloned();
+        let shi = left("shi").unwrap();
+        assert!(shi.len() == 2 && shi.contains(&words("是", "shi")) && shi.contains(&words("时", "shi")), "{shi:?}");
+        assert_eq!(left("ni"), Some(vec![words("拟", "ni")]));
+        assert_eq!(left("hao"), None);
+        assert_eq!(merged.pins.get(&code("ni")), Some(&words("你", "ni")));
+        assert!(merged.pins.get(&code("huai")).is_none() && merged.pins.get(&code("ma")).is_none());
     }
 }
