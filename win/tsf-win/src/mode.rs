@@ -25,7 +25,15 @@ use windows::core::{BOOL, BSTR, GUID, IUnknown, Interface, Ref, Result, implemen
 // the one connection there can be
 const COOKIE: u32 = 1;
 
-type Click = Rc<dyn Fn()>;
+/// What the user did with it.
+#[derive(Clone, Copy)]
+pub enum Pressed {
+    Turned,
+    /// The menu is asked for, here on the screen, and what it is to leave free.
+    Menu(POINT, Option<RECT>),
+}
+
+type Click = Rc<dyn Fn(Pressed)>;
 
 #[implement(ITfLangBarItemButton, ITfLangBarItem, ITfSource, Agile = false)]
 pub struct Mode {
@@ -104,11 +112,13 @@ impl ITfLangBarItem_Impl for Mode_Impl {
 }
 
 impl ITfLangBarItemButton_Impl for Mode_Impl {
-    fn OnClick(&self, button: TfLBIClick, _: &POINT, _: *const RECT) -> Result<()> {
+    fn OnClick(&self, button: TfLBIClick, at: &POINT, area: *const RECT) -> Result<()> {
         guard(|| {
             let does = self.clicked.borrow().clone();
-            if let Some(does) = does.filter(|_| button == TF_LBI_CLK_LEFT) {
-                does();
+            // SAFETY: null where Windows does not say.
+            let area = unsafe { area.as_ref() }.copied();
+            if let Some(does) = does {
+                does(if button == TF_LBI_CLK_LEFT { Pressed::Turned } else { Pressed::Menu(*at, area) });
             }
             Ok(())
         })

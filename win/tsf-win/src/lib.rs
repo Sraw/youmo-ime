@@ -5,6 +5,7 @@
 #![cfg_attr(not(windows), allow(dead_code))]
 
 mod keys;
+mod page;
 mod reply;
 mod spaces;
 
@@ -19,11 +20,17 @@ mod engine;
 #[cfg(windows)]
 mod list;
 #[cfg(windows)]
+mod menu;
+#[cfg(windows)]
 mod mode;
 #[cfg(windows)]
 mod module;
 #[cfg(windows)]
+mod narrator;
+#[cfg(windows)]
 mod open;
+#[cfg(windows)]
+mod paint;
 #[cfg(windows)]
 mod register;
 #[cfg(windows)]
@@ -32,6 +39,8 @@ mod scope;
 mod service;
 #[cfg(windows)]
 mod text;
+#[cfg(windows)]
+mod touch;
 #[cfg(windows)]
 mod window;
 

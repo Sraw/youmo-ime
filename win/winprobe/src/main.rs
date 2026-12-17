@@ -7,7 +7,8 @@
 //!   POST /run                  body: program, then one argument per line; answers the pid
 //!   POST /keys                 body: UTF-8 text typed with SendInput (`\n` is Enter)
 //!   POST /vk                   body: keys as a keyboard has them, by virtual-key code in hex, apart by blanks: `4E`
-//!                              pressed and let go, `+10` down, `-10` up, `~50` a wait in ms, `@40,30` a click
+//!                              pressed and let go, `+10` down, `-10` up, `~50` a wait in ms, `@40,30` a click there, `%40,30` one of the
+//!                              right button
 //!   GET  /who                  the foreground program, and every program with the text service loaded
 //!   GET  /text                 WM_GETTEXT of the focused control of the foreground window
 //!   POST /activate?title=<s>   bring the first visible top-level window whose title contains <s> to the front
@@ -53,8 +54,8 @@ mod win {
     use windows_sys::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetProcessDpiAwarenessContext};
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
         INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP,
-        KEYEVENTF_UNICODE, MAPVK_VK_TO_VSC, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEINPUT, MapVirtualKeyW,
-        SendInput, VK_MENU, VK_RETURN,
+        KEYEVENTF_UNICODE, MAPVK_VK_TO_VSC, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_RIGHTDOWN,
+        MOUSEEVENTF_RIGHTUP, MOUSEINPUT, MapVirtualKeyW, SendInput, VK_MENU, VK_RETURN,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         EnumWindows, GUITHREADINFO, GetForegroundWindow, GetGUIThreadInfo, GetSystemMetrics, GetWindowTextW,
@@ -322,7 +323,9 @@ mod win {
                     std::thread::sleep(Duration::from_millis(ms));
                     0
                 }),
-                ("@", at) => at.split_once(',').and_then(|(x, y)| Some(click(x.parse().ok()?, y.parse().ok()?))),
+                (which @ ("@" | "%"), at) => {
+                    at.split_once(',').and_then(|(x, y)| Some(click(x.parse().ok()?, y.parse().ok()?, which == "%")))
+                }
                 ("+", vk) => code(vk).map(|vk| stroke(vk, false)),
                 ("-", vk) => code(vk).map(|vk| stroke(vk, true)),
                 _ => code(token).map(|vk| {
@@ -339,7 +342,7 @@ mod win {
         format!("sent={sent} in {} ms", start.elapsed().as_millis())
     }
 
-    fn click(x: i32, y: i32) -> u32 {
+    fn click(x: i32, y: i32, right: bool) -> u32 {
         let button = |flags: u32| INPUT {
             r#type: INPUT_MOUSE,
             Anonymous: INPUT_0 {
@@ -349,7 +352,12 @@ mod win {
         // SAFETY: no pointers.
         unsafe { SetCursorPos(x, y) };
         std::thread::sleep(Duration::from_millis(50));
-        send(&[button(MOUSEEVENTF_LEFTDOWN), button(MOUSEEVENTF_LEFTUP)])
+        let (down, up) = if right {
+            (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP)
+        } else {
+            (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP)
+        };
+        send(&[button(down), button(up)])
     }
 
     fn who() -> String {

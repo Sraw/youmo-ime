@@ -8,20 +8,26 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use windows::Win32::Foundation::{E_INVALIDARG, E_NOTIMPL, POINT, S_OK};
 use windows::Win32::System::Com::{
-    CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemAlloc, FORMATETC,
-    IDataObject,
+    CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx,
+    CoTaskMemAlloc, FORMATETC, IDataObject,
 };
 use windows::Win32::System::Variant::VARIANT;
+use windows::Win32::UI::Accessibility::{
+    CUIAutomation, IUIAutomation, IUIAutomationElement, IUIAutomationInvokePattern, IUIAutomationSelectionItemPattern,
+    TreeScope_Children, UIA_InvokePatternId, UIA_SelectionItemPatternId,
+};
 use windows::Win32::UI::Input::KeyboardAndMouse::SetKeyboardState;
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DestroyWindow, GetWindowRect, SendMessageW, WINDOW_EX_STYLE, WM_LBUTTONUP, WS_POPUP,
+    CreateWindowExW, DestroyWindow, DispatchMessageW, GetWindowRect, IsWindowVisible, MSG, PM_REMOVE, PeekMessageW,
+    SendMessageW, WINDOW_EX_STYLE, WM_LBUTTONUP, WM_MOUSEWHEEL, WM_RBUTTONUP, WS_POPUP,
 };
 use windows::core::{BSTR, HRESULT, IUnknown, PCWSTR, PWSTR, w};
+use youmo_board::candidate_window::Target;
 use youmo_win_common::descriptor;
 use youmo_win_common::pipe::{self, End, FOREVER};
 use youmo_wire::link::Pipe;
-use youmo_wire::message::{Candidate, Envelope};
+use youmo_wire::message::{Candidate, Card, Envelope, Row};
 
 // the pipe of the engine made here
 static ENGINE: Mutex<Option<String>> = Mutex::new(None);
@@ -43,6 +49,8 @@ struct Model {
     follows: bool,
     // a key it says yes to and then leaves to the program
     leaves: Option<i32>,
+    // has a card up, and pages either side
+    card: bool,
     heard: Vec<Request>,
     // answers so many more requests, then is gone
     ends_after: Option<usize>,
@@ -60,6 +68,10 @@ impl Model {
             candidates: words.iter().map(|w| Candidate { text: w.to_string(), ..Candidate::default() }).collect(),
             chinese: !self.english,
             tip: self.tip.clone(),
+            highlighted: (!self.code.is_empty()).then_some(0),
+            has_previous: true,
+            has_next: true,
+            card: self.card.then(|| Box::new(card())),
             ..Shown::default()
         }
     }
@@ -90,6 +102,8 @@ impl Model {
                         self.clear();
                     }
                     0xff1b => self.clear(),
+                    // pages
+                    0xff55 | 0xff56 => {}
                     0xff51 => self.cursor = self.cursor.saturating_sub(1),
                     sym => {
                         self.code.insert(self.cursor, sym as u8 as char);
@@ -115,9 +129,19 @@ impl Model {
                 Answer::Shown(Shown { commit, ..self.shown() })
             }
             Request::Seen { .. } | Request::Note(_) => return None,
-            _ => Answer::Shown(self.shown()),
+            Request::Hold { .. } | Request::Choose { .. } => {
+                self.card = matches!(request, Request::Hold { .. });
+                Answer::Shown(self.shown())
+            }
+            Request::Menu => Answer::Menu(Vec::new()),
+            Request::MenuPick { .. } => Answer::Shown(self.shown()),
         })
     }
+}
+
+fn card() -> Card {
+    let row = |id, text: &str| Row { id, text: text.into(), comment: String::new() };
+    Card { title: "一".into(), lines: vec!["yī".into()], rows: vec![row(None, "yi"), row(Some(7), "忘掉")] }
 }
 
 // Serves one connection after another until it is to end; dropped, it ends at its next request.
@@ -176,6 +200,8 @@ enum Layout {
     At,
     None,
     OutOfSight,
+    // the program does not say at all
+    Untold,
 }
 
 #[derive(Default)]
@@ -463,6 +489,7 @@ impl ITextStoreACP_Impl for Store_Impl {
         let at = match self.0.layout.get() {
             Layout::None => return Err(TS_E_NOLAYOUT.into()),
             Layout::OutOfSight => RECT::default(),
+            Layout::Untold => return Err(E_NOTIMPL.into()),
             Layout::At => {
                 let top = 100 + self.0.down.get();
                 RECT { left: 100 + start * 10, top, right: 100 + end * 10, bottom: top + 20 }
@@ -705,6 +732,29 @@ fn a_passwords_keys_are_the_programs_and_the_engine_hears_none() {
     }
 }
 
+// what is due on this thread is done
+fn pump() {
+    let mut message = MSG::default();
+    // SAFETY: this thread's own messages.
+    unsafe {
+        while PeekMessageW(&mut message, None, 0, 0, PM_REMOVE).as_bool() {
+            DispatchMessageW(&message);
+        }
+    }
+}
+
+// with its shadow, once it is drawn
+fn on_screen(window: &Window) -> RECT {
+    pump();
+    let mut at = RECT::default();
+    // SAFETY: the window's own, an out parameter.
+    unsafe {
+        assert!(IsWindowVisible(window.hwnd()).as_bool());
+        GetWindowRect(window.hwnd(), &mut at).unwrap();
+    }
+    at
+}
+
 fn heard_a_key(p: &Program) -> bool {
     let of_a_key = |r: &Request| matches!(r, Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. });
     p.engine.model().heard.iter().any(of_a_key)
@@ -837,12 +887,7 @@ fn words_offered_with_nothing_typed_follow_the_text() {
     let p = Program::new();
     p.engine.model().follows = true;
     p.types("ni ");
-    let top = || {
-        let mut at = RECT::default();
-        // SAFETY: the window's own, an out parameter.
-        unsafe { GetWindowRect(p.window().unwrap().hwnd(), &mut at).unwrap() };
-        at.top
-    };
+    let top = || on_screen(&p.window().unwrap()).top;
     let before = top();
     p.field.down.set(50);
     let sink = p.field.sink.borrow().clone().unwrap();
@@ -1254,11 +1299,10 @@ fn a_click_may_end_the_window_it_is_on() {
     let p = Program::new();
     p.types("ni");
     let window = p.window().unwrap();
-    let hwnd = window.hwnd();
+    let (hwnd, at) = (window.hwnd(), window.middle(Target::Item(0)).unwrap());
     drop(window);
     let service = p.service.clone();
     *p.field.on_text.borrow_mut() = Some(Box::new(move || service.turn_off()));
-    let at = LPARAM(20);
     // SAFETY: the window's own message.
     unsafe { SendMessageW(hwnd, WM_LBUTTONUP, Some(WPARAM(0)), Some(at)) };
     assert_eq!(p.field.text(), "一");
@@ -1280,6 +1324,99 @@ fn the_window_stays_while_the_field_is_laid_out_and_goes_with_it_out_of_sight() 
     p.field.layout.set(Layout::OutOfSight);
     p.types("a");
     assert!(p.window().is_none());
+}
+
+#[test]
+fn a_field_that_does_not_say_where_its_text_is_has_the_window_beside_it() {
+    let p = Program::new();
+    p.field.layout.set(Layout::Untold);
+    p.types("ni");
+    assert!(p.window().is_some());
+    p.press(0x1b);
+    assert!(p.window().is_none());
+    // one that never had a place is not scrolled away
+    p.field.layout.set(Layout::OutOfSight);
+    p.types("ni");
+    assert!(p.window().is_some());
+}
+
+#[test]
+fn the_mouse_picks_turns_pages_and_has_a_words_card() {
+    let p = Program::new();
+    p.types("ni");
+    let window = p.window().unwrap();
+    let does = |message, w: usize, on: Target| {
+        let at = window.middle(on).unwrap();
+        // SAFETY: the window's own messages.
+        unsafe { SendMessageW(window.hwnd(), message, Some(WPARAM(w)), Some(at)) };
+        p.engine.model().heard.pop().unwrap()
+    };
+    let turned = |r: Request| if let Request::Key { key, .. } = r { key.sym } else { panic!("{r:?}") };
+    assert_eq!(turned(does(WM_LBUTTONUP, 0, Target::Next)), 0xff56);
+    assert_eq!(turned(does(WM_LBUTTONUP, 0, Target::Previous)), 0xff55);
+    assert_eq!(turned(does(WM_MOUSEWHEEL, usize::from(-120_i16 as u16) << 16, Target::Item(0))), 0xff56);
+    let held = does(WM_RBUTTONUP, 0, Target::Item(1));
+    assert!(matches!(held, Request::Hold { index: 1, text, .. } if text == "二"));
+    assert!(p.service.shown.borrow().card.is_some());
+    assert_eq!(window.middle(Target::Item(0)), None, "a row that does nothing");
+    assert!(matches!(does(WM_LBUTTONUP, 0, Target::Item(1)), Request::Choose { row: 7, .. }));
+    assert!(p.service.shown.borrow().card.is_none());
+    does(WM_RBUTTONUP, 0, Target::Item(0));
+    assert!(matches!(does(WM_RBUTTONUP, 0, Target::Item(1)), Request::Choose { row: u32::MAX, .. }));
+    assert_eq!(p.field.text(), "ni");
+}
+
+#[test]
+fn a_screen_reader_finds_the_candidates_and_the_chosen_one() {
+    let p = Program::new();
+    p.types("ni");
+    let window = p.window().unwrap();
+    let place = on_screen(&window);
+    let (hwnd, at) = (window.hwnd().0 as usize, window.middle(Target::Item(1)).unwrap().0);
+    let to = POINT { x: place.left + at as i16 as i32, y: place.top + (at >> 16) as i32 };
+    let reader = std::thread::spawn(move || {
+        // SAFETY: Windows' own client, on a thread of its own as it asks for.
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+            let client: IUIAutomation = CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).unwrap();
+            let list = client.ElementFromHandle(HWND(hwnd as _)).unwrap();
+            assert_eq!(list.CurrentAutomationId().unwrap(), "IME_Candidate_Window");
+            let items = list.FindAll(TreeScope_Children, &client.CreateTrueCondition().unwrap()).unwrap();
+            let items: Vec<_> = (0..items.Length().unwrap()).map(|i| items.GetElement(i).unwrap()).collect();
+            let chosen = |e: &IUIAutomationElement| {
+                let item: IUIAutomationSelectionItemPattern =
+                    e.GetCurrentPatternAs(UIA_SelectionItemPatternId).unwrap();
+                item.CurrentIsSelected().unwrap().as_bool()
+            };
+            let said: Vec<_> =
+                items.iter().map(|e| (String::from_utf16_lossy(&e.CurrentName().unwrap()), chosen(e))).collect();
+            assert_eq!(said, [("一".to_owned(), true), ("二".to_owned(), false)]);
+            assert!(client.CompareElements(&client.ElementFromPoint(to).unwrap(), &items[1]).unwrap().as_bool());
+            let press: IUIAutomationInvokePattern = items[1].GetCurrentPatternAs(UIA_InvokePatternId).unwrap();
+            press.Invoke().unwrap();
+        }
+    });
+    while !reader.is_finished() {
+        pump();
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    reader.join().unwrap();
+    pump();
+    assert_eq!(p.field.text(), "二");
+}
+
+#[test]
+fn the_keyboard_on_the_screen_is_asked_to_be_the_chinese_one() {
+    let p = Program::new();
+    // SAFETY: on the manager's thread; out parameters.
+    let (kind, layout) = unsafe {
+        let source: ITfFunctionProvider = p.manager.GetFunctionProvider(&crate::register::SERVICE).unwrap();
+        let asked = source.GetFunction(&GUID::zeroed(), &ITfFnGetPreferredTouchKeyboardLayout::IID).unwrap();
+        let (mut kind, layout) = (TKBLayoutType::default(), 0_u16);
+        asked.cast::<ITfFnGetPreferredTouchKeyboardLayout>().unwrap().GetLayout(&mut kind, &layout).unwrap();
+        (kind, std::ptr::read_volatile(&layout))
+    };
+    assert_eq!((kind, u32::from(layout)), (TKBLT_OPTIMIZED, TKBL_OPT_SIMPLIFIED_CHINESE_PINYIN));
 }
 
 #[test]

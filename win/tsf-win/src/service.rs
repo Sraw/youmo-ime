@@ -8,21 +8,26 @@ use crate::engine::Dialer;
 use crate::guard;
 use crate::keys::{self, Held};
 use crate::list::List;
-use crate::mode::Mode;
+use crate::menu;
+use crate::mode::{self, Mode};
 use crate::module::{Alive, Here};
 use crate::open::Open;
+use crate::page::on_show;
 use crate::reply::fit;
 use crate::scope::{self, Read};
 use crate::text::Text;
-use crate::window::Window;
+use crate::touch::{self, Pane};
+use crate::window::{Did, Window};
 use std::cell::{Cell, RefCell};
 use std::ops::Deref;
 use std::rc::Rc;
 use std::time::Instant;
-use windows::Win32::Foundation::{E_INVALIDARG, HWND, LPARAM, RECT, WPARAM};
+use windows::Win32::Foundation::{E_FAIL, E_INVALIDARG, HWND, LPARAM, POINT, RECT, WPARAM};
+use windows::Win32::Graphics::Gdi::ClientToScreen;
+use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetFocus, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_LWIN, VK_MENU, VK_PACKET,
-    VK_RMENU, VK_RWIN, VK_SHIFT,
+    GetFocus, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_LWIN, VK_MENU, VK_NEXT,
+    VK_PACKET, VK_PRIOR, VK_RMENU, VK_RWIN, VK_SHIFT,
 };
 use windows::Win32::UI::TextServices::{
     GUID_COMPARTMENT_EMPTYCONTEXT, GUID_COMPARTMENT_KEYBOARD_DISABLED, IEnumTfDisplayAttributeInfo, ITfCompartmentMgr,
@@ -34,6 +39,7 @@ use windows::Win32::UI::TextServices::{
     ITfThreadMgrEventSink_Impl, TF_E_NOLAYOUT, TF_ES_ASYNCDONTCARE, TF_ES_READ, TF_ES_READWRITE, TF_ES_SYNC,
     TF_SD_READONLY, TS_E_READONLY, TfLayoutCode,
 };
+use windows::Win32::UI::WindowsAndMessaging::{GUITHREADINFO, GetClientRect, GetGUIThreadInfo, IsChild};
 use windows::core::{BOOL, ComObject, GUID, IUnknownImpl, Interface, Ref, Result, implement};
 use youmo_win_common::now_ms;
 use youmo_win_common::who::Token;
@@ -86,6 +92,7 @@ pub struct State {
     list: RefCell<Option<List>>,
     // where the window was put last, for a field not laid out yet
     at: Cell<RECT>,
+    pane: Pane,
 }
 
 impl Deref for TextService {
@@ -133,6 +140,8 @@ struct Field {
     reading: Rc<Cell<bool>>,
     // hears where its text went on the screen
     layout: Option<u32>,
+    // it has said where its text is
+    placed: Rc<Cell<bool>>,
 }
 
 impl TextService {
@@ -150,6 +159,7 @@ impl TextService {
             window: RefCell::default(),
             list: RefCell::default(),
             at: Cell::default(),
+            pane: Pane::default(),
         };
         TextService { here: Here::new(state), _alive: Alive::new() }
     }
@@ -370,9 +380,34 @@ fn takes_keys(context: &ITfContext) -> bool {
     !read_only && !set(&GUID_COMPARTMENT_KEYBOARD_DISABLED) && !set(&GUID_COMPARTMENT_EMPTYCONTEXT)
 }
 
-// whether there is anything to have a window for
-fn on_show(shown: &Shown) -> bool {
-    !(shown.candidates.is_empty() && shown.aux.is_empty() && shown.tip.is_empty())
+// Where typing goes on as the program's window has it, for a field that does not say: its caret, or else the field
+// itself where that is one line, or else the corner of what may be the whole program.
+fn guessed(window: Option<HWND>) -> Option<RECT> {
+    const LINE_MOST: i32 = 64;
+    let placed = |of: HWND, at: RECT| {
+        let mut corners = [POINT { x: at.left, y: at.top }, POINT { x: at.right, y: at.bottom }];
+        for corner in &mut corners {
+            // SAFETY: an out parameter; a window that is gone is refused.
+            unsafe { ClientToScreen(of, corner) }.ok().ok()?;
+        }
+        Some(RECT { left: corners[0].x, top: corners[0].y, right: corners[1].x, bottom: corners[1].y })
+    };
+    // SAFETY: the thread's own windows; the structure carries its size, the others are out parameters.
+    unsafe {
+        let mut thread = GUITHREADINFO { cbSize: size_of::<GUITHREADINFO>() as u32, ..Default::default() };
+        let caret =
+            GetGUIThreadInfo(GetCurrentThreadId(), &mut thread).ok().map(|()| (thread.hwndCaret, thread.rcCaret));
+        let caret =
+            caret.filter(|(of, at)| at.bottom > at.top && window.is_none_or(|w| *of == w || IsChild(w, *of).as_bool()));
+        caret.and_then(|(of, at)| placed(of, at)).or_else(|| {
+            let (window, mut client) = (window?, RECT::default());
+            GetClientRect(window, &mut client).ok()?;
+            if client.bottom - client.top > LINE_MOST {
+                client = RECT { right: client.left + 1, bottom: client.top + 1, ..client };
+            }
+            placed(window, client)
+        })
+    }
 }
 
 fn program() -> String {
@@ -445,6 +480,7 @@ impl TextService_Impl {
                 kind: Rc::default(),
                 reading: Rc::default(),
                 layout,
+                placed: Rc::default(),
             }
         });
         self.field.replace(field.clone());
@@ -638,13 +674,17 @@ impl TextService_Impl {
                     return Ok(());
                 }
             },
-            Err(e) => return Err(e),
+            Ok(()) if at != RECT::default() => {
+                if let Some(field) = self.field() {
+                    field.placed.set(true);
+                }
+            }
             // scrolled out of sight
-            Ok(()) if at == RECT::default() => {
+            Ok(()) if self.field().is_some_and(|f| f.placed.get()) => {
                 self.hide_window();
                 return Ok(());
             }
-            Ok(()) => {}
+            none => at = guessed(owner).ok_or_else(|| none.err().unwrap_or(E_FAIL.into()))?,
         }
         let window = match self.window().filter(|w| w.owner() == owner) {
             Some(window) => window,
@@ -656,7 +696,14 @@ impl TextService_Impl {
             }
         };
         self.at.set(at);
-        window.show(&shown, &at)?;
+        if !window.visible() {
+            self.pane.ask(window.hwnd());
+        }
+        let painted = window.painted();
+        window.show(&shown, &at, self.pane.place())?;
+        if let Some((measured, painted)) = painted {
+            self.note(|| format!("window {painted} us, layout {measured}"));
+        }
         if let Some(f) = window.first_use() {
             let program = program();
             self.note(|| {
@@ -672,7 +719,44 @@ impl TextService_Impl {
     fn make_window(&self, owner: Option<HWND>) -> Result<Window> {
         // the window goes in Deactivate, so this holds nothing for good
         let service = self.to_object();
-        Window::new(owner, move |index| service.pick(index))
+        Window::new(owner, move |did| service.did(did))
+    }
+
+    fn did(&self, did: Did) {
+        let Some(context) = self.field().map(|f| f.number) else { return };
+        let card = self.shown.borrow().card.clone();
+        let request = match (did, card) {
+            (Did::Picked(i), None) => return self.pick(i),
+            (Did::Picked(i), Some(card)) => {
+                let Some(row) = card.rows.get(i as usize).and_then(|r| r.id) else { return };
+                Request::Choose { context, row }
+            }
+            (Did::Shut, _) => Request::Choose { context, row: u32::MAX },
+            (Did::Held(index), _) => {
+                let text = self.shown.borrow().candidates.get(index as usize).map(|c| c.text.clone());
+                let Some(text) = text else { return };
+                Request::Hold { context, index, text }
+            }
+            (Did::Turned { next }, None) => return self.turn_page(next),
+            (Did::Turned { .. }, Some(_)) => return,
+            (Did::Moved, _) => return self.place_again(),
+        };
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(request) {
+            self.apply(shown);
+        }
+    }
+
+    fn turn_page(&self, next: bool) {
+        let there = { if next { self.shown.borrow().has_next } else { self.shown.borrow().has_previous } };
+        let Some(context) = self.field().map(|f| f.number).filter(|_| there) else { return };
+        let (w, time_ms) = (if next { VK_NEXT } else { VK_PRIOR }, now_ms() as i64);
+        let Some((sym, states)) = keys::read(w.0, true, false, Held::default(), None) else { return };
+        let key = Key { sym, states, up: false, repeat: false, time_ms };
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key })
+            && shown.taken
+        {
+            self.apply(shown);
+        }
     }
 
     pub fn pick(&self, index: u32) {
@@ -681,6 +765,26 @@ impl TextService_Impl {
         if let Some(Reply { answer: Answer::Shown(shown), .. }) =
             self.ask(Request::Pick { context: field.number, index, text })
         {
+            self.apply(shown);
+        }
+    }
+
+    fn pressed(&self, what: mode::Pressed) {
+        match what {
+            mode::Pressed::Turned => self.toggle(),
+            mode::Pressed::Menu(at, area) => self.menu(at, area),
+        }
+    }
+
+    // the menu of the mode by the clock
+    fn menu(&self, at: POINT, area: Option<RECT>) {
+        let Some(Reply { answer: Answer::Menu(lines), .. }) = self.ask(Request::Menu) else { return };
+        // SAFETY: a plain question.
+        let owner = Some(unsafe { GetFocus() }).filter(|w| !w.is_invalid());
+        let Ok(Some(chosen)) = menu::choose(owner, at, area, &lines) else { return };
+        let Some(id) = lines.get(chosen).map(|l| l.id.clone()) else { return };
+        let context = self.field().filter(|f| !f.secret()).map(|f| f.number);
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::MenuPick { context, id }) {
             self.apply(shown);
         }
     }
@@ -722,10 +826,18 @@ impl TextService_Impl {
         }
     }
 
+    // the key that turns a page, where one of the keyboard on the screen's for it was pressed over candidates
+    fn page_key(&self, w: WPARAM) -> WPARAM {
+        let offers = !self.shown.borrow().candidates.is_empty();
+        let key = touch::page_key(w.0 as u16).filter(|_| offers);
+        key.map_or(w, |k| WPARAM(k.into()))
+    }
+
     // TSF's question: no more than a question, as a program may ask it and never give the key.
     fn would_take(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM, up: bool) -> Result<BOOL> {
         let would = || {
             let field = context.ok()?;
+            let w = self.page_key(w);
             if w.0 == usize::from(VK_PACKET.0) && !up {
                 self.give_up();
             }
@@ -753,6 +865,7 @@ impl TextService_Impl {
     fn key(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM, up: bool) -> Result<BOOL> {
         let key = || {
             let field = context.ok()?;
+            let w = self.page_key(w);
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))) else { return Ok(false) };
             let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
             if self.goes_on(&key, up) {
@@ -815,7 +928,7 @@ impl TextService_Impl {
         self.on.replace(Some(on));
         // both let go in `turn_off`, as they hold this
         let (clicked, turned) = (self.to_object(), self.to_object());
-        mode.on_click(Some(Rc::new(move || clicked.toggle())));
+        mode.on_click(Some(Rc::new(move |what| clicked.pressed(what))));
         let open = Open::new(manager, client, move || turned.turned()).ok();
         if let Some(on) = self.on.borrow_mut().as_mut() {
             on.open = open;
@@ -837,6 +950,7 @@ impl TextService_Impl {
                 let _ = bar.AddItem(&button);
             }
         }
+        let _ = touch::advise(manager, client);
         self.link.replace(Some(Link::new(Dialer::new())));
         self.focus(self.focused_context().as_ref(), false);
         Ok(())
@@ -867,6 +981,7 @@ impl TextService_Impl {
         if let Some(open) = &on.open {
             open.close();
         }
+        touch::unadvise(&on.manager, on.client);
         // SAFETY: what `turn_on` made.
         unsafe {
             if let Ok(bar) = on.manager.cast::<ITfLangBarItemMgr>() {

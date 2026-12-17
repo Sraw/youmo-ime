@@ -944,6 +944,8 @@ dependencies = [
  "windows",
  "windows-core",
  "windows-numerics",
+ "youmo-board",
+ "youmo-scene",
  "youmo-win-common",
  "youmo-wire",
 ]
