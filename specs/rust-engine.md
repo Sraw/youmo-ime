@@ -717,14 +717,16 @@ per line.
   was told is taken. Its tests walk `parity/keys/hardware-keys-in.txt` and random typing against `hardware_key` alone, in
   every input method, with the toggles, the keypad, quick input and settings changed in the middle. A program that is not
   in front cannot take the field from the one that is, and a code stops at 256 characters. A field is told of with its kind
-  (`wire`'s `Field`): in a secret one every key is the program's, in a private one, and in one never told of, nothing is
-  learned. `Mode` sets 中 or 英 from outside the keys. The keys a desktop has of its own are `Shortcuts::Shift`'s: Shift+Delete with a candidate highlighted is always
-  taken, as it cuts in a program, and forgets what was learned of it; Ctrl+Shift+; opens quick input, whose keys on Android
-  are the system's here; Shift+Space with nothing typed turns full width. `home` is the folder it all lies in
+  (`wire`'s `Field`): in a secret one every key is the program's, in a private one, in one never told of, and in a program
+  the user is not in, nothing is learned. `Mode` sets 中 or 英 from outside the keys, but not while a secret field is typed
+  in. The keys a desktop has of its own are `Shortcuts::Shift`'s, each with its repeats and release: Shift+Delete with a
+  candidate highlighted is always taken, as it cuts in a program, and forgets what was learned of it; Ctrl+Shift+; opens
+  quick input, whose keys on Android are the system's here; Shift+Space with nothing typed turns full width. The words that
+  may follow have no numbers, as a digit types itself. `home` is the folder it all lies in
   (`%LOCALAPPDATA%\Youmo` on Windows): the learning (`engine/`, `engine.lock`), the host's files (`host-config/`,
   `host-data/`), `packs/`, `settings.json`. `packs`: a pack put in as `packs/text.youmopack` is read through and checked,
   written as `text-<digest>.youmopack`, and named in `current` only once an engine opened on it, so a kill or a bad pack
-  leaves the one in use. `settings`: one flat JSON object by the settings schema's keys (`Store::Engine`,
+  leaves the one in use; where that one does not open at the start, the one put in is tried, an older one too. `settings`: one flat JSON object by the settings schema's keys (`Store::Engine`,
   `learning.use_habits`, `hardware_switch_shortcuts`) with `input_methods` beside them; a wrong line is left out and said,
   the others hold; `settings-keys.txt` beside it lists every key, what it takes and its default. `home`'s tests kill a
   process that types at a dozen moments and hold the learning to what it was.
@@ -764,10 +766,11 @@ per line.
   starts at `HIGH` and times the models as it has opened (`desk`'s `pace`, `Typist::time_models`): on the engine's own thread
   after the warming, on a fixed text with the context read, five readings of six characters on the 4M model and two on the
   25M, which is what a key the gate sends on costs. A first pass brings the models in and is not counted. The limit is
-  **50 ms** (half the time between a quick typist's keys): the first pass within it ends the timing and `HIGH` stays; a pass
-  past 150 ms ends it too, at `MEDIUM`; between them it is timed again, five passes at most (a process just started may sit
-  on a small core), and `MEDIUM` if none is within the limit. Keys that wait are answered between two passes. The `MEDIUM` is
-  for this run of the process, said in the log, timed anew at the next start, and only where the level is 自动, never over the
+  **25 ms**: a space after which words that may follow are worked out costs up to six passes, and a program waits 150 ms
+  for an answer. The first pass within it ends the timing and `HIGH` stays; a pass past 150 ms ends it too, at `MEDIUM`;
+  between them it is timed again, five passes at most (a process just started may sit on a small core), and `MEDIUM` if none
+  is within the limit. Keys that wait are answered between two passes, and the level changes with no code typed, as the engine
+  drops one then (`Desk::settle`). The `MEDIUM` is for this run of the process, said in the log, timed anew at the next start, and only where the level is 自动, never over the
   user's own. A core of an i5-1235U's small ones takes 15 ms by VNNI, 21 by AVX2 or SSE4.1 and 95 by the scalar loop, so only
   a CPU without SSE4.1, or one far slower than these, drops.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
