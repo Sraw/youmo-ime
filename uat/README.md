@@ -326,7 +326,7 @@ debug 包（要先有 arm64-v8a debug 包），只当宿主应用、把它自己
 有些用例的 **预期** 在 JVM 上就能完整断言：`app/src/test` 里的 `KeyboardHarness` 在 Robolectric 里造出整个键盘
 （真的输入法服务和 `InputView`，引擎换成 `FakeHostApi`，候选等用假事件推进来），设置页用 `MainActivity` 加同一个假引擎；
 样子用 Roborazzi 截图，和 `app/src/test/screenshots/` 里提交的金图比。测试方法上标 `@Uat("<编号>")`（keyboard-scene 的测试用它自己的 `org.fcitx.fcitx5.android.scene.Uat`），用例 .md 里多一行
-**JVM** 写测试名（「暂无」「没有」「无」开头的不算 JVM 行）；整条搬走的，脚本里不再登记（`uat.py` 把它算作 `jvm:`，测试名从 `@Uat` 读），设备上不跑。`uat.py counts`（CI 跑）把没有一个测试标它的 `@Uat` 的、**JVM** 行写的 `类.方法` 不是哪个测试的，都报成问题。还在设备上留一条冒烟的（看引擎和界面之间的胶水），
+**JVM** 写测试名（「暂无」「没有」「无」开头的不算 JVM 行）；整条搬走的，脚本里不再登记（`uat.py` 把它算作 `jvm:`，测试名从 `@Uat` 读），设备上不跑。`uat.py counts`（CI 跑）把没有一个测试标它的 `@Uat` 的、**JVM** 行写的 `类.方法`、不带类名的长名字和 Rust 的测试名不是哪个测试的，正文里写的测试类不存在的，都报成问题。还在设备上留一条冒烟的（看引擎和界面之间的胶水），
 .md 里写明。
 
 ```sh

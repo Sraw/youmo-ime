@@ -356,7 +356,7 @@
 - **前提**：大手机（`wm size 1344x2992` + `wm density 480`，448×997 dp），三键导航，B0。
 - **操作**：横屏，**键盘高度** 依次选五档；标准档时在普通、分体、单手之间切换；转屏 20 次（每次回到横屏）。
 - **预期**：五档每行依次约 34/41/48/54/59 dp；切样式时高度不变、不跳动；转屏时键盘不先矮后高（不往上滑一截）。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/panels`；转屏看设备。
+- **JVM**：Rust `turned_a_level_is_a_row_of_the_table`、`turned_the_row_is_the_same_on_every_screen_of_a_kind`；转屏看设备。
 
 ## 横屏的展开候选
 
