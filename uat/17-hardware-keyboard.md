@@ -632,9 +632,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W56 [P0] 安卓和 Windows 之间备份恢复，词、短语、设置都一样
 - **前提**：安卓上有学到的词、固定的词、自定义短语、改过的设置（手机上才有的也改一个，比如长按时间）；**备份全部** 存成 A。
-- **操作**：Windows 上从 A 恢复（先看清单），**备份全部** 存成 B；安卓清空数据后从 B 恢复，再 **备份全部** 存成 C；`youmo-backup dump` 三个文件比一比。Windows 上再点 **撤销**。
-- **预期**：恢复前列出会换掉、合并、清空、跳过什么；A、B、C 的词、次数、短语、设置一样，只有安卓自己的文件 B 里没有，Windows 上不用的设置在 C 里还在；撤销后 Windows 上和恢复前一样。
-- **Rust**：youmo-desk 的 `manage::tests::a_phones_backup_comes_in_whole_is_undone_whole_and_goes_back_the_same`、youmo-backup 的 `tests/dump.rs`。
+- **操作**：安卓上开着 九键、笔画 和全拼，九键排第一。Windows 上从 A 恢复（先看清单），开五笔、排到全拼前面，**备份全部** 存成 B；安卓清空数据后从 B 恢复，再 **备份全部** 存成 C；`youmo-backup dump` 三个文件比一比。Windows 上再点 **撤销**。
+- **预期**：恢复前列出会换掉、合并、清空、跳过什么；A、B、C 的词、次数、短语、设置一样，只有安卓自己的文件 B 里没有，Windows 上不用的设置在 C 里还在；安卓的输入法仍是九键第一、笔画在原位，五笔和全拼按 Windows 上排的先后；撤销后 Windows 上和恢复前一样。
+- **Rust**：youmo-desk 的 `manage::tests::a_phones_backup_comes_in_whole_is_undone_whole_and_goes_back_the_same`（输入法的几条紧跟着它）、youmo-backup 的 `tests/dump.rs`。
 
 ### HK-W57 [P0] Windows：坏备份、带怪路径的备份都不动任何东西
 - **前提**：B0-Windows，有学到的词；几份从好备份改出来的：改一个字节、截断、条目名换成 `data/pinyin/C:x`、`data/pinyin/CON`、`data/../../x`、`…/customphrase:evil`、反斜杠的 `data\..\..\x`，一个条目改成符号链接，多一个清单里没有的 `C:x`。
@@ -650,8 +650,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W59 [P0] Windows：别的程序连不上管理口
 - **前提**：B0-Windows；管道名从 `HKCU\Software\Youmo\Manage` 读到。
-- **操作**：`youmo-attack.exe user manage`、`low manage <管道名>`、`container manage <管道名>`；另一个普通用户跑 `user manage <管道名>`；把 `youmo-settings.exe` 拷到别的目录运行；结束引擎、停掉它的计划任务，再以管理员身份运行设置窗口。
-- **预期**：没有一个得到回答：沙盒、低权限、别的用户打不开管道，同一用户的别的程序连上就断；沙盒和低权限读不到管道名，也加不了管道的另一端；拷走的设置程序说连不上；管理员的设置窗口不把引擎开成管理员的，说要用平常的方式打开。
+- **操作**：`youmo-attack.exe user manage`、`low manage <管道名>`、`container manage <管道名>`；另一个普通用户跑 `user manage <管道名>`；把 `youmo-settings.exe` 拷到别的目录运行；结束引擎、停掉它的计划任务。
+- **预期**：没有一个得到回答：沙盒、低权限、别的用户打不开管道，同一用户的别的程序连上就断；沙盒和低权限读不到管道名，也加不了管道的另一端；拷走的设置程序说连不上。
 - **Rust**：youmo-engine-win 的 `manage::tests::only_the_settings_program_is_answered`、`manage::tests::nobody_adds_an_end`（在 Windows 上）。
 
 ### HK-W60 [P1] Windows：设置窗口只有一个，菜单能打开到前面
@@ -663,3 +663,21 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：B0-Windows。
 - **操作**：系统换深色、浅色，缩放 100%、150%、200%，每一页翻一遍，窗口拉到最小；开着时用资源监视器看 `youmo-settings.exe` 和它的 `msedgewebview2.exe`。
 - **预期**：颜色马上跟着换；没有截断、重叠、要横着滚的；对比度够；没有任何连到外面的网络连接。
+
+### HK-W62 [P0] Windows：以管理员身份打开设置或引擎，只说一句就结束
+- **前提**：B0-Windows；用户账户控制（UAC）开着。
+- **操作**：设一个用户环境变量 `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` 指向一个空文件夹；右键 `youmo-settings.exe` 以管理员身份运行；`youmo-engine.exe` 也来一遍；平常双击 `youmo-settings.exe`；删掉这个变量。再关掉 UAC、重启，双击设置。
+- **预期**：管理员的两个都弹框说用平常的方式打开，点掉就结束，没有 `msedgewebview2.exe` 起来，正在跑的引擎不受影响；平常打开的照常（那个变量不管用）；UAC 关着时设置照常能开、能打字。
+- **Rust**：youmo-win-common 的 `who.rs`（在 Windows 上）。
+
+### HK-W63 [P0] Windows：受限制的程序读不到学到的词，旧数据文件夹也是
+- **前提**：B0-Windows，数据文件夹是没有这一条的旧版本建的，里面有学到的词。
+- **操作**：换上新版本，开引擎和设置窗口；跑 `youmo-attack.exe low read %LOCALAPPDATA%\Youmo` 和 `container read` 同一个文件夹；打字、备份、恢复各一次，再读一遍。
+- **预期**：两次都是 refused，没有一个 READ（`WebView2` 那个文件夹除外，里面没有用户的东西）；打字、学词、备份、恢复、设置窗口都照常。
+- **Rust**：youmo-win-common 的 `label::tests`（在 Windows 上）。
+
+### HK-W64 [P0] Windows：浏览器、商店应用、搜索框里照常打中文，受限制的程序在后台打不了
+- **前提**：B0-Windows。
+- **操作**：在 Edge 的网页框和地址栏、商店版记事本、一个商店应用、开始菜单的搜索框里各打 n i h a o 空格；其间打开触摸键盘、表情面板（Win+.）再回来接着打。前台开着普通的记事本时跑 `youmo-attack.exe container grab 5`。
+- **预期**：每个框都出「你好」，面板开过以后也是；后台跑的那个 taken 是 0。
+- **Rust**：youmo-desk 的 `tests::a_sandboxed_program_types_only_while_the_user_is_in_it`。

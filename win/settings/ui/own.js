@@ -170,6 +170,7 @@ export const OWN = {
   quick_none: ['还没有自己的条目', 'No entries of your own yet'],
   backup_kept_summary: ['上次恢复没做完、放弃时留下的', 'Left when the last restore was given up'],
   skip_elsewhere: ['%s：这台电脑没有', '%s: not on this computer'],
+  skip_input_methods: ['%s：这台电脑没有，备份回手机时还在原来的位置', '%s: not on this computer, and back in their places in a backup for the phone'],
   skip_hidden: [{ other: '%d 项设置：只有手机用得上，留着不显示' }, { one: '%d setting: a phone’s, kept and not shown', other: '%d settings: a phone’s, kept and not shown' }],
   skip_unknown: [{ other: '%d 项设置：要更新的版本才认识' }, { one: '%d setting: a newer version’s', other: '%d settings: a newer version’s' }],
   skip_value: [{ other: '%d 项设置：取值这一版不认' }, { one: '%d setting: a value this version does not know', other: '%d settings: values this version does not know' }],

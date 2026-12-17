@@ -24,7 +24,8 @@ async function backUp() {
 
 function skipLine(s) {
   const counted = ['hidden', 'unknown', 'value', 'theme'].includes(s.reason);
-  const name = has(`skip_${s.reason}`) ? `skip_${s.reason}` : 'skip_elsewhere';
+  const reason = s.reason === 'elsewhere' && s.kind === 'input-methods' ? 'input_methods' : s.reason;
+  const name = has(`skip_${reason}`) ? `skip_${reason}` : 'skip_elsewhere';
   const line = counted ? t(name, s.count) : t(name, kindName(s.kind));
   return s.examples.length === 0 ? line : `${line} (${s.examples.join(', ')}${s.count > s.examples.length ? '…' : ''})`;
 }

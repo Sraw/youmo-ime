@@ -7,7 +7,7 @@
 //! host-data/     quick input's own entries
 //! themes/        the user's themes, a folder each
 //! layouts/       a phone's, for a backup to go back with
-//! settings.json  [settings](crate::settings), with settings-keys.txt to look in
+//! settings.json  [settings](crate::settings), with settings-keys.txt to look in; a phone's input methods there too
 //! ```
 
 use crate::look;

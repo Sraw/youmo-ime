@@ -635,18 +635,24 @@ per line.
   long run on a thread of their own (`Answered::Later`), the engine typing on. Whoever holds the `Desk` hands it the
   settings after each opening. With no pack there is no `Desk`: `Blank` answers the programs then: no key is taken but the
   first letters typed in each in front, which it puts in itself to say why beside them for four seconds, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
-  written over; a button puts it aside. Keys a newer version or a phone has are kept as they are (Schema `platforms`:
+  written over; a button puts it aside. The phone's input methods a computer has not are kept
+  beside them (`input_methods_away`: the phone's whole list and what was taken of it) and woven back into a backup at their
+  places (`youmo_backup::sent_home`). Keys a newer version or a phone has are kept as they are (Schema `platforms`:
   `windows` for what does something there), and go back in a backup.
 - `win/`'s **management door** (`engine-win/src/manage.rs`): a pipe beside the typing one, made up and told in the registry
   the same way, under a key no app container may read. Its list lets in the user alone and its label nothing below medium to
   write or to read; whoever connects must also be in the same session, no sandbox, and exactly `youmo-settings.exe` in the
-  engine's own folder. Any other end is closed unanswered. A file is named only by the program's own side: the page can ask for none.
+  engine's own folder. Any other end is closed unanswered. The data folder has a label (`common`'s `label.rs`) that lets nothing below medium read it, put on at each
+  start of either program over what is there too, links not followed; WebView2's own folder is let be, as its sandboxed
+  processes read it. A file is named only by the program's own side: the page can ask for none.
 - `win/settings` (`youmo-settings.exe`): Tauri over the system's WebView2, a thin window; it opens no engine and writes no
   user data. The page is `ui/`, plain modules with no build step, served from the exe, with no Tauri permission
   (`capabilities/window.json` is empty) and a CSP of its own files; it calls five commands of `main.rs`: `ask` (passed to the
   door, anything that names a file refused), `file` (Windows' own dialog, then the engine asked with what was picked),
-  `system`, `enable`, `languages`. Navigation elsewhere is refused and WebView2's background networking is off. Elevated, it
-  starts no engine, which would have its rights, and says to be opened the ordinary way where none runs. Texts: `ui/android.js` is made from Android's `strings.xml` by
+  `system`, `enable`, `languages`. Navigation elsewhere is refused and WebView2's background networking is off. Raised by an
+  administrator (a token with an ordinary one beside it: `common`'s `who::raised`), it and the engine say to be opened the
+  ordinary way and end before anything is read, as WebView2's variables and folder are any program's of the user to set;
+  with UAC off there is no other way and they run. Texts: `ui/android.js` is made from Android's `strings.xml` by
   `node win/settings/test/strings.mjs` (run it after a change of either; `strings.test.mjs` holds them together),
   `ui/own.js` has what Android does not say or says of a phone. One program at a time: a second start shows the first, at
   the page it names (`home`, `quick`). 「设置…」 in the menu of 「中」 has the engine start it.
@@ -659,7 +665,8 @@ per line.
   lets go of the lock, and every 10 minutes where the lock is free and yet nothing can be written. The
   files Android's APK has beside the pack (emoji, 拆字, OpenCC, 自然码's aux codes, Unicode's names) and the built-in themes'
   packs lie beside `youmo-engine.exe`. Programs' light or dark is read from the registry before what comes with nothing
-  typed. The feature `test-key` takes packs signed with the repository's test key: dev builds alone. Windows' rules for
+  typed. The feature `test-key` takes packs signed with the repository's test key: dev builds alone, and
+  `win/tools/stage-release.sh` refuses a program with that key in it (`release_keys.py`). Windows' rules for
   files that are open: a file is renamed over one that is mapped, but no directory is moved while anything in it is
   open, so there `ffi`'s `MappedFiles` reads the user's tables into memory, and renames go through `os-file`'s, which
   waits out a scanner. **性能档位.** The other platforms choose 自动 by the CPU's name or facts (`settings`'
