@@ -209,7 +209,12 @@ impl Walk {
         self.left = !would && self.left || temporary(&self.before) && panel(&android) == Shown::default();
         let android = if would { typed_after(android, &key) } else { android };
         if would {
-            assert_eq!(self.room.shown(1, Request::Key { context: 7, key }), android, "{key:?}");
+            let mut shown = self.room.shown(1, Request::Key { context: 7, key });
+            if key.up || key.repeat {
+                // a notice stays then
+                shown.tip.clone_from(&android.tip);
+            }
+            assert_eq!(shown, android, "{key:?}");
             self.taken += 1;
         } else {
             // told again, as a program that asks twice has it
@@ -612,8 +617,9 @@ fn shift_delete_forgets_the_highlighted_word_once_and_never_reaches_the_program(
     assert_eq!(done.tip, format!("已忘掉「{word}」学到的"));
     let held = Key { sym: KeySyms::DELETE, states: KeyStates::SHIFT, repeat: true, ..Key::default() };
     assert_eq!(r.say(1, Request::WouldTake { context: 1, key: held }), Some(Answer::Would(true)));
-    assert_eq!(r.shown(1, Request::Key { context: 1, key: held }).tip, "");
-    assert!(r.press(1, KeySyms::DELETE, KeyStates::SHIFT, true).taken);
+    assert_eq!(r.shown(1, Request::Key { context: 1, key: held }).tip, done.tip, "stays while held");
+    let let_go = r.press(1, KeySyms::DELETE, KeyStates::SHIFT, true);
+    assert!(let_go.taken && let_go.tip == done.tip, "{let_go:?}");
     assert!(r.press(1, SHIFTS[0], KeyStates::SHIFT, true).chinese, "no tap of Shift");
     // nothing learned of it any more: nothing is said, and the program does not cut
     let none = r.press(1, KeySyms::DELETE, KeyStates::SHIFT, false);

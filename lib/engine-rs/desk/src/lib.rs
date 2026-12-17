@@ -70,6 +70,7 @@ pub struct Desk {
     focus: Option<Field>,
     // a program may ask about one key several times, and each time it is told of again
     seen: Option<Key>,
+    tip: String,
 }
 
 impl Desk {
@@ -91,6 +92,7 @@ impl Desk {
             clients: HashMap::new(),
             focus: None,
             seen: None,
+            tip: String::new(),
         };
         desk.set(Settings::default())?;
         Ok(desk)
@@ -262,7 +264,10 @@ impl Desk {
             let _ = self.typist.reset();
             Shown::default()
         });
-        Some(Answer::Shown(Shown { chinese: self.chinese(), ..shown }))
+        // a notice stays while the keys it came by are held and let go
+        let stays = matches!(&e.request, Request::Key { key, .. } if key.up || key.repeat);
+        self.tip = if shown.tip.is_empty() && stays { std::mem::take(&mut self.tip) } else { shown.tip.clone() };
+        Some(Answer::Shown(Shown { chinese: self.chinese(), tip: self.tip.clone(), ..shown }))
     }
 
     /// The connection ended.
