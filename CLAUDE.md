@@ -12,7 +12,7 @@ any change to behaviour or settings.
 - `lib/ime-core` — plain JVM module (`java-library`, no Android on the classpath). **Decision logic
   belongs here**: cursor/composing tracking, gesture recognition, key policy, state machines.
   Written so it is testable in milliseconds. Guarded by animal-sniffer (Android API 29 surface)
-  and Kover floors (90% overall, 60% per package).
+  and a Kover floor (78% overall).
 - `app` — Android glue: Views, the `InputMethodService`, preferences, file-backed managers,
   `core/` (`KotlinHost`, which runs the Rust host (`lib/engine-rs/host`, through `HostSeam`/`RustHostDoor`) on one thread; ime-core's `host/` keeps the values that pass: keys, options, the profile). The service's editing session is Rust's too (`lib/engine-rs/board` through `RustEditing`). Keep it thin: read prefs / Android state, pass *values* into ime-core
   classes, apply the returned decision.
@@ -63,7 +63,7 @@ any change to behaviour or settings.
 | The testbed app (every kind of field and app behaviour, for emulator and phone tests; uat/TESTBED.md) | `./gradlew :testbed:installDebug` |
 | App coverage (report only, no floor) | `./gradlew :app:koverLogDebug` |
 | Engine data into the text pack (part of `:app:packs`; downloads libime's sources, the mixed model of this fork's release `engine-data-*` and the curated new-word pack of `words-*`, SHA-256 checked, once) | `./gradlew :app:compileEngineData` |
-| A new `engine-data` release's files (CommonCrawl crawl, cleaning, mix, new words, evaluation; ~100 GB down, an hour on a rented 16-core box via `dev/training/jobs/engine-data.json`) | `TOOL=… EVAL=… SETS=… lib/ime-dict-tool/engine-data.sh <work dir>` |
+| A new `engine-data` release's files (CommonCrawl crawl, cleaning, mix, new words, evaluation; ~100 GB down, an hour on a rented 16-core box via `dev/training/jobs/engine-data.json`) | `TOOL=… DICT=… EVAL=… SETS=… lib/ime-dict-tool/engine-data.sh <work dir>` |
 | Sentence models into the text pack (part of `:app:packs`; fetched from this fork's release `sentence-models-*`, SHA-256 checked) | `./gradlew :app:copySentenceModels` |
 | English's words and model into the text pack (part of `:app:packs`; the arpa of this fork's release `english-data-*`, SHA-256 checked, compiled) | `./gradlew :app:compileEnglishData` |
 | A new `english-data` release's arpa (FineWeb sample-10BT shards, ~3 min, 7 GB resident; its manifest says which), then pruned (~1 min, 3.3 GB) | `JAVA_OPTS=-Xmx9g ime-dict-tool english-lm -o full.arpa --known en_dict.fscd --tokens 300000000 <shard.parquet>...` (`en_dict.fscd`: fcitx's spell dictionary, no longer in the repo; `spell-dict/en_dict.fscd` of github.com/fcitx5-android/prebuilt at 86ce2c95, SHA-256 4f1a4416ed0ce8ba7d13c9280bf6f83e66cee3903b330e5e1d136288fa841452, https://raw.githubusercontent.com/fcitx5-android/prebuilt/86ce2c95d42f1132746fbf60c278193aa1f4b758/spell-dict/en_dict.fscd); `JAVA_OPTS=-Xmx6g ime-dict-tool prune -o english.arpa --lm full.arpa --threshold 3e-8` |
