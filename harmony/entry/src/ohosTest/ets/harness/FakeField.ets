@@ -126,6 +126,10 @@ export class FakeField implements Field {
 
   setPreviewTextSync(text: string, _range: inputMethodEngine.Range): void {
     this.calls.push(`preview ${text}`);
+    // the selection goes first, for an empty preview too
+    if (this.preview.length === 0 && this.start !== this.end) {
+      this.replace('');
+    }
     this.preview = text;
   }
 

@@ -133,16 +133,20 @@ class FakeRecognizer : VoiceModels {
 
     private fun told(event: RsVoiceEvent) {
         when (event) {
-            is RsVoiceEvent.UserStop -> {
-                if (stopped) return
-                stopped = true
-                finishes++
-                stoppedAt = event.now
-                if (!held) tail()
-            }
+            is RsVoiceEvent.UserStop -> stoppedAt(event.now)
+            // the talk goes on only for what its models' load held up
+            is RsVoiceEvent.UserTypeShown -> if (micOpen) stoppedAt(event.now)
             is RsVoiceEvent.Interrupted -> if (stopped) cuts++
             else -> Unit
         }
+    }
+
+    private fun stoppedAt(now: Long) {
+        if (stopped) return
+        stopped = true
+        finishes++
+        stoppedAt = now
+        if (!held) tail()
     }
 
     override fun load(sink: VoiceSink) {

@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
-import { Typing } from '../../../main/ets/ime/Typing';
+import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
@@ -45,6 +45,82 @@ export default function typingHarnessTest() {
       expect(text).assertEqual('我们');
       expect(preedit).assertEqual('');
     }));
+    // what a field going away leaves to say is said at the next one's start, once
+    // @Uat("VO-96")
+    it('whatTheLastFieldLeftToSayIsSaidAtTheNext', 0, async () => harnessCase('TypingHarness/whatTheLastFieldLeftToSayIsSaidAtTheNext',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        Typing.tellAtNext('离开了输入框');
+        ImeEvents.inputStop();
+        const gone = Typing.shown.said;
+        h.switchField(new FakeField());
+        const next = Typing.shown.said;
+        ImeEvents.inputStop();
+        h.switchField(field);
+        const after = Typing.shown.said;
+        h.close();
+        expect(gone).assertEqual('');
+        expect(next).assertEqual('离开了输入框');
+        expect(after).assertEqual('');
+      }));
+    // @Uat("VO-96")
+    it('whatTheLastFieldLeftToSayIsNotSaidMuchLater', 0, async () => harnessCase('TypingHarness/whatTheLastFieldLeftToSayIsNotSaidMuchLater',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        Typing.tellAtNext('离开了输入框');
+        ImeEvents.inputStop();
+        h.clock.advance(6 * 60 * 1000);
+        h.switchField(new FakeField());
+        const next = Typing.shown.said;
+        h.close();
+        expect(next).assertEqual('');
+      }));
+    // the system turns to the next field before it tells: the preview a talk put meanwhile is in that one
+    // @Uat("VO-96")
+    it('aTalksPreviewPutAsTheFieldChangedIsTakenOffTheNext', 0, async () => harnessCase('TypingHarness/aTalksPreviewPutAsTheFieldChangedIsTakenOffTheNext',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        let same = true;
+        const talk: VoiceHooks = {
+          field: '', restarted: (kept: boolean) => {
+            same = kept;
+          }, taken: () => {}
+        };
+        Typing.voiceBegan(talk);
+        const shown = Typing.voiceCompose('', '今天');
+        const next = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+        next.text = '今天';
+        next.start = next.end = 2;
+        next.preview = '今天';
+        h.switchField(next);
+        h.clock.advance(100);
+        const took = Typing.voiceCommit('今天');
+        const calls = next.calls.filter((c: string) => c.startsWith('insert'));
+        const left = next.preview;
+        h.close();
+        expect(shown).assertTrue();
+        expect(same).assertFalse();
+        expect(took).assertFalse();
+        expect(calls.length).assertEqual(0);
+        expect(left).assertEqual('');
+      }));
+    // the preview stayed in the field talked into, and the next one has all of it selected (an address bar)
+    // @Uat("VO-96")
+    it('whatTheNextFieldHasSelectedStaysThoughATalksPreviewWasJustPut', 0, async () => harnessCase('TypingHarness/whatTheNextFieldHasSelectedStaysThoughATalksPreviewWasJustPut',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+        Typing.voiceCompose('', '今天');
+        const next = new FakeField(inputMethodEngine.PATTERN_URI);
+        next.text = 'example.com';
+        next.end = next.text.length;
+        h.switchField(next);
+        h.clock.advance(100);
+        const text = next.text;
+        h.close();
+        expect(text).assertEqual('example.com');
+      }));
     // an app remaking its screen for a fold finishes and starts the same field again: the pinyin stays (Android's)
     // @Uat("LS-73")
     it('foldKeepsTheCodeForTheSameField', 0, async () => harnessCase('TypingHarness/foldKeepsTheCodeForTheSameField',

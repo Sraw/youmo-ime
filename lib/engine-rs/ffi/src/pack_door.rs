@@ -86,6 +86,8 @@ pub trait PackPorts: Send + Sync {
     fn free_space(&self, dir: String) -> u64;
     /// Null if this phone runs [engine], else why not (CPU, MEMORY, RUNTIME).
     fn refusal(&self, engine: String) -> Option<String>;
+    /// A line for the app's log.
+    fn log(&self, line: String);
 }
 
 /// A read of the import's stream: up to [max] bytes, none at its end; [error] where it failed (said as Unreadable).
@@ -120,6 +122,9 @@ impl Ports for AppPorts {
             "MEMORY" => Reason::Memory,
             _ => Reason::Runtime,
         })
+    }
+    fn log(&self, line: &str) {
+        self.0.log(line.to_string());
     }
 }
 
