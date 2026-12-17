@@ -13,6 +13,8 @@ import android.widget.FrameLayout
 import androidx.core.graphics.ColorUtils
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustNoticePlace
+import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.scene.engine.BarLook
 import org.fcitx.fcitx5.android.scene.look.BoardBase
@@ -23,14 +25,22 @@ import splitties.dimensions.dp
 class FloatingCodeStrip(ctx: Context, theme: Theme, content: View) : FrameLayout(ctx) {
 
     /** 0 for no cap. */
-    var maxWidth = 0
+    private var maxWidth = 0
         set(value) {
             if (field == value) return
             field = value
             requestLayout()
         }
 
-    var below = false
+    private var below = false
+        set(value) {
+            if (field == value) return
+            field = value
+            round()
+        }
+
+    // away from the board, past a notice: round all over
+    private var apart = false
         set(value) {
             if (field == value) return
             field = value
@@ -39,6 +49,25 @@ class FloatingCodeStrip(ctx: Context, theme: Theme, content: View) : FrameLayout
 
     private val radius = dp(CORNER_DP).toFloat()
     private val at = IntArray(2)
+
+    /** Outside the [board], in window pixels; past the [notice] it makes way for, if any, or hidden with no room there. */
+    fun place(board: Box, room: Box, notice: Box?, gap: Int) {
+        maxWidth = board.width
+        val usual = RustNoticePlace.strip(board, room, width, height)
+        val top = if (notice == null) usual.y else RustNoticePlace.labelTop(usual, width, height, notice, gap, room)
+        visibility = if (top == null) INVISIBLE else VISIBLE
+        if (top == null) return
+        below = usual.below
+        apart = top != usual.y
+        (parent as View).getLocationInWindow(at)
+        val x = (usual.x - at[0]).toFloat()
+        val y = (top - at[1]).toFloat()
+        if (translationX == x && translationY == y) return
+        translationX = x
+        translationY = y
+        // the touchable region is worked out again on the next traversal (onComputeInsets)
+        requestLayout()
+    }
 
     /** Where it is in the window, if shown and laid out. */
     fun regionInWindow(out: Rect): Boolean {
@@ -67,7 +96,9 @@ class FloatingCodeStrip(ctx: Context, theme: Theme, content: View) : FrameLayout
 
     private fun round() {
         val r = radius
-        shape.cornerRadii = if (below) floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r) else floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+        val top = if (below && !apart) 0f else r
+        val bottom = if (below || apart) r else 0f
+        shape.cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

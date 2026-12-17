@@ -19,6 +19,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.view.ViewCompat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustTextVariables
 import org.fcitx.fcitx5.android.input.keyboard.KeyClock
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
@@ -119,7 +120,7 @@ object KeyCaps {
             // the keyboard's clock (KeyClock), not the system's: a variable shows as the keyboard would
             SceneMarks.settings(
                 slots, swipeWays(), spots.symbol, spots.shortcut, charShortcuts, listOfNotNull(shortcut?.name?.let { KeyId.of(it).name }), emptyMap(),
-                now = KeyClock::calendar, commandTexts = KeyShortcutLooks.markTexts(ctx),
+                now = KeyClock::calendar, commandTexts = KeyShortcutLooks.markTexts(ctx), fill = RustTextVariables,
             )
         }
     }

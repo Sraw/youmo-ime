@@ -939,6 +939,23 @@ impl KeyRouter {
         }
     }
 
+    /// What is typed goes in for the user ([`event::COMMIT_FIRST`]): `word` first, None where nothing is listed.
+    pub fn commit_first(
+        &mut self,
+        ic: &mut InputContext,
+        im_name: &str,
+        word: Option<&EngineWord>,
+        sv: &mut dyn RouterHost,
+    ) -> bool {
+        let typing = !ic.panel.client_preedit.is_empty() || !ic.panel.preedit.is_empty();
+        let at = word.map_or(0, |w| self.engine.now(sv.engine(), im_name, w.index, &w.text));
+        if at < 0 || word.is_none() && !typing {
+            return false;
+        }
+        self.send(ic, im_name, event::COMMIT_FIRST, at, None, sv);
+        true
+    }
+
     /// The engine list's `prev`/`next`.
     pub fn turn_page(&mut self, ic: &mut InputContext, next: bool, sv: &mut dyn RouterHost) {
         let Some(im_name) = ic.property_if_made::<EngineCandidateList>().map(|l| l.im.clone()) else { return };

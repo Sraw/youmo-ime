@@ -1840,6 +1840,10 @@ impl Session for PinyinSession<'_> {
         self.recorder.last_recorded.clone()
     }
 
+    fn picks_held(&self) -> usize {
+        self.pieces.len()
+    }
+
     fn hand_back(&mut self) -> HandedBack {
         self.sync();
         let keys = self.p.segmenter.typed_or_self(&self.input[self.read_from()..]);

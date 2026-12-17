@@ -10,7 +10,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.learn.LearnClock
-import org.fcitx.fcitx5.android.engine.phrase.TextVariables
+import org.fcitx.fcitx5.android.engine.rs.RustTextVariables
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.SceneShownKey
@@ -66,7 +66,7 @@ class TextVariablesUatTest {
     private fun setClock(at: Long) = SetClock(at).also { KeyClock.clock = it }
 
     // [typed] one of its values about now (a minute may turn while the test runs)
-    private fun now(template: String) = TextVariables.expand(template, Calendar.getInstance())
+    private fun now(template: String) = RustTextVariables.at(template, Calendar.getInstance())
     private fun assertTypedNow(template: String, before: String, typed: String) =
         assertTrue("$typed of $template", typed == before || typed == now(template))
 
@@ -98,10 +98,14 @@ class TextVariablesUatTest {
         val clock = setClock(time(14, 9, 4))
         prefs.setWays(up = true, down = true)
         slot("full/w", up = false, SwipeSlot.Text("\${fullhour}:\$minute", variables = true))
+        slot("full/e", up = false, SwipeSlot.Text("\$zodiac_cn年\$lunar_month_cn\$lunar_day_cn", variables = true))
         h.start()
         clock.at = time(14, 9, 5)
         h.swipe(h.key("w"), 0f, h.key("w").height * 1.3f)
         assertEquals("09:05", h.field.text.toString())
+        h.field.setText("")
+        h.swipe(h.key("e"), 0f, h.key("e").height * 1.3f)
+        assertEquals("马年十月初六", h.field.text.toString())
     }
 
     // not marked, typed as written; marked, never in capitals nor turned into Chinese punctuation

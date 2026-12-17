@@ -180,12 +180,20 @@ abstract class BaseInputView(
         undoChip?.reposition()
     }
 
+    /** The notice came or went. */
+    protected open fun noticePlaced() {}
+
+    /** Where the notice is, or is going; null with none up. */
+    protected val noticeAt: UndoChipPlacement.Box? get() = undoChip?.at
+
+    protected val noticeGap: Int get() = dp(4)
+
     private val undoKeyboard = Rect()
     private val undoScreen = Rect()
     private val undoStripAt = Rect()
 
     private fun undoPlace(width: Int, height: Int, aboveKeys: Boolean): UndoChipPlacement.Place {
-        val gap = dp(4)
+        val gap = noticeGap
         val strip = if (undoStrip(undoStripAt)) undoStripAt else null
         if (undoFloating(undoKeyboard, undoScreen)) {
             return RustNoticePlace.floating(undoScreen.box(), undoKeyboard.box(), width, height, gap, strip?.box())
@@ -241,6 +249,7 @@ abstract class BaseInputView(
         offerShown = false
         val chip = undoChip ?: UndoChip(undoAnchor, theme, ::undoPlace).also {
             it.dismissed = offerGate::hidden
+            it.placed = ::noticePlaced
             undoChip = it
         }
         return chip.show(message, undo, aboveKeys, steady, ms, choices)

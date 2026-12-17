@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.input.NoticeState
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardSizes
+import org.fcitx.fcitx5.android.input.preedit.CodeStripPlacement
 import org.fcitx.fcitx5.android.scene.theme.Twin
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -177,6 +178,14 @@ class RustNoticeTest {
         t += RustCodeRow.scrollFor(x, gap, 60, 500)
         val (offset, cursor, aux) = Triple(random.nextInt(12), random.nextInt(-1, 9), random.nextInt(4))
         t += RustCodeRow.tapAt(offset, cursor, aux, "ni😀hao")
+    }
+
+    @Test
+    fun theLabelsTop() {
+        val (notice, room) = Box(40, 1080, 960, 1190) to Box(0, 60, 1000, 2000)
+        val top = { x: Int, y: Int, below: Boolean -> RustNoticePlace.labelTop(CodeStripPlacement.Place(x, y, below), 80, 66, notice, 10, room) }
+        assertEquals(listOf(1134, 1004, 1200, 900), listOf(top(970, 1134, false), top(0, 1134, false), top(0, 1134, true), top(0, 900, false)))
+        assertEquals(null, RustNoticePlace.labelTop(CodeStripPlacement.Place(0, 1134, false), 80, 66, notice, 10, Box(0, 1010, 1000, 2000)))
     }
 
     @Test

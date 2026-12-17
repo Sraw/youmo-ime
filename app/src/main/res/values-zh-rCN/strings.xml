@@ -1145,6 +1145,10 @@
         <item>中文时（12 小时制）</item>
         <item>中文分</item>
         <item>中文秒</item>
+        <item>农历年（干支）</item>
+        <item>生肖</item>
+        <item>农历月</item>
+        <item>农历日</item>
     </string-array>
     <string name="long_press_make_first">设为首选</string>
     <string name="long_press_move_left">左移</string>

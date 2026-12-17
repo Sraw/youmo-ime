@@ -603,6 +603,28 @@ impl<'e> HostCore<'e> {
         })
     }
 
+    /// What is typed goes in before text typed past the engine (the app's commitAndReset, whose reset follows): the first
+    /// candidate, and what a pick and it leave (`event::COMMIT_FIRST`); a temp mode's or a mark's first alone.
+    pub fn commit_first(&mut self) -> bool {
+        self.event(|h| {
+            let Some(uid) = h.contexts.active() else { return false };
+            match h.candidate_at(uid, 0) {
+                Some(Word::Engine(w)) => h.with_router(uid, |r, ic, im, sv| r.commit_first(ic, im, Some(&w), sv)),
+                Some(word) => {
+                    h.pick(uid, &word);
+                    true
+                }
+                None if h.in_temp_mode(uid) => false,
+                None => h.with_router(uid, |r, ic, im, sv| r.commit_first(ic, im, None, sv)),
+            }
+        })
+    }
+
+    fn in_temp_mode(&mut self, uid: i32) -> bool {
+        let (Some(m), Some(ic)) = (self.s.modules.as_mut(), self.contexts.get(uid)) else { return false };
+        m.temp_modes().iter().any(|t| t.is_active(ic))
+    }
+
     /// `triggerQuickPhrase`: its code shown above the candidates whatever the input method.
     pub fn trigger_quick_phrase(&mut self) {
         self.event(|h| {

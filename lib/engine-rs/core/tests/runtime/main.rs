@@ -37,6 +37,7 @@ mod indexing;
 mod keyboards;
 mod keys;
 mod latin;
+mod partial_picks;
 mod picking;
 mod rare;
 mod readings;

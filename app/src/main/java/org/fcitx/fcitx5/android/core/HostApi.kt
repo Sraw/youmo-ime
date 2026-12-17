@@ -75,6 +75,9 @@ interface TypingApi {
 
     /** False if the list changed under a tap and another word is at [idx]; a null [text] (a key's pick) is not checked. */
     suspend fun select(idx: Int, text: String? = null): Boolean
+
+    /** What is typed goes in: the first candidate, and what a pick and it leave. */
+    suspend fun commitFirst()
     suspend fun isEmpty(): Boolean
 
     /** [drop] drops what is typed instead of committing it. */

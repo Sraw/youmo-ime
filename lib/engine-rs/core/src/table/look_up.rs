@@ -254,6 +254,10 @@ impl<'d> PinyinLookUp<'d> {
         self.pinyin.reread()
     }
 
+    pub fn picks_held(&self) -> usize {
+        self.pinyin.picks_held()
+    }
+
     pub fn rereads(&self) -> bool {
         self.pinyin.rereads()
     }

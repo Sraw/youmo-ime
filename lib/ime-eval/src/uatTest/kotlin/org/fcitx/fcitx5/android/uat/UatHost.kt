@@ -96,6 +96,8 @@ class UatHost(modules: RsModuleInputs? = null, strings: HostStrings = HostString
 
     fun select(index: Int, text: String = "") = told(door.enterPinned { select(it, index, text) })
 
+    fun commitFirst() = told(door.enterPinned { commitFirst(it) })
+
     fun reset() = told(door.enter { reset(it, false) })
 
     fun moveCursor(position: Int) = told(door.enterPinned { moveCursor(it, position) })

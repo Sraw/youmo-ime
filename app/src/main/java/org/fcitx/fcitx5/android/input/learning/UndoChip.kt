@@ -90,6 +90,13 @@ class UndoChip(
     // the choices of the notice shown now
     private var shownChoices: List<Choice> = emptyList()
 
+    /** Where it is, or goes to in another's place; null with none up. */
+    var at: UndoChipPlacement.Box? = null
+        private set
+
+    /** Told as [at] comes, moves or goes. */
+    var placed: () -> Unit = {}
+
     private val timeout = Runnable { dismiss(animated = true) }
 
     /** Told as one goes, whatever put it away (a tap, a key, a menu over it); not as another takes its place. */
@@ -141,6 +148,8 @@ class UndoChip(
         val replacing = shown != null && shown.isShowing
         if (replacing) replace(shown, row, to) else open(row, to)
         if (hide || box?.visibility == View.INVISIBLE) shown(!hide)
+        at = box(to, row)
+        placed()
         // said aloud as a pane appearing (the window is no focus a screen reader follows); a replacement
         // appears again, not a title changed in silence
         box?.let {
@@ -170,8 +179,13 @@ class UndoChip(
         slide = to.slide
         windowLeft = to.left
         windowTop = to.top
+        at = box(to, row)
         shown.update(windowLeft, windowTop, windowWidth, windowHeight)
+        placed()
     }
+
+    private fun box(to: UndoChipPlacement.Place, row: View) =
+        UndoChipPlacement.Box(to.left, to.top, to.left + row.layoutParams.width, to.top + row.layoutParams.height)
 
     /** Unless [show] said steady or it is going already. */
     fun typed() {
@@ -246,6 +260,8 @@ class UndoChip(
         window = null
         box = null
         row = null
+        at = null
+        placed()
     }
 
     private fun open(row: View, to: UndoChipPlacement.Place) {
@@ -301,7 +317,7 @@ class UndoChip(
         this.row = row
         slide = to.slide
         val from = UndoChipPlacement.Box(windowLeft, windowTop, windowLeft + windowWidth, windowTop + windowHeight)
-        val target = UndoChipPlacement.Box(to.left, to.top, to.left + row.layoutParams.width, to.top + row.layoutParams.height)
+        val target = box(to, row)
         val oldAlpha = old?.alpha ?: 0f
         // a chip on its way out comes back
         val boxAlpha = box.alpha

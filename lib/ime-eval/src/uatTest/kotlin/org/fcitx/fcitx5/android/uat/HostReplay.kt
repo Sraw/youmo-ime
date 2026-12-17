@@ -363,7 +363,7 @@ class HostReplay(
         val address = field == EngineReplay.Field.URL || field == EngineReplay.Field.EMAIL
         val resolution = PendingInputPolicy.resolve(language, hasPreedit = clientPreedit.isNotEmpty() || preedit.isNotEmpty(), address = address)
         when (resolution) {
-            PendingInputPolicy.Resolution.SelectFirstCandidate -> core.select(0)
+            PendingInputPolicy.Resolution.SelectFirstCandidate -> core.commitFirst()
             // the service's sendKey(FcitxKey_Return): no virtual state, a key of its own
             PendingInputPolicy.Resolution.CommitAsTyped -> {
                 pressing = true

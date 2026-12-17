@@ -21,7 +21,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButton
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.engine.phrase.TextVariables
+import org.fcitx.fcitx5.android.engine.rs.RustTextVariables
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyMarkText
@@ -200,7 +200,7 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
         ?.let { SwipeSlot.Text.of(it, variables.isChecked, SwipeSlot.labelOf(textLabel.field.text.toString())) }
 
     /** What the text types now: the key draws it where it has no label. */
-    private fun typed(): String = field.text.toString().let { if (variables.isChecked) TextVariables.expand(it, Calendar.getInstance()) else it }
+    private fun typed(): String = field.text.toString().let { if (variables.isChecked) RustTextVariables.at(it, Calendar.getInstance()) else it }
 
     private fun summed(name: String, label: String?) =
         if (label == null) name else ctx.getString(R.string.shortcut_summary_label, name, KeyMarkText.line(label))
