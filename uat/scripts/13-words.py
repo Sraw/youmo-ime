@@ -1035,7 +1035,7 @@ def wd66(d):
     tables = script("10-tables")
     tables.wang_xiao_ming(d)
     tables.offer(d, "汪小明 iije", "给出「汪小明」")
-    tables.remember(d, "汪小明 iije")
+    tables.remember(d)
     d.clear()
     user_lexicon(d, "自动学到的词")
     # dated after the code: 五笔 · iije · 最近用于 …

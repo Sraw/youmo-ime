@@ -3,7 +3,7 @@ follows its case's 前提/操作/预期."""
 import statistics
 import time
 
-from uat import (PKG, Blocked, add_im, block_candidate, case, check, gear, home, script)
+from uat import (Blocked, add_im, block_candidate, case, check, gear, home, script)
 
 
 def word(c):
@@ -79,20 +79,23 @@ def tbl94(d):
 
 
 def offer(d, want, note):
-    """the notice strip's offer after the pause: its words, shot"""
-    s = d.wait(lambda x: x if x.find(text="记住：", where="all") else None, timeout=5, step=0.2,
-               what="提示条「记住：」")
+    """the notice strip's question after the pause, about the one word [want] (its code after it), shot"""
+    s = d.wait(lambda x: x if x.find(contains="要记住『", where="all") or x.find(text="记住哪个？", where="all") else None,
+               timeout=5, step=0.2, what="提示条「要记住…吗？」")
     d.shot("full", note)
-    offered = [n.text for n in s.nodes if n.pkg == PKG and n.text and n.text != "记住：" and " " in n.text]
-    check(want in offered, f"提示条给出 {offered}，没有「{want}」")
-    return offered
+    text, _, code = want.partition(" ")
+    asked = f"要记住『{text}』吗？" + (f"编码 {code}" if code else "")
+    q = s.find(text=asked, where="all")
+    check(q is not None, f"提示条不是「{asked}」：{[t for t in s.texts(where='all') if '记住' in t]}")
+    check(s.find(text="记住", where="all") is not None, "提示条上没有按钮「记住」")
+    return asked
 
 
-def remember(d, text):
-    """tap the offered word: kept, the strip says so with 撤销"""
-    n = d.screen().find(text=text, where="all")
+def remember(d):
+    """tap 记住: kept, the strip says so with 撤销"""
+    n = d.screen().find(text="记住", where="all")
     if not n:
-        raise Blocked(f"提示条上没有「{text}」")
+        raise Blocked("提示条上没有按钮「记住」")
     d.tap(n.c, 0.4)
     return d.wait(lambda x: x if x.find(contains="记住了", where="all") else None, timeout=3, step=0.2,
                   what="提示条「记住了」")
@@ -106,9 +109,8 @@ def wang_xiao_ming(d):
 @case("TBL-11", base="B0-五笔", mutates="learn", clean=True)
 def tbl11(d):
     wang_xiao_ming(d)
-    offered = offer(d, "汪小明 iije", "逐字打出「汪小明」停一下：提示条「记住：汪小明 iije」")
-    check(not any(o.startswith("小明") for o in offered), f"给出了半个词：{offered}")
-    said = [t for t in remember(d, "汪小明 iije").texts(where="all") if "记住了" in t]
+    offered = offer(d, "汪小明 iije", "逐字打出「汪小明」停一下：提示条「要记住『汪小明』吗？编码 iije」| 记住")
+    said = [t for t in remember(d).texts(where="all") if "记住了" in t]
     d.shot("full", "点了以后：记住了『汪小明』，带撤销")
     check(any("五笔" in t and "iije" in t for t in said), f"记住后的提示 {said}")
     d.expect_field("汪小明")
@@ -123,7 +125,7 @@ def tbl11(d):
 def tbl11c(d):
     wang_xiao_ming(d)
     offer(d, "汪小明 iije", "给出「汪小明」")
-    s = remember(d, "汪小明 iije")
+    s = remember(d)
     undo = s.find(text="撤销", where="all")
     check(undo is not None, f"记住后的提示没有撤销：{s.texts(where='all')[:8]}")
     d.tap(undo.c, 0.8)
@@ -141,7 +143,7 @@ def tbl11c(d):
         d.space()
     d.expect_field("鲸园")
     offer(d, "鲸园 qglf", "给出「鲸园 qglf」")
-    remember(d, "鲸园 qglf")
+    remember(d)
     d.clear()
     d.type("qglf")
     kept = words(d.cands(want="鲸园"))
@@ -179,7 +181,6 @@ def tbl11g(d):
     d.type("ig ih je " * 3)
     d.expect_field("汪小明" * 3)
     offered = offer(d, "汪小明 iije", "打满九个字停下：只给最后的「汪小明 iije」")
-    check(all(len(word(o)) <= 3 for o in offered), f"九个字给了 {offered}")
     return f"删回去以后不给汪小明；九个字给出 {offered}"
 
 
@@ -187,7 +188,7 @@ def tbl11g(d):
 def tbl11h(d):
     wang_xiao_ming(d)
     offer(d, "汪小明 iije", "给出「汪小明」")
-    remember(d, "汪小明 iije")
+    remember(d)
     d.switch_im("拼音")
     s = d.screen()
     undo = s.find(text="撤销", where="all")
@@ -225,7 +226,7 @@ def tbl11i(d):
     d.step("记住以后")
     wang_xiao_ming(d)
     offer(d, "汪小明 iije", "给出「汪小明」")
-    remember(d, "汪小明 iije")
+    remember(d)
     kept = space_takes("汪小明", "点了记住：第一个联想词画成首选的样子")
     d.step("撤销以后")
     d.clear()
@@ -237,7 +238,7 @@ def tbl11i(d):
         d.space()
     d.expect_field("鲸园")
     offer(d, "鲸园 qglf", "给出「鲸园 qglf」")
-    s = remember(d, "鲸园 qglf")
+    s = remember(d)
     undo = s.find(text="撤销", where="all")
     check(undo is not None, f"记住后的提示没有撤销：{s.texts(where='all')[:8]}")
     d.tap(undo.c, 0.8)
@@ -254,7 +255,7 @@ def tbl11d(d):
     on_page(d, "五笔")
     wang_xiao_ming(d)
     offer(d, "汪小明 iije", "给出「汪小明」")
-    remember(d, "汪小明 iije")
+    remember(d)
     d.type(",iije")
     once = words(d.all_cands())
     check("汪小明" in once and once[0] != "汪小明", f"记住后第一次 iije {once[:6]}")
@@ -275,7 +276,7 @@ def tbl11e(d):
     d.cands(want="园")
     d.pick("园")
     d.expect_field("鲸园")
-    offered = offer(d, "鲸园 qglf", "五笔拼音：拼音打出的「园」也算，提示条「记住：鲸园 qglf」")
+    offered = offer(d, "鲸园 qglf", "五笔拼音：拼音打出的「园」也算，提示条「要记住『鲸园』吗？编码 qglf」| 记住")
     return f"给出 {offered}"
 
 
@@ -283,7 +284,7 @@ def tbl11e(d):
 def tbl11f(d):
     d.type("wch xd ms ")
     d.expect_field("汪小明")
-    offered = offer(d, "汪小明 wcxm", "二笔：提示条「记住：汪小明 wcxm」")
+    offered = offer(d, "汪小明 wcxm", "二笔：提示条「要记住『汪小明』吗？编码 wcxm」| 记住")
     return f"给出 {offered}"
 
 
@@ -376,8 +377,8 @@ def tbl58(d):
 def tbl59(d):
     d.type("sb je ")
     d.expect_field("李明")
-    offered = offer(d, "李明 sbje", "逐字打「李明」停一下：提示条「记住：李明 sbje」")
-    remember(d, "李明 sbje")
+    offered = offer(d, "李明 sbje", "逐字打「李明」停一下：提示条「要记住『李明』吗？编码 sbje」| 记住")
+    remember(d)
     d.expect_field("李明")
     d.type(",sbje")
     d.expect_field("李明，李明")
@@ -561,11 +562,8 @@ def tbl66(d):
     stroke_keys(d, "一一丨一")
     d.pick("王")
     d.expect_field("日王")
-    s = d.wait(lambda x: x if x.find(text="记住：", where="all") else None, timeout=5, step=0.2,
-               what="提示条「记住：」")
-    d.shot("full", "逐字打「日王」停一下：提示条「记住：日王」，不写编码")
-    check(s.find(text="日王", where="all"), f"提示条 {s.texts(where='all')[:10]}")
-    remember(d, "日王")
+    offer(d, "日王", "逐字打「日王」停一下：提示条「要记住『日王』吗？」| 记住，不写编码")
+    remember(d)
     d.shot("full", "点了以后：「记住了『日王』，成了你的词」，带撤销")
     d.expect_field("日王")
     d.switch_im("拼音")

@@ -238,7 +238,7 @@ abstract class BaseInputView(
         // another notice: a word offer waiting is not shown over it
         removeCallbacks(offerDue)
         offerGate.noticed()
-        offerShown = choices.isNotEmpty()
+        offerShown = false
         val chip = undoChip ?: UndoChip(undoAnchor, theme, ::undoPlace).also {
             it.dismissed = offerGate::hidden
             undoChip = it
@@ -307,7 +307,16 @@ abstract class BaseInputView(
             val said = context.getString(R.string.word_offer_said, w.text, im, w.code.toList().joinToString(" "))
             UndoChip.Choice("${w.text} ${w.code}", said) { remember(offer.id, i) }
         }
-        if (notice(context.getString(R.string.word_offer), null, aboveKeys = true, ms = NoticeState.STAYS, choices = choices)) {
+        val lone = offer.words.singleOrNull()?.value
+        val up = if (lone == null) {
+            notice(context.getString(R.string.word_offer_which), null, aboveKeys = true, ms = NoticeState.STAYS, choices = choices)
+        } else {
+            val asked = if (mine) context.getString(R.string.word_offer_mine, lone.text) else context.getString(R.string.word_offer, lone.text, lone.code)
+            val keep = choices.single().let { UndoChip.Undo(it.pick, action = R.string.voice_ask_remember_action, said = it.said) }
+            notice(asked, keep, aboveKeys = true, ms = NoticeState.STAYS)
+        }
+        offerShown = up
+        if (up) {
             offerGate.shown(offer.id, SystemClock.uptimeMillis())
             removeCallbacks(offerSeen)
             postDelayed(offerSeen, WordOfferGate.SEEN_MS)
