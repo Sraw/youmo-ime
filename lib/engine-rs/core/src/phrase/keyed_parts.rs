@@ -573,4 +573,86 @@ mod tests {
         // and the full pinyin
         assert_eq!(p.of_typed(&keys(g18, "xianxian")), ["甲"]);
     }
+
+    // @Uat("SP-87")
+    #[test]
+    fn a_shuangpin_reading_comes_before_a_full_pinyin_one_of_the_same_keys() {
+        let g18 = NineKeyLetters::g18();
+        // 自然码's hk hk (hao hao) is full pinyin's hkhk too: no spelling, so a made-up one keyed the same
+        let p = parts(&[("haohao", &["甲"]), ("hkhk", &["乙"])], g18, ShuangpinScheme::named("ZIRANMA"));
+        assert_eq!(p.of_typed(&keys(g18, "hkhk"))[0], "甲");
+    }
+
+    // @Uat("PY-177")
+    #[test]
+    fn the_weight_orders_characters_otherwise_alike() {
+        let nine = NineKeyLetters::standard();
+        let chars = [("mimi", "甲"), ("nini", "乙")].map(|(k, c)| (k.to_string(), vec![c.to_string()]));
+        let chaizi = Chaizi::read(&Chaizi::format(&BTreeMap::from(chars), ""));
+        let p = KeyedParts::of(&chaizi, nine, None, &|c| if c == "乙" { 1.0 } else { 0.0 });
+        assert_eq!(p.of_typed(&keys(nine, "mimi")), ["乙", "甲"]);
+    }
+
+    // @Uat("PY-178")
+    #[test]
+    fn a_syllable_taken_off_the_bar_keeps_only_spellings_with_it_there() {
+        let nine = NineKeyLetters::standard();
+        let p = parts(&[("niuniu", &["甲"]), ("miuniu", &["乙"])], nine, None);
+        let typed = keys(nine, "niuniu");
+        assert_eq!(p.of_typed(&typed).len(), 2);
+        let first = |taken: &str| p.of_typed(&[u16s(taken), typed[3..].to_vec()].concat());
+        assert_eq!(first("miu'"), ["乙"]);
+        assert_eq!(first("niu'"), ["甲"]);
+        // and later in the input
+        let later = |taken: &str| p.of_typed(&[typed[..3].to_vec(), u16s(taken)].concat());
+        assert_eq!(later("niu'").len(), 2);
+        assert!(later("miu'").is_empty());
+    }
+
+    // @Uat("PY-178")
+    #[test]
+    fn a_spellings_syllables_show_where_each_ends_in_the_input() {
+        let nine = NineKeyLetters::standard();
+        let p = parts(&[("niuniuniu", &["犇"])], nine, None);
+        let typed = keys(nine, "niuniuniu");
+        let ends = |p: &KeyedParts, typed: &[u16], c: &str| {
+            p.spelling(typed, c)
+                .map(|s| s.into_iter().map(|(s, to)| (s == "niu").then_some(to).unwrap()).collect::<Vec<_>>())
+        };
+        assert_eq!(ends(&p, &typed, "犇"), Some(vec![3, 6, 9]));
+        assert_eq!(ends(&p, &[u16s("niu'"), typed[3..].to_vec()].concat(), "犇"), Some(vec![4, 7, 10]));
+        assert_eq!(ends(&p, &typed, "鑫"), None);
+        let scheme = ShuangpinScheme::named("ZIRANMA").unwrap();
+        let g18 = NineKeyLetters::g18();
+        let code = scheme.encode(syllables().id("niu")).unwrap().to_string();
+        let p = parts(&[("niuniuniu", &["犇"])], g18, Some(scheme));
+        assert_eq!(ends(&p, &keys(g18, &code.repeat(3)), "犇"), Some(vec![2, 4, 6]));
+    }
+
+    // @Uat("PY-177")
+    #[test]
+    fn input_longer_than_any_spelling_or_of_no_key_finds_nothing() {
+        let p = parts(&[("niuniu", &["甲"])], NineKeyLetters::standard(), None);
+        for typed in ["6".repeat(1000), "64#".to_string(), String::new()] {
+            assert!(p.of_typed(&u16s(&typed)).is_empty());
+        }
+    }
+
+    // @Uat("PY-177")
+    #[test]
+    fn a_custom_grouping_is_keyed_by_its_own_groups() {
+        let own = NineKeyLetters::custom(&["abcd", "efgh", "ijkl", "mnop", "qrst", "uvwx", "yz"]);
+        let p = parts(&[("niuniu", &["甲"]), ("aiai", &["乙"])], &own, None);
+        assert_eq!(p.of_typed(&keys(&own, "niuniu")), ["甲"]);
+        assert_eq!(p.of_typed(&keys(&own, "aiai")), ["乙"]);
+    }
+
+    // @Uat("PY-177")
+    #[test]
+    fn cuts_are_whole_syllables_two_to_four() {
+        let of = |spelling: &str| cuts(spelling).iter().map(|c| c.join(" ")).collect::<Vec<_>>();
+        assert_eq!(of("xianxian"), ["xian xian", "xian xi an", "xi an xian", "xi an xi an"]);
+        assert!(of("niu").is_empty());
+        assert!(of("niuniuniuniuniu").is_empty());
+    }
 }

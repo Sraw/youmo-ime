@@ -111,6 +111,38 @@ fn full_pinyin_reads_a_key_as_the_one_it_was_tapped_towards() {
     assert!((-4.0..-3.0).contains(&middle), "{middle}");
 }
 
+// @Uat("PY-137")
+#[test]
+fn a_legal_slip_is_read_only_near_the_key_meant() {
+    let tade = |s: &PinyinSegmenter, dx: f32| read(s, &u("tade"), None, 0, q(b't', dx, 0.0));
+    // 全拼 reads none: a legal slip costs 2 more, past its floor wherever the tap fell
+    let full = PinyinSegmenter::with(&[], true, true);
+    assert!(!any_slip(&tade(&full, 0.49)));
+    let loose = PinyinSegmenter::with(&[], true, true).with_slip_cost(SlipCost::default());
+    assert!(!any_slip(&tade(&loose, 0.0)));
+    let near = slips_of(&tade(&loose, 0.35), 0, 2);
+    assert!(near["ya"] < -2.0 && near.len() == 1, "{near:?}");
+}
+
+// @Uat("SP-38", "SP-39", "SP-40")
+#[test]
+fn a_slip_costs_by_how_far_the_tap_is_from_the_key_meant() {
+    let cost = |dx: f32, dy: f32, to: u8, legal: bool| {
+        let g = q(b'g', dx, dy);
+        SlipCost::default().of(&g, g.near(to as u16).unwrap(), legal)
+    };
+    // in the middle the key next to it costs more than the floor lets through; at its edge, little
+    assert!((-4.0..-3.0).contains(&cost(0.0, 0.0, b'h', false)));
+    assert!(cost(0.45, 0.0, b'h', false) > -0.5);
+    assert!(cost(0.0, 0.0, b'h', true).is_nan());
+    assert!((cost(0.45, 0.0, b'h', false) - 2.0 - cost(0.45, 0.0, b'h', true)).abs() < 1e-4);
+    // a key above or below, a key height away, is read only near that edge
+    assert!(cost(0.0, 0.0, b't', false).is_nan());
+    assert!(!cost(-0.2, -0.45, b't', false).is_nan());
+    // and never likelier than the key hit
+    assert_eq!(cost(0.9, 0.0, b'h', false), 0.0);
+}
+
 // @Uat("PY-138", "SP-41")
 #[test]
 fn consonants_alone_read_as_typed_where_tapped_in_the_middle() {
@@ -186,6 +218,61 @@ fn the_eighteen_keys_weigh_the_letters_of_the_key_slipped_to_by_where_the_tap_fe
     }
     let none = against(None);
     assert!(["sa", "da", "fa", "ga"].iter().all(|&s| none[s] == 0.0), "{none:?}");
+}
+
+// each slip reads the letter of the key slipped to nearest the tap, the other well against it
+fn prefers(l: &NineKeyLetters, board: &Rows, typed: &str, at: usize, (dx, dy): (f32, f32), near: &str, far: &str) {
+    let s = T9Segmenter::new(&[], false, l, true);
+    let keys = on(l, typed);
+    let mut taps = [0.5; 2];
+    taps[at] = 0.5 + dx;
+    let against = against_of(&read(&s, &keys, Some(&taps), at, tap(board, keys[at], dx, dy)), 0, 2);
+    assert!(against[near].abs() < 1e-4 && against[far] > 0.3, "{typed} {dx} {dy}: {near} over {far} in {against:?}");
+}
+
+// @Uat("PY-152")
+#[test]
+fn a_slip_reads_the_half_of_the_key_slipped_to_nearest_the_tap() {
+    let (right, left) = ((0.45, 0.0), (-0.45, 0.0));
+    for (typed, at, towards, near, far) in [
+        // UI by its I, toward OP: o, not p; by its U, toward TY: y, not t
+        ("uu", 0, right, "ou", "pu"),
+        ("uu", 0, left, "yu", "tu"),
+        // OP by its O, toward UI: i, not u; TY by its Y, toward UI: u, not i
+        ("jo", 1, left, "ji", "ju"),
+        ("jo", 1, left, "ji", "ku"),
+        ("jt", 1, right, "ju", "ji"),
+        ("lu", 0, left, "ku", "ju"),
+    ] {
+        prefers(NineKeyLetters::g14(), &g14(), typed, at, towards, near, far);
+    }
+    for (typed, at, towards, near, far) in [
+        // RT by its R, toward WE: e, not w; WE by its E, toward RT: r, not t; SD by its D, toward FG: f, not g
+        ("ri", 0, left, "ei", "wo"),
+        ("wu", 0, right, "ru", "tu"),
+        ("su", 0, right, "fu", "gu"),
+        // from keys of one letter: P by its left, toward IO, o, not i; U by its right, toward IO, i, not o
+        ("yp", 1, left, "yo", "yi"),
+        ("pu", 1, right, "pi", "po"),
+    ] {
+        prefers(NineKeyLetters::g18(), &g18(), typed, at, towards, near, far);
+    }
+}
+
+// @Uat("PY-152")
+#[test]
+fn a_slip_up_or_down_goes_by_where_across_the_key_the_tap_fell() {
+    let l = NineKeyLetters::g14();
+    // UI tapped at its bottom, onto JK right under it: by its right, k; by its left, j; in the middle neither
+    prefers(l, &g14(), "uu", 0, (0.3, 0.45), "ku", "ju");
+    prefers(l, &g14(), "uu", 0, (-0.3, 0.45), "ju", "ku");
+    let s = T9Segmenter::new(&[], false, l, true);
+    let keys = on(l, "uu");
+    let middle = against_of(&read(&s, &keys, Some(&[0.5, 0.5]), 0, tap(&g14(), keys[0], 0.0, 0.45)), 0, 2);
+    assert!(middle["ju"].abs() < 1e-4 && middle["ku"].abs() < 1e-4, "{middle:?}");
+    // 18 keys: JK tapped at its top, under IO (the rows' keys of other widths): over O, o; over I, i
+    prefers(NineKeyLetters::g18(), &g18(), "yj", 1, (0.4, -0.45), "yo", "yi");
+    prefers(NineKeyLetters::g18(), &g18(), "yj", 1, (-0.05, -0.45), "yi", "yo");
 }
 
 // a one-letter key's place puts a slip onto the near half of the key beside; its own place weighs nothing
