@@ -225,6 +225,62 @@ class KeyboardStyleUatTest {
         h.relayout()
     }
 
+    /** As up to API 31: the system's one configuration, changed in place and handed over again each turn. */
+    private fun turnInPlace(to: String, system: Configuration) {
+        RuntimeEnvironment.setQualifiers(to)
+        system.setTo(h.service.resources.configuration)
+        h.service.onConfigurationChanged(system)
+        h.idle()
+        h.relayout()
+    }
+
+    @Test
+    @Uat("LS-80")
+    @Config(qualifiers = "w393dp-h851dp-port-440dpi")
+    fun eachTurnIsSeenWhereTheSystemReusesItsConfiguration() {
+        prefs.setStyleDefault()
+        h.start()
+        typing()
+        val system = Configuration()
+        val upright = board().height()
+        val seen = mutableListOf<Boolean>()
+        val heights = mutableListOf<Int>()
+        try {
+            repeat(2) {
+                turnInPlace("+land", system)
+                seen += split()
+                turnInPlace("+port", system)
+                seen += split()
+                heights += board().height()
+            }
+        } finally {
+            RuntimeEnvironment.setQualifiers("+port")
+        }
+        assertEquals("split turned, whole upright, each time", listOf(true, false, true, false), seen)
+        assertEquals("upright as high as before any turn", listOf(upright, upright), heights)
+        assertEquals("what is typed kept", emptyList<String>(), ended())
+    }
+
+    @Test
+    @Uat("LS-80")
+    @Config(qualifiers = "w393dp-h851dp-port-440dpi")
+    fun floatingTurnedIsDockedAgainUprightWhereTheSystemReusesItsConfiguration() {
+        prefs.setStyle(KeyboardStyle.NORMAL, landscape = false)
+        prefs.setStyle(KeyboardStyle.FLOATING, landscape = true)
+        h.start()
+        val system = Configuration()
+        val upright = board().height()
+        try {
+            turnInPlace("+land", system)
+            assertTrue("floating turned", has(R.string.floating_keyboard_dock))
+            turnInPlace("+port", system)
+            assertFalse("docked upright", has(R.string.floating_keyboard_dock))
+            assertEquals("as high as before any turn", upright, board().height())
+        } finally {
+            RuntimeEnvironment.setQualifiers("+port")
+        }
+    }
+
     // after a turn the toggles write the shape the new view was made on
     @Test
     @Uat("LS-42")
