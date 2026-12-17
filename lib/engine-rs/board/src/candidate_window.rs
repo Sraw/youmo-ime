@@ -44,7 +44,7 @@ pub struct Item {
     pub comment: String,
     /// One for each code point of `text`, empty for none.
     pub readings: Vec<String>,
-    /// To read, not to click.
+    /// To read, not to click. In a card it is broken into as many rows as it takes.
     pub faint: bool,
 }
 
@@ -114,6 +114,7 @@ const FAINT: i32 = 0x60;
 // a line's height whatever characters it has
 const FACE: &str = "中";
 const CUT: &str = "…";
+const ENDS: [char; 14] = ['。', '，', '、', '；', '：', '！', '？', '」', '』', '》', '”', '’', '）', '…'];
 
 struct Pen<'a> {
     m: &'a dyn TextMeasurer,
@@ -174,6 +175,9 @@ impl Pen<'_> {
             return text.to_owned();
         }
         let ends: Vec<usize> = text.char_indices().map(|c| c.0).collect();
+        if ends.is_empty() {
+            return String::new();
+        }
         let cut = |n: usize| format!("{}{CUT}", text[..ends[n]].trim_end());
         // the longest that fits, by halves
         let (mut fits, mut over) = (0, ends.len());
@@ -191,10 +195,12 @@ impl Pen<'_> {
             now.push(c);
             if self.width(&now, weight, size) > most && now.chars().count() > 1 {
                 now.pop();
-                out.push(std::mem::take(&mut now).trim_end().to_owned());
-                if c != ' ' && c != '　' {
-                    now.push(c);
+                let mut next = if c == ' ' || c == '　' { String::new() } else { c.to_string() };
+                // no line begins with a mark that ends something
+                while next.starts_with(ENDS) && now.chars().count() > 1 {
+                    next.insert(0, now.pop().unwrap_or_default());
                 }
+                out.push(std::mem::replace(&mut now, next).trim_end().to_owned());
             }
         }
         out.extend((!now.is_empty()).then_some(now));
@@ -262,9 +268,15 @@ fn zhuyin(reading: &str) -> bool {
     reading.chars().any(|c| ('ㄅ'..='ㄯ').contains(&c))
 }
 
+// longer is never shown whole, and each measuring of it is felt
+const LONGEST: usize = 400;
+
 // a line break or the like in a phrase is drawn as a space
 fn plain(text: &str) -> String {
-    text.chars().map(|c| if c.is_control() { ' ' } else { c }).collect()
+    let mut chars = text.chars().map(|c| if c.is_control() { ' ' } else { c });
+    let mut out: String = chars.by_ref().take(LONGEST).collect();
+    out.extend(chars.next().map(|_| CUT));
+    out
 }
 
 struct Sizes {
@@ -424,7 +436,18 @@ pub fn lay_out(page: &Page, look: &Look, m: &dyn TextMeasurer, scale: f64, most:
 
     let turns = page.previous || page.next;
     let arrow = p.px(ARROW_CELL);
-    let cells: Vec<Cell> = page.items.iter().map(|i| Cell::new(&p, &s, i, most - 2.0 * side)).collect();
+    // what is drawn in each row, and the item it is of
+    let mut rows = Vec::new();
+    for (i, item) in page.items.iter().enumerate() {
+        if !(card && item.faint) {
+            rows.push((i, item.clone()));
+            continue;
+        }
+        for text in p.broken(&plain(&item.text), s.weight, s.text, most - 2.0 * side) {
+            rows.push((i, Item { text, faint: true, ..Item::default() }));
+        }
+    }
+    let cells: Vec<Cell> = rows.iter().map(|r| Cell::new(&p, &s, &r.1, most - 2.0 * side)).collect();
     let height = s.cell(&p);
     let vertical = page.vertical || card;
     let labels = if vertical { cells.iter().fold(0.0, |a: f64, c| a.max(c.label_width)) } else { 0.0 };
@@ -449,12 +472,11 @@ pub fn lay_out(page: &Page, look: &Look, m: &dyn TextMeasurer, scale: f64, most:
     let width = width.ceil();
 
     let mut under = Vec::new();
-    for (i, (c, &(x, wide, row))) in cells.iter().zip(&places).enumerate() {
+    for (((i, item), c), &(x, wide, row)) in rows.iter().zip(&cells).zip(&places) {
         let wide = if vertical { width } else { wide };
         let top = y + row as f64 * height;
         let r = Rect::new(pad + x, top, pad + x + wide, top + height);
-        let item = &page.items[i];
-        let chosen = page.highlighted == Some(i);
+        let chosen = page.highlighted == Some(*i);
         if let (true, Some(color)) = (chosen, look.fill) {
             let round = (look.fill_radius * scale).min(height / 2.0);
             under.push(Op::Fill { shape: Shape::Rect(r, [round; 4]), color, less: None });
@@ -463,10 +485,10 @@ pub fn lay_out(page: &Page, look: &Look, m: &dyn TextMeasurer, scale: f64, most:
         let ink = if item.faint { Ink { text: look.head, label: look.head, comment: look.head } } else { ink };
         c.draw(&mut p, &s, &ink, (pad + x + side, top), labels);
         if !item.faint {
-            w.targets.push((r, Target::Item(i)));
+            w.targets.push((r, Target::Item(*i)));
         }
     }
-    let rows = if places.is_empty() && !turns { 0.0 } else { row as f64 + 1.0 };
+    let high = if places.is_empty() && !turns { 0.0 } else { row as f64 + 1.0 };
     if turns {
         let top = y + row as f64 * height;
         let left = pad + width - 2.0 * arrow;
@@ -492,7 +514,7 @@ pub fn lay_out(page: &Page, look: &Look, m: &dyn TextMeasurer, scale: f64, most:
         }
     }
     w.width = width + 2.0 * pad;
-    w.height = y + rows * height + pad;
+    w.height = y + high * height + pad;
     if let Some((at, y)) = rule {
         let line = Rect::new(0.0, y, w.width, y + p.px(1.0));
         p.ops.insert(at, Op::Fill { shape: Shape::Rect(line, [0.0; 4]), color: look.edge, less: None });
@@ -744,6 +766,37 @@ mod tests {
         assert!(t.len() > 4 && w.width <= CARD_WIDEST * 14.0);
         assert_eq!(w.targets.len(), 1);
         assert_eq!(items(&w)[0].width(), w.width - 8.0);
+    }
+
+    #[test]
+    fn what_a_card_says_is_read_to_its_end() {
+        let says =
+            ["以后打字、手写、语音、联想都不再出现「你好」。", "你在「记事本」里记住的词，最近在这串键下用过 12 次"];
+        let mut items: Vec<Item> =
+            says.iter().map(|s| Item { text: s.to_string(), faint: true, ..Item::default() }).collect();
+        items.push(Item { text: "确定屏蔽".into(), ..Item::default() });
+        let w = laid(&Page { title: "你好".into(), items, vertical: true, ..Page::default() });
+        let drawn: String = texts(&w).iter().map(|t| t.0).collect();
+        assert_eq!(drawn.replace(' ', ""), format!("你好{}确定屏蔽", says.concat()).replace(' ', ""));
+        let widest =
+            texts(&w).iter().map(|t| t.1 + FixedMeasurer.measure(t.0, "", 400, 14.0).advance).fold(0.0, f64::max);
+        assert!(widest <= w.width, "{widest} {}", w.width);
+        assert!(texts(&w).iter().all(|t| !t.0.starts_with(ENDS)), "{:?}", texts(&w));
+        // the row under them is still its own item's, and under the last line
+        let [(row, Target::Item(2))] = w.targets[..] else { panic!("{:?}", w.targets) };
+        assert_eq!(row.bottom + 4.0, w.height);
+    }
+
+    #[test]
+    fn a_phrase_without_end_is_not_measured_to_its_end_and_no_room_is_no_fault() {
+        let long = "好".repeat(50_000);
+        let drawn = laid(&Page { lines: vec![long.clone()], ..page(&[&long]) });
+        let most = texts(&drawn).iter().map(|t| t.0.chars().count()).sum::<usize>();
+        assert!(most < 1_000, "{most}");
+        for (scale, width) in [(3.0, 0.0), (1.0, 0.0), (1.0, 1.0)] {
+            lay_out(&Page { title: "好".into(), ..page(&["", "好"]) }, &look(), &FixedMeasurer, scale, width);
+            lay_out(&page(&["", "好"]), &look(), &FixedMeasurer, scale, width);
+        }
     }
 
     #[test]
