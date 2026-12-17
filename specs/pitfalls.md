@@ -83,7 +83,7 @@ away once read back character for character where it was written, else let go of
 (`finishComposingText`). The read and the delete are both around the editor's own cursor
 (`deleteSurroundingText` after the span is finished, or `setComposingText("")` on the span the editor
 itself reports), never at the session's offsets, which run behind the editor's when reports come late
-(`CodeInFieldPropertyTest` found an app's letter deleted that way). The lengths read and deleted are
+(a random test once found an app's letter deleted that way). The lengths read and deleted are
 still the session's: they hold only while the editor's cursor is the one the session thinks, so a code
 is judged by a report only once the session has no write of its own still unreported (a report behind
 the latest write judges nothing), and a write an editor has not yet reported reads the field first.

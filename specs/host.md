@@ -103,7 +103,7 @@ with an `InputState` (`active`, `localIm`). `ShareInputState=All`, fcitx's defau
 
 ## The chinese-addons modules: `Punctuation`, `FullWidth`, `Chttrans`, `StatusArea`
 
-Each module hands the pipeline its hooks; register them in this order (`ChineseAddonsTest` builds it):
+Each module hands the pipeline its hooks; register them in this order (youmo-host's `tests/chinese_addons.rs` builds it):
 post hooks `fullWidth.keyHook, punctuation.hotkey, chttrans.hotkey`; result `punctuation.keyResult`;
 forward `punctuation.forwardKey`; commit filters `punctuation.commitFilter, fullWidth.commitFilter,
 chttrans.commitFilter`; output filter `chttrans.outputFilter`; context `punctuation.contextListener`.

@@ -2,7 +2,8 @@
 
 The input methods are this project's own, in Rust, replacing libime and fcitx5-chinese-addons'
 engines (the crates: [rust-engine.md](rust-engine.md)). The types below are the crate's; methods are written as Kotlin
-spells them (`sameCodes` is `same_codes`). Read an item's doc comment before changing it: most say why they are as
+spells them (`sameCodes` is `same_codes`), and a class that is no type there is the module of its work
+(`SessionFactory` is `runtime/factory.rs`). Read an item's doc comment before changing it: most say why they are as
 they are, with the measurement that decided it.
 
 ## What every Chinese input method has
@@ -146,7 +147,7 @@ its learning still its own), and handwriting and the tables keep the text before
    双拼中间简拼改 U」, dev/design/061-shuangpin-abbrev-research.md): every word behind a score of
    syllables a key doubled a key's time on a phone;
    `youmo-eval pinyin --sp-abbrev off` reads without it, `--history <words.txt>` types words before
-   the run (`TypedHistory`), without which a run reads no key alone; what asks how the user typed reads the
+   the run (`history` makes a file of the likeliest), without which a run reads no key alone; what asks how the user typed reads the
    graph without them nor slips onto a neighbouring key, `SyllableGraph.withoutOtherReadings`: whether `;` ends a syllable (`readsAfter`), and whether a code `readsWhole` (`Retype` reads a code
    so as whole syllables: on purpose, a word typed before read there by keys alone, second, is learned when picked
    as any pick, but a delete and the same keys again is no correction to it). The words a key alone reads are placed by `HabitOrder` and `HabitRanker` (`Tier.ALONE`,
@@ -241,8 +242,7 @@ its learning still its own), and handwriting and the tables keep the text before
    The first words keep their scores and order while the arcs from the start are the last decode's
    and none reads to the end. Each state's scorer context (the bigram looked up, the trigram run) is made
    once a beam and kept with a kept beam: arcs from kept positions that reach where the graph changed are
-   scored again each key, over 双拼 keys read alone from a dozen positions back (`PinyinDecoderTest`'s
-   `aKeyLooksUpNoKeptSequencesContext`).
+   scored again each key, over 双拼 keys read alone from a dozen positions back.
    `PinyinDecoder.work` counts what a decode took (arcs; steps, which guard `collectOn`; words scored
    in the search; first words scored anew, which guard the scores kept), the same on any
    machine: `youmo-eval key-work` (run by `:lib:ime-eval:uatTest`) holds a 小鹤 key on the app's data
@@ -250,7 +250,9 @@ its learning still its own), and handwriting and the tables keep the text before
    holds the keys read by where they were tapped (full pinyin, 小鹤, 九键, 14 keys, 双拼's 18, 14 and nine keys,
    大千, clean taps) to a tenth over the same input with no place (061-neighbour-correction §7.2; it was 3.5% at most; 小鹤
    with the 3000 likeliest words typed, 8% of the arcs: with none typed a key takes so little that
-   the slips' two hundred arcs are 12% of it).
+   the slips' two hundred arcs are 12% of it). `youmo-eval sp-abbreviations`, run beside it, holds 双拼's
+   abbreviations to a reading without them: every chat sentence on every keyboard, every syllable alone, and a session
+   that learns (SP-31).
 3. **Rank.** At `ModelLevel.MEDIUM` and up, `Reranker` adds the 4M sentence model's score of the
    decoder's best five whole-input readings (after the text before the cursor) to the decoder's score,
    every reading scored to its end. At `HIGH` a pinyin session's picker is `GatedPicker`: the 4M
@@ -353,7 +355,7 @@ its learning still its own), and handwriting and the tables keep the text before
    2026-11-02) at that cost. Turned off everywhere as `NoPredict("", phrase)`; deleted as a
    `PhraseForget` (event type 16), its count alone: a word of the same text (added by hand, imported, a
    table's saved, learned) is not touched, nor do the tables forget anything, so the undo chip takes it
-   back (a `Forget` would take the words with it, past an undo). A word's `Forget` leaves the phrases (C52). It takes, beside the text's own rows (its stats, uses, firsts, pending, `Mine`, pairs into and out of it), its pieces' habits of following each other in it (`LearnState.within`: a pair `prev→next`, or a first's or correction set's word after `prev`, whose `prev + next` is a stretch of the text; `LearnStateForgetTest`): 莫 then 猴 picked apart made 猴 the first after 莫 and paired them, so the next round's pieces were no correction and counted apart, and a deleted 莫猴 came first again. Each piece's own rows (its uses under its keys, its uses, firsts after other words) stay; a pair of the text's stretch learned elsewhere goes too. No new record: a `Forget` replayed means this, an older build's (or a downgrade's) less. Where nothing is learned (`Session.learning` false) the habits still rank, after no
+   back (a `Forget` would take the words with it, past an undo). A word's `Forget` leaves the phrases (C52). It takes, beside the text's own rows (its stats, uses, firsts, pending, `Mine`, pairs into and out of it), its pieces' habits of following each other in it (`LearnState.within`: a pair `prev→next`, or a first's or correction set's word after `prev`, whose `prev + next` is a stretch of the text): 莫 then 猴 picked apart made 猴 the first after 莫 and paired them, so the next round's pieces were no correction and counted apart, and a deleted 莫猴 came first again. Each piece's own rows (its uses under its keys, its uses, firsts after other words) stay; a pair of the text's stretch learned elsewhere goes too. No new record: a `Forget` replayed means this, an older build's (or a downgrade's) less. Where nothing is learned (`Session.learning` false) the habits still rank, after no
    word, and nothing is recorded. A pinned sentence the model has not as one word is put in as
    the fewest of its words. `Session.why` (为什么排在这, U-81) says a candidate's tier and uses
    under the code of the level that ranked it, a prediction's under its `pred:` code; a candidate
@@ -376,12 +378,12 @@ decoder's). At least `LongWords.TYPED` (3) syllables, one more where an initial 
 on a keyed keyboard 4 (`LongPlacing.importsTyped`; 大千's one symbol a key counts as letters). Each tree's walk is bounded
 (`MAX_WALKED`, 512 steps; 64 taken, those turned down not counted); 2 000 added and 100 000 imported cost some 10 µs a key
 (random readings of 20 syllables, far denser than real ones), 420 KB, a build of 5.5 ms warm (7.5 cold) and 3–4 ms a
-batch merged in on a desktop (`PinyinSessionLongTest.aKeysWalkIsBounded`; at 20 000: 3–6 µs, 100 KB, 3 ms). Both are made or brought
+batch merged in on a desktop (`a_keys_search_for_a_sentence_is_bounded`; at 20 000: 3–6 µs, 100 KB, 3 ms). Both are made or brought
 up to date whenever a pinyin field that learns reports its text (`FieldContext.context`: its start, and the report after a long
 sentence is learned or a list imported; unchanged, they are reused; on the fcitx thread, only where the user model is made
 already: making it reads pinyin's data), not at its first key: 99 583 imported entries of 5–12 syllables cost the first key
-27 ms on an arm64 emulator before, 79 ms at the field start now (medians of 15, the warm-up reading pinyin's data alongside;
-`EnginesImportTest.aFieldStartMakesTheLongTreesOverAModelMadeAlready`); with no model made yet the first key makes them. Each is checked again
+27 ms on an arm64 emulator before, 79 ms at the field start now (medians of 15, the warm-up reading pinyin's data alongside);
+with no model made yet the first key makes them. Each is checked again
 as found: still the user's or imported, not blocked (`blockedEntries`, a dictionary word at its node); one text in two
 readings is offered once, the user's or the most used.
 
@@ -396,7 +398,7 @@ reading under the keys typed, and pin, forget and block work as on any word; `wh
 
 Since a sentence added by hand is read with no pinyin given, `EngineAssets.MAX_WORD_CHARS` is 32; the pieces looked up
 stop at `MAX_PIECE_CHARS` (8, no dictionary word is longer), so an import of thousands of long lines makes some hundred
-short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAreBoundedByTheLongestWord`).
+short pieces a line, not every piece of it.
 
 ### Kept in sentences, taken back when deleted (U-08, U-03)
 
@@ -468,13 +470,13 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   `UserWords.nextTypedBelow`, `TypedNodes.nextBelow`) instead of looking up each of the key's 20–60 syllables;
   a reading (`Spelt.steps` in Reading.kt) walks a node's children the same way where they are few (`WALKED_PER_MATCH`),
   over every edge, each match with its child. The lattice is
-  the same either way (`PinyinDecoderTypedTest`, `ReadingSlipsTest`).
+  the same either way.
 - **The code row's readings, kept** (`PinyinSession.Shows`, every pinyin, 双拼 and 注音 session). A dictionary
   word's reading is only the graph before its end (what `SyllableGraph.sameUntil` compares: each edge's end, kind,
   matches with their flags, slips, the weights against it (`edgeAgainst`) and the input under it) and the session's fixed settings (`keysShown`, `spell`,
   the keyed keyboard), so it is kept from key to key and dropped from where the graph changed on; a user's word,
   read through the user's dictionary, is read anew each time. Whatever `shown()` or `reading()` comes to read
-  `sameUntil` must compare too (`PinyinSessionReadingsKeptTest`: random keys, places, edits, cursor moves and picks
+  `sameUntil` must compare too (`readings_kept_from_key_to_key_read_as_read_anew`: random keys, places, edits, cursor moves and picks
   on eight keyboards, held to a session reading every word anew).
 - **Across one keyboard's spellings** (U-20, D32 B; the user's rule in docs/pinyin.md 完整拼音和简拼).
   Not in the scores but in the ranking (`HabitRanker.spellings`): `SpelledForm` tells a code's keys
@@ -523,7 +525,9 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   `<name>.txt.gz.disable`; rime-frost 84.5 MiB of text to 23.6) as sources only and compiles those on into
   `merged.ymd` (`MergedDictionary`, `DictionaryCompiler`) on one thread for the process; the engine
   maps that file and never parses the texts (0.3.1 did, at each focus, and ran out of heap on 1.9M
-  words). `merged.ymd` is a cache of the sources: out of backups, free to change layout (bump
+  words). The compile runs in the keyboard's process, so what it holds is bounded whatever the words (`BUDGET` in
+  `dictionary_compiler.rs`, some tens of MB): words past it are sorted in runs written beside `merged.ymd`, merged,
+  and the file is written a section at a time, its bytes the same at any budget. `merged.ymd` is a cache of the sources: out of backups, free to change layout (bump
   `DictionaryFile.VERSION` and `MergedDictionary.REVISION`), made again from them. A stamp of the
   sources' names, sizes and times says when to compile again; a stale file is
   used until the new one is made, then the engine is reloaded. A plain `<name>.txt[.disable]` (0.3.1
@@ -777,7 +781,7 @@ are offered where nothing is learned (a password field, `Session.learning` false
   keeps the code, the place goes on `PressedKeys`' run (NaN for a syllable taken, a letter typed
   as itself, a text of several), through every edit, and `taps(from, to)` gives one value a place.
   Never learned, kept or backed up: `qk:` codes and every row are the same wherever a key was
-  tapped (`PinyinSessionTapsTest`, uatTest `Keys14UatTest`). `T9Segmenter.segment(input, taps)`
+  tapped (uatTest `Keys14UatTest`). `T9Segmenter.segment(input, taps)`
   (grouped layouts only; `Segmenter`'s default ignores taps) gives each edge, per match,
   `against = Σ max(0, ±2(at − 0.5))` over its keys of two letters, the sign by whether the
   spelling typed for that syllable (a fuzzy partner's, üe's ue: a table beside the index, three bits
@@ -958,7 +962,7 @@ setting either: it reads the codes.
   groups the app tells, `ownKeys`, rows kept, so a change of rows makes it anew; a change of `ownKeys` alone
   drops that session alone, `KeyboardPair.dropKeyed`, the field's last context told the new one), no
   abbreviations, `spell = true`, its letters `inUse` as it is made; learned under
-  `qk:<tag>` (`EnginesOwnKeysTest`). Settings naming no keyboard (none, or groups `problem` refuses):
+  `qk:<tag>`. Settings naming no keyboard (none, or groups `problem` refuses):
   `Engines` swallows those codes, what is shown left as it is (no `picked` carried), never typed as characters. The learning
   report and the learned list show a grouped kind's keys by `Kinds.keysOf` (`qk:` `filedAs`, `spk:` `grouped`).
 
@@ -1235,8 +1239,8 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   [--limit <n>]`: each sample typed a character at a time in its order with the text before as context,
   every key timed; how many strokes until each character is first (or on the first page), and with `--words`
   each dictionary word by 分词 with 1–3 strokes a character; probes time the keys the index helps least (a first
-  stroke, a leading `*`, a word, 分词 right after a whole character). `StrokeSessionPerfTest` holds a key's
-  allocation down (2 MB) on a table of the size with 10 000 user words.
+  stroke, a leading `*`, a word, 分词 right after a whole character). A key's
+  allocation was held under 2 MB on a table of the size with 10 000 user words.
 
 ## English
 
@@ -1553,7 +1557,7 @@ place. Rules that keep old files and old users working:
   older build reading a new record finds 0). Accepted edge: an older build's snapshot folded such a commit
   uncounted while its `UNDO` is still in the tail; replaying the undo takes its pairs and phrase off once
   more, at most 1 per key, floored at 0 and the entry removed
-  (`LearnLogTest.anUndoInTheTailOfAFoldedFlaggedCommitTakesItsCountsOffOnce`). A clear that
+ . A clear that
   fails on disk says so (`LearningResult.Failed`) and still saves a backup if they are on. An undo
   (`LearningOps.undo`) whose rewrite of the record failed answers `Failed` too, saving no backup: the act on disk, the
   rewrite that drops it threw (the record took no rewrite, or the disk filled in it). An act whose records were never

@@ -84,11 +84,6 @@ kover {
             rule("line coverage, whole module") {
                 minBound(78)
             }
-            rule("line coverage, every package") {
-                groupBy.set(kotlinx.kover.gradle.plugin.dsl.GroupingEntityType.PACKAGE)
-                // most of what this module holds is values and interfaces; its callers' tests reach them
-                minBound(0)
-            }
         }
     }
 }
