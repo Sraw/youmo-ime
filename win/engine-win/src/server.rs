@@ -223,7 +223,7 @@ impl Work {
         if quiet < QUIET || self.checking.is_some() {
             return Ok(());
         }
-        let store = !self.desk.typist().keeps() && self.home.learning_back();
+        let store = !self.desk.typist().keeps() && self.home.learning_back(Instant::now());
         let Some(pack) = self.arrived.take().or_else(|| store.then(|| self.home.pack().ok())?) else { return Ok(()) };
         let start = Instant::now();
         let Work { home, desk, .. } = self;
@@ -304,7 +304,7 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
                 note(format!("{connection} hello"));
             }
         }
-        if let Err(e) = work.home.keep(work.desk.typist()) {
+        if let Err(e) = work.home.keep(work.desk.typist(), Instant::now()) {
             note(format!("a setting was not kept: {e}"));
         }
         work.desk.settle()?;

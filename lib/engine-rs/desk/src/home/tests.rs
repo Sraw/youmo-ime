@@ -144,17 +144,55 @@ fn a_learning_that_cannot_be_written_is_not_opened_again_and_again() {
     std::fs::write(root.join("engine"), "").unwrap();
     let mut opened = 0;
     let mut t = h.start(0, WAIT).unwrap();
-    for _ in 0..5 {
-        assert!(!t.keeps());
-        if h.learning_back() {
+    let start = Instant::now();
+    for second in 0..=600 {
+        if h.learning_back(start + Duration::from_secs(second)) {
             t.close(1_000).unwrap();
             t = h.start(0, WAIT).unwrap();
+            assert!(!t.keeps());
             opened += 1;
         }
     }
-    assert_eq!(opened, 1);
+    assert_eq!(opened, 2, "at once, and 10 minutes after");
     t.hardware_key('n' as i32, 0, false, true).unwrap();
     assert_eq!(t.shown_now().preedit, "n");
+    // once it can be written it is back
+    std::fs::remove_file(root.join("engine")).unwrap();
+    std::fs::create_dir(root.join("engine")).unwrap();
+    assert!(h.learning_back(start + Duration::from_secs(1_200)));
+    t.close(1_000).unwrap();
+    let mut t = h.start(0, WAIT).unwrap();
+    assert!(t.keeps());
+    // and where another has it as the engine is next opened, and lets go before anyone looks
+    t.close(1_000).unwrap();
+    let mut other = home(&root).start(0, WAIT).unwrap();
+    assert!(!h.start(0, Duration::ZERO).unwrap().keeps());
+    other.close(1_000).unwrap();
+    assert!(h.learning_back(start + Duration::from_secs(1_201)));
+}
+
+#[test]
+fn a_toggle_that_could_not_be_written_is_written_later() {
+    let root = scratch("home-unkept");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b""));
+    let mut h = home(&root);
+    let mut t = h.start(0, WAIT).unwrap();
+    // a file where its folder would be
+    let conf = root.join("host-config/conf");
+    let _ = std::fs::remove_dir_all(&conf);
+    std::fs::write(&conf, "").unwrap();
+    let marks = t.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap();
+    t.toggle(marks.id).unwrap();
+    let start = Instant::now();
+    assert!(h.keep(&t, start).is_err());
+    std::fs::remove_file(&conf).unwrap();
+    h.keep(&t, start + Duration::from_secs(1)).unwrap();
+    assert!(!conf.exists(), "not with every key");
+    h.keep(&t, start + Duration::from_secs(10)).unwrap();
+    assert!(conf.exists());
+    t.close(1_000).unwrap();
+    let t = h.start(0, WAIT).unwrap();
+    assert_ne!(t.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().on, marks.on);
 }
 
 #[test]
@@ -184,7 +222,7 @@ fn what_a_toggle_set_is_there_for_the_next_engine() {
     let mut t = h.open(&pack, 0, WAIT).unwrap();
     let marks = t.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap();
     t.toggle(marks.id).unwrap();
-    h.keep(&t).unwrap();
+    h.keep(&t, Instant::now()).unwrap();
     let now = on(&t);
     t.close(1_000).unwrap();
     let t = h.open(&pack, 0, WAIT).unwrap();
@@ -199,10 +237,10 @@ fn a_second_engine_learns_in_memory_until_the_first_lets_go() {
     let pack = h.pack().unwrap();
     let mut first = h.open(&pack, 0, WAIT).unwrap();
     let second = h.open(&pack, 0, Duration::ZERO).unwrap();
-    assert!(!second.keeps() && !h.learning_back() && !h.learning_back());
+    assert!(!second.keeps() && !h.learning_back(Instant::now()));
     first.close(1_000).unwrap();
-    assert!(h.learning_back());
-    assert!(!h.learning_back(), "once");
+    assert!(h.learning_back(Instant::now()));
+    assert!(!h.learning_back(Instant::now()), "once");
     assert!(h.open(&pack, 0, WAIT).unwrap().keeps());
 }
 
@@ -233,7 +271,7 @@ fn types_until_it_is_killed() {
     for round in 0..10_000 {
         make_a_word(&mut typist, round);
         typist.hardware_key('.' as i32, youmo_host::key::KeyStates::CTRL, false, true).unwrap();
-        h.keep(&typist).unwrap();
+        h.keep(&typist, Instant::now()).unwrap();
         println!("round {round}");
     }
 }
@@ -251,7 +289,9 @@ fn killed_at_any_moment_the_learning_opens_and_never_shrinks() {
             .spawn()
             .unwrap();
         let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
-        let typing = |l: &str| l.contains("round ");
+        // some rounds in, however slow the machine is
+        let round = format!("round {}", kill / 2);
+        let typing = |l: &str| l.contains(&round);
         assert!(lines.by_ref().map_while(Result::ok).any(|l| typing(&l)), "{:?}", child.wait());
         std::thread::sleep(Duration::from_micros(kill * 2_700));
         child.kill().unwrap();

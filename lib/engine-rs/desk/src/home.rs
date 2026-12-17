@@ -14,7 +14,7 @@ use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 use youmo_engine::runtime::assets::files;
 use youmo_kept::confs::Confs;
 use youmo_kept::phrases::Phrases;
@@ -38,6 +38,9 @@ pub const LENT: [&str; 7] = [
     CHAR_SELECT,
 ];
 
+const LEARNING_AGAIN: Duration = Duration::from_secs(600);
+const KEEP_AGAIN: Duration = Duration::from_secs(10);
+
 // a file as last looked at
 type Seen = Option<(SystemTime, u64)>;
 
@@ -51,8 +54,11 @@ pub struct Home {
     settings: Seen,
     // as it was when last checked, or given to be
     dropped: Seen,
-    // an engine opened now may have the learning where the last one could not
-    learning_back: bool,
+    // when an engine was last to be opened for the learning, which was free and yet not kept
+    tried: Option<Instant>,
+    // the host's files that could not be written
+    unkept: Vec<(String, String)>,
+    failed: Option<Instant>,
 }
 
 impl Home {
@@ -73,7 +79,9 @@ impl Home {
             confs,
             settings: None,
             dropped: None,
-            learning_back: true,
+            tried: None,
+            unkept: Vec::new(),
+            failed: None,
         })
     }
 
@@ -112,7 +120,7 @@ impl Home {
 
     /// The engine over `pack`, which is then the one in use. It learns in memory alone where the learning is another
     /// process's for longer than `wait` ([Typist::keeps]). Not while a pack put in is being checked.
-    pub fn open(&self, pack: &Path, offset_ms: i32, wait: Duration) -> Result<Typist, String> {
+    pub fn open(&mut self, pack: &Path, offset_ms: i32, wait: Duration) -> Result<Typist, String> {
         let name = pack.display().to_string();
         let file = fs::File::open(pack).map_err(|e| format!("{name}: {e}"))?;
         let size = file.metadata().map_err(|e| format!("{name}: {e}"))?.len();
@@ -126,6 +134,8 @@ impl Home {
             .opener
             .open_within(file, 0, size, &name, lent.collect(), Some(&user), offset_ms, wait)?
             .ok_or("the same pack did not open before")?;
+        let left = std::mem::take(&mut self.unkept);
+        let _ = self.write(left);
         // files that do not read now are not written over either ([Home::keep])
         let mut files = self.phrases.files().unwrap_or_default();
         files.extend(self.confs.files());
@@ -133,24 +143,47 @@ impl Home {
         let dir = self.packs();
         // one put in since stays to be looked at
         packs::settle(&dir, pack, seen(&dir.join(packs::DROPPED)) == self.dropped)?;
+        if typist.keeps() {
+            self.tried = None;
+        }
         Ok(typist)
     }
 
-    /// What a key changed of the host's files, written.
-    pub fn keep(&self, typist: &Typist) -> io::Result<()> {
+    /// What a key changed of the host's files, written; what cannot be is tried again with a later one.
+    pub fn keep(&mut self, typist: &Typist, now: Instant) -> io::Result<()> {
         let changed = typist.take_files();
-        if changed.is_empty() {
+        let wait = self.failed.is_some_and(|at| now - at < KEEP_AGAIN);
+        if changed.is_empty() && (self.unkept.is_empty() || wait) {
             return Ok(());
         }
-        let phrases = self.phrases.keep(&changed);
-        phrases.and(self.confs.keep(&changed))
+        let mut all = std::mem::take(&mut self.unkept);
+        all.retain(|(path, _)| changed.iter().all(|(new, _)| new != path));
+        all.extend(changed);
+        self.write(all).inspect_err(|_| self.failed = Some(now))
     }
 
-    /// Whether to open the engine again for the learning, which the one open does not keep: once, and again each time
-    /// another process had it and let go. A folder that cannot be written is free and kept by nobody.
-    pub fn learning_back(&mut self) -> bool {
-        let free = self.learning_free();
-        std::mem::replace(&mut self.learning_back, !free) && free
+    fn write(&mut self, changed: Vec<(String, String)>) -> io::Result<()> {
+        let phrases = self.phrases.keep(&changed);
+        let confs = self.confs.keep(&changed);
+        // one that did not read is not to be written over, however often
+        if [&phrases, &confs].iter().any(|done| done.as_ref().is_err_and(|e| e.kind() != ErrorKind::InvalidData)) {
+            self.unkept = changed;
+        }
+        phrases.and(confs)
+    }
+
+    /// Whether to open the engine again for the learning, which the one open does not keep: as soon as another process
+    /// lets go of it, and then at a slow pace, as a folder that cannot be written is free too.
+    pub fn learning_back(&mut self, now: Instant) -> bool {
+        if !self.learning_free() {
+            self.tried = None;
+            return false;
+        }
+        let back = self.tried.is_none_or(|at| now - at >= LEARNING_AGAIN);
+        if back {
+            self.tried = Some(now);
+        }
+        back
     }
 
     fn learning_free(&self) -> bool {

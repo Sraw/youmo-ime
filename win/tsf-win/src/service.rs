@@ -526,7 +526,7 @@ impl TextService_Impl {
         }
         let field = self.field().filter(|_| takes);
         if field.as_ref().is_some_and(|f| f.kind.get().is_none()) {
-            self.unheard.set(self.unheard.get() || !key.up && keys::is_letter(key));
+            self.not_heard(key);
         }
         let ours = field.filter(Field::ours);
         if ours.is_none() {
@@ -549,8 +549,9 @@ impl TextService_Impl {
             self.hide();
         }
         if field.text.settled() {
-            if shows {
-                self.place(&field.text);
+            // one that cannot be placed at all would stay with what it had
+            if shows && !self.place(&field.text) {
+                self.hide();
             }
             return true;
         }
@@ -568,18 +569,16 @@ impl TextService_Impl {
         self.ask(Request::Reset { context: field.number });
     }
 
-    // The window moved to where the composition is now.
-    fn place(&self, text: &Rc<Text>) {
-        let Some(service) = self.on.borrow().as_ref().map(|on| on.service.clone()) else { return };
+    // The window moved to where the composition is now; false: the program never lets it be read.
+    fn place(&self, text: &Rc<Text>) -> bool {
+        let Some(service) = self.on.borrow().as_ref().map(|on| on.service.clone()) else { return false };
         let (context, text) = (text.context.clone(), text.clone());
         let how = TF_ES_READ | TF_ES_ASYNCDONTCARE;
         let edited = edit(&context, self.client(), how, move |cookie| {
             service.show(&text, cookie);
             Ok(())
         });
-        if let Edited::Refused(_) = edited {
-            self.hide();
-        }
+        !matches!(edited, Edited::Refused(_))
     }
 
     pub fn place_again(&self) {
@@ -735,7 +734,7 @@ impl TextService_Impl {
             let would = match self.ask(Request::WouldTake { context, key }) {
                 Some(Reply { answer: Answer::Would(would), .. }) => !self.goes_on(&key, up) && would,
                 _ => {
-                    self.unheard.set(self.unheard.get() || !up && keys::is_letter(&key));
+                    self.not_heard(&key);
                     return Ok(false);
                 }
             };
@@ -768,13 +767,20 @@ impl TextService_Impl {
                 }
                 return Ok(taken);
             }
-            self.unheard.set(self.unheard.get() || !up && keys::is_letter(&key));
+            self.not_heard(&key);
             // The engine went between the question, which said yes, and this. Not every program types a key it was told
             // is taken, so its character goes in here.
             let typed = keys::types(key.sym, key.states).filter(|_| was_up && !up);
             Ok(typed.is_some_and(|c| self.type_in(c)))
         };
         Ok(guard(key).unwrap_or(false).into())
+    }
+
+    // The key is the program's, and the engine was not told: a letter begins a word that goes on there, and any other ends it.
+    fn not_heard(&self, key: &Key) {
+        if !key.up && keys::acts(key.sym) {
+            self.unheard.set(keys::is_letter(key));
+        }
     }
 
     // Whether the key is of a word begun with no engine, which any other key ends.

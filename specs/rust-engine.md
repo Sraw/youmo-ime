@@ -758,7 +758,8 @@ per line.
   on to `youmo_tip_arm64.dll` or `youmo_tip_x64.dll` beside it. The icon is in each DLL, put there by its `build.rs`.
 - `engine-win`'s `server.rs` has one thread for the engine. It looks at `settings.json` and for a pack put in after a key or
   a focus with nothing typed, at most once a second, and opens the engine anew only after two seconds without a key: for a
-  pack, or for the learning where another process had it at the start (it then learns in memory until the lock is free). The
+  pack, or for the learning where the one open does not keep it (it then learns in memory): as soon as another process
+  lets go of the lock, and every 10 minutes where the lock is free and yet nothing can be written. The
   files Android's APK has beside the pack (emoji, 拆字, OpenCC, 自然码's aux codes, Unicode's names) lie beside
   `youmo-engine.exe`. The feature `test-key` takes packs signed with the repository's test key: dev builds alone.
   Windows' rules for files that are open: a file is renamed over one that is mapped, but no directory is moved while

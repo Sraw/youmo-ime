@@ -137,7 +137,8 @@ impl Desk {
     }
 
     /// What `ModelLevel`'s `Auto` is on this machine: `HIGH`, `MEDIUM` or `LOW`. The engine drops what is typed as its
-    /// options change, so it is told once nothing is: here, or by the first [Desk::settle] after.
+    /// options change, and cannot pick what is on show, so it is told once the desk rests: here, or by the first
+    /// [Desk::settle] after.
     pub fn set_level(&mut self, level: &str) -> Result<(), String> {
         (self.level, self.level_waits) = (level.to_owned(), true);
         self.settle()
@@ -145,8 +146,7 @@ impl Desk {
 
     /// Does what waits for nothing to be typed.
     pub fn settle(&mut self) -> Result<(), String> {
-        let now = self.typist.shown_now();
-        if self.level_waits && now.preedit.is_empty() && now.aux.is_empty() {
+        if self.level_waits && self.rests() {
             self.typist.set_options(&self.level, &self.settings.options)?;
             self.level_waits = false;
         }
@@ -387,6 +387,8 @@ impl Desk {
         if self.kind().secret {
             return;
         }
+        // pressed anew, so a shortcut's is no longer held, its release lost
+        held(&mut self.shortcut, key, || false);
         if self.seen != Some(*key) {
             let did = self.press(key);
             self.seen = Some(*key);

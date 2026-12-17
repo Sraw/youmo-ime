@@ -701,6 +701,15 @@ fn another_level_waits_for_the_word_being_typed() {
     r.desk.set_level("HIGH").unwrap();
     assert!(!r.desk.level_waits, "at once with nothing typed");
     assert!(r.desk.set_level("OTHER").is_err());
+    r.desk.set_level("HIGH").unwrap();
+    r.shown(1, told(1, false, false));
+    let offered = r.typed(1, "ni hao ni hao ").candidates;
+    let text = offered[0].text.clone();
+    r.desk.set_level("MEDIUM").unwrap();
+    assert_eq!(r.shown(1, Request::Pick { context: 1, index: 0, text: text.clone() }).commit, text);
+    r.typed(1, ",");
+    r.desk.settle().unwrap();
+    assert!(!r.desk.level_waits, "a mark ends the predictions");
 }
 
 #[test]
@@ -757,6 +766,12 @@ fn a_shortcut_held_is_one_press_and_goes_no_further() {
         assert!(r.press(1, later.0, later.1, true).taken, "its release too");
         r.tap(1, KeySyms::ESCAPE);
     }
+    // pressed again with its release lost
+    r.press(1, KeySyms::SPACE, KeyStates::SHIFT, false);
+    assert!(!r.press(1, KeySyms::SPACE, 0, false).taken);
+    let key = Key { sym: KeySyms::SPACE, repeat: true, ..Key::default() };
+    assert_eq!(r.say(1, Request::WouldTake { context: 1, key }), Some(Answer::Would(false)));
+    r.press(1, KeySyms::SPACE, 0, true);
     // one that was the program's stays so while it is held
     r.shift(1);
     assert!(!r.press(1, KeySyms::SPACE, KeyStates::SHIFT, false).taken);

@@ -184,6 +184,8 @@ struct Page {
     sink: RefCell<Option<ITextStoreACPSink>>,
     locked: Cell<bool>,
     puts_off: Cell<bool>,
+    // lets nothing be read or written, now or later
+    refuses: Cell<bool>,
     waiting: RefCell<VecDeque<u32>>,
     read_only: Cell<bool>,
     says_read_only: Cell<bool>,
@@ -286,6 +288,9 @@ impl ITextStoreACP_Impl for Store_Impl {
         let sync = flags & TS_LF_SYNC != 0;
         if self.0.read_only.get() && flags & TS_LF_READWRITE.0 == TS_LF_READWRITE.0 {
             return Ok(TS_E_READONLY);
+        }
+        if self.0.refuses.get() {
+            return Ok(E_NOTIMPL);
         }
         if self.0.puts_off.get() || self.0.locked.get() {
             if sync {
@@ -762,6 +767,34 @@ fn a_field_not_read_yet_has_its_keys_itself_as_it_may_be_a_passwords() {
         assert_eq!(p.engine.fields().last().unwrap().1, message::Field { secret, private: false });
         assert_eq!((heard_a_key(&p), p.field.text().as_str()), (!secret, if secret { "nih a " } else { "nih A" }));
     }
+}
+
+#[test]
+fn only_the_word_begun_in_a_field_not_read_yet_goes_on_as_letters() {
+    let p = Program::new();
+    p.service.focus(None, false);
+    p.field.puts_off.set(true);
+    p.service.focus(Some(&p.context), false);
+    p.types("ni ");
+    p.field.lets_in();
+    p.types("hao ");
+    assert_eq!(p.field.text(), "ni HAO");
+}
+
+#[test]
+fn a_window_is_not_lost_to_a_layout_in_which_nothing_can_be_read() {
+    let p = Program::new();
+    p.engine.model().follows = true;
+    p.types("ni ");
+    p.field.refuses.set(true);
+    // TSF itself asks for a lock before it tells of one
+    let sink: ITfTextLayoutSink = p.service.to_interface();
+    // SAFETY: as TSF calls it, with no view.
+    unsafe { sink.OnLayoutChange(&p.context, TF_LC_CHANGE, None).unwrap() };
+    assert!(p.window().is_some());
+    // what it has is old after an answer
+    p.service.toggle();
+    assert!(p.window().is_none());
 }
 
 #[test]
