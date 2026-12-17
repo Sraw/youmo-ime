@@ -1204,11 +1204,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         placeByCutout(newConfig)
         val diff = lastKnownConfig.diff(newConfig)
+        // a copy: up to API 31 it is the process's own, changed in place before the next call, which then differed in nothing
+        lastKnownConfig = Configuration(newConfig)
         // turned by 180°: nothing laid out anew, so the code and a held voice stay
-        if (diff == CONFIG_WINDOW_CONFIGURATION) {
-            lastKnownConfig = newConfig
-            return
-        }
+        if (diff == CONFIG_WINDOW_CONFIGURATION) return
         // folded, unfolded or turned: the views made anew for the new size and nothing restarted, so the code stays.
         // super's resetStateForNewConfiguration would restart input, and the restart drops it. Not what the field itself
         // holds as composing text: an app's remade screen keeps that as plain text, so it is ended as before
@@ -1218,7 +1217,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             resizeKept.resized(startedWith?.let(::resizedField), composing, SystemClock.uptimeMillis())
             rebuilding(ViewRebuild.RESIZED)
             replaceInputViews(ThemeManager.activeTheme, start = true)
-            lastKnownConfig = newConfig
             return
         }
         // the field's composing text committed, not wiped. If super restarts input the context is told twice
@@ -1239,7 +1237,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             endVoiceHold()
             super.onConfigurationChanged(newConfig)
         }
-        lastKnownConfig = newConfig
     }
 
     private val inputViewShown = InputViewShown()
