@@ -541,6 +541,18 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
         self.session.picks_by_digit()
     }
 
+    fn picks_held(&self) -> usize {
+        self.session.picks_held()
+    }
+
+    fn unfilter_rest(&mut self) -> Option<Snapshot> {
+        if self.session.picks_held() == 0 || !self.filtering() || self.has(0) {
+            return None;
+        }
+        self.end();
+        Some(self.filter_act(FilterAct::Singles(false)))
+    }
+
     fn learning(&self) -> bool {
         self.session.learning()
     }

@@ -169,6 +169,11 @@ pub trait Session {
         0
     }
 
+    /// After a pick of the start, what filters the rest is dropped if it keeps no candidate of it; None where nothing is.
+    fn unfilter_rest(&mut self) -> Option<Snapshot> {
+        None
+    }
+
     /// `handBack`: what is typed ended with nothing learned of what was not picked.
     fn hand_back(&mut self) -> HandedBack {
         let was = self.learning();

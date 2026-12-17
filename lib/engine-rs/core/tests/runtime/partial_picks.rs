@@ -8,11 +8,12 @@ use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::SHUANGPIN;
-use youmo_engine::runtime::keyboard::{PINYIN_18, SHUANGPIN_14, event, filter_key, pinyin_nine_key, stroke_key};
+use youmo_engine::runtime::keyboard::{INK, PINYIN_18, SHUANGPIN_14, event, filter_key, pinyin_nine_key, stroke_key};
 use youmo_engine::runtime::settings::{LUAN17, XIAOHE, ZIRANMA};
-use youmo_engine::session::Snapshot;
+use youmo_engine::session::{Action, InkReading, Snapshot};
 use youmo_engine::stroke::aux_code::AuxScheme;
 use youmo_engine::stroke::{FilterAct, StrokeMode};
+use youmo_engine::text::u16s;
 
 // 段长室: 丿 丿 丶, tones 4 3 4
 fn world() -> World {
@@ -322,5 +323,62 @@ fn an_aux_code_ends_with_the_pick_and_the_rest_strokes_stay() {
         act(e, FilterAct::Aux);
         let s = (0..4).map(|_| back(e)).last().unwrap();
         assert_eq!(code(&s), "短zhang 丿");
+    });
+}
+
+// what is typed goes in before the character written over it: the first candidate, then what is left
+#[test]
+fn a_first_stroke_written_puts_every_character_in() {
+    for (strokes, put) in [("ppz", "段长是"), ("pz", "段张是"), ("p", "段长是")] {
+        world().run(|e| {
+            typed(e, strokes);
+            let reading = InkReading::new(vec![u16s("好")], vec![0.0]);
+            let ink = Action::Ink { piece: e.ink_ended() + 1, reading: Some(reading) };
+            assert_eq!(text(&e.sent(PINYIN, INK, &ink).commit), put, "{strokes}");
+        });
+    }
+}
+
+#[test]
+fn a_commit_for_the_user_never_loses_what_was_picked() {
+    let commit = |e: &mut Engines<'_>, im: &str| {
+        let s = e.press(im, event::COMMIT_FIRST, 0);
+        (text(&s.commit), code(&s))
+    };
+    world().run(|e| {
+        // strokes that keep some of the rest, then none of it: dropped alone
+        for (strokes, put) in [("ppn", "段长室"), ("ppz", "段长是"), ("pphhh", "段长是")] {
+            typed(e, strokes);
+            pick(e, PINYIN, "段长");
+            assert_eq!(commit(e, PINYIN), (put.into(), "".into()), "{strokes}");
+        }
+        // a first candidate of the start alone goes on to the end, whatever was picked before it
+        typed(e, "pzz");
+        assert_eq!(commit(e, PINYIN), ("段张是".into(), "".into()));
+        typed(e, "pzz");
+        pick(e, PINYIN, "段");
+        assert_eq!(commit(e, PINYIN), ("段张是".into(), "".into()));
+        e.reset(PINYIN);
+        e.keys(PINYIN, FULL);
+        for t in [4, 3, 2] {
+            act(e, FilterAct::Tone(t));
+        }
+        pick(e, PINYIN, "段长");
+        assert_eq!(commit(e, PINYIN), ("段长是".into(), "".into()), "a tone");
+        // a rest no word reads goes in as typed
+        e.reset(PINYIN);
+        e.keys(PINYIN, "duanv");
+        pick(e, PINYIN, "段");
+        assert_eq!(commit(e, PINYIN), ("段v".into(), "".into()));
+        // nothing picked and none listed: nothing, the reset after it drops it
+        let s = typed(e, "zzz");
+        assert!(s.candidates.is_empty(), "{:?}", listed(&s));
+        assert_eq!(commit(e, PINYIN), ("".into(), "duan zhang shi 乛乛乛".into()));
+        e.keys(WUBI, &format!("z{FULL}"));
+        for c in "ppz".encode_utf16() {
+            e.press(WUBI, event::CHAR, filter_key(FilterAct::Stroke(c)));
+        }
+        pick(e, WUBI, "段长");
+        assert_eq!(commit(e, WUBI).0, "段长是");
     });
 }

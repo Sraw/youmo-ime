@@ -1060,7 +1060,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             address = address
         )
         when (resolution) {
-            PendingInputPolicy.Resolution.SelectFirstCandidate -> select(0)
+            PendingInputPolicy.Resolution.SelectFirstCandidate -> commitFirst()
             PendingInputPolicy.Resolution.CommitAsTyped -> sendKey(FcitxKeyMapping.FcitxKey_Return)
             // on fcitx's thread pool; the composing state is the main thread's. Voice's is not finished (the
             // commit replaces it); the code in the field is taken away

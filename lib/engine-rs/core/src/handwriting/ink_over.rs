@@ -186,23 +186,48 @@ impl<'d, S: Session> InkOver<'d, S> {
     }
 
     fn put_typed(&mut self) -> Snapshot {
-        let mut put = self.inner_apply(&Action::Select(0));
+        let put = self.put_all(&Action::Select(0));
+        if self.typing() { self.put_raw(&put) } else { put }
+    }
+
+    // [first] picked, then the first of what each pick leaves, till one takes nothing
+    fn put_all(&mut self, first: &Action) -> Snapshot {
+        self.unfilter();
+        let mut put = self.inner_apply(first);
         let mut picks = 1;
         while self.typing() && picks < MAX_PICKS {
+            self.unfilter();
             let before = self.inner.as_ref().map(|s| s.preedit.clone());
-            let next = self.inner_apply(&Action::Select(0));
+            let next = self.inner_apply(&Action::Pick(0));
             put = then(&put, next);
             picks += 1;
             if self.inner.as_ref().map(|s| s.preedit.clone()) == before {
                 break;
             }
         }
-        if self.typing() {
-            let raw = self.inner_apply(&Action::CommitRaw);
-            then(&put, raw)
-        } else {
-            put
+        put
+    }
+
+    // strokes left for the rest that keep none of it hold up no picked text
+    fn unfilter(&mut self) {
+        if let Some(s) = self.session.unfilter_rest() {
+            self.inner = Some(s);
         }
+    }
+
+    fn put_raw(&mut self, put: &Snapshot) -> Snapshot {
+        let raw = self.inner_apply(&Action::CommitRaw);
+        then(put, raw)
+    }
+
+    /// What is typed put in before something else goes in: the [index]th candidate, then the first of what is left.
+    /// What was picked always goes in, with the rest as typed if none reads it; nothing picked and none listed: nothing.
+    pub fn commit_first(&mut self, index: i32) -> Snapshot {
+        if !self.typing() {
+            return self.apply(&Action::Pick(index));
+        }
+        let put = self.put_all(&Action::Pick(index));
+        if self.typing() && self.session.picks_held() > 0 { self.put_raw(&put) } else { put }
     }
 
     fn types_letter(&self, action: &Action) -> bool {

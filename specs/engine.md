@@ -678,12 +678,15 @@ short pieces a line, not every piece of it.
   session's, and so does a pick that ends the input. A pick of the start alone (`StrokeFilter::picked`) uses up a tone
   and, 逐字, a stroke for each of its characters, the rest filtering what is left; 首字笔顺's strokes and the aux code end
   with it. What it used is held by `Session::picks_held` and chosen again once a Backspace takes the pick back
-  (`picks_stand`), unless a key was typed or × tapped since. A key that ends the input
+  (`picks_stand`), unless a key was typed, the cursor moved or × tapped since. A key that ends the input
   (`Session.endsInput`: punctuation, the nine keys' 0, 双拼's `;` where its `readsAfter` refuses it)
   first picks the kept first candidate, then goes to the inner session; if that pick read only part
   of the pinyin, the rest stays typed and the key is swallowed (`Keyboard` keeps a key not read
   handled while something is still composing, so the app never types it before the rest). Nothing kept leaves the bar
-  empty and Backspace takes the stroke back. The preedit is the inner one, a space, the strokes
+  empty and Backspace takes the stroke back. What goes in for the user before something else (`event::COMMIT_FIRST`, the
+  app's `commitAndReset` and `Typist::commit_first`; handwriting's first stroke alike, `InkOver::put_typed`) is the first
+  candidate, then the first of what it leaves to the end; after a pick of the start, strokes and tones that keep none of
+  the rest are dropped alone and the picked text never is. The preedit is the inner one, a space, the strokes
   (`Strokes.shown`). `youmo-eval strokes <pinyin.data> <stroke.data> <set> [--first-char] [--scheme t9]
   [--tier low|medium|high --models <dir>]` times it (the first character typed by
   the sample's exact reading, samples without one left out, an untimed warm-up first): on

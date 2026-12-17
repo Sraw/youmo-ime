@@ -1882,6 +1882,45 @@ fn a_stroke_a_character_outlasts_the_picks_of_the_characters_before_it() {
     assert!(!next.preedit.contains('丶'), "a key drops it: {next:?}");
 }
 
+// what is typed goes in for the user (a long press's symbol): a picked character never goes with strokes that keep
+// nothing of the rest, nor with a first candidate reading only part of it
+#[test]
+fn committing_the_first_puts_in_what_was_picked_and_all_that_is_left() {
+    let mut t = Typist::open(&full_pack("per-char-commit", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    t.set_options("HIGH", &options(&[("StrokeMode", "PerChar")])).unwrap();
+    let after_ting = |t: &mut Typist, strokes: [char; 3]| {
+        typed(t, "womfui");
+        for stroke in strokes {
+            t.key(Key::Stroke(stroke), true).unwrap();
+        }
+        let one =
+            t.candidates(0, 100).unwrap().iter().position(|c| c == "亭").expect("a character of the start") as i32;
+        t.pick_nth_of_all(one, false).unwrap()
+    };
+    // with none left for the rest: what it commits without strokes
+    typed(&mut t, "womfui");
+    t.key(Key::Stroke('n'), true).unwrap();
+    let one = t.candidates(0, 100).unwrap().iter().position(|c| c == "亭").expect("a character of the start") as i32;
+    assert_eq!(t.pick_nth_of_all(one, false).unwrap().preedit, "亭men shi");
+    let plain = t.commit_first(false).unwrap().commit;
+    assert!(plain.starts_with('亭') && plain.chars().count() == 3, "{plain}");
+    let left = after_ting(&mut t, ['n', 'n', 'n']);
+    assert_eq!((left.preedit.as_str(), left.candidates.len()), ("亭men shi 丶丶", 0));
+    let r = t.commit_first(false).unwrap();
+    assert_eq!((r.commit, r.preedit.as_str()), (plain, ""));
+    let left = after_ting(&mut t, ['n', 's', 's']);
+    assert_eq!((left.preedit.as_str(), left.candidates[0].as_str()), ("亭men shi 丨丨", "乫"));
+    let r = t.commit_first(false).unwrap();
+    assert!(r.commit.starts_with("亭乫") && r.commit.chars().count() == 3 && r.preedit.is_empty(), "{r:?}");
+    // nothing picked: strokes that keep nothing drop it all, as ever
+    typed(&mut t, "womfui");
+    let none = ['z'; 6].map(|s| t.key(Key::Stroke(s), true).unwrap());
+    let none = &none[5];
+    assert_eq!((none.preedit.is_empty(), none.candidates.len()), (false, 0));
+    assert_eq!(t.commit_first(true).unwrap().commit, "");
+}
+
 #[test]
 fn the_cursor_moves_in_what_is_typed() {
     let mut t = Typist::open(&pack("cursor"), None, ZONE, NOW).unwrap();

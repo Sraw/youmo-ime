@@ -376,6 +376,7 @@ class KotlinHost(
     }
 
     override suspend fun select(idx: Int, text: String?): Boolean = onHost { select(idx, text) }
+    override suspend fun commitFirst() = onHost { commitFirst() }
     override suspend fun isEmpty(): Boolean = onHost { isEmpty() }
     override suspend fun reset(drop: Boolean) = onHost { reset(drop) }
     override suspend fun dropPredictions() = onHost { dropPredictions() }

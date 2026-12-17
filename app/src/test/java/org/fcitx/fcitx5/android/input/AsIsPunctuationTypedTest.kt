@@ -14,6 +14,9 @@ import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.EngineTestData
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.keys.First
 import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.input.keys.UserList
@@ -58,6 +61,7 @@ class AsIsPunctuationTypedTest {
         when (path) {
             InputMethodCatalog.PINYIN_DATA -> ByteBuffer.wrap(pinyin)
             InputMethodCatalog.ENGLISH_DATA -> ByteBuffer.wrap(english)
+            InputMethodCatalog.STROKE_DATA -> ByteBuffer.wrap(File("build/generated/engine-tables/$path").readBytes())
             else -> throw FileNotFoundException(path)
         }
     })
@@ -76,6 +80,7 @@ class AsIsPunctuationTypedTest {
     // the host answers before the job can wait, as on a loaded machine: the job once put its text ahead of the engine's commit (.你)
     private fun answeringAtOnce(host: KotlinHost): HostApi = object : HostApi by host {
         override suspend fun select(idx: Int, text: String?) = runBlocking { host.select(idx, text) }
+        override suspend fun commitFirst() = runBlocking { host.commitFirst() }
         override suspend fun reset(drop: Boolean) = runBlocking { host.reset(drop) }
     }
 
@@ -127,6 +132,24 @@ class AsIsPunctuationTypedTest {
         typeLetters("ni")
         h.longPress(comma()!!, pick = ".")
         host.until("你. typed", { h.field.text.toString() }) { h.field.text.toString() == "你." }
+    }
+
+    // strokes left after a pick that keep none of the rest: what was picked goes in all the same
+    @Test
+    @Uat("PY-347")
+    fun whatWasPickedGoesInWithAllThatIsLeft() {
+        commaList(marked = true)
+        on(InputMethodCatalog.PINYIN)
+        h.service.postFcitxJob { setImOptions(InputMethodCatalog.PINYIN, mapOf(EngineSettings.STROKE_MODE to EngineSettings.STROKE_PER_CHAR)) }
+        for (c in "nihao") h.tap(h.keys().first { it.label.equals(c.toString(), ignoreCase = true) })
+        h.service.postFcitxJob {
+            for (stroke in "pn") sendKey(KeySyms.fromUnicode(Keyboard.strokeKey(stroke)))
+            select(getCandidates(0, 20).indexOfFirst { it.text == "你" }, "你")
+        }
+        val code = { fcitx.inputPanelCached.preedit.toString() }
+        host.until("你 picked, a stroke left", code) { code().startsWith("你") && code().endsWith("丶") }
+        h.longPress(comma()!!, pick = ".")
+        host.until("你好. typed", { h.field.text.toString() }) { h.field.text.toString() == "你好." }
     }
 
     @Test

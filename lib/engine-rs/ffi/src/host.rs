@@ -802,6 +802,10 @@ impl RustHost {
         self.run(time, |c| c.select(index, &text))
     }
 
+    pub fn commit_first(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.run(time, |c| c.commit_first())
+    }
+
     pub fn trigger_quick_phrase(&self, time: Time) -> Result<RsHostOut, EngineError> {
         self.act(time, |c| c.trigger_quick_phrase())
     }

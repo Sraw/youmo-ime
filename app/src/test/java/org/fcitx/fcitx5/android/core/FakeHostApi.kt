@@ -346,6 +346,10 @@ class FakeHostApi : HostApi {
         return idx in candidates.indices && (text == null || candidates[idx].text == text)
     }
 
+    override suspend fun commitFirst() {
+        calls += "commitFirst()"
+    }
+
     override suspend fun isEmpty() = inputPanelCached.preedit.isEmpty() && candidates.isEmpty()
 
     override suspend fun reset(drop: Boolean) {
