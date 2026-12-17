@@ -158,8 +158,9 @@ runs:
 
     # the plugins and the build scripts' classpath resolved before the job's real run, retried: Maven Central
     # and the plugin portal answer GitHub's runners 429 (rate limited) now and then ("plugin ... was not
-    # found", "could not resolve kotlin-stdlib"). No --refresh-dependencies: it fetches everything again, more
-    # requests into the same limit; the waits grow so the limit can lift
+    # found", "could not resolve kotlin-stdlib"). No --refresh-dependencies: Gradle asks every repository again by
+    # itself for what none of them had, whatever they answered, and the flag asks anew for all that was found too,
+    # more requests into the same limit; the waits grow so the limit can lift
     - name: Resolve the build's plugins
       shell: bash
       run: |
