@@ -650,8 +650,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W59 [P0] Windows：别的程序连不上管理口
 - **前提**：B0-Windows；管道名从 `HKCU\Software\Youmo\Manage` 读到。
-- **操作**：`youmo-attack.exe user manage`、`low manage <管道名>`、`container manage <管道名>`；另一个普通用户跑 `user manage <管道名>`；把 `youmo-settings.exe` 拷到别的目录运行；以管理员身份运行设置窗口。
-- **预期**：没有一个得到回答：沙盒、低权限、别的用户打不开管道，同一用户的别的程序连上就断；沙盒和低权限读不到管道名，也加不了管道的另一端；拷走的设置程序、管理员的设置窗口说连不上，后一个说要用平常的方式打开。
+- **操作**：`youmo-attack.exe user manage`、`low manage <管道名>`、`container manage <管道名>`；另一个普通用户跑 `user manage <管道名>`；把 `youmo-settings.exe` 拷到别的目录运行；结束引擎、停掉它的计划任务，再以管理员身份运行设置窗口。
+- **预期**：没有一个得到回答：沙盒、低权限、别的用户打不开管道，同一用户的别的程序连上就断；沙盒和低权限读不到管道名，也加不了管道的另一端；拷走的设置程序说连不上；管理员的设置窗口不把引擎开成管理员的，说要用平常的方式打开。
 - **Rust**：youmo-engine-win 的 `manage::tests::only_the_settings_program_is_answered`、`manage::tests::nobody_adds_an_end`（在 Windows 上）。
 
 ### HK-W60 [P1] Windows：设置窗口只有一个，菜单能打开到前面

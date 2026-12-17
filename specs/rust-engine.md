@@ -796,8 +796,8 @@ per line.
   user data. The page is `ui/`, plain modules with no build step, served from the exe, with no Tauri permission
   (`capabilities/window.json` is empty) and a CSP of its own files; it calls five commands of `main.rs`: `ask` (passed to the
   door, anything that names a file refused), `file` (Windows' own dialog, then the engine asked with what was picked),
-  `system`, `enable`, `languages`. Navigation elsewhere is refused and WebView2's background networking is off. It is refused when
-  elevated: the engine's door is for ordinary rights. Texts: `ui/android.js` is made from Android's `strings.xml` by
+  `system`, `enable`, `languages`. Navigation elsewhere is refused and WebView2's background networking is off. Elevated, it
+  starts no engine, which would have its rights, and says to be opened the ordinary way where none runs. Texts: `ui/android.js` is made from Android's `strings.xml` by
   `node win/settings/test/strings.mjs` (run it after a change of either; `strings.test.mjs` holds them together),
   `ui/own.js` has what Android does not say or says of a phone. One program at a time: a second start shows the first, at
   the page it names (`home`, `quick`). 「设置…」 in the menu of 「中」 has the engine start it.
