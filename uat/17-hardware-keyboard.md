@@ -401,9 +401,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W02 [P0] Windows：密码框里打的是字母，没有候选，也不给引擎
 - **前提**：Edge 网页的密码框；`youmo-field edit` 的第二个框（系统自己的密码框）。
-- **操作**：按 n i 空格。
-- **预期**：框里多三个点（就是「ni 」），没有候选窗，没有下划线；回到普通框照常打中文。
-- **Rust**：youmo-tip 的 `service::tests::a_passwords_keys_are_the_programs_and_the_engine_hears_none`（在 Windows 上 `cargo test`）。
+- **操作**：按 n i 空格；按 Ctrl+空格；到普通框打 n i h a o 空格，联想还显示着时点进密码框，按 a。
+- **预期**：框里多三个点（就是「ni 」），没有候选窗，没有下划线；Ctrl+空格之后图标还是「英」，回到普通框仍是「中」，照常打中文；点进密码框以后联想收起。
+- **Rust**：youmo-tip 的 `service::tests::a_passwords_keys_are_the_programs_and_the_engine_hears_none`、
+  `service::tests::nothing_stays_on_show_over_a_field_whose_keys_are_its_own`（在 Windows 上 `cargo test`）。
 
 ### HK-W03 [P0] Windows：Edge 的 InPrivate 窗口里能打字，但不学
 - **前提**：开发版（引擎带日志）；Edge 一个普通窗口、一个 InPrivate 窗口。
@@ -501,20 +502,22 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W37 [P1] Windows：Shift+空格 换全角、半角
 - **前提**：B0-Windows。
-- **操作**：没在打字时按 Shift+空格，按 1；再按 Shift+空格，按 1；按 n i，按 Shift+空格。
-- **预期**：光标下面先说「全角」，打出「１」；再说「半角」，打出「1」；打下一个字时提示就没了；打着 ni 时按，和平常的空格一样上屏，不换全角。
+- **操作**：没在打字时按 Shift+空格，按 1；再按 Shift+空格，按 1；按 n i，按 Shift+空格；没在打字时按住 Shift+空格两秒再放开。
+- **预期**：光标下面先说「全角」，打出「１」；再说「半角」，打出「1」；打下一个字时提示就没了；打着 ni 时按，和平常的空格一样上屏，不换全角；按住只换一次，框里没有多出空格。
 
 ### HK-W38 [P1] Windows：Ctrl+Shift+; 打开快速输入，Unicode 的两组键
 - **前提**：B0-Windows。
-- **操作**：按 Ctrl+Shift+;，按 s，看候选，Esc；按 Ctrl+Shift+U，按 4 f 6 0 空格；在别的程序里（Windows 11 的记事本会把 Alt 当成菜单键，焦点跑掉）按 Ctrl+Alt+Shift+U，按 d e g r e e，按空格。
-- **预期**：候选窗写着「快速输入」，s 下是颜文字，Esc 什么也不上屏；框里是「你」；「Unicode：」里第一个是「°」，空格上屏它。
+- **操作**：按住 Ctrl+Shift+; 两秒放开，按 s，看候选，Esc；按 Ctrl+Shift+U，按 4 f 6 0 空格；在别的程序里（Windows 11 的记事本会把 Alt 当成菜单键，焦点跑掉）按 Ctrl+Alt+Shift+U，按 d e g r e e，按空格。
+- **预期**：按住时「快速输入」一直开着，s 下是颜文字，Esc 什么也不上屏；框里是「你」；「Unicode：」里第一个是「°」，空格上屏它。
 
 ### HK-W39 [P1] Windows：放进文字包，好的换上，坏的不换
 - **前提**：B0-Windows。
-- **操作**：把文字包截短一半，存成 `packs\text.youmopack`，切回记事本打几个字，等几秒再打；再放进完整的文字包，打几个字，停三秒，再打 n i h a o 空格。
-- **预期**：放进坏的以后照常打字，`packs\current` 没变；放进好的以后 `packs\text.youmopack` 没了，`current` 写着新包的名字，打字照常，上屏「你好」。
+- **操作**：把文字包截短一半，存成 `packs\text.youmopack`，切回记事本打几个字，等几秒再打；再放进完整的文字包，打几个字，停三秒，再打 n i h a o 空格；
+  结束引擎，把 `current` 写的那个包中间改坏几 KB，再放进完整的文字包，打 n i h a o 空格。
+- **预期**：放进坏的以后照常打字，`packs\current` 没变；放进好的以后 `packs\text.youmopack` 没了，`current` 写着新包的名字，打字照常，上屏「你好」；在用的包坏了时，引擎用放进来的那个，
+  一分钟内又能打字。
 
 ### HK-W40 [P1] Windows：联想，显示着时 - 是符号
 - **前提**：B0-Windows。
-- **操作**：按 n i h a o 空格，看候选窗；按 -。
-- **预期**：上屏后光标下面的候选窗里是联想的词；按 - 框里是「你好-」，联想收起。
+- **操作**：按 n i h a o 空格，看候选窗；按 -；再按 n i h a o 空格，按 1。
+- **预期**：上屏后光标下面的候选窗里是联想的词，前面没有序号；按 - 框里是「你好-」，联想收起；按 1 打出「1」。
