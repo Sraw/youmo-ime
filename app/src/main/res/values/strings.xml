@@ -2031,7 +2031,7 @@
     <string name="layout_finding_scroll_tight">The scroll list is too tight: an item is under 20 dp; lower show= or make it wider</string>
     <string name="word_offer">Remember “%1$s”? Code %2$s</string>
     <string name="word_offer_mine">Remember “%1$s”?</string>
-    <string name="word_offer_which">Remember which?</string>
+    <string name="word_offer_which">Remember?</string>
     <string name="word_offer_said">Can remember: %1$s, %2$s code %3$s</string>
     <string name="word_remembered">Remembered “%1$s”: %2$s %3$s</string>
     <string name="word_offer_said_mine">Can remember: %1$s, as your word</string>

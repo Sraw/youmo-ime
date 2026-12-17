@@ -92,7 +92,7 @@
 ### TBL-11c [P1] 点错了：退格删光、提示条撤销、长按删除
 <!-- learning: U-28 U-03 -->
 - **前提**：B0-五笔。空框。
-- **操作**：照 TBL-11 记住「汪小明」，点提示条的 **撤销**；清空框，点 i i j e 看候选。清空框，点 q g y i 选「鲸」，点 l f q v（「园」），停一下，点提示条上的「鲸园 qglf」；清空框，点 q g l f，长按「鲸园」选 **删除**，看提示条，点 **撤销**，再点 q g l f。
+- **操作**：照 TBL-11 记住「汪小明」，点提示条的 **撤销**；清空框，点 i i j e 看候选。清空框，点 q g y i 选「鲸」，点 l f q v（「园」），停一下，点提示条上的 **记住**；清空框，点 q g l f，长按「鲸园」选 **删除**，看提示条，点 **撤销**，再点 q g l f。
 - **预期**：撤销后框里仍是「汪小明」，iije 的候选里没有它。qglf 里有「鲸园」；长按删除后提示「已删除」带撤销；撤销后 qglf 里又有「鲸园」。紧接着退格把记住的词删光，同样不存（JVM）。同一个输入框里撤销过的「汪小明」不再给出，所以第二个词换成「鲸园」。
 - **JVM**：`TablesUatTest.tappedByMistakeUndoneByBackspaceOrUndo`（真数据：退格删光、撤销都不存）+ ime-core `TableWordLearningTest`、`ClearRecentTableWordsTest.theWordsATableRememberedMeanwhileGoAndOlderOnesStay`（含之后做的备份）、`LearnLogTest.anOlderForgetReplayedStillDropsATablesWord`（0.6.2 的删词记录重放不让删掉的词回来）、`KeyboardTest.aWordRememberedIsToldOnce`、`TableRegistryTest.aRememberedWordIsDeletedNotForgotten`（长按是「删除」不是「忘掉学到的」）；设备上跑（撤销、长按删除）。
 
@@ -134,7 +134,7 @@
 ### TBL-11i [P1] 开着空格上屏联想词：点记住、点撤销后空格取画成首选的联想词
 <!-- learning: U-28 -->
 - **前提**：B0-五笔，**通用输入** 里打开 **空格上屏联想词**。空框。
-- **操作**：照 TBL-11 点提示条记住「汪小明」，等 1 秒，看候选栏（截图），点空格，看框。清空框，点 q g y i 选「鲸」，点 l f q v（「园」），停一下，点提示条上的「鲸园 qglf」，再点 **撤销**，等 1 秒，看候选栏（截图），点空格，看框。
+- **操作**：照 TBL-11 点提示条记住「汪小明」，等 1 秒，看候选栏（截图），点空格，看框。清空框，点 q g y i 选「鲸」，点 l f q v（「园」），停一下，点提示条上的 **记住**，再点 **撤销**，等 1 秒，看候选栏（截图），点空格，看框。
 - **预期**：点了「记住」以后、点了「撤销」以后，候选栏都是联想，第一个联想词画成首选的样子；空格上屏的就是画成首选的那个：框里是「汪小明」加它、「鲸园」加它，后面没有空格。
 - **JVM**：ime-core `TableWordLearningTest.theTapAndItsUndoKeepTheSpaceMarks`（点记住、点撤销后候选栏照样标出空格取第一个联想词）、`TableWordLearningTest.aTapAfterASelfCommitLeavesTheSpaceToTakeThePrediction`（最后一个字是自动上屏的（鲸园的「园」lfqv）也一样：点记住是一次点按，不是自动上屏）、`TableWordLearningTest.aSpaceTakesThePredictionShownOnlyWithTheSwitchOn`、`TableWordLearningTest.aStaleTapLeavesTheSpaceAfterATakenPredictionASpace`（空格取了联想词以后再点已过时的提示条、什么也没记住，下一个空格照样是空格；只在 JVM 上断言）；设备上跑。
 

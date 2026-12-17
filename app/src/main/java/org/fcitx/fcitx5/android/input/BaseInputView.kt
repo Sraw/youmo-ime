@@ -238,7 +238,7 @@ abstract class BaseInputView(
         // another notice: a word offer waiting is not shown over it
         removeCallbacks(offerDue)
         offerGate.noticed()
-        offerShown = choices.isNotEmpty()
+        offerShown = false
         val chip = undoChip ?: UndoChip(undoAnchor, theme, ::undoPlace).also {
             it.dismissed = offerGate::hidden
             undoChip = it
@@ -315,6 +315,7 @@ abstract class BaseInputView(
             val keep = choices.single().let { UndoChip.Undo(it.pick, action = R.string.voice_ask_remember_action, said = it.said) }
             notice(asked, keep, aboveKeys = true, ms = NoticeState.STAYS)
         }
+        offerShown = up
         if (up) {
             offerGate.shown(offer.id, SystemClock.uptimeMillis())
             removeCallbacks(offerSeen)

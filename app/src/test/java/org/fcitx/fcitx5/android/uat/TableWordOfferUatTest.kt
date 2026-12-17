@@ -42,6 +42,9 @@ class TableWordOfferUatTest {
 
     private val offer = WordOffer(7, listOf(OfferedWord("汪小明", "iije"), OfferedWord("小明", "ihje")))
 
+    // of one word, asked about with one button: the same notice by another way
+    private val lone = offer.copy(words = offer.words.take(1))
+
     private fun View.find(text: String): View? = when {
         this is TextView && this.text.toString() == text -> this
         this is ViewGroup -> (0 until childCount).firstNotNullOfOrNull { getChildAt(it).find(text) }
@@ -49,6 +52,9 @@ class TableWordOfferUatTest {
     }
 
     private val keep get() = h.service.getString(R.string.voice_ask_remember_action)
+
+    // the button that takes 汪小明
+    private fun button(offer: WordOffer) = if (offer.words.size == 1) keep else "汪小明 iije"
 
     private fun shown(text: String) = h.notice()?.contentView?.find(text)
 
@@ -96,10 +102,15 @@ class TableWordOfferUatTest {
 
     // the words were typed on the letters: symbols over them put the offer away, as a key would
     @Test
-    fun symbolsPutTheOfferAway() {
+    fun symbolsPutTheOfferAway() = symbolsPutAway(offer)
+
+    @Test
+    fun symbolsPutTheOneWordsQuestionAway() = symbolsPutAway(lone)
+
+    private fun symbolsPutAway(offer: WordOffer) {
         h.emit(HostEvent.WordOffer(offer))
         h.advance(WordOfferGate.PAUSE_MS)
-        assertTrue(h.noticeTexts().toString(), "小明 ihje" in h.noticeTexts())
+        assertTrue(h.noticeTexts().toString(), button(offer) in h.noticeTexts())
         h.tap(h.key("符"))
         h.advance(WordOfferGate.PAUSE_MS)
         assertNull(h.notice())
@@ -107,7 +118,13 @@ class TableWordOfferUatTest {
 
     @Test
     @Uat("TBL-11a", "TBL-11b")
-    fun noOfferWhileAFingerIsDownOverAnotherNoticeOrOnceWithdrawn() {
+    fun noOfferWhileAFingerIsDownOverAnotherNoticeOrOnceWithdrawn() = noneWhen(offer)
+
+    @Test
+    @Uat("TBL-11a", "TBL-11b")
+    fun noQuestionWhileAFingerIsDownOverAnotherNoticeOrOnceWithdrawn() = noneWhen(lone)
+
+    private fun noneWhen(offer: WordOffer) {
         val rows = listOf(
             "a finger held: timed from its lifting" to {
                 val f = h.finger(h.keyboard, h.at(h.keyboard))
@@ -116,7 +133,7 @@ class TableWordOfferUatTest {
                 val held = h.notice() == null
                 f.up(h.at(h.keyboard))
                 h.advance(WordOfferGate.PAUSE_MS)
-                held && shown("汪小明 iije") != null
+                held && shown(button(offer)) != null
             },
             "withdrawn before the pause: nothing, and not told seen" to {
                 val seen = h.api.calls.count { it == "offerShown(7)" }
@@ -137,7 +154,7 @@ class TableWordOfferUatTest {
                 h.emit(HostEvent.WordOffer(offer))
                 h.emit(HostEvent.WordRemembered(OfferedWord("汪小", "iiig")))
                 h.advance(WordOfferGate.PAUSE_MS)
-                shown("汪小明 iije") == null && h.api.calls.count { it == "offerShown(7)" } == seen
+                shown(button(offer)) == null && h.api.calls.count { it == "offerShown(7)" } == seen
             },
         )
         rows.forEach { (why, run) ->
@@ -150,7 +167,13 @@ class TableWordOfferUatTest {
     // the next key often comes as it goes up: a flash is no look, so the session may offer its words again
     @Test
     @Uat("TBL-11b")
-    fun anOfferGoneWithinASecondIsNotToldSeen() {
+    fun anOfferGoneWithinASecondIsNotToldSeen() = goneWithinASecond(offer)
+
+    @Test
+    @Uat("TBL-11b")
+    fun aQuestionGoneWithinASecondIsNotToldSeen() = goneWithinASecond(lone)
+
+    private fun goneWithinASecond(offer: WordOffer) {
         class Row(val why: String, val id: Int, val told: Boolean, val soon: () -> Unit)
         val rows = listOf(
             Row("left up", 11, told = true) {},
@@ -169,7 +192,7 @@ class TableWordOfferUatTest {
             h.field.setSelection(3)
             h.emit(HostEvent.WordOffer(offer.copy(id = row.id)))
             h.advance(WordOfferGate.PAUSE_MS)
-            assertTrue(row.why, shown("汪小明 iije") != null)
+            assertTrue(row.why, shown(button(offer)) != null)
             // a third of a second or so: the harness lays out as it goes, which takes a little time too
             h.advance(300)
             row.soon()

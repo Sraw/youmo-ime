@@ -272,6 +272,8 @@ final class CandidateBar: UIView {
         switchKey.tintColor = color("candidateText") ?? tintColor
         for b in [previousPage, nextPage] { b.setTitleColor(color("candidateText") ?? tintColor, for: .normal) }
         for b in [dropKey, expandKey] { b.tintColor = color("candidateText") ?? tintColor }
+        // an offer stays up while day turns to night
+        if notice != nil { showNotice() }
         show(shown)
     }
 
@@ -294,7 +296,7 @@ final class CandidateBar: UIView {
         let said = UILabel()
         said.text = notice.text
         said.font = .systemFont(ofSize: 14)
-        said.textColor = color("candidateComment") ?? .secondaryLabel
+        said.textColor = color("candidateText") ?? .label
         said.accessibilityIdentifier = "notice"
         // too long, the words are cut, not a button
         said.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
