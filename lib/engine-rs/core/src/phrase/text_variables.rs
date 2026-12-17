@@ -3,7 +3,7 @@
 
 use super::lunar::Lunar;
 
-/// The moment variables are filled in at, in the user's zone: what `Calendar` hands `TextVariables.kt`. The caller
+/// The moment variables are filled in at, in the user's zone: Android's `clockNumber`. The caller
 /// reads the clock, so a test or a replay sets it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Now {
@@ -56,7 +56,7 @@ pub struct TextProblem {
 }
 
 /// Date and time variables (`$name` / `${name}`, fcitx5-chinese-addons's names and the lunar ones; `$$` a `$`), filled in alike for
-/// dynamic phrases, long-press items and swipe texts (`TextVariables.kt`).
+/// dynamic phrases, long-press items and swipe texts (Android's `RustTextVariables`).
 pub struct TextVariables;
 
 const DIGITS: [char; 10] = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
