@@ -4,8 +4,8 @@ import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { describe, it, expect, TestType } from '@ohos/hypium';
 import { voiceLibraries } from 'libyoumo_voice.so';
 import {
-  Voice, voiceCpu, voiceDelete, VoiceImport, voiceImport, voicePack, voicePackState, voiceReplacing, VoiceField, voiceStamp,
-  voiceStartLine,
+  Voice, voiceCpu, voiceDelete, VoiceImport, voiceImport, voicePack, voicePackState, voiceReplacing, VoiceField,
+  voiceSpeed, voiceSpeedStop, voiceStamp, voiceStartLine,
   VoiceTalk, VoiceTurn, voiceWritingEdited, voiceWritingFormat, voiceWritingImported, voiceWritingRead
 } from 'libyoumo_ohos.so';
 import { need } from '../harness/Strict';
@@ -23,6 +23,11 @@ function context() {
 
 function silero(): ArrayBuffer {
   const bytes = context().resourceManager.getRawFileContentSync('voice/silero_vad.ort');
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+}
+
+function speedClip(): ArrayBuffer {
+  const bytes = context().resourceManager.getRawFileContentSync('voice/speed.wav');
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 }
 
@@ -151,13 +156,25 @@ export default function voiceTest() {
         });
       });
       const v = voice as Voice | undefined;
-      expect(v?.begin(null, root, FIELD, false, TALK) ?? false).assertTrue();
+      // 测速 stopped by its page, then by the user's talk, which still types all of the recording
+      let refused: string[] = [];
+      for (const stop of [() => voiceSpeedStop(), () => {
+        expect(v?.begin(null, root, FIELD, false, TALK) ?? false).assertTrue();
+      }]) {
+        const measured = voiceSpeed(root, speedClip(), 1, false).then(() => '').catch((e: Error) => e.message);
+        stop();
+        refused = refused.concat([await measured]);
+      }
+      expect(refused.join()).assertEqual('测速停了,测速停了');
       v?.clip(`${files}/clip.wav`);
       await ended;
       const typed = turns.filter((t: VoiceTurn) => t.kind === 'commit').map((t: VoiceTurn) => t.text).join('');
       hilog.info(0x5970, 'youmo', 'voice test typed: %{public}s', typed);
       expect(typed.length > 0).assertTrue();
       expect(turns.some((t: VoiceTurn) => t.kind === 'status' && t.text === '正在听…')).assertTrue();
+      // the talk's models are kept: let go for it, with no letGo
+      const speed = await voiceSpeed(root, speedClip(), 1, false);
+      expect(speed.decode).assertLarger(0);
       v?.letGo();
       voiceDelete(root);
       expect(voicePackState(root).state).assertEqual('missing');

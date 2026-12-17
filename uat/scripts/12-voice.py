@@ -1353,5 +1353,6 @@ def vo90(d):
 
 # HarmonyOS's voice: no driver says a clip there, and the app's import and settings need the data group a phone has
 HARMONY_VOICE = "manual:鸿蒙的语音手工照做（模拟器的安装没有数据组：导入、设置、写法、备份在真机上）"
-for _id in ("VO-79", "VO-80", "VO-81", "VO-82", "VO-83", "VO-84", "VO-88", "VO-89"):
+for _id in ("VO-79", "VO-80", "VO-81", "VO-82", "VO-83", "VO-84", "VO-88", "VO-89", "VO-91", "VO-92", "VO-93",
+            "VO-94"):
     case(_id, platforms="harmony", needs=HARMONY_VOICE)(lambda d: None)

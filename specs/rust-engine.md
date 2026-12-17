@@ -29,13 +29,18 @@ What stays on each platform:
   thread starts with no QoS, which only itself can set. Fun-ASR's calibration is kept by that count too, so what three
   threads taught is not read. Its talk's numbers (`voice talk:`, `voice timing:`, `voice capture:`, `voice load:`,
   `fun cpu:`, `voice threads:`: the cores allowed, their clocks, the QoS the thread got) are public in hilog, as
-  Android's `voice talk:` is in every build; a held talk's lift to its end is ArkTS's `voice: the lift to the end`.
+  Android's `voice talk:` is in every build; a talk's length and its stop to the text are ArkTS's `voice: spoke`.
   For a phone with no hdc the same is on the voice settings page, to screenshot: the last talk (ffi-ohos
   `voice_watch`: the time after the lift by stage, each decode's wall time against its threads' CPU time, cores and
   clocks, read before and after a decode with nothing running beside it; the keyboard leaves it in the data group,
   `voice-last.txt`) and 测速 (`voice_models::speed`: a bundled recording through the pack in use and plain work on 1 to
   4 threads, then on 2 and 3 whose helpers ask for the QoS too, through `YoumoSherpaOnThreadStart` and
   `fa_on_threads`; in the App and, asked by a common event, in the keyboard). No talk gives its helpers the QoS.
+  A process holds a talk's models or 测速's, never both (`voice_room::Room`): a measurement waits till the kept ones are
+  torn down, which its asking brings about; a talk's begin stops it, the microphone open at once and the models loaded
+  when the one under way is out, which an enhanced decode is within moments (`fa_abort`, also past 15 s) and the rest of
+  a run in seconds, its load being the one part nothing cuts short. The page asks every two seconds while it waits, and
+  the keyboard stops between runs once that is silent (`SpeedDesk`).
 
 ## The boundary
 

@@ -3113,7 +3113,8 @@ export interface VoiceCpu {
 export function voiceCpu(): VoiceCpu | null;
 
 /** 测速 on threads threads, the helpers of the first one's QoS if asked (asks: how many of the recognizer's threads did,
- *  asksQos: the lowest level they then had, -1 where it did not take): load and decode (its middle one) in ms, parts the
+ *  asksQos: the lowest level they then had, -1 where it did not take): load and decode (its middle one) in ms (decode
+ *  below 0: cut short, too slow), parts the
  *  enhanced pack's encoder, prompt and words (zeros the basic one's), own and others what the decoding thread and the
  *  rest had of the cores (below 0 unread), memory GB/s (threads 1 alone), cpu its features. Of plain work: mhz the
  *  slowest thread's, round a small piece each till the slowest is done and wake from telling the sleeping helpers till
@@ -3135,8 +3136,13 @@ export interface VoiceSpeed {
   cpu: string;
 }
 
-/** clip (16 kHz mono WAV) through the pack under root, then plain work, off this thread; rejects without a pack. */
+/** clip (16 kHz mono WAV) through the pack under root, then plain work, off this thread, once the models of others in
+ *  this process are gone (a talk's kept ones are let go for it); rejects, saying why for the page, without a pack, or
+ *  stopped: a talk's begin stops it too. */
 export function voiceSpeed(root: string, clip: ArrayBuffer, threads: number, asked: boolean): Promise<VoiceSpeed>;
+
+/** Every voiceSpeed called so far ends soon. */
+export function voiceSpeedStop(): void;
 
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;

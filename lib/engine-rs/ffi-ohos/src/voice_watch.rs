@@ -464,7 +464,7 @@ const PLAIN_MS: f64 = 1000.0;
 /// [begin] is each helper's first act.
 pub fn plain(threads: usize, begin: fn()) -> Plain {
     let helpers = threads.max(1) - 1;
-    let team = Team { all: helpers + 1, last: AtomicUsize::new(usize::MAX), ..Team::default() };
+    let team = Team { all: AtomicUsize::new(helpers + 1), last: AtomicUsize::new(usize::MAX), ..Team::default() };
     let run = || {
         team.meet();
         let from = clock();
@@ -473,16 +473,21 @@ pub fn plain(threads: usize, begin: fn()) -> Plain {
     };
     std::thread::scope(|s| {
         let others: Vec<_> = (0..helpers)
-            .map(|_| {
-                s.spawn(|| {
+            .map_while(|_| {
+                let helper = || {
                     begin();
                     let mhz = run();
                     team.follow();
                     team.answer();
                     mhz
-                })
+                };
+                let made = std::thread::Builder::new().spawn_scoped(s, helper);
+                made.inspect_err(|e| crate::voice_log(&format!("speed: a helper: {e}"))).ok()
             })
             .collect();
+        // a thread the system refused is not waited for: those here already would spin for it for ever
+        let helpers = others.len();
+        team.all.store(helpers + 1, Ordering::Release);
         let own = run();
         let round_us = team.lead();
         let wake_us = team.wake(helpers);
@@ -493,7 +498,7 @@ pub fn plain(threads: usize, begin: fn()) -> Plain {
 
 #[derive(Default)]
 struct Team {
-    all: usize,
+    all: AtomicUsize,
     here: AtomicUsize,
     met: AtomicUsize,
     // the round they stop after: told by its number, as one slow to leave a meeting would read a flag a round early
@@ -507,7 +512,7 @@ impl Team {
     // spinning, as ggml's threads and onnxruntime's wait for each other
     fn meet(&self) {
         let met = self.met.load(Ordering::Acquire);
-        if self.here.fetch_add(1, Ordering::AcqRel) + 1 == self.all {
+        if self.here.fetch_add(1, Ordering::AcqRel) + 1 == self.all.load(Ordering::Acquire) {
             self.here.store(0, Ordering::Relaxed);
             self.met.store(met + 1, Ordering::Release);
         } else {
@@ -911,6 +916,20 @@ mod tests {
         assert_eq!(d.len(), 1);
         assert!(d[0].ms() >= 0.0);
         assert!(take_decodes().is_empty());
+    }
+
+    #[test]
+    fn helpers_there_already_are_not_left_waiting_for_one_never_made() {
+        let team = Team { all: AtomicUsize::new(3), ..Team::default() };
+        std::thread::scope(|s| {
+            s.spawn(|| team.meet());
+            while team.here.load(Ordering::Acquire) == 0 {
+                std::thread::yield_now();
+            }
+            team.all.store(2, Ordering::Release);
+            team.meet();
+        });
+        assert_eq!(1, team.met.load(Ordering::Acquire));
     }
 
     #[test]

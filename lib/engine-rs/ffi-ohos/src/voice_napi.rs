@@ -21,6 +21,7 @@ use crate::ohos::{Engine, borrowed, failed, hilog};
 use crate::packs::{Stopped, Watch};
 use crate::voice::{self, Answer, Ask, Calibrations, Press, Start, Turn, pack, writing_page};
 use crate::voice_models::{PackLoader, SileroOdds};
+use crate::voice_room::{Measuring, ROOM, Unmeasured};
 
 /// The voice pack installed under the data group's [root]: `engine` base or fun, its version, the models' directory.
 #[napi(object)]
@@ -116,6 +117,7 @@ pub struct VoiceSpeeding {
     clip: Vec<u8>,
     threads: i32,
     asked: bool,
+    turn: Option<Measuring>,
 }
 
 impl Task for VoiceSpeeding {
@@ -124,18 +126,25 @@ impl Task for VoiceSpeeding {
 
     fn compute(&mut self) -> Result<VoiceSpeed> {
         let pack = pack::installed(youmo_pack::built::checker(), Path::new(&self.root));
-        let pack = pack.ok_or_else(|| failed("no voice pack".into()))?;
+        let unmeasured = |why: Unmeasured| failed(why.said().into());
+        let unread = |e: String| {
+            crate::voice_log(&format!("speed: {e}"));
+            unmeasured(Unmeasured::Recognition)
+        };
+        let pack = pack.ok_or_else(|| unmeasured(Unmeasured::NoPack))?;
+        let Some(mut turn) = self.turn.take() else { return Err(unmeasured(Unmeasured::Stopped)) };
         let clip: Vec<f32> =
-            voice::wav(&self.clip).map_err(failed)?.into_iter().map(|s| f32::from(s) / 32768.0).collect();
+            voice::wav(&self.clip).map_err(unread)?.into_iter().map(|s| f32::from(s) / 32768.0).collect();
         let (threads, asked) = (self.threads.clamp(1, 8), self.asked);
         // a thread of its own, as a talk's: the recognizer's helpers are made by one that asked for the QoS
         let run = move || {
             crate::voice_user_waits();
-            crate::voice_models::speed(&pack, &clip, threads, asked)
+            crate::voice_models::speed(&pack, &clip, threads, asked, &mut turn)
         };
         let made = std::thread::Builder::new().name("voice-speed".into()).spawn(run);
-        let made = made.map_err(|e| failed(e.to_string()))?.join().map_err(|_| failed("测速 panicked".into()))?;
-        let s = made.map_err(failed)?;
+        let made = made.map_err(|e| unread(e.to_string()))?;
+        let made = made.join().map_err(|_| unmeasured(Unmeasured::Recognition))?;
+        let s = made.map_err(unmeasured)?;
         Ok(VoiceSpeed {
             threads,
             asked,
@@ -161,10 +170,17 @@ impl Task for VoiceSpeeding {
 
 /// The recording [clip] (16 kHz mono WAV) through the pack under [root] on [threads] threads, then plain work on as
 /// many, off the calling thread; [asked]: the helpers ask for the same QoS as the one they help. The same in the App and
-/// in the keyboard tells a slow phone from a slow keyboard.
+/// in the keyboard tells a slow phone from a slow keyboard. One at a time in a process, and none beside a talk's models:
+/// those kept are let go for it, and a talk begun stops it. Refused saying why, for the page.
 #[napi(catch_unwind)]
 pub fn voice_speed(root: String, clip: ArrayBuffer, threads: i32, asked: bool) -> AsyncTask<VoiceSpeeding> {
-    AsyncTask::new(VoiceSpeeding { root, clip: clip.to_vec(), threads, asked })
+    AsyncTask::new(VoiceSpeeding { root, clip: clip.to_vec(), threads, asked, turn: Some(ROOM.measure()) })
+}
+
+/// Every [voice_speed] called so far ends soon, refused.
+#[napi(catch_unwind)]
+pub fn voice_speed_stop() {
+    ROOM.stop_measuring();
 }
 
 /// Changes whenever another pack, or none, is put in place: a keyboard holding models compares it at each field.
@@ -652,7 +668,7 @@ impl Voice {
             });
         });
         let loader = Arc::new(PackLoader { silero: silero.to_vec() });
-        let mut inner = voice::Voice::new(loader, notify);
+        let mut inner = voice::Voice::new(loader, notify, &ROOM);
         if let Some(path) = calibration {
             inner = inner.with_calibrations(Calibrations {
                 path: path.into(),

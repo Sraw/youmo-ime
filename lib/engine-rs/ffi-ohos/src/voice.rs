@@ -23,6 +23,7 @@ use youmo_voice::run::{
 };
 use youmo_voice::session::{VoiceHold, Zone};
 
+use crate::voice_room::{Place, Room};
 use crate::voice_watch::{self, Decode, Stage, Talked, Watch, timed};
 
 pub const SAMPLE_RATE: usize = 16_000;
@@ -613,6 +614,8 @@ pub struct Models {
     pub fun: Option<Box<dyn Fun>>,
     /// None: the polish did not load, voice typed without it.
     pub polish: Option<Polish>,
+    /// The talk's to put in; last, so they are gone before their place is another's.
+    pub place: Option<Arc<Place>>,
 }
 
 /// Reads a pack's models: on a thread of its own, the talk listening meanwhile.
@@ -791,7 +794,7 @@ struct FunThread {
 }
 
 impl FunThread {
-    fn start(mut fun: Box<dyn Fun>) -> std::io::Result<FunThread> {
+    fn start(mut fun: Box<dyn Fun>, place: Option<Arc<Place>>) -> std::io::Result<FunThread> {
         let (calls, called) = mpsc::channel::<(u64, FunCall, Sender<In>)>();
         let gate = Arc::new(Mutex::new(FunGate::default()));
         let abort = fun.aborter();
@@ -816,6 +819,8 @@ impl FunThread {
                 g.lock().unwrap_or_else(|p| p.into_inner()).running = None;
                 let _ = back.send(In::Fun(n, made, voice_watch::take_decodes()));
             }
+            drop(fun);
+            drop(place);
         })?;
         Ok(FunThread { calls, gate, abort })
     }
@@ -843,6 +848,8 @@ struct Held {
     recognizer: Option<Box<dyn Recognizer>>,
     fun: Option<FunThread>,
     polish: Option<Polish>,
+    // last, as [Models::place]
+    _place: Option<Arc<Place>>,
 }
 
 struct Talk {
@@ -855,6 +862,7 @@ struct Talk {
     out: Sender<Out>,
     notify: Notify,
     loader: Arc<dyn Loader>,
+    room: &'static Room,
     kept: Arc<Mutex<Shelf>>,
     tap: VoiceTap,
     status: CardStatus,
@@ -926,12 +934,14 @@ impl Talk {
             }
             First::Load => {
                 self.push(VoiceEvent::Loading);
-                let (loader, me, pack) = (self.loader.clone(), self.me.clone(), self.pack.clone());
+                let (loader, room, me, pack) = (self.loader.clone(), self.room, self.me.clone(), self.pack.clone());
                 let spawned = std::thread::Builder::new().name("voice-load".into()).spawn(move || {
                     // Fun-ASR's workers are made here, as their pool opens
                     crate::voice_user_waits();
+                    let place = Arc::new(room.talk());
                     let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| loader.load(&pack)));
-                    let _ = me.send(In::Loaded(made.unwrap_or(Err(Failure::NoModel))));
+                    let made = made.unwrap_or(Err(Failure::NoModel));
+                    let _ = me.send(In::Loaded(made.map(|m| Models { place: Some(place), ..m })));
                 });
                 self.loading = true;
                 if spawned.is_err() {
@@ -1157,6 +1167,8 @@ impl Talk {
     // the models, silero and what the talk learnt kept for the next talk; let go a while after if none comes
     fn shelve(mut self) {
         let calibration = self.run.calibration_after();
+        // it holds the recognizer too
+        self.stream = None;
         let mut shelf = self.kept.lock().unwrap_or_else(|p| p.into_inner());
         let mut save = None;
         if let (Some(c), Some(h)) = (calibration, self.held.as_ref())
@@ -1182,9 +1194,9 @@ impl Talk {
             file.save(engine, version, &c);
         }
         let Some((ended, keep)) = shelved else { return };
-        let kept = self.kept.clone();
+        let (kept, room) = (self.kept.clone(), self.room);
         let _ = std::thread::Builder::new().name("voice-let-go".into()).spawn(move || {
-            std::thread::sleep(Duration::from_millis(keep));
+            room.kept(Duration::from_millis(keep));
             let gone = {
                 let mut shelf = kept.lock().unwrap_or_else(|p| p.into_inner());
                 if shelf.kept.ended == ended { shelf.shelved.take() } else { None }
@@ -1196,8 +1208,9 @@ impl Talk {
 }
 
 fn held(models: Models) -> std::io::Result<Held> {
-    let fun = models.fun.map(FunThread::start).transpose()?;
-    Ok(Held { pack: models.pack, recognizer: models.recognizer, fun, polish: models.polish })
+    let place = models.place;
+    let fun = models.fun.map(|f| FunThread::start(f, place.clone())).transpose()?;
+    Ok(Held { pack: models.pack, recognizer: models.recognizer, fun, polish: models.polish, _place: place })
 }
 
 /// One keyboard's voice input: a talk at a time, its models kept between talks. Every call on the keyboard's thread,
@@ -1205,6 +1218,7 @@ fn held(models: Models) -> std::io::Result<Held> {
 pub struct Voice {
     loader: Arc<dyn Loader>,
     notify: Notify,
+    room: &'static Room,
     shelf: Arc<Mutex<Shelf>>,
     talk: Option<TalkDoor>,
     holding: Option<Holding>,
@@ -1228,8 +1242,8 @@ struct TalkDoor {
 
 impl Voice {
     /// [notify]: [Voice::turn] may have something; called from the talk's thread.
-    pub fn new(loader: Arc<dyn Loader>, notify: Notify) -> Self {
-        Voice { loader, notify, shelf: Arc::default(), talk: None, holding: None, talked: None }
+    pub fn new(loader: Arc<dyn Loader>, notify: Notify, room: &'static Room) -> Self {
+        Voice { loader, notify, room, shelf: Arc::default(), talk: None, holding: None, talked: None }
     }
 
     /// Fun-ASR's calibration kept across processes in [file].
@@ -1289,9 +1303,11 @@ impl Voice {
         self.shelf.lock().unwrap_or_else(|p| p.into_inner()).kept.polish_hinted.clone()
     }
 
-    /// A talk begins: the microphone is ArkTS's to open, its samples to [Voice::pcm]. One on still is dropped.
+    /// A talk begins: the microphone is ArkTS's to open, its samples to [Voice::pcm]. One on still is dropped, and 测速
+    /// stopped: the talk listens meanwhile, its models loaded once those measured are gone.
     pub fn begin(&mut self, mut start: Start) -> std::io::Result<()> {
         self.cancel();
+        self.room.stop_measuring();
         self.talked = None;
         let (to, inbox) = mpsc::channel();
         let (out, from) = mpsc::channel();
@@ -1340,6 +1356,7 @@ impl Voice {
             homophones: HashMap::new(),
         };
         let (loader, notify, kept, me) = (self.loader.clone(), self.notify.clone(), self.shelf.clone(), to.clone());
+        let room = self.room;
         let spawned = std::thread::Builder::new().name("voice".into()).spawn(move || {
             // silero, the base stream and the polish run here
             crate::voice_user_waits();
@@ -1355,6 +1372,7 @@ impl Voice {
                 out,
                 notify,
                 loader,
+                room,
                 kept,
                 tap: VoiceTap { state: TapState::Listening, hold: hold.is_some() },
                 status: CardStatus::default(),
@@ -2201,6 +2219,7 @@ mod tests {
                     Box::new(FakeFun { aborted: Arc::default(), calls, part_ends: Arc::default() }) as Box<dyn Fun>
                 }),
                 polish: None,
+                place: None,
             })
         }
 
@@ -2231,7 +2250,7 @@ mod tests {
     }
 
     fn voice(loader: Arc<FakeLoader>) -> Voice {
-        Voice::new(loader, Arc::new(|| {}))
+        Voice::new(loader, Arc::new(|| {}), crate::voice_room::tests::room())
     }
 
     fn tone(loud: bool) -> Vec<i16> {
@@ -2429,6 +2448,53 @@ mod tests {
     }
 
     #[test]
+    fn a_measurement_waits_for_the_kept_models_to_be_let_go() {
+        for engine in [Engine::Base, Engine::Fun] {
+            let mut v = voice(Arc::new(FakeLoader::default()));
+            v.begin(start(engine)).unwrap();
+            talk(&mut v, 10, true);
+            v.press(Press::Interrupted);
+            till_end(&mut v, &mut none);
+            till_shelved(&v);
+            let mut m = v.room.measure();
+            assert!(m.enter(), "{engine:?}");
+            assert!(v.shelf.lock().unwrap().shelved.is_none());
+        }
+    }
+
+    #[test]
+    fn a_measurement_after_a_talk_cancelled_while_loading_waits_and_its_models_are_not_kept() {
+        let loader = Arc::new(FakeLoader { load_ms: 300, ..FakeLoader::default() });
+        let mut v = voice(loader.clone());
+        v.begin(start(Engine::Base)).unwrap();
+        while loader.loads.load(Ordering::SeqCst) == 0 {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        v.cancel();
+        let at = Instant::now();
+        let mut m = v.room.measure();
+        assert!(m.enter());
+        assert!(at.elapsed() > Duration::from_millis(200), "while it loads");
+        assert!(v.shelf.lock().unwrap().shelved.is_none());
+    }
+
+    #[test]
+    fn a_talk_begun_while_measuring_stops_it_and_types_all_that_was_said() {
+        let loader = Arc::new(FakeLoader::default());
+        let mut v = voice(loader.clone());
+        let mut m = v.room.measure();
+        assert!(m.enter());
+        v.begin(start(Engine::Base)).unwrap();
+        assert!(m.stopped());
+        talk(&mut v, 10, true);
+        std::thread::sleep(Duration::from_millis(50));
+        assert_eq!(0, loader.loads.load(Ordering::SeqCst), "no second set of models");
+        drop(m);
+        v.press(Press::Interrupted);
+        assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)));
+    }
+
+    #[test]
     fn a_decode_failing_ends_the_talk_as_failed_typing_what_was_heard() {
         let loader = Arc::new(FakeLoader { breaks_at: Some(SAMPLE_RATE / 2), ..FakeLoader::default() });
         let mut v = voice(loader);
@@ -2521,7 +2587,7 @@ mod tests {
         let calls = Arc::new(AtomicUsize::new(0));
         let part_ends = Arc::new(AtomicUsize::new(0));
         let fun = FakeFun { aborted: aborted.clone(), calls: calls.clone(), part_ends: part_ends.clone() };
-        let f = FunThread::start(Box::new(fun)).unwrap();
+        let f = FunThread::start(Box::new(fun), None).unwrap();
         let (back, got) = mpsc::channel();
         f.abort(1);
         f.calls.send((1, whole_call(true), back.clone())).unwrap();
@@ -2539,7 +2605,7 @@ mod tests {
     fn an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls() {
         let calls = Arc::new(AtomicUsize::new(0));
         let fun = FakeFun { aborted: Arc::default(), calls: calls.clone(), part_ends: Arc::default() };
-        let f = FunThread::start(Box::new(fun)).unwrap();
+        let f = FunThread::start(Box::new(fun), None).unwrap();
         // a talk's three calls, aborted as it ends
         let (back, got) = mpsc::channel();
         let mut last = 0;

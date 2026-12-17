@@ -557,8 +557,8 @@
 ### VO-81 [P0] 鸿蒙：按住空格说话，松开上屏，上滑取消
 - **前提**：鸿蒙，有语音包、允许了麦克风；**设置 → 语音输入 → 怎么开始说话** 是「长按空格说话」（默认）。
 - **操作**：长按空格，出「松开 上屏 · 上滑 取消」后放录音（或说「今天天气很好」），松开；再长按空格，说着上滑过键盘高度的四分之一，看提示，松开。
-- **预期**：第一次松开后框里是说的话；第二次上滑后状态变红写「松开手指，取消输入」，松开什么都不上屏。改成「长按空格不说话」后，长按空格不开麦，松开照常是一个空格。
-- **自动**：youmo-engine-ohos `voice::tests::a_held_space_types_on_the_lift_and_drops_it_slid_up`、`the_held_finger_decides_as_android_hold_session`、`a_press_after_the_lift_cuts_the_tail_and_the_field_left_types_what_shows`、`how_to_start_follows_the_long_press_and_the_bar`。
+- **预期**：第一次松开的那一刻盖层就写「识别中…」、声音条停住不动，字出来前不跳回「正在听…」或「松开 上屏 · 上滑 取消」，然后框里是说的话；第二次上滑后状态变红写「松开手指，取消输入」，松开什么都不上屏。改成「长按空格不说话」后，长按空格不开麦，松开照常是一个空格。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `a_held_talk_says_it_is_recognizing_from_the_lift`、`a_line_of_the_listening_dequeued_after_the_lift_does_not_cover_recognizing`（松手后的状态和声音条）；hypium `a_held_talk_types_soon_after_the_lift`（真的增强包）；youmo-engine-ohos `voice::tests::a_held_space_types_on_the_lift_and_drops_it_slid_up`、`the_held_finger_decides_as_android_hold_session`、`a_press_after_the_lift_cuts_the_tail_and_the_field_left_types_what_shows`、`how_to_start_follows_the_long_press_and_the_bar`。
 
 ### VO-82 [P1] 鸿蒙：说话时光标被点走、框被清空、换了框
 - **前提**：鸿蒙，有语音包、允许了麦克风；UAT 包 `aa start … --ps uat fields` 打开的页（聊天框 `uat-chat` 的变化和选区记在 hilog，「UAT 清空」按钮像 App 发出去那样清空它，另一个框用多行框 `uat-lines`）。
@@ -593,3 +593,27 @@
 - **操作**：点 🎤，「加载中…」时点盖层结束，马上再点 🎤，说「今天天气很好」，点盖层；不到一分钟再点 🎤 说「我们走吧」，点盖层。
 - **预期**：第二次点 🎤 后「加载中…」接着变「正在听…」，模型不从头再加载一遍（hilog 里这一段 `voice load:` 只有一行）；两句都完整上屏，第二句开头不丢。
 - **自动**：youmo-engine-ohos `voice::tests::a_talk_begun_while_an_ended_one_loads_takes_its_models_and_loads_none`、`the_enhanced_voice_decodes_on_its_thread_and_types_its_text`（同一个 Fun 线程上连说两次）、`an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls`。
+
+### VO-91 [P1] 鸿蒙：上次识别写最近一次说话的时间和用时
+- **前提**：鸿蒙，有语音包、允许了麦克风、有数据组。
+- **操作**：按住空格说一句，松开，出字后到 **设置 → 语音输入** 看 **上次识别**；再各做一次、每次都回来看：点 🎤 说一句再点盖层；点 🎤 说一句后点工具栏别的按钮；点 🎤 说一句后收起键盘；按住空格说着上滑取消；点 🎤 后不说话，等它自己停。
+- **预期**：每次都换成刚才那一次，开头是说完的日期和时间，依次写「松手到出字」「点停到出字」「停下到出字」「停下到出字」「取消到出字 没出字」「停下到出字 没出字」；前四次出了字，不写「没出字」。只有数字、核、分组、电源模式和温度，没有说的内容。说完那一刻盖层马上收起，不因为写这几行多停。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`、`the_phones_state_is_a_line_with_the_last_talk`；youmo-engine-ohos `voice::tests::a_talks_numbers_are_there_once_it_ended_by_a_lift`。
+
+### VO-92 [P1] 鸿蒙：测速跑完一遍
+- **前提**：鸿蒙，幽默输入法是当前键盘，有数据组；基础语音包、增强语音包各做一遍。
+- **操作**：刚在键盘上说完一句就到 **设置 → 语音输入**，点 **测速** 的 **开始**；测着时点 **试一试灵敏度** 的 **开始**，再点一次测速的 **开始**。另做一遍：把别的输入法设成当前键盘再测。
+- **预期**：先写「正在 App 里测…」，再自己调出键盘写「正在键盘里测…」，表里 App 和键盘各 6 列（1、2、3、4、2优、3优）填满，写「测完了…」；测着时两个 **开始** 都点不动。增强包哪一列一次识别超过 15 秒，那一格写「太慢」，接着测下一列。别的输入法当键盘时 15 秒后写「键盘没有回应：先把幽默输入法设成当前键盘，再测一次」。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `the_speeds_are_rows_of_the_app_and_the_keyboard`、`a_decode_cut_short_is_told_as_too_slow`、`the_page_stops_waiting_saying_why`；youmo-engine-ohos `voice_room::tests::a_recognition_is_cut_short_at_its_time_or_by_a_stop`、`voice::tests::a_measurement_waits_for_the_kept_models_to_be_let_go`。
+
+### VO-93 [P0] 鸿蒙：测速时要说话，先听你说
+- **前提**：同 VO-92。
+- **操作**：测到「正在键盘里测…」时，在那个框里点 🎤（再做一遍按住空格），马上说「今天天气很好」，停下。再点 **开始**，测到键盘时不停地说话；另外，说着话时开始测（从通知或分屏回到这一页点 **开始**，键盘还在听）。
+- **预期**：盖层马上出来、麦克风马上开，最多等正在测的那一种收尾（写着「加载中…」），说的话一个字不少地上屏，不提示「测完再说话」；页面写「你在键盘上说话了，测速停了：说完可以再测一次」，已经测出的列还在。说着话时开始的，页面写「键盘正在听你说话，说完就接着测…」，说完自己接着测。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `the_users_talk_comes_before_the_measuring`、`the_page_says_what_the_keyboard_is_at_while_it_waits`；youmo-engine-ohos `voice::tests::a_talk_begun_while_measuring_stops_it_and_types_all_that_was_said`、`voice_room::tests::a_talk_stops_those_asked_and_comes_in_once_the_running_one_is_out`；hypium `a_recording_through_the_pack_is_typed`（真的模型：开说就停测速，录音照样全打出来）。
+
+### VO-94 [P1] 鸿蒙：测速中途离开
+- **前提**：同 VO-92。
+- **操作**：在 App 里测时按返回，马上再进这一页点 **开始**；测键盘时回桌面，过十几秒看 hilog，再回到这一页，再点 **开始**；测键盘时从最近任务里划掉 App，到别的应用里点 🎤 说话。
+- **预期**：离开后最多把正在测的那一种收尾就停（hilog 不再有新的 `voice speed:`），回来时写「离开了这一页，测速停了：要测就再点一次开始」，不写超时；再点 **开始** 从头测一遍，数字只有这一次的，同一个进程里不会有两份一起跑（每种只有一行 `voice speed:`）。键盘还在收尾时写「键盘在收尾上一次测速，马上就好…」，接着自己开始。划掉 App 后键盘照常能说话。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `the_keyboard_stops_once_the_page_is_left_or_the_app_is_silent`、`a_next_asking_ends_the_one_on_and_waits_for_it`、`the_keyboard_measures_one_asking_while_the_app_asks_on`；youmo-engine-ohos `voice_room::tests::one_measurement_at_a_time`。

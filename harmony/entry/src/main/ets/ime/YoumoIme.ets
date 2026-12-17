@@ -3,7 +3,7 @@ import { InputMethodExtensionAbility, inputMethodEngine } from '@kit.IMEKit';
 import { AbilityConstant, Configuration, ConfigurationConstant, Want } from '@kit.AbilityKit';
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { onSpeedWanted } from '../common/VoiceSpeedCalls';
+import { offSpeedWanted, onSpeedWanted } from '../common/VoiceSpeedCalls';
 import { clipWatchHidden, clipWatchShown } from './ClipWatch';
 import { RealField } from './Field';
 import { HARDWARE } from './Hardware';
@@ -106,6 +106,8 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'display: %{public}s', JSON.stringify(e));
     }
+    offSpeedWanted();
+    VOICE.speed('');
     Typing.closeInk();
     Typing.close();
     if (this.panel !== undefined) {

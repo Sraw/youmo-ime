@@ -6,7 +6,7 @@ use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::{Arc, OnceLock};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use youmo_voice::choice::Heard;
 use youmo_voice::fun::talk::{FunCall, FunCallKind, FunResult};
@@ -15,6 +15,7 @@ use youmo_voice::run::{Engine, Failure, SAMPLE_RATE, VadAnswer, VadAsk, WINDOW};
 use youmo_voice::segments::SegmentResult;
 
 use crate::voice::{Fun, Loader, Models, PackAt, Polish, Recognizer, Stream, TaggerModel, Vad};
+use crate::voice_room::{Measuring, Unmeasured};
 use crate::voice_watch;
 
 type P = *const c_void;
@@ -827,7 +828,7 @@ impl Loader for PackLoader {
         };
         // voice input without the polish rather than none
         let polish = Self::polish(&dir).inspect_err(|e| crate::voice_log(&format!("polish: {e}"))).ok();
-        let models = Models { pack: pack.clone(), recognizer, fun, polish };
+        let models = Models { pack: pack.clone(), recognizer, fun, polish, place: None };
         crate::voice_numbers(&format!("voice load: engine={:?} ms={}", pack.engine, at.elapsed().as_millis()));
         Ok(models)
     }
@@ -841,7 +842,8 @@ impl Loader for PackLoader {
 #[derive(Clone, Debug, Default)]
 pub struct Speed {
     pub load_ms: f64,
-    /// A decode's middle time: 1.92 s of sound the basic pack's, the recording's first [FUN_CLIP_S] the enhanced one's.
+    /// A decode's middle time: 1.92 s of sound the basic pack's, the recording's first [FUN_CLIP_S] the enhanced one's;
+    /// below 0: not done in [FUN_MOST].
     pub decode_ms: f64,
     /// The enhanced pack's encoder, prompt and words of the last decode; zeros the basic one's.
     pub parts_ms: [f64; 3],
@@ -863,6 +865,8 @@ const SPEED_CALLS: usize = 3;
 const FUN_CLIP_S: f64 = 2.6;
 // past this no decode more is begun: a phone seconds a block would take minutes
 const SPEED_MS: f64 = 4000.0;
+// the enhanced pack's one decode, cut short past this: on three threads with one core left it took minutes
+const FUN_MOST: Duration = Duration::from_secs(15);
 // a feed of the basic pack's, less than a block: past the time, at most one more is decoded
 const SPEED_FEED: usize = SAMPLE_RATE as usize / 2;
 
@@ -875,14 +879,32 @@ extern "C" fn thread_asks() {
 }
 
 /// [clip] decoded on [threads] threads by [pack]'s recognizer, loaded for it and let go; on a thread of the caller's
-/// with the QoS a talk's have. [asked]: the helpers ask for that QoS too, which only a thread itself can.
-pub fn speed(pack: &PackAt, clip: &[f32], threads: i32, asked: bool) -> Result<Speed, String> {
+/// with the QoS a talk's have, once [turn] has come. [asked]: the helpers ask for that QoS too, which only a thread
+/// itself can.
+pub fn speed(
+    pack: &PackAt,
+    clip: &[f32],
+    threads: i32,
+    asked: bool,
+    turn: &mut Measuring,
+) -> Result<Speed, Unmeasured> {
+    if !turn.enter() {
+        return Err(Unmeasured::Stopped);
+    }
+    let turn = &*turn;
     let dir = Path::new(&pack.dir);
-    let door = door()?;
+    let failed = |of: Unmeasured| {
+        move |e: String| {
+            crate::voice_log(&format!("speed: {e}"));
+            of
+        }
+    };
+    let on = || if turn.stopped() { Err(Unmeasured::Stopped) } else { Ok(()) };
+    let door = door().map_err(failed(Unmeasured::Load))?;
     voice_watch::take_decodes();
     ASKS.store(0, Ordering::Relaxed);
     ASKS_QOS.store(i32::MAX, Ordering::Relaxed);
-    let mut made = Speed::default();
+    let (mut made, mut late) = (Speed::default(), false);
     let at = Instant::now();
     let since = |at: &Instant| at.elapsed().as_secs_f64() * 1e3;
     match pack.engine {
@@ -891,21 +913,23 @@ pub fn speed(pack: &PackAt, clip: &[f32], threads: i32, asked: bool) -> Result<S
             unsafe { (door.sherpa_on_thread_start)(asked.then_some(thread_asks as extern "C" fn())) };
             let r = PackLoader::base(dir, threads);
             unsafe { (door.sherpa_on_thread_start)(None) };
-            let mut r = r?;
+            let mut r = r.map_err(failed(Unmeasured::Load))?;
             made.load_ms = since(&at);
-            let (mut s, mut said, at) = (r.stream("", "")?, Vec::new(), Instant::now());
+            let mut s = r.stream("", "").map_err(failed(Unmeasured::Load))?;
+            let (mut said, at) = (Vec::new(), Instant::now());
             for piece in clip.chunks(SPEED_FEED) {
-                s.feed(piece, &mut said)?;
+                on()?;
+                s.feed(piece, &mut said).map_err(failed(Unmeasured::Recognition))?;
                 if since(&at) > SPEED_MS {
                     break;
                 }
             }
             if since(&at) <= SPEED_MS {
-                s.finish(youmo_voice::run::TAIL_PADDING, &mut said)?;
+                s.finish(youmo_voice::run::TAIL_PADDING, &mut said).map_err(failed(Unmeasured::Recognition))?;
             }
         }
         Engine::Fun => {
-            let mut f = PackLoader::fun(dir, threads).map_err(|e| format!("{e:?}"))?;
+            let mut f = PackLoader::fun(dir, threads).map_err(|e| failed(Unmeasured::Load)(format!("{e:?}")))?;
             made.load_ms = since(&at);
             if asked {
                 // SAFETY: the context is alive and called on this thread alone
@@ -923,17 +947,23 @@ pub fn speed(pack: &PackAt, clip: &[f32], threads: i32, asked: bool) -> Result<S
             };
             let at = Instant::now();
             for _ in 0..SPEED_CALLS {
-                f.call(&call)?;
-                if since(&at) > SPEED_MS {
+                on()?;
+                let heard = turn.bounded(FUN_MOST, f.aborter(), || f.call(&call));
+                late = heard.map_err(failed(Unmeasured::Recognition))?.is_none();
+                if late || since(&at) > SPEED_MS {
                     break;
                 }
             }
             made.parts_ms = [f.stats.enc_ms, f.stats.prefill_ms, f.stats.dec_ms].map(f64::from);
         }
     }
+    on()?;
     let decodes = voice_watch::take_decodes();
     (made.own, made.others) = voice_watch::shares(&decodes).unwrap_or((-1.0, -1.0));
     made.decode_ms = voice_watch::median(decodes.iter().map(voice_watch::Decode::ms)).unwrap_or(0.0);
+    if late {
+        made.decode_ms = -1.0;
+    }
     made.gb_s = if threads == 1 { voice_watch::memory() } else { 0.0 };
     made.asks = ASKS.load(Ordering::Relaxed);
     made.asks_qos = if made.asks == 0 { -1 } else { ASKS_QOS.load(Ordering::Relaxed) };

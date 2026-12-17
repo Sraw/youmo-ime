@@ -6,7 +6,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router } from '@kit.ArkUI';
-import { VoiceProbe, voicePackState, VoiceSpeed, voiceStartLine } from 'libyoumo_ohos.so';
+import { VoiceProbe, voicePackState, VoiceSpeed, voiceSpeedStop, voiceStartLine } from 'libyoumo_ohos.so';
 import { HOME_PAGE, VOICE_WRITING_PAGE } from '../common/InputMethods';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import {
@@ -15,8 +15,8 @@ import {
 } from '../common/Settings';
 import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
 import { VOICE_LAST } from '../common/VoiceLast';
-import { speedOf, speedRows, speedSaid } from '../common/VoiceSpeed';
-import { speedHere, speedOfKeyboard } from '../common/VoiceSpeedCalls';
+import { SPEED_IN_APP, SPEED_IN_KEYBOARD, speedOf, speedRows, speedSaid, STOPPED_LEFT } from '../common/VoiceSpeed';
+import { askSpeed, speedHere, speedOfKeyboard } from '../common/VoiceSpeedCalls';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -77,15 +77,27 @@ struct VoiceSettingsPage {
     this.load();
   }
 
+  // the App in the background too
   onPageHide(): void {
     this.stopProbe();
+    this.leaveSpeed();
   }
 
   aboutToDisappear(): void {
     this.stopProbe();
-    this.speedRun++;
+    this.leaveSpeed();
     this.probe?.close();
     this.probe = undefined;
+  }
+
+  private leaveSpeed(): void {
+    if (this.speeding.length > 0) {
+      this.speedRun++;
+      this.speeding = '';
+      this.speedStopped = STOPPED_LEFT;
+      voiceSpeedStop();
+      askSpeed('');
+    }
   }
 
   // the same work here and then in the keyboard, which is brought up for it
@@ -101,31 +113,43 @@ struct VoiceSettingsPage {
     this.speedApp = [];
     this.speedKeyboard = [];
     this.speedStopped = '';
-    this.speeding = '正在 App 里测，别离开这一页…';
+    this.speeding = SPEED_IN_APP;
+    // a talk just over leaves its models in the keyboard: two sets in memory would slow both
+    askSpeed('');
     const focus = this.getUIContext().getFocusController();
     try {
-      await speedHere(this.context().resourceManager, root, (done: VoiceSpeed[]) => {
+      await speedHere(this.context().resourceManager, root, () => !gone(), (done: VoiceSpeed[]) => {
         this.speedApp = done;
       });
       if (gone()) {
         return;
       }
-      this.speeding = '正在键盘里测，别收起键盘…';
+      this.speeding = SPEED_IN_KEYBOARD;
       // the field is drawn with the next frame
       await new Promise<void>((done: () => void) => {
         setTimeout(done, 300);
       });
       focus.requestFocus(SPEED_FIELD);
-      await speedOfKeyboard(root, `${Date.now()}`, gone, (done: VoiceSpeed[]) => {
-        this.speedKeyboard = done;
+      const stopped = await speedOfKeyboard(root, `${Date.now()}`, gone, (said: string, done: VoiceSpeed[]) => {
+        this.speeding = said;
+        // assigned only when changed: each assignment renders the rows again
+        if (done.length !== this.speedKeyboard.length) {
+          this.speedKeyboard = done;
+        }
       });
+      if (!gone()) {
+        this.speedStopped = stopped;
+      }
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'voice speed: %{public}s', (e as Error).message);
-      this.speedStopped = (e as Error).message;
+      if (!gone()) {
+        this.speedStopped = `App 里没测成：${(e as Error).message}`;
+      }
     }
     if (!gone()) {
       focus.clearFocus();
       this.speeding = '';
+      askSpeed('');
     }
   }
 
@@ -401,6 +425,8 @@ struct VoiceSettingsPage {
           Row({ space: 12 }) {
             this.titled({ title: '试一试灵敏度', summary: this.probing ? '像平常一样对着手机说一句（小声也行）' : '对着手机说一句，看每一档能不能听到' })
             Button(this.probing ? '停止' : '开始')
+              // the microphone and silero beside 测速 would be in its numbers
+              .enabled(this.speeding.length === 0)
               .onClick(() => this.probing ? this.stopProbe() : this.startProbe())
               .id('voice-sensitivity-test')
           }

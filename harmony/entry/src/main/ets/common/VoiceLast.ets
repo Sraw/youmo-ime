@@ -8,12 +8,18 @@ function seconds(ms: number): string {
   return `${(Math.max(0, ms) / 1000).toFixed(1)} s`;
 }
 
-/** [spokeMs]: the microphone open to the lift (or the tap ending it); [toTextMs]: from then to the text in, -1 for
- *  none typed; [held]: the space held; [cpu]: where its models were loaded to run, null unknown. */
-export function voiceLastLine(spokeMs: number, toTextMs: number, held: boolean, cpu: VoiceCpu | null): string {
+/** How a talk ended: the space let go, a tap, slid away, or anything else (the quiet, another button, the field or the
+ *  keyboard gone, a failure). */
+export type TalkEnd = '松手' | '点停' | '取消' | '停下';
+
+/** [at]: when it ended; [spokeMs]: the microphone open to its [end]; [toTextMs]: from then to the last of the text in,
+ *  -1 for none typed; [cpu]: where its models were loaded to run, null unknown. */
+export function voiceLastLine(at: Date, spokeMs: number, toTextMs: number, end: TalkEnd, cpu: VoiceCpu | null): string {
+  const two = (n: number): string => String(n).padStart(2, '0');
   const parts: string[] = [
+    `${at.getMonth() + 1}月${at.getDate()}日 ${two(at.getHours())}:${two(at.getMinutes())}`,
     `说话 ${seconds(spokeMs)}`,
-    `${held ? '松手' : '点停'}到出字 ${toTextMs < 0 ? '没出字' : seconds(toTextMs)}`
+    `${end}到出字 ${toTextMs < 0 ? '没出字' : seconds(toTextMs)}`
   ];
   if (cpu === null) {
     parts.push('线程和核没读到');
