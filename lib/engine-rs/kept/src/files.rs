@@ -97,7 +97,8 @@ impl Kept {
         let mut file = File::create(&new)?;
         file.write_all(bytes)?;
         written(&file)?;
-        youmo_os_file::rename(new, to)
+        // between two keys: a scanner is not waited for longer than a program waits for the next
+        youmo_os_file::rename_within(new, to, Duration::from_millis(100))
     }
 }
 

@@ -5,6 +5,7 @@
 use std::fs::File;
 use std::io;
 use std::path::Path;
+use std::time::Duration;
 
 /// The file itself, not its name: Unix's (device, inode), Windows' (volume serial, 128-bit file ID).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -67,24 +68,32 @@ impl FileId {
 /// letting it be moved, which fails the rename of it or of its directory: tried again for a few seconds, as
 /// rustup and npm do. Elsewhere `fs::rename` alone.
 pub fn rename(from: impl AsRef<Path>, to: impl AsRef<Path>) -> io::Result<()> {
+    rename_within(from, to, Duration::from_secs(3))
+}
+
+/// [rename], a scanner waited for no longer than `most`.
+pub fn rename_within(from: impl AsRef<Path>, to: impl AsRef<Path>, most: Duration) -> io::Result<()> {
     let (from, to) = (from.as_ref(), to.as_ref());
     #[cfg(windows)]
     {
-        let mut wait = std::time::Duration::from_millis(5);
-        let until = std::time::Instant::now() + std::time::Duration::from_secs(3);
+        let mut wait = Duration::from_millis(5);
+        let until = std::time::Instant::now() + most;
         loop {
             match std::fs::rename(from, to) {
                 // ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION
                 Err(e) if matches!(e.raw_os_error(), Some(5 | 32)) && std::time::Instant::now() < until => {
                     std::thread::sleep(wait);
-                    wait = (wait * 2).min(std::time::Duration::from_millis(200));
+                    wait = (wait * 2).min(Duration::from_millis(200));
                 }
                 r => return r,
             }
         }
     }
     #[cfg(not(windows))]
-    std::fs::rename(from, to)
+    {
+        let _ = most;
+        std::fs::rename(from, to)
+    }
 }
 
 /// [path], a file or a directory, opened so that `sync_all` may flush it. Windows flushes only a handle that may
@@ -158,6 +167,27 @@ mod tests {
         assert_eq!(FileId::at(dir.path()).unwrap(), FileId::at(dir.path()).unwrap(), "a directory has one too");
         fs::rename(&b, &a).unwrap();
         assert_ne!(FileId::at(&a).unwrap(), first);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_rename_waits_out_a_scanner_for_as_long_as_it_is_told() {
+        use std::os::windows::fs::OpenOptionsExt;
+        use std::time::Instant;
+        let dir = tempfile::tempdir().unwrap();
+        let (a, b) = (dir.path().join("a"), dir.path().join("b"));
+        fs::write(&a, "1").unwrap();
+        // read and write shared, not delete
+        let scans = File::options().read(true).share_mode(3).open(&a).unwrap();
+        let start = Instant::now();
+        assert!(rename_within(&a, &b, Duration::from_millis(100)).is_err());
+        assert!((100..1_000).contains(&start.elapsed().as_millis()), "{:?}", start.elapsed());
+        let lets_go = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(300));
+            drop(scans);
+        });
+        rename(&a, &b).unwrap();
+        lets_go.join().unwrap();
     }
 
     #[test]
