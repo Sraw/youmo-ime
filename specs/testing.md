@@ -20,7 +20,7 @@ compiled is not done.
 | The Rust engine | `lib/engine-rs` (`core/tests`, each module's own) | `cargo test` in it (CI too, with `cargo fmt --check` and clippy) | every rule of the engine, and its answers held to the golden files in `parity/` (specs/rust-engine.md) |
 | The engine's gates beyond those | `lib/engine-binding/src/test`, `app/src/androidTest`, `uat/tools` | `:lib:engine-binding:test` (in `verifyCore`). On the emulator: `UAT_G12=1 uat.py run …` (a debug build; each case checks through `RustEngineProbe`'s `get` that the engine loaded and mapped its files), `HostRestartWritesStressTest` (`adb shell am instrument`, its class comment) | the binding, the probe |
 | Fun-ASR golden | `lib/funasr/host-golden.sh` | the script, on a Mac with the model (`FA_MODEL_DIR` and the references its header names; not in CI) | the runtime against funasr-cli as measured: drafts off, the same text to the character; drafts on, the differences and CER; abort; a seam whose prefix is over the batch (seam-long); an encoder pack with a hyperparameter of another type (badpack) |
-| Instrumented | `app/src/androidTest` | CI (`emulator` label / weekly); locally `connectedDebugAndroidTest`, after the two packs are imported (`uat/tools/uat.py packs`, which also enables and selects this keyboard: the `Host*` tests select another enabled keyboard and wait the service out of the process themselves (`unbindThisInputMethod`), `SetupActivityDeviceTest` also takes this one off the enabled list and puts both settings back after; CI's emulator job imports through the provider alone), CI leaving out G8 (`-Pandroid.testInstrumentationRunnerArguments.notClass=org.fcitx.fcitx5.android.engine.HostRestartWritesStressTest`) for its minutes (259 s on the Mac's emulator): it is a gate run by hand, and puts back what the engine reads of the user's data (held to the same state; not the backups), so it may run in the suite | the real host, engine and keyboard (`KotlinHost`, `TestHost`): `HostTest`, `SoftKeyboardTest`, `TypingHostActivityTest`, `NativeMatrixKernelTest` (each kernel forced by `useKernel`, SDOT, MLAL and portable, held bit for bit to `MatrixKernel.JVM` over m 1–7, columns a multiple of 16 and not, −128 and extreme scales; the SDOT self-test, the affinity calls), `HostConfigTest`, `HostEnglishTest`, `HostPreeditTest`, `SetupActivityDeviceTest`, `FileUtilTest`; `EngineEvalRunner` is the device runner behind `run-on-device.sh`, logging the settings it typed with first |
+| Instrumented | `app/src/androidTest` | CI (`emulator` label / weekly); locally `connectedDebugAndroidTest`, after the two packs are imported (`uat/tools/uat.py packs`, which also enables and selects this keyboard: the `Host*` tests select another enabled keyboard and wait the service out of the process themselves (`unbindThisInputMethod`), `SetupActivityDeviceTest` also takes this one off the enabled list and puts both settings back after; CI's emulator job imports through the provider alone), CI leaving out G8 (`-Pandroid.testInstrumentationRunnerArguments.notClass=org.fcitx.fcitx5.android.engine.HostRestartWritesStressTest`) for its minutes (259 s on the Mac's emulator): it is a gate run by hand, and puts back what the engine reads of the user's data (held to the same state; not the backups), so it may run in the suite | the real host, engine and keyboard (`KotlinHost`, `TestHost`): `HostTest`, `SoftKeyboardTest`, `TypingHostActivityTest`, `NativeMatrixKernelTest` (each kernel forced by `useKernel`, SDOT, MLAL and portable, held bit for bit to `MatrixKernel.JVM` over m 1–7, columns a multiple of 16 and not, −128 and extreme scales; the SDOT self-test, the affinity calls), `HostConfigTest`, `HostEnglishTest`, `HostPreeditTest`, `SetupActivityDeviceTest`; `EngineEvalRunner` is the device runner behind `run-on-device.sh`, logging the settings it typed with first |
 | iOS | `ios/Tests` (YoumoTests, the app), `ios/UnitTests` (YoumoKeyboardTests), `ios/HarnessTests` (YoumoHarnessTests), `ios/UITests` | `ios/tools/sim-test.sh <text.youmopack> unit` (the three unit bundles in one boot: minutes), `smoke` (sim-test.sh's SMOKE, 11 UI tests), `full` (every test, sharded over simulators by `sim-test-par.sh`; before merging into a dev branch and before a release) | the harness runs the keyboard's view controller in the test's own process (HarnessHost), its document proxy a `FakeProxy` replaying the callbacks iOS was measured to make (`TestSupport/FieldNewsTable.swift`; testFieldNews holds the table to real fields, testProxySmoke holds `ProxyCases` to the real proxy through the Debug keyboard's `DebugProxy`), timers on `VirtualClock` (`KeyClock`), and Rust's own time windows (the field's `SILENT_MS` and the rest, the word offers') on it too through ffi-ios's `key_clock` port, which the keyboard gives `KeyClock.now` (`RustClock`), read never going back (`youmo_board::forward_clock`); a test moved from XCUITest keeps its name (`// @From`) and asserts what it did; XCUITest keeps the app's pages, memory, the system's own keyboard, the host's lifecycle and what is checked by its screenshots (popups, the look, sizes and one-handed); under sim-test.sh (`YOUMO_HARNESS_STRICT`) a harness test without the pack or an engine file fails rather than skips; an element's property read where there is none fails, as XCUIElement's does, and a tap lands only where a hit test reaches the element (enabled) |
 | HarmonyOS harness | `harmony/entry/src/ohosTest/ets/harness` | `harmony/tools/harness.sh` on an emulator (strict: a case that does not reach its end fails), then `uat/tools/uat.py harmony-unit` (the cases with `needs=harmonyunit`, by `// @Uat`); not in CI, before merging a change to `harmony/` or `ffi-ohos` | the keyboard's code (`Typing`, `KeyboardActs`, `Touches`) on a `FakeField` with the real engine and text pack and a virtual clock that Rust's field windows read too (`keyClockAt`): typing, taps, slides and holds on the scene's keys, the field's answers as `measure-field.py` measured them (harmony/README.md) |
 | Evaluation | `lib/ime-eval` | see below | ranking: whether the first candidate is the sentence meant |
@@ -91,7 +91,7 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   upper-casing or cutting the whole text) and `isAvailable = false` (a connection the framework closed
   after the app finished the text) are the fake's alone: a closed connection's dropped calls are the
   framework's wrapper, not `BaseInputConnection`'s, and were measured on devices (061-code-in-field M2, M3).
-  `CodeInFieldPropertyTest` drives them at random against the code in the field.
+  The golden `lib/engine-rs/parity/editing/session.tsv` drives Rust's own (`youmo-board`'s `fake`) at random against the code in the field.
   `FakeHostApi` (app test sources) cannot be held to the real engine (JNI), so keep it dumb:
   store config, record calls, simulate no input.
 - The engine's user files: `MemoryFiles` (ime-core testFixtures), a `UserFiles` in memory that
@@ -142,7 +142,7 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   buttons stacked or not. Robolectric has no status or navigation bar: a window is given as the screen's
   qualifiers. A change to a card's size or a page's top keeps it green.
 - No `@Ignore`, `.only`, skipped or placeholder tests left behind.
-- Kover: 78% lines overall in ime-core; none per package, some holding only values. New logic needs its tests.
+- Kover: 78% lines overall in ime-core. New logic needs its tests.
 
 Keeping the suite lean. In 2026-10 a one-off PIT mutation run found 22 tests that killed no
 mutant: 3 were deleted, 1 merged and 18 kept with a reason. It also found about 150 tests that
@@ -264,16 +264,15 @@ Report top-1 (and the change in samples won and lost) on at least the main, web,
 with the default reading (neighbouring keys on, both models). `release-report.sh` runs the full gate
 used for a data release: against a baseline, no gate set may lose significantly more samples than it
 wins (McNemar, Bonferroni-corrected), learning must bring back what was typed, and the candidate readings (候选词注音) must read
-`data/readings/chat.tsv` right at `ReadingsRun.GATE` (98%; `readings --gate`).
-A held candidate's card reads it as the bar does: `EnginesWordCardTest` (each keyboard's way to 银行, on the
-fixture) and `WordCardUatTest` (`:lib:ime-eval:uatTest`: the first 100 of `pinyin-chat.tsv` and every
+`data/readings/chat.tsv` right at the gate of `youmo-eval readings --gate` (98%).
+A held candidate's card reads it as the bar does: `WordCardUatTest` (`:lib:ime-eval:uatTest`: the first 100 of `pinyin-chat.tsv` and every
 `misreadings.tsv` word, both styles) hold the card's readings to `Snapshot.readings`, a code point at a time.
 
 `run-on-device.sh` runs a set through the APK's own engine on a device, for checking that the app
 decodes as the tool does (`NINE=1`: a set of digits typed as pinyin's nine keys send them; `GROUPED=14` or `18`: a
 set of pinyin's 14 or 18 keys' codes as those keys send them; `sp18`, `sp14`, `sp9`, `zy9`, `zy`: 双拼's 18, 14 and nine
 keys' and 注音九键's and 大千's alike; `HISTORY=<words.txt>`: typed on that history, pushed to the app and put in
-place of its learning record, as `pinyin --history` counts it, `HistoryLines` in ime-core for both, for timing what
+place of its learning record, as `pinyin --history` counts it, the same lines for both, for timing what
 hangs on words typed; a history from the tree is `youmo-eval history <pinyin.data> <n> <words.txt>`; `LEVEL=low|medium|high`:
 typed at that 性能档位 with no emoji, the app's put back after, into `<set>-<ime>-<level>.tsv`; a set given as a path to a `.tsv` is pushed
 and typed from the app's eval dir, for a set youmo-eval made).
@@ -299,7 +298,7 @@ there: the tests' assets are compressed, so `RustEngineFiles` takes its copy fal
 `src/test/assets`' emoji; the rest are missing). A test of the
 gate or the voice pack's notice takes one away (`TestShelves.use(text = false)`, `PacksUatTest`). The
 import's checks (signature, a file's hash, format, space, a killed import, the same pack again, voice
-before text) are `PackShelfTest`'s in ime-core, on real zips in a temporary directory; `youmo-pack`'s own tests (RFC 8032's vectors, the same refusals) and engine-binding's `RustPackShelfParityTest` (one batch of packs through both shelves: the same verdicts, files and states) hold the Rust shelf the app runs. Engine-data
+before text) are `youmo-pack`'s own tests (RFC 8032's vectors among them), on real zips in a temporary directory. Engine-data
 tests read the build's generated data (`TablesSettingsUatTest` through that text pack, `:lib:ime-eval:uatTest` directly):
 the packs are made from those same directories.
 
@@ -597,7 +596,7 @@ The `.layout` format and its check are keyboard-scene's, held alike on the JVM a
 `LayoutWriterTest`, `LayoutCheckTest` (every finding's key, by `LayoutCheck.KEYS`, said by the app's strings and the
 page's table), `LayoutCheckThreadsTest`, `ScaledRowsTest` (`split-scaled`), `PackConvertTest` (a theme pack's board made
 a layout of the user's), `ExampleLayoutsTest` (the page's examples). ime-core holds what the app decides with them:
-`LayoutImportTest` and `LayoutImportGroupedTest` (an import, its warnings and refusals), `LayoutCheckHeightsTest`,
+`LayoutImportTest` (an import, its warnings and refusals), `LayoutCheckHeightsTest`,
 `CustomLayoutFilesTest`, `CustomLayoutChoicesTest`, `ImKeyboardsTest`, `PanelLayoutsTest`, `KeyShortcutPagesTest`,
 `RenamedKeysTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
 `PopupOverridesLayoutTabTest`, `SceneLayoutsTest`, `ThemeLayoutsToListTest`, `LayoutTextsTest`, `LayoutAddMenuTest`
@@ -609,7 +608,7 @@ a layout of the user's), `ExampleLayoutsTest` (the page's examples). ime-core ho
 Every key's long press, first and marks on every keyboard is one reviewed table,
 `lib/ime-core/src/test/resources/keys-golden.tsv`: columns `keyid board state items first up down`; in `items` a
 bare text is `AsKey`, a `=` suffix `AsIs`, `#N` `Keypad(N)`, `@action` an `Action`, the row and the symbols split by `|`.
-The boards (`board`, as `KeyResolverGoldenTest.boards` names them) are pinyin full, nine, 14, 18, 双拼 nine and 18 (微软),
+The boards (`board`) are pinyin full, nine, 14, 18, 双拼 nine and 18 (微软),
 English full and nine, a theme's own groups (`theme-k18`: 0.6.0's theme maker example 薄荷 17 键's `layouts/k18.xml`, keyboard-scene's test data `mint-k17` since L8), both 注音,
 the number pad, the symbol picker, emoji, kaomoji, emoji search and the expanded candidates; the states
 `default`, `shift`, `zh` (Chinese punctuation) and `roots` (a table's roots).
@@ -618,18 +617,17 @@ the number pad, the symbol picker, emoji, kaomoji, emoji search and the expanded
   `keys-before.tsv` (kept in `dev/`, not committed with its test); the resolver wrote `keys-golden.tsv`; the two were
   diffed and every difference tied in the commit message to the design's D1–D9 / I1–I18. A later change to the
   golden table says why in its commit message.
-- `KeyResolverGoldenTest` (ime-core) holds the resolver to it; it is the only reader of the table. App
+- The resolver (`youmo-board`'s `key_resolver`) is held to `lib/engine-rs/parity/keys/key-resolver.tsv`, recorded from the
+  Kotlin one that passed this table: every key of every board as built in, and under made-up lists. Of the table itself only
+  its names are read (keyboard-scene's `BuiltInKeyDataTest`). App
   `KeysEverywhereUatTest` holds what the keyboards really pop up and draw to hand-written expectations, and
   `DisplayIsTypedUatTest` the real popups to the resolver's result: neither reads the table.
-- `GeneratorParityTest` (app test sources) held the long-press generators moved into keyboard-scene `keys/` to the old
-  ones key by key while both existed; it went with the old code in S6.
 - The format and the migration: `KeyListsFormatTest` (every rule of the grammar), `KeyIdRoundTripTest` (every name the
   built-in layouts and 0.6.0's 17 keys example pack (`mint-k17`) give, and odd orphan names, through `serialize → parse`), `KeyListsWithTest`
   (when a line is dropped; the `@3` marks), `DowngradeTo060Test` (0.6.0's own reading of `key_lists` and `key_swipes`,
-  frozen: a marked list its defaults never written over, a `vtext:` slot its default, the rest kept), `KeyResolverMarksTest`
-  (an item of variables filled in and filled in again as picked, an item as it is only where punctuation converts it),
-  `KeyListsMigrationTest` (0.5.2 and beta1 prefs in
-  `lib/ime-core/src/test/resources/keys-migration/` to `@1`, twice the same; `upgrade`'s `@1` → `@2` cases), app `KeyListsUpgradeTest` (0.5.2
+  frozen: a marked list its defaults never written over, a `vtext:` slot its default, the rest kept), the golden
+  `key-resolver.tsv` (items of variables and as they are among its lists), `youmo-board`'s `tests/key_lists.rs` (0.5.2 and
+  beta1 prefs in `tests/keys-migration/` to `@1`; the golden `key-lists-migration.tsv` has `upgrade`'s `@1` → `@2`), app `KeyListsUpgradeTest` (0.5.2
   backups built in memory, `v052()`, imported through `UserDataManager.import`, restarted, reset, and
   before the first unlock; `uat/fixtures/upgrade/` holds only v0.3.x and v0.4.0 backups).
 - The web page and the app agree: keyboard-scene `DefaultMarksTest` compares `DefaultMarks.of` for every built-in

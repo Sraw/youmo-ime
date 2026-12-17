@@ -139,8 +139,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    history's rows); merged dictionaries both ways (the compiler's bytes of made-up
    sources, and what the reader reads in them). The table input methods' lookup (`parity/table/`): four made-up tables laid out as 五笔, 仓颉, 二笔 and 自然码, and over every code and its
    prefixes the candidates as a table session ranks them (wildcards, pinyin entries, 组词规则, 调频 by the model,
-   keys read as their neighbours). The table session itself (`parity/table-session/`, `TableSessionParityTest`
-   through ime-eval's `TableSessionDump`): on the same four tables, with the decoder's fixture as word model and
+   keys read as their neighbours). The table session itself (`parity/table-session/`): on the same four tables, with the decoder's fixture as word model and
    pinyin, a typist driving a live session through scenes of settings (auto-commit and empty codes, wildcards,
    end and label keys, pages of three, space picks, habits off and on, 调频 by use, the 拼 key and the lookup,
    offers to remember words, shared and merged words, held characters, slips, the sentence picker), and after
@@ -149,7 +148,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    strokes, the lookup's and `StrokeFilter`'s lists, and the ranking after the text before. The 笔画 sessions
    (`parity/stroke-session/`, over `parity/stroke/`'s data): scripts typed into
    `StrokeSession`, `StrokeFilter` over it and `StrokeLookup` over a stand-in pinyin, each step chosen from
-   what the last one showed (`StrokeSessionScript`): strokes typed by letter and screen key, `*` and 分词, pages,
+   what the last one showed: strokes typed by letter and screen key, `*` and 分词, pages,
    picks, digits, space and other keys, Backspace, CommitRaw, 联想 after a commit, word offers remembered,
    contexts, pins, forgets and blocks taken back, under each setting; each snapshot and the answers to every
    question (`why`, `lookedUp`, `readingOf`, `blockScope`, the record's uses, pins and blocks). Phrases
@@ -164,7 +163,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    marks parsed and written, and the tone table's and examples' answers. English
    (`parity/english/`): a made-up `english.data` and a script of keys, text before, touches
    and asks (autocorrection, as a name, predictions) under `@` settings, typed, on the nine keys and glided; each
-   suggestion's word, id, and score and cost as float bits. The English session (`parity/english-session/`): scripts over the same data in the session format (`EnglishSessionDump`): the
+   suggestion's word, id, and score and cost as float bits. The English session (`parity/english-session/`): scripts over the same data in the session format: the
    corrections' rules one at a time, taken back by Backspace or from the context, the session's own space moved by
    punctuation and quotes, addresses, capitals, pages, picks and the cursor; random typists under each setting; the
    nine keys on two layouts; glides; and the user's words learned, added, restored, forgotten and blocked over days,
@@ -208,7 +207,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    `Saving.rewrites` is false for a record found damaged this run or a list that did not read; 清空学到的 and 全部清空
    are made of memory, so of a damaged record too; `RemoveItems`, `RemoveWords` and `dropImport` the disk refuses are
    not done (`Failed`, none). `a_restore_not_all_saved_keeps_its_first_copy_only_till_typed_or_saved` holds the mark.
-   Sessions (`parity/session/`): scripts of `Action`s in `SessionDump`'s format over
+   Sessions (`parity/session/`): scripts of `Action`s in a format of their own over
    `fixture.data`, learning into an in-memory log under a made-up clock, with the session's own clock set by the
    script: sentences typed key by key and picked by digit, space and tap, pages, backspaces, the cursor moved,
    raw commits, contexts, 联想 picked, put away and taken by space (空格上屏联想词), pins taken back, forgets and
@@ -238,7 +237,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    cut and with bytes set, as what they unpack to or the error's message, and list lines' counts.
    Glide on a Chinese input method (`parity/glide-session/`): `GlideSession` over a
    stand-in input method both engines have (`StandInSession`, `stand_in`), so the session is held alone; glides
-   simulated as `GlideRun` draws them over the fixture's words in full pinyin and 自然码 and over the 五笔 and 仓颉
+   simulated over the fixture's words in full pinyin and 自然码 and over the 五笔 and 仓颉
    golden tables' codes, read by the real `PinyinGlide` and `TableGlide` over the user's model, or carrying made-up
    readings; then picks (of the other readings' words too), the space, pages, keys and letters, taking back,
    blocking another reading, held-back words, every setting, and picks learned, undone and blocked between glides,
@@ -247,7 +246,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    back, held and read late, picks, keys, the host's field with its end deleted (retyping), contexts, predictions,
    forgets, blocks and pins, undos and unblocks, a sentence picker, held and coarse characters, every setting.
    What the stand-in and the hooks were told follows each step.
-   The engine behind its doors (`parity/engine/`, `EngineParityTest` through ime-eval's `EngineDump`): `Engines`
+   The engine behind its doors (`parity/engine/`): `Engines`
    on `fixture.data` with made-up emoji and 拆字 files, the English fixture, the 笔画 goldens' `stroke.data` and the
    table goldens' four tables (五笔 four times, as 五笔 and 五笔拼音, 86 and 98),
    learning into a log under a script's clocks, driven as the host drives it: `EngineHost.event` with the addon's
@@ -270,7 +269,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    `decoderExtensions`): made by the first decoder to look ahead, with the scores then, kept for sessions made later
    and dropped when the user's words change, or with a setting once something was learned.
    The management beyond typing (`parity/engine-ops/`, the same dump with
-   `EngineDumpMore`'s lines): hand-written scripts over `fixture.data`, `parity/rerank/`'s two models as the
+   the same lines): hand-written scripts over `fixture.data`, `parity/rerank/`'s two models as the
    sentence models and `parity/user/`'s character levels. In memory: the dictionary's readings of texts
    (`pinyinsOf`, word ends, log probabilities, characters' syllables and readings), the user's words removed by
    kind and the removal undone, the export, English's list with words added, forgotten and corrected again,
@@ -282,7 +281,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    spellings of one word, forgotten, with it and the habits off). `core/tests/engine_ops_parity.rs` holds the
    Rust `Engines` to them, every line. Where the shape differs: an automatic backup is looked for after each call,
    not in each commit's listener (a call commits once at most); the grid and the held texts are not cached.
-   Voice through `Engines` (`parity/engine-ops/voice-*.tsv`, `EngineDumpMore`'s voice lines):
+   Voice through `Engines` (`parity/engine-ops/voice-*.tsv`):
    `fixture.data` has no characters' readings, so these run over a `voice.data` of their own, characters read
    alike with their tones from two sources and words of them (names among them, some not common). Seven
    scripts: voice text deleted with Backspace at the end and typed again, the cursor moved by the context, a
@@ -425,7 +424,7 @@ per line.
   HarmonyOS's and iOS's through `typist`. Among it the Chinese addons: punctuation, full width, chttrans with its s2tw
   converter (`opencc-s2tw.data` read in place) and the status area. They know no input context type nor key pipeline: a context is a key the caller keeps (never reused), keys come in as sym and
   states, and their callbacks come out in order as `ModuleEvent`s. `tests/chinese_converter_golden.rs` holds s2tw to
-  ime-eval's 82,800 OpenCC cases; `tests/chinese_addons.rs` ports ChineseAddonsTest's module cases.
+  ime-eval's 82,800 OpenCC cases; `tests/chinese_addons.rs` has the module cases.
 - `kernel` (`youmo-engine-kernel`): youmo-matrix's C++ kernel as that `MatrixKernel`, the one crate besides the
   bindings with `unsafe`: SDOT where the CPU has dotprod (detected at run time) and the columns are 16s, NEON's
   widening multiplies (MLAL) for several vectors, else the scalar loop; the scalar bits on each, held by its tests,
@@ -602,8 +601,8 @@ per line.
   JVM tests type on it; `EngineBridge` makes it through
   `RustEngineSetup` under Robolectric too, with JNA's doors alone (`jni` off: a library file's JNI natives bind in one class
   loader a JVM, and Robolectric has one a sandbox; `RustEditing`, which holds no engine, runs there on a copy of the file).
-- `replay` (`youmo-replay`): the scripts of six layers replayed from a library — `engine` (EngineDump), `host`
-  (HostDump, the app's module files around a `HostCore`), `scene` (`> shot <facade/shots.json shot>` → SceneText), and the board crate's `editing`, `touch` and `bar` (`parity/editing`,
+- `replay` (`youmo-replay`): the scripts of six layers replayed from a library — `engine` (`parity/engine`'s), `host`
+  (`parity/host`'s, the app's module files around a `HostCore`), `scene` (`> shot <facade/shots.json shot>` → SceneText), and the board crate's `editing`, `touch` and `bar` (`parity/editing`,
   `touch`, `bar`, some of `keys` and `panels`; they are not in `cargo test -p youmo-board`) — so
   every binding's test build runs the same ones. `check(root)` runs every case against its golden file (`parity/engine`,
   `parity/host` and the board's, keyboard-scene's snapshots) and reports a line a case with its FNV-64 and a last line
