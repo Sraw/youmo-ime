@@ -59,15 +59,19 @@ pub struct Desk {
     which: Shortcuts,
     keys: HardwareKeys,
     switching: Switching,
-    // Shift+Delete on a candidate, held
-    forgetting: TakenKey,
+    // the key of a shortcut of its own, held
+    shortcut: TakenKey,
     settings: Settings,
     // what Auto stands for in the settings' ModelLevel
     level: String,
+    // not told to the engine yet
+    level_waits: bool,
     methods: Vec<String>,
     // by connection; a client has one, its last
     clients: HashMap<u32, Client>,
     focus: Option<Field>,
+    // the program that spoke last is the one the user is in
+    front: bool,
     // a program may ask about one key several times, and each time it is told of again
     seen: Option<Key>,
     tip: String,
@@ -85,12 +89,14 @@ impl Desk {
             notes,
             which,
             keys,
-            forgetting: TakenKey::default(),
+            shortcut: TakenKey::default(),
             settings: Settings::default(),
             level: HIGH.to_owned(),
+            level_waits: false,
             methods: Vec::new(),
             clients: HashMap::new(),
             focus: None,
+            front: false,
             seen: None,
             tip: String::new(),
         };
@@ -102,6 +108,7 @@ impl Desk {
     /// what could not be had. Another list of input methods starts with its first.
     pub fn set(&mut self, settings: Settings) -> Result<Vec<String>, String> {
         self.typist.set_options(&self.level, &settings.options)?;
+        self.level_waits = false;
         self.typist.set_use_habits(settings.use_habits)?;
         let there = self.all_methods();
         let (mut methods, not): (Vec<_>, Vec<_>) = settings.methods.iter().cloned().partition(|m| there.contains(m));
@@ -129,10 +136,20 @@ impl Desk {
         all
     }
 
-    /// What `ModelLevel`'s `Auto` is on this machine: `HIGH`, `MEDIUM` or `LOW`.
+    /// What `ModelLevel`'s `Auto` is on this machine: `HIGH`, `MEDIUM` or `LOW`. The engine drops what is typed as its
+    /// options change, so it is told once nothing is: here, or by the first [Desk::settle] after.
     pub fn set_level(&mut self, level: &str) -> Result<(), String> {
-        self.typist.set_options(level, &self.settings.options)?;
-        self.level = level.to_owned();
+        (self.level, self.level_waits) = (level.to_owned(), true);
+        self.settle()
+    }
+
+    /// Does what waits for nothing to be typed.
+    pub fn settle(&mut self) -> Result<(), String> {
+        let now = self.typist.shown_now();
+        if self.level_waits && now.preedit.is_empty() && now.aux.is_empty() {
+            self.typist.set_options(&self.level, &self.settings.options)?;
+            self.level_waits = false;
+        }
         Ok(())
     }
 
@@ -221,7 +238,13 @@ impl Desk {
                     _ => Some(Answer::Shown(Shown { chinese: self.chinese(), ..Shown::default() })),
                 };
             }
+            // told again before each key that may teach: a question changes nothing
+            if self.focus != Some(field) || !matches!(e.request, Request::WouldTake { .. }) {
+                self.front = in_front(connection);
+            }
             self.take_focus(field);
+        } else if let Request::Pick { .. } | Request::Mode { .. } = e.request {
+            self.front = in_front(connection);
         }
         let shown = match &e.request {
             Request::WouldTake { key, .. } => return Some(Answer::Would(self.would_take(key))),
@@ -248,6 +271,8 @@ impl Desk {
                 Ok(Shown::default())
             }
             Request::Mode { context, .. } if context.is_none() && !self.yields(connection, &in_front) => Ok(self.now()),
+            // nothing there shows which it is, so nothing changes either
+            Request::Mode { .. } if self.kind().secret => Ok(self.now()),
             Request::Mode { chinese, .. } if *chinese != self.chinese() => {
                 self.switch(Action::Toggle).map(|r| r.map_or_else(|| self.now(), |r| shown(r, false)))
             }
@@ -291,8 +316,9 @@ impl Desk {
         told.filter(|t| t.0 == context).map_or(UNTOLD, |t| t.1)
     }
 
+    // not what a program types that the user is not in, as any may where no field is held
     fn learns(&self) -> bool {
-        !self.kind().secret && !self.kind().private
+        self.front && !self.kind().secret && !self.kind().private
     }
 
     /// Whether the connection has greeted.
@@ -338,7 +364,7 @@ impl Desk {
         self.seen = None;
         // a Shift held from one field to the next is no tap
         self.keys.down(NO_PRESS, true);
-        self.forgetting = TakenKey::default();
+        self.shortcut = TakenKey::default();
         let _ = self.typist.reset();
         let _ = self.typist.field("", true, false);
     }
@@ -347,7 +373,7 @@ impl Desk {
         if self.kind().secret {
             return false;
         }
-        if held(&mut self.forgetting.clone(), key, || self.forgets(key)) || self.opens(key).is_some() {
+        if held(&mut self.shortcut.clone(), key, || self.own(key).is_some()) {
             return true;
         }
         let decision = self.decide(&mut self.keys.clone(), key);
@@ -381,14 +407,10 @@ impl Desk {
         if self.kind().secret {
             return Ok(Shown::default());
         }
-        let forgets = self.forgets(key);
-        if held(&mut self.forgetting, key, || forgets) {
+        let own = self.own(key);
+        if held(&mut self.shortcut, key, || own.is_some()) {
             self.keys.down(NO_PRESS, self.settings.switching);
-            return if forgets && !key.up && !key.repeat { self.forget() } else { Ok(taken(self.now())) };
-        }
-        if let Some(opens) = self.opens(key) {
-            self.keys.down(NO_PRESS, self.settings.switching);
-            return self.open(opens);
+            return if let Some(own) = own { self.act(own) } else { Ok(taken(self.now())) };
         }
         if self.full(key) {
             return Ok(taken(self.now()));
@@ -415,11 +437,7 @@ impl Desk {
     fn forgets(&self, key: &Key) -> bool {
         let now = self.typist.shown_now();
         let shift = key.states & (COMMANDS | KeyStates::SHIFT) == KeyStates::SHIFT;
-        self.which == Shortcuts::Shift
-            && key.sym == KeySyms::DELETE
-            && shift
-            && now.page_cursor >= 0
-            && !now.candidates.is_empty()
+        shift && now.page_cursor >= 0 && !now.candidates.is_empty()
     }
 
     fn forget(&mut self) -> Result<Shown, String> {
@@ -427,22 +445,25 @@ impl Desk {
         Ok(done.map_or_else(|| taken(self.now()), |d| Shown { tip: d.said, ..shown(d.reply, true) }))
     }
 
-    // what a desktop's own shortcuts open: Android's keys for quick input are the system's here, and full width's is none
-    fn opens(&self, key: &Key) -> Option<Opens> {
+    // the shortcut of a desktop's own that the key presses: Android's keys for quick input are the system's here, and full
+    // width's is none
+    fn own(&self, key: &Key) -> Option<Own> {
         let held = key.states & (COMMANDS | KeyStates::SHIFT);
         let chinese = self.typist.method() != im::ENGLISH;
-        match char::from_u32(key.sym as u32)? {
+        match own_key(key.sym)? {
             _ if key.up || key.repeat || self.which != Shortcuts::Shift => None,
-            ';' | ':' if held == KeyStates::CTRL | KeyStates::SHIFT => Some(Opens::Quick),
-            ' ' if held == KeyStates::SHIFT && chinese && self.rests() => Some(Opens::Wide),
+            KeySyms::DELETE if self.forgets(key) => Some(Own::Forget),
+            QUICK if held == KeyStates::CTRL | KeyStates::SHIFT => Some(Own::Quick),
+            KeySyms::SPACE if held == KeyStates::SHIFT && chinese && self.rests() => Some(Own::Wide),
             _ => None,
         }
     }
 
-    fn open(&mut self, what: Opens) -> Result<Shown, String> {
+    fn act(&mut self, what: Own) -> Result<Shown, String> {
         match what {
-            Opens::Quick => self.typist.quick_phrase(self.learns()).map(|r| shown(r, true)),
-            Opens::Wide => {
+            Own::Forget => self.forget(),
+            Own::Quick => self.typist.quick_phrase(self.learns()).map(|r| shown(r, true)),
+            Own::Wide => {
                 let all = self.typist.toggles()?;
                 let Some(wide) = all.iter().find(|t| t.name == FullWidth::ACTION) else { return Ok(taken(self.now())) };
                 let tip = if wide.on { "半角" } else { "全角" };
@@ -503,15 +524,27 @@ impl Desk {
 const HIGH: &str = "HIGH";
 
 #[derive(Clone, Copy)]
-enum Opens {
+enum Own {
+    Forget,
     Quick,
     Wide,
 }
 
-// whether Delete goes no further: a press where `take` says so, its repeats and its release with it
-fn held(forgetting: &mut TakenKey, key: &Key, take: impl FnOnce() -> bool) -> bool {
-    key.sym == KeySyms::DELETE
-        && if key.up { forgetting.up(key.sym) } else { forgetting.down(key.sym, key.repeat, take) }
+const QUICK: i32 = b';' as i32;
+
+// the keys of a desktop's own shortcuts, one whether Shift is held still or not
+fn own_key(sym: i32) -> Option<i32> {
+    const COLON: i32 = b':' as i32;
+    match sym {
+        COLON => Some(QUICK),
+        KeySyms::DELETE | KeySyms::SPACE | QUICK => Some(sym),
+        _ => None,
+    }
+}
+
+// whether one of them goes no further: a press where `take` says so, its repeats and its release with it
+fn held(shortcut: &mut TakenKey, key: &Key, take: impl FnOnce() -> bool) -> bool {
+    own_key(key.sym).is_some_and(|sym| if key.up { shortcut.up(sym) } else { shortcut.down(sym, key.repeat, take) })
 }
 
 // as a hardware keyboard has it, with no keys of the screen's to say anything on
@@ -533,12 +566,13 @@ const NO_PRESS: Press =
 
 fn shown(r: Reply, taken: bool) -> Shown {
     let hint = |i: usize| r.hints.get(i).cloned().unwrap_or_default();
+    // the words that may follow have no numbers: a digit types itself
+    let follow = r.preedit.is_empty() && r.aux.is_empty();
+    let label = |i: usize| if follow { String::new() } else { ((i + 1) % 10).to_string() };
     let candidates = r.candidates.iter().enumerate();
     Shown {
         taken,
-        candidates: candidates
-            .map(|(i, t)| Candidate { label: ((i + 1) % 10).to_string(), text: t.clone(), comment: hint(i) })
-            .collect(),
+        candidates: candidates.map(|(i, t)| Candidate { label: label(i), text: t.clone(), comment: hint(i) }).collect(),
         commit: r.commit,
         cursor_back: r.cursor_back.max(0) as u32,
         preedit: r.preedit,

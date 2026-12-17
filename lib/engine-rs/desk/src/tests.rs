@@ -685,3 +685,95 @@ fn quick_input_and_full_width_have_keys_of_their_own() {
     r.typed(1, "ni");
     assert_eq!(r.press(1, KeySyms::SPACE, KeyStates::SHIFT, false).tip, "", "what is typed goes in");
 }
+
+#[test]
+fn another_level_waits_for_the_word_being_typed() {
+    let mut r = Room::new("level");
+    r.typed(1, "ni");
+    r.desk.set_level("MEDIUM").unwrap();
+    r.desk.settle().unwrap();
+    assert!(r.desk.level_waits);
+    assert_eq!(r.typed(1, "hao").preedit, "ni hao");
+    r.desk.settle().unwrap();
+    assert_eq!(r.typed(1, " ").commit.chars().count(), 2, "both syllables");
+    r.desk.settle().unwrap();
+    assert!(!r.desk.level_waits);
+    r.desk.set_level("HIGH").unwrap();
+    assert!(!r.desk.level_waits, "at once with nothing typed");
+    assert!(r.desk.set_level("OTHER").is_err());
+}
+
+#[test]
+fn the_mode_turned_in_a_secret_field_changes_nothing_anywhere() {
+    let mut r = Room::new("secret-mode");
+    r.shown(1, told(1, true, false));
+    // the text service names no field there, and one that does is no different
+    for (context, chinese) in [(None, true), (Some(1), true), (None, false), (Some(1), false)] {
+        assert!(!r.shown(1, Request::Mode { context, chinese }).chinese);
+        assert_eq!(r.desk.typist().method(), im::PINYIN, "{context:?} {chinese}");
+    }
+    assert!(r.shown(1, told(2, false, false)).chinese);
+}
+
+#[test]
+fn a_program_the_user_is_not_in_teaches_nothing() {
+    let mut r = Room::new("behind");
+    let word = |r: &mut Room, front: u32| {
+        r.front = Some(front);
+        r.shown(1, told(1, false, false));
+        assert!(!r.typed(1, "ni ").commit.is_empty(), "with no field held any program may type");
+        r.shown(1, Request::Focus { context: None, field: Kind::default() });
+        r.front = Some(1);
+    };
+    let said = |r: &mut Room| {
+        r.shown(1, told(1, false, false));
+        r.typed(1, "ni");
+        let tip = r.press(1, KeySyms::DELETE, KeyStates::SHIFT, false).tip;
+        r.press(1, KeySyms::DELETE, KeyStates::SHIFT, true);
+        r.shown(1, Request::Focus { context: None, field: Kind::default() });
+        tip
+    };
+    word(&mut r, 2);
+    assert_eq!(said(&mut r), "");
+    word(&mut r, 1);
+    assert_ne!(said(&mut r), "");
+}
+
+#[test]
+fn a_shortcut_held_is_one_press_and_goes_no_further() {
+    let mut r = Room::new("repeats");
+    r.shown(1, told(1, false, false));
+    let both = KeyStates::CTRL | KeyStates::SHIFT;
+    for (sym, states) in [(KeySyms::SPACE, KeyStates::SHIFT), (':' as i32, both)] {
+        let first = r.press(1, sym, states, false);
+        assert!(first.taken, "{first:?}");
+        // Shift let go before the key is, whose character is then another
+        let later = if sym == KeySyms::SPACE { (sym, 0) } else { (';' as i32, KeyStates::CTRL) };
+        for (sym, states) in [(sym, states), (sym, states), later] {
+            let key = Key { sym, states, repeat: true, ..Key::default() };
+            assert_eq!(r.say(1, Request::WouldTake { context: 1, key }), Some(Answer::Would(true)));
+            assert_eq!(r.shown(1, Request::Key { context: 1, key }), first, "as it was");
+        }
+        assert!(r.press(1, later.0, later.1, true).taken, "its release too");
+        r.tap(1, KeySyms::ESCAPE);
+    }
+    // one that was the program's stays so while it is held
+    r.shift(1);
+    assert!(!r.press(1, KeySyms::SPACE, KeyStates::SHIFT, false).taken);
+    let key = Key { sym: KeySyms::SPACE, states: KeyStates::SHIFT, repeat: true, ..Key::default() };
+    assert_eq!(r.say(1, Request::WouldTake { context: 1, key }), Some(Answer::Would(false)));
+}
+
+#[test]
+fn only_candidates_a_digit_picks_have_numbers() {
+    let mut r = Room::new("numbers");
+    r.shown(1, told(1, false, false));
+    let labels = |s: &Shown| s.candidates.iter().map(|c| c.label.clone()).collect::<Vec<_>>();
+    assert_eq!(labels(&r.typed(1, "ni"))[..2], ["1", "2"]);
+    r.typed(1, " hao ni ");
+    let follow = r.typed(1, "hao ");
+    assert!(!follow.candidates.is_empty() && labels(&follow).iter().all(String::is_empty), "{follow:?}");
+    assert_eq!(r.typed(1, "1").commit, "1");
+    let quick = r.press(1, ';' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
+    assert_eq!(labels(&quick)[0], "1", "{quick:?}");
+}
