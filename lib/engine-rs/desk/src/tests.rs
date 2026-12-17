@@ -46,6 +46,8 @@ struct Room {
     time: i64,
     // the connection whose program the user is in; None: any may be
     front: Option<u32>,
+    // that of a program in a sandbox
+    sandboxed: Option<u32>,
     // what connection 1 has on show
     page: u32,
 }
@@ -54,7 +56,7 @@ impl Room {
     fn new(name: &str) -> Room {
         let mut desk = Desk::new(typist(name), "0.8.0", false, Shortcuts::Shift).unwrap();
         assert!(desk.set(settings(r#"{"PageSize": 5}"#)).unwrap().is_empty());
-        let mut room = Room { desk, seq: 0, time: 0, front: None, page: 0 };
+        let mut room = Room { desk, seq: 0, time: 0, front: None, sandboxed: None, page: 0 };
         room.hello(1, 11);
         room
     }
@@ -70,7 +72,8 @@ impl Room {
 
     fn say(&mut self, connection: u32, request: Request) -> Option<Answer> {
         self.seq += 1;
-        self.desk.hear(connection, &Envelope { seq: self.seq, expires_ms: NOW, request }, NOW, |c| {
+        let sandboxed = self.sandboxed == Some(connection);
+        self.desk.hear(connection, sandboxed, &Envelope { seq: self.seq, expires_ms: NOW, request }, NOW, |c| {
             self.front.is_none_or(|f| f == c)
         })
     }
@@ -451,10 +454,10 @@ fn a_key_too_late_or_heard_before_is_not_typed() {
     r.typed(1, "ni");
     let key = Request::Key { context: 1, key: Key { sym: 'h' as i32, ..Key::default() } };
     let late = Envelope { seq: 1_000, expires_ms: NOW - 1, request: key.clone() };
-    assert_eq!(r.desk.hear(1, &late, NOW, |_| true), None);
+    assert_eq!(r.desk.hear(1, false, &late, NOW, |_| true), None);
     let again = Envelope { seq: r.seq, expires_ms: NOW, request: key.clone() };
-    assert_eq!(r.desk.hear(1, &again, NOW, |_| true), None);
-    assert_eq!(r.desk.hear(9, &Envelope { seq: 5_000, ..again }, NOW, |_| true), None, "no greeting");
+    assert_eq!(r.desk.hear(1, false, &again, NOW, |_| true), None);
+    assert_eq!(r.desk.hear(9, false, &Envelope { seq: 5_000, ..again }, NOW, |_| true), None, "no greeting");
     assert_eq!(r.typed(1, "a").preedit, "ni a");
 }
 
@@ -466,8 +469,13 @@ fn a_client_back_after_a_break_starts_clean_and_its_old_connection_is_heard_no_m
     let key = Key { sym: 'a' as i32, ..Key::default() };
     let old = r.seq + 1;
     assert_eq!(
-        r.desk
-            .hear(1, &Envelope { seq: old, expires_ms: NOW, request: Request::Key { context: 1, key } }, NOW, |_| true),
+        r.desk.hear(
+            1,
+            false,
+            &Envelope { seq: old, expires_ms: NOW, request: Request::Key { context: 1, key } },
+            NOW,
+            |_| true
+        ),
         None
     );
     r.desk.gone(1);
@@ -588,6 +596,43 @@ fn a_program_behind_takes_no_field_from_the_one_in_front() {
     r.front = Some(2);
     assert_eq!(r.typed(1, "a").preedit, "ni ha", "still its own");
     assert_eq!(r.shown(2, Request::Key { context: 9, key }).preedit, "x");
+}
+
+#[test]
+fn a_sandboxed_program_types_only_while_the_user_is_in_it() {
+    let mut r = Room::new("sandboxed");
+    for c in [2, 3] {
+        r.hello(c, 11 * u64::from(c));
+    }
+    r.sandboxed = Some(2);
+    let key = |c: char| Key { sym: c as i32, ..Key::default() };
+    let nothing = |r: &mut Room| {
+        let focus = r.shown(2, Request::Focus { context: Some(9), field: Kind::default() });
+        assert_eq!((focus.preedit.as_str(), focus.taken), ("", false));
+        assert_eq!(r.say(2, Request::WouldTake { context: 9, key: key('n') }), Some(Answer::Would(false)));
+        let typed = r.shown(2, Request::Key { context: 9, key: key('n') });
+        assert!(!typed.taken && typed.candidates.is_empty() && typed.preedit.is_empty(), "{typed:?}");
+        let mode = r.shown(2, Request::Mode { context: None, chinese: false });
+        assert!(mode.chinese, "nor changes the mode");
+    };
+    // no program has a field, as on the desktop or in a game
+    r.front = Some(9);
+    nothing(&mut r);
+    // one behind has
+    assert_eq!(r.typed(1, "ni").preedit, "ni", "an ordinary program is heard as it was");
+    nothing(&mut r);
+    // the user goes to it, types, and goes on to a program that takes no text
+    r.front = Some(2);
+    r.shown(2, Request::Focus { context: Some(9), field: Kind::default() });
+    let page = r.shown(2, Request::Key { context: 9, key: key('n') });
+    assert!(page.taken && !page.candidates.is_empty(), "{page:?}");
+    r.front = Some(9);
+    nothing(&mut r);
+    let pick = r.shown(2, Request::Pick { context: 9, page: page.page, index: 0 });
+    assert_eq!(pick.commit, "");
+    // back in it
+    r.front = Some(2);
+    assert!(r.shown(2, Request::Key { context: 9, key: key('i') }).preedit.ends_with('i'));
 }
 
 #[test]

@@ -58,7 +58,9 @@ pub fn listen(ends: Vec<End>, theirs: PathBuf, to_engine: &Sender<Heard>) {
                 end.accept();
                 if allowed(&end, &theirs).unwrap_or(false) {
                     let _ = to_engine.send(Heard::Manager(true));
-                    talk(&mut end, &to_engine);
+                    // one that panics costs its answer, not the end
+                    let talked = std::panic::AssertUnwindSafe(|| talk(&mut end, &to_engine));
+                    let _ = std::panic::catch_unwind(talked);
                     let _ = to_engine.send(Heard::Manager(false));
                 }
                 end.disconnect();
@@ -92,7 +94,9 @@ mod tests {
         std::thread::spawn(move || {
             while let Ok(said) = heard.recv() {
                 let Heard::Asked { ask, reply } = said else { continue };
-                let _ = reply.send(if ask["later"] == true {
+                let _ = reply.send(if ask["panics"] == true {
+                    Answered::Later(Box::new(|| panic!("as asked")))
+                } else if ask["later"] == true {
                     Answered::Later(Box::new(move || json!({"later": ask["n"]})))
                 } else {
                     Answered::Now(json!({"now": ask["n"], "long": "长".repeat(100_000)}))
@@ -121,6 +125,12 @@ mod tests {
             drop(end);
             std::thread::sleep(std::time::Duration::from_millis(30));
         }
+        // a panic costs no end
+        for _ in 0..MOST * 2 {
+            assert_eq!(ask(&mut pipe::open(name).unwrap(), json!({"panics": true})), None);
+            std::thread::sleep(std::time::Duration::from_millis(30));
+        }
+        assert!(ask(&mut pipe::open(name).unwrap(), json!({"n": 1})).is_some());
         engine(other, this.with_file_name(SETTINGS_EXE));
         let mut end = pipe::open(other).unwrap();
         assert_eq!(ask(&mut end, json!({"n": 1})), None);

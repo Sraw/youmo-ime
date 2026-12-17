@@ -22,6 +22,7 @@ tauri = { version = "=2.13.1", default-features = false, features = ["custom-pro
 youmo-win-common = { path = "../common" }
 windows = { version = "0.101", features = [
     "Win32_Globalization",
+    "Win32_Storage_FileSystem",
     "Win32_System_Com",
     "Win32_System_LibraryLoader",
     "Win32_System_Threading",

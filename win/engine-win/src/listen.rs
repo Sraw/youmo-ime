@@ -46,6 +46,9 @@ pub fn ends(name: &str) -> Result<Vec<End>> {
 struct Caller {
     process: u32,
     sandboxed: bool,
+    // Nor is it known to be an ordinary program: one may keep its token from being read, as an elevated one's is. Both type
+    // only in front, where the user types.
+    unsure: bool,
 }
 
 impl Caller {
@@ -56,7 +59,8 @@ impl Caller {
         let handle = who::process(process)?;
         // low integrity is as good as a sandbox; an elevated program's is not to be read
         let level = Token::of(HANDLE(handle.as_raw_handle())).and_then(|t| t.integrity());
-        Ok(Caller { process, sandboxed: level.is_ok_and(|l| l < who::MEDIUM) })
+        let unsure = level.as_ref().map_or(true, |l| *l < who::MEDIUM);
+        Ok(Caller { process, sandboxed: level.is_ok_and(|l| l < who::MEDIUM), unsure })
     }
 }
 
@@ -166,6 +170,7 @@ pub fn listen(ends: Vec<End>, to_engine: &Sender<Heard>) -> ! {
                     let talks = Talks {
                         connection,
                         process: caller.process,
+                        sandboxed: caller.unsure,
                         heard: heard.clone(),
                         to_engine: to_engine.clone(),
                         back: back.clone(),
@@ -214,6 +219,7 @@ fn make_room(new: Caller, there: &mut HashMap<u32, There>) -> bool {
 struct Talks {
     connection: u32,
     process: u32,
+    sandboxed: bool,
     heard: Arc<AtomicU64>,
     to_engine: Sender<Heard>,
     back: Sender<(u32, End)>,
@@ -240,7 +246,7 @@ impl Talks {
 
     // Each message is dealt with before the next is read, answered or not, so a caller has no more than one waiting.
     fn talk(&self, end: &mut End) -> Option<()> {
-        let (connection, process) = (self.connection, self.process);
+        let (connection, process, sandboxed) = (self.connection, self.process, self.sandboxed);
         let until = now_ms() + GREETING_MS;
         let mut greeted = false;
         loop {
@@ -251,7 +257,7 @@ impl Talks {
                 return None;
             }
             let (reply, answered) = channel();
-            self.to_engine.send(Heard::Said { connection, process, envelope, reply }).ok()?;
+            self.to_engine.send(Heard::Said { connection, process, sandboxed, envelope, reply }).ok()?;
             if let Ok(reply) = answered.recv() {
                 greeted = true;
                 end.send(&reply.frame(), ANSWER_MS)?;
@@ -337,13 +343,13 @@ mod tests {
     #[test]
     fn the_idlest_not_in_front_makes_room_and_only_once_there_is_none() {
         let one = |process, sandboxed, heard: u64, let_go| There {
-            caller: Caller { process, sandboxed },
+            caller: Caller { process, sandboxed, unsure: sandboxed },
             end: 0,
             heard: Arc::new(heard.into()),
             let_go,
         };
         let limits = Limits { all: 4, of_one: 2, sandboxed: 2 };
-        let new = |process, sandboxed| Caller { process, sandboxed };
+        let new = |process, sandboxed| Caller { process, sandboxed, unsure: sandboxed };
         let mut there: HashMap<u32, There> =
             [(1, one(10, true, 50, false)), (2, one(11, true, 40, false)), (3, one(12, false, 1, false))].into();
         assert_eq!(limits.room(new(13, false), &there, |_| false), Ok(None));

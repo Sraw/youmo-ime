@@ -4,13 +4,13 @@ use crate::alone::Alone;
 use crate::engine::Engine;
 use crate::{files, system};
 use serde_json::{Value as Json, json};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::thread::sleep;
 use std::time::Duration;
 use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use windows::Win32::Foundation::HWND;
-use youmo_win_common::who::Token;
+use youmo_win_common::label;
 
 const MAIN: &str = "main";
 // where Tauri serves the page from
@@ -52,8 +52,7 @@ fn file(engine: State<'_, Engine>, window: WebviewWindow, what: String, title: S
 fn system(began: State<'_, Began>) -> Json {
     let on = system::enabled();
     json!({
-        "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": began.0,
-        "elevated": Token::own().and_then(|t| t.elevated()).unwrap_or(false)
+        "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": began.0
     })
 }
 
@@ -76,13 +75,15 @@ fn languages() -> bool {
     system::open_languages()
 }
 
-pub fn run(page: &'static str, alone: Alone) {
+pub fn run(page: &'static str, alone: Alone, data: &Path) {
+    let browser = data.join(label::BROWSER);
+    let _ = label::browsers(&browser);
     let built = tauri::Builder::default()
         .manage(Engine::default())
         .manage(Began(page))
         .invoke_handler(tauri::generate_handler![ask, file, system, enable, languages])
         .setup(|app| {
-            open(app.handle())?;
+            open(app.handle(), browser)?;
             let handle = app.handle().clone();
             alone.listen(move |page| show(&handle, page));
             Ok(())
@@ -93,9 +94,8 @@ pub fn run(page: &'static str, alone: Alone) {
     }
 }
 
-fn open(app: &AppHandle) -> tauri::Result<()> {
-    let data = std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("Youmo").join("WebView2"));
-    let mut window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::App("index.html".into()))
+fn open(app: &AppHandle, data: PathBuf) -> tauri::Result<()> {
+    let window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::App("index.html".into()))
         .title("幽默输入法设置")
         .inner_size(980.0, 700.0)
         .min_inner_size(720.0, 480.0)
@@ -111,10 +111,8 @@ fn open(app: &AppHandle) -> tauri::Result<()> {
                 let _ = window.show();
                 let _ = window.set_focus();
             }
-        });
-    if let Some(data) = data {
-        window = window.data_directory(data);
-    }
+        })
+        .data_directory(data);
     let window = window.build()?;
     // what shows before the page has drawn
     let dark = matches!(window.theme(), Ok(Theme::Dark));

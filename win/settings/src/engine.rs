@@ -64,10 +64,7 @@ fn connect() -> Result<End> {
             (Err(e), _) if e.code() == ERROR_FILE_NOT_FOUND.to_hresult() && now_ms() < until => {
                 if now_ms() >= start_at {
                     if start(&user).is_err() {
-                        // with no task to start it, as a child, which then has this program's rights
-                        if token.elevated()? {
-                            return Err(refused());
-                        }
+                        // with no task to start it, as a child: this program has no more rights than the engine is to
                         Command::new(ours.with_file_name(ENGINE)).spawn().map_err(Error::from)?;
                     }
                     start_at = now_ms() + RESTART_MS;

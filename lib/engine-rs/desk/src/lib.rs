@@ -231,10 +231,12 @@ impl Desk {
 
     /// The answer to `e`, where it has one. None too for what comes too late or twice, or before a greeting: nobody
     /// waits for that, and the key in it was the program's. `in_front`: whether a connection's program is the one the
-    /// user is in, which another cannot take the field from.
+    /// user is in, which another cannot take the field from. `sandboxed`: in a sandbox or of low integrity, so that it
+    /// cannot read what was learned by itself, and types only while the user is in it.
     pub fn hear(
         &mut self,
         connection: u32,
+        sandboxed: bool,
         e: &Envelope,
         now_ms: u64,
         in_front: impl Fn(u32) -> bool,
@@ -260,6 +262,17 @@ impl Desk {
         // a line of the menu is kept for good, so it is only the user's
         if matches!(e.request, Request::MenuPick { .. }) && !in_front(connection) {
             return Some(if self.holds(id) { Answer::Shown(self.told(self.now())) } else { self.elsewhere() });
+        }
+        let ends = matches!(
+            e.request,
+            Request::Focus { context: None, .. } | Request::Reset { .. } | Request::Menu | Request::Note(_)
+        );
+        if sandboxed && !ends && !in_front(connection) {
+            return match e.request {
+                Request::WouldTake { .. } => Some(Answer::Would(false)),
+                Request::Seen { .. } => None,
+                _ => Some(self.elsewhere()),
+            };
         }
         if let Request::WouldTake { context, .. }
         | Request::Key { context, .. }

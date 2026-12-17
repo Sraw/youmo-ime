@@ -23,9 +23,25 @@ mod window;
 
 #[cfg(windows)]
 fn main() {
+    youmo_win_common::report_no_heap();
+    // any program of the user's can name by them what the browser loads, and open it to others
+    let of_browser =
+        std::env::vars_os().filter(|(name, _)| name.to_string_lossy().to_ascii_uppercase().starts_with("WEBVIEW2_"));
+    for (name, _) in of_browser.collect::<Vec<_>>() {
+        // SAFETY: no other thread yet.
+        unsafe { std::env::remove_var(name) };
+    }
+    if youmo_win_common::who::raised() {
+        youmo_win_common::who::say(
+            "请不要用管理员身份打开设置：直接从开始菜单或「中」的菜单打开。\n\nDo not open the settings as an administrator: open them from the Start menu or the input method's own menu.",
+        );
+        return;
+    }
     let asked = std::env::args().nth(1);
     let page = alone::PAGES.into_iter().find(|p| Some(*p) == asked.as_deref()).unwrap_or(alone::PAGES[0]);
     // the first one shows the page
-    let Some(alone) = alone::begin(page) else { return };
-    window::run(page, alone);
+    let local = std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from).unwrap_or_default();
+    let data = local.join("Youmo");
+    let Some(alone) = alone::begin(&data, page) else { return };
+    window::run(page, alone, &data);
 }

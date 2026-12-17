@@ -24,8 +24,8 @@ use youmo_desk::settings::Settings;
 use youmo_desk::{Desk, Shortcuts};
 use youmo_pack::built;
 use youmo_scene::APP_VERSION;
-use youmo_win_common::now_ms;
 use youmo_win_common::place::{Door, Place};
+use youmo_win_common::{label, now_ms};
 use youmo_wire::message::{Answer, Envelope, Look, Reply, Request};
 use youmo_zip::ZipStream;
 
@@ -43,6 +43,7 @@ const ZONE_AGAIN: Duration = Duration::from_secs(60);
 // between looks at whether this is still the engine told of
 const SETTLE: Duration = Duration::from_secs(5);
 
+const START_AGAIN: Duration = Duration::from_secs(1);
 const LAST_ANSWER: Duration = Duration::from_millis(500);
 
 const LOG_MOST: u64 = 4 << 20;
@@ -53,6 +54,7 @@ pub enum Heard {
     Said {
         connection: u32,
         process: u32,
+        sandboxed: bool,
         envelope: Envelope,
         reply: Sender<Reply>,
     },
@@ -155,10 +157,15 @@ struct Work {
     looked: Option<Instant>,
     // Windows' own colours for programs
     dark: bool,
+    // when the settings were last started
+    started: Option<Instant>,
 }
 
 impl Work {
     fn new(data: &Path, notes: bool, note: &mut Note) -> Result<Work, String> {
+        if let Err(e) = std::fs::create_dir_all(data).and_then(|()| label::shut(data)) {
+            note(format!("not all of the folder is kept from programs of low integrity: {e}"));
+        }
         let app = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_owned())).unwrap_or_default();
         let mut home = Home::new(data, &app, built::checker()).map_err(|e| format!("{}: {e}", data.display()))?;
         if let Ok(ahead) = home.pack() {
@@ -180,6 +187,7 @@ impl Work {
             arrived: None,
             looked: None,
             dark: system_dark(),
+            started: None,
         };
         let mut here = Here { home: &mut work.home, desk: &mut work.desk, offset_ms: offset_ms() };
         if let Err(e) = work.manager.start(&mut here) {
@@ -214,13 +222,14 @@ impl Work {
         }
         desk.warm(WARM_MOST)?;
         for (connection, envelope) in self.blank.known() {
-            desk.hear(connection, &envelope, 0, |_| false);
+            // its greeting and its field, which give nothing away; a key asks anew who is in front
+            desk.hear(connection, false, &envelope, 0, |_| false);
         }
         Ok(())
     }
 
-    // told to an engine where they changed, or where it is a new one
-    fn settings(&mut self, note: &mut Note) {
+    // Told to an engine where they changed, or where it is a new one. False: it did not take them.
+    fn settings(&mut self, note: &mut Note) -> bool {
         let changed = match self.home.settings() {
             Some(Ok(settings)) => {
                 settings.wrong.iter().cloned().for_each(&mut *note);
@@ -237,15 +246,20 @@ impl Work {
             None => false,
         };
         if !changed && self.opened == self.manager.opened() {
-            return;
+            return true;
         }
+        let mut taken = true;
         if let Some(desk) = &mut self.desk {
             match desk.set(self.settings.clone()) {
                 Ok(wrong) => wrong.into_iter().for_each(note),
-                Err(e) => note(format!("settings: {e}")),
+                Err(e) => {
+                    note(format!("settings: {e}"));
+                    taken = false;
+                }
             }
         }
         self.dress();
+        taken
     }
 
     // the candidate window, in the theme's colours
@@ -268,9 +282,14 @@ impl Work {
             return Ok(true);
         }
         let mut here = Here { home: &mut self.home, desk: &mut self.desk, offset_ms: offset_ms() };
-        let answer = self.manager.hear(&mut here, ask);
+        let mut answer = self.manager.hear(&mut here, ask);
         if self.desk.is_some() || !there {
-            self.settings(note);
+            if !self.settings(note)
+                && let Answered::Now(said) = &mut answer
+                && said.get("error").is_none()
+            {
+                *said = json!({"error": "settings.not_taken"});
+            }
             self.came(note)?;
         }
         let _ = reply.send(answer);
@@ -356,6 +375,11 @@ impl Work {
             None => self.blank.opens_settings(),
         };
         let Some(page) = page else { return };
+        // a program may ask without end, and typing waits for each start
+        if self.started.is_some_and(|at| at.elapsed() < START_AGAIN) {
+            return;
+        }
+        self.started = Some(Instant::now());
         match manage::settings_exe().map_err(std::io::Error::other).and_then(|exe| Command::new(exe).arg(page).spawn())
         {
             // may come to the front if this process may, as the text service said it could
@@ -405,8 +429,10 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
             work.dark = !work.dark;
             work.dress();
         }
-        let (connection, process, envelope, reply) = match said {
-            Heard::Said { connection, process, envelope, reply } => (connection, process, envelope, reply),
+        let (connection, process, sandboxed, envelope, reply) = match said {
+            Heard::Said { connection, process, sandboxed, envelope, reply } => {
+                (connection, process, sandboxed, envelope, reply)
+            }
             Heard::Gone(connection) => {
                 match &mut work.desk {
                     Some(desk) => desk.gone(connection),
@@ -448,7 +474,7 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
         let in_front = |c: u32| processes.get(&c).is_some_and(|p| front.get_or_init(front::processes).contains(p));
         let start = Instant::now();
         let answer = match &mut work.desk {
-            Some(desk) => desk.hear(connection, &envelope, now_ms(), in_front),
+            Some(desk) => desk.hear(connection, sandboxed, &envelope, now_ms(), in_front),
             None => work.blank.hear(connection, &envelope, APP_VERSION, work.why, &work.look, in_front),
         };
         let engine_us = u32::try_from(start.elapsed().as_micros()).unwrap_or(u32::MAX);

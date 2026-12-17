@@ -2,6 +2,7 @@
 #![cfg(windows)]
 
 pub mod engine;
+pub mod label;
 pub mod pipe;
 pub mod place;
 pub mod who;
@@ -14,6 +15,13 @@ use windows::core::{PCWSTR, Result};
 pub fn now_ms() -> u64 {
     // SAFETY: no arguments.
     unsafe { windows::Win32::System::SystemInformation::GetTickCount64() }
+}
+
+/// Crash reports of this process are to have no heap in them, where the user's words are.
+pub fn report_no_heap() {
+    use windows::Win32::System::ErrorReporting::{WER_FAULT_REPORTING_FLAG_NOHEAP, WerSetFlags};
+    // SAFETY: a flag.
+    let _ = unsafe { WerSetFlags(WER_FAULT_REPORTING_FLAG_NOHEAP) };
 }
 
 /// A security descriptor kept for the life of the process.

@@ -4,9 +4,9 @@ use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use windows::Win32::Foundation::{FILETIME, HANDLE, HLOCAL, LocalFree, STILL_ACTIVE};
 use windows::Win32::Security::Authorization::ConvertSidToStringSidW;
 use windows::Win32::Security::{
-    GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, PSID, TOKEN_ELEVATION, TOKEN_INFORMATION_CLASS,
-    TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TOKEN_USER, TokenElevation, TokenIntegrityLevel, TokenIsAppContainer,
-    TokenUser,
+    GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, PSID, TOKEN_ELEVATION, TOKEN_ELEVATION_TYPE,
+    TOKEN_INFORMATION_CLASS, TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TOKEN_USER, TokenElevation, TokenElevationType,
+    TokenElevationTypeFull, TokenIntegrityLevel, TokenIsAppContainer, TokenUser,
 };
 use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
 use windows::Win32::System::SystemServices::SECURITY_MANDATORY_MEDIUM_RID;
@@ -14,7 +14,7 @@ use windows::Win32::System::Threading::{
     GetCurrentProcess, GetCurrentProcessId, GetExitCodeProcess, GetProcessTimes, OpenProcess, OpenProcessToken,
     PROCESS_QUERY_LIMITED_INFORMATION,
 };
-use windows::core::{PWSTR, Result};
+use windows::core::{HSTRING, PWSTR, Result, w};
 
 pub const MEDIUM: u32 = SECURITY_MANDATORY_MEDIUM_RID as u32;
 
@@ -67,10 +67,33 @@ impl Token {
         Ok(self.read(TokenIsAppContainer)?[0] as u32 != 0)
     }
 
+    /// The higher of a user's two tokens.
+    pub fn raised(&self) -> Result<bool> {
+        let buffer = self.read(TokenElevationType)?;
+        // SAFETY: a TOKEN_ELEVATION_TYPE.
+        Ok(unsafe { *buffer.as_ptr().cast::<TOKEN_ELEVATION_TYPE>() } == TokenElevationTypeFull)
+    }
+
     pub fn elevated(&self) -> Result<bool> {
         let buffer = self.read(TokenElevation)?;
         // SAFETY: a TOKEN_ELEVATION.
         Ok(unsafe { (*buffer.as_ptr().cast::<TOKEN_ELEVATION>()).TokenIsElevated != 0 })
+    }
+}
+
+/// Run as administrator though this user has an ordinary way to run it: another program's doing can reach up by it.
+/// With UAC off there is no other way, and this is false.
+pub fn raised() -> bool {
+    Token::own().and_then(|t| t.raised()).unwrap_or(true)
+}
+
+/// Says in a box what is to be done instead, where there is a desktop for one.
+pub fn say(text: &str) {
+    use windows::Win32::UI::WindowsAndMessaging::{MB_ICONINFORMATION, MB_OK, MessageBoxW};
+    // a service's session shows none, and the box would wait for good
+    if session().is_ok_and(|s| s != 0) {
+        // SAFETY: strings that outlive the call.
+        unsafe { MessageBoxW(None, &HSTRING::from(text), w!("幽默输入法"), MB_OK | MB_ICONINFORMATION) };
     }
 }
 

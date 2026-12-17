@@ -11,6 +11,7 @@
 //!   youmo-attack <…> grab <seconds>                     ask for the field typed in, and tap Shift, all the time
 //!   youmo-attack <…> spy <seconds>                      ask all there is to ask from behind, and say what was told of
 //!                                                       the program in front
+//!   youmo-attack <…> read <folder>                      open every file and folder in it to read
 #![cfg_attr(not(windows), allow(dead_code))]
 
 #[cfg(not(windows))]
@@ -62,6 +63,7 @@ mod attack {
             ["name", pipe] => name(pipe),
             ["flood", ..] => flood(number(1), Duration::from_secs(number(2) as u64)),
             ["grab", ..] => grab(Duration::from_secs(number(1) as u64)),
+            ["read", folder] => read(std::path::Path::new(folder)),
             ["spy", ..] => spy(Duration::from_secs(number(1) as u64)),
             _ => println!("what?"),
         }
@@ -235,6 +237,17 @@ mod attack {
             }
         }
         println!("{asked} asked, {greeted} greeted, {told} told something");
+    }
+
+    fn read(path: &std::path::Path) {
+        let came = match std::fs::read_dir(path) {
+            Ok(all) => return all.flatten().for_each(|e| read(&e.path())),
+            Err(_) => std::fs::read(path),
+        };
+        match came {
+            Ok(b) => println!("READ    {} ({} bytes)", path.display(), b.len()),
+            Err(e) => println!("refused {}: {e}", path.display()),
+        }
     }
 
     fn grab(time: Duration) {
