@@ -239,7 +239,12 @@ fn a_second_engine_learns_in_memory_until_the_first_lets_go() {
     let second = h.open(&pack, 0, Duration::ZERO).unwrap();
     assert!(!second.keeps() && !h.learning_back(Instant::now()));
     first.close(1_000).unwrap();
-    assert!(h.learning_back(Instant::now()));
+    // the child another test starts has a copy of the lock for the moment before it is its own program
+    let until = Instant::now() + WAIT;
+    while !h.learning_back(Instant::now()) {
+        assert!(Instant::now() < until);
+        std::thread::sleep(Duration::from_millis(1));
+    }
     assert!(!h.learning_back(Instant::now()), "once");
     assert!(h.open(&pack, 0, WAIT).unwrap().keeps());
 }

@@ -797,6 +797,10 @@ mod tests {
             lay_out(&Page { title: "好".into(), ..page(&["", "好"]) }, &look(), &FixedMeasurer, scale, width);
             lay_out(&page(&["", "好"]), &look(), &FixedMeasurer, scale, width);
         }
+        // a label takes all the room and more, and its candidate has no text
+        let mut none = page(&["", "好"]);
+        none.items[0].label = "1".repeat(200);
+        laid(&none);
     }
 
     #[test]
