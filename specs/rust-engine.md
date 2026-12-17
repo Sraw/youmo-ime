@@ -746,7 +746,7 @@ per line.
   Ctrl+Space turns, is 中 and 英, the icon by the clock the same, and each is set from the engine's answer (`open.rs`,
   `mode.rs`). Typing keys are read by the keyboard's layout (`ToUnicodeEx`), the others by their virtual key (`keys.rs`).
   The candidates are told to the program first, and the window is there only where it does not show them itself, as a game
-  does (`list.rs`). What a program ends stays as letters without the engine's spaces (`spaces.rs`), but not in Chromium,
+  does (`list.rs`); it is under the code, or with none typed (the words that may follow, a notice) under the cursor. What a program ends stays as letters without the engine's spaces (`spaces.rs`), but not in Chromium,
   which has put them into the page before it says so.
 - Kinds of DLL: x64, 32-bit (`i686`, with a registration of its own) and ARM64. Windows on ARM has one registration for
   ARM64 and x64 programs, so there `win/tools/arm64x.py` makes the registered file, an ARM64X one with no code that passes

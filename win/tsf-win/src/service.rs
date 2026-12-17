@@ -529,8 +529,18 @@ impl TextService_Impl {
 
     fn show_window(&self, text: &Text, cookie: u32) -> Result<()> {
         let shown = self.shown.borrow().clone();
-        let (false, Some(composition)) = (shown.candidates.is_empty() && shown.aux.is_empty(), text.composition())
-        else {
+        if shown.candidates.is_empty() && shown.aux.is_empty() && shown.tip.is_empty() {
+            self.hide();
+            return Ok(());
+        }
+        let range = match text.composition() {
+            // SAFETY: in the caller's edit session.
+            Some(composition) => Some(unsafe { composition.GetRange()? }),
+            // the words that may follow, or a notice: where typing goes on
+            // SAFETY: as above.
+            None => unsafe { scope::selected(&text.context, cookie)? },
+        };
+        let Some(range) = range else {
             self.hide();
             return Ok(());
         };
@@ -543,7 +553,7 @@ impl TextService_Impl {
         let (laid_out, owner) = unsafe {
             let view = text.context.GetActiveView()?;
             let mut clipped = BOOL::default();
-            let laid_out = view.GetTextExt(cookie, &composition.GetRange()?, &mut at, &mut clipped);
+            let laid_out = view.GetTextExt(cookie, &range, &mut at, &mut clipped);
             let owner = view.GetWnd().ok().filter(|w| !w.is_invalid());
             (laid_out, owner.or_else(|| Some(GetFocus()).filter(|w| !w.is_invalid())))
         };
@@ -629,9 +639,14 @@ impl TextService_Impl {
 
     // A key the program gets may change its text, where the next letter would overwrite the composition and all in it.
     pub fn give_up(&self) {
-        if let Some(field) = self.field().filter(|f| f.text.composing()) {
+        let offers = !self.shown.borrow().candidates.is_empty();
+        if let Some(field) = self.field().filter(|f| f.text.composing() || offers) {
             self.leave(&field.text);
             self.ask(Request::Reset { context: field.number });
+        } else {
+            // a notice
+            self.shown.take();
+            self.hide();
         }
     }
 

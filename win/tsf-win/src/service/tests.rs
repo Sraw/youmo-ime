@@ -38,6 +38,7 @@ struct Model {
     code: String,
     cursor: usize,
     english: bool,
+    tip: String,
     // a key it says yes to and then leaves to the program
     leaves: Option<i32>,
     heard: Vec<Request>,
@@ -56,6 +57,7 @@ impl Model {
             preedit_cursor: spaced(self.cursor) as u32,
             candidates: words.iter().map(|w| Candidate { text: w.to_string(), ..Candidate::default() }).collect(),
             chinese: !self.english,
+            tip: self.tip.clone(),
             ..Shown::default()
         }
     }
@@ -1005,6 +1007,26 @@ fn a_code_is_underlined_while_it_is_typed() {
     assert_eq!(info.lsStyle, TF_LS_SOLID);
     p.types(" ");
     assert_eq!((marked(&p), p.field.text().as_str()), (None, "NI"));
+}
+
+#[test]
+fn a_notice_with_nothing_typed_shows_where_typing_goes_on() {
+    let p = Program::new();
+    p.types("ni");
+    p.engine.model().tip = "全角".into();
+    p.types(" ");
+    assert_eq!(p.field.text(), "NI");
+    assert!(p.window().is_some());
+    p.engine.model().tip.clear();
+    p.types("ni ");
+    assert_eq!(p.field.text(), "NINI");
+    assert!(p.window().is_none());
+    // gone too with a key that is the program's, of which nothing is answered
+    p.engine.model().tip = "全角".into();
+    p.types("ni ");
+    assert!(p.window().is_some());
+    p.types("1");
+    assert!(p.window().is_none());
 }
 
 #[test]

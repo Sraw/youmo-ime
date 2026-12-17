@@ -297,6 +297,10 @@ impl Tools {
             put(&mut row, &mut x, &shown.aux, &self.label, true)?;
             x += PAD;
         }
+        if !shown.tip.is_empty() {
+            put(&mut row, &mut x, &shown.tip, &self.label, true)?;
+            x += PAD;
+        }
         for c in &shown.candidates {
             let left = x - PAD / 2.0;
             put(&mut row, &mut x, &c.label, &self.label, true)?;
