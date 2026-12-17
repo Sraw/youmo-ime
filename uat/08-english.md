@@ -113,7 +113,7 @@
 - **前提**：B0-英文。
 - **操作**：打 t h，长按候选里的「the」，看菜单，选 **屏蔽**，确认；清空，打 t h；再打 t h w，按空格；然后在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复「the」，再打 t h w，按空格。再打 i p h o n e，长按候选「iPhone」屏蔽，看屏蔽的词里它那一行。
 - **预期**：菜单里有 **屏蔽**；屏蔽后 t h 的候选里没有「the」，`thw` 空格不再改成「the 」（改成下一个最可能的词，比如 they）；屏蔽的词里列着「the」（没有拼音），那一行写「英文 · 全小写的词不分大小写屏蔽」；「iPhone」那一行写「英文 · 只屏蔽这样写的大小写」；恢复后 t h 下又有「the」，`thw` 空格又改成「the 」。屏蔽前长按英文候选、点屏蔽后，词确实被屏蔽（英文候选的长按动作以前走不到引擎：见下面 JVM）。原样打的那个候选（最左边紧挨着的 th）长按没有屏蔽。
-- **JVM**：`EnglishUatTest.aWordBlockedIsNoLongerCompletedNorCorrectedTo`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）。设备上跑过（2026-11-08，emulator-5574）。
+- **JVM**：Rust `an_english_word_blocked_is_not_completed_till_unblocked_in_the_settings`（屏蔽后点提示条的撤销，词又补全）、`EnglishUatTest.aWordBlockedIsNoLongerCompletedNorCorrectedTo`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）。设备上跑过（2026-11-08，emulator-5574）。
 
 ### EN-28 [P1] 九键的首词、滑行的其他词也能屏蔽
 <!-- learning: U-82 -->

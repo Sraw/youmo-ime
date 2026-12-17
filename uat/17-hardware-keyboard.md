@@ -286,13 +286,13 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：同 HK-43，屏幕键盘显示着 14 键。
 - **操作**：在屏幕 14 键上点 BN UI GH AS OP（各点在 n、i、h、a、o 那一半，这串键也是「不好」）、空格；按实体键盘的 Esc（联想还在时）；按 n i，按 2。
 - **预期**：「你好」上屏，后面出联想；Esc 之后框里还是「你好」；n i 按全拼读，打字时按 2 选第 2 个候选上屏。Esc 的先后（有联想时第一下先关联想，同 HK-03；之后的才交给应用）只在 JVM 上查，设备上看不到。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/host`；设备上 Esc 只是冒烟（实体键一按触屏键盘就收起，看不到联想；网页框里 Esc 也不改字），只查「你好」后出现联想、按 2 选第 2 个候选。
+- **JVM**：Rust `what_the_text_before_offers_on_the_fourteen_keys_is_closed_by_the_first_escape`、`a_hardware_digit_picks_of_the_fourteen_keys_and_escape_drops_them`；设备上 Esc 只是冒烟（实体键一按触屏键盘就收起，看不到联想；网页框里 Esc 也不改字），只查「你好」后出现联想、按 2 选第 2 个候选。
 
 ### HK-45 [P1] 双拼 18 键时实体键盘按全键盘双拼打
 - **前提**：B0-实体，添加"双拼"，**方案** 改成"微软"，**键盘** 改成「18 键」，回测试页点「普通文本」框，换到双拼。
 - **操作**：点工具栏的「显示屏幕键盘」，在屏幕 18 键上点 BN IO，按实体键盘的 2；清空，再点「显示屏幕键盘」（按了实体键屏幕键盘会收起），点 BN IO，按实体键盘的 d、`;`。
 - **预期**：第一次 2 选第 2 个候选上屏；第二次 BN IO 按编码行的读音留下（字母，没有私用区字符），d ; 按全键盘微软双拼读成 ding（小窗里有「定」之类）。Esc 和空格的路由见 HK-44 和 JVM。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/host`。
+- **JVM**：Rust `shuangpins_keyboards_are_typed_in_turn_too_and_a_key_its_scheme_types_is_the_full_ones`、`a_key_the_scheme_types_is_the_full_keyboards_only_while_something_is_typed`、`a_semicolon_is_a_key_only_where_the_scheme_types_it_on_a_hardware_keyboard`。
 
 ### HK-46 [P1] 编码行在输入框里：实体键盘打的拼音也在框里
 - **前提**：B-IF，接上实体键盘（`uat/tools/emu-keyboard.sh up`），点「普通文本」框。

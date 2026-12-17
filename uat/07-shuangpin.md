@@ -333,7 +333,7 @@
 - **前提**：B0-双拼（自然码），**纠正错拼和按偏的键** 开着。
 - **操作**：点 k e y i 选「可以」；删光，点 k，再点 y 靠右边缘（靠 u），看候选；删光，两个键都点在正中再打一遍。
 - **预期**：点在正中时「可以」第二，紧跟在按音节读的第一个后面；靠边那次它在前 10 个候选里（点 ⌄ 展开看），y 读成 u 的读法（ku，例如「苦」）也在候选里（展开后的前两页），按它自己的分数排，可能排在「可以」前面。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/session`；设备上跑（看真坐标）。
+- **JVM**：Rust `words_typed_or_added_are_raised_by_their_initials_beside_a_slip`；设备上跑（看真坐标）。
 
 ### SP-58 [P1] 分隔键、九键的 1 键、微软的 ; 和只打声母一起
 - **前提**：B0-双拼（自然码）。
@@ -465,13 +465,13 @@
 - **前提**：同 SP-80。
 - **操作**：点 ⇧ u，再点 p j（自然码 pan），看候选，点「U盘」；清空，点 ⇧ u 再长按 w、e 打 2 3；清空，点 ⇧ u 再点空格。
 - **预期**：候选里有「U盘」，点了框里是「U盘」；没有字被吞掉。⇧ u 后直接打数字或空格，U 和这个键一起上屏（框里 `U23`、`U `），不卡在编码行。JVM 上还有：U 后先进笔画查字的键（n 是笔画）遇到不是笔画的字母，整串交回双拼（`Unihk` 编码行 `U ni hao`、候选有「U你好」）；选「U盘」这种词库里有的词照常学，选「U你好」不学成新词。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/engine`；设备上跑。
+- **JVM**：Rust `a_capital_u_then_no_parts_is_the_capital_and_then_strokes_finds_by_strokes`（拆不出字时是字母 U、笔画查字交回双拼）、`a_space_or_digit_right_after_the_capital_goes_in_after_it`、`after_a_capital_u_only_a_word_the_dictionary_has_is_learned`；设备上跑。
 
 ### SP-82 [P1] U 后打 h s p n z 是笔画查字
 - **前提**：同 SP-80。
 - **操作**：点 ⇧ u，再点 h s p，看编码行和候选，点第一个候选。
 - **预期**：编码行是 U 加笔画（`U一丨丿`），候选里有「才」「本」这类字，字上方标读音；点了框里是那个字。JVM 上还有：微软的 `;` 在笔画键后面也交回双拼（`Up;dk` 拆出字，不上屏笔画字）；开了 **空格上屏联想**、上屏后联想还在时进笔画查字，空格照样选笔画字；拆出的字不学进词库，屏蔽后不再出。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/engine`；设备上跑。
+- **JVM**：Rust `a_capital_u_then_no_parts_is_the_capital_and_then_strokes_finds_by_strokes`、`microsofts_semicolon_goes_on_in_the_parts`、`a_character_of_its_parts_is_not_learned_and_once_blocked_not_offered`、`luan17s_u_reads_parts_but_no_strokes`；设备上跑。
 
 ### SP-83 [P2] 两种读法拆出不同的字：双拼读法在前
 - **前提**：无（JVM）。
