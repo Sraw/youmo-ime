@@ -590,9 +590,9 @@
 
 ### VO-89 [P1] 鸿蒙：加载中停下再点、增强语音连着说两次
 - **前提**：鸿蒙，增强语音包，允许了麦克风；键盘刚起来（模型还没加载过，或上次说话已过 1 分钟以上）。
-- **操作**：点 🎤，「加载中…」时点盖层结束，马上再点 🎤，说「今天天气很好」，点盖层；不到一分钟再点 🎤 说「我们走吧」，点盖层。
-- **预期**：第二次点 🎤 后「加载中…」接着变「正在听…」，模型不从头再加载一遍（hilog 里这一段 `voice load:` 只有一行）；两句都完整上屏，第二句开头不丢。
-- **自动**：youmo-engine-ohos `voice::tests::a_talk_begun_while_an_ended_one_loads_takes_its_models_and_loads_none`、`the_enhanced_voice_decodes_on_its_thread_and_types_its_text`（同一个 Fun 线程上连说两次）、`an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls`。
+- **操作**：按住空格，「加载中…」时上滑松手取消，马上点 🎤，说「今天天气很好」，还在「加载中…」就点盖层；出字后不到一分钟再点 🎤 说「我们走吧」，显示出来后点盖层。
+- **预期**：点盖层后写「识别中…」，盖层留到模型读进来、这句识别完才收起，不提示「没有听清」；模型不从头再加载一遍（hilog 里这一段 `voice load:` 只有一行）；两句都完整上屏，第二句开头不丢。
+- **自动**：youmo-engine-ohos `voice::tests::a_talk_begun_while_an_ended_one_loads_takes_its_models_and_loads_none`、`a_tap_before_the_models_are_in_types_what_was_recorded`、`the_enhanced_voice_decodes_on_its_thread_and_types_its_text`（同一个 Fun 线程上连说两次）、`an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls`。
 
 ### VO-91 [P1] 鸿蒙：上次识别写最近一次说话的时间和用时
 - **前提**：鸿蒙，有语音包、允许了麦克风、有数据组。
@@ -608,9 +608,9 @@
 
 ### VO-93 [P0] 鸿蒙：测速时要说话，先听你说
 - **前提**：同 VO-92。
-- **操作**：测到「正在键盘里测…」时，在那个框里点 🎤（再做一遍按住空格），马上说「今天天气很好」，停下。再点 **开始**，测到键盘时不停地说话；另外，说着话时开始测（从通知或分屏回到这一页点 **开始**，键盘还在听）。
-- **预期**：盖层马上出来、麦克风马上开，最多等正在测的那一种收尾（写着「加载中…」），说的话一个字不少地上屏，不提示「测完再说话」；页面写「你在键盘上说话了，测速停了：说完可以再测一次」，已经测出的列还在。说着话时开始的，页面写「键盘正在听你说话，说完就接着测…」，说完自己接着测。
-- **自动**：`entry/src/test/Voice.test.ets` 的 `the_users_talk_comes_before_the_measuring`、`the_page_says_what_the_keyboard_is_at_while_it_waits`；youmo-engine-ohos `voice::tests::a_talk_begun_while_measuring_stops_it_and_types_all_that_was_said`、`voice_room::tests::a_talk_stops_those_asked_and_comes_in_once_the_running_one_is_out`；hypium `a_recording_through_the_pack_is_typed`（真的模型：开说就停测速，录音照样全打出来）。
+- **操作**：测到「正在键盘里测…」时，在那个框里点 🎤（再做一遍按住空格），马上说「今天天气很好」，停下（再做一遍：「加载中…」时说完就点盖层）。再点 **开始**，测到键盘时不停地说话；另外，说着话时开始测（从通知或分屏回到这一页点 **开始**，键盘还在听）。
+- **预期**：盖层马上出来、麦克风马上开，最多等正在测的那一种收尾（写着「加载中…」），说的话一个字不少地上屏（等得再久也一样，「加载中…」时点停的写「识别中…」等着），不提示「测完再说话」「没有听清」；页面写「你在键盘上说话了，测速停了：说完可以再测一次」，已经测出的列还在，那个框和键盘也还在。说着话时开始的，页面写「键盘正在听你说话，说完就接着测…」，说完自己接着测。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `the_users_talk_comes_before_the_measuring`、`the_page_says_what_the_keyboard_is_at_while_it_waits`；youmo-engine-ohos `voice::tests::a_talk_begun_while_measuring_stops_it_and_types_all_that_was_said`、`a_tap_before_the_models_are_in_types_what_was_recorded`、`a_talk_on_the_load_of_one_cancelled_while_measuring_types_what_was_recorded`、`voice_room::tests::a_talk_stops_those_asked_and_comes_in_once_the_running_one_is_out`、`a_talk_comes_in_once_the_measured_models_are_gone_and_another_measurement_only_after_it`；youmo-voice `a_wait_for_the_models_room_is_not_the_recognizers_time`；hypium `a_recording_through_the_pack_is_typed`（真的模型：开说就停测速，录音照样全打出来）。
 
 ### VO-94 [P1] 鸿蒙：测速中途离开
 - **前提**：同 VO-92。

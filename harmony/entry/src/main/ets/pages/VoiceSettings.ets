@@ -15,7 +15,7 @@ import {
 } from '../common/Settings';
 import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
 import { VOICE_LAST } from '../common/VoiceLast';
-import { SPEED_IN_APP, SPEED_IN_KEYBOARD, speedOf, speedRows, speedSaid, STOPPED_LEFT } from '../common/VoiceSpeed';
+import { SPEED_IN_APP, SPEED_IN_KEYBOARD, speedOf, speedRows, speedSaid, STOPPED_LEFT, STOPPED_TALK } from '../common/VoiceSpeed';
 import { askSpeed, speedHere, speedOfKeyboard } from '../common/VoiceSpeedCalls';
 
 const DOMAIN = 0x5970;
@@ -147,7 +147,9 @@ struct VoiceSettingsPage {
       }
     }
     if (!gone()) {
-      focus.clearFocus();
+      if (this.speedStopped !== STOPPED_TALK) {
+        focus.clearFocus();
+      }
       this.speeding = '';
       askSpeed('');
     }
@@ -366,7 +368,8 @@ struct VoiceSettingsPage {
               Text(said).fontSize(12).fontColor($r('sys.color.font_secondary'))
             }, (said: string) => said)
           }
-          if (this.speeding.length > 0 && this.speedApp.length > 0) {
+          // left where the talk that stopped it is still to type
+          if ((this.speeding.length > 0 || this.speedStopped === STOPPED_TALK) && this.speedApp.length > 0) {
             TextInput({ placeholder: '键盘要开着才能测' }).fontSize(13).height(36).id(SPEED_FIELD)
           }
         }

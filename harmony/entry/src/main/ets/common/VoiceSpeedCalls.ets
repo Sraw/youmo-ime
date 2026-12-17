@@ -97,26 +97,30 @@ export function tellSpeed(root: string, answer: SpeedFile): void {
   }
 }
 
-/** The keyboard's side: [asked] called with each asking's number, the same one again and again. */
-export function onSpeedWanted(asked: (run: string) => void): void {
+/** The keyboard's side: [asked] called with each asking's number, the same one again and again, till the answer is
+ *  called: a keyboard may begin before the one it replaces is gone, so each has its own. */
+export function onSpeedWanted(asked: (run: string) => void): () => void {
+  // kept by the answer, as gone it would hear nothing more
+  let subscriber: commonEventManager.CommonEventSubscriber | undefined = undefined;
+  let over = false;
   commonEventManager.createSubscriber({ events: [SPEED_WANTED], publisherBundleName: BUNDLE })
     .then((s: commonEventManager.CommonEventSubscriber) => {
+      if (over) {
+        return;
+      }
       subscriber = s;
       commonEventManager.subscribe(s, (e, data) => {
-        if (!e) {
+        if (!e && !over) {
           asked(data.data ?? '');
         }
       });
     })
     .catch((e: Error) => hilog.error(DOMAIN, TAG, 'speed wanted: %{public}s', e.message));
+  return () => {
+    over = true;
+    if (subscriber !== undefined) {
+      commonEventManager.unsubscribe(subscriber);
+      subscriber = undefined;
+    }
+  };
 }
-
-export function offSpeedWanted(): void {
-  if (subscriber !== undefined) {
-    commonEventManager.unsubscribe(subscriber);
-    subscriber = undefined;
-  }
-}
-
-// gone, it would hear nothing more
-let subscriber: commonEventManager.CommonEventSubscriber | undefined = undefined;

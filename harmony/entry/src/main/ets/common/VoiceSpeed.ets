@@ -34,8 +34,10 @@ export function speedRead(text: string, run: string): SpeedFile | undefined {
 
 const BUSY_TALKING = '键盘正在听你说话，说完就接着测…';
 const BUSY_ENDING = '键盘在收尾上一次测速，马上就好…';
-const STOPPED_TALK = '你在键盘上说话了，测速停了：说完可以再测一次';
+export const STOPPED_TALK = '你在键盘上说话了，测速停了：说完可以再测一次';
 export const STOPPED_LEFT = '离开了这一页，测速停了：要测就再点一次开始';
+// the page gone says its own; whoever still reads this is on it, the keyboard closed or an asking come late
+export const STOPPED_SHORT = '测速中断了：要测就再点一次开始';
 export const SPEED_IN_APP = '正在 App 里测，别离开这一页…';
 export const SPEED_IN_KEYBOARD = '正在键盘里测，别收起键盘…';
 const NO_ANSWER = '键盘没有回应：先把幽默输入法设成当前键盘，再测一次';
@@ -72,7 +74,7 @@ export class SpeedDesk {
       return { measure: false, stop: false, busy: '' };
     }
     if (run.length === 0 || this.measuring) {
-      this.end(STOPPED_LEFT);
+      this.end(STOPPED_SHORT);
       return { measure: false, stop: true, busy: run.length === 0 ? '' : BUSY_ENDING };
     }
     if (talking) {
@@ -102,7 +104,7 @@ export class SpeedDesk {
   /** Whether the next of SPEED_RUNS is to be measured. */
   goesOn(now: number): boolean {
     if (now - this.askedAt > GONE_MS) {
-      this.end(STOPPED_LEFT);
+      this.end(STOPPED_SHORT);
     }
     return this.measuring && this.failed.length === 0;
   }

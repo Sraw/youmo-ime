@@ -14,6 +14,8 @@ struct State {
     // sets of models of talks: being loaded, in use, kept or being torn down
     talks: usize,
     measuring: bool,
+    // and its models are in, which a talk's wait for
+    measured: bool,
     // askings not over, and how many there ever were: those numbered up to `stopped` are to end
     waiting: usize,
     asked: u64,
@@ -26,7 +28,7 @@ pub static ROOM: Room = Room::new();
 impl Room {
     pub const fn new() -> Room {
         Room {
-            state: Mutex::new(State { talks: 0, measuring: false, waiting: 0, asked: 0, stopped: 0 }),
+            state: Mutex::new(State { talks: 0, measuring: false, measured: false, waiting: 0, asked: 0, stopped: 0 }),
             news: Condvar::new(),
         }
     }
@@ -43,7 +45,7 @@ impl Room {
     /// Room for a talk's models, once what is measured is out of the way; theirs till the answer is dropped.
     pub fn talk(&'static self) -> Place {
         let state = self.state();
-        let mut state = self.news.wait_while(state, |s| s.measuring).unwrap_or_else(|p| p.into_inner());
+        let mut state = self.news.wait_while(state, |s| s.measured).unwrap_or_else(|p| p.into_inner());
         state.talks += 1;
         Place(self)
     }
@@ -100,6 +102,7 @@ impl Measuring {
         let mut state = self.room.news.wait_while(state, busy).unwrap_or_else(|p| p.into_inner());
         self.within = state.stopped < number;
         state.measuring |= self.within;
+        state.measured |= self.within;
         self.within
     }
 
@@ -107,8 +110,19 @@ impl Measuring {
         self.room.state().stopped >= self.number
     }
 
-    /// [work], cut short by [abort] once [most] has passed or the measurement is stopped.
-    pub fn bounded<R>(&self, most: Duration, abort: Arc<dyn Fn() + Send + Sync>, work: impl FnOnce() -> R) -> R {
+    /// Its models are dropped: a talk's may come in beside what is measured without them.
+    pub fn models_gone(&self) {
+        self.room.change(|s| s.measured &= !self.within);
+    }
+
+    /// [work], cut short by [abort] once [most] has passed or the measurement is stopped; none, and no work done, where
+    /// nothing could cut it.
+    pub fn bounded<R>(
+        &self,
+        most: Duration,
+        abort: Arc<dyn Fn() + Send + Sync>,
+        work: impl FnOnce() -> R,
+    ) -> Option<R> {
         let done = AtomicBool::new(false);
         let end = Instant::now() + most;
         std::thread::scope(|s| {
@@ -122,10 +136,11 @@ impl Measuring {
             });
             if let Err(e) = watched {
                 crate::voice_log(&format!("speed: no watch over it: {e}"));
+                return None;
             }
             let made = work();
             self.room.change(|_| done.store(true, Ordering::Relaxed));
-            made
+            Some(made)
         })
     }
 }
@@ -135,6 +150,7 @@ impl Drop for Measuring {
         self.room.change(|s| {
             s.waiting -= 1;
             s.measuring &= !self.within;
+            s.measured &= !self.within;
         });
     }
 }
@@ -182,6 +198,23 @@ pub(crate) mod tests {
         std::thread::sleep(SOON);
         assert!(!entered.is_finished());
         drop(place);
+        assert!(entered.join().unwrap());
+    }
+
+    #[test]
+    fn a_talk_comes_in_once_the_measured_models_are_gone_and_another_measurement_only_after_it() {
+        let room = room();
+        let (mut m, mut next) = (room.measure(), room.measure());
+        assert!(m.enter());
+        let talk = std::thread::spawn(move || room.talk());
+        std::thread::sleep(SOON);
+        assert!(!talk.is_finished());
+        m.models_gone();
+        drop(talk.join().unwrap());
+        let entered = std::thread::spawn(move || next.enter());
+        std::thread::sleep(SOON);
+        assert!(!entered.is_finished());
+        drop(m);
         assert!(entered.join().unwrap());
     }
 
@@ -261,7 +294,7 @@ pub(crate) mod tests {
         let mut m = room.measure();
         assert!(m.enter());
         let from = Instant::now();
-        assert_eq!(7, m.bounded(LONG, Arc::new(|| panic!("aborted")), || 7));
+        assert_eq!(Some(7), m.bounded(LONG, Arc::new(|| panic!("aborted")), || 7));
         assert!(from.elapsed() < LONG / 2);
     }
 }

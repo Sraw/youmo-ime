@@ -81,11 +81,13 @@ pub enum TapState {
 pub struct VoiceTap {
     pub state: TapState,
     pub hold: bool,
+    /// The models are not in, so nothing of what was said shows.
+    pub unheard: bool,
 }
 
 impl Default for VoiceTap {
     fn default() -> Self {
-        VoiceTap { state: TapState::Listening, hold: false }
+        VoiceTap { state: TapState::Listening, hold: false, unheard: false }
     }
 }
 
@@ -113,6 +115,11 @@ impl VoiceTap {
                 Some(VoiceEvent::Interrupted { now })
             }
             (TapState::Listening, Quiet | Lift) => {
+                self.state = TapState::Stopping;
+                Some(VoiceEvent::UserStop { now })
+            }
+            // to type what shows would lose all of it: recognized first, as a lift's
+            (TapState::Listening, Mic | Mask | Outside) if self.unheard => {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserStop { now })
             }
@@ -670,6 +677,8 @@ enum In {
     Pcm(Vec<f32>, i64),
     Press(Press, i64),
     Event(VoiceEvent),
+    /// The models being loaded have their room.
+    Placed,
     Loaded(Result<Models, Failure>),
     Fun(u64, Result<Option<FunResult>, String>, Vec<Decode>),
 }
@@ -872,6 +881,8 @@ struct Talk {
     fun_calls: u64,
     // the loader's answer still to come
     loading: bool,
+    // its own loader still waits for the room
+    waiting: bool,
     words: VoiceWords,
     writing: Option<youmo_voice::writing::VoiceWriting>,
     calibration: CalibrationState,
@@ -894,14 +905,17 @@ struct Loading {
     pack: PackAt,
     loader: u64,
     heir: Option<Sender<In>>,
+    placed: bool,
 }
 
 /// How a talk gets its models.
 enum First {
     Kept(Box<Held>),
     Load,
-    /// From another talk's load, as [In::Loaded].
-    Coming,
+    /// From another talk's load, as [In::Loaded]; [placed]: it has its room already.
+    Coming {
+        placed: bool,
+    },
 }
 
 static TALKS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -909,6 +923,17 @@ static TALKS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0
 // the talk's load done (or never to be): its entry gone, the heir if one took it
 fn load_over(kept: &Mutex<Shelf>, talk: u64) -> Option<Sender<In>> {
     kept.lock().unwrap_or_else(|p| p.into_inner()).loading.take_if(|l| l.loader == talk).and_then(|l| l.heir)
+}
+
+// the talk's load has its room: told to the heir there is, and to one to come at its begin
+fn load_placed(kept: &Mutex<Shelf>, talk: u64) {
+    let mut shelf = kept.lock().unwrap_or_else(|p| p.into_inner());
+    if let Some(l) = shelf.loading.as_mut().filter(|l| l.loader == talk) {
+        l.placed = true;
+        if let Some(heir) = &l.heir {
+            let _ = heir.send(In::Placed);
+        }
+    }
 }
 
 impl Talk {
@@ -928,17 +953,27 @@ impl Talk {
         self.watch = Some(Watch::new(self.pack.engine, matches!(first, First::Kept(_))));
         match first {
             First::Kept(held) => self.loaded(*held),
-            First::Coming => {
+            First::Coming { placed } => {
+                self.tap.unheard = true;
                 self.push(VoiceEvent::Loading);
+                if !placed {
+                    self.push(VoiceEvent::Waiting);
+                }
                 self.loading = true;
             }
             First::Load => {
+                self.tap.unheard = true;
                 self.push(VoiceEvent::Loading);
+                self.push(VoiceEvent::Waiting);
+                self.waiting = true;
                 let (loader, room, me, pack) = (self.loader.clone(), self.room, self.me.clone(), self.pack.clone());
+                let (kept, id) = (self.kept.clone(), self.id);
                 let spawned = std::thread::Builder::new().name("voice-load".into()).spawn(move || {
                     // Fun-ASR's workers are made here, as their pool opens
                     crate::voice_user_waits();
                     let place = Arc::new(room.talk());
+                    let _ = me.send(In::Placed);
+                    load_placed(&kept, id);
                     let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| loader.load(&pack)));
                     let made = made.unwrap_or(Err(Failure::NoModel));
                     let _ = me.send(In::Loaded(made.map(|m| Models { place: Some(place), ..m })));
@@ -965,6 +1000,10 @@ impl Talk {
                     }
                 }
                 Ok(In::Event(e)) => self.push(e),
+                Ok(In::Placed) => {
+                    self.waiting = false;
+                    self.push(VoiceEvent::Placed { now: now_ms() });
+                }
                 Ok(In::Loaded(models)) => self.arrived(models),
                 Ok(In::Fun(n, made, calls)) => {
                     self.watch(|w| w.funs(calls));
@@ -993,15 +1032,26 @@ impl Talk {
                 self.push(VoiceEvent::Tick { now });
             }
         }
-        // a talk ended while its models load: kept for the next one all the same
-        let until = Instant::now() + Duration::from_millis(LOAD_WAIT_MS);
+        // a talk ended while its models load: kept for the next one all the same. Its loader tells when it has its room;
+        // a talk on another's load may be told nothing more
+        let most = Duration::from_millis(LOAD_WAIT_MS);
+        let mut until = Instant::now() + most;
         while self.loading {
-            match self.inbox.recv_timeout(until.saturating_duration_since(Instant::now())) {
-                Ok(In::Loaded(models)) => {
+            let told = if self.waiting {
+                self.inbox.recv().ok()
+            } else {
+                self.inbox.recv_timeout(until.saturating_duration_since(Instant::now())).ok()
+            };
+            match told {
+                Some(In::Placed) => {
+                    self.waiting = false;
+                    until = Instant::now() + most;
+                }
+                Some(In::Loaded(models)) => {
                     self.held = self.handed_on(models).and_then(|m| m.ok()).and_then(|m| held(m).ok())
                 }
-                Ok(_) => {}
-                Err(_) => {
+                Some(_) => {}
+                None => {
                     self.handed_on(Err(Failure::NoModel));
                 }
             }
@@ -1050,6 +1100,7 @@ impl Talk {
             }
         }
         self.held = Some(held);
+        self.tap.unheard = false;
         let h = self.held.as_ref().expect("held");
         let loaded = Loaded {
             engine,
@@ -1148,6 +1199,9 @@ impl Talk {
             }
             VoiceOp::Stop(message) => {
                 self.tap.state = TapState::Over;
+                // given up before the models came: none of it was listened to
+                let message =
+                    message.map(|m| if m == Message::Nothing && self.tap.unheard { Message::NoModel } else { m });
                 let talked = self.watch.take().map(|w| Box::new(w.over()));
                 if self.out.send(Out::End(message, talked)).is_ok() {
                     (self.notify)();
@@ -1328,10 +1382,11 @@ impl Voice {
                 None => match shelf.loading.as_mut().filter(|l| l.pack == start.pack) {
                     Some(l) => {
                         l.heir = Some(to.clone());
-                        First::Coming
+                        First::Coming { placed: l.placed }
                     }
                     None => {
-                        shelf.loading = Some(Loading { pack: start.pack.clone(), loader: id, heir: None });
+                        shelf.loading =
+                            Some(Loading { pack: start.pack.clone(), loader: id, heir: None, placed: false });
                         First::Load
                     }
                 },
@@ -1374,13 +1429,14 @@ impl Voice {
                 loader,
                 room,
                 kept,
-                tap: VoiceTap { state: TapState::Listening, hold: hold.is_some() },
+                tap: VoiceTap { hold: hold.is_some(), ..VoiceTap::default() },
                 status: CardStatus::default(),
                 vad,
                 held: None,
                 stream: None,
                 fun_calls: 0,
                 loading: false,
+                waiting: false,
                 words: start.words,
                 writing: Some(start.writing),
                 calibration,
@@ -2495,6 +2551,55 @@ mod tests {
     }
 
     #[test]
+    fn a_tap_before_the_models_are_in_types_what_was_recorded() {
+        for (engine, measured) in
+            [(Engine::Base, false), (Engine::Base, true), (Engine::Fun, false), (Engine::Fun, true)]
+        {
+            let mut v = voice(Arc::new(FakeLoader { load_ms: 100, ..FakeLoader::default() }));
+            let mut m = measured.then(|| v.room.measure());
+            assert!(m.as_mut().is_none_or(crate::voice_room::Measuring::enter));
+            v.begin(start(engine)).unwrap();
+            talk(&mut v, 10, true);
+            v.press(Press::Mic);
+            // again: the tail ends, the talk goes on
+            v.press(Press::Mic);
+            if measured {
+                std::thread::sleep(Duration::from_millis(100));
+                assert!(!v.turn(&mut none).iter().any(|t| matches!(t, Turn::End(_))), "{engine:?}");
+            }
+            drop(m);
+            let turns = till_end(&mut v, &mut none);
+            assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{engine:?} {measured}");
+        }
+    }
+
+    #[test]
+    fn a_tap_before_the_models_fail_to_load_says_they_did() {
+        let mut v = voice(Arc::new(FakeLoader { fail: true, load_ms: 100, ..FakeLoader::default() }));
+        v.begin(start(Engine::Base)).unwrap();
+        talk(&mut v, 10, true);
+        v.press(Press::Mic);
+        assert_eq!(Some(&Turn::End("语音模型载入失败")), till_end(&mut v, &mut none).last());
+    }
+
+    #[test]
+    fn a_talk_on_the_load_of_one_cancelled_while_measuring_types_what_was_recorded() {
+        let loader = Arc::new(FakeLoader::default());
+        let mut v = voice(loader.clone());
+        let mut m = v.room.measure();
+        assert!(m.enter());
+        v.begin(start(Engine::Base)).unwrap();
+        v.begin(start(Engine::Base)).unwrap();
+        assert!(!v.shelf.lock().unwrap().loading.as_ref().unwrap().placed);
+        talk(&mut v, 10, true);
+        v.press(Press::Mic);
+        drop(m);
+        // the tail's give-up, no more being read
+        assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)));
+        assert_eq!(1, loader.loads.load(Ordering::SeqCst));
+    }
+
+    #[test]
     fn a_decode_failing_ends_the_talk_as_failed_typing_what_was_heard() {
         let loader = Arc::new(FakeLoader { breaks_at: Some(SAMPLE_RATE / 2), ..FakeLoader::default() });
         let mut v = voice(loader);
@@ -2653,6 +2758,12 @@ mod tests {
         // stopping already, the field leaving: typed now, not waited for
         assert!(matches!(tap.event(Press::InputEnded, 2), Some(VoiceEvent::Leaving)));
         assert!(tap.event(Press::Mic, 3).is_none());
+        // nothing shows before the models are in: stopped as the quiet does
+        let mut tap = VoiceTap { unheard: true, ..VoiceTap::default() };
+        assert!(matches!(tap.event(Press::Mic, 1), Some(VoiceEvent::UserStop { .. })));
+        assert!(matches!(tap.event(Press::Mic, 2), Some(VoiceEvent::Interrupted { .. })));
+        tap = VoiceTap::default();
+        assert!(matches!(tap.event(Press::Mic, 1), Some(VoiceEvent::UserTypeShown { .. })));
     }
 
     #[test]
@@ -3023,7 +3134,7 @@ mod tests {
         assert_eq!(HoldSaid::Nothing, h.lift());
         let mut h = Holding::new(100.0);
         assert_eq!(HoldSaid::Cancel, h.dropped());
-        let mut tap = VoiceTap { state: TapState::Listening, hold: true };
+        let mut tap = VoiceTap { hold: true, ..VoiceTap::default() };
         assert!(tap.event(Press::Quiet, 1).is_none());
         assert!(tap.event(Press::Again, 1).is_none());
         assert!(matches!(tap.event(Press::Lift, 2), Some(VoiceEvent::UserStop { now: 2 })));

@@ -4,7 +4,7 @@ import type { VoiceCpu, VoiceSpeed } from 'libyoumo_ohos.so';
 import { HeldShown, RECOGNIZING, VoiceHeld } from '../main/ets/common/VoiceHeld';
 import { phoneLine, voiceLastLine } from '../main/ets/common/VoiceLast';
 import {
-  SPEED_IN_KEYBOARD, SPEED_RUNS, SpeedDesk, SpeedFile, speedOf, speedRead, SpeedRun, speedRows, speedSaid, SpeedWait, STOPPED_LEFT
+  SPEED_IN_KEYBOARD, SPEED_RUNS, SpeedDesk, SpeedFile, speedOf, speedRead, SpeedRun, speedRows, speedSaid, SpeedWait, STOPPED_SHORT
 } from '../main/ets/common/VoiceSpeed';
 import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
 
@@ -165,7 +165,7 @@ export default function voiceTest() {
       desk.asked('2', 2000, false);
       expect(desk.goesOn(10000)).assertTrue();
       expect(desk.goesOn(10001)).assertFalse();
-      expect(desk.answer().failed).assertEqual(STOPPED_LEFT);
+      expect(desk.answer().failed).assertEqual(STOPPED_SHORT);
     });
 
     it('the_users_talk_comes_before_the_measuring', 0, () => {

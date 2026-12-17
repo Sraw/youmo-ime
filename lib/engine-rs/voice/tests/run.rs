@@ -375,6 +375,47 @@ fn the_models_never_coming_in_give_up_after_15_s() {
 }
 
 #[test]
+fn a_wait_for_the_models_room_is_not_the_recognizers_time() {
+    for (engine, enhanced) in [(Engine::Base, false), (Engine::Fun, true)] {
+        let mut x = executor(Field::Other);
+        x.run = run_for(Field::Other, enhanced);
+        x.finish_with = t("你好世界");
+        x.push(VoiceEvent::Loading);
+        x.push(VoiceEvent::Waiting);
+        x.talk(10);
+        let stop = x.now;
+        x.push(VoiceEvent::UserStop { now: stop });
+        x.tail();
+        x.tick(stop + 60_000);
+        assert!(!x.run.over(), "{engine:?}");
+        x.push(VoiceEvent::Placed { now: stop + 60_000 });
+        x.tick(stop + 74_999);
+        assert!(!x.run.over(), "{engine:?}");
+        x.push(loaded(engine));
+        x.till_over();
+        assert_eq!(vec![t("你好世界")], x.committed(), "{engine:?}");
+    }
+}
+
+#[test]
+fn the_models_not_in_15_s_after_their_room_came_are_given_up() {
+    for stopped_first in [true, false] {
+        let mut x = executor(Field::Other);
+        x.push(VoiceEvent::Waiting);
+        x.talk(10);
+        let now = x.now;
+        let (stop, placed) = (VoiceEvent::UserStop { now }, VoiceEvent::Placed { now });
+        for e in if stopped_first { [stop, placed] } else { [placed, stop] } {
+            x.push(e);
+        }
+        x.tick(now + 14_999);
+        assert!(!x.run.over());
+        x.tick(now + 15_000);
+        assert!(x.run.over());
+    }
+}
+
+#[test]
 fn the_enhanced_voice_ticks_while_spoken_to_then_types_its_blocks() {
     let mut x = executor(Field::Chat);
     x.push(loaded(Engine::Fun));

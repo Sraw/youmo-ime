@@ -948,7 +948,7 @@ pub fn speed(
             let at = Instant::now();
             for _ in 0..SPEED_CALLS {
                 on()?;
-                let heard = turn.bounded(FUN_MOST, f.aborter(), || f.call(&call));
+                let heard = turn.bounded(FUN_MOST, f.aborter(), || f.call(&call)).ok_or(Unmeasured::Recognition)?;
                 late = heard.map_err(failed(Unmeasured::Recognition))?.is_none();
                 if late || since(&at) > SPEED_MS {
                     break;
@@ -957,6 +957,7 @@ pub fn speed(
             made.parts_ms = [f.stats.enc_ms, f.stats.prefill_ms, f.stats.dec_ms].map(f64::from);
         }
     }
+    turn.models_gone();
     on()?;
     let decodes = voice_watch::take_decodes();
     (made.own, made.others) = voice_watch::shares(&decodes).unwrap_or((-1.0, -1.0));
@@ -965,9 +966,12 @@ pub fn speed(
         made.decode_ms = -1.0;
     }
     made.gb_s = if threads == 1 { voice_watch::memory() } else { 0.0 };
+    on()?;
     made.asks = ASKS.load(Ordering::Relaxed);
     made.asks_qos = if made.asks == 0 { -1 } else { ASKS_QOS.load(Ordering::Relaxed) };
     made.plain = voice_watch::plain(threads as usize, if asked { || _ = crate::voice_user_waits() } else { || {} });
     made.cpu = cpu_info(door).split_whitespace().find_map(|w| w.strip_prefix("hwcaps=")).unwrap_or_default().into();
+    // a talk's models may have come in beside the plain work
+    on()?;
     Ok(made)
 }

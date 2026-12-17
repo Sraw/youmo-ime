@@ -123,6 +123,13 @@ pub struct RecordTime {
 pub enum VoiceEvent {
     /// The models have to be read in first.
     Loading,
+    /// The models cannot be read in yet, another's being in their room (HarmonyOS's 测速): however long that takes is not
+    /// the recognizer's time, so nothing is given up till [VoiceEvent::Placed].
+    Waiting,
+    /// The room is the talk's, the models read in from here.
+    Placed {
+        now: i64,
+    },
     Loaded(Box<Loaded>),
     /// The microphone's samples, as read; [now] the platform's monotonic ms; [at] none where the record has no time.
     Pcm {
@@ -367,6 +374,9 @@ pub struct VoiceRun {
     stopped: bool,
     gave_up: bool,
     give_up_at: Option<i64>,
+    // the models' room still another's, and when it became the talk's
+    waiting: bool,
+    placed_at: i64,
     // the `voice talk:` line written: a talk ended before its text came writes one as closed or failed
     talk_logged: bool,
     put_any: bool,
@@ -419,6 +429,8 @@ impl VoiceRun {
             stopped: false,
             gave_up: false,
             give_up_at: None,
+            waiting: false,
+            placed_at: i64::MIN,
             talk_logged: false,
             put_any: false,
             config,
@@ -461,6 +473,14 @@ impl VoiceRun {
             VoiceEvent::Loading => {
                 if !self.stopped {
                     self.op(VoiceOp::Hint(Hint::Loading));
+                }
+            }
+            VoiceEvent::Waiting => self.waiting = true,
+            VoiceEvent::Placed { now } => {
+                self.waiting = false;
+                self.placed_at = now;
+                if self.stopped {
+                    self.give_up_at = Some(now + FINISH_MS);
                 }
             }
             VoiceEvent::Loaded(l) => self.loaded(*l),
@@ -679,7 +699,8 @@ impl VoiceRun {
                     if m.engine == Engine::Base {
                         self.op(VoiceOp::FinishStream { padding: TAIL_PADDING });
                     } else {
-                        m.fun.as_mut().expect("fun").release(now);
+                        // its budget and give-up count from here, not while it waited for the room
+                        m.fun.as_mut().expect("fun").release(now.max(self.placed_at));
                     }
                 }
             }
@@ -976,7 +997,7 @@ impl VoiceRun {
         self.stopped = true;
         self.op(VoiceOp::Hint(Hint::Recognizing));
         // the models not coming in, or a stretch not coming back: not waiting for good
-        self.give_up_at = Some(now + FINISH_MS);
+        self.give_up_at = (!self.waiting).then_some(now + FINISH_MS);
         self.lift = Some(now);
         self.done();
     }

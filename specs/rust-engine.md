@@ -39,7 +39,10 @@ What stays on each platform:
   A process holds a talk's models or 测速's, never both (`voice_room::Room`): a measurement waits till the kept ones are
   torn down, which its asking brings about; a talk's begin stops it, the microphone open at once and the models loaded
   when the one under way is out, which an enhanced decode is within moments (`fa_abort`, also past 15 s) and the rest of
-  a run in seconds, its load being the one part nothing cuts short. The page asks every two seconds while it waits, and
+  a run in seconds, its load being the one part nothing cuts short. That wait is not the recognizer's time
+  (`VoiceEvent::Waiting` till `Placed`, pushed by HarmonyOS alone): the 15 s give-up and the enhanced voice's release
+  count from the room being the talk's. A tap before the models are in stops as a lift does (`VoiceTap::unheard`), as
+  what shows would be nothing; Android's types what shows there too (`typeShown`). The page asks every two seconds while it waits, and
   the keyboard stops between runs once that is silent (`SpeedDesk`).
 
 ## The boundary
