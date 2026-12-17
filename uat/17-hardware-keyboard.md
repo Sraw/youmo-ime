@@ -678,6 +678,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W64 [P0] Windows：浏览器、商店应用、搜索框里照常打中文，受限制的程序在后台打不了
 - **前提**：B0-Windows。
-- **操作**：在 Edge 的网页框和地址栏、商店版记事本、一个商店应用、开始菜单的搜索框里各打 n i h a o 空格；其间打开触摸键盘、表情面板（Win+.）再回来接着打。前台开着普通的记事本时跑 `youmo-attack.exe container grab 5`。
-- **预期**：每个框都出「你好」，面板开过以后也是；后台跑的那个 taken 是 0。
+- **操作**：在 Edge 的网页框和地址栏、商店版记事本、一个商店应用、开始菜单的搜索框里各打 n i h a o 空格；其间打开触摸键盘、表情面板（Win+.）再回来接着打。最后开 `winver`（它没有框，留在前台），跑 `youmo-attack.exe container grab 5`，
+  再跑 `user grab 5` 比一比。
+- **预期**：每个框都出「你好」，面板开过以后也是；container 那次一个键也没收下（0 of …），user 那次收下一半左右。
 - **Rust**：youmo-desk 的 `tests::a_sandboxed_program_types_only_while_the_user_is_in_it`。
