@@ -9,6 +9,7 @@ import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.view.Display
+import org.fcitx.fcitx5.android.FcitxApplication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w900dp-h600dp-land")
+@Config(application = FcitxApplication::class, qualifiers = "w900dp-h600dp-land")
 class DeviceInfoTest {
 
     // a tablet held turned, the log page half of a split screen: the keyboard is 横屏 all the same, and the report says so
