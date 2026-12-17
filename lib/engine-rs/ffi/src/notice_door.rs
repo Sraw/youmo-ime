@@ -391,6 +391,11 @@ fn worked(op: jint, f: &mut Figures) -> [f64; 3] {
         }
         16 => one(sizes::ime_room(f.int(), f.int(), f.int(), f.flag())),
         17 => one(card_nav::width(f.int(), f.int(), f.flag())),
+        19 => {
+            let at = place::StripPlace { x: f.int(), y: f.int(), below: f.flag() };
+            let top = place::label_top(&at, f.int(), f.int(), &f.frame(), f.int(), &f.frame());
+            [i32::from(top.is_some()).into(), top.unwrap_or(0).into(), 0.0]
+        }
         _ => {
             let two = f.flag();
             [card_nav::reading_rows(two) as f64, card_nav::word_rows(two) as f64, 0.0]
