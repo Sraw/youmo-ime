@@ -35,11 +35,12 @@ fn an_english_word_blocked_is_not_completed_till_unblocked_in_the_settings() {
         w.keys(ENGLISH, "th");
         assert_eq!(w.menu(ENGLISH, "the").items, [MenuItem::Block]);
         assert!(!w.menu(ENGLISH, "th").items.contains(&MenuItem::Block));
+        done(w.press(ENGLISH, CandidateAct::Block, "you"));
         let token = block_the(w);
         assert!(!w.all(ENGLISH).contains(&"the".to_string()));
-        assert_eq!(w.engines.user_words(UserWordKind::Blocked), [the()]);
+        assert!(w.engines.user_words(UserWordKind::Blocked).contains(&the()));
         w.undo(ENGLISH, token);
-        assert!(w.words(UserWordKind::Blocked).is_empty());
+        assert_eq!(w.words(UserWordKind::Blocked), ["you"], "blocked before, and still");
         assert!(offers_the(w));
         block_the(w);
     });

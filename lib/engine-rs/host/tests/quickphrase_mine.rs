@@ -150,14 +150,17 @@ fn tapping_mine_commits_it_whole_as_it_is_and_puts_it_first() {
 
 #[test]
 fn in_a_password_field_mine_commits_but_its_use_is_not_kept() {
-    let book = book_of(vec![gh(), addr()]);
-    let mut r = rig_of(&book);
-    r.ic.capabilities = Capability::PASSWORD;
-    open(&mut r);
-    r.tap(1);
-    assert_eq!(v(&[&addr().content]), r.commits());
-    assert!(r.used.is_empty());
-    assert_eq!(vec![gh(), addr()], book.mine());
+    // a shown password and a field asking for no learning are both sensitive ones
+    for (field, kept) in [(Capability::PASSWORD, false), (Capability::SENSITIVE, false), (Capability::URL, true)] {
+        let book = book_of(vec![gh(), addr()]);
+        let mut r = rig_of(&book);
+        r.ic.capabilities = field;
+        open(&mut r);
+        r.tap(1);
+        assert_eq!(v(&[&addr().content]), r.commits());
+        assert_eq!(!r.used.is_empty(), kept, "{field}");
+        assert_eq!(if kept { vec![addr(), gh()] } else { vec![gh(), addr()] }, book.mine());
+    }
 }
 
 // an entry deleted from its card goes from the list at once, what is typed kept

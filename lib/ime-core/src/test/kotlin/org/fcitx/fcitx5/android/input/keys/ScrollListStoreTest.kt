@@ -53,6 +53,24 @@ class ScrollListStoreTest {
 
     // a full list saved over a later version's: its commands still written back, not cut by the limit
     @Test
+    fun aCommandNotOfferedIsHiddenAndWrittenBack() {
+        val s = ScrollListStore.parse("@1\nnumber\tt|+\tc|later_command\tc|stroke_h\tc|copy")
+        assertEquals(listOf(Text("+"), Command("copy")), s["number"])
+        val changed = roundTrip(s.with("number", listOf(Command("copy"), Text("-"))))
+        assertEquals(listOf(Command("copy"), Text("-")), changed["number"])
+        assertEquals(listOf(Command("copy"), Text("-"), Command("later_command"), Command("stroke_h")), changed.stored("number"))
+    }
+
+    @Test
+    fun aListOfOnlyCommandsNotOfferedShowsTheDefault() {
+        val s = ScrollListStore.parse("@1\nnumber\tc|later_command")
+        assertEquals(ScrollDefaults.of("number"), s["number"])
+        assertEquals(listOf(Command("later_command")), s.stored("number"))
+        assertEquals(listOf(Command("later_command")), roundTrip(s.with("number", emptyList())).stored("number"))
+    }
+
+    // a full list saved over a later version's: its commands still written back, not cut by the limit
+    @Test
     fun aFullListKeepsTheCommandsNotOffered() {
         val s = ScrollListStore.parse("@1\nnumber\tc|later_a\t" + (1..18).joinToString("\t") { "t|$it" } + "\tc|later_b")
         val full = (1..ScrollListStore.MAX_ITEMS).map { Text("$it") }
