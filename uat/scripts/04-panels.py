@@ -37,8 +37,9 @@ def ime_texts(d):
     return [n.text or n.desc for n in d.screen().ime() if n.text or n.desc]
 
 
-@case("PAN-61", visual=True)
+@case("PAN-61", mutates=True, visual=True)
 def pan61(d):
+    # leaves 网址 as the category the panel opens on, and 最近 filled
     # an address typed by it in Chinese mode; half width with full width on: BarUatTest
     d.open_page("text")
     d.clear()

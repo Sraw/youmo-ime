@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.engine.phrase.EmojiData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class PickerDataTest {
 
@@ -60,5 +61,25 @@ class PickerDataTest {
             pieces.joinToString(" "),
         )
         assertTrue(pieces.all { p -> p.all { it in '!'..'~' } })
+    }
+
+    // three lists kept by hand: a symbol added on one platform alone fails here
+    @Test
+    @Uat("PAN-61")
+    fun iosAndHarmonyHaveTheSameSymbols() {
+        val here = PickerData.Symbol.map { (category, symbols) -> category.id to symbols.toList() }
+        assertEquals(10, here.size)
+        listOf(
+            "../ios/Keyboard/Symbols.swift" to Regex("""^ +SymbolCategory\(id: "(\w+)", name: "[^"]+", symbols: \[(.*)]\),?$"""),
+            "../harmony/entry/src/main/ets/ime/Symbols.ets" to Regex("""^ +new SymbolCategory\('(\w+)', '[^']+', \[(.*)]\),?$"""),
+        ).forEach { (path, line) ->
+            val there = File(path).readLines().mapNotNull { line.find(it) }.map { m ->
+                // each a string in double quotes, of escapes only \" and \\
+                m.groupValues[1] to Regex(""""((?:[^"\\]|\\.)+)"""").findAll(m.groupValues[2])
+                    .map { it.groupValues[1].replace(Regex("""\\(.)"""), "$1") }.toList()
+            }
+            assertEquals("$path: the categories", here.map { it.first }, there.map { it.first })
+            here.zip(there).forEach { (a, b) -> assertEquals("$path: ${a.first}", a.second, b.second) }
+        }
     }
 }

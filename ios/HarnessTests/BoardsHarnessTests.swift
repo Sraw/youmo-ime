@@ -158,6 +158,14 @@ final class BoardsHarnessTests: HarnessCase {
         until(field, "value == 'www..com'")
         app.buttons["key-backspace"].tap()
         until(field, "value == 'www..co'")
+        // the last row, after rows of two-cell pieces
+        app.buttons["key-symbols"].tap()
+        XCTAssertTrue(app.buttons["symbol-www."].waitForExistence(timeout: 5))
+        for _ in 0..<3 { app.scrollViews["symbols"].swipeUp(velocity: .fast) }
+        XCTAssertTrue(app.buttons["symbol-+"].isHittable)
+        step("symbols-url-end")
+        app.buttons["symbol-+"].tap()
+        until(field, "value == 'www..co+'")
     }
 
     /// A key's swipes set to 光标到开头, 光标到结尾, 切键盘 and 表情, the typing guard on: English's x still in the code is

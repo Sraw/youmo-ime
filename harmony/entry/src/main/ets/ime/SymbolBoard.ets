@@ -16,6 +16,8 @@ const SIZE = 24;
 const LONG = 0.6;
 // the least a word shrinks to in a narrow cell, vp
 const LEAST = 8;
+// a word's room either side in its cell, vp: the cell is wider than the key's face
+const EDGE = 5;
 const CATEGORY = 44;
 
 /** One key alone: its face is each symbol's. */
@@ -26,6 +28,33 @@ export const SYMBOL_KEY = '<keyboard xmlns="https://youmo-ime/layout/1" id="symb
 export interface SideCategory {
   at: number;
   category: SymbolCategory;
+}
+
+// its own press, so a touch builds one cell anew and not the grid
+@ComponentV2
+struct SymbolCell {
+  @Param symbol: string = '';
+  @Param faces: image.PixelMap[] = [];
+  @Param high: number = 0;
+  @Param text: number = 0;
+  @Local down: boolean = false;
+
+  build() {
+    Stack() {
+      if (this.faces.length > 0) {
+        Image(this.faces[(cellsOf(this.symbol) - 1) * 2 + (this.down ? 1 : 0)]).width('100%').height('100%').draggable(false).syncLoad(true)
+      }
+      Text(this.symbol).maxFontSize(`${SIZE * (oneCharacter(this.symbol) ? 1 : LONG)}vp`).minFontSize(`${LEAST}vp`).fontColor(css(this.text)).maxLines(1)
+        .padding({ left: EDGE, right: EDGE })
+    }
+    .width('100%')
+    .height(`${this.high}px`)
+    .onTouch((e: TouchEvent) => {
+      if (e.type !== TouchType.Move) {
+        this.down = e.type === TouchType.Down;
+      }
+    })
+  }
 }
 
 @ComponentV2
@@ -50,7 +79,6 @@ export struct SymbolBoard {
   @Param held: (symbol: string) => void = () => {};
   // a key's face as it is and pressed, then a two-cell one's
   @Local faces: image.PixelMap[] = [];
-  @Local down: number = -1;
 
   private wide(): number {
     return Math.floor(this.getUIContext().vp2px(this.grid.right - this.grid.left) / COLUMNS);
@@ -133,25 +161,16 @@ export struct SymbolBoard {
       .scrollBar(BarState.Off)
       .backgroundColor(css(this.look?.side ?? 0))
       Grid(this.scroller, this.spans()) {
-        ForEach(this.symbols, (symbol: string, i: number) => {
-          GridItem() {
-            Stack() {
-              if (this.faces.length > 0) {
-                Image(this.faces[(cellsOf(symbol) - 1) * 2 + (this.down === i ? 1 : 0)]).width('100%').height('100%').draggable(false).syncLoad(true)
-              }
-              Text(symbol).maxFontSize(`${SIZE * (oneCharacter(symbol) ? 1 : LONG)}vp`).minFontSize(`${LEAST}vp`).fontColor(css(this.text)).maxLines(1)
+        Repeat<string>(this.symbols)
+          .each((item: RepeatItem<string>) => {
+            GridItem() {
+              SymbolCell({ symbol: item.item, faces: this.faces, high: this.high(), text: this.text })
+                .onClick(() => this.pick(item.item))
+                .gesture(LongPressGesture({ duration: Typing.keySettings().longPressMs }).onAction(() => this.held(item.item)))
             }
-            .width('100%')
-            .height(`${this.high()}px`)
-            .onTouch((e: TouchEvent) => {
-              if (e.type !== TouchType.Move) {
-                this.down = e.type === TouchType.Down ? i : -1;
-              }
-            })
-            .onClick(() => this.pick(symbol))
-            .gesture(LongPressGesture({ duration: Typing.keySettings().longPressMs }).onAction(() => this.held(symbol)))
-          }
-        }, (symbol: string, i: number) => `${this.category}:${i}:${symbol}`)
+          })
+          .key((symbol: string, i: number) => `${this.category}:${i}:${symbol}`)
+          .virtualScroll()
       }
       .columnsTemplate('1fr '.repeat(COLUMNS).trim())
       .position({ x: this.grid.left, y: this.grid.top })
