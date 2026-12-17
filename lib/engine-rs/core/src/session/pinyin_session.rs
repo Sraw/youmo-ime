@@ -1858,3 +1858,16 @@ impl<'d> PinyinSession<'d> {
         Action::Context(Context::of(before.to_vec()))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::recent_tail;
+    use crate::text::u16s;
+
+    #[test]
+    fn the_text_kept_never_starts_in_the_middle_of_a_pair() {
+        let pairs = "𠀀".repeat(100);
+        assert_eq!(recent_tail(&u16s(&format!("a{pairs}b"))), u16s(&format!("{}b", "𠀀".repeat(63))));
+        assert_eq!(recent_tail(&u16s(&format!("a{pairs}"))), u16s(&"𠀀".repeat(64)));
+    }
+}
