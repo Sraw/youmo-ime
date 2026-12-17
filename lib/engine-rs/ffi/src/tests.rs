@@ -35,6 +35,8 @@ pub(crate) struct Files {
     garbled: bool,
     // pinyin's data panics the listener's open, as a host's callback might
     panic_opening: bool,
+    // files there but not data at all
+    damaged: &'static [&'static str],
     // the rerank fixture's two models as the sentence models
     models: bool,
     unkept: AtomicU32,
@@ -66,7 +68,7 @@ impl EngineListener for Files {
         self.opened.lock().unwrap().push(path.clone());
         self.probe();
         assert!(!(self.panic_opening && path == files::PINYIN_DATA), "opening pinyin");
-        let file = if path == files::PINYIN_DATA && self.garbled {
+        let file = if path == files::PINYIN_DATA && self.garbled || self.damaged.contains(&path.as_str()) {
             parity().join("rerank/script.tsv")
         } else if path == files::PINYIN_DATA {
             parity().join("fixture.data")
@@ -1013,6 +1015,30 @@ fn english_character_info_and_the_models_are_read_at_their_first_ask() {
     e.close_engine().unwrap();
     assert!(e.await_writes(5000));
     assert_eq!(crate::large_models(), 0);
+}
+
+#[test]
+fn english_or_a_model_that_does_not_read_is_told_once_and_the_rest_types_on() {
+    let _one = MODELS_READ.lock().unwrap_or_else(|e| e.into_inner());
+    for damaged in [&[files::ENGLISH_DATA][..], &[files::SENTENCE_MODEL], &[files::LARGE_MODEL]] {
+        let files = Arc::new(Files { models: true, damaged, ..Files::default() });
+        let e = RustEngine::open(files.clone(), start(None));
+        let mut high = rs_settings(&dump_settings());
+        high.model_level = "HIGH".into();
+        e.set_settings(high).unwrap();
+        for _ in 0..2 {
+            for c in "ni".chars() {
+                assert!(!key(&e, c).candidates.is_empty());
+            }
+            e.on_event(time(), im::PINYIN.into(), event::RESET, 0, true, None).unwrap();
+            let s = e.on_event(time(), im::ENGLISH.into(), event::CHAR, 't' as i32, true, None).unwrap();
+            assert_eq!(s.candidates[0].lossy(), "t");
+            e.on_event(time(), im::ENGLISH.into(), event::RESET, 0, true, None).unwrap();
+            assert!(warmed(&e));
+        }
+        let told: Vec<_> = files.errors.lock().unwrap().iter().map(|(_, m)| m.clone()).collect();
+        assert!(told.len() == 1 && told[0].contains(damaged[0]), "{damaged:?}: {told:?}");
+    }
 }
 
 #[test]
