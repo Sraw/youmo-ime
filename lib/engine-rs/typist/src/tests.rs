@@ -1892,7 +1892,7 @@ fn a_field_that_shows_no_text_learns_no_pair_with_what_was_written() {
 
 #[test]
 fn candidate_readings_come_one_per_character_while_asked_for() {
-    let mut t = Typist::open(&pack("readings"), None, ZONE, NOW).unwrap();
+    let mut t = Typist::open(&pack("readings-asked"), None, ZONE, NOW).unwrap();
     assert!(typed(&mut t, "hao").readings.is_empty(), "none asked for");
     t.reset().unwrap();
     t.set_options("HIGH", &options(&[("CandidateReading", "Pinyin")])).unwrap();
