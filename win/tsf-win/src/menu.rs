@@ -12,13 +12,20 @@ use windows::core::{PWSTR, Result, w};
 use youmo_win_common::wide;
 use youmo_wire::message::MenuLine;
 
-/// Shown at `at` beside `area`; the line chosen. It stays until the user has chosen or clicked elsewhere.
-pub fn choose(owner: Option<HWND>, at: POINT, area: Option<RECT>, lines: &[MenuLine]) -> Result<Option<usize>> {
+/// Shown at `at` beside `area` until the user has chosen or clicked elsewhere; `act` gets the line chosen, with the
+/// program still in front: after it, with no `owner`, Windows may put another there.
+pub fn choose(
+    owner: Option<HWND>,
+    at: POINT,
+    area: Option<RECT>,
+    lines: &[MenuLine],
+    act: impl FnOnce(usize),
+) -> Result<()> {
     let _pixels = Pixels::screen();
     // SAFETY: the menu and its window are made and ended here; each text outlives the call it is given to.
     unsafe {
         let menu = CreatePopupMenu()?;
-        let chosen = fill(menu, lines).and_then(|()| {
+        let shown = fill(menu, lines).and_then(|()| {
             // of our own, so the program's window hears nothing of the menu
             let style = WS_EX_TOOLWINDOW;
             let window = CreateWindowExW(style, w!("STATIC"), w!(""), WS_POPUP, 0, 0, 0, 0, owner, None, None, None)?;
@@ -34,11 +41,14 @@ pub fn choose(owner: Option<HWND>, at: POINT, area: Option<RECT>, lines: &[MenuL
             }
             // the thread hears that it is in front no more, or the end of its active window would put its next in front
             let _ = PeekMessageW(&mut MSG::default(), Some(window), 0, 0, PM_NOREMOVE);
+            if let Ok(line) = usize::try_from(chosen - 1) {
+                act(line);
+            }
             let _ = DestroyWindow(window);
-            Ok(usize::try_from(chosen - 1).ok())
+            Ok(())
         });
         let _ = DestroyMenu(menu);
-        chosen
+        shown
     }
 }
 
@@ -70,9 +80,10 @@ unsafe fn fill(menu: HMENU, lines: &[MenuLine]) -> Result<()> {
 mod tests {
     use super::*;
     use std::sync::atomic::{AtomicIsize, Ordering};
-    use windows::Win32::UI::Input::KeyboardAndMouse::{KEYBD_EVENT_FLAGS, keybd_event};
+    use windows::Win32::UI::Input::KeyboardAndMouse::{KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, keybd_event};
     use windows::Win32::UI::WindowsAndMessaging::{
-        EndMenu, GetMenuItemCount, GetMenuState, GetMenuStringW, KillTimer, MF_BYPOSITION, SetTimer, WS_VISIBLE,
+        EndMenu, GetMenuItemCount, GetMenuState, GetMenuStringW, GetWindowThreadProcessId, KillTimer, MF_BYPOSITION,
+        SetTimer, WS_VISIBLE,
     };
 
     #[test]
@@ -129,14 +140,49 @@ mod tests {
                 assert_eq!(GetForegroundWindow(), own, "the test must be in front itself");
                 ELSEWHERE.store(to.0 as isize, Ordering::Relaxed);
                 SetTimer(None, 0, 200, Some(away));
-                let chosen = choose(Some(own), POINT { x: 300, y: 300 }, None, std::slice::from_ref(&line));
-                assert_eq!(chosen.unwrap(), None);
+                let none = |_| panic!("no line was chosen");
+                choose(Some(own), POINT { x: 300, y: 300 }, None, std::slice::from_ref(&line), none).unwrap();
                 GetForegroundWindow()
             };
             assert_eq!(ask(other), other);
             assert_eq!(ask(HWND::default()), own);
             DestroyWindow(own).unwrap();
             DestroyWindow(other).unwrap();
+        }
+    }
+
+    // the arrow down, and Enter
+    unsafe extern "system" fn first(_: HWND, _: u32, timer: usize, _: u32) {
+        // SAFETY: the timer's own number; keys for the menu that is up.
+        unsafe {
+            let _ = KillTimer(None, timer);
+            for key in [0x28, 0x0d] {
+                keybd_event(key, 0, KEYBD_EVENT_FLAGS(0), 0);
+                keybd_event(key, 0, KEYEVENTF_KEYUP, 0);
+            }
+        }
+    }
+
+    // else the engine hears it from a program behind
+    #[test]
+    fn a_line_is_acted_on_with_the_program_in_front_though_it_has_no_window_to_go_back_to() {
+        let line = MenuLine { id: "a".into(), label: "A".into(), ..MenuLine::default() };
+        // SAFETY: a window and a timer of this thread's own; an out parameter.
+        unsafe {
+            let hidden =
+                CreateWindowExW(WS_EX_TOOLWINDOW, w!("STATIC"), w!(""), WS_POPUP, 0, 0, 0, 0, None, None, None, None)
+                    .unwrap();
+            keybd_event(0, 0, KEYBD_EVENT_FLAGS(0), 0);
+            let _ = SetForegroundWindow(hidden);
+            SetTimer(None, 0, 300, Some(first));
+            let (mut chosen, mut front) = (None, 0);
+            let act = |line| {
+                chosen = Some(line);
+                GetWindowThreadProcessId(GetForegroundWindow(), Some(&mut front));
+            };
+            choose(None, POINT { x: 300, y: 300 }, None, &[line], act).unwrap();
+            assert_eq!((chosen, front), (Some(0), std::process::id()));
+            DestroyWindow(hidden).unwrap();
         }
     }
 }

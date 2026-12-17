@@ -790,12 +790,13 @@ impl TextService_Impl {
         let Some(Reply { answer: Answer::Menu(lines), .. }) = self.ask(Request::Menu) else { return };
         // SAFETY: a plain question.
         let owner = Some(unsafe { GetFocus() }).filter(|w| !w.is_invalid());
-        let Ok(Some(chosen)) = menu::choose(owner, at, area, &lines) else { return };
-        let Some(id) = lines.get(chosen).map(|l| l.id.clone()) else { return };
-        let context = self.field().filter(|f| !f.secret()).map(|f| f.number);
-        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::MenuPick { context, id }) {
-            self.apply(shown);
-        }
+        let _ = menu::choose(owner, at, area, &lines, |chosen| {
+            let Some(id) = lines.get(chosen).map(|l| l.id.clone()) else { return };
+            let context = self.field().filter(|f| !f.secret()).map(|f| f.number);
+            if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::MenuPick { context, id }) {
+                self.apply(shown);
+            }
+        });
     }
 
     // the mode by the clock was clicked

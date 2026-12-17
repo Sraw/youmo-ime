@@ -53,6 +53,8 @@ struct Model {
     leaves: Option<i32>,
     // has a card up, and pages either side
     card: bool,
+    // so many pages turned, on each the same words
+    turned: u32,
     heard: Vec<Request>,
     // answers so many more requests, then is gone
     ends_after: Option<usize>,
@@ -86,9 +88,9 @@ impl Model {
         }
     }
 
-    // another number for each code, and for its card
+    // another number for each code, each page of it, and its card
     fn page(&self) -> u32 {
-        2 * self.code.len() as u32 + 2 + u32::from(self.card)
+        100 * self.turned + 2 * self.code.len() as u32 + 2 + u32::from(self.card)
     }
 
     fn clear(&mut self) {
@@ -118,7 +120,7 @@ impl Model {
                     }
                     0xff1b => self.clear(),
                     // pages
-                    0xff55 | 0xff56 => {}
+                    0xff55 | 0xff56 => self.turned += 1,
                     0xff51 => self.cursor = self.cursor.saturating_sub(1),
                     sym => {
                         self.code.insert(self.cursor, sym as u8 as char);
@@ -1119,9 +1121,11 @@ fn a_click_on_the_mode_and_the_systems_switch_turn_it_once_each() {
     // SAFETY: as above.
     unsafe { open.SetValue(p.client, &VARIANT::from(0)).unwrap() };
     assert_eq!((p.mode().as_str(), is(), turns(), p.field.text().as_str()), ("英", 0, 3, "niha"));
+    let before = p.engine.model().heard.len();
     // SAFETY: as above.
     unsafe { mode.OnClick(TF_LBI_CLK_RIGHT, at, std::ptr::null()).unwrap() };
-    assert_eq!(turns(), 3);
+    // what comes after is Windows' own: at the thread's first window, the menu's, it may turn the switch on
+    assert_eq!(p.engine.model().heard[before], Request::Menu);
 }
 
 // which is chosen and all of them, at each change; None: no more of them
@@ -1401,6 +1405,22 @@ fn a_click_is_on_what_the_window_shows_and_not_on_what_comes_next() {
 }
 
 #[test]
+fn a_page_like_the_one_before_it_is_clicked_by_its_own_number() {
+    let p = Program::new();
+    p.types("ni");
+    // there and back before the window has either
+    p.field.puts_off.set(true);
+    p.press(0x22);
+    p.press(0x21);
+    p.field.lets_in();
+    let window = p.window().unwrap();
+    let at = window.middle(Target::Item(1)).unwrap();
+    mouse(&window, WM_LBUTTONDOWN, 0, at);
+    mouse(&window, WM_LBUTTONUP, 0, at);
+    assert_eq!(p.field.text(), "二");
+}
+
+#[test]
 fn the_second_click_of_two_is_not_for_what_came_up_under_it() {
     let p = Program::new();
     p.engine.model().follows = true;
@@ -1486,10 +1506,10 @@ fn the_mouse_picks_turns_pages_and_has_a_words_card() {
     assert_eq!(turned(does(WM_LBUTTONUP, 0, Target::Previous)), 0xff55);
     assert_eq!(turned(does(WM_MOUSEWHEEL, usize::from(-120_i16 as u16) << 16, Target::Item(0))), 0xff56);
     let held = does(WM_RBUTTONUP, 0, Target::Item(1));
-    assert!(matches!(held, Request::Hold { index: 1, page: 6, .. }), "{held:?}");
+    assert!(matches!(held, Request::Hold { index: 1, page: 306, .. }), "{held:?}");
     assert!(p.service.shown.borrow().card.is_some());
     assert_eq!(window.middle(Target::Item(0)), None, "a row that does nothing");
-    assert!(matches!(does(WM_LBUTTONUP, 0, Target::Item(1)), Request::Choose { row: 7, page: 7, .. }));
+    assert!(matches!(does(WM_LBUTTONUP, 0, Target::Item(1)), Request::Choose { row: 7, page: 307, .. }));
     assert!(p.service.shown.borrow().card.is_none());
     does(WM_RBUTTONUP, 0, Target::Item(0));
     assert!(matches!(does(WM_RBUTTONUP, 0, Target::Item(1)), Request::Choose { row: u32::MAX, .. }));

@@ -279,7 +279,8 @@ impl Window {
         let up = self.state.up.get();
         let over = {
             let laid = self.state.laid.borrow();
-            if up && laid.of.as_ref() == Some(&of) {
+            // a page turned and turned back has another number
+            if up && laid.of.as_ref() == Some(&of) && laid.page == shown.page {
                 return Ok(());
             }
             up && laid.over
