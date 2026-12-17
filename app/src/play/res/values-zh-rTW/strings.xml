@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play's build: the text pack downloaded by Play; no download outside Play but the voice packs' page -->
+<resources>
+    <string name="data_outdated_summary">新詞隨新版本發佈，點此去 Google Play 更新</string>
+    <string name="voice_card_missing_detail">語音包是選用的，資源包頁有語音包下載頁的連結</string>
+    <string name="guide_pack_body">%1$s\nGoogle Play 安裝完會接著下載文字包並自動裝好；這裡可以匯入別的版本。有語音包的話可以一起選。</string>
+    <string name="play_pack_downloading">文字包下載中…</string>
+    <string name="play_pack_downloading_percent">文字包下載中… %1$d%%</string>
+    <string name="play_pack_downloading_hint">下載完自動裝好，不用手動匯入</string>
+    <string name="play_pack_wifi">文字包在等 Wi-Fi 下載</string>
+    <string name="play_pack_wifi_hint">點此開啟應用程式，可以改用行動網路下載</string>
+    <string name="play_pack_failed">文字包沒下載下來</string>
+    <string name="play_pack_no_space">手機空間不夠，文字包沒裝上</string>
+    <string name="play_pack_failed_hint">點此開啟應用程式重試（需要連網）</string>
+    <string name="play_pack_installing">正在裝文字包…</string>
+    <string name="play_pack_retrying">正在重新下載文字包</string>
+    <string name="play_voice_packs">下載語音包</string>
+    <string name="play_voice_packs_summary">語音包是選用的資料檔：開啟語音包下載頁，下載後在上面匯入</string>
+    <string name="pack_about">文字包由 Google Play 隨應用程式下載並自動裝好，應用程式更新帶來新文字包時也會自動更新。語音包是選用的：從下面的語音包下載頁下載後匯入。</string>
+    <string name="play_pack_no_space_hint">清出一些空間後，點此重試</string>
+    <string name="play_pack_network">沒有網路，文字包沒下載下來</string>
+    <string name="play_pack_failed_hint_size">點此開啟應用程式重新下載（約 %1$s，需要連網）</string>
+    <string name="play_pack_retrying_size">正在重新下載文字包（約 %1$s）</string>
+    <string name="play_pack_broken">Google Play 下載的文字包不能用</string>
+    <string name="play_pack_broken_hint">請在 Google Play 更新應用程式，或點此匯入文字包</string>
+    <string name="play_pack_confirm">Google Play 要先確認才能下載文字包</string>
+    <string name="play_pack_confirm_hint">點此開啟應用程式確認</string>
+    <string name="play_pack_damaged">Google Play 下載的文字包壞了</string>
+    <string name="pack_text_needed_short">文字包還沒裝好：設定 → 資源包</string>
+    <string name="play_pack_newer">新版文字包 v%1$d</string>
+    <string name="play_pack_newer_size">（約 %1$s）</string>
+    <string name="play_pack_newer_offer">點此下載%1$s，下載時照常打字</string>
+    <string name="play_pack_newer_started">正在下載新版文字包，下載時照常打字</string>
+    <string name="play_pack_newer_started_size">正在下載新版文字包（約 %1$s），下載時照常打字</string>
+    <string name="play_pack_newer_downloading">下載中… %1$d%%，下載完自動換上，這時照常打字</string>
+    <string name="play_pack_newer_installing">正在安裝…</string>
+    <string name="play_pack_newer_wifi">在等 Wi-Fi 下載，點此可以改用行動網路</string>
+    <string name="play_pack_newer_confirm">Google Play 要先確認才能下載，點此確認</string>
+    <string name="play_pack_newer_no_space">手機空間不夠，再清出約 %1$s 後點此重試</string>
+    <string name="play_pack_newer_no_space_before">剛才手機空間不夠，點此重試%1$s</string>
+    <string name="play_pack_newer_network">沒有網路，沒下載下來，點此重試%1$s</string>
+    <string name="play_pack_newer_failed">沒下載下來，點此重試%1$s</string>
+    <string name="play_pack_newer_damaged">下載的文件壞了，點此重新下載%1$s</string>
+    <string name="play_pack_newer_broken">Google Play 下載的不能用，請在 Google Play 更新應用程式</string>
+</resources>
