@@ -17,9 +17,6 @@ object ShuangpinKeys {
     fun of(scheme: ShuangpinScheme, syllable: String): String =
         rows.getValue(syllable)[scheme.ordinal].also { check(it != "-") { "$scheme has no keys for $syllable" } }
 
-    /** Every syllable's, in their order. */
-    fun all(scheme: ShuangpinScheme): List<String> = rows.values.map { it[scheme.ordinal] }.filter { it != "-" }
-
     /** [spelling] cut into two to four syllables, longer ones first (xian, not xi an); null if it does not cut so. */
     fun cut(spelling: String): List<String>? {
         fun cut(at: Int, so: List<String>): List<String>? = when {

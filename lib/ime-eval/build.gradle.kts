@@ -85,7 +85,24 @@ val keyWork = tasks.register<Exec>("keyWork") {
     doFirst { commandLine(eval.absolutePath, "key-work", data.files.first { File(it, "engine/pinyin.data").isFile }.path + "/engine/pinyin.data", sets.asFile.path) }
 }
 
-uatTest.configure { dependsOn(dataCheck, keyWork) }
+val shuangpinAbbreviations = tasks.register<Exec>("shuangpinAbbreviations") {
+    description = "双拼 typed whole reads with 简拼 in the middle as without, on every keyboard (youmo-eval sp-abbreviations)."
+    group = "verification"
+    val eval = engineRs.file("target/android-dev/youmo-eval").asFile
+    val data = appData.get()
+    inputs.files(data).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("data")
+    val chat = layout.projectDirectory.file("data/pinyin-chat.tsv").asFile
+    dependsOn(cargoEval)
+    doFirst {
+        val has = { name: String -> data.files.map { File(it, "engine/$name") }.first { it.isFile } }
+        commandLine(
+            eval.absolutePath, "sp-abbreviations", has("pinyin.data").path, chat.path,
+            "--tier", "medium", "--models", has("sentence-model.safetensors").parent,
+        )
+    }
+}
+
+uatTest.configure { dependsOn(dataCheck, keyWork, shuangpinAbbreviations) }
 
 dependencies {
     "uatTestImplementation"(project(":lib:ime-core"))

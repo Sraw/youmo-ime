@@ -4,6 +4,7 @@
 //! Measures the engine: how right it is on typed sets, what it learns, and what each key costs. The sets are
 //! `lib/ime-eval/data`'s; the data a release would ship, built by `youmo-dict`.
 
+mod abbreviations;
 mod args;
 mod data_check;
 mod engine;
@@ -354,6 +355,13 @@ const COMMANDS: &[Command] = &[
         operands: (2, 2),
         options: "",
         run: key_work::command,
+    },
+    Command {
+        name: "sp-abbreviations",
+        usage: "<pinyin.data> <pinyin-chat.tsv> [--tier low|medium|high --models <dir>] [--threads <n>]",
+        operands: (2, 2),
+        options: "tier models threads",
+        run: abbreviations::command,
     },
     Command {
         name: "learn",

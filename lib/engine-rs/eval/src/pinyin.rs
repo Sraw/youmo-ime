@@ -190,6 +190,13 @@ impl PinyinRun<'_> {
         shown.iter().map(|c| c.text.clone()).collect()
     }
 
+    /// What [sample]'s whole input shows after its context, the models' pick first.
+    pub fn whole(&mut self, sample: &Sample) -> Vec<String> {
+        let mut picker = self.setup.models.and_then(|m| m.picker(nine_keys(self.keys)));
+        let shown = self.type_(&u16s(&sample.input), &sample.context, None, None, picker.as_mut());
+        shown.iter().map(|c| c.text.clone()).collect()
+    }
+
     /// The whole-input readings of [input] typed after [context], best first, with the decoder's scores.
     pub fn sentences(&mut self, input: &str, context: &str) -> Vec<Candidate> {
         self.decode(&u16s(input), &self.words.last_two(&u16s(context)), None, None).sentences
