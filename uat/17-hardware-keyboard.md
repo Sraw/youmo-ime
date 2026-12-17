@@ -553,21 +553,25 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W45 [P0] Windows：右键点候选出它的卡片，Esc 或再右键收起
 - **前提**：B0-Windows。
-- **操作**：按 n i h a o，右键点「你好」；Esc；再右键点它，点「为什么排在这」；再右键点一下；空格。
-- **预期**：卡片在候选的位置，有「你好」、读音和能做的几件事；Esc 只收卡片，编码和候选还在；「为什么」在同一个位置换成说明；最后上屏「你好」。没有「复制」这一行。
+- **操作**：按 n i h a o，右键点「你好」；Esc；再右键点它，点「屏蔽」，看完说明点「取消」；再右键点它，点「为什么排在这」；再右键点一下；空格。
+- **预期**：卡片在候选的位置，有「你好」、读音和能做的几件事；Esc 只收卡片，编码和候选还在；「屏蔽」的说明和「为什么」的说明在同一个位置，每一句都能读到底，长的换行，没有被省略号截掉的；
+  最后上屏「你好」。没有「复制」这一行。
 - **Rust**：youmo-tip 的 `service::tests::the_mouse_picks_turns_pages_and_has_a_words_card`（在 Windows 上 `cargo test`）；youmo-desk 的卡片几条。
 
 ### HK-W46 [P1] Windows：点箭头和滚轮翻页，点候选上屏
 - **前提**：B0-Windows。
-- **操作**：按 n i h a o，点右箭头，再点左箭头；鼠标停在窗上往下滚一格，往上滚一格；点第 2 个候选。
-- **预期**：翻到下一页、翻回来；第一页的左箭头是灰的，点了没反应；滚轮一格一页；点的那个上屏，焦点没离开记事本。
-- **Rust**：同 HK-W45。
+- **操作**：按 n i h a o，点右箭头，再点左箭头；鼠标停在窗上往下滚一格，往上滚一格；点第 2 个候选；再按 n i h a o，双击第 1 个候选；再按 n i h a o，在第 1 个候选上按下鼠标，拖到第 2 个上松开。
+- **预期**：翻到下一页、翻回来；第一页的左箭头是灰的，点了没反应；滚轮一格一页；点的那个上屏，焦点没离开记事本；双击只上屏「你好」，
+  后面的联想词一个也没跟着上屏；拖到别处松开什么也不选。
+- **Rust**：同 HK-W45；youmo-tip 的 `service::tests::the_second_click_of_two_is_not_for_what_came_up_under_it`（在 Windows 上 `cargo test`）。
 
 ### HK-W47 [P0] Windows：右键点托盘的「中」，选输入法、全角、繁體、中文标点
 - **前提**：B0-Windows，设置文件的 `input_methods` 里有拼音和双拼。
-- **操作**：右键点「中」，选双拼，按 n i h k；再右键点，选拼音；右键点，选繁體，按 n i h a o m a，Esc；再选一次繁體；在开始菜单的搜索框里也打开一次。
-- **预期**：菜单在任务栏上面，在用的输入法前有圆点，开着的几项有勾；双拼里是「你怀」；繁體里候选是繁體；选完光标还在原来的框里。没有「设置」这一项。
-- **Rust**：youmo-desk 的菜单几条；youmo-tip 的 `menu::tests::a_line_has_its_text_and_its_tick`（在 Windows 上 `cargo test`）。
+- **操作**：右键点「中」，选双拼，按 n i h k；再右键点，选拼音；右键点，选繁體，按 n i h a o m a，Esc；再选一次繁體；在开始菜单的搜索框里也打开一次；
+  记事本在前面时打开菜单，点旁边另一个程序的窗口；再打开，按 Esc；缩放 150% 时在 `youmo-field.exe edit` 里打开一次。
+- **预期**：菜单每次都在任务栏上面，在用的输入法前有圆点，开着的几项有勾；双拼里是「你怀」；繁體里候选是繁體；选完或按 Esc 后光标还在原来的框里；点了别的窗口，
+  那个窗口就留在前面。没有「设置」这一项。
+- **Rust**：youmo-desk 的菜单几条；youmo-tip 的 `menu::tests::`（在 Windows 上 `cargo test`）。
 
 ### HK-W48 [P0] Windows：讲述人读候选和选中的那个
 - **前提**：B0-Windows，讲述人开着（Win+Ctrl+回车）。
@@ -586,3 +590,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：在命令提示符、`youmo-field.exe edit` 里按 n i h a o。
 - **预期**：候选窗在打字的地方旁边，不在屏幕左上角，也不是没有。
 - **Rust**：youmo-tip 的 `service::tests::a_field_that_does_not_say_where_its_text_is_has_the_window_beside_it`（在 Windows 上 `cargo test`）。
+
+### HK-W51 [P0] Windows：后台的程序读不到前台在打什么
+- **前提**：B0-Windows。
+- **操作**：跑 `youmo-attack.exe user spy 9`，这 9 秒里在记事本按 n i h a o，右键点候选，Esc，空格；再用 `youmo-attack.exe container spy 9` 来一遍。
+- **预期**：两次都说「0 told something」；记事本里打的字都对。
+- **Rust**：youmo-desk 的 `tests::a_program_behind_is_told_nothing_of_the_one_in_front`。
