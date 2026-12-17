@@ -90,8 +90,6 @@ pub struct State {
     // the last key, and when
     asked: Cell<Option<(Pressed, i64)>>,
     shown: RefCell<Shown>,
-    // why nothing is typed, said by an engine that came while the field was typed in
-    said: RefCell<Option<Shown>>,
     window: RefCell<Option<Rc<Window>>>,
     // the candidates as told to the program, while there are any
     list: RefCell<Option<List>>,
@@ -161,7 +159,6 @@ impl TextService {
             unheard: Cell::new(false),
             asked: Cell::new(None),
             shown: RefCell::default(),
-            said: RefCell::default(),
             window: RefCell::default(),
             list: RefCell::default(),
             at: Cell::default(),
@@ -265,9 +262,6 @@ impl State {
     fn focused(&self, field: &Field) {
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.call(field.told()) {
             self.mode(shown.chinese);
-            if !shown.tip.is_empty() {
-                self.said.replace(Some(shown));
-            }
         }
     }
 
@@ -526,10 +520,6 @@ impl TextService_Impl {
         self.note(|| format!("{} {focus:?}", program()));
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(focus) {
             self.mode(shown.chinese);
-            // that there is no text pack
-            if !shown.tip.is_empty() {
-                self.apply(shown);
-            }
         }
     }
 
@@ -867,11 +857,7 @@ impl TextService_Impl {
             }
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))) else { return Ok(false) };
             let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
-            let would = self.ask(Request::WouldTake { context, key });
-            if let Some(said) = self.said.take() {
-                self.apply(said);
-            }
-            let would = match would {
+            let would = match self.ask(Request::WouldTake { context, key }) {
                 Some(Reply { answer: Answer::Would(would), .. }) => !self.goes_on(&key, up) && would,
                 _ => {
                     self.not_heard(&key);

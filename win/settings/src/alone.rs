@@ -50,7 +50,9 @@ impl Alone {
     /// Calls `show` with each page asked for, for as long as the program lives.
     pub fn listen(self, show: impl Fn(&'static str) + Send + 'static) {
         std::thread::spawn(move || {
-            let handles: Vec<HANDLE> = self.pages.iter().map(|e| HANDLE(e.as_raw_handle())).collect();
+            // both of them: a closure takes only what it names, and the mutex would be let go here
+            let Alone { _mutex, pages } = self;
+            let handles: Vec<HANDLE> = pages.iter().map(|e| HANDLE(e.as_raw_handle())).collect();
             loop {
                 // SAFETY: handles this thread owns.
                 let set = unsafe { WaitForMultipleObjects(&handles, false, INFINITE) };

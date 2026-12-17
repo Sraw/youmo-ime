@@ -784,8 +784,8 @@ per line.
   state, the settings (`settings`, `settings.set`), words, phrases, quick input, themes, a pack, a word list, a backup. What
   a file holds is answered first with a `token`, and done only when asked again with it. Reading and writing files that take
   long run on a thread of their own (`Answered::Later`), the engine typing on. Whoever holds the `Desk` hands it the
-  settings after each opening. With no pack there is no `Desk`: `Blank` answers the programs then, taking no key, says why
-  once to the one in front, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
+  settings after each opening. With no pack there is no `Desk`: `Blank` answers the programs then: no key is taken but the
+  first letter typed in each in front, which it puts in itself to say why beside it, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
   written over; a button puts it aside. Keys a newer version or a phone has are kept as they are (Schema `platforms`:
   `windows` for what does something there), and go back in a backup.
 - `win/`'s **management door** (`engine-win/src/manage.rs`): a pipe beside the typing one, made up and told in the registry

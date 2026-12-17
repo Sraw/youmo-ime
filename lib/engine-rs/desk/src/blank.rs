@@ -1,8 +1,8 @@
-//! What every program is told while there is no engine: no key is taken, why is said once, and the settings can be opened.
+//! What every program is told while there is no engine: no Chinese is typed, why is said once, and the settings can be opened.
 
 use crate::{SETTINGS, settings_line};
 use std::collections::HashMap;
-use youmo_wire::message::{Answer, Envelope, Look, Request, Shown};
+use youmo_wire::message::{Answer, Envelope, Key, Look, Request, Shown};
 use youmo_wire::{PROTO, speaks};
 
 struct Client {
@@ -16,6 +16,15 @@ struct Client {
 pub struct Blank {
     clients: HashMap<u32, Client>,
     settings: Option<&'static str>,
+}
+
+impl Client {
+    // pinyin begun, where what is typed is not a password
+    fn to_tell(&self, key: &Key) -> bool {
+        let field = matches!(&self.focus, Some(Envelope { request: Request::Focus { context: Some(_), field }, .. }) if !field.secret);
+        let letter = u8::try_from(key.sym).is_ok_and(|c| c.is_ascii_lowercase());
+        field && !self.told && letter && key.states == 0 && !key.up
+    }
 }
 
 impl Blank {
@@ -42,17 +51,20 @@ impl Blank {
         }
         let nothing = Shown { chinese: true, ..Shown::default() };
         Some(match &e.request {
-            Request::WouldTake { .. } => Answer::Would(false),
+            Request::WouldTake { key, .. } => Answer::Would(client.to_tell(key) && in_front(connection)),
+            // a letter is taken once, as only what is put in can have something said beside it
+            Request::Key { key, .. } if client.to_tell(key) && in_front(connection) => {
+                client.told = true;
+                let commit = char::from(key.sym as u8).to_string();
+                let look = Some(Box::new(look.clone()));
+                Answer::Shown(Shown { taken: true, commit, tip: why.to_owned(), look, ..nothing })
+            }
             Request::Menu => Answer::Menu(vec![settings_line()]),
             Request::MenuPick { id, .. } => {
                 if id == SETTINGS && in_front(connection) {
                     self.settings = Some("home");
                 }
                 Answer::Shown(nothing)
-            }
-            Request::Focus { context: Some(_), field } if !client.told && !field.secret && in_front(connection) => {
-                client.told = true;
-                Answer::Shown(Shown { tip: why.to_owned(), look: Some(Box::new(look.clone())), ..nothing })
             }
             Request::Seen { .. } | Request::Note(_) => return None,
             _ => Answer::Shown(nothing),
@@ -80,37 +92,50 @@ impl Blank {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use youmo_wire::message::{Field, Key};
+    use youmo_wire::message::Field;
+
+    fn say(b: &mut Blank, connection: u32, request: Request, front: bool) -> Option<Answer> {
+        let e = Envelope { seq: 1, expires_ms: u64::MAX, request };
+        b.hear(connection, &e, "0.8.0", "why", &Look::default(), |_| front)
+    }
+
+    // what a key puts in and has said beside it
+    fn typed(b: &mut Blank, connection: u32, key: Key, front: bool) -> (String, String) {
+        let would = say(b, connection, Request::WouldTake { context: 1, key }, front);
+        match say(b, connection, Request::Key { context: 1, key }, front) {
+            Some(Answer::Shown(s)) if would == Some(Answer::Would(s.taken)) => (s.commit, s.tip),
+            other => panic!("{other:?}"),
+        }
+    }
 
     #[test]
-    fn no_key_is_taken_and_why_is_said_once_to_the_program_in_front() {
+    fn why_is_said_once_to_the_program_in_front_at_the_first_letter_and_the_settings_open() {
         let mut b = Blank::default();
-        let mut say = |connection, request, front: bool| {
-            let e = Envelope { seq: 1, expires_ms: u64::MAX, request };
-            b.hear(connection, &e, "0.8.0", "why", &Look::default(), |_| front)
-        };
-        let (context, field) = (Some(1), Field::default());
-        assert_eq!(say(1, Request::Menu, true), None, "not greeted");
+        assert_eq!(say(&mut b, 1, Request::Menu, true), None, "not greeted");
         for c in [1, 2] {
             let hello = Request::Hello { proto: PROTO, client: 7, version: String::new() };
-            assert!(matches!(say(c, hello, true), Some(Answer::Welcome { .. })));
+            assert!(matches!(say(&mut b, c, hello, true), Some(Answer::Welcome { .. })));
         }
-        let mut tip = |connection, request, front| match say(connection, request, front) {
-            Some(Answer::Shown(s)) => s.tip,
-            other => panic!("{other:?}"),
-        };
-        let secret = Field { secret: true, private: true };
-        assert_eq!(tip(1, Request::Focus { context, field: secret }, true), "");
-        assert_eq!(tip(1, Request::Focus { context, field }, false), "");
-        assert_eq!(tip(1, Request::Focus { context, field }, true), "why");
-        assert_eq!(tip(1, Request::Focus { context, field }, true), "");
-        assert_eq!(tip(2, Request::Focus { context, field }, true), "why");
-        assert_eq!(say(1, Request::WouldTake { context: 1, key: Key::default() }, true), Some(Answer::Would(false)));
-        let pick = || Request::MenuPick { context, id: SETTINGS.into() };
-        say(1, pick(), false);
+        let letter = |c: u8| Key { sym: i32::from(c), ..Key::default() };
+        let focus = |secret| Request::Focus { context: Some(1), field: Field { secret, private: secret } };
+        let nothing = (String::new(), String::new());
+        assert_eq!(typed(&mut b, 1, letter(b'n'), true), nothing, "no field known");
+        say(&mut b, 1, focus(true), true);
+        assert_eq!(typed(&mut b, 1, letter(b'n'), true), nothing);
+        say(&mut b, 1, focus(false), true);
+        assert_eq!(typed(&mut b, 1, letter(b'n'), false), nothing);
+        for other in [letter(b' '), letter(b'N'), Key { states: 4, ..letter(b'n') }, Key { up: true, ..letter(b'n') }] {
+            assert_eq!(typed(&mut b, 1, other, true), nothing);
+        }
+        assert_eq!(typed(&mut b, 1, letter(b'n'), true), ("n".to_owned(), "why".to_owned()));
+        assert_eq!(typed(&mut b, 1, letter(b'i'), true), nothing);
+        say(&mut b, 2, focus(false), true);
+        assert_eq!(typed(&mut b, 2, letter(b'a'), true).1, "why");
+
+        let pick = || Request::MenuPick { context: Some(1), id: SETTINGS.into() };
+        say(&mut b, 1, pick(), false);
         assert_eq!(b.opens_settings(), None);
-        let e = Envelope { seq: 9, expires_ms: u64::MAX, request: pick() };
-        b.hear(1, &e, "", "", &Look::default(), |_| true);
+        say(&mut b, 1, pick(), true);
         assert_eq!((b.opens_settings(), b.opens_settings()), (Some("home"), None));
         let known: Vec<_> = b.known().into_iter().filter(|(c, _)| *c == 1).map(|(_, e)| e.request).collect();
         assert!(matches!(known[..], [Request::Hello { .. }, Request::Focus { context: Some(1), .. }]), "{known:?}");
