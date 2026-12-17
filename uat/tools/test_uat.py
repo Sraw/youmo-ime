@@ -825,6 +825,24 @@ class JvmTest(unittest.TestCase):
                           "KB-02: its **JVM** line names a short…, which is no test"],
                          uat.jvm_name_problems(lines, functions))
 
+    def test_a_jvm_line_names_a_test_without_its_class_and_a_rust_one(self):
+        self.write("app/src/test/java/KeysTest.kt", "class KeysTest {\n    fun theKeysAreReadAsTyped() {}\n}\n")
+        self.write("lib/engine-rs/core/src/keys.rs", "#[test]\nfn the_keys_are_read_as_typed() {}\n")
+        kotlin, rust = uat.test_functions(self.tmp.name), uat.rust_functions(self.tmp.name)
+        lines = {"KB-01": "- **JVM**：`theKeysAreReadAsTyped`、`.theKeysAreRead…`、Rust `the_keys_are_read_as_typed`、"
+                          "`keys::the_keys_are_read_as_typed`，`side_marks`、`getRecommendedTimeoutMillis`",
+                 "KB-02": "- **JVM**：`.theKeysAreReadAsTapped`、Rust `the_keys_are_read_as_tapped`、`keys::gone_is_the_test`"}
+        self.assertEqual([f"KB-02: its **JVM** line names {name}, which is no test"
+                          for name in ("theKeysAreReadAsTapped", "the_keys_are_read_as_tapped", "gone_is_the_test")],
+                         uat.jvm_name_problems(lines, kotlin, rust))
+
+    def test_a_case_naming_no_test_class_is_a_problem_on_any_line(self):
+        self.write("app/src/test/java/KeysTest.kt", "class KeysTest {\n    class InnerTest\n}\n")
+        self.write("ios/Tests/BoardTests.swift", "final class BoardTests: XCTestCase {}\n")
+        texts = {"02-x.md": "`KeysTest.address` `KeysTest$InnerTest`\n`BoardTests`\n- 见 `GoneTest`，`GoneTest.a`\n"}
+        self.assertEqual(["02-x.md:3: names GoneTest, which is no test class"] * 2,
+                         uat.class_name_problems(texts, uat.test_classes(self.tmp.name)))
+
     def test_a_case_with_a_jvm_line_and_no_script_runs_on_the_jvm_by_its_uat_tests(self):
         self.write("uat/scripts/99-x.py", 'from uat import case\n\n\ncase("XX-03", needs="manual:x")(lambda d: None)\n')
         self.write("uat/99-x.md", "### XX-01 [P1] a\n- **JVM**：`KeysTest.address`\n\n### XX-02 [P1] b\n- **JVM**：暂无\n\n"
