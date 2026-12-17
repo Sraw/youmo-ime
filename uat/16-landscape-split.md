@@ -284,7 +284,7 @@
 
 ### LS-80 [P1] 来回转屏：每次都换成当时那个方向的样式（Android 12 及以下）
 - **前提**：B0-九键（竖屏、横屏键盘样式都没设过），Android 12 或更低（12L 起系统的做法不同，照样要对），手机横屏宽 ≥ 600 dp。
-- **操作**：竖拿点「普通文本」框；转到横屏，点 🌐 切到英文；转回竖屏；收起键盘再点框；再转一个来回。竖拿切回拼音，打 ni 不选，再转一个来回。最后把 **横屏键盘样式** 选成"悬浮"，再转一个来回。
+- **操作**：竖拿点「普通文本」框；转到横屏，点 🌐 切到英文；转回竖屏；收起键盘再点框；再转一个来回。竖拿切回拼音，按 6、4（ni） 不选，再转一个来回。最后把 **横屏键盘样式** 选成"悬浮"，再转一个来回。
 - **预期**：横屏时英文分体，每次转回竖屏都是整块的（G 只有一个），高度和转之前一样；打到一半的 ni 和候选还在；选了悬浮后横屏悬浮，转回竖屏停在底部、铺满。
 - **JVM**：`KeyboardStyleUatTest.eachTurnIsSeenWhereTheSystemReusesItsConfiguration`（系统把同一个 Configuration 就地改了再给：转两个来回，分体、整块交替，打的拼音不结束）、`KeyboardStyleUatTest.floatingTurnedIsDockedAgainUprightWhereTheSystemReusesItsConfiguration`（横屏悬浮，转回竖屏停靠）；设备上不跑。
 
