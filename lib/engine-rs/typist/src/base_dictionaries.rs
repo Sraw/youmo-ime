@@ -25,7 +25,7 @@ use youmo_engine::user::dictionary_format::{self, Analysis, Detected, Options, R
 use youmo_engine::user::import_files::scel;
 use youmo_engine::user::imports::libime_files;
 use youmo_engine::user::word_list_files;
-use youmo_engine_ffi::{RsAdditions, RsMergedRef, map_region};
+use youmo_engine_ffi::{RsAdditions, RsMergedRef, map_file, map_region};
 use youmo_pack::DataSource;
 
 /// A word's reading where its list gives none.
@@ -472,7 +472,7 @@ impl Dictionaries {
     }
 
     fn compiled(&self) -> Option<Bytes> {
-        mapped(&self.path(FILE)).ok()
+        map_file(&self.path(FILE)).ok()
     }
 
     // words of each on: the compiled header's, else its lines
@@ -647,16 +647,10 @@ impl Dictionaries {
         let failed = |e| format!("{FILE}: {e}");
         let mut compiler = Compiler::beside(&names, &dest);
         for (i, f) in sources.iter().enumerate() {
-            text_lines(&mapped(&self.path(f)).map_err(at)?, &mut |l| compiler.line(i, l)).map_err(failed)?;
+            text_lines(&map_file(&self.path(f)).map_err(at)?, &mut |l| compiler.line(i, l)).map_err(failed)?;
         }
         compiler.finish(&stamp, fingerprint, in_base, &mut |_| true).map(Some).map_err(failed)
     }
-}
-
-fn mapped(path: &Path) -> io::Result<Bytes> {
-    let file = File::open(path)?;
-    let length = file.metadata()?.len();
-    map_region(file, 0, length, &path.to_string_lossy())
 }
 
 /// A gzip's lines as `str::lines` has them, a piece of its text held at a time; a damaged one's as far as it read.

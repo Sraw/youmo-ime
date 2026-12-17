@@ -12,6 +12,7 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io;
 use std::os::fd::{FromRawFd, OwnedFd};
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Weak};
@@ -46,6 +47,13 @@ pub fn map(listener: &dyn EngineListener, path: &str) -> io::Result<Bytes> {
 /// [length] bytes of [file] at [offset], mapped: the text pack's `pinyin.data` for a compile outside the engine.
 pub fn map_region(file: File, offset: u64, length: u64, path: &str) -> io::Result<Bytes> {
     Region { file, offset, length }.map(path)
+}
+
+/// The whole file at [path], mapped.
+pub fn map_file(path: &Path) -> io::Result<Bytes> {
+    let file = File::open(path)?;
+    let length = file.metadata()?.len();
+    map_region(file, 0, length, &path.to_string_lossy())
 }
 
 // a file as the listener opened it: the descriptor owned, and where in the file the data is
