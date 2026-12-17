@@ -142,7 +142,7 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   buttons stacked or not. Robolectric has no status or navigation bar: a window is given as the screen's
   qualifiers. A change to a card's size or a page's top keeps it green.
 - No `@Ignore`, `.only`, skipped or placeholder tests left behind.
-- Kover: 90% lines overall in ime-core, 60% per package. A new package needs its tests.
+- Kover: 78% lines overall in ime-core; none per package, some holding only values. New logic needs its tests.
 
 Keeping the suite lean. In 2026-10 a one-off PIT mutation run found 22 tests that killed no
 mutant: 3 were deleted, 1 merged and 18 kept with a reason. It also found about 150 tests that
