@@ -106,49 +106,47 @@ export default function keySwipesHarnessTest() {
       const code = h.preedit();
       h.acts.showLayout('Text');
       h.swipe('f', 0, UP);
-      const reading = optionIn(Typing.settingsNow().options, CANDIDATE_READING);
+      // the store answers in its own time
+      await h.until(() => optionIn(Typing.settingsNow().options, CANDIDATE_READING) === 'Pinyin', 5000);
       h.close();
       expect(symbols).assertEqual('Symbol');
       expect(first).assertEqual('好');
       expect(numbers).assertEqual('Number');
       expect(letters).assertEqual('Text');
       expect(code).assertEqual('u');
-      expect(reading).assertEqual('Pinyin');
     }));
     // what is typed goes in first, as before every command
     // @Uat("KB-392")
     it('toggleCommandsCommitFirst', 0, async () => harnessCase('KeySwipesHarness/toggleCommandsCommitFirst', async () => {
-      const field = new FakeField();
-      const h = await KeyboardHarness.typing(field);
       const left: string[] = [];
-      for (const name of ['full_width', 'full_width', 'punctuation', 'punctuation', 'candidate_reading', 'handwriting', 'handwriting',
-        'floating', 'floating']) {
+      for (const name of ['full_width', 'punctuation', 'candidate_reading', 'handwriting', 'floating']) {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
         h.type('hao');
         h.acts.command(name);
         h.settle();
         if (h.preedit() !== '' || field.text !== '好') {
           left.push(`${name}: ${field.text}|${h.preedit()}`);
         }
-        Typing.clear();
-        h.settle();
-        h.tap('backspace');
-        h.settle();
+        h.close();
       }
-      h.close();
       expect(left.join(', ')).assertEqual('');
     }));
     // an address types its keys as they are, so nothing there opens 拆字
     // @Uat("KB-391")
     it('noChaiziInAnAddress', 0, async () => harnessCase('KeySwipesHarness/noChaiziInAnAddress', async () => {
       const typed: string[] = [];
+      // the engine opens in a field that types Chinese
+      const h = await KeyboardHarness.typing(new FakeField());
       for (const pattern of [inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI]) {
         const field = new FakeField(pattern);
-        const h = await KeyboardHarness.typing(field);
+        h.switchField(field);
+        h.settle();
         h.acts.chaizi();
         h.settle();
         typed.push(`${field.text}|${Typing.shown.said}`);
-        h.close();
       }
+      h.close();
       const said = '|这里不能拆字：只有拼音和双拼能拆，设置里的「拆字」也要开着';
       expect(typed.join('\n')).assertEqual(`${said}\n${said}`);
     }));

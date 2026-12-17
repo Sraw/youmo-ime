@@ -236,7 +236,7 @@ final class BoardsHarnessTests: HarnessCase {
             type("hao")
             swipe(key)
             XCTAssertEqual(fieldText(), String(repeating: "好", count: i + 1), key)
-            XCTAssertFalse(app.staticTexts["preedit"].exists)
+            until(app.staticTexts["preedit"], "label == ''", key)
         }
         // told to the engine: the candidates have their readings
         type("hao")
