@@ -1,35 +1,39 @@
 //! The engine, and what its callers say to it one at a time.
 
 use crate::front;
-use crate::listen;
+use crate::{listen, manage};
+use serde_json::{Value as Json, json};
 use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError, channel};
 use std::time::{Duration, Instant};
+use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
-use windows::core::w;
+use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
+use windows::core::{HSTRING, w};
+use youmo_desk::blank::Blank;
 use youmo_desk::home::Home;
+use youmo_desk::manage::{About, Answered, Here, Manager};
 use youmo_desk::pace::{Pace, Timing};
+use youmo_desk::settings::Settings;
 use youmo_desk::{Desk, Shortcuts};
 use youmo_pack::built;
+use youmo_scene::APP_VERSION;
 use youmo_win_common::now_ms;
-use youmo_win_common::place::Place;
-use youmo_wire::message::{Answer, Envelope, Reply, Request};
+use youmo_win_common::place::{Door, Place};
+use youmo_wire::message::{Answer, Envelope, Look, Reply, Request};
 use youmo_zip::ZipStream;
-
-const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 // the pack's files the keys need
 const READ_AHEAD: [&str; 3] =
     ["engine/pinyin.data", "engine/sentence-model.safetensors", "engine/sentence-model-large.safetensors"];
 const WARM_MOST: Duration = Duration::from_secs(2);
 
-// for the learning, which an engine just told to end may still have
-const LEARNING_WAIT: Duration = Duration::from_secs(3);
 // between looks at the settings, and for what is waited for with no key coming
 const LOOK: Duration = Duration::from_secs(1);
 // without a key before the engine is opened anew, which takes longer than a key waits
@@ -38,6 +42,8 @@ const QUIET: Duration = Duration::from_secs(2);
 const ZONE_AGAIN: Duration = Duration::from_secs(60);
 // between looks at whether this is still the engine told of
 const SETTLE: Duration = Duration::from_secs(5);
+
+const LAST_ANSWER: Duration = Duration::from_millis(500);
 
 const LOG_MOST: u64 = 4 << 20;
 const NOTE_MOST: usize = 256;
@@ -51,29 +57,47 @@ pub enum Heard {
         reply: Sender<Reply>,
     },
     Gone(u32),
+    /// By the settings program.
+    Asked {
+        ask: Json,
+        reply: Sender<Answered>,
+    },
+    /// Such a program came, or went.
+    Manager(bool),
 }
+
+// what opens an engine or tidies the packs, not while one put in is being checked
+const OPENS: [&str; 7] =
+    ["open", "pack.file", "pack.use", "backup.restore", "backup.undo", "backup.go_on", "backup.abandon"];
 
 /// Serves until the engine fails, the process then ending with it; returns where there is nothing to serve.
 pub fn run(data: &Path, log: Option<PathBuf>) -> i32 {
-    if Place::read().is_some_and(|p| p.lives()) {
+    if Place::read(Door::Typing).is_some_and(|p| p.lives()) {
         return 0;
     }
-    // told before the engine opens, so a caller finds it and waits; every pipe there can be of the name is made by then
-    let Ok(place) = Place::new() else { return 1 };
-    let Ok(ends) = listen::ends(&place.pipe) else { return 1 };
-    if place.write().is_err() {
+    // told before the engine opens, so a caller finds it and waits; every pipe there can be of the names is made by then
+    let (Ok(place), Ok(managing)) = (Place::new(), Place::new()) else { return 1 };
+    let (Ok(ends), Ok(managed)) = (listen::ends(&place.pipe), manage::ends(&managing.pipe)) else { return 1 };
+    if place.write(Door::Typing).is_err() {
         return 1;
     }
     let (to_engine, heard) = channel();
     let (data, log) = (data.to_owned(), log.and_then(Log::open));
+    if let Ok(theirs) = manage::settings_exe() {
+        let _ = managing.write(Door::Managing);
+        manage::listen(managed, theirs, &to_engine);
+    }
     std::thread::spawn(move || {
         loop {
             std::thread::sleep(SETTLE);
-            match Place::read() {
+            match Place::read(Door::Typing) {
                 Some(p) if p == place => {}
                 // two started together, and the other told of itself last
                 Some(p) if p.lives() => std::process::exit(0),
-                _ => drop(place.write()),
+                _ => drop(place.write(Door::Typing)),
+            }
+            if Place::read(Door::Managing).as_ref() != Some(&managing) {
+                let _ = managing.write(Door::Managing);
             }
         }
     });
@@ -114,13 +138,21 @@ type Note<'a> = dyn FnMut(String) + 'a;
 // the engine with where it keeps things, and what is still to do for it between keys
 struct Work {
     home: Home,
-    desk: Desk,
+    manager: Manager,
+    // None while no pack opens, the programs then told so by `blank`
+    desk: Option<Desk>,
+    blank: Blank,
+    why: &'static str,
+    look: Look,
+    settings: Settings,
+    // engines opened, all told the settings
+    opened: u32,
     timing: Option<Timing>,
     timed: bool,
     // a pack being checked, or checked and waiting for a quiet moment
     checking: Option<Receiver<Result<PathBuf, String>>>,
     arrived: Option<PathBuf>,
-    looked: Instant,
+    looked: Option<Instant>,
     // Windows' own colours for programs
     dark: bool,
 }
@@ -129,69 +161,126 @@ impl Work {
     fn new(data: &Path, notes: bool, note: &mut Note) -> Result<Work, String> {
         let app = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_owned())).unwrap_or_default();
         let mut home = Home::new(data, &app, built::checker()).map_err(|e| format!("{}: {e}", data.display()))?;
-        let ahead = home.pack()?;
-        std::thread::spawn(move || fetch(&ahead));
-        let typist = home.start(offset_ms(), LEARNING_WAIT)?;
-        let desk = Desk::new(typist, VERSION, notes, Shortcuts::Shift)?;
+        if let Ok(ahead) = home.pack() {
+            std::thread::spawn(move || fetch(&ahead));
+        }
+        let about = About { version: APP_VERSION.into(), notes, which: Shortcuts::Shift, free };
         let mut work = Work {
+            why: "",
             home,
-            desk,
-            timing: Some(Timing::default()),
+            manager: Manager::new(about),
+            desk: None,
+            blank: Blank::default(),
+            look: Look::default(),
+            settings: Settings::default(),
+            opened: 0,
+            timing: None,
             timed: false,
             checking: None,
             arrived: None,
-            looked: Instant::now(),
+            looked: None,
             dark: system_dark(),
         };
+        let mut here = Here { home: &mut work.home, desk: &mut work.desk, offset_ms: offset_ms() };
+        if let Err(e) = work.manager.start(&mut here) {
+            note(format!("no engine: {e}"));
+        }
         work.settings(note);
-        work.dress();
-        work.opened(note)?;
-        if work.timing.is_some() {
+        work.came(note)?;
+        if work.timing.is_some() && work.desk.is_some() {
             // reads the models from the file, longer than a key waits, but not than a greeting does
             work.time(note)?;
         }
         Ok(work)
     }
 
-    fn opened(&mut self, note: &mut Note) -> Result<(), String> {
-        let typist = self.desk.typist();
+    // for an engine opened since the last time
+    fn came(&mut self, note: &mut Note) -> Result<(), String> {
+        let Some(desk) = &mut self.desk else {
+            self.why = self.home.why_none();
+            return Ok(());
+        };
+        if self.opened == self.manager.opened() {
+            return Ok(());
+        }
+        self.opened = self.manager.opened();
+        let typist = desk.typist();
         typist.take_logs().into_iter().for_each(&mut *note);
         if !typist.keeps() {
             note("what is learned is not kept: the learning is another process's, or cannot be written".into());
         }
-        if let Err(e) = self.home.guide(&self.desk.all_methods()) {
+        if let Err(e) = self.home.guide(&desk.all_methods()) {
             note(format!("{e}"));
         }
-        self.desk.warm(WARM_MOST)
+        desk.warm(WARM_MOST)?;
+        for (connection, envelope) in self.blank.known() {
+            desk.hear(connection, &envelope, 0, |_| false);
+        }
+        Ok(())
     }
 
+    // told to an engine where they changed, or where it is a new one
     fn settings(&mut self, note: &mut Note) {
-        match self.home.settings() {
+        let changed = match self.home.settings() {
             Some(Ok(settings)) => {
                 settings.wrong.iter().cloned().for_each(&mut *note);
                 // once a run, and not where the user chose the level
                 self.timing = (settings.times_level() && !self.timed).then(Timing::default);
-                match self.desk.set(settings) {
-                    Ok(wrong) => wrong.into_iter().for_each(note),
-                    Err(e) => note(format!("settings: {e}")),
-                }
-                self.dress();
+                self.settings = settings;
+                true
             }
-            Some(Err(e)) => note(e),
-            None => {}
+            Some(Err(e)) => {
+                note(e);
+                self.timing = self.timing.take().or_else(|| (self.opened == 0).then(Timing::default));
+                self.opened == 0
+            }
+            None => false,
+        };
+        if !changed && self.opened == self.manager.opened() {
+            return;
         }
+        if let Some(desk) = &mut self.desk {
+            match desk.set(self.settings.clone()) {
+                Ok(wrong) => wrong.into_iter().for_each(note),
+                Err(e) => note(format!("settings: {e}")),
+            }
+        }
+        self.dress();
     }
 
     // the candidate window, in the theme's colours
     fn dress(&mut self) {
-        let look = self.home.look(self.desk.settings(), self.dark);
-        self.desk.set_look(look);
+        self.look = self.home.look(&self.settings, self.dark);
+        if let Some(desk) = &mut self.desk {
+            desk.set_look(self.look.clone());
+        }
+    }
+
+    fn rests(&self) -> bool {
+        self.desk.as_ref().is_none_or(Desk::rests)
+    }
+
+    // What the settings program asks. False: the engine there was is gone for good, and this process with it.
+    fn asked(&mut self, ask: &Json, reply: &Sender<Answered>, note: &mut Note) -> Result<bool, String> {
+        let there = self.desk.is_some();
+        if self.checking.is_some() && ask["do"].as_str().is_some_and(|what| OPENS.contains(&what)) {
+            let _ = reply.send(Answered::Now(json!({"error": "busy"})));
+            return Ok(true);
+        }
+        let mut here = Here { home: &mut self.home, desk: &mut self.desk, offset_ms: offset_ms() };
+        let answer = self.manager.hear(&mut here, ask);
+        if self.desk.is_some() || !there {
+            self.settings(note);
+            self.came(note)?;
+        }
+        let _ = reply.send(answer);
+        Ok(self.desk.is_some() || !there)
     }
 
     // one pass, the keys that came meanwhile answered before the next
     fn time(&mut self, note: &mut Note) -> Result<(), String> {
-        let took = self.desk.typist().time_models()?;
-        let (Some(timing), Some(took)) = (&mut self.timing, took) else {
+        let took = self.desk.as_ref().map_or(Ok(None), |d| d.typist().time_models())?;
+        let (Some(timing), Some(desk), Some(took)) = (&mut self.timing, &mut self.desk, took) else {
             self.timing = None;
             return Ok(());
         };
@@ -201,24 +290,27 @@ impl Work {
             (self.timing, self.timed) = (None, true);
         }
         if pace == Pace::Medium {
-            self.desk.set_level("MEDIUM")?;
+            desk.set_level("MEDIUM")?;
         }
         Ok(())
     }
 
     // Whether something is waited for that comes with no key.
     fn waits(&self) -> bool {
-        self.checking.is_some() || self.arrived.is_some() || !self.desk.typist().keeps()
+        let keeps = self.desk.as_ref().is_some_and(|d| d.typist().keeps());
+        self.checking.is_some() || self.arrived.is_some() || !keeps
     }
 
     // what the user put in or changed, with nothing typed; `quiet`: since the last key
     fn look(&mut self, quiet: Duration, note: &mut Note) -> Result<(), String> {
-        if self.looked.elapsed() < LOOK || !self.desk.rests() {
+        if self.looked.is_some_and(|at| at.elapsed() < LOOK) || !self.rests() {
             return Ok(());
         }
-        self.looked = Instant::now();
+        self.looked = Some(Instant::now());
         self.settings(note);
+        // the settings program puts a file there itself
         if self.checking.is_none()
+            && !self.manager.busy()
             && let Some(check) = self.home.dropped()
         {
             let (to, from) = channel();
@@ -233,21 +325,44 @@ impl Work {
             }
         }
         // one more put in meanwhile is checked first, and is then the one to open
-        if quiet < QUIET || self.checking.is_some() {
+        if quiet < QUIET || self.checking.is_some() || self.manager.busy() {
             return Ok(());
         }
-        let store = !self.desk.typist().keeps() && self.home.learning_back(Instant::now());
-        let Some(pack) = self.arrived.take().or_else(|| store.then(|| self.home.pack().ok())?) else { return Ok(()) };
-        let start = Instant::now();
-        let Work { home, desk, .. } = self;
-        if let Err(e) = desk.reopen(|| home.open(&pack, offset_ms(), LEARNING_WAIT)) {
-            note(format!("the pack put in does not open: {e}"));
-            let before = home.pack()?;
-            desk.reopen(|| home.open(&before, offset_ms(), LEARNING_WAIT))?;
+        let unkept = self.desk.as_ref().is_some_and(|d| !d.typist().keeps());
+        let store = unkept && self.home.learning_back(Instant::now());
+        let pack = self.arrived.take();
+        if pack.is_none() && !store {
+            return Ok(());
         }
-        self.opened(note)?;
+        let start = Instant::now();
+        let mut here = Here { home: &mut self.home, desk: &mut self.desk, offset_ms: offset_ms() };
+        if let Err(e) = self.manager.again(&mut here, pack.as_deref(), |_, _| {}) {
+            note(format!("the pack put in does not open: {e}"));
+            if here.desk.is_none() {
+                return Ok(());
+            }
+            self.manager.again(&mut here, None, |_, _| {})?;
+        }
+        self.settings(note);
+        self.came(note)?;
         note(format!("opened again in {} ms", start.elapsed().as_millis()));
         Ok(())
+    }
+
+    // the settings program, where the user asked for it in a menu or quick input
+    fn opens_settings(&mut self, note: &mut Note) {
+        let page = match &mut self.desk {
+            Some(desk) => desk.opens_settings(),
+            None => self.blank.opens_settings(),
+        };
+        let Some(page) = page else { return };
+        match manage::settings_exe().map_err(std::io::Error::other).and_then(|exe| Command::new(exe).arg(page).spawn())
+        {
+            // may come to the front if this process may, as the text service said it could
+            // SAFETY: a process's number.
+            Ok(child) => _ = unsafe { AllowSetForegroundWindow(child.id()) },
+            Err(e) => note(format!("the settings do not open: {e}")),
+        }
     }
 }
 
@@ -264,6 +379,7 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
     let mut zone = Instant::now();
     let mut key = Instant::now();
     let mut processes = HashMap::new();
+    let mut managers = 0_u32;
     loop {
         let next = if work.timing.is_some() {
             match heard.try_recv() {
@@ -285,34 +401,56 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
             heard.recv().ok()
         };
         let Some(said) = next else { break };
-        if work.desk.rests() && work.dark != system_dark() {
+        if work.rests() && work.dark != system_dark() {
             work.dark = !work.dark;
             work.dress();
         }
-        let desk = &mut work.desk;
         let (connection, process, envelope, reply) = match said {
             Heard::Said { connection, process, envelope, reply } => (connection, process, envelope, reply),
             Heard::Gone(connection) => {
-                desk.gone(connection);
+                match &mut work.desk {
+                    Some(desk) => desk.gone(connection),
+                    None => work.blank.gone(connection),
+                }
                 processes.remove(&connection);
+                continue;
+            }
+            Heard::Asked { ask, reply } => {
+                if !work.asked(&ask, &reply, &mut note)? {
+                    // for the answer to be read; the next engine is started by whoever asks for one
+                    std::thread::sleep(LAST_ANSWER);
+                    break;
+                }
+                continue;
+            }
+            Heard::Manager(here) => {
+                managers = if here { managers + 1 } else { managers - 1 };
+                if managers == 0 {
+                    work.manager.left();
+                }
                 continue;
             }
         };
         if let Request::Note(text) = &envelope.request {
-            if desk.knows(connection) && text.len() <= NOTE_MOST {
+            if work.desk.as_ref().is_some_and(|d| d.knows(connection)) && text.len() <= NOTE_MOST {
                 note(format!("{connection} {}", text.escape_debug()));
             }
             continue;
         }
         if zone.elapsed() > ZONE_AGAIN {
             zone = Instant::now();
-            desk.set_offset(offset_ms());
+            if let Some(desk) = &work.desk {
+                desk.set_offset(offset_ms());
+            }
         }
         processes.insert(connection, process);
         let front = OnceCell::new();
         let in_front = |c: u32| processes.get(&c).is_some_and(|p| front.get_or_init(front::processes).contains(p));
         let start = Instant::now();
-        let answer = desk.hear(connection, &envelope, now_ms(), in_front);
+        let answer = match &mut work.desk {
+            Some(desk) => desk.hear(connection, &envelope, now_ms(), in_front),
+            None => work.blank.hear(connection, &envelope, APP_VERSION, work.why, &work.look, in_front),
+        };
         let engine_us = u32::try_from(start.elapsed().as_micros()).unwrap_or(u32::MAX);
         if let Some(answer) = answer {
             let hello = matches!(answer, Answer::Welcome { .. });
@@ -321,15 +459,28 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
                 note(format!("{connection} hello"));
             }
         }
-        if let Err(e) = work.home.keep(work.desk.typist(), Instant::now()) {
-            note(format!("a setting was not kept: {e}"));
+        work.opens_settings(&mut note);
+        if let Some(desk) = &mut work.desk {
+            if let Err(e) = work.home.keep(desk.typist(), Instant::now()) {
+                note(format!("a setting was not kept: {e}"));
+            }
+            desk.settle()?;
         }
-        work.desk.settle()?;
         key = Instant::now();
         work.look(key.elapsed(), &mut note)?;
     }
-    work.desk.close();
+    if let Some(desk) = work.desk {
+        desk.close();
+    }
     Ok(())
+}
+
+// the bytes the user may still write where `path` is
+fn free(path: &Path) -> Option<u64> {
+    let mut free = 0;
+    // SAFETY: an out parameter.
+    unsafe { GetDiskFreeSpaceExW(&HSTRING::from(path), Some(&mut free), None, None).ok()? };
+    Some(free)
 }
 
 // Windows is light where it does not say.

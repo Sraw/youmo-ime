@@ -1,6 +1,6 @@
-//! Where a session's engine is: its pipe's name, made up anew each time, and its process, in the user's registry. There
-//! a sandboxed program can read it and no process of low integrity can write it, so it tells every program which pipe is
-//! the engine's and nobody can have the name first.
+//! Where a session's engine is: its pipes' names, made up anew each time, and its process, in the user's registry. There
+//! a sandboxed program can read the typing pipe's and no process of low integrity can write either, so it tells every
+//! program which pipe is the engine's and nobody can have the name first.
 
 use crate::who::{self, Token};
 use crate::{descriptor, wide};
@@ -15,8 +15,31 @@ use windows::Win32::System::Registry::{
 use windows::core::{PCWSTR, Result, w};
 
 const PARENT: PCWSTR = w!(r"Software\Youmo");
-// gone with the machine's next start, as its engine is
-const KEY: PCWSTR = w!(r"Software\Youmo\Engine");
+
+/// The engine's two pipes. Their keys are gone with the machine's next start, as its engine is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Door {
+    /// Every program's, a sandboxed one's too.
+    Typing,
+    /// The settings program's alone.
+    Managing,
+}
+
+impl Door {
+    fn key(self) -> PCWSTR {
+        match self {
+            Door::Typing => w!(r"Software\Youmo\Engine"),
+            Door::Managing => w!(r"Software\Youmo\Manage"),
+        }
+    }
+
+    fn readers(self) -> &'static str {
+        match self {
+            Door::Typing => "(A;;KR;;;AC)",
+            Door::Managing => "",
+        }
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Place {
@@ -35,14 +58,22 @@ impl Place {
     }
 
     /// This session's.
-    pub fn read() -> Option<Place> {
+    pub fn read(door: Door) -> Option<Place> {
         let name = wide(&who::session().ok()?.to_string());
         let mut buffer = [0_u16; 256];
         let mut bytes = size_of_val(&buffer) as u32;
         // SAFETY: a NUL-terminated name; the buffer with its length in bytes.
         let read = unsafe {
             let into = Some(buffer.as_mut_ptr().cast());
-            RegGetValueW(HKEY_CURRENT_USER, KEY, PCWSTR(name.as_ptr()), RRF_RT_REG_SZ, None, into, Some(&mut bytes))
+            RegGetValueW(
+                HKEY_CURRENT_USER,
+                door.key(),
+                PCWSTR(name.as_ptr()),
+                RRF_RT_REG_SZ,
+                None,
+                into,
+                Some(&mut bytes),
+            )
         };
         if read != ERROR_SUCCESS {
             return None;
@@ -57,9 +88,9 @@ impl Place {
         Some(Place { pipe, process, created })
     }
 
-    pub fn write(&self) -> Result<()> {
+    pub fn write(&self, door: Door) -> Result<()> {
         let user = Token::own()?.user()?;
-        let access = descriptor(&format!("D:P(A;;KA;;;{user})(A;;KA;;;SY)(A;;KR;;;AC)"))?;
+        let access = descriptor(&format!("D:P(A;;KA;;;{user})(A;;KA;;;SY){}", door.readers()))?;
         let name = wide(&who::session()?.to_string());
         let text = wide(&format!("{} {} {}", self.process, self.created, self.pipe));
         let bytes: Vec<u8> = text.iter().flat_map(|c| c.to_le_bytes()).collect();
@@ -80,7 +111,8 @@ impl Place {
             )
             .ok()?;
             let _ = RegCloseKey(parent);
-            RegCreateKeyExW(HKEY_CURRENT_USER, KEY, None, None, REG_OPTION_VOLATILE, all, None, &mut key, None).ok()?;
+            RegCreateKeyExW(HKEY_CURRENT_USER, door.key(), None, None, REG_OPTION_VOLATILE, all, None, &mut key, None)
+                .ok()?;
             let written = RegSetKeySecurity(key, DACL_SECURITY_INFORMATION, access)
                 .ok()
                 .and_then(|()| RegSetValueExW(key, PCWSTR(name.as_ptr()), None, REG_SZ, Some(&bytes)).ok());
@@ -108,11 +140,13 @@ mod tests {
         let place = Place::new().unwrap();
         assert!(place.lives());
         assert_ne!(place.pipe, Place::new().unwrap().pipe);
-        let before = Place::read();
-        place.write().unwrap();
-        assert_eq!(Place::read(), Some(place.clone()));
-        if let Some(b) = before {
-            b.write().unwrap();
+        for door in [Door::Typing, Door::Managing] {
+            let before = Place::read(door);
+            place.write(door).unwrap();
+            assert_eq!(Place::read(door), Some(place.clone()));
+            if let Some(b) = before {
+                b.write(door).unwrap();
+            }
         }
         assert!(!Place { created: place.created - 1, ..place }.lives(), "another process of that number");
     }

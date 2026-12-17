@@ -1,6 +1,7 @@
 //! What the text service and the engine process share on Windows.
 #![cfg(windows)]
 
+pub mod engine;
 pub mod pipe;
 pub mod place;
 pub mod who;

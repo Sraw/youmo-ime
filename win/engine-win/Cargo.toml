@@ -18,14 +18,17 @@ test-key = ["youmo-pack/test-key"]
 [dependencies]
 youmo-desk = { path = "../../lib/engine-rs/desk" }
 youmo-pack = { path = "../../lib/engine-rs/pack" }
+youmo-scene = { path = "../../lib/engine-rs/scene" }
 youmo-win-common = { path = "../common" }
 youmo-wire = { path = "../../lib/engine-rs/wire" }
 youmo-zip = { path = "../../lib/engine-rs/zip" }
+serde_json = "1"
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.101", features = [
     "Wdk_System_Threading",
     "Win32_Security",
+    "Win32_Storage_FileSystem",
     "Win32_System_IO",
     "Win32_System_Pipes",
     "Win32_System_Registry",

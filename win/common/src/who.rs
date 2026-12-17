@@ -101,9 +101,14 @@ pub unsafe fn level(sid: PSID) -> u32 {
 
 /// This process's session.
 pub fn session() -> Result<u32> {
+    // SAFETY: no arguments.
+    session_of(unsafe { GetCurrentProcessId() })
+}
+
+pub fn session_of(process: u32) -> Result<u32> {
     let mut session = 0;
     // SAFETY: an out parameter.
-    unsafe { ProcessIdToSessionId(GetCurrentProcessId(), &mut session)? };
+    unsafe { ProcessIdToSessionId(process, &mut session)? };
     Ok(session)
 }
 

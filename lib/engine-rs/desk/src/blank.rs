@@ -5,10 +5,16 @@ use std::collections::HashMap;
 use youmo_wire::message::{Answer, Envelope, Look, Request, Shown};
 use youmo_wire::{PROTO, speaks};
 
+struct Client {
+    hello: Envelope,
+    // its field, for an engine that comes
+    focus: Option<Envelope>,
+    told: bool,
+}
+
 #[derive(Default)]
 pub struct Blank {
-    // by connection: whether it was told why
-    told: HashMap<u32, bool>,
+    clients: HashMap<u32, Client>,
     settings: Option<&'static str>,
 }
 
@@ -27,10 +33,13 @@ impl Blank {
             if !speaks(proto) {
                 return Some(Answer::Refused { proto: PROTO });
             }
-            self.told.insert(connection, false);
+            self.clients.insert(connection, Client { hello: e.clone(), focus: None, told: false });
             return Some(Answer::Welcome { proto: PROTO, version: version.to_owned(), chinese: true, notes: false });
         }
-        let told = self.told.get_mut(&connection)?;
+        let client = self.clients.get_mut(&connection)?;
+        if matches!(e.request, Request::Focus { .. }) {
+            client.focus = Some(e.clone());
+        }
         let nothing = Shown { chinese: true, ..Shown::default() };
         Some(match &e.request {
             Request::WouldTake { .. } => Answer::Would(false),
@@ -41,8 +50,8 @@ impl Blank {
                 }
                 Answer::Shown(nothing)
             }
-            Request::Focus { context: Some(_), field } if !*told && !field.secret && in_front(connection) => {
-                *told = true;
+            Request::Focus { context: Some(_), field } if !client.told && !field.secret && in_front(connection) => {
+                client.told = true;
                 Answer::Shown(Shown { tip: why.to_owned(), look: Some(Box::new(look.clone())), ..nothing })
             }
             Request::Seen { .. } | Request::Note(_) => return None,
@@ -51,7 +60,15 @@ impl Blank {
     }
 
     pub fn gone(&mut self, connection: u32) {
-        self.told.remove(&connection);
+        self.clients.remove(&connection);
+    }
+
+    /// What a [Desk](crate::Desk) that comes now is to hear of each connection first: its greeting and its field.
+    pub fn known(&mut self) -> Vec<(u32, Envelope)> {
+        let said = |(c, all): (u32, Client)| {
+            [Some(all.hello), all.focus].into_iter().flatten().map(move |e| (c, Envelope { expires_ms: u64::MAX, ..e }))
+        };
+        self.clients.drain().flat_map(said).collect()
     }
 
     /// As [Desk::opens_settings](crate::Desk::opens_settings).
@@ -95,5 +112,8 @@ mod tests {
         let e = Envelope { seq: 9, expires_ms: u64::MAX, request: pick() };
         b.hear(1, &e, "", "", &Look::default(), |_| true);
         assert_eq!((b.opens_settings(), b.opens_settings()), (Some("home"), None));
+        let known: Vec<_> = b.known().into_iter().filter(|(c, _)| *c == 1).map(|(_, e)| e.request).collect();
+        assert!(matches!(known[..], [Request::Hello { .. }, Request::Focus { context: Some(1), .. }]), "{known:?}");
+        assert!(b.known().is_empty());
     }
 }

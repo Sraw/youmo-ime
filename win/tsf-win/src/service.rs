@@ -4,7 +4,7 @@
 
 use crate::attribute;
 use crate::edit::{Edited, edit};
-use crate::engine::Dialer;
+use crate::engine::{self, Dialer};
 use crate::guard;
 use crate::keys::{self, Held};
 use crate::list::List;
@@ -520,6 +520,10 @@ impl TextService_Impl {
         self.note(|| format!("{} {focus:?}", program()));
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(focus) {
             self.mode(shown.chinese);
+            // that there is no text pack
+            if !shown.tip.is_empty() {
+                self.apply(shown);
+            }
         }
     }
 
@@ -740,6 +744,9 @@ impl TextService_Impl {
 
     fn did(&self, did: Did) {
         let Some(context) = self.field().map(|f| f.number) else { return };
+        if matches!(did, Did::Picked { .. }) {
+            engine::may_open();
+        }
         let request = match did {
             Did::Picked { page, index } => Request::Pick { context, page, index },
             Did::Held { page, index } => Request::Hold { context, page, index },
@@ -793,6 +800,7 @@ impl TextService_Impl {
         let _ = menu::choose(owner, at, area, &lines, |chosen| {
             let Some(id) = lines.get(chosen).map(|l| l.id.clone()) else { return };
             let context = self.field().filter(|f| !f.secret()).map(|f| f.number);
+            engine::may_open();
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::MenuPick { context, id }) {
                 self.apply(shown);
             }

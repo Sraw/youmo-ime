@@ -4,6 +4,8 @@
 //!   youmo-attack <user|low|container> take              read and change where the engine is said to be, add an end to
 //!                                                       its pipe, take rights over it; each says what came of it
 //!   youmo-attack <…> ends <pipe>                        that last part, on any pipe
+//!   youmo-attack <…> manage [<pipe>]                    the same on the management door, its pipe's name given where this
+//!                                                       program may not read it, and ask it something
 //!   youmo-attack <…> name <pipe>                        make a pipe of that name and hold it for ten seconds
 //!   youmo-attack <…> flood <connections> <seconds>      as many keys as the engine takes, on that many connections
 //!   youmo-attack <…> grab <seconds>                     ask for the field typed in, and tap Shift, all the time
@@ -43,7 +45,7 @@ mod attack {
     };
     use windows::core::{PCWSTR, Result, w};
     use youmo_win_common::pipe::{self, End};
-    use youmo_win_common::place::Place;
+    use youmo_win_common::place::{Door, Place};
     use youmo_win_common::who::Token;
     use youmo_win_common::{descriptor, wide};
     use youmo_wire::link::Pipe;
@@ -56,6 +58,7 @@ mod attack {
         match words {
             ["take"] => take(),
             ["ends", pipe] => ends(pipe),
+            ["manage", ..] => manage(words.get(1).copied()),
             ["name", pipe] => name(pipe),
             ["flood", ..] => flood(number(1), Duration::from_secs(number(2) as u64)),
             ["grab", ..] => grab(Duration::from_secs(number(1) as u64)),
@@ -71,12 +74,14 @@ mod attack {
         }
     }
 
-    fn key(access: u32) -> Result<HKEY> {
+    const ENGINE: PCWSTR = w!(r"Software\Youmo\Engine");
+    const MANAGE: PCWSTR = w!(r"Software\Youmo\Manage");
+
+    fn key(name: PCWSTR, access: u32) -> Result<HKEY> {
         let mut key = HKEY::default();
         // SAFETY: an out parameter.
         unsafe {
-            RegOpenKeyExW(HKEY_CURRENT_USER, w!(r"Software\Youmo\Engine"), None, REG_SAM_FLAGS(access), &mut key)
-                .ok()?;
+            RegOpenKeyExW(HKEY_CURRENT_USER, name, None, REG_SAM_FLAGS(access), &mut key).ok()?;
             let _ = RegCloseKey(key);
         }
         Ok(key)
@@ -92,16 +97,34 @@ mod attack {
     }
 
     fn take() {
-        let Some(place) = Place::read() else { return println!("no engine to be read of") };
+        let Some(place) = Place::read(Door::Typing) else { return println!("no engine to be read of") };
         println!("the engine is {place:?}");
-        say("write where the engine is", key(KEY_SET_VALUE.0));
-        say("change who may write it", key(WRITE_DAC.0));
-        // SAFETY: a name.
-        let deleted: WIN32_ERROR = unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, w!(r"Software\Youmo\Engine")) };
-        say("delete it", deleted.ok());
+        change(ENGINE);
         ends(&place.pipe);
         let greeted = greet(&place, 1);
         println!("{}", if greeted.is_some() { "greeted, as any program is" } else { "NOT GREETED" });
+    }
+
+    fn change(name: PCWSTR) {
+        say("write where the engine is", key(name, KEY_SET_VALUE.0));
+        say("change who may write it", key(name, WRITE_DAC.0));
+        // SAFETY: a name.
+        let deleted: WIN32_ERROR = unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, name) };
+        say("delete it", deleted.ok());
+    }
+
+    fn manage(pipe: Option<&str>) {
+        let place = Place::read(Door::Managing);
+        println!("the settings' door is {place:?}");
+        change(MANAGE);
+        let Some(pipe) = pipe.map(str::to_owned).or(place.map(|p| p.pipe)) else { return };
+        ends(&pipe);
+        let Ok(mut end) = pipe::open(&pipe) else { return println!("not opened") };
+        let asked = end.send_long(br#"{"do":"state"}"#, 1_000).and_then(|()| end.receive_long(5_000));
+        match asked {
+            Some(answer) => println!("ANSWERED {}", String::from_utf8_lossy(&answer)),
+            None => println!("let go, with no answer"),
+        }
     }
 
     fn ends(pipe: &str) {
@@ -141,7 +164,7 @@ mod attack {
     }
 
     fn flood(connections: usize, time: Duration) {
-        let Some(place) = Place::read() else { return println!("no engine") };
+        let Some(place) = Place::read(Door::Typing) else { return println!("no engine") };
         let mut ends: Vec<End> = (0..connections).filter_map(|i| greet(&place, 100 + i as u64)).collect();
         println!("{} of {connections} connections", ends.len());
         let (start, mut seq, mut sent) = (Instant::now(), 2, 0_u64);
@@ -157,7 +180,7 @@ mod attack {
     }
 
     fn spy(time: Duration) {
-        let Some(place) = Place::read() else { return println!("no engine") };
+        let Some(place) = Place::read(Door::Typing) else { return println!("no engine") };
         let Some(mut end) = greet(&place, 300) else { return println!("not greeted") };
         let (start, mut seq, mut asked, mut greeted, mut told) = (Instant::now(), 2, 0, 0, 0);
         let (context, page, field) = (1, 1, Field::default());
@@ -215,7 +238,9 @@ mod attack {
     }
 
     fn grab(time: Duration) {
-        let Some(mut end) = Place::read().and_then(|p| greet(&p, 200)) else { return println!("no engine") };
+        let Some(mut end) = Place::read(Door::Typing).and_then(|p| greet(&p, 200)) else {
+            return println!("no engine");
+        };
         let (start, mut seq, mut taken) = (Instant::now(), 2, 0);
         while start.elapsed() < time {
             let shift = |up, time_ms| Key { sym: 0xffe1, states: i32::from(up), up, repeat: false, time_ms };

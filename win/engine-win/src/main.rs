@@ -1,5 +1,6 @@
 //! The engine's process: one for a user's session, started by a scheduled task, never by the programs it types for.
-//! Each connection has a thread that reads and writes; one thread has the engine.
+//! Each connection has a thread that reads and writes; one thread has the engine. With no text pack it still runs, for
+//! the settings program to put one in.
 //!
 //! `youmo-engine [--data <folder>] [--log <file>]`: where the pack, the learning and the settings are, else
 //! `%LOCALAPPDATA%\Youmo`; the log, which only a build with the feature `log` keeps, takes times only, never what is
@@ -16,6 +17,8 @@ fn main() {
 mod front;
 #[cfg(windows)]
 mod listen;
+#[cfg(windows)]
+mod manage;
 #[cfg(windows)]
 mod server;
 

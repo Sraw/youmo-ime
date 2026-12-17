@@ -23,7 +23,7 @@ use youmo_engine::runtime::assets::files;
 use youmo_kept::confs::Confs;
 use youmo_kept::phrases::Phrases;
 use youmo_os_file::rename;
-use youmo_pack::shelf::Checker;
+use youmo_pack::shelf::{Checker, Status};
 use youmo_scene::built_in;
 use youmo_themes::{THEME_XML, THEME_XML_BYTES, valid_id};
 use youmo_typist::host::{CHAR_SELECT, OPENCC};
@@ -116,6 +116,15 @@ impl Home {
             let other = self.take_dropped().map_err(|none| format!("{e}; put in: {none}"))?;
             self.open(&other, offset_ms, wait)
         })
+    }
+
+    /// What a program is told where no engine opened.
+    pub fn why_none(&self) -> &'static str {
+        if matches!(packs::status(&self.checker, &self.packs()), Status::Missing) {
+            "还没有文字包：右键点任务栏的「中」，在设置里导入"
+        } else {
+            "文字包打不开：右键点任务栏的「中」，在设置里重新导入"
+        }
     }
 
     /// The candidate window's, by the theme `settings` name.
