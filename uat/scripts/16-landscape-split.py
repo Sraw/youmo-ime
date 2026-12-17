@@ -160,6 +160,48 @@ def ls59(d):
     return "；".join(seen)
 
 
+def top_over(d, page):
+    """the testbed's full-screen page held upright, [page] 深色 or 浅色, its field tapped under a tall cutout: the colours
+    along the screen's top as high as the cutout, with the keyboard up, then with it hidden"""
+    import time
+    from uat import TESTBED
+    d.sh(f"am force-stop {TESTBED}")
+    d.testbed()
+    d.sh(f"am start -W -n {TESTBED}/.VideoActivity --ez upright true --ez light {str(page == '浅色').lower()}")
+    field = lambda s: next((x for x in s.app() if x.cls == "EditText" and x.pkg == TESTBED), None)
+    d.wait(field, 15, what="全屏页的弹幕框")
+    time.sleep(1.5)   # the bars hide after the page is up, and the field goes down with them
+    d._keys = d._kb_at = None
+    d.tap(d.wait(field, 5, what="全屏页的弹幕框").c, 0.5)
+    d.wait(lambda s: s.find(rid="keyboard_view", where="ime"), 10, what=f"{page}的全屏页上的键盘")
+    d.shot("full", f"竖着的全屏{page}页：屏幕最上面没有一条浅色")
+    tops = []
+    for shown in (True, False):
+        im = d.png()
+        tops.append([im.getpixel((x, y)) for x in (20, im.width // 4, im.width - 20) for y in (4, 40, 80)])
+        if shown:
+            d.sh("input keyevent 4")
+            time.sleep(1.5)
+    d.page = d.host = d._keys = d._kb_at = None
+    return tops
+
+
+@case("LS-80", base="B0", visual=True)
+def ls80(d):
+    tall = "com.android.internal.display.cutout.emulation.tall"
+    # the system's own "full screen" notice covers the top the first time an app hides the status bar
+    d.sh(f"settings put secure immersive_mode_confirmations confirmed; cmd overlay enable-exclusive --category {tall}")
+    seen = []
+    try:
+        for page in ("深色", "浅色"):
+            up, hidden = top_over(d, page)
+            seen.append(f"{page} {up[0]}")
+            check(up == hidden, f"{page}页上键盘弹出时屏幕最上面是 {sorted(set(up))}，收起时是 {sorted(set(hidden))}")
+    finally:
+        d.sh(f"cmd overlay disable {tall}")
+    return "；".join(seen)
+
+
 case("LS-73", platforms="harmony",
      needs="harmonyunit:TypingHarness 的 foldKeepsTheCodeForTheSameField、foldThenAnotherFieldDropsTheCode、aFoldsLaterEventKeepsTheCode")(lambda d: None)
 case("LS-74", platforms="harmony", needs="harmonyunit:KeyboardActs 的 foldLetsGoOfTheFinger")(lambda d: None)

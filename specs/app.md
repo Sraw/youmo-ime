@@ -568,6 +568,13 @@ read as the base's blur is placed, by whichever view places it first), else the 
 the bar is the system's over the app. The hardware keyboard's bar (its candidates alone) is the window's bar colour,
 the theme's whatever the floating setting says.
 
+The window's cutout mode (`FcitxInputMethodService.placeByCutout`, at `onCreate` and each configuration) is ALWAYS (API 29:
+SHORT_EDGES) turned, or where the display's cutout is beside the keys, so they reach the screen's edge there; upright it is the
+default. A shown status bar keeps the window down in either; where the app hides its bar only the default does, else the window
+starts at the screen's top with the cutout as its top inset. Below API 35 the system's `DecorView` paints the window's status bar
+colour over such an inset, by default the input method theme's light one (a strip over a dark app), so `onCreate` also makes that
+colour transparent and takes its contrast scrim off; from API 35 edge to edge makes it transparent itself.
+
 The candidate bar, the expanded candidates and the hardware keyboard's window are drawn by their views
 as the theme's `candidate`, `candidates-divider`, `bar` and `candidates-panel` say (060-render-p3 T6a):
 the engine works out a `BarLook` (keyboard-scene `engine/BarLook`: per candidate plain, `:first`,
