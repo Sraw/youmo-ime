@@ -9,7 +9,8 @@ import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
 import {
-  Voice, voiceCpu, voiceImport, VoiceImported, voicePackState, voiceSpeedStop, voiceStamp, voiceSweep, VoiceTalk, VoiceTurn
+  Voice, voiceCpu, voiceFieldLeft, voiceImport, VoiceImported, voicePackState, voiceSpeedStop, voiceStamp, voiceSweep, VoiceTalk,
+  VoiceTurn
 } from 'libyoumo_ohos.so';
 import { HOME_PAGE } from '../common/InputMethods';
 import { micGranted } from '../common/Microphone';
@@ -27,8 +28,6 @@ const UAT_CLIP = 'uat-voice.wav';
 const OWN_PACK = 'voice/pack.youmopack';
 const OWN_CLIP = 'voice/clip.wav';
 const IMPORTING = '正在导入资源包…';
-// the talk's own word for it, where only the field knows (youmo_engine_ohos's voice::said)
-const FIELD_LEFT = '离开了输入框，上次说的没有上屏';
 const NO_PACK = '导入语音包后才能使用语音输入';
 // in the keyboard's own files: another phone's (a restored backup) would be wrong here
 const CALIBRATION = 'voice-calibration.txt';
@@ -86,6 +85,8 @@ class VoiceInput {
   // recognized, but its field gone by then
   private lost: boolean = false;
   private leaving: boolean = false;
+  // the field went before the talk ended
+  private left: boolean = false;
   private desk: SpeedDesk = new SpeedDesk();
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
@@ -244,9 +245,11 @@ class VoiceInput {
     this.stopping('停下');
     let dropped = false;
     this.leaving = true;
+    this.left = true;
     for (const t of voice.leave(Typing.voiceEngine())) {
       if (t.kind === 'dropped') {
         dropped = true;
+        this.left = false;
       } else {
         this.apply(t);
       }
@@ -254,7 +257,8 @@ class VoiceInput {
     Typing.voiceLeave(!dropped);
     if (this.lost) {
       this.lost = false;
-      Typing.tellAtNext(FIELD_LEFT);
+      this.left = false;
+      Typing.tellAtNext(voiceFieldLeft());
     }
     if (!voice.talking()) {
       this.ended('');
@@ -386,6 +390,7 @@ class VoiceInput {
     this.typed = false;
     this.composed = false;
     this.lost = false;
+    this.left = false;
     const note = voice.note();
     if (!settings.voiceWritingOk && settings.voiceWritingGen !== this.unreadTold) {
       this.unreadTold = settings.voiceWritingGen;
@@ -553,7 +558,8 @@ class VoiceInput {
     }
   }
 
-  // the layer gone and the microphone closed, [said] on the notice bar: the next field's where this one's keyboard goes
+  // the layer gone and the microphone closed, [said] on the notice bar; of what a hidden keyboard cannot say only the
+  // field left is kept for the next
   private ended(said: string): void {
     this.closeMicrophone();
     VOICE_SHOWN.on = false;
@@ -561,14 +567,16 @@ class VoiceInput {
     // a dropped talk ends with no turn of its own for the preview, which would stay and be typed with the next one
     Typing.voiceCommit('');
     Typing.voiceEnded();
-    const told = this.lost ? FIELD_LEFT : said;
+    const fieldLeft = voiceFieldLeft();
+    // a field that takes no preview keeps nothing of what only the layer showed
+    const unkept = this.left && VOICE_SHOWN.heard.length > 0 && !this.typed && !this.composed;
+    const told = this.lost || unkept ? fieldLeft : said;
     this.lost = false;
-    if (told.length > 0) {
-      if (this.leaving || !Typing.shown.showing) {
-        Typing.tellAtNext(told);
-      } else {
-        Typing.tell(told);
-      }
+    this.left = false;
+    if (told.length > 0 && !this.leaving && Typing.shown.showing) {
+      Typing.tell(told);
+    } else if (told === fieldLeft) {
+      Typing.tellAtNext(told);
     }
     this.tellLast();
   }
@@ -611,7 +619,10 @@ class VoiceInput {
       this.held.level(VOICE_SHOWN, t.level);
     } else if (t.kind === 'compose') {
       this.took(t.text, Typing.voiceCompose(t.text, t.composing));
-      this.composed = Typing.voiceShows();
+      // leaving, the preview is the old field's already
+      if (!this.leaving) {
+        this.composed = Typing.voiceShows();
+      }
     } else if (t.kind === 'commit') {
       hilog.info(DOMAIN, TAG, 'voice committed %{public}d characters', t.text.length);
       this.took(t.text, Typing.voiceCommit(t.text));

@@ -65,6 +65,9 @@ const RESTORE_UNREAD = '恢复的备份里学到的读不出来，没有并进�
 const RESTORE_UNREAD_MS = 8000;
 // a preview put this short before another field starts may have gone into that one
 const STRAY_MS = 300;
+// the field's text read lags what was put by some 20 ms (measured)
+const STRAY_READ_MS = 50;
+const NEXT_SAID_MS = 5 * 60 * 1000;
 // Android's learning_kept_aside, told once a process
 const KEPT_ASIDE = '学习记录有读不出来的内容：原文件已另存一份，读得出的部分照常使用，其余学到的词这次用不上了。想找回以前学到的词，可以在 学习备份 里恢复。';
 // the engine takes a restore's learning in behind the first keys
@@ -291,6 +294,7 @@ export class Typing {
   private static undo: number = -1;
   private static saying: number = -1;
   private static nextSaid: string = '';
+  private static nextSaidAt: number = 0;
   private static leading: number = -1;
   // beginWaiting's last read: the cursor, and when
   private static waited: Waited = { at: null, time: 0 };
@@ -657,6 +661,9 @@ export class Typing {
     Typing.tellRestore();
     Typing.startAddresses();
     Typing.voiceRestarted(true);
+    if (Clock.now() - Typing.nextSaidAt > NEXT_SAID_MS) {
+      Typing.nextSaid = '';
+    }
     if (Typing.nextSaid.length > 0 && Typing.shown.said.length === 0) {
       Typing.tell(Typing.nextSaid);
       Typing.nextSaid = '';
@@ -832,9 +839,10 @@ export class Typing {
     Typing.shown.act = act ?? Typing.shown.act;
   }
 
-  /** Said at the next field's start: this one is going. */
+  /** Said at the next field's start, if that is soon: this one is going. */
   static tellAtNext(said: string): void {
     Typing.nextSaid = said;
+    Typing.nextSaidAt = Clock.now();
   }
 
   private static keeps(): boolean {
@@ -1844,7 +1852,8 @@ export class Typing {
       const client = Typing.client;
       // the system turns to the next field some ms before it tells: what was put then is in this one
       if (client !== undefined && Typing.voicePreviewed && !Typing.voiceOwns() && Clock.now() - Typing.voicePreviewPut < STRAY_MS) {
-        Typing.endPreview(client);
+        const text = Typing.voicePreviewText;
+        Clock.later(() => Typing.takeStray(client, text), STRAY_READ_MS);
       }
       Typing.voicePreviewed = false;
       Typing.voicePreviewAt = -1;
@@ -1852,6 +1861,13 @@ export class Typing {
     if (talk !== undefined) {
       const said = Typing.voiceWatch?.restarted(Typing.fieldIdentity(), started) ?? [false, false];
       talk.restarted(said[0], said[1] && Typing.voicePreviewed, started);
+    }
+  }
+
+  // only if it is there: an empty preview would replace what the field has selected
+  private static takeStray(client: Field, text: string): void {
+    if (client === Typing.client && (Typing.before(client, text.length) ?? '').endsWith(text)) {
+      Typing.endPreview(client);
     }
   }
 
@@ -3003,6 +3019,8 @@ export class Typing {
     Typing.voicePreviewAt = -1;
     Typing.voicePreviewText = '';
     Typing.voicePreviewPut = 0;
+    Typing.nextSaid = '';
+    Typing.nextSaidAt = 0;
     Typing.voiceTalk = undefined;
     Typing.voiceWatch = undefined;
   }

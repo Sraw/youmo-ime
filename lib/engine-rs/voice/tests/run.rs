@@ -459,6 +459,42 @@ fn leaving_the_field_before_the_models_types_nothing_and_says_so() {
     assert_eq!(Some(&VoiceOp::Stop(Some(Message::FieldLeft))), x.log.last());
 }
 
+// the mic tapped by mistake
+#[test]
+fn leaving_before_the_models_with_nothing_said_says_nothing_of_it() {
+    for same_field in [true, false] {
+        let mut x = executor(Field::Other);
+        x.push(VoiceEvent::Loading);
+        x.speaking = false;
+        x.talk(40);
+        x.push(VoiceEvent::FieldInfo { same_field, password: false, owns_composing: false });
+        x.push(VoiceEvent::Leaving);
+        assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last());
+    }
+}
+
+// the models kept but the engine busy: no Loading is told, and they come late all the same
+#[test]
+fn a_tap_just_after_models_at_hand_came_late_recognizes_what_was_said_till_then() {
+    for engine in [Engine::Base, Engine::Fun] {
+        let mut x = executor(Field::Other);
+        x.run = run_for(Field::Other, engine == Engine::Fun);
+        x.finish_with = t("你好世界");
+        x.talk(20);
+        x.fun_silent = true;
+        x.push(loaded(engine));
+        x.push(VoiceEvent::UserTypeShown { now: x.now });
+        assert!(!x.run.over(), "{engine:?}");
+        x.fun_silent = false;
+        if engine == Engine::Fun && x.log.iter().any(|o| matches!(o, VoiceOp::DecodeFun(_))) {
+            x.push(fun_text(x.now + 300));
+        }
+        x.tail();
+        x.till_over();
+        assert_eq!(vec![t("你好世界")], x.committed(), "{engine:?}");
+    }
+}
+
 #[test]
 fn a_room_that_never_comes_is_given_up_two_minutes_after_the_stop() {
     let mut x = executor(Field::Other);

@@ -3144,6 +3144,9 @@ export function voiceSpeed(root: string, clip: ArrayBuffer, threads: number, ask
 /** Every voiceSpeed called so far ends soon. */
 export function voiceSpeedStop(): void;
 
+/** What a talk whose field went ends with, kept for the next field. */
+export function voiceFieldLeft(): string;
+
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
 

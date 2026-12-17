@@ -34,6 +34,8 @@ const FINISH_MS: i64 = 15_000;
 // what measures ends within seconds of a talk's begin; a load of its own stuck would hold the room for good
 const ROOM_MS: i64 = 120_000;
 const OVERDUE_ASK_MS: i64 = 1_000;
+/// Samples heard before the models come when they are at hand already: below it nothing waited for them.
+const BACKLOG: i64 = SAMPLE_RATE as i64 / 4;
 const LEVEL_EVERY: u32 = 3;
 // speech at a phone's distance is some 0.05 to 0.2: scaled so that reads as most of the way
 const LEVEL_SCALE: f32 = 5.0;
@@ -380,7 +382,7 @@ pub struct VoiceRun {
     give_up_at: Option<i64>,
     // the models' room still another's
     waiting: bool,
-    // the models had to be read in; when they were, and how much of the sound was heard by then
+    // the models had to be read in, or came late; when they were, and how much of the sound was heard by then
     loading: bool,
     loaded_at: i64,
     waited: Option<i64>,
@@ -577,10 +579,11 @@ impl VoiceRun {
             }),
         };
         self.models = Some(models);
-        if self.loading {
+        let heard = |f: &Fed| if let Fed::Window(s, ..) = f { s.len() as i64 } else { 0 };
+        let backlog = self.fed.iter().map(heard).sum();
+        if self.loading || backlog >= BACKLOG {
             self.loaded_at = self.now;
-            let heard = |f: &Fed| if let Fed::Window(s, ..) = f { s.len() as i64 } else { 0 };
-            self.waited = Some(self.fed.iter().map(heard).sum());
+            self.waited = Some(backlog);
         }
         // the cut odds are scored for the enhanced voice only; from here if the pack was not known for it
         if fun && !self.config.enhanced {
@@ -1039,7 +1042,7 @@ impl VoiceRun {
 
     // why nothing is typed
     fn nothing(&self) -> Message {
-        if !self.same_field {
+        if !self.same_field && self.quiet.voice() {
             Message::FieldLeft
         } else if self.models.is_none() {
             Message::NoModel
@@ -1072,7 +1075,7 @@ impl VoiceRun {
             }
             None => false,
         };
-        let message = if put || self.talk.typed_any { self.polish_hint() } else { Some(Message::Nothing) };
+        let message = if put || self.talk.typed_any { self.polish_hint() } else { Some(self.nothing()) };
         self.end(message);
     }
 
@@ -1133,7 +1136,7 @@ impl VoiceRun {
                 self.put(t);
                 None
             }
-            None => (self.unheard() && !self.talk.typed_any).then_some(Message::FieldLeft),
+            None => (self.unheard() && !self.talk.typed_any && self.quiet.voice()).then_some(Message::FieldLeft),
         };
         self.end(left);
     }

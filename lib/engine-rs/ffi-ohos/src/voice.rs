@@ -484,6 +484,8 @@ fn notice(n: FunNotice) -> &'static str {
     }
 }
 
+pub const FIELD_LEFT: &str = "离开了输入框，上次说的没有上屏";
+
 /// What the notice bar says as a talk ends; none: nothing.
 pub fn said(message: Message) -> &'static str {
     match message {
@@ -494,7 +496,7 @@ pub fn said(message: Message) -> &'static str {
         Message::NoMicrophone => "无法使用麦克风",
         Message::RecognitionFailed => "语音识别出错",
         Message::FunUnavailable => "增强语音不可用：这个安装包载入不了它的运行库",
-        Message::FieldLeft => "离开了输入框，上次说的没有上屏",
+        Message::FieldLeft => FIELD_LEFT,
     }
 }
 

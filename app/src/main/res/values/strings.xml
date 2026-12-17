@@ -1710,6 +1710,7 @@
     <string name="voice_tap_hint">Tap here or the microphone to stop</string>
     <string name="voice_tap_cut_short">The last words may be missing</string>
     <string name="voice_field_left">You left the field: what you said last was not typed</string>
+    <string name="voice_not_typed">What you said last was not typed</string>
     <string name="voice_polish_failed">Voice clean-up didn\'t apply</string>
     <string name="voice_fun_hot">The phone is warm: text comes as each stretch ends</string>
     <string name="voice_fun_behind">Recognition is falling behind: the end will be slower</string>

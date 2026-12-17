@@ -443,7 +443,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     private fun endVoiceHold() {
-        inputView?.hold?.inputEnded(BaseInputView.Hold.InputEnd.LEFT)
+        inputView?.hold?.inputEnded(BaseInputView.Hold.InputEnd.REMADE)
     }
 
     private fun replaceCandidateView(theme: Theme): CandidatesView = SceneTrace.section("replaceCandidateView") {

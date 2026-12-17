@@ -47,10 +47,14 @@ What stays on each platform:
 - **A talk ended while its models load** (both platforms, `VoiceRun`'s): the run notes how much of the sound was heard
   as `Loaded` came after `Loading` (`waited`). A tap (`UserTypeShown`) with the models not in, or with that much not
   recognized yet (`unheard`), stops as a lift does: 识别中…, the backlog recognized, then typed. No models 15 s after the
-  stop: `NoModel`. The field left before any of it could be typed: nothing typed, `FieldLeft`, said above the next
-  field's keyboard (`EngineNotices.toldUntilSeen`; HarmonyOS's `Typing.tellAtNext`).
+  stop: `NoModel`. Models at hand that came late all the same (the engine busy: no `Loading`) count so from a backlog of
+  `BACKLOG`. The field left before any of it could be typed, a voice heard (`VoiceQuiet::voice`): nothing typed,
+  `FieldLeft`, said above the next field's keyboard within 5 minutes (`EngineNotices.toldUntilSeen(keptMs =)`;
+  HarmonyOS's `Typing.tellAtNext`, which keeps no other word). Android's views made anew over the same field
+  (`InputEnd.REMADE`) end the talk too and say only that it was not typed.
   HarmonyOS ends the talk at the next field's `inputStart` too (within a window no `inputStop` comes), and says the same
-  where the text came to a field already gone (Home closes the field's connection and tells nothing: the insert fails).
+  where the text came to a field already gone (Home closes the field's connection and tells nothing: the insert fails), or only
+  the layer showed it, the field taking no preview.
 
 ## The boundary
 

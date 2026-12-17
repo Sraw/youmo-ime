@@ -183,6 +183,12 @@ pub fn voice_speed_stop() {
     ROOM.stop_measuring();
 }
 
+/// What a talk whose field went ends with: the keyboard says it too where only it knows, and keeps it for the next field.
+#[napi(catch_unwind)]
+pub fn voice_field_left() -> String {
+    crate::voice::FIELD_LEFT.into()
+}
+
 /// Changes whenever another pack, or none, is put in place: a keyboard holding models compares it at each field.
 #[napi(catch_unwind)]
 pub fn voice_stamp(root: String) -> String {

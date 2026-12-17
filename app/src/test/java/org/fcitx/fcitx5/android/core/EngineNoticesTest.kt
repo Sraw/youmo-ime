@@ -21,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
@@ -69,6 +70,30 @@ class EngineNoticesTest {
         EngineNotices.keyboardShown()
         idle()
         assertEquals(listOf("$message shown=true"), said)
+    }
+
+    @Test
+    fun whatIsKeptForAWhileIsNotSaidAfterItAndCanBeToldAgain() {
+        var shown = false
+        EngineNotices.sayer = EngineNotices.Sayer { message, _ -> shown.also { if (it) said += message } }
+        fun tell() = EngineNotices.toldUntilSeen(android.R.string.ok, keptMs = 60_000).also { idle() }
+        fun show() {
+            shown = true
+            EngineNotices.keyboardShown()
+            idle()
+            shown = false
+        }
+        tell()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(60_001))
+        show()
+        assertEquals(emptyList<String>(), said)
+        tell()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(40_000))
+        // told again while it waits: kept from then
+        tell()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(40_000))
+        show()
+        assertEquals(listOf(appContext.getString(android.R.string.ok)), said)
     }
 
     // the keyboard has one notice slot, so both said together, once

@@ -235,7 +235,7 @@ class InputView(
      * method and status told again, which pick the letters and the code row's height.
      */
     fun remakeKeyboards(info: EditorInfo?, capFlags: CapabilityFlags) {
-        hold?.inputEnded(Hold.InputEnd.LEFT)
+        hold?.inputEnded(Hold.InputEnd.REMADE)
         dismissPopups()
         keyboardWindow.remakeKeyboards()
         windowManager.attachWindow(KeyboardWindow)

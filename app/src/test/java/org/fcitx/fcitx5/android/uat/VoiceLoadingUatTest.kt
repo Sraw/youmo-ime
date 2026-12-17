@@ -8,6 +8,7 @@ import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.CapabilityFlags
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -140,6 +141,52 @@ class VoiceLoadingUatTest(private val enhanced: Boolean) : VoiceTapUat() {
         h.advance(100)
         assertTrue(noticed().toString(), string(R.string.voice_field_left) in noticed())
         assertEquals("", text())
+    }
+
+    // the mic tapped by mistake
+    @Test
+    @Uat("VO-96")
+    fun nothingSaidWhileLoadingNothingIsSaidOfIt() {
+        voice.enhanced = enhanced
+        voice.modelsIn = false
+        voice.warm = false
+        allowMicrophone()
+        h.start(MULTI_LINE)
+        tapMic()
+        voice.loading()
+        voice.silent()
+        h.advance(100)
+        h.start(MULTI_LINE)
+        h.advance(500)
+        assertFalse(talking)
+        assertEquals(emptyList<String>(), noticed())
+    }
+
+    @Test
+    @Uat("VO-96")
+    fun hoursLaterItIsSaidNoMore() {
+        saidWhileLoading(::tapMic)
+        h.service.onFinishInputView(true)
+        h.service.onFinishInput()
+        h.service.onWindowHidden()
+        h.advance(6 * 60_000)
+        h.start(MULTI_LINE)
+        h.service.onWindowShown()
+        h.advance(100)
+        assertEquals(emptyList<String>(), noticed())
+    }
+
+    // a theme changed, the screen turned: the field is still the one talked into
+    @Test
+    @Uat("VO-96")
+    fun theKeyboardMadeAnewWhileLoadingDoesNotSayTheFieldWasLeft() {
+        saidWhileLoading(::tapMic)
+        h.inputView.remakeKeyboards(null, CapabilityFlags.DefaultFlags)
+        h.advance(500)
+        assertFalse(talking)
+        assertEquals("", text())
+        assertTrue(noticed().toString(), string(R.string.voice_not_typed) in noticed())
+        assertFalse(noticed().toString(), string(R.string.voice_field_left) in noticed())
     }
 
     private fun noticed(): List<String> = h.notice()?.contentView?.let { KeyboardHarness.all(it).filterIsInstance<TextView>().map { v -> v.text.toString() }.toList() }.orEmpty()

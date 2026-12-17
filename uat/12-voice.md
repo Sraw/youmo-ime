@@ -278,10 +278,11 @@
 ### VO-96 [P1] 「加载中…」时换了输入框或离开，说一声没上屏
 - **前提**：同 VO-95；鸿蒙也做一遍。
 - **操作**：点麦克风，「加载中…」时说「今天天气很好」，马上点另一个输入框；再冷启动，说完点那一层，写着「识别中…」时点另一个输入框；再冷启动，「加载中…」时说完回桌面，再打开一个输入框。
-- **预期**：两个框里都没有字；键盘上方提示「离开了输入框，上次说的没有上屏」（回桌面的，下次打开键盘时提示），只提示一次，接着能照常打字、说话。模型已经读进来、已经显示出字的，照旧上屏到原来的框（VO-30），不提示。
-- **JVM**：`VoiceLoadingUatTest.anotherFieldWhileLoadingSaysTheTalkWasDropped`；youmo-voice `leaving_the_field_before_the_models_types_nothing_and_says_so`。
-- **自动**：鸿蒙：youmo-engine-ohos `voice::tests::the_field_left_before_the_models_are_in_types_nothing_and_says_so`、`harness/Typing.test.ets` 的 `whatTheLastFieldLeftToSayIsSaidAtTheNext`、`aTalksPreviewPutAsTheFieldChangedIsTakenOffTheNext`（`harmony/tools/harness.sh`）。
+- **预期**：两个框里都没有字；键盘上方提示「离开了输入框，上次说的没有上屏」（回桌面的，下次打开键盘时提示），只提示一次，接着能照常打字、说话；过了 5 分钟才打开键盘的不提示，「加载中…」时没说话就离开的不提示。模型已经读进来、已经显示出字的，照旧上屏到原来的框（VO-30），不提示。安卓在「加载中…」时换主题、转屏：提示「上次说的没有上屏」，不说离开了输入框。鸿蒙说着时点一个点了就全选的框（UAT 页的「全选」）：选中的字还在。
+- **JVM**：`VoiceLoadingUatTest` 的 `anotherFieldWhileLoadingSaysTheTalkWasDropped`、`homeWhileLoadingItIsSaidWhenAKeyboardNextShows`、`nothingSaidWhileLoadingNothingIsSaidOfIt`、`hoursLaterItIsSaidNoMore`、`theKeyboardMadeAnewWhileLoadingDoesNotSayTheFieldWasLeft`；youmo-voice `leaving_the_field_before_the_models_types_nothing_and_says_so`、`leaving_before_the_models_with_nothing_said_says_nothing_of_it`。
+- **自动**：鸿蒙：youmo-engine-ohos `voice::tests::the_field_left_before_the_models_are_in_types_nothing_and_says_so`、`harness/Typing.test.ets` 的 `whatTheLastFieldLeftToSayIsSaidAtTheNext`、`whatTheLastFieldLeftToSayIsNotSaidMuchLater`、`aTalksPreviewPutAsTheFieldChangedIsTakenOffTheNext`、`whatTheNextFieldHasSelectedStaysThoughATalksPreviewWasJustPut`（`harmony/tools/harness.sh`）。
 - **2026-12-17 鸿蒙模拟器（Pura 90，环境见 VO-79 前）和安卓模拟器**：通过，两种引擎都是。模拟器读模型只要 0.4–1.8 秒，点停和换框都卡着这段时间点。鸿蒙在同一个窗口里换框，系统不发 inputStop，说话在新框 inputStart 时结束；回桌面时连接先断，识别出来的字插不进去，下次打开键盘时提示。
+- **2026-12-17 鸿蒙模拟器（Pura 90，UAT 页）**：通过，两种引擎都是。「全选」框在聚焦时全选，ArkUI 的 `setPreviewTextSync('')` 会删掉选中的字，所以新框里真有那段待定文字才清。「不支持预上屏」框里显示过识别的字、没上屏就换框，提示没有上屏；点那一层结束的照常上屏。放只有噪声的录音（`hiss60`）换框、回桌面，不提示。
 
 ### VO-40 [P1] 模型还在载入时结束说话，麦克风随即关掉
 <!-- R25r2 F7829 (voice-7)：载入模型时关掉，麦克风一直开着 -->

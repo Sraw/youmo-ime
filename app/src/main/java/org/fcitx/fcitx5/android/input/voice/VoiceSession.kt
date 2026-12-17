@@ -267,6 +267,9 @@ class VoiceSession(
         end(null)
     }
 
+    /** [typeNow] for the keyboard made anew (theme, rotation), not for the field left. */
+    var remade = false
+
     /** The field is being left and its connection is about to go, so not through fcitx's thread. */
     fun typeNow() {
         if (over) return
@@ -284,7 +287,11 @@ class VoiceSession(
     }
 
     private fun apply(op: RsVoiceOp) {
-        if (over) return
+        if (over) {
+            // answered late: the run was busy as the field went
+            if ((op as? RsVoiceOp.Stop)?.message == RsMessage.FieldLeft) message(RsMessage.FieldLeft)
+            return
+        }
         when (op) {
             is RsVoiceOp.Show -> ui.heard(op.text)
             is RsVoiceOp.Compose -> compose(op.typed, op.composing)
@@ -365,7 +372,8 @@ class VoiceSession(
         // the card goes with the field: said above the next one's keyboard. Going home the keyboard still shows a moment
         // after the field left, and would take the word down with it.
         RsMessage.FieldLeft -> {
-            Handler(Looper.getMainLooper()).postDelayed({ EngineNotices.toldUntilSeen(R.string.voice_field_left, ms = LEFT_MS) }, LEFT_AFTER_MS)
+            val said = if (remade) R.string.voice_not_typed else R.string.voice_field_left
+            Handler(Looper.getMainLooper()).postDelayed({ EngineNotices.toldUntilSeen(said, ms = LEFT_MS, keptMs = LEFT_KEPT_MS) }, LEFT_AFTER_MS)
             null
         }
     }
@@ -413,5 +421,6 @@ class VoiceSession(
 
         private const val LEFT_MS = 3000L
         private const val LEFT_AFTER_MS = 400L
+        private const val LEFT_KEPT_MS = 5 * 60_000L
     }
 }

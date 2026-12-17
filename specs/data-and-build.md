@@ -255,7 +255,7 @@ they stay: a pack carries no code.
   for the next start's load. A killed import leaves the old pack in use; the next start deletes what is not `current`.
   On HarmonyOS the App imports and the keyboard sweeps, two processes: an import marks its staging till `current` names
   it, and a sweep deletes nothing while a mark younger than 30 minutes is there. `current` unreadable for any reason but
-  not being there is an error, not "no pack". An import finding the same pack already installed but its files not
+  not being there is an error, not "no pack". With none, a sweep clears all (a first import killed). An import finding the same pack already installed but its files not
   readable through logs why it copies anew (`pack import: … not used: …`).
   What fails after the copy (the restart, the state told) is logged: the import stands, counted.
   The user's file is never deleted; the results say they may delete it.

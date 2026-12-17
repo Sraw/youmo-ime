@@ -469,6 +469,23 @@ fn a_pointer_that_cannot_be_read_deletes_no_pack() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+// killed in its first import: nothing installed names what is in use
+#[test]
+fn a_sweep_clears_what_a_first_import_cut_short_left() {
+    let root = scratch("shelf-first-killed");
+    let (s, ..) = shelf(&root);
+    let staged = root.join("text/.staging-1");
+    std::fs::create_dir_all(&staged).unwrap();
+    std::fs::write(staged.join("half"), b"half").unwrap();
+    s.sweep();
+    assert_eq!(in_folder(&root).len(), 1, "may still be going on");
+    let old = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+    std::fs::File::open(&staged).unwrap().set_modified(old).unwrap();
+    s.sweep();
+    assert!(in_folder(&root).is_empty(), "{:?}", in_folder(&root));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[test]
 fn a_sweep_leaves_the_pack_another_process_is_installing() {
     let root = scratch("shelf-installing");

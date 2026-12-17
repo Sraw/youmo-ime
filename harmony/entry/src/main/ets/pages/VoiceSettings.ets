@@ -63,6 +63,7 @@ struct VoiceSettingsPage {
   @Local speedStopped: string = '';
   // the field's talk may still be to type into it: there until it is left
   @Local speedFieldKept: boolean = false;
+  private speedFieldFocused: boolean = false;
   private speedRun: number = 0;
   private capturer: audio.AudioCapturer | undefined = undefined;
   private probeRun: number = 0;
@@ -150,7 +151,7 @@ struct VoiceSettingsPage {
       }
     }
     if (!gone()) {
-      this.speedFieldKept = this.speedStopped === STOPPED_TALK;
+      this.speedFieldKept = this.speedStopped === STOPPED_TALK && this.speedFieldFocused;
       if (!this.speedFieldKept) {
         focus.clearFocus();
       }
@@ -374,7 +375,10 @@ struct VoiceSettingsPage {
           }
           if ((this.speeding.length > 0 || this.speedFieldKept) && this.speedApp.length > 0) {
             TextInput({ placeholder: this.speeding.length > 0 ? '键盘要开着才能测' : '' }).fontSize(13).height(36)
-              .id(SPEED_FIELD).onBlur(() => {
+              .id(SPEED_FIELD).onFocus(() => {
+                this.speedFieldFocused = true;
+              }).onBlur(() => {
+                this.speedFieldFocused = false;
                 this.speedFieldKept = false;
               })
           }

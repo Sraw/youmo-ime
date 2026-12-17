@@ -646,6 +646,9 @@ abstract class BaseInputView(
         enum class InputEnd {
             LEFT,
 
+            /** The keyboard's views made anew: the field stays, [hold] goes with them. */
+            REMADE,
+
             HIDDEN,
 
             /** input started again: maybe the same field (restartInput, the screen turned), maybe not */

@@ -637,9 +637,12 @@ impl Shelf {
             if names(&dir).iter().any(|n| n.starts_with(STAGING) && fresh(&dir.join(n))) {
                 continue;
             }
-            // none, unreadable or not a generation's name: nothing is known to be unused
-            if let Current::Named(current) = current_of(&dir) {
-                delete(&dir, there, Some(&current));
+            match current_of(&dir) {
+                Current::Named(current) => delete(&dir, there, Some(&current)),
+                // a first import cut short
+                Current::None => delete(&dir, there, None),
+                // nothing is known to be unused
+                Current::Unreadable(_) => {}
             }
         }
     }
