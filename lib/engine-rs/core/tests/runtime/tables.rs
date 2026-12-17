@@ -1,0 +1,527 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! The tables through the engines: their keyboards, slips, pinyin lookups, predictions and blocks, and 五笔's two
+//! versions.
+
+use crate::small::*;
+use youmo_engine::handwriting::InkReading;
+use youmo_engine::learn::LearnRecord;
+use youmo_engine::learn::control::learning_op::{
+    BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, OnCandidate, WordKind,
+};
+use youmo_engine::learn::record::{Code, kinds};
+use youmo_engine::pinyin::{GROUP_SYMBOLS, Near, Touch, ZhuyinKeys};
+use youmo_engine::runtime::im::{CANGJIE, ENGLISH, WUBI98, ZHUYIN_NINE};
+use youmo_engine::runtime::keyboard::{AGAIN, INK, LOOKUP, event};
+use youmo_engine::runtime::settings::{EngineSettings, TableSettings};
+use youmo_engine::runtime::{Engines, UserWordKind};
+use youmo_engine::session::{Action, Offer, Snapshot};
+use youmo_engine::table::{KeyLabels, TableRoots};
+use youmo_engine::text::u16s;
+
+/// 你好 follows 好, and is offered after it; [nin]: 你 read nin too, likelier than ni.
+fn world(nin: bool) -> World {
+    let mut data = Pinyin::new().scored("你", -2.0).read("你", "ni", if nin { -1.0 } else { 0.0 });
+    if nin {
+        data = data.read("你", "nin", 0.0);
+    }
+    let data = data.word("好", -2.5, "hao").word("你好", -3.0, "ni hao").after("好", "你好", -0.5);
+    let mut w = World::of(data);
+    w.put_table("wbx.data", wubi(&[("wqiy", "你"), ("vbg", "好"), ("vbgf", "妤")]));
+    w
+}
+
+fn has(shown: &[String], text: &str) -> bool {
+    shown.iter().any(|t| t == text)
+}
+
+fn types(e: &mut Engines<'_>, keys: &str, text: &str) -> bool {
+    let found = has(&e.afresh(WUBI, keys), text);
+    e.reset(WUBI);
+    found
+}
+
+fn done(r: LearningResult) -> i64 {
+    let LearningResult::Done(undo) = r else { panic!("{r:?}") };
+    undo
+}
+
+fn items(e: &mut Engines<'_>, list: Listed) -> Vec<ListedItem> {
+    let LearningResult::Listed(items) = e.apply(None, &LearningOp::ListItems(list)) else { panic!() };
+    items
+}
+
+/// What [e] shows after 好 written on pinyin's pad.
+fn after_hao_written(e: &mut Engines<'_>) {
+    let reading = InkReading::new(vec![u16s("好")], vec![0.0]);
+    let ink = Action::Ink { piece: e.ink_ended() + 1, reading: Some(reading) };
+    e.sent(PINYIN, INK, &ink);
+    e.press(PINYIN, event::PICK, 0);
+}
+
+#[test]
+fn a_tables_prediction_blocked_is_the_lexicons() {
+    world(false).run(|e| {
+        assert_eq!(text(&e.keys(WUBI, "vbg ").commit), "好");
+        let at = e.at(WUBI, "你好");
+        assert!(e.offered(WUBI, at, Offer::Block));
+        e.press(WUBI, event::BLOCK, at);
+        assert_eq!(e.words(UserWordKind::Blocked), ["你好"]);
+    });
+}
+
+#[test]
+fn a_tables_prediction_is_turned_off_after_its_word_and_on_again_by_its_undo() {
+    world(false).run(|e| {
+        e.keys(WUBI, "vbg ");
+        let at = e.at(WUBI, "你好");
+        let LearningResult::Menu(menu) = e.act(WUBI, CandidateAct::Menu, at, "你好") else { panic!() };
+        assert!(menu.items.contains(&MenuItem::NoPredict) && menu.scope == BlockScope::Everywhere, "{menu:?}");
+        let undo = done(e.act(WUBI, CandidateAct::NoPredict, at, "你好"));
+        let off = items(e, Listed::NoPredict);
+        // no code: what pinyin and handwriting turn off after 好 too
+        let item = |i: &ListedItem| (i.code.clone(), text(&i.prev), text(&i.text));
+        assert_eq!(off.iter().map(item).collect::<Vec<_>>(), [(None, "好".into(), "你好".into())]);
+        assert!(!has(&listed(&e.press(WUBI, event::CHAR, AGAIN)), "你好"));
+        e.apply(Some(WUBI), &LearningOp::Undo(undo));
+        assert!(has(&listed(&e.press(WUBI, event::CHAR, AGAIN)), "你好"));
+        let at = e.at(WUBI, "你好");
+        e.act(WUBI, CandidateAct::NoPredict, at, "你好");
+        e.reset(WUBI);
+        assert!(!has(&listed(&e.keys(WUBI, "vbg ")), "你好"));
+    });
+}
+
+// in a table and on the handwriting pad
+#[test]
+fn a_prediction_forgotten_is_so_by_its_text_the_word_a_table_remembered_stays() {
+    let on_wubi = |e: &mut Engines<'_>| {
+        e.reset(WUBI);
+        e.keys(WUBI, "vbg ");
+    };
+    type Rows<'a> = (&'a str, &'a dyn Fn(&mut Engines<'_>));
+    let rows: [Rows<'_>; 2] = [(WUBI, &on_wubi), (PINYIN, &after_hao_written)];
+    for (im, after_hao) in rows {
+        let disk = Disk::new();
+        disk.remembered(&[("wqvb", "你好")]);
+        world(false).on(disk.files()).wubi_shown().run(|e| {
+            assert!(types(e, "wqvb", "你好"));
+            after_hao(e);
+            assert_eq!(e.pick(im, "你好"), "你好", "{im}");
+            after_hao(e);
+            let at = e.at(im, "你好");
+            assert!(e.offered(im, at, Offer::Forget), "{im}");
+            e.press(im, event::FORGET, at);
+            e.reset(im);
+            assert!(types(e, "wqvb", "你好"), "{im}");
+        });
+        let forgotten = disk.records().into_iter().filter_map(|r| match r {
+            LearnRecord::Forget { text: t, .. } => Some(text(&t)),
+            _ => None,
+        });
+        assert_eq!(forgotten.collect::<Vec<_>>(), ["你好"], "{im}");
+    }
+}
+
+#[test]
+fn a_prediction_forgotten_on_the_pad_is_so_however_it_reads() {
+    world(true).run(|e| {
+        for _ in 0..2 {
+            e.afresh(PINYIN, "ninhao");
+            e.pick(PINYIN, "你");
+            e.press(PINYIN, event::PICK, 0);
+            e.reset(PINYIN);
+        }
+        let nin_hao = |e: &mut Engines<'_>| {
+            e.user_words(UserWordKind::Learned).iter().any(|w| w.text == u16s("你好") && w.pinyin == u16s("nin hao"))
+        };
+        assert!(nin_hao(e));
+        after_hao_written(e);
+        e.pick(PINYIN, "你好");
+        after_hao_written(e);
+        let at = e.at(PINYIN, "你好");
+        e.press(PINYIN, event::FORGET, at);
+        assert!(!nin_hao(e));
+    });
+}
+
+#[test]
+fn a_code_typed_is_blocked_under_it_alone_kept_by_the_clear_of_what_was_learned() {
+    let disk = Disk::new();
+    disk.remembered(&[("wqvb", "你好")]);
+    world(false).on(disk.files()).wubi_shown().run(|e| {
+        let block = |e: &mut Engines<'_>| {
+            e.reset(WUBI);
+            e.keys(WUBI, "vbg");
+            let at = e.at(WUBI, "好");
+            let LearningResult::Menu(menu) = e.act(WUBI, CandidateAct::Menu, at, "好") else { panic!() };
+            assert_eq!(menu.scope, BlockScope::UnderCode);
+            done(e.act(WUBI, CandidateAct::Block, at, "好"));
+            assert!(!types(e, "vbg", "好"));
+        };
+        block(e);
+        let blocks = items(e, Listed::TableBlocks);
+        let code = Code::new(kinds::table(&u16s(WUBI)), u16s("vbg"));
+        assert_eq!(blocks.len(), 1);
+        assert_eq!(
+            (blocks[0].code.as_ref(), text(&blocks[0].text).as_str(), blocks[0].blocked),
+            (Some(&code), "好", true)
+        );
+        e.apply(None, &LearningOp::RemoveItems(blocks));
+        assert!(items(e, Listed::TableBlocks).is_empty() && types(e, "vbg", "好"));
+        block(e);
+        for (all, good, remembered) in [(false, false, true), (true, true, false)] {
+            assert!(matches!(e.apply(None, &LearningOp::ClearLearned(all)), LearningResult::Cleared(_)));
+            assert_eq!((types(e, "vbg", "好"), types(e, "wqvb", "你好")), (good, remembered), "everything: {all}");
+        }
+    });
+}
+
+#[test]
+fn a_clear_of_everything_the_disk_refused_keeps_the_words_a_table_remembered() {
+    let disk = Disk::new();
+    disk.remembered(&[("wqvb", "你好")]);
+    world(false).on(disk.files()).wubi_shown().run(|e| {
+        assert!(types(e, "wqvb", "你好") && e.add_word("妮浩", "ni hao"));
+        let writable = std::fs::metadata(&disk.dir).unwrap().permissions();
+        let mut read_only = writable.clone();
+        read_only.set_readonly(true);
+        std::fs::set_permissions(&disk.dir, read_only).unwrap();
+        // a user who may write anywhere is refused nothing
+        let refused = std::fs::write(disk.dir.join("new"), "").is_err();
+        let cleared = e.apply(None, &LearningOp::ClearLearned(true));
+        std::fs::set_permissions(&disk.dir, writable).unwrap();
+        if refused {
+            assert_eq!(cleared, LearningResult::Failed);
+            assert!(types(e, "wqvb", "你好"));
+            assert_eq!(e.words(UserWordKind::Added), ["妮浩"]);
+        }
+    });
+}
+
+#[test]
+fn what_a_table_looks_up_by_pinyin_is_learned_and_blocked_as_pinyins() {
+    let disk = Disk::new();
+    world(false).on(disk.files()).run(|e| {
+        let found = |e: &mut Engines<'_>| types(e, "zni", "你");
+        e.keys(WUBI, "zni");
+        assert_eq!(e.pick(WUBI, "你"), "你");
+        let codes: Vec<Code> = disk
+            .records()
+            .into_iter()
+            .filter_map(|r| if let LearnRecord::Commit(c) = r { Some(c.rows) } else { None })
+            .flatten()
+            .map(|row| row.code)
+            .collect();
+        assert!(codes.contains(&Code::new(u16s(kinds::FULL), u16s("ni"))), "{codes:?}");
+        assert!(codes.iter().all(|c| c.kind != kinds::table(&u16s(WUBI))), "{codes:?}");
+
+        e.afresh(WUBI, "zni");
+        let at = e.at(WUBI, "你");
+        assert!(e.offered(WUBI, at, Offer::Block) && !e.offered(WUBI, at, Offer::Pin));
+        let LearningResult::Menu(menu) = e.act(WUBI, CandidateAct::Menu, at, "你") else { panic!() };
+        assert_eq!(menu.scope, BlockScope::Everywhere);
+        let undo = done(e.act(WUBI, CandidateAct::Block, at, "你"));
+        let blocked = e.user_words(UserWordKind::Blocked);
+        assert_eq!((blocked.len(), &blocked[0].text, &blocked[0].pinyin), (1, &u16s("你"), &u16s("ni")));
+        assert!(items(e, Listed::TableBlocks).is_empty() && !found(e));
+        e.apply(Some(WUBI), &LearningOp::Undo(undo));
+        assert!(found(e));
+        e.afresh(WUBI, "zni");
+        let at = e.at(WUBI, "你");
+        e.press(WUBI, event::BLOCK, at);
+        assert!(!found(e));
+        e.remove_words(&blocked);
+        assert!(found(e));
+    });
+}
+
+#[test]
+fn a_look_up_by_pinyin_with_the_habits_off_learns_nothing_and_offers_nothing_to_forget() {
+    let disk = Disk::new();
+    let commits = || disk.records().iter().filter(|r| matches!(r, LearnRecord::Commit(_))).count();
+    world(false).on(disk.files()).run(|e| {
+        for (habits, learned) in [(true, 1), (false, 1)] {
+            e.set_use_habits(habits);
+            e.afresh(WUBI, "zni");
+            let at = e.at(WUBI, "你");
+            assert!(habits || !e.offered(WUBI, at, Offer::Forget));
+            assert_eq!(e.pick(WUBI, "你"), "你");
+            assert_eq!(commits(), learned, "the habits used: {habits}");
+        }
+    });
+}
+
+#[test]
+fn a_table_tells_its_roots_what_they_show_and_whether_it_looks_up_by_pinyin() {
+    let mut w = World::new();
+    w.put_table("cj.data", table("abcdefghijklmnopqrstuvwxyz", 5, &[], &[("onf", "你")]));
+    let told = |e: &mut Engines<'_>, im: &str| e.table_keyboard(im).map(|k| (k.roots, k.labels, k.looking_up));
+    w.run(|e| {
+        // before its session, so without its table read
+        assert_eq!(told(e, CANGJIE), Some((Some(TableRoots::cangjie()), KeyLabels::Names, false)));
+        assert_eq!(told(e, WUBI), Some((Some(TableRoots::wubi86()), KeyLabels::None, false)));
+        assert!(e.table_keyboard(WUBI).unwrap().keys.is_empty());
+        assert_eq!(told(e, PINYIN), None);
+        // 五笔 has no 拼 key: its z looks up
+        e.press(WUBI, event::CHAR, LOOKUP);
+        assert!(!told(e, WUBI).unwrap().2);
+        e.press(CANGJIE, event::CHAR, LOOKUP);
+        assert!(told(e, CANGJIE).unwrap().2);
+        assert!(has(&listed(&e.keys(CANGJIE, "ni")), "你"));
+        e.reset(CANGJIE);
+        e.set_settings(wubi_settings(TableSettings { key_labels: Some("Roots".into()), ..TableSettings::default() }));
+        assert!(told(e, CANGJIE).unwrap().2, "on still for the next keyboard");
+        assert_eq!(told(e, WUBI).unwrap().1, KeyLabels::Roots);
+    });
+    assert!(World::new().run(|e| e.table_keyboard(CANGJIE)).is_some(), "its table missing");
+}
+
+// e tapped at its edge toward [side]
+fn e_toward(side: char, dx: f32) -> Action {
+    let near = Near { char: side as u16, nx: dx.signum(), ny: 0.0, nw: 1.0, nh: 1.0, stacked: false };
+    let touch = Touch { dx, dy: 0.0, width_dp: 36.0, height_dp: 50.0, near: vec![near] };
+    Action::Key { char: 'e' as u16, glided: false, at: 0.0, touch: Some(touch), caps_lock: false }
+}
+
+#[test]
+fn a_tap_into_an_empty_code_is_read_as_the_key_beside_it_and_marked_unless_slips_are_off() {
+    let words = [("ab", "丙"), ("abr", "甲"), ("abrr", "甲甲"), ("abw", "乙"), ("x", "难"), ("xa", "难难")];
+    let mut w = World::new();
+    w.put_table("cj.data", table("abcdefghijklmnopqrstuvwxyz", 5, &[], &words));
+    let after_ab = |e: &mut Engines<'_>, tap: &Action| -> Snapshot {
+        e.reset(CANGJIE);
+        e.keys(CANGJIE, "ab");
+        e.sent(CANGJIE, 'e' as i32, tap)
+    };
+    let (toward_r, toward_w) = (e_toward('r', 0.45), e_toward('w', -0.45));
+    w.run(|e| {
+        let read = after_ab(e, &toward_r);
+        assert_eq!(listed(&read), ["甲", "甲甲"]);
+        assert_eq!((text(&read.preedit).as_str(), &read.preedit_marks[..]), ("日月口", &[(2, 2)][..]));
+        // one candidate, yet read from a slip: the next key that cannot go on commits it
+        let read = after_ab(e, &toward_w);
+        assert_eq!((text(&read.commit).as_str(), listed(&read)), ("", vec!["乙".to_string()]));
+        let next = e.keys(CANGJIE, "x");
+        assert_eq!((text(&next.commit).as_str(), listed(&next)), ("乙", vec!["难".to_string(), "难难".into()]));
+    });
+    w.settings = EngineSettings { typos: false, ..EngineSettings::default() };
+    w.run(|e| {
+        assert!(after_ab(e, &toward_r).candidates.is_empty());
+        after_ab(e, &toward_w);
+        assert!(e.keys(CANGJIE, "x").commit.is_empty());
+    });
+}
+
+// [ㄅㄉㄚ][ㄖㄥㄩ][ㄈㄌㄝ] spells nothing; the first's very right edge reads ㄐㄩㄝ, 角
+#[test]
+fn zhuyins_nine_keys_read_a_slip_unless_slips_are_off() {
+    let group = |c: char| ZhuyinKeys::group_code(GROUP_SYMBOLS.iter().position(|g| g.contains(c)).unwrap());
+    let keys = ['ㄅ', 'ㄩ', 'ㄝ'].map(group);
+    let beside = Near { char: group('ㄐ'), nx: 1.0, ny: 0.0, nw: 1.0, nh: 1.0, stacked: false };
+    for (dx, typos, read) in [(0.49, true, true), (0.0, true, false), (0.49, false, false)] {
+        let mut w = World::new();
+        w.settings.typos = typos;
+        w.run(|e| {
+            e.reset(ZHUYIN_NINE);
+            for (i, &c) in keys.iter().enumerate() {
+                let (dx, near) = if i == 0 { (dx, vec![beside.clone()]) } else { (0.0, vec![]) };
+                let touch = Some(Touch { dx, dy: 0.0, width_dp: 100.0, height_dp: 50.0, near });
+                e.sent(
+                    ZHUYIN_NINE,
+                    c as i32,
+                    &Action::Key { char: c, glided: false, at: 0.0, touch, caps_lock: false },
+                );
+            }
+            assert_eq!(has(&e.listed(ZHUYIN_NINE), "角"), read, "{dx} {typos}");
+        });
+    }
+}
+
+fn version(v98: bool) -> EngineSettings {
+    let table = TableSettings { auto_select: Some(false), order_by_use: Some(true), ..TableSettings::default() };
+    EngineSettings { page_size: 3, wubi98: v98, ..wubi_settings(table) }
+}
+
+fn shown_in(e: &mut Engines<'_>, v98: bool, code: &str) -> Vec<String> {
+    e.set_settings(version(v98));
+    let shown = e.afresh(WUBI, code);
+    e.reset(WUBI);
+    shown
+}
+
+#[test]
+fn wubi_types_the_chosen_versions_codes_with_its_roots_and_looks_up_with_them() {
+    World::new().run(|e| {
+        for (v98, year, roots, hint) in
+            [(true, true, TableRoots::wubi98(), "wqi"), (false, false, TableRoots::wubi86(), "wqiy")]
+        {
+            assert_eq!(has(&shown_in(e, v98, "tgj"), "年"), year);
+            assert_eq!(e.table_keyboard(WUBI).unwrap().roots, Some(roots));
+            e.reset(WUBI);
+            let s = e.keys(WUBI, "zni");
+            let at = listed(&s).iter().position(|t| t == "你").unwrap();
+            assert_eq!(text(&s.hints[at]), hint);
+        }
+    });
+}
+
+#[test]
+fn what_is_learned_and_blocked_under_a_code_is_each_versions() {
+    let disk = Disk::new();
+    World::new().on(disk.files()).run(|e| {
+        e.set_settings(version(true));
+        e.afresh(WUBI, "kkkk");
+        e.pick(WUBI, "员");
+        e.set_settings(version(false));
+        e.afresh(WUBI, "kkkk");
+        let at = e.at(WUBI, "叫");
+        done(e.act(WUBI, CandidateAct::Block, at, "叫"));
+        assert_eq!(shown_in(e, false, "kkkk"), ["员"]);
+        assert!(has(&shown_in(e, true, "kkkk"), "叫"));
+        // 恢复码表顺序 on 五笔's page while 98 is chosen
+        assert_eq!(e.apply(None, &LearningOp::ResetTableOrder(u16s(WUBI))), LearningResult::Done(0));
+    });
+    let of = |r: LearnRecord| match r {
+        LearnRecord::Commit(c) => Some(("picked", c.rows[0].code.kind.clone())),
+        LearnRecord::TableBlock { im, .. } => Some(("blocked", im)),
+        LearnRecord::TableOrderReset { im, .. } => Some(("reset", im)),
+        _ => None,
+    };
+    let told: Vec<_> = disk.records().into_iter().filter_map(of).collect();
+    assert_eq!(told, [("picked", kinds::table(&u16s(WUBI98))), ("blocked", u16s(WUBI)), ("reset", u16s(WUBI98))]);
+}
+
+#[test]
+fn a_word_remembered_in_one_version_is_the_users_there_alone() {
+    let disk = Disk::new();
+    let row = |im: &str, text: &str| LearnRecord::TableWordRow {
+        im: u16s(im),
+        code: u16s("tgtr"),
+        text: u16s(text),
+        since: 1,
+    };
+    disk.earlier(|l| assert!(l.absorb(&[row(WUBI98, "年我"), row(WUBI, "你好")])));
+    World::new().on(disk.files()).run(|e| {
+        assert_eq!(shown_in(e, false, "tgtr"), ["你好"]);
+        assert_eq!(shown_in(e, true, "tgtr"), ["年我"]);
+        e.afresh(WUBI, "tgtr");
+        let LearningResult::Menu(menu) = e.act(WUBI, CandidateAct::Menu, 0, "年我") else { panic!() };
+        assert_eq!(menu.kind, WordKind::Mine);
+    });
+}
+
+// 98's wqj commits 体 alone, cutting 你日 (wqjj) short
+#[test]
+fn a_word_a_shorter_code_cuts_short_is_told_by_the_version_chosen_and_its_blocks() {
+    let cut = vec![(u16s("你日"), vec![(WUBI.to_string(), u16s("体"))])];
+    for (v98, blocked_in, told) in [
+        (true, None, true),
+        // 86's table cannot code 日
+        (false, None, false),
+        (true, Some(WUBI98), false),
+        (true, Some(WUBI), true),
+    ] {
+        let disk = Disk::new();
+        if let Some(im) = blocked_in {
+            let (im, code, text) = (u16s(im), u16s("wqj"), u16s("体"));
+            disk.earlier(|l| {
+                assert!(l.event(|minute, _| LearnRecord::TableBlock { minute, im, code, text, on: true }))
+            });
+        }
+        let mut w = World::new().on(disk.files());
+        w.put_table("wbx98.data", wubi(&[("wqi", "你"), ("jjjj", "日"), ("wqj", "体")]));
+        w.settings.wubi98 = v98;
+        let found = w.run(|e| e.same_codes(&[u16s("你日")], &[WUBI])).unwrap();
+        assert_eq!(found, if told { cut.clone() } else { vec![] }, "98: {v98}, blocked in {blocked_in:?}");
+    }
+}
+
+#[test]
+fn a_long_press_says_whose_word_it_is_and_what_may_be_done_by_the_habits() {
+    World::new().wubi_shown().on(Disk::new().files()).run(|e| {
+        let menu = |e: &mut Engines<'_>, im: &str, keys: &str, word: &str| {
+            e.afresh(im, keys);
+            let at = e.at(im, word);
+            let LearningResult::Menu(menu) = e.act(im, CandidateAct::Menu, at, word) else { panic!() };
+            e.reset(im);
+            menu
+        };
+        assert!(e.add_word("拟好", "ni hao"));
+        assert_eq!(e.import_words(&["妮浩 ni'hao".into()], "list.txt").imported, 1);
+        e.keys(WUBI, "kkkk");
+        e.pick(WUBI, "员");
+        for (im, keys, word, kind) in [
+            (PINYIN, "ni", "你", WordKind::Dictionary),
+            (PINYIN, "nihao", "拟好", WordKind::Added),
+            (PINYIN, "nihao", "妮浩", WordKind::Imported),
+            (PINYIN, "ni", "拟", WordKind::Dictionary),
+        ] {
+            assert_eq!(menu(e, im, keys, word).kind, kind, "{word}");
+        }
+        e.keys(ENGLISH, "youmo ");
+        let english = menu(e, ENGLISH, "youm", "youmo");
+        assert!(!english.items.is_empty() && !english.items.contains(&MenuItem::Why), "{:?}", english.items);
+    });
+}
+
+#[test]
+fn a_prediction_is_turned_off_only_while_the_habits_are_used() {
+    World::new().run(|e| {
+        for habits in [true, false] {
+            e.set_use_habits(habits);
+            e.afresh(PINYIN, "hao");
+            e.pick(PINYIN, "好");
+            let at = e.at(PINYIN, "拟");
+            let LearningResult::Menu(menu) = e.act(PINYIN, CandidateAct::Menu, at, "拟") else { panic!() };
+            assert_eq!(menu.items.contains(&MenuItem::NoPredict), habits);
+            let off = e.act(PINYIN, CandidateAct::NoPredict, at, "拟");
+            assert_eq!(matches!(off, LearningResult::Done(_)), habits, "{off:?}");
+            if let LearningResult::Done(undo) = off {
+                e.apply(Some(PINYIN), &LearningOp::Undo(undo));
+            }
+        }
+    });
+}
+
+#[test]
+fn a_hardware_keyboards_long_press_is_of_the_page_shown() {
+    let mut w = World::new();
+    w.settings.page_size = 3;
+    w.run(|e| {
+        e.keys(WUBI, "va");
+        e.press(WUBI, event::PAGE_DOWN, 0);
+        let op = LearningOp::OnPage(OnCandidate::new(CandidateAct::Menu, 1, u16s("五")));
+        let LearningResult::Menu(menu) = e.apply(Some(WUBI), &op) else { panic!("not 五") };
+        assert_eq!(text(&menu.text), "五");
+    });
+}
+
+#[test]
+fn what_is_taken_off_a_list_stays_there_where_the_disk_refuses() {
+    let disk = Disk::new();
+    World::new().wubi_shown().on(disk.files()).run(|e| {
+        e.keys(WUBI, "vbg");
+        let at = e.at(WUBI, "好");
+        done(e.act(WUBI, CandidateAct::Block, at, "好"));
+        let blocks = items(e, Listed::TableBlocks);
+        assert_eq!(blocks.len(), 1);
+        disk.refusing.full.store(true, std::sync::atomic::Ordering::SeqCst);
+        assert_eq!(e.apply(None, &LearningOp::RemoveItems(blocks)), LearningResult::Failed);
+        assert_eq!(items(e, Listed::TableBlocks).len(), 1);
+        assert!(!types(e, "vbg", "好"));
+    });
+}
+
+#[test]
+fn a_look_up_by_pinyin_in_a_field_that_does_not_learn_learns_nothing() {
+    let disk = Disk::new();
+    World::new().on(disk.files()).run(|e| {
+        let press = |e: &mut Engines<'_>, ev: i32, arg: i32| e.on_event(WUBI, ev, arg, false, None);
+        "zni".chars().for_each(|c| drop(press(e, event::CHAR, c as i32)));
+        let at = e.at(WUBI, "拟");
+        assert_eq!(text(&press(e, event::PICK, at).commit), "拟");
+    });
+    assert!(!disk.records().iter().any(|r| matches!(r, LearnRecord::Commit(_))), "{:?}", disk.records());
+}
