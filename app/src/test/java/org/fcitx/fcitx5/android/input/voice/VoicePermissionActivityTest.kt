@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.voice
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Looper
 import android.provider.Settings
@@ -16,6 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -24,6 +26,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 import java.time.Duration
 
 /** No rationale (Robolectric's default): the refusal opens the app's settings page only when the system refused with no dialog. */
@@ -32,6 +35,31 @@ import java.time.Duration
 class VoicePermissionActivityTest {
 
     private val app get() = RuntimeEnvironment.getApplication()
+
+    private val asked get() = app.getSharedPreferences("voice", Context.MODE_PRIVATE)
+
+    // what the keyboard said; not [shown], it says nothing
+    private val said = mutableListOf<String>()
+    private var shown = true
+
+    @Before
+    fun askedBefore() {
+        // asked before and no rationale (Robolectric's default): a refusal for good, if it comes back at once
+        asked.edit().putBoolean("microphone_asked", true).commit()
+        EngineNotices.forgetToldOnce()
+        EngineNotices.sayer = EngineNotices.Sayer { message, _ -> shown.also { if (it) said += message } }
+    }
+
+    private fun idle(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+
+    private val needed get() = listOf(app.getString(R.string.voice_permission_needed))
+
+    private fun dismissed(): VoicePermissionActivity {
+        val c = started()
+        idle(600)
+        refuse(c.get())
+        return c.get()
+    }
 
     private fun started(): ActivityController<VoicePermissionActivity> {
         val c = Robolectric.buildActivity(VoicePermissionActivity::class.java).setup()
@@ -56,7 +84,7 @@ class VoicePermissionActivityTest {
     }
 
     @Test
-    fun anAskRefusedAtOnceOpensTheSettings() {
+    fun aSecondAskRefusedAtOnceOpensTheSettings() {
         val c = started()
         refuse(c.get())
         val settings = shadowOf(app).nextStartedActivity
@@ -66,16 +94,74 @@ class VoicePermissionActivityTest {
 
     @Test
     fun aDialogDismissedAfterAWhileOpensNothingAndIsSaidOnTheKeyboard() {
-        EngineNotices.forgetToldOnce()
-        val said = mutableListOf<String>()
-        EngineNotices.sayer = EngineNotices.Sayer { message, _ -> said.add(message) }
+        val page = dismissed()
+        assertNull(shadowOf(app).nextStartedActivity)
+        assertTrue(page.isFinishing)
+        idle(1500)
+        assertEquals(needed, said)
+    }
+
+    // a double tap on the microphone: the second lands outside the dialog, which had just come up
+    @Test
+    fun theFirstAskRefusedAtOnceIsSaidOnTheKeyboardNotTheSettingsOpened() {
+        asked.edit().clear().commit()
         val c = started()
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
         refuse(c.get())
         assertNull(shadowOf(app).nextStartedActivity)
-        assertTrue(c.get().isFinishing)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
-        assertEquals(listOf(app.getString(R.string.voice_permission_needed)), said)
+        idle(1500)
+        assertEquals(needed, said)
+    }
+
+    @Test
+    fun grantedBeforeTheKeyboardIsBackItIsNotAskedFor() {
+        dismissed()
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        idle(1500)
+        assertEquals(emptyList<String>(), said)
+    }
+
+    @Test
+    fun withNoKeyboardBackItIsNotKeptForTheNext() {
+        shown = false
+        dismissed()
+        idle(1500)
+        shown = true
+        EngineNotices.keyboardShown()
+        idle(0)
+        assertEquals(emptyList<String>(), said)
+        assertNull(ShadowToast.getLatestToast())
+    }
+
+    @Test
+    fun askedAgainMeanwhileNothingIsSaidOverTheSecondPage() {
+        dismissed()
+        VoicePermissionActivity.start(app)
+        Robolectric.buildActivity(VoicePermissionActivity::class.java).setup()
+        idle(3000)
+        assertEquals(emptyList<String>(), said)
+    }
+
+    // left with Home, its dialog up, then asked for again: the system brings its task forward, nothing created
+    @Test
+    fun aPageBroughtForwardIsNotTakenForBlocked() {
+        val c = started()
+        c.pause().stop()
+        VoicePermissionActivity.start(app)
+        c.restart().start().resume()
+        idle(3000)
+        assertEquals(emptyList<String>(), said)
+    }
+
+    @Test
+    fun blockedWithNoKeyboardLeftIsNoToastOverAnotherApp() {
+        shown = false
+        VoicePermissionActivity.start(app)
+        idle(3000)
+        assertNull(ShadowToast.getLatestToast())
+        shown = true
+        EngineNotices.keyboardShown()
+        idle(0)
+        assertEquals(emptyList<String>(), said)
     }
 
     @After

@@ -5,8 +5,10 @@
 package org.fcitx.fcitx5.android.input.voice
 
 import android.Manifest
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -16,9 +18,11 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.ContextCompat
 import androidx.core.os.UserManagerCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineNotices
+import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
 
 /**
@@ -27,23 +31,25 @@ import timber.log.Timber
  */
 class VoicePermissionActivity : ComponentActivity() {
 
+    private var refusedForGood = false
     // a refusal that comes back at once is the system's, no dialog shown
     private var askedAt = 0L
 
     private val ask = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         // a dialog dismissed (Android 11+: a tap outside) is no refusal for good, though the system gives no rationale
-        // after it either: only a refusal with no dialog opens the settings. This page's first ask too: refused for
-        // good in 试一试灵敏度 beforehand, it would end with nothing seen
+        // after it either: only a refusal with no dialog opens the settings. Not on the first ask, whose dialog a double
+        // tap on the microphone dismisses as it comes up
         val noDialog = SystemClock.uptimeMillis() - askedAt < NO_DIALOG_MS
         val mayAskAgain = shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
         if (!granted && !mayAskAgain) {
-            if (noDialog) {
+            if (refusedForGood && noDialog) {
                 startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
             } else {
-                // dismissed, or a slow phone's refusal with no dialog: the two cannot be told apart, and the second showed nothing
+                // dismissed, or the system's refusal (a slow phone's, or refused in 试一试灵敏度 before), which showed nothing:
+                // the two cannot be told apart
                 main.postDelayed(needed, BACK_MS)
             }
         }
@@ -53,14 +59,30 @@ class VoicePermissionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         main.removeCallbacks(blocked)
+        main.removeCallbacks(needed)
         // rebuilt with the dialog up (a rotation, the dark theme): its answer is the user's, [askedAt] left at 0
         if (savedInstanceState != null) return
         VoiceFeature.refused("no microphone permission, its page shown")
+        // not AppPrefs: a mark of what this device's system was asked, not a setting to back up or restore elsewhere
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        refusedForGood = prefs.getBoolean(ASKED, false) &&
+            !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+        prefs.edit().putBoolean(ASKED, true).apply()
         askedAt = SystemClock.uptimeMillis()
         ask.launch(Manifest.permission.RECORD_AUDIO)
     }
 
+    // left with its dialog up, the page's task is brought forward when asked for again: nothing is created
+    override fun onStart() {
+        super.onStart()
+        if (!main.hasCallbacks(blocked)) return
+        main.removeCallbacks(blocked)
+        VoiceFeature.refused("no microphone permission, its page shown again")
+    }
+
     companion object {
+        private const val PREFS = "voice"
+        private const val ASKED = "microphone_asked"
         // a dialog the user answers takes longer than this; the system's own refusal comes back within it
         private const val NO_DIALOG_MS = 500L
 
@@ -74,24 +96,30 @@ class VoicePermissionActivity : ComponentActivity() {
         // the field taking the focus back restarts its input, which puts a notice away
         private const val BACK_MS = 700L
 
-        private val needed = Runnable { EngineNotices.toldUntilSeen(R.string.voice_permission_needed, ms = NOTICE_MS) }
+        // allowed meanwhile in the system's settings, it is true no more
+        private val needed = Runnable { if (!granted()) EngineNotices.failedIfShown(R.string.voice_permission_needed, NOTICE_MS) }
 
         private val main = Handler(Looper.getMainLooper())
 
         private val blocked = Runnable {
             VoiceFeature.refused("no microphone permission, its page blocked")
-            EngineNotices.failed(R.string.voice_permission_needed, NOTICE_MS)
+            needed.run()
         }
+
+        private fun granted() =
+            ContextCompat.checkSelfPermission(appContext, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
         /** Some systems (MIUI, ColorOS, OriginOS) drop an activity an input method starts, with no error: told by its not being created in time. */
         fun start(context: Context) {
-            // before the first unlock the keyboard runs, this activity cannot
-            if (!UserManagerCompat.isUserUnlocked(context)) {
-                VoiceFeature.refused("no microphone permission, the phone not unlocked yet")
+            // before the first unlock the keyboard runs, this activity cannot; later, under a field over the lock screen,
+            // it would come up behind the lock and put that field away
+            if (!UserManagerCompat.isUserUnlocked(context) || context.getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
+                VoiceFeature.refused("no microphone permission, the phone locked")
                 EngineNotices.failed(R.string.voice_permission_locked)
                 return
             }
             if (main.hasCallbacks(blocked)) return VoiceFeature.refused("no microphone permission, its page on its way")
+            main.removeCallbacks(needed)
             main.postDelayed(blocked, COMES_UP_MS)
             try {
                 context.startActivity(

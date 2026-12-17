@@ -2339,14 +2339,17 @@ main, its models in the voice pack. The keyboard reaches voice through `VoiceFea
 `PackStore.status(VOICE)`: without a usable pack a notice says 语音输入需要导入语音包 (or which version)
 and a tap opens the 资源包 page; then the permission. An input method cannot ask for
 a permission itself, so `VoicePermissionActivity` asks and closes; it is asked on first use only.
-Refused by the system at once, with no dialog (refused for good, here or in 试一试灵敏度's ask), it opens the
-app's settings page; slower than 0.5 s that cannot be told from a dialog dismissed, and the strip says the way to the permission
-once the keyboard is back.
-Some systems (MIUI, ColorOS, OriginOS) drop an activity an input method starts, with no error: the page not
-created within `COMES_UP_MS` (1.5 s: the system first pauses the app below, up to 0.5 s) is said on the strip above the
-keys for 4 s, with the way to the permission (`voice_permission_needed`); a press meanwhile asks nothing again.
-Before the first unlock it says voice works after it. Every refused start logs one `voice refused: <why>` in
-every build (the permission with its page shown, blocked or on its way; not unlocked; a password field; the pack's status; a talk
+Refused by the system at once, with no dialog, when it had been asked before (refused for good), the page opens the app's
+settings page. Any other refusal after which the system would ask no more (the dialog dismissed, a second 拒绝, a refusal with no
+dialog slower than 0.5 s, or on the page's first ask after two in 试一试灵敏度: they cannot be told apart) is said on the strip above
+the keys for 4 s, with the way to the permission (`voice_permission_needed`), `BACK_MS` after the page went.
+Some systems (MIUI, ColorOS, OriginOS) drop an activity an input method starts, with no error: the page neither created nor
+started again (its task brought forward) within `COMES_UP_MS` (1.5 s: the system first pauses the app below, up to 0.5 s) is said
+the same way, so a page slower than that may come up after the notice; a press meanwhile asks nothing again. Both are said only
+while the permission is still missing and a keyboard is shown (`EngineNotices.failedIfShown`): no toast, nothing kept for later.
+With the phone locked (before the first unlock, or a field an app shows over the lock screen, where the page would come up behind
+the lock and put the field away) no page is asked for: it says voice works once unlocked. Every refused start logs one `voice refused: <why>` in
+every build (the permission with its page shown, blocked or on its way; the phone locked; a password field; the pack's status; a talk
 going on), the silent ones (a password, the space held with no usable pack) too.
 The microphone is on the bar for everyone (no longer per build), and is what asks for the pack. The
 space's hold is voice by default, but only with the voice pack ready (`SpaceLongPressBehavior.talks`'s

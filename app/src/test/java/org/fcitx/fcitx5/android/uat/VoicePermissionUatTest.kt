@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.ContextWrapper
 import android.content.Intent
@@ -128,7 +129,18 @@ class VoicePermissionUatTest : VoiceTapUat() {
         pastTheWait()
         assertEquals(0, asked())
         assertEquals(listOf(string(R.string.voice_permission_locked)), said.map { it.first })
-        assertEquals(listOf("no microphone permission, the phone not unlocked yet"), refused)
+        assertEquals(listOf("no microphone permission, the phone locked"), refused)
+    }
+
+    // an app's field over the lock screen
+    @Test
+    @Uat("VO-90")
+    fun overTheLockScreenNoPageComesUpBehindIt() {
+        shadowOf(app.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(true)
+        tapMic()
+        pastTheWait()
+        assertEquals(0, asked())
+        assertEquals(listOf(string(R.string.voice_permission_locked)), said.map { it.first })
     }
 
     @Test
