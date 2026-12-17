@@ -5489,14 +5489,21 @@ def test_classes(repo):
     return out
 
 
-def rust_functions(repo):
-    """the names of every Rust function under [repo]"""
+RUST_TEST_RE = re.compile(r"#\[test\]\s*(?:(?:#\[[^\]]*\]|//[^\n]*)\s*)*(?:pub(?:\([^)]*\))?\s+)?fn\s+(\w+)")
+
+
+def rust_tests(repo):
+    """the names of every Rust test under [repo], and of the files of tests"""
     out = set()
     for dp, dirs, files in os.walk(os.path.join(repo, "lib")):
         dirs[:] = [d for d in dirs if d not in ("build", "target")]
         for f in files:
-            if f.endswith(".rs"):
-                out.update(re.findall(r"\bfn\s+(\w+)", open(os.path.join(dp, f), encoding="utf-8").read()))
+            if not f.endswith(".rs"):
+                continue
+            tests = RUST_TEST_RE.findall(open(os.path.join(dp, f), encoding="utf-8").read())
+            out.update(tests)
+            if tests:
+                out.add(os.path.basename(dp) if f in ("tests.rs", "mod.rs") else f[:-3])
     return out
 
 
@@ -5504,6 +5511,8 @@ TEST_CLASS_RE = re.compile(r"[A-Z]\w*Tests?")
 # a test named without its class (its dot kept or not), or in Rust: shorter names are the code's own
 CAMEL_TEST_RE = re.compile(r"\.?([a-z]+(?:[A-Z][a-z0-9_]*){4,}…?)")
 SNAKE_TEST_RE = re.compile(r"(?:\w+::)*([a-z0-9]+(?:_[a-z0-9]+){3,}…?)")
+# said to be a Rust test: a name of any length
+TOLD_TEST_RE = re.compile(r"(?:\w+::)*([a-z0-9]+(?:_[a-z0-9]+)+…?)")
 
 
 def jvm_name_problems(lines, functions, rust=frozenset()):
@@ -5512,9 +5521,11 @@ def jvm_name_problems(lines, functions, rust=frozenset()):
     so a test renamed or deleted must show; a name ending in … is a prefix"""
     out = []
     for cid, line in sorted(lines.items()):
+        told = set(re.findall(r"Rust `([^`]+)`", line))
         for quoted in re.findall(r"`([^`]+)`", line):
             kotlin = JVM_NAME_RE.fullmatch(f"`{quoted}`")
-            camel, snake = CAMEL_TEST_RE.fullmatch(quoted), SNAKE_TEST_RE.fullmatch(quoted)
+            camel = CAMEL_TEST_RE.fullmatch(quoted)
+            snake = (TOLD_TEST_RE if quoted in told else SNAKE_TEST_RE).fullmatch(quoted)
             if kotlin:
                 name, known = kotlin.group(1), functions
                 if "." in name and re.match(r"[A-Z]\w*\.", name):
@@ -5577,7 +5588,7 @@ def cmd_counts(a):
     everywhere = {c.id for c in CASES.values() if set(c.platforms) == set(PLATFORMS)}
     n, problems = tally({c.id: c.needs for c in CASES.values()}, priority, set(lines), everywhere,
                         ios_uat_tests(IOS_UAT_ROOTS), harmony_uat_tests(HARMONY_UAT_ROOTS))
-    problems += jvm_name_problems(lines, test_functions(REPO), rust_functions(REPO))
+    problems += jvm_name_problems(lines, test_functions(REPO), rust_tests(REPO))
     texts = {f: open(os.path.join(UAT, f), encoding="utf-8").read() for f in os.listdir(UAT) if CASES_RE.match(f)}
     problems += class_name_problems(texts, test_classes(REPO))
     problems += platform_problems(CASES.values())
