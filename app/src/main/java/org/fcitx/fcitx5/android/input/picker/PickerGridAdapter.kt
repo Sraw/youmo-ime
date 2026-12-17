@@ -68,8 +68,10 @@ class PickerGridAdapter(
 
     init {
         grid.gridLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-            override fun getSpanSize(position: Int) =
-                if (sections.rows[position].header) grid.density.columnCount else 1
+            override fun getSpanSize(position: Int): Int {
+                val row = sections.rows[position]
+                return if (row.header) grid.density.columnCount else span(row.text)
+            }
         }
     }
 
@@ -130,6 +132,9 @@ class PickerGridAdapter(
         // skin tone and all: no popup to pick again
         if (entry.category == 0) bindAsIs(key, entry.text) else bind(key, entry.text)
     }
+
+    // the symbol panel's long ones (`https://`) at their size, not shrunk into one cell
+    private fun span(text: String) = if (grid.density == PickerGridView.Density.Panel && text.length >= WIDE) 2 else 1
 
     /** —— and …… are each two wide: at a single's size they read as a bar across the key. */
     private fun label(key: SceneKeyCell, text: String) {
@@ -223,6 +228,7 @@ class PickerGridAdapter(
         private const val KEY = 0
         private const val HEADER = 1
         private const val LONG = 0.6f
+        private const val WIDE = 8
         private val Digit = IntRange('0'.code, '9'.code)
         private val FullWidthDigit = IntRange('０'.code, '９'.code)
     }

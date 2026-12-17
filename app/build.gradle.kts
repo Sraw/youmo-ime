@@ -76,10 +76,11 @@ fun Test.unitTestSettings() {
     // read from disk, not the classpath: each an input, so an edit to it alone runs the tests again
     inputs.dir(rootProject.file("uat/fixtures")).withPropertyName("uatFixtures")
         .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
-    // the strokes' names, the docs' settings tables, the punctuation table the app ships (assets are not on the unit
-    // tests' classpath)
+    // the strokes' names, the docs' settings tables, iOS's and HarmonyOS's symbols, the punctuation table the app ships
+    // (assets are not on the unit tests' classpath)
     inputs.files(
         rootProject.file("lexicon/stroke-order.tsv"), rootProject.file("docs/settings.md"), rootProject.file("docs/words.md"), rootProject.file("docs/faq.md"),
+        rootProject.file("ios/Keyboard/Symbols.swift"), rootProject.file("harmony/entry/src/main/ets/ime/Symbols.ets"),
         file("src/main/host-assets/pkgdata/punctuation/punc.mb.zh_CN"),
     ).withPropertyName("repoFiles").withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
     inputs.dir(file("schemas")).withPropertyName("roomSchemas")

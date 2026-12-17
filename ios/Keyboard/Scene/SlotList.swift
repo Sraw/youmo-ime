@@ -10,6 +10,8 @@ final class SlotList: UIScrollView {
         var bold = false
         var color: UIColor
         var background: UIColor = .clear
+        /// Lanes it takes; one that does not fit in what is left of its row starts the next.
+        var span = 1
         /// What VoiceOver says where it is not the text.
         var said: String?
     }
@@ -20,6 +22,9 @@ final class SlotList: UIScrollView {
     private let lanes: Int
     private let rowHeight: CGFloat
     private var items: [Item] = []
+    // each item's lane, and the first item of each row
+    private var laneOf: [Int] = []
+    private var rowStarts: [Int] = []
     // the buttons by their item, and which items have one
     private var shown: [Int: ItemButton] = [:]
     private var placed = 0..<0
@@ -85,8 +90,17 @@ final class SlotList: UIScrollView {
     func show(_ items: [Item], keepOffset: Bool = false) {
         let offset = contentOffset
         self.items = items
-        let rows = (items.count + lanes - 1) / lanes
-        contentSize = CGSize(width: bounds.width, height: CGFloat(rows) * rowHeight)
+        (laneOf, rowStarts) = ([], [])
+        var lane = lanes
+        for (i, item) in items.enumerated() {
+            if lane + item.span > lanes {
+                rowStarts.append(i)
+                lane = 0
+            }
+            laneOf.append(lane)
+            lane += item.span
+        }
+        contentSize = CGSize(width: bounds.width, height: CGFloat(rowStarts.count) * rowHeight)
         scroll(to: keepOffset ? offset.y : 0)
         place(anew: true)
     }
@@ -102,7 +116,8 @@ final class SlotList: UIScrollView {
         if lanes == 1 || rowHeight <= 0 { return items.indices }
         let first = max(0, Int((contentOffset.y / rowHeight).rounded(.down)) - 1)
         let end = max(first, Int(((contentOffset.y + bounds.height) / rowHeight).rounded(.up)) + 1)
-        return min(first * lanes, items.count)..<min(end * lanes, items.count)
+        func start(_ row: Int) -> Int { row < rowStarts.count ? rowStarts[row] : items.count }
+        return start(first)..<start(end)
     }
 
     /// The wanted items' buttons, those of items gone out of sight used again; [anew]: the items are others, each
@@ -139,11 +154,14 @@ final class SlotList: UIScrollView {
 
     private func set(_ b: ItemButton, _ i: Int) {
         let item = items[i], w = bounds.width / CGFloat(lanes)
-        b.frame = CGRect(x: CGFloat(i % lanes) * w, y: CGFloat(i / lanes) * rowHeight, width: w, height: rowHeight)
+        let row = (rowStarts.firstIndex { $0 > i } ?? rowStarts.count) - 1
+        b.frame = CGRect(x: CGFloat(laneOf[i]) * w, y: CGFloat(row) * rowHeight, width: w * CGFloat(item.span), height: rowHeight)
         b.setTitle(item.text, for: .normal)
         b.setTitleColor(item.color, for: .normal)
         b.titleLabel?.font = .systemFont(ofSize: item.size, weight: item.bold ? .bold : .regular)
         b.titleLabel?.lineBreakMode = .byClipping
+        // a grid's words whole in a narrow cell (a floating keyboard's)
+        b.titleLabel?.adjustsFontSizeToFitWidth = lanes > 1
         b.normal = item.background
         b.pressed = pressed ?? item.background
         b.isHighlighted = false
@@ -169,7 +187,7 @@ extension SlotList: UIScrollViewDelegate {
                                    targetContentOffset: UnsafeMutablePointer<CGPoint>) {
         guard let shown = resting, rowHeight > 0 else { return }
         let item = scrollRestItem(scrolled: Float(targetContentOffset.pointee.y), itemSize: Float(rowHeight),
-                                  count: UInt32((items.count + lanes - 1) / lanes), show: UInt32(shown))
+                                  count: UInt32(rowStarts.count), show: UInt32(shown))
         targetContentOffset.pointee.y = min(CGFloat(item) * rowHeight, max(0, contentSize.height - bounds.height))
     }
 }

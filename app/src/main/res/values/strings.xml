@@ -1092,6 +1092,7 @@
     <string name="picker_recent">Recent</string>
     <string name="picker_common">Common</string>
     <string name="picker_ascii">ASCII symbols</string>
+    <string name="picker_url">URL</string>
     <string name="picker_brackets">Brackets</string>
     <string name="picker_arrows">Arrows</string>
     <string name="picker_math">Math &amp; Greek</string>

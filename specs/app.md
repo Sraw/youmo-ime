@@ -1259,7 +1259,8 @@ It takes the size its `attrs` give, never the keyboard's 紧凑 or floating text
 cells are these (`PickerGridAdapter`: label, kind letter, the grid's text size, a face and
 margin where the grid is bordered, its a11y and `contentDescription` the item, set again on every bind), and a
 popup over one is over its face (`SceneKeyCell.bounds`: the face across, rounded as
-`KeyboardCanvasView.popupBounds`). 按键字符和快捷键's caps (`KeyCaps`) are too: their marks from
+`KeyboardCanvasView.popupBounds`). In the symbol panel alone (`Density.Panel`) a symbol of 8 characters or more
+(`https://`) takes two of the four columns (`PickerGridAdapter.getSpanSize`), as on iOS and HarmonyOS. 按键字符和快捷键's caps (`KeyCaps`) are too: their marks from
 `SceneMarks.settings` and the cap's `Shortcut`; a cap whose long press is off fades its words alone
 (`SceneKeyCell.labelAlpha`, 0.4, never `:disabled`), and the edited one is outlined along its face
 (`SceneKeyCell.outline`, an `Op.Stroke` of the key's shape) in the keyboard theme's accent, so the caps are the

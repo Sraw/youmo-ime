@@ -92,7 +92,7 @@ class PanelUatTest {
     fun symbolPanelTypesAndCloses() {
         h.start()
         h.tap(h.key("符"))
-        val all = listOf("Common", "Chinese", "ASCII", "Brackets", "Arrows", "Math", "Numbering", "Shapes", "Full width")
+        val all = listOf("Common", "Chinese", "ASCII", "URL", "Brackets", "Arrows", "Math", "Numbering", "Shapes", "Full width")
         assertEquals(all, categories())
         h.captureBoard("PanelUatTest/symbols")
         h.tap(KeyboardHarness.all(h.inputView).filterIsInstance<TextView>().first { h.shown(it) && it.text == "Chinese" })
@@ -313,6 +313,32 @@ class PanelUatTest {
         val grid = KeyboardHarness.find<PickerGridView>(h.inputView)!!
         val first = KeyboardHarness.cells(grid).first { h.shown(it) && KeyboardHarness.cellText(it).isNotEmpty() }
         assertEquals("★", KeyboardHarness.cellText(first))
+    }
+
+    // a piece goes in whole, is kept whole in 最近, and goes a character at a time
+    @Test
+    @Uat("PAN-61")
+    fun anAddressPieceGoesInWholeAndIsKeptWhole() {
+        h.start()
+        h.tap(h.key("符"))
+        h.tap(textView("URL"))
+        val kept = AppPrefs.getInstance().internal.symbolPanelCategory
+        assertEquals("url", kept.getValue())
+        h.tap(scrolledTo("www."))
+        assertEquals("www.", h.field.text.toString())
+        assertTrue("back on the letters", "q" in h.texts())
+        h.tap(h.key("符"))
+        assertEquals("URL", shownCategory())
+        h.tap(h.describedKey(h.service.getString(R.string.picker_lock)))
+        h.tap(scrolledTo(".com"))
+        h.tap(textView("Recent"))
+        val recent = KeyboardHarness.cells(KeyboardHarness.find<PickerGridView>(h.inputView)!!).filter { h.shown(it) }
+            .sortedBy { h.box(it).left }.map { KeyboardHarness.cellText(it) }.toList()
+        assertEquals(listOf(".com", "www."), recent)
+        h.tap(scrolledTo("www."))
+        assertEquals("www..comwww.", h.field.text.toString())
+        backspace()
+        assertEquals("www..comwww", h.field.text.toString())
     }
 
     @Test
