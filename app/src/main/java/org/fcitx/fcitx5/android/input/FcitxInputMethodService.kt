@@ -241,9 +241,13 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
 
+    // its views still count as shown (View.isShown)
+    private var windowHidden = false
+
     private val engineSayer = object : EngineNotices.Sayer {
-        override fun say(message: String, steady: Boolean) = this@FcitxInputMethodService.say(message, steady = steady, toast = false)
-        override fun say(message: String, steady: Boolean, ms: Long?) = this@FcitxInputMethodService.say(message, steady = steady, toast = false, ms = ms)
+        override fun say(message: String, steady: Boolean) = say(message, steady, null)
+        override fun say(message: String, steady: Boolean, ms: Long?) =
+            !windowHidden && this@FcitxInputMethodService.say(message, steady = steady, toast = false, ms = ms)
     }
 
     val inPasswordField get() = fieldPolicy.password
@@ -1243,11 +1247,13 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onWindowHidden() {
         super.onWindowHidden()
+        windowHidden = true
         inputViewShown.hidden()
     }
 
     override fun onWindowShown() {
         super.onWindowShown()
+        windowHidden = false
         // hideWindow tells the view GONE by hand and showWindow nothing back: the pet stopped for good
         inputView?.let { if (inputViewShown.shown(it.windowVisibility == View.VISIBLE)) it.dispatchWindowVisibilityChanged(View.VISIBLE) }
         highlightColor =

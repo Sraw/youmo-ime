@@ -61,6 +61,8 @@ struct VoiceSettingsPage {
   @Local speedApp: VoiceSpeed[] = [];
   @Local speedKeyboard: VoiceSpeed[] = [];
   @Local speedStopped: string = '';
+  // the field's talk may still be to type into it: there until it is left
+  @Local speedFieldKept: boolean = false;
   private speedRun: number = 0;
   private capturer: audio.AudioCapturer | undefined = undefined;
   private probeRun: number = 0;
@@ -113,6 +115,7 @@ struct VoiceSettingsPage {
     this.speedApp = [];
     this.speedKeyboard = [];
     this.speedStopped = '';
+    this.speedFieldKept = false;
     this.speeding = SPEED_IN_APP;
     // a talk just over leaves its models in the keyboard: two sets in memory would slow both
     askSpeed('');
@@ -147,7 +150,8 @@ struct VoiceSettingsPage {
       }
     }
     if (!gone()) {
-      if (this.speedStopped !== STOPPED_TALK) {
+      this.speedFieldKept = this.speedStopped === STOPPED_TALK;
+      if (!this.speedFieldKept) {
         focus.clearFocus();
       }
       this.speeding = '';
@@ -368,9 +372,11 @@ struct VoiceSettingsPage {
               Text(said).fontSize(12).fontColor($r('sys.color.font_secondary'))
             }, (said: string) => said)
           }
-          // left where the talk that stopped it is still to type
-          if ((this.speeding.length > 0 || this.speedStopped === STOPPED_TALK) && this.speedApp.length > 0) {
-            TextInput({ placeholder: '键盘要开着才能测' }).fontSize(13).height(36).id(SPEED_FIELD)
+          if ((this.speeding.length > 0 || this.speedFieldKept) && this.speedApp.length > 0) {
+            TextInput({ placeholder: this.speeding.length > 0 ? '键盘要开着才能测' : '' }).fontSize(13).height(36)
+              .id(SPEED_FIELD).onBlur(() => {
+                this.speedFieldKept = false;
+              })
           }
         }
         .alignItems(HorizontalAlign.Start)

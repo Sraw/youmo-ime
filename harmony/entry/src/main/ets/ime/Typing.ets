@@ -63,6 +63,8 @@ const ADDRESS_READ = 256;
 // Android's learning_restore_unreadable, as much as the code row has room for
 const RESTORE_UNREAD = '恢复的备份里学到的读不出来，没有并进来';
 const RESTORE_UNREAD_MS = 8000;
+// a preview put this short before another field starts may have gone into that one
+const STRAY_MS = 300;
 // Android's learning_kept_aside, told once a process
 const KEPT_ASIDE = '学习记录有读不出来的内容：原文件已另存一份，读得出的部分照常使用，其余学到的词这次用不上了。想找回以前学到的词，可以在 学习备份 里恢复。';
 // the engine takes a restore's learning in behind the first keys
@@ -288,6 +290,7 @@ export class Typing {
   private static untold: boolean | undefined = undefined;
   private static undo: number = -1;
   private static saying: number = -1;
+  private static nextSaid: string = '';
   private static leading: number = -1;
   // beginWaiting's last read: the cursor, and when
   private static waited: Waited = { at: null, time: 0 };
@@ -654,6 +657,10 @@ export class Typing {
     Typing.tellRestore();
     Typing.startAddresses();
     Typing.voiceRestarted(true);
+    if (Typing.nextSaid.length > 0 && Typing.shown.said.length === 0) {
+      Typing.tell(Typing.nextSaid);
+      Typing.nextSaid = '';
+    }
   }
 
   private static tellRestore(): void {
@@ -823,6 +830,11 @@ export class Typing {
     Typing.say(said, undo === undefined ? 0 : 1);
     Typing.undoes = undo;
     Typing.shown.act = act ?? Typing.shown.act;
+  }
+
+  /** Said at the next field's start: this one is going. */
+  static tellAtNext(said: string): void {
+    Typing.nextSaid = said;
   }
 
   private static keeps(): boolean {
@@ -1773,6 +1785,7 @@ export class Typing {
   private static voicePreviewed: boolean = false;
   private static voicePreviewAt: number = -1;
   private static voicePreviewText: string = '';
+  private static voicePreviewPut: number = 0;
   private static voiceTalk: VoiceHooks | undefined = undefined;
   // what the selection says of the preview, decided in Rust; made at the first talk
   private static voiceWatch: VoicePreviewWatch | undefined = undefined;
@@ -1815,6 +1828,11 @@ export class Typing {
     return Typing.voiceTalk !== undefined && (Typing.voiceWatch?.owns(Typing.fieldIdentity()) ?? false);
   }
 
+  /** Some of the talk shows in the field as its preview. */
+  static voiceShows(): boolean {
+    return Typing.voicePreviewed;
+  }
+
   static voiceEnded(): void {
     Typing.voiceTalk = undefined;
   }
@@ -1823,12 +1841,17 @@ export class Typing {
   private static voiceRestarted(started: boolean): void {
     const talk = Typing.voiceTalk;
     if (started) {
+      const client = Typing.client;
+      // the system turns to the next field some ms before it tells: what was put then is in this one
+      if (client !== undefined && Typing.voicePreviewed && !Typing.voiceOwns() && Clock.now() - Typing.voicePreviewPut < STRAY_MS) {
+        Typing.endPreview(client);
+      }
       Typing.voicePreviewed = false;
       Typing.voicePreviewAt = -1;
     }
     if (talk !== undefined) {
       const said = Typing.voiceWatch?.restarted(Typing.fieldIdentity(), started) ?? [false, false];
-      talk.restarted(said[0], said[1] && Typing.voicePreviewed);
+      talk.restarted(said[0], said[1] && Typing.voicePreviewed, started);
     }
   }
 
@@ -1857,34 +1880,41 @@ export class Typing {
   }
 
   /** A talk's text: [typed] goes in as typed, never paired as keys are (Android's voice text), then [composing] shows
-   *  in the field's preview after it. */
-  static voiceCompose(typed: string, composing: string): void {
+   *  in the field's preview after it. False: the field took nothing of [typed]. */
+  static voiceCompose(typed: string, composing: string): boolean {
     const client = Typing.client;
     if (client === undefined || !Typing.voiceOwns()) {
-      return;
+      return false;
     }
+    let wrote: Wrote = 'all';
     if (typed.length > 0) {
       const at = Typing.voicePreviewed ? Typing.voicePreviewAt : -1;
       // the preview's text would otherwise stay in the field beside what is typed in its place
       Typing.voicePreview(client, '');
-      Typing.voiceTyped(client, Typing.text(typed, '', false) === 'all' ? at : -1, typed.length);
+      wrote = Typing.text(typed, '', false);
+      Typing.voiceTyped(client, wrote === 'all' ? at : -1, typed.length);
       Typing.voiceWrote(client);
     }
     Typing.voicePreview(client, composing);
+    return wrote !== 'none';
   }
 
-  // the keyboard's own preview comes off whatever the field became; only text waits on the field being the talk's
-  static voiceCommit(text: string): void {
+  // the keyboard's own preview comes off whatever the field became; only text waits on the field being the talk's.
+  // False: the field took nothing of [text]
+  static voiceCommit(text: string): boolean {
     const client = Typing.client;
     if (client === undefined) {
-      return;
+      return false;
     }
+    let wrote: Wrote = 'none';
     const at = Typing.voicePreviewed ? Typing.voicePreviewAt : -1;
     Typing.voicePreview(client, '');
     if (text.length > 0 && Typing.voiceOwns()) {
-      Typing.voiceTyped(client, Typing.text(text, '', false) === 'all' ? at : -1, text.length);
+      wrote = Typing.text(text, '', false);
+      Typing.voiceTyped(client, wrote === 'all' ? at : -1, text.length);
       Typing.voiceWrote(client);
     }
+    return wrote !== 'none';
   }
 
   // a talk's text typed in the place of the preview that was at [at] (-1: none, or the field did not take it all)
@@ -1918,6 +1948,7 @@ export class Typing {
       }
       client.setPreviewTextSync(text, { start: -1, end: -1 });
       Typing.voicePreviewText = text;
+      Typing.voicePreviewPut = Clock.now();
       Typing.voicePreviewed = true;
     });
     Typing.voiceWrote(client);
@@ -2971,6 +3002,7 @@ export class Typing {
     Typing.voicePreviewed = false;
     Typing.voicePreviewAt = -1;
     Typing.voicePreviewText = '';
+    Typing.voicePreviewPut = 0;
     Typing.voiceTalk = undefined;
     Typing.voiceWatch = undefined;
   }
@@ -2997,8 +3029,8 @@ export class Typing {
 export interface VoiceHooks {
   // the field the talk began in, as Typing tells one from another
   field: string;
-  // [owns]: the preview in the field is still the talk's
-  restarted: (same: boolean, owns: boolean) => void;
+  // [owns]: the preview in the field is still the talk's; [started]: not only its attributes changed
+  restarted: (same: boolean, owns: boolean, started: boolean) => void;
   taken: (gone: boolean) => void;
 }
 

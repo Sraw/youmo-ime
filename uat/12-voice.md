@@ -233,7 +233,7 @@
 ### VO-78 [P1] 点麦克风结束：屏上显示的马上上屏，不再识别
 - **前提**：B0-语音，多行的「句子」框；基础语音包、增强语音包各做一遍。
 - **操作**：点工具栏的麦克风，说"今天天气很好，我们出去走走"，等最后几个字显示出来再点麦克风；再点麦克风说一遍，说完**马上**点那一层（最后几个字还没显示出来）；再点麦克风，什么都不说，马上点麦克风。
-- **预期**：第一次点下去框里马上是整句，句末补了句号（「今天天气很好，我们出去走走。」，中间的标点、数字写法可能和按住空格说的不同），那一层马上淡出，不显示「识别中…」；第二次只上屏点的时候已经显示出来的部分，句末补句号，没显示的字丢掉，之后也不会再冒出来；第三次提示「没有听清」，框里不变。按住空格说话不受影响（松开照旧续录、识别完再上屏）。
+- **预期**：第一次点下去框里马上是整句，句末补了句号（「今天天气很好，我们出去走走。」，中间的标点、数字写法可能和按住空格说的不同），那一层马上淡出，不显示「识别中…」；第二次只上屏点的时候已经显示出来的部分，句末补句号，没显示的字丢掉，之后也不会再冒出来；第三次提示「没有听清」，框里不变（模型还在「加载中…」时点的，见 VO-95）。按住空格说话不受影响（松开照旧续录、识别完再上屏）。
 - **JVM**：`VoiceTapUatTest.aTapTypesWhatShowsWithNoTailNorLastRecognition`（点了：不续录、不再识别，`finish` 一次都不调，屏上的待定文字补句号上屏，识别器关掉，之后识别器再交来的字不上屏）、`VoiceTapUatTest.aTapBeforeAnythingShowsSaysNothingWasHeard`、`VoiceTapTest.whileListeningATapTypesWhatShowsTheQuietStops`（麦克风、盖层、盖层外点都是马上上屏；一分钟没说话仍是续录后识别）、（`:app:testDebugUnitTest`、`:lib:ime-core:test`）。
 - **真机（6T）**：两种语音包各点 20 次（长短都有），debug 包或打开 **详细记录日志**：日志 `voice timing: tapToTypedMs`（点下到上屏、那一层开始收起，应在几十毫秒内）；录屏看点下到那一层开始淡出；和 0.7.0 同样说法下点麦克风结束到上屏的时间（基础语音包 `stopToSaidMs`）对比。再按 dev/design/071-work/voice.md「丢字」一节说的，点得早的情况看丢字。
 
@@ -268,6 +268,20 @@
 - **操作**：按住空格说话，分别遇到：语音模型载入失败（还没听到什么）；说了「今天天气」后麦克风出错；说了「今天天气」后识别出错。每次出错后再松开手指。
 - **预期**：卡片上分别提示「语音模型载入失败」「无法使用麦克风」「语音识别出错」，「松开上屏」的提示收起；框里是出错前已经听到的（第一种是空的，后两种是「今天天气」），松开后不再上屏一遍。松开手指以后（收尾时）麦克风才出错的，不算出错：不提示，麦克风照常关掉，听到的照常上屏。
 - **JVM**：`VoiceFailureUatTest.eachFailureSaysItsOwnMessageAndWhatWasHeardIsTyped`（一张表三行，即上面三种错：假识别器 `FakeRecognizer.fail` 报出错，其后是真的 VoiceSession 和卡片）、`DeviceVoiceModelsMicrophoneTest.aReadThrowingIsTheMicrophoneLost`（真的 DeviceVoiceModels，读麦克风时抛异常报的是麦克风丢了，不是识别出错），在 `:app:testDebugUnitTest`；youmo-voice `voice/tests/run.rs` 的 the_microphone_lost_while_spoken_into_ends_the_talk_saying_so（说话中丢了报「无法使用麦克风」）和 the_microphone_lost_in_the_tail_ends_the_capture_and_still_types（松开手指以后才丢：不报失败，照样上屏）、`VoiceTapUatTest.aTalkThatCannotBeMadeSaysSoAndTheNextTapTalks`（Rust 库载入失败：卡片说语音识别出错，键盘还在，再点能说）、`VoiceTapUatTest.aFunCallThatThrowsEndsTheTalkAndTheModelsClose`（增强语音的调用抛异常：说出错，模型照样关掉）；设备上不跑。
+
+### VO-95 [P0] 「加载中…」时说完就停下，说的照样上屏
+- **前提**：B0-语音，debug 包；基础语音包、增强语音包各做一遍；每次先冷启动（以 root 杀掉输入法进程，或 `adb shell am force-stop <包名>` 再切回幽默输入法），让模型不在内存里。
+- **操作**：点麦克风，「加载中…」时说「今天天气很好」，还在「加载中…」就点那一层；再冷启动，说完等到一变成「正在听…」就马上点那一层；再冷启动，按住空格，「加载中…」时说完就松开。
+- **预期**：停下后写「识别中…」，那一层（卡片）留到识别完才收起；三次框里都是完整的「今天天气很好」，不提示「没有听清」。停下 15 秒模型还没读进来的，提示「语音模型载入失败」，什么都不上屏。
+- **JVM**：`VoiceLoadingUatTest`（两种引擎各跑一遍：加载中点停、刚读进来点停、按住的松开、模型一直不来）；youmo-voice `voice/tests/run.rs` 的 `a_tap_while_the_models_load_recognizes_what_was_said`、`a_tap_just_after_the_models_came_recognizes_what_was_said_while_they_loaded`、`a_tap_past_what_the_load_held_up_types_what_shows`。鸿蒙见 VO-89。
+
+### VO-96 [P1] 「加载中…」时换了输入框或离开，说一声没上屏
+- **前提**：同 VO-95；鸿蒙也做一遍。
+- **操作**：点麦克风，「加载中…」时说「今天天气很好」，马上点另一个输入框；再冷启动，说完点那一层，写着「识别中…」时点另一个输入框；再冷启动，「加载中…」时说完回桌面，再打开一个输入框。
+- **预期**：两个框里都没有字；键盘上方提示「离开了输入框，上次说的没有上屏」（回桌面的，下次打开键盘时提示），只提示一次，接着能照常打字、说话。模型已经读进来、已经显示出字的，照旧上屏到原来的框（VO-30），不提示。
+- **JVM**：`VoiceLoadingUatTest.anotherFieldWhileLoadingSaysTheTalkWasDropped`；youmo-voice `leaving_the_field_before_the_models_types_nothing_and_says_so`。
+- **自动**：鸿蒙：youmo-engine-ohos `voice::tests::the_field_left_before_the_models_are_in_types_nothing_and_says_so`、`harness/Typing.test.ets` 的 `whatTheLastFieldLeftToSayIsSaidAtTheNext`、`aTalksPreviewPutAsTheFieldChangedIsTakenOffTheNext`（`harmony/tools/harness.sh`）。
+- **2026-12-17 鸿蒙模拟器（Pura 90，环境见 VO-79 前）和安卓模拟器**：通过，两种引擎都是。模拟器读模型只要 0.4–1.8 秒，点停和换框都卡着这段时间点。鸿蒙在同一个窗口里换框，系统不发 inputStop，说话在新框 inputStart 时结束；回桌面时连接先断，识别出来的字插不进去，下次打开键盘时提示。
 
 ### VO-40 [P1] 模型还在载入时结束说话，麦克风随即关掉
 <!-- R25r2 F7829 (voice-7)：载入模型时关掉，麦克风一直开着 -->
@@ -421,7 +435,7 @@
 - **前提**：同 VO-60（debug 包可以先 `slow --arg 3`，让每次识别跑得久一点）。
 - **操作**：分别在说话中途（框里刚更新）：① 松开手指；② 上滑取消；③ 点麦克风说话时点另一个输入框；④ 收起键盘；⑤ 说一段很长的话后松手，等它一段段出完。
 - **预期**：① 已经定下的段和最后一段都上屏一次，不重复。② 什么都不上屏。③④ 已经听到的上屏到原来的输入框，一次。⑤ 松手 15 秒后还在一段段出字时不放弃（从最后一次定下一段算 15 秒）；真的卡住时已经定下的照常上屏，提示"最后几个字可能没识别完"。之后马上再说一句照常能用（上一次的识别不挡着这一次）。
-- **JVM**：`VoiceFunUatTest.itIsGivenUpByItsOwnClock`（松手 15 秒后增强包放弃；被打断的识别也一直不回时，会话再等 15 秒，把定下的上屏并提示"最后几个字可能没识别完"）、`VoiceFunUatTest.itsClockRunsFromTheLastFinalTextNotTheLift`（松手后 10、20 秒还各定下一段：松手 34 秒仍不放弃，从最后一段起 15 秒放弃、再等 15 秒提示）、`VoiceLeaveUatTest.aFunCallRunningWhenTheTalkEndsHoldsTheModelsTillItReturns`（说话结束时识别还在跑：模型等它回来才释放，并打断它）；youmo-voice `voice/tests/run.rs`（模型一直没进来时 15 秒放弃，说没听到；`the_enhanced_voice_gives_up_by_its_release_and_its_clock`：松手后尾巴还没读完时按基础的 15 秒放弃，读完后问增强包自己的时钟，没超时 1 秒后再问，超时或活已做完就放弃、再等 15 秒收尾）。设备上手工跑（同 VO-60）。
+- **JVM**：`VoiceFunUatTest.itIsGivenUpByItsOwnClock`（松手 15 秒后增强包放弃；被打断的识别也一直不回时，会话再等 15 秒，把定下的上屏并提示"最后几个字可能没识别完"）、`VoiceFunUatTest.itsClockRunsFromTheLastFinalTextNotTheLift`（松手后 10、20 秒还各定下一段：松手 34 秒仍不放弃，从最后一段起 15 秒放弃、再等 15 秒提示）、`VoiceLeaveUatTest.aFunCallRunningWhenTheTalkEndsHoldsTheModelsTillItReturns`（说话结束时识别还在跑：模型等它回来才释放，并打断它）；youmo-voice `voice/tests/run.rs`（模型一直没进来时 15 秒放弃，说模型载入失败；`the_enhanced_voice_gives_up_by_its_release_and_its_clock`：松手后尾巴还没读完时按基础的 15 秒放弃，读完后问增强包自己的时钟，没超时 1 秒后再问，超时或活已做完就放弃、再等 15 秒收尾）。设备上手工跑（同 VO-60）。
 
 ### VO-64 [P1] 增强语音包：屏蔽词不上屏，生僻字按文档
 - **前提**：同 VO-60；屏蔽一个词（候选长按 → 屏蔽，或用户词库），生僻字屏蔽打开。
@@ -590,9 +604,9 @@
 
 ### VO-89 [P1] 鸿蒙：加载中停下再点、增强语音连着说两次
 - **前提**：鸿蒙，增强语音包，允许了麦克风；键盘刚起来（模型还没加载过，或上次说话已过 1 分钟以上）。
-- **操作**：按住空格，「加载中…」时上滑松手取消，马上点 🎤，说「今天天气很好」，还在「加载中…」就点盖层；出字后不到一分钟再点 🎤 说「我们走吧」，显示出来后点盖层。
-- **预期**：点盖层后写「识别中…」，盖层留到模型读进来、这句识别完才收起，不提示「没有听清」；模型不从头再加载一遍（hilog 里这一段 `voice load:` 只有一行）；两句都完整上屏，第二句开头不丢。
-- **自动**：youmo-engine-ohos `voice::tests::a_talk_begun_while_an_ended_one_loads_takes_its_models_and_loads_none`、`a_tap_before_the_models_are_in_types_what_was_recorded`、`the_enhanced_voice_decodes_on_its_thread_and_types_its_text`（同一个 Fun 线程上连说两次）、`an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls`。
+- **操作**：按住空格，「加载中…」时上滑松手取消，马上点 🎤，说「今天天气很好」，还在「加载中…」就点盖层；出字后不到一分钟再点 🎤 说「我们走吧」，显示出来后点盖层。过一分钟以上（模型放掉了）再来一遍：「加载中…」时说完，一变成「正在听…」就马上点盖层。
+- **预期**：点盖层后写「识别中…」，盖层留到模型读进来、这句识别完才收起，不提示「没有听清」；模型不从头再加载一遍（hilog 里这一段 `voice load:` 只有一行）；两句都完整上屏，第二句开头不丢；刚变成「正在听…」就点的那句也完整上屏。
+- **自动**：youmo-engine-ohos `voice::tests::a_talk_begun_while_an_ended_one_loads_takes_its_models_and_loads_none`、`a_tap_before_the_models_are_in_types_what_was_recorded`、`a_tap_just_after_the_models_are_in_types_what_was_recorded_before`、`the_enhanced_voice_decodes_on_its_thread_and_types_its_text`（同一个 Fun 线程上连说两次）、`an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls`。
 
 ### VO-91 [P1] 鸿蒙：上次识别写最近一次说话的时间和用时
 - **前提**：鸿蒙，有语音包、允许了麦克风、有数据组。
@@ -609,11 +623,11 @@
 ### VO-93 [P0] 鸿蒙：测速时要说话，先听你说
 - **前提**：同 VO-92。
 - **操作**：测到「正在键盘里测…」时，在那个框里点 🎤（再做一遍按住空格），马上说「今天天气很好」，停下（再做一遍：「加载中…」时说完就点盖层）。再点 **开始**，测到键盘时不停地说话；另外，说着话时开始测（从通知或分屏回到这一页点 **开始**，键盘还在听）。
-- **预期**：盖层马上出来、麦克风马上开，最多等正在测的那一种收尾（写着「加载中…」），说的话一个字不少地上屏（等得再久也一样，「加载中…」时点停的写「识别中…」等着），不提示「测完再说话」「没有听清」；页面写「你在键盘上说话了，测速停了：说完可以再测一次」，已经测出的列还在，那个框和键盘也还在。说着话时开始的，页面写「键盘正在听你说话，说完就接着测…」，说完自己接着测。
-- **自动**：`entry/src/test/Voice.test.ets` 的 `the_users_talk_comes_before_the_measuring`、`the_page_says_what_the_keyboard_is_at_while_it_waits`；youmo-engine-ohos `voice::tests::a_talk_begun_while_measuring_stops_it_and_types_all_that_was_said`、`a_tap_before_the_models_are_in_types_what_was_recorded`、`a_talk_on_the_load_of_one_cancelled_while_measuring_types_what_was_recorded`、`voice_room::tests::a_talk_stops_those_asked_and_comes_in_once_the_running_one_is_out`、`a_talk_comes_in_once_the_measured_models_are_gone_and_another_measurement_only_after_it`；youmo-voice `a_wait_for_the_models_room_is_not_the_recognizers_time`；hypium `a_recording_through_the_pack_is_typed`（真的模型：开说就停测速，录音照样全打出来）。
+- **预期**：盖层马上出来、麦克风马上开，最多等正在测的那一种收尾（写着「加载中…」），说的话一个字不少地上屏（「加载中…」时点停的写「识别中…」等着；停下后收尾超过 2 分钟才放弃，写「语音模型载入失败」），不提示「测完再说话」「没有听清」；页面写「你在键盘上说话了，测速停了：说完可以再测一次」，已经测出的列还在，那个框和键盘也还在。说着话时开始的，页面写「键盘正在听你说话，说完就接着测…」，说完自己接着测。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `the_users_talk_comes_before_the_measuring`、`the_page_says_what_the_keyboard_is_at_while_it_waits`；youmo-engine-ohos `voice::tests::a_talk_begun_while_measuring_stops_it_and_types_all_that_was_said`、`a_tap_before_the_models_are_in_types_what_was_recorded`、`a_talk_on_the_load_of_one_cancelled_while_measuring_types_what_was_recorded`、`voice_room::tests::a_talk_stops_those_asked_and_comes_in_once_the_running_one_is_out`、`a_talk_comes_in_once_the_measured_models_are_gone_and_another_measurement_only_after_it`；youmo-voice `a_wait_for_the_models_room_is_not_the_recognizers_time`、`a_room_that_never_comes_is_given_up_two_minutes_after_the_stop`；hypium `a_recording_through_the_pack_is_typed`（真的模型：开说就停测速，录音照样全打出来）。
 
 ### VO-94 [P1] 鸿蒙：测速中途离开
 - **前提**：同 VO-92。
-- **操作**：在 App 里测时按返回，马上再进这一页点 **开始**；测键盘时回桌面，过十几秒看 hilog，再回到这一页，再点 **开始**；测键盘时从最近任务里划掉 App，到别的应用里点 🎤 说话。
-- **预期**：离开后最多把正在测的那一种收尾就停（hilog 不再有新的 `voice speed:`），回来时写「离开了这一页，测速停了：要测就再点一次开始」，不写超时；再点 **开始** 从头测一遍，数字只有这一次的，同一个进程里不会有两份一起跑（每种只有一行 `voice speed:`）。键盘还在收尾时写「键盘在收尾上一次测速，马上就好…」，接着自己开始。划掉 App 后键盘照常能说话。
-- **自动**：`entry/src/test/Voice.test.ets` 的 `the_keyboard_stops_once_the_page_is_left_or_the_app_is_silent`、`a_next_asking_ends_the_one_on_and_waits_for_it`、`the_keyboard_measures_one_asking_while_the_app_asks_on`；youmo-engine-ohos `voice_room::tests::one_measurement_at_a_time`。
+- **操作**：在 App 里测时按返回，马上再进这一页点 **开始**；测键盘时回桌面，过十几秒看 hilog，再回到这一页，再点 **开始**；测键盘时收起键盘；测键盘时从最近任务里划掉 App，到别的应用里点 🎤 说话。
+- **预期**：离开后最多把正在测的那一种收尾就停（hilog 不再有新的 `voice speed:`），回来时写「离开了这一页，测速停了：要测就再点一次开始」，不写超时；再点 **开始** 从头测一遍，数字只有这一次的，同一个进程里不会有两份一起跑（每种只有一行 `voice speed:`）。键盘还在收尾时写「键盘在收尾上一次测速，马上就好…」，接着自己开始。收起键盘的写「键盘收起了，测速停了：要测就再点一次开始」，已经测出的列还在。划掉 App 后键盘照常能说话。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `the_keyboard_stops_once_the_page_is_left_or_the_app_is_silent`、`the_keyboard_hidden_ends_the_measuring`、`a_next_asking_ends_the_one_on_and_waits_for_it`、`the_keyboard_measures_one_asking_while_the_app_asks_on`；youmo-engine-ohos `voice_room::tests::one_measurement_at_a_time`。

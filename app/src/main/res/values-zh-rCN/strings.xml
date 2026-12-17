@@ -1672,6 +1672,7 @@
     <string name="voice_hold_nothing">没有听清</string>
     <string name="voice_tap_hint">点这里或麦克风 结束</string>
     <string name="voice_tap_cut_short">最后几个字可能没识别完</string>
+    <string name="voice_field_left">离开了输入框，上次说的没有上屏</string>
     <string name="voice_polish_failed">语音整理没有生效</string>
     <string name="voice_fun_hot">手机有点热，说完一段出一段</string>
     <string name="voice_fun_behind">识别跟不上，说完会慢一些</string>

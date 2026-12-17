@@ -1,7 +1,7 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
-import { describe, it, expect, TestType } from '@ohos/hypium';
+import { afterEach, describe, it, expect, TestType } from '@ohos/hypium';
 import { voiceLibraries } from 'libyoumo_voice.so';
 import {
   Voice, voiceCpu, voiceDelete, VoiceImport, voiceImport, voicePack, voicePackState, voiceReplacing, VoiceField,
@@ -31,13 +31,20 @@ function speedClip(): ArrayBuffer {
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 }
 
+let made: string = '';
+
+// not in the cache: the system empties it at any time, half a pack too
 function emptyDir(name: string): string {
-  const dir = `${context().cacheDir}/${name}`;
-  if (fileIo.accessSync(dir)) {
-    fileIo.rmdirSync(dir);
+  made = `${context().filesDir}/${name}`;
+  deleteDir();
+  fileIo.mkdirSync(made);
+  return made;
+}
+
+function deleteDir(): void {
+  if (made.length > 0 && fileIo.accessSync(made)) {
+    fileIo.rmdirSync(made);
   }
-  fileIo.mkdirSync(dir);
-  return dir;
 }
 
 // the clip's samples, fed [BLOCK] bytes a tenth of a second at a time as the microphone reads them
@@ -58,6 +65,8 @@ function pcmOf(path: string): ArrayBuffer {
 // the voice library loads in the app's process, its C and C++ libraries linked as built (tools/build-voice.sh)
 export default function voiceTest() {
   describe('Voice', () => {
+    afterEach(() => deleteDir());
+
     it('loads_with_its_libraries', TestType.FUNCTION, () => {
       const said = voiceLibraries();
       hilog.info(0x5970, 'youmo', 'voice: %{public}s', said);

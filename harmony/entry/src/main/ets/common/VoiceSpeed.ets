@@ -35,6 +35,7 @@ export function speedRead(text: string, run: string): SpeedFile | undefined {
 const BUSY_TALKING = '键盘正在听你说话，说完就接着测…';
 const BUSY_ENDING = '键盘在收尾上一次测速，马上就好…';
 export const STOPPED_TALK = '你在键盘上说话了，测速停了：说完可以再测一次';
+export const STOPPED_HIDDEN = '键盘收起了，测速停了：要测就再点一次开始';
 export const STOPPED_LEFT = '离开了这一页，测速停了：要测就再点一次开始';
 // the page gone says its own; whoever still reads this is on it, the keyboard closed or an asking come late
 export const STOPPED_SHORT = '测速中断了：要测就再点一次开始';
@@ -58,7 +59,7 @@ export interface SpeedAct {
 }
 
 /** The keyboard's side of 测速: which asking it measures, and what ends that short of all: the user's talk, which always
- *  comes first, the App gone, or its next asking. */
+ *  comes first, the keyboard hidden, the App gone, or its next asking. */
 export class SpeedDesk {
   // the asking measured, or the last answered; '' before one
   private run: string = '';
@@ -91,6 +92,11 @@ export class SpeedDesk {
   /** The user talks: whether that ends a measurement. */
   talk(): boolean {
     return this.end(STOPPED_TALK);
+  }
+
+  /** The keyboard hidden: whether that ends a measurement. */
+  hidden(): boolean {
+    return this.end(STOPPED_HIDDEN);
   }
 
   private end(why: string): boolean {

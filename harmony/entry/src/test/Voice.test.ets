@@ -4,7 +4,8 @@ import type { VoiceCpu, VoiceSpeed } from 'libyoumo_ohos.so';
 import { HeldShown, RECOGNIZING, VoiceHeld } from '../main/ets/common/VoiceHeld';
 import { phoneLine, voiceLastLine } from '../main/ets/common/VoiceLast';
 import {
-  SPEED_IN_KEYBOARD, SPEED_RUNS, SpeedDesk, SpeedFile, speedOf, speedRead, SpeedRun, speedRows, speedSaid, SpeedWait, STOPPED_SHORT
+  SPEED_IN_KEYBOARD, SPEED_RUNS, SpeedDesk, SpeedFile, speedOf, speedRead, SpeedRun, speedRows, speedSaid, SpeedWait, STOPPED_HIDDEN,
+  STOPPED_SHORT
 } from '../main/ets/common/VoiceSpeed';
 import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
 
@@ -183,6 +184,23 @@ export default function voiceTest() {
       expect(desk.answer().failed).assertContain('你在键盘上说话了');
       expect(desk.answer().done.length).assertEqual(1);
       expect(desk.talk()).assertFalse();
+    });
+
+    it('the_keyboard_hidden_ends_the_measuring', 0, () => {
+      const desk = new SpeedDesk();
+      expect(desk.hidden()).assertFalse();
+      desk.asked('1', 0, false);
+      desk.measured([speed(1, 300, 3100)]);
+      expect(desk.hidden()).assertTrue();
+      expect(desk.goesOn(500)).assertFalse();
+      desk.over('测速停了');
+      expect(desk.answer().failed).assertEqual(STOPPED_HIDDEN);
+      expect(desk.answer().done.length).assertEqual(1);
+      // a talk stopped it first: the keyboard hidden after says nothing else
+      desk.asked('2', 1000, false);
+      desk.talk();
+      expect(desk.hidden()).assertFalse();
+      expect(desk.answer().failed).assertContain('你在键盘上说话了');
     });
 
     it('a_next_asking_ends_the_one_on_and_waits_for_it', 0, () => {

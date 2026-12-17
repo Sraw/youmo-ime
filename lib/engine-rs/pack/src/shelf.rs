@@ -12,7 +12,7 @@ use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, RwLock};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use youmo_zip::{ZipError, ZipStream};
 
 pub const CURRENT: &str = "current";
@@ -22,6 +22,8 @@ pub const DAMAGED: &str = "damaged";
 pub const VERIFY_EVERY_MS: i64 = 30 * 24 * 60 * 60 * 1000;
 const CLOCK_SLACK_MS: i64 = 24 * 60 * 60 * 1000;
 const STAGING: &str = ".staging-";
+/// How long what an import stages may be one under way in another process.
+const STAGING_FRESH: Duration = Duration::from_secs(30 * 60);
 const BUFFER: usize = 1 << 16;
 /// [Refusal::BadFile]'s file where it is not one the manifest lists.
 pub const UNLISTED: &str = "?";
@@ -41,6 +43,8 @@ pub trait Ports: Send + Sync {
     fn now_ms(&self) -> i64;
     fn free_space(&self, dir: &Path) -> u64;
     fn refusal(&self, engine: &str) -> Option<Reason>;
+    /// For the platform's log; nothing of the user's is in it.
+    fn log(&self, _line: &str) {}
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -106,21 +110,23 @@ struct Held {
     status: Status,
     dir: Option<PathBuf>,
     verified_at: Option<i64>,
+    /// What kept a pack there from being ready, for the log.
+    why: Option<String>,
 }
 
-const MISSING: Held = Held { status: Status::Missing, dir: None, verified_at: None };
+const MISSING: Held = Held { status: Status::Missing, dir: None, verified_at: None, why: None };
 
 enum Current {
     None,
-    Unreadable,
+    Unreadable(io::Error),
     Named(String),
 }
 
-#[derive(PartialEq, Eq)]
+/// Not intact: the file, and what is wrong with it.
 enum ReadThrough {
     Intact,
-    Damaged,
-    Unknown,
+    Damaged(String),
+    Unknown(String),
 }
 
 /// The signed head (manifest, signature) checked against the keys and the build's requirements.
@@ -611,22 +617,29 @@ impl Shelf {
             let dir = self.root.join(kind.id());
             // a pointer that cannot be read now (an I/O error): nothing deleted
             let current = match current_of(&dir) {
-                Current::Unreadable => continue,
+                Current::Unreadable(_) => continue,
                 Current::Named(n) => Some(n),
                 Current::None => None,
             };
-            delete_but(&dir, current.as_deref());
+            delete(&dir, names(&dir), current.as_deref());
         }
     }
 
-    /// What an import replaced, once its readers moved to the new one (the host restarted).
+    /// What an import replaced, once its readers moved to the new one (the host restarted). Nothing while another process
+    /// may be importing: the next start's [Shelf::tidy] does it.
     pub fn sweep(&self) {
         let _g = self.guard();
         for kind in PackKind::ALL {
             let dir = self.root.join(kind.id());
+            // listed before the look at what is staged and at the pointer: one another process is installing is then either
+            // still staged or the one in use
+            let there = names(&dir);
+            if names(&dir).iter().any(|n| n.starts_with(STAGING) && fresh(&dir.join(n))) {
+                continue;
+            }
             // none, unreadable or not a generation's name: nothing is known to be unused
             if let Current::Named(current) = current_of(&dir) {
-                delete_but(&dir, Some(&current));
+                delete(&dir, there, Some(&current));
             }
         }
     }
@@ -635,33 +648,40 @@ impl Shelf {
         let dir = self.root.join(kind.id());
         let current = match current_of(&dir) {
             Current::Named(n) => n,
-            Current::Unreadable | Current::None => return MISSING,
+            Current::None => return MISSING,
+            Current::Unreadable(e) => return Held { why: Some(format!("{CURRENT}: {e}")), ..MISSING },
         };
         let generation = dir.join(current);
         // unreadable, unsigned or unparsable: as good as none, imported anew
-        let read = || -> Option<Manifest> {
-            let bytes = fs::read(generation.join(manifest::NAME)).ok()?;
-            let signature = fs::read(generation.join(manifest::SIGNATURE)).ok()?;
-            let m = Manifest::parse(&bytes).ok()?;
-            self.checker.signed(&bytes, &signature).then_some(m)
+        let read = || -> Result<Manifest, String> {
+            let file = |name: &str| fs::read(generation.join(name)).map_err(|e| format!("{name}: {e}"));
+            let (bytes, signature) = (file(manifest::NAME)?, file(manifest::SIGNATURE)?);
+            let m = Manifest::parse(&bytes)?;
+            if !self.checker.signed(&bytes, &signature) {
+                return Err("not signed by a key of ours".into());
+            }
+            if m.kind != kind { Err("another kind's".into()) } else { Ok(m) }
         };
-        let Some(m) = read() else { return MISSING };
-        if m.kind != kind {
-            return MISSING;
-        }
-        let wrong_size = |f: &manifest::Entry| {
-            fs::metadata(generation.join(&f.path)).map(|md| !md.is_file() || md.len() != f.size).unwrap_or(true)
+        let m = match read() {
+            Ok(m) => m,
+            Err(why) => return Held { why: Some(why), ..MISSING },
         };
-        if generation.join(DAMAGED).exists() || m.files.iter().any(wrong_size) {
-            return Held { status: Status::Damaged(m), dir: None, verified_at: None };
+        let wrong = |f: &manifest::Entry| match fs::metadata(generation.join(&f.path)) {
+            Err(e) => Some(format!("{}: {e}", f.path)),
+            Ok(md) if !md.is_file() || md.len() != f.size => Some(format!("{}: {} bytes", f.path, md.len())),
+            Ok(_) => None,
+        };
+        let marked = generation.join(DAMAGED).exists().then(|| "marked damaged".to_string());
+        if let Some(why) = marked.or_else(|| m.files.iter().find_map(wrong)) {
+            return Held { status: Status::Damaged(m), why: Some(why), ..MISSING };
         }
         let status = self.checker.judge(&m);
         if !matches!(status, Status::Ready(_)) {
-            return Held { status, dir: None, verified_at: None };
+            return Held { status, ..MISSING };
         }
         // unreadable or half written (a power cut): read through again
         let verified_at = fs::read_to_string(generation.join(VERIFIED)).ok().and_then(|t| t.trim().parse().ok());
-        Held { status, dir: Some(generation), verified_at }
+        Held { status, dir: Some(generation), verified_at, why: None }
     }
 
     /// Hashes [kind]'s files in use against its manifest; a change marks it Damaged (true), a match marks it
@@ -677,18 +697,19 @@ impl Shelf {
             return false;
         }
         match read {
+            ReadThrough::Damaged(why) => {
+                // not written: the next verify finds it again
+                let _ = write_synced(&generation.join(DAMAGED), b"damaged");
+                self.set(kind, Held { status: Status::Damaged(m.clone()), why: Some(why), ..MISSING });
+                return true;
+            }
             ReadThrough::Intact => {
                 let at = self.mark_verified(generation);
                 self.set(kind, Held { verified_at: Some(at), ..held.clone() });
             }
-            ReadThrough::Damaged => {
-                // not written: the next verify finds it again
-                let _ = write_synced(&generation.join(DAMAGED), b"damaged");
-                self.set(kind, Held { status: Status::Damaged(m.clone()), dir: None, verified_at: None });
-            }
-            ReadThrough::Unknown => {}
+            ReadThrough::Unknown(_) => {}
         }
-        read == ReadThrough::Damaged
+        false
     }
 
     // not written (the storage refusing): the next start reads it through again
@@ -742,16 +763,31 @@ impl Shelf {
         let held = self.held(m.kind);
         let installed = held.status.manifest().cloned();
         // the same pack: nothing copied if its files still hash right; else (or unreadable) copied anew to mend it
+        let mut why = held.why.clone();
         if let (Status::Ready(before), Some(generation)) = (&held.status, &held.dir)
             && before.same_as(&m)
-            && read_through(before, generation, progress) == ReadThrough::Intact
         {
-            let at = self.mark_verified(generation);
-            self.set(m.kind, Held { verified_at: Some(at), ..held.clone() });
-            return Ok(ImportResult::AlreadyThere(m));
+            match read_through(before, generation, progress) {
+                ReadThrough::Intact => {
+                    let at = self.mark_verified(generation);
+                    self.set(m.kind, Held { verified_at: Some(at), ..held.clone() });
+                    return Ok(ImportResult::AlreadyThere(m));
+                }
+                ReadThrough::Damaged(w) | ReadThrough::Unknown(w) => why = Some(w),
+            }
+        }
+        if let Some(why) = why {
+            let there = installed.as_ref().map_or("unread".to_string(), |i| format!("v{}", i.version));
+            self.ports.log(&format!(
+                "pack import: {} v{} copied, the one there ({there}) not used: {why}",
+                m.kind.id(),
+                m.version
+            ));
         }
         let dir = self.room_for(&m)?;
         let staging = dir.join(format!("{STAGING}{}", nanos()));
+        // there from before the rename till `current` names the new one, for another process's [Shelf::sweep]
+        let installing = staging.with_extension("installing");
         let mut unused: Option<PathBuf> = None;
         let result = (|| -> Result<(), Refusal> {
             let io = |e: io::Error| Refusal::Unreadable(e.to_string());
@@ -765,6 +801,7 @@ impl Shelf {
             write_synced(&staging.join(manifest::SIGNATURE), &signature).map_err(io)?;
             let ms = self.ports.now_ms();
             let generation = fresh_generation(&dir, ms, nanos() % 1_000_000);
+            File::create(&installing).map_err(io)?;
             #[cfg(test)]
             BEFORE_RENAME.with_borrow(|hook| hook.as_ref().map(|h| h(&generation)));
             fs::rename(&staging, &generation).map_err(io)?;
@@ -779,7 +816,7 @@ impl Shelf {
             unused = None;
             sync_directory(&dir);
             // not marked verified: read through at the next start; the old generation kept till [sweep]
-            self.set(m.kind, Held { status: Status::Ready(m.clone()), dir: Some(generation), verified_at: None });
+            self.set(m.kind, Held { status: Status::Ready(m.clone()), dir: Some(generation), ..MISSING });
             Ok(())
         })();
         if staging.exists() {
@@ -788,6 +825,7 @@ impl Shelf {
         if let Some(u) = unused.filter(|u| u.exists()) {
             let _ = fs::remove_dir_all(u);
         }
+        let _ = fs::remove_file(&installing);
         result.map(|()| ImportResult::Imported { manifest: m, replaced: installed })
     }
 
@@ -804,12 +842,9 @@ impl Shelf {
 }
 
 fn current_of(dir: &Path) -> Current {
-    let pointer = dir.join(CURRENT);
-    if !pointer.is_file() {
-        return Current::None;
-    }
-    match fs::read(&pointer) {
-        Err(_) => Current::Unreadable,
+    match fs::read(dir.join(CURRENT)) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Current::None,
+        Err(e) => Current::Unreadable(e),
         Ok(b) => {
             let text = String::from_utf8_lossy(&b).trim().to_string();
             if manifest::safe_path(&text) && !text.contains('/') { Current::Named(text) } else { Current::None }
@@ -817,13 +852,20 @@ fn current_of(dir: &Path) -> Current {
     }
 }
 
-fn delete_but(dir: &Path, current: Option<&str>) {
-    let Ok(list) = fs::read_dir(dir) else { return };
-    for e in list.flatten() {
-        let name = e.file_name();
-        let name = name.to_string_lossy();
-        if name != CURRENT && Some(name.as_ref()) != current {
-            let p = e.path();
+fn names(dir: &Path) -> Vec<String> {
+    let Ok(list) = fs::read_dir(dir) else { return Vec::new() };
+    list.flatten().filter_map(|e| e.file_name().into_string().ok()).collect()
+}
+
+fn fresh(staged: &Path) -> bool {
+    let at = fs::metadata(staged).and_then(|m| m.modified());
+    at.is_ok_and(|t| t.elapsed().map_or(true, |a| a < STAGING_FRESH))
+}
+
+fn delete(dir: &Path, names: Vec<String>, current: Option<&str>) {
+    for name in names {
+        if name != CURRENT && Some(name.as_str()) != current {
+            let p = dir.join(name);
             let _ = if p.is_dir() && !p.is_symlink() { fs::remove_dir_all(&p) } else { fs::remove_file(&p) };
         }
     }
@@ -837,8 +879,8 @@ fn read_through(m: &Manifest, generation: &Path, progress: &mut dyn FnMut(u64, u
         let path = generation.join(&entry.path);
         let mut f = match File::open(&path) {
             Ok(f) => f,
-            Err(_) if !path.exists() => return ReadThrough::Damaged,
-            Err(_) => return ReadThrough::Unknown,
+            Err(e) if !path.exists() => return ReadThrough::Damaged(format!("{}: {e}", entry.path)),
+            Err(e) => return ReadThrough::Unknown(format!("{}: {e}", entry.path)),
         };
         let mut digest = Sha256::new();
         let mut size = 0u64;
@@ -847,7 +889,7 @@ fn read_through(m: &Manifest, generation: &Path, progress: &mut dyn FnMut(u64, u
                 Ok(0) => break,
                 Ok(n) => n,
                 Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
-                Err(_) => return ReadThrough::Unknown,
+                Err(e) => return ReadThrough::Unknown(format!("{}: {e}", entry.path)),
             };
             size += n as u64;
             done += n as u64;
@@ -855,7 +897,7 @@ fn read_through(m: &Manifest, generation: &Path, progress: &mut dyn FnMut(u64, u
             progress(done, m.size());
         }
         if size != entry.size || manifest::hex(&digest.finalize()) != entry.sha256 {
-            return ReadThrough::Damaged;
+            return ReadThrough::Damaged(format!("{}: {size} bytes, another hash", entry.path));
         }
     }
     ReadThrough::Intact

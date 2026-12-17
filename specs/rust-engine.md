@@ -41,9 +41,16 @@ What stays on each platform:
   when the one under way is out, which an enhanced decode is within moments (`fa_abort`, also past 15 s) and the rest of
   a run in seconds, its load being the one part nothing cuts short. That wait is not the recognizer's time
   (`VoiceEvent::Waiting` till `Placed`, pushed by HarmonyOS alone): the 15 s give-up and the enhanced voice's release
-  count from the room being the talk's. A tap before the models are in stops as a lift does (`VoiceTap::unheard`), as
-  what shows would be nothing; Android's types what shows there too (`typeShown`). The page asks every two seconds while it waits, and
-  the keyboard stops between runs once that is silent (`SpeedDesk`).
+  count from the room being the talk's; a room not had 120 s after the stop is given up as no model. The page asks every
+  two seconds while it waits, and the keyboard stops between runs once that is silent or the keyboard is hidden
+  (`SpeedDesk`).
+- **A talk ended while its models load** (both platforms, `VoiceRun`'s): the run notes how much of the sound was heard
+  as `Loaded` came after `Loading` (`waited`). A tap (`UserTypeShown`) with the models not in, or with that much not
+  recognized yet (`unheard`), stops as a lift does: 识别中…, the backlog recognized, then typed. No models 15 s after the
+  stop: `NoModel`. The field left before any of it could be typed: nothing typed, `FieldLeft`, said above the next
+  field's keyboard (`EngineNotices.toldUntilSeen`; HarmonyOS's `Typing.tellAtNext`).
+  HarmonyOS ends the talk at the next field's `inputStart` too (within a window no `inputStop` comes), and says the same
+  where the text came to a field already gone (Home closes the field's connection and tells nothing: the insert fails).
 
 ## The boundary
 

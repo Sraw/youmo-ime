@@ -6,8 +6,8 @@ use crate::testing::{b64, scratch, stored_zip, test_seed};
 use ed25519_dalek::{Signer, SigningKey};
 use sha2::{Digest, Sha256};
 use std::path::Path;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 
 fn h(s: &str) -> Vec<u8> {
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
@@ -82,6 +82,7 @@ fn good(version: i32) -> Vec<u8> {
 struct FakePorts {
     now: Arc<AtomicI64>,
     free: Arc<AtomicU64>,
+    log: Arc<Mutex<Vec<String>>>,
 }
 
 impl Ports for FakePorts {
@@ -94,11 +95,21 @@ impl Ports for FakePorts {
     fn refusal(&self, engine: &str) -> Option<Reason> {
         (engine == built::FUN).then_some(Reason::Cpu)
     }
+    fn log(&self, line: &str) {
+        self.log.lock().unwrap().push(line.to_string());
+    }
+}
+
+fn logging(root: &Path) -> (Shelf, Arc<Mutex<Vec<String>>>) {
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let ports =
+        FakePorts { now: Arc::new(AtomicI64::new(1_000)), free: Arc::new(AtomicU64::new(u64::MAX)), log: log.clone() };
+    (Shelf::new(root.to_path_buf(), built::checker(), 0, Box::new(ports)), log)
 }
 
 fn shelf(root: &Path) -> (Shelf, Arc<AtomicI64>, Arc<AtomicU64>) {
     let (now, free) = (Arc::new(AtomicI64::new(1_000)), Arc::new(AtomicU64::new(u64::MAX)));
-    let ports = FakePorts { now: now.clone(), free: free.clone() };
+    let ports = FakePorts { now: now.clone(), free: free.clone(), log: Arc::default() };
     (Shelf::new(root.to_path_buf(), built::checker(), 0, Box::new(ports)), now, free)
 }
 
@@ -455,6 +466,85 @@ fn a_pointer_that_cannot_be_read_deletes_no_pack() {
     readable(0o600);
     again.load(true);
     assert!(matches!(again.status(PackKind::Text), Status::Ready(m) if m.version == 2));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_sweep_leaves_the_pack_another_process_is_installing() {
+    let root = scratch("shelf-installing");
+    let (s, ..) = shelf(&root);
+    import(&s, &good(2));
+    let (other, at) = (root.clone(), root.join("text"));
+    // the moment between the two renames: the new one has its name, the pointer still names the old
+    crate::shelf::BEFORE_RENAME.set(Some(Box::new(move |generation: &Path| {
+        let staging = std::fs::read_dir(&at)
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .find(|p| p.is_dir() && p.file_name().unwrap().to_string_lossy().starts_with(".staging-"));
+        let staging = staging.unwrap();
+        std::fs::rename(&staging, generation).unwrap();
+        shelf(&other).0.sweep();
+        std::fs::rename(generation, &staging).expect("swept");
+    })));
+    let r = import(&s, &good(3));
+    crate::shelf::BEFORE_RENAME.set(None);
+    assert!(matches!(r, ImportResult::Imported { .. }), "{r:?}");
+    // and then only what it replaced goes
+    s.sweep();
+    assert_eq!(in_folder(&root).len(), 2, "{:?}", in_folder(&root));
+    let (again, ..) = shelf(&root);
+    again.load(false);
+    assert!(matches!(again.status(PackKind::Text), Status::Ready(m) if m.version == 3));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+// any failure but its absence, here the pointer a folder: not taken for a shelf with no pack in use
+#[test]
+fn only_a_pointer_not_there_says_no_pack_is_in_use() {
+    let root = scratch("shelf-pointer");
+    let (s, ..) = shelf(&root);
+    import(&s, &good(2));
+    let pointer = root.join("text/current");
+    std::fs::remove_file(&pointer).unwrap();
+    std::fs::create_dir(&pointer).unwrap();
+    let there = in_folder(&root);
+    let (again, log) = logging(&root);
+    again.load(true);
+    assert_eq!(in_folder(&root), there);
+    std::fs::remove_dir(&pointer).unwrap();
+    assert!(matches!(import(&again, &good(2)), ImportResult::Imported { .. }));
+    let said = log.lock().unwrap().join("\n");
+    assert!(said.starts_with("pack import: text v2 copied, the one there (unread) not used: current: "), "{said}");
+    std::fs::remove_file(&pointer).unwrap();
+    again.load(true);
+    assert!(in_folder(&root).is_empty());
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_same_pack_copied_again_logs_why() {
+    let root = scratch("shelf-why");
+    let (s, log) = logging(&root);
+    import(&s, &good(2));
+    assert!(matches!(import(&s, &good(2)), ImportResult::AlreadyThere(_)));
+    assert!(log.lock().unwrap().is_empty());
+    let file = s.dir(PackKind::Text).unwrap().join("engine/pinyin.data");
+    let mut bytes = PINYIN.to_vec();
+    bytes[0] ^= 1;
+    std::fs::write(&file, &bytes).unwrap();
+    assert!(matches!(import(&s, &good(2)), ImportResult::Imported { .. }));
+    let hash = format!(
+        "pack import: text v2 copied, the one there (v2) not used: engine/pinyin.data: {} bytes, another hash",
+        PINYIN.len()
+    );
+    assert_eq!(*log.lock().unwrap(), [hash]);
+    log.lock().unwrap().clear();
+    let dir = s.dir(PackKind::Text).unwrap();
+    std::fs::write(dir.join("engine/pinyin.data"), b"").unwrap();
+    s.load(false);
+    import(&s, &good(2));
+    let size = "pack import: text v2 copied, the one there (v2) not used: engine/pinyin.data: 0 bytes";
+    assert_eq!(*log.lock().unwrap(), [size]);
     let _ = std::fs::remove_dir_all(&root);
 }
 

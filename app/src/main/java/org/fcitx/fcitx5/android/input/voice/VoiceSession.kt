@@ -13,6 +13,7 @@ import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.CoreLog
+import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.RustEngineSetup
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -226,8 +227,8 @@ class VoiceSession(
     }
 
     /**
-     * Tapped to end: what shows is typed now, nothing more recorded or recognized; what the talk still had on its way
-     * is dropped. [at]: uptime ms of the tap.
+     * Tapped to end: what shows is typed now, nothing more recorded or recognized, and what the talk still had on its way
+     * dropped; but what was said while the models loaded is recognized first, as after a lift. [at]: uptime ms of the tap.
      */
     fun typeShown(at: Long) {
         if (over || stopped) return
@@ -361,6 +362,12 @@ class VoiceSession(
         RsMessage.NoMicrophone -> R.string.voice_no_microphone
         RsMessage.RecognitionFailed -> R.string.voice_recognition_failed
         RsMessage.FunUnavailable -> R.string.voice_fun_unavailable
+        // the card goes with the field: said above the next one's keyboard. Going home the keyboard still shows a moment
+        // after the field left, and would take the word down with it.
+        RsMessage.FieldLeft -> {
+            Handler(Looper.getMainLooper()).postDelayed({ EngineNotices.toldUntilSeen(R.string.voice_field_left, ms = LEFT_MS) }, LEFT_AFTER_MS)
+            null
+        }
     }
 
     private fun end(@StringRes message: Int?) {
@@ -403,5 +410,8 @@ class VoiceSession(
         private const val TICK_MS = 50L
 
         const val MESSAGE_MS = 1200L
+
+        private const val LEFT_MS = 3000L
+        private const val LEFT_AFTER_MS = 400L
     }
 }

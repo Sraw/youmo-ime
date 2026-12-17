@@ -81,13 +81,11 @@ pub enum TapState {
 pub struct VoiceTap {
     pub state: TapState,
     pub hold: bool,
-    /// The models are not in, so nothing of what was said shows.
-    pub unheard: bool,
 }
 
 impl Default for VoiceTap {
     fn default() -> Self {
-        VoiceTap { state: TapState::Listening, hold: false, unheard: false }
+        VoiceTap { state: TapState::Listening, hold: false }
     }
 }
 
@@ -118,13 +116,9 @@ impl VoiceTap {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserStop { now })
             }
-            // to type what shows would lose all of it: recognized first, as a lift's
-            (TapState::Listening, Mic | Mask | Outside) if self.unheard => {
-                self.state = TapState::Stopping;
-                Some(VoiceEvent::UserStop { now })
-            }
+            // over at once, or once what was said while the models loaded is recognized
             (TapState::Listening, Mic | Mask | Outside) => {
-                self.state = TapState::Over;
+                self.state = TapState::Stopping;
                 Some(VoiceEvent::UserTypeShown { now })
             }
             // stopping already: the tail ends now, what was said still typed
@@ -500,6 +494,7 @@ pub fn said(message: Message) -> &'static str {
         Message::NoMicrophone => "无法使用麦克风",
         Message::RecognitionFailed => "语音识别出错",
         Message::FunUnavailable => "增强语音不可用：这个安装包载入不了它的运行库",
+        Message::FieldLeft => "离开了输入框，上次说的没有上屏",
     }
 }
 
@@ -954,7 +949,6 @@ impl Talk {
         match first {
             First::Kept(held) => self.loaded(*held),
             First::Coming { placed } => {
-                self.tap.unheard = true;
                 self.push(VoiceEvent::Loading);
                 if !placed {
                     self.push(VoiceEvent::Waiting);
@@ -962,7 +956,6 @@ impl Talk {
                 self.loading = true;
             }
             First::Load => {
-                self.tap.unheard = true;
                 self.push(VoiceEvent::Loading);
                 self.push(VoiceEvent::Waiting);
                 self.waiting = true;
@@ -1100,7 +1093,6 @@ impl Talk {
             }
         }
         self.held = Some(held);
-        self.tap.unheard = false;
         let h = self.held.as_ref().expect("held");
         let loaded = Loaded {
             engine,
@@ -1199,9 +1191,6 @@ impl Talk {
             }
             VoiceOp::Stop(message) => {
                 self.tap.state = TapState::Over;
-                // given up before the models came: none of it was listened to
-                let message =
-                    message.map(|m| if m == Message::Nothing && self.tap.unheard { Message::NoModel } else { m });
                 let talked = self.watch.take().map(|w| Box::new(w.over()));
                 if self.out.send(Out::End(message, talked)).is_ok() {
                     (self.notify)();
@@ -1609,10 +1598,11 @@ pub mod pack {
         fn refusal(&self, _engine: &str) -> Option<Reason> {
             None
         }
-    }
 
-    /// How long a staging directory may be an import under way in another process.
-    const STAGING_FRESH: std::time::Duration = std::time::Duration::from_secs(30 * 60);
+        fn log(&self, line: &str) {
+            crate::voice_numbers(line);
+        }
+    }
 
     fn shelf(checker: Checker, root: &Path, free: u64) -> Shelf {
         let s = Shelf::new(root.to_path_buf(), checker, MARGIN, Box::new(Given(free)));
@@ -1849,21 +1839,7 @@ pub mod pack {
 
     /// The generations an import replaced, the one in use kept. A keyboard still reading an old one keeps its open
     /// files and maps.
-    /// The keyboard's process sees nothing of an import the app's runs: while one may be under way (a staging
-    /// directory younger than [STAGING_FRESH]) nothing is swept, the app's next start does it.
     pub fn sweep(checker: Checker, root: &Path) {
-        let fresh = |e: &std::fs::DirEntry| {
-            e.file_name().to_string_lossy().starts_with(".staging-")
-                && e.metadata()
-                    .and_then(|m| m.modified())
-                    .is_ok_and(|t| t.elapsed().map_or(true, |a| a < STAGING_FRESH))
-        };
-        let importing = |kind: PackKind| {
-            std::fs::read_dir(root.join(kind.id())).is_ok_and(|mut d| d.any(|e| e.as_ref().is_ok_and(fresh)))
-        };
-        if PackKind::ALL.into_iter().any(importing) {
-            return;
-        }
         shelf(checker, root, 0).sweep();
     }
 
@@ -2213,12 +2189,13 @@ mod tests {
         aborted: Arc<AtomicBool>,
         calls: Arc<AtomicUsize>,
         part_ends: Arc<AtomicUsize>,
+        ms: u64,
     }
 
     impl Fun for FakeFun {
         fn call(&mut self, _call: &FunCall) -> Result<Option<FunResult>, String> {
             self.calls.fetch_add(1, Ordering::SeqCst);
-            for _ in 0..20 {
+            for _ in 0..self.ms {
                 if self.aborted.load(Ordering::SeqCst) {
                     return Ok(None);
                 }
@@ -2254,6 +2231,8 @@ mod tests {
         vads: AtomicUsize,
         lists: Arc<Mutex<Vec<(String, String)>>>,
         fun_calls: Arc<AtomicUsize>,
+        // each Fun call this much slower
+        fun_ms: u64,
     }
 
     impl Loader for FakeLoader {
@@ -2272,7 +2251,8 @@ mod tests {
                 }),
                 fun: (!base).then(|| {
                     let calls = self.fun_calls.clone();
-                    Box::new(FakeFun { aborted: Arc::default(), calls, part_ends: Arc::default() }) as Box<dyn Fun>
+                    let ms = 20 + self.fun_ms;
+                    Box::new(FakeFun { aborted: Arc::default(), calls, part_ends: Arc::default(), ms }) as Box<dyn Fun>
                 }),
                 polish: None,
                 place: None,
@@ -2573,6 +2553,37 @@ mod tests {
         }
     }
 
+    // the enhanced voice's first call is still under way: what was said while the models loaded shows nowhere yet
+    #[test]
+    fn a_tap_just_after_the_models_are_in_types_what_was_recorded_before() {
+        let loader = Arc::new(FakeLoader { load_ms: 300, fun_ms: 280, ..FakeLoader::default() });
+        let mut v = voice(loader);
+        v.begin(start(Engine::Fun)).unwrap();
+        talk(&mut v, 30, true);
+        till_shown(&mut v, &[Turn::Status("正在听…")]);
+        v.press(Press::Mic);
+        let turns = till_end_listening(&mut v);
+        assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{turns:?}");
+        assert!(turns.contains(&Turn::Status("识别中…")));
+    }
+
+    #[test]
+    fn the_field_left_before_the_models_are_in_types_nothing_and_says_so() {
+        for stopped in [false, true] {
+            let loader = Arc::new(FakeLoader { load_ms: 300, ..FakeLoader::default() });
+            let mut v = voice(loader);
+            v.begin(start(Engine::Base)).unwrap();
+            talk(&mut v, 10, true);
+            if stopped {
+                v.press(Press::Mic);
+            }
+            assert!(!v.leave());
+            let turns = till_end(&mut v, &mut none);
+            assert!(committed(&turns).is_empty());
+            assert_eq!(Some(&Turn::End("离开了输入框，上次说的没有上屏")), turns.last());
+        }
+    }
+
     #[test]
     fn a_tap_before_the_models_fail_to_load_says_they_did() {
         let mut v = voice(Arc::new(FakeLoader { fail: true, load_ms: 100, ..FakeLoader::default() }));
@@ -2691,7 +2702,7 @@ mod tests {
         let aborted = Arc::new(AtomicBool::new(false));
         let calls = Arc::new(AtomicUsize::new(0));
         let part_ends = Arc::new(AtomicUsize::new(0));
-        let fun = FakeFun { aborted: aborted.clone(), calls: calls.clone(), part_ends: part_ends.clone() };
+        let fun = FakeFun { aborted: aborted.clone(), calls: calls.clone(), part_ends: part_ends.clone(), ms: 20 };
         let f = FunThread::start(Box::new(fun), None).unwrap();
         let (back, got) = mpsc::channel();
         f.abort(1);
@@ -2709,7 +2720,7 @@ mod tests {
     #[test]
     fn an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls() {
         let calls = Arc::new(AtomicUsize::new(0));
-        let fun = FakeFun { aborted: Arc::default(), calls: calls.clone(), part_ends: Arc::default() };
+        let fun = FakeFun { aborted: Arc::default(), calls: calls.clone(), part_ends: Arc::default(), ms: 20 };
         let f = FunThread::start(Box::new(fun), None).unwrap();
         // a talk's three calls, aborted as it ends
         let (back, got) = mpsc::channel();
@@ -2758,12 +2769,11 @@ mod tests {
         // stopping already, the field leaving: typed now, not waited for
         assert!(matches!(tap.event(Press::InputEnded, 2), Some(VoiceEvent::Leaving)));
         assert!(tap.event(Press::Mic, 3).is_none());
-        // nothing shows before the models are in: stopped as the quiet does
-        let mut tap = VoiceTap { unheard: true, ..VoiceTap::default() };
-        assert!(matches!(tap.event(Press::Mic, 1), Some(VoiceEvent::UserStop { .. })));
-        assert!(matches!(tap.event(Press::Mic, 2), Some(VoiceEvent::Interrupted { .. })));
-        tap = VoiceTap::default();
+        // the talk may go on to recognize what its models' load held up: still the field's to end
+        let mut tap = VoiceTap::default();
         assert!(matches!(tap.event(Press::Mic, 1), Some(VoiceEvent::UserTypeShown { .. })));
+        assert!(matches!(tap.event(Press::Mic, 2), Some(VoiceEvent::Interrupted { .. })));
+        assert!(matches!(tap.event(Press::InputEnded, 3), Some(VoiceEvent::Leaving)));
     }
 
     #[test]
