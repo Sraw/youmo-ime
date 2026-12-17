@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.HostDaemon
@@ -74,6 +75,7 @@ object PlayTextPack {
     private const val PREF_LAST = "last_delivery"
     private const val TIDY_TRIES = 10
     private const val TIDY_WAIT_MS = 30_000L
+    private const val HOST_WAIT_MS = 1_000L
 
     /** What the gate shows, with the download's size (0: not known). */
     val state = MutableStateFlow<Pair<Shown, Long>>(Shown.Idle to 0L)
@@ -298,15 +300,14 @@ object PlayTextPack {
         act { imported(result, pack, short) }
     }
 
-    /** The replaced pack, kept while the host that reads it did not restart: the restart tried again; past the tries the next start deletes it. */
+    /** The replaced pack, kept while the host that reads it did not restart ([BundledPack.Tidying]); past the tries the next start deletes it. */
     private fun tidy() {
-        var seen = emptySet<String>()
+        val tidying = BundledPack.Tidying((PackStore.dir(PackKind.TEXT) ?: return).name, HostDaemon.restarts.value)
         repeat(TIDY_TRIES) {
             val used = PackStore.dir(PackKind.TEXT) ?: return
             val names = used.parentFile?.list().orEmpty().toList()
-            val replaced = BundledPack.replaced(names, used.name)
-            if (replaced.isEmpty()) return
-            val unread = when (BundledPack.tidy(seen, names, used.name, HostDaemon.hasClient(), composing())) {
+            val unread = when (tidying.look(names, used.name, HostDaemon.restarts.value, host(), composing())) {
+                BundledPack.Tidy.DONE -> return
                 BundledPack.Tidy.WAIT -> false
                 BundledPack.Tidy.DELETE -> true
                 // the counted one: the keyboard's field is focused again after it
@@ -317,9 +318,19 @@ object PlayTextPack {
                 PlayHooks.shelf?.let { PackStore.tidyAtStart(it) { PackStore.dir(PackKind.TEXT) != used } }
                 return
             }
-            seen = replaced
             Thread.sleep(TIDY_WAIT_MS)
         }
+    }
+
+    private fun host(): BundledPack.Host {
+        val connection = HostDaemon.getFirstConnectionOrNull() ?: return BundledPack.Host.NONE
+        val ready = try {
+            runBlocking { withTimeoutOrNull(HOST_WAIT_MS) { connection.runOnReady { true } } } == true
+        } catch (@Suppress("SwallowedException") e: IllegalStateException) {
+            // disconnected or stopped meanwhile: the next look says
+            false
+        }
+        return if (ready) BundledPack.Host.READY else BundledPack.Host.STARTING
     }
 
     private fun composing(): Boolean = try {

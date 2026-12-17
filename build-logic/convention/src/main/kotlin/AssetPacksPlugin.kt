@@ -81,9 +81,15 @@ class AssetPacksPlugin : Plugin<Project> {
         private val FILE_NAMES = mapOf("voice" to "voice-basic", "voice-fun" to "voice-enhanced")
 
         /** `youmo-voice-basic-v`: [id]'s files start so, then the version; not a prefix of another id's. */
+        fun filePrefix(id: String) = "youmo-${FILE_NAMES[id] ?: id}-v"
+
         fun packFile(dir: File, id: String, version: Int) = dir.resolve("${filePrefix(id)}$version.youmopack")
 
-        fun filePrefix(id: String) = "youmo-${FILE_NAMES[id] ?: id}-v"
+        /** Never 0: an app told so would download without asking for room. */
+        fun packBytes(dir: File, id: String, version: Int): Long {
+            val file = packFile(dir, id, version)
+            return file.length().also { if (it == 0L) throw GradleException("no $id pack, or an empty one, at $file") }
+        }
 
         /** The prefix [id]'s files had before [FILE_NAMES] (0.7.0's build): `youmo-voice-v` is not a prefix of `youmo-voice-fun-v`. */
         fun oldFilePrefix(id: String) = "youmo-$id-v"
@@ -336,7 +342,7 @@ class AssetPacksPlugin : Plugin<Project> {
                 val textVersion = prop("text.version")
                 fields.put("PACK_TEXT_VERSION", BuildConfigField("int", textVersion.toString(), "the text pack in the AAB"))
                 // from the pack made: the room its download and import need
-                val bytes = packs.getValue("text").flatMap { it.outputDir }.map { packFile(it.asFile, "text", textVersion).length() }
+                val bytes = packs.getValue("text").flatMap { it.outputDir }.map { packBytes(it.asFile, "text", textVersion) }
                 fields.put("PACK_TEXT_BYTES", bytes.map { BuildConfigField("long", "${it}L", "its size") })
             }
             if (variant.buildType !in TEST_KEY_BUILDS && release.isEmpty()) {

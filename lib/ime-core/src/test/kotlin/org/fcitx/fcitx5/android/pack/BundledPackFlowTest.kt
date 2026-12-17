@@ -509,6 +509,7 @@ class BundledPackFlowTest {
         assertEquals("asked again once it does", Action.REFETCH, flow.noRoom(OLDER, downloaded = false, Delivery.UNKNOWN))
         start(OLDER)
         assertEquals(Action.IMPORT, flow.noRoom(OLDER, downloaded = true, Delivery.NOT_INSTALLED))
+        assertEquals("one import", Action.NOTHING, flow.noRoom(OLDER, downloaded = true, Delivery.NOT_INSTALLED))
     }
 
     @Test

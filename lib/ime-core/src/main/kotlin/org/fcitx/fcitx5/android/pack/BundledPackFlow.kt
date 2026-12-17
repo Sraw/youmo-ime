@@ -246,7 +246,7 @@ class BundledPackFlow {
      */
     fun noRoom(pack: Standing, downloaded: Boolean, play: Delivery?): Action = when {
         // it landed meanwhile
-        downloaded -> import()
+        downloaded -> if (importing) Action.NOTHING else import()
         // Play writes it already, and a removal could take the copy just landed
         play == Delivery.PENDING || play == Delivery.DOWNLOADING || play == Delivery.TRANSFERRING -> Action.FETCH_ANYWAY
         !dropped && play != null -> {

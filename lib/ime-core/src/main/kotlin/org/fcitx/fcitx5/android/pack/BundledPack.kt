@@ -59,25 +59,48 @@ object BundledPack {
     enum class Tidy {
         WAIT,
 
-        /** No host runs: nothing reads them. */
+        /** Nothing reads them any more. */
         DELETE,
 
         /** The host may read them still: restarted, then deleted. */
         RESTART,
+
+        /** Nothing left, or nothing more to do before the next start, which deletes them. */
+        DONE,
     }
+
+    enum class Host { NONE, STARTING, READY }
 
     /** The packs no longer used among [names], the shelf's directory of the kind whose pack in use is [used]. */
     fun replaced(names: Collection<String>, used: String): Set<String> = names.filterTo(HashSet()) { it != used && GENERATION.matches(it) }
 
     /**
-     * What to do about the replaced packs an import left because the host did not restart in time. Only about those also
-     * there at the look before ([seen]): an import just done still deletes its own. Not while another import writes (it
-     * restarts the host itself), nor over a word being typed.
+     * The looks at the replaced packs an import left because the host did not restart in time; [used]: the pack in use after
+     * it, [restarts]: the host's counted restarts till then. One restart at most: a slow phone's host may take longer than its
+     * caller waits, and restarted again it would never be up.
      */
-    fun tidy(seen: Set<String>, names: Collection<String>, used: String, running: Boolean, composing: Boolean): Tidy = when {
-        replaced(names, used).none { it in seen } || names.any { it.startsWith(STAGING) } || composing -> Tidy.WAIT
-        running -> Tidy.RESTART
-        else -> Tidy.DELETE
+    class Tidying(private var used: String, private var restarts: Int) {
+        private var seen = emptySet<String>()
+
+        /** [names]: the directory now; [composing]: a word is being typed. */
+        fun look(names: Collection<String>, used: String, restarts: Int, host: Host, composing: Boolean): Tidy {
+            val restarted = restarts != this.restarts
+            // another pack since: the host restarted may read the one it replaced
+            if (restarted && used != this.used) return Tidy.DONE
+            this.used = used
+            val left = replaced(names, used)
+            // an import just done still deletes its own
+            val stayed = left.any { it in seen }
+            seen = left
+            return when {
+                left.isEmpty() -> Tidy.DONE
+                // another import writes: it restarts the host itself
+                !stayed || names.any { it.startsWith(STAGING) } || host == Host.STARTING -> Tidy.WAIT
+                host == Host.NONE || restarted -> Tidy.DELETE
+                composing -> Tidy.WAIT
+                else -> Tidy.RESTART
+            }
+        }
     }
 
     /** The download's percent, null while its size is not known. */

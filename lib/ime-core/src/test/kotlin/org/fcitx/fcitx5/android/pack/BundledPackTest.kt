@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.pack
 
+import org.fcitx.fcitx5.android.pack.BundledPack.Host
 import org.fcitx.fcitx5.android.pack.BundledPack.Standing
 import org.fcitx.fcitx5.android.pack.BundledPack.Tidy
 import org.fcitx.fcitx5.android.pack.TestPacks.Companion.TEXT_FILES
@@ -194,17 +195,44 @@ class BundledPackTest {
         assertEquals(emptySet<String>(), BundledPack.replaced(listOf("current", "current.tmp", ".staging-17", used.name), used.name))
     }
 
+    private val left = listOf("current", "g2-0", "g3-0")
+
+    private fun BundledPack.Tidying.at(
+        names: List<String> = left,
+        used: String = "g3-0",
+        restarts: Int = 0,
+        host: Host = Host.READY,
+        composing: Boolean = false,
+    ) = look(names, used, restarts, host, composing)
+
+    private fun tidying() = BundledPack.Tidying("g3-0", 0)
+
     @Test
     fun `a replaced pack is deleted once it stayed for a look, the host restarted before if one runs`() {
-        fun tidy(seen: Set<String>, names: List<String>, running: Boolean = true, composing: Boolean = false) =
-            BundledPack.tidy(seen, names, used = "g3-0", running, composing)
-        val left = listOf("current", "g2-0", "g3-0")
-        assertEquals("its own import may still delete it", Tidy.WAIT, tidy(emptySet(), left))
-        assertEquals(Tidy.RESTART, tidy(setOf("g2-0"), left))
-        assertEquals(Tidy.DELETE, tidy(setOf("g2-0"), left, running = false))
-        assertEquals("a word being typed", Tidy.WAIT, tidy(setOf("g2-0"), left, composing = true))
-        assertEquals("another import writes", Tidy.WAIT, tidy(setOf("g2-0"), left + ".staging-17"))
-        assertEquals("gone meanwhile, another just replaced", Tidy.WAIT, tidy(setOf("g1-0"), left))
-        assertEquals("gone", Tidy.WAIT, tidy(setOf("g2-0"), listOf("current", "g3-0")))
+        fun second(look: BundledPack.Tidying.() -> Tidy) = tidying().let {
+            assertEquals("its own import may still delete it", Tidy.WAIT, it.at())
+            it.look()
+        }
+        assertEquals(Tidy.RESTART, second { at() })
+        assertEquals(Tidy.DELETE, second { at(host = Host.NONE) })
+        assertEquals("a word being typed", Tidy.WAIT, second { at(composing = true) })
+        assertEquals("another import writes", Tidy.WAIT, second { at(left + ".staging-17") })
+        assertEquals("gone meanwhile, another just replaced", Tidy.WAIT, second { at(listOf("current", "g3-0", "g4-0"), used = "g4-0") })
+        assertEquals("gone", Tidy.DONE, second { at(listOf("current", "g3-0")) })
+        assertEquals("restarted by something else", Tidy.DELETE, second { at(restarts = 1) })
+    }
+
+    @Test
+    fun `a host slow to start is restarted once, and the replaced pack deleted when it is up`() {
+        val tidying = tidying()
+        // the daemon's: counted as it restarts, up two looks later
+        var restarts = 0
+        val seen = List(9) { i ->
+            val host = if (restarts > 0 && i < 4) Host.STARTING else Host.READY
+            tidying.at(restarts = restarts, host = host).also { if (it == Tidy.RESTART) restarts++ }
+        }
+        assertEquals(listOf(Tidy.WAIT, Tidy.RESTART, Tidy.WAIT, Tidy.WAIT, Tidy.DELETE), seen.take(5))
+        assertEquals(1, restarts)
+        assertEquals("the host restarted may read the one replaced since", Tidy.DONE, tidying.at(left + "g4-0", used = "g4-0", restarts = 1))
     }
 }
