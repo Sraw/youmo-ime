@@ -36,8 +36,9 @@ pub enum FilterAct {
 
 /// `StrokeFilter`, the session: while [session] shows something typed, each stroke drawn ([Action::Stroke]) keeps
 /// its candidates as [StrokeFilter] lists them. Backspace takes the last stroke back; a pick, or a key ending the
-/// input, goes to [session] with the strokes' first candidate; any other action drops the strokes and is
-/// [session]'s. [filter] None: nothing filters; without strokes' data a stroke does nothing, tones and 单 still filter.
+/// input, goes to [session] with the strokes' first candidate, and where it reads only the start the strokes and
+/// tones of the characters after it stay; any other action drops the strokes and is [session]'s. [filter] None:
+/// nothing filters; without strokes' data a stroke does nothing, tones and 单 still filter.
 pub struct StrokeFilterSession<'s, 'a, S: Session> {
     pub session: S,
     filter: Option<StrokeFilter<'s, 'a>>,
@@ -200,6 +201,11 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         if ended && let Some(f) = self.filter.as_mut() {
             f.set_singles_only(false);
             f.aux_off();
+            f.forget_used();
+        }
+        let picks = self.session.picks_held();
+        if let Some(f) = self.filter.as_mut() {
+            f.picks_stand(picks);
         }
         // the imported table read again as an input starts, where it changed
         let starts = typing(&s) && (ended || !self.under.as_ref().is_some_and(typing));
@@ -210,7 +216,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         self.decorated(s)
     }
 
-    // [s] as the filter lists it while lone characters only stays on, what [s] wrote kept
+    // [s] as the filter lists it while anything is still chosen, what [s] wrote kept
     fn listed(&mut self, s: Snapshot) -> Snapshot {
         let s = self.shown(s);
         if !self.filtering() {
@@ -232,7 +238,8 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
     fn erase(&mut self) -> Snapshot {
         // only lone characters on: backspace is the session's, as with nothing chosen
         if !self.filter.as_ref().is_some_and(|f| f.chose()) {
-            return self.passed(&Action::Backspace);
+            let s = self.session.apply(&Action::Backspace);
+            return self.listed(s);
         }
         if let Some(f) = self.filter.as_mut() {
             f.erase();
@@ -271,8 +278,18 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         let Some(k) = self.at(index) else {
             return if self.has(index) { self.refilter(true) } else { self.snapshot() };
         };
-        self.end();
+        // by character, as the filter matched them; an emoji's or a phrase's never count: it reads all that is left
+        let chars = self.kept_at(index).map_or(0, |k| char::decode_utf16(k.choice.text).count());
         let s = self.session.apply(&Action::Pick(k));
+        if typing(&s) {
+            let picks = self.session.picks_held();
+            if let Some(f) = self.filter.as_mut() {
+                f.picked(chars, picks);
+            }
+            self.pager.reset();
+        } else {
+            self.end();
+        }
         self.listed(s)
     }
 
@@ -349,8 +366,14 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             if self.aux_on() {
                 return self.unfiltered_aux(action);
             }
+            // what a pick used up returns as Backspace takes the pick back; a key typed drops it as it drops a stroke
+            let keeps = Self::acts_on_the_list(action)
+                || matches!(action, Action::Backspace | Action::Select(_) | Action::Pick(_));
+            if !keeps && let Some(f) = self.filter.as_mut() {
+                f.forget_used();
+            }
             let s = self.session.apply(action);
-            return self.shown(s);
+            return self.listed(s);
         }
         match action {
             Action::Backspace => self.erase(),
@@ -381,7 +404,18 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             return self.erase();
         }
         // the long press's menu acts on a candidate and keeps the code, as it does with letters typed
-        let turns = matches!(
+        if !Self::acts_on_the_list(action)
+            && let Some(f) = self.filter.as_mut()
+        {
+            if matches!(action, Action::Select(_) | Action::Pick(_)) { f.aux_off() } else { f.end() }
+        }
+        let s = self.session.apply(action);
+        self.shown(s)
+    }
+
+    // a page turned, or the long press's menu: what is typed stays as it is
+    fn acts_on_the_list(action: &Action) -> bool {
+        matches!(
             action,
             Action::NextPage
                 | Action::PreviousPage
@@ -390,12 +424,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
                 | Action::Unpin(_)
                 | Action::Demote { .. }
                 | Action::Block(_)
-        );
-        if !turns && let Some(f) = self.filter.as_mut() {
-            f.end();
-        }
-        let s = self.session.apply(action);
-        self.shown(s)
+        )
     }
 
     fn told(&self, s: Snapshot) -> Snapshot {

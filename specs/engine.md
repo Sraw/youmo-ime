@@ -674,8 +674,11 @@ short pieces a line, not every piece of it.
   is the kept list as filtered, `keptAt` the order shown, indices mapped through it. It looks
   through the inner candidates 32 at a time as a page asks, at most `LOOK_AHEAD` (2000); indices
   (`Select`, `Pick`, `Forget`, `Pin`, `offers`, `why`) are mapped back to the inner session's.
-  Backspace takes the last stroke, then the pinyin; a pick or a key it reads ends the filter and is
-  the inner session's (a partial pick leaves the rest typed, no strokes). A key that ends the input
+  Backspace takes the last stroke, then the pinyin; a key it reads ends the filter and is the inner
+  session's, and so does a pick that ends the input. A pick of the start alone (`StrokeFilter::picked`) uses up a tone
+  and, 逐字, a stroke for each of its characters, the rest filtering what is left; 首字笔顺's strokes and the aux code end
+  with it. What it used is held by `Session::picks_held` and chosen again once a Backspace takes the pick back
+  (`picks_stand`), unless a key was typed or × tapped since. A key that ends the input
   (`Session.endsInput`: punctuation, the nine keys' 0, 双拼's `;` where its `readsAfter` refuses it)
   first picks the kept first candidate, then goes to the inner session; if that pick read only part
   of the pinyin, the rest stays typed and the key is swallowed (`Keyboard` keeps a key not read

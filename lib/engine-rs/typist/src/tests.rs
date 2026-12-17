@@ -1850,6 +1850,38 @@ fn the_bars_clear_drops_tones_and_keeps_lone_characters() {
     assert_eq!((cleared.preedit, cleared.candidates), (typing.preedit, singles.candidates));
 }
 
+// 双拼, 逐字: each character picked takes its own stroke, the next one's filters what is left, and backspace past it
+// gives the pick back with its stroke
+#[test]
+fn a_stroke_a_character_outlasts_the_picks_of_the_characters_before_it() {
+    let mut t = Typist::open(&full_pack("per-char", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    t.set_options("HIGH", &options(&[("StrokeMode", "PerChar")])).unwrap();
+    typed(&mut t, "womfui");
+    for stroke in ['n', 'h'] {
+        t.key(Key::Stroke(stroke), true).unwrap();
+    }
+    let drawn = t.key(Key::Stroke('p'), true).unwrap();
+    assert_eq!((drawn.preedit.as_str(), drawn.candidates[0].as_str()), ("wo men shi 丶一丿", "亭乨于"));
+    let one = drawn.candidates.iter().position(|c| c == "亭").expect("a character of the start") as i32;
+    let after_tap = t.pick_nth(one, false).unwrap();
+    assert_eq!((after_tap.commit.as_str(), after_tap.preedit.as_str()), ("", "亭men shi 一丿"));
+    let left = t.candidates(0, 100).unwrap();
+    let next = left.iter().position(|c| c == "乨").unwrap_or_else(|| panic!("{left:?}")) as i32;
+    assert_eq!(t.pick_nth_of_all(next, false).unwrap().preedit, "亭乨shi 丿");
+    t.reset().unwrap();
+    typed(&mut t, "womfui");
+    for stroke in ['n', 'h', 'p'] {
+        t.key(Key::Stroke(stroke), true).unwrap();
+    }
+    t.pick_nth(one, false).unwrap();
+    let mut back = [(); 6].map(|_| t.key(Key::Backspace, true).unwrap().preedit);
+    back.reverse();
+    assert_eq!(back[0], "wo 丶", "{back:?}");
+    let next = typed(&mut t, "ui");
+    assert!(!next.preedit.contains('丶'), "a key drops it: {next:?}");
+}
+
 #[test]
 fn the_cursor_moves_in_what_is_typed() {
     let mut t = Typist::open(&pack("cursor"), None, ZONE, NOW).unwrap();

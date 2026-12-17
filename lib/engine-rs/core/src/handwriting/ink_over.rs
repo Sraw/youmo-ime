@@ -391,6 +391,10 @@ impl<S: Session> Session for InkOver<'_, S> {
         self.session.last_commit()
     }
 
+    fn picks_held(&self) -> usize {
+        self.session.picks_held()
+    }
+
     fn typed(&mut self, text: &[u16]) {
         self.session.typed(text);
     }

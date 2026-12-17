@@ -90,6 +90,10 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).typed(text);
     }
 
+    fn picks_held(&self) -> usize {
+        (**self).picks_held()
+    }
+
     fn hand_back(&mut self) -> HandedBack {
         (**self).hand_back()
     }
