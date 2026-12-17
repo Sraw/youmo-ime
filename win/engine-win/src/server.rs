@@ -25,7 +25,7 @@ use youmo_desk::{Desk, Shortcuts};
 use youmo_pack::built;
 use youmo_scene::APP_VERSION;
 use youmo_win_common::place::{Door, Place};
-use youmo_win_common::{label, now_ms};
+use youmo_win_common::{installed, label, now_ms};
 use youmo_wire::message::{Answer, Envelope, Look, Reply, Request};
 use youmo_zip::ZipStream;
 
@@ -42,6 +42,9 @@ const QUIET: Duration = Duration::from_secs(2);
 const ZONE_AGAIN: Duration = Duration::from_secs(60);
 // between looks at whether this is still the engine told of
 const SETTLE: Duration = Duration::from_secs(5);
+
+// for a word being typed, where another build was installed
+const LAST_WORD: Duration = Duration::from_secs(5);
 
 const START_AGAIN: Duration = Duration::from_secs(1);
 const LAST_ANSWER: Duration = Duration::from_millis(500);
@@ -66,6 +69,8 @@ pub enum Heard {
     },
     /// Such a program came, or went.
     Manager(bool),
+    /// Another build was installed, or none is any more.
+    Replaced,
 }
 
 // what opens an engine or tidies the packs, not while one put in is being checked
@@ -103,6 +108,8 @@ pub fn run(data: &Path, log: Option<PathBuf>) -> i32 {
             }
         }
     });
+    let replaced = to_engine.clone();
+    installed::when_replaced(move || drop(replaced.send(Heard::Replaced)));
     std::thread::spawn(move || {
         let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| serve(&data, log, &heard)));
         // a dead process is started again; a live one with no engine would hold the pipe for nothing
@@ -159,6 +166,8 @@ struct Work {
     dark: bool,
     // when the settings were last started
     started: Option<Instant>,
+    // when another build was installed
+    replaced: Option<Instant>,
 }
 
 impl Work {
@@ -188,6 +197,7 @@ impl Work {
             looked: None,
             dark: system_dark(),
             started: None,
+            replaced: None,
         };
         let mut here = Here { home: &mut work.home, desk: &mut work.desk, offset_ms: offset_ms() };
         if let Err(e) = work.manager.start(&mut here) {
@@ -317,7 +327,7 @@ impl Work {
     // Whether something is waited for that comes with no key.
     fn waits(&self) -> bool {
         let keeps = self.desk.as_ref().is_some_and(|d| d.typist().keeps());
-        self.checking.is_some() || self.arrived.is_some() || !keeps
+        self.checking.is_some() || self.arrived.is_some() || !keeps || self.replaced.is_some()
     }
 
     // what the user put in or changed, with nothing typed; `quiet`: since the last key
@@ -404,7 +414,8 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
     let mut key = Instant::now();
     let mut processes = HashMap::new();
     let mut managers = 0_u32;
-    loop {
+    // what was learned is written down then, and the next engine started is the other build's
+    while !work.replaced.is_some_and(|at| work.rests() || at.elapsed() > LAST_WORD) {
         let next = if work.timing.is_some() {
             match heard.try_recv() {
                 Err(TryRecvError::Empty) => {
@@ -447,6 +458,10 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
                     std::thread::sleep(LAST_ANSWER);
                     break;
                 }
+                continue;
+            }
+            Heard::Replaced => {
+                work.replaced = Some(Instant::now());
                 continue;
             }
             Heard::Manager(here) => {

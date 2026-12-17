@@ -1,7 +1,7 @@
 [package]
 name = "youmo-settings-win"
 description = "The settings program on Windows: a window over the engine's management door, which opens no engine and writes none of the user's data"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 publish = false
 

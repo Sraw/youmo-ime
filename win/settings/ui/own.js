@@ -39,7 +39,7 @@ export const OWN = {
   try_it: ['试打', 'Try it'],
   try_here: ['在这里试着打几个字。这个窗口里打的不会学', 'Type something here. Nothing is learned in this window'],
   language_follow_system: ['跟随系统', 'Same as Windows'],
-  version_line: ['版本 %s（Windows 测试版）', 'Version %s (Windows test build)'],
+  version_line: ['Windows 测试版 %1$s（引擎 %2$s）', 'Windows test version %1$s (engine %2$s)'],
 
   methods_lead: ['开着的按从上到下的顺序切换，第一个是默认的。', 'Those that are on are gone round in this order; the first is the one to begin with.'],
   methods_on: ['启用的', 'On'],

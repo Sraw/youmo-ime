@@ -2,6 +2,8 @@
 //! opens no engine, writes none of the user's data, and connects to nothing.
 //!
 //! `youmo-settings [home|quick]`: the page to begin with; a second one brings the first to the front and ends.
+//! `youmo-settings leave [forget]`: for the uninstaller, no window: the input method out of the user's list, and all the
+//! user's data deleted.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 #[cfg(not(windows))]
@@ -19,11 +21,19 @@ mod files;
 #[cfg(windows)]
 mod system;
 #[cfg(windows)]
+mod user;
+#[cfg(windows)]
 mod window;
 
 #[cfg(windows)]
 fn main() {
     youmo_win_common::report_no_heap();
+    let local = std::env::var_os("LOCALAPPDATA").filter(|l| !l.is_empty());
+    let Some(data) = local.map(|l| std::path::PathBuf::from(l).join("Youmo")) else { std::process::exit(2) };
+    let words: Vec<String> = std::env::args().skip(1).collect();
+    if words.first().is_some_and(|w| w == "leave") {
+        std::process::exit(i32::from(!user::leave(&data, words.get(1).is_some_and(|w| w == "forget"))));
+    }
     // any program of the user's can name by them what the browser loads, and open it to others
     let of_browser =
         std::env::vars_os().filter(|(name, _)| name.to_string_lossy().to_ascii_uppercase().starts_with("WEBVIEW2_"));
@@ -37,11 +47,12 @@ fn main() {
         );
         return;
     }
-    let asked = std::env::args().nth(1);
-    let page = alone::PAGES.into_iter().find(|p| Some(*p) == asked.as_deref()).unwrap_or(alone::PAGES[0]);
+    // of a build that another was installed in place of, or that is uninstalled
+    youmo_win_common::installed::when_replaced(|| std::process::exit(0));
+    user::arrive();
+    let asked = words.first().map(String::as_str);
+    let page = alone::PAGES.into_iter().find(|p| Some(*p) == asked).unwrap_or(alone::PAGES[0]);
     // the first one shows the page
-    let Some(local) = std::env::var_os("LOCALAPPDATA") else { std::process::exit(2) };
-    let data = std::path::Path::new(&local).join("Youmo");
     let Some(alone) = alone::begin(&data, page) else { return };
     window::run(page, alone, &data);
 }

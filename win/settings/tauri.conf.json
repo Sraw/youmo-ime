@@ -1,7 +1,6 @@
 {
     "productName": "youmo-settings",
     "identifier": "com.youmo.ime.settings",
-    "version": "0.1.0",
     "build": {
         "frontendDist": "ui",
         "windows": {

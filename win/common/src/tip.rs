@@ -1,0 +1,105 @@
+//! Who the text service is to Windows, and telling the machine so: the COM class, the input method's profile and its
+//! categories.
+
+use crate::registry::{Key, View};
+use std::path::{Path, PathBuf};
+use windows::Win32::Foundation::E_FAIL;
+use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
+use windows::Win32::System::Registry::HKEY_LOCAL_MACHINE;
+use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
+use windows::Win32::UI::TextServices::{
+    CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
+    GUID_TFCAT_TIP_KEYBOARD, GUID_TFCAT_TIPCAP_COMLESS, GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
+    GUID_TFCAT_TIPCAP_INPUTMODECOMPARTMENT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT, GUID_TFCAT_TIPCAP_UIELEMENTENABLED,
+    ITfCategoryMgr, ITfInputProcessorProfileMgr,
+};
+use windows::core::{GUID, Result};
+
+/// install-dev.ps1 has both too.
+pub const SERVICE: GUID = GUID::from_u128(0xdeca756f_3ffd_487c_a899_ae4c713ec80e);
+pub const PROFILE: GUID = GUID::from_u128(0x359cd322_05a0_4db9_886a_707ead5d9d76);
+
+pub const CHINESE: u16 = 0x0804;
+pub const NAME: &str = "幽默输入法";
+
+// What a program may see of it: a keyboard, in the sandboxed ones and those without COM too, with a mode by the clock that
+// the system's switch turns, text that looks typed, and candidates that the program may show itself.
+const CATEGORIES: [GUID; 7] = [
+    GUID_TFCAT_TIP_KEYBOARD,
+    GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
+    GUID_TFCAT_TIPCAP_COMLESS,
+    GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
+    GUID_TFCAT_TIPCAP_INPUTMODECOMPARTMENT,
+    GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT,
+    GUID_TFCAT_TIPCAP_UIELEMENTENABLED,
+];
+
+/// As the user's list of input methods names it.
+pub fn name() -> String {
+    format!("{CHINESE:04X}:{{{SERVICE:?}}}{{{PROFILE:?}}}")
+}
+
+fn class() -> String {
+    format!(r"Software\Classes\CLSID\{{{SERVICE:?}}}")
+}
+
+/// The DLL the programs of `view` load.
+pub fn registered(view: View) -> Option<PathBuf> {
+    let key = Key::open(HKEY_LOCAL_MACHINE, &format!(r"{}\InprocServer32", class()), view).ok()?;
+    key.text("").map(Into::into)
+}
+
+/// Each kind of program told its DLL; `icon`: the file whose first icon is the input method's. COM is the thread's.
+pub fn register(servers: &[(View, &Path)], icon: &Path) -> Result<()> {
+    for (view, dll) in servers {
+        Key::create(HKEY_LOCAL_MACHINE, &class(), *view)?.set_text("", NAME)?;
+        let server = Key::create(HKEY_LOCAL_MACHINE, &format!(r"{}\InprocServer32", class()), *view)?;
+        server.set_text("", dll.to_str().ok_or(E_FAIL)?)?;
+        server.set_text("ThreadingModel", "Apartment")?;
+    }
+    let icon = icon.to_str().ok_or(E_FAIL)?;
+    let (name, icon): (Vec<u16>, Vec<u16>) = (NAME.encode_utf16().collect(), icon.encode_utf16().collect());
+    // SAFETY: plain COM calls, on a thread that has COM.
+    unsafe {
+        let profiles: ITfInputProcessorProfileMgr =
+            CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER)?;
+        profiles.RegisterProfile(&SERVICE, CHINESE, &PROFILE, &name, &icon, 0, HKL::default(), 0, true, 0)?;
+        let categories: ITfCategoryMgr = CoCreateInstance(&CLSID_TF_CategoryMgr, None, CLSCTX_INPROC_SERVER)?;
+        CATEGORIES.iter().try_for_each(|c| categories.RegisterCategory(&SERVICE, c, &SERVICE))
+    }
+}
+
+/// What is gone already is no failure. COM is the thread's.
+pub fn unregister(views: &[View]) -> Result<()> {
+    // SAFETY: as in `register`.
+    unsafe {
+        if let Ok(categories) = CoCreateInstance::<_, ITfCategoryMgr>(&CLSID_TF_CategoryMgr, None, CLSCTX_INPROC_SERVER)
+        {
+            for c in &CATEGORIES {
+                let _ = categories.UnregisterCategory(&SERVICE, c, &SERVICE);
+            }
+        }
+        if let Ok(profiles) = CoCreateInstance::<_, ITfInputProcessorProfileMgr>(
+            &CLSID_TF_InputProcessorProfiles,
+            None,
+            CLSCTX_INPROC_SERVER,
+        ) {
+            let _ = profiles.UnregisterProfile(&SERVICE, CHINESE, &PROFILE, 0);
+        }
+    }
+    // Windows leaves the second's keys there, with nothing in them
+    let of = [r"Software\Classes\CLSID", r"Software\Microsoft\CTF\TIP"];
+    views.iter().flat_map(|view| of.map(|path| (*view, path))).try_for_each(|(view, path)| {
+        Key::open_to_change(HKEY_LOCAL_MACHINE, path, view)?.delete(&format!("{{{SERVICE:?}}}"))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn its_name_is_the_one_windows_lists() {
+        assert_eq!(name(), "0804:{DECA756F-3FFD-487C-A899-AE4C713EC80E}{359CD322-05A0-4DB9-886A-707EAD5D9D76}");
+    }
+}

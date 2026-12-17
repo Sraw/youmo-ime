@@ -68,6 +68,6 @@ export async function home(app) {
     section(t('about'),
       row({ title: t('app_language') },
         choice(t('app_language'), LANGUAGES(), language.startsWith('zh') ? 'zh-CN' : language, (v) => app.set({ app_language: v || null }))),
-      row({ title: t('version_line', app.state.version) })),
+      row({ title: t('version_line', app.system.build, app.state.version) })),
   ];
 }

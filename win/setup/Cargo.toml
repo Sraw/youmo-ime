@@ -1,0 +1,28 @@
+[package]
+name = "youmo-setup"
+description = "What the installer has done on Windows with an administrator's rights: the build registered, older ones taken away, all of it taken out"
+version.workspace = true
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "youmo-setup"
+path = "src/main.rs"
+
+[build-dependencies]
+# as tauri-build has it
+tauri-winres = "=0.3.7"
+
+[target.'cfg(windows)'.dependencies]
+youmo-win-common = { path = "../common" }
+windows = { version = "0.101", features = [
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    "Win32_UI_Controls",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }

@@ -5,16 +5,22 @@ use crate::engine::Engine;
 use crate::{files, system};
 use serde_json::{Value as Json, json};
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::thread::sleep;
 use std::time::Duration;
 use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use windows::Win32::Foundation::HWND;
+use windows::Win32::UI::WindowsAndMessaging::{
+    IDOK, MB_ICONERROR, MB_ICONINFORMATION, MB_OK, MB_OKCANCEL, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, MessageBoxW,
+};
+use windows::core::{HSTRING, w};
 use youmo_win_common::label;
 
 const MAIN: &str = "main";
 // where Tauri serves the page from
 const HOST: &str = "tauri.localhost";
+const BROWSER_PAGE: &str = "https://developer.microsoft.com/microsoft-edge/webview2/consumer/";
 // What the browser would fetch by itself is off, and no name is looked up but those served from this program.
 const ARGUMENTS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
     --disable-background-networking --disable-component-update --disable-domain-reliability --no-pings \
@@ -52,7 +58,8 @@ fn file(engine: State<'_, Engine>, window: WebviewWindow, what: String, title: S
 fn system(began: State<'_, Began>) -> Json {
     let on = system::enabled();
     json!({
-        "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": began.0
+        "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": began.0,
+        "build": env!("CARGO_PKG_VERSION")
     })
 }
 
@@ -76,6 +83,9 @@ fn languages() -> bool {
 }
 
 pub fn run(page: &'static str, alone: Alone, data: &Path) {
+    if tauri::webview_version().is_err() {
+        return no_browser();
+    }
     let browser = data.join(label::BROWSER);
     let _ = label::browsers(&browser);
     let built = tauri::Builder::default()
@@ -130,11 +140,19 @@ fn show(app: &AppHandle, page: &'static str) {
     let _ = window.eval(format!("window.dispatchEvent(new CustomEvent('page', {{detail: '{page}'}}))"));
 }
 
-// no WebView2, which Windows 10 may lack
+// Windows 10 may lack WebView2. This program connects to nothing, so the user's own browser fetches it.
+fn no_browser() {
+    let get = "设置窗口要用微软的 Edge WebView2 运行时，这台电脑上没有。输入法本身不需要它，只是导入文字包和改设置要用这个窗口。\n\n点「确定」打开微软的下载页，下载安装后再打开一次设置。\n\nThe settings window needs Microsoft's Edge WebView2 Runtime, which is not on this computer. Choose OK to open Microsoft's page for it, install it, then open the settings again.";
+    if say(get, MB_OKCANCEL | MB_ICONINFORMATION) == IDOK {
+        let _ = Command::new("explorer.exe").arg(BROWSER_PAGE).spawn();
+    }
+}
+
 fn no_window(why: &str) {
-    use windows::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
-    use windows::core::HSTRING;
-    let text = format!("设置打不开：这台电脑上缺少 Microsoft Edge WebView2 运行时，或它现在用不了。\n\n{why}");
+    say(&format!("设置窗口打不开 / The settings window does not open\n\n{why}"), MB_OK | MB_ICONERROR);
+}
+
+fn say(text: &str, style: MESSAGEBOX_STYLE) -> MESSAGEBOX_RESULT {
     // SAFETY: strings that outlive the call.
-    unsafe { MessageBoxW(None, &HSTRING::from(text), &HSTRING::from("幽默输入法"), MB_OK | MB_ICONERROR) };
+    unsafe { MessageBoxW(None, &HSTRING::from(text), w!("幽默输入法"), style) }
 }

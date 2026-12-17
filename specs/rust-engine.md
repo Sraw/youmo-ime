@@ -656,9 +656,26 @@ per line.
   `node win/settings/test/strings.mjs` (run it after a change of either; `strings.test.mjs` holds them together),
   `ui/own.js` has what Android does not say or says of a phone. One program at a time: a second start shows the first, at
   the page it names (`home`, `quick`). 「设置…」 in the menu of 「中」 has the engine start it.
+- **Installed.** Each build has a folder of its own under `Program Files\Youmo\`, named by its version and a stamp never used
+  before, as programs keep the DLL they loaded and Windows may still be to delete an older folder at its next start; both
+  kinds of DLL lie in it, as the text service takes only an engine beside its own build. `win/setup/installer/youmo.nsi`
+  (`win/tools/package.sh` builds it, from a commit) writes the files and has no plug-in, which would be a DLL unpacked where
+  the user can write and loaded with an administrator's rights. `win/setup` (`youmo-setup.exe`, an administrator's) does the
+  machine's part from that folder: the registration (`common`'s `tip.rs`, which `DllRegisterServer` shares), the system's
+  list of programs, every user's task pointed to the new engine (`task.rs`), and last `HKLM\SOFTWARE\Youmo`'s `Folder`.
+  The engine and the settings window watch that line (`installed.rs`) and end by themselves once it names another build or
+  is gone, the engine after writing down what it learned; the next key or the task starts the new one. Nothing ends a
+  process of another user. The user's part is the settings program's (`user.rs`), never the administrator's, who may be
+  somebody else: at each ordinary start the engine's task, at the first the input method in the user's list. `youmo-setup`
+  runs it as the desktop's user through a task (`task::run_once`). Uninstalling goes the other way round: the tasks, the
+  line, then `youmo-settings leave [forget]` as that user, other users' registry where it is loaded, the registration, the
+  folders. Another user's words are never deleted. The version of the installer is `win/Cargo.toml`'s own line, not the
+  engine's.
 - Kinds of DLL: x64, 32-bit (`i686`, with a registration of its own) and ARM64. Windows on ARM has one registration for
   ARM64 and x64 programs, so there `win/tools/arm64x.py` makes the registered file, an ARM64X one with no code that passes
-  on to `youmo_tip_arm64.dll` or `youmo_tip_x64.dll` beside it. The icon is in each DLL, put there by its `build.rs`.
+  on to `youmo_tip_arm64.dll` or `youmo_tip_x64.dll` beside it. The icon is in each DLL, put there by its
+  `build.rs`; an installed build registers `Program Files\Youmo\icon.ico` instead, one path for all builds, as the task
+  bar goes on with the path it read when the user signed in.
 - `engine-win`'s `server.rs` has one thread for the engine. It looks at `settings.json` and for a pack put in after a key or
   a focus with nothing typed, at most once a second, and opens the engine anew only after two seconds without a key: for a
   pack, or for the learning where the one open does not keep it (it then learns in memory): as soon as another process

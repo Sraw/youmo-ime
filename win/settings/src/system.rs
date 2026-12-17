@@ -12,13 +12,12 @@ use windows::Win32::UI::TextServices::{
     CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, TF_INPUTPROCESSORPROFILE, TF_IPP_FLAG_ENABLED,
     TF_PROFILETYPE_INPUTPROCESSOR,
 };
-use windows::core::{BOOL, GUID, PCWSTR, Result, s, w};
+use windows::core::{BOOL, HSTRING, PCWSTR, Result, s, w};
+use youmo_win_common::tip::{self, CHINESE, PROFILE, SERVICE};
 
-// as the text service registers itself
-const SERVICE: GUID = GUID::from_u128(0xdeca756f_3ffd_487c_a899_ae4c713ec80e);
-const PROFILE: GUID = GUID::from_u128(0x359cd322_05a0_4db9_886a_707ead5d9d76);
-const CHINESE: u16 = 0x0804;
-const TIP: PCWSTR = w!("0804:{DECA756F-3FFD-487C-A899-AE4C713EC80E}{359CD322-05A0-4DB9-886A-707EAD5D9D76}");
+// of InstallLayoutOrTip
+const ADD: u32 = 0;
+const REMOVE: u32 = 1;
 
 /// Whether the user has the input method on; None: it is not installed.
 pub fn enabled() -> Option<bool> {
@@ -50,12 +49,22 @@ unsafe fn profile() -> Result<TF_INPUTPROCESSORPROFILE> {
 
 /// Adds it to the user's input methods, as the system's own page does.
 pub fn enable() -> Result<()> {
+    install(ADD)
+}
+
+pub fn disable() -> Result<()> {
+    install(REMOVE)
+}
+
+fn install(how: u32) -> Result<()> {
+    let tip = HSTRING::from(tip::name());
     type Install = unsafe extern "system" fn(PCWSTR, u32) -> BOOL;
     // SAFETY: the system's own library, and the function's documented signature.
     unsafe {
         let library = LoadLibraryExW(w!("input.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32)?;
-        let installed = GetProcAddress(library, s!("InstallLayoutOrTip"))
-            .map(|f| std::mem::transmute::<unsafe extern "system" fn() -> isize, Install>(f)(TIP, 0).as_bool());
+        let installed = GetProcAddress(library, s!("InstallLayoutOrTip")).map(|f| {
+            std::mem::transmute::<unsafe extern "system" fn() -> isize, Install>(f)(PCWSTR(tip.as_ptr()), how).as_bool()
+        });
         let _ = FreeLibrary(library);
         if installed == Some(true) { Ok(()) } else { Err(E_FAIL.into()) }
     }

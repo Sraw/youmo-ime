@@ -2,9 +2,13 @@
 #![cfg(windows)]
 
 pub mod engine;
+pub mod installed;
 pub mod label;
 pub mod pipe;
 pub mod place;
+pub mod registry;
+pub mod task;
+pub mod tip;
 pub mod who;
 
 use windows::Win32::Security::Authorization::{ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1};

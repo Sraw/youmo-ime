@@ -1,4 +1,4 @@
-//! Reaching the engine's process: whether a pipe is the engine's indeed, and starting it.
+//! Whether a pipe is the engine's indeed.
 
 use crate::pipe::End;
 use crate::place::Place;
@@ -11,15 +11,10 @@ use windows::Win32::Security::{
     ACL, GetAce, LABEL_SECURITY_INFORMATION, OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PSID,
     SYSTEM_MANDATORY_LABEL_ACE,
 };
-use windows::Win32::System::Com::{
-    CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
-};
 use windows::Win32::System::Pipes::GetNamedPipeServerProcessId;
 use windows::Win32::System::SystemServices::SYSTEM_MANDATORY_LABEL_ACE_TYPE;
-use windows::Win32::System::TaskScheduler::{ITaskService, TaskScheduler};
 use windows::Win32::System::Threading::{PROCESS_NAME_WIN32, QueryFullProcessImageNameW};
-use windows::Win32::System::Variant::VARIANT;
-use windows::core::{BSTR, PWSTR, Result};
+use windows::core::{PWSTR, Result};
 
 pub const ENGINE: &str = "youmo-engine.exe";
 
@@ -105,24 +100,6 @@ pub fn beside(file: &Path, name: &str, ours: &Path) -> bool {
     let builds = |file: &Path| file.parent()?.parent().map(|p| p.as_os_str().to_ascii_lowercase());
     file.file_name().is_some_and(|n| n.eq_ignore_ascii_case(name))
         && builds(file).is_some_and(|b| builds(ours) == Some(b))
-}
-
-/// By the task scheduler: a process made here would take after the program it was made in, its sandbox or its rights.
-pub fn start(user: &str) -> Result<()> {
-    // SAFETY: COM is this thread's own, and every object of it is gone before it ends.
-    unsafe {
-        CoInitializeEx(None, COINIT_MULTITHREADED).ok()?;
-        let run = || -> Result<()> {
-            let none = VARIANT::default();
-            let service: ITaskService = CoCreateInstance(&TaskScheduler, None, CLSCTX_INPROC_SERVER)?;
-            service.Connect(&none, &none, &none, &none)?;
-            let task = service.GetFolder(&BSTR::from("\\"))?.GetTask(&BSTR::from(who::engine_task(user)))?;
-            task.Run(&none).map(|_| ())
-        };
-        let ran = run();
-        CoUninitialize();
-        ran
-    }
 }
 
 #[cfg(test)]
