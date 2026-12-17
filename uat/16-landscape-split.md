@@ -403,7 +403,7 @@
 ### LS-58 [P1] 打开「横屏时铺到刘海下面」：带刘海或挖孔的手机横过来，键盘铺到刘海那一边的屏幕边上
 - **前提**：B0，**外观 → 大小与样式** 里打开 **横屏时铺到刘海下面**（默认关）；模拟器模拟挖孔屏（`adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.hole`），关掉自动旋转，真的把屏幕转过来（`settings put system user_rotation 1`，再 `3`），不用 B0-横屏的改分辨率。
 - **操作**：两个方向各在测试页的「普通文本」框弹出键盘，截图。测完转回竖屏（`user_rotation 0`）、关掉挖孔（`cmd overlay disable …hole`）。
-- **预期**：两个方向键盘都从刘海那一边的屏幕边上开始（转 90° 时键盘左边贴着屏幕左边，转 270° 时右边贴着屏幕右边），和导航栏那一边之间没有露出一条后面应用的画面；刘海可以压在键上，键上的字不躲开它（修好前键盘在刘海那一边让出约 136 px，露出一条应用）。竖着时照旧让开状态栏里的刘海。
+- **预期**：两个方向键盘都从刘海那一边的屏幕边上开始（转 90° 时键盘左边贴着屏幕左边，转 270° 时右边贴着屏幕右边），和导航栏那一边之间没有露出一条后面应用的画面；刘海可以压在键上，键上的字不躲开它（修好前键盘在刘海那一边让出约 136 px，露出一条应用）。竖着时照旧让开状态栏里的刘海（应用藏起状态栏时看 LS-80）。
 - **JVM**：`LandscapeUatTest.theKeyboardsWindowGoesUnderACutout`（输入法窗口的刘海模式：API 30 起 ALWAYS，API 29 SHORT_EDGES）、`KeyboardScreensTest`（横屏的键盘宽度不再减去刘海）；设备上照跑（真的窗口和 insets）。
 
 ### LS-59 [P1] 「横屏时铺到刘海下面」关着（默认）：按键让开刘海，那一条是键盘背景，不露出应用
@@ -411,6 +411,12 @@
 - **操作**：两个方向各在测试页的「普通文本」框弹出键盘，截图；再到 **外观 → 大小与样式** 打开 **横屏时铺到刘海下面**，两个方向再各截一张；最后关掉它，转回竖屏、关掉挖孔。
 - **预期**：关着时，转 90° 键盘的按键从挖孔右边开始（键盘左边离屏幕左边约一个挖孔宽），转 270° 按键到挖孔左边为止；挖孔那一条是键盘的背景色，不是后面应用的画面，候选栏、工具栏也让开那一条。打开后和 LS-58 一样按键铺到屏幕边上。竖着时两种都照旧让开状态栏里的刘海。
 - **JVM**：`KeyboardScreensTest.turnedTheKeysKeepClearOfTheCutoutsStrip`（横屏的键盘宽度减去刘海那一条）；设备上照跑（真的 insets、截图看那一条的颜色）。
+
+### LS-80 [P1] 竖着拿、应用藏起状态栏：键盘弹出时屏幕最上面没有一条浅色
+- **前提**：B0；有刘海的手机竖着拿，或模拟器模拟刘海（`adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall`）；装了输入测试台，用它的全屏页竖着打开（`am start -n org.fcitx.fcitx5.android.testbed/.VideoActivity --ez upright true`：黑底，状态栏藏起来；再加 `--ez light true` 是白底），像藏起状态栏的浏览器。Android 10–14 上才看得出对错（系统从 Android 15 起不画这一条）：`UAT_AVD` 用一台 API 35 以下、带测试页浏览器的模拟器跑（`system-images;android-33;default;arm64-v8a` 自带；`youmo29` 没有，手工照做）。
+- **操作**：黑底、白底各一次：点底部的弹幕框弹出键盘，截图；返回收起，再截图。
+- **预期**：两张图屏幕最上面（刘海那么高的一条）颜色一样，都是应用自己的黑色、白色；键盘弹出时没有多出一条浅色（修好前是一条 #F2F0F4 这样的浅灰，深色应用上很显眼）。
+- **JVM**：`LandscapeUatTest.theKeyboardsWindowPaintsNoStripUnderTheCutout`（输入法窗口的状态栏颜色透明、不加对比底色，停靠、悬浮、重新开始输入都一样；修好前在 API 29 上不过）、`LandscapeUatTest.uprightTheKeyboardsWindowStaysBelowACutout`（竖着时窗口用默认的刘海模式，转横跟着换；刘海在键旁边的照旧铺过去）；设备上照跑（真的窗口和 insets）。
 
 ### LS-73 [P0] 鸿蒙：打拼音打到一半折叠、展开，编码还在
 - **前提**：鸿蒙，B0，折叠屏模拟器（Mate X7）。
