@@ -5,15 +5,17 @@
 package org.fcitx.fcitx5.android.input.voice
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Looper
 import android.provider.Settings
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.EngineNotices
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -21,19 +23,15 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
 import java.time.Duration
 
-/** The refusal opens the app's settings page only when the system refused with no dialog. */
+/** No rationale (Robolectric's default): the refusal opens the app's settings page only when the system refused with no dialog. */
 @RunWith(RobolectricTestRunner::class)
+@Config(application = FcitxApplication::class)
 class VoicePermissionActivityTest {
 
     private val app get() = RuntimeEnvironment.getApplication()
-
-    @Before
-    fun askedBefore() {
-        // asked before and no rationale (Robolectric's default): a refusal for good, if it comes back at once
-        app.getSharedPreferences("voice", Context.MODE_PRIVATE).edit().putBoolean("microphone_asked", true).commit()
-    }
 
     private fun started(): ActivityController<VoicePermissionActivity> {
         val c = Robolectric.buildActivity(VoicePermissionActivity::class.java).setup()
@@ -58,7 +56,7 @@ class VoicePermissionActivityTest {
     }
 
     @Test
-    fun aSecondAskRefusedAtOnceOpensTheSettings() {
+    fun anAskRefusedAtOnceOpensTheSettings() {
         val c = started()
         refuse(c.get())
         val settings = shadowOf(app).nextStartedActivity
@@ -67,12 +65,23 @@ class VoicePermissionActivityTest {
     }
 
     @Test
-    fun aDialogDismissedAfterAWhileOpensNothing() {
+    fun aDialogDismissedAfterAWhileOpensNothingAndIsSaidOnTheKeyboard() {
+        EngineNotices.forgetToldOnce()
+        val said = mutableListOf<String>()
+        EngineNotices.sayer = EngineNotices.Sayer { message, _ -> said.add(message) }
         val c = started()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
         refuse(c.get())
         assertNull(shadowOf(app).nextStartedActivity)
         assertTrue(c.get().isFinishing)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        assertEquals(listOf(app.getString(R.string.voice_permission_needed)), said)
+    }
+
+    @After
+    fun noKeyboard() {
+        EngineNotices.sayer = null
+        EngineNotices.forgetToldOnce()
     }
 
     @Test

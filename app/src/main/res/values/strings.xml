@@ -502,6 +502,8 @@
     <string name="voice_pause_playback">Pause playback while talking</string>
     <string name="voice_pause_playback_summary">Music and videos in other apps pause while you speak and go on afterwards</string>
     <string name="voice_input">Voice input</string>
+    <string name="voice_permission_needed">Voice input needs the microphone allowed first: phone Settings → Apps → Youmo IME → Permissions</string>
+    <string name="voice_permission_locked">Voice input works once the phone is unlocked</string>
     <string name="a11y_candidates_prev_page">Previous candidates</string>
     <string name="a11y_candidates_next_page">More candidates</string>
     <string name="a11y_filter_singles_off">Single characters only: off</string>
