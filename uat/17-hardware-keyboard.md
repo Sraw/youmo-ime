@@ -599,3 +599,67 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：四次都说「0 told something」，greeted 不是 0；前台打的字都对，写了密码的框里是字母。
 - **Rust**：youmo-desk 的 `tests::a_program_behind_is_told_nothing_of_the_one_in_front`、
   `tests::a_secret_field_in_front_is_not_told_of_behind`、`tests::a_program_gets_the_same_answers_whatever_another_typed_before`。
+
+## Windows 的设置窗口
+
+从 B0-Windows 开始，设置窗口从「中」的菜单 **设置…** 打开。设置窗口的字和安卓的一样由 `node --test win/settings/test/strings.test.mjs` 查；
+它问引擎的每一句由 youmo-desk 的 `manage::tests` 查，下面的条目看真窗口、真文件。
+
+### HK-W52 [P0] Windows：第一次打开，缺什么说什么，一个按钮一件
+- **前提**：`%LOCALAPPDATA%\Youmo` 删掉，输入法在系统的语言设置里移除；`youmo-engine.exe` 开着。
+- **操作**：开 `youmo-settings.exe`；点 **启用输入法**；点 **导入文字包**，先选一个文本文件，再选改了一个字节的文字包，再选好的；不重开记事本，在里面按 n i h a o 空格。
+- **预期**：首页两行都标着没做好；启用后说「已启用。按 Win+空格 切换到幽默输入法」，那一行变绿；两个坏文件都说为什么不行、什么都没改，文字包仍是「未导入」；好的说「文字包 v… 已导入，可以打字了」；记事本里出「你好」。没导入时在记事本里按键是字母，第一次会说缺文字包。
+- **Rust**：youmo-desk 的 `manage::tests::with_no_pack_the_settings_are_there_and_a_pack_read_is_opened_once_the_user_says_so`、
+  `blank::tests::no_key_is_taken_and_why_is_said_once_to_the_program_in_front`。
+
+### HK-W53 [P0] Windows：改了设置，下一个键就是新的
+- **前提**：B0-Windows；记事本和设置窗口都开着。
+- **操作**：候选窗页改成竖排、20 号字、每页 4 个、浅色主题换「国风·天青」，到记事本按 n i h a o；输入法页开五笔，排到第一；Ctrl+Shift 换到五笔打 w q；关掉「表情候选」再打 ni hao。
+- **预期**：不重开任何程序，候选窗竖着、字大、4 个一页、红底；五笔出「你」；没有挥手的表情。设置窗口关掉再开，改的都在。
+- **Rust**：youmo-desk 的 `manage::tests::a_setting_is_set_at_once_and_what_is_not_known_here_stays`。
+
+### HK-W54 [P1] Windows：学到的词能看、能搜、能删、能清
+- **前提**：B0-Windows；用全拼逐字打出「幽默鸭」两遍。
+- **操作**：用户词库页打开 **自动学到的词**，搜 youmo；删掉「幽默鸭」；**手动添加的词** 里添加「龘龘」配拼音 xx yy，再留空拼音；打开 **清空学到的** 看清单，取消；**清掉最近** 选 10 分钟。
+- **预期**：搜得到，删前问一句，删后打 youmoya 不再排在前面；拼音不对说「拼音和词对不上」、框不关，留空自动填；清单写明清掉什么、留下什么；清掉后这十分钟选过的次序没了，手动加的词还在。
+- **Rust**：youmo-desk 的 `manage::tests::words_are_listed_found_removed_and_cleared`。
+
+### HK-W55 [P0] Windows：设置窗口里打的不学
+- **前提**：B0-Windows。
+- **操作**：首页的试打框里打「你好」五遍；看用户词库各列表的数。
+- **预期**：照常出候选、上屏；各列表的数不变，导出的词库里没有这几次。
+- **Rust**：youmo-tip 的 `service/tests.rs` 里框自己说不要学（`IS_PRIVATE`）的几条；设置窗口的网页是无痕的，它的框都这样说。
+
+### HK-W56 [P0] 安卓和 Windows 之间备份恢复，词、短语、设置都一样
+- **前提**：安卓上有学到的词、固定的词、自定义短语、改过的设置（手机上才有的也改一个，比如长按时间）；**备份全部** 存成 A。
+- **操作**：Windows 上从 A 恢复（先看清单），**备份全部** 存成 B；安卓清空数据后从 B 恢复，再 **备份全部** 存成 C；`youmo-backup dump` 三个文件比一比。Windows 上再点 **撤销**。
+- **预期**：恢复前列出会换掉、合并、清空、跳过什么；A、B、C 的词、次数、短语、设置一样，只有安卓自己的文件 B 里没有，Windows 上不用的设置在 C 里还在；撤销后 Windows 上和恢复前一样。
+- **Rust**：youmo-desk 的 `manage::tests::a_phones_backup_comes_in_whole_is_undone_whole_and_goes_back_the_same`、youmo-backup 的 `tests/dump.rs`。
+
+### HK-W57 [P0] Windows：坏备份、带怪路径的备份都不动任何东西
+- **前提**：B0-Windows，有学到的词；几份从好备份改出来的：改一个字节、截断、条目名换成 `data/pinyin/C:x`、`data/pinyin/CON`、`data/../../x`、`…/customphrase:evil`、反斜杠的 `data\..\..\x`，一个条目改成符号链接，多一个清单里没有的 `C:x`。
+- **操作**：一个个从备份恢复。
+- **预期**：都说为什么不能用、没有恢复；设置、词、短语不变，数据目录外没有新文件。
+- **Rust**：youmo-backup 的 `tests/hostile.rs`、youmo-desk 的 `manage::tests::a_backup_that_is_not_whole_or_not_one_changes_nothing`。
+
+### HK-W58 [P0] Windows：恢复到一半结束引擎，不丢东西
+- **前提**：B0-Windows，有学到的词、短语。
+- **操作**：点 **恢复** 的同时在任务管理器里结束 `youmo-engine.exe`，试几次不同的时候；再打开设置窗口。
+- **预期**：要么全是恢复后的，要么全是恢复前的，没有一半一半；没做完的，备份页写着、能接着做或者放弃；词和短语一条不少。
+- **Rust**：youmo-desk 的 `manage::tests::killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before`。
+
+### HK-W59 [P0] Windows：别的程序连不上管理口
+- **前提**：B0-Windows；管道名从 `HKCU\Software\Youmo\Manage` 读到。
+- **操作**：`youmo-attack.exe user manage`、`low manage <管道名>`、`container manage <管道名>`；另一个普通用户跑 `user manage <管道名>`；把 `youmo-settings.exe` 拷到别的目录运行；以管理员身份运行设置窗口。
+- **预期**：没有一个得到回答：沙盒、低权限、别的用户打不开管道，同一用户的别的程序连上就断；沙盒和低权限读不到管道名，也加不了管道的另一端；拷走的设置程序、管理员的设置窗口说连不上，后一个说要用平常的方式打开。
+- **Rust**：youmo-engine-win 的 `manage::tests::only_the_settings_program_is_answered`、`manage::tests::nobody_adds_an_end`（在 Windows 上）。
+
+### HK-W60 [P1] Windows：设置窗口只有一个，菜单能打开到前面
+- **前提**：B0-Windows；没导入文字包时也来一遍。
+- **操作**：右键「中」点 **设置…**；窗口盖在别的程序后面时再点一次；快速输入（Ctrl+Shift+;）里选 **＋添加**。
+- **预期**：窗口开到最前；第二次还是那一个窗口；＋添加 打开它的快速输入页。
+
+### HK-W61 [P1] Windows：设置窗口深浅色、100% 到 200% 都看得清，不联网
+- **前提**：B0-Windows。
+- **操作**：系统换深色、浅色，缩放 100%、150%、200%，每一页翻一遍，窗口拉到最小；开着时用资源监视器看 `youmo-settings.exe` 和它的 `msedgewebview2.exe`。
+- **预期**：颜色马上跟着换；没有截断、重叠、要横着滚的；对比度够；没有任何连到外面的网络连接。

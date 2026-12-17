@@ -817,5 +817,5 @@ def hk70(d):
     return f"` {plain[:3]}；`jv {c[:3]}"
 
 # the Windows text service and the engine: in the test VM, by hand
-for _n in (*range(1, 13), *range(31, 52)):
+for _n in (*range(1, 13), *range(31, 62)):
     case(f"HK-W{_n:02}", needs="manual:Windows 虚拟机")(lambda d: None)
