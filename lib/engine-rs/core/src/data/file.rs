@@ -20,12 +20,12 @@ impl<'a> DataFile<'a> {
     pub const KIND_PINYIN: u32 = 1;
     pub const KIND_ENGLISH: u32 = 3;
 
-    const MAGIC: &'static [u8; 8] = b"FCITXIME";
+    pub(super) const MAGIC: &'static [u8; 8] = b"FCITXIME";
     const HEADER_BYTES: usize = 24;
     const ENTRY_BYTES: usize = 24;
     // capped, not just bounded by the file's size: a crafted file could declare millions
     const MAX_SECTIONS: u32 = 256;
-    const MAX_META_BYTES: usize = 64 * 1024;
+    pub(super) const MAX_META_BYTES: usize = 64 * 1024;
 
     /// [verify] checks every section's CRC, which bounds checks cannot: flipped bits pass them.
     pub fn open(buf: &'a [u8], kind: u32, kind_version: u32, verify: bool) -> Result<Self> {

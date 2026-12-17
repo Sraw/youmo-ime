@@ -5,15 +5,17 @@
 //! file the engine maps. The app keeps the files, its threads and what it shows.
 
 use crate::listener::Opened;
-use crate::owner::map_opened;
+use crate::owner::{map_opened, map_region};
 use std::collections::HashMap;
 use std::fmt;
 use std::fs::File;
-use std::io::{self, BufReader, BufWriter, Read, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Read, Write};
+use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 use youmo_engine::PinyinData;
 use youmo_engine::data::{Bytes, DataFile};
 use youmo_engine::phrase::kt_lines;
+use youmo_engine::text::charset::Charset;
 use youmo_engine::user::dictionary_compiler::{self, CANCELLED, Compiler};
 use youmo_engine::user::dictionary_file::{DictionaryFile, VERSION};
 use youmo_engine::user::dictionary_format::{self, AnalyseError, Analysis, Cancelled, GuessFailure, Options};
@@ -87,7 +89,7 @@ pub enum RsGuessed {
 
 #[uniffi::export(with_foreign)]
 pub trait DictionaryWork: Send + Sync {
-    /// Told how far the work is, 0 to 1; false stops it.
+    /// Told how far the work is, 0 to 1 (a compile: [DictionaryCompile::finish]); false stops it.
     fn went(&self, share: f32) -> bool;
     fn guess(&self, texts: Vec<String>) -> RsGuessed;
 }
@@ -167,10 +169,20 @@ pub fn dictionary_analyse(
     }
 }
 
+// not read in: a libime file's words may take more than its size beside it
+fn mapped(file: &str) -> io::Result<Bytes> {
+    let opened = File::open(file)?;
+    let length = opened.metadata()?.len();
+    if length == 0 {
+        return Ok(Bytes::Owned(Vec::new()));
+    }
+    map_region(opened, 0, length, file)
+}
+
 /// A 搜狗 `.scel` ([sogou]) or a libime `.dict` as a text dictionary's lines, written to [out].
 #[uniffi::export]
 pub fn dictionary_text(file: String, sogou: bool, out: String) -> Result<()> {
-    let bytes = std::fs::read(&file).map_err(io(&file))?;
+    let bytes = mapped(&file).map_err(io(&file))?;
     let mut w = BufWriter::new(File::create(&out).map_err(io(&out))?);
     if sogou {
         scel::write_text_dictionary(&bytes, &mut w).map_err(io(&file))?;
@@ -209,11 +221,26 @@ pub fn dictionary_lines(lines: Vec<String>) -> Vec<String> {
 /// An export of the user dictionary at [file], its words written to [out] as the base takes them.
 #[uniffi::export]
 pub fn export_as_dictionary(file: String, out: String) -> Result<()> {
-    let bytes = std::fs::read(&file).map_err(io(&file))?;
-    let text = word_lists::decode(&bytes);
+    let mut open = || Ok(Box::new(File::open(&file)?) as _);
+    let charset = word_list_files::charset(&mut open).map_err(io(&file))?;
     let mut w = BufWriter::new(File::create(&out).map_err(io(&out))?);
-    let lines = kt_lines(&text).into_iter().map(String::from);
-    word_list_files::base_lines(lines).try_for_each(|l| writeln!(w, "{l}")).and_then(|_| w.flush()).map_err(io(&out))
+    let mut unread = None;
+    let lines: Box<dyn Iterator<Item = String>> = if charset == Charset::Utf8 {
+        // as this app writes one: a line at a time, whatever its size
+        let mut input = BufReader::new(File::open(&file).map_err(io(&file))?);
+        let unread = &mut unread;
+        Box::new(std::iter::from_fn(move || {
+            let mut line = String::new();
+            let read = input.read_line(&mut line).map_err(|e| *unread = Some(e)).ok()?;
+            (read > 0).then_some(line)
+        }))
+    } else {
+        Box::new(std::iter::once(word_lists::decode(&std::fs::read(&file).map_err(io(&file))?)))
+    };
+    let lines = lines.flat_map(|text| kt_lines(&text).into_iter().map(String::from).collect::<Vec<_>>());
+    let written = word_list_files::base_lines(lines).try_for_each(|l| writeln!(w, "{l}")).and_then(|_| w.flush());
+    unread.map_or(Ok(()), |e| Err(io(&file)(e)))?;
+    written.map_err(io(&out))
 }
 
 /// A text file's characters, whichever encoding it is in: a BOM's, UTF-8, else GB18030.
@@ -249,6 +276,7 @@ pub struct RsCompiledFile {
 }
 
 /// How [text] scores at each reading the compiled file at [path] has it by; none where it has it not, or there is no file.
+/// For the app's tests alone: it reads the file whole.
 #[uniffi::export]
 pub fn dictionary_scores(path: String, text: String) -> Vec<f32> {
     let Ok(bytes) = std::fs::read(&path) else { return Vec::new() };
@@ -322,10 +350,11 @@ fn finished() -> DictionaryError {
 
 #[uniffi::export]
 impl DictionaryCompile {
+    /// Of the sources of those [names], into the file [dest].
     #[uniffi::constructor]
-    pub fn new(names: Vec<String>) -> Arc<Self> {
+    pub fn new(names: Vec<String>, dest: String) -> Arc<Self> {
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
-        Arc::new(DictionaryCompile { compiler: Mutex::new(Some(Compiler::new(&names))) })
+        Arc::new(DictionaryCompile { compiler: Mutex::new(Some(Compiler::beside(&names, Path::new(&dest)))) })
     }
 
     /// Whole lines of the source of that place among the names.
@@ -336,10 +365,10 @@ impl DictionaryCompile {
         })
     }
 
-    /// The file written to [dest], whole or not at all.
+    /// The file at its place, whole or not at all; [work] is told 0 to 1 of the words merged, then 1 to 2 of the file
+    /// written.
     pub fn finish(
         &self,
-        dest: String,
         stamp: String,
         base: Option<Arc<DictionaryBase>>,
         fingerprint: String,
@@ -349,14 +378,48 @@ impl DictionaryCompile {
         let data = base.as_ref().map(|b| PinyinData::open(&b.bytes, false)).transpose().map_err(damaged)?;
         let has = data.as_ref().map(|d| dictionary_compiler::in_base(d));
         let in_base = |text: &[u16], path: &[i32]| has.as_ref().is_some_and(|h| h(text, path));
-        let made =
-            compiler.finish(&stamp, &fingerprint, &in_base, &mut |share| work.went(share)).map_err(compile_error)?;
-        let temp = format!("{dest}.tmp");
-        let written = File::create(&temp).and_then(|mut f| f.write_all(&made.bytes).and_then(|_| f.sync_all()));
-        written.and_then(|_| std::fs::rename(&temp, &dest)).map_err(|e| {
-            let _ = std::fs::remove_file(&temp);
-            io(&dest)(e)
-        })?;
-        Ok(RsMade { words: made.words, in_base: made.in_base, unread: made.unread })
+        let made = compiler.finish(&stamp, &fingerprint, &in_base, &mut |share| work.went(share));
+        made.map(|m| RsMade { words: m.words, in_base: m.in_base, unread: m.unread }).map_err(compile_error)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // [content] exported as a dictionary: its lines
+    fn exported(name: &str, content: &[u8]) -> Vec<String> {
+        let dir = std::env::temp_dir().join(format!("youmo-export-{}-{name}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (file, out) = (dir.join("in").display().to_string(), dir.join("out").display().to_string());
+        std::fs::write(&file, content).unwrap();
+        export_as_dictionary(file, out.clone()).unwrap();
+        let lines = std::fs::read_to_string(&out).unwrap().lines().map(String::from).collect();
+        std::fs::remove_dir_all(&dir).unwrap();
+        lines
+    }
+
+    #[test]
+    fn an_exports_words_read_the_same_whichever_its_charset_and_line_ends() {
+        let text = "你好 ni'hao 100\n\n绿 lv 3\n";
+        let words = exported("lf", text.as_bytes());
+        assert_eq!(words.len(), 2, "{words:?}");
+        assert_eq!(exported("crlf", text.replace('\n', "\r\n").as_bytes()), words);
+        assert_eq!(exported("cr", text.replace('\n', "\r").as_bytes()), words);
+        assert_eq!(exported("bom", format!("\u{feff}{}", text.trim_end()).as_bytes()), words);
+        let utf16: Vec<u8> = "\u{feff}".encode_utf16().chain(text.encode_utf16()).flat_map(u16::to_le_bytes).collect();
+        assert_eq!(exported("utf16", &utf16), words);
+    }
+
+    #[test]
+    fn an_empty_libime_file_is_damaged_not_unread() {
+        let file = std::env::temp_dir().join(format!("youmo-empty-{}.dict", std::process::id()));
+        std::fs::write(&file, []).unwrap();
+        let out = file.with_extension("out").display().to_string();
+        let read = dictionary_text(file.display().to_string(), false, out.clone());
+        assert!(matches!(read, Err(DictionaryError::Damaged { .. })), "{read:?}");
+        for f in [file.display().to_string(), out] {
+            std::fs::remove_file(f).unwrap();
+        }
     }
 }
