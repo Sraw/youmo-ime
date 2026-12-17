@@ -38,7 +38,10 @@ object QuickPhraseManager {
     }
 
     private fun changing(dir: File): RustQuickPhrases {
-        fun file(name: String) = File(dir, name).takeIf { it.isFile }
+        fun file(name: String) = File(dir, name).takeIf {
+            // a stat the external storage fails reads as no file, and the change would be written over the user's: trust a listing
+            it.isFile || dir.list()?.contains(name) == true && throw IOException("cannot read $it")
+        }
         return RustQuickPhrases(file(QuickPhraseBook.MINE)?.readBytes(), file(QuickPhraseBook.USED)?.readText())
     }
 
