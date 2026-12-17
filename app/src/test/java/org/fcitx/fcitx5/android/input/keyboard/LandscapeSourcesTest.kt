@@ -22,6 +22,8 @@ class LandscapeSourcesTest {
             .sorted().toList()
         assertEquals(
             listOf(
+                // the window under a cutout beside the keys: the display as it is turned, not the keyboard's shape
+                "input/FcitxInputMethodService.kt",
                 "input/keyboard/KeyboardArea.kt",
                 // the theme page's own two columns, not the keyboard's shape
                 "ui/main/settings/theme/ThemeFragment.kt",
