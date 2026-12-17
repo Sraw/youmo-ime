@@ -59,9 +59,13 @@ impl Room {
         room
     }
 
-    fn hello(&mut self, connection: u32, client: u64) {
+    // the mode it is greeted with
+    fn hello(&mut self, connection: u32, client: u64) -> bool {
         let request = Request::Hello { proto: PROTO, client, version: String::new() };
-        assert!(matches!(self.say(connection, request), Some(Answer::Welcome { .. })));
+        match self.say(connection, request) {
+            Some(Answer::Welcome { proto: PROTO, version, chinese, notes: false }) if version == "0.8.0" => chinese,
+            other => panic!("{other:?}"),
+        }
     }
 
     fn say(&mut self, connection: u32, request: Request) -> Option<Answer> {
@@ -1013,9 +1017,83 @@ fn a_secret_field_in_front_is_not_told_of_behind() {
     let mut r = Room::new("desk-secret-spy");
     r.hello(2, 22);
     r.front = Some(1);
+    let menu = r.say(2, Request::Menu);
     r.shown(1, told(7, true, false));
+    assert_eq!(r.say(2, Request::Menu), menu);
     assert!(r.shown(2, Request::Mode { context: None, chinese: true }).chinese);
     assert!(r.shown(2, told(3, false, false)).chinese);
+    assert!(r.hello(2, 22), "on the same connection");
+    assert!(r.hello(3, 33), "and on another");
+    // nor is English told of as anything else
+    r.shown(1, told(7, false, false));
+    r.press(7, QUICK, KeyStates::CTRL | KeyStates::SHIFT, false);
+    assert_eq!(r.say(2, Request::Menu), menu);
+    r.shift(7);
+    r.shown(1, told(7, true, false));
+    assert!(!r.hello(2, 22));
+}
+
+// taking the field tells nothing of what was typed in the one before, not even how much
+#[test]
+fn a_program_gets_the_same_answers_whatever_another_typed_before() {
+    let mut r = Room::new("desk-after");
+    r.hello(2, 22);
+    let ask = |r: &mut Room| {
+        let key = |c: char| Key { sym: c as i32, time_ms: 1, ..Key::default() };
+        let mut all = vec![r.shown(2, told(1, false, true))];
+        all.extend("nihao".chars().map(|c| r.shown(2, Request::Key { context: 1, key: key(c) })));
+        all.push(r.shown(2, Request::Hold { context: 1, page: all[5].page, index: 0 }));
+        all.push(r.shown(2, Request::Choose { context: 1, page: all[6].page, row: u32::MAX }));
+        all.push(r.shown(2, Request::Key { context: 1, key: key(' ') }));
+        all.extend(".\"'1.\x08".chars().map(|c| r.shown(2, Request::Key { context: 1, key: key(c) })));
+        all.push(r.shown(2, Request::Focus { context: None, field: Kind::default() }));
+        assert!(all[6].card.is_some() && !all[8].commit.is_empty());
+        all
+    };
+    // its own number goes on from one time to the next, as much whatever is between
+    let on = ask(&mut r)[1].page.abs_diff(ask(&mut r)[1].page);
+    for typed in ["n ", "nihao ", "shi=", "\"", "'", "shi", "ni h", "12", "ni\u{ff08}"] {
+        let before = ask(&mut r);
+        r.shown(1, told(7, false, true));
+        r.press(7, SHIFTS[0], 0, false);
+        r.typed(7, typed);
+        r.typed(7, "nihao");
+        let mut after = ask(&mut r);
+        for (a, b) in after.iter_mut().zip(&before).filter(|(a, _)| a.page > 0) {
+            assert_eq!(a.page - b.page, on, "{typed}");
+            a.page = b.page;
+        }
+        assert_eq!(after, before, "{typed}");
+    }
+}
+
+#[test]
+fn a_page_of_before_a_break_is_none_of_after_it() {
+    let mut r = Room::new("desk-page-break");
+    r.shown(1, told(7, false, false));
+    let old: Vec<_> = "shi".chars().map(|c| r.tap(7, c as i32).page).collect();
+    r.hello(1, 11);
+    r.shown(1, told(7, false, false));
+    for c in "nihao".chars() {
+        assert!(!old.contains(&r.tap(7, c as i32).page));
+    }
+}
+
+// a program the user is in has what another typed neither put in nor kept
+#[test]
+fn turning_the_mode_or_the_menu_lets_go_of_anothers_field() {
+    let asks =
+        [Request::Mode { context: None, chinese: true }, Request::MenuPick { context: None, id: "engine-x".into() }];
+    for ask in asks {
+        let mut r = Room::new("desk-turned");
+        r.hello(2, 22);
+        r.front = Some(1);
+        r.shown(1, told(7, false, false));
+        r.typed(7, "nihao");
+        r.front = Some(2);
+        r.shown(2, ask.clone());
+        assert!(r.desk.focus.is_none() && r.desk.rests(), "{ask:?}");
+    }
 }
 
 #[test]
@@ -1026,12 +1104,23 @@ fn the_menu_is_only_for_the_program_the_user_is_in() {
         Some(Answer::Menu(l)) => l.iter().any(|l| l.label == "繁體" && l.checked),
         other => panic!("{other:?}"),
     };
-    let turn = |r: &mut Room| r.shown(1, Request::MenuPick { context: None, id: "chttrans".into() });
-    turn(&mut r);
-    assert!(!on(&mut r));
-    r.front = Some(1);
-    turn(&mut r);
-    assert!(on(&mut r));
+    let turn = |r: &mut Room, context| r.shown(1, Request::MenuPick { context, id: "chttrans".into() });
+    for context in [None, Some(7)] {
+        r.front = Some(2);
+        turn(&mut r, context);
+        assert!(!on(&mut r), "{context:?}");
+        // nor with a field of its own, whose code stays
+        r.shown(1, told(7, false, false));
+        r.typed(7, "ni");
+        assert_eq!(turn(&mut r, context).preedit, "ni");
+        assert!(!on(&mut r), "{context:?}");
+        r.shown(1, Request::Focus { context: None, field: Kind::default() });
+        r.front = Some(1);
+        turn(&mut r, context);
+        assert!(on(&mut r), "{context:?}");
+        turn(&mut r, context);
+        r.shown(1, Request::Focus { context: None, field: Kind::default() });
+    }
 }
 
 #[test]

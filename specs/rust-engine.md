@@ -717,7 +717,7 @@ per line.
   was told is taken. Its tests walk `parity/keys/hardware-keys-in.txt` and random typing against `hardware_key` alone, in
   every input method, with the toggles, the keypad, quick input and settings changed in the middle. A program that is not
   in front cannot take the field from the one that is, and whoever does not hold it is told the mode and nothing else,
-  and a code stops at 256 characters. A field is told of with its kind (`wire`'s `Field`): in a secret one every key is
+  when it greets too (not that the field in front is secret), and a code stops at 256 characters. A field is told of with its kind (`wire`'s `Field`): in a secret one every key is
   the program's, in a private one, in one never told of, and in a program the user is not in, nothing is learned. `Mode`
   sets 中 or 英 from outside the keys, but not while a secret field is typed in. The keys a desktop has of its own are
   `Shortcuts::Shift`'s, each with its repeats and release: Shift+Delete with a candidate highlighted is always taken, as
@@ -725,8 +725,8 @@ per line.
   the system's here; Shift+Space with nothing typed turns full width. The words that may follow have no numbers, as a
   digit types itself. A candidate held (`Hold`) has the phone's card of it (`card.rs`, from `typist`'s menu) in the
   candidates' place until a row ends it, Esc or any other key; a program copies by itself, so the rows that copy are
-  left out. What is on show has a number (`Shown.page`), which a click gives back: one on what is there no more does
-  nothing. `Menu` is the mode's menu by the clock: the input methods, full width, 繁體, Chinese marks; a line of it counts
+  left out. What is on show has a number (`Shown.page`), counted for each program by itself, which a click gives back:
+  one on what is there no more does nothing. `Menu` is the mode's menu by the clock: the input methods, full width, 繁體, Chinese marks; a line of it counts
   only from the program the user is in. `look.rs` gives the candidate window's colours from the theme the settings name,
   by the same cascade as the phone's bar (`scene`'s `BarLook`): the paper is the ground the bar stands on there, the
   highlighted candidate is filled as in Android's window for a hardware keyboard, and colours that cannot be read on it
