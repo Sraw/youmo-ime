@@ -2,9 +2,11 @@
 //! program asks it. Only one field is typed in at a time, so there is one [Typist]; a field that takes over starts
 //! clean. What each request means is in [youmo_wire::message].
 
+pub mod blank;
 mod card;
 pub mod home;
 pub mod look;
+pub mod manage;
 pub mod pace;
 pub mod packs;
 pub mod settings;
@@ -91,6 +93,8 @@ pub struct Desk {
     look: Look,
     // on show in the candidates' place
     card: Option<Held>,
+    // a page of the settings asked for
+    opens_settings: Option<&'static str>,
 }
 
 impl Desk {
@@ -117,6 +121,7 @@ impl Desk {
             tip: String::new(),
             look: Look::default(),
             card: None,
+            opens_settings: None,
         };
         desk.set(Settings::default())?;
         Ok(desk)
@@ -128,6 +133,7 @@ impl Desk {
         self.typist.set_options(&self.level, &settings.options)?;
         self.level_waits = false;
         self.typist.set_use_habits(settings.use_habits)?;
+        self.typist.set_auto_backup(settings.auto_backup)?;
         let there = self.all_methods();
         let (mut methods, not): (Vec<_>, Vec<_>) = settings.methods.iter().cloned().partition(|m| there.contains(m));
         let mut wrong: Vec<_> = not.iter().map(|m| format!("{}: no {m} here", settings::METHODS)).collect();
@@ -298,7 +304,10 @@ impl Desk {
             Request::Pick { .. } if self.kind().secret => Ok(Shown::default()),
             Request::Pick { context, page, index } if self.focus == Some((id, *context)) => {
                 match self.on_page(*page, *index).filter(|_| self.card.is_none()) {
-                    Some((index, text)) => self.typist.pick(index, &text, self.learns()).map(|r| shown(r, true)),
+                    Some((index, text)) => self.typist.pick(index, &text, self.learns()).map(|r| {
+                        self.adds(&r);
+                        shown(r, true)
+                    }),
                     None => Ok(self.now()),
                 }
             }
@@ -602,11 +611,19 @@ impl Desk {
             return Ok(Shown { taken: true, ..switched.map_or_else(|| self.now(), |r| shown(r, true)) });
         }
         let (reply, taken) = self.typist.hardware_key(key.sym, key.states, key.up, self.learns())?;
+        self.adds(&reply);
         let mut out = shown(reply, taken);
         if let Some(before) = switched {
             out.commit.insert_str(0, &before.commit);
         }
         Ok(out)
+    }
+
+    // quick input's ＋添加: one is written on the settings' page
+    fn adds(&mut self, r: &Reply) {
+        if r.add_phrase {
+            self.opens_settings = Some("quick");
+        }
     }
 
     fn now(&self) -> Shown {
@@ -659,11 +676,20 @@ impl Desk {
             out.push(MenuLine::default());
             out.extend(toggles);
         }
+        out.extend([MenuLine::default(), settings_line()]);
         out
+    }
+
+    /// The page of the settings asked for since the last look: `home`, or `quick` for one of quick input's own.
+    pub fn opens_settings(&mut self) -> Option<&'static str> {
+        self.opens_settings.take()
     }
 
     fn menu_pick(&mut self, id: &str) -> Result<Shown, String> {
         self.card = None;
+        if id == SETTINGS {
+            self.opens_settings = Some("home");
+        }
         if self.methods.iter().any(|m| m == id) {
             let reply = if id == self.typist.method() { None } else { self.switch_to(id.to_owned())? };
             return Ok(reply.map_or_else(|| self.now(), |r| shown(r, false)));
@@ -696,7 +722,15 @@ const HIGH: &str = "HIGH";
 // the mode's menu's, after the input methods
 const TOGGLES: [(&str, &str); 3] = [(FullWidth::ACTION, "全角"), ("chttrans", "繁體"), ("punctuation", "中文标点")];
 
-fn name(method: &str) -> String {
+/// The menu's line that opens the settings program.
+pub const SETTINGS: &str = "settings";
+
+fn settings_line() -> MenuLine {
+    MenuLine { id: SETTINGS.into(), label: "设置…".into(), ..MenuLine::default() }
+}
+
+/// An input method's, as the menu and the settings have it.
+pub(crate) fn name(method: &str) -> String {
     let known = [(im::PINYIN, "拼音"), (im::SHUANGPIN, "双拼")];
     let all = known.iter().chain(&TABLES);
     all.clone().find(|n| n.0 == method).map_or(method, |n| n.1).to_owned()

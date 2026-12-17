@@ -892,8 +892,18 @@ fn the_modes_menu_has_the_input_methods_and_the_toggles() {
     let labels: Vec<_> = all.iter().map(|l| (&*l.label, l.one_of)).collect();
     assert_eq!(
         labels,
-        [("拼音", true), ("五笔", true), ("", false), ("全角", false), ("繁體", false), ("中文标点", false)]
+        [
+            ("拼音", true),
+            ("五笔", true),
+            ("", false),
+            ("全角", false),
+            ("繁體", false),
+            ("中文标点", false),
+            ("", false),
+            ("设置…", false)
+        ]
     );
+    assert_eq!(r.desk.opens_settings(), None);
     assert_eq!(on(&all), "拼音 中文标点");
     let pick = |r: &mut Room, id: &str| r.shown(1, Request::MenuPick { context: Some(7), id: id.into() });
     r.typed(7, "ni");
@@ -902,7 +912,7 @@ fn the_modes_menu_has_the_input_methods_and_the_toggles() {
     assert_eq!(on(&menu(&mut r)), "五笔 中文标点");
     r.shift(7);
     let english = menu(&mut r);
-    assert_eq!((english.len(), &*on(&english)), (2, "五笔"));
+    assert_eq!((english.len(), &*on(&english)), (4, "五笔"));
     assert!(pick(&mut r, "engine-pinyin").chinese);
     pick(&mut r, "fullwidth");
     pick(&mut r, "chttrans");
@@ -912,6 +922,8 @@ fn the_modes_menu_has_the_input_methods_and_the_toggles() {
         pick(&mut r, id);
     }
     assert_eq!(on(&menu(&mut r)), "拼音 全角 繁體 中文标点");
+    pick(&mut r, SETTINGS);
+    assert_eq!((r.desk.opens_settings(), r.desk.opens_settings()), (Some("home"), None));
 }
 
 #[test]
@@ -1159,4 +1171,16 @@ fn a_click_on_what_is_shown_no_more_does_nothing() {
     r.tap(7, 0xff1b);
     let now = r.shown(1, told(7, false, false));
     assert_eq!(r.shown(1, pick(now.page, 1)).commit, second.candidates[1].text);
+}
+
+#[test]
+fn quick_inputs_adding_opens_the_settings() {
+    let mut r = Room::new("desk-quick-add");
+    r.shown(1, told(7, false, false));
+    let held = KeyStates::CTRL | KeyStates::SHIFT;
+    let open = r.press(7, ';' as i32, held, false);
+    let at = open.candidates.iter().position(|c| c.text == "＋添加").unwrap();
+    assert_eq!(r.desk.opens_settings(), None);
+    r.shown(1, Request::Pick { context: 7, page: open.page, index: at as u32 });
+    assert_eq!(r.desk.opens_settings(), Some("quick"));
 }

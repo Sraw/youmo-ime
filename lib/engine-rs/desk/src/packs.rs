@@ -7,7 +7,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use youmo_os_file::rename;
 use youmo_pack::manifest::{Manifest, PackKind};
-use youmo_pack::shelf::{Checker, Status};
+use youmo_pack::shelf::{Checker, Checking, Refusal, Status};
 
 pub const DROPPED: &str = "text.youmopack";
 const CURRENT: &str = "current";
@@ -15,11 +15,24 @@ const PART: &str = "text.part";
 
 /// The pack in use in `dir`, its signature checked again; Ok(None) where there is none.
 pub fn current(checker: &Checker, dir: &Path) -> Result<Option<PathBuf>, String> {
-    let Ok(name) = fs::read_to_string(dir.join(CURRENT)) else { return Ok(None) };
-    let Some(path) = ours(OsStr::new(name.trim())).then(|| dir.join(name.trim())) else {
-        return Err(format!("{CURRENT}: not a pack's name"));
-    };
+    let Some(path) = named(dir)? else { return Ok(None) };
     manifest(checker, &path).map(|_| Some(path.clone())).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+fn named(dir: &Path) -> Result<Option<PathBuf>, String> {
+    let Ok(name) = fs::read_to_string(dir.join(CURRENT)) else { return Ok(None) };
+    let name = name.trim();
+    if ours(OsStr::new(name)) { Ok(Some(dir.join(name))) } else { Err(format!("{CURRENT}: not a pack's name")) }
+}
+
+/// The pack in use, as a page tells of it.
+pub fn status(checker: &Checker, dir: &Path) -> Status {
+    let Ok(Some(path)) = named(dir) else { return Status::Missing };
+    match checker.installed(&path) {
+        Ok(m) => checker.judge(&m),
+        // its name alone is left
+        Err(_) => Status::Missing,
+    }
 }
 
 /// The pack at [DROPPED] checked whole and written beside the others, not in use yet. `older`: one older than the pack
@@ -27,9 +40,6 @@ pub fn current(checker: &Checker, dir: &Path) -> Result<Option<PathBuf>, String>
 pub fn receive(checker: &Checker, dir: &Path, older: bool) -> Result<PathBuf, String> {
     let checking = checker.begin(&dir.join(DROPPED)).map_err(|e| format!("{e:?}"))?;
     let new = checking.manifest();
-    if new.kind != PackKind::Text {
-        return Err("a voice pack, not the text pack".into());
-    }
     if !older
         && let Ok(Some(path)) = current(checker, dir)
         && let Ok(old) = manifest(checker, &path)
@@ -37,15 +47,28 @@ pub fn receive(checker: &Checker, dir: &Path, older: bool) -> Result<PathBuf, St
     {
         return Err(format!("version {} is older than {}, in use", new.version, old.version));
     }
+    take(checking, dir).map_err(|e| format!("{e:?}"))
+}
+
+/// The pack being checked read through and written beside the others, not in use yet.
+pub fn take(checking: Checking, dir: &Path) -> Result<PathBuf, Refusal> {
+    if checking.manifest().kind != PackKind::Text {
+        return Err(Refusal::NotAPack("a voice pack, not the text pack".into()));
+    }
     let part = dir.join(PART);
-    let written = checking.write_to(&part).map_err(|e| format!("{e:?}"))?;
-    let to = dir.join(format!("text-{}.youmopack", &written.content_sha256()[..12]));
+    let written = checking.write_to(&part)?;
+    let to = dir.join(file_name(&written));
     // the same pack again may be the one an engine has open: the rename is over it
     rename(&part, &to).map_err(|e| {
         let _ = fs::remove_file(&part);
-        format!("{}: {e}", to.display())
+        Refusal::Unreadable(e.to_string())
     })?;
     Ok(to)
+}
+
+/// The name a pack of these contents has here.
+pub fn file_name(m: &Manifest) -> String {
+    format!("text-{}.youmopack", &m.content_sha256()[..12])
 }
 
 /// `pack`, which an engine opened, is the one in use from now on. `done`: so is the one at [DROPPED] with, taken already.

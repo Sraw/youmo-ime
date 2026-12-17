@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 serde_json = "1"
+youmo-backup = { path = "../backup" }
 youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
 youmo-host = { path = "../host" }

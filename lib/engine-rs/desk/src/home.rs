@@ -6,14 +6,16 @@
 //! host-config/   繁體 and full-width marks as last set
 //! host-data/     quick input's own entries
 //! themes/        the user's themes, a folder each
+//! layouts/       a phone's, for a backup to go back with
 //! settings.json  [settings](crate::settings), with settings-keys.txt to look in
 //! ```
 
 use crate::look;
 use crate::packs;
 use crate::settings::{self, Settings};
+use serde_json::{Map, Value as Json};
 use std::fs;
-use std::io::{self, ErrorKind, Read};
+use std::io::{self, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
@@ -27,11 +29,19 @@ use youmo_themes::{THEME_XML, THEME_XML_BYTES, valid_id};
 use youmo_typist::host::{CHAR_SELECT, OPENCC};
 use youmo_typist::opener::Opener;
 use youmo_typist::typist::{Typist, lock_user_dir};
+use youmo_typist::word_files::MAX_WORDS;
 use youmo_wire::message::Look;
 use youmo_zip::ZipStream;
 
 const SETTINGS: &str = "settings.json";
 const GUIDE: &str = "settings-keys.txt";
+// what a restore left the engine to take in
+const STASH: &str = "learn.restore";
+
+/// The user's own texts under `host-data/`, as [Typist::set_additions] takes them.
+pub const PHRASES: &str = "pinyin/customphrase";
+pub const COMMON_WORDS: &str = "pinyin/commonwords.txt";
+pub const RARE_CHARS: &str = "pinyin/rarechars.txt";
 
 /// What the app has and the pack lacks, by its name in a pack; each a file of its last part's name in the app's folder.
 pub const LENT: [&str; 7] = [
@@ -70,7 +80,7 @@ pub struct Home {
 impl Home {
     /// `app`: where [LENT] lie, and the built-in themes' packs.
     pub fn new(root: &Path, app: &Path, checker: Checker) -> io::Result<Home> {
-        for dir in ["packs", "engine", "host-config", "host-data"] {
+        for dir in ["packs", "engine", "host-config", "host-data", "themes"] {
             fs::create_dir_all(root.join(dir))?;
         }
         let text = |dir: &str| root.join(dir).to_string_lossy().into_owned();
@@ -147,6 +157,7 @@ impl Home {
             Some(((*name).to_owned(), file, 0, length))
         });
         let user = self.learning();
+        let restored = fs::read_dir(user.join(STASH)).is_ok_and(|mut d| d.next().is_some());
         let typist = self
             .opener
             .open_within(file, 0, size, &name, lent.collect(), Some(&user), offset_ms, wait)?
@@ -154,9 +165,12 @@ impl Home {
         let left = std::mem::take(&mut self.unkept);
         let _ = self.write(left);
         // files that do not read now are not written over either ([Home::keep])
-        let mut files = self.phrases.files().unwrap_or_default();
-        files.extend(self.confs.files());
-        typist.set_files(&files)?;
+        self.tell(&typist)?;
+        self.add(&typist)?;
+        if restored && typist.keeps() {
+            // too many imported words: those left over go the next time
+            let _ = typist.trim_restored(&user, MAX_WORDS);
+        }
         let dir = self.packs();
         // one put in since stays to be looked at
         packs::settle(&dir, pack, seen(&dir.join(packs::DROPPED)) == self.dropped)?;
@@ -164,6 +178,28 @@ impl Home {
             self.tried = None;
         }
         Ok(typist)
+    }
+
+    /// The user's phrases and words of the host's files told to `typist`.
+    pub fn add(&self, typist: &Typist) -> Result<(), String> {
+        let text = |name| self.text(name).unwrap_or_default();
+        typist.set_additions(&text(PHRASES), &text(COMMON_WORDS), &text(RARE_CHARS))
+    }
+
+    /// One of the texts above; empty where there is none.
+    pub fn text(&self, name: &str) -> io::Result<String> {
+        match fs::read(self.host_data().join(name)) {
+            Ok(bytes) => String::from_utf8(bytes).map_err(|_| ErrorKind::InvalidData.into()),
+            Err(e) if e.kind() == ErrorKind::NotFound => Ok(String::new()),
+            Err(e) => Err(e),
+        }
+    }
+
+    /// [Home::text] written.
+    pub fn put_text(&self, name: &str, text: &str) -> io::Result<()> {
+        let path = self.host_data().join(name);
+        path.parent().map_or(Ok(()), fs::create_dir_all)?;
+        put(&path, text)
     }
 
     /// What a key changed of the host's files, written; what cannot be is tried again with a later one.
@@ -231,25 +267,86 @@ impl Home {
         })
     }
 
+    /// settings.json's lines, those not known here too; none where there is no file, Err where it does not read, as it
+    /// is then not to be written over.
+    pub fn stored(&self) -> Result<Map<String, Json>, String> {
+        match fs::read(self.root.join(SETTINGS)) {
+            Ok(bytes) => settings::object(&bytes),
+            Err(e) if e.kind() == ErrorKind::NotFound => Ok(Map::new()),
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    /// `all` as settings.json, seen as a change by [Home::settings].
+    pub fn store(&mut self, all: &Map<String, Json>) -> io::Result<()> {
+        put(&self.root.join(SETTINGS), &settings::file(all))?;
+        self.settings = None;
+        Ok(())
+    }
+
+    /// A settings.json that does not read, put by under a name nothing has; what that is.
+    pub fn put_by(&mut self) -> io::Result<String> {
+        let free = |n: u32| format!("settings-{n}.old.json");
+        let name = (1..).map(free).find(|n| !self.root.join(n).exists()).unwrap_or_default();
+        rename(self.root.join(SETTINGS), self.root.join(&name))?;
+        self.settings = None;
+        Ok(name)
+    }
+
     /// The list of settings beside settings.json, for a person editing it.
     pub fn guide(&self, methods: &[String]) -> io::Result<()> {
         let (path, text) = (self.root.join(GUIDE), settings::guide(methods));
         if fs::read(&path).is_ok_and(|old| old == text.as_bytes()) { Ok(()) } else { put(&path, &text) }
     }
 
-    fn packs(&self) -> PathBuf {
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    pub(crate) fn packs(&self) -> PathBuf {
         self.root.join("packs")
     }
 
-    fn learning(&self) -> PathBuf {
+    pub(crate) fn learning(&self) -> PathBuf {
         self.root.join("engine")
+    }
+
+    pub(crate) fn host_data(&self) -> PathBuf {
+        self.root.join("host-data")
+    }
+
+    pub(crate) fn checker(&self) -> &Arc<Checker> {
+        &self.checker
+    }
+
+    pub(crate) fn phrases(&self) -> &Phrases {
+        &self.phrases
+    }
+
+    /// The host's files as they are now, told to `typist`.
+    pub(crate) fn tell(&self, typist: &Typist) -> Result<(), String> {
+        let mut files = self.phrases.files().unwrap_or_default();
+        files.extend(self.confs.files());
+        typist.set_files(&files)
     }
 }
 
-fn put(path: &Path, text: &str) -> io::Result<()> {
-    let new = path.with_extension("new");
-    fs::write(&new, text)?;
-    rename(&new, path)
+/// `text` in the place of what `path` has, which is there whole until this is on the disk whole.
+pub(crate) fn put(path: &Path, text: &str) -> io::Result<()> {
+    let mut new = path.as_os_str().to_owned();
+    new.push(".new");
+    let new = Path::new(&new);
+    let write = || {
+        let mut file = fs::File::create(new)?;
+        file.write_all(text.as_bytes())?;
+        file.sync_all()?;
+        drop(file);
+        rename(new, path)
+    };
+    write().inspect_err(|_| _ = fs::remove_file(new))?;
+    // the name too, where a directory syncs
+    let _ = path.parent().map(|d| youmo_os_file::open_to_sync(d).and_then(|d| d.sync_all()));
+    Ok(())
 }
 
 fn seen(path: &Path) -> Seen {
@@ -278,4 +375,4 @@ fn short(mut from: impl Read) -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

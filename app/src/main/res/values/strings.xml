@@ -318,7 +318,7 @@
     <string name="portable_from_android">Android</string>
     <string name="portable_from_ios">iPhone</string>
     <string name="portable_from_ohos">HarmonyOS</string>
-    <string name="portable_from_windows">a Windows PC</string>
+    <string name="portable_from_windows">Windows</string>
     <string name="portable_from_other">another device</string>
     <string name="portable_will_replace">Replaced by the backup\'s: %1$s.\u0020</string>
     <string name="portable_will_clear">Not in the backup, cleared on the phone: %1$s.\u0020</string>

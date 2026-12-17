@@ -9,12 +9,16 @@ use youmo_pack::testing::{scratch, stored_zip, test_seed};
 
 const WAIT: Duration = Duration::from_secs(5);
 
-fn checker() -> Checker {
+pub(crate) fn checker() -> Checker {
     Checker::new(vec![SigningKey::from_bytes(&test_seed()).verifying_key().to_bytes()], requirements()).unwrap()
 }
 
 // a signed text pack; `more`: a file that only tells one from another
-fn pack(version: i32, more: &[u8]) -> Vec<u8> {
+pub(crate) fn pack(version: i32, more: &[u8]) -> Vec<u8> {
+    pack_by(test_seed(), version, more)
+}
+
+pub(crate) fn pack_by(seed: [u8; 32], version: i32, more: &[u8]) -> Vec<u8> {
     let data = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")).unwrap();
     let files = [("engine/pinyin.data", data.as_slice()), ("engine/english.data", more)];
     let list: Vec<String> = files
@@ -25,7 +29,7 @@ fn pack(version: i32, more: &[u8]) -> Vec<u8> {
         r#"{{"pack":"text","version":{version},"format":{TEXT_FORMAT},"key":"test","files":[{}]}}"#,
         list.join(",")
     );
-    let sig = SigningKey::from_bytes(&test_seed()).sign(manifest.as_bytes()).to_bytes();
+    let sig = SigningKey::from_bytes(&seed).sign(manifest.as_bytes()).to_bytes();
     stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), files[0], files[1]])
 }
 
@@ -252,7 +256,7 @@ fn a_second_engine_learns_in_memory_until_the_first_lets_go() {
 const CHILD: &str = "YOUMO_KILLED_AT";
 
 // two characters picked apart, twice: a word of the user's own, another each `round`
-fn make_a_word(t: &mut Typist, round: usize) {
+pub(crate) fn make_a_word(t: &mut Typist, round: usize) {
     for _ in 0..2 {
         "women".chars().for_each(|c| drop(t.hardware_key(c as i32, 0, false, true).unwrap()));
         for nth in [round, round / 3] {

@@ -2,17 +2,18 @@
 //! a setting not in it Android's default; `input_methods` is the enabled ones in order. Kept to what a person may edit
 //! by hand: a line that is wrong is left out and said, and the others hold.
 
-use serde_json::Value as Json;
+use serde_json::{Map, Value as Json};
 use youmo_engine::runtime::im;
-use youmo_settings::schema::{self, Kind, Store, Value};
+use youmo_settings::schema::{self, Kind, SettingDef, Store, Value, WINDOWS};
 use youmo_themes::{BUILT_IN, Slots};
 
 /// The enabled input methods' key: each platform keeps those its own way, so the schema has none.
 pub const METHODS: &str = "input_methods";
 const HABITS: &str = "learning.use_habits";
+const AUTO_BACKUP: &str = "learning.auto_backup";
 const SWITCHING: &str = "hardware_switch_shortcuts";
 const ORIENTATION: &str = "candidates_window_orientation";
-const FONT_SIZE: &str = "candidates_window_font_size";
+pub(crate) const FONT_SIZE: &str = "candidates_window_font_size";
 const FOLLOW: &str = "follow_system_dark_mode";
 const LIGHT: &str = "light_mode_theme";
 const DARK: &str = "dark_mode_theme";
@@ -24,6 +25,8 @@ pub struct Settings {
     pub options: Vec<(String, String)>,
     pub methods: Vec<String>,
     pub use_habits: bool,
+    /// The learning copied every few days by the engine.
+    pub auto_backup: bool,
     /// A tap of Shift switches.
     pub switching: bool,
     pub theme: Slots,
@@ -44,6 +47,7 @@ impl Default for Settings {
             options: Vec::new(),
             methods,
             use_habits: true,
+            auto_backup: true,
             switching: true,
             theme: Slots::default(),
             vertical: None,
@@ -57,11 +61,7 @@ impl Default for Settings {
 impl Settings {
     /// Err: not JSON, and where it stops being that; what was read before then still holds.
     pub fn read(bytes: &[u8]) -> Result<Settings, String> {
-        // Notepad may write a byte order mark
-        let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
-        let Json::Object(all) = serde_json::from_slice(bytes).map_err(|e| e.to_string())? else {
-            return Err("not an object".into());
-        };
+        let all = object(bytes)?;
         let defs = schema::schema();
         let mut out = Settings::default();
         for (key, json) in &all {
@@ -91,6 +91,7 @@ impl Settings {
                     out.options.push((key.clone(), value));
                 }
                 (_, Value::Bool(on), HABITS) => out.use_habits = *on,
+                (_, Value::Bool(on), AUTO_BACKUP) => out.auto_backup = *on,
                 (_, Value::Bool(on), SWITCHING) => out.switching = *on,
                 (_, Value::Bool(on), FOLLOW) => out.theme.follow = Some(*on),
                 (_, Value::Text(t), LIGHT) => out.theme.light = Some(t.clone()),
@@ -111,7 +112,27 @@ impl Settings {
     }
 }
 
-fn value(json: &Json) -> Option<Value> {
+/// settings.json's lines as they are, known here or not.
+pub fn object(bytes: &[u8]) -> Result<Map<String, Json>, String> {
+    // Notepad may write a byte order mark
+    let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
+    match serde_json::from_slice(bytes).map_err(|e| e.to_string())? {
+        Json::Object(all) => Ok(all),
+        _ => Err("not an object".into()),
+    }
+}
+
+/// `all` as the file.
+pub fn file(all: &Map<String, Json>) -> String {
+    format!("{:#}\n", Json::Object(all.clone()))
+}
+
+/// The settings a desktop has.
+pub fn here() -> impl Iterator<Item = SettingDef> {
+    schema::schema().into_iter().filter(|d| d.on(WINDOWS))
+}
+
+pub(crate) fn value(json: &Json) -> Option<Value> {
     Some(match json {
         Json::Bool(b) => Value::Bool(*b),
         Json::String(s) => Value::Text(s.clone()),
@@ -147,11 +168,7 @@ pub fn first() -> String {
     format!("{{\n  \"{METHODS}\": {}\n}}\n", Json::from(methods))
 }
 
-// of the screen's keyboards
-const NOT_HERE: [&str; 4] = ["ShuangpinKeysShown", "EnglishSuggest", "EnglishAutoSpace", "StrokeKeyboard"];
 const READING: &str = "CandidateReading";
-// the app's that a desktop has too
-const OURS: [&str; 8] = [HABITS, SWITCHING, ORIENTATION, FONT_SIZE, FOLLOW, LIGHT, DARK, NORMAL];
 
 /// Every setting a desktop has, with what it takes and its default, for a person editing settings.json; `methods`: the
 /// input methods there are.
@@ -163,20 +180,10 @@ pub fn guide(methods: &[String]) -> String {
         im::PINYIN,
         english = im::ENGLISH,
     );
-    let here = |key: &str| {
-        !NOT_HERE.contains(&key)
-            && !key.starts_with("Stroke/")
-            && !key.ends_with("/KeyLabels")
-            && !key.ends_with("/OfferWords")
-    };
-    for d in schema::schema() {
-        let ours = match d.store {
-            Store::Engine => here(d.key),
-            _ => OURS.contains(&d.key),
-        };
+    for d in here() {
         if d.key == FONT_SIZE {
             out += &format!("{FONT_SIZE}: {}, as large as Windows' own where not set\n", takes(&d.kind));
-        } else if let (true, Some(default)) = (ours, &d.default) {
+        } else if let Some(default) = &d.default {
             out += &format!("{}: {}, default {}\n", d.key, takes(&d.kind), schema::backup_json(default));
         }
     }

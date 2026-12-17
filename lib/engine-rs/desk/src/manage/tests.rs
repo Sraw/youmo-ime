@@ -1,0 +1,542 @@
+use super::*;
+use crate::home::tests::{checker, make_a_word, pack, pack_by};
+use std::io::{BufRead, BufReader};
+use std::process::{Command, Stdio};
+use youmo_backup::{AppInfo, Entry, FORMAT, Item, Manifest, Source};
+use youmo_pack::built::TEXT_MIN_VERSION;
+use youmo_pack::testing::scratch;
+use youmo_typist::typist::WordKind;
+
+struct Engine {
+    home: Home,
+    desk: Option<Desk>,
+    manager: Manager,
+}
+
+impl Engine {
+    fn new(root: &Path) -> Engine {
+        Engine::with(root, |_| Some(u64::MAX / 2))
+    }
+
+    fn with(root: &Path, free: fn(&Path) -> Option<u64>) -> Engine {
+        let home = Home::new(root, &root.join("app"), checker()).unwrap();
+        let about = About { version: "0.8.0".into(), notes: false, which: Shortcuts::Shift, free };
+        let mut e = Engine { home, desk: None, manager: Manager::new(about) };
+        let Engine { home, desk, manager } = &mut e;
+        let _ = manager.start(&mut Here { home, desk, offset_ms: 0 });
+        e.told();
+        e
+    }
+
+    // as the engine's loop does after each
+    fn told(&mut self) {
+        if let (Some(desk), Some(Ok(settings))) = (self.desk.as_mut(), self.home.settings()) {
+            desk.set(settings).unwrap();
+        }
+    }
+
+    // with a pack in use
+    fn open(root: &Path) -> Engine {
+        let mut e = Engine::new(root);
+        if e.desk.is_none() {
+            let file = root.join("new.youmopack");
+            fs::write(&file, pack(TEXT_MIN_VERSION + 1, b"one")).unwrap();
+            let read = e.ok(json!({"do": "pack.file", "path": file}));
+            e.ok(json!({"do": "pack.use", "token": read["token"]}));
+        }
+        e
+    }
+
+    fn hear(&mut self, ask: Json) -> Answered {
+        let Engine { home, desk, manager } = self;
+        let answered = manager.hear(&mut Here { home, desk, offset_ms: 0 }, &ask);
+        self.told();
+        answered
+    }
+
+    fn ask(&mut self, ask: Json) -> Json {
+        match self.hear(ask) {
+            Answered::Now(json) => json,
+            Answered::Later(work) => work(),
+        }
+    }
+
+    fn ok(&mut self, ask: Json) -> Json {
+        let said = self.ask(ask.clone());
+        assert!(said.get("error").is_none(), "{ask}: {said}");
+        said
+    }
+
+    fn error(&mut self, ask: Json) -> String {
+        let said = self.ask(ask.clone());
+        said["error"].as_str().unwrap_or_else(|| panic!("{ask}: {said}")).to_owned()
+    }
+
+    fn texts(&mut self, list: &str) -> Vec<String> {
+        let said = self.ok(json!({"do": "words", "list": list}));
+        said["rows"].as_array().unwrap().iter().map(|r| r["text"].as_str().unwrap().to_owned()).collect()
+    }
+
+    fn is(&mut self, key: &str) -> Json {
+        self.ok(json!({"do": "settings"}))["settings"][key]["is"].clone()
+    }
+
+    fn close(self) {
+        self.desk.into_iter().for_each(Desk::close);
+    }
+}
+
+fn file(root: &Path) -> Json {
+    serde_json::from_slice(&fs::read(root.join("settings.json")).unwrap()).unwrap()
+}
+
+#[test]
+fn with_no_pack_the_settings_are_there_and_a_pack_read_is_opened_once_the_user_says_so() {
+    let root = scratch("manage-pack");
+    let mut e = Engine::new(&root);
+    let state = e.ok(json!({"do": "state"}));
+    assert_eq!((&state["pack"]["is"], &state["open"]), (&json!("missing"), &json!(false)));
+    assert_eq!(e.is("PageSize"), json!(7));
+    assert_eq!(e.error(json!({"do": "words", "list": "learned"})), "no_engine");
+    let file = root.join("a.youmopack");
+    let read = |e: &mut Engine, bytes: &[u8]| {
+        fs::write(&file, bytes).unwrap();
+        e.ask(json!({"do": "pack.file", "path": file}))
+    };
+    let first = read(&mut e, &pack(TEXT_MIN_VERSION + 1, b"one"));
+    assert_eq!((&first["version"], &first["now"]), (&json!(TEXT_MIN_VERSION + 1), &Json::Null));
+    assert!(e.desk.is_none());
+    e.ok(json!({"do": "pack.use", "token": first["token"]}));
+    let state = e.ok(json!({"do": "state"}));
+    assert_eq!((&state["pack"]["is"], &state["open"], &state["keeps"]), (&json!("ready"), &json!(true), &json!(true)));
+    assert_eq!(e.error(json!({"do": "pack.use", "token": first["token"]})), "gone", "done once");
+
+    let mut damaged = pack(TEXT_MIN_VERSION + 2, &[7; 5_000]);
+    let at = damaged.windows(100).position(|w| w == [7; 100]).unwrap();
+    damaged[at] = 8;
+    let reads: [(Vec<u8>, &str); 4] = [
+        (damaged, "pack.damaged"),
+        (pack_by([7; 32], TEXT_MIN_VERSION + 2, b""), "pack.signature"),
+        (b"a photo".to_vec(), "pack.not_a_pack"),
+        (pack(TEXT_MIN_VERSION + 1, b"one"), "pack.same"),
+    ];
+    for (bytes, why) in reads {
+        assert_eq!(read(&mut e, &bytes)["error"], json!(why));
+    }
+    let older = read(&mut e, &pack(TEXT_MIN_VERSION, b"older"));
+    assert_eq!((&older["version"], &older["now"]), (&json!(TEXT_MIN_VERSION), &json!(TEXT_MIN_VERSION + 1)));
+    e.ok(json!({"do": "cancel"}));
+    assert_eq!(e.error(json!({"do": "pack.use", "token": older["token"]})), "gone");
+    assert_eq!(fs::read_dir(root.join("packs")).unwrap().count(), 2, "what was not wanted is not left");
+    e.close();
+    let mut full = Engine::with(&root, |_| Some(1 << 20));
+    assert_eq!(read(&mut full, &pack(TEXT_MIN_VERSION + 2, b"two"))["error"], json!("pack.no_room"));
+}
+
+#[test]
+fn one_file_is_read_at_a_time_and_one_nobody_waits_for_is_let_go() {
+    let root = scratch("manage-stage");
+    let mut e = Engine::open(&root);
+    let words = root.join("words.txt");
+    fs::write(&words, "你好 ni hao\n").unwrap();
+    let ask = json!({"do": "words.file", "path": words});
+    let Answered::Later(work) = e.hear(ask.clone()) else { panic!("read on the engine's thread") };
+    assert!(e.manager.busy());
+    assert_eq!(e.error(ask.clone()), "busy");
+    e.manager.left();
+    assert_eq!(work()["error"], json!("gone"));
+    assert!(!e.manager.busy() && !root.join("import/words").exists());
+    let read = e.ok(ask);
+    assert_eq!(read["words"], json!(1));
+    assert_eq!(e.ok(json!({"do": "words.import", "token": read["token"]}))["imported"], json!(1));
+    e.close();
+}
+
+#[test]
+fn a_setting_is_set_at_once_and_what_is_not_known_here_stays() {
+    let root = scratch("manage-set");
+    let stored = r#"{"PageSize": 5, "later": {"a": [1]}, "keyboard_height_percent": 30, "ModelLevel": "Highest"}"#;
+    fs::write(root.join("settings.json"), stored).unwrap();
+    let mut e = Engine::open(&root);
+    let said = e.ok(json!({"do": "settings.set", "values": {"PageSize": 9, "Fuzzy/L_N": true, "Prediction": false}}));
+    assert_eq!(said["settings"]["PageSize"]["is"], json!(9));
+    let options = &e.desk.as_ref().unwrap().settings().options;
+    assert!(options.contains(&("PageSize".into(), "9".into())), "{options:?}");
+    let now = file(&root);
+    assert_eq!((&now["later"], &now["keyboard_height_percent"]), (&json!({"a": [1]}), &json!(30)));
+    assert_eq!(now["ModelLevel"], json!("Highest"), "a later version's");
+    e.ok(json!({"do": "settings.set", "values": {"PageSize": null}}));
+    assert_eq!((e.is("PageSize"), file(&root).get("PageSize")), (json!(7), None));
+    for (key, value) in [("PageSize", json!(99)), ("keyboard_height_percent", json!(40)), ("none", json!(1))] {
+        assert_eq!(e.error(json!({"do": "settings.set", "values": {key: value}})), "settings.value");
+    }
+    e.ok(json!({"do": "settings.set", "methods": ["keyboard-us", "engine-pinyin"]}));
+    assert_eq!(e.desk.as_ref().unwrap().settings().methods, ["keyboard-us", "engine-pinyin"]);
+    assert_eq!(e.error(json!({"do": "settings.set", "methods": []})), "settings.value");
+    e.close();
+}
+
+#[test]
+fn a_settings_file_that_does_not_read_is_never_written_over() {
+    let root = scratch("manage-unread");
+    let mut e = Engine::open(&root);
+    e.ok(json!({"do": "settings.set", "values": {"PageSize": 9}}));
+    let cut = "{\"PageSize\": 9, \"Predic";
+    fs::write(root.join("settings.json"), cut).unwrap();
+    assert_eq!(e.ok(json!({"do": "state"}))["settings_read"], json!(false));
+    assert_eq!(e.error(json!({"do": "settings.set", "values": {"PageSize": 5}})), "settings.unread");
+    assert_eq!(e.error(json!({"do": "backup.undo"})), "settings.unread");
+    assert_eq!(fs::read_to_string(root.join("settings.json")).unwrap(), cut);
+    let put_by = e.ok(json!({"do": "settings.put_by"}));
+    assert_eq!(fs::read_to_string(root.join(put_by["name"].as_str().unwrap())).unwrap(), cut);
+    e.ok(json!({"do": "settings.set", "values": {"PageSize": 5}}));
+    assert_eq!(file(&root)["PageSize"], json!(5));
+    e.close();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_disk_that_takes_nothing_leaves_the_settings_as_they_were() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = scratch("manage-full");
+    let mut e = Engine::open(&root);
+    e.ok(json!({"do": "settings.set", "values": {"PageSize": 9}}));
+    let before = fs::read(root.join("settings.json")).unwrap();
+    let mode = |m| fs::set_permissions(&root, fs::Permissions::from_mode(m)).unwrap();
+    mode(0o555);
+    let said = e.ask(json!({"do": "settings.set", "values": {"PageSize": 5}}));
+    mode(0o755);
+    assert_eq!(said["error"], json!("io"));
+    assert_eq!(fs::read(root.join("settings.json")).unwrap(), before);
+    assert_eq!(e.is("PageSize"), json!(9));
+    e.close();
+}
+
+#[test]
+fn words_are_listed_found_removed_and_cleared() {
+    let root = scratch("manage-words");
+    let mut e = Engine::open(&root);
+    for (text, pinyin) in [("幽默", "you mo"), ("默认", "mo ren"), ("你好", "ni hao")] {
+        e.ok(json!({"do": "words.put", "text": text, "pinyin": pinyin}));
+    }
+    assert_eq!(e.error(json!({"do": "words.put", "text": "你好", "pinyin": "ni"})), "words.wrong_reading");
+    let found = e.ok(json!({"do": "words", "list": "added", "find": "Mo'"}));
+    assert_eq!((&found["total"], &found["found"]), (&json!(3), &json!(2)));
+    assert_eq!(found["rows"][0]["text"], json!("默认"), "those that begin with it first");
+    let page = e.ok(json!({"do": "words", "list": "added", "from": 2, "count": 5}));
+    assert_eq!(page["rows"].as_array().unwrap().len(), 1);
+    let gone = e.ok(json!({"do": "words.remove", "list": "added", "rows": [found["rows"][0]]}));
+    assert_eq!(gone["removed"], json!(1));
+    assert_eq!(e.texts("added").len(), 2);
+    e.ok(json!({"do": "words.put", "text": "你好", "block": true, "pinyin": "ni hao"}));
+    let counts = e.ok(json!({"do": "words.counts"}));
+    assert_eq!(counts["blocked"], json!(1));
+    e.ok(json!({"do": "words.clear", "all": false}));
+    assert_eq!(e.texts("blocked"), ["你好"], "what the user set stays");
+    e.ok(json!({"do": "words.clear", "all": true}));
+    assert!(e.texts("added").is_empty() && e.texts("blocked").is_empty());
+    e.close();
+}
+
+#[test]
+fn the_library_goes_out_to_a_file_and_back() {
+    let root = scratch("manage-export");
+    let mut e = Engine::open(&root);
+    e.ok(json!({"do": "words.put", "text": "幽默", "pinyin": "you mo"}));
+    let out = root.join("out.fxlb");
+    e.ok(json!({"do": "words.export", "path": out}));
+    e.ok(json!({"do": "words.clear", "all": true}));
+    let read = e.ok(json!({"do": "words.file", "path": out}));
+    assert!(read["made"].is_number() && read["words"].is_null());
+    assert_eq!(e.ok(json!({"do": "words.import", "token": read["token"]}))["restored"], json!(true));
+    assert_eq!(e.texts("added"), ["幽默"]);
+    fs::write(&out, &fs::read(&out).unwrap()[..40]).unwrap();
+    assert_eq!(e.error(json!({"do": "words.file", "path": out})), "words.not_a_backup");
+    e.close();
+}
+
+#[test]
+fn a_phrase_is_put_changed_and_taken_away_and_typed_at_once() {
+    let root = scratch("manage-phrases");
+    let mut e = Engine::open(&root);
+    let one = json!({"key": "dz", "order": 1, "value": "长安街一号"});
+    e.ok(json!({"do": "phrases.put", "new": one}));
+    let typist = |e: &mut Engine| {
+        let t = &mut e.desk.as_mut().unwrap().typist;
+        "dz".chars().for_each(|c| drop(t.hardware_key(c as i32, 0, false, false).unwrap()));
+        let all = t.candidates(0, 5).unwrap();
+        t.reset().unwrap();
+        all
+    };
+    assert_eq!(typist(&mut e).first().map(String::as_str), Some("长安街一号"));
+    assert_eq!(e.error(json!({"do": "phrases.put", "new": one})), "phrases.there");
+    assert_eq!(e.error(json!({"do": "phrases.put", "new": {"key": "d z", "order": 1, "value": "x"}})), "phrases.key");
+    let two = json!({"key": "dz", "order": -1, "value": "长安街一号"});
+    assert_eq!(e.ok(json!({"do": "phrases.put", "old": one, "new": two}))["rows"], json!([two]));
+    assert!(!typist(&mut e).contains(&"长安街一号".to_owned()), "turned off");
+    assert_eq!(e.ok(json!({"do": "phrases.put", "old": two}))["rows"], json!([]));
+    assert_eq!(e.error(json!({"do": "phrases.put", "old": two})), "gone");
+    let quick = json!({"key": "dh", "content": "12345", "note": "", "folder": ""});
+    assert_eq!(e.ok(json!({"do": "quick.put", "new": quick}))["rows"], json!([quick]));
+    assert_eq!(e.ok(json!({"do": "quick.put", "old": quick}))["rows"], json!([]));
+    e.close();
+}
+
+#[test]
+fn a_theme_is_asked_about_put_in_shown_and_removed() {
+    let root = scratch("manage-theme");
+    let mut e = Engine::open(&root);
+    let xml = youmo_scene::built_in::theme("amoled-black").unwrap();
+    let xml = xml.replacen("name=\"amoled-black\"", "name=\"夜\"", 1).replace("#000000", "#102030");
+    let path = root.join("夜.theme");
+    fs::write(&path, youmo_pack::testing::stored_zip(&[("theme.xml", xml.as_bytes())])).unwrap();
+    let read = e.ok(json!({"do": "theme.file", "path": path}));
+    assert_eq!((&read["name"], &read["replaces"]), (&json!("夜"), &json!(false)));
+    let value = e.ok(json!({"do": "theme.import", "token": read["token"]}))["value"].clone();
+    let all = e.ok(json!({"do": "themes"}));
+    let all = all["themes"].as_array().unwrap();
+    let ours = all.iter().find(|t| t["value"] == value).unwrap();
+    assert_eq!(ours["look"]["paper"], json!("#102030ff"));
+    assert!(all.iter().any(|t| t["value"] == "pixel#light") && all.iter().any(|t| t["value"] == "cream"));
+    e.ok(json!({"do": "settings.set", "values": {"dark_mode_theme": value}}));
+    e.ok(json!({"do": "theme.remove", "value": value}));
+    assert_eq!(file(&root).get("dark_mode_theme"), None);
+    fs::write(&path, b"a photo").unwrap();
+    assert_eq!(e.error(json!({"do": "theme.file", "path": path})), "theme.refused");
+    e.close();
+}
+
+// as a phone's app writes one: settings a computer has and has not, words, phrases
+fn phones(root: &Path, learning: Vec<u8>) -> PathBuf {
+    let settings = r#"{"v":1,"values":{"PageSize":9,"Prediction":false,"keyboard_height_percent":40,
+        "ShuangpinKeysShown":false,"dark_mode_theme":"suya#dark","auto_pairs":false}}"#;
+    let files: [(&str, &str, Vec<u8>); 5] = [
+        ("settings", "settings.json", settings.into()),
+        (
+            "input-methods",
+            "input-methods.json",
+            r#"{"v":1,"enabled":["engine-shuangpin","keyboard-us"],"offered":["engine-pinyin","engine-shuangpin","keyboard-us"]}"#
+                .into(),
+        ),
+        ("learning", "words/learning.fxlb", learning),
+        ("customphrase", "data/pinyin/customphrase", "dz,1=长安街一号\n".into()),
+        ("quick-phrase", "data/data/quickphrase.d/mine.mb", "dh 12345\n".into()),
+    ];
+    let items = files.iter().map(|(kind, path, _)| Item {
+        kind: kind.to_string(),
+        path: path.to_string(),
+        v: 1,
+        ..Item::default()
+    });
+    let app = AppInfo { platform: "android".into(), version: "0.7.3".into(), build: 1, package: None };
+    let m = Manifest { format: FORMAT, app, created: 7, owns: vec![], items: items.collect() };
+    let entries = files.into_iter().enumerate();
+    let entries = entries.map(|(item, (_, name, b))| Entry { name: name.into(), item, source: Source::Bytes(b) });
+    let path = root.join("phone.zip");
+    fs::write(&path, youmo_backup::write(Vec::new(), m, entries.collect()).unwrap().0).unwrap();
+    path
+}
+
+fn learning(name: &str) -> Vec<u8> {
+    let root = scratch(name);
+    let mut e = Engine::open(&root);
+    e.ok(json!({"do": "words.put", "text": "幽默", "pinyin": "you mo"}));
+    e.ok(json!({"do": "words.put", "text": "你好", "pinyin": "ni hao", "block": true}));
+    let out = root.join("words");
+    e.ok(json!({"do": "words.export", "path": out}));
+    e.close();
+    fs::read(out).unwrap()
+}
+
+fn values(backup: &Path) -> Json {
+    let mut settings = Json::Null;
+    let mut zip = youmo_zip::ZipStream::new(fs::File::open(backup).unwrap());
+    while let Some(entry) = zip.next_entry().unwrap() {
+        if entry.name == "settings.json" {
+            let mut text = Vec::new();
+            let mut part = [0; 4096];
+            loop {
+                match zip.read(&mut part).unwrap() {
+                    0 => break,
+                    n => text.extend(&part[..n]),
+                }
+            }
+            settings = serde_json::from_slice(&text).unwrap();
+        }
+    }
+    settings["values"].clone()
+}
+
+#[test]
+fn a_phones_backup_comes_in_whole_is_undone_whole_and_goes_back_the_same() {
+    let root = scratch("manage-restore");
+    let theirs = phones(&root, learning("manage-restore-words"));
+    let mut e = Engine::open(&root);
+    e.ok(json!({"do": "settings.set", "values": {"PageSize": 5, "Fuzzy/L_N": true}}));
+    e.ok(json!({"do": "words.put", "text": "默认", "pinyin": "mo ren"}));
+    e.ok(json!({"do": "phrases.put", "new": {"key": "mine", "order": 1, "value": "我的"}}));
+    let before = (file(&root), fs::read(root.join("host-data/pinyin/customphrase")).unwrap());
+
+    let preview = e.ok(json!({"do": "backup.file", "path": theirs}));
+    assert_eq!((&preview["platform"], &preview["version"]), (&json!("android"), &json!("0.7.3")));
+    assert_eq!((file(&root), e.texts("added")), (before.0.clone(), vec!["默认".to_owned()]), "nothing done yet");
+    let said = e.ok(json!({"do": "backup.restore", "token": preview["token"]}));
+    assert!(said["restore"]["pending"].is_null() && said["restore"]["undo"]["learning"] == json!(true), "{said}");
+    let now = file(&root);
+    assert_eq!((&now["PageSize"], &now["Fuzzy/L_N"]), (&json!(9), &json!(true)));
+    assert_eq!(
+        (&now["keyboard_height_percent"], &now["auto_pairs"]),
+        (&json!(40), &json!(false)),
+        "kept for the phone"
+    );
+    let desk = e.desk.as_ref().unwrap();
+    assert!(desk.settings().options.contains(&("Prediction".into(), "False".into())), "typed by at once");
+    assert_eq!(desk.settings().methods, ["engine-shuangpin", "keyboard-us"]);
+    let mut words = e.texts("added");
+    words.sort();
+    assert_eq!((words, e.texts("blocked")), (vec!["幽默".to_owned(), "默认".into()], vec!["你好".to_owned()]));
+    assert_eq!(e.ok(json!({"do": "phrases"}))["rows"][0]["value"], json!("长安街一号"));
+
+    // back to a phone: nothing of its own is missing
+    let ours = root.join("ours.zip");
+    let made = e.ok(json!({"do": "backup.export", "path": ours}));
+    assert_eq!((&made["words"], &made["lacks"]), (&json!(true), &json!([])));
+    let (theirs, ours) = (values(&theirs), values(&ours));
+    for (key, value) in theirs.as_object().unwrap() {
+        assert_eq!(&ours[key], value, "{key}");
+    }
+
+    let undone = e.ok(json!({"do": "backup.undo"}));
+    assert!(undone["restore"]["undo"].is_null(), "{undone}");
+    assert_eq!((file(&root), fs::read(root.join("host-data/pinyin/customphrase")).unwrap()), before);
+    assert_eq!((e.texts("added"), e.texts("blocked")), (vec!["默认".to_owned()], Vec::<String>::new()));
+    assert_eq!(e.desk.as_ref().unwrap().settings().methods, Settings::default().methods);
+    assert_eq!(e.error(json!({"do": "backup.undo"})), "backup.nothing");
+    e.close();
+}
+
+#[test]
+fn a_backup_that_is_not_whole_or_not_one_changes_nothing() {
+    let root = scratch("manage-bad");
+    let theirs = phones(&root, learning("manage-bad-words"));
+    let mut e = Engine::open(&root);
+    let whole = fs::read(&theirs).unwrap();
+    let before = file(&root);
+    let mut changed = whole.clone();
+    let at = changed.len() / 2;
+    changed[at] ^= 1;
+    for (bytes, why) in [
+        (changed, "backup.damaged"),
+        (whole[..whole.len() / 2].to_vec(), "backup.damaged"),
+        (b"a photo".to_vec(), "backup.not_a_backup"),
+    ] {
+        fs::write(&theirs, bytes).unwrap();
+        assert_eq!(e.error(json!({"do": "backup.file", "path": theirs})), why);
+        assert_eq!(file(&root), before);
+    }
+    let ours = root.join("ours.zip");
+    fs::write(&ours, b"an older one").unwrap();
+    fs::create_dir(root.join("ours.zip.new")).unwrap();
+    e.ask(json!({"do": "backup.export", "path": ours}));
+    assert_eq!(fs::read(&ours).unwrap(), b"an older one", "one not made leaves the last");
+    e.close();
+}
+
+#[test]
+fn a_second_engine_changes_no_words_and_restores_nothing() {
+    let root = scratch("manage-second");
+    let theirs = phones(&root, learning("manage-second-words"));
+    let mut first = Engine::open(&root);
+    first.ok(json!({"do": "words.put", "text": "默认", "pinyin": "mo ren"}));
+    let mut second = Engine::new(&root);
+    assert_eq!(second.ok(json!({"do": "state"}))["keeps"], json!(false));
+    for ask in [
+        json!({"do": "words", "list": "added"}),
+        json!({"do": "words.put", "text": "幽默", "pinyin": "you mo"}),
+        json!({"do": "words.clear", "all": true}),
+    ] {
+        assert_eq!(second.error(ask), "words.elsewhere");
+    }
+    let preview = second.ok(json!({"do": "backup.file", "path": theirs}));
+    assert_eq!(second.error(json!({"do": "backup.restore", "token": preview["token"]})), "words.elsewhere");
+    let lacks = second.ok(json!({"do": "backup.export", "path": root.join("second.zip")}));
+    assert_eq!(lacks["words"], json!(false), "and says so");
+    second.close();
+    assert_eq!(first.texts("added"), ["默认"]);
+    first.close();
+    let mut again = Engine::new(&root);
+    assert_eq!(again.texts("added"), ["默认"]);
+    again.close();
+}
+
+const CHILD: &str = "YOUMO_RESTORE_KILLED_AT";
+
+// Run by the test below in a process of its own; on its own there is nothing to do.
+#[test]
+fn restores_and_undoes_until_it_is_killed() {
+    let Some(root) = std::env::var_os(CHILD) else { return };
+    let root = Path::new(&root);
+    let mut e = Engine::new(root);
+    for round in 0..1_000 {
+        let preview = e.ok(json!({"do": "backup.file", "path": root.join("phone.zip")}));
+        println!("round {round}");
+        e.ok(json!({"do": "backup.restore", "token": preview["token"]}));
+        e.ok(json!({"do": "backup.undo"}));
+    }
+}
+
+#[test]
+fn killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before() {
+    let root = scratch("manage-killed");
+    let theirs = phones(&root, learning("manage-killed-words"));
+    let mut e = Engine::open(&root);
+    e.ok(json!({"do": "settings.set", "values": {"PageSize": 5}}));
+    e.ok(json!({"do": "words.put", "text": "默认", "pinyin": "mo ren"}));
+    let mut typist = Vec::new();
+    make_a_word_in(&mut e, &mut typist);
+    e.close();
+    let mut seen = [0; 2];
+    for kill in 0..24 {
+        let mut child = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "manage::tests::restores_and_undoes_until_it_is_killed", "--nocapture"])
+            .env(CHILD, &root)
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
+        assert!(lines.by_ref().map_while(Result::ok).any(|l| l.contains("round 0")), "{:?}", child.wait());
+        std::thread::sleep(Duration::from_micros(kill * 9_300));
+        child.kill().unwrap();
+        child.wait().unwrap();
+        let mut e = Engine::new(&root);
+        let state = e.ok(json!({"do": "state"}));
+        assert!(state["restore"]["pending"].is_null() && state["settings_read"] == json!(true), "{kill}: {state}");
+        let restored = e.is("PageSize") == json!(9);
+        seen[usize::from(restored)] += 1;
+        assert_eq!(e.is("PageSize"), if restored { json!(9) } else { json!(5) }, "{kill}");
+        assert_eq!(e.is("Prediction"), json!(!restored), "{kill}");
+        let added = e.texts("added");
+        assert!(added.contains(&"默认".to_owned()), "{kill}: {added:?}");
+        assert_eq!(added.contains(&"幽默".to_owned()), restored, "{kill}: {added:?}");
+        assert_eq!(root.join("host-data/pinyin/customphrase").exists(), restored, "{kill}");
+        let learned = e.texts("learned");
+        assert!(typist.iter().all(|w| learned.contains(w)), "{kill}: {typist:?} then {learned:?}");
+        if restored {
+            e.ok(json!({"do": "backup.undo"}));
+        }
+        e.close();
+    }
+    assert!(seen[0] > 0 && seen[1] > 0 && theirs.exists(), "{seen:?}");
+}
+
+fn make_a_word_in(e: &mut Engine, words: &mut Vec<String>) {
+    let mut typist = {
+        e.desk.take().unwrap().close();
+        let (pack, home) = (e.home.pack().unwrap(), &mut e.home);
+        home.open(&pack, 0, LEARNING_WAIT).unwrap()
+    };
+    make_a_word(&mut typist, 0);
+    words.extend(typist.user_words(WordKind::Learned).unwrap().into_iter().map(|w| w.text));
+    typist.close(5_000).unwrap();
+    e.desk = None;
+}
