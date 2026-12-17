@@ -835,3 +835,58 @@ fn weight_of(v: f64) -> Weight {
         Weight::Count
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn analysed(bytes: &[u8], out: &mut Vec<String>, knows: &[(&str, &str)]) -> Analysis {
+        let mut guess = |texts: &[String]| -> Result<HashMap<String, Option<String>>, GuessFailure> {
+            let read = |t: &String| knows.iter().find(|(w, _)| w == t).map(|(_, p)| p.to_string());
+            Ok(texts.iter().map(|t| (t.clone(), read(t))).collect())
+        };
+        let mut write = |line: &str| out.push(line.into());
+        let options = Options { write: Some(&mut write), guess: Some(&mut guess), ..Default::default() };
+        analyse(&mut || Ok(Box::new(bytes) as Box<dyn std::io::Read>), options).expect("read")
+    }
+
+    const KNOWN: [(&str, &str); 2] = [("你好", "ni'hao"), ("幽默", "you'mo")];
+
+    // @Uat("WD-14q")
+    #[test]
+    fn a_guess_fills_in_among_words_with_pinyin_and_leaves_the_blocked_alone() {
+        let mut out = Vec::new();
+        let text = "测试 ce'shi\n".repeat(100) + "你好\n你好\n!幽默\n";
+        let Analysis::Detected(d) = analysed(text.as_bytes(), &mut out, &KNOWN) else { panic!("refused") };
+        assert_eq!((d.words, d.guessed, d.text_only, d.unguessed), (102, 2, 1, 0));
+        assert_eq!(out.iter().filter(|l| *l == "你好 ni'hao 0.0").count(), 2);
+        assert!(!out.iter().any(|l| l.starts_with("幽默")));
+        out.clear();
+        analysed("你好 12\n幽默 3\n".as_bytes(), &mut out, &KNOWN);
+        assert_eq!(out, ["你好 ni'hao 12.0", "幽默 you'mo 3.0"]);
+    }
+
+    // a line the dictionary cannot read refuses nothing; words without pinyin are held to the guess
+    // @Uat("WD-38")
+    #[test]
+    fn a_few_words_alone_in_a_gbk_file_with_pinyin_refuse_nothing() {
+        // 幽默输入 in GBK
+        const ALONE: &[u8] = b"\xd3\xc4\xc4\xac\xca\xe4\xc8\xeb\n";
+        let words: [(&[u8], &str); 5] = [
+            (b"\xc4\xe3\xba\xc3", "ni'hao"),
+            (b"\xd3\xc4\xc4\xac", "you'mo"),
+            (b"\xca\xe4\xc8\xeb\xb7\xa8", "shu'ru'fa"),
+            (b"\xb4\xca\xbf\xe2", "ci'ku"),
+            (b"\xc6\xb4\xd2\xf4", "pin'yin"),
+        ];
+        let line = |(text, pinyin): &(&[u8], &str)| [text, b" ".as_slice(), pinyin.as_bytes(), b"\n"].concat();
+        let few = [words.iter().map(line).collect::<Vec<_>>().concat().repeat(20), ALONE.to_vec()].concat();
+        match analysed(&few, &mut Vec::new(), &[]) {
+            Analysis::Detected(d) => assert_eq!((d.words, d.unguessed), (100, 1)),
+            Analysis::Refused(r) => panic!("{r:?}"),
+        }
+        // the words alone the file's most, though a line has pinyin: held to the guess as before
+        let most = [ALONE.repeat(30), line(&words[0])].concat();
+        assert_eq!(analysed(&most, &mut Vec::new(), &[]), Analysis::Refused(Reason::Mismatch));
+    }
+}

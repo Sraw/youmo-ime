@@ -131,7 +131,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    pins, English, imports, reopens, clears, the clock set back and the zone moved, records too long to keep),
    each act's arguments carried as a record's bytes, and after each act the file's length and CRC, the state
    and its versions; the daily and size folds happen as on a phone, then folds of the last file at a range of
-   cuts. `core/tests/record_store.rs` ports RecordStoreTest's cases (torn and garbled logs, files kept aside,
+   cuts. `core/tests/record_store.rs` has the store's cases (torn and garbled logs, files kept aside,
    compactions in the background, a full disk). The user model (`parity/user/`): made-up
    `learn.log`s and scripts of what the app does between their records (counts applied, the model attached anew,
    words listed, blocked and held, priors, 双拼), with the model's state and the decoder's candidates and

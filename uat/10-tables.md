@@ -288,7 +288,7 @@
 - **前提**：B0-五笔，**按键显示** 选 **全部字根**。
 - **操作**：**键盘 → 键盘高度** 选 **紧凑**，回测试页看键盘（截图），长按 G（王），A 上滑；再选 **标准**，看键盘。
 - **预期**：紧凑时键上是键名（G 王、F 土……），和选「键名」时一样：字母在右上角，快捷键标记也照键名的规则画；长按 G 弹出的是平常的字符，不是字根大图；A 上滑照样全选。改回标准后又是全部字根，设置里一直是「全部字根」。设置里「全部字根」这一项写着紧凑时显示键名。
-- **JVM**：`TablesKeysUatTest.wubisAllRootsAreItsNamesAtCompact`（紧凑时和键名一样、长按不是字根、回到标准是全部字根，Roborazzi 金图）+ ime-core `TableRootsTest.atCompactAllTheRootsAreShownAsTheirNames`；设备上不跑。
+- **JVM**：`TablesKeysUatTest.wubisAllRootsAreItsNamesAtCompact`（紧凑时和键名一样、长按不是字根、回到标准是全部字根，Roborazzi 金图）+ ime-core `TableKeyboardTest.atCompactAllTheRootsAreShownAsTheirNames`；设备上不跑。
 
 ### TBL-53 [P1] 五笔、仓颉候选长按：读音按词典最常见读法，仓颉繁体字按简体读，候选旁的编码提示不变
 - **前提**：B0，五笔。
@@ -416,13 +416,13 @@
 - **前提**：B0-五笔，导入的是文字包 v2。五笔设置的 **版本** 选 **98 版**；**按键显示** 选 **键名**。
 - **操作**：看字母键；点 t r n y，按空格；再点 t g j，看候选。回设置把 **版本** 换回 **86 版**，回来再点 t r n y。
 - **预期**：键上是 98 版的键名（X 键「幺」，其余王土大木工…照旧）；trny 第一个是「我」，空格上屏「我」；tgj 的候选里有「年」。换回 86 版后 trny 第一个不是「我」（86 版「我」是 trnt），键名 X 是「纟」。
-- **JVM**：`TablesWubi98UatTest.wubi98TypesItsOwnCodes`（:lib:ime-eval:uatTest，真数据）、`TableRootsTest.wubi98HasItsOwnKeyNamesAndRoots`（98 版键名、每键字根）。
+- **JVM**：`TablesWubi98UatTest.wubi98TypesItsOwnCodes`（:lib:ime-eval:uatTest，真数据）、Rust `wubi98_has_its_own_key_names_and_roots`（98 版键名、每键字根）。
 
 ### TBL-81 [P1] 文字包是 v1 时选不了 98 版，恢复来的 98 版先按 86 版打
 - **前提**：装着文字包 v1（0.7.0 的）。
 - **操作**：打开五笔设置的 **版本**，看列表，点 **98 版**。再从一份选着 98 版的备份恢复，回测试页用五笔点 t r n t；然后导入文字包 v2，再点 t r n y。
 - **预期**：列表里写「98 版（需要文字包 v2）」，点了提示「98 版需要文字包 v2」，仍是 86 版。恢复后 **版本** 下面写着「98 版（需要文字包 v2）」，五笔先按 86 版打（trnt 出「我」）；导入 v2 后不用再改设置，trny 出「我」。
-- **JVM**：app `InputMethodSettingsTest.wubisVersionIsOneChoiceAnd98NeedsTheTextPacksTables`（两页同一项、没有 98 码表时拒绝）、`EngineBridgeTest.wubi98ReachesTheEngineOnlyWithItsTables`（没有 98 码表时引擎打 86 版）+ ime-core `WubiVersionsTest.aTextPackHas98WithBothItsTablesOnly`（按文件列表判断）；设备上手工跑（要 v1、v2 两个文字包和一份备份）。
+- **JVM**：app `InputMethodSettingsTest.wubisVersionIsOneChoiceAnd98NeedsTheTextPacksTables`（两页同一项、没有 98 码表时拒绝）、`EngineBridgeTest.wubi98ReachesTheEngineOnlyWithItsTables`（没有 98 码表时引擎打 86 版）+ ime-core `InputMethodCatalogTest.aTextPackHas98WithBothItsTablesOnly`（按文件列表判断）；设备上手工跑（要 v1、v2 两个文字包和一份备份）。
 
 ### TBL-82 [P1] 98 版的 z 拼音反查，提示的是 98 版编码
 - **前提**：B0-五笔，文字包 v2，**版本** 选 98 版。

@@ -113,19 +113,19 @@
 - **前提**：B0。
 - **操作**：在「普通文本」框点 n i h，再点 `s` 键靠左边缘（离 `a` 近的那一侧，从左边量键宽的 20% 处），再点 o，看候选和编码行，删光；再打一遍 n i h s o，五个键都点在正中，看候选和编码行。
 - **预期**：第一次首选是「你好」，编码行是 `ni hao`（纠正后的拼写）；第二次编码行里没有 `hao`（如 `ni h so`，hso 怎么切由引擎定），首选不是「你好」（如「你护送」），点在正中的 `s` 不当按偏。落点没传到时两次都会读成「你好」，所以两次结果不同才说明落点读到了。
-- **JVM**：`NeighbourSlipTest.fullPinyinReadsAKeyAsTheOneItWasTappedTowards`、`aLegalSlipIsReadOnlyNearTheKeyMeant`，`NeighbourTouchTest.theHostHandsTheTouchToTheEngineWithTheKey`（键盘把落点交给引擎）；设备上照跑（落点要真的点出来）。
+- **JVM**：Rust `full_pinyin_reads_a_key_as_the_one_it_was_tapped_towards`、`aLegalSlipIsReadOnlyNearTheKeyMeant`，`NeighbourTouchTest.theHostHandsTheTouchToTheEngineWithTheKey`（键盘把落点交给引擎）；设备上照跑（落点要真的点出来）。
 
 ### PY-138 [P1] 一串声母点在正中，不读成按偏
 - **前提**：B0。
 - **操作**：每个键都点在正中，点 n i k w l（你看完了：首字全码，后面声母）。
 - **预期**：首选和关掉 **纠正错拼和按偏的键** 时一样（「你看完了」）；候选里没有把 `kw` 读成 `ke` 这类按偏读法。
-- **JVM**：`NeighbourSlipTest.consonantsAloneReadAsTypedWhereTappedInTheMiddle`、`NeighbourCentreTapTest.fullPinyinTappedInTheMiddleReadsAsWithNoPlace`（点在正中时首选和不带落点一样）；设备上不跑。
+- **JVM**：Rust `consonants_alone_read_as_typed_where_tapped_in_the_middle`、`NeighbourCentreTapTest.fullPinyinTappedInTheMiddleReadsAsWithNoPlace`（点在正中时首选和不带落点一样）；设备上不跑。
 
 ### PY-139 [P1] 实体键盘全拼：拼不成的照旧纠，一串声母不纠
 - **前提**：B0，接上实体键盘（模拟器上用电脑键盘）。
 - **操作**：在实体键盘上打 nihso，看候选，删光；打 nikwl，看候选。
 - **预期**：nihso 首选「你好」（没有落点，按 0.6.0 的规则：拼不成才纠）；nikwl 首选「你看完了」，不出 `kw` 读成 `ke` 的读法。
-- **JVM**：`NeighbourSlipTest.withNoPlaceALegalSlipIsNotRead`、`PinyinUatTest.pinyinTypedWrongStillGivesTheWord`（:lib:ime-eval:uatTest）；设备上不跑。
+- **JVM**：Rust `with_no_place_a_legal_slip_is_not_read`、`PinyinUatTest.pinyinTypedWrongStillGivesTheWord`（:lib:ime-eval:uatTest）；设备上不跑。
 
 ### PY-140 [P1] 按偏选出的词按纠正后的键学
 - **前提**：B0-双拼（小鹤）（t a m a 在小鹤里也是 ta ma；全拼不改读按原样拼得成的，见 PY-143）。
@@ -142,19 +142,19 @@
 - **前提**：B0-注音全键盘，**通用输入** 的 **纠正错拼和按偏的键** 开着。
 - **操作**：点 ㄒ 靠左边缘（靠 ㄏ），再点 ㄠ，看候选，删光；两个键都点在正中再打一遍；再点 ㄒ 靠左边缘、ㄠ，选「好」，删光，ㄏ ㄠ 都点在正中打一遍；点 ㄇ 靠右边缘（靠 ㄋ），再点 ㄚ，看候选，删光；点 ㄉ 靠右边缘（靠 ˇ）再点 ㄜ；到 **通用输入** 关掉 **纠正错拼和按偏的键**，照第一次打。
 - **预期**：第一次候选里有「好」（xao 拼不成，ㄒ 读成 ㄏ）；点在正中、关掉以后都没有。选的「好」学在 ㄏㄠ 下。ㄇ 靠 ㄋ 点时不读成 ㄋㄚ（按原样拼得成 ma 的，大千不纠）。ㄉ 靠 ˇ 点时不读成声调（声调键不算邻键）。注音九键见 PY-151。
-- **JVM**：`NeighbourSlipTest.dachenReadsASymbolAsTheOneNextToIt`、`NeighbourTouchTest.dachensSymbolKeysGoWithTheSymbolKeysAround`（大千的落点和邻键）；设备上不跑。
+- **JVM**：Rust `dachen_reads_a_symbol_as_the_one_next_to_it`、`NeighbourTouchTest.dachensSymbolKeysGoWithTheSymbolKeysAround`（大千的落点和邻键）；设备上不跑。
 
 ### PY-151 [P1] 注音九键：点在组键边上读成旁边的组键
 - **前提**：B0-注音九键，**通用输入** 的 **纠正错拼和按偏的键** 开着。
 - **操作**：点 ㄅㄉㄚ 最靠右的边上（靠 ㄍㄐㄞ），再点 ㄖㄥㄩ、ㄈㄌㄝ，看候选，删光；三个键都点在正中再打一遍；点 ㄆㄊㄛ 靠右边缘（靠 ㄎㄑㄟ）后再点声调键 ˉ 靠右边缘；到 **通用输入** 关掉 **纠正错拼和按偏的键**，照第一次打。
 - **预期**：第一次候选里有读 jue 的字（「觉」「决」等；ㄅㄉㄚ 读成 ㄍㄐㄞ 的 ㄐ，按原样 ㄅㄖㄈ 拼不成）；点在正中、关掉以后都没有。声调键点在边上不读成旁边的键。（0.6.1 起注音九键也纠，用户 2026-11-16 定；地板 −2：按原样拼得成的不改读，所以点在键中间打的句子不会被改错。）
-- **JVM**：`NeighbourSlipTest.zhuyinsNineKeysReadAGroupAsTheOneNextToIt`、`NeighbourTouchTest.zhuyinsNineGroupKeysGoWithTheGroupKeysAround`（组键带落点和旁边的组键，声调键不带）；设备上不跑。
+- **JVM**：Rust `zhuyins_nine_keys_read_a_group_as_the_one_next_to_it`、`NeighbourTouchTest.zhuyinsNineGroupKeysGoWithTheGroupKeysAround`（组键带落点和旁边的组键，声调键不带）；设备上不跑。
 
 ### PY-152 [P1] 拼音 18 键：两个字母的键点在哪一半有用
 - **前提**：B0；**输入法 → 拼音** 的「键盘」选「18 键」。
 - **操作**：在「普通文本」框点 BN IO，BN 点在右半边、IO 点在左半边（各在键宽的四分之三、四分之一处），看候选，删光；BN 点在左半边、IO 点在左半边再打一遍，看候选；两个键都点在正中再打一遍。再点 A（打 `a`）点在最靠 SD 的右边上、然后 A 点在正中，看候选，删光。换到 **输入法 → 双拼**，键盘选「18 键」（小鹤），BN 点在右半边打一个音节的头，看候选。最后回到拼音 18 键，在快速输入里点 BN 的右半边。
 - **预期**：第一次首选是 ni 的字（「你」一类），第二次是 bi 的字（「比」「必」一类）；正中时和以前一样按整句判断。A 点在最靠 SD 的右边上时也读成 SD 左半边的 s：「洒」「撒」一类（sa）出现在候选里，da 的字不比 sa 的靠前。L 键点在哪都只是 l。双拼 18 键不分哪一半，候选和点在正中一样。快速输入里点 BN 右半边打出的是 n。
-- **JVM**：`GroupedKeyboard18Test.pinyinsTapGoesWithWhereItFellAndShuangpinsIsTheCodeAlone`（拼音 18 键每个键都发带落点的码，双拼 18 键只发码）、`NeighbourSlipTest.theEighteenKeysWeighTheLettersOfTheKeySlippedToByWhereTheTapFell`（按偏到两字母键上也按落点分字母）、`NeighbourSlipTest.aKeyOfOneLetterHasItsPlaceForASlipFromItAlone`（从单字母键按偏过去也看落点；L; 只是 l）、`NeighbourSlipPlaceTest`（14 键和 18 键：左右、上下按偏到两字母键上，读靠落点那一半的字母，另一半靠后；正下方点在正中两半一样）；设备上不跑。准确率见 dev/design/061-neighbour-18key-impl-report.md。
+- **JVM**：`GroupedKeyboard18Test.pinyinsTapGoesWithWhereItFellAndShuangpinsIsTheCodeAlone`（拼音 18 键每个键都发带落点的码，双拼 18 键只发码）、Rust `the_eighteen_keys_weigh_the_letters_of_the_key_slipped_to_by_where_the_tap_fell`（按偏到两字母键上也按落点分字母）、Rust `a_key_of_one_letter_has_its_place_for_a_slip_from_it_alone`（从单字母键按偏过去也看落点；L; 只是 l）、`NeighbourSlipPlaceTest`（14 键和 18 键：左右、上下按偏到两字母键上，读靠落点那一半的字母，另一半靠后；正下方点在正中两半一样）；设备上不跑。准确率见 dev/design/061-neighbour-18key-impl-report.md。
 
 ### PY-18 [P1] 常读错的词按错的读音打，候选上方标出正确读音
 - **前提**：B0。
@@ -209,7 +209,7 @@
 - **前提**：B0-14键，**通用输入** 的 **模糊音** 里只勾 l ↔ n。
 - **操作**：点 `bn ui`，在音节条上点 ni，再点 `zx ui as bn gh`（xiang），往下翻候选；取消勾选 l ↔ n 再做一遍。
 - **预期**：勾着时候选前面（前 30 个以内）有「理想」；取消勾选后没有。
-- **JVM**：`Keys14UatTest.aSyllableTakenStillReadsTheFuzzyPairsOn`（:lib:ime-eval:uatTest，真数据）、`T9SegmenterTest.aTakenOrFixedReadingReadsTheFuzzyPairsOn` 的 14 键那一行（ime-core）；设备上不跑。
+- **JVM**：`Keys14UatTest.aSyllableTakenStillReadsTheFuzzyPairsOn`（:lib:ime-eval:uatTest，真数据）、Rust `a_taken_or_fixed_reading_reads_the_fuzzy_pairs_on` 的 14 键那一行（ime-core）；设备上不跑。
 
 ### PY-164 [P1] 注音九键点定的声母照样按模糊音读
 - **前提**：B0-注音九键，**通用输入** 的 **模糊音** 里只勾 z ↔ zh。
@@ -444,19 +444,19 @@
 - **前提**：B0；**输入法 → 拼音** 的 **键盘** 选「九键」。
 - **操作**：测试页「普通文本」框，长按 8，手指滑到 U 上松开，看编码行；点 6 4 8 6 4 8 6 4 8（niu niu niu），看候选（截图），点「犇」；清空，长按 8 选 U，点 7 4 8 4 7 4 8 4 7 4 8 4（shui shui shui），看候选（截图）；清空，长按 8 后直接松手；再到 **通用输入** 关掉 **拆字**，回来长按 8 选 U，看框里。
 - **预期**：选 U 后编码行是 `U`，候选只有一个「U」；niuniuniu 首选「犇」，编码行 `U niu niu niu`，点了框里是「犇」；shuishuishui 首选「淼」。长按后直接松手打的是首选 8（不进拆字）。关掉拆字后选 U 框里就是「U」，没有编码行。JVM 上还有：每个分组会话的 U 是自己的码，打字中途换到别的分组键盘再选 U 也进那个键盘的拆字；用户自己分组的键盘按它的分组查；拆字关着时 U 原样上屏。
-- **JVM**：`KeyedPartsTest.fullPinyinOnTheNineKeysFindsEachSpellingByItsDigits`、`T9SegmenterTest.theChaiziMarkerIsAUAtTheStartAlone`；app `T9KeyboardTest.theLongPressedUIsChaiziOfTheNineKeysSession`、`GroupedKeyboardTest.theKeyListsUIsChaiziOfTheKeyboardsSession`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上跑。
+- **JVM**：Rust `full_pinyin_on_the_nine_keys_finds_each_spelling_by_its_digits`、Rust `the_chaizi_marker_is_a_u_at_the_start_alone`；app `T9KeyboardTest.theLongPressedUIsChaiziOfTheNineKeysSession`、`GroupedKeyboardTest.theKeyListsUIsChaiziOfTheKeyboardsSession`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上跑。
 
 ### PY-177 [P1] 14 键、18 键：长按 UI / U 选 U；首选还是数字
 - **前提**：B0；**输入法 → 拼音** 的 **键盘** 先选「14 键」，后选「18 键」。
 - **操作**：两种键盘上各：看带 U 的键的角标；长按它看弹出，选 U，按各部分的键打 niuniuniu（14 键：BN UI UI BN UI UI BN UI UI；18 键：BN IO U ×3），看候选（截图）；清空，同样打 shuishuishui。
 - **预期**：角标和长按首选仍是数字（14 键 4、18 键 5），长按弹出里有 U；选 U 后编码行 `U`；niuniuniu 前三个里有「犇」（全拼首选就是），shuishuishui 有「淼」。拆出的字按各拼法里常用的在前，最多 16 个。JVM 上还有：同一串键对着几种拼法时每种拼法的首字排前面、一个字只出一次；首字第一、前三的比例在 :lib:ime-eval:uatTest 里量，低于下限就失败。
-- **JVM**：ime-core `KeyedPartsTest.sameKeysOfferEachCharacterOnceByItsPlaceInItsSpelling`、`.theWeightOrdersCharactersOtherwiseAlike`、`.inputLongerThanAnySpellingOrOfNoKeyFindsNothing`、`.aCustomGroupingIsKeyedByItsOwnGroups`、`.cutsAreWholeSyllablesTwoToFour`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`、`.howOftenTheSpelledCharacterComesFirstOnEachKeyboard`、`.aKeyAfterUTakesNextToNoLongerThanWithChaiziOff`（:lib:ime-eval:uatTest，真数据）；设备上跑。
+- **JVM**：Rust `same_keys_offer_each_character_once_by_its_place_in_its_spelling`、`.theWeightOrdersCharactersOtherwiseAlike`、`.inputLongerThanAnySpellingOrOfNoKeyFindsNothing`、`.aCustomGroupingIsKeyedByItsOwnGroups`、`.cutsAreWholeSyllablesTwoToFour`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`、`.howOftenTheSpelledCharacterComesFirstOnEachKeyboard`、`.aKeyAfterUTakesNextToNoLongerThanWithChaiziOff`（:lib:ime-eval:uatTest，真数据）；设备上跑。
 
 ### PY-178 [P1] 分组键盘的拆字：音节栏筛、回车、退格退出、U17、打字中途选 U
 - **前提**：B0；**键盘** 选「九键」。
 - **操作**：长按 8 选 U，打 6 4 8 6 4 8，看候选，在左边音节栏点 mi，再看候选；按回车，看框里；清空，选 U 打 6 4 8，按 ⌫ 三次，看编码行，再按 ⌫；选 U 后直接点 1 7（数字键盘或长按）；打 6 4 4 2 6（nihao）再长按 8 选 U。
 - **预期**：点音节后只留下这一段是这个音节的字；回车上屏 `U` 加不选 U 时这串键回车会上屏的拼音（不是编码行上部件的全拼），不出乱码；⌫ 删到只剩 `U`，再按一下编码行清空、退出拆字；U 后直接打数字，U 和数字一起上屏（`U17`）；打字中途选 U，先上屏首选「你好」再打出 U。拆出的字和「U」加普通拼音拼出的不学进词库，U 后选的词典词（U盘）照学，学习记录里没有拆字标志；屏蔽过的字不出；自定义长按项里的拆字标志字符不进拆字。
-- **JVM**：`KeyedPartsTest.aLetterTypedAsItselfKeepsOnlySpellingsWithItThere`、`.aSyllableTakenOffTheBarKeepsOnlySpellingsWithItThere`、`.aSpellingsSyllablesShowWhereEachEndsInTheInput`；设备上不跑（PY-176 截图已覆盖进拆字）。
+- **JVM**：Rust `a_letter_typed_as_itself_keeps_only_spellings_with_it_there`、`.aSyllableTakenOffTheBarKeepsOnlySpellingsWithItThere`、`.aSpellingsSyllablesShowWhereEachEndsInTheInput`；设备上不跑（PY-176 截图已覆盖进拆字）。
 
 ### PY-179 [P1] 关掉简拼：只打声母不出词，最后一个音节没打完照旧
 - **前提**：B0；**通用输入 → 拼音（全拼、双拼、九键）** 里关掉 **简拼**。
@@ -518,7 +518,7 @@
 - **前提**：B0；没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-k17-tall-1.0.layout`（UAT 17 键的 HJK 往下跨两行（`rows="2"`），在第 2、3 行中间：上半在第 2 行挨着 FG，下半在第 3 行挨着 BN 和 M）；导入它并用在拼音上（同 PY-153）。**纠正错拼和按偏的键** 开着（默认）。
 - **操作**：在「普通文本」框点 FG 键靠右边缘（离 HJK 近的那一侧，从左边量键宽的 90% 处），再点 A，看候选，删光；FG 点在正中再点 A，看候选，删光；第 3 行的 BN 键靠右边缘（贴着 HJK 的下半）点，再点 A，看候选，删光；BN 点在正中再点 A，看候选。
 - **预期**：FG 点在靠 HJK 的边上时候选里有 ha 的字（如「哈」），FG 正中点时没有，只有 fa、ga 的字（如「发」「嘎」）。BN 点在靠 HJK 下半的边上时候选里也有「哈」：HJK 跨到第 3 行，和 BN 左右挨着（以前只按键的中心算，它只算第 2 行的键，BN 点到它边上也不读成 h）；BN 正中点时只有 ba、na 的字。
-- **JVM**：ime-core `NeighbourSlipTest.theKeysAroundAKeyAreThoseBesideItAndThoseAboveAndBelowOverlappingIt`（跨两行的键在两行里都和旁边的键挨着；只查几何，不查候选）；候选在设备上手工看（`manual:`）。
+- **JVM**：ime-core `KeyBoxesTest.theKeysAroundAKeyAreThoseBesideItAndThoseAboveAndBelowOverlappingIt`（跨两行的键在两行里都和旁边的键挨着；只查几何，不查候选）；候选在设备上手工看（`manual:`）。
 
 ## 学习的规则
 
@@ -732,13 +732,13 @@
 - **前提**：B0；**输入法 → 拼音** 的「键盘」选「14 键」。
 - **操作**：点 `bn` 键靠右边缘（靠 `m`），再点 `e`、`bn`（想打 men），看候选；删光，三个键都点在正中再打一遍。
 - **预期**：第一次候选里有「们」；第二次候选里没有把 `bn` 读成 `m` 的读法。
-- **JVM**：`NeighbourSlipTest.theFourteenKeysReadAKeyAsTheOneNextToItAndWeighItsLetters`、`GroupedKeyboardTapTest.aTapCarriesWhereItFellAndTheKeysAroundIt`（键盘交出落点和旁边的键）；设备上不跑。
+- **JVM**：Rust `the_fourteen_keys_read_a_key_as_the_one_next_to_it_and_weigh_its_letters`、`GroupedKeyboardTapTest.aTapCarriesWhereItFellAndTheKeysAroundIt`（键盘交出落点和旁边的键）；设备上不跑。
 
 ### PY-142 [P1] 18 键：点在键边上读成旁边的键
 - **前提**：B0；**输入法 → 拼音** 的「键盘」选「18 键」。
 - **操作**：同 PY-141（18 键上 `bn` 右边是 `m`）；再点 `sd` 键靠右边缘（靠 `fg`）打一个音节的开头，看候选。
 - **预期**：同 PY-141；`sd` 那一次候选里有 `f`/`g` 开头的音节的字。两个字母的键点在哪一半见 PY-152。
-- **JVM**：`NeighbourSlipTest.theEighteenKeysReadAKeyAsTheOneNextToIt`（18 键三种键宽）、`aTapIsPutOntoTheKeyMeantAtItsEdgeNearestTheKeyHit`、`GroupedKeyboardTapTest.everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem`、`NeighbourTouchTest.aGroupKeysTapGoesWithTheGroupsAroundItAsTheEngineReadsThem`（18 键的码按引擎读的发）；设备上不跑。
+- **JVM**：Rust `the_eighteen_keys_read_a_key_as_the_one_next_to_it`（18 键三种键宽）、`aTapIsPutOntoTheKeyMeantAtItsEdgeNearestTheKeyHit`、`GroupedKeyboardTapTest.everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem`、`NeighbourTouchTest.aGroupKeysTapGoesWithTheGroupsAroundItAsTheEngineReadsThem`（18 键的码按引擎读的发）；设备上不跑。
 
 ### PY-167 [P1] 14 键音节条编码行读出的在第一，其余长的在前
 - **前提**：B0-14键。

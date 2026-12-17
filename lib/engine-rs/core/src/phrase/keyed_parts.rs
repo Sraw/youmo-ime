@@ -490,3 +490,87 @@ fn sp_typings(scheme: &ShuangpinScheme, cut: &[String], most: usize) -> Vec<Vec<
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pinyin::{split_spelling, syllables};
+    use std::collections::BTreeMap;
+
+    fn parts(
+        rows: &[(&str, &[&str])],
+        letters: &NineKeyLetters,
+        scheme: Option<&'static ShuangpinScheme>,
+    ) -> KeyedParts<'static> {
+        let chars: BTreeMap<String, Vec<String>> =
+            rows.iter().map(|(k, v)| (k.to_string(), v.iter().map(|c| c.to_string()).collect())).collect();
+        KeyedParts::of(&Chaizi::read(&Chaizi::format(&chars, "")), letters, scheme, &|_| 0.0)
+    }
+
+    fn keys(letters: &NineKeyLetters, spelling: &str) -> Vec<u16> {
+        letters.typings(&u16s(spelling)).remove(0)
+    }
+
+    // @Uat("PY-176")
+    #[test]
+    fn full_pinyin_on_the_nine_keys_finds_each_spelling_by_its_digits() {
+        let nine = NineKeyLetters::standard();
+        let rows: [(&str, &[&str]); 3] = [("niuniuniu", &["犇"]), ("shuishuishui", &["淼"]), ("jinjinjin", &["鑫"])];
+        let p = parts(&rows, nine, None);
+        for (spelling, chars) in rows {
+            assert_eq!(p.of_typed(&keys(nine, spelling)), chars);
+        }
+        assert!(p.of_typed(&keys(nine, "niuniu")).is_empty());
+    }
+
+    // @Uat("PY-177")
+    #[test]
+    fn same_keys_offer_each_character_once_by_its_place_in_its_spelling() {
+        // 64 64 is mi mi and ni ni both: each spelling's first before either's second, 拟 once
+        let nine = NineKeyLetters::standard();
+        let p = parts(&[("mimi", &["甲", "拟"]), ("nini", &["乙", "拟"])], nine, None);
+        assert_eq!(p.of_typed(&keys(nine, "mimi")), ["甲", "乙", "拟"]);
+    }
+
+    // @Uat("PY-178")
+    #[test]
+    fn a_letter_typed_as_itself_keeps_only_spellings_with_it_there() {
+        let nine = NineKeyLetters::standard();
+        let p = parts(&[("mumu", &["甲"]), ("nunu", &["乙"])], nine, None);
+        let typed = keys(nine, "nunu");
+        assert_eq!(p.of_typed(&typed).len(), 2);
+        let with = |at: usize, c: u8| {
+            let mut typed = typed.clone();
+            typed[at] = c as u16;
+            p.of_typed(&typed)
+        };
+        assert_eq!(with(0, b'N'), ["乙"]);
+        assert_eq!(with(2, b'M'), ["甲"]);
+    }
+
+    // @Uat("SP-87")
+    #[test]
+    fn shuangpin_reads_every_cut_and_zero_initial_way_first_then_full_pinyin() {
+        let scheme = ShuangpinScheme::named("ZIRANMA").unwrap();
+        let g18 = NineKeyLetters::g18();
+        let p = parts(&[("xianxian", &["甲"]), ("anan", &["乙"])], g18, Some(scheme));
+        let sp = |of: &[&str]| {
+            let code: String = of.iter().map(|s| scheme.encode(syllables().id(s)).unwrap()).collect();
+            p.of_typed(&keys(g18, &code))
+        };
+        // xian alone and xi an both
+        assert_eq!(sp(&["xian", "xian"]), ["甲"]);
+        assert_eq!(sp(&["xi", "an", "xian"]), ["甲"]);
+        // each of an's zero-initial codes
+        let (init, fin) = split_spelling("an").unwrap();
+        let codes = scheme.codes(init, fin);
+        assert!(codes.len() > 1, "{codes:?}");
+        for a in &codes {
+            for b in &codes {
+                assert_eq!(p.of_typed(&keys(g18, &format!("{a}{b}"))), ["乙"], "{a}{b}");
+            }
+        }
+        // and the full pinyin
+        assert_eq!(p.of_typed(&keys(g18, "xianxian")), ["甲"]);
+    }
+}
