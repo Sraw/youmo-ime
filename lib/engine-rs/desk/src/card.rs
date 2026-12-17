@@ -25,11 +25,13 @@ pub(crate) struct Held {
     index: i32,
     text: String,
     menu: Vec<MenuLine>,
+    // its menu is one that teaches
+    learns: bool,
 }
 
 impl Held {
-    fn new(index: i32, text: &str, head: Option<&CardHead>, menu: Vec<MenuLine>) -> Held {
-        let mut held = Held { card: Card::default(), acts: Vec::new(), index, text: text.to_owned(), menu };
+    fn new(index: i32, text: &str, head: Option<&CardHead>, menu: Vec<MenuLine>, learns: bool) -> Held {
+        let mut held = Held { card: Card::default(), acts: Vec::new(), index, text: text.to_owned(), menu, learns };
         held.show(head);
         held
     }
@@ -93,14 +95,16 @@ fn spaced(parts: &[&str]) -> String {
 }
 
 impl Desk {
-    pub(crate) fn hold(&mut self, index: u32, text: &str) -> Result<Shown, String> {
-        self.card = None;
-        let there = self.typist.shown_now().candidates.get(index as usize).is_some_and(|c| c == text);
-        let Some(index) = i32::try_from(index).ok().filter(|_| there) else { return Ok(self.now()) };
+    pub(crate) fn hold(&mut self, page: u32, index: u32) -> Result<Shown, String> {
+        let there = self.on_page(page, index).filter(|_| self.card.is_none());
+        let candidates = self.typist.shown_now().candidates;
+        let there = there.filter(|(i, text)| candidates.get(*i as usize) == Some(text));
+        let Some((index, text)) = there else { return Ok(self.now()) };
+        let text = &*text;
         let head = self.typist.card(index, text, true)?;
         let menu = self.typist.menu(index, text, true, self.learns())?;
         if head.is_some() || !menu.is_empty() {
-            self.card = Some(Held::new(index, text, head.as_ref(), menu));
+            self.card = Some(Held::new(index, text, head.as_ref(), menu, self.learns()));
         }
         Ok(self.now())
     }
@@ -116,6 +120,8 @@ impl Desk {
             Some(Act::Commit) => {
                 return self.typist.pick(held.index, &held.text, self.learns()).map(|r| shown(r, true));
             }
+            // what was offered in front is not done for a program behind
+            Some(Act::Menu(_)) if held.learns && !self.learns() => return Ok(self.now()),
             Some(Act::Menu(id)) => {
                 let done = self.typist.menu_act(id)?;
                 return Ok(Shown { tip: done.said, ..shown(done.reply, true) });

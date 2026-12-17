@@ -46,13 +46,15 @@ struct Room {
     time: i64,
     // the connection whose program the user is in; None: any may be
     front: Option<u32>,
+    // what connection 1 has on show
+    page: u32,
 }
 
 impl Room {
     fn new(name: &str) -> Room {
         let mut desk = Desk::new(typist(name), "0.8.0", false, Shortcuts::Shift).unwrap();
         assert!(desk.set(settings(r#"{"PageSize": 5}"#)).unwrap().is_empty());
-        let mut room = Room { desk, seq: 0, time: 0, front: None };
+        let mut room = Room { desk, seq: 0, time: 0, front: None, page: 0 };
         room.hello(1, 11);
         room
     }
@@ -71,9 +73,18 @@ impl Room {
 
     fn shown(&mut self, connection: u32, request: Request) -> Shown {
         match self.say(connection, request) {
-            Some(Answer::Shown(s)) => s,
+            Some(Answer::Shown(s)) => {
+                if connection == 1 {
+                    self.page = s.page;
+                }
+                s
+            }
             other => panic!("{other:?}"),
         }
+    }
+
+    fn choose(&mut self, row: u32) -> Shown {
+        self.shown(1, Request::Choose { context: 7, page: self.page, row })
     }
 
     // as a text service has it: asked first, then given or told
@@ -218,7 +229,7 @@ impl Walk {
         self.left = !would && self.left || temporary(&self.before) && panel(&android) == Shown::default();
         let android = if would { typed_after(android, &key) } else { android };
         if would {
-            let mut shown = Shown { look: None, ..self.room.shown(1, Request::Key { context: 7, key }) };
+            let mut shown = Shown { look: None, page: 0, ..self.room.shown(1, Request::Key { context: 7, key }) };
             if key.up || key.repeat {
                 // a notice stays then
                 shown.tip.clone_from(&android.tip);
@@ -343,7 +354,7 @@ fn a_word_is_typed_picked_and_paged() {
     assert_eq!(r.tap(1, '3' as i32).commit, first.candidates[2].text);
     r.tap(1, KeySyms::ESCAPE);
     let s = r.typed(1, "shi");
-    let picked = r.shown(1, Request::Pick { context: 1, index: 1, text: s.candidates[1].text.clone() });
+    let picked = r.shown(1, Request::Pick { context: 1, page: s.page, index: 1 });
     assert_eq!(picked.commit, s.candidates[1].text);
 }
 
@@ -421,7 +432,7 @@ fn each_field_starts_clean_and_one_not_typed_in_cannot_disturb_it() {
     let other = r.shown(2, Request::Focus { context: None, field: Kind::default() });
     assert_eq!(other.preedit, "");
     r.shown(2, Request::Reset { context: 2 });
-    r.shown(2, Request::Pick { context: 2, index: 0, text: "好".into() });
+    r.shown(2, Request::Pick { context: 2, page: 0, index: 0 });
     r.desk.gone(2);
     assert_eq!(r.typed(2, "n").preedit, "hao n");
     r.shown(1, Request::Reset { context: 2 });
@@ -712,10 +723,10 @@ fn another_level_waits_for_the_word_being_typed() {
     assert!(r.desk.set_level("OTHER").is_err());
     r.desk.set_level("HIGH").unwrap();
     r.shown(1, told(1, false, false));
-    let offered = r.typed(1, "ni hao ni hao ").candidates;
-    let text = offered[0].text.clone();
+    let offered = r.typed(1, "ni hao ni hao ");
+    let text = offered.candidates[0].text.clone();
     r.desk.set_level("MEDIUM").unwrap();
-    assert_eq!(r.shown(1, Request::Pick { context: 1, index: 0, text: text.clone() }).commit, text);
+    assert_eq!(r.shown(1, Request::Pick { context: 1, page: offered.page, index: 0 }).commit, text);
     r.typed(1, ",");
     r.desk.settle().unwrap();
     assert!(!r.desk.level_waits, "a mark ends the predictions");
@@ -803,7 +814,9 @@ fn only_candidates_a_digit_picks_have_numbers() {
 }
 
 fn held(r: &mut Room, index: u32, text: &str) -> Card {
-    r.shown(1, Request::Hold { context: 7, index, text: text.into() }).card.map(|c| *c).unwrap()
+    let now = r.shown(1, told(7, false, false));
+    assert_eq!(now.candidates[index as usize].text, text);
+    r.shown(1, Request::Hold { context: 7, page: now.page, index }).card.map(|c| *c).unwrap()
 }
 
 fn row(c: &Card, text: &str) -> u32 {
@@ -820,14 +833,14 @@ fn a_candidate_held_shows_its_card_and_a_row_acts() {
     let card = held(&mut r, 0, &word);
     assert_eq!(card.title, word);
     // the report goes to the clipboard, which this has none of
-    let why = r.shown(1, Request::Choose { context: 7, row: row(&card, "为什么排在这") }).card.unwrap();
+    let why = r.choose(row(&card, "为什么排在这")).card.unwrap();
     assert!(!why.rows.is_empty() && why.rows.iter().all(|r| r.id.is_none()), "{why:?}");
     // Esc shuts the card alone
     let shut = r.tap(7, 0xff1b);
     assert_eq!((shut.taken, shut.card, &*shut.preedit), (true, None, &*typed.preedit));
     assert_eq!(shut.candidates, typed.candidates);
     let card = held(&mut r, 0, &word);
-    let done = r.shown(1, Request::Choose { context: 7, row: row(&card, "固定首位") });
+    let done = r.choose(row(&card, "固定首位"));
     assert_eq!((done.card, &*done.tip), (None, &*format!("已固定「{word}」")));
     assert!(row(&held(&mut r, 0, &word), "取消固定") > 0 || !word.is_empty());
     // a key shuts it, and is typed
@@ -840,15 +853,16 @@ fn a_card_is_of_the_field_typed_in_and_of_what_is_still_shown() {
     let mut r = Room::new("desk-card-gone");
     r.shown(1, told(7, false, false));
     let word = r.typed(7, "ni").candidates[0].text.clone();
-    let hold = |context, index, text: &str| Request::Hold { context, index, text: text.into() };
-    assert_eq!(r.shown(1, hold(8, 0, &word)), Shown { chinese: true, ..Shown::default() });
-    assert_eq!(r.shown(1, hold(7, 0, "not it")).card, None);
-    assert_eq!(r.shown(1, hold(7, u32::MAX, &word)).card, None);
+    let hold = |context, page, index| Request::Hold { context, page, index };
+    let page = r.page;
+    assert_eq!(r.shown(1, hold(8, page, 0)), Shown { chinese: true, ..Shown::default() });
+    assert_eq!(r.shown(1, hold(7, page + 1, 0)).card, None);
+    assert_eq!(r.shown(1, hold(7, page, u32::MAX)).card, None);
     let rows = held(&mut r, 0, &word).rows.len() as u32;
     // a row it has not changes nothing, and the one past all shuts it
-    assert!(r.shown(1, Request::Choose { context: 7, row: rows + 9 }).card.is_some());
-    assert_eq!(r.shown(1, Request::Choose { context: 7, row: u32::MAX }).card, None);
-    assert!(!r.shown(1, Request::Choose { context: 7, row: 0 }).candidates.is_empty());
+    assert!(r.choose(rows + 9).card.is_some());
+    assert_eq!(r.choose(u32::MAX).card, None);
+    assert!(!r.choose(0).candidates.is_empty());
     held(&mut r, 0, &word);
     r.shown(1, Request::Reset { context: 7 });
     assert_eq!(r.typed(7, "n").card, None);
@@ -911,4 +925,149 @@ fn the_look_goes_with_whatever_has_a_window() {
     assert!(!vertical(&mut r, "{}"));
     assert!(vertical(&mut r, r#"{"candidates_window_orientation": "Vertical"}"#));
     assert!(!vertical(&mut r, r#"{"candidates_window_orientation": "Horizontal"}"#));
+}
+
+// what a connection that holds no field is told: the mode, and nothing of who does
+#[test]
+fn a_program_behind_is_told_nothing_of_the_one_in_front() {
+    let mut r = Room::new("desk-spy");
+    r.desk.set_look(Look { paper: 7, ..Look::default() });
+    r.hello(2, 22);
+    r.front = Some(1);
+    r.shown(1, told(7, false, false));
+    let nothing = Shown { chinese: true, ..Shown::default() };
+    let field = Kind::default();
+    let asks = |context: u32| {
+        let key = Key { sym: 'a' as i32, time_ms: 1, ..Key::default() };
+        let up = Key { up: true, ..key };
+        let id = |id: &str| id.to_owned();
+        vec![
+            Request::Key { context, key },
+            Request::Key { context, key: up },
+            Request::Pick { context, page: 1, index: 0 },
+            Request::Hold { context, page: 1, index: 0 },
+            Request::Choose { context, page: 1, row: 0 },
+            Request::Choose { context, page: 1, row: u32::MAX },
+            Request::MenuPick { context: None, id: id("x") },
+            Request::MenuPick { context: None, id: id("engine-pinyin") },
+            Request::MenuPick { context: None, id: id("chttrans") },
+            Request::MenuPick { context: Some(context), id: id("x") },
+            Request::Mode { context: None, chinese: true },
+            Request::Mode { context: None, chinese: false },
+            Request::Mode { context: Some(context), chinese: true },
+            Request::Focus { context: None, field },
+            Request::Focus { context: Some(context), field },
+            Request::Reset { context },
+        ]
+    };
+    let spy = |r: &mut Room, state: &str| {
+        for context in [7, 8] {
+            for ask in asks(context) {
+                assert_eq!(r.shown(2, ask.clone()), nothing, "{state}: {ask:?}");
+            }
+            let key = Key { sym: ' ' as i32, time_ms: 2, ..Key::default() };
+            assert_eq!(r.say(2, Request::WouldTake { context, key }), Some(Answer::Would(false)), "{state}");
+            assert_eq!(r.say(2, Request::Seen { context, key }), None, "{state}");
+        }
+        let Some(Answer::Menu(lines)) = r.say(2, Request::Menu) else { panic!() };
+        assert!(lines.iter().all(|l| !l.label.contains('你')), "{lines:?}");
+    };
+    let typed = r.typed(7, "nihao");
+    spy(&mut r, "a code");
+    let word = typed.candidates[0].text.clone();
+    let card = held(&mut r, 0, &word);
+    spy(&mut r, "a card");
+    // and the one in front has it all still
+    let pinned = r.choose(row(&card, "固定首位"));
+    assert_eq!(&*pinned.tip, format!("已固定「{word}」"));
+    spy(&mut r, "a notice");
+    let up = Key { sym: 'a' as i32, up: true, time_ms: 1, ..Key::default() };
+    assert_eq!(
+        r.shown(1, Request::Key { context: 7, key: up }).tip,
+        pinned.tip,
+        "the notice is not the other's to end"
+    );
+    // the user goes to the other program, which says nothing of a field: what was typed does not go there
+    r.typed(7, "ni");
+    r.front = Some(2);
+    for ask in
+        [Request::MenuPick { context: None, id: im::ENGLISH.into() }, Request::Mode { context: None, chinese: true }]
+    {
+        assert_eq!(r.shown(2, ask.clone()).commit, "", "{ask:?}");
+        r.front = Some(1);
+        r.shown(1, told(7, false, false));
+        r.typed(7, "ni");
+        r.front = Some(2);
+    }
+    // nor a notice, by a key let go as the first word of it
+    r.front = Some(1);
+    r.shown(1, told(7, false, false));
+    r.shown(1, Request::Reset { context: 7 });
+    assert_eq!(&*r.press(7, KeySyms::SPACE, KeyStates::SHIFT, false).tip, "全角");
+    r.front = Some(2);
+    assert_eq!(&*r.shown(2, Request::Key { context: 7, key: up }).tip, "");
+}
+
+#[test]
+fn a_secret_field_in_front_is_not_told_of_behind() {
+    let mut r = Room::new("desk-secret-spy");
+    r.hello(2, 22);
+    r.front = Some(1);
+    r.shown(1, told(7, true, false));
+    assert!(r.shown(2, Request::Mode { context: None, chinese: true }).chinese);
+    assert!(r.shown(2, told(3, false, false)).chinese);
+}
+
+#[test]
+fn the_menu_is_only_for_the_program_the_user_is_in() {
+    let mut r = Room::new("desk-menu-behind");
+    r.front = Some(2);
+    let on = |r: &mut Room| match r.say(1, Request::Menu) {
+        Some(Answer::Menu(l)) => l.iter().any(|l| l.label == "繁體" && l.checked),
+        other => panic!("{other:?}"),
+    };
+    let turn = |r: &mut Room| r.shown(1, Request::MenuPick { context: None, id: "chttrans".into() });
+    turn(&mut r);
+    assert!(!on(&mut r));
+    r.front = Some(1);
+    turn(&mut r);
+    assert!(on(&mut r));
+}
+
+#[test]
+fn a_cards_row_teaches_nothing_once_the_program_is_behind() {
+    let mut r = Room::new("desk-card-behind");
+    r.shown(1, told(7, false, false));
+    let word = r.typed(7, "nihao").candidates[0].text.clone();
+    let card = held(&mut r, 0, &word);
+    r.front = Some(9);
+    let done = r.choose(row(&card, "固定首位"));
+    assert_eq!((&*done.tip, done.card), ("", None));
+    r.front = Some(1);
+    row(&held(&mut r, 0, &word), "固定首位");
+}
+
+#[test]
+fn a_click_on_what_is_shown_no_more_does_nothing() {
+    let mut r = Room::new("desk-stale");
+    r.shown(1, told(7, false, false));
+    let first = r.typed(7, "shi");
+    let second = r.tap(7, '=' as i32);
+    assert_ne!(first.page, second.page);
+    let pick = |page, index| Request::Pick { context: 7, page, index };
+    let late = r.shown(1, pick(first.page, 1));
+    assert_eq!((&*late.commit, &late.candidates), ("", &second.candidates));
+    assert_eq!(r.shown(1, Request::Hold { context: 7, page: first.page, index: 1 }).card, None);
+    let card = held(&mut r, 0, &second.candidates[0].text);
+    let (pin, page) = (row(&card, "固定首位"), r.page);
+    // the candidates' number is not the card's, nor one card's another's
+    let late = r.shown(1, Request::Choose { context: 7, page: second.page, row: pin });
+    assert!(late.card.is_some() && late.tip.is_empty());
+    assert_eq!(r.shown(1, pick(page, 0)).commit, "", "a row is no candidate");
+    let why = r.choose(row(&card, "为什么排在这"));
+    assert_ne!(why.page, page);
+    assert!(r.shown(1, Request::Choose { context: 7, page, row: pin }).card.is_some());
+    r.tap(7, 0xff1b);
+    let now = r.shown(1, told(7, false, false));
+    assert_eq!(r.shown(1, pick(now.page, 1)).commit, second.candidates[1].text);
 }

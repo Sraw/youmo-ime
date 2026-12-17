@@ -23,10 +23,10 @@ use windows::Win32::UI::Accessibility::{
     ISelectionProvider_Impl, NavigateDirection, NavigateDirection_FirstChild, NavigateDirection_LastChild,
     NavigateDirection_NextSibling, NavigateDirection_Parent, NavigateDirection_PreviousSibling, NotifyWinEvent,
     ProviderOptions, ProviderOptions_ServerSideProvider, UIA_AutomationIdPropertyId, UIA_ControlTypePropertyId,
-    UIA_EVENT_ID, UIA_HelpTextPropertyId, UIA_InvokePatternId, UIA_IsContentElementPropertyId,
-    UIA_IsControlElementPropertyId, UIA_IsEnabledPropertyId, UIA_ListControlTypeId, UIA_ListItemControlTypeId,
-    UIA_MenuClosedEventId, UIA_MenuOpenedEventId, UIA_NamePropertyId, UIA_PATTERN_ID, UIA_PROPERTY_ID,
-    UIA_PositionInSetPropertyId, UIA_SelectionItem_ElementSelectedEventId, UIA_SelectionItemPatternId,
+    UIA_E_ELEMENTNOTAVAILABLE, UIA_EVENT_ID, UIA_HelpTextPropertyId, UIA_InvokePatternId,
+    UIA_IsContentElementPropertyId, UIA_IsControlElementPropertyId, UIA_IsEnabledPropertyId, UIA_ListControlTypeId,
+    UIA_ListItemControlTypeId, UIA_MenuClosedEventId, UIA_MenuOpenedEventId, UIA_NamePropertyId, UIA_PATTERN_ID,
+    UIA_PROPERTY_ID, UIA_PositionInSetPropertyId, UIA_SelectionItem_ElementSelectedEventId, UIA_SelectionItemPatternId,
     UIA_SelectionPatternId, UIA_SizeOfSetPropertyId, UiaAppendRuntimeId, UiaRect, UiaRootObjectId,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -43,6 +43,8 @@ const PREDICTIONS: &str = "IME_Prediction_Window";
 #[derive(Default)]
 struct View {
     window: isize,
+    // [Shown::page]
+    page: u32,
     kind: &'static str,
     name: String,
     bounds: UiaRect,
@@ -160,7 +162,7 @@ impl Narrator {
         let mut view = look(&self.view);
         let chose = |v: &View| v.chosen.and_then(|c| v.items.get(c)).map(|i| i.name.clone());
         let before = (chose(&view), view.chosen);
-        (view.items, view.chosen) = (items, page.highlighted);
+        (view.page, view.items, view.chosen) = (shown.page, items, page.highlighted);
         view.kind = if page::predicts(shown) { PREDICTIONS } else { CANDIDATES };
         view.name = if name.is_empty() { "候选".to_owned() } else { name };
         view.bounds = bounds(0.0, 0.0, window.width, window.height);
@@ -172,7 +174,7 @@ impl Narrator {
         let opened = self.opened.replace(true);
         self.event(if opened { EVENT_OBJECT_IME_CHANGE } else { EVENT_OBJECT_IME_SHOW });
         let chose = self.chose.replace(false);
-        let Some(library) = self.listened() else { return };
+        let Some(library) = self.listened() else { return self.told.set(false) };
         let opens = !self.told.replace(true);
         if opens {
             library.tell(self.root(), UIA_MenuOpenedEventId);
@@ -188,9 +190,14 @@ impl Narrator {
         if self.opened.replace(false) {
             self.event(EVENT_OBJECT_IME_HIDE);
             self.chose.set(false);
-            if let Some(library) = self.listened().filter(|_| self.told.replace(false)) {
+            if self.told.replace(false)
+                && let Some(library) = self.listened()
+            {
                 library.tell(self.root(), UIA_MenuClosedEventId);
             }
+            // a window that is hidden can be asked still
+            let mut view = look(&self.view);
+            *view = View { window: view.window, ..View::default() };
         }
     }
 
@@ -211,7 +218,7 @@ impl Narrator {
     /// Before the window goes.
     pub fn ends(&self) {
         self.hides();
-        if self.asked.get()
+        if self.asked.replace(false)
             && let Some(library) = Library::get()
         {
             // SAFETY: our own window's, let go as Windows asks for it.
@@ -260,17 +267,22 @@ fn root(view: &Shared) -> IRawElementProviderSimple {
 #[implement(IRawElementProviderSimple, IRawElementProviderFragment, ISelectionItemProvider, IInvokeProvider)]
 struct Entry {
     view: Shared,
+    page: u32,
     index: usize,
     _alive: Alive,
 }
 
 impl Entry {
     fn new(view: &Shared, index: usize) -> Entry {
-        Entry { view: view.clone(), index, _alive: Alive::new() }
+        let page = look(view).page;
+        Entry { view: view.clone(), page, index, _alive: Alive::new() }
     }
 
-    fn item(&self) -> Item {
-        look(&self.view).items.get(self.index).cloned().unwrap_or_default()
+    // what is at its place on another page is not it
+    fn item(&self) -> Result<Item> {
+        let view = look(&self.view);
+        let item = view.items.get(self.index).filter(|_| view.page == self.page);
+        item.cloned().ok_or(HRESULT(UIA_E_ELEMENTNOTAVAILABLE as i32).into())
     }
 
     fn of(view: &Shared, index: usize) -> Result<IRawElementProviderFragment> {
@@ -396,14 +408,14 @@ impl IRawElementProviderSimple_Impl for Entry_Impl {
 
     fn GetPatternProvider(&self, pattern: UIA_PATTERN_ID) -> Result<IUnknown> {
         guard(|| match pattern {
-            UIA_SelectionItemPatternId | UIA_InvokePatternId if self.item().enabled => Ok(self.to_interface()),
+            UIA_SelectionItemPatternId | UIA_InvokePatternId if self.item()?.enabled => Ok(self.to_interface()),
             _ => Err(Error::empty()),
         })
     }
 
     fn GetPropertyValue(&self, property: UIA_PROPERTY_ID) -> Result<VARIANT> {
         guard(|| {
-            let item = self.item();
+            let item = self.item()?;
             Ok(match property {
                 UIA_NamePropertyId => VARIANT::from(BSTR::from(item.name)),
                 UIA_HelpTextPropertyId if !item.help.is_empty() => VARIANT::from(BSTR::from(item.help)),
@@ -436,10 +448,10 @@ impl IRawElementProviderFragment_Impl for Entry_Impl {
 
     fn GetRuntimeId(&self) -> Result<*mut SAFEARRAY> {
         guard(|| {
-            // SAFETY: an array of the two that are put in.
+            // SAFETY: an array of the three that are put in.
             unsafe {
-                let id = SafeArrayCreateVector(VT_I4, 0, 2);
-                for (i, part) in [UiaAppendRuntimeId as i32, self.index as i32].iter().enumerate() {
+                let id = SafeArrayCreateVector(VT_I4, 0, 3);
+                for (i, part) in [UiaAppendRuntimeId as i32, self.page as i32, self.index as i32].iter().enumerate() {
                     SafeArrayPutElement(id, &(i as i32), std::ptr::from_ref(part).cast())?;
                 }
                 Ok(id)
@@ -448,7 +460,7 @@ impl IRawElementProviderFragment_Impl for Entry_Impl {
     }
 
     fn BoundingRectangle(&self) -> Result<UiaRect> {
-        guard(|| Ok(self.item().bounds))
+        guard(|| Ok(self.item()?.bounds))
     }
 
     fn GetEmbeddedFragmentRoots(&self) -> Result<*mut SAFEARRAY> {
@@ -479,7 +491,7 @@ impl ISelectionItemProvider_Impl for Entry_Impl {
     }
 
     fn IsSelected(&self) -> Result<BOOL> {
-        guard(|| Ok((look(&self.view).chosen == Some(self.index)).into()))
+        guard(|| self.item().map(|_| (look(&self.view).chosen == Some(self.index)).into()))
     }
 
     fn SelectionContainer(&self) -> Result<IRawElementProviderSimple> {
@@ -492,7 +504,7 @@ impl IInvokeProvider_Impl for Entry_Impl {
         guard(|| {
             let window = HWND(look(&self.view).window as *mut c_void);
             // SAFETY: our own window's message; one that is gone refuses it.
-            unsafe { PostMessageW(Some(window), window::PRESS, WPARAM(self.index), LPARAM(0)) }
+            unsafe { PostMessageW(Some(window), window::PRESS, WPARAM(self.index), LPARAM(self.page as isize)) }
         })
     }
 }

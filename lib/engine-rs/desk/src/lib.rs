@@ -20,7 +20,7 @@ use youmo_host::full_width::FullWidth;
 use youmo_host::key::{KeyStates, KeySyms};
 use youmo_typist::menu::TABLES;
 use youmo_typist::typist::{Level, Reply, Typist, to_sink};
-use youmo_wire::message::{Answer, Candidate, Envelope, Field as Kind, Key, Look, MenuLine, Request, Shown};
+use youmo_wire::message::{Answer, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Request, Shown};
 use youmo_wire::{PROTO, speaks};
 
 const SHIFTS: [i32; 2] = [0xffe1, 0xffe2];
@@ -82,6 +82,8 @@ pub struct Desk {
     look: Look,
     // on show in the candidates' place
     card: Option<Held>,
+    // what its number in the answers stands for
+    page: (u32, Vec<String>, Option<Card>),
 }
 
 impl Desk {
@@ -108,6 +110,7 @@ impl Desk {
             tip: String::new(),
             look: Look::default(),
             card: None,
+            page: Default::default(),
         };
         desk.set(Settings::default())?;
         Ok(desk)
@@ -254,7 +257,7 @@ impl Desk {
                 return match e.request {
                     Request::WouldTake { .. } => Some(Answer::Would(false)),
                     Request::Seen { .. } => None,
-                    _ => Some(Answer::Shown(Shown { chinese: self.chinese(), ..Shown::default() })),
+                    _ => Some(self.elsewhere()),
                 };
             }
             // told again before each key that may teach: a question changes nothing
@@ -262,12 +265,22 @@ impl Desk {
                 self.front = in_front(connection);
             }
             self.take_focus(field);
-        } else if let Request::Pick { .. }
-        | Request::Mode { .. }
-        | Request::Hold { .. }
-        | Request::Choose { .. }
-        | Request::MenuPick { .. } = e.request
-        {
+        } else if let Request::Mode { context: None, .. } | Request::MenuPick { context: None, .. } = e.request {
+            // a line of the menu is kept for good, so it is only the user's
+            let may = if let Request::Mode { .. } = e.request {
+                self.yields(connection, &in_front)
+            } else {
+                in_front(connection)
+            };
+            if !may {
+                return Some(if self.holds(id) { Answer::Shown(self.told(self.now())) } else { self.elsewhere() });
+            }
+            if !self.holds(id) {
+                // what is typed in another program is not this one's to have
+                self.leave();
+            }
+            self.front = in_front(connection);
+        } else if self.holds(id) {
             self.front = in_front(connection);
         }
         let here = |context: u32, desk: &Desk| desk.focus == Some((id, context)) && !desk.kind().secret;
@@ -279,17 +292,16 @@ impl Desk {
                 return None;
             }
             Request::Pick { .. } if self.kind().secret => Ok(Shown::default()),
-            Request::Pick { context, index, text } if self.focus == Some((id, *context)) => {
-                self.card = None;
-                let index = i32::try_from(*index).unwrap_or(i32::MAX);
-                self.typist.pick(index, text, self.learns()).map(|r| shown(r, true))
+            Request::Pick { context, page, index } if self.focus == Some((id, *context)) => {
+                match self.on_page(*page, *index).filter(|_| self.card.is_none()) {
+                    Some((index, text)) => self.typist.pick(index, &text, self.learns()).map(|r| shown(r, true)),
+                    None => Ok(self.now()),
+                }
             }
-            Request::Hold { context, index, text } if here(*context, self) => self.hold(*index, text),
-            Request::Choose { context, row } if here(*context, self) => self.choose(*row),
+            Request::Hold { context, page, index } if here(*context, self) => self.hold(*page, *index),
+            Request::Choose { context, page, row } if here(*context, self) && *page == self.page.0 => self.choose(*row),
+            Request::Choose { context, .. } if here(*context, self) => Ok(self.now()),
             Request::Menu => return Some(Answer::Menu(self.menu())),
-            Request::MenuPick { context, .. } if context.is_none() && !self.yields(connection, &in_front) => {
-                Ok(self.now())
-            }
             Request::MenuPick { id, .. } => self.menu_pick(id),
             Request::Focus { context: Some(context), .. } => {
                 if self.kind() != was {
@@ -303,7 +315,6 @@ impl Desk {
                 self.leave();
                 Ok(Shown::default())
             }
-            Request::Mode { context, .. } if context.is_none() && !self.yields(connection, &in_front) => Ok(self.now()),
             // nothing there shows which it is, so nothing changes either
             Request::Mode { .. } if self.kind().secret => Ok(self.now()),
             Request::Mode { chinese, .. } if *chinese != self.chinese() => {
@@ -328,15 +339,46 @@ impl Desk {
             self.card = None;
             Shown::default()
         });
+        if !self.holds(id) {
+            return Some(self.elsewhere());
+        }
         // a notice stays while the keys it came by are held and let go
         let stays = matches!(&e.request, Request::Key { key, .. } if key.up || key.repeat);
         self.tip = if shown.tip.is_empty() && stays { std::mem::take(&mut self.tip) } else { shown.tip.clone() };
+        Some(Answer::Shown(self.told(shown)))
+    }
+
+    fn holds(&self, id: u64) -> bool {
+        self.focus.is_some_and(|f| f.0 == id)
+    }
+
+    // to whoever does not hold the field: the mode, which is everyone's, and nothing of what is typed or where
+    fn elsewhere(&self) -> Answer {
+        Answer::Shown(Shown { chinese: self.typist.method() != im::ENGLISH, ..Shown::default() })
+    }
+
+    // `shown` with what else is on show, for who holds the field
+    fn told(&mut self, shown: Shown) -> Shown {
         let mut shown = Shown { chinese: self.chinese(), tip: self.tip.clone(), ..shown };
         shown.vertical = self.settings.vertical.unwrap_or(shown.vertical);
         shown.card = self.card.as_ref().map(|c| Box::new(c.card.clone()));
         let shows = !(shown.candidates.is_empty() && shown.aux.is_empty() && shown.tip.is_empty());
         shown.look = (shows || shown.card.is_some()).then(|| Box::new(self.look.clone()));
-        Some(Answer::Shown(shown))
+        let (number, words, card) = &self.page;
+        let same = words.iter().eq(shown.candidates.iter().map(|c| &c.text)) && *card == shown.card.as_deref().cloned();
+        if !same {
+            let words = shown.candidates.iter().map(|c| c.text.clone()).collect();
+            self.page = (number.wrapping_add(1), words, shown.card.as_deref().cloned());
+        }
+        let some = !shown.candidates.is_empty() || shown.card.is_some();
+        shown.page = if some { self.page.0 } else { 0 };
+        shown
+    }
+
+    // what is at `index` of the page `page`, none where that is on show no more
+    fn on_page(&self, page: u32, index: u32) -> Option<(i32, String)> {
+        let text = self.page.1.get(index as usize).filter(|_| page == self.page.0)?;
+        Some((i32::try_from(index).ok()?, text.clone()))
     }
 
     /// The connection ended.
@@ -407,6 +449,7 @@ impl Desk {
         self.focus = None;
         self.seen = None;
         self.card = None;
+        self.tip.clear();
         // a Shift held from one field to the next is no tap
         self.keys.down(NO_PRESS, true);
         self.shortcut = TakenKey::default();
@@ -711,7 +754,8 @@ fn shown(r: Reply, taken: bool) -> Shown {
         chinese: false,
         tip: r.tip,
         vertical: r.vertical,
-        // in [Desk::hear]
+        // in [Desk::told]
+        page: 0,
         card: None,
         look: None,
     }

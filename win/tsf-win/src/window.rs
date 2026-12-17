@@ -12,15 +12,19 @@ use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, 
 use windows::Win32::Graphics::Gdi::{
     GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromRect, MonitorFromWindow,
 };
+use windows::Win32::System::SystemServices::{MK_LBUTTON, MK_RBUTTON};
 use windows::Win32::UI::HiDpi::{
-    DPI_AWARENESS_CONTEXT, GetDpiForWindow, GetWindowDpiAwarenessContext, SetThreadDpiAwarenessContext,
+    DPI_AWARENESS_CONTEXT, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, GetDpiForWindow, GetWindowDpiAwarenessContext,
+    SetThreadDpiAwarenessContext,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CREATESTRUCTW, CS_IME, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GetWindowLongPtrW,
-    HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE, PostMessageW, RegisterClassExW, SW_HIDE, SWP_NOACTIVATE,
-    SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW, SetWindowLongPtrW, SetWindowPos, ShowWindow,
-    UnregisterClassW, WM_APP, WM_DPICHANGED, WM_GETOBJECT, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEWHEEL, WM_NCCREATE,
-    WM_RBUTTONUP, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+    CREATESTRUCTW, CS_DBLCLKS, CS_IME, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA,
+    GetWindowLongPtrW, HTTRANSPARENT, HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE, PostMessageW,
+    RegisterClassExW, SW_HIDE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW, SetWindowLongPtrW,
+    SetWindowPos, ShowWindow, UnregisterClassW, WM_APP, WM_DESTROY, WM_DPICHANGED, WM_GETOBJECT, WM_LBUTTONDBLCLK,
+    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCCREATE, WM_NCHITTEST,
+    WM_RBUTTONDOWN, WM_RBUTTONUP, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
+    WS_POPUP,
 };
 use windows::core::{PCWSTR, Result, w};
 use youmo_board::candidate_window::{self, Look, Page, Target};
@@ -33,21 +37,33 @@ static WINDOWS: Mutex<usize> = Mutex::new(0);
 
 /// Draws what was laid out last.
 pub const DRAW: u32 = WM_APP;
-/// A screen reader's click on the item at `wParam`.
+/// A screen reader's click on the item at `wParam` of the page `lParam`.
 pub const PRESS: u32 = WM_APP + 1;
 /// The keyboard on the screen did.
 pub const MOVED: u32 = WM_APP + 2;
 const NOTCH: i32 = 120;
 
-/// What the user did with it.
+/// What the user did with it. `page`: the one that was on the screen, [Shown::page].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Did {
-    /// Clicked the candidate, or the card's row, at this place.
-    Picked(u32),
+    Picked {
+        page: u32,
+        index: u32,
+    },
     /// Clicked it with the other button, for its card.
-    Held(u32),
+    Held {
+        page: u32,
+        index: u32,
+    },
+    /// A row of the card, by its id.
+    Chose {
+        page: u32,
+        row: u32,
+    },
     /// The other button on a card.
-    Shut,
+    Shut {
+        page: u32,
+    },
     Turned {
         next: bool,
     },
@@ -83,7 +99,7 @@ impl Class {
             unsafe {
                 RegisterClassExW(&WNDCLASSEXW {
                     cbSize: size_of::<WNDCLASSEXW>() as u32,
-                    style: CS_IME,
+                    style: CS_IME | CS_DBLCLKS,
                     lpfnWndProc: Some(procedure),
                     hInstance: instance,
                     hCursor: LoadCursorW(None, IDC_ARROW)?,
@@ -114,17 +130,30 @@ struct State {
     did: Box<dyn Fn(Did)>,
     pen: Pen,
     canvas: RefCell<Option<Canvas>>,
-    laid: RefCell<Laid>,
+    laid: RefCell<Rc<Laid>>,
     narrator: Narrator,
     // on show, or to be once it is drawn
     up: Cell<bool>,
     // a drawing is on its way
     due: Cell<bool>,
     wheel: Cell<i32>,
+    // a button is down on this: which, and the page and place it was pressed on
+    pressed: Cell<Option<(Button, u32, Option<Target>)>>,
+    // the last click turned a page, so the second of a double click is one more
+    turned: Cell<bool>,
+    // it went with its owner
+    gone: Cell<bool>,
     // times, until told
     first: Cell<Option<FirstUse>>,
     measured: Cell<u128>,
     painted: Cell<u128>,
+}
+
+// which mouse button
+#[derive(Clone, Copy, PartialEq)]
+enum Button {
+    Left,
+    Right,
 }
 
 // All that the window's drawing follows from, which a key let go leaves as it was.
@@ -143,7 +172,9 @@ struct Shows {
 struct Laid {
     of: Option<Shows>,
     window: candidate_window::Window,
-    card: bool,
+    page: u32,
+    // a card's, see [page::rows]
+    rows: Option<Vec<Option<u32>>>,
     // its own corner on the screen, without the shadow
     left: i32,
     top: i32,
@@ -152,12 +183,18 @@ struct Laid {
 
 // The program's own idea of pixels while ours are told: a window is in that of its owner, and this thread may be in
 // another.
-struct Pixels(DPI_AWARENESS_CONTEXT);
+pub struct Pixels(DPI_AWARENESS_CONTEXT);
 
 impl Pixels {
     fn of(window: HWND) -> Pixels {
         // SAFETY: a window's, put back as this goes.
         Pixels(unsafe { SetThreadDpiAwarenessContext(GetWindowDpiAwarenessContext(window)) })
+    }
+
+    /// The screen's own, as the taskbar tells its places.
+    pub fn screen() -> Pixels {
+        // SAFETY: as above.
+        Pixels(unsafe { SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) })
     }
 }
 
@@ -185,6 +222,9 @@ impl Window {
             up: Cell::new(false),
             due: Cell::new(false),
             wheel: Cell::new(0),
+            pressed: Cell::new(None),
+            turned: Cell::new(false),
+            gone: Cell::new(false),
             first: Cell::new(Some(first)),
             measured: Cell::new(0),
             painted: Cell::new(0),
@@ -213,8 +253,9 @@ impl Window {
         Ok(Window { hwnd, owner, state, _class: class })
     }
 
-    pub fn owner(&self) -> Option<HWND> {
-        self.owner
+    /// Whether it is there for a field in `owner` still.
+    pub fn of(&self, owner: Option<HWND>) -> bool {
+        self.owner == owner && !self.state.gone.get()
     }
 
     /// Beside `at`, the composition on the screen; `cover` is a keyboard on the screen.
@@ -223,13 +264,14 @@ impl Window {
         // SAFETY: our own window; the monitor's structure carries its size.
         let (scale, work) = unsafe {
             let on = MonitorFromRect(at, MONITOR_DEFAULTTONEAREST);
-            if on != MonitorFromWindow(self.hwnd, MONITOR_DEFAULTTONEAREST) {
-                // its dpi is the one of the monitor it is on
-                let how = SWP_NOACTIVATE | SWP_NOSIZE | SWP_NOZORDER;
-                SetWindowPos(self.hwnd, None, at.left, at.top, 0, 0, how)?;
-            }
             let mut monitor = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
-            let _ = GetMonitorInfoW(on, &mut monitor);
+            GetMonitorInfoW(on, &mut monitor).ok()?;
+            if on != MonitorFromWindow(self.hwnd, MONITOR_DEFAULTTONEAREST) {
+                // its dpi is the one of the monitor most of it is on, so none of it may be on another
+                let how = SWP_NOACTIVATE | SWP_NOZORDER;
+                let (x, y) = corner(at, &monitor.rcMonitor);
+                SetWindowPos(self.hwnd, None, x, y, 1, 1, how)?;
+            }
             (f64::from(GetDpiForWindow(self.hwnd).max(96)) / 96.0, monitor.rcWork)
         };
         let start = Instant::now();
@@ -248,7 +290,8 @@ impl Window {
             candidate_window::window(&of.page, &of.look, pen, scale, &line, &screen, cover.as_ref(), over);
         let (left, top) = (left.round() as i32, top.round() as i32);
         self.state.narrator.shows(shown, &of.page, &window, (left, top));
-        self.state.laid.replace(Laid { of: Some(of), window, card: shown.card.is_some(), left, top, over });
+        let (page, rows) = (shown.page, page::rows(shown));
+        self.state.laid.replace(Rc::new(Laid { of: Some(of), window, page, rows, left, top, over }));
         let took = start.elapsed().as_micros();
         self.state.measured.set(took);
         if let Some(first) = self.state.first.get().filter(|f| f.measured == 0) {
@@ -284,6 +327,11 @@ impl Window {
         Some(LPARAM(at(r.left, r.right) | at(r.top, r.bottom) << 16))
     }
 
+    #[cfg(test)]
+    pub fn margin(&self) -> i32 {
+        self.state.laid.borrow().window.margin as i32
+    }
+
     pub fn visible(&self) -> bool {
         self.state.up.get()
     }
@@ -311,6 +359,12 @@ impl Drop for Window {
     }
 }
 
+// on `monitor`, as near the line at `at` as it may be
+fn corner(at: &RECT, monitor: &RECT) -> (i32, i32) {
+    let within = |v: i32, start: i32, end: i32| v.min(end - 1).max(start);
+    (within(at.left, monitor.left, monitor.right), within(at.top, monitor.top, monitor.bottom))
+}
+
 fn rect(r: &RECT) -> Rect {
     Rect::new(r.left.into(), r.top.into(), r.right.into(), r.bottom.into())
 }
@@ -323,13 +377,13 @@ impl State {
         }
         let start = Instant::now();
         {
-            let laid = self.laid.borrow();
+            // neither is held on to while the window moves, which may lay it out anew for another scale
+            let laid = self.laid.borrow().clone();
             let w = &laid.window;
             let margin = w.margin as i32;
             let length = |v: f64| v.ceil() as i32 + 2 * margin;
             let size = (length(w.width), length(w.height));
-            let mut held = self.canvas.borrow_mut();
-            let canvas = match held.take().filter(|c| c.fits(size)) {
+            let canvas = match self.canvas.take().filter(|c| c.fits(size)) {
                 Some(canvas) => canvas,
                 // a little more than asked for, as the next page may be
                 None => Canvas::new(&self.pen, (size.0 + size.0 / 4, size.1 + size.1 / 4))?,
@@ -337,7 +391,7 @@ impl State {
             let at = POINT { x: laid.left - margin, y: laid.top - margin };
             // one that failed is let go, and the next drawing makes another
             canvas.draw(&self.pen, w, hwnd, at, size)?;
-            *held = Some(canvas);
+            self.canvas.replace(Some(canvas));
         }
         // SAFETY: our own window; over a program's own that came up since.
         unsafe {
@@ -360,21 +414,56 @@ impl State {
         laid.window.at(place(l.0), place(l.0 >> 16))
     }
 
-    fn click(&self, target: Option<Target>) {
-        match target {
-            Some(Target::Item(i)) => (self.did)(Did::Picked(i as u32)),
-            Some(Target::Previous) => (self.did)(Did::Turned { next: false }),
-            Some(Target::Next) => (self.did)(Did::Turned { next: true }),
-            None => {}
+    // in the shadow, which is not the window's to be clicked: `l`, a place on the screen
+    fn beside(&self, l: LPARAM) -> bool {
+        let laid = self.laid.borrow();
+        let (x, y) = (i32::from(l.0 as i16) - laid.left, i32::from((l.0 >> 16) as i16) - laid.top);
+        !Rect::new(0.0, 0.0, laid.window.width, laid.window.height).contains(x.into(), y.into())
+    }
+
+    fn press(&self, button: Button, l: LPARAM) {
+        self.pressed.set(Some((button, self.laid.borrow().page, self.at(l))));
+    }
+
+    // what came up under the mouse as the first click acted is not meant, but for one more page
+    fn press_again(&self, button: Button, l: LPARAM) {
+        let turns = matches!(self.at(l), Some(Target::Previous | Target::Next));
+        if self.turned.get() && turns {
+            self.press(button, l);
         }
     }
 
-    fn click_other(&self, target: Option<Target>) {
-        let card = self.laid.borrow().card;
-        match target {
-            _ if card => (self.did)(Did::Shut),
-            Some(Target::Item(i)) => (self.did)(Did::Held(i as u32)),
+    fn release(&self, button: Button, l: LPARAM) {
+        let (page, target) = (self.laid.borrow().page, self.at(l));
+        if self.pressed.take() != Some((button, page, target)) {
+            return;
+        }
+        self.turned.set(false);
+        match (button, target) {
+            (Button::Left, Some(Target::Item(i))) => self.click(page, i),
+            (Button::Left, Some(turn)) => {
+                self.turned.set(true);
+                (self.did)(Did::Turned { next: turn == Target::Next });
+            }
+            (Button::Right, _) if self.laid.borrow().rows.is_some() => (self.did)(Did::Shut { page }),
+            (Button::Right, Some(Target::Item(i))) => (self.did)(Did::Held { page, index: i as u32 }),
             _ => {}
+        }
+    }
+
+    // `item` of the page `of`, which may be gone
+    fn click(&self, of: u32, item: usize) {
+        let laid = self.laid.borrow().clone();
+        if laid.page != of || !self.up.get() {
+            return;
+        }
+        match &laid.rows {
+            None => (self.did)(Did::Picked { page: of, index: item as u32 }),
+            Some(rows) => {
+                if let Some(row) = rows.get(item).copied().flatten() {
+                    (self.did)(Did::Chose { page: of, row });
+                }
+            }
         }
     }
 
@@ -408,12 +497,35 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
                 let provider = guard(|| Ok(state.narrator.object(w, l))).ok().flatten();
                 return provider.unwrap_or_else(|| DefWindowProcW(hwnd, message, w, l));
             }
-            DRAW => &|| state.draw(hwnd).unwrap_or_else(|_| state.laid.borrow_mut().of = None),
-            PRESS => &|| state.click(Some(Target::Item(w.0))),
-            WM_LBUTTONUP => &|| state.click(state.at(l)),
-            WM_RBUTTONUP => &|| state.click_other(state.at(l)),
+            WM_NCHITTEST if state.beside(l) => return LRESULT(HTTRANSPARENT as isize),
+            WM_DESTROY => &|| {
+                state.gone.set(true);
+                state.up.set(false);
+                state.narrator.ends();
+            },
+            DRAW => &|| {
+                // one that could not be drawn is laid out again by the next key
+                if state.draw(hwnd).is_err()
+                    && let Some(laid) = Rc::get_mut(&mut state.laid.borrow_mut())
+                {
+                    laid.of = None;
+                }
+            },
+            PRESS => &|| state.click(l.0 as u32, w.0),
+            WM_LBUTTONDOWN => &|| state.press(Button::Left, l),
+            WM_RBUTTONDOWN => &|| state.press(Button::Right, l),
+            WM_LBUTTONDBLCLK => &|| state.press_again(Button::Left, l),
+            WM_LBUTTONUP => &|| state.release(Button::Left, l),
+            WM_RBUTTONUP => &|| state.release(Button::Right, l),
+            // let go elsewhere
+            WM_MOUSEMOVE if w.0 & (MK_LBUTTON | MK_RBUTTON).0 as usize == 0 => &|| state.pressed.set(None),
             WM_MOUSEWHEEL => &|| state.wheel((w.0 >> 16) as i16 as i32),
-            WM_DPICHANGED | MOVED => &|| (state.did)(Did::Moved),
+            // it may come in the midst of moving or drawing the window
+            WM_DPICHANGED => {
+                let _ = PostMessageW(Some(hwnd), MOVED, WPARAM(0), LPARAM(0));
+                return LRESULT(0);
+            }
+            MOVED => &|| (state.did)(Did::Moved),
             _ => return DefWindowProcW(hwnd, message, w, l),
         };
         let _ = guard(|| {
@@ -421,5 +533,20 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
             Ok(())
         });
         LRESULT(0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_asks_for_the_scale_of_the_lines_own_screen() {
+        let at = |left, top| RECT { left, top, right: left + 60, bottom: top + 20 };
+        let left = RECT { left: -1920, top: 0, right: 0, bottom: 1080 };
+        assert_eq!(corner(&at(-40, 300), &left), (-40, 300));
+        // a line half on the next screen, and one past the end of this
+        assert_eq!(corner(&at(-1940, -5), &left), (-1920, 0));
+        assert_eq!(corner(&at(5, 2_000), &left), (-1, 1079));
     }
 }

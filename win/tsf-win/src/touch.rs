@@ -6,6 +6,7 @@ use crate::module::{self, Alive};
 use crate::register::SERVICE;
 use crate::window::MOVED;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{E_INVALIDARG, E_NOINTERFACE, HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
@@ -84,6 +85,9 @@ impl ITfFnGetPreferredTouchKeyboardLayout_Impl for Prefers_Impl {
     }
 }
 
+// no thread for every word begun
+const OFTEN: Duration = Duration::from_secs(1);
+
 /// Where it is, by Windows' word. The shell is another process, which takes a few ms to say and may hang, so it is asked
 /// on a thread of its own and the window is put anew where that changes anything.
 #[derive(Clone, Default)]
@@ -92,6 +96,7 @@ pub struct Pane(Arc<Mutex<Asked>>);
 #[derive(Default)]
 struct Asked {
     asking: bool,
+    at: Option<Instant>,
     place: Option<(i32, i32, i32, i32)>,
 }
 
@@ -107,12 +112,16 @@ impl Pane {
 
     /// `window` gets [MOVED] where it is in another place than [place](Self::place) says.
     pub fn ask(&self, window: HWND) {
-        if std::mem::replace(&mut self.asked().asking, true) {
-            return;
+        {
+            let mut asked = self.asked();
+            if asked.asking || asked.at.is_some_and(|at| at.elapsed() < OFTEN) {
+                return;
+            }
+            (asked.asking, asked.at) = (true, Some(Instant::now()));
         }
         let (pane, window) = (self.clone(), window.0 as usize);
         let asks = module::spawn(move || {
-            let place = there().map(|r| (r.left, r.top, r.right, r.bottom));
+            let place = std::panic::catch_unwind(there).ok().flatten().map(|r| (r.left, r.top, r.right, r.bottom));
             let mut asked = pane.asked();
             asked.asking = false;
             if std::mem::replace(&mut asked.place, place) != place {

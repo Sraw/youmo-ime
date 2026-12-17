@@ -49,6 +49,11 @@ pub fn page(shown: &Shown) -> Page {
     }
 }
 
+/// Where a click on its item goes: the card's row by its id, or the candidate by its place.
+pub fn rows(shown: &Shown) -> Option<Vec<Option<u32>>> {
+    shown.card.as_ref().map(|c| c.rows.iter().map(|r| r.id).collect())
+}
+
 pub fn look(shown: &Shown) -> Look {
     let plain = message::Look {
         paper: 0xffff_ffff,

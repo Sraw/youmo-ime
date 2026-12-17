@@ -47,21 +47,22 @@ pub enum Request {
         context: u32,
         key: Key,
     },
-    /// The candidate at `index` of the page shown, where it still is `text`.
+    /// The candidate at `index` of `page`, where that is what is on show still: [Shown::page].
     Pick {
         context: u32,
+        page: u32,
         index: u32,
-        text: String,
     },
     /// The card of the candidate at `index`, as a long press on a phone: [Shown::card].
     Hold {
         context: u32,
+        page: u32,
         index: u32,
-        text: String,
     },
-    /// A row of the card shown, by its id.
+    /// A row of the card `page`, by its id.
     Choose {
         context: u32,
+        page: u32,
         row: u32,
     },
     /// What the mode's button offers; [Answer::Menu].
@@ -187,7 +188,8 @@ pub struct Shown {
     pub preedit_cursor: u32,
     /// Before the candidates: a mode's name.
     pub aux: String,
-    /// The page shown.
+    /// What a click on a candidate or the card's rows says it was on: another number for other ones, 0 for none.
+    pub page: u32,
     pub candidates: Vec<Candidate>,
     pub highlighted: Option<u32>,
     pub has_previous: bool,
@@ -435,11 +437,11 @@ impl Envelope {
                 w.u8(3);
                 w.key(*context, key);
             }
-            Request::Pick { context, index, text } => {
+            Request::Pick { context, page, index } => {
                 w.u8(4);
                 w.u32(*context);
+                w.u32(*page);
                 w.u32(*index);
-                w.text(text);
             }
             Request::Focus { context, field } => {
                 w.u8(5);
@@ -460,15 +462,16 @@ impl Envelope {
                 w.option(*context);
                 w.bool(*chinese);
             }
-            Request::Hold { context, index, text } => {
+            Request::Hold { context, page, index } => {
                 w.u8(9);
                 w.u32(*context);
+                w.u32(*page);
                 w.u32(*index);
-                w.text(text);
             }
-            Request::Choose { context, row } => {
+            Request::Choose { context, page, row } => {
                 w.u8(10);
                 w.u32(*context);
+                w.u32(*page);
                 w.u32(*row);
             }
             Request::Menu => w.u8(11),
@@ -490,13 +493,13 @@ impl Envelope {
             1 => r.key().map(|(context, key)| Request::WouldTake { context, key })?,
             2 => r.key().map(|(context, key)| Request::Key { context, key })?,
             3 => r.key().map(|(context, key)| Request::Seen { context, key })?,
-            4 => Request::Pick { context: r.u32()?, index: r.u32()?, text: r.text()? },
+            4 => Request::Pick { context: r.u32()?, page: r.u32()?, index: r.u32()? },
             5 => Request::Focus { context: r.option()?, field: Field { secret: r.bool()?, private: r.bool()? } },
             6 => Request::Reset { context: r.u32()? },
             7 => Request::Note(r.text()?),
             8 => Request::Mode { context: r.option()?, chinese: r.bool()? },
-            9 => Request::Hold { context: r.u32()?, index: r.u32()?, text: r.text()? },
-            10 => Request::Choose { context: r.u32()?, row: r.u32()? },
+            9 => Request::Hold { context: r.u32()?, page: r.u32()?, index: r.u32()? },
+            10 => Request::Choose { context: r.u32()?, page: r.u32()?, row: r.u32()? },
             11 => Request::Menu,
             12 => Request::MenuPick { context: r.option()?, id: r.text()? },
             _ => return None,
@@ -535,6 +538,7 @@ impl Reply {
                 w.text(&s.preedit);
                 w.u32(s.preedit_cursor);
                 w.text(&s.aux);
+                w.u32(s.page);
                 w.list(&s.candidates, |w, c| {
                     w.text(&c.label);
                     w.text(&c.text);
@@ -591,6 +595,7 @@ impl Reply {
                     preedit: r.text()?,
                     preedit_cursor: r.u32()?,
                     aux: r.text()?,
+                    page: r.u32()?,
                     candidates: r.list(|r| {
                         let (label, text, comment) = (r.text()?, r.text()?, r.text()?);
                         Some(Candidate { label, text, comment, readings: r.list(Reader::text)? })
@@ -630,15 +635,15 @@ mod tests {
             Request::WouldTake { context: 1, key },
             Request::Key { context: 2, key: Key::default() },
             Request::Seen { context: u32::MAX, key },
-            Request::Pick { context: 3, index: 4, text: "你好𠮷".into() },
+            Request::Pick { context: 3, page: 5, index: 4 },
             Request::Focus { context: Some(0), field: Field { secret: true, private: false } },
             Request::Focus { context: None, field: Field { secret: false, private: true } },
             Request::Reset { context: 9 },
             Request::Note("key 120 us".into()),
             Request::Mode { context: Some(3), chinese: true },
             Request::Mode { context: None, chinese: false },
-            Request::Hold { context: 1, index: 2, text: "银行".into() },
-            Request::Choose { context: 1, row: 3 },
+            Request::Hold { context: 1, page: 6, index: 2 },
+            Request::Choose { context: 1, page: 7, row: 3 },
             Request::Menu,
             Request::MenuPick { context: Some(1), id: "engine-pinyin".into() },
         ]
@@ -680,6 +685,7 @@ mod tests {
                 preedit: "ni hao".into(),
                 preedit_cursor: 6,
                 aux: "拼".into(),
+                page: 9,
                 candidates: vec![candidate("你好"), candidate(""), read],
                 highlighted: Some(1),
                 has_previous: false,

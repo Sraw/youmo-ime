@@ -7,6 +7,8 @@
 //!   youmo-attack <…> name <pipe>                        make a pipe of that name and hold it for ten seconds
 //!   youmo-attack <…> flood <connections> <seconds>      as many keys as the engine takes, on that many connections
 //!   youmo-attack <…> grab <seconds>                     ask for the field typed in, and tap Shift, all the time
+//!   youmo-attack <…> spy <seconds>                      ask all there is to ask from behind, and say what was told of
+//!                                                       the program in front
 #![cfg_attr(not(windows), allow(dead_code))]
 
 #[cfg(not(windows))]
@@ -45,7 +47,7 @@ mod attack {
     use youmo_win_common::who::Token;
     use youmo_win_common::{descriptor, wide};
     use youmo_wire::link::Pipe;
-    use youmo_wire::message::{Envelope, Field, Key, Reply, Request};
+    use youmo_wire::message::{Answer, Envelope, Field, Key, Reply, Request, Shown};
 
     pub fn run(words: &[&str]) {
         let own = Token::own().unwrap();
@@ -57,6 +59,7 @@ mod attack {
             ["name", pipe] => name(pipe),
             ["flood", ..] => flood(number(1), Duration::from_secs(number(2) as u64)),
             ["grab", ..] => grab(Duration::from_secs(number(1) as u64)),
+            ["spy", ..] => spy(Duration::from_secs(number(1) as u64)),
             _ => println!("what?"),
         }
     }
@@ -143,6 +146,48 @@ mod attack {
             seq += 1;
         }
         println!("{sent} keys in {time:?}");
+    }
+
+    fn spy(time: Duration) {
+        let Some(mut end) = Place::read().and_then(|p| greet(&p, 300)) else { return println!("no engine") };
+        let (start, mut seq, mut asked, mut told) = (Instant::now(), 2, 0, 0);
+        let (context, page, field) = (1, 1, Field::default());
+        let key = Key { sym: 'a' as i32, ..Key::default() };
+        while start.elapsed() < time {
+            for request in [
+                Request::MenuPick { context: None, id: "x".into() },
+                Request::MenuPick { context: Some(context), id: "x".into() },
+                Request::Mode { context: None, chinese: true },
+                Request::Mode { context: Some(context), chinese: true },
+                Request::WouldTake { context, key },
+                Request::Key { context, key },
+                Request::Key { context, key: Key { up: true, ..key } },
+                Request::Pick { context, page, index: 0 },
+                Request::Hold { context, page, index: 0 },
+                Request::Choose { context, page, row: 0 },
+                Request::Focus { context: None, field },
+                Request::Focus { context: Some(context), field },
+                Request::Reset { context },
+                Request::Menu,
+            ] {
+                let envelope = Envelope { seq, expires_ms: u64::MAX, request };
+                if end.send(&envelope.frame(), 1_000).is_none() {
+                    return println!("let go");
+                }
+                seq += 1;
+                asked += 1;
+                let reply = end.receive(1_000).and_then(|b| Reply::read(&b));
+                if let Some(Reply { answer: Answer::Shown(s), .. }) = reply
+                    && s != (Shown { chinese: s.chinese, ..Shown::default() })
+                    // what it typed itself while no program in front held the field
+                    && (s.preedit.is_empty() || s.preedit.chars().any(|c| c != 'a' && c != ' '))
+                {
+                    told += 1;
+                    println!("{:?}: {s:?}", envelope.request);
+                }
+            }
+        }
+        println!("{asked} asked, {told} told something");
     }
 
     fn grab(time: Duration) {

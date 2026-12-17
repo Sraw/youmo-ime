@@ -1,11 +1,12 @@
 //! The menu of the 中 by the clock.
 
+use crate::window::Pixels;
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreatePopupMenu, CreateWindowExW, DestroyMenu, DestroyWindow, HMENU, InsertMenuItemW, MENUITEMINFOW, MFS_CHECKED,
-    MFT_RADIOCHECK, MFT_SEPARATOR, MFT_STRING, MIIM_FTYPE, MIIM_ID, MIIM_STATE, MIIM_STRING, SetForegroundWindow,
-    TPM_BOTTOMALIGN, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, TPM_VERTICAL, TPMPARAMS, TrackPopupMenuEx,
-    WS_EX_TOOLWINDOW, WS_POPUP,
+    CreatePopupMenu, CreateWindowExW, DestroyMenu, DestroyWindow, GetForegroundWindow, HMENU, InsertMenuItemW,
+    MENUITEMINFOW, MFS_CHECKED, MFT_RADIOCHECK, MFT_SEPARATOR, MFT_STRING, MIIM_FTYPE, MIIM_ID, MIIM_STATE,
+    MIIM_STRING, MSG, PM_NOREMOVE, PeekMessageW, SetForegroundWindow, TPM_BOTTOMALIGN, TPM_NONOTIFY, TPM_RETURNCMD,
+    TPM_RIGHTBUTTON, TPM_VERTICAL, TPMPARAMS, TrackPopupMenuEx, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 use windows::core::{PWSTR, Result, w};
 use youmo_win_common::wide;
@@ -13,6 +14,7 @@ use youmo_wire::message::MenuLine;
 
 /// Shown at `at` beside `area`; the line chosen. It stays until the user has chosen or clicked elsewhere.
 pub fn choose(owner: Option<HWND>, at: POINT, area: Option<RECT>, lines: &[MenuLine]) -> Result<Option<usize>> {
+    let _pixels = Pixels::screen();
     // SAFETY: the menu and its window are made and ended here; each text outlives the call it is given to.
     unsafe {
         let menu = CreatePopupMenu()?;
@@ -26,9 +28,12 @@ pub fn choose(owner: Option<HWND>, at: POINT, area: Option<RECT>, lines: &[MenuL
             let beside = TPMPARAMS { cbSize: size_of::<TPMPARAMS>() as u32, rcExclude: area.unwrap_or_default() };
             let beside = area.map(|_| std::ptr::from_ref(&beside));
             let chosen = TrackPopupMenuEx(menu, how.0, at.x, at.y, window, beside).0;
-            if let Some(owner) = owner {
+            // a click on another window has put that in front already
+            if let Some(owner) = owner.filter(|_| chosen > 0 || GetForegroundWindow() == window) {
                 let _ = SetForegroundWindow(owner);
             }
+            // the thread hears that it is in front no more, or the end of its active window would put its next in front
+            let _ = PeekMessageW(&mut MSG::default(), Some(window), 0, 0, PM_NOREMOVE);
             let _ = DestroyWindow(window);
             Ok(usize::try_from(chosen - 1).ok())
         });
@@ -64,7 +69,11 @@ unsafe fn fill(menu: HMENU, lines: &[MenuLine]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use windows::Win32::UI::WindowsAndMessaging::{GetMenuItemCount, GetMenuState, GetMenuStringW, MF_BYPOSITION};
+    use std::sync::atomic::{AtomicIsize, Ordering};
+    use windows::Win32::UI::Input::KeyboardAndMouse::{KEYBD_EVENT_FLAGS, keybd_event};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        EndMenu, GetMenuItemCount, GetMenuState, GetMenuStringW, KillTimer, MF_BYPOSITION, SetTimer, WS_VISIBLE,
+    };
 
     #[test]
     fn a_line_has_its_text_and_its_tick() {
@@ -84,6 +93,50 @@ mod tests {
             let length = GetMenuStringW(menu, 2, Some(&mut text), MF_BYPOSITION) as usize;
             assert_eq!(String::from_utf16_lossy(&text[..length]), "A&&B");
             DestroyMenu(menu).unwrap();
+        }
+    }
+
+    static ELSEWHERE: AtomicIsize = AtomicIsize::new(0);
+
+    // what a click elsewhere does, while the menu is up
+    unsafe extern "system" fn away(_: HWND, _: u32, timer: usize, _: u32) {
+        // SAFETY: the timer's own number; a window of the test's.
+        unsafe {
+            let _ = KillTimer(None, timer);
+            let other = HWND(ELSEWHERE.load(Ordering::Relaxed) as _);
+            if !other.is_invalid() {
+                let _ = SetForegroundWindow(other);
+            }
+            let _ = EndMenu();
+        }
+    }
+
+    #[test]
+    fn the_window_clicked_while_the_menu_is_up_stays_in_front() {
+        let line = MenuLine { id: "a".into(), label: "A".into(), ..MenuLine::default() };
+        // SAFETY: windows and timers of this thread's own.
+        unsafe {
+            let make = |x| {
+                let style = WS_POPUP | WS_VISIBLE;
+                CreateWindowExW(WS_EX_TOOLWINDOW, w!("STATIC"), w!(""), style, x, 0, 50, 50, None, None, None, None)
+                    .unwrap()
+            };
+            let (own, other) = (make(0), make(100));
+            let ask = |to: HWND| {
+                // Windows gives the front to whoever had the last key
+                keybd_event(0, 0, KEYBD_EVENT_FLAGS(0), 0);
+                let _ = SetForegroundWindow(own);
+                assert_eq!(GetForegroundWindow(), own, "the test must be in front itself");
+                ELSEWHERE.store(to.0 as isize, Ordering::Relaxed);
+                SetTimer(None, 0, 200, Some(away));
+                let chosen = choose(Some(own), POINT { x: 300, y: 300 }, None, std::slice::from_ref(&line));
+                assert_eq!(chosen.unwrap(), None);
+                GetForegroundWindow()
+            };
+            assert_eq!(ask(other), other);
+            assert_eq!(ask(HWND::default()), own);
+            DestroyWindow(own).unwrap();
+            DestroyWindow(other).unwrap();
         }
     }
 }

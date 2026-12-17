@@ -2,6 +2,7 @@
 //! what a program may, with an engine made here at the other end of the pipe.
 
 use super::*;
+use crate::window::{MOVED, PRESS};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -19,15 +20,16 @@ use windows::Win32::UI::Accessibility::{
 use windows::Win32::UI::Input::KeyboardAndMouse::SetKeyboardState;
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DestroyWindow, DispatchMessageW, GetWindowRect, IsWindowVisible, MSG, PM_REMOVE, PeekMessageW,
-    SendMessageW, WINDOW_EX_STYLE, WM_LBUTTONUP, WM_MOUSEWHEEL, WM_RBUTTONUP, WS_POPUP,
+    CreateWindowExW, DestroyWindow, DispatchMessageW, GetWindowRect, HTCLIENT, HTTRANSPARENT, IsWindowVisible, MSG,
+    PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE, WM_DPICHANGED, WM_LBUTTONDBLCLK,
+    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WM_RBUTTONDOWN, WM_RBUTTONUP, WS_POPUP,
 };
 use windows::core::{BSTR, HRESULT, IUnknown, PCWSTR, PWSTR, w};
 use youmo_board::candidate_window::Target;
 use youmo_win_common::descriptor;
 use youmo_win_common::pipe::{self, End, FOREVER};
 use youmo_wire::link::Pipe;
-use youmo_wire::message::{Candidate, Card, Envelope, Row};
+use youmo_wire::message::{Candidate, Card, Envelope, Look, Row};
 
 // the pipe of the engine made here
 static ENGINE: Mutex<Option<String>> = Mutex::new(None);
@@ -61,7 +63,7 @@ impl Model {
         let spaced = |n: usize| n + n.saturating_sub(1) / 2;
         let letters = self.code.chars().enumerate();
         let preedit = letters.flat_map(|(i, c)| [(i > 0 && i % 2 == 0).then_some(' '), Some(c)]).flatten();
-        let words = if self.code.is_empty() && !self.follows { &[][..] } else { &["一", "二"] };
+        let words = if self.code.is_empty() && !self.follows { &[][..] } else { &WORDS };
         Shown {
             preedit: preedit.collect(),
             preedit_cursor: spaced(self.cursor) as u32,
@@ -72,8 +74,21 @@ impl Model {
             has_previous: true,
             has_next: true,
             card: self.card.then(|| Box::new(card())),
+            look: Some(Box::new(Look {
+                paper: 0xffff_ffff,
+                size: 14,
+                shadow: 0x4000_0000,
+                shadow_blur: 8,
+                ..Look::default()
+            })),
+            page: if words.is_empty() && !self.card { 0 } else { self.page() },
             ..Shown::default()
         }
+    }
+
+    // another number for each code, and for its card
+    fn page(&self) -> u32 {
+        2 * self.code.len() as u32 + 2 + u32::from(self.card)
     }
 
     fn clear(&mut self) {
@@ -112,10 +127,12 @@ impl Model {
                 }
                 Answer::Shown(Shown { taken, commit, ..self.shown() })
             }
-            Request::Pick { text, .. } => {
+            Request::Pick { page, index, .. } if *page == self.page() => {
                 self.clear();
-                Answer::Shown(Shown { taken: true, commit: text.clone(), ..self.shown() })
+                let word = WORDS[*index as usize].to_owned();
+                Answer::Shown(Shown { taken: true, commit: word, ..self.shown() })
             }
+            Request::Pick { .. } => Answer::Shown(self.shown()),
             Request::Focus { .. } | Request::Reset { .. } => {
                 self.clear();
                 Answer::Shown(self.shown())
@@ -138,6 +155,8 @@ impl Model {
         })
     }
 }
+
+const WORDS: [&str; 2] = ["一", "二"];
 
 fn card() -> Card {
     let row = |id, text: &str| Row { id, text: text.into(), comment: String::new() };
@@ -552,6 +571,8 @@ impl Program {
         // SAFETY: this test's own thread, and objects used on it alone.
         let (context, document, manager, client) = unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+            // no key of whoever used the machine last is down
+            SetKeyboardState(&[0; 256]).unwrap();
             let window =
                 CreateWindowExW(WINDOW_EX_STYLE(0), w!("STATIC"), w!(""), WS_POPUP, 0, 0, 9, 9, None, None, None, None);
             field.window.set(window.unwrap());
@@ -1083,15 +1104,17 @@ fn a_click_on_the_mode_and_the_systems_switch_turn_it_once_each() {
     // SAFETY: as above.
     let is = || unsafe { i32::try_from(&open.GetValue().unwrap()).unwrap() };
     let turns = || p.engine.model().heard.iter().filter(|r| matches!(r, Request::Mode { .. })).count();
-    assert_eq!((is(), turns()), (1, 0));
+    let state = || (p.service.link.borrow().as_ref().map(|l| l.is_up()), p.engine.model().heard.clone());
+    assert_eq!((is(), turns()), (1, 0), "{:?}", state());
     p.types("ni");
+    assert_eq!(p.field.text(), "ni", "{:?}", state());
     let at = POINT::default();
     // SAFETY: as above.
     unsafe { mode.OnClick(TF_LBI_CLK_LEFT, at, std::ptr::null()).unwrap() };
-    assert_eq!((p.mode().as_str(), is(), turns(), p.field.text().as_str()), ("英", 0, 1, "ni"));
+    assert_eq!((p.mode().as_str(), is(), turns(), p.field.text().as_str()), ("英", 0, 1, "ni"), "{:?}", state());
     // SAFETY: as above.
     unsafe { open.SetValue(p.client, &VARIANT::from(1)).unwrap() };
-    assert_eq!((p.mode().as_str(), is(), turns()), ("中", 1, 2));
+    assert_eq!((p.mode().as_str(), is(), turns()), ("中", 1, 2), "{:?}", state());
     p.types("ha");
     // SAFETY: as above.
     unsafe { open.SetValue(p.client, &VARIANT::from(0)).unwrap() };
@@ -1303,8 +1326,11 @@ fn a_click_may_end_the_window_it_is_on() {
     drop(window);
     let service = p.service.clone();
     *p.field.on_text.borrow_mut() = Some(Box::new(move || service.turn_off()));
-    // SAFETY: the window's own message.
-    unsafe { SendMessageW(hwnd, WM_LBUTTONUP, Some(WPARAM(0)), Some(at)) };
+    // SAFETY: the window's own messages.
+    unsafe {
+        SendMessageW(hwnd, WM_LBUTTONDOWN, Some(WPARAM(0)), Some(at));
+        SendMessageW(hwnd, WM_LBUTTONUP, Some(WPARAM(0)), Some(at));
+    }
     assert_eq!(p.field.text(), "一");
     assert!(p.service.window().is_none());
 }
@@ -1340,6 +1366,110 @@ fn a_field_that_does_not_say_where_its_text_is_has_the_window_beside_it() {
     assert!(p.window().is_some());
 }
 
+fn mouse(window: &Window, message: u32, w: usize, at: LPARAM) {
+    // SAFETY: the window's own messages.
+    unsafe { SendMessageW(window.hwnd(), message, Some(WPARAM(w)), Some(at)) };
+}
+
+#[test]
+fn a_click_is_on_what_the_window_shows_and_not_on_what_comes_next() {
+    let p = Program::new();
+    p.types("ni");
+    let window = p.window().unwrap();
+    let at = window.middle(Target::Item(1)).unwrap();
+    let click = || {
+        mouse(&window, WM_LBUTTONDOWN, 0, at);
+        mouse(&window, WM_LBUTTONUP, 0, at);
+    };
+    // the next code is the service's, and the window still has this one's
+    p.field.puts_off.set(true);
+    p.press(key('h'));
+    click();
+    let heard = p.engine.model().heard.pop().unwrap();
+    assert!(matches!(heard, Request::Pick { page: 6, index: 1, .. }), "{heard:?}");
+    p.field.puts_off.set(false);
+    p.field.lets_in();
+    pump();
+    assert_eq!(p.field.text(), "ni h");
+    // a screen reader's, of the page before
+    let before = p.engine.model().heard.len();
+    // SAFETY: the window's own message.
+    unsafe { SendMessageW(window.hwnd(), PRESS, Some(WPARAM(1)), Some(LPARAM(6))) };
+    assert_eq!(p.engine.model().heard.len(), before);
+    click();
+    assert_eq!(p.field.text(), "二");
+}
+
+#[test]
+fn the_second_click_of_two_is_not_for_what_came_up_under_it() {
+    let p = Program::new();
+    p.engine.model().follows = true;
+    p.types("ni");
+    let window = p.window().unwrap();
+    let at = |t| window.middle(t).unwrap();
+    let first = at(Target::Item(0));
+    mouse(&window, WM_LBUTTONDOWN, 0, first);
+    mouse(&window, WM_LBUTTONUP, 0, first);
+    assert_eq!(p.field.text(), "一");
+    assert!(p.window().is_some(), "the words that may follow");
+    let first = at(Target::Item(0));
+    mouse(&window, WM_LBUTTONDBLCLK, 0, first);
+    mouse(&window, WM_LBUTTONUP, 0, first);
+    assert_eq!(p.field.text(), "一");
+    let heard = || p.engine.model().heard.len();
+    let before = heard();
+    // pressed elsewhere, on another word, and let go outside with the mouse back later
+    mouse(&window, WM_LBUTTONUP, 0, first);
+    mouse(&window, WM_LBUTTONDOWN, 0, at(Target::Item(1)));
+    mouse(&window, WM_LBUTTONUP, 0, first);
+    mouse(&window, WM_LBUTTONDOWN, 0, first);
+    mouse(&window, WM_MOUSEMOVE, 0, first);
+    mouse(&window, WM_LBUTTONUP, 0, first);
+    mouse(&window, WM_RBUTTONUP, 0, first);
+    assert_eq!(heard(), before);
+    // two clicks on an arrow are two pages
+    let next = at(Target::Next);
+    for down in [WM_LBUTTONDOWN, WM_LBUTTONDBLCLK] {
+        mouse(&window, down, 0, next);
+        mouse(&window, WM_LBUTTONUP, 0, next);
+    }
+    assert_eq!(heard(), before + 2);
+}
+
+#[test]
+fn the_shadow_is_not_the_windows_to_click() {
+    let p = Program::new();
+    p.types("ni");
+    let window = p.window().unwrap();
+    pump();
+    let place = on_screen(&window);
+    let hit = |x: i32, y: i32| {
+        let at = LPARAM((x as u16 as isize) | (y as u16 as isize) << 16);
+        // SAFETY: the window's own message.
+        unsafe { SendMessageW(window.hwnd(), WM_NCHITTEST, None, Some(at)) }.0 as i32
+    };
+    let middle = window.middle(Target::Item(0)).unwrap().0;
+    let (x, y) = (middle as i16 as i32, (middle >> 16) as i32);
+    assert_eq!(hit(place.left + x, place.top + y), HTCLIENT as i32);
+    // the bar is under the line, so this is the line's own
+    assert!(window.margin() > 1);
+    assert_eq!(hit(place.left + x, place.top + 1), HTTRANSPARENT);
+}
+
+#[test]
+fn another_scale_told_while_it_is_drawn_lays_it_out_after() {
+    let p = Program::new();
+    p.types("ni");
+    let window = p.window().unwrap();
+    pump();
+    // SAFETY: the window's own message.
+    unsafe { SendMessageW(window.hwnd(), WM_DPICHANGED, Some(WPARAM(0)), None) };
+    let mut message = MSG::default();
+    // SAFETY: an out parameter; left where it is.
+    let posted = unsafe { PeekMessageW(&mut message, Some(window.hwnd()), MOVED, MOVED, PM_NOREMOVE) };
+    assert!(posted.as_bool());
+}
+
 #[test]
 fn the_mouse_picks_turns_pages_and_has_a_words_card() {
     let p = Program::new();
@@ -1347,8 +1477,8 @@ fn the_mouse_picks_turns_pages_and_has_a_words_card() {
     let window = p.window().unwrap();
     let does = |message, w: usize, on: Target| {
         let at = window.middle(on).unwrap();
-        // SAFETY: the window's own messages.
-        unsafe { SendMessageW(window.hwnd(), message, Some(WPARAM(w)), Some(at)) };
+        mouse(&window, if message == WM_RBUTTONUP { WM_RBUTTONDOWN } else { WM_LBUTTONDOWN }, 0, at);
+        mouse(&window, message, w, at);
         p.engine.model().heard.pop().unwrap()
     };
     let turned = |r: Request| if let Request::Key { key, .. } = r { key.sym } else { panic!("{r:?}") };
@@ -1356,10 +1486,10 @@ fn the_mouse_picks_turns_pages_and_has_a_words_card() {
     assert_eq!(turned(does(WM_LBUTTONUP, 0, Target::Previous)), 0xff55);
     assert_eq!(turned(does(WM_MOUSEWHEEL, usize::from(-120_i16 as u16) << 16, Target::Item(0))), 0xff56);
     let held = does(WM_RBUTTONUP, 0, Target::Item(1));
-    assert!(matches!(held, Request::Hold { index: 1, text, .. } if text == "二"));
+    assert!(matches!(held, Request::Hold { index: 1, page: 6, .. }), "{held:?}");
     assert!(p.service.shown.borrow().card.is_some());
     assert_eq!(window.middle(Target::Item(0)), None, "a row that does nothing");
-    assert!(matches!(does(WM_LBUTTONUP, 0, Target::Item(1)), Request::Choose { row: 7, .. }));
+    assert!(matches!(does(WM_LBUTTONUP, 0, Target::Item(1)), Request::Choose { row: 7, page: 7, .. }));
     assert!(p.service.shown.borrow().card.is_none());
     does(WM_RBUTTONUP, 0, Target::Item(0));
     assert!(matches!(does(WM_RBUTTONUP, 0, Target::Item(1)), Request::Choose { row: u32::MAX, .. }));
@@ -1403,6 +1533,23 @@ fn a_screen_reader_finds_the_candidates_and_the_chosen_one() {
     reader.join().unwrap();
     pump();
     assert_eq!(p.field.text(), "二");
+    // hidden, it has nothing of what was typed left to read
+    assert!(p.window().is_none());
+    let reader = std::thread::spawn(move || {
+        // SAFETY: as above.
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+            let client: IUIAutomation = CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).unwrap();
+            let Ok(list) = client.ElementFromHandle(HWND(hwnd as _)) else { return };
+            let all = list.FindAll(TreeScope_Children, &client.CreateTrueCondition().unwrap()).unwrap();
+            assert_eq!(all.Length().unwrap(), 0);
+        }
+    });
+    while !reader.is_finished() {
+        pump();
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    reader.join().unwrap();
 }
 
 #[test]

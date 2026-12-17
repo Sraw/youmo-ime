@@ -25,6 +25,7 @@ use std::time::Instant;
 use windows::Win32::Foundation::{E_FAIL, E_INVALIDARG, HWND, LPARAM, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::ClientToScreen;
 use windows::Win32::System::Threading::GetCurrentThreadId;
+use windows::Win32::UI::HiDpi::{AreDpiAwarenessContextsEqual, GetWindowDpiAwarenessContext};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetFocus, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_LWIN, VK_MENU, VK_NEXT,
     VK_PACKET, VK_PRIOR, VK_RMENU, VK_RWIN, VK_SHIFT,
@@ -39,7 +40,9 @@ use windows::Win32::UI::TextServices::{
     ITfThreadMgrEventSink_Impl, TF_E_NOLAYOUT, TF_ES_ASYNCDONTCARE, TF_ES_READ, TF_ES_READWRITE, TF_ES_SYNC,
     TF_SD_READONLY, TS_E_READONLY, TfLayoutCode,
 };
-use windows::Win32::UI::WindowsAndMessaging::{GUITHREADINFO, GetClientRect, GetGUIThreadInfo, IsChild};
+use windows::Win32::UI::WindowsAndMessaging::{
+    GA_ROOT, GUITHREADINFO, GetAncestor, GetClientRect, GetGUIThreadInfo, IsChild,
+};
 use windows::core::{BOOL, ComObject, GUID, IUnknownImpl, Interface, Ref, Result, implement};
 use youmo_win_common::now_ms;
 use youmo_win_common::who::Token;
@@ -380,6 +383,17 @@ fn takes_keys(context: &ITfContext) -> bool {
     !read_only && !set(&GUID_COMPARTMENT_KEYBOARD_DISABLED) && !set(&GUID_COMPARTMENT_EMPTYCONTEXT)
 }
 
+// the window `window` is in, where that has the same idea of pixels
+fn top(window: HWND) -> HWND {
+    // SAFETY: plain questions.
+    unsafe {
+        let root = GetAncestor(window, GA_ROOT);
+        let context = |w| GetWindowDpiAwarenessContext(w);
+        let same = !root.is_invalid() && AreDpiAwarenessContextsEqual(context(root), context(window)).as_bool();
+        if same { root } else { window }
+    }
+}
+
 // Where typing goes on as the program's window has it, for a field that does not say: its caret, or else the field
 // itself where that is one line, or else the corner of what may be the whole program.
 fn guessed(window: Option<HWND>) -> Option<RECT> {
@@ -665,10 +679,12 @@ impl TextService_Impl {
             let owner = view.GetWnd().ok().filter(|w| !w.is_invalid());
             (laid_out, owner.or_else(|| Some(GetFocus()).filter(|w| !w.is_invalid())))
         };
+        // one window for all of a program's window's fields
+        let top = owner.map(top);
         match laid_out {
             // OnLayoutChange comes once it is; until then it stays where the last key had it
             Err(e) if e.code() == TF_E_NOLAYOUT => match self.window() {
-                Some(w) if w.owner() == owner && w.visible() => at = self.at.get(),
+                Some(w) if w.of(top) && w.visible() => at = self.at.get(),
                 _ => {
                     self.hide_window();
                     return Ok(());
@@ -686,10 +702,10 @@ impl TextService_Impl {
             }
             none => at = guessed(owner).ok_or_else(|| none.err().unwrap_or(E_FAIL.into()))?,
         }
-        let window = match self.window().filter(|w| w.owner() == owner) {
+        let window = match self.window().filter(|w| w.of(top)) {
             Some(window) => window,
             None => {
-                let window = Rc::new(self.make_window(owner)?);
+                let window = Rc::new(self.make_window(top)?);
                 let before = self.window.replace(Some(window.clone()));
                 drop(before);
                 window
@@ -724,22 +740,13 @@ impl TextService_Impl {
 
     fn did(&self, did: Did) {
         let Some(context) = self.field().map(|f| f.number) else { return };
-        let card = self.shown.borrow().card.clone();
-        let request = match (did, card) {
-            (Did::Picked(i), None) => return self.pick(i),
-            (Did::Picked(i), Some(card)) => {
-                let Some(row) = card.rows.get(i as usize).and_then(|r| r.id) else { return };
-                Request::Choose { context, row }
-            }
-            (Did::Shut, _) => Request::Choose { context, row: u32::MAX },
-            (Did::Held(index), _) => {
-                let text = self.shown.borrow().candidates.get(index as usize).map(|c| c.text.clone());
-                let Some(text) = text else { return };
-                Request::Hold { context, index, text }
-            }
-            (Did::Turned { next }, None) => return self.turn_page(next),
-            (Did::Turned { .. }, Some(_)) => return,
-            (Did::Moved, _) => return self.place_again(),
+        let request = match did {
+            Did::Picked { page, index } => Request::Pick { context, page, index },
+            Did::Held { page, index } => Request::Hold { context, page, index },
+            Did::Chose { page, row } => Request::Choose { context, page, row },
+            Did::Shut { page } => Request::Choose { context, page, row: u32::MAX },
+            Did::Turned { next } => return self.turn_page(next),
+            Did::Moved => return self.place_again(),
         };
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(request) {
             self.apply(shown);
@@ -747,7 +754,10 @@ impl TextService_Impl {
     }
 
     fn turn_page(&self, next: bool) {
-        let there = { if next { self.shown.borrow().has_next } else { self.shown.borrow().has_previous } };
+        let there = {
+            let shown = self.shown.borrow();
+            shown.card.is_none() && if next { shown.has_next } else { shown.has_previous }
+        };
         let Some(context) = self.field().map(|f| f.number).filter(|_| there) else { return };
         let (w, time_ms) = (if next { VK_NEXT } else { VK_PRIOR }, now_ms() as i64);
         let Some((sym, states)) = keys::read(w.0, true, false, Held::default(), None) else { return };
@@ -760,10 +770,9 @@ impl TextService_Impl {
     }
 
     pub fn pick(&self, index: u32) {
-        let text = self.shown.borrow().candidates.get(index as usize).map(|c| c.text.clone());
-        let (Some(text), Some(field)) = (text, self.field()) else { return };
+        let (page, Some(field)) = (self.shown.borrow().page, self.field()) else { return };
         if let Some(Reply { answer: Answer::Shown(shown), .. }) =
-            self.ask(Request::Pick { context: field.number, index, text })
+            self.ask(Request::Pick { context: field.number, page, index })
         {
             self.apply(shown);
         }
