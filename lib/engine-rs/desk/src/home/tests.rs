@@ -94,6 +94,70 @@ fn a_pack_that_is_damaged_older_or_anothers_leaves_the_one_in_use() {
 }
 
 #[test]
+fn a_pack_in_use_that_is_damaged_gives_way_to_one_put_in() {
+    let root = scratch("home-damaged");
+    let version = TEXT_MIN_VERSION + 2;
+    for put in [pack(version + 1, b"newer"), pack(version, b"one"), pack(version - 1, b"older")] {
+        let _ = std::fs::remove_dir_all(root.join("packs"));
+        put_in(&root, &pack(version, b"one"));
+        let mut h = home(&root);
+        h.start(0, WAIT).unwrap().close(1_000).unwrap();
+        let current = h.pack().unwrap();
+        let mut bytes = std::fs::read(&current).unwrap();
+        let head = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")).unwrap();
+        let at = bytes.windows(64).position(|w| w == &head[..64]).unwrap();
+        bytes[at..at + 4_096].fill(0);
+        std::fs::write(&current, bytes).unwrap();
+        assert!(home(&root).start(0, WAIT).is_err(), "nothing else to open");
+        assert_eq!(h.pack().unwrap(), current, "it may open the next time");
+        put_in(&root, &put);
+        let mut h = home(&root);
+        h.start(0, WAIT).unwrap().close(1_000).unwrap();
+        assert!(h.dropped().is_none() && names(&root).len() == 2, "{:?}", names(&root));
+        home(&root).start(0, WAIT).unwrap().close(1_000).unwrap();
+    }
+}
+
+#[test]
+fn a_pack_put_in_while_another_is_opened_is_looked_at_too() {
+    let root = scratch("home-third");
+    put_in(&root, &pack(TEXT_MIN_VERSION + 1, b"one"));
+    let mut h = home(&root);
+    h.start(0, WAIT).unwrap().close(1_000).unwrap();
+    put_in(&root, &pack(TEXT_MIN_VERSION + 2, b"two"));
+    let second = h.dropped().unwrap()().unwrap();
+    put_in(&root, &pack(TEXT_MIN_VERSION + 3, b"the third"));
+    h.open(&second, 0, WAIT).unwrap().close(1_000).unwrap();
+    let third = h.dropped().unwrap()().unwrap();
+    // and one put in while no engine ran
+    let mut h = home(&root);
+    h.start(0, WAIT).unwrap().close(1_000).unwrap();
+    assert_eq!(h.dropped().unwrap()().unwrap(), third);
+}
+
+#[test]
+fn a_learning_that_cannot_be_written_is_not_opened_again_and_again() {
+    let root = scratch("home-unwritable");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b""));
+    let mut h = home(&root);
+    std::fs::remove_dir(root.join("engine")).unwrap();
+    std::fs::write(root.join("engine"), "").unwrap();
+    let mut opened = 0;
+    let mut t = h.start(0, WAIT).unwrap();
+    for _ in 0..5 {
+        assert!(!t.keeps());
+        if h.learning_back() {
+            t.close(1_000).unwrap();
+            t = h.start(0, WAIT).unwrap();
+            opened += 1;
+        }
+    }
+    assert_eq!(opened, 1);
+    t.hardware_key('n' as i32, 0, false, true).unwrap();
+    assert_eq!(t.shown_now().preedit, "n");
+}
+
+#[test]
 fn settings_are_read_as_they_change_and_a_first_file_is_made() {
     let root = scratch("home-settings");
     let mut h = home(&root);
@@ -135,9 +199,10 @@ fn a_second_engine_learns_in_memory_until_the_first_lets_go() {
     let pack = h.pack().unwrap();
     let mut first = h.open(&pack, 0, WAIT).unwrap();
     let second = h.open(&pack, 0, Duration::ZERO).unwrap();
-    assert!(!second.keeps() && !h.learning_free());
+    assert!(!second.keeps() && !h.learning_back() && !h.learning_back());
     first.close(1_000).unwrap();
-    assert!(h.learning_free());
+    assert!(h.learning_back());
+    assert!(!h.learning_back(), "once");
     assert!(h.open(&pack, 0, WAIT).unwrap().keeps());
 }
 

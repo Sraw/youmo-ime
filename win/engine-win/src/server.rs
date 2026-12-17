@@ -125,10 +125,9 @@ impl Work {
     fn new(data: &Path, notes: bool, note: &mut Note) -> Result<Work, String> {
         let app = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_owned())).unwrap_or_default();
         let mut home = Home::new(data, &app, built::checker()).map_err(|e| format!("{}: {e}", data.display()))?;
-        let pack = home.pack()?;
-        let ahead = pack.clone();
+        let ahead = home.pack()?;
         std::thread::spawn(move || fetch(&ahead));
-        let typist = home.open(&pack, offset_ms(), LEARNING_WAIT)?;
+        let typist = home.start(offset_ms(), LEARNING_WAIT)?;
         let desk = Desk::new(typist, VERSION, notes, Shortcuts::Shift)?;
         let mut work = Work {
             home,
@@ -141,6 +140,10 @@ impl Work {
         };
         work.settings(note);
         work.opened(note)?;
+        if work.timing.is_some() {
+            // reads the models from the file, longer than a key waits, but not than a greeting does
+            work.time(note)?;
+        }
         Ok(work)
     }
 
@@ -216,10 +219,11 @@ impl Work {
                 Err(e) => note(format!("the pack put in is not taken: {e}")),
             }
         }
-        if quiet < QUIET {
+        // one more put in meanwhile is checked first, and is then the one to open
+        if quiet < QUIET || self.checking.is_some() {
             return Ok(());
         }
-        let store = !self.desk.typist().keeps() && self.home.learning_free();
+        let store = !self.desk.typist().keeps() && self.home.learning_back();
         let Some(pack) = self.arrived.take().or_else(|| store.then(|| self.home.pack().ok())?) else { return Ok(()) };
         let start = Instant::now();
         let Work { home, desk, .. } = self;
@@ -303,8 +307,9 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
         if let Err(e) = work.home.keep(work.desk.typist()) {
             note(format!("a setting was not kept: {e}"));
         }
-        work.look(key.elapsed(), &mut note)?;
+        work.desk.settle()?;
         key = Instant::now();
+        work.look(key.elapsed(), &mut note)?;
     }
     work.desk.close();
     Ok(())

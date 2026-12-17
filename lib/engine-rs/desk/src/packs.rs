@@ -22,14 +22,16 @@ pub fn current(checker: &Checker, dir: &Path) -> Result<Option<PathBuf>, String>
     manifest(checker, &path).map(|_| Some(path.clone())).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// The pack at [DROPPED] checked whole and written beside the others, not in use yet.
-pub fn receive(checker: &Checker, dir: &Path) -> Result<PathBuf, String> {
+/// The pack at [DROPPED] checked whole and written beside the others, not in use yet. `older`: one older than the pack
+/// in use will do too.
+pub fn receive(checker: &Checker, dir: &Path, older: bool) -> Result<PathBuf, String> {
     let checking = checker.begin(&dir.join(DROPPED)).map_err(|e| format!("{e:?}"))?;
     let new = checking.manifest();
     if new.kind != PackKind::Text {
         return Err("a voice pack, not the text pack".into());
     }
-    if let Ok(Some(path)) = current(checker, dir)
+    if !older
+        && let Ok(Some(path)) = current(checker, dir)
         && let Ok(old) = manifest(checker, &path)
         && new.version < old.version
     {
@@ -46,8 +48,8 @@ pub fn receive(checker: &Checker, dir: &Path) -> Result<PathBuf, String> {
     Ok(to)
 }
 
-/// `pack`, which an engine opened, is the one in use from now on.
-pub fn settle(dir: &Path, pack: &Path) -> Result<(), String> {
+/// `pack`, which an engine opened, is the one in use from now on. `done`: so is the one at [DROPPED] with, taken already.
+pub fn settle(dir: &Path, pack: &Path, done: bool) -> Result<(), String> {
     let new = dir.join(format!("{CURRENT}.new"));
     let name = pack.file_name().and_then(OsStr::to_str).unwrap_or_default();
     let write = || {
@@ -58,7 +60,9 @@ pub fn settle(dir: &Path, pack: &Path) -> Result<(), String> {
         rename(&new, dir.join(CURRENT))
     };
     write().map_err(|e| format!("{CURRENT}: {e}"))?;
-    let _ = fs::remove_file(dir.join(DROPPED));
+    if done {
+        let _ = fs::remove_file(dir.join(DROPPED));
+    }
     tidy(dir, pack);
     Ok(())
 }

@@ -3,8 +3,9 @@
 
 use std::time::Duration;
 
-// what a key may take of a frame or two, and what no pass of a machine only busy for a moment takes
-const LIMIT: Duration = Duration::from_millis(50);
+// what a pass may take, a space with the words that may follow costing up to six within the wait of a program, and what no
+// pass of a machine only busy for a moment takes
+const LIMIT: Duration = Duration::from_millis(25);
 const TOO_LONG: Duration = Duration::from_millis(150);
 const MOST: u32 = 5;
 
@@ -51,8 +52,8 @@ mod tests {
 
     #[test]
     fn one_pass_within_the_limit_is_enough_and_the_first_never_counts() {
-        assert_eq!(all(&[900, 50]), [Pace::Again, Pace::High]);
-        assert_eq!(all(&[10, 60, 149, 49]), [Pace::Again, Pace::Again, Pace::Again, Pace::High]);
+        assert_eq!(all(&[900, 25]), [Pace::Again, Pace::High]);
+        assert_eq!(all(&[10, 26, 149, 24]), [Pace::Again, Pace::Again, Pace::Again, Pace::High]);
     }
 
     #[test]

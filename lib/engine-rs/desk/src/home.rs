@@ -49,7 +49,10 @@ pub struct Home {
     phrases: Phrases,
     confs: Confs,
     settings: Seen,
+    // as it was when last checked, or given to be
     dropped: Seen,
+    // an engine opened now may have the learning where the last one could not
+    learning_back: bool,
 }
 
 impl Home {
@@ -61,19 +64,40 @@ impl Home {
         let text = |dir: &str| root.join(dir).to_string_lossy().into_owned();
         let (phrases, confs) = (Phrases::new(&text("host-data")), Confs::new(&text("host-config")));
         let (root, app, checker) = (root.to_owned(), app.to_owned(), Arc::new(checker));
-        Ok(Home { root, app, checker, opener: Opener::new(), phrases, confs, settings: None, dropped: None })
+        Ok(Home {
+            root,
+            app,
+            checker,
+            opener: Opener::new(),
+            phrases,
+            confs,
+            settings: None,
+            dropped: None,
+            learning_back: true,
+        })
     }
 
     /// The text pack to open: the one in use, or else the one put in.
     pub fn pack(&mut self) -> Result<PathBuf, String> {
-        let dir = self.packs();
-        match packs::current(&self.checker, &dir) {
+        match packs::current(&self.checker, &self.packs()) {
             Ok(Some(path)) => Ok(path),
-            none => {
-                self.dropped = seen(&dir.join(packs::DROPPED));
-                packs::receive(&self.checker, &dir).map_err(|e| format!("no text pack: {e}; in use: {none:?}"))
-            }
+            none => self.take_dropped().map_err(|e| format!("no text pack: {e}; in use: {none:?}")),
         }
+    }
+
+    /// The engine over [Home::pack]; where that one does not open, over the one put in, which need not be newer.
+    pub fn start(&mut self, offset_ms: i32, wait: Duration) -> Result<Typist, String> {
+        let pack = self.pack()?;
+        self.open(&pack, offset_ms, wait).or_else(|e| {
+            let other = self.take_dropped().map_err(|none| format!("{e}; put in: {none}"))?;
+            self.open(&other, offset_ms, wait)
+        })
+    }
+
+    fn take_dropped(&mut self) -> Result<PathBuf, String> {
+        let dir = self.packs();
+        self.dropped = seen(&dir.join(packs::DROPPED));
+        packs::receive(&self.checker, &dir, true)
     }
 
     /// A pack put in since the last look: what checks it and gives where it is, for a thread of its own.
@@ -83,11 +107,11 @@ impl Home {
         let new = now.is_some() && now != self.dropped;
         self.dropped = now;
         let checker = self.checker.clone();
-        new.then_some(move || packs::receive(&checker, &dir))
+        new.then_some(move || packs::receive(&checker, &dir, false))
     }
 
     /// The engine over `pack`, which is then the one in use. It learns in memory alone where the learning is another
-    /// process's for longer than `wait` ([Typist::keeps]).
+    /// process's for longer than `wait` ([Typist::keeps]). Not while a pack put in is being checked.
     pub fn open(&self, pack: &Path, offset_ms: i32, wait: Duration) -> Result<Typist, String> {
         let name = pack.display().to_string();
         let file = fs::File::open(pack).map_err(|e| format!("{name}: {e}"))?;
@@ -106,7 +130,9 @@ impl Home {
         let mut files = self.phrases.files().unwrap_or_default();
         files.extend(self.confs.files());
         typist.set_files(&files)?;
-        packs::settle(&self.packs(), pack)?;
+        let dir = self.packs();
+        // one put in since stays to be looked at
+        packs::settle(&dir, pack, seen(&dir.join(packs::DROPPED)) == self.dropped)?;
         Ok(typist)
     }
 
@@ -120,8 +146,14 @@ impl Home {
         phrases.and(self.confs.keep(&changed))
     }
 
-    /// Whether an engine opened now would have the learning.
-    pub fn learning_free(&self) -> bool {
+    /// Whether to open the engine again for the learning, which the one open does not keep: once, and again each time
+    /// another process had it and let go. A folder that cannot be written is free and kept by nobody.
+    pub fn learning_back(&mut self) -> bool {
+        let free = self.learning_free();
+        std::mem::replace(&mut self.learning_back, !free) && free
+    }
+
+    fn learning_free(&self) -> bool {
         lock_user_dir(&self.learning(), Duration::ZERO).is_ok()
     }
 
