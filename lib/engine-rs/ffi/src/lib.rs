@@ -50,7 +50,7 @@ pub use convert::*;
 pub use error::EngineError;
 pub use host::*;
 pub use listener::{AddressData, EngineListener, ErrorKind, Opened};
-pub use owner::{large_models, map_region};
+pub use owner::{large_models, map_file, map_region};
 pub use text::Utf16;
 pub use voice_door::Samples;
 

@@ -5,7 +5,7 @@
 //! file the engine maps. The app keeps the files, its threads and what it shows.
 
 use crate::listener::Opened;
-use crate::owner::{map_opened, map_region};
+use crate::owner::{map_file, map_opened};
 use std::collections::HashMap;
 use std::fmt;
 use std::fs::File;
@@ -169,20 +169,11 @@ pub fn dictionary_analyse(
     }
 }
 
-// not read in: a libime file's words may take more than its size beside it
-fn mapped(file: &str) -> io::Result<Bytes> {
-    let opened = File::open(file)?;
-    let length = opened.metadata()?.len();
-    if length == 0 {
-        return Ok(Bytes::Owned(Vec::new()));
-    }
-    map_region(opened, 0, length, file)
-}
-
 /// A 搜狗 `.scel` ([sogou]) or a libime `.dict` as a text dictionary's lines, written to [out].
 #[uniffi::export]
 pub fn dictionary_text(file: String, sogou: bool, out: String) -> Result<()> {
-    let bytes = mapped(&file).map_err(io(&file))?;
+    // not read in: a libime file's words may take more than its size beside it
+    let bytes = map_file(Path::new(&file)).map_err(io(&file))?;
     let mut w = BufWriter::new(File::create(&out).map_err(io(&out))?);
     if sogou {
         scel::write_text_dictionary(&bytes, &mut w).map_err(io(&file))?;
@@ -316,7 +307,7 @@ pub fn dictionary_version_now() -> u32 {
 /// How many words each source of the compiled file at [path] read, by name.
 #[uniffi::export]
 pub fn dictionary_sources(path: String) -> HashMap<String, i32> {
-    let mapped = std::fs::metadata(&path).and_then(|m| crate::owner::map_region(File::open(&path)?, 0, m.len(), &path));
+    let mapped = map_file(Path::new(&path));
     mapped.map(|b| dictionary_compiler::source_words(&b).into_iter().collect()).unwrap_or_default()
 }
 
