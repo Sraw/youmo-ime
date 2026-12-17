@@ -387,16 +387,19 @@ impl PreviewWatch {
     }
 }
 
-/// `VoiceFunCalibration`: how fast Fun-ASR runs here as the talks taught it, kept in [path] for one device and pack
-/// version; another phone's (a restored backup) or another pack's starts again from nothing.
+/// `VoiceFunCalibration`: how fast Fun-ASR runs here as the talks taught it, kept in [path] for one device, pack
+/// version and count of threads; another phone's (a restored backup) or another pack's starts again from nothing.
 pub struct Calibrations {
     pub path: PathBuf,
     pub device: String,
+    /// The models': what another count taught, a phone slow on several at that, says nothing of this one.
+    pub threads: i32,
 }
 
 impl Calibrations {
     fn key(&self, engine: Engine, version: i32) -> String {
-        format!("{}|{}|v{version}", self.device.replace(['\t', '\n'], " "), pack::name(engine))
+        let device = self.device.replace(['\t', '\n'], " ");
+        format!("{device}|{}|v{version}|{} threads", pack::name(engine), self.threads)
     }
 
     pub fn load(&self, engine: Engine, version: i32) -> Option<CalibrationState> {
@@ -3239,7 +3242,7 @@ mod tests {
     #[test]
     fn the_calibration_is_kept_for_one_device_and_pack_version() {
         let dir = youmo_pack::testing::scratch("ohos-voice-calibration");
-        let file = Calibrations { path: dir.join("calibration"), device: "phone\tA".into() };
+        let file = Calibrations { path: dir.join("calibration"), device: "phone\tA".into(), threads: 1 };
         let taught = CalibrationState { tick_ms0: 40.5, tick_ms_per_s: 61.25, whole_ms_per_s: 0.1 + 0.2, samples: 3 };
         assert_eq!(None, file.load(Engine::Fun, 2));
         file.save(Engine::Fun, 2, &CalibrationState::NONE);
@@ -3248,8 +3251,15 @@ mod tests {
         assert_eq!(Some(taught), file.load(Engine::Fun, 2));
         assert_eq!(None, file.load(Engine::Fun, 3));
         assert_eq!(None, file.load(Engine::Base, 2));
-        let other = Calibrations { path: dir.join("calibration"), device: "phone B".into() };
+        let other = Calibrations { path: dir.join("calibration"), device: "phone B".into(), threads: 1 };
         assert_eq!(None, other.load(Engine::Fun, 2));
+        // learnt on three threads, and by a version that kept no count
+        let three = Calibrations { path: dir.join("calibration"), device: "phone\tA".into(), threads: 3 };
+        three.save(Engine::Fun, 2, &taught);
+        assert_eq!(None, file.load(Engine::Fun, 2));
+        let line = std::fs::read_to_string(&file.path).unwrap().replace("|3 threads", "");
+        std::fs::write(&file.path, line).unwrap();
+        assert_eq!(None, file.load(Engine::Fun, 2));
     }
 }
 

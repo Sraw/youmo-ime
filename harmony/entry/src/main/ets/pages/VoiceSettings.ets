@@ -15,7 +15,7 @@ import {
 } from '../common/Settings';
 import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
 import { VOICE_LAST } from '../common/VoiceLast';
-import { speedRows, speedSaid } from '../common/VoiceSpeed';
+import { speedOf, speedRows, speedSaid } from '../common/VoiceSpeed';
 import { speedHere, speedOfKeyboard } from '../common/VoiceSpeedCalls';
 
 const DOMAIN = 0x5970;
@@ -137,7 +137,7 @@ struct VoiceSettingsPage {
       return this.speedStopped;
     }
     return this.speedKeyboard.length > 0 ? '测完了：把「上次识别」和下面的表截在一张图里发给我们' :
-      '语音慢时用：同一段录音在 App 和键盘里各识别一遍，一两分钟';
+      '语音慢时用：同一段录音在 App 和键盘里各识别几遍，一般 1 分钟，慢的手机最多 3 分钟';
   }
 
   private async startProbe(): Promise<void> {
@@ -330,14 +330,14 @@ struct VoiceSettingsPage {
             ForEach(speedRows(this.speedApp, this.speedKeyboard), (row: string[], r: number) => {
               Row() {
                 ForEach(row, (cell: string, i: number) => {
-                  Text(cell).fontSize(12).maxLines(1).layoutWeight(i === 0 ? 5 : 2)
+                  Text(cell).fontSize(12).maxLines(1).layoutWeight(i === 0 ? 6 : 2)
                     .textAlign(i === 0 ? TextAlign.Start : TextAlign.End)
                     .fontColor($r(r === 0 ? 'sys.color.font_secondary' : 'sys.color.font_primary'))
                 }, (cell: string, i: number) => `${i}-${cell}`)
               }
               .width('100%')
             }, (row: string[]) => row.join('|'))
-            ForEach([speedSaid('App', this.speedApp), speedSaid('键盘', this.speedKeyboard)]
+            ForEach([speedOf(this.speedApp), speedSaid('App', this.speedApp), speedSaid('键盘', this.speedKeyboard)]
               .filter((said: string) => said.length > 0), (said: string) => {
               Text(said).fontSize(12).fontColor($r('sys.color.font_secondary'))
             }, (said: string) => said)

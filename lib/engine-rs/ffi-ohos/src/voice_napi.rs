@@ -84,39 +84,38 @@ pub struct VoiceCpu {
     pub mhz: String,
     /// The voice threads' QoS level, -1 unknown.
     pub qos: i32,
-    /// That of a thread one of them made, as the recognizer's helpers are.
-    pub helper_qos: i32,
 }
 
 /// None before a talk loaded its models in this process.
 #[napi(catch_unwind)]
 pub fn voice_cpu() -> Option<VoiceCpu> {
-    crate::voice_models::last_cpu().map(|c| VoiceCpu {
-        threads: c.threads,
-        allowed: c.allowed,
-        mhz: c.mhz,
-        qos: c.qos,
-        helper_qos: c.helper_qos,
-    })
+    crate::voice_models::last_cpu().map(|c| VoiceCpu { threads: c.threads, allowed: c.allowed, mhz: c.mhz, qos: c.qos })
 }
 
 /// [crate::voice_models::Speed], for the page's 测速.
 #[napi(object)]
 pub struct VoiceSpeed {
     pub threads: i32,
+    pub asked: bool,
     pub load: f64,
     pub decode: f64,
+    pub parts: Vec<f64>,
     pub own: f64,
     pub others: f64,
     pub mhz: f64,
-    pub share: f64,
+    pub round: f64,
+    pub wake: f64,
     pub memory: f64,
+    pub asks: i32,
+    pub asks_qos: i32,
+    pub cpu: String,
 }
 
 pub struct VoiceSpeeding {
     root: String,
     clip: Vec<u8>,
     threads: i32,
+    asked: bool,
 }
 
 impl Task for VoiceSpeeding {
@@ -128,24 +127,30 @@ impl Task for VoiceSpeeding {
         let pack = pack.ok_or_else(|| failed("no voice pack".into()))?;
         let clip: Vec<f32> =
             voice::wav(&self.clip).map_err(failed)?.into_iter().map(|s| f32::from(s) / 32768.0).collect();
-        let threads = self.threads.clamp(1, 8);
+        let (threads, asked) = (self.threads.clamp(1, 8), self.asked);
         // a thread of its own, as a talk's: the recognizer's helpers are made by one that asked for the QoS
         let run = move || {
             crate::voice_user_waits();
-            crate::voice_models::speed(&pack, &clip, threads)
+            crate::voice_models::speed(&pack, &clip, threads, asked)
         };
         let made = std::thread::Builder::new().name("voice-speed".into()).spawn(run);
         let made = made.map_err(|e| failed(e.to_string()))?.join().map_err(|_| failed("测速 panicked".into()))?;
         let s = made.map_err(failed)?;
         Ok(VoiceSpeed {
             threads,
+            asked,
             load: s.load_ms,
             decode: s.decode_ms,
+            parts: s.parts_ms.to_vec(),
             own: s.own,
             others: s.others,
-            mhz: s.spin.mhz,
-            share: s.spin.share,
+            mhz: s.plain.mhz,
+            round: s.plain.round_us,
+            wake: s.plain.wake_us,
             memory: s.gb_s,
+            asks: s.asks,
+            asks_qos: s.asks_qos,
+            cpu: s.cpu,
         })
     }
 
@@ -155,10 +160,11 @@ impl Task for VoiceSpeeding {
 }
 
 /// The recording [clip] (16 kHz mono WAV) through the pack under [root] on [threads] threads, then plain work on as
-/// many, off the calling thread: the same in the App and in the keyboard tells a slow phone from a slow keyboard.
+/// many, off the calling thread; [asked]: the helpers ask for the same QoS as the one they help. The same in the App and
+/// in the keyboard tells a slow phone from a slow keyboard.
 #[napi(catch_unwind)]
-pub fn voice_speed(root: String, clip: ArrayBuffer, threads: i32) -> AsyncTask<VoiceSpeeding> {
-    AsyncTask::new(VoiceSpeeding { root, clip: clip.to_vec(), threads })
+pub fn voice_speed(root: String, clip: ArrayBuffer, threads: i32, asked: bool) -> AsyncTask<VoiceSpeeding> {
+    AsyncTask::new(VoiceSpeeding { root, clip: clip.to_vec(), threads, asked })
 }
 
 /// Changes whenever another pack, or none, is put in place: a keyboard holding models compares it at each field.
@@ -648,7 +654,11 @@ impl Voice {
         let loader = Arc::new(PackLoader { silero: silero.to_vec() });
         let mut inner = voice::Voice::new(loader, notify);
         if let Some(path) = calibration {
-            inner = inner.with_calibrations(Calibrations { path: path.into(), device: device.unwrap_or_default() });
+            inner = inner.with_calibrations(Calibrations {
+                path: path.into(),
+                device: device.unwrap_or_default(),
+                threads: crate::voice_models::THREADS,
+            });
         }
         Ok(Voice { inner, set: None, chars: HashMap::new(), noted: None, note: String::new() })
     }

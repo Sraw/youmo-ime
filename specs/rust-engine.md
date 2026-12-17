@@ -43,16 +43,20 @@ What stays on each platform:
   words or the model asks `Engines` (`voiceHomophones`, `voicePick`, `voiceAlike`, `logProbs`), through the
   crate's `Language` trait. `fun`'s `FunHints` (ADPF), `heat_tier` and `pick_cores` are ported and held to Kotlin by
   tests, but Android still runs the Kotlin ones (the app's `FunHints` and `FunEngine`'s cores, ime-core's
-  `FunHeat`); HarmonyOS uses `pick_cores` alone (ffi-ohos `voice_models`), with no hint session nor heat tier, and
-  asks for QoS `USER_INITIATED` on the talk's, the load's (whose thread makes Fun-ASR's workers) and Fun's threads
-  instead. Its talk's numbers (`voice talk:`, `voice timing:`, `voice capture:`, `voice load:`, `fun cpu:`,
-  `voice threads:`: the cores given and allowed, their clocks, the QoS a thread got and one it made inherited) are
-  public in hilog, as Android's `voice talk:` is in every build; a held talk's lift to its end is ArkTS's
-  `voice: the lift to the end`. For a phone with no hdc the same is on the voice settings page, to screenshot: the last
-  talk (ffi-ohos `voice_watch`: the time after the lift by stage, each decode's wall time against its threads' CPU time,
-  cores and clocks, read before and after a decode with nothing running beside it; the keyboard leaves it in the data
-  group, `voice-last.txt`) and 测速 (`voice_models::speed`: a bundled recording and plain work on 1 to 4 threads, in the
-  App and, asked by a common event, in the keyboard).
+  `FunHeat`); HarmonyOS uses none of them, and asks for QoS `USER_INITIATED` on the talk's, the load's and Fun's
+  threads instead. Every model there runs on one thread (ffi-ohos `voice_models::THREADS`, `harmony/ink/ink.cpp`),
+  where Android's recognizers have three and its tagger and handwriting two: in a Mate X8's keyboard process two to
+  four threads took eleven times as long a decode as one (its App's process no faster than one), and a helper
+  thread starts with no QoS, which only itself can set. Fun-ASR's calibration is kept by that count too, so what three
+  threads taught is not read. Its talk's numbers (`voice talk:`, `voice timing:`, `voice capture:`, `voice load:`,
+  `fun cpu:`, `voice threads:`: the cores allowed, their clocks, the QoS the thread got) are public in hilog, as
+  Android's `voice talk:` is in every build; a held talk's lift to its end is ArkTS's `voice: the lift to the end`.
+  For a phone with no hdc the same is on the voice settings page, to screenshot: the last talk (ffi-ohos
+  `voice_watch`: the time after the lift by stage, each decode's wall time against its threads' CPU time, cores and
+  clocks, read before and after a decode with nothing running beside it; the keyboard leaves it in the data group,
+  `voice-last.txt`) and 测速 (`voice_models::speed`: a bundled recording through the pack in use and plain work on 1 to
+  4 threads, then on 2 and 3 whose helpers ask for the QoS too, through `YoumoSherpaOnThreadStart` and
+  `fa_on_threads`; in the App and, asked by a common event, in the keyboard). No talk gives its helpers the QoS.
 
 ## The boundary
 

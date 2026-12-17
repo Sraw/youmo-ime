@@ -258,7 +258,7 @@ export default function voiceTest() {
         expect(afterLift).assertEqual('识别中…');
         expect(recognizingAt > 0).assertTrue();
         expect(recognizingAt - liftAt < 200).assertTrue();
-        // the capture's 0.3 s tail and the last part's recognizing: 0.3 s measured here
+        // the capture's 0.3 s tail and the last part's recognizing: 0.5 s measured here
         expect(endAt - liftAt < 3000).assertTrue();
         // where the models were loaded to run, for the settings page's last talk
         expect(voiceCpu()?.threads ?? 0).assertLarger(0);

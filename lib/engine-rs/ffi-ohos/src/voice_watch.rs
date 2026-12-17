@@ -6,7 +6,8 @@
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::fs::read_to_string;
-use std::sync::{Mutex, OnceLock};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Condvar, Mutex, OnceLock};
 use std::time::Instant;
 
 use youmo_voice::run::Engine;
@@ -426,11 +427,8 @@ impl Talked {
             } else {
                 format!("，当时主频{UNREAD}")
             };
-            lines.push(format!(
-                "在哪个核：主线程 {}{clocks} · 帮手 {}",
-                own_cores(&self.decodes),
-                or_unread(&helpers.join(","))
-            ));
+            let helpers = if helpers.is_empty() { String::new() } else { format!(" · 帮手 {}", helpers.join(",")) };
+            lines.push(format!("在哪个核：主线程 {}{clocks}{helpers}", own_cores(&self.decodes)));
         }
         let l = &self.limits;
         lines.push(format!(
@@ -443,31 +441,145 @@ impl Talked {
     }
 }
 
-/// A fixed stretch of plain work on [threads] threads at once, this one and others it makes, as onnxruntime makes its.
+/// Plain work on several threads at once, this one and others it makes, as a recognizer's helpers are: what the cores
+/// give, apart from any model.
 #[derive(Clone, Copy, Debug, Default)]
-pub struct Loop {
+pub struct Plain {
     /// The slowest thread's speed: the additions it did one after another, a clock cycle each, over its wall time.
     pub mhz: f64,
-    /// What that thread had of a core, from 0 to 1; below 0 unread.
-    pub share: f64,
+    /// A small piece each, then all waiting for the slowest, as a decode goes: µs a round.
+    pub round_us: f64,
+    /// From telling helpers asleep of work till every one is at it: µs, 0 with none.
+    pub wake_us: f64,
 }
 
-// about a tenth of a second at 2.5 GHz
+// about a tenth of a second at 2.5 GHz; and a twentieth of a millisecond, a step of a decode
 const ADDS: u64 = 250_000_000;
+const PIECE: u64 = 125_000;
+const ROUNDS: usize = 1000;
+const WAKES: usize = 100;
+// however slow the phone, each part's time
+const PLAIN_MS: f64 = 1000.0;
 
-pub fn spin(threads: usize) -> Loop {
-    let work = || {
-        let (from, cpu) = (clock(), os::own_cpu());
+/// [begin] is each helper's first act.
+pub fn plain(threads: usize, begin: fn()) -> Plain {
+    let helpers = threads.max(1) - 1;
+    let team = Team { all: helpers + 1, last: AtomicUsize::new(usize::MAX), ..Team::default() };
+    let run = || {
+        team.meet();
+        let from = clock();
         std::hint::black_box(adds(ADDS));
-        let ms = clock() - from;
-        let share = cpu.zip(os::own_cpu()).map_or(-1.0, |(a, b)| (b - a) / ms);
-        Loop { mhz: ADDS as f64 / ms / 1000.0, share }
+        ADDS as f64 / (clock() - from) / 1000.0
     };
-    let others: Vec<_> =
-        (1..threads).map(|_| std::thread::Builder::new().name("voice-spin".into()).spawn(work)).collect();
-    let mut all = vec![work()];
-    all.extend(others.into_iter().flatten().filter_map(|t| t.join().ok()));
-    all.into_iter().min_by(|a, b| a.mhz.total_cmp(&b.mhz)).unwrap_or_default()
+    std::thread::scope(|s| {
+        let others: Vec<_> = (0..helpers)
+            .map(|_| {
+                s.spawn(|| {
+                    begin();
+                    let mhz = run();
+                    team.follow();
+                    team.answer();
+                    mhz
+                })
+            })
+            .collect();
+        let own = run();
+        let round_us = team.lead();
+        let wake_us = team.wake(helpers);
+        let mhz = others.into_iter().filter_map(|t| t.join().ok()).fold(own, f64::min);
+        Plain { mhz, round_us, wake_us }
+    })
+}
+
+#[derive(Default)]
+struct Team {
+    all: usize,
+    here: AtomicUsize,
+    met: AtomicUsize,
+    // the round they stop after: told by its number, as one slow to leave a meeting would read a flag a round early
+    last: AtomicUsize,
+    told: Mutex<usize>,
+    news: Condvar,
+    begun: AtomicUsize,
+}
+
+impl Team {
+    // spinning, as ggml's threads and onnxruntime's wait for each other
+    fn meet(&self) {
+        let met = self.met.load(Ordering::Acquire);
+        if self.here.fetch_add(1, Ordering::AcqRel) + 1 == self.all {
+            self.here.store(0, Ordering::Relaxed);
+            self.met.store(met + 1, Ordering::Release);
+        } else {
+            while self.met.load(Ordering::Acquire) == met {
+                std::hint::spin_loop();
+            }
+        }
+    }
+
+    fn lead(&self) -> f64 {
+        let from = clock();
+        for n in 1.. {
+            std::hint::black_box(adds(PIECE));
+            if n == ROUNDS || clock() - from > PLAIN_MS {
+                self.last.store(n, Ordering::Release);
+            }
+            self.meet();
+            if self.last.load(Ordering::Acquire) == n {
+                return (clock() - from) * 1000.0 / n as f64;
+            }
+        }
+        0.0
+    }
+
+    fn follow(&self) {
+        for n in 1.. {
+            std::hint::black_box(adds(PIECE));
+            self.meet();
+            if self.last.load(Ordering::Acquire) == n {
+                return;
+            }
+        }
+    }
+
+    fn tell(&self, what: usize) {
+        *self.told.lock().unwrap_or_else(|p| p.into_inner()) = what;
+        self.news.notify_all();
+    }
+
+    fn wake(&self, helpers: usize) -> f64 {
+        let (from, mut waited, mut n) = (clock(), 0.0, 0);
+        while helpers > 0 && n < WAKES && clock() - from < PLAIN_MS {
+            // till they are asleep
+            std::hint::black_box(adds(10 * PIECE));
+            n += 1;
+            let at = clock();
+            self.tell(n);
+            while self.begun.load(Ordering::Acquire) < helpers {
+                std::hint::spin_loop();
+            }
+            waited += clock() - at;
+            self.begun.store(0, Ordering::Release);
+        }
+        self.tell(usize::MAX);
+        waited * 1000.0 / n.max(1) as f64
+    }
+
+    fn answer(&self) {
+        let mut seen = 0;
+        loop {
+            let mut told = self.told.lock().unwrap_or_else(|p| p.into_inner());
+            while *told == seen {
+                told = self.news.wait(told).unwrap_or_else(|p| p.into_inner());
+            }
+            seen = *told;
+            drop(told);
+            if seen == usize::MAX {
+                return;
+            }
+            self.begun.fetch_add(1, Ordering::AcqRel);
+        }
+    }
 }
 
 // [n] additions each waiting for the one before: a cycle apiece on any core
@@ -756,7 +868,7 @@ mod tests {
              解码：1 次，每次中位 2.00 s、最长 2.00 s\n\
              松手后（秒）：收尾录音 0.00 · 等模型 0.00 · 解码 0.00 · 标点 0.00 · 问词 0.00 · 断句 0.00 · 其他 0.00\n\
              解码时：CPU 时间读不到 · 排队读不到 · 从存储重读 0 次\n\
-             在哪个核：主线程 读不到，当时主频读不到 · 帮手 读不到\n\
+             在哪个核：主线程 读不到，当时主频读不到\n\
              系统限制：分组 读不到 · CPU 配额 读不到 · uclamp 读不到"
         );
     }
@@ -803,8 +915,15 @@ mod tests {
 
     #[test]
     fn plain_work_runs_on_every_thread_asked() {
-        for n in [1, 3] {
-            assert!(spin(n).mhz > 1.0);
-        }
+        static BEGUN: AtomicUsize = AtomicUsize::new(0);
+        let begin = || {
+            BEGUN.fetch_add(1, Ordering::SeqCst);
+        };
+        let one = plain(1, begin);
+        assert!(one.mhz > 1.0 && one.round_us > 0.0);
+        assert_eq!((one.wake_us, BEGUN.load(Ordering::SeqCst)), (0.0, 0));
+        let three = plain(3, begin);
+        assert!(three.mhz > 1.0 && three.round_us > 0.0 && three.wake_us > 0.0);
+        assert_eq!(BEGUN.load(Ordering::SeqCst), 2);
     }
 }

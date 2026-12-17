@@ -3101,34 +3101,42 @@ export function voicePackState(root: string): VoicePackState;
 export function voiceStamp(root: string): string;
 
 /** Where the last talk's models were loaded to run: allowed the cores ("0-15"), mhz their top clocks fastest first
- *  ("3100×1 2700×2", empty where unreadable), qos the voice threads' level (-1 unknown), helperQos that of a thread
- *  one of them made. */
+ *  ("3100×1 2700×2", empty where unreadable), qos the voice threads' level (-1 unknown). */
 export interface VoiceCpu {
   threads: number;
   allowed: string;
   mhz: string;
   qos: number;
-  helperQos: number;
 }
 
 /** null before a talk loaded its models in this process. */
 export function voiceCpu(): VoiceCpu | null;
 
-/** 测速 on threads threads: load and decode (its middle one) in ms, own and others what the decoding thread and the rest
- *  had of the cores (below 0 unread), mhz and share the slowest thread's of plain work, memory GB/s (threads 1 alone). */
+/** 测速 on threads threads, the helpers of the first one's QoS if asked (asks: how many of the recognizer's threads did,
+ *  asksQos: the lowest level they then had, -1 where it did not take): load and decode (its middle one) in ms, parts the
+ *  enhanced pack's encoder, prompt and words (zeros the basic one's), own and others what the decoding thread and the
+ *  rest had of the cores (below 0 unread), memory GB/s (threads 1 alone), cpu its features. Of plain work: mhz the
+ *  slowest thread's, round a small piece each till the slowest is done and wake from telling the sleeping helpers till
+ *  all are at it, in µs. */
 export interface VoiceSpeed {
   threads: number;
+  asked: boolean;
   load: number;
   decode: number;
+  parts: number[];
   own: number;
   others: number;
   mhz: number;
-  share: number;
+  round: number;
+  wake: number;
   memory: number;
+  asks: number;
+  asksQos: number;
+  cpu: string;
 }
 
 /** clip (16 kHz mono WAV) through the pack under root, then plain work, off this thread; rejects without a pack. */
-export function voiceSpeed(root: string, clip: ArrayBuffer, threads: number): Promise<VoiceSpeed>;
+export function voiceSpeed(root: string, clip: ArrayBuffer, threads: number, asked: boolean): Promise<VoiceSpeed>;
 
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;

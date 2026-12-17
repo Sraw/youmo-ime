@@ -5,7 +5,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { VoiceSpeed, voiceSpeed } from 'libyoumo_ohos.so';
-import { SPEED_THREADS, SpeedFile, speedRead } from './VoiceSpeed';
+import { SPEED_RUNS, SpeedFile, speedRead } from './VoiceSpeed';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -17,17 +17,17 @@ const STEP_MS = 500;
 // a keyboard up and listening answers at once; one still opening hears a later asking
 const ASK_STEPS = 4;
 const ANSWER_MS = 15000;
-// the longest one count of threads may take on a phone decoding some seconds a block
+// the longest one run may take on a phone decoding some seconds a block
 const COUNT_MS = 90000;
 
-/** Each count of threads in turn, [each] told all so far. */
+/** Each of SPEED_RUNS in turn, [each] told all so far. */
 export async function speedHere(resources: resourceManager.ResourceManager, root: string,
   each: (done: VoiceSpeed[]) => void): Promise<VoiceSpeed[]> {
   const bytes = resources.getRawFileContentSync(CLIP);
   const clip = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   let done: VoiceSpeed[] = [];
-  for (const n of SPEED_THREADS) {
-    const s = await voiceSpeed(root, clip, n);
+  for (const r of SPEED_RUNS) {
+    const s = await voiceSpeed(root, clip, r.threads, r.asked);
     hilog.info(DOMAIN, TAG, 'voice speed: %{public}s', JSON.stringify(s));
     done = done.concat([s]);
     each(done);
@@ -57,7 +57,7 @@ export async function speedOfKeyboard(root: string, run: string, gone: () => boo
     if (read !== undefined && read.failed.length > 0) {
       throw new Error(`键盘里没测成：${read.failed}`);
     }
-    if (count === SPEED_THREADS.length) {
+    if (count === SPEED_RUNS.length) {
       return;
     }
     if (Date.now() - since > (count < 0 ? ANSWER_MS : COUNT_MS)) {

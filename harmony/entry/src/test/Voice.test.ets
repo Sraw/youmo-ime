@@ -3,7 +3,7 @@ import { VoiceDone, voiceDoneSaid, VoiceImports, VoiceRun } from '../main/ets/co
 import type { VoiceCpu, VoiceSpeed } from 'libyoumo_ohos.so';
 import { HeldShown, RECOGNIZING, VoiceHeld } from '../main/ets/common/VoiceHeld';
 import { phoneLine, voiceLastLine } from '../main/ets/common/VoiceLast';
-import { speedRead, speedRows, speedSaid } from '../main/ets/common/VoiceSpeed';
+import { speedOf, speedRead, speedRows, speedSaid } from '../main/ets/common/VoiceSpeed';
 import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
 
 class Run implements VoiceRun {
@@ -31,8 +31,12 @@ function done(outcome: string, engine: string, version: number, said: string = '
   return { outcome: outcome, engine: engine, version: version, replaced: '', said: said };
 }
 
-function speed(threads: number, decode: number, mhz: number): VoiceSpeed {
-  return { threads: threads, load: 520, decode: decode, own: 0.98, others: 1.9, mhz: mhz, share: 0.99, memory: threads === 1 ? 20 : 0 };
+function speed(threads: number, decode: number, mhz: number, asked: boolean = false): VoiceSpeed {
+  return {
+    threads: threads, asked: asked, load: 520, decode: decode, parts: [0, 0, 0], own: 0.98, others: 1.9, mhz: mhz,
+    round: 55, wake: threads === 1 ? 0 : 30, memory: threads === 1 ? 20 : 0,
+    asks: asked ? 6 : 0, asksQos: asked ? 3 : -1, cpu: 'asimddp,i8mm'
+  };
 }
 
 export default function voiceTest() {
@@ -83,12 +87,12 @@ export default function voiceTest() {
     });
 
     it('the_last_talk_is_a_line_to_screenshot', 0, () => {
-      const cpu: VoiceCpu = { threads: 3, allowed: '0-15', mhz: '3100×1 2700×2 2200×4 1750×2', qos: 3, helperQos: 2 };
+      const cpu: VoiceCpu = { threads: 1, allowed: '0-15', mhz: '3100×1 2700×2 2200×4 1750×2', qos: 3 };
       expect(voiceLastLine(4230, 12040, true, cpu)).assertEqual(
-        '说话 4.2 s · 松手到出字 12.0 s · 线程 3 · 允许的核 0-15（最高 3100×1 2700×2 2200×4 1750×2 MHz） · qos 3（帮手 2）');
-      const unread: VoiceCpu = { threads: 3, allowed: '0-3', mhz: '', qos: -1, helperQos: -1 };
+        '说话 4.2 s · 松手到出字 12.0 s · 线程 1 · 允许的核 0-15（最高 3100×1 2700×2 2200×4 1750×2 MHz） · qos 3');
+      const unread: VoiceCpu = { threads: 1, allowed: '0-3', mhz: '', qos: -1 };
       expect(voiceLastLine(900, -1, false, unread)).assertEqual(
-        '说话 0.9 s · 点停到出字 没出字 · 线程 3 · 允许的核 0-3（主频读不到） · qos 读不到（帮手 读不到）');
+        '说话 0.9 s · 点停到出字 没出字 · 线程 1 · 允许的核 0-3（主频读不到） · qos 读不到');
       expect(voiceLastLine(900, 350, true, null)).assertEqual('说话 0.9 s · 松手到出字 0.3 s · 线程和核没读到');
     });
 
@@ -98,16 +102,30 @@ export default function voiceTest() {
     });
 
     it('the_speeds_are_rows_of_the_app_and_the_keyboard', 0, () => {
-      const app = [speed(1, 300, 3100), speed(3, 150, 2700)];
+      const app = [speed(1, 300, 3100), speed(3, 150, 2700), speed(3, 140, 2800, true)];
       const keyboard = [speed(1, 310, 3100)];
       const rows = speedRows(app, keyboard).map((r: string[]) => r.join('|'));
-      expect(rows[0]).assertEqual('线程数|1|2|3|4');
-      expect(rows[1]).assertEqual('解码 毫秒 · App|300||150|');
-      expect(rows[2]).assertEqual('解码 毫秒 · 键盘|310|||');
-      expect(rows[4]).assertEqual('空转 MHz · 键盘|3100|||');
-      expect(rows[5]).assertEqual('空转占核 % · App|99||99|');
-      expect(speedSaid('App', app)).assertEqual('App：装模型 0.5 s · 读内存 20.0 GB/s · 3 线程解码时主线程占 CPU 98%、帮手共 1.9 个核');
-      expect(speedSaid('键盘', keyboard)).assertEqual('');
+      expect(rows[0]).assertEqual('线程数|1|2|3|4|2优|3优');
+      expect(rows[1]).assertEqual('解码 毫秒 · App|300||150|||140');
+      expect(rows[2]).assertEqual('解码 毫秒 · 键盘|310|||||');
+      expect(rows[3]).assertEqual('装模型 秒 · App|0.5||0.5|||0.5');
+      expect(rows[6]).assertEqual('空转 MHz · 键盘|3100|||||');
+      expect(rows[7]).assertEqual('碰头 微秒 · App|55||55|||55');
+      expect(rows[9]).assertEqual('叫醒 微秒 · App|0||30|||30');
+      expect(rows.length).assertEqual(11);
+      expect(speedSaid('App', app)).assertEqual(
+        'App：读内存 20.0 GB/s · 3 线程 主 98% 帮手 1.9 个核 · 3优 主 98% 帮手 1.9 个核 · 6 个线程 qos 3');
+      expect(speedSaid('键盘', keyboard)).assertEqual('键盘：读内存 20.0 GB/s');
+      expect(speedSaid('键盘', [])).assertEqual('');
+      expect(speedOf(app)).assertEqual('基础包，每块 1.92 秒的音 · CPU asimddp,i8mm');
+      expect(speedOf([])).assertEqual('');
+    });
+
+    it('the_enhanced_packs_one_thread_is_told_by_its_parts', 0, () => {
+      const one = speed(1, 600, 2800);
+      one.parts = [300.4, 160, 139.6];
+      expect(speedSaid('键盘', [one])).assertEqual('键盘：读内存 20.0 GB/s · 1 线程 编码 300 提示 160 出字 140');
+      expect(speedOf([one])).assertEqual('增强包，每次 2.6 秒的音 · CPU asimddp,i8mm');
     });
 
     it('the_keyboards_speeds_are_read_for_the_asking_alone', 0, () => {
