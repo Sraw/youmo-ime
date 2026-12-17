@@ -1,0 +1,53 @@
+// What the page asks: the engine's process through the program, and the program itself.
+import { day, has, megabytes, t } from './text.js';
+
+const call = (name, args) => window.__TAURI_INTERNALS__.invoke(name, args);
+
+/** What went wrong, with the engine's name for it. */
+export class Failed extends Error {
+  constructor(said) {
+    super(said.error);
+    this.said = said;
+  }
+}
+
+function given(answer) {
+  if (answer.error) throw new Failed(answer);
+  return answer;
+}
+
+export const ask = async (what, more = {}) => given(await call('ask', { request: { do: what, ...more } }));
+
+/** The same with a file the user picks; null where none was. */
+export async function askFile(what, title) {
+  const answer = await call('file', { what, title, date: day(Date.now()) });
+  return answer.cancelled ? null : given(answer);
+}
+
+export const system = () => call('system');
+export const enable = () => call('enable');
+export const languages = () => call('languages');
+
+/** What to say of a failure. */
+export function why(e) {
+  if (!(e instanceof Failed)) return `${t('learning_try_again')}（${e.message ?? e}）`;
+  const said = e.said;
+  switch (said.error) {
+    case 'pack.damaged': return t('e_pack.damaged', said.file);
+    case 'pack.newer':
+    case 'pack.older':
+    case 'pack.same': return t(`e_${said.error}`, said.version);
+    case 'pack.no_room': return t('e_pack.no_room', megabytes(said.need), megabytes(said.free));
+    case 'pack.unreadable': return t('e_pack.unreadable', said.why);
+    case 'pack.not_opened':
+    case 'not_opened': return t('e_pack.not_opened', said.why);
+    case 'words.format': return t('e_words.format', t(`dict_refused_${said.reason.toLowerCase()}`));
+    case 'words.full': return t('e_words.full', said.most);
+    case 'quick.wrong': return t(`e_quick.${said.what}`);
+    case 'theme.refused': return said.said;
+    case 'backup.unwritable': return t('e_backup.unwritable', said.item);
+    case 'io':
+    case 'failed': return t('e_failed', said.why ?? '');
+    default: return t(has(`e_${said.error}`) ? `e_${said.error}` : 'learning_try_again');
+  }
+}

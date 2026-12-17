@@ -21,7 +21,7 @@ use windows::Win32::System::Threading::{PROCESS_NAME_WIN32, QueryFullProcessImag
 use windows::Win32::System::Variant::VARIANT;
 use windows::core::{BSTR, PWSTR, Result};
 
-const ENGINE: &str = "youmo-engine.exe";
+pub const ENGINE: &str = "youmo-engine.exe";
 
 pub fn refused() -> windows::core::Error {
     windows::Win32::Foundation::E_ACCESSDENIED.into()

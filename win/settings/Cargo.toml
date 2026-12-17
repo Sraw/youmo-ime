@@ -1,0 +1,32 @@
+[package]
+name = "youmo-settings-win"
+description = "The settings program on Windows: a window over the engine's management door, which opens no engine and writes none of the user's data"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "youmo-settings"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", default-features = false, features = ["config-json"] }
+
+[dependencies]
+serde_json = "1"
+youmo-wire = { path = "../../lib/engine-rs/wire" }
+
+[target.'cfg(windows)'.dependencies]
+# no plugins: the page is given what `main.rs` has and nothing else
+tauri = { version = "=2.13.1", default-features = false, features = ["custom-protocol", "wry"] }
+youmo-win-common = { path = "../common" }
+windows = { version = "0.101", features = [
+    "Win32_Globalization",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_TextServices",
+    "Win32_UI_WindowsAndMessaging",
+] }

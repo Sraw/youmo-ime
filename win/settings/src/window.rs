@@ -1,0 +1,127 @@
+//! The window, and what its page may ask of this program.
+
+use crate::alone::Alone;
+use crate::engine::Engine;
+use crate::{files, system};
+use serde_json::{Value as Json, json};
+use std::path::PathBuf;
+use tauri::webview::PageLoadEvent;
+use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use windows::Win32::Foundation::HWND;
+use youmo_win_common::who::Token;
+
+const MAIN: &str = "main";
+// where Tauri serves the page from
+const HOST: &str = "tauri.localhost";
+// What the browser would fetch by itself is off, and no name is looked up but those served from this program.
+const ARGUMENTS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+    --disable-background-networking --disable-component-update --disable-domain-reliability --no-pings \
+    --host-resolver-rules=\"MAP * ~NOTFOUND, EXCLUDE *.localhost\"";
+
+struct Began(&'static str);
+
+/// One request to the engine, and its answer. A file is picked by [file] alone.
+#[tauri::command(async)]
+fn ask(engine: State<'_, Engine>, request: Json) -> Json {
+    if files::names_one(&request) {
+        return json!({"error": "asked"});
+    }
+    engine.ask(&request)
+}
+
+/// The user picks a file in Windows' dialog, and the engine is asked about it.
+#[tauri::command(async)]
+fn file(engine: State<'_, Engine>, window: WebviewWindow, what: String, title: String, date: String) -> Json {
+    // another version's handle type
+    let owner = window.hwnd().map(|h| HWND(h.0)).unwrap_or_default();
+    match files::pick(owner, &what, &title, &date) {
+        Some(Ok(request)) => engine.ask(&request),
+        Some(Err(none)) => none,
+        None => json!({"error": "asked"}),
+    }
+}
+
+/// What Windows says: whether the input method is installed and on, and this program's own state.
+#[tauri::command(async)]
+fn system(began: State<'_, Began>) -> Json {
+    let on = system::enabled();
+    json!({
+        "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": began.0,
+        "elevated": Token::own().and_then(|t| t.elevated()).unwrap_or(false)
+    })
+}
+
+#[tauri::command(async)]
+fn enable() -> bool {
+    system::enable().is_ok()
+}
+
+#[tauri::command(async)]
+fn languages() -> bool {
+    system::open_languages()
+}
+
+pub fn run(page: &'static str, alone: Alone) {
+    let built = tauri::Builder::default()
+        .manage(Engine::default())
+        .manage(Began(page))
+        .invoke_handler(tauri::generate_handler![ask, file, system, enable, languages])
+        .setup(|app| {
+            open(app.handle())?;
+            let handle = app.handle().clone();
+            alone.listen(move |page| show(&handle, page));
+            Ok(())
+        })
+        .run(tauri::generate_context!());
+    if let Err(e) = built {
+        no_window(&e.to_string());
+    }
+}
+
+fn open(app: &AppHandle) -> tauri::Result<()> {
+    let data = std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("Youmo").join("WebView2"));
+    let mut window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::App("index.html".into()))
+        .title("幽默输入法设置")
+        .inner_size(980.0, 700.0)
+        .min_inner_size(720.0, 480.0)
+        .center()
+        // its fields then say they are private, and nothing typed in them is learned
+        .incognito(true)
+        .additional_browser_args(ARGUMENTS)
+        .devtools(false)
+        .on_navigation(|to| to.host_str() == Some(HOST))
+        .visible(false)
+        .on_page_load(|window, load| {
+            if load.event() == PageLoadEvent::Finished {
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        });
+    if let Some(data) = data {
+        window = window.data_directory(data);
+    }
+    let window = window.build()?;
+    // what shows before the page has drawn
+    let dark = matches!(window.theme(), Ok(Theme::Dark));
+    let _ =
+        window.set_background_color(Some(if dark { [0x15, 0x17, 0x1a, 255] } else { [0xf6, 0xf7, 0xf9, 255] }.into()));
+    Ok(())
+}
+
+// asked for by another start of this program, `page` one of [crate::alone::PAGES]
+fn show(app: &AppHandle, page: &'static str) {
+    let Some(window) = app.get_webview_window(MAIN) else { return };
+    let _ = window.unminimize();
+    let _ = window.set_focus();
+    // an open dialog of the page's keeps it where it is
+    let _ = window.eval(format!("window.dispatchEvent(new CustomEvent('page', {{detail: '{page}'}}))"));
+}
+
+// no WebView2, which Windows 10 may lack
+fn no_window(why: &str) {
+    use windows::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
+    use windows::core::HSTRING;
+    let text = format!("设置打不开：这台电脑上缺少 Microsoft Edge WebView2 运行时，或它现在用不了。\n\n{why}");
+    // SAFETY: strings that outlive the call.
+    unsafe { MessageBoxW(None, &HSTRING::from(text), &HSTRING::from("幽默输入法"), MB_OK | MB_ICONERROR) };
+}

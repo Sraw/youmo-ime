@@ -9,7 +9,7 @@ mod words;
 
 use crate::home::Home;
 use crate::settings::{self, METHODS, Settings};
-use crate::{Desk, Shortcuts, TOUCH, name, packs};
+use crate::{Desk, Shortcuts, name, packs};
 use serde_json::{Map, Value as Json, json};
 use std::fs;
 use std::hash::{BuildHasher, RandomState};
@@ -23,7 +23,6 @@ use youmo_engine::runtime::im;
 use youmo_pack::manifest::PackKind;
 use youmo_pack::shelf::{Checker, Refusal, Status};
 use youmo_settings::schema::{Kind, SettingDef, Value, backup_json};
-use youmo_typist::menu::TABLES;
 use youmo_typist::typist::Typist;
 
 /// For the learning, which an engine just told to end may still have.
@@ -461,8 +460,7 @@ impl Manager {
 // where no engine tells which there are
 fn known() -> Vec<String> {
     let first = [im::PINYIN, im::SHUANGPIN].into_iter();
-    let all = first.chain(TABLES.iter().map(|t| t.0)).chain([im::ENGLISH]);
-    all.filter(|m| !TOUCH.contains(m)).map(str::to_owned).collect()
+    first.chain(im::TABLES).chain([im::ENGLISH]).map(str::to_owned).collect()
 }
 
 fn json_of(v: &Value) -> Json {
