@@ -151,6 +151,7 @@ pub mod voice;
 mod voice_models;
 #[cfg(target_env = "ohos")]
 mod voice_napi;
+pub mod voice_watch;
 
 /// What failed in a talk, for the log: private, as a model's message may name a file.
 pub(crate) fn voice_log(line: &str) {

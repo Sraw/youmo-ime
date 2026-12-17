@@ -3,6 +3,7 @@ import { InputMethodExtensionAbility, inputMethodEngine } from '@kit.IMEKit';
 import { AbilityConstant, Configuration, ConfigurationConstant, Want } from '@kit.AbilityKit';
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { onSpeedWanted } from '../common/VoiceSpeedCalls';
 import { clipWatchHidden, clipWatchShown } from './ClipWatch';
 import { RealField } from './Field';
 import { HARDWARE } from './Hardware';
@@ -53,6 +54,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     // the extension's own sandbox: the app's files are out of its sight but for the data group's
     Typing.setFiles(this.context.filesDir, this.context.resourceManager);
     Typing.setStore(this.context);
+    onSpeedWanted((run: string) => VOICE.speed(run));
     this.environment = this.context.getApplicationContext().on('environment', {
       onConfigurationUpdated: (config: Configuration) => {
         if (config.colorMode !== undefined) {

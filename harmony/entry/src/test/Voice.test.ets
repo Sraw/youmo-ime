@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { VoiceDone, voiceDoneSaid, VoiceImports, VoiceRun } from '../main/ets/common/VoiceImports';
-import type { VoiceCpu } from 'libyoumo_ohos.so';
+import type { VoiceCpu, VoiceSpeed } from 'libyoumo_ohos.so';
 import { HeldShown, RECOGNIZING, VoiceHeld } from '../main/ets/common/VoiceHeld';
-import { voiceLastLine } from '../main/ets/common/VoiceLast';
+import { phoneLine, voiceLastLine } from '../main/ets/common/VoiceLast';
+import { speedRead, speedRows, speedSaid } from '../main/ets/common/VoiceSpeed';
 import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
 
 class Run implements VoiceRun {
@@ -28,6 +29,10 @@ class Run implements VoiceRun {
 
 function done(outcome: string, engine: string, version: number, said: string = ''): VoiceDone {
   return { outcome: outcome, engine: engine, version: version, replaced: '', said: said };
+}
+
+function speed(threads: number, decode: number, mhz: number): VoiceSpeed {
+  return { threads: threads, load: 520, decode: decode, own: 0.98, others: 1.9, mhz: mhz, share: 0.99, memory: threads === 1 ? 20 : 0 };
 }
 
 export default function voiceTest() {
@@ -78,13 +83,40 @@ export default function voiceTest() {
     });
 
     it('the_last_talk_is_a_line_to_screenshot', 0, () => {
-      const cpu: VoiceCpu = { threads: 3, allowed: '0-15', mhz: '3100×1 2700×2 2200×4 1750×2', qos: 3 };
+      const cpu: VoiceCpu = { threads: 3, allowed: '0-15', mhz: '3100×1 2700×2 2200×4 1750×2', qos: 3, helperQos: 2 };
       expect(voiceLastLine(4230, 12040, true, cpu)).assertEqual(
-        '说话 4.2 s · 松手到出字 12.0 s · 线程 3 · 允许的核 0-15（最高 3100×1 2700×2 2200×4 1750×2 MHz） · qos 3');
-      const unread: VoiceCpu = { threads: 3, allowed: '0-3', mhz: '', qos: -1 };
+        '说话 4.2 s · 松手到出字 12.0 s · 线程 3 · 允许的核 0-15（最高 3100×1 2700×2 2200×4 1750×2 MHz） · qos 3（帮手 2）');
+      const unread: VoiceCpu = { threads: 3, allowed: '0-3', mhz: '', qos: -1, helperQos: -1 };
       expect(voiceLastLine(900, -1, false, unread)).assertEqual(
-        '说话 0.9 s · 点停到出字 没出字 · 线程 3 · 允许的核 0-3（主频读不到） · qos 读不到');
+        '说话 0.9 s · 点停到出字 没出字 · 线程 3 · 允许的核 0-3（主频读不到） · qos 读不到（帮手 读不到）');
       expect(voiceLastLine(900, 350, true, null)).assertEqual('说话 0.9 s · 松手到出字 0.3 s · 线程和核没读到');
+    });
+
+    it('the_phones_state_is_a_line_with_the_last_talk', 0, () => {
+      expect(phoneLine(601, 3)).assertEqual('手机：电源模式 省电 · 温度 热');
+      expect(phoneLine(-1, -1)).assertEqual('手机：电源模式 读不到 · 温度 读不到');
+    });
+
+    it('the_speeds_are_rows_of_the_app_and_the_keyboard', 0, () => {
+      const app = [speed(1, 300, 3100), speed(3, 150, 2700)];
+      const keyboard = [speed(1, 310, 3100)];
+      const rows = speedRows(app, keyboard).map((r: string[]) => r.join('|'));
+      expect(rows[0]).assertEqual('线程数|1|2|3|4');
+      expect(rows[1]).assertEqual('解码 毫秒 · App|300||150|');
+      expect(rows[2]).assertEqual('解码 毫秒 · 键盘|310|||');
+      expect(rows[4]).assertEqual('空转 MHz · 键盘|3100|||');
+      expect(rows[5]).assertEqual('空转占核 % · App|99||99|');
+      expect(speedSaid('App', app)).assertEqual('App：装模型 0.5 s · 读内存 20.0 GB/s · 3 线程解码时主线程占 CPU 98%、帮手共 1.9 个核');
+      expect(speedSaid('键盘', keyboard)).assertEqual('');
+    });
+
+    it('the_keyboards_speeds_are_read_for_the_asking_alone', 0, () => {
+      const text = JSON.stringify({ run: '7', done: [speed(1, 300, 3100)], failed: '' });
+      expect(speedRead(text, '7')?.done.length).assertEqual(1);
+      expect(speedRead(text, '8')).assertUndefined();
+      // read while the keyboard writes it
+      expect(speedRead(text.substring(0, 20), '7')).assertUndefined();
+      expect(speedRead('', '7')).assertUndefined();
     });
 
     it('an_import_ends_saying_what_came_of_it', 0, () => {

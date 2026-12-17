@@ -14,6 +14,7 @@ use youmo_voice::run::{Engine, Failure, SAMPLE_RATE, VadAnswer, VadAsk, WINDOW};
 use youmo_voice::segments::SegmentResult;
 
 use crate::voice::{Fun, Loader, Models, PackAt, Polish, Recognizer, Stream, TaggerModel, Vad};
+use crate::voice_watch;
 
 type P = *const c_void;
 
@@ -294,7 +295,7 @@ impl SherpaStream {
                 1 => {}
                 r => return self.ok(r),
             }
-            self.ok(unsafe { (d.decode)(self.r.r, self.s) })?;
+            self.ok(voice_watch::decoding(|| unsafe { (d.decode)(self.r.r, self.s) }))?;
             match unsafe { (d.is_endpoint)(self.r.r, self.s) } {
                 1 => {
                     let (result, heard) = self.result()?;
@@ -529,7 +530,7 @@ impl Fun for FunModel {
         if call.part_end_first {
             self.part_end();
         }
-        let wrote = unsafe {
+        let wrote = voice_watch::decoding(|| unsafe {
             match &call.kind {
                 FunCallKind::Tick { is_final } => {
                     (d.fa_tick)(ctx, pcm, n, KEEP, most, i32::from(*is_final), o, OUT_CAP as i32, &mut st)
@@ -564,7 +565,7 @@ impl Fun for FunModel {
                     &mut st,
                 ),
             }
-        };
+        });
         let ms = at.elapsed().as_millis() as i64;
         match wrote {
             FA_ABORTED => Ok(None),
@@ -674,6 +675,8 @@ pub struct CpuSeen {
     /// The allowed cores' top clocks, fastest first, as "3100×1 2700×2"; empty where none could be read.
     pub mhz: String,
     pub qos: i32,
+    /// A thread's that the loading one makes, as the recognizer's helpers are: whether they inherit it.
+    pub helper_qos: i32,
 }
 
 static LAST_CPU: std::sync::Mutex<Option<CpuSeen>> = std::sync::Mutex::new(None);
@@ -709,6 +712,7 @@ fn seen(engine: Engine, threads: i32, cores: u64, freqs: &[i64]) -> CpuSeen {
         mhz: crate::voice::clocks(&crate::voice::cpu_list(&allowed), freqs),
         allowed,
         qos: crate::voice_qos(),
+        helper_qos: child,
     };
     crate::voice_numbers(&format!(
         "voice threads: engine={engine:?} threads={} cores={:#x} allowed={} processAllowed={process} maxMHz=[{}] \
@@ -729,7 +733,7 @@ pub struct PackLoader {
 }
 
 impl PackLoader {
-    fn base(dir: &Path) -> Result<Box<dyn Recognizer>, String> {
+    fn base(dir: &Path, threads: i32) -> Result<Box<dyn Recognizer>, String> {
         let door = door()?;
         let f = |name: &str| c(&dir.join(name).to_string_lossy());
         let (encoder, decoder, joiner, tokens, bpe, hot) = (
@@ -747,7 +751,7 @@ impl PackLoader {
             decoder: decoder.as_ptr(),
             joiner: joiner.as_ptr(),
             tokens: tokens.as_ptr(),
-            num_threads: THREADS,
+            num_threads: threads,
             modeling_unit: c"bpe".as_ptr(),
             bpe_vocab: bpe.as_ptr(),
             enable_endpoint: 1,
@@ -760,14 +764,14 @@ impl PackLoader {
             hotwords_score: youmo_typist::voice::SCORE,
         };
         // SAFETY: the config's strings live through the call
-        let r = unsafe { (door.create_recognizer)(&config) };
+        let r = voice_watch::loading(|| unsafe { (door.create_recognizer)(&config) });
         if r.is_null() {
             return Err(text(unsafe { (door.sherpa_last_error)() }));
         }
         Ok(Box::new(Base(Arc::new(SherpaRecognizer { door, r }))))
     }
 
-    fn fun(dir: &Path) -> Result<Box<dyn Fun>, Failure> {
+    fn fun(dir: &Path, threads: i32) -> Result<Box<dyn Fun>, Failure> {
         let door = door().map_err(|e| {
             crate::voice_log(&format!("fun: {e}"));
             Failure::FunUnavailable
@@ -778,12 +782,11 @@ impl PackLoader {
         }
         let f = |name: &str| c(&dir.join(name).to_string_lossy()).map_err(|_| Failure::NoModel);
         let (enc, llm) = (f(ENCODER)?, f(LLM)?);
-        let threads = fun_threads();
         let freqs = max_freqs();
         let mask = seen(Engine::Fun, threads, cores(&freqs, threads as usize), &freqs).cores;
         let mut err = [0 as c_char; 256];
         // SAFETY: the paths live through the call; [err] as long as said
-        let ctx = unsafe {
+        let ctx = voice_watch::loading(|| unsafe {
             (door.fa_open)(
                 c"".as_ptr(),
                 enc.as_ptr(),
@@ -794,7 +797,7 @@ impl PackLoader {
                 err.as_mut_ptr(),
                 err.len(),
             )
-        };
+        });
         if ctx.is_null() {
             crate::voice_log(&format!("fun: {}", said(&err)));
             return Err(Failure::NoModel);
@@ -827,13 +830,13 @@ impl Loader for PackLoader {
         let (recognizer, fun) = match pack.engine {
             Engine::Base => {
                 seen(Engine::Base, THREADS, 0, &max_freqs());
-                let r = Self::base(&dir).map_err(|e| {
+                let r = Self::base(&dir, THREADS).map_err(|e| {
                     crate::voice_log(&format!("recognizer: {e}"));
                     Failure::NoModel
                 })?;
                 (Some(r), None)
             }
-            Engine::Fun => (None, Some(Self::fun(&dir)?)),
+            Engine::Fun => (None, Some(Self::fun(&dir, fun_threads())?)),
         };
         // voice input without the polish rather than none
         let polish = Self::polish(&dir).inspect_err(|e| crate::voice_log(&format!("polish: {e}"))).ok();
@@ -845,4 +848,61 @@ impl Loader for PackLoader {
     fn vad(&self, threshold: f32) -> Result<Box<dyn Vad>, String> {
         Ok(Box::new(Silero::new(&self.silero, threshold)?))
     }
+}
+
+/// 测速's answer for one count of threads: the fixed recording through the pack's engine, then plain work.
+#[derive(Clone, Debug, Default)]
+pub struct Speed {
+    pub load_ms: f64,
+    /// A decode's middle time: 1.92 s of sound the basic pack's, the whole recording the enhanced one's.
+    pub decode_ms: f64,
+    /// What its own thread had of a core, and the other threads together; below 0 unread.
+    pub own: f64,
+    pub others: f64,
+    pub spin: voice_watch::Loop,
+    /// Measured with one thread alone, else 0.
+    pub gb_s: f64,
+}
+
+// the enhanced pack decodes the recording whole, so as often as the basic one's blocks
+const SPEED_CALLS: usize = 3;
+
+/// [clip] decoded on [threads] threads by [pack]'s recognizer, loaded for it and let go; on a thread of the caller's
+/// with the QoS a talk's have.
+pub fn speed(pack: &PackAt, clip: &[f32], threads: i32) -> Result<Speed, String> {
+    let dir = Path::new(&pack.dir);
+    voice_watch::take_decodes();
+    let at = Instant::now();
+    let load_ms;
+    match pack.engine {
+        Engine::Base => {
+            let mut r = PackLoader::base(dir, threads)?;
+            load_ms = at.elapsed().as_secs_f64() * 1e3;
+            let (mut s, mut said) = (r.stream("", "")?, Vec::new());
+            s.feed(clip, &mut said)?;
+            s.finish(youmo_voice::run::TAIL_PADDING, &mut said)?;
+        }
+        Engine::Fun => {
+            let mut f = PackLoader::fun(dir, threads).map_err(|e| format!("{e:?}"))?;
+            load_ms = at.elapsed().as_secs_f64() * 1e3;
+            let call = FunCall {
+                kind: FunCallKind::Whole,
+                samples: clip.to_vec(),
+                draft: None,
+                banned: Vec::new(),
+                hotwords: Vec::new(),
+                part_end_first: false,
+                pace: youmo_voice::fun::talk::FunPace::Fast,
+                target_ms: 0,
+            };
+            for _ in 0..SPEED_CALLS {
+                f.call(&call)?;
+            }
+        }
+    }
+    let decodes = voice_watch::take_decodes();
+    let (own, others) = voice_watch::shares(&decodes).unwrap_or((-1.0, -1.0));
+    let decode_ms = voice_watch::median(decodes.iter().map(voice_watch::Decode::ms)).unwrap_or(0.0);
+    let gb_s = if threads == 1 { voice_watch::memory() } else { 0.0 };
+    Ok(Speed { load_ms, decode_ms, own, others, spin: voice_watch::spin(threads as usize), gb_s })
 }

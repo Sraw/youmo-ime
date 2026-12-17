@@ -48,7 +48,11 @@ What stays on each platform:
   instead. Its talk's numbers (`voice talk:`, `voice timing:`, `voice capture:`, `voice load:`, `fun cpu:`,
   `voice threads:`: the cores given and allowed, their clocks, the QoS a thread got and one it made inherited) are
   public in hilog, as Android's `voice talk:` is in every build; a held talk's lift to its end is ArkTS's
-  `voice: the lift to the end`.
+  `voice: the lift to the end`. For a phone with no hdc the same is on the voice settings page, to screenshot: the last
+  talk (ffi-ohos `voice_watch`: the time after the lift by stage, each decode's wall time against its threads' CPU time,
+  cores and clocks, read before and after a decode with nothing running beside it; the keyboard leaves it in the data
+  group, `voice-last.txt`) and 测速 (`voice_models::speed`: a bundled recording and plain work on 1 to 4 threads, in the
+  App and, asked by a common event, in the keyboard).
 
 ## The boundary
 

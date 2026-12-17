@@ -6,7 +6,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router } from '@kit.ArkUI';
-import { VoiceProbe, voicePackState, voiceStartLine } from 'libyoumo_ohos.so';
+import { VoiceProbe, voicePackState, VoiceSpeed, voiceStartLine } from 'libyoumo_ohos.so';
 import { HOME_PAGE, VOICE_WRITING_PAGE } from '../common/InputMethods';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import {
@@ -15,11 +15,14 @@ import {
 } from '../common/Settings';
 import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
 import { VOICE_LAST } from '../common/VoiceLast';
+import { speedRows, speedSaid } from '../common/VoiceSpeed';
+import { speedHere, speedOfKeyboard } from '../common/VoiceSpeedCalls';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const GREY = '#57606A';
 const SILERO = 'voice/silero_vad.ort';
+const SPEED_FIELD = 'voice-speed-field';
 
 interface Titled {
   title: string;
@@ -53,6 +56,12 @@ struct VoiceSettingsPage {
   @Local probing: boolean = false;
   @Local probeLevel: number = 0;
   @Local probeHeard: boolean[] = [false, false, false];
+  // 测速: what it is doing, empty while not on; the App's and the keyboard's answers so far, and why it stopped short
+  @Local speeding: string = '';
+  @Local speedApp: VoiceSpeed[] = [];
+  @Local speedKeyboard: VoiceSpeed[] = [];
+  @Local speedStopped: string = '';
+  private speedRun: number = 0;
   private capturer: audio.AudioCapturer | undefined = undefined;
   private probeRun: number = 0;
   private probe?: VoiceProbe;
@@ -74,8 +83,61 @@ struct VoiceSettingsPage {
 
   aboutToDisappear(): void {
     this.stopProbe();
+    this.speedRun++;
     this.probe?.close();
     this.probe = undefined;
+  }
+
+  // the same work here and then in the keyboard, which is brought up for it
+  private async startSpeed(): Promise<void> {
+    const store = this.store;
+    if (this.speeding.length > 0 || store === undefined || !store.shared) {
+      return;
+    }
+    const run = ++this.speedRun;
+    const gone = (): boolean => run !== this.speedRun;
+    const root = store.dataFiles.path('.');
+    this.stopProbe();
+    this.speedApp = [];
+    this.speedKeyboard = [];
+    this.speedStopped = '';
+    this.speeding = '正在 App 里测，别离开这一页…';
+    const focus = this.getUIContext().getFocusController();
+    try {
+      await speedHere(this.context().resourceManager, root, (done: VoiceSpeed[]) => {
+        this.speedApp = done;
+      });
+      if (gone()) {
+        return;
+      }
+      this.speeding = '正在键盘里测，别收起键盘…';
+      // the field is drawn with the next frame
+      await new Promise<void>((done: () => void) => {
+        setTimeout(done, 300);
+      });
+      focus.requestFocus(SPEED_FIELD);
+      await speedOfKeyboard(root, `${Date.now()}`, gone, (done: VoiceSpeed[]) => {
+        this.speedKeyboard = done;
+      });
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'voice speed: %{public}s', (e as Error).message);
+      this.speedStopped = (e as Error).message;
+    }
+    if (!gone()) {
+      focus.clearFocus();
+      this.speeding = '';
+    }
+  }
+
+  private speedSummary(): string {
+    if (this.speeding.length > 0) {
+      return this.speeding;
+    }
+    if (this.speedStopped.length > 0) {
+      return this.speedStopped;
+    }
+    return this.speedKeyboard.length > 0 ? '测完了：把「上次识别」和下面的表截在一张图里发给我们' :
+      '语音慢时用：同一段录音在 App 和键盘里各识别一遍，一两分钟';
   }
 
   private async startProbe(): Promise<void> {
@@ -251,13 +313,45 @@ struct VoiceSettingsPage {
         Row() {
           this.titled({
             title: '上次识别',
-            summary: this.lastTalk.length > 0 ? this.lastTalk : '还没在键盘上说过话；说一次再回来看（语音慢时截这一行给我们）'
+            summary: this.lastTalk.length > 0 ? this.lastTalk : '还没在键盘上说过话；说一次再回来看（语音慢时把这几行截图给我们）'
           })
         }
         .width('100%')
         .padding({ top: 10, bottom: 10 })
         .onClick(() => this.load())
         .id('voice-last')
+        Column({ space: 6 }) {
+          Row({ space: 12 }) {
+            this.titled({ title: '测速', summary: this.speedSummary() })
+            Button('开始').enabled(this.speeding.length === 0).onClick(() => this.startSpeed()).id('voice-speed')
+          }
+          .width('100%')
+          if (this.speedApp.length > 0) {
+            ForEach(speedRows(this.speedApp, this.speedKeyboard), (row: string[], r: number) => {
+              Row() {
+                ForEach(row, (cell: string, i: number) => {
+                  Text(cell).fontSize(12).maxLines(1).layoutWeight(i === 0 ? 5 : 2)
+                    .textAlign(i === 0 ? TextAlign.Start : TextAlign.End)
+                    .fontColor($r(r === 0 ? 'sys.color.font_secondary' : 'sys.color.font_primary'))
+                }, (cell: string, i: number) => `${i}-${cell}`)
+              }
+              .width('100%')
+            }, (row: string[]) => row.join('|'))
+            ForEach([speedSaid('App', this.speedApp), speedSaid('键盘', this.speedKeyboard)]
+              .filter((said: string) => said.length > 0), (said: string) => {
+              Text(said).fontSize(12).fontColor($r('sys.color.font_secondary'))
+            }, (said: string) => said)
+          }
+          if (this.speeding.length > 0 && this.speedApp.length > 0) {
+            TextInput({ placeholder: '键盘要开着才能测' }).fontSize(13).height(36).id(SPEED_FIELD)
+          }
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .enabled(this.card.length === 0)
+        .opacity(this.card.length === 0 ? 1 : 0.4)
+        .id('voice-speed-row')
         Row() {
           this.titled({ title: '允许使用麦克风', summary: this.granted ? '已允许' : '键盘里的语音输入要用；只在 App 里能允许' })
         }

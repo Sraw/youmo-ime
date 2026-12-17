@@ -84,12 +84,81 @@ pub struct VoiceCpu {
     pub mhz: String,
     /// The voice threads' QoS level, -1 unknown.
     pub qos: i32,
+    /// That of a thread one of them made, as the recognizer's helpers are.
+    pub helper_qos: i32,
 }
 
 /// None before a talk loaded its models in this process.
 #[napi(catch_unwind)]
 pub fn voice_cpu() -> Option<VoiceCpu> {
-    crate::voice_models::last_cpu().map(|c| VoiceCpu { threads: c.threads, allowed: c.allowed, mhz: c.mhz, qos: c.qos })
+    crate::voice_models::last_cpu().map(|c| VoiceCpu {
+        threads: c.threads,
+        allowed: c.allowed,
+        mhz: c.mhz,
+        qos: c.qos,
+        helper_qos: c.helper_qos,
+    })
+}
+
+/// [crate::voice_models::Speed], for the page's 测速.
+#[napi(object)]
+pub struct VoiceSpeed {
+    pub threads: i32,
+    pub load: f64,
+    pub decode: f64,
+    pub own: f64,
+    pub others: f64,
+    pub mhz: f64,
+    pub share: f64,
+    pub memory: f64,
+}
+
+pub struct VoiceSpeeding {
+    root: String,
+    clip: Vec<u8>,
+    threads: i32,
+}
+
+impl Task for VoiceSpeeding {
+    type Output = VoiceSpeed;
+    type JsValue = VoiceSpeed;
+
+    fn compute(&mut self) -> Result<VoiceSpeed> {
+        let pack = pack::installed(youmo_pack::built::checker(), Path::new(&self.root));
+        let pack = pack.ok_or_else(|| failed("no voice pack".into()))?;
+        let clip: Vec<f32> =
+            voice::wav(&self.clip).map_err(failed)?.into_iter().map(|s| f32::from(s) / 32768.0).collect();
+        let threads = self.threads.clamp(1, 8);
+        // a thread of its own, as a talk's: the recognizer's helpers are made by one that asked for the QoS
+        let run = move || {
+            crate::voice_user_waits();
+            crate::voice_models::speed(&pack, &clip, threads)
+        };
+        let made = std::thread::Builder::new().name("voice-speed".into()).spawn(run);
+        let made = made.map_err(|e| failed(e.to_string()))?.join().map_err(|_| failed("测速 panicked".into()))?;
+        let s = made.map_err(failed)?;
+        Ok(VoiceSpeed {
+            threads,
+            load: s.load_ms,
+            decode: s.decode_ms,
+            own: s.own,
+            others: s.others,
+            mhz: s.spin.mhz,
+            share: s.spin.share,
+            memory: s.gb_s,
+        })
+    }
+
+    fn resolve(&mut self, _env: Env, made: VoiceSpeed) -> Result<VoiceSpeed> {
+        Ok(made)
+    }
+}
+
+/// The recording [clip] (16 kHz mono WAV) through the pack under [root] on [threads] threads, then plain work on as
+/// many, off the calling thread: the same in the App and in the keyboard tells a slow phone from a slow keyboard.
+#[napi(catch_unwind)]
+pub fn voice_speed(root: String, clip: ArrayBuffer, threads: i32) -> AsyncTask<VoiceSpeeding> {
+    AsyncTask::new(VoiceSpeeding { root, clip: clip.to_vec(), threads })
 }
 
 /// Changes whenever another pack, or none, is put in place: a keyboard holding models compares it at each field.
@@ -762,6 +831,13 @@ impl Voice {
             Some(cancel) => i32::from(cancel),
             None => -1,
         }
+    }
+
+    /// The last talk's numbers, a line each, for the voice settings page ([crate::voice_watch]); [to_text]: ArkTS's ms
+    /// from the lift to the text in the field, below 0 for none.
+    #[napi(catch_unwind)]
+    pub fn talked(&self, to_text: f64) -> String {
+        self.inner.talked(to_text)
     }
 
     /// Another pack, or none, in place: the models kept let go now.

@@ -20,7 +20,16 @@ export function voiceLastLine(spokeMs: number, toTextMs: number, held: boolean, 
   } else {
     parts.push(`线程 ${cpu.threads}`);
     parts.push(`允许的核 ${cpu.allowed}（${cpu.mhz.length > 0 ? `最高 ${cpu.mhz} MHz` : '主频读不到'}）`);
-    parts.push(`qos ${cpu.qos < 0 ? '读不到' : cpu.qos}`);
+    parts.push(`qos ${cpu.qos < 0 ? '读不到' : cpu.qos}（帮手 ${cpu.helperQos < 0 ? '读不到' : cpu.helperQos}）`);
   }
   return parts.join(' · ');
+}
+
+// power's DevicePowerMode and thermal's ThermalLevel, by their values
+const POWER_MODES: Record<string, string> = { '600': '普通', '601': '省电', '602': '性能', '603': '超级省电', '650': '自定义省电' };
+const HEAT: string[] = ['凉', '正常', '温', '热', '过热', '过热告警', '过热紧急', '过热停机'];
+
+/** The phone as the talk ended: [power] and [heat] -1 where they could not be read. */
+export function phoneLine(power: number, heat: number): string {
+  return `手机：电源模式 ${POWER_MODES[`${power}`] ?? '读不到'} · 温度 ${HEAT[heat] ?? '读不到'}`;
 }

@@ -3101,16 +3101,34 @@ export function voicePackState(root: string): VoicePackState;
 export function voiceStamp(root: string): string;
 
 /** Where the last talk's models were loaded to run: allowed the cores ("0-15"), mhz their top clocks fastest first
- *  ("3100×1 2700×2", empty where unreadable), qos the voice threads' level (-1 unknown). */
+ *  ("3100×1 2700×2", empty where unreadable), qos the voice threads' level (-1 unknown), helperQos that of a thread
+ *  one of them made. */
 export interface VoiceCpu {
   threads: number;
   allowed: string;
   mhz: string;
   qos: number;
+  helperQos: number;
 }
 
 /** null before a talk loaded its models in this process. */
 export function voiceCpu(): VoiceCpu | null;
+
+/** 测速 on threads threads: load and decode (its middle one) in ms, own and others what the decoding thread and the rest
+ *  had of the cores (below 0 unread), mhz and share the slowest thread's of plain work, memory GB/s (threads 1 alone). */
+export interface VoiceSpeed {
+  threads: number;
+  load: number;
+  decode: number;
+  own: number;
+  others: number;
+  mhz: number;
+  share: number;
+  memory: number;
+}
+
+/** clip (16 kHz mono WAV) through the pack under root, then plain work, off this thread; rejects without a pack. */
+export function voiceSpeed(root: string, clip: ArrayBuffer, threads: number): Promise<VoiceSpeed>;
 
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
@@ -3290,6 +3308,9 @@ export class Voice {
   holding(): boolean;
   /** The held finger dy px from where it went down: 1 now in the cancel zone, 0 back in the talk's, -1 unchanged. */
   holdMoved(dy: number): number;
+  /** The last talk's numbers, a line each, for the voice settings page; toText: ms from the lift to the text in the
+   *  field, below 0 for none. Empty before a talk ended. */
+  talked(toText: number): string;
   /** Another pack, or none, in place: the models kept let go now. */
   letGo(): void;
   noMicrophone(): void;

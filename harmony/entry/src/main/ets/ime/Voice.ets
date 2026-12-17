@@ -2,7 +2,7 @@
 // samples to the Rust talk (libyoumo_ohos.so's Voice), and what the talk says to do done on the field, the layer over
 // the keys and the notice bar.
 import { audio } from '@kit.AudioKit';
-import { deviceInfo } from '@kit.BasicServicesKit';
+import { deviceInfo, power, thermal } from '@kit.BasicServicesKit';
 import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
@@ -14,7 +14,8 @@ import {
 import { HOME_PAGE } from '../common/InputMethods';
 import { micGranted } from '../common/Microphone';
 import { HeldShown, VoiceHeld } from '../common/VoiceHeld';
-import { VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
+import { phoneLine, VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
+import { speedHere, tellSpeed } from '../common/VoiceSpeedCalls';
 import { Typing, VoiceHooks } from './Typing';
 
 const DOMAIN = 0x5970;
@@ -33,6 +34,7 @@ const NO_PERMISSION = '先在幽默输入法 App 里允许麦克风';
 const BASIC_MODE = '基础模式下系统不让输入法录音，要用语音请在系统设置里把幽默输入法切到完整模式';
 // the voice's own side did not start (silero, the native library): not the microphone's fault
 const NO_ENGINE = '语音模型载入失败';
+const MEASURING = '正在测速，测完再说话';
 const HINT = '点这里或麦克风 结束';
 const HOLD_HINT = '松开 上屏 · 上滑 取消';
 const HOLD_CANCEL = '松开手指，取消输入';
@@ -74,6 +76,9 @@ class VoiceInput {
   private stoppedAt: number = 0;
   private typedAt: number = 0;
   private holdTalk: boolean = false;
+  // 测速's asking being answered, or the last answered; '' for none
+  private speedRun: string = '';
+  private measuring: boolean = false;
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
   tap(): void {
@@ -221,6 +226,27 @@ class VoiceInput {
     }
   }
 
+  /** The voice settings page's 测速 numbered [run], in this process: once, though it is asked till answered. */
+  async speed(run: string): Promise<void> {
+    const root = Typing.voiceRoot();
+    const resources = Typing.resourcesOf();
+    if (run === this.speedRun || this.measuring || root === undefined || resources === undefined || this.talking()) {
+      return;
+    }
+    this.speedRun = run;
+    this.measuring = true;
+    // two sets of models at once would measure the memory's want
+    this.voice?.letGo();
+    tellSpeed(root, { run: run, done: [], failed: '' });
+    try {
+      await speedHere(resources, root, (done) => tellSpeed(root, { run: run, done: done, failed: '' }));
+    } catch (e) {
+      tellSpeed(root, { run: run, done: [], failed: (e as Error).message });
+    } finally {
+      this.measuring = false;
+    }
+  }
+
   private made(): Voice | undefined {
     if (this.voice !== undefined) {
       return this.voice;
@@ -243,6 +269,10 @@ class VoiceInput {
   // [hold]: the held space's cancel distance in px, 0 for a tap
   private begin(hold: number): void {
     if (Typing.inPassword()) {
+      return;
+    }
+    if (this.measuring) {
+      Typing.tell(MEASURING);
       return;
     }
     const root = Typing.voiceRoot();
@@ -499,10 +529,11 @@ class VoiceInput {
       return;
     }
     try {
-      const line = voiceLastLine(stopped - this.beganAt, toText, this.holdTalk, voiceCpu());
+      const lines = [voiceLastLine(stopped - this.beganAt, toText, this.holdTalk, voiceCpu()),
+        this.voice?.talked(toText) ?? '', phoneNow()].filter((l: string) => l.length > 0).join('\n');
       const f = fs.openSync(`${root}/${VOICE_LAST}`, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
       try {
-        fs.writeSync(f.fd, line);
+        fs.writeSync(f.fd, lines);
       } finally {
         fs.closeSync(f);
       }
@@ -532,6 +563,18 @@ class VoiceInput {
       this.ended(t.text);
     }
   }
+}
+
+function phoneNow(): string {
+  let mode = -1;
+  let heat = -1;
+  try {
+    mode = power.getPowerMode();
+    heat = thermal.getLevel();
+  } catch (e) {
+    hilog.warn(DOMAIN, TAG, 'power: %{public}s', JSON.stringify(e));
+  }
+  return phoneLine(mode, heat);
 }
 
 function basicMode(): boolean {
