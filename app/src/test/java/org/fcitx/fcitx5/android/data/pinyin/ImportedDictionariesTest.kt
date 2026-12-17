@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.data.pinyin
 
 import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries.Unread
+import org.fcitx.fcitx5.android.data.pinyin.dict.SourceNames
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -106,6 +107,60 @@ class ImportedDictionariesTest {
         assertEquals(listOf(".libime", "other.dat", "taken.txt.disable"), names())
         assertEquals(listOf("corrupt.dict", "taken.dict"), aside())
         assertEquals("你 ni 0.0\n", File(dir, "taken.txt.disable").readText())
+    }
+
+    // [migrate] with the process ended as it reads [name]: the mark it leaves, put back as a test cannot die
+    private fun killedReading(name: String) {
+        var left: Pair<File, String>? = null
+        ImportedDictionaries.migrate(dir) { file, text ->
+            if (file.name == name) {
+                val mark = file.resolveSibling(ImportedDictionaries.READING)
+                left = mark to mark.readText()
+                text.writeText("half")
+            }
+            throw IOException("killed")
+        }
+        left!!.let { (mark, read) -> mark.writeText(read) }
+    }
+
+    @Test
+    fun oneAKillEndedTheReadingOfIsPutAsideNotReadAgain() {
+        File(dir, "huge.dict").writeBytes(extra)
+        File(dir, "small.dict").writeBytes(extra)
+        killedReading("huge.dict")
+        assertEquals(listOf(ImportedDictionaries.READING, "huge.dict", "small.dict"), names())
+        assertTrue(MergedDictionary.isCompiled(File(dir, ImportedDictionaries.READING)))
+        val read = ArrayList<String>()
+        repeat(2) {
+            ImportedDictionaries.migrate(dir) { file, text ->
+                read += file.name
+                // where a killed one's text is swept
+                assertTrue(SourceNames.isTemp(text.name))
+                text.writeText("你好 ni'hao 0.0\n")
+            }
+        }
+        assertEquals(listOf("small.dict"), read)
+        assertEquals(listOf(".libime", "small.txt.gz"), names())
+        assertEquals(listOf("huge.dict", "small.dict"), aside())
+        assertEquals(listOf(Unread("huge.dict", Unread.Reason.TOO_LARGE)), ImportedDictionaries.unread(dir))
+    }
+
+    @Test
+    fun oneAlreadyAsideAKillEndedTheReadingOfIsNotedNotReadAgain() {
+        val aside = File(dir, ImportedDictionaries.LIBIME).apply { mkdirs() }
+        File(aside, "huge.dict").writeBytes(extra)
+        File(aside, "small.dict").writeBytes(extra)
+        File(aside, ImportedDictionaries.READING).writeText("huge.dict")
+        val read = ArrayList<String>()
+        repeat(2) {
+            ImportedDictionaries.migrate(dir) { file, text ->
+                read += file.name
+                text.writeText("你好 ni'hao 0.0\n")
+            }
+        }
+        assertEquals(listOf("small.dict"), read)
+        assertEquals(listOf(Unread("huge.dict", Unread.Reason.TOO_LARGE)), ImportedDictionaries.unread(dir))
+        assertFalse(File(aside, ImportedDictionaries.READING).exists())
     }
 
     @Test
