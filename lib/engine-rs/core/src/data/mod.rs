@@ -21,6 +21,7 @@ mod ngram;
 mod pinyin_data;
 mod tone_table;
 mod word_index;
+pub mod write;
 
 pub use bits::{BitPacked, EliasFano};
 pub use bytes::Bytes;

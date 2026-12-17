@@ -399,13 +399,7 @@ fn last_at_or_below(starts: &BitPacked, end: i32, key: i32) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::user::dictionary_compiler::{BitWriter, EliasFanoWriter, container, meta_bytes, width_for};
-
-    fn packed(values: &[i32]) -> Vec<u8> {
-        let mut w = BitWriter::new(width_for(*values.iter().max().unwrap_or(&0)), values.len());
-        values.iter().for_each(|&v| w.add(v));
-        w.finish()
-    }
+    use crate::data::write::{container, elias_fano, meta_bytes, packed};
 
     // one trie word under a root of one child: [word_start] says whose it is, [text] what it reads
     fn file(word_start: &[i32], text: &[u16]) -> Vec<u8> {
@@ -424,9 +418,6 @@ mod tests {
         .into_iter()
         .map(|(k, v)| (k.to_string(), v))
         .collect();
-        let mut buckets = EliasFanoWriter::new(2, 1);
-        buckets.add(0);
-        buckets.add(1);
         let sections = vec![
             (META, meta_bytes(&meta).unwrap()),
             (TEXT_START, packed(&[0, text.len() as i32])),
@@ -436,7 +427,7 @@ mod tests {
             (SCORES, vec![0, 0]),
             (SCORE_BOOK, (-5.0f32).to_bits().to_le_bytes().to_vec()),
             (TEXT_PLACES, packed(&[0])),
-            (TEXT_BUCKETS, buckets.finish()),
+            (TEXT_BUCKETS, elias_fano(&[0, 1])),
             (FIRST_CHILD, packed(&[1, 2, 2])),
             (NODE_SYLLABLE, packed(&[0, 1])),
             (WORD_START, packed(word_start)),

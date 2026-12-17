@@ -23,16 +23,15 @@ enum Fail {
 /// `LibimeTrie`: cedar's double array with tails, not trusted to be a tree: a node is a child only of the one its
 /// check names, tails are read no more than their length, and the keys handed out are capped at a few times the
 /// file size.
-pub struct LibimeTrie {
-    tail: Vec<u8>,
-    base: Vec<i32>,
-    check: Vec<i32>,
-    sibling: Vec<u8>,
-    child: Vec<u8>,
+pub struct LibimeTrie<'a> {
+    tail: &'a [u8],
+    // a node's base and check, big-endian; its sibling and child
+    nodes: &'a [u8],
+    links: &'a [u8],
 }
 
 struct Walk<'t, 'v> {
-    trie: &'t LibimeTrie,
+    trie: &'t LibimeTrie<'t>,
     visitor: &'v mut dyn FnMut(&[u8], i32),
     tail_read: i32,
     key_bytes: i64,
@@ -40,40 +39,43 @@ struct Walk<'t, 'v> {
     key: Vec<u8>,
 }
 
-impl LibimeTrie {
-    /// `LibimeTrie.read`.
-    pub fn read(input: &mut BigEndianInput) -> Result<LibimeTrie, DataError> {
+impl<'a> LibimeTrie<'a> {
+    /// `LibimeTrie.read`, in place: a large file's is never in memory twice.
+    pub fn read(input: &mut BigEndianInput<'a>) -> Result<LibimeTrie<'a>, DataError> {
         let tail_length = input.u32()?;
         let size = input.u32()?;
         // node, sibling/child and block arrays: 8 + 2 + 20 / 256 bytes a node
         if tail_length < 0 || size < 0 || i64::from(tail_length) + i64::from(size) * 10 > i64::from(input.remaining()) {
             return Err(DataError(format!("libime trie of {size} nodes past the end")));
         }
-        let tail = input.bytes(tail_length)?.to_vec();
-        let mut base = Vec::with_capacity(size as usize);
-        let mut check = Vec::with_capacity(size as usize);
-        for _ in 0..size {
-            base.push(input.u32()?);
-            check.push(input.u32()?);
-        }
+        let tail = input.bytes(tail_length)?;
+        let nodes = input.bytes(size * 8)?;
         input.skip(12)?; // the heads of cedar's block lists
-        let mut sibling = Vec::with_capacity(size as usize);
-        let mut child = Vec::with_capacity(size as usize);
-        for _ in 0..size {
-            sibling.push(input.u8()? as u8);
-            child.push(input.u8()? as u8);
-        }
+        let links = input.bytes(size * 2)?;
         input.skip(((size as u32) >> 8) as i32 * 20)?; // cedar's blocks, for inserting
-        Ok(LibimeTrie { tail, base, check, sibling, child })
+        Ok(LibimeTrie { tail, nodes, links })
+    }
+
+    fn base(&self, node: i32) -> Result<i32, Fail> {
+        let n = row(self.nodes, 8, node)?;
+        Ok(i32::from_be_bytes([n[0], n[1], n[2], n[3]]))
+    }
+
+    fn sibling(&self, node: i32) -> Result<i32, Fail> {
+        Ok(i32::from(row(self.links, 2, node)?[0]))
+    }
+
+    fn child(&self, node: i32) -> Result<i32, Fail> {
+        Ok(i32::from(row(self.links, 2, node)?[1]))
     }
 
     /// `forEach`: each key with a value, in the trie's order, its bytes and its value.
     pub fn for_each(&self, visitor: &mut dyn FnMut(&[u8], i32)) -> Result<(), DataError> {
-        if self.base.is_empty() {
+        if self.nodes.is_empty() {
             return Ok(());
         }
         // what its keys may come to: the trie as saved, a node 10 bytes
-        let max_key_bytes = KEYS_PER_BYTE * (self.tail.len() as i64 + 10 * self.base.len() as i64);
+        let max_key_bytes = KEYS_PER_BYTE * (self.tail.len() as i64 + 10 * (self.nodes.len() / 8) as i64);
         let mut walk = Walk { trie: self, visitor, tail_read: 0, key_bytes: 0, max_key_bytes, key: vec![0; 64] };
         match walk.walk(0, 0) {
             Ok(()) => Ok(()),
@@ -86,14 +88,14 @@ impl LibimeTrie {
 impl Walk<'_, '_> {
     fn walk(&mut self, from: i32, depth: i32) -> Result<(), Fail> {
         let t = self.trie;
-        let b = int_at(&t.base, from)?;
+        let b = t.base(from)?;
         if b < 0 {
             return self.tail_key(b.wrapping_neg(), depth);
         }
-        let mut label = byte_at(&t.child, from)?;
+        let mut label = t.child(from)?;
         // the root's first child is cedar's placeholder
         if from == 0 {
-            label = byte_at(&t.sibling, self.node(b ^ label, from, true)?)?;
+            label = t.sibling(self.node(b ^ label, from, true)?)?;
         }
         if from == 0 && label == 0 {
             return Ok(());
@@ -104,7 +106,7 @@ impl Walk<'_, '_> {
                 return Err(Fail::Corrupt(format!("libime trie deeper than {MAX_DEPTH}")));
             }
             if label == 0 {
-                let value = int_at(&t.base, to)?;
+                let value = t.base(to)?;
                 self.visit(depth, value)?;
             } else {
                 let d = depth as usize;
@@ -114,7 +116,7 @@ impl Walk<'_, '_> {
                 self.key[d] = label as u8;
                 self.walk(to, depth + 1)?;
             }
-            let next = byte_at(&t.sibling, to)?;
+            let next = t.sibling(to)?;
             if next == 0 {
                 return Ok(());
             }
@@ -127,7 +129,7 @@ impl Walk<'_, '_> {
     }
 
     fn tail_key(&mut self, at: i32, depth: i32) -> Result<(), Fail> {
-        let tail = &self.trie.tail;
+        let tail = self.trie.tail;
         let mut i = at;
         let mut length = depth as usize;
         while byte_at(tail, i)? != 0 {
@@ -167,11 +169,8 @@ impl Walk<'_, '_> {
     fn node(&self, index: i32, parent: i32, placeholder: bool) -> Result<i32, Fail> {
         let t = self.trie;
         // the root is its own parent, as cedar's placeholder: no other node leads back to it
-        let child = if index == 0 {
-            placeholder
-        } else {
-            index >= 0 && (index as usize) < t.base.len() && t.check[index as usize] == parent
-        };
+        let child =
+            if index == 0 { placeholder } else { row(t.nodes, 8, index).is_ok_and(|n| n[4..] == parent.to_be_bytes()) };
         if !child {
             return Err(Fail::Corrupt(format!("libime trie node {index} is not a child of {parent}")));
         }
@@ -179,12 +178,14 @@ impl Walk<'_, '_> {
     }
 }
 
-fn int_at(a: &[i32], i: i32) -> Result<i32, Fail> {
-    usize::try_from(i).ok().and_then(|i| a.get(i)).copied().ok_or(Fail::Bounds)
+// the [i]th of rows of [size] bytes
+fn row(a: &[u8], size: usize, i: i32) -> Result<&[u8], Fail> {
+    let from = usize::try_from(i).ok().and_then(|i| i.checked_mul(size)).ok_or(Fail::Bounds)?;
+    a.get(from..).and_then(|rest| rest.get(..size)).ok_or(Fail::Bounds)
 }
 
 fn byte_at(a: &[u8], i: i32) -> Result<i32, Fail> {
-    usize::try_from(i).ok().and_then(|i| a.get(i)).map(|&b| i32::from(b)).ok_or(Fail::Bounds)
+    row(a, 1, i).map(|b| i32::from(b[0]))
 }
 
 /// `BigEndianInput`.
