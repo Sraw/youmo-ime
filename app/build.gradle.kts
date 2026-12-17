@@ -27,7 +27,7 @@ plugins {
 fun Test.unitTestSettings() {
     maxHeapSize = "3g"
     forkEvery = 40
-    // CI's runner has 4 cores and 16 GB, each JVM up to 3 GB beside Gradle's 2
+    // CI's runner has 16 GB: a JVM was seen at 4.2 GB resident and Gradle's at 4, so not three
     maxParallelForks = project.findProperty("testForks")?.toString()?.let {
         it.toIntOrNull()?.takeIf { n -> n >= 1 } ?: error("-PtestForks=<n>: a whole number, 1 or more, not '$it'")
     } ?: 2
