@@ -521,3 +521,68 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：B0-Windows。
 - **操作**：按 n i h a o 空格，看候选窗；按 -；再按 n i h a o 空格，按 1。
 - **预期**：上屏后光标下面的候选窗里是联想的词，前面没有序号；按 - 框里是「你好-」，联想收起；按 1 打出「1」。
+
+## Windows 的候选窗
+
+照「Windows 的引擎」一节，从 B0-Windows 开始。改缩放要注销或重启才算数的，重启后再打。
+
+### HK-W41 [P0] Windows：候选窗跟主题的颜色，跟系统换深浅
+- **前提**：B0-Windows，设置文件里没写主题。
+- **操作**：按 n i h a o，看候选窗，Esc；把 Windows 的应用颜色改成深色，按 a、Esc，再按 n i h a o；改回浅色；设置文件里写 `"follow_system_dark_mode": false, "normal_mode_theme": "dopamine#light"`，
+  等两秒，按 a、Esc，再按 n i h a o；再依次写 `neon-cyber`、`paper`。
+- **预期**：圆角、有阴影，第一个候选有底色；底色和手机上同一个主题的候选栏一样（浅色、深色、紫、近黑、米色），每个字都看得清；不用重开程序。
+- **Rust**：youmo-desk 的 `tests::` 里候选窗颜色的几条；youmo-board 的 `candidate_window::tests`。
+
+### HK-W42 [P1] Windows：竖排、字号、注音，长候选换行
+- **前提**：B0-Windows。
+- **操作**：设置文件里依次写 `"candidates_window_orientation": "Vertical"`、`"candidates_window_font_size": 20`、`"CandidateReading": "Pinyin"`，每次按 n i h a o 看；都去掉，
+  按 n i h a o z h o n g g u o w o a i n i h a o z h o n g g u o w o a i n i。
+- **预期**：竖排一个一行，翻页的箭头在最下面；字大了窗也跟着大；读音在字的上面，和字对齐；长句的候选排成几行，没有被截掉的。
+- **Rust**：youmo-board 的 `candidate_window::tests`。
+
+### HK-W43 [P0] Windows：100%、150%、200% 缩放，老程序也清楚大小
+- **前提**：B0-Windows。
+- **操作**：显示缩放各设成 100%、150%、200%，每次在记事本和 `youmo-field.exe edit`（不认缩放的老程序）里按 n i h a o；记事本开着时把缩放从 100% 换成 125%，再打。
+- **预期**：候选窗的字和程序的字一样大，贴在编码下面，左边对齐；记事本里字是清楚的，老程序里由系统放大，大小和位置都对；换了缩放不用重开程序。
+
+### HK-W44 [P0] Windows：靠屏幕边时翻到上面、往左让，不挡正在打的那一行
+- **前提**：B0-Windows。
+- **操作**：记事本挪到屏幕右下角，按 n i h a o，再右键点第一个候选；按 Win+S，在搜索框里按 n i h a o。
+- **预期**：候选窗在编码上面，整个在屏幕里；打字时不上下跳；卡片也在上面；搜索框的候选在搜索结果前面。
+- **Rust**：youmo-board 的 `candidate_window::tests`。
+
+### HK-W45 [P0] Windows：右键点候选出它的卡片，Esc 或再右键收起
+- **前提**：B0-Windows。
+- **操作**：按 n i h a o，右键点「你好」；Esc；再右键点它，点「为什么排在这」；再右键点一下；空格。
+- **预期**：卡片在候选的位置，有「你好」、读音和能做的几件事；Esc 只收卡片，编码和候选还在；「为什么」在同一个位置换成说明；最后上屏「你好」。没有「复制」这一行。
+- **Rust**：youmo-tip 的 `service::tests::the_mouse_picks_turns_pages_and_has_a_words_card`（在 Windows 上 `cargo test`）；youmo-desk 的卡片几条。
+
+### HK-W46 [P1] Windows：点箭头和滚轮翻页，点候选上屏
+- **前提**：B0-Windows。
+- **操作**：按 n i h a o，点右箭头，再点左箭头；鼠标停在窗上往下滚一格，往上滚一格；点第 2 个候选。
+- **预期**：翻到下一页、翻回来；第一页的左箭头是灰的，点了没反应；滚轮一格一页；点的那个上屏，焦点没离开记事本。
+- **Rust**：同 HK-W45。
+
+### HK-W47 [P0] Windows：右键点托盘的「中」，选输入法、全角、繁體、中文标点
+- **前提**：B0-Windows，设置文件的 `input_methods` 里有拼音和双拼。
+- **操作**：右键点「中」，选双拼，按 n i h k；再右键点，选拼音；右键点，选繁體，按 n i h a o m a，Esc；再选一次繁體；在开始菜单的搜索框里也打开一次。
+- **预期**：菜单在任务栏上面，在用的输入法前有圆点，开着的几项有勾；双拼里是「你怀」；繁體里候选是繁體；选完光标还在原来的框里。没有「设置」这一项。
+- **Rust**：youmo-desk 的菜单几条；youmo-tip 的 `menu::tests::a_line_has_its_text_and_its_tick`（在 Windows 上 `cargo test`）。
+
+### HK-W48 [P0] Windows：讲述人读候选和选中的那个
+- **前提**：B0-Windows，讲述人开着（Win+Ctrl+回车）。
+- **操作**：按 n i，等它读完；按两次向下键，等它读完，按讲述人键+Ctrl+X，把剪贴板贴出来看它刚说了什么。
+- **预期**：候选窗出来时读第一个候选，向下键后读新选中的那个；贴出来的是那个字或词。关掉讲述人照常打字。
+- **Rust**：youmo-tip 的 `service::tests::a_screen_reader_finds_the_candidates_and_the_chosen_one`（在 Windows 上 `cargo test`）。
+
+### HK-W49 [P1] Windows：屏幕键盘打开时，候选窗不在它下面
+- **前提**：B0-Windows；任务栏里打开「触摸键盘」的图标。
+- **操作**：记事本里按十来次回车，光标到屏幕中间偏下，点触摸键盘图标；点 n、i。
+- **预期**：候选窗在编码上面，没有被键盘挡住；点键能打出中文。
+- **Rust**：youmo-tip 的 `service::tests::the_keyboard_on_the_screen_is_asked_to_be_the_chinese_one`（在 Windows 上 `cargo test`）；youmo-board 的 `candidate_window::tests`。
+
+### HK-W50 [P1] Windows：程序不说光标在哪，候选窗也在框旁边
+- **前提**：B0-Windows。
+- **操作**：在命令提示符、`youmo-field.exe edit` 里按 n i h a o。
+- **预期**：候选窗在打字的地方旁边，不在屏幕左上角，也不是没有。
+- **Rust**：youmo-tip 的 `service::tests::a_field_that_does_not_say_where_its_text_is_has_the_window_beside_it`（在 Windows 上 `cargo test`）。

@@ -722,12 +722,17 @@ per line.
   in. The keys a desktop has of its own are `Shortcuts::Shift`'s, each with its repeats and release: Shift+Delete with a
   candidate highlighted is always taken, as it cuts in a program, and forgets what was learned of it; Ctrl+Shift+; opens
   quick input, whose keys on Android are the system's here; Shift+Space with nothing typed turns full width. The words that
-  may follow have no numbers, as a digit types itself. `home` is the folder it all lies in
+  may follow have no numbers, as a digit types itself. A candidate held (`Hold`) has the phone's card of it (`card.rs`,
+  from `typist`'s menu) in the candidates' place until a row ends it, Esc or any other key; a program copies by itself, so
+  the rows that copy are left out. `Menu` is the mode's menu by the clock: the input methods, full width, 繁體, Chinese
+  marks. `look.rs` gives the candidate window's colours from the theme the settings name, by the same cascade as the
+  phone's bar (`scene`'s `BarLook`): the paper is the ground the bar stands on there, the highlighted candidate is filled
+  as in Android's window for a hardware keyboard, and colours that cannot be read on it are put in place of. `home` is the folder it all lies in
   (`%LOCALAPPDATA%\Youmo` on Windows): the learning (`engine/`, `engine.lock`), the host's files (`host-config/`,
-  `host-data/`), `packs/`, `settings.json`. `packs`: a pack put in as `packs/text.youmopack` is read through and checked,
+  `host-data/`), `packs/`, `themes/` (a user's theme each, its `theme.xml`), `settings.json`. `packs`: a pack put in as `packs/text.youmopack` is read through and checked,
   written as `text-<digest>.youmopack`, and named in `current` only once an engine opened on it, so a kill or a bad pack
   leaves the one in use; where that one does not open at the start, the one put in is tried, an older one too. `settings`: one flat JSON object by the settings schema's keys (`Store::Engine`,
-  `learning.use_habits`, `hardware_switch_shortcuts`) with `input_methods` beside them; a wrong line is left out and said,
+  `learning.use_habits`, `hardware_switch_shortcuts`, the candidate window's direction and font size, the themes) with `input_methods` beside them; a wrong line is left out and said,
   the others hold; `settings-keys.txt` beside it lists every key, what it takes and its default. `home`'s tests kill a
   process that types at a dozen moments and hold the learning to what it was.
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
@@ -753,6 +758,21 @@ per line.
   The candidates are told to the program first, and the window is there only where it does not show them itself, as a game
   does (`list.rs`); it is under the code, or with none typed (the words that may follow, a notice) under the cursor. What a program ends stays as letters without the engine's spaces (`spaces.rs`), but not in Chromium,
   which has put them into the page before it says so.
+- The candidate window. `board`'s `candidate_window` lays it out from a page, a look and a text measurer, and puts it on
+  the screen: under the code with the edges in line, over it where there is no room below or a keyboard is there, kept on
+  its side while it is up, never over the line typed. It answers with `scene`'s drawing steps in px and the places that can
+  be clicked; Android's and HarmonyOS's windows for a hardware keyboard still lay themselves out. `tsf-win` only draws:
+  `page.rs` turns an answer into a page, `window.rs` has the window in its owner's idea of pixels, so a program that knows
+  no scaling gets it scaled with itself, `paint.rs` measures with DirectWrite and draws with Direct2D in software into a
+  bitmap that is the window's (`UpdateLayeredWindow`, so the corners and shadow are the same on Windows 10). The layout is
+  done in the edit session, the drawing after it by a message, and neither where nothing changed, as with a key let go. A
+  field that never said where its text is has the window at the thread's caret or beside the field; one that did and then
+  says nothing is scrolled away, and the window goes.
+- For screen readers (`narrator.rs`) the window is a UIA list by Windows' own ids for input methods
+  (`IME_Candidate_Window`, `IME_Prediction_Window`), telling as it opens, as the highlighted one changes and as it closes;
+  `uiautomationcore.dll` is loaded only once something asks or the program has it. For the keyboard on the screen
+  (`touch.rs`): where it is, asked on a thread of its own as the window comes up (the shell takes ms to say), its keys that turn pages, and the Chinese layout asked for as Windows documents it; Windows 11
+  24H2 does not ask, and shows its classic layout to any input method but its own.
 - Kinds of DLL: x64, 32-bit (`i686`, with a registration of its own) and ARM64. Windows on ARM has one registration for
   ARM64 and x64 programs, so there `win/tools/arm64x.py` makes the registered file, an ARM64X one with no code that passes
   on to `youmo_tip_arm64.dll` or `youmo_tip_x64.dll` beside it. The icon is in each DLL, put there by its `build.rs`.
@@ -760,8 +780,8 @@ per line.
   a focus with nothing typed, at most once a second, and opens the engine anew only after two seconds without a key: for a
   pack, or for the learning where the one open does not keep it (it then learns in memory): as soon as another process
   lets go of the lock, and every 10 minutes where the lock is free and yet nothing can be written. The
-  files Android's APK has beside the pack (emoji, 拆字, OpenCC, 自然码's aux codes, Unicode's names) lie beside
-  `youmo-engine.exe`. The feature `test-key` takes packs signed with the repository's test key: dev builds alone.
+  files Android's APK has beside the pack (emoji, 拆字, OpenCC, 自然码's aux codes, Unicode's names) and the built-in themes' packs lie beside
+  `youmo-engine.exe`. Programs' light or dark is read from the registry before what comes with nothing typed. The feature `test-key` takes packs signed with the repository's test key: dev builds alone.
   Windows' rules for files that are open: a file is renamed over one that is mapped, but no directory is moved while
   anything in it is open, so there `ffi`'s `MappedFiles` reads the user's tables into memory, and renames go through
   `os-file`'s, which waits out a scanner.
