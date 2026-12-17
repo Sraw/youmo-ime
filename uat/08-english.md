@@ -104,7 +104,7 @@
 <!-- learning: U-31 D11 -->
 - **前提**：B0-英文。
 - **操作**：打 t e h，点候选里原样的「teh」上屏；再打 t e h，点空格。
-- **预期**：最后一次 teh 空格不再被改，框里末尾是「teh 」（有改正时点原样的词，和上屏后退格改回一样，见 EN-04、docs/other-input-methods.md）；英文词库的"不再自动改的词"里有 teh。只是打过几次、没改回过的词照样会被改，这一条由 lib/engine-rs 的 parity/english-session 金样管，设备上打不出"不经改正就上屏的 teh"。
+- **预期**：最后一次 teh 空格不再被改，框里末尾是「teh 」（有改正时点原样的词，和上屏后退格改回一样，见 EN-04、docs/other-input-methods.md）；英文词库的"不再自动改的词"里有 teh。只是打过几次、没改回过的词照样会被改，这一条由 Rust `a_word_typed_twice_is_corrected_still_and_one_a_correction_was_taken_back_from_is_not` 管，设备上打不出"不经改正就上屏的 teh"。
 - **JVM**：`EnglishUatTest.theWordAsTypedPickedCountsAsACorrectionTakenBack`（:lib:ime-eval:uatTest，真数据：打字和词库这一半）、`WordsPagesUatTest.anEnglishWordNoLongerCorrectedIsMarkedAndCorrectedAgainOnATap`（英文词库里 teh 那一行写着不再自动改）；设备上不跑。
 
 
@@ -132,7 +132,7 @@
 - **前提**：B0-英文。
 - **操作**：在「普通文本」框打 hi、空格，点一下 Shift，再打 s t e b e，其中 `b` 点在键的左边缘（离 `v` 近的那一侧，从左边量键宽的 5% 处），按空格；删光，照样打 hi、空格、Shift、s t e b e，每个键都点在正中，按空格。
 - **预期**：第一次上屏「hi Steve 」：点在边上的 `b` 按 `v` 读。第二次上屏「hi Stebe 」：自己打了大写的词当名字看，只有按到旁边键时才改，点在正中的 `b` 不算按偏，照打的留着。落点没传到时两次都会改成 Steve，所以两次结果不同才说明落点读到了。全键盘英文以前按一张固定的相邻键表算按偏，现在看落点。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/english-session`；设备上照跑（落点要真的点出来）。
+- **JVM**：`EnglishUatTest.aNameIsCorrectedByAKeyTappedAtItsEdgeAndLeftByOneTappedInItsMiddle`（:lib:ime-eval:uatTest，真数据；落点没传到时也改成 Steve）；设备上照跑（落点要真的点出来）。
 
 ### EN-31 [P1] 九键英文：数字键贴着旁边键的边点，也按那个键猜词
 - **前提**：B0-英文；在 **输入法 → 英文** 里把 **键盘** 选成「九键」（九键英文打法是预测），回到「普通文本」框切到英文。

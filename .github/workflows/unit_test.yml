@@ -223,7 +223,7 @@ jobs:
           retention-days: 14
 
   # uat/'s cases through the Rust engine and host on the app's data (:lib:ime-eval:uatTest), with what that data must hold
-  # and the work a key does (youmo-eval's data-check and key-work). CMake and the downloads: the
+  # and the work a key does (youmo-eval's data-check, key-work and sp-abbreviations). CMake and the downloads: the
   # app's engine data is built from them.
   uat:
     name: UAT cases on the engine

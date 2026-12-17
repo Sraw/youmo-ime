@@ -11,13 +11,9 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
-import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -161,51 +157,6 @@ class ShuangpinUatTest {
         backspace(2)
         type("vg")
         expectPreedit("zheng")
-    }
-
-    @Test
-    @Uat("SP-31")
-    fun wholeSyllablesReadAsBeforeTheAbbreviations() {
-        val engines = UatEngines.fresh()
-        val base = engines.settings.copy(modelLevel = ModelLevel.LOW)
-        val im = InputMethodCatalog.SHUANGPIN
-        fun typed(scheme: ShuangpinScheme, letters: NineKeyLetters?) = CHAT.map { (syllables, context) ->
-            val keys = syllables.split(' ').joinToString("") { ShuangpinKeys.of(scheme, it) }
-            (letters?.let { l -> keys.map(l::key).joinToString("") } ?: keys) to context
-        }
-        fun keys(keys: String) = keys.codePoints().toArray().map { engines.onEvent(im, EngineEvent.CHAR, it) }.last()
-        fun first(input: String, context: String): String? {
-            engines.context(im, context, started = true)
-            keys(input)
-            return engines.candidates(im, 0, 1).firstOrNull()?.text.also { engines.onEvent(im, EngineEvent.RESET, 0) }
-        }
-        // a key alone reads only words typed before: the sample's own, typed whole
-        engines.settings = base.copy(shuangpin = "Ziranma")
-        for ((input, context) in typed(ShuangpinScheme.ZIRANMA, null)) {
-            engines.context(im, context, started = true)
-            keys(input)
-            while (engines.onEvent(im, EngineEvent.PICK, 0).preedit.isNotEmpty()) Unit
-        }
-        val changed = LinkedHashMap<String, List<String>>()
-        for (scheme in listOf(ShuangpinScheme.ZIRANMA, ShuangpinScheme.MICROSOFT, ShuangpinScheme.XIAOHE, ShuangpinScheme.SHOUDAO, ShuangpinScheme.LUAN17)) {
-            val name = EngineSettings.SCHEMES.entries.first { it.value == scheme }.key
-            val keyboards = listOf<NineKeyLetters?>(null) + GROUPED.filter { it != NineKeyLetters.G14 || ImKeyboards.has14(scheme) }
-            for (letters in keyboards) {
-                val codes = ShuangpinKeys.all(scheme).distinct()
-                    .map { code -> letters?.let { l -> code.map(l::key).joinToString("") } ?: code }.distinct()
-                // 双拼's 14 keys have codes of their own
-                fun sent(input: String) = if (letters == NineKeyLetters.G14) String(IntArray(input.length) { Keyboard.shuangpin14Key(input[it]) }, 0, input.length) else input
-                val inputs = codes.filterIndexed { i, _ -> i % EVERY == 0 }.map { it to "" } + typed(scheme, letters)
-                fun firsts(abbreviations: Boolean): List<String?> {
-                    engines.settings = base.copy(shuangpin = name, abbreviations = abbreviations)
-                    return inputs.map { (input, context) -> first(sent(input), context) }
-                }
-                val (was, now) = firsts(false) to firsts(true)
-                assertTrue("$name $letters: nothing read", was.count { it != null } > inputs.size / 2)
-                changed["$name $letters"] = inputs.indices.filter { was[it] != now[it] }.map { "${inputs[it].first}: ${was[it]} → ${now[it]}" }
-            }
-        }
-        assertEquals(emptyMap<String, List<String>>(), changed.filterValues { it.isNotEmpty() })
     }
 
     @Test
@@ -595,25 +546,6 @@ class ShuangpinUatTest {
     private companion object {
         // the single characters compared: full pinyin's jing puts 金 15th
         const val FIRST = 30
-
-        // sentences of data/pinyin-chat.tsv, each with the text before it
-        val CHAT = listOf(
-            "ou yu wo da gui mi" to "好好好，",
-            "wo men zai wei shi liao guo ma" to "能否告知我你是谁？",
-            "wo ting ni ke qu le" to "光荣啊……谢老师啦……",
-            "ming tian shi shi" to "可以吗？",
-            "zhe ge bao tai hao kan le hao ba" to "",
-            "wo shuo za na me liang kuai o" to "我现在才晓得，",
-            "xian zai bu yong tian tian shi qin le" to "哈哈哈贵公公好滋润！",
-            "zhe wei xuan shou qing bu yao jia zhuang zai hui da" to "一楼已回答正确，",
-            "wo chi chou dou fu hai chi pa le ne" to "",
-            "na ni ying gai guo de bu cuo" to "哦哦。。",
-            "xiao yuan li yi yan jiu de za yang le" to "",
-            "zhi you tan qin neng jiu ni" to "",
-        )
-
-        // of every so many syllables' keys [wholeSyllablesReadAsBeforeTheAbbreviations] types one
-        const val EVERY = 12
 
         val GROUPED = listOf(NineKeyLetters.G18, NineKeyLetters.G14, NineKeyLetters.NINE_SP)
 

@@ -239,4 +239,22 @@ class EnglishUatTest {
             expectPreedit("wjdm")
         }
     }
+
+    @Test
+    @Uat("EN-30")
+    fun aNameIsCorrectedByAKeyTappedAtItsEdgeAndLeftByOneTappedInItsMiddle() = with(english()) {
+        val board = KeyBoxes(Boards.QWERTY)
+        // b tapped this far across from its middle, or with no place told
+        for ((dx, name) in listOf<Pair<Float?, String>>(-0.45f to "Steve", 0f to "Stebe", null to "Steve")) {
+            focus("")
+            type("hi")
+            space()
+            for (c in "Stebe") {
+                val touch = dx?.let { board.touch(c.lowercaseChar(), 0f, 0f)!!.copy(dx = if (c == 'b') it else 0f, dy = 0f) }
+                key(EngineReplay.symOf(c.code), payload = Action.Key(c, touch = touch))
+            }
+            space()
+            expectText("hi $name ")
+        }
+    }
 }
