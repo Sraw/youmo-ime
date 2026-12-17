@@ -1171,7 +1171,7 @@
 - **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；**滑动方向** 勾上 **右**；i 的右滑设成命令 **笔画：竖**。
 - **操作**：打 shi，在 o 上往右划一笔；再在 i 上往右划；打开 **只从没有下滑命令的键起笔**，在 **按键字符和快捷键** 里点 i 看右滑卡片；关掉 **右** 再看。
 - **预期**：o 上横划筛「横」（o 的右滑是空的）；i 上右划是它自己的命令，筛「竖」，不是「横」；没打出字母。**只从没有下滑命令的键起笔** 开着时，i 的右滑卡片底下写「这个键以后不能起笔画」，右关掉后不写；设置说明写「设了下滑、左滑或右滑命令的键」。
-- **JVM**：`SwipeSlotsUatTest.underStrokeFilterAKeysOwnRightSwipeWinsAndOtherKeysStillDrawAcross`、`PopupOverridesFragmentTest$Dialog.aRightCommandUnderPlainKeysSaysTheKeyStartsNoStroke`；Rust `has_stroke_command`、`own_ways`；设备上跑一遍：设备脚本只做打 shi、o 横划、i 右划这几步，「只从没有下滑命令的键起笔」的卡片说明只在 JVM 上断言。
+- **JVM**：`SwipeSlotsUatTest.underStrokeFilterAKeysOwnRightSwipeWinsAndOtherKeysStillDrawAcross`、`PopupOverridesFragmentTest$Dialog.aRightCommandUnderPlainKeysSaysTheKeyStartsNoStroke`；Rust `a_strokes_own_ways_and_the_guard_go_four_ways`；设备上跑一遍：设备脚本只做打 shi、o 横划、i 右划这几步，「只从没有下滑命令的键起笔」的卡片说明只在 JVM 上断言。
 
 ### KB-377 [P1] 鸿蒙：多行框的回车是「完成」时，长按回车照样换行
 - **前提**：鸿蒙；一个报多行（inputPattern MULTILINE）、回车是「完成」的框。现在还没有这样的框：ArkUI 的 TextArea、TextInput 都报 inputPattern -1（见 KB-370 的记录），UAT 包的测试页做不出来；找到报 MULTILINE 的应用框再照做，找不到记阻塞。

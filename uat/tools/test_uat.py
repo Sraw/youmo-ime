@@ -827,13 +827,16 @@ class JvmTest(unittest.TestCase):
 
     def test_a_jvm_line_names_a_test_without_its_class_and_a_rust_one(self):
         self.write("app/src/test/java/KeysTest.kt", "class KeysTest {\n    fun theKeysAreReadAsTyped() {}\n}\n")
-        self.write("lib/engine-rs/core/src/keys.rs", "#[test]\nfn the_keys_are_read_as_typed() {}\n")
-        kotlin, rust = uat.test_functions(self.tmp.name), uat.rust_functions(self.tmp.name)
+        self.write("lib/engine-rs/core/src/keys.rs", "#[test]\n// @Uat(\"KB-01\")\n#[cfg(unix)]\n"
+                   "fn the_keys_are_read_as_typed() {}\nfn the_keys_are_read_by_this() {}\n#[test]\nfn read_back() {}\n")
+        kotlin, rust = uat.test_functions(self.tmp.name), uat.rust_tests(self.tmp.name)
         lines = {"KB-01": "- **JVM**：`theKeysAreReadAsTyped`、`.theKeysAreRead…`、Rust `the_keys_are_read_as_typed`、"
-                          "`keys::the_keys_are_read_as_typed`，`side_marks`、`getRecommendedTimeoutMillis`",
-                 "KB-02": "- **JVM**：`.theKeysAreReadAsTapped`、Rust `the_keys_are_read_as_tapped`、`keys::gone_is_the_test`"}
+                          "`keys::the_keys_are_read_as_typed`，`side_marks`、`getRecommendedTimeoutMillis`、Rust `read_back`",
+                 "KB-02": "- **JVM**：`.theKeysAreReadAsTapped`、Rust `the_keys_are_read_as_tapped`、`keys::gone_is_the_test`、"
+                          "`the_keys_are_read_by_this`、Rust `read_on`"}
         self.assertEqual([f"KB-02: its **JVM** line names {name}, which is no test"
-                          for name in ("theKeysAreReadAsTapped", "the_keys_are_read_as_tapped", "gone_is_the_test")],
+                          for name in ("theKeysAreReadAsTapped", "the_keys_are_read_as_tapped", "gone_is_the_test",
+                                       "the_keys_are_read_by_this", "read_on")],
                          uat.jvm_name_problems(lines, kotlin, rust))
 
     def test_a_case_naming_no_test_class_is_a_problem_on_any_line(self):
