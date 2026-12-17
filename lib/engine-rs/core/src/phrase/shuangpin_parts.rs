@@ -161,3 +161,117 @@ impl<B: PartsLookup> PartsLookup for ShuangpinParts<'_, B> {
         Self::syllables_of(letters)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // the table's keys are full pinyin; the colliding ones as the real table has them
+    const TABLE: [(&str, &[&str]); 12] = [
+        ("niuniuniu", &["犇"]),
+        ("shuishuishui", &["淼"]),
+        ("dingding", &["玎"]),
+        ("yiee", &["艹"]),
+        ("yie", &["十"]),
+        ("yuee", &["用"]),
+        ("yue", &["鳄"]),
+        ("yieeyi", &["卝"]),
+        ("ejue", &["𠜱"]),
+        ("shane", &["𢁒"]),
+        ("haha", &["甲", "乙"]),
+        ("papa", &["丙", "丁"]),
+    ];
+
+    struct Base;
+
+    impl PartsLookup for Base {
+        fn of(&self, letters: &str) -> Vec<(String, String)> {
+            let chars = TABLE.iter().find(|(k, _)| *k == letters).map_or(&[][..], |(_, chars)| chars);
+            chars.iter().map(|c| (c.to_string(), letters.to_string())).collect()
+        }
+    }
+
+    fn scheme(name: &str) -> &'static ShuangpinScheme {
+        ShuangpinScheme::named(name).unwrap()
+    }
+
+    fn parts(name: &str) -> ShuangpinParts<'static, Base> {
+        ShuangpinParts::new(scheme(name), Base)
+    }
+
+    fn keys(name: &str, of: &[&str]) -> String {
+        of.iter().map(|s| scheme(name).encode(syllables().id(s)).unwrap()).collect()
+    }
+
+    fn chars(p: &ShuangpinParts<Base>, typed: &str) -> Vec<String> {
+        p.of(typed).into_iter().map(|(c, _)| c).collect()
+    }
+
+    // @Uat("SP-80")
+    #[test]
+    fn only_parts_full_pinyin_alone_reads_are_spelt_out() {
+        let p = parts("ZIRANMA");
+        assert_eq!(p.spelling("niuniuniu").unwrap(), ["niu", "niu", "niu"]);
+        assert_eq!(p.spelling("dingding").unwrap(), ["ding", "ding"]);
+        // the scheme's keys read them, or read parts too: shown as the scheme reads
+        for typed in ["nqnqnq", "yiee", "nihao", ""] {
+            assert_eq!(p.spelling(typed), None, "{typed}");
+        }
+        assert_eq!(Base.spelling("niuniuniu"), None);
+    }
+
+    // @Uat("SP-83")
+    #[test]
+    fn a_code_read_both_ways_puts_the_schemes_reading_first() {
+        for name in ["ZIRANMA", "XIAOHE"] {
+            let p = parts(name);
+            assert_eq!(chars(&p, "yiee"), ["十", "艹"], "{name}");
+            assert_eq!(chars(&p, "yuee"), ["鳄", "用"], "{name}");
+            // yi e yi spells nothing: full pinyin's alone
+            assert_eq!(chars(&p, "yieeyi"), ["卝"], "{name}");
+        }
+        // 首道's sh is e, its e alone ue
+        assert_eq!(chars(&parts("SHOUDAO"), "ejue"), ["𢁒", "𠜱"]);
+        // the hint is the character's own
+        let hinted = [("十", "yie"), ("艹", "yiee")].map(|(c, h)| (c.to_string(), h.to_string()));
+        assert_eq!(parts("ZIRANMA").of("yiee"), hinted);
+    }
+
+    // @Uat("SP-84")
+    #[test]
+    fn every_full_keyboard_scheme_reads_its_own_keys_and_full_pinyin() {
+        for name in ["ZIRANMA", "XIAOHE", "MICROSOFT", "SHOUDAO"] {
+            let p = parts(name);
+            assert_eq!(chars(&p, &keys(name, &["niu"; 3])), ["犇"], "{name}");
+            assert_eq!(chars(&p, &keys(name, &["shui"; 3])), ["淼"], "{name}");
+            assert_eq!(chars(&p, "shuishuishui"), ["淼"], "{name}");
+        }
+        assert_eq!(keys("ZIRANMA", &["niu"; 3]), "nqnqnq");
+        // 微软's ing is ;
+        assert_eq!(chars(&parts("MICROSOFT"), "d;d;"), ["玎"]);
+    }
+
+    // each lo reads two ways: walking all 2^30 that end nowhere would never finish
+    // @Uat("SP-84")
+    #[test]
+    fn a_long_input_whose_last_key_reads_nothing_is_no_work() {
+        let p = parts("ZIRANMA");
+        let long = "lo".repeat(30);
+        assert!(p.readings(&format!("{long}n")).is_empty());
+        assert!(p.of(&format!("{long}n")).is_empty());
+        assert_eq!(p.readings(&long).len(), MAX_READINGS);
+    }
+
+    // 乱序17's H is h and p both: haha and papa are one key string
+    // @Uat("SP-89")
+    #[test]
+    fn luan17s_two_initial_keys_offer_each_spellings_commonest_before_any_rarer() {
+        let typed = keys("LUAN17", &["ha", "ha"]);
+        assert_eq!(typed, keys("LUAN17", &["pa", "pa"]));
+        let mut got = chars(&parts("LUAN17"), &typed);
+        assert_eq!(got.len(), 4);
+        got[..2].sort();
+        got[2..].sort();
+        assert_eq!(got, ["丙", "甲", "丁", "乙"]);
+    }
+}

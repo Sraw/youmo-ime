@@ -108,26 +108,26 @@
 - **前提**：B0-双拼，方案换成小鹤（SP-02）。
 - **操作**：点 `t`，再点 `q` 靠下边缘（靠 `a`），看候选，删光；点 `t`，再点 `s` 靠左边缘（靠 `a`），看候选，删光；同样两串键都点在正中各打一遍。
 - **预期**：`t q`（tiu 拼不成）首选「他」；`t s`（原样是 tong，也合法）候选里有「他」，点得越靠 `a` 越靠前；两串点在正中时，`t q` 不出 ta 的读法，`t s` 的首选和关掉 **纠正错拼和按偏的键** 时一样。
-- **JVM**：`NeighbourSlipTest.shuangpinReadsTwoKeysWithOneSlippedWhereTapped`、`eachShuangpinSchemeReadsTheKeyTappedTowards`（小鹤、自然码、微软）、`aSlipCostsByHowFarTheTapIsFromTheKeyMeant`；设备上不跑。
+- **JVM**：Rust `shuangpin_reads_two_keys_with_one_slipped_where_tapped`、`eachShuangpinSchemeReadsTheKeyTappedTowards`（小鹤、自然码、微软）、`aSlipCostsByHowFarTheTapIsFromTheKeyMeant`；设备上不跑。
 
 ### SP-39 [P1] 双拼自然码：按偏的键按落点读
 - **前提**：B0-双拼（自然码）。
 - **操作**：点 `t`，再点 `q` 靠下边缘（靠 `a`），看候选，删光；点 `t`，再点 `s` 靠左边缘（靠 `a`），看候选，删光；同样两串键都点在正中各打一遍。
 - **预期**：`t q`（tiu 拼不成）首选「他」；`t s`（原样是 tong，也合法）候选里有「他」，点得越靠 `a` 越靠前；两串点在正中时，`t q` 不出 ta 的读法，`t s` 的首选和关掉 **纠正错拼和按偏的键** 时一样。
-- **JVM**：`NeighbourSlipTest.eachShuangpinSchemeReadsTheKeyTappedTowards`（小鹤、自然码、微软）、`aSlipCostsByHowFarTheTapIsFromTheKeyMeant`；设备上不跑。
+- **JVM**：Rust `each_shuangpin_scheme_reads_the_key_tapped_towards`（小鹤、自然码、微软）、`aSlipCostsByHowFarTheTapIsFromTheKeyMeant`；设备上不跑。
 
 ### SP-40 [P1] 双拼微软：按偏的键按落点读
 - **前提**：B0-双拼，方案换成微软。
 - **操作**：点 `t`，再点 `q` 靠下边缘（靠 `a`），看候选，删光；点 `t`，再点 `s` 靠左边缘（靠 `a`），看候选，删光；同样两串键都点在正中各打一遍。
 - **预期**：`t q`（tiu 拼不成）首选「他」；`t s`（原样是 tong，也合法）候选里有「他」，点得越靠 `a` 越靠前；两串点在正中时，`t q` 不出 ta 的读法，`t s` 的首选和关掉 **纠正错拼和按偏的键** 时一样。
-- **JVM**：`NeighbourSlipTest.eachShuangpinSchemeReadsTheKeyTappedTowards`（小鹤、自然码、微软）、`aSlipCostsByHowFarTheTapIsFromTheKeyMeant`；设备上不跑。
+- **JVM**：Rust `each_shuangpin_scheme_reads_the_key_tapped_towards`（小鹤、自然码、微软）、`aSlipCostsByHowFarTheTapIsFromTheKeyMeant`；设备上不跑。
   微软的 `;` 是韵母键：`l` 点在靠 `;` 的边上，可以读成 `;`；在音节开头想按 `l` 却按到 `;` 时 `;` 照旧上屏成标点（已知限制）。
 
 ### SP-41 [P1] 双拼的中间简拼和按偏的键一起：只打声母的读法只看打没打过，不看点在哪
 - **前提**：B0-双拼（自然码），**纠正错拼和按偏的键** 开着，没打过「什么时候」。
 - **操作**：每个键点在正中打 u f m u h，看第一页；删光，再打一遍，其中 `m` 点在靠 `n` 的边上；删光，全码打一次「什么时候」（u f m e u i h b）并选上；再照前两种点法各打一遍 u f m u h。
 - **预期**：没打过时两种点法都没有「什么时候」；打过以后两种点法第一页都有它，排在按音节读的后面，首选和没打过时一样。相邻两个声母点在正中时不读成一个按偏的音节；按偏的键读出来的不限于打过的词（t 后面的 q 点在靠 a 的边上，没打过任何词也出「他」）。只打声母的读法和按偏的读法谁在前按各自的分数排，不另外保证。
-- **JVM**：`ShuangpinUatTest.initialsInTheMiddleReadTheWordsTypedWhereverTapped`（:lib:ime-eval:uatTest，真数据）、`NeighbourSlipTest.consonantsAloneReadAsTypedWhereTappedInTheMiddle`（:lib:ime-core:test）；设备上不跑。
+- **JVM**：`ShuangpinUatTest.initialsInTheMiddleReadTheWordsTypedWhereverTapped`（:lib:ime-eval:uatTest，真数据）、Rust `consonants_alone_read_as_typed_where_tapped_in_the_middle`（:lib:ime-core:test）；设备上不跑。
 
 ### SP-42 [P1] 编码行显示纠正后的拼写
 - **前提**：B0-双拼（小鹤）。
@@ -275,19 +275,19 @@
 - **前提**：B0-18键，**方案** 是"小鹤"，**通用输入** 的 **纠正错拼和按偏的键** 开着。
 - **操作**：点 BN 键靠右边缘（靠 M），再点正中的 F，看候选和编码行，删光；两个键都点在正中再打一遍；到 **通用输入** 关掉 **纠正错拼和按偏的键**，回来照第一次打；方案换成自然码、微软各照第一次打一遍。
 - **预期**：第一次候选里有「们」（men：BN 读成 M），选它以后同样点在正中的 M F 也学到；两个键点在正中、和关掉以后都不出 men 的读法，首选和关掉时一样。自然码、微软也一样。j、q、x、y 后的 u 按成 ü 的键（小鹤 `jv`）在 18 键上照旧不纠。
-- **JVM**：`NeighbourSlipTest.shuangpinsEighteenAndFourteenKeysReadAGroupAsTheOneNextToIt`（小鹤、自然码、微软）、`GroupedKeyboardTapTest.everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem`、`NeighbourTouchTest.aGroupKeysTapGoesWithTheGroupsAroundItAsTheEngineReadsThem`；设备上不跑。
+- **JVM**：Rust `shuangpins_eighteen_and_fourteen_keys_read_a_group_as_the_one_next_to_it`（小鹤、自然码、微软）、`GroupedKeyboardTapTest.everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem`、`NeighbourTouchTest.aGroupKeysTapGoesWithTheGroupsAroundItAsTheEngineReadsThem`；设备上不跑。
 
 ### SP-49 [P1] 双拼 14 键：点在键边上读成旁边的键
 - **前提**：B0-18键，**键盘** 改成「14 键」，**方案** 是"小鹤"。
 - **操作**：同 SP-48（14 键上 BN 右边是 M，F 在 DF 上）；再换自然码打一遍。
 - **预期**：同 SP-48。
-- **JVM**：`NeighbourSlipTest.shuangpinsEighteenAndFourteenKeysReadAGroupAsTheOneNextToIt`（小鹤、自然码）、`GroupedKeyboardTapTest.everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem`、`NeighbourTouchTest.aGroupKeysTapGoesWithTheGroupsAroundItAsTheEngineReadsThem`；设备上不跑。
+- **JVM**：Rust `shuangpins_eighteen_and_fourteen_keys_read_a_group_as_the_one_next_to_it`（小鹤、自然码）、`GroupedKeyboardTapTest.everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem`、`NeighbourTouchTest.aGroupKeysTapGoesWithTheGroupsAroundItAsTheEngineReadsThem`；设备上不跑。
 
 ### SP-50 [P1] 九键双拼：按偏的数字键按落点读
 - **前提**：B0-九键双拼，**方案** 是"小鹤"。
 - **操作**：点 9，再点 9 靠上边缘（键高 5% 处，靠 6），看候选；删光，两个 9 都点在正中再打一遍。
 - **预期**：第一次候选里有 wo（9 6）的字，例如「我」；点在正中时没有。九键双拼的数字键要点得很靠边才读成旁边的键：九键上两个键能读的音节很多，按偏的读法放宽了会让按准打的句子首选变错。1、0 不算邻键。
-- **JVM**：`NeighbourSlipTest.shuangpinsNineKeysReadADigitAsTheOneItWasTappedTowards`、`T9ShuangpinKeyboardTest.aDigitKeysTapGoesWithWhereItFellAndTheKeysAroundItByTheirCodes`、`NeighbourTouchTest.shuangpinsNineKeysDigitsGoWithTheirCodesAround`；设备上不跑。
+- **JVM**：Rust `shuangpins_nine_keys_read_a_digit_as_the_one_it_was_tapped_towards`、`T9ShuangpinKeyboardTest.aDigitKeysTapGoesWithWhereItFellAndTheKeysAroundItByTheirCodes`、`NeighbourTouchTest.shuangpinsNineKeysDigitsGoWithTheirCodesAround`；设备上不跑。
 
 ### SP-51 [P1] 双拼用重排的 18 键：按它自己的位置画，按 18 键打
 - **前提**：B0-18键（自然码）；没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-k18-swapped-1.0.layout`（App 的 18 键，第 1 行头两个键 Q 和 WE 换了位置）。
@@ -365,7 +365,7 @@
 - **前提**：B0-18键（自然码），打开 **编码行显示双拼按键**。
 - **操作**：点 U A BN IO（自然码 ua ni），看编码行和音节条；点音节条上的 `ua`，看候选和编码行；键盘换成 14 键（UI AS BN UI）、九键（8 2 6 4，音节在左边一列）各做一遍；关掉开关再打一遍。
 - **预期**：编码行是 `ua ni`（14 键、九键后一段可能先读成别的，如 `ua bu`），音节条上有 `ua`（sha）和 `u`（声母 sh），不是 `sha`、`sh`；点 `ua` 后编码行以 `ua` 开头，候选和关着开关时点 sha 一样（第一页有「杀」「沙」一类 sha 的字）。九键左边一列也是 `ua`、`u`。关着时音节条是 `sha`、`sh`。读屏念的是拼音（sha）。
-- **JVM**：ime-core `GroupedShuangpinSegmenterTest.aBarOfferedSyllableOrInitialShowsAsTheKeysTheCodeShowsTaken`（三个方案、三种键盘，每个音节是方案的码，声母是它的键）；ime-eval `ShuangpinUatTest.theBarShowsTheKeysAsTheCodeDoesWhenSet`（真数据，三种键盘）；app `SyllableStripTest.talkBackReadsShuangpinKeysShownAsTheirPinyin`、`T9ShuangpinKeyboardTest.noLanguageKeyAndTheColumnOffersShuangpinsSyllablesNotNineKeys`（读屏念拼音）；设备上跑 18 键、14 键（冒烟）。
+- **JVM**：Rust `a_bar_offered_syllable_or_initial_shows_as_the_keys_the_code_shows_taken`（三个方案、三种键盘，每个音节是方案的码，声母是它的键）；ime-eval `ShuangpinUatTest.theBarShowsTheKeysAsTheCodeDoesWhenSet`（真数据，三种键盘）；app `SyllableStripTest.talkBackReadsShuangpinKeysShownAsTheirPinyin`、`T9ShuangpinKeyboardTest.noLanguageKeyAndTheColumnOffersShuangpinsSyllablesNotNineKeys`（读屏念拼音）；设备上跑 18 键、14 键（冒烟）。
 
 ## 模糊音
 
@@ -385,7 +385,7 @@
 - **前提**：B0-双拼（自然码），**输入法 → 双拼** 的键盘选 18 键，**通用输入** 的 **模糊音** 里只勾 c ↔ ch。
 - **操作**：点 XC，在音节条上点 c，往下翻候选；再点 IO，往下翻候选；取消勾选 c ↔ ch 再做一遍；键盘换成九键（点 2 键，在左边一列点 c，再点 6 键）各做一遍。
 - **预期**：勾着时只点了 c 的候选里有「吃」，再点 IO 后前 30 个有「错」，往下有「戳」（chuo）；取消勾选后只有 c 开头的字，没有「吃」「戳」。
-- **JVM**：`FuzzyUatTest.anInitialTakenOnTheGroupedKeysReadsItsFuzzyPartner`（:lib:ime-eval:uatTest，真数据，18 键和九键）、`GroupedShuangpinSegmenterTest.aTakenSyllableOrInitialReadsItsFuzzyPartner`（ime-core）；设备上不跑。
+- **JVM**：`FuzzyUatTest.anInitialTakenOnTheGroupedKeysReadsItsFuzzyPartner`（:lib:ime-eval:uatTest，真数据，18 键和九键）、Rust `a_taken_syllable_or_initial_reads_its_fuzzy_partner`（ime-core）；设备上不跑。
 
 ## 中英混输
 
@@ -419,13 +419,13 @@
 - **前提**：B0-双拼，**输入法 → 双拼** 的 **方案** 改成"首道"。
 - **操作**：回测试页换到双拼，点 n i h d（你好），点首选；清空，点 e v（shui），看候选；清空，点 a y（ang），看候选；清空，点 d k，展开候选。
 - **预期**：n i h d 首选「你好」，点了框里是「你好」；e v 第一页有「水」；a y 第一页有「昂」；d k 的候选里有「嗲」（dia，同一个码也读 den）。JVM 上还有：lb 略（lüe）、xl 学（xue）、ue 鹅、uf 鞥、ix 床（chuang）、aj 和 an 都是安、ad 和 ao 都是奥，每个音节的码读回本音节；别的方案读法不变。
-- **JVM**：ime-core `ShuangpinSegmenterTest.shoudaosKeys`（键位、零声母、dk 两读、教的打法）、`ShuangpinSegmenterTest.everySyllableTypedInEverySchemeReadsBack`（首道每个音节的码读回本音节）、`SchemeMigrationTest.theKeptSchemesAreLeftAsTheyAre`；设备上跑。
+- **JVM**：Rust `shoudaos_keys`（键位、零声母、dk 两读、教的打法）、Rust `every_syllable_typed_in_every_scheme_reads_back`（首道每个音节的码读回本音节）、`SchemeMigrationTest.theKeptSchemesAreLeftAsTheyAre`；设备上跑。
 
 ### SP-75 [P1] 首道在 18 键、14 键、九键上，编码行显示双拼按键也行
 - **前提**：B0-18键，**方案** 改成"首道"，打开 **编码行显示双拼按键**。
 - **操作**：回测试页换到双拼，点 BN IO H SD（首道 ni hd），看编码行和候选。
 - **预期**：编码行是 `ni hd`，候选第一页有「你好」。14 键、九键（首道没有 `;`，14 键能选）、全键盘也一样，由 JVM 断言。
-- **JVM**：`GroupedShuangpinSegmenterTest.everySyllableTypedInEverySchemeReadsBackOnBothKeyboards`（首道每个音节在 18 键、九键上读回）、`ImKeyboardsTest`（首道有 14 键）；设备上跑 18 键。
+- **JVM**：Rust `every_syllable_typed_in_every_scheme_reads_back_on_both_keyboards`（首道每个音节在 18 键、九键上读回）、`ImKeyboardsTest`（首道有 14 键）；设备上跑 18 键。
 
 ## 乱序17
 
@@ -439,7 +439,7 @@
 - **前提**：同 SP-76。
 - **操作**：点 N J H B（你好），点首选；清空，点 Z T G M（中国）；清空，点 H H，展开候选；清空，点 Q L（爱）。
 - **预期**：N J H B 首选「你好」，点了框里是「你好」；Z T G M 首选「中国」；H H 的候选里有「花」和「怕」（hua、pa、ha 都读）；Q L 第一页有「爱」。JVM 上还有：天 TQ、lü LX、lüe LL、C 键只读 ch、不读 c（c 在 F 上），别的方案的声母读法不变（SP-79）。
-- **JVM**：ime-core `ShuangpinSegmenterTest.luan17sKeys`、`ShuangpinSegmenterTest.everySyllableTypedInEverySchemeReadsBack`（乱序17 每个音节的码读回本音节）；设备上跑。
+- **JVM**：Rust `luan17s_keys`、Rust `every_syllable_typed_in_every_scheme_reads_back`（乱序17 每个音节的码读回本音节）；设备上跑。
 
 ### SP-78 [P1] 乱序17 没有「键盘」选项，换回别的方案还是原来的键盘
 - **前提**：B0-双拼（键盘是全键盘）。
@@ -451,7 +451,7 @@
 - **前提**：无（JVM）。
 - **操作**：读乱序17 和别的方案每个声母在哪些键上。
 - **预期**：乱序17 的 c 只在 F、z 只在 W、s 只在 M（C、Z、S 键只读 ch、zh、sh）；没分给别人的字母仍兼读自己（k 在 J 和 K）；自然码、微软、小鹤、首道每个单字母声母仍在自己的键上，zh、ch、sh 照旧。
-- **JVM**：ime-core `ShuangpinSegmenterTest.aLetterAnotherInitialTookIsNoLongerItsOwn`；设备上不跑。
+- **JVM**：Rust `a_letter_another_initial_took_is_no_longer_its_own`；设备上不跑。
 
 ## 拆字和笔画查字
 
@@ -459,7 +459,7 @@
 - **前提**：B0-双拼（自然码，全键盘）。
 - **操作**：回测试页换到双拼，点 ⇧ 再点 u，看编码行；接着点 n q n q n q（niu niu niu），看编码行和候选，点「犇」；清空，点 ⇧ u，再点 n i u n i u n i u（全拼），看编码行和候选；清空，长按 u 在弹出里选 U，再点 n q n q n q。
 - **预期**：⇧ u 后编码行是 `U`；`Unqnqnq` 编码行是 `U niu niu niu`，第一个候选是「犇」，字上方标读音，点了框里是「犇」；全拼的 `Uniuniuniu` 首选也是「犇」，编码行按全拼显示 `U niu niu niu`（只有全拼读法拆出字时这样；回车照旧上屏按下的键）；长按 u 选的 U 编码行是 `U`，接着 nqnqnq 一样出「犇」。JVM 上还有：开了 **编码行显示双拼按键** 显示 `U nq nq nq`（全拼部件照样 `U niu niu niu`）；双拼会话只在 U 后拆字，小写 u（自然码的 sh）不拆。
-- **JVM**：`ShuangpinPartsTest.onlyPartsFullPinyinAloneReadsAreSpeltOut`；设备上跑。
+- **JVM**：Rust `only_parts_full_pinyin_alone_reads_are_spelt_out`；设备上跑。
 
 ### SP-81 [P1] U 后面拆不出字：「U」加后面的双拼，不吞键
 - **前提**：同 SP-80。
@@ -477,13 +477,13 @@
 - **前提**：无（JVM）。
 - **操作**：自然码、小鹤下打 `Uyiee`、`Uyuee`、`Uyieeyi`；首道打 `Uejue`。
 - **预期**：`Uyiee` 先「十」（双拼 yi e）后「艹」（全拼 yi ee）；`Uyuee` 先「鳄」后「用」；`Uyieeyi` 只有全拼读出的「卝」；首道 `Uejue` 先双拼读的 shan e，再全拼读的 e jue。微软没有这样的码。
-- **JVM**：ime-core `ShuangpinPartsTest.aCodeReadBothWaysPutsTheSchemesReadingFirst`；设备上不跑。
+- **JVM**：Rust `a_code_read_both_ways_puts_the_schemes_reading_first`；设备上不跑。
 
 ### SP-84 [P1] 自然码、微软、小鹤、首道、乱序17 都有
 - **前提**：无（JVM）。
 - **操作**：每个方案打 U 加 hao hao 的双拼键；微软打 `Ud;d;`（ding ding）。
 - **预期**：自然码、微软、小鹤、首道、乱序17 都拆出字，微软的 `;` 读成 ing；乱序17 的 U 来自长按 D 或实体键盘 Shift+U（SP-89、HK-49），U 后不做笔画查字。双拼读部件只认打准的音节：小鹤 `jv`（ü 按成自己的键）、简拼不算；最后一个键读不成音节的长串（`lo` 打 30 遍再 n）马上返回。
-- **JVM**：ime-core `ShuangpinPartsTest.everyFullKeyboardSchemeReadsItsOwnKeysAndFullPinyin`、`ShuangpinPartsTest.aLongInputWhoseLastKeyReadsNothingIsNoWork`；设备上不跑。
+- **JVM**：Rust `every_full_keyboard_scheme_reads_its_own_keys_and_full_pinyin`、Rust `a_long_input_whose_last_key_reads_nothing_is_no_work`；设备上不跑。
 
 ### SP-85 [P1] 大写锁定开着、关掉「拆字」：U 直接上屏
 - **前提**：B0-双拼。
@@ -501,7 +501,7 @@
 - **前提**：B0-双拼（小鹤）；**键盘** 先选「18 键」，后选「14 键」。
 - **操作**：两种键盘上各：长按带 U 的键选 U，按小鹤 niu niu niu 的键（nq nq nq 落在的键）打，看候选（截图），点「犇」；清空，选 U 打 shui shui shui（uv uv uv），看候选（截图）；清空，选 U 按全拼字母 niuniuniu 落在的键打，看候选。
 - **预期**：选 U 后编码行 `U`；双拼的打法前三个里有「犇」，点了框里是「犇」，shuishuishui 有「淼」；全拼的打法也出「犇」。同一串键双拼、全拼读出不同的字时，双拼读出的在前。首选是拆出的字时编码行按全拼显示（`U niu niu niu`）。
-- **JVM**：`KeyedPartsTest.shuangpinReadsEveryCutAndZeroInitialWayFirstThenFullPinyin`、`.aShuangpinReadingComesBeforeAFullPinyinOneOfTheSameKeys`、`GroupedShuangpinSegmenterTest.theChaiziMarkerIsAUAtTheStartAlone`；app `GroupedKeyboardTest.theKeyListsUIsChaiziOfTheKeyboardsSession`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上跑。
+- **JVM**：Rust `shuangpin_reads_every_cut_and_zero_initial_way_first_then_full_pinyin`、`.aShuangpinReadingComesBeforeAFullPinyinOneOfTheSameKeys`、Rust `the_chaizi_marker_is_a_u_at_the_start_alone`；app `GroupedKeyboardTest.theKeyListsUIsChaiziOfTheKeyboardsSession`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上跑。
 
 ### SP-88 [P1] 双拼九键：长按 8 选 U，靠音节栏筛
 - **前提**：B0-双拼（小鹤）；**键盘** 选「九键」。
@@ -513,7 +513,7 @@
 - **前提**：B0-双拼；**方案** 选"乱序17"。
 - **操作**：看 D 键的角标；长按 D 看弹出，选 U，点 N F N F N F（niu niu niu），看候选（截图），点「犇」；清空，长按 D 选 U，打 shui shui shui（S C S C S C），看候选（截图）；方案换回小鹤（全键盘），长按 d 看弹出。
 - **预期**：D 的角标和长按首选仍是 `+`，弹出是 `+ D ð U`；选 U 后编码行 `U`，niuniuniu 前三个里有「犇」，点了框里是「犇」；shuishuishui 有「淼」；U 后打 h、s 这些不进笔画查字。26 键的 d 弹出还是 `+ D ð`，没有 U。
-- **JVM**：`ShuangpinPartsTest.luan17sTwoInitialKeysOfferEachSpellingsCommonestBeforeAnyRarer`；`ChaiziAllKeyboardsUatTest.luan17sDTypesUThenItsPartsKeys`（:lib:ime-eval:uatTest，真数据）；设备上跑。
+- **JVM**：Rust `luan17s_two_initial_keys_offer_each_spellings_commonest_before_any_rarer`；`ChaiziAllKeyboardsUatTest.luan17sDTypesUThenItsPartsKeys`（:lib:ime-eval:uatTest，真数据）；设备上跑。
 
 ## 往后看候选时点的就是看到的
 
@@ -533,7 +533,7 @@
 - **前提**：B0-双拼；**方案** 选"小鹤"，全键盘；**通用输入 → 拼音** 里 **简拼** 开着。
 - **操作**：进双拼设置，看 **按偏到键中间也纠** 这一行；点 **通用输入设置**，关掉 **简拼**，返回双拼设置，打开这一行；回到输入框，点 x、o（点在 o 的正中）、x、p；清空，点 j、b、r（r 的正中）、m；清空，点 d、q（q 的正中）。再去通用输入里打开 **简拼**，回来看这一行，再打一遍 xoxp。
 - **预期**：简拼开着时这一行是灰的、显示关着，下面写着要先关简拼；关掉简拼返回后这一行能点开。打开后 `xoxp` 第一个是「谢谢」，编码行 `xie xie` 里第一个 xie 颜色淡一些；`jbrm` 第一个是「今天」；`dq` 仍是 diu（丢），不改成 dei。重新打开简拼后这一行又变灰、显示关着，`xoxp` 不再出「谢谢」。
-- **JVM**：ime-core `NeighbourSlipTest.unpairedKeysReadAMidKeySlipOnlyWithTheSwitchOnAndInitialsAloneOff`、`unpairedGroupsReadAMidKeySlipToo`；App `InputMethodSettingsScreenTest.unpairedSlipsTurnOnOnlyWithInitialsAloneOff`、`InputMethodConfigFragmentTest.theShuangpinPageReadsInitialsAloneAgainOnComingBack`（Robolectric：从通用输入回来后变成能开）；设备上不跑脚本，合入后在模拟器上照做一遍（点在键正中）。
+- **JVM**：Rust `unpaired_keys_read_a_mid_key_slip_only_with_the_switch_on_and_initials_alone_off`、`unpairedGroupsReadAMidKeySlipToo`；App `InputMethodSettingsScreenTest.unpairedSlipsTurnOnOnlyWithInitialsAloneOff`、`InputMethodConfigFragmentTest.theShuangpinPageReadsInitialsAloneAgainOnComingBack`（Robolectric：从通用输入回来后变成能开）；设备上不跑脚本，合入后在模拟器上照做一遍（点在键正中）。
 
 ### SP-93 [P0] 双拼（小鹤，默认）打 nihc 出「你好」，三个平台都跑
 - **前提**：B0-双拼（默认的小鹤）。

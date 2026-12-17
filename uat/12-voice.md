@@ -260,7 +260,7 @@
 - **前提**：B0-设置（导入了基础语音包；增强语音包不做同音替换，见 VO-66），在 **词库与短语 → 用户词库** 里手动加「徐婧」（拼音 xu jing）、「攻势」（拼音 gong shi）和「方方」（拼音 fang fang）。
 - **操作**：回测试页，按住空格说"麻烦你去找一下徐婧"，松开；删光，再说"许静来了"；删光，再说"推导这个公式"；删光，再说"敌人的攻势很猛"；删光，再说"我想芳芳"。
 - **预期**：第一次框里是「麻烦你去找一下徐婧」（没加时是「徐静」；说的时候显示的也已是「徐婧」）；第二次仍是「许静来了」（声调不同不换）；第三次仍是「推导这个公式」（换了整句说不通，不换）；第四次是「敌人的攻势很猛」（加了热词，识别器通常直接听成「攻势」；听成「公式」时换成「攻势」由 uatTest `VoiceRememberUatTest` 管，设备上这一步测不到换）；第五次是「我想方方」，不多写成「方方方方」。换不换由拼音引擎的语言模型看整句定，你的词加分：手动加的多加，打字学到的少加。在五笔等码表里点「记住」记下的词语音不用：不当热词，不会把听到的换成它，改了它也不问要不要记住；但它算你自己打过的词，语音不把它换成别的（五笔记住了「徐静」时，说「徐静来了」仍是「徐静来了」，不换成手动加的「徐婧」）（只在 JVM 上断言）。
-- **JVM**：`VoiceHomophonesTest`（读音带声调逐字相同、学到的词打过 3 次以上、自己的词不换、更长的词里不换（`lib/ime-core` 的确定链）；按来源加分、几处一起换的组合最多 16 种（再多的位置照听到的写、不换）、换出屏蔽的词不换、「总是换」的词直接换；码表记住的词不当替换的目标、但自己不被换：`VoiceHomophonesTest.what reads as a word of the user's becomes it, but where the dictionary or their own words say otherwise` 的「a word a table remembered is never put in」「yet it is the user's own word, never replaced」两行）、`VoiceHotwordsTest.aWordATableRememberedIsNoHotword`（码表记住的词不当热词，拼音里同样的字照旧）、ime-eval uatTest `VoiceRememberUatTest`（app 的真数据：「莉莉」换成加了的「丽丽」；「她长得亭亭玉立」不换成「婷婷」；「推导这个公式」不换、「敌人的公式很猛」换成「攻势」）；叠字热词不多写：`lib/sherpa-onnx/host-test.sh` 的 `ContextGraph.APhraseAgainRightAfterItselfGainsNothing`（紧接着又一遍的热词不再加分）；模拟器上（导入了语音包）也跑一遍。
+- **JVM**：Rust `voice/homophones_tests.rs`（读音带声调逐字相同、学到的词打过 3 次以上、自己的词不换、更长的词里不换；按来源加分、几处一起换的组合最多 16 种（再多的位置照听到的写、不换）、换出屏蔽的词不换、「总是换」的词直接换；码表记住的词不当替换的目标、但自己不被换：Rust `what_reads_as_a_word_of_the_users_becomes_it_but_where_the_dictionary_or_their_own_words_say_otherwise` 的「a word a table remembered is never put in」「yet it is the user's own word」两行）、`VoiceHotwordsTest.aWordATableRememberedIsNoHotword`（码表记住的词不当热词，拼音里同样的字照旧）、ime-eval uatTest `VoiceRememberUatTest`（app 的真数据：「莉莉」换成加了的「丽丽」；「她长得亭亭玉立」不换成「婷婷」；「推导这个公式」不换、「敌人的公式很猛」换成「攻势」）；叠字热词不多写：`lib/sherpa-onnx/host-test.sh` 的 `ContextGraph.APhraseAgainRightAfterItselfGainsNothing`（紧接着又一遍的热词不再加分）；模拟器上（导入了语音包）也跑一遍。
 
 ### VO-39 [P1] 语音出错时的提示
 <!-- R25 voice-3/voice-5：识别出错不再报成模型或麦克风的问题 -->
@@ -281,25 +281,25 @@
 - **前提**：B0-语音；用户词库里没有「徐婧」。
 - **操作**：在「普通文本」框按住空格说"麻烦你去找一下徐婧"，松开（框里是「…徐静」，见 VO-38）。按 ⌫ 删掉句末标点和「徐静」，用拼音打 x u j i n g，选「徐婧」（一个字一个字选也行）。看键盘上方；点 **记住**；再点 **撤销**。再点一次 **记住** 后打开 **用户词库 → 手动添加的词**。
 - **预期**：重打以后键盘上方问「让语音记住『徐婧』？」（重打的地方语音加了以后真会换才问：按那一句、前面的字由语言模型判断），带 **记住** 按钮；点了提示变成「语音记住了『徐婧』」带 **撤销**，候选栏清空（不留重打前的联想），手动添加的词里有「徐婧」（拼音 xu jing）；点 **撤销** 又拿掉（学到的不动，不算删过）；再记住后再说"麻烦你去找一下徐婧"直接是「徐婧」。
-- **JVM**：`VoiceAskFieldTest.aFieldLeftBeforeTheEngineAnswersIsNotReadNorAskedOver`（提交后、问之前离开输入框：不读新框、不问）、`VoiceAskFieldTest.theCodeInTheFieldIsNotReadAsItsText`（引擎回答前又打了一个键、编码写在框里（编码行：输入框里）：交给引擎的是「我找徐婧」，不带框里的编码，照样问）、`VoiceAskUatTest.aWordTypedAgainIsAskedAboutAndRememberedOnATap`（整段说完、全部进框后才把这段字和光标前的字交给引擎；之后上屏的报给引擎，弹提示前读框；提示、**记住**、加词后复位清掉候选栏、撤销、开发者页的两个计数）、`VoiceEditsTest.a word deleted and typed again, read the same, is asked about`；模拟器上（导入了语音包）留作冒烟：真的语音片段、真拼音、真提示；ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）。
+- **JVM**：`VoiceAskFieldTest.aFieldLeftBeforeTheEngineAnswersIsNotReadNorAskedOver`（提交后、问之前离开输入框：不读新框、不问）、`VoiceAskFieldTest.theCodeInTheFieldIsNotReadAsItsText`（引擎回答前又打了一个键、编码写在框里（编码行：输入框里）：交给引擎的是「我找徐婧」，不带框里的编码，照样问）、`VoiceAskUatTest.aWordTypedAgainIsAskedAboutAndRememberedOnATap`（整段说完、全部进框后才把这段字和光标前的字交给引擎；之后上屏的报给引擎，弹提示前读框；提示、**记住**、加词后复位清掉候选栏、撤销、开发者页的两个计数）、Rust `a_word_deleted_and_typed_again_read_the_same_is_asked_about`；模拟器上（导入了语音包）留作冒烟：真的语音片段、真拼音、真提示；ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）。
 
 ### VO-42 [P1] 不点就什么都不记，下次再这样改还问
 - **前提**：B0-语音。
 - **操作**：照 VO-41 改出「徐婧」，问的时候不点，接着打一个字；再照样改一次，等 6 秒。
 - **预期**：提示随打字消失；3 秒后也自己消失；都没有加词。同一次说的里面只问一次，下次说、再这样改还会问。
-- **JVM**：`VoiceAskUatTest.notTappedNothingIsAdded`（打字收起、3 秒收起、不加词）、ime-core `VoiceEditsTest.asked once in a window, again in the next (Q6)`；设备上不跑。
+- **JVM**：`VoiceAskUatTest.notTappedNothingIsAdded`（打字收起、3 秒收起、不加词）、Rust `asked_once_in_a_window_again_in_the_next`；设备上不跑。
 
 ### VO-43 [P1] 这些改法不问
 - **前提**：B0-语音。
 - **操作**：语音打出「徐静」后分别：重打成「许金」（拼音不同）、「徐婧婧」（字数不同）；语音打出「徐静蕾」「和瑞典」后把「徐静」改「徐婧」、「和瑞」改「何芮」；用码表（五笔）、联想、粘贴打进去；打进标点或数字；只删不打。
 - **预期**：都不问「记住」。只问点了以后语音真会换的词：拼音逐字一样（声调不同的见 VO-67）、两个字以上、加了以后语音在改的那一处真会把听到的那段换成它（词库里的常见词也可能换：「敌人的公式很猛」改「攻势」要问；在更长的词里、跟前面或后面的字连成常见词的不换，所以不问）。加了语音在那一处也不会换的（「推导这个公式」改「攻势」），问的是「以后总是换」（VO-59）。打进来的不是汉字（标点、数字）就不再跟着看。
-- **JVM**：ime-core `VoiceEditsTest.what is not asked about`（拼音不同、字数不同、听到的就是你的词、只删不打、打的不是汉字……一张表）、`VoiceEditsTest.the word to ask about`（问的词和拼音按每个字共有的带调读音）、`VoiceEditsTest.typed by what is no word typed, the window ends (Q5)`（码表、联想、粘贴打的不算，窗口结束）、ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）；设备上不跑。
+- **JVM**：Rust `what_is_not_asked_about`（拼音不同、字数不同、听到的就是你的词、只删不打、打的不是汉字……一张表）、Rust `the_word_to_ask_about`（问的词和拼音按每个字共有的带调读音）、Rust `typed_by_what_is_no_word_typed_the_window_ends`（码表、联想、粘贴打的不算，窗口结束）、ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）；设备上不跑。
 
 ### VO-44 [P2] 同一处改两次：点了记住换掉上一次加的
 - **前提**：B0-语音。
 - **操作**：照 VO-41 改成「徐婧」点 **记住**，再把「徐婧」删掉重打成「徐靖」，点 **记住**。
 - **预期**：第二次照样问（判断时不算上一次加的「徐婧」）；手动添加的词里只有「徐靖」，上一次加的「徐婧」拿掉（本来就有的词不动）；第二个词加不上时，第一个留着。
-- **JVM**：`VoiceEditsTest.asked again at the same place, the word it adds takes the first's place (review M4)`；设备上不跑。
+- **JVM**：Rust `asked_again_at_the_same_place_the_word_it_adds_takes_the_firsts_place`；设备上不跑。
 
 ### VO-45 [P1] 打开手写改字也问
 - **前提**：B0-语音。
@@ -317,19 +317,19 @@
 - **前提**：B0-语音。
 - **操作**：点麦克风说「我找徐静」，点停；照 VO-41 改。再点麦克风说话，说的时候用拼音打字，再点停。另说一段「我找徐静」，再按住空格什么都不说（或没听清）松开，然后照 VO-41 改。
 - **预期**：说完以后改照样问；说话中途打了字，上一段就不再跟着、也不报给引擎，这一段说完以后才交给引擎；中途没打字，上一段照样跟着。一段没上屏任何字的说话（没听清、没权限、识别出错）不影响上一段：之后改照样问。
-- **JVM**：`VoiceAskUatTest.aWordTypedAgainIsAskedAboutAndRememberedOnATap`（点麦克风说的）、`VoiceAskUatTest.whatGoesInWhileTalkingIsNotReported`、`VoiceAskUatTest.aTalkThatPutsNothingInLeavesTheLastFollowed`；ime-core `VoiceEditsTest.a gap filled and not reported, voice going on after it, the next change is asked about`。设备上跑「按住空格没说话之后照样问」。
+- **JVM**：`VoiceAskUatTest.aWordTypedAgainIsAskedAboutAndRememberedOnATap`（点麦克风说的）、`VoiceAskUatTest.whatGoesInWhileTalkingIsNotReported`、`VoiceAskUatTest.aTalkThatPutsNothingInLeavesTheLastFollowed`；Rust `a_gap_filled_and_not_reported_voice_going_on_after_it_the_next_change_is_asked_about`。设备上跑「按住空格没说话之后照样问」。
 
 ### VO-48 [P1] 屏蔽过的词、已经手动加过的词不问
 - **前提**：B0-语音。
 - **操作**：先手动加「徐婧」，照 VO-41 改；再拿掉它、屏蔽「婧」，照样改。
 - **预期**：都不问。
-- **JVM**：ime-core `VoiceEditsTest.what is not asked about`（「已手动加」「含屏蔽的字」两行）；设备上不跑。
+- **JVM**：Rust `what_is_not_asked_about`（「已手动加」「含屏蔽的字」两行）；设备上不跑。
 
 ### VO-49 [P2] 别的改法：在中间改、选中改、移开光标、表情、不报告选区的框
 - **前提**：B0-语音。
 - **操作**：语音打出「我找徐静了」后，把光标移到「徐静」后面删掉重打「徐婧」；或选中「徐静」直接打「徐婧」；或在中间打字后把光标移到别处再回来；删一个表情；语音打出「😀我找徐静」后在末尾删掉「徐静」重打「徐婧」；在不报告选区的框里点到中间改字。
 - **预期**：看得准是删掉「徐静」重打成「徐婧」的（光标在那一段后面删、选中替换）照样问；弄不清删的是哪一段、光标去了别处、框没报告光标在哪，就不再跟着，不问（宁可不问，不问错）。前面有表情的「😀我找徐静」删掉「徐静」重打「徐婧」照样问「让语音记住『徐婧』？」：表情在别处不碍事，只有删的是表情本身才不再跟着。
-- **JVM**：ime-core `VoiceEditsTest.edits made other ways than Backspace at the end`（中间删掉重打照样问）、`VoiceEditsTest.the window ends where what happened is not sure`（框不报告选区：读到的上下文对不上就不问）、`VoiceEditsTest.the anchor not read as voice's text waits for a context (review R6)`、`VoiceEditsTest.an emoji's Backspace is not counted`（删的是表情本身不再跟着；「😀我找徐静」删「徐静」重打「徐婧」照样问）、`VoiceEditsTest.only the last characters are kept`、`VoiceEditsTest.what the host read is cut at its length`；设备上不跑。
+- **JVM**：Rust `edits_made_other_ways_than_backspace_at_the_end`（中间删掉重打照样问）、Rust `the_window_ends_where_what_happened_is_not_sure`（框不报告选区：读到的上下文对不上就不问）、Rust `the_anchor_not_read_as_voices_text_waits_for_a_context`、Rust `an_emojis_backspace_is_not_counted`（删的是表情本身不再跟着；「😀我找徐静」删「徐静」重打「徐婧」照样问）、Rust `only_the_last_characters_are_kept`、Rust `what_the_host_read_is_cut_at_its_length`；设备上不跑。
 
 ### VO-50 [P0] 别的应用里也问：Chrome（模拟器）；微信、备忘录（真机）
 - **前提**：B0-语音；模拟器装了 Chrome（没有就用系统的 WebView Browser Tester）。
@@ -341,13 +341,13 @@
 - **前提**：B0-语音；这台手机上还没出过这句提示。
 - **操作**：语音打出「徐静」后只删「静」、打「婧」。以后再这样只改一个字。把「她」改成「他」。
 - **预期**：第一次键盘上方说「把整个词删掉重打，语音才能记住」（没有按钮，不算问过）；以后不再说，引擎也不再找；「她」改「他」不说。
-- **JVM**：`VoiceAskUatTest.howToHaveAWordRememberedIsSaidOnce`、ime-core `VoiceEditsTest.one character typed again is told once how to have it remembered (Q3)`；设备上不跑。
+- **JVM**：`VoiceAskUatTest.howToHaveAWordRememberedIsSaidOnce`、Rust `one_character_typed_again_is_told_once_how_to_have_it_remembered`；设备上不跑。
 
 ### VO-52 [P1] 没点的下次还问；记住再撤销，打字学到的还在
 - **前提**：B0-语音。
 - **操作**：照 VO-41 改出「徐婧」不点；再说一次照样改；点 **记住** 再点 **撤销**；之后用拼音再打几次「徐婧」。
 - **预期**：第二次照样问；撤销以后，打「徐婧」学到的和从没点过记住时一样（学到的词、次数都一样）。
-- **JVM**：ime-core `VoiceEditsTest.asked once in a window, again in the next (Q6)`；设备上不跑。
+- **JVM**：Rust `asked_once_in_a_window_again_in_the_next`；设备上不跑。
 
 ### VO-53 [P2] 编码行在输入框里：语音的待定文字在框里时打拼音
 - **前提**：B-IF，B0-语音的语音包。
@@ -397,7 +397,7 @@
 - **前提**：B0-语音；在 **用户词库 → 手动添加的词** 里加「攻势」（gong shi）。
 - **操作**：在「普通文本」框按住空格说"推导这个公式"，松开（框里是「推导这个公式」，见 VO-38）。按 ⌫ 删掉「公式」（连句末标点也行），用拼音打 g o n g s h i，选「攻势」。看键盘上方；点 **总是换**。删光再说一遍"推导这个公式"。最后打开 **用户词库 → 手动添加的词**，点「攻势」，点 **取消语音总是换**，回到「普通文本」框再说一遍。再把它标回总是换：照上面说"推导这个公式"、删掉「公式」重打「攻势」、点 **总是换**；回到手动添加的词，在「攻势」的 **编辑** 里只改读音（改成 gong si，字不动），看它下面那行；再编辑把字改成「功势」，看它下面那行。
 - **预期**：重打以后键盘上方问「以后总是把『公式』写成『攻势』？」，带 **总是换** 按钮（不问「记住」：已经加过）；点了提示变成「语音以后总是写『攻势』」带 **撤销**；再说就是「推导这个攻势」（不再看整句）。手动添加的词里「攻势」下面写着「gong shi · 语音总是换」，点它的菜单里有 **取消语音总是换**，点了回到看整句换。只改读音时「语音总是换」还在；改了字就没有了（改出来的是另一个词）（只在 JVM 上断言）。没加过的词改在语音不换的地方也问「以后总是把…写成…？」，点了加进手动添加的词并且总是换；点 **撤销** 只取消总是换（原来就加了的词还留着，这次加的拿掉）。只标在手动加的词上，删掉这个词、全部清空时一起拿掉；删了再点 **撤销**（词库页或候选长按删的都一样）跟着回来。学习备份（`.fxlb`）和设置备份 zip 带着它，恢复时和手机上的合起来。
-- **JVM**：ime-core `VoiceEditsTest.where the word model would not put it in, asked whether always to`（模型不换的地方问「总是换」；已加过的问「总是换」，已总是换的不问）、／、app `UserDataManagerTest.aBackupsLearningIsLeftToMergeThePhonesKept`（zip 恢复合并）、ime-eval uatTest `VoiceRememberUatTest.aWordTheModelDoesNotTakeThereIsAskedAboutAlwaysAndPutInAfter`（app 的真数据）；模拟器上（导入了语音包）跑问、点、再说，再到词库里看「语音总是换」、取消、再说这一段。
+- **JVM**：Rust `where_the_word_model_would_not_put_it_in_asked_whether_always_to`（模型不换的地方问「总是换」；已加过的问「总是换」，已总是换的不问）、／、app `UserDataManagerTest.aBackupsLearningIsLeftToMergeThePhonesKept`（zip 恢复合并）、ime-eval uatTest `VoiceRememberUatTest.aWordTheModelDoesNotTakeThereIsAskedAboutAlwaysAndPutInAfter`（app 的真数据）；模拟器上（导入了语音包）跑问、点、再说，再到词库里看「语音总是换」、取消、再说这一段。
 
 ### VO-60 [P1] 增强语音包：按住说一句短的
 - **前提**：B0-语音，但语音包是**增强语音包**（`youmo-voice-enhanced-v1.youmopack`，资源包页导入，见 ST-230；模拟器上 `uat.py packs --port <端口> --voice-fun`）；arm64、有 dotprod 的手机或模拟器。
@@ -439,13 +439,13 @@
 - **前提**：同 VO-60；用户词库里手动加「徐婧」（xu jing）、「攻势」（gong shi），另加「何芮」（he rui）并设成「语音总是换」。
 - **操作**：按住空格说"麻烦你去找一下徐婧"，松开；删光，说"许静来了"；删光，说"推导这个公式"；删光，说"和瑞一起去"。
 - **预期**：第一次是「麻烦你去找一下徐婧」：松手后整段重新识别时，读音（不看声调，z/zh、c/ch、s/sh、n/l、in/ing、en/eng 也算）跟听到的对得上的你的词最多 5 个告诉模型，模型自己写成「徐婧」；说的时候显示的可能还是「徐静」。第二次多半也是「徐婧来了」或「许静来了」，由模型听，不再按声调替换。第三次仍是「推导这个公式」（模型不会因为告诉了它就硬换）。第四次是「何芮一起去」（总是换的照样直接换）。**⋯ → 不用我的输入习惯** 时都照听到的写，不告诉模型。
-- **JVM**：`VoiceHomophonesTest.onlyTheAlwaysWordsStayHardReplacedBesideTheHotwordPrompt`；`lib/funasr/host-test.sh` 的 `Hot.ListedAsTheEvalWroteThemWhatBreaksTheListLeftOut`；模型上的效果用 `fa-replay --hot`（lib/funasr/README.md）。设备上手工跑（同 VO-60）。
+- **JVM**：Rust `only_the_always_words_stay_hard_replaced_beside_the_hotword_prompt`；`lib/funasr/host-test.sh` 的 `Hot.ListedAsTheEvalWroteThemWhatBreaksTheListLeftOut`；模型上的效果用 `fa-replay --hot`（lib/funasr/README.md）。设备上手工跑（同 VO-60）。
 
 ### VO-67 [P1] 改错时声调不同也问要不要记住
 - **前提**：B0-语音（两种语音包都一样）。
 - **操作**：说"我找许静"，整个删掉「许静」，用拼音 xujing 重打「徐静」。再手动加「徐静」后照样改一次。
 - **预期**：第一次问「让语音记住『徐静』？」，点 **记住** 加进手动添加的词；不问「以后总是换」（同音替换要声调一样，换不了，记住以后是识别时往它上面听）。已经加过的第二次不问。拼音不同的（「徐静」重打成「许金」）照旧不问（VO-43）。
-- **JVM**：ime-core `VoiceEditsTest.another tone of the same syllables is asked about, voice's judgement not asked`。设备上照 VO-41 的方法跑。
+- **JVM**：Rust `another_tone_of_the_same_syllables_is_asked_about_voices_judgement_not_asked`。设备上照 VO-41 的方法跑。
 
 ### VO-68 [P1] 隔开又说一遍的同一个词不被语音整理删掉
 - **前提**：B0-语音（两种语音包都一样）。

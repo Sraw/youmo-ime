@@ -599,4 +599,32 @@ mod tests {
         }
         None
     }
+
+    fn word(text: &str, replacements: &[&str]) -> Word {
+        let pinyin = ["mu", "zi", "pang"].map(|s| syllables().id(s));
+        let syllables = [if text.starts_with('米') { syllables().id("mi") } else { pinyin[0] }, pinyin[1], pinyin[2]];
+        let replacements = replacements.iter().map(|r| r.to_string()).collect();
+        Word { text: text.into(), syllables: syllables.into(), replacements }
+    }
+
+    // @Uat("WD-44")
+    #[test]
+    fn a_replacement_two_words_give_is_taken_off_both() {
+        let words = CommonWords::of(vec![word("木字旁", &["木", "米"]), word("米字旁", &["米", "糸"])]);
+        let index = words.index(&|s| Some(syllables().spelling(s).into()), true, &|_| None);
+        let found = index.found(&["mzp".into()], true);
+        let mi: Vec<&Found> = found.iter().filter(|f| f.text == "米").collect();
+        assert_eq!(mi.len(), 1);
+        assert_eq!(mi[0].words, ["木字旁", "米字旁"]);
+        let left = words.without(&mi[0].words, "米");
+        assert_eq!(left.words, [word("木字旁", &["木"]), word("米字旁", &["糸"])]);
+    }
+
+    // @Uat("WD-45")
+    #[test]
+    fn replacements_are_kept_once_nine_at_most_the_word_itself_too() {
+        let line = "米字旁[mi'zi'pang] 米 米字旁 糸 米 一 二 三 四 五 六 七 八 九\n";
+        let read = CommonWords::parse(line, &|_| HashMap::new());
+        assert_eq!(read.words.words, [word("米字旁", &["米", "米字旁", "糸", "一", "二", "三", "四", "五", "六"])]);
+    }
 }

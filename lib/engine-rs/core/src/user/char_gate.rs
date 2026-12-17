@@ -131,3 +131,19 @@ impl HeldWords {
         self.gate.none
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // @Uat("WD-56")
+    #[test]
+    fn the_characters_held_in_a_word() {
+        let u = |s: &str| s.encode_utf16().collect::<Text>();
+        let gate = CharGate::of(|cp| cp == '龘' as u32 || cp == '𤝰' as u32);
+        // each once, in the word's order, one beyond the basic plane whole
+        assert_eq!(gate.held_in(&u("大龘𤝰龘")), [u("龘"), u("𤝰")]);
+        assert!(gate.held_in(&u("大家東")).is_empty());
+        assert!(CharGate::none().held_in(&u("𤝰")).is_empty());
+    }
+}

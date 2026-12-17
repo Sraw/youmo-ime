@@ -726,13 +726,13 @@
 - **前提**：B0-设置。
 - **操作**：打开 **通用输入**，滚到「拼音（全拼、双拼、九键）」组的 **纠正错拼和按偏的键**，看它下面的说明。
 - **预期**：说明是"按在键的边上、靠着旁边哪个键，也按那个键读（点在键中间不改）；全拼还认 gn 当成 ng 这类错拼，双拼全键盘还认 j、q、x、y 后的 u 按成了 ü 的键"，没有"不适用"那一句（双拼的分组键盘不认 u 按成 ü 的键，用户 2026-11-03 定；0.6.1 起拼音的九键、14 键、18 键纠按偏的键，用户 2026-11-14 定；双拼的 18 键、14 键、九键和注音全键盘也纠，061-neighbour-groups；注音九键也纠，用户 2026-11-16 定：按准打的句子偶尔会被改错，按在键边上多半是按偏了）。
-- **JVM**：`SettingsUatTest.everyInputMethodsPageAndTheSharedOnes`（说明就是这一句，没有不适用）、`GroupedShuangpinSegmenterTest.noSlipIsReadNotEvenUTypedWithTheKeyOfU`（三个方案在 18、14、九键上都不读错拼，全键盘的 `jv` 仍是 ju）；设备上照跑。
+- **JVM**：`SettingsUatTest.everyInputMethodsPageAndTheSharedOnes`（说明就是这一句，没有不适用）、Rust `no_slip_is_read_not_even_u_typed_with_the_key_of_u`（三个方案在 18、14、九键上都不读错拼，全键盘的 `jv` 仍是 ju）；设备上照跑。
 
 ### ST-136 [P1] 九键上的「纠正错拼和按偏的键」，关掉生效
 - **前提**：B0-设置；**输入法 → 拼音** 的「键盘」选「九键」。
 - **操作**：**通用输入** 看 **纠正错拼和按偏的键**；关掉它，回测试页照 T9-66 第一次打；再打开。
 - **预期**：九键用户看得到这一项、默认开、说明里不写拼音 · 九键不适用；关掉以后 9 点在靠 6 的边上不再读出 wo；打开后又读出。
-- **JVM**：`SettingsUatTest.everyInputMethodsPageAndTheSharedOnes`（说明就是这一句，没有不适用）、`InputMethodSettingsTest`（九键看得到）、`NeighbourSlipTest.theNineKeysReadADigitAsTheOneItWasTappedTowards`（关掉的切分器不读）；设备上不跑。
+- **JVM**：`SettingsUatTest.everyInputMethodsPageAndTheSharedOnes`（说明就是这一句，没有不适用）、`InputMethodSettingsTest`（九键看得到）、Rust `the_nine_keys_read_a_digit_as_the_one_it_was_tapped_towards`（关掉的切分器不读）；设备上不跑。
 
 ### ST-137 [P1] 拼音、双拼的 14 键、18 键上纠错都适用
 - **前提**：B0-设置。

@@ -154,3 +154,36 @@ impl TableRoots {
             .collect()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::table::TableOptions;
+
+    // @Uat("TBL-80")
+    #[test]
+    fn wubi98_has_its_own_key_names_and_roots() {
+        let roots = TableRoots::wubi98();
+        let name = |k: u8| String::from_utf16(&roots.names[&(k as u16)]).unwrap();
+        // 86's but for X: 幺, not 纟
+        assert_eq!((b'a'..=b'y').map(name).collect::<String>(), "工子又大月土王目水日口田山已火之金白木禾立女人幺言");
+        assert_eq!((roots.names.len(), roots.all.len()), (25, 25));
+        let of = |k: u8| &roots.all[&(k as u16)];
+        assert!((b'a'..=b'y').all(|k| of(k)[0] == roots.names[&(k as u16)]));
+        let mut all: Vec<&Text> = roots.all.values().flatten().collect();
+        let n = all.len();
+        all.sort();
+        all.dedup();
+        assert_eq!(all.len(), n);
+        // where 98 moved a root: 力 to E, 几 to W, 广 to O, 乃 to B
+        for (k, root) in [(b'e', "力"), (b'w', "几"), (b'o', "广"), (b'b', "乃")] {
+            assert!(of(k).contains(&u16s(root)), "{root}");
+        }
+        assert_eq!(TableOptions::wubi98().roots, Some(roots));
+        assert_eq!(TableOptions::wubi_pinyin98().roots, Some(roots));
+        assert_eq!(
+            TableOptions { roots: None, ..TableOptions::wubi98() },
+            TableOptions { roots: None, ..TableOptions::wubi() }
+        );
+    }
+}
