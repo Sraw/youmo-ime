@@ -89,7 +89,8 @@ class MergedDictionaryKilledTest {
         val mark = failedMark
         val twice = mark.readText()
         MergedDictionary.refresh(dictionaries)!!.get()
-        assertNull(MergedDictionary.current(dictionaries).file)
+        // queuing none: one still waiting would leave the refresh below null
+        assertNull(MergedDictionary.current(dictionaries, compiles = false).file)
         assertTrue(MergedDictionary.pending(dictionaries))
         // other sources are no longer what failed
         val other = source("other", "搭子 da'zi 0.0\n")
