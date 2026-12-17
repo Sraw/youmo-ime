@@ -54,7 +54,7 @@ class PreeditComponent(private val floats: Boolean = false) : TypedComponent<Pre
 
     private var shown = ""
 
-    /** No code, nor a line to tap: the input method's name for a moment, or a prompt before anything is typed. */
+    /** No code here, nor a line to tap: the input method's name for a moment, or a prompt, also while its code is in the app's field. */
     var label = false
         private set
 

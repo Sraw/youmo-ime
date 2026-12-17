@@ -1578,7 +1578,7 @@ height. Docked the service's touchable insets become a region, the keyboard's ba
 (`InputView.codeStripRegion`), the content insets still the keyboard's top so the app never moves;
 floating, the strip is added to the keyboard's region. The undo chip keeps off it
 (`UndoChipPlacement` `stripTop` / `strip`) while it holds a code. With none (`PreeditComponent.label`: the input
-method's name, up for a second after a switch) the chip stays, its button under the finger going for it, and the strip
+method's name, up for a second after a switch, or a prompt, quick input's for one, whose code is in the app's field) the chip stays, its button under the finger going for it, and the strip
 makes way (`notice_place::label_top`): at its usual place beside a short chip, past a wide one, hidden with no room there. The physical keyboard's `CandidatesView` is unaffected.
 
 The row also says what a field took and never wrote (`FcitxInputMethodService.keptLine`, `RustEditing.kept` timing and writing it, woken by a `MainWake`, put after the

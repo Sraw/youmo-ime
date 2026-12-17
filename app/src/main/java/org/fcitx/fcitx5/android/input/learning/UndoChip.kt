@@ -94,7 +94,7 @@ class UndoChip(
     var at: UndoChipPlacement.Box? = null
         private set
 
-    /** Told as [at] comes or goes. */
+    /** Told as [at] comes, moves or goes. */
     var placed: () -> Unit = {}
 
     private val timeout = Runnable { dismiss(animated = true) }
@@ -181,6 +181,7 @@ class UndoChip(
         windowTop = to.top
         at = box(to, row)
         shown.update(windowLeft, windowTop, windowWidth, windowHeight)
+        placed()
     }
 
     private fun box(to: UndoChipPlacement.Place, row: View) =
