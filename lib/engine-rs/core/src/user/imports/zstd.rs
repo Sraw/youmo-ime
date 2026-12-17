@@ -967,4 +967,51 @@ mod tests {
         assert_eq!(xxh64(b"", 0, 0) as u64, 0xEF46DB3751D8E999);
         assert_eq!(xxh64(b"abc", 0, 3) as u64, 0x44BC2CF5AD770999);
     }
+
+    const BLOCK: usize = MAX_BLOCK as usize;
+
+    // a frame of one block after another, each with its kind, size and body, no size or checksum said
+    fn frame(blocks: &[(u32, usize, &[u8])]) -> Vec<u8> {
+        let mut out = vec![0x28, 0xB5, 0x2F, 0xFD, 0, 0x58];
+        for (i, (kind, size, body)) in blocks.iter().enumerate() {
+            let header = (*size as u32) << 3 | kind << 1 | u32::from(i + 1 == blocks.len());
+            out.extend_from_slice(&header.to_le_bytes()[..3]);
+            out.extend_from_slice(body);
+        }
+        out
+    }
+
+    // [blocks] blocks, each [size] bytes of 7
+    fn repeated(blocks: usize, size: usize) -> Vec<u8> {
+        frame(&vec![(1, size, &[7][..]); blocks])
+    }
+
+    // x, then a match of [length] of it, each table one code repeated
+    fn matched(length: usize) -> Vec<u8> {
+        let more = (length - 65539).to_le_bytes();
+        let body = [0x08, b'x', 1, 0x54, 1, 0, 52, more[0], more[1], 1];
+        frame(&[(2, body.len(), &body)])
+    }
+
+    fn read(data: &[u8]) -> Result<Vec<u8>, String> {
+        decompress(data, 0, MAX_OUTPUT).map_err(|e| e.0)
+    }
+
+    #[test]
+    fn skippable_frames_are_skipped() {
+        let skippable = [0x5A, 0x2A, 0x4D, 0x18, 3, 0, 0, 0, 1, 2, 3];
+        let data = [&skippable[..], &repeated(1, 5), &skippable].concat();
+        assert_eq!(read(&data), Ok(vec![7; 5]));
+    }
+
+    // a few bytes of an imported file must not fill the memory
+    #[test]
+    fn a_few_bytes_make_no_more_than_a_block_and_a_dictionary_may() {
+        assert_eq!(read(&repeated(2, BLOCK)), Ok(vec![7; 2 * BLOCK]));
+        assert!(read(&repeated(1, BLOCK + 1)).is_err());
+        assert_eq!(read(&matched(BLOCK - 1)), Ok(vec![b'x'; BLOCK]));
+        assert!(read(&matched(BLOCK)).is_err_and(|e| e.contains("block makes more than")));
+        // counted before any of it is made
+        assert!(read(&repeated(1025, BLOCK)).is_err_and(|e| e.contains("output past")));
+    }
 }

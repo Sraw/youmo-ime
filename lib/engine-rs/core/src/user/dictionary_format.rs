@@ -839,6 +839,7 @@ fn weight_of(v: f64) -> Weight {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::cell::Cell;
 
     fn analysed(bytes: &[u8], out: &mut Vec<String>, knows: &[(&str, &str)]) -> Analysis {
         let mut guess = |texts: &[String]| -> Result<HashMap<String, Option<String>>, GuessFailure> {
@@ -888,5 +889,62 @@ mod tests {
         // the words alone the file's most, though a line has pinyin: held to the guess as before
         let most = [ALONE.repeat(30), line(&words[0])].concat();
         assert_eq!(analysed(&most, &mut Vec::new(), &[]), Analysis::Refused(Reason::Mismatch));
+    }
+
+    // a guess that fails says nothing of a GBK file's encoding
+    #[test]
+    fn a_guess_that_fails_skips_its_words_and_is_no_mismatch() {
+        let mut guess = |_: &[String]| Err(GuessFailure::Failed);
+        // 你好 and 幽默 in GBK
+        let mut open = || Ok(Box::new(&b"\xc4\xe3\xba\xc3\n\xd3\xc4\xc4\xac\n"[..]) as Box<dyn io::Read>);
+        let options = Options { guess: Some(&mut guess), ..Default::default() };
+        let Analysis::Detected(d) = analyse(&mut open, options).expect("read") else { panic!("refused") };
+        assert_eq!((d.charset, d.words, d.unguessed), (Charset::Gb18030, 0, 2));
+    }
+
+    #[test]
+    fn a_cancel_stops_a_file_read_again_as_gbk_while_the_bar_stands_still() {
+        let mut bytes = ("# ".to_string() + &"-".repeat(1000) + "\n").repeat(3 << 10).into_bytes();
+        bytes.extend([0xC4, 0xE3, b' ', b'n', b'i', b'\n']); // 你, no UTF-8
+        let (opens, left) = (Cell::new(0), Cell::new(0));
+        struct Counted<'a>(&'a [u8], &'a Cell<usize>);
+        impl io::Read for Counted<'_> {
+            fn read(&mut self, to: &mut [u8]) -> io::Result<usize> {
+                let n = io::Read::read(&mut self.0, to)?;
+                self.1.set(self.0.len());
+                Ok(n)
+            }
+        }
+        let mut told = Vec::new();
+        let mut open = || -> io::Result<Box<dyn io::Read + '_>> {
+            opens.set(opens.get() + 1);
+            Ok(Box::new(Counted(&bytes, &left)))
+        };
+        // cancelled once the second reading is heard of, where the first left the bar
+        let mut first = None;
+        let mut progress = |p: f32| {
+            let reading = *first.get_or_insert(opens.get());
+            told.push(p);
+            if opens.get() == reading { Ok(()) } else { Err(Cancelled) }
+        };
+        let options = Options { size: bytes.len() as u64, progress: Some(&mut progress), ..Options::default() };
+        assert!(matches!(analyse(&mut open, options), Err(AnalyseError::Cancelled)));
+        assert!(left.get() > bytes.len() / 2, "{} left", left.get());
+        assert!(told.len() > 2 && told.is_sorted(), "{told:?}");
+    }
+
+    // in a small stack, where a call per mark would overflow
+    #[test]
+    fn many_block_marks_are_read_in_a_small_stack() {
+        let text = "你好 ni'hao\n".repeat(5) + &"! ".repeat(2000) + "你好 ni'hao\n";
+        let read = std::thread::Builder::new().stack_size(64 << 10).spawn(move || {
+            let mut open = || Ok(Box::new(text.as_bytes()) as Box<dyn io::Read>);
+            analyse(&mut open, Options::default()).expect("read")
+        });
+        let d = match read.unwrap().join().unwrap() {
+            Analysis::Detected(d) => d,
+            Analysis::Refused(r) => panic!("{r:?}"),
+        };
+        assert_eq!((d.words, d.text_only), (5, 1));
     }
 }

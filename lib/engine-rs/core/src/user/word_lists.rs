@@ -694,3 +694,283 @@ fn split(spelling: &str, count: usize) -> Option<Vec<String>> {
     }
     Some(out)
 }
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use crate::platform::StdFiles;
+    use crate::user::fixture::entry;
+    use std::fs;
+    use std::os::unix::fs::symlink;
+    use std::path::PathBuf;
+    use std::sync::Mutex;
+
+    struct Disk(PathBuf);
+
+    impl Disk {
+        fn new(name: &str) -> Disk {
+            let dir = std::env::temp_dir().join(format!("youmo-word-lists-{}-{name}", std::process::id()));
+            let _ = fs::remove_dir_all(&dir);
+            fs::create_dir_all(dir.join("lists")).unwrap();
+            Disk(dir)
+        }
+
+        fn at(&self, name: &str) -> PathBuf {
+            self.0.join("lists").join(name)
+        }
+
+        fn text(&self, name: &str) -> String {
+            fs::read_to_string(self.at(name)).unwrap()
+        }
+
+        // in a list's place what no read takes for a file, yet a rename could go over
+        fn unreadable(&self, name: &str) {
+            symlink(&self.0, self.at(name)).unwrap();
+        }
+
+        fn lists(&self) -> (WordLists, Told) {
+            let told = Told::default();
+            let t = told.0.clone();
+            let dir = Arc::new(StdFiles::new(self.0.join("lists")));
+            let on_error = move |e: io::Error| t.lock().unwrap().push(e.get_ref().is_some_and(|r| r.is::<Unsaved>()));
+            (WordLists::new(Some(dir), Arc::new(on_error)), told)
+        }
+    }
+
+    impl Drop for Disk {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    // each error told: whether it is said on the keyboard, as a change not kept
+    #[derive(Default)]
+    struct Told(Arc<Mutex<Vec<bool>>>);
+
+    impl Told {
+        fn all(&self) -> Vec<bool> {
+            self.0.lock().unwrap().clone()
+        }
+    }
+
+    // @Uat("WD-48")
+    #[test]
+    fn a_list_the_disk_refuses_is_kept_in_memory_and_said() {
+        let disk = Disk::new("refused");
+        fs::remove_dir(disk.0.join("lists")).unwrap();
+        fs::write(disk.0.join("lists"), "").unwrap();
+        let (mut lists, told) = disk.lists();
+        assert!(lists.add(&entry("你好", "ni hao")));
+        assert_eq!(lists.added_words(), [entry("你好", "ni hao")]);
+        assert_eq!(told.all(), [true]);
+    }
+
+    #[test]
+    fn a_list_that_cannot_be_renamed_in_leaves_no_temp_file() {
+        let disk = Disk::new("renamed");
+        let (mut lists, told) = disk.lists();
+        fs::create_dir(disk.at(ADDED)).unwrap();
+        assert!(lists.add(&entry("你好", "ni hao")));
+        assert_eq!(told.all(), [true]);
+        assert!(!disk.at("words.added.new").exists());
+    }
+
+    #[test]
+    fn a_list_that_did_not_read_is_not_written_over_and_the_other_still_is() {
+        let disk = Disk::new("unread");
+        disk.unreadable(ADDED);
+        let (mut lists, told) = disk.lists();
+        assert_eq!(told.all(), [false]);
+        assert!(lists.add(&entry("你好", "ni hao")));
+        assert_eq!(lists.added_words(), [entry("你好", "ni hao")]);
+        assert_eq!(told.all(), [false, true]);
+        assert!(disk.at(ADDED).is_symlink() && !disk.at("words.added.new").exists());
+        assert!(lists.block(&entry("拟", "ni")));
+        assert_eq!(disk.text(BLOCKED), "拟 ni\n");
+        assert_eq!(told.all().len(), 2);
+    }
+
+    // or a later start, which reads it, brings its words back
+    // @Uat("WD-25")
+    #[test]
+    fn a_clear_deletes_a_list_that_did_not_read_or_says_it_could_not() {
+        let disk = Disk::new("clear");
+        disk.unreadable(ADDED);
+        let (mut lists, told) = disk.lists();
+        lists.clear();
+        assert!(!disk.at(ADDED).is_symlink());
+        assert!(lists.add(&entry("拟", "ni")));
+        assert_eq!(disk.text(ADDED), "拟 ni\n");
+        assert_eq!(told.all(), [false]);
+
+        let disk = Disk::new("clear-not");
+        fs::create_dir_all(disk.at(ADDED).join("x")).unwrap();
+        let (mut lists, told) = disk.lists();
+        lists.clear();
+        assert_eq!(told.all(), [false, true]);
+        // and is still not written over
+        assert!(lists.add(&entry("拟", "ni")));
+        assert_eq!(told.all(), [false, true, true]);
+        assert!(disk.at(ADDED).join("x").exists());
+    }
+
+    // @Uat("VO-59")
+    #[test]
+    fn the_words_voice_always_puts_in_stay_marked_where_the_added_list_did_not_read() {
+        let disk = Disk::new("marks");
+        let (mut lists, _) = disk.lists();
+        lists.add(&entry("攻势", "gong shi"));
+        assert!(lists.set_voice_always("攻势", true));
+        fs::rename(disk.at(ADDED), disk.at("aside")).unwrap();
+        disk.unreadable(ADDED);
+        disk.lists();
+        fs::rename(disk.at("aside"), disk.at(ADDED)).unwrap();
+        assert_eq!(disk.lists().0.voice_always(), ["攻势"]);
+    }
+    #[test]
+    fn a_line_this_build_does_not_read_is_kept_through_a_change() {
+        let disk = Disk::new("unknown");
+        fs::write(disk.at(BLOCKED), "拟 ni\n你好 ni'hao 1.5 later\n").unwrap();
+        let (mut lists, _) = disk.lists();
+        assert_eq!(lists.blocked_words(), [entry("拟", "ni")]);
+        assert!(lists.block(&entry("好", "hao")) && !lists.block(&entry("好", "hao")));
+        assert_eq!(disk.text(BLOCKED), "拟 ni\n好 hao\n你好 ni'hao 1.5 later\n");
+        assert!(lists.unblock(&entry("拟", "ni")));
+        assert_eq!(disk.lists().0.blocked_words(), [entry("好", "hao")]);
+    }
+
+    // a later build's block would come back with the line
+    // @Uat("WD-25")
+    #[test]
+    fn a_clear_empties_the_lists_and_the_lines_that_do_not_read() {
+        let disk = Disk::new("cleared");
+        fs::write(disk.at(ADDED), "你好 ni'hao\n幽默 you'mo 2 later\n").unwrap();
+        fs::write(disk.at(BLOCKED), "你好 ni'hao 1.5 later\n").unwrap();
+        let (mut lists, _) = disk.lists();
+        assert_eq!((lists.added_words().len(), lists.blocked_words().len()), (1, 0));
+        lists.clear();
+        assert_eq!(lists.added_words(), []);
+        assert_eq!((disk.text(ADDED), disk.text(BLOCKED)), (String::new(), String::new()));
+    }
+
+    #[test]
+    fn words_put_back_go_where_they_were() {
+        let disk = Disk::new("back");
+        let (mut lists, _) = disk.lists();
+        let [a, b, c, d] = [("你", "ni"), ("好", "hao"), ("吗", "ma"), ("拟", "ni")].map(|(t, p)| entry(t, p));
+        lists.add_all(&[a.clone(), b.clone(), c.clone(), d.clone()]);
+        lists.remove_all(&[a.clone(), c.clone(), d.clone()]);
+        // past the end at the end; one still there put back by no one
+        let back = lists.put_back(&[(9, d.clone()), (2, c.clone()), (1, b.clone()), (0, a.clone())]);
+        assert_eq!(back, [a.clone(), c.clone(), d.clone()]);
+        let all = [a, b.clone(), c, d];
+        assert_eq!(lists.added_words(), all);
+        assert_eq!(disk.lists().0.added_words(), all);
+        assert_eq!(lists.put_back(&[(0, b)]), []);
+    }
+
+    // @Uat("VO-59")
+    #[test]
+    fn a_word_is_marked_for_voice_while_its_text_is_added() {
+        let gong = entry("攻势", "gong shi");
+        // [change] made where 攻势 is added and marked: what is marked after, as the files say
+        let after = |name: &str, change: &dyn Fn(&mut WordLists, &Disk)| -> Vec<String> {
+            let disk = Disk::new(name);
+            let (mut lists, _) = disk.lists();
+            lists.add(&gong);
+            assert!(lists.set_voice_always("攻势", true));
+            assert_eq!(disk.text(ADDED), "攻势 gong'shi\n", "as an older build reads it");
+            change(&mut lists, &disk);
+            disk.lists().0.voice_always()
+        };
+        let none: [&str; 0] = [];
+        assert_eq!(after("kept", &|_, _| ()), ["攻势"]);
+        assert_eq!(after("only-added", &|l, _| assert!(!l.set_voice_always("徐婧", true))), ["攻势"]);
+        assert_eq!(after("unmarked", &|l, _| assert!(l.set_voice_always("攻势", false))), none);
+        let deleted = after("deleted", &|l, _| {
+            l.remove(&gong);
+            l.add(&gong);
+        });
+        assert_eq!(deleted, none);
+        // an edit adds the edited word, then removes the old: of its reading alone, the same word still
+        let edited = |name: &str, to: Entry| {
+            after(name, &|l, _| {
+                l.add(&to);
+                l.remove(&gong);
+            })
+        };
+        assert_eq!(edited("reading", entry("攻势", "gong si")), ["攻势"]);
+        assert_eq!(edited("text", entry("功势", "gong shi")), none);
+        let cleared = after("cleared-marks", &|l, _| {
+            l.clear();
+            l.add(&gong);
+        });
+        assert_eq!(cleared, none);
+        // deleted by an older build, which leaves the marks' file
+        let older = after("older", &|_, disk| {
+            fs::write(disk.at(ADDED), "").unwrap();
+            disk.lists().0.add(&gong);
+        });
+        assert_eq!(older, none);
+        // a restore's, beside those marked or in their place: added ones alone
+        let put = |name: &str, merge: bool| {
+            after(name, &|l, _| {
+                l.add(&entry("徐婧", "xu jing"));
+                l.put_voice_always(&["徐婧".into(), "不在".into()], merge);
+            })
+        };
+        assert_eq!(put("merged", true), ["攻势", "徐婧"]);
+        assert_eq!(put("replaced", false), ["徐婧"]);
+    }
+
+    #[test]
+    fn the_lists_read_back_are_applied_to_a_model() {
+        let disk = Disk::new("applied");
+        let (mut lists, _) = disk.lists();
+        lists.add(&entry("拟好", "ni hao"));
+        lists.block(&entry("你好", "ni hao"));
+        let words = crate::user::fixture::words();
+        let mut model = words.model();
+        disk.lists().0.apply_to(&mut model);
+        assert_eq!(model.listed_texts(), ["拟好"].map(u16s));
+        assert!(model.blocks_text(&u16s("你好")) && !model.blocks_text(&u16s("你")));
+    }
+
+    #[test]
+    fn pinyin_run_together_is_split_for_a_word_not_a_sentence() {
+        let nis = |n: usize, sep: &str| super::entry(&"你".repeat(n), &format!("ni{sep}").repeat(n));
+        let read = |n: usize| Some(entry(&"你".repeat(n), "ni ".repeat(n).trim_end()));
+        assert_eq!(nis(MAX_SPLIT, ""), read(MAX_SPLIT));
+        assert_eq!(nis(MAX_SPLIT + 1, ""), None);
+        assert_eq!(nis(MAX_SPLIT + 1, " "), read(MAX_SPLIT + 1));
+        assert_eq!(super::entry("你好", &"a".repeat(100_000)), None);
+    }
+
+    #[test]
+    fn a_blocked_emoji_reads_as_its_word_whatever_its_code_points() {
+        // a keycap is an emoji, though its digit is a word's: no table hides it
+        for (emoji, word) in [("👍🏻", "hao"), ("😃", "ni hao"), ("ℹ️", "xin"), ("1️⃣", "yi")] {
+            assert_eq!(blocked_entry(emoji, word), Some(entry(emoji, word)), "{emoji}");
+            assert!(!is_wordly(emoji), "{emoji}");
+        }
+        // letters as any word: a syllable a character, or none
+        assert_eq!(blocked_entry("abc", "a'o"), None);
+        let disk = Disk::new("emoji");
+        fs::write(disk.at(BLOCKED), "👍🏻 hao\n😃 ni'hao 0\n👌 hao x\nℹ️ xin\n").unwrap();
+        let texts: Vec<Text> = disk.lists().0.blocked_words().into_iter().map(|e| e.text).collect();
+        assert_eq!(texts, ["👍🏻", "😃", "ℹ️"].map(u16s));
+    }
+
+    // a Latin candidate blocked in pinyin is written as its letters
+    // @Uat("PY-117")
+    #[test]
+    fn a_blocked_latin_word_reads_back_as_its_letters() {
+        let disk = Disk::new("latin");
+        fs::write(disk.at(BLOCKED), "hello H'E'L'L'O\niPhone I'P'H'O'N'E\n").unwrap();
+        let read = disk.lists().0.blocked_words();
+        let letters = |word: &str| {
+            Entry::new(u16s(word), word.to_uppercase().chars().map(|c| syllables().id(&c.to_string())).collect())
+        };
+        assert_eq!(read, ["hello", "iPhone"].map(letters));
+    }
+}

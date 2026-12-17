@@ -276,3 +276,24 @@ fn holds(
 fn text(cps: &BTreeSet<i32>) -> String {
     cps.iter().filter_map(|&cp| char::from_u32(cp as u32)).collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_group_held_or_let_through_clears_its_own_characters_exceptions_alone() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/user/rare-levels.data");
+        let bytes = std::fs::read(path).expect("rare-levels.data");
+        let levels = CharLevels::open(&bytes, true).expect("the levels open");
+        let one = |level| BTreeSet::from([(0x3400..0x30000).find(|&cp| levels.of(cp) == Some(level)).expect("one")]);
+        let (allowed, blocked) = (one(Level::Ext), one(Level::L3));
+        let base = RareChoice::of(true, RareChoice::default_groups(), allowed.clone(), blocked.clone());
+        let after = |change| {
+            let c = base.with(&[change], &levels).expect("applies");
+            (c.groups, c.allow, c.block)
+        };
+        assert_eq!(after(Change::Group(Level::Ext, true)), (BTreeSet::from([Level::Ext]), BTreeSet::new(), blocked));
+        assert_eq!(after(Change::Group(Level::L3, false)), (BTreeSet::from([Level::Ext]), allowed, BTreeSet::new()));
+    }
+}

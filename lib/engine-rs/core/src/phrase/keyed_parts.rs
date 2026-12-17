@@ -603,6 +603,8 @@ mod tests {
         let first = |taken: &str| p.of_typed(&[u16s(taken), typed[3..].to_vec()].concat());
         assert_eq!(first("miu'"), ["乙"]);
         assert_eq!(first("niu'"), ["甲"]);
+        // an initial taken, the rest keyed after it
+        assert_eq!(p.of_typed(&[u16s("m'"), typed[1..].to_vec()].concat()), ["乙"]);
         // and later in the input
         let later = |taken: &str| p.of_typed(&[typed[..3].to_vec(), u16s(taken)].concat());
         assert_eq!(later("niu'").len(), 2);

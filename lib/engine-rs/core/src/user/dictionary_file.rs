@@ -446,4 +446,106 @@ mod tests {
         let no_text = file(&[0, 0, 1], &[]);
         assert!(refused(&no_text).contains("empty text"));
     }
+
+    // [bytes]' sections written again, one [change]d, the checksums right: what only the checks past them can refuse
+    fn rewritten(bytes: &[u8], change: &dyn Fn(i32, &mut Vec<u8>)) -> Vec<u8> {
+        let file = DataFile::open(bytes, KIND_USER_DICTIONARY, VERSION, true).expect("a golden file");
+        let sections: Vec<(i32, Vec<u8>)> = (META..=SCORE_BOOK)
+            .map(|id| {
+                let mut section = file.section(id).unwrap().to_vec();
+                change(id, &mut section);
+                (id, section)
+            })
+            .collect();
+        container(KIND_USER_DICTIONARY, VERSION, &sections)
+    }
+
+    // a packed section's [index]th value: the width and the count first, then the values low bits first
+    fn put(b: &mut [u8], index: usize, value: i32) {
+        let width = rd32(b, 0) as usize;
+        assert!((value as u64) < 1 << width && (index + 1) * width <= 64, "{value} in {width} bits");
+        let word = u64::from_le_bytes(b[8..16].try_into().unwrap());
+        let mask = ((1u64 << width) - 1) << (index * width);
+        b[8..16].copy_from_slice(&(word & !mask | (value as u64) << (index * width)).to_le_bytes());
+    }
+
+    // words in the trie and words the base has, the scores in a book
+    fn merged() -> Vec<u8> {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/user/merged.ymd");
+        let bytes = std::fs::read(path).expect("parity/user/merged.ymd");
+        let f = DictionaryFile::open(&bytes, true).expect("a golden file");
+        assert!(0 < f.trie_words && f.trie_words < f.size && !f.linear);
+        bytes
+    }
+
+    fn refused(b: &[u8]) -> String {
+        DictionaryFile::open(b, true).err().map(|e| e.0).unwrap_or_default()
+    }
+
+    #[test]
+    fn a_file_whose_checksums_hold_but_whose_indexes_do_not_is_refused() {
+        let bytes = merged();
+        assert_eq!(refused(&rewritten(&bytes, &|_, _| {})), "");
+        type Change = fn(&mut Vec<u8>);
+        let rows: [(&str, i32, Change); 8] = [
+            ("of other syllables", META, |b| {
+                let meta = String::from_utf8(std::mem::take(b)).unwrap();
+                *b = meta.replace("\nsyllableChecksum=", "\nsyllableChecksum=1").into_bytes();
+            }),
+            ("text buckets", TEXT_BUCKETS, |b| {
+                let low = (rd32(b, 0) as usize * rd32(b, 4) as usize).div_ceil(64);
+                b[16 + 8 * low..24 + 8 * low].fill(0);
+            }),
+            // a place past the words, the index every read of a text follows
+            ("text places", TEXT_PLACES, |b| {
+                let widest = (1 << rd32(b, 0)) - 1;
+                put(b, 0, widest);
+            }),
+            // node 1's, as the root has none
+            ("node syllables", NODE_SYLLABLE, |b| put(b, 1, syllables().count() as i32)),
+            ("node words", WORD_START, |b| b[8..16].fill(0xff)),
+            ("children", FIRST_CHILD, |b| b[8..16].fill(0)),
+            ("syllables", SYLLABLES, |b| b[..2].copy_from_slice(&i16::MAX.to_le_bytes())),
+            ("score codes", SCORES, |b| b[..2].copy_from_slice(&i16::MAX.to_le_bytes())),
+        ];
+        for (why, section, change) in rows {
+            let bad = rewritten(&bytes, &|id, b| {
+                if id == section {
+                    change(b);
+                }
+            });
+            let said = refused(&bad);
+            assert!(said.ends_with(why) || said.contains(&format!(": {why}: ")), "{why}: {said}");
+        }
+    }
+
+    #[test]
+    fn a_file_cut_short_damaged_of_another_kind_or_of_the_version_before_is_refused() {
+        let bytes = merged();
+        assert!(!refused(&bytes[..bytes.len() - 4]).is_empty());
+        let mut bad = bytes.clone();
+        let at = bad.len() - 3;
+        bad[at] = bad[at].wrapping_add(1);
+        assert!(!refused(&bad).is_empty());
+        assert!(!refused("幽默 you'mo\n".repeat(20).as_bytes()).is_empty());
+        let former = container(KIND_USER_DICTIONARY, VERSION - 1, &[]);
+        assert!(refused(&former).contains("version 1"), "{}", refused(&former));
+    }
+
+    // opened unchecked, as a file this build compiled is: a word before the root's or a root whose parent is none
+    #[test]
+    fn a_reading_walked_up_in_an_unchecked_damaged_file_ends() {
+        let bytes = merged();
+        for (section, value) in [(WORD_START, 1), (FIRST_CHILD, 2)] {
+            let bad = rewritten(&bytes, &|id, b| {
+                if id == section {
+                    put(b, 0, value);
+                }
+            });
+            let f = DictionaryFile::open(&bad, false).expect("not checked");
+            for p in 0..f.size {
+                assert_eq!(f.syllables(p).len() as i32, f.length(p), "{section} {p}");
+            }
+        }
+    }
 }
