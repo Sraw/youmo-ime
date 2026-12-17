@@ -158,6 +158,10 @@ impl TableRoots {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::runtime::factory::table_options;
+    use crate::runtime::im;
+    use crate::runtime::settings::{EngineSettings, TableSettings};
+    use crate::runtime::shelf::table_method;
     use crate::table::TableOptions;
 
     // @Uat("TBL-80")
@@ -185,5 +189,33 @@ mod tests {
             TableOptions { roots: None, ..TableOptions::wubi98() },
             TableOptions { roots: None, ..TableOptions::wubi() }
         );
+    }
+
+    #[test]
+    fn wubi86_has_a_name_and_roots_on_each_key_and_no_root_on_two() {
+        let roots = TableRoots::wubi86();
+        let names: Vec<Text> = (b'a'..=b'y').map(|k| roots.names[&(k as u16)].clone()).collect();
+        assert_eq!(names.concat(), u16s("工子又大月土王目水日口田山已火之金白木禾立女人纟言"));
+        assert!((b'a'..=b'y').zip(&names).all(|(k, n)| roots.all[&(k as u16)][0] == *n));
+        let mut all: Vec<&Text> = roots.all.values().flatten().collect();
+        let n = all.len();
+        all.sort();
+        all.dedup();
+        assert_eq!((all.len(), roots.names.len(), roots.all.len()), (n, 25, 25));
+    }
+
+    #[test]
+    fn the_key_labels_set_hold_only_where_the_table_has_roots() {
+        let labels = |im: &str, set: &str| {
+            let method = table_method(im).expect("a table");
+            let mut s = EngineSettings::default();
+            let own = TableSettings { key_labels: Some(set.into()), ..TableSettings::default() };
+            s.tables.insert(method.group.into(), own);
+            table_options(method, &s).key_labels
+        };
+        assert_eq!(labels(im::WUBI, "Roots"), KeyLabels::Roots);
+        assert_eq!(labels(im::CANGJIE, "None"), KeyLabels::None);
+        assert_eq!(labels(im::WUBI, "Big"), TableOptions::wubi().key_labels);
+        assert_eq!(labels(im::ERBI, "Roots"), KeyLabels::None);
     }
 }

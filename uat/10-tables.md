@@ -122,7 +122,7 @@
 - **前提**：B0-五笔。空框。
 - **操作**：逐字连着打三遍「汪小明」（i g 空格、i h 空格、j e 空格，共九个字），不停，接着点 ⌫ 7 次，再点 j e 空格，手离开键等 2 秒，看框和键盘上方；清空框，再逐字打三遍「汪小明」，手离开键等 1 秒，看提示条（截图）。
 - **预期**：删回去以后框里是「汪小明」（不丢字、不多字，没有出错的提示），提示条不给「汪小明」：删掉的字越过了这一段记下的开头，只知道最后打的「小」「明」。打满九个字停下时提示条给「记住：汪小明 iije」，只给最后一段，不给九个字的整串，也不给四个字以上的。滑行输入开着时，从下一个字的首键滑出的一笔顶上前面点出的码，那个字照样算进这一段，⌫ 删掉滑出的那个字后接着打的仍接得上；滑出来的字结束这一段（只在 JVM 上断言）。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/table-session`；设备上跑（打、删、看提示条）。
+- **JVM**：Rust `a_long_run_offers_its_end_and_characters_deleted_leave_it`（长串只给最后一段、删掉的字离开这一段）、`what_ends_a_run_or_is_no_word_is_not_offered`（滑行）；设备上跑（打、删、看提示条）。
 
 ### TBL-11h [P1] 记住后切到别的输入法再点撤销
 <!-- learning: U-28 -->
@@ -136,7 +136,7 @@
 - **前提**：B0-五笔，**通用输入** 里打开 **空格上屏联想词**。空框。
 - **操作**：照 TBL-11 点提示条记住「汪小明」，等 1 秒，看候选栏（截图），点空格，看框。清空框，点 q g y i 选「鲸」，点 l f q v（「园」），停一下，点提示条上的「鲸园 qglf」，再点 **撤销**，等 1 秒，看候选栏（截图），点空格，看框。
 - **预期**：点了「记住」以后、点了「撤销」以后，候选栏都是联想，第一个联想词画成首选的样子；空格上屏的就是画成首选的那个：框里是「汪小明」加它、「鲸园」加它，后面没有空格。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/table-session`；设备上跑。
+- **JVM**：Rust `a_space_takes_the_word_drawn_first_after_a_remembered_word_and_after_its_undo`、`a_tap_off_the_bar_counts_for_the_space_only_if_it_wrote`；设备上跑。
 
 ### TBL-12 [P1] 你的词进码表的唯一码，这个码不再自动上屏
 <!-- learning: D8 -->
@@ -185,7 +185,7 @@
 - **前提**：B0-五笔。
 - **操作**：点 z，再点 n i，长按「你」看菜单，选 **屏蔽**，确认；清空，再点 z n i；然后在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复「你」，再点 z n i。
 - **预期**：菜单里有 **屏蔽**，没有 **固定首位**；屏蔽后反查 ni 没有「你」（全拼里也没有）；恢复后又有。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/engine-ops`；设备上跑过（2026-11-08，emulator-5574）。
+- **JVM**：Rust `a_word_looked_up_is_blocked_by_the_pinyin_that_found_it`（屏蔽交给拼音）、`cargo test` 的金样 `lib/engine-rs/parity/engine`（菜单给哪几项、屏蔽的范围）；设备上跑过（2026-11-08，emulator-5574）。
 
 ### TBL-18 [P1] 二笔的 [ 拼音反查
 - **前提**：B0-二笔（添加"二笔"并切到它）。
@@ -386,7 +386,7 @@
 - **前提**：B0-笔画。空框。
 - **操作**：点 丨 乛，记下候选的前三个；点第三个；删光，再点 丨 乛 看候选，再点同一个字；删光，再点 丨 乛 看候选。然后到 **输入法 → 笔画** 的齿轮关掉 **调频**，回到测试页点 丨 乛。
 - **预期**：选一次后这个字排第二（第一个不变），连着选两次后排第一；关掉调频后前三个和第一次看到的一样（学到的不删，只是不用）。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/stroke-session`；设备上照跑。
+- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/stroke-session`（调频的顺序、关掉调频）、Rust `a_pick_under_a_wildcard_is_not_learned_under_it`；设备上照跑。
 
 ### TBL-68 [P1] 笔画中间九个键的长按、上滑、角标和九键同一位置的键一样；打字时上滑选候选
 - **前提**：B0-笔画。空框。
@@ -507,4 +507,4 @@
 - **前提**：B0-笔画。**用户词库** 里手动加一个词「大小天下人文方」（拼音随意）。
 - **操作**：回测试页切到笔画，点 丨 分词 丿 分词 丿 分词 乛 分词 一 分词 丿 分词 丨（键名 s split p split p split z split h split p split s），看第一页；重输。再按「大小天下人文方」每个字的第一笔分词打（一 分词 丨 分词 一 分词 一 分词 丿 分词 丶 分词 丶，键名 h split s split h split h split p split n split n），看第一页。再在分词后连按十二次以上 一 分词，看候选栏上方的笔画。
 - **预期**：第一次第一页有「中华人民共和国」；第二次第一页有「大小天下人文方」；笔画最多十二段，第十二段以后再点 分词 不再加段。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/stroke-session`；设备上照跑。
+- **JVM**：Rust `the_users_words_lead_the_most_typed_first_read_anew_as_they_change`（手动加的词、打过的词）、`cargo test` 的金样 `lib/engine-rs/parity/stroke-session`（最多十二段）和 `lib/engine-rs/parity/stroke`（长词）；设备上照跑。
