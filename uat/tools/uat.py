@@ -5477,19 +5477,67 @@ def test_functions(repo):
     return out
 
 
-def jvm_name_problems(lines, functions):
-    """the `Class.method` names of the **JVM** lines [lines] {id: line} that are no test in [functions]: the
-    line is the only list of a case's tests that is not its @Uat, so a test renamed or deleted must show;
-    a name ending in … is a prefix"""
+def test_classes(repo):
+    """the test classes under [repo], Kotlin's and the other platforms': a file's own name too, as a top-level test's class"""
+    out = set()
+    for dp, dirs, files in os.walk(repo):
+        dirs[:] = [d for d in dirs if d not in ("build", "node_modules", ".git", ".gradle", "target")]
+        for f in files:
+            if f.endswith((".kt", ".swift", ".ets", ".cpp", ".cc")):
+                found = re.findall(r"\b(?:class|TEST|TEST_F)\b[ (]+(\w+)", open(os.path.join(dp, f), encoding="utf-8").read())
+                out.update(c for c in [f.rsplit(".", 1)[0], *found] if TEST_CLASS_RE.fullmatch(c))
+    return out
+
+
+def rust_functions(repo):
+    """the names of every Rust function under [repo]"""
+    out = set()
+    for dp, dirs, files in os.walk(os.path.join(repo, "lib")):
+        dirs[:] = [d for d in dirs if d not in ("build", "target")]
+        for f in files:
+            if f.endswith(".rs"):
+                out.update(re.findall(r"\bfn\s+(\w+)", open(os.path.join(dp, f), encoding="utf-8").read()))
+    return out
+
+
+TEST_CLASS_RE = re.compile(r"[A-Z]\w*Tests?")
+# a test named without its class (its dot kept or not), or in Rust: shorter names are the code's own
+CAMEL_TEST_RE = re.compile(r"\.?([a-z]+(?:[A-Z][a-z0-9_]*){4,}…?)")
+SNAKE_TEST_RE = re.compile(r"(?:\w+::)*([a-z0-9]+(?:_[a-z0-9]+){3,}…?)")
+
+
+def jvm_name_problems(lines, functions, rust=frozenset()):
+    """the names on the **JVM** lines [lines] {id: line} that are no test: `Class.method` and a long camelCase name
+    in [functions], a long snake_case one in [rust]; the line is the only list of a case's tests that is not its @Uat,
+    so a test renamed or deleted must show; a name ending in … is a prefix"""
     out = []
     for cid, line in sorted(lines.items()):
-        for name in JVM_NAME_RE.findall(line):
-            if "." in name and re.match(r"[A-Z]\w*\.", name):
-                name = name.rsplit(".", 1)[-1]   # Outer.Inner.method
-            found = any(f.startswith(name[:-1]) for f in functions) if name.endswith("…") else name in functions
+        for quoted in re.findall(r"`([^`]+)`", line):
+            kotlin = JVM_NAME_RE.fullmatch(f"`{quoted}`")
+            camel, snake = CAMEL_TEST_RE.fullmatch(quoted), SNAKE_TEST_RE.fullmatch(quoted)
+            if kotlin:
+                name, known = kotlin.group(1), functions
+                if "." in name and re.match(r"[A-Z]\w*\.", name):
+                    name = name.rsplit(".", 1)[-1]   # Outer.Inner.method
+            elif camel:
+                name, known = camel.group(1), functions
+            elif snake:
+                name, known = snake.group(1), rust
+            else:
+                continue
+            found = any(f.startswith(name[:-1]) for f in known) if name.endswith("…") else name in known
             if not found:
                 out.append(f"{cid}: its **JVM** line names {name}, which is no test")
     return out
+
+
+def class_name_problems(texts, classes):
+    """the test classes a case's text {file: text} names that are not in [classes]"""
+    return [f"{f}:{n}: names {name}, which is no test class"
+            for f, text in sorted(texts.items())
+            for n, line in enumerate(text.splitlines(), 1)
+            for quoted in re.findall(r"`([^`]+)`", line)
+            for name in re.findall(rf"\b{TEST_CLASS_RE.pattern}\b", quoted) if name not in classes]
 
 
 def counts_line(n):
@@ -5501,11 +5549,14 @@ def counts_line(n):
             f"在别处跑 {elsewhere} 条（" + "、".join(f"{v} {n[k]}" for k, v in ELSEWHERE.items()) + "）。")
 
 
+CASES_RE = re.compile(r"\d\d-.*\.md$")
+
+
 def md_index():
     """({id: "P0"…}, {id: its **JVM** lines}) of every uat/*.md"""
     priority, lines = {}, {}
     for f in sorted(os.listdir(UAT)):
-        if not re.match(r"\d\d-.*\.md$", f):
+        if not CASES_RE.match(f):
             continue
         cur = None
         for line in open(os.path.join(UAT, f), encoding="utf-8"):
@@ -5526,7 +5577,9 @@ def cmd_counts(a):
     everywhere = {c.id for c in CASES.values() if set(c.platforms) == set(PLATFORMS)}
     n, problems = tally({c.id: c.needs for c in CASES.values()}, priority, set(lines), everywhere,
                         ios_uat_tests(IOS_UAT_ROOTS), harmony_uat_tests(HARMONY_UAT_ROOTS))
-    problems += jvm_name_problems(lines, test_functions(REPO))
+    problems += jvm_name_problems(lines, test_functions(REPO), rust_functions(REPO))
+    texts = {f: open(os.path.join(UAT, f), encoding="utf-8").read() for f in os.listdir(UAT) if CASES_RE.match(f)}
+    problems += class_name_problems(texts, test_classes(REPO))
     problems += platform_problems(CASES.values())
     line = counts_line(n)
     print(line)
