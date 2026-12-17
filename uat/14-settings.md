@@ -792,7 +792,7 @@
 ### ST-108 [P0] 0.5.2 备份导入后长按照旧
 - **前提**：0.5.2 导出的备份（`popup_overrides` 是 `q ! 1 Q` 和 `, 。 ？` 两行，`t9_symbols` 是 `1 . ,`）。和 JVM 测试用的是同一份数据；uat/fixtures 里没有 0.5.2 的备份，设备上跑要先在 0.5.2 上照这些设好再导出。
 - **操作**：**备份与恢复** 导入这份备份，重启 App；长按全键盘 q、各键盘的 ，、九键 1；打开 **按键字符和快捷键 → 功能键**。
-- **预期**：q 弹出 `! 1 Q`；所有键盘的 ， 弹出 `。？`；九键 1 的符号是 `. ,`（按中英文标点转换显示）；功能键里 ， 有"改过"的描边。0.5 给符号面板格子设的长按不再生效（lib/engine-rs 的 parity/keys 金样管）。
+- **预期**：q 弹出 `! 1 Q`；所有键盘的 ， 弹出 `。？`；九键 1 的符号是 `. ,`（按中英文标点转换显示）；功能键里 ， 有"改过"的描边。0.5 给符号面板格子设的长按不再生效（Rust `the_long_presses_of_older_versions_migrate` 管）。
 - **JVM**：app `KeyListsUpgradeTest.v052sLongPressesMoveOverAndTheOldOnesStay`、`.aBackupImportedIsMigratedAtTheStartAfterOr0_6sKept`。
 
 ### ST-109 [P1] 数字键盘的键能在编辑器里改
@@ -1024,7 +1024,7 @@
 - **前提**：B0-设置；导入 `uat-qwerty-1.0.layout` 时用在了拼音上；debug 构建（`run-as` 删文件）。
 - **操作**：确认拼音的 a 打出「哈哈」；`adb shell run-as <包名> rm files/layouts/uat-qwerty.xml`；到测试页用拼音点 a；看 **输入法 → 拼音 → 键盘**。
 - **预期**：文件删掉后拼音画全键盘（a 打 a），不崩；拼音的 **键盘** 写「uat-qwerty（读不出，暂用 全键盘）」，选择没被改掉（文件放回来就又用它）。（在 **键盘** 或 ⋯ 里选「全键盘」就存下全键盘，⋯ 里勾着的正是全键盘也一样；三个平台一样：JVM 测。）
-- **JVM**：`CustomKeyboardTest.theKeyboardsListAndTheSettingsOfferItAndSayWhereItIsGone`（含选全键盘存下）、Rust `layout_page::the_full_keyboard_picked_over_a_layout_whose_file_is_gone_is_stored`（iOS 用它）、鸿蒙 `Layouts.test.ets` 的 `theFullKeyboardPickedOverALayoutWhoseFileIsGoneIsStored`、`CustomKeyboardTest.oneRefusedAsItIsReadDrawsItsBaseTheChoiceKept`（按这一版规则不合格的：字母键上放了底稿没有的命令，也画底稿）。
+- **JVM**：`CustomKeyboardTest.theKeyboardsListAndTheSettingsOfferItAndSayWhereItIsGone`（含选全键盘存下）、Rust `layout_page::the_full_keyboard_picked_over_a_layout_whose_file_is_gone_is_stored`（iOS 用它）、鸿蒙 `Layouts.test.ets` 的同一条、`CustomKeyboardTest.oneRefusedAsItIsReadDrawsItsBaseTheChoiceKept`（按这一版规则不合格的：字母键上放了底稿没有的命令，也画底稿）。
 
 ### ST-191 [P1] 选着的布局读得出、这个输入法用不了：设置写「这里用不了」
 - **前提**：B0-设置；英文的 **键盘** 选着自己的布局「我的」，这个布局读得出、画得出，但它是分组的（18 键改的），英文用不了。手机上走到这一步的路：英文用着一个 26 键的「我的」，后来导入了同一个 id 的分组布局把它替换了；或者恢复的备份里英文选着它。（双拼换成微软时，选着的 14 键布局不走这条：设置直接换成 18 键，见 `ImKeyboardsTest`。）
