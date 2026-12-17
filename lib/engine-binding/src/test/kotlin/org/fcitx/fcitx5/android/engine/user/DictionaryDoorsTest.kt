@@ -7,7 +7,10 @@ package org.fcitx.fcitx5.android.engine.user
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
 import org.fcitx.fcitx5.android.engine.data.EngineTestData
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
+import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.rs.TestFiles
+import org.fcitx.fcitx5.android.engine.rs.ffi.DictionaryException
+import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -116,5 +119,44 @@ class DictionaryDoorsTest {
         val word = CommonWords.parse("").let { CommonWords.Word("你好", CommonWords.syllables("你好", "nihao")!!, listOf("您好")) }
         assertEquals("ni'hao", word.pinyin)
         assertTrue(CommonWords.keys(word).any { (_, key) -> key == "nihao" })
+    }
+
+    // half a character a text field was left with: the engine's strings cannot hold it
+    private val half = "\uD83D"
+
+    @Test
+    fun aCommonWordWithHalfACharacterIsReadAsAFileWouldHaveIt() {
+        assertEquals(2, CommonWords.syllables("你$half", "nihao")?.size)
+        assertNull(CommonWords.syllables("你好", "ni$half"))
+        val ni = CommonWords.syllables("你", "ni")!!
+        assertNull(CommonWords.problem("你$half", ni, listOf("您")))
+        assertNull(CommonWords.problem("你", ni, listOf("您$half")))
+        assertEquals(listOf("您?"), CommonWords.clean(listOf("您$half")))
+        val written = CommonWords.of(listOf(CommonWords.Word("你", ni, listOf("您$half")))).format()
+        assertEquals(listOf("您?"), CommonWords.parse(written).words.words.single().replacements)
+    }
+
+    @Test
+    fun aCustomPhraseWithHalfACharacterIsWrittenWithAQuestionMark() {
+        val written = CustomPhrases.format(listOf(CustomPhrases.Phrase("a", 1, "笑$half"), CustomPhrases.Phrase("b", 2, "\uD83D\uDE00")))
+        assertEquals(listOf("笑?", "\uD83D\uDE00"), CustomPhrases.parse(written).all.map { it.value })
+    }
+
+    @Test
+    fun aTypedWordWithHalfACharacterIsReadWithOneInItsPlace() {
+        assertEquals("ni'hao", ImportedText.typedPinyin("你$half", "nihao"))
+        assertNull(ImportedText.typedPinyin("你好", "nihao$half"))
+    }
+
+    @Test
+    fun aDictionaryCallsErrorsAreToldAsThisSidesAre() {
+        fun <E : Exception> told(type: Class<E>, why: Exception, own: Throwable? = null): E =
+            assertThrows(type) { dictionaryCall(damaged = { DataFormatException("damaged") }, thrown = { own }) { throw why } }
+        assertEquals("a panic", told(IOException::class.java, InternalException("a panic")).message)
+        told(CancellationException::class.java, DictionaryException.Cancelled())
+        told(IOException::class.java, DictionaryException.Io("disk"))
+        told(DataFormatException::class.java, DictionaryException.Damaged("bytes"))
+        val own = IllegalStateException("the call back's own")
+        assertEquals(own, told(IllegalStateException::class.java, DictionaryException.Cancelled(), own))
     }
 }

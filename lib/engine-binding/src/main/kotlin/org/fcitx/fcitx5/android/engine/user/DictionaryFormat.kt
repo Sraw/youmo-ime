@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.engine.user
 import org.fcitx.fcitx5.android.engine.rs.ffi.DictionaryBase
 import org.fcitx.fcitx5.android.engine.rs.ffi.DictionaryException
 import org.fcitx.fcitx5.android.engine.rs.ffi.DictionaryWork
+import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsAnalysis
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsGuessed
 import org.fcitx.fcitx5.android.engine.rs.ffi.dictionaryAnalyse
@@ -138,9 +139,25 @@ internal class Work(private val guess: ((List<String>) -> Map<String, String?>)?
     }
 
     /** @throws IOException for what the engine could not read or write */
-    fun <T> run(block: (DictionaryWork) -> T): T = try {
-        block(this)
-    } catch (e: DictionaryException) {
-        throw thrown ?: if (e is DictionaryException.Cancelled) CancellationException("cancelled") else IOException(e.message, e)
+    fun <T> run(block: (DictionaryWork) -> T): T = dictionaryCall(thrown = { thrown }) { block(this) }
+}
+
+/**
+ * [call] into the engine's dictionary doors, its errors as this side's: [thrown] by a call back before any, a panic there
+ * an IOException as a file it cannot read is.
+ */
+internal fun <T> dictionaryCall(
+    damaged: (DictionaryException) -> Exception = { IOException(it.message, it) },
+    thrown: () -> Throwable? = { null },
+    call: () -> T,
+): T = try {
+    call()
+} catch (e: DictionaryException) {
+    throw thrown() ?: when (e) {
+        is DictionaryException.Cancelled -> CancellationException("cancelled")
+        is DictionaryException.Damaged -> damaged(e)
+        is DictionaryException.Io -> IOException(e.message, e)
     }
+} catch (e: InternalException) {
+    throw thrown() ?: IOException(e.message, e)
 }

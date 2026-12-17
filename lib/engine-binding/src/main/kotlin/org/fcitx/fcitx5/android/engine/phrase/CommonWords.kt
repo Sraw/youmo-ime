@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.commonWordsRead
 import org.fcitx.fcitx5.android.engine.rs.ffi.commonWordsUnread
 import org.fcitx.fcitx5.android.engine.rs.ffi.syllablesPinyin
 import org.fcitx.fcitx5.android.engine.rs.ffi.wordSyllables
+import org.fcitx.fcitx5.android.engine.rs.wellFormed
 
 /** 常用词's file, read and written by the engine's rules: each word with what it may be typed for. */
 class CommonWords private constructor(private val of: RsCommonWords) {
@@ -39,7 +40,7 @@ class CommonWords private constructor(private val of: RsCommonWords) {
 
         override fun toString() = "$text[$pinyin] ${replacements.joinToString(" ")}"
 
-        internal fun given() = RsCommonWord(text, syllables.toList(), replacements)
+        internal fun given() = RsCommonWord(text.wellFormed(), syllables.toList(), replacements.map { it.wellFormed() })
     }
 
     enum class Kind { WHOLE, FIRST_THREE, INITIALS }
@@ -79,12 +80,12 @@ class CommonWords private constructor(private val of: RsCommonWords) {
 
         /** Null for one to keep. */
         fun problem(text: String, syllables: IntArray?, replacements: List<String>): Problem? =
-            commonWordProblem(text, syllables?.toList(), replacements)?.let { Problem.entries[it] }
+            commonWordProblem(text.wellFormed(), syllables?.toList(), replacements.map { it.wellFormed() })?.let { Problem.entries[it] }
 
-        fun clean(replacements: List<String>): List<String> = commonWordClean(replacements)
+        fun clean(replacements: List<String>): List<String> = commonWordClean(replacements.map { it.wellFormed() })
 
         /** Null where [pinyin] is not [text]'s, a syllable a character. */
-        fun syllables(text: String, pinyin: String): IntArray? = wordSyllables(text, pinyin)?.toIntArray()
+        fun syllables(text: String, pinyin: String): IntArray? = wordSyllables(text.wellFormed(), pinyin.wellFormed())?.toIntArray()
 
         /** [guess] is asked for the readings of the words the file gives none, all at once. */
         fun parse(text: String, guess: (List<String>) -> Map<String, String?> = { emptyMap() }): Read {
