@@ -366,8 +366,9 @@ class CommonKeyActionListener :
             BoardLog.sink?.action(action, source)
             pet?.invoke(action)
             // another key acting (a second finger) ends a 滑选 under way
-            if (action !is BeginSwipeSelectAction && action !is SwipeSelectAction && action !is MoveSelectionAction && action !is DeleteSelectionAction) {
-                endSwipeSelect(lifted = action is EndSwipeSelectAction)
+            when (action) {
+                is BeginSwipeSelectAction, is SwipeSelectAction, is MoveSelectionAction, is DeleteSelectionAction -> {}
+                else -> endSwipeSelect(lifted = action is EndSwipeSelectAction)
             }
             if (secondSpace(action)) return@KeyActionListener
             when (action) {

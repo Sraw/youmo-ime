@@ -451,12 +451,8 @@ abstract class BaseKeyboard(
                     false
                 }
                 GestureType.Move -> {
-                    val count = event.countX
                     val lines = lines(event.countCrossY)
-                    if (count != 0 || lines.isNotEmpty()) {
-                        onAction(KeyAction.MoveSelectionAction(count, lines = lines))
-                        true
-                    } else false
+                    (event.countX != 0 || lines.isNotEmpty()).also { if (it) onAction(KeyAction.MoveSelectionAction(event.countX, lines = lines)) }
                 }
                 GestureType.Up -> {
                     // cancelled, the selection stays selected; the next Down resets the swipe
