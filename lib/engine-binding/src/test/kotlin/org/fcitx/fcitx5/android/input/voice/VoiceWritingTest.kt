@@ -13,8 +13,6 @@ import org.junit.Test
 
 class VoiceWritingTest {
 
-    private val units = VoiceWriting(units = true, own = emptyList())
-
     private fun <I, O> rows(vararg rows: Pair<I, O>, f: (I) -> O) = assertRows(rows.toList(), { it.first.toString() }) { assertEquals(it.second, f(it.first)) }
 
     @Test
@@ -84,7 +82,7 @@ class VoiceWritingTest {
 
     @Test
     fun aSaidWrittenAsItselfIsNoRewrite() {
-        assertEquals("50毫克，5m" to 1, VoiceWriting(units = true, own = listOf(Rule("毫克", "毫克"))).written("50毫克，5米"))
+        assertEquals("50毫克，5m", VoiceWriting.written(units = true, own = listOf(Rule("毫克", "毫克")), text = "50毫克，5米"))
     }
 
     // contract: the flag as the file writes it, as theFileReadsBackAsWritten

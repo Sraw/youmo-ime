@@ -6,13 +6,10 @@ package org.fcitx.fcitx5.android.engine.handwriting
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.abs
-import kotlin.math.exp
-import kotlin.math.ln
-import kotlin.random.Random
 
 class InkRecognizerTest {
 
@@ -63,6 +60,8 @@ class InkRecognizerTest {
         val short = Fake { floatArrayOf(0f, 1f) }
         assertThrows(IllegalArgumentException::class.java) { recognizer(short, short).character(stroke) }
         assertThrows(IllegalArgumentException::class.java) { InkReading(listOf("天"), DoubleArray(0)) }
+        // not every character there is
+        assertThrows(IllegalArgumentException::class.java) { recognizer().character(stroke, count = -1) }
     }
 
     @Test
@@ -72,30 +71,15 @@ class InkRecognizerTest {
         val path = Fake { floatArrayOf(0f, 3f, 0f) }
         val read = InkRecognizer(image, path, "天\uD840\uDC00人\n", FloatArray(3)).character(stroke, count = 1)
         assertEquals(listOf("\uD840\uDC00"), read.texts)
-        assertEquals(listOf("天", "地", "人"), InkRecognizer.classesOf("天地人\r\n"))
+        // a line break ending the list is no class: three classes for three frequencies
+        assertEquals(listOf("地"), InkRecognizer(image, path, "天地人\r\n", FloatArray(3)).character(stroke, count = 1).texts)
     }
 
     @Test
-    fun `the likeliest are a stable sort's first, equal ones in class order`() {
-        val random = Random(7)
-        repeat(50) {
-            // few values: many ties
-            val s = DoubleArray(1 + random.nextInt(60)) { random.nextInt(8).toDouble() }
-            if (it % 10 == 0) s[random.nextInt(s.size)] = Double.NaN
-            for (count in listOf(0, 1, 5, 20, 100)) {
-                assertEquals(s.indices.sortedByDescending { i -> s[i] }.take(count), InkRecognizer.top(s, count).toList())
-            }
-        }
-        assertThrows(IllegalArgumentException::class.java) { InkRecognizer.top(DoubleArray(3), -1) }
-    }
-
-    @Test
-    fun `log-softmax gives log-probabilities in place`() {
-        val v = floatArrayOf(9f, 1f, 2f, 3f, 9f)
-        InkRecognizer.logSoftmax(v, 1, 3)
-        val z = ln(exp(1.0) + exp(2.0) + exp(3.0))
-        assertEquals(9f, v[0])
-        assertEquals(9f, v[4])
-        for ((i, x) in listOf(1.0, 2.0, 3.0).withIndex()) assertTrue(abs(v[i + 1] - (x - z)) < 1e-6)
+    fun `what a model throws is thrown as it threw it`() {
+        val broken = IllegalStateException("onnxruntime")
+        val failing = Fake { throw broken }
+        assertSame(broken, assertThrows(IllegalStateException::class.java) { recognizer(failing, Fake { floatArrayOf(0f, 0f, 0f) }).character(stroke) })
+        assertThrows(IllegalArgumentException::class.java) { recognizer().character(emptyList()) }
     }
 }

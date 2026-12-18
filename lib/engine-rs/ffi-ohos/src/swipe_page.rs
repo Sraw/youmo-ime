@@ -729,7 +729,12 @@ impl SwipeDoor {
 
     /// What 加命令… offers, as `KeyCommand` keys.
     pub fn scroll_commands() -> Vec<String> {
-        scroll_list_store::commands().into_iter().map(|c| c.key().into()).collect()
+        crate::scene::offered_here(scroll_list_store::commands(), None)
+    }
+
+    /// What a way's 命令 offers, in `KeyCommand::ALL`'s order; `stored` the way's own as its dialog opened.
+    pub fn swipe_commands(stored: Option<&str>) -> Vec<String> {
+        crate::scene::offered_here(youmo_board::shortcut::KeyCommand::ALL.into_iter().map(|c| c.0), stored)
     }
 
     pub fn lists_newer(&self) -> bool {

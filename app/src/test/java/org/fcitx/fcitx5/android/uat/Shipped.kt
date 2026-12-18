@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.device.ProfileStore
 import org.fcitx.fcitx5.android.engine.rs.RustDeviceProfiles
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.UserList
+import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 
@@ -37,7 +38,8 @@ object Shipped {
 /** Each list kept though it is its key's default. */
 fun keyLists(lists: Map<KeyId, UserList>): KeyLists = lists.entries.fold(KeyLists.Empty) { all, (key, list) -> all.plus(key, list) }
 
-fun VoiceWriting.write(text: String): String = written(text).first
+/** What a talk starting now writes of [text]: with the rules the file has, as the talk is given them. */
+fun talkWrites(units: Boolean, text: String): String = VoiceWriting.written(units, VoiceWritingManager.rules(), text)
 
 fun profileOf(facts: CpuFacts): DeviceProfile {
     val none = object : ProfileStore {

@@ -40,7 +40,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsFunResult
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsHeard
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsLabels
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsLoaded
-import org.fcitx.fcitx5.android.engine.rs.ffi.RsPolishTags
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsSegment
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsTier
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVadAnswer
@@ -243,10 +242,9 @@ internal class DeviceVoiceModels(
         }
         // Fun-ASR writes its own marks, kept: written CER measured 13.98 kept against 14.34 with the polish's
         val strip = isFun && BuildConfig.DEBUG && VoiceDebug.marks == FunMarks.STRIP
-        val tags = loaded.polisher?.tags
         return RsLoaded(
             if (isFun) RsVoiceEngine.FUN else RsVoiceEngine.BASE,
-            tags?.let { RsPolishTags(it.ops, it.afters, it.nums, guard = true) },
+            loaded.polisher?.tags,
             funMarksStrip = strip,
             units = units,
             writing = VoiceWritingManager.rules().map { RsWritingRule(it.said, it.written, it.afterNumber) },
@@ -407,7 +405,7 @@ internal class DeviceVoiceModels(
     override fun tag(text: IntArray): RsLabels? {
         val polisher = models?.polisher ?: return null
         return try {
-            polisher.labels(text).let { RsLabels(it.op.toList(), it.after.toList(), it.num.toList()) }
+            polisher.labels(text)
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             Timber.w(e, "voice polish")
             null

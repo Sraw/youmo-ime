@@ -19,9 +19,11 @@ mod dictionary_door;
 mod edit_door;
 mod error;
 mod floating_door;
+mod fun_hints_door;
 mod guide_door;
 mod hardware_door;
 mod host;
+mod ink_door;
 mod jni_door;
 mod keys_door;
 mod listener;
@@ -32,6 +34,7 @@ mod pack_door;
 mod panel_door;
 mod policy_door;
 mod popup_door;
+mod quickphrase_door;
 mod replay_door;
 mod scene;
 mod scene_door;
@@ -40,6 +43,7 @@ mod swipe_door;
 mod text;
 mod touch_door;
 mod voice_door;
+mod voice_text_door;
 mod words_door;
 
 #[cfg(test)]

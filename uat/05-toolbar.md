@@ -840,7 +840,8 @@
 - **前提**：B0，没改过工具栏按钮。
 - **操作**：展开工具栏，长按 **剪贴板**（截图）；点 **固定到左侧**（截图）；点菜单键收起（截图）；再长按左边的 **剪贴板**（截图）；按返回关掉菜单，点提示条上的 **撤销**。再把 **主题**、**输入法设置**、**按键音** 固定到左侧，再长按 **撤销** 点 **固定到左侧**。
 - **预期**：长按弹出 **固定到左侧**、**固定到右侧**、**从工具栏移除**、**工具栏设置…**；点后马上存下，提示「已固定到左侧」带 **撤销**；收起后剪贴板在菜单键右边，右边的表情、手写、语音、收起不挪；长按固定着的是 **固定到右侧**、**取消固定**、**从工具栏移除**、**工具栏设置…**；撤销后回到展开栏里原来的位置。两侧加上菜单键塞满到中间不够两格时提示「栏太窄，放不下」，不改。展开栏里的 **向左 / 向右移动光标**、**切换输入法** 长按也是这个菜单；固定到两侧后长按还是一直移光标、弹输入法列表。iPhone、鸿蒙一样（菜单盖在键盘上，iPhone 的 **工具栏设置…** 提示去 App 里设置）。
-- **JVM**：`ToolbarPinUatTest.aLongPressPinsTheClipboardLeftWhereItStaysFoldedAndAnUndoPutsItBack`、`aPinTheBarHasNoRoomForIsRefused`、`RustBarTest.aLongPressPinsAButtonWhereTheBarHasRoom`；规则见 Rust 的 `toolbar::tests`；iPhone 见 `ffi-ios` 的 `a_long_press_tells_its_place_and_pins_what_fits` 和 harness 的 `ToolbarExtrasHarnessTests.testToolbarPin`；鸿蒙的键盘写进自己的设置文件，见 ArkTS 单元测试 `a_bar_a_long_press_arranged_is_the_keyboards_until_the_page_writes_one`；设备上冒烟一遍。
+- **JVM**：`ToolbarPinUatTest.aLongPressPinsTheClipboardLeftWhereItStaysFoldedAndAnUndoPutsItBack`、`aPinTheBarHasNoRoomForIsRefused`、`RustBarTest.aLongPressPinsAButtonWhereTheBarHasRoom`；规则见 Rust 的 `toolbar::tests`；iPhone 见 `ffi-ios` 的 `a_long_press_tells_its_place_and_pins_what_fits` 和 harness 的 `ToolbarExtrasHarnessTests.testToolbarPin`；设备上冒烟一遍。
+- **自动**：鸿蒙的键盘写进自己的设置文件，设置页再写时以设置页为准：`entry/src/test/Settings.test.ets` 的 `a_bar_a_long_press_arranged_is_the_keyboards_until_the_page_writes_one`。
 
 ### TB-373 [P1] 关掉「显示展开按钮」，在栏的空白处横滑打开工具栏
 - **前提**：B0；**设置 → 按键 → 工具栏按钮** 里关掉 **显示展开按钮**。

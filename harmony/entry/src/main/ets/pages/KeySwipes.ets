@@ -21,7 +21,7 @@ import { DRAWS_GLIDE, DRAWS_STROKES, Settings, SettingsStore, Writer } from '../
 import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
 import {
-  COMMANDS, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
+  commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
   FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
@@ -39,8 +39,6 @@ const FRAGMENTS: string[] = ['grouped-bottom'];
 const SNACK_MS = 4000;
 // a key's 确定 refused (SwipePageDoor.tooLong), as Android and iOS say it
 const TOO_LONG = '所有键设的滑动加起来太长，备份后恢复不了，这次没有保存。删短一些文字再试。';
-// IME Kit cannot undo or redo: the keyboard draws no mark for them, a swipe is a tap
-const INERT: string[] = ['undo', 'redo'];
 const ROW_ITEMS = 6;
 const FUNCTION_FORM = 'fn';
 const KEY_HEIGHT = 52;
@@ -1683,20 +1681,21 @@ struct KeySwipesPage {
     .width('100%')
   }
 
-  // all of Android's, so a backup's swipes read alike everywhere; those the keyboard cannot do here say so
+  // what the keyboard does here; one stored that it cannot (another platform's) stays shown, and says so
   @Builder
   commandForm() {
     Column() {
       Text(this.mode === 'command-scroll' ? '加命令…' : this.petGesture() >= 0 ? PET_GESTURES[this.petGesture()] : '命令')
         .fontSize(22).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
       ForEach(this.mode === 'command-scroll' ? (this.door?.scrollCommands() ?? []) :
-        this.petGesture() >= 0 ? [''].concat(petActionsOffered()) : COMMANDS.map((c: string[]) => c[0]),
+        this.petGesture() >= 0 ? [''].concat(petActionsOffered(this.storedCommand())) :
+          (this.door?.swipeCommands(this.storedCommand()) ?? []),
         (command: string) => {
           Row() {
             Column({ space: 2 }) {
               Text(command.length > 0 ? commandName(command) : '不做什么').fontSize(16)
-              if (this.petGesture() < 0 && INERT.includes(command)) {
-                Text('鸿蒙上用不了，滑了当点按').fontSize(13).fontColor(GREY)
+              if (command.length > 0 && command === this.storedCommand() && !this.doneHere(command)) {
+                Text(this.petGesture() >= 0 ? '鸿蒙上用不了，不做什么' : '鸿蒙上用不了，滑了当点按').fontSize(13).fontColor(GREY)
               }
             }
             .alignItems(HorizontalAlign.Start)
@@ -1715,6 +1714,25 @@ struct KeySwipesPage {
     .alignItems(HorizontalAlign.Start)
     .padding(24)
     .width('100%')
+  }
+
+  // the command the way or gesture being picked for had as its dialog opened
+  private storedCommand(): string | undefined {
+    if (this.mode === 'command-scroll') {
+      return undefined;
+    }
+    const g = this.petGesture();
+    if (g >= 0) {
+      return this.pet.commands[g].length > 0 ? this.pet.commands[g] : undefined;
+    }
+    const way = this.mode.substring('command-'.length);
+    const o = this.opened;
+    const slot = o === undefined ? undefined : way === 'up' ? o.up : way === 'down' ? o.down : way === 'left' ? o.left : o.right;
+    return slot?.kind === 'command' ? slot.command : undefined;
+  }
+
+  private doneHere(command: string): boolean {
+    return (this.petGesture() >= 0 ? petActionsOffered() : this.door?.swipeCommands() ?? []).includes(command);
   }
 
   // TextVariableHelp.choose: a variable put at the end of the field it was asked from

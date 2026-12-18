@@ -1050,13 +1050,14 @@
     <string name="stroke_mode">筆畫篩選方式</string>
     <string name="stroke_mode_summary">畫的筆畫對第一個字的筆順，還是每一筆對一個字的第一筆</string>
     <string name="aux_code">輔助碼</string>
-    <string name="aux_code_summary">打完拼音點候選欄的「形」（實體鍵盤按 `）再打一兩個字母，只留第一個字的輔助碼對得上的候選。全拼、雙拼的 26 鍵、14 鍵、18 鍵</string>
+    <string name="aux_code_summary">打完拼音點候選欄的「形」（實體鍵盤按 `）再打一兩個字母，只留第一個字的輔助碼對得上的候選。全拼、雙拼的 26 鍵、14 鍵、18 鍵，和亂序17（照候選上方寫的鍵按）</string>
     <string name="aux_code_off">關</string>
     <string name="aux_code_ziranma">自然碼</string>
     <string name="aux_code_imported">匯入的碼表</string>
     <string name="aux_code_import">匯入輔助碼碼表</string>
     <string name="aux_code_import_none">還沒有匯入：選一個每行一個「字=碼」的文字檔，取代上次匯入的</string>
     <string name="aux_code_import_count">已匯入 %1$d 個字；再匯入一個檔案就取代</string>
+    <string name="aux_code_import_not_luan17">亂序17 上用不了：這份碼表的字母不是按聲母編的（自然碼、鶴形、墨奇的是）</string>
     <string name="aux_code_import_done">匯入了 %1$d 個字（%2$d 個碼），%3$d 行讀不懂跳過了</string>
     <string name="aux_code_import_too_large">沒有匯入：檔案太大</string>
     <string name="aux_code_import_empty">沒有匯入：沒有一行是「字=碼」</string>
