@@ -1228,3 +1228,11 @@
 - **前提**：鸿蒙；窄的屏（折叠屏外屏，或系统 **字体大小** 调到最大）再做一遍。
 - **操作**：打开 **设置 → 按键**，翻到 **滑动方向**，勾上 **右滑**，接着往下翻。
 - **预期**：**上滑**、**下滑**、**左滑**、**右滑** 四个都完整看得到，一行放不下时换到第二行，不切掉；这一行下面紧接着就是下一项，没有空白；勾上后照样能点掉。
+
+### KB-470 [P1] 回车键直接发送：回车本来换行的聊天框里点回车发送，长按换行
+- **前提**：B0，安卓；设置 → 通用输入 → **回车键直接发送** 打开；测试台 `chat` 页的 `chat_lines_send`（声明了发送、回车换行，像系统短信）和 `chat_lines_key`（没声明动作，只认实体键盘的回车发送），`types` 页的 `multiline`（普通多行框）。
+- **操作**：在 `chat_lines_send` 打「你好」，看回车键，点回车；再打几个字，长按回车不挪松开；打 ni 不上屏，点回车，再点回车。到 `chat_lines_key` 照做一遍。到 `multiline` 打字点回车。把设置关掉，回到 `chat_lines_send` 和 `chat_lines_key` 点回车。
+- **预期**：两个聊天框里回车键显示发送图标（读屏读「发送」）；点回车发出去、框清空、没有换行（`chat_lines_send` 记 `action` actionId=4，`chat_lines_key` 记 `send`）；长按松开只换行、不发送；打着 ni 时第一下回车把「ni」原样上屏、不发送，第二下才发送。`multiline` 回车键还是回车箭头，点了换行。设置关掉后两个聊天框里回车键是回车箭头，点了换行（和以前一样）。
+- **真机才能测**：微信、QQ（没开它们自己的「回车发送」）、Telegram 的聊天框：点回车发送、长按换行。微信、QQ 里输入法发的是和实体键盘一样的回车（不带软键盘标记），Telegram 里执行「发送」动作；这三个还没在真机上试过。
+  - 2026-12-18 模拟器（Android 16，feat/enter-sends 调试包，导入文字包 v3）：开着时两个聊天框打 nihao 回车键是回车箭头，第一下回车上屏「nihao」，空着时回车键是发送图标，第二下发出、框清空（`chat_lines_send` 记 actionId=4，`chat_lines_key` 记 `send`「nihao」）；长按回车松开是换行（Shift+回车），接着点回车把两行一起发出。关着时两个框点回车都是换行、回车键是回车箭头。
+- **JVM**：`KeyboardUatTest.enterSendsInAChatWhoseReturnIsANewLine`、`ReturnKeyDescriptionTest.enterSendsShowsSendOnlyInAChat`、youmo-board `field::tests::return_sends_only_in_a_chat_whose_return_is_a_new_line`；设备上看一遍（冒烟）。

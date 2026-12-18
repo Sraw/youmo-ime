@@ -467,6 +467,19 @@ class RustEditingTest {
         assertTrue("a chat box of one line whose Return sends", RustEditing.newlineCommits(EditorTraits(sends = true, isPlainText = true)))
     }
 
+    // field.rs' return_sends through the door, the package passed as it is
+    @Test
+    fun return_sends_where_a_chats_return_is_a_new_line() {
+        val lines = EditorTraits(isMultiLine = true, isPlainText = true)
+        assertEquals(EditorKeyPolicy.ReturnSend.Key, RustEditing.returnSends(lines, "com.tencent.mm"))
+        assertEquals(
+            EditorKeyPolicy.ReturnSend.Action(4),
+            RustEditing.returnSends(lines.copy(sends = true, imeAction = 4, noEnterAction = true), "any"),
+        )
+        assertEquals(null, RustEditing.returnSends(lines, "com.example.notes"))
+        assertEquals("Return sends already", null, RustEditing.returnSends(lines.copy(imeAction = 4), "com.tencent.mm"))
+    }
+
     @Test
     fun a_library_that_does_not_load_leaves_text_and_deletions_to_the_field() {
         val field = FakeEditor("abc")

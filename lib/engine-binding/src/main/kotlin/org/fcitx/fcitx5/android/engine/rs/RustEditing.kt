@@ -758,6 +758,22 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
             return if (action == Long.MIN_VALUE) EditorKeyPolicy.ReturnAction.SendEnter else EditorKeyPolicy.ReturnAction.PerformEditorAction(action.toInt())
         }
 
+        /** 回车直接发送 in [packageName]'s field of [traits]: null keeps [onReturn]'s, as where the library did not load. */
+        fun returnSends(traits: EditorTraits, packageName: String): EditorKeyPolicy.ReturnSend? {
+            val send = try {
+                JniDoor.load()
+                returnSends(traitsOf(traits), packageName)
+            } catch (e: LinkageError) {
+                CoreLog.e("the field's library did not load: $e")
+                Long.MIN_VALUE
+            }
+            return when (send) {
+                Long.MIN_VALUE -> null
+                -1L -> EditorKeyPolicy.ReturnSend.Key
+                else -> EditorKeyPolicy.ReturnSend.Action(send.toInt())
+            }
+        }
+
         /** Whether long-press Return's 换行 breaks the line itself in a field of [traits], else taps Return; Return where the library did not load. */
         fun newlineCommits(traits: EditorTraits): Boolean = try {
             JniDoor.load()
@@ -810,6 +826,8 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         @JvmStatic private external fun returnAction(traits: IntArray): Long
 
         @JvmStatic private external fun newlineCommits(traits: IntArray): Boolean
+
+        @JvmStatic private external fun returnSends(traits: IntArray, packageName: String): Long
 
         @JvmStatic private external fun policy(handle: Long, port: Port, code: Int, text: String, a: Long, x: Int): Int
 

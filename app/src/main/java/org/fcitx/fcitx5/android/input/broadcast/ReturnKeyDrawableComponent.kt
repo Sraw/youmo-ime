@@ -9,6 +9,7 @@ import android.view.inputmethod.EditorInfo
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.input.dependency.TypedComponent
 import org.fcitx.fcitx5.android.input.editing.EditorKeyPolicy
@@ -54,8 +55,12 @@ class ReturnKeyDrawableComponent :
             else -> null
         }
 
-        fun appearanceFromEditorInfo(info: EditorInfo): ReturnKeyAppearance {
+        /** [enterSends]: 回车直接发送 on, whose send ([RustEditing.returnSends]) the key shows over a new line. */
+        fun appearanceFromEditorInfo(info: EditorInfo, enterSends: Boolean = false): ReturnKeyAppearance {
             val traits = info.toEditorTraits()
+            if (enterSends && RustEditing.returnSends(traits, info.packageName.orEmpty()) != null) {
+                return appearanceOfAction(EditorInfo.IME_ACTION_SEND)!!
+            }
             return when (val action = RustEditing.onReturn(traits)) {
                 EditorKeyPolicy.ReturnAction.SendEnter -> ReturnKeyAppearance.Enter
                 is EditorKeyPolicy.ReturnAction.PerformEditorAction ->
@@ -78,7 +83,7 @@ class ReturnKeyDrawableComponent :
     private var actionAppearance: ReturnKeyAppearance = ReturnKeyAppearance.Enter
 
     fun updateDrawableOnEditorInfo(info: EditorInfo) {
-        actionAppearance = appearanceFromEditorInfo(info)
+        actionAppearance = appearanceFromEditorInfo(info, AppPrefs.getInstance().keyboard.enterSends.getValue())
         if (appearance == actionAppearance) return
         appearance = actionAppearance
         broadcaster.onReturnKeyDrawableUpdate(appearance)

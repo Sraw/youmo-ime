@@ -386,6 +386,8 @@
     <string name="clipboard_move_used_first">點過的項目移到最前</string>
     <string name="clipboard_move_used_first_summary">在「最近」裡點了貼上的項目（列上的剪貼簿建議、切詞上屏也算）排到最前。關閉後只按複製的先後排。</string>
     <string name="auto_pairs">括號和引號成對輸入，游標停在中間</string>
+    <string name="enter_sends">Enter 鍵直接傳送</string>
+    <string name="enter_sends_summary">在 Enter 是換行的聊天框（微信、QQ、Telegram、簡訊）裡，Enter 改成傳送，鍵上顯示「傳送」。要換行就長按 Enter。打著拼音時 Enter 照舊先把字母上屏</string>
     <string name="calculation_replaces_sum">點算式結果時取代整個算式</string>
     <string name="double_space">連按兩下空格打出</string>
     <string name="double_space_summary">中文輸入法裡，按了空格馬上再按一下，打出這個字（英文一直是句號）</string>

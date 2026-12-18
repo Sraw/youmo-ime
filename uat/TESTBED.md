@@ -145,6 +145,8 @@ Activity，再自动回来」（另一个 Activity 停 2 秒自己 finish）。
 |---|---|
 | `chat_input` | 底部输入框（imeOptions=actionSend），这一行 36 dp 高 |
 | `chat_send` | 输入框右边 96 dp 宽的「发送」，正好在键盘上沿右头的宠物底下；点一下记一条 `send` 事件（`field` 是 `chat_send`） |
+| `chat_lines_send` | 多行短消息框，imeOptions=actionSend（多行 EditText 自己加上 IME_FLAG_NO_ENTER_ACTION，回车换行，和系统短信应用一样）；执行「发送」时清空，`action` 事件 `actionId=4` |
+| `chat_lines_key` | 多行短消息框，没声明动作（回车换行）；收到不带 FLAG_SOFT_KEYBOARD、没按 Shift 的回车键（实体键盘的回车）时记一条 `send` 事件（`text` 是发出去的字）并清空，像只认实体键盘回车发送的聊天应用；软键盘的回车照样换行 |
 | `chat_note` | 输入行正上方、也贴着键盘的右对齐多行框（矮，内边距 4 dp）：点进去光标在右头，宠物身下（MN-40 让宠物变淡用） |
 
 按钮「「发送」被遮挡时不接触摸（filterTouchesWhenObscured）」开关「发送」的 `filterTouchesWhenObscured`，`send` 事件的 `detail` 里写着当时开没开。
